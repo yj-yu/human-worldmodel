@@ -154,9 +154,13 @@ def prepare(engine, start, diary, history, *, policy="plan"):
         or history.shape != (n, STEP, 2)
         or diary.shape != (n, 2 * STEP, 16)
         or start.shape != (n,)
-        or policy not in ("plan", "unplanned")
+        or policy not in ("plan", "unplanned", "blind")
     ):
         raise ValueError("Use two hours of history and four hours of diary entries")
+    if policy == "blind":
+        diary = diary.copy()
+        diary[:, :, 2:] = 0
+        policy = "plan"
     dose, motion, flags = _actions(diary, policy)
     z = Memory.blank(n)
     for i in range(STEP):

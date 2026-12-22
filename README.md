@@ -8,6 +8,8 @@
 
 [![집에서 생활하기 데모 화면](docs/images/home.jpg)](https://yj-yu.github.io/human-worldmodel/#world/home)
 
+**[측정을 하나씩 공개하며 예측 확인](https://yj-yu.github.io/human-worldmodel/#world/feedback)** · [학습에서 제외한 구간으로 재생하기](docs/69-feedback.md) · [맥박을 더하면 혈당 예측이 나아질까?](tools/evidence/FEEDBACK.md)
+
 **[두 인체에서 활동 시각과 모델 비교](https://yj-yu.github.io/human-worldmodel/#world/dynamics)** · **[5분 단위 행동과 센서 기록으로 직접 학습하기](docs/67-dynamics.md)** · **[인체 월드 모델 학습 계획](docs/54-learning.md)**에서 행동을 바꾸거나 관측이 늦게 도착했을 때의 학습 순서와 검증 기준을 확인하세요. [학습된 모델로 미래를 나눠 보기](docs/55-timeline.md)에서 같은 이력을 복사하고 다른 활동을 넣는 파이썬 예제를 실행할 수 있습니다. [실행한 실험과 수치](docs/35-training-plan.md)에 식사·운동의 조합, 개인별 기억, 장기 변화와 배뇨까지 필요한 자료를 정리했습니다.
 
 첫 화면에는 가상 성인이 식사 후 걷는 예시가 열립니다. **“탄수화물 70g 먹고 30분 후 시속 5km로 25분 걷기”**를 입력해 보세요. 조건을 누르면 양·시각·속도를 조절할 수 있습니다.

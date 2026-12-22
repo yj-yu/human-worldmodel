@@ -9010,3 +9010,112 @@ def test_private_walkable_home_routes_are_cancellable_and_share_the_body_cursor(
     at(0, 0)
     assert page.inner_text("#hm-clock") == "21:15"
     assert not requests
+
+
+def test_five_minute_window_releases_no_future_measurement_offline(staged_page):
+    from tools.evidence.dynamics_example import PIN
+
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/feedback", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#fb-root[aria-busy="false"][data-index="61"]')
+    requests = []
+    page.on(
+        "request",
+        lambda req: requests.append(req.url) if req.url.startswith("http") else None,
+    )
+    page.context.set_offline(True)
+    state = page.text_content("#w-events")
+
+    def tap(key):
+        page.locator(f'[data-fb="{key}"]:visible').first.click()
+
+    def data(key):
+        return page.get_attribute("#fb-root", "data-" + key)
+
+    def save(key):
+        with page.expect_download() as file:
+            tap(key)
+        return file.value.path().read_bytes()
+
+    def rows():
+        return list(csv.DictReader(io.StringIO(save("save").decode())))
+
+    def upload(v):
+        page.set_input_files(
+            "#fb-archive",
+            {
+                "name": "test.hwm-window.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(v).encode(),
+            },
+        )
+        page.wait_for_selector('#fb-root[aria-busy="false"]')
+
+    assert data("minute") == "30" and data("peek") == "false"
+    assert page.locator("#fb-chart [data-entry=meal]").count() == 1
+    assert page.locator("#fb-chart [data-entry=motion]").count() > 0
+    initial = rows()
+    assert len(initial) == 60 and initial[0]["model_sha256"] == PIN
+    assert {r["mode"] for r in initial} == {"both", "glucose", "pulse", "none", "hold"}
+    for r in initial[30:]:
+        assert not any(
+            r[k]
+            for k in (
+                "released_glucose_mg_dl",
+                "released_pulse_bpm",
+                "absolute_error_glucose",
+                "absolute_error_pulse",
+            )
+        )
+    svg = page.inner_html("#fb-chart")
+    tap("settings")
+    window = json.loads(save("download"))
+    window["outcomes"][6:] = [[313.5, 141.0]] * 18
+    upload(window)
+    assert data("index") == "private"
+    assert page.inner_html("#fb-chart") == svg
+    altered = rows()
+    assert altered == [dict(r, data_source="imported") for r in initial]
+    upload(dict(window, comment="private-field"))
+    page.wait_for_selector("#fb-message:visible")
+    assert "private-field" not in page.inner_text("#fb-root")
+    assert rows() == altered
+    tap("peek")
+    visible = rows()
+    assert visible[:-5] == altered[:-5]
+    for a, b in zip(visible[-5:], altered[-5:], strict=True):
+        assert a["released_glucose_mg_dl"] == "313.5"
+        assert a["prior_glucose_mg_dl"] == b["prior_glucose_mg_dl"]
+        assert float(a["absolute_error_glucose"]) == pytest.approx(
+            abs(float(a["prior_glucose_mg_dl"]) - 313.5)
+        )
+    tap("pulse")
+    tap("mask-pulse")
+    tap("forward")
+    after = rows()
+    assert data("minute") == "35" and data("mask") == "pulse"
+    assert [r["prior_pulse_bpm"] for r in after[:35]] == [
+        r["prior_pulse_bpm"] for r in visible[:35]
+    ]
+    assert after[35]["prior_pulse_bpm"] != visible[35]["prior_pulse_bpm"]
+    page.select_option("#fb-policy", "unplanned")
+    assert page.locator("#fb-chart [data-entry=motion]").count() == 0
+    page.select_option("#fb-policy", "blind")
+    assert not page.locator("#fb-chart [data-entry]").count()
+    page.select_option("#fb-horizon", "24")
+    assert data("peek") == "false" and len(rows()) == 120
+    page.press("#fb-step", "End")
+    assert data("minute") == "115"
+    page.select_option("#fb-horizon", "12")
+    assert data("minute") == "55" and page.input_value("#fb-step") == "11"
+    page.set_viewport_size({"width": 320, "height": 690})
+    tap("clear")
+    page.wait_for_selector('#fb-root[aria-busy="false"][data-index="61"]')
+    assert data("minute") == "30" and data("engine") == "example"
+    assert page.locator("#ic-root").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#ic-root", state="detached")
+    assert state == page.text_content("#w-events") and not requests

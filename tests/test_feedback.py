@@ -200,7 +200,7 @@ def test_python_and_browser_use_the_same_held_partition_and_masked_predictions(h
       const answers=[];
       for(const [i,window] of set.entries()){
         const {outcomes,...past}=window;
-        const phase=F.prepare(past,{policy:i%2?'unplanned':'plan',model:i<=1?null:model});
+        const phase=F.prepare(past,{policy:i===2?'blind':i%2?'unplanned':'plan',model:i<=1?null:model});
         const a=F.compare(phase,outcomes.slice(0,6));
         assert.deepEqual(phase.forecast(),a.none);
         assert.deepEqual(a.both[0],a.pulse[0]);
@@ -223,7 +223,7 @@ def test_python_and_browser_use_the_same_held_partition_and_masked_predictions(h
                 30,
                 mask=mask,
                 engine=toy if i > 1 else None,
-                policy="unplanned" if i % 2 else "plan",
+                policy="blind" if i == 2 else "unplanned" if i % 2 else "plan",
             )
             for j, name in enumerate(["glucose", "pulse"]):
                 np.testing.assert_allclose(
@@ -235,3 +235,109 @@ def test_python_and_browser_use_the_same_held_partition_and_masked_predictions(h
                     rtol=0,
                     atol=1e-9,
                 )
+
+
+def test_participants_are_weighted_equally_and_only_participants_are_resampled():
+    from tools.evidence import feedback_study as study
+
+    people = np.array([4, 4, 4, 8])
+    # Errors of 1 vs 2 for the first person, 8 vs 5 for the second.
+    obs = np.zeros((4, 2, 2))
+    both = obs + np.array([1, 1, 1, 8])[:, None, None]
+    own = obs + np.array([2, 2, 2, 5])[:, None, None]
+    mu = {key: both if key == "both" else own for key in study.ARMS}
+    held = {"hold0": own[:, 0], "hold30": own[:, 0]}
+    radii = {key: obs + 1 for key in mu}
+    draws = np.array([[0, 0], [1, 1], [0, 1], [1, 0]])
+    results = study.score(people, draws, obs, mu, radii, held)
+    for signal, value in results.items():
+        for row in value.values():
+            d = row["both_minus"][signal.split("_")[0]]
+            assert row["mae"]["both"] == 4.5
+            assert row["nominal90"]["both"] == {"coverage": 0.5, "full_width": 2.0}
+            assert (
+                d["change"] == 1
+                and d["improved"] == 1
+                and d["mean_absolute_shift"] == 2
+            )
+            assert d["interval"] == pytest.approx([-0.85, 2.85])
+            assert d["omit_one_range"] == [-1, 3]
+
+
+def test_fixed_fit_transfer_and_display_use_the_matching_aggregate_reports():
+    from tools.evidence import feedback_plot as plot
+    from tools.evidence import feedback_study as study
+    from tools.evidence import feedback_transfer as transfer
+    from tools.evidence.glucdict_source import READINGS
+
+    base = json.loads(study.check.OUTPUT.read_text())
+    first = json.loads(study.OUTPUT.read_text())
+    extra = json.loads(transfer.OUTPUT.read_text())
+    assert base["model"] == study.PIN == first["model"] == extra["model"]
+    assert first["training"] == base["training"]
+    assert first["sources"] == base["sources"] and extra["sources"] == base[
+        "sources"
+    ] + [READINGS]
+    assert first["plan"] == study.PLAN and extra["plan"] == transfer.PLAN
+    for i, (site, starts, n) in enumerate(
+        [
+            ("brno", 4535, 12),
+            ("duke", 3795, 15),
+            ("glucdict_local", 1791, 13),
+            ("glucdict_utc", 1786, 13),
+        ]
+    ):
+        block = extra[site]
+        evaluation = block["evaluation"]
+        assert (
+            evaluation["origins"] == starts
+            and evaluation.get("people", evaluation.get("folders")) == n
+        )
+        assert block["seed"] == 40107 + min(i, 2)
+        policies = [block]
+        if i < 2:
+            prior = base if not i else base[site]
+            assert first[site]["seed"] == block["seed"]
+            assert first[site]["evaluation"] == evaluation == prior["evaluation"]
+            for policy in ["plan", "unplanned"]:
+                row = first[site][policy]
+                policies.append(row)
+                assert row["arrivals"] == block["arrivals"]
+                for sig in study.SIGNALS:
+                    for h in ("60", "120"):
+                        m = row["scores"][sig][h]["mae"]
+                        assert m["none"] == pytest.approx(
+                            prior["errors"]["local"][policy][sig][h]["mae"], abs=1e-9
+                        )
+                        assert m["hold0"] == pytest.approx(
+                            prior["errors"]["last"][sig][h]["mae"], abs=1e-9
+                        )
+                        for k in ("hold0", "hold30"):
+                            assert m[k] == block["scores"][sig][h]["mae"][k]
+        for policy in policies:
+            assert all(starts <= k <= starts * 6 for k in policy["arrivals"])
+            assert set(policy["clipped"].values()) == {0}
+            for scores in policy["scores"].values():
+                assert set(scores) == {"60", "120"}
+                for col in scores.values():
+                    m = col["mae"]
+                    for comparison, stat in col["both_minus"].items():
+                        diff = m["both"] - m[comparison]
+                        assert diff == pytest.approx(stat["change"], abs=1e-10)
+                        assert stat["mean_absolute_shift"] + 1e-10 >= abs(diff)
+                        assert 0 <= stat["improved"] <= n
+                        for low, high in [stat["interval"], stat["omit_one_range"]]:
+                            assert low <= diff <= high
+                    for interval in col["nominal90"].values():
+                        assert (
+                            0 <= interval["coverage"] <= 1
+                            and interval["full_width"] > 0
+                        )
+    assert plot.OUTPUT.read_text() == plot.figure()
+    view = (ASSETS / "hwm_feedback_view.js").read_text()
+    for name, source, stat in plot.comparisons():
+        if name.endswith("UTC"):
+            continue
+        change = plot.signed(stat["change"])
+        limits = ", ".join(map(plot.signed, stat["interval"]))
+        assert f"{source['origins']}, '{change}', '{limits}'" in view

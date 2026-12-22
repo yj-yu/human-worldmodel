@@ -10,6 +10,7 @@
   const tabs = (t) => ({
     scene: t('전신 시계', 'Body clock'),
     model: t('모델 실험', 'Compare models'),
+    feedback: t('기록 재생', 'Replay'),
     journal: t('기록 이어가기', 'Journal'),
     personal: t('개인 보정', 'Local fit'),
     study: t('공개 자료 검증', 'Evidence'),
@@ -152,6 +153,7 @@
       ${button('apply', t('전신에서 보기', 'Open in body'), 'group', 'ic-action')}
     </div>
    </div>
+   ${S.FeedbackView.markup(t)}
    ${S.PersonalView.markup(t)}
    ${S.TimelineEvidence.markup(t)}
    </div>`;

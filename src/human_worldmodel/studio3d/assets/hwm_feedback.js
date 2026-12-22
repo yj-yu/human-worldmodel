@@ -93,10 +93,10 @@
   function prepare({ start_minute: minute, history, actions }, { model = null, policy = 'plan' } = {}) {
     inputs(minute, history, actions);
     check(model === null || Step.isLocal(model));
-    check(['plan', 'unplanned'].includes(policy));
+    check(['plan', 'unplanned', 'blind'].includes(policy));
     const advance = model ? model.advance : Step.advance;
     const feed = actions.map((a, i) => {
-      const release = policy === 'plan' || i < N;
+      const release = policy === 'plan' || (i < N && policy !== 'blind');
       return {
         grams: [0, 0, 0],
         motion: release ? a.slice(3).map((x) => x ?? 0) : [0, 0, 0, 0, 0, 0],

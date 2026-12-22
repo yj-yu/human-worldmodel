@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 566" width="980" height="566" role="img" aria-labelledby="title summary">
+<title id="title">Effect of adding pulse on glucose forecast error at 60 minutes</title>
+<desc id="summary">Negative changes in Brno, positive in Duke. The Glucdict local-time interval crosses zero. The UTC analysis uses the same recordings.</desc>
+<rect width="980" height="566" rx="16" fill="#fafcfd"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="28" y="38" fill="#173548" font-size="25" font-weight="700" text-anchor="start">Does pulse improve the next glucose forecast?</text>
+<text x="28" y="67" fill="#506578" font-size="16" font-weight="400" text-anchor="start">Both sensors minus CGM alone  ·  updates until +30 min  ·  change in mean absolute error at +60 min</text>
+<path d="M278.0 118 L278.0 452" stroke="#dce4eb" stroke-width="1"/>
+<text x="278.0" y="475" fill="#506578" font-size="14" font-weight="400" text-anchor="middle">−0.2</text>
+<path d="M336.5 118 L336.5 452" stroke="#dce4eb" stroke-width="1"/>
+<text x="336.5" y="475" fill="#506578" font-size="14" font-weight="400" text-anchor="middle">−0.1</text>
+<path d="M395.0 118 L395.0 452" stroke="#173548" stroke-width="1.5"/>
+<text x="395.0" y="475" fill="#506578" font-size="14" font-weight="400" text-anchor="middle">0</text>
+<path d="M453.5 118 L453.5 452" stroke="#dce4eb" stroke-width="1"/>
+<text x="453.5" y="475" fill="#506578" font-size="14" font-weight="400" text-anchor="middle">0.1</text>
+<path d="M512.0 118 L512.0 452" stroke="#dce4eb" stroke-width="1"/>
+<text x="512.0" y="475" fill="#506578" font-size="14" font-weight="400" text-anchor="middle">0.2</text>
+<path d="M570.5 118 L570.5 452" stroke="#dce4eb" stroke-width="1"/>
+<text x="570.5" y="475" fill="#506578" font-size="14" font-weight="400" text-anchor="middle">0.3</text>
+<path d="M629.0 118 L629.0 452" stroke="#dce4eb" stroke-width="1"/>
+<text x="629.0" y="475" fill="#506578" font-size="14" font-weight="400" text-anchor="middle">0.4</text>
+<path d="M687.5 118 L687.5 452" stroke="#dce4eb" stroke-width="1"/>
+<text x="687.5" y="475" fill="#506578" font-size="14" font-weight="400" text-anchor="middle">0.5</text>
+<text x="28" y="105" fill="#173548" font-size="16" font-weight="700" text-anchor="start">Diary available</text>
+<text x="235" y="105" fill="#506578" font-size="14" font-weight="700" text-anchor="end">Starts</text>
+<text x="381" y="105" fill="#02645b" font-size="14" font-weight="700" text-anchor="end">Smaller error</text>
+<text x="413" y="105" fill="#a73d23" font-size="14" font-weight="700" text-anchor="start">Larger error</text>
+<text x="844" y="105" fill="#506578" font-size="14" font-weight="700" text-anchor="middle">Δ mg/dL  [95% interval]</text>
+<path d="M28 223 L952 223" stroke="#dce4eb" stroke-width="1"/>
+<text x="28" y="256" fill="#173548" font-size="16" font-weight="700" text-anchor="start">No diaries</text>
+<text x="28" y="151" fill="#173548" font-size="15" font-weight="400" text-anchor="start">Brno</text>
+<text x="235" y="151" fill="#506578" font-size="15" font-weight="400" text-anchor="end">4,535</text>
+<path d="M296.75 146 L384.97 146" stroke="#02645b" stroke-width="3"/>
+<path d="M296.75 140 L296.75 152" stroke="#02645b" stroke-width="2"/>
+<path d="M384.97 140 L384.97 152" stroke="#02645b" stroke-width="2"/>
+<circle cx="341.19" cy="146" r="6.5" fill="#02645b" stroke="white" stroke-width="1.5"/>
+<text x="794" y="151" fill="#02645b" font-size="16" font-weight="700" text-anchor="end">−0.092</text>
+<text x="808" y="151" fill="#173548" font-size="15" font-weight="400" text-anchor="start">[−0.168, −0.017]</text>
+<text x="28" y="197" fill="#173548" font-size="15" font-weight="400" text-anchor="start">Duke</text>
+<text x="235" y="197" fill="#506578" font-size="15" font-weight="400" text-anchor="end">3,795</text>
+<path d="M507.48 192 L575.75 192" stroke="#a73d23" stroke-width="3"/>
+<path d="M507.48 186 L507.48 198" stroke="#a73d23" stroke-width="2"/>
+<path d="M575.75 186 L575.75 198" stroke="#a73d23" stroke-width="2"/>
+<circle cx="541.29" cy="192" r="6.5" fill="#a73d23" stroke="white" stroke-width="1.5"/>
+<text x="794" y="197" fill="#a73d23" font-size="16" font-weight="700" text-anchor="end">+0.250</text>
+<text x="808" y="197" fill="#173548" font-size="15" font-weight="400" text-anchor="start">[+0.192, +0.309]</text>
+<text x="28" y="297" fill="#173548" font-size="15" font-weight="400" text-anchor="start">Brno</text>
+<text x="235" y="297" fill="#506578" font-size="15" font-weight="400" text-anchor="end">4,535</text>
+<path d="M282.14 292 L370.72 292" stroke="#02645b" stroke-width="3"/>
+<path d="M282.14 286 L282.14 298" stroke="#02645b" stroke-width="2"/>
+<path d="M370.72 286 L370.72 298" stroke="#02645b" stroke-width="2"/>
+<circle cx="328.54" cy="292" r="6.5" fill="#02645b" stroke="white" stroke-width="1.5"/>
+<text x="794" y="297" fill="#02645b" font-size="16" font-weight="700" text-anchor="end">−0.114</text>
+<text x="808" y="297" fill="#173548" font-size="15" font-weight="400" text-anchor="start">[−0.193, −0.041]</text>
+<text x="28" y="343" fill="#173548" font-size="15" font-weight="400" text-anchor="start">Duke</text>
+<text x="235" y="343" fill="#506578" font-size="15" font-weight="400" text-anchor="end">3,795</text>
+<path d="M508.65 338 L569.41 338" stroke="#a73d23" stroke-width="3"/>
+<path d="M508.65 332 L508.65 344" stroke="#a73d23" stroke-width="2"/>
+<path d="M569.41 332 L569.41 344" stroke="#a73d23" stroke-width="2"/>
+<circle cx="539.62" cy="338" r="6.5" fill="#a73d23" stroke="white" stroke-width="1.5"/>
+<text x="794" y="343" fill="#a73d23" font-size="16" font-weight="700" text-anchor="end">+0.247</text>
+<text x="808" y="343" fill="#173548" font-size="15" font-weight="400" text-anchor="start">[+0.194, +0.298]</text>
+<text x="28" y="389" fill="#173548" font-size="15" font-weight="400" text-anchor="start">Glucdict · local</text>
+<text x="235" y="389" fill="#506578" font-size="15" font-weight="400" text-anchor="end">1,791</text>
+<path d="M372.56 384 L567.23 384" stroke="#506578" stroke-width="3"/>
+<path d="M372.56 378 L372.56 390" stroke="#506578" stroke-width="2"/>
+<path d="M567.23 378 L567.23 390" stroke="#506578" stroke-width="2"/>
+<circle cx="470.56" cy="384" r="6.5" fill="#506578" stroke="white" stroke-width="1.5"/>
+<text x="794" y="389" fill="#506578" font-size="16" font-weight="700" text-anchor="end">+0.129</text>
+<text x="808" y="389" fill="#173548" font-size="15" font-weight="400" text-anchor="start">[−0.038, +0.294]</text>
+<text x="28" y="435" fill="#173548" font-size="15" font-weight="400" text-anchor="start">Glucdict · UTC</text>
+<text x="235" y="435" fill="#506578" font-size="15" font-weight="400" text-anchor="end">1,786</text>
+<path d="M494.88 430 L654.55 430" stroke="#a73d23" stroke-width="3"/>
+<path d="M494.88 424 L494.88 436" stroke="#a73d23" stroke-width="2"/>
+<path d="M654.55 424 L654.55 436" stroke="#a73d23" stroke-width="2"/>
+<circle cx="572.9" cy="430" r="6.5" fill="#a73d23" stroke="white" stroke-width="1.5"/>
+<text x="794" y="435" fill="#a73d23" font-size="16" font-weight="700" text-anchor="end">+0.304</text>
+<text x="808" y="435" fill="#173548" font-size="15" font-weight="400" text-anchor="start">[+0.171, +0.444]</text>
+<path d="M28 491 L952 491" stroke="#dce4eb" stroke-width="1"/>
+<text x="28" y="518" fill="#506578" font-size="15" font-weight="400" text-anchor="start">10,000 paired resamples of 12 Brno participants, 15 Duke participants or 13 Glucdict folders.</text>
+<text x="28" y="542" fill="#506578" font-size="15" font-weight="400" text-anchor="start">Diary entries include future logs. Duke lacks a movement diary. The two clocks use the same Glucdict release.</text>
+</g></svg>

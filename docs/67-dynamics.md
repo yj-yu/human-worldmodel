@@ -1,6 +1,6 @@
 # 67. 움직이고 먹는 동안 이어지는 상태를 직접 학습하기
 
-[월드 모델 학습 계획](54-learning.md) · [공개 자료로 재현](../tools/evidence/DYNAMICS_TRAINING.md) · [기록과 시계](55-timeline.md) · [실제 운동 시각과 오차](../tools/evidence/MOTION_ADAPTER.md)
+[새 관측으로 예측 다시 하기](69-feedback.md) · [월드 모델 학습 계획](54-learning.md) · [공개 자료로 재현](../tools/evidence/DYNAMICS_TRAINING.md) · [기록과 시계](55-timeline.md) · [실제 운동 시각과 오차](../tools/evidence/MOTION_ADAPTER.md)
 
 한 사람이 저녁을 먹고 걷다가 쉬고 다음 간식을 먹는다. 모델은 음식의 이름이나 예제 번호를 받지 않는다. 매 5분마다 그동안 들어온 영양소, 활동 종류별 시간 비율, 지금까지의 측정 기록과 시각을 받는다. 오늘 처음 보는 조합에도 같은 상태 갱신 함수를 반복 적용한다.
 

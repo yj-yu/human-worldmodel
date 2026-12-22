@@ -1,6 +1,6 @@
 # Training across meals, motion and missing observations
 
-[Training code](../../src/human_worldmodel/learning/dynamics_training.py) · [Reproduction](dynamics_cli_check.py) · [All aggregate results](dynamics_training.json) · [Movement timing](MOTION_ORDER.md) · [Original transition](ARRIVAL.md)
+[Subsequent sensor updates](FEEDBACK.md) · [Training code](../../src/human_worldmodel/learning/dynamics_training.py) · [Reproduction](dynamics_cli_check.py) · [All aggregate results](dynamics_training.json) · [Movement timing](MOTION_ORDER.md) · [Original transition](ARRIVAL.md)
 
 **What generalizes?** A model trained on 44 Brno participants reduced one-hour glucose error relative to holding the last measurement in the 12 held-out participants at that site. In 15 Duke participants, the last measurement had smaller one-hour glucose error. One-hour pulse MAE favored the recurrent model at both sites. These checks exercise the local training path on previously examined data. There was no new registration, prospective recruitment or clinical evaluation.
 

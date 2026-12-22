@@ -2620,6 +2620,7 @@
       ['#world/rhythm-evidence', ['rhythm-lab', { evidence: true }]],
       ['#world/timeline', ['timeline-lab']],
       ['#world/dynamics', ['timeline-lab', { training: true }]],
+      ['#world/feedback', ['timeline-lab', { feedback: true }]],
       ['#world/timeline-evidence', ['timeline-lab', { evidence: true }]],
       ['#world/local-fit', ['timeline-lab', { local: true }]],
       ['#world/intake', ['intake-lab']],

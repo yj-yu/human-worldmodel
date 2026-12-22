@@ -54,7 +54,15 @@
     );
     let v,
       s,
-      page = data.training ? 'model' : data.local ? 'personal' : data.evidence ? 'study' : 'scene',
+      page = data.feedback
+        ? 'feedback'
+        : data.training
+          ? 'model'
+          : data.local
+            ? 'personal'
+            : data.evidence
+              ? 'study'
+              : 'scene',
       key = data.training ? 'pulse' : 'glucose',
       band = true,
       offset = data.training ? 5 : 30,
@@ -85,6 +93,7 @@
       },
       signal,
     );
+    const feedback = S.FeedbackLab.create(root, l, actions, signal);
     const testing = () => page === 'model';
     const body = () => page === 'scene' || (testing() && !models.isJournal());
     const openTab = () => page === 'journal';
@@ -191,7 +200,7 @@
       }
     }
     function refresh() {
-      if (page === 'study' || page === 'personal' || !v) return;
+      if (page === 'study' || page === 'feedback' || page === 'personal' || !v) return;
       plot = P.plot($('plot'), v, key, band, l);
       current();
       if (body()) stage.draw();
@@ -308,7 +317,9 @@
       for (const k of Object.keys(V.tabs(t))) pressed('tab-' + k, k === page);
       ic('study').hidden = page !== 'study';
       $('personal').hidden = page !== 'personal';
-      ic('work').hidden = page === 'study' || page === 'personal';
+      ic('work').hidden = page === 'study' || page === 'personal' || page === 'feedback';
+      feedback.show(page === 'feedback');
+      if (page === 'feedback') return;
       if (page === 'personal') {
         personal.draw();
         return;
