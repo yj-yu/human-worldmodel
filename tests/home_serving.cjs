@@ -97,6 +97,11 @@ function posed(phase, checkArm = false) {
     }
 }
 for (let k = 0; k <= 720; k++) posed(k / 720, k % 5 === 0);
+// Resolve the brief approach and release windows of one whole piece.
+for (let k = 0; k <= 210; k++) {
+  posed((27 + (k / 210) * 0.22) / 36);
+  posed((29 + 0.61 + (k / 210) * 0.39) / 36);
+}
 for (const key of ['dish', 'pile', 'finger', 'sleeve1', 'sleeve2', 'fabric'])
   assert(mins[key] > 0, key + ' contact at ' + info[key]);
 assert(mins.finger < 0.0005);

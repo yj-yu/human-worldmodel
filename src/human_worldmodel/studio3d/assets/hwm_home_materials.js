@@ -534,6 +534,20 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  }else if(m==3||m==13||m==28||m==29||m==30){
  float fuzz=.04*(1.-abs(dot(n,v)));
  albedo=albedo*(.794+.253*tex+.138*broad)+fuzz;
+ if(m==3 && layer==4 && chart.x>1.5){
+   // Filter the rib columns in screen space and follow the rolled hem
+   // with a pair of rows of stitches. The threads stay on the moving wrist.
+   float yarn=(chart.x-2.)*72.;
+   float px=fwidth(yarn);
+   float detail=1.-smoothstep(.18,.68,px);
+   float ridge=cos(yarn*6.2831853);
+   float band=min(abs(chart.y-.425),abs(chart.y-.721));
+   float edge=max(.003,fwidth(chart.y));
+   float seam=(1.-smoothstep(.008,.018+edge,band))*min(1.,.019/edge);
+   albedo*=.946+detail*(.15*ridge-.067*ridge*ridge)+.101*noiseAt(chart*vec2(142.,71.));
+   albedo*=1.-.39*seam;
+   albedo+=.066*seam*detail*smoothstep(-.24,.39,ridge);
+ }
  if(m==30){
    // The trouser chart runs around the leg then down the inseam.
    // Fade fine stitching and diagonal twill before they alias.

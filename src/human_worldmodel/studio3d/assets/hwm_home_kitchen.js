@@ -24,7 +24,7 @@
     orange: 0.042,
     potato: 0.037,
     bread: 0.06,
-    banana: 0.027,
+    banana: 0.042,
   };
   // A mix is shown one item at a time. Switch at the bottom of the arc.
   // Portion counts never multiply the number of generated objects.

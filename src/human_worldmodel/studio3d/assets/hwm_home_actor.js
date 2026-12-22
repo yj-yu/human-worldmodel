@@ -171,10 +171,10 @@
     const wrist = S.HomeMesh.add(grip, palm(dish));
     return { pitch, lips, grip, wrist };
   }
-  function palm({ width, tilt, drink, wrist, axes }) {
+  function palm({ width, tilt, wrist, axes }) {
     if (wrist) return S.HomeMesh.apply(wrist, axes);
-    const c = drink ? Math.cos(tilt) : 1,
-      s = drink ? Math.sin(tilt) : 0;
+    const c = Math.cos(tilt),
+      s = Math.sin(tilt);
     return [width + 0.063, -0.043 * c - 0.046 * s, -0.043 * s + 0.046 * c];
   }
   function leanAtTap(d) {
@@ -583,48 +583,17 @@
           dish.roll,
           dish.tilt,
         );
-      group(0, 0, 0, 0, () => S.HomeKitchen.held(m, dish), 0, dish.tilt);
-      group(0, 0, 0, 0, grip, 0, dish.drink ? dish.tilt : 0);
-    }
-    function grip() {
-      const { width: x, spoon } = dish;
-      const narrow = spoon || ['gimbap', 'egg', 'potato', 'banana', 'bread'].includes(dish.id);
-      const inset = narrow ? 0.014 : dish.drink ? -0.012 : 0;
-      const segment = (a, b, r, q) => {
-        rod(a, b, r, skin, T.skin, 12, q, false);
-        ball(...b, q, q, q, skin, T.skin, 12);
-      };
-      const base = [x + 0.027, -0.012, 0.016];
-      const wrist = [x + 0.063, -0.043, 0.046];
-      ball(...base, 0.034, 0.041, 0.021, skin, T.skin, 18);
-      segment(base, wrist, 0.029, 0.032);
-      for (let j = 0; j < 4; j++) {
-        const y = 0.018 - 0.016 * j,
-          r = 0.0094 - j * 0.00052;
-        const start = [x + 0.024, y - 0.003, 0.016];
-        const back = [x + 0.014, y + 0.001, -0.006 + inset * 0.31];
-        const middle = [x - 0.003, y - 0.001, -0.024 + inset];
-        const tip = [x - 0.018 + j * 0.002, y - 0.003, -0.03 + inset];
-        segment([x + 0.039, y - 0.012, 0.025], start, r + 0.005, r + 0.002);
-        segment(start, back, r + 0.002, r + 0.001);
-        segment(back, middle, r + 0.001, r);
-        segment(middle, tip, r, r * 0.86);
-      }
-      const root = [x + 0.032, -0.005, 0.029];
-      const knuckle = [x + 0.011, 0.014, 0.039 - inset * 0.53];
-      const thumb = [x - 0.012, 0.021, 0.034 - inset];
-      segment(root, knuckle, 0.017, 0.0126);
-      segment(knuckle, thumb, 0.0124, 0.0109);
       group(
-        thumb[0] + 0.003,
-        thumb[1] + 0.0065,
-        thumb[2] + 0.007,
-        -0.19,
+        0,
+        0,
+        0,
+        0,
         () => {
-          ball(0, 0, 0, 0.007, 0.0032, 0.0058, 0xd89978, T.nail, 12);
+          S.HomeKitchen.held(m, dish);
+          S.HomeAvatar.foodGrip(m, dish);
         },
-        -0.24,
-        0.83,
+        0,
+        dish.tilt,
       );
     }
     function hold() {
@@ -656,8 +625,7 @@
               b[1] += 0.373 * (1 - dish.depart);
               b[2] += 0.173 * (1 - dish.depart);
             }
-            rod(a, b, 0.046, shirt, T.linen, 16, 0.072);
-            rod(along(a, b, 0.025), along(a, b, 0.137), 0.052, trim, T.linen, 16, 0.055);
+            S.HomeAvatar.forearm(m, a, b);
           });
         },
         0,

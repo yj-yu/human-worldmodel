@@ -74,6 +74,451 @@
       true,
     );
   }
+  // Smooth the grasp in millimetres. A single skin patch continues across
+  // all the finger joints. Transport the nail-facing frame back from the
+  // last phalanx so an almost vertical knuckle cannot flip the surface.
+  function digit(m, path, dorsal, thumb = false, contact = null) {
+    const { Mat, cross, unit, sub, add, scale } = S.HomeMesh;
+    const last = (path.length - 1) * 5;
+    const rows = Array.from({ length: last + 1 }, (_, j) => {
+      const t = j / last,
+        [x, y, z, r] = sample(path, t);
+      const d = unit(sub(sample(path, t + 0.001), sample(path, t - 0.001)).slice(0, 3));
+      return { p: [x, y, z], r, d };
+    });
+    const tip = rows[last];
+    let a = unit(cross(dorsal, tip.d));
+    let distance = 0;
+    for (let j = last; j >= 0; j--) {
+      const ring = rows[j];
+      if (j < last) distance += Math.hypot(...sub(ring.p, rows[j + 1].p));
+      ring.h = -distance;
+      ring.b = unit(cross(ring.d, a));
+      a = ring.a = cross(ring.b, ring.d);
+    }
+    // The distal pad rounds off beyond the last joint centre.
+    for (let j = 1; j <= 6; j++) {
+      const angle = (j * (Math.PI / 2 - 0.00001)) / 6,
+        h = Math.sin(angle) * tip.r;
+      rows.push({ ...tip, p: add(tip.p, scale(tip.d, h)), h, r: tip.r * Math.cos(angle) });
+    }
+    // Round the base into the palm so a tangent view of a knuckle
+    // never shows an open cross section.
+    const base = rows[0],
+      rootRings = 4;
+    for (let j = 1; j <= rootRings; j++) {
+      const angle = (j * (Math.PI / 2 - 0.00001)) / rootRings;
+      const h = -Math.sin(angle) * base.r;
+      rows.unshift({ ...base, p: add(base.p, scale(base.d, h)), h: base.h + h, r: base.r * Math.cos(angle) });
+    }
+    function shell(i, angle, bias = 0) {
+      const { p, a, b, r } = rows[i];
+      const side = Math.cos(angle),
+        back = Math.sin(angle);
+      // A shallow dorsal crease between each pair of phalanges.
+      const t = i - rootRings;
+      const crease = t > 0 && t < last && t % 5 === 0 ? Math.max(0, back) * Math.min(0.49, r * 0.05) : 0;
+      const width = (r + bias) * side,
+        height = (r * (back > 0 ? 0.91 : 1) - crease + bias) * back;
+      const q = add(p, add(scale(a, width), scale(b, height)));
+      return contact ? contact(q) : q;
+    }
+    surface(m, thumb ? 20 : 16, rows.length - 1, skin, Mat.skin, (u, v, i, j) => shell(j, tau * u), 1, true);
+    // A curved nail bed and pale distal rim follow the very same sections
+    // as the skin. Sink the side walls slightly into the lateral folds.
+    const nail = (u, v) => {
+      const w = 2 * u - 1,
+        h = tip.r * (-1.04 + 1.71 * v + w * w * (0.33 - 0.55 * v)),
+        angle = Math.PI * 0.5 + w * (thumb ? 0.79 : 0.73) * (0.96 + 0.05 * Math.sin(v * Math.PI));
+      let j = 1;
+      while (j < rows.length - 1 && rows[j].h < h) j++;
+      const t = clamp((h - rows[j - 1].h) / (rows[j].h - rows[j - 1].h));
+      const bias = 0.27 + 0.22 * (1 - w * w) - 0.53 * Math.pow(w, 8) - 0.45 * Math.pow(1 - v, 10);
+      return add(scale(shell(j - 1, angle, bias), 1 - t), scale(shell(j, angle, bias), t));
+    };
+    surface(m, 10, 9, 0xd99a80, Mat.nail, (u, v) => nail(u, v * 0.916));
+    surface(m, 10, 2, 0xeac4a9, Mat.nail, (u, v) => nail(u, 0.916 + v * 0.084));
+  }
+  function palm(m, path, axis) {
+    sweep(m, path, axis, skin, S.HomeMesh.Mat.skin, 20, 20);
+  }
+  // A spoon rests between the index finger and thumb and continues
+  // across the web of the hand. The lower fingers curl under the stem.
+  function utensil(m) {
+    palm(
+      m,
+      [
+        [100, -50, 54, 3, 2],
+        [94, -47, 50, 23, 19],
+        [84, -43, 46, 30, 27],
+        [73, -42, 27, 22.5, 24],
+        [65, -38, 4, 27, 18],
+        [58, -31, -11, 34, 15],
+        [51, -27, -15, 27, 14],
+        [49, -20, -17, 11, 6],
+        [48, -20, -18, 1, 1],
+      ],
+      [0, 1, 0],
+    );
+    digit(
+      m,
+      [
+        [58, -5, -5, 14],
+        [48, 7, -12, 12.6],
+        [32, 16, -8, 10.7],
+        [16, 19, 3, 9.6],
+        [7, 18.8, 10, 8.9],
+      ],
+      [-0.12, 0.92, 0.3],
+    );
+    for (let j = 0; j < 3; j++) {
+      const r = 9.45 - j * 0.5,
+        y = -9 - j * 17;
+      digit(
+        m,
+        [
+          [56, y - 6, -8, r + 4.1],
+          [45, y, -17, r + 2.8],
+          [26 + j * 3, y, -15, r + 1.5],
+          [16 + j * 4, y, -4, r],
+          [19 + j * 4, y - 3, 9, r - 0.25],
+          [31 + j * 4, y - 5, 16, r - 0.9],
+        ],
+        [0.16, 0.48, 1],
+      );
+    }
+    digit(
+      m,
+      [
+        [80, -36, 45, 17],
+        [66, -26, 44, 17.5],
+        [49, -12, 40, 15],
+        [34, -1, 37.6, 12],
+        [21, 2, 33.9, 10.5],
+      ],
+      [-0.12, 0.5, 1],
+      true,
+    );
+  }
+  // Bound a solid snack with supporting planes measured on its own mesh.
+  // Move a knuckle out until its pad has room. Only fit the hand once per
+  // held form. The food, fingers and wrist then turn together.
+  function padFit(dish) {
+    const model = S.HomeMesh.create();
+    S.HomeKitchen.held(model, { ...dish, phase: 0 });
+    const planes = [];
+    const support = (a, b, c) => {
+      let h = -Infinity;
+      for (const { points: p } of model.patches)
+        for (let j = 0; j < p.length; j += 6) h = Math.max(h, a * p[j] + b * p[j + 1] + c * p[j + 2]);
+      planes.push([a, b, c, h * 1000]);
+    };
+    for (let k = -8; k <= 8; k++) {
+      const t = (k * Math.PI) / 18,
+        g = Math.cos(t);
+      for (let i = 0; i < 32; i++)
+        support(g * Math.cos((tau * i) / 32), Math.sin(t), g * Math.sin((tau * i) / 32));
+    }
+    support(0, 1, 0);
+    support(0, -1, 0);
+    // Fit joint centres (which have a radius) before sampling the skin.
+    // Close only the tip. The final pass keeps the skin just outside the
+    // support envelope even where a curved segment cuts a corner.
+    return ([x, y, z, r], i, path) => {
+      let best = -Infinity,
+        normal;
+      for (const p of planes) {
+        const d = x * p[0] + y * p[1] + z * p[2] - p[3];
+        if (d > best) {
+          best = d;
+          normal = p;
+        }
+      }
+      const end = r != null && i === path.length - 1;
+      const f = Math.max(end ? -13 : 0, (r == null ? 0.57 : r + (end ? 0.28 : 0.72)) - best);
+      const q = [x + normal[0] * f, y + normal[1] * f, z + normal[2] * f];
+      if (r != null) q.push(r);
+      return q;
+    };
+  }
+  // Grip the cylinder in its own coordinate frame, so the fingers and
+  // nail beds turn with the cup while its liquid stays level in the room.
+  function vessel(m, coffee) {
+    const pad = ([x, y, z]) => {
+      const r = Math.hypot(x, z);
+      // The wall tapers from 46 to 48 mm. Allow for the two glazed bands.
+      const body = 46 + 0.02 * clamp(y + 41, 0, 100);
+      const stripe = 47.6 - Math.min(Math.abs(y + 27), Math.abs(y + 34)) * 0.076;
+      const limit = Math.max(body, stripe) + 0.46;
+      const f = Math.max(1, limit / r);
+      return [f * x, y, f * z];
+    };
+    if (coffee) {
+      palm(
+        m,
+        [
+          [142, -51, 52, 3, 2],
+          [138, -48, 49, 24, 20],
+          [130, -43, 46, 30, 27],
+          [115, -25, 30, 34, 24],
+          [108, -12, 21, 38, 20],
+          [103, -8, 15, 37, 18],
+          [99, -5, 13, 31, 13],
+          [96, -5, 12, 12, 6],
+          [96, -5, 12, 1, 1],
+        ],
+        [0, 1, 0],
+      );
+      // Index and middle fingers pass through the handle from the far side.
+      for (let j = 0; j < 4; j++) {
+        const y = 10 - 18 * j,
+          r = 9 - j * 0.38;
+        const wrap = j < 2;
+        digit(
+          m,
+          [
+            [114, y - 9, 25, r + 5],
+            [104, y, 9, r + 3],
+            [99 - j, y + 1, -12, r + 1.7],
+            [84, y, -27, r + 1],
+            [wrap ? 64 : 73, y, -24, r + 0.3],
+            [wrap ? 64.6 : 65, wrap ? y - 1 : y - 4, wrap ? -10 : -19, r],
+            [wrap ? 64.6 : 66, wrap ? y - 1 : y - 6, wrap ? 10 : j === 2 ? -14.35 : -11, r * 0.91],
+          ],
+          wrap ? [-1, 0, 0] : [-0.6, -0.13, -1],
+          false,
+          pad,
+        );
+      }
+      digit(
+        m,
+        [
+          [119, -12, 34, 17],
+          [103, 5, 35, 17.8],
+          [90, 19, 31, 15],
+          [77, 31, 22, 12],
+          [65, 38, 17, 10.6],
+        ],
+        [0.14, 0.71, 1],
+        true,
+        pad,
+      );
+      return;
+    }
+    palm(
+      m,
+      [
+        [131, -53, 53, 1, 1],
+        [124, -49, 51, 25, 24],
+        [117, -43, 46, 31, 27],
+        [97, -24, 29, 35, 22],
+        [82, -10, 20, 38, 20],
+        [72, -6, 13, 36, 19],
+        [65, -6, 11, 27, 14],
+        [62, -5, 10, 3, 3],
+      ],
+      [0, 1, 0],
+    );
+    for (let j = 0; j < 4; j++) {
+      const y = 20 - 18 * j,
+        r = 9.45 - j * 0.43;
+      digit(
+        m,
+        [
+          [86, y - 10, 22, r + 5],
+          [72, y - 1, 7, r + 3.1],
+          [61, y + 1, -11, r + 1.7],
+          [51, y + 1, -29, r + 0.9],
+          [37 + j * 2, y, -44 + j, r],
+          [[18, 12, 17, 27][j], y - 2, [-53, -54, -52, -48][j], r * 0.91],
+        ],
+        [0.25, -0.02, -1],
+        false,
+        pad,
+      );
+    }
+    digit(
+      m,
+      [
+        [100, -17, 38, 17],
+        [82, 3, 42, 18],
+        [63, 16, 45, 15.5],
+        [44, 24, 49, 12.6],
+        [24, 26, 53, 11],
+      ],
+      [0.26, 0.61, 1],
+      true,
+      pad,
+    );
+  }
+  function foodGrip(m, dish) {
+    const { width, spoon, drink, id } = dish;
+    stamp(m, 'grasp-' + id + '-' + (spoon ? 'spoon' : 'held'), (g) => {
+      if (drink) return vessel(g, id === 'coffee');
+      if (spoon) return utensil(g);
+      const fit = padFit(dish);
+      const x = width * 1000;
+      const inset = id === 'bread' ? 14 : 0;
+      palm(
+        g,
+        [
+          [x + 76, -51, 53, 2, 2],
+          [x + 68, -48, 51, 25, 22],
+          [x + 63, -43, 46, 31, 28],
+          [x + 47, -25, 30, 36, 24],
+          [x + 31, -11, 20, 38, 21],
+          [x + 23, -6, 17, 36, 19],
+          [x + 14, -6, 14, 29, 14],
+          [x + 9, -5, 14, 2, 2],
+        ],
+        [0, 1, 0],
+      );
+      // Close the four pads against the back of the item. The thumb
+      // opposes from the near side and settles on the skin.
+      for (let j = 0; j < 4; j++) {
+        const y = 19 - 17.5 * j,
+          r = 9.2 - j * 0.5;
+        digit(
+          g,
+          [
+            [x + 40, y - 12, 25, r + 5],
+            [x + 27, y - 3, 11, r + 3],
+            [x + 15, y + 1, -6 + inset * 0.31, r + 1.4],
+            [x - 1, y - 1, -29 + inset * 0.375, r],
+            [x - 19 + j * 2, y - 3, -32 + inset, r * 0.89],
+          ].map(fit),
+          [0.2, 0.04, -1],
+          false,
+          fit,
+        );
+      }
+      digit(
+        g,
+        [
+          [x + 48, -19, 37, 16],
+          [x + 30, -2, 33, 17.5],
+          [x + 13, 14, 39 - inset * 0.53, 13],
+          [x - 11, 21, 33 - inset, 10.7],
+        ].map(fit),
+        [-0.05, 0.58, 1],
+        true,
+        fit,
+      );
+    });
+  }
+  // The first-person camera sees the underside of the wrist when it dips
+  // towards the plate. Fold the cuff back inside itself and close it over
+  // a skin cap. Only the offscreen continuation stretches with the reach.
+  function forearm(m, wrist, elbow) {
+    const { Mat, sub } = S.HomeMesh;
+    const [x, y, z] = sub(elbow, wrist);
+    const len = Math.hypot(x, y, z);
+    m.group(
+      ...wrist,
+      Math.atan2(x, z),
+      () => {
+        stamp(m, 'cuff', (g) => {
+          g.ball(0, 0, 0, 0.031, 0.029, 0.021, skin, Mat.skin, 18);
+          // Millimetres from the wrist, radius. The rolled edges sit proud
+          // of the close ribbing and cast a fine shadow under each fold.
+          const cuff = [
+            [9, 26],
+            [4, 27],
+            [0.7, 29],
+            [-0.5, 32],
+            [-0.3, 35],
+            [0.5, 36.7],
+            [1.8, 38.2],
+            [4, 38.9],
+            [6, 38.9],
+            [8, 38.4],
+            [9, 38.6],
+            [18, 39.4],
+            [30, 41.9],
+            [38, 43.4],
+            [43, 44.6],
+            [45, 45.1],
+            [46, 44.6],
+            [47, 45],
+            [49.3, 46.7],
+            [51, 46.9],
+            [53, 46.5],
+            [55, 45],
+            [58, 42],
+          ];
+          surface(
+            g,
+            36,
+            cuff.length - 1,
+            0x225356,
+            Mat.linen,
+            (u, v, i, j) => {
+              const a = tau * u,
+                [h, r] = cuff[j];
+              const radius = r + 0.58 * Math.cos(3 * a + 0.3 * v) + 0.35 * Math.cos(8 * a - v);
+              return [
+                radius * Math.cos(a),
+                0.946 * radius * Math.sin(a),
+                h + 1.7 * Math.cos(2 * a + 0.49 * v),
+              ];
+            },
+            1,
+            true,
+          );
+          g.patches.at(-1).ribbed = true;
+          // Short diagonal folds widen where the cloth gathers above the hem.
+          const gathers = [
+            [51, 41, 0],
+            [53, 45, 0.1],
+            [55, 47.5, 0.14],
+            [58, 51, 0.35],
+            [62, 54, 0.56],
+            [68, 56, 0.75],
+            [74, 56.1, 0.83],
+            [80, 54, 0.65],
+            [84, 52.7, 0.52],
+            [89, 55, 0.62],
+            [96, 57.1, 0.86],
+            [109, 57.9, 1],
+            [124, 57, 0.8],
+            [148, 58.7, 0.87],
+            [160, 60, 1],
+            [169, 60.8, 1],
+            [180, 59, 0.84],
+            [185, 60, 0.74],
+            [193, 62.5, 0.8],
+            [208, 63, 0.43],
+            [219, 63.3, 0.25],
+            [230, 64, 0],
+          ];
+          surface(
+            g,
+            36,
+            gathers.length - 1,
+            0x327272,
+            Mat.linen,
+            (u, v, i, j) => {
+              const [h, r, f] = gathers[j],
+                a = tau * u;
+              const bias = a + 0.26 * Math.sin(0.027 * h) + 0.064 * Math.sin(0.09 * h + a);
+              const dr =
+                1.94 * Math.sin(5 * bias + 0.5) +
+                1.24 * Math.cos(9 * bias - 0.85) +
+                0.96 * Math.sin(4 * a - 0.112 * h);
+              const dz = 5.6 * Math.sin(2 * a + 0.016 * h) + 2.3 * Math.cos(5 * a + 0.057 * h);
+              const radius = r + dr * f;
+              return [radius * Math.cos(a), (1 - 0.047 * (1 - v)) * radius * Math.sin(a), h + dz * f];
+            },
+            1,
+            true,
+          );
+        });
+        if (len > 0.229) m.rod([0, 0, 0.228], [0, 0, len], 0.064, 0x327272, Mat.linen, 20, 0.071);
+      },
+      0,
+      -Math.atan2(y, Math.hypot(x, z)),
+    );
+  }
   const localBar = [0.25, 1.2255, -0.662],
     barSlope = Math.atan2(0.059, 0.23);
   const rootOfHand = [-15, 41, 75];
@@ -950,5 +1395,17 @@
       }
     m.instance(patch, true);
   }
-  S.HomeAvatar = Object.freeze({ hand, handle, head, shirt, sleeve, trousers, pull });
+  S.HomeAvatar = Object.freeze({
+    hand,
+    handle,
+    head,
+    shirt,
+    sleeve,
+    trousers,
+    pull,
+    palm,
+    digit,
+    foodGrip,
+    forearm,
+  });
 })(globalThis);

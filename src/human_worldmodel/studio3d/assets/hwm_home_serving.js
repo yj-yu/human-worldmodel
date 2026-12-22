@@ -305,6 +305,7 @@
     const [cx, cz] = S.HomeActor.seat('table').p;
     return [x - cx, y - height, z - cz];
   }
+  const wristAt = (lift) => [0.108, 0.051 - 0.031 * lift, 0.043];
   function dish(p, phase, served) {
     const frame = state(p, phase);
     const { j, n, t, stock, fraction } = frame;
@@ -343,7 +344,7 @@
       tip,
       cut,
       lift,
-      wrist: [0.108, 0.051 - 0.031 * lift, 0.043],
+      wrist: wristAt(lift),
     };
   }
   function setting(m, d, shades) {
@@ -399,44 +400,75 @@
   }
   // Thumb on top, curled index and middle fingers under the edge. Start
   // above the ceramic and close underneath only as the piece clears it.
-  function hand(m, d) {
-    const T = S.HomeMesh.Mat,
-      tone = 0xc98760;
-    const link = (a, b, r, q) => {
-      m.rod(a, b, r, tone, T.skin, 13, q, false);
-      m.ball(...b, q, q, q, tone, T.skin, 12);
-    };
-    const { lift, wrist } = d;
+  // The wrist and joints depend only on the lift. Cache a finite set of
+  // local frames and blend the identical finger and nail grids in between.
+  const pinchPoses = [];
+  const steps = 12;
+  function pinchFrame(k) {
+    if (!pinchPoses[k]) {
+      const g = S.HomeMesh.create();
+      pinchGrip(g, k / steps);
+      pinchPoses[k] = g.patches;
+    }
+    return pinchPoses[k];
+  }
+  function hand(m, { lift }) {
+    const f = lift * steps,
+      i = Math.floor(f);
+    if (i === f) m.instance(pinchFrame(i));
+    else m.blend(pinchFrame(i), pinchFrame(i + 1), f - i);
+  }
+  function pinchGrip(m, lift) {
+    const wrist = wristAt(lift);
+    const { digit, palm } = S.HomeAvatar;
     const curl = ease(0.03, 0.57, lift),
       pinch = ease(0.53, 1, lift);
-    const base = [0.07, 0.031 - 0.027 * lift, 0.008];
-    m.ball(...wrist, 0.031, 0.031, 0.031, tone, T.skin, 16);
-    link(wrist, base, 0.031, 0.025);
-    m.group(...base, -0.12, () => m.ball(0, 0, 0, 0.03, 0.022, 0.037, tone, T.skin, 20), -0.29);
-    const thumb = [0.024, 0.0249, -0.001 - 0.008 * lift];
-    const knuckle = [0.046, 0.033, 0.026];
-    const saddle = [0.081, 0.03 - 0.018 * lift, 0.032];
-    m.ball(...saddle, 0.0175, 0.0175, 0.0175, tone, T.skin, 15);
-    link(saddle, knuckle, 0.0175, 0.0138);
-    link(knuckle, thumb, 0.0135, 0.0101);
-    m.group(
-      ...thumb,
-      -0.55,
-      () => m.ball(0.002, 0.0094, 0.001, 0.0077, 0.0019, 0.0062, 0xe4a884, T.nail, 16),
-      -0.23,
-      0.18,
+    const y = 31 - 27 * lift;
+    // The heel fills the cuff and fans into the metacarpals. Radii and
+    // centre lines here share the millimetre coordinates of HomeAvatar.
+    const [x, w, z] = wrist.map((v) => v * 1000);
+    palm(
+      m,
+      [
+        [x + 13, w + 4, z + 10, 0, 0],
+        [x + 7, w + 2, z + 5, 24, 23],
+        [x, w, z, 30, 28],
+        [93, y + 11, 23, 31, 24],
+        [77, y + 4, 9, 36, 22],
+        [65, y, 3, 36, 20],
+        [55, y - 3, 1, 29, 16],
+        [48, y - 5, 1, 15, 10],
+        [47, y - 6, 1, 0, 0],
+      ],
+      [0, 0, 1],
+    );
+    digit(
+      m,
+      [
+        [88, y + 5, 30, 15],
+        [72, 33 - 12 * lift, 36, 18.5],
+        [55, 34 - 4 * lift, 32, 15.7],
+        [42, 32, 22, 13],
+        [30, 28.08, 9 - 5 * lift, 11.4],
+        [24, 25.48, -1 - 8 * lift, 10.3],
+      ],
+      [-0.22, 0.95, 0.54],
+      true,
     );
     for (let j = 0; j < 4; j++) {
-      const z = -0.028 + j * 0.016;
-      const r = 0.0089 - j * 0.00046;
-      const root = [0.071, 0.033 - 0.026 * lift, z];
-      const mid = [0.053 + j * 0.001, 0.015 - 0.022 * lift, z - 0.004];
-      const bend = [0.047 + j * 0.002, 0.004 - 0.029 * curl, z - 0.005];
-      const end = [0.046 + j * 0.002 - (0.029 - j * 0.004) * pinch, 0.0005 - 0.02331 * curl, z + 0.002];
-      m.ball(...root, r + 0.004, r + 0.004, r + 0.004, tone, T.skin, 12);
-      link(root, mid, r + 0.004, r + 0.001);
-      link(mid, bend, r + 0.001, r);
-      link(bend, end, r, r * 0.91);
+      const z = -28 + j * 16;
+      const r = 8.9 - j * 0.46;
+      digit(
+        m,
+        [
+          [76, y + 4, z + 4, 13 - j * 0.45],
+          [63 + j, y - 1, z + 1, r + 2.9],
+          [53 + j, 16 - 22 * lift, z - 3, r + 1],
+          [47 + j * 2, 7 - 31.5 * curl, z - 4, r],
+          [46 + j * 2 - (29 - j * 4) * pinch, 0.5 - 23.31 * curl, z + 2, r * 0.91],
+        ],
+        [0, -1, -0.18],
+      );
     }
   }
   S.HomeServing = Object.freeze({

@@ -97,6 +97,14 @@ The baker traces from the vanity, sink, hob, table, bedroom and living room. Ray
 
 The shader corrects the reflected direction against the room bounds and chooses a mip level by roughness. It recombines the three fields with the current sky, clock and switch. This approximates static reflections. The tap additionally tests the live hand capsules. Only the planar mirrors and windows render the moving room directly. The glossy atlas has its own texture unit 12, separate from window targets 8–11. On software WebGL, movement uses a simple highlight until the camera settles.
 
+## Holding a meal
+
+The hand turns in the local frame of the object. Each finger follows a curved centreline and carries its nail bed with it. Parallel transport keeps the rings from flipping at the knuckles. The grip on solid foods estimates a convex envelope from 546 supporting planes of the rendered mesh. It adjusts the joint centres first, then the surface of the pads. The spoon, tapered cup, open coffee handle and tray need separate grips. In the direct view the tray hides the lower fingers. They remain in the mesh used for reflections, shadows and the external view.
+
+The measured pie uses one wrist and thirteen local hand poses, interpolated continuously as the hand opens or closes. A change of camera, detail level or playback speed leaves the clock and quantity unchanged. Sleeves gather behind a ribbed cuff in the direct view. The rib pattern follows the fabric and fades when too small to resolve.
+
+Run `node tests/home_grasp.cjs` and `node tests/home_serving.cjs`. The first compares edges with faces on the uploaded triangles at both detail levels, checks the seams and normals and looks for nearby pads on separate digits. The second samples the table, stack and arm through the meal, with extra samples near pickup and release. These are checks on selected poses. They do not model friction, grip force or deformation of the food.
+
 ## Filling and drinking
 
 `hwm_home_cup.js` intersects the inner cylinder (43 mm radius, 114 mm deep) with a horizontal free surface. The volume integral uses a circular segment when part of the base is dry. During a sip the angle is solved from the remaining volume at rim contact. The arm draws the cup clear of the outlet before lifting. The hand, wrist and cup rotate together. A tapered stream meets the rising surface, with radius and sound following the same normalized flow. This is a quasi-static approximation. It omits sloshing and swallowing physiology.

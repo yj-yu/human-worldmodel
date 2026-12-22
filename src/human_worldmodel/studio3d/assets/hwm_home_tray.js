@@ -23,46 +23,59 @@
     const finger = (k) => S.HomeMesh.add(base, [k * 0.166, -0.009, 0.004]);
     return { base, wrist, finger };
   }
-  function palm(m, k) {
+  function trayHand(m, k, firstPerson) {
+    const { palm, digit } = S.HomeAvatar;
+    const mirror = (path) => path.map(([x, ...tail]) => [k * x, ...tail]);
     fixed(m, 'grip' + k, (g) => {
-      const { skin, nail } = S.HomeMesh.Mat;
-      const skinTone = 0xc98760;
-      const p = (x, y, z) => [k * x, y, z];
-      const join = (a, b, r, t) => {
-        g.rod(a, b, r, skinTone, skin, 11, t, false);
-        g.ball(...b, t, t, t, skinTone, skin, 10);
-      };
-      const start = p(0.281, -0.021, 0.051);
-      join(start, p(0.258, -0.014, 0.006), 0.032, 0.023);
-      g.ball(...p(0.25, -0.018, 0), 0.032, 0.018, 0.042, skinTone, skin, 16);
+      palm(
+        g,
+        mirror([
+          [291, -22, 63, 1, 1],
+          [286, -22, 57, 24, 22],
+          [281, -21, 51, 30, 27],
+          [264, -21, 25, 34, 22],
+          [249, -21, 7, 37, 19],
+          [232, -21, 0, 35, 16],
+          [219, -19, -1, 29, 12],
+          [214, -19, -1, 2, 2],
+        ]),
+        [0, 0, 1],
+      );
+      digit(
+        g,
+        mirror([
+          [268, -12, 24, 18],
+          [264, 7, 20, 19],
+          [258, 31, 15, 17],
+          [241, 46.83, 7, 14],
+          [222, 45.7, -2, 12.5],
+          [208, 37, -11, 11],
+        ]),
+        [0, 0.93, -0.25],
+        true,
+      );
+    });
+    // The board hides the four fingers from the wearer's eye. Mirrors,
+    // shadows and external cameras still receive both complete hands.
+    if (firstPerson) return;
+    fixed(m, 'under' + k, (g) => {
       for (let j = 0; j < 4; j++) {
-        const z = 0.026 - j * 0.017,
-          r = 0.0093 - j * 0.00054;
-        const base = p(0.257, -0.016, z + 0.004);
-        const a = p(0.22 + j * 0.002, -0.017, z);
-        const b = p(0.189 + j * 0.003, -0.009, z - 0.002);
-        const end = p([0.162, 0.159, 0.167, 0.182][j], -0.008, z - 0.001);
-        join(base, a, r + 0.004, r + 0.001);
-        join(a, b, r + 0.001, r);
-        join(b, end, r, r * 0.87);
-        g.ball(
-          ...p(Math.abs(end[0]) + 0.001, -0.008 - r * 0.75, z - 0.001),
-          0.006,
-          0.0016,
-          0.005,
-          0xe0ac86,
-          nail,
-          10,
+        const z = 26 - j * 17,
+          r = 9.3 - j * 0.54;
+        digit(
+          g,
+          mirror([
+            [257, -18, z + 3, r + 4],
+            [231, -17, z + 1, r + 2.5],
+            [215 + j * 2, -14, z, r + 1.1],
+            [189 + j * 3, -10, z - 2, r],
+            [[162, 159, 167, 182][j], -8.4 + j * 0.425, z - 1, r * 0.87],
+          ]),
+          [0, -1, 0],
+          false,
+          ([x, y, z]) => [x, Math.min(y, -0.2), z],
         );
       }
-      const root = p(0.259, -0.006, 0.024);
-      const b = p(0.257, 0.019, 0.019);
-      const a = p(0.237, 0.042, 0.006);
-      const end = p(0.211, 0.04, -0.009);
-      join(root, b, 0.023, 0.018);
-      join(b, a, 0.018, 0.014);
-      join(a, end, 0.014, 0.012);
-      g.ball(...p(0.212, 0.05, -0.009), 0.008, 0.0028, 0.007, 0xe1ad87, nail, 12);
     });
   }
   function board(m) {
@@ -129,15 +142,13 @@
   function carry(m, foods, frame, firstPerson = false, shades = null, plate = null) {
     m.group(...frame.base, 0, () => {
       service(m, foods, 0, shades, plate);
-      for (const k of [-1, 1]) palm(m, k);
+      for (const k of [-1, 1]) trayHand(m, k, firstPerson);
     });
     if (firstPerson) {
       for (const k of [-1, 1]) {
         const wrist = frame.wrist(k);
-        const cuff = S.HomeMesh.add(wrist, [0.019 * k, -0.017, 0.059]);
         const elbow = S.HomeMesh.add(wrist, [0.058 * k, -0.061, 0.232]);
-        m.rod(wrist, cuff, 0.039, 0x194a4d, S.HomeMesh.Mat.linen, 14, 0.048);
-        m.rod(cuff, elbow, 0.05, 0x327272, S.HomeMesh.Mat.linen, 14, 0.065);
+        S.HomeAvatar.forearm(m, wrist, elbow);
       }
     }
   }

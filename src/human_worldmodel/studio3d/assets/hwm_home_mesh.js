@@ -144,6 +144,32 @@
         patches.push({ ...patch, points, layer });
       }
     }
+    // Interpolate meshes with identical topology in the same local frame.
+    // Decimate before blending on a moving software canvas, so the same
+    // seam samples meet and every intermediate normal has unit length.
+    function blend(from, to, t) {
+      if (coarse) {
+        from = simplified(from);
+        to = simplified(to);
+      }
+      const parts = from.map((p, j) => {
+        const a = p.points,
+          b = to[j].points;
+        const points = new Float32Array(a.length);
+        for (let k = 0; k < a.length; k += 6) {
+          for (let c = k; c < k + 6; c++) points[c] = a[c] + (b[c] - a[c]) * t;
+          const x = points[k + 3],
+            y = points[k + 4],
+            z = points[k + 5];
+          const s = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+          points[k + 3] = x * s;
+          points[k + 4] = y * s;
+          points[k + 5] = z * s;
+        }
+        return { ...p, points };
+      });
+      instance(parts, true);
+    }
     function patch(nx, ny, w, h, color, m, fn) {
       const points = [];
       for (let j = 0; j <= ny; j++)
@@ -300,7 +326,23 @@
         );
       }
     }
-    return { patches, random, patch, group, part, world, instance, box, rod, post, arc, ball, lathe, stream };
+    return {
+      patches,
+      random,
+      patch,
+      group,
+      part,
+      world,
+      instance,
+      blend,
+      box,
+      rod,
+      post,
+      arc,
+      ball,
+      lathe,
+      stream,
+    };
   }
   function layout(patches, size = 2048, rate = 52) {
     // Sorting uses rounded integer extents. Small trig differences across
@@ -343,7 +385,7 @@
       indices = new Uint32Array(faces * 3);
     let offset = 0,
       n = 0;
-    for (const { points, color: c, m, nx, ny, layer, uv, eyelid } of patches) {
+    for (const { points, color: c, m, nx, ny, layer, uv, eyelid, ribbed } of patches) {
       const [x, y, w, h, flip] = uv || [0, 0, 1, 1, false];
       for (let j = 0; j <= ny; j++)
         for (let i = 0; i <= nx; i++) {
@@ -359,7 +401,7 @@
           // The character has no baked room light. Use those attributes
           // for shader coordinates on the moving surfaces.
           if (layer === 4) {
-            vertices[p + 11] = i / nx;
+            vertices[p + 11] = (ribbed ? 2 : 0) + i / nx;
             vertices[p + 12] = eyelid ? (j / ny) * (1 - eyelid) + (2.65 / 9.6) * eyelid : j / ny;
           } else {
             vertices[p + 11] = (x + 0.5 + (w - 1) * (flip ? j / ny : i / nx)) / size;
