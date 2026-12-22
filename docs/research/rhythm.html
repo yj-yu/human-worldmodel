@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Breathing to a walking cue · Research draft</title>
+<style>
+:root{
+  --ink:#192e3b;--dim:#44596a;--ink2:#304653;--fine:#c9d6d8;
+  --teal:#086e72;--warm:#ad4423;--mist:#eaf4f2;
+  --serif:'Bitstream Charter',Charter,Georgia,'Times New Roman',serif;
+  --sans:Arial,'Liberation Sans',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3f3;color:var(--ink);font:18px/1.51 var(--serif);text-rendering:optimizeLegibility}
+a{color:var(--teal);text-decoration-color:#78adab;text-underline-offset:.15em;overflow-wrap:anywhere}
+a:hover,a:focus{color:var(--warm)}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+:target{scroll-margin-block:20px}
+main,nav{width:min(100%, 920px);margin:auto}
+nav{display:flex;gap:0 1.3rem;flex-wrap:wrap;align-items:center;padding:25px 0;font:600 14px/2 var(--sans)}
+nav a:first-child{margin-right:auto}
+:root{--teal:#006b63;--warm:#ac3d23;--mist:#e8f4f1;--fine:#c9d8d6}
+svg text{paint-order:stroke fill;stroke:#fff;stroke-width:2.5;stroke-linejoin:round}
+svg .future{stroke:var(--warm);stroke-width:2.3;stroke-dasharray:6 4}
+sup a:before{content:"["}sup a:after{content:"]"}
+.links{overflow-wrap:anywhere}
+.steps code,.meta code{font: .95em monospace;overflow-wrap:anywhere}
+.steps a{white-space:normal}
+body small{font: .78em var(--sans);color:var(--dim)}
+nav{gap:0 1.05rem}
+a.iris{font:600 .91em var(--sans)}
+p a{overflow-wrap:anywhere}
+.formula{background:#f5f9f9;padding:.54em .6em;border-radius:.35em}
+.inline{white-space:nowrap}
+.legend-a,.legend-b{font-weight:700;color:var(--teal)}
+.legend-b{color:var(--warm)}
+#references ol{margin-top:1.3em}
+h2{line-break:normal}
+svg .dark{stroke:#456071;stroke-width:1.7;stroke-dasharray:5 4}
+#t-mae tbody tr:nth-child(2),#t-transfer tbody tr:nth-child(2),#t-motion tbody tr:first-child,#t-short tbody tr:nth-child(3),#t-long tbody tr:nth-child(2),#t-orders tbody tr:nth-child(2){background:var(--mist)}
+#t-long tbody tr:nth-child(4){border-bottom:1.5px solid var(--ink2)}
+.math{font-family:Georgia,serif;font-variant-numeric:tabular-nums}
+h1{hyphens:none}
+svg circle,svg path,svg polyline{vector-effect:non-scaling-stroke}
+section{background:white;padding:60px 9%;margin-bottom:18px;border-radius:4px;box-shadow:0 1px 6px #20364a10}
+header,footer{font:600 .68em/1.4 var(--sans);letter-spacing:.09em;text-transform:uppercase;display:flex;
+  justify-content:space-between;gap:12px;color:var(--dim);align-items:center}
+header{border-bottom:1px solid var(--fine);padding-bottom:.85em;margin-bottom:2em}
+header span:first-child{color:var(--teal);display:inline-flex;align-items:center;gap:.6em}
+header span:first-child:before{content:'';display:inline-block;width:1em;height:1em;border:.25em solid;border-radius:100%;box-sizing:border-box}
+header span+span{text-align:right}
+footer{border-top:1px solid var(--fine);margin-top:2.3em;padding-top:.8em}
+footer a{text-decoration:none}
+h1,h2,h3,h4,figure,p,ol,dl,dt,dd{margin:0}
+h1,h2{font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:2.68em;line-height:1.055;margin:.35em 0 .24em}
+h2{font-size:2em;line-height:1.09;margin:.19em 0 .6em}
+h3{font:700 1.04em/1.15 var(--sans);margin-top:1.27em;letter-spacing:-.015em}
+p{margin-top:.6em}
+strong{font-weight:700}
+.kicker{font:700 .72em/1.3 var(--sans);letter-spacing:.095em;text-transform:uppercase;color:var(--teal)}
+.lead{text-wrap:pretty;font-size:1.12em;line-height:1.37;margin:.4em 0 1em;color:var(--dim)}
+.meta{font:.79em/1.47 var(--sans);margin-top:.9em;color:var(--dim)}
+aside{background:var(--mist);padding:.85em 1em;margin-top:1.2em;border-left:3px solid var(--teal);font-size:.97em}
+aside strong{color:var(--teal)}
+sup{line-height:0}
+sup a{text-decoration:none;font:600 .76em var(--sans)}
+figure,.tab{margin:1.2em 0 .9em}
+figcaption,.note,caption{font:.823em/1.4 var(--sans);color:var(--dim)}
+figcaption,.note{margin-top:.52em}
+figcaption strong,caption strong{color:var(--teal)}
+svg{width:100%;display:block;font-family:var(--sans);font-size:13px;font-variant-numeric:tabular-nums;fill:var(--ink)}
+svg.narrow{display:none}
+svg .mark{stroke:#586c7c;stroke-width:1.4;stroke-dasharray:3 4}
+svg .tie{stroke:#91a7ab;stroke-width:2}
+svg .grid{stroke:#d9e1e1}
+svg .bar,svg .slope{stroke:var(--teal);stroke-width:2.3}
+svg .slope{stroke:var(--warm)}
+svg .cross{fill:#fff;stroke:var(--ink);stroke-width:1.7}
+svg .teal,svg .accent{fill:var(--teal)}
+svg .rust,svg .warm{fill:var(--warm)}
+svg .accent,svg .warm,svg .head{font-weight:bold}
+svg .tick{font-size:12px;fill:var(--dim)}
+.plot,.tablewrap{overflow-x:auto;padding:2px 0}
+.plot{border-block:1px solid var(--fine);padding:10px 0}
+table{border-collapse:collapse;font:.8em/1.27 var(--sans);color:var(--ink);width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+caption{text-align:left;font-size:1.045em;margin-bottom:.56em;white-space:normal}
+th,td{text-align:right;padding:.58em .36em}
+th[scope=row],th:first-child{text-align:left}
+thead{color:var(--dim);border-block:1.5px solid var(--ink2);background:#f1f6f6}
+tbody tr{border-bottom:1px solid #d6dfe0}
+tbody tr:last-child{border-bottom:1.5px solid var(--ink2)}
+.formula{font-size:1.065em;text-align:center;line-height:1.48;margin:.85em auto;font-variant-numeric:tabular-nums}
+.formula span{white-space:nowrap;display:inline-block}
+.formula i{font-family:Georgia,'Times New Roman',serif}
+sub{line-height:0}
+.steps{font:.88em/1.38 var(--sans);list-style:none;padding:0;margin-top:.5em}
+.steps li{padding:.6em 0 .62em;border-bottom:1px solid var(--fine)}
+.steps b,.steps a{color:var(--teal)}
+.refs{padding-left:1.8em;font:.85em/1.33 var(--sans)}
+.refs li{padding-left:.4em;margin-bottom:.68em;break-inside:avoid}
+.refs li::marker{font-weight:700;color:var(--teal)}
+.refs li:target{background:var(--mist)}
+.refs a{font-size:.97em}
+@media screen and (max-width:990px){nav{padding:12px 4%}section{padding:44px 6.3%}}
+@media screen and (max-width:740px){
+ body{font-size:17px}section{padding:29px 5.1%;margin-bottom:10px}
+ h1{font-size:2.03em}h2{font-size:1.72em}header,footer{font-size:.61em;letter-spacing:.056em}
+ .formula span{display:block;margin:.25em auto}
+ .formula{font-size:1em}
+ .formula .sep{display:none}
+ .lead{font-size:1.04em}
+ svg.wide{display:none}svg.narrow{display:block;max-width:460px;margin:auto}
+ footer{flex-direction:column;gap:3px;align-items:flex-start}
+ .tablewrap{padding:0}table,tbody,caption{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 8px 9px;gap:7px 9px}
+ tbody tr:first-child{border-top:1.5px solid var(--ink2)}
+ td,th[scope=row]{white-space:normal}
+ th[scope=row]{grid-column:1/-1;padding:0;font-size:1.05em}
+ td,td::before{display:block;text-align:left;padding:0}
+ td{font-weight:600}td::before{content:attr(data-label);font-size:.88em;color:var(--dim);font-weight:400;margin-bottom:2px}
+ caption{font-size:1.06em}
+ nav{font-size:13px;gap:.2em 1.06em}nav a:first-child{width:100%}
+}
+@media screen and (max-width:350px){
+ header{font-size:.58em}header span:first-child{flex-shrink:0}
+ .steps b,.steps a{white-space:normal}
+}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff;font:11.35pt/1.335 var(--serif);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ nav{display:none}main{margin:0;width:100%}
+ section{margin:0;break-before:page;box-shadow:none;border-radius:0;
+   min-height:296.4mm;position:relative;padding:14mm 19mm 22mm}
+ section:first-child{break-before:auto}
+ header{margin-bottom:1.65em}
+ footer{position:absolute;bottom:12mm;left:19mm;right:19mm}
+ footer a{color:var(--dim)}
+ a{text-decoration:none}
+ .tablewrap,.plot{overflow:visible}
+ .plot{padding:7px 0}
+ table{font-size:9.1pt}
+ th,td{padding-block:.43em}
+  .meta{font-size:9pt}
+ .plot svg{max-width:100%}
+ h1{font-size:2.61em}
+ h3{margin-top:1.1em}
+ .tab,figure{margin:1em 0 .8em}
+ .refs{font-size:9.55pt}
+ #abstract h1{font-size:2.35em}
+ #references .refs{font-size:9.35pt}
+ #references .refs li{margin-bottom:.86em}
+ .steps code{font-size:.87em}
+ .meta,.steps{font-variant-numeric:tabular-nums}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+<a href="https://yj-yu.github.io/human-worldmodel/#world/rhythm">← Walking and breathing</a>
+<a href="#design">Design</a><a href="#means">Averages</a><a href="#change">Transfer</a><a href="#timing">Timing</a>
+<a href="#clock">Drift</a><a href="#motion">Motion</a><a href="#limits">Limits</a><a href="#methods">Code</a><a href="#references">Sources</a>
+</nav>
+<main>
+
+<section id="abstract">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 01</span></header>
+<div class="kicker">Prediction study · Respiratory physiology</div>
+<h1>How far does a walking cue predict breathing?</h1>
+<p class="lead">A walker follows a sound every few steps. It gives us a clock for anticipating chest movement. Can it also tell us how much air the walker will move?</p>
+<h3>Design</h3>
+<p>We reanalyzed 14 adults’ free walks and 84 guided treadmill walks. Each participant tried six assigned rhythms, from three to eight steps per breath. We excluded both the test person and the test rhythm during fitting. We separated predictions of a chest belt signal from estimates of two-minute gas exchange.</p>
+<h3>Results</h3>
+<p>Starting at an assumed minimum gave 48.73% agreement with half-second changes in belt direction over 420 forecasts lasting 24 s. Initializing at the observed cue phase gave 77.98%. Renewing both cadence and phase every 2 s gave 79.14%. A separate matched analysis predicted the belt more accurately than any of five movement channels.</p>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 136" aria-label="Belt direction agreement increases from 48.73 to 77.98 percent when given the initial guide phase. It reaches 79.14 percent with refreshes.">
+<!-- begin overview -->
+<path class="tie" d="M205.00 25.00 L553.00 25.00"/>
+<path class="mark" d="M379.00 16.00 L379.00 34.00"/>
+<path class="slope" d="M205.00 25.00 L374.58 25.00"/>
+<circle cx="374.58" cy="25.00" r="4.5" class="rust"/>
+<text x="5.00" y="29.00" text-anchor="start" class="head">Synthetic starting phase</text>
+<text x="635.00" y="29.00" text-anchor="end" class="warm">48.73%</text>
+<path class="tie" d="M205.00 62.00 L553.00 62.00"/>
+<path class="mark" d="M379.00 53.00 L379.00 71.00"/>
+<path class="bar" d="M205.00 62.00 L476.37 62.00"/>
+<circle cx="476.37" cy="62.00" r="4.5" class="teal"/>
+<text x="5.00" y="66.00" text-anchor="start" class="head">Cue at the start</text>
+<text x="635.00" y="66.00" text-anchor="end" class="accent">77.98%</text>
+<path class="tie" d="M205.00 99.00 L553.00 99.00"/>
+<path class="mark" d="M379.00 90.00 L379.00 108.00"/>
+<path class="bar" d="M205.00 99.00 L480.41 99.00"/>
+<circle cx="480.41" cy="99.00" r="4.5" class="teal"/>
+<text x="5.00" y="103.00" text-anchor="start" class="head">Cue and cadence every 2 s</text>
+<text x="635.00" y="103.00" text-anchor="end" class="accent">79.14%</text>
+<text x="205.00" y="122.00" text-anchor="middle" class="tick">0</text>
+<text x="379.00" y="122.00" text-anchor="middle" class="tick">50</text>
+<text x="553.00" y="122.00" text-anchor="end" class="tick">100%</text>
+<!-- end overview -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 179" aria-label="Belt direction agreement increases from 48.73 to 77.98 percent when given the initial guide phase. It reaches 79.14 percent with refreshes.">
+<!-- begin m_overview -->
+<path class="tie" d="M12.00 46.00 L287.00 46.00"/>
+<path class="mark" d="M149.50 37.00 L149.50 55.00"/>
+<path class="slope" d="M12.00 46.00 L146.01 46.00"/>
+<circle cx="146.01" cy="46.00" r="4.5" class="rust"/>
+<text x="5.00" y="30.00" text-anchor="start" class="head">Synthetic starting phase</text>
+<text x="296.00" y="30.00" text-anchor="end" class="warm">48.73%</text>
+<path class="tie" d="M12.00 95.00 L287.00 95.00"/>
+<path class="mark" d="M149.50 86.00 L149.50 104.00"/>
+<path class="bar" d="M12.00 95.00 L226.45 95.00"/>
+<circle cx="226.45" cy="95.00" r="4.5" class="teal"/>
+<text x="5.00" y="79.00" text-anchor="start" class="head">Cue at the start</text>
+<text x="296.00" y="79.00" text-anchor="end" class="accent">77.98%</text>
+<path class="tie" d="M12.00 144.00 L287.00 144.00"/>
+<path class="mark" d="M149.50 135.00 L149.50 153.00"/>
+<path class="bar" d="M12.00 144.00 L229.64 144.00"/>
+<circle cx="229.64" cy="144.00" r="4.5" class="teal"/>
+<text x="5.00" y="128.00" text-anchor="start" class="head">Cue and cadence every 2 s</text>
+<text x="296.00" y="128.00" text-anchor="end" class="accent">79.14%</text>
+<text x="12.00" y="167.00" text-anchor="middle" class="tick">0</text>
+<text x="149.50" y="167.00" text-anchor="middle" class="tick">50</text>
+<text x="287.00" y="167.00" text-anchor="end" class="tick">100%</text>
+<!-- end m_overview -->
+</svg></div>
+<figcaption><strong>Forecast comparison.</strong> Agreement over 24 s. Dashed ticks mark 50%. The first two lines show a single prediction. The third uses 12 successive predictions.</figcaption>
+</figure>
+<p>Including the command reduced breath rate error by 4.03 breaths/min. The corresponding change in ventilation error was −0.20 L/min, with a participant bootstrap interval of −0.75 to +0.33. Transferring an earlier measurement recovered the average difference in breathing rate between two unseen commands but missed most of the ventilation difference.</p>
+<aside><strong>Interpretation.</strong> Getting the rhythm right left substantial uncertainty in breath depth. The forecasts concern sustained instructions. We cannot infer a response to a sudden switch, or reconstruct instantaneous airflow from the belt.</aside>
+<p class="meta">22 December 2026 · AI assisted draft for human review. No peer review or submission. Exploratory secondary analyses of one public cohort. No clinical use.</p>
+<footer><a href="#abstract">Breathing to a walking cue</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="design">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 02</span></header>
+<div class="kicker">01 · Measurement and design</div>
+<h2>Three clocks in a single walk</h2>
+<p>We used the AGH treadmill dataset.<sup><a href="#ref1">1</a></sup> Cadence and metabolic cost can vary together.<sup><a href="#ref2">2</a></sup> Sound can stabilize breathing relative to movement, including with a step-adaptive guide.<sup><a href="#ref3">3</a><a href="#ref4">4</a></sup> The forecasting problem begins after the instruction is known. A projection of the instruction itself could match a breathing-rate target. What information survives in another signal?</p>
+<h3>The control signal</h3>
+<p>After a free walk, each adult walked to six different instructions at a preferred speed. The application logged bilateral step frequency and a signed guide waveform at 100 Hz. The assigned ratios span 1.5–4 strides per breath. We multiply by two to express them as steps. Mean free cadence was 101.60 steps/min. Mean absolute deviation of guided cadence from free cadence was 2.23 steps/min.</p>
+<h3>The chest signal</h3>
+<p>We verified matching stream start times for gait and belt in the released files. The belt used the declared 400 Hz sample clock. We averaged each trailing 100 ms, with positive changes representing chest expansion. At issue, we centered and scaled the target using only the preceding 300 bins. The guide does not require a belt to run. We report when a forecast uses an earlier belt measurement.</p>
+<h3>The gas exchange record</h3>
+<p>Clock residuals between the guide and breath-by-breath spirometry reached 43.5 s. We analyzed minutes three and four separately on each device’s elapsed clock. We weighted observations by the time since the preceding breath, clipped at the left boundary, stopping at the last eligible breath end. Intervals over 20 s were excluded. All 84 guided windows retained over 114 s of support. One free walk lacked usable pulse, leaving 13 people for pulse comparisons.</p>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 136" aria-label="Earlier belt fit on seconds 60 to 115, five 24 second predictions per walk starting at 120 seconds, gas exchange update on seconds 60 to 120.">
+<!-- begin windows -->
+<text x="4.00" y="30.00" text-anchor="start" class="head">Earlier belt fit</text>
+<path class="grid" d="M177.00 26.00 L612.00 26.00"/>
+<rect x="177.00" y="20" width="131.22" height="12" rx="2" class="rust"/>
+<text x="4.00" y="67.00" text-anchor="start" class="head">Long forecasts</text>
+<path class="grid" d="M177.00 63.00 L612.00 63.00"/>
+<rect x="322.00" y="57" width="56.30" height="12" rx="2" class="teal"/>
+<rect x="380.00" y="57" width="56.30" height="12" rx="2" class="teal"/>
+<rect x="438.00" y="57" width="56.30" height="12" rx="2" class="teal"/>
+<rect x="496.00" y="57" width="56.30" height="12" rx="2" class="teal"/>
+<rect x="554.00" y="57" width="56.30" height="12" rx="2" class="teal"/>
+<text x="4.00" y="104.00" text-anchor="start" class="head">Gas exchange</text>
+<path class="grid" d="M177.00 100.00 L612.00 100.00"/>
+<rect x="177.00" y="94" width="143.30" height="12" rx="2" class="rust"/>
+<rect x="322.00" y="94" width="288.30" height="12" rx="2" class="teal"/>
+<text x="177.00" y="124.00" text-anchor="middle" class="tick">60</text>
+<text x="322.00" y="124.00" text-anchor="middle" class="tick">120</text>
+<text x="467.00" y="124.00" text-anchor="middle" class="tick">180</text>
+<text x="612.00" y="124.00" text-anchor="middle" class="tick">240</text>
+<!-- end windows -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 180" aria-label="Earlier belt fit on seconds 60 to 115, five 24 second predictions per walk starting at 120 seconds, gas exchange update on seconds 60 to 120.">
+<!-- begin m_windows -->
+<text x="4.00" y="25.00" text-anchor="start" class="head">Earlier belt fit</text>
+<path class="grid" d="M13.00 41.00 L283.00 41.00"/>
+<rect x="13.00" y="35" width="80.80" height="12" rx="2" class="rust"/>
+<text x="4.00" y="76.00" text-anchor="start" class="head">Long forecasts</text>
+<path class="grid" d="M13.00 92.00 L283.00 92.00"/>
+<rect x="103.00" y="86" width="34.30" height="12" rx="2" class="teal"/>
+<rect x="139.00" y="86" width="34.30" height="12" rx="2" class="teal"/>
+<rect x="175.00" y="86" width="34.30" height="12" rx="2" class="teal"/>
+<rect x="211.00" y="86" width="34.30" height="12" rx="2" class="teal"/>
+<rect x="247.00" y="86" width="34.30" height="12" rx="2" class="teal"/>
+<text x="4.00" y="127.00" text-anchor="start" class="head">Gas exchange</text>
+<path class="grid" d="M13.00 143.00 L283.00 143.00"/>
+<rect x="13.00" y="137" width="88.30" height="12" rx="2" class="rust"/>
+<rect x="103.00" y="137" width="178.30" height="12" rx="2" class="teal"/>
+<text x="13.00" y="167.00" text-anchor="middle" class="tick">60</text>
+<text x="103.00" y="167.00" text-anchor="middle" class="tick">120</text>
+<text x="193.00" y="167.00" text-anchor="middle" class="tick">180</text>
+<text x="283.00" y="167.00" text-anchor="middle" class="tick">240</text>
+<!-- end m_windows -->
+</svg></div>
+<figcaption><strong>Timing.</strong> Each row follows its own device clock, in seconds. Warm segments mark optional earlier measurements. Green segments show assessment periods.</figcaption>
+</figure>
+<aside><strong>Unit of inference.</strong> Each test fold leaves the person and the assigned rhythm out across all training walks. We average within bouts, then people, giving each person equal weight. Intervals use 10,000 paired participant resamples with predictions fixed. Repeated forecasts are clustered measurements.</aside>
+<footer><a href="#abstract">Breathing to a walking cue</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="means">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 03</span></header>
+<div class="kicker">02 · Predicting the next walk</div>
+<h2>Breath rate tracked the instruction</h2>
+<p>For free cadence <i>c</i> and prescribed steps per breath <i>k</i>, Target uses <i>c/k</i> breaths per minute at unchanged depth, oxygen uptake and pulse. Context fits log ratios to free values using the free walk’s log rate, log ventilation and log cadence. Command adds log(<i>k</i>/5) and the absolute log ratio of target to free breathing rate. The ridge penalty was 0.25, excluding the intercept. We derived effective volume per breath by dividing mean ventilation by mean rate.</p>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 221" aria-label="Measured breath rate falls more steeply with steps than ventilation. The fitted command model underestimates the highest rate.">
+<!-- begin rates -->
+<text x="35.00" y="23.00" text-anchor="start" class="head">Breaths per minute</text>
+<path class="grid" d="M35.00 197.00 L283.00 197.00"/>
+<text x="26.00" y="201.00" text-anchor="end" class="tick">10</text>
+<path class="grid" d="M35.00 146.33 L283.00 146.33"/>
+<text x="26.00" y="150.33" text-anchor="end" class="tick">20</text>
+<path class="grid" d="M35.00 95.67 L283.00 95.67"/>
+<text x="26.00" y="99.67" text-anchor="end" class="tick">30</text>
+<path class="grid" d="M35.00 45.00 L283.00 45.00"/>
+<text x="26.00" y="49.00" text-anchor="end" class="tick">40</text>
+<text x="35.00" y="218.00" text-anchor="middle" class="tick">3</text>
+<text x="84.60" y="218.00" text-anchor="middle" class="tick">4</text>
+<text x="134.20" y="218.00" text-anchor="middle" class="tick">5</text>
+<text x="183.80" y="218.00" text-anchor="middle" class="tick">6</text>
+<text x="233.40" y="218.00" text-anchor="middle" class="tick">7</text>
+<text x="283.00" y="218.00" text-anchor="middle" class="tick">8</text>
+<polyline fill="none" class="bar" points="35.00,80.57 84.60,118.67 134.20,144.46 183.80,159.53 233.40,170.96 283.00,180.20"/>
+<circle cx="35.00" cy="80.57" r="4.5" class="teal"/>
+<circle cx="84.60" cy="118.67" r="4.5" class="teal"/>
+<circle cx="134.20" cy="144.46" r="4.5" class="teal"/>
+<circle cx="183.80" cy="159.53" r="4.5" class="teal"/>
+<circle cx="233.40" cy="170.96" r="4.5" class="teal"/>
+<circle cx="283.00" cy="180.20" r="4.5" class="teal"/>
+<polyline fill="none" class="slope" points="35.00,111.80 84.60,125.07 134.20,144.05 183.80,158.01 233.40,167.77 283.00,173.88"/>
+<path d="M35.00 106.80 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M84.60 120.07 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M134.20 139.05 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M183.80 153.01 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M233.40 162.77 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M283.00 168.88 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="355.00" y="23.00" text-anchor="start" class="head">Ventilation in L/min</text>
+<path class="grid" d="M355.00 197.00 L603.00 197.00"/>
+<text x="346.00" y="201.00" text-anchor="end" class="tick">20</text>
+<path class="grid" d="M355.00 146.33 L603.00 146.33"/>
+<text x="346.00" y="150.33" text-anchor="end" class="tick">25</text>
+<path class="grid" d="M355.00 95.67 L603.00 95.67"/>
+<text x="346.00" y="99.67" text-anchor="end" class="tick">30</text>
+<path class="grid" d="M355.00 45.00 L603.00 45.00"/>
+<text x="346.00" y="49.00" text-anchor="end" class="tick">35</text>
+<text x="355.00" y="218.00" text-anchor="middle" class="tick">3</text>
+<text x="404.60" y="218.00" text-anchor="middle" class="tick">4</text>
+<text x="454.20" y="218.00" text-anchor="middle" class="tick">5</text>
+<text x="503.80" y="218.00" text-anchor="middle" class="tick">6</text>
+<text x="553.40" y="218.00" text-anchor="middle" class="tick">7</text>
+<text x="603.00" y="218.00" text-anchor="middle" class="tick">8</text>
+<polyline fill="none" class="bar" points="355.00,90.23 404.60,140.30 454.20,130.97 503.80,140.51 553.40,151.72 603.00,165.86"/>
+<circle cx="355.00" cy="90.23" r="4.5" class="teal"/>
+<circle cx="404.60" cy="140.30" r="4.5" class="teal"/>
+<circle cx="454.20" cy="130.97" r="4.5" class="teal"/>
+<circle cx="503.80" cy="140.51" r="4.5" class="teal"/>
+<circle cx="553.40" cy="151.72" r="4.5" class="teal"/>
+<circle cx="603.00" cy="165.86" r="4.5" class="teal"/>
+<polyline fill="none" class="slope" points="355.00,115.66 404.60,124.36 454.20,146.81 503.80,149.11 553.40,148.42 603.00,137.58"/>
+<path d="M355.00 110.66 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M404.60 119.36 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M454.20 141.81 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M503.80 144.11 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M553.40 143.42 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M603.00 132.58 l5 5 -5 5 -5 -5 z" class="rust"/>
+<!-- end rates -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 409" aria-label="Measured breath rate falls more steeply with steps than ventilation. The fitted command model underestimates the highest rate.">
+<!-- begin m_rates -->
+<text x="32.00" y="21.00" text-anchor="start" class="head">Breaths per minute</text>
+<path class="grid" d="M32.00 170.00 L277.00 170.00"/>
+<text x="23.00" y="174.00" text-anchor="end" class="tick">10</text>
+<path class="grid" d="M32.00 127.67 L277.00 127.67"/>
+<text x="23.00" y="131.67" text-anchor="end" class="tick">20</text>
+<path class="grid" d="M32.00 85.33 L277.00 85.33"/>
+<text x="23.00" y="89.33" text-anchor="end" class="tick">30</text>
+<path class="grid" d="M32.00 43.00 L277.00 43.00"/>
+<text x="23.00" y="47.00" text-anchor="end" class="tick">40</text>
+<text x="32.00" y="191.00" text-anchor="middle" class="tick">3</text>
+<text x="81.00" y="191.00" text-anchor="middle" class="tick">4</text>
+<text x="130.00" y="191.00" text-anchor="middle" class="tick">5</text>
+<text x="179.00" y="191.00" text-anchor="middle" class="tick">6</text>
+<text x="228.00" y="191.00" text-anchor="middle" class="tick">7</text>
+<text x="277.00" y="191.00" text-anchor="middle" class="tick">8</text>
+<polyline fill="none" class="bar" points="32.00,72.72 81.00,104.55 130.00,126.10 179.00,138.70 228.00,148.24 277.00,155.96"/>
+<circle cx="32.00" cy="72.72" r="4.5" class="teal"/>
+<circle cx="81.00" cy="104.55" r="4.5" class="teal"/>
+<circle cx="130.00" cy="126.10" r="4.5" class="teal"/>
+<circle cx="179.00" cy="138.70" r="4.5" class="teal"/>
+<circle cx="228.00" cy="148.24" r="4.5" class="teal"/>
+<circle cx="277.00" cy="155.96" r="4.5" class="teal"/>
+<polyline fill="none" class="slope" points="32.00,98.81 81.00,109.90 130.00,125.76 179.00,137.42 228.00,145.58 277.00,150.68"/>
+<path d="M32.00 93.81 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M81.00 104.90 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M130.00 120.76 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M179.00 132.42 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M228.00 140.58 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M277.00 145.68 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="32.00" y="230.00" text-anchor="start" class="head">Ventilation in L/min</text>
+<path class="grid" d="M32.00 379.00 L277.00 379.00"/>
+<text x="23.00" y="383.00" text-anchor="end" class="tick">20</text>
+<path class="grid" d="M32.00 336.67 L277.00 336.67"/>
+<text x="23.00" y="340.67" text-anchor="end" class="tick">25</text>
+<path class="grid" d="M32.00 294.33 L277.00 294.33"/>
+<text x="23.00" y="298.33" text-anchor="end" class="tick">30</text>
+<path class="grid" d="M32.00 252.00 L277.00 252.00"/>
+<text x="23.00" y="256.00" text-anchor="end" class="tick">35</text>
+<text x="32.00" y="400.00" text-anchor="middle" class="tick">3</text>
+<text x="81.00" y="400.00" text-anchor="middle" class="tick">4</text>
+<text x="130.00" y="400.00" text-anchor="middle" class="tick">5</text>
+<text x="179.00" y="400.00" text-anchor="middle" class="tick">6</text>
+<text x="228.00" y="400.00" text-anchor="middle" class="tick">7</text>
+<text x="277.00" y="400.00" text-anchor="middle" class="tick">8</text>
+<polyline fill="none" class="bar" points="32.00,289.79 81.00,331.62 130.00,323.83 179.00,331.80 228.00,341.17 277.00,352.98"/>
+<circle cx="32.00" cy="289.79" r="4.5" class="teal"/>
+<circle cx="81.00" cy="331.62" r="4.5" class="teal"/>
+<circle cx="130.00" cy="323.83" r="4.5" class="teal"/>
+<circle cx="179.00" cy="331.80" r="4.5" class="teal"/>
+<circle cx="228.00" cy="341.17" r="4.5" class="teal"/>
+<circle cx="277.00" cy="352.98" r="4.5" class="teal"/>
+<polyline fill="none" class="slope" points="32.00,311.04 81.00,318.31 130.00,337.07 179.00,338.99 228.00,338.41 277.00,329.35"/>
+<path d="M32.00 306.04 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M81.00 313.31 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M130.00 332.07 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M179.00 333.99 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M228.00 333.41 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M277.00 324.35 l5 5 -5 5 -5 -5 z" class="rust"/>
+<!-- end m_rates -->
+</svg></div>
+<figcaption><strong>Figure 1.</strong> Means at each assigned step count, from three to eight steps per breath. <span class="legend-a">Circles</span> show measurements. <span class="legend-b">Diamonds</span> show held-out Command estimates. The vertical scales differ.</figcaption>
+</figure>
+<div class="tab tablewrap"><table id="t-mae"><caption><strong>Table 1.</strong> Mean absolute error (MAE) on 120–240 s averages. Δ compares Command with Context in the original units. Volume is an effective ratio of averages.</caption>
+<thead><tr><th scope="col">Signal</th><th scope="col">Target</th><th scope="col">Context</th><th scope="col">Command</th><th scope="col">Δ error</th><th scope="col">95% interval</th></tr></thead>
+<tbody>
+<!-- begin mae -->
+<tr><th scope="row">Breaths/min</th><td data-label="Target">0.929</td><td data-label="Context">6.743</td><td data-label="Command">2.711</td><td data-label="Δ error">−4.032</td><td data-label="95% interval">[−4.750, −3.111]</td></tr>
+<tr><th scope="row">Ventilation (L/min)</th><td data-label="Target">8.096</td><td data-label="Context">5.827</td><td data-label="Command">5.628</td><td data-label="Δ error">−0.199</td><td data-label="95% interval">[−0.749, +0.331]</td></tr>
+<tr><th scope="row">Volume (L)</th><td data-label="Target">0.450</td><td data-label="Context">0.451</td><td data-label="Command">0.337</td><td data-label="Δ error">−0.114</td><td data-label="95% interval">[−0.169, −0.051]</td></tr>
+<tr><th scope="row">O₂ (mL/kg/min)</th><td data-label="Target">1.180</td><td data-label="Context">1.308</td><td data-label="Command">1.272</td><td data-label="Δ error">−0.037</td><td data-label="95% interval">[−0.132, +0.057]</td></tr>
+<tr><th scope="row">Pulse (bpm)</th><td data-label="Target">3.691</td><td data-label="Context">3.502</td><td data-label="Command">3.515</td><td data-label="Δ error">+0.013</td><td data-label="95% interval">[−0.235, +0.261]</td></tr>
+<!-- end mae -->
+</tbody></table></div>
+<p>Following the instruction exactly gave lower rate error than Command. At fixed depth this same rule raised ventilation error to 8.10 L/min. The Command model allowed depth to change. Its ventilation gain over Context varied substantially, with lower error in nine of 14 people.</p>
+<footer><a href="#abstract">Breathing to a walking cue</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="change">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 04</span></header>
+<div class="kicker">03 · Transfer between instructions</div>
+<h2>One earlier measurement, two later commands</h2>
+<p>The four-step walk preceded all four slower instructions in the released timestamps. We chose it as a reference after checking the order. In a follow-up analysis we predicted the outcome of each separate later walk from its measured four-step reference <i>a</i>. For rate, ventilation, oxygen and pulse a slope <i>β</i> learned across the other people and instructions specifies the forecast. We used zero intercept and a penalty of 0.25 on the squared slope.</p>
+<div class="formula math">Predicted level at <i>k</i> steps = <i>a</i> × (<i>k</i>/4)<sup>β</sup></div>
+<p>Across 56 later walks, transfer gave ventilation MAE 5.24 L/min. Holding the reference unchanged gave 5.06 and Command gave 5.40. Transfer minus Command was −0.16 L/min [−3.38, +2.38]. An average error close to another method’s error does not imply similar predictions for individuals.</p>
+<h3>Estimating a difference directly</h3>
+<p>We then removed both the five-step and eight-step walks from training, along with all walks by the test person. We predicted the difference within each person before averaging. Neither later recording was used for calibration.</p>
+<div class="tab tablewrap"><table id="t-transfer"><caption><strong>Table 2.</strong> Eight minus five steps per breath. The first three columns show signed mean differences. The last two compare predicting zero difference with transfer.</caption>
+<thead><tr><th scope="col">Signal</th><th scope="col">Observed</th><th scope="col">Command</th><th scope="col">Transfer</th><th scope="col">Zero MAE</th><th scope="col">Fit MAE</th></tr></thead>
+<tbody>
+<!-- begin transfer -->
+<tr><th scope="row">Breaths/min</th><td data-label="Observed">−7.054</td><td data-label="Command">−6.133</td><td data-label="Transfer">−7.059</td><td data-label="Zero MAE">7.082</td><td data-label="Fit MAE">1.123</td></tr>
+<tr><th scope="row">Ventilation (L/min)</th><td data-label="Observed">−3.443</td><td data-label="Command">+0.588</td><td data-label="Transfer">−0.360</td><td data-label="Zero MAE">4.178</td><td data-label="Fit MAE">3.918</td></tr>
+<tr><th scope="row">Volume (L)</th><td data-label="Observed">+0.438</td><td data-label="Command">+0.563</td><td data-label="Transfer">+0.594</td><td data-label="Zero MAE">0.586</td><td data-label="Fit MAE">0.342</td></tr>
+<tr><th scope="row">O₂ (mL/kg/min)</th><td data-label="Observed">−0.129</td><td data-label="Command">+0.059</td><td data-label="Transfer">−0.346</td><td data-label="Zero MAE">0.774</td><td data-label="Fit MAE">0.809</td></tr>
+<tr><th scope="row">Pulse (bpm)</th><td data-label="Observed">−0.517</td><td data-label="Command">−1.338</td><td data-label="Transfer">−1.135</td><td data-label="Zero MAE">2.761</td><td data-label="Fit MAE">2.698</td></tr>
+<!-- end transfer -->
+</tbody></table></div>
+<p>At the group level the transferred rate change missed by just 0.005 breaths/min. Individual errors averaged 1.12 breaths/min. The transferred volume change was too large on average, almost canceling the expected drop in ventilation.</p>
+<aside><strong>Implication for simulation.</strong> A plausible change in rhythm can coexist with a large error in the estimated air moved per minute. A held-out difference between bouts does not test a switch during a single walk.</aside>
+<footer><a href="#abstract">Breathing to a walking cue</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="timing">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 05</span></header>
+<div class="kicker">04 · Short forecasts</div>
+<h2>How much does a recent belt reading add?</h2>
+<p>We issued 4,956 forecasts, every 2 s from 120 to 236 s. Dividing the median step frequency over the last 3 s by steps per breath gives <i>f</i> in Hz. We fitted cosine and sine coordinates to the last 0.5 s of the guide and normalized the pair <i>c</i>. We estimated a second pair <i>x</i> using 6 s of standardized belt measurements and an intercept. We rotated these states clockwise by 2π<i>fh</i> radians over <i>h</i> seconds.</p>
+<div class="formula math">Chest(<i>h</i>) = R(<i>h</i>) [<i>αx</i> + (1 − <i>α</i>) T(<i>f</i>)<i>c</i>], &nbsp; <i>α</i> = exp(−<i>λh</i>)</div>
+<p>Damped uses T = 0. Driven lets T scale and rotate the cue with two coefficients linear in frequency. Training chose decay <i>λ</i> by squared loss across four leads. Earlier fits the rotation and scale on seconds 60–115 of the same bout. All three use the recent belt. Cue only sets <i>α</i> to zero with the trained Driven mapping.</p>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 212" aria-label="For forecasts up to four seconds the earlier personal calibration had the lowest belt error.">
+<!-- begin leads -->
+<path class="grid" d="M38.00 171.00 L596.00 171.00"/>
+<text x="32.00" y="175.00" text-anchor="end" class="tick">0.46</text>
+<path class="grid" d="M38.00 133.75 L596.00 133.75"/>
+<text x="32.00" y="137.75" text-anchor="end" class="tick">0.48</text>
+<path class="grid" d="M38.00 96.50 L596.00 96.50"/>
+<text x="32.00" y="100.50" text-anchor="end" class="tick">0.50</text>
+<path class="grid" d="M38.00 59.25 L596.00 59.25"/>
+<text x="32.00" y="63.25" text-anchor="end" class="tick">0.52</text>
+<path class="grid" d="M38.00 22.00 L596.00 22.00"/>
+<text x="32.00" y="26.00" text-anchor="end" class="tick">0.54</text>
+<text x="38.00" y="193.00" text-anchor="middle" class="tick">0.5 s</text>
+<text x="117.71" y="193.00" text-anchor="middle" class="tick">1 s</text>
+<text x="277.14" y="193.00" text-anchor="middle" class="tick">2 s</text>
+<text x="596.00" y="193.00" text-anchor="middle" class="tick">4 s</text>
+<polyline fill="none" class="slope" points="38.00,118.85 117.71,107.68 277.14,97.86 596.00,54.43"/>
+<path d="M38.00 113.85 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M117.71 102.68 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M277.14 92.86 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M596.00 49.43 l5 5 -5 5 -5 -5 z" class="rust"/>
+<polyline fill="none" class="bar" points="38.00,121.92 117.71,114.08 277.14,106.41 596.00,64.93"/>
+<circle cx="38.00" cy="121.92" r="3.5" class="teal"/>
+<circle cx="117.71" cy="114.08" r="3.5" class="teal"/>
+<circle cx="277.14" cy="106.41" r="3.5" class="teal"/>
+<circle cx="596.00" cy="64.93" r="3.5" class="teal"/>
+<polyline fill="none" class="dark" points="38.00,137.78 117.71,134.28 277.14,125.23 596.00,97.35"/>
+<circle cx="38.00" cy="137.78" r="3.9" class="cross"/>
+<circle cx="117.71" cy="134.28" r="3.9" class="cross"/>
+<circle cx="277.14" cy="125.23" r="3.9" class="cross"/>
+<circle cx="596.00" cy="97.35" r="3.9" class="cross"/>
+<!-- end leads -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 212" aria-label="For forecasts up to four seconds the earlier personal calibration had the lowest belt error.">
+<!-- begin m_leads -->
+<path class="grid" d="M38.00 171.00 L276.00 171.00"/>
+<text x="32.00" y="175.00" text-anchor="end" class="tick">0.46</text>
+<path class="grid" d="M38.00 133.75 L276.00 133.75"/>
+<text x="32.00" y="137.75" text-anchor="end" class="tick">0.48</text>
+<path class="grid" d="M38.00 96.50 L276.00 96.50"/>
+<text x="32.00" y="100.50" text-anchor="end" class="tick">0.50</text>
+<path class="grid" d="M38.00 59.25 L276.00 59.25"/>
+<text x="32.00" y="63.25" text-anchor="end" class="tick">0.52</text>
+<path class="grid" d="M38.00 22.00 L276.00 22.00"/>
+<text x="32.00" y="26.00" text-anchor="end" class="tick">0.54</text>
+<text x="38.00" y="193.00" text-anchor="middle" class="tick">0.5 s</text>
+<text x="72.00" y="193.00" text-anchor="middle" class="tick">1 s</text>
+<text x="140.00" y="193.00" text-anchor="middle" class="tick">2 s</text>
+<text x="276.00" y="193.00" text-anchor="middle" class="tick">4 s</text>
+<polyline fill="none" class="slope" points="38.00,118.85 72.00,107.68 140.00,97.86 276.00,54.43"/>
+<path d="M38.00 113.85 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M72.00 102.68 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M140.00 92.86 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M276.00 49.43 l5 5 -5 5 -5 -5 z" class="rust"/>
+<polyline fill="none" class="bar" points="38.00,121.92 72.00,114.08 140.00,106.41 276.00,64.93"/>
+<circle cx="38.00" cy="121.92" r="3.5" class="teal"/>
+<circle cx="72.00" cy="114.08" r="3.5" class="teal"/>
+<circle cx="140.00" cy="106.41" r="3.5" class="teal"/>
+<circle cx="276.00" cy="64.93" r="3.5" class="teal"/>
+<polyline fill="none" class="dark" points="38.00,137.78 72.00,134.28 140.00,125.23 276.00,97.35"/>
+<circle cx="38.00" cy="137.78" r="3.9" class="cross"/>
+<circle cx="72.00" cy="134.28" r="3.9" class="cross"/>
+<circle cx="140.00" cy="125.23" r="3.9" class="cross"/>
+<circle cx="276.00" cy="97.35" r="3.9" class="cross"/>
+<!-- end m_leads -->
+</svg></div>
+<figcaption><strong>Figure 2.</strong> Belt MAE in preceding 30 s SD. <span class="legend-b">Diamonds</span> show Damped, <span class="legend-a">solid circles</span> Driven and open circles Earlier. Lines connect evaluated leads.</figcaption>
+</figure>
+<div class="tab tablewrap"><table id="t-short"><caption><strong>Table 3.</strong> Level MAE and agreement with the sign of change over the final half-second.</caption>
+<thead><tr><th scope="col">Lead</th><th scope="col">Damped</th><th scope="col">Driven</th><th scope="col">Earlier</th><th scope="col">Cue only</th><th scope="col">Cue direction</th></tr></thead>
+<tbody>
+<!-- begin short -->
+<tr><th scope="row">0.5 s</th><td data-label="Damped">0.4880</td><td data-label="Driven">0.4864</td><td data-label="Earlier">0.4778</td><td data-label="Cue only">0.6254</td><td data-label="Cue direction">80.31%</td></tr>
+<tr><th scope="row">1 s</th><td data-label="Damped">0.4940</td><td data-label="Driven">0.4906</td><td data-label="Earlier">0.4797</td><td data-label="Cue only">0.6207</td><td data-label="Cue direction">77.97%</td></tr>
+<tr><th scope="row">2 s</th><td data-label="Damped">0.4993</td><td data-label="Driven">0.4947</td><td data-label="Earlier">0.4846</td><td data-label="Cue only">0.6210</td><td data-label="Cue direction">79.30%</td></tr>
+<tr><th scope="row">4 s</th><td data-label="Damped">0.5226</td><td data-label="Driven">0.5170</td><td data-label="Earlier">0.4995</td><td data-label="Cue only">0.6309</td><td data-label="Cue direction">79.08%</td></tr>
+<!-- end short -->
+</tbody></table></div>
+<p>At 2 s Driven improved on Damped by 0.0046 SD [0.0016, 0.0075]. Cue only reduced error by 0.234 SD [0.151, 0.309] versus the previous mean. It matched direction in 79.30% of changes. Including the recent belt raised this to 83.09%.</p>
+<footer><a href="#abstract">Breathing to a walking cue</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="clock">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 06</span></header>
+<div class="kicker">05 · Twenty-four seconds ahead</div>
+<h2>The starting phase mattered most</h2>
+<p>We issued five disjoint forecasts per walk at 120, 144, 168, 192 and 216 s. Each predicts changes between 100 ms belt bins spaced 0.5 s apart. We used the first component of the rotated cue target throughout. Synthetic starts at the model’s minimum. Current uses the actual initial phase and recent 3 s cadence. Trailing uses 30 s mean cadence. Learned predicts future cadence from recent and free walking, instruction and time.</p>
+<div class="tab tablewrap"><table id="t-long"><caption><strong>Table 4.</strong> Direction agreement, mean absolute circular guide error in turns and belt level MAE in prior SD. Only the final two rows refresh during the forecast.</caption>
+<thead><tr><th scope="col">Initialization</th><th scope="col">0–4 s</th><th scope="col">20–24 s</th><th scope="col">0–24 s</th><th scope="col">Cue turns</th><th scope="col">Belt MAE</th></tr></thead>
+<tbody>
+<!-- begin long -->
+<tr><th scope="row">Synthetic</th><td data-label="0–4 s">48.96%</td><td data-label="20–24 s">49.82%</td><td data-label="0–24 s">48.73%</td><td data-label="Cue turns">0.2537</td><td data-label="Belt MAE">1.0125</td></tr>
+<tr><th scope="row">Current</th><td data-label="0–4 s">79.38%</td><td data-label="20–24 s">75.27%</td><td data-label="0–24 s">77.98%</td><td data-label="Cue turns">0.0286</td><td data-label="Belt MAE">0.6453</td></tr>
+<tr><th scope="row">Trailing</th><td data-label="0–4 s">79.40%</td><td data-label="20–24 s">75.95%</td><td data-label="0–24 s">78.11%</td><td data-label="Cue turns">0.0282</td><td data-label="Belt MAE">0.6440</td></tr>
+<tr><th scope="row">Learned</th><td data-label="0–4 s">79.40%</td><td data-label="20–24 s">76.52%</td><td data-label="0–24 s">78.45%</td><td data-label="Cue turns">0.0256</td><td data-label="Belt MAE">0.6400</td></tr>
+<tr><th scope="row">New cadence</th><td data-label="0–4 s">79.38%</td><td data-label="20–24 s">78.57%</td><td data-label="0–24 s">79.08%</td><td data-label="Cue turns">0.0089</td><td data-label="Belt MAE">0.6321</td></tr>
+<tr><th scope="row">New cue + rate</th><td data-label="0–4 s">79.40%</td><td data-label="20–24 s">78.39%</td><td data-label="0–24 s">79.14%</td><td data-label="Cue turns">0.0034</td><td data-label="Belt MAE">0.6320</td></tr>
+<!-- end long -->
+</tbody></table></div>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 211" aria-label="Direction agreement fell over 24 seconds for current cadence but was more stable when cues were observed again.">
+<!-- begin drift -->
+<path class="grid" d="M31.00 173.00 L595.00 173.00"/>
+<text x="24.00" y="177.00" text-anchor="end" class="tick">74</text>
+<path class="grid" d="M31.00 130.14 L595.00 130.14"/>
+<text x="24.00" y="134.14" text-anchor="end" class="tick">76</text>
+<path class="grid" d="M31.00 87.29 L595.00 87.29"/>
+<text x="24.00" y="91.29" text-anchor="end" class="tick">78</text>
+<path class="grid" d="M31.00 44.43 L595.00 44.43"/>
+<text x="24.00" y="48.43" text-anchor="end" class="tick">80</text>
+<text x="31.00" y="194.00" text-anchor="middle" class="tick">0–4</text>
+<text x="143.80" y="194.00" text-anchor="middle" class="tick">4–8</text>
+<text x="256.60" y="194.00" text-anchor="middle" class="tick">8–12</text>
+<text x="369.40" y="194.00" text-anchor="middle" class="tick">12–16</text>
+<text x="482.20" y="194.00" text-anchor="middle" class="tick">16–20</text>
+<text x="595.00" y="194.00" text-anchor="middle" class="tick">20–24</text>
+<polyline fill="none" class="slope" points="31.00,57.82 143.80,67.39 256.60,72.49 369.40,74.40 482.20,108.20 595.00,145.83"/>
+<path d="M31.00 52.82 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M143.80 62.39 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M256.60 67.49 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M369.40 69.40 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M482.20 103.20 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M595.00 140.83 l5 5 -5 5 -5 -5 z" class="rust"/>
+<polyline fill="none" class="bar" points="31.00,57.18 143.80,61.01 256.60,56.55 369.40,55.27 482.20,68.03 595.00,78.87"/>
+<circle cx="31.00" cy="57.18" r="4.5" class="teal"/>
+<circle cx="143.80" cy="61.01" r="4.5" class="teal"/>
+<circle cx="256.60" cy="56.55" r="4.5" class="teal"/>
+<circle cx="369.40" cy="55.27" r="4.5" class="teal"/>
+<circle cx="482.20" cy="68.03" r="4.5" class="teal"/>
+<circle cx="595.00" cy="78.87" r="4.5" class="teal"/>
+<!-- end drift -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 211" aria-label="Direction agreement fell over 24 seconds for current cadence but was more stable when cues were observed again.">
+<!-- begin m_drift -->
+<path class="grid" d="M31.00 173.00 L276.00 173.00"/>
+<text x="24.00" y="177.00" text-anchor="end" class="tick">74</text>
+<path class="grid" d="M31.00 130.14 L276.00 130.14"/>
+<text x="24.00" y="134.14" text-anchor="end" class="tick">76</text>
+<path class="grid" d="M31.00 87.29 L276.00 87.29"/>
+<text x="24.00" y="91.29" text-anchor="end" class="tick">78</text>
+<path class="grid" d="M31.00 44.43 L276.00 44.43"/>
+<text x="24.00" y="48.43" text-anchor="end" class="tick">80</text>
+<text x="31.00" y="194.00" text-anchor="middle" class="tick">0–4</text>
+<text x="80.00" y="194.00" text-anchor="middle" class="tick">4–8</text>
+<text x="129.00" y="194.00" text-anchor="middle" class="tick">8–12</text>
+<text x="178.00" y="194.00" text-anchor="middle" class="tick">12–16</text>
+<text x="227.00" y="194.00" text-anchor="middle" class="tick">16–20</text>
+<text x="276.00" y="194.00" text-anchor="middle" class="tick">20–24</text>
+<polyline fill="none" class="slope" points="31.00,57.82 80.00,67.39 129.00,72.49 178.00,74.40 227.00,108.20 276.00,145.83"/>
+<path d="M31.00 52.82 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M80.00 62.39 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M129.00 67.49 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M178.00 69.40 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M227.00 103.20 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M276.00 140.83 l5 5 -5 5 -5 -5 z" class="rust"/>
+<polyline fill="none" class="bar" points="31.00,57.18 80.00,61.01 129.00,56.55 178.00,55.27 227.00,68.03 276.00,78.87"/>
+<circle cx="31.00" cy="57.18" r="4.5" class="teal"/>
+<circle cx="80.00" cy="61.01" r="4.5" class="teal"/>
+<circle cx="129.00" cy="56.55" r="4.5" class="teal"/>
+<circle cx="178.00" cy="55.27" r="4.5" class="teal"/>
+<circle cx="227.00" cy="68.03" r="4.5" class="teal"/>
+<circle cx="276.00" cy="78.87" r="4.5" class="teal"/>
+<!-- end m_drift -->
+</svg></div>
+<figcaption><strong>Figure 3.</strong> Direction agreement (%) by elapsed seconds. <span class="legend-b">Diamonds</span> use initial information. <span class="legend-a">Circles</span> use a new cue and cadence every 2 s. The vertical axis is expanded.</figcaption>
+</figure>
+<p>Current gained 29.25 percentage points [23.39, 34.55] over Synthetic across all 24 s. In the final four seconds, renewing both inputs every 2 s gained 3.13 points [1.90, 4.32] over Current but changed agreement by −0.18 points [−0.63, +0.27] versus refreshing cadence alone. At each renewal we score changes from its own starting value, excluding jumps between predictions.</p>
+<p class="note">All 20,160 changes were observed. The last two methods issue 12 short forecasts. Their accuracy requires later guidance. They cannot be used as a single 24 s forecast at the beginning of a walk.</p>
+<footer><a href="#abstract">Breathing to a walking cue</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="motion">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 07</span></header>
+<div class="kicker">06 · Measurement sensitivity</div>
+<h2>How much of the signal is shared with motion?</h2>
+<p>Step impact can influence ventilation, and apparent coupling depends on the relative frequencies.<sup><a href="#ref5">5</a><a href="#ref6">6</a></sup> We projected the cue as for Current. For each channel we fitted a four-term linear model of half-second changes using changes in cue coordinates and their interactions with frequency. We applied identical folds, participant weights and a ridge penalty of 0.001.</p>
+<div class="tab tablewrap"><table id="t-motion"><caption><strong>Table 5.</strong> Changes in each signal’s prior SD. The last column compares direction agreement with the belt in percentage points. The acceleration norm precedes binning.</caption>
+<thead><tr><th scope="col">Sensor</th><th scope="col">Direction</th><th scope="col">MAE</th><th scope="col">Zero MAE</th><th scope="col">Belt gain, 95% interval</th></tr></thead>
+<tbody>
+<!-- begin motion -->
+<tr><th scope="row">Chest belt</th><td data-label="Direction">77.50%</td><td data-label="MAE">0.6860</td><td data-label="Zero MAE">0.8872</td><td data-label="Belt gain, 95% interval">—</td></tr>
+<tr><th scope="row">Angular velocity</th><td data-label="Direction">49.25%</td><td data-label="MAE">1.2394</td><td data-label="Zero MAE">1.2390</td><td data-label="Belt gain, 95% interval">[+22.65, +33.07]</td></tr>
+<tr><th scope="row">Acceleration X</th><td data-label="Direction">49.32%</td><td data-label="MAE">1.2545</td><td data-label="Zero MAE">1.2534</td><td data-label="Belt gain, 95% interval">[+22.89, +32.83]</td></tr>
+<tr><th scope="row">Acceleration Y</th><td data-label="Direction">50.25%</td><td data-label="MAE">1.0158</td><td data-label="Zero MAE">1.0154</td><td data-label="Belt gain, 95% interval">[+21.90, +32.04]</td></tr>
+<tr><th scope="row">Acceleration Z</th><td data-label="Direction">54.00%</td><td data-label="MAE">0.9414</td><td data-label="Zero MAE">0.9406</td><td data-label="Belt gain, 95% interval">[+18.78, +27.74]</td></tr>
+<tr><th scope="row">Acceleration norm</th><td data-label="Direction">49.23%</td><td data-label="MAE">1.0030</td><td data-label="Zero MAE">1.0026</td><td data-label="Belt gain, 95% interval">[+22.64, +33.06]</td></tr>
+<!-- end motion -->
+</tbody></table></div>
+<p>Per person we took the highest agreement among the five motion channels <em>after</em> scoring. This demanding comparator averaged 54.12%. Belt agreement was higher by 23.38 points [18.64, 27.63], with a positive difference for all 14 people. A low-frequency cue may naturally be less informative at gait frequencies.</p>
+<h3>Changing only the outcome</h3>
+<p>We fitted belt level on simultaneous and lagged motion (0 to 400 ms in 100 ms steps) in seconds 60–115 of each bout. Removing the five-channel prediction from the later observation dropped the unaltered Current forecast’s agreement to 72.03%, a change of −5.95 points [−9.30, −2.78]. With only the gyroscope it rose to 79.13%.</p>
+<aside><strong>Two interpretations remain possible.</strong> The chest accelerometer may record breathing itself. Subtraction could remove true respiratory movement or leave other artifacts. This analysis uses future motion to change the outcome. It supplies no deployable correction.</aside>
+<footer><a href="#abstract">Breathing to a walking cue</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="limits">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 08</span></header>
+<div class="kicker">07 · Limits of interpretation</div>
+<h2>Small clock errors change the score</h2>
+<p>We shifted only the target timestamps and kept the forecast fixed. Moving the belt sample a quarter second earlier dropped agreement by 6.57 points. Moving it a quarter second later dropped agreement by 3.35 points. These effects are comparable to, or larger than, the benefit of receiving further cues.</p>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 198" aria-label="Agreement for belt measurements shifted from minus 250 to plus 250 milliseconds was highest at the original alignment.">
+<!-- begin offsets -->
+<path class="grid" d="M36.00 162.00 L598.00 162.00"/>
+<text x="28.00" y="166.00" text-anchor="end" class="tick">70</text>
+<path class="grid" d="M36.00 91.50 L598.00 91.50"/>
+<text x="28.00" y="95.50" text-anchor="end" class="tick">75</text>
+<path class="grid" d="M36.00 21.00 L598.00 21.00"/>
+<text x="28.00" y="25.00" text-anchor="end" class="tick">80</text>
+<path class="mark" d="M317.00 21.00 L317.00 162.00"/>
+<text x="36.00" y="182.00" text-anchor="middle" class="tick">−250</text>
+<path class="slope" d="M36.00 162.00 L36.00 142.14"/>
+<circle cx="36.00" cy="142.14" r="4.5" class="rust"/>
+<text x="36.00" y="132.14" text-anchor="middle" class="warm">71.4</text>
+<text x="204.60" y="182.00" text-anchor="middle" class="tick">−100</text>
+<path class="slope" d="M204.60 162.00 L204.60 75.48"/>
+<circle cx="204.60" cy="75.48" r="4.5" class="rust"/>
+<text x="204.60" y="65.48" text-anchor="middle" class="warm">76.1</text>
+<text x="317.00" y="182.00" text-anchor="middle" class="tick">0</text>
+<path class="bar" d="M317.00 162.00 L317.00 49.47"/>
+<circle cx="317.00" cy="49.47" r="4.5" class="teal"/>
+<text x="317.00" y="39.47" text-anchor="middle" class="accent">78.0</text>
+<text x="429.40" y="182.00" text-anchor="middle" class="tick">+100</text>
+<path class="slope" d="M429.40 162.00 L429.40 52.89"/>
+<circle cx="429.40" cy="52.89" r="4.5" class="rust"/>
+<text x="429.40" y="42.89" text-anchor="middle" class="warm">77.7</text>
+<text x="598.00" y="182.00" text-anchor="middle" class="tick">+250</text>
+<path class="slope" d="M598.00 162.00 L598.00 96.75"/>
+<circle cx="598.00" cy="96.75" r="4.5" class="rust"/>
+<text x="598.00" y="86.75" text-anchor="middle" class="warm">74.6</text>
+<!-- end offsets -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 198" aria-label="Agreement for belt measurements shifted from minus 250 to plus 250 milliseconds was highest at the original alignment.">
+<!-- begin m_offsets -->
+<path class="grid" d="M36.00 162.00 L274.00 162.00"/>
+<text x="28.00" y="166.00" text-anchor="end" class="tick">70</text>
+<path class="grid" d="M36.00 91.50 L274.00 91.50"/>
+<text x="28.00" y="95.50" text-anchor="end" class="tick">75</text>
+<path class="grid" d="M36.00 21.00 L274.00 21.00"/>
+<text x="28.00" y="25.00" text-anchor="end" class="tick">80</text>
+<path class="mark" d="M155.00 21.00 L155.00 162.00"/>
+<text x="36.00" y="182.00" text-anchor="middle" class="tick">−250</text>
+<path class="slope" d="M36.00 162.00 L36.00 142.14"/>
+<circle cx="36.00" cy="142.14" r="4.5" class="rust"/>
+<text x="36.00" y="132.14" text-anchor="middle" class="warm">71.4</text>
+<text x="107.40" y="182.00" text-anchor="middle" class="tick">−100</text>
+<path class="slope" d="M107.40 162.00 L107.40 75.48"/>
+<circle cx="107.40" cy="75.48" r="4.5" class="rust"/>
+<text x="107.40" y="65.48" text-anchor="middle" class="warm">76.1</text>
+<text x="155.00" y="182.00" text-anchor="middle" class="tick">0</text>
+<path class="bar" d="M155.00 162.00 L155.00 49.47"/>
+<circle cx="155.00" cy="49.47" r="4.5" class="teal"/>
+<text x="155.00" y="39.47" text-anchor="middle" class="accent">78.0</text>
+<text x="202.60" y="182.00" text-anchor="middle" class="tick">+100</text>
+<path class="slope" d="M202.60 162.00 L202.60 52.89"/>
+<circle cx="202.60" cy="52.89" r="4.5" class="rust"/>
+<text x="202.60" y="42.89" text-anchor="middle" class="warm">77.7</text>
+<text x="274.00" y="182.00" text-anchor="middle" class="tick">+250</text>
+<path class="slope" d="M274.00 162.00 L274.00 96.75"/>
+<circle cx="274.00" cy="96.75" r="4.5" class="rust"/>
+<text x="274.00" y="86.75" text-anchor="middle" class="warm">74.6</text>
+<!-- end m_offsets -->
+</svg></div>
+<figcaption><strong>Figure 4.</strong> Direction agreement (%) across all 24 s for fixed offsets in milliseconds. All offsets retained 20,160 increments. We did not optimize timing.</figcaption>
+</figure>
+<h3>Order and earlier measurements</h3>
+<p>Twelve participants encountered the guided bouts in increasing steps per breath. Adding trial rank to Context gave lower rate error than Context alone. Guidance, practice, fatigue and order cannot be separated. In a distinct same-bout test, carrying measurements from seconds 60–120 forward had less error than appending them to the regression for every signal.</p>
+<div class="tab tablewrap"><table id="t-orders"><caption><strong>Table 6.</strong> MAE. The last two columns use earlier gas exchange in the target trial. The rank diagnostic uses trial order recorded in the laboratory.</caption>
+<thead><tr><th scope="col">Signal</th><th scope="col">Context</th><th scope="col">With rank</th><th scope="col">Rank + cue</th><th scope="col">Refit</th><th scope="col">Carry</th></tr></thead>
+<tbody>
+<!-- begin orders -->
+<tr><th scope="row">Breaths/min</th><td data-label="Context">6.743</td><td data-label="With rank">3.086</td><td data-label="Rank + cue">2.921</td><td data-label="Refit">1.502</td><td data-label="Carry">0.604</td></tr>
+<tr><th scope="row">Ventilation (L/min)</th><td data-label="Context">5.827</td><td data-label="With rank">5.643</td><td data-label="Rank + cue">5.534</td><td data-label="Refit">2.480</td><td data-label="Carry">1.879</td></tr>
+<tr><th scope="row">Volume (L)</th><td data-label="Context">0.451</td><td data-label="With rank">0.358</td><td data-label="Rank + cue">0.348</td><td data-label="Refit">0.152</td><td data-label="Carry">0.117</td></tr>
+<tr><th scope="row">O₂ (mL/kg/min)</th><td data-label="Context">1.308</td><td data-label="With rank">1.292</td><td data-label="Rank + cue">1.267</td><td data-label="Refit">0.914</td><td data-label="Carry">0.714</td></tr>
+<tr><th scope="row">Pulse (bpm)</th><td data-label="Context">3.502</td><td data-label="With rank">3.610</td><td data-label="Rank + cue">3.558</td><td data-label="Refit">3.310</td><td data-label="Carry">1.624</td></tr>
+<!-- end orders -->
+</tbody></table></div>
+<p>Larger errors in the same person may be correlated across conditions. These results come from one visit protocol with no independent cohort. Fits share training data. Participant intervals omit training uncertainty and there was no adjustment for multiple comparisons. Reusing the sample for new analyses makes these findings exploratory.</p>
+<footer><a href="#abstract">Breathing to a walking cue</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="methods">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 09</span></header>
+<div class="kicker">08 · Reproducibility</div>
+<h2>Six analyses on a common cohort</h2>
+<p>Each follow-up design drew on earlier results. We committed plans before calculating the corresponding comparison. These time-stamped records are internal analysis plans. There was no independent registration.</p>
+<ol class="steps">
+<!-- begin plans -->
+<li><b>Average response</b> &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/blob/734fe043bd6e4ab86a72808a8abf1a66f50a4c78/tools/evidence/RHYTHM_PROTOCOL.md">Plan 734fe04</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/5369867943a8e633e79cafae90f55ac1be099245/tools/evidence/rhythm_results.json">Group report</a></li>
+<li><b>Earlier command</b> &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/blob/63e6ae0d49e68524a690d17ed2f26dbc7dbf5438/tools/evidence/RHYTHM_TRANSFER_PROTOCOL.md">Plan 63e6ae0</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/5369867943a8e633e79cafae90f55ac1be099245/tools/evidence/rhythm_transfer_results.json">Group report</a></li>
+<li><b>Belt history</b> &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/blob/6a7917165afe440e5c69ab9c583a626f837c60e7/tools/evidence/RHYTHM_PHASE_PROTOCOL.md">Plan 6a79171</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/5369867943a8e633e79cafae90f55ac1be099245/tools/evidence/rhythm_phase_results.json">Group report</a></li>
+<li><b>Cue without belt</b> &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/blob/3e607d917173765f7f79daa05616a5f59c54d72d/tools/evidence/RHYTHM_CLOCK_PROTOCOL.md">Plan 3e607d9</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/5369867943a8e633e79cafae90f55ac1be099245/tools/evidence/rhythm_clock_results.json">Group report</a></li>
+<li><b>Long forecast</b> &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/blob/db7408d7165a18f819d12e0fa4b164e74454c3db/tools/evidence/RHYTHM_DRIFT_PROTOCOL.md">Plan db7408d</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/5369867943a8e633e79cafae90f55ac1be099245/tools/evidence/rhythm_drift_results.json">Group report</a></li>
+<li><b>Motion controls</b> &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/blob/5fb4f4995e423916be2e3b173305ce31c6e115d7/tools/evidence/RHYTHM_MOTION_PROTOCOL.md">Plan 5fb4f49</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/5369867943a8e633e79cafae90f55ac1be099245/tools/evidence/rhythm_motion_results.json">Group report</a></li>
+<!-- end plans -->
+</ol>
+<h3>From raw signals to a working model</h3>
+<p>Use the <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/RHYTHM_PHASE.md">verified source download</a> to reproduce the models. The <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/rhythm_paper.py">article builder</a> checks aggregate report hashes before regenerating tables and plots. The <a href="https://yj-yu.github.io/human-worldmodel/#world/rhythm-sync">browser</a> uses new fits on all 14 people. It can initialize an editable state from a local guide file. It never uses the published means to animate a trace. The separate belt channel serves only to score predictions in that view.</p>
+<p>On the source records, 348,600 numerical checks against the research implementation differed by at most 2.9 × 10<sup>−12</sup>. This verifies the calculation. Generalization to new walkers or devices is unknown.</p>
+<h3>The next experiment</h3>
+<p>Measuring flow transitions and calibrating volume both require care.<sup><a href="#ref7">7</a><a href="#ref8">8</a><a href="#ref9">9</a></sup> A prospective test should compare randomly ordered switches against continued guidance, with a synchronized flow meter. Predict the first, second and fourth breaths after a switch using only the state at the switch. Reserve a separate visit and a new site for testing.</p>
+<aside><strong>Scope.</strong> The 3D model illustrates one assumed connection between average ventilation and cue frequency. Its changing lung shape and instantaneous flow have no direct validation here. These results provide no instructions for exercise or clinical decisions.</aside>
+<footer><a href="#abstract">Breathing to a walking cue</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="references">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 10</span></header>
+<div class="kicker">09 · Sources and disclosures</div>
+<h2>References</h2>
+<ol class="refs">
+<!-- begin refs -->
+<li id="ref1">Molina Arias L, Ciężarek P, Smoleń M, Broniec-Wójcik A, Zyznawska J. Treadmill Walking at Prescribed Strides per Breath: Kinematics, Respiration, and Gas Exchange. AGH University of Krakow. RODBUK v1, 2026. CC BY 4.0. <a href="https://doi.org/10.58032/AGH/D5WLM0">10.58032/AGH/D5WLM0</a></li>
+<li id="ref2">O’Halloran J, Hamill J, McDermott WJ et al. Locomotor-respiratory coupling patterns and oxygen consumption during walking above and below preferred stride frequency. Eur J Appl Physiol. 2012. Abstract consulted. <a href="https://doi.org/10.1007/s00421-011-2040-y">10.1007/s00421-011-2040-y</a></li>
+<li id="ref3">Hoffmann CP, Torregrosa G, Bardy BG. Sound stabilizes locomotor-respiratory coupling and reduces energy cost. PLoS One. 2012. <a href="https://doi.org/10.1371/journal.pone.0045206">10.1371/journal.pone.0045206</a></li>
+<li id="ref4">Harbour E, van Rheden V, Schwameder H, Finkenzeller T. Step-adaptive sound guidance enhances locomotor-respiratory coupling in novice female runners: A proof-of-concept study. Front Sports Act Living. 2023. <a href="https://doi.org/10.3389/fspor.2023.1112663">10.3389/fspor.2023.1112663</a></li>
+<li id="ref5">Daley MA, Bramble DM, Carrier DR. Impact loading and locomotor-respiratory coordination significantly influence breathing dynamics in running humans. PLoS One. 2013. <a href="https://doi.org/10.1371/journal.pone.0070752">10.1371/journal.pone.0070752</a></li>
+<li id="ref6">McCamley J, Denton W, Lyden E, Yentes JM. Measuring Coupling of Rhythmical Time Series Using Cross Sample Entropy and Cross Recurrence Quantification Analysis. Comput Math Methods Med. 2017. <a href="https://doi.org/10.1155/2017/7960467">10.1155/2017/7960467</a></li>
+<li id="ref7">Harbour E, Lasshofer M, Genitrini M, Schwameder H. Enhanced Breathing Pattern Detection during Running Using Wearable Sensors. Sensors. 2021. <a href="https://doi.org/10.3390/s21165606">10.3390/s21165606</a></li>
+<li id="ref8">Heyde C, Leutheuser H, Eskofier B et al. Respiratory inductance plethysmography—a rationale for validity during exercise. Med Sci Sports Exerc. 2014. Abstract consulted. <a href="https://doi.org/10.1249/mss.0000000000000130">10.1249/mss.0000000000000130</a></li>
+<li id="ref9">Leutheuser H, Heyde C, Gollhofer A, Eskofier BM. Comparison of a priori calibration models for respiratory inductance plethysmography during running. Annu Int Conf IEEE Eng Med Biol Soc. 2014. Abstract consulted. <a href="https://doi.org/10.1109/embc.2014.6945091">10.1109/embc.2014.6945091</a></li>
+<!-- end refs -->
+</ol>
+<p class="note"><strong>Data and attribution.</strong> Source [1] is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Derived measures include aligned bins, fitted regressions, predicted signals and group statistics. This draft contains no original records. The archive names a related study by Molina Arias and colleagues on spontaneous coupling and adherence. We consulted the data documentation and did not assume independent publication or peer review of that work.</p>
+<p class="note"><strong>Review status.</strong> This is a project working draft. AI assisted with design, analysis, figures and writing. Authorship, ethics and license review, funding statements, competing interests and independent statistical verification remain open. There is no claim of novelty, approval or endorsement by the source authors.</p>
+<footer><a href="#abstract">Breathing to a walking cue</a><span>22 December 2026</span></footer>
+</section>
+</main>
+</body>
+</html>

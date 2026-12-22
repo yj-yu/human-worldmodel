@@ -49,18 +49,23 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     pack_size = 1536 * 1024
     blobs: list[tuple[str, bytes | bytearray]] = []
     modules = []
-    package = bytearray()
-    slot = sequence = 0
+    packages: list[tuple[int, bytearray]] = []
     for name, source in scripts:
         if len(source) >= standalone:
             modules.append([name, len(blobs), 0, len(source)])
             blobs.append((name, source))
             continue
-        if not package or len(package) + len(source) > pack_size:
+        # A large module can leave space in an earlier pack. Fill the first
+        # gap that fits, without splitting a module. Execution follows
+        # the separate, ordered module manifest, never the blob sequence.
+        for slot, package in packages:
+            if len(package) + len(source) <= pack_size:
+                break
+        else:
             package = bytearray()
             slot = len(blobs)
-            sequence += 1
-            blobs.append((f"hwm_pack_{sequence}.js", package))
+            packages.append((slot, package))
+            blobs.append((f"hwm_pack_{len(packages)}.js", package))
         modules.append([name, slot, len(package), len(source)])
         package.extend(source)
     files = [publish(assets, name, bytes(data)) for name, data in blobs]
@@ -168,7 +173,7 @@ def geometry_pages(assets: Path, key: str, data: bytes, source: bytes) -> list[d
 # canonical URL and the reviewed render out of the offline snapshot.
 SITE = "https://yj-yu.github.io/human-worldmodel/"
 TITLE = "Human Worldmodel · 3D 전신 시뮬레이터"
-DESCRIPTION = "식사와 운동, 수면을 문장으로 입력하고 8개 해부 레이어와 14개 지표에서 시간에 따른 변화를 비교하세요. 가상 성인 기반 시뮬레이션입니다."
+DESCRIPTION = "식사와 운동, 수면을 문장으로 입력하고 8개 해부 레이어와 27개 지표에서 시간에 따른 변화를 비교하세요. 가상 성인 기반 시뮬레이션입니다."
 MARK = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
     '<rect width="32" height="32" rx="7" fill="#0a141c"/>'
@@ -281,7 +286,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     reports = output / "research"
     reports.mkdir()
     for name in ("pulse.html", "meals.html", "memory.html", "renal.html", "plasma.html",
-                 "intake.html", "arrival.html"):
+                 "intake.html", "arrival.html", "rhythm.html"):
         paper = HERE.parents[1] / "docs" / "research" / name
         (reports / name).write_bytes(paper.read_bytes())
     print(f"Built {revision} with {len(modules)} Studio modules in {len(manifest)} files")

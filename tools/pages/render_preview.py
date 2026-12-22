@@ -49,7 +49,7 @@ section small {color:var(--ink);font-weight:600;font-size:16px}
 </style>
 <header><div>Human <strong>Worldmodel</strong></div></header>
 <h1><span>3D</span> 전신<br>시뮬레이터</h1>
-<p>8개 레이어<i></i>14개 지표<i></i>시간별 변화</p>
+<p>8개 레이어<i></i>27개 지표<i></i>시간별 변화</p>
 <footer>모의 데이터 · BodyParts3D © The Database Center for Life Science · CC BY 4.0</footer>
 <img alt="3D 전신의 상체와 장기">
 <svg id="lines"></svg>

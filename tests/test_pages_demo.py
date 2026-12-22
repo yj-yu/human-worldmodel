@@ -33,6 +33,24 @@ def demo(tmp_path_factory):
     return directory
 
 
+def test_pack_backfills_gaps_and_preserves_utf8_module_order(tmp_path):
+    script_packs = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/pages/build.py"))["script_packs"]
+    large = b"g" * 1048576
+    scripts = [
+        ("first.js", "전".encode() * 307200),
+        ("geometry.js", large),
+        ("second.js", b"x" * 921600),
+        ("third.js", "호흡".encode() * 102400),
+        ("fourth.js", b"y" * 614400),
+    ]
+    files, modules = script_packs(tmp_path, scripts)
+    assert [row[1] for row in modules] == [0, 1, 2, 0, 2]
+    assert len(files) == 3 and files[1][0] == "geometry.js"
+    blobs = [(tmp_path / (stem + ".js")).read_bytes() for _, stem, _, _ in files]
+    assert blobs[1] == large and max(map(len, blobs)) <= 1536 * 1024
+    assert [(k, blobs[i][a:a + n]) for k, i, a, n in modules] == scripts
+
+
 def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     html = (demo / "index.html").read_text(encoding="utf-8")
     assert '<html lang="ko" data-revision="a123456">' in html
@@ -59,7 +77,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert set(reports.iterdir()) == {
         reports / "pulse.html", reports / "meals.html", reports / "memory.html",
         reports / "renal.html", reports / "plasma.html", reports / "intake.html",
-        reports / "arrival.html",
+        reports / "arrival.html", reports / "rhythm.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
