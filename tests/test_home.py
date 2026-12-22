@@ -380,3 +380,83 @@ def test_foot_contact_stationary_during_stance_and_directional_shadow_projection
     }
     assert(fixed.every(n=>n>50)&&lift.every(n=>n>10));
     """)
+
+
+def test_home_file_reconstructs_the_body_from_committed_inputs_including_movement():
+    run("""
+    for(const k of ["home_player","home_archive"])require("./hwm_"+k);
+    const {HomeArchive:L,HomePlayer:P}=HWMStudio;
+    let d=H.initial({person,start:1392,events:[D.makeEvent("meal",12,{duration:35}),D.makeEvent("walk",17,{duration:30})],at:31});
+    const player={...P.initial(),p:at("sink"),follow:true};
+    const verify=d=>{
+        const text=L.dump({day:d,player,lights:"on"});
+        assert(!/"(?:data|samples|run|path|target|readings|prompt)"/.test(text));
+        const out=L.load(text);
+        assert.deepEqual(out.day,d);
+        assert.equal(L.dump(out),text);
+        assert.deepEqual(out.player.p,player.p);
+        assert(out.player.follow&&!out.player.walking&&!out.player.target&&!out.player.path.length);
+        return out.day;
+    }
+    d=verify(d);
+    d=H.walk(d,.15);d=H.walk(d,74.9);d=H.walk(d,75);
+    d=H.wait(d,4);d=H.climate(d,31.5);
+    d=H.wait(d,7);d=H.wait(d,35);
+    d=place(d,"table",{kind:"meal",...F.meal([F.entry("pie",12)])});
+    d=verify(d);
+    d=place(d,"sink",{kind:"water",amount:333});
+    d=place(d,"bed",{kind:"rest",duration:30});
+    d=place(d,"bike",{kind:"ergometer",amount:99,rpm:87,duration:15});
+    d=place(d,"toilet",{kind:"void",amount:87});
+    const restored=verify(d);
+    assert.equal(restored.at,146);
+    assert.equal(restored.run.samples.length,1);
+    assert.deepEqual(H.walk(restored,74.96),H.walk(d,74.96));
+    assert.equal(H.walk(restored,74.96).at,147);
+    const model=JSON.parse(L.dump({day:H.initial(),player,lights:"auto"}));
+    // A day can contain many more logged minutes than distinct body events.
+    model.visits=Array(1440).fill(["wait",1,22,null,null]);
+    assert.equal(verify(L.load(JSON.stringify(model)).day).at,1440);
+    """)
+
+
+def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measurements():
+    run("""
+    for(const k of ["home_player","home_archive"])require("./hwm_"+k);
+    const {HomeArchive:L,HomePlayer:P}=HWMStudio;
+    let d=place(H.initial({person}),"sink",{kind:"water",amount:250});
+    d=H.walk(d,75);
+    const text=L.dump({day:d,player:P.initial(),lights:"auto"});
+    const reject=raw=>assert.throws(()=>L.load(raw),/homeFile/);
+    for(const change of [
+        a=>a.run={glucose:[84]},
+        a=>a.person.note="private",
+        a=>a.player.path=[[0,0]],
+        a=>a.player.p=[1.9,1],
+        a=>a.player.pitch=2,
+        a=>a.player.follow=1,
+        a=>a.lights="medium",
+        a=>a.pending=2,
+        a=>a.metres=65,
+        a=>a.temperature=37,
+        a=>a.entry.at=10,
+        a=>a.visits[0][3]=M.spawn,
+        a=>a.visits[0][1]=4,
+        a=>a.visits[0][2]=39,
+        a=>a.visits[0][0]="__proto__",
+        a=>a.visits[0][4].amount=0,
+        a=>a.visits[0][4].kind="meal",
+        a=>a.visits[0][4].untrusted=true,
+        a=>a.visits[1][4].duration=4,
+        a=>a.visits[1][3]=M.spawn,
+        a=>a.start=1440,
+        a=>a.entry.events.push(D.makeEvent("water",1439)),
+    ]){
+       const data=JSON.parse(text);change(data);reject(JSON.stringify(data));
+    }
+    reject(text.replace('"person":','"person":{},"person":'));
+    reject(text.replace('"format":','"__proto__":{},"format":'));
+    reject(text.replace('"temperature":22','"temperature":1e900'));
+    reject(" ".repeat(L.limit+1));
+    assert.equal(L.dump(L.load(text)),text);
+    """)

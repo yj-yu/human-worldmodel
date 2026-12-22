@@ -9184,3 +9184,89 @@ def test_webgl_apartment_orbit_uses_the_same_player_and_stops_moving_offline(
     page.wait_for_selector("#hm-root", state="detached")
     assert not errors
     page.close()
+
+
+def test_home_can_resume_a_private_day_after_reload_without_loading_outputs(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 655})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+
+    def mount():
+        page.wait_for_selector("#opening", state="hidden")
+        page.wait_for_selector('#hm-root[data-mode=flat][data-minute="0"]')
+        page.context.set_offline(True)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def save(key):
+        with page.expect_download() as file:
+            press(key)
+        return file.value.path().read_bytes()
+
+    def put(raw):
+        page.set_input_files(
+            "#hm-file",
+            dict(name="day.hwm-home.json", mimeType="application/json", buffer=raw),
+        )
+
+    def pos():
+        return page.locator("#hm-root").evaluate(
+            "e=>[e.dataset.x,e.dataset.z,e.dataset.minute,e.dataset.lights]"
+        )
+
+    def done():
+        page.wait_for_selector('#hm-root[data-busy=false][data-actions="3"]')
+
+    mount()
+    press("time")
+    page.fill("#hm-temp", "30")
+    page.select_option("#hm-lights", "on")
+    page.locator("#hm-settings button").click()
+    page.fill("#hm-input", "물 한 잔 마시고 침대에서 25분 쉬고 배뇨")
+    page.press("#hm-input", "Enter")
+    press("run")
+    done()
+    press("journal")
+    before = pos()
+    body = save("save")
+    file = save("checkpoint")
+    assert len(json.loads(file)["visits"]) == 3 and "물 한 잔".encode() not in file
+    assert page.url == base + "#world/home"
+    page.context.set_offline(False)
+    page.reload(wait_until="domcontentloaded")
+    mount()
+    reqs = []
+    page.on(
+        "request",
+        lambda req: reqs.append(req.url) if req.url.startswith("http") else None,
+    )
+    assert pos() != before
+    press("time")
+    empty = save("checkpoint")
+    put(b'{"private":"untrusted"}')
+    page.wait_for_selector("#hm-error:visible")
+    assert "untrusted" not in page.inner_text("#hm-sheet")
+    assert save("checkpoint") == empty
+    put(file)
+    page.wait_for_selector("[data-hm=resume]")
+    assert page.locator("#hm-sheet").evaluate("e=>e.clientWidth>=e.scrollWidth")
+    assert pos()[2] == "0"
+    page.locator(".hm-heading [data-hm=back]").click()
+    press("time")
+    assert save("checkpoint") == empty
+    put(file)
+    press("resume")
+    done()
+    press("journal")
+    assert pos() == before
+    assert save("save") == body and save("checkpoint") == file
+    press("back")
+    press("undo")
+    press("time")
+    assert save("checkpoint") == empty
+    assert not reqs

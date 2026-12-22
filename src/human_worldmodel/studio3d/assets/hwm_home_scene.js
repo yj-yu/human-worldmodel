@@ -307,6 +307,13 @@
       zoom = 1;
       redraw();
     }
+    function restore() {
+      cancel();
+      plan = !!flat || !!player.plan;
+      zoom = 1;
+      renderer?.rig.reset();
+      redraw();
+    }
     function action(cfg, update, finish) {
       P.stop(player);
       neutral();
@@ -484,6 +491,7 @@
       action,
       wake,
       toggle,
+      restore,
       get flat() {
         return !!flat;
       },

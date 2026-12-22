@@ -252,7 +252,35 @@
    d,
    l,
  )}
- ${action('save', t('활동과 수치 CSV', 'Activity and metrics CSV'), 'folder', 'hm-go')}`;
+ ${action('save', t('활동과 수치 CSV', 'Activity and metrics CSV'), 'folder', 'hm-go')}<hr>${files(t)}`;
+  }
+  function files(t) {
+    const choose = t('집 파일 열기', 'Open saved day');
+    return `<h4>${t('집에서 이어 하기', 'Continue at home')}</h4>
+    <div class="hm-files">
+    ${action('checkpoint', t('집 저장', 'Save day'), 'folder', 'hm-secondary')}
+    ${action('load', choose, 'import', 'hm-secondary')}
+    <input hidden type="file" accept=".json,application/json" id="hm-file" aria-label="${choose}"></div>
+    <p>${t('가상 신체 기준과 행동이 포함된 파일입니다. 비공개로 보관하세요. 브라우저에서만 읽습니다.', 'The file includes the simulated profile and actions. Keep it private. Processed locally in your browser.')}</p>`;
+  }
+  function preview(state, l, changed) {
+    const { t } = l,
+      { day: d, player, lights } = state;
+    const rows = [
+      [t('현재 시각', 'Time'), l.at(d.start, d.at)],
+      [t('위치', 'Room'), placeName(player.p, t)],
+      [t('실내 온도', 'Temperature'), d.temperature + ' °C'],
+      [t('조명', 'Lights'), { auto: t('자동', 'Auto'), on: t('켜짐', 'On'), off: t('꺼짐', 'Off') }[lights]],
+      [t('거리', 'Distance'), d.metres.toFixed(1) + ' m'],
+      [t('완료한 행동', 'Completed'), String(d.log.length)],
+      [l.name('hr'), H.value(d, 'hr').toFixed(0) + ' bpm'],
+      [l.name('glucose'), H.value(d, 'glucose').toFixed(1) + ' mg/dL'],
+    ];
+    return `<dl class="hm-load">${rows.map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>').join('')}</dl>
+    ${changed ? '<p class="hm-spot">' + t('파일의 가상 신체 기준이 현재 전신과 다릅니다. 전신에 적용하기 전에는 집 안의 기준만 바뀝니다.', 'This simulated profile differs from the body view. It stays in the home until you apply it.') + '</p>' : ''}
+    <p>${t('저장한 위치에서 이어집니다. 바로 전 상태로 되돌릴 수 있습니다.', 'Resume here and keep the previous day in Undo.')}</p>
+    ${action('resume', t('이어서 하기', 'Resume day'), 'play', 'hm-go')}
+    ${btn('back', t('취소', 'Cancel'), '', 'hm-secondary')}`;
   }
   function setup(d, st, lights) {
     const { l } = st,
@@ -271,7 +299,7 @@
  )}
  <p>${t('앞으로 보내는 시간에 실내 온도가 적용됩니다. 조명은 화면만 바꿉니다.', 'Temperature applies to future minutes. Lights affect only the view.')}</p>
  <button type="submit" class="hm-go">${t('설정 적용', 'Apply')}</button></form>
- <hr><h4>${t('집 안 기록을 초기화하고 시작', 'Replace home history')}</h4>
+ <hr>${files(t)}<hr><h4>${t('집 안 기록을 초기화하고 시작', 'Replace home history')}</h4>
  <form id="hm-new">
  <label>${t('시작 시각', 'Start time')}<input type="time" required id="hm-start" value="${V.clock(d.start)}"></label>
  <button type="submit" class="hm-secondary">${t('빈 일정으로 시작', 'Start a fresh day')}</button></form>
@@ -296,6 +324,8 @@
     vitals,
     places,
     journal,
+    preview,
+    files,
     steps,
     setup,
     help,

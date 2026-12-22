@@ -43,39 +43,61 @@
       .branch(at, { replace: true })
       .schedule();
     const { person: profile, events: history } = past;
-    const day = { person: profile, events: history, start, at, temperature: 22, metres: 0, pending: 0, log: [] };
+    const day = {
+      entry: { at, events: history },
+      person: profile,
+      events: history,
+      start,
+      at,
+      temperature: 22,
+      metres: 0,
+      pending: 0,
+      log: [],
+    };
     return { ...day, run: solve(day) };
   }
   function climate(day, value) {
     check(Number.isFinite(value) && value >= 20 && value <= 36, 'heat');
     return { ...day, temperature: value };
   }
-  function commit(day, id, minutes, action, place = null) {
+  function record(day, id, minutes, action, place = null) {
     const { temperature, at } = day,
       end = at + minutes;
     check(Number.isInteger(minutes) && minutes > 0 && end <= 1440, 'time');
     const events = day.events.slice();
     if (action) append(events, action);
-    // A neutral room is the solver's own default. Heat is an exposure for
-    // the actual time spent here, never a post-hoc scaling of pulse or sweat.
+    // Temperature is an exposure during the time spent in the room.
     if (temperature !== 22) append(events, D.makeEvent('heat', at, { amount: temperature, duration: minutes }));
-    const next = { ...day, events, at: end },
-      run = solve(next);
+    check(events.length <= D.maxEvents, 'count');
     const log = [...day.log, { id, at, end, action, place, temperature }];
-    return { ...next, run, events: run.events, log };
+    return { ...day, events, at: end, log };
   }
-  function use(day, point, id, input) {
+  function finish(day) {
+    const run = solve(day);
+    return { ...day, run, events: run.events };
+  }
+  function visit(day, point, id, input) {
     check(M.reachable(point, id), 'distance');
     const { kind } = input;
     check(M.stations[id][3].includes(kind), 'location');
     const action = kind === 'rest' ? null : D.makeEvent(kind, day.at, input);
     const dt = kind === 'rest' ? input.duration : action.duration || 1;
     if (kind === 'rest') check(dt <= 240, 'duration');
-    return commit(day, id, dt, action, point.slice());
+    return record(day, id, dt, action, point.slice());
+  }
+  function rest(day, minutes) {
+    check(minutes <= 240, 'duration');
+    return record(day, 'wait', minutes, null);
+  }
+  function walkMinute(day) {
+    const action = D.makeEvent('walk', day.at, { amount: speed * 3.6, duration: 1 });
+    return record(day, 'walk', 1, action);
+  }
+  function use(day, point, id, input) {
+    return finish(visit(day, point, id, input));
   }
   function wait(day, minutes) {
-    check(minutes <= 240, 'duration');
-    return commit(day, 'wait', minutes, null);
+    return finish(rest(day, minutes));
   }
   // Count actual path length, excluding blocked motion and camera rotation.
   // Accumulate sub-minute fragments across the visit, never rounding a short
@@ -86,11 +108,42 @@
       metres = day.metres + length;
     const moved = { ...day, metres, pending };
     if (pending < strideMinute) return moved;
-    const action = D.makeEvent('walk', day.at, { amount: speed * 3.6, duration: 1 });
-    return { ...commit(moved, 'walk', 1, action), pending: pending - strideMinute };
+    return finish({ ...walkMinute(moved), pending: pending - strideMinute });
+  }
+  // Re-run the same time, dose and location rules without solving all
+  // 1,440 minutes for each individual step. No results are read from disk.
+  function replay({ entry, person, start, visits, pending, metres, temperature }) {
+    const checkPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
+    const ok = (v) => check(v, 'homeFile');
+    ok(Array.isArray(visits) && visits.length <= 1440);
+    let day = initial({ person, start, at: entry.at, events: entry.events });
+    let walks = 0;
+    for (const row of visits) {
+      ok(Array.isArray(row) && row.length === 5);
+      const [id, duration, room, point, action] = row;
+      ok(typeof id === 'string' && Number.isInteger(duration));
+      day = climate(day, room);
+      if (id === 'walk') {
+        day = walkMinute(day);
+        walks++;
+      } else if (id === 'wait') day = rest(day, duration);
+      else {
+        ok(checkPoint(point) && Object.hasOwn(M.stations, id));
+        day = visit(day, point, id, action ?? { kind: 'rest', duration });
+      }
+      const current = day.log.at(-1);
+      ok(
+        current.end - current.at === duration &&
+          JSON.stringify(current.action) === JSON.stringify(action) &&
+          JSON.stringify(current.place) === JSON.stringify(point),
+      );
+    }
+    ok(Number.isFinite(pending) && pending >= 0 && pending < strideMinute);
+    ok(Number.isFinite(metres) && metres >= 0 && Math.abs(metres - walks * strideMinute - pending) < 1e-5);
+    return finish({ ...climate(day, temperature), metres, pending });
   }
   function value(day, key, t = day.at) {
     return day.run.data[key][t];
   }
-  S.HomeDay = Object.freeze({ initial, climate, use, wait, walk, value, speed, strideMinute });
+  S.HomeDay = Object.freeze({ initial, climate, use, wait, walk, replay, value, speed, strideMinute });
 })(globalThis);

@@ -737,7 +737,9 @@
           save,
           close,
           errorText: a.errorText,
-          saved: JSON.stringify(home?.day.person) === JSON.stringify(D.personOf(st.person)) ? home : null,
+          saved: [home?.from, JSON.stringify(home?.day.person)].includes(JSON.stringify(D.personOf(st.person)))
+            ? home
+            : null,
           remember: (next) => {
             home = next;
           },

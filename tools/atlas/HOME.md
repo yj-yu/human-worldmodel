@@ -28,4 +28,10 @@ Run the test with the project's development dependencies. The check compares the
 - The legs and floor contacts use one 1.32 m stride. During stance each shoe travels backwards in the pelvis frame as the body advances. A moving depth map from the same solar direction as the static bake masks direct light. A separate approximation of floor occlusion follows the two feet. Full figure geometry is shared between the direct view, the selected mirror and the shadow pass. The clothed avatar and joint geometry are illustrative.
 - A stationary camera redraws on changes. Software WebGL uses a simpler material pass during movement. Canvas 2D preserves walking and the same body calculations when WebGL 2 is unavailable. The keyboard route, touch input and automatic travel all consume the same collision map.
 
+## Private checkpoints
+
+The clock and journal both export `day.hwm-home.json`. A checkpoint contains the entry schedule and numeric profile, completed visits with room temperature and station coordinates, total and pending travel, lighting and a stationary pose. The save excludes typed commands, undo history, pending actions, future paths, frame buffers and computed samples. The CSV is a separate snapshot of the results.
+
+`hwm_home_archive.js` accepts the compact `hwm.home/1` encoding up to 256 KiB. It checks the pose and replays each visit through the same station, time, temperature and movement rules. It compares the canonical representation before showing the preview. This validates the format and constraints only. There is no authentication of the history or path between stations. The solver in the currently loaded build recalculates all readings. Discarding the preview leaves the active session intact. Resuming replaces the home in memory with one undo step. Applying to the body is a separate operation.
+
 See [the Korean walkthrough](../../docs/68-home.md) for the clock, outputs and limitations.

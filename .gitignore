@@ -10,6 +10,8 @@ data/atlas/
 !data/synthetic/
 
 # Private meal windows, fitted CGM coefficients and aggregate reports
+*.hwm-home.json
+home-simulation.csv
 *.hwm-episodes.csv
 *.hwm-streams.csv
 *.hwm-window.json

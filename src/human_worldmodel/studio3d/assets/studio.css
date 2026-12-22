@@ -48748,6 +48748,44 @@ html[lang='ko'] .inspect-actions button {
     padding-inline: 6px;
   }
 }
+
+#hm-root .hm-files {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-bottom: 9px;
+}
+#hm-root .hm-files button {
+  padding-inline: 6px;
+  min-width: 0;
+  font-size: 13px;
+}
+#hm-sheet .hm-load {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0;
+  margin: 6px 0 13px;
+}
+#hm-sheet .hm-load :is(dd, dt) {
+  margin: 0;
+  padding-block: 7px;
+  border-bottom: 1px solid var(--hm-line);
+  font-size: 13px;
+}
+#hm-sheet .hm-load dd {
+  color: var(--hm-accent);
+  font-weight: 640;
+  text-align: right;
+}
+@media (max-width: 375px) {
+  #hm-root .hm-files button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  #hm-root .hm-files button svg {
+    display: none;
+  }
+}
 /* End hmCSS */
 
 /* Chronological sensor replay */

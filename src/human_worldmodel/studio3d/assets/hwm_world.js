@@ -2539,6 +2539,7 @@
           message('');
           Object.assign(st, zero(), {
             start: day.start,
+            person: clone(day.person),
             events: clone(day.events),
             assumed: day.events.map(() => []),
             minute: day.at,

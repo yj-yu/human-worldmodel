@@ -68,7 +68,8 @@
       route = [],
       animating = false,
       busy = false;
-    let undo = cached?.undo || [],
+    let incoming = null,
+      undo = cached?.undo || [],
       revision = 0,
       timer = 0;
     const station = (id) => B.place(id, t);
@@ -82,6 +83,7 @@
         body: t('전신에서 이어 보기', 'Continue in body view'),
         wait: t('시간 보내기', 'Pass time'),
         plan: t('입력한 동선', 'Your route'),
+        open: t('저장한 집 확인', 'Review saved day'),
       })[id] || station(id);
     function report(msg, delay = 4500) {
       clearTimeout(timer);
@@ -96,6 +98,10 @@
     }
     function error(e) {
       const messages = {
+        homeFile: t(
+          '집을 열 수 없습니다. 여기서 저장한 256 KiB 이하의 .hwm-home.json 파일을 선택하세요.',
+          'Choose a valid .hwm-home.json saved here, up to 256 KiB.',
+        ),
         distance: t('조금 더 가까이 가세요.', 'Move closer to use this.'),
         location: t('이 위치에서는 할 수 없는 행동입니다.', 'Action unavailable here.'),
         homeEvent: t(
@@ -144,6 +150,7 @@
     function close(focus = true) {
       panelMode(false);
       sheet.hidden = true;
+      incoming = null;
       content.replaceChildren();
       $('error').hidden = true;
       open = '';
@@ -153,6 +160,7 @@
     function show(page, html) {
       scene.cancel();
       panelMode(true);
+      incoming = null;
       open = page;
       report('');
       $('heading').textContent = panelTitle(page);
@@ -162,10 +170,10 @@
       sheet.scrollTop = 0;
       sheet.querySelector('button')?.focus({ preventScroll: true });
     }
-    function save() {
+    function save(view = false) {
       const saved = structuredClone(player);
       P.stop(saved);
-      undo = [...undo.slice(-23), { player: saved, day, lights }];
+      undo = [...undo.slice(-23), { player: saved, day, lights, view }];
     }
     function status(text, fraction = 0) {
       $('motion').hidden = !text;
@@ -367,10 +375,11 @@
         show(
           id,
           `<p>${t('집의 활동과 현재 시각을 전신에 적용합니다. 전신의 이전 일정은 실행 취소로 복원할 수 있습니다.', 'Apply home activities and time to the body. Undo restores the prior schedule.')}</p>
+ ${different(day) ? '<p class="hm-spot">' + t('저장 파일의 가상 신체 기준도 전신에 반영됩니다.', 'The saved baseline will also replace the current body profile.') + '</p>' : ''}
  <strong>${l.at(day.start, day.at)} · ${day.events.length}${t('개 조건', ' events')}</strong>
  ${B.action('apply', t('전신에 적용하고 열기', 'Apply and view body'), 'profile', 'hm-go')}
  ${B.btn('leave', t('적용하지 않고 닫기', 'Close without applying'), '', 'hm-secondary')}
- <p>${t('이 탭에서 다시 집으로 돌아올 수 있습니다. 새로고침하면 집 안 기록이 지워집니다.', 'Reopen this home in the same tab. Reloading clears its history.')}</p>`,
+ <p>${t('이 탭에서 집으로 돌아올 수 있습니다. 새로고침 후에도 이어 하려면 집 설정에서 파일로 저장하세요.', 'Reopen the home in this tab. To resume after reloading, save your day from Home settings.')}</p>`,
         );
       }
     }
@@ -416,6 +425,50 @@
         error(e);
       }
     }
+    const different = (d) => JSON.stringify(d.person) !== JSON.stringify(S.Dynamics.personOf(st.person));
+    async function inspect(input) {
+      const file = input.files?.[0];
+      input.value = '';
+      if (!file) return;
+      const match = ++revision;
+      const valid = () => !signal.aborted && revision === match && input === $('file');
+      try {
+        if (!file.size || file.size > S.HomeArchive.limit) throw Error();
+        const bytes = await file.arrayBuffer();
+        if (!valid()) return;
+        const raw = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+        const candidate = S.HomeArchive.load(raw);
+        const summary = B.preview(candidate, l, different(candidate.day));
+        show('open', summary);
+        incoming = candidate;
+      } catch {
+        if (valid()) {
+          error(new RangeError('homeFile'));
+          $('error').scrollIntoView({ block: 'nearest' });
+        }
+      }
+    }
+    function resume() {
+      if (!incoming || open !== 'open') return;
+      const { day: next, player: pose, lights: lamp } = incoming;
+      save(true);
+      close();
+      revision++;
+      day = next;
+      lights = lamp;
+      Object.assign(player, pose);
+      $('input').value = '';
+      scene.restore();
+      refresh();
+      report(t('저장한 집을 열었습니다.', 'Day restored.'));
+    }
+    scope.addEventListener(
+      'change',
+      (e) => {
+        if (e.target === $('file') && !busyNow()) inspect(e.target);
+      },
+      { signal },
+    );
     function reset(config) {
       const next = H.initial(config);
       save();
@@ -470,13 +523,20 @@
           if (k === 'stop') return stop();
           if (k === 'view' || k === 'camera') return scene.toggle(k === 'camera');
           if (busyNow()) return;
+          if (k === 'checkpoint') {
+            const raw = S.HomeArchive.dump({ day, player, lights });
+            return a.save(new Blob([raw], { type: 'application/json' }), 'day.hwm-home.json');
+          }
+          if (k === 'load') return $('file').click();
+          if (k === 'resume') return resume();
           if (k === 'undo') {
             const state = undo.pop();
             if (!state) return;
             stop();
             day = state.day;
             lights = state.lights;
-            Object.assign(player, state.player, { plan: player.plan, follow: player.follow });
+            Object.assign(player, state.player, state.view ? {} : { plan: player.plan, follow: player.follow });
+            if (state.view) scene.restore();
             refresh();
             return;
           }
@@ -545,7 +605,8 @@
         clearTimeout(timer);
         P.stop(player);
         revision++;
-        a.remember({ day, player, undo, lights });
+        incoming = null;
+        a.remember({ day, player, undo, lights, from: JSON.stringify(S.Dynamics.personOf(st.person)) });
       },
     };
   }
