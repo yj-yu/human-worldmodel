@@ -9171,6 +9171,107 @@ def test_five_minute_window_releases_no_future_measurement_offline(staged_page):
     assert state == page.text_content("#w-events") and not requests
 
 
+def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
+    staged_page,
+):
+    fallback, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page = fallback.context.browser.new_page(
+        reduced_motion="reduce", viewport={"width": 1440, "height": 900}
+    )
+    if not page.evaluate("!!document.createElement('canvas').getContext('webgl2')"):
+        page.close()
+        pytest.skip("WebGL 2 is unavailable")
+    page.set_default_timeout(55000)
+    errors = []
+    page.on("pageerror", errors.append)
+    page.route(
+        "**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort()
+    )
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-lit=true]")
+    requests = []
+    page.on(
+        "request",
+        lambda r: requests.append(r.url) if r.url.startswith("http") else None,
+    )
+    page.context.set_offline(True)
+
+    def press(k):
+        page.locator(f'#hm-root [data-hm="{k}"]:visible').first.click()
+
+    def player():
+        return page.locator("#hm-root").evaluate("""e=>[e.dataset.x,e.dataset.z,
+        e.dataset.minute,e.dataset.shown,e.dataset.actions,e.dataset.mode]""")
+
+    before = player()
+    page.keyboard.press("x")
+    page.wait_for_selector("#hm-root[data-section=true] #hm-section[data-mode='0']")
+    # In the initial living-room view these points are safely inside
+    # the ventricle and a lobe. A miss also exercises the clear path.
+    page.mouse.click(749, 403)
+    page.wait_for_selector('#hm-section[data-part="FJ2428"]')
+    assert page.locator("#hm-structure").input_value() == "960"
+    press("section-solo")
+    assert page.get_attribute("[data-hm=section-solo]", "aria-pressed") == "true"
+    page.mouse.click(132, 518)
+    page.wait_for_selector('#hm-section[data-part=""]')
+    assert page.locator("[data-hm=section-solo]").is_disabled()
+    page.mouse.click(666, 389)
+    page.wait_for_selector('#hm-section[data-part="lung-right-upper"]')
+    # The selector must work even for a small or covered structure.
+    press("section-3")
+    page.select_option("#hm-structure", "805")
+    page.wait_for_selector('#hm-section[data-part="FJ2564"]')
+    press("section-solo")
+    page.press("#hm-peel", "Home")
+    page.press("#hm-peel", "ArrowRight")
+    assert page.inner_text("#hm-peel-value") == "1%"
+    page.keyboard.press("x")
+    page.wait_for_selector("#hm-root[data-section=false][data-mode=first]")
+    assert player() == before
+
+    page.fill("#hm-input", "초코파이 한 상자 먹기")
+    page.press("#hm-input", "Enter")
+    page.check("#hm-manual")
+    press("run")
+    page.wait_for_selector("#hm-root[data-stage=action][data-paused=true]")
+    paused = player()
+    press("inside")
+    page.click("#hm-section-from")
+    page.wait_for_selector("#hm-root[data-section=true]")
+    assert page.locator("#hm-organs").is_hidden()
+    press("section-3")
+    page.locator("#hm-seek").evaluate("""e=>{
+    e.value=600;e.dispatchEvent(new Event('input',{bubbles:true}))}""")
+    page.wait_for_selector('#hm-section[data-mode="3"][data-at="10"]')
+    values = page.locator("#hm-section-nums b").all_inner_texts()
+    assert sum(float(n) for n in values) == pytest.approx(150, abs=0.2)
+    for w, h in [(844, 390), (390, 844), (320, 568)]:
+        page.set_viewport_size({"width": w, "height": h})
+        assert page.locator("#hm-section").evaluate("""e=>{
+          const a=e.getBoundingClientRect(),b=document.querySelector('#hm-motion').getBoundingClientRect();
+          return a.left>=0&&a.right<=innerWidth+1&&e.scrollWidth<=e.clientWidth+1&&
+             (a.left>=b.right||a.bottom<=b.top||a.right<=b.left);
+        }""")
+    press("section-detail")
+    page.wait_for_selector('#hm-organs[data-mode="1"][data-at="10"]')
+    assert page.locator("#hm-organ-values b").all_inner_texts() == values
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-organs", state="hidden")
+    assert player()[:3] == paused[:3]
+    assert player()[3:5] == ["10", "0"]
+    assert page.locator("#hm-surface").evaluate(
+        "e=>e.getContext('webgl2').getError()===0"
+    )
+    assert not requests
+    assert not any(s.is_set() for s in started.values())
+    assert not errors
+    page.close()
+
+
 def test_webgl_home_sofa_separates_motion_review_from_the_day(staged_page):
     fallback, base, hold, _ = staged_page
     for release in hold.values():

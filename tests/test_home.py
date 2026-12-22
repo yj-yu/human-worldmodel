@@ -537,10 +537,12 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
     """)
 
 
-@pytest.mark.parametrize("script", ["home_serving.cjs", "home_grasp.cjs"])
-def test_serving_clock_closed_bites_and_plate_clearance(script):
+@pytest.mark.parametrize(
+    "script", ["home_serving.cjs", "home_grasp.cjs", "home_section.cjs"]
+)
+def test_home_geometry_and_playback_clock(script):
     if not shutil.which("node"):
-        pytest.skip("Node checks the serving geometry and playback clock")
+        pytest.skip("Node checks the apartment geometry and playback clock")
     subprocess.run(
         ["node", str(Path(__file__).with_name(script))],
         cwd=ASSETS,

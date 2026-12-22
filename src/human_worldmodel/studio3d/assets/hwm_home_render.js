@@ -64,6 +64,10 @@
     }
     const view = Mat4.lookAt(eye, target, [0, 1, 0]);
     const projection = Mat4.perspective(fov, aspect, 0.029, 212);
+    if (tracking?.shift) {
+      projection[8] += tracking.shift[0];
+      projection[9] += tracking.shift[1];
+    }
     const vp = Mat4.multiply(projection, view);
     const inv = Mat4.invert(vp);
     function project(pos) {
@@ -211,6 +215,10 @@
           gl.bufferData(gl.ARRAY_BUFFER, vertices, mode);
           gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, mode);
           count = indices.length;
+        },
+        surface(blocks) {
+          gl.bindVertexArray(vao);
+          for (const [first, n] of blocks) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, first * 4);
         },
         draw(indices) {
           gl.bindVertexArray(vao);
@@ -368,8 +376,12 @@
       let oldWidth = 0,
         oldHeight = 0,
         available = true;
-      return (w, h) => {
+      return (w, h, rebind = false) => {
         if (!available) return false;
+        if (rebind) {
+          gl.activeTexture(gl.TEXTURE0 + unit);
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+        }
         gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
         if (w === oldWidth && h === oldHeight) return true;
         gl.activeTexture(gl.TEXTURE0 + unit);
@@ -588,10 +600,14 @@
     let uploads = 0,
       bodyKey = '';
     let bodyBox;
+    let section = null,
+      anatomy = null,
+      sectionFailed = false;
     function cast(scene, base) {
       const { heading, phase, walking, action: a } = scene;
       const key = [
         ...base,
+        !!scene.section,
         scene.coarse,
         scene.motion?.lid,
         scene.reach?.level,
@@ -620,7 +636,9 @@
       ].join('|');
       if (key === bodyKey) return;
       bodyKey = key;
-      const body = S.HomeActor.build({ ...scene, occlusion, shades });
+      section = scene.section ? {} : null;
+      const body = S.HomeActor.build({ ...scene, occlusion, shades, section });
+      if (section) section.blocks = S.HomeSection.indices(body);
       if (a?.kind === 'ergometer') body.push(...S.HomeActor.crank(a));
       // Include any tray, props and crank in the box. A loose box can
       // cause extra work, but can never clip a fingertip in a reflection.
@@ -661,7 +679,7 @@
       // finished room intact while the independent organ canvas animates.
       // Visible mirrors, the blanket and third-person views do follow it.
       const visible = !scene.cabinet && (plan || view.body || pane || scene.action?.kind === 'asleep');
-      const animateBody = visible && !(software && scene.resting);
+      const animateBody = visible && !(software && scene.resting && !scene.section);
       if (animateBody && scene.motion?.playing) moving = true;
       const factor = Math.min(
         root.devicePixelRatio || 1,
@@ -688,6 +706,15 @@
         scene.opening,
         scene.reach?.level,
         scene.cabinet,
+        scene.section?.mode,
+        scene.section?.hit?.serial,
+        scene.section?.selected,
+        scene.section?.solo,
+        scene.section?.peel,
+        scene.section?.contrast,
+        scene.section?.ribs,
+        scene.section?.pump,
+        scene.section?.volume,
         moving,
         plan,
         view.body,
@@ -859,6 +886,27 @@
       const deferLight = quick && gbuffer?.prepare(width, height);
       const offscreen = quick && motion?.(width, height);
       pass(view, deferLight ? gbuffer.shade : quick ? fast : room, width, height, plane);
+      if (section && scene.section && view.body && !sectionFailed) {
+        function restore() {
+          if (offscreen) motion(width, height);
+          else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        }
+        // Compile only on the first request. If this optional target is
+        // unavailable, retain the room and the separate organ inspector.
+        try {
+          anatomy ??= S.HomeSectionGL.create({ gl, program, target, release, software });
+          sectionFailed = !anatomy.draw(view, scene.section, section, width, height, moving, actor, restore);
+        } catch (error) {
+          sectionFailed = true;
+          restore();
+          gl.viewport(0, 0, width, height);
+          gl.depthMask(true);
+          gl.disable(gl.SCISSOR_TEST);
+          gl.colorMask(true, true, true, true);
+          gl.disable(gl.BLEND);
+          console.warn('Apartment anatomy unavailable', error);
+        }
+      }
       windows.finish(scene.weatherTime || 0);
       if (offscreen) displayMotion();
       frames++;
@@ -882,6 +930,7 @@
         triangles,
         deferredFrames: gbuffer?.frames() ?? 0,
         contact: contact?.info(),
+        section: sectionFailed ? false : anatomy?.info(),
         submitted,
         software,
         code: spec.code,

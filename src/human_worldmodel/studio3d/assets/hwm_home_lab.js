@@ -1451,7 +1451,11 @@
         if (!b || b.disabled) return;
         const k = b.dataset.hm;
         try {
-          if (k === 'inside' || k.startsWith('inside-')) return inside.command(k);
+          if (k === 'section' || k.startsWith('section-')) return scene.section(k);
+          if (k === 'inside' || k.startsWith('inside-')) {
+            scene.hideSection();
+            return inside.command(k);
+          }
           if (k === 'back') return close();
           if (k === 'stop') return stop();
           if (k === 'earlier' || k === 'later') {
@@ -1606,6 +1610,7 @@
             lights: $('lights')?.value || roomDraft?.lights || lights,
             sky: $('settings')?.elements.namedItem('hm-sky')?.value || roomDraft?.sky || sky,
             at: shown.at,
+            shown,
             data: shown.run.data,
             pantry: open === 'fridge',
             leftover,
@@ -1638,7 +1643,10 @@
           menu('time');
           if ($('air-panel')) $('air-panel').open = true;
         },
-        inside: () => inside.command('inside'),
+        inside: (mode) => {
+          inside.command('inside');
+          if (mode != null && !$('organs').hidden) inside.command('inside-' + mode);
+        },
         breathe: inside.pose,
         flow: runClock,
         busy: busyNow,

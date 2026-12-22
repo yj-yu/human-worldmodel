@@ -169,6 +169,10 @@
       return { eye, target: pivot, pivot, distance, body: true, settling: false, detail: true, fov };
     }
     function frame(aspect, s, dt = Infinity, height = 900) {
+      if (s.section) {
+        reset();
+        return S.HomeSection.camera(s, aspect, height, sweep);
+      }
       if (s.orbit && (s.action || s.target)) {
         const closer = detail(aspect, s, height);
         if (closer) {

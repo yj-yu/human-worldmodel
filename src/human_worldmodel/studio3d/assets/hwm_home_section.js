@@ -1,0 +1,244 @@
+/* Anatomy in the apartment. Sides are anatomical: the atlas's +X is
+ * subject left, +Z anterior. The actor faces -Z and uses +X on the right.
+ * All layers therefore share one proper half-turn and a fixed hip height.
+ * Display-only reference alignment. No image registration to an individual. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    M = S.HomeMesh;
+  const clamp = (v, l, h) => Math.max(l, Math.min(h, v));
+  const anchor = 0.921;
+  const local = ([x, y, z]) => [-x, y - anchor, -z];
+  function point(mat, xyz) {
+    const [x, y, z] = local(xyz);
+    return [0, 1, 2].map((i) => mat[12 + i] + x * mat[i] + y * mat[4 + i] + z * mat[8 + i]);
+  }
+  // Disjoint surfaces are shared with the flow explorer. Extend those
+  // meshes with the colon, lungs and pulmonary tree of the overview atlas.
+  let cache;
+  function anatomy() {
+    if (cache) return cache;
+    const P = S.PathwayMesh;
+    const groups = P.build().bins.slice();
+    const atlas = S.Body.anatomy();
+    const layers = P.build().studyLayers.slice();
+    const add = (test) => {
+      const parts = atlas.parts.filter(test);
+      groups.push(parts);
+      layers.push(P.surface(parts));
+    };
+    add((p) => p.group.startsWith('lung-'));
+    add((p) => p.group === 'digestive' && /colon|rectum|appendix|ileocecal/i.test(p.name));
+    // Peripheral branches belong to a different surface study from
+    // the lobes. Show them in isolation so their endpoints cannot stick
+    // out through a fitted, breathing lung.
+    add(
+      (p) => p.group === 'pulmonary' || p.group === 'pulmonary vein' || /trachea|main bronchus/i.test(p.name),
+    );
+    add((p) => ['pulmonary veins', 'pulmonary arteries', 'bronchi'].includes(p.group));
+    cache = { groups, layers, bounds: layers.map(indexLayer) };
+    return cache;
+  }
+  // Focus by depth and anatomy, with a muted scaffold for context.
+  // In the urinary view the renal tree remains and portal branches recede.
+  const sets = [
+    [[0], [7, 1, 2, 3, 4, 5, 6, 8, 9, 10]],
+    [[0], [7, 8, 10]],
+    [[0], [7, 10, 11]],
+    [[0], [1, 2, 3, 4, 9]],
+    [[0], [7, 5, 6]],
+    [[], [0]],
+  ];
+  // Keep the atlas IDs, including when PathwayMesh substitutes a denser
+  // gastric or urinary surface. Only list parts with visible trunk vertices.
+  function indexLayer(mesh) {
+    const v = mesh.vertices,
+      out = new Map();
+    for (let i = 0; i < v.length; i += 12) {
+      const id = v[i + 10] % 4096;
+      let part = out.get(id);
+      if (!part) {
+        part = { id, code: v[i + 7], lo: [10, 10, 10], hi: [-10, -10, -10] };
+        out.set(id, part);
+      }
+      for (let a = 0; a < 3; a++) {
+        part.lo[a] = Math.min(part.lo[a], v[i + a]);
+        part.hi[a] = Math.max(part.hi[a], v[i + a]);
+      }
+    }
+    return out;
+  }
+  function visible(mode, i, part) {
+    if (!part) return false;
+    if (i === 7 && mode === 4 && part.code === 4) return false;
+    const min = anchor + (i === 7 && mode === 1 ? 0.279 : -0.129);
+    const max = anchor + (i === 7 && mode === 4 ? 0.28 : 0.557);
+    return part.lo[1] <= max && part.hi[1] >= min;
+  }
+  const choices = new Map();
+  function catalog(mode) {
+    if (choices.has(mode)) return choices.get(mode);
+    const { groups, bounds } = anatomy();
+    const parts = sets[mode][1].map((i) => [
+      i,
+      groups[i].filter((p) => visible(mode, i, bounds[i].get(p.id))),
+    ]);
+    choices.set(mode, parts);
+    return parts;
+  }
+  function center(mode, id) {
+    if (!id) return null;
+    const { bounds } = anatomy();
+    for (const i of sets[mode][1]) {
+      const span = bounds[i].get(id);
+      if (visible(mode, i, span)) return local(span.lo.map((v, j) => (v + span.hi[j]) / 2));
+    }
+    return null;
+  }
+  // Normalize the cut against the visible system's reference extent in
+  // the current camera direction. Leave a thin far edge at full depth.
+  // The slider is dimensionless and does not assert a measured depth.
+  const midY = anchor + 0.219;
+  function plane(matrix, eye, mode, percent, only = 0) {
+    const focus = point(matrix, [0, midY, 0]);
+    if (percent <= 0) return [...focus, 1];
+    const normal = M.unit(M.sub(eye, focus));
+    const component = (i) => matrix[i] * normal[0] + matrix[i + 1] * normal[1] + matrix[i + 2] * normal[2];
+    const x = -component(0),
+      y = component(4),
+      z = -component(8);
+    let near = -Infinity,
+      far = Infinity;
+    const { layers } = anatomy();
+    for (const i of sets[mode][1]) {
+      const v = layers[i].vertices;
+      const lo = anchor + (i === 7 && mode === 1 ? 0.279 : -0.129);
+      const hi = anchor + (i === 7 && mode === 4 ? 0.28 : 0.557);
+      for (let j = 0; j < v.length; j += 12) {
+        if (
+          v[j + 1] < lo ||
+          v[j + 1] > hi ||
+          (only && v[j + 10] % 4096 !== only) ||
+          (i === 7 && mode === 4 && v[j + 7] === 4)
+        )
+          continue;
+        const d = v[j] * x + (v[j + 1] - midY) * y + v[j + 2] * z;
+        near = Math.max(near, d);
+        far = Math.min(far, d);
+      }
+    }
+    return [...focus, near > far ? near - ((near - far) * 0.97 * percent) / 100 : 1];
+  }
+  function indices(patches) {
+    const blocks = [];
+    let at = 0;
+    for (const p of patches) {
+      const count = p.nx * p.ny * 6;
+      if (p.section) {
+        const last = blocks.at(-1);
+        if (last && last[0] + last[1] === at) last[1] += count;
+        else blocks.push([at, count]);
+      }
+      at += count;
+    }
+    return blocks;
+  }
+  function focus(s) {
+    const mode = s.section.mode;
+    const posed = S.HomeActor.floorPose(s);
+    const {
+      center: [x, z],
+      angle,
+    } = posed;
+    const y =
+      mode === 3 && s.action?.id === 'table' ? 0.256 : [0.328, 0.398, 0.275, 0.156, 0.101, 0.235][mode];
+    const aim = (s.section.solo && center(mode, s.section.selected)) || [0, y, 0];
+    if (s.action?.kind === 'asleep')
+      return { pivot: [x - aim[0], 0.85 - aim[2], z - aim[1]], angle: 0, bed: true };
+    const { torso, turn, bend, lean } = S.HomeActor.trunk(s, posed);
+    const local = M.add(torso, M.apply(aim, M.basis(turn, bend, -lean)));
+    return { pivot: M.add([x, 0, z], M.apply(local, M.basis(-angle, 0, 0))), angle, bed: false };
+  }
+  // Never move the controller to get a better angle. Move the inspection
+  // camera along its ray toward the actor; if blocked, test nearby rays.
+  function camera(s, aspect, h, sweep) {
+    const { pivot, angle, bed } = focus(s);
+    const { azimuth, tilt, zoom, mode, frame } = s.section;
+    const low = s.action?.id === 'table' || s.action?.id === 'desk';
+    const preferred = bed ? 1.28 : low ? 0.34 : 0.142;
+    const sink = s.action?.id === 'sink' || s.action?.id === 'basin';
+    // At the sink the working hand and counter cover the pelvis.
+    // Start the renal study from the back and keep orbit free.
+    const yaw = angle + azimuth + (bed ? Math.PI + 0.21 : sink && mode === 4 ? Math.PI + 0.19 : 0.126);
+    const span = mode === 3 && low ? 0.782 : [1.074, 0.544, 0.763, 0.573, 0.531, 0.772][mode];
+    const radius = clamp(1.62 / Math.sqrt(zoom), 1.14, 2.08);
+    const test = (a, t) => {
+      const el = clamp(preferred + tilt + t, bed ? 0.54 : -0.609, 1.484);
+      const len = Math.cos(el) * radius;
+      const ray = [
+        len * Math.sin(yaw + a),
+        clamp(radius * Math.sin(el), 0.368 - pivot[1], 2.58 - pivot[1]),
+        -len * Math.cos(yaw + a),
+      ];
+      const u = sweep(pivot, ray, 0.036);
+      return { eye: M.add(pivot, M.scale(ray, u)), distance: u * Math.hypot(...ray) };
+    };
+    let best = test(0, 0);
+    const target = Math.min(1.22, Math.max(0.71, span / zoom));
+    if (best.distance < target) {
+      let score = best.distance;
+      search: for (let i = 1; i <= 15; i++) {
+        const step = (i * Math.PI) / 15;
+        for (const [yawOffset, rise] of [
+          [step, 0],
+          [-step, 0],
+          [0, step],
+          [step, 0.314],
+          [-step, 0.314],
+        ]) {
+          const shot = test(yawOffset, rise);
+          const merit = shot.distance - step * 0.042;
+          if (merit > score) {
+            best = shot;
+            score = merit;
+            if (score >= target) break search;
+          }
+        }
+      }
+    }
+    // A padded sofa or desktop bound can contain the pivot. A shorter
+    // elevated view can still see the seated figure inside that bound.
+    if (best.distance < 0.448) {
+      const ray = [0.26 * Math.sin(yaw), 0.592, -0.26 * Math.cos(yaw)];
+      best = { eye: M.add(pivot, ray), distance: Math.hypot(...ray) };
+    }
+    const { top = 0, bottom = 0, left = 0, right = 0 } = frame || {};
+    const w = h * aspect;
+    const high = Math.max(h * 0.28, h - top - bottom),
+      wide = Math.max(w * 0.37, w - left - right);
+    const extent = (Math.max(span / high, 0.517 / wide) * h) / zoom;
+    const fov = clamp(2 * Math.atan(extent / (2 * best.distance)), 0.174, 1.883);
+    const shift = [(right - left) / w, (top - bottom) / h];
+    return { ...best, target: pivot, pivot, body: true, settling: false, detail: true, fov, shift };
+  }
+  function sample(data, at, breath, beats) {
+    // Use the actual progress of this breath, including a manually held
+    // phase. The overview lobes have a limited visual excursion.
+    const air = 1 - Math.sqrt(clamp(data.tidal[at] / 2500, 0, 1)) * clamp(breath.fraction, 0, 1);
+    return { air, pump: S.Body.wave(beats) };
+  }
+  S.HomeSection = Object.freeze({
+    anchor,
+    point,
+    local,
+    anatomy,
+    sets,
+    plane,
+    catalog,
+    center,
+    indices,
+    focus,
+    camera,
+    sample,
+  });
+})(globalThis);

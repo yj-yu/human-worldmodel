@@ -276,6 +276,24 @@
     return tidal == null ? phase : 1 - (1 - phase) * Math.sqrt(clip(tidal / 2500, 0, 1));
   }
 
+  // The body viewer and apartment project the same anchored displacement.
+  const motionGLSL = `      if(kind==7.){
+        vec3 d=p-vec3(.012,1.338,.025);
+        float apex=smoothstep(.0,.092,-d.y);
+        float pump=uMotion.x;
+        float twist=pump*(.18*apex-.045);
+        mat2 rot=mat2(cos(twist),sin(twist),-sin(twist),cos(twist));
+        d.xz=rot*d.xz*(1.-pump*(.044+.06*apex));
+        d.y*=1.-.107*pump;
+        p=d+vec3(.012,1.338,.025);
+        n.xz=rot*n.xz;
+      } else if(kind==6.){
+        // Identical to chest_at() in tools/atlas/build_world.py.
+        float t=uMotion.y;
+        p.x*=1.-.025*t;
+        p.y+=.042*t*max(1.44-p.y,0.);
+        p.z-=.038*t*(p.z+.030);
+      }`;
   const vs = (rig) =>
     '#version 300 es\n' +
     String.raw`
@@ -306,23 +324,7 @@
       light=aInfo.z;
       vec3 p=aPos;
       vec3 n=aNorm;
-      if(kind==7.){
-        vec3 d=p-vec3(.012,1.338,.025);
-        float apex=smoothstep(.0,.092,-d.y);
-        float pump=uMotion.x;
-        float twist=pump*(.18*apex-.045);
-        mat2 rot=mat2(cos(twist),sin(twist),-sin(twist),cos(twist));
-        d.xz=rot*d.xz*(1.-pump*(.044+.06*apex));
-        d.y*=1.-.107*pump;
-        p=d+vec3(.012,1.338,.025);
-        n.xz=rot*n.xz;
-      } else if(kind==6.){
-        // Identical to chest_at() in tools/atlas/build_world.py.
-        float t=uMotion.y;
-        p.x*=1.-.025*t;
-        p.y+=.042*t*max(1.44-p.y,0.);
-        p.z-=.038*t*(p.z+.030);
-      }
+      ${motionGLSL}
       ${rig ? 'articulate(p,n,base,kind);' : ''}
       signedDistance=dot(uPlane, vec4(p,1.));
       fibre=aFiber;
@@ -1825,6 +1827,7 @@
     frame,
     detailView,
     wave,
+    motionGLSL,
     expiration,
     pose,
     initialView,

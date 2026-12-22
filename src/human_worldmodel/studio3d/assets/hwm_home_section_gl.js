@@ -1,0 +1,369 @@
+/* Render the posed atlas to an independent depth buffer. Project that
+ * image back only onto visible clothing fragments. Room geometry, hands
+ * and props retain their original depth, shadows and reflections. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio;
+  const vertex = () => `#version 300 es
+ precision highp float;
+ layout(location=0)in vec3 aPos;
+ layout(location=1)in vec3 aNorm;
+ layout(location=2)in vec3 aFiber;
+ layout(location=3)in vec3 aInfo;
+ uniform mat4 uModel, uVP;
+ uniform vec2 uMotion;
+ uniform int uLayer;
+ out vec3 world, normal, dye, pos, native;
+ out float light;
+ flat out float kind, id;
+ ${S.PathwayMesh.rig.vertex}
+ void main(){
+   id=mod(aInfo.y,4096.);
+   kind=floor(aInfo.y/4096.);
+   float c=aInfo.x;
+   vec3 base=vec3(floor(c/65536.),floor(mod(c,65536.)/256.),mod(c,256.))/255.;
+   vec3 p=aPos,n=aNorm;
+   ${S.Body.motionGLSL}
+   articulate(p,n,base,kind);
+   // Reference axes remain orthonormal through the change of facing.
+   vec3 turn=vec3(-1.,1.,-1.);
+   pos=turn*(p-vec3(0.,${S.HomeSection.anchor},0.));
+   native=aPos;
+   normal=mat3(uModel)*(turn*n);
+   world=(uModel*vec4(pos,1.)).xyz;
+   light=aInfo.z;
+   dye=base;
+   gl_Position=uVP*vec4(world,1.);
+ }
+ `;
+  const paint = () => `#version 300 es
+ precision highp float;
+ in vec3 world, normal, dye, pos, native;
+ in float light;
+ flat in float kind,id;
+ uniform vec3 uEye;
+ uniform mat4 uModel;
+ uniform vec4 uFocus;
+ uniform vec2 uTransit;
+ uniform int uLayer, uMode;
+ uniform bool uGhost, uPick, uSolo;
+ uniform float uSelected;
+ out vec4 colour;
+ float hash(vec3 p) {
+   vec3 q=fract(p*.1031);
+   q+=dot(q,q.yxz+31.32);
+   return fract((q.x+q.z)*q.y);
+ }
+ float field(vec3 p){
+   vec3 a=floor(p),f=fract(p);
+   f=f*f*(3.-2.*f);
+   vec3 s=vec3(1,0,0);
+   return mix(mix(mix(hash(a),hash(a+s),f.x),mix(hash(a+s.yxz),hash(a+s+s.yxz),f.x),f.y),
+     mix(mix(hash(a+s.zyx),hash(a+s+s.zyx),f.x),mix(hash(a+s.yxz+s.zyx),hash(a+1.),f.x),f.y),f.z);
+ }
+ void main(){
+   if(pos.y>.557||pos.y<-.129)discard;
+   if(uLayer==7&&uMode==4&&pos.y>.28)discard;
+   if(uLayer==7&&uMode==1&&pos.y<.279)discard;
+   // Depth relative to the torso centre, in the viewing direction.
+   float relief=dot(world-uFocus.xyz,normalize(uEye-uFocus.xyz));
+   float cut=uFocus.w-relief;
+   if(cut<0.||(uSolo&&!uGhost&&id!=uSelected))discard;
+   if(uPick){
+     colour=vec4(mod(id,256.)/255.,floor(id/256.)/255.,0.,1.);
+     return;
+   }
+   vec3 V=normalize(uEye-world);
+   vec3 N=normalize(normal+vec3(1e-6));
+   bool reverse=dot(N,V)<0.;
+   N=reverse?-N:N;
+   vec3 up=vec3(0,1,0);
+   vec3 side=normalize(cross(up,V)+vec3(.00001,0,0));
+   up=cross(V,side);
+   vec3 K=normalize(.88*up-.67*side+.62*V);
+   vec3 F=normalize(-.29*up+.67*side+.21*V);
+   float NL=dot(N,K),nv=max(0.,dot(N,V));
+   float rim=pow(max(0.,1.-nv),2.3);
+   float wax=smoothstep(-.73,1.,NL);
+   float ao=clamp(light,.14,1.);
+   float d=clamp(.52+1.56*relief,.16,.94);
+   vec3 tint=dye;
+   float scatter=1.;
+   float pore=0.;
+   float gloss=.74;
+   if(uLayer==0){
+     tint=vec3(.94,.844,.715);
+     scatter=.14;gloss=.35;
+   }else if(kind==7.){
+     if(dye.b<.53&&dye.r<.75)tint=vec3(.837,.208,.198);
+     pore=field(native*154.)-.5;
+     vec2 f=vec2(native.x+native.y*.37,native.z-.153*native.y);
+     tint*=1.+.047*sin((f.x+.56*f.y+pore*.004)*2171.);
+   }else if(kind==6.){
+     float q=field(native*104.)-.5;
+     pore=field(native*406.)+q*.66-.5;
+     tint=mix(dye,vec3(.934,.502,.429),.39);
+     tint+=vec3(.169,.146,.138)*pore;
+     gloss=.5;
+   }else if(kind==8.){tint=min(dye*1.13,vec3(1.));gloss=.79;}
+   else {
+     pore=field(native*202.)-.5;
+     if(uLayer==1&&id==${S.Body.anatomy().ranges.get('FJ2564').id}.)tint=mix(tint,vec3(1.,.742,.291),uTransit.x*.7);
+     if(uLayer==2)tint=mix(tint,vec3(.95,.631,.276),uTransit.y*.86);
+     if(uLayer==3)tint=vec3(.593,.188,.201);
+     if(uLayer==6)tint=vec3(.34,.863,.911);
+     if(uLayer==9)tint=vec3(.764,.391,.344);
+   }
+   tint*=1.+.084*pore;
+   vec3 spec=vec3(1.,.907,.782)*(.348*pow(max(0.,dot(N,normalize(K+V))),54.)+.092*pow(max(0.,dot(N,normalize(F+V))),19.));
+   vec3 diffuse=tint*(vec3(.231,.234,.274)+vec3(.812,.762,.7)*wax+.129*nv);
+   diffuse+=tint*vec3(.212,.30,.377)*max(dot(N,F),0.);
+   diffuse+=scatter*vec3(.136,.021,.009)*pow(1.-abs(NL),3.)*smoothstep(.39,.86,tint.r);
+   vec3 c=(diffuse+spec*gloss)*(.339+.687*ao)*(.88+.18*d);
+   c+=rim*(vec3(.16,.317,.379)+.149*tint)*(.53+.47*ao);
+   if(reverse&&uFocus.w<.4)c=mix(c,.36*tint,.53);
+   c=mix(c,vec3(.64,1.,.919),.85*(1.-smoothstep(.0,.0027,cut)));
+   if(uSelected>0.&&!uGhost&&!uSolo){
+     if(id==uSelected)c=mix(c,vec3(1.,.865,.362),.44)+vec3(.246,.164,.058)*rim;
+     else c=mix(c,vec3(.042,.096,.125),.43);
+   }
+   if(uGhost){
+     c=mix(vec3(.033,.114,.156),vec3(.37,.719,.794),(.05+.19*nv+.445*rim)*ao);
+     d=.076;
+   }
+   colour=vec4(c,d);
+ }
+ `;
+  const fit = `#version 300 es
+ layout(location=0) in vec3 aPosition;
+ layout(location=1) in vec3 aNormal;
+ uniform mat4 uVP, uModel;
+ out vec3 local, norm, world;
+ void main(){
+   world=aPosition;norm=aNormal;
+   local=transpose(mat3(uModel))*(aPosition-uModel[3].xyz);
+   gl_Position=uVP*vec4(aPosition,1.);
+ }
+ `;
+  const project = `#version 300 es
+ precision highp float;
+ in vec3 local,norm,world;
+ uniform vec3 uEye;
+ uniform highp sampler2D uImage;
+ uniform vec2 uSize;
+ uniform float uPixel;
+ uniform float uContrast;
+ uniform bool uProbe;
+ out vec4 colour;
+ const vec2 samples[12]=vec2[12](
+ vec2(.283,.023),vec2(-.25,.218),vec2(.027,-.405),vec2(.283,.38),
+ vec2(-.563,-.106),vec2(.511,-.325),vec2(-.175,.65),vec2(-.343,-.6),
+ vec2(.802,.257),vec2(-.822,.339),vec2(.401,-.85),vec2(.277,.96));
+ void main(){
+   vec2 uv=gl_FragCoord.xy/uSize;
+   vec4 surface=texture(uImage,uv);
+   float y=local.y;
+   float width=.195+.054*smoothstep(.252,.49,y);
+   float upper=smoothstep(.491,.56,y);
+   float end=max(abs(local.x)/width,(abs(y-.212)-.193)/.176);
+   float mask=1.-smoothstep(.82,1.08,end);
+   if(mask<.002||(uProbe&&(mask<.21||surface.a<.1)))discard;
+   float skin=abs(dot(normalize(norm+vec3(1e-6)),normalize(uEye-world)));
+   vec3 base=mix(vec3(.012,.042,.071),vec3(.039,.144,.19),.44*skin+.36*smoothstep(-.12,.4,y));
+   float rim=pow(1.-min(1.,skin),2.);
+   vec2 grid=vec2(atan(local.x,-local.z)*.166,y)/.025;
+   vec2 grad=max(fwidth(grid),vec2(.0001));
+   vec2 line=abs(fract(grid+.5)-.5)/grad;
+   float trace=(1.-smoothstep(0.,.87,min(line.x,line.y)))*(1.-smoothstep(.13,.52,max(grad.x,grad.y)));
+   base+=vec3(.05,.165,.172)*(trace*.41+rim*.96);
+   float ao=0.,shine=0.;
+   vec2 radius=vec2(clamp(uPixel*.009,2.13,18.))/uSize;
+   for(int k=0;k<12;k++){
+     float d=texture(uImage,uv+samples[k]*radius).a;
+     float delta=d-surface.a;
+     ao+=smoothstep(.004,.048,delta)*(1.-smoothstep(.104,.35,delta));
+     shine+=smoothstep(.128,.24,d);
+   }
+   base+=vec3(.075,.262,.289)*shine/12.;
+   vec3 lit=surface.rgb*(1.-.72*ao/12.);
+   float present=smoothstep(.009,.061,surface.a);
+   vec3 image=mix(base,lit,present);
+   image+=vec3(.283,.817,.801)*.39*(1.-smoothstep(0.,.019,abs(end-.924)));
+   image*=1.-.09*upper;
+   colour=vec4(image,mask*mix(.82,.995,present)*uContrast);
+ }
+ `;
+  function create({ gl, program, target, release, software }) {
+    const H = S.HomeSection;
+    const paintMesh = program(vertex(), paint()),
+      overlay = program(fit, project);
+    // Unit 14 is used by deferred room lighting before this pass.
+    const unit = 14;
+    const start = target(unit);
+    const buffers = [];
+    const { layers } = H.anatomy();
+    function upload(layer) {
+      const vao = gl.createVertexArray(),
+        v = gl.createBuffer(),
+        i = gl.createBuffer();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, v);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i);
+      gl.bufferData(gl.ARRAY_BUFFER, layer.vertices, gl.STATIC_DRAW);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, layer.indices, gl.STATIC_DRAW);
+      for (let k = 0; k < 4; k++) {
+        gl.enableVertexAttribArray(k);
+        gl.vertexAttribPointer(k, 3, gl.FLOAT, false, 48, 12 * k);
+      }
+      release.push(() => {
+        gl.deleteVertexArray(vao);
+        gl.deleteBuffer(v);
+        gl.deleteBuffer(i);
+      });
+      return vao;
+    }
+    const limit = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_TEXTURE_SIZE));
+    let frames = 0,
+      triangles = 0;
+    // Read only on a deliberate tap. The ID pass shares the articulation,
+    // clip plane and depth order of the colour pass. The second query uses
+    // the original room depth and the garment mask. An ID behind the
+    // player's sleeve, a plate or the table must never be accepted.
+    const probes = new Set();
+    const px = (n, value) => Math.min(n - 1, Math.max(0, Math.floor(n * value)));
+    function confirm(hit, id, w, h, uniform, actor, blocks) {
+      if (!id) {
+        hit.finish(0);
+        return;
+      }
+      const query = gl.createQuery();
+      if (!query) {
+        hit.finish(0);
+        return;
+      }
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(px(w, hit.x), px(h, hit.y), 1, 1);
+      gl.colorMask(false, false, false, false);
+      gl.uniform1i(uniform, 1);
+      gl.beginQuery(gl.ANY_SAMPLES_PASSED, query);
+      actor.surface(blocks);
+      gl.endQuery(gl.ANY_SAMPLES_PASSED);
+      gl.uniform1i(uniform, 0);
+      gl.colorMask(true, true, true, true);
+      gl.disable(gl.SCISSOR_TEST);
+      const item = { frame: 0, query };
+      probes.add(item);
+      function ready() {
+        if (gl.isContextLost()) return;
+        if (!gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) {
+          item.frame = requestAnimationFrame(ready);
+          return;
+        }
+        const visible = gl.getQueryParameter(query, gl.QUERY_RESULT);
+        gl.deleteQuery(query);
+        probes.delete(item);
+        hit.finish(visible ? id : 0);
+      }
+      item.frame = requestAnimationFrame(ready);
+    }
+    release.push(() => {
+      for (const { frame, query } of probes) {
+        cancelAnimationFrame(frame);
+        gl.deleteQuery(query);
+      }
+      probes.clear();
+    });
+    function draw(view, section, geometry, w, h, moving, actor, restore) {
+      const { matrix, blocks } = geometry;
+      if (!matrix || !blocks?.length) return false;
+      const { mode, air, pump, volume, transit, peel, contrast } = section;
+      const scale = Math.min(
+        moving && software ? 1 : 2,
+        Math.sqrt((moving ? 1840000 : 4200000) / (w * h)),
+        limit / Math.max(w, h),
+      );
+      const x = Math.round(w * scale),
+        y = Math.round(h * scale);
+      if (!(x && y && start(x, y, true))) {
+        restore();
+        return false;
+      }
+      const { hit, solo, selected } = section;
+      const plane = H.plane(matrix, view.eye, mode, peel, solo ? selected : 0);
+      const pixel = (h * view.projection[5] * 0.5) / view.distance;
+      const { p, u } = paintMesh;
+      gl.viewport(0, 0, x, y);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(p);
+      gl.uniformMatrix4fv(u.uVP, false, view.vp);
+      gl.uniformMatrix4fv(u.uModel, false, matrix);
+      gl.uniform3fv(u.uEye, view.eye);
+      gl.uniform4fv(u.uFocus, plane);
+      gl.uniform2fv(u.uTransit, transit);
+      gl.uniform1i(u.uMode, mode);
+      gl.uniform1f(u.uSelected, selected);
+      gl.uniform1i(u.uSolo, +solo);
+      gl.uniform2f(u.uMotion, pump, air);
+      S.PathwayMesh.rig.uniforms(gl, u, S.PathwayMesh.pose(volume, mode === 4));
+      const [ghost, front] = H.sets[mode];
+      triangles = 0;
+      function pass(selected, muted) {
+        gl.uniform1i(u.uGhost, +muted);
+        for (const i of selected) {
+          buffers[i] ??= upload(layers[i]);
+          gl.bindVertexArray(buffers[i]);
+          gl.uniform1i(u.uLayer, i);
+          const n = layers[i].indices.length;
+          gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, 0);
+          triangles += n / 3;
+        }
+      }
+      let part = 0;
+      if (hit) {
+        const ix = px(x, hit.x),
+          iy = px(y, hit.y);
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(ix, iy, 1, 1);
+        gl.uniform1i(u.uPick, 1);
+        const buffer = new Uint8Array(4);
+        const dithering = gl.isEnabled(gl.DITHER);
+        gl.disable(gl.DITHER);
+        pass(front, false);
+        gl.readPixels(ix, iy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buffer);
+        part = buffer[0] + 256 * buffer[1];
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        if (dithering) gl.enable(gl.DITHER);
+        gl.disable(gl.SCISSOR_TEST);
+        gl.uniform1i(u.uPick, 0);
+      }
+      if (ghost.length && section.ribs) {
+        pass(ghost, true);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+      }
+      pass(front, false);
+      restore();
+      gl.viewport(0, 0, w, h);
+      const q = overlay.u;
+      gl.useProgram(overlay.p);
+      gl.uniformMatrix4fv(q.uVP, false, view.vp);
+      gl.uniformMatrix4fv(q.uModel, false, matrix);
+      gl.uniform3fv(q.uEye, view.eye);
+      gl.uniform2f(q.uSize, w, h);
+      gl.uniform1i(q.uImage, unit);
+      gl.uniform1f(q.uPixel, pixel);
+      gl.uniform1f(q.uContrast, contrast);
+      gl.depthMask(false);
+      if (hit) confirm(hit, part, w, h, q.uProbe, actor, blocks);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      actor.surface(blocks);
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+      frames++;
+      return true;
+    }
+    return { draw, info: () => ({ frames, triangles }) };
+  }
+  S.HomeSectionGL = Object.freeze({ create });
+})(globalThis);

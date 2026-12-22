@@ -132,12 +132,14 @@
  ${btn('camera', t('캐릭터 따라가기 (C)', 'Follow character (C)'), icon('profile', 17) + `<span id="hm-camera"></span>`)}
  ${btn('view', t('집 전체 보기 전환 (V)', 'Toggle overview (V)'), icon('cube', 17) + `<span id="hm-view"></span>`)}
  ${btn('inside', t('몸속 보기 (O)', 'Inside the body (O)'), icon('group', 18) + '<span>' + t('몸속', 'Organs') + '</span>', '', 'aria-expanded="false" aria-controls="hm-organs"')}
+ ${btn('section', t('인물에 장기 겹쳐 보기 (X)', 'Overlay anatomy (X)'), icon('focus', 18) + '<span>' + t('겹쳐 보기', 'Overlay') + '</span>', '', 'id="hm-section-start" aria-controls="hm-section" aria-pressed="false"')}
  ${btn('time', t('집 설정', 'Home settings'), icon('sliders', 18))}
  ${btn('help', t('조작 방법', 'Controls'), icon('info', 18))}
  </div></div>
  ${btn('journal', t('몸 상태와 활동 기록', 'Body and activity'), `<div id="hm-vitals"></div><div class="hm-sub">${icon('pulse', 16)}${t('가상 신체', 'Simulation')}<i id="hm-gas"></i><span>${t('기록', 'Log')} ${icon('more', 13)}</span></div>`, 'hm-glass hm-readout')}
  ${btn('view', t('평면도와 3D 시점 전환', 'Toggle overview'), map(), 'hm-glass hm-mini')}
  ${S.HomeInside.markup(t)}
+ ${S.HomeSectionView.markup(t)}
  ${S.HomeChairLens.markup(t, btn)}
  <div id="hm-motion" class="hm-glass" hidden>
  <div class="hm-caption"><small id="hm-live-note" hidden></small><small id="hm-during"></small><span id="hm-going"></span>
@@ -699,6 +701,7 @@
   function help({ t }, fallback) {
     return `<p>${t('물건을 눌러 다가가거나 바닥을 눌러 이동하세요. 목적지에서 먹고 마시거나 운동하고 쉴 수 있습니다.', 'Tap an object to approach it or tap a floor spot to walk. Eat, drink, exercise or rest when you arrive.')}</p>
  ${!fallback ? `<p>${t('C나 사람 아이콘으로 눈높이와 3인칭을 전환합니다. 드래그해 둘러보고, 두 손가락이나 휠로 확대합니다. V로 집 전체를 봅니다. 벽에 붙으면 카메라가 잠시 가까워집니다.', 'Press C or tap the person to switch between first person and following your character. Drag to look, pinch or scroll to zoom. V toggles the overview. The camera pulls in near walls.')}</p>` : `<p>${t('이 기기에서는 평면도로 이동합니다. 신체 계산과 행동은 같습니다.', 'Using the floor plan on this device. Actions and physiology are identical.')}</p>`}
+ ${!fallback ? '<p>' + t('X나 몸속 창의 겹쳐 보기로 인물에 장기를 표시합니다. 끌어서 회전하고 휠 또는 두 손가락으로 확대합니다. 단면 깊이를 올리면 보는 방향의 앞쪽부터 걷어냅니다. 자세와 모양은 설명용입니다.', 'Press X or choose Overlay in Organs. Drag to orbit and pinch or scroll to zoom. Increase Slice depth to peel away the nearest surfaces. Alignment and shape are illustrative.') + '</p>' : ''}
  ${!fallback ? '<p>' + t('행동 중 Z나 돋보기를 누르면 잠시 멈추고 가까이 봅니다. 드래그나 방향키로 돌리고 휠, 두 손가락 또는 +와 −로 확대율을 바꿉니다. Z를 다시 누르면 원래 시점으로 돌아갑니다.', 'During an action, press Z or tap the magnifier to pause for a close-up. Drag or use the arrow keys to orbit. Scroll, pinch or press + and − to zoom. Press Z again to return.') + '</p>' : ''}
  ${!fallback ? '<p>' + t('가구에 마우스를 올리면 이동 거리와 경로를 확인합니다. 식탁 옆 벽의 냉방기나 작은 조절기를 누르면 온도, 습도, 바람을 바꿀 수 있습니다.', 'Hover over furniture to check walking distance and route. Tap the wall unit or the controller beside the dining table to adjust temperature, humidity and air speed.') + '</p>' : ''}
  <p>${t('목적지에서 거실 창을 골라 환기 전후의 실내 CO₂를 비교하세요. “20분 환기해 줘”라고 써도 됩니다.', 'Choose Window under Places to compare indoor CO₂. You can also type “ventilate for 20 minutes”.')}${fallback ? '' : t(' 눈높이에서 창 가까이 다가가 황동 손잡이를 좌우로 밀어 보세요. 놓기 전에 Esc를 누르면 취소합니다.', ' In first person, approach the glass and drag the brass handle sideways. Press Esc before releasing to cancel.')}</p>

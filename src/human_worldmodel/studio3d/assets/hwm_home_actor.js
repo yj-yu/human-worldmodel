@@ -182,6 +182,36 @@
   function leanAtTap(d) {
     return 0.035 + 0.322 * (1 - d.depart);
   }
+  // The inspection camera and the actor share this pose. The organ pass
+  // takes its axes from the nested, posed mesh itself, including supine rest.
+  function trunk({ action, reach: pull }, { gait }, dish = S.HomeKitchen.describe(action), wash) {
+    const table = action?.id === 'table',
+      bed = action?.id === 'bed',
+      cycling = action?.kind === 'ergometer';
+    const sits = table || bed || action?.id === 'desk' || action?.id === 'sofa';
+    if (!wash && action?.kind === 'wash') wash = S.HomeWash.pose(action.phase);
+    if (!wash && action?.kind === 'dishes') wash = S.HomeDishes.pose(action.phase);
+    const hips = gait ? gait.y : cycling ? 1.135 : sits ? (bed ? 0.784 : table ? 0.617 : 0.596) : 0.932;
+    const core = pull ? { ...gait.root, lean: pull.lean, bend: pull.bend } : gait?.root;
+    const lean = core
+      ? core.lean
+      : dish?.frame
+        ? (table ? 0.13 : 0.048) + 0.096 * (dish.reach ?? 0)
+        : dish?.filling
+          ? leanAtTap(dish)
+          : wash
+            ? wash.lean
+            : cycling
+              ? 0.378
+              : sits
+                ? 0.081
+                : 0.035;
+    const torso = [core?.x || 0, hips, 0];
+    const turn = core?.chest || 0,
+      bend = core?.bend || 0;
+
+    return { core, hips, lean, turn, bend, torso };
+  }
   function build({
     p,
     heading,
@@ -202,6 +232,7 @@
     motion = null,
     occlusion = null,
     shades = null,
+    section = null,
   }) {
     const m = S.HomeMesh.create(undefined, coarse);
     const { group, part, rod, ball, post, lathe, arc } = m;
@@ -227,6 +258,26 @@
     const along = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
     function cuff(a, b, start, end, r1, r2, color) {
       rod(along(a, b, start), along(a, b, end), r1, color, T.linen, 16, r2, false);
+    }
+    // Only these ranges can receive the cutaway. Hands, food, furniture
+    // and the head still occlude it via the ordinary room depth buffer.
+    function register() {
+      if (!section) return;
+      const o = m.world([0, 0, 0]);
+      const axis = (p) => S.HomeMesh.sub(m.world(p), o);
+      section.matrix = new Float32Array([
+        ...axis([1, 0, 0]),
+        0,
+        ...axis([0, 1, 0]),
+        0,
+        ...axis([0, 0, 1]),
+        0,
+        ...o,
+        1,
+      ]);
+    }
+    function cover(from) {
+      if (section) for (let i = from; i < m.patches.length; i++) m.patches[i].section = true;
     }
     function sweatshirt() {
       // A wider ribbed hem covers the trouser waist through hip rotation.
@@ -274,13 +325,16 @@
           -2.484,
           pi,
           () => {
+            register();
             capsule(0, [0, 0.086, 0], [0, 0.456, 0], 0.155, 0.159);
             for (const k of [-1, 1]) {
               capsule(k < 0 ? 2 : 3, [k * 0.1, 0.08, 0], [k * 0.09, -0.78, 0], 0.098, 0.073);
               capsule(k < 0 ? 4 : 5, [k * 0.165, 0.42, 0], [k * 0.224, 0.28, 0], 0.088, 0.067);
             }
             // Covered limbs are culled underneath the moving fabric.
+            const start = m.patches.length;
             ball(0, 0.431, 0.004, 0.213, 0.122, 0.138, shirt, T.linen, 26);
+            cover(start);
             rod([0, 0.484, 0], [0, 0.646, -0.036], 0.06, skin, T.skin, 22, 0.051);
             ball(0, 0.629, -0.032, 0.055, 0.062, 0.053, skin, T.skin, 18);
             group(0, 0.546, 0, 0, () => arc(0, 0, 0, 0.084, 0.062, 0.013, trim, T.linen, 0, pi * 2, 22));
@@ -331,11 +385,13 @@
       };
       const blanket = (v0, v1, rows, c) =>
         m.patch(32, rows, width, (v1 - v0) * depth, c, T.linen, (u, v) => surface(u, v0 + (v1 - v0) * v));
+      const start = m.patches.length;
       blanket(0.065, 1, 27, 0xe6ddd0);
       blanket(0.059, 0.065, 1, 0x82958b);
       blanket(0.05, 0.059, 1, 0xf5ede2);
       blanket(0.044, 0.05, 1, 0x82958b);
       blanket(0, 0.044, 4, 0xe9dfcc);
+      cover(start);
       m.patch(32, 5, width, 0.15, 0xc7b59a, T.linen, (u, v) => {
         const [p] = surface(u, 0),
           a = v * pi * 0.5;
@@ -383,28 +439,12 @@
       } = floorPose({ p, heading, phase, walking, action, guide, pivot });
       const theta = -angle;
       group(x, 0, z, theta, () => {
-        const hips = gait ? gait.y : cycling ? 1.135 : sits ? (bed ? 0.784 : table ? 0.617 : 0.596) : 0.932;
-        const core = pull ? { ...gait.root, lean: pull.lean, bend: pull.bend } : gait?.root;
-        const lean = core
-          ? core.lean
-          : dish?.frame
-            ? (table ? 0.13 : 0.048) + 0.096 * reach
-            : dish?.filling
-              ? leanAtTap(dish)
-              : wash
-                ? wash.lean
-                : cycling
-                  ? 0.378
-                  : sits
-                    ? 0.081
-                    : 0.035;
+        const { core, hips, lean, turn, bend, torso } = trunk({ action, reach: pull }, { gait }, dish, wash);
         const carry = dish ? mealPose(dish, lean) : null;
         if (board) S.HomeTray.carry(m, tray, board, false, shades, trayPlate);
-        const torso = [core?.x || 0, hips, 0];
-        const turn = core?.chest || 0,
-          bend = core?.bend || 0;
         const axes = core ? S.HomeMesh.basis(turn, bend, -lean) : null;
         if (plan) {
+          const start = m.patches.length;
           group(
             ...torso,
             core?.yaw || 0,
@@ -416,7 +456,9 @@
             turn,
             () => {
               capsule(0, [0, 0.034, 0], [0, 0.423, 0], 0.148, 0.166);
+              register();
               sweatshirt();
+              cover(start);
               group(
                 0,
                 0.684,
@@ -456,6 +498,7 @@
           }
           capsule(2 + slot, hip, knee, 0.09, 0.068);
           capsule(10 + slot, knee, ankle, 0.066, 0.047);
+          const waist = m.patches.length;
           S.HomeAvatar.trousers(
             m,
             hip,
@@ -464,6 +507,7 @@
             coarse,
             axes ? { torso, axes, cushion: chair && chair.stage !== 'turn' ? chair.center[0] : null } : null,
           );
+          cover(waist);
           cuff(knee, ankle, 0.835, 0.895, 0.058, 0.056, 0x28344b);
           cuff(knee, ankle, 0.895, 0.952, 0.056, 0.054, 0x475473);
           rod(along(knee, ankle, 0.935), ankle, 0.043, 0xc1b7a4, T.linen, 14, 0.041);
@@ -663,5 +707,17 @@
     });
     return m.patches;
   }
-  S.HomeActor = Object.freeze({ build, crank, seat, pedal, stride, foot, floorPose, soles, mealPose, leanAtTap });
+  S.HomeActor = Object.freeze({
+    build,
+    crank,
+    seat,
+    pedal,
+    stride,
+    foot,
+    floorPose,
+    trunk,
+    soles,
+    mealPose,
+    leanAtTap,
+  });
 })(globalThis);

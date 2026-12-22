@@ -53,12 +53,13 @@
         renderer.software ? 65 : 21,
       );
     }
-    const walkingTime = { elapsed: 0, turns: 0 };
+    const walkingTime = { elapsed: 0, turns: 0, beats: 0 };
     let ticking = false;
     function motionTime(s) {
       const { data, at } = callbacks.state();
       walkingTime.elapsed += s;
       walkingTime.turns += (s * data.breaths[at]) / 60;
+      walkingTime.beats += (s * data.hr[at]) / 60;
     }
     // Share the foreground clock. No extra timers, no background motion.
     // A clock tick need not draw the apartment if the person is off screen.
@@ -69,6 +70,7 @@
       if (!ready || !seconds || reduced || preview || player.walking || onMove()) return;
       motionTime(seconds);
       if (
+        section.active ||
         (!$('organs').hidden && !$('breath').hidden) ||
         (!flat && !renderer.software && (plan || view?.body || (view && R.mirrorPlane(view))))
       )
@@ -171,7 +173,35 @@
       });
       on(b, 'pointerleave', clearHint);
     }
+    const section = S.HomeSectionView.create(scope, t, signal, redraw, interactive);
+    let failed = false;
+    function hideSection() {
+      if (!section.active) return;
+      section.show(false);
+      renderer?.rig.reset();
+    }
+    function cutaway(k = 'section') {
+      if (flat || failed) return;
+      if (k === 'section-detail') {
+        hideSection();
+        callbacks.inside(section.detail());
+        return;
+      }
+      if (k === 'section') {
+        if (section.active) return hideSection();
+        if (!$('organs').hidden) {
+          // Carry the current organ system into the posed lens.
+          const mode = [0, 3, 2, 4, 4, 1][Number($('organs').dataset.mode)] ?? 0;
+          callbacks.inside();
+          section.command('section-' + mode);
+        }
+        clearHint();
+        chair.reset();
+      }
+      section.command(k);
+    }
     function fallback() {
+      hideSection();
       weatherStop();
       clearHint();
       if (flat || signal.aborted) return;
@@ -203,6 +233,7 @@
       signal,
       () => {
         if (!preview || preview.cfg.id !== 'sofa' || flat) return null;
+        hideSection();
         if (!preview.paused) pause(true);
         if (!inspecting()) inspect();
         return S.HomeChair.frame({ ...preview.cfg, phase: preview.fraction });
@@ -284,7 +315,7 @@
     }
     function updateLabels(w, h) {
       const close = inspecting();
-      const active = close || (!plan && player.follow);
+      const active = section.active || close || (!plan && player.follow);
       updateLens(close);
       const currentPose = preview?.cfg.pose || player;
       const [a, b] = currentPose.p;
@@ -318,7 +349,7 @@
       $('camera').textContent = active ? t('눈높이', 'First person') : t('3인칭', 'Follow');
       const moving = !!(player.target || preview || player.path.length);
       // The overview already has a button at every station.
-      const show = (moving || plan ? '' : near) || '';
+      const show = (section.active || moving || plan ? '' : near) || '';
       if (show !== current) {
         current = show;
         $('near').innerHTML = show
@@ -341,7 +372,7 @@
                 ? [at[0], at[1] + 0.178, at[2]]
                 : at,
           );
-        let visible = !!pos && !preview;
+        let visible = !!pos && !preview && !section.active;
         if (!plan) {
           // A single unobtrusive marker in walking view. Keep it off the
           // far side of the bathroom and bedroom walls.
@@ -459,7 +490,13 @@
         scene.action = { ...preview.cfg, phase: chair.phase(preview.cfg.facing, preview.fraction) };
         if (scene.action.washing)
           Object.assign(scene.action, S.HomeDishes.sample(scene.action.washing, preview.fraction));
-        if (!scene.orbit && !plan && (!reduced || preview.review || preview.cfg.hold) && !player.follow) {
+        if (
+          !section.active &&
+          !scene.orbit &&
+          !plan &&
+          (!reduced || preview.review || preview.cfg.hold) &&
+          !player.follow
+        ) {
           const pose = S.HomeActor.seat(scene.action.id, scene.action.kind);
           if (scene.action.id === 'sofa') {
             Object.assign(scene, S.HomeChair.eye(S.HomeChair.frame(scene.action), scene.pitch));
@@ -507,6 +544,22 @@
       if (!preview && !player.walking && (!idle || reduced)) body.lid = 0;
       scene.motion = callbacks.breathe(body, scene.data, scene.at, time.elapsed, !onMove() && !idle);
       scene.resting = idle && !reduced;
+      if (section.active && !scene.cabinet) {
+        let beats = walkingTime.beats;
+        if (preview) {
+          preview.pulse ??= S.HomeBreath.track(
+            scene.data.hr,
+            preview.cfg.at,
+            preview.cfg.kept,
+            preview.seconds,
+            preview.timeline,
+          );
+          beats = preview.pulse(preview.fraction, scene.at).turns;
+        }
+        scene.section = section.snapshot(scene.shown, scene.motion, beats, w, h);
+        scene.plan = false;
+        scene.follow = true;
+      }
       if (player.target) scene.highlight = [...M.stations[player.target][1], 0.63];
       scope.dataset.mapped = String(floor.ready);
       const picker = $('locator');
@@ -524,10 +577,20 @@
         renderer.render(
           view,
           scene,
-          moving || !!scene.lightDrag || view.settling || (scene.cabinet && scene.cabinet < 1),
+          moving ||
+            (!!scene.section && scene.resting) ||
+            !!scene.lightDrag ||
+            view.settling ||
+            (scene.cabinet && scene.cabinet < 1),
         );
         if (scene.cabinet) showShelves(view, scene.cabinet === 1);
         const info = renderer.info();
+        if (info.section === false && !failed) {
+          failed = true;
+          scope.dataset.sectionError = 'true';
+          hideSection();
+          if ($('organs').hidden) callbacks.inside();
+        }
         if (animate && info.weatherMotion) weatherIdle();
         scope.dataset.windows = String(info.windows);
         scope.dataset.outside = scene.sky;
@@ -672,6 +735,7 @@
       return !!(lensState() && !flat);
     }
     function inspect() {
+      hideSection();
       if ((!preview && !player.target) || flat) return;
       if (!(preview?.paused || walkHold)) pause(true);
       chair.reset();
@@ -682,16 +746,28 @@
       redraw();
     }
     function orbit(dx, dy, factor = 1) {
-      if ((!preview && !player.target) || flat) return;
-      if (!inspecting()) inspect();
-      const lens = lensState();
+      if (!section.active) {
+        if ((!preview && !player.target) || flat) return;
+        if (!inspecting()) inspect();
+      }
+      const lens = section.active ? section.state : lensState();
       lens.azimuth += dx;
       lens.tilt = clamp(lens.tilt + dy, -0.72, 1.12);
-      lens.zoom = clamp(lens.zoom * factor, 0.62, 2.22);
+      lens.zoom = clamp(lens.zoom * factor, section.active ? 0.42 : 0.62, section.active ? 3.75 : 2.22);
       if (drag) redraw();
       else interactive();
     }
     function toggle(camera = false) {
+      if (section.active) {
+        hideSection();
+        if (preview) preview.orbit = null;
+        walkOrbit = null;
+        player.follow = plan = false;
+        player.plan = false;
+        if (!camera) player.plan = plan = true;
+        zoom = 1;
+        return;
+      }
       chair.reset();
       if (inspecting()) {
         if (preview) preview.orbit = null;
@@ -824,6 +900,12 @@
         callbacks.inside();
         return;
       }
+      if (!blocked() && section.active && e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        hideSection();
+        return;
+      }
       if (chair.active() && e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
@@ -836,7 +918,7 @@
         callbacks.interrupt();
         return;
       }
-      if ((preview || player.target) && e.code === 'Space' && !e.target.closest?.('button')) {
+      if ((preview || player.target) && e.code === 'Space' && !e.target.closest?.('button,select')) {
         e.preventDefault();
         e.stopPropagation();
         if (!e.repeat) chair.active() ? chair.toggle() : pause();
@@ -844,17 +926,28 @@
       }
       if (
         blocked() ||
-        e.target.closest?.('input:not(#hm-seek):not(#hm-stride):not(#hm-chair-phase),textarea,select')
+        e.target.closest?.(
+          'input:not(#hm-seek):not(#hm-stride):not(#hm-chair-phase):not(#hm-peel),textarea,select:not(#hm-structure)',
+        )
       )
         return;
+      if ((e.target.id === 'hm-structure' || e.target.id === 'hm-peel') && e.code !== 'KeyX') return;
       if (e.code === 'KeyP') {
         e.preventDefault();
         if (!e.repeat) callbacks.flow();
         return;
       }
+      if (e.code === 'KeyX' && !flat && !failed) {
+        e.preventDefault();
+        if (!e.repeat) cutaway();
+        return;
+      }
       if (e.code === 'KeyO') {
         e.preventDefault();
-        if (!e.repeat) callbacks.inside();
+        if (!e.repeat) {
+          hideSection();
+          callbacks.inside();
+        }
         return;
       }
       if (e.target.closest?.('#hm-organs') && (e.defaultPrevented || e.code.startsWith('Arrow'))) return;
@@ -865,7 +958,7 @@
       }
       if (['hm-seek', 'hm-stride', 'hm-chair-phase'].includes(e.target.id) && !['KeyV', 'KeyC'].includes(e.code))
         return;
-      if (inspecting() || (walkHold && !flat)) {
+      if (section.active || inspecting() || (walkHold && !flat)) {
         const motion = {
           ArrowLeft: [-0.14, 0],
           ArrowRight: [0.14, 0],
@@ -915,7 +1008,8 @@
     }
     function adjust(factor) {
       clearHint();
-      if (inspecting() || ((preview?.paused || walkHold) && !flat && !plan)) return orbit(0, 0, factor);
+      if (section.active || inspecting() || ((preview?.paused || walkHold) && !flat && !plan))
+        return orbit(0, 0, factor);
       zoom = clamp(zoom * factor, 1, plan ? 2.4 : 1.68);
       interactive();
     }
@@ -938,7 +1032,11 @@
           if (scope.dataset.pantry !== 'true') callbacks.dismiss();
           return;
         }
-        if (e.button !== 0 || (preview && (flat || (!inspecting() && (plan || !preview.paused))))) return;
+        if (
+          e.button !== 0 ||
+          (!section.active && preview && (flat || (!inspecting() && (plan || !preview.paused))))
+        )
+          return;
         wake();
         canvas.setPointerCapture(e.pointerId);
         const [x, y] = point(e);
@@ -949,14 +1047,22 @@
           delete canvas.dataset.sliding;
           drag = null;
         } else if (touch.size === 1) {
-          const sash = grab(x, y, e.pointerType !== 'mouse');
+          const sash = !section.active && grab(x, y, e.pointerType !== 'mouse');
           if (sash) canvas.dataset.sliding = 'true';
           drag = { id: e.pointerId, x, y, d: 0, sash };
         }
       });
       on(canvas, 'pointermove', (e) => {
         if (!touch.has(e.pointerId)) {
-          if (e.pointerType === 'mouse' && !e.buttons && view && !onMove() && !preview && !blocked()) {
+          if (
+            !section.active &&
+            e.pointerType === 'mouse' &&
+            !e.buttons &&
+            view &&
+            !onMove() &&
+            !preview &&
+            !blocked()
+          ) {
             const [x, y] = point(e);
             describe((flat ? P.floorPick(view.ground(x, y)) : P.pick(view, x, y, plan))?.id, x, y);
           }
@@ -976,13 +1082,13 @@
         drag.x = x;
         drag.y = y;
         drag.d += Math.hypot(dx, dy);
-        if (drag.d <= 4 || (plan && !inspecting())) return;
+        if (drag.d <= 4 || (plan && !section.active && !inspecting())) return;
         if (drag.sash) {
           drag.sash.value = P.pull(view, x, y, drag.sash);
           redraw();
           return;
         }
-        if (preview || walkHold) {
+        if (section.active || preview || walkHold) {
           const k = 3.8 / Math.max(304, Math.min(canvas.clientWidth, canvas.clientHeight));
           return orbit(-dx * k, dy * k);
         }
@@ -1010,6 +1116,13 @@
           return;
         }
         settle();
+        if (section.active) {
+          if (clicked && view && !blocked()) {
+            const [x, y] = point(e);
+            section.pick(x / canvas.clientWidth, 1 - y / canvas.clientHeight);
+          }
+          return;
+        }
         if (!clicked || !view || preview || callbacks.busy() || blocked()) return;
         const [x, y] = point(e);
         const pick = flat ? P.floorPick(view.ground(x, y)) : P.pick(view, x, y, plan);
@@ -1068,6 +1181,8 @@
       action,
       pause,
       inspect,
+      section: cutaway,
+      hideSection,
       study: chair.start,
       seek,
       bite(direction) {
