@@ -96,14 +96,15 @@ def isolated(person, events, observed, counts, horizons=model.HORIZONS):
 
 def inputs(cases):
     """These are population curves under the logged inputs. No labels enter Node."""
-    if sha256(meal.DYNAMICS.read_bytes()).hexdigest() not in (
+    frozen = meal.HERE / "frozen/hwm_dynamics.js"
+    if sha256(frozen.read_bytes()).hexdigest() not in (
         DYNAMICS,
         WIND_REPLAY,
         RUN_REPLAY,
     ):
         raise ValueError("Reproduction requires the glucose dynamics at 673be4d")
     grid = [meal.REFERENCE, tuple(duke.frozen()["kinetic"])]
-    return meal.feature_grid([c.food for c in cases], grid)[1]
+    return meal.feature_grid([c.food for c in cases], grid, dynamics=frozen)[1]
 
 
 def predictions(fits, cases, curves):

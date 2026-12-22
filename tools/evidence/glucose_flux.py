@@ -30,6 +30,7 @@ GUIDE = "21ec83ba23035663032e08057af1b9612e5b2ed6bb947cebf1ad57ac2df52ecf"
 ARMS = {"BR": "Breakfast-Rest", "FE": "Fasted-Exercise", "BE": "Breakfast-Exercise"}
 TIMES = list(range(0, 121, 10))
 MG_PER_MMOL = 18.0182
+OUTPUT_SOLVER = Path(__file__).with_name("frozen") / "hwm_dynamics.js"
 ASSET = DYNAMICS.with_name("hwm_flux_data.js")
 
 
@@ -170,7 +171,7 @@ def simulate(inputs):
     console.log(JSON.stringify({model,alternatives,profiles}));
     """
     proc = subprocess.run(
-        ["node", "-e", script, str(DYNAMICS)],
+        ["node", "-e", script, str(OUTPUT_SOLVER)],
         text=True,
         check=True,
         capture_output=True,

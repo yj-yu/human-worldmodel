@@ -45,7 +45,7 @@ def frozen(food, times=ft.samples.TIMES, gru=True, assets=ft.ASSETS):
             "-e",
             NODE,
             *[
-                str((assets / p).resolve())
+                str(ft.asset(assets, p).resolve())
                 for p in ["hwm_dynamics.js", "hwm_rollout_data.js", "hwm_rollout.js"]
             ],
         ],

@@ -120,7 +120,8 @@ def simulator():
     """Use the original clock and actual JS solver. Subtract background
     appearance at every minute so that porridge never becomes test glucose.
     """
-    bath.verify(bath.DYNAMICS, SOLVER)
+    frozen = Path(__file__).with_name("frozen") / "hwm_dynamics.js"
+    bath.verify(frozen, SOLVER)
     script = """
     require(process.argv[1]);
     const D=globalThis.HWMStudio.Dynamics, event=D.makeEvent;
@@ -140,7 +141,7 @@ def simulator():
     }
     console.log(JSON.stringify(data));
     """
-    out = node(script, [bath.DYNAMICS])
+    out = node(script, [frozen])
     series = np.asarray([[row[k] for k in KEYS] for row in out])
     grams = np.array([row["grams"] for row in out])
     np.testing.assert_allclose(

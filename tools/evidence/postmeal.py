@@ -17,6 +17,7 @@ from xml.etree import ElementTree as ET
 
 from ergometry import DYNAMICS, verify
 
+OUTPUT_SOLVER = Path(__file__).with_name("frozen") / "hwm_dynamics.js"
 OUTPUT = DYNAMICS.with_name("hwm_postmeal_data.js")
 CONVERSION = 18.0156
 TIMES = tuple(range(0, 121, 15))
@@ -223,7 +224,7 @@ def predict(cases, slower=False, timed=False, early=False):
     })));
     """
     run = subprocess.run(
-        ["node", "-e", program, str(DYNAMICS)],
+        ["node", "-e", program, str(OUTPUT_SOLVER)],
         input=json.dumps(inputs, allow_nan=False),
         check=True,
         text=True,

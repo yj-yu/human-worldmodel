@@ -12,7 +12,7 @@ const files = {
   rollout_world: '4df004e6fd6caaed9a136df909669121c4bff8fc1bb71eb0d4b8974c3c702dd0',
 };
 for (const [key, expected] of Object.entries(files)) {
-  const file = path.join(origin, 'hwm_' + key + '.js');
+  const file = key === 'dynamics' ? path.join(__dirname, 'frozen/hwm_dynamics.js') : path.join(origin, 'hwm_' + key + '.js');
   assert.equal(createHash('sha256').update(fs.readFileSync(file)).digest('hex'), expected);
   require(file);
 }

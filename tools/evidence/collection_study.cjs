@@ -13,7 +13,7 @@ const hashes = {
   transit_data: 'ee24ea853b42a7d0de7eb4dc7e77c819332f2b6fc86c7ae9e59c427ad63318b5',
 };
 for (const [key, hash] of Object.entries(hashes)) {
-  const path = join(dir, 'hwm_' + key + '.js');
+  const path = key === 'dynamics' ? join(__dirname, 'frozen/hwm_dynamics.js') : join(dir, 'hwm_' + key + '.js');
   assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), hash, key);
   require(path);
 }
