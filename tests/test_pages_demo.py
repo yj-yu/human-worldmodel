@@ -8011,3 +8011,136 @@ def test_interrupted_intake_retains_its_past_and_compares_voids_offline(staged_p
     page.click("#wf-check")
     assert page.is_disabled(apply)
     assert page.is_visible("#wf-issue")
+
+
+def test_state_controls_fire_only_on_valid_measurements_and_keep_fixed_schedules(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def state():
+        return page.evaluate(diag)
+
+    def tap(k):
+        page.locator('[data-w="' + k + '"]:visible').first.click()
+
+    def prompt(s):
+        if not page.is_visible("#w-prompt"):
+            tap("tab-entry")
+        page.fill("#w-prompt", s)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_selector("#wf-check:visible")
+        page.wait_for_function("!document.querySelector('#wf-check').disabled")
+
+    def dismiss():
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#wf-check", state="hidden")
+
+    def marks():
+        return page.locator("[data-hit]").evaluate_all(
+            "es=>es.map(e=>Number(e.dataset.hit))"
+        )
+
+    def preview():
+        page.click("#wf-check")
+        page.wait_for_function("!document.querySelector('#wf-check').disabled")
+
+    apply = '[data-w="future-apply"]'
+    prompt("물 400mL 마시고 방광이 200mL 차면 소변")
+    assert marks() == [42] and page.input_value("#wf-tick") == "42"
+    assert (
+        page.input_value("#wf-limit") == "200"
+        and page.input_value("#wf-channel") == "bladder"
+    )
+    assert page.is_hidden('[data-w="future-model"]')
+    assert page.is_enabled(apply)
+
+    page.fill("#wf-limit", "250")
+    assert page.is_disabled(apply)
+    preview()
+    second = marks()[0]
+    assert second > 42
+    page.fill("#wf-until", str(second - 1))
+    preview()
+    assert not marks() and page.is_disabled(apply)
+
+    page.fill("#wf-until", str(second))
+    preview()
+    assert marks() == [second]
+    page.fill("#wf-hold", "2")
+    preview()
+    assert not marks() and page.is_disabled(apply)
+    page.fill("#wf-until", "360")
+    preview()
+    assert marks() == [second + 2]
+    page.click(apply)
+    assert state()["minute"] == second + 2 and state()["paired"]
+    assert "B − A" not in page.inner_text("#w-specimen")
+
+    tap("undo")
+    assert state()["minute"] == 45 and not state()["paired"]
+    prompt("초코파이 한 상자를 먹다가 혈당이 95를 넘으면 그만 먹고 한 시간 뒤 소변")
+    assert marks() == [10] and page.input_value("#wf-tick") == "70"
+    assert "234 g" in page.inner_text("#wf-taken")
+    assert "0.00466%" in page.inner_text("#wf-portions")
+    assert (
+        page.is_hidden('[data-w="future-model"]')
+        and page.locator(".wf-rate").count() == 0
+    )
+    page.click('[data-hit="10"]')
+    assert (
+        page.input_value("#wf-tick") == "10"
+        and page.input_value("#wf-key") == "glucose"
+    )
+
+    page.fill("#wf-limit", "105")
+    preview()
+    assert marks()[0] > 10 and "234 g" not in page.inner_text("#wf-taken")
+    page.fill("#wf-limit", "400")
+    preview()
+    assert not marks() and page.is_disabled(apply)
+    dismiss()
+    assert not state()["paired"]
+    prompt(
+        "40분 걷다가 심박수가 87bpm 이상이 3분간 유지되면 걷기를 멈추고; 심박수가 66 미만이면 물 300mL; 방광이 200mL 차면 비워"
+    )
+    assert marks() == [5, 8, 61]
+    for m, k in [(8, "hr"), (61, "bladder"), (5, "hr")]:
+        page.click('[data-hit="' + str(m) + '"]')
+        assert page.input_value("#wf-tick") == str(m)
+        assert page.input_value("#wf-key") == k
+
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.evaluate(
+        """()=>[...document.querySelectorAll('.wf-layout,#wf-monitor,#wf-reactions,#wf-reactions button,.wf-dialog .w-dialog-end')].every(el=>el.scrollWidth<=el.clientWidth+2)"""
+    )
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.click('[data-hit="61"]')
+    tap("future-apply")
+    assert state()["minute"] == 61 and state()["paired"]
+
+    tap("undo")
+    page.locator("#w-surface").focus()
+    page.keyboard.press("y")
+    page.fill("#wf-minute", "0")
+    page.click('[data-mode="when"]')
+    page.select_option("#wf-channel", "steps")
+    page.fill("#wf-limit", "500")
+    page.fill("#wf-input", "Stop walking")
+    preview()
+    assert marks()[0] > 30
+    page.fill("#wf-input", "Do not stop walking")
+    preview()
+    assert page.is_visible("#wf-issue") and page.is_disabled(apply)
+    dismiss()
+    prompt("동작 재생 물 400mL 마시고 방광이 200mL 차면 소변")
+    tap("future-apply")
+    assert state()["paired"] and state()["sequence"]

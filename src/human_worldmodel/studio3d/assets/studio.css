@@ -18731,6 +18731,164 @@ html[lang='ko'] .inspect-actions button {
   border-right: 1px solid var(--wf-line);
   background: #0f1e2b;
 }
+/* The threshold shares the fork clock. The gold rule and dot identify
+   the state before the action, including when a void changes that tick. */
+#wf-basis,
+#wf-monitor,
+#wf-reactions {
+  min-width: 0;
+  padding: 11px 12px;
+  font-size: 12px;
+  color: #c6daeb;
+  background: #102536;
+  border: 1px solid #2a465c;
+  border-radius: 11px;
+  font-variant-numeric: tabular-nums;
+}
+#wf-basis {
+  line-height: 1.45;
+}
+#wf-basis strong {
+  color: #aecfff;
+}
+#wf-basis > div,
+.wf-decision-title,
+#wf-monitor .wf-duration span {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+#wf-basis > div {
+  margin-top: 5px;
+}
+#wf-basis time {
+  white-space: nowrap;
+  color: #a1b6c8;
+}
+#wf-basis span {
+  overflow-wrap: anywhere;
+}
+#wf-monitor:not([hidden]) {
+  display: grid;
+  gap: 7px;
+}
+#hwm-world #wf-monitor :is(select, input) {
+  color: #f7fbff;
+  border: 1px solid #39576e;
+  border-radius: 7px;
+  min-width: 0;
+  width: 100%;
+  padding: 6px 8px;
+  background-color: #081727;
+  font-size: 14px;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  min-height: 33px;
+}
+#hwm-world #wf-monitor #wf-op {
+  color: #ffcd89;
+  font-size: 16px;
+}
+#wf-monitor .wf-bound,
+#wf-monitor .wf-duration {
+  display: grid;
+  align-items: center;
+  gap: 7px;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+}
+#wf-unit,
+#wf-monitor .wf-duration span {
+  color: #a8c1d3;
+}
+#wf-monitor .wf-duration {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+#wf-monitor .wf-duration span {
+  align-items: center;
+  margin-top: 3px;
+}
+#wf-monitor small,
+#wf-examples,
+#wf-reactions small,
+#wf-reactions p {
+  font-size: 11.5px;
+  color: #b6cbdc;
+  line-height: 1.5;
+}
+#wf-examples {
+  order: 2;
+  margin: -2px 0 0;
+}
+.wf-edit:has(#wf-monitor:not([hidden])) {
+  gap: 7px;
+}
+.wf-edit:has(#wf-monitor:not([hidden])) #wf-events {
+  order: 3;
+}
+.wf-edit:has(#wf-monitor:not([hidden])) #wf-rule {
+  min-height: auto;
+  margin-bottom: 1px;
+}
+.wf-edit:has(#wf-monitor:not([hidden])) #wf-taken {
+  order: 1;
+}
+#wf-reactions {
+  background: #0f2130;
+  border-color: #345264;
+}
+.wf-decision-title {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.wf-decision-title strong {
+  color: #92e1d2;
+}
+.wf-decision-title span {
+  color: #a6bed2;
+}
+#hwm-world #wf-reactions > :is(button, div:not(.wf-decision-title)) {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  margin-top: 6px;
+  padding: 7px 9px;
+  background: #142f40;
+  border: 1px solid #2c4c5d;
+  border-left: 3px solid #f2be80;
+  font-size: 12px;
+  border-radius: 7px;
+  gap: 1px 5px;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.5;
+}
+#hwm-world #wf-reactions > button:is(:hover,:focus-visible) {
+  border-color: #8cd8c8;
+}
+#wf-reactions small {
+  grid-column: 1/-1;
+  font-weight: 450;
+}
+#wf-reactions time {
+  color: #ffd399;
+}
+#wf-reactions p {
+  margin: 8px 0 0;
+}
+@media (max-width: 500px) {
+  #hwm-world .wf-tabs button {
+    font-size: 12px;
+    min-width: 0;
+  }
+  #wf-basis,
+  #wf-monitor,
+  #wf-reactions {
+    padding: 9px;
+  }
+}
 .wf-row {
   display: flex;
   gap: 10px;

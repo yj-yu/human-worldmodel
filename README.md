@@ -6,6 +6,7 @@
 
 첫 화면에는 가상 성인이 식사 후 걷는 예시가 열립니다. **“탄수화물 70g 먹고 30분 후 시속 5km로 25분 걷기”**를 입력해 보세요. 조건을 누르면 양·시각·속도를 조절할 수 있습니다.
 
+- **[상태가 바뀔 때 행동하기](docs/60-response.md)**에 `초코파이 한 상자를 먹다가 혈당이 95를 넘으면 그만 먹고 한 시간 뒤 소변`을 입력해 보세요. `Y`의 조건 탭에서 기준과 유지 시간을 바꾸고, 중단과 배뇨 시각이 어떻게 달라지는지 비교합니다.
 - **[먹다가 멈추기](docs/59-portion.md)**에서 `초코파이 한 상자를 20분 동안 먹다가 10분 만에 멈추고 한 시간 뒤 소변`을 실행해 보세요. `Y`로 섭취량과 위·소장, 같은 시각의 모의 검체를 두 몸에서 비교합니다. [학습과 한계](tools/evidence/PORTION.md)
 - **[걸음과 호흡](https://yj-yu.github.io/human-worldmodel/#world/rhythm)**(`Shift+B`)에 `네 걸음에 한 번 숨 쉬다가 8초 뒤 여섯 걸음`을 입력하세요. 걸음과 폐의 움직임을 함께 되감고 다른 지시로 분기할 수 있습니다. [파이썬 API와 학습 방법](docs/57-rhythm.md) · [14명 보행 자료 검증](https://yj-yu.github.io/human-worldmodel/#world/rhythm-evidence) · [내 안내 신호에서 24초 예측](https://yj-yu.github.io/human-worldmodel/#world/rhythm-sync) · [CSV와 재학습](docs/58-guidance.md) · [호흡 시점과 환기량에 관한 연구 초안](https://yj-yu.github.io/human-worldmodel/research/rhythm.html)
 - **[개인 보정](https://yj-yu.github.io/human-worldmodel/#world/local-fit)**에서 30·60·120분 뒤 센서 혈당과 맥박을 비교하세요. [한 사람의 실측 이력으로 기기에서 학습](docs/56-local-fit.md)하고, 과거의 각 시점에서 무엇을 알고 있었는지 확인할 수 있습니다. [두 연구의 결과](tools/evidence/LOCAL.md)에 행동을 추가한 효과와 다른 사람의 계수로 교체한 결과를 따로 실었습니다.

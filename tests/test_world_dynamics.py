@@ -75,6 +75,10 @@ def test_world_session() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_session.cjs"))], check=True, timeout=30)
 
 
+def test_state_dependent_actions() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_response.cjs"))], check=True, timeout=30)
+
+
 def test_paired_rollout() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_rollout.cjs"))], check=True, timeout=30)
 

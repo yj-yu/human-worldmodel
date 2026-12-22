@@ -1187,6 +1187,7 @@
     if (typeof input !== 'string' || !input.trim()) return fail('empty');
     if (input.length > MAX_LENGTH) return fail('long');
     const line = input.normalize('NFKC').trim();
+    if (H.ResponseLanguage?.matches(line)) return fail('rule');
     // Treat presentation as an outer command. The schedule, validation
     // and assumed quantities are exactly those of the enclosed prompt.
     const prefix =

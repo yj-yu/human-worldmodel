@@ -476,8 +476,14 @@
   function stopRequest(input) {
     return directive(input).channel;
   }
-  function instructions(input, events, at) {
+  function response(input) {
     const result = directive(input);
+    // Never reinterpret an unsupported interruption as a new bout.
+    check(!/(?:중단|종료|멈추|멈춰|그만|\b(?:stop|end)(?:ping|ing)?\b)/i.test(result.text), 'interruption');
+    return result;
+  }
+  function instructions(input, events, at) {
+    const result = response(input);
     if (result.channel)
       check(
         events.some(
@@ -485,8 +491,6 @@
         ),
         'inactive',
       );
-    // Never reinterpret an unsupported interruption as a new bout.
-    check(!/(?:중단|종료|멈추|멈춰|그만|\b(?:stop|end)(?:ping|ing)?\b)/i.test(result.text), 'interruption');
     return result;
   }
   S.WorldSession = Object.freeze({
@@ -497,6 +501,7 @@
     movements,
     relative,
     stopRequest,
+    response,
     instructions,
     lane,
     interruptible,

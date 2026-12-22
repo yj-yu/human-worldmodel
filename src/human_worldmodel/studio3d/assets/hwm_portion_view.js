@@ -56,9 +56,9 @@
      ${times.map((m) => `<button type="button" data-void-time="${m}"><time>${stamp(m)}</time>${cell(a, m)}${cell(b, m)}</button>`).join('')}
      <small>${t('검체 100 mL당 포도당 g입니다. 이전 방광 내용물도 포함합니다.', 'Grams per 100 mL of urine. Includes earlier bladder contents.')}</small></div>`;
   }
-  function paths(trial) {
-    const sensor = S.Portion.compare(trial);
-    const meal = sensor ? S.Portion.interrupted(trial) : null;
+  function paths(trial, forecast = true) {
+    const sensor = forecast ? S.Portion.compare(trial) : null;
+    const meal = S.Portion.interrupted(trial);
     const map = (r) => D.metabolism(r).mass;
     return { sensor, mass: meal ? [map(trial.before), map(trial.after)] : null };
   }

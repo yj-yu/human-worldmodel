@@ -56,6 +56,34 @@
       return l.eventName(code) + ' · ' + spec.min + '–' + spec.max + ' ' + l.eUnit(code);
     }
     const errors = {
+      rule: t(
+        '조건에는 수치가 필요합니다. 예 · 물 400mL 마시고 방광이 200mL 차면 소변',
+        'Use a numeric condition. Try “Drink 400 mL of water, when bladder reaches 200 mL then void”.',
+      ),
+      ruleAction: t(
+        '실행 가능한 행동이나 환경만 지정하세요. 약물·치료는 지원하지 않습니다.',
+        'Use an action or exposure. Medication and treatment are unsupported.',
+      ),
+      ruleCount: t(
+        '조건과 행동을 한 쌍씩 세미콜론으로 나눠 최대 네 쌍을 입력하세요.',
+        'Separate up to four conditions and actions with semicolons.',
+      ),
+      ruleTime: t(
+        '시작과 종료 분을 확인하고 조건 뒤에는 상대 시간을 사용하세요.',
+        'Check the start and end minutes. Use relative times after a match.',
+      ),
+      ruleBase: t(
+        '처음 일정과 조건을 한 문장에 넣을 때는 전신의 입력창을 사용하세요.',
+        'Use the main prompt to enter a starting schedule with a condition.',
+      ),
+      ruleUnit: t(
+        '조건과 단위를 확인하세요. 예 · 혈당이 95 mg/dL를 넘으면 식사 중단',
+        'Check the condition and unit. Try “When glucose exceeds 95 mg/dL stop eating”.',
+      ),
+      ruleValue: t(
+        '수치와 확인 시간을 확인하세요. 유지 시간은 0~120분입니다.',
+        'Check the level and time. Hold for 0–120 minutes.',
+      ),
       windSpeed: t(
         '맞바람·뒷바람은 몸 기준 0~12.5 m/s로 입력하세요. 예시 · 초속 6m 맞바람',
         'Give a headwind or tailwind relative to the body, from 0 to 12.5 m/s. Try “6 m/s headwind”.',
@@ -1327,6 +1355,22 @@
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
+      if (!useDemo && S.ResponseLanguage.matches(text)) {
+        if (updateTimer) compute(false, true);
+        let request;
+        try {
+          request = S.ResponseLanguage.prepare(text, st.result.current, {
+            history: st.assumed,
+            append,
+            from: st.minute,
+            animate,
+          });
+        } catch (error) {
+          return message(errorText(error.message, st.l));
+        }
+        message('');
+        return panels.open('fork', request);
+      }
       const rhythm = useDemo ? null : S.RhythmLanguage.request(text);
       if (rhythm) {
         if (updateTimer) compute(false, true);
@@ -1857,6 +1901,8 @@
       tick,
       key,
       source,
+      conditional = false,
+      basis = false,
       climate = false,
       animateRun = false,
       mealPair = false,
@@ -1870,6 +1916,7 @@
       remember();
       Object.assign(st, {
         referencePerson: null,
+        start: basis ? preview.before.start : st.start,
         pinned: clone(preview.before.events),
         events: clone(preview.after.events),
         assumed: clone(preview.assumptions),
@@ -1904,27 +1951,32 @@
       toast(
         st.l.at(st.start, preview.at) +
           ' · ' +
-          (forecast
-            ? t('발행 당시의 예측선을 고정했습니다.', 'Forecast at the fork pinned.')
-            : composition
-              ? t(
-                  '왼쪽은 선택한 행동, 오른쪽은 전체 일정입니다. 전신 수치는 별도로 계산합니다.',
-                  'Selected actions left, full schedule right. Body values are simulated separately.',
-                )
-              : walking
+          (conditional
+            ? t(
+                '첫 조건 충족 · A 원래 일정, B 조건에 따라 정한 일정',
+                'First match · A original, B resolved actions',
+              )
+            : forecast
+              ? t('발행 당시의 예측선을 고정했습니다.', 'Forecast at the fork pinned.')
+              : composition
                 ? t(
-                    '걷기 A와 B를 적용했습니다. 전신 심박은 별도로 계산합니다.',
-                    'Walks A and B applied. Body pulse is calculated separately.',
+                    '왼쪽은 선택한 행동, 오른쪽은 전체 일정입니다. 전신 수치는 별도로 계산합니다.',
+                    'Selected actions left, full schedule right. Body values are simulated separately.',
                   )
-                : mealPair
+                : walking
                   ? t(
-                      '식사 비교 A와 B를 적용했습니다. 센서 학습 결과는 제외합니다.',
-                      'Applied meal schedules A and B. Sensor weights stay local.',
+                      '걷기 A와 B를 적용했습니다. 전신 심박은 별도로 계산합니다.',
+                      'Walks A and B applied. Body pulse is calculated separately.',
                     )
-                  : t(
-                      'A 이전 일정 · B 바꾼 일정. 실행 취소로 되돌릴 수 있습니다.',
-                      'A original · B edited. Use Undo to restore.',
-                    )),
+                  : mealPair
+                    ? t(
+                        '식사 비교 A와 B를 적용했습니다. 센서 학습 결과는 제외합니다.',
+                        'Applied meal schedules A and B. Sensor weights stay local.',
+                      )
+                    : t(
+                        'A 이전 일정 · B 바꾼 일정. 실행 취소로 되돌릴 수 있습니다.',
+                        'A original · B edited. Use Undo to restore.',
+                      )),
       );
     }
     function applyPathway(patch, compare) {

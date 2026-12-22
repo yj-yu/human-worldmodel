@@ -513,7 +513,7 @@
                 ${btn('model', t('기기 내 언어 모델', 'On-device language model'), icon('ai', 15) + `<span id="w-model-chip"></span>`, 'w-text-button')}
               </div>
               <div class="w-composer">
-                <textarea id="w-prompt" autocomplete="off" spellcheck="false" rows="3" maxlength="${S.ScenarioPrompt.MAX_LENGTH}" placeholder="${t('커피를 한 잔 마시고 30분 뛰면 어떻게 될까?', 'What if I have coffee and run for 30 minutes?')}"></textarea>
+                <textarea id="w-prompt" autocomplete="off" spellcheck="false" rows="3" maxlength="${S.ScenarioPrompt.MAX_LENGTH}" placeholder="${t('물 400mL 마시고 방광이 200mL 차면 소변', 'Drink 400 mL of water. When bladder reaches 200 mL, void.')}"></textarea>
                 <div class="w-compose-row">
                   ${tool('dictate', t('기기에서 음성으로 입력', 'On-device dictation'), 'microphone')}
                   <label class="w-append"><input type="checkbox" id="w-append">${t('이어서 추가', 'Append')}</label>
@@ -624,7 +624,7 @@
           ${S.WorldSequence.transport(t)}
         </div>
         <div class="w-track" id="w-track"></div>
-        <div class="w-jump">${btn('rollout-lab', t('2시간 예측 · 혈당과 심박 (P)', 'Two-hour glucose and pulse forecast (P)'), icon('chart', 17) + '<span>' + t('2시간 예측', '2 h forecast') + '</span>', 'wf-open w-roll-open', 'aria-keyshortcuts="P" aria-haspopup="dialog"')}${btn('fork', t('여기서 비교 · Y', 'Branch here · Y'), icon('fork', 17) + '<span>' + t('여기서 비교', 'Branch here') + '</span>', 'wf-open', 'aria-keyshortcuts="Y" aria-haspopup="dialog"')}${tool('previous', t('10분 전', 'Back 10 min'), 'back')}${tool('next', t('10분 후', 'Forward 10 min'), 'forward')}${tool('time', t('시작 시각 설정', 'Start time'), 'clock')}</div>
+        <div class="w-jump">${btn('rollout-lab', t('2시간 예측 · 혈당과 심박 (P)', 'Two-hour glucose and pulse forecast (P)'), icon('chart', 17) + '<span>' + t('2시간 예측', '2 h forecast') + '</span>', 'wf-open w-roll-open', 'aria-keyshortcuts="P" aria-haspopup="dialog"')}${btn('fork', t('여기서 비교 · 상태 조건 설정 (Y)', 'Branch here · Set an action condition (Y)'), icon('fork', 17) + '<span>' + t('여기서 비교', 'Branch here') + '</span>', 'wf-open', 'aria-keyshortcuts="Y" aria-haspopup="dialog"')}${tool('previous', t('10분 전', 'Back 10 min'), 'back')}${tool('next', t('10분 후', 'Forward 10 min'), 'forward')}${tool('time', t('시작 시각 설정', 'Start time'), 'clock')}</div>
       </section>
       <nav class="w-mobile-tabs" aria-label="${t('작업 도구', 'Controls')}">${inputTab}${environmentTab}${layersTab}${resultsTab}${tool('fold', t('패널 크기 전환', 'Resize panel'), 'up')}</nav>
       <footer class="w-foot">
