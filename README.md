@@ -2,9 +2,11 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
-**[집에서 생활하기](https://yj-yu.github.io/human-worldmodel/#world/home)** · [이동](docs/68-home.md#조작) · [집 지도](docs/68-home.md#지도로-목적지-고르기) · [앉기와 일어서기](docs/68-home.md#소파에서-앉고-일어서기) · [몸 상태로 시간 정하기](docs/68-home.md#몸-상태로-시간-정하기) · [세면대에서 손 씻기](docs/68-home.md#세면대에서-손-씻기) · [문장으로 집 설정하기](docs/68-home.md#문장으로-집-설정하기) · [햇빛과 창 방향](docs/68-home.md#햇빛과-창-방향-바꾸기) · [비 오는 저녁으로 바꾸기](docs/68-home.md#창밖-날씨와-유리-반사) · [생활 소리 켜기](docs/68-home.md#발소리와-빗소리-듣기) · [식사와 휴식 2시간 비교](docs/68-home.md#행동-하나를-휴식으로-바꿔-보기)
+**[집에서 생활하기](https://yj-yu.github.io/human-worldmodel/#world/home)** · [스스로 생활](docs/68-home.md#스스로-생활하기) · [이동](docs/68-home.md#조작) · [집 지도](docs/68-home.md#지도로-목적지-고르기) · [앉기와 일어서기](docs/68-home.md#소파에서-앉고-일어서기) · [몸 상태로 시간 정하기](docs/68-home.md#몸-상태로-시간-정하기) · [세면대에서 손 씻기](docs/68-home.md#세면대에서-손-씻기) · [문장으로 집 설정하기](docs/68-home.md#문장으로-집-설정하기) · [햇빛과 창 방향](docs/68-home.md#햇빛과-창-방향-바꾸기) · [비 오는 저녁으로 바꾸기](docs/68-home.md#창밖-날씨와-유리-반사) · [생활 소리 켜기](docs/68-home.md#발소리와-빗소리-듣기) · [식사와 휴식 2시간 비교](docs/68-home.md#행동-하나를-휴식으로-바꿔-보기)
 
 **“비 오는 저녁 8시 반, 실내 25도, 습도 65%, 조명 켜고 김밥 한 줄 먹고 한 시간 뒤 소변”**을 넣어 보세요. 적용 전에 바뀔 환경을 미리 보고, **대신 쉬면 어떻게 될까?**를 펼쳐 식사를 했을 때와 같은 시간 쉬었을 때를 비교할 수 있습니다.
+
+**“한 시간 알아서 생활해”**를 입력하면 캐릭터가 매번 몸과 방의 상태를 다시 계산해 한 가지 행동을 고릅니다. **시간 → 스스로 생활**에서 게임 목표를 바꾸고, 시각별 예측과 선택하지 않은 행동도 비교해 보세요. [선택 기준과 학습 계획](docs/35-training-plan.md#집에서의-행동-선택)
 
 거실에서 WASD나 휴대폰 조이스틱으로 걷고, 가구를 누르거나 **“물 한 잔 마시고 침대에서 25분 쉬고 배뇨”**를 입력하세요. `C`로 캐릭터를 따라가고 `V`로 집 전체를 볼 수 있습니다. 목적지로 이동 중에 `Z`를 누르면 [전신과 발밑을 보며 걷는 자세](docs/68-home.md#걷는-자세를-멈춰-보기)를 살펴볼 수 있습니다. `P`나 시계 옆 ▶를 누르면 [가만히 있어도 시간이 흐릅니다](docs/68-home.md#대기-중에도-시간-보내기). `O`를 누르면 [집에서 몸속 보기](docs/68-home.md#집에서-몸속-보기)가 열립니다. 식사 중에 위와 장에 남은 탄수화물, 운동 중에 심박출량, 화장실에서 배뇨 전후의 모의 수치를 볼 수 있습니다. [식사 도중 멈춰 보려면](docs/68-home.md#직접-시간을-움직이기) 스페이스바를 누른 뒤 막대를 움직이고 **여기까지만 적용**을 누르세요. [침대에서 잠자기](docs/68-home.md#침실에서-밤-보내기)를 고르면 밤이 지나며 수면 압력이 달라집니다. 시계의 [습도와 바람](docs/68-home.md#습도와-바람을-바꿔-운동-비교하기)에서 실내 자전거를 탈 때 증발로 내보낼 수 있는 열을 비교해 보세요. **집 저장**을 눌러 파일을 받아 두면 나중에 **집 파일 열기**로 이어 할 수 있습니다.
 

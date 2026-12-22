@@ -139,7 +139,7 @@
  ${S.HomeInside.markup(t)}
  ${S.HomeChairLens.markup(t, btn)}
  <div id="hm-motion" class="hm-glass" hidden>
- <div class="hm-caption"><small id="hm-during"></small><span id="hm-going"></span>
+ <div class="hm-caption"><small id="hm-live-note" hidden></small><small id="hm-during"></small><span id="hm-going"></span>
  ${btn('chair-open', t('앉기와 일어서기 확대', 'Inspect sitting and rising'), icon('pulse', 15) + t('동작 보기', 'Motion'), '', 'hidden aria-controls="hm-chair"')}</div>
  ${btn('freeze', t('일시 정지', 'Pause'), icon('pause', 18), '', 'id="hm-freeze" hidden')}
  ${btn('stop', t('중지', 'Stop'), icon('close', 16) + '<span id="hm-stop">' + t('중지', 'Stop') + '</span>', '', 'id="hm-cancel"')}
@@ -350,6 +350,7 @@
         : `<button type="submit" class="hm-go">${icon(iconAt[id] || 'clock', 17)}${label}</button>`;
     return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'meal' ? t('식사', 'Meal') : k === 'rest' ? t('휴식', 'Rest') : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
  ${id === 'wait' ? action('watch', t('몸과 집의 상태로 시간 정하기', 'Wait for a body or room signal'), 'pulse', 'hm-secondary hm-watch') : ''}
+ ${id === 'wait' ? action('live', t('스스로 생활 · 게임 목표 설정', 'Autoplay · game targets'), 'flag', 'hm-secondary hm-live') : ''}
  ${id === 'table' && kind === 'meal' ? leftovers(day, l, true) : ''}
  <form id="hm-use" data-kind="${kind}">${content}<div id="hm-preview"></div>${manual(t)}${finish}</form>`;
   }
@@ -685,6 +686,7 @@
  <p>${t('“물 400mL 마시고 방광이 200mL 차면 소변 보고 손 씻기”처럼 몸 상태로 시각을 정할 수 있습니다. 시간 버튼을 눌러 기준과 목적지를 직접 골라도 됩니다.', 'Try “Drink 400 mL of water, when bladder reaches 200 mL then void and wash hands”. The Wait button also lets you choose a threshold and destination.')}</p>
  <p>${t('실행 전에 “대신 쉬면 어떻게 될까?”를 펼치면 한 가지 행동만 휴식으로 바꿔 다음 두 시간을 비교합니다. 이동 시간은 제외합니다.', 'Before starting, open “What if I rest instead?” to compare two hours with a single action replaced by rest. Travel time is excluded.')}</p>
  <p>${t('행동 중 스페이스바나 일시 정지를 누르면 막대와 ±1분 버튼으로 시간을 조절할 수 있습니다. 여기까지만 적용을 누르면 지난 분량만 남고 남은 동선이 취소됩니다. 기록에서 장소별 행동을 다시 볼 수 있습니다.', 'Pause with Space or the pause button. Drag the timeline or step one minute at a time. Keep up to here saves whole minutes and cancels the remaining route. Replay completed visits in the activity log.')}</p>
+ <p>${t('“한 시간 알아서 생활해” 또는 시간 → 스스로 생활에서 게임 목표를 조절해 보세요. 움직일 때마다 여러 행동을 비교하고 하나씩 고릅니다.', 'Try “autoplay for an hour” or Wait → Autoplay. Edit the game targets and see the alternatives behind each choice.')}</p>
  <p>${t('기본은 행동할 때만 시간이 흐릅니다. 시계 옆 재생 버튼이나 P로 가만히 있을 때도 시간을 보냅니다. 시계에서 속도를 정합니다. 1.25 m/s로 걸은 거리 75 m마다 걷기 1분을 더합니다. 짧은 거리는 누적됩니다.', 'Time follows actions by default. Play beside the clock or P also advances time at rest. Set the speed in the clock. At 1.25 m/s each 75 m travelled adds one minute of walking. Shorter trips accumulate.')}</p>
  <p>${t('24시간 동안 조건 16개까지 가능합니다. 기본 실내 온도는 22°C입니다. 수치, 소변 성분, 움직임은 연구용 가정입니다.', 'Up to 16 events over 24 hours. Default temperature is 22°C. Readings, urine and movement are simulated research assumptions.')}</p>
  ${btn('places', t('목적지 고르기', 'Choose destination'), '', 'hm-go')}`;
@@ -703,6 +705,7 @@
     placeName,
     form,
     manual,
+    field,
     vitals,
     places,
     journal,

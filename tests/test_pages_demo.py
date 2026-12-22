@@ -10950,6 +10950,107 @@ def test_home_wash_visit_is_timed_and_keeps_tap_water_out_of_the_body(staged_pag
     assert not errors
 
 
+def test_autoplay_home_uses_actual_steps_and_exports_counterfactuals_offline(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 360, "height": 760})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", requests.append)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def choose():
+        return page.get_attribute("#hm-pick [data-job]", "data-job")
+
+    def at(t, n):
+        page.wait_for_selector(
+            f'#hm-root[data-minute="{t}"][data-actions="{n}"][data-living=false][data-busy=false]'
+        )
+
+    page.fill("#hm-input", "실내 32도, 한 시간 알아서 생활해")
+    page.press("#hm-input", "Enter")
+    assert choose() == "table"
+    assert page.input_value("#hm-goal-minutes") == "60"
+    page.click("#hm-goals summary")
+    page.select_option("#hm-goal-food", "pie")
+    assert "초코파이" in page.inner_text("#hm-pick .hm-living-choice")
+    assert "수분 함량" in page.inner_text("#hm-pick .hm-living-choice")
+    page.select_option("#hm-goal-food", "leftovers")
+    assert choose() != "table"
+    page.select_option("#hm-goal-food", "all")
+    page.fill("#hm-goal-carbs", "0")
+    assert choose() != "table"
+    page.fill("#hm-goal-energy", "-1")
+    assert page.is_disabled("[data-hm=live-run]")
+    assert not page.locator("#hm-pick [data-job]").count()
+    page.fill("#hm-goal-energy", "0")
+    page.click(".hm-reasons > summary")
+    page.locator(".hm-alternative summary").first.click()
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    press("back")
+    at(0, 0)
+    assert page.inner_text("#hm-deg") == "22°C"
+
+    press("wait")
+    press("live")
+    page.fill("#hm-goal-minutes", "15")
+    assert choose() == "table"
+    page.check("#hm-manual")
+    press("live-run")
+    page.wait_for_selector(
+        "#hm-root[data-living=true][data-stage=action][data-paused=true]"
+    )
+    assert "08:15" in page.inner_text("#hm-live-note")
+    press("stop")
+    at(0, 0)
+
+    page.fill("#hm-input", "15분 스스로 생활하기")
+    page.press("#hm-input", "Enter")
+    assert choose() == "table"
+    press("live-run")
+    page.wait_for_selector("#hm-lived", timeout=45000)
+    at(15, 2)
+    assert page.locator("#hm-lived .hm-decision").count() == 2
+    assert "08:10" in page.inner_text("#hm-lived")
+    with page.expect_download() as saved:
+        press("live-save")
+    rows = list(csv.DictReader(io.StringIO(saved.value.path().read_text())))
+    chosen = [x for x in rows if x["chosen"] == "1"]
+    assert [x["station"] for x in chosen] == ["table", "bike"]
+    assert [x["simulated_end_minute"] for x in chosen] == ["10", "15"]
+    assert chosen[0]["simulated_end_net_water_ml"] == chosen[1]["now_net_water_ml"]
+    assert (
+        chosen[0]["predicted_net_water_ml"] != chosen[0]["simulated_end_net_water_ml"]
+    )
+    assert all(x["simulated_end_minute"] == "" for x in rows if x["chosen"] == "0")
+    for i, best in enumerate(chosen, 1):
+        options = [x for x in rows if x["decision"] == str(i)]
+        assert len(options) > 1 and best["rank"] == "1"
+        assert all(x["horizon_minute"] == best["horizon_minute"] for x in options)
+        assert all(float(x["score"]) >= float(best["score"]) for x in options)
+    press("live-journal")
+    press("live-log")
+    page.locator("#hm-lived .hm-decision > summary").first.click()
+    page.locator("#hm-lived .hm-reasons > summary").first.click()
+    page.locator("#hm-lived .hm-alternative > summary").first.click()
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    press("back")
+    press("undo")
+    at(10, 1)
+    press("journal")
+    assert not page.locator("[data-hm=live-log]").count()
+    assert not requests and not errors
+
+
 def test_home_route_waits_for_the_body_and_exports_only_observed_minutes(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

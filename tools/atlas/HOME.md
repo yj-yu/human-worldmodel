@@ -204,6 +204,30 @@ For meal, cycle and sleep contrasts, the separate [population observer](../evide
 
 The learned outputs carry the identifier of the packaged model and a nominal 90% model radius. The export leaves unobserved minutes blank between sensor estimates. Dose checks apply to the complete intake and to totals starting in a shared bin. A violation suppresses both sensor paths. Neither the predicted values nor the alternative schedule enter the saved home file. These are synthetic sensitivity checks. The Brno and Duke diary evaluations do not validate effects of decisions, urinary outcomes or individual prognosis.
 
+## Autoplay
+
+`hwm_home_living.js` implements a deterministic receding-horizon game policy. The browser enumerates reachable first actions and scores the result of each followed by quiet rest up to a common boundary of min(current minute + 30, 1440). The lookahead can extend beyond the time the player has delegated. The current day, climate and path geometry feed each simulation. Only the chosen first action is dispatched. A fresh solve follows its completion. A change in arrival minute causes a replan. Cancelling never commits a hypothetical future. Consecutive quiet periods are checked at 15-minute intervals and combined for one continuous rest animation.
+
+A candidate walks on the apartment graph. The path to a new meal includes the fridge and the tray approach. Walking crosses into the solver at the same 75 m boundary as direct control. A new serving can be half or all of one menu portion. It must fit the remaining carbohydrate target with a 3 g allowance. A plate in progress uses at most 15 of its remaining minutes at the original rate. New servings and water have 20-minute repeat limits. Voiding has a 10-minute repeat limit. The window cannot be selected twice in a row. A full event list, the 24-hour boundary or incompatible ongoing intake can exclude a candidate. Long unrepresentable exposures stop the run.
+
+The cost is a sum of arbitrary game terms. All quantities in the six body, intake and room measures are sampled at the forecast boundary. Positive part means max(0, x). Lower scores win with stable enumeration order for ties.
+
+| Input | Cost |
+| --- | --- |
+| Active kcal since two hours before controller start, limited by available history | Positive part of target minus activity, divided by 46 |
+| Carbohydrate swallowed in the same interval, g | Positive part of target minus intake, divided by 25 |
+| Net change in fluid since day start, mL | Positive part of absolute target error minus 45, divided by 145 |
+| Bladder mL, indoor CO₂ ppm and sleep pressure % | Positive excess above each cap, divided by 65, 56 and 6 respectively |
+| Station and path | 0.069 for resting in place, 0.009 per metre travelled, 0.074 per non-rest action |
+| Wash after void | 1.5 for any alternative to washing when the last non-walk visit was a void |
+| Window | 0.00065 times the opening percentage |
+
+The reason label highlights the largest reduction in a game term compared with standing in place. No training, health classification, hunger or thirst inference is involved. The optional language pack never chooses an action for this controller. An explicit command only opens a review.
+
+The choices CSV groups alternatives by `decision`, since a window slide may finish on the same minute as the next choice. `now_` is available at selection, `predicted_` follows that candidate then rest to `horizon_minute`, and `simulated_end_` is populated only for the chosen action at its own end. The latter may be much earlier or later than the comparison time. All values are synthetic. Later choices are excluded from each earlier forecast. The file omits prompt text, names and real-world dates. Downloaded files stay under the player's control. The in-tab decision log is excluded from the portable home checkpoint.
+
+Run `node tools/atlas/check_home_living.cjs` for a seeded consistency check. It samples profiles, recent intake, environment, starting locations and game targets. Each choice must be feasible, all comparisons finite, time bounded and the restored body trace identical. A local run with seed 203066 covered 120 sessions, 1,027 decisions, 13,448 candidates and all 14 menu items. These are coverage counts. See [the training plan](../../docs/35-training-plan.md#집에서의-행동-선택) for the limits of using these logs as labels.
+
 ## Body-dependent routes
 
 `hwm_home_response.js` sends a gate through the same minute observer as the whole-body panel. Among other inputs, the home route can use sleep pressure (% Process S model scale) and caffeine concentration (mg/L). Neither is a measurement of sleepiness. For a wait, the observer starts after all prefix jobs and accepts only one metric at each integer minute. Hold `h` requires `h + 1` consecutive observations. Only the first qualifying time counts. There is one gate per route.

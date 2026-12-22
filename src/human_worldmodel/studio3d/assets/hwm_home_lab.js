@@ -123,6 +123,8 @@
         journal: t('몸 상태와 활동 기록', 'Body and activity'),
         body: t('전신에서 이어 보기', 'Continue in body view'),
         wait: t('시간 보내기', 'Pass time'),
+        living: t('스스로 생활', 'Autoplay'),
+        lived: t('스스로 생활 기록', 'Autoplay log'),
         plan: t('입력한 동선', 'Your route'),
         room: t('환경 미리 보기', 'Room preview'),
         open: t('저장한 집 확인', 'Review saved day'),
@@ -140,6 +142,11 @@
     }
     function error(e) {
       const messages = {
+        homeGoal: t('스스로 생활은 5~180분까지 가능합니다.', 'Autoplay runs for 5 to 180 minutes.'),
+        homeAutoSyntax: t(
+          '“한 시간 알아서 생활해”처럼 시간과 모드만 적어 주세요.',
+          'Use a duration and mode, such as “autoplay for one hour”.',
+        ),
         homeLeftover: t(
           '식탁에 해당하는 음식이 남아 있지 않습니다. 기록에서 남은 음식을 확인하세요.',
           'No matching meal is left. Check the log for available plates.',
@@ -317,6 +324,17 @@
         sweat: d.person.thermalSweat ? 'heat' : 'standard',
         busy: String(busyNow()),
       });
+      const note = $('live-note');
+      note.hidden = !living?.next;
+      scope.dataset.living = String(!note.hidden);
+      if (!note.hidden)
+        note.textContent =
+          t('스스로', 'Auto') +
+          ' · ' +
+          cards.title(living.next.reason, t) +
+          ' · ' +
+          l.at(day.start, living.plan.end) +
+          t('까지', ' end');
       scope.querySelector('[data-hm="undo"]').disabled = !undo.length || busyNow();
       for (const b of $('dock').querySelectorAll('button,input')) b.disabled = busyNow();
       $('flow').disabled = busyNow();
@@ -350,6 +368,7 @@
       }
       open = '';
       proposed = [];
+      proposedGame = null;
       if (focus) scene.wake();
       flow.gap();
     }
@@ -509,6 +528,7 @@
                 const earlier = H.until(day, row, elapsed);
                 scene.cancel();
                 route = [];
+                living = null;
                 finish(earlier);
                 scene.wake();
               };
@@ -572,6 +592,7 @@
       if (row?.place) transport(H.through(day, index), row);
     }
     function stop() {
+      living = null;
       revision++;
       busy = animating = false;
       pendingOpening = null;
@@ -606,6 +627,8 @@
       const carrying = !!route[0]?.tray;
       if (!scene.go(id, point, carrying ? S.HomeTray.approach : null)) {
         route = [];
+        living = null;
+        status('');
         refresh();
         return error(new RangeError('distance'));
       }
@@ -650,6 +673,7 @@
         trial = id === 'wait' ? H.wait(day, input.duration) : H.use(day, player.p, id, input);
       } catch (e) {
         route = [];
+        living = null;
         status('');
         refresh();
         return error(e);
@@ -672,6 +696,7 @@
           status('');
           refresh();
           if (route.length) return followRoute();
+          if (living) return chosen();
           if (gate && result.at < trial.at)
             return report(
               id === 'wait'
@@ -701,6 +726,12 @@
     function arrive(id) {
       if (route.length) {
         const item = route.shift();
+        // Reconsider if a real stride crossed a minute boundary that the
+        // geometric path did not, before committing a timed activity.
+        if (living && !item.pickup && living.next.best.end !== day.at + S.HomeResponse.duration(item)) {
+          status('');
+          return choose();
+        }
         if (item.input?.kind === 'window') {
           pendingOpening = item.input.opening;
           busy = true;
@@ -978,7 +1009,12 @@
     function menu(id) {
       if (busyNow()) return;
       if (id === 'help') return show(id, B.help(l, scene.flat));
-      if (id === 'journal') show(id, B.journal(day, l));
+      if (id === 'journal') {
+        const summary = hasLog()
+          ? B.action('live-log', t('스스로 생활 기록', 'Autoplay log'), 'flag', 'hm-secondary')
+          : '';
+        show(id, summary + B.journal(day, l));
+      }
       if (id === 'places') locations();
       if (id === 'time') {
         show(id, B.setup(day, st, lights, flow.rate, sky, sound, sun));
@@ -1045,6 +1081,95 @@
           ' · CO₂ ' +
           airPanel.ppm(S.HomeAir.read(day).ppm),
       );
+    }
+    // A decision owns only a preview. Dispatch one ordinary visit through
+    // the same walk, placement, animation, cancellation and undo path.
+    const game = S.HomeLiving,
+      cards = S.HomeLivingView;
+    let living = null,
+      latest = cached?.latest ?? null,
+      proposedGame = null;
+    function hasLog() {
+      return latest && day.log[latest.day.log.length - 1] === latest.day.log.at(-1);
+    }
+    function showLog() {
+      show('lived', cards.summary(latest, latest.day, l));
+      cards.mountLog(content,latest,l);
+    }
+    function reviewGame(values = {}, setup = null) {
+      const previewDay = setup?.day ?? day;
+      const plan = game.start(previewDay, { minutes: Math.min(60, 1440 - previewDay.at), ...values });
+      show('living', (setup ? B.roomPreview(setup, { day, lights, sky }, l) : '') + cards.editor(plan, l));
+      if (setup) {
+        roomDraft = setup;
+        scene.redraw();
+      }
+      previewGame();
+    }
+    function previewGame() {
+      const form = $('living');
+      if (!form) return;
+      proposedGame = null;
+      $('error').hidden = true;
+      const output = $('pick');
+      const button = form.querySelector('[type=submit]');
+      button.disabled = true;
+      output.replaceChildren();
+      if (!form.checkValidity()) {
+        output.textContent = t(
+          '목표를 표시된 범위 안에서 정수로 입력하세요.',
+          'Enter whole numbers within the target ranges.',
+        );
+        return;
+      }
+      try {
+        const previewDay = roomDraft?.day ?? day;
+        const plan = game.start(previewDay, cards.options($));
+        const decision = game.decide(previewDay, player.p, plan);
+        output.innerHTML = cards.forecast(decision, previewDay, l);
+        proposedGame = { plan, decision };
+        button.disabled = false;
+      } catch (err) {
+        error(err);
+      }
+    }
+    function startGame() {
+      if (open !== 'living' || busyNow() || !proposedGame) return;
+      const { plan, decision } = proposedGame;
+      flow.stop();
+      if (roomDraft) applyRoom(roomDraft);
+      living = { plan, steps: [], hold: $('manual').checked, next: null };
+      $('input').value = '';
+      close();
+      choose(decision);
+    }
+    function choose(first) {
+      const { plan, steps, hold } = living;
+      try {
+        const decision = first || game.decide(day, player.p, plan, steps.at(-1)?.best);
+        if (!decision) {
+          if (steps.length) latest = { ...living, day };
+          living = null;
+          refresh();
+          if (steps.length) showLog();
+          return;
+        }
+        living.next = decision;
+        route = [{ ...decision.best.job, hold }];
+        refresh();
+        followRoute();
+      } catch (e) {
+        living = null;
+        route = [];
+        status('');
+        refresh();
+        error(e);
+      }
+    }
+    function chosen() {
+      living.steps.push(living.next);
+      living.next = null;
+      choose();
     }
     function reviewCondition({ condition, setup, suggested }, choose = false) {
       const G = S.HomeResponseView;
@@ -1153,6 +1278,7 @@
           $('input').value = '';
           return request(result.id);
         }
+        if (result.living) return reviewGame(result.living, result.setup);
         if (result.condition) return reviewCondition(result);
         present(result);
       } catch (e) {
@@ -1236,6 +1362,7 @@
           e.target.setAttribute('aria-valuetext', label);
           return;
         }
+        if (e.target.id.startsWith('hm-goal-')) return previewGame();
         if (e.target.closest('#hm-vent')) {
           if (open === 'time') showHeat();
           else airPanel.update($, day, t);
@@ -1254,6 +1381,7 @@
       (e) => {
         e.preventDefault();
         try {
+          if (e.target.id === 'hm-living') return startGame();
           if (e.target.id === 'hm-dock') read($('input').value);
           if (e.target.id === 'hm-use') execute(selected, inputValue(), $('manual').checked);
           if (e.target.id === 'hm-window-form') {
@@ -1339,6 +1467,10 @@
             $('manual').checked = manual;
             return;
           }
+          if (k === 'live') return reviewGame();
+          if (k === 'live-journal') return menu('journal');
+          if (k === 'live-log' && hasLog()) return showLog();
+          if (k === 'live-save' && hasLog()) return a.save(cards.csv(latest), 'home-choices.csv');
           if (k === 'watch') {
             const G = S.HomeResponse;
             const condition = G.evaluate(G.prepare(day, [], []), {
@@ -1465,6 +1597,7 @@
           applyRoom({ day: next, lights, sky });
           refresh();
           if (route.length) followRoute();
+          else if (living) chosen();
           else
             report(
               t('거실 창', 'Window') +
@@ -1512,7 +1645,11 @@
         P.stop(player);
         revision++;
         incoming = null;
-        a.remember({ day, player, undo, lights, sky, sun, from: JSON.stringify(S.Dynamics.personOf(st.person)) });
+        a.remember({
+          day, player, undo, lights, sky, sun,
+          latest: hasLog() ? latest : null,
+          from: JSON.stringify(S.Dynamics.personOf(st.person)),
+        });
       },
     };
   }

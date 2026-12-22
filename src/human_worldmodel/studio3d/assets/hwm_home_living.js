@@ -1,0 +1,229 @@
+/* An optional game controller. Simulate each reachable first action, then
+ * compare at a common future minute. No predicted state becomes history.
+ * Targets and weights describe the game, never nutritional or medical goals. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    H = S.HomeDay,
+    M = S.HomeMap;
+  // Initial value, minimum and maximum. Targets for activity and food count
+  // recent history so a restart cannot silently forget a just-finished meal.
+  const fields = Object.freeze({
+    minutes: [60, 5, 180],
+    energy: [50, 0, 120],
+    carbs: [25, 0, 60],
+    retained: [80, 0, 250],
+    bladder: [220, 100, 500],
+    roomCO2: [500, 450, 1000],
+    pressure: [60, 25, 90],
+  });
+  const positive = (n) => Math.max(n, 0);
+  function start(day, options = {}) {
+    const goal = {};
+    for (const [k, [base, lo, hi]] of Object.entries(fields)) {
+      const v = options[k] === undefined ? base : options[k];
+      if (!Number.isInteger(v) || v < lo || v > hi) throw new RangeError('homeGoal');
+      goal[k] = v;
+    }
+    if (day.at + goal.minutes > 1440) throw new RangeError('time');
+    const food = options.food === undefined ? 'all' : options.food;
+    if (!['all', 'leftovers', ...S.Foods.labels].includes(food)) throw new RangeError('food');
+    return { goal, food, start: day.at, end: day.at + goal.minutes, since: Math.max(0, day.at - 120) };
+  }
+  // Count only the swallowed part of a meal intersecting the interval.
+  // A plate offered, a future event or an interruption is not a second dose.
+  function intake(day, since) {
+    let grams = 0;
+    for (const e of day.events) {
+      if (e.kind !== 'meal' || e.at >= day.at) continue;
+      const n = e.duration || 1;
+      const overlap = Math.min(day.at, e.at + n) - Math.max(since, e.at);
+      grams += (e.amount * positive(overlap)) / n;
+    }
+    return grams;
+  }
+  function state(day, plan) {
+    const value = (key) => H.value(day, key);
+    return {
+      energy: value('energy') - H.value(day, 'energy', plan.since),
+      carbs: intake(day, plan.since),
+      retained: value('retained'),
+      bladder: value('bladder'),
+      roomCO2: value('roomCO2'),
+      pressure: value('pressure'),
+    };
+  }
+  // All losses are dimensionless. A small deadband discourages chasing
+  // fluctuations in the relative fluid stock. The other limits are one-sided.
+  function losses(v, goal) {
+    return {
+      energy: positive(goal.energy - v.energy) / 46,
+      carbs: positive(goal.carbs - v.carbs) / 25,
+      retained: positive(Math.abs(v.retained - goal.retained) - 45) / 145,
+      bladder: positive(v.bladder - goal.bladder) / 65,
+      roomCO2: positive(v.roomCO2 - goal.roomCO2) / 56,
+      pressure: positive(v.pressure - goal.pressure) / 6,
+    };
+  }
+  function candidates(day, plan, now, previous) {
+    const remaining = plan.end - day.at;
+    const options = [];
+    function add(id, kind, input, pickup) {
+      options.push({ id, input: { kind, ...input }, ...(pickup ? { pickup } : {}) });
+    }
+    add('wait', 'rest', { duration: Math.min(15, remaining) });
+    add('sofa', 'rest', { duration: Math.min(15, remaining) });
+    if (remaining >= 10) add('bed', 'asleep', { duration: Math.min(20, remaining) });
+    if (now.energy < plan.goal.energy) {
+      for (const [amount, duration] of [
+        [50, 5],
+        [75, 10],
+        [100, 15],
+      ]) {
+        if (duration <= remaining) add('bike', 'ergometer', { amount, duration });
+      }
+    }
+    const recent = (kind, span) =>
+      day.events.some((e) => e.kind === kind && e.at < day.at && e.at + (e.duration || 1) > day.at - span);
+    // Limit repetitive actions even when the virtual goal is unreachable.
+    if (!recent('water', 20) && !recent('coffee', 20)) {
+      for (const amount of [125, 250]) add('sink', 'water', { amount, duration: 2 });
+    }
+    const need = plan.goal.carbs - now.carbs;
+    if (need >= 1) {
+      const plates = H.leftovers(day);
+      for (const { at, source, left } of plates) {
+        const n = Math.min(
+          15,
+          left,
+          remaining,
+          Math.floor(((need + 0.01) * source.duration) / source.amount),
+        );
+        if (n >= 1) add('table', 'meal', H.resume(day, at, n));
+      }
+      // Try a whole or half serving from the same public menu used in
+      // the fridge. Carry all composition fields into the body solver.
+      if (!recent('meal', 20) && plan.food !== 'leftovers') {
+        const F = S.Foods;
+        for (const id of plan.food === 'all' ? F.labels : [plan.food]) {
+          for (const units of [1, 0.5]) {
+            const meal = F.meal([F.entry(id, units)]);
+            if (meal.amount <= need + 3 && meal.duration <= remaining) add('table', 'meal', meal, 'fridge');
+          }
+        }
+      }
+    }
+    if (!recent('void', 10)) add('toilet', 'void', { amount: 100 });
+    const last = day.log.findLast((row) => row.id !== 'walk');
+    if (last?.action?.kind === 'void') add('basin', 'wash', { amount: 2, duration: 1 });
+    // A window change itself has no duration. Require elapsed time before
+    // revisiting the sash so no choice can form a zero-time cycle.
+    if (remaining > 1 && previous?.job.id !== 'window') {
+      for (const opening of [0, 50, 100]) {
+        if (opening !== day.opening) add('window', 'window', { opening });
+      }
+    }
+    return options;
+  }
+  // Follow the same floor graph, including the tray approach. Crossing
+  // the 75 m boundary can change both the clock and the preferred action.
+  function visit(day, position, job) {
+    let p = position;
+    const move = (to) => {
+      const path = M.route(p, to);
+      if (!path) throw new RangeError('distance');
+      let metres = 0;
+      for (const q of path) {
+        metres += M.dist(p, q);
+        p = q;
+      }
+      day = H.walk(day, metres);
+    };
+    if (job.id === 'wait') {
+      day = H.wait(day, job.input.duration);
+    } else {
+      if (job.pickup) move(M.stations[job.pickup][0]);
+      move(job.pickup ? S.HomeTray.approach : M.stations[job.id][0]);
+      day = job.id === 'window' ? H.vent(day, job.input.opening) : H.use(day, p, job.id, job.input);
+    }
+    return { day, position: p };
+  }
+  function rank(day, position, plan, previous) {
+    if (day.at >= plan.end) return null;
+    const now = state(day, plan);
+    const horizon = Math.min(1440, day.at + 30);
+    const rows = [];
+    for (const job of candidates(day, plan, now, previous)) {
+      try {
+        const next = visit(day, position, job).day;
+        if (next.at > plan.end || next.at > horizon) continue;
+        const future = horizon === next.at ? next : H.wait(next, horizon - next.at);
+        const after = state(future, plan);
+        const cost = losses(after, plan.goal);
+        const metres = next.metres - day.metres;
+        const kind = job.input.kind;
+        // Prefer sitting on the sofa to standing still. A move should buy a
+        // measurable improvement. Wash after using the toilet if possible.
+        cost.comfort = job.id === 'wait' ? 0.069 : 0;
+        cost.hands =
+          job.id === 'basin'
+            ? 0
+            : day.log.findLast((row) => row.id !== 'walk')?.action?.kind === 'void'
+              ? 1.5
+              : 0;
+        cost.opening = next.opening * 0.00065;
+        cost.effort = metres * 0.009 + (kind === 'rest' ? 0 : 0.074);
+        const score = Object.values(cost).reduce((a, b) => a + b, 0);
+        rows.push({ job, end: next.at, metres, after, cost, score });
+      } catch (err) {
+        // Keep feasible options when an extra event would exhaust a log,
+        // the day is about to end or an approach is unavailable.
+        if (
+          !(
+            err instanceof RangeError &&
+            ['count', 'time', 'distance', 'sleepOverlap', 'overlap'].includes(err.message)
+          )
+        )
+          throw err;
+      }
+    }
+    rows.sort((a, b) => a.score - b.score);
+    const best = rows[0];
+    const base = rows.find((r) => r.job.id === 'wait');
+    if (!base) throw new RangeError('count');
+    const reason = Object.keys(best.cost)
+      .filter((k) => !['comfort', 'effort'].includes(k))
+      .sort((a, b) => base.cost[b] - best.cost[b] - (base.cost[a] - best.cost[a]))[0];
+    return {
+      at: day.at,
+      horizon,
+      now,
+      rows,
+      best,
+      base,
+      reason: best.job.input.kind === 'rest' ? 'comfort' : reason,
+    };
+  }
+  // Re-check quiet time in 15 min steps, merging adjacent identical rests.
+  // A single continuous rest gets one sit/stand cycle, even on a long run.
+  function decide(day, position, plan, previous) {
+    const choice = rank(day, position, plan, previous);
+    if (choice?.best.job.input.kind !== 'rest') return choice;
+    const { best } = choice;
+    while (best.end < plan.end) {
+      const trial = visit(day, position, best.job);
+      let follow;
+      try {
+        follow = rank(trial.day, trial.position, plan, best).best;
+      } catch (e) {
+        if (e.message === 'count') break;
+        throw e;
+      }
+      if (follow.job.id !== best.job.id) break;
+      best.job.input.duration += follow.job.input.duration;
+      best.end = follow.end;
+    }
+    return choice;
+  }
+  S.HomeLiving = Object.freeze({ fields, start, state, visit, decide });
+})(globalThis);

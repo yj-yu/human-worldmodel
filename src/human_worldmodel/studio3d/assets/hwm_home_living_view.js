@@ -1,0 +1,234 @@
+/* Every number on the decision card comes from one candidate, the same
+ * person's day and the same forecast minute as the other candidates. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    B = S.HomeView,
+    L = S.HomeLiving;
+  const keys = Object.keys(L.fields).slice(1);
+  const unit = { energy: 'kcal', carbs: 'g', retained: 'mL', bladder: 'mL', roomCO2: 'ppm', pressure: '%' };
+  const title = (k, t) =>
+    t(
+      ...{
+        energy: ['활동 에너지', 'Active energy'],
+        carbs: ['섭취 탄수화물', 'Carbs eaten'],
+        retained: ['수분 순변화', 'Net fluid change'],
+        bladder: ['방광', 'Bladder'],
+        roomCO2: ['실내 CO₂', 'Indoor CO₂'],
+        pressure: ['수면 압력', 'Sleep pressure'],
+        comfort: ['휴식', 'Rest'],
+        hands: ['손 씻기', 'Hand washing'],
+        opening: ['창 닫기', 'Close window'],
+      }[k],
+    );
+  // Partial recipes retain their unrounded source even when the ordinary
+  // food editor cannot reproduce an identical dose at the smaller weight.
+  function recipe(e) {
+    if (e.kind !== 'meal') return [];
+    const original = S.Dynamics.offered(e);
+    return original.items.map(({ id, grams }) => ({ id, grams: grams * (e.duration / original.duration) }));
+  }
+  function name(job, l) {
+    const { t } = l,
+      { id, input: e } = job;
+    const minutes = e.duration + t('분', ' min');
+    if (id === 'wait') return t('제자리 휴식', 'Rest here') + ' · ' + minutes;
+    if (id === 'window') return B.actionName(e, l);
+    if (id === 'sofa' || id === 'bed')
+      return (id === 'sofa' ? t('소파에서 쉬기', 'Rest on sofa') : t('잠자기', 'Sleep')) + ' · ' + minutes;
+    if (id === 'toilet') return t('화장실 가기', 'Use the toilet');
+    if (id === 'basin') return t('손 씻기', 'Wash hands');
+    if (id === 'sink') return t('물 마시기', 'Drink water') + ' · ' + e.amount + ' mL';
+    if (id === 'bike') return t('자전거', 'Bike') + ' ' + e.amount + ' W · ' + minutes;
+    const portions = recipe(e);
+    const food = portions.map((item) => t(...S.Foods.record(item.id).name)).join(' + ');
+    return (
+      (e.resumeAt === undefined ? '' : t('남은 ', 'Remaining ')) +
+      food +
+      ' · ' +
+      Number(portions.reduce((s, x) => s + x.grams, 0).toFixed(1)) +
+      ' g'
+    );
+  }
+  function editor(plan, l) {
+    const { t } = l;
+    function field(k) {
+      const [, lo, hi] = L.fields[k];
+      const cap = ['roomCO2', 'bladder', 'pressure'].includes(k);
+      const label =
+        k === 'minutes'
+          ? t('맡길 시간', 'Duration')
+          : title(k, t) + (cap ? ' ≤' : k === 'retained' ? '' : ' ≥');
+      return B.field('goal-' + k, label, plan.goal[k], lo, hi, unit[k] || t('분', 'min'));
+    }
+    return `<form id="hm-living">
+      <p>${t('행동이 끝날 때마다 가상 신체와 집의 상태로 다음 행동을 고릅니다.', 'After each action the character chooses again using the simulated body and room.')}</p>
+      ${field('minutes')}
+      <details id="hm-goals"><summary>${t('게임 목표 조절', 'Adjust game targets')}</summary>
+        <p>${t('활동과 탄수화물은 시작 전 2시간부터 누적합니다. 0으로 두면 자전거나 간식을 고르지 않습니다. 수분은 하루 시작 대비 변화량이며 목표에서 ±45 mL까지 허용합니다.', 'Energy and carbs count from two hours before the run. Set either to zero to skip cycling or snacks. Net fluid is relative to day start with ±45 mL tolerance.')}</p>
+        ${keys.map(field).join('')}
+        <label>${t('냉장고 후보', 'Fridge options')}<select id="hm-goal-food">
+          <option value="all">${t('전체 음식', 'All foods')}</option>
+          <option value="leftovers">${t('남은 접시만', 'Leftovers only')}</option>
+          ${S.Foods.labels.map((id) => `<option value="${id}">${t(...S.Foods.record(id).name)}</option>`).join('')}
+        </select></label>
+        <p>${t('새 음식은 ½인분이나 1인분으로 비교합니다. 먹던 접시는 별도로 남은 양 안에서 고릅니다.', 'Compare a half or full serving of a new food. Unfinished plates are also available up to their remaining amounts.')}</p>
+      </details>
+      <section id="hm-pick" aria-live="polite"></section>
+      ${B.manual(t, true)}
+      <button class="hm-go" type="submit" data-hm="live-run">${S.WorldView.icon('play', 16)}${t('스스로 생활 시작', 'Start autoplay')}</button>
+      <p class="hm-rules">${t('실험용 게임 규칙입니다. 훈련된 행동 모델이나 건강 권고로 해석할 수 없습니다. 중지하면 그때까지 완료한 활동만 남습니다.', 'Experimental game rules. This is not a trained behaviour model or health guidance. Stop to keep only completed actions.')}</p>
+    </form>`;
+  }
+  function options($) {
+    return {
+      food: $('goal-food').value,
+      ...Object.fromEntries(Object.keys(L.fields).map((k) => [k, $('goal-' + k).valueAsNumber])),
+    };
+  }
+  const val = (v, k) => Number(v[k].toFixed(k === 'carbs' || k === 'pressure' ? 1 : 0));
+  function readings(a, b, c, labels, highlight, l, result = false) {
+    const goal = (k) => (k === 'retained' ? '≈' : ['carbs', 'energy'].includes(k) ? '≥' : '≤');
+    return `<table class="hm-effects">
+      <thead><tr><th></th>${labels.map((c) => `<th scope="col">${c}</th>`).join('')}</tr></thead>
+      <tbody>${keys
+        .map(
+          (
+            k,
+          ) => `<tr ${highlight === k ? 'class="hm-reason"' : ''}><th scope="row">${title(k, l.t)} <small>${unit[k]}</small></th>
+        ${[a, b, c].map((v, i) => `<td>${result && i === 1 ? goal(k) : ''}${val(v, k)}</td>`).join('')}</tr>`,
+        )
+        .join('')}</tbody></table>`;
+  }
+  function missing(job, t) {
+    const items = recipe(job.input);
+    if (!items.some((x) => S.Foods.record(x.id).per100.moisture === null)) return '';
+    return `<p class="hm-rules">${t('수분 함량이 표시되지 않은 식품은 수분 계산에서 빠집니다.', 'Foods with unreported moisture contribute no water to the estimate.')}</p>`;
+  }
+  function forecast(c, day, l) {
+    const { t } = l,
+      { best, rows, base } = c;
+    const when = l.at(day.start, c.horizon);
+    return `<div class="hm-living-choice" data-job="${best.job.id}">
+      <div><b>${name(best.job, l)}</b><small>${title(c.reason, t)}</small></div>
+      <p>${when} · ${t('첫 행동 뒤 쉬는 경우의 예측', 'Forecast with rest after the first action')}</p>
+      ${readings(c.now, base.after, best.after, [t('현재', 'Now'), t('제자리', 'Stay'), t('선택', 'Pick')], c.reason, l)}
+      ${missing(best.job, t)}
+    </div>
+    <details class="hm-reasons"><summary>${t('행동 ' + rows.length + '개 비교하기', 'How ' + rows.length + ' actions ranked')}</summary>
+      <p>${t('목표에서 벗어난 정도와 이동·창문 개방 등에 매긴 비용을 더합니다. 낮을수록 우선합니다. 숫자를 눌러 결과를 비교하세요.', 'The score adds target misses and small costs such as walking and window opening. Lower scores win. Expand any row to compare.')}</p>
+      ${rows
+        .map(
+          (
+            r,
+          ) => `<details class="hm-alternative"><summary><strong>${r.score.toFixed(3)}</strong>${name(r.job, l)}</summary>
+        <p>${r.metres.toFixed(1)} m · ${l.at(day.start, c.at)} → ${l.at(day.start, r.end)}</p>
+        ${readings(c.now, base.after, r.after, [t('현재', 'Now'), t('제자리', 'Stay'), t('비교', 'Trial')], null, l)}
+        ${missing(r.job, t)}
+      </details>`,
+        )
+        .join('')}
+    </details>`;
+  }
+  function summary(session, day, l) {
+    const { t } = l,
+      { plan, steps } = session;
+    const elapsed = day.at - plan.start;
+    const now = L.state(day, plan);
+    return `<div id="hm-lived">
+      <div class="hm-living-choice">
+        <div><b>${l.at(day.start, plan.start)} → ${l.at(day.start, day.at)}</b><small>${elapsed}${t('분', ' min')}</small></div>
+        <p>${t('게임 목표와 모의 결과', 'Targets and simulated result')}</p>
+        ${readings(steps[0].now, plan.goal, now, [t('시작', 'Start'), t('목표', 'Goal'), t('결과', 'End')], null, l, true)}
+      </div>
+      <h4>${t('어떻게 골랐을까?', 'How were the choices made?')}</h4>
+      <p>${t('각 시점의 예측은 첫 행동 뒤에 쉬는 경우입니다. 그다음 선택에 따라 결과가 달라집니다.', 'Each forecast assumes rest after that choice. Later decisions change the outcome.')}</p>
+      ${steps.map((s) => `<details class="hm-decision"><summary><time>${l.at(day.start, s.at)}</time> ${name(s.best.job, l)}</summary></details>`).join('')}
+      ${B.action('live-save', t('선택과 대안 CSV 저장', 'Export choices CSV'), 'folder', 'hm-secondary')}
+      ${B.action('live-journal', t('몸 상태와 활동 기록', 'Body and activity'), 'pulse', 'hm-secondary')}
+      ${B.action('back', t('직접 움직이기', 'Take control'), 'profile', 'hm-go')}
+    </div>`;
+  }
+  function mountLog(content, session, l) {
+    // Even a short run can include hundreds of simulated alternatives.
+    // Only build their tables when someone opens the corresponding visit.
+    content.querySelectorAll('.hm-decision').forEach((box, i) => {
+      box.addEventListener(
+        'toggle',
+        () => {
+          box.insertAdjacentHTML('beforeend', forecast(session.steps[i], session.day, l));
+        },
+        { once: true },
+      );
+    });
+  }
+  function csv(session) {
+    const fields = [
+      'decision',
+      'rank',
+      'minute',
+      'horizon_minute',
+      'candidate_end_minute',
+      'chosen',
+      'station',
+      'action',
+      'amount',
+      'duration_min',
+      'opening_pct',
+      'recipe',
+      'resume_from_minute',
+      'path_m',
+      'score',
+      'reason',
+      'fridge_menu',
+      'simulated_end_minute',
+    ];
+    const tags = [
+      'active_kcal',
+      'eaten_carbs_g',
+      'net_water_ml',
+      'bladder_ml',
+      'room_co2_ppm',
+      'sleep_pressure_pct',
+    ];
+    const data = [
+      fields.concat(
+        ...['goal', 'now', 'predicted', 'simulated_end'].map((prefix) => tags.map((k) => prefix + '_' + k)),
+      ),
+    ];
+    for (const [index, step] of session.steps.entries()) {
+      const next = session.steps[index + 1];
+      const observed = next?.now ?? L.state(session.day, session.plan);
+      for (const [rank, row] of step.rows.entries()) {
+        const { input: e, id } = row.job;
+        data.push([
+          index + 1,
+          rank + 1,
+          step.at,
+          step.horizon,
+          row.end,
+          Number(row === step.best),
+          id,
+          e.kind,
+          e.amount ?? '',
+          e.duration ?? (id === 'window' ? 0 : 1),
+          e.opening ?? '',
+          recipe(e)
+            .map((x) => x.id + '@' + Number(x.grams.toFixed(6)))
+            .join('+'),
+          e.resumeAt ?? '',
+          row.metres.toFixed(4),
+          row.score.toFixed(6),
+          row === step.best ? step.reason : '',
+          session.plan.food,
+          row === step.best ? (next?.at ?? session.day.at) : '',
+          ...[session.plan.goal, step.now, row.after, row === step.best ? observed : null].flatMap((v) =>
+            keys.map((k) => (v ? +v[k].toFixed(6) : '')),
+          ),
+        ]);
+      }
+    }
+    return new Blob([data.map((row) => row.join(',')).join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
+  }
+  S.HomeLivingView = Object.freeze({ editor, options, forecast, summary, mountLog, csv, title });
+})(globalThis);

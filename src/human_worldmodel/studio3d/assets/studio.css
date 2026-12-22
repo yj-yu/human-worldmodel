@@ -51847,3 +51847,146 @@ html[lang='ko'] .inspect-actions button {
     display: none;
   }
 }
+
+/* Receding-horizon game. The displayed comparison uses one future minute. */
+#hm-root .hm-live,
+#hm-live-note {
+  color: var(--hm-accent);
+}
+#hm-live-note {
+  font-size: 11px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+#hm-living, #hm-lived {
+  --hm-card: #ffffff0a;
+  font-variant-numeric: tabular-nums;
+}
+#hm-root :is(#hm-living, #hm-lived) details {
+  border: 0;
+  border-top: 1px solid var(--hm-line);
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+#hm-root :is(#hm-living,#hm-lived) summary {
+  cursor: pointer;
+  list-style-position: inside;
+  padding: 13px 0;
+  color: var(--hm-ink);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+#hm-root :is(#hm-living,#hm-lived) summary:hover,
+#hm-root :is(#hm-living,#hm-lived) summary::marker,
+#hm-lived time {
+  color: var(--hm-accent);
+}
+#hm-lived time {
+  margin-right: 5px;
+}
+#hm-root .hm-living-choice {
+  background: linear-gradient(152deg, #234447, #15262d 58%);
+  border: 1px solid #94e3d337;
+  border-radius: 15px;
+  margin: 6px 0 10px;
+  padding: 14px 12px 8px;
+}
+#hm-root .hm-living-choice > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px 9px;
+}
+#hm-root .hm-living-choice b {
+  color: #fff;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+#hm-root .hm-living-choice > div small {
+  background: #0b23289c;
+  color: var(--hm-accent);
+  border-radius: 20px;
+  font-size: 11px;
+  padding: 4px 9px;
+}
+#hm-root .hm-living-choice p,
+#hm-root .hm-rules {
+  font-size: 12px;
+  margin: 10px 0;
+}
+#hm-root .hm-effects {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--hm-quiet);
+  table-layout: fixed;
+}
+#hm-root .hm-effects :is(th, td) {
+  color: inherit;
+  background: transparent;
+  border: none;
+  font-weight: 450;
+  padding: 6px 1px;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+#hm-root .hm-effects th:first-child {
+  width: 43%;
+  text-align: left;
+  word-break: keep-all;
+}
+#hm-root .hm-effects small {
+  font-size: 10px;
+  opacity: .86;
+}
+#hm-root .hm-effects tbody :is(th,td) {
+  border-top: 1px solid #ccffff14;
+}
+#hm-root .hm-effects tr > :last-child {
+  color: var(--hm-ink);
+  font-weight: 680;
+}
+#hm-root .hm-effects .hm-reason > * {
+  color: var(--hm-accent);
+  background: #75dbc50c;
+}
+#hm-root .hm-alternative strong {
+  float: right;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 6px;
+  color: var(--hm-warm);
+  background: var(--hm-card);
+}
+#hm-root .hm-alternative .hm-effects {
+  margin-bottom: 12px;
+}
+#hm-root #hm-lived .hm-decision[open] {
+  padding-bottom: 10px;
+}
+#hm-root .hm-decision > summary time {
+  font-weight: 640;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+#hm-root .hm-decision > summary:before,
+#hm-root #hm-goals summary:before {
+  color: var(--hm-accent);
+}
+#hm-root #hm-pick:not(:has(.hm-living-choice)) {
+  font-size: 12px;
+  color: var(--hm-warm);
+}
+@media (max-width: 375px) {
+  #hm-root .hm-living-choice {
+    padding: 10px 7px 7px;
+  }
+  #hm-root .hm-effects {
+    font-size: 11px;
+  }
+}

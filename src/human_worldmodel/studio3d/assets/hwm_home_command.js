@@ -191,6 +191,32 @@
     const day = H.climate(d, setting ?? d.temperature, humidity ?? d.humidity, air ?? d.air);
     return { day, lights, sky, minutes, rebased };
   }
+  // An opt-in request opens the editable game panel. Reject mixed verbs
+  // and unknown goals rather than silently dropping part of the prompt.
+  function living(raw) {
+    const text = raw
+      .replace(/[.!?]+$/u, '')
+      .trim()
+      .toLowerCase();
+    const marker =
+      /스스로|알아서|자율\s*생활|자유\s*생활|(?:auto\s*play|live (?:on your own|autonomously))\b/iu;
+    if (!marker.test(text)) return null;
+    const ko =
+      /^(?:(?:집에서|혼자|이제부터)\s*)?(?:스스로|알아서|자율\s*생활|자유\s*생활)\s*(?:일상\s*)?(?:(?:생활|지내|살아)(?:하기|하자|해|기|자|봐|해봐)?\s*(?:줘|봐|보자)?|모드)?$/u;
+    const en = /^(?:auto\s*play|live (?:on your own|autonomously))$/u;
+    const qty =
+      /(?:^\s*|(?<=\s))(?:for\s+)?(?:(\d{1,4}|한|두|세|an?|one|two|three)\s*(시간|hours?|h)(?:\s*(반|\d{1,3}\s*(?:분|min(?:utes?)?)))?|(\d{1,4})\s*(?:분|min(?:utes?)?))(?:\s*(?:간|동안))?/iu;
+    const part = qty.exec(text);
+    const action = part ? text.replace(qty, '').trim() : text;
+    if (!ko.test(action) && !en.test(action)) fail('homeAutoSyntax');
+    if (!part) return {};
+    const hours = { 한: 1, 두: 2, 세: 3, a: 1, an: 1, one: 1, two: 2, three: 3 };
+    const minutes = part[4]
+      ? Number(part[4])
+      : 60 * (Object.hasOwn(hours, part[1]) ? hours[part[1]] : Number(part[1])) +
+        (part[3] === '반' ? 30 : parseInt(part[3] || '0', 10));
+    return { minutes };
+  }
   async function read(raw, record, analyze) {
     const s = raw.normalize('NFKC').trim();
     if (s.length > P.MAX_LENGTH) fail('long');
@@ -214,10 +240,13 @@
       return { menu: 'window' };
     const weather = I.weather(s);
     if (weather) return { sky: weather };
-    const request = parse(I.link(s)?.request || s);
+    const direct = I.link(s)?.request || s;
+    const request = parse(direct);
     const route = S.HomeResponse.read;
-    if (!request) return route(I.link(s)?.request || s, record.day, analyze);
+    const auto = living(request?.text ?? direct);
+    if (!request) return auto ? { living: auto } : route(direct, record.day, analyze);
     const setup = simulate(record, request.edit);
+    if (auto) return { living: auto, setup };
     if (!request.text) return { jobs: [], setup };
     const action = await route(request.text, setup.day, analyze);
     if (action.sky) fail('roomSyntax');

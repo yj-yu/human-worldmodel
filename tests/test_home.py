@@ -1958,6 +1958,187 @@ HOME_COMMANDS = """
 """
 
 
+LIVING = (
+    HOME_COMMANDS
+    + """
+    require('./hwm_home_tray');
+    require('./hwm_home_living');
+    require('./hwm_world_view');
+    require('./hwm_home_view');
+    require('./hwm_home_living_view');
+    const {HomeLiving:L,HomeLivingView:V}=HWMStudio;
+    const quiet={carbs:0,energy:0,retained:0,roomCO2:1000};
+    const first=(d,values)=>L.decide(d,M.spawn,L.start(d,values));
+    const runGame=(d,options={})=>{
+      const plan=L.start(d,options),steps=[];
+      let p=M.spawn;
+      for(;;) {
+        const s=L.decide(d,p,plan,steps.at(-1)?.best);
+        if(!s)break;
+        assert.equal(s.at,d.at);
+        assert.equal(s.base.job.id,'wait');
+        assert.equal(s.best,s.rows[0]);
+        assert.equal(s.horizon,Math.min(d.at+30,1440));
+        assert(steps.length < plan.goal.minutes*2);
+        for(const [i,r] of s.rows.entries()){
+          assert(Number.isFinite(r.score));
+          assert(r.end>=d.at && r.end<=plan.end);
+          assert(i===0||r.score>=s.rows[i-1].score);
+          if(r.end===d.at) assert.equal(r.job.id,'window');
+        }
+        if(s.best.end===d.at) assert.notEqual(steps.at(-1)?.best.job.id,'window');
+        ({day:d,position:p}=L.visit(d,p,s.best.job));
+        assert.equal(d.at,s.best.end);
+        steps.push(s);
+      }
+      assert.equal(d.at,plan.end);
+      return {day:d,plan,steps};
+    };
+"""
+)
+
+
+def test_autoplay_prompts_must_explicitly_open_the_review_and_never_drop_an_action():
+    run(
+        LIVING
+        + """
+    (async()=>{
+      for(const [s,minutes] of [
+        ['한 시간 동안 알아서 생활해',60],['스스로 생활하기 12분',12],
+        ['집에서 한 시간 반 스스로 생활해 줘',90],['2시간 15분 동안 알아서 지내 줘',135],
+        ['live on your own for an hour',60],['autoplay for 30 minutes',30],
+      ]) {
+        const res=await read(s);
+        assert.deepEqual(res,{living:{minutes}});
+      }
+      const res=await read('실내 32도, 45분 스스로 생활하기');
+      assert.equal(res.setup.day.temperature,32);
+      assert.deepEqual(res.living,{minutes:45});
+      assert.equal(record.day.temperature,22);
+      assert.equal(record.day.at,0);
+      for(const s of ['알아서 생활하다가 물 100mL','autoplay for 10 minutes then go to bed',
+          '스스로 생활 10분 15분','커피 마시고 알아서 생활해'])
+        await assert.rejects(read(s),/homeAutoSyntax/);
+      for(const minutes of [4,181,NaN,5.5,'10'])
+        assert.throws(()=>L.start(record.day,{minutes}),/homeGoal/);
+      assert.throws(()=>L.start(H.initial({at:1435}),{minutes:6}),/time/);
+      for(const [key,[,lo,hi]] of Object.entries(L.fields))
+        for(const value of [lo-1,hi+1,0.2])
+          assert.throws(()=>L.start(record.day,{[key]:value}),/homeGoal/);
+    })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
+def test_autoplay_compares_equally_timed_forecasts_and_reacts_to_the_current_body():
+    run(
+        LIVING
+        + """
+    const d=H.initial();
+    const snapshot=JSON.stringify(d);
+    const proposal=first(d);
+    assert.equal(proposal.best.job.id,'table');
+    assert.equal(proposal.best.job.pickup,'fridge');
+    assert.equal(proposal.reason,'carbs');
+    assert.equal(proposal.now.carbs,0);
+    assert.equal(proposal.best.after.carbs,25.1);
+    assert.equal(proposal.best.job.input.items[0].id,'apple');
+    const drink=place(d,'sink',{kind:'water',duration:2,amount:125});
+    assert.equal(first(drink).best.job.input.items[0].id,'pie');
+    assert.equal(first(H.wait(d,2)).best.job.input.items[0].id,'apple');
+    assert(!first(d,{food:'leftovers'}).rows.some(r=>r.job.id==='table'));
+    assert.throws(()=>first(d,{food:'__proto__'}),/food/);
+    const menu=first(d,{carbs:60}).rows.flatMap(r=>r.job.input.items?.map(x=>x.id)||[]);
+    assert.deepEqual(new Set(menu),new Set(F.labels));
+    assert.equal(proposal.base.after.carbs,0);
+    for(const r of proposal.rows){
+      const next=L.visit(d,M.spawn,r.job).day;
+      const future=H.wait(next,proposal.horizon-next.at);
+      assert.deepEqual(r.after,L.state(future,L.start(d)));
+      assert.equal(r.metres,next.metres);
+    }
+    assert.deepEqual(proposal,first(d));
+    assert.equal(JSON.stringify(d),snapshot);
+    const quietDay=first(d,quiet);
+    assert.equal(quietDay.best.job.id,'sofa');
+    assert(!quietDay.rows.some(r=>['bike','table'].includes(r.job.id)));
+    assert.equal(quietDay.best.job.input.duration,60);
+    assert.equal(first(H.wait(d,180),quiet).best.job.id,'toilet');
+    const sleepy=H.initial(H.fresh({},1320,330,5));
+    assert.equal(first(sleepy,quiet).best.job.id,'bed');
+    assert.equal(first(d,{...quiet,roomCO2:450}).best.job.id,'window');
+    assert.equal(first(H.climate(d,36),quiet).best.job.id,'sink');
+    const finished=runGame(d);
+    const hot=runGame(H.climate(d,33));
+    assert.notDeepEqual(finished.steps.map(x=>x.best.job.id),hot.steps.map(x=>x.best.job.id));
+    const physiology=H.replay(JSON.parse(A.dump({day:finished.day,lights:'auto',player:P.initial()})));
+    assert.deepEqual(physiology.run.data,finished.day.run.data);
+    assert.equal(H.value(physiology,'roomCO2'),H.value(finished.day,'roomCO2'));
+    """
+    )
+
+
+def test_autoplay_accounts_for_walking_carryover_interrupted_plates_and_in_flight_intake():
+    run(
+        LIVING
+        + """
+    const d=H.initial(),p=first(H.walk(d,74.95));
+    assert.equal(p.best.end,11);
+    assert.equal(p.best.job.input.duration,10);
+    const moved=L.visit(H.walk(d,74.95),M.spawn,p.best.job);
+    assert.deepEqual(moved.day.log.map(r=>r.id),['walk','table']);
+    assert.deepEqual(moved.position,HWMStudio.HomeTray.approach);
+    const meal={kind:'meal',...F.meal([F.entry('pie',468,'grams')],20)};
+    const x=place(d,'table',meal);
+    assert(!first(x).rows.some(r=>r.job.id==='table'));
+    const part=H.until(d,x.log[0],1);
+    const g=runGame(part,{...quiet,carbs:45,minutes:15});
+    const start=g.steps[0];
+    assert.equal(start.now.carbs,15);
+    assert.equal(start.best.job.input.resumeAt,0);
+    assert.equal(start.best.job.input.amount,30);
+    assert.equal(start.best.job.input.items,undefined);
+    const lang={t:(ko,en)=>en,at:(start,at)=>start+at};
+    assert(V.forecast(start,part,lang).includes('Remaining Orion Choco Pie · 46.8 g'));
+    V.csv(g).text().then(text=>{
+      assert(text.includes('pie@46.8,0,'));
+      assert(!text.includes('pie@468,0,'));
+    }).catch(e=>{console.error(e);process.exitCode=1});
+    assert.equal(L.state(g.day,g.plan).carbs,45);
+    assert.equal(H.leftovers(g.day)[0].left,17);
+    const entry=H.initial({events:x.events,at:4});
+    const ongoing=first(entry);
+    assert.equal(ongoing.now.carbs,60);
+    assert.equal(ongoing.base.after.carbs,300);
+    assert(!ongoing.rows.some(r=>['bed','table'].includes(r.job.id)));
+    assert.equal(first(H.wait(x,110)).now.carbs,150);
+    """
+    )
+
+
+def test_autoplay_closes_at_the_requested_boundary_and_respects_full_event_logs():
+    run(
+        LIVING
+        + """
+    let d=H.initial();
+    for(let i=0;i<D.maxEvents;i++)d=place(d,'sink',{kind:'water',amount:10,duration:1});
+    const g=runGame(d);
+    assert.equal(g.day.events.length,D.maxEvents);
+    assert(g.steps.every(s=>s.rows.every(r=>['wait','window','sofa'].includes(r.job.id))));
+    assert.throws(()=>first(H.climate(d,32)),/count/);
+    const late=runGame(H.initial({at:1435}),{minutes:5});
+    assert.equal(late.day.at,1440);
+    assert.equal(late.steps[0].horizon,1440);
+    const brief=runGame(H.walk(H.initial(),74.99),{minutes:5});
+    assert.equal(brief.day.at,5);
+    assert(brief.steps.every(c=>c.rows.every(r=>r.end<=5)));
+    const longer=runGame(H.wait(H.initial(),165),{...quiet,minutes:180});
+    assert(longer.steps.some(c=>c.best.job.id==='basin'));
+    assert(longer.day.events.length<=D.maxEvents);
+    """
+    )
+
+
 def test_leftovers_use_the_original_rate_and_check_the_source_on_restore():
     run(
         HOME_COMMANDS
