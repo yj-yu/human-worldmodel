@@ -6,7 +6,7 @@ abstracts, personal measurements, affiliation details or licensed article
 figures are included. A bibliographic match establishes identity. It
 does not establish scientific validity or a treatment effect.
 
-## Scope on 2026-12-21
+## Scope on 2026-12-22
 
 This is a repository audit, not a systematic review of every paper on
 human physiology. We searched the tracked source, tests and documentation
@@ -16,16 +16,16 @@ and the general deposit can have different IDs. They are not independent
 cohorts. Names in prose, URLs with no persistent ID, text embedded in
 images and programmatically assembled identifiers can require manual review.
 
-The current snapshot has 332 records. There are 256 articles, 10 correction
+The current snapshot has 340 records. There are 264 articles, 10 correction
 notices, 6 supplements, 44 datasets, 5 anatomical models, 9 preprints,
 one software release and one engineering standard. Survey files use the first collection year
 in the year field. The title identifies the covered period. DataCite
 years refer to the cited release, which can be much later than its article.
 
-- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 253
+- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 261
   MED records including ten notices. We checked the titles, years,
-  PubMed IDs, PMC IDs and DOI associations. The MED feed contained 243
-  abstracts. We retrieved full text for at least 184 records and
+  PubMed IDs, PMC IDs and DOI associations. The MED feed contained 251
+  abstracts. We retrieved full text for at least 189 records and
   inspected relevant protocols, sections, tables, figures and supplements
   for the calculations. Availability of a text is not a claim that every
   line was reviewed. Some entries are contextual or were excluded from
@@ -38,6 +38,10 @@ years refer to the cited release, which can be much later than its article.
   the same source supplied prior oral tests for external scoring and both
   visits for new leave-one-participant-out fits. Only the former is
   external to its original training data.
+  For the [walking forecast](../../docs/research/rhythm.html) we consulted five additional
+  full texts and three abstracts on locomotion, breathing and belt calibration.
+  We checked the eight MED records for publication notices. The walking
+  kinematics and breath-level files share one [AGH deposit](https://doi.org/10.58032/AGH/D5WLM0).
   For [intake timing](INTAKE.md) we reviewed six additional reports,
   including four full texts. Their meal protocols differ in order,
   form and participant selection. None supplied the continuous intake
@@ -65,7 +69,7 @@ years refer to the cited release, which can be much later than its article.
   NCHS guide and check its bytes. It must not be replaced with the
   separate NHANES III identifier.
 
-The viewer groups articles, preprints and their deposits through explicit curator links. A group may cover some of the same participants or a subset of visits. The 332 records are a bibliography. The number of independent cohorts is smaller. Search for `10.18710/KRYLXN` and choose **Related records** to inspect the Isaksen deposit, article and preprint. Use **Back** to restore the search and page. The RIS export uses the related group if nothing is selected.
+The viewer groups articles, preprints and their deposits through explicit curator links. A group may cover some of the same participants or a subset of visits. The 340 records are a bibliography. The number of independent cohorts is smaller. Search for `10.18710/KRYLXN` and choose **Related records** to inspect the Isaksen deposit, article and preprint. Use **Back** to restore the search and page. The RIS export uses the related group if nothing is selected.
 
 ## Corrections and limitations
 
