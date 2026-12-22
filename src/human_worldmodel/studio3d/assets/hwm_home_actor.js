@@ -46,7 +46,7 @@
   function foot(phase, side, walking) {
     return walking ? S.HomeGait.frame(phase).feet[side > 0 ? 1 : 0].ankle : [0.089 * side, 0.097, side * 0.026];
   }
-  function floorPose({ p, heading, phase, walking, action }) {
+  function floorPose({ p, heading, phase, walking, action, guide, pivot }) {
     if (action?.kind === 'asleep')
       return {
         center: [3.076, -2.48],
@@ -92,7 +92,11 @@
               : heading;
     const c = Math.cos(angle),
       s = Math.sin(angle);
-    const gait = walking && !action ? S.HomeGait.frame(phase) : null;
+    const gait = action
+      ? null
+      : walking
+        ? S.HomeGait.frame(phase, guide ? { guide, p, heading } : null)
+        : S.HomeGait.stand(pivot);
     const legs = gait
       ? gait.feet.map((f) => f.ankle)
       : [-1, 1].map((side) => {
@@ -169,6 +173,8 @@
     heading,
     phase,
     walking,
+    guide,
+    pivot,
     plan,
     action,
     tray,
@@ -347,7 +353,7 @@
         angle,
         legs,
         gait,
-      } = floorPose({ p, heading, phase, walking, action });
+      } = floorPose({ p, heading, phase, walking, action, guide, pivot });
       const theta = -angle;
       group(x, 0, z, theta, () => {
         const hips = gait ? gait.y : cycling ? 1.135 : sits ? (bed ? 0.784 : table ? 0.617 : 0.596) : 0.932;

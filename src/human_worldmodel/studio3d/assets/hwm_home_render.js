@@ -456,6 +456,8 @@
         scene.motion?.volume,
         heading,
         walking,
+        scene.guide?.beat,
+        scene.pivot?.elapsed,
         phase,
         a?.kind,
         a?.id,
@@ -540,6 +542,8 @@
         animateBody ? scene.motion?.volume : 0,
         scene.phase,
         scene.walking,
+        scene.guide?.beat,
+        scene.pivot?.elapsed,
         scene.action?.kind,
         scene.action?.id,
         scene.action?.rpm,
@@ -563,7 +567,7 @@
         ...scene,
         coarse: software && moving,
         plan: true,
-        heading: plan || scene.follow || scene.walking ? scene.heading : scene.yaw,
+        heading: plan || scene.follow || scene.walking || scene.pivot ? scene.heading : scene.yaw,
       };
       const placement = S.HomeActor.floorPose(full);
       const { center } = placement;

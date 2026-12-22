@@ -198,14 +198,27 @@
           sink: [-0.26, 1.331, 0.384],
           basin: [1.245, 1.331, 0.384],
         }[s.action.id];
-      const yaw = seated?.[0] ?? s.yaw;
+      let yaw = seated?.[0] ?? s.yaw;
+      // Aim along the corridor just traversed. A shoulder offset sweeps
+      // into the door jamb as the actor turns the corner. Ease back to
+      // the usual view on the approach to the selected station.
+      let trail = 0;
+      const guide = seated ? null : s.guide;
+      if (guide && guide.d > 0.001) {
+        const d = Math.min(guide.d, 0.596);
+        const [x, z] = S.HomeFootsteps.at(guide, guide.d - d);
+        const angle = Math.atan2(v[0] - x, z - v[1]) - yaw;
+        const t = clip(Math.min(guide.d, guide.span - guide.d) / 0.68, 0, 1);
+        trail = t * t * (3 - 2 * t);
+        yaw += Math.atan2(Math.sin(angle), Math.cos(angle)) * trail;
+      }
       const level = seated?.[1] ?? 1.517;
       const slope = seated?.[2] ?? clip(0.371 - 0.67 * (s.pitch + 0.192), -0.158, 0.742);
       const c = Math.cos(yaw),
         t = Math.sin(yaw);
       const zoom = s.zoom ?? 1;
       const length = (seated ? 2.01 : 2.24) / zoom;
-      const offset = (seated ? 0.152 : 0.646) * clip(aspect / 1.02, 0.532, 1);
+      const offset = (seated ? 0.152 : 0.646 * (1 - trail)) * clip(aspect / 1.02, 0.532, 1);
       const pivot = [v[0], level, v[1]];
       const direction = [
         offset * c - length * t,
@@ -232,7 +245,7 @@
       const look = x * -slope + (1 - x) * s.pitch;
       const ahead = seated && tight ? seat.yaw : yaw;
       const away = clip((distance - 0.34) / 1.08, 0, 1);
-      const turn = ahead + (seated ? 0 : x * (0.19 - 0.296 * away) * clip(aspect / 0.91, 0.65, 1));
+      const turn = ahead + (seated ? 0 : (1 - trail) * x * (0.19 - 0.296 * away) * clip(aspect / 0.91, 0.65, 1));
       const target = [
         eye[0] + Math.sin(turn) * Math.cos(look),
         eye[1] + Math.sin(look),

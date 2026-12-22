@@ -19,7 +19,7 @@ def run(script):
             """
     const assert=require("node:assert/strict");
     for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_day",
-                         "walkway_motion","home_gait","home_sneaker"])
+                         "walkway_motion","home_footsteps","home_gait","home_sneaker"])
       require("./hwm_"+module+".js");
     const {HomeMap:M,HomeDay:H,Foods:F,Dynamics:D}=HWMStudio;
     const at=id=>M.stations[id][0];
@@ -2416,4 +2416,74 @@ def test_home_stride_lens_keeps_the_feet_clear_of_mobile_controls_at_spawn():
       }
       assert.equal(original,JSON.stringify(s));
     }
+    """)
+
+
+def test_turn_steps_alternate_support_and_keep_the_day_on_travel_distance():
+    run("""
+    for(const k of ['mesh','actor','player','sound'])require('./hwm_home_'+k);
+    const {HomePlayer:P,HomeActor:A,HomeSound:Sound}=HWMStudio;
+    const start=P.initial();
+    assert(P.go(start,'bed'));
+    const first=P.step(start,1/60);
+    assert(start.pivot&&!start.walking);
+    assert.equal(first.m,0);
+    assert.deepEqual(start.p,M.spawn);
+    assert(!Sound.footfall(start,0));
+    P.stop(start);
+    assert(!start.pivot&&!start.guide&&!start.stepAngle&&!start.target);
+    for(const [from,to] of [['fridge','table'],['toilet','bed'],['desk','basin']]){
+      const s={...P.initial(),p:at(from),phase:Math.PI};
+      [s.yaw,s.pitch]=P.aim(s,from);s.heading=s.yaw;
+      assert(P.go(s,to));
+      const {span,steps}=s.guide;
+      let distance=0,fixed=0,arrived,hits=0,prev=A.floorPose(s);
+      for(let i=0;s.target&&i<1200;i++){
+        const {m,arrived:id}=P.step(s,1/60);
+        const f=A.floorPose(s);
+        assert(M.free(s.p)&&m<=H.speed/60+1e-9);
+        assert(f.gait.feet.some(foot=>!foot.swing));
+        for(const [j,a] of f.contact.entries()){
+          const b=prev.contact[j];
+          if(a[2]===0&&b[2]===0){
+            assert(M.dist(a,b)<1e-5);
+            fixed++;
+          }
+        }
+        if(Sound.footfall(s,m))hits++;
+        prev=f;
+        distance+=m;arrived=id;
+      }
+      assert.equal(hits,steps+1);
+      assert(fixed>80&&Math.abs(distance-span)<1e-6);
+      assert.equal(arrived,to);
+      assert(!s.path.length&&!s.guide&&!s.pivot&&!s.walking);
+      assert(M.dist(s.p,at(to))<=1e-7);
+    }
+    """)
+
+
+def test_floor_navigation_through_the_gap_beside_the_bed():
+    run("""
+    for(const k of ['mesh','actor','player'])require('./hwm_home_'+k);
+    const {HomePlayer:P}=HWMStudio;
+    const beside=[4.67,-2.82],s=P.initial();
+    assert(M.free(beside));
+    for(const point of [beside,at('bed'),beside,M.spawn,M.spawn]){
+      assert(P.go(s,null,point));
+      for(let i=0;s.path.length&&i<400;i++){
+        const dt=[.09,.014,.28,.055][i%4];
+        const {m}=P.step(s,dt,{},true,true);
+        assert(M.free(s.p)&&!s.pivot&&m<=dt*H.speed+1e-8);
+      }
+      assert(!s.path.length&&!s.guide);
+      assert(M.dist(s.p,point)<=1e-7);
+    }
+    assert(P.go(s,'bed'));
+    for(let i=0;i<60&&!s.walking;i++)P.step(s,.05);
+    const p=s.p.slice();
+    assert(s.guide&&s.stepAngle);
+    P.step(s,.01,{right:1});
+    assert(!s.path.length&&!s.guide&&!s.pivot&&!s.target&&!s.stepAngle);
+    assert(M.dist(p,s.p)<.013);
     """)

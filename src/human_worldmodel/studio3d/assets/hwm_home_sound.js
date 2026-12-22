@@ -22,12 +22,13 @@
   // never a position change from restoring a save or scrubbing a replay.
   function footfall(player, metres) {
     if (!(metres > 0)) return null;
-    const step = (tau * metres) / S.HomeActor.stride;
+    const step = player.stepAngle ?? (tau * metres) / S.HomeActor.stride;
     for (const side of [-1, 1]) {
       const at = (side === 1 ? 0.25 : 0.75) * tau;
       const delta = (player.phase - at + tau + 1e-9) % tau;
       if (delta >= step) continue;
-      const point = S.HomeActor.floorPose({ ...player, walking: true }).contact[side > 0 ? 1 : 0];
+      const pose = player.stepAngle != null ? player : { ...player, walking: true };
+      const point = S.HomeActor.floorPose(pose).contact[side > 0 ? 1 : 0];
       return { side, kind: floor(point) };
     }
     return null;

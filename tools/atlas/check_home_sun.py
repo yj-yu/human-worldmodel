@@ -31,6 +31,9 @@ MODULES = [
     "kitchen",
     "pantry",
     "tray",
+    "footsteps",
+    "gait",
+    "sneaker",
     "avatar",
     "wash",
     "actor",
@@ -56,7 +59,7 @@ def render(browser):
     page.set_content(
         '<body style="margin:0"><canvas id="out" style="display:block;width:100%;height:100%"></canvas></body>'
     )
-    for n in ["math", "food_data", "foods", "dynamics", "session"] + [
+    for n in ["math", "food_data", "foods", "dynamics", "session", "walkway_motion"] + [
         "home_" + i for i in MODULES
     ]:
         page.add_script_tag(path=ASSETS / ("hwm_" + n + ".js"))

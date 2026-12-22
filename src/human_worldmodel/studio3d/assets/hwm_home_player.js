@@ -14,12 +14,18 @@
       bob: 0,
       walking: false,
       path: [],
+      stepAngle: null,
+      guide: null,
+      pivot: null,
       plan: false,
       follow: false,
       target: null,
     };
   }
   function stop(s) {
+    s.pivot = null;
+    s.guide = null;
+    s.stepAngle = null;
     s.path = [];
     s.target = null;
     s.walking = false;
@@ -36,6 +42,8 @@
     const to = approach || (id ? M.stations[id][0] : point);
     const path = to && M.route(s.p, to);
     if (!path) return false;
+    s.pivot = null;
+    s.guide = S.HomeFootsteps.prepare(s.p, path, s.phase);
     s.path = path;
     s.target = id;
     return true;
@@ -62,11 +70,20 @@
       return d;
     }
     if (s.path.length) {
-      let travel = pace * dt;
+      if (s.guide && !s.guide.d) {
+        const to = S.HomeFootsteps.course(s.guide, 0);
+        if (S.HomeFootsteps.face(s, to, dt, plan || reduced)) {
+          s.walking = false;
+          s.bob = 0;
+          s.yaw += angle(s.yaw, s.heading) * (1 - Math.exp(-9 * dt));
+          return { m: 0, arrived: null };
+        }
+      }
+      let travel = S.HomeFootsteps.advance(s.guide, pace * dt);
       while (s.path.length && travel > 1e-7) {
         const q = s.path[0],
           d = M.dist(s.p, q);
-        if (d < 1e-5) {
+        if (d <= 1e-7) {
           s.path.shift();
           continue;
         }
@@ -79,7 +96,11 @@
           break;
         }
         travel -= k * d;
-        if (d < 0.00001 || M.dist(s.p, q) < 0.00001) s.path.shift();
+        if (M.dist(s.p, q) <= 1e-7) s.path.shift();
+      }
+      if (s.guide && m) {
+        s.guide.d += m;
+        s.heading = S.HomeFootsteps.course(s.guide, s.guide.d);
       }
       const left = s.path.length;
       const close = s.target && (!left || (left === 1 && M.dist(s.p, s.path[0]) < 0.65));
@@ -94,7 +115,8 @@
         k = reduced ? 1 : 1 - Math.exp(-9 * dt);
       s.yaw += diff * k;
       s.pitch += (pitch - s.pitch) * k;
-      if (Math.abs(diff) + Math.abs(pitch - s.pitch) < 0.06 || plan || reduced) {
+      const turning = S.HomeFootsteps.face(s, yaw, m ? 0 : dt, plan || reduced);
+      if (!turning && (Math.abs(diff) + Math.abs(pitch - s.pitch) < 0.06 || plan || reduced)) {
         s.yaw = s.heading = yaw;
         s.pitch = pitch;
         arrived = s.target;
@@ -107,9 +129,14 @@
         a = (pace * dt) / Math.max(1, Math.hypot(right, forward));
       move((right * c + forward * t) * a, (right * t - forward * c) * a);
     }
-    s.walking = m > 1e-6;
-    s.phase = (s.phase + (m * 2 * Math.PI) / S.HomeActor.stride) % (2 * Math.PI);
-    s.bob = s.walking && !reduced ? S.HomeGait.bob(s.phase) : 0;
+    s.walking = m > 1e-6 && (!s.guide || s.path.length > 0);
+    s.phase =
+      m && s.guide
+        ? S.HomeFootsteps.phase(s.guide)
+        : (s.phase + (m * 2 * Math.PI) / S.HomeActor.stride) % (2 * Math.PI);
+    s.stepAngle = m && s.guide ? s.guide.change : null;
+    if (!s.path.length && !s.target) s.guide = null;
+    s.bob = s.walking && !reduced ? S.HomeGait.bob(s.phase) * (s.guide?.strength ?? 1) : 0;
     return { m, arrived };
   }
   function pick(view, x, y, plan) {

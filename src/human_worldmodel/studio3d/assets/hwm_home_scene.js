@@ -303,6 +303,7 @@
     function strideView(scene) {
       if (!walkOrbit || preview) return;
       scene.walking = true;
+      scene.guide = scene.pivot = null;
       const percent = walkOrbit.percent;
       if (percent != null) scene.phase = (0.25 + percent / 100) * 2 * Math.PI;
       const value = percent ?? Math.round(((scene.phase / (2 * Math.PI) + 0.75) % 1) * 100);
@@ -420,7 +421,7 @@
       if (scene.tray?.length && !plan) {
         // Keep the tray and both wrists in view without changing the
         // saved heading, pitch or zoom. Turn toward the table at the end.
-        if (player.walking) scene.yaw = scene.heading;
+        if (player.walking || player.pivot) scene.yaw = scene.heading;
         scene.pitch = -0.53;
       }
       if (!flat && scene.pantry) {
@@ -635,7 +636,7 @@
       }
       if (camera) {
         player.follow = plan || !player.follow;
-        if (!player.follow && !player.walking) player.heading = player.yaw;
+        if (!player.follow && !player.walking && !player.pivot) player.heading = player.yaw;
         plan = false;
       } else plan = !plan;
       player.plan = plan;
