@@ -91,6 +91,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "pulse.html", reports / "meals.html", reports / "memory.html",
         reports / "renal.html", reports / "plasma.html", reports / "intake.html",
         reports / "arrival.html", reports / "rhythm.html", reports / "passage.html",
+        reports / "destination.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():

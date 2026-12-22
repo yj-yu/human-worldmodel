@@ -1,5 +1,7 @@
 # What happens after an activity changes?
 
+[Eight-page manuscript](https://yj-yu.github.io/human-worldmodel/research/destination.html) · [Rebuild the figures and tables](destination_paper.py) · [Compare choices in the apartment](../atlas/HOME.md#remember-the-previous-activity)
+
 [Protocol before evaluation](https://github.com/yj-yu/human-worldmodel/blob/a5b0c43/tools/evidence/DESTINATION_PROTOCOL.md) · [Estimator](destination_model.py) · [Scoring](destination_study.py) · [Results](destination_results.json) · [Exploratory analysis](destination_returns.py) · [Return results](destination_returns.json)
 
 The [first study](TIME_USE.md) predicted **whether the activity 15 minutes later differs**. Here we hold that probability fixed. We ask **which of the six alternatives** is more likely, given that the activity changes. Previous activity means the last distinct class observed in the same survey day. A return means that the class at the forecast horizon matches that previous class. A return can span several unobserved changes within the 15-minute interval.
@@ -51,7 +53,8 @@ The maintained definitions, sampling grid and main estimand are in the [protocol
 ```sh
 python tools/evidence/destination_study.py /tmp/atus --download > /tmp/transfer.json
 python tools/evidence/destination_returns.py /tmp/atus > /tmp/returns.json
-python -m pytest -q tests/test_time_use.py tests/test_destination.py
+python tools/evidence/destination_paper.py --check
+python -m pytest -q tests/test_time_use.py tests/test_destination.py tests/test_destination_paper.py
 ```
 
 The program checks 18 release ZIP digests. The first run used the estimator and scoring code in `774eb9d` after the plan in `a5b0c43`. A second download and fit in the same environment reproduced the primary file byte for byte. Removing `--download` allows an offline rerun. Last digits can differ across numerical libraries.

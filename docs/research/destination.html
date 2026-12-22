@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>When people return to a previous activity · Research draft</title>
+<style>
+:root{
+  --ink:#192e3b;--dim:#44596a;--ink2:#304653;--fine:#c9d6d8;
+  --teal:#086e72;--warm:#ad4423;--mist:#eaf4f2;
+  --serif:'Bitstream Charter',Charter,Georgia,'Times New Roman',serif;
+  --sans:Arial,'Liberation Sans',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3f3;color:var(--ink);font:18px/1.51 var(--serif);text-rendering:optimizeLegibility}
+a{color:var(--teal);text-decoration-color:#78adab;text-underline-offset:.15em;overflow-wrap:anywhere}
+a:hover,a:focus{color:var(--warm)}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+:target{scroll-margin-block:20px}
+main,nav{width:min(100%, 920px);margin:auto}
+nav{display:flex;gap:0 1.3rem;flex-wrap:wrap;align-items:center;padding:25px 0;font:600 14px/2 var(--sans)}
+nav a:first-child{margin-right:auto}
+:root{--teal:#006868;--warm:#a14318;--mist:#ebf6f4;--fine:#c9d8d6}
+svg text{paint-order:stroke fill;stroke:#fff;stroke-width:2.5;stroke-linejoin:round}
+svg .future{stroke:var(--warm);stroke-width:2.3;stroke-dasharray:6 4}
+sup a:before{content:"["}sup a:after{content:"]"}
+.links{overflow-wrap:anywhere}
+.steps code,.meta code{font: .95em monospace;overflow-wrap:anywhere}
+.steps a{white-space:normal}
+body small{font: .78em var(--sans);color:var(--dim)}
+nav{gap:0 1.05rem}
+a.iris{font:600 .91em var(--sans)}
+p a{overflow-wrap:anywhere}
+.formula{background:#f5f9f9;padding:.54em .6em;border-radius:.35em}
+.inline{white-space:nowrap}
+.legend-a,.legend-b{font-weight:700;color:var(--teal)}
+.legend-b{color:var(--warm)}
+#references ol{margin-top:1.3em}
+h2{line-break:normal}
+svg .dark{stroke:#456071;stroke-width:1.7;stroke-dasharray:5 4}
+
+
+.math{font-family:Georgia,serif;font-variant-numeric:tabular-nums}
+h1{hyphens:none}
+svg circle,svg path,svg polyline{vector-effect:non-scaling-stroke}
+section{background:white;padding:60px 9%;margin-bottom:18px;border-radius:4px;box-shadow:0 1px 6px #20364a10}
+header,footer{font:600 .68em/1.4 var(--sans);letter-spacing:.09em;text-transform:uppercase;display:flex;
+  justify-content:space-between;gap:12px;color:var(--dim);align-items:center}
+header{border-bottom:1px solid var(--fine);padding-bottom:.85em;margin-bottom:2em}
+header span:first-child{color:var(--teal);display:inline-flex;align-items:center;gap:.6em}
+header span:first-child:before{content:'';display:inline-block;width:1em;height:1em;border:.25em solid;border-radius:100%;box-sizing:border-box}
+header span+span{text-align:right}
+footer{border-top:1px solid var(--fine);margin-top:2.3em;padding-top:.8em}
+footer a{text-decoration:none}
+h1,h2,h3,h4,figure,p,ol,dl,dt,dd{margin:0}
+h1,h2{font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:2.68em;line-height:1.055;margin:.35em 0 .24em}
+h2{font-size:2em;line-height:1.09;margin:.19em 0 .6em}
+h3{font:700 1.04em/1.15 var(--sans);margin-top:1.27em;letter-spacing:-.015em}
+p{margin-top:.6em}
+strong{font-weight:700}
+.kicker{font:700 .72em/1.3 var(--sans);letter-spacing:.095em;text-transform:uppercase;color:var(--teal)}
+.lead{text-wrap:pretty;font-size:1.12em;line-height:1.37;margin:.4em 0 1em;color:var(--dim)}
+.meta{font:.79em/1.47 var(--sans);margin-top:.9em;color:var(--dim)}
+aside{background:var(--mist);padding:.85em 1em;margin-top:1.2em;border-left:3px solid var(--teal);font-size:.97em}
+aside strong{color:var(--teal)}
+sup{line-height:0}
+sup a{text-decoration:none;font:600 .76em var(--sans)}
+figure,.tab{margin:1.2em 0 .9em}
+figcaption,.note,caption{font:.823em/1.4 var(--sans);color:var(--dim)}
+figcaption,.note{margin-top:.52em}
+figcaption strong,caption strong{color:var(--teal)}
+svg{width:100%;display:block;font-family:var(--sans);font-size:13px;font-variant-numeric:tabular-nums;fill:var(--ink)}
+svg.narrow{display:none}
+svg .mark{stroke:#586c7c;stroke-width:1.4;stroke-dasharray:3 4}
+svg .tie{stroke:#91a7ab;stroke-width:2}
+svg .grid{stroke:#d9e1e1}
+svg .bar,svg .slope{stroke:var(--teal);stroke-width:2.3}
+svg .slope{stroke:var(--warm)}
+svg .cross{fill:#fff;stroke:var(--ink);stroke-width:1.7}
+svg .teal,svg .accent{fill:var(--teal)}
+svg .rust,svg .warm{fill:var(--warm)}
+svg .accent,svg .warm,svg .head{font-weight:bold}
+svg .tick{font-size:12px;fill:var(--dim)}
+.plot,.tablewrap{overflow-x:auto;padding:2px 0}
+.plot{border-block:1px solid var(--fine);padding:10px 0}
+table{border-collapse:collapse;font:.8em/1.27 var(--sans);color:var(--ink);width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+caption{text-align:left;font-size:1.045em;margin-bottom:.56em;white-space:normal}
+th,td{text-align:right;padding:.58em .36em}
+th[scope=row],th:first-child{text-align:left}
+thead{color:var(--dim);border-block:1.5px solid var(--ink2);background:#f1f6f6}
+tbody tr{border-bottom:1px solid #d6dfe0}
+tbody tr:last-child{border-bottom:1.5px solid var(--ink2)}
+.formula{font-size:1.065em;text-align:center;line-height:1.48;margin:.85em auto;font-variant-numeric:tabular-nums}
+.formula span{white-space:nowrap;display:inline-block}
+.formula i{font-family:Georgia,'Times New Roman',serif}
+sub{line-height:0}
+.steps{font:.88em/1.38 var(--sans);list-style:none;padding:0;margin-top:.5em}
+.steps li{padding:.6em 0 .62em;border-bottom:1px solid var(--fine)}
+.steps b,.steps a{color:var(--teal)}
+.refs{padding-left:1.8em;font:.85em/1.33 var(--sans)}
+.refs li{padding-left:.4em;margin-bottom:.68em;break-inside:avoid}
+.refs li::marker{font-weight:700;color:var(--teal)}
+.refs li:target{background:var(--mist)}
+.refs a{font-size:.97em}
+@media screen and (max-width:990px){nav{padding:12px 4%}section{padding:44px 6.3%}}
+@media screen and (max-width:740px){
+ body{font-size:17px}section{padding:29px 5.1%;margin-bottom:10px}
+ h1{font-size:2.03em}h2{font-size:1.72em}header,footer{font-size:.61em;letter-spacing:.056em}
+ .formula span{display:block;margin:.25em auto}
+ .formula{font-size:1em}
+ .formula .sep{display:none}
+ .lead{font-size:1.04em}
+ svg.wide{display:none}svg.narrow{display:block;max-width:460px;margin:auto}
+ footer{flex-direction:column;gap:3px;align-items:flex-start}
+ .tablewrap{padding:0}table,tbody,caption{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 8px 9px;gap:7px 9px}
+ tbody tr:first-child{border-top:1.5px solid var(--ink2)}
+ td,th[scope=row]{white-space:normal}
+ th[scope=row]{grid-column:1/-1;padding:0;font-size:1.05em}
+ td,td::before{display:block;text-align:left;padding:0}
+ td{font-weight:600}td::before{content:attr(data-label);font-size:.88em;color:var(--dim);font-weight:400;margin-bottom:2px}
+ caption{font-size:1.06em}
+ nav{font-size:13px;gap:.2em 1.06em}nav a:first-child{width:100%}
+}
+@media screen and (max-width:350px){
+ header{font-size:.58em}header span:first-child{flex-shrink:0}
+ .steps b,.steps a{white-space:normal}
+}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff;font:11.35pt/1.335 var(--serif);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ nav{display:none}main{margin:0;width:100%}
+ section{margin:0;break-before:page;box-shadow:none;border-radius:0;
+   min-height:296.4mm;position:relative;padding:14mm 19mm 22mm}
+ section:first-child{break-before:auto}
+ header{margin-bottom:1.65em}
+ footer{position:absolute;bottom:12mm;left:19mm;right:19mm}
+ footer a{color:var(--dim)}
+ a{text-decoration:none}
+ .tablewrap,.plot{overflow:visible}
+ .plot{padding:7px 0}
+ table{font-size:9.1pt}
+ th,td{padding-block:.43em}
+  .meta{font-size:9pt}
+ .plot svg{max-width:100%}
+ h1{font-size:2.61em}
+ h3{margin-top:1.1em}
+ .tab,figure{margin:1em 0 .8em}
+ .refs{font-size:9.55pt}
+ #abstract h1{font-size:2.35em}
+ #references .refs{font-size:9.35pt}
+ #references .refs li{margin-bottom:.86em}
+ .steps code{font-size:.87em}
+ .meta,.steps{font-variant-numeric:tabular-nums}
+}
+
+.result{display:grid;grid-template-columns:1fr 1fr;gap:1.2em;margin:1.2em 0}
+.result div{display:flex;flex-direction:column;gap:.28em;padding:.8em .9em;background:var(--mist);border-top:2px solid var(--teal);font:600 .85em var(--sans);font-variant-numeric:tabular-nums}
+.result b{font-size:1.88em;color:var(--teal);letter-spacing:-.03em}
+.result small{font-size:.92em;line-height:1.3}
+.result div+div{background:#f6f3ed;border-top-color:var(--warm)}
+.result div+div b{color:var(--warm)}
+#t-cohort tbody tr:nth-child(4),#t-cohort tbody tr:nth-child(5),#t-scores tbody tr:last-child,#t-return tbody tr:last-child{background:var(--mist)}
+svg .stem{stroke:#89c8c1;stroke-width:2}
+svg .ci{stroke:var(--ink);stroke-width:1.6}
+svg .dark{stroke:#657784;stroke-width:1.4}
+.timeline{font:600 .85em/1.38 var(--sans);display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin:1.4em 0 0}
+.timeline div{background:var(--mist);border-bottom:3px solid var(--teal);padding:.8em;color:var(--teal)}
+.timeline div:nth-child(2){color:var(--warm);background:#fbf0e9;border-bottom-color:var(--warm)}
+.timeline span{display:block;margin-top:.27em;font-weight:400;color:var(--dim)}
+.timeline time{display:block;font-size:1.14em;margin-bottom:.28em}
+a[aria-current]{font-weight:650}
+@media screen and (max-width:540px){
+ .result{grid-template-columns:1fr;gap:.6em}
+ .timeline{font-size:.76em}
+ .timeline div{padding:.48em}
+}
+@media print{
+ #reliability .plot svg.wide{max-height:246px}
+ #reliability .plot{padding:4px 0}
+ #references .refs{font-size:9.7pt}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+<a href="https://yj-yu.github.io/human-worldmodel/#world/home">← Apartment demo</a>
+<a href="#diaries">Diaries</a><a href="#forecast">Models</a><a href="#results">Test</a><a href="#returns">Returns</a><a href="#reliability">Calibration</a><a href="#limits">Discussion</a><a href="#references">Sources</a>
+</nav>
+<main>
+
+<section id="abstract">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 01</span></header>
+<div class="kicker">American Time Use Survey · Retrospective prediction</div>
+<h1>Predicting returns to a previous activity in US time diaries</h1>
+<p class="lead">Someone stops working to eat. In fifteen minutes, will they be working again? US time diaries let us test how much the activity before the meal tells us.</p>
+<div class="timeline" aria-label="Illustration of a return">
+<div><time>11:57</time>Work<span>Previous class</span></div>
+<div><time>12:00</time>Eating<span>Forecast now</span></div>
+<div><time>12:15</time>Work<span>One outcome</span></div>
+</div>
+<p class="note">Illustrative sequence. Only the first two states are known when forecasting.</p>
+<h3>Question and design</h3>
+<p>We held the predicted probability of a change fixed and compared forecasts for the six other activities. Both models knew the clock, day type, current activity and time spent on it so far. One model also knew the preceding activity. We trained on 23,861 adult diaries from 2022–24 and tested on 18,511 from 2018–19, using a plan committed before scoring the two earlier years.</p>
+<h3>Results</h3>
+<p>Of 1,758,545 forecast times, 172,499 had a different activity fifteen minutes later. On those changes, the additional history reduced weighted log loss from 1.24731 to 1.22184 nats. The two estimates below compare models on changes and on all forecasts. Negative values favor the model with history.</p>
+<!-- begin takeaway -->
+<div class="result">
+<div><b>−0.02547</b>nats per change<small>95% interval [−0.02703, −0.02393]</small></div>
+<div><b>−0.00241</b>nats per origin<small>9.45% of weighted origins changed</small></div>
+</div>
+<!-- end takeaway -->
+<p>Among changes, the most probable alternative was correct 47.60% of the time without the previous activity and 48.63% with it. Across all origins, seven-class accuracy moved from 90.558% to 90.567%.</p>
+<h3>Interpretation</h3>
+<p>History improved forecasts for returns and worsened them when a third activity followed. In an exploratory decomposition, the binary return decision accounted for 86% of the reduction in conditional loss where history was observed. This signal concerns broad activity classes in pooled diaries. It cannot establish a person’s intention or the cause of a return.</p>
+<p class="meta">AI assisted research draft · No peer review or submission · <a href="#references">Data and analysis records</a></p>
+<footer><a href="#abstract">Returning to a previous activity</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="diaries">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 02</span></header>
+<div class="kicker">01 &nbsp; / &nbsp; Study population</div>
+<h2>One day of primary activities</h2>
+<p>Time diaries have been used to construct residential activity profiles<sup><a href="#ref-1">1</a></sup> and to generate activity sequences.<sup><a href="#ref-2">2</a></sup> Work on smart homes also uses duration to predict the next appliance state.<sup><a href="#ref-3">3</a></sup> We ask a narrower question. Given a change at a fixed horizon, is there transferable predictive information in the class of the previous episode after accounting for elapsed time?</p>
+<h3>Data and eligibility</h3>
+<p>For each American Time Use Survey release we joined the public respondent, roster and activity files.<sup><a href="#ref-4">4</a></sup> We required a respondent aged 18 or older, a valid diary weekday and a finite positive final weight. We checked ordered activity numbers and cumulative durations against each reported duration. All eligible diaries covered the full 1,440 minutes from 04:00 to 04:00.</p>
+<div class="tab">
+<!-- begin cohort -->
+<div class="tablewrap"><table id="t-cohort">
+<caption>Table 1. Respondents and complete adult diaries by survey year.</caption>
+<thead><tr><th scope="col">Survey year</th><th scope="col">Respondents</th><th scope="col">Excluded</th><th scope="col">Diaries</th><th scope="col">Weekends</th><th scope="col">Origins</th></tr></thead>
+<tbody>
+<tr><th scope="row">2022 · Fit</th><td data-label="Respondents">8,136</td><td data-label="Excluded">166</td><td data-label="Diaries">7,970</td><td data-label="Weekends">3,843</td><td data-label="Origins">757,150</td></tr>
+<tr><th scope="row">2023 · Fit</th><td data-label="Respondents">8,548</td><td data-label="Excluded">166</td><td data-label="Diaries">8,382</td><td data-label="Weekends">4,100</td><td data-label="Origins">796,290</td></tr>
+<tr><th scope="row">2024 · Fit</th><td data-label="Respondents">7,669</td><td data-label="Excluded">160</td><td data-label="Diaries">7,509</td><td data-label="Weekends">3,750</td><td data-label="Origins">713,355</td></tr>
+<tr><th scope="row">2018 · Test</th><td data-label="Respondents">9,593</td><td data-label="Excluded">266</td><td data-label="Diaries">9,327</td><td data-label="Weekends">4,693</td><td data-label="Origins">886,065</td></tr>
+<tr><th scope="row">2019 · Test</th><td data-label="Respondents">9,435</td><td data-label="Excluded">251</td><td data-label="Diaries">9,184</td><td data-label="Weekends">4,658</td><td data-label="Origins">872,480</td></tr>
+<tr><th scope="row">2025 · Check</th><td data-label="Respondents">6,146</td><td data-label="Excluded">118</td><td data-label="Diaries">6,028</td><td data-label="Weekends">3,007</td><td data-label="Origins">572,660</td></tr>
+</tbody></table></div>
+<!-- end cohort -->
+</div>
+<p class="note">Counts are unweighted. Weekend means Saturday or Sunday. The 2025 release had a fieldwork interruption<sup><a href="#ref-5">5</a></sup> and had been used in our earlier study. It serves as a separate descriptive check.</p>
+<h3>Definitions fixed for every year</h3>
+<p>Sleep was code 010101, regardless of location. Sleep location was unobserved. At the respondent’s home or yard (TEWHERE 1), we distinguished food or drink (1101), household activities (02), work or study (05 or 06), leisure (12), and exercise or recreation (1301). These are prefixes of the six-digit primary activity code. The remaining minutes were Other, including personal care, travel and much activity outside the home.</p>
+<p>We merged adjacent minutes in the same class. Origins are 95 quarter hours from 04:00 through 03:30. Each has a target exactly 15 minutes later in the same diary. The label can miss an intermediate change and return. A new episode beginning at the origin has zero elapsed minutes.</p>
+<p>Each origin inherits its diary’s TUFINLWGT, rescaled to a mean of one across included diaries within year. Pooling weights years in proportion to the number of included diaries. Counts and weighted percentages therefore need not agree.</p>
+<footer><a href="#abstract">Returning to a previous activity</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="forecast">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 03</span></header>
+<div class="kicker">02 &nbsp; / &nbsp; Estimation</div>
+<h2>Separate change from destination</h2>
+<p>Let <i>i</i> be the current class and <i>Y</i> the class fifteen minutes later. The clock cell <i>k</i> combines quarter hour with weekday or weekend. Elapsed time <i>a</i> falls in 0–14, 15–29, 30–59, 60–119, or 120 or more minutes. We take <i>p</i> from the minute before the current episode began. The episode in progress at 04:00 has unknown onset and no prior class.</p>
+<div class="formula"><span>P(<i>Y</i> = <i>i</i>) = 1 − <i>q</i></span> <span class="sep">&nbsp;&nbsp;·&nbsp;&nbsp;</span><span>P(<i>Y</i> = <i>j</i>) = <i>q r</i><sub>j</sub> &nbsp; for <i>j</i> ≠ <i>i</i></span></div>
+<p>All three models share <i>q</i>, the switch probability from our earlier analysis.<sup><a href="#ref-6">6</a></sup> A logistic fit within each current class combines a clock intercept with an elapsed effect, including a bucket for unknown onset. Intercepts use 24 pseudo-observations at the class-specific pooled change rate. Elapsed effects have a quadratic penalty with coefficient 25/2.</p>
+<h3>Estimating the six probabilities <i>r</i></h3>
+<p><strong>Clock</strong> starts with weighted destination counts for each <i>i</i> and <i>k</i>. We add 24 pseudo-observations from that class’s distribution pooled over clock cells, itself smoothed by adding one count to each of the seven classes. We remove <i>i</i> and normalize the other counts to obtain <i>r</i><sub>0</sub>.</p>
+<p><strong>Elapsed</strong> adds an offset <i>b</i> for each elapsed bucket and possible destination to the log of each baseline probability. <strong>History</strong> refits these offsets and adds a prior-class term <i>g</i> and an elapsed-specific return term <i>d</i>. Its score for destination <i>j</i> is</p>
+<div class="formula"><span>log <i>r</i><sub>0,j</sub> + <i>b</i><sub>i,a,j</sub></span> <span>+ <i>g</i><sub>i,p,j</sub> + <i>d</i><sub>i,a</sub> 1(<i>j</i> = <i>p</i>).</span></div>
+<p>We exponentiate and normalize over alternatives. Within each current class we fit each extension separately on changed training origins with known onset. The objective is summed weighted negative log likelihood plus 25/2 times the sum of squared offsets. At unknown onset all models use Clock destinations. The estimation uses no completed episode length. There are 30 offsets per current class in Elapsed and 71 in History. These are parameter counts before shrinkage. Individual coefficients depend on the penalty because adding a common constant to the scores leaves their probabilities unchanged.</p>
+<h3>Scoring rule</h3>
+<p>The loss is the negative natural log of the probability assigned to the observed outcome.<sup><a href="#ref-7">7</a></sup> We average with survey weights. For conditional loss we use only changed origins, including those with unknown history. A full seven-class forecast also has to assign probability to staying in the same class.</p>
+<footer><a href="#abstract">Returning to a previous activity</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="results">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 04</span></header>
+<div class="kicker">03 &nbsp; / &nbsp; Prespecified transfer test</div>
+<h2>A gain concentrated at changes</h2>
+<p>The primary outcome was the change in conditional loss, History minus Elapsed, pooled over 2018 and 2019. Of 18,511 diaries, 18,506 had at least one change on the grid. We obtained a difference of <strong>−0.02547 nats per change</strong>. The interval below uses 10,000 paired bootstrap draws of entire diaries within year, retaining the original year sizes and all survey weights. We took the 2.5th and 97.5th percentiles of the weighted contrasts.</p>
+<div class="tab">
+<!-- begin scores -->
+<div class="tablewrap"><table id="t-scores">
+<caption>Table 2. Weighted loss in nats and top choice accuracy, 2018–19.</caption>
+<thead><tr><th scope="col">Model</th><th scope="col">Change loss</th><th scope="col">Change top 1</th><th scope="col">Full loss</th><th scope="col">Full top 1</th></tr></thead>
+<tbody>
+<tr><th scope="row">Clock</th><td data-label="Change loss">1.25198</td><td data-label="Change top 1">47.11%</td><td data-label="Full loss">0.36156</td><td data-label="Full top 1">90.558%</td></tr>
+<tr><th scope="row">Elapsed</th><td data-label="Change loss">1.24731</td><td data-label="Change top 1">47.60%</td><td data-label="Full loss">0.36112</td><td data-label="Full top 1">90.558%</td></tr>
+<tr><th scope="row">History</th><td data-label="Change loss">1.22184</td><td data-label="Change top 1">48.63%</td><td data-label="Full loss">0.35871</td><td data-label="Full top 1">90.567%</td></tr>
+</tbody></table></div>
+<!-- end scores -->
+</div>
+<p class="note">The changed subset ranks only the six alternatives. The full analysis ranks all seven classes at every origin. Ties follow the fixed class order on page 2.</p>
+<figure><div class="plot">
+<!-- begin checks -->
+<svg class="wide" viewBox="0 0 640 247" role="img" aria-labelledby="transfer-wide">
+<title id="transfer-wide">Loss differences at changes, History minus Elapsed. 2018–19 −0.02547 nats over 172,499 changes. 2018 −0.02509 nats over 86,783 changes. 2019 −0.02585 nats over 85,716 changes. Seven minutes later −0.02499 nats over 168,717 changes. Awake at home −0.03054 nats over 103,234 changes. Neither class Other −0.04464 nats over 67,811 changes. 2025 −0.03246 nats over 59,452 changes</title>
+<text x="2.00" y="14.00" class="head" text-anchor="start">Sample</text>
+<text x="560.00" y="14.00" class="head" text-anchor="end">Changes</text>
+<text x="637.00" y="14.00" class="head" text-anchor="end">Difference</text>
+<text x="167.00" y="14.00" class="accent" text-anchor="start">Lower loss with History</text>
+<line x1="466.00" x2="466.00" y1="21.00" y2="222.00" class="dark"/>
+<text x="466.00" y="241.00" class="tick" text-anchor="middle">0</text>
+<line x1="406.20" x2="406.20" y1="21.00" y2="222.00" class="grid"/>
+<text x="406.20" y="241.00" class="tick" text-anchor="middle">−.01</text>
+<line x1="346.40" x2="346.40" y1="21.00" y2="222.00" class="grid"/>
+<text x="346.40" y="241.00" class="tick" text-anchor="middle">−.02</text>
+<line x1="286.60" x2="286.60" y1="21.00" y2="222.00" class="grid"/>
+<text x="286.60" y="241.00" class="tick" text-anchor="middle">−.03</text>
+<line x1="226.80" x2="226.80" y1="21.00" y2="222.00" class="grid"/>
+<text x="226.80" y="241.00" class="tick" text-anchor="middle">−.04</text>
+<line x1="167.00" x2="167.00" y1="21.00" y2="222.00" class="grid"/>
+<text x="167.00" y="241.00" class="tick" text-anchor="middle">−.05</text>
+<line x1="313.71" x2="466.00" y1="34.00" y2="34.00" class="stem"/>
+<line x1="304.34" x2="322.90" y1="34.00" y2="34.00" class="ci"/>
+<line x1="304.34" x2="304.34" y1="28.00" y2="40.00" class="ci"/>
+<line x1="322.90" x2="322.90" y1="28.00" y2="40.00" class="ci"/>
+<circle cx="313.71" cy="34" r="3.9" class="teal"/>
+<text x="1.00" y="38.00" class="head" text-anchor="start">2018–19</text>
+<text x="560.00" y="38.00" class="tick" text-anchor="end">172,499</text>
+<text x="638.00" y="38.00" class="accent" text-anchor="end">−0.02547</text>
+<line x1="315.97" x2="466.00" y1="61.00" y2="61.00" class="stem"/>
+<circle cx="315.97" cy="61" r="3.9" class="teal"/>
+<text x="1.00" y="65.00" class="" text-anchor="start">2018</text>
+<text x="560.00" y="65.00" class="tick" text-anchor="end">86,783</text>
+<text x="638.00" y="65.00" class="accent" text-anchor="end">−0.02509</text>
+<line x1="311.43" x2="466.00" y1="88.00" y2="88.00" class="stem"/>
+<circle cx="311.43" cy="88" r="3.9" class="teal"/>
+<text x="1.00" y="92.00" class="" text-anchor="start">2019</text>
+<text x="560.00" y="92.00" class="tick" text-anchor="end">85,716</text>
+<text x="638.00" y="92.00" class="accent" text-anchor="end">−0.02585</text>
+<line x1="316.53" x2="466.00" y1="115.00" y2="115.00" class="stem"/>
+<circle cx="316.53" cy="115" r="3.9" class="teal"/>
+<text x="1.00" y="119.00" class="" text-anchor="start">Seven minutes later</text>
+<text x="560.00" y="119.00" class="tick" text-anchor="end">168,717</text>
+<text x="638.00" y="119.00" class="accent" text-anchor="end">−0.02499</text>
+<line x1="283.36" x2="466.00" y1="142.00" y2="142.00" class="stem"/>
+<circle cx="283.36" cy="142" r="3.9" class="teal"/>
+<text x="1.00" y="146.00" class="" text-anchor="start">Awake at home</text>
+<text x="560.00" y="146.00" class="tick" text-anchor="end">103,234</text>
+<text x="638.00" y="146.00" class="accent" text-anchor="end">−0.03054</text>
+<line x1="199.04" x2="466.00" y1="169.00" y2="169.00" class="stem"/>
+<circle cx="199.04" cy="169" r="3.9" class="teal"/>
+<text x="1.00" y="173.00" class="" text-anchor="start">Neither class Other</text>
+<text x="560.00" y="173.00" class="tick" text-anchor="end">67,811</text>
+<text x="638.00" y="173.00" class="accent" text-anchor="end">−0.04464</text>
+<line x1="271.91" x2="466.00" y1="196.00" y2="196.00" class="stem"/>
+<circle cx="271.91" cy="196" r="3.9" class="teal"/>
+<text x="1.00" y="200.00" class="" text-anchor="start">2025</text>
+<text x="560.00" y="200.00" class="tick" text-anchor="end">59,452</text>
+<text x="638.00" y="200.00" class="accent" text-anchor="end">−0.03246</text>
+</svg>
+<!-- end checks -->
+<!-- begin m_checks -->
+<svg class="narrow" viewBox="0 0 320 366" role="img" aria-labelledby="transfer-narrow">
+<title id="transfer-narrow">Loss differences at changes, History minus Elapsed. 2018–19 −0.02547 nats over 172,499 changes. 2018 −0.02509 nats over 86,783 changes. 2019 −0.02585 nats over 85,716 changes. Seven minutes later −0.02499 nats over 168,717 changes. Awake at home −0.03054 nats over 103,234 changes. Neither class Other −0.04464 nats over 67,811 changes. 2025 −0.03246 nats over 59,452 changes</title>
+<line x1="306.00" x2="306.00" y1="21.00" y2="341.00" class="dark"/>
+<text x="306.00" y="360.00" class="tick" text-anchor="middle">0</text>
+<line x1="247.20" x2="247.20" y1="21.00" y2="341.00" class="grid"/>
+<text x="247.20" y="360.00" class="tick" text-anchor="middle">−.01</text>
+<line x1="188.40" x2="188.40" y1="21.00" y2="341.00" class="grid"/>
+<text x="188.40" y="360.00" class="tick" text-anchor="middle">−.02</text>
+<line x1="129.60" x2="129.60" y1="21.00" y2="341.00" class="grid"/>
+<text x="129.60" y="360.00" class="tick" text-anchor="middle">−.03</text>
+<line x1="70.80" x2="70.80" y1="21.00" y2="341.00" class="grid"/>
+<text x="70.80" y="360.00" class="tick" text-anchor="middle">−.04</text>
+<line x1="12.00" x2="12.00" y1="21.00" y2="341.00" class="grid"/>
+<text x="12.00" y="360.00" class="tick" text-anchor="middle">−.05</text>
+<line x1="156.25" x2="306.00" y1="49.00" y2="49.00" class="stem"/>
+<line x1="147.05" x2="165.29" y1="49.00" y2="49.00" class="ci"/>
+<line x1="147.05" x2="147.05" y1="43.00" y2="55.00" class="ci"/>
+<line x1="165.29" x2="165.29" y1="43.00" y2="55.00" class="ci"/>
+<circle cx="156.25" cy="49" r="3.9" class="teal"/>
+<text x="1.00" y="38.00" class="head" text-anchor="start">2018–19</text>
+<text x="228.00" y="38.00" class="tick" text-anchor="end">172,499</text>
+<text x="318.00" y="38.00" class="accent" text-anchor="end">−0.02547</text>
+<line x1="158.48" x2="306.00" y1="93.00" y2="93.00" class="stem"/>
+<circle cx="158.48" cy="93" r="3.9" class="teal"/>
+<text x="1.00" y="82.00" class="" text-anchor="start">2018</text>
+<text x="228.00" y="82.00" class="tick" text-anchor="end">86,783</text>
+<text x="318.00" y="82.00" class="accent" text-anchor="end">−0.02509</text>
+<line x1="154.01" x2="306.00" y1="137.00" y2="137.00" class="stem"/>
+<circle cx="154.01" cy="137" r="3.9" class="teal"/>
+<text x="1.00" y="126.00" class="" text-anchor="start">2019</text>
+<text x="228.00" y="126.00" class="tick" text-anchor="end">85,716</text>
+<text x="318.00" y="126.00" class="accent" text-anchor="end">−0.02585</text>
+<line x1="159.03" x2="306.00" y1="181.00" y2="181.00" class="stem"/>
+<circle cx="159.03" cy="181" r="3.9" class="teal"/>
+<text x="1.00" y="170.00" class="" text-anchor="start">Seven minutes later</text>
+<text x="228.00" y="170.00" class="tick" text-anchor="end">168,717</text>
+<text x="318.00" y="170.00" class="accent" text-anchor="end">−0.02499</text>
+<line x1="126.41" x2="306.00" y1="225.00" y2="225.00" class="stem"/>
+<circle cx="126.41" cy="225" r="3.9" class="teal"/>
+<text x="1.00" y="214.00" class="" text-anchor="start">Awake at home</text>
+<text x="228.00" y="214.00" class="tick" text-anchor="end">103,234</text>
+<text x="318.00" y="214.00" class="accent" text-anchor="end">−0.03054</text>
+<line x1="43.50" x2="306.00" y1="269.00" y2="269.00" class="stem"/>
+<circle cx="43.50" cy="269" r="3.9" class="teal"/>
+<text x="1.00" y="258.00" class="" text-anchor="start">Neither class Other</text>
+<text x="228.00" y="258.00" class="tick" text-anchor="end">67,811</text>
+<text x="318.00" y="258.00" class="accent" text-anchor="end">−0.04464</text>
+<line x1="115.16" x2="306.00" y1="313.00" y2="313.00" class="stem"/>
+<circle cx="115.16" cy="313" r="3.9" class="teal"/>
+<text x="1.00" y="302.00" class="" text-anchor="start">2025</text>
+<text x="228.00" y="302.00" class="tick" text-anchor="end">59,452</text>
+<text x="318.00" y="302.00" class="accent" text-anchor="end">−0.03246</text>
+</svg>
+<!-- end m_checks -->
+</div><figcaption><strong>Figure 1.</strong> Conditional loss differences in nats. The whisker on the pooled row shows the primary 95% interval [−0.02703, −0.02393]. Remaining rows are descriptive. Horizontal positions use the same scale throughout.</figcaption></figure>
+<p>Moving both origin and target seven minutes later reduced alignment with quarter-hour reports. We retained the original clock bin. “Awake at home” uses only the five named home activity classes at the origin. “Neither class Other” requires both a known prior and a current class outside Other. The destination can still be Other.</p>
+<p>The common switch model predicted change at 9.35% of weighted origins on average, against 9.45% observed. Its binary loss was 0.24322 nats and its Brier score was 0.07100. The full loss equals this binary loss plus the change fraction times conditional loss. Multiplication by 0.09452 explains the small gain of 0.00241 nats per origin.</p>
+<footer><a href="#abstract">Returning to a previous activity</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="returns">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 05</span></header>
+<div class="kicker">04 &nbsp; / &nbsp; Descriptive results</div>
+<h2>When does history help?</h2>
+<p>Among the 154,018 changed origins with a known preceding class, 43,131 returned to that class. The weighted fraction was 27.53%. The History forecast did better on those returns and worse on the 110,887 changes to a third class. The two models agreed by construction when the beginning of an episode was unavailable.</p>
+<div class="tab">
+<!-- begin outcomes -->
+<div class="tablewrap"><table id="t-outcomes">
+<caption>Table 3. Partition of the loss difference among all changed origins.</caption>
+<thead><tr><th scope="col">Outcome</th><th scope="col">Count</th><th scope="col">Share</th><th scope="col">Within group</th><th scope="col">Contribution</th></tr></thead>
+<tbody>
+<tr><th scope="row">Return</th><td data-label="Count">43,131</td><td data-label="Share">24.47%</td><td data-label="Within group">−0.13926</td><td data-label="Contribution">−0.03408</td></tr>
+<tr><th scope="row">Third class</th><td data-label="Count">110,887</td><td data-label="Share">64.41%</td><td data-label="Within group">+0.01337</td><td data-label="Contribution">+0.00861</td></tr>
+<tr><th scope="row">Unknown prior</th><td data-label="Count">18,481</td><td data-label="Share">11.12%</td><td data-label="Within group">0.00000</td><td data-label="Contribution">0.00000</td></tr>
+</tbody></table></div>
+<!-- end outcomes -->
+</div>
+<p class="note">Shares use all weighted changes as the denominator, including unknown history. Each contribution equals the group’s share times its conditional loss difference, in nats. Contributions sum to −0.02547 up to rounding.</p>
+<p>The previous activity is observable at prediction time. Whether the person returns to it is known only at the horizon. Choosing a model by the rows of Table 3 would require the outcome in advance.</p>
+<figure><div class="plot">
+<!-- begin origins -->
+<svg class="wide" viewBox="0 0 640 247" role="img" aria-labelledby="origin-wide">
+<title id="origin-wide">Loss differences at changes, History minus Elapsed. Household −0.04439 nats over 35,201 changes. Food or drink −0.04077 nats over 24,701 changes. Other −0.02463 nats over 47,266 changes. Leisure −0.01529 nats over 38,424 changes. Work or study −0.00487 nats over 3,854 changes. Sleep −0.00414 nats over 21,999 changes. Exercise −0.00250 nats over 1,054 changes</title>
+<text x="2.00" y="14.00" class="head" text-anchor="start">Current class</text>
+<text x="560.00" y="14.00" class="head" text-anchor="end">Changes</text>
+<text x="637.00" y="14.00" class="head" text-anchor="end">Difference</text>
+<text x="167.00" y="14.00" class="accent" text-anchor="start">Lower loss with History</text>
+<line x1="466.00" x2="466.00" y1="21.00" y2="222.00" class="dark"/>
+<text x="466.00" y="241.00" class="tick" text-anchor="middle">0</text>
+<line x1="406.20" x2="406.20" y1="21.00" y2="222.00" class="grid"/>
+<text x="406.20" y="241.00" class="tick" text-anchor="middle">−.01</text>
+<line x1="346.40" x2="346.40" y1="21.00" y2="222.00" class="grid"/>
+<text x="346.40" y="241.00" class="tick" text-anchor="middle">−.02</text>
+<line x1="286.60" x2="286.60" y1="21.00" y2="222.00" class="grid"/>
+<text x="286.60" y="241.00" class="tick" text-anchor="middle">−.03</text>
+<line x1="226.80" x2="226.80" y1="21.00" y2="222.00" class="grid"/>
+<text x="226.80" y="241.00" class="tick" text-anchor="middle">−.04</text>
+<line x1="167.00" x2="167.00" y1="21.00" y2="222.00" class="grid"/>
+<text x="167.00" y="241.00" class="tick" text-anchor="middle">−.05</text>
+<line x1="200.55" x2="466.00" y1="34.00" y2="34.00" class="stem"/>
+<circle cx="200.55" cy="34" r="3.9" class="teal"/>
+<text x="1.00" y="38.00" class="" text-anchor="start">Household</text>
+<text x="560.00" y="38.00" class="tick" text-anchor="end">35,201</text>
+<text x="638.00" y="38.00" class="accent" text-anchor="end">−0.04439</text>
+<line x1="222.18" x2="466.00" y1="61.00" y2="61.00" class="stem"/>
+<circle cx="222.18" cy="61" r="3.9" class="teal"/>
+<text x="1.00" y="65.00" class="" text-anchor="start">Food or drink</text>
+<text x="560.00" y="65.00" class="tick" text-anchor="end">24,701</text>
+<text x="638.00" y="65.00" class="accent" text-anchor="end">−0.04077</text>
+<line x1="318.72" x2="466.00" y1="88.00" y2="88.00" class="stem"/>
+<circle cx="318.72" cy="88" r="3.9" class="teal"/>
+<text x="1.00" y="92.00" class="" text-anchor="start">Other</text>
+<text x="560.00" y="92.00" class="tick" text-anchor="end">47,266</text>
+<text x="638.00" y="92.00" class="accent" text-anchor="end">−0.02463</text>
+<line x1="374.55" x2="466.00" y1="115.00" y2="115.00" class="stem"/>
+<circle cx="374.55" cy="115" r="3.9" class="teal"/>
+<text x="1.00" y="119.00" class="" text-anchor="start">Leisure</text>
+<text x="560.00" y="119.00" class="tick" text-anchor="end">38,424</text>
+<text x="638.00" y="119.00" class="accent" text-anchor="end">−0.01529</text>
+<line x1="436.86" x2="466.00" y1="142.00" y2="142.00" class="stem"/>
+<circle cx="436.86" cy="142" r="3.9" class="teal"/>
+<text x="1.00" y="146.00" class="" text-anchor="start">Work or study</text>
+<text x="560.00" y="146.00" class="tick" text-anchor="end">3,854</text>
+<text x="638.00" y="146.00" class="accent" text-anchor="end">−0.00487</text>
+<line x1="441.24" x2="466.00" y1="169.00" y2="169.00" class="stem"/>
+<circle cx="441.24" cy="169" r="3.9" class="teal"/>
+<text x="1.00" y="173.00" class="" text-anchor="start">Sleep</text>
+<text x="560.00" y="173.00" class="tick" text-anchor="end">21,999</text>
+<text x="638.00" y="173.00" class="accent" text-anchor="end">−0.00414</text>
+<line x1="451.02" x2="466.00" y1="196.00" y2="196.00" class="stem"/>
+<circle cx="451.02" cy="196" r="3.9" class="teal"/>
+<text x="1.00" y="200.00" class="" text-anchor="start">Exercise</text>
+<text x="560.00" y="200.00" class="tick" text-anchor="end">1,054</text>
+<text x="638.00" y="200.00" class="accent" text-anchor="end">−0.00250</text>
+</svg>
+<!-- end origins -->
+<!-- begin m_origins -->
+<svg class="narrow" viewBox="0 0 320 366" role="img" aria-labelledby="origin-narrow">
+<title id="origin-narrow">Loss differences at changes, History minus Elapsed. Household −0.04439 nats over 35,201 changes. Food or drink −0.04077 nats over 24,701 changes. Other −0.02463 nats over 47,266 changes. Leisure −0.01529 nats over 38,424 changes. Work or study −0.00487 nats over 3,854 changes. Sleep −0.00414 nats over 21,999 changes. Exercise −0.00250 nats over 1,054 changes</title>
+<line x1="306.00" x2="306.00" y1="21.00" y2="341.00" class="dark"/>
+<text x="306.00" y="360.00" class="tick" text-anchor="middle">0</text>
+<line x1="247.20" x2="247.20" y1="21.00" y2="341.00" class="grid"/>
+<text x="247.20" y="360.00" class="tick" text-anchor="middle">−.01</text>
+<line x1="188.40" x2="188.40" y1="21.00" y2="341.00" class="grid"/>
+<text x="188.40" y="360.00" class="tick" text-anchor="middle">−.02</text>
+<line x1="129.60" x2="129.60" y1="21.00" y2="341.00" class="grid"/>
+<text x="129.60" y="360.00" class="tick" text-anchor="middle">−.03</text>
+<line x1="70.80" x2="70.80" y1="21.00" y2="341.00" class="grid"/>
+<text x="70.80" y="360.00" class="tick" text-anchor="middle">−.04</text>
+<line x1="12.00" x2="12.00" y1="21.00" y2="341.00" class="grid"/>
+<text x="12.00" y="360.00" class="tick" text-anchor="middle">−.05</text>
+<line x1="44.99" x2="306.00" y1="49.00" y2="49.00" class="stem"/>
+<circle cx="44.99" cy="49" r="3.9" class="teal"/>
+<text x="1.00" y="38.00" class="" text-anchor="start">Household</text>
+<text x="228.00" y="38.00" class="tick" text-anchor="end">35,201</text>
+<text x="318.00" y="38.00" class="accent" text-anchor="end">−0.04439</text>
+<line x1="66.26" x2="306.00" y1="93.00" y2="93.00" class="stem"/>
+<circle cx="66.26" cy="93" r="3.9" class="teal"/>
+<text x="1.00" y="82.00" class="" text-anchor="start">Food or drink</text>
+<text x="228.00" y="82.00" class="tick" text-anchor="end">24,701</text>
+<text x="318.00" y="82.00" class="accent" text-anchor="end">−0.04077</text>
+<line x1="161.19" x2="306.00" y1="137.00" y2="137.00" class="stem"/>
+<circle cx="161.19" cy="137" r="3.9" class="teal"/>
+<text x="1.00" y="126.00" class="" text-anchor="start">Other</text>
+<text x="228.00" y="126.00" class="tick" text-anchor="end">47,266</text>
+<text x="318.00" y="126.00" class="accent" text-anchor="end">−0.02463</text>
+<line x1="216.08" x2="306.00" y1="181.00" y2="181.00" class="stem"/>
+<circle cx="216.08" cy="181" r="3.9" class="teal"/>
+<text x="1.00" y="170.00" class="" text-anchor="start">Leisure</text>
+<text x="228.00" y="170.00" class="tick" text-anchor="end">38,424</text>
+<text x="318.00" y="170.00" class="accent" text-anchor="end">−0.01529</text>
+<line x1="277.35" x2="306.00" y1="225.00" y2="225.00" class="stem"/>
+<circle cx="277.35" cy="225" r="3.9" class="teal"/>
+<text x="1.00" y="214.00" class="" text-anchor="start">Work or study</text>
+<text x="228.00" y="214.00" class="tick" text-anchor="end">3,854</text>
+<text x="318.00" y="214.00" class="accent" text-anchor="end">−0.00487</text>
+<line x1="281.66" x2="306.00" y1="269.00" y2="269.00" class="stem"/>
+<circle cx="281.66" cy="269" r="3.9" class="teal"/>
+<text x="1.00" y="258.00" class="" text-anchor="start">Sleep</text>
+<text x="228.00" y="258.00" class="tick" text-anchor="end">21,999</text>
+<text x="318.00" y="258.00" class="accent" text-anchor="end">−0.00414</text>
+<line x1="291.27" x2="306.00" y1="313.00" y2="313.00" class="stem"/>
+<circle cx="291.27" cy="313" r="3.9" class="teal"/>
+<text x="1.00" y="302.00" class="" text-anchor="start">Exercise</text>
+<text x="228.00" y="302.00" class="tick" text-anchor="end">1,054</text>
+<text x="318.00" y="302.00" class="accent" text-anchor="end">−0.00250</text>
+</svg>
+<!-- end m_origins -->
+</div><figcaption><strong>Figure 2.</strong> Differences in conditional log loss by current activity. Each row compares History with Elapsed on changes from that class, including unknown prior activities. Counts are unweighted. The figure describes the pooled test and does not estimate separate subgroup effects with uncertainty.</figcaption></figure>
+<p>The largest reductions per change were for household tasks and eating or drinking. Exercise contributed only 1,054 changed origins, and the difference was small. Class boundaries matter. A return to Other could involve two different trips or personal tasks. Restricting the previous and current classes to exclude Other left a reduction of 0.04464 nats across 67,811 changes.</p>
+<footer><a href="#abstract">Returning to a previous activity</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="reliability">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 06</span></header>
+<div class="kicker">05 &nbsp; / &nbsp; Exploratory decomposition</div>
+<h2>Scoring the return decision</h2>
+<p>After reviewing the primary results we split the six-way score into two decisions. Given a change and known history, let <i>u</i> be the probability assigned to the previous class. Score return versus no return using <i>u</i>. For other destinations, divide their probabilities by 1 − <i>u</i> and score the resulting five-way distribution on nonreturns alone.</p>
+<div class="tab">
+<!-- begin decompose -->
+<div class="tablewrap"><table id="t-return">
+<caption>Table 4. Exploratory scores among changes with a known prior class.</caption>
+<thead><tr><th scope="col">Quantity</th><th scope="col">Elapsed</th><th scope="col">History</th><th scope="col">Difference</th></tr></thead>
+<tbody>
+<tr><th scope="row">Mean forecast of return</th><td data-label="Elapsed">24.50%</td><td data-label="History">26.46%</td><td data-label="Difference">+1.96 pp</td></tr>
+<tr><th scope="row">Brier score of return</th><td data-label="Elapsed">0.17202</td><td data-label="History">0.16409</td><td data-label="Difference">−0.00793</td></tr>
+<tr><th scope="row">Binary return loss</th><td data-label="Elapsed">0.51343</td><td data-label="History">0.48871</td><td data-label="Difference">−0.02472</td></tr>
+<tr><th scope="row">Five-way loss if no return</th><td data-label="Elapsed">1.01002</td><td data-label="History">1.00460</td><td data-label="Difference">−0.00542</td></tr>
+<tr><th scope="row">Six-way loss</th><td data-label="Elapsed">1.24538</td><td data-label="History">1.21673</td><td data-label="Difference">−0.02865</td></tr>
+</tbody></table></div>
+<!-- end decompose -->
+</div>
+<p class="note">History minus Elapsed. Losses use nats. The mean forecast difference uses percentage points (pp).</p>
+<p>The binary return loss fell by 0.02472 nats. Weighting the smaller five-way gain by the 72.47% share of nonreturns adds 0.00393 nats. The binary component therefore accounts for 86.3% of the gain on known history. On actual nonreturns the larger allocation to return cost more than the improvement in the relative probabilities of the remaining classes.</p>
+<figure><div class="plot">
+<!-- begin calibration -->
+<svg class="wide" viewBox="0 0 640 287" role="img" aria-labelledby="calibration-wide">
+<title id="calibration-wide">Return reliability in tenths. Elapsed tends to understate return frequency. History draws closer to the diagonal. The top bins are sparse.</title>
+<text x="58.00" y="17.00" class="warm" text-anchor="start">Elapsed</text>
+<text x="269.00" y="17.00" class="tick" text-anchor="end">Observed ↑</text>
+<text x="163.50" y="282.00" class="tick" text-anchor="middle">Forecast probability →</text>
+<line x1="58.00" x2="58.00" y1="246.00" y2="35.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="246.00" y2="246.00" class="grid"/>
+<text x="58.00" y="262.00" class="tick" text-anchor="middle">0%</text>
+<text x="49.00" y="250.00" class="tick" text-anchor="end">0%</text>
+<line x1="100.20" x2="100.20" y1="246.00" y2="35.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="203.80" y2="203.80" class="grid"/>
+<text x="100.20" y="262.00" class="tick" text-anchor="middle">20%</text>
+<text x="49.00" y="207.80" class="tick" text-anchor="end">20%</text>
+<line x1="142.40" x2="142.40" y1="246.00" y2="35.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="161.60" y2="161.60" class="grid"/>
+<text x="142.40" y="262.00" class="tick" text-anchor="middle">40%</text>
+<text x="49.00" y="165.60" class="tick" text-anchor="end">40%</text>
+<line x1="184.60" x2="184.60" y1="246.00" y2="35.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="119.40" y2="119.40" class="grid"/>
+<text x="184.60" y="262.00" class="tick" text-anchor="middle">60%</text>
+<text x="49.00" y="123.40" class="tick" text-anchor="end">60%</text>
+<line x1="226.80" x2="226.80" y1="246.00" y2="35.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="77.20" y2="77.20" class="grid"/>
+<text x="226.80" y="262.00" class="tick" text-anchor="middle">80%</text>
+<text x="49.00" y="81.20" class="tick" text-anchor="end">80%</text>
+<line x1="269.00" x2="269.00" y1="246.00" y2="35.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="35.00" y2="35.00" class="grid"/>
+<text x="269.00" y="262.00" class="tick" text-anchor="middle">100%</text>
+<text x="49.00" y="39.00" class="tick" text-anchor="end">100%</text>
+<line x1="58.00" x2="269.00" y1="246.00" y2="35.00" class="dark"/>
+<circle cx="65.91" cy="234.19" r="5.94" class="rust"><title>36,302 changes, predicted 3.75%, observed 5.60%</title></circle>
+<circle cx="91.43" cy="206.25" r="4.54" class="rust"><title>21,338 changes, predicted 15.84%, observed 18.84%</title></circle>
+<circle cx="110.49" cy="186.64" r="6.03" class="rust"><title>39,053 changes, predicted 24.88%, observed 28.13%</title></circle>
+<circle cx="131.18" cy="164.57" r="5.17" class="rust"><title>30,236 changes, predicted 34.68%, observed 38.59%</title></circle>
+<circle cx="151.74" cy="143.86" r="4.06" class="rust"><title>17,990 changes, predicted 44.43%, observed 48.41%</title></circle>
+<circle cx="171.92" cy="127.00" r="2.50" class="rust"><title>6,679 changes, predicted 53.99%, observed 56.40%</title></circle>
+<circle cx="192.65" cy="111.74" r="2.10" class="rust"><title>986 changes, predicted 63.81%, observed 63.63%</title></circle>
+<circle cx="215.25" cy="80.22" r="2.10" class="rust"><title>948 changes, predicted 74.52%, observed 78.57%</title></circle>
+<circle cx="233.34" cy="60.23" r="2.10" class="rust"><title>458 changes, predicted 83.10%, observed 88.04%</title></circle>
+<circle cx="253.63" cy="42.59" r="2.10" class="rust"><title>28 changes, predicted 92.71%, observed 96.40%</title></circle>
+<text x="378.00" y="17.00" class="accent" text-anchor="start">History</text>
+<text x="589.00" y="17.00" class="tick" text-anchor="end">Observed ↑</text>
+<text x="483.50" y="282.00" class="tick" text-anchor="middle">Forecast probability →</text>
+<line x1="378.00" x2="378.00" y1="246.00" y2="35.00" class="grid"/>
+<line x1="378.00" x2="589.00" y1="246.00" y2="246.00" class="grid"/>
+<text x="378.00" y="262.00" class="tick" text-anchor="middle">0%</text>
+<text x="369.00" y="250.00" class="tick" text-anchor="end">0%</text>
+<line x1="420.20" x2="420.20" y1="246.00" y2="35.00" class="grid"/>
+<line x1="378.00" x2="589.00" y1="203.80" y2="203.80" class="grid"/>
+<text x="420.20" y="262.00" class="tick" text-anchor="middle">20%</text>
+<text x="369.00" y="207.80" class="tick" text-anchor="end">20%</text>
+<line x1="462.40" x2="462.40" y1="246.00" y2="35.00" class="grid"/>
+<line x1="378.00" x2="589.00" y1="161.60" y2="161.60" class="grid"/>
+<text x="462.40" y="262.00" class="tick" text-anchor="middle">40%</text>
+<text x="369.00" y="165.60" class="tick" text-anchor="end">40%</text>
+<line x1="504.60" x2="504.60" y1="246.00" y2="35.00" class="grid"/>
+<line x1="378.00" x2="589.00" y1="119.40" y2="119.40" class="grid"/>
+<text x="504.60" y="262.00" class="tick" text-anchor="middle">60%</text>
+<text x="369.00" y="123.40" class="tick" text-anchor="end">60%</text>
+<line x1="546.80" x2="546.80" y1="246.00" y2="35.00" class="grid"/>
+<line x1="378.00" x2="589.00" y1="77.20" y2="77.20" class="grid"/>
+<text x="546.80" y="262.00" class="tick" text-anchor="middle">80%</text>
+<text x="369.00" y="81.20" class="tick" text-anchor="end">80%</text>
+<line x1="589.00" x2="589.00" y1="246.00" y2="35.00" class="grid"/>
+<line x1="378.00" x2="589.00" y1="35.00" y2="35.00" class="grid"/>
+<text x="589.00" y="262.00" class="tick" text-anchor="middle">100%</text>
+<text x="369.00" y="39.00" class="tick" text-anchor="end">100%</text>
+<line x1="378.00" x2="589.00" y1="246.00" y2="35.00" class="dark"/>
+<circle cx="386.79" cy="238.09" r="6.15" class="teal"><title>39,501 changes, predicted 4.17%, observed 3.75%</title></circle>
+<circle cx="409.90" cy="211.84" r="4.26" class="teal"><title>19,378 changes, predicted 15.12%, observed 16.19%</title></circle>
+<circle cx="431.59" cy="185.79" r="5.24" class="teal"><title>28,688 changes, predicted 25.40%, observed 28.54%</title></circle>
+<circle cx="451.53" cy="170.29" r="5.29" class="teal"><title>31,203 changes, predicted 34.85%, observed 35.88%</title></circle>
+<circle cx="472.05" cy="147.73" r="4.13" class="teal"><title>19,003 changes, predicted 44.58%, observed 46.57%</title></circle>
+<circle cx="493.67" cy="128.39" r="3.00" class="teal"><title>9,427 changes, predicted 54.82%, observed 55.74%</title></circle>
+<circle cx="513.60" cy="112.79" r="2.10" class="teal"><title>4,124 changes, predicted 64.27%, observed 63.13%</title></circle>
+<circle cx="534.48" cy="95.32" r="2.10" class="teal"><title>1,708 changes, predicted 74.16%, observed 71.41%</title></circle>
+<circle cx="555.01" cy="64.17" r="2.10" class="teal"><title>942 changes, predicted 83.89%, observed 86.17%</title></circle>
+<circle cx="574.31" cy="55.80" r="2.10" class="teal"><title>44 changes, predicted 93.04%, observed 90.14%</title></circle>
+</svg>
+<!-- end calibration -->
+<!-- begin m_calibration -->
+<svg class="narrow" viewBox="0 0 320 574" role="img" aria-labelledby="calibration-narrow">
+<title id="calibration-narrow">Return reliability in tenths. Elapsed tends to understate return frequency. History draws closer to the diagonal. The top bins are sparse.</title>
+<text x="58.00" y="17.00" class="warm" text-anchor="start">Elapsed</text>
+<text x="269.00" y="17.00" class="tick" text-anchor="end">Observed ↑</text>
+<text x="163.50" y="282.00" class="tick" text-anchor="middle">Forecast probability →</text>
+<line x1="58.00" x2="58.00" y1="246.00" y2="35.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="246.00" y2="246.00" class="grid"/>
+<text x="58.00" y="262.00" class="tick" text-anchor="middle">0%</text>
+<text x="49.00" y="250.00" class="tick" text-anchor="end">0%</text>
+<line x1="100.20" x2="100.20" y1="246.00" y2="35.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="203.80" y2="203.80" class="grid"/>
+<text x="100.20" y="262.00" class="tick" text-anchor="middle">20%</text>
+<text x="49.00" y="207.80" class="tick" text-anchor="end">20%</text>
+<line x1="142.40" x2="142.40" y1="246.00" y2="35.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="161.60" y2="161.60" class="grid"/>
+<text x="142.40" y="262.00" class="tick" text-anchor="middle">40%</text>
+<text x="49.00" y="165.60" class="tick" text-anchor="end">40%</text>
+<line x1="184.60" x2="184.60" y1="246.00" y2="35.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="119.40" y2="119.40" class="grid"/>
+<text x="184.60" y="262.00" class="tick" text-anchor="middle">60%</text>
+<text x="49.00" y="123.40" class="tick" text-anchor="end">60%</text>
+<line x1="226.80" x2="226.80" y1="246.00" y2="35.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="77.20" y2="77.20" class="grid"/>
+<text x="226.80" y="262.00" class="tick" text-anchor="middle">80%</text>
+<text x="49.00" y="81.20" class="tick" text-anchor="end">80%</text>
+<line x1="269.00" x2="269.00" y1="246.00" y2="35.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="35.00" y2="35.00" class="grid"/>
+<text x="269.00" y="262.00" class="tick" text-anchor="middle">100%</text>
+<text x="49.00" y="39.00" class="tick" text-anchor="end">100%</text>
+<line x1="58.00" x2="269.00" y1="246.00" y2="35.00" class="dark"/>
+<circle cx="65.91" cy="234.19" r="5.94" class="rust"><title>36,302 changes, predicted 3.75%, observed 5.60%</title></circle>
+<circle cx="91.43" cy="206.25" r="4.54" class="rust"><title>21,338 changes, predicted 15.84%, observed 18.84%</title></circle>
+<circle cx="110.49" cy="186.64" r="6.03" class="rust"><title>39,053 changes, predicted 24.88%, observed 28.13%</title></circle>
+<circle cx="131.18" cy="164.57" r="5.17" class="rust"><title>30,236 changes, predicted 34.68%, observed 38.59%</title></circle>
+<circle cx="151.74" cy="143.86" r="4.06" class="rust"><title>17,990 changes, predicted 44.43%, observed 48.41%</title></circle>
+<circle cx="171.92" cy="127.00" r="2.50" class="rust"><title>6,679 changes, predicted 53.99%, observed 56.40%</title></circle>
+<circle cx="192.65" cy="111.74" r="2.10" class="rust"><title>986 changes, predicted 63.81%, observed 63.63%</title></circle>
+<circle cx="215.25" cy="80.22" r="2.10" class="rust"><title>948 changes, predicted 74.52%, observed 78.57%</title></circle>
+<circle cx="233.34" cy="60.23" r="2.10" class="rust"><title>458 changes, predicted 83.10%, observed 88.04%</title></circle>
+<circle cx="253.63" cy="42.59" r="2.10" class="rust"><title>28 changes, predicted 92.71%, observed 96.40%</title></circle>
+<text x="58.00" y="304.00" class="accent" text-anchor="start">History</text>
+<text x="269.00" y="304.00" class="tick" text-anchor="end">Observed ↑</text>
+<text x="163.50" y="569.00" class="tick" text-anchor="middle">Forecast probability →</text>
+<line x1="58.00" x2="58.00" y1="533.00" y2="322.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="533.00" y2="533.00" class="grid"/>
+<text x="58.00" y="549.00" class="tick" text-anchor="middle">0%</text>
+<text x="49.00" y="537.00" class="tick" text-anchor="end">0%</text>
+<line x1="100.20" x2="100.20" y1="533.00" y2="322.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="490.80" y2="490.80" class="grid"/>
+<text x="100.20" y="549.00" class="tick" text-anchor="middle">20%</text>
+<text x="49.00" y="494.80" class="tick" text-anchor="end">20%</text>
+<line x1="142.40" x2="142.40" y1="533.00" y2="322.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="448.60" y2="448.60" class="grid"/>
+<text x="142.40" y="549.00" class="tick" text-anchor="middle">40%</text>
+<text x="49.00" y="452.60" class="tick" text-anchor="end">40%</text>
+<line x1="184.60" x2="184.60" y1="533.00" y2="322.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="406.40" y2="406.40" class="grid"/>
+<text x="184.60" y="549.00" class="tick" text-anchor="middle">60%</text>
+<text x="49.00" y="410.40" class="tick" text-anchor="end">60%</text>
+<line x1="226.80" x2="226.80" y1="533.00" y2="322.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="364.20" y2="364.20" class="grid"/>
+<text x="226.80" y="549.00" class="tick" text-anchor="middle">80%</text>
+<text x="49.00" y="368.20" class="tick" text-anchor="end">80%</text>
+<line x1="269.00" x2="269.00" y1="533.00" y2="322.00" class="grid"/>
+<line x1="58.00" x2="269.00" y1="322.00" y2="322.00" class="grid"/>
+<text x="269.00" y="549.00" class="tick" text-anchor="middle">100%</text>
+<text x="49.00" y="326.00" class="tick" text-anchor="end">100%</text>
+<line x1="58.00" x2="269.00" y1="533.00" y2="322.00" class="dark"/>
+<circle cx="66.79" cy="525.09" r="6.15" class="teal"><title>39,501 changes, predicted 4.17%, observed 3.75%</title></circle>
+<circle cx="89.90" cy="498.84" r="4.26" class="teal"><title>19,378 changes, predicted 15.12%, observed 16.19%</title></circle>
+<circle cx="111.59" cy="472.79" r="5.24" class="teal"><title>28,688 changes, predicted 25.40%, observed 28.54%</title></circle>
+<circle cx="131.53" cy="457.29" r="5.29" class="teal"><title>31,203 changes, predicted 34.85%, observed 35.88%</title></circle>
+<circle cx="152.05" cy="434.73" r="4.13" class="teal"><title>19,003 changes, predicted 44.58%, observed 46.57%</title></circle>
+<circle cx="173.67" cy="415.39" r="3.00" class="teal"><title>9,427 changes, predicted 54.82%, observed 55.74%</title></circle>
+<circle cx="193.60" cy="399.79" r="2.10" class="teal"><title>4,124 changes, predicted 64.27%, observed 63.13%</title></circle>
+<circle cx="214.48" cy="382.32" r="2.10" class="teal"><title>1,708 changes, predicted 74.16%, observed 71.41%</title></circle>
+<circle cx="235.01" cy="351.17" r="2.10" class="teal"><title>942 changes, predicted 83.89%, observed 86.17%</title></circle>
+<circle cx="254.31" cy="342.80" r="2.10" class="teal"><title>44 changes, predicted 93.04%, observed 90.14%</title></circle>
+</svg>
+<!-- end m_calibration -->
+</div><figcaption><strong>Figure 3.</strong> Observed versus forecast return fractions. Points are weighted means within bins of width 0.1. Area follows weighted share with a minimum for visibility. Points above the diagonal indicate underprediction.</figcaption></figure>
+<p>Both models understated the overall return fraction of 27.53%. The highest probability bin contains just 28 examples for Elapsed and 44 for History. Estimates in these bins are imprecise.</p>
+<footer><a href="#abstract">Returning to a previous activity</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="limits">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 07</span></header>
+<div class="kicker">06 &nbsp; / &nbsp; Discussion</div>
+<h2>How much should a simulator rely on this signal?</h2>
+<p>Remembering the previous class improved probability forecasts even after conditioning on time already spent in the current class. A binary return estimate explains most of the improvement on observed histories. This suggests a specific follow-up experiment. Compare History with a simpler model that changes only the probability of return and leaves the relative odds of the five remaining destinations fixed.</p>
+<h3>What the comparison leaves open</h3>
+<p>The previous class may carry information about a routine, a brief interruption, or the location of an activity. These mechanisms are indistinguishable in our analysis. The History model also has more fitted coefficients. The comparison estimates the combined effect on forecast scores of adding the prior class and return terms. It cannot separate the contributions of those terms or establish a causal explanation.</p>
+<p>A broad group can absorb several activities. A brief episode can pass between grid points. The weekday label is fixed for the survey day, and even the shifted grid relies on reported minutes. The exercise and work classes exclude activity away from home. The apparent continuity of a class depends on all these conventions.</p>
+<h3>Scope of inference</h3>
+<p>The main test moves backward in time. The 2025 check moves forward, but the release had already been examined and has missing fieldwork. We have no evidence here about repeated days from a particular person. The bootstrap holds the trained forecasts and weights fixed and treats diaries within a year as independent. It excludes training variability and does not reproduce the complex survey design. Its interval is conditional on these assumptions.</p>
+<p>Accuracy among changes assumes that a change is given. It answers a different question from evaluating the full model’s top choice when the outcome happens to change. A seven-class model can prefer staying put even when it gives the best alternative a substantial share of the remaining probability.</p>
+<h3>Application to the apartment</h3>
+<p>We specified seven criteria for offering the additional forecast as an option.<sup><a href="#ref-8">8</a></sup> The primary interval was below zero. History beat Clock separately in the two test years, on the shifted grid, for awake home activities and in 2025. History also beat Elapsed in the subset excluding Other as either prior or current class.</p>
+<p>The optional controller uses the seven-way probabilities alongside game goals. Actual users, simulated activities and survey classes differ. No evaluation here establishes the quality of a rollout, a medical outcome or the energy cost of an activity. Assigning physiological costs to diary activities requires separate evidence.<sup><a href="#ref-9">9</a></sup></p>
+<footer><a href="#abstract">Returning to a previous activity</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="references">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 08</span></header>
+<div class="kicker">07 &nbsp; / &nbsp; Research record</div>
+<h2>Reproduction and sources</h2>
+<p>The repository plan predates the first scores on 2018 and 2019. We had checked file availability, headers and digests. The study has no external registration. The return decomposition and reliability plots on page 6 were added after examining the transfer results.</p>
+<ol class="steps">
+<li><b>1. Fit and test.</b> In the <a href="https://github.com/yj-yu/human-worldmodel/tree/99fd569/tools/evidence">analysis snapshot</a> run <code>python tools/evidence/destination_study.py &quot;$HOME/atus&quot; --download</code>. The reader checks 18 release files. A second fit reproduced the <a href="https://github.com/yj-yu/human-worldmodel/blob/99fd569/tools/evidence/destination_results.json">aggregate results</a> byte for byte in the same environment. The bootstrap uses NumPy PCG64, seed 83157.</li>
+<li><b>2. Decompose.</b> Run <code>python tools/evidence/destination_returns.py &quot;$HOME/atus&quot;</code> against the same files. Compare with the <a href="https://github.com/yj-yu/human-worldmodel/blob/99fd569/tools/evidence/destination_returns.json">return report</a>. Only summaries are published. Numerical libraries may affect the last digits.</li>
+<li><b>3. Audit the draft.</b> In the <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/destination_paper.py">manuscript version</a> run <code>python tools/evidence/destination_paper.py --check</code>. This checks digests, score identities, generated estimates, plots and tables without downloading diaries.</li>
+</ol>
+<h3>References</h3>
+<ol class="refs">
+<li id="ref-1">Mitra D, Steinmetz N, Chu Y, Cetin K. <a href="https://doi.org/10.1061/9780784482865.113">Activity profiles of occupants in residential buildings using the American Time Use Survey data.</a> Construction Research Congress. 2020.</li>
+<li id="ref-2">Lund AM, Gouripeddi R, Facelli JC. <a href="https://doi.org/10.5210/ojphi.v12i1.10588">Generation and classification of activity sequences for spatiotemporal modeling of human populations.</a> Online J Public Health Inform. 2020, 12(1), e9.</li>
+<li id="ref-3">Marufuzzaman M, Reaz MB, Ali MA, Rahman LF. <a href="https://doi.org/10.3414/ME14-01-0061">A time series based sequence prediction algorithm to detect activities of daily living in smart home.</a> Methods Inf Med. 2015, 262–270.</li>
+<li id="ref-4">US Bureau of Labor Statistics. <a href="https://www.bls.gov/tus/data.htm">American Time Use Survey public files</a>, 2018–19 and 2022–25. Interview dictionaries for <a href="https://www.bls.gov/tus/dictionaries/atusintcodebk18.pdf">2018</a> and <a href="https://www.bls.gov/tus/dictionaries/atusintcodebk19.pdf">2019</a>. Activity lexicons for <a href="https://www.bls.gov/tus/lexicons/lexiconnoex2018.pdf">2018</a> and <a href="https://www.bls.gov/tus/lexicons/lexiconnoex2019.pdf">2019</a>.</li>
+<li id="ref-5">US Bureau of Labor Statistics. <a href="https://www.bls.gov/tus/notices/2026/october2025shutdown.htm">Notice on the 2025 lapse in appropriations and ATUS data collection</a>.</li>
+<li id="ref-6">Human Worldmodel. <a href="https://github.com/yj-yu/human-worldmodel/blob/99fd569/tools/evidence/TIME_USE_PROTOCOL.md">Earlier time-use protocol</a> and <a href="https://github.com/yj-yu/human-worldmodel/blob/99fd569/tools/evidence/TIME_USE.md">switch forecast results</a>. Project analysis. 2026.</li>
+<li id="ref-7">Gneiting T, Raftery AE. <a href="https://doi.org/10.1198/016214506000001437">Strictly proper scoring rules, prediction, and estimation.</a> J Am Stat Assoc. 2007.</li>
+<li id="ref-8">Human Worldmodel. <a href="https://github.com/yj-yu/human-worldmodel/blob/a5b0c43/tools/evidence/DESTINATION_PROTOCOL.md">Destination protocol</a>, <a href="https://github.com/yj-yu/human-worldmodel/blob/774eb9d/tools/evidence/destination_study.py">frozen scoring code</a>, <a href="https://github.com/yj-yu/human-worldmodel/blob/99fd569/tools/evidence/DESTINATION.md">results and study limits</a>. 2026.</li>
+<li id="ref-9">Tudor-Locke C, Washington TL, Ainsworth BE, Troiano RP. <a href="https://doi.org/10.1123/jpah.6.3.347">Linking the American Time Use Survey (ATUS) and the Compendium of Physical Activities.</a> J Phys Act Health. 2009, 6, 347–353.</li>
+</ol>
+<p class="meta">AI assisted analysis and writing. Authorship, disclosures, institutional review requirements and independent verification remain for the investigators before any submission.</p>
+<footer><a href="#abstract">Returning to a previous activity</a><span>22 December 2026</span></footer>
+</section>
+</main>
+</body>
+</html>
