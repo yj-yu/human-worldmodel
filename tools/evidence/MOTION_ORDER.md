@@ -62,6 +62,8 @@ python tools/evidence/motion_order_plot.py --check
 python -m pytest -q tests/test_motion_order.py
 ```
 
+The [packaged trainer](../../src/human_worldmodel/learning/_dynamics_fit.py) reproduced all eight original two-member files byte for byte, including the learning traces (16 network fits, 16 epochs each). The receipt digest was `fb549dd87f369ee4506e3a284dbd1c254b4e589ff2510d2da9c9b562f90ca273`. This check applies to the pinned CPU environment. Identical bytes across versions or machines are not guaranteed.
+
 The [Python study](motion_order_study.py) checks the original training receipts before scoring. It sends only predictors and parameters through a local pipe to [Node](motion_order_check.cjs). Across 7,196 recurrent forecasts (86,352 bins), the largest Python versus JavaScript discrepancy in either sensor location or nominal interval radius was below 6 × 10⁻¹⁴ on this run. The repeatable check requires ≤10⁻⁶. Forecasts coincide up to the first differing input. We verified the per-hour MSE identity to 10⁻⁶ bpm².
 
 Derived from Šaclová et al., [BUT CGM 1.0.0](https://doi.org/10.13026/hv8f-3w60), and Hidalgo, Alvarado, Botella, Aramendi, Velasco and Garnica, [HUPA-UCM v1](https://doi.org/10.17632/3hbcscwz44.1), [data paper](https://doi.org/10.1016/j.dib.2024.110559). Both sources use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We aggregate, filter and analyze their measurements and logs. They do not endorse this work.

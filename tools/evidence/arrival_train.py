@@ -11,6 +11,22 @@ from pathlib import Path
 
 import numpy as np
 
+from human_worldmodel.learning._dynamics_fit import Dataset, blocks, fit
+
+__all__ = [
+    "Dataset",
+    "a",
+    "base",
+    "blocks",
+    "describe",
+    "fit",
+    "path",
+    "prev",
+    "restore",
+    "s",
+    "task",
+]
+
 if __package__:
     from . import arrival_dynamics as a
     from . import stream_train as prev
@@ -21,128 +37,6 @@ else:
 s = a.stream
 base = s.base
 MANIFEST = s.HERE / "arrival_fits.json"
-
-
-def blocks(index):
-    """Each fork is taken after the last observable step of its prefix."""
-    size = a.CONFIG["block"]
-    result = []
-    for left in range(0, int(index.step.max()), size):
-        pick = np.flatnonzero((index.step > left) & (index.step <= left + size))
-        result.append(
-            prev.Block(
-                left,
-                left + size,
-                pick,
-                index.session[pick],
-                index.step[pick] - 1 - left,
-            )
-        )
-    seen = np.concatenate([r.ids for r in result])
-    if not np.array_equal(np.sort(seen), np.arange(len(index))):
-        raise ValueError("Not all training origins selected once")
-    return result
-
-
-class Dataset:
-    """Cache deterministic features separately from learned state and sensor targets."""
-
-    def __init__(self, sessions):
-        import torch
-
-        self.index = idx = s.locations(sessions, True)
-        if not len(idx):
-            raise ValueError("No eligible issue")
-        self.summary = prev.support(sessions, idx)
-        self.blocks = blocks(idx)
-        self.updates = sum(bool(len(k.ids)) for k in self.blocks)
-        pairs, diary = s.rectangular(sessions)
-        observed = a.normalize(pairs)
-        self.observed = torch.from_numpy(observed)
-        starts = s.gather(sessions, idx, 0, s.STEP, diary=True)
-        self.prefix = torch.empty((3, *diary.shape[:2], a.WIDTH), dtype=torch.float32)
-        self.branches = torch.empty(
-            (3, 3, len(idx), s.STEP, a.WIDTH), dtype=torch.float32
-        )
-        for i, policy in enumerate(a.POLICIES):
-            x, mem = a.features(a.inputs(diary, policy), observed, checkpoints=True)
-            self.prefix[i] = torch.from_numpy(x)
-            # The deterministic memory contains only measurements BEFORE that issue.
-            init = mem[idx.session, idx.step]
-            for j, future in enumerate(a.POLICIES):
-                actions = a.inputs(starts, future)
-                path, _ = a.features(actions, initial=init)
-                self.branches[i, j] = torch.from_numpy(path)
-        if not (
-            torch.isfinite(self.prefix).all() and torch.isfinite(self.branches).all()
-        ):
-            raise ValueError("Nonfinite deterministic features")
-        self.targets = torch.from_numpy(a.normalize(s.gather(sessions, idx, 0, s.STEP)))
-        seen = torch.isfinite(self.targets)
-        if not seen[:, np.subtract(s.d.ENDPOINTS, 1)].all():
-            raise ValueError("Missing training endpoints")
-        share = torch.as_tensor(prev.weights(idx), dtype=torch.float32)
-        self.weight = share[:, None, None] * seen / seen.sum(dim=1, keepdim=True) / 2
-        if abs(float(self.weight.sum()) - 1) > 1e-5:
-            raise ValueError("Unnormalized targets")
-
-    def draw(self, rng):
-        past = rng.choice(3, len(self.observed), p=a.CONFIG["past"])
-        future = rng.choice(3, len(self.index), p=a.CONFIG["future"])
-        return past, future
-
-    def loss(self, net, part, policies, h):
-        import torch
-
-        past, future = policies
-        rows = np.arange(len(self.observed))
-        x = self.prefix[past, rows, part.left : part.right]
-        y = self.observed[:, part.left : part.right]
-        mu, scales, path = net(x, y, h)
-        h = path[:, -1].detach()
-        if not len(part.ids):
-            return None, h
-        ones = a.laplace(mu, scales, y).sum() / torch.isfinite(y).sum()
-        branches = path[part.rows, part.final]
-        inputs = self.branches[past[part.rows], future[part.ids], part.ids]
-        loc, b, _ = net(inputs, None, branches)
-        costs = a.laplace(loc, b, self.targets[part.ids])
-        multi = (self.weight[part.ids] * costs).sum() * self.updates
-        return multi + a.CONFIG["step_weight"] * ones, h
-
-
-def fit(dataset, seed):
-    import torch
-
-    torch.set_num_threads(1)
-    torch.use_deterministic_algorithms(True)
-    torch.manual_seed(seed)
-    rng = np.random.default_rng(seed)
-    cfg = a.CONFIG
-    net = a.model()
-    optimizer = torch.optim.AdamW(
-        net.parameters(), lr=cfg["lr"], weight_decay=cfg["decay"]
-    )
-    trace = []
-    for _ in range(cfg["epochs"]):
-        masks = dataset.draw(rng)
-        total = 0.0
-        state = None
-        for part in dataset.blocks:
-            optimizer.zero_grad(set_to_none=True)
-            loss, state = dataset.loss(net, part, masks, state)
-            if loss is None:
-                continue
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(
-                net.parameters(), cfg["clip"], error_if_nonfinite=True
-            )
-            optimizer.step()
-            total += float(loss.detach()) / dataset.updates
-        trace.append(total)
-    if not np.isfinite(trace).all():
-        raise ValueError("Nonfinite objective")
-    return {k: z.detach().numpy().copy() for k, z in net.state_dict().items()}, trace
 
 
 def path(root, k):
