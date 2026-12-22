@@ -25,7 +25,8 @@
     const low = Math.min(...all),
       high = Math.max(...all),
       step =
-        [5, 10, 15, 20, 25, 40, 50, 75, 100, 150, 200, 300, 500, 1000].find((k) => (high - low) / k <= 5) ?? 1000;
+        [5, 10, 15, 20, 25, 40, 50, 75, 100, 150, 200, 300, 500, 1000].find((k) => (high - low) / k <= 5) ??
+        10 ** Math.ceil(Math.log10((high - low) / 5));
     const lo = Math.floor((low - 0.12 * step) / step) * step,
       hi = Math.ceil((high + 0.12 * step) / step) * step;
     const x = (i) => left + ((right - left) * i) / 12,
@@ -41,8 +42,11 @@
       content += `<rect x="${left}" y="${top - 3}" width="${x(known) - left}" height="${base - top + 3}" fill="#f2fbff" opacity=".055"/>`;
     const goal = y(stats.target);
     content += `<rect x="${left}" y="${top - 3}" width="${right - left}" height="${goal - top + 3}" fill="#ffb975" opacity=".05"/>`;
-    for (let k = lo; k <= hi; k += step) {
-      content += line(left, y(k), right, y(k), '#1d3546') + text(left - 7, y(k) + 4, k, 'end');
+    for (let tick = 0; tick <= 9; tick++) {
+      const k = lo + tick * step;
+      if (k > hi) break;
+      const label = Math.abs(k) >= 10000 ? k / 1000 + 'k' : k;
+      content += line(left, y(k), right, y(k), '#1d3546') + text(left - 7, y(k) + 4, label, 'end');
     }
     for (let k = 0; k <= 12; k += mobile ? 3 : 2) {
       content += line(x(k), top, x(k), base, '#21394c', '1 4') + text(x(k), h - 8, k ? '+' + 5 * k : '0');

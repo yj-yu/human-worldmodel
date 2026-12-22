@@ -148,27 +148,30 @@
       }
     }
   }
-  function read(memory, cov, initial, t, w) {
+  function read(memory, cov, initial, t, w, design) {
     const slow = -Math.expm1(-t / 60),
       fast = (t / 15) * Math.exp(1 - t / 15);
     let drift = 0;
     for (let j = 0; j < 6; j++) drift += 25 * cov[j] * (slow * w[j] + fast * w[6 + j]);
+    // Export the same state used by the live readout when learning locally.
+    const features = design ? [...cov.map((q) => q * slow), ...cov.map((q) => q * fast)] : null;
     const byNutrient = vector(3);
     for (const [i, { x, out }] of memory.banks.entries()) {
       for (let j = 0; j < 3; j++) {
         const accounted = x[j] + x[3 + j] + x[6 + j] + out[j];
         check(Math.abs(accounted - memory.delivered[j]) < 1e-8, 'balance');
+        if (features) features.push((peak * x[6 + j]) / scale[j]);
         byNutrient[j] += (25 * peak * x[6 + j] * w[12 + 3 * i + j]) / scale[j];
       }
     }
     const value = initial + drift + byNutrient.reduce((a, b) => a + b, 0);
     check(Number.isFinite(value), 'response');
-    return { t, value, drift, byNutrient, grams: memory.delivered.slice() };
+    return { t, value, drift, byNutrient, grams: memory.delivered.slice(), ...(features ? { features } : {}) };
   }
 
   // Only boundaries and observed history enter an issued path. Future sensor
   // readings can be introduced later as a separately labeled revision.
-  function run(history, minute, actions, { stepMin = 5, horizon = 120, w = weights } = {}) {
+  function run(history, minute, actions, { stepMin = 5, horizon = 120, w = weights, design = false } = {}) {
     check(Array.isArray(w) && w.length === 21 && [...w].every(Number.isFinite), 'weights');
     check(
       Number.isInteger(stepMin) &&
@@ -206,7 +209,7 @@
             for (const bank of state.banks) bank.x[i] += a.grams[i];
           }
         }
-      if (t % stepMin === 0) rows.push(read(state, cov, history[23], t, w));
+      if (t % stepMin === 0) rows.push(read(state, cov, history[23], t, w, design));
       last = t;
     }
     return rows;

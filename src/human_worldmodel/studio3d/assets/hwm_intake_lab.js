@@ -26,6 +26,7 @@
     const stage = S.IntakeStage.create(root, l, signal);
     const passage = S.PassageView.create(root, l, signal, {
       session,
+      save: actions.save,
       seek: (m) => {
         pause();
         move(m);

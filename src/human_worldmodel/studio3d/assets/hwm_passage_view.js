@@ -15,7 +15,7 @@
   function evidence(t) {
     const sites = S.PassageData.study;
     const label = (k) => (k === 'duke' ? t('듀크', 'Duke') : t('브르노', 'Brno'));
-    return `<details id="fp-evidence"><summary>${t('두 자료에서 얼마나 맞았나', 'How close were the forecasts?')}</summary>
+    return `<details id="fp-evidence"><summary>${t('공개 모델은 두 자료에서 얼마나 맞았나', 'How well did the public model do?')}</summary>
    <p>${t('식전 센서값에서 20 mg/dL 오른 첫 구간을 예측했습니다. 각 참여자의 비중은 같습니다. 도중에 입력한 가정은 아래 검증에 영향을 주지 않습니다.', 'The event is a rise of 20 mg/dL from baseline. Participants have equal weight. Your edits do not change this evaluation.')}</p>
     ${Object.entries(sites)
       .map(([k, s]) => {
@@ -45,7 +45,7 @@
      names(t),
    )
      .map(([k, v]) => `<option value="${k}">${v}</option>`)
-     .join('')}</select></div>
+     .join('')}</select>${S.PassageTrainingView.toggle(t)}</div>${S.PassageTrainingView.markup(t)}
    <div id="fp-from"></div>
    <div class="fp-summary" id="fp-numbers" aria-live="polite"></div>
    <div class="fp-key"><span>${t('선택 경로 A', 'Selected path A')}</span><span id="fp-trace-b" hidden>${t('중단 B', 'Stop B')}</span><span>${t('A 평균', 'A mean')}</span><span>${t('기준', 'Level')}</span><span id="fp-seen" hidden>${t('입력', 'Given')}</span><small>CGM · mg/dL</small></div>
@@ -66,7 +66,7 @@
    <div class="ic-row"><input type="text" id="fp-sensors" placeholder="102, 104, 110" autocomplete="off" spellcheck="false" maxlength="160">
     ${button('update', t('반영', 'Update'), 'ic-action')}${button('reset', t('지우기', 'Clear'))}</div>
     <p id="fp-prefix" aria-live="polite"></p></div>
-   <p id="fp-warning">${t('실험용입니다. 듀크에서 +20 mg/dL에 15분 내 도달할 비율은 전체 이력 모형이 28.7%, 실제는 2.3%였습니다. 행동 기준으로 쓰지 마세요.', 'Experiment only. At Duke the full model forecast a +20 mg/dL rise by +15 in 28.7% versus 2.3% observed. Do not use to guide actions.')}</p>
+   <p id="fp-warning">${t('실험용입니다. 공개 모델로 듀크에서 +20 mg/dL에 15분 내 도달할 비율은 전체 이력 모형이 28.7%, 실제는 2.3%였습니다. 행동 기준으로 쓰지 마세요.', 'Research only. At Duke the public full model forecast a +20 mg/dL rise by +15 in 28.7% versus 2.3% observed. Do not use to guide actions.')}</p>
    ${evidence(t)}</section>`;
   }
 
@@ -81,10 +81,12 @@
       throw RangeError('reading');
     return list.map(Number);
   }
-  function create(root, l, signal, { seek, session, redraw }) {
+  function create(root, l, signal, { seek, session, redraw, save }) {
     const { t, at } = l;
     const $ = (k) => root.querySelector('#fp-' + k);
     const on = (k, event, fn) => $(k).addEventListener(event, fn, { signal });
+    const training = S.PassageTrainingView.create(root, t, signal, { save, redraw });
+    let comparison;
     let state,
       view,
       enabled,
@@ -136,9 +138,24 @@
       choice = graph = forecast = initial = stats = null;
       if (!enabled) return;
       const levels = Array.from({ length: 13 }, (_, i) => v.a[5 * i].value);
-      forecast = P.paths(levels, observed, memory);
-      stats = forecast.visit(rise);
-      initial = observed.length ? P.paths(levels, [], memory).visit(rise) : stats;
+      const reference = P.paths(levels, observed, memory);
+      comparison = reference.visit(rise);
+      const predict = (prefix) =>
+        P.compute(s.history, s.start + s.origin, v.local, prefix, memory, training.model);
+      try {
+        forecast = training.model ? predict(observed) : reference;
+        stats = training.model ? forecast.visit(rise) : comparison;
+        initial = observed.length
+          ? (training.model ? predict([]) : P.paths(levels, [], memory)).visit(rise)
+          : stats;
+      } catch (err) {
+        if (!training.model || !(err instanceof RangeError)) throw err;
+        training.warn();
+        forecast = reference;
+        stats = comparison;
+        initial = observed.length ? P.paths(levels, [], memory).visit(rise) : stats;
+      }
+      training.compare(stats.by[11], comparison.by[11], forecast.mu);
       hit = first(index);
       const stop = $('stop').checked;
       let info = '';
@@ -162,7 +179,7 @@
           );
         } else {
           try {
-            choice = P.cut(state, view, session.body(), hit, observed, memory);
+            choice = P.cut(state, view, session.body(), hit, observed, memory, training.model);
             const g = choice.removed.map(f);
             const diff = f(choice.forecast.path(index)[12] - forecast.path(index)[12]);
             info =
@@ -363,6 +380,8 @@
         'original_by_probability',
         'stop_minute',
         'path_b',
+        'model_source',
+        'public_by_probability',
       ];
       const lines = [cols];
       for (let i = 0; i <= 12; i++)
@@ -382,6 +401,8 @@
           i ? initial.by[i - 1] : 0,
           choice?.minute ?? '',
           graph.b?.[i] ?? '',
+          training.model?.source ?? 'brno',
+          i ? comparison.by[i - 1] : 0,
         ]);
       return lines.map((row) => row.join(',')).join('\r\n') + '\r\n';
     }

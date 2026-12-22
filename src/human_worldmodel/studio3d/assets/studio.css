@@ -44962,3 +44962,129 @@ html[lang='ko'] .inspect-actions button {
     padding: 9px;
   }
 }
+
+/* Local training, bound to one passage dialog */
+#ic-root #fp-training-toggle {
+  border-color: #30495d;
+  color: #a8c8dd;
+  gap: 9px;
+  font-size: 12px;
+}
+#ic-root #fp-training-toggle strong {
+  border-inline-start: 1px solid var(--ic-border);
+  padding-inline-start: 10px;
+  color: #a7eddd;
+  font-weight: 600;
+}
+#ic-root #fp-training-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+#ic-root #fp-training-toggle.fp-custom {
+  border-color: #4f9386;
+  background: #102e31;
+  color: #a8f3dc;
+}
+#ic-root #fp-training {
+  margin-block: 9px;
+  border: 1px solid #33556b;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: #0c1d2a;
+}
+#ic-root :is(.fp-train-top, .fp-train-actions, #fp-working, #fp-contrast) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+#ic-root .fp-train-top strong {
+  font-weight: 620;
+  font-size: 15px;
+}
+#ic-root .fp-train-top span,
+#ic-root #fp-how summary {
+  font-size: 12px;
+  color: #a3dcfa;
+}
+#ic-root #fp-training p {
+  margin: 6px 0;
+}
+#ic-root #fp-training p:last-child {
+  margin-bottom: 0;
+}
+#ic-root #fp-training .fp-train-actions {
+  justify-content: flex-start;
+  margin-block: 9px;
+  font-size: 12px;
+}
+#ic-root #fp-how {
+  padding-block: 3px;
+}
+#ic-root #fp-working progress {
+  flex: 1;
+  height: 10px;
+  accent-color: var(--ic-a);
+}
+#ic-root #fp-train-note {
+  color: var(--ic-a);
+}
+#ic-root #fp-training .fp-caution,
+#ic-root #fp-outside,
+#ic-root #fp-risk {
+  color: #ffca94;
+}
+#ic-root #fp-candidate {
+  margin-top: 10px;
+  border-top: 1px solid var(--ic-border);
+  padding-top: 10px;
+}
+#ic-root .fp-train-scores {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 5px;
+}
+#ic-root .fp-train-scores > div {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  background: #142d3e;
+  border-radius: 5px;
+  font-size: 12px;
+}
+#ic-root .fp-train-scores b {
+  font-size: 17px;
+  font-weight: 580;
+  color: #a7eddd;
+}
+#ic-root #fp-contrast {
+  margin-top: 6px;
+  color: #bbebd9;
+  font-size: 12px;
+}
+#ic-root #fp-restore {
+  font-size: 12px;
+  min-height: 30px;
+}
+@media (max-width: 630px) {
+  #ic-root #fp-training-toggle {
+    width: 100%;
+  }
+  #ic-root #fp-source {
+    margin-right: auto;
+  }
+  #ic-root #fp-training {
+    padding: 9px;
+  }
+  #ic-root .fp-train-actions button {
+    padding-inline: 7px;
+    flex: 1 1 43%;
+  }
+  #ic-root .fp-train-scores > div {
+    padding: 7px 4px;
+    font-size: 11px;
+  }
+  #ic-root .fp-train-scores b {
+    font-size: 14px;
+  }
+}

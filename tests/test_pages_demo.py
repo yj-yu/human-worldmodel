@@ -65,6 +65,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     files = embedded("const files")
     meshes = embedded("const meshes")
     modules = embedded("const modules")
+    assert len(set(STUDIO_JS_ASSETS)) == len(STUDIO_JS_ASSETS)
     assert [name for name, *_ in modules] == list(STUDIO_JS_ASSETS)
     assert len(files) <= 12 and len(files) < len(modules) / 4
     assert [(m["key"], m["field"]) for m in meshes] == [
@@ -8258,3 +8259,114 @@ def test_sensor_paths_visit_update_and_branch_offline(staged_page):
     assert "50 g" in events and "62.5%" in events
     page.locator('[data-w="undo"]:visible').first.click()
     assert before == page.inner_text("#w-events")
+
+
+def test_offline_meal_training_replays_and_clears_private_weights(staged_page):
+    from human_worldmodel.learning import meal_training as fit
+
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/passage", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#fp-graph svg:visible")
+    page.context.set_offline(True)
+    requests = []
+    page.on(
+        "request",
+        lambda request: (
+            requests.append(request.url)
+            if request.url.startswith(("https:", "http:"))
+            else None
+        ),
+    )
+    initial = page.inner_text("#w-events")
+
+    def fp(name):
+        return page.locator("#fp-" + name)
+
+    def save(name):
+        with page.expect_download() as result:
+            fp(name).click()
+        return Path(result.value.path()).read_text(encoding="utf-8")
+
+    def choose(k, name, payload):
+        fp(k + "-file").set_input_files(
+            {
+                "name": "private." + name,
+                "mimeType": "application/json" if name == "json" else "text/csv",
+                "buffer": payload.encode(),
+            }
+        )
+        page.wait_for_function(
+            "document.querySelector('#fp-training').getAttribute('aria-busy')==='false'"
+        )
+
+    def chance():
+        return fp("numbers").locator("b").nth(1).inner_text()
+
+    page.fill("#ic-line", "혈당 100 탄수화물 80g 40분 동안 먹기")
+    page.press("#ic-line", "Enter")
+    page.wait_for_function(
+        "document.querySelector('#fp-from')?.textContent.includes('80 g')"
+    )
+    official = fp("source").inner_text()
+    assert chance() == "83.1%"
+    fp("training-toggle").click()
+    demo = save("template")
+    assert list(fit.read_csv(io.StringIO(demo))) == list(fit.sample())
+    fp("train-demo").click()
+    fp("use").wait_for()
+    assert chance() == "83.1%" and "0.07876" in fp("result").inner_text()
+    scores = json.loads(save("save-report"))
+    assert scores["scored_meals"] == 80 and scores["folds"] == 8
+    model = fit.SensorModel.loads(save("save-model"))
+    assert model.source == "synthetic"
+    fp("use").click()
+    assert chance() == "99.5%" and "83.1%" in fp("delta").inner_text()
+    fp("sensors").fill("102, 104, 110")
+    fp("update").click()
+    fp("example").click()
+    fp("stop").check()
+    with page.expect_download() as result:
+        page.locator('[data-ic="csv"]').click()
+    with Path(result.value.path()).open(encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    assert rows[-1]["model_source"] == "synthetic" and rows[-1]["path_b"]
+    assert float(rows[-1]["mean_a"]) == pytest.approx(136.53738, abs=1e-4)
+    assert float(rows[-1]["public_by_probability"]) == pytest.approx(0.849, abs=0.0005)
+    assert [float(r["path_a"]) for r in rows[:4]] == [100, 102, 104, 110]
+    assert [float(r["path_b"]) for r in rows[:4]] == [100, 102, 104, 110]
+    fp("stop").uncheck()
+    fp("training-toggle").click()
+    choose("model", "json", '{"notes":"private"}')
+    assert "hwm.cgm-path.v1" in fp("train-note").inner_text()
+    choose("meals", "csv", "source,private\nprivate,33")
+    assert "private" not in fp("training").inner_text() and chance() == "99.5%"
+    fp("restore").click()
+    assert chance() == "84.9%"
+    fp("training-toggle").click()
+    learned, _ = fit.train(fit.sample())
+    choose("model", "json", learned.dumps())
+    assert not fp("save-report").is_visible()
+    fp("use").click()
+    assert chance() == "99.5%"
+    fp("training-toggle").click()
+    single = "\n".join(demo.replace("synthetic,", "local,").splitlines()[:11])
+    choose("meals", "csv", single)
+    scores = json.loads(save("save-report"))
+    assert scores["source"] == "local" and scores["scored_meals"] == 3
+    assert scores["rank_warning"] and scores["split"] == "forward"
+    page.set_viewport_size({"width": 320, "height": 670})
+    assert fp("training").evaluate("e=>e.scrollWidth<=e.clientWidth+2")
+    fp("use").click()
+    assert page.inner_text("#w-events") == initial
+    assert not requests
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#ic-root", state="hidden")
+    page.evaluate("location.hash='#world/passage'")
+    page.wait_for_selector("#fp-graph svg:visible")
+    assert fp("source").inner_text() == official
+    fp("training-toggle").click()
+    assert not fp("candidate").is_visible()

@@ -216,3 +216,107 @@ def test_cli_exclusive_synthetic_template_and_fit(tmp_path, capsys, fitted):
     with pytest.raises(SystemExit):
         t.main(["fit", raw, out])
     assert files[1].read_text().strip() == snap.dumps()
+
+
+def test_browser_training_example_is_synthetic_only():
+    from tools.evidence import meal_template
+
+    assert meal_template.DEST.read_text(encoding="utf-8") == meal_template.render()
+
+
+def test_second_runtime_training_on_held_out_people_and_time(data):
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    if shutil.which("node") is None:
+        pytest.skip("Node is optional")
+    program = Path(__file__).resolve().parents[1] / "tools/evidence/meal_parity.cjs"
+    missing = replace(
+        data[0],
+        history=(None,) * 5 + data[0].history[5:],
+        response=(None,) * 2 + data[0].response[2:],
+        intake=Portion(3.2, 12.5, 37.1, 11, 2),
+    )
+    for examples in [
+        [missing, *data[1:]],
+        [replace(e, start=j * 120, source="local") for j, e in enumerate(data[:10])],
+        [replace(e, person=j) for j, e in enumerate(data)],
+    ]:
+        out = io.StringIO()
+        t.write_csv(out, examples)
+        model, report = t.train(examples)
+        other = json.loads(
+            subprocess.run(
+                ["node", program],
+                input=out.getvalue(),
+                text=True,
+                capture_output=True,
+                check=True,
+                timeout=20,
+            ).stdout
+        )
+        assert other["report"] == pytest.approx(json.loads(report.dumps()), abs=1e-12)
+        ref = SensorModel.loads(json.dumps(other["model"]))
+        assert ref.source == model.source
+        np.testing.assert_allclose(ref.weights, model.weights, atol=1e-10, rtol=0)
+        np.testing.assert_allclose(ref.second, model.second, atol=1e-9, rtol=0)
+
+
+def test_browser_import_schema_privacy_and_cancel(fitted):
+    import shutil
+    import subprocess
+
+    from tools.evidence import meal_template
+
+    if shutil.which("node") is None:
+        pytest.skip("Node is optional")
+    program = """
+    'use strict';
+    globalThis.HWMStudio={};
+    for(const k of ['intake_data','intake_model','passage_data','passage','passage_training','meal_sample']){
+        require('./hwm_'+k);
+    }
+    const assert=require('node:assert/strict');
+    const {Passage:P,PassageTrainer:T,MealSample:csv}=HWMStudio;
+    const raw=require('node:fs').readFileSync(0,'utf8');
+    const m=P.local(raw);
+    assert.ok(Object.isFrozen(m.weights)&&Object.isFrozen(m.second[0]));
+    assert.throws(()=>{m.weights[0]=0;});
+    const a=[{at:0,minutes:40,grams:[80,0,0]}];
+    const run=model=>P.compute(Array(24).fill(100),480,a,[102,104,110],"full",model);
+    const ref=run().visit();
+    assert.ok(Math.abs(run(m).mu[12]-136.53737977)<1e-8);
+    assert.deepEqual(run().visit(),ref);
+    assert.throws(()=>run({...m}));
+    for (const invalid of [
+        {subject:'private'},{format:'test'},{source:'unknown'},{second:[[42]]},
+        {weights:[...m.weights,false]},{weights:Array(21).fill(50)},
+        {second:m.second.map((r,i)=>r.map((v,j)=>i===0&&j===1?v+1:v))},
+        {second:m.second.map((r,i)=>r.map((v,j)=>i===j?1e-9:0))},
+        {second:m.second.map(r=>r.map(()=>0))},
+    ])assert.throws(()=>P.local(JSON.stringify({...m,...invalid})));
+    assert.throws(()=>P.local(raw+' '.repeat(32768)));
+    async function check(){
+      const [h,row,other]=csv.split('\\n');
+      const only=[h,row].join('\\n');
+      for(const bad of [
+        only,only+'\\n'+row,only+'\\n'+other.replace('synthetic','local'),
+        csv.replace('person','private'),csv.replace('synthetic,1','local,private'),
+        csv.replace('synthetic,1','synthetic,3.1'),csv.replace('synthetic,1,480','synthetic,1,481'),
+        csv.replace('synthetic,1,480,0','synthetic,1,480,5'),csv.replace('synthetic,1,480,0','synthetic,1,480,NaN'),
+        'x'.repeat(T.maxBytes+1),only+'\\n'.repeat(T.maxRows+1),
+      ])await assert.rejects(()=>T.train(bad),e=>e instanceof RangeError&&!e.message.includes('private'));
+      const controller=new AbortController();
+      await assert.rejects(()=>T.train(csv,{signal:controller.signal,progress:q=>{if(q>.1)controller.abort();}}),{name:'AbortError'});
+    }
+    check().catch(e=>{console.error(e);process.exitCode=1;});
+    """
+    subprocess.run(
+        ["node", "-e", program],
+        cwd=meal_template.DEST.parent,
+        input=fitted[0].dumps(),
+        text=True,
+        check=True,
+        timeout=20,
+    )

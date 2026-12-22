@@ -11,8 +11,30 @@
   const array = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
   const zeros = (n) => new Float64Array(n);
   const data = S.PassageData;
-  const matrix = data.second;
-  const basis = new Map();
+  // Never let a locally fitted model replace public weights or share their
+  // factor cache. Only checked immutable objects can enter the local cache.
+  const factors = new WeakMap([[data, new Map()]]);
+  function local(text) {
+    check(typeof text === 'string' && text.length <= 32768 && new TextEncoder().encode(text).byteLength <= 32768);
+    const m = JSON.parse(text);
+    check(m && m.format === 'hwm.cgm-path.v1' && ['synthetic', 'local'].includes(m.source));
+    check(Object.keys(m).sort().join(',') === 'format,second,source,weights');
+    const vector = (v, n, limit) =>
+      Array.isArray(v) && v.length === n && v.every((x) => Number.isFinite(x) && Math.abs(x) <= limit);
+    const w = m.weights,
+      a = m.second;
+    check(vector(w, 21, 204) && w.reduce((s, x) => s + x * x, 0) <= 204 ** 2);
+    check(Array.isArray(a) && a.length === N && a.every((r) => vector(r, N, 1e8)));
+    check(a.every((r, i) => r.every((x, j) => x === a[j][i])));
+    a.forEach(Object.freeze);
+    Object.freeze(a);
+    Object.freeze(w);
+    Object.freeze(m);
+    factors.set(m, new Map());
+    check(factor('full', m).every((r, i) => r[i] >= 0.00099));
+    factor('adjacent', m);
+    return m;
+  }
   let grid;
   function normals() {
     if (grid) return grid;
@@ -42,7 +64,10 @@
       }
     return grid;
   }
-  function factor(mode) {
+  function factor(mode, model = data) {
+    check(factors.has(model));
+    const basis = factors.get(model);
+    const matrix = model.second;
     if (basis.has(mode)) return basis.get(mode);
     check(['full', 'adjacent', 'independent'].includes(mode));
     const l = array(N, () => zeros(N));
@@ -96,7 +121,32 @@
     }
     return { mu, sd };
   }
-  function paths(values, observed = [], memory = 'full') {
+  // Reuse all residual paths within a validation fold. This also keeps
+  // first-visit scoring independent from the interactive chart.
+  function scorer(model, mode) {
+    const l = factor(mode, model),
+      z = normals(),
+      errors = zeros(count * N);
+    for (let k = 0; k < errors.length; k += N)
+      for (let i = 0; i < N; i++) {
+        let v = 0;
+        for (let j = 0; j <= i; j++) v += l[i][j] * z[k + j];
+        errors[k + i] = v;
+      }
+    return (changes, rise) => {
+      const first = zeros(N);
+      for (let k = 0; k < errors.length; k += N) {
+        for (let i = 0; i < N; i++)
+          if (changes[i] + errors[k + i] >= rise) {
+            first[i] += 1 / count;
+            break;
+          }
+      }
+      for (let i = 1; i < N; i++) first[i] += first[i - 1];
+      return first;
+    };
+  }
+  function paths(values, observed = [], memory = 'full', model = data) {
     check(Array.isArray(values) && values.length === N + 1 && [...values].every(Number.isFinite));
     check(
       Array.isArray(observed) &&
@@ -104,10 +154,11 @@
         [...observed].every((v) => Number.isFinite(v) && v >= 40 && v <= 400),
       'reading',
     );
-    const l = factor(memory),
+    const l = factor(memory, model),
       prefix = observed.slice(),
       h = prefix.length;
     const { mu, sd } = condition(values.slice(1), prefix, l);
+    check(mu.every((v) => Number.isFinite(v) && Math.abs(v) <= 1e6) && sd.every(Number.isFinite), 'unstable');
     const noise = normals();
     const start = values[0];
     const samples = zeros(count * N);
@@ -147,11 +198,12 @@
     }
     return { start, observed: prefix, memory, mu: [start, ...mu], sd: [0, ...sd], path, visit };
   }
-  function compute(history, minute, actions, observed = [], memory = 'full') {
+  function compute(history, minute, actions, observed = [], memory = 'full', params = data) {
     const model = S.IntakeModel;
     check(Array.isArray(actions));
     check(data.weights.every((w, i) => w === model.weights[i]));
-    const rows = model.run(history, minute, actions, { horizon: 60 });
+    check(factors.has(params));
+    const rows = model.run(history, minute, actions, { horizon: 60, w: params.weights });
     check(
       model.total(actions).every((v, i) => v <= data.scale_grams[i] * 3 + 1e-8),
       'limit',
@@ -160,11 +212,12 @@
       rows.map((r) => r.value),
       observed,
       memory,
+      params,
     );
   }
   // Hold innovations and readings fixed when editing future ingestion.
   // No calculated glucose enters the mechanistic solver as a measurement.
-  function cut(s, v, body, minute, readings, memory) {
+  function cut(s, v, body, minute, readings, memory, params = data) {
     const t = s.origin + minute;
     check(
       Number.isInteger(minute) && minute >= 5 && minute <= 60 && minute % 5 === 0 && minute >= readings.length * 5,
@@ -175,7 +228,7 @@
     const actions = trial.after.events
       .filter((e) => e.kind === 'meal' && e.at >= s.origin && e.at < s.origin + 120)
       .map((e) => ({ at: e.at - s.origin, minutes: e.duration, grams: S.IntakeSession.grams(e) }));
-    const forecast = compute(s.history, s.start + s.origin, actions, readings, memory);
+    const forecast = compute(s.history, s.start + s.origin, actions, readings, memory, params);
     const removed = S.IntakeModel.total(actions).map((g, i) => v.total[i] - g);
     check(
       removed.some((x) => x > 0),
@@ -183,5 +236,5 @@
     );
     return { trial, actions, forecast, removed, minute };
   }
-  S.Passage = Object.freeze({ paths, compute, cut, count });
+  S.Passage = Object.freeze({ paths, compute, cut, count, local, scorer });
 })(globalThis.HWMStudio);

@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -50,7 +51,7 @@ def rows(episodes):
         raise ValueError("Expected multiple participants for this grouped check")
 
 
-def check(brno):
+def check(brno, *, node=False):
     stream = io.StringIO(newline="")
     t.write_csv(stream, rows(fit.data.load(brno, "brno").single))
     stream.seek(0)
@@ -69,9 +70,40 @@ def check(brno):
     assert abs(r.predicted_by_60 - study["models"]["full"]["by_quarter"][-1]) < 5.1e-10
     assert abs(r.observed_by_60 - study["by_quarter"][-1]) < 5.1e-10
     print("Held-out scores and visit rates match to nine decimals.")
+    if node:
+        other = json.loads(
+            subprocess.run(
+                ["node", Path(__file__).with_name("meal_parity.cjs")],
+                input=stream.getvalue(),
+                encoding="utf-8",
+                capture_output=True,
+                check=True,
+            ).stdout
+        )
+        from_browser = t.SensorModel.loads(json.dumps(other["model"]))
+        assert from_browser.source == model.source
+        for key in ("weights", "second"):
+            gap = np.max(
+                np.abs(np.array(getattr(model, key)) - getattr(from_browser, key))
+            )
+            print("JS / Python", key, format(gap, ".4g"))
+            assert gap < 1e-9
+        report = json.loads(r.dumps())
+        for key, value in report.items():
+            if isinstance(value, float):
+                assert abs(other["report"][key] - value) < 1e-12
+            else:
+                assert other["report"][key] == value
+        print("Two independent trainer reports agree to 1e-12.")
 
 
 if __name__ == "__main__":
     cmd = argparse.ArgumentParser(description=__doc__)
     cmd.add_argument("brno", type=Path)
-    check(cmd.parse_args().brno)
+    cmd.add_argument(
+        "--node",
+        action="store_true",
+        help="repeat locally using the browser trainer in Node",
+    )
+    args = cmd.parse_args()
+    check(args.brno, node=args.node)
