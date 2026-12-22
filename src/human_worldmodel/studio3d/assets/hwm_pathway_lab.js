@@ -106,7 +106,7 @@
     if (!P.parts.includes(key)) key = 'glucose';
     let tab = opt?.tab ?? 0,
       mode = 0,
-      m = st.minute,
+      m = opt?.minute ?? st.minute,
       arm = 'BR',
       mealIdx = Math.max(
         0,
@@ -264,6 +264,7 @@
         key,
         selected: selected?.id,
         ledger: a,
+        unchanged: a === fixed,
         base: comparison(),
         t: m,
         before,

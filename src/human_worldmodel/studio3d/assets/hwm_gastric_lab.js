@@ -58,7 +58,7 @@
     </aside>
    </section>`;
   }
-  function create(dialog, l, st) {
+  function create(dialog, l, st, opt = {}) {
     const { t } = l,
       host = dialog.querySelector('#w-gastric');
     const $ = (k) => host.querySelector('#gm-' + k);
@@ -67,15 +67,16 @@
       abort = new AbortController();
     const on = (el, key, fn, extra = {}) => el.addEventListener(key, fn, { ...extra, signal: abort.signal });
     const rows = D.digestion(st.events, st.result.current.n);
+    const minute = opt.minute ?? st.minute;
     const now = rows.reduce(
       (at, r, i) =>
-        r.event.at <= st.minute && (rows[at].event.at > st.minute || rows[at].event.at < r.event.at) ? i : at,
+        r.event.at <= minute && (rows[at].event.at > minute || rows[at].event.at < r.event.at) ? i : at,
       0,
     );
     const x = {
       rows,
-      meal: now,
-      minute: st.minute,
+      meal: rows[opt.meal] ? opt.meal : now,
+      minute,
       tab: rows.length ? 'flow' : 'scan',
       scan: 1,
       reference: 0,
@@ -497,6 +498,7 @@
     return {
       trial: info.trial,
       minute: () => x.minute,
+      meal: () => (x.tab === 'flow' ? x.meal : -1),
       dispose() {
         disposed = true;
         abort.abort();

@@ -8595,3 +8595,106 @@ def test_delayed_reading_keeps_inferred_gaps_out_of_stop_actions(staged_page):
     page.click("#fp-reset")
     assert page.is_hidden("#fp-gaps") and page.input_value("#fp-sensors") == ""
     assert page.inner_text("#w-events") == before
+
+
+def test_intestinal_perturbation_and_villus_share_one_clock_without_changing_body(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def tap(key, prefix="va"):
+        page.locator(f'#w-dialog [data-{prefix}="{key}"]:visible').first.click()
+
+    def get(k):
+        return page.inner_text("#va-" + k)
+
+    def slider(k, v):
+        page.fill("#va-" + k, str(v))
+
+    def run(s):
+        if not page.is_visible("#w-prompt"):
+            page.locator('[data-w="tab-entry"]:visible').first.click()
+        page.fill("#w-prompt", s)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_selector("#vi-mesh[data-backend]")
+
+    run("소장 융모 초코파이 한상자 먹고 한시간뒤에 쉬를 할때")
+    assert page.evaluate(diag + ".minute") == 80
+    assert "160 g" in get("warn") and "5.98 mg/dL" in get("void")
+    assert page.get_attribute('[data-vi="flow"]', "aria-pressed") == "false"
+    assert page.get_attribute("#vi-mesh", "data-geometry") == "450/130/145"
+    slider("from", 20)
+    slider("factor", 50)
+    assert "4.83 mg/dL" in get("void") and "0.00483%" in get("void")
+    assert "54.84" in get("data")
+    with page.expect_download() as download:
+        tap("va-csv", "w")
+    rows = list(csv.DictReader(io.StringIO(download.value.path().read_text())))
+    assert len(rows) == 722
+    for r, s in zip(rows[::2], rows[1::2], strict=True):
+        m = int(r["minute"])
+        assert r["stomach_g"] == s["stomach_g"]
+        if m <= 20:
+            assert (
+                r["glucose_mg_dl"] == s["glucose_mg_dl"]
+                and r["absorbed_g"] == s["absorbed_g"]
+            )
+        if m != 80:
+            assert r["void_glucose_mg_dl"] == s["void_glucose_mg_dl"] == ""
+        for x in [r, s]:
+            total = sum(float(x[k]) for k in ("stomach_g", "intestine_g", "absorbed_g"))
+            assert float(x["consumed_g"]) == pytest.approx(total, abs=3e-9)
+    assert float(rows[161]["void_glucose_pct_w_v"]) == pytest.approx(0.0048260915)
+    before = get("data")
+    tap("shape")
+    slider("height", 525)
+    slider("depth", 115)
+    page.wait_for_selector('#vi-mesh[data-geometry="525/115/145"]')
+    tap("median")
+    tap("skin", "vi")
+    page.wait_for_selector('#vi-mesh[data-geometry="450/130/0"]')
+    page.locator("#vi-mesh").click()
+    assert "상피" in page.inner_text("#vi-selection")
+    tap("cut", "vi")
+    page.wait_for_selector('#vi-mesh[data-geometry="450/130/145"]')
+    tap("lymph", "vi")
+    assert page.get_attribute('[data-vi="lymph"]', "aria-pressed") == "false"
+    tap("response")
+    assert get("data") == before
+    slider("clock", 42)
+    assert page.evaluate(diag + ".minute") == 80
+    tap("va-path", "w")
+    assert page.input_value("#pf-minute") == "42"
+    tap("absorption-lab", "w")
+    assert (
+        page.input_value("#va-clock") == "42"
+        and page.input_value("#va-factor") == "100"
+    )
+    tap("va-time", "w")
+    assert page.evaluate(diag + ".minute") == 42
+    run("소장 융모 초코파이 두 개 먹고 30분 걷고 바나나 한 개 먹기")
+    slider("clock", 40)
+    tap("account")
+    page.select_option("#va-meal", "1")
+    assert "바나나" in get("description")
+    tap("va-gastric", "w")
+    assert "바나나" in page.inner_text("#gm-panel")
+    tap("absorption-lab", "w")
+    assert page.input_value("#va-clock") == "40" and page.input_value("#va-meal") == "1"
+    page.set_viewport_size({"width": 360, "height": 740})
+    page.wait_for_selector("#vi-mesh[data-backend]")
+    assert page.locator("#w-absorption").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.keyboard.press("Escape")
+    page.evaluate("location.hash='#world/absorption'")
+    page.wait_for_selector("#vi-mesh[data-backend]")
+    assert page.locator("#va-meal option").count() == 3
+    page.keyboard.press("Escape")
+    assert page.evaluate("location.hash") == "#world"

@@ -780,7 +780,7 @@
         studyViewer = S.ObserverLab.create(dialog, st, data || {});
       } else if (k === 'humet-lab') {
         arg = null;
-        show(k, t('대사 학습 · HuMet','Metabolic lab · HuMet'), S.HumetLab.markup(l), '', true);
+        show(k, t('대사 학습 · HuMet', 'Metabolic lab · HuMet'), S.HumetLab.markup(l), '', true);
         dialog.classList.add('ht-dialog');
         studyViewer = S.HumetLab.create(dialog, st, data || {});
       } else if (k === 'breaks-lab') {
@@ -821,6 +821,16 @@
         show(k, t('식후 센서 예측', 'Post-meal sensor forecast'), S.SensorLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-sensor-dialog');
         studyViewer = S.SensorLab.create(dialog, st, meal != null ? { event: Number(meal) } : data || {});
+      } else if (k === 'absorption-lab') {
+        const opts =
+          active === 'pathway-lab'
+            ? { minute: studyViewer.result().minute }
+            : active === 'gastric-lab'
+              ? { minute: studyViewer.minute(), meal: studyViewer.meal() }
+              : data || {};
+        show(k, t('소장 융모와 흡수', 'Intestinal villi and uptake'), S.AbsorptionLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'w-absorption-dialog');
+        studyViewer = S.AbsorptionLab.create(dialog, l, st, opts);
       } else if (k === 'pathway-lab') {
         show(k, t('포도당의 이동', 'Glucose pathways'), S.PathwayLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-pathway-dialog');
@@ -857,7 +867,7 @@
       } else if (k === 'gastric-lab') {
         show(k, t('위와 소화', 'Stomach and digestion'), S.GastricLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-gastric-dialog');
-        studyViewer = S.GastricLab.create(dialog, l, st);
+        studyViewer = S.GastricLab.create(dialog, l, st, data || {});
       } else if (k === 'lung-lab') {
         show(k, t('폐 · 한 번의 호흡', 'Lungs · One breath'), S.LungLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-lung-dialog');
@@ -911,7 +921,12 @@
           `<p class="w-notice">${t('입력에서 확실하지 않은 표현을 모델이 추정했습니다. 조건과 수치가 맞는지 확인하세요.', 'The model inferred an uncertain phrase. Review all events and amounts.')}</p>${rows}
           <p>${t('* 표시에는 입력하지 않은 기본값이 포함됩니다. 모든 조건은 적용 후 수정할 수 있습니다.', '* Includes assumed defaults. All events remain editable after applying.')}</p>`,
           btn('dismiss', t('입력 수정', 'Edit input'), '', 'w-inline') +
-            ok('review-save', data.view === 'sequence' ? t('이 조건으로 동작 재생', 'Animate these events') : t('이 조건으로 실행', 'Run these events')),
+            ok(
+              'review-save',
+              data.view === 'sequence'
+                ? t('이 조건으로 동작 재생', 'Animate these events')
+                : t('이 조건으로 실행', 'Run these events'),
+            ),
         );
       } else if (k === 'metric-menu')
         show(k, t('지표 선택', 'Choose a metric'), '<div class="w-metric-picker">' + chooser() + '</div>');
@@ -1004,7 +1019,19 @@
 
     function command(k) {
       if (k === 'dismiss') close();
-      else if (active === 'wrist-lab' && k === 'wrist-here')
+      else if (active === 'absorption-lab' && k === 'va-csv')
+        save(studyViewer.records(), 'simulated-intestinal-uptake.csv');
+      else if (active === 'absorption-lab' && k === 'va-path')
+        open('pathway-lab', { key: 'intestine', minute: studyViewer.minute() });
+      else if (active === 'absorption-lab' && k === 'va-gastric')
+        open('gastric-lab', { minute: studyViewer.minute(), meal: studyViewer.meal() });
+      else if (active === 'absorption-lab' && k === 'va-time') {
+        const minute = studyViewer.minute();
+        close();
+        a.metric('gut');
+        a.setTime(minute);
+        $('surface').focus({ preventScroll: true });
+      } else if (active === 'wrist-lab' && k === 'wrist-here')
         open('wrist-forecast', { at: studyViewer.minute() });
       else if (
         (active === 'challenge-lab' && k === 'challenge-csv') ||

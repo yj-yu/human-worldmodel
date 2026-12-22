@@ -7,6 +7,7 @@
 첫 화면에는 가상 성인이 식사 후 걷는 예시가 열립니다. **“탄수화물 70g 먹고 30분 후 시속 5km로 25분 걷기”**를 입력해 보세요. 조건을 누르면 양·시각·속도를 조절할 수 있습니다.
 
 - **[첫 모델 학습하기](docs/62-train.md)**에서 합성 식사 80끼로 시작해 예측을 검증하고, 15분까지의 관측을 유지한 채 미래의 섭취만 바꾼다. [브라우저에서 모델 학습](https://yj-yu.github.io/human-worldmodel/#world/passage)을 누르거나 Python과 NumPy로 실행한다.
+- **[소장 융모 3D](https://yj-yu.github.io/human-worldmodel/#world/absorption)**에서 상피와 혈관을 따로 보고, [흡수 속도를 바꿔 두 미래 비교하기](docs/65-absorption.md)를 따라 혈당과 배뇨 시점의 변화를 살펴보세요.
 - **[두 날 비교](https://yj-yu.github.io/human-worldmodel/#world/repeats)**에서 `두 날 비교 혈당 100 초코파이 두 개`를 입력하세요. [한 번의 반응과 두 날의 차이](docs/63-transfer.md)를 구분해 [합성 144끼나 내 기록으로 학습](docs/64-repeat.md)합니다. [두 연구에서 순위가 바뀐 결과](https://yj-yu.github.io/human-worldmodel/research/passage.html#second) · [점수와 재현 방법](tools/evidence/REPEAT_CHANGE.md)
 - **[식후 센서 경로](https://yj-yu.github.io/human-worldmodel/#world/passage)**에서 `센서 경로 혈당 100 탄수화물 80g 40분 동안 먹기`를 실행하세요. 첫 도달 시 식사를 중단하면 3D와 센서 경로가 어떻게 달라지는지 비교합니다. [누락값과 늦은 측정 처리](docs/61-passage.md#중간에-측정값이-빠진-채-시간이-지났다면) · [파이썬으로 다음 행동 정하기](docs/61-passage.md) · [브르노와 듀크의 실측 검증](tools/evidence/PASSAGE.md)
 - **[상태가 바뀔 때 행동하기](docs/60-response.md)**에 `초코파이 한 상자를 먹다가 혈당이 95를 넘으면 그만 먹고 한 시간 뒤 소변`을 입력해 보세요. `Y`의 조건 탭에서 기준과 유지 시간을 바꾸고, 중단과 배뇨 시각이 어떻게 달라지는지 비교합니다.

@@ -408,6 +408,18 @@ void main(){
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       return a[3] - 1;
     }
+    // Read a complete ID image on demand for multiple annotations. An
+    // occluded or clipped layer has no visible samples and gets no pin.
+    function visible() {
+      const pixels = new Uint8Array(4 * width * height);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      gl.readBuffer(gl.COLOR_ATTACHMENT0);
+      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      const ids = new Int8Array(width * height);
+      for (let i = 0; i < ids.length; i++) ids[i] = pixels[4 * i + 3] - 1;
+      return ids;
+    }
     function release(m) {
       const record = store.get(m);
       if (!record) return;
@@ -423,7 +435,7 @@ void main(){
       for (const m of maps) gl.deleteTexture(m);
       for (const m of store.keys()) release(m);
     }
-    return { draw, upload, pick, dispose, release };
+    return { draw, upload, pick, dispose, release, visible };
   }
 
   // 2D canvas fallback uses the exact same vertices, depth ordering, cut
@@ -632,6 +644,7 @@ void main(){
     return {
       draw,
       pick: (x, y) => kind[x + y * packed.width],
+      visible: () => kind.slice(),
       release: () => {
         cacheKey = '';
       },
@@ -693,6 +706,7 @@ void main(){
       render,
       accelerated: !!gl,
       pick: engine.pick,
+      visible: engine.visible,
       dispose: engine.dispose,
       upload: engine.upload,
       release: engine.release,

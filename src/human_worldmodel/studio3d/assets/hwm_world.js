@@ -418,6 +418,7 @@
       ${['water', 'retained', 'diuresis', 'sweat'].includes(k) ? btn('water-lab', t('신장과 방광 (R)', 'Kidneys and bladder (R)'), icon('water', 16) + '<span>' + t('신장과 방광', 'Urinary tract') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'pressure' ? btn('sleep-lab', t('수면과 뇌파 (N)', 'Sleep and EEG (N)'), icon('sleep', 16) + '<span>' + t('수면과 뇌파', 'Sleep and EEG') + '</span><b>' + t('두피 전극', 'Scalp EEG') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['gut', 'glucose', 'insulin'].includes(k) ? btn('gastric-lab', t('위장 운동과 소화 과정 (D)', 'Digestion and gastric motion (D)'), icon('stomach', 16) + '<span>' + t('위와 소화', 'Digestion') + '</span><b>' + t('3D 절개', '3D cutaway') + '</b>' + icon('more', 14), 'w-lv-open w-gastric-link') : ''}
+      ${['gut', 'glucose', 'insulin'].includes(k) ? btn('absorption-lab', t('소장 융모와 흡수 (Shift+D)', 'Intestinal villi and uptake (Shift+D)'), icon('lens', 16) + '<span>' + t('소장 융모', 'Intestinal villi') + '</span><b>' + t('흡수 비교', 'Uptake') + '</b>' + icon('more', 14), 'w-lv-open w-gastric-link') : ''}
       ${big && ['glucose', 'hr'].includes(k) ? btn('rollout-lab', t('2시간 예측 · 혈당과 심박 (P)', 'Two-hour glucose and pulse forecast (P)'), icon('fork', 16) + '<span>' + t('2시간 예측', '2 h forecast') + '</span><b>' + t('혈당 · 심박', 'Glucose · HR') + '</b>' + icon('more', 14), 'w-lv-open w-roll-open') : ''}
       ${['glucose', 'gut'].includes(k) ? btn('intake-lab', t('섭취 간격과 혈당 (Shift+F)', 'Meal spacing and glucose (Shift+F)'), icon('meal', 16) + '<span>' + t('섭취 간격', 'Meal spacing') + '</span><b>' + t('나눠 먹기 · CGM', 'Split · CGM') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'glucose' ? btn('sensor-lab', t('식후 센서 예측 (O)', 'Meal sensor forecast (O)'), icon('chart', 16) + '<span>' + t('센서 예측', 'Sensor forecast') + '</span><b>' + t('60·120분', '60 · 120 min') + '</b>' + icon('more', 14), 'w-lv-open w-meal-sensor') : ''}
@@ -1316,6 +1317,7 @@
         plan.view === 'pedal-lab' ||
         plan.view === 'gait-lab' ||
         plan.view === 'water-lab' ||
+        plan.view === 'absorption-lab' ||
         plan.view === 'pathway-lab'
       )
         return panels.open(plan.view, plan.panel);
@@ -1484,6 +1486,7 @@
             'lv-lab',
             'lung-lab',
             'gastric-lab',
+            'absorption-lab',
             'sleep-lab',
             'gait-lab',
             'run-lab',
@@ -2601,6 +2604,7 @@
       ['#world/meal-learning', ['meal-learn']],
       ['#world/forecast', ['rollout-lab']],
       ['#world/pathway', ['pathway-lab']],
+      ['#world/absorption', ['absorption-lab']],
       ['#world/specimen', ['pathway-lab', { trace: true }]],
       ['#world/language', ['model']],
     ]);

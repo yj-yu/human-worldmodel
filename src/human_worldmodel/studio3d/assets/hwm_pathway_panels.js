@@ -237,6 +237,7 @@
      role: 'data-pf-plot="main"',
    })}
    ${mealKey ? meal(t, ledger, m) : key === 'glucose' || key === 'insulin' ? minute(t, key, ledger, m) : key === 'bladder' ? specimen(t, ledger, m, before) : excretion(t, ledger, m)}
+   ${mealKey && option.unchanged ? V.btn('absorption-lab', t('소장 융모와 흡수', 'Intestinal villi and uptake'), V.icon('lens', 15) + t('소장 융모와 흡수', 'Intestinal villi and uptake') + V.icon('more', 14), 'pf-link') : ''}
    ${ledger.events.some((e) => e.kind === 'meal' && e.amount > 160) ? warning(t('한 끼 탄수화물이 160 g을 넘습니다. 실험 범위를 벗어난 가정입니다.', 'More than 160 g of carbohydrate in one meal. This is an extrapolation.')) : ''}
    ${key === 'kidney' || key === 'bladder' || key === 'transit' ? warning(t('고혈당 실험에서 배설량을 과대 추정했습니다. 이 값은 개인 검사 결과를 예측할 수 없습니다.', 'The model overestimated excretion at high glucose. It cannot predict an individual test result.')) : ''}
    <details class="pf-detail"><summary>${t('계산 검산과 한계', 'Balance checks and limits')}</summary>${checks(t, ledger)}</details>`;
@@ -389,6 +390,7 @@
   }
   S.PathwayPanels = Object.freeze({
     balance,
+    plot,
     renalFields,
     learn,
     forecast,

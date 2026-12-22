@@ -1188,6 +1188,26 @@
     if (input.length > MAX_LENGTH) return fail('long');
     const line = input.normalize('NFKC').trim();
     if (H.ResponseLanguage?.matches(line)) return fail('rule');
+    // Presentation only. Preserve the original meal parser, timing and errors.
+    const villus = line.match(
+      /^(?:소장\s*(?:융모|흡수)|십이지장\s*융모|(?:intestinal\s+)?(?:villus|villi)|intestinal\s+uptake)(?:[,:.!? ]+|$)/iu,
+    );
+    if (villus) {
+      const body = line.slice(villus[0].length).trim();
+      if (!body || /^(?:열어\s*줘|열기|보여\s*줘|보기)[.!? ]*$/u.test(body))
+        return {
+          ok: true,
+          start: options.start ?? 480,
+          events: [],
+          assumptions: [],
+          focus: 'gut',
+          view: 'absorption-lab',
+          keep: true,
+        };
+      const plan = finishedIntake(body, options) || parsePlain(body, options);
+      if (!plan.ok || plan.keep || !plan.events?.length) return plan;
+      return { ...plan, view: 'absorption-lab', focus: 'gut', panel: undefined };
+    }
     // Treat presentation as an outer command. The schedule, validation
     // and assumed quantities are exactly those of the enclosed prompt.
     const prefix =

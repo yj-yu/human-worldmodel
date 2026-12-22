@@ -2541,3 +2541,54 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
     assert.throws(() => D.uptakeExperiment(run, 0, x), /factor/);
   }
 }
+
+// The villus prefix selects a spatial scale only. A fresh plan uses the
+// ordinary grammar, even for a stopped intake, a walk and multiple meals.
+{
+  require('../src/human_worldmodel/studio3d/assets/hwm_absorption.js');
+  const A = HWMStudio.Absorption;
+  for (const word of ['소장 융모', '십이지장 융모', 'intestinal villi', 'intestinal uptake']) {
+    const q = parse(word);
+    assert.ok(q.keep);
+    assert.equal(q.view, 'absorption-lab');
+    assert.deepEqual(q.events, []);
+  }
+  for (const [view, words] of [
+    ['소장 융모', '초코파이 한상자 먹고 한시간뒤에 쉬를 할때'],
+    ['소장 흡수', '초코파이 두 개 먹고 30분 걷고 바나나 한 개 먹기'],
+    ['villus', 'eat 50g carbs over 20 minutes'],
+    ['intestinal villi', '2 choco pies and walk 30 minutes'],
+  ]) {
+    const q = parse(view + ' ' + words);
+    const base = parse(words);
+    assert.equal(q.view, 'absorption-lab');
+    assert.ok(base.ok && q.ok);
+    for (const key of ['events', 'inspect', 'start', 'assumptions']) assert.deepEqual(q[key], base[key]);
+  }
+  assert.equal(parse('소장 융모 초코파이 500개 먹기').ok, false);
+  const run = D.plan({ renal: D.kidney({ initial: 0, delay: 7 }) }, [
+    e('void', 0),
+    e('meal', 2, { amount: 50, fiber: 7, duration: 10 }),
+    e('meal', 20, { amount: 20, drinkRate: 1.5, duration: 5 }),
+    e('void', 80, { amount: 60 }),
+  ], 147);
+  const a = A.trace(run), b = A.trace(run, 45, 0.72);
+  assert.deepEqual(a.series.glucose, run.data.glucose);
+  const csv = A.records(a, b, 45, 0.72).trim().split('\r\n');
+  assert.equal(csv.length, (run.n + 1) * 2 + 1);
+  const keys = csv[0].split(',');
+  assert.equal(csv[1].split(',')[keys.indexOf('void_glucose_pct_w_v')], '');
+  for (let i = 1; i < csv.length; i++) {
+    const columns = csv[i].split(',');
+    assert.equal(columns.length, keys.length);
+    const record = Object.fromEntries(keys.map((k, j) => [k, columns[j]]));
+    const t = Math.floor((i - 1) / 2);
+    const x = i % 2 ? a : b;
+    assert.equal(+record.minute, t);
+    const k = x.coefficients[t];
+    eq(+record.uptake_g_min, x.rows.reduce((n, row) => n + row.intestine[t] * k, 0));
+    eq(+record.cumulative_appearance_g + +record.unassigned_g, +record.absorbed_g);
+    assert.equal(record.void_glucose_mg_dl === '', t !== 80);
+    if (t === 80) eq(+record.void_glucose_mg, (+record.void_ml * +record.void_glucose_mg_dl) / 100);
+  }
+}
