@@ -1,6 +1,6 @@
 # 내 기록으로 식후 센서 경로 학습하기
 
-[학습 계획](54-learning.md) · [센서 경로 탐색](61-passage.md) · [공개 자료 검증](../tools/evidence/PASSAGE.md) · [Python 구현](../src/human_worldmodel/learning/meal_training.py)
+[학습 계획](54-learning.md) · [반복 차이 학습](63-transfer.md) · [센서 경로 탐색](61-passage.md) · [공개 자료 검증](../tools/evidence/PASSAGE.md) · [Python 구현](../src/human_worldmodel/learning/meal_training.py)
 
 이 모델은 **지금까지 들어온 음식과 센서값으로부터 다음 5분부터 60분까지의 관측 분포**를 학습한다. 같은 과거에서 출발해 아직 먹지 않은 양을 바꾸고, 두 미래를 비교할 수 있다. 정답 문장이나 미리 계산한 결말은 학습 자료에 없다.
 

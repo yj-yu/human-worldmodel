@@ -1,6 +1,6 @@
 # First visits to a postmeal sensor level
 
-[Analysis plan 653f1ac](https://github.com/yj-yu/human-worldmodel/blob/653f1ac349a6300bfbb1854b28af49dcdc98297e/tools/evidence/PASSAGE_PROTOCOL.md) · [Locked fit 7db6927](https://github.com/yj-yu/human-worldmodel/blob/7db69279b44a345bbcbfae722691bdfa0d7a4e6c/tools/evidence/passage_fit.json) · [All scores and intervals](passage_results.json) · [Local simulation](../../docs/61-passage.md)
+[Research draft](https://yj-yu.github.io/human-worldmodel/research/passage.html) · [Sensor transfer and repeat visits](PASSAGE_DEVICES.md) · [Analysis plan 653f1ac](https://github.com/yj-yu/human-worldmodel/blob/653f1ac349a6300bfbb1854b28af49dcdc98297e/tools/evidence/PASSAGE_PROTOCOL.md) · [Locked fit 7db6927](https://github.com/yj-yu/human-worldmodel/blob/7db69279b44a345bbcbfae722691bdfa0d7a4e6c/tools/evidence/passage_fit.json) · [All scores and intervals](passage_results.json) · [Local simulation](../../docs/61-passage.md)
 
 **Knowing the distribution at each time left a large ambiguity about the first visit.** Across 783 complete starts in Brno, 70.2% visited a sensor glucose level 20 mg/dL above the last premeal reading by +60, weighting people equally. Independent draws from twelve fitted marginals forecast 95.9%. A Gaussian model with identical marginals and learned temporal covariance forecast 73.0%. Retaining only the adjacent pair relationships forecast 65.4%. The richer dependence moved the probabilities but did not establish an improvement over adjacent memory at issue. At Duke it increased error.
 

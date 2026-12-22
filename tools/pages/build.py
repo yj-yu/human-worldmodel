@@ -286,7 +286,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     reports = output / "research"
     reports.mkdir()
     for name in ("pulse.html", "meals.html", "memory.html", "renal.html", "plasma.html",
-                 "intake.html", "arrival.html", "rhythm.html"):
+                 "intake.html", "arrival.html", "rhythm.html", "passage.html"):
         paper = HERE.parents[1] / "docs" / "research" / name
         (reports / name).write_bytes(paper.read_bytes())
     print(f"Built {revision} with {len(modules)} Studio modules in {len(manifest)} files")

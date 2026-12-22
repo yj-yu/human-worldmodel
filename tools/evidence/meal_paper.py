@@ -224,7 +224,7 @@ def generalization(r):
         )
 
 
-def references():
+def references(source_ids=SOURCES):
     with (HERE / "sources.tsv").open(encoding="utf-8") as f:
         rows = {r["id"]: r for r in csv.DictReader(f, delimiter="\t")}
     versions = {
@@ -232,7 +232,7 @@ def references():
         "10.13026/aw6y-fc44": "1.1.3",
         "10.13026/hv8f-3w60": "1.0.0",
     }
-    for i, key in enumerate(SOURCES, 1):
+    for i, key in enumerate(source_ids, 1):
         r = rows[key]
 
         def short(name):

@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Glucose forecasts across sensors and repeat visits · Research draft</title>
+<style>
+:root{
+  --ink:#192e3b;--dim:#44596a;--ink2:#304653;--fine:#c9d6d8;
+  --teal:#086e72;--warm:#ad4423;--mist:#eaf4f2;
+  --serif:'Bitstream Charter',Charter,Georgia,'Times New Roman',serif;
+  --sans:Arial,'Liberation Sans',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f3f3;color:var(--ink);font:18px/1.51 var(--serif);text-rendering:optimizeLegibility}
+a{color:var(--teal);text-decoration-color:#78adab;text-underline-offset:.15em;overflow-wrap:anywhere}
+a:hover,a:focus{color:var(--warm)}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+:target{scroll-margin-block:20px}
+main,nav{width:min(100%, 920px);margin:auto}
+nav{display:flex;gap:0 1.3rem;flex-wrap:wrap;align-items:center;padding:25px 0;font:600 14px/2 var(--sans)}
+nav a:first-child{margin-right:auto}
+:root{--teal:#006b63;--warm:#ac3d23;--mist:#e8f4f1;--fine:#c9d8d6}
+svg text{paint-order:stroke fill;stroke:#fff;stroke-width:2.5;stroke-linejoin:round}
+svg .future{stroke:var(--warm);stroke-width:2.3;stroke-dasharray:6 4}
+sup a:before{content:"["}sup a:after{content:"]"}
+.links{overflow-wrap:anywhere}
+.steps code,.meta code{font: .95em monospace;overflow-wrap:anywhere}
+.steps a{white-space:normal}
+body small{font: .78em var(--sans);color:var(--dim)}
+nav{gap:0 .78rem}
+a.iris{font:600 .91em var(--sans)}
+p a{overflow-wrap:anywhere}
+.formula{background:#f5f9f9;padding:.54em .6em;border-radius:.35em}
+.inline{white-space:nowrap}
+.legend-a,.legend-b{font-weight:700;color:var(--teal)}
+.legend-b{color:var(--warm)}
+#references ol{margin-top:1.3em}
+h2{line-break:normal}
+svg .dark{stroke:#456071;stroke-width:1.7;stroke-dasharray:5 4}
+
+
+.math{font-family:Georgia,serif;font-variant-numeric:tabular-nums}
+h1{hyphens:none}
+svg circle,svg path,svg polyline{vector-effect:non-scaling-stroke}
+section{background:white;padding:60px 9%;margin-bottom:18px;border-radius:4px;box-shadow:0 1px 6px #20364a10}
+header,footer{font:600 .68em/1.4 var(--sans);letter-spacing:.09em;text-transform:uppercase;display:flex;
+  justify-content:space-between;gap:12px;color:var(--dim);align-items:center}
+header{border-bottom:1px solid var(--fine);padding-bottom:.85em;margin-bottom:2em}
+header span:first-child{color:var(--teal);display:inline-flex;align-items:center;gap:.6em}
+header span:first-child:before{content:'';display:inline-block;width:1em;height:1em;border:.25em solid;border-radius:100%;box-sizing:border-box}
+header span+span{text-align:right}
+footer{border-top:1px solid var(--fine);margin-top:2.3em;padding-top:.8em}
+footer a{text-decoration:none}
+h1,h2,h3,h4,figure,p,ol,dl,dt,dd{margin:0}
+h1,h2{font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:2.68em;line-height:1.055;margin:.35em 0 .24em}
+h2{font-size:2em;line-height:1.09;margin:.19em 0 .6em}
+h3{font:700 1.04em/1.15 var(--sans);margin-top:1.27em;letter-spacing:-.015em}
+p{margin-top:.6em}
+strong{font-weight:700}
+.kicker{font:700 .72em/1.3 var(--sans);letter-spacing:.095em;text-transform:uppercase;color:var(--teal)}
+.lead{text-wrap:pretty;font-size:1.12em;line-height:1.37;margin:.4em 0 1em;color:var(--dim)}
+.meta{font:.79em/1.47 var(--sans);margin-top:.9em;color:var(--dim)}
+aside{background:var(--mist);padding:.85em 1em;margin-top:1.2em;border-left:3px solid var(--teal);font-size:.97em}
+aside strong{color:var(--teal)}
+sup{line-height:0}
+sup a{text-decoration:none;font:600 .76em var(--sans)}
+figure,.tab{margin:1.2em 0 .9em}
+figcaption,.note,caption{font:.823em/1.4 var(--sans);color:var(--dim)}
+figcaption,.note{margin-top:.52em}
+figcaption strong,caption strong{color:var(--teal)}
+svg{width:100%;display:block;font-family:var(--sans);font-size:13px;font-variant-numeric:tabular-nums;fill:var(--ink)}
+svg.narrow{display:none}
+svg .mark{stroke:#586c7c;stroke-width:1.4;stroke-dasharray:3 4}
+svg .tie{stroke:#91a7ab;stroke-width:2}
+svg .grid{stroke:#d9e1e1}
+svg .bar,svg .slope{stroke:var(--teal);stroke-width:2.3}
+svg .slope{stroke:var(--warm)}
+svg .cross{fill:#fff;stroke:var(--ink);stroke-width:1.7}
+svg .teal,svg .accent{fill:var(--teal)}
+svg .rust,svg .warm{fill:var(--warm)}
+svg .accent,svg .warm,svg .head{font-weight:bold}
+svg .tick{font-size:12px;fill:var(--dim)}
+.plot,.tablewrap{overflow-x:auto;padding:2px 0}
+.plot{border-block:1px solid var(--fine);padding:10px 0}
+table{border-collapse:collapse;font:.8em/1.27 var(--sans);color:var(--ink);width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+caption{text-align:left;font-size:1.045em;margin-bottom:.56em;white-space:normal}
+th,td{text-align:right;padding:.58em .36em}
+th[scope=row],th:first-child{text-align:left}
+thead{color:var(--dim);border-block:1.5px solid var(--ink2);background:#f1f6f6}
+tbody tr{border-bottom:1px solid #d6dfe0}
+tbody tr:last-child{border-bottom:1.5px solid var(--ink2)}
+.formula{font-size:1.065em;text-align:center;line-height:1.48;margin:.85em auto;font-variant-numeric:tabular-nums}
+.formula span{white-space:nowrap;display:inline-block}
+.formula i{font-family:Georgia,'Times New Roman',serif}
+sub{line-height:0}
+.steps{font:.88em/1.38 var(--sans);list-style:none;padding:0;margin-top:.5em}
+.steps li{padding:.6em 0 .62em;border-bottom:1px solid var(--fine)}
+.steps b,.steps a{color:var(--teal)}
+.refs{padding-left:1.8em;font:.85em/1.33 var(--sans)}
+.refs li{padding-left:.4em;margin-bottom:.68em;break-inside:avoid}
+.refs li::marker{font-weight:700;color:var(--teal)}
+.refs li:target{background:var(--mist)}
+.refs a{font-size:.97em}
+@media screen and (max-width:990px){nav{padding:12px 4%}section{padding:44px 6.3%}}
+@media screen and (max-width:740px){
+ body{font-size:17px}section{padding:29px 5.1%;margin-bottom:10px}
+ h1{font-size:2.03em}h2{font-size:1.72em}header,footer{font-size:.61em;letter-spacing:.056em}
+ .formula span{display:block;margin:.25em auto}
+ .formula{font-size:1em}
+ .formula .sep{display:none}
+ .lead{font-size:1.04em}
+ svg.wide{display:none}svg.narrow{display:block;max-width:460px;margin:auto}
+ footer{flex-direction:column;gap:3px;align-items:flex-start}
+ .tablewrap{padding:0}table,tbody,caption{display:block}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 8px 9px;gap:7px 9px}
+ tbody tr:first-child{border-top:1.5px solid var(--ink2)}
+ td,th[scope=row]{white-space:normal}
+ th[scope=row]{grid-column:1/-1;padding:0;font-size:1.05em}
+ td,td::before{display:block;text-align:left;padding:0}
+ td{font-weight:600}td::before{content:attr(data-label);font-size:.88em;color:var(--dim);font-weight:400;margin-bottom:2px}
+ caption{font-size:1.06em}
+ nav{font-size:13px;gap:.2em 1.06em}nav a:first-child{width:100%}
+}
+@media screen and (max-width:350px){
+ header{font-size:.58em}header span:first-child{flex-shrink:0}
+ .steps b,.steps a{white-space:normal}
+}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff;font:11.35pt/1.335 var(--serif);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ nav{display:none}main{margin:0;width:100%}
+ section{margin:0;break-before:page;box-shadow:none;border-radius:0;
+   min-height:296.4mm;position:relative;padding:14mm 19mm 22mm}
+ section:first-child{break-before:auto}
+ header{margin-bottom:1.65em}
+ footer{position:absolute;bottom:12mm;left:19mm;right:19mm}
+ footer a{color:var(--dim)}
+ a{text-decoration:none}
+ .tablewrap,.plot{overflow:visible}
+ .plot{padding:7px 0}
+ table{font-size:9.1pt}
+ th,td{padding-block:.43em}
+  .meta{font-size:9pt}
+ .plot svg{max-width:100%}
+ h1{font-size:2.61em}
+ h3{margin-top:1.1em}
+ .tab,figure{margin:1em 0 .8em}
+ .refs{font-size:9.55pt}
+ #abstract h1{font-size:2.35em}
+ #references .refs{font-size:9.35pt}
+ #references .refs li{margin-bottom:.86em}
+ .steps code{font-size:.87em}
+ .meta,.steps{font-variant-numeric:tabular-nums}
+}
+#t-origin tbody tr:nth-child(4), #t-readings tbody tr:nth-child(4), #t-readings tbody tr:nth-child(7),
+#t-devices tbody tr:last-child, #t-unseen tbody tr:last-child, #t-adapt tbody tr:nth-child(5),
+#t-repeat tbody tr:last-child, #t-within tbody tr:nth-child(4){background:var(--mist)}
+#t-readings tbody tr:nth-child(5), #t-devices tbody tr:nth-child(4){border-bottom:1.5px solid var(--ink2)}
+.steps a{white-space:normal}
+@media print{#references .refs{font-size:9pt}#references .refs li{margin-bottom:.66em} #references ol{margin-top:.9em}}
+</style>
+
+</head>
+<body>
+<nav aria-label="Sections">
+<a href="https://yj-yu.github.io/human-worldmodel/#world/passage">← Explore meal trajectories</a>
+<a href="#design">Clocks</a>
+<a href="#paths">Events</a>
+<a href="#readings">Updates</a>
+<a href="#devices">Sensors</a>
+<a href="#adapt">Transfer</a>
+<a href="#unseen">Holdouts</a>
+<a href="#repeat">Repeats</a>
+<a href="#within">Differences</a>
+<a href="#limits">Limits</a>
+<a href="#methods">Code</a>
+<a href="#references">Sources</a>
+</nav>
+<main>
+<section id="abstract">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 01</span></header>
+<div class="kicker">Prediction study · Continuous glucose monitoring</div>
+<h1>Glucose forecasts across sensors and repeat visits</h1>
+<p class="lead">A model may predict the average response of a person to a drink yet misjudge how much that response changes on their next visit. We measured both errors on the same breakfasts.</p>
+<h3>Question</h3>
+<p>How much of a meal response can we anticipate from the first few glucose readings? Can we use that information on a different sensor, in an unseen person and on a second encounter with the same drink?</p>
+<h3>Design and results</h3>
+<p>Among 670 Brno and 166 Duke meals with no recorded rise of 20 mg/dL through minute 15, revealing the minute 10 reading in addition to minute 15 reduced a cumulative probability score by 0.0062 and 0.0104, respectively. The Duke forecasts still anticipated many rises too early.</p>
+<p>In a separate paired-sensor study, we withheld both the participant and the drink composition. Adding sensor state to nutrients lowered root mean squared error for change after an individual breakfast from 42.01 to 37.02 mg/dL. Across 128 repeats, error for the difference between visits rose from 28.62 to 32.23 mg/dL.</p>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 133" aria-label="Adding sensor state reduces squared error for a single visit and increases it for the difference between two visits. Direct prediction of the difference gives an uncertain gain.">
+<!-- begin overview -->
+<text x="213.00" y="14.00" text-anchor="middle" class="tick">−600</text>
+<path class="grid" d="M213.00 21.00 L213.00 126.00"/>
+<text x="309.00" y="14.00" text-anchor="middle" class="tick">−300</text>
+<path class="grid" d="M309.00 21.00 L309.00 126.00"/>
+<text x="405.00" y="14.00" text-anchor="middle" class="tick">0</text>
+<path class="mark" d="M405.00 21.00 L405.00 126.00"/>
+<text x="501.00" y="14.00" text-anchor="middle" class="tick">300</text>
+<path class="grid" d="M501.00 21.00 L501.00 126.00"/>
+<text x="5.00" y="43.00" text-anchor="start" class="head">Single visit, paired set</text>
+<text x="635.00" y="43.00" text-anchor="end" class="accent">−393.6</text>
+<path class="bar" d="M224.82 39.00 L333.94 39.00"/>
+<path class="bar" d="M224.82 35.00 L224.82 43.00"/>
+<path class="bar" d="M333.94 35.00 L333.94 43.00"/>
+<circle cx="279.06" cy="39.00" r="4.5" class="teal"/>
+<text x="5.00" y="78.00" text-anchor="start" class="head">Between-visit difference</text>
+<text x="635.00" y="78.00" text-anchor="end" class="warm">219.2</text>
+<path class="slope" d="M427.46 74.00 L532.44 74.00"/>
+<path class="slope" d="M427.46 70.00 L427.46 78.00"/>
+<path class="slope" d="M532.44 70.00 L532.44 78.00"/>
+<path d="M475.13 69.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="5.00" y="113.00" text-anchor="start" class="head">Fit the difference directly</text>
+<text x="635.00" y="113.00" text-anchor="end" class="accent">−41.5</text>
+<path class="bar" d="M350.22 109.00 L425.88 109.00"/>
+<path class="bar" d="M350.22 105.00 L350.22 113.00"/>
+<path class="bar" d="M425.88 105.00 L425.88 113.00"/>
+<circle cx="391.73" cy="109.00" r="4.5" class="teal"/>
+<!-- end overview -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 179" aria-label="Adding sensor state reduces squared error for a single visit and increases it for the difference between two visits. Direct prediction of the difference gives an uncertain gain.">
+<!-- begin m_overview -->
+<text x="14.00" y="14.00" text-anchor="middle" class="tick">−600</text>
+<path class="grid" d="M14.00 21.00 L14.00 174.00"/>
+<text x="87.64" y="14.00" text-anchor="middle" class="tick">−300</text>
+<path class="grid" d="M87.64 21.00 L87.64 174.00"/>
+<text x="161.27" y="14.00" text-anchor="middle" class="tick">0</text>
+<path class="mark" d="M161.27 21.00 L161.27 174.00"/>
+<text x="234.91" y="14.00" text-anchor="middle" class="tick">300</text>
+<path class="grid" d="M234.91 21.00 L234.91 174.00"/>
+<text x="5.00" y="38.00" text-anchor="start" class="head">Single visit, paired set</text>
+<text x="294.00" y="38.00" text-anchor="end" class="accent">−393.6</text>
+<path class="bar" d="M23.06 55.00 L106.76 55.00"/>
+<path class="bar" d="M23.06 51.00 L23.06 59.00"/>
+<path class="bar" d="M106.76 51.00 L106.76 59.00"/>
+<circle cx="64.67" cy="55.00" r="4.5" class="teal"/>
+<text x="5.00" y="89.00" text-anchor="start" class="head">Between-visit difference</text>
+<text x="294.00" y="89.00" text-anchor="end" class="warm">219.2</text>
+<path class="slope" d="M178.50 106.00 L259.02 106.00"/>
+<path class="slope" d="M178.50 102.00 L178.50 110.00"/>
+<path class="slope" d="M259.02 102.00 L259.02 110.00"/>
+<path d="M215.07 101.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="5.00" y="140.00" text-anchor="start" class="head">Fit the difference directly</text>
+<text x="294.00" y="140.00" text-anchor="end" class="accent">−41.5</text>
+<path class="bar" d="M119.25 157.00 L177.29 157.00"/>
+<path class="bar" d="M119.25 153.00 L119.25 161.00"/>
+<path class="bar" d="M177.29 153.00 L177.29 161.00"/>
+<circle cx="151.10" cy="157.00" r="4.5" class="teal"/>
+<!-- end m_overview -->
+</svg></div>
+<figcaption><strong>Figure 1.</strong> Change in mean squared error, (mg/dL)². The first two rows add sensor state on the same 128 pairs. The last row compares a model trained on differences with predicting zero difference. Lines show 95% participant bootstrap intervals. Left of zero favors the new forecast.</figcaption>
+</figure>
+<aside><strong>Interpretation.</strong> Most of the gain came from estimating the mean of two visits. Direct training on differences recovered some lost accuracy. Its advantage over a zero difference remained uncertain.</aside>
+<p class="meta">AI assisted working draft for human review. No peer review or submission. Six exploratory analyses of public data. The forecasts concern sensor measurements and have no clinical indication.</p>
+<footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="design">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 02</span></header>
+<div class="kicker">Study design · Outcomes and timing</div>
+<h2>Two clocks for the same question</h2>
+<p>Continuous glucose monitors (CGMs) measure interstitial glucose. A reading contains information about both the person and the device. We studied what remains predictable as the information available to the model changes.</p>
+<h3>First recorded rise after a meal</h3>
+<p>We took isolated meal starts from BUT CGM in Brno<sup><a href="#ref1">1</a></sup> and BIG IDEAs Lab at Duke.<sup><a href="#ref2">2</a></sup> We used five-minute medians between 40 and 400 mg/dL. Time zero is the start of the first occupied bin. The reference is the last premeal median. An event is the first bin at least 20 mg/dL above that reference, even if the value later falls. This displacement is an experimental choice. We infer nothing between readings.</p>
+<p>A start required at least 18 of 24 prior bins including the last, 20 of 24 subsequent bins, 10–150 g carbohydrate, up to 60 g fat and 75 g protein, and no other occupied food bin in the two-hour windows. We then required all 12 first-hour bins for event scoring. Meal amount was assumed known, with delivery over 15 minutes from the logged offset. Isolation and completeness are retrospective restrictions.</p>
+<p>Of 831 eligible starts in Brno, 48 lacked a complete first hour. At Duke, one of 172 was incomplete. In the retained starts we counted 549 and 114 events respectively. Weighting each person equally gives different fractions from dividing the raw counts. Here a first visit means reaching the sensor level. In the repeat study a visit means a breakfast occasion.</p>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 172" aria-label="First visits use a forecast at the meal and an update at minute 15. The sensor comparison leaves minutes 15 through 30 unobserved and issues at minute 30.">
+<!-- begin clock -->
+<text x="18.00" y="16.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M18.00 24.00 L18.00 165.00"/>
+<text x="169.00" y="16.00" text-anchor="middle" class="tick">+15</text>
+<path class="grid" d="M169.00 24.00 L169.00 165.00"/>
+<text x="320.00" y="16.00" text-anchor="middle" class="tick">+30</text>
+<path class="grid" d="M320.00 24.00 L320.00 165.00"/>
+<text x="471.00" y="16.00" text-anchor="middle" class="tick">+45</text>
+<path class="grid" d="M471.00 24.00 L471.00 165.00"/>
+<text x="622.00" y="16.00" text-anchor="middle" class="tick">+60</text>
+<path class="grid" d="M622.00 24.00 L622.00 165.00"/>
+<path class="tie" d="M18.00 57.00 L622.00 57.00"/>
+<circle cx="68.33" cy="57.00" r="4.5" class="teal"/>
+<circle cx="118.67" cy="57.00" r="4.5" class="teal"/>
+<circle cx="169.00" cy="57.00" r="4.5" class="teal"/>
+<path d="M18.00 52.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="tie" d="M18.00 126.00 L622.00 126.00"/>
+<circle cx="68.33" cy="126.00" r="4.5" class="teal"/>
+<circle cx="118.67" cy="126.00" r="4.5" class="teal"/>
+<circle cx="169.00" cy="126.00" r="4.5" class="teal"/>
+<path d="M18.00 121.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="219.33" cy="57.00" r="3.6" class="cross"/>
+<circle cx="269.67" cy="57.00" r="3.6" class="cross"/>
+<circle cx="320.00" cy="57.00" r="3.6" class="cross"/>
+<circle cx="370.33" cy="57.00" r="3.6" class="cross"/>
+<circle cx="420.67" cy="57.00" r="3.6" class="cross"/>
+<circle cx="471.00" cy="57.00" r="3.6" class="cross"/>
+<circle cx="521.33" cy="57.00" r="3.6" class="cross"/>
+<circle cx="571.67" cy="57.00" r="3.6" class="cross"/>
+<circle cx="622.00" cy="57.00" r="3.6" class="cross"/>
+<circle cx="370.33" cy="126.00" r="3.6" class="cross"/>
+<circle cx="420.67" cy="126.00" r="3.6" class="cross"/>
+<circle cx="471.00" cy="126.00" r="3.6" class="cross"/>
+<circle cx="521.33" cy="126.00" r="3.6" class="cross"/>
+<circle cx="571.67" cy="126.00" r="3.6" class="cross"/>
+<circle cx="622.00" cy="126.00" r="3.6" class="cross"/>
+<path class="future" d="M175.00 126.00 L314.00 126.00"/>
+<text x="5.00" y="40.00" text-anchor="start" class="head">First visit · Update at +15</text>
+<text x="38.13" y="80.00" text-anchor="start" class="accent">CGM</text>
+<text x="420.67" y="80.00" text-anchor="middle" class="tick">Later visits</text>
+<text x="5.00" y="109.00" text-anchor="start" class="head">Paired sensors · Issue at +30</text>
+<text x="38.13" y="151.00" text-anchor="start" class="accent">CGM</text>
+<text x="244.50" y="151.00" text-anchor="middle" class="warm">Guard</text>
+<text x="481.07" y="151.00" text-anchor="middle" class="tick">Change</text>
+<!-- end clock -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 172" aria-label="First visits use a forecast at the meal and an update at minute 15. The sensor comparison leaves minutes 15 through 30 unobserved and issues at minute 30.">
+<!-- begin m_clock -->
+<text x="18.00" y="16.00" text-anchor="middle" class="tick">0</text>
+<path class="grid" d="M18.00 24.00 L18.00 165.00"/>
+<text x="84.00" y="16.00" text-anchor="middle" class="tick">+15</text>
+<path class="grid" d="M84.00 24.00 L84.00 165.00"/>
+<text x="150.00" y="16.00" text-anchor="middle" class="tick">+30</text>
+<path class="grid" d="M150.00 24.00 L150.00 165.00"/>
+<text x="216.00" y="16.00" text-anchor="middle" class="tick">+45</text>
+<path class="grid" d="M216.00 24.00 L216.00 165.00"/>
+<text x="282.00" y="16.00" text-anchor="middle" class="tick">+60</text>
+<path class="grid" d="M282.00 24.00 L282.00 165.00"/>
+<path class="tie" d="M18.00 57.00 L282.00 57.00"/>
+<circle cx="40.00" cy="57.00" r="4.5" class="teal"/>
+<circle cx="62.00" cy="57.00" r="4.5" class="teal"/>
+<circle cx="84.00" cy="57.00" r="4.5" class="teal"/>
+<path d="M18.00 52.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="tie" d="M18.00 126.00 L282.00 126.00"/>
+<circle cx="40.00" cy="126.00" r="4.5" class="teal"/>
+<circle cx="62.00" cy="126.00" r="4.5" class="teal"/>
+<circle cx="84.00" cy="126.00" r="4.5" class="teal"/>
+<path d="M18.00 121.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<circle cx="106.00" cy="57.00" r="3.6" class="cross"/>
+<circle cx="128.00" cy="57.00" r="3.6" class="cross"/>
+<circle cx="150.00" cy="57.00" r="3.6" class="cross"/>
+<circle cx="172.00" cy="57.00" r="3.6" class="cross"/>
+<circle cx="194.00" cy="57.00" r="3.6" class="cross"/>
+<circle cx="216.00" cy="57.00" r="3.6" class="cross"/>
+<circle cx="238.00" cy="57.00" r="3.6" class="cross"/>
+<circle cx="260.00" cy="57.00" r="3.6" class="cross"/>
+<circle cx="282.00" cy="57.00" r="3.6" class="cross"/>
+<circle cx="172.00" cy="126.00" r="3.6" class="cross"/>
+<circle cx="194.00" cy="126.00" r="3.6" class="cross"/>
+<circle cx="216.00" cy="126.00" r="3.6" class="cross"/>
+<circle cx="238.00" cy="126.00" r="3.6" class="cross"/>
+<circle cx="260.00" cy="126.00" r="3.6" class="cross"/>
+<circle cx="282.00" cy="126.00" r="3.6" class="cross"/>
+<path class="future" d="M90.00 126.00 L144.00 126.00"/>
+<text x="5.00" y="40.00" text-anchor="start" class="head">First visit · Update at +15</text>
+<text x="26.80" y="80.00" text-anchor="start" class="accent">CGM</text>
+<text x="194.00" y="80.00" text-anchor="middle" class="tick">Later visits</text>
+<text x="5.00" y="109.00" text-anchor="start" class="head">Paired sensors · Issue at +30</text>
+<text x="26.80" y="151.00" text-anchor="start" class="accent">CGM</text>
+<text x="117.00" y="151.00" text-anchor="middle" class="warm">Guard</text>
+<text x="220.40" y="151.00" text-anchor="middle" class="tick">Change</text>
+<!-- end m_clock -->
+</svg></div>
+<figcaption><strong>Figure 2.</strong> Minute relative to the meal. The diamond marks the origin. Filled circles are observed inputs and open circles mark scored endpoints. The lower study uses two devices on the same occasion.</figcaption>
+</figure>
+<h3>Change recorded by another device</h3>
+<p>In CGMacros,<sup><a href="#ref3">3</a></sup> <sup><a href="#ref4">4</a></sup> we used the breakfast timestamp as the origin, kept readings through the bin ending at +15, and issued at +30. The targets were the changes from the device’s own +15 value to each bin ending from +35 to +60. Both sensors supplied minute records made by interpolation.<sup><a href="#ref5">5</a></sup> The gap reduces possible overlap with future measurements. It cannot guarantee the time of availability.</p>
+<p class="note">The first two cohorts supply an event target. The third supplies a continuous change target, including occasions with early rises. We report the two outcomes separately.</p>
+<footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="paths">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 03</span></header>
+<div class="kicker">Analysis 1 · First visits</div>
+<h2>A visit depends on the whole path</h2>
+<p>Two forecasts with the same distribution at every time can disagree on whether a level will ever be reached. To isolate that difference, we used the same mean curve and marginal variances in three Gaussian models. Related studies have explored uncertainty in meal forecasts.<sup><a href="#ref8">8</a></sup></p>
+<p>We fitted 21 ridge coefficients to two hours of changes. The features combine recent CGM and time of day with responses to carbohydrate, fat and protein at three delays. We estimated the 12 × 12 second moment of first-hour errors with equal participant weights. Independent draws kept its diagonal. A first-order model kept every adjacent pair. A third used the full matrix. We added 10⁻⁶ (mg/dL)² to the diagonal before constructing the three variants. The mean crossing comparator reports probability one as soon as the predicted mean first reaches the level, and zero until then.</p>
+<div class="tab"><div class="tablewrap">
+<table id="t-origin">
+<caption><strong>Table 1.</strong> Lower scores favor the forecast. Rates refer to visits through +60.</caption>
+<thead><tr><th scope="col">At meal onset</th><th scope="col">Brno score</th><th scope="col">Duke score</th><th scope="col">Brno rate</th><th scope="col">Duke rate</th></tr></thead>
+<tbody>
+<!-- begin origin -->
+<tr><th scope="row">Mean crossing</th><td data-label="Brno score">0.34618</td><td data-label="Duke score">0.33714</td><td data-label="Brno rate">33.1%</td><td data-label="Duke rate">42.5%</td></tr>
+<tr><th scope="row">Independent</th><td data-label="Brno score">0.25556</td><td data-label="Duke score">0.34097</td><td data-label="Brno rate">95.9%</td><td data-label="Duke rate">96.0%</td></tr>
+<tr><th scope="row">Adjacent</th><td data-label="Brno score">0.18559</td><td data-label="Duke score">0.20436</td><td data-label="Brno rate">65.4%</td><td data-label="Duke rate">67.8%</td></tr>
+<tr><th scope="row">Full covariance</th><td data-label="Brno score">0.18642</td><td data-label="Duke score">0.21540</td><td data-label="Brno rate">73.0%</td><td data-label="Duke rate">75.2%</td></tr>
+<tr><th scope="row">Full, omit nutrients</th><td data-label="Brno score">0.20878</td><td data-label="Duke score">0.23781</td><td data-label="Brno rate">74.6%</td><td data-label="Duke rate">75.7%</td></tr>
+<tr><th scope="row">Training frequency</th><td data-label="Brno score">0.19010</td><td data-label="Duke score">0.18091</td><td data-label="Brno rate">70.2%</td><td data-label="Duke rate">70.2%</td></tr>
+<!-- end origin -->
+</tbody></table></div></div>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 177" aria-label="Both sites show inflated first-visit probability under independent samples. The full model also predicts too many early visits, particularly at Duke.">
+<!-- begin fractions -->
+<text x="8.00" y="17.00" text-anchor="start" class="head">Brno</text>
+<path class="grid" d="M39.00 148.00 L293.00 148.00"/>
+<text x="33.00" y="152.00" text-anchor="end" class="tick">0%</text>
+<path class="grid" d="M39.00 90.00 L293.00 90.00"/>
+<text x="33.00" y="94.00" text-anchor="end" class="tick">50%</text>
+<path class="grid" d="M39.00 32.00 L293.00 32.00"/>
+<text x="33.00" y="36.00" text-anchor="end" class="tick">100%</text>
+<text x="39.00" y="167.00" text-anchor="middle" class="tick">+15</text>
+<text x="123.67" y="167.00" text-anchor="middle" class="tick">+30</text>
+<text x="208.33" y="167.00" text-anchor="middle" class="tick">+45</text>
+<text x="293.00" y="167.00" text-anchor="middle" class="tick">+60</text>
+<path class="slope" d="M39.00 105.45 L123.67 54.44"/>
+<path class="slope" d="M123.67 54.44 L208.33 40.71"/>
+<path class="slope" d="M208.33 40.71 L293.00 36.78"/>
+<path d="M39.00 100.45 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M123.67 49.44 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M208.33 35.71 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M293.00 31.78 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="bar" d="M39.00 116.49 L123.67 83.35"/>
+<path class="bar" d="M123.67 83.35 L208.33 69.85"/>
+<path class="bar" d="M208.33 69.85 L293.00 63.28"/>
+<circle cx="39.00" cy="116.49" r="4" class="teal"/>
+<circle cx="123.67" cy="83.35" r="4" class="teal"/>
+<circle cx="208.33" cy="69.85" r="4" class="teal"/>
+<circle cx="293.00" cy="63.28" r="4" class="teal"/>
+<path class="dark" d="M39.00 131.25 L123.67 93.03"/>
+<path class="dark" d="M123.67 93.03 L208.33 72.90"/>
+<path class="dark" d="M208.33 72.90 L293.00 66.59"/>
+<circle cx="39.00" cy="131.25" r="4" class="cross"/>
+<circle cx="123.67" cy="93.03" r="4" class="cross"/>
+<circle cx="208.33" cy="72.90" r="4" class="cross"/>
+<circle cx="293.00" cy="66.59" r="4" class="cross"/>
+<text x="333.00" y="17.00" text-anchor="start" class="head">Duke</text>
+<path class="grid" d="M364.00 148.00 L618.00 148.00"/>
+<text x="358.00" y="152.00" text-anchor="end" class="tick">0%</text>
+<path class="grid" d="M364.00 90.00 L618.00 90.00"/>
+<text x="358.00" y="94.00" text-anchor="end" class="tick">50%</text>
+<path class="grid" d="M364.00 32.00 L618.00 32.00"/>
+<text x="358.00" y="36.00" text-anchor="end" class="tick">100%</text>
+<text x="364.00" y="167.00" text-anchor="middle" class="tick">+15</text>
+<text x="448.67" y="167.00" text-anchor="middle" class="tick">+30</text>
+<text x="533.33" y="167.00" text-anchor="middle" class="tick">+45</text>
+<text x="618.00" y="167.00" text-anchor="middle" class="tick">+60</text>
+<path class="slope" d="M364.00 103.13 L448.67 52.84"/>
+<path class="slope" d="M448.67 52.84 L533.33 40.15"/>
+<path class="slope" d="M533.33 40.15 L618.00 36.64"/>
+<path d="M364.00 98.13 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M448.67 47.84 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M533.33 35.15 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M618.00 31.64 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="bar" d="M364.00 114.69 L448.67 80.84"/>
+<path class="bar" d="M448.67 80.84 L533.33 67.18"/>
+<path class="bar" d="M533.33 67.18 L618.00 60.78"/>
+<circle cx="364.00" cy="114.69" r="4" class="teal"/>
+<circle cx="448.67" cy="80.84" r="4" class="teal"/>
+<circle cx="533.33" cy="67.18" r="4" class="teal"/>
+<circle cx="618.00" cy="60.78" r="4" class="teal"/>
+<path class="dark" d="M364.00 145.32 L448.67 119.14"/>
+<path class="dark" d="M448.67 119.14 L533.33 93.65"/>
+<path class="dark" d="M533.33 93.65 L618.00 72.97"/>
+<circle cx="364.00" cy="145.32" r="4" class="cross"/>
+<circle cx="448.67" cy="119.14" r="4" class="cross"/>
+<circle cx="533.33" cy="93.65" r="4" class="cross"/>
+<circle cx="618.00" cy="72.97" r="4" class="cross"/>
+<!-- end fractions -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 355" aria-label="Both sites show inflated first-visit probability under independent samples. The full model also predicts too many early visits, particularly at Duke.">
+<!-- begin m_fractions -->
+<text x="8.00" y="17.00" text-anchor="start" class="head">Brno</text>
+<path class="grid" d="M39.00 148.00 L279.00 148.00"/>
+<text x="33.00" y="152.00" text-anchor="end" class="tick">0%</text>
+<path class="grid" d="M39.00 90.00 L279.00 90.00"/>
+<text x="33.00" y="94.00" text-anchor="end" class="tick">50%</text>
+<path class="grid" d="M39.00 32.00 L279.00 32.00"/>
+<text x="33.00" y="36.00" text-anchor="end" class="tick">100%</text>
+<text x="39.00" y="167.00" text-anchor="middle" class="tick">+15</text>
+<text x="119.00" y="167.00" text-anchor="middle" class="tick">+30</text>
+<text x="199.00" y="167.00" text-anchor="middle" class="tick">+45</text>
+<text x="279.00" y="167.00" text-anchor="middle" class="tick">+60</text>
+<path class="slope" d="M39.00 105.45 L119.00 54.44"/>
+<path class="slope" d="M119.00 54.44 L199.00 40.71"/>
+<path class="slope" d="M199.00 40.71 L279.00 36.78"/>
+<path d="M39.00 100.45 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M119.00 49.44 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M199.00 35.71 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M279.00 31.78 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="bar" d="M39.00 116.49 L119.00 83.35"/>
+<path class="bar" d="M119.00 83.35 L199.00 69.85"/>
+<path class="bar" d="M199.00 69.85 L279.00 63.28"/>
+<circle cx="39.00" cy="116.49" r="4" class="teal"/>
+<circle cx="119.00" cy="83.35" r="4" class="teal"/>
+<circle cx="199.00" cy="69.85" r="4" class="teal"/>
+<circle cx="279.00" cy="63.28" r="4" class="teal"/>
+<path class="dark" d="M39.00 131.25 L119.00 93.03"/>
+<path class="dark" d="M119.00 93.03 L199.00 72.90"/>
+<path class="dark" d="M199.00 72.90 L279.00 66.59"/>
+<circle cx="39.00" cy="131.25" r="4" class="cross"/>
+<circle cx="119.00" cy="93.03" r="4" class="cross"/>
+<circle cx="199.00" cy="72.90" r="4" class="cross"/>
+<circle cx="279.00" cy="66.59" r="4" class="cross"/>
+<text x="8.00" y="196.00" text-anchor="start" class="head">Duke</text>
+<path class="grid" d="M39.00 327.00 L279.00 327.00"/>
+<text x="33.00" y="331.00" text-anchor="end" class="tick">0%</text>
+<path class="grid" d="M39.00 269.00 L279.00 269.00"/>
+<text x="33.00" y="273.00" text-anchor="end" class="tick">50%</text>
+<path class="grid" d="M39.00 211.00 L279.00 211.00"/>
+<text x="33.00" y="215.00" text-anchor="end" class="tick">100%</text>
+<text x="39.00" y="346.00" text-anchor="middle" class="tick">+15</text>
+<text x="119.00" y="346.00" text-anchor="middle" class="tick">+30</text>
+<text x="199.00" y="346.00" text-anchor="middle" class="tick">+45</text>
+<text x="279.00" y="346.00" text-anchor="middle" class="tick">+60</text>
+<path class="slope" d="M39.00 282.13 L119.00 231.84"/>
+<path class="slope" d="M119.00 231.84 L199.00 219.15"/>
+<path class="slope" d="M199.00 219.15 L279.00 215.64"/>
+<path d="M39.00 277.13 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M119.00 226.84 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M199.00 214.15 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M279.00 210.64 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path class="bar" d="M39.00 293.69 L119.00 259.84"/>
+<path class="bar" d="M119.00 259.84 L199.00 246.18"/>
+<path class="bar" d="M199.00 246.18 L279.00 239.78"/>
+<circle cx="39.00" cy="293.69" r="4" class="teal"/>
+<circle cx="119.00" cy="259.84" r="4" class="teal"/>
+<circle cx="199.00" cy="246.18" r="4" class="teal"/>
+<circle cx="279.00" cy="239.78" r="4" class="teal"/>
+<path class="dark" d="M39.00 324.32 L119.00 298.14"/>
+<path class="dark" d="M119.00 298.14 L199.00 272.65"/>
+<path class="dark" d="M199.00 272.65 L279.00 251.97"/>
+<circle cx="39.00" cy="324.32" r="4" class="cross"/>
+<circle cx="119.00" cy="298.14" r="4" class="cross"/>
+<circle cx="199.00" cy="272.65" r="4" class="cross"/>
+<circle cx="279.00" cy="251.97" r="4" class="cross"/>
+<!-- end m_fractions -->
+</svg></div>
+<figcaption><strong>Figure 3.</strong> Cumulative visits by minute. Open circles show observed fractions, <span class="legend-a">filled circles</span> the full model, and <span class="legend-b">diamonds</span> independent draws. Each participant counts equally.</figcaption>
+</figure>
+<p>Among 783 complete Brno starts and 171 at Duke, observed rates through +60 were 70.2% and 64.7%. In the initial primary comparison, full minus adjacent gave +0.00083 [−0.00209, +0.00389] and +0.01104 [+0.00343, +0.01855]. At Duke the training frequency alone had the lowest score. At +15 the full forecast there was 28.7% and the observed fraction was 2.3%.</p>
+<footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="readings">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 04</span></header>
+<div class="kicker">Analysis 2 · Updating at +15</div>
+<h2>What does the previous reading add?</h2>
+<p>At +15, 670 Brno starts and 166 Duke starts had yet to reach the level. We predicted a first visit by each of the remaining nine endpoints.<sup><a href="#ref9">9</a></sup> We varied which past values were visible. Every model knew that all three values were below the level. The last three rows fit a separate logistic hazard at each later step among those still at risk.</p>
+<div class="tab"><div class="tablewrap">
+<table id="t-readings">
+<caption><strong>Table 2.</strong> Scores after +15 and predicted cumulative visits by +30.</caption>
+<thead><tr><th scope="col">Exact readings</th><th scope="col">Brno score</th><th scope="col">Duke score</th><th scope="col">Brno by +30</th><th scope="col">Duke by +30</th></tr></thead>
+<tbody>
+<!-- begin readings -->
+<tr><th scope="row">Below only</th><td data-label="Brno score">0.20654</td><td data-label="Duke score">0.21636</td><td data-label="Brno by +30">40.3%</td><td data-label="Duke by +30">43.3%</td></tr>
+<tr><th scope="row">+15</th><td data-label="Brno score">0.18557</td><td data-label="Duke score">0.18563</td><td data-label="Brno by +30">38.9%</td><td data-label="Duke by +30">37.3%</td></tr>
+<tr><th scope="row">+5 and +15</th><td data-label="Brno score">0.18503</td><td data-label="Duke score">0.18179</td><td data-label="Brno by +30">40.1%</td><td data-label="Duke by +30">38.4%</td></tr>
+<tr><th scope="row">+10 and +15</th><td data-label="Brno score">0.17934</td><td data-label="Duke score">0.17521</td><td data-label="Brno by +30">39.2%</td><td data-label="Duke by +30">37.1%</td></tr>
+<tr><th scope="row">All three</th><td data-label="Brno score">0.17982</td><td data-label="Duke score">0.17568</td><td data-label="Brno by +30">39.3%</td><td data-label="Duke by +30">37.3%</td></tr>
+<tr><th scope="row">Direct · +15</th><td data-label="Brno score">0.18712</td><td data-label="Duke score">0.18089</td><td data-label="Brno by +30">38.9%</td><td data-label="Duke by +30">37.1%</td></tr>
+<tr><th scope="row">Direct · +10 and +15</th><td data-label="Brno score">0.17904</td><td data-label="Duke score">0.17047</td><td data-label="Brno by +30">38.9%</td><td data-label="Duke by +30">35.8%</td></tr>
+<tr><th scope="row">Direct · all three</th><td data-label="Brno score">0.17959</td><td data-label="Duke score">0.17010</td><td data-label="Brno by +30">38.9%</td><td data-label="Duke by +30">35.7%</td></tr>
+<!-- end readings -->
+</tbody></table></div></div>
+<p>Revealing all three values instead of +15 alone changed the Gaussian score by −0.00575 [−0.01132, −0.00018] and −0.00995 [−0.01546, −0.00512]. Revealing +10 in addition to +15 helped both model families at both sites. We saw no consistent further benefit from +5.</p>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 181" aria-label="Two invented histories differ only at minute 10. The lower reading there produces a higher forecast at minute 30.">
+<!-- begin history -->
+<text x="21.00" y="150.80" text-anchor="end" class="tick">−12</text>
+<path class="grid" d="M27.00 146.80 L617.00 146.80"/>
+<text x="21.00" y="92.00" text-anchor="end" class="tick">0</text>
+<path class="mark" d="M27.00 88.00 L617.00 88.00"/>
+<text x="21.00" y="33.20" text-anchor="end" class="tick">12</text>
+<path class="grid" d="M27.00 29.20 L617.00 29.20"/>
+<path class="dark" d="M27.00 88.00 L76.17 88.00"/>
+<path class="dark" d="M76.17 88.00 L125.33 146.80"/>
+<path class="dark" d="M125.33 146.80 L174.50 88.00"/>
+<circle cx="27.00" cy="88.00" r="4.5" class="cross"/>
+<circle cx="76.17" cy="88.00" r="4.5" class="cross"/>
+<circle cx="125.33" cy="146.80" r="4.5" class="cross"/>
+<circle cx="174.50" cy="88.00" r="4.5" class="cross"/>
+<path class="bar" d="M174.50 88.00 L223.67 42.00"/>
+<path class="bar" d="M223.67 42.00 L322.00 27.45"/>
+<path class="bar" d="M322.00 27.45 L469.50 53.86"/>
+<path class="bar" d="M469.50 53.86 L617.00 61.98"/>
+<circle cx="223.67" cy="42.00" r="4" class="teal"/>
+<circle cx="322.00" cy="27.45" r="4" class="teal"/>
+<circle cx="469.50" cy="53.86" r="4" class="teal"/>
+<circle cx="617.00" cy="61.98" r="4" class="teal"/>
+<text x="27.00" y="171.00" text-anchor="middle" class="tick">0</text>
+<text x="125.33" y="171.00" text-anchor="middle" class="tick">+10</text>
+<text x="223.67" y="171.00" text-anchor="middle" class="tick">+20</text>
+<text x="322.00" y="171.00" text-anchor="middle" class="tick">+30</text>
+<text x="469.50" y="171.00" text-anchor="middle" class="tick">+45</text>
+<text x="617.00" y="171.00" text-anchor="middle" class="tick">+60</text>
+<text x="173.50" y="64.00" text-anchor="end" class="head">Same +15</text>
+<text x="322.00" y="17.00" text-anchor="middle" class="accent">+12.4</text>
+<!-- end history -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 181" aria-label="Two invented histories differ only at minute 10. The lower reading there produces a higher forecast at minute 30.">
+<!-- begin m_history -->
+<text x="21.00" y="150.80" text-anchor="end" class="tick">−12</text>
+<path class="grid" d="M27.00 146.80 L277.00 146.80"/>
+<text x="21.00" y="92.00" text-anchor="end" class="tick">0</text>
+<path class="mark" d="M27.00 88.00 L277.00 88.00"/>
+<text x="21.00" y="33.20" text-anchor="end" class="tick">12</text>
+<path class="grid" d="M27.00 29.20 L277.00 29.20"/>
+<path class="dark" d="M27.00 88.00 L47.83 88.00"/>
+<path class="dark" d="M47.83 88.00 L68.67 146.80"/>
+<path class="dark" d="M68.67 146.80 L89.50 88.00"/>
+<circle cx="27.00" cy="88.00" r="4.5" class="cross"/>
+<circle cx="47.83" cy="88.00" r="4.5" class="cross"/>
+<circle cx="68.67" cy="146.80" r="4.5" class="cross"/>
+<circle cx="89.50" cy="88.00" r="4.5" class="cross"/>
+<path class="bar" d="M89.50 88.00 L110.33 42.00"/>
+<path class="bar" d="M110.33 42.00 L152.00 27.45"/>
+<path class="bar" d="M152.00 27.45 L214.50 53.86"/>
+<path class="bar" d="M214.50 53.86 L277.00 61.98"/>
+<circle cx="110.33" cy="42.00" r="4" class="teal"/>
+<circle cx="152.00" cy="27.45" r="4" class="teal"/>
+<circle cx="214.50" cy="53.86" r="4" class="teal"/>
+<circle cx="277.00" cy="61.98" r="4" class="teal"/>
+<text x="27.00" y="171.00" text-anchor="middle" class="tick">0</text>
+<text x="68.67" y="171.00" text-anchor="middle" class="tick">+10</text>
+<text x="110.33" y="171.00" text-anchor="middle" class="tick">+20</text>
+<text x="152.00" y="171.00" text-anchor="middle" class="tick">+30</text>
+<text x="214.50" y="171.00" text-anchor="middle" class="tick">+45</text>
+<text x="277.00" y="171.00" text-anchor="middle" class="tick">+60</text>
+<text x="88.50" y="64.00" text-anchor="end" class="head">Same +15</text>
+<text x="152.00" y="17.00" text-anchor="middle" class="accent">+12.4</text>
+<!-- end m_history -->
+</svg></div>
+<figcaption><strong>Figure 4.</strong> Difference in mg/dL between two artificial histories. The first is 12 lower at +10 and equal at +5 and +15. The fitted mean difference at +30 is +12.4. The <span class="legend-a">colored points</span> describe the predictor’s sensitivity.</figcaption>
+</figure>
+<p class="note">At Duke, 23.0% had visited by +30. Even after all three readings, both models overpredicted this fraction. At +60, 63.6% had visited, against predictions of 65.7% and 64.9%.</p>
+<footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="devices">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 05</span></header>
+<div class="kicker">Analysis 3 · Frozen transfer</div>
+<h2>Does the gain travel to a second sensor?</h2>
+<p>Reading +10 might help mainly by tracking a single device’s processing. In CGMacros we took inputs from one device and scored the predicted change against both. We used the Brno model without any refitting. Neither direction used the other device’s measurements as predictors.</p>
+<h3>Two devices on one occasion</h3>
+<p>Two of 45 files lacked a consumption field. From 416 breakfasts we excluded 78 other recipes and 63 without full consumption. We lost four to an interrupted input grid, one to other food, three to an interrupted target grid and three to insufficient history. We retained 264 drinks from 34 people.</p>
+<p>Drink A contained 66 g carbohydrate, 10.5 g fat and 22 g protein. B changed protein to 66 g, C changed fat to 42 g and D reduced carbohydrate to 24 g. We assumed uniform intake over 15 minutes. The Dexcom and Libre streams have nominal intervals of five and fifteen minutes. We hid minutes 15 through 29 on both.</p>
+<div class="tab"><div class="tablewrap">
+<table id="t-devices">
+<caption><strong>Table 3.</strong> RMSE in mg/dL. The last column compares two readings with one in squared error. Arrows run from input to outcome device.</caption>
+<thead><tr><th scope="col">Input → outcome</th><th scope="col">Zero</th><th scope="col">+15</th><th scope="col">+10, +15</th><th scope="col">ΔMSE [95% interval]</th></tr></thead>
+<tbody>
+<!-- begin devices -->
+<tr><th scope="row">Dexcom → Dexcom</th><td data-label="Zero">61.49</td><td data-label="+15">65.31</td><td data-label="+10, +15">63.69</td><td data-label="ΔMSE [95% interval]">−208.9 [−331.9, −112.1]</td></tr>
+<tr><th scope="row">Libre → Libre</th><td data-label="Zero">46.95</td><td data-label="+15">57.27</td><td data-label="+10, +15">56.12</td><td data-label="ΔMSE [95% interval]">−130.0 [−186.4, −79.6]</td></tr>
+<tr><th scope="row">Dexcom → Libre</th><td data-label="Zero">46.95</td><td data-label="+15">51.56</td><td data-label="+10, +15">50.30</td><td data-label="ΔMSE [95% interval]">−128.7 [−230.5, −47.7]</td></tr>
+<tr><th scope="row">Libre → Dexcom</th><td data-label="Zero">61.49</td><td data-label="+15">71.02</td><td data-label="+10, +15">69.80</td><td data-label="ΔMSE [95% interval]">−170.8 [−243.0, −107.1]</td></tr>
+<tr><th scope="row">Same sensor</th><td data-label="Zero">54.70</td><td data-label="+15">61.42</td><td data-label="+10, +15">60.03</td><td data-label="ΔMSE [95% interval]">−169.4 [−251.9, −104.0]</td></tr>
+<tr><th scope="row">Other sensor</th><td data-label="Zero">54.70</td><td data-label="+15">62.06</td><td data-label="+10, +15">60.84</td><td data-label="ΔMSE [95% interval]">−149.7 [−229.0, −85.1]</td></tr>
+<!-- end devices -->
+</tbody></table></div></div>
+<p>Adding +10 reduced squared error for 30 of 34 people when scoring the other device. The direction held in each drink and over just the last three endpoints. The gain was smaller across devices, with a difference of +19.69 [7.16, 32.63] (mg/dL)².</p>
+<aside><strong>The simpler forecast still won.</strong> A zero change gave 54.70 mg/dL RMSE across devices. The two-reading model gave 60.84. An improvement over the one-reading version alone gives a misleading picture of transfer.</aside>
+<p class="note">At each endpoint the cross-minus-same contrast in incremental squared error equals the difference in forecast revisions between devices times the difference in observed changes, using the same subtraction order. This identity measures alignment with sensor disagreement. It cannot assign the source of that disagreement.</p>
+<footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="adapt">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 06</span></header>
+<div class="kicker">Analysis 4 · Recalibration</div>
+<h2>What needs to be learned again?</h2>
+<p>The transferred model predicted a small fall by +60 while the devices recorded a large rise. Squared mean error accounted for 1,703.6 of 3,701.3 (mg/dL)² of cross-device error. We asked whether adjusting this offset on other participants would rescue the variation across breakfasts.</p>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 201" aria-label="The observed change grows to 43.8 mg/dL by minute 60. The transferred model predicts a fall of 2.8.">
+<!-- begin bias -->
+<path class="grid" d="M29.00 155.75 L601.00 155.75"/>
+<text x="22.00" y="159.75" text-anchor="end" class="tick">0</text>
+<path class="grid" d="M29.00 98.75 L601.00 98.75"/>
+<text x="22.00" y="102.75" text-anchor="end" class="tick">20</text>
+<path class="grid" d="M29.00 41.75 L601.00 41.75"/>
+<text x="22.00" y="45.75" text-anchor="end" class="tick">40</text>
+<text x="29.00" y="192.00" text-anchor="middle" class="tick">+35</text>
+<text x="143.40" y="192.00" text-anchor="middle" class="tick">+40</text>
+<text x="257.80" y="192.00" text-anchor="middle" class="tick">+45</text>
+<text x="372.20" y="192.00" text-anchor="middle" class="tick">+50</text>
+<text x="486.60" y="192.00" text-anchor="middle" class="tick">+55</text>
+<text x="601.00" y="192.00" text-anchor="middle" class="tick">+60</text>
+<path class="dark" d="M29.00 67.00 L143.40 49.75"/>
+<path class="dark" d="M143.40 49.75 L257.80 38.22"/>
+<path class="dark" d="M257.80 38.22 L372.20 31.81"/>
+<path class="dark" d="M372.20 31.81 L486.60 29.46"/>
+<path class="dark" d="M486.60 29.46 L601.00 30.80"/>
+<circle cx="29.00" cy="67.00" r="4" class="cross"/>
+<circle cx="143.40" cy="49.75" r="4" class="cross"/>
+<circle cx="257.80" cy="38.22" r="4" class="cross"/>
+<circle cx="372.20" cy="31.81" r="4" class="cross"/>
+<circle cx="486.60" cy="29.46" r="4" class="cross"/>
+<circle cx="601.00" cy="30.80" r="4" class="cross"/>
+<text x="28.00" y="53.00" text-anchor="start" class="head">Observed</text>
+<text x="601.00" y="15.80" text-anchor="end" class="head">43.8</text>
+<path class="slope" d="M29.00 144.09 L143.40 148.16"/>
+<path class="slope" d="M143.40 148.16 L257.80 152.91"/>
+<path class="slope" d="M257.80 152.91 L372.20 156.82"/>
+<path class="slope" d="M372.20 156.82 L486.60 160.19"/>
+<path class="slope" d="M486.60 160.19 L601.00 163.72"/>
+<path d="M29.00 139.09 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M143.40 143.16 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M257.80 147.91 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M372.20 151.82 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M486.60 155.19 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M601.00 158.72 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="28.00" y="130.09" text-anchor="start" class="warm">Predicted</text>
+<text x="601.00" y="148.72" text-anchor="end" class="warm">−2.8</text>
+<!-- end bias -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 201" aria-label="The observed change grows to 43.8 mg/dL by minute 60. The transferred model predicts a fall of 2.8.">
+<!-- begin m_bias -->
+<path class="grid" d="M29.00 155.75 L278.00 155.75"/>
+<text x="22.00" y="159.75" text-anchor="end" class="tick">0</text>
+<path class="grid" d="M29.00 98.75 L278.00 98.75"/>
+<text x="22.00" y="102.75" text-anchor="end" class="tick">20</text>
+<path class="grid" d="M29.00 41.75 L278.00 41.75"/>
+<text x="22.00" y="45.75" text-anchor="end" class="tick">40</text>
+<text x="29.00" y="192.00" text-anchor="middle" class="tick">+35</text>
+<text x="78.80" y="192.00" text-anchor="middle" class="tick">+40</text>
+<text x="128.60" y="192.00" text-anchor="middle" class="tick">+45</text>
+<text x="178.40" y="192.00" text-anchor="middle" class="tick">+50</text>
+<text x="228.20" y="192.00" text-anchor="middle" class="tick">+55</text>
+<text x="278.00" y="192.00" text-anchor="middle" class="tick">+60</text>
+<path class="dark" d="M29.00 67.00 L78.80 49.75"/>
+<path class="dark" d="M78.80 49.75 L128.60 38.22"/>
+<path class="dark" d="M128.60 38.22 L178.40 31.81"/>
+<path class="dark" d="M178.40 31.81 L228.20 29.46"/>
+<path class="dark" d="M228.20 29.46 L278.00 30.80"/>
+<circle cx="29.00" cy="67.00" r="4" class="cross"/>
+<circle cx="78.80" cy="49.75" r="4" class="cross"/>
+<circle cx="128.60" cy="38.22" r="4" class="cross"/>
+<circle cx="178.40" cy="31.81" r="4" class="cross"/>
+<circle cx="228.20" cy="29.46" r="4" class="cross"/>
+<circle cx="278.00" cy="30.80" r="4" class="cross"/>
+<text x="28.00" y="53.00" text-anchor="start" class="head">Observed</text>
+<text x="278.00" y="15.80" text-anchor="end" class="head">43.8</text>
+<path class="slope" d="M29.00 144.09 L78.80 148.16"/>
+<path class="slope" d="M78.80 148.16 L128.60 152.91"/>
+<path class="slope" d="M128.60 152.91 L178.40 156.82"/>
+<path class="slope" d="M178.40 156.82 L228.20 160.19"/>
+<path class="slope" d="M228.20 160.19 L278.00 163.72"/>
+<path d="M29.00 139.09 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M78.80 143.16 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M128.60 147.91 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M178.40 151.82 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M228.20 155.19 l5 5 -5 5 -5 -5 z" class="rust"/>
+<path d="M278.00 158.72 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="28.00" y="130.09" text-anchor="start" class="warm">Predicted</text>
+<text x="278.00" y="148.72" text-anchor="end" class="warm">−2.8</text>
+<!-- end m_bias -->
+</svg></div>
+<figcaption><strong>Figure 5.</strong> Mean change in mg/dL relative to each device’s +15 bin. Open circles show outcomes. <span class="legend-b">Diamonds</span> show the frozen two-reading forecast for the opposite sensor.</figcaption>
+</figure>
+<div class="tab"><div class="tablewrap">
+<table id="t-adapt">
+<caption><strong>Table 4.</strong> Errors in mg/dL. Each local correction uses only the input device from other people. Both devices score each held-out prediction.</caption>
+<thead><tr><th scope="col">Forecast</th><th scope="col">Same RMSE</th><th scope="col">Cross RMSE</th><th scope="col">Same MAE</th><th scope="col">Cross MAE</th></tr></thead>
+<tbody>
+<!-- begin adapt -->
+<tr><th scope="row">No change</th><td data-label="Same RMSE">54.70</td><td data-label="Cross RMSE">54.70</td><td data-label="Same MAE">42.62</td><td data-label="Cross MAE">42.62</td></tr>
+<tr><th scope="row">Frozen, +10 and +15</th><td data-label="Same RMSE">60.03</td><td data-label="Cross RMSE">60.84</td><td data-label="Same MAE">44.56</td><td data-label="Cross MAE">45.34</td></tr>
+<tr><th scope="row">Other people’s mean</th><td data-label="Same RMSE">36.88</td><td data-label="Cross RMSE">39.07</td><td data-label="Same MAE">28.98</td><td data-label="Cross MAE">30.93</td></tr>
+<tr><th scope="row">Shift toward that mean</th><td data-label="Same RMSE">45.30</td><td data-label="Cross RMSE">47.50</td><td data-label="Same MAE">36.44</td><td data-label="Cross MAE">38.13</td></tr>
+<tr><th scope="row">Drink mean</th><td data-label="Same RMSE">36.02</td><td data-label="Cross RMSE">38.21</td><td data-label="Same MAE">28.02</td><td data-label="Cross MAE">30.20</td></tr>
+<tr><th scope="row">Match drink means</th><td data-label="Same RMSE">44.91</td><td data-label="Cross RMSE">47.10</td><td data-label="Same MAE">36.02</td><td data-label="Cross MAE">37.87</td></tr>
+<tr><th scope="row">Refit with level and rise</th><td data-label="Same RMSE">32.14</td><td data-label="Cross RMSE">34.30</td><td data-label="Same MAE">23.47</td><td data-label="Cross MAE">26.27</td></tr>
+<tr><th scope="row">Refit and add trend</th><td data-label="Same RMSE">30.24</td><td data-label="Cross RMSE">33.46</td><td data-label="Same MAE">22.22</td><td data-label="Cross MAE">25.75</td></tr>
+<!-- end adapt -->
+</tbody></table></div></div>
+<p>After matching the drink means, adding the transferred variation increased cross-device squared error by 758.76 [486.99, 1,087.76] relative to using the drink means alone. Only three people improved.</p>
+<p>We refitted a linear model with four drink intercepts, the +15 level and the rise since baseline. Adding the last five-minute trend changed cross-device squared error by −56.76 [−127.48, 11.07]. These intercepts assume the test drink is already known.</p>
+<footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="unseen">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 07</span></header>
+<div class="kicker">Analysis 5 · Double holdout</div>
+<h2>A new participant and a new drink</h2>
+<p>For a test breakfast we excluded every row from its participant and every row with its drink, even those from other participants. We replaced the four drink labels with nutrient amounts in grams. Sensor state consisted of the latest value, its change since baseline and the last five-minute change.</p>
+<div class="tab"><div class="tablewrap">
+<table id="t-unseen">
+<caption><strong>Table 5.</strong> Cross-device error in mg/dL on 264 individual breakfasts and on the second minus first response in 128 pairs.</caption>
+<thead><tr><th scope="col">Inputs</th><th scope="col">Visit RMSE</th><th scope="col">Visit MAE</th><th scope="col">Pair RMSE</th><th scope="col">Pair MAE</th></tr></thead>
+<tbody>
+<!-- begin unseen -->
+<tr><th scope="row">Intercept alone</th><td data-label="Visit RMSE">39.78</td><td data-label="Visit MAE">31.51</td><td data-label="Pair RMSE">28.62</td><td data-label="Pair MAE">20.98</td></tr>
+<tr><th scope="row">Nutrients</th><td data-label="Visit RMSE">42.01</td><td data-label="Visit MAE">33.90</td><td data-label="Pair RMSE">28.62</td><td data-label="Pair MAE">20.98</td></tr>
+<tr><th scope="row">Sensor state</th><td data-label="Visit RMSE">34.80</td><td data-label="Visit MAE">26.97</td><td data-label="Pair RMSE">32.28</td><td data-label="Pair MAE">23.06</td></tr>
+<tr><th scope="row">Nutrients, level, rise</th><td data-label="Visit RMSE">37.71</td><td data-label="Visit MAE">29.57</td><td data-label="Pair RMSE">32.53</td><td data-label="Pair MAE">22.74</td></tr>
+<tr><th scope="row">Nutrients and state</th><td data-label="Visit RMSE">37.02</td><td data-label="Visit MAE">29.18</td><td data-label="Pair RMSE">32.23</td><td data-label="Pair MAE">23.08</td></tr>
+<!-- end unseen -->
+</tbody></table></div></div>
+<p>Adding state to nutrients reduced individual squared error by 394.2 [224.4, 563.4] (mg/dL)². For 29 of 34 people the joint forecast did better. Yet the lowest RMSE came from using state alone. Even an intercept beat nutrients alone.</p>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 172" aria-label="The incremental effect of sensor readings varies across the four drinks held out from training.">
+<!-- begin drinks -->
+<text x="263.29" y="14.00" text-anchor="middle" class="tick">−1000</text>
+<path class="grid" d="M263.29 21.00 L263.29 161.00"/>
+<text x="389.00" y="14.00" text-anchor="middle" class="tick">−500</text>
+<path class="grid" d="M389.00 21.00 L389.00 161.00"/>
+<text x="514.71" y="14.00" text-anchor="middle" class="tick">0</text>
+<path class="mark" d="M514.71 21.00 L514.71 161.00"/>
+<text x="5.00" y="43.00" text-anchor="start" class="head">A · Reference</text>
+<text x="635.00" y="43.00" text-anchor="end" class="accent">−654.4</text>
+<path class="bar" d="M230.32 39.00 L455.64 39.00"/>
+<path class="bar" d="M230.32 35.00 L230.32 43.00"/>
+<path class="bar" d="M455.64 35.00 L455.64 43.00"/>
+<circle cx="350.19" cy="39.00" r="4.5" class="teal"/>
+<text x="5.00" y="78.00" text-anchor="start" class="head">B · More protein</text>
+<text x="635.00" y="78.00" text-anchor="end" class="accent">−433.3</text>
+<path class="bar" d="M329.45 74.00 L488.67 74.00"/>
+<path class="bar" d="M329.45 70.00 L329.45 78.00"/>
+<path class="bar" d="M488.67 70.00 L488.67 78.00"/>
+<circle cx="405.78" cy="74.00" r="4.5" class="teal"/>
+<text x="5.00" y="113.00" text-anchor="start" class="head">C · More fat</text>
+<text x="635.00" y="113.00" text-anchor="end" class="accent">−325.7</text>
+<path class="bar" d="M376.10 109.00 L487.67 109.00"/>
+<path class="bar" d="M376.10 105.00 L376.10 113.00"/>
+<path class="bar" d="M487.67 105.00 L487.67 113.00"/>
+<circle cx="432.82" cy="109.00" r="4.5" class="teal"/>
+<text x="5.00" y="148.00" text-anchor="start" class="head">D · Less carbohydrate</text>
+<text x="635.00" y="148.00" text-anchor="end" class="accent">−163.4</text>
+<path class="bar" d="M409.06 144.00 L543.83 144.00"/>
+<path class="bar" d="M409.06 140.00 L409.06 148.00"/>
+<path class="bar" d="M543.83 140.00 L543.83 148.00"/>
+<circle cx="473.63" cy="144.00" r="4.5" class="teal"/>
+<!-- end drinks -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 232" aria-label="The incremental effect of sensor readings varies across the four drinks held out from training.">
+<!-- begin m_drinks -->
+<text x="52.57" y="14.00" text-anchor="middle" class="tick">−1000</text>
+<path class="grid" d="M52.57 21.00 L52.57 225.00"/>
+<text x="149.00" y="14.00" text-anchor="middle" class="tick">−500</text>
+<path class="grid" d="M149.00 21.00 L149.00 225.00"/>
+<text x="245.43" y="14.00" text-anchor="middle" class="tick">0</text>
+<path class="mark" d="M245.43 21.00 L245.43 225.00"/>
+<text x="5.00" y="38.00" text-anchor="start" class="head">A · Reference</text>
+<text x="294.00" y="38.00" text-anchor="end" class="accent">−654.4</text>
+<path class="bar" d="M27.28 55.00 L200.12 55.00"/>
+<path class="bar" d="M27.28 51.00 L27.28 59.00"/>
+<path class="bar" d="M200.12 51.00 L200.12 59.00"/>
+<circle cx="119.23" cy="55.00" r="4.5" class="teal"/>
+<text x="5.00" y="89.00" text-anchor="start" class="head">B · More protein</text>
+<text x="294.00" y="89.00" text-anchor="end" class="accent">−433.3</text>
+<path class="bar" d="M103.33 106.00 L225.45 106.00"/>
+<path class="bar" d="M103.33 102.00 L103.33 110.00"/>
+<path class="bar" d="M225.45 102.00 L225.45 110.00"/>
+<circle cx="161.87" cy="106.00" r="4.5" class="teal"/>
+<text x="5.00" y="140.00" text-anchor="start" class="head">C · More fat</text>
+<text x="294.00" y="140.00" text-anchor="end" class="accent">−325.7</text>
+<path class="bar" d="M139.11 157.00 L224.68 157.00"/>
+<path class="bar" d="M139.11 153.00 L139.11 161.00"/>
+<path class="bar" d="M224.68 153.00 L224.68 161.00"/>
+<circle cx="182.61" cy="157.00" r="4.5" class="teal"/>
+<text x="5.00" y="191.00" text-anchor="start" class="head">D · Less carbohydrate</text>
+<text x="294.00" y="191.00" text-anchor="end" class="accent">−163.4</text>
+<path class="bar" d="M164.39 208.00 L267.76 208.00"/>
+<path class="bar" d="M164.39 204.00 L164.39 212.00"/>
+<path class="bar" d="M267.76 204.00 L267.76 212.00"/>
+<circle cx="213.91" cy="208.00" r="4.5" class="teal"/>
+<!-- end m_drinks -->
+</svg></div>
+<figcaption><strong>Figure 6.</strong> Joint minus nutrient-only mean squared error on individual breakfasts by omitted drink. Negative values favor adding state. Lines show 95% intervals across people for each fixed recipe.</figcaption>
+</figure>
+<p>For identical drinks given to the same person, nutrients alone must predict equal responses. Only 11 of 34 people improved on the resulting zero difference when we included state. The mean squared error increased by 219.2 [71.6, 400.9] (mg/dL)².</p>
+<p class="note">With B, C or D withheld, the corresponding nutrient was constant in training. With A withheld, the other drinks spanned a plane. These four holdouts cannot identify an unrestricted nutrient response.</p>
+<footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="repeat">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 08</span></header>
+<div class="kicker">Matched analysis · Same predictions</div>
+<h2>Why the two results can diverge</h2>
+<p class="lead">Could the difference simply be due to the eight unpaired breakfasts? We removed them from scoring and evaluated both questions on exactly the same visits.</p>
+<p>Each person contributed up to four pairs, with 31 for drink A, 30 for B, 34 for C and 33 for D. Within a person and drink we used two qualifying occasions in recorded order. Both predictions came from the same fit as before. We gave each participant one vote, divided evenly among their pairs.</p>
+<h3>Splitting the squared error</h3>
+<p>Write <i>e</i>₁ and <i>e</i>₂ for prediction minus outcome at the same horizon on visits one and two. Then</p>
+<div class="formula" aria-label="The average squared error equals the squared mean error plus a quarter of the squared difference in errors."><span>(<i>e</i>₁² + <i>e</i>₂²) / 2</span> = <span>((<i>e</i>₁ + <i>e</i>₂) / 2)²</span> + <span>(<i>e</i>₂ − <i>e</i>₁)² / 4</span></div>
+<p>The first component measures error on the pair’s mean response. The second measures error on the difference, divided by four. We checked the identity before averaging over horizons, sensors, pairs and people.</p>
+<div class="tab"><div class="tablewrap">
+<table id="t-repeat">
+<caption><strong>Table 6.</strong> Mean squared error in (mg/dL)² on 256 individual visits. The top two rows sum to the last, up to rounding.</caption>
+<thead><tr><th scope="col">Component</th><th scope="col">Nutrients</th><th scope="col">Joint</th><th scope="col">ΔMSE [95% interval]</th></tr></thead>
+<tbody>
+<!-- begin repeat -->
+<tr><th scope="row">Pair mean</th><td data-label="Nutrients">1559.9</td><td data-label="Joint">1111.5</td><td data-label="ΔMSE [95% interval]">−448.4 [−617.1, −282.7]</td></tr>
+<tr><th scope="row">¼ × difference</th><td data-label="Nutrients">204.8</td><td data-label="Joint">259.6</td><td data-label="ΔMSE [95% interval]">54.8 [17.5, 99.6]</td></tr>
+<tr><th scope="row">Per visit</th><td data-label="Nutrients">1764.7</td><td data-label="Joint">1371.1</td><td data-label="ΔMSE [95% interval]">−393.6 [−563.1, −222.1]</td></tr>
+<!-- end repeat -->
+</tbody></table></div></div>
+<aside><strong>The reversal persisted.</strong> The joint model estimated the pair mean more accurately. Errors in the contrast between those same two visits grew. The former gain was large enough to outweigh the latter loss in the per-visit score.</aside>
+<p><strong>Example.</strong> Two errors of +30 and +30 mg/dL give a per-visit squared error of 900 and a perfect difference. Errors of −10 and +10 lower per-visit error to 100 but miss the difference by 20 mg/dL. This illustration uses invented numbers.</p>
+<p class="note">The pair mean is a retrospective error component. It can reflect characteristics of the person, the drink, device processing and other shared conditions. Both prefixes are required to estimate the contrast. Neither forecast uses the future outcome from either visit.</p>
+<footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="within">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 09</span></header>
+<div class="kicker">Analysis 6 · Contrast training</div>
+<h2>Learning the difference directly</h2>
+<p>In each double holdout we trained on differences in sensor state and response between repeat visits. A separate linear map at each endpoint had no intercept, so reversing the order reversed its prediction. We also retrained the joint model on exactly the same paired training set.</p>
+<div class="tab"><div class="tablewrap">
+<table id="t-within">
+<caption><strong>Table 7.</strong> Predicting the difference across visits on the other sensor. Errors in mg/dL and squared differences in (mg/dL)².</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">RMSE</th><th scope="col">MAE</th><th scope="col">ΔMSE vs zero [95% interval]</th></tr></thead>
+<tbody>
+<!-- begin within -->
+<tr><th scope="row">No change in response</th><td data-label="RMSE">28.62</td><td data-label="MAE">20.98</td><td data-label="ΔMSE vs zero [95% interval]">Reference</td></tr>
+<tr><th scope="row">Two joint forecasts</th><td data-label="RMSE">32.23</td><td data-label="MAE">23.08</td><td data-label="ΔMSE vs zero [95% interval]">219.2 [70.2, 398.2]</td></tr>
+<tr><th scope="row">Joint, paired set only</th><td data-label="RMSE">32.41</td><td data-label="MAE">23.22</td><td data-label="ΔMSE vs zero [95% interval]">230.8 [80.7, 410.8]</td></tr>
+<tr><th scope="row">Fit differences</th><td data-label="RMSE">27.89</td><td data-label="MAE">20.56</td><td data-label="ΔMSE vs zero [95% interval]">−41.5 [−171.2, 65.2]</td></tr>
+<tr><th scope="row">Changes only</th><td data-label="RMSE">28.01</td><td data-label="MAE">20.21</td><td data-label="ΔMSE vs zero [95% interval]">−34.6 [−96.6, 21.3]</td></tr>
+<tr><th scope="row">Latest level only</th><td data-label="RMSE">28.54</td><td data-label="MAE">21.10</td><td data-label="ΔMSE vs zero [95% interval]">−4.7 [−138.0, 109.6]</td></tr>
+<!-- end within -->
+</tbody></table></div></div>
+<p>Direct training reduced squared error by 260.6 [37.0, 549.2] relative to subtracting the two joint predictions. The reduction was 272.3 [46.8, 560.4] compared with subtracting joint predictions trained only on paired visits.</p>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 208" aria-label="The comparison of direct difference prediction against zero changes sign between the two cross-device directions. The pooled interval spans zero.">
+<!-- begin switch -->
+<text x="257.00" y="14.00" text-anchor="middle" class="tick">−300</text>
+<path class="grid" d="M257.00 21.00 L257.00 196.00"/>
+<text x="319.86" y="14.00" text-anchor="middle" class="tick">−200</text>
+<path class="grid" d="M319.86 21.00 L319.86 196.00"/>
+<text x="382.71" y="14.00" text-anchor="middle" class="tick">−100</text>
+<path class="grid" d="M382.71 21.00 L382.71 196.00"/>
+<text x="445.57" y="14.00" text-anchor="middle" class="tick">0</text>
+<path class="mark" d="M445.57 21.00 L445.57 196.00"/>
+<text x="508.43" y="14.00" text-anchor="middle" class="tick">100</text>
+<path class="grid" d="M508.43 21.00 L508.43 196.00"/>
+<text x="5.00" y="43.00" text-anchor="start" class="head">Dexcom → Dexcom</text>
+<text x="635.00" y="43.00" text-anchor="end" class="accent">−23.0</text>
+<path class="bar" d="M338.92 39.00 L507.41 39.00"/>
+<path class="bar" d="M338.92 35.00 L338.92 43.00"/>
+<path class="bar" d="M507.41 35.00 L507.41 43.00"/>
+<circle cx="431.12" cy="39.00" r="4.5" class="teal"/>
+<text x="5.00" y="78.00" text-anchor="start" class="head">Libre → Libre</text>
+<text x="635.00" y="78.00" text-anchor="end" class="accent">−163.9</text>
+<path class="bar" d="M244.72 74.00 L431.51 74.00"/>
+<path class="bar" d="M244.72 70.00 L244.72 78.00"/>
+<path class="bar" d="M431.51 70.00 L431.51 78.00"/>
+<circle cx="342.54" cy="74.00" r="4.5" class="teal"/>
+<text x="5.00" y="113.00" text-anchor="start" class="head">Dexcom → Libre</text>
+<text x="635.00" y="113.00" text-anchor="end" class="warm">26.9</text>
+<path class="slope" d="M419.34 109.00 L502.78 109.00"/>
+<path class="slope" d="M419.34 105.00 L419.34 113.00"/>
+<path class="slope" d="M502.78 105.00 L502.78 113.00"/>
+<path d="M462.47 104.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="5.00" y="148.00" text-anchor="start" class="head">Libre → Dexcom</text>
+<text x="635.00" y="148.00" text-anchor="end" class="accent">−109.8</text>
+<path class="bar" d="M239.40 144.00 L491.26 144.00"/>
+<path class="bar" d="M239.40 140.00 L239.40 148.00"/>
+<path class="bar" d="M491.26 140.00 L491.26 148.00"/>
+<circle cx="376.55" cy="144.00" r="4.5" class="teal"/>
+<text x="5.00" y="183.00" text-anchor="start" class="head">Other sensor, pooled</text>
+<text x="635.00" y="183.00" text-anchor="end" class="accent">−41.5</text>
+<path class="bar" d="M337.97 179.00 L486.58 179.00"/>
+<path class="bar" d="M337.97 175.00 L337.97 183.00"/>
+<path class="bar" d="M486.58 175.00 L486.58 183.00"/>
+<circle cx="419.51" cy="179.00" r="4.5" class="teal"/>
+<!-- end switch -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 282" aria-label="The comparison of direct difference prediction against zero changes sign between the two cross-device directions. The pooled interval spans zero.">
+<!-- begin m_switch -->
+<text x="47.75" y="14.00" text-anchor="middle" class="tick">−300</text>
+<path class="grid" d="M47.75 21.00 L47.75 276.00"/>
+<text x="95.96" y="14.00" text-anchor="middle" class="tick">−200</text>
+<path class="grid" d="M95.96 21.00 L95.96 276.00"/>
+<text x="144.18" y="14.00" text-anchor="middle" class="tick">−100</text>
+<path class="grid" d="M144.18 21.00 L144.18 276.00"/>
+<text x="192.39" y="14.00" text-anchor="middle" class="tick">0</text>
+<path class="mark" d="M192.39 21.00 L192.39 276.00"/>
+<text x="240.61" y="14.00" text-anchor="middle" class="tick">100</text>
+<path class="grid" d="M240.61 21.00 L240.61 276.00"/>
+<text x="5.00" y="38.00" text-anchor="start" class="head">Dexcom → Dexcom</text>
+<text x="294.00" y="38.00" text-anchor="end" class="accent">−23.0</text>
+<path class="bar" d="M110.59 55.00 L239.82 55.00"/>
+<path class="bar" d="M110.59 51.00 L110.59 59.00"/>
+<path class="bar" d="M239.82 51.00 L239.82 59.00"/>
+<circle cx="181.31" cy="55.00" r="4.5" class="teal"/>
+<text x="5.00" y="89.00" text-anchor="start" class="head">Libre → Libre</text>
+<text x="294.00" y="89.00" text-anchor="end" class="accent">−163.9</text>
+<path class="bar" d="M38.33 106.00 L181.61 106.00"/>
+<path class="bar" d="M38.33 102.00 L38.33 110.00"/>
+<path class="bar" d="M181.61 102.00 L181.61 110.00"/>
+<circle cx="113.36" cy="106.00" r="4.5" class="teal"/>
+<text x="5.00" y="140.00" text-anchor="start" class="head">Dexcom → Libre</text>
+<text x="294.00" y="140.00" text-anchor="end" class="warm">26.9</text>
+<path class="slope" d="M172.27 157.00 L236.28 157.00"/>
+<path class="slope" d="M172.27 153.00 L172.27 161.00"/>
+<path class="slope" d="M236.28 153.00 L236.28 161.00"/>
+<path d="M205.35 152.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="5.00" y="191.00" text-anchor="start" class="head">Libre → Dexcom</text>
+<text x="294.00" y="191.00" text-anchor="end" class="accent">−109.8</text>
+<path class="bar" d="M34.25 208.00 L227.44 208.00"/>
+<path class="bar" d="M34.25 204.00 L34.25 212.00"/>
+<path class="bar" d="M227.44 204.00 L227.44 212.00"/>
+<circle cx="139.45" cy="208.00" r="4.5" class="teal"/>
+<text x="5.00" y="242.00" text-anchor="start" class="head">Other sensor, pooled</text>
+<text x="294.00" y="242.00" text-anchor="end" class="accent">−41.5</text>
+<path class="bar" d="M109.86 259.00 L223.85 259.00"/>
+<path class="bar" d="M109.86 255.00 L109.86 263.00"/>
+<path class="bar" d="M223.85 255.00 L223.85 263.00"/>
+<circle cx="172.40" cy="259.00" r="4.5" class="teal"/>
+<!-- end m_switch -->
+</svg></div>
+<figcaption><strong>Figure 7.</strong> Direct prediction minus zero difference in mean squared error. Arrows give the input and outcome sensors. The pooled estimate averages the two crossed directions. Lines show 95% intervals.</figcaption>
+</figure>
+<p>Only 16 of 34 participants improved on zero difference. Omitting one test participant at a time gave estimates from −60.9 to +2.3 (mg/dL)². We cannot establish a reliable gain over predicting no difference.</p>
+<footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="limits">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 10</span></header>
+<div class="kicker">Discussion · Limits and next test</div>
+<h2>What would count as individual prediction?</h2>
+<p class="lead">A model that estimates the overall level of response well may still fail to track changes from one day to another in the same person. The two errors should be published together.</p>
+<h3>Prior evidence</h3>
+<p>Majithia and colleagues studied premeal glucose trends.<sup><a href="#ref6">6</a></sup> Chou and colleagues have already evaluated slopes in the BIG IDEAs cohort.<sup><a href="#ref7">7</a></sup> The narrow question here concerns a first visit relative to the meal baseline with the earlier non-visit information held fixed. The slope itself is an established predictor.</p>
+<p>Work on simultaneous devices<sup><a href="#ref11">11</a></sup> <sup><a href="#ref12">12</a></sup> and duplicate meals<sup><a href="#ref13">13</a></sup> motivates a separate check on portability. Agreement can depend on the population, device and outcome definition. Both channels here are interpolated measurements of the same occasion. A transferred gain cannot establish that the model inferred the underlying blood concentration.</p>
+<h3>Limits on generalization</h3>
+<p>We reused three small studies. The follow-ups reflect earlier results. Diet records, missingness, selection on future completeness and the order of the four drinks can all matter. We cannot separate timing errors, sensor delays, unobserved activity and biological variability. There are too few people for reliable tests of equitable performance across groups.<sup><a href="#ref14">14</a></sup></p>
+<p>Neither the late readings nor the paired differences identify what would have happened had a person made another choice. Urinary excretion, insulin secretion and organ function were outside the outcomes. A convincing 3D display cannot validate a physiological quantity.</p>
+<h3>Test on new data</h3>
+<p>Freeze both models and the zero-difference reference before evaluating new participants. Record actual delivery times, use native timestamped sensor readings and randomize meal order with multiple repeats. Separate the availability of a reading from the time it describes. Compare calibration over time, single-visit error and repeat error in both sensor directions.</p>
+<aside><strong>Decision.</strong> Keep the repeat predictor experimental. Require gains over zero difference on independent, held-out repeats before using it to describe individual variation.</aside>
+<footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="methods">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 11</span></header>
+<div class="kicker">Methods · Analysis records</div>
+<h2>Reproducing the comparisons</h2>
+<p>We left out one of 56 Brno participants per fit. For all 14 Duke participants we used the same all-Brno fit. Scores average squared errors in cumulative visit probabilities over horizons, a normalized ranked probability score.<sup><a href="#ref10">10</a></sup> We gave participants equal weight, splitting it equally over starts. For continuous changes we averaged losses over six endpoints and, when pooling, over two sensor directions. RMSE is the square root of mean squared error. MAE is mean absolute error.</p>
+<p>We used 4,096 paired Halton paths at onset. Using 32,768 scrambled Sobol points changed the full-minus-adjacent scores to +0.00097 in Brno and +0.01130 at Duke. For the information comparison we conditioned the Gaussian on the visible readings, drew hidden earlier values below the level and weighted paths by the product of their conditional survival probabilities. A second randomized integration with 32,768 paths in place of 16,384 changed each aggregate score by at most 0.000162.</p>
+<p>For the local linear readouts we divided target changes by 25, centered latest glucose at 110 and scaled the three state features by 25, 20 and 10. Nutrient divisors were 50, 20 and 25. Ridge penalty was 0.01 on slopes, with no penalty on intercepts. See the plans for the separate onset predictor.</p>
+<p>We resampled participants with all their forecasts kept together, with 5,000 draws in the event studies and 10,000 in the two-device studies. The central 95% intervals hold predictions fixed. They omit refitting, training-fold dependence and multiplicity correction. Successive analyses use different random seeds.</p>
+<h3>Versioned plans and results</h3>
+<ol class="steps">
+<!-- begin plans -->
+<li><b>First visits</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/653f1ac349a6300bfbb1854b28af49dcdc98297e/tools/evidence/PASSAGE_PROTOCOL.md">Plan 653f1ac</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/39a3c2f5d2540db117b87d17011a076baa8ab61a/tools/evidence/passage_results.json">Aggregate results</a></li>
+<li><b>Early readings</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/67f92c748bea4ca5d23d826b4cca6207814684bb/tools/evidence/PASSAGE_PREFIX_PROTOCOL.md">Plan 67f92c7</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/39a3c2f5d2540db117b87d17011a076baa8ab61a/tools/evidence/prefix_results.json">Aggregate results</a></li>
+<li><b>Switching sensors</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3781a076bb55c8b0712ddac03068aa3a70d038a0/tools/evidence/PASSAGE_DEVICES_PROTOCOL.md">Plan 3781a07</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/39a3c2f5d2540db117b87d17011a076baa8ab61a/tools/evidence/prefix_devices.json">Aggregate results</a></li>
+<li><b>Recalibration</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/0831653f18b56bf2465033e3483a71dac1fb5708/tools/evidence/PASSAGE_ADAPT_PROTOCOL.md">Plan 0831653</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/39a3c2f5d2540db117b87d17011a076baa8ab61a/tools/evidence/prefix_adapt.json">Aggregate results</a></li>
+<li><b>Unseen composition</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/5b10d9da42a7552d2c1c1806be1b447643d8f1eb/tools/evidence/PASSAGE_UNSEEN_PROTOCOL.md">Plan 5b10d9d</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/39a3c2f5d2540db117b87d17011a076baa8ab61a/tools/evidence/prefix_unseen.json">Aggregate results</a></li>
+<li><b>Repeat visits</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/44b278d5eee8254bc384d4f55f2d7077da42fe2f/tools/evidence/PASSAGE_WITHIN_PROTOCOL.md">Plan 44b278d</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/39a3c2f5d2540db117b87d17011a076baa8ab61a/tools/evidence/prefix_within.json">Aggregate results</a></li>
+<!-- end plans -->
+</ol>
+<p class="note">Independent reprocessing of all 264 two-device windows reproduced predictions and targets to within 10⁻¹⁰ mg/dL. A <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/PASSAGE_DEVICES.md">reproduction guide</a> links software checks and data access terms.</p>
+<p class="note">These records document the order of exploratory work. There was no independent registration. The <a href="https://github.com/yj-yu/human-worldmodel/tree/main/tools/evidence">analysis code</a> includes synthetic checks. The <a href="https://yj-yu.github.io/human-worldmodel/#world/passage">interactive model</a> uses separate example inputs.</p>
+<footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="references">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 12</span></header>
+<div class="kicker">Research record · Selected sources</div>
+<h2>References and data use</h2>
+<ol class="refs">
+<!-- begin refs -->
+<li id="ref1">Šaclová L, Nemcova A, Goldschmidt T et al. Brno University of Technology Continuous Glycaemia, ECG, Activity and Food Intake Database (BUT CGM) [data, v1.0.0]. <i>PhysioNet</i> (2026). <a href="https://doi.org/10.13026/hv8f-3w60">10.13026/hv8f-3w60</a></li>
+<li id="ref2">Cho P, Kim J, Bent B et al. BIG IDEAs Lab Glycemic Variability and Wearable Device Data [data, v1.1.3]. <i>PhysioNet</i> (2026). <a href="https://doi.org/10.13026/aw6y-fc44">10.13026/aw6y-fc44</a></li>
+<li id="ref3">Gutierrez-Osuna R, Kerr D, Mortazavi B et al. CGMacros: a scientific dataset for personalized nutrition and diet monitoring [data, v1.0.0]. <i>PhysioNet</i> (2025). <a href="https://doi.org/10.13026/3z8q-x658">10.13026/3z8q-x658</a></li>
+<li id="ref4">Das A, Kerr D, Glantz N et al. CGMacros: a pilot scientific dataset for personalized nutrition and diet monitoring. <i>Sci Data</i> (2025). <a href="https://doi.org/10.1038/s41597-025-05851-7">10.1038/s41597-025-05851-7</a></li>
+<li id="ref5">Saha P. Auditing CGMacros: Interpolated Glucose Series Leak the Future, and a Leak-Free Participant-Held-Out Benchmark for Glucose Forecasting [preprint]. <i>Zenodo</i> (2026). <a href="https://doi.org/10.5281/zenodo.23526695">10.5281/zenodo.23526695</a></li>
+<li id="ref6">Majithia AR, Wiltschko AB, Zheng H et al. Rate of Change of Premeal Glucose Measured by Continuous Glucose Monitoring Predicts Postmeal Glycemic Excursions in Patients With Type 1 Diabetes: Implications for Therapy. <i>J Diabetes Sci Technol</i> (2018). <a href="https://doi.org/10.1177/1932296817725756">10.1177/1932296817725756</a></li>
+<li id="ref7">Chou C, Soriano JB, Lumbreras S. Turning sensors into predictors: the power of slope to anticipate hyper-and hypoglycemia. <i>Biomed Phys Eng Express</i> (2026). <a href="https://doi.org/10.1088/2057-1976/ae6348">10.1088/2057-1976/ae6348</a></li>
+<li id="ref8">Langarica S, Rodriguez-Fernandez M, Doyle Iii FJ et al. A Probabilistic Approach to Blood Glucose Prediction in Type 1 Diabetes Under Meal Uncertainties. <i>IEEE J Biomed Health Inform</i> (2023). <a href="https://doi.org/10.1109/jbhi.2023.3309302">10.1109/jbhi.2023.3309302</a></li>
+<li id="ref9">Putter H, van Houwelingen HC. Landmarking 2.0: Bridging the gap between joint models and landmarking. <i>Stat Med</i> (2022). <a href="https://doi.org/10.1002/sim.9336">10.1002/sim.9336</a></li>
+<li id="ref10">Gneiting T, Raftery AE. Strictly Proper Scoring Rules, Prediction, and Estimation. <i>Journal of the American Statistical Association</i> (2007). <a href="https://doi.org/10.1198/016214506000001437">10.1198/016214506000001437</a></li>
+<li id="ref11">Howard R, Guo J, Hall KD. Imprecision nutrition? Different simultaneous continuous glucose monitors provide discordant meal rankings for incremental postprandial glucose in subjects without diabetes. <i>Am J Clin Nutr</i> (2020). <a href="https://doi.org/10.1093/ajcn/nqaa198">10.1093/ajcn/nqaa198</a></li>
+<li id="ref12">Merino J, Linenberg I, Bermingham KM et al. Validity of continuous glucose monitoring for categorizing glycemic responses to diet: implications for use in personalized nutrition. <i>Am J Clin Nutr</i> (2022). <a href="https://doi.org/10.1093/ajcn/nqac026">10.1093/ajcn/nqac026</a></li>
+<li id="ref13">Hengist A, Ong JA, McNeel K et al. Imprecision nutrition? Intraindividual variability of glucose responses to duplicate presented meals in adults without diabetes. <i>Am J Clin Nutr</i> (2025). <a href="https://doi.org/10.1016/j.ajcnut.2024.10.007">10.1016/j.ajcnut.2024.10.007</a></li>
+<li id="ref14">Thomsen HB, Li LY, Isaksen AA et al. Racial disparities in continuous glucose monitoring-based 60-min glucose predictions among people with type 1 diabetes. <i>PLOS Digit Health</i> (2025). <a href="https://doi.org/10.1371/journal.pdig.0000918">10.1371/journal.pdig.0000918</a></li>
+<!-- end refs -->
+</ol>
+<p class="note">Secondary analysis of de-identified public data. BUT CGM uses <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and BIG IDEAs Lab uses ODC-By 1.0. CGMacros is used for noncommercial methods research under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Adaptations retain the applicable terms. We release aggregate comparisons. No CGMacros participant records, individual predictions or fitted parameters are included in the application.</p>
+<p class="meta">Before submission, the responsible authors must verify analyses, references, permissions, ethics determinations, contributions, funding and disclosures.</p>
+<footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # 식후 센서값이 처음 오르는 시점의 분포
 
-[센서 경로 열기](https://yj-yu.github.io/human-worldmodel/#world/passage) · [직접 학습하기](62-train.md) · [학습 계획](54-learning.md) · [전신에서 상태에 반응하기](60-response.md) · [5분·10분 측정값의 역할](../tools/evidence/PASSAGE_PREFIX.md) · [검증 결과와 재현 명령](../tools/evidence/PASSAGE.md) · [파이썬 API](../src/human_worldmodel/learning/passage.py)
+[센서 경로 열기](https://yj-yu.github.io/human-worldmodel/#world/passage) · [직접 학습하기](62-train.md) · [두 센서와 반복 식사 검증](63-transfer.md) · [학습 계획](54-learning.md) · [전신에서 상태에 반응하기](60-response.md) · [5분·10분 측정값의 역할](../tools/evidence/PASSAGE_PREFIX.md) · [검증 결과와 재현 명령](../tools/evidence/PASSAGE.md) · [파이썬 API](../src/human_worldmodel/learning/passage.py)
 
 **같은 몸이 같은 식사를 시작해도 한 가지 미래만 나오지 않는다.** 마지막 식전 센서값보다 20 mg/dL 이상 높은 값이 처음 보이는 구간을 예로 든다. 5분부터 60분까지 12개 구간과 한 시간 안에 오르지 않는 경우를 모두 남긴다. 잠시 올랐다가 내려와도 이미 일어난 사건은 유지한다. 연속 혈당 측정기(CGM)의 5분 구간 중앙값을 대상으로 하므로 구간 안에서 일어난 미세한 변화를 알 수는 없다.
 

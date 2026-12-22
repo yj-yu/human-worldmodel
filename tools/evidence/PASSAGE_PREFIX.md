@@ -1,6 +1,6 @@
 # Which early postmeal readings improve a probability forecast?
 
-[Follow-up plan 67f92c7](https://github.com/yj-yu/human-worldmodel/blob/67f92c748bea4ca5d23d826b4cca6207814684bb/tools/evidence/PASSAGE_PREFIX_PROTOCOL.md) · [Hazard fit 184948d](https://github.com/yj-yu/human-worldmodel/blob/184948d6a20d0c371fd88395746ae236a223248c/tools/evidence/prefix_hazards.json) · [Full results](prefix_results.json) · [Original study](PASSAGE.md)
+[Research draft](https://yj-yu.github.io/human-worldmodel/research/passage.html) · [Sensor transfer and repeat visits](PASSAGE_DEVICES.md) · [Follow-up plan 67f92c7](https://github.com/yj-yu/human-worldmodel/blob/67f92c748bea4ca5d23d826b4cca6207814684bb/tools/evidence/PASSAGE_PREFIX_PROTOCOL.md) · [Hazard fit 184948d](https://github.com/yj-yu/human-worldmodel/blob/184948d6a20d0c371fd88395746ae236a223248c/tools/evidence/prefix_hazards.json) · [Full results](prefix_results.json) · [Original study](PASSAGE.md)
 
 **Given a reading at +15 and knowledge that the level was never reached, seeing +10 also improved the estimate of when a rise would first occur.** When +10 and +15 were already visible, adding +5 had no consistent advantage. The same pattern appeared in a second model family. The transfer forecasts still overestimated early visits. The analysis is exploratory. The original comparison and both sites had been seen before this follow-up.
 
