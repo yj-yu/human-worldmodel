@@ -59,6 +59,10 @@ Full with three observations minus frozen scored −0.02660 [−0.03583, −0.01
 - For +10 and +30 mg/dL, full minus adjacent was +0.00205 and −0.00183 in Brno, +0.01389 and +0.00683 in Duke. Among complete multiple starts (549 Brno, 61 Duke), adding **future** diary entries as an assumed schedule changed the full score from 0.171973 to 0.171182 and 0.212125 to 0.212772. These schedules require knowledge unavailable at an unscripted first start.
 - Switching the numerical design from 4,096 paired Halton paths to 32,768 scrambled Sobol points changed the primary contrasts to +0.00097 and +0.01130. Mean absolute changes in the four sets of cumulative probabilities ranged from 0.22 to 0.30 percentage points, and the largest was 1.62 points. [Independent verification](passage_check.py) uses convolution, augmented least squares, products of adjacent correlations, Gaussian conditioning by covariance blocks, and a histogram of visit times. It reproduced the origin and reissue comparisons for 5,252 forecast distributions, including the paired intervals within 6 × 10⁻¹⁰. This checks numerical implementation, not validity in other settings.
 
+### Between runtimes
+
+[Python and JavaScript](passage_parity.py) reproduced 9,384 issues across all 1,564 complete single and multiple starts, three memory modes, and two observation lengths. For this check both use the same public parameters on every row. It is a software comparison and does not enter the held-out scores. The maximum discrepancy over 234,600 probabilities was 1.23 × 10⁻¹⁵ or less, and over 450,432 generated or supplied path values it was below 1.43 × 10⁻¹³ mg/dL. No participant path or identifier is packaged with the [interactive view](https://yj-yu.github.io/human-worldmodel/#world/passage).
+
 ## Relation to previous work
 
 [Li et al.](https://pubmed.ncbi.nlm.nih.gov/31369390/) and [Langarica et al.](https://pubmed.ncbi.nlm.nih.gov/37639417/) study probabilistic glucose prediction. [Matabuena et al.](https://pubmed.ncbi.nlm.nih.gov/41580604/) study the structure of entire postprandial curves, and [Harvey et al.](https://pubmed.ncbi.nlm.nih.gov/22690875/) evaluate event warnings and their timing. Here the comparison deliberately holds univariate forecast distributions fixed. [Bell et al.](https://pubmed.ncbi.nlm.nih.gov/34836409/) and [Giosuè et al.](https://pubmed.ncbi.nlm.nih.gov/42310311/) document within-person variability of peak times, an endpoint distinct from first visits. Independent meal timing such as the signal studied by [Lema-Perez et al.](https://pubmed.ncbi.nlm.nih.gov/42877797/) would help distinguish reporting error from physiological lag. No claim of novelty or efficacy follows from this literature sample.
@@ -74,5 +78,6 @@ python tools/evidence/passage_fit.py "$work/brno" --check
 python tools/evidence/passage_score.py "$work/brno" "$work/duke" --check
 python tools/evidence/passage_check.py "$work/brno" "$work/duke"
 python tools/evidence/passage_assets.py --check
+python tools/evidence/passage_parity.py "$work/brno" "$work/duke"
 python -m pytest -q tests/test_passage.py
 ```

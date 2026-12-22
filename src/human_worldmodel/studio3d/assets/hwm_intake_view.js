@@ -11,6 +11,7 @@
     plan: t('섭취 일정', 'Schedule'),
     past: t('식전 이력', 'History'),
     update: t('중간 갱신', 'Update'),
+    passage: t('첫 도달', 'First visit'),
     study: t('공개 자료 검증', 'Evidence'),
   });
   const modes = (t) => ({
@@ -81,6 +82,7 @@
    </section>
    <p id="ic-blocked" hidden></p>
    <div id="ic-plot"></div>
+   ${S.PassageView.markup(t)}
    <div class="ic-seek">
     ${button('play', '', 'play', '', `aria-label="${t('동작 재생', 'Play actions')}"`)}
     <time id="ic-time"></time>
@@ -88,6 +90,7 @@
     <b id="ic-offset"></b>
    </div>
    <div id="ic-amounts" class="ic-row"><span id="ic-intake"></span><span id="ic-dose"></span></div>
+   ${S.PassageView.controls(t)}
    <section id="ic-edits">
     <div class="ic-schedule-head">
      <b id="ic-origin"></b>

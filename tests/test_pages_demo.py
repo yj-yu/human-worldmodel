@@ -8144,3 +8144,117 @@ def test_state_controls_fire_only_on_valid_measurements_and_keep_fixed_schedules
     prompt("동작 재생 물 400mL 마시고 방광이 200mL 차면 소변")
     tap("future-apply")
     assert state()["paired"] and state()["sequence"]
+
+
+def test_sensor_paths_visit_update_and_branch_offline(staged_page):
+    import csv
+
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/passage", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#fp-graph svg:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def tap(k):
+        page.locator('[data-ic="' + k + '"]:visible').first.click()
+
+    def enter(key, value):
+        page.fill("#" + key, str(value))
+        page.press("#" + key, "Enter")
+
+    def schedule(s):
+        enter("ic-line", s)
+        page.wait_for_function(
+            "!document.querySelector('#ic-root').matches('[aria-busy=true]')"
+        )
+
+    def numbers():
+        return page.locator("#fp-numbers b").all_text_contents()
+
+    def download():
+        with page.expect_download() as info:
+            tap("csv")
+        result = info.value
+        assert result.suggested_filename == "sensor-visits.csv"
+        with result.path().open(encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+    assert page.get_attribute("#ic-timebar", "max") == "60"
+    assert page.locator("#fp-bars button").count() == 13
+    food = "혈당 100 탄수화물 80g 40분 동안 먹기"
+    schedule(food)
+    assert numbers() == ["56.5%", "83.1%", "16.9%"]
+    assert page.is_disabled("#fp-hit")
+    original = download()
+    assert len(original) == 13 and original[-1]["minute"] == "60"
+    assert (
+        sum(float(x["first_probability"]) for x in original)
+        + float(original[0]["no_visit_by_60"])
+        == 1
+    )
+    page.click("#fp-example")
+    assert page.input_value("#fp-index") == "2"
+    page.check("#fp-stop")
+    assert page.is_visible("#fp-trace-b")
+    assert "30 g" in page.inner_text("#fp-action")
+    page.click("#fp-hit")
+    assert page.input_value("#ic-timebar") == "25"
+    paired = download()
+    for row in paired:
+        assert row["stop_minute"] == "25"
+        if int(row["minute"]) <= 25:
+            assert abs(float(row["path_a"]) - float(row["path_b"])) < 1e-8
+    assert float(paired[-1]["path_a"]) > float(paired[-1]["path_b"])
+    assert page.inner_text("#w-events") == before
+    page.click('[data-bin="4"]')
+    assert page.input_value("#ic-timebar") == "25"
+    page.click('[data-bin="12"]')
+    assert page.input_value("#ic-timebar") == "60"
+    enter("fp-sensors", "102, 104, 110")
+    revised = download()
+    assert revised[3]["given_cgm"] == "110" and revised[4]["given_cgm"] == ""
+    assert revised[-1]["original_by_probability"] == original[-1]["by_probability"]
+    assert revised[-1]["by_probability"] != original[-1]["by_probability"]
+    enter("fp-sensors", "105,,110")
+    assert page.evaluate("!document.querySelector('#fp-sensors').validity.valid")
+    enter("fp-sensors", "128, 105, 110")
+    assert numbers() == ["100.0%", "100.0%", "0.0%"]
+    assert page.is_hidden("#fp-trace-b")
+    assert "08:05" in page.inner_text("#fp-hit")
+    for mode in ("adjacent", "independent", "full"):
+        page.select_option("#fp-mode", mode)
+        assert numbers()[0] == "100.0%"
+    page.click("#fp-reset")
+    assert numbers() == ["56.5%", "83.1%", "16.9%"]
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.click("#fp-evidence summary")
+    assert "28.7%" in page.inner_text("#fp-evidence")
+    assert page.evaluate(
+        "()=>[...document.querySelectorAll('#ic-root,#ic-passage,#fp-bars,#ic-passage-tools,#fp-evidence')].every(e=>e.scrollWidth<=e.clientWidth+2)"
+    )
+    page.set_viewport_size({"width": 1440, "height": 900})
+    tap("tab-plan")
+    assert page.get_attribute("#ic-timebar", "max") == "120"
+    tap("tab-passage")
+    schedule("초코파이 한상자 먹고 한시간 뒤 소변")
+    assert page.is_hidden("#ic-passage") and page.is_visible("#ic-blocked")
+    assert page.is_disabled('[data-ic="csv"]')
+    page.keyboard.press("Escape")
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    enter("w-prompt", "센서 경로 " + food)
+    page.wait_for_function(
+        "document.querySelector('#fp-from')?.textContent.includes('80 g')"
+    )
+    page.click("#fp-example")
+    page.check("#fp-stop")
+    tap("apply")
+    page.wait_for_selector("#w-system-0")
+    events = page.inner_text("#w-events")
+    assert "50 g" in events and "62.5%" in events
+    page.locator('[data-w="undo"]:visible').first.click()
+    assert before == page.inner_text("#w-events")

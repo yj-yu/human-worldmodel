@@ -175,3 +175,68 @@ def test_history_and_unsupported_schedules_fail_closed():
             world().forecast(bad)
     with pytest.raises(ValueError):
         world("unknown")
+
+
+def test_javascript_paths_match_including_conditioning_and_no_visit():
+    import shutil
+    import subprocess
+
+    if shutil.which("node") is None:
+        pytest.skip("Node is optional")
+    checks = []
+    for memory in ("full", "independent", "adjacent"):
+        w = world(memory)
+        for before in ((), (105, 102, 111), (130, 113), (100,) * 12):
+            updated = replace(w, observed=before)
+            f = updated.forecast(20)
+            index = 999
+            draw = updated.rollout(core.normals()[index, : 12 - len(before)])
+            checks.append(
+                [
+                    list(before),
+                    memory,
+                    [*f.first, *f.by, f.none],
+                    index,
+                    [*draw.observed, *draw.generated],
+                ]
+            )
+    program = """
+    'use strict';
+    globalThis.HWMStudio={};
+    for(const k of ['intake_data','intake_model','passage_data','passage','passage_plot','passage_view']){
+        require('./hwm_'+k);
+    }
+    const assert=require('node:assert/strict');
+    const {Passage:p, PassageView:view}=HWMStudio;
+    const same=(xs,ys)=> {
+      assert.equal(xs.length,ys.length);
+      assert.ok(xs.every((v,i)=>Math.abs(v-ys[i])<1e-9))
+    };
+    for (const [prefix,memory,probs,index,draw] of JSON.parse(require('node:fs').readFileSync(0,'utf8'))){
+        const sim=p.compute(Array(24).fill(100),480,[{at:0,minutes:40,grams:[80,15,12]}],prefix,memory);
+        const v=sim.visit();
+        same([...v.first,...v.by,v.none],probs);
+        same(sim.path(index).slice(1),draw);
+        assert.throws(()=>sim.path(-1),RangeError);
+        assert.throws(()=>sim.path(4096),RangeError);
+        assert.throws(()=>sim.visit(0),RangeError);
+        assert.throws(()=>sim.visit(NaN),RangeError);
+    }
+    const h=Array(13).fill(110);
+    assert.throws(()=>p.paths(h,[null]),RangeError);
+    assert.throws(()=>p.paths(h,[123,402]),RangeError);
+    assert.throws(()=>p.paths(h,[],'bogus'),RangeError);
+    assert.throws(()=>p.compute(Array(24).fill(100),480,[{at:0,minutes:20,grams:[300,84,24]}]),RangeError);
+    assert.deepEqual(view.readings(' 99.1, 102; 96 100 '),[99.1,102,96,100]);
+    for(const text of ['','88 - 92','90,,99','40.0 401','102,','two','90 mg/dL','88 '.repeat(13)]){
+        assert.throws(()=>view.readings(text),RangeError);
+    }
+    """
+    subprocess.run(
+        ["node", "-e", program],
+        cwd=export.DEST.parent,
+        input=json.dumps(checks),
+        text=True,
+        check=True,
+        timeout=15,
+    )

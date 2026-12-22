@@ -1,0 +1,104 @@
+/* The shared clock is minute-based. Only the twelve five-minute sensor
+ * endpoints carry probability mass. Connecting segments are guides. */
+(function (S) {
+  'use strict';
+  const pct = (p) => (100 * p).toFixed(1) + '%';
+  const f = (x) => Number(x.toFixed(1));
+  const clockColor = '#9bb9cf',
+    aqua = '#7ff4ce',
+    amber = '#ffbf81',
+    white = '#f6fbff';
+  function chart(host, { t }, forecast, index, stats, alternative, meals) {
+    const w = Math.max(252, Math.floor(host.clientWidth)),
+      mobile = w < 480,
+      h = mobile ? 188 : 214;
+    const left = 35,
+      right = w - 15,
+      top = 14,
+      base = h - 42;
+    const a = forecast.path(index),
+      b = alternative?.forecast.path(index);
+    const hit = a.findIndex((v, i) => i > 0 && v >= stats.target),
+      known = forecast.observed.length;
+    const samples = Array.from({ length: 32 }, (_, i) => forecast.path((129 * i + 53) % S.Passage.count));
+    const all = [...a, ...(b || []), ...samples.flat(), ...forecast.mu, stats.target];
+    const low = Math.min(...all),
+      high = Math.max(...all),
+      step =
+        [5, 10, 15, 20, 25, 40, 50, 75, 100, 150, 200, 300, 500, 1000].find((k) => (high - low) / k <= 5) ?? 1000;
+    const lo = Math.floor((low - 0.12 * step) / step) * step,
+      hi = Math.ceil((high + 0.12 * step) / step) * step;
+    const x = (i) => left + ((right - left) * i) / 12,
+      y = (q) => top + ((base - top) * (hi - q)) / (hi - lo);
+    const line = (x1, y1, x2, y2, c, dash = '') =>
+      `<path d="M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}" fill="none" stroke="${c}" stroke-dasharray="${dash}"/>`;
+    const text = (x1, y1, v, align = 'middle', color = clockColor) =>
+      `<text x="${f(x1)}" y="${f(y1)}" fill="${color}" font-size="11" text-anchor="${align}">${v}</text>`;
+    const series = (v, c, width, alpha = 1, dash = '') =>
+      `<path d="M${v.map((p, j) => f(x(j)) + ' ' + f(y(p))).join('L')}" stroke="${c}" stroke-width="${width}" stroke-opacity="${alpha}" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${dash}"/>`;
+    let content = `<rect x="${left}" y="${top - 3}" width="${right - left}" height="${base - top + 3}" rx="3" fill="#0d1e2c"/>`;
+    if (known)
+      content += `<rect x="${left}" y="${top - 3}" width="${x(known) - left}" height="${base - top + 3}" fill="#f2fbff" opacity=".055"/>`;
+    const goal = y(stats.target);
+    content += `<rect x="${left}" y="${top - 3}" width="${right - left}" height="${goal - top + 3}" fill="#ffb975" opacity=".05"/>`;
+    for (let k = lo; k <= hi; k += step) {
+      content += line(left, y(k), right, y(k), '#1d3546') + text(left - 7, y(k) + 4, k, 'end');
+    }
+    for (let k = 0; k <= 12; k += mobile ? 3 : 2) {
+      content += line(x(k), top, x(k), base, '#21394c', '1 4') + text(x(k), h - 8, k ? '+' + 5 * k : '0');
+    }
+    for (const v of samples) content += series(v, '#7baed4', 1.05, 0.23);
+    content += line(left, goal, right, goal, amber, '5 4');
+    // Avoid painting the generated values as new observations.
+    content += series(forecast.mu, '#bfdaef', 1.4, 0.86, '3 4');
+    content += series(a, aqua, 2.2);
+    if (known) content += series(a.slice(0, known + 1), white, 2.5);
+    if (b) content += series(b, amber, 2.3, 1, '7 3');
+    for (let j = 0; j <= 12; j++) {
+      content += `<circle cx="${f(x(j))}" cy="${f(y(a[j]))}" r="${j <= known ? 3 : 1.9}" fill="${j <= known ? white : aqua}"/>`;
+    }
+    for (const r of meals)
+      if (r.at < 60) {
+        content += `<rect x="${x(r.at / 5)}" y="${base + 7}" width="${Math.max(1, x(Math.min(60, r.at + r.minutes) / 5) - x(r.at / 5))}" height="4" rx="2" fill="${aqua}" opacity=".66"/>`;
+      }
+    if (hit >= 0) {
+      const cx = f(x(hit)),
+        cy = f(y(a[hit]));
+      content += `<circle cx="${cx}" cy="${cy}" r="10" fill="${amber}" fill-opacity=".18"/><circle cx="${cx}" cy="${cy}" r="4.6" stroke="#102030" stroke-width="1.6" fill="${amber}"/>`;
+    }
+    const label =
+      t('가정한 센서 경로와 첫 도달 · 기준 ', 'Simulated paths and first visit · Level ') +
+      f(stats.target) +
+      ' mg/dL · ' +
+      (hit > 0 ? '+' + hit * 5 + t('분', ' min') : t('미도달', 'Not reached'));
+    host.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${content}<path data-hair stroke="#eef6ff" stroke-opacity=".9" stroke-width="1" d="M0 ${top - 2}V${base + 15}"/></svg>`;
+    const hair = host.querySelector('[data-hair]');
+    return {
+      hit: hit < 0 ? null : hit * 5,
+      a,
+      b,
+      move: (t) => hair.setAttribute('transform', 'translate(' + x(t / 5) + ',0)'),
+      minute: (event) => {
+        const rect = host.getBoundingClientRect();
+        return (
+          Math.round(
+            12 *
+              Math.max(0, Math.min(1, (((event.clientX - rect.left) * w) / rect.width - left) / (right - left))),
+          ) * 5
+        );
+      },
+    };
+  }
+  function bars(t, v) {
+    const highest = Math.max(0.04, v.none, ...v.first);
+    return [...v.first, v.none]
+      .map((p, i) => {
+        const label = i < 12 ? '+' + (i + 1) * 5 + t('분', ' min') : t('미도달', 'No visit');
+        const detail = label + ' · ' + pct(p) + (i < 12 ? t(' · 누적 ', ' · By then ') + pct(v.by[i]) : '');
+        const scale = Math.max(p ? 2 : 0, (p * 100) / highest);
+        return `<button type="button" data-bin="${i}" title="${detail}" aria-label="${detail}"><span><i style="height:${scale}%"></i></span><small>${i < 12 ? (i + 1) * 5 : t('없음', 'None')}</small></button>`;
+      })
+      .join('');
+  }
+  S.PassagePlot = Object.freeze({ chart, bars, pct });
+})(globalThis.HWMStudio);

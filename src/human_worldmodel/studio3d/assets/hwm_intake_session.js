@@ -17,9 +17,11 @@
   const order = (x, y) => x.at - y.at;
   const when = (origin, e) => e.at >= origin && e.at < origin + 120;
   const prefix = /^(?:섭취\s*간격|식사\s*간격|intake timing|meal spacing)(?=[\s,:|]|$)[\s,:|]*/iu;
+  const passage = /^(?:(?:식후\s*)?센서\s*경로|첫\s*도달|(?:sensor|cgm) paths|first visit)(?=[\s,:|]|$)[\s,:|]*/iu;
   function request(s) {
     if (typeof s !== 'string' || s.length > S.ScenarioPrompt.MAX_LENGTH) return null;
     const line = s.trim().normalize('NFKC');
+    if (passage.test(line)) return { text: line.replace(passage, ''), source: s, passage: true };
     return prefix.test(line) ? { text: line.replace(prefix, ''), source: s } : null;
   }
   function parse(raw) {

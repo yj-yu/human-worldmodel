@@ -24,7 +24,24 @@
       { signal } = on;
     const session = I.create(st.result.current, st.assumed, st.minute, actions.analyze);
     const stage = S.IntakeStage.create(root, l, signal);
-    let page = data.evidence ? 'study' : 'plan',
+    const passage = S.PassageView.create(root, l, signal, {
+      session,
+      seek: (m) => {
+        pause();
+        move(m);
+      },
+      redraw: () => {
+        cancel();
+        render(false, false);
+      },
+    });
+    const applyLabel = btn('apply').innerHTML,
+      baseLabel = root.querySelector('.ic-stamp span').innerHTML;
+    const noteLabel = root.querySelector('.ic-footer p'),
+      baseNote = noteLabel.textContent;
+    const cap = () => (page === 'passage' ? 60 : 120);
+    let wasPassage = false;
+    let page = data.evidence ? 'study' : data.passage ? 'passage' : 'plan',
       gone = false,
       s,
       v,
@@ -62,6 +79,10 @@
       stamp('offset', label);
       $('timebar').value = time;
       $('timebar').setAttribute('aria-valuetext', label + ' · ' + labelClock(time));
+      if (passage.ready) {
+        passage.move(time);
+        return;
+      }
       plot?.move(time);
       if (p) {
         const a = p.a[time],
@@ -114,7 +135,7 @@
       }
     }
     function move(pos, quick = false, dt = 0) {
-      const next = Math.min(120, Math.max(0, pos));
+      const next = Math.min(cap(), Math.max(0, pos));
       time = Math.floor(next);
       current();
       stage.move(s.origin + time, next - time, quick, dt);
@@ -124,10 +145,10 @@
       const dt = Math.min(0.14, (ms - last) / 1000);
       if (dt >= 0.024) {
         last = ms;
-        const next = stage.advance(dt, s.origin + 120) - s.origin;
-        if (next >= 120) {
+        const next = stage.advance(dt, s.origin + cap()) - s.origin;
+        if (next >= cap()) {
           pause();
-          move(120);
+          move(cap());
           return;
         }
         move(next, true, dt);
@@ -140,7 +161,7 @@
         move(time);
         return;
       }
-      if (time === 120) move(0);
+      if (time === cap()) move(0);
       stage.seek();
       last = performance.now();
       active = true;
@@ -150,11 +171,16 @@
       animation = requestAnimationFrame(tick);
     }
     function refreshPlot() {
+      if (passage.ready) {
+        plot = null;
+        passage.resize();
+        return;
+      }
       plot = P.plot($('plot'), l, p, s.reading);
     }
     function compare() {
       const updates = page === 'update' && !!v.correction;
-      p = P.compare(v, updates);
+      p = page === 'passage' ? null : P.compare(v, updates);
       $('compare').hidden = !p;
       $('against').hidden = updates;
       $('values').hidden = !p;
@@ -264,8 +290,28 @@
       $('edits').hidden = page !== 'plan';
       $('past').hidden = page !== 'past';
       $('update').hidden = page !== 'update';
-      const full = !ready || rebuild;
-      if (full) stage.update(session.body(), v.issue ? V.error(l, v.issue, actions.errorText) : '');
+      const showing = page === 'passage';
+      $('timebar').max = cap();
+      $('passage').hidden = $('passage-tools').hidden = !showing || !!v.warning;
+      $('assumptions').hidden = $('amounts').hidden = showing;
+      passage.setup(s, v, showing);
+      const branch = passage.current;
+      btn('apply').innerHTML = branch
+        ? S.WorldView.icon('group', 15) + t('B 일정으로 전신 보기', 'Open B in body')
+        : applyLabel;
+      root.querySelector('.ic-stamp span').innerHTML = branch
+        ? 'B &nbsp; / &nbsp; ' + t('중단 후 전신 모의', 'Stopped intake')
+        : baseLabel;
+      noteLabel.textContent = branch
+        ? t(
+            'B의 중단된 음식 일정만 적용합니다. 센서 가정값과 경로는 저장하지 않습니다.',
+            'Only the interrupted B schedule is applied. Sampled and entered readings stay in this dialog.',
+          )
+        : baseNote;
+      const full = !ready || rebuild || showing || wasPassage;
+      wasPassage = showing;
+      if (full)
+        stage.update(branch?.trial.after ?? session.body(), v.issue ? V.error(l, v.issue, actions.errorText) : '');
       if (edit || !ready) editor();
       past();
       correction();
@@ -293,7 +339,7 @@
       working(true);
       try {
         if (!(await session.prompt(value)) || gone || request !== id) return;
-        page = 'plan';
+        page = I.request(value)?.passage || page === 'passage' ? 'passage' : 'plan';
         time = Math.min(120, session.state().meals[0]?.at ?? 0);
         render();
       } catch (e) {
@@ -350,12 +396,14 @@
       if (key.startsWith('layer-')) return stage.preset(key.slice(6));
       if (key === 'home') return stage.reset();
       if (key.startsWith('tab-')) return replaceTab(key.slice(4));
+      if (key === 'csv' && passage.ready)
+        return actions.save(new Blob([passage.csv()], { type: 'text/csv;charset=utf-8' }), 'sensor-visits.csv');
       if (key === 'csv')
         return actions.save(new Blob([session.csv()], { type: 'text/csv;charset=utf-8' }), 'intake-paths.csv');
       pause();
       if (key === 'peak') return move(peak);
       if (key.startsWith('jump-')) return move(s.meals[Number(key.slice(5))].at);
-      if (key === 'apply') return actions.apply(session.plan(time));
+      if (key === 'apply') return actions.apply(passage.plan(session.plan(time)));
       cancel();
       try {
         if (key === 'history' || key === 'resetHistory') {
@@ -499,6 +547,7 @@
     });
     ro.observe($('mesh'));
     ro.observe($('plot'));
+    ro.observe($('passage'));
     if (data.text) $('line').value = data.text;
     render();
     if (data.text) propose();

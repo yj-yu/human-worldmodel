@@ -1,0 +1,187 @@
+/* A causal Gaussian process for the residuals around the intake model.
+ * At a new issue use the prefix of CGM, then independent, fresh innovations.
+ * Methods, transfer failures and reproducible checks in tools/evidence/PASSAGE.md. */
+(function (S) {
+  'use strict';
+  const N = 12,
+    count = 4096;
+  const check = (ok, why = 'passage') => {
+    if (!ok) throw RangeError(why);
+  };
+  const array = (n, fn) => Array.from({ length: n }, (_, i) => fn(i));
+  const zeros = (n) => new Float64Array(n);
+  const data = S.PassageData;
+  const matrix = data.second;
+  const basis = new Map();
+  let grid;
+  function normals() {
+    if (grid) return grid;
+    const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37];
+    const shift = primes.map((p) => Math.sqrt(p) % 1);
+    function coord(i, j) {
+      const p = primes[j];
+      let f = 0,
+        scale = 1 / p;
+      while (i) {
+        f += (i % p) * scale;
+        i = Math.floor(i / p);
+        scale /= p;
+      }
+      return (f + shift[j]) % 1;
+    }
+    grid = zeros(N * count);
+    for (let i = 0; i < count / 2; i++)
+      for (let j = 0; j < N; j += 2) {
+        const r = Math.sqrt(-2 * Math.log(coord(i + 1, j)));
+        const theta = 2 * Math.PI * coord(i + 1, j + 1);
+        const k = i * N + j;
+        grid[k] = r * Math.cos(theta);
+        grid[k + 1] = r * Math.sin(theta);
+        grid[k + (count * N) / 2] = -grid[k];
+        grid[k + (count * N) / 2 + 1] = -grid[k + 1];
+      }
+    return grid;
+  }
+  function factor(mode) {
+    if (basis.has(mode)) return basis.get(mode);
+    check(['full', 'adjacent', 'independent'].includes(mode));
+    const l = array(N, () => zeros(N));
+    for (let i = 0; i < N; i++) {
+      if (mode === 'independent' || i === 0) l[i][i] = Math.sqrt(matrix[i][i]);
+      else if (mode === 'adjacent') {
+        const k = matrix[i][i - 1] / matrix[i - 1][i - 1];
+        for (let j = 0; j < i; j++) l[i][j] = l[i - 1][j] * k;
+        l[i][i] = Math.sqrt(matrix[i][i] - k * matrix[i][i - 1]);
+      } else {
+        for (let j = 0; j <= i; j++) {
+          let a = matrix[i][j];
+          for (let m = 0; m < j; m++) a -= l[i][m] * l[j][m];
+          l[i][j] = j === i ? Math.sqrt(a) : a / l[j][j];
+        }
+      }
+      check(l[i][i] > 0);
+    }
+    basis.set(mode, l);
+    return l;
+  }
+  // Standard normal CDF. Positive series times the density, symmetric in x.
+  function phi(x) {
+    if (Math.abs(x) > 8.3) return x > 0 ? 1 : 0;
+    const v = x * x;
+    let sum = x,
+      a = x;
+    for (let i = 3; i < 281; i += 2) {
+      a *= v / i;
+      if (sum + a === sum) break;
+      sum += a;
+    }
+    return Math.max(0, Math.min(1, 0.5 + (Math.exp(-0.5 * v) * sum) / Math.sqrt(2 * Math.PI)));
+  }
+  // Resolve the known innovations in chronological order. Keeping the lower
+  // right block is exact only for an unbroken prefix of measurements.
+  function condition(values, observed, l) {
+    const h = observed.length;
+    const z = zeros(h),
+      mu = values.slice(),
+      sd = Array(N).fill(0);
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < Math.min(i, h); j++) mu[i] += l[i][j] * z[j];
+      if (i < h) {
+        z[i] = (observed[i] - mu[i]) / l[i][i];
+        mu[i] = observed[i];
+      } else {
+        for (let j = h; j <= i; j++) sd[i] += l[i][j] ** 2;
+        sd[i] = Math.sqrt(sd[i]);
+      }
+    }
+    return { mu, sd };
+  }
+  function paths(values, observed = [], memory = 'full') {
+    check(Array.isArray(values) && values.length === N + 1 && [...values].every(Number.isFinite));
+    check(
+      Array.isArray(observed) &&
+        observed.length <= N &&
+        [...observed].every((v) => Number.isFinite(v) && v >= 40 && v <= 400),
+      'reading',
+    );
+    const l = factor(memory),
+      prefix = observed.slice(),
+      h = prefix.length;
+    const { mu, sd } = condition(values.slice(1), prefix, l);
+    const noise = normals();
+    const start = values[0];
+    const samples = zeros(count * N);
+    for (let k = 0; k < samples.length; k += N)
+      for (let j = 0; j < N; j++) {
+        let q = mu[j];
+        for (let a = h; a <= j; a++) q += l[j][a] * noise[k + a - h];
+        samples[k + j] = q;
+      }
+    function path(index) {
+      check(Number.isInteger(index) && index >= 0 && index < count);
+      return [start, ...samples.subarray(N * index, N * (index + 1))];
+    }
+    function visit(rise = 20) {
+      check(Number.isFinite(rise) && rise > 0 && Number.isFinite(start + rise), 'rise');
+      const target = start + rise,
+        first = Array(N).fill(0);
+      if (memory === 'independent') {
+        let alive = 1;
+        for (let i = 0; i < N; i++) {
+          const below = i < h ? Number(mu[i] < target) : phi((target - mu[i]) / sd[i]);
+          first[i] = alive * (1 - below);
+          alive *= below;
+        }
+      } else {
+        for (let k = 0; k < samples.length; k += N) {
+          for (let j = 0; j < N; j++)
+            if (samples[k + j] >= target) {
+              first[j] += 1 / count;
+              break;
+            }
+        }
+      }
+      let p = 0;
+      const by = first.map((f) => Math.min(1, (p += f)));
+      return { target, first, by, none: 1 - by[N - 1] };
+    }
+    return { start, observed: prefix, memory, mu: [start, ...mu], sd: [0, ...sd], path, visit };
+  }
+  function compute(history, minute, actions, observed = [], memory = 'full') {
+    const model = S.IntakeModel;
+    check(Array.isArray(actions));
+    check(data.weights.every((w, i) => w === model.weights[i]));
+    const rows = model.run(history, minute, actions, { horizon: 60 });
+    check(
+      model.total(actions).every((v, i) => v <= data.scale_grams[i] * 3 + 1e-8),
+      'limit',
+    );
+    return paths(
+      rows.map((r) => r.value),
+      observed,
+      memory,
+    );
+  }
+  // Hold innovations and readings fixed when editing future ingestion.
+  // No calculated glucose enters the mechanistic solver as a measurement.
+  function cut(s, v, body, minute, readings, memory) {
+    const t = s.origin + minute;
+    check(
+      Number.isInteger(minute) && minute >= 5 && minute <= 60 && minute % 5 === 0 && minute >= readings.length * 5,
+      'past',
+    );
+    check(v.events && body && t < 1440, 'time');
+    const trial = S.WorldSession.intervene(body, t, { mode: 'stop', stop: ['meal'], history: v.assumptions });
+    const actions = trial.after.events
+      .filter((e) => e.kind === 'meal' && e.at >= s.origin && e.at < s.origin + 120)
+      .map((e) => ({ at: e.at - s.origin, minutes: e.duration, grams: S.IntakeSession.grams(e) }));
+    const forecast = compute(s.history, s.start + s.origin, actions, readings, memory);
+    const removed = S.IntakeModel.total(actions).map((g, i) => v.total[i] - g);
+    check(
+      removed.some((x) => x > 0),
+      'inactive',
+    );
+    return { trial, actions, forecast, removed, minute };
+  }
+  S.Passage = Object.freeze({ paths, compute, cut, count });
+})(globalThis.HWMStudio);
