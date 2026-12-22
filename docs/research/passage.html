@@ -179,6 +179,7 @@ sub{line-height:0}
 <a href="#repeat">Repeats</a>
 <a href="#within">Differences</a>
 <a href="#second">Hall</a>
+<a href="#gaps">Missing data</a>
 <a href="#limits">Limits</a>
 <a href="#methods">Code</a>
 <a href="#references">Sources</a>
@@ -193,6 +194,7 @@ sub{line-height:0}
 <p>How much of a meal response can we anticipate from the first few glucose readings? Can we use that information on a different sensor, in an unseen person and on a second encounter with the same drink?</p>
 <h3>Design and results</h3>
 <p>Among 670 Brno and 166 Duke meals with no recorded rise of 20 mg/dL through minute 15, revealing the minute 10 reading in addition to minute 15 reduced a cumulative probability score by 0.0062 and 0.0104, respectively. The Duke forecasts still anticipated many rises too early.</p>
+<p>We also hid the minute 10 reading across all 954 starts. The model reconstructed it more closely than interpolation at both sites. The probability score showed no clear improvement.</p>
 <p>In a separate paired-sensor study, we withheld both the participant and the drink composition. Adding sensor state to nutrients lowered root mean squared error for change after an individual breakfast from 42.01 to 37.02 mg/dL. Across 128 repeats, error for the difference between visits rose from 28.62 to 32.23 mg/dL. In a second breakfast study with 43 pairs the point estimates went the other way, from 22.29 to 20.00.</p>
 <figure>
 <div class="plot"><svg role="img" class="wide" viewBox="0 0 640 133" aria-label="Adding sensor state reduces squared error for a single visit and increases it for the difference between two visits. Direct prediction of the difference gives an uncertain gain.">
@@ -258,7 +260,7 @@ sub{line-height:0}
 <figcaption><strong>Figure 1.</strong> Change in mean squared error, (mg/dL)². The first two rows add sensor state on the same 128 pairs. The last row compares a model trained on differences with predicting zero difference. Lines show 95% participant bootstrap intervals. Left of zero favors the new forecast.</figcaption>
 </figure>
 <aside><strong>Interpretation.</strong> In the paired-sensor data most of the gain came from estimating the mean of two visits. The advantage of direct training over a zero difference remained uncertain in both studies.</aside>
-<p class="meta">AI assisted working draft for human review. No peer review or submission. Seven exploratory analyses of public data. The forecasts concern sensor measurements and have no clinical indication.</p>
+<p class="meta">AI assisted working draft for human review. No peer review or submission. Eight exploratory analyses of public data. The forecasts concern sensor measurements and have no clinical indication.</p>
 <footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
 </section>
 
@@ -1108,8 +1110,110 @@ sub{line-height:0}
 <footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
 </section>
 
-<section id="limits">
+<section id="gaps">
 <header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 11</span></header>
+<div class="kicker">Analysis 8 · Simulated missing measurements</div>
+<h2>What if a reading never arrived?</h2>
+<p class="lead">A better estimate of a missing glucose value gave no clear improvement in the probability of reaching a level. Receiving the actual measurement helped at both sites.</p>
+<p>We returned to all 783 starts in Brno and 171 at Duke, including early rises. At +15 we hid the +10 bin. We forecast whether a five-minute median had reached 20 mg/dL above baseline by each cutoff from +20 to +60. A hidden visit still counts after the curve falls.</p>
+<p><strong>Fill</strong> treats the average of +5 and +15 as the exact +10 value. <strong>Integrate</strong> conditions the joint Gaussian on visible bins and samples the hidden past and future together on 4,096 paths. <strong>Recover</strong> receives the true value by +15. We kept the same Brno fits and gave each participant equal weight.</p>
+<div class="tab"><div class="tablewrap">
+<table id="t-gaps">
+<caption><strong>Table 9.</strong> RMSE of the hidden values in mg/dL for interpolation and the conditional mean. The last three columns show squared probability error. Lower is better.</caption>
+<thead><tr><th scope="col">Site · hidden</th><th scope="col">Fill RMSE</th><th scope="col">Model RMSE</th><th scope="col">Fill</th><th scope="col">Integrate</th><th scope="col">Recover</th></tr></thead>
+<tbody>
+<!-- begin gaps -->
+<tr><th scope="row">Brno · +10</th><td data-label="Fill RMSE">4.39</td><td data-label="Model RMSE">4.04</td><td data-label="Fill">0.15875</td><td data-label="Integrate">0.15925</td><td data-label="Recover">0.15268</td></tr>
+<tr><th scope="row">Duke · +10</th><td data-label="Fill RMSE">1.25</td><td data-label="Model RMSE">0.92</td><td data-label="Fill">0.17599</td><td data-label="Integrate">0.17734</td><td data-label="Recover">0.17183</td></tr>
+<tr><th scope="row">Brno · +5, +10</th><td data-label="Fill RMSE">5.86</td><td data-label="Model RMSE">6.11</td><td data-label="Fill">0.16217</td><td data-label="Integrate">0.16071</td><td data-label="Recover">0.15268</td></tr>
+<tr><th scope="row">Duke · +5, +10</th><td data-label="Fill RMSE">2.04</td><td data-label="Model RMSE">2.31</td><td data-label="Fill">0.17994</td><td data-label="Integrate">0.18155</td><td data-label="Recover">0.17183</td></tr>
+<tr><th scope="row">Brno · +15</th><td data-label="Fill RMSE">8.13</td><td data-label="Model RMSE">7.28</td><td data-label="Fill">0.18712</td><td data-label="Integrate">0.18206</td><td data-label="Recover">0.15268</td></tr>
+<tr><th scope="row">Duke · +15</th><td data-label="Fill RMSE">3.70</td><td data-label="Model RMSE">3.71</td><td data-label="Fill">0.19513</td><td data-label="Integrate">0.21351</td><td data-label="Recover">0.17183</td></tr>
+<!-- end gaps -->
+</tbody>
+</table></div></div>
+<figure>
+<div class="plot"><svg role="img" class="wide" viewBox="0 0 640 172" aria-label="The missing +10 reading was reconstructed more accurately at both sites. Integrating over its uncertainty gave no clear forecast benefit. Recovering the true reading reduced prediction error.">
+<!-- begin packet -->
+<text x="233.71" y="14.00" text-anchor="middle" class="tick">−10</text>
+<path class="grid" d="M233.71 21.00 L233.71 161.00"/>
+<text x="337.24" y="14.00" text-anchor="middle" class="tick">−5</text>
+<path class="grid" d="M337.24 21.00 L337.24 161.00"/>
+<text x="440.76" y="14.00" text-anchor="middle" class="tick">0</text>
+<path class="mark" d="M440.76 21.00 L440.76 161.00"/>
+<text x="544.29" y="14.00" text-anchor="middle" class="tick">5</text>
+<path class="grid" d="M544.29 21.00 L544.29 161.00"/>
+<text x="5.00" y="43.00" text-anchor="start" class="head">Brno · Integrate − fill</text>
+<text x="635.00" y="43.00" text-anchor="end" class="warm">0.5</text>
+<path class="slope" d="M418.49 39.00 L482.85 39.00"/>
+<path class="slope" d="M418.49 35.00 L418.49 43.00"/>
+<path class="slope" d="M482.85 35.00 L482.85 43.00"/>
+<path d="M451.15 34.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="5.00" y="78.00" text-anchor="start" class="head">Duke · Integrate − fill</text>
+<text x="635.00" y="78.00" text-anchor="end" class="warm">1.3</text>
+<path class="slope" d="M400.84 74.00 L545.83 74.00"/>
+<path class="slope" d="M400.84 70.00 L400.84 78.00"/>
+<path class="slope" d="M545.83 70.00 L545.83 78.00"/>
+<path d="M468.71 69.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="5.00" y="113.00" text-anchor="start" class="head">Brno · Recover − integrate</text>
+<text x="635.00" y="113.00" text-anchor="end" class="accent">−6.6</text>
+<path class="bar" d="M229.50 109.00 L379.11 109.00"/>
+<path class="bar" d="M229.50 105.00 L229.50 113.00"/>
+<path class="bar" d="M379.11 105.00 L379.11 113.00"/>
+<circle cx="304.61" cy="109.00" r="4.5" class="teal"/>
+<text x="5.00" y="148.00" text-anchor="start" class="head">Duke · Recover − integrate</text>
+<text x="635.00" y="148.00" text-anchor="end" class="accent">−5.5</text>
+<path class="bar" d="M276.12 144.00 L374.03 144.00"/>
+<path class="bar" d="M276.12 140.00 L276.12 148.00"/>
+<path class="bar" d="M374.03 140.00 L374.03 148.00"/>
+<circle cx="326.74" cy="144.00" r="4.5" class="teal"/>
+<!-- end packet -->
+</svg>
+<svg role="img" class="narrow" viewBox="0 0 300 232" aria-label="The missing +10 reading was reconstructed more accurately at both sites. Integrating over its uncertainty gave no clear forecast benefit. Recovering the true reading reduced prediction error.">
+<!-- begin m_packet -->
+<text x="29.88" y="14.00" text-anchor="middle" class="tick">−10</text>
+<path class="grid" d="M29.88 21.00 L29.88 225.00"/>
+<text x="109.29" y="14.00" text-anchor="middle" class="tick">−5</text>
+<path class="grid" d="M109.29 21.00 L109.29 225.00"/>
+<text x="188.71" y="14.00" text-anchor="middle" class="tick">0</text>
+<path class="mark" d="M188.71 21.00 L188.71 225.00"/>
+<text x="268.12" y="14.00" text-anchor="middle" class="tick">5</text>
+<path class="grid" d="M268.12 21.00 L268.12 225.00"/>
+<text x="5.00" y="38.00" text-anchor="start" class="head">Brno · Integrate − fill</text>
+<text x="294.00" y="38.00" text-anchor="end" class="warm">0.5</text>
+<path class="slope" d="M171.62 55.00 L220.98 55.00"/>
+<path class="slope" d="M171.62 51.00 L171.62 59.00"/>
+<path class="slope" d="M220.98 51.00 L220.98 59.00"/>
+<path d="M196.67 50.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="5.00" y="89.00" text-anchor="start" class="head">Duke · Integrate − fill</text>
+<text x="294.00" y="89.00" text-anchor="end" class="warm">1.3</text>
+<path class="slope" d="M158.08 106.00 L269.29 106.00"/>
+<path class="slope" d="M158.08 102.00 L158.08 110.00"/>
+<path class="slope" d="M269.29 102.00 L269.29 110.00"/>
+<path d="M210.14 101.00 l5 5 -5 5 -5 -5 z" class="rust"/>
+<text x="5.00" y="140.00" text-anchor="start" class="head">Brno · Recover − integrate</text>
+<text x="294.00" y="140.00" text-anchor="end" class="accent">−6.6</text>
+<path class="bar" d="M26.66 157.00 L141.41 157.00"/>
+<path class="bar" d="M26.66 153.00 L26.66 161.00"/>
+<path class="bar" d="M141.41 153.00 L141.41 161.00"/>
+<circle cx="84.27" cy="157.00" r="4.5" class="teal"/>
+<text x="5.00" y="191.00" text-anchor="start" class="head">Duke · Recover − integrate</text>
+<text x="294.00" y="191.00" text-anchor="end" class="accent">−5.5</text>
+<path class="bar" d="M62.42 208.00 L137.52 208.00"/>
+<path class="bar" d="M62.42 204.00 L62.42 212.00"/>
+<path class="bar" d="M137.52 204.00 L137.52 212.00"/>
+<circle cx="101.24" cy="208.00" r="4.5" class="teal"/>
+<!-- end m_packet -->
+</svg></div>
+<figcaption><strong>Figure 9.</strong> Paired changes in score × 1,000 when +10 was hidden. Each line spans a 95% participant bootstrap interval. Negative favors the first method in the label.</figcaption>
+</figure>
+<p>With +10 hidden, integration beat filling in 26 of 56 people in Brno and 7 of 14 at Duke. Both primary intervals included zero. Recovery improved on integration in 40 and 13 people respectively. The recovery comparison is secondary.</p>
+<p class="note">We also hid +5 and +10 together, interpolating from baseline to +15, or hid +15 and carried +10 forward. These were simulated losses in complete windows. A sensor that fails during real rapid changes may behave differently.</p>
+<footer><a href="#abstract">Glucose forecasts across visits</a><span>22 December 2026</span></footer>
+</section>
+
+<section id="limits">
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 12</span></header>
 <div class="kicker">Discussion · Limits and next test</div>
 <h2>What would count as individual prediction?</h2>
 <p class="lead">A model that estimates the overall level of response well may still fail to track changes from one day to another in the same person. The two errors should be published together.</p>
@@ -1126,23 +1230,24 @@ sub{line-height:0}
 </section>
 
 <section id="methods">
-<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 12</span></header>
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 13</span></header>
 <div class="kicker">Methods · Analysis records</div>
 <h2>Reproducing the comparisons</h2>
 <p>We left out one of 56 Brno participants per fit. For all 14 Duke participants we used the same all-Brno fit. Scores average squared errors in cumulative visit probabilities over horizons, a normalized ranked probability score.<sup><a href="#ref10">10</a></sup> We gave participants equal weight, splitting it equally over starts. For continuous changes we averaged losses over six endpoints and, when pooling, over two sensor directions. RMSE is the square root of mean squared error. MAE is mean absolute error.</p>
 <p>We used 4,096 paired Halton paths at onset. Using 32,768 scrambled Sobol points changed the full-minus-adjacent scores to +0.00097 in Brno and +0.01130 at Duke. For the information comparison we conditioned the Gaussian on the visible readings, drew hidden earlier values below the level and weighted paths by the product of their conditional survival probabilities. A second randomized integration with 32,768 paths in place of 16,384 changed each aggregate score by at most 0.000162.</p>
 <p>For the local linear readouts we divided target changes by 25, centered latest glucose at 110 and scaled the three state features by 25, 20 and 10. Nutrient divisors were 50, 20 and 25. Ridge penalty was 0.01 on slopes, with no penalty on intercepts. See the plans for the separate onset predictor.</p>
-<p>We resampled participants with all their forecasts kept together, with 5,000 draws in the event studies and 10,000 in the continuous change studies. The central 95% intervals hold predictions fixed. They omit refitting, training-fold dependence and multiplicity correction. Successive analyses use different random seeds. The <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/REPEAT_CHANGE.md">last analysis</a> reuses both breakfast studies. It refits each study separately.</p>
+<p>We resampled each participant with all their forecasts. Analyses 1 and 2 used 5,000 draws. The other analyses used 10,000. The central 95% intervals hold predictions fixed. They omit refitting, training-fold dependence and multiplicity correction. Successive analyses use different random seeds. The <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/REPEAT_CHANGE.md">replication</a> reuses both breakfast studies. It refits each study separately.</p>
 <h3>Versioned plans and results</h3>
 <ol class="steps">
 <!-- begin plans -->
-<li><b>First visits</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/653f1ac349a6300bfbb1854b28af49dcdc98297e/tools/evidence/PASSAGE_PROTOCOL.md">Plan 653f1ac</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8a2c2101f59af620137f0c6ea1a09d55cf90a8c8/tools/evidence/passage_results.json">Aggregate results</a></li>
-<li><b>Early readings</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/67f92c748bea4ca5d23d826b4cca6207814684bb/tools/evidence/PASSAGE_PREFIX_PROTOCOL.md">Plan 67f92c7</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8a2c2101f59af620137f0c6ea1a09d55cf90a8c8/tools/evidence/prefix_results.json">Aggregate results</a></li>
-<li><b>Switching sensors</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3781a076bb55c8b0712ddac03068aa3a70d038a0/tools/evidence/PASSAGE_DEVICES_PROTOCOL.md">Plan 3781a07</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8a2c2101f59af620137f0c6ea1a09d55cf90a8c8/tools/evidence/prefix_devices.json">Aggregate results</a></li>
-<li><b>Recalibration</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/0831653f18b56bf2465033e3483a71dac1fb5708/tools/evidence/PASSAGE_ADAPT_PROTOCOL.md">Plan 0831653</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8a2c2101f59af620137f0c6ea1a09d55cf90a8c8/tools/evidence/prefix_adapt.json">Aggregate results</a></li>
-<li><b>Unseen composition</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/5b10d9da42a7552d2c1c1806be1b447643d8f1eb/tools/evidence/PASSAGE_UNSEEN_PROTOCOL.md">Plan 5b10d9d</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8a2c2101f59af620137f0c6ea1a09d55cf90a8c8/tools/evidence/prefix_unseen.json">Aggregate results</a></li>
-<li><b>Repeat visits</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/44b278d5eee8254bc384d4f55f2d7077da42fe2f/tools/evidence/PASSAGE_WITHIN_PROTOCOL.md">Plan 44b278d</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8a2c2101f59af620137f0c6ea1a09d55cf90a8c8/tools/evidence/prefix_within.json">Aggregate results</a></li>
-<li><b>Second breakfast study</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c36f252a3f6a61695f2bab879f935f314690064f/tools/evidence/REPEAT_CHANGE_PROTOCOL.md">Plan c36f252</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/8a2c2101f59af620137f0c6ea1a09d55cf90a8c8/tools/evidence/repeat_change.json">Aggregate results</a></li>
+<li><b>First visits</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/653f1ac349a6300bfbb1854b28af49dcdc98297e/tools/evidence/PASSAGE_PROTOCOL.md">Plan 653f1ac</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3eda0fc86d58fd8a435ef2e842931213d71056f3/tools/evidence/passage_results.json">Aggregate results</a></li>
+<li><b>Early readings</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/67f92c748bea4ca5d23d826b4cca6207814684bb/tools/evidence/PASSAGE_PREFIX_PROTOCOL.md">Plan 67f92c7</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3eda0fc86d58fd8a435ef2e842931213d71056f3/tools/evidence/prefix_results.json">Aggregate results</a></li>
+<li><b>Switching sensors</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3781a076bb55c8b0712ddac03068aa3a70d038a0/tools/evidence/PASSAGE_DEVICES_PROTOCOL.md">Plan 3781a07</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3eda0fc86d58fd8a435ef2e842931213d71056f3/tools/evidence/prefix_devices.json">Aggregate results</a></li>
+<li><b>Recalibration</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/0831653f18b56bf2465033e3483a71dac1fb5708/tools/evidence/PASSAGE_ADAPT_PROTOCOL.md">Plan 0831653</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3eda0fc86d58fd8a435ef2e842931213d71056f3/tools/evidence/prefix_adapt.json">Aggregate results</a></li>
+<li><b>Unseen composition</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/5b10d9da42a7552d2c1c1806be1b447643d8f1eb/tools/evidence/PASSAGE_UNSEEN_PROTOCOL.md">Plan 5b10d9d</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3eda0fc86d58fd8a435ef2e842931213d71056f3/tools/evidence/prefix_unseen.json">Aggregate results</a></li>
+<li><b>Repeat visits</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/44b278d5eee8254bc384d4f55f2d7077da42fe2f/tools/evidence/PASSAGE_WITHIN_PROTOCOL.md">Plan 44b278d</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3eda0fc86d58fd8a435ef2e842931213d71056f3/tools/evidence/prefix_within.json">Aggregate results</a></li>
+<li><b>Second breakfast study</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c36f252a3f6a61695f2bab879f935f314690064f/tools/evidence/REPEAT_CHANGE_PROTOCOL.md">Plan c36f252</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3eda0fc86d58fd8a435ef2e842931213d71056f3/tools/evidence/repeat_change.json">Aggregate results</a></li>
+<li><b>Missing readings</b> · <a href="https://github.com/yj-yu/human-worldmodel/blob/2120f437ae921c000d3bd6da6845a5a55e656f57/tools/evidence/PASSAGE_GAPS_PROTOCOL.md">Plan 2120f43</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3eda0fc86d58fd8a435ef2e842931213d71056f3/tools/evidence/passage_gaps.json">Aggregate results</a></li>
 <!-- end plans -->
 </ol>
 <p class="note">Independent reprocessing of all 264 two-device windows reproduced predictions and targets to within 10⁻¹⁰ mg/dL. A <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/PASSAGE_DEVICES.md">reproduction guide</a> links software checks and data access terms.</p>
@@ -1151,7 +1256,7 @@ sub{line-height:0}
 </section>
 
 <section id="references">
-<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 13</span></header>
+<header><span>Human Worldmodel</span><span>Research draft &nbsp; · &nbsp; 14</span></header>
 <div class="kicker">Research record · Selected sources</div>
 <h2>References and data use</h2>
 <ol class="refs">

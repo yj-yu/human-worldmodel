@@ -21,14 +21,14 @@ def test_article_has_one_protocol_per_report_and_reproduces():
     with pytest.raises(ValueError, match="markers"):
         p.render(src.replace("<!-- end switch -->", ""))
     d = p.load()
-    assert len(d) == len(p.CODES) == 7
+    assert len(d) == len(p.CODES) == 8
     for (name, report), suffix in zip(d.items(), p.CODES, strict=True):
         pin = report.get("protocol") or report["plan"]
         assert f"/{pin}/tools/evidence/{suffix}_PROTOCOL.md" in src
         assert f"/{p.RELEASE}/tools/evidence/{name}.json" in src
     assert "No peer review or submission" in src and "AI assisted" in src
-    assert src.count("<section id=") == 13 and src.count("<figure>") == 8
-    assert src.count("<table ") == 8
+    assert src.count("<section id=") == 14 and src.count("<figure>") == 9
+    assert src.count("<table ") == 9
     assert not re.search(r"\bS\d\d(?:_|\b)", src)
     assert not re.search("file://|/workspace/|/tmp/", src)
 
@@ -62,7 +62,7 @@ def test_no_scripts_or_broken_internal_links():
 def test_two_figure_layouts_and_table_labels():
     src = p.PAPER.read_text()
     figures = re.findall(r"<svg[^>]+>.*?</svg>", src, re.DOTALL)
-    assert len(figures) == 16
+    assert len(figures) == 18
     for a, b in zip(figures[::2], figures[1::2], strict=True):
         wide, narrow = [ET.fromstring(x) for x in (a, b)]
         assert wide.get("role") == narrow.get("role") == "img"
@@ -98,6 +98,21 @@ def test_check_numbers_on_same_population_and_separate_outcomes(monkeypatch):
     for site in p.SITES:
         data = d["passage_results"][site]["rise20"]
         assert p.number(data["models"]["full"]["score"], 5) in "".join(p.origin(d))
+    for site in p.SITES:
+        x = d["passage_gaps"][site]
+        assert x["starts"] == d["passage_results"][site]["rise20"]["starts"]
+        gap = x["masks"]["middle"]
+        assert (
+            gap["models"]["integrate"]["hidden_rmse"]
+            < gap["models"]["fill"]["hidden_rmse"]
+        )
+        assert (
+            gap["recover_minus_integrate"]["delta"]
+            < 0
+            < gap["integrate_minus_fill"]["delta"]
+        )
+        for k in ("fill", "integrate", "recover"):
+            assert p.number(gap["models"][k]["score"], 5) in "".join(p.gaps(d))
     monkeypatch.setitem(p.FILES, "prefix_unseen", "0" * 64)
     with pytest.raises(ValueError, match="Review changed aggregate"):
         p.render(p.PAPER.read_text())

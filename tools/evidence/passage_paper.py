@@ -1,6 +1,6 @@
 """Recreate the postmeal draft's plots and tables from frozen aggregates.
 
-Standard library only. Includes seven sets of results, their signed contrasts,
+Standard library only. Includes eight sets of results, their signed contrasts,
 and links to the exact revision of each plan. No source archives required.
 """
 
@@ -18,7 +18,7 @@ else:
     import meal_paper as art
 tr, txt, line, dot, diamond = art.tr, art.txt, art.line, art.dot, art.diamond
 PAPER = art.PAPER.with_name("passage.html")
-RELEASE = "8a2c2101f59af620137f0c6ea1a09d55cf90a8c8"
+RELEASE = "3eda0fc86d58fd8a435ef2e842931213d71056f3"
 FILES = {
     "passage_results": "596cd4f98aac2fecfa317cd11f6575193f0a1f3c1796b8bfc156929813d8551f",
     "prefix_results": "ba7f94eb2d1b6e2f2aacd97b1adfedd9953f0c100a2f260d99d9b4f78a50c324",
@@ -27,6 +27,7 @@ FILES = {
     "prefix_unseen": "b6ac29ab95b5087bc92963c7fd38d1f0e49ad3095b7d79227d9b7d53e911c4a1",
     "prefix_within": "943c421e3fa64780f4f8f8647abfb95264fd5767c5b25fdf78eeb13f0074ba71",
     "repeat_change": "99c1a59cb7ce9434adc54f5b7ec888823a77a41fe5eb21323d03a849857c74f0",
+    "passage_gaps": "1137fae02e192274a22fe5ee4c099ea060b67d657603f8d1028b44396279177b",
 }
 SOURCES = (
     "10.13026/hv8f-3w60",
@@ -64,6 +65,7 @@ CODES = (
     "PASSAGE_UNSEEN",
     "PASSAGE_WITHIN",
     "REPEAT_CHANGE",
+    "PASSAGE_GAPS",
 )
 
 
@@ -95,6 +97,7 @@ def plans(d):
         "Unseen composition",
         "Repeat visits",
         "Second breakfast study",
+        "Missing readings",
     )
     root = "https://github.com/yj-yu/human-worldmodel/blob"
     for (key, item), code, name in zip(d.items(), CODES, names, strict=True):
@@ -419,6 +422,43 @@ def replication(d, small):
     yield from ci_plot(rows, small, (-600, 220), (-500, -250, 0, 200))
 
 
+def gaps(d):
+    data = d["passage_gaps"]
+    for mask, label in (("middle", "+10"), ("early", "+5, +10"), ("last", "+15")):
+        for site in SITES:
+            models = data[site]["masks"][mask]["models"]
+            yield tr(
+                site.title() + " · " + label,
+                *(number(models[k]["hidden_rmse"]) for k in ("fill", "integrate")),
+                *(
+                    number(models[k]["score"], 5)
+                    for k in ("fill", "integrate", "recover")
+                ),
+            )
+
+
+def packet(d, small):
+    # Display thousandths on a single scale so the selection and recovery
+    # intervals remain comparable across both sites.
+    rows = []
+    for name, label in (
+        ("integrate_minus_fill", "Integrate − fill"),
+        ("recover_minus_integrate", "Recover − integrate"),
+    ):
+        for site in SITES:
+            raw = d["passage_gaps"][site]["masks"]["middle"][name]
+            rows.append(
+                (
+                    site.title() + " · " + label,
+                    {
+                        "delta": 1000 * raw["delta"],
+                        "interval95": [1000 * v for v in raw["interval95"]],
+                    },
+                )
+            )
+    yield from ci_plot(rows, small, (-11, 6), (-10, -5, 0, 5))
+
+
 def render(source):
     d = load()
     parts = {
@@ -432,6 +472,7 @@ def render(source):
             repeat,
             within,
             contrast,
+            gaps,
             plans,
         )
     }
@@ -446,6 +487,7 @@ def render(source):
             bias,
             drinks,
             replication,
+            packet,
         ):
             parts[("m_" if small else "") + fig.__name__] = fig(d, small)
     for tag in ("begin", "end"):

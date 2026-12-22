@@ -1,6 +1,6 @@
 # A missing sensor reading leaves the event history uncertain
 
-[Plan 2120f43](https://github.com/yj-yu/human-worldmodel/blob/2120f437ae921c000d3bd6da6845a5a55e656f57/tools/evidence/PASSAGE_GAPS_PROTOCOL.md) · [Engine 6c00cc4](https://github.com/yj-yu/human-worldmodel/blob/6c00cc4c2ac7725297318d316e7068c1214544f1/src/human_worldmodel/learning/passage.py) · [All scores](passage_gaps.json) · [Local use and examples](../../docs/61-passage.md)
+[Research draft, Figure 9](https://yj-yu.github.io/human-worldmodel/research/passage.html#gaps) · [Plan 2120f43](https://github.com/yj-yu/human-worldmodel/blob/2120f437ae921c000d3bd6da6845a5a55e656f57/tools/evidence/PASSAGE_GAPS_PROTOCOL.md) · [Engine 6c00cc4](https://github.com/yj-yu/human-worldmodel/blob/6c00cc4c2ac7725297318d316e7068c1214544f1/src/human_worldmodel/learning/passage.py) · [All scores](passage_gaps.json) · [Local use and examples](../../docs/61-passage.md)
 
 **Better point estimates for hidden readings did not translate into a clear gain in event forecasts.** When the +10 measurement was withheld, its conditional mean reconstructed the hidden value with lower RMSE than the average of +5 and +15 in both cohorts. Forecasts integrating over the hidden value had slightly higher probability error. Both intervals for this primary contrast included zero. Supplying the actual +10 reading instead reduced probability error in both cohorts in a secondary comparison.
 
