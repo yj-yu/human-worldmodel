@@ -373,25 +373,56 @@
       shelf.hidden = false;
     }
     // Physical travel is visual. It never consumes a body minute.
-    let rail = null;
+    let rail = null,
+      held = null;
     function slide(scene) {
       const to = scene.opening,
         now = performance.now();
+      const R = S.HomeReach;
+      // Only pose a person who has actually reached the pull. A clock
+      // adjustment elsewhere in the home can still move the glazing.
+      const near =
+        !flat &&
+        !plan &&
+        !preview &&
+        !scene.walking &&
+        !scene.pivot &&
+        Math.cos(scene.heading) > 0.9999999 &&
+        M.dist(scene.p, M.stations.window[0]) < 0.0001;
+      const routed = scope.dataset.stage === 'opening';
       if (reduced || !rail || plan || flat || drag?.sash || scene.adjustWindow) {
         rail = { value: to, target: to };
       } else if (rail.target !== to) {
-        const duration = 260 + Math.abs(to - rail.value) * 5.9;
-        rail = { value: rail.value, from: rail.value, target: to, start: now, duration };
+        const grasp = near && routed;
+        const duration = grasp ? R.duration(rail.value, to) * 1000 : 260 + Math.abs(to - rail.value) * 5.9;
+        rail = { value: rail.value, from: rail.value, target: to, start: now, duration, grasp };
       }
       if (rail.start != null) {
         const f = clamp((now - rail.start) / rail.duration, 0, 1);
-        rail.value = rail.from + (to - rail.from) * f * f * (3 - 2 * f);
         if (f >= 1) rail = { value: to, target: to };
-        else redraw();
+        else {
+          if (near && rail.grasp && routed) {
+            scene.reach = R.frame(rail.from, to, (now - rail.start) / 1000);
+            rail.value = scene.reach.opening;
+          } else rail.value = rail.from + (to - rail.from) * f * f * (3 - 2 * f);
+          redraw();
+        }
+      }
+      if (!near || routed) held = null;
+      else if (drag?.sash || scene.previewPull) {
+        scene.reach = R.pose(rail.value);
+        held = now;
+      } else if (held != null) {
+        if (reduced || now - held >= 505) held = null;
+        else {
+          scene.reach = R.pose(rail.value, 1 - (now - held) / 505);
+          redraw();
+        }
       }
       scene.opening = rail.value;
+      scope.dataset.reach = String(Math.round((scene.reach?.level || 0) * 1000) / 1000);
       scope.dataset.slide = String(Math.round(rail.value * 10) / 10);
-      return rail.start != null;
+      return rail.start != null || (!!scene.reach && !scene.adjustWindow && !drag);
     }
     function draw(moving = false, dt = Infinity) {
       if (signal.aborted || document.hidden) return;

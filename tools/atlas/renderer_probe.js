@@ -66,6 +66,9 @@ globalThis.checkMotionRenderer = async () => {
     ['closed', { station: 'window', opening: 0, sky: 'rain' }],
     ['ajar', { station: 'window', opening: 50, sky: 'rain' }],
     ['open', { station: 'window', opening: 100, sky: 'snow' }],
+    ['grasp', { station: 'window', opening: 0, reach: S.HomeReach.pose(0, 0.72) }],
+    ['handover', { station: 'window', opening: 50, sky: 'rain', reach: S.HomeReach.pose(50) }],
+    ['reach', { station: 'window', opening: 88, follow: true, reach: S.HomeReach.pose(88) }],
     ['rain', { p: [-3.32, 0.002], yaw: -1.48, sky: 'rain' }],
     ['walk', { p: [-0.014, 0.256], yaw: -0.45, heading: -0.45, walking: true, follow: true, phase: 2.1 }],
     [

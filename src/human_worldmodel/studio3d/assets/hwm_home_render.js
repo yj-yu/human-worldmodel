@@ -32,32 +32,35 @@
       }
     } else if (!tracking) {
       eye = [p[0], height + bob, p[1]];
-      target = M.add(eye, [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)]);
       fov = Math.max(0.87, Math.min(1.46, 1.115 * Math.pow(1.55 / aspect, 0.45))) / zoom;
-      // On a phone the handle can lie outside the frame at either end
-      // of the track. Ease back along the sight line in the clear space
-      // by the window. The framing never depends on the slider position,
-      // so the same ray still hits the handle throughout a drag.
-      if (aspect < 1 && scene.opening != null) {
+      // Ease to an eye point ahead of the shoulders when facing the
+      // pull. Keep both ends in reach on a phone. The lens is entirely
+      // independent of the arm and pane, even at the handover.
+      let tilt = pitch;
+      if (scene.opening != null) {
         const { sash, stations } = S.HomeMap;
         const smooth = (k) => {
           const u = Math.min(1, Math.max(0, k));
           return u * u * (3 - 2 * u);
         };
-        const d = Math.hypot(p[0] - stations.window[0][0], p[1] - stations.window[0][1]);
+        const [x, z] = stations.window[0];
+        const d = Math.hypot(p[0] - x, p[1] - z);
         const weight =
-          smooth((0.49 - d) / 0.42) *
-          smooth((Math.cos(yaw) - 0.83) / 0.15) *
+          smooth((0.62 - d) / 0.56) *
+          smooth((Math.cos(yaw) - 0.7) / 0.23) *
           smooth((Math.cos(pitch) - 0.68) / 0.22);
         if (weight > 0) {
-          const length = Math.hypot(sash.track + sash.pull - p[1], sash.y - eye[1]);
-          const span = (0.63 * sash.travel) / aspect;
-          const back = Math.max(0, Math.min(0.58, span / Math.tan((fov * zoom) / 2) - length));
-          const wide = Math.min(1.94, 2 * Math.atan(span / (length + back)));
-          fov += weight * Math.max(0, wide / zoom - fov);
-          eye = M.add(eye, M.scale(M.sub(eye, target), back * weight));
+          eye[2] -= 0.226 * weight;
+          eye[1] += 0.082 * weight;
+          tilt -= 0.153 * weight;
+          const depth =
+            (z - 0.226 - sash.track - sash.pull) * Math.cos(0.442) + (1.622 - sash.y) * Math.sin(0.442);
+          const span = Math.max(0.47, (0.635 * sash.travel) / aspect);
+          const wide = Math.min(2.51, 2 * Math.atan(span / depth));
+          fov += weight * (wide / zoom - fov);
         }
       }
+      target = M.add(eye, [Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), -Math.cos(yaw) * Math.cos(tilt)]);
     }
     const view = Mat4.lookAt(eye, target, [0, 1, 0]);
     const vp = Mat4.multiply(Mat4.perspective(fov, aspect, 0.029, 212), view);
@@ -589,6 +592,8 @@
         ...base,
         scene.coarse,
         scene.motion?.lid,
+        scene.reach?.level,
+        scene.reach?.opening,
         scene.motion?.volume,
         heading,
         walking,
@@ -673,6 +678,7 @@
         climate,
         sky,
         scene.opening,
+        scene.reach?.level,
         scene.cabinet,
         moving,
         plan,
@@ -779,7 +785,7 @@
           const V = S.HomeVisibility;
           if (!bodyBox || !V.outside(bodyBox, V.planes(lens.vp, frame))) actor.draw();
         } else if (plan || view.body) actor.draw();
-        else if (scene.action || scene.tray) {
+        else if (scene.action || scene.tray || scene.reach) {
           const props = S.HomeActor.build({ ...scene, coarse: full.coarse });
           if (cycling) props.push(...S.HomeActor.crank(scene.action));
           if (props.length) {

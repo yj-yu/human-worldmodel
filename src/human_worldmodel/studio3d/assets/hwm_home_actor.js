@@ -185,6 +185,7 @@
     pivot,
     plan,
     action,
+    reach: pull = null,
     tray,
     height = 1.54,
     yaw,
@@ -336,12 +337,19 @@
     }
     // Place the elbow on the circle where two fixed-length links meet.
     // A downward and outward pole keeps it clear of the torso and plate.
-    function bendElbow(shoulder, elbow, wrist, side, spread = 0.45) {
+    function bendElbow(shoulder, elbow, wrist, side, spread = 0.45, extension = 1) {
       const { sub, unit, add, scale } = S.HomeMesh;
       const chord = sub(wrist, shoulder),
         axis = unit(chord),
         d = Math.hypot(...chord);
       const pole = [spread * side, -1, 0.19];
+      // Start on the exact circle radius from the resting elbow. A
+      // fixed pole would jump across the circle on the first frame.
+      if (extension < 1)
+        for (let i = 0; i < 3; i++) {
+          const rest = (elbow[i] - shoulder[i]) / 0.28;
+          pole[i] = rest + (pole[i] - rest) * extension;
+        }
       const dot = axis.reduce((s, a, i) => s + a * pole[i], 0);
       const out = unit(sub(pole, scale(axis, dot)));
       const ratio = (0.28 ** 2 - 0.261 ** 2 + d * d) / (2 * d);
@@ -366,7 +374,7 @@
       const theta = -angle;
       group(x, 0, z, theta, () => {
         const hips = gait ? gait.y : cycling ? 1.135 : sits ? (bed ? 0.784 : table ? 0.617 : 0.596) : 0.932;
-        const core = gait?.root;
+        const core = pull ? { ...gait.root, lean: pull.lean, bend: pull.bend } : gait?.root;
         const lean = core
           ? core.lean
           : dish?.filling
@@ -401,14 +409,16 @@
                 0,
                 0.684,
                 -0.022,
-                -turn * 0.83 - 0.19 * (chair?.relax || 0),
+                pull?.look ?? -turn * 0.83 - 0.19 * (chair?.relax || 0),
                 head,
                 -bend * 0.79,
                 chair
                   ? -0.0189 + 0.47 * (lean - 0.035) - 0.151 * (chair.relax || 0)
-                  : wash
-                    ? -0.326
-                    : (carry?.pitch ?? -lean * 0.54),
+                  : pull
+                    ? (lean - 0.035) * 0.74 - 0.0189
+                    : wash
+                      ? -0.326
+                      : (carry?.pitch ?? -lean * 0.54),
               );
             },
             bend,
@@ -487,9 +497,17 @@
             elbow.splice(0, 3, arm, sy - plane * Math.cos(a), sz + plane * Math.sin(a));
             wrist.splice(0, 3, arm, elbow[1] - 0.261 * Math.cos(b), elbow[2] + 0.261 * Math.sin(b));
           }
+          const grip = pull && S.HomeReach.arm(pull, shoulder, wrist, side);
+          if (grip) {
+            wrist.splice(0, 3, ...grip.wrist);
+            bendElbow(shoulder, elbow, wrist, side, 0.488, grip.reach);
+          } else if (!plan && pull) continue;
           capsule(6 + slot, shoulder, elbow, 0.077, 0.064);
           capsule(8 + slot, elbow, wrist, 0.063, 0.04);
-          if (dish && side > 0) {
+          if (grip) {
+            const axis = S.HomeMesh.basis(grip.turn, 0, grip.pitch);
+            capsule(4 + slot, wrist, S.HomeMesh.add(wrist, S.HomeMesh.apply([0, 0, -0.108], axis)), 0.032, 0.042);
+          } else if (dish && side > 0) {
             capsule(
               4 + slot,
               wrist,
@@ -516,7 +534,8 @@
           rod(along(elbow, wrist, 0.965), wrist, 0.043, trim, T.linen, 16, 0.036);
           // Offset the skin cap into the palm to avoid a coplanar cuff seam.
           rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
-          if (side > 0 && dish) group(carry.grip[0], hips + carry.grip[1], carry.grip[2], 0, grasp);
+          if (grip) S.HomeAvatar.pull(m, side, grip);
+          else if (side > 0 && dish) group(carry.grip[0], hips + carry.grip[1], carry.grip[2], 0, grasp);
           else if (transfer)
             group(
               ...wrist,
@@ -622,7 +641,7 @@
         const [x, z] = S.HomeMap.stations.basin[0];
         group(x, 0, z, -pi / 2, () => S.HomeWash.draw(m, wash, plan, capsule, bendElbow, coarse));
       }
-      if (plan) figure();
+      if (plan || pull) figure();
       else if (board) group(p[0], 0, p[1], -yaw, () => S.HomeTray.carry(m, tray, board, true));
       else if (dish) hold();
       else if (kind === 'ergometer' && (action.hold || (t > 0.15 && t < 0.85))) figure();

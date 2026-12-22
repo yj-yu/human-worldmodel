@@ -231,6 +231,16 @@
         trail = t * t * (3 - 2 * t);
         yaw += Math.atan2(Math.sin(angle), Math.cos(angle)) * trail;
       }
+      // Move to the open side on the final approach to the sliding
+      // window. From directly behind the torso would mask both hands.
+      // Use heading here so dragging the orbit still adds the same yaw.
+      if (!s.action) {
+        const map = S.HomeMap;
+        const d = map.dist(s.p, map.stations.window[0]);
+        const close = clip(1 - d / 1.28, 0, 1);
+        const facing = clip((Math.cos(s.heading) - 0.07) / 0.86, 0, 1);
+        yaw -= 1.045 * close * close * (3 - 2 * close) * facing * facing * (3 - 2 * facing);
+      }
       const level = seated?.[1] ?? 1.517;
       const baseSlope = clip(0.371 - 0.67 * (s.pitch + 0.192), -0.158, 0.742);
       const slope = couch ? baseSlope + blend * (seated[2] - baseSlope) : (seated?.[2] ?? baseSlope);

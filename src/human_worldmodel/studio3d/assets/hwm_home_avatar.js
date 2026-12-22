@@ -222,6 +222,110 @@
       }
     }
   }
+  // Opposed thumb and four independently curled fingers around the
+  // 28 mm vertical pull. Coordinates here are relative to the cylinder.
+  // The wrist is the local origin in the pose returned by HomeReach.
+  function powerGrip(m, k, amount) {
+    const T = S.HomeMesh.Mat;
+    const ease = (a, b) => a + (b - a) * amount;
+    const tangent = ([x, y, z]) => {
+      const r = Math.hypot(x, z);
+      const d = (14.34 + Math.log1p(Math.exp(2 * (r - 14.34))) / 2) / r;
+      return [x * d, y, z * d];
+    };
+    const tube = (curve, n = 12, count = 15) =>
+      sweep(
+        m,
+        curve.map(([x, ...p]) => [k * x, ...p]),
+        [0, 1, 0],
+        skin,
+        T.skin,
+        n,
+        count,
+        tangent,
+      );
+    const w = S.HomeReach.wrist;
+    tube(
+      [
+        [32, 0, 112, 24, 18],
+        [w[0] * 1000, 0, w[2] * 1000, 28, 21],
+        [31, 1, 77, 35, 22],
+        [31, 2, 52, 41, 20],
+        [31, 0, 31, 43, 18],
+        [30, -1, 15, 40, 16],
+        [28, -2, 5, 34, 13],
+        [28, -2, 2, 25, 1],
+      ],
+      18,
+      18,
+    );
+    tube(
+      [
+        [30, 11, 77, 17, 14],
+        [20, 19, 60, 22, 18],
+        [10, 26, 49, 17, 15],
+        [ease(6, -4), ease(36, 31), 37, 13.5, 13],
+        [ease(5, -17), ease(45, 33), ease(23, 26), 11, 12],
+        [ease(9, -24), ease(49, 34), ease(8, 15), 10, 10.5],
+        [ease(12, -27), ease(52, 33), ease(1, 7), 8.8, 9.4],
+        [ease(14, -28), ease(54, 33), ease(-4, 3), 5, 7],
+        [ease(16, -28), ease(55, 33), ease(-6, 1), 0.15, 0.2],
+      ],
+      14,
+      20,
+    );
+    // Rotate linked phalanges. The little finger closes a little earlier.
+    for (let j = 0; j < 4; j++) {
+      const size = [1, 1.03, 0.957, 0.864][j];
+      const radius = [10.1, 10.25, 9.8, 8.8][j];
+      const y = [29, 9, -10, -28][j];
+      const spread = (1.5 - j) * (1 - amount) * 1.9;
+      const f = amount * (1 + 0.13 * j * (1 - amount));
+      let x = 29.8,
+        z = 11 + (j === 3 ? 4 : 0);
+      const path = [
+        [31, y, 25, radius + 1, radius + 3],
+        [x, y, z, radius + 1, radius + 2],
+      ];
+      const link = (distance, a, part, r) => {
+        x -= size * distance * Math.sin(a);
+        z -= size * distance * Math.cos(a);
+        path.push([x, y + part * spread, z, radius * r, radius * (r + 0.04)]);
+      };
+      const first = 0.089 + 0.143 * f,
+        second = first + 0.3 + 0.678 * f,
+        tip = second + 0.26 + 0.82 * f;
+      link(12, first, 0.15, 1);
+      link(14, first, 0.36, 1.04);
+      link(4, first, 0.4, 0.977);
+      link(4, second, 0.44, 0.95);
+      link(13, second, 0.61, 0.896);
+      link(5, second, 0.67, 0.93);
+      link(5, tip, 0.77, 0.858);
+      link(9, tip, 0.95, 0.804);
+      link(4, tip, 1, 0.63);
+      link(3, tip, 1.04, 0.025);
+      tube(path, 12, 23);
+      const nailX = x + 8 * size * Math.sin(tip) + radius * 0.806 * Math.cos(tip);
+      const nailZ = z + 8 * size * Math.cos(tip) - radius * 0.806 * Math.sin(tip);
+      m.group(k * nailX * 0.001, (y + spread) * 0.001, nailZ * 0.001, tip * k, () =>
+        m.ball(0, 0, 0, 0.00165, 0.00554 * size, 0.0063 * size, 0xd89472, T.nail, 10),
+      );
+    }
+  }
+  function pull(m, k, arm) {
+    const index = Math.round(arm.close * 36);
+    const [x, y, z] = S.HomeReach.wrist;
+    m.group(
+      ...arm.wrist,
+      arm.turn,
+      () => {
+        m.group(-x * k, -y, -z, 0, () => stamp(m, 'pull' + k + '/' + index, (s) => powerGrip(s, k, index / 36)));
+      },
+      0,
+      arm.pitch,
+    );
+  }
   function hand(m, wrist, k, mode = 'free', swing = 0) {
     const bar = mode === 'bar',
       wash = mode === 'wash';
@@ -846,5 +950,5 @@
       }
     m.instance(patch, true);
   }
-  S.HomeAvatar = Object.freeze({ hand, handle, head, shirt, sleeve, trousers });
+  S.HomeAvatar = Object.freeze({ hand, handle, head, shirt, sleeve, trousers, pull });
 })(globalThis);

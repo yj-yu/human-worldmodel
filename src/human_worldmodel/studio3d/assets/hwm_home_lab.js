@@ -1296,6 +1296,7 @@
             air: shown.air,
             opening: pendingOpening ?? $('opening')?.valueAsNumber ?? shown.opening,
             adjustWindow: !!$('opening'),
+            previewPull: open === 'window' && $('opening')?.valueAsNumber !== shown.opening,
             lights: $('lights')?.value || roomDraft?.lights || lights,
             sky: $('settings')?.elements.namedItem('hm-sky')?.value || roomDraft?.sky || sky,
             at: shown.at,

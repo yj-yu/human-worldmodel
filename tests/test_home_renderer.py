@@ -31,7 +31,8 @@ def test_home_renderer_matches_forward_and_restores_still():
     if results is None:
         pytest.skip("Software WebGL 2 and EXT_color_buffer_float required")
     print(results)
-    assert len(results) >= 13
+    assert {"closed", "ajar", "open", "grasp", "handover", "reach"} <= results.keys()
+    assert len(results) >= 19
     assert results["still"]["changed"] == 0
     for name, sample in results.items():
         assert sample["lit"] > 0.01 * sample["count"], name

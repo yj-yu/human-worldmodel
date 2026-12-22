@@ -1397,6 +1397,79 @@ def test_weather_only_changes_light_and_restores_the_same_indoor_history():
     """)
 
 
+def test_window_motion_hands_over_the_handle_without_stretching_or_popping():
+    run("""
+    for(const m of ['mesh','avatar','player','actor','reach','kitchen','cup','tray'])require('./hwm_home_'+m);
+    const {HomeMesh:B,HomeReach:R,HomeActor:A,HomePlayer:P,HomeAvatar:V}=HWMStudio;
+    const s={...P.initial(),p:at('window'),heading:0,plan:true,coarse:true};
+    const {origin,travel,track,y,pull}=M.sash;
+    const dt=1/40, span=R.duration(0,100);
+    const length=(a,b)=>Math.hypot(...B.sub(a,b));
+    let prev,prior=0,both=0,n=0;
+    const soles=A.soles(A.floorPose(s));
+    for(let j=0;j<=Math.ceil(span/dt);j++){
+      const t=j*dt,reach=R.frame(0,100,t);
+      assert(reach.opening>=prior&&reach.opening<=100);
+      const moving=reach.opening>prior;
+      prior=reach.opening;
+      const reverse=R.frame(100,0,span-t);
+      assert(Math.abs(reverse.opening-prior)<1e-8);
+      const occ=new Float32Array(96);
+      const next={...s,reach,occlusion:occ};
+      assert.deepEqual(A.soles(A.floorPose(next)),soles);
+      const parts=A.build(next);
+      assert.equal(parts.filter(p=>p.m===B.Mat.sleeve).length,2);
+      let held=0;
+      const wrists=[];
+      for(const k of [-1,1]){
+        const i=(k===1?7:6)*8;
+        const shoulder=Array.from(occ.slice(i,i+3)),elbow=Array.from(occ.slice(i+4,i+7));
+        const wrist=Array.from(occ.slice(i+20,i+23));
+        assert(Math.abs(length(shoulder,elbow)-.28)<1e-6);
+        assert(Math.abs(length(elbow,wrist)-.261)<1e-6);
+        wrists.push(elbow,wrist);
+        // A closed palm has a fixed radial offset independent of viewing angle.
+        const handle=[origin+travel*prior/100,y-k*.05,track+pull];
+        if(Math.abs(length(wrist,handle)-Math.hypot(...R.wrist))<1e-6)held++;
+      }
+      if(moving)assert(held>=1);
+      if(held===2)both++;
+      if(prev)wrists.forEach((q,i)=>assert(length(q,prev[i])<dt*2.5));
+      prev=wrists;n++;
+    }
+    assert.equal(prior,100);assert(both>0&&n>100);
+    // Check the actual mesh in torso coordinates across the full track,
+    // including approach, finger curl and the two overlapping grips.
+    const spot=at('window');
+    let fingers=0;
+    for(const n of [0,19,36,42,50,55,59,68,83,100])for(const side of [-1,1])
+    for(let j=1;j<=24;j++){
+      const p=R.pose(n,j/24);
+      const q=B.apply([.168*side,.45,0],B.basis(0,p.bend,-p.lean));
+      const shoulder=B.add([0,.99686,0],q);
+      const dx=side*.231;
+      const upper=Math.sqrt(.28**2-(dx-shoulder[0])**2);
+      const rest=[dx,shoulder[1]-upper*Math.cos(.15)-.261*Math.cos(.449),
+                     shoulder[2]+upper*Math.sin(.15)-.261*Math.sin(.449)];
+      const grip=R.arm(p,shoulder,rest,side);
+      if(!grip)continue;
+      const m=B.create();V.pull(m,side,grip);
+      let gap=1;
+      for(const {points:v} of m.patches)for(let i=0;i<v.length;i+=6){
+        const dx=v[i]+spot[0]-origin-travel*n/100,dy=v[i+1]-y,dz=v[i+2]+spot[1]-track-pull;
+        assert(dz>-.117);
+        if(Math.abs(dx)<.022&&Math.abs(dy)<.183)assert(dz>-.066);
+        if(Math.abs(dy)<.16)gap=Math.min(gap,Math.hypot(dx,dz)-.014);
+        if(dz<0)assert(Math.hypot(Math.abs(dy)-.126,dx,Math.max(0,-dz-.07))>.014);
+        fingers++;
+      }
+      assert(gap>0);
+      if(grip.close===1)assert(gap<.0005);
+    }
+    assert(fingers>300000);
+    """)
+
+
 def test_window_handle_tracks_pointer_rays_across_aspects_zoom_and_oblique_views():
     run("""
     for(const k of ['math','home_mesh','home_player','home_render'])require('./hwm_'+k);
