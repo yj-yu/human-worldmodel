@@ -1,6 +1,6 @@
 # How much of the next chest movement follows a walking cue?
 
-[Plan before reading guided belt data](https://github.com/yj-yu/human-worldmodel/blob/6a7917165afe440e5c69ab9c583a626f837c60e7/tools/evidence/RHYTHM_PHASE_PROTOCOL.md) · [Full results](rhythm_phase_results.json) · [Respiration and ventilation](RHYTHM.md)
+[Plan before reading guided belt data](https://github.com/yj-yu/human-worldmodel/blob/6a7917165afe440e5c69ab9c583a626f837c60e7/tools/evidence/RHYTHM_PHASE_PROTOCOL.md) · [Full results](rhythm_phase_results.json) · [24 s projections and the need for an anchor](RHYTHM_DRIFT.md) · [Respiration and ventilation](RHYTHM.md)
 
 An instructed rate was a strong predictor of mean breathing rate. It did not establish the phase of the next movement of the thorax. We tested a model of this shorter timescale using the guidance and respiratory belt streams. A recent belt history and the cadence already provide much of the information. The current phase of the guidance cue made a small further improvement at two seconds.
 
