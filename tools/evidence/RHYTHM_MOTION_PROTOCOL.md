@@ -1,0 +1,28 @@
+# Do different sensor channels follow the same cue?
+
+## Status
+
+Exploratory secondary analysis on the existing [AGH data](https://doi.org/10.58032/AGH/D5WLM0). We have seen the [24 s forecast](RHYTHM_DRIFT.md) and the other belt evaluations. We know the motion sensors, file headers and sampling intervals. We have not measured the following cross-channel comparisons. Commit this protocol before calculation. These are checks of specificity and sensitivity on a reused cohort. A motion sensor can also carry a respiration component and is an imperfect comparison. This analysis cannot confirm that a belt measures airflow or prove causality.
+
+## Fixed prediction task
+
+Use precisely the [420 sequences](RHYTHM_DRIFT_PROTOCOL.md) and issue-time information of Current, including the no-belt input restriction. Verify the original archives, the starts of the two sample clocks, the six commands per person and the outcome arrays of the prior experiment. Use all 14 people or stop and report a protocol problem. Estimate each clock once at issue and keep the frequency for 24 s. Measure levels on the same right-closed trailing 100 ms bins and directions on the same 48 successive half-second differences. Scale levels with their own mean and population SD on the 300 bins up to and including issue. Treat a tie on either side as half. Require finite values and positive SD. Stop if this fails.
+
+Outcomes are the chest belt, trunk angular velocity X and four chest acceleration signals (X, Y, Z, and the Euclidean norm computed **before** binning). Use 10 angular velocity or 40 chest samples per bin. Use each original sign. Fitting can recover an opposite sign. Do not pick a sensor or phase offset by test performance.
+
+Project the same unit cue through all 49 endpoints by rotating at current step frequency divided by assigned steps per breath. Build four predictors from the change in the real and imaginary coordinates over each half-second and their interactions with (cue Hz − 0.35)/0.2. Fit the identical linear readout to each standardized outcome change by ridge least squares with no intercept. Use the mean squared error averaged equally over participants, walking bouts, sequences and increments in that order, plus 0.001 times the sum of squared coefficients. Refit for each held-out person and assignment, excluding *both* that person and that assignment entirely, as before. Report each outcome's agreement and absolute error, including zero-change error as a reference.
+
+**Primary descriptive contrast.** Per person subtract the highest agreement among their five motion channels from the belt agreement. The maximum is taken after testing, separately per person, only to give a deliberately stringent reference for this contrast. Do not deploy a selected readout. Report all five individual channel comparisons. Measure whether the cue predicts the belt direction better than motion under a common model class. This is not an estimate of the fraction of belt signal explained by artifact.
+
+## Motion adjustment
+
+As a stress test, attempt to remove simultaneous linear motion from the *outcome*. For each bout, take the 550 trailing 100 ms bins ending at 60.1 through 115.0 s. For each of the five binned motion signals use lags 0, 0.1, 0.2, 0.3 and 0.4 s. Standardize those 25 columns and belt level using the moments of these 550 rows only. Fit a linear mapping to standardized belt level in this early portion of the same bout with mean loss and ridge 0.1, no intercept. From 120 s to 240 s score the **unchanged** held-out cue predictions above and the previously reported Current predictions on the sign of the residual change after subtracting the mapping. This procedure uses measured future motion only in defining the target. It is not a new predictor. Report raw and adjusted direction agreement, difference, and mean within-sequence ratio of residual to unadjusted SD of the 48 changes. Also show the same results with the gyroscope only. Neither adjusted outcome is assumed to be cleaner. The regression may remove genuine respiratory motion or leave unmeasured interference.
+
+## Additional checks
+
+- Separately score delayed or advanced belt samples by 100 and 250 ms (±40 and ±100 raw samples). Change only the outcome sample instants. Keep the original issue times, readout, and measurement window length. Use the common support of all five offsets. If the files end too early, omit the last half-second change from **all** synchronized and shifted comparisons, and say so. Show agreement versus zero offset with no alignment optimization. Small timestamp errors can matter.
+- Describe the three comparisons of primary contrast, residual direction using all motion with the prior Current predictor, and Current at zero offset separately by assignment. No selection among them.
+- Average within sequences, bouts and participants. Use [the existing 10,000 paired participant bootstrap](rhythm_study.py) and show leave-one-participant ranges with fitted models held fixed. No independent-sample treatment of the 20,160 increments, no adjustment for multiple comparisons, no confirmatory claims.
+- Check that changing later motion cannot alter the issue-time forecast, that the adjustment coefficients are unchanged when varying post-115 s samples, that the binners match explicit indexing, that orthogonal signs and deliberately mixed signals behave as expected and that the original 24 s score is recovered. Release group summaries only.
+
+**Data credit.** Ludwin Molina Arias, Patryk Ciężarek, Magdalena Smoleń, Anna Broniec-Wójcik, Joanna Zyznawska. [AGH University of Krakow, RODBUK v1, 2026](https://doi.org/10.58032/AGH/D5WLM0), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
