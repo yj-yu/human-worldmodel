@@ -66,6 +66,14 @@ vec3 sky(vec3 d){
 }
 float hash(vec2 x){vec3 p=fract(vec3(x.xyx)*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
 `;
+  const copy = `#version 300 es
+precision highp float;
+uniform sampler2D uFrame;
+out vec4 colour;
+void main(){
+ colour=texelFetch(uFrame,ivec2(gl_FragCoord.xy),0);
+}
+`;
   const sky = `#version 300 es
 precision highp float;
 in vec3 ray;
@@ -280,5 +288,5 @@ void main(){
  colour=vec4(c*film()+(hash(gl_FragCoord.xy)-.5)*.004,1.);
 }
 `;
-  S.HomeMaterials = Object.freeze({ vs, fs, sky, background, depthVS, depthFS });
+  S.HomeMaterials = Object.freeze({ vs, fs, sky, copy, background, depthVS, depthFS });
 })(globalThis);

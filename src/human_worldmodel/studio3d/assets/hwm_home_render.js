@@ -76,30 +76,43 @@
     const eye = [x * 2 - view.eye[0], view.eye[1], view.eye[2]];
     return { eye, vp, inv: Mat4.invert(vp) };
   }
-  function mirrorPlane(view, w, h) {
+  function mirrorRegion(view, w, h) {
     const [x, , z] = view.eye;
     const bath = x > 1.9 && z > 0.78;
-    if (!bath && x > 1.76) return 0;
+    if (!bath && x > 1.76) return null;
     const [plane, cy, cz, r, s] = bath ? [4.8925, 1.661, 2.929, 0.447, 0.499] : [1.78, 1.6, 1.26, 0.354, 0.354];
-    if (x > plane - 0.08) return 0;
+    if (x > plane - 0.08) return null;
     const corners = [
       [-1, -1],
       [-1, 1],
       [1, 1],
       [1, -1],
     ].map(([i, j]) => view.project([plane, cy + i * r, cz + j * s]));
-    if (!corners.some(Boolean)) return 0;
-    // The near plane may cut through a corner. Keep the reflection for a
-    // partially clipped pane instead of blinking at the edge of the image.
-    if (
-      corners.every(Boolean) &&
-      (corners.every(([u]) => u < 0) ||
-        corners.every(([u]) => u > w) ||
-        corners.every(([, v]) => v < 0) ||
-        corners.every(([, v]) => v > h))
-    )
-      return 0;
-    return plane;
+    if (!corners.some(Boolean)) return null;
+    if (!corners.every(Boolean)) return { plane, region: [0, 0, 1, 1] };
+    const u = corners.map(([x]) => x / w),
+      v = corners.map(([, y]) => 1 - y / h);
+    const l = Math.max(0, Math.min(...u)),
+      b = Math.max(0, Math.min(...v));
+    const rgt = Math.min(1, Math.max(...u)),
+      top = Math.min(1, Math.max(...v));
+    if (rgt <= l || top <= b) return null;
+    return { plane, region: [l, b, rgt, top] };
+  }
+  function mirrorPlane(view, w, h) {
+    return mirrorRegion(view, w, h)?.plane ?? 0;
+  }
+  function mirrorRect(region, w, h) {
+    // Enlarge the projected bounds by two reflected pixels for filtering
+    // and the rounded mirror rim. Do not shade or submit the far corners.
+    const x = Math.max(0, Math.floor(w * region[0]) - 2),
+      y = Math.max(0, Math.floor(h * region[1]) - 2);
+    const endX = Math.min(w, Math.ceil(w * region[2]) + 2),
+      endY = Math.min(h, Math.ceil(h * region[3]) + 2);
+    return {
+      scissor: [x, y, endX - x, endY - y],
+      frame: [(2 * x) / w - 1, (2 * y) / h - 1, (2 * endX) / w - 1, (2 * endY) / h - 1],
+    };
   }
   function create(canvas, wake) {
     const gl = canvas.getContext('webgl2', {
@@ -165,8 +178,13 @@
           gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, mode);
           count = indices.length;
         },
-        draw() {
+        draw(indices) {
           gl.bindVertexArray(vao);
+          if (indices) {
+            if (!indices.length) return;
+            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STREAM_DRAW);
+            count = indices.length;
+          }
           gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
         },
       };
@@ -194,6 +212,9 @@
     const geometry = M.arrays(patches, light.size),
       triangles = geometry.indices.length / 3;
     staticBatch.upload(geometry);
+    // On hardware a single immutable batch is cheaper than a CPU copy.
+    const visibility = software ? S.HomeVisibility.create(patches, geometry) : null;
+    let submitted = 0;
     texture(0, false);
     const random = M.create(66821).random;
     const tex = Uint8Array.from({ length: 65536 }, () => Math.floor(random() * 256));
@@ -234,33 +255,51 @@
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, screen);
       gl.generateMipmap(gl.TEXTURE_2D);
     }
-    const glass = texture(3, true);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    const framebuffer = gl.createFramebuffer(),
-      depth = gl.createRenderbuffer();
-    release.push(() => {
-      gl.deleteFramebuffer(framebuffer);
-      gl.deleteRenderbuffer(depth);
-    });
-    let oldWidth = 0,
-      oldHeight = 0,
-      mirrorWorks = true;
-    function beginMirror(w, h) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-      if (w === oldWidth && h === oldHeight) return true;
-      gl.activeTexture(gl.TEXTURE3);
-      gl.bindTexture(gl.TEXTURE_2D, glass);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, glass, 0);
-      gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
-      gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
-      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
-      oldWidth = w;
-      oldHeight = h;
-      mirrorWorks = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
-      return mirrorWorks;
+    // Mirrors and software motion use single-sample offscreen buffers.
+    // Keep the full-resolution default framebuffer multisampled at rest.
+    function target(unit) {
+      const tex = texture(unit, true);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      const framebuffer = gl.createFramebuffer(),
+        depth = gl.createRenderbuffer();
+      release.push(() => {
+        gl.deleteFramebuffer(framebuffer);
+        gl.deleteRenderbuffer(depth);
+      });
+      let oldWidth = 0,
+        oldHeight = 0,
+        available = true;
+      return (w, h) => {
+        if (!available) return false;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+        if (w === oldWidth && h === oldHeight) return true;
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+        oldWidth = w;
+        oldHeight = h;
+        available = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+        if (!available) gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        return available;
+      };
+    }
+    const beginMirror = target(3);
+    const motion = software && gl.getParameter(gl.SAMPLES) > 1 ? target(5) : null;
+    const copy = motion ? program(src.background, src.copy) : null;
+    function displayMotion() {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(copy.p);
+      gl.uniform1i(copy.u.uFrame, 5);
+      gl.bindVertexArray(null);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.enable(gl.DEPTH_TEST);
     }
     let previous = null,
       lastData = null,
@@ -341,6 +380,7 @@
         ready,
         minute,
         lights,
+        moving,
         plan,
         view.body,
         ...p,
@@ -369,7 +409,7 @@
       const { center, angle, contact } = S.HomeActor.floorPose(full);
       const lightVP = sunView(center);
       cast(full, center, lightVP);
-      function pass(lens, shape, x, y, plane) {
+      function pass(lens, shape, x, y, plane, frame) {
         gl.viewport(0, 0, x, y);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         function bind({ p: prog, u }) {
@@ -396,7 +436,9 @@
         gl.uniform1f(u.uShadow, shadows ? 1 : 0);
         gl.uniformMatrix4fv(u.uSunVP, false, lightVP);
         gl.uniform4fv(u.uUse, highlight || [0, 0, 0, 0]);
-        staticBatch.draw();
+        const indices = visibility?.choose(lens, plan, moving, Math.max(0, -plane), frame);
+        submitted += indices ? indices.length / 3 : triangles;
+        staticBatch.draw(indices);
         if (!cycling) restCranks.draw();
         if (plan || view.body || plane < 0) actor.draw();
         else if (scene.action) {
@@ -412,25 +454,44 @@
         gl.bindVertexArray(null);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
-      let plane = mirrorWorks && !plan ? mirrorPlane(view, w, h) : 0;
+      submitted = 0;
+      const pane = !plan ? mirrorRegion(view, w, h) : null;
+      let plane = pane?.plane ?? 0;
       if (plane) {
         const down = Math.min(0.64, Math.sqrt((moving && software ? 46500 : 400000) / (width * height)));
         const mw = Math.max(1, Math.round(width * down)),
           mh = Math.max(1, Math.round(height * down));
         if (beginMirror(mw, mh)) {
-          pass(reflectView(view, plane), moving ? fast : room, mw, mh, -plane);
+          const { scissor, frame } = mirrorRect(pane.region, mw, mh);
+          gl.enable(gl.SCISSOR_TEST);
+          gl.scissor(...scissor);
+          pass(reflectView(view, plane), moving ? fast : room, mw, mh, -plane, frame);
+          gl.disable(gl.SCISSOR_TEST);
           reflections++;
         } else plane = 0;
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       }
-      pass(view, software && moving ? fast : room, width, height, plane);
+      const quick = software && moving;
+      const offscreen = quick && motion?.(width, height);
+      pass(view, quick ? fast : room, width, height, plane);
+      if (offscreen) displayMotion();
       frames++;
     }
     return {
       render,
       rig,
       software,
-      info: () => ({ ready, frames, shadows, uploads, reflections, triangles, software, code: spec.code }),
+      info: () => ({
+        ready,
+        frames,
+        shadows,
+        uploads,
+        reflections,
+        triangles,
+        submitted,
+        software,
+        code: spec.code,
+      }),
       dispose() {
         live = false;
         for (const f of release) f();
@@ -438,5 +499,14 @@
       },
     };
   }
-  S.HomeRender = Object.freeze({ create, camera, lighting, reflectView, mirrorPlane, sunView });
+  S.HomeRender = Object.freeze({
+    create,
+    camera,
+    lighting,
+    reflectView,
+    mirrorPlane,
+    mirrorRegion,
+    mirrorRect,
+    sunView,
+  });
 })(globalThis);

@@ -703,3 +703,48 @@ def test_start_later_than_waking_affects_pressure_and_sleep_history_only():
     assert.throws(()=>D.makeEvent("meal",0,{awake:10}),/wakeTime/);
     """
     )
+
+
+def test_software_draw_lists_keep_doorways_and_match_profile_seams():
+    run("""
+    for(const k of ["math","home_mesh","home_player","home_room","home_render","home_visibility"])require("./hwm_"+k);
+    const {HomeRender:R,HomeMesh:Mesh,HomeVisibility:V,HomeRoom:Room,HomePlayer:P}=HWMStudio;
+    const eye=[.6,1.51,-1.4],wall=M.walls;
+    assert.equal(V.hidden([2.6,.2,-2.1,3.3,.99,-1.4],eye,wall),true);
+    assert.equal(V.hidden([2.6,.2,-.1,3.3,1.4,.32],[.6,1.51,.1],wall),false);
+    assert.equal(V.hidden([1.8,.2,-2.1,2.1,.99,-1.4],eye,wall),false);
+    assert.equal(V.hidden([2.6,.2,-2.1,3.3,.99,.3],[0,1.51,.1],wall),false);
+    // A doorway or even a small part of a patch poking through must be kept.
+    const view=R.camera(970,661,{p:[.31,1.28],yaw:Math.PI/2,pitch:.01});
+    const pane=R.mirrorRegion(view,970,661);
+    const {scissor,frame}=R.mirrorRect(pane.region,341,232);
+    assert(scissor[2]<341&&scissor[3]<232);
+    assert(frame.every((x,i)=>i<2?x<=2*pane.region[i]-1:x>=2*pane.region[i]-1));
+    assert.deepEqual(R.mirrorRect([0,0,1,1],313,168).scissor,[0,0,313,168]);
+    const c=V.planes(view.vp);
+    assert(V.outside([-2,0,.58,-1,1.5,1.42],c));
+    assert(!V.outside([1.2,0,.58,1.4,1.5,1.42],c));
+    const p=Room.build();
+    Mesh.layout(p);
+    const g=Mesh.arrays(p),v=V.create(p,g),first=R.camera(1440,900,P.initial());
+    const detail=v.choose(first).slice(),quick=v.choose(first,false,true).slice();
+    assert(quick.length>0&&quick.length<detail.length&&detail.length<g.indices.length);
+    for (const lens of [first,view,R.reflectView(view,pane.plane)]){
+      for (const level of [false,true]){
+        const a=v.choose(lens,false,level);
+        assert(a.length%3===0&&a.every(i=>i<g.vertices.length/13));
+      }
+    }
+    assert.deepEqual(v.choose(first),detail);
+    // Rounded box neighbours meet at the identical vertices even in motion.
+    const m=Mesh.create();
+    m.box(1.6,1.58,1.26,.4,.28,.39,0xffffff,0,.042,4);
+    const b=Mesh.arrays(m.patches),draft=V.create(m.patches,b).choose(view,false,true);
+    const vertices=new Map();
+    for(const i of new Set(draft)){
+      const id=b.vertices.slice(i*13,i*13+3).join(",");
+      vertices.set(id,(vertices.get(id)||0)+1);
+    }
+    assert.equal(draft.length,6*6*3*3);
+    assert.deepEqual(Array.from(vertices.values()).sort().reduce((a,n)=>(a[n]++,a),[0,0,0,0]),[0,24,24,8]);
+    """)

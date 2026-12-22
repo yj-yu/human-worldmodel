@@ -112,6 +112,8 @@
             const normal = unit(sub(q, t));
             return [add(add(o, t), scale(normal, radius)), normal];
           });
+          if (radius) patches.at(-1).rounded = segments;
+          else patches.at(-1).solid = true;
         }
     }
     // A profile runs from the lower axis, around the outside and back
@@ -131,6 +133,7 @@
           r < 0.00001 ? [0, Math.sign(-dr), 0] : unit([dy * c, -dr, (dy * s) / aspect]),
         ];
       });
+      patches.at(-1).spin = true;
     }
     function ball(x, y, z, rx, ry, rz, col, m = 0, n = 16) {
       patch(n, Math.ceil(n * 0.625), pi * 2 * Math.max(rx, rz), pi * ry, col, m, (u, v) => {
@@ -141,6 +144,7 @@
           t = Math.sin(b);
         return [[x + rx * c, y + ry * t, z + rz * s], unit([c / rx, t / ry, s / rz])];
       });
+      patches.at(-1).spin = true;
     }
     function rod(a, b, r, col, m = 0, n = 10, r2 = r, cap = true) {
       const diff = sub(b, a),
@@ -153,15 +157,18 @@
         const q = normal(u);
         return [add(v ? b : a, scale(q, v ? r2 : r)), unit(add(q, scale(axis, (r - r2) / l)))];
       });
+      patches.at(-1).spin = true;
       if (cap)
         for (const [p, size, dir] of [
           [a, r, -1],
           [b, r2, 1],
-        ])
+        ]) {
           patch(n, 1, size * 2 * pi, size, col, m, (u, v) => [
             v ? add(p, scale(normal(u), size)) : p,
             scale(axis, dir),
           ]);
+          patches.at(-1).spin = true;
+        }
     }
     function post(x, y, z, r, h, c, m = 0, n = 18, r2 = r) {
       rod([x, y, z], [x, y + h, z], r, c, m, n, r2);
@@ -179,6 +186,7 @@
           [t * c, q, t * s],
         ];
       });
+      patches.at(-1).spin = true;
     }
     return { patches, random, patch, group, part, box, rod, post, arc, ball, lathe };
   }
