@@ -65,6 +65,7 @@
          ${btn('va-gastric', t('전신 A의 위와 소화', 'Body A stomach and digestion'), icon('stomach', 15) + t('전신 A의 위와 소화', 'Body A stomach and digestion') + icon('more', 15), 'va-link')}
        </div>
        <p>${t('B는 선택한 분부터 소장 전체의 속도 상수만 바꾸는 가정입니다. 전신에는 A가 남습니다. 두 경로 모두 진단이나 투약에 사용할 수 없습니다.', 'B changes the intestinal rate constant from the selected minute. The body keeps A. Both paths are simulations unsuitable for diagnosis or dosing.')}</p>
+       ${btn('liquid-lab', t('포도당 음료로 위와 소장의 속도 구분하기', 'Can a glucose drink distinguish the rates?'), icon('stomach', 15) + t('위와 소장 학습', 'Fit liquid rates') + icon('more', 15), 'va-link')}
        ${btn('va-csv', t('전체 일정의 분 단위 비교 저장', 'Export minute-by-minute comparison'), t('전체 일정 A와 B 내려받기 · CSV', 'Export full timeline A and B · CSV'), 'va-link')}
       </div>
       <div id="va-shape" hidden>${dimensions(t)}</div>

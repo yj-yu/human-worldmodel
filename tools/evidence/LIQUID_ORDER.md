@@ -1,6 +1,6 @@
 # Can a second glucose load tell serial stages apart?
 
-[Analysis plan, c45b91f](LIQUID_ORDER_PLAN.md) · [Solver](../../src/human_worldmodel/learning/liquid.py) · [Aggregate results](liquid_order_results.json) · [Earlier comparison](README.md#liquid-carbohydrate-protocol)
+[Interactive comparison](https://yj-yu.github.io/human-worldmodel/#world/liquid-order) · [Korean walkthrough](../../docs/66-order.md) · [Analysis plan, c45b91f](LIQUID_ORDER_PLAN.md) · [Solver](../../src/human_worldmodel/learning/liquid.py) · [Aggregate results](liquid_order_results.json) · [Earlier comparison](README.md#liquid-carbohydrate-protocol)
 
 **In the primary cohort, choosing the order from one person's second visit reduced the absolute error on a different load by 0.04 mg/dL compared with averaging both forecasts. Six people improved and six worsened.** Choosing one order from other people's visits gave a lower average error in both cohorts. We would keep both possibilities visible. These data provide little reason to assign a slow organ to a person.
 
@@ -90,6 +90,7 @@ curl -fsSL https://pmc-oa-opendata.s3.amazonaws.com/PMC4778796.1/PMC4778796.1.xm
 curl -fsSL https://ndownloader.figshare.com/files/4421557 -o "$work/gas-f1.pdf"
 PYTHONPATH=.:src:tools/evidence python tools/evidence/liquid_order_study.py "$work" --check
 PYTHONPATH=src python tools/evidence/liquid_order_plot.py --check
+python tools/evidence/liquid_assets.py --check
 python -m pytest -q tests/test_liquid.py
 ```
 

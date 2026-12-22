@@ -821,6 +821,10 @@
         show(k, t('식후 센서 예측', 'Post-meal sensor forecast'), S.SensorLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-sensor-dialog');
         studyViewer = S.SensorLab.create(dialog, st, meal != null ? { event: Number(meal) } : data || {});
+      } else if (k === 'liquid-lab') {
+        show(k, t('위와 소장 · 속도 학습', 'Stomach and intestine · Fit rates'), S.LiquidLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'w-liquid-dialog');
+        studyViewer = S.LiquidLab.create(dialog, l, data || {});
       } else if (k === 'absorption-lab') {
         const opts =
           active === 'pathway-lab'
@@ -1019,6 +1023,8 @@
 
     function command(k) {
       if (k === 'dismiss') close();
+      else if (active === 'liquid-lab' && k === 'liquid-csv')
+        save(studyViewer.records(), 'simulated-liquid-order.csv');
       else if (active === 'absorption-lab' && k === 'va-csv')
         save(studyViewer.records(), 'simulated-intestinal-uptake.csv');
       else if (active === 'absorption-lab' && k === 'va-path')

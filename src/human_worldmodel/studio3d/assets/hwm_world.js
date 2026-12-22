@@ -92,6 +92,10 @@
         '식사 조건을 확인하세요. 예시 · 식사 비교 초코파이 2개 vs 바나나 1개',
         'Check the two schedules. Try “Compare meals 50g carbs vs 30g carbs”.',
       ),
+      liquid: t(
+        '이 실험에는 포도당 음료만 입력하세요. 음식이나 운동은 앞의 ‘위와 소장 학습’을 지우면 전신에서 실행됩니다.',
+        'Use only glucose drinks here. Remove “Liquid order” to simulate meals or exercise in the whole-body view.',
+      ),
       drinkUpdate: t(
         '0분부터 mg/dL로 입력하세요. 예시 · 혈당 관측 갱신 0분 95, 27분 151, 64분 122',
         'Give readings from minute 0 in mg/dL. Try “update glucose forecast baseline 95, 27 min 151, 64 min 122”.',
@@ -1487,6 +1491,7 @@
             'lung-lab',
             'gastric-lab',
             'absorption-lab',
+            'liquid-lab',
             'sleep-lab',
             'gait-lab',
             'run-lab',
@@ -2605,6 +2610,7 @@
       ['#world/forecast', ['rollout-lab']],
       ['#world/pathway', ['pathway-lab']],
       ['#world/absorption', ['absorption-lab']],
+      ['#world/liquid-order', ['liquid-lab']],
       ['#world/specimen', ['pathway-lab', { trace: true }]],
       ['#world/language', ['model']],
     ]);

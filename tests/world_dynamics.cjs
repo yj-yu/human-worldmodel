@@ -2619,3 +2619,72 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
   }
   assert.throws(() => D.liquidTransport({ ...run, person: { renal: D.kidney() } }, 0.04, 0.06), /renal/);
 }
+
+// Liquid parameter fitting is confined to its own empty-stores visit.
+// Unseen, irregular future periods must use the same rate pair.
+{
+  require('../src/human_worldmodel/studio3d/assets/hwm_liquid_data.js');
+  require('../src/human_worldmodel/studio3d/assets/hwm_liquid.js');
+  const { Liquid: L, LiquidData: data } = globalThis.HWMStudio;
+  assert.equal(parse('위와 소장 학습').view, 'liquid-lab');
+  for (const word of [
+    '위와 소장 학습 포도당 음료 32g을 12분 동안 마시고 20분 뒤 포도당 음료 10g 3분 동안 마시기',
+    'Liquid order 32 g glucose drink over 12 min, 20 min later 10 g glucose drink over 3 min',
+  ]) {
+    const x = parse(word);
+    assert.ok(x.ok && x.keep);
+    assert.deepEqual(x.events, []);
+    assert.deepEqual(x.panel.drinks.map((r) => [r.at, r.amount, r.duration]), [[0, 32, 12], [32, 10, 3]]);
+  }
+  for (const word of [
+    '초코파이 한상자', '포도당 음료 10g 마시고 걷기', '물 250ml', '포도당 음료 361g', '포도당 음료 12g 마시고 소변',
+  ]) assert.equal(parse('위와 소장 학습 ' + word).ok, false);
+  for (const g of ['first', 'second']) {
+    const d = data[g];
+    const solve = L.targets(g);
+    const curves = L.grid.map((_, k) => solve(k));
+    assert.equal(curves.length, 96 + 171);
+    const fit = L.fit(curves, d.glucose[10].change);
+    assert.equal(fit.fixed.q, d.scale);
+    assert.equal(fit.free.a, 0.1);
+    assert.equal(fit.free.b, 0.1);
+    const cells = L.cells(fit);
+    for (let i = 0; i < 18; i++) {
+      for (let j = 0; j < 18; j++) {
+        assert.equal(cells[i][j].rmse, cells[j][i].rmse);
+        assert.ok(cells[i][j].rmse >= fit.free.rmse - 1e-9);
+      }
+    }
+    const y = d.glucose[25].change;
+    assert.equal(L.choose(g, fit.free, y).order, 'tie');
+    assert.equal(L.choose(g, fit.fixed, y).order, g === 'first' ? 'F' : 'S');
+    assert.equal(L.fit(curves, curves[43]).fixed.q, 0.73);
+    const x = L.visit(g, L.schedule(75), 4, fit.fixed);
+    assert.equal(L.observed(x, 'glucose').visits, 12);
+    assert.equal(L.observed(x, 'stomach'), null);
+    const equal = L.forecast(x, 'tie', 'glucose');
+    const f = L.forecast(x, 'F', 'glucose');
+    const s = L.forecast(x, 'S', 'glucose');
+    for (let m = 0; m <= x.n; m++) eq(equal[m], (f[m] + s[m]) / 2);
+    assert.ok(L.gap(x, 'glucose') > 4);
+    const schedule = [{ at: 3, duration: 7, amount: 12.5 }];
+    const first = L.visit(g, schedule, 2.3, fit.fixed);
+    const next = L.visit(g, [...schedule, { at: 54, duration: 11, amount: 4 }], 2.3, fit.fixed);
+    assert.equal(L.observed(next, 'glucose'), null);
+    for (const i of [0, 1]) {
+      for (const key of ['stomach', 'intestine', 'glucose', 'insulin']) {
+        assert.deepEqual(next.arms[i][key].slice(0, 55), first.arms[i][key].slice(0, 55));
+      }
+      assert.notEqual(next.arms[i].glucose[66], first.arms[i].glucose[66]);
+    }
+    for (const bad of [null, '', [], [10], Array(7), [true, ...y.slice(1)], [...y.slice(1), NaN]]) {
+      assert.throws(() => L.fit(curves, bad), /measurements/);
+      assert.throws(() => L.choose(g, fit.fixed, bad), /measurements/);
+    }
+    assert.throws(() => L.records(x, '=bad'), /forecast/);
+  }
+  assert.throws(() => L.check([]), /schedule/);
+  assert.throws(() => L.check([{ at: 0, duration: 0, amount: 10 }]), /schedule/);
+  assert.throws(() => L.check([...L.schedule(320), { at: 10, duration: 5, amount: 53 }]), /amount/);
+  assert.throws(() => L.check([...L.schedule(10), { at: 1, duration: 5, amount: 4 }]), /overlap/);
+}

@@ -8698,3 +8698,107 @@ def test_intestinal_perturbation_and_villus_share_one_clock_without_changing_bod
     assert page.locator("#va-meal option").count() == 3
     page.keyboard.press("Escape")
     assert page.evaluate("location.hash") == "#world"
+
+
+def test_liquid_assignment_training_preserves_the_current_body(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/liquid-order", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_function(
+        "Number(document.querySelector('#lo-geometry')?.dataset.triangles)>0"
+    )
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def tap(k, group="lo"):
+        page.locator(f'#w-dialog [data-{group}="{k}"]:visible').first.click()
+
+    def text(k):
+        return page.inner_text("#lo-" + k)
+
+    def edit(k, v):
+        page.fill("#lo-num-" + k, str(v))
+        page.press("#lo-num-" + k, "Tab")
+
+    assert text("g-F") == "2.56 g" and text("g-S") == "3.50 g"
+    assert "0.0 mg" in text("gap")
+    tap("load-75")
+    assert "7.6 mg" in text("gap")
+    edit("duration", 120)
+    assert "0.0 mg" in text("gap")
+    tap("add")
+    assert page.input_value("#lo-num-delay") == "135"
+    edit("delay", 0)
+    assert page.is_visible("#lo-error")
+    tap("round")
+    tap("tab-fit")
+    page.wait_for_selector("#lo-heat svg")
+    assert "6.333" in text("fit-info")
+    for minute, value in zip(
+        [15, 30, 45, 60, 90, 120, 180], [2, 4, 8, 15, 11, 4, 1], strict=True
+    ):
+        page.fill("#lo-y10-" + str(minute), str(value))
+    tap("fit-10")
+    assert "0.32" in text("fit-info") and "2.590" in text("fit-info")
+    assert page.locator("#lo-plot .pf-isolated").count() == 2
+    tap("reset-10")
+    tap("free")
+    tap("fit-25")
+    assert "9.741" in text("ready-25")
+    tap("fixed")
+    tap("fit-25")
+    assert "8.644" in text("ready-25")
+    tap("tab-plan")
+    tap("load-75")
+    page.fill("#lo-clock", "30")
+    assert "72.5" in text("selection")
+    with page.expect_download() as saved:
+        tap("liquid-csv", "w")
+    data = list(csv.DictReader(io.StringIO(saved.value.path().read_text())))
+    assert len(data) == 362
+    for f, s in zip(data[::2], data[1::2], strict=True):
+        assert f["selected_order"] == s["selected_order"] == "F"
+        assert (
+            f["selected_glucose_change_mg_dl"]
+            == s["selected_glucose_change_mg_dl"]
+            == f["glucose_change_mg_dl"]
+        )
+        for row in [f, s]:
+            g = lambda key: float(row[key])
+            assert (
+                abs(
+                    g("consumed_g")
+                    - g("gastric_g")
+                    - g("intestinal_g")
+                    - g("uptake_cumulative_g")
+                )
+                < 1e-7
+            )
+    tap("tab-score")
+    assert "−0.038" in text("score")
+    page.select_option("#lo-group", "second")
+    assert "−0.168" in text("score")
+    page.set_viewport_size({"width": 320, "height": 733})
+    page.wait_for_function("document.querySelector('#w-liquid').clientWidth<=320")
+    assert page.evaluate("""()=>{const r=q=>document.querySelector(q).getBoundingClientRect();
+         return r('[data-lo=forward]').right<r('#lo-clock').left&&
+         ['#lo-score','#lo-scroll','#w-liquid','.w-dialog-body'].every(q=>{
+            const e=document.querySelector(q);return e.scrollWidth<=e.clientWidth+1
+         })}""")
+    tap("dismiss", "w")
+    page.wait_for_selector("#w-liquid", state="detached")
+    assert before == page.inner_text("#w-events")
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill(
+        "#w-prompt", "위와 소장 학습 포도당 음료 32g 12분 동안 마시고 4시간 후 인슐린"
+    )
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#lo-stage-S canvas")
+    assert page.input_value("#lo-clock") == "252"
+    assert page.input_value("#lo-metric") == "insulin"
+    assert "32 g" in text("total")
+    assert page.inner_text("#w-events") == before

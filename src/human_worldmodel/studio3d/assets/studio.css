@@ -46257,3 +46257,882 @@ html[lang='ko'] .inspect-actions button {
   }
 }
 /* End viCSS */
+
+/* Liquid order and held-load comparisons */
+#hwm-world #w-dialog.w-liquid-dialog {
+  width: min(1320px, 96vw);
+  height: min(936px, 95dvh);
+  max-height: 95dvh;
+}
+#w-dialog.w-liquid-dialog::backdrop {
+  backdrop-filter: none;
+  background: #030813df;
+}
+#w-liquid {
+  --lo-f: #6ce6d3;
+  --lo-s: #ffaf82;
+  --lo-line: #2d4558;
+  --pf-muted: #afc4d6;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(409px, 1fr);
+  min-height: 0;
+  height: 100%;
+  line-height: 1.5;
+  color: #e0edf6;
+  background: #081420;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#w-liquid :is(h3, p, fieldset, ol) {
+  margin: 0;
+}
+#w-liquid [hidden] {
+  display: none !important;
+}
+#w-liquid h3 {
+  font-size: 17px;
+  line-height: 1.47;
+  letter-spacing: -0.015em;
+}
+#w-liquid :is(p, small, li) {
+  color: var(--pf-muted);
+  font-size: 12.5px;
+}
+#w-liquid p {
+  line-height: 1.62;
+}
+#w-liquid button,
+#w-liquid select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 33px;
+  min-width: 0;
+  padding: 5px 11px;
+  color: #ccdeec;
+  border: 1px solid #365065;
+  border-radius: 8px;
+  background: #112333;
+  font: inherit;
+  line-height: 1.38;
+  cursor: pointer;
+}
+#w-liquid select {
+  display: block;
+  max-width: 100%;
+  padding-right: 6px;
+}
+#w-liquid option {
+  background: #112333;
+}
+#w-liquid button {
+  font-weight: 600;
+}
+#w-liquid :is(button, select):hover:not(:disabled) {
+  background: #1c3949;
+  color: #fff;
+}
+#w-liquid :is(input, button, select, .lo-stage, summary, #lo-heat svg):focus-visible {
+  outline: 2px solid #b9fff4;
+  outline-offset: 2px;
+}
+#w-liquid :is(button, input):disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+#w-liquid button[aria-pressed='true'] {
+  color: #a1f6e3;
+  border-color: #3b837f;
+  background: #104042;
+}
+#w-liquid button.lo-primary,
+#w-liquid [data-lo='play'] {
+  background: #6ce6d3;
+  color: #032b2e;
+  border-color: #6ce6d3;
+}
+#w-liquid button.lo-primary:hover,
+#w-liquid [data-lo='play']:hover {
+  background: #a2ffef;
+  color: #032b2e;
+}
+#w-liquid input[type='range'] {
+  cursor: pointer;
+  display: block;
+  width: 100%;
+  accent-color: var(--lo-f);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  height: 28px;
+}
+.lo-row,
+.lo-toggle,
+.lo-strip,
+.lo-arm-head,
+.lo-time,
+.lo-focus {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.lo-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.lo-toggle {
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid #294051;
+  border-radius: 10px;
+  background: #071523;
+}
+#w-liquid .lo-toggle button {
+  background: transparent;
+  border-color: transparent;
+  min-height: 29px;
+  flex: 1;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+#w-liquid .lo-toggle button[aria-pressed='true'] {
+  color: #a9fff0;
+  border-color: #2d7471;
+  background: #104042;
+}
+#w-liquid .lo-strip button {
+  padding: 5px 8px;
+  min-width: 34px;
+  flex-shrink: 0;
+}
+#w-liquid [data-side='F'] {
+  --lo-arm: var(--lo-f);
+}
+#w-liquid [data-side='S'] {
+  --lo-arm: var(--lo-s);
+}
+.lo-preview {
+  display: grid;
+  grid-template-rows: auto minmax(220px, 1fr) auto auto auto;
+  min-width: 0;
+  min-height: 0;
+  background: linear-gradient(180deg, #102233 0, #081320 65%);
+  border-right: 1px solid var(--lo-line);
+}
+.lo-camera {
+  padding: 11px 16px 8px;
+}
+#w-liquid .lo-camera button:is([data-lo='plus'], [data-lo='minus']) {
+  font-size: 16px;
+  padding: 0 7px;
+}
+.lo-pair {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  isolation: isolate;
+}
+.lo-arm {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  background: radial-gradient(ellipse at 50% 48%, #25415467, transparent 66%);
+}
+.lo-arm + .lo-arm {
+  border-left: 1px solid #34506788;
+}
+.lo-stage {
+  position: absolute;
+  inset: 20px 0 31px;
+  cursor: grab;
+  touch-action: none;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lo-stage:active {
+  cursor: grabbing;
+}
+.lo-stage canvas {
+  display: block;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+}
+.lo-arm-head {
+  position: absolute;
+  top: 4px;
+  left: 16px;
+  z-index: 1;
+  color: var(--lo-arm);
+  font-size: 13px;
+  font-weight: 620;
+  pointer-events: none;
+  text-shadow: 0 1px 3px #020c18;
+}
+.lo-arm-head b {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  color: var(--lo-arm);
+  border: 1px solid currentColor;
+  background: #081424aa;
+  border-radius: 7px;
+}
+.lo-arm-foot {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 3px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #091725df;
+  border-radius: 10px;
+  padding: 6px 4px;
+  pointer-events: none;
+}
+.lo-arm-foot > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 7px;
+  line-height: 1.4;
+}
+.lo-arm-foot > div + div {
+  border-left: 1px solid #39536999;
+}
+.lo-arm-foot span {
+  color: var(--pf-muted);
+  font-size: 12px;
+}
+.lo-arm-foot strong {
+  color: var(--lo-arm);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.lo-caption {
+  padding: 6px 12px;
+  justify-content: center;
+  text-align: center;
+}
+#w-liquid .lo-caption small {
+  font-size: 11px;
+}
+.lo-time {
+  padding: 10px 16px;
+  gap: 14px;
+  border-block: 1px solid var(--lo-line);
+  background: #0d1e2d;
+}
+.lo-time output {
+  font-weight: 700;
+  color: #cbe1ed;
+  flex-shrink: 0;
+  text-align: right;
+  min-width: 62px;
+}
+.lo-charts {
+  padding: 12px 16px 13px;
+  min-width: 0;
+}
+.lo-focus {
+  gap: 15px;
+  font-size: 15px;
+}
+.lo-focus b,
+#lo-rates b {
+  color: var(--lo-arm);
+}
+#w-liquid #lo-metric {
+  width: auto;
+  max-width: 46%;
+  font-weight: 650;
+}
+#lo-plot {
+  touch-action: pan-y;
+}
+#lo-plot .pf-chart {
+  max-height: clamp(145px, 23dvh, 240px);
+  cursor: crosshair;
+}
+#lo-plot .pf-legend {
+  margin: 0 4px;
+  font-weight: 550;
+}
+#lo-plot .pf-legend small {
+  font-size: 11.5px;
+}
+.lo-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: #0a1725;
+}
+.lo-header {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--lo-line);
+  background: #0e2030;
+}
+.lo-header .lo-row {
+  margin-bottom: 10px;
+}
+#w-liquid .lo-header small {
+  font-size: 11.5px;
+}
+#w-liquid #lo-group {
+  font-size: 12px;
+}
+#w-liquid .lo-tabs button {
+  min-height: 33px;
+}
+#lo-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #355568 transparent;
+  scrollbar-width: thin;
+}
+#lo-scroll > div {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.lo-box,
+#w-liquid .lo-readings {
+  border: 1px solid var(--lo-line);
+  border-radius: 12px;
+  background: #0d1f2f;
+  padding: 12px;
+  min-width: 0;
+}
+.lo-box .lo-row:first-child {
+  margin-bottom: 8px;
+}
+.lo-range {
+  display: grid;
+  grid-template-columns: 79px minmax(50px, 1fr) 88px;
+  align-items: center;
+  gap: 7px;
+  min-height: 33px;
+}
+.lo-range span {
+  color: #cfe1ee;
+  font-size: 12px;
+}
+.lo-range output {
+  text-align: right;
+  font-size: 13px;
+  color: #92ecd9;
+  font-weight: 670;
+  white-space: nowrap;
+}
+#lo-track {
+  height: 6px;
+  position: relative;
+  background: #284154;
+  overflow: hidden;
+  margin: 9px 0 11px;
+  border-radius: 4px;
+}
+#lo-track i {
+  height: 100%;
+  position: absolute;
+  background: #acc6da;
+  min-width: 2px;
+}
+#lo-track i.lo-now {
+  background: #70edcf;
+}
+#lo-rates {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  color: #aac0d2;
+  font-size: 12px;
+}
+#lo-status {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 13px;
+  border-left: 3px solid var(--lo-f);
+  background: #102833;
+  border-radius: 0 8px 8px 0;
+}
+#lo-status span {
+  color: #b0c9d9;
+  font-size: 12.5px;
+}
+#lo-status[data-limit='yes'] {
+  border-color: var(--lo-s);
+}
+.lo-actions button {
+  flex: 1;
+}
+#w-liquid .lo-readings {
+  padding-top: 8px;
+}
+#w-liquid .lo-readings legend {
+  padding: 0 4px;
+  color: #dbeaf4;
+  font-weight: 680;
+}
+.lo-readings > div:first-of-type {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 11px;
+}
+.lo-readings label {
+  font-size: 11.5px;
+  color: #a2bdcf;
+}
+#w-liquid .lo-readings input {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  margin-top: 2px;
+  padding: 4px 5px;
+  color: #d9ebf6;
+  border: 1px solid #36546a;
+  background: #081625;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 12px;
+  appearance: textfield;
+}
+#w-liquid .lo-readings input::-webkit-inner-spin-button {
+  appearance: none;
+}
+#w-liquid .lo-readings input:invalid {
+  border-color: var(--lo-s);
+}
+#lo-fit-info,
+.lo-readings [role='status'] {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+  color: #c1d8e7;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+#lo-fit-info b,
+.lo-readings [role='status'] b {
+  color: #96f1df;
+}
+#lo-fit-info strong {
+  color: #ffc290;
+  font-weight: 550;
+}
+#lo-landscape p {
+  margin-top: 9px;
+}
+#lo-heat svg {
+  width: 100%;
+  max-height: 294px;
+  display: block;
+  fill: #bbd2e3;
+  font-family: system-ui, sans-serif;
+  font-size: 10.5px;
+  text-anchor: middle;
+  cursor: crosshair;
+}
+#lo-score ol {
+  padding-left: 20px;
+}
+#lo-score li + li {
+  margin-top: 7px;
+}
+#lo-score ol b {
+  color: #e2ecf5;
+}
+.lo-result {
+  display: grid;
+  gap: 4px;
+  background: #102e37;
+  padding: 14px 16px;
+  border-radius: 12px;
+  color: #c5e2e4;
+}
+.lo-result strong {
+  font-size: 23px;
+  color: var(--lo-f);
+}
+#lo-score table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: #cadde9;
+  text-align: right;
+}
+#lo-score caption {
+  text-align: left;
+  margin-bottom: 9px;
+  font-weight: 680;
+  color: #eef8ff;
+  font-size: 13px;
+}
+#lo-score td,
+#lo-score th {
+  padding: 6px 4px;
+  border-bottom: 1px solid #284156;
+  text-align: right;
+}
+#lo-score th:first-child {
+  text-align: left;
+  font-weight: 550;
+}
+#lo-score thead {
+  color: #9cbacd;
+  background: #102333;
+}
+#lo-score tbody tr:first-child {
+  color: #8beed9;
+}
+#lo-score summary {
+  color: #90e7d4;
+  cursor: pointer;
+}
+#lo-score details p {
+  margin-top: 8px;
+}
+#lo-score code {
+  color: #d2e1ef;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 945px), (max-height: 700px) {
+  #hwm-world #w-dialog.w-liquid-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  #hwm-world .w-liquid-dialog .w-dialog-head {
+    padding: 8px 12px;
+  }
+  #hwm-world .w-liquid-dialog .w-dialog-body {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  #w-liquid {
+    min-height: 695px;
+  }
+}
+@media (max-width: 945px) {
+  #w-liquid {
+    display: block;
+    height: auto;
+    min-height: 0;
+  }
+  .lo-preview {
+    height: clamp(535px, 77dvh, 752px);
+    border-right: none;
+    border-bottom: 1px solid var(--lo-line);
+  }
+  #lo-scroll {
+    overflow: visible;
+  }
+  #w-liquid .lo-header {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    padding: 9px 14px;
+  }
+  #lo-scroll > div {
+    padding: 15px;
+  }
+  .lo-arm-head {
+    left: 12px;
+  }
+  .lo-panel {
+    display: block;
+  }
+}
+@media (max-width: 620px) {
+  .lo-arm-foot {
+    left: 4%;
+    right: 4%;
+    bottom: 0;
+    padding: 4px 0;
+  }
+  .lo-arm-foot > div {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .lo-arm-foot strong {
+    font-size: 13px;
+  }
+  .lo-arm-foot span {
+    font-size: 11px;
+  }
+  .lo-arm-head {
+    font-size: 12px;
+    left: 9px;
+    top: 1px;
+  }
+  .lo-arm-head b {
+    width: 22px;
+    height: 22px;
+  }
+  .lo-time {
+    gap: 10px;
+    padding: 8px 12px;
+  }
+  .lo-time output {
+    min-width: 52px;
+    font-size: 12px;
+  }
+  .lo-camera {
+    padding: 7px 11px;
+  }
+  .lo-charts {
+    padding: 8px 11px 10px;
+  }
+  #w-liquid .lo-charts .lo-row {
+    gap: 4px 7px;
+  }
+  .lo-focus {
+    font-size: 13px;
+    gap: 8px;
+  }
+  #w-liquid #lo-gap {
+    font-size: 11px;
+  }
+  #w-liquid .lo-strip button {
+    min-width: 32px;
+    padding: 5px;
+  }
+  #w-liquid .lo-toggle button {
+    padding-inline: 8px;
+  }
+  #w-liquid .lo-camera small {
+    font-size: 10.5px;
+  }
+  #w-liquid #lo-metric {
+    font-size: 12px;
+    min-height: 28px;
+  }
+  #lo-plot .pf-legend {
+    font-size: 11px;
+    gap: 3px 9px;
+  }
+  .lo-stage {
+    inset: 12px 0 32px;
+  }
+  #w-liquid .lo-caption small {
+    font-size: 10.5px;
+  }
+  #w-liquid .lo-caption {
+    padding: 5px 10px;
+  }
+  #w-liquid .lo-readings input {
+    font-size: 14px;
+  }
+}
+@media (max-width: 425px) {
+  #w-liquid .lo-camera small {
+    display: none;
+  }
+  #w-liquid .lo-header small {
+    font-size: 10px;
+  }
+  #w-liquid #lo-group {
+    font-size: 11.5px;
+    padding-inline: 5px;
+  }
+  #w-liquid .lo-range {
+    grid-template-columns: 62px minmax(60px, 1fr) 83px;
+  }
+  #lo-scroll > div {
+    padding: 14px 11px;
+  }
+  .lo-range output {
+    font-size: 12px;
+  }
+  .lo-range span {
+    font-size: 11.5px;
+  }
+  #w-liquid .lo-box,
+  #w-liquid .lo-readings {
+    padding-inline: 9px;
+  }
+  #w-liquid .lo-row button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  #lo-score td,
+  #lo-score th {
+    padding: 5px 3px;
+    font-size: 11.5px;
+  }
+  #w-liquid .lo-readings input {
+    font-size: 12px;
+  }
+  #w-liquid .lo-stage {
+    inset: 14px 0 36px;
+  }
+}
+@media (max-width: 359px) {
+  #w-liquid .lo-header small {
+    max-width: 42%;
+  }
+  .lo-arm-foot strong {
+    font-size: 11.5px;
+  }
+  #w-liquid .lo-toggle button {
+    padding-inline: 6px;
+  }
+  #w-liquid .lo-tabs button {
+    font-size: 12px;
+  }
+  .lo-time {
+    gap: 6px;
+  }
+  .lo-charts {
+    padding-inline: 9px;
+  }
+  .lo-arm-head {
+    left: 6px;
+    font-size: 11px;
+  }
+  #lo-plot .pf-legend {
+    font-size: 10.5px;
+    gap: 3px 6px;
+  }
+  .lo-preview {
+    min-height: 576px;
+  }
+  .lo-readings > div:first-of-type {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+#w-liquid #lo-group {
+  width: auto;
+}
+#w-liquid #lo-meal {
+  width: 135px;
+  max-width: 54%;
+  flex: 1;
+}
+#w-liquid .lo-time .lo-strip {
+  flex: none;
+}
+#w-liquid .lo-time input[type='range'] {
+  flex: 1;
+  width: auto;
+}
+.lo-arm-foot > div {
+  position: relative;
+  padding-bottom: 5px;
+}
+.lo-arm-foot > div::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  left: 12%;
+  right: 12%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--lo-arm) var(--lo-share, 0%), #243e51 var(--lo-share, 0%));
+}
+#w-liquid .lo-range {
+  grid-template-columns: 81px minmax(34px, 1fr) 98px;
+}
+#w-liquid .lo-range > label {
+  color: #cde1ef;
+  font-size: 12px;
+}
+#w-liquid .lo-edit {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-end;
+}
+#w-liquid .lo-edit input[type='number'] {
+  width: 60px;
+  min-width: 0;
+  text-align: right;
+  color: #9ff3df;
+  background: #0a1724;
+  border: 1px solid #344e64;
+  height: 29px;
+  padding: 2px 6px;
+  font: inherit;
+  border-radius: 6px;
+  appearance: textfield;
+  font-size: 13px;
+}
+#w-liquid #lo-num-capacity {
+  width: 45px;
+}
+#w-liquid .lo-edit input[type='number']::-webkit-inner-spin-button {
+  appearance: none;
+}
+#w-liquid .lo-edit small {
+  min-width: 22px;
+  font-size: 11px;
+}
+#w-liquid #lo-error {
+  display: block;
+  color: #ffbc92;
+  margin-bottom: 7px;
+}
+#lo-selection {
+  text-align: center;
+  color: #c2bcff;
+  font-size: 12px;
+  font-weight: 600;
+}
+@media (max-height: 720px) and (min-width: 946px) {
+  .lo-camera {
+    padding-block: 6px;
+  }
+  .lo-time {
+    padding-block: 6px;
+  }
+  .lo-charts {
+    padding-block: 6px 9px;
+  }
+  #lo-plot .pf-chart {
+    max-height: 140px;
+  }
+  #lo-scroll > div {
+    gap: 10px;
+  }
+}
+@media (max-width: 620px) {
+  #lo-plot .pf-chart {
+    max-height: 141px;
+  }
+  #w-liquid .lo-range {
+    grid-template-columns: 71px minmax(38px, 1fr) 98px;
+  }
+  .lo-arm-foot > div {
+    padding-bottom: 4px;
+  }
+  .lo-time {
+    gap: 7px;
+  }
+}
+@media (max-width: 360px) {
+  #w-liquid .lo-range {
+    grid-template-columns: 64px minmax(30px, 1fr) 98px;
+    gap: 5px;
+  }
+  #w-liquid .lo-range > label {
+    font-size: 11px;
+  }
+}
+/* End pCSS */

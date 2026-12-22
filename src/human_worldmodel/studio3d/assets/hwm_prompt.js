@@ -1188,6 +1188,38 @@
     if (input.length > MAX_LENGTH) return fail('long');
     const line = input.normalize('NFKC').trim();
     if (H.ResponseLanguage?.matches(line)) return fail('rule');
+    // A local research visit. Reuse the ordinary quantity and duration
+    // parser, but do not install these experimental loads in the body.
+    const serial = line.match(
+      /^(?:(?:위와\s*소장|위\s*·\s*소장|위장과\s*소장)\s*(?:속도\s*)?(?:학습|비교)|liquid (?:order|rates)|compare (?:the )?stomach and intestine)(?:[,:.!? ]+|$)/iu,
+    );
+    if (serial) {
+      const body = line.slice(serial[0].length).trim();
+      const visit = {
+        ok: true,
+        start: options.start ?? 480,
+        events: [],
+        assumptions: [],
+        focus: 'gut',
+        view: 'liquid-lab',
+        keep: true,
+      };
+      if (!body || /^(?:열어\s*줘|열기|보여\s*줘|보기)[.!? ]*$/u.test(body)) return visit;
+      const p = parsePlain(body, { ...options, start: 480 });
+      if (!p.ok) return p;
+      if (
+        p.start !== 480 ||
+        !['glucose', 'insulin', 'gut'].includes(p.focus) ||
+        !p.events?.length ||
+        p.events.some((e) => !e.drinkRate || !e.duration || e.offer) ||
+        p.events.reduce((s, e) => s + e.amount, 0) > 360 + 1e-9
+      )
+        return fail('liquid');
+      return {
+        ...visit,
+        panel: { drinks: p.events, minute: p.inspect, metric: p.focus === 'gut' ? 'stomach' : p.focus },
+      };
+    }
     // Presentation only. Preserve the original meal parser, timing and errors.
     const villus = line.match(
       /^(?:소장\s*(?:융모|흡수)|십이지장\s*융모|(?:intestinal\s+)?(?:villus|villi)|intestinal\s+uptake)(?:[,:.!? ]+|$)/iu,

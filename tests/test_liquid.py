@@ -155,9 +155,11 @@ def test_fold_has_no_access_to_outcomes_or_held_person_training_data():
 
 
 def test_public_summaries_follow_the_locked_split_and_simulator():
+    from tools.evidence import liquid_assets
     from tools.evidence import liquid_order_plot as plot
     from tools.evidence import liquid_order_study as study
 
+    assert liquid_assets.render() == liquid_assets.DEST.read_text(encoding="utf8")
     d = plot.read()
     assert tuple(d["minutes"]) == liq.MINUTES
     assert plot.render(d) == plot.FIG.read_text(encoding="utf-8")

@@ -120,6 +120,7 @@
       ${slider(t('식사 시작 기준', 'From meal start'), first, last, x.minute)}
       <div class="gm-sub" id="gm-mass"></div>
       <div class="gm-sum" id="gm-sugar"></div>
+      ${btn('liquid-lab', t('포도당 음료로 위와 소장의 속도 구분하기', 'Can a glucose drink distinguish the rates?'), icon('stomach', 15) + t('위와 소장 학습', 'Fit liquid rates'), 'gm-go')}
       ${btn('absorption-lab', t('선택한 식사를 소장 융모에서 보기', 'Explore this meal at the villus'), icon('lens', 15) + t('소장 융모에서 보기', 'Explore intestinal villi'), 'gm-go')}
       ${go(t('전신을 이 시점으로', 'Jump to this minute'), 'gas-time')}
       ${detail(t('질량과 색을 읽는 법', 'Mass and color'), `<p>${t('한 끼에서 이미 먹은 탄수화물을 위·소장·흡수로 나눕니다. 식이섬유는 제외합니다. 흡수량은 장에서 빠져나온 누적량입니다. 모형에서는 이 중 80%가 순환계에 들어갑니다.', 'Each band is part of the available carbohydrate already ingested, excluding fiber. Absorbed mass has left the intestine. The model assigns 80% of that to systemic availability.')}</p><p>${t('호박색이 선명할수록 그 부위에 남은 비율이 높습니다. 십이지장은 소장 전체를 대표합니다. 크기는 기준 해부 모형으로 고정하고 양을 g으로 나타냅니다. 혈당과 인슐린에는 전체 일정이 반영됩니다.', 'Amber intensity increases with the fraction remaining in each pool. The duodenum stands for the intestinal compartment. The reference size stays fixed. Glucose and insulin use the entire schedule.')}</p>`)}
