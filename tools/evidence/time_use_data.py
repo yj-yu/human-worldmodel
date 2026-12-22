@@ -1,0 +1,193 @@
+"""Read public ATUS diary releases. No identifiers or individual rows are exported."""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import itertools
+import urllib.request
+from collections.abc import Iterator
+from pathlib import Path
+from typing import NamedTuple
+from zipfile import ZipFile
+
+import numpy as np
+
+BASE = "https://www.bls.gov/tus/datafiles/"
+SHA256 = {
+    "atusact-2022.zip": "c65dc462f1fe9132c4b07624e5e175e8bf09efec1419c9797d5c3f33856e68b1",
+    "atusact-2023.zip": "c7f497f8ac91254b9ddf771f8de475dded5bc7ea39806a019e8cdee920989b33",
+    "atusact-2024.zip": "b9d4a06482f6ac3a248fee87740537df13b9129ceb799f0d098fb27886153d2a",
+    "atusact-2025.zip": "664314e9f0c7373534f10bb1450a1dfc2b50d04c7932ecfea090ff4a1c65bca3",
+    "atusresp-2022.zip": "51fa57495816725cd27dfd35d79987b3c454fcb1938aefda25f0ec63b98789f4",
+    "atusresp-2023.zip": "5b24084ffd4c618c14e096429f99f0efa87e1393d7902c6007f96dd8725ba90c",
+    "atusresp-2024.zip": "0e9a9b0061ab0aafa763c23d3a64f7487ae17d0a4594e6445c0f79b8ce74e085",
+    "atusresp-2025.zip": "77566d2864f1b96412a46ceeee9ea53709bc191b092f3573af04c17b2d409873",
+    "atusrost-2022.zip": "a6cbde813e9b6b9cdf074467b4bc139202112ebd8d4727b10087852c0249f5ce",
+    "atusrost-2023.zip": "f482824dade5bc9436170fef1175d0b26cae36b90eff772b71b5c977ea62b08a",
+    "atusrost-2024.zip": "126b373b481a6ca572d87809bdf3554a883a86283124c31a7cd46011a82ad84f",
+    "atusrost-2025.zip": "b10ac3ee0d2fd6229d8c0a1978a4497412f30b4ae16b24e393adc57a658ddd89",
+}
+CLASSES = ("sleep", "eat", "household", "work", "leisure", "exercise", "other")
+N = len(CLASSES)
+SLOTS = 95  # 04:00 through 03:30, inclusive
+ELAPSED = (15, 30, 60, 120)
+BINS = len(ELAPSED) + 2  # five elapsed ranges and left censoring
+TRAIN = (2022, 2023, 2024)
+TEST = 2025
+
+
+class Diaries(NamedTuple):
+    activity: np.ndarray
+    weekend: np.ndarray
+    weight: np.ndarray
+
+
+class Grid(NamedTuple):
+    current: np.ndarray
+    clock: np.ndarray
+    age: np.ndarray
+    future: np.ndarray
+    weight: np.ndarray
+
+
+def files(
+    directory: Path, download: bool, years: tuple[int, ...] = (*TRAIN, TEST)
+) -> None:
+    """Optionally retrieve pinned public files. Never overwrite a mismatched archive."""
+    if download:
+        directory.mkdir(parents=True, exist_ok=True)
+    for name, expected in SHA256.items():
+        if int(Path(name).stem.split("-")[-1]) not in years:
+            continue
+        path = directory / name
+        if path.is_file():
+            data = path.read_bytes()
+        elif download:
+            with urllib.request.urlopen(BASE + name, timeout=90) as response:
+                data = response.read()
+        else:
+            raise FileNotFoundError(path)
+        if hashlib.sha256(data).hexdigest() != expected:
+            raise ValueError(f"Release has changed: {name}")
+        if not path.exists():
+            with path.open("xb") as out:
+                out.write(data)
+
+
+def rows(directory: Path, year: int, table: str) -> Iterator[dict[str, str]]:
+    with (
+        ZipFile(directory / f"atus{table}-{year}.zip") as archive,
+        archive.open(f"atus{table}_{year}.dat") as stream,
+        io.TextIOWrapper(stream, encoding="ascii", newline="") as text,
+    ):
+        yield from csv.DictReader(text)
+
+
+def category(code: str, where: str) -> int:
+    code = code.zfill(6)
+    if code == "010101":
+        return 0  # location was not asked
+    if where == "1":
+        if code.startswith("1101"):
+            return 1
+        if code.startswith("02"):
+            return 2
+        if code.startswith(("05", "06")):
+            return 3
+        if code.startswith("12"):
+            return 4
+        if code.startswith("1301"):
+            return 5
+    return 6
+
+
+def minutes(group: Iterator[dict[str, str]]) -> np.ndarray | None:
+    day = np.empty(1440, dtype=np.uint8)
+    previous = 0
+    for i, r in enumerate(group, 1):
+        stop = int(r["TUCUMDUR24"])
+        if (
+            int(r["TUACTIVITY_N"]) != i
+            or stop > 1440
+            or stop < previous
+            or stop - previous != int(r["TUACTDUR24"])
+        ):
+            return None
+        day[previous:stop] = category(r["TRCODE"], r["TEWHERE"])
+        previous = stop
+    return day if previous == 1440 else None
+
+
+def read(directory: Path, year: int) -> tuple[Diaries, dict]:
+    respondents = {
+        r["TUCASEID"]: (r["TULINENO"], int(r["TUDIARYDAY"]), float(r["TUFINLWGT"]))
+        for r in rows(directory, year, "resp")
+    }
+    ages = {}
+    for r in rows(directory, year, "rost"):
+        key = r["TUCASEID"]
+        if key in respondents and r["TULINENO"] == respondents[key][0]:
+            if key in ages:
+                raise ValueError("Duplicate roster line")
+            ages[key] = int(r["TEAGE"])
+    eligible = {
+        k
+        for k, (line, d, w) in respondents.items()
+        if ages.get(k, -1) >= 18 and 1 <= d <= 7 and np.isfinite(w) and w > 0
+    }
+    days = []
+    weekend = []
+    weights = []
+    used = set()
+    for key, group in itertools.groupby(
+        rows(directory, year, "act"), lambda r: r["TUCASEID"]
+    ):
+        if key not in eligible:
+            continue
+        if key in used:
+            raise ValueError("Non-contiguous diary")
+        used.add(key)
+        day = minutes(group)
+        if day is None:
+            continue
+        days.append(day)
+        _, d, w = respondents[key]
+        weekend.append(d in (1, 7))
+        weights.append(w)
+    if not days:
+        raise ValueError("No complete adult diaries")
+    report = {
+        "year": year,
+        "respondents": len(respondents),
+        "ineligible": len(respondents) - len(eligible),
+        "incomplete": len(eligible) - len(days),
+        "diaries": len(days),
+        "weekend": sum(weekend),
+        "origins": len(days) * SLOTS,
+    }
+    weight = np.asarray(weights, dtype=np.float64)
+    return Diaries(np.stack(days), np.array(weekend), weight / weight.mean()), report
+
+
+def grid(diaries: Diaries, offset: int = 0) -> Grid:
+    """A change at the origin is observable. The future duration is never a feature."""
+    if not 0 <= offset < 15:
+        raise ValueError("Grid offset")
+    activity, weekend, weight = diaries
+    slot = np.arange(SLOTS, dtype=np.int32)
+    at = slot * 15 + offset
+    clock = slot[None, :] + SLOTS * weekend[:, None].astype(np.int32)
+    current = activity[:, at]
+    age = np.empty_like(current)
+    for i, row in enumerate(activity):
+        changes = np.flatnonzero(row[1:] != row[:-1]) + 1
+        history = np.searchsorted(changes, at, side="right")
+        previous = np.r_[0, changes][history]
+        age[i] = np.where(
+            history == 0,
+            BINS - 1,
+            np.searchsorted(ELAPSED, at - previous, side="right"),
+        )
+    return Grid(current, clock, age, activity[:, at + 15], weight)

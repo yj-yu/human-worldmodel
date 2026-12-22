@@ -51,6 +51,7 @@ TOPICS = {
     "sleep": ("수면과 뇌파", "Sleep & EEG", "tools/evidence/SLEEP.md"),
     "walk": ("걷기와 산소", "Walking & oxygen", "tools/evidence/WALKING.md"),
     "gait": ("보행 주기", "Gait cycle", "tools/evidence/GAIT.md"),
+    "time_use": ("생활시간", "Time use", "tools/evidence/TIME_USE.md"),
     "air": ("실내 공기와 환기", "Indoor air & ventilation", "tools/evidence/WINDOWS.md"),
     "chair": ("앉기와 일어서기", "Chair transfers", "tools/evidence/CHAIR.md"),
     "reach": ("팔과 손목", "Arm and wrist", "tools/evidence/ARM_PROTOCOL.md"),
@@ -113,6 +114,7 @@ ARXIV = re.compile(
 SITES = {
     "www.cdc.gov",
     "wwwn.cdc.gov",
+    "www.bls.gov",
     "www.asme.org",
     "dbarchive.biosciencedbc.jp",
     "cgmdb.stanford.edu",

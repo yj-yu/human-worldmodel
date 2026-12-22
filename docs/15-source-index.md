@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 377건 · 논문 297건 · 데이터셋 48건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
+전체 381건 · 논문 297건 · 데이터셋 52건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -399,6 +399,17 @@
 | 2018 · 원자료 | Fukuchi · [A public dataset of overground and treadmill walking kinematics and kinetics in healthy individuals.](https://doi.org/10.7717/peerj.4640) · PeerJ · [PMID 29707431](https://pubmed.ncbi.nlm.nih.gov/29707431/) · [PMC5922232](https://pmc.ncbi.nlm.nih.gov/articles/PMC5922232/) · `10.7717/peerj.4640` | 트레드밀 보행 시점과 관절 각도 분석에 사용한 표본을 설명합니다. |
 | 2017 · 계산 근거 | Fukuchi · [A public dataset of running biomechanics and the effects of running speed on lower extremity kinematics and kinetics.](https://doi.org/10.7717/peerj.3298) · PeerJ · [PMID 28503379](https://pubmed.ncbi.nlm.nih.gov/28503379/) · [PMC5426356](https://pmc.ncbi.nlm.nih.gov/articles/PMC5426356/) · `10.7717/peerj.3298` | 트레드밀에서 달리는 28명의 속도별 관절각과 지면반력을 측정한 연구입니다. |
 | 2008 · 계산 근거 | Zeni · [Two simple methods for determining gait events during treadmill and overground walking using kinematic data.](https://doi.org/10.1016/j.gaitpost.2007.07.007) · Gait Posture · [PMID 17723303](https://pubmed.ncbi.nlm.nih.gov/17723303/) · [PMC2384115](https://pmc.ncbi.nlm.nih.gov/articles/PMC2384115/) · `10.1016/j.gaitpost.2007.07.007` | 발꿈치와 앞발 위치로 접지와 발 떼는 시점을 정하는 방법을 응용했습니다. |
+
+### 생활시간 · Time use
+
+[관련 방법 문서](../tools/evidence/TIME_USE.md)
+
+| 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
+| --- | --- | --- |
+| 2025 · 결과 비교 | U.S. Bureau of Labor Statistics · [American Time Use Survey — 2025 Microdata Files](https://www.bls.gov/tus/data/datafiles-2025.htm) · BLS | 해당 연도에 수집된 성인 일지에서 15분 뒤 활동 확률을 검증했다. 가을 조사 공백은 채우지 않았다. |
+| 2024 · 계수 설정 | U.S. Bureau of Labor Statistics · [American Time Use Survey — 2024 Microdata Files](https://www.bls.gov/tus/data/datafiles-2024.htm) · BLS | 미국 성인 일지의 주 활동과 장소를 사용해 15분 뒤 활동 분포를 학습했다. 2024년 자료는 학습에만 썼다. |
+| 2023 · 계수 설정 | U.S. Bureau of Labor Statistics · [American Time Use Survey — 2023 Microdata Files](https://www.bls.gov/tus/data/datafiles-2023.htm) · BLS | 미국 성인 일지의 주 활동과 장소를 사용해 15분 뒤 활동 분포를 학습했다. 2023년 자료는 학습에만 썼다. |
+| 2022 · 계수 설정 | U.S. Bureau of Labor Statistics · [American Time Use Survey — 2022 Microdata Files](https://www.bls.gov/tus/data/datafiles-2022.htm) · BLS | 미국 성인 일지의 주 활동과 장소를 사용해 15분 뒤 활동 분포를 학습했다. 2022년 자료는 학습에만 썼다. |
 
 ### 실내 공기와 환기 · Indoor air & ventilation
 

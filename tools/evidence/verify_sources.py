@@ -119,6 +119,8 @@ def check_other(row, by_id):
                 if row["origin"] == "DBCLS"
                 else "Continuous Glucose Monitoring Database"
                 if row["origin"] == "Stanford"
+                else row["title"]
+                if row["origin"] == "BLS"
                 else "Assessing Credibility"
             )
             match = re.search(
@@ -128,6 +130,10 @@ def check_other(row, by_id):
             )
             if not match or title(target) not in title(match[1]):
                 raise ValueError("unexpected page title")
+            if row["origin"] == "BLS":
+                for suffix in ("act", "rost", "resp"):
+                    if f"/tus/datafiles/atus{suffix}-{row['year']}.zip".encode() not in data:
+                        raise ValueError("Missing ATUS archive link")
             if row["id"] == "STANFORD-CGMDB" and b"/data/data_cgm.csv" not in data:
                 raise ValueError("Stanford CGM file link missing")
     else:
