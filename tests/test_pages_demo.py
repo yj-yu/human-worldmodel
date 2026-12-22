@@ -9698,6 +9698,103 @@ def test_home_window_preview_and_ventilation_follow_accepted_minutes(staged_page
     assert state()[-1] == pytest.approx(projected, abs=0.501)
 
 
+def test_home_air_condition_replays_the_preview_and_adjusts_the_window(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 605})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, network = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", lambda req: network.append(req.url) if req.url.startswith("http") else None)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def advance(at):
+        page.wait_for_selector(
+            f'#hm-root[data-stage=action][data-paused=true][data-minute="{at}"]'
+        )
+        if at == 30:
+            assert "ppm" in page.inner_text("#hm-going")
+            assert page.get_attribute("#hm-root", "data-opening") == "100"
+        page.press("#hm-seek", "End")
+        press("freeze")
+
+    def vent():
+        press("places")
+        press("pin-window")
+        page.wait_for_selector("#hm-window-form")
+        page.click('[data-hm="window-preset"][data-open="50"]')
+        page.locator("#hm-max-ach").evaluate(
+            'e=>{e.value=6;e.dispatchEvent(new Event("input",{bubbles:true}))}'
+        )
+        press("vent-watch")
+        page.wait_for_selector("#hm-trigger[data-ready=true]")
+        assert "6 /h" in page.inner_text("#hm-room-preview")
+        assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth")
+
+    vent()
+    press("back")
+    assert page.get_attribute("#hm-root", "data-opening") == "0"
+    press("wait")
+    press("watch")
+    page.select_option("#hm-observe", "roomCO2")
+    page.select_option("#hm-after", "window-open")
+    assert page.inner_text("#hm-tunit") == "ppm"
+    press("back")
+    page.fill("#hm-input", "실내 자전거 100W 30분 타고 창을 열고 CO₂가 500ppm 아래로 내려가면 닫아")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-trigger[data-ready=true]")
+    assert page.inner_text("[data-hm-hit=a]") == "08:56"
+    assert page.inner_text("[data-hm-hit=b]") == "미도달"
+    page.fill("#hm-limit", "320")
+    assert page.is_disabled("[data-hm=run]")
+    page.fill("#hm-limit", "500")
+    page.fill("#hm-hold", "5")
+    assert page.inner_text("[data-hm-hit=a]") == "09:01"
+    page.select_option("#hm-observe", "hr")
+    assert page.inner_text("#hm-tunit") == "bpm"
+    page.select_option("#hm-observe", "roomCO2")
+    page.fill("#hm-hold", "0")
+    page.click("#hm-trigger details>summary")
+    with page.expect_download() as export:
+        page.click("#hm-trigger-csv")
+    paired = list(csv.DictReader(io.StringIO(export.value.path().read_text())))
+    assert len(paired) == 268
+    assert paired[26]["first_match"] == "1" and paired[26]["local_time"] == "08:56"
+    assert paired[27]["window_open_pct"] == "0"
+    assert paired[0]["simulated_value"] == paired[27]["simulated_value"]
+    page.check("#hm-manual")
+    press("run")
+    advance(0)
+    advance(30)
+    page.wait_for_selector(
+        '#hm-root[data-minute="56"][data-opening="0"][data-actions="2"][data-busy=false]'
+    )
+    press("journal")
+    with page.expect_download() as out:
+        press("save")
+    diary = list(csv.DictReader(io.StringIO(out.value.path().read_text())))
+    assert float(diary[55]["room_co2_ppm"]) >= 500 > float(diary[56]["room_co2_ppm"])
+    assert float(diary[56]["room_co2_ppm"]) == pytest.approx(
+        float(paired[26]["simulated_value"]), abs=0.0001
+    )
+    press("back")
+    vent()
+    page.fill("#hm-limit", "490")
+    press("run")
+    page.wait_for_selector(
+        '#hm-root[data-minute="60"][data-opening="0"][data-actions="3"][data-busy=false]'
+    )
+    assert not errors
+    assert not network
+
+
 def test_home_map_previews_the_actual_distance_and_moves_only_on_selection(
     staged_page,
 ):

@@ -1,4 +1,4 @@
-/* Prospective body condition. Display only the samples available before
+/* Prospective body or room condition. Display only the samples available before
  * each trigger. Waiting ends at the first qualifying minute, not a peak. */
 (function (root) {
   'use strict';
@@ -7,33 +7,38 @@
     V = S.WorldView,
     H = S.HomeDay,
     T = S.HomeResponse,
-    defaults = S.WorldResponse.channels;
+    defaults = T.channels;
   const signs = { ge: '≥', gt: '>', le: '≤', lt: '<' };
-  const digits = (k) => Math.max(1, S.Dynamics.metrics[k][1]);
+  const places = (k) => (k === 'roomCO2' ? 0 : S.Dynamics.metrics[k][1]);
+  const digits = (k) => Math.max(1, places(k));
+  const unit = (k) => (k === 'roomCO2' ? 'ppm' : V.unit(k));
+  const title = (k, l) => (k === 'roomCO2' ? l.t('실내 CO₂', 'Room CO₂') : l.name(k));
   const number = (k, v) =>
     Number(v.toFixed(digits(k)))
       .toString()
       .replace('-', '−');
   const reading = (gate, l) =>
-    l.name(gate.metric) + ' ' + signs[gate.op] + ' ' + String(gate.level) + ' ' + V.unit(gate.metric);
+    title(gate.metric, l) + ' ' + signs[gate.op] + ' ' + String(gate.level) + ' ' + unit(gate.metric);
   const label = (job, l) => (job.visit ? B.place(job.id, l.t) : B.actionName(job.input, l));
   // Keep the edit range stable as a single threshold is dragged. The
   // exact quantity can also be entered numerically, even off the curve.
   function range(context, k) {
-    const samples = [context.main, context.alternate]
+    const samples = [context.main, T.comparison(context, k)]
       .filter(Boolean)
-      .flatMap(({ cursor, future }) => Array.from(future.run.data[k].slice(cursor.at, future.at + 1)));
+      .flatMap(({ cursor, future }) =>
+        Array.from({ length: future.at - cursor.at + 1 }, (_, i) => H.value(future, k, cursor.at + i)),
+      );
     const low = Math.min(...samples),
       high = Math.max(...samples);
     const spread = Math.max(high - low, Math.abs(defaults[k]) * 0.3, 3);
-    const step = S.Dynamics.metrics[k][1] === 0 ? 1 : 0.1;
+    const step = places(k) === 0 ? 1 : 0.1;
     const min = Math.max(k === 'water' ? -1000000 : 0, Math.floor(Math.min(defaults[k], low) - spread * 0.22));
     const max = Math.ceil(Math.max(defaults[k], high) + spread * 0.22);
     return { min, max, step };
   }
-  function plot({ a, b, context, gate }, l) {
+  function plot({ a, b, context, gate, alternate }, l) {
     const k = gate.metric;
-    const { main, alternate } = context;
+    const { main } = context;
     const from = a.from,
       until = Math.max(a.to, b?.to ?? from);
     const lo = Math.min(a.min.value, b?.min.value ?? Infinity, gate.level);
@@ -69,12 +74,26 @@
       <text x="8" y="119">${clock(from)}</text>
       ${until > from ? `<text x="257" y="119" text-anchor="end">${clock(until)}</text>` : ''}</svg>`;
   }
-  function stamp({ a, b, context, gate }, l) {
+  function stamp({ a, b, context, gate, alternate }, l) {
     const { day, chosen, before, main, after } = context,
       { t } = l;
     const time = (r) => (r.hit ? l.at(day.start, r.hit.minute) : t('미도달', 'No hit'));
     const next = after[0];
     const how = t('조건을 만족한 시각', 'First qualifying time');
+    const air = gate.metric === 'roomCO2';
+    const panel = (d) => t('창 ', 'Window ') + S.HomeAirView.pct(d.cursor.opening, t);
+    const note = air
+      ? t(
+          '같은 사람과 활동 기록에서 창을 연 폭만 바꿉니다. 시작 농도 ',
+          'Same person and prior activities. Only the opening changes. Starts at ',
+        ) +
+        number('roomCO2', H.value(main.cursor, 'roomCO2')) +
+        ' ppm.'
+      : b
+        ? t('B에서는 ', 'B replaces ') +
+          label(before[chosen], l) +
+          t(' 대신 같은 시간 쉽니다.', ' with rest of the same duration.')
+        : t('현재 상태에서 깨어서 기다립니다.', 'Wait awake from the current state.');
     const wait = main.future.at - a.from;
     let delta = '';
     if (a.hit && b?.hit) {
@@ -86,26 +105,20 @@
     }
     const end = (r) =>
       r.hit
-        ? number(gate.metric, r.hit.value) + ' ' + V.unit(gate.metric)
+        ? number(gate.metric, r.hit.value) + ' ' + unit(gate.metric)
         : t('최대 ', 'Up to ') + wait + t('분', ' min');
     return `<div class="hm-trigger-times" aria-live="polite"><div>
-      <span>${b ? t('A · 계획대로', 'A · As planned') : how}</span>
+      <span>${air ? 'A · ' + panel(main) : b ? t('A · 계획대로', 'A · As planned') : how}</span>
       <b data-hm-hit="a">${time(a)}</b><span>${end(a)}</span></div>
       ${
         b
-          ? `<div><span>${t('B · 대신 휴식', 'B · Rest instead')}</span>
+          ? `<div><span>${air ? 'B · ' + panel(alternate) : t('B · 대신 휴식', 'B · Rest instead')}</span>
        <b data-hm-hit="b">${time(b)}</b><span>${end(b)}</span></div>`
           : ''
       }
       ${delta ? `<strong>${delta}</strong>` : ''}</div>
-      ${plot({ a, b, context, gate }, l)}
-      <div class="hm-trigger-note">${
-        b
-          ? t('B에서는 ', 'B replaces ') +
-            label(before[chosen], l) +
-            t(' 대신 같은 시간 쉽니다.', ' with rest of the same duration.')
-          : t('현재 상태에서 깨어서 기다립니다.', 'Wait awake from the current state.')
-      }
+      ${plot({ a, b, context, gate, alternate }, l)}
+      <div class="hm-trigger-note">${note}
       ${t(' 관찰 한도 ', ' Watch for up to ')}${wait}${t('분', ' min')}</div>
       <div class="hm-trigger-state" data-reached="${!!a.hit}">${
         !a.hit
@@ -121,13 +134,15 @@
   }
   // A long-form export of the observation window only. Never add a
   // reading from after a response to the simulated decision history.
-  function csv({ a, b, gate, context }) {
-    const { main, alternate, before, chosen, day } = context;
+  function csv({ a, b, gate, context, alternate }) {
+    const air = gate.metric === 'roomCO2';
+    const { main, before, chosen, day } = context;
     const { metric, op, level, hold } = gate;
     const rows = [
-      'branch,simulated_minute,local_time,watch_min,metric,unit,simulated_value,operator,threshold,required_min,first_match,b_replaces,replaced_duration_min,watch_limit_min',
+      'branch,simulated_minute,local_time,watch_min,metric,unit,simulated_value,operator,threshold,required_min,first_match,b_replaces,replaced_duration_min,watch_limit_min' +
+        (air ? ',window_open_pct,air_changes_per_hour' : ''),
     ];
-    const job = before[chosen];
+    const job = air ? null : before[chosen];
     const emit = (label, r, { future }) => {
       for (let at = r.from; at <= r.to; at++)
         rows.push(
@@ -137,7 +152,7 @@
             V.clock(day.start + at),
             at - r.from,
             metric,
-            V.unit(metric),
+            unit(metric),
             H.value(future, metric, at),
             op,
             level,
@@ -146,6 +161,7 @@
             job?.input.kind,
             job ? T.duration(job) : '',
             future.at - r.from,
+            ...(air ? [future.opening, S.HomeAir.exchange(future)] : []),
           ].join(','),
         );
     };
@@ -161,7 +177,7 @@
         .map(([id, label]) => `<option value="${id}" ${id === current ? 'selected' : ''}>${label}</option>`)
         .join('');
     const metrics = options(
-      Object.keys(defaults).map((k) => [k, l.name(k)]),
+      Object.keys(defaults).map((k) => [k, title(k, l)]),
       gate.metric,
     );
     const comparison = options(
@@ -177,13 +193,15 @@
       ? options(
           [
             ['', t('여기서 멈추기', 'Stay here')],
+            ['window-open', t('창문 열기', 'Open window')],
+            ['window-close', t('창문 닫기', 'Close window')],
             ...Object.keys(S.HomeMap.stations).map((id) => [id, B.place(id, t)]),
           ],
           '',
         )
       : '';
     return `<section id="hm-trigger">
-      <h4>${V.icon('pulse', 16)}${t('몸 상태로 시간 정하기', 'Wait for a body signal')}</h4>
+      <h4>${V.icon('pulse', 16)}${t('몸과 집의 상태로 시간 정하기', 'Wait for a body or room signal')}</h4>
       <div class="hm-trigger-input">
         <select id="hm-observe" aria-label="${t('확인할 지표', 'Watched metric')}">${metrics}</select>
         <select id="hm-test" aria-label="${t('비교 기준', 'Comparison')}">${comparison}</select>
@@ -192,10 +210,10 @@
       <input type="range" id="hm-edge" aria-label="${t('기준값 조절', 'Adjust threshold')}">
       <div id="hm-threshold"></div>
       <label>${t('연속 유지 시간', 'Keep condition for')}<span class="hm-number"><input type="number" required min="0" max="120" step="1" id="hm-hold" value="${gate.hold}"/>${t('분', 'min')}</span></label>
-      ${choose ? `<label>${t('충족 후 이동', 'Go to next')}<select id="hm-after">${stops}</select></label>` : ''}
+      ${choose ? `<label>${t('충족 후 행동', 'Next action')}<select id="hm-after">${stops}</select></label>` : ''}
       <details class="hm-assumptions"><summary>${t('어떻게 계산하나요?', 'How is this timed?')}</summary>
-      <p>${t('앞 행동을 다 마친 시점부터 가상 신체를 매분 확인합니다. 유지 시간이 0이면 처음 조건을 만족할 때 출발합니다. 이동 중 추가된 걸음과 시간 때문에 실제 실행 시 다시 계산합니다.', 'Observe the simulated body each minute after the preceding activity. Zero hold fires at the first match. The check runs again after travel to include elapsed walking.')}</p>
-      <p>${t('그래프는 조건에 닿을 때까지의 추정입니다. 실측 센서값이 아닙니다. 기준은 직접 바꾸는 실험값이며 진단이나 건강 권고에 사용할 수 없습니다.', 'Curves are simulations up to the first match. Thresholds are for experiments only. No measured sensor data, diagnosis or health recommendations.')}</p><button id="hm-trigger-csv" type="button" class="hm-export" disabled>${V.icon('folder', 16)}${t('조건 비교 CSV', 'Condition CSV')}</button></details>
+      <p>${t('앞 행동을 다 마친 시점부터 선택한 지표를 매분 확인합니다. 유지 시간이 0이면 처음 조건을 만족할 때 출발합니다. 이동 중 추가된 걸음과 시간 때문에 실제 실행 시 다시 계산합니다.', 'Check the selected signal each minute after the preceding activity. Zero hold fires at the first match. The check runs again after travel to include elapsed walking.')}</p>
+      <p>${t('그래프는 조건에 닿을 때까지의 추정입니다. 기준은 직접 바꾸는 실험값입니다. 실측값이 아니므로 건강이나 실내 공기의 안전을 판단할 수 없습니다.', 'Curves are simulations up to the first match. Thresholds are for experiments only. These simulated values cannot diagnose health conditions or assess air safety.')}</p><button id="hm-trigger-csv" type="button" class="hm-export" disabled>${V.icon('folder', 16)}${t('조건 비교 CSV', 'Condition CSV')}</button></details>
       <div id="hm-when-steps"></div>
     </section>`;
   }
@@ -224,7 +242,7 @@
       const { min, max, step } = range(context, k);
       Object.assign(edge, { min, max, step });
       fill.min = k === 'water' ? -1000000 : 0;
-      $('tunit').textContent = V.unit(k);
+      $('tunit').textContent = unit(k);
     }
     function refresh(e) {
       const k = metric.value;
@@ -249,7 +267,13 @@
       $('threshold').replaceChildren();
       content.parentElement.querySelector('#hm-error').hidden = true;
       if (!valid) return;
-      const after = next ? (next.value ? [{ id: next.value, visit: true }] : []) : context.after;
+      const after = !next
+        ? context.after
+        : !next.value
+          ? []
+          : next.value.startsWith('window-')
+            ? [T.windowJob(next.value === 'window-open' ? 100 : 0)]
+            : [{ id: next.value, visit: true }];
       try {
         const result = T.evaluate(
           { ...context, after },
@@ -286,5 +310,5 @@
     refresh();
     root.addEventListener('input', refresh);
   }
-  S.HomeResponseView = Object.freeze({ card, mount, reading, csv });
+  S.HomeResponseView = Object.freeze({ card, mount, reading, digits, csv });
 })(globalThis);

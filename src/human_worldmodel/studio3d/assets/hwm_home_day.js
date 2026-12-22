@@ -253,6 +253,7 @@
     return use(day, place, id, input);
   }
   function value(day, key, t = day.at) {
+    if (key === 'roomCO2') return S.HomeAir.concentration(day, t);
     return day.run.data[key][t];
   }
   S.HomeDay = Object.freeze({

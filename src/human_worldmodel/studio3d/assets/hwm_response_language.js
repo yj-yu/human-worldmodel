@@ -10,6 +10,8 @@
     if (!ok) throw RangeError(why);
   };
   const aliases = {
+    roomCO2:
+      '(?:(?:(?:실내|거실|집\\s*안|방\\s*안)\\s*(?:공기(?:\\s*중)?)?|공기\\s*중|indoor|room|living\\s+room)\\s*)?(?:이산화탄소|co2|carbon\\s+dioxide)(?:\\s*(?:농도|level|concentration))?',
     bladder: '방광(?:에|의)?\\s*(?:소변량?|오줌|용량|부피|잔량)?|bladder(?:\\s+(?:volume|contents))?',
     hr: '심박수?|맥박수?|heart\\s*rate|pulse|hr\\b',
     glucose: '혈당(?:치)?|(?:blood\\s+)?glucose',
@@ -25,6 +27,7 @@
     glucoseLoss: '누적\\s*(?:포도당\\s*배설량|요당)|glucose\\s*loss',
   };
   const units = {
+    roomCO2: 'ppm',
     bladder: 'ml|cc|밀리리터',
     hr: 'bpm|회/분|회',
     glucose: 'mg/dl',
@@ -60,6 +63,9 @@
     // Keep ordinary "What if I run?" questions in the action parser.
     const s = input.normalize('NFKC').replace(/\bwhat\s+if\s+(?=i\b|we\b)/giu, '');
     return (
+      // Don't pass a partial/qualitative air condition to a model that
+      // might recognise only the subsequent action.
+      /이산화탄소|\bco2|\bcarbon\s+dioxide|\d\s*ppm/iu.test(s) ||
       triggers.test(s) ||
       !!condition.exec(s)?.[2] ||
       (/(?:이면|일\s*때|될\s*때|되면|찼을\s*때|넘을\s*때|(?:높으|낮으|내려가|내려오|오르|올라가|떨어지|넘치|이르)면|가득|이상이?면|이하이면)/u.test(
@@ -75,8 +81,8 @@
     return /^(?:>|above|over|greater|exceed|go)/.test(op) ? 'gt' : 'lt';
   };
   const suffixes = [
-    ['lt', '미만(?:이|으로|일)?|(?:아래|밑)(?:로)?\\s*(?:떨어지|내려가)'],
-    ['gt', '초과(?:하|이|일)?|넘(?:으|었을|을|어가|어서)?'],
+    ['lt', '미만(?:이|으로|일)?|(?:아래|밑)(?:(?:으?로)?\\s*(?:떨어지|내려가|내려오)|[이가]|일)'],
+    ['gt', '초과(?:하|이|일)?|넘(?:으|었을|을|어가|어서)?|위(?:(?:로)?\\s*(?:오르|올라가)|[이가]|일)'],
     ['le', '이하(?:이|가|일|로(?:\\s*(?:내려가|내려오|떨어지))?)?|(?:으)?로\\s*(?:떨어지|내려가|내려오)'],
     [
       'ge',
@@ -89,13 +95,21 @@
   ]);
   const sustained =
     /^(이상|이하|초과|미만)(?:이|가|을|를|으로|로)?\s*(\d+)\s*분(?:간|\s*동안)?\s*(?:연속으로\s*)?유지(?:되|하)면/u;
-  function segment(raw) {
+  function segment(raw, validate = R.checkGate) {
     check(typeof raw === 'string' && raw.length <= Q.MAX_LENGTH, 'long');
     const text = raw.normalize('NFKC').trim();
     const m = condition.exec(text);
     check(m);
     const metric = words.find(([, v]) => v.test(m[1]))?.[0];
     check(metric);
+    if (metric === 'roomCO2') {
+      // Exhaled, arterial and dissolved CO2 are not room measurements.
+      check(
+        !/(?:혈중|혈액|혈관|체내|호기|날숨|폐포|정맥|동맥|이산화탄소\s*분압|\b(?:blood|arterial|venous|exhaled|breath|dissolved|end[- ]tidal)\b)/iu.test(
+          text,
+        ),
+      );
+    }
     check(!m[4] || new RegExp('^(?:' + units[metric] + ')$', 'iu').test(m[4]), 'ruleUnit');
     const level = Number(m[3]);
     let tail = text.slice(m.index + m[0].length).trim(),
@@ -142,9 +156,9 @@
       .replace(/(?:[\s,.:]|그리고|\b(?:and|then))+$/iu, '')
       .trim();
     check(!matches(base) && !condition.test(action), 'ruleCount');
-    return { base, gate: R.checkGate({ metric, op, level, hold }), action };
+    return { base, gate: validate({ metric, op, level, hold }), action };
   }
-  function read(input) {
+  function read(input, validate = R.checkGate) {
     check(typeof input === 'string' && input.length <= Q.MAX_LENGTH, 'long');
     const line = input.normalize('NFKC').trim();
     const animation = /^(?:동작\s*재생|모션\s*재생|animate(?:\s+(?:actions|schedule))?)(?:[\s,:]+|$)/iu;
@@ -152,7 +166,7 @@
     const parts = core.split(/[;→]/u);
     // A semicolon before the first condition can separate the starting plan.
     if (parts.length > 1 && !matches(parts[0])) parts.unshift(parts.splice(0, 2).join(', '));
-    const { base, gate, action } = segment(parts[0]);
+    const { base, gate, action } = segment(parts[0], validate);
     const tail = [action, ...parts.slice(1)].join('; ');
     check(tail.length <= Q.MAX_LENGTH, 'long');
     return { base, gate, text: tail, animate: core !== line };

@@ -33,9 +33,9 @@
     le: (a, b) => a <= b,
     lt: (a, b) => a < b,
   });
-  function checkGate({ metric, op, level, hold = 0 }) {
+  function checkGate({ metric, op, level, hold = 0 }, available = channels) {
     check(
-      Object.hasOwn(channels, metric) &&
+      Object.hasOwn(available, metric) &&
         Object.hasOwn(ops, op) &&
         typeof metric === 'string' &&
         typeof op === 'string',
@@ -44,8 +44,8 @@
     check(whole(hold, 120), 'ruleTime');
     return { metric, op, level, hold };
   }
-  function watch(gate, from = 0) {
-    const spec = checkGate(gate),
+  function watch(gate, from = 0, available = channels) {
+    const spec = checkGate(gate, available),
       { op, level, hold } = spec;
     check(whole(from), 'ruleTime');
     let tick = from - 1,
@@ -198,5 +198,15 @@
     };
     return result;
   }
-  S.WorldResponse = Object.freeze({ channels, checkGate, validate, watch, run });
+  // A scene can add its own observations without putting environmental
+  // variables into the body model or accepting them in its saved plans.
+  function monitor(extra) {
+    const available = extra ? Object.freeze({ ...channels, ...extra }) : channels;
+    return Object.freeze({
+      channels: available,
+      checkGate: (gate) => checkGate(gate, available),
+      watch: (gate, from) => watch(gate, from, available),
+    });
+  }
+  S.WorldResponse = Object.freeze({ ...monitor(), monitor, validate, run });
 })(globalThis.HWMStudio);

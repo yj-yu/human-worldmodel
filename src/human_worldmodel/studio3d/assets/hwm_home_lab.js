@@ -129,8 +129,8 @@
           'This model does not estimate sensations such as thirst or hunger. Use Wait to choose a numeric condition like bladder volume or sleep pressure.',
         ),
         homeRule: t(
-          '몸 상태 조건을 한 번 넣고, 그 뒤에 행동이나 목적지를 적어 주세요.',
-          'Use one body condition followed by an action or destination.',
+          '몸 상태나 실내 CO₂ 조건 하나를 넣고, 그 뒤에 행동이나 목적지를 적어 주세요.',
+          'Use one body or room CO₂ condition followed by an action or destination.',
         ),
         homeMiss: t(
           '이동 후에는 관찰 시간 안에 조건을 만족하지 않아 남은 동선을 멈췄습니다.',
@@ -460,7 +460,7 @@
             tick = minute;
             if (gate) {
               const k = gate.metric;
-              const v = V.value(k, H.value(result, k, minute), Math.max(1, S.Dynamics.metrics[k][1]));
+              const v = V.value(k, H.value(result, k, minute), S.HomeResponseView.digits(k));
               $('going').textContent = S.HomeResponseView.reading(gate, l) + ' · ' + t('현재 ', 'Now ') + v;
             }
             const detail = elapsed + ' / ' + dt + t('분', ' min');
@@ -1191,6 +1191,15 @@
             $('opening').value = b.dataset.open;
             $('opening').dispatchEvent(new Event('input', { bubbles: true }));
             return;
+          }
+          if (k === 'vent-watch') {
+            const room = airPanel.read($, day);
+            const condition = S.HomeResponse.ventPlan(day, room);
+            const setup =
+              room.maxAch !== day.maxAch
+                ? { day: condition.context.day, lights, sky, minutes: 0, rebased: false }
+                : null;
+            return reviewCondition({ condition, setup });
           }
           if (k === 'watch') {
             const G = S.HomeResponse;

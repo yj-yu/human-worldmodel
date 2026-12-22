@@ -48,12 +48,17 @@
     cache.set(run, ppm);
     return ppm;
   }
-  function read(day, at = day.at, room = null) {
+  function concentration(day, at = day.at) {
     if (!Number.isInteger(at) || at < day.entry.at || at > day.at) return null;
+    return history(day)[at];
+  }
+  function read(day, at = day.at, room = null) {
+    const ppm = concentration(day, at);
+    if (ppm === null) return null;
     // A visit owns its left boundary. The final boundary reflects any
     // adjustment just made, even before the next visit is recorded.
     room ??= at === day.at ? day : (day.log.find((row) => row.at <= at && at < row.end) ?? day);
-    return { ppm: history(day)[at], litres: rate(day, at, room), ach: exchange(room), opening: room.opening };
+    return { ppm, litres: rate(day, at, room), ach: exchange(room), opening: room.opening };
   }
   function project(day, room = day, minutes = 30) {
     // Future samples after the last committed visit describe quiet recovery.
@@ -82,6 +87,7 @@
     exchange,
     source,
     step,
+    concentration,
     read,
     project,
     columns,

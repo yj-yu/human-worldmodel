@@ -47,6 +47,10 @@
     for (const b of $('vent').querySelectorAll('[data-open]'))
       b.setAttribute('aria-pressed', String(Number(b.dataset.open) === room.opening));
     $('air-lines').innerHTML = chart(day, room, t);
+    if ($('vent-watch'))
+      $('vent-watch').textContent = room.opening
+        ? t('CO₂가 내려가면 닫기', 'Close when CO₂ falls')
+        : t('CO₂가 올라가면 열기', 'Open when CO₂ rises');
   }
   function markup(day, t, standalone = false) {
     const a = A.read(day);
@@ -78,6 +82,7 @@
       ${opening}
       <button class="hm-go" type="submit">${t('창문 설정 적용', 'Apply window setting')}</button>
       ${day.at <= 1410 ? `<button type="submit" class="hm-secondary" value="wait">${t('적용하고 30분 쉬기', 'Apply and rest for 30 min')}</button>` : ''}
+      ${day.at < 1440 ? '<button type="button" class="hm-secondary" id="hm-vent-watch" data-hm="vent-watch"></button>' : ''}
     </form>`;
   }
   S.HomeAirView = Object.freeze({ read, update, markup, pct, ppm });

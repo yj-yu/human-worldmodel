@@ -255,7 +255,7 @@
       return en[3] ? Number(en[3]) : (en[1] || en[2])?.startsWith('half') ? 50 : 100;
     return null;
   }
-  function clauses(text) {
+  function clauses(text, windowMentioned) {
     const slices = text
       // Rising is the end of the same seated interval. Keep any next
       // action separate. An untimed sit-and-rise takes the minimum minute.
@@ -279,7 +279,7 @@
       .filter(Boolean);
     const parts = [];
     let phrases = [],
-      mentioned = false;
+      mentioned = windowMentioned;
     function flush() {
       if (phrases.length) parts.push({ text: phrases.join(', ') });
       phrases = [];
@@ -376,7 +376,7 @@
       return 'snow';
     return null;
   }
-  async function read(raw, day, analyze) {
+  async function read(raw, day, analyze, windowMentioned = false) {
     const text = raw.normalize('NFKC').trim();
     if (!text) error('empty');
     if (text.length > S.ScenarioPrompt.MAX_LENGTH) error('long');
@@ -385,7 +385,7 @@
     const id = destination(text);
     if (id) return { id };
     const tail = ending(text);
-    const parts = clauses(tail ? tail.text : text);
+    const parts = clauses(tail ? tail.text : text, windowMentioned);
     if (!parts.length || parts.length > 24) error('count');
     const jobs = [];
     let cursor = day,

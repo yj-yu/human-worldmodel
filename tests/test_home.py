@@ -2141,6 +2141,115 @@ def test_home_sink_poses_keep_both_arms_above_the_bowl_and_under_the_spout():
     )
 
 
+def test_air_trigger_shares_an_activity_history_recomputes_and_stops_at_first_hit():
+    run(
+        HOME_COMMANDS
+        + r"""
+    for(const m of ['world_view','home_response_view'])require('./hwm_'+m);
+    const {HomeResponse:T,HomeResponseView:V,WorldResponse:R}=HWMStudio;
+    (async()=>{
+      const day=H.initial(),base={...record,day},original=JSON.stringify(day);
+      const text='실내 자전거 100W 30분 타고 창문을 열고 실내 CO₂가 500ppm 아래로 내려가면 닫아';
+      const {jobs,condition:r}=await read(text,base);
+      const {gate,context:{main,alternate:rest},alternate:closed}=r;
+      assert.deepEqual(gate,{metric:'roomCO2',op:'lt',level:500,hold:0});
+      assert.deepEqual(jobs.map(j=>j.id),['bike','window','wait','window']);
+      assert.deepEqual(jobs[2],{id:'wait',gate});
+      assert.deepEqual([jobs[1],jobs[3]],[T.windowJob(100),T.windowJob(0)]);
+      assert.deepEqual([r.a.from,r.a.hit.minute,r.b.hit,r.b.to,r.delay,r.end],[30,56,null,270,26,56]);
+      assert(r.a.hit.previous.value>=500 && r.a.hit.value<500);
+      assert.deepEqual([main.cursor.opening,closed.cursor.opening],[100,0]);
+      assert.equal(H.value(main.cursor,'roomCO2'),H.value(closed.cursor,'roomCO2'));
+      assert.equal(main.cursor.run,closed.cursor.run);
+      assert.deepEqual(main.future.run.data.oxygen,closed.future.run.data.oxygen);
+      assert.notEqual(H.value(main.cursor,'roomCO2'),H.value(rest.cursor,'roomCO2'));
+      assert.equal(T.evaluate(r.context,{metric:'hr',level:90,op:'le'}).alternate,rest);
+      assert.equal(T.evaluate(r.context,gate).alternate,closed);
+      const lines=V.csv(r).trim().split('\r\n').map(x=>x.split(','));
+      const head=lines.shift();
+      assert.equal(lines.length,268);
+      assert.deepEqual(head.slice(-2),['window_open_pct','air_changes_per_hour']);
+      assert(lines.every(row=>row.length===head.length&&row.slice(11,14).join()===',,240'));
+      assert.deepEqual(lines[0].slice(-2),['100','3']);
+      assert.deepEqual(lines[27].slice(-2),['0','0.5']);
+      assert.equal(lines[0][6],lines[27][6]);
+      assert.equal(+lines[26][6],r.a.hit.value);
+      assert.deepEqual(lines.filter(row=>row[10]==='1').map(row=>row.slice(0,6)),
+        [['A','56','08:56','26','roomCO2','ppm']]);
+      const after=jobs.slice(3);
+      const arm=d=>H.vent(place(d,'bike',jobs[0].input),100);
+      const armed=arm(day);
+      assert.deepEqual(T.resolve(armed,gate,after),{delay:r.delay,hit:r.a.hit});
+      const walked=arm(H.walk(day,75));
+      const match=T.resolve(walked,gate,after);
+      assert.equal(match.hit.minute,57);
+      assert.equal(H.value(H.wait(walked,match.delay),'roomCO2'),match.hit.value);
+      const half=H.vent(armed,50);
+      assert.equal(T.resolve(half,gate,after).delay,53);
+      assert.equal(T.resolve(H.vent(armed,100,4.5),gate,after).delay,16);
+      assert.throws(()=>T.resolve(H.vent(armed,0),gate,after),/homeMiss/);
+      assert.equal((await read(text.replace('100W','75W'),base)).condition.delay,23);
+      assert.equal((await read(text.replace('100W','140W'),base)).condition.delay,31);
+      const holds=T.evaluate(r.context,{...gate,hold:5});
+      assert.deepEqual([holds.a.hit.since,holds.a.hit.minute,holds.delay],[56,61,31]);
+      const exhausted=T.evaluate(r.context,{...gate,level:320});
+      assert.deepEqual([exhausted.delay,exhausted.end,exhausted.b.hit],[null,null,null]);
+      assert.equal(JSON.stringify(day),original);
+      // The body solver has no room and must never accept an air trigger.
+      assert.equal(Object.keys(R.channels).length,13);
+      assert.throws(()=>R.watch(gate),/rule/);
+      assert.throws(()=>HWMStudio.ResponseLanguage.read(text),/rule/);
+    })().catch(e=>{console.error(e);process.exitCode=1;});
+    """
+    )
+
+
+def test_window_condition_recognises_the_room_and_rejects_unknown_or_multiple_targets():
+    run(
+        HOME_COMMANDS
+        + """
+    const {HomeResponse:T}=HWMStudio;
+    (async()=>{
+      const day=H.initial(),base={...record,day};
+      const a=await read('창을 열고 실내 이산화탄소 농도가 450ppm 밑으로 떨어지면 닫아',base);
+      const b=await read('Open the window then when room CO2 falls below 450 ppm close it',base);
+      assert.deepEqual(a.jobs,b.jobs);
+      const c=await read('거실 창을 반만 열고 실내 CO₂가 500ppm 이하로 5분간 유지되면 창문 닫고 물 200mL 마셔',base);
+      assert.deepEqual([c.condition.a.hit.since,c.condition.delay,c.condition.end],[0,5,6]);
+      assert.deepEqual(c.jobs.map(j=>j.id),['window','wait','window','sink']);
+      const d=await read('When indoor carbon dioxide exceeds 510 ppm open the window',base);
+      assert.equal(d.condition.delay,85);
+      assert.equal(d.condition.alternate.cursor.opening,100);
+      assert.equal(d.condition.b.hit,null);
+      const now=await read('실내 공기 중 CO₂ 농도가 460 ppm 이하면 창문 열기',base);
+      assert.equal(now.condition.delay,0);
+      assert.equal((await read('CO2가 460ppm 미만이면 창문 닫기',base)).condition.delay,null);
+      const plan=T.ventPlan(day,H.vent(day,100,5));
+      assert.deepEqual(plan.jobs,[T.windowJob(100),{id:'wait',gate:plan.gate},T.windowJob(0)]);
+      assert.equal(plan.context.day.maxAch,5);
+      assert.equal(plan.context.day.opening,0);
+      assert.equal(plan.alternate.cursor.maxAch,5);
+      assert.equal(day.maxAch,3);
+      assert(plan.delay>0 && plan.delay<30);
+      const noChange=T.ventPlan(day,day);
+      assert.deepEqual(noChange.jobs,[{id:'wait',gate:noChange.gate},T.windowJob(100)]);
+      const late=H.initial({at:1439});
+      assert.equal(H.value(late,'roomCO2',0),null);
+      const end=T.evaluate(T.prepare(late,[],[]),now.condition.gate);
+      assert.deepEqual([end.a.to,end.b.to,end.delay],[1439,1439,0]);
+      for(const invalid of [
+        '창문을 열고 혈중 CO₂가 500ppm 아래로 내려가면 닫아',
+        '창문 열고 CO₂ 400mg/dL 미만이면 닫아','실내 CO₂가 500ppm 이상이면 창문 열지 마',
+        'When exhaled CO2 is above 500 ppm open the window','CO₂가 높으면 손 씻기',
+        '실내 CO₂가 500ppm 넘으면 창문 열고 심박수가 75 이하일 때 물 마셔',
+        '창문 열고 CO2가 450ppm 이하로 121분간 유지되면 닫아',
+        '실내 CO2가 450ppm 미만이면 닫아','창문 열고 CO2가 500ppm 떨어지면 닫아',
+      ])await assert.rejects(()=>read(invalid,base),invalid);
+    })().catch(e=>{console.error(e);process.exitCode=1;});
+    """
+    )
+
+
 def test_home_condition_observes_both_pasts_and_rechecks_after_real_walking():
     run(
         HOME_COMMANDS

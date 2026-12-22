@@ -301,7 +301,7 @@
         ${btn('serve', t('식탁에서 먹기', 'Eat at table'), icon('meal', 16) + t('식탁에서 먹기', 'Eat at table'), 'hm-go', 'id="hm-serve" disabled')}</div>`
         : `<button type="submit" class="hm-go">${icon(iconAt[id] || 'clock', 17)}${label}</button>`;
     return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'meal' ? t('식사', 'Meal') : k === 'rest' ? t('휴식', 'Rest') : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
- ${id === 'wait' ? action('watch', t('몸 상태로 시간 정하기', 'Wait for a body signal'), 'pulse', 'hm-secondary hm-watch') : ''}
+ ${id === 'wait' ? action('watch', t('몸과 집의 상태로 시간 정하기', 'Wait for a body or room signal'), 'pulse', 'hm-secondary hm-watch') : ''}
  <form id="hm-use" data-kind="${kind}">${content}<div id="hm-preview"></div>${manual(t)}${finish}</form>`;
   }
   function places(player, { t }) {
@@ -511,6 +511,9 @@
       [t('습도', 'Humidity'), current.day.humidity + '%', d.humidity + '%'],
       [t('풍속', 'Air speed'), current.day.air + ' m/s', d.air + ' m/s'],
       [t('거실 창', 'Window'), S.HomeAirView.pct(current.day.opening, t), S.HomeAirView.pct(d.opening, t)],
+      ...(d.maxAch === current.day.maxAch
+        ? []
+        : [[t('최대 환기', 'Max exchange'), current.day.maxAch + ' /h', d.maxAch + ' /h']]),
       [t('창밖', 'Outside'), weatherName(current.sky, t), weatherName(sky, t)],
       [t('조명', 'Lights'), lamp[current.lights], lamp[lights]],
     ];
