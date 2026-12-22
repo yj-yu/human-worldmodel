@@ -9719,3 +9719,60 @@ def test_home_pointing_previews_a_route_and_wall_controls_open_at_the_same_minut
     assert position() == origin
     assert not errors
     page.close()
+
+
+def test_home_clock_counts_idle_minutes_as_one_undoable_wait_and_pauses_during_input(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 625})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#hm-root[data-rate="0"][data-mode=flat]')
+    page.context.set_offline(True)
+
+    def press(k):
+        page.locator(f'#hm-root [data-hm="{k}"]:visible').first.click()
+
+    def minute():
+        return int(page.get_attribute("#hm-root", "data-minute"))
+
+    def tick_after(n):
+        page.wait_for_function(
+            "n=>Number(document.querySelector('#hm-root').dataset.minute)>n", arg=n
+        )
+
+    press("time")
+    page.select_option("#hm-rate", "60")
+    page.locator("#hm-settings button").click()
+    page.wait_for_selector('#hm-root[data-rate="60"][data-ticking=true]')
+    tick_after(1)
+    page.locator("#hm-input").focus()
+    page.wait_for_selector("#hm-root[data-ticking=false]")
+    before = minute()
+    page.keyboard.insert_text("물 한 잔")
+    page.wait_for_timeout(1340)
+    assert minute() == before
+    press("journal")
+    page.wait_for_selector("#hm-sheet:visible")
+    with page.expect_download() as dl:
+        press("checkpoint")
+    data = json.loads(dl.value.path().read_text())
+    assert data["visits"] == [["wait", before, 22, None, None]]
+    assert "rate" not in data and "물 한 잔" not in json.dumps(data, ensure_ascii=False)
+    press("back")
+    tick_after(before)
+    page.keyboard.press("p")
+    page.wait_for_selector('#hm-root[data-rate="0"][data-actions="1"]')
+    assert page.get_attribute("#hm-flow", "aria-pressed") == "false"
+    assert page.locator(".hm-top").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    press("undo")
+    page.wait_for_selector('#hm-root[data-minute="0"][data-actions="0"]')
+    press("flow")
+    page.wait_for_selector('#hm-root[data-rate="60"]')
+    tick_after(0)
+    press("undo")
+    page.wait_for_selector('#hm-root[data-minute="0"][data-actions="0"][data-rate="0"]')

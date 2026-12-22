@@ -134,6 +134,48 @@
         $('error').hidden = false;
       } else report(text);
     }
+    let chain = null;
+    const flow = S.HomeClock.create(scope, signal, {
+      t,
+      available: () =>
+        !!scene &&
+        !open &&
+        !busyNow() &&
+        scene.idle &&
+        !player.walking &&
+        ($('organs').hidden || $('organs').dataset.side === 'now'),
+      commit() {
+        const next = S.HomeClock.extend(day, chain);
+        if (next.base === day) save();
+        chain = next;
+        day = next.end;
+        revision++;
+        refresh();
+        if (day.at === 1440) {
+          report(t('이 집에서 하루가 지났습니다.', 'One day has elapsed.'));
+          return false;
+        }
+        return true;
+      },
+      problem: error,
+    });
+    function runClock() {
+      if (open || busyNow()) return;
+      if (day.at === 1440) {
+        flow.stop();
+        return error(new RangeError('time'));
+      }
+      flow.toggle();
+      const rate = flow.rate;
+      report(
+        rate
+          ? t('서 있을 때 ', 'While idle · ') +
+              60 / rate +
+              t('초마다 1분 · P로 정지', ' s per minute · P to pause')
+          : t('대기 시간 재생을 멈췄습니다.', 'Time at rest paused.'),
+        2600,
+      );
+    }
     function refresh(d = day) {
       displayed = d;
       inside.render(d);
@@ -153,6 +195,7 @@
       });
       scope.querySelector('[data-hm="undo"]').disabled = !undo.length || busyNow();
       for (const b of $('dock').querySelectorAll('button,input')) b.disabled = busyNow();
+      $('flow').disabled = busyNow();
       scene?.redraw();
     }
     function panelMode(active) {
@@ -170,12 +213,14 @@
       open = '';
       proposed = [];
       if (focus) scene.wake();
+      flow.gap();
     }
     function show(page, html) {
       scene.cancel();
       panelMode(true);
       incoming = null;
       open = page;
+      flow.suspend();
       report('');
       $('heading').textContent = panelTitle(page);
       content.innerHTML = html;
@@ -250,6 +295,7 @@
       let tick = -1,
         stopped = null,
         food = null;
+      flow.gap();
       scene.action(
         config,
         (fraction, paused) => {
@@ -323,6 +369,7 @@
       if (!busyNow()) status('');
     }
     function walk(m) {
+      flow.gap();
       try {
         const next = H.walk(day, m),
           advance = next.at !== day.at;
@@ -513,7 +560,7 @@
       if (id === 'journal') show(id, B.journal(day, l));
       if (id === 'places') show(id, B.places(player, l));
       if (id === 'time') {
-        show(id, B.setup(day, st, lights));
+        show(id, B.setup(day, st, lights, flow.rate));
         showHeat();
       }
       if (id === 'body') {
@@ -532,6 +579,7 @@
       if (busyNow()) return;
       close(false);
       scene.cancel();
+      flow.gap();
       busy = true;
       report('');
       const token = ++revision;
@@ -597,6 +645,8 @@
     function resume() {
       if (!incoming || open !== 'open') return;
       const { day: next, player: pose, lights: lamp } = incoming;
+      flow.stop();
+      chain = null;
       save(true);
       close();
       revision++;
@@ -617,6 +667,8 @@
     );
     function reset(config) {
       const next = H.initial(config);
+      flow.stop();
+      chain = null;
       save();
       close();
       day = next;
@@ -643,10 +695,22 @@
           if (e.target.id === 'hm-use') execute(selected, inputValue(), $('manual').checked);
           if (e.target.id === 'hm-settings') {
             const n = H.sweatModel(roomValues(), $('thermal').checked);
-            save();
-            day = n;
-            lights = $('lights').value;
+            const rate = Number($('rate').value),
+              lamp = $('lights').value;
+            if (!S.HomeClock.speeds.includes(rate) || (rate && day.at === 1440)) throw new RangeError('time');
+            if (
+              n.temperature !== day.temperature ||
+              n.air !== day.air ||
+              n.humidity !== day.humidity ||
+              n.person.thermalSweat !== day.person.thermalSweat ||
+              lamp !== lights
+            ) {
+              save();
+              day = n;
+              lights = lamp;
+            }
             close();
+            flow.set(rate);
             refresh();
           }
           if (e.target.id === 'hm-new') {
@@ -674,6 +738,7 @@
               elapsed = Number(slider.dataset.elapsed);
             return scene.seek((60 * (elapsed + (k === 'earlier' ? -1 : 1))) / Number(slider.max));
           }
+          if (k === 'flow') return runClock();
           if (k === 'freeze') return scene.pause();
           if (k === 'until') return cut?.();
           if (k === 'view' || k === 'camera') return scene.toggle(k === 'camera');
@@ -688,6 +753,8 @@
           if (k === 'undo') {
             const state = undo.pop();
             if (!state) return;
+            flow.stop();
+            chain = null;
             stop();
             day = state.day;
             lights = state.lights;
@@ -745,6 +812,7 @@
           if ($('air-panel')) $('air-panel').open = true;
         },
         inside: () => inside.command('inside'),
+        flow: runClock,
         busy: busyNow,
         move: walk,
         arrive,

@@ -49930,3 +49930,103 @@ html[lang='ko'] .inspect-actions button {
   display: none;
 }
 /* End hmAimCSS */
+
+/* The time-at-rest control uses CSS progress. Rendering the room remains on demand. */
+#hm-root .hm-timebox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+#hm-root #hm-flow {
+  position: relative;
+  gap: 4px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 9px;
+  color: var(--hm-accent);
+  font-size: 12px;
+  border-radius: 22px;
+  isolation: isolate;
+  font-variant-numeric: tabular-nums;
+}
+#hm-root #hm-flow::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: -1;
+  background: conic-gradient(var(--hm-accent) var(--hm-elapsed), #5e766f33 0);
+  padding: 2px;
+  border-radius: inherit;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+#hm-root[data-ticking='true'] #hm-flow {
+  background: #164e4ced;
+  color: #cdffef;
+}
+#hm-root #hm-flow:disabled {
+  opacity: 0.56;
+  pointer-events: none;
+}
+#hm-root #hm-flow:hover:not(:disabled) {
+  background: #153e40fa;
+}
+#hm-root[data-ticking='false'] #hm-flow[aria-pressed='true'] {
+  color: var(--hm-warm);
+}
+@media (max-width: 1024px) {
+  #hm-root #hm-flow span {
+    display: none;
+  }
+}
+@media (max-width: 790px) {
+  #hm-root .hm-time small {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  #hm-root #hm-flow {
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+  }
+  #hm-root .hm-timebox {
+    gap: 4px;
+  }
+  #hm-root .hm-tools #hm-view {
+    display: none;
+  }
+}
+@media (max-width: 550px) {
+  #hm-root .hm-time i {
+    display: none;
+  }
+  #hm-root .hm-tools button[data-hm='time'] {
+    display: none;
+  }
+}
+@media (max-width: 395px) {
+  #hm-root .hm-time {
+    padding-inline: 7px;
+    min-width: 67px;
+  }
+  #hm-root .hm-tools button {
+    padding-inline: 5px;
+  }
+  #hm-root .hm-timebox {
+    gap: 3px;
+  }
+}
+@media (max-width: 340px) {
+  #hm-root .hm-time strong {
+    font-size: 13px;
+  }
+  #hm-root .hm-tools button {
+    padding-inline: 5px;
+  }
+}
+/* End hmFlowCSS */

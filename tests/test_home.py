@@ -950,3 +950,77 @@ def test_home_wall_controls_are_pickable_in_3d_and_render_independently_of_body_
     assert.deepEqual(draw({at:0}),draw({at:300,minute:1210}));
     assert.notDeepEqual(draw({at:0}),draw({at:0,air:3}));
     """)
+
+
+def test_idle_clock_counts_only_complete_foreground_minutes_and_never_catches_up():
+    run("""
+    require('./hwm_home_clock');
+    const C=HWMStudio.HomeClock;
+    const state=C.counter();
+    assert(!state.pulse(0,true));
+    assert(!state.pulse(300000,true));
+    assert.throws(()=>state.set(500),/time/);
+    for(const rate of C.speeds.filter(Boolean)){
+      state.clear();
+      state.set(rate);
+      let t=0,minutes=0;
+      const count=()=>minutes+=Number(state.pulse(t,true));
+      count();
+      while(t<60000/rate){t+=100; count();}
+      assert.equal(minutes,1);
+      assert.equal(state.fraction,0);
+    }
+    state.clear();
+    state.set(60);
+    state.pulse(10,true);
+    state.pulse(260,true);
+    assert.equal(state.fraction,.25);
+    assert(!state.pulse(311,false));
+    assert(!state.pulse(301000,true));
+    assert(!state.pulse(302001,true));
+    state.gap();
+    assert(!state.pulse(302110,true));
+    state.set(0);
+    assert(!state.pulse(302880,true));
+    assert.equal(state.fraction,.25);
+    state.set(30);
+    state.pulse(303120,true);
+    assert(!state.pulse(304120,true));
+    assert.equal(state.fraction,.75);
+    assert(state.pulse(304620,true));
+    assert.equal(state.fraction,0);
+    """)
+
+
+def test_ordinary_time_at_rest_keeps_one_wait_and_does_not_overwrite_a_walk():
+    run("""
+    for(const n of ['clock','player','archive'])require('./hwm_home_'+n);
+    const {HomeClock:C,HomeArchive:L,HomePlayer:P}=HWMStudio;
+    const d=H.sweatModel(H.climate(H.initial({person}),28,70,1.6),true);
+    const water=place(d,'sink',{kind:'water',amount:320,duration:2});
+    let chunk=C.extend(water);
+    for(let i=1;i<18;i++)chunk=C.extend(chunk.end,chunk);
+    assert.equal(chunk.base,water);
+    assert.deepEqual(chunk.end,H.wait(water,18));
+    assert.equal(chunk.end.log.length,2);
+    const walked=H.walk(chunk.end,62);
+    const waiting=C.extend(walked,chunk);
+    assert.equal(waiting.base,walked);
+    assert.equal(waiting.end.pending,62);
+    const step=H.walk(waiting.end,13);
+    assert.equal(step.at,water.at+20);
+    assert.equal(step.log.at(-1).id,'walk');
+    const changed=H.climate(step,22,50,1);
+    const next=C.extend(changed,waiting);
+    assert.equal(next.base,changed);
+    assert.deepEqual(next.end,H.wait(changed,1));
+    const raw=L.dump({day:next.end,player:P.initial(),lights:'auto'});
+    assert.deepEqual(L.load(raw).day,next.end);
+    const block=H.wait(next.end,240);
+    assert.deepEqual(C.extend(block,{base:next.end,end:block,minutes:240}),C.extend(block));
+    const late=H.initial({person,at:1439});
+    const last=C.extend(late);
+    assert.equal(last.end.at,1440);
+    assert.throws(()=>C.extend(last.end,last),/time/);
+    assert.equal(late.at,1439);
+    """)

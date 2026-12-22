@@ -71,7 +71,8 @@
  <div id="hm-markers"></div>
  <div id="hm-hint" aria-hidden="true" class="hm-glass" hidden></div>
  <div class="hm-top">
- ${btn('time', t('시간과 환경', 'Time and climate'), `<i>${icon('clock', 19)}</i><strong id="hm-clock"></strong><span id="hm-room"></span><small id="hm-deg"></small>`, 'hm-glass hm-time')}
+ <div class="hm-timebox">${btn('time', t('시간과 환경', 'Time and climate'), `<i>${icon('clock', 19)}</i><strong id="hm-clock"></strong><span id="hm-room"></span><small id="hm-deg"></small>`, 'hm-glass hm-time')}
+ ${btn('flow', t('대기 중 시간 재생', 'Run time at rest'), icon('play', 14), 'hm-glass', 'id="hm-flow" aria-pressed="false"')}</div>
  <div class="hm-tools hm-glass">
  ${btn('undo', t('직전 행동 되돌리기', 'Undo action'), icon('undo', 18))}
  ${btn('camera', t('캐릭터 따라가기 (C)', 'Follow character (C)'), icon('profile', 17) + `<span id="hm-camera"></span>`)}
@@ -366,11 +367,25 @@
     </details>`;
     return inputs;
   }
-  function setup(d, st, lights) {
+  function setup(d, st, lights, rate = 0) {
     const previous = d.entry.events.find((e) => e.kind === 'sleep');
     const { l } = st,
       { t } = l;
     return `<form id="hm-settings">
+ ${select(
+   'rate',
+   t('대기 중 시계', 'Time at rest'),
+   S.HomeClock.speeds.map((n) => [
+     String(n),
+     n === 0
+       ? t('정지', 'Off')
+       : n === 1
+         ? t('실시간', 'Real time')
+         : n + '× · ' + 60 / n + t('초에 1분', ' s per min'),
+   ]),
+   String(rate),
+ )}
+ <p>${t('걸으면 이동 거리로 계산합니다. 메뉴와 입력창을 쓰거나 다른 창을 볼 때는 멈춥니다.', 'Steps count by distance. Menus, typing and switching windows pause this clock.')}</p>
  ${field('temp', t('실내 온도', 'Room temperature'), d.temperature, 20, 36, '°C', 0.5)}
  ${select(
    'lights',
@@ -403,7 +418,7 @@
  <p>${t('O나 몸속 아이콘으로 장기를 열고, 위·장과 순환, 요로를 번갈아 보세요. 드래그해 돌리거나 장기를 눌러 이름을 확인합니다.', 'Press O or tap Organs to explore digestion, circulation and the urinary tract. Drag to turn and tap a structure for its name.')}</p>
  <p>${t('WASD 이동 · 방향키 전진과 회전 · E 사용 · Esc 중단. 휴대폰은 왼쪽 원을 밉니다.', 'WASD to move, arrows for forward and turn, E to use, Esc to cancel. Slide the left pad on a phone.')}</p>
  <p>${t('행동 중 스페이스바나 일시 정지를 누르면 막대와 ±1분 버튼으로 시간을 조절할 수 있습니다. 여기까지만 적용을 누르면 지난 분량만 남고 남은 동선이 취소됩니다. 기록에서 장소별 행동을 다시 볼 수 있습니다.', 'Pause with Space or the pause button. Drag the timeline or step one minute at a time. Keep up to here saves whole minutes and cancels the remaining route. Replay completed visits in the activity log.')}</p>
- <p>${t('시간은 행동할 때 흐릅니다. 1.25 m/s로 실제 이동한 거리 75 m마다 걷기 1분을 더합니다. 그 아래 거리는 누적됩니다.', 'Time advances with actions. At 1.25 m/s each 75 m travelled adds one minute of walking. Shorter trips accumulate.')}</p>
+ <p>${t('기본은 행동할 때만 시간이 흐릅니다. 시계 옆 재생 버튼이나 P로 가만히 있을 때도 시간을 보냅니다. 시계에서 속도를 정합니다. 1.25 m/s로 걸은 거리 75 m마다 걷기 1분을 더합니다. 짧은 거리는 누적됩니다.', 'Time follows actions by default. Play beside the clock or P also advances time at rest. Set the speed in the clock. At 1.25 m/s each 75 m travelled adds one minute of walking. Shorter trips accumulate.')}</p>
  <p>${t('24시간 동안 조건 16개까지 가능합니다. 기본 실내 온도는 22°C입니다. 수치, 소변 성분, 움직임은 연구용 가정입니다.', 'Up to 16 events over 24 hours. Default temperature is 22°C. Readings, urine and movement are simulated research assumptions.')}</p>
  ${btn('places', t('목적지 고르기', 'Choose destination'), '', 'hm-go')}`;
   }

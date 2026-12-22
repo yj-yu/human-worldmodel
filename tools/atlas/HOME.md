@@ -38,6 +38,10 @@ A replay from the journal has no commit callback. It uses the stored station coo
 
 Press O to open the organ view during a visit, on pause or in replay. `HomeInside` shares the current run with `Pathway.ledger` and the interactive 3D `PathwayStage`. The digestive bars sum available carbohydrate across the schedule. A void has three views. Before and After hold the sampling minute and display its timestamp, while Now keeps the home cursor. An empty reservoir has an undefined concentration. Only geometry uses the 40–550 mL limits. When replaying a previous visit, `HomeDay.through` recomputes the schedule through that visit. An instantaneous event at the next boundary cannot change its last frame.
 
+## Optional time at rest
+
+The home starts paused between actions. Press P or the small play button next to the clock to run the clock at 10×. The clock panel also offers real time, 30× and 60×. `HomeClock.counter` accumulates only adjacent foreground intervals, rejecting gaps over a second and excluding movement, action previews, menus, command input and loss of focus. Each whole minute reuses `HomeDay.wait`. Consecutive minutes at rest extend one wait up to 240 minutes, with a single undo snapshot. Even a short walked distance changes the day object and starts a new wait. Speed and fractional idle time are transient. A saved day can never start running by itself.
+
 ## Room air
 
 Two controls on the west wall share the room parameters. The wall unit has a temperature inset and the thermostat shows temperature, humidity, air speed and the light switch setting. `HomeScreen.wall` draws both on a separate 512 × 512 texture, keyed to settings even when the clock is still. The two emissive patches are part of the wall layer. Pointers use their mounted height and respect the interior partitions. The overhead cutaway hides the controls and ignores hits. Furniture hover previews a collision-aware route without starting it.

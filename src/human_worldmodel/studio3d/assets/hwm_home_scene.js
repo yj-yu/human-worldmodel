@@ -458,6 +458,11 @@
         return;
       }
       if (blocked() || e.target.closest?.('input:not(#hm-seek),textarea,select')) return;
+      if (e.code === 'KeyP') {
+        e.preventDefault();
+        if (!e.repeat) callbacks.flow();
+        return;
+      }
       if (e.code === 'KeyO') {
         e.preventDefault();
         if (!e.repeat) callbacks.inside();
@@ -627,6 +632,9 @@
       wake,
       toggle,
       restore,
+      get idle() {
+        return !onMove() && !drag && !touch.size && !preview;
+      },
       get flat() {
         return !!flat;
       },
