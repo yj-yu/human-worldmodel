@@ -1,0 +1,1096 @@
+{
+  "plan": "cf2739ca020279586f8bb89b7b0b2f3bb14d386f",
+  "timingReport": "3e90365835c76f692c4285712f71eda6bbac03ef6664fb724c0374d882026e62",
+  "brno": {
+    "seed": 318,
+    "all": {
+      "people": 56,
+      "hours": 978,
+      "recorded": {
+        "original": {
+          "mae": 19.14287294,
+          "rmse": 25.9414336,
+          "centeredRMSE": 16.07603763,
+          "coverage": 0.85638708,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 18.0762696,
+          "rmse": 24.026176,
+          "centeredRMSE": 14.08142814,
+          "coverage": 0.87821894,
+          "outsideFilter": 0.00018674
+        },
+        "paired": {
+          "mae": {
+            "mean": -1.06660333,
+            "interval": [
+              -2.07353466,
+              -0.01336295
+            ],
+            "better": 38,
+            "tied": 0,
+            "worse": 18
+          },
+          "centeredMSE": {
+            "mean": -60.15236746,
+            "interval": [
+              -91.56177072,
+              -32.65368386
+            ],
+            "better": 44,
+            "tied": 0,
+            "worse": 12
+          },
+          "squaredMeanError": {
+            "mean": -35.54847689,
+            "interval": [
+              -96.51947801,
+              27.96034914
+            ],
+            "better": 38,
+            "tied": 0,
+            "worse": 18
+          },
+          "mse": {
+            "mean": -95.70084434,
+            "interval": [
+              -177.901721,
+              -14.0473233
+            ],
+            "better": 41,
+            "tied": 0,
+            "worse": 15
+          }
+        },
+        "rmsChange": 14.60853572
+      },
+      "delayed": {
+        "original": {
+          "mae": 20.40447218,
+          "rmse": 28.01114309,
+          "centeredRMSE": 18.10700396,
+          "coverage": 0.8046484,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 20.25046662,
+          "rmse": 26.93885961,
+          "centeredRMSE": 18.35071452,
+          "coverage": 0.82244215,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": -0.15400557,
+            "interval": [
+              -0.90078618,
+              0.61740147
+            ],
+            "better": 32,
+            "tied": 0,
+            "worse": 24
+          },
+          "centeredMSE": {
+            "mean": 8.88513105,
+            "interval": [
+              -14.56258442,
+              32.1100748
+            ],
+            "better": 24,
+            "tied": 0,
+            "worse": 32
+          },
+          "squaredMeanError": {
+            "mean": -67.80711131,
+            "interval": [
+              -112.92310736,
+              -24.80217093
+            ],
+            "better": 45,
+            "tied": 0,
+            "worse": 11
+          },
+          "mse": {
+            "mean": -58.92198026,
+            "interval": [
+              -121.2914165,
+              2.24238664
+            ],
+            "better": 39,
+            "tied": 0,
+            "worse": 17
+          }
+        },
+        "rmsChange": 13.60706798
+      },
+      "withheld": {
+        "original": {
+          "mae": 22.98471936,
+          "rmse": 31.66696403,
+          "centeredRMSE": 18.77000578,
+          "coverage": 0.71445044,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 23.13171219,
+          "rmse": 31.75343294,
+          "centeredRMSE": 18.88358067,
+          "coverage": 0.71182222,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": 0.14699283,
+            "interval": [
+              0.08586181,
+              0.21291834
+            ],
+            "better": 15,
+            "tied": 5,
+            "worse": 36
+          },
+          "centeredMSE": {
+            "mean": 4.27650197,
+            "interval": [
+              2.5193965,
+              6.17512441
+            ],
+            "better": 12,
+            "tied": 5,
+            "worse": 39
+          },
+          "squaredMeanError": {
+            "mean": 1.20739073,
+            "interval": [
+              -0.81278579,
+              3.64027663
+            ],
+            "better": 30,
+            "tied": 5,
+            "worse": 21
+          },
+          "mse": {
+            "mean": 5.4838927,
+            "interval": [
+              3.03789315,
+              8.31505353
+            ],
+            "better": 10,
+            "tied": 5,
+            "worse": 41
+          }
+        },
+        "rmsChange": 2.15255838
+      }
+    },
+    "prior": {
+      "people": 56,
+      "hours": 526,
+      "recorded": {
+        "original": {
+          "mae": 19.84537032,
+          "rmse": 26.91381564,
+          "centeredRMSE": 17.1150022,
+          "coverage": 0.85446644,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 17.91361895,
+          "rmse": 23.80637994,
+          "centeredRMSE": 14.71222998,
+          "coverage": 0.88112094,
+          "outsideFilter": 0.00017507
+        },
+        "paired": {
+          "mae": {
+            "mean": -1.93175137,
+            "interval": [
+              -2.91823562,
+              -0.97738482
+            ],
+            "better": 43,
+            "tied": 0,
+            "worse": 13
+          },
+          "centeredMSE": {
+            "mean": -76.47358957,
+            "interval": [
+              -115.67360633,
+              -41.87087871
+            ],
+            "better": 43,
+            "tied": 0,
+            "worse": 13
+          },
+          "squaredMeanError": {
+            "mean": -81.13615688,
+            "interval": [
+              -135.30015786,
+              -31.28827832
+            ],
+            "better": 43,
+            "tied": 0,
+            "worse": 13
+          },
+          "mse": {
+            "mean": -157.60974645,
+            "interval": [
+              -241.6338667,
+              -80.21940852
+            ],
+            "better": 47,
+            "tied": 0,
+            "worse": 9
+          }
+        },
+        "rmsChange": 14.81610809
+      },
+      "delayed": {
+        "original": {
+          "mae": 21.47713236,
+          "rmse": 29.48635329,
+          "centeredRMSE": 19.62468639,
+          "coverage": 0.78443699,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 20.94434699,
+          "rmse": 27.81882056,
+          "centeredRMSE": 19.41432846,
+          "coverage": 0.80860731,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": -0.53278537,
+            "interval": [
+              -1.32345487,
+              0.28160226
+            ],
+            "better": 37,
+            "tied": 0,
+            "worse": 19
+          },
+          "centeredMSE": {
+            "mean": -8.21216609,
+            "interval": [
+              -37.35133054,
+              20.72297938
+            ],
+            "better": 31,
+            "tied": 0,
+            "worse": 25
+          },
+          "squaredMeanError": {
+            "mean": -87.34608677,
+            "interval": [
+              -133.15550155,
+              -44.46495611
+            ],
+            "better": 45,
+            "tied": 0,
+            "worse": 11
+          },
+          "mse": {
+            "mean": -95.55825285,
+            "interval": [
+              -165.53409503,
+              -28.83735561
+            ],
+            "better": 44,
+            "tied": 0,
+            "worse": 12
+          }
+        },
+        "rmsChange": 13.69979159
+      },
+      "withheld": {
+        "original": {
+          "mae": 23.79632506,
+          "rmse": 32.96248642,
+          "centeredRMSE": 20.37769745,
+          "coverage": 0.69231614,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 23.93412822,
+          "rmse": 33.03674717,
+          "centeredRMSE": 20.49079163,
+          "coverage": 0.69007244,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": 0.13780316,
+            "interval": [
+              0.07276311,
+              0.20936732
+            ],
+            "better": 15,
+            "tied": 6,
+            "worse": 35
+          },
+          "centeredMSE": {
+            "mean": 4.6219885,
+            "interval": [
+              2.43722425,
+              7.06331771
+            ],
+            "better": 13,
+            "tied": 6,
+            "worse": 37
+          },
+          "squaredMeanError": {
+            "mean": 0.27916462,
+            "interval": [
+              -1.60282602,
+              2.55855507
+            ],
+            "better": 27,
+            "tied": 6,
+            "worse": 23
+          },
+          "mse": {
+            "mean": 4.90115312,
+            "interval": [
+              2.4459157,
+              7.58912176
+            ],
+            "better": 11,
+            "tied": 6,
+            "worse": 39
+          }
+        },
+        "rmsChange": 1.99141528
+      }
+    },
+    "added": {
+      "people": 51,
+      "hours": 452,
+      "recorded": {
+        "original": {
+          "mae": 17.41842814,
+          "rmse": 23.57672152,
+          "centeredRMSE": 14.14073704,
+          "coverage": 0.86985884,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 18.29363448,
+          "rmse": 24.27636386,
+          "centeredRMSE": 13.01115551,
+          "coverage": 0.87851642,
+          "outsideFilter": 0.00019223
+        },
+        "paired": {
+          "mae": {
+            "mean": 0.87520634,
+            "interval": [
+              -0.75431108,
+              2.59216802
+            ],
+            "better": 29,
+            "tied": 0,
+            "worse": 22
+          },
+          "centeredMSE": {
+            "mean": -30.67027642,
+            "interval": [
+              -61.45430455,
+              -6.71030411
+            ],
+            "better": 29,
+            "tied": 1,
+            "worse": 21
+          },
+          "squaredMeanError": {
+            "mean": 64.15032108,
+            "interval": [
+              -31.06807237,
+              173.02332455
+            ],
+            "better": 32,
+            "tied": 0,
+            "worse": 19
+          },
+          "mse": {
+            "mean": 33.48004466,
+            "interval": [
+              -78.24774968,
+              153.49529809
+            ],
+            "better": 28,
+            "tied": 0,
+            "worse": 23
+          }
+        },
+        "rmsChange": 14.394331
+      },
+      "delayed": {
+        "original": {
+          "mae": 18.09250404,
+          "rmse": 24.75260554,
+          "centeredRMSE": 15.26699482,
+          "coverage": 0.84235191,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 18.93967127,
+          "rmse": 25.270283,
+          "centeredRMSE": 16.42175013,
+          "coverage": 0.84951939,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": 0.84716724,
+            "interval": [
+              -0.35933729,
+              2.10489129
+            ],
+            "better": 23,
+            "tied": 1,
+            "worse": 27
+          },
+          "centeredMSE": {
+            "mean": 36.59274652,
+            "interval": [
+              15.08224049,
+              58.32820872
+            ],
+            "better": 9,
+            "tied": 1,
+            "worse": 41
+          },
+          "squaredMeanError": {
+            "mean": -10.69702474,
+            "interval": [
+              -80.4049954,
+              60.14534461
+            ],
+            "better": 35,
+            "tied": 1,
+            "worse": 15
+          },
+          "mse": {
+            "mean": 25.89572179,
+            "interval": [
+              -58.05053583,
+              112.41176632
+            ],
+            "better": 26,
+            "tied": 1,
+            "worse": 24
+          }
+        },
+        "rmsChange": 13.51646435
+      },
+      "withheld": {
+        "original": {
+          "mae": 20.91448158,
+          "rmse": 28.74146879,
+          "centeredRMSE": 15.74046693,
+          "coverage": 0.75318311,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 21.09628227,
+          "rmse": 28.8557797,
+          "centeredRMSE": 15.88387171,
+          "coverage": 0.75003447,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": 0.18180069,
+            "interval": [
+              0.09345683,
+              0.27591117
+            ],
+            "better": 14,
+            "tied": 6,
+            "worse": 31
+          },
+          "centeredMSE": {
+            "mean": 4.5350812,
+            "interval": [
+              1.83418173,
+              7.92077826
+            ],
+            "better": 15,
+            "tied": 6,
+            "worse": 30
+          },
+          "squaredMeanError": {
+            "mean": 2.0489128,
+            "interval": [
+              -0.90087227,
+              5.34985485
+            ],
+            "better": 24,
+            "tied": 6,
+            "worse": 21
+          },
+          "mse": {
+            "mean": 6.583994,
+            "interval": [
+              2.6013151,
+              11.50082386
+            ],
+            "better": 14,
+            "tied": 6,
+            "worse": 31
+          }
+        },
+        "rmsChange": 2.41898071
+      }
+    }
+  },
+  "hupa": {
+    "seed": 319,
+    "all": {
+      "people": 25,
+      "hours": 2766,
+      "recorded": {
+        "original": {
+          "mae": 10.17339343,
+          "rmse": 13.77036299,
+          "centeredRMSE": 9.89942299,
+          "coverage": 0.97000506,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 10.01058954,
+          "rmse": 13.3874664,
+          "centeredRMSE": 9.70344213,
+          "coverage": 0.97183138,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": -0.16280389,
+            "interval": [
+              -0.3074512,
+              -0.02270887
+            ],
+            "better": 15,
+            "tied": 0,
+            "worse": 10
+          },
+          "centeredMSE": {
+            "mean": -3.84178641,
+            "interval": [
+              -8.74505422,
+              0.64208443
+            ],
+            "better": 15,
+            "tied": 0,
+            "worse": 10
+          },
+          "squaredMeanError": {
+            "mean": -6.55685389,
+            "interval": [
+              -9.08988271,
+              -4.28349197
+            ],
+            "better": 22,
+            "tied": 0,
+            "worse": 3
+          },
+          "mse": {
+            "mean": -10.39864031,
+            "interval": [
+              -17.11144635,
+              -4.30624102
+            ],
+            "better": 17,
+            "tied": 0,
+            "worse": 8
+          }
+        },
+        "rmsChange": 4.63232099
+      },
+      "delayed": {
+        "original": {
+          "mae": 11.17492145,
+          "rmse": 15.0566151,
+          "centeredRMSE": 11.43315693,
+          "coverage": 0.94384625,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 11.53481844,
+          "rmse": 15.37230377,
+          "centeredRMSE": 12.13606881,
+          "coverage": 0.94417726,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": 0.35989698,
+            "interval": [
+              0.23620701,
+              0.47947723
+            ],
+            "better": 2,
+            "tied": 0,
+            "worse": 23
+          },
+          "centeredMSE": {
+            "mean": 16.56708893,
+            "interval": [
+              12.91942711,
+              20.02515485
+            ],
+            "better": 2,
+            "tied": 0,
+            "worse": 23
+          },
+          "squaredMeanError": {
+            "mean": -6.96102402,
+            "interval": [
+              -9.74844976,
+              -4.52267503
+            ],
+            "better": 23,
+            "tied": 0,
+            "worse": 2
+          },
+          "mse": {
+            "mean": 9.60606491,
+            "interval": [
+              4.15832805,
+              14.37123507
+            ],
+            "better": 5,
+            "tied": 0,
+            "worse": 20
+          }
+        },
+        "rmsChange": 4.37609084
+      },
+      "withheld": {
+        "original": {
+          "mae": 11.61873364,
+          "rmse": 15.87827185,
+          "centeredRMSE": 11.38405278,
+          "coverage": 0.91933529,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 11.6385727,
+          "rmse": 15.88169054,
+          "centeredRMSE": 11.4407526,
+          "coverage": 0.91893664,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": 0.01983906,
+            "interval": [
+              -0.00401787,
+              0.04761444
+            ],
+            "better": 12,
+            "tied": 1,
+            "worse": 12
+          },
+          "centeredMSE": {
+            "mean": 1.2941623,
+            "interval": [
+              0.83689999,
+              1.80447807
+            ],
+            "better": 5,
+            "tied": 0,
+            "worse": 20
+          },
+          "squaredMeanError": {
+            "mean": -1.18558479,
+            "interval": [
+              -1.81421286,
+              -0.6325059
+            ],
+            "better": 20,
+            "tied": 0,
+            "worse": 5
+          },
+          "mse": {
+            "mean": 0.10857751,
+            "interval": [
+              -0.62155653,
+              0.88113108
+            ],
+            "better": 14,
+            "tied": 0,
+            "worse": 11
+          }
+        },
+        "rmsChange": 1.19159216
+      }
+    },
+    "prior": {
+      "people": 25,
+      "hours": 1273,
+      "recorded": {
+        "original": {
+          "mae": 10.3851611,
+          "rmse": 15.00569917,
+          "centeredRMSE": 11.45763869,
+          "coverage": 0.96994863,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 10.16431144,
+          "rmse": 14.29284479,
+          "centeredRMSE": 11.04523063,
+          "coverage": 0.97331734,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": -0.22084965,
+            "interval": [
+              -0.50924624,
+              0.08284706
+            ],
+            "better": 16,
+            "tied": 0,
+            "worse": 9
+          },
+          "centeredMSE": {
+            "mean": -9.28036471,
+            "interval": [
+              -24.30876571,
+              1.95064499
+            ],
+            "better": 13,
+            "tied": 0,
+            "worse": 12
+          },
+          "squaredMeanError": {
+            "mean": -11.60523074,
+            "interval": [
+              -17.00454835,
+              -6.71765871
+            ],
+            "better": 22,
+            "tied": 0,
+            "worse": 3
+          },
+          "mse": {
+            "mean": -20.88559545,
+            "interval": [
+              -40.57779008,
+              -5.86763792
+            ],
+            "better": 20,
+            "tied": 0,
+            "worse": 5
+          }
+        },
+        "rmsChange": 5.72678115
+      },
+      "delayed": {
+        "original": {
+          "mae": 11.99718308,
+          "rmse": 16.96812558,
+          "centeredRMSE": 13.57673197,
+          "coverage": 0.92977241,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 12.3400993,
+          "rmse": 17.09735313,
+          "centeredRMSE": 14.19729372,
+          "coverage": 0.93275696,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": 0.34291623,
+            "interval": [
+              0.09744097,
+              0.59082566
+            ],
+            "better": 9,
+            "tied": 0,
+            "worse": 16
+          },
+          "centeredMSE": {
+            "mean": 17.23549792,
+            "interval": [
+              9.16619506,
+              24.83779271
+            ],
+            "better": 5,
+            "tied": 0,
+            "worse": 20
+          },
+          "squaredMeanError": {
+            "mean": -12.83329964,
+            "interval": [
+              -17.86496491,
+              -8.12891346
+            ],
+            "better": 22,
+            "tied": 0,
+            "worse": 3
+          },
+          "mse": {
+            "mean": 4.40219828,
+            "interval": [
+              -7.10773519,
+              14.67065286
+            ],
+            "better": 7,
+            "tied": 0,
+            "worse": 18
+          }
+        },
+        "rmsChange": 5.33316109
+      },
+      "withheld": {
+        "original": {
+          "mae": 13.18739214,
+          "rmse": 18.59524009,
+          "centeredRMSE": 13.72326344,
+          "coverage": 0.89022402,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 13.22938954,
+          "rmse": 18.62359247,
+          "centeredRMSE": 13.7403523,
+          "coverage": 0.8892,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": 0.0419974,
+            "interval": [
+              -0.00709904,
+              0.09179894
+            ],
+            "better": 5,
+            "tied": 5,
+            "worse": 15
+          },
+          "centeredMSE": {
+            "mean": 0.46932203,
+            "interval": [
+              -0.42958185,
+              1.26058215
+            ],
+            "better": 5,
+            "tied": 5,
+            "worse": 15
+          },
+          "squaredMeanError": {
+            "mean": 0.58592015,
+            "interval": [
+              -0.09133513,
+              1.31576251
+            ],
+            "better": 7,
+            "tied": 5,
+            "worse": 13
+          },
+          "mse": {
+            "mean": 1.05524217,
+            "interval": [
+              -0.20110849,
+              2.27918362
+            ],
+            "better": 7,
+            "tied": 5,
+            "worse": 13
+          }
+        },
+        "rmsChange": 1.06910239
+      }
+    },
+    "added": {
+      "people": 25,
+      "hours": 1493,
+      "recorded": {
+        "original": {
+          "mae": 10.04722515,
+          "rmse": 13.10453913,
+          "centeredRMSE": 8.96421093,
+          "coverage": 0.96991178,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 9.93691144,
+          "rmse": 12.92595293,
+          "centeredRMSE": 8.90779649,
+          "coverage": 0.97121003,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": -0.11031372,
+            "interval": [
+              -0.21034993,
+              -0.01035125
+            ],
+            "better": 15,
+            "tied": 0,
+            "worse": 10
+          },
+          "centeredMSE": {
+            "mean": -1.00823927,
+            "interval": [
+              -4.06367943,
+              1.97663696
+            ],
+            "better": 11,
+            "tied": 0,
+            "worse": 14
+          },
+          "squaredMeanError": {
+            "mean": -3.64044743,
+            "interval": [
+              -4.9208765,
+              -2.39008827
+            ],
+            "better": 21,
+            "tied": 0,
+            "worse": 4
+          },
+          "mse": {
+            "mean": -4.6486867,
+            "interval": [
+              -8.1920823,
+              -1.29615398
+            ],
+            "better": 14,
+            "tied": 0,
+            "worse": 11
+          }
+        },
+        "rmsChange": 3.79069817
+      },
+      "delayed": {
+        "original": {
+          "mae": 10.67675571,
+          "rmse": 13.89942632,
+          "centeredRMSE": 10.02216028,
+          "coverage": 0.95248618,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 11.0386047,
+          "rmse": 14.33168989,
+          "centeredRMSE": 10.77869687,
+          "coverage": 0.95125324,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": 0.36184899,
+            "interval": [
+              0.29608241,
+              0.42208142
+            ],
+            "better": 1,
+            "tied": 0,
+            "worse": 24
+          },
+          "centeredMSE": {
+            "mean": 15.73660956,
+            "interval": [
+              14.1160844,
+              17.2984254
+            ],
+            "better": 0,
+            "tied": 0,
+            "worse": 25
+          },
+          "squaredMeanError": {
+            "mean": -3.53332662,
+            "interval": [
+              -5.01853653,
+              -2.04481443
+            ],
+            "better": 20,
+            "tied": 0,
+            "worse": 5
+          },
+          "mse": {
+            "mean": 12.20328294,
+            "interval": [
+              9.86272789,
+              14.37836617
+            ],
+            "better": 1,
+            "tied": 0,
+            "worse": 24
+          }
+        },
+        "rmsChange": 3.5678127
+      },
+      "withheld": {
+        "original": {
+          "mae": 10.65752696,
+          "rmse": 14.05836215,
+          "centeredRMSE": 9.81921023,
+          "coverage": 0.9396413,
+          "outsideFilter": 0.0
+        },
+        "corrected": {
+          "mae": 10.6480295,
+          "rmse": 14.02710404,
+          "centeredRMSE": 9.9101824,
+          "coverage": 0.94003485,
+          "outsideFilter": 0.0
+        },
+        "paired": {
+          "mae": {
+            "mean": -0.00949746,
+            "interval": [
+              -0.03354331,
+              0.01284433
+            ],
+            "better": 14,
+            "tied": 1,
+            "worse": 10
+          },
+          "centeredMSE": {
+            "mean": 1.79482562,
+            "interval": [
+              1.07908181,
+              2.57024731
+            ],
+            "better": 5,
+            "tied": 0,
+            "worse": 20
+          },
+          "squaredMeanError": {
+            "mean": -2.67272427,
+            "interval": [
+              -3.70010588,
+              -1.78356635
+            ],
+            "better": 24,
+            "tied": 0,
+            "worse": 1
+          },
+          "mse": {
+            "mean": -0.87789864,
+            "interval": [
+              -1.74335973,
+              -0.08659298
+            ],
+            "better": 18,
+            "tied": 0,
+            "worse": 7
+          }
+        },
+        "rmsChange": 1.2352243
+      }
+    }
+  }
+}

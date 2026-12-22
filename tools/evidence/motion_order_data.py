@@ -53,7 +53,16 @@ class Hours:
         )
 
 
-def exposures(ids, minute, logs, pairs, steps=None):
+def timing_criteria(motion):
+    a = motion[:, FUTURE, :5]
+    total = a.sum(axis=(1, 2))
+    return (
+        ("duration", (total >= 2 - 1e-6) & (total <= 10 + 1e-6)),
+        ("displaced", np.abs(a - a[:, ::-1]).sum(axis=(1, 2)) >= 4 - 1e-6),
+    )
+
+
+def exposures(ids, minute, logs, pairs, steps=None, *, broad=False):
     """One whole-hour window. Select using time, actions and availability only."""
     pairs = np.array(pairs[:, :SPAN], dtype=float, copy=True)
     logged = np.asarray(logs[:, :SPAN], dtype=float)
@@ -72,7 +81,12 @@ def exposures(ids, minute, logs, pairs, steps=None):
         motion.fill(0)
         motion[:, :, 0] = steps[:, :SPAN] >= 300
     a = motion[:, FUTURE, :5]
-    total = a.sum(axis=(1, 2))
+    if broad:
+        criteria = (
+            ("recentOrPlanned", (motion[:, HISTORY - 2 :, :5] > 0).any(axis=(1, 2))),
+        )
+    else:
+        criteria = timing_criteria(motion)
     valid = np.isfinite(pairs[:, :, 1])
     keep = np.ones(len(ids), dtype=bool)
     counts = {"candidate": len(ids)}
@@ -86,8 +100,7 @@ def exposures(ids, minute, logs, pairs, steps=None):
         ("available", usable),
         ("awake", ~(motion[:, FUTURE, 5] > 0).any(axis=1)),
         ("oneAtATime", (a.sum(axis=2) <= 1 + 1e-6).all(axis=1)),
-        ("duration", (total >= 2 - 1e-6) & (total <= 10 + 1e-6)),
-        ("displaced", np.abs(a - a[:, ::-1]).sum(axis=(1, 2)) >= 4 - 1e-6),
+        *criteria,
     ):
         keep &= ok
         counts[key] = int(keep.sum())
@@ -109,7 +122,7 @@ def exposures(ids, minute, logs, pairs, steps=None):
     return windows, counts
 
 
-def brno(sessions):
+def brno(sessions, *, broad=False):
     # Do not inherit paired glucose eligibility from the earlier study.
     subjects = []
     minutes = []
@@ -124,13 +137,13 @@ def brno(sessions):
         diaries.append(ss.diary[ix])
         signals.append(ss.series[ix])
     return exposures(
-        *(np.concatenate(v) for v in (subjects, minutes, diaries, signals))
+        *(np.concatenate(v) for v in (subjects, minutes, diaries, signals)), broad=broad
     )
 
 
-def hupa(source):
+def hupa(source, *, broad=False):
     people, logs, signals, steps, _ = watch.load(source)
     # Use the stored sine/cosine pair at the first bin of the forecast.
     angle = np.arctan2(logs[:, HISTORY, 0].astype(float), logs[:, HISTORY, 1])
     minute = np.rint(angle * 288 / (2 * np.pi)).astype(int) % 288 * 5
-    return exposures(people, minute, logs, signals, steps)
+    return exposures(people, minute, logs, signals, steps, broad=broad)

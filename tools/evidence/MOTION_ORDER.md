@@ -1,6 +1,6 @@
 # When a pulse forecast gets the timing right
 
-[Question fixed before analysis](MOTION_ORDER_PROTOCOL.md) · [Aggregate results](motion_order.json) · [Original model](ARRIVAL.md) · [Interactive timeline](https://yj-yu.github.io/human-worldmodel/#world/timeline)
+[Follow-up with schedule errors](MOTION_ADAPTER.md) · [Question fixed before analysis](MOTION_ORDER_PROTOCOL.md) · [Aggregate results](motion_order.json) · [Original model](ARRIVAL.md) · [Interactive timeline](https://yj-yu.github.io/human-worldmodel/#world/timeline)
 
 Knowing **when** movement was recorded improved the recurrent model's pulse forecasts over giving it the same activities in reverse order. The result held for each person's average error in the selected hours at both sites. **A simple linear response predicted the shape of the pulse curve better still.** The recurrent model with the recorded schedule had smaller absolute errors in pulse level than the linear comparator. The two models were trained for different objectives.
 

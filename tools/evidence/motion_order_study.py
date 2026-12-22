@@ -28,13 +28,15 @@ def centered(x):
     return x - x.mean(axis=1, keepdims=True)
 
 
-def ridge_design(hours):
+def lagged_motion(hours):
     a = hours.motion[:, :, :5]
-    return centered(
-        np.concatenate(
-            [a[:, m.HISTORY - lag : m.SPAN - lag] for lag in range(3)], axis=2
-        )
+    return np.concatenate(
+        [a[:, m.HISTORY - lag : m.SPAN - lag] for lag in range(3)], axis=2
     )
+
+
+def ridge_design(hours):
+    return centered(lagged_motion(hours))
 
 
 def fit_linear(hours):
@@ -85,6 +87,10 @@ def project(hours, engine):
         ):
             raise ValueError("Different activity totals")
 
+    return simulate(hours, engine, paths)
+
+
+def simulate(hours, engine, paths):
     def step(z, i, a, y=None):
         return engine.advance(
             z,
