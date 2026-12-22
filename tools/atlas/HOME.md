@@ -36,6 +36,8 @@ A live preview has its own cursor. Dragging, pausing or changing cameras never a
 
 A replay from the journal has no commit callback. It uses the stored station coordinate, time and temperature and the current lights. It restores the camera on exit. Neither viewing an old action nor switching to Canvas2D changes the saved day. The timeline displays whole-minute readings. Evaporation demand and capacity describe the next interval, so at the cut they change as soon as the scheduled exposure ends.
 
+Press O to open the organ view during a visit, on pause or in replay. `HomeInside` shares the current run with `Pathway.ledger` and the interactive 3D `PathwayStage`. The digestive bars sum available carbohydrate across the schedule. A void has three views. Before and After hold the sampling minute and display its timestamp, while Now keeps the home cursor. An empty reservoir has an undefined concentration. Only geometry uses the 40–550 mL limits. When replaying a previous visit, `HomeDay.through` recomputes the schedule through that visit. An instantaneous event at the next boundary cannot change its last frame.
+
 ## Private checkpoints
 
 The clock and journal both export `day.hwm-home.json`. A checkpoint contains the entry schedule and numeric profile, completed visits with room temperature and station coordinates, total and pending travel, lighting and a stationary pose. The save excludes typed commands, undo history, pending actions, future paths, frame buffers and computed samples. The CSV is a separate snapshot of the results.

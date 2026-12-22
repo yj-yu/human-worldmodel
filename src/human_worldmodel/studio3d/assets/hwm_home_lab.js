@@ -56,6 +56,7 @@
       content = $('content'),
       abort = new AbortController(),
       { signal } = abort;
+    const inside = S.HomeInside.create(scope, l, signal);
     const cached = a.saved;
     const player = cached?.player || P.initial();
     let day = cached?.day || H.initial({ person: st.person, start: st.start });
@@ -129,6 +130,7 @@
     }
     function refresh(d = day) {
       displayed = d;
+      inside.render(d);
       $('vitals').innerHTML = B.vitals(d, l);
       $('clock').textContent = l.at(d.start, d.at);
       $('deg').textContent = d.temperature + '°C';
@@ -263,7 +265,8 @@
               };
             }
           }
-          if (stopped !== paused) {
+          const changing = stopped !== paused;
+          if (changing) {
             stopped = paused;
             scope.dataset.paused = String(paused);
             const caption = paused ? t('재생', 'Play') : t('일시 정지', 'Pause');
@@ -288,14 +291,14 @@
             slider.dataset.elapsed = String(elapsed);
             slider.setAttribute('aria-valuetext', l.at(result.start, minute) + ' · ' + detail);
             refresh({ ...result, at: minute, temperature, visit: row });
-          }
+          } else if (changing) inside.render(displayed);
         },
         finish,
       );
     }
     function review(index) {
       const row = day.log[index];
-      if (row?.place) transport(day, row);
+      if (row?.place) transport(H.through(day, index), row);
     }
     function stop() {
       revision++;
@@ -619,6 +622,7 @@
         if (!b || b.disabled) return;
         const k = b.dataset.hm;
         try {
+          if (k === 'inside' || k.startsWith('inside-')) return inside.command(k);
           if (k === 'back') return close();
           if (k === 'stop') return stop();
           if (k === 'earlier' || k === 'later') {
@@ -689,6 +693,7 @@
           at: displayed.at,
           data: displayed.run.data,
         }),
+        inside: () => inside.command('inside'),
         busy: busyNow,
         move: walk,
         arrive,

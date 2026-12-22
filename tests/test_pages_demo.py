@@ -9471,3 +9471,95 @@ def test_home_can_sleep_through_midnight_and_transfer_pressure(staged_page):
     page.wait_for_function(
         "document.querySelector('[data-w=edit-0]').innerText.includes('900')"
     )
+
+
+def test_home_organs_track_food_and_keep_a_future_void_out_of_replay(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 620})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+
+    def press(k):
+        page.locator(f'#hm-root [data-hm="{k}"]:visible').first.click()
+
+    def paused(at):
+        page.wait_for_selector(f'#hm-root[data-paused=true][data-shown="{at}"]')
+
+    def organ(mode, at):
+        page.wait_for_selector(f'#hm-organs[data-mode="{mode}"][data-at="{at}"]')
+
+    def value(name):
+        return page.inner_text(f"#hm-organ-values [data-value={name}] b")
+
+    def checkpoint():
+        press("journal")
+        with page.expect_download() as dl:
+            press("checkpoint")
+        return dl.value.path().read_bytes()
+
+    page.fill("#hm-input", "초코파이 한 상자 먹고 한 시간 뒤 소변")
+    page.press("#hm-input", "Enter")
+    page.check("#hm-manual")
+    press("run")
+    paused(0)
+    page.locator("#hm-seek").evaluate(
+        "(e)=>{e.value='600';e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    paused(10)
+    page.keyboard.press("o")
+    organ(1, 10)
+    assert page.get_attribute("#hm-organs", "data-extrapolated") == "true"
+    assert (
+        abs(sum(float(value(k)) for k in ("stomach", "intestine", "systemic")) - 150)
+        < 0.16
+    )
+    assert page.locator("#hm-organs").evaluate(
+        "e=>e.scrollWidth<=e.clientWidth+1 && e.getBoundingClientRect().bottom<document.querySelector('#hm-motion').getBoundingClientRect().top"
+    )
+    press("inside-2")
+    organ(2, 10)
+    page.press("#hm-organ-model", "ArrowLeft")
+    press("inside-auto")
+    organ(1, 10)
+    for at in (20, 80):
+        page.press("#hm-seek", "End")
+        press("freeze")
+        paused(at)
+    organ(3, 80)
+    press("inside-before")
+    assert "mg/dL" in page.inner_text("#hm-sample-text")
+    volume = value("volume")
+    assert float(volume) > 0
+    press("inside-after")
+    assert value("volume") == "0.0" and value("bladder") == "—"
+    press("inside-now")
+    page.press("#hm-seek", "End")
+    press("freeze")
+    done = '#hm-root[data-minute="81"][data-actions="3"][data-busy=false]'
+    page.wait_for_selector(done)
+    organ(3, 81)
+    press("inside-before")
+    organ(3, 80)
+    page.wait_for_selector(done)
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-organs", state="hidden")
+    file = checkpoint()
+    press("replay-1")
+    page.wait_for_selector("#hm-root[data-stage=review]")
+    page.keyboard.press("o")
+    page.press("#hm-seek", "End")
+    paused(80)
+    press("inside-3")
+    organ(3, 80)
+    assert page.locator("#hm-sample").is_hidden()
+    assert value("volume") == volume
+    press("stop")
+    page.wait_for_selector(done)
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-organs", state="hidden")
+    assert file == checkpoint()

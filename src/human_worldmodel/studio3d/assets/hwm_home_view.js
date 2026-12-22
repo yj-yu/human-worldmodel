@@ -74,11 +74,13 @@
  ${btn('undo', t('직전 행동 되돌리기', 'Undo action'), icon('undo', 18))}
  ${btn('camera', t('캐릭터 따라가기 (C)', 'Follow character (C)'), icon('profile', 17) + `<span id="hm-camera"></span>`)}
  ${btn('view', t('집 전체 보기 전환 (V)', 'Toggle overview (V)'), icon('cube', 17) + `<span id="hm-view"></span>`)}
+ ${btn('inside', t('몸속 보기 (O)', 'Inside the body (O)'), icon('group', 18) + '<span>' + t('몸속', 'Organs') + '</span>', '', 'aria-expanded="false" aria-controls="hm-organs"')}
  ${btn('time', t('집 설정', 'Home settings'), icon('sliders', 18))}
  ${btn('help', t('조작 방법', 'Controls'), icon('info', 18))}
  </div></div>
  ${btn('journal', t('몸 상태와 활동 기록', 'Body and activity'), `<div id="hm-vitals"></div><div class="hm-sub">${icon('pulse', 16)}${t('가상 신체', 'Simulation')}<span>${t('기록', 'Log')} ${icon('more', 13)}</span></div>`, 'hm-glass hm-readout')}
  ${btn('view', t('평면도와 3D 시점 전환', 'Toggle overview'), map(), 'hm-glass hm-mini')}
+ ${S.HomeInside.markup(t)}
  <div id="hm-motion" class="hm-glass" hidden>
  <div class="hm-caption"><small id="hm-during"></small><span id="hm-going"></span></div>
  ${btn('freeze', t('일시 정지', 'Pause'), icon('pause', 18), '', 'id="hm-freeze" hidden')}
@@ -344,6 +346,7 @@
   function help({ t }, fallback) {
     return `<p>${t('물건을 눌러 다가가거나 바닥을 눌러 이동하세요. 목적지에서 먹고 마시거나 운동하고 쉴 수 있습니다.', 'Tap an object to approach it or tap a floor spot to walk. Eat, drink, exercise or rest when you arrive.')}</p>
  ${!fallback ? `<p>${t('C나 사람 아이콘으로 눈높이와 3인칭을 전환합니다. 드래그해 둘러보고, 두 손가락이나 휠로 확대합니다. V로 집 전체를 봅니다. 벽에 붙으면 카메라가 잠시 가까워집니다.', 'Press C or tap the person to switch between first person and following your character. Drag to look, pinch or scroll to zoom. V toggles the overview. The camera pulls in near walls.')}</p>` : `<p>${t('이 기기에서는 평면도로 이동합니다. 신체 계산과 행동은 같습니다.', 'Using the floor plan on this device. Actions and physiology are identical.')}</p>`}
+ <p>${t('O나 몸속 아이콘으로 장기를 열고, 위·장과 순환, 요로를 번갈아 보세요. 드래그해 돌리거나 장기를 눌러 이름을 확인합니다.', 'Press O or tap Organs to explore digestion, circulation and the urinary tract. Drag to turn and tap a structure for its name.')}</p>
  <p>${t('WASD 이동 · 방향키 전진과 회전 · E 사용 · Esc 중단. 휴대폰은 왼쪽 원을 밉니다.', 'WASD to move, arrows for forward and turn, E to use, Esc to cancel. Slide the left pad on a phone.')}</p>
  <p>${t('행동 중 스페이스바나 일시 정지를 누르면 막대와 ±1분 버튼으로 시간을 조절할 수 있습니다. 여기까지만 적용을 누르면 지난 분량만 남고 남은 동선이 취소됩니다. 기록에서 장소별 행동을 다시 볼 수 있습니다.', 'Pause with Space or the pause button. Drag the timeline or step one minute at a time. Keep up to here saves whole minutes and cancels the remaining route. Replay completed visits in the activity log.')}</p>
  <p>${t('시간은 행동할 때 흐릅니다. 1.25 m/s로 실제 이동한 거리 75 m마다 걷기 1분을 더합니다. 그 아래 거리는 누적됩니다.', 'Time advances with actions. At 1.25 m/s each 75 m travelled adds one minute of walking. Shorter trips accumulate.')}</p>

@@ -748,3 +748,74 @@ def test_software_draw_lists_keep_doorways_and_match_profile_seams():
     assert.equal(draft.length,6*6*3*3);
     assert.deepEqual(Array.from(vertices.values()).sort().reduce((a,n)=>(a[n]++,a),[0,0,0,0]),[0,24,24,8]);
     """)
+
+
+def test_home_organ_window_tracks_available_carbs_and_does_not_leak_later_voids():
+    run("""
+    for(const key of ["meal_model","pathway","home_inside"])require("./hwm_"+key);
+    const {HomeInside:I,Pathway:P}=HWMStudio;
+    const base=H.initial({person});
+    const eating=place(base,"table",{kind:"meal",...F.meal([F.entry("pie",12)])});
+    const middle={...eating,at:10,visit:eating.log.at(-1)};
+    assert.equal(I.follow(base),0);
+    assert.equal(I.follow(middle),1);
+    const ledger=P.ledger(eating.run);
+    const digest=I.atTime(middle,ledger,1);
+    const values=r=>r.measures.map(v=>v[3]);
+    const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-7,[x,y]);
+    near(digest.consumed,150);
+    near(values(digest).reduce((a,b)=>a+b),150);
+    assert.ok(values(digest).every(x=>x>0));
+    assert.deepEqual(values(I.atTime(middle,ledger,2)),["glucose","insulin","flow"].map(k=>eating.run.data[k][10]));
+    const rested=place(eating,"sofa",{kind:"rest",duration:60});
+    const full=place(rested,"toilet",{kind:"void",amount:100});
+    const study=P.ledger(full.run);
+    assert.equal(I.follow(full),3);
+    const sample=full.run.samples[0];
+    const before=I.atTime(full,study,3,"before"),after=I.atTime(full,study,3,"after");
+    assert.equal(before.at,80);
+    near(before.volume,sample.ml);
+    near(before.concentration,sample.mgDl);
+    assert.equal(before.before,true);
+    assert.equal(after.at,80);
+    assert.deepEqual(values(after),[0,0,null]);
+    const now=I.atTime(full,study,3);
+    assert.equal(now.at,81);
+    assert.ok(now.volume>0);
+    assert.deepEqual(now.sample,sample);
+    const saved=JSON.stringify(full.log);
+    const old=H.through(full,1);
+    assert.deepEqual(old.events,rested.events);
+    assert.deepEqual(old.run.data,rested.run.data);
+    const replay=I.atTime(old,P.ledger(old.run),3,"before");
+    assert.equal(replay.at,80);
+    assert.ok(!replay.sample&&!replay.before);
+    assert.equal(I.follow(old),1);
+    near(replay.volume,before.volume);
+    assert.equal(JSON.stringify(full.log),saved);
+    const partial=place(rested,"toilet",{kind:"void",amount:25});
+    const remain=I.atTime(partial,P.ledger(partial.run),3,"after");
+    near(remain.volume,.75*before.volume);
+    near(remain.concentration,before.concentration);
+    assert.throws(()=>H.through(full,3),/location/);
+    assert.equal(I.follow(place(eating,"bike",{kind:"ergometer",duration:12})),2);
+    assert.equal(I.follow(place(eating,"bed",{kind:"asleep",duration:30})),0);
+    """)
+
+
+def test_home_replay_ends_at_exact_time_and_temperature_even_for_coalesced_events():
+    run("""
+    const d=H.climate(H.initial({person}),29.5);
+    const one=H.walk(d,H.strideMinute);
+    const two=H.walk(one,H.strideMinute);
+    const next=place(two,"bed",{kind:"asleep",duration:590});
+    const hot=place(H.climate(next,32),"sink",{kind:"water",amount:350});
+    for(const [i,history] of [one,two,next,hot].entries()){
+      const old=H.through(hot,i);
+      assert.deepEqual(old.events,history.events);
+      assert.equal(old.at,history.at);
+      assert.equal(old.temperature,history.temperature);
+      assert.deepEqual(old.run.data,history.run.data);
+      assert.deepEqual(old.log,history.log);
+    }
+    """)

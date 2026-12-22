@@ -379,6 +379,12 @@
     }
     function keydown(e) {
       if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || signal.aborted) return;
+      if (!blocked() && e.key === 'Escape' && !$('organs').hidden) {
+        e.preventDefault();
+        e.stopPropagation();
+        callbacks.inside();
+        return;
+      }
       if (e.key === 'Escape' && (blocked() || callbacks.busy() || player.path.length)) {
         e.preventDefault();
         e.stopPropagation();
@@ -392,6 +398,12 @@
         return;
       }
       if (blocked() || e.target.closest?.('input:not(#hm-seek),textarea,select')) return;
+      if (e.code === 'KeyO') {
+        e.preventDefault();
+        if (!e.repeat) callbacks.inside();
+        return;
+      }
+      if (e.target.closest?.('#hm-organs') && (e.defaultPrevented || e.code.startsWith('Arrow'))) return;
       if (e.target.id === 'hm-seek' && !['KeyV', 'KeyC'].includes(e.code)) return;
       if (e.code === 'KeyV' || e.code === 'KeyE' || e.code === 'KeyC') {
         e.preventDefault();

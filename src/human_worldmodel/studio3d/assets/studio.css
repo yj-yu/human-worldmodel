@@ -49444,3 +49444,340 @@ html[lang='ko'] .inspect-actions button {
   }
 }
 /* End fbCSS */
+
+/* Anatomy during apartment playback */
+#hm-root .hm-tools button[data-hm='inside'] {
+  color: #a5e7ff;
+}
+#hm-root .hm-tools button[data-hm='inside'][aria-expanded='true'] {
+  color: #eaffff;
+  background: #206062;
+}
+#hm-organs {
+  --oi: #a2ebd5;
+  --ot: #ffcb83;
+  width: 292px;
+  max-height: calc(100% - 175px);
+  max-width: calc(100% - var(--hm-pad) * 2);
+  font-variant-numeric: tabular-nums;
+  position: absolute;
+  top: calc(var(--hm-pad) + 58px);
+  right: var(--hm-pad);
+  z-index: 2;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  line-height: 1.38;
+}
+#hm-root #hm-organs {
+  background: #0c1a23f2;
+  padding: 8px;
+  box-shadow: 0 9px 34px #10172040;
+  border-color: #bbcbd240;
+}
+#hm-root:has(#hm-sheet:not([hidden])) #hm-organs {
+  visibility: hidden;
+}
+#hm-organs .hm-organ-top {
+  display: flex;
+  align-items: center;
+  padding-left: 6px;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+#hm-organs .hm-organ-top b {
+  font-weight: 620;
+  font-size: 14px;
+}
+#hm-organs time {
+  margin-right: auto;
+  color: var(--hm-quiet);
+  font-size: 12px;
+}
+#hm-root #hm-organs button {
+  padding: 4px 7px;
+  min-height: 31px;
+  font-size: 12px;
+  gap: 4px;
+  border-radius: 9px;
+}
+#hm-root #hm-organs [aria-pressed='true'] {
+  color: var(--oi);
+  background: #a4ebce20;
+}
+#hm-root #hm-organs [data-hm='inside-auto'] {
+  min-height: 26px;
+  font-weight: 530;
+  font-size: 11px;
+}
+#hm-root #hm-organs [data-hm='inside'] {
+  padding-inline: 6px;
+}
+#hm-organs .hm-organ-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 2px;
+  border-radius: 11px;
+  background: #0003;
+}
+#hm-root #hm-organs .hm-organ-tabs button {
+  padding: 3px;
+}
+#hm-root #hm-organs .hm-organ-tabs [aria-pressed='true'] {
+  color: #10221c;
+  background: var(--oi);
+  font-weight: 700;
+}
+#hm-organs .hm-organ-grid {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  margin-top: 8px;
+}
+#hm-organ-stage {
+  height: clamp(176px, 28svh, 281px);
+  min-height: 0;
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 1px #d7eef516;
+}
+#hm-root #hm-organs #hm-organ-stage button {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  min-height: 27px;
+  padding: 6px;
+  background: #183743cf;
+}
+#hm-organ-pick {
+  position: absolute;
+  bottom: 6px;
+  left: 7px;
+  color: #cfdee1;
+  font-size: 11px;
+  pointer-events: none;
+  max-width: calc(100% - 44px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 4px #051424,
+    0 0 6px #051424;
+  background: #06172088;
+  border-radius: 5px;
+  padding: 3px 5px;
+}
+#hm-organs .hm-organ-numbers {
+  padding: 2px 6px 4px;
+  align-self: center;
+}
+#hm-organ-title {
+  font-size: 12px;
+  color: var(--oi);
+  font-weight: 610;
+}
+#hm-organ-strip {
+  margin: 7px 0;
+  display: flex;
+  height: 5px;
+  background: #ffffff12;
+  border-radius: 5px;
+  overflow: hidden;
+}
+#hm-organ-values {
+  display: grid;
+  margin-block: 5px;
+  gap: 3px;
+}
+#hm-organ-values > div {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-height: 25px;
+}
+#hm-organ-values span {
+  margin-right: auto;
+  font-size: 12px;
+}
+#hm-organ-values small {
+  min-width: 43px;
+  font-size: 11px;
+  color: #c0d1d7;
+}
+#hm-organ-values b {
+  font-weight: 640;
+  font-size: 16px;
+}
+#hm-organs[data-mode='1'] #hm-organ-values span::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+#hm-organ-strip i,
+#hm-organs[data-mode='1'] #hm-organ-values :nth-child(1) span::before {
+  background: #f89b7c;
+}
+#hm-organ-strip i:nth-child(2),
+#hm-organs[data-mode='1'] #hm-organ-values :nth-child(2) span::before {
+  background: #ffd384;
+}
+#hm-organ-strip i:nth-child(3),
+#hm-organs[data-mode='1'] #hm-organ-values :nth-child(3) span::before {
+  background: var(--oi);
+}
+#hm-organ-note {
+  font-size: 11px;
+  color: #b8cbd2;
+}
+#hm-organs[data-extrapolated='true'] #hm-organ-note {
+  color: #ffd38a;
+}
+#hm-sample {
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1px solid var(--hm-line);
+}
+#hm-sample-text {
+  font-size: 11px;
+  color: var(--ot);
+  display: block;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+#hm-sample > div {
+  display: flex;
+  margin-top: 4px;
+  justify-content: space-between;
+}
+@media (max-width: 940px), (max-height: 680px) {
+  #hm-root .hm-tools [data-hm='inside'] span {
+    display: none;
+  }
+  #hm-organs {
+    width: 326px;
+    max-height: calc(100% - 204px);
+  }
+  #hm-organs .hm-organ-grid {
+    grid-template-columns: 44% minmax(0, 1fr);
+    gap: 7px;
+  }
+  #hm-organ-stage {
+    min-height: 148px;
+    height: 100%;
+    max-height: 218px;
+  }
+  #hm-organ-pick {
+    font-size: 10px;
+    left: 4px;
+    bottom: 5px;
+  }
+  #hm-organs .hm-organ-numbers {
+    padding: 0;
+  }
+  #hm-organ-title {
+    font-size: 11px;
+    word-break: keep-all;
+  }
+  #hm-organ-values {
+    gap: 3px;
+  }
+  #hm-organ-values > div {
+    gap: 4px;
+    min-height: 22px;
+  }
+  #hm-organ-values span {
+    font-size: 11px;
+  }
+  #hm-organ-values b {
+    font-size: 13px;
+  }
+  #hm-organ-values small {
+    min-width: 0;
+    font-size: 10px;
+  }
+  #hm-organ-note {
+    font-size: 10px;
+  }
+  #hm-root #hm-sample button {
+    min-height: 26px;
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 760px) and (min-height: 533px) {
+  #hm-organs {
+    top: 116px;
+    right: 11px;
+    max-height: calc(100% - 298px);
+    max-width: calc(100% - 22px);
+  }
+}
+@media (max-width: 570px) and (min-height: 533px) {
+  #hm-organs {
+    left: 50%;
+    transform: translateX(-50%);
+    right: auto;
+    width: 342px;
+  }
+  #hm-root:has(#hm-organs:not([hidden])) .hm-readout {
+    visibility: hidden;
+  }
+  #hm-organs {
+    top: 58px;
+    max-height: calc(100% - 238px);
+  }
+}
+@media (max-height: 532px) {
+  #hm-organs {
+    top: 51px;
+    max-height: calc(100% - 122px);
+    max-width: calc(50% - 20px);
+    right: 11px;
+  }
+  #hm-root[data-stage='review'] #hm-organs,
+  #hm-root[data-stage='action'] #hm-organs {
+    right: auto;
+    left: 11px;
+    max-height: calc(100% - 61px);
+  }
+  #hm-root:has(#hm-organs:not([hidden])) .hm-readout {
+    visibility: hidden;
+  }
+  #hm-root:has(#hm-organs:not([hidden])) #hm-motion {
+    right: 11px;
+    left: auto;
+    transform: none;
+    width: calc(50% - 15px);
+    max-width: none;
+    bottom: 11px;
+  }
+  #hm-organ-stage {
+    min-height: 112px;
+  }
+  #hm-root #hm-organs {
+    padding: 5px;
+  }
+  #hm-root #hm-organs button {
+    min-height: 26px;
+  }
+}
+@media (max-width: 395px) {
+  #hm-root .hm-tools [data-hm='time'] {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  #hm-organ-values > div {
+    gap: 3px;
+  }
+  #hm-organ-values span {
+    font-size: 10px;
+  }
+  #hm-organs .hm-organ-grid {
+    grid-template-columns: 43% minmax(0, 1fr);
+    gap: 5px;
+  }
+}
+/* End hmInCSS */

@@ -156,6 +156,20 @@
     ok(Number.isFinite(metres) && metres >= 0 && Math.abs(metres - walks * strideMinute - pending) < 1e-5);
     return finish({ ...climate(day, temperature), metres, pending });
   }
+  // At a visit's final boundary the next action may already have changed
+  // an instantaneous signal (for example, a void). Restore the schedule
+  // through this visit only. The player stays at the current location.
+  function through(day, index) {
+    check(Number.isInteger(index) && index >= 0 && index < day.log.length, 'location');
+    const { entry, person, start } = day;
+    let result = initial({ person, start, ...entry });
+    for (let i = 0; i <= index; i++) {
+      const { id, at, end, temperature, action, place } = day.log[i];
+      result = record(climate(result, temperature), id, end - at, action, place);
+      if (id === 'walk') result.metres += strideMinute;
+    }
+    return finish(result);
+  }
   // Only whole elapsed minutes may enter the day. Preserve the offered
   // portion so the first minutes of delivery have identical rates even
   // when a partial recipe does not round-trip through the food table.
@@ -186,6 +200,7 @@
     wait,
     walk,
     replay,
+    through,
     until,
     value,
     speed,
