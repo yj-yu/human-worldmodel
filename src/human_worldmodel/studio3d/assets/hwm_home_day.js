@@ -59,31 +59,67 @@
       start,
       at,
       temperature: 22,
+      humidity: normalHumidity,
+      air: normalAir,
       metres: 0,
       pending: 0,
       log: [],
     };
     return { ...day, run: solve(day) };
   }
-  function climate(day, value) {
+  // Preserve the whole-body defaults (including their implicit encoding).
+  const normalHumidity = D.climate.humidity.value;
+  const normalAir = D.climate.air.value;
+  const nonstandardAir = ({ humidity, air }) => humidity !== normalHumidity || air !== normalAir;
+  const exposed = (d) => d.temperature !== 22 || nonstandardAir(d);
+  function climate(day, value, humidity = day.humidity, air = day.air) {
     check(Number.isFinite(value) && value >= 20 && value <= 36, 'heat');
-    return { ...day, temperature: value };
+    // The same parameter bounds apply when receiving a saved visit.
+    for (const [name, reading] of Object.entries({ humidity, air })) {
+      const { min, max } = D.climate[name];
+      check(Number.isFinite(reading) && reading >= min && reading <= max, name);
+    }
+    return { ...day, temperature: value, humidity, air };
+  }
+  function exposure({ temperature, humidity, air }, at, duration) {
+    return D.makeEvent('heat', at, {
+      amount: temperature,
+      duration,
+      ...(humidity !== normalHumidity ? { humidity } : {}),
+      ...(air !== normalAir ? { air } : {}),
+    });
+  }
+  // A change of secretion law belongs to the person and requires an
+  // explicit re-solve. No weather is backfilled into prior minutes.
+  function sweatModel(day, useHeat) {
+    check(typeof useHeat === 'boolean', 'thermalSweat');
+    if (!!day.person.thermalSweat === useHeat) return day;
+    return finish({ ...day, person: D.personOf({ ...day.person, thermalSweat: useHeat }) });
+  }
+  // Compare the two heat flows without committing either a rest or an
+  // exercise session. Air movement here has no directional wind loading.
+  function cooling(room, effort = null) {
+    const events = [exposure(room, 0, 1)];
+    if (effort) {
+      check(D.events[effort.kind]?.exercise, 'location');
+      events.push(D.makeEvent(effort.kind, 0, { ...effort, duration: 1 }));
+    }
+    return D.thermalAt({ person: room.person, n: 1, events }, 0);
   }
   function record(day, id, minutes, action, place = null) {
-    const { temperature, at } = day,
+    const { temperature, humidity, air, at } = day,
       end = at + minutes;
     check(Number.isInteger(minutes) && minutes > 0 && end <= 1440, 'time');
     const events = day.events.slice();
     if (action) append(events, action);
-    // Temperature is an exposure during the time spent in the room.
-    if (temperature !== 22) {
+    // Apply the room only to time actually spent under these settings.
+    if (exposed(day)) {
       // A long bedtime can cross the per-event climate limit.
       const cap = D.maxDuration('heat');
-      for (let i = 0; i < minutes; i += cap)
-        append(events, D.makeEvent('heat', at + i, { amount: temperature, duration: Math.min(cap, minutes - i) }));
+      for (let i = 0; i < minutes; i += cap) append(events, exposure(day, at + i, Math.min(cap, minutes - i)));
     }
     check(events.length <= D.maxEvents, 'count');
-    const log = [...day.log, { id, at, end, action, place, temperature }];
+    const log = [...day.log, { id, at, end, action, place, temperature, humidity, air }];
     return { ...day, events, at: end, log };
   }
   function finish(day) {
@@ -126,17 +162,27 @@
   }
   // Re-run the same time, dose and location rules without solving all
   // 1,440 minutes for each individual step. No results are read from disk.
-  function replay({ entry, person, start, visits, pending, metres, temperature }) {
+  function replay({
+    entry,
+    person,
+    start,
+    visits,
+    pending,
+    metres,
+    temperature,
+    humidity = normalHumidity,
+    air = normalAir,
+  }) {
     const checkPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
     const ok = (v) => check(v, 'homeFile');
     ok(Array.isArray(visits) && visits.length <= 1440);
     let day = initial({ person, start, at: entry.at, events: entry.events });
     let walks = 0;
     for (const row of visits) {
-      ok(Array.isArray(row) && row.length === 5);
-      const [id, duration, room, point, action] = row;
+      ok(Array.isArray(row) && (row.length === 5 || row.length === 7));
+      const [id, duration, room, point, action, rh = normalHumidity, velocity = normalAir] = row;
       ok(typeof id === 'string' && Number.isInteger(duration));
-      day = climate(day, room);
+      day = climate(day, room, rh, velocity);
       if (id === 'walk') {
         day = walkMinute(day);
         walks++;
@@ -154,7 +200,7 @@
     }
     ok(Number.isFinite(pending) && pending >= 0 && pending < strideMinute);
     ok(Number.isFinite(metres) && metres >= 0 && Math.abs(metres - walks * strideMinute - pending) < 1e-5);
-    return finish({ ...climate(day, temperature), metres, pending });
+    return finish({ ...climate(day, temperature, humidity, air), metres, pending });
   }
   // At a visit's final boundary the next action may already have changed
   // an instantaneous signal (for example, a void). Restore the schedule
@@ -164,8 +210,8 @@
     const { entry, person, start } = day;
     let result = initial({ person, start, ...entry });
     for (let i = 0; i <= index; i++) {
-      const { id, at, end, temperature, action, place } = day.log[i];
-      result = record(climate(result, temperature), id, end - at, action, place);
+      const { id, at, end, temperature, humidity, air, action, place } = day.log[i];
+      result = record(climate(result, temperature, humidity, air), id, end - at, action, place);
       if (id === 'walk') result.metres += strideMinute;
     }
     return finish(result);
@@ -178,6 +224,8 @@
     check(
       at === day.at &&
         temperature === day.temperature &&
+        row.humidity === day.humidity &&
+        row.air === day.air &&
         Number.isInteger(minutes) &&
         minutes > 0 &&
         minutes < end - at,
@@ -196,6 +244,10 @@
     fresh,
     initial,
     climate,
+    exposed,
+    nonstandardAir,
+    cooling,
+    sweatModel,
     use,
     wait,
     walk,

@@ -49781,3 +49781,120 @@ html[lang='ko'] .inspect-actions button {
   }
 }
 /* End hmInCSS */
+
+/* Air movement and evaporative cooling at home */
+#hm-air-panel {
+  border-block: 1px solid var(--hm-line);
+  margin-block: 12px 8px;
+  font-variant-numeric: tabular-nums;
+}
+#hm-air-panel summary {
+  padding: 13px 0;
+  color: var(--hm-ink);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+#hm-air-panel[open] summary {
+  margin-bottom: 5px;
+}
+#hm-air-panel summary::marker {
+  color: var(--hm-accent);
+}
+#hm-air-panel summary b {
+  float: right;
+  color: var(--hm-accent);
+  font-size: 13px;
+}
+#hm-root #hm-sheet #hm-thermal {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin: 0;
+  accent-color: var(--hm-accent);
+  cursor: pointer;
+}
+#hm-root .hm-balance {
+  background: #07141a9c;
+  border-radius: 12px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  padding: 12px;
+  margin: 10px 0;
+  line-height: 1.35;
+}
+#hm-root .hm-balance strong {
+  font-weight: 600;
+  color: var(--hm-ink);
+  display: block;
+  margin-bottom: 9px;
+}
+#hm-root .hm-balance div[data-heat] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 7px;
+  color: var(--hm-quiet);
+}
+#hm-root .hm-balance b {
+  color: var(--hm-ink);
+  font-size: inherit;
+}
+#hm-root .hm-balance i {
+  display: block;
+  height: 5px;
+  border-radius: 6px;
+  grid-column: span 2;
+  background: #233941;
+}
+#hm-root .hm-balance i i {
+  background: var(--hm-accent);
+}
+#hm-root .hm-balance [data-heat='required'] i i {
+  background: var(--hm-warm);
+}
+#hm-root .hm-balance small {
+  font-size: inherit;
+  color: var(--hm-accent);
+  line-height: 1.4;
+  word-break: keep-all;
+}
+#hm-root .hm-balance[data-over='true'] small {
+  color: #ffb283;
+}
+#hm-root #hm-organ-cooling .hm-balance {
+  padding: 9px 10px;
+  margin: 6px 0 0;
+  font-size: 11px;
+}
+#hm-root #hm-organ-cooling .hm-balance strong {
+  color: var(--hm-quiet);
+  font-weight: 500;
+}
+@media (max-width: 940px), (max-height: 680px) {
+  #hm-root #hm-organ-cooling .hm-balance {
+    font-size: 10px;
+    padding: 6px;
+    margin-top: 3px;
+  }
+  #hm-root #hm-organ-cooling .hm-balance strong,
+  #hm-root #hm-organ-cooling .hm-balance div[data-heat] {
+    margin-bottom: 4px;
+  }
+  #hm-root #hm-organ-cooling .hm-balance i {
+    height: 3px;
+  }
+}
+@media (max-width: 370px) {
+  #hm-air-panel summary {
+    font-size: 13px;
+  }
+  #hm-air-panel summary b {
+    font-size: 12px;
+  }
+  #hm-air-panel select#hm-work {
+    max-width: 58%;
+  }
+}
+/* End hmAirCSS */

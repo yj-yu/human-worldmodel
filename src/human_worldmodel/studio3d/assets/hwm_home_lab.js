@@ -19,6 +19,9 @@
         'amount',
         'duration_min',
         'room_c',
+        'room_humidity_pct',
+        'room_air_m_per_s',
+        'sweat_model',
         'void_ml',
         'void_glucose_mg',
         'void_glucose_mg_dl',
@@ -38,6 +41,9 @@
           start?.action?.kind === 'asleep' ? '' : start?.action?.amount,
           start ? start.end - t : '',
           e?.temperature,
+          e?.humidity,
+          e?.air,
+          day.person.thermalSweat ? 'heat' : 'standard',
           sample?.ml,
           sample?.mg,
           sample?.mgDl,
@@ -140,6 +146,9 @@
         events: String(day.events.length),
         actions: String(day.log.length),
         lights,
+        humidity: String(d.humidity),
+        air: String(d.air),
+        sweat: d.person.thermalSweat ? 'heat' : 'standard',
         busy: String(busyNow()),
       });
       scope.querySelector('[data-hm="undo"]').disabled = !undo.length || busyNow();
@@ -233,7 +242,8 @@
       close();
       report('');
       animating = true;
-      status(location + ' · ' + name, review ? 'review' : 'action');
+      const caption = kind === 'ergometer' ? action.amount + ' W · ' + action.rpm + ' rpm' : name;
+      status(location + ' · ' + caption, review ? 'review' : 'action');
       const slider = $('seek'),
         button = $('freeze');
       slider.max = String(dt * 60);
@@ -404,6 +414,29 @@
       if (kind === 'ergometer') data.rpm = number('rpm');
       return data;
     }
+    function roomValues() {
+      return H.climate(day, $('temp').valueAsNumber, $('humidity').valueAsNumber, $('air').valueAsNumber);
+    }
+    function showHeat() {
+      const preview = $('heat-preview');
+      if (!preview) return;
+      preview.replaceChildren();
+      $('error').hidden = true;
+      if (!$('settings').checkValidity()) {
+        $('air-label').textContent = '—';
+        return;
+      }
+      try {
+        const room = roomValues();
+        $('air-label').textContent = B.climateText(room);
+        const watts = Number($('work').value);
+        const effort = watts ? { kind: 'ergometer', amount: watts, rpm: S.Dynamics.rpm.value } : null;
+        const heat = H.cooling(room, effort);
+        preview.innerHTML = B.balance(heat, t, '', $('thermal').checked);
+      } catch (e) {
+        error(e);
+      }
+    }
     function preview(changed = '') {
       const form = $('use');
       if (!form) return;
@@ -440,7 +473,7 @@
           at = next.at;
         let future = Math.min(next.run.n, at + 60);
         let rested = next;
-        if (day.temperature !== 22 && future > at) {
+        if (H.exposed(day) && future > at) {
           // The accepted input may itself fill the event budget.
           try {
             rested = H.wait(next, future - at);
@@ -454,6 +487,14 @@
         $('preview').innerHTML = `<h4>${l.name(key)} · ${V.unit(key)}</h4>
  <div class="hm-forecast"><span>${l.at(day.start, day.at)}<b>${first}</b></span>${V.icon('more', 15)}
  <span>${l.at(day.start, at)}<b>${last}</b></span>${future > at ? V.icon('more', 15) + `<span>${t('휴식', 'Rest')} +${future - at}${t('분', ' min')}<b>${V.value(key, H.value(rested, key, future), 1)}</b></span>` : ''}</div>`;
+        if (v.kind === 'ergometer') {
+          const rise = H.value(next, 'sweat') - H.value(day, 'sweat');
+          const foot = t('운동 중 추가 발한', 'Extra sweat during ride') + ' · ' + Math.round(rise) + ' mL';
+          $('preview').insertAdjacentHTML(
+            'beforeend',
+            B.balance(H.cooling(day, v), t, foot, !!day.person.thermalSweat),
+          );
+        }
       } catch (e) {
         error(e);
       }
@@ -471,12 +512,15 @@
       if (id === 'help') return show(id, B.help(l, scene.flat));
       if (id === 'journal') show(id, B.journal(day, l));
       if (id === 'places') show(id, B.places(player, l));
-      if (id === 'time') show(id, B.setup(day, st, lights));
+      if (id === 'time') {
+        show(id, B.setup(day, st, lights));
+        showHeat();
+      }
       if (id === 'body') {
         show(
           id,
           `<p>${t('집의 활동과 현재 시각을 전신에 적용합니다. 전신의 이전 일정은 실행 취소로 복원할 수 있습니다.', 'Apply home activities and time to the body. Undo restores the prior schedule.')}</p>
- ${different(day) ? '<p class="hm-spot">' + t('저장 파일의 가상 신체 기준도 전신에 반영됩니다.', 'The saved baseline will also replace the current body profile.') + '</p>' : ''}
+ ${different(day) ? '<p class="hm-spot">' + t('집의 가상 신체 기준과 발한 계산 방식도 전신에 반영됩니다.', 'The home profile and sweat model will also apply to the body.') + '</p>' : ''}
  <strong>${l.at(day.start, day.at)} · ${day.events.length}${t('개 조건', ' events')}</strong>
  ${B.action('apply', t('전신에 적용하고 열기', 'Apply and view body'), 'profile', 'hm-go')}
  ${B.btn('leave', t('적용하지 않고 닫기', 'Close without applying'), '', 'hm-secondary')}
@@ -585,6 +629,7 @@
       'input',
       (e) => {
         if (e.target === $('seek')) return scene.seek(e.target.valueAsNumber / Number(e.target.max));
+        if (e.target.closest('#hm-settings')) return showHeat();
         if (e.target.id !== 'hm-manual' && e.target.closest('#hm-use')) preview(e.target.id);
       },
       { signal },
@@ -597,8 +642,7 @@
           if (e.target.id === 'hm-dock') read($('input').value);
           if (e.target.id === 'hm-use') execute(selected, inputValue(), $('manual').checked);
           if (e.target.id === 'hm-settings') {
-            const before = day;
-            const n = H.climate(before, $('temp').valueAsNumber);
+            const n = H.sweatModel(roomValues(), $('thermal').checked);
             save();
             day = n;
             lights = $('lights').value;

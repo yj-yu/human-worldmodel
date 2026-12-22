@@ -120,13 +120,18 @@
   }
   function vitals(d, { t, name }) {
     const sleep = (d.visit || d.log.at(-1))?.action?.kind === 'asleep';
-    const readings = sleep ? ['hr', 'glucose', 'pressure', 'bladder'] : keys;
+    const effort = (d.visit || d.log.at(-1))?.action?.kind === 'ergometer';
+    const readings = sleep
+      ? ['hr', 'glucose', 'pressure', 'bladder']
+      : effort
+        ? ['hr', 'glucose', 'sweat', 'bladder']
+        : keys;
     return readings
       .map(
         (
           k,
           i,
-        ) => `<div data-signal="${k}">${icon(k === 'pressure' ? 'sleep' : ['pulse', 'glucose', 'stomach', 'void'][i], 17)}
+        ) => `<div data-signal="${k}">${icon(k === 'pressure' ? 'sleep' : k === 'sweat' ? 'water' : ['pulse', 'glucose', 'stomach', 'void'][i], 17)}
  <span>${k === 'gut' ? t('위장 탄수화물', 'Gut carbs') : k === 'bladder' ? t('방광', 'Bladder') : name(k)}</span><b>${V.value(k, H.value(d, k))}</b><small>${V.unit(k)}</small>${spark(d, k)}</div>`,
       )
       .join('');
@@ -274,6 +279,7 @@
    )
    .join('')}
  <p>${t('가상 인체의 추정치입니다. 과량 섭취는 자료 범위를 벗어나며 소변 농도는 실제 검사에 쓸 수 없습니다.', 'Simulated estimates. Large portions extrapolate beyond available evidence. Urine results are unsuitable for clinical use.')}</p>
+ ${d.log.some((x) => x.action?.kind === 'ergometer' || H.exposed(x)) ? '<p>' + t('발한 계산', 'Sweat model') + ' · ' + (d.person.thermalSweat ? t('열수지', 'Heat balance') : t('활동과 온도', 'Activity and temperature')) + '</p>' : ''}
  <h4>${t('집에서 한 일', 'Home history')} · ${d.log.length}</h4>
  ${steps(
    d.log
@@ -301,6 +307,8 @@
       [t('현재 시각', 'Time'), l.at(d.start, d.at)],
       [t('위치', 'Room'), placeName(player.p, t)],
       [t('실내 온도', 'Temperature'), d.temperature + ' °C'],
+      [t('습도와 바람', 'Humidity and air'), climateText(d)],
+      [t('발한 계산', 'Sweat model'), d.person.thermalSweat ? t('열수지', 'Heat balance') : t('기본', 'Standard')],
       [t('조명', 'Lights'), { auto: t('자동', 'Auto'), on: t('켜짐', 'On'), off: t('꺼짐', 'Off') }[lights]],
       [t('거리', 'Distance'), d.metres.toFixed(1) + ' m'],
       [t('완료한 행동', 'Completed'), String(d.log.length)],
@@ -313,6 +321,48 @@
     <p>${t('저장한 위치에서 이어집니다. 바로 전 상태로 되돌릴 수 있습니다.', 'Resume here and keep the previous day in Undo.')}</p>
     ${action('resume', t('이어서 하기', 'Resume day'), 'play', 'hm-go')}
     ${btn('back', t('취소', 'Cancel'), '', 'hm-secondary')}`;
+  }
+  // The room preset and the active bout share the solver's thermal balance.
+  // Use one watt scale for both bars and describe the preceding/next minute.
+  function balance(heat, t, heading = '', thermal = false) {
+    const { required, capacity } = heat;
+    const scale = Math.max(100, Math.ceil(Math.max(required, capacity) / 100) * 100);
+    const over = required > capacity;
+    const clipped = thermal && S.Dynamics.sweatTarget(heat) >= S.Dynamics.sweatLimit(heat.area);
+    const reading = (k, label, w) => `<div data-heat="${k}"><span>${label}</span><b>${w.toFixed(1)} W</b>
+      <i><i style="width:${((100 * w) / scale).toFixed(3)}%"></i></i></div>`;
+    const delta = Math.abs(required - capacity);
+    const limit = clipped ? ' · ' + t('발한 상한 적용', 'Sweat cap applied') : '';
+    return `<section class="hm-balance" data-over="${over}">
+    ${heading ? '<strong>' + heading + '</strong>' : ''}
+    ${reading('required', t('필요한 증발 냉각', 'Cooling needed'), required)}
+    ${reading('capacity', t('최대 증발 냉각', 'Evaporation limit'), capacity)}
+    <small>${over ? t('증발 한계 초과', 'Above limit') : t('증발 여유', 'Capacity left')} · ${delta > 0 && delta < 1 ? '&lt;1' : Math.round(delta)} W${limit}</small>
+    </section>`;
+  }
+  function climateText(d) {
+    return d.humidity + '% · ' + d.air + ' m/s';
+  }
+  function environment(d, t) {
+    const inputs = `<details id="hm-air-panel">
+      <summary>${t('습도와 바람', 'Humidity and air')}<b id="hm-air-label">${climateText(d)}</b></summary>
+      ${field('humidity', t('상대습도', 'Humidity'), d.humidity, 0, 100, '%', 1)}
+      ${field('air', t('풍속', 'Air speed'), d.air, 0.1, 4, 'm/s', 0.1)}
+      ${select(
+        'work',
+        t('미리 보기', 'Preview'),
+        [
+          ['0', t('휴식', 'Rest')],
+          ...[50, 100, 150, 200].map((w) => [String(w), t('자전거 ', 'Bike ') + w + ' W']),
+        ],
+        '100',
+      )}
+      <div id="hm-heat-preview" aria-live="polite"></div>
+      <p>${t('미리 보기는 시간을 진행하지 않습니다. 이 값으로 체온이나 안전한 운동 시간을 판단할 수 없습니다.', 'Preview leaves the clock alone. These estimates cannot determine body temperature or safe exercise time.')}</p>
+      <label class="hm-manual"><input type="checkbox" id="hm-thermal" ${d.person.thermalSweat ? 'checked' : ''}/>${t('하루 전체의 발한량을 열수지로 계산', 'Use heat balance for the whole day’s sweat')}</label>
+      <p>${t('켜면 지난 기록도 당시 환경으로 다시 계산합니다. 끄면 발한량에 활동과 온도만 반영합니다.', 'Switching models recalculates past readings under their original conditions. With this off, activity and temperature alone drive sweating.')}</p>
+    </details>`;
+    return inputs;
   }
   function setup(d, st, lights) {
     const previous = d.entry.events.find((e) => e.kind === 'sleep');
@@ -330,7 +380,8 @@
    ],
    lights,
  )}
- <p>${t('앞으로 보내는 시간에 실내 온도가 적용됩니다. 조명은 화면만 바꿉니다.', 'Temperature applies to future minutes. Lights affect only the view.')}</p>
+ ${environment(d, t)}
+ <p>${t('실내 환경은 앞으로 보낼 시간에 적용됩니다. 조명은 화면만 바꿉니다.', 'Room conditions apply to future minutes. Lights affect only the view.')}</p>
  <button type="submit" class="hm-go">${t('설정 적용', 'Apply')}</button></form>
  <hr>${files(t)}<hr><h4>${t('집 안 기록을 초기화하고 시작', 'Replace home history')}</h4>
  <form id="hm-new">
@@ -355,6 +406,8 @@
   }
   S.HomeView = Object.freeze({
     markup,
+    climateText,
+    balance,
     btn,
     place,
     placeName,

@@ -819,3 +819,97 @@ def test_home_replay_ends_at_exact_time_and_temperature_even_for_coalesced_event
       assert.deepEqual(old.log,history.log);
     }
     """)
+
+
+def test_room_air_changes_the_thermal_limit_and_only_the_selected_sweat_model():
+    run("""
+    const d=H.initial({person});
+    const bike={kind:"ergometer",amount:100,rpm:75,duration:20};
+    const still=H.climate(d,28,65,0.1), breeze=H.climate(still,28,65,2);
+    assert.equal(still.air,0.1);
+    assert.equal(still.run,d.run);
+    assert.equal(still.at,0);
+    const low=H.cooling(still,bike),hi=H.cooling(breeze,bike);
+    assert(low.required>low.capacity&&hi.required<hi.capacity);
+    assert(low.capacity<hi.capacity);
+    const dry=H.cooling(H.climate(still,28,35,2),bike);
+    assert(dry.capacity>hi.capacity);
+    assert(H.cooling(breeze).required<hi.required);
+    const a=place(still,"bike",bike), b=place(breeze,"bike",bike);
+    assert.deepEqual(a.run.data.sweat,b.run.data.sweat);
+    assert.equal(a.run.data.ceiling[0],low.capacity);
+    assert.equal(b.run.data.evap[19],hi.required);
+    assert.equal(b.run.data.ceiling[20],H.cooling(d).capacity);
+    const active=H.sweatModel(b,true);
+    assert.deepEqual(active,place(H.sweatModel(breeze,true),"bike",bike));
+    assert.deepEqual(H.sweatModel(active,false),b);
+    assert.equal(active.person.thermalSweat,true);
+    assert(!d.person.thermalSweat);
+    const hot=H.sweatModel(a,true);
+    assert(H.value(hot,"sweat")>H.value(active,"sweat"));
+    assert(H.value(hot,"water")<H.value(active,"water"));
+    assert.equal(hot.run.flags.includes("sweatCap"),true);
+    assert.throws(()=>H.climate(d,28,NaN,1),/humidity/);
+    assert.throws(()=>H.climate(d,28,0,0),/air/);
+    assert.throws(()=>H.climate(d,28,Infinity,2),/humidity/);
+    assert.throws(()=>H.climate(d,28,50,4.1),/air/);
+    assert.throws(()=>H.cooling(d,{kind:"void"}),/location/);
+    assert.throws(()=>H.sweatModel(d,1),/thermalSweat/);
+    """)
+
+
+def test_air_conditions_follow_accepted_minutes_prefixes_and_legacy_files():
+    run("""
+    for(const k of ["home_player","home_archive"])require("./hwm_"+k);
+    const {HomeArchive:L,HomePlayer:P}=HWMStudio;
+    const saved=day=>L.dump({day,player:P.initial(),lights:"on"});
+    const initial=H.initial({person});
+    const ordinary=H.wait(H.climate(initial,29),5);
+    const legacy=JSON.parse(saved(ordinary));
+    assert.equal(legacy.format,"hwm.home/1");
+    assert.deepEqual(legacy.visits,[["wait",5,29,null,null]]);
+    assert(!("air" in legacy)&&!("humidity" in legacy));
+    assert.deepEqual(L.load(JSON.stringify(legacy)).day,ordinary);
+    const humid=H.climate(ordinary,22,67,1);
+    assert(H.exposed(humid));
+    const here=H.wait(humid,5);
+    assert.equal(here.events[1].humidity,67);
+    assert.equal(here.events[1].air,undefined);
+    const still=H.wait(here,5);
+    assert.equal(still.events[1].duration,10);
+    const draft=H.climate(still,22,67,1.8);
+    const cycle=place(draft,"bike",{kind:"ergometer",amount:100,duration:30});
+    const row=cycle.log.at(-1);
+    assert.throws(()=>H.until(still,row,5),/duration/);
+    const short=H.until(draft,row,5);
+    assert.equal(short.at,20);
+    assert.equal(short.events.find(e=>e.air===1.8).duration,5);
+    const orig=H.wait(H.climate(short,22,50,1),2);
+    assert.deepEqual(H.through(orig,1),here);
+    assert.deepEqual(H.through(orig,3),short);
+    assert.deepEqual(H.through(orig,4),orig);
+    assert.equal(orig.events.length,4);
+    const walk=H.walk(H.climate(orig,22,0,0.1),75);
+    const long=place(H.climate(walk,22,100,4),"bed",{kind:"asleep",duration:680});
+    for(const day of [humid,still,draft,short,orig,walk,long,H.sweatModel(long,true)]){
+        const text=saved(day);
+        const data=JSON.parse(text);
+        assert.equal(data.format,"hwm.home/2");
+        assert(data.visits.every(x=>x.length===7));
+        assert.equal(data.humidity,day.humidity);
+        assert.equal(data.air,day.air);
+        assert.deepEqual(L.load(text).day,day);
+        assert.equal(L.dump(L.load(text)),text);
+    }
+    const file=JSON.parse(saved(orig));
+    for(const wrong of [
+        a=>a.air=0,a=>a.humidity=-1,a=>a.air="1",a=>delete a.humidity,
+        a=>a.visits[2][5]=101,a=>a.visits[1][6]=null,
+        a=>a.format="hwm.home/1",a=>a.visits[0].splice(5),
+        a=>a.visits[0].push(0),a=>a.visits[0][5]="71"
+    ]){
+        const changed=structuredClone(file);
+        wrong(changed);
+        assert.throws(()=>L.load(JSON.stringify(changed)),/homeFile/);
+    }
+    """)

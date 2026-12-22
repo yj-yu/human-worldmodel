@@ -100,6 +100,7 @@
         <div id="hm-organ-strip" hidden></div>
         <div id="hm-organ-values"></div>
         <div id="hm-organ-note"></div>
+        <div id="hm-organ-cooling" hidden></div>
         <div id="hm-sample" hidden>
           <span id="hm-sample-text"></span>
           <div>${['before', 'after', 'now'].map((k, i) => btn('inside-' + k, t(['직전', '직후', '현재'][i], ['Before', 'After', 'Now'][i]))).join('')}</div>
@@ -178,6 +179,18 @@
               : mode === 2
                 ? t('흐름은 방향만 표시합니다.', 'Tracers show direction only.')
                 : t('가상 신체 수치', 'Simulated readings');
+      const air = $('organ-cooling');
+      const visit = day.visit ?? day.log.at(-1);
+      air.hidden = mode !== 2 || !visit || (!S.HomeDay.exposed(visit) && visit.action?.kind !== 'ergometer');
+      if (!air.hidden) {
+        // At the endpoint use the final *completed* minute of this visit.
+        // Reading the next interval would silently show rest at default air.
+        const minute = Math.min(at, visit.end - 1);
+        const heat = S.Dynamics.thermalAt(day.run, minute);
+        const label =
+          l.at(day.start, minute) + ' · ' + visit.temperature + '°C · ' + S.HomeView.climateText(visit);
+        air.innerHTML = S.HomeView.balance(heat, t, label, !!day.person.thermalSweat);
+      }
       $('sample').hidden = !sample;
       if (sample) {
         $('sample-text').textContent =

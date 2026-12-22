@@ -9563,3 +9563,93 @@ def test_home_organs_track_food_and_keep_a_future_void_out_of_replay(staged_page
     page.keyboard.press("Escape")
     page.wait_for_selector("#hm-organs", state="hidden")
     assert file == checkpoint()
+
+
+def test_home_cooling_preview_csv_replay_and_body_share_climate(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 625})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+
+    def press(key, where="#hm-root"):
+        page.locator(f'{where} [data-hm="{key}"]:visible').first.click()
+
+    def edit():
+        press("time")
+        page.locator("#hm-air-panel summary").click()
+
+    def apply():
+        page.locator("#hm-settings button").click()
+        page.wait_for_selector("#hm-sheet", state="hidden")
+
+    def capacity(where):
+        return float(page.inner_text(where + " [data-heat=capacity] b").split()[0])
+
+    edit()
+    page.fill("#hm-temp", "28")
+    page.fill("#hm-humidity", "65")
+    page.fill("#hm-air", "0.1")
+    page.check("#hm-thermal")
+    section = "#hm-heat-preview"
+    assert page.get_attribute(section + " .hm-balance", "data-over") == "true"
+    still = capacity(section)
+    page.fill("#hm-air", "2")
+    assert page.get_attribute(section + " .hm-balance", "data-over") == "false"
+    breeze = capacity(section)
+    assert still < breeze
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    apply()
+    page.wait_for_selector('#hm-root[data-air="2"][data-sweat=heat][data-minute="0"]')
+    press("places")
+    press("go-bike", "#hm-sheet")
+    for k, v in [("amount", 100), ("rpm", 75), ("minutes", 20)]:
+        page.fill("#hm-" + k, str(v))
+    assert capacity("#hm-preview") == breeze
+    page.check("#hm-manual")
+    page.locator("#hm-use button[type=submit]").click()
+    page.wait_for_selector("#hm-root[data-paused=true]")
+    page.keyboard.press("o")
+    page.press("#hm-seek", "End")
+    page.wait_for_selector('#hm-organs[data-mode="2"][data-at="20"]')
+    assert capacity("#hm-organ-cooling") == breeze
+    assert "08:19" in page.inner_text("#hm-organ-cooling")
+    press("freeze")
+    page.wait_for_selector('#hm-root[data-actions="1"][data-busy=false]')
+    page.keyboard.press("Escape")
+    edit()
+    page.fill("#hm-air", "0.1")
+    apply()
+    press("journal")
+    with page.expect_download() as dl:
+        press("save")
+    rows = list(
+        csv.DictReader(io.StringIO(dl.value.path().read_text(encoding="utf-8-sig")))
+    )
+    assert all(
+        r["room_humidity_pct"] == "65"
+        and r["room_air_m_per_s"] == "2"
+        and r["sweat_model"] == "heat"
+        for r in rows[:20]
+    )
+    assert len(rows) == 21 and rows[-1]["room_air_m_per_s"] == ""
+    assert abs(float(rows[19]["ceiling_W"]) - breeze) < 0.051
+    assert float(rows[-1]["sweat_mL"]) > 0
+    press("replay-0")
+    page.wait_for_selector("#hm-root[data-stage=review]")
+    page.keyboard.press("o")
+    assert capacity("#hm-organ-cooling") == breeze
+    press("stop")
+    page.wait_for_selector('#hm-root[data-air="0.1"][data-busy=false]')
+    page.keyboard.press("Escape")
+    page.set_viewport_size({"width": 1380, "height": 900})
+    press("body")
+    press("apply")
+    page.wait_for_selector("#hm-root", state="detached")
+    page.locator("[data-w=edit-1]").click()
+    assert page.input_value("#w-val-humidity") == "65"
+    assert float(page.input_value("#w-val-air")) == 2

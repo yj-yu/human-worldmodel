@@ -4,7 +4,8 @@
 (function (root) {
   'use strict';
   const S = root.HWMStudio;
-  const format = 'hwm.home/1',
+  const original = 'hwm.home/1',
+    climate = 'hwm.home/2',
     limit = 256 * 1024;
   const check = (ok) => {
     if (!ok) throw new RangeError('homeFile');
@@ -12,10 +13,20 @@
   function dump({ day, player, lights }) {
     const { person, entry, start, temperature, metres, pending } = day;
     const { p, yaw, pitch, heading, phase, follow, plan } = player;
-    const visits = day.log.map((x) => [x.id, x.end - x.at, x.temperature, x.place, x.action]);
+    // Keep producing old, byte-compatible files when all air settings
+    // are implicit. A version 2 visit names both settings, even at defaults.
+    const extended = S.HomeDay.nonstandardAir(day) || day.log.some(S.HomeDay.nonstandardAir);
+    const visits = day.log.map((x) => [
+      x.id,
+      x.end - x.at,
+      x.temperature,
+      x.place,
+      x.action,
+      ...(extended ? [x.humidity, x.air] : []),
+    ]);
     const raw =
       JSON.stringify({
-        format,
+        format: extended ? climate : original,
         person,
         start,
         entry,
@@ -23,6 +34,7 @@
         metres,
         pending,
         temperature,
+        ...(extended ? { humidity: day.humidity, air: day.air } : {}),
         lights,
         player: { p, yaw, pitch, heading, phase, follow, plan },
       }) + '\n';
@@ -33,7 +45,7 @@
     try {
       check(typeof raw === 'string' && raw.length <= limit && new TextEncoder().encode(raw).length <= limit);
       const data = JSON.parse(raw);
-      check(data?.format === format && ['auto', 'on', 'off'].includes(data.lights));
+      check([original, climate].includes(data?.format) && ['auto', 'on', 'off'].includes(data.lights));
       const { p, yaw, pitch, heading, phase, follow, plan } = data.player;
       check(Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) && S.HomeMap.free(p));
       check([yaw, pitch, heading, phase].every(Number.isFinite) && Math.abs(yaw) < 1e8 && Math.abs(heading) < 1e8);
