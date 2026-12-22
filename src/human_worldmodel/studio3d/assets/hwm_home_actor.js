@@ -11,6 +11,8 @@
     trim = 0x194a4d,
     denim = 0x374761;
   function seat(id, kind) {
+    if (id === 'sink' && kind === 'water')
+      return { p: S.HomeCup.sink.eye, height: 1.539, yaw: -pi / 2, pitch: -0.727 };
     if (id === 'bed' && kind === 'asleep')
       return { p: [3.075, -3.09], height: 1.08, yaw: pi - 0.126, pitch: 0.171 };
     return {
@@ -73,20 +75,33 @@
       bed = action?.id === 'bed',
       desk = action?.id === 'desk';
     const basin = action?.kind === 'wash';
-    const center = basin
-      ? S.HomeMap.stations.basin[0]
-      : table
-        ? seat('table').p
-        : bike
-          ? [0.421, 3.208]
-          : couch
-            ? [1.142, -1.726]
-            : bed
-              ? [3.51, -1.6]
-              : desk
-                ? [4.21, -0.324]
-                : p;
-    const angle = bike || table ? 0 : couch ? -pi / 2 : bed ? pi : desk || basin ? pi / 2 : heading;
+    const filling = action?.id === 'sink' && action.kind === 'water';
+    const center = filling
+      ? S.HomeCup.sink.feet
+      : basin
+        ? S.HomeMap.stations.basin[0]
+        : table
+          ? seat('table').p
+          : bike
+            ? [0.421, 3.208]
+            : couch
+              ? [1.142, -1.726]
+              : bed
+                ? [3.51, -1.6]
+                : desk
+                  ? [4.21, -0.324]
+                  : p;
+    const angle = filling
+      ? -pi / 2
+      : bike || table
+        ? 0
+        : couch
+          ? -pi / 2
+          : bed
+            ? pi
+            : desk || basin
+              ? pi / 2
+              : heading;
     const c = Math.cos(angle),
       s = Math.sin(angle);
     const legs = [-1, 1].map((side) => {
@@ -107,8 +122,10 @@
   // All targets are in body coordinates, relative to the hips. Account
   // for the rotations of the torso, neck and utensil in that order.
   function mealPose(dish, lean) {
-    const { drink, spoon, width, reach } = dish;
-    const pitch = -0.23 + (drink ? 0.373 : 0.16) * reach;
+    const { drink, spoon, reach } = dish;
+    // Extend the neck as the remaining volume shrinks and the mug
+    // tilts. Keep the high side of the rim clear of the nose.
+    const pitch = -0.23 + (drink ? 0.343 : 0.16) * reach + (drink ? 0.76 * Math.max(0, dish.tilt - 0.665) : 0);
     const angle = pitch - lean;
     const lips = [
       0,
@@ -116,10 +133,18 @@
       -0.684 * Math.sin(lean) - 0.022 * Math.cos(lean) - 0.062 * Math.sin(angle) - 0.1 * Math.cos(angle),
     ];
     const tip = S.HomeKitchen.contact(dish);
-    const start = [spoon ? 0.079 : 0.12, 0.33, -0.421];
+    const start = S.HomeCup.start(dish, S.HomeCup.sink.feet, 0.932, [spoon ? 0.079 : 0.12, 0.33, -0.421]);
     const grip = start.map((v, i) => v + reach * (lips[i] - tip[i] - v));
-    const wrist = S.HomeMesh.add(grip, [width + 0.063, -0.043, 0.046]);
+    const wrist = S.HomeMesh.add(grip, palm(dish));
     return { pitch, lips, grip, wrist };
+  }
+  function palm({ width, tilt, drink }) {
+    const c = drink ? Math.cos(tilt) : 1,
+      s = drink ? Math.sin(tilt) : 0;
+    return [width + 0.063, -0.043 * c - 0.046 * s, -0.043 * s + 0.046 * c];
+  }
+  function leanAtTap(d) {
+    return 0.035 + 0.322 * (1 - d.depart);
   }
   function build({
     p,
@@ -393,7 +418,7 @@
                 ? 0.617
                 : 0.596
             : 0.932 + 0.018 * active * Math.cos(phase * 2);
-        const lean = wash ? wash.lean : cycling ? 0.324 : sits ? 0.081 : 0.035;
+        const lean = dish?.filling ? leanAtTap(dish) : wash ? wash.lean : cycling ? 0.324 : sits ? 0.081 : 0.035;
         const carry = dish ? mealPose(dish, lean) : null;
         if (board) S.HomeTray.carry(m, tray, board, false, shades);
         ball(0, hips, 0, 0.161, 0.102, 0.123, denim, T.linen, 20);
@@ -450,6 +475,10 @@
             wrist.splice(0, 3, ...carry.wrist);
             wrist[1] += hips;
             bendElbow(shoulder, elbow, wrist, side);
+          } else if (dish?.filling) {
+            // The free hand hangs on the near side of the worktop.
+            wrist[2] = -0.079;
+            bendElbow(shoulder, elbow, wrist, side);
           } else if (desk) {
             const press = 0.004 * Math.sin(2 * pi * t * 7 + side);
             wrist.splice(0, 3, 0.096 * side, 0.831 + press, -0.217);
@@ -487,7 +516,7 @@
           rod(along(elbow, wrist, 0.965), wrist, 0.043, trim, T.linen, 16, 0.036);
           // Offset the skin cap into the palm to avoid a coplanar cuff seam.
           rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
-          if (side > 0 && dish) group(wrist[0] - dish.width - 0.063, wrist[1] + 0.043, wrist[2] - 0.046, 0, grasp);
+          if (side > 0 && dish) group(carry.grip[0], hips + carry.grip[1], carry.grip[2], 0, grasp);
           else if (!board)
             S.HomeAvatar.hand(m, wrist, side, cycling ? 'bar' : desk ? 'desk' : sits ? 'seat' : 'free', swing);
           if (side < 0) {
@@ -503,15 +532,7 @@
     // knuckles to the same wrist, then curl the tips around the object.
     function grasp() {
       group(0, 0, 0, 0, () => S.HomeKitchen.held(m, dish), 0, dish.tilt);
-      // Cup and fingertips share a pivot. Join the tilted palm to the cuff.
-      const tilt = dish.drink ? dish.tilt : 0;
-      group(0, 0, 0, 0, grip, 0, tilt);
-      if (tilt > 0.02) {
-        const x = dish.width + 0.063,
-          c = Math.cos(tilt),
-          s = Math.sin(tilt);
-        rod([x, -0.043, 0.046], [x, -0.043 * c - 0.046 * s, -0.043 * s + 0.046 * c], 0.031, skin, 0, 12);
-      }
+      group(0, 0, 0, 0, grip, 0, dish.drink ? dish.tilt : 0);
     }
     function grip() {
       const { width: x, spoon } = dish;
@@ -558,9 +579,9 @@
       // Keep the bowl on its plate. The spoon travels back to the same
       // seat in both views; a mug can tilt while the liquid stays level.
       const { width: x, spoon } = dish;
-      const sx = (spoon ? 0.07 : 0.122) - (spoon ? 0.031 : dish.drink ? 0.11 : 0.095) * reach;
-      const sy = (spoon ? -0.295 : -0.246) + (spoon ? 0.189 : 0.144) * reach;
-      const sz = -0.418 + 0.222 * reach;
+      const start = S.HomeCup.start(dish, p, height, [spoon ? 0.07 : 0.122, spoon ? -0.295 : -0.246, -0.418]);
+      const target = [spoon ? 0.039 : dish.drink ? 0.012 : 0.027, spoon ? -0.106 : -0.102, -0.196];
+      const [sx, sy, sz] = along(start, target, reach);
       group(
         p[0],
         height,
@@ -569,10 +590,15 @@
         () => {
           group(sx, sy, sz, 0, () => {
             grasp();
-            const a = [x + 0.065, -0.056, 0.046],
-              b = [x + 0.261, -0.239, 0.234];
+            const a = palm(dish);
+            const b = [x + 0.261, -0.239, 0.234];
+            if (dish.filling) {
+              // Keep the elbow above the countertop while filling the mug.
+              b[1] += 0.373 * (1 - dish.depart);
+              b[2] += 0.173 * (1 - dish.depart);
+            }
             rod(a, b, 0.046, shirt, T.linen, 16, 0.072);
-            rod([x + 0.056, -0.044, 0.039], [x + 0.082, -0.065, 0.068], 0.052, trim, T.linen, 16, 0.055);
+            rod(along(a, b, 0.025), along(a, b, 0.137), 0.052, trim, T.linen, 16, 0.055);
           });
         },
         0,
@@ -581,6 +607,7 @@
     }
     part(4, () => {
       if (kind === 'asleep') return lyingDown();
+      if (dish?.filling) S.HomeCup.pour(m, dish);
       S.HomeKitchen.setting(m, dish);
       if (action?.served && action.foods?.length) S.HomeTray.table(m, action, shades);
       if (wash) {
@@ -607,5 +634,5 @@
     });
     return m.patches;
   }
-  S.HomeActor = Object.freeze({ build, crank, seat, pedal, stride, foot, floorPose, mealPose });
+  S.HomeActor = Object.freeze({ build, crank, seat, pedal, stride, foot, floorPose, mealPose, leanAtTap });
 })(globalThis);

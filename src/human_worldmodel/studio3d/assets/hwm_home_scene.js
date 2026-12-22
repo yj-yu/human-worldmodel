@@ -388,12 +388,16 @@
           const pose = S.HomeActor.seat(scene.action.id, scene.action.kind);
           if (pose) {
             const w = Math.min(1, Math.sin(Math.PI * preview.fraction) * 2.3);
-            const s = preview.review || preview.cfg.hold || preview.cfg.kind === 'wash' ? 1 : w * w * (3 - 2 * w);
+            const s =
+              preview.review || preview.cfg.hold || preview.cfg.kind === 'wash' || preview.cfg.id === 'sink'
+                ? 1
+                : w * w * (3 - 2 * w);
             scene.p = scene.p.map((x, i) => x + s * (pose.p[i] - x));
             scene.height = 1.54 + s * (pose.height - 1.54);
             const angle = pose.yaw - scene.yaw;
             scene.yaw += s * Math.atan2(Math.sin(angle), Math.cos(angle));
             scene.pitch += s * (pose.pitch - scene.pitch);
+            if (scene.action.id === 'sink') scene.pitch += 0.305 * S.HomeKitchen.describe(scene.action).reach;
           }
         }
       }
@@ -419,8 +423,23 @@
       }
       if (callbacks.sound.level && !preview?.review) {
         const yaw = flat || scene.plan ? 0 : Math.atan2(view.vp[8], view.vp[0]);
-        const tap = scene.action?.kind === 'wash' && !preview.paused ? S.HomeWash.wet(scene.action.phase) : 0;
-        callbacks.sound.listen({ p: scene.p, yaw, sky: scene.sky, air: scene.air, tap });
+        const filling = scene.action?.id === 'sink' && scene.action.kind === 'water';
+        const tap =
+          !preview || preview.paused
+            ? 0
+            : filling
+              ? S.HomeKitchen.describe(scene.action).tap
+              : scene.action?.kind === 'wash'
+                ? S.HomeWash.wet(scene.action.phase)
+                : 0;
+        callbacks.sound.listen({
+          p: scene.p,
+          yaw,
+          sky: scene.sky,
+          air: scene.air,
+          tap,
+          source: filling ? S.HomeCup.sink.spout : undefined,
+        });
       }
       if (moving || onMove() || preview || view.settling) clearHint();
       updateLabels(w, h);
@@ -440,13 +459,13 @@
           before = state.fraction;
         state.fraction =
           reduced && !state.review && !state.cfg.hold
-            ? 1
-            : Math.min(1, state.fraction + Math.min(0.24, dt / state.seconds));
+            ? state.end
+            : Math.min(state.end, state.fraction + Math.min(0.24, dt / state.seconds));
         if (!state.review && !(reduced && !state.cfg.hold))
           callbacks.sound.action(state.cfg, before, state.fraction);
-        if (state.fraction === 1 && state.review) state.paused = true;
+        if (state.fraction === state.end && state.review) state.paused = true;
         state.update(state.fraction, state.paused);
-        if (state.fraction === 1 && !state.review) {
+        if (state.fraction === state.end && !state.review) {
           neutral();
           preview = null;
           updateLens(false);
@@ -563,27 +582,33 @@
       const seconds =
         cfg.kind === 'wash'
           ? S.HomeWash.seconds
-          : cfg.kind === 'asleep'
-            ? 4.6
-            : cfg.kind === 'ergometer'
-              ? 2.8
-              : cfg.kind === 'rest'
-                ? 2
-                : 2.8 * Math.min(4, cfg.foods?.length || 1);
+          : cfg.kind === 'water'
+            ? (cfg.id === 'sink' ? 4.6 : 3.05) * S.HomeCup.cycles(cfg)
+            : cfg.kind === 'asleep'
+              ? 4.6
+              : cfg.kind === 'ergometer'
+                ? 2.8
+                : cfg.kind === 'rest'
+                  ? 2
+                  : 2.8 * Math.min(4, cfg.foods?.length || 1);
       const { follow, heading } = player;
+      const timeline = cfg.kind === 'water' ? S.HomeCup.timeline(cfg) : null;
+      const end = timeline?.end ?? 1;
       preview = {
+        timeline,
+        end,
         cfg,
         seconds,
         review,
         // Canvas2D forces a plan on screen even if the saved view is 3D.
         original: review ? { follow, heading, zoom, plan: player.plan } : null,
-        fraction: review ? 0.285 : 0,
+        fraction: review ? 0.285 * end : 0,
         paused: review || !!cfg.hold,
-        update,
+        update: timeline ? (phase, paused) => update(timeline.read(phase), paused, phase) : update,
         finish,
       };
       last = 0;
-      update(preview.fraction, preview.paused);
+      preview.update(preview.fraction, preview.paused);
       redraw();
     }
     function pause(value = !(preview?.paused || walkHold)) {
@@ -596,7 +621,7 @@
         redraw();
         return;
       }
-      if (!value && preview.review && preview.fraction === 1) preview.fraction = 0;
+      if (!value && preview.review && preview.fraction === preview.end) preview.fraction = 0;
       preview.paused = value;
       last = 0;
       preview.update(preview.fraction, value);
@@ -604,7 +629,8 @@
     }
     function seek(fraction) {
       if (!preview || !Number.isFinite(fraction)) return;
-      preview.fraction = clamp(fraction, 0, 1);
+      const t = clamp(fraction, 0, 1);
+      preview.fraction = preview.timeline ? preview.timeline.seek(t) : t;
       pause(true);
     }
     const blocked = () => !$('sheet').hidden;

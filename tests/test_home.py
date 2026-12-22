@@ -204,7 +204,7 @@ def test_routes_are_built_from_actions_across_languages_and_clocks():
 
 def test_camera_motion_and_picking_obey_walls_at_low_and_high_framerates():
     run("""
-    for(const key of ['math','home_mesh','home_player','home_render','home_kitchen','home_avatar','home_wash','home_actor'])require('./hwm_'+key);
+    for(const key of ['math','home_mesh','home_player','home_render','home_cup','home_kitchen','home_avatar','home_wash','home_actor'])require('./hwm_'+key);
     const {HomePlayer:P,HomeRender:R,HomeActor:A}=HWMStudio;
     const player=P.initial();
     assert.equal(M.nearest(player.p,player.yaw),null);
@@ -293,7 +293,7 @@ def test_baked_irradiance_layout_and_geometry_are_reproducible():
 
 def test_plane_reflection_foot_contact_and_only_elapsed_readings_on_screens():
     run("""
-    for(const k of ['math','home_mesh','home_player','home_render','home_kitchen','home_avatar','home_actor','home_screen'])require('./hwm_'+k);
+    for(const k of ['math','home_mesh','home_player','home_render','home_cup','home_kitchen','home_avatar','home_actor','home_screen'])require('./hwm_'+k);
     const {HomeRender:R,HomeActor:A,HomeScreen:B,Math:{Vec3}}=HWMStudio;
     for(const [x,eye,y,z] of [[1.78,[.31,1.28],1.6,1.26],[4.8925,[3.69,2.925],1.729,2.929]]){
       const view=R.camera(960,660,{p:eye,yaw:Math.PI/2,pitch:.01});
@@ -335,7 +335,7 @@ def test_plane_reflection_foot_contact_and_only_elapsed_readings_on_screens():
 
 def test_third_person_orbit_clears_real_room_geometry_and_preserves_picking():
     run("""
-    for(const key of ['math','home_mesh','home_player','home_room','home_kitchen','home_avatar','home_actor','home_follow','home_render'])
+    for(const key of ['math','home_mesh','home_player','home_room','home_cup','home_kitchen','home_avatar','home_actor','home_follow','home_render'])
       require('./hwm_'+key);
     const {HomePlayer:P,HomeRender:R,HomeFollow:C,HomeRoom:B}=HWMStudio;
     const rig=C.create(B.build());
@@ -413,7 +413,7 @@ def test_third_person_orbit_clears_real_room_geometry_and_preserves_picking():
 
 def test_foot_contact_stationary_during_stance_and_directional_shadow_projection():
     run("""
-    for(const key of ['math','home_mesh','home_player','home_kitchen','home_avatar','home_actor','home_render'])
+    for(const key of ['math','home_mesh','home_player','home_cup','home_kitchen','home_avatar','home_actor','home_render'])
       require('./hwm_'+key);
     const {HomePlayer:P,HomeRender:R,HomeActor:A,Math:{Vec3}}=HWMStudio;
     const s=P.initial();
@@ -522,7 +522,7 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
 
 def test_each_food_has_a_grip_or_table_setting_and_level_liquids_in_both_views():
     run("""
-    for(const k of ['home_mesh','home_kitchen','home_avatar','home_actor','home_player'])require('./hwm_'+k);
+    for(const k of ['home_mesh','home_cup','home_kitchen','home_avatar','home_actor','home_player'])require('./hwm_'+k);
     const {HomeMesh:G,HomeKitchen:K,HomeActor:A,HomePlayer:P}=HWMStudio;
     const kinds=new Set();
     const day=H.initial({person});
@@ -1094,7 +1094,7 @@ def test_ordinary_time_at_rest_keeps_one_wait_and_does_not_overwrite_a_walk():
 
 def test_apartment_eyes_sleep_wrists_and_bicycle_grips_follow_body_coordinates():
     run("""
-    for(const k of ['home_mesh','home_avatar','home_kitchen','home_actor','home_player'])
+    for(const k of ['home_mesh','home_avatar','home_cup','home_kitchen','home_actor','home_player'])
       require('./hwm_'+k);
     const {HomeMesh:G,HomeAvatar:V,HomeActor:A,HomePlayer:P}=HWMStudio;
     const mesh=fn=>{ const m=G.create(); m.part(4,()=>fn(m)); return m.patches; };
@@ -1143,7 +1143,7 @@ def test_apartment_eyes_sleep_wrists_and_bicycle_grips_follow_body_coordinates()
 
 def test_light_occluders_are_anchored_to_the_current_pose_at_both_detail_levels():
     run("""
-    for(const k of ["home_mesh","home_kitchen","home_avatar","home_actor","home_player"])
+    for(const k of ["home_mesh","home_cup","home_kitchen","home_avatar","home_actor","home_player"])
       require("./hwm_"+k);
     const {HomeMesh:G,HomeActor:A,HomePlayer:P}=HWMStudio;
     const occlusion=new Float32Array(96);
@@ -1174,7 +1174,7 @@ def test_light_occluders_are_anchored_to_the_current_pose_at_both_detail_levels(
 
 def test_fridge_shelves_have_separate_hit_targets_at_phone_and_desktop_aspects():
     run("""
-    for (const key of ['math','home_mesh','home_kitchen','home_render','home_pantry','home_player'])
+    for (const key of ['math','home_mesh','home_cup','home_kitchen','home_render','home_pantry','home_player'])
       require('./hwm_'+key);
     const {HomePantry:B,HomeMesh:G,HomePlayer:P,HomeRender:R}=HWMStudio;
     assert.deepEqual(B.items.map(x=>x.id).sort(),[...F.labels,'water'].sort());
@@ -1263,7 +1263,7 @@ def test_pantry_selection_reuses_public_food_facts_and_a_single_meal_event():
 
 def test_dinner_service_uses_the_same_footsteps_and_both_palms_hold_the_level_tray():
     run("""
-    for (const n of ['math','home_mesh','home_kitchen','home_pantry','home_tray','home_avatar',
+    for (const n of ['math','home_mesh','home_cup','home_kitchen','home_pantry','home_tray','home_avatar',
       'home_actor','home_player','home_archive','home_room','home_follow','home_render'])require('./hwm_'+n);
     const {HomePlayer:P,HomeMesh:G,HomeActor:A,HomeTray:T,HomeArchive:Save}=HWMStudio;
     const start={...P.initial(),p:at('fridge')};
@@ -1758,7 +1758,7 @@ def test_home_hand_washing_chains_in_both_languages_and_validates_saved_visits()
 def test_home_sink_poses_keep_both_arms_above_the_bowl_and_under_the_spout():
     run(
         """
-    for (const m of ['home_mesh','home_room','home_kitchen','home_avatar','home_wash','home_actor'])
+    for (const m of ['home_mesh','home_room','home_cup','home_kitchen','home_avatar','home_wash','home_actor'])
       require('./hwm_'+m);
     const {HomeWash:W,HomeActor:A,HomeMesh:{Mat:T}}=HWMStudio;
     const p=at('basin'),occlusion=new Float32Array(12*8);
@@ -1902,3 +1902,112 @@ def test_home_condition_counts_whole_minutes_and_never_drops_unread_guards():
     })().catch(e=>{console.error(e);process.exitCode=1;});
     """
     )
+
+
+def test_mug_keeps_volume_tilt_and_minute_clock_in_both_directions():
+    run("""
+    for(const k of ['home_mesh','home_cup','home_kitchen'])require('./hwm_'+k);
+    const {HomeCup:C,HomeKitchen:K}=HWMStudio;
+    // Independent mid-point integration of the column above the disk.
+    function measure(d) {
+      const n=3000, dz=86/n;
+      let total=0;
+      for(let i=0;i<n;i++){
+        const z=-43+dz*(i+.5);
+        total+=Math.max(0,1000*d.level+52+d.slope*z)*2*Math.sqrt(43**2-z*z)*dz;
+      }
+      return total*.001;
+    }
+    for(const id of ['fridge','sink'])for(const water of [10,240,400,446,840,1300,1500]){
+      const cfg={kind:'water',water,id};
+      const count=C.cycles(cfg);
+      assert.equal(count,Math.ceil(water/445));
+      for(let i=0;i<=100;i++){
+        const d=K.describe({...cfg,phase:i/100/count});
+        assert(d.ml>=0&&d.ml<=445);
+        if(d.tap)assert(id==='sink'&&d.reach===0&&d.depart===0);
+        assert(Math.abs(measure(d)-d.ml)<.01);
+        assert(d.empty||d.level+.043*d.slope<=.0620001);
+        if(d.consumed>0&&d.consumed<1){
+          assert.equal(d.reach,1);
+          assert(Math.abs(d.level+.043*d.slope-.062)<1e-6);
+        }
+        const mesh=HWMStudio.HomeMesh.create();
+        C.liquid(mesh,d,0);
+        const p=mesh.patches[0].points;
+        for(let j=0;j<p.length;j+=6){
+          assert(Math.hypot(p[j],p[j+2])<=.04300001);
+          assert(p[j+1]>=-.05200001&&p[j+1]<=.0620001);
+        }
+      }
+      for(const minutes of [1,2,3,6,7,240]){
+        const live=C.timeline({...cfg,minutes}),kept=Math.ceil(minutes/2);
+        const replay=C.timeline({...cfg,minutes,kept});
+        let prev=-1;
+        for(let t=0;t<=minutes;t++){
+          const phase=live.seek(t/minutes);
+          assert(phase>prev&&Math.abs(live.read(phase)-t/minutes)<1e-9);
+          const d=K.describe({...cfg,phase});
+          assert(Math.abs((d.index+d.consumed)*d.amount-water*t/minutes)<1e-5);
+          if(t<=kept)assert(Math.abs(phase-replay.seek(t/kept))<1e-9);
+          prev=phase;
+        }
+        assert.equal(replay.end,live.seek(kept/minutes));
+        assert.equal(replay.read(replay.end),1);
+      }
+    }
+    """)
+
+
+def test_sink_fill_positions_align_the_nozzle_mug_and_articulated_arm():
+    run("""
+    for(const k of ['home_mesh','home_cup','home_kitchen','home_avatar','home_actor','home_player'])
+      require('./hwm_'+k);
+    const {HomeCup:C,HomeActor:A,HomeKitchen:K,HomeMesh:G,HomePlayer:P}=HWMStudio;
+    const {feet,cupY,spout}=C.sink;
+    const [x,y,z]=spout;
+    for(const water of [10,300,445])for(let i=0;i<=144;i++){
+      const action={kind:'water',id:'sink',water,phase:i/144};
+      const d=K.describe(action);
+      const pose=A.mealPose(d,A.leanAtTap(d));
+      const [dx,dy,dz]=pose.grip;
+      const c=Math.cos(d.tilt),s=Math.sin(d.tilt);
+      for(const [h,r] of [[.065,.048],[-.067,.041],[-.041,.046]]){
+        for(let j=0;j<24;j++){
+          const a=j*Math.PI/12;
+          const px=feet[0]+dz+h*s+r*Math.sin(a)*c;
+          const py=.932+dy+h*c-r*Math.sin(a)*s;
+          const pz=feet[1]-dx-r*Math.cos(a);
+          assert(py>.958);
+          assert(py<y-.01||Math.hypot(px-x,pz-z)>.03);
+        }
+      }
+      if(d.reach===1){
+        const tip=K.contact(d);
+        assert(Math.hypot(...pose.grip.map((x,j)=>x+tip[j]-pose.lips[j]))<1e-8);
+      }
+      if(d.tap){
+        assert(Math.abs(feet[0]+dz-x)+Math.abs(feet[1]-dx-z)+Math.abs(.932+dy-cupY)<1e-8);
+        const mesh=G.create();
+        C.pour(mesh,d);
+        const jet=mesh.patches.find(p=>p.m===G.Mat.jet).points;
+        assert(Math.abs(jet[1]-y)<1e-7);
+        assert(Math.abs(jet.at(-5)-cupY-d.level)<1e-7);
+      }
+      if(i%12||water!==300)continue;
+      for(const plan of [false,true]){
+        const o=new Float32Array(96);
+        const scene={...P.initial(),...A.seat('sink','water'),plan,action,occlusion:o,coarse:true};
+        const patches=A.build(scene);
+        for(const {points:v} of patches)for(let j=0;j<v.length;j+=6){
+          // Allow for the recessed kickboard below the cabinet.
+          assert(v[j]>(v[j+1]<.104?-4.269:-4.126)||v[j+1]>.943);
+        }
+        if(plan)for(const index of [6,7,8,9]){
+          const k=index*8;
+          const length=Math.hypot(o[k]-o[k+4],o[k+1]-o[k+5],o[k+2]-o[k+6]);
+          assert(Math.abs(length-(index>7?.261:.28))<1e-5);
+        }
+      }
+    }
+    """)

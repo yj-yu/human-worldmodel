@@ -358,6 +358,9 @@
         kind,
         foods: (action?.items ?? action?.offer?.items)?.map((e) => e.id),
         rpm: action?.rpm,
+        water: kind === 'water' ? S.Dynamics.offered(action).amount : undefined,
+        minutes: kind === 'water' ? (action.offer?.duration ?? dt) : dt,
+        kept: dt,
         served: id === 'table' && kind === 'meal',
       };
       // Draw from the actual station for past visits. Nothing is written
@@ -381,7 +384,15 @@
       flow.gap();
       scene.action(
         config,
-        (fraction, paused) => {
+        (fraction, paused, phase) => {
+          if (config.water) {
+            const d = S.HomeKitchen.describe({ ...config, phase });
+            const cups = S.HomeCup.cycles(config);
+            const count = cups > 1 ? ' ' + (d.index + 1) + '/' + cups : '';
+            const left = Number(d.ml.toFixed(1));
+            const msg = t('컵', 'Cup') + count + ' · ' + left + ' mL';
+            if ($('going').textContent !== msg) $('going').textContent = msg;
+          }
           const elapsed = Math.min(dt, Math.floor(dt * fraction + 1e-8));
           const minute = at + elapsed;
           slider.value = String(Math.round(dt * 60 * fraction));
@@ -522,7 +533,11 @@
         trial,
         trial.log.at(-1),
         (result = trial) => {
-          const title = $('going').textContent + ' +' + (result.at - day.at) + t('분', ' min');
+          const title =
+            (kind === 'water' ? station(id) + ' · ' + l.eventName(kind) : $('going').textContent) +
+            ' +' +
+            (result.at - day.at) +
+            t('분', ' min');
           animating = false;
           save();
           day = result;

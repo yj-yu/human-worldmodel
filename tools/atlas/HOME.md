@@ -42,6 +42,12 @@ The baker traces from the vanity, sink, hob, table, bedroom and living room. Ray
 
 The shader corrects the reflected direction against the room bounds and chooses a mip level by roughness. It recombines the three fields with the current sky, clock and switch. This approximates static reflections. The tap additionally tests the live hand capsules. Only the planar mirrors and windows render the moving room directly. The glossy atlas has its own texture unit 12, separate from window targets 8–11. On software WebGL, movement uses a simple highlight until the camera settles.
 
+## Filling and drinking
+
+`hwm_home_cup.js` intersects the inner cylinder (43 mm radius, 114 mm deep) with a horizontal free surface. The volume integral uses a circular segment when part of the base is dry. During a sip the angle is solved from the remaining volume at rim contact. The arm draws the cup clear of the outlet before lifting. The hand, wrist and cup rotate together. A tapered stream meets the rising surface, with radius and sound following the same normalized flow. This is a quasi-static approximation. It omits sloshing and swallowing physiology.
+
+For plain water the input is split into equal fills of at most 445 mL for headroom. The fridge starts with a filled cup. Arm motion and simulation time use a monotonic map with knots at every refill and completed minute, so the displayed sip and the model agree at every available cut. A partial replay uses the original offer and ends at the recorded fraction. One water event still drives the body. A pulse without a duration retains its instantaneous model timing. Other beverages use a representative prop volume that never feeds the solver.
+
 ## Washing at the basin
 
 The bathroom basin is a separate station from the kitchen sink and the toilet. `hwm_home_wash.js` computes a pose from the fraction through a 4.8 second visual sequence. Both lenses place the palms from the same wrists. A two-link inverse kinematics solve keeps the shoulders and elbows connected. The running water narrows as speed increases with gravity. A common opening curve drives the stream and sound. Contact, lather and droplet trajectories are visual approximations, with no infection or cleaning model.

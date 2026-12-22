@@ -31,7 +31,7 @@
   function describe(action) {
     if (!action || !['meal', 'water', 'coffee'].includes(action.kind)) return null;
     const list = action.foods,
-      n = list?.length || 1;
+      n = list?.length || S.HomeCup.cycles(action);
     const index = Math.min(n - 1, Math.floor(n * action.phase));
     const phase = n * action.phase - index;
     const id = action.kind === 'meal' ? list?.[index] || action.food || 'mixed' : action.kind;
@@ -40,22 +40,22 @@
     const spoon = bowl && action.id === 'table';
     const reach = Math.sin(Math.min(0.5, Math.min(phase, 1 - phase) / 0.9) * pi) ** 1.65;
     const width = spoon ? 0.021 : drink ? (id === 'coffee' ? 0.067 : 0.054) : grip[id] || 0.094;
-    const tilt = drink
-      ? 0.58 * reach
-      : spoon
-        ? 0.22 * reach
-        : bowl
-          ? 0.065
-          : id === 'bread' || id === 'banana'
-            ? 0.22 + 0.39 * reach
-            : id === 'pie'
-              ? 0.22 - 0.18 * reach
-              : 0.22;
+    if (drink) return { id, drink, bowl, spoon, width, ...S.HomeCup.serving(action, index, phase) };
+    const tilt = spoon
+      ? 0.22 * reach
+      : bowl
+        ? 0.065
+        : id === 'bread' || id === 'banana'
+          ? 0.22 + 0.39 * reach
+          : id === 'pie'
+            ? 0.22 - 0.18 * reach
+            : 0.22;
     return { id, drink, bowl, spoon, phase, reach, width, tilt };
   }
-  function beverage(m, { id, tilt, phase }) {
+  function beverage(m, d) {
+    const { id } = d;
     const [body, liquid] = vessels[id];
-    const { lathe, arc, group, ball, patch } = m;
+    const { lathe, arc, group } = m;
     lathe(
       0,
       0,
@@ -79,36 +79,7 @@
     for (const y of [-0.034, -0.027]) arc(0, y, 0, 0.046, 0.046, 0.00145, 0xf6e8ca, T.ceramic, 0, 2 * pi, 26);
     if (id === 'coffee')
       group(0.056, 0, 0, 0, () => arc(0, 0, 0, 0.025, 0.036, 0.006, body, T.ceramic, -2.2, 2.2, 18), 0, pi / 2);
-    // Intersect a horizontal surface with the tilted inner cylinder.
-    const level = 0.046 - 0.083 * phase,
-      slope = Math.tan(tilt);
-    patch(32, 1, 0.27, 0.043, liquid, T.water, (u, v) => {
-      const a = u * 2 * pi,
-        z = v * 0.0431 * Math.sin(a);
-      return [
-        [v * 0.0431 * Math.cos(a), level + z * slope, z],
-        [0, Math.cos(tilt), -Math.sin(tilt)],
-      ];
-    });
-    if (id === 'cola' || id === 'coffee') {
-      for (let j = 0; j < 17; j++) {
-        const a = 2.37 * j,
-          r = 0.039 - 0.003 * (j % 4),
-          z = Math.sin(a) * r;
-        const size = 0.0014 + 0.00065 * (j % 3);
-        ball(
-          Math.cos(a) * r,
-          level + z * slope + 0.0002,
-          z,
-          size,
-          size * 0.6,
-          size,
-          id === 'cola' ? 0xab784f : 0xc38a4f,
-          T.water,
-          6,
-        );
-      }
-    }
+    S.HomeCup.liquid(m, d, liquid);
   }
   function bowl(m, { id, phase }) {
     const { lathe, ball, arc, post, group, rod } = m;

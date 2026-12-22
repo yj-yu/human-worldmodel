@@ -69,6 +69,7 @@
       // activities start from the accessible side of the room.
       const [dx, y, dz, angle0, elevation, radius] =
         {
+          sink: [-0.265, 1.361, -0.034, 0.204, 0.258, 1.302],
           basin: [0.417, 1.114, 0, -0.178, 0.493, 0.581],
           table: [0, 1.222, -0.162, 2.14, 0.084, 0.876],
           desk: [0.21, 1.071, 0, 2.986, 0.147, 1.12],
@@ -161,6 +162,7 @@
           bed: s.action.kind === 'asleep' ? [-0.54, 1.064, 0.526] : [0.24, 1.21, 0.29],
           sofa: [1.25, 1.12, 0.265],
           desk: [1.13, 1.09, 0.31],
+          sink: [-0.26, 1.331, 0.384],
           basin: [1.245, 1.331, 0.384],
         }[s.action.id];
       const yaw = seated?.[0] ?? s.yaw;

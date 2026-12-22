@@ -10351,3 +10351,61 @@ def test_home_route_waits_for_the_body_and_exports_only_observed_minutes(staged_
     )
     assert "충족하기 전에" in page.inner_text("#hm-feedback")
     assert not errors
+
+
+def test_home_mug_replay_retains_the_original_fill_and_ends_on_the_cut(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 390, "height": 760})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors = []
+    page.on("pageerror", errors.append)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def mark(t, expect):
+        page.wait_for_selector(f'#hm-root[data-paused=true][data-shown="{t}"]')
+        assert expect in page.inner_text("#hm-going")
+
+    def saved():
+        with page.expect_download() as dl:
+            press("checkpoint")
+        return json.loads(dl.value.path().read_text())["visits"]
+
+    page.fill("#hm-input", "싱크대에서 물 840mL를 6분 동안 마시기")
+    page.press("#hm-input", "Enter")
+    page.check("#hm-manual")
+    press("run")
+    mark(0, "1/2 · 0 mL")
+    for t, expect in enumerate(
+        ["1/2 · 280 mL", "1/2 · 140 mL", "2/2 · 0 mL", "2/2 · 280 mL"], 1
+    ):
+        press("later")
+        mark(t, expect)
+    assert "560 mL" in page.inner_text("#hm-taken")
+    press("until")
+    page.wait_for_selector(
+        '#hm-root[data-actions="1"][data-minute="4"][data-busy=false]'
+    )
+    press("journal")
+    visits = saved()
+    assert len(visits) == 1
+    assert visits[0][-1]["amount"] == 560
+    assert visits[0][-1]["offer"] == {"amount": 840, "duration": 6}
+    press("replay-0")
+    page.wait_for_selector("#hm-root[data-stage=review]")
+    page.press("#hm-seek", "Home")
+    press("later")
+    mark(1, "1/2 · 280 mL")
+    press("freeze")
+    mark(4, "2/2 · 280 mL")
+    press("stop")
+    press("journal")
+    assert saved() == visits
+    assert not errors

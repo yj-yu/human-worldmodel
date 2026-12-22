@@ -254,7 +254,46 @@
       patches.at(-1).spin = true;
     }
     const world = (p) => add(pos, apply(p, frame));
-    return { patches, random, patch, group, part, world, instance, box, rod, post, arc, ball, lathe };
+    function stream(y, z, base, flow, t) {
+      if (flow < 0.003 || y <= base) return;
+      const r = 0.00565 * Math.sqrt(flow),
+        tau = pi * 2;
+      // Fall from the mouth of the spout. Conservation of volume gives
+      // radius proportional to the inverse square root of jet speed.
+      const speed = 0.862;
+      const radius = (h) => r * Math.sqrt(speed / Math.sqrt(speed ** 2 + 2 * 9.81 * h));
+      const depth = y - base;
+      patch(coarse ? 7 : 14, coarse ? 5 : 13, tau * r, depth, 0x8abec8, Mat.jet, (u, v) => {
+        const a = u * tau,
+          h = depth * v,
+          pulse = 56 * t - 236 * h;
+        const w = radius(h) * (1 + 0.057 * Math.sin(a * 3 + pulse) + 0.038 * Math.cos(a * 5 - pulse));
+        const x = Math.cos(a),
+          d = Math.sin(a);
+        return [
+          [w * x, y - h, z + w * d],
+          [x, 0.112 * Math.sin(2 * a + pulse), d],
+        ];
+      });
+      const ink = 0xdaf6fb;
+      for (let i = 0; i < 5; i++) {
+        const h = depth * ((0.1 + 0.21 * i + 5.84 * t) % 1);
+        const a = i * 2.4 + t * 1.38,
+          w = radius(h);
+        ball(
+          w * 0.9 * Math.sin(a),
+          y - h,
+          z + w * 0.9 * Math.cos(a),
+          w * 0.26,
+          w * 1.15,
+          w * 0.26,
+          ink,
+          Mat.jet,
+          6,
+        );
+      }
+    }
+    return { patches, random, patch, group, part, world, instance, box, rod, post, arc, ball, lathe, stream };
   }
   function layout(patches, size = 2048, rate = 52) {
     // Sorting uses rounded integer extents. Small trig differences across

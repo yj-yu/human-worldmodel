@@ -87,36 +87,11 @@
   function tap(m, p, coarse) {
     const flow = p.water;
     if (flow < 0.003) return;
-    const y = 1.132,
-      z = -0.549,
+    const z = -0.549,
       base = height(0, z),
-      r = 0.00565 * Math.sqrt(flow);
-    const t = p.t * seconds;
-    // Fall from the mouth of the spout. Conservation of volume gives
-    // radius proportional to the inverse square root of jet speed.
-    const speed = 0.862;
-    const radius = (h) => r * Math.sqrt(speed / Math.sqrt(speed ** 2 + 2 * 9.81 * h));
-    const depth = y - base;
-    m.patch(coarse ? 7 : 14, coarse ? 5 : 13, tau * r, depth, 0x8abec8, T.jet, (u, v) => {
-      const a = u * tau,
-        h = depth * v,
-        pulse = 56 * t - 236 * h;
-      const w = radius(h) * (1 + 0.057 * Math.sin(a * 3 + pulse) + 0.038 * Math.cos(a * 5 - pulse));
-      const x = Math.cos(a),
-        d = Math.sin(a);
-      return [
-        [w * x, y - h, z + w * d],
-        [x, 0.112 * Math.sin(2 * a + pulse), d],
-      ];
-    });
-    const ink = 0xdaf6fb,
+      t = p.t * seconds,
       shine = 0xf0ffff;
-    for (let i = 0; i < 5; i++) {
-      const h = depth * ((0.1 + 0.21 * i + 5.84 * t) % 1);
-      const a = i * 2.4 + t * 1.38,
-        w = radius(h);
-      m.ball(w * 0.9 * Math.sin(a), y - h, z + w * 0.9 * Math.cos(a), w * 0.26, w * 1.15, w * 0.26, ink, T.jet, 6);
-    }
+    m.stream(1.132, z, base, flow, t);
     // Deterministic ballistic spray, so time scrubbing has no particle
     // buffer to reset. Release near the moving index fingers and cull
     // on impact. Keep the impact ring on the actual curved surface.

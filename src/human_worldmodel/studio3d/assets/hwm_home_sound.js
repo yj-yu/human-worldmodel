@@ -233,13 +233,13 @@
       clip.pan = pan;
       return clip;
     }
-    function listen({ p, yaw, sky, air, tap = 0 }) {
+    function listen({ p, yaw, sky, air, tap = 0, source = [4.719, 1.132, 2.952] }) {
       if (!ctx) return;
       const near = ear(p, yaw);
       // The same opening envelope drives the jet radius and sound.
       if (tap > 0 || stream) {
-        const dx = 4.719 - p[0],
-          dz = 2.952 - p[1];
+        const dx = source[0] - p[0],
+          dz = source[2] - p[1];
         const pan = (0.62 * (dx * Math.cos(yaw) + dz * Math.sin(yaw))) / Math.max(0.21, Math.hypot(dx, dz));
         stream = track('tap', stream, 0.47 * Math.sqrt(tap), pan);
       }
@@ -264,7 +264,8 @@
       const hit = footfall(player, metres);
       if (hit) play(hit.kind, hit.kind === 'rug' ? 0.18 : 0.255, hit.side * 0.16);
     }
-    function action({ kind, id, foods }, from, to) {
+    function action(cfg, from, to) {
+      const { kind, id, foods } = cfg;
       if (!ctx || to <= from) return;
       if (id === 'desk') {
         // Match the two lowest wrist positions in each typing cycle.
@@ -273,7 +274,7 @@
           if (index(to) > index(from)) play('key', 0.108, side * 0.22);
         }
       } else if (['meal', 'water', 'coffee'].includes(kind)) {
-        const parts = foods?.length || 1;
+        const parts = kind === 'water' ? S.HomeCup.cycles(cfg) : foods?.length || 1;
         if (Math.floor(to * parts + 0.07) > Math.floor(from * parts + 0.07)) play('plate', 0.132, 0.135);
       }
     }
