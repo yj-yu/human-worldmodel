@@ -17,6 +17,7 @@ MODULES = [
     "tray",
     "footsteps",
     "gait",
+    "chair",
     "sneaker",
     "avatar",
     "wash",
@@ -50,9 +51,15 @@ def room_page(browser, width, height):
     page.set_content(
         '<body style="margin:0"><canvas id="out" style="display:block;width:100%;height:100%"></canvas></body>'
     )
-    for n in ["math", "food_data", "foods", "dynamics", "session", "walkway_motion"] + [
-        "home_" + i for i in MODULES
-    ]:
+    for n in [
+        "math",
+        "food_data",
+        "foods",
+        "dynamics",
+        "session",
+        "walkway_motion",
+        "chair_motion",
+    ] + ["home_" + i for i in MODULES]:
         page.add_script_tag(path=ASSETS / ("hwm_" + n + ".js"))
     # Only the cosmetic desk clock needs this dependency.
     page.evaluate("HWMStudio.WorldView={clock:()=> '00:00'}")

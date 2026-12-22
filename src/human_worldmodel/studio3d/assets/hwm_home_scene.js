@@ -70,9 +70,7 @@
       motionTime(seconds);
       if (
         (!$('organs').hidden && !$('breath').hidden) ||
-        (!flat &&
-          !renderer.software &&
-          (plan || view?.body || (view && R.mirrorPlane(view, canvas.clientWidth, canvas.clientHeight))))
+        (!flat && !renderer.software && (plan || view?.body || (view && R.mirrorPlane(view))))
       )
         redraw();
     }
@@ -466,6 +464,30 @@
       if (signal.aborted || frame || document.hidden) return;
       frame = requestAnimationFrame(tick);
     }
+    // A slider or wheel can change the frame while the walk and body
+    // clocks are paused. Keep the cheap path until the last input has
+    // actually reached the screen. Do not call settle() for a scrub.
+    let samplingInput = false,
+      finishInput = 0;
+    function interactive() {
+      if (renderer?.software) {
+        samplingInput = true;
+        clearTimeout(finishInput);
+        finishInput = 0;
+      }
+      redraw();
+    }
+    on(scope, 'input', (e) => {
+      if (['hm-chair-phase', 'hm-stride', 'hm-seek'].includes(e.target.id)) interactive();
+    });
+    function finishSampling() {
+      if (!samplingInput || finishInput) return;
+      finishInput = setTimeout(() => {
+        finishInput = 0;
+        samplingInput = false;
+        redraw();
+      }, 175);
+    }
     function tick(now) {
       frame = 0;
       if (signal.aborted || document.hidden) return;
@@ -511,7 +533,8 @@
         }
         if (arrived) callbacks.arrive(arrived);
       }
-      draw(sampling || active || !!drag, dt);
+      draw(sampling || active || !!drag || samplingInput, dt);
+      finishSampling();
       if (sampling || onMove() || view?.settling) redraw();
       else {
         if (active || drag) settle();
@@ -559,7 +582,8 @@
       lens.azimuth += dx;
       lens.tilt = clamp(lens.tilt + dy, -0.72, 1.12);
       lens.zoom = clamp(lens.zoom * factor, 0.62, 2.22);
-      redraw();
+      if (drag) redraw();
+      else interactive();
     }
     function toggle(camera = false) {
       chair.reset();
@@ -770,7 +794,7 @@
       clearHint();
       if (inspecting() || ((preview?.paused || walkHold) && !flat && !plan)) return orbit(0, 0, factor);
       zoom = clamp(zoom * factor, 1, plan ? 2.4 : 1.68);
-      redraw();
+      interactive();
     }
     function inputs() {
       on(
@@ -889,6 +913,7 @@
         observer.disconnect();
         cancelAnimationFrame(frame);
         clearTimeout(still);
+        clearTimeout(finishInput);
         renderer?.dispose();
       },
       { once: true },

@@ -92,31 +92,21 @@
     const eye = [x * 2 - view.eye[0], view.eye[1], view.eye[2]];
     return { eye, vp, inv: Mat4.invert(vp) };
   }
-  function mirrorRegion(view, w, h) {
+  function mirrorRegion(view) {
     const [x, , z] = view.eye;
     const bath = x > 1.9 && z > 0.78;
     if (!bath && x > 1.76) return null;
     const [plane, cy, cz, r, s] = bath ? [4.8925, 1.729, 2.929, 0.379, 0.499] : [1.78, 1.6, 1.26, 0.354, 0.354];
     if (x > plane - 0.08) return null;
-    const corners = [
-      [-1, -1],
-      [-1, 1],
-      [1, 1],
-      [1, -1],
-    ].map(([i, j]) => view.project([plane, cy + i * r, cz + j * s]));
-    if (!corners.some(Boolean)) return null;
-    if (!corners.every(Boolean)) return { plane, region: [0, 0, 1, 1] };
-    const u = corners.map(([x]) => x / w),
-      v = corners.map(([, y]) => 1 - y / h);
-    const l = Math.max(0, Math.min(...u)),
-      b = Math.max(0, Math.min(...v));
-    const rgt = Math.min(1, Math.max(...u)),
-      top = Math.min(1, Math.max(...v));
-    if (rgt <= l || top <= b) return null;
-    return { plane, region: [l, b, rgt, top] };
+    const region = S.HomeVisibility.aperture(view, {
+      axis: 0,
+      at: plane,
+      panes: [[cz - s, cy - r, cz + s, cy + r]],
+    });
+    return region ? { plane, region } : null;
   }
-  function mirrorPlane(view, w, h) {
-    return mirrorRegion(view, w, h)?.plane ?? 0;
+  function mirrorPlane(view) {
+    return mirrorRegion(view)?.plane ?? 0;
   }
   function mirrorRect(region, w, h) {
     // Enlarge the projected bounds by two reflected pixels for filtering
@@ -372,6 +362,114 @@
     const beginMirror = target(3);
     const motion = software && gl.getParameter(gl.SAMPLES) > 1 ? target(5) : null;
     const copy = motion ? program(src.background, src.copy) : null;
+    // Software WebGL only. Store the visible sample at each moving pixel
+    // before evaluating the room lighting. Hidden surfaces can otherwise
+    // shade the same pixel dozens of times. Full-size and hardware views
+    // continue to use the forward material program and multisampling.
+    function deferred() {
+      if (!software || !gl.getExtension('EXT_color_buffer_float')) return null;
+      let capture, shade;
+      try {
+        capture = program(src.vs, src.capture);
+        shade = program(
+          src.background,
+          src.fs.replace('#version 300 es', '#version 300 es\n#define QUICK\n#define DEFERRED'),
+        );
+      } catch {
+        return null;
+      }
+      const units = [10, 11, 14, 15];
+      const layers = units.map((i) => {
+        const tex = texture(i, true);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        return tex;
+      });
+      const fb = gl.createFramebuffer(),
+        depth = gl.createRenderbuffer();
+      release.push(() => {
+        gl.deleteFramebuffer(fb);
+        gl.deleteRenderbuffer(depth);
+      });
+      let w = 0,
+        h = 0,
+        ok = true,
+        frames = 0;
+      const clear = new Float32Array([0, 0, 0, 1]);
+      function prepare(x, y) {
+        if (!ok) return false;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        if (x !== w || y !== h) {
+          // WebGL 2 guarantees at least four draw buffers. Allocate
+          // three RGBA32F attachments and one colour+code RGBA8, only
+          // at the small moving resolution (about 7 MB with depth).
+          const buffers = [];
+          w = x;
+          h = y;
+          layers.forEach((tex, i) => {
+            gl.activeTexture(gl.TEXTURE0 + units[i]);
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.texImage2D(
+              gl.TEXTURE_2D,
+              0,
+              i === 3 ? gl.RGBA8 : gl.RGBA32F,
+              w,
+              h,
+              0,
+              gl.RGBA,
+              i === 3 ? gl.UNSIGNED_BYTE : gl.FLOAT,
+              null,
+            );
+            const dst = gl.COLOR_ATTACHMENT0 + i;
+            gl.framebufferTexture2D(gl.FRAMEBUFFER, dst, gl.TEXTURE_2D, tex, 0);
+            buffers.push(dst);
+          });
+          gl.drawBuffers(buffers);
+          gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+          gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+          gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+          ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+        }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        return ok;
+      }
+      function begin(view, scene) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+        gl.clearBufferfv(gl.COLOR, 0, clear);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        const { u, p } = capture;
+        gl.useProgram(p);
+        gl.uniformMatrix4fv(u.uVP, false, view.vp);
+        gl.uniform1f(u.uMap, scene.plan ? 1 : 0);
+        gl.uniform1f(u.uPantry, scene.cabinet || 0);
+        gl.uniform1i(u.grain, 0);
+        gl.uniform1i(u.monitor, 2);
+        gl.uniform1i(u.uRoom, 6);
+        gl.uniform1i(u.uField, 7);
+        gl.uniform3fv(u.uOrigin, origin);
+        gl.uniform3fv(u.uGridScale, gridScale);
+        gl.uniform3fv(u.uInset, cell);
+      }
+      function resolve() {
+        frames++;
+        if (!motion?.(w, h)) gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        // Rain and snow also use units 10 and 11 in the final composite.
+        for (let i = 0; i < 2; i++) {
+          gl.activeTexture(gl.TEXTURE0 + units[i]);
+          gl.bindTexture(gl.TEXTURE_2D, layers[i]);
+        }
+        gl.useProgram(shade.p);
+        const { u } = shade;
+        gl.uniform1i(u.uWorldZ, 10);
+        gl.uniform1i(u.uNormalU, 11);
+        gl.uniform1i(u.uLightV, 14);
+        gl.uniform1i(u.uColourType, 15);
+        gl.bindVertexArray(null);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      return { shade, prepare, begin, resolve, frames: () => frames };
+    }
+    const gbuffer = deferred();
     function displayMotion() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.disable(gl.DEPTH_TEST);
@@ -447,6 +545,7 @@
     const shades = new Float32Array(8 * 4);
     let uploads = 0,
       bodyKey = '';
+    let bodyBox;
     function cast(scene, base) {
       const { heading, phase, walking, action: a } = scene;
       const key = [
@@ -473,6 +572,10 @@
       bodyKey = key;
       const body = S.HomeActor.build({ ...scene, occlusion, shades });
       if (a?.kind === 'ergometer') body.push(...S.HomeActor.crank(a));
+      // Include any tray, props and crank in the box. A loose box can
+      // cause extra work, but can never clip a fingertip in a reflection.
+      bodyBox = undefined;
+      for (const { points } of body) bodyBox = S.HomeVisibility.bounds(points, bodyBox);
       actor.upload(M.arrays(body), gl.DYNAMIC_DRAW);
       uploads++;
     }
@@ -503,7 +606,7 @@
       const sky = Math.max(0, S.HomeMap.skies.indexOf(scene.sky));
       const w = Math.max(1, canvas.clientWidth),
         h = Math.max(1, canvas.clientHeight);
-      const pane = !plan && !scene.cabinet ? mirrorRegion(view, w, h) : null;
+      const pane = !plan && !scene.cabinet ? mirrorRegion(view) : null;
       // A first-person viewer of a mini lung has no visible torso. Leave the
       // finished room intact while the independent organ canvas animates.
       // Visible mirrors, the blanket and third-person views do follow it.
@@ -623,10 +726,14 @@
         gl.uniform4fv(u.uUse, highlight || [0, 0, 0, 0]);
         const indices = visibility?.choose(lens, plan, moving, Math.max(0, -plane), frame, bank);
         submitted += indices ? indices.length / 3 : triangles;
+        if (shape === gbuffer?.shade) gbuffer.begin(lens, scene);
         staticBatch.draw(indices);
         if (!cycling) restCranks.draw();
         if (scene.cabinet) drawCabinet(scene.cabinet);
-        else if (plan || view.body || plane < 0 || bank) actor.draw();
+        else if (plane < 0 || bank) {
+          const V = S.HomeVisibility;
+          if (!bodyBox || !V.outside(bodyBox, V.planes(lens.vp, frame))) actor.draw();
+        } else if (plan || view.body) actor.draw();
         else if (scene.action || scene.tray) {
           const props = S.HomeActor.build({ ...scene, coarse: full.coarse });
           if (cycling) props.push(...S.HomeActor.crank(scene.action));
@@ -635,6 +742,7 @@
             firstPerson.draw();
           }
         }
+        if (shape === gbuffer?.shade) gbuffer.resolve();
         bind(backdrop);
         gl.uniformMatrix4fv(backdrop.u.uInv, false, lens.inv);
         gl.bindVertexArray(null);
@@ -660,8 +768,9 @@
         pass(lens, moving ? fast : room, x, y, 0, clip, bank);
       });
       const quick = software && moving;
+      const deferLight = quick && gbuffer?.prepare(width, height);
       const offscreen = quick && motion?.(width, height);
-      pass(view, quick ? fast : room, width, height, plane);
+      pass(view, deferLight ? gbuffer.shade : quick ? fast : room, width, height, plane);
       windows.finish(scene.weatherTime || 0);
       if (offscreen) displayMotion();
       frames++;
@@ -683,6 +792,7 @@
         uploads,
         reflections,
         triangles,
+        deferredFrames: gbuffer?.frames() ?? 0,
         submitted,
         software,
         code: spec.code,

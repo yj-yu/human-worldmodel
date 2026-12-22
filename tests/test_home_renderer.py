@@ -1,0 +1,39 @@
+"""Exercise both WebGL motion paths offline on one Chromium adapter."""
+
+import shutil
+from pathlib import Path
+
+import pytest
+
+from tools.atlas.home_browser import HERE, launch, room_page
+
+
+def test_home_renderer_matches_forward_and_restores_still():
+    playwright = pytest.importorskip("playwright.sync_api")
+    with playwright.sync_playwright() as pw:
+        binary = (
+            shutil.which("chromium")
+            or shutil.which("google-chrome")
+            or pw.chromium.executable_path
+        )
+        if not Path(binary).is_file():
+            pytest.skip("Install Chromium for the offline apartment probe")
+        browser = launch(pw, binary)
+        try:
+            page = room_page(browser, 560, 520)
+            errors = []
+            page.on("pageerror", errors.append)
+            page.add_script_tag(path=HERE / "renderer_probe.js")
+            results = page.evaluate("checkMotionRenderer()")
+            assert not errors
+        finally:
+            browser.close()
+    if results is None:
+        pytest.skip("Software WebGL 2 and EXT_color_buffer_float required")
+    print(results)
+    assert len(results) >= 13
+    assert results["still"]["changed"] == 0
+    for name, sample in results.items():
+        assert sample["lit"] > 0.01 * sample["count"], name
+        assert sample["max"] <= 1, (name, sample)
+        assert sample["changed"] < 0.005 * sample["count"], (name, sample)

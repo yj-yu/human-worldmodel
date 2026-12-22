@@ -17,52 +17,12 @@
     },
     { axis: 0, at: -4.84, panes: [[-0.12, 1.09, 1.17, 2.01]] },
   ];
-  // Clip the whole projected rectangle, including the near plane. A person
-  // can stand close enough that all four corners are off the screen.
-  function polygon(m, { axis, at }, [l, b, r, t]) {
-    let points = [
-      [l, b],
-      [l, t],
-      [r, t],
-      [r, b],
-    ].map(([across, y]) => {
-      const x = axis === 0 ? at : across,
-        z = axis === 0 ? across : at;
-      return [0, 1, 2, 3].map((i) => m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i]);
-    });
-    for (const plane of [2, 0, 1]) {
-      for (const sign of [-1, 1]) {
-        if (!points.length) return [];
-        const clipped = [];
-        const side = (p) => p[3] + sign * p[plane];
-        let a = points.at(-1),
-          da = side(a);
-        for (const b of points) {
-          const db = side(b);
-          if (da < 0 !== db < 0) clipped.push(a.map((v, i) => v + ((b[i] - v) * da) / (da - db)));
-          if (db >= 0) clipped.push(b);
-          a = b;
-          da = db;
-        }
-        points = clipped;
-      }
-    }
-    return points.map(([x, y, , w]) => [0.5 + (0.5 * x) / w, 0.5 + (0.5 * y) / w]);
-  }
   function visible({ eye, vp }) {
     const list = [];
     for (const bank of banks) {
       if (eye[bank.axis] <= bank.at + 0.02) continue;
-      const region = [1, 1, 0, 0];
-      for (const rect of bank.panes) {
-        for (const [x, y] of polygon(vp, bank, rect)) {
-          region[0] = Math.min(region[0], x);
-          region[1] = Math.min(region[1], y);
-          region[2] = Math.max(region[2], x);
-          region[3] = Math.max(region[3], y);
-        }
-      }
-      if (region[0] < region[2] && region[1] < region[3]) list.push({ ...bank, region });
+      const region = S.HomeVisibility.aperture({ eye, vp }, bank);
+      if (region) list.push({ ...bank, region });
     }
     return list;
   }

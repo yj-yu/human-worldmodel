@@ -20,7 +20,7 @@ def run(script):
     const assert=require("node:assert/strict");
     for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_day",
                          "walkway_motion","home_footsteps","home_gait","home_sneaker",
-                         "chair_motion","home_chair","home_chair_lens"])
+                         "chair_motion","home_chair","home_chair_lens","home_visibility"])
       require("./hwm_"+module+".js");
     const {HomeMap:M,HomeDay:H,Foods:F,Dynamics:D}=HWMStudio;
     const at=id=>M.stations[id][0];
@@ -1394,6 +1394,61 @@ def test_weather_only_changes_light_and_restores_the_same_indoor_history():
        assert.throws(()=>A.load(text.replace('"'+sky+'"','"glare"')),/homeFile/);
     }
     assert.throws(()=>A.dump({...active,sky:[]}),/homeFile/);
+    """)
+
+
+def test_home_reflections_clip_at_near_plane_and_through_open_doors():
+    run("""
+    for(const k of ['math','home_mesh','home_player','home_windows','home_render'])
+      require('./hwm_'+k);
+    const {HomeRender:R,HomeVisibility:V}=HWMStudio;
+    // One corner is behind the eye. The other three can be offscreen
+    // too, or they can leave an actual sliver at the right edge.
+    const view=yaw=>R.camera(568,320,{p:[1.36,1.21],pitch:.12,yaw});
+    assert.equal(R.mirrorRegion(view(-.64)),null);
+    const {region:[l,b,r,t]}=R.mirrorRegion(view(.2));
+    assert(l>.89&&l<.95&&b<.001&&r>.999&&t>.999);
+    const rect=R.mirrorRect([l,b,r,t],266,150);
+    assert(rect.scissor[2]<31);
+    const near=R.mirrorRegion(R.camera(568,320,{p:[1.685,1.24],pitch:.01,yaw:Math.PI/2}));
+    for(const [i,x] of near.region.entries())assert(Math.abs(x-Number(i>1))<1e-6);
+    const east={axis:2,at:-3.791,panes:[[-4.51,.082,1.55,2.45],[2.36,1.18,4.67,2.45]]};
+    const west={axis:0,at:-4.84,panes:[[-.12,1.09,1.17,2.01]]};
+    assert.deepEqual(V.openings([3.65,1.5,1.9],east),[]);
+    assert.deepEqual(V.openings([3.65,1.5,-2.6],west),[]);
+    assert(V.openings([3.65,1.5,.24],west).length>0);
+    // Every rejected interval must be blocked by a real wall. Cross-check
+    // against a slab intersection, independently of the projection formula.
+    function blocked(origin,target){
+      return M.walls.some(box=>{
+        let enter=0,exit=1;
+        for(let i=0;i<2;i++){
+          const d=target[i]-origin[i];
+          if(Math.abs(d)<1e-8){
+            if(origin[i]<box[i]||origin[i]>box[i+2])return false;
+          }else{
+            const u=(box[i]-origin[i])/d,v=(box[i+2]-origin[i])/d;
+            enter=Math.max(enter,Math.min(u,v));
+            exit=Math.min(exit,Math.max(u,v));
+          }
+        }
+        return enter<=exit;
+      });
+    }
+    let clipped=0,kept=0;
+    for(let x=-4.6;x<4.96;x+=.356)for(let z=-3.66;z<3.75;z+=.328){
+      for(const bank of [east,west]){
+        const spans=V.openings([x,1.65,z],bank);
+        for(const [a,,c] of bank.panes)for(let j=0;j<=40;j++){
+           const n=a+(c-a)*j/40;
+           if(spans.some(([l,,r])=>n>=l-1e-8&&n<=r+1e-8)){kept++;continue}
+           const p=bank.axis===2?[n,bank.at]:[bank.at,n];
+           assert(blocked([x,z],p),[x,z,...p]);
+           clipped++;
+        }
+      }
+    }
+    assert(kept>30000&&clipped>9000);
     """)
 
 

@@ -55,8 +55,95 @@
     }
     return false;
   }
-  function bounds(points) {
-    const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  // Clip the whole projected rectangle, including the near plane. A person
+  // can stand close enough that all four corners are off the screen.
+  function polygon(m, { axis, at }, [l, b, r, t]) {
+    let points = [
+      [l, b],
+      [l, t],
+      [r, t],
+      [r, b],
+    ].map(([across, y]) => {
+      const x = axis === 0 ? at : across,
+        z = axis === 0 ? across : at;
+      return [0, 1, 2, 3].map((i) => m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i]);
+    });
+    for (const plane of [2, 0, 1]) {
+      for (const sign of [-1, 1]) {
+        if (!points.length) return [];
+        const clipped = [];
+        const side = (p) => p[3] + sign * p[plane];
+        let a = points.at(-1),
+          da = side(a);
+        for (const b of points) {
+          const db = side(b);
+          if (da < 0 !== db < 0) clipped.push(a.map((v, i) => v + ((b[i] - v) * da) / (da - db)));
+          if (db >= 0) clipped.push(b);
+          a = b;
+          da = db;
+        }
+        points = clipped;
+      }
+    }
+    return points.map(([x, y, , w]) => [0.5 + (0.5 * x) / w, 0.5 + (0.5 * y) / w]);
+  }
+  // In plan view a full-height partition casts an interval on the plane
+  // of the glass. Subtract just its centre line, inset at both ends.
+  // The extra visible slivers keep the test conservative at door jambs.
+  function openings(eye, { axis, at, panes }, walls = S.HomeMap.walls) {
+    const depth = eye[axis],
+      side = eye[2 - axis],
+      span = at - depth;
+    if (Math.abs(span) < 1e-6 || eye[1] < 0 || eye[1] > 2.72) return panes;
+    const u = axis / 2,
+      v = 1 - u;
+    for (const w of walls) {
+      let start, end;
+      if (w[u + 2] - w[u] < w[v + 2] - w[v]) {
+        // Face-on wall. All points project at a common depth.
+        const f = ((w[u] + w[u + 2]) * 0.5 - depth) / span;
+        if (f <= 0.00001 || f >= 0.99999) continue;
+        start = side + (w[v] + 0.004 - side) / f;
+        end = side + (w[v + 2] - 0.004 - side) / f;
+      } else {
+        // A return wall can straddle either the eye or the glass.
+        const a = (w[u] + 0.004 - depth) / span,
+          b = (w[u + 2] - 0.004 - depth) / span;
+        const near = Math.max(0.00001, Math.min(a, b)),
+          far = Math.min(0.99999, Math.max(a, b));
+        if (near >= far) continue;
+        const delta = (w[v] + w[v + 2]) * 0.5 - side;
+        start = side + delta / (delta > 0 ? far : near);
+        end = side + delta / (delta > 0 ? near : far);
+      }
+      if (start >= end) continue;
+      const kept = [];
+      for (const rect of panes) {
+        const [l, b, r, t] = rect;
+        if (start >= r || end <= l || b < 0 || t > 2.72) kept.push(rect);
+        else {
+          if (l < start) kept.push([l, b, start, t]);
+          if (r > end) kept.push([end, b, r, t]);
+        }
+      }
+      panes = kept;
+      if (!panes.length) break;
+    }
+    return panes;
+  }
+  function aperture({ eye, vp }, bank) {
+    const region = [1, 1, 0, 0];
+    for (const rect of openings(eye, bank)) {
+      for (const [x, y] of polygon(vp, bank, rect)) {
+        region[0] = Math.min(region[0], x);
+        region[1] = Math.min(region[1], y);
+        region[2] = Math.max(region[2], x);
+        region[3] = Math.max(region[3], y);
+      }
+    }
+    return region[0] < region[2] && region[1] < region[3] ? region : null;
+  }
+  function bounds(points, b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]) {
     for (let i = 0; i < points.length; i += 6)
       for (let j = 0; j < 3; j++) {
         b[j] = Math.min(b[j], points[i + j]);
@@ -137,5 +224,5 @@
     }
     return { choose };
   }
-  S.HomeVisibility = Object.freeze({ create, bounds, planes, outside, hidden });
+  S.HomeVisibility = Object.freeze({ create, bounds, planes, outside, hidden, openings, aperture });
 })(globalThis);

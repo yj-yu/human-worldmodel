@@ -61,6 +61,94 @@ void main(){
  gl_Position=vec4(p,1.,1.);
 }
 `;
+  const hash2 = `float hash(vec2 x){vec3 p=fract(vec3(x.xyx)*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+`;
+  const noise = `float noiseAt(vec2 v){return texture(grain,v/256.).r;}
+`;
+  const pattern = `float border(vec2 v,vec2 gap){
+ vec2 a=abs(fract(v+.5)-.5),f=min(fwidth(v),vec2(.16));
+ return 1.-min(smoothstep(0.,gap.x+f.x,a.x),smoothstep(0.,gap.y+f.y,a.y));
+}
+vec3 printArt(vec2 uv,float type){
+ float d=distance((uv-vec2(.34,.27))*vec2(1.,1.08),vec2(0.));
+ vec3 c=mix(vec3(.99,.925,.813),vec3(.86,.415,.187),1.-smoothstep(.142,.147,d));
+ float p=uv.x;
+ for(int i=0;i<4;i++){
+ float k=float(i);
+ float h=.384+.118*k+.089*sin(7.6*p+k*14.)+.047*sin(10.6*p+k*.7)+.008*noiseAt(vec2(p*38.,k));
+ vec3 a=mix(vec3(.735,.727,.543),vec3(.107,.229,.248),k*.31);
+ if(type>.5)a=a.bgr;
+ c=mix(c,a,smoothstep(h-.002,h+.002,uv.y));
+ }
+ return c;
+}
+vec3 displayAt(vec3 P){
+  // See HomeRoom.climatePanel. Leave the gutter between the large
+  // digits of the indoor unit and the thermostat on the same wall.
+  if(P.x< -4.4){
+    vec2 panel=P.y>2.?vec2(.5-(P.z+1.978)/.154,(.5-(P.y-2.313)/.06)*200./512.):
+                     vec2(.5-(P.z+.714)/.272,(224.+(.5-(P.y-1.395)/.153)*288.)/512.);
+    return texture(uRoom,panel).rgb;
+  }
+  vec2 st=P.x>4.?vec2(.5+(P.z+.31)/.676,.5-(P.y-1.127)/.382):
+                   vec2(.5+(P.x-.421)/.198,.5-(P.y-1.2769)/.1004);
+  return texture(monitor,clamp(st,vec2(.0001),vec2(.9999))).rgb;
+}
+vec3 pictureAt(int m,vec3 P){
+ vec2 p=m==11?vec2(.5-(P.z+1.817)/1.004,.5-(P.y-1.703)/.912):
+ (P.z>2.?vec2(.5-(P.x+.048)/1.122,.5-(P.y-2.078)/.636):vec2(.5+(P.x-3.062)/.589,.5-(P.y-1.661)/.815));
+ return printArt(p,float(m==18));
+}
+float flooring(int m,vec3 P,vec2 uv){
+ if(m==4){
+   vec2 b=uv.yx/vec2(1.82,.17);
+   b.x+=hash(vec2(floor(b.y),23.));
+   return .955+.126*hash(floor(b))-.221*border(b,vec2(.001,.006));
+ }
+ return .98-.21*border(uv*(P.x<0.?vec2(4.,7.):vec2(2.5)),vec2(.006));
+}
+`;
+  const cutaway = ` if(uMap>.5&&P.z>3.08&&P.x < -1.54&&P.y>1.48)discard;
+ if(uMap>.5 && layer==1 && (P.y>.65||P.z>3.72&&P.y>.21)) discard;
+`;
+  const surface = `in vec3 P,N,C;
+flat in int material,layer;
+in vec2 chart;
+in vec3 roomLight;
+`;
+  const capture = `#version 300 es
+precision highp float;
+precision highp int;
+${surface}
+layout(location=0) out vec4 worldZ;
+layout(location=1) out vec4 normalU;
+layout(location=2) out vec4 lightV;
+layout(location=3) out vec4 colourType;
+uniform float uMap;
+uniform sampler2D grain,monitor,uRoom;
+${hash2}
+${noise}
+${pattern}
+void main(){
+${cutaway}
+ worldZ=vec4(P,gl_FragCoord.z);
+ normalU=vec4(N,chart.x);
+ // Keep fwidth and mip level selection on the original surface, before
+ // the resolve step sees adjacent pixels belonging to other objects.
+ // The ambient volume only supplies light on the moving figure (layer 4).
+ vec3 payload=roomLight;
+ if(material==12)payload=displayAt(P);
+ else if(material==11 || material==18)payload=pictureAt(material,P);
+ else if(material==4 || material==5){
+   vec3 a=abs(normalize(N));
+   vec2 uv=a.y>.64?P.xz:(a.x>a.z?P.zy:P.xy);
+   payload.x=flooring(material,P,uv);
+ }
+ lightV=vec4(payload,chart.y);
+ // The 5-bit material and 3-bit layer fit in the alpha byte.
+ colourType=vec4(C,float(8*material+layer)/255.);
+}
+`;
   const common = `
 uniform vec2 uResolution;
 uniform vec3 uLight; // daylight, sunlight, lamp intensity
@@ -69,8 +157,7 @@ uniform float uWeather; // 0 clear, 1 overcast, 2 rain, 3 snow
 uniform float uMap;
 uniform sampler2D grain;
 out vec4 colour;
-float noiseAt(vec2 v){return texture(grain,v/256.).r;}
-float sat(float x){return clamp(x,0.,1.);}
+${noise}float sat(float x){return clamp(x,0.,1.);}
 float film(){
  vec2 uv=gl_FragCoord.xy/uResolution-.5;
  return 1.01-.34*dot(uv,uv);
@@ -96,8 +183,7 @@ vec3 sky(vec3 d){
  }
  return mix(evening,noon,uLight.x);
 }
-float hash(vec2 x){vec3 p=fract(vec3(x.xyx)*vec3(.1031,.1030,.0973));p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
-`;
+${hash2}`;
   const copy = `#version 300 es
 precision highp float;
 uniform sampler2D uFrame;
@@ -163,10 +249,14 @@ float beam(vec3 n, float mu) {
   const fs = `#version 300 es
 precision highp float;
 precision highp int;
-in vec3 P,N,C;
-flat in int material,layer;
-in vec2 chart;
-in vec3 roomLight;
+#ifdef DEFERRED
+uniform highp sampler2D uWorldZ,uNormalU,uLightV,uColourType;
+vec3 P,N,C,roomLight;
+int material,layer;
+vec2 chart;
+#else
+${surface}
+#endif
 uniform sampler2D baked,monitor,uReflection,uRoom;
 uniform float uMirror;
 uniform vec3 uWindow; // normal in xz and a signed offset, reflected lens only
@@ -295,24 +385,21 @@ vec3 handReflection(vec3 d,vec3 incident,vec3 light){
  return incident;
 }
 #endif
-float border(vec2 v,vec2 gap){
- vec2 a=abs(fract(v+.5)-.5),f=min(fwidth(v),vec2(.16));
- return 1.-min(smoothstep(0.,gap.x+f.x,a.x),smoothstep(0.,gap.y+f.y,a.y));
-}
-vec3 printArt(vec2 uv,float type){
- float d=distance((uv-vec2(.34,.27))*vec2(1.,1.08),vec2(0.));
- vec3 c=mix(vec3(.99,.925,.813),vec3(.86,.415,.187),1.-smoothstep(.142,.147,d));
- float p=uv.x;
- for(int i=0;i<4;i++){
- float k=float(i);
- float h=.384+.118*k+.089*sin(7.6*p+k*14.)+.047*sin(10.6*p+k*.7)+.008*noiseAt(vec2(p*38.,k));
- vec3 a=mix(vec3(.735,.727,.543),vec3(.107,.229,.248),k*.31);
- if(type>.5)a=a.bgr;
- c=mix(c,a,smoothstep(h-.002,h+.002,uv.y));
- }
- return c;
-}
-void main(){
+${pattern}void main(){
+#ifdef DEFERRED
+ ivec2 ij=ivec2(gl_FragCoord.xy);
+ vec4 wz=texelFetch(uWorldZ,ij,0);
+ if(wz.w>=1.)discard;
+ gl_FragDepth=wz.w;
+ P=wz.xyz;
+ vec4 nu=texelFetch(uNormalU,ij,0);
+ vec4 lv=texelFetch(uLightV,ij,0);
+ vec4 ct=texelFetch(uColourType,ij,0);
+ N=nu.xyz;roomLight=lv.rgb;chart=vec2(nu.w,lv.w);
+ C=ct.rgb;
+ int code=int(ct.a*255.+.5);
+ material=code/8;layer=code%8;
+#endif
  int m=material;
  // Negative during the reflected pass. Reject the wall behind the mirror.
  if(uWindow.z>0. && (layer==3 || dot(P.xz,uWindow.xy)+uWindow.z<.063))discard;
@@ -323,32 +410,23 @@ void main(){
    colour=vec4(room*vec3(.865,.914,.934)+vec3(.043,.049,.052),1.);
    return;
  }
- if(uMap>.5&&P.z>3.08&&P.x < -1.54&&P.y>1.48)discard;
- if(uMap>.5 && layer==1 && (P.y>.65||P.z>3.72&&P.y>.21)) discard;
- vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
+${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  float dist=length(P-uEye),dusk=sat(.96-uLight.y),spec=.03;
  if(dot(n,v)<-.01)n=-n;
  vec3 a=abs(n);
  vec2 uv=a.y>.64?P.xz:(a.x>a.z?P.zy:P.xy);
  vec3 l=texture(baked,chart).rgb;
  if(m==12){
-  // Surface anchors in HomeRoom.climatePanel. The upper 200 pixels are
-  // the unit's large digits, with a gutter above the wall controller.
-  if(P.x< -4.4){
-    bool upper=P.y>2.;
-    vec2 panel=upper?vec2(.5-(P.z+1.978)/.154,(.5-(P.y-2.313)/.06)*200./512.):
-                     vec2(.5-(P.z+.714)/.272,(224.+(.5-(P.y-1.395)/.153)*288.)/512.);
-    float glint=pow(1.-sat(dot(n,v)),3.);
-    vec3 lcd=texture(uRoom,panel).rgb;
-    colour=vec4(lcd*(1.-.4*glint)+sky(reflect(-v,n))*(.026+.21*glint),1.);
-    return;
-  }
-  vec2 st=P.x>4.?vec2(.5+(P.z+.31)/.676,.5-(P.y-1.127)/.382):
-                   vec2(.5+(P.x-.421)/.198,.5-(P.y-1.2769)/.1004);
-  float fres=pow(1.-sat(dot(n,v)),3.);
-  vec3 screen=texture(monitor,clamp(st,vec2(.0001),vec2(.9999))).rgb;
-  colour=vec4(screen*(.98-.5*fres)+sky(reflect(-v,n))*(.037+.25*fres),1.);
-  return;
+#ifdef DEFERRED
+   vec3 screen=roomLight;
+#else
+   vec3 screen=displayAt(P);
+#endif
+   float fres=pow(1.-sat(dot(n,v)),3.);
+   vec3 glare=sky(reflect(-v,n));
+   if(P.x< -4.4)colour=vec4(screen*(1.-.4*fres)+glare*(.026+.21*fres),1.);
+   else colour=vec4(screen*(.98-.5*fres)+glare*(.037+.25*fres),1.);
+   return;
  }
 #ifdef QUICK
  float tex=.5,broad=.5;
@@ -399,20 +477,22 @@ void main(){
   if(l.g>.002&&layer!=3)l.g*=shade();
  }else l.g=0.;
  if(m==11||m==18){
- vec2 p=m==11?vec2(.5-(P.z+1.817)/1.004,.5-(P.y-1.703)/.912):
- (P.z>2.?vec2(.5-(P.x+.048)/1.122,.5-(P.y-2.078)/.636):vec2(.5+(P.x-3.062)/.589,.5-(P.y-1.661)/.815));
- albedo=printArt(p,float(m==18))*(.951+tex*.086);
+#ifdef DEFERRED
+   albedo=roomLight*(.951+tex*.086);
+#else
+   albedo=pictureAt(m,P)*(.951+tex*.086);
+#endif
  }
 #ifdef QUICK
- if(m==4){
-   vec2 b=uv.yx/vec2(1.82,.17);
-   b.x+=hash(vec2(floor(b.y),23.));
-   albedo*=.955+.126*hash(floor(b))-.221*border(b,vec2(.001,.006));
+ if(m==4||m==5){
+#ifdef DEFERRED
+   albedo*=roomLight.x;
+#else
+   albedo*=flooring(m,P,uv);
+#endif
  }else if(m==23){
    float d=length((chart-vec2(.48,.55))*vec2(29.,9.6));
    albedo=mix(vec3(.16,.089,.056),albedo,smoothstep(3.,8.,d));
- }else if(m==5){
-   albedo*=.98-.21*border(uv*(P.x<0.?vec2(4.,7.):vec2(2.5)),vec2(.006));
  }else if(m==20||m==24){l.r+=.047;}
 #else
  if(m==1||m==2||m==4){
@@ -708,5 +788,5 @@ void main(){
  colour=vec4(c*film()+(hash(gl_FragCoord.xy)-.5)*.004,1.);
 }
 `;
-  S.HomeMaterials = Object.freeze({ vs, fs, sky, copy, background, depthVS, depthFS, sunlight });
+  S.HomeMaterials = Object.freeze({ vs, fs, capture, sky, copy, background, depthVS, depthFS, sunlight });
 })(globalThis);
