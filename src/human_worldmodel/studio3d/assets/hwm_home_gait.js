@@ -93,6 +93,43 @@
   function bob(phase) {
     return 0.00068 * read('vertical', cycle(phase));
   }
+  // Compare the flexed outsole to the floor under each tread sample.
+  // Away from a threshold, a bounding disc gives the answer directly.
+  // Widen the approach during swing, leaving only a 3 mm bevel in stance.
+  const flatBoot = shoe();
+  function floorLevel(track, x, z, turn, side, boot = flatBoot, reach = 0) {
+    if (!track?.p) return 0;
+    const { heading, p } = track;
+    const c = Math.cos(heading),
+      s = Math.sin(heading);
+    const cos = Math.cos(heading - turn),
+      sin = Math.sin(heading - turn);
+    const ox = p[0] + x * c - z * s,
+      oz = p[1] + z * c + x * s;
+    let height = 0;
+    const margin = 0.003 + reach;
+    for (const t of S.HomeMap.coverings) {
+      const u = Math.abs(ox - t.x) - t.width * 0.5,
+        v = Math.abs(oz - t.z) - t.depth * 0.5;
+      if (u > 0.25 + margin || v > 0.25 + margin) continue;
+      if (u < -0.25 && v < -0.25) return t.height;
+      for (const [forward, width, base, inset] of S.HomeSneaker.tread) {
+        const [dy, dz] = boot.below(forward, base);
+        const available = t.height - boot.height - dy;
+        if (available <= height) continue;
+        for (let i = -1; i <= 1; i += 2) {
+          const sx = i * width - side * inset;
+          const px = ox + cos * sx - sin * dz,
+            pz = oz + sin * sx + cos * dz;
+          const gap = Math.max(Math.abs(px - t.x) - t.width * 0.5, Math.abs(pz - t.z) - t.depth * 0.5);
+          height = Math.max(height, available * smooth(1 - gap / margin));
+          if (height >= available) break;
+        }
+        if (height >= t.height - 1e-9) break;
+      }
+    }
+    return height;
+  }
   function target(side, t, root, track) {
     const right = side > 0,
       tag = right ? 'R' : 'L';
@@ -127,7 +164,7 @@
     const active = smooth(since / 0.065) * smooth(until / 0.0485);
     const desired = mix(u * stride - 0.332 - stride * sweep, marker, active);
     const progress = mix(sweep, clamp(u - 0.25 - marker / stride), active);
-    const pose = track ? S.HomeFootsteps.contact(track, side, u, progress) : null;
+    const pose = track?.guide ? S.HomeFootsteps.contact(track, side, u, progress) : null;
     const toeOut = -side * 0.055 + (pose?.turn || 0);
     const s = Math.sin(toeOut),
       c = Math.cos(toeOut);
@@ -143,21 +180,47 @@
       y += level * Math.max(0.011, 0.097 + lift - y) * smooth(edge / 0.045);
       weight = smooth((u - 0.927) / 0.073);
     }
+    // Blend the expected landing surfaces. A raised edge in between
+    // needs only enough extra lift to clear the actual curved tread.
+    let floor = floorLevel(track, x, z, toeOut, side, boot, 0.084 * smooth(edge / 0.086));
+    let bodyLevel = floor;
+    if (swing && track) {
+      const at = (k) => {
+        const point = track.guide ? S.HomeFootsteps.contact(track, side, u, k) : null;
+        return floorLevel(
+          track,
+          point?.x ?? side * 0.084,
+          point?.z ?? (u - k) * stride - 0.332,
+          (point?.turn ?? 0) - side * 0.055,
+          side,
+        );
+      };
+      const start = at(0),
+        end = at(1);
+      const h = mix(start, end, smooth((end > start ? since : u - 0.831) / 0.134));
+      bodyLevel = mix(floor, h, smooth(edge / 0.037));
+      floor = Math.max(floor - 0.76 * (y - boot.height), mix(floor, h, smooth(edge / 0.102)));
+    }
+    y += floor;
     const ankle = [x, y, z],
       lateral = x - hip[0],
       forward = z - hip[2];
     const rise = (d2) => Math.sqrt(Math.max(0.01, d2 - forward * forward - lateral * lateral));
     const d2 = thigh * thigh + shin * shin + 2 * thigh * shin * Math.cos(mix(8 * deg, upper - lower, level));
-    const fitY = y - hip[1] + rise(d2);
-    const ceiling = y - hip[1] + rise((thigh + shin) ** 2);
+    // Absorb 60% of extra swing clearance at the knee instead of
+    // moving the pelvis by the full change in sole height.
+    const base = y - 0.6 * Math.max(0, floor - bodyLevel) - hip[1];
+    const fitY = base + rise(d2);
+    const ceiling = base + rise((thigh + shin) ** 2);
     // The floor shader tracks the planted footprint or the height of
     // the swinging midsole. The shoe itself pivots from heel to toe.
-    const lift = swing ? smooth(Math.min(since, until) / 0.032) * (y + boot.below(0.043)[0]) : 0;
+    const lift = swing ? smooth(Math.min(since, until) / 0.032) * (y - floor + boot.below(0.043)[0]) : 0;
     const anchor = swing ? [x - 0.043 * s, z - 0.043 * c, lift] : [x0 - 0.043 * s, flat - 0.043 * c, 0];
     return {
       hip,
       ankle,
       anchor,
+      floor,
       boot,
       side,
       toeOut,
@@ -171,7 +234,7 @@
   }
   function frame(phase, track) {
     const t = cycle(phase);
-    const strength = track?.guide.strength ?? 1;
+    const strength = track?.guide?.strength ?? 1;
     const root = {
       strength,
       x: -read('lateral', t) * 0.001,
@@ -194,18 +257,24 @@
     const y = soft(soft(fit, a.ceiling - slack), b.ceiling - slack);
     return articulate(root, feet, y);
   }
-  function stand(pivot) {
+  function stand(pivot, track) {
     const feet = [-1, 1].map((side) => {
-      const { turn, lift } = pivot ? S.HomeFootsteps.pivotFoot(pivot, side) : { turn: 0, lift: 0 };
+      const motion = pivot ? S.HomeFootsteps.pivotFoot(pivot, side) : null;
+      const { turn, lift } = motion ?? { turn: 0, lift: 0 };
       const toeOut = turn - side * 0.055;
       const x = side * 0.084 * Math.cos(turn),
         z = -side * 0.084 * Math.sin(turn);
+      const floor = floorLevel(track, x, z, toeOut, side, flatBoot, lift * 4);
       const hip = [side * 0.088, 0, 0],
-        ankle = [x, 0.097 + lift, z];
+        ankle = [x, 0.097 + lift + floor, z];
       const anchor = [x - 0.043 * Math.sin(toeOut), z - 0.043 * Math.cos(toeOut), lift];
-      return { side, toeOut, hip, ankle, anchor, swing: lift > 0, arm: -0.15, elbow: 0.449, boot: shoe() };
+      return { side, toeOut, hip, ankle, anchor, floor, swing: lift > 0, arm: -0.15, elbow: 0.449, boot: shoe() };
     });
-    return articulate({ x: 0, yaw: 0, roll: 0, chest: 0, bend: 0, lean: 0.035, strength: 0 }, feet, 0.96886);
+    return articulate(
+      { x: 0, yaw: 0, roll: 0, chest: 0, bend: 0, lean: 0.035, strength: 0 },
+      feet,
+      0.96886 + Math.min(feet[0].floor, feet[1].floor),
+    );
   }
   function articulate(root, feet, y) {
     for (const foot of feet) {
@@ -229,5 +298,5 @@
     }
     return { feet, root, y };
   }
-  S.HomeGait = Object.freeze({ stride, frame, stand, shoe, bob, thigh, shin, pivot });
+  S.HomeGait = Object.freeze({ stride, frame, stand, floorLevel, shoe, bob, thigh, shin, pivot });
 })(globalThis);

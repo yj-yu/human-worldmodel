@@ -31,30 +31,33 @@
   const pads = stations
     .filter(([u]) => [-52, 70, 163, 195].includes(u))
     .map(([u, , h, , , shift]) => [u * 0.001, h * 0.001, shift * 0.001]);
+  const shape = [
+    [0, 0],
+    [0.86, 0],
+    [0.958, 0.048],
+    [0.998, 0.159],
+    [1, 0.26],
+    [0.992, 0.311],
+    [0.992, 0.416],
+    [1, 0.48],
+    [1, 0.792],
+    [0.974, 0.935],
+    [0.918, 1],
+    [0.924, 1.212],
+    [0.859, 1.47],
+    [0.721, 1.72],
+    [0.57, 1.883],
+    [0.32, 1.976],
+    [0, 2],
+  ];
+  const tread = stations.flatMap(([u, r, b, y, , x]) =>
+    shape.slice(0, 5).map(([width, h]) => [u * 0.001, r * width * 0.001, (b + h * (y - b)) * 0.001, x * 0.001]),
+  );
   function make(coarse, side) {
     const { Mat: T, sub, cross, unit, scale, create } = S.HomeMesh;
     const rows = stations.filter(([u]) => !coarse || ![-73, -34, 18, 45, 128, 199].includes(u));
     // A compound section from the centre of the tread, around one
     // curved edge and up over the instep. Fractions of the stack height.
-    const shape = [
-      [0, 0],
-      [0.86, 0],
-      [0.958, 0.048],
-      [0.998, 0.159],
-      [1, 0.26],
-      [0.992, 0.311],
-      [0.992, 0.416],
-      [1, 0.48],
-      [1, 0.792],
-      [0.974, 0.935],
-      [0.918, 1],
-      [0.924, 1.212],
-      [0.859, 1.47],
-      [0.721, 1.72],
-      [0.57, 1.883],
-      [0.32, 1.976],
-      [0, 2],
-    ];
     const mesh = [];
     for (const k of [-1, 1]) {
       const points = rows.map(([u, r, b, y, h, x]) =>
@@ -148,5 +151,5 @@
     m.instance(parts, true);
     m.group(0, 0, 0, 0, () => m.instance(heel, true), 0, boot.pitch);
   }
-  S.HomeSneaker = Object.freeze({ draw, pads });
+  S.HomeSneaker = Object.freeze({ draw, pads, tread });
 })(globalThis);

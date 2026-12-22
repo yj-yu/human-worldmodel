@@ -95,8 +95,8 @@
     const gait = action
       ? null
       : walking
-        ? S.HomeGait.frame(phase, guide ? { guide, p, heading } : null)
-        : S.HomeGait.stand(pivot);
+        ? S.HomeGait.frame(phase, { guide, p, heading })
+        : S.HomeGait.stand(pivot, { p, heading });
     const legs = gait
       ? gait.feet.map((f) => f.ankle)
       : [-1, 1].map((side) => {
@@ -104,8 +104,16 @@
             const point = pedal(action, side);
             return [point[0] - center[0], point[1] + 0.121, point[2] - center[1] + 0.034];
           }
-          if (couch || bed || desk || table) return [0.09 * side, bed ? 0.19 : 0.107, -0.441];
-          return foot(phase, side, false);
+          if (bed) return [0.09 * side, 0.19, -0.441];
+          const ankle = couch || desk || table ? [0.09 * side, 0.097, -0.441] : foot(phase, side, false);
+          ankle[1] += S.HomeGait.floorLevel(
+            { p: center, heading: angle },
+            ankle[0],
+            ankle[2],
+            -side * 0.055,
+            side,
+          );
+          return ankle;
         });
     const contact = legs.map(([x, y, z], i) => {
       const [dx, dz, h] = gait ? gait.feet[i].anchor : [x, z - 0.043, y - 0.097];

@@ -2332,7 +2332,8 @@ def test_home_shoes_follow_the_sole_and_shadows_clear_the_floor_in_both_resoluti
       for(let i=0;i<=n;i++){
         const phase=i*Math.PI*2/n;
         const heading=.741,d=i*G.stride/n;
-        const p=[Math.sin(heading)*d,-Math.cos(heading)*d];
+        // A full steady stride exclusively over level wood.
+        const p=[-1+Math.sin(heading)*d,1.82-Math.cos(heading)*d];
         const pose=A.floorPose({p,phase,heading,walking:true});
         const pads=A.soles(pose);
         assert(pads.every(Number.isFinite));
@@ -2415,6 +2416,46 @@ def test_home_stride_lens_keeps_the_feet_clear_of_mobile_controls_at_spawn():
         }
       }
       assert.equal(original,JSON.stringify(s));
+    }
+    """)
+
+
+def test_flexed_shoes_cross_the_rug_and_tile_both_ways_without_clipping():
+    run("""
+    for(const m of ['home_mesh','home_player','home_actor'])require('./hwm_'+m);
+    const {HomeMesh:Mesh,HomeSneaker:B,HomeActor:A,HomePlayer:P}=HWMStudio;
+    for(const coarse of [true,false]){
+      for(const [from,to] of [['sofa','basin'],['basin','sofa'],['sofa','sink'],['table','toilet']]){
+        const s={...P.initial(),p:at(from).slice()};
+        [s.yaw,s.pitch]=P.aim(s,from);s.heading=s.yaw;
+        assert(P.go(s,to));
+        const surfaces=new Set();
+        let prev=A.floorPose(s),split=0;
+        for(let i=0;s.target&&i<1200;i++){
+          P.step(s,1/120);
+          const pose=A.floorPose(s),{feet}=pose.gait;
+          assert(Math.abs(pose.gait.y-prev.gait.y)<.009);
+          if(Math.abs(feet[0].floor-feet[1].floor)>.004)split++;
+          prev=pose;
+          for(const f of feet){
+            const m=Mesh.create(undefined,coarse);
+            m.group(s.p[0],0,s.p[1],-s.heading,()=>{
+              m.group(...f.ankle,f.toeOut,()=>B.draw(m,f.side,f.boot,coarse));
+            });
+            for(const {points:v} of m.patches)for(let j=0;j<v.length;j+=6){
+              if(v[j+1]>.029)continue;
+              const tile=M.covering(v[j],v[j+2]);
+              const h=tile?.height??0;
+              assert(v[j+1]>=h-1e-6);
+              if(!f.swing&&v[j+1]<h+.00001)surfaces.add(tile?.material??'wood');
+            }
+          }
+        }
+        assert(split>5&&!s.target);
+        assert(surfaces.has('wood'));
+        if(from==='sofa'||to==='sofa')assert(surfaces.has('rug'));
+        if(to==='basin'||from==='basin'||to==='toilet')assert(surfaces.has('tile'));
+      }
     }
     """)
 

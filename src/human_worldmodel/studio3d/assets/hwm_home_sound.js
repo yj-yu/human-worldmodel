@@ -14,8 +14,7 @@
   };
   // The tile and rug use the same footprints as HomeRoom.
   function floor([x, z]) {
-    if (x >= 1.96 && z >= 0.83) return 'tile';
-    return Math.abs(x + 0.012) <= 1.09 && Math.abs(z + 1.814) <= 1.44 ? 'rug' : 'wood';
+    return S.HomeMap.covering(x, z)?.material ?? 'wood';
   }
   // The right heel lands at a quarter turn, the left at three quarters.
   // Phase is already wrapped by HomePlayer. Use actual accepted travel,

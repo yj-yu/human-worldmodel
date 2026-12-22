@@ -42,6 +42,8 @@ const stats = {
   legError: 0,
   maxDegPerSecond: 0,
   shoeGap: Infinity,
+  samples: { wood: 0, rug: 0, tile: 0 },
+  heightRate: 0,
 };
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 // A chain of spheres down the sole. Each station gives distance towards
@@ -65,7 +67,10 @@ function shoe(f) {
     return [x + shift * c + dz * sn, y + dy, z + dz * c - shift * sn, r];
   });
 }
-function checkFeet(s, prev, pose) {
+function checkFeet(s, prev, pose, fps) {
+  const speed = fps * Math.abs(pose.gait.y - prev.gait.y);
+  stats.heightRate = Math.max(stats.heightRate, speed);
+  assert(speed < 1.05, 'pelvis jumped at a threshold');
   const { feet } = pose.gait;
   assert(
     feet.some((f) => !f.swing),
@@ -86,6 +91,9 @@ function checkFeet(s, prev, pose) {
       assert(M.free([s.p[0] + cs * x - sn * z, s.p[1] + sn * x + cs * z], r), 'shoe intersects floor obstacle');
     for (let j = 0; j < 4; j++) {
       const k = 12 * i + j * 3;
+      const surface = M.covering(soles[k], soles[k + 1]);
+      stats.samples[surface?.material ?? 'wood']++;
+      assert(soles[k + 2] >= (surface?.height ?? 0) - 1e-6, 'outsole below finished floor');
       assert(M.free([soles[k], soles[k + 1]], j === 3 ? 0.024 : 0.043), 'outsole contact outside room');
     }
     const error = Math.max(
@@ -138,7 +146,7 @@ function walk(from, to, fps, phase, approach) {
     const rate = (Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang))) * fps * 180) / Math.PI;
     stats.maxDegPerSecond = Math.max(stats.maxDegPerSecond, rate);
     assert(rate < 156, 'heading jumped');
-    checkFeet(s, prev, pose);
+    checkFeet(s, prev, pose, fps);
     prev = pose;
     heading = s.heading;
     stats.frames++;

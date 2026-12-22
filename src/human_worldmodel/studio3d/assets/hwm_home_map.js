@@ -6,6 +6,15 @@
   const extent = [-4.8, -3.75, 5, 3.75],
     spawn = [-0.66, 1.82],
     radius = 0.215;
+  // The finished floor is above the wood on the living-room rug and the
+  // bathroom tiles. Reuse the same boxes for drawing, walking and sound.
+  const coverings = [
+    { x: -0.012, z: -1.814, width: 2.18, depth: 2.88, height: 0.028, material: 'rug' },
+    { x: 3.48, z: 2.29, width: 3.04, depth: 2.92, height: 0.016, material: 'tile' },
+  ];
+  function covering(x, z) {
+    return coverings.find((t) => Math.abs(x - t.x) <= t.width / 2 && Math.abs(z - t.z) <= t.depth / 2);
+  }
   const walls = [
     [1.84, -3.75, 1.96, -0.31],
     [1.84, 0.71, 1.96, 1.97],
@@ -231,6 +240,8 @@
   S.HomeMap = Object.freeze({
     extent,
     spawn,
+    covering,
+    coverings,
     walls,
     furniture,
     cooling,

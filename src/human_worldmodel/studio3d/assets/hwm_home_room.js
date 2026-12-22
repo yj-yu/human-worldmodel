@@ -28,6 +28,10 @@
       const [a, b, x, z] = M.furniture[name];
       B((a + x) / 2, y, (b + z) / 2, x - a - margin, h, z - b - margin, c, m, r);
     };
+    function cover(material, color, r = 0) {
+      const { x, z, width, depth, height } = M.coverings.find((t) => t.material === material);
+      B(x, height / 2, z, width, height, depth, color, T[material], r);
+    }
     function art(x, y, z, w, h, turn, m = T.print) {
       group(x, y, z, turn, () => {
         B(0, 0, 0, w, h, 0.042, walnut, T.veneer, 0.008, 1);
@@ -108,7 +112,7 @@
     function hutch() {
       // The front edge, door jambs and skirting stay visible in the cutaway.
       B(0.1, -0.055, 0, 9.8, 0.11, 7.5, 0xd4a97d, T.floor);
-      B(3.48, 0.008, 2.29, 3.04, 0.016, 2.92, 0xdcd9d0, T.tile);
+      cover('tile', 0xdcd9d0);
       part(1, () => {
         for (const w of M.walls) partition(...w);
         partition(5, -3.75, 5.12, 3.75);
@@ -345,7 +349,7 @@
       cushion(1.238, 0.736, -0.99, 0.2, 0.472, 0.421, clay, -0.32, 0.21, 0.12);
       cushion(1.238, 0.755, -2.62, 0.21, 0.503, 0.451, blue, -0.36, -0.094, -0.12);
       cushion(1.12, 0.715, -2.38, 0.176, 0.381, 0.43, 0xdfb679, -0.49, 0.26);
-      B(-0.012, 0.014, -1.814, 2.18, 0.028, 2.88, 0xdcd2bd, T.rug, 0.013);
+      cover('rug', 0xdcd2bd, 0.013);
       for (const [x, z] of [
         [0.08, -1.49],
         [-0.265, -1.68],
