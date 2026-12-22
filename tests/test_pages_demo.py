@@ -9877,3 +9877,69 @@ def test_home_fridge_preserves_a_mixed_meal_while_switching_to_water_offline(
         {"id": "egg", "grams": 100},
         {"id": "juice", "grams": 200},
     ]
+
+
+def test_home_table_pickup_is_interrupted_before_eating_and_resumes_paused(staged_page):
+    import json
+
+    page, base, hold, _ = staged_page
+    for released in hold.values():
+        released.clear()
+    page.set_viewport_size({"width": 390, "height": 820})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+
+    def command(text):
+        page.fill("#hm-input", text)
+        page.press("#hm-input", "Enter")
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def walk():
+        page.wait_for_selector('#hm-root[data-carrying="2"][data-stage=walking]')
+        page.keyboard.press("Space")
+        page.wait_for_selector("#hm-root[data-stage=walking][data-paused=true]")
+        assert page.is_hidden("#hm-slider")
+        assert page.get_attribute("#hm-root", "data-events") == "0"
+        assert page.get_attribute("#hm-root", "data-target") == "table"
+
+    command("냉장고 열기")
+    page.wait_for_selector("#hm-use")
+    assert page.is_disabled("#hm-serve")
+    page.select_option("#hm-food", "apple")
+    press("food-add")
+    page.select_option("#hm-food", "milk")
+    press("serve")
+    walk()
+    press("stop")
+    page.wait_for_selector(
+        '#hm-root[data-busy=false][data-events="0"][data-carrying="0"]'
+    )
+    command("냉장고에서 김밥 한 줄과 달걀 두 개 꺼내서 식탁에서 먹고 한 시간 뒤 소변")
+    page.wait_for_selector("[data-hm=run]")
+    assert "냉장고 → 식탁" in page.inner_text("#hm-content")
+    page.check("#hm-manual")
+    press("run")
+    walk()
+    press("freeze")
+    for minute in [0, 15, 75]:
+        page.wait_for_selector(
+            f'#hm-root[data-paused=true][data-stage=action][data-minute="{minute}"]'
+        )
+        page.press("#hm-seek", "End")
+        press("freeze")
+    page.wait_for_selector(
+        '#hm-root[data-minute="76"][data-actions="3"][data-busy=false]'
+    )
+    press("journal")
+    with page.expect_download() as file:
+        press("checkpoint")
+    saved = json.loads(file.value.path().read_bytes())
+    assert [x[0] for x in saved["visits"]] == ["table", "sofa", "toilet"]
+    meal = saved["visits"][0][-1]
+    assert meal["amount"] == 47.3 and meal["duration"] == 15
+    assert saved["metres"] > 7

@@ -180,6 +180,21 @@
     return { text: rest, id };
   }
   function location(text) {
+    // A fridge pickup changes the walking route only. Keep the amount,
+    // timing and every later action in the ordinary food grammar.
+    const carry =
+      /^냉장고(?:에서|에\s*있는)\s*(.+?)\s*(?:꺼내(?:서)?\s*)?(?:식탁에서|식탁으로\s*(?:가서|옮겨서))\s*((?:앉아서\s*)?먹.*)$/u.exec(
+        text,
+      );
+    if (carry)
+      return { text: carry[1] + ' ' + carry[2].replace(/^앉아서\s*/u, ''), id: 'table', pickup: 'fridge' };
+    const take =
+      /^(?:take|get|bring)\s+(.+?)\s+(?:out of|from)\s+(?:the\s+)?fridge(?:\s*,)?\s+(?:(?:and|then)\s+)?eat(?:\s+(?:it|them))?\s+at\s+(?:the\s+)?table\b(.*)$/iu.exec(
+        text,
+      );
+    if (take) return { text: 'eat ' + take[1] + take[2], id: 'table', pickup: 'fridge' };
+    const serve = /^eat\s+(.+?)\s+from\s+(?:the\s+)?fridge\s+at\s+(?:the\s+)?table\b(.*)$/iu.exec(text);
+    if (serve) return { text: 'eat ' + serve[1] + serve[2], id: 'table', pickup: 'fridge' };
     const ko = /^(냉장고|식탁|싱크대|주방|부엌|커피\s*머신)(?:에서|로\s*가서|에\s*가서)\s*/u.exec(text);
     const en = /\s+(?:at|from)\s+(?:the\s+)?(fridge|table|sink|kitchen)$/iu.exec(text);
     const source = ko || en;
@@ -215,6 +230,10 @@
         if (source.id) {
           const first = items.find((j) => j.input.kind !== 'rest');
           if (!first) error('homeEvent');
+          if (source.pickup) {
+            if (first.input.kind !== 'meal' || !first.input.items?.length) error('homeEvent');
+            first.pickup = source.pickup;
+          }
           if (source.id === 'sink' && /^(?:주방|부엌)|\bkitchen$/iu.test(line) && first.input.kind === 'meal')
             first.id = 'table';
           else first.id = source.id;

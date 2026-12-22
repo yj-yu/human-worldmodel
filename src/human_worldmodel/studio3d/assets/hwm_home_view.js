@@ -205,7 +205,7 @@
   }
   function actionName(e, l) {
     if (!e || e.kind === 'rest') return l.t('휴식', 'Rest');
-    const kind = l.eventName(e.kind);
+    const kind = e.kind === 'meal' ? l.t('식사', 'Meal') : l.eventName(e.kind);
     return kind + ' · ' + l.eventLine(e);
   }
   function manual(t, multiple = false) {
@@ -280,8 +280,13 @@
         `<div class="hm-short">${[5, 15, 30, 60].map((n) => btn('min-' + n, n + t('분', ' min'))).join('')}</div>
  <p>${t('깨어 있는 휴식으로 계산합니다. 수면 단계와 자세별 변화는 포함하지 않습니다.', 'Awake rest. No sleep stages or posture-specific effects.')}</p>`;
     }
+    const finish =
+      id === 'fridge' && kind === 'meal'
+        ? `<div class="hm-serve-actions"><button type="submit" class="hm-secondary">${t('여기서 먹기', 'Eat here')}</button>
+        ${btn('serve', t('식탁에서 먹기', 'Eat at table'), icon('meal', 16) + t('식탁에서 먹기', 'Eat at table'), 'hm-go', 'id="hm-serve" disabled')}</div>`
+        : `<button type="submit" class="hm-go">${icon(iconAt[id] || 'clock', 17)}${label}</button>`;
     return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'meal' ? t('식사', 'Meal') : k === 'rest' ? t('휴식', 'Rest') : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
- <form id="hm-use" data-kind="${kind}">${content}<div id="hm-preview"></div>${manual(t)}<button type="submit" class="hm-go">${icon(iconAt[id] || 'clock', 17)}${label}</button></form>`;
+ <form id="hm-use" data-kind="${kind}">${content}<div id="hm-preview"></div>${manual(t)}${finish}</form>`;
   }
   function places(player, { t }) {
     return `<div class="hm-locations">${Object.entries(M.stations)
@@ -299,11 +304,11 @@
   function steps(list, d, l) {
     const { t } = l;
     return `<ol class="hm-log">${list
-      .map(({ id, input, at, end, visit, replay }) => {
+      .map(({ id, input, at, end, visit, replay, pickup }) => {
         if (visit)
           return `<li><time>${l.at(d.start, at)}</time><div><b>${place(id, t)}</b><small>${t('도착해서 직접 선택', 'Choose on arrival')}</small></div></li>`;
         const kind = input?.kind || 'rest';
-        return `<li><time>${l.at(d.start, at)}</time><div><b>${M.stations[id] ? place(id, t) : kind === 'walk' ? t('실내 이동', 'Indoor walk') : t('시간 보내기', 'Wait')} · ${end - at}${t('분', ' min')}</b><small>${actionName(input, l)}</small>${replay == null ? '' : action('replay-' + replay, t('다시 보기', 'Replay'), 'play', 'hm-repeat')}</div></li>`;
+        return `<li><time>${l.at(d.start, at)}</time><div><b>${pickup ? place(pickup, t) + ' → ' : ''}${M.stations[id] ? place(id, t) : kind === 'walk' ? t('실내 이동', 'Indoor walk') : t('시간 보내기', 'Wait')} · ${end - at}${t('분', ' min')}</b><small>${actionName(input, l)}</small>${replay == null ? '' : action('replay-' + replay, t('다시 보기', 'Replay'), 'play', 'hm-repeat')}</div></li>`;
       })
       .join('')}</ol>`;
   }
@@ -483,6 +488,7 @@
  ${!fallback ? '<p>' + t('가구에 마우스를 올리면 이동 거리와 경로를 확인합니다. 식탁 옆 벽의 냉방기나 작은 조절기를 누르면 온도, 습도, 바람을 바꿀 수 있습니다.', 'Hover over furniture to check walking distance and route. Tap the wall unit or the controller beside the dining table to adjust temperature, humidity and air speed.') + '</p>' : ''}
  <p>${t('O나 몸속 아이콘으로 장기를 열고, 위·장과 순환, 요로를 번갈아 보세요. 드래그해 돌리거나 장기를 눌러 이름을 확인합니다.', 'Press O or tap Organs to explore digestion, circulation and the urinary tract. Drag to turn and tap a structure for its name.')}</p>
  <p>${t('WASD 이동 · 방향키 전진과 회전 · E 사용 · Esc 중단. 휴대폰은 왼쪽 원을 밉니다.', 'WASD to move, arrows for forward and turn, E to use, Esc to cancel. Slide the left pad on a phone.')}</p>
+ <p>${t('냉장고에서 음식을 고르고 식탁에서 먹기를 누르면 쟁반을 들고 걸어갑니다. 스페이스바로 걸음을 멈추거나 다시 걷습니다. 도착 전에 중지하면 걸은 거리만 남습니다.', 'Choose food at the fridge and select Eat at table to carry a tray there. Press Space to pause or resume a walk. Stopping before arrival keeps only the distance walked.')}</p>
  <p>${t('행동 중 스페이스바나 일시 정지를 누르면 막대와 ±1분 버튼으로 시간을 조절할 수 있습니다. 여기까지만 적용을 누르면 지난 분량만 남고 남은 동선이 취소됩니다. 기록에서 장소별 행동을 다시 볼 수 있습니다.', 'Pause with Space or the pause button. Drag the timeline or step one minute at a time. Keep up to here saves whole minutes and cancels the remaining route. Replay completed visits in the activity log.')}</p>
  <p>${t('기본은 행동할 때만 시간이 흐릅니다. 시계 옆 재생 버튼이나 P로 가만히 있을 때도 시간을 보냅니다. 시계에서 속도를 정합니다. 1.25 m/s로 걸은 거리 75 m마다 걷기 1분을 더합니다. 짧은 거리는 누적됩니다.', 'Time follows actions by default. Play beside the clock or P also advances time at rest. Set the speed in the clock. At 1.25 m/s each 75 m travelled adds one minute of walking. Shorter trips accumulate.')}</p>
  <p>${t('24시간 동안 조건 16개까지 가능합니다. 기본 실내 온도는 22°C입니다. 수치, 소변 성분, 움직임은 연구용 가정입니다.', 'Up to 16 events over 24 hours. Default temperature is 22°C. Readings, urine and movement are simulated research assumptions.')}</p>

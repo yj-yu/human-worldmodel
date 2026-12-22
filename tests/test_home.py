@@ -162,6 +162,19 @@ def test_routes_are_built_from_actions_across_languages_and_clocks():
       const stop=await I.read("초코파이 한상자 먹고 한시간 뒤 화장실로 가기",a,Q.parse);
       assert.deepEqual(stop.jobs.slice(0,2),jobs.slice(0,2));
       assert.deepEqual(stop.jobs.at(-1),{id:'toilet',visit:true});
+      // A pickup changes travel, but never adds a dose or an invented time.
+      const homeMeal=await I.read("냉장고에서 김밥 한 줄과 달걀 두 개 꺼내서 식탁에서 먹고 한 시간 뒤 소변",a,Q.parse);
+      assert.deepEqual(homeMeal.jobs.map(v=>v.id),['table','sofa','toilet']);
+      assert.deepEqual(homeMeal.jobs.map(v=>v.input.duration),[15,60,undefined]);
+      assert.equal(homeMeal.jobs[0].pickup,"fridge");
+      assert.equal(homeMeal.jobs[0].input.amount,47.3);
+      const same=await I.read("김밥 한 줄과 달걀 두 개 먹고 한 시간 뒤 소변",a,Q.parse);
+      assert.deepEqual(homeMeal.jobs.map(j=>j.input),same.jobs.map(j=>j.input));
+      const lunch=await I.read("take an apple and two eggs from the fridge and eat them at the table",a,Q.parse);
+      assert.deepEqual(lunch.jobs.map(j=>[j.pickup,j.id,j.input.amount]),[['fridge','table',26.5]]);
+      const snack=await I.read("eat one apple from the fridge at the table",a,Q.parse);
+      assert.equal(snack.jobs[0].pickup,'fridge');
+      assert.equal(snack.jobs[0].input.amount,25.1);
       const fruit=await I.read("냉장고에서 사과 하나 먹고 소파로 가기",a,Q.parse);
       assert.equal(fruit.jobs[0].id,'fridge');
       assert.equal(fruit.jobs[0].input.items[0].id,'apple');
@@ -1240,4 +1253,81 @@ def test_pantry_selection_reuses_public_food_facts_and_a_single_meal_event():
     plate.select(extra,true);
     assert.equal(plate.entries().length,F.limit);
     assert.equal(plate.entries().at(-1).id,extra);
+    """)
+
+
+def test_dinner_service_uses_the_same_footsteps_and_both_palms_hold_the_level_tray():
+    run("""
+    for (const n of ['math','home_mesh','home_kitchen','home_pantry','home_tray','home_avatar',
+      'home_actor','home_player','home_archive','home_room','home_follow','home_render'])require('./hwm_'+n);
+    const {HomePlayer:P,HomeMesh:G,HomeActor:A,HomeTray:T,HomeArchive:Save}=HWMStudio;
+    const start={...P.initial(),p:at('fridge')};
+    assert(!P.go(start,'table',null,at('bed')));
+    assert(P.go(start,'table',null,T.approach));
+    const full=F.labels.slice(0,8);
+    const before=H.initial({person,start:700});
+    let d=before;
+    for(let i=0;i<300;i++){
+      const {m,arrived}=P.step(start,.04);
+      d=H.walk(d,m);
+      if(arrived)break;
+    }
+    assert(M.reachable(start.p,'table'));
+    assert(M.dist(T.approach,start.p)<1e-6);
+    assert.equal(d.at,0);
+    assert.equal(d.events.length,0);
+    assert(Math.abs(d.metres-M.dist(at('fridge'),T.approach))<1e-6);
+    const plated=H.use(d,start.p,'table',{kind:'meal',...F.meal([F.entry('egg',2),F.entry('gimbap')])});
+    const saved=Save.dump({day:plated,player:start,lights:'auto'});
+    const replay=Save.load(saved).day;
+    assert.equal(replay.events.length,1);
+    assert.equal(replay.events[0].amount,47.3);
+    assert.deepEqual(replay.run.data.glucose,plated.run.data.glucose);
+    const carry={...start,heading:0,walking:true,p:[0,0],tray:full};
+    for(let k=1;k<=8;k++){
+      const slots=T.layout(full.slice(0,k));
+      for(const [i,s] of slots.entries()){
+        const r=s.scale*s.diameter/2;
+        assert(Math.abs(s.x)+r<.222&&Math.abs(s.z)+r<.14);
+        for(const other of slots.slice(0,i))assert(Math.hypot(s.x-other.x,s.z-other.z)>r+other.scale*other.diameter/2);
+      }
+    }
+    const rig=HWMStudio.HomeFollow.create(HWMStudio.HomeRoom.build());
+    for (const phase of [0,1.41,2.11,4.33]){
+      const frame=T.pose(phase,true);
+      const occlusion=new Float32Array(96);
+      const shades=new Float32Array(32);
+      const visible={...carry,plan:true,phase,occlusion,shades};
+      const patches=A.build(visible);
+      T.layout(full).forEach((s,i)=>{
+        assert(Math.abs(shades[4*i]-s.x-frame.base[0])<1e-6);
+        assert(Math.abs(shades[4*i+1]-.018-frame.base[1])<1e-6);
+        assert(Math.abs(shades[4*i+2]-s.z-frame.base[2])<1e-6);
+        assert(Math.abs(shades[4*i+3]-.5*s.diameter*s.scale)<1e-6);
+      });
+      for(const side of [-1,1]){
+        const i=side>0?40:32;
+        const pos=frame.wrist(side);
+        for(let k=0;k<3;k++)assert(Math.abs(occlusion[i+k]-pos[k])<.00001);
+        const offset=side>0?72:64;
+        const elbow=occlusion.slice(offset,offset+3);
+        assert(Math.abs(Math.hypot(...G.sub(elbow,pos))-.261)<.001);
+      }
+      const tray=patches.find(g=>g.color===0x516d69);
+      assert(tray&&tray.layer===4);
+      const first=A.build({...visible,occlusion:null,plan:false,yaw:0});
+      assert.deepEqual(first.find(g=>g.color===tray.color).points,tray.points);
+      for(const body of [patches,first]){
+        const {vertices,indices}=G.arrays(body);
+        assert(vertices.every(Number.isFinite)&&indices.every(i=>i<vertices.length/13));
+      }
+      const track={...visible,p:[-1.41,1.38],target:'table',heading:-.3,follow:true,plan:false};
+      for(const aspect of [.52,1.68]){
+        const view=rig.frame(aspect,track);
+        assert(view.body&&view.distance>.58);
+        assert(view.eye.every(Number.isFinite));
+        const hold=rig.frame(aspect,{...track,orbit:{tilt:.2,azimuth:.27,zoom:1.1}});
+        assert(hold.body&&hold.eye.every(Number.isFinite));
+      }
+    }
     """)

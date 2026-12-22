@@ -52,6 +52,24 @@
       ctx.save();
       ctx.translate(cx + scene.p[0] * k, cy + scene.p[1] * k);
       ctx.rotate(scene.heading);
+      if (scene.tray?.length) {
+        const size = Math.max(32, k * 0.51);
+        const offset = -Math.max(16, k * 0.35);
+        ctx.fillStyle = '#986438';
+        ctx.fillRect(-size / 2, offset - size * 0.32, size, size * 0.64);
+        ctx.fillStyle = '#ffe3bd';
+        for (const slot of S.HomeTray.layout(scene.tray)) {
+          ctx.beginPath();
+          ctx.arc(
+            slot.x * size * 2,
+            offset + slot.z * size * 2,
+            slot.diameter * size * 0.74 * slot.scale,
+            0,
+            2 * Math.PI,
+          );
+          ctx.fill();
+        }
+      }
       ctx.fillStyle = '#115e5c';
       ctx.strokeStyle = '#fff';
       ctx.beginPath();
@@ -86,6 +104,8 @@
       last = 0,
       still = 0,
       preview = null,
+      walkHold = false,
+      walkOrbit = null,
       current = '',
       zoom = 1;
     const reduced = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -184,7 +204,7 @@
     if (!renderer) fallback();
     on(canvas, 'webglcontextlost', () => fallback());
     const onMove = () =>
-      !!(player.path.length || player.target || keys.size || stick || (preview && !preview.paused));
+      !walkHold && !!(player.path.length || player.target || keys.size || stick || (preview && !preview.paused));
     function neutral() {
       clearHint();
       keys.clear();
@@ -194,6 +214,8 @@
       pad.firstElementChild.style.transform = '';
     }
     function cancel() {
+      walkHold = false;
+      walkOrbit = null;
       neutral();
       P.stop(player);
       if (preview?.original) {
@@ -211,7 +233,7 @@
       const close = inspecting();
       const active = close || (!plan && player.follow);
       const lens = $('inspect');
-      lens.hidden = !preview || !!flat;
+      lens.hidden = (!preview && !player.target) || !!flat;
       scope.querySelector('[data-hm="undo"]').hidden = !lens.hidden;
       lens.setAttribute('aria-pressed', String(close));
       lens.title = close
@@ -232,8 +254,8 @@
         target: player.target || '',
         mode: flat ? 'flat' : active ? 'follow' : plan ? 'plan' : 'first',
         closeup: String(close),
-        orbit: close ? preview.orbit.azimuth.toFixed(3) : '',
-        scale: close ? preview.orbit.zoom.toFixed(3) : '',
+        orbit: close ? lensState().azimuth.toFixed(3) : '',
+        scale: close ? lensState().zoom.toFixed(3) : '',
         arm: view.distance?.toFixed(3) || '',
       });
       $('view').textContent =
@@ -304,6 +326,13 @@
         h = canvas.clientHeight;
       if (!w || !h) return;
       const scene = { ...player, ...preview?.cfg.pose, ...callbacks.state(), plan, zoom };
+      scope.dataset.carrying = String(scene.tray?.length || 0);
+      if (scene.tray?.length && !plan) {
+        // Keep the tray and both wrists in view without changing the
+        // saved heading, pitch or zoom. Turn toward the table at the end.
+        if (player.walking) scene.yaw = scene.heading;
+        scene.pitch = -0.53;
+      }
       if (!flat && scene.pantry) {
         const time = performance.now();
         openedAt ??= time;
@@ -311,13 +340,14 @@
         scene.cabinet = reduced ? 1 : clamp((time - openedAt) / 580, 0.001, 1);
         if (scene.cabinet < 1) redraw();
       } else openedAt = null;
+      if (inspecting()) {
+        scene.plan = false;
+        scene.follow = true;
+        scene.orbit = lensState();
+      }
       if (preview) {
         scene.action = { ...preview.cfg, phase: preview.fraction };
-        if (inspecting()) {
-          scene.plan = false;
-          scene.follow = true;
-          scene.orbit = preview.orbit;
-        } else if (!plan && (!reduced || preview.review || preview.cfg.hold) && !player.follow) {
+        if (!scene.orbit && !plan && (!reduced || preview.review || preview.cfg.hold) && !player.follow) {
           const pose = S.HomeActor.seat(scene.action.id, scene.action.kind);
           if (pose) {
             const w = Math.min(1, Math.sin(Math.PI * preview.fraction) * 2.3);
@@ -394,32 +424,39 @@
       clearTimeout(still);
       still = setTimeout(() => {
         if (!onMove() && !drag) {
-          player.bob = 0;
-          player.walking = false;
+          if (!walkHold) {
+            player.bob = 0;
+            player.walking = false;
+          }
           callbacks.still();
           redraw();
         }
       }, 113);
     }
-    function go(id, point = null) {
-      if (!P.go(player, id, point)) return false;
+    function go(id, point = null, approach = null) {
+      if (!P.go(player, id, point, approach)) return false;
+      walkHold = false;
+      walkOrbit = null;
       redraw();
       return true;
     }
+    const lensState = () => preview?.orbit || walkOrbit;
     function inspecting() {
-      return !!(preview?.orbit && !flat);
+      return !!(lensState() && !flat);
     }
     function inspect() {
-      if (!preview || flat) return;
-      if (!preview.paused) pause(true);
-      preview.orbit = preview.orbit ? null : { azimuth: 0, tilt: 0, zoom: 1 };
+      if ((!preview && !player.target) || flat) return;
+      if (!(preview?.paused || walkHold)) pause(true);
+      const next = lensState() ? null : { azimuth: 0, tilt: 0, zoom: 1 };
+      if (preview) preview.orbit = next;
+      else walkOrbit = next;
       renderer?.rig.reset();
       redraw();
     }
     function orbit(dx, dy, factor = 1) {
-      if (!preview || flat) return;
+      if ((!preview && !player.target) || flat) return;
       if (!inspecting()) inspect();
-      const lens = preview.orbit;
+      const lens = lensState();
       lens.azimuth += dx;
       lens.tilt = clamp(lens.tilt + dy, -0.72, 1.12);
       lens.zoom = clamp(lens.zoom * factor, 0.62, 2.22);
@@ -427,7 +464,8 @@
     }
     function toggle(camera = false) {
       if (inspecting()) {
-        preview.orbit = null;
+        if (preview) preview.orbit = null;
+        walkOrbit = null;
         if (camera) {
           player.follow = false;
           plan = false;
@@ -489,8 +527,16 @@
       update(preview.fraction, preview.paused);
       redraw();
     }
-    function pause(value = !preview?.paused) {
-      if (!preview) return;
+    function pause(value = !(preview?.paused || walkHold)) {
+      if (!preview) {
+        if (!player.target) return;
+        walkHold = value;
+        if (!value) walkOrbit = null;
+        callbacks.halt(value);
+        last = 0;
+        redraw();
+        return;
+      }
       if (!value && preview.review && preview.fraction === 1) preview.fraction = 0;
       preview.paused = value;
       last = 0;
@@ -523,7 +569,7 @@
         callbacks.interrupt();
         return;
       }
-      if (preview && e.code === 'Space' && !e.target.closest?.('button')) {
+      if ((preview || player.target) && e.code === 'Space' && !e.target.closest?.('button')) {
         e.preventDefault();
         e.stopPropagation();
         if (!e.repeat) pause();
@@ -541,13 +587,13 @@
         return;
       }
       if (e.target.closest?.('#hm-organs') && (e.defaultPrevented || e.code.startsWith('Arrow'))) return;
-      if (preview && !flat && e.code === 'KeyZ') {
+      if ((preview || player.target) && !flat && e.code === 'KeyZ') {
         e.preventDefault();
         if (!e.repeat) inspect();
         return;
       }
       if (e.target.id === 'hm-seek' && !['KeyV', 'KeyC'].includes(e.code)) return;
-      if (inspecting()) {
+      if (inspecting() || (walkHold && !flat)) {
         const motion = {
           ArrowLeft: [-0.14, 0],
           ArrowRight: [0.14, 0],
@@ -596,7 +642,7 @@
     }
     function adjust(factor) {
       clearHint();
-      if (inspecting() || (preview?.paused && !flat && !plan)) return orbit(0, 0, factor);
+      if (inspecting() || ((preview?.paused || walkHold) && !flat && !plan)) return orbit(0, 0, factor);
       zoom = clamp(zoom * factor, 1, plan ? 2.4 : 1.68);
       redraw();
     }
@@ -652,7 +698,7 @@
         drag.y = y;
         drag.d += Math.hypot(dx, dy);
         if (drag.d <= 4) return;
-        if (preview) {
+        if (preview || walkHold) {
           const k = 3.8 / Math.max(304, Math.min(canvas.clientWidth, canvas.clientHeight));
           return orbit(-dx * k, dy * k);
         }

@@ -150,6 +150,20 @@ float footShadow(vec3 at){
 }
 // Approximate the solid angle of each limb from the receiving surface.
 // A wrist can shadow the keys or a thigh even in a room with no direct sun.
+// Up to eight contacts. Radius and base height travel with the tray,
+// including what is left on the dining table while a spoon is raised.
+uniform vec4 uDishes[8];
+float dishAmbient(vec3 p,vec3 n){
+ if(uDishes[0].w<=.0||n.y<.04||abs(uDishes[0].y-p.y)>.055)return 1.;
+ float sum=0.;
+ for(int i=0;i<8;i++){
+   vec4 dish=uDishes[i];
+   if(dish.w<=.0)break;
+   vec3 d=p-dish.xyz;
+   sum+=exp2(-1.36*dot(d.xz,d.xz)/(dish.w*dish.w)-89.*abs(d.y));
+ }
+ return max(.16,1.-.87*sum*n.y);
+}
 uniform vec4 uCapsule[24];
 float bodyAmbient(vec3 p,vec3 n){
  vec2 delta=p.xz-uFeet;
@@ -262,7 +276,7 @@ void main(){
  l=vec3(diffuse,light*max(0.,dot(normalize(ray),n)),.136+.302*max(n.y,0.)+.14*abs(n.x));
  }
 #ifndef QUICK
- if(layer!=3&&uPantry<=.0) l.rb*=bodyAmbient(P,n);
+ if(layer!=3&&uPantry<=.0)l.rb*=bodyAmbient(P,n)*dishAmbient(P,n);
 #endif
  if(l.g>.002 && uLight.y>.002&&layer!=3)l.g*=shade();
  if(m==11||m==18){

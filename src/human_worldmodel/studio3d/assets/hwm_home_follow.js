@@ -64,16 +64,20 @@
         center: [x, z],
         angle,
       } = S.HomeActor.floorPose(s);
-      const { id, kind } = s.action;
+      const { id, kind } = s.action || {};
       // Aim between the eyes and the working hands. For wall-backed
       // activities start from the accessible side of the room.
-      const [dx, y, dz, angle0, elevation, radius] = {
-        table: [0, 1.222, -0.162, 2.14, 0.084, 0.876],
-        desk: [0.21, 1.071, 0, 2.986, 0.147, 1.12],
-        bike: [0, 1.488, -0.412, 2.254, 0.178, 1.344],
-        bed: kind === 'asleep' ? [0, 0.988, -0.529, 1.198, 0.608, 0.912] : [0, 1.283, 0.159, 0.985, 0.18, 1.24],
-        sofa: [-0.139, 1.106, 0, 1.12, 0.169, 1.293],
-      }[id] || [0.15 * Math.sin(angle), 1.53, -0.15 * Math.cos(angle), angle + 2.03, 0.078, 0.92];
+      const [dx, y, dz, angle0, elevation, radius] =
+        {
+          table: [0, 1.222, -0.162, 2.14, 0.084, 0.876],
+          desk: [0.21, 1.071, 0, 2.986, 0.147, 1.12],
+          bike: [0, 1.488, -0.412, 2.254, 0.178, 1.344],
+          bed: kind === 'asleep' ? [0, 0.988, -0.529, 1.198, 0.608, 0.912] : [0, 1.283, 0.159, 0.985, 0.18, 1.24],
+          sofa: [-0.139, 1.106, 0, 1.12, 0.169, 1.293],
+        }[id] ||
+        (s.target
+          ? [0.14 * Math.sin(angle), 1.32, -0.14 * Math.cos(angle), angle - 2.43, 0.15, 1.57]
+          : [0.15 * Math.sin(angle), 1.53, -0.15 * Math.cos(angle), angle + 2.03, 0.078, 0.92]);
       const pivot = [x + dx, y, z + dz];
       const yaw = angle0 + s.orbit.azimuth;
       const pitch = clip(elevation + s.orbit.tilt, -0.63, 1.28);
@@ -117,11 +121,31 @@
       return { eye, target: pivot, pivot, distance, body: true, settling: false, detail: true, fov };
     }
     function frame(aspect, s, dt = Infinity) {
-      if (s.orbit && s.action) {
+      if (s.orbit && (s.action || s.target)) {
         const closer = detail(aspect, s);
         if (closer) {
           reset();
           return closer;
+        }
+      }
+      if (s.tray?.length) {
+        const pivot = [s.p[0] + 0.128 * Math.sin(s.heading), 1.34, s.p[1] - 0.128 * Math.cos(s.heading)];
+        const yaw = s.heading - 2.43;
+        const extent = 1.572 / (s.zoom || 1);
+        const arm = [-extent * Math.sin(yaw), 0.23, extent * Math.cos(yaw)];
+        const safe = sweep(pivot, arm);
+        const distance = Math.hypot(...arm) * safe;
+        if (distance > 0.58) {
+          reset();
+          return {
+            eye: pivot.map((n, i) => n + arm[i] * safe),
+            target: pivot,
+            pivot,
+            distance,
+            body: true,
+            settling: false,
+            fov: clip(0.966 * (1.44 / aspect) ** 0.244, 0.912, 1.535),
+          };
         }
       }
       const seat = s.action && S.HomeActor.seat(s.action.id, s.action.kind);

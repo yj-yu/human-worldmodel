@@ -260,6 +260,17 @@
       P.stop(saved);
       undo = [...undo.slice(-23), { player: saved, day, lights, view }];
     }
+    function halt(paused) {
+      const button = $('freeze');
+      scope.dataset.paused = String(paused);
+      const caption = paused ? t('재생', 'Play') : t('일시 정지', 'Pause');
+      button.title = caption + ' (Space)';
+      button.setAttribute('aria-label', caption);
+      button.innerHTML = V.icon(paused ? 'play' : 'pause', 17);
+
+      if (scope.dataset.stage === 'walking')
+        $('during').textContent = paused ? t('이동 일시 정지', 'Walk paused') : '';
+    }
     function status(text, stage = 'idle') {
       cut = null;
       $('part').hidden = true;
@@ -267,13 +278,15 @@
       scope.dataset.paused = 'false';
       $('motion').hidden = !text;
       $('going').textContent = text;
-      $('slider').hidden = $('freeze').hidden = stage === 'idle';
+      $('slider').hidden = stage === 'idle' || stage === 'walking';
+      $('freeze').hidden = stage === 'idle';
       $('during').textContent =
         stage === 'review' ? t('다시 보기', 'Replay') : stage === 'action' ? t('진행 중', 'In progress') : '';
       const label = stage === 'review' ? t('닫기', 'Close') : t('중지', 'Stop');
       $('stop').textContent = label;
       $('cancel').title = label;
       $('cancel').setAttribute('aria-label', label);
+      if (stage === 'walking') halt(false);
     }
     function portion(row, elapsed) {
       const { at, end, action: e } = row;
@@ -301,6 +314,7 @@
         kind,
         foods: (action?.items ?? action?.offer?.items)?.map((e) => e.id),
         rpm: action?.rpm,
+        served: id === 'table' && kind === 'meal',
       };
       // Draw from the actual station for past visits. Nothing is written
       // to the live position, and no future route or pose is inferred.
@@ -315,8 +329,7 @@
       animating = true;
       const caption = kind === 'ergometer' ? action.amount + ' W · ' + action.rpm + ' rpm' : name;
       status(location + ' · ' + caption, review ? 'review' : 'action');
-      const slider = $('seek'),
-        button = $('freeze');
+      const slider = $('seek');
       slider.max = String(dt * 60);
       let tick = -1,
         stopped = null,
@@ -350,11 +363,7 @@
           const changing = stopped !== paused;
           if (changing) {
             stopped = paused;
-            scope.dataset.paused = String(paused);
-            const caption = paused ? t('재생', 'Play') : t('일시 정지', 'Pause');
-            button.title = caption + ' (Space)';
-            button.setAttribute('aria-label', caption);
-            button.innerHTML = V.icon(paused ? 'play' : 'pause', 17);
+            halt(paused);
             if (!review) $('during').textContent = paused ? t('일시 정지', 'Paused') : t('진행 중', 'In progress');
           }
           if (config.foods?.length) {
@@ -413,12 +422,17 @@
       if (animating || busy) return;
       close();
       report('');
-      if (!scene.go(id, point)) {
+      const carrying = !!route[0]?.tray;
+      if (!scene.go(id, point, carrying ? S.HomeTray.approach : null)) {
         route = [];
         refresh();
         return error(new RangeError('distance'));
       }
-      if (id) status(t('이동 중', 'Walking') + ' · ' + station(id));
+      if (id)
+        status(
+          carrying ? t('식탁으로 옮기는 중', 'Carrying the tray') : t('이동 중', 'Walking') + ' · ' + station(id),
+          'walking',
+        );
       refresh();
     }
     function execute(id, input, hold = false) {
@@ -445,7 +459,7 @@
           status('');
           refresh();
           if (route.length) {
-            request(route[0].id);
+            request(route[0].pickup || route[0].id);
             return;
           }
           const k = B.keyMetric[kind],
@@ -462,6 +476,9 @@
     function arrive(id) {
       if (route.length) {
         const item = route.shift();
+        if (item.pickup) {
+          return carryMeal(item.input, item.hold);
+        }
         if (item.visit) {
           status('');
           refresh();
@@ -473,6 +490,17 @@
         refresh();
         use(id);
       }
+    }
+    function serve() {
+      if (open !== 'fridge' || !$('serve') || !$('use').reportValidity()) return;
+      return carryMeal(inputValue(), $('manual').checked);
+    }
+    function carryMeal(input, hold) {
+      // The route holds an uncommitted meal. Cancellation drops it
+      // without touching the steps already walked or the body profile.
+      const tray = input.items.map((x) => x.id);
+      route.unshift({ id: 'table', input, hold, tray });
+      request('table');
     }
     function inputValue() {
       const kind = $('use').dataset.kind;
@@ -540,6 +568,7 @@
       if (!meal) return true;
       const submit = $('use').querySelector('button[type=submit]');
       submit.disabled = true;
+      if ($('serve')) $('serve').disabled = true;
       $('recipe').replaceChildren();
       if (!foods.size) {
         $('recipe').textContent =
@@ -583,7 +612,10 @@
       try {
         const v = inputValue();
         const next = selected === 'wait' ? H.wait(day, v.duration) : H.use(day, player.p, selected, v);
-        if (v.kind === 'meal') form.querySelector('button[type=submit]').disabled = false;
+        if (v.kind === 'meal') {
+          form.querySelector('button[type=submit]').disabled = false;
+          if ($('serve')) $('serve').disabled = false;
+        }
         const key = B.keyMetric[v.kind],
           at = next.at;
         let future = Math.min(next.run.n, at + 60);
@@ -853,6 +885,7 @@
             $('minutes').value = k.slice(4);
             return preview('hm-minutes');
           }
+          if (k === 'serve') return serve();
           if (k.startsWith('pick-')) return pick(k.slice(5));
           if (k === 'food-add' || k.startsWith('edit-') || k.startsWith('drop-')) {
             if (k.startsWith('drop-')) draft.foods.drop(k.slice(5));
@@ -880,7 +913,7 @@
             route = proposed.map((job) => ({ ...job, hold }));
             $('input').value = '';
             close();
-            return request(route[0].id);
+            return request(route[0].pickup || route[0].id);
           }
           menu(k);
         } catch (ex) {
@@ -902,6 +935,7 @@
           at: displayed.at,
           data: displayed.run.data,
           pantry: open === 'fridge',
+          tray: player.target === 'table' ? route[0]?.tray : undefined,
         }),
         climate: () => {
           menu('time');
@@ -910,6 +944,7 @@
         inside: () => inside.command('inside'),
         flow: runClock,
         busy: busyNow,
+        halt,
         move: walk,
         arrive,
         use,

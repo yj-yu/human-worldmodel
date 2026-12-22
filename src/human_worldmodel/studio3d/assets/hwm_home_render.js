@@ -367,6 +367,7 @@
     const shadows = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     const occlusion = new Float32Array(12 * 8);
+    const shades = new Float32Array(8 * 4);
     let uploads = 0,
       bodyKey = '';
     function cast(scene, base, lightVP) {
@@ -383,10 +384,12 @@
         a?.rpm,
         a?.food,
         a?.foods,
+        a?.served,
+        scene.tray,
       ].join('|');
       if (key === bodyKey) return;
       bodyKey = key;
-      const body = S.HomeActor.build({ ...scene, occlusion });
+      const body = S.HomeActor.build({ ...scene, occlusion, shades });
       if (a?.kind === 'ergometer') body.push(...S.HomeActor.crank(a));
       actor.upload(M.arrays(body), gl.DYNAMIC_DRAW);
       uploads++;
@@ -455,6 +458,8 @@
         scene.action?.food,
         scene.action?.foods,
         scene.action?.phase,
+        scene.action?.served,
+        scene.tray,
         highlight,
         ...view.vp,
       ].join('|');
@@ -489,6 +494,7 @@
         gl.uniform1i(u.baked, 1);
         gl.uniform1i(u.uField, 7);
         if (u['uCapsule[0]']) gl.uniform4fv(u['uCapsule[0]'], occlusion);
+        if (u['uDishes[0]']) gl.uniform4fv(u['uDishes[0]'], shades);
         gl.uniform3fv(u.uOrigin, origin);
         gl.uniform3fv(u.uGridScale, gridScale);
         gl.uniform3fv(u.uInset, cell);
@@ -513,7 +519,7 @@
         if (!cycling) restCranks.draw();
         if (scene.cabinet) drawCabinet(scene.cabinet);
         else if (plan || view.body || plane < 0) actor.draw();
-        else if (scene.action) {
+        else if (scene.action || scene.tray) {
           const props = S.HomeActor.build({ ...scene, coarse: full.coarse });
           if (cycling) props.push(...S.HomeActor.crank(scene.action));
           if (props.length) {

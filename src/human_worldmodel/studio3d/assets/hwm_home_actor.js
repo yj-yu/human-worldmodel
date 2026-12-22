@@ -124,10 +124,12 @@
     walking,
     plan,
     action,
+    tray,
     height = 1.54,
     yaw,
     coarse = false,
     occlusion = null,
+    shades = null,
   }) {
     const m = S.HomeMesh.create(undefined, coarse);
     const { group, part, rod, ball, post, lathe, arc } = m;
@@ -136,10 +138,12 @@
     // Soft indirect shadows use twelve tapered capsules in the posed
     // figure. The first six cover the torso, head, thighs and hands.
     if (occlusion) occlusion.fill(0);
+    if (shades) shades.fill(0);
     function capsule(index, a, b, ra, rb) {
       if (occlusion) occlusion.set([...m.world(a), ra, ...m.world(b), rb], index * 8);
     }
     const dish = S.HomeKitchen.describe(action);
+    const board = tray?.length && !action ? S.HomeTray.pose(phase, walking) : null;
     const reach = dish?.reach || 0;
     function limbs(a, b, r, r2, c) {
       rod(a, b, r, c, T.linen, 10, r2, false);
@@ -386,6 +390,7 @@
             : 0.932 + 0.018 * active * Math.cos(phase * 2);
         const lean = cycling ? 0.324 : sits ? 0.081 : 0.035;
         const carry = dish ? mealPose(dish, lean) : null;
+        if (board) S.HomeTray.carry(m, tray, board, false, shades);
         ball(0, hips, 0, 0.161, 0.102, 0.123, denim, T.linen, 20);
         group(
           0,
@@ -432,6 +437,9 @@
           if (cycling) {
             wrist.splice(0, 3, ...S.HomeAvatar.handle(side));
             elbow[2] = -0.32;
+          } else if (board) {
+            wrist.splice(0, 3, ...board.wrist(side));
+            bendElbow(shoulder, elbow, wrist, side);
           } else if (carry && side > 0) {
             wrist.splice(0, 3, ...carry.wrist);
             wrist[1] += hips;
@@ -454,6 +462,8 @@
               0.035,
               0.052,
             );
+          } else if (board) {
+            capsule(4 + slot, wrist, board.finger(side), 0.034, 0.022);
           } else if (cycling) {
             capsule(4 + slot, wrist, [side * 0.25, 1.26, -0.689], 0.035, 0.046);
           } else {
@@ -469,9 +479,11 @@
           cuff(elbow, wrist, 0.778, 0.806, 0.055, 0.052, shirt);
           cuff(elbow, wrist, 0.798, 0.985, 0.052, 0.043, trim);
           rod(along(elbow, wrist, 0.965), wrist, 0.043, trim, T.linen, 16, 0.036);
-          rod(sleeve, wrist, 0.035, skin, T.skin, 11, 0.031);
+          // Offset the skin cap into the palm to avoid a coplanar cuff seam.
+          rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
           if (side > 0 && dish) group(wrist[0] - dish.width - 0.063, wrist[1] + 0.043, wrist[2] - 0.046, 0, grasp);
-          else S.HomeAvatar.hand(m, wrist, side, cycling ? 'bar' : desk ? 'desk' : sits ? 'seat' : 'free', swing);
+          else if (!board)
+            S.HomeAvatar.hand(m, wrist, side, cycling ? 'bar' : desk ? 'desk' : sits ? 'seat' : 'free', swing);
           if (side < 0) {
             rod(along(elbow, wrist, 0.938), along(elbow, wrist, 1.038), 0.045, 0x282a2b, T.metal, 16, 0.042);
             const button = along(elbow, wrist, 0.985);
@@ -564,7 +576,9 @@
     part(4, () => {
       if (kind === 'asleep') return lyingDown();
       S.HomeKitchen.setting(m, dish);
+      if (action?.served && action.foods?.length) S.HomeTray.table(m, action, shades);
       if (plan) figure();
+      else if (board) group(p[0], 0, p[1], -yaw, () => S.HomeTray.carry(m, tray, board, true));
       else if (dish) hold();
       else if (kind === 'ergometer' && t > 0.15 && t < 0.85) {
         for (const k of [-1, 1]) {

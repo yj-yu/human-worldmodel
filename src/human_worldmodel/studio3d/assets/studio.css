@@ -50285,3 +50285,42 @@ html[lang='ko'] .inspect-actions button {
   margin-top: 5px;
   color: #ffc6ac;
 }
+#hm-root #hm-use .hm-serve-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 8px;
+  margin-top: 9px;
+}
+#hm-root[data-pantry='true'] #hm-use .hm-serve-actions {
+  position: sticky;
+  bottom: 0;
+  background: #0e1a22;
+  box-shadow: 0 9px 6px 6px #0e1a22;
+}
+#hm-root #hm-use .hm-serve-actions button {
+  position: static;
+  margin: 0;
+  font-size: 13px;
+  padding-inline: 6px;
+  box-shadow: none;
+}
+#hm-root #hm-use .hm-serve-actions button:disabled {
+  opacity: 0.52;
+}
+#hm-root[data-stage='walking'] :is(.hm-bottom, #hm-pad) {
+  visibility: hidden;
+}
+#hm-root[data-stage='walking'] #hm-motion {
+  bottom: var(--hm-pad);
+  left: 50%;
+  right: auto;
+  width: min(356px, calc(100% - 2 * var(--hm-pad)));
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 9px;
+  padding: 8px 11px;
+  transform: translateX(-50%);
+}
+#hm-root[data-stage='walking'] #hm-motion button {
+  min-height: 40px;
+}

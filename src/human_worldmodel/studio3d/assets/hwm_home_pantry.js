@@ -109,7 +109,7 @@
       if (!water) m.ball(0.008, 0.109, -0.046, 0.013, 0.006, 0.004, 0x599451, 0, 9);
     }
   }
-  function serving(m, id) {
+  function serving(m, id, shared = false) {
     if (['milk', 'juice', 'water', 'cola'].includes(id)) return bottle(m, id);
     // Display bowl dishes in their bowls, not as a single spoonful.
     const dish = S.HomeKitchen.describe({ kind: 'meal', food: id, id: 'fridge', phase: 0.105 });
@@ -148,18 +148,28 @@
     for (let j = 0; j < n; j++) {
       const spread = id === 'gimbap' || id === 'egg';
       const x = spread ? (j % 2 ? 0.029 : -0.029) : id === 'potato' ? 0.009 : 0;
-      const z = spread ? (j < 2 ? -0.022 : 0.026) : id === 'bread' ? j * 0.024 - 0.013 : 0;
-      const y = (dish.bowl ? 0 : 0.008) + offset + (id === 'pie' ? 0.042 * j : j >= 2 ? 0.012 : 0);
+      const z =
+        shared && id === 'egg' ? 0 : spread ? (j < 2 ? -0.022 : 0.026) : id === 'bread' ? j * 0.024 - 0.013 : 0;
+      const y = (dish.bowl ? 0 : 0.008) + offset + (id === 'pie' ? 0.042 * j : j >= 2 && !shared ? 0.012 : 0);
+      const reverse = shared && (id === 'egg' ? j === 1 : j >= 2);
       // Face the cut edge of eggs and rolls towards the viewer.
       const yaw = spread
-        ? Math.PI + (j % 2 ? -0.17 : 0.17)
+        ? (reverse ? 0 : Math.PI) + (j % 2 ? -0.17 : 0.17)
         : id === 'bread'
           ? 3.37
           : id === 'potato'
             ? -0.65
             : 0.157 * (j + 0.33);
       const tilt = id === 'potato' ? 1.53 : id === 'banana' ? -0.128 : 0;
-      m.group(x, y, z, yaw, () => S.HomeKitchen.held(m, dish), tilt, spread ? (j < 2 ? 0.4 : 0.13) : 0);
+      m.group(
+        x,
+        y,
+        z,
+        yaw,
+        () => S.HomeKitchen.held(m, dish),
+        tilt,
+        spread ? (shared ? 0.15 : j < 2 ? 0.4 : 0.13) : 0,
+      );
     }
   }
   function cabinet() {
@@ -314,5 +324,5 @@
       },
     };
   }
-  S.HomePantry = Object.freeze({ items, cabinet, doors, lens, targets, createPlate });
+  S.HomePantry = Object.freeze({ items, cabinet, doors, lens, targets, createPlate, serving });
 })(globalThis);
