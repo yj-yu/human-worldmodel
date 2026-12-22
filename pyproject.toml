@@ -28,6 +28,7 @@ biomechanics = [
     "scipy>=1.12",
 ]
 forecast = ["numpy>=1.26"]
+dynamics = ["numpy>=1.26", "torch>=2.3"]
 ml = [
     "torch>=2.3",
     "pydantic>=2.7",

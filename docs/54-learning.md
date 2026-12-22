@@ -1,6 +1,6 @@
 # 54. 행동을 바꿔 가며 학습하는 인체 월드 모델
 
-[상태 갱신 열기](https://yj-yu.github.io/human-worldmodel/#world/timeline) · [파이썬으로 상태를 복사하고 측정값 추가하기](55-timeline.md) · [전신 열기](https://yj-yu.github.io/human-worldmodel/#world) · [이전 실험과 수치](35-training-plan.md) · [데이터와 코드](../tools/evidence/README.md) · [장기별 검증 근거](15-source-index.md)
+[직접 학습과 재현](67-dynamics.md) · [상태 갱신 열기](https://yj-yu.github.io/human-worldmodel/#world/timeline) · [파이썬으로 상태를 복사하고 측정값 추가하기](55-timeline.md) · [전신 열기](https://yj-yu.github.io/human-worldmodel/#world) · [이전 실험과 수치](35-training-plan.md) · [데이터와 코드](../tools/evidence/README.md) · [장기별 검증 근거](15-source-index.md)
 
 **학습할 대상은 현재 상태와 행동으로부터 다음 상태를 계산하는 함수다.** 새 문장을 받으면 이 함수에 넣는 행동이 달라진다. 예를 들어 같은 사람이 식사 20분 후에 걷다 멈추면 그때까지 먹은 양, 움직인 시간, 센서 이력을 그대로 가져간다. “사실 먹기 시작한 건 30분 전이야”라고 고치면 해당 구간의 상태만 다시 계산한다. 과거에 내놓은 예측은 나중에도 채점할 수 있게 남긴다.
 

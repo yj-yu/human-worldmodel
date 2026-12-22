@@ -2,7 +2,7 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
-**[인체 월드 모델 학습 계획](docs/54-learning.md)**에서 행동을 바꾸거나 관측이 늦게 도착했을 때의 학습 순서와 검증 기준을 확인하세요. [학습된 모델로 미래를 나눠 보기](docs/55-timeline.md)에서 같은 이력을 복사하고 다른 활동을 넣는 파이썬 예제를 실행할 수 있습니다. [실행한 실험과 수치](docs/35-training-plan.md)에 식사·운동의 조합, 개인별 기억, 장기 변화와 배뇨까지 필요한 자료를 정리했습니다.
+**[5분 단위 행동과 센서 기록으로 직접 학습하기](docs/67-dynamics.md)** · **[인체 월드 모델 학습 계획](docs/54-learning.md)**에서 행동을 바꾸거나 관측이 늦게 도착했을 때의 학습 순서와 검증 기준을 확인하세요. [학습된 모델로 미래를 나눠 보기](docs/55-timeline.md)에서 같은 이력을 복사하고 다른 활동을 넣는 파이썬 예제를 실행할 수 있습니다. [실행한 실험과 수치](docs/35-training-plan.md)에 식사·운동의 조합, 개인별 기억, 장기 변화와 배뇨까지 필요한 자료를 정리했습니다.
 
 첫 화면에는 가상 성인이 식사 후 걷는 예시가 열립니다. **“탄수화물 70g 먹고 30분 후 시속 5km로 25분 걷기”**를 입력해 보세요. 조건을 누르면 양·시각·속도를 조절할 수 있습니다.
 

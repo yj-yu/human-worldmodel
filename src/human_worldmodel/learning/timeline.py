@@ -8,9 +8,10 @@ are independent operations. The journal can contain private measurements.
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from math import isfinite
 
+from .dynamics import Dynamics
 from .observer import ACTIVITIES, PUBLIC_SHA256, Memory, Observer
 
 STEP = 5
@@ -286,12 +287,31 @@ class Timeline:
         )
         return tuple(new)
 
-    def _step(self, state, t, actions, *, history=False, with_plan=False):
+    def _step(
+        self,
+        state,
+        t,
+        actions,
+        *,
+        history=False,
+        with_plan=False,
+        motion="plan",
+        stop=0,
+    ):
         g, m = _inputs(actions, t, keep_motion=history or with_plan)
         y = self._pairs.get(t + STEP) if history else None
         if y is not None:
             y = tuple(float("nan") if v is None else v for v in y)
         known = self._diary if history or with_plan else (False, False)
+        if not history and motion != "plan":
+            if motion == "reverse":
+                _, m = _inputs(actions, self.time + stop - t - STEP)
+            elif motion == "delay10" and t >= self.time + 10:
+                _, m = _inputs(actions, t - 10)
+            else:
+                m = [0.0] * len(ACTIVITIES)
+                if motion == "withheld":
+                    known = (known[0], False)
         return self._model.advance(
             state, self._start + t, grams=g, activity=m, known=known, observed=y
         )
@@ -330,12 +350,7 @@ class Timeline:
             notes.append("sub_bin_intake")
         return notes
 
-    def issue(self, minutes: int = 120, *, with_plan: bool = False):
-        """Forecast without future measurements and archive exactly what was issued.
-
-        With the future hidden, only portions of meals started before issue
-        continue. Known future activities are included only with with_plan=True.
-        """
+    def _predict(self, minutes, with_plan, motion):
         if (
             type(minutes) is not int
             or minutes % STEP
@@ -357,7 +372,14 @@ class Timeline:
         notes = self._warnings(events)
         points = []
         for t in range(self.time, self.time + minutes, STEP):
-            state, dist = self._step(state, t, events, with_plan=with_plan)
+            state, dist = self._step(
+                state,
+                t,
+                events,
+                with_plan=with_plan,
+                motion=motion,
+                stop=self.time + minutes,
+            )
             mu, half = dist.mean[0], dist.radius[0]
             if not all(isfinite(v) for v in (*mu, *half)):
                 raise ValueError("Nonfinite forecast")
@@ -371,9 +393,53 @@ class Timeline:
                     t + STEP, float(mu[0]), float(mu[1]), float(half[0]), float(half[1])
                 )
             )
+
+        if motion != "plan":
+            notes.append("motion_" + motion)
+        return Forecast(0, self.time, with_plan, tuple(points), tuple(notes))
+
+    def project(
+        self,
+        minutes: int = 60,
+        *,
+        model: Dynamics | None = None,
+        with_plan: bool = True,
+        motion: str = "plan",
+    ):
+        """Make a comparison without issuing or scoring a forecast.
+
+        A local model starts from a blank memory and replays this person's
+        current history. Motion may be plan, reverse, delay10 or withheld.
+        These alternatives keep meals and past actions fixed. Reversal is
+        over the supplied horizon. The returned forecast always has serial 0.
+        """
+        if motion not in ("plan", "reverse", "delay10", "withheld") or (
+            motion != "plan" and not with_plan
+        ):
+            raise ValueError("Choose a motion schedule with the future plan enabled")
+        if model is None:
+            return self._predict(minutes, with_plan, motion)
+        if not isinstance(model, Dynamics):
+            raise TypeError("Load a Dynamics model before comparing")
+        copy = self.fork()
+        copy._states = [Memory.blank()]
+        copy._model = model.observer
+        result = copy._predict(minutes, with_plan, motion)
+        return replace(
+            result,
+            model=model.pin,
+            notes=(*result.notes, "local_model", model.source + "_training"),
+        )
+
+    def issue(self, minutes: int = 120, *, with_plan: bool = False):
+        """Forecast without future measurements and archive exactly what was issued.
+
+        With the future hidden, only portions of meals started before issue
+        continue. Known future activities are included only with with_plan=True.
+        """
         serial = len(self._archive) + 1
-        result = Forecast(serial, self.time, with_plan, tuple(points), tuple(notes))
-        for row in points:
+        result = replace(self._predict(minutes, with_plan, "plan"), serial=serial)
+        for row in result.points:
             for col, value in enumerate((row.glucose, row.pulse)):
                 key = row.end, col
                 self._pending[key] = (

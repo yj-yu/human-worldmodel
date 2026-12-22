@@ -1,6 +1,6 @@
 # 55. 입력을 수정하면서 같은 상태에서 미래를 비교하기
 
-[학습 개요와 평가](54-learning.md) · [모델 코드](../src/human_worldmodel/learning/observer.py) · [일정과 기록](../src/human_worldmodel/learning/timeline.py) · [원자료부터 다시 학습](../tools/evidence/ARRIVAL.md#reproduction-and-credits) · [끼니별 정보에 대한 검증](../tools/evidence/ARRIVAL_SHIFT.md)
+[센서 두 채널 직접 학습](67-dynamics.md) · [학습 개요와 평가](54-learning.md) · [모델 코드](../src/human_worldmodel/learning/observer.py) · [일정과 기록](../src/human_worldmodel/learning/timeline.py) · [원자료부터 다시 학습](../tools/evidence/ARRIVAL.md#reproduction-and-credits) · [끼니별 정보에 대한 검증](../tools/evidence/ARRIVAL_SHIFT.md)
 
 `Timeline` 하나가 한 사람의 기록과 예측을 가진다. `post`로 과거의 식사를 알려 주거나 미래 계획을 고치고, `fork`로 현재 상태를 복사하고, `observe`로 측정값을 준다. 각 단계에서 계산하는 값은 5분 구간의 센서 혈당(mg/dL)과 심박(bpm)이다. 다음 예제는 브르노 공개 자료로 훈련한 가중치를 사용하며 가상의 측정값을 넣는다.
 
