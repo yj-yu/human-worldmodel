@@ -1509,6 +1509,17 @@ for(const [task,rows] of Object.entries(inputs)){
  });
  assert.throws(()=>track.forecast(300));
  const states=Array.from({length:101},(_,i)=>R.sample(task,i/100).x);
+ // Hit every knot, including the doubles immediately before and after it.
+ // A cache hit must never cause a backwards step during continuous playback.
+ const fp=new Float64Array(1), bits=new BigUint64Array(fp.buffer);
+ for(let i=1;i<=100;i++){
+   for(const delta of [-1n,0n,1n]){
+     fp[0]=i/100;
+     bits[0]+=delta;
+     const t=fp[0];
+     assert.deepEqual(R.sample(task,t),R.advance(R.reset(task),Math.min(1,t)));
+   }
+ }
  let p=R.reset(task);
  for(let i=1;i<=271;i++)p=R.advance(p,i/271);
  assert.throws(()=>R.advance(p,0.5));

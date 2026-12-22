@@ -29,13 +29,20 @@
     const model = modelFor(task);
     return { task, phase: 0, x: model.initial.slice(), v: model.initial.map(() => 0) };
   }
+  // Multiplication can round the representable value just below a knot up
+  // to an integer (0.049999999999999996 * 100 === 5). Compare to the
+  // stored phase itself so neither a cache lookup nor a step skips ahead.
+  function controlIndex(t) {
+    const near = Math.round(t * bins);
+    return near / bins > t ? near - 1 : near;
+  }
   function advance(state, phase, goal = state.task) {
     if (!Number.isFinite(phase) || phase < state.phase || phase > 1) throw new RangeError('phase');
     const { drive } = modelFor(goal);
     const x = state.x.slice(),
       v = state.v.slice();
     let t = state.phase;
-    for (let i = Math.floor(t * bins); i < bins && t < phase; i++) {
+    for (let i = controlIndex(t); i < bins && t < phase; i++) {
       const end = Math.min(phase, (i + 1) / bins);
       if (end > t) integrate(x, v, drive[i], end - t);
       t = end;
@@ -53,8 +60,8 @@
   }
   function sample(task, phase) {
     if (!Number.isFinite(phase)) throw new RangeError('phase');
-    const frame = rollout(task)[Math.floor(clamp(phase) * bins)];
-    return advance(frame, clamp(phase));
+    const t = clamp(phase);
+    return advance(rollout(task)[controlIndex(t)], t);
   }
   // A small posterior over five possible paces x 101 progress bins.
   // Reuse the observation-independent transition across recordings.
