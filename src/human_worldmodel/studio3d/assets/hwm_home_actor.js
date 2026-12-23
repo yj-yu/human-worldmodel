@@ -860,7 +860,20 @@
           S.HomeAvatar.sleeve(m, shoulder, elbow, wrist, coarse);
           const sleeve = along(elbow, wrist, 0.81);
           // Offset the skin cap into the palm to avoid a coplanar cuff seam.
-          if (!typing) rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
+          if (side > 0 && dish?.frame) {
+            // The pinching hand rolls up to the lips. Round the joint
+            // into the palm in every orientation, inside the knit cuff.
+            const [x, y, z] = S.HomeMesh.sub(elbow, wrist);
+            group(
+              ...wrist,
+              Math.atan2(x, z),
+              () => {
+                ball(0, 0, 0.009, 0.0334, 0.0322, 0.031, skin, T.skin, coarse ? 14 : 36);
+              },
+              0,
+              -Math.atan2(y, Math.hypot(x, z)),
+            );
+          } else if (!typing) rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
           limb(armStart, side);
           if (typing) S.HomeTypingSkin.draw(m, typing.hands[slot], coarse, elbow);
           else if (grip) S.HomeAvatar.pull(m, side, grip);

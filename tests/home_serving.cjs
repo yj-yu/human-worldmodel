@@ -47,7 +47,7 @@ function posed(phase, checkArm = false) {
   if (d.reach === 1) assert(dist(add(f.grip, K.contact(d)), f.lips) < 1e-12);
   const stacks = [0, 1, 2]
     .map((i) => P.spot(i))
-    .map(([x, y, z], i) => [x, 0.8126 + 0.029 * Math.ceil((d.frame.stock - i) / 3), z]);
+    .map(([x, , z], i) => [x, 0.8126 + 0.029 * Math.ceil((d.frame.stock - i) / 3), z]);
   for (const { points: a } of g.patches)
     for (let i = 0; i < a.length; i += 6) {
       const x = a[i],
@@ -230,3 +230,86 @@ const m = G.create(),
 P.onTray(m, plate, shade);
 assert([0, 1, 2].every((i) => shade[4 * i + 3] > 0));
 assert(m.patches.every((p) => p.points.every(Number.isFinite)));
+
+// Dynamic material coordinates are independent of the hand transform.
+// Independently invert the cake rotation and recover its local millimetres.
+assert.equal(G.Mat.chocolate, 31);
+for (const left of [1, 2 / 3, 0.47, 1 / 3, 0.022]) {
+  const cut = P.section(left);
+  const raw = G.create();
+  P.held(raw, { frame: { fraction: left }, cut });
+  const charts = new Set();
+  for (const { materialUV: uv, points: a, m } of raw.patches) {
+    assert.equal(m, G.Mat.chocolate);
+    assert.equal(3 * uv.length, a.length);
+    assert(uv.every(Number.isFinite));
+    for (let i = 0; i < a.length; i += 6) {
+      const x = 1000 * a[i],
+        y = 1000 * a[i + 1],
+        z = 1000 * a[i + 2];
+      const u = 0.8 * x + 0.6 * z,
+        w = -0.6 * x + 0.8 * z;
+      const s = uv[i / 3],
+        t = uv[i / 3 + 1];
+      if (Math.abs(t) > 24) {
+        charts.add('cap');
+        near(u, 0.929 * s, 6e-6);
+        near(w, 0.929 * (t - 64 * Math.sign(t)), 9e-6);
+      } else {
+        near(t, y, 3e-6);
+        if (s < 0) {
+          charts.add('cut');
+          assert(cut.rows.some(({ u }) => Math.abs(36.5 * u - (s + 40)) < 5e-6));
+        } else {
+          charts.add('rim');
+          assert(s >= 2 && s < 118);
+          near(u / Math.hypot(u, w), Math.cos((s - 2) / 36.5), 5e-6);
+        }
+      }
+    }
+  }
+  assert(charts.has('cap') && charts.has('rim'));
+  assert.equal(charts.has('cut'), left < 1);
+  for (const coarse of [false, true]) {
+    const g = G.create(undefined, coarse);
+    g.part(4, () => g.group(0.7, 0.6, -0.55, 0.72, () => g.instance(raw.patches), 0.37, 0.24));
+    const { vertices } = G.arrays(g.patches);
+    let v = 0;
+    for (const [index, p] of g.patches.entries()) {
+      const source = raw.patches[index];
+      for (let j = 0; j <= p.ny; j++)
+        for (let i = 0; i <= p.nx; i++) {
+          const k =
+            2 * (Math.round((j * source.ny) / p.ny) * (source.nx + 1) + Math.round((i * source.nx) / p.nx));
+          assert.equal(vertices[v + 9], G.Mat.chocolate);
+          assert.equal(vertices[v + 10], 4);
+          for (const b of [0, 1]) assert.equal(vertices[v + 11 + b], source.materialUV[k + b]);
+          v += 13;
+        }
+    }
+    assert.equal(v, vertices.length);
+  }
+}
+for (const coarse of [false, true])
+  for (const lift of [0, 0.63, 1]) {
+    const mesh = G.create(undefined, coarse);
+    mesh.part(4, () => P.hand(mesh, { lift }));
+    const nails = mesh.patches.filter((p) => p.region === 22 && p.m === G.Mat.nail);
+    assert.equal(nails.length, 10);
+    for (let k = 0; k < nails.length; k += 2) {
+      const [bed, rim] = nails.slice(k, k + 2);
+      near(bed.margin[0] + bed.margin[1], rim.margin[0]);
+      near(rim.margin[0] + rim.margin[1], 1);
+      for (let j = 0; j <= rim.nx; j++)
+        for (let a = 0; a < 3; a++)
+          near(bed.points[6 * (bed.ny * (bed.nx + 1) + j) + a], rim.points[6 * j + a]);
+    }
+    const fingers = mesh.patches.filter((p) => p.region === 21);
+    assert.equal(fingers.length, 5);
+    for (const { ny, weft } of fingers) {
+      assert.equal(weft.length, ny + 1);
+      near(weft[0], 0);
+      near(weft[ny], 1);
+      for (let j = 1; j <= ny; j++) assert(weft[j] > weft[j - 1]);
+    }
+  }

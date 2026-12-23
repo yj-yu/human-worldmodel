@@ -212,6 +212,19 @@
       const rise = S.HomeAvatar.shirt(false).height(s.motion?.volume || 0) * 0.00076;
       return { pivot: [x, 0.951 + rise, z - (s.portrait.shirt ? 0.32 : 0.643)], angle: 0, bed: true };
     }
+    if (s.portrait.snack) {
+      const dish = S.HomeKitchen.describe(s.action);
+      if (dish?.frame) {
+        const { hips, lean } = S.HomeActor.trunk(s, posed, dish);
+        const { grip } = S.HomeActor.mealPose(dish, lean);
+        // The axis retracts as the bite crosses the lips. Keep the
+        // middle of the remaining disk in frame through every tilt.
+        const zc = (dish.cut.contact.hi - 1) * 0.01825;
+        const aim = M.apply([-0.6 * zc, 0, 0.8 * zc], dish.axes);
+        const local = M.add(M.add(grip, [0, hips, 0]), aim);
+        return { pivot: M.add([x, 0, z], M.apply(local, M.basis(-angle, 0, 0))), angle, bed: false };
+      }
+    }
     const { core, torso, turn, bend, lean } = S.HomeActor.trunk(s, posed);
     const skull = posed.chair?.skull || core?.neck?.tip || [0, 0.684, -0.022];
     const target = s.wrist
@@ -231,6 +244,8 @@
     if (s.stance) return { bearing: 0.555, preferred: 0.134, span: 2.18, width: 1.086, radius: 2.82 };
     const id = s.action?.id;
     if (s.wrist) return { bearing: -0.72, preferred: 0.17, span: 1.052, width: 0.788, radius: 1.34 };
+    if (s.portrait?.snack)
+      return { bearing: -1.979, preferred: 0.378, span: 0.101, width: 0.118, radius: 0.59 };
     if (s.portrait?.eye) return { bearing: 0, preferred: 0, span: 0.071, width: 0.121, radius: 0.493 };
     if (s.portrait?.shirt) {
       return {
@@ -366,7 +381,11 @@
     const high = Math.max(h * 0.28, h - top - bottom),
       wide = Math.max(w * 0.37, w - left - right);
     const extent = (Math.max(span / high, width / wide) * h) / zoom;
-    const fov = clamp(2 * Math.atan(extent / (2 * best.distance)), s.portrait?.eye ? 0.068 : 0.174, 1.883);
+    const fov = clamp(
+      2 * Math.atan(extent / (2 * best.distance)),
+      s.portrait?.eye || s.portrait?.snack ? 0.068 : 0.174,
+      1.883,
+    );
     const shift = [(right - left) / w, (top - bottom) / h];
     if (path) {
       const fit = S.HomeRouteCamera.aperture(

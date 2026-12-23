@@ -98,6 +98,58 @@ for (const { key } of portal) {
   assert.equal(has(0, key), has(2, key));
 }
 const rig = F.create(R.build());
+// Reconstruct the displayed mesh independently of the macro camera.
+// Across the roll to the lips, keep every remaining piece in the area
+// between the vitals and the replay controls, including on a phone.
+{
+  const { HomeServing, Dynamics, Foods } = globalThis.HWMStudio;
+  const meal = Dynamics.makeEvent('meal', 0, Foods.meal([Foods.entry('pie', 12)], 20));
+  const plate = HomeServing.plan(meal);
+  const table = A.seat('table', 'meal');
+  for (const i of [0, 1, 2, 21, 35])
+    for (const t of [0, 0.134, 0.279, 0.37, 0.44, 0.55, 0.591, 0.82, 0.968]) {
+      const phase = (i + t) / plate.bites;
+      const action = { kind: 'meal', id: 'table', foods: ['pie'], plate, served: true, phase };
+      const state = { ...P.initial(), ...table, action, follow: true, plan: true, detail: true };
+      const before = JSON.stringify(state);
+      const d = HomeServing.dish(plate, phase, true);
+      const { grip } = A.mealPose(d, 0.13 + 0.096 * d.reach);
+      const cake = M.create();
+      cake.group(
+        grip[0] + table.p[0],
+        grip[1] + 0.617,
+        grip[2] + table.p[1],
+        d.turn,
+        () => HomeServing.solid(cake, d.cut),
+        d.roll,
+        d.tilt,
+      );
+      for (const [w, h, top, bottom, left] of [
+        [1280, 762, 76, 240, 0],
+        [320, 568, 117, 211, 0],
+        [568, 320, 51, 123, 156],
+      ]) {
+        const portrait = { snack: true, zoom: 1, azimuth: 0, tilt: 0, frame: { top, bottom, left } };
+        const v = Render.camera(w, h, { ...state, plan: false, portrait }, rig);
+        assert(v.body && v.detail && Number.isFinite(v.fov));
+        const center = v.project(v.target);
+        near(center[0], (w + left) / 2, 0.06);
+        near(center[1], (h + top - bottom) / 2, 0.06);
+        if (d.frame.fraction <= 0) continue;
+        for (const p of cake.patches)
+          for (let j = 0; j < p.points.length; j += 18) {
+            const point = v.project(p.points.slice(j, j + 3));
+            assert(
+              point && point[0] >= left && point[0] <= w && point[1] >= top && point[1] <= h - bottom,
+              JSON.stringify([w, h, i, t, point]),
+            );
+          }
+      }
+      assert.equal(JSON.stringify(state), before);
+    }
+  rig.reset();
+}
+
 const X = globalThis.HWMStudio.HomeLimbs;
 const added = new Set();
 for (const layer of [12, 13, 14, 15]) {

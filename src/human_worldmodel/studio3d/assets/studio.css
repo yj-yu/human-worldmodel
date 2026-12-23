@@ -56467,6 +56467,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  min-height:32px;border-radius:10px;padding:4px 10px;
  width:auto;gap:4px;font-weight:560;font-size:12px;
 }
+#hm-root #hm-motion #hm-chew [data-hm='chew-macro'][aria-pressed='true'],
 #hm-root #hm-motion #hm-chew [data-hm='chew-play'] {
   background:var(--hm-accent);color:#10272a;
 }
@@ -56479,6 +56480,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #hm-chew-info div {display:grid;gap:1px}
 #hm-chew-stage {color:#85def4;font-size:12px}
 #hm-chew-gap {font-weight:610;font-size:15px}
+#hm-chew-intake {font-size:11px;color:var(--hm-accent)}
 #hm-chew-info small {color:var(--hm-quiet);font-size:11px}
 #hm-root #hm-motion #hm-chew-scrub {
  width:100%;margin:0;border:0;padding:0;max-width:none;height:28px;touch-action:none;

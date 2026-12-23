@@ -177,7 +177,7 @@ async function checkCSV(b, heated) {
     .split('\r\n')
     .map((r) => r.split(','));
   assert.equal(rows.length, Math.ceil(b.end * 100 - 1e-9) + 1);
-  assert.equal(fields.length, 12);
+  assert.equal(fields.length, 14);
   for (const [i, row] of rows.entries()) {
     assert.equal(row.length, fields.length);
     const data = Object.fromEntries(fields.map((f, j) => [f, row[j]]));
@@ -192,6 +192,9 @@ async function checkCSV(b, heated) {
     near(+data.lip_open_fraction, r.jaw.parted);
     near(+data.bite_g, r.portion);
     near(+data.eaten_g, r.total);
+    near(+data.eaten_carbs_g, r.carbs);
+    if (r.sugars == null) assert.equal(data.eaten_sugars_g, '');
+    else near(+data.eaten_sugars_g, r.sugars);
     if (heated) near(+data.bowl_temperature_c, r.temperature);
     else assert.equal(data.bowl_temperature_c, '');
   }

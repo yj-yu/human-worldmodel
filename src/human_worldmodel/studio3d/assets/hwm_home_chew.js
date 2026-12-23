@@ -40,26 +40,28 @@
       const jaw = J.pose(dish);
       const { part } = dish.frame || dish.state;
       const stage = t >= transfer ? jaw.stage : part <= 0 ? 'lift' : part < 1 ? 'bite' : 'withdraw';
-      const total = grams(f);
+      const { grams: total, carbs, sugars } = P.weight(p, timeline.read(f));
       return {
         elapsed: t,
         phase: f,
         stage,
         jaw,
         total,
+        carbs,
+        sugars,
         portion: total - before,
         temperature: dish.thermal?.temp,
       };
     }
-    return { i, n, end, time, full, read };
+    return { i, n, end, time, full, read, cake: !!p.bites };
   }
   function csv(bite) {
     const rows = [
-      'simulated_bite,clip_s,meal_phase,bite_stage,jaw_stage,lower_incisor_down_mm,lower_incisor_x_mm,hinge_deg,lip_open_fraction,bite_g,eaten_g,bowl_temperature_c',
+      'simulated_bite,clip_s,meal_phase,bite_stage,jaw_stage,lower_incisor_down_mm,lower_incisor_x_mm,hinge_deg,lip_open_fraction,bite_g,eaten_g,bowl_temperature_c,eaten_carbs_g,eaten_sugars_g',
     ];
     const precision = (x) => +x.toFixed(7);
     for (let j = 0; j <= Math.ceil(bite.end * 100 - 1e-9); j++) {
-      const { elapsed, phase, stage, jaw, total, portion, temperature } = bite.read(
+      const { elapsed, phase, stage, jaw, total, portion, temperature, carbs, sugars } = bite.read(
         Math.min(j / 100, bite.end),
       );
       const angle = (Math.asin(J.joint(jaw).s) * 180) / Math.PI;
@@ -77,6 +79,8 @@
           precision(portion),
           precision(total),
           temperature == null ? '' : precision(temperature),
+          precision(carbs),
+          sugars == null ? '' : precision(sugars),
         ].join(','),
       );
     }
@@ -87,16 +91,18 @@
     const label = t('한입 천천히 보기', 'A bite in slow motion');
     return `<section id="hm-chew" hidden aria-label="${label}">
     <header><strong id="hm-chew-title"></strong><span id="hm-chew-amount"></span>
+    ${b('macro', t('손에 든 음식 확대', 'Follow the food close up'), t('단면', 'Detail'))}
     ${b('csv', t('한입 동작 저장', 'Save bite motion'), 'CSV')}
     ${b('close', t('멈춘 식사로 돌아가기', 'Back to paused meal'), S.WorldView.icon('close', 16))}</header>
     <div id="hm-chew-info">
-    <svg viewBox="0 0 62 84" aria-hidden="true">
+    <svg viewBox="0 0 62 84" role="img" aria-label="${t('아래 앞니 모의 궤적', 'Simulated lower incisor path')}">
       <path stroke="#b1cbda44" d="M31 3V82 M5 7H57 M5 68.6H57" stroke-dasharray="3 3"/>
       <path fill="none" stroke="#80d3f8" stroke-width="1.8" id="hm-chew-path"/>
       <circle id="hm-chew-cursor" r="4" stroke="#182a32" stroke-width="1.5" fill="#ffe0aa"/>
     </svg>
     <div><span id="hm-chew-stage"></span><output id="hm-chew-gap" for="hm-chew-scrub"></output>
-      <small>${t('식사 정지 · 아래 앞니 모의 궤적', 'Meal paused · simulated lower incisor')}</small></div>
+      <span id="hm-chew-intake"></span>
+      <small>${t('신체 수치 정지 · 1분 단위', 'Body paused · 1 min steps')}</small></div>
     </div>
     <div id="hm-chew-tools">
      ${b('play', t('느리게 재생', 'Slow motion'), S.WorldView.icon('play', 16))}
@@ -106,7 +112,7 @@
     <input id="hm-chew-scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="${label}"/>
     </section>`;
   }
-  function create({ scope, t, signal, redraw, begin, restore, save }) {
+  function create({ scope, t, signal, redraw, begin, restore, closeUp, save }) {
     const $ = (id) => scope.querySelector('#hm-chew' + (id ? '-' + id : ''));
     const btn = (k) => scope.querySelector('[data-hm="chew-' + k + '"]');
     const on = (target, event, fn) => target.addEventListener(event, fn, { signal });
@@ -156,10 +162,16 @@
       const stamp = elapsed.toFixed(2) + ' s';
       $('stage').textContent = caption;
       $('gap').textContent = gap;
+      const intake =
+        t('누적 ', 'Total ') +
+        fixed(reading.total, 2) +
+        ' g' +
+        (reading.sugars == null ? '' : t(' · 당류 ', ' · Sugars ') + fixed(reading.sugars, 2) + ' g');
       $('amount').textContent = amount;
+      $('intake').textContent = intake;
       $('elapsed').textContent = stamp;
       scrub.value = Math.round((1000 * elapsed) / bite.end);
-      scrub.setAttribute('aria-valuetext', [stamp, caption, gap, amount].join(' · '));
+      scrub.setAttribute('aria-valuetext', [stamp, caption, gap, amount, intake].join(' · '));
       Object.assign(panel.dataset, {
         at: elapsed.toFixed(6),
         phase: reading.phase.toFixed(7),
@@ -192,11 +204,18 @@
       set(at);
       redraw();
     }
-    function start() {
+    function detail(value) {
+      if (!bite?.cake) return;
+      btn('macro').setAttribute('aria-pressed', String(value));
+      closeUp(value);
+    }
+    function start(macro = false) {
       if (bite) return;
       bite = begin();
       if (!bite) return;
       scope.dataset.chewing = 'true';
+      btn('macro').hidden = !bite.cake;
+      btn('macro').setAttribute('aria-pressed', 'false');
       panel.hidden = false;
       $('title').textContent = t('한입 ', 'Bite ') + (bite.i + 1) + ' / ' + bite.n;
       btn('chewing').disabled = bite.end <= transfer;
@@ -212,7 +231,8 @@
         );
       });
       $('path').setAttribute('d', path.join(''));
-      choose(bite.time);
+      choose(macro ? seconds(0.112) : bite.time);
+      if (macro) detail(true);
       scrub.focus({ preventScroll: true });
     }
     function advance(dt) {
@@ -221,12 +241,15 @@
       if (reading.elapsed >= bite.end) animate(false);
       return running;
     }
-    on(btn('open'), 'click', start);
+    on(btn('open'), 'click', () => start());
     on(btn('close'), 'click', () => reset(true));
     on(btn('csv'), 'click', () => {
       if (bite) save(csv(bite), 'home-bite.csv');
     });
     on(play, 'click', toggle);
+    on(btn('macro'), 'click', () => {
+      detail(btn('macro').getAttribute('aria-pressed') !== 'true');
+    });
     on(btn('lift'), 'click', () => choose(seconds(0.19)));
     on(btn('bite'), 'click', () => choose(seconds(0.49)));
     on(btn('chewing'), 'click', () => choose(transfer + 0.43 * J.reference.seconds));
@@ -238,7 +261,7 @@
     };
     on(document, 'visibilitychange', stop);
     on(root, 'blur', stop);
-    return { active, reset, toggle, advance, phase: () => reading?.phase };
+    return { active, start, reset, toggle, advance, phase: () => reading?.phase };
   }
   S.HomeChew = Object.freeze({ focus, csv, markup, create });
 })(globalThis);

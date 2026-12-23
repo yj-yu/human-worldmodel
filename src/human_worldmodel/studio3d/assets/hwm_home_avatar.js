@@ -87,9 +87,9 @@
   // Smooth the grasp in millimetres. A single skin patch continues across
   // all the finger joints. Transport the nail-facing frame back from the
   // last phalanx so an almost vertical knuckle cannot flip the surface.
-  function digit(m, path, dorsal, thumb = false, contact = null, compact = false) {
+  function digit(m, path, dorsal, thumb = false, contact = null, compact = false, detail = false) {
     const { Mat, cross, unit, sub, add, scale } = S.HomeMesh;
-    const steps = compact ? 2 : 5;
+    const steps = compact ? 2 : detail ? 7 : 5;
     const last = (path.length - 1) * steps;
     const rows = Array.from({ length: last + 1 }, (_, j) => {
       const t = j / last,
@@ -108,8 +108,9 @@
       a = ring.a = cross(ring.b, ring.d);
     }
     // The distal pad rounds off beyond the last joint centre.
-    for (let j = 1; j <= 6; j++) {
-      const angle = (j * (Math.PI / 2 - 0.00001)) / 6,
+    const cap = detail ? 9 : 6;
+    for (let j = 1; j <= cap; j++) {
+      const angle = (j * (Math.PI / 2 - 0.00001)) / cap,
         h = Math.sin(angle) * tip.r;
       rows.push({ ...tip, p: add(tip.p, scale(tip.d, h)), h, r: tip.r * Math.cos(angle) });
     }
@@ -136,7 +137,7 @@
     }
     surface(
       m,
-      compact ? 12 : thumb ? 20 : 16,
+      compact ? 12 : detail ? (thumb ? 36 : 24) : thumb ? 20 : 16,
       rows.length - 1,
       skin,
       Mat.skin,
@@ -156,11 +157,30 @@
       const bias = 0.27 + 0.22 * (1 - w * w) - 0.53 * Math.pow(w, 8) - 0.45 * Math.pow(1 - v, 10);
       return add(scale(shell(j - 1, angle, bias), 1 - t), scale(shell(j, angle, bias), t));
     };
-    surface(m, compact ? 4 : 10, compact ? 3 : 9, 0xd99a80, Mat.nail, (u, v) => nail(u, v * 0.916));
-    surface(m, compact ? 4 : 10, compact ? 1 : 2, 0xeac4a9, Mat.nail, (u, v) => nail(u, 0.916 + v * 0.084));
+    if (detail) {
+      // Align the two interphalangeal folds to the final three
+      // segments. The proximal rows at the palm share the web tint.
+      const pad = m.patches.at(-1);
+      pad.region = 21;
+      pad.weft = rows.map((_, j) => {
+        const d = j - rootRings - last;
+        if (d >= 0) return 0.76 + (0.24 * d) / cap;
+        if (d >= -3 * steps) return 0.76 + (0.2 * d) / steps;
+        return (0.16 * j) / (rootRings + last - 3 * steps);
+      });
+    }
+    const nx = compact ? 4 : detail ? (thumb ? 20 : 16) : 10;
+    surface(m, nx, compact ? 3 : detail ? 16 : 9, 0xd99a80, Mat.nail, (u, v) => nail(u, v * 0.916));
+    surface(m, nx, compact ? 1 : 2, 0xeac4a9, Mat.nail, (u, v) => nail(u, 0.916 + v * 0.084));
+    if (detail) {
+      Object.assign(m.patches.at(-2), { region: 22, margin: [0, 0.916] });
+      Object.assign(m.patches.at(-1), { region: 22, margin: [0.916, 0.084] });
+    }
   }
-  function palm(m, path, axis) {
-    sweep(m, path, axis, skin, S.HomeMesh.Mat.skin, 20, 20);
+  function palm(m, path, axis, detail = false) {
+    const n = detail ? 40 : 20;
+    sweep(m, path, axis, skin, S.HomeMesh.Mat.skin, n, n);
+    if (detail) m.patches.at(-1).region = 20;
   }
   // A spoon rests between the index finger and thumb and continues
   // across the web of the hand. The lower fingers curl under the stem.

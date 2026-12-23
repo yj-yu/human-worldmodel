@@ -297,6 +297,46 @@ def test_overnight_alarm_replays_both_choices_but_only_runs_the_selected_path(st
     assert not errors and not requests
 
 
+def test_bite_preview_follows_the_same_plate_without_writing_a_visit(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.emulate_media(reduced_motion="reduce")
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/bite", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-stage=review][data-mode=flat] #hm-serving")
+    page.context.set_offline(True)
+    page.on("request", requests.append)
+    root = page.locator("#hm-root")
+    serving = root.locator("#hm-serving")
+
+    def press(key):
+        root.locator(f'[data-hm="{key}"]:visible').first.click()
+
+    def portion(grams):
+        assert float(serving.get_attribute("data-grams")) == pytest.approx(grams)
+        assert float(serving.get_attribute("data-left")) == pytest.approx(468 - grams)
+        assert root.get_attribute("data-actions") == "0"
+        assert root.get_attribute("data-minute") == "0"
+
+    portion(13)
+    assert page.is_hidden('[data-hm="chew-open"]')
+    assert page.is_hidden("#hm-chew")
+    press("bite-next")
+    portion(26)
+    assert root.get_attribute("data-shown") == "1"
+    press("bite-prev")
+    portion(13)
+    page.press("#hm-seek", "End")
+    portion(468)
+    assert root.get_attribute("data-shown") == "20"
+    press("stop")
+    page.wait_for_selector("#hm-root[data-stage=idle][data-minute='0'][data-actions='0']")
+    assert page.url.endswith("#world/home")
+    assert not errors and not requests
+
+
 def test_mealtime_switch_replays_the_selected_equations_and_exports_each_minute(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 320, "height": 658})

@@ -849,6 +849,19 @@
         finish,
       );
     }
+    // Use a private visit and the same seek/weight mapping as a real
+    // meal. Start after the first bite, before cutting into the second.
+    function previewBite() {
+      if (busyNow()) return;
+      const start = H.initial({ person: day.person });
+      const meal = S.Foods.meal([S.Foods.entry('pie', 12)], 20);
+      const example = H.use(start, M.stations.table[0], 'table', { ...meal, kind: 'meal' });
+      const row = example.log[0];
+      transport(example, row);
+      $('during').textContent = t('가상 식사 · 기록 유지', 'Meal preview · day unchanged');
+      scene.seek(S.HomeServing.atIndex(S.HomeServing.plan(row.action), 1));
+      if (!scene.flat) scene.inspectBite();
+    }
     function previewBed() {
       if (busyNow()) return;
       const start = H.initial(H.fresh({ ...day.person, sleepPulse: true }, 1350, 420, 8));
@@ -864,7 +877,7 @@
     }
     function stop() {
       if (journey) return endJourney();
-      if (pulsePanel && root.location.hash === '#world/bed') {
+      if ((pulsePanel && root.location.hash === '#world/bed') || root.location.hash === '#world/bite') {
         try {
           root.history.replaceState(root.history.state, '', '#world/home');
         } catch {
@@ -2084,6 +2097,7 @@
           if (k === 'overnight')
             return reviewOvernight({}, null, day.start === 480 && !day.at && !day.events.length);
           if (k.startsWith('on-')) return overnight?.click(k.slice(3));
+          if (k === 'bite-preview') return previewBite();
           if (k === 'bed-preview') return previewBed();
           if (k.startsWith('bp-') && pulsePanel) {
             scene.pause(true);
@@ -2386,6 +2400,7 @@
     if (options.mealTime) reviewOvernight(S.HomeOvernight.timing(), null, !day.at && !day.events.length);
     else if (options.dinner) reviewOvernight(S.HomeOvernight.dinner(), null, !day.at && !day.events.length);
     else if (options.overnight) reviewOvernight({}, null, !day.at && !day.events.length);
+    else if (options.bite) previewBite();
     else if (options.bed) previewBed();
     else if (options.night) scene.showNight('', { epoch: 310 });
     else if (options.request) {

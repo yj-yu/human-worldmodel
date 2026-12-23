@@ -478,7 +478,7 @@
       },
       redraw,
     );
-    let previousFace, returnToSection;
+    let previousFace, returnToSection, beforeDetail;
     chew = S.HomeChew.create({
       scope,
       t,
@@ -496,6 +496,12 @@
         // Look in from the side opposite the feeding hand.
         portrait = { azimuth: -1.34, tilt: -0.185, zoom: 1.28 };
         return bite;
+      },
+      closeUp(on) {
+        if (on) beforeDetail = portrait;
+        portrait = on ? { snack: true, azimuth: 0, tilt: 0, zoom: 1 } : beforeDetail;
+        renderer?.rig.reset();
+        redraw();
       },
       restore() {
         if (previousFace) portrait = previousFace;
@@ -1908,6 +1914,7 @@
       section: cutaway,
       hideSection,
       study: chair.start,
+      inspectBite: () => chew.start(true),
       seek,
       bed(action, fraction) {
         if (!preview?.cfg.transfer) return;

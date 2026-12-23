@@ -71,15 +71,21 @@
       const ny = Math.min(y, Math.max(2, Math.round(y / step)));
       if (nx === x && ny === y) return p;
       const points = new Float32Array((nx + 1) * (ny + 1) * 6);
+      const materialUV = p.materialUV && new Float32Array((nx + 1) * (ny + 1) * 2);
+      const weft = p.weft && Array.from({ length: ny + 1 }, (_, j) => p.weft[Math.round((j * y) / ny)]);
       let n = 0;
       for (let j = 0; j <= ny; j++) {
         const offset = (x + 1) * Math.round((j * y) / ny);
         for (let i = 0; i <= nx; i++) {
           const a = 6 * (offset + Math.round((i * x) / nx));
+          if (materialUV) {
+            materialUV[n / 3] = p.materialUV[a / 3];
+            materialUV[n / 3 + 1] = p.materialUV[a / 3 + 1];
+          }
           for (let k = 0; k < 6; k++) points[n++] = p.points[a + k];
         }
       }
-      return { ...p, nx, ny, points, sampleStep: 2 };
+      return { ...p, nx, ny, points, materialUV, weft, sampleStep: 2 };
     });
     movingMeshes.set(parts, mesh);
     return mesh;
@@ -415,6 +421,7 @@
       ribbed,
       region,
       faceChart,
+      materialUV,
       city,
       weft,
     } of patches) {
@@ -444,6 +451,9 @@
             const angle = (2 * pi * i) / nx;
             vertices[p + 11] = (j / ny) * Math.cos(angle);
             vertices[p + 12] = (j / ny) * Math.sin(angle);
+          } else if (layer === 4 && materialUV) {
+            vertices[p + 11] = materialUV[q / 3];
+            vertices[p + 12] = materialUV[q / 3 + 1];
           } else if (layer === 4 && faceChart) {
             // The source face coordinates are still in the local head frame.
             vertices[p + 11] = 1000 * faceChart[q];

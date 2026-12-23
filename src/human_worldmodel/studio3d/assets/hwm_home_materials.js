@@ -391,6 +391,94 @@ int shirtPanel(int kind,vec2 uv){
  return 8;
 }
 `;
+  // Baking and breaking leave different surface features. The local
+  // chart stays with the food even when the face changes width. Filter
+  // the smallest cells before they drop below one screen pixel.
+  const confection = `
+#ifndef QUICK
+float crumbNoise(vec2 q) {return textureLod(grain,q*(1./256.),0.).r;}
+// Each irregular cell can hold a gas pocket. Rotate the second scale
+// to keep the grain from suggesting a regular grid of pinholes.
+vec3 pocket(vec2 q, float px) {
+  vec2 tile=floor(q), delta=fract(q)-.5;
+  float size=hash(tile+vec2(6.,77.));
+  vec2 jitter=vec2(hash(tile+19.),hash(tile+47.))-.5;
+  delta+=jitter*.42;
+  delta.x*=.88+.36*hash(tile+37.);
+  float radius=.062+.241*size*size;
+  float r=length(delta);
+  float blur=.022+min(.24,.43*px);
+  float f=1.-smoothstep(.35,1.2,px);
+  float core=(1.-smoothstep(radius-blur,radius+blur,r))*f;
+  float rim=(1.-smoothstep(.035,.057+blur,abs(radius-r)))*f;
+  return vec3(core,rim,clamp(-delta.y*4.8,-1.,1.)*rim);
+}
+// Form the normal from the derivative of a height in mm. The scale is
+// independent of the distance from the camera. Reject silhouette spans.
+vec3 snackRelief(vec3 n,float h,float texel) {
+  vec3 dx=dFdx(P)*1000.,dy=dFdy(P)*1000.;
+  vec3 a=cross(dy,n),b=cross(n,dx);
+  float det=dot(dx,a);
+  vec3 grad=(dFdx(h)*a+dFdy(h)*b)*sign(det)/max(abs(det),.00001);
+  grad*=min(1.,.68/max(length(grad),.001))*(1.-smoothstep(.64,2.25,texel));
+  return normalize(n-grad);
+}
+void treat(inout vec3 albedo,inout vec3 n,inout float spec) {
+  // The lids, rim and broken wall occupy disjoint charts.
+  bool lid=abs(chart.y)>24.;
+  bool inside=!lid&&chart.x<0.;
+  vec2 q=chart;
+  if(lid)q.y-=64.*sign(q.y);
+  if(inside)q.x+=40.;
+  float px=max(length(dFdx(q)),length(dFdy(q)));
+  float small=1.-smoothstep(.33,.94,px);
+  float wave=crumbNoise(q*.31+21.)-.5;
+  float fleck=(crumbNoise(q*2.3+19.)-.5)*small;
+  float rough=crumbNoise(q*.94+34.)-.5;
+  float height=0.;
+  if(inside){
+    // A torn crumb, a pinched marshmallow core and fragments of shell.
+    vec2 holes=vec2(q.x*.82,q.y*1.02)+vec2(wave,rough)*.37;
+    vec3 pore=pocket(holes,px);
+    vec3 gaps=pocket(mat2(.78,.626,-.626,.78)*holes*.665+4.82,px*.66);
+    float pit=max(pore.x,gaps.x);
+    float rim=pore.y+gaps.y;
+    float light=pore.z+gaps.z;
+    float y=abs(q.y-.45*wave-.148*sin(q.x*.73));
+    float edge=y+.71*rough+.76*fleck+.21*rim+.32*wave;
+    float cream=1.-smoothstep(2.82,3.37,edge);
+    float crust=smoothstep(10.5,13.9,edge);
+    float shell=smoothstep(12.76,13.29,edge+1.62*wave+.34*rim);
+    float chip=max(shell,1.-smoothstep(1.53,2.67,36.5-abs(q.x)+wave));
+    vec3 sponge=mix(vec3(.954,.695,.372),vec3(.64,.311,.12),crust);
+    sponge*=1.+.20*wave+.26*rough+.34*fleck-.375*pit+.093*rim+.16*light;
+    vec3 filling=mix(vec3(1.03,.976,.881),vec3(.833,.619,.419),smoothstep(1.97,3.33,edge));
+    filling*=1.+.11*wave+.127*rough+.103*fleck-.082*pit+.045*light;
+    albedo=mix(mix(sponge,filling,cream),vec3(.314,.132,.068)*(1.+.351*rough),chip);
+    albedo*=1.-.17*(1.-smoothstep(.0,.89,abs(edge-3.28)));
+    spec=mix(.017+.056*cream,.088,chip);
+    height=(.22*rough+.129*fleck-.281*pit+.048*rim)*(1.-.62*cream)+.24*cream+.08*chip;
+  }else{
+    // The outer shell has a dull cocoa bloom, small pits and flow
+    // ridges. Edge highlights move with the light in the room.
+    float ridge=sin(1.66*q.x+wave*1.23+.46*q.y);
+    vec3 pits=pocket(q*.66+wave*.32,px*.66);
+    float mask=smoothstep(.5,.91,crumbNoise(q*.21+36.));
+    float dimple=pits.x*mask;
+    float sheen=crumbNoise(q*.124+1.)-.5;
+    albedo*=.94+.183*wave+.163*rough+.141*fleck+.025*ridge-.19*dimple;
+    albedo+=vec3(.05,.041,.036)*smoothstep(.22,.44,sheen)*(.6+rough);
+    if(!lid){
+      float joint=abs(abs(q.y+.54*wave+.13*ridge)-3.29);
+      albedo*=.82+.18*smoothstep(0.,1.22,joint);
+    }
+    spec=.127+.041*rough+.046*sheen-.045*dimple;
+    height=.14*rough+.06*fleck+.182*wave+.024*ridge-.17*dimple;
+  }
+  n=snackRelief(n,height,px);
+}
+#endif
+`;
   const cloth = `
 ${shirtPanel}
 // All fabric coordinates travel with the garment. Distances in this
@@ -690,6 +778,7 @@ uniform float uReady;
 ${common}
 ${crowns}
 ${cloth}
+${confection}
 #ifndef QUICK
 // Three rows of HDR incident light. Octahedral maps have folded gutters:
 // the end of a reflection remains filterable at every supported roughness.
@@ -1211,10 +1300,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  else if(m==31){
    spec=.104;
 #ifndef QUICK
-   float dimple=noiseAt(chart*vec2(95.,62.));
-   float bloom=noiseAt(chart*vec2(26.,10.));
-   albedo*=.884+.129*dimple+.103*bloom;
-   spec*=.68+.6*dimple;
+   treat(albedo,n,spec);
 #endif
  }
 
@@ -1617,6 +1703,15 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  vec3 env=mix(irradiance*.16,day*1.4,through);
  if(m>=20 && m<=24)env=mix(irradiance*.17,day*.64,smoothstep(-.94,-.19,-dot(reflection,normalize(vec3(.35,.55,-1.)))));
  lin+=spec*((.16+.56*fresnel)*env+1.18*gleam*l.g*sun);
+ if(m==31) {
+   vec3 beam=normalize(vec3(-1.48,2.31,-3.79)-P);
+   vec3 direction=normalize(vec3(.37,.79,-.38));
+   float facing=.57*sat(dot(n,beam)+.135)+.43*sat(dot(n,direction)+.11);
+   float windowHighlight=pow(sat(dot(reflection,beam)),18.);
+   float softbox=pow(sat(dot(reflection,direction)),25.);
+   lin*=.755+.421*facing;
+   lin+=spec*(windowHighlight*.49+softbox*.41+.069*fresnel)*irradiance;
+ }
  if(m==10){lin=mix(lin,env*.94,.69);}
 #endif
 #ifndef QUICK

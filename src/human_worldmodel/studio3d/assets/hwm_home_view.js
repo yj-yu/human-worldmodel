@@ -411,6 +411,7 @@
         ${btn('serve', t('식탁에서 먹기', 'Eat at table'), icon('meal', 16) + t('식탁에서 먹기', 'Eat at table'), 'hm-go', 'id="hm-serve" disabled')}</div>`
           : `<button type="submit" class="hm-go">${icon(kind === 'dishes' ? 'dishes' : iconAt[id] || 'clock', 17)}${label}</button>`;
     return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'meal' ? t('식사', 'Meal') : k === 'rest' ? (id === 'desk' ? t('타이핑', 'Type') : t('휴식', 'Rest')) : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
+ ${id === 'table' ? action('bite-preview', t('초코파이 한입 확대', 'A bite up close'), 'portrait', 'hm-secondary') : ''}
  ${id === 'table' ? action('meal-time', t('식사 시각과 요당 비교', 'Meal time and urine glucose'), 'meal', 'hm-secondary') : ''}
  ${id === 'table' || id === 'wait' ? action('dinner', t('저녁부터 아침까지', 'Dinner to morning'), 'meal', 'hm-secondary') : ''}
  ${id === 'bed' || id === 'wait' ? action('overnight', t('밤중 화장실과 기상 알람', 'Overnight alarm'), 'sleep', 'hm-secondary') : ''}
@@ -757,6 +758,7 @@
  <label class="hm-manual"><input id="hm-fixed-insulin-clock" type="checkbox" ${d.person.fixedInsulinClock ? 'checked' : ''}/>${t('인슐린 작용의 시각 배율 1×로 고정 · 하루 전체', 'Fix the time multiplier for insulin action at 1× all day')}</label>
  <label class="hm-manual"><input id="hm-sleep-pulse" type="checkbox" ${d.person.sleepPulse ? 'checked' : ''}/>${t('수면 맥박 실험 · 하루 전체', 'Sleep pulse experiment · full day')}</label>
  <p class="hm-bp-source">${S.HomeBedView.notes(t)} ${S.HomeBedView.credit(t)}</p>
+ ${action('bite-preview', t('초코파이 한입 확대', 'A bite up close'), 'portrait', 'hm-secondary')}
  ${action('meal-time', t('식사 시각과 요당 비교', 'Meal time and urine glucose'), 'meal', 'hm-secondary')}
  ${action('dinner', t('저녁부터 아침까지', 'Dinner to morning'), 'meal', 'hm-secondary')}
  ${action('overnight', t('밤중 화장실과 기상 알람', 'Overnight alarm'), 'sleep', 'hm-secondary')}

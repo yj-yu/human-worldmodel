@@ -115,8 +115,16 @@
       const a = (pi * i) / n,
         u = -Math.cos(a),
         rim = i === 0 || i === n ? 0 : Math.sin(a);
-      const tooth = Math.sin(12.5 * u) ** 2;
-      cols.push({ u, rim, arc: (0.14 + 0.026 * tooth) * u * u + 0.0032 * Math.sin(9 * u) ** 2 });
+      // Shallow tooth scallops round the sides. Keep |arc'| below
+      // |rim'|, so even the last sliver stays a single connected solid.
+      const arc =
+        u *
+        u *
+        (0.242 +
+          0.035 * Math.sin(13 * u + 0.11) ** 2 +
+          0.012 * Math.sin(21.5 * u) ** 2 +
+          0.009 * Math.sin(12 * u + 0.82));
+      cols.push({ u, rim, arc });
     }
     return cols;
   }
@@ -194,11 +202,24 @@
   ];
   const orient = (u, y, w) => [0.8 * u - 0.6 * w, y, 0.6 * u + 0.8 * w];
   const point = (u, y, w, q = 1) => orient(radius * q * u, y, radius * q * w);
+  // These coordinates are millimetres in the whole cake. They survive
+  // a change of pose, a partial bite and the separate cut-wall patches.
+  // Reuse the two material channels and the last 5-bit material code.
+  function skin(m, nx, ny, width, height, color, draw) {
+    const uv = new Float32Array(2 * (nx + 1) * (ny + 1));
+    m.patch(nx, ny, width, height, color, S.HomeMesh.Mat.chocolate, (x, y, i, j) => {
+      const [point, normal, a, b] = draw(x, y, i, j);
+      const k = 2 * (j * (nx + 1) + i);
+      uv[k] = a;
+      uv[k + 1] = b;
+      return [point, normal];
+    });
+    m.patches.at(-1).materialUV = uv;
+  }
   function solid(m, cut, plain = false) {
     const { rows } = cut,
       n = rows.length - 1;
     if (n < 1) return;
-    const T = S.HomeMesh.Mat;
     const edge = plain
       ? [
           [-half, 0.929],
@@ -211,13 +232,18 @@
       : bands;
     for (const sign of [-1, 1]) {
       const top = sign > 0;
-      m.patch(n, plain ? 1 : 6, 2 * radius, 2 * radius, top ? 0x673620 : 0x532b1b, T.chocolate, (x, t, i) => {
+      skin(m, n, plain ? 1 : 6, 2 * radius, 2 * radius, top ? 0x61321e : 0x532b1b, (x, t, i) => {
         const { u, lo, hi } = rows[i];
         const w = top ? hi + (lo - hi) * t : lo + (hi - lo) * t;
         const r = Math.hypot(u, w);
         const rough = plain ? 0 : 0.013 * Math.sin(14.6 * u - 32 * w) * Math.cos(18 * u + 4 * w);
         const tilt = 0.133 * r * r * r + rough;
-        return [point(u, sign * half, w, 0.929), S.HomeMesh.unit(orient(tilt * u, sign, tilt * w))];
+        return [
+          point(u, sign * half, w, 0.929),
+          S.HomeMesh.unit(orient(tilt * u, sign, tilt * w)),
+          36.5 * u,
+          64 * sign + 36.5 * w,
+        ];
       });
     }
     for (const side of ['lo', 'hi']) {
@@ -232,63 +258,50 @@
           const color = plain
             ? [0x5f301a, 0x6c3c24, 0x4e2417, 0x70381d, 0x784732][j - 1]
             : (broken ? inside : crust)[j - 1];
-          m.patch(
-            stop - start,
-            1,
-            0.08,
-            edge[j][0] - edge[j - 1][0],
-            color,
-            broken ? T.paint : T.chocolate,
-            (_, v, k) => {
-              const i = start + k,
-                col = rows[i];
-              const [y, q] = edge[j - (back ? v : 1 - v)];
-              const a = rows[Math.max(start, i - 1)],
-                b = rows[Math.min(stop, i + 1)];
-              const normal = broken ? S.HomeMesh.unit([a.hi - b.hi, 0, b.u - a.u]) : [col.u, 0, col[side]];
-              const sy = broken ? 0 : (-radius * (edge[j][1] - edge[j - 1][1])) / (edge[j][0] - edge[j - 1][0]);
-              return [
-                point(col.u, y, col[side], q),
-                S.HomeMesh.unit(orient(normal[0], sy, sign * Math.abs(normal[2]))),
-              ];
-            },
-          );
+          skin(m, stop - start, 1, 0.08, edge[j][0] - edge[j - 1][0], color, (_, v, k) => {
+            const i = start + k,
+              col = rows[i];
+            const [y, q] = edge[j - (back ? v : 1 - v)];
+            const a = rows[Math.max(start, i - 1)],
+              b = rows[Math.min(stop, i + 1)];
+            const normal = broken ? S.HomeMesh.unit([a.hi - b.hi, 0, b.u - a.u]) : [col.u, 0, col[side]];
+            const sy = broken ? 0 : (-radius * (edge[j][1] - edge[j - 1][1])) / (edge[j][0] - edge[j - 1][0]);
+            return [
+              point(col.u, y, col[side], q),
+              S.HomeMesh.unit(orient(normal[0], sy, sign * Math.abs(normal[2]))),
+              broken ? col.u * 36.5 - 40 : 2 + 36.5 * Math.acos(col.u),
+              1000 * y,
+            ];
+          });
         }
         start = stop;
       }
     }
   }
-  // Decorative glaze and porous sponge are excluded from the dose.
+  // Thin decorative glaze is excluded from the dose.
   function detail(m, cut, plain) {
     const rows = cut.rows,
-      n = rows.length - 1,
-      T = S.HomeMesh.Mat;
+      n = rows.length - 1;
     if (n < 1) return;
     for (const offset of [-0.64, -0.34, -0.04, 0.26, 0.56]) {
-      m.patch(n, plain ? 2 : 4, 0.074, 0.0016, 0x83482a, T.chocolate, (_, v, i) => {
+      skin(m, n, plain ? 2 : 4, 0.074, 0.0016, 0x754128, (_, v, i) => {
         const { u, lo, hi } = rows[i];
-        const middle = offset + 0.057 * Math.sin(6.5 * u + 1.1) + 0.092 * u;
-        const w = Math.max(lo, Math.min(hi, middle + 0.022 * (1 - 2 * v)));
+        const middle =
+          offset +
+          0.069 * Math.sin(5.7 * u + 1.1 + 0.46 * offset) +
+          0.074 * u +
+          0.014 * Math.cos(12.8 * u + offset * 3.53);
+        const width =
+          0.023 + 0.005 * Math.cos(18 * u + 1.419 * offset) + 0.002 * Math.sin(32 * u - 6 * offset);
+        const w = Math.max(lo, Math.min(hi, middle + width * (1 - 2 * v)));
         const a = clamp((Math.min(middle - lo, hi - middle) - 0.018) * 26);
         const height = half + a * (0.00012 + 0.00049 * Math.sin(pi * v));
-        return [point(u, height, w, 0.929), S.HomeMesh.unit(orient(0, 1, (1 - 2 * v) * a * 0.81))];
-      });
-    }
-    if (plain || cut.c >= 1 || n < 5) return;
-    for (let k = 0; k < 86; k++) {
-      const i = 2 + ((k * 19) % (n - 3)),
-        a = rows[i],
-        b = rows[i + 1];
-      if (!a.cut || !b.cut || a.hi - a.lo < 0.04 || b.hi - b.lo < 0.04) continue;
-      const y = (k % 2 ? 1 : -1) * (0.0048 + 0.006 * (0.5 + 0.5 * Math.sin(2.91 * k)));
-      const q = 0.994 + (0.006 * (Math.abs(y) - 0.004)) / 0.0075;
-      const size = 0.00017 + 0.00026 * (1 + Math.sin(6.93 * k));
-      m.patch(6, 1, 0.001, 0.001, k % 3 === 0 ? 0xffcf79 : 0xa96532, T.paint, (t, v) => {
-        const angle = t * 2 * pi,
-          r = 0.5 + 0.42 * Math.sin(angle) * v;
-        const u = a.u + (b.u - a.u) * r,
-          w = a.hi + (b.hi - a.hi) * r;
-        return [point(u, y + Math.cos(angle) * size * v, w + 0.0017, q), orient(0, 0, 1)];
+        return [
+          point(u, height, w, 0.929),
+          S.HomeMesh.unit(orient(0, 1, (1 - 2 * v) * a * 0.81)),
+          36.5 * u,
+          64 + 36.5 * w,
+        ];
       });
     }
   }
@@ -453,10 +466,10 @@
     palm(
       m,
       [
-        [x + 13, w + 4, z + 10, 0, 0],
-        [x + 7, w + 2, z + 5, 24, 23],
-        [x, w, z, 30, 28],
-        [93, y + 11, 23, 31, 24],
+        [x + 24, w + 4, z + 21, 0, 0],
+        [x + 15, w + 2, z + 13, 24, 22],
+        [x, w, z, 28, 25],
+        [93, y + 10, 25, 32, 23],
         [77, y + 4, 9, 36, 22],
         [65, y, 3, 36, 20],
         [55, y - 3, 1, 29, 16],
@@ -464,6 +477,7 @@
         [47, y - 6, 1, 0, 0],
       ],
       [0, 0, 1],
+      true,
     );
     digit(
       m,
@@ -476,6 +490,9 @@
         [24, 25.48, -1 - 8 * lift, 10.3],
       ],
       [-0.22, 0.95, 0.54],
+      true,
+      null,
+      false,
       true,
     );
     for (let j = 0; j < 4; j++) {
@@ -491,6 +508,10 @@
           [46 + j * 2 - (29 - j * 4) * pinch, 0.5 - 23.31 * curl, z + 2, r * 0.91],
         ],
         [0, -1, -0.18],
+        false,
+        null,
+        false,
+        true,
       );
     }
   }
