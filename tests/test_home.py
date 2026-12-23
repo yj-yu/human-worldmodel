@@ -18,7 +18,7 @@ def run(script):
             "-e",
             """
     const assert=require("node:assert/strict");
-    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_day","home_air","home_hob","home_jaw",
+    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_outdoor","home_day","home_air","home_particles","home_hob","home_jaw",
                          "walkway_motion","home_footsteps","home_gait","home_sneaker",
                          "pedal_data","pedal_model","home_pedal",
                          "chair_motion","home_chair","home_chair_lens","home_visibility"])
@@ -1734,6 +1734,135 @@ def test_garment_held_duration_results_and_browser_fit_are_reproducible():
     )
 
 
+def test_home_outdoor_particle_mass_and_inspired_volume_are_conserved():
+    run("""
+    const A=HWMStudio.HomeAir,B=HWMStudio.HomeParticles;
+    const near=(a,b,tol=1e-8)=>assert(Math.abs(a-b)<tol,[a,b]);
+    const d=H.initial(),v=A.volume;
+    near(B.initial,.42*15/.71);
+    const r=B.rates(d);
+    const stable=B.step(r,B.initial,15,8,8);
+    near(stable.indoor,B.initial);
+    near(stable.inspired,8/1000*B.initial);
+    near(stable.filtered,0);
+    const b=B.read(d);
+    near(b.perBreath,b.indoor*d.run.data.tidal[0]/1000);
+    near(b.perBreath*d.run.data.breaths[0],1000*b.rate);
+    // One hour with the window shut must agree with the fixed reference
+    // used in the independent forecast check, including non-equilibrium.
+    let c=19;
+    for(let i=0;i<60;i++)c=B.step(r,c,47,5,5).indoor;
+    const eq=.42*47/.71;
+    near(c,eq+(19-eq)*Math.exp(-.71));
+
+    for(const [opening,maxAch,clean] of [[0,1,0],[30,3,250],[100,10,600]]) {
+      const room=H.vent(d,opening,maxAch,120,clean);
+      const f=B.rates(room);
+      const one=B.step(f,5,120,7,92);
+      const ach=.5+(maxAch-.5)*opening/100;
+      const loss=ach+.21+clean/v;
+      const equilibrium=(.5*.84+ach-.5)*120/loss;
+      near(one.indoor,equilibrium+(5-equilibrium)*Math.exp(-loss/60));
+      near(one.incoming-one.outgoing-one.filtered-one.surfaces,(one.indoor-5)*v,1e-7);
+      let mass=0,avg=0;
+      for(let j=0;j<5000;j++){
+        const t=(j+.5)/5000;
+        const inside=equilibrium+(5-equilibrium)*Math.exp(-t*loss/60);
+        avg+=inside/5000;
+        mass+=inside*(7+t*85)/5000000;
+      }
+      near(one.average,avg,1e-7);
+      near(one.inspired,mass,1e-8);
+    }
+    for(const value of [-1,501,.1,NaN,{},'2023-01-01','toString','__proto__',null]) {
+      assert.throws(()=>H.vent(d,0,3,value,0),/homeDust/);
+    }
+    for(const value of [-1,601,.5,'1',Infinity,null])assert.throws(()=>H.vent(d,0,3,1,value),/homeCadr/);
+    """)
+
+
+def test_home_outdoor_particle_history_follows_real_windows_and_tidal_volume():
+    run("""
+    const {HomeAir:A,HomeParticles:B,HomeOutdoor:O}=HWMStudio;
+    const near=(a,b,tol=1e-9)=>assert(Math.abs(a-b)<tol,[a,b]);
+    const base=H.initial({start:1438}),key='2021-12-07';
+    const d=H.vent(base,0,3,key,0);
+    assert.equal(B.read(d).date,key);
+    near(B.read(d).outdoor,O[key].levels[23]);
+    const active=place(d,'bike',{kind:'ergometer',amount:100,rpm:74,duration:30}),rest=H.wait(d,30);
+    const room=B.read(active), still=B.read(rest);
+    near(room.indoor,still.indoor);
+    assert(room.inspired>still.inspired*2);
+    assert.equal(B.read(active,1).date,key);
+    assert.equal(B.read(active,2).date,'2021-12-08');
+    near(B.read(active,2).outdoor,O[key].levels[24]);
+    assert.equal(B.read(active,2).stations,O[key].stations[24]);
+    assert.equal(B.read(active,31),null);
+    const opened=H.vent(active,100,3,90,0);
+    near(B.read(opened).indoor,room.indoor);
+    near(B.read(opened).inspired,room.inspired);
+    assert.equal(B.read(opened).outdoor,90);
+    const preview=B.project(active,opened);
+    const next=H.wait(opened,30),closed=H.wait(H.vent(active,0,3,90,0),30);
+    const clean=H.wait(H.vent(opened,100,3,90,320),30);
+    assert(B.read(clean).filtered>0);
+    assert(B.read(clean).indoor<B.read(next).indoor);
+    assert(B.read(closed).indoor<B.read(next).indoor);
+    assert(A.read(closed).ppm>A.read(next).ppm);
+    near(A.read(clean).ppm,A.read(next).ppm);
+    assert.deepEqual(next.run.data,clean.run.data);
+    assert.deepEqual(next.run.data,closed.run.data);
+    assert.equal(preview.length,31);
+    for(let i=0;i<=30;i++)for(const k of ['indoor','inspired','filtered']) {
+      near(preview[i][k],B.read(next,30+i)[k]);
+    }
+    near(H.value(next,'roomPM'),B.read(next).indoor);
+    near(H.value(next,'inspiredPM'),B.read(next).inspired);
+    const before=H.through(clean,0);
+    assert.deepEqual(B.read(before),room);
+    assert.throws(()=>H.until(opened,clean.log.at(-1),12),/duration/);
+    const partial=H.until(opened,next.log.at(-1),12);
+    near(B.read(partial).inspired,preview[12].inspired);
+    const late=H.initial({at:1438,start:1439});
+    assert(B.fields(late,1437).every(x=>x===''));
+    assert.equal(B.fields(late,1438).length,B.columns.length);
+    assert.equal(B.read(late,1437),null);
+    const last=H.wait(H.vent(late,0,3,key,0),2);
+    assert.equal(B.read(last).outdoor,O[key].levels[47]);
+    assert.equal(B.project(last).length,1);
+    """)
+
+
+def test_particle_checkpoint_preserves_exposures_and_revalidates_source():
+    run("""
+    for(const n of ['player','archive'])require('./hwm_home_'+n);
+    const {HomeParticles:B,HomeArchive:L,HomePlayer:P}=HWMStudio;
+    const file=day=>L.dump({day,player:P.initial(),lights:'auto'});
+    const d=H.initial();
+    assert.equal(JSON.parse(file(d)).format,'hwm.home/1');
+    const key='2018-10-13';
+    const dirty=H.vent(H.wait(d,7),36,4,key,299);
+    const cooked=H.wait(dirty,14);
+    const later=H.vent(cooked,0,3,15,0);
+    const raw=file(later);
+    assert.equal(JSON.parse(raw).format,'hwm.home/8');
+    const round=L.load(raw);
+    assert.equal(L.dump(round),raw);
+    for(let t=0;t<=later.at;t++)assert.deepEqual(B.read(round.day,t),B.read(later,t));
+    for(const edit of [s=>s.ambient='10',s=>s.cadr=-1,s=>s.visits[0][9]='__proto__',
+       s=>s.visits[1][9]='2018-10-15',s=>s.visits[0][10]=601,
+       s=>s.visits[0].pop(),s=>s.format='hwm.home/7']){
+       const a=JSON.parse(raw);edit(a);assert.throws(()=>L.load(JSON.stringify(a)),/homeFile/);
+    }
+    const first=place(dirty,'table',{kind:'meal',...F.meal([F.entry('pie',2)]),duration:10});
+    const part=H.until(dirty,first.log.at(-1),4);
+    const finish=place(H.vent(part,60,3,42,0),'table',H.resume(part,dirty.at));
+    const final=L.load(file(finish)).day;
+    assert.equal(final.log.at(-1).resumeAt,dirty.at);
+    assert.deepEqual(B.read(final),B.read(finish));
+    """)
+
+
 def test_home_air_integrates_a_linear_source_tracks_exercise_and_preserves_the_past():
     run("""
     const A=HWMStudio.HomeAir;
@@ -2101,6 +2230,46 @@ HOME_COMMANDS = """
    const record={day:H.walk(H.initial({person}),13.5),lights:'auto',sky:'clear',player:P.initial()};
    const read=(text,base=record)=>C.read(text,base,Q.parse);
 """
+
+
+def test_particle_language_accepts_only_explicit_units_and_packaged_traces():
+    run(
+        HOME_COMMANDS
+        + """
+        (async()=>{
+          for(const prompt of ['초미세먼지','PM₂.₅','공기청정기','outdoor PM2.5','미세먼지 설정'])
+            assert.equal((await read(prompt)).menu,'particles');
+          for(const prompt of ['실외 초미세먼지 60㎍/㎥, 공기청정기 300 m³/h, 창문 열고 실내 자전거 100W 30분 타기',
+              'Set outdoor PM2.5 to 60 µg/m³, CADR 300 m³/h, open the window and bike at 100W for 30 minutes']){
+            const {setup,jobs}=await read(prompt);
+            assert.equal(setup.day.ambient,60);
+            assert.equal(setup.day.cadr,300);
+            assert.deepEqual(jobs.map(x=>x.id),['window','bike']);
+            assert.equal(jobs[1].input.duration,30);
+          }
+          for(const prompt of ['서울 초미세먼지 2021-12-07, 30분 쉬기','Seoul PM2.5 2021-12-07, rest for 30 minutes']){
+            const {setup,jobs}=await read(prompt);
+            assert.equal(setup.day.ambient,'2021-12-07');
+            assert.equal(setup.day.cadr,0);
+            assert.equal(jobs[0].input.duration,30);
+          }
+          const preset=H.vent(H.wait(record.day,5),30,4,90,400);
+          const delayed=await read('오전 9시, 청정기 0, 습도 65%',{...record,day:preset});
+          assert.equal(delayed.setup.day.cadr,0);
+          assert.equal(delayed.setup.day.ambient,90);
+          assert.equal(delayed.setup.day.log.at(-1).cadr,400);
+          assert.equal(delayed.setup.day.log.at(-1).ambient,90);
+          assert.equal(record.day.ambient,H.defaultOutdoor);
+          assert.equal(record.day.cadr,0);
+          assert.equal(record.day.at,0);
+          for(const prompt of ['PM10 50, drink water','미세먼지 60, 물 300ml 마시기',
+           '실외 초미세먼지 500.5','공기청정기 -1','청정기 3W','PM2.5 4 mg/m3','PM2.5 12.5',
+           '실내 초미세먼지 4','서울 초미세먼지 2026-05-01','물 마시고 청정기 200',
+           'PM2.5 60, PM2.5 30','purifier 601','cadr 30 m³/s','PM2.5 501'])
+             await assert.rejects(()=>read(prompt),/homeDust|homeCadr|roomSyntax|roomDuplicate/,prompt);
+        })().catch(e=>{console.error(e);process.exit(1)});
+        """
+    )
 
 
 LIVING = (
@@ -2753,7 +2922,9 @@ BRANCH = (
         assert.equal(!!rest,track.day.at<r.end);
       }
       const series=Object.keys(U.metrics).map(key=>({key,...U.curve(r,key)}));
-      assert.equal(series.length,28);
+      assert.equal(series.length,30);
+      assert(series.some(s=>s.key==='roomPM'));
+      assert(series.some(s=>s.key==='inspiredPM'));
       for(let at=r.end;at>=r.start;at--){
         const [a,b]=r.pair.map(s=>{
           const {frame,waiting}=U.sample(s,at);

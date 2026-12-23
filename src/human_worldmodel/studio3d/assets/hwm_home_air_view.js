@@ -7,30 +7,38 @@
   const ppm = (value) => Math.round(value) + ' ppm';
   const pct = (value, t) => (value ? value + '%' : t('닫힘', 'Closed'));
   function read($, day) {
-    return S.HomeDay.vent(day, $('opening').valueAsNumber, $('max-ach').valueAsNumber);
+    const ambient = $('pm-trace').value || $('ambient').valueAsNumber;
+    return S.HomeDay.vent(
+      day,
+      $('opening').valueAsNumber,
+      $('max-ach').valueAsNumber,
+      ambient,
+      $('cadr').valueAsNumber,
+    );
   }
-  function chart(day, room, t) {
-    const now = A.read(day);
-    const selected = A.project(day, room);
-    const ref = room.opening === 0 ? 100 : 0;
-    const other = A.project(day, { ...room, opening: ref });
+  function plot(selected, other, minimum) {
     const n = selected.length - 1;
-    if (!n) return `<p>${t('하루가 끝났습니다.', 'End of this day.')}</p>`;
     const lo = Math.min(...selected, ...other),
       hi = Math.max(...selected, ...other);
-    const y = (v) => (38 - ((v - (hi + lo) / 2) * 58) / Math.max(20, hi - lo)).toFixed(2);
+    const y = (v) => (38 - ((v - (hi + lo) / 2) * 58) / Math.max(minimum, hi - lo)).toFixed(2);
     function line(values, colour, dashed = false) {
       const p = values.map((v, i) => (i ? 'L' : 'M') + (6 + (284 * i) / n).toFixed(2) + ' ' + y(v)).join(' ');
       return `<path d="${p}" stroke="${colour}" ${dashed ? 'stroke-dasharray="4 4"' : ''}/>
         <circle cx="290" cy="${y(values.at(-1))}" r="3.4" fill="${colour}"/>`;
     }
-    return `<div class="hm-air-row"><span>${t('지금', 'Now')} · ${ppm(now.ppm)}</span>
-      <b>${t(n + '분 쉬면', 'After ' + n + ' min at rest')}</b></div>
-    <svg viewBox="0 0 296 76" fill="none" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true">
+    return `<svg viewBox="0 0 296 76" fill="none" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true">
       <path d="M6 9H290M6 38H290M6 67H290" stroke="#ffffff20" stroke-width="1"/>
       ${line(other, 'var(--hm-warm)', true)}${line(selected, 'var(--hm-accent)')}
-      <circle cx="6" cy="${y(now.ppm)}" r="3.4" fill="#fff"/>
-    </svg>
+      <circle cx="6" cy="${y(selected[0])}" r="3.4" fill="#fff"/>
+    </svg>`;
+  }
+  function chart(day, room, t, { ref, selected, other }) {
+    const now = A.read(day);
+    const n = selected.length - 1;
+    if (!n) return `<p>${t('하루가 끝났습니다.', 'End of this day.')}</p>`;
+    return `<div class="hm-air-row"><span>${t('지금', 'Now')} · ${ppm(now.ppm)}</span>
+      <b>${t(n + '분 쉬면', 'After ' + n + ' min at rest')}</b></div>
+    ${plot(selected, other, 20)}
     <div class="hm-air-legends">
       <div>${pct(room.opening, t)}<b id="hm-air-later">${ppm(selected.at(-1))}</b></div>
       <div>${pct(ref, t)}<b id="hm-air-other">${ppm(other.at(-1))}</b></div>
@@ -46,7 +54,10 @@
     $('ach-label').textContent = room.maxAch + t(' 회/시간', ' /h');
     for (const b of $('vent').querySelectorAll('[data-open]'))
       b.setAttribute('aria-pressed', String(Number(b.dataset.open) === room.opening));
-    $('air-lines').innerHTML = chart(day, room, t);
+    const ref = room.opening ? 0 : 100;
+    const gas = { ref, selected: A.project(day, room), other: A.project(day, { ...room, opening: ref }) };
+    $('air-lines').innerHTML = chart(day, room, t, gas);
+    S.HomeParticleView.update($, day, room, t, gas);
     if ($('vent-watch'))
       $('vent-watch').textContent = room.opening
         ? t('CO₂가 내려가면 닫기', 'Close when CO₂ falls')
@@ -65,6 +76,7 @@
       <div id="hm-air-lines"></div>
       <div class="hm-air-row hm-air-source"><span>${t('인체 CO₂ 배출 추정', 'Modelled CO₂ output')}</span>
         <b id="hm-output">${a.litres.toFixed(2)} L/min</b></div>
+      ${S.HomeParticleView.controls(day, t, standalone)}
       <details class="hm-air-details">
         <summary>${t('환기 가정', 'Air model')}<b id="hm-ach-label"></b></summary>
         <label for="hm-max-ach">${t('활짝 열었을 때 시간당 공기 교환 횟수', 'Air changes per hour when wide open')}</label>
@@ -75,7 +87,7 @@
     </div>`;
     if (!standalone)
       return `<details id="hm-window-panel">
-      <summary>${t('거실 창', 'Window')}<b id="hm-window-label"></b></summary>${opening}</details>`;
+      <summary>${t('거실 창 · PM₂.₅', 'Window · PM₂.₅')}<b id="hm-window-label"></b></summary>${opening}</details>`;
     return `<form id="hm-window-form">
       <div class="hm-air-hero">${S.WorldView.icon('wind', 25)}
         <span>${t('모의 실내 CO₂', 'Simulated room CO₂')}</span><b>${ppm(a.ppm)}</b></div>
@@ -85,5 +97,5 @@
       ${day.at < 1440 ? '<button type="button" class="hm-secondary" id="hm-vent-watch" data-hm="vent-watch"></button>' : ''}
     </form>`;
   }
-  S.HomeAirView = Object.freeze({ read, update, markup, pct, ppm });
+  S.HomeAirView = Object.freeze({ read, update, markup, pct, ppm, plot });
 })(globalThis);

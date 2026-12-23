@@ -164,7 +164,7 @@ def render(series: dict) -> str:
     data = json.dumps(series, separators=(",", ":"), allow_nan=False)
     return (
         "/* Hourly PM2.5 means and station counts. Modified from Kim et al., "
-        "https://doi.org/10.17632/3nh4pb398r.2 (CC BY 4.0). See tools/evidence/ROOM_AIR.md. */\n"
+        "DOI 10.17632/3nh4pb398r.2 (CC BY 4.0). See tools/evidence/ROOM_AIR.md. */\n"
         "(globalThis.HWMStudio ||= {}).HomeOutdoor = " + data + ";\n"
     )
 

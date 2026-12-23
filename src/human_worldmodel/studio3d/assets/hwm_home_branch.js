@@ -175,7 +175,12 @@
     const frame = J.sceneAt(track, when ?? J.seek(track, at));
     return { frame, track, waiting };
   }
-  const metrics = Object.freeze({ ...S.Dynamics.metrics, roomCO2: ['ppm', 0] });
+  const metrics = Object.freeze({
+    ...S.Dynamics.metrics,
+    roomCO2: ['ppm', 0],
+    roomPM: ['µg/m³', 2],
+    inspiredPM: ['µg', 3],
+  });
   function curve(result, key) {
     check(Object.hasOwn(metrics, key), 'metric');
     const { start, end, pair } = result;

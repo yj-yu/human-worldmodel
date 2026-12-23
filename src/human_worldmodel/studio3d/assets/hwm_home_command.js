@@ -31,6 +31,10 @@
     /^(?:(?:실내|방|거실|indoor|room)\s*)?(?:상대\s*습도|습도|(?:relative\s+)?humidity|rh\b)\s*(?:[를을은는]|to\b|at\b|[:=])?\s*([+-]?\d+(?:\.\d+)?)\s*(?:%|퍼센트|percent\b)?/;
   const speed =
     /^(?:(?:실내|방|거실|indoor|room)\s*)?(?:바람(?:\s*세기)?|풍속|기류|air\s*speed|airflow|fan\s*speed)\s*(?:[를을은는]|to\b|at\b|[:=])?\s*(?:초속\s*)?([+-]?\d+(?:\.\d+)?)\s*(?:m\s*\/\s*s(?:ec)?\b|미터(?:\s*\/\s*초)?|m\b)?/;
+  const particles =
+    /^(?:(?:실외|바깥|외부|창밖|outside|outdoor)\s*)?(?:초미세먼지|pm\s*2\.5)\s*(?:농도|level)?\s*(?:[를을은는]|to\b|at\b|[:=])?\s*([+-]?\d+(?:\.\d+)?)\s*(?:(?:μg|ug)\s*\/\s*m3\b|마이크로그램(?:\s*\/\s*세제곱미터)?)?/;
+  const cleanAir =
+    /^(?:공기\s*청정기|청정기|air cleaner|air purifier|purifier|cadr)\s*(?:풍량|유량|cadr)?\s*(?:[를을은는]|to\b|at\b|[:=])?\s*([+-]?\d+(?:\.\d+)?)\s*(?:m3\s*\/\s*(?:h(?:r)?\b|시간))?/;
   const suffix =
     /^(?:(?:으)?로|에서|에)?\s*(?:(?:바꿔|맞춘\s*다음|맞춰(?:놓고)?|설정(?:해|하고|하고서)?|변경(?:해|하고)?|만들어|해|올려|내려|낮춰|높여|켜|꺼|해줘|시작(?:해|하고)?)\s*(?:주세요|주고|줘|서)?|하자|하고|해서)?/;
   function quantity(line, kind, re) {
@@ -40,7 +44,17 @@
     const n = m[0].trimEnd().length,
       tail = line.slice(n);
     // No covert clamping or unit conversions. Keep parity with the sliders.
-    if (!Number.isFinite(value) || /^(?:°?\s*(?:f|fahrenheit|km\/h|mph|ft\/s)\b|[a-z/%°])/i.test(tail)) fail();
+    if (!Number.isFinite(value) || /^(?:°?\s*(?:f|fahrenheit|km\/h|mph|ft\/s)\b|[a-z/%°])/i.test(tail))
+      fail();
+    if (kind === 'ambient' || kind === 'cadr') {
+      // A suffix in the wrong units must never reach the action parser.
+      if (
+        !Number.isInteger(value) ||
+        /^\s*(?:[a-zμ]+\s*\/|(?:ppm|ppb|mg|μg|ug|ng|m3|w|kw|cfm)\b|%)/i.test(tail)
+      )
+        fail(kind === 'ambient' ? 'homeDust' : 'homeCadr');
+      return { kind, value, n, numeric: true };
+    }
     const resolution = { temperature: 2, humidity: 1, air: 10 }[kind];
     if (!Number.isInteger(value * resolution)) fail('roomStep');
     return { kind, value, n, numeric: true };
@@ -79,8 +93,17 @@
         token = { kind: 'temperature', value: { by: down ? -value : value }, n: (ko || en)[0].trimEnd().length };
       }
     }
+    if (!token) {
+      const series =
+        /^(?:서울|seoul)\s*(?:초미세먼지|pm\s*2\.5)\s*(?:자료|기록|on|[:=])?\s*(\d{4}-\d{2}-\d{2})/.exec(
+          line,
+        );
+      if (series) token = { kind: 'ambient', value: series[1], n: series[0].length, numeric: true };
+    }
     if (!token)
       token =
+        quantity(line, 'ambient', particles) ||
+        quantity(line, 'cadr', cleanAir) ||
         quantity(line, 'temperature', temperature) ||
         quantity(line, 'temperature', /^([+-]?\d+(?:\.\d+)?)\s*(?:°\s*c\b|도|degrees?\s*(?:celsius\b|c\b)|c\b)/) ||
         quantity(line, 'humidity', humidity) ||
@@ -161,6 +184,7 @@
         .trim();
       if (!text) break;
     }
+    if (/미세먼지|청정기|pm\s*(?:2\.5|10)|\b(?:air cleaner|purifier|cadr)\b/i.test(text)) fail('homeDust');
     // Do not silently execute the recognizable half of a mixed request.
     if (
       /(?:\d\s*°\s*f\b)|(?:^|\s)(?:온도|기온)\s*\d|실내\s*(?:환경|온도|[가-힣]+도(?=\s|,|$)|[\d.]+\s*(?:°|도))|방\s*온도|에어컨|냉방|조명|전등|불(?:을)?\s*(?:켜|꺼|끄)|습도|풍속|창밖(?:에)?\s*(?:눈|비)|(?:비|눈)(?:가|이)?\s*(?:오게|오는|와서|오면|내리|내려)|\b(?:lights?|thermostat|room temperature|humidity|air speed|air conditioner|ac|make it rain|rainy|snowy)\b/i.test(
@@ -188,7 +212,8 @@
       }
     }
     const setting = temperature?.by == null ? temperature : d.temperature + temperature.by;
-    const day = H.climate(d, setting ?? d.temperature, humidity ?? d.humidity, air ?? d.air);
+    const climate = H.climate(d, setting ?? d.temperature, humidity ?? d.humidity, air ?? d.air);
+    const day = H.vent(climate, d.opening, d.maxAch, edit.ambient, edit.cadr);
     return { day, lights, sky, minutes, rebased };
   }
   // An opt-in request opens the editable game panel. Reject mixed verbs
@@ -268,6 +293,12 @@
     if (s.length > P.MAX_LENGTH) fail('long');
     const pupil = S.HomePupil?.request(s);
     if (pupil) return { pupil };
+    if (
+      /^(?:(?:실외|실내|서울|바깥|outdoor|indoor)\s*)?(?:초?미세먼지|공기\s*청정기|pm\s*2\.5|particle exposure|air purifier|cadr)(?:\s*(?:설정|보기|보여\s*줘|settings))?[.!? ]*$/iu.test(
+        s,
+      )
+    )
+      return { menu: 'particles' };
     if (
       /^(?:집\s*설정|환경\s*설정|환경|집안\s*환경|(?:실내\s*)?(?:날씨|조명)\s*설정|home settings|settings|environment)[.!?]*$/iu.test(
         s,

@@ -51873,6 +51873,197 @@ html[lang='ko'] .inspect-actions button {
   #hm-root #hm-gas {display:none;}
 }
 
+/* Outdoor-origin fine particles use the same opening and clock as CO2. */
+#hm-vent #hm-pm {
+  border-bottom: 1px solid var(--hm-line);
+  padding: 0;
+  scroll-margin-top: 6px;
+}
+#hm-pm > summary {
+  overflow: auto;
+  line-height: 1.52;
+  scroll-margin-top: 58px;
+}
+#hm-pm > summary b {
+  margin-left: 4px;
+}
+#hm-vent .hm-pm-fields {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 3px 0 12px;
+}
+#hm-vent .hm-pm-fields label {
+  font-size: 12px;
+  color: var(--hm-quiet);
+}
+#hm-root #hm-vent #hm-pm-trace {
+  flex: 1;
+  min-height: 37px;
+  max-width: 100%;
+  min-width: 165px;
+  font-size: 13px;
+  background-color: #182f39;
+  padding: 5px 7px;
+  cursor: pointer;
+}
+#hm-pm output {
+  color: var(--hm-ink);
+  font-weight: 650;
+}
+#hm-pm-projection,
+#hm-pm-record {
+  background: #07141aa8;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 12px 0;
+}
+#hm-pm-projection svg,
+#hm-pm-record svg {
+  width: 100%;
+  display: block;
+  margin: 7px 0;
+}
+#hm-pm-projection .hm-pm-trap {
+  border-top: 1px solid #ffffff18;
+  padding-top: 9px;
+  margin-top: 8px;
+}
+#hm-root #hm-content .hm-pm-summary {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+#hm-root #hm-content .hm-pm-summary :is(td, th) {
+  padding: 4px 0;
+  text-align: right;
+  border-top: 1px solid #ffffff15;
+  font-size: 13px;
+  font-weight: 600;
+}
+#hm-root #hm-content .hm-pm-summary th:first-child {
+  text-align: left;
+  width: 38%;
+  font-size: 12px;
+  color: var(--hm-quiet);
+  font-weight: 500;
+}
+#hm-root #hm-content .hm-pm-summary small {
+  display: inline-block;
+  font-size: 10.5px;
+  margin-left: 4px;
+}
+#hm-root #hm-content .hm-pm-summary tr > :nth-child(2) {
+  color: var(--hm-accent);
+}
+#hm-root #hm-content .hm-pm-summary tr > :nth-child(3) {
+  color: var(--hm-warm);
+}
+.hm-pm-summary thead th:not(:first-child)::before {
+  content: '';
+  display: inline-block;
+  width: 15px;
+  vertical-align: middle;
+  margin-right: 4px;
+  border-top: 2px solid;
+}
+.hm-pm-summary thead th:last-child::before {
+  border-top-style: dashed;
+}
+#hm-pm-record b {
+  color: #ffcc94;
+}
+#hm-pm-record small {
+  font-size: 11.5px;
+  color: var(--hm-quiet);
+}
+#hm-root #hm-pm p,
+#hm-root #hm-content .hm-pm-history p {
+  font-size: 12px;
+  line-height: 1.58;
+  margin: 8px 0 0;
+  color: var(--hm-quiet);
+}
+#hm-root #hm-content .hm-pm-about {
+  padding: 0;
+  margin: 0 0 5px;
+  border: none;
+  background: none;
+}
+#hm-root #hm-content .hm-pm-about summary {
+  padding: 4px 0 8px;
+  font-size: 12px;
+}
+#hm-pm .hm-pm-about a {
+  color: #9be2dc;
+  text-decoration: underline;
+}
+#hm-root .hm-pm-history {
+  margin: 10px 0 14px;
+  padding: 11px 13px;
+  background: #07141abc;
+  border-radius: 11px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#hm-root .hm-pm-history summary {
+  cursor: pointer;
+}
+#hm-root .hm-pm-history summary b,
+#hm-root .hm-pm-impact b {
+  color: var(--hm-accent);
+  white-space: nowrap;
+}
+#hm-root .hm-pm-history h5 {
+  font-size: 12px;
+  margin: 12px 0 6px;
+}
+.hm-pm-history-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+.hm-pm-read small {
+  display: block;
+  color: var(--hm-quiet);
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.hm-pm-visit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 5px 8px;
+  padding: 7px 0 0;
+  font-size: 12px;
+}
+.hm-pm-visit time {
+  color: var(--hm-quiet);
+}
+.hm-pm-visit i {
+  grid-column: 1/-1;
+  height: 3px;
+  background: linear-gradient(90deg, #5bbab7, #b3f7db);
+  border-radius: 3px;
+}
+#hm-root .hm-pm-impact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 10px;
+  margin: 10px 0;
+  font-size: 12px;
+  line-height: 1.55;
+  background: #7be0da0d;
+  border-radius: 8px;
+}
+
 /* Food at the playback cursor. The separate Keep control applies whole minutes. */
 #hm-serving {
   grid-column: 1/-1;

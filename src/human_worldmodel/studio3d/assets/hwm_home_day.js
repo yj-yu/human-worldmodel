@@ -45,6 +45,10 @@
     const events = awake || hours !== 8 ? [D.makeEvent('sleep', 0, { amount: hours, awake })] : [];
     return { person, start, events };
   }
+  // The outdoor boundary is either a constant in µg/m³ or the start
+  // date of one complete two-day Seoul observation sequence.
+  const defaultOutdoor = 15;
+  const hasParticles = (x) => x.ambient !== defaultOutdoor || x.cadr !== 0;
   function initial({ person = {}, events = [], at = 0, start = 480 } = {}) {
     // Keep food and water already in transit. Stop sleep, activities and exposures
     // at the doorway, discarding future plans. A fresh visit passes no events.
@@ -63,6 +67,8 @@
       air: normalAir,
       opening: 0,
       maxAch: 3,
+      ambient: defaultOutdoor,
+      cadr: 0,
       metres: 0,
       pending: 0,
       log: [],
@@ -85,10 +91,16 @@
   }
   // The recirculating fan sets air speed at the person. Outdoor air
   // exchange has its own controls and never overwrites that speed.
-  function vent(day, opening, maxAch = day.maxAch) {
+  function vent(day, opening, maxAch = day.maxAch, ambient = day.ambient, cadr = day.cadr) {
     check(Number.isInteger(opening) && opening >= 0 && opening <= 100, 'window');
     check(Number.isFinite(maxAch) && Number.isInteger(maxAch * 2) && maxAch >= 1 && maxAch <= 10, 'window');
-    return { ...day, opening, maxAch };
+    check(
+      (Number.isInteger(ambient) && ambient >= 0 && ambient <= 500) ||
+        (typeof ambient === 'string' && Object.hasOwn(S.HomeOutdoor ?? {}, ambient)),
+      'homeDust',
+    );
+    check(Number.isInteger(cadr) && cadr >= 0 && cadr <= 600, 'homeCadr');
+    return { ...day, opening, maxAch, ambient, cadr };
   }
   function exposure({ temperature, humidity, air }, at, duration) {
     return D.makeEvent('heat', at, {
@@ -214,7 +226,7 @@
     return { ...D.serve(plate.source, dt), at: day.at, resumeAt: at };
   }
   function record(day, id, minutes, action, place = null, resumeAt) {
-    const { temperature, humidity, air, opening, maxAch, at } = day,
+    const { temperature, humidity, air, opening, maxAch, ambient, cadr, at } = day,
       end = at + minutes;
     check(Number.isInteger(minutes) && minutes > 0 && end <= 1440, 'time');
     const events = day.events.slice();
@@ -226,7 +238,7 @@
       for (let i = 0; i < minutes; i += cap) append(events, exposure(day, at + i, Math.min(cap, minutes - i)));
     }
     check(events.length <= D.maxEvents, 'count');
-    const row = { id, at, end, action, place, temperature, humidity, air, opening, maxAch };
+    const row = { id, at, end, action, place, temperature, humidity, air, opening, maxAch, ambient, cadr };
     if (resumeAt !== undefined) row.resumeAt = resumeAt;
     const log = [...day.log, row];
     return { ...day, events, at: end, log };
@@ -334,6 +346,8 @@
     air = normalAir,
     opening = 0,
     maxAch = 3,
+    ambient = defaultOutdoor,
+    cadr = 0,
   }) {
     const checkPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
     const ok = (v) => check(v, 'homeFile');
@@ -341,7 +355,7 @@
     let day = initial({ person, start, at: entry.at, events: entry.events });
     let walks = 0;
     for (const row of visits) {
-      ok(Array.isArray(row) && [5, 7, 9, 10].includes(row.length));
+      ok(Array.isArray(row) && [5, 7, 9, 10, 11, 12].includes(row.length));
       const [
         id,
         duration,
@@ -352,11 +366,14 @@
         velocity = normalAir,
         gap = 0,
         limit = 3,
-        resumeAt,
       ] = row;
+      // Version 8 inserts two required fields before the optional reference.
+      const dust = row.length >= 11;
+      const [outdoor, cleanAir] = dust ? [row[9], row[10]] : [defaultOutdoor, 0];
+      const resumeAt = row[dust ? 11 : 9];
       ok(typeof id === 'string' && Number.isInteger(duration));
-      if (row.length === 10) ok(id === 'table' && action?.kind === 'meal' && Number.isInteger(resumeAt));
-      day = vent(climate(day, room, rh, velocity), gap, limit);
+      if (resumeAt !== undefined) ok(id === 'table' && action?.kind === 'meal' && Number.isInteger(resumeAt));
+      day = vent(climate(day, room, rh, velocity), gap, limit, outdoor, cleanAir);
       if (id === 'walk') {
         day = walkMinute(day);
         walks++;
@@ -374,7 +391,11 @@
     }
     ok(Number.isFinite(pending) && pending >= 0 && pending < strideMinute);
     ok(Number.isFinite(metres) && metres >= 0 && Math.abs(metres - walks * strideMinute - pending) < 1e-5);
-    return finish({ ...vent(climate(day, temperature, humidity, air), opening, maxAch), metres, pending });
+    return finish({
+      ...vent(climate(day, temperature, humidity, air), opening, maxAch, ambient, cadr),
+      metres,
+      pending,
+    });
   }
   // At a visit's final boundary the next action may already have changed
   // an instantaneous signal (for example, a void). Restore the schedule
@@ -384,8 +405,9 @@
     const { entry, person, start } = day;
     let result = initial({ person, start, ...entry });
     for (let i = 0; i <= index; i++) {
-      const { id, at, end, temperature, humidity, air, action, place, opening, maxAch } = day.log[i];
-      const room = vent(climate(result, temperature, humidity, air), opening, maxAch);
+      const { id, at, end, temperature, humidity, air, action, place, opening, maxAch, ambient, cadr } =
+        day.log[i];
+      const room = vent(climate(result, temperature, humidity, air), opening, maxAch, ambient, cadr);
       result = record(room, id, end - at, action, place, day.log[i].resumeAt);
       if (id === 'walk') result.metres += strideMinute;
     }
@@ -403,6 +425,8 @@
         row.air === day.air &&
         row.opening === day.opening &&
         row.maxAch === day.maxAch &&
+        row.ambient === day.ambient &&
+        row.cadr === day.cadr &&
         Number.isInteger(minutes) &&
         minutes > 0 &&
         minutes < end - at,
@@ -419,6 +443,10 @@
     });
   }
   function value(day, key, t = day.at) {
+    if (key === 'roomPM' || key === 'inspiredPM') {
+      const reading = S.HomeParticles.read(day, t);
+      return reading ? reading[key === 'roomPM' ? 'indoor' : 'inspired'] : null;
+    }
     if (key === 'roomCO2') return S.HomeAir.concentration(day, t);
     return day.run.data[key][t];
   }
@@ -427,6 +455,8 @@
     initial,
     climate,
     vent,
+    defaultOutdoor,
+    hasParticles,
     exposed,
     nonstandardAir,
     cooling,

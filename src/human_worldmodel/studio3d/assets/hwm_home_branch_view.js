@@ -17,9 +17,16 @@
     'energy',
     'glucoseLoss',
     'roomCO2',
+    'roomPM',
+    'inspiredPM',
   ];
   const keys = [...new Set([...priority, ...Object.keys(U.metrics)])];
-  const label = (key, l) => (key === 'roomCO2' ? l.t('실내 CO₂', 'Room CO₂') : l.name(key));
+  function label(key, l) {
+    if (key === 'roomCO2') return l.t('실내 CO₂', 'Room CO₂');
+    if (key === 'roomPM') return l.t('실외 유래 PM₂.₅', 'Outdoor PM₂.₅ indoors');
+    if (key === 'inspiredPM') return l.t('들숨 PM₂.₅ 누계', 'PM₂.₅ breathed in');
+    return l.name(key);
+  }
   const decimals = (k) => Math.max(1, U.metrics[k][1]);
   const number = (n, d = 1) => Number(n.toFixed(d));
   const fmt = (n, d = 1) => number(n, d).toLocaleString('en-US', { maximumFractionDigits: d });

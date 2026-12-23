@@ -11,6 +11,7 @@
     windowed = 'hwm.home/5',
     resumed = 'hwm.home/6',
     appliance = 'hwm.home/7',
+    particles = 'hwm.home/8',
     limit = 256 * 1024;
   const check = (ok) => {
     if (!ok) throw new RangeError('homeFile');
@@ -28,7 +29,8 @@
     // and nutrients are always recomputed, never restored as a balance.
     const cooked = day.log.some((x) => x.id === 'hob');
     const returns = day.log.some((x) => x.resumeAt !== undefined);
-    const ventilation = returns || changed(day) || day.log.some(changed);
+    const dust = S.HomeDay.hasParticles(day) || day.log.some(S.HomeDay.hasParticles);
+    const ventilation = dust || returns || changed(day) || day.log.some(changed);
     const extended =
       ventilation ||
       seasonal ||
@@ -43,23 +45,26 @@
       x.action,
       ...(extended ? [x.humidity, x.air] : []),
       ...(ventilation ? [x.opening, x.maxAch] : []),
+      ...(dust ? [x.ambient, x.cadr] : []),
       ...(x.resumeAt === undefined ? [] : [x.resumeAt]),
     ]);
     const raw =
       JSON.stringify({
-        format: cooked
-          ? appliance
-          : returns
-            ? resumed
-            : ventilation
-              ? windowed
-              : seasonal
-                ? sunlight
-                : sky !== 'clear'
-                  ? outside
-                  : extended
-                    ? climate
-                    : original,
+        format: dust
+          ? particles
+          : cooked
+            ? appliance
+            : returns
+              ? resumed
+              : ventilation
+                ? windowed
+                : seasonal
+                  ? sunlight
+                  : sky !== 'clear'
+                    ? outside
+                    : extended
+                      ? climate
+                      : original,
         person,
         start,
         entry,
@@ -69,6 +74,7 @@
         temperature,
         ...(extended ? { humidity: day.humidity, air: day.air } : {}),
         ...(ventilation ? { opening: day.opening, maxAch: day.maxAch } : {}),
+        ...(dust ? { ambient: day.ambient, cadr: day.cadr } : {}),
         lights,
         ...(seasonal || sky !== 'clear' ? { sky } : {}),
         ...(seasonal ? { sun: { date: sun.date, facing: sun.facing } } : {}),
@@ -82,8 +88,9 @@
       check(typeof raw === 'string' && raw.length <= limit && new TextEncoder().encode(raw).length <= limit);
       const data = JSON.parse(raw);
       check(
-        [original, climate, outside, sunlight, windowed, resumed, appliance].includes(data?.format) &&
-          ['auto', 'on', 'off'].includes(data.lights),
+        [original, climate, outside, sunlight, windowed, resumed, appliance, particles].includes(
+          data?.format,
+        ) && ['auto', 'on', 'off'].includes(data.lights),
       );
       const { p, yaw, pitch, heading, phase, follow, plan } = data.player;
       check(Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) && S.HomeMap.free(p));

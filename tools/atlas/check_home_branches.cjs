@@ -5,7 +5,7 @@
 const path = require('node:path');
 const assert = require('node:assert/strict');
 for (const part of [
-  'food_data foods dynamics session prompt home_map home_sun home_day home_air home_hob home_tray',
+  'food_data foods dynamics session prompt home_map home_sun home_outdoor home_day home_air home_particles home_hob home_tray',
   'response response_language home_intent home_response home_command home_compare home_living home_tasks',
   'breath_data pedal_data pedal_model lung_model home_player home_footsteps home_mesh home_hob_render',
   'home_pedal home_serving home_cup home_dishes home_wash home_breath home_clip home_journey home_reach',

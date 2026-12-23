@@ -1,0 +1,180 @@
+/* Compare air exchange under two window positions at the same minute.
+ * All controls are drafts until their enclosing form is accepted.
+ */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    H = S.HomeDay,
+    B = S.HomeParticles;
+  const mass = (v) => v.toFixed(2) + ' µg';
+  const level = (v) => v.toFixed(1) + ' µg/m³';
+  const air = (v) => v + ' m³/h';
+  const source = (day, t) =>
+    typeof day.ambient === 'number' ? level(day.ambient) : t('서울 ', 'Seoul ') + day.ambient;
+  function controls(day, t, standalone) {
+    const selected = typeof day.ambient === 'string' ? day.ambient : '';
+    const outdoor = selected ? H.defaultOutdoor : day.ambient;
+    return `<details id="hm-pm" ${standalone && H.hasParticles(day) ? 'open' : ''}>
+     <summary>${t('초미세먼지 · PM₂.₅', 'Fine particles · PM₂.₅')}<b id="hm-pm-now"></b></summary>
+     <div class="hm-pm-fields">
+       <label for="hm-pm-trace">${t('실외 농도', 'Outdoor level')}</label>
+       <select id="hm-pm-trace">
+        <option value="">${t('직접 설정', 'Set a constant')}</option>
+        <optgroup label="${t('서울 관측 · 시작일', 'Seoul observations · start date')}">
+        ${Object.keys(S.HomeOutdoor)
+          .map(
+            (d) =>
+              `<option value="${d}" ${selected === d ? 'selected' : ''}>${t('서울', 'Seoul')} ${d}</option>`,
+          )
+          .join('')}
+        </optgroup>
+       </select>
+     </div>
+     <div id="hm-pm-constant">
+       <div class="hm-air-row"><label for="hm-ambient">${t('실외 PM₂.₅', 'Outdoor PM₂.₅')}</label><output id="hm-pm-level" for="hm-ambient"></output></div>
+       <input id="hm-ambient" type="range" min="0" max="500" step="1" value="${outdoor}">
+     </div>
+     <div id="hm-pm-record"></div>
+     <div class="hm-air-row"><label for="hm-cadr">${t('청정 공기 공급률', 'Clean air delivery rate')}</label><output id="hm-pm-cadr" for="hm-cadr"></output></div>
+     <input type="range" id="hm-cadr" min="0" max="600" step="1" value="${day.cadr}">
+     <div class="hm-air-choice">
+       ${[0, 150, 300].map((v) => `<button type="button" data-hm="filter-preset" data-cadr="${v}">${v ? air(v) : t('끄기', 'Off')}</button>`).join('')}
+     </div>
+     <div id="hm-pm-projection"></div>
+     <details class="hm-pm-about">
+       <summary>${t('실외 자료와 계산 가정', 'Sources and assumptions')}</summary>
+       <p>${t(
+         '창과 틈으로 들어온 초미세먼지만 추적합니다. 필터는 입자를 걸러도 CO₂를 제거하지 않습니다. 조리, 실내 발생원, 방별 차이와 폐 침착은 계산에서 뺐습니다.',
+         'We track particles entering from outdoors. The filter removes particles and leaves CO₂ unchanged. We omit cooking emissions, other indoor sources, room differences and lung deposition.',
+       )}</p>
+       <p>${t(
+         '집에 들어올 때 8.87 µg/m³로 시작합니다. 건물 틈 통과율 84%, 열린 창 100%, 시간당 표면 손실 계수 0.21과 일정한 필터 유량을 가정합니다.',
+         'Start at 8.87 µg/m³. Assume 84% penetration through gaps, 100% through the open sash, surface loss of 0.21 per hour and steady filtration.',
+       )}</p>
+       <p>${t(
+         '서울 25개 구 중 매시간 20개 구 이상이 관측된 연속 이틀을 골랐습니다. 선택한 날짜의 자료를 집 시계에 맞춰 재생합니다. 햇빛 날짜와 별개이며 실시간 예보는 제공하지 않습니다.',
+         'Seoul traces cover two complete days with at least 20 of 25 districts per hour. We replay a recorded sequence by the home clock, independently of the solar date. No live forecast.',
+       )}</p>
+       <p>${t('Kim 외 (2026) 서울 관측값을 선별해 시간별 평균을 다시 계산했습니다.', 'Filtered and averaged from Seoul observations by Kim et al. (2026).')}
+       Mendeley Data v2 · DOI 10.17632/3nh4pb398r.2 · CC BY 4.0 (creativecommons.org/licenses/by/4.0/).</p>
+     </details>
+    </details>`;
+  }
+  function trace(day, t, now) {
+    // The staircase follows the exact intervals used by the solver, including
+    // the first partial hour and a possible change of date.
+    const start = day.start + day.at,
+      end = day.start + 1440;
+    const stamps = [start];
+    for (let m = start + 60 - (start % 60); m < end; m += 60) stamps.push(m);
+    const levels = stamps.map((m) => B.boundary(day.ambient, m).outdoor);
+    const high = Math.max(...levels, 1);
+    const x = (m) => 8 + (280 * (m - start)) / Math.max(1, end - start);
+    const steps = levels
+      .map((v, i) => 'V' + (47 - (38 * v) / high).toFixed(1) + 'H' + x(stamps[i + 1] ?? end).toFixed(1))
+      .join('');
+    return `<div class="hm-air-row"><span>${now.date} · ${t(now.stations + '개 구', now.stations + ' districts')}</span><b>${level(now.outdoor)}</b></div>
+   ${
+     start < end
+       ? `<svg viewBox="0 0 296 65" aria-hidden="true">
+      <path d="M8 47${steps}V47Z" stroke="none" fill="#ffc58922"/>
+      <path d="M8 47${steps}" fill="none" stroke="#ffbe73" stroke-width="1.7"/>
+      <g fill="#c4d6df" font-size="11.6">
+         <text x="6" y="62">${S.WorldView.clock(start)}</text>
+         <text x="290" y="62" text-anchor="end">${S.WorldView.clock(end)} +1</text>
+      </g>
+   </svg>`
+       : ''
+   }
+   <small>${t('과거 관측 · 남은 시간 최고 ', 'Archive · remaining peak ')}${level(Math.max(...levels))}</small>`;
+  }
+  function projection(day, room, t, gas) {
+    const R = S.HomeAirView;
+    const { ref } = gas;
+    const selected = B.project(day, room);
+    const other = B.project(day, { ...room, opening: ref });
+    const n = selected.length - 1;
+    if (!n) return `<p>${t('하루가 끝났습니다.', 'End of this day.')}</p>`;
+    const first = selected[0],
+      last = selected.at(-1),
+      alt = other.at(-1);
+    const values = (a) => a.map((v) => v.indoor);
+    return `<div class="hm-air-row"><span>${t('실내 PM₂.₅', 'Indoor PM₂.₅')}</span>
+     <b>${t(n + '분 쉬면', 'After ' + n + ' min at rest')}</b></div>
+     ${R.plot(values(selected), values(other), 1)}
+     <table class="hm-pm-summary">
+       <thead><tr><th scope="col">${t('거실 창', 'Window')}</th><th scope="col">${R.pct(room.opening, t)}</th><th scope="col">${R.pct(ref, t)}</th></tr></thead>
+       <tbody>
+       <tr><th scope="row">PM₂.₅<small>µg/m³</small></th><td id="hm-pm-later">${last.indoor.toFixed(1)}</td><td id="hm-pm-other">${alt.indoor.toFixed(1)}</td></tr>
+       <tr><th scope="row">${t('들숨', 'Inhaled')}<small>µg</small></th><td>${(last.inspired - first.inspired).toFixed(2)}</td><td>${(alt.inspired - first.inspired).toFixed(2)}</td></tr>
+       <tr><th scope="row">CO₂<small>ppm</small></th><td>${Math.round(gas.selected.at(-1))}</td><td>${Math.round(gas.other.at(-1))}</td></tr>
+       </tbody>
+     </table>
+     <div class="hm-air-row hm-pm-trap"><span>${t('그동안 필터에서 제거', 'Captured by filter')}</span><b id="hm-pm-filtered">${mass(last.filtered - first.filtered)}</b></div>
+     <p>${t('입장에서 지금까지의 양은 활동 기록에서 볼 수 있습니다. 폐에 남는 양은 알 수 없습니다.', 'See the log for total mass breathed in. Lung retention is unknown.')}</p>`;
+  }
+  function update($, day, room, t, gas) {
+    const now = B.read(day, day.at, room);
+    $('pm-now').textContent = level(now.indoor);
+    const series = typeof room.ambient === 'string';
+    $('pm-constant').hidden = series;
+    $('pm-record').hidden = !series;
+    $('pm-record').innerHTML = series ? trace(room, t, now) : '';
+    $('pm-level').textContent = level(now.outdoor);
+    $('ambient').setAttribute('aria-valuetext', level(now.outdoor));
+    $('pm-cadr').textContent = air(room.cadr);
+    $('cadr').setAttribute('aria-valuetext', air(room.cadr));
+    for (const b of $('pm').querySelectorAll('[data-cadr]'))
+      b.setAttribute('aria-pressed', String(+b.dataset.cadr === room.cadr));
+    $('pm-projection').innerHTML = projection(day, room, t, gas);
+  }
+  function stats(day, t) {
+    const row = B.read(day);
+    const visits = day.log
+      .map((v) => ({
+        at: v.at,
+        end: v.end,
+        id: v.id,
+        carried: B.read(day, v.end).inspired - B.read(day, v.at).inspired,
+      }))
+      .sort((a, b) => b.carried - a.carried);
+    const top = visits.slice(0, 5);
+    return `<details class="hm-pm-history" ${H.hasParticles(day) ? 'open' : ''}>
+    <summary>${t('실외 유래 PM₂.₅', 'PM₂.₅ from outdoors')} · <b>${mass(row.inspired)}</b></summary>
+    <div class="hm-pm-history-grid">
+    ${[
+      [t('실외', 'Outside'), level(row.outdoor)],
+      [t('실내', 'Room'), level(row.indoor)],
+      [t('한 번 들이쉴 때', 'Per breath'), row.perBreath.toFixed(2) + ' ng'],
+      [t('필터로 제거', 'Filtered'), mass(row.filtered)],
+    ]
+      .map(([k, v]) => `<div class="hm-pm-read"><small>${k}</small><strong>${v}</strong></div>`)
+      .join('')}
+    </div>
+    <p>${t('입장 후 들이마신 공기에 실린 추정량입니다. 폐에 남은 양은 알 수 없습니다.', 'Estimated mass in air breathed since entry. Lung retention is unknown.')}</p>
+    ${
+      top.length
+        ? `<h5>${t('들이마신 양이 많은 활동', 'Largest contributions')}</h5>
+     ${top
+       .map(
+         (v) => `<div class="hm-pm-visit">
+        <time>${S.WorldView.clock(day.start + v.at)}</time>
+        <span>${v.id === 'wait' ? t('대기', 'Wait') : v.id === 'walk' ? t('걷기', 'Walk') : S.HomeView.place(v.id, t)}
+        · ${v.end - v.at}${t('분', ' min')}</span>
+        <b>${mass(v.carried)}</b>
+        <i style="width:${((100 * v.carried) / Math.max(0.000001, top[0].carried)).toFixed(2)}%"></i>
+     </div>`,
+       )
+       .join('')}`
+        : ''
+    }
+    </details>`;
+  }
+  function effect(day, next, t) {
+    const start = B.read(day),
+      end = B.read(next);
+    return `<div class="hm-pm-impact"><span>${t('활동 중 들이마실 실외 유래 PM₂.₅', 'Outdoor PM₂.₅ breathed during activity')}</span>
+     <b>${mass(end.inspired - start.inspired)}</b></div>`;
+  }
+  S.HomeParticleView = Object.freeze({ controls, update, stats, effect, level, air, source });
+})(globalThis);

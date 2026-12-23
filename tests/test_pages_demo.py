@@ -10316,6 +10316,95 @@ def test_home_window_preview_and_ventilation_follow_accepted_minutes(staged_page
     assert state()[-1] == pytest.approx(projected, abs=0.501)
 
 
+def test_home_particle_contrast_checkpoint_and_breathing_mass_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 600})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, network = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", lambda r: network.append(r.url) if r.url.startswith("http") else None)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def submit(prompt):
+        page.fill("#hm-input", prompt)
+        page.press("#hm-input", "Enter")
+
+    def download(key):
+        with page.expect_download() as pending:
+            press(key)
+        return pending.value.path().read_bytes()
+
+    def reading(key):
+        return float(page.inner_text("#hm-" + key).split()[0])
+
+    press("time")
+    baseline = download("checkpoint")
+    press("back")
+    submit("초미세먼지")
+    page.wait_for_selector("#hm-pm[open]")
+    page.fill("#hm-ambient", "60")
+    page.click('#hm-settings button[data-open="100"]')
+    assert reading("air-later") < reading("air-other")
+    wide = reading("pm-later")
+    assert wide > reading("pm-other")
+    page.click('#hm-pm button[data-cadr="300"]')
+    assert reading("pm-later") < wide and reading("pm-filtered") > 0
+    page.select_option("#hm-pm-trace", "2021-12-07")
+    assert page.locator("#hm-pm-constant").is_hidden()
+    assert "25" in page.inner_text("#hm-pm-record")
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth")
+    assert download("checkpoint") == baseline
+    page.click("#hm-settings button[type=submit]")
+    page.wait_for_selector('#hm-root[data-cadr="300"][data-opening="100"]')
+    press("undo")
+    page.wait_for_selector('#hm-root[data-cadr="0"][data-opening="0"]')
+    press("time")
+    assert download("checkpoint") == baseline
+    press("back")
+
+    submit("서울 초미세먼지 2021-12-07, 공기청정기 300, 창문 열고 실내 자전거 100W 30분 타기")
+    page.wait_for_selector("#hm-sheet [data-hm=run]")
+    assert "2021-12-07" in page.inner_text("#hm-room-preview")
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth")
+    press("run")
+    done = '#hm-root[data-minute="30"][data-busy=false][data-opening="100"]'
+    page.wait_for_selector(done)
+    press("journal")
+    rows = list(csv.DictReader(io.StringIO(download("save").decode("utf-8-sig"))))
+    assert len(rows) == 31
+    last = rows[-1]
+    assert last["pm25_trace_date"] == "2021-12-07"
+    assert last["pm25_station_count"] == "25"
+    assert last["clean_air_m3_h"] == "300"
+    assert float(last["pm25_outdoor_ug_m3"]) == 32.64
+    assert float(last["outdoor_origin_pm25_room_ug_m3"]) == pytest.approx(19.155207)
+    assert float(last["outdoor_origin_pm25_inspired_ug"]) == pytest.approx(18.908566)
+    assert "18.91" in page.inner_text(".hm-pm-history")
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth")
+    saved = download("checkpoint")
+    assert json.loads(saved)["format"] == "hwm.home/8"
+    press("back")
+    press("time")
+    page.set_input_files(
+        "#hm-file", {"name":"day.hwm-home.json","mimeType":"application/json","buffer":saved}
+    )
+    page.wait_for_selector("[data-hm=resume]")
+    press("resume")
+    page.wait_for_selector(done)
+    press("journal")
+    assert saved == download("checkpoint")
+    assert rows == list(csv.DictReader(io.StringIO(download("save").decode("utf-8-sig"))))
+    assert not errors and not network
+
+
 def test_home_air_condition_replays_the_preview_and_adjusts_the_window(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():
@@ -11883,14 +11972,17 @@ def test_home_can_change_course_at_a_half_meal_and_apply_only_the_reviewed_choic
         assert " mg · " in sample.get_attribute("aria-label")
         assert " mg/dL" in sample.inner_text()
         assert "% w/v" in sample.inner_text()
-    assert page.locator("#hm-branch-metric option").count() == 28
+    assert page.locator("#hm-branch-metric option").count() == 30
+    for metric in ("roomPM", "inspiredPM"):
+        page.select_option("#hm-branch-metric", metric)
+        assert "µg" in page.inner_text("#hm-branch-unit")
     assert page.inner_text("#hm-branch-time") == "08:51"
     branch("A")
     assert box.get_attribute("data-side") == "A"
     assert page.inner_text("#hm-branch-time") == "08:51"
     box.locator("summary").click()
     page.wait_for_selector("#hm-branch-values[open] tbody")
-    assert box.locator("tbody tr").count() == 28
+    assert box.locator("tbody tr").count() == 30
     assert box.evaluate("e=>e.clientWidth>=e.scrollWidth")
     branch("signal-glucoseLoss")
     assert page.input_value("#hm-branch-metric") == "glucoseLoss"

@@ -49,6 +49,7 @@
         'used_table_plates',
         'dishwashing_left_min',
         ...(hob ? S.HomeHob.columns : []),
+        ...S.HomeParticles.columns,
       ].join(','),
     ];
     for (let t = 0; t <= day.at; t++) {
@@ -79,6 +80,7 @@
           load.count,
           load.minutes,
           ...(hob ? S.HomeHob.fields(day, t, e) : []),
+          ...S.HomeParticles.fields(day, t, e),
         ].join(','),
       );
     }
@@ -265,6 +267,14 @@
           '창은 0~100%까지 1% 단위로 열 수 있습니다.',
           'Use a whole percentage from 0 to 100 for the window.',
         ),
+        homeDust: t(
+          '실외 초미세먼지는 0~500 사이 정수로 적으세요. 서울 자료는 “서울 초미세먼지 2021-12-07”처럼 지정합니다. “초미세먼지”로 가능한 날짜를 볼 수 있습니다.',
+          'Use a whole outdoor PM2.5 level from 0 to 500, or try “Seoul PM2.5 2021-12-07”. Enter “PM2.5” to see available dates.',
+        ),
+        homeCadr: t(
+          '청정 공기 공급률은 0~600 m³/h 사이 정수로 적으세요.',
+          'Use a whole clean air delivery rate from 0 to 600 m³/h.',
+        ),
         roomSyntax: t(
           '시각과 환경을 먼저 적고 행동을 이어 쓰세요. 예) 저녁 8시, 실내 25도, 조명 켜고 커피 한 잔',
           'Put settings first. Try “8 pm, 25°C, lights on, drink coffee”.',
@@ -384,6 +394,7 @@
       $('clock').textContent = l.at(d.start, d.at);
       $('deg').textContent = d.temperature + '°C';
       const gas = S.HomeAir.read(d);
+      const dust = S.HomeParticles.read(d);
       $('gas').textContent = 'CO₂ ' + airPanel.ppm(gas.ppm);
       Object.assign(scope.dataset, {
         minute: String(day.at),
@@ -396,6 +407,10 @@
         facing: String(sun.facing),
         opening: String(d.opening),
         ppm: gas.ppm.toFixed(3),
+        pm: dust.indoor.toFixed(4),
+        outdoor: String(dust.outdoor),
+        cadr: String(d.cadr),
+        inspired: dust.inspired.toFixed(6),
         ach: gas.ach.toFixed(3),
         humidity: String(d.humidity),
         air: String(d.air),
@@ -1040,6 +1055,8 @@
             B.balance(H.cooling(day, v), t, foot, !!day.person.thermalSweat),
           );
         }
+        if (v.kind === 'ergometer' || H.hasParticles(day))
+          $('preview').insertAdjacentHTML('beforeend', S.HomeParticleView.effect(day, next, t));
         if (S.HomeResponse.canStop(v)) {
           const name =
             selected === 'fridge' && v.kind === 'meal'
@@ -1167,6 +1184,8 @@
         next.temperature === day.temperature &&
         next.opening === day.opening &&
         next.maxAch === day.maxAch &&
+        next.ambient === day.ambient &&
+        next.cadr === day.cadr &&
         next.air === day.air &&
         next.humidity === day.humidity &&
         next.person.thermalSweat === day.person.thermalSweat &&
@@ -1530,6 +1549,12 @@
         if (result.menu) {
           $('input').value = '';
           menu('time');
+          if (result.menu === 'particles') {
+            $('window-panel').open = true;
+            $('pm').open = true;
+            $('pm-trace').focus({ preventScroll: true });
+            $('pm').querySelector('summary').scrollIntoView({ block: 'start' });
+          }
           if (result.menu === 'window') {
             $('window-panel').open = true;
             $('opening').focus();
@@ -1740,11 +1765,16 @@
             $('opening').dispatchEvent(new Event('input', { bubbles: true }));
             return;
           }
+          if (k === 'filter-preset') {
+            $('cadr').value = b.dataset.cadr;
+            $('cadr').dispatchEvent(new Event('input', { bubbles: true }));
+            return;
+          }
           if (k === 'vent-watch') {
             const room = airPanel.read($, day);
             const condition = S.HomeResponse.ventPlan(day, room);
             const setup =
-              room.maxAch !== day.maxAch
+              room.maxAch !== day.maxAch || room.ambient !== day.ambient || room.cadr !== day.cadr
                 ? { day: condition.context.day, lights, sky, minutes: 0, rebased: false }
                 : null;
             return reviewCondition({ condition, setup });

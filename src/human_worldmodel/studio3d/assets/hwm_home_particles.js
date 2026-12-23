@@ -1,0 +1,146 @@
+/* Outdoor-origin PM2.5, µg/m³. One well-mixed box shares the actual
+ * window history with CO2. The respiratory integral is an exposure proxy.
+ * No removal by the body, regional deposition, uptake or disease model.
+ * Assumptions and independent data checks in tools/evidence/ROOM_AIR.md.
+ */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    A = S.HomeAir;
+  // Breen et al. (2019), eqs. 5–6. The fixed background flow enters
+  // through the building envelope. Added sash air enters unattenuated.
+  const penetration = 0.84,
+    surface = 0.21,
+    volume = A.volume;
+  const initial = (S.HomeDay.defaultOutdoor * penetration * A.background) / (A.background + surface);
+  function boundary(ambient, minute) {
+    if (typeof ambient === 'number') return { outdoor: ambient, stations: null, date: null };
+    const hour = Math.floor(minute / 60);
+    const series = S.HomeOutdoor[ambient];
+    if (!series || hour < 0 || hour >= 48) throw new RangeError('homeDust');
+    const date = hour < 24 ? ambient : new Date(Date.parse(ambient) + 86400000).toISOString().slice(0, 10);
+    return { outdoor: series.levels[hour], stations: series.stations[hour], date };
+  }
+  function rates(room) {
+    const exchange = A.exchange(room);
+    const supply = A.background * penetration + (exchange - A.background);
+    const removal = exchange + surface + room.cadr / volume;
+    // Time in minutes. These two moments integrate exp(-kt) and
+    // t*exp(-kt) over [0,1]. The apartment has k >= .71 / 60.
+    const k = removal / 60;
+    const decayed = -Math.expm1(-k);
+    const retained = 1 - decayed;
+    const mean = decayed / k;
+    const moment = (mean - retained) / k;
+    return { exchange, supply, removal, decayed, mean, moment, clean: room.cadr / 60 };
+  }
+  function step(r, indoor, outdoor, ventilation, next) {
+    const equilibrium = (outdoor * r.supply) / r.removal;
+    const average = equilibrium + (indoor - equilibrium) * r.mean;
+    const weighted = equilibrium * 0.5 + (indoor - equilibrium) * r.moment;
+    // Linearly interpolate L/min between body samples, then convert L to m³.
+    const inspired = (ventilation * (average - weighted) + next * weighted) / 1000;
+    return {
+      indoor: indoor + (equilibrium - indoor) * r.decayed,
+      inspired,
+      average,
+      incoming: (r.supply * volume * outdoor) / 60,
+      outgoing: (r.exchange * volume * average) / 60,
+      surfaces: (surface * volume * average) / 60,
+      filtered: r.clean * average,
+    };
+  }
+  // The day object may change its controls without advancing time.
+  // Only completed, immutable visits contribute to this history.
+  const histories = new WeakMap();
+  function history(day) {
+    if (histories.has(day.run)) return histories.get(day.run);
+    const values = [];
+    let state = { indoor: initial, inspired: 0, filtered: 0 };
+    values[day.entry.at] = state;
+    for (const row of day.log) {
+      const r = rates(row);
+      const ventilation = day.run.data.ventilation;
+      for (let at = row.at; at < row.end; at++) {
+        const { outdoor } = boundary(row.ambient, day.start + at);
+        const one = step(r, state.indoor, outdoor, ventilation[at], ventilation[at + 1]);
+        state = {
+          indoor: one.indoor,
+          inspired: state.inspired + one.inspired,
+          filtered: state.filtered + one.filtered,
+        };
+        values[at + 1] = state;
+      }
+    }
+    histories.set(day.run, values);
+    return values;
+  }
+  function read(day, at = day.at, room = null) {
+    if (!Number.isInteger(at) || at < day.entry.at || at > day.at) return null;
+    room ??= at === day.at ? day : day.log.find((row) => row.at <= at && at < row.end);
+    const state = history(day)[at];
+    const { ventilation, tidal } = day.run.data;
+    return {
+      ...state,
+      ...boundary(room.ambient, day.start + at),
+      cadr: room.cadr,
+      perBreath: (state.indoor * tidal[at]) / 1000, // ng for one tidal breath in mL
+      rate: (state.indoor * ventilation[at]) / 1000,
+    }; // µg/min at the boundary
+  }
+  function project(day, room = day, minutes = 30) {
+    const n = Math.min(minutes, day.run.n - day.at);
+    const r = rates(room);
+    const ventilation = day.run.data.ventilation;
+    const values = [read(day, day.at, room)];
+    for (let t = day.at; t < day.at + n; t++) {
+      const last = values.at(-1);
+      const one = step(r, last.indoor, last.outdoor, ventilation[t], ventilation[t + 1]);
+      values.push({
+        ...boundary(room.ambient, day.start + t + 1),
+        indoor: one.indoor,
+        inspired: last.inspired + one.inspired,
+        filtered: last.filtered + one.filtered,
+      });
+    }
+    return values;
+  }
+  const columns = [
+    'pm25_outdoor_ug_m3',
+    'pm25_trace_date',
+    'pm25_station_count',
+    'clean_air_m3_h',
+    'outdoor_origin_pm25_room_ug_m3',
+    'outdoor_origin_pm25_inspired_ug',
+    'outdoor_origin_pm25_filtered_ug',
+    'outdoor_origin_pm25_ng_breath',
+    'outdoor_origin_pm25_ug_min',
+  ];
+  function fields(day, t, row) {
+    const v = read(day, t, row);
+    if (!v) return columns.map(() => '');
+    return [
+      v.outdoor.toFixed(2),
+      v.date ?? '',
+      v.stations ?? '',
+      v.cadr,
+      v.indoor.toFixed(6),
+      v.inspired.toFixed(6),
+      v.filtered.toFixed(5),
+      v.perBreath.toFixed(6),
+      v.rate.toFixed(8),
+    ];
+  }
+  S.HomeParticles = Object.freeze({
+    penetration,
+    surface,
+    initial,
+    boundary,
+    rates,
+    step,
+    read,
+    project,
+    columns,
+    fields,
+  });
+})(globalThis);
