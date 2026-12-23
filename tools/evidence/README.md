@@ -85,7 +85,7 @@ scenarios and the minute-by-minute physiology.
 
 ## Post-meal glucose
 
-[Daytime meal audit](DAYTIME.md) compares glucose and insulin contrasts after the same meal at different times. It also follows the changes in an out-of-range simulation through to a urine sample.
+[Daytime meal audit](DAYTIME.md) compares glucose and insulin contrasts after the same meal at different times. It also follows the changes in an out-of-range simulation through to a urine sample. The [response shape check](DAYTIME_SHAPE.md) derives a bound for the continuous equations and another for the discrete browser solver.
 
 [Learning and transfer](MEAL_LEARNING.md) compares fixed equations, ridge residuals and two fitted coefficients, with separate results for a later sensor update. It uses a four-horizon protocol and a held-out external study.
 
