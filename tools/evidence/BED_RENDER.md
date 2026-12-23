@@ -45,6 +45,8 @@ Let P and N be the positive and negative areas between the CDFs, both taken as p
 
 Averaging the decomposition after computing it per bout gives 426.07 = 288.69 + 137.38 ms for the old trunk and 315.67 = 288.48 + 27.19 ms for the new one. A timing test that measured only the centroid gap would miss almost the whole change. Neither measure ranks how natural the motion looks to a viewer. The duration-sensitive result still depends on annotated onset. The waist sensor and virtual trunk have different attachments. Normalization discards the amount, axis and sign of rotation and the experiment cannot measure limb anatomy, balance, muscle loads or the quality of getting in and out of a bed.
 
+[Onset sensitivity](BED_ALIGNMENT.md) varies the two proposals’ shared start without altering the observed samples. At all offsets within 250 ms the revised trunk retains lower mean W₁, even when a different offset can be chosen for every movement.
+
 ## Reproduce
 
 Use the [UCI 341 download, authors and licence](BED.md) with Python 3.11+, NumPy and Node 20+. The program checks the original ZIP and the frozen training asset before scoring. Omit `--check` to regenerate [the aggregate results and 101-knot samples for plotting](bed_render_results.json).

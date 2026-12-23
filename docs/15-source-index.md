@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 436건 · 논문 334건 · 데이터셋 69건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
+전체 439건 · 논문 337건 · 데이터셋 69건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -496,7 +496,10 @@
 | 2026 · 배경 | Buraschi · [IMU-Based Analysis of Postural Transitions: A Systematic Review.](https://doi.org/10.3390/s26216808) · Sensors (Basel) · [PMID 43029606](https://pubmed.ncbi.nlm.nih.gov/43029606/) · [PMC13765966](https://pmc.ncbi.nlm.nih.gov/articles/PMC13765966/) · `10.3390/s26216808` | 자세 변화의 측정 지표와 구간을 나누는 방법의 차이를 다룬 문헌 고찰입니다. |
 | 2025 · 계수 설정 | Chalabi · [COMFI](https://doi.org/10.5281/zenodo.18163808) · Zenodo · `10.5281/zenodo.18163808` · [원 논문](https://doi.org/10.1177/02783649261468361) | 18명의 광학 관절 중심으로 앉기와 일어서기의 궤적과 0.25초 뒤 골반 높이 변화를 학습했습니다. |
 | 2015 · 계수 설정 | Reyes-Ortiz · [Smartphone-Based Recognition of Human Activities and Postural Transitions](https://doi.org/10.24432/c54g7m) · UCI Machine Learning Repository · `10.24432/c54g7m` | 허리 자이로스코프의 각속도 크기를 누적해 앉은 자세와 누운 자세 사이의 움직임을 두 방향으로 모형화하고 별도 9명에서 비교했다. |
+| 2009 · 계산 근거 | Huynh · [Metrics for 3D Rotations: Comparison and Analysis](https://doi.org/10.1007/s10851-009-0161-2) · Journal of Mathematical Imaging and Vision · `10.1007/s10851-009-0161-2` | 3차원 회전 사이의 거리 척도를 비교한다. 캐릭터 몸통은 연속한 자세 사이 상대 회전각을 누적한다. |
 | 1990 · 배경 | Schenkman · [Whole-body movements during rising to standing from sitting.](https://doi.org/10.1093/ptj/70.10.638) · Phys Ther · [PMID 2217543](https://pubmed.ncbi.nlm.nih.gov/2217543/) · `10.1093/ptj/70.10.638` | 일어서기 네 단계와 영상에서 정한 높이 구간을 구분합니다. |
+| 1985 · 배경 | Flash · [The coordination of arm movements: an experimentally confirmed mathematical model](https://doi.org/10.1523/jneurosci.05-07-01688.1985) · The Journal of Neuroscience · `10.1523/jneurosci.05-07-01688.1985` | 팔 움직임에 관한 최소 저크 모형이다. 몸통의 회전 시점을 비교할 때 같은 모양의 5차 다항식을 기준으로 썼다. |
+| 1974 · 계산 근거 | Vallender · [Calculation of the Wasserstein Distance Between Probability Distributions on the Line](https://doi.org/10.1137/1118101) · Theory of Probability & Its Applications · `10.1137/1118101` | 침대 동작에서 두 회전 시점 분포의 1차 바서슈타인 거리를 누적분포 사이의 면적으로 계산한다. |
 
 ### 팔과 손목 · Arm and wrist
 

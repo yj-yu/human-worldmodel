@@ -1,0 +1,30 @@
+{
+  "typical": {
+    "by_bout": {
+      "below_ms": 380,
+      "above_ms": 381,
+      "below_upper_ms": -0.1050952,
+      "above_lower_ms": 0.09419379
+    },
+    "one_shift": {
+      "below_ms": 521,
+      "above_ms": 522,
+      "below_upper_ms": -0.03100659,
+      "above_lower_ms": 0.0262913
+    }
+  },
+  "known": {
+    "by_bout": {
+      "below_ms": 445,
+      "above_ms": 446,
+      "below_upper_ms": -0.0956611,
+      "above_lower_ms": 0.06175431
+    },
+    "one_shift": {
+      "below_ms": 558,
+      "above_ms": 559,
+      "below_upper_ms": -0.07790016,
+      "above_lower_ms": 0.02812237
+    }
+  }
+}
