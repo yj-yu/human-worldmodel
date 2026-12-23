@@ -212,6 +212,11 @@ def fit(training: Triples, calibration: Triples, method: str) -> Model:
         if x.shape[1]
         else np.empty(0)
     )
+    return calibrate(calibration, method, beta)
+
+
+def calibrate(calibration: Triples, method: str, beta: np.ndarray) -> Model:
+    """Adjust the one multiplier without fitting the feature weights."""
     scale = np.exp(calibration.features(method) @ beta)
     k = math.ceil((1 - ALPHA) * (scale.size + 1))
     if k > scale.size:
@@ -250,7 +255,7 @@ def paired(
     }
 
 
-def overview(samples: Triples, models: list[Model]) -> tuple[dict, np.ndarray]:
+def evaluate_methods(samples: Triples, models: list[Model]) -> tuple[dict, dict]:
     results = {}
     losses = {}
     for model in models:
@@ -267,6 +272,11 @@ def overview(samples: Triples, models: list[Model]) -> tuple[dict, np.ndarray]:
             "below": int(misses_low),
             "above": int(misses_high),
         }
+    return results, losses
+
+
+def overview(samples: Triples, models: list[Model]) -> tuple[dict, np.ndarray]:
+    results, losses = evaluate_methods(samples, models)
     change = losses["spread"] - losses["history"]
     days, day_change, _ = by_group(samples.day, change)
     return {

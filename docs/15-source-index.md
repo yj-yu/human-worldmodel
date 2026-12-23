@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 417건 · 논문 321건 · 데이터셋 63건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
+전체 418건 · 논문 321건 · 데이터셋 64건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -432,6 +432,7 @@
 | 2026 · 배경 | Lim · [Minute-Level Dataset from a Naturally Ventilated Building for Benchmarking and Learning-Based Modeling.](https://doi.org/10.1038/s41597-026-07720-3) · Sci Data · [PMID 42373664](https://pubmed.ncbi.nlm.nih.gov/42373664/) · [PMC13680368](https://pmc.ncbi.nlm.nih.gov/articles/PMC13680368/) · `10.1038/s41597-026-07720-3` | HouseZero의 자연 환기 제어와 1분 간격 센서, 결측 처리 방식을 확인했다. |
 | 2025 · 원자료 | Shah · [Fine particulate matter (PM2.5) datasets for both Indoor and Outdoor environments at two South Texans residences.](https://doi.org/10.17632/yk2pz4hcb5.2) · Mendeley Data · `10.17632/yk2pz4hcb5.2` · [원 논문](https://doi.org/10.1016/j.dib.2025.111492) | 텍사스 두 집의 보정한 실내외 관측값이다. 첫 집 6월에 적합한 식을 두 집의 7월에 확인했다. |
 | 2025 · 배경 | Shah · [Dataset on indoor and outdoor PM2.5 concentrations at two residences using low-cost sensors in the Rio Grande Valley Region of South Texas.](https://doi.org/10.1016/j.dib.2025.111492) · Data Brief · [PMID 40226186](https://pubmed.ncbi.nlm.nih.gov/40226186/) · [PMC11993169](https://pmc.ncbi.nlm.nih.gov/articles/PMC11993169/) · `10.1016/j.dib.2025.111492` | 텍사스 두 집의 주방과 앞마당 센서, 자료 처리와 시간 범위를 설명한다. |
+| 2024 · 원자료 | 국립환경과학원 · [최종확정자료 다운로드 (2024)](https://www.airkorea.or.kr/web/last_amb_hour_data) · 에어코리아 | 서울 도시대기 25개 자치구의 2024년 시간별 PM2.5로 기존 예측 구간을 평가했다. 1월로 폭만 조정한 뒤 2~12월에 검증했다. 실내 노출 측정은 포함하지 않는다. |
 | 2022 · 배경 | Kim · [Efficient Energy Saving Scenarios for Indoor PM2.5 Management in an Apartment of South Korea.](https://doi.org/10.3390/toxics10100609) · Toxics · [PMID 36287889](https://pubmed.ncbi.nlm.nih.gov/36287889/) · [PMC9608909](https://pmc.ncbi.nlm.nih.gov/articles/PMC9608909/) · `10.3390/toxics10100609` | 한국 아파트의 입자 수지와 에너지 절감 조건을 살폈다. 이 집의 청정기 성능을 검증하는 자료는 아니다. |
 | 2021 · 계산 근거 | Barkjohn · [Development and Application of a United States wide correction for PM2.5 data collected with the PurpleAir sensor.](https://doi.org/10.5194/amt-14-4617-2021) · Atmos Meas Tech · [PMID 34504625](https://pubmed.ncbi.nlm.nih.gov/34504625/) · [PMC8422884](https://pmc.ncbi.nlm.nih.gov/articles/PMC8422884/) · `10.5194/amt-14-4617-2021` | 텍사스 자료에 이미 적용된 PurpleAir 센서 보정법이다. 보정된 열을 그대로 읽었다. |
 | 2019 · 계산 근거 | Breen · [Development of TracMyAir Smartphone Application for Modeling Exposures to Ambient PM2.5 and Ozone.](https://doi.org/10.3390/ijerph16183468) · Int J Environ Res Public Health · [PMID 31540404](https://pubmed.ncbi.nlm.nih.gov/31540404/) · [PMC6766031](https://pmc.ncbi.nlm.nih.gov/articles/PMC6766031/) · `10.3390/ijerph16183468` | 식 5와 6을 참고해 외기 침투와 실내 입자 제거를 구분했다. 개인별 흡입량에 맞춘 모형은 아니다. |

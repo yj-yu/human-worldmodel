@@ -114,6 +114,7 @@ ARXIV = re.compile(
     r"(?:arxiv\s*:\s*|arxiv\.org/(?:abs|pdf)/)(\d{4}\.\d{4,5})", re.IGNORECASE
 )
 SITES = {
+    "www.airkorea.or.kr",
     "www.cdc.gov",
     "wwwn.cdc.gov",
     "www.bls.gov",

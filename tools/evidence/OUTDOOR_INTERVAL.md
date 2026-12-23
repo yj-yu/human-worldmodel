@@ -2,7 +2,7 @@
 
 **The extra input did not clearly improve interval scores in the Seoul holdout.** The score improved in Beijing but the interval only contained 45.9% of the observed outcomes against a target of 80%. A better score in the second city still left the range far too narrow. The household controller continues to hold the current outdoor concentration fixed during each decision.
 
-[Protocol at a1d6e76](https://github.com/yj-yu/human-worldmodel/blob/a1d6e76/tools/evidence/OUTDOOR_INTERVAL_PROTOCOL.md) · [Machine-readable results](outdoor_interval_results.json) · [Implementation](outdoor_interval.py) · [Indoor experiments](ROOM_AIR.md)
+[Protocol at a1d6e76](https://github.com/yj-yu/human-worldmodel/blob/a1d6e76/tools/evidence/OUTDOOR_INTERVAL_PROTOCOL.md) · [Machine-readable results](outdoor_interval_results.json) · [Implementation](outdoor_interval.py) · [Later Seoul calendar](OUTDOOR_CALENDAR.md) · [Indoor experiments](ROOM_AIR.md)
 
 ## What was measured
 

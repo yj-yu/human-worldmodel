@@ -1,0 +1,759 @@
+{
+  "source": {
+    "page": "https://www.airkorea.or.kr/web/last_amb_hour_data",
+    "archive_sha256": "4520ac843ee80097fe0a9f6c1bcf1022f5fef86fb9a1651ecdc055c38b667f16",
+    "national_rows": 5819357,
+    "seoul_rows": 351360,
+    "seoul_urban_rows": 219600,
+    "hours": 8784,
+    "districts": 25,
+    "sites": 25,
+    "district_hours_multiple": 0,
+    "missing": 6025,
+    "invalid": 0,
+    "pm25_above_pm10_excluded": 460,
+    "hours_with_at_least_20_districts": 8770
+  },
+  "frozen_sha256": "a6f7c71f0646a1c0faf160ef9857b5a2d0849f9e8ca5f078f5391eeb7633a281",
+  "nominal": 0.8,
+  "full_year_original": {
+    "n": 8744,
+    "target_days": 366,
+    "mae": 1.407860247,
+    "original": {
+      "fixed": {
+        "score": 7.7715462031,
+        "width": 3.8868252516,
+        "coverage": 0.7798490393,
+        "below": 958,
+        "above": 967
+      },
+      "history": {
+        "score": 7.2058778053,
+        "width": 3.7124860988,
+        "coverage": 0.7647529735,
+        "below": 964,
+        "above": 1093
+      },
+      "spread": {
+        "score": 7.1859584485,
+        "width": 3.5940891995,
+        "coverage": 0.7527447392,
+        "below": 1002,
+        "above": 1160
+      }
+    }
+  },
+  "calibration": {
+    "n": 742,
+    "target_days": 31,
+    "multipliers": {
+      "fixed": 2.59,
+      "history": 1.120703025,
+      "spread": 1.2240191826
+    }
+  },
+  "evaluation": {
+    "n": 8000,
+    "target_days": 335,
+    "mae": 1.3775625,
+    "original": {
+      "fixed": {
+        "score": 7.5614275,
+        "width": 3.887065,
+        "coverage": 0.7845,
+        "below": 865,
+        "above": 859
+      },
+      "history": {
+        "score": 7.0274762982,
+        "width": 3.6827919396,
+        "coverage": 0.769,
+        "below": 870,
+        "above": 978
+      },
+      "spread": {
+        "score": 7.0014559841,
+        "width": 3.569672984,
+        "coverage": 0.758,
+        "below": 902,
+        "above": 1034
+      }
+    },
+    "january": {
+      "fixed": {
+        "score": 7.73697,
+        "width": 5.147645,
+        "coverage": 0.86625,
+        "below": 564,
+        "above": 506
+      },
+      "history": {
+        "score": 6.9532629727,
+        "width": 4.3931760367,
+        "coverage": 0.833,
+        "below": 660,
+        "above": 676
+      },
+      "spread": {
+        "score": 6.8931694621,
+        "width": 4.5970521799,
+        "coverage": 0.848875,
+        "below": 590,
+        "above": 619
+      }
+    }
+  },
+  "monthly": {
+    "2024-02": {
+      "n": 685,
+      "target_days": 29,
+      "mae": 1.8591970803,
+      "original": {
+        "fixed": {
+          "score": 11.6431094891,
+          "width": 3.857270073,
+          "coverage": 0.7109489051,
+          "below": 100,
+          "above": 98
+        },
+        "history": {
+          "score": 10.5753473162,
+          "width": 3.9512520633,
+          "coverage": 0.7153284672,
+          "below": 101,
+          "above": 94
+        },
+        "spread": {
+          "score": 10.4452802917,
+          "width": 3.9277352337,
+          "coverage": 0.7138686131,
+          "below": 97,
+          "above": 99
+        }
+      },
+      "january": {
+        "fixed": {
+          "score": 11.2846423358,
+          "width": 5.0881459854,
+          "coverage": 0.7839416058,
+          "below": 82,
+          "above": 66
+        },
+        "history": {
+          "score": 10.1642106572,
+          "width": 4.7087934654,
+          "coverage": 0.7664233577,
+          "below": 81,
+          "above": 79
+        },
+        "spread": {
+          "score": 9.8737432102,
+          "width": 5.0538590922,
+          "coverage": 0.7897810219,
+          "below": 73,
+          "above": 71
+        }
+      }
+    },
+    "2024-03": {
+      "n": 744,
+      "target_days": 31,
+      "mae": 1.9339516129,
+      "original": {
+        "fixed": {
+          "score": 11.2534139785,
+          "width": 3.8883602151,
+          "coverage": 0.6693548387,
+          "below": 130,
+          "above": 116
+        },
+        "history": {
+          "score": 10.3984740029,
+          "width": 4.0244700724,
+          "coverage": 0.6612903226,
+          "below": 128,
+          "above": 124
+        },
+        "spread": {
+          "score": 10.4355717602,
+          "width": 3.8877835132,
+          "coverage": 0.6518817204,
+          "below": 130,
+          "above": 129
+        }
+      },
+      "january": {
+        "fixed": {
+          "score": 10.7063709677,
+          "width": 5.1538172043,
+          "coverage": 0.7580645161,
+          "below": 95,
+          "above": 85
+        },
+        "history": {
+          "score": 9.8955767117,
+          "width": 4.8008470947,
+          "coverage": 0.7392473118,
+          "below": 95,
+          "above": 99
+        },
+        "spread": {
+          "score": 9.7367754401,
+          "width": 5.006709207,
+          "coverage": 0.7607526882,
+          "below": 86,
+          "above": 92
+        }
+      }
+    },
+    "2024-04": {
+      "n": 717,
+      "target_days": 30,
+      "mae": 1.6815202232,
+      "original": {
+        "fixed": {
+          "score": 8.9434449093,
+          "width": 3.8894700139,
+          "coverage": 0.6750348675,
+          "below": 109,
+          "above": 124
+        },
+        "history": {
+          "score": 8.4265246735,
+          "width": 3.9896307315,
+          "coverage": 0.6792189679,
+          "below": 102,
+          "above": 128
+        },
+        "spread": {
+          "score": 8.3576416327,
+          "width": 3.9113273232,
+          "coverage": 0.6680613668,
+          "below": 106,
+          "above": 132
+        }
+      },
+      "january": {
+        "fixed": {
+          "score": 8.5448953975,
+          "width": 5.1549372385,
+          "coverage": 0.8061366806,
+          "below": 63,
+          "above": 76
+        },
+        "history": {
+          "score": 8.065432242,
+          "width": 4.7597453311,
+          "coverage": 0.760111576,
+          "below": 82,
+          "above": 90
+        },
+        "spread": {
+          "score": 7.8510898041,
+          "width": 5.0375397134,
+          "coverage": 0.7838214784,
+          "below": 73,
+          "above": 82
+        }
+      }
+    },
+    "2024-05": {
+      "n": 741,
+      "target_days": 31,
+      "mae": 1.365560054,
+      "original": {
+        "fixed": {
+          "score": 7.2111605938,
+          "width": 3.8860593792,
+          "coverage": 0.7827260459,
+          "below": 84,
+          "above": 77
+        },
+        "history": {
+          "score": 6.8629007399,
+          "width": 3.6315922075,
+          "coverage": 0.7597840756,
+          "below": 83,
+          "above": 95
+        },
+        "spread": {
+          "score": 6.8098684567,
+          "width": 3.5283787107,
+          "coverage": 0.7516869096,
+          "below": 83,
+          "above": 101
+        }
+      },
+      "january": {
+        "fixed": {
+          "score": 7.3271794872,
+          "width": 5.1404048583,
+          "coverage": 0.8529014845,
+          "below": 60,
+          "above": 49
+        },
+        "history": {
+          "score": 6.7790754964,
+          "width": 4.3324845927,
+          "coverage": 0.8205128205,
+          "below": 70,
+          "above": 63
+        },
+        "spread": {
+          "score": 6.6841997898,
+          "width": 4.5438492414,
+          "coverage": 0.8421052632,
+          "below": 59,
+          "above": 58
+        }
+      }
+    },
+    "2024-06": {
+      "n": 720,
+      "target_days": 30,
+      "mae": 1.4769722222,
+      "original": {
+        "fixed": {
+          "score": 7.5133333333,
+          "width": 3.9,
+          "coverage": 0.7416666667,
+          "below": 99,
+          "above": 87
+        },
+        "history": {
+          "score": 7.1433119818,
+          "width": 3.803378421,
+          "coverage": 0.7361111111,
+          "below": 93,
+          "above": 97
+        },
+        "spread": {
+          "score": 7.1778112593,
+          "width": 3.6361886016,
+          "coverage": 0.7208333333,
+          "below": 97,
+          "above": 104
+        }
+      },
+      "january": {
+        "fixed": {
+          "score": 7.5169305556,
+          "width": 5.1792916667,
+          "coverage": 0.8444444444,
+          "below": 65,
+          "above": 47
+        },
+        "history": {
+          "score": 6.9903224998,
+          "width": 4.538795941,
+          "coverage": 0.8013888889,
+          "below": 80,
+          "above": 63
+        },
+        "spread": {
+          "score": 6.9142883208,
+          "width": 4.684439315,
+          "coverage": 0.8097222222,
+          "below": 74,
+          "above": 63
+        }
+      }
+    },
+    "2024-07": {
+      "n": 738,
+      "target_days": 31,
+      "mae": 1.2305284553,
+      "original": {
+        "fixed": {
+          "score": 6.1434823848,
+          "width": 3.8963279133,
+          "coverage": 0.8089430894,
+          "below": 68,
+          "above": 73
+        },
+        "history": {
+          "score": 5.9311188654,
+          "width": 3.4602588091,
+          "coverage": 0.7601626016,
+          "below": 78,
+          "above": 99
+        },
+        "spread": {
+          "score": 5.9556380859,
+          "width": 3.3447068709,
+          "coverage": 0.7371273713,
+          "below": 88,
+          "above": 106
+        }
+      },
+      "january": {
+        "fixed": {
+          "score": 6.571504065,
+          "width": 5.1629674797,
+          "coverage": 0.9051490515,
+          "below": 36,
+          "above": 34
+        },
+        "history": {
+          "score": 5.8922578343,
+          "width": 4.1286082806,
+          "coverage": 0.8333333333,
+          "below": 58,
+          "above": 65
+        },
+        "spread": {
+          "score": 5.9100639566,
+          "width": 4.3081143706,
+          "coverage": 0.8536585366,
+          "below": 50,
+          "above": 58
+        }
+      }
+    },
+    "2024-08": {
+      "n": 740,
+      "target_days": 31,
+      "mae": 1.1605405405,
+      "original": {
+        "fixed": {
+          "score": 6.1785135135,
+          "width": 3.9,
+          "coverage": 0.827027027,
+          "below": 69,
+          "above": 59
+        },
+        "history": {
+          "score": 5.857816951,
+          "width": 3.6506653026,
+          "coverage": 0.8148648649,
+          "below": 67,
+          "above": 70
+        },
+        "spread": {
+          "score": 5.7711699461,
+          "width": 3.5772632881,
+          "coverage": 0.8054054054,
+          "below": 70,
+          "above": 74
+        }
+      },
+      "january": {
+        "fixed": {
+          "score": 6.6444594595,
+          "width": 5.1791891892,
+          "coverage": 0.9054054054,
+          "below": 39,
+          "above": 31
+        },
+        "history": {
+          "score": 5.9758844188,
+          "width": 4.3565543638,
+          "coverage": 0.8756756757,
+          "below": 48,
+          "above": 44
+        },
+        "spread": {
+          "score": 5.9778071039,
+          "width": 4.6085268457,
+          "coverage": 0.8959459459,
+          "below": 41,
+          "above": 36
+        }
+      }
+    },
+    "2024-09": {
+      "n": 717,
+      "target_days": 30,
+      "mae": 0.9456624826,
+      "original": {
+        "fixed": {
+          "score": 5.2167782427,
+          "width": 3.8420223152,
+          "coverage": 0.8828451883,
+          "below": 42,
+          "above": 42
+        },
+        "history": {
+          "score": 4.662577256,
+          "width": 3.1842315523,
+          "coverage": 0.8521617852,
+          "below": 48,
+          "above": 58
+        },
+        "spread": {
+          "score": 4.6511719775,
+          "width": 3.1234908294,
+          "coverage": 0.8479776848,
+          "below": 52,
+          "above": 57
+        }
+      },
+      "january": {
+        "fixed": {
+          "score": 5.8529288703,
+          "width": 5.0435843794,
+          "coverage": 0.9358437936,
+          "below": 26,
+          "above": 20
+        },
+        "history": {
+          "score": 4.8415325299,
+          "width": 3.7922478252,
+          "coverage": 0.9037656904,
+          "below": 32,
+          "above": 37
+        },
+        "spread": {
+          "score": 4.939410207,
+          "width": 4.0168762405,
+          "coverage": 0.9121338912,
+          "below": 29,
+          "above": 34
+        }
+      }
+    },
+    "2024-10": {
+      "n": 737,
+      "target_days": 31,
+      "mae": 0.982578019,
+      "original": {
+        "fixed": {
+          "score": 5.1031750339,
+          "width": 3.8976119403,
+          "coverage": 0.881953867,
+          "below": 39,
+          "above": 48
+        },
+        "history": {
+          "score": 4.6111928779,
+          "width": 3.4099558444,
+          "coverage": 0.8561736771,
+          "below": 47,
+          "above": 59
+        },
+        "spread": {
+          "score": 4.5321835005,
+          "width": 3.274840119,
+          "coverage": 0.8453188602,
+          "below": 46,
+          "above": 68
+        }
+      },
+      "january": {
+        "fixed": {
+          "score": 5.8202849389,
+          "width": 5.1649253731,
+          "coverage": 0.9402985075,
+          "below": 19,
+          "above": 25
+        },
+        "history": {
+          "score": 4.8526891585,
+          "width": 4.0692799199,
+          "coverage": 0.9050203528,
+          "below": 29,
+          "above": 41
+        },
+        "spread": {
+          "score": 4.8714446106,
+          "width": 4.2188362255,
+          "coverage": 0.9199457259,
+          "below": 23,
+          "above": 36
+        }
+      }
+    },
+    "2024-11": {
+      "n": 717,
+      "target_days": 30,
+      "mae": 1.1540446304,
+      "original": {
+        "fixed": {
+          "score": 6.1194839609,
+          "width": 3.8977266388,
+          "coverage": 0.8382147838,
+          "below": 55,
+          "above": 61
+        },
+        "history": {
+          "score": 5.7163902002,
+          "width": 3.6462507262,
+          "coverage": 0.820083682,
+          "below": 59,
+          "above": 70
+        },
+        "spread": {
+          "score": 5.7130403425,
+          "width": 3.4783215963,
+          "coverage": 0.8033472803,
+          "below": 65,
+          "above": 76
+        }
+      },
+      "january": {
+        "fixed": {
+          "score": 6.5821896792,
+          "width": 5.1708926081,
+          "coverage": 0.9037656904,
+          "below": 35,
+          "above": 34
+        },
+        "history": {
+          "score": 5.8356214406,
+          "width": 4.3512861893,
+          "coverage": 0.8744769874,
+          "below": 40,
+          "above": 50
+        },
+        "spread": {
+          "score": 5.8664350293,
+          "width": 4.4810619638,
+          "coverage": 0.8828451883,
+          "below": 37,
+          "above": 47
+        }
+      }
+    },
+    "2024-12": {
+      "n": 744,
+      "target_days": 31,
+      "mae": 1.3851612903,
+      "original": {
+        "fixed": {
+          "score": 8.0412634409,
+          "width": 3.9,
+          "coverage": 0.8064516129,
+          "below": 70,
+          "above": 74
+        },
+        "history": {
+          "score": 7.2805127232,
+          "width": 3.7711801346,
+          "coverage": 0.8010752688,
+          "below": 64,
+          "above": 84
+        },
+        "spread": {
+          "score": 7.3235398643,
+          "width": 3.5950846961,
+          "coverage": 0.7903225806,
+          "below": 68,
+          "above": 88
+        }
+      },
+      "january": {
+        "fixed": {
+          "score": 8.4136021505,
+          "width": 5.18,
+          "coverage": 0.8884408602,
+          "below": 44,
+          "above": 39
+        },
+        "history": {
+          "score": 7.3380057648,
+          "width": 4.5003718255,
+          "coverage": 0.8790322581,
+          "below": 45,
+          "above": 45
+        },
+        "spread": {
+          "score": 7.3305369301,
+          "width": 4.6314858595,
+          "coverage": 0.8830645161,
+          "below": 45,
+          "above": 42
+        }
+      }
+    }
+  },
+  "january_spread_minus": {
+    "original_spread": {
+      "difference": -0.1082865221,
+      "wins_days": 154,
+      "win_fraction": 0.4597014925,
+      "tied_days": 0,
+      "target_days": 335,
+      "weekly": {
+        "block_days": 7,
+        "blocks": 49,
+        "seed": 76316,
+        "draws": 10000,
+        "interval": [
+          -0.2311662493,
+          0.0123862794
+        ]
+      },
+      "longer": {
+        "block_days": 28,
+        "blocks": 13,
+        "seed": 76416,
+        "draws": 10000,
+        "interval": [
+          -0.3096949774,
+          0.0774753639
+        ]
+      },
+      "all_sites_n": 3269,
+      "all_sites_difference": -0.1151107676
+    },
+    "january_history": {
+      "difference": -0.0600935106,
+      "wins_days": 157,
+      "win_fraction": 0.4686567164,
+      "tied_days": 0,
+      "target_days": 335,
+      "weekly": {
+        "block_days": 7,
+        "blocks": 49,
+        "seed": 76316,
+        "draws": 10000,
+        "interval": [
+          -0.1094211839,
+          -0.0170542649
+        ]
+      },
+      "longer": {
+        "block_days": 28,
+        "blocks": 13,
+        "seed": 76416,
+        "draws": 10000,
+        "interval": [
+          -0.132459215,
+          3.665e-06
+        ]
+      },
+      "all_sites_n": 3269,
+      "all_sites_difference": -0.0854499586
+    },
+    "january_fixed": {
+      "difference": -0.8438005379,
+      "wins_days": 321,
+      "win_fraction": 0.9582089552,
+      "tied_days": 0,
+      "target_days": 335,
+      "weekly": {
+        "block_days": 7,
+        "blocks": 49,
+        "seed": 76316,
+        "draws": 10000,
+        "interval": [
+          -0.9371762283,
+          -0.7565544323
+        ]
+      },
+      "longer": {
+        "block_days": 28,
+        "blocks": 13,
+        "seed": 76416,
+        "draws": 10000,
+        "interval": [
+          -0.9735988855,
+          -0.7328204976
+        ]
+      },
+      "all_sites_n": 3269,
+      "all_sites_difference": -0.8982305885
+    }
+  }
+}

@@ -105,7 +105,19 @@ def check_other(row, by_id):
             raise ValueError("dataset metadata changed")
     elif row["site"]:
         data = fetch("https://" + row["site"], binary=True)
-        if doi == UNRESOLVED:
+        if row["origin"] == "AirKorea":
+            identifiers = (
+                "국립환경과학원의 최종확정자료입니다",
+                "도시대기",
+                "-999",
+                'fnDownloadLog("1657eebba9237", "24", "2024")',
+                "readDownloadFile.do?fileId=1657eebba9237&fileSeq=24",
+            )
+            if row["year"] != "2024" or any(
+                x.encode() not in data for x in identifiers
+            ):
+                raise ValueError("AirKorea 2024 archive page changed")
+        elif doi == UNRESOLVED:
             expected = (
                 "2e9cae2ffd17b276d200f9388860e682f995a7210bb004bdba54f63f412e446c"
             )
