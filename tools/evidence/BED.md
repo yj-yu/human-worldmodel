@@ -29,6 +29,10 @@ These descriptive percentile intervals resample nine test participants with repl
 
 Typical lengths are training medians of person means, 4.14 s down and 3.70 s up. The paired pooled median across 20 people is 3.83 s. Mean absolute duration errors in seconds are 0.629 down, 0.572 up, 0.601 combined for separate, 0.648 combined for pooled, 0.736 for reverse. Separate minus pooled was −0.047 [−0.099, +0.011] s with six wins and one tie.
 
+## After rendering
+
+[The clock seen in the trunk](BED_RENDER.md) measures the rotation of the actor in the apartment at typical durations and with each actual duration supplied in hindsight. It uses the same nine test participants.
+
 ## Reproduce
 
 From the repository root with Python 3.11+ and NumPy installed, download the [original ZIP](https://archive.ics.uci.edu/static/public/341/smartphone+based+recognition+of+human+activities+and+postural+transitions.zip) outside the repository. Both commands verify its SHA-256. Omit `--check` to rebuild.

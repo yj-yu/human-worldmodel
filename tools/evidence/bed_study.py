@@ -105,16 +105,16 @@ def errors(people, models, target="phase", trim=False):
     return results
 
 
-def comparison(errors):
-    n = len(errors["separate"])
+def comparison(errors, reference="separate"):
+    n = len(errors[reference])
     rng = np.random.Generator(np.random.PCG64(SEED))
     indices = rng.integers(n, size=(BOOT, n))
     summary = {}
     for model, error in errors.items():
         result = dict(zip(ACTIONS, error.mean(axis=0), strict=True))
         result["both"] = error.mean()
-        if model != "separate":
-            delta = errors["separate"] - error
+        if model != reference:
+            delta = errors[reference] - error
             for name, values in zip(
                 (*ACTIONS, "both"), (*delta.T, delta.mean(axis=1)), strict=True
             ):
