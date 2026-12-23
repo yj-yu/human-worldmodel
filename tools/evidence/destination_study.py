@@ -69,7 +69,12 @@ def score(g: data.Grid, previous: np.ndarray, t: Tables) -> Scores:
 
 
 def interval(
-    deltas: np.ndarray, changes: np.ndarray, weights: np.ndarray, sizes: list[int]
+    deltas: np.ndarray,
+    changes: np.ndarray,
+    weights: np.ndarray,
+    sizes: list[int],
+    *,
+    seed: int = SEED,
 ) -> list[float]:
     """Resample intact diaries, keeping year sizes and paired differences."""
     if sum(sizes) != len(weights) or any(n <= 0 for n in sizes):
@@ -79,7 +84,7 @@ def interval(
     num = weights * deltas.sum(axis=1)
     den = weights * changes.sum(axis=1)
     sample = np.empty(REPLICATES)
-    rng = np.random.Generator(np.random.PCG64(SEED))
+    rng = np.random.Generator(np.random.PCG64(seed))
     for begin in range(0, REPLICATES, 100):
         out = sample[begin : begin + 100]
         n = np.zeros_like(out)

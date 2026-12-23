@@ -203,6 +203,14 @@ def grid(diaries: Diaries, offset: int = 0) -> Grid:
 
 def with_history(diaries: Diaries, offset: int = 0) -> tuple[Grid, np.ndarray]:
     """Return the grid and last distinct class. N denotes no observed onset."""
+    g, prior, _ = with_spells(diaries, offset)
+    return g, prior
+
+
+def with_spells(
+    diaries: Diaries, offset: int = 0
+) -> tuple[Grid, np.ndarray, np.ndarray]:
+    """Minutes in the last completed spell, or zero without two observed boundaries."""
     if not 0 <= offset < 15:
         raise ValueError("Grid offset")
     activity, weekend, weight = diaries
@@ -212,15 +220,18 @@ def with_history(diaries: Diaries, offset: int = 0) -> tuple[Grid, np.ndarray]:
     current = activity[:, at]
     age = np.empty_like(current)
     prior = np.full(current.shape, N, dtype=np.uint8)
+    length = np.zeros(current.shape, dtype=np.int16)
     for i, row in enumerate(activity):
         changes = np.flatnonzero(row[1:] != row[:-1]) + 1
         history = np.searchsorted(changes, at, side="right")
         previous = np.r_[0, changes][history]
         seen = history > 0
         prior[i, seen] = row[previous[seen] - 1]
+        complete = history >= 2
+        length[i, complete] = previous[complete] - changes[history[complete] - 2]
         age[i] = np.where(
             history == 0,
             BINS - 1,
             np.searchsorted(ELAPSED, at - previous, side="right"),
         )
-    return Grid(current, clock, age, activity[:, at + 15], weight), prior
+    return Grid(current, clock, age, activity[:, at + 15], weight), prior, length
