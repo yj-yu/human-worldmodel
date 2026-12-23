@@ -501,7 +501,7 @@
       $('error').hidden = true;
       sheet.hidden = false;
       sheet.scrollTop = 0;
-      sheet.querySelector('button')?.focus({ preventScroll: true });
+      sheet.querySelector('[data-hm="back"]')?.focus({ preventScroll: true });
     }
     function save(view = false) {
       const saved = structuredClone(player);

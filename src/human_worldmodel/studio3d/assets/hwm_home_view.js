@@ -191,7 +191,7 @@
  ${action('body', t('전신 보기', 'Body'), 'profile', 'hm-gold')}
  </form></div>
  <aside id="hm-sheet" class="hm-glass" hidden aria-labelledby="hm-heading">
- <div class="hm-heading"><h3 id="hm-heading"></h3>${btn('back', t('돌아가기', 'Back'), icon('close', 18))}</div>
+ <div class="hm-heading"><h3 id="hm-heading"></h3>${btn('device', t('공기청정기', 'Air purifier'), icon('wind', 16) + t('공기청정기', 'Air purifier'), '', 'id="hm-place-air"')}${btn('back', t('돌아가기', 'Back'), icon('close', 18))}</div>
  <div id="hm-content"></div>
  <div id="hm-error" role="alert" hidden></div>
  </aside></section>`;
@@ -436,7 +436,7 @@
     const [x, z] = player.p;
     const turn = (player.heading * 180) / Math.PI;
     return `<div id="hm-locations">
-      <div class="hm-tile">
+      <div class="hm-map-frame"><div class="hm-tile">
         <canvas id="hm-locator" width="784" height="600" aria-hidden="true"></canvas>
         <svg viewBox="${a} ${b} ${c - a} ${d - b}" aria-hidden="true">
           <g fill="none" stroke-linejoin="round" stroke-linecap="round">
@@ -449,10 +449,9 @@
           </g>
         </svg>
         ${pins.join('')}
-      </div>
+      </div></div>
       <div id="hm-distance">${t('지도에서 선택 · 걸어갈 거리', 'Choose a stop · Walking distance')}</div>
       <div class="hm-locations">${list.join('')}</div>
-      ${action('device', t('공기청정기', 'Air purifier'), 'wind', 'hm-secondary')}
     </div>`;
   }
   function steps(list, d, l) {

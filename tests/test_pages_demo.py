@@ -10572,12 +10572,20 @@ def test_home_map_previews_the_actual_distance_and_moves_only_on_selection(
     assert "5.1 m" in page.inner_text("#hm-distance")
     assert page.get_attribute("[data-hm=pin-basin]", "data-highlight") == "true"
     assert page.get_attribute("#hm-trail", "d") == line
-    for width, height in [(320, 568), (568, 320), (1440, 900)]:
+    for width, height in [
+        (320, 568),
+        (390, 635),
+        (568, 320),
+        (708, 320),
+        (940, 690),
+        (1440, 741),
+        (1440, 900),
+    ]:
         page.set_viewport_size({"width": width, "height": height})
         assert page.locator("#hm-sheet").evaluate(
             """s=>{
               if(s.scrollWidth>s.clientWidth+1||s.scrollHeight>s.clientHeight+1)return false;
-              const pins=[...s.querySelectorAll('.hm-pin')];
+              const pins=[...s.querySelectorAll('.hm-pin'),s.querySelector('[data-hm=device]')];
               return pins.every(b=>{
                 const r=b.getBoundingClientRect();
                 return r.width>=24&&r.height>=24&&
