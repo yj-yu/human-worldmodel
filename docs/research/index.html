@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>연구 노트 · Human Worldmodel Research</title>
+<style>
+:root{color:#193441;background:#f3f6f5;font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif;--teal:#00685e;--rule:#c8d8d8}
+*{box-sizing:border-box}
+body{margin:auto;width:min(100%,972px);padding:0 4vw 4em;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--teal);text-underline-offset:4px}
+input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+#kr:checked~main [lang=en],#en:checked~main [lang=ko]{display:none}
+nav,footer{display:flex;align-items:center;gap:6px;padding:24px 0;font-size:14px}
+nav a,footer a{font-weight:bold}
+nav a{margin-right:auto;text-decoration:none}
+nav label{cursor:pointer;padding:7px 15px;border:1px solid var(--teal);border-radius:26px;color:var(--teal)}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{color:white;background:var(--teal)}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en],a:focus-visible{outline:3px solid #b04a12;outline-offset:3px}
+h1,h2,h3{margin:0;line-height:1.3;letter-spacing:-.024em;text-wrap:balance}
+header{border-top:3px solid var(--teal);padding:46px 0 0}
+.overline{color:var(--teal);font-size:.76em;font-weight:700;letter-spacing:.1em}
+h1{font-size:clamp(1.9em,4vw,2.85em);margin:.42em 0 .36em}
+h1 [lang=en]{font-family:Georgia,serif}
+header p{font-size:1.1em;margin:.5em 0 1.3em;max-width:39em}
+.topics{display:flex;flex-wrap:wrap;gap:8px}
+.topics a{display:block;padding:9px 14px;background:white;border:1px solid var(--rule);
+ text-decoration:none;font-size:.83em;border-radius:7px;color:var(--teal);font-weight:bold}
+.topics a:hover{background:#e6f3f0}
+header .note{font-size:.82em;max-width:none;line-height:1.6;color:#506369;margin:1em 0}
+section{scroll-margin-top:18px;margin-top:2.9em}
+h2{font-size:1.34em;padding-bottom:.7em;color:var(--teal);border-bottom:1px solid var(--teal)}
+.study{display:grid;grid-template-columns:94px 1fr 1.35em;gap:1em;padding:25px 12px 26px;
+ border-bottom:1px solid var(--rule);text-decoration:none;color:inherit;align-items:start}
+.study:hover{background:#fff}
+.study:hover h3,.study:focus-visible h3{color:var(--teal);text-decoration:underline}
+.study p{margin:.5em 0 .65em;color:#344e5a;font-size:.95em}
+.study small,.study b{font-variant-numeric:tabular-nums;font-size:.74em;color:#4c636e}
+.study small{margin-top:.2em;font-weight:bold}
+.study b{color:var(--teal);display:block;font-weight:bold}
+.study [aria-hidden]{color:var(--teal);font-size:1.24em;line-height:1.2;text-align:right}
+footer{gap:10px 18px;flex-wrap:wrap}footer a:last-child{margin-left:auto}
+@media(max-width:610px){
+ :root{font-size:16px}
+ body{padding:0 5vw 3em}
+ header{padding-top:26px}
+ nav label{padding:6px 9px}nav,footer{font-size:13px}
+ .study{padding:20px 0;grid-template-columns:1fr 1.35em;gap:.45em}
+ .study small{grid-column:1}
+ .study div{grid-row:2;grid-column:1}
+ .study [aria-hidden]{grid-row:1;grid-column:2}
+ .topics a{padding:8px}
+}
+@media print{nav,input,.topics,footer{display:none}section{margin-top:1.5em}.study{break-inside:avoid}}
+</style>
+</head>
+<body>
+<input id="kr" type="radio" name="language" checked>
+<input id="en" type="radio" name="language">
+<nav><a href="../#world/home">← Human Worldmodel</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<header id="top"><div class="overline">HUMAN WORLDMODEL &nbsp; / &nbsp; RESEARCH</div>
+<h1><span lang="ko">어디까지 예측할 수 있을까?</span><span lang="en">What can we predict?</span></h1>
+<p><span lang="ko">공개 자료로 검증한 11편의 연구 초안입니다. 각 연구에서 무엇을 맞혔고, 어디서 빗나갔는지 확인하세요.</span><span lang="en">Eleven research drafts using public data. Explore where the models helped and where they fell short.</span></p>
+<div class="topics"><a href="#life"><span lang="ko">집 안에서의 선택</span><span lang="en">Everyday choices</span></a>
+<a href="#movement"><span lang="ko">걸을 때의 심박과 호흡</span><span lang="en">Movement and breathing</span></a>
+<a href="#food"><span lang="ko">음식 기록과 혈당</span><span lang="en">Meals and glucose</span></a>
+<a href="#renal"><span lang="ko">혈액에서 소변까지</span><span lang="en">From blood to urine</span></a></div>
+<p class="note"><span lang="ko">AI 보조 분석 · 미투고 · 동료 심사 전. 이 결과로 개인의 진단이나 치료를 결정할 수 없습니다.</span><span lang="en">AI assisted · No peer review or submission. These findings cannot guide individual diagnosis or treatment.</span></p></header>
+<section id="life">
+<h2><span lang="ko">집 안에서의 선택</span><span lang="en">Everyday choices</span></h2>
+<a class="study" href="duration.html">
+<small>01 · KO / EN</small><div>
+<h3><span lang="ko">일을 오래 했을수록 다시 돌아올까?</span><span lang="en">Does prior duration predict a return?</span></h3>
+<p><span lang="ko">직전 활동 길이를 더하자 전환 시 정답률이 49.04%에서 49.14%로 올랐다. 직전 활동이 1~4분일 때는 오차가 커졌다.</span><span lang="en">Accuracy among eligible changes rose from 49.04% to 49.14%. Loss increased for prior spells lasting one to four minutes.</span></p>
+<b>ATUS · 20,033</b></div><span aria-hidden="true">↗</span></a>
+<a class="study" href="destination.html">
+<small>02 · EN</small><div>
+<h3><span lang="ko">바로 전의 활동을 기억하면 다음 선택을 더 잘 맞힐까?</span><span lang="en">Does knowing the previous activity help?</span></h3>
+<p><span lang="ko">2018~19년 미국 일지에서 활동이 바뀐 경우의 정답률이 47.60%에서 48.63%로 올랐다. 제3의 활동으로 바뀌면 확률 예측이 나빠졌다.</span><span lang="en">Accuracy among changes went from 47.60% to 48.63% on US diaries from 2018–19. Forecasts worsened when a third category followed.</span></p>
+<b>ATUS · 18,511</b></div><span aria-hidden="true">↗</span></a>
+</section>
+<section id="movement">
+<h2><span lang="ko">걸을 때의 심박과 호흡</span><span lang="en">Movement and breathing</span></h2>
+<a class="study" href="rhythm.html">
+<small>03 · EN</small><div>
+<h3><span lang="ko">걸음에 맞춘 호흡에서 어디까지 예측할 수 있나?</span><span lang="en">How far does a walking cue predict breathing?</span></h3>
+<p><span lang="ko">호흡을 시작한 시점을 알려 주자 가슴 움직임 방향을 맞힌 비율이 48.73%에서 77.98%로 올랐다. 환기량의 오차가 줄었는지는 불확실했다.</span><span lang="en">Giving the initial breathing phase improved agreement on chest motion from 48.73% to 77.98%. The change in ventilation error remained uncertain.</span></p>
+<b>14 · 84 walks</b></div><span aria-hidden="true">↗</span></a>
+<a class="study" href="pulse.html">
+<small>04 · EN</small><div>
+<h3><span lang="ko">움직임이 많을 때 심박 예측 범위는 믿을 만할까?</span><span lang="en">Do heart rate intervals hold up during movement?</span></h3>
+<p><span lang="ko">걸음이 많은 구간이 충분한 9개 기록에서 실제 심박이 예측 범위 안에 든 비율은 전체 91.2%, 걸음이 많은 때 24.9%였다.</span><span lang="en">Across nine eligible exports, prediction intervals covered 91.2% of readings overall and 24.9% in high-step periods.</span></p>
+<b>Fitbit · 9 IDs</b></div><span aria-hidden="true">↗</span></a>
+</section>
+<section id="food">
+<h2><span lang="ko">음식 기록과 혈당</span><span lang="en">Meals and glucose</span></h2>
+<a class="study" href="arrival.html">
+<small>05 · EN</small><div>
+<h3><span lang="ko">늦게 쓴 식사 일지도 도움이 될까?</span><span lang="en">Does a late meal report still help?</span></h3>
+<p><span lang="ko">누락한 경우보다 오차가 줄었다. 실제 식사 시각과 입력 시각 중 무엇을 쓰는 편이 나은지는 두 자료에서 달랐다.</span><span lang="en">Using the late entry beat omission at both sites. The preferred timestamp differed between them.</span></p>
+<b>Brno · Duke</b></div><span aria-hidden="true">↗</span></a>
+<a class="study" href="intake.html">
+<small>06 · EN</small><div>
+<h3><span lang="ko">두 번째 음식을 기록하면 무엇이 달라질까?</span><span lang="en">What does the second food entry add?</span></h3>
+<p><span lang="ko">브르노에서 두 기록을 분리해 얻은 개선 대부분은 두 번째 섭취가 시작되기 전에 나타났다.</span><span lang="en">In Brno most of the gain over combining entries arose before the second intake began.</span></p>
+<b>594 + 61 sequences</b></div><span aria-hidden="true">↗</span></a>
+<a class="study" href="meals.html">
+<small>07 · EN</small><div>
+<h3><span lang="ko">식사별 혈당을 잘 맞히면 두 식사의 차이도 잘 맞힐까?</span><span lang="en">Can an accurate meal forecast misjudge the difference?</span></h3>
+<p><span lang="ko">센서를 바꿔 평가했을 때 이전 곡선을 쓰면 식사별 오차는 8.64 mg/dL 줄고, 두 식사 간 차이의 오차는 5.86 mg/dL 커졌다.</span><span lang="en">Across sensors, copying earlier curves reduced meal error by 8.64 mg/dL and increased error for the difference by 5.86 mg/dL.</span></p>
+<b>CGMacros · 32</b></div><span aria-hidden="true">↗</span></a>
+<a class="study" href="passage.html">
+<small>08 · EN</small><div>
+<h3><span lang="ko">같은 아침을 다시 먹으면 혈당도 같을까?</span><span lang="en">What changes across repeat breakfasts?</span></h3>
+<p><span lang="ko">센서 정보를 더하자 한 연구의 128쌍에서는 방문 간 차이 예측이 나빠졌고, 별도 자료의 43쌍에서는 반대 방향이었다.</span><span lang="en">Adding sensor information worsened prediction of visit differences in 128 repeats. Estimates went the other way in 43 pairs in another study.</span></p>
+<b>128 + 43 pairs</b></div><span aria-hidden="true">↗</span></a>
+<a class="study" href="memory.html">
+<small>09 · EN</small><div>
+<h3><span lang="ko">센서가 한 시간 멈추면 무엇을 기억해야 할까?</span><span lang="en">What should a model retain across a sensor gap?</span></h3>
+<p><span lang="ko">연속 상태를 유지한 모델, 과거 예측을 다시 쓴 모델, 짧은 기록부터 재시작한 모델을 같은 시점의 혈당과 심박으로 평가했다.</span><span lang="en">Three models faced the same targets after a gap. They retained state, reused an earlier forecast or restarted from a short history.</span></p>
+<b>Brno · Duke · Glucdict</b></div><span aria-hidden="true">↗</span></a>
+</section>
+<section id="renal">
+<h2><span lang="ko">혈액에서 소변까지</span><span lang="en">From blood to urine</span></h2>
+<a class="study" href="plasma.html">
+<small>10 · EN</small><div>
+<h3><span lang="ko">인슐린 이력과 채혈 위치가 예측을 얼마나 바꿀까?</span><span lang="en">How much do insulin history and sampling site matter?</span></h3>
+<p><span lang="ko">Bath 자료에서 인슐린 변화량을 넣었을 때 10명 중 4명의 오차가 줄었다. 평균 오차 차이의 구간은 0을 포함했다.</span><span lang="en">Adding an insulin change measure helped four of ten people in Bath. The interval for the change in mean error included zero.</span></p>
+<b>SUGAR · Bath</b></div><span aria-hidden="true">↗</span></a>
+<a class="study" href="renal.html">
+<small>11 · EN</small><div>
+<h3><span lang="ko">혈장 포도당으로 요당 배설률을 알 수 있을까?</span><span lang="en">Can plasma glucose predict urinary loss rates?</span></h3>
+<p><span lang="ko">5명의 공개 그림에서 얻은 자료로 검증했다. 보류한 사람의 배설률 예측에서 두 수송 모형은 항상 0을 예측하는 기준보다 오차가 컸다.</span><span lang="en">Published figures supplied data from five people. Both transport models had higher error on held-out people than always predicting zero loss.</span></p>
+<b>5 · 50 rates</b></div><span aria-hidden="true">↗</span></a>
+</section>
+<footer><a href="https://github.com/yj-yu/human-worldmodel/tree/main/tools/evidence"><span lang="ko">연구 코드와 근거</span><span lang="en">Code and evidence</span></a><a href="../#world"><span lang="ko">전신 시뮬레이터</span><span lang="en">Whole body</span></a><a href="#top"><span lang="ko">처음으로 ↑</span><span lang="en">Top ↑</span></a></footer>
+</main>
+</body>
+</html>

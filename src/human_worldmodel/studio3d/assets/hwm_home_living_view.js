@@ -255,6 +255,7 @@
       ${selected ? lengthPlot(context, start, selected, t) : ''}
       <div class="hm-return-result" aria-live="polite">${returnChart(context, start, t, selected)}</div>
       <p>${selected ? t('왼쪽은 직전 활동을, 오른쪽은 길이까지 반영합니다. 같은 분류로 돌아가도 하던 일을 이어갔는지는 알 수 없습니다.', 'History uses the previous category. Duration adds its length. A match may be a different task in that category.') : t('두 열 모두 시각·현재 활동·경과 시간을 씁니다. 오른쪽은 직전 활동까지 반영합니다.', 'Both columns use the time, current activity and duration. History also includes the previous activity.')}</p>
+      ${S.WorldView.research(t, c.duration ? 'duration' : 'destination')}
     </details>`;
   }
   function diary(c, day, l) {

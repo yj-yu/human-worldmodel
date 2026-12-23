@@ -91,7 +91,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "pulse.html", reports / "meals.html", reports / "memory.html",
         reports / "renal.html", reports / "plasma.html", reports / "intake.html",
         reports / "arrival.html", reports / "rhythm.html", reports / "passage.html",
-        reports / "destination.html",
+        reports / "destination.html", reports / "duration.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -10044,6 +10044,11 @@ def test_home_leftover_meal_resumes_in_place_and_survives_an_offline_checkpoint(
     press("journal")
     assert page.is_hidden("#hm-leftovers")
     assert "mg/dL" in page.inner_text(".hm-spot")
+    evidence = page.locator(".hm-urine-evidence")
+    evidence.locator("summary").click()
+    assert "5.90 mg/min" in evidence.inner_text() and "8.44" in evidence.inner_text()
+    assert evidence.locator("a").get_attribute("href") == "./research/renal.html"
+    assert evidence.locator("a").get_attribute("rel") == "noopener noreferrer"
     visits = json.loads(save("checkpoint"))["visits"]
     assert sum(row[4]["amount"] for row in visits if row[0] == "table") == 300
     page.set_input_files(
@@ -11626,6 +11631,7 @@ def test_home_compares_previous_lengths_without_editing_activity_or_forecast(sta
     pick = page.inner_text("#hm-pick .hm-living-choice")
     panel = page.locator("#hm-pick .hm-return")
     panel.locator("summary").click()
+    assert panel.locator("a").get_attribute("href") == "./research/duration.html"
     bars = panel.locator(".hm-spell button")
     assert bars.count() == 6 and panel.get_attribute("data-minutes") == "45"
     assert panel.locator("[data-history=observed]").is_visible()

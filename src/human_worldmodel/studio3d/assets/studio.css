@@ -52211,6 +52211,19 @@ html[lang='ko'] .inspect-actions button {
   color: var(--hm-accent);
   font-size: 12px;
 }
+#hm-root .w-research-link, #sp-root .w-research-link, a.w-research-link {
+  display: inline-block;
+  color: #85e6d8;
+  font-size: 13px;
+  line-height: 1.5;
+  padding-block: 9px;
+  text-underline-offset: 3px;
+}
+a.w-research-link:focus-visible { outline: 2px solid currentColor; }
+#hm-root .hm-urine-evidence {
+  margin-block: 9px 14px;
+  font-size: 13px;
+}
 #hm-root #hm-duration-toggle {
   padding-left: 18px;
   border-left: 2px solid #79e7c94d;

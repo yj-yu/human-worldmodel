@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>잠시 자리를 비운 뒤 · Prior activity duration and return forecasts</title>
+<style>
+:root{--ink:#162f3b;--teal:#00665f;--rust:#a44320;--gray:#475f68;--rule:#c2d1d3;--wash:#eef6f4;
+  color:var(--ink);background:#e7edec;font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+article[lang=ko]{word-break:keep-all}
+article[lang=en] h1,article[lang=en] h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.028em}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,a:hover{color:var(--rust)}
+body>input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+#kr:checked~main [lang=en],#en:checked~main [lang=ko]{display:none}
+nav,main{width:min(100%,900px);margin:0 auto}
+nav{display:flex;gap:4px;align-items:center;padding:16px 0;font-size:14px}
+nav a{font-weight:bold;margin-right:auto}
+nav label{cursor:pointer;padding:7px 15px;border:1px solid var(--teal);border-radius:26px;color:var(--teal)}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{color:#fff;background:var(--teal)}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en]{outline:3px solid var(--rust);outline-offset:3px}
+section{background:white;padding:50px 8%;margin:0 auto 18px;box-shadow:0 3px 16px #12273408}
+header,footer{font-size:.76em;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;font-weight:bold;color:var(--gray)}
+header{padding-bottom:12px;border-bottom:2px solid var(--teal);margin-bottom:2.3em}
+header b{color:var(--teal);letter-spacing:.05em;text-transform:uppercase}
+header span{text-align:right}
+footer{margin-top:2.3em;border-top:1px solid var(--rule);padding-top:13px}
+footer a{text-decoration:none}
+h1,h2,h3{line-height:1.22;margin:.3em 0 .6em;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:2.53em}
+h2{font-size:1.94em}
+h3{font-size:1.06em;color:var(--teal);margin-top:1.3em}
+p{margin:.8em 0}
+.lead{font-size:1.15em;line-height:1.54}
+.eyebrow{font-size:.78em;color:var(--teal);font-weight:bold;letter-spacing:.07em;text-transform:uppercase}
+.summary{padding:1.1em 1.25em;background:var(--wash);border-left:3px solid var(--teal);margin:1.25em 0}
+.summary p{margin:.28em 0}
+.summary strong{font-size:1.32em;color:var(--teal)}
+small,figcaption,caption,.small{font-size:.83em;color:var(--gray);line-height:1.5}
+figure{margin:1.6em 0}
+figcaption{margin-top:.6em}
+.timeline{display:flex;gap:4px;margin:.45em 0}
+.timeline span{padding:1.1em .6em;flex:1;text-align:center;font-weight:700;
+  background:var(--wash);border-top:4px solid var(--teal)}
+.timeline span+span{background:#f5efe9;border-color:var(--rust)}
+.timeline span:last-child{background:#f4f7f9;border-color:var(--ink);border-top-style:dashed}
+.timeline small{display:block;font-weight:normal;font-size:.77em}
+table{width:100%;border-collapse:collapse;font-size:.86em;margin:1.1em 0;border-top:1.5px solid var(--teal)}
+th,td{text-align:right;padding:.52em .45em;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+caption{text-align:left;font-weight:bold;margin-bottom:.4em}
+thead th{color:var(--teal)}
+tbody th{font-weight:500}
+td{white-space:nowrap}
+tbody tr:hover td,tbody tr:hover th{background:var(--wash)}
+.good{color:var(--teal)}.bad{color:var(--rust)}
+.effect thead th:last-child{width:21%}
+.effect td:last-child{position:relative;font-weight:bold;line-height:1.35;padding-bottom:.72em}
+.effect td:last-child:after{content:'';position:absolute;bottom:3px;height:3px;
+  background:currentColor;width:var(--size);left:var(--left)}
+.effect td:last-child:before{content:'';position:absolute;bottom:1px;height:7px;background:var(--gray);left:50%;width:1px}
+ol{padding-left:1.45em;margin:.65em 0}
+li{padding-left:.3em;margin-bottom:.55em}
+li::marker{color:var(--teal);font-weight:bold}
+code{font-size:.94em;color:var(--ink)}
+.meta{font-size:.78em;color:var(--gray)}
+@media screen and (max-width:940px){nav{padding:15px 5%}}
+@media screen and (max-width:640px){
+ :root{font-size:16px}
+ h1{font-size:2.02em} h2{font-size:1.67em}
+ section{padding:32px 5%}
+ .lead{font-size:1.06em}
+ header,footer{font-size:.71em}
+ .timeline{gap:2px;font-size:.88em}
+ .timeline span{padding:.8em 3px}
+ .timeline small{font-size:.78em}
+ table,tbody,caption,tbody th{display:block;width:100%}
+ table{font-size:.9em}
+ caption{padding-top:9px}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ thead tr,thead th{max-width:1px;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--rule)}
+ tbody th{grid-column:1/-1;font-weight:bold;color:var(--teal)}
+ td,th{padding:.25em .15em;border:none}
+ td{text-align:center;font-size:.94em}
+ td:before{content:attr(data-key);display:block;color:var(--gray);font-size:.79em;margin-bottom:3px}
+ .effect tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .effect td:last-child:before{content:attr(data-key);position:static;height:auto;width:auto;background:none}
+ .effect td:last-child{background:linear-gradient(var(--rule),var(--rule)) center calc(100% - 1px)/1px 7px no-repeat}
+ .effect td:last-child:after{bottom:3px}
+ nav label{padding:6px 9px}
+}
+@page{size:A4;margin:0}
+@media print{
+ :root{font-size:10.85pt;background:#fff;line-height:1.5;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{margin:0;box-shadow:none;width:210mm;height:296.9mm;position:relative;
+  break-after:page;padding:16mm 19mm 19mm}
+ section:last-child{break-after:auto}
+ header{margin-bottom:2em}
+ footer{position:absolute;bottom:14mm;left:19mm;right:19mm}
+ a{color:var(--teal)}
+}
+</style>
+</head>
+<body>
+<input id="kr" type="radio" name="language" checked>
+<input id="en" type="radio" name="language">
+<nav><a href="./">Human Worldmodel</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<!-- begin study -->
+<article lang="ko">
+<section id="ko-question">
+<header><b>Human Worldmodel</b><span>연구 초안  ·  01 / 05</span></header>
+
+<div class="eyebrow">생활시간조사  ·  후속 분석 03</div>
+<h1>오래 하던 일일수록 다시 돌아올까?</h1>
+<p class="lead">일하다 물을 마시러 일어난 사람이 15분 뒤 다시 일하고 있을까? 이미 하던 일이 무엇인지 알 때, 그 일을 몇 분이나 했는지도 도움이 되는지 미국 성인 일지에서 살펴봤다.</p>
+<figure>
+<div class="timeline">
+<span>일·공부<small>직전 45분</small></span>
+<span>물 마시기<small>현재 1분째</small></span>
+<span>다시 일할까?<small>15분 뒤</small></span>
+</div>
+<figcaption>예시로 만든 시간 순서다. 15분 뒤 활동이 현재와 다른 경우만 골라 직전 분류로 돌아올 확률을 예측했다. 같은 일을 재개했는지는 일지로 알 수 없다.</figcaption>
+</figure>
+<h3>검증한 질문</h3>
+<p>2022~24년 일지 23,861건에서 모형을 학습했다. 2016~17년 일지 20,033건은 두 모형과 평가 코드를 확정할 때까지 보류했다. 직전 활동의 시작과 끝을 모두 확인할 수 있었고 15분 뒤 활동이 바뀐 147,815개 시점이 주 분석에 들어갔다.</p>
+<div class="summary">
+<p>직전 활동 길이 추가에 따른 평균 로그손실 차이</p>
+<strong>−0.000483</strong>
+<p>95% 구간 [−0.000914, −0.000055]</p>
+</div>
+<p>평균 손실이 조금 줄었다. 직전 활동이 1~4분이었을 때는 손실이 커졌다. 활동을 그대로 유지하는 경우까지 합친 전체 정답률은 거의 같았다.</p>
+<p class="meta">AI 보조 연구 초안 · 미투고 · 동료 심사 전 · 개인 행동이나 건강 상태를 검증한 결과가 아니다.</p>
+<footer><a href="#ko-question">직전 활동의 길이와 복귀 예측</a><span>2026.12.23</span></footer>
+</section>
+<section id="ko-methods">
+<header><b>Human Worldmodel</b><span>연구 초안  ·  02 / 05</span></header>
+
+<div class="eyebrow">자료와 방법</div>
+<h2>현재 시점까지 관찰한 두 번의 변화</h2>
+<p>미국 노동통계국 생활시간조사에서 18세 이상 응답자의 하루를 분 단위로 복원했다. 오전 4시부터 다음 날 오전 3시 30분까지 15분 간격으로 95개 시점을 잡았다. 연도별 최종 가중치의 평균을 1로 맞춘 후 시점을 골랐다.</p>
+<p>수면은 장소 제약 없이 포함했다. 식사·음료, 집안일, 일·공부, 여가, 운동은 집이나 마당에서 한 경우만 분류했다. 나머지는 기타로 묶었다. 연속된 같은 분류는 합쳤다. 첫 활동은 시작을 추정하지 않았다.</p>
+<p>전체 1,903,135개 시점 중 1,405,127곳에서 직전 길이를 알았다. 활동이 바뀐 187,251개 중 147,815곳이었다. 가중 비율은 각각 72.72%와 78.34%다.</p>
+<h3>동일한 전환 확률에 적용한 세 가지 방법</h3>
+<ol>
+<li><b>직전 포함</b> · 현재 분류, 시각, 요일 구분, 경과 시간과 직전 분류로 예측한다. 활동이 바뀔 확률을 q, 바뀐 경우 복귀할 확률을 r로 둔다.</li>
+<li><b>길이 없이 보정</b> · logit(r)에 기울기 보정과 두 절편 표를 더했다. 첫 표는 현재·직전 분류와 경과 구간, 둘째 표는 직전 분류, 주중·주말과 4시간대의 조합이다.</li>
+<li><b>길이 포함</b> · 직전 길이 여섯 구간을 직전 분류, 현재 분류, 경과 구간 각각과 조합한 세 표를 더하고 모든 보정 계수를 다시 학습했다.</li>
+</ol>
+<div class="summary">
+<p><b>15분 뒤에 일어날 세 가지 경우</b></p>
+<p>현재 활동 유지 &nbsp; 1 − q</p>
+<p>직전 활동으로 복귀 &nbsp; q × r</p>
+<p>제3의 활동으로 이동 &nbsp; q × (1 − r)</p>
+</div>
+<p class="small">경과 구간의 경계는 15·30·60·120분이다. 직전 길이에는 5분 경계가 하나 더 있다. 두 보정은 학습 중 관찰한 전환 182,561개의 가중 이진 로그손실 합에 계수 제곱합의 12.5배를 더해 최소화했다. 직전 길이가 없으면 모두 기존 예측을 사용했다.</p>
+<footer><a href="#ko-question">직전 활동의 길이와 복귀 예측</a><span>2026.12.23</span></footer>
+</section>
+<section id="ko-results">
+<header><b>Human Worldmodel</b><span>연구 초안  ·  03 / 05</span></header>
+
+<div class="eyebrow">주 결과</div>
+<h2>복귀 예측의 작은 개선</h2>
+<p>실제 복귀율은 30.82%로, 세 모형 모두 평균적으로 낮게 예측했다. 보정 모형보다 길이 모형의 이진 로그손실이 0.09% 줄었다. 일곱 분류에서는 전체 시점을 썼고 나머지는 직전 길이가 알려진 전환만 썼다.</p>
+<table><caption>표 1 · 2016~17년 일지의 가중 평균</caption><thead><tr>
+<th scope="col">평가 항목</th>
+<th scope="col">직전 포함</th>
+<th scope="col">보정</th>
+<th scope="col">길이 포함</th>
+</tr></thead><tbody>
+<tr><th scope="row">평균 복귀 확률</th>
+<td data-key="직전 포함">28.83%</td>
+<td data-key="보정">28.90%</td>
+<td data-key="길이 포함">28.88%</td>
+</tr>
+<tr><th scope="row">이진 로그손실</th>
+<td data-key="직전 포함">0.536062</td>
+<td data-key="보정">0.533091</td>
+<td data-key="길이 포함">0.532608</td>
+</tr>
+<tr><th scope="row">브라이어 점수</th>
+<td data-key="직전 포함">0.182081</td>
+<td data-key="보정">0.181241</td>
+<td data-key="길이 포함">0.181072</td>
+</tr>
+<tr><th scope="row">여섯 분류 손실</th>
+<td data-key="직전 포함">1.196161</td>
+<td data-key="보정">1.193190</td>
+<td data-key="길이 포함">1.192707</td>
+</tr>
+<tr><th scope="row">여섯 분류 정답률</th>
+<td data-key="직전 포함">48.91%</td>
+<td data-key="보정">49.04%</td>
+<td data-key="길이 포함">49.14%</td>
+</tr>
+<tr><th scope="row">일곱 분류 손실</th>
+<td data-key="직전 포함">0.361919</td>
+<td data-key="보정">0.361697</td>
+<td data-key="길이 포함">0.361661</td>
+</tr>
+<tr><th scope="row">일곱 분류 정답률</th>
+<td data-key="직전 포함">90.48198%</td>
+<td data-key="보정">90.48363%</td>
+<td data-key="길이 포함">90.48379%</td>
+</tr>
+</tbody></table>
+<p class="small">손실과 브라이어 점수는 작을수록 좋다. 복귀 확률을 조정할 때 나머지 다섯 대안의 상대 비율과 q를 그대로 유지했다. 따라서 이진·여섯 분류·일곱 분류 손실 차이의 합이 같다. 일곱 분류에서만 분모가 커진다.</p>
+<table class="effect"><caption>표 2 · 전환이 관찰된 경우의 이진 로그손실</caption><thead><tr>
+<th scope="col">비교</th>
+<th scope="col">전환 수</th>
+<th scope="col">보정</th>
+<th scope="col">길이 포함</th>
+<th scope="col">차이</th>
+</tr></thead><tbody>
+<tr><th scope="row">2016</th>
+<td data-key="전환 수">75,017</td>
+<td data-key="보정">0.531967</td>
+<td data-key="길이 포함">0.531928</td>
+<td data-key="차이" class="good" style="--size:0.983%;--left:49.017%">−0.000039</td>
+</tr>
+<tr><th scope="row">2017</th>
+<td data-key="전환 수">72,798</td>
+<td data-key="보정">0.534249</td>
+<td data-key="길이 포함">0.533310</td>
+<td data-key="차이" class="good" style="--size:23.493%;--left:26.507%">−0.000940</td>
+</tr>
+<tr><th scope="row">7분 이동</th>
+<td data-key="전환 수">145,396</td>
+<td data-key="보정">0.528941</td>
+<td data-key="길이 포함">0.528248</td>
+<td data-key="차이" class="good" style="--size:17.302%;--left:32.698%">−0.000692</td>
+</tr>
+<tr><th scope="row">현재·직전 기타 제외</th>
+<td data-key="전환 수">62,867</td>
+<td data-key="보정">0.458318</td>
+<td data-key="길이 포함">0.456615</td>
+<td data-key="차이" class="good" style="--size:42.568%;--left:7.432%">−0.001703</td>
+</tr>
+<tr><th scope="row">2025</th>
+<td data-key="전환 수">47,585</td>
+<td data-key="보정">0.514283</td>
+<td data-key="길이 포함">0.513401</td>
+<td data-key="차이" class="good" style="--size:22.061%;--left:27.939%">−0.000882</td>
+</tr>
+<tr><th scope="row">복귀한 경우</th>
+<td data-key="전환 수">46,024</td>
+<td data-key="보정">1.042550</td>
+<td data-key="길이 포함">1.042280</td>
+<td data-key="차이" class="good" style="--size:6.748%;--left:43.252%">−0.000270</td>
+</tr>
+<tr><th scope="row">제3의 분류</th>
+<td data-key="전환 수">101,791</td>
+<td data-key="보정">0.306115</td>
+<td data-key="길이 포함">0.305537</td>
+<td data-key="차이" class="good" style="--size:14.439%;--left:35.561%">−0.000578</td>
+</tr>
+</tbody></table>
+<p class="small">차이는 길이 포함에서 보정을 뺀 값이다. 왼쪽으로 긴 막대일수록 개선이 크다. 2016년은 개선량이 거의 0이다. 2025년은 앞서 분석했고 조사 공백이 있다. 마지막 두 행은 결과를 알고 나서만 나눌 수 있다.</p>
+<footer><a href="#ko-question">직전 활동의 길이와 복귀 예측</a><span>2026.12.23</span></footer>
+</section>
+<section id="ko-groups">
+<header><b>Human Worldmodel</b><span>연구 초안  ·  04 / 05</span></header>
+
+<div class="eyebrow">집단별 결과</div>
+<h2>1~4분 활동 뒤에는 오차가 커졌다</h2>
+<p>두 표 모두 보정 모형 대비 길이 모형의 손실 차이를 나타낸다. 오른쪽 주황색은 악화, 왼쪽 녹색은 개선이다. 표 3과 4의 막대는 같은 눈금을 쓴다.</p>
+<table class="effect"><caption>표 3 · 직전 활동 길이(분)</caption><thead><tr>
+<th scope="col">직전 활동</th>
+<th scope="col">전환 수</th>
+<th scope="col">실제 복귀</th>
+<th scope="col">길이 포함</th>
+<th scope="col">손실 차이</th>
+</tr></thead><tbody>
+<tr><th scope="row">1–4</th>
+<td data-key="전환 수">2,371</td>
+<td data-key="실제 복귀">32.50%</td>
+<td data-key="길이 포함">28.33%</td>
+<td data-key="손실 차이" class="bad" style="--size:41.017%;--left:50.000%">+0.006563</td>
+</tr>
+<tr><th scope="row">5–14</th>
+<td data-key="전환 수">13,674</td>
+<td data-key="실제 복귀">28.69%</td>
+<td data-key="길이 포함">26.83%</td>
+<td data-key="손실 차이" class="good" style="--size:6.676%;--left:43.324%">−0.001068</td>
+</tr>
+<tr><th scope="row">15–29</th>
+<td data-key="전환 수">24,775</td>
+<td data-key="실제 복귀">25.93%</td>
+<td data-key="길이 포함">24.59%</td>
+<td data-key="손실 차이" class="good" style="--size:2.697%;--left:47.303%">−0.000432</td>
+</tr>
+<tr><th scope="row">30–59</th>
+<td data-key="전환 수">37,192</td>
+<td data-key="실제 복귀">28.17%</td>
+<td data-key="길이 포함">25.81%</td>
+<td data-key="손실 차이" class="good" style="--size:4.314%;--left:45.686%">−0.000690</td>
+</tr>
+<tr><th scope="row">60–119</th>
+<td data-key="전환 수">31,578</td>
+<td data-key="실제 복귀">33.43%</td>
+<td data-key="길이 포함">31.32%</td>
+<td data-key="손실 차이" class="good" style="--size:4.804%;--left:45.196%">−0.000769</td>
+</tr>
+<tr><th scope="row">120+</th>
+<td data-key="전환 수">38,225</td>
+<td data-key="실제 복귀">35.13%</td>
+<td data-key="길이 포함">33.42%</td>
+<td data-key="손실 차이" class="good" style="--size:1.873%;--left:48.127%">−0.000300</td>
+</tr>
+</tbody></table>
+<table class="effect"><caption>표 4 · 직전 활동 분류</caption><thead><tr>
+<th scope="col">직전 활동</th>
+<th scope="col">전환 수</th>
+<th scope="col">실제 복귀</th>
+<th scope="col">길이 포함</th>
+<th scope="col">손실 차이</th>
+</tr></thead><tbody>
+<tr><th scope="row">수면</th>
+<td data-key="전환 수">4,731</td>
+<td data-key="실제 복귀">27.01%</td>
+<td data-key="길이 포함">28.40%</td>
+<td data-key="손실 차이" class="good" style="--size:3.473%;--left:46.527%">−0.000556</td>
+</tr>
+<tr><th scope="row">식사·음료</th>
+<td data-key="전환 수">26,200</td>
+<td data-key="실제 복귀">8.21%</td>
+<td data-key="길이 포함">8.57%</td>
+<td data-key="손실 차이" class="good" style="--size:3.017%;--left:46.983%">−0.000483</td>
+</tr>
+<tr><th scope="row">집안일</th>
+<td data-key="전환 수">38,428</td>
+<td data-key="실제 복귀">34.11%</td>
+<td data-key="길이 포함">32.70%</td>
+<td data-key="손실 차이" class="good" style="--size:2.984%;--left:47.016%">−0.000477</td>
+</tr>
+<tr><th scope="row">일·공부</th>
+<td data-key="전환 수">3,714</td>
+<td data-key="실제 복귀">19.52%</td>
+<td data-key="길이 포함">21.66%</td>
+<td data-key="손실 차이" class="good" style="--size:47.476%;--left:2.524%">−0.007596</td>
+</tr>
+<tr><th scope="row">여가</th>
+<td data-key="전환 수">30,523</td>
+<td data-key="실제 복귀">38.69%</td>
+<td data-key="길이 포함">35.71%</td>
+<td data-key="손실 차이" class="good" style="--size:1.917%;--left:48.083%">−0.000307</td>
+</tr>
+<tr><th scope="row">운동</th>
+<td data-key="전환 수">972</td>
+<td data-key="실제 복귀">2.60%</td>
+<td data-key="길이 포함">1.18%</td>
+<td data-key="손실 차이" class="good" style="--size:8.525%;--left:41.475%">−0.001364</td>
+</tr>
+<tr><th scope="row">기타</th>
+<td data-key="전환 수">43,247</td>
+<td data-key="실제 복귀">38.49%</td>
+<td data-key="길이 포함">34.63%</td>
+<td data-key="손실 차이" class="bad" style="--size:0.762%;--left:50.000%">+0.000122</td>
+</tr>
+</tbody></table>
+<p>직전 활동이 기타일 때도 손실이 커졌다. 일·공부와 운동은 보정 모형보다 개선됐지만 직전 포함 모형에는 미치지 못했다. 운동은 표본도 작다.</p>
+<p class="small">여러 집단을 동시에 비교한 데 대한 통계적 보정은 하지 않았다. 이 표로 집단별 최적 모형을 고를 근거는 부족하다.</p>
+<footer><a href="#ko-question">직전 활동의 길이와 복귀 예측</a><span>2026.12.23</span></footer>
+</section>
+<section id="ko-record">
+<header><b>Human Worldmodel</b><span>연구 초안  ·  05 / 05</span></header>
+
+<div class="eyebrow">해석과 재현</div>
+<h2>시간 길이로 의도를 알 수는 없다</h2>
+<p>두 검증 연도 안에서 일지 전체를 짝지어 10,000회 재추출하고 차이의 2.5·97.5 백분위수를 구했다. 학습 계수와 원래 가중치는 고정했다. 구간은 0에 가깝고, 재학습과 조사 설계의 불확실성을 모두 반영하지 못한다.</p>
+<p>연도, 주중·주말, 4시간대, 현재와 직전 분류, 경과 구간이 같은 전환 안에서 직전 길이를 100회 섞었다. 배정의 69.28%가 달라졌고 평균 손실은 0.534549였다. 이런 가상 이력 중에는 실제로 불가능한 것도 있다.</p>
+<p>하루를 회상한 일지에는 짧은 활동이 빠지거나 시간이 반올림될 수 있다. 관찰 시점 사이에 여러 번 바뀌어도 구분하지 못한다. 시간을 더 쓰면 복귀율이 높아진다고 해석할 수 없다. 독립적인 다음 단계는 다른 국가의 조사에서 장소와 활동 부호를 대조한 뒤 모형을 고정해 검증하는 것이다.</p>
+<h3>게임에 적용한 범위</h3>
+<p>한 플레이어의 일과를 따라 하는 데 쓸 수 있는 자료는 없다. 게임에서는 사용자가 생활 리듬, 직전 기억과 길이 반영을 직접 켜야 한다. 길이는 두 경계를 관찰한 뒤에만 쓰고, 가정만 바꿔 보는 그래프는 기록과 실제 선택에 영향을 주지 않는다.</p>
+<h3>경과와 자료</h3>
+<ol class="small">
+<li><a href="destination.html">이전 연구</a> · 2018~19년 결과를 살펴본 뒤 복귀를 따로 검증하기로 했다. 외부 사전 등록은 하지 않았다.</li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/562e6f6/tools/evidence/PRIOR_DURATION_PROTOCOL.md">실험 계획 · 562e6f6</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/d4617d6/tools/evidence/prior_duration_study.py">평가 · d4617d6</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/aa631f6/tools/evidence/prior_duration_results.json">집계 · aa631f6</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/095ce01/tools/evidence/PRIOR_DURATION.md">재현 명령</a></li>
+<li>US Bureau of Labor Statistics. <a href="https://www.bls.gov/tus/atususersguide.pdf">American Time Use Survey</a> · <a href="https://www.bls.gov/tus/data/datafiles_2016.htm">2016</a> · <a href="https://www.bls.gov/tus/data/datafiles_2017.htm">2017</a> · <a href="https://www.bls.gov/tus/data/datafiles_2022.htm">2022</a> · <a href="https://www.bls.gov/tus/data/datafiles_2023.htm">2023</a> · <a href="https://www.bls.gov/tus/data/datafiles_2024.htm">2024</a> · <a href="https://www.bls.gov/tus/data/datafiles_2025.htm">2025</a>. <a href="https://www.bls.gov/tus/notices/2026/october2025shutdown.htm">2025년 조사 공백</a>.</li>
+<li>Lund AM, Gouripeddi R, Facelli JC. <a href="https://doi.org/10.5210/ojphi.v12i1.10588">Generation and classification of activity sequences for spatiotemporal modeling of human populations.</a> 2020.</li>
+<li>Gneiting T, Raftery AE. <a href="https://doi.org/10.1198/016214506000001437">Strictly proper scoring rules, prediction, and estimation.</a> 2007.</li>
+</ol>
+<p class="meta"><a href="../#world/home">집에서 비교하기</a> · 일지 옵션은 꺼진 채로 시작한다. 모의 행동이 현실적이라는 검증에는 별도 자료가 필요하다.</p>
+<footer><a href="#ko-question">직전 활동의 길이와 복귀 예측</a><span>2026.12.23</span></footer>
+</section>
+</article>
+<article lang="en">
+<section id="en-question">
+<header><b>Human Worldmodel</b><span>Research draft  ·  01 / 05</span></header>
+
+<div class="eyebrow">Time use  ·  Study 03</div>
+<h1>Does time spent on the previous activity help predict a return?</h1>
+<p class="lead">Someone leaves their desk for a drink. Will they be working again in 15 minutes? We tested whether time spent on an activity predicts a return when the previous category is already known.</p>
+<figure>
+<div class="timeline">
+<span>Work<small>Previous · 45 min</small></span>
+<span>Drink<small>Now · 1 min</small></span>
+<span>Back at work?<small>15 min later</small></span>
+</div>
+<figcaption>An illustrative sequence. We forecast a category match conditional on a different activity at the horizon. A match does not identify resumption of the same task.</figcaption>
+</figure>
+<h3>Test</h3>
+<p>We trained on 23,861 adult diaries from 2022–24. We held out 20,033 diaries from 2016–17 until both fits and the evaluation were frozen. The main analysis used 147,815 changes with both boundaries of the previous spell observed.</p>
+<div class="summary">
+<p>Change in mean log loss from adding previous duration</p>
+<strong>−0.000483</strong>
+<p>95% interval [−0.000914, −0.000055]</p>
+</div>
+<p>Mean loss decreased slightly. Performance deteriorated for spells of one to four minutes. Overall accuracy including unchanged activities was almost identical.</p>
+<p class="meta">AI assisted · No peer review or submission · Individual behaviour and health outcomes have not been validated.</p>
+<footer><a href="#en-question">Prior duration and return forecasts</a><span>2026.12.23</span></footer>
+</section>
+<section id="en-methods">
+<header><b>Human Worldmodel</b><span>Research draft  ·  02 / 05</span></header>
+
+<div class="eyebrow">Data and methods</div>
+<h2>Two boundaries visible at forecast time</h2>
+<p>We reconstructed minute-level primary activities of adults aged 18 or older from the US Bureau of Labor Statistics American Time Use Survey. We sampled 95 origins per diary from 04:00 to 03:30 at 15-minute intervals. Final weights were scaled to mean one per year before filtering.</p>
+<p>We grouped sleep at any location, eating or drinking, household tasks, work or study, leisure and exercise at home or in the yard, and Other. Adjacent minutes with the same label form one spell. We did not impute the start of the first spell.</p>
+<p>The previous length was known for 1,405,127 of 1,903,135 origins and 147,815 of 187,251 changes. Weighted shares were 72.72% and 78.34%.</p>
+<h3>Three forecasts with a common switch probability</h3>
+<ol>
+<li><b>History</b> · Use current and previous category, clock time, day type and elapsed time. Let q be switch risk and r be return risk given a switch.</li>
+<li><b>Calibration</b> · Adjust the slope of logit(r) and add intercepts for current × previous × elapsed band and previous × day type × four-hour block.</li>
+<li><b>Duration</b> · Add three tables pairing the six prior length bands with previous category, current category and elapsed band. Refit every adjustment.</li>
+</ol>
+<div class="summary">
+<p><b>Three mutually exclusive outcomes at 15 minutes</b></p>
+<p>Current category &nbsp; 1 − q</p>
+<p>Previous category &nbsp; q × r</p>
+<p>Any third category &nbsp; q × (1 − r)</p>
+</div>
+<p class="small">Elapsed thresholds were 15, 30, 60 and 120 minutes. Previous length also used 5 minutes. Both adjustments minimised summed weighted binary log loss on 182,561 training changes plus 12.5 times the sum of squared adjustments including the slope. Missing lengths used History.</p>
+<footer><a href="#en-question">Prior duration and return forecasts</a><span>2026.12.23</span></footer>
+</section>
+<section id="en-results">
+<header><b>Human Worldmodel</b><span>Research draft  ·  03 / 05</span></header>
+
+<div class="eyebrow">Results</div>
+<h2>A small gain in return prediction</h2>
+<p>The observed return rate was 30.82%. All three models underpredicted it. Binary loss fell by 0.09% relative to Calibration. Seven-way scores include all origins. Other rows use changes with a known previous length.</p>
+<table><caption>Table 1 · Weighted means in 2016–17</caption><thead><tr>
+<th scope="col">Measure</th>
+<th scope="col">History</th>
+<th scope="col">Calibration</th>
+<th scope="col">Duration</th>
+</tr></thead><tbody>
+<tr><th scope="row">Mean return forecast</th>
+<td data-key="History">28.83%</td>
+<td data-key="Calibration">28.90%</td>
+<td data-key="Duration">28.88%</td>
+</tr>
+<tr><th scope="row">Binary log loss</th>
+<td data-key="History">0.536062</td>
+<td data-key="Calibration">0.533091</td>
+<td data-key="Duration">0.532608</td>
+</tr>
+<tr><th scope="row">Brier score</th>
+<td data-key="History">0.182081</td>
+<td data-key="Calibration">0.181241</td>
+<td data-key="Duration">0.181072</td>
+</tr>
+<tr><th scope="row">Six-way loss</th>
+<td data-key="History">1.196161</td>
+<td data-key="Calibration">1.193190</td>
+<td data-key="Duration">1.192707</td>
+</tr>
+<tr><th scope="row">Six-way accuracy</th>
+<td data-key="History">48.91%</td>
+<td data-key="Calibration">49.04%</td>
+<td data-key="Duration">49.14%</td>
+</tr>
+<tr><th scope="row">Seven-way loss</th>
+<td data-key="History">0.361919</td>
+<td data-key="Calibration">0.361697</td>
+<td data-key="Duration">0.361661</td>
+</tr>
+<tr><th scope="row">Seven-way accuracy</th>
+<td data-key="History">90.48198%</td>
+<td data-key="Calibration">90.48363%</td>
+<td data-key="Duration">90.48379%</td>
+</tr>
+</tbody></table>
+<p class="small">Lower losses and Brier scores are better. Adjusting r keeps q and the odds among the other five destinations fixed. Loss differences have equal sums in all three factorizations. Only the seven-way denominator is larger.</p>
+<table class="effect"><caption>Table 2 · Binary log loss among observed changes</caption><thead><tr>
+<th scope="col">Check</th>
+<th scope="col">Changes</th>
+<th scope="col">Calibration</th>
+<th scope="col">Duration</th>
+<th scope="col">Difference</th>
+</tr></thead><tbody>
+<tr><th scope="row">2016</th>
+<td data-key="Changes">75,017</td>
+<td data-key="Calibration">0.531967</td>
+<td data-key="Duration">0.531928</td>
+<td data-key="Difference" class="good" style="--size:0.983%;--left:49.017%">−0.000039</td>
+</tr>
+<tr><th scope="row">2017</th>
+<td data-key="Changes">72,798</td>
+<td data-key="Calibration">0.534249</td>
+<td data-key="Duration">0.533310</td>
+<td data-key="Difference" class="good" style="--size:23.493%;--left:26.507%">−0.000940</td>
+</tr>
+<tr><th scope="row">Seven minutes later</th>
+<td data-key="Changes">145,396</td>
+<td data-key="Calibration">0.528941</td>
+<td data-key="Duration">0.528248</td>
+<td data-key="Difference" class="good" style="--size:17.302%;--left:32.698%">−0.000692</td>
+</tr>
+<tr><th scope="row">Neither label is Other</th>
+<td data-key="Changes">62,867</td>
+<td data-key="Calibration">0.458318</td>
+<td data-key="Duration">0.456615</td>
+<td data-key="Difference" class="good" style="--size:42.568%;--left:7.432%">−0.001703</td>
+</tr>
+<tr><th scope="row">2025</th>
+<td data-key="Changes">47,585</td>
+<td data-key="Calibration">0.514283</td>
+<td data-key="Duration">0.513401</td>
+<td data-key="Difference" class="good" style="--size:22.061%;--left:27.939%">−0.000882</td>
+</tr>
+<tr><th scope="row">Return</th>
+<td data-key="Changes">46,024</td>
+<td data-key="Calibration">1.042550</td>
+<td data-key="Duration">1.042280</td>
+<td data-key="Difference" class="good" style="--size:6.748%;--left:43.252%">−0.000270</td>
+</tr>
+<tr><th scope="row">Third category</th>
+<td data-key="Changes">101,791</td>
+<td data-key="Calibration">0.306115</td>
+<td data-key="Duration">0.305537</td>
+<td data-key="Difference" class="good" style="--size:14.439%;--left:35.561%">−0.000578</td>
+</tr>
+</tbody></table>
+<p class="small">Differences are Duration minus Calibration. Bars extend left for lower loss. The 2016 gain was close to zero. We had studied 2025 previously and its fieldwork has a gap. The last two groups require outcome information.</p>
+<footer><a href="#en-question">Prior duration and return forecasts</a><span>2026.12.23</span></footer>
+</section>
+<section id="en-groups">
+<header><b>Human Worldmodel</b><span>Research draft  ·  04 / 05</span></header>
+
+<div class="eyebrow">Heterogeneity</div>
+<h2>Errors grew after very short spells</h2>
+<p>Both tables compare Duration with Calibration. Orange bars to the right show higher loss and green bars to the left show lower loss. Tables 3 and 4 share a scale.</p>
+<table class="effect"><caption>Table 3 · Previous duration in minutes</caption><thead><tr>
+<th scope="col">Previous spell</th>
+<th scope="col">Changes</th>
+<th scope="col">Observed</th>
+<th scope="col">Forecast</th>
+<th scope="col">Loss change</th>
+</tr></thead><tbody>
+<tr><th scope="row">1–4</th>
+<td data-key="Changes">2,371</td>
+<td data-key="Observed">32.50%</td>
+<td data-key="Forecast">28.33%</td>
+<td data-key="Loss change" class="bad" style="--size:41.017%;--left:50.000%">+0.006563</td>
+</tr>
+<tr><th scope="row">5–14</th>
+<td data-key="Changes">13,674</td>
+<td data-key="Observed">28.69%</td>
+<td data-key="Forecast">26.83%</td>
+<td data-key="Loss change" class="good" style="--size:6.676%;--left:43.324%">−0.001068</td>
+</tr>
+<tr><th scope="row">15–29</th>
+<td data-key="Changes">24,775</td>
+<td data-key="Observed">25.93%</td>
+<td data-key="Forecast">24.59%</td>
+<td data-key="Loss change" class="good" style="--size:2.697%;--left:47.303%">−0.000432</td>
+</tr>
+<tr><th scope="row">30–59</th>
+<td data-key="Changes">37,192</td>
+<td data-key="Observed">28.17%</td>
+<td data-key="Forecast">25.81%</td>
+<td data-key="Loss change" class="good" style="--size:4.314%;--left:45.686%">−0.000690</td>
+</tr>
+<tr><th scope="row">60–119</th>
+<td data-key="Changes">31,578</td>
+<td data-key="Observed">33.43%</td>
+<td data-key="Forecast">31.32%</td>
+<td data-key="Loss change" class="good" style="--size:4.804%;--left:45.196%">−0.000769</td>
+</tr>
+<tr><th scope="row">120+</th>
+<td data-key="Changes">38,225</td>
+<td data-key="Observed">35.13%</td>
+<td data-key="Forecast">33.42%</td>
+<td data-key="Loss change" class="good" style="--size:1.873%;--left:48.127%">−0.000300</td>
+</tr>
+</tbody></table>
+<table class="effect"><caption>Table 4 · Previous activity category</caption><thead><tr>
+<th scope="col">Previous spell</th>
+<th scope="col">Changes</th>
+<th scope="col">Observed</th>
+<th scope="col">Forecast</th>
+<th scope="col">Loss change</th>
+</tr></thead><tbody>
+<tr><th scope="row">Sleep</th>
+<td data-key="Changes">4,731</td>
+<td data-key="Observed">27.01%</td>
+<td data-key="Forecast">28.40%</td>
+<td data-key="Loss change" class="good" style="--size:3.473%;--left:46.527%">−0.000556</td>
+</tr>
+<tr><th scope="row">Food or drink</th>
+<td data-key="Changes">26,200</td>
+<td data-key="Observed">8.21%</td>
+<td data-key="Forecast">8.57%</td>
+<td data-key="Loss change" class="good" style="--size:3.017%;--left:46.983%">−0.000483</td>
+</tr>
+<tr><th scope="row">Household</th>
+<td data-key="Changes">38,428</td>
+<td data-key="Observed">34.11%</td>
+<td data-key="Forecast">32.70%</td>
+<td data-key="Loss change" class="good" style="--size:2.984%;--left:47.016%">−0.000477</td>
+</tr>
+<tr><th scope="row">Work or study</th>
+<td data-key="Changes">3,714</td>
+<td data-key="Observed">19.52%</td>
+<td data-key="Forecast">21.66%</td>
+<td data-key="Loss change" class="good" style="--size:47.476%;--left:2.524%">−0.007596</td>
+</tr>
+<tr><th scope="row">Leisure</th>
+<td data-key="Changes">30,523</td>
+<td data-key="Observed">38.69%</td>
+<td data-key="Forecast">35.71%</td>
+<td data-key="Loss change" class="good" style="--size:1.917%;--left:48.083%">−0.000307</td>
+</tr>
+<tr><th scope="row">Exercise</th>
+<td data-key="Changes">972</td>
+<td data-key="Observed">2.60%</td>
+<td data-key="Forecast">1.18%</td>
+<td data-key="Loss change" class="good" style="--size:8.525%;--left:41.475%">−0.001364</td>
+</tr>
+<tr><th scope="row">Other</th>
+<td data-key="Changes">43,247</td>
+<td data-key="Observed">38.49%</td>
+<td data-key="Forecast">34.63%</td>
+<td data-key="Loss change" class="bad" style="--size:0.762%;--left:50.000%">+0.000122</td>
+</tr>
+</tbody></table>
+<p>Loss also rose after Other. After work or exercise, Duration improved over Calibration but fell short of History. The exercise sample was small.</p>
+<p class="small">These estimates have no adjustment for multiple comparisons. They do not justify choosing a separate model per subgroup.</p>
+<footer><a href="#en-question">Prior duration and return forecasts</a><span>2026.12.23</span></footer>
+</section>
+<section id="en-record">
+<header><b>Human Worldmodel</b><span>Research draft  ·  05 / 05</span></header>
+
+<div class="eyebrow">Interpretation and record</div>
+<h2>Length alone cannot identify intent</h2>
+<p>We resampled whole diaries in pairs within each year 10,000 times and took the 2.5th and 97.5th percentiles. Fitted parameters and original weights stayed fixed. The interval approaches zero and omits refitting and full survey-design uncertainty.</p>
+<p>We shuffled lengths 100 times within year, day type, four-hour block, current and previous class, and elapsed band. Assignments changed for 69.28% of rows and loss averaged 0.534549. Some constructed histories may be impossible.</p>
+<p>Retrospective diaries may omit short tasks or round their durations. Multiple intervening changes can go undetected. Working longer need not cause a return. A useful next step is frozen-model replication in a different survey after aligning activity and location codes.</p>
+<h3>How the game uses this result</h3>
+<p>We lack evidence for forecasting an individual player's day. A player must enable time use, history and length. The game uses previous duration only after observing both boundaries. Trying a different duration in the chart leaves the record and action alone.</p>
+<h3>Audit trail and sources</h3>
+<ol class="small">
+<li><a href="destination.html">Previous study</a> · An exploratory result on 2018–19 motivated this analysis. There was no external registration.</li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/562e6f6/tools/evidence/PRIOR_DURATION_PROTOCOL.md">Protocol · 562e6f6</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/d4617d6/tools/evidence/prior_duration_study.py">Scoring · d4617d6</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/aa631f6/tools/evidence/prior_duration_results.json">Results · aa631f6</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/095ce01/tools/evidence/PRIOR_DURATION.md">Reproduction</a></li>
+<li>US Bureau of Labor Statistics. <a href="https://www.bls.gov/tus/atususersguide.pdf">American Time Use Survey</a> · <a href="https://www.bls.gov/tus/data/datafiles_2016.htm">2016</a> · <a href="https://www.bls.gov/tus/data/datafiles_2017.htm">2017</a> · <a href="https://www.bls.gov/tus/data/datafiles_2022.htm">2022</a> · <a href="https://www.bls.gov/tus/data/datafiles_2023.htm">2023</a> · <a href="https://www.bls.gov/tus/data/datafiles_2024.htm">2024</a> · <a href="https://www.bls.gov/tus/data/datafiles_2025.htm">2025</a>. <a href="https://www.bls.gov/tus/notices/2026/october2025shutdown.htm">2025 fieldwork interruption</a>.</li>
+<li>Lund AM, Gouripeddi R, Facelli JC. <a href="https://doi.org/10.5210/ojphi.v12i1.10588">Generation and classification of activity sequences for spatiotemporal modeling of human populations.</a> 2020.</li>
+<li>Gneiting T, Raftery AE. <a href="https://doi.org/10.1198/016214506000001437">Strictly proper scoring rules, prediction, and estimation.</a> 2007.</li>
+</ol>
+<p class="meta"><a href="../#world/home">Try the apartment</a> · The diary starts disabled. Simulated choices would require a separate validation study.</p>
+<footer><a href="#en-question">Prior duration and return forecasts</a><span>2026.12.23</span></footer>
+</section>
+</article>
+<!-- end study -->
+</main>
+</body>
+</html>

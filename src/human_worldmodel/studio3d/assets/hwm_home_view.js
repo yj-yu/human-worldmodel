@@ -480,6 +480,7 @@
    )
    .join('')}
  <p>${t('가상 인체의 추정치입니다. 과량 섭취는 자료 범위를 벗어나며 소변 농도는 실제 검사에 쓸 수 없습니다.', 'Simulated estimates. Large portions extrapolate beyond available evidence. Urine results are unsuitable for clinical use.')}</p>
+ ${d.run.samples.length ? `<details class="hm-urine-evidence"><summary>${t('요당 수치를 어디까지 믿을 수 있나?', 'How reliable are the urine estimates?')}</summary>${V.urineEvidence(t)}</details>` : ''}
  ${d.log.some((x) => x.action?.kind === 'ergometer' || H.exposed(x)) ? '<p>' + t('발한 계산', 'Sweat model') + ' · ' + (d.person.thermalSweat ? t('열수지', 'Heat balance') : t('활동과 온도', 'Activity and temperature')) + '</p>' : ''}
  <div class="hm-stat">${t('실내 CO₂', 'Room CO₂')} <b>${S.HomeAirView.ppm(S.HomeAir.read(d).ppm)}</b> · ${t('거실 창', 'Window')} ${S.HomeAirView.pct(d.opening, t)}</div>
  <h4>${t('집에서 한 일', 'Home history')} · ${d.log.length}</h4>
@@ -718,6 +719,7 @@
  <p>${t('“한 시간 알아서 생활해” 또는 시간 → 스스로 생활에서 게임 목표를 조절해 보세요. 움직일 때마다 여러 행동을 비교하고 하나씩 고릅니다.', 'Try “autoplay for an hour” or Wait → Autoplay. Edit the game targets and see the alternatives behind each choice.')}</p>
  <p>${t('기본은 행동할 때만 시간이 흐릅니다. 시계 옆 재생 버튼이나 P로 가만히 있을 때도 시간을 보냅니다. 시계에서 속도를 정합니다. 1.25 m/s로 걸은 거리 75 m마다 걷기 1분을 더합니다. 짧은 거리는 누적됩니다.', 'Time follows actions by default. Play beside the clock or P also advances time at rest. Set the speed in the clock. At 1.25 m/s each 75 m travelled adds one minute of walking. Shorter trips accumulate.')}</p>
  <p>${t('24시간 동안 조건 16개까지 가능합니다. 기본 실내 온도는 22°C입니다. 수치, 소변 성분, 움직임은 연구용 가정입니다.', 'Up to 16 events over 24 hours. Default temperature is 22°C. Readings, urine and movement are simulated research assumptions.')}</p>
+ ${V.research(t)}
  ${btn('places', t('목적지 고르기', 'Choose destination'), '', 'hm-go')}`;
   }
   S.HomeView = Object.freeze({

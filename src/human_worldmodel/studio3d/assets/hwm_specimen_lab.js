@@ -97,8 +97,7 @@
     <summary>${t('계산과 검증 범위', 'Assumptions and evidence')}</summary>
     <p>${t('각 분의 생성량이 선택한 시점까지 얼마나 도달하고 남는지 계산합니다. 방광은 완전히 섞인다고 가정합니다. 시작 전에 이동하던 양은 배경 생성률과 평균 이동 시간의 곱입니다.', 'Each minute contributes according to arrival and retention before the target. Bladder contents mix uniformly. Initial transit inventory equals the resting rate times mean delay.')}</p>
     <p>${t('고정 시간은 같은 분 수만큼 이동을 늦춥니다. 혼합은 평균 시간이 같은 두 구획을 차례로 지납니다. 평균을 바꾸면 처음 이동 중인 양도 바뀝니다. 둘 다 이 화면에서만 비교됩니다.', 'The fixed model shifts delivery by a whole number of minutes. The other model mixes in two successive pools of equal mean duration. Changing mean delay also changes the starting inventory. Changes stay here.')}</p>
-    <p>${t('소변 100 mL당 포도당 g 수가 % w/v입니다. 특정 음식의 당을 식별하거나 한 시간 뒤 개인의 요당을 예측할 수 없습니다.', '% w/v is grams of glucose per 100 mL of urine. The model cannot attribute glucose to a particular food or predict someone’s urine glucose one hour later.')}</p>
-    <p>${t('정맥 포도당을 받은 입원 환자 5명의 공개 그림을 읽어 별도로 비교했습니다. 한 명씩 제외한 요당 배설률 평균 절대 오차는 두 구획 8.44, 즉시 이동 8.35, 항상 0으로 두면 5.90 mg/min이었습니다. 식후 검체 농도를 검증한 자료가 아닙니다.', 'In a separate check on published figures from 5 inpatients given IV glucose, leave-one-person-out mean absolute error for glucose excretion was 8.44 for two pools, 8.35 for instant transfer and 5.90 mg/min for zero. This cannot validate post-meal urine concentrations.')}</p>
+    ${V.urineEvidence(t)}
     <small>De Gaetano et al. (2014) · PMC3906102<br>Neal et al. (2018) · PMC6293306<br>BodyParts3D © DBCLS · CC BY 4.0 · ${t('가공한 요로 표면', 'Modified urinary surfaces')}</small>
   </details>
  </section></div>`;

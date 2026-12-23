@@ -1,5 +1,7 @@
 # When is a return to the previous activity predictable?
 
+[Korean and English research draft](https://yj-yu.github.io/human-worldmodel/research/duration.html) · [Research index](https://yj-yu.github.io/human-worldmodel/research/). Use `python tools/evidence/prior_duration_paper.py` to check the report and tables. Print to PDF in the selected language for a five-page copy.
+
 A person may get up from their desk to eat. Can time already spent at the desk help predict a return? On an earlier pair of survey years, knowing the previous spell length gave a small improvement over fitting the same type of correction without length. It barely affected overall accuracy. Both models underestimated how often the previous category occurred again.
 
 ## Separation of training and evaluation
