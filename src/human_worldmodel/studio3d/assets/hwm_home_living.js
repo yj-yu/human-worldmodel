@@ -335,5 +335,5 @@
     }
     return choice;
   }
-  S.HomeLiving = Object.freeze({ fields, start, state, visit, menu, assess, decide });
+  S.HomeLiving = Object.freeze({ fields, start, state, route, visit, menu, assess, decide });
 })(globalThis);

@@ -1971,6 +1971,7 @@ LIVING = (
     require('./hwm_prior_duration_data');
     require('./hwm_home_rhythm');
     require('./hwm_home_living');
+    require('./hwm_home_tasks');
     require('./hwm_world_view');
     require('./hwm_home_view');
     require('./hwm_home_living_view');
@@ -2271,6 +2272,135 @@ def test_home_hob_language_shares_a_real_cooking_visit_and_rejects_quantity_loss
       }
       assert.equal(initial.at,0);
     })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
+def test_home_goals_read_unordered_targets_without_discarding_quantities():
+    run(
+        LIVING
+        + """
+    (async()=>{
+      const defaults={meal:true,tidy:true,minutes:55,bike:10,drink:250};
+      for (const text of [
+        '55분 안에 라면, 자전거 10분, 물 250mL, 설거지까지 알아서 해',
+        '집에서 55분 안에 라면 한 그릇 끓여 먹고 물 한 잔 마시고 자전거 10분 타고 설거지까지 해줘',
+        'home goals: ramen, dishes, bike 10 min and water 250 mL within 55 min',
+        'Cycle for 10 minutes, eat ramen, drink 250 mL water and wash the dishes within 55 minutes'
+      ])assert.deepEqual((await read(text)).tasks,defaults,text);
+      const v=await read('비 오고 실내 26도, 한 시간 안에 라면을 60도까지 식혀서 먹고 설거지까지 해줘');
+      assert.deepEqual(v.tasks,{meal:true,tidy:true,minutes:60,temperature:60});
+      assert.equal(v.setup.sky,'rain'); assert.equal(v.setup.day.temperature,26);
+      assert.equal(record.day.at,0);assert.equal(record.sky,'clear');assert.equal(record.day.temperature,22);
+      assert.deepEqual((await read('집안 목표 물 두 잔, 방광 150mL 이하')).tasks,
+        {meal:false,tidy:false,bladder:150,drink:500});
+      assert.deepEqual((await read('Plan within an hour: bike at 180 W for 6 min, shortest walk')).tasks,
+        {meal:false,tidy:false,minutes:60,ride:180,bike:6,priority:'distance'});
+      assert.deepEqual((await read('목표 1시간 반 안에 뚜껑 덮고 인덕션 900W로 라면 먹기, 절전')).tasks,
+        {meal:true,tidy:false,minutes:90,lid:'on',watts:900,priority:'electric'});
+      assert.deepEqual((await read('집안 목표')).tasks,{});
+      for(const s of ['목표 45분 안에 라면 두 그릇 먹기','목표 55분 안에 라면, 설거지, 양치질',
+        '목표 55분 안에 라면 식사, 1시간 안에 설거지','plan: water 250 mL and drink 50 mL water',
+        'home goals: lid on, cycle for 4 minutes','home goals: ramen with 300 g of eggs',
+        '50분 안에 라면 먹고 물 2.5잔 마시기','plan: water 250 mL insulin 12'])
+        await assert.rejects(read(s),/taskSyntax/,s);
+      assert.equal((await read('라면 한 그릇 끓여 먹고 한 시간 뒤 소변')).jobs.length,4);
+      assert.deepEqual((await read('30분 알아서 생활해')).living,{minutes:30});
+    })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
+def test_home_goals_share_real_cooling_time_and_only_dispatch_the_next_visit():
+    run(
+        LIVING
+        + """
+    const {HomeTasks:T,HomeHob:K}=HWMStudio;
+    const d=H.initial();
+    const solve=(opt={},state=d)=>T.search(state,M.spawn,T.start(state,opt));
+    for(const [key,[,lo,hi]] of Object.entries(T.fields))
+      for(const value of [lo-1,hi+1,0.2,'2',Infinity,NaN])
+        assert.throws(()=>T.start(d,{[key]:value}),/taskRange/);
+    for(const opt of [{meal:1},{bike:-2},{bladder:49},{drink:9},{priority:'auto'},{lid:true}])
+      assert.throws(()=>T.start(d,opt),/taskRange/);
+    assert.throws(()=>T.start(d,{meal:false,tidy:false}),/taskEmpty/);
+    assert.throws(()=>T.start(H.initial({at:1420})),/time/);
+    const opt={drink:250,bike:10};
+    const before=JSON.stringify(d);
+    const fastPlan=solve(opt);
+    const s=fastPlan.selected;
+    assert(fastPlan.ok);assert.equal(s.end,48);assert.equal(s.cooling,0);assert.equal(s.reused,12);
+    assert.deepEqual(s.steps.map(x=>x.reason),['cook','bike','drink','serve','tidy']);
+    assert(s.temp<=65&&s.temp>64);
+    assert.equal(fastPlan.serial.end-s.end,12);
+    assert.equal(fastPlan.other.end,64);
+    assert.equal(solve({priority:'electric',...opt}).selected.cover,false);
+    const second=solve({priority:'electric',minutes:65,...opt});
+    assert.equal(second.selected.cover,true);
+    assert.equal(second.selected.wh,fastPlan.other.wh);
+    assert(second.selected.wh<s.wh);
+    assert.equal(solve({minutes:47,...opt}).reason,'late');
+    assert.throws(()=>T.decide(d,M.spawn,T.start(d,{minutes:47,...opt})),/taskMiss/);
+    const warm=H.climate(d,36,35,1);
+    assert.equal(solve({temperature:35},warm).reason,'cold');
+    assert.equal(solve({temperature:55},warm).fastest.end,61);
+    assert.equal(JSON.stringify(d),before);
+    const plan=T.start(d,{...opt,bladder:120});
+    const forecast=T.search(d,M.spawn,plan);
+    assert(forecast.selected.beforeVoid>120);
+    assert.equal(forecast.selected.end,50);
+    let point=M.spawn,state=d;
+    const result=[];
+    for(let i=0;i<10;i++){
+      const dec=T.decide(state,point,plan);
+      if(!dec)break;
+      assert.equal(dec.projected,50);
+      result.push(dec.reason);
+      ({position:point,day:state}=L.visit(state,point,dec.best.job));
+      assert.equal(state.at,dec.best.end);
+    }
+    assert.deepEqual(result,[...s.steps.map(x=>x.reason),'bladder','hands']);
+    assert.equal(K.state(state),null);assert.equal(H.sinkLoad(state).count,0);
+    assert.equal(state.run.samples.length,1);
+    assert.deepEqual(T.readouts(state,0),forecast.selected.stats);
+    assert(H.value(state,'bladder')<120);assert.equal(state.at,50);
+    assert.equal(JSON.stringify(d),before);
+    """
+    )
+
+
+def test_home_goals_respect_cooked_leftovers_sink_queue_and_walk_boundary():
+    run(
+        LIVING
+        + """
+    const {HomeTasks:T,HomeHob:K}=HWMStudio;
+    const d=H.initial();
+    const load=state=>place(state,'table',{kind:'meal',...F.meal([F.entry('apple',.5)])});
+    const ready=place(load(d),'hob',K.cook(d));
+    const plan=T.start(ready);
+    assert.equal(plan.source,'pot');
+    const compare=state=>T.search(state,M.spawn,T.start(state)).selected;
+    assert.equal(compare(ready).wh,0);
+    const half=H.until(ready,place(ready,'table',K.plate(ready)).log.at(-1),13);
+    assert.equal(T.start(half).source,'table');
+    const x=compare(half);
+    assert.deepEqual(x.steps.map(s=>s.reason),['resume','tidy']);
+    assert.equal(x.steps[0].job.input.resumeAt,ready.at);
+    assert.equal(x.end-half.at,12+6);
+    assert.equal(H.leftovers(half).length,1);
+    assert.equal(H.sinkLoad(half).minutes,3);
+    assert(T.start(H.until(load(d),ready.log.at(-1),3)).replaces);
+    assert.deepEqual(T.search(d,M.spawn,T.start(d,{meal:false})).selected.steps,[]);
+    const hot=place(d,'hob',K.cook(d));
+    const n=K.coolFor(hot,65);
+    assert.equal(n,12);
+    const warm=H.wait(hot,n-1);
+    const moving=H.walk(warm,74.9);
+    const s=compare(moving);
+    assert.equal(s.steps[0].reason,'serve');assert.equal(s.steps[0].at,moving.at+1);
+    assert.equal(compare(warm).steps[0].reason,'cool');
+    const adjustment=T.decide(H.climate(ready,35,40,1),M.spawn,plan);
+    assert.notEqual(adjustment.projected,compare(ready).end);
     """
     )
 

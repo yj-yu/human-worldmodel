@@ -11244,6 +11244,86 @@ def test_home_wash_visit_is_timed_and_keeps_tap_water_out_of_the_body(staged_pag
     assert not errors
 
 
+def test_home_goals_replan_deadlines_and_compare_the_offline_run(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", requests.append)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def command(words):
+        page.fill("#hm-input", words)
+        page.press("#hm-input", "Enter")
+        page.wait_for_selector("#hm-tasks")
+
+    def visits():
+        return page.locator("#hm-task-preview li").evaluate_all(
+            "rows=>rows.map(el=>el.dataset.job)"
+        )
+
+    command("비 오고 실내 36도, 집안 목표 라면 35도까지 식혀 먹기")
+    run = page.locator("[data-hm=task-run]")
+    assert run.is_disabled()
+    assert not visits()
+    press("back")
+    root = page.locator("#hm-root")
+    assert root.get_attribute("data-sky") == "clear"
+    assert root.get_attribute("data-minute") == "0"
+    command("집안 목표 40분 안에 라면, 자전거 10분, 물 250mL, 설거지")
+    assert run.is_disabled()
+    press("task-extend")
+    assert page.input_value("#hm-task-minutes") == "48"
+    assert run.is_enabled()
+    assert visits() == ["cook", "bike", "drink", "serve", "tidy"]
+    press("task-other")
+    assert page.input_value("#hm-task-minutes") == "64"
+    assert page.input_value("#hm-task-lid") == "on"
+    assert "cool" in visits()
+    assert root.get_attribute("data-actions") == "0"
+    assert page.locator("#hm-sheet").evaluate("el=>el.scrollWidth<=el.clientWidth")
+    press("back")
+    command("home goals: ramen, dishes, bike 10 min and water 250 mL within 55 min")
+    page.locator("#hm-task-extras summary").click()
+    page.fill("#hm-task-bladder", "40")
+    assert run.is_disabled()
+    page.fill("#hm-task-bladder", "120")
+    expected = ["cook", "bike", "drink", "serve", "tidy", "bladder", "hands"]
+    assert visits() == expected
+    assert run.is_enabled()
+    press("task-run")
+    page.wait_for_selector("#hm-tasks-done", timeout=60000)
+    assert root.get_attribute("data-minute") == "50"
+    assert root.get_attribute("data-used-plates") == "0"
+    assert page.locator("#hm-sheet").evaluate("el=>el.scrollWidth<=el.clientWidth")
+    with page.expect_download() as exported:
+        press("live-save")
+    rows = list(csv.DictReader(io.StringIO(exported.value.path().read_text())))
+    assert [r["visit"] for r in rows] == expected
+    assert float(rows[3]["start_temp_c"]) <= 65
+    for r in rows:
+        assert r["forecast_end_minute"] == r["run_end_minute"] == "50"
+        for key in ["glucose_mg_dl", "active_kcal", "bladder_ml", "co2_ppm", "day_fluid_change_ml"]:
+            assert r["forecast_final_" + key] == r["run_final_" + key]
+    press("live-journal")
+    press("live-log")
+    assert page.is_visible("#hm-tasks-done")
+    press("back")
+    press("undo")
+    press("journal")
+    assert not page.is_visible("[data-hm=live-log]")
+    assert not errors and not requests
+
+
 def test_home_hob_cooks_cools_and_plates_one_bowl_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

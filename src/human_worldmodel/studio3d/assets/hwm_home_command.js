@@ -107,12 +107,12 @@
         [
           'sky',
           'rain',
-          /^(?:(?:창밖(?:에(?:는)?)?|밖에|날씨(?:를|는)?)?\s*비(?:가)?\s*(?:오는\s*날|오는|오게|내리게|내리는\s*날|내려|로)|(?:make it rain|rainy(?: weather)?|rain outside|rain)\b)/,
+          /^(?:(?:창밖(?:에(?:는)?)?|밖에|날씨(?:를|는)?)?\s*비(?:가)?\s*(?:오는\s*날|오는|오게|오고|내리게|내리는\s*날|내려|로)|(?:make it rain|rainy(?: weather)?|rain outside|rain)\b)/,
         ],
         [
           'sky',
           'snow',
-          /^(?:(?:창밖(?:에(?:는)?)?|밖에|날씨(?:를|는)?)?\s*눈(?:이)?\s*(?:오는\s*날|오는|오게|내리게|내리는\s*날|내려|으로)|(?:let it snow|snowy(?: weather)?|snow outside|snow)\b)/,
+          /^(?:(?:창밖(?:에(?:는)?)?|밖에|날씨(?:를|는)?)?\s*눈(?:이)?\s*(?:오는\s*날|오는|오게|오고|내리게|내리는\s*날|내려|으로)|(?:let it snow|snowy(?: weather)?|snow outside|snow)\b)/,
         ],
         [
           'sky',
@@ -263,6 +263,8 @@
     const direct = I.link(s)?.request || s;
     const request = parse(direct);
     const route = S.HomeResponse.read;
+    const tasks = S.HomeTasks?.request(request?.text ?? direct);
+    if (tasks) return { tasks, ...(request ? { setup: simulate(record, request.edit) } : {}) };
     const auto = living(request?.text ?? direct);
     if (!request) return auto ? { living: auto } : route(direct, record.day, analyze);
     const setup = simulate(record, request.edit);

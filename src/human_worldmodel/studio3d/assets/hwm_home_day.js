@@ -285,12 +285,21 @@
   // The planner reads the body only once, after travelling, acting and
   // (optionally) resting to a common horizon. Record each segment with
   // the same room, clock and serving rules used for manual actions.
-  function prepare(day, { legs, position }, { id, input }, horizon = null) {
+  function extend(day, { legs, position }, { id, input }) {
     let next = day;
     for (const metres of legs) next = distance(next, metres);
     if (id === 'wait') next = rest(next, input.duration);
     else if (id === 'window') next = vent(next, input.opening);
     else next = visit(next, position, id, input);
+    return next;
+  }
+  // A branch can accrue several physical stops before evaluating the
+  // body once. Never expose yesterday's readings on a future agenda.
+  const stage = (day, route, job) => ({ ...extend(day, route, job), run: undefined });
+  const evaluate = (agenda) => finish(agenda, 0);
+  function prepare(day, route, job, horizon = null) {
+    const { position } = route;
+    let next = extend(day, route, job);
     const end = next.at;
     if (horizon !== null) {
       check(Number.isInteger(horizon) && end <= horizon, 'time');
@@ -426,6 +435,8 @@
     wait,
     walk,
     prepare,
+    stage,
+    evaluate,
     project,
     replay,
     through,

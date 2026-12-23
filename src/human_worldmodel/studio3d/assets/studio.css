@@ -53129,3 +53129,219 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     padding-block: 5px;
   }
 }
+
+/* Deadline planner. Keep colours and durations aligned with the same
+   visits in the preview, completed route and exported decision log. */
+#hm-root .hm-schedule {
+  font-variant-numeric: tabular-nums;
+  --deadline: #fdb18b;
+}
+#hm-root .hm-task-flags {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 10px;
+}
+#hm-root #hm-sheet .hm-task-flags label {
+  margin: 0;
+  padding: 7px 10px;
+  background: #d1ecff08;
+  border: 1px solid var(--hm-line);
+  border-radius: 10px;
+  color: var(--hm-quiet);
+}
+#hm-root #hm-sheet .hm-task-flags label:has(:checked) {
+  color: var(--hm-accent);
+  background: #86fdd912;
+  border-color: #8aeace66;
+}
+#hm-root #hm-sheet .hm-task-flags input {
+  accent-color: var(--hm-accent);
+  cursor: pointer;
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  margin: 0;
+}
+#hm-root .hm-schedule details {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--hm-line);
+  border-radius: 0;
+}
+#hm-root .hm-schedule summary {
+  display: list-item;
+  cursor: pointer;
+  list-style-position: inside;
+  font-size: 13px;
+  padding: 10px 0;
+  color: var(--hm-ink);
+  min-height: 39px;
+}
+#hm-root .hm-schedule summary:hover,
+#hm-root .hm-schedule summary::marker {
+  color: var(--hm-accent);
+}
+#hm-root .hm-schedule p {
+  font-size: 12px;
+  color: var(--hm-quiet);
+  line-height: 1.6;
+  margin: 7px 0 10px;
+}
+#hm-root #hm-tasks label:has(:disabled) {
+  display: none;
+}
+#hm-root .hm-schedule .hm-task-warn {
+  color: var(--deadline);
+}
+#hm-root #hm-task-preview {
+  padding-top: 4px;
+  margin-bottom: 9px;
+}
+#hm-root .hm-schedule-time {
+  color: var(--hm-accent);
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #9eefdf0e;
+}
+#hm-root .hm-schedule-time[data-late='true'] {
+  color: var(--deadline);
+  background: #ffb88413;
+}
+#hm-root .hm-schedule-time > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 10px;
+  flex-wrap: wrap;
+}
+#hm-root .hm-schedule-time strong {
+  font-size: 19px;
+  color: #f3fbfa;
+}
+#hm-root .hm-schedule-time b,
+#hm-root .hm-schedule-time span {
+  font-size: 13px;
+}
+#hm-root .hm-task-list small,
+#hm-root .hm-schedule-time small {
+  color: var(--hm-quiet);
+  font-size: 11.5px;
+}
+#hm-root .hm-task-line {
+  display: flex;
+  position: relative;
+  height: 8px;
+  margin: 11px 0 5px;
+  border-radius: 3px;
+  background: #bbdddd16;
+}
+#hm-root .hm-task-line i {
+  background: var(--task);
+  border-radius: 2px;
+  box-shadow: inset -1px 0 #13212b;
+}
+#hm-root .hm-task-line span {
+  position: absolute;
+  width: 3px;
+  height: 16px;
+  top: -4px;
+  border-radius: 2px;
+  background: white;
+  box-shadow: 0 0 0 1px #593626;
+}
+#hm-root .hm-schedule [data-job] {
+  --task: #acc0d2;
+}
+#hm-root .hm-schedule [data-job='cook'] {
+  --task: #ff996b;
+}
+#hm-root .hm-schedule [data-job='bike'] {
+  --task: #8de4c1;
+}
+#hm-root .hm-schedule :is([data-job='serve'],[data-job='resume']) {
+  --task: #f3cc81;
+}
+#hm-root .hm-schedule [data-job='drink'] {
+  --task: #82d6ff;
+}
+#hm-root .hm-schedule [data-job='tidy'] {
+  --task: #b8adfe;
+}
+#hm-root .hm-schedule :is([data-job='hands'],[data-job='bladder']) {
+  --task: #8be4ea;
+}
+#hm-root ol.hm-task-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 6px;
+}
+#hm-root ol.hm-task-list li {
+  display: grid;
+  grid-template-columns: max-content auto 1fr max-content;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 1px;
+  margin: 0;
+  color: var(--hm-ink);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.35;
+  word-break: keep-all;
+  border-bottom: 1px solid #bfe5ed0e;
+}
+#hm-root ol.hm-task-list svg {
+  color: var(--task);
+}
+#hm-root ol.hm-task-list time {
+  color: var(--hm-quiet);
+  font-size: 11.5px;
+}
+#hm-root ol.hm-task-list small {
+  display: inline-block;
+  white-space: nowrap;
+  padding-left: 2px;
+}
+#hm-root .hm-schedule .hm-task-gain {
+  color: var(--hm-accent);
+  margin-bottom: 4px;
+}
+#hm-root #hm-sheet .hm-schedule .hm-other-lid {
+  margin-top: 5px;
+  font-size: 12px;
+}
+#hm-root .hm-schedule .hm-effects {
+  margin: 14px 0;
+}
+#hm-root .hm-schedule .hm-effects caption {
+  text-align: left;
+  color: var(--hm-accent);
+}
+#hm-root #hm-sheet .hm-schedule .hm-effects th:first-child {
+  width: 48%;
+}
+#hm-root #hm-task-preview {
+  scroll-margin-top: 62px;
+}
+#hm-root #hm-tasks .hm-task-commit {
+  position: sticky;
+  z-index: 1;
+  bottom: -12px;
+  padding-block: 8px;
+  background: #0e1b23;
+  box-shadow: 0 8px 6px 6px #0e1b23;
+}
+#hm-root #hm-sheet #hm-task-fix button {
+  color: var(--hm-ink);
+  border-color: var(--deadline);
+}
+#hm-root #hm-sheet #hm-task-fix button,
+#hm-root #hm-sheet #hm-tasks button[type='submit'] {
+  margin: 0;
+}
+@media (max-height: 430px) {
+  #hm-root #hm-tasks .hm-task-commit {
+    position: static;
+  }
+}

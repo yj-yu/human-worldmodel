@@ -133,6 +133,17 @@
     }
     return out;
   }
+  // First whole minute at or below the requested serving temperature
+  // if the room stays as it is. A lukewarm pan never has to be reheated.
+  function coolFor(day, target) {
+    const p = state(day);
+    check(p?.ready && Number.isFinite(target), 'hobEmpty');
+    if (p.temp <= target) return 0;
+    if (target <= day.temperature) return Infinity;
+    const k = conductance(p.pot.cover, day.air);
+    const ratio = (p.temp - day.temperature) / (target - day.temperature);
+    return Math.ceil((p.capacity * Math.log(ratio)) / (60 * k));
+  }
   function plate(day) {
     check(state(day)?.ready, 'hobEmpty');
     return { kind: 'meal', ...S.Foods.meal([S.Foods.entry('ramyeon')]), fromPot: true };
@@ -346,6 +357,7 @@
     sample,
     settings,
     cook,
+    coolFor,
     state,
     plate,
     visit,

@@ -134,6 +134,8 @@
         body: t('전신에서 이어 보기', 'Continue in body view'),
         wait: t('시간 보내기', 'Pass time'),
         living: t('스스로 생활', 'Autoplay'),
+        tasks: t('집안 목표', 'Home goals'),
+        completed: t('목표 달성', 'Goals complete'),
         lived: t('스스로 생활 기록', 'Autoplay log'),
         plan: t('입력한 동선', 'Your route'),
         room: t('환경 미리 보기', 'Room preview'),
@@ -152,6 +154,19 @@
     }
     function error(e) {
       const messages = {
+        taskSyntax: t(
+          '“55분 안에 라면, 물 250mL, 자전거 10분, 설거지”처럼 각 목표를 한 번씩 적으세요.',
+          'List each goal once, e.g. “Ramen, 250 mL water, cycle 10 min and dishes within 55 minutes”.',
+        ),
+        taskRange: t(
+          '제한 시간은 5~180분, 물은 10~500 mL, 자전거는 1~20분, 방광은 50~500 mL 범위로 설정하세요.',
+          'Use 5–180 minutes, 10–500 mL water, 1–20 min cycling and 50–500 mL bladder.',
+        ),
+        taskEmpty: t('목표를 하나 이상 골라 주세요.', 'Choose at least one goal.'),
+        taskMiss: t(
+          '남은 시간 안에 마칠 수 없어 여기서 멈췄습니다.',
+          'Stopped because the remaining goals no longer fit the deadline.',
+        ),
         homeGoal: t('스스로 생활은 5~180분까지 가능합니다.', 'Autoplay runs for 5 to 180 minutes.'),
         homeAutoSyntax: t(
           '“한 시간 알아서 생활해”처럼 시간과 모드만 적어 주세요.',
@@ -362,7 +377,7 @@
         note.textContent =
           t('스스로', 'Auto') +
           ' · ' +
-          cards.title(living.next.reason, t) +
+          (living.plan.kind === 'tasks' ? taskView : cards).title(living.next.reason, t) +
           ' · ' +
           l.at(day.start, living.plan.end) +
           t('까지', ' end');
@@ -400,6 +415,7 @@
       open = '';
       proposed = [];
       proposedGame = null;
+      proposedTasks = null;
       if (focus) scene.wake();
       flow.gap();
     }
@@ -1077,7 +1093,14 @@
       if (id === 'help') return show(id, B.help(l, scene.flat));
       if (id === 'journal') {
         const summary = hasLog()
-          ? B.action('live-log', t('스스로 생활 기록', 'Autoplay log'), 'flag', 'hm-secondary')
+          ? B.action(
+              'live-log',
+              latest.plan.kind === 'tasks'
+                ? t('집안 목표 기록', 'Home goals log')
+                : t('스스로 생활 기록', 'Autoplay log'),
+              'flag',
+              'hm-secondary',
+            )
           : '';
         show(id, summary + B.journal(day, l));
       }
@@ -1151,16 +1174,79 @@
     // A decision owns only a preview. Dispatch one ordinary visit through
     // the same walk, placement, animation, cancellation and undo path.
     const game = S.HomeLiving,
-      cards = S.HomeLivingView;
+      cards = S.HomeLivingView,
+      tasks = S.HomeTasks,
+      taskView = S.HomeTasksView;
     let living = null,
       latest = cached?.latest ?? null,
+      proposedTasks = null,
       proposedGame = null;
     function hasLog() {
       return latest && day.log[latest.day.log.length - 1] === latest.day.log.at(-1);
     }
     function showLog() {
+      if (latest.plan.kind === 'tasks') return show('completed', taskView.summary(latest, latest.day, l));
       show('lived', cards.summary(latest, latest.day, l));
-      cards.mountLog(content,latest,l);
+      cards.mountLog(content, latest, l);
+    }
+    function reviewTasks(values = {}, setup = null) {
+      const previewDay = setup?.day ?? day;
+      const plan = tasks.start(previewDay, { minutes: Math.min(55, 1440 - previewDay.at), ...values });
+      show('tasks', (setup ? B.roomPreview(setup, { day, lights, sky }, l) : '') + taskView.editor(plan, l));
+      if (setup) {
+        roomDraft = setup;
+        scene.redraw();
+      }
+      previewTasks();
+    }
+    function previewTasks() {
+      const form = $('tasks');
+      if (!form) return;
+      proposedTasks = null;
+      $('error').hidden = true;
+      const output = $('task-preview');
+      const button = form.querySelector('[type=submit]');
+      button.disabled = true;
+      const fix = $('task-fix');
+      fix.replaceChildren();
+      button.hidden = false;
+      const details = output.querySelector('.hm-task-method')?.open;
+      output.replaceChildren();
+      try {
+        const previewDay = roomDraft?.day ?? day;
+        const options = taskView.options($, previewDay);
+        if (!form.checkValidity()) {
+          output.textContent = t(
+            '표시된 범위 안에서 정수를 입력하세요.',
+            'Use whole numbers within the displayed ranges.',
+          );
+          return;
+        }
+        const plan = tasks.start(previewDay, options);
+        const forecast = tasks.search(previewDay, player.p, plan);
+        output.innerHTML = taskView.forecast(plan, forecast, previewDay, l);
+        if (details) output.querySelector('.hm-task-method')?.setAttribute('open', '');
+        const extend = output.querySelector('[data-hm="task-extend"]');
+        if (extend) {
+          fix.append(extend);
+          button.hidden = true;
+        }
+        proposedTasks = { plan, forecast };
+        button.disabled = !forecast.ok || !forecast.selected.steps.length;
+      } catch (err) {
+        error(err);
+      }
+    }
+    function startTasks() {
+      if (open !== 'tasks' || busyNow() || !proposedTasks?.forecast.ok) return;
+      const { plan, forecast } = proposedTasks;
+      if (!forecast.selected.steps.length) return;
+      flow.stop();
+      if (roomDraft) applyRoom(roomDraft);
+      living = { plan, forecast, steps: [], hold: $('manual').checked, next: null };
+      $('input').value = '';
+      close();
+      choose(tasks.decide(day, player.p, plan, forecast));
     }
     function reviewGame(values = {}, setup = null) {
       const previewDay = setup?.day ?? day;
@@ -1219,7 +1305,11 @@
     function choose(first) {
       const { plan, steps, hold } = living;
       try {
-        const decision = first || game.decide(day, player.p, plan, steps.at(-1)?.best);
+        const decision =
+          first ||
+          (plan.kind === 'tasks'
+            ? tasks.decide(day, player.p, plan)
+            : game.decide(day, player.p, plan, steps.at(-1)?.best));
         if (!decision) {
           if (steps.length) latest = { ...living, day };
           living = null;
@@ -1351,6 +1441,7 @@
           $('input').value = '';
           return request(result.id);
         }
+        if (result.tasks) return reviewTasks(result.tasks, result.setup);
         if (result.living) return reviewGame(result.living, result.setup);
         if (result.condition) return reviewCondition(result);
         present(result);
@@ -1438,6 +1529,7 @@
         if (e.target.matches('.hm-prior')) return cards.changeHistory(e.target, l);
         if (e.target.matches('.hm-trial-choice'))
           return S.HomeForecastView.change(e.target, proposedGame?.decision, latest, l);
+        if (e.target.id.startsWith('hm-task-')) return previewTasks();
         if (e.target.id.startsWith('hm-goal-')) return previewGame();
         if (e.target.closest('#hm-vent')) {
           if (open === 'time') showHeat();
@@ -1457,6 +1549,7 @@
       (e) => {
         e.preventDefault();
         try {
+          if (e.target.id === 'hm-tasks') return startTasks();
           if (e.target.id === 'hm-living') return startGame();
           if (e.target.id === 'hm-dock') read($('input').value);
           if (e.target.id === 'hm-use') execute(selected, inputValue(), $('manual').checked);
@@ -1552,10 +1645,21 @@
             $('manual').checked = manual;
             return;
           }
+          if (k === 'tasks') return reviewTasks();
+          if (k === 'task-other' || k === 'task-extend') {
+            taskView.adjust(k, $, proposedTasks);
+            previewTasks();
+            $('task-preview').scrollIntoView({ block: 'start' });
+            $('tasks').querySelector('[type=submit]').focus({ preventScroll: true });
+            return;
+          }
           if (k === 'live') return reviewGame();
           if (k === 'live-journal') return menu('journal');
           if (k === 'live-log' && hasLog()) return showLog();
-          if (k === 'live-save' && hasLog()) return a.save(cards.csv(latest), 'home-choices.csv');
+          if (k === 'live-save' && hasLog()) {
+            if (latest.plan.kind === 'tasks') return a.save(taskView.csv(latest), 'home-goals.csv');
+            return a.save(cards.csv(latest), 'home-choices.csv');
+          }
           if (k === 'watch') {
             const G = S.HomeResponse;
             const condition = G.evaluate(G.prepare(day, [], []), {

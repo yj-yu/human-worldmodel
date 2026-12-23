@@ -2,7 +2,9 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
-**[집에서 생활하기](https://yj-yu.github.io/human-worldmodel/#world/home)** · [스스로 생활](docs/68-home.md#스스로-생활하기) · [이동](docs/68-home.md#조작) · [집 지도](docs/68-home.md#지도로-목적지-고르기) · [앉기와 일어서기](docs/68-home.md#소파에서-앉고-일어서기) · [몸 상태로 시간 정하기](docs/68-home.md#몸-상태로-시간-정하기) · [세면대에서 손 씻기](docs/68-home.md#세면대에서-손-씻기) · [문장으로 집 설정하기](docs/68-home.md#문장으로-집-설정하기) · [햇빛과 창 방향](docs/68-home.md#햇빛과-창-방향-바꾸기) · [비 오는 저녁으로 바꾸기](docs/68-home.md#창밖-날씨와-유리-반사) · [생활 소리 켜기](docs/68-home.md#발소리와-빗소리-듣기) · [식사와 휴식 2시간 비교](docs/68-home.md#행동-하나를-휴식으로-바꿔-보기)
+**[집에서 생활하기](https://yj-yu.github.io/human-worldmodel/#world/home)** · [집안 목표](docs/68-home.md#집안-목표) · [스스로 생활](docs/68-home.md#스스로-생활하기) · [이동](docs/68-home.md#조작) · [집 지도](docs/68-home.md#지도로-목적지-고르기) · [앉기와 일어서기](docs/68-home.md#소파에서-앉고-일어서기) · [몸 상태로 시간 정하기](docs/68-home.md#몸-상태로-시간-정하기) · [세면대에서 손 씻기](docs/68-home.md#세면대에서-손-씻기) · [문장으로 집 설정하기](docs/68-home.md#문장으로-집-설정하기) · [햇빛과 창 방향](docs/68-home.md#햇빛과-창-방향-바꾸기) · [비 오는 저녁으로 바꾸기](docs/68-home.md#창밖-날씨와-유리-반사) · [생활 소리 켜기](docs/68-home.md#발소리와-빗소리-듣기) · [식사와 휴식 2시간 비교](docs/68-home.md#행동-하나를-휴식으로-바꿔-보기)
+
+**“55분 안에 라면, 자전거 10분, 물 250mL, 설거지까지 알아서 해”**를 [집에서](https://yj-yu.github.io/human-worldmodel/#world/home) 입력해 보세요. [집안 목표](docs/68-home.md#집안-목표)에서 조리 전력량과 완료 시각을 비교하고, 남은 접시나 종료 시 방광 상한에 따라 바뀌는 동선을 확인할 수 있습니다.
 
 **“라면 한 그릇 끓여 먹고 한 시간 뒤 소변”**을 [집에서](https://yj-yu.github.io/human-worldmodel/#world/home) 실행해 보세요. [인덕션](docs/68-home.md#인덕션에서-끓여-먹기)의 출력과 뚜껑을 바꿔 끓는 시간과 증발량을 비교하고, 쟁반을 들고 식탁으로 이동해 소화부터 배뇨까지 추적합니다. 열과 몸의 반응은 모의 계산입니다.
 

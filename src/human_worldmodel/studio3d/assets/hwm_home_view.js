@@ -389,6 +389,7 @@
     return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'meal' ? t('식사', 'Meal') : k === 'rest' ? t('휴식', 'Rest') : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
  ${id === 'wait' ? action('watch', t('몸과 집의 상태로 시간 정하기', 'Wait for a body or room signal'), 'pulse', 'hm-secondary hm-watch') : ''}
  ${id === 'wait' ? action('live', t('스스로 생활 · 게임 목표 설정', 'Autoplay · game targets'), 'flag', 'hm-secondary hm-live') : ''}
+ ${id === 'wait' || id === 'hob' ? action('tasks', t('시간 안에 여러 목표 끝내기', 'Plan several goals by a deadline'), 'clock', 'hm-secondary hm-live') : ''}
  ${id === 'table' && kind === 'meal' ? leftovers(day, l, true) : ''}
  <form id="hm-use" data-kind="${kind}">${content}<div id="hm-preview"></div>${manual(t)}${finish}</form>`;
   }
@@ -750,6 +751,7 @@
     form,
     manual,
     field,
+    select,
     vitals,
     places,
     journal,
