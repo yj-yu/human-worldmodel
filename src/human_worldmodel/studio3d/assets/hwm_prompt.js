@@ -59,10 +59,23 @@
       ')',
     'gu',
   );
+  // "아홉 시 이십 분" and "9시 20분" need the same clock. Restrict
+  // Sino-Korean numerals to the minute immediately following an hour.
+  const digit = '영일이삼사오육칠팔구';
+  function spokenMinutes(text) {
+    return text.replace(
+      /((?:\d{1,2}|[한두세네]|다섯|여섯|일곱|여덟|아홉|열[한두]?)\s*시\s*)(?:([이삼사오육칠팔구]?십)([일이삼사오육칠팔구])?|([일이삼사오육칠팔구]))(?=\s*분)/gu,
+      (_, prefix, tens, ones, single) => {
+        const value = single
+          ? digit.indexOf(single)
+          : 10 * (tens.length === 1 ? 1 : digit.indexOf(tens[0])) + (ones ? digit.indexOf(ones) : 0);
+        return prefix + value;
+      },
+    );
+  }
   function normalize(input) {
     return (
-      input
-        .normalize('NFKC')
+      spokenMinutes(input.normalize('NFKC'))
         .toLowerCase()
         // Bind "20분간 먹다" like "20분 동안 먹다", preserving other
         // intervals and nouns starting with the same syllable.
@@ -109,6 +122,7 @@
         // schedules. Do not reinterpret "소변량" or the rest verb "쉬다".
         .replace(/(\d+(?:\.\d+)?\s*(?:분|시간)\s*(?:후|뒤)(?:에)?\s*)소변(?=\s*(?:[?!.,]|$))/g, '$1배뇨')
         .replace(/(\d+)\s*시\s*경(?!간)/g, '$1시')
+        .replace(voidAfterClock, '$1배뇨')
         .replace(/\s+/g, ' ')
         .trim()
     );
@@ -325,6 +339,10 @@
   // Home can put an explicit wall clock before a route. Match the same
   // Korean and English hours as the body, without advancing the global lexer.
   const clockPrefix = new RegExp('^' + clockPattern.source);
+  const voidAfterClock = new RegExp(
+    '((?:' + clockPattern.source + '|정오|자정)\\s*(?:에\\s*)?)소변(?=\\s*(?:[?!.,]|$))',
+    'gu',
+  );
   function leadingTime(text) {
     const m = clockPrefix.exec(text);
     if (m) {
@@ -670,6 +688,20 @@
       );
     if (!restAfterIntake && !focusWords.some(([, pattern]) => pattern.test(text))) return null;
     const asksMetric = (s) => focusWords.some(([, pattern]) => pattern.test(s));
+    // A reading after a completed clause has its own clock. In
+    // "물을 마시고 9시에 소변량", moving the drink to 9 changes both
+    // its timing and the answer. "물을 9시에 마시면" still times the drink.
+    const wall = values.findLast((v) => v.type === 'clock' && v.i >= last.j);
+    if (
+      wall &&
+      /(?:고|후에?|뒤에?|다음에?|[;,]|\bthen)\s*$/.test(text.slice(0, wall.i)) &&
+      asksMetric(text.slice(wall.j))
+    ) {
+      if (values.some((v) => v !== wall && (v.type === 'clock' || v.type === 'delay') && v.i > wall.i))
+        throw new RangeError('time');
+      values.splice(values.indexOf(wall), 1);
+      return { clock: wall.value };
+    }
     const first = values.find((v) => v.type === 'delay');
     const leading =
       first &&
@@ -1891,9 +1923,13 @@
       }
       if (target) {
         const last = events.at(-1);
-        plan.inspect =
-          (target.origin ? events[tokens.indexOf(target.origin)].at : last.at + (last.duration || 0)) +
-          target.extra;
+        if (target.clock != null) {
+          plan.inspect = (target.clock - start + 1440) % 1440;
+          if (plan.inspect < last.at) return fail('time');
+        } else
+          plan.inspect =
+            (target.origin ? events[tokens.indexOf(target.origin)].at : last.at + (last.duration || 0)) +
+            target.extra;
         if (plan.inspect > 1440) return fail('time');
       }
       return plan;

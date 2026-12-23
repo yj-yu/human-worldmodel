@@ -552,6 +552,25 @@ for (const input of [
 ]) {
   assert.equal(parse(input).ok, false, input);
 }
+// The clock belongs to the next action or a later reading. It must
+// not silently postpone the drink or create a sample for a measurement.
+for (const stamp of ['9시 20분', '오전 아홉 시 이십 분', '09:20', '9시20분']) {
+  const begin = '물 250mL 마시고 ' + stamp + '에 ';
+  const route = parse(begin + '소변', { start: 490 });
+  assert.deepEqual(route.events, [e('water', 0, { amount: 250 }), e('void', 70)]);
+  assert.equal(route.inspect, 70);
+  for (const query of ['소변량', '혈당은?', '현재 방광의 수분']) {
+    const measure = parse(begin + query, { start: 490 });
+    assert.deepEqual(measure.events, route.events.slice(0, 1), begin + query);
+    assert.equal(measure.inspect, 70);
+  }
+}
+assert.deepEqual(parse('물 250mL를 9시 20분에 마시면 혈당은?').events, [e('water', 80, { amount: 250 })]);
+assert.deepEqual(parse('물 250mL 마시고 자정에 소변', { start: 1430 }).events, [
+  e('water', 0, { amount: 250 }),
+  e('void', 10),
+]);
+assert.equal(parse('물 250mL 마시고 9시 칠십 분에 소변').error, 'time');
 matches(
   '어제 4시간밖에 못 잤어. 아침 8시에 밥 한 공기 먹고 30분 뒤 20분 산책할 때 혈당은?',
   [e('sleep', 0, { amount: 4 }), e('meal'), e('walk', 30, { amount: 3.6, duration: 20 })],
