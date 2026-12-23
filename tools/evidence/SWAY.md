@@ -93,6 +93,44 @@ python tools/evidence/sway_external.py ../pds ../delft --check
 python -m pytest -q tests/test_sway_external.py
 ```
 
+## Does a 20-second calibration help?
+
+We chose this exploratory question after seeing the preferred-posture results. The [plan](SWAY_PREFIX_PROTOCOL.md) at [9df5463](https://github.com/yj-yu/human-worldmodel/commit/9df5463) and [analysis](sway_prefix.py) at [f3e5e43](https://github.com/yj-yu/human-worldmodel/commit/f3e5e43) preceded numerical inspection of 152 held-back Delft recordings. The participants were already known. They used visual feedback to match their centre of pressure to a target for about two minutes. The six file labels denote angles in hundredths of a radian. The degree values below are prescribed, rounded whole-body lean angles from the source paper. They do not measure each person's actual lean.
+
+We retained 146 recordings, with 52,664 calibration and 285,969 evaluation origins. Each level lost one recording because both anterior pelvic markers (RASI and LASI) were missing. The six-level mean includes the 12 people with every target, totalling 141 recordings with 50,859 calibration and 276,164 evaluation origins. The remaining participant had no eligible zero-target recording. The level summaries use all available people. Overlapping windows contribute to each person's error. They are not independent participants.
+
+For each trial the first 20 seconds set one number, the weight given to the three-point forecast J relative to the two-axis, 32-lag head forecast H. The combination H + a(J − H) minimised the sum of squared horizontal distances, with a constrained to [0, 1]. We kept the two PDS forecasters frozen. At 20 Hz the calibration origins ran from 34 to 394, inclusive, and the first eligible evaluation origin was 434. Even its 34-block lookback starts at block 400, after the last allowed calibration target at 399. We compared the fitted weight with an equal mixture on the same later observations.
+
+**The primary comparison was inconclusive.** Mean error fell from 1.205784 to 1.166955 mm, a difference of −0.038829 mm (−3.2%). The paired 95% interval spans −0.129683 to +0.045244 mm. Nine of 12 improved, with a median change of −0.026421 mm and a two-sided sign test p = 0.146. Each person's six root mean squared distances carry equal weight, and each person has one vote. We drew 20,000 percentile resamples of people with replacement using seed 3626. The fitted weight had median 0.780 and quartiles 0.618 and 0.937. Of the 141 weights, 26 hit one and none hit zero.
+
+| Comparison on identical later windows | RMSE, mm | Calibrated minus comparison, mm | Paired 95% interval, mm | Improved / 12 |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed equal mix, primary | 1.206 | −0.039 | [−0.130, +0.045] | 9 |
+| Dense head H | 1.337 | −0.170 | [−0.269, −0.065] | 11 |
+| Three points J | 1.276 | −0.109 | [−0.214, −0.028] | 8 |
+| Select H or J on first 20 seconds | 1.197 | −0.030 | [−0.048, −0.015] | 9 |
+| Fit a on the other 12 people's preferred stance | 1.225 | −0.058 | [−0.147, +0.033] | 10 |
+| Fit a on this person's preferred stance | 1.196 | −0.029 | [−0.121, +0.050] | 8 |
+
+| Target | Nominal angle | People | Trials | Calibrated, mm | Equal mix, mm | Difference, mm |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| −2 | −1.15° | 13 | 25 | 1.421 | 1.334 | +0.088 |
+| 0 | 0.00° | 12 | 24 | 1.128 | 1.207 | −0.079 |
+| 2 | 1.15° | 13 | 23 | 1.084 | 1.099 | −0.016 |
+| 4 | 2.29° | 13 | 24 | 1.146 | 1.194 | −0.047 |
+| 6 | 3.44° | 13 | 25 | 0.920 | 1.049 | −0.129 |
+| 10 | 5.73° | 13 | 25 | 1.298 | 1.351 | −0.054 |
+
+Averaging the forecasts already reduces error compared with either input alone in this sample. Comparisons with individual models cannot establish a benefit from learning a personal weight. The backward target also shows why counts and means ask different questions. Eight of 13 improved there while mean error rose by 0.088 mm. Secondary comparisons are exploratory and have no multiplicity correction. See the complete [aggregate estimates](sway_prefix.json) for each comparison.
+
+With the earlier PDS and Delft caches, the prescribed conditions add about 1.13 GB of network transfer and 16 MB of transformed data.
+
+```sh
+python tools/evidence/sway_delft.py ../delft --targets
+python tools/evidence/sway_prefix.py ../pds ../delft --check
+python -m pytest -q tests/test_sway_prefix.py
+```
+
 ## Simulation check
 
 The [browser model](../../src/human_worldmodel/studio3d/assets/hwm_home_sway.js) draws one set of shared phases per seed. We evaluated 128 seeds from 3626 to 3753 inclusive, each for 1,200 frames at 20 Hz, without loading any participant trajectory. The measures below use the same per-trial population standard deviation and Pearson correlation as the training summary. We average trials within a person and then people for the experimental column. The animation column gives each simulated minute equal weight.
