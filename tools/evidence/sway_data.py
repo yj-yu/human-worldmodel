@@ -1,4 +1,4 @@
-"""Read only eyes-open rigid-surface (OR) marker files from PDS v1.
+"""Read the selected training and test marker files from PDS v1.
 
 dos Santos, Fukuchi, Fukuchi & Duarte (2017), 10.6084/m9.figshare.4525082.v1.
 See SWAY_PROTOCOL.md. Do not fetch the participants' metadata or static files.
@@ -20,6 +20,7 @@ import numpy as np
 
 URL = "https://api.figshare.com/v2/articles/4525082/versions/1"
 RELEASE = "80383cae90a408ad14b0ca1fbffffce270b1cf3bb1c74d3fffeeba492cd63edb"
+TRANSFER = "3059fc8c00a98dc0d8d0b31e31cb41590fc0eb470a73483ebd48870ca10f8f0a"
 NAMES = (
     ("R.ASIS", "L.ASIS", "R.PSIS", "L.PSIS"),
     ("R.Shoulder", "L.Shoulder"),
@@ -31,16 +32,18 @@ TRAIN = tuple(i for i in range(1, 50) if i % 5 != 4)
 TEST = tuple(i for i in range(1, 50) if i % 5 == 4)
 
 
-def manifest(raw: bytes) -> list:
+def manifest(raw: bytes, *, transfer=False) -> list:
+    condition = "(?:CR|OF|CF)" if transfer else "OR"
     rows = sorted(
         (r["name"], r["id"], r["size"], r["supplied_md5"])
         for r in json.loads(raw)["files"]
-        if re.fullmatch(r"PDS\d\dOR[123]mkr\.txt", r["name"])
+        if re.fullmatch(rf"PDS\d\d{condition}[123]mkr\.txt", r["name"])
+        and (not transfer or int(r["name"][3:5]) in TEST)
     )
     digest = hashlib.sha256(
         json.dumps(rows, separators=(",", ":")).encode()
     ).hexdigest()
-    if digest != RELEASE:
+    if digest != (TRANSFER if transfer else RELEASE):
         raise ValueError("Unexpected PDS v1 marker manifest")
     return rows
 
@@ -54,11 +57,13 @@ def verify(raw, record):
         raise ValueError(f"Download or file integrity failure for {name}")
 
 
-def download(folder: Path, people):
+def download(folder: Path, people, *, transfer=False):
     folder.mkdir(parents=True, exist_ok=True)
     with urlopen(URL, timeout=60) as f:
         raw = f.read(2_000_000)
     rows = manifest(raw)
+    if transfer:
+        rows.extend(manifest(raw, transfer=True))
     (folder / "metadata.json").write_bytes(raw)
 
     def get(row):
@@ -99,14 +104,14 @@ def centres(raw: bytes) -> np.ndarray:
     return 1000 * np.concatenate(result, axis=1)
 
 
-def trials(folder: Path, people):
-    rows = manifest((folder / "metadata.json").read_bytes())
+def trials(folder: Path, people, condition="OR"):
+    rows = manifest((folder / "metadata.json").read_bytes(), transfer=condition != "OR")
     data, excluded = [], []
     for person in people:
         group = []
         for record in rows:
             name = record[0]
-            if int(name[3:5]) != person:
+            if int(name[3:5]) != person or name[5:7] != condition:
                 continue
             raw = gzip.decompress((folder / (name + ".gz")).read_bytes())
             verify(raw, record)  # Missing or altered downloads must be repaired.
@@ -126,10 +131,19 @@ if __name__ == "__main__":
         "folder", type=Path, help="external cache (outside this repository)"
     )
     cli.add_argument("--include-test", action="store_true")
+    cli.add_argument(
+        "--transfer",
+        action="store_true",
+        help="also include the ten test participants in all conditions",
+    )
     args = cli.parse_args()
     if Path(__file__).resolve().parents[2] in [
         args.folder.resolve(),
         *args.folder.resolve().parents,
     ]:
         cli.error("Choose an external cache directory")
-    download(args.folder, TRAIN + TEST if args.include_test else TRAIN)
+    download(
+        args.folder,
+        TRAIN + TEST if (args.include_test or args.transfer) else TRAIN,
+        transfer=args.transfer,
+    )

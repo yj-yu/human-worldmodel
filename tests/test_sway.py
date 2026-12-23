@@ -94,3 +94,48 @@ def test_estimates_are_shift_invariant_and_ignore_unissued_motion():
         np.testing.assert_allclose(cost["velocity"], 0)
         np.testing.assert_allclose(cost["hold"], np.sqrt(2) * h)
         assert set(cost) == {"hold", "velocity", "separate", "joint"}
+
+
+def test_transfer_axes_delay_and_uncertainty_unit():
+    from tools.evidence import sway_transfer as transfer
+
+    g = np.random.default_rng(41).normal(size=(3, data.LENGTH, 6))
+    c = fit.covariance(fit.periodogram(g))
+    # Both controls have the same history span. The denser one sees more inputs.
+    assert len(transfer.DENSE) * 2 == 64
+    assert len(fit.LAGS) * 6 == 36
+    for delay in (0, 2):
+        ws = {
+            k: transfer.fit_head(c, axes, lags, delay)
+            for k, (axes, lags) in transfer.MODELS.items()
+        }
+        np.testing.assert_allclose(
+            ws["joint"], fit.regress(c, 5 + delay, True)[:, 4:], atol=1e-9
+        )
+        group = g[:1].copy()
+        group[:, 35 - delay :] = np.nan
+        out = transfer.forecast(group, delay, ws)
+        for k, (axes, lags) in transfer.MODELS.items():
+            origin = 34 - delay
+            issued = g[0, origin]
+            expected = issued[4:].copy()
+            for j, lag in enumerate(lags):
+                diff = issued - g[0, origin - lag]
+                expected += (
+                    diff[list(axes)] @ ws[k][j * len(axes) : (j + 1) * len(axes)]
+                )
+            np.testing.assert_allclose(out[k][0, 0], expected)
+            assert np.isnan(out[k][0, 1]).all()
+    saved = json.loads(transfer.REPORT.read_text())
+    assert saved["test_people"] == 10
+    assert saved["forecasts_per_trial"] == 1126
+    assert all(x["trials"] == 30 for x in saved["coverage"].values())
+    for label in ("delay_0_ms", "delay_100_ms"):
+        rows = saved[label]
+        means = rows["transfer"]["rms_mm"]
+        for k, v in means.items():
+            assert (
+                abs(v - np.mean([rows[c]["rms_mm"][k] for c in transfer.NEW])) < 1.1e-6
+            )
+        contrast = rows["transfer"]["joint_minus_dense_head"]
+        assert abs(means["joint"] - means["dense_head"] - contrast["mean_mm"]) < 1.1e-6

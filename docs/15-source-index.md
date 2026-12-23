@@ -433,7 +433,7 @@
 
 ### 서 있는 자세 · Quiet standing
 
-[관련 방법 문서](../tools/evidence/SWAY_PROTOCOL.md)
+[관련 방법 문서](../tools/evidence/SWAY.md)
 
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |

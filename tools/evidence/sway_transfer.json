@@ -1,0 +1,207 @@
+{
+  "extra_release": "3059fc8c00a98dc0d8d0b31e31cb41590fc0eb470a73483ebd48870ca10f8f0a",
+  "test_people": 10,
+  "forecasts_per_trial": 1126,
+  "coverage": {
+    "OR": {
+      "trials": 30,
+      "exclusions": []
+    },
+    "CR": {
+      "trials": 30,
+      "exclusions": []
+    },
+    "OF": {
+      "trials": 30,
+      "exclusions": []
+    },
+    "CF": {
+      "trials": 30,
+      "exclusions": []
+    }
+  },
+  "delay_0_ms": {
+    "OR": {
+      "rms_mm": {
+        "head": 0.915238,
+        "dense_head": 0.916458,
+        "head_shoulders": 0.750101,
+        "head_pelvis": 0.828737,
+        "joint": 0.722049,
+        "dense_joint": 0.718637
+      },
+      "joint_minus_dense_head": {
+        "mean_mm": -0.194409,
+        "interval_mm": [
+          -0.231171,
+          -0.162388
+        ],
+        "people_improved": 10
+      }
+    },
+    "CR": {
+      "rms_mm": {
+        "head": 1.069435,
+        "dense_head": 1.070374,
+        "head_shoulders": 0.864975,
+        "head_pelvis": 0.973124,
+        "joint": 0.829458,
+        "dense_joint": 0.823682
+      },
+      "joint_minus_dense_head": {
+        "mean_mm": -0.240916,
+        "interval_mm": [
+          -0.309353,
+          -0.182114
+        ],
+        "people_improved": 10
+      }
+    },
+    "OF": {
+      "rms_mm": {
+        "head": 1.902512,
+        "dense_head": 1.910744,
+        "head_shoulders": 1.500385,
+        "head_pelvis": 1.714991,
+        "joint": 1.450438,
+        "dense_joint": 1.454098
+      },
+      "joint_minus_dense_head": {
+        "mean_mm": -0.460306,
+        "interval_mm": [
+          -0.575924,
+          -0.341837
+        ],
+        "people_improved": 10
+      }
+    },
+    "CF": {
+      "rms_mm": {
+        "head": 2.623647,
+        "dense_head": 2.637701,
+        "head_shoulders": 2.035956,
+        "head_pelvis": 2.311445,
+        "joint": 1.937305,
+        "dense_joint": 1.943043
+      },
+      "joint_minus_dense_head": {
+        "mean_mm": -0.700396,
+        "interval_mm": [
+          -0.927003,
+          -0.482831
+        ],
+        "people_improved": 10
+      }
+    },
+    "transfer": {
+      "rms_mm": {
+        "head": 1.865198,
+        "dense_head": 1.87294,
+        "head_shoulders": 1.467105,
+        "head_pelvis": 1.66652,
+        "joint": 1.405734,
+        "dense_joint": 1.406941
+      },
+      "joint_minus_dense_head": {
+        "mean_mm": -0.467206,
+        "interval_mm": [
+          -0.591928,
+          -0.345124
+        ],
+        "people_improved": 10
+      }
+    }
+  },
+  "delay_100_ms": {
+    "OR": {
+      "rms_mm": {
+        "head": 1.448213,
+        "dense_head": 1.450575,
+        "head_shoulders": 1.242119,
+        "head_pelvis": 1.295795,
+        "joint": 1.170559,
+        "dense_joint": 1.166827
+      },
+      "joint_minus_dense_head": {
+        "mean_mm": -0.280016,
+        "interval_mm": [
+          -0.340168,
+          -0.228702
+        ],
+        "people_improved": 10
+      }
+    },
+    "CR": {
+      "rms_mm": {
+        "head": 1.733378,
+        "dense_head": 1.734918,
+        "head_shoulders": 1.487365,
+        "head_pelvis": 1.564947,
+        "joint": 1.396914,
+        "dense_joint": 1.388904
+      },
+      "joint_minus_dense_head": {
+        "mean_mm": -0.338004,
+        "interval_mm": [
+          -0.448435,
+          -0.244523
+        ],
+        "people_improved": 10
+      }
+    },
+    "OF": {
+      "rms_mm": {
+        "head": 3.107981,
+        "dense_head": 3.11668,
+        "head_shoulders": 2.596496,
+        "head_pelvis": 2.756491,
+        "joint": 2.441447,
+        "dense_joint": 2.444374
+      },
+      "joint_minus_dense_head": {
+        "mean_mm": -0.675233,
+        "interval_mm": [
+          -0.85961,
+          -0.48504
+        ],
+        "people_improved": 10
+      }
+    },
+    "CF": {
+      "rms_mm": {
+        "head": 4.34366,
+        "dense_head": 4.355066,
+        "head_shoulders": 3.589266,
+        "head_pelvis": 3.755061,
+        "joint": 3.312078,
+        "dense_joint": 3.313734
+      },
+      "joint_minus_dense_head": {
+        "mean_mm": -1.042987,
+        "interval_mm": [
+          -1.399147,
+          -0.690772
+        ],
+        "people_improved": 10
+      }
+    },
+    "transfer": {
+      "rms_mm": {
+        "head": 3.061673,
+        "dense_head": 3.068888,
+        "head_shoulders": 2.557709,
+        "head_pelvis": 2.692166,
+        "joint": 2.38348,
+        "dense_joint": 2.382337
+      },
+      "joint_minus_dense_head": {
+        "mean_mm": -0.685408,
+        "interval_mm": [
+          -0.878402,
+          -0.490399
+        ],
+        "people_improved": 10
+      }
+    }
+  }
+}
