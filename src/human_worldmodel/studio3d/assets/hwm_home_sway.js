@@ -1,4 +1,5 @@
-/* Quiet standing. The moving figure and the forecast use one PDS v1 fit.
+/* Quiet standing. The moving figure uses PDS v1 eye and floor conditions.
+ * Every forecast keeps the original open-eye, rigid-floor regressions.
  * Inputs to the animator are seconds, outputs are horizontal millimetres
  * in the order [anterior, right] for pelvis, shoulders, head. See SWAY.md. */
 (function (root) {
@@ -6,7 +7,12 @@
   const S = root.HWMStudio,
     data = S.SwayData;
   const tau = 2 * Math.PI;
-  function oscillators(seed) {
+  function preset(condition) {
+    if (!['OR', 'CR', 'OF', 'CF'].includes(condition)) throw new RangeError('Unknown stance condition');
+    return S.SwayTasks.conditions[condition];
+  }
+  function oscillators(seed, condition = 'OR') {
+    const modes = condition === 'OR' ? data.modes : preset(condition).modes;
     let state = seed >>> 0;
     const random = () => {
       state = (Math.imul(1664525, state) + 1013904223) >>> 0;
@@ -23,7 +29,7 @@
         const offset = k;
         let last = first;
         for (let channel = first; channel < 6; channel++, k += 2) {
-          if (data.modes[k] || data.modes[k + 1]) last = channel + 1;
+          if (modes[k] || modes[k + 1]) last = channel + 1;
         }
         if (last > first) waves.push({ omega, phase, first, last, offset });
       }
@@ -36,7 +42,7 @@
         const cos = Math.cos(theta),
           sin = Math.sin(theta);
         let i = w.offset;
-        for (let j = w.first; j < w.last; j++, i += 2) y[j] += data.modes[i] * cos + data.modes[i + 1] * sin;
+        for (let j = w.first; j < w.last; j++, i += 2) y[j] += modes[i] * cos + modes[i + 1] * sin;
       }
       return y.map((v) => v / data.units);
     };
@@ -99,13 +105,15 @@
   // A separate 60 s clip never advances the body's clock. Expose *current*
   // position vs forecasts issued 250 ms earlier, so the chart can be scrubbed
   // without giving the predictor a future sample. Negative ticks are warm-up.
-  function clip(start = 0) {
+  function clip(start = 0, condition = 'OR') {
+    const task = preset(condition);
+    const draw = condition === 'OR' ? sample : oscillators(data.seed, condition);
     const rate = data.rate;
     const count = 60 * rate;
     const values = new Map(),
       frames = new Map();
     function point(i) {
-      if (!values.has(i)) values.set(i, at(start + i / rate));
+      if (!values.has(i)) values.set(i, limited(draw(start + i / rate)));
       return values.get(i);
     }
     function read(i) {
@@ -133,10 +141,26 @@
       }
       return rows.join('\r\n') + '\r\n';
     }
-    return Object.freeze({ read, point, csv, count, start });
+    // Use the same half-open 60 s interval as the source. The optional
+    // terminal sample in the CSV closes the scrubber at exactly 60 s.
+    let headSpeed;
+    function summary() {
+      if (headSpeed == null) {
+        let length = 0;
+        for (let i = 1; i < count; i++) {
+          const a = point(i - 1),
+            b = point(i);
+          length += Math.hypot(b[4] - a[4], b[5] - a[5]);
+        }
+        headSpeed = (length * rate) / (count - 1);
+      }
+      return { headSpeed, observed: task.speed, people: task.people };
+    }
+    return Object.freeze({ read, point, csv, count, start, condition, summary });
   }
   S.HomeSway = Object.freeze({
     clip,
+    preset,
     sample,
     oscillators,
     limited,

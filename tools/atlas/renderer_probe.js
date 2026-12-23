@@ -95,7 +95,19 @@ globalThis.checkMotionRenderer = async () => {
     if (gl.getError() || flat < width * height * 0.1 || covered < width * height * 0.002)
       throw Error('Incorrect near field ' + [flat, covered, width, height]);
   }
+  const stance = (condition) => {
+    const sample = S.HomeSway.clip(0, condition).point(135);
+    return {
+      follow: true,
+      stance: { azimuth: 0, tilt: 0, zoom: 1 },
+      sway: { ...S.HomeSway.pose(6.75, sample), condition, pad: condition[1] === 'F' ? 0.051 : 0 },
+      motion: { lid: 1, look: [0, 0], volume: 0.3 },
+    };
+  };
   const cases = [
+    ['firm', stance('CR')],
+    ['foam', stance('CF')],
+    ['stillFoam', stance('CF')],
     ['closed', { station: 'window', opening: 0, sky: 'rain' }],
     ['ajar', { station: 'window', opening: 50, sky: 'rain' }],
     ['open', { station: 'window', opening: 100, sky: 'snow' }],
@@ -133,6 +145,7 @@ globalThis.checkMotionRenderer = async () => {
   const results = {};
   let expected = 0,
     contacts = 0,
+    firm,
     saved;
   for (const [name, cfg] of cases) {
     const moving = !name.startsWith('still');
@@ -149,6 +162,11 @@ globalThis.checkMotionRenderer = async () => {
       reference.renderer.info().deferredFrames !== 0
     )
       throw Error('Wrong rendering path at ' + name);
+    if (name === 'firm') firm = b;
+    // Same person, eyes, time, viewpoint and dimensions. Changing only
+    // the support must invalidate both the frame and the posed geometry.
+    if (name === 'foam' && b.every((v, i) => v === firm[i]))
+      throw Error('Unchanged figure after switching to foam');
     if (name === 'stillMeal') {
       readContacts(fast);
       saved = b;

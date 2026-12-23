@@ -267,7 +267,7 @@
       const toeOut = turn - side * 0.055;
       const x = side * 0.084 * Math.cos(turn),
         z = -side * 0.084 * Math.sin(turn);
-      const floor = floorLevel(track, x, z, toeOut, side, flatBoot, lift * 4);
+      const floor = floorLevel(track, x, z, toeOut, side, flatBoot, lift * 4) + (sway?.pad || 0);
       const hip = [side * 0.088 + (sway?.x || 0), 0, sway?.z || 0],
         ankle = [x, 0.097 + lift + floor, z];
       const anchor = [x - 0.043 * Math.sin(toeOut), z - 0.043 * Math.cos(toeOut), lift];

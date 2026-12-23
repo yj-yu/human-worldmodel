@@ -269,6 +269,42 @@
 
     return { core, hips, lean, turn, bend, torso };
   }
+  // Two unloaded 60 mm foam blocks. Their central compliance is a
+  // drawing convention. No pressure estimate is inferred from the markers.
+  const pads = new Map();
+  function balancePad(side) {
+    if (pads.has(side)) return pads.get(side);
+    const { create, add, sub, unit, scale } = S.HomeMesh;
+    const mesh = create();
+    const dims = [0.262, 0.06, 0.424],
+      steps = [21, 5, 31];
+    const r = 0.012;
+    for (let k = 0; k < 3; k++)
+      for (const sign of [-1, 1]) {
+        const a = (k + 1) % 3,
+          b = (k + 2) % 3;
+        mesh.patch(steps[a], steps[b], dims[a], dims[b], 0x358e92, T.rug, (u, v) => {
+          const p = [0, 0, 0];
+          p[k] = (sign * dims[k]) / 2;
+          p[a] = (u - 0.5) * dims[a];
+          p[b] = sign * (v - 0.5) * dims[b];
+          const core = p.map((c, i) => Math.sign(c) * Math.min(Math.abs(c), dims[i] / 2 - r));
+          const [nx, ny, nz] = unit(sub(p, core));
+          const [x, y, z] = add(add(core, scale([nx, ny, nz], r)), [side * 0.134, 0.03, -0.054]);
+          // Smoothly transition from the level shoe bed to the free rim.
+          // Normals are transformed by the inverse transpose of this strain.
+          const dx = x - side * 0.087,
+            dz = z - Math.max(-0.158, Math.min(0.04, z));
+          const d = Math.hypot(dx, dz);
+          const f = Math.min(1, Math.max(0, (d - 0.066) / 0.041));
+          const h = 0.85 + 0.15 * f * f * (3 - 2 * f);
+          const slope = (ny * y * 0.9 * f * (1 - f)) / (0.041 * h * Math.max(d, 1e-6));
+          return [[x, h * y, z], unit([nx - slope * dx, ny / h, nz - slope * dz])];
+        });
+      }
+    pads.set(side, mesh.patches);
+    return mesh.patches;
+  }
   function build({
     p,
     heading,
@@ -524,6 +560,10 @@
       } = floorPose({ p, heading, phase, walking, action, guide, pivot, sway, reach: pull, tray });
       const theta = -angle;
       group(x, 0, z, theta, () => {
+        if (gait?.root.pad) {
+          for (const f of feet)
+            group(0, f.floor - gait.root.pad, 0, 0, () => m.instance(balancePad(f.side), true));
+        }
         const { core, hips, lean, turn, bend, torso } = trunk({ action, reach: pull }, { gait }, dish, wash);
         const carry = dish ? mealPose(dish, lean) : null;
         if (plan) {

@@ -1066,7 +1066,7 @@
       '': ['', t('연구 초안과 한계', 'Research drafts and limits')],
     };
     const [file, title] = pages[topic];
-    return `<a class="w-research-link" href="./research/${file}" target="_blank" rel="noopener noreferrer" aria-label="${title} · ${t('새 탭', 'New tab')}">${title} ↗</a>`;
+    return `<a class="w-research-link" href="./research/${file}" target="_blank" rel="noopener noreferrer" aria-label="${title} · ${t('새 탭', 'New tab')}">${title} ${icon('arrow', 12)}</a>`;
   }
   function urineEvidence(t) {
     return `    <p>${t('소변 100 mL당 포도당 g 수가 % w/v입니다. 특정 음식의 당을 식별하거나 한 시간 뒤 개인의 요당을 예측할 수 없습니다.', '% w/v is grams of glucose per 100 mL of urine. The model cannot attribute glucose to a particular food or predict someone’s urine glucose one hour later.')}</p>

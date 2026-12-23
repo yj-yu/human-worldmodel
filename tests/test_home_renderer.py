@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.atlas.home_browser import HERE, launch, room_page
+from tools.atlas.home_browser import ASSETS, HERE, launch, room_page
 
 
 def test_home_renderer_matches_forward_and_restores_still():
@@ -23,6 +23,8 @@ def test_home_renderer_matches_forward_and_restores_still():
             page = room_page(browser, 560, 520)
             errors = []
             page.on("pageerror", errors.append)
+            for name in ("sway_data", "sway_tasks", "home_sway", "home_section"):
+                page.add_script_tag(path=ASSETS / f"hwm_{name}.js")
             page.add_script_tag(path=HERE / "renderer_probe.js")
             results = page.evaluate("checkMotionRenderer()")
             assert not errors
@@ -33,8 +35,9 @@ def test_home_renderer_matches_forward_and_restores_still():
     print(results)
     assert {"closed", "ajar", "open", "grasp", "handover", "reach"} <= results.keys()
     assert {"resume", "movingAgain"} <= results.keys()
-    assert len(results) >= 24
-    for name in ("still", "stillMeal", "stillPantry", "stillReturn"):
+    assert {"firm", "foam", "stillFoam"} <= results.keys()
+    assert len(results) >= 27
+    for name in ("still", "stillMeal", "stillPantry", "stillReturn", "stillFoam"):
         assert results[name]["changed"] == 0
     for name, sample in results.items():
         assert sample["lit"] > 0.01 * sample["count"], name

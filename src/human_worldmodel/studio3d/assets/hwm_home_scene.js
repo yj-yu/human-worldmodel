@@ -186,7 +186,7 @@
       chew = null;
     const balance = S.HomeBalance.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
     const anchored = () => !!portrait || section.active || balance.active;
-    function showStance(command = '') {
+    function showStance(command = '', task) {
       if (command === 'close' || (!command && balance.active)) {
         hideSection();
         return wake();
@@ -205,7 +205,7 @@
       hideSection();
       if (!$('organs').hidden) callbacks.inside();
       clearHint();
-      balance.show();
+      balance.show(task);
       renderer?.rig.reset();
       wake();
     }

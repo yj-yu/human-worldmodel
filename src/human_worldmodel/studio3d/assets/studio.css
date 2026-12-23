@@ -52220,6 +52220,7 @@ html[lang='ko'] .inspect-actions button {
   padding-block: 9px;
   text-underline-offset: 3px;
 }
+a.w-research-link svg {vertical-align: middle}
 a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #hm-root .hm-urine-evidence {
   margin-block: 9px 14px;
@@ -54841,7 +54842,13 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   font-size: 16px;
   white-space: nowrap;
 }
+#hm-root #hm-st-card header:has(.w-research-link) {
+  gap: 4px;
+}
 #hm-root #hm-st-card header .w-research-link {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
   margin-left: auto;
   white-space: nowrap;
   padding-block: 6px;
@@ -55411,4 +55418,69 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 }
 #hm-root:has(#hm-sheet:not([hidden])) #hm-stance {
   visibility: hidden;
+}
+/* Keep the current condition and the two comparison speeds together. */
+#hm-st-task {
+  display: flex;
+  margin-top: 8px;
+  gap: 6px;
+}
+#hm-root #hm-st-card #hm-st-task button {
+  flex: 1;
+  font-size: 12px;
+  white-space: nowrap;
+  background: #99b3c620;
+  font-weight: 550;
+  color: #cfe8ef;
+}
+#hm-root #hm-st-card #hm-st-task button[aria-pressed='true'] {
+  background: #8fe0cf;
+  color: #103532;
+  border-color: #8fe0cf;
+}
+#hm-root #hm-st-card #hm-st-task button:hover {
+  border-color: #9be8df;
+}
+#hm-st-card .hm-st-note > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+#hm-st-card .hm-st-note b {
+  color: #cce7f4;
+  font-size: 1.15em;
+  margin-left: 5px;
+}
+#hm-st-card .hm-st-note #hm-st-speed {
+  color: var(--hm-accent);
+}
+@media (max-height: 760px), (max-width: 740px) {
+  #hm-root #hm-st-card #hm-st-task button {
+    padding: 3px;
+    min-height: 29px;
+    font-size: 11px;
+  }
+  #hm-st-task {
+    margin-top: 3px;
+  }
+}
+@media (min-width: 741px) and (max-height: 760px) {
+  #hm-root #hm-st-card #hm-st-chart svg {
+    max-height: 128px;
+  }
+}
+@media (max-width: 519px) and (max-height: 412px) {
+  #hm-root #hm-st-card #hm-st-chart {
+    right: 99px;
+    width: 30px;
+  }
+  #hm-st-card header:has(.w-research-link) a {
+    margin-right: 39px;
+  }
+  #hm-st-task {
+    margin-block: 2px;
+  }
+  #hm-st-card #hm-st-task button {
+    line-height: 1;
+  }
 }

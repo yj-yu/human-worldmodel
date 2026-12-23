@@ -3790,6 +3790,14 @@ def test_home_setting_prefix_is_checked_before_each_route():
       assert.deepEqual(en.setup,setup);
       assert.deepEqual(en.jobs,[{id:'fridge',visit:true}]);
       assert.deepEqual(await read('창밖에 눈 내려 줘'),{sky:'snow'});
+      assert.deepEqual(await read('서 있는 자세 보여줘'),{stance:true});
+      for(const [phrase,task] of [
+        ['눈을 감고 서 있어','CR'],['눈 감고 폼 패드 위에 서기','CF'],
+        ['폼 위에서 눈 감고 가만히 서 있어 줘','CF'],['단단한 바닥에서 눈 뜨고 서기','OR'],
+        ['말랑한 바닥에서 균형을 보여 줘','OF'],['stand on foam with eyes closed','CF'],
+        ['Stand still with eyes open on foam pads','OF'],['show standing balance with eyes closed','CR'],
+        ['stand on a hard floor','OR'],['close my eyes and stand still','CR'],
+      ])assert.deepEqual(await read(phrase),{stance:true,task},phrase);
       assert.deepEqual(await read('에어컨 켜 줘'),{menu:'air'});
       for(const question of ['옷이 얼마나 젖었어?', '옷에 땀이 얼마나 남았어?', 'How wet is my shirt?'])
         assert.deepEqual(await read(question),{shirt:{fabric:null,map:false}});

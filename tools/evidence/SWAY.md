@@ -153,6 +153,37 @@ In [the apartment](https://yj-yu.github.io/human-worldmodel/#world/home) press *
 
 The [runtime check](../../tests/home_sway.cjs) independently recomputes every forecast from the saved coefficients, inspects posed high and low resolution meshes and checks 12,001 poses over ten minutes for foot slip, limb length and horizontal landmark error. It does not evaluate a medical sensor or validate individual balance.
 
+## Changing vision and support in the apartment
+
+The PDS protocol [4 in the draft](https://yj-yu.github.io/human-worldmodel/research/standing.html) used two 6 cm Airex foam blocks, one on each force platform. The open-eye condition included a 5 cm black target 4.35 m away at eye height. On eyes-closed trials the participant closed their eyes before acquisition. We treat these as four different stationary tasks. A change in the control switches the entire trajectory while holding the cursor and random phases fixed. It does not model the transient response of the nervous system to closing one's eyes.
+
+For animation we kept the original OR fit and selected the other 351 training trials from the same 39 people. Four CF trials have a blank right anterior or posterior pelvic marker for all 6,000 frames. We excluded them without filling or substituting a marker. This leaves one participant with two CF repetitions and another with none. We estimate each spectrum by averaging within each available person and then across people, independently for each task. The original OR forecast weights stay fixed throughout, as in the transfer test. Additional animation data were never used in the forecast study.
+
+The screen reports the mean speed of the head-marker centroid on the horizontal plane. Sum distances between consecutive 20 Hz observations and divide by 59.95 s. We use the first 1,200 samples, without the extra slider endpoint. The PDS value gives each development participant equal weight. The four generated traces use the same phases at seed 3626 so the difference between conditions is easy to see. Phase matching is an animation choice. Real trials cannot be aligned this way.
+
+| Eyes and support | Training trials (people) | Training speed | Screen | 128 simulated minutes | 10 test people |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Open, firm (OR) | 117 (39) | 6.56 | 6.56 | 6.70 | 6.36 |
+| Closed, firm (CR) | 117 (39) | 7.37 | 7.42 | 7.52 | 7.70 |
+| Open, foam (OF) | 117 (39) | 13.92 | 14.69 | 15.11 | 14.12 |
+| Closed, foam (CF) | 113 (38) | 19.35 | 19.79 | 20.56 | 21.03 |
+
+Speeds are in mm/s. All 120 test trials come from the ten previously used PDS test people, whose data did not enter any animation fit. This is a descriptive check with familiar data. For each task we generated 128 minutes with seeds 3626–3753. The smooth displacement limit affected 0, 0, 279 and 871 frames respectively out of 153,600 per task. Simulation means follow the order of the four experimental means. Dispersion is substantially smaller. On CF the 5th–95th percentiles were 19.30–21.89 mm/s across seeds and 13.27–31.08 mm/s across ten people's mean speeds. These intervals describe different sources of variation. A random phase cannot stand in for a person's stability, and ten people give very imprecise tail estimates. Head-position SD is also too small on several axes. See the [statistics](sway_surface_score.json) and [training summaries](sway_surface_fit.json).
+
+The two blocks are drawn at 60 mm at their free edges and 51 mm under the shoes. The indentation, dimensions in plan, placement and clothing are visual approximations. The experiment used bare feet and a controlled target. The model does not infer plantar pressure, falls, disease, footwear effects or gaze feedback. Both vision and support are controlled conditions selected by the viewer. No camera data are used.
+
+### Reproduce all four conditions
+
+Use the existing PDS OR and transfer cache. The new download transfers about 2.48 GB. It verifies the deposit hashes before retaining only six horizontal coordinates per sample outside the repository. A digest over file names and little-endian arrays guards against stale preprocessing. The browser receives aggregate spectral factors, mean training speeds, participant counts and regression coefficients. No individual movement or identifier is included.
+
+```sh
+python tools/evidence/sway_surface_data.py ../pds --download
+python tools/evidence/sway_surface_fit.py ../pds --check
+python tools/evidence/sway_surface_score.py ../pds --check
+python -m pytest -q tests/test_sway_surface.py tests/test_home_renderer.py
+node tests/home_sway.cjs
+```
+
 ## Reproduce
 
 With Python 3.12 and NumPy 2.5.5, from the repository root, choose an external cache with about 700 MB free. The full download transfers about 1.69 GB. Omit `--transfer` to fetch only training records, or use `--include-test` for the initial OR analysis.

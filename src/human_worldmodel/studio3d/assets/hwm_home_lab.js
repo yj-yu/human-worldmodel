@@ -1500,7 +1500,7 @@
         refresh();
         if (result.stance) {
           $('input').value = '';
-          scene.showStance();
+          scene.showStance('', result.task);
           scene.wake();
           return;
         }

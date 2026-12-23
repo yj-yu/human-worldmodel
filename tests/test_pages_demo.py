@@ -10675,6 +10675,21 @@ def test_home_standing_scrub_and_export_share_one_clock_offline(staged_page):
     assert [
         f"{float(row[k]):.2f} mm" for k in ("joint_error_mm", "axis_error_mm")
     ] == errors_mm
+    scale = page.text_content("#hm-st-scale")
+    for key, code, speed, observed in [
+        ("eyes", "CR", "7.4", "7.4"),
+        ("pad", "CF", "19.8", "19.4"),
+        ("eyes", "OF", "14.7", "13.9"),
+        ("pad", "OR", "6.6", "6.6"),
+    ]:
+        press(key)
+        page.wait_for_selector(f'#hm-stance[data-condition="{code}"][data-tick="135"]')
+        page.wait_for_function("v=>document.querySelector('#hm-st-speed').textContent===v", arg=speed)
+        assert page.text_content("#hm-st-observed") == observed
+        assert page.text_content("#hm-st-scale") == scale
+        assert bool(page.get_attribute("#hm-st-trace", "d")) == (code != "OR")
+        assert state() == before
+    assert page.locator("#hm-st-error b").all_text_contents() == errors_mm
     press("play")
     page.wait_for_function("Number(document.querySelector('#hm-stance').dataset.tick)>136")
     press("play")
@@ -10687,6 +10702,15 @@ def test_home_standing_scrub_and_export_share_one_clock_offline(staged_page):
     page.click("#hm-stance-from")
     page.wait_for_selector('#hm-stance[data-tick="0"]')
     assert page.is_hidden("#hm-organs")
+    press("close")
+    page.fill("#hm-input", "폼 패드 위에서 눈 감고 서 있어")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-stance[data-condition="CF"][data-tick="0"]')
+    with page.expect_download() as dl:
+        press("csv")
+    assert dl.value.suggested_filename == "home-standing-CF.csv"
+    rows = list(csv.DictReader(io.StringIO(dl.value.path().read_text(encoding="utf-8"))))
+    assert float(rows[135]["joint_error_mm"]) == pytest.approx(0.519932, abs=1e-6)
     press("close")
     assert state() == before
     assert not errors and not requests

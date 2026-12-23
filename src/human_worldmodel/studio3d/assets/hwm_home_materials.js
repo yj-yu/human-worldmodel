@@ -882,7 +882,14 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  if(m==29)albedo=jerseySleeve(chart,albedo);
  if(m==28)albedo=jersey(chart,albedo);
  albedo+=fuzz;
- if(m==13){
+ if(m==13&&layer==4){
+   // Moulded stipple on the foam. The pads are dynamic meshes and
+   // receive sole contact like a floor under the same pair of shoes.
+   vec2 st=chart*vec2(39.,61.);
+   float cell=length(fract(st)-.5);
+   float fade=1.-smoothstep(.48,1.65,dist);
+   albedo*=.98-.089*fade*(1.-smoothstep(.12,.41,cell))+.034*tex;
+ }else if(m==13){
  vec2 q=abs(uv+vec2(.012,1.814))/vec2(1.09,1.44);
  float b=max(q.x,q.y);
  float band=step(.81,b)*step(b,.891);
@@ -1090,7 +1097,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  vec3 sun=mix(vec3(1.,.497,.229),vec3(1.,.89,.704),smoothstep(.046,.626,uBeam.y))*uLight.y;
  float gain=m==14?1.34:1.;
  vec3 irradiance=vec3(.012,.016,.025)+gain*(1.91*l.r*day+2.09*l.g*sun+1.33*l.b*lamp);
- if(P.y<.091&&layer!=4){
+ if(P.y<.091&&(layer!=4||m==13)){
  vec2 d=uFeet-P.xz;
  if(dot(d,d)<1.44){
  float contact=max(footShadow(0),footShadow(4));

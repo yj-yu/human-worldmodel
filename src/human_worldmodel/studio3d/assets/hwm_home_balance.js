@@ -14,10 +14,14 @@
     <div id="hm-st-pins" aria-hidden="true">${names.map((name, i) => `<i style="--st-c:${palette[i]}"><span>${name}</span></i>`).join('')}</div>
     <button type="button" id="hm-st-field" hidden data-hm="stance-field" aria-label="${t('확대 그래프 닫기', 'Close enlarged plot')}"><canvas aria-hidden="true"></canvas>${S.WorldView.icon('close', 16)}</button>
     <section class="hm-glass" id="hm-st-card" aria-label="${label}">
-    <header><strong>${label}</strong><small>${t('모의', 'Simulated')}</small>
+    <header><strong>${label}</strong><small>${t('모의', 'Sim.')}</small>
     ${S.WorldView.research(t, 'standing')}
     ${b('csv', t('자세와 추정값 저장', 'Save motion and estimates'), 'CSV')}
     ${b('close', t('자세 보기 닫기 (Q)', 'Close standing view (Q)'), S.WorldView.icon('close', 17))}</header>
+    <div id="hm-st-task" role="group" aria-label="${t('시야와 바닥 조건', 'Vision and surface')}">
+      ${b('eyes', t('눈을 감고 서기', 'Stand with eyes closed'), '')}
+      ${b('pad', t('폼 패드에서 서기', 'Stand on foam'), '')}
+    </div>
     <div id="hm-st-live">
     <button type="button" id="hm-st-chart" data-hm="stance-field" aria-controls="hm-st-field" aria-label="${t('머리의 0.25초 이동 확대', 'Enlarge head motion over 0.25 s')}">
      <svg viewBox="-125 -85 250 170">
@@ -27,10 +31,11 @@
       <path fill="#acc6d8" d="M-3 -72L0 -78L3 -72Z M110 -3L116 0L110 3Z"/>
       <g fill="#afcbd8" font-size="10"><text x="7" y="-70">${t('앞', 'Front')}</text><text x="117" y="15" text-anchor="end">${t('오른쪽', 'Right')}</text>
       <text x="-117" y="76" id="hm-st-scale"></text><path d="M-116 58v4h32v-4" fill="none" stroke="currentColor"/></g>
+      <path id="hm-st-trace" stroke="#eedfd8" fill="none" stroke-opacity=".85" stroke-dasharray="3 3" stroke-width="1.5" />
       ${palette.map((c, i) => `<g id="hm-st-site-${i}" stroke="${c}"><path fill="none" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/><circle r="4" fill="${c}" stroke="#152733" stroke-width="1.5"/></g>`).join('')}
       <path d="M-5 0L0 -5 5 0 0 5Z" fill="none" stroke="#fff" stroke-width="1.25" id="hm-st-ahead"/>
      </svg>
-     <span>${t('최근 5초', 'Last 5 s')}</span>
+     <span id="hm-st-window">${t('최근 5초', 'Last 5 s')}</span>
      <i>${S.WorldView.icon('focus', 14)}</i>
     </button>
     <div id="hm-st-details">
@@ -39,7 +44,10 @@
      <div id="hm-st-error"><div>${t('머리 위치 오차 · 0.25초 전 예측', 'Head error · forecast 0.25 s ago')}</div>
      <span><i>◇</i> ${t('세 부위', 'Joint')}</span><b></b><span><i>□</i> ${t('머리 축별', 'Per axis')}</span><b></b></div>
     </div></div>
-    <div class="hm-st-note">${t('PDS v1 · 39명으로 학습 · 하루는 일시 정지', 'PDS v1 · 39 training participants · Day paused')}</div>
+    <div class="hm-st-note">
+     <div><span>${t('머리 평균 속도 · 1분', 'Mean head speed · 1 min')}</span><span>mm/s</span></div>
+     <div><span>${t('모의', 'Sim')} <b id="hm-st-speed"></b></span><span>PDS · <span id="hm-st-people"></span> <b id="hm-st-observed"></b></span></div>
+    </div>
     </section>
     <section class="hm-glass" id="hm-st-controls" aria-label="${t('동작 재생', 'Motion playback')}">
       ${b('play', t('재생', 'Play'), S.WorldView.icon('play', 15))}
@@ -191,15 +199,32 @@
     }
     function chart(index, current) {
       const past = [];
-      let radius = Math.hypot(...current.joint);
+      // At a fixed cursor every task has the same axes. Auto-scaling
+      // one curve at a time would make larger excursions look smaller.
+      let size = 5;
+      const base = [];
       for (let i = index - Q.rate * 5; i <= index; i++) {
-        const point = clip.point(i);
-        past.push(point);
-        for (let j = 0; j < 6; j += 2) radius = Math.max(radius, Math.hypot(point[j], point[j + 1]));
+        past.push(clip.point(i));
+        base.push(clips.get('OR').point(i));
+        for (const task of clips.values()) {
+          const p = task.point(i);
+          for (let j = 0; j < 6; j += 2)
+            size = Math.max(size, Math.abs(p[j]) / 2.25, Math.abs(p[j + 1]) / 3.45);
+        }
       }
-      const unit = radius < 9 ? 5 : radius < 19 ? 10 : radius < 39 ? 20 : 40;
+      for (const task of clips.values()) {
+        const [front, right] = task.read(index).joint;
+        size = Math.max(size, Math.abs(front) / 2.25, Math.abs(right) / 3.45);
+      }
+      const unit = Math.ceil(size / 2.5) * 2.5;
       const k = 32 / unit;
       $('scale').textContent = unit + ' mm';
+      $('trace').setAttribute(
+        'd',
+        clip.condition === 'OR'
+          ? ''
+          : 'M' + base.map((p) => (k * p[5]).toFixed(2) + ' ' + (-k * p[4]).toFixed(2)).join('L'),
+      );
       for (let j = 0; j < 3; j++) {
         const [line, dot] = sites[j],
           a = 2 * j;
@@ -235,14 +260,70 @@
       play.setAttribute('aria-pressed', String(active));
       play.innerHTML = S.WorldView.icon(active ? 'pause' : 'play', 15);
     }
-    function show() {
-      clip = Q.clip();
+    const clips = new Map();
+    let timer;
+    function statistics() {
+      const { people, speed } = Q.preset(clip.condition);
+      const stat = $('speed');
+      const format = (x) => x.toFixed(1);
+      stat.textContent = '…';
+      $('observed').textContent = format(speed);
+      $('people').textContent = t(people + '명', people + ' people');
+      root.clearTimeout(timer);
+      // Give the camera and slider the first frame. Cache short segments
+      // between paints so generating the minute never blocks interaction.
+      const current = clip;
+      let i = 0;
+      function prepare() {
+        if (signal.aborted || clip !== current) return;
+        const start = performance.now();
+        do {
+          const end = Math.min(current.count, i + 24);
+          while (i < end) current.point(i++);
+        } while (i < current.count && performance.now() - start < 6);
+        if (i < current.count) timer = root.setTimeout(prepare, 8);
+        else stat.textContent = format(current.summary().headSpeed);
+      }
+      timer = root.setTimeout(prepare, 16);
+    }
+    signal.addEventListener('abort', () => root.clearTimeout(timer), { once: true });
+    function choose(condition, index) {
+      if (!clips.size) for (const c of ['OR', 'CR', 'OF', 'CF']) clips.set(c, Q.clip(0, c));
+      $('window').textContent =
+        condition === 'OR' ? t('최근 5초', 'Last 5 s') : t('5초 · 점선은 기본', '5 s · dashed baseline');
+      clip = clips.get(condition);
       cursor = -1;
+      panel.dataset.condition = condition;
+      const closed = condition[0] === 'C',
+        foam = condition[1] === 'F';
+      function toggle(k, on, name, current) {
+        const b = btn(k);
+        b.setAttribute('aria-pressed', String(on));
+        b.setAttribute('aria-label', name);
+        b.title = name;
+        b.textContent = current;
+      }
+      toggle(
+        'eyes',
+        closed,
+        t('눈을 감고 서기', 'Stand with eyes closed'),
+        closed ? t('눈 감음', 'Eyes closed') : t('눈 뜸', 'Eyes open'),
+      );
+      toggle(
+        'pad',
+        foam,
+        t('6 cm 폼 패드 위에 서기', 'Stand on 6 cm foam pads'),
+        foam ? t('폼 패드 · 6 cm', 'Foam · 6 cm') : t('단단한 바닥', 'Firm floor'),
+      );
+      statistics();
+      seek(index);
+    }
+    function show(task = 'OR') {
+      choose(task, 0);
       Object.assign(state, { azimuth: 0, tilt: 0, zoom: 1 });
       scope.dataset.stance = 'true';
       panel.hidden = false;
       expand(scope.dataset.flat === 'true');
-      seek(0);
       animate(false);
       redraw();
     }
@@ -250,6 +331,7 @@
       if (!clip) return;
       animate(false);
       expand(false);
+      root.clearTimeout(timer);
       clip = null;
       scope.dataset.stance = 'false';
       panel.hidden = true;
@@ -271,13 +353,23 @@
     }
     function command(k) {
       if (!clip) return;
+      if (k === 'eyes' || k === 'pad') {
+        const [e, s] = clip.condition;
+        const next = k === 'eyes' ? (e === 'O' ? 'C' : 'O') + s : e + (s === 'R' ? 'F' : 'R');
+        animate(false);
+        choose(next, cursor);
+        return redraw();
+      }
       if (k === 'field') {
         expand($('field').hidden);
         $('chart').focus({ preventScroll: true });
         return redraw();
       }
       if (k === 'csv')
-        return save(new Blob([clip.csv()], { type: 'text/csv;charset=utf-8' }), 'home-standing.csv');
+        return save(
+          new Blob([clip.csv()], { type: 'text/csv;charset=utf-8' }),
+          clip.condition === 'OR' ? 'home-standing.csv' : 'home-standing-' + clip.condition + '.csv',
+        );
       if (k === 'speed') {
         speed = speed === 1 ? 0.25 : speed === 0.25 ? 2 : 1;
         btn('speed').textContent = speed + '×';
@@ -331,7 +423,12 @@
       const elapsed = cursor / Q.rate;
       const { data, at } = scene;
       scene.motion = S.HomeBreath.read(data, at, { elapsed, turns: (elapsed * data.breaths[at]) / 60 });
-      scene.sway = Q.pose(elapsed, clip.point(cursor));
+      if (clip.condition[0] === 'C') {
+        scene.motion.lid = 1;
+        scene.motion.look = [0, 0];
+      }
+      const pad = clip.condition[1] === 'F' ? 0.051 : 0;
+      scene.sway = { ...Q.pose(elapsed, clip.point(cursor)), condition: clip.condition, pad };
       scene.stance = { ...state, frame };
       scene.follow = true;
       scene.plan = false;

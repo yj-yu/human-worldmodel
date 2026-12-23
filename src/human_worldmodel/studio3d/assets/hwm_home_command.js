@@ -237,6 +237,32 @@
         (part[3] === '반' ? 30 : parseInt(part[3] || '0', 10));
     return { ...mode, minutes };
   }
+  // Consume only complete inspection requests. A phrase containing
+  // another activity must still reach the everyday action parser.
+  function stanceTask(s) {
+    let text = s
+      .toLowerCase()
+      .replace(/[.!?]+$/u, '')
+      .trim();
+    const eye =
+      /(?:눈(?:을)?\s*(감은\s*(?:채(?:로)?|상태로)|감고|감기|감아|뜨고|뜬\s*채(?:로)?)|(?:with\s+)?(?:my\s+)?eyes?\s+(?:closed|open)|close\s+(?:my\s+)?eyes\s+and)/u;
+    const pad =
+      /(?:폼\s*(?:패드|매트)?|말랑한\s*(?:바닥|매트)|단단한\s*바닥|맨바닥)(?:\s*위)?(?:에서|에)?|(?:on\s+)?(?:(?:a|the)\s+)?(?:foam(?:\s+(?:pads?|mat))?|(?:rigid|hard)\s+(?:floor|ground))/u;
+    const vision = eye.exec(text);
+    if (vision) text = text.replace(eye, ' ');
+    const surface = pad.exec(text);
+    if (!surface && !vision) return;
+    if (surface) text = text.replace(pad, ' ');
+    text = text.replace(/\s+/gu, ' ').trim();
+    const ko =
+      /^(?:가만히\s*)?(?:서\s*(?:있(?:어|기|는)(?:\s*(?:줘|봐|자세))?|기|줘)|(?:선\s*)?(?:자세|균형|몸의\s*흔들림))(?:를|을)?(?:\s*(?:보기|보여\s*줘|분석))?$/u;
+    const en =
+      /^(?:show (?:me )?)?(?:(?:quiet |standing )?(?:balance|posture|sway)|stand(?:ing)?(?: still| quietly| upright)?|quiet standing)$/u;
+    if (!ko.test(text) && !en.test(text)) return;
+    const closed = /감|clos/u.test(vision?.[0] || '');
+    const foam = /폼|말랑|foam/u.test(surface?.[0] || '');
+    return (closed ? 'C' : 'O') + (foam ? 'F' : 'R');
+  }
   async function read(raw, record, analyze) {
     const s = raw.normalize('NFKC').trim();
     if (s.length > P.MAX_LENGTH) fail('long');
@@ -264,6 +290,8 @@
       )
     )
       return { stance: true };
+    const task = stanceTask(s);
+    if (task) return { stance: true, task };
     const shirt =
       /^(?:(면|폴리에스터|폴리|cotton|polyester)\s*)?(?:티?셔츠|옷)(?:의|에|이|가)?\s*(?:(?:땀(?:이)?|수분|젖은\s*정도|남은\s*땀)(?:을|를)?\s*)?(?:(?:얼마나\s*)?(?:젖었어|남았어|남아|찼어)|비교|입어|(?:분포|지도)?\s*(?:보여\s*줘|보기)?)[?.!]*$/iu.exec(
         s,

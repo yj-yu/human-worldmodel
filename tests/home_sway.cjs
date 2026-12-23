@@ -26,6 +26,7 @@ for (const name of [
   'home_render',
   'home_room',
   'sway_data',
+  'sway_tasks',
   'home_sway',
 ])
   require(path.join(folder, 'hwm_' + name + '.js'));
@@ -193,3 +194,79 @@ console.log({
 });
 cycles.forEach((v, j) => assert(Math.abs(Math.sqrt(v) / fit.spectral_sd_mm[j] - 1) < 0.18));
 assert(summaries.slice(6).every((v) => v > 0.55 && v < 1));
+
+// Eye and support switches use the same seed, with a fixed forecast model.
+const surface = require('../tools/evidence/sway_surface_fit.json');
+assert.throws(() => Q.clip(0, 'XX'), /Unknown stance condition/);
+assert.throws(() => Q.oscillators(1, 'constructor'), /Unknown stance condition/);
+const velocities = [];
+for (const c of ['OR', 'CR', 'OF', 'CF']) {
+  const info = surface.conditions[c];
+  const trial = Q.clip(0, c);
+  const pad = c[1] === 'F' ? 0.051 : 0;
+  const expected = Q.oscillators(3626, c);
+  let path = 0;
+  for (let i = 0; i < 1200; i++) {
+    const pos = trial.point(i);
+    if (i) {
+      const prev = trial.point(i - 1);
+      path += Math.hypot(pos[4] - prev[4], pos[5] - prev[5]);
+    }
+    assert.deepEqual(Q.limited(expected(i / 20)), pos);
+    const pose = { ...Q.pose(i / 20, pos), condition: c, pad };
+    const scene = {
+      ...init,
+      sway: pose,
+      detail: true,
+      motion: { volume: 0.3, lid: c[0] === 'C' ? 1 : 0, look: [0, 0] },
+    };
+    const body = A.floorPose(scene);
+    const locations = A.soles(body);
+    for (let j = 0; j < locations.length; j++)
+      assert(Math.abs(locations[j] - shoes[j] - (j % 3 === 2 ? pad : 0)) < 1e-6);
+    for (const f of body.feet) {
+      assert(Math.abs(distance(f.hip, f.knee) - G.thigh) < 1e-9);
+      assert(Math.abs(distance(f.knee, f.ankle) - G.shin) < 1e-9);
+    }
+    if (i % 14 === 0) {
+      const previous = i - 5;
+      const preds = Q.forecast((l) => trial.point(previous - l));
+      assert.deepEqual(preds.joint, trial.read(i).joint);
+      assert.deepEqual(preds.separate, trial.read(i).separate);
+    }
+    if (i === 135) {
+      for (const coarse of [true, false]) {
+        const parts = A.build({ ...scene, coarse });
+        const pads = parts.filter((x) => x.m === M.Mat.rug);
+        assert.equal(pads.length, pad ? 12 : 0);
+        const eyes = parts.some((x) => x.m === M.Mat.iris);
+        assert.equal(eyes, c[0] === 'O');
+        if (pad) {
+          const y = [];
+          for (const piece of pads) {
+            assert.equal(piece.layer, 4);
+            for (let j = 0; j < piece.points.length; j += 6) {
+              y.push(piece.points[j + 1]);
+              assert(Math.abs(Math.hypot(...piece.points.slice(j + 3, j + 6)) - 1) < 1e-6);
+            }
+          }
+          const floor = plain.feet[0].floor;
+          assert(Math.abs(Math.min(...y) - floor) < 1e-6);
+          assert(Math.abs(Math.max(...y) - floor - 0.06) < 1e-6);
+          assert(y.some((h) => Math.abs(h - floor - 0.051) < 1e-6));
+        }
+      }
+    }
+  }
+  const stats = trial.summary();
+  assert(Math.abs(stats.headSpeed - (path * 20) / 1199) < 1e-8);
+  assert.equal(stats.observed, info.mean_speed_mm_s[2]);
+  assert.equal(stats.people, info.people);
+  velocities.push(stats.headSpeed);
+  if (c === 'OR') assert.equal(trial.csv(), clip.csv());
+}
+assert.deepEqual(
+  velocities.map((x) => x.toFixed(1)),
+  ['6.6', '7.4', '14.7', '19.8'],
+);
+console.log('head speeds (mm/s)', velocities);

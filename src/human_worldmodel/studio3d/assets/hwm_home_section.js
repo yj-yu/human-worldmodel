@@ -219,7 +219,7 @@
     return { pivot: M.add([x, 0, z], M.apply(local, M.basis(-angle, 0, 0))), angle, bed: false };
   }
   function framing(s) {
-    if (s.stance) return { bearing: 0.555, preferred: 0.134, span: 2.112, width: 1.064, radius: 2.82 };
+    if (s.stance) return { bearing: 0.555, preferred: 0.134, span: 2.18, width: 1.086, radius: 2.82 };
     const id = s.action?.id;
     if (s.portrait?.shirt) {
       return {
@@ -284,7 +284,7 @@
   function camera(s, aspect, h, sweep, routeCamera) {
     const faceView = !!s.portrait;
     const { pivot, angle, bed } = s.stance
-      ? { pivot: [s.p[0], 0.957, s.p[1]], angle: s.heading, bed: false }
+      ? { pivot: [s.p[0], 0.934, s.p[1]], angle: s.heading, bed: false }
       : faceView
         ? face(s)
         : focus(s);
