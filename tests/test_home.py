@@ -2405,6 +2405,124 @@ def test_home_goals_respect_cooked_leftovers_sink_queue_and_walk_boundary():
     )
 
 
+JOURNEY = (
+    LIVING
+    + """
+    for(const name of ['breath_data','lung_model','home_mesh','home_hob_render','home_serving',
+                       'home_cup','home_dishes','home_wash','home_breath','home_clip','home_reach',
+                       'home_journey','home_journey_map'])
+      require('./hwm_'+name);
+    const {HomeJourney:J,HomeTasks:T,HomeServing:Food}=HWMStudio;
+    const d=H.initial(),player=P.initial();
+    const center=(z,a)=>J.sceneAt(z,(a.start+a.finish)/2);
+    const minute=(z,i)=>J.sceneAt(z,J.seek(z,i));
+    const rewind=z=>{
+      const clone=JSON.stringify([z.day.log,z.day.run.samples,z.start.log,player]);
+      let elapsed=Infinity,beats=Infinity,metres=Infinity;
+      for(let i=z.day.at;i>=z.start.at;i--){
+        const frame=minute(z,i);
+        assert.equal(frame.at,i);
+        assert(frame.beats<=beats&&frame.metres<=metres&&frame.seconds<=elapsed);
+        for(const k of ['glucose','gut','hr','bladder'])
+          assert.equal(H.value(frame.scene.shown,k,i),H.value(z.day,k,i));
+        ({beats,metres,seconds:elapsed}=frame);
+      }
+      assert.equal(clone,JSON.stringify([z.day.log,z.day.run.samples,z.start.log,player]));
+      assert.equal(elapsed,0);
+      assert.equal(beats,0);
+      assert.equal(metres,0);
+    };
+"""
+)
+
+
+def test_home_journey_rewinds_a_private_route_through_pickup_washing_and_void():
+    run(
+        JOURNEY
+        + """
+        const plan=T.start(d,{minutes:55,bike:10,drink:250,bladder:120});
+        const selected=T.search(d,player.p,plan).selected;
+        const before=JSON.stringify([player,d,selected.steps]);
+        const z=J.build(d,player,selected.steps);
+        assert.equal(z.day.at,selected.end);
+        assert(Math.abs(z.metres-selected.metres)<1e-8);
+        assert.equal(z.stops.length,7);
+        const [stove,bike,drink,meal,wash,toilet,hands]=z.stops;
+        assert(center(z,stove.action).scene.pot.temp>20);
+        assert(center(z,bike.action).scene.pot.temp>center(z,drink.action).scene.pot.temp);
+        const carry=z.clips.find(c=>c.kind==='walk'&&c.carrying);
+        assert.deepEqual(center(z,carry).scene.tray,['ramyeon']);
+        assert.equal(center(z,carry).scene.pot,null);
+        assert.equal(center(z,meal.action).scene.action.plate.grams,550);
+        assert.equal(center(z,wash.action).scene.dishes.length,1);
+        assert.equal(center(z,hands.action).scene.dishes.length,0);
+        const after=minute(z,toilet.step.at),prior=J.sceneAt(z,toilet.arrive-.001);
+        assert.equal(prior.at,after.at);
+        assert.equal(after.scene.shown.run.samples.length,1);
+        assert.equal(prior.scene.shown.run.samples.length,0);
+        assert.equal(H.value(after.scene.shown,'bladder'),0);
+        assert(H.value(prior.scene.shown,'bladder')>120);
+        rewind(z);
+        assert.equal(before,JSON.stringify([player,d,selected.steps]));
+        const layout=i=>HWMStudio.HomeJourneyMap.layout(z.stops,([x,y])=>[180+29*x,160+30*y],
+          {x:0,y:0,width:360,height:320},i,null).sort((a,b)=>a.i-b.i);
+        const pins=layout(0);
+        assert.deepEqual(layout(6),pins);
+        for (const p of pins) {
+          assert(p.x>=12&&p.x<=348&&p.y>=12&&p.y<=308);
+          for(const q of pins)if(p.i!==q.i)assert(Math.abs(p.x-q.x)>=24||Math.abs(p.y-q.y)>=24);
+        }
+    """
+    )
+
+
+def test_home_journey_resolves_after_real_walking_and_never_credits_the_full_box():
+    run(
+        JOURNEY
+        + """
+        (async()=>{
+          const words='초코파이 한 상자를 먹다가 혈당이 95를 넘으면 그만 먹고 한 시간 뒤 소변';
+          const parsed=await read(words,{day:d});
+          const steps=parsed.jobs.map(job=>({job}));
+          const raw=JSON.stringify(steps);
+          const first=J.build(d,player,steps);
+          const walking=J.build(H.walk(d,74.99),player,steps);
+          assert.equal(first.stops[0].step.at,0);
+          assert.equal(walking.stops[0].step.at,1);
+          const travel=walking.clips.find(c=>c.kind==='walk');
+          assert(travel.cross>0&&travel.cross<1);
+          for(const dir of [-1,1]){
+            const a=J.sceneAt(walking,travel.start+travel.duration*(travel.cross+dir*1e-6));
+            assert.equal(a.at,dir===1?1:0);
+          }
+          for(const [z,count] of [[first,9],[walking,10]]){
+            const [meal,wait,voiding]=z.stops;
+            assert.equal(meal.step.end-meal.step.at,count);
+            assert.equal(wait.step.end-wait.step.at,60);
+            assert.equal(z.day.run.samples[0].at,voiding.step.at);
+            const state=Food.weight(meal.action.cfg.plate,1);
+            assert.equal(state.grams,468*(count/20));
+            assert.equal(state.sugars,168*(count/20));
+            assert.equal(H.leftovers(z.day).length,1);
+            assert(center(z,wait.action).scene.leftover);
+            assert(!center(z,meal.action).scene.leftover);
+            rewind(z);
+          }
+          assert.equal(raw,JSON.stringify(steps));
+          for(const text of ['물 300ml 마시고 방광이 180ml가 넘으면 소변','창문 열고 15분 쉬기',
+                             '실내 자전거 100W 10분 타기','수면 1시간','물 250ml 마시고 세면대 가기',
+                             '물 500mL를 1200W로 2분 끓이기','라면 끓여 먹고 한 시간 뒤 소변']){
+            const {jobs}=await read(text,{day:d});
+            const z=J.build(d,player,jobs.map(job=>({job})));
+            rewind(z);
+            if(text.includes('방광'))assert.equal(z.stops[1].step.reason,'watch');
+            if(text.includes('창문'))assert(center(z,z.stops[0].action).scene.reach);
+          }
+        })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
 def test_home_hob_orbit_reaches_the_pot_and_the_spoon_clears_the_iron():
     run("""
     for (const name of ['math','home_mesh','home_pedal','home_avatar','home_cup','home_serving',

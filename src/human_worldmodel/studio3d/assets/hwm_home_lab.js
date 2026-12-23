@@ -400,6 +400,7 @@
       scene.redraw();
     }
     function close(focus = true) {
+      if (journey) endJourney();
       if (open === 'fridge') sound.play('latch', 0.128);
       cabinet(false);
       draft = null;
@@ -510,25 +511,7 @@
       const dt = end - at,
         kind = action?.kind || 'rest';
       const review = finish === null;
-      const prior =
-        row.resumeAt === undefined ? 0 : H.leftovers(result, row.at).find((p) => p.at === row.resumeAt).eaten;
-      const config = {
-        at,
-        hold,
-        id,
-        kind,
-        foods: (action?.offer?.items ?? action?.items)?.map((e) => e.id),
-        plate: S.HomeServing.plan(action, prior),
-        rpm: action?.rpm,
-        watts: kind === 'ergometer' ? action.amount : undefined,
-        water: kind === 'water' ? S.Dynamics.offered(action).amount : undefined,
-        minutes: kind === 'water' ? (action.offer?.duration ?? dt) : dt,
-        kept: dt,
-        served: id === 'table' && kind === 'meal',
-        cooking: kind === 'cook' ? S.HomeHob.schedule(row, action.pot) : null,
-        previousPot: action?.fromPot ? null : S.HomeHob.state(result, at),
-        washing: kind === 'dishes' ? S.HomeDishes.schedule(H.dishQueue(result, at), dt) : null,
-      };
+      const config = S.HomeClip.config(result, row, hold);
       // Draw from the actual station for past visits. Nothing is written
       // to the live position, and no future route or pose is inferred.
       if (review) {
@@ -669,6 +652,7 @@
       if (row?.place) transport(H.through(day, index), row);
     }
     function stop() {
+      if (journey) return endJourney();
       living = null;
       revision++;
       busy = animating = false;
@@ -1180,6 +1164,7 @@
     let living = null,
       latest = cached?.latest ?? null,
       proposedTasks = null,
+      journey = null,
       proposedGame = null;
     function hasLog() {
       return latest && day.log[latest.day.log.length - 1] === latest.day.log.at(-1);
@@ -1188,6 +1173,31 @@
       if (latest.plan.kind === 'tasks') return show('completed', taskView.summary(latest, latest.day, l));
       show('lived', cards.summary(latest, latest.day, l));
       cards.mountLog(content, latest, l);
+    }
+    function endJourney() {
+      if (!journey) return;
+      journey.dispose();
+      journey = null;
+      const button = scope.querySelector('[data-hm="task-tour"]');
+      if (button) button.focus({ preventScroll: true });
+      scene.redraw();
+    }
+    function previewJourney() {
+      const visits =
+        open === 'tasks' ? proposedTasks?.forecast.selected?.steps : proposed.map((job) => ({ job }));
+      if (!visits?.length || journey || busyNow()) return;
+      const track = S.HomeJourney.build(roomDraft?.day ?? day, player, visits);
+      journey = S.HomeJourneyView.create({
+        scope,
+        track,
+        l,
+        flat: scene.flat,
+        redraw: scene.redraw,
+        back: endJourney,
+        save: (d) => a.save(csv(d), 'home-forecast.csv'),
+        weather: { lights: roomDraft?.lights ?? lights, sky: roomDraft?.sky ?? sky, sun },
+      });
+      scene.redraw();
     }
     function reviewTasks(values = {}, setup = null) {
       const previewDay = setup?.day ?? day;
@@ -1208,6 +1218,7 @@
       const button = form.querySelector('[type=submit]');
       button.disabled = true;
       const fix = $('task-fix');
+      $('task-tour').hidden = true;
       fix.replaceChildren();
       button.hidden = false;
       const details = output.querySelector('.hm-task-method')?.open;
@@ -1232,6 +1243,7 @@
           button.hidden = true;
         }
         proposedTasks = { plan, forecast };
+        $('task-tour').hidden = !forecast.selected?.steps.length;
         button.disabled = !forecast.ok || !forecast.selected.steps.length;
       } catch (err) {
         error(err);
@@ -1334,6 +1346,13 @@
       living.next = null;
       choose();
     }
+    const previewButton = () =>
+      B.action(
+        'task-tour',
+        t('동선과 몸 상태 미리 보기', 'Preview route and body'),
+        'film',
+        'hm-secondary hm-live',
+      );
     function reviewCondition({ condition, setup, suggested }, choose = false) {
       const G = S.HomeResponseView;
       const portions = [...condition.context.before, ...condition.context.after];
@@ -1347,6 +1366,7 @@
             : '',
           large ? `<p>${t('큰 섭취량은 검증 범위 밖입니다.', 'Large portions are outside validation.')}</p>` : '',
           G.card(condition, l, choose),
+          previewButton(),
           B.manual(t, true),
           B.action(
             'run',
@@ -1366,6 +1386,7 @@
         l,
         (jobs) => {
           proposed = jobs;
+          content.querySelector('[data-hm="task-tour"]').disabled = !jobs.length;
         },
         error,
         a.save,
@@ -1387,6 +1408,7 @@
  ${result.suggested ? `<p>${t('기기 내 모델이 제안한 해석입니다. 수량과 순서를 확인하세요.', 'Local model suggestion. Check quantities and order.')}</p>` : ''}
  ${largeMeal(prospective, rows) ? `<p>${t('큰 섭취량은 검증 범위 밖입니다.', 'Large portions are outside validation.')}</p>` : ''}
  ${rows.length ? B.steps(rows, prospective, l) : ''}
+ ${rows.length ? previewButton() : ''}
  ${rows.some((row) => !row.visit && row.id !== 'window') ? B.manual(t, true) : ''}
  ${B.action('run', result.setup ? (rows.length ? t('적용하고 움직이기', 'Apply and follow route') : t('설정 적용', 'Apply settings')) : t('이대로 움직이기', 'Follow route'), rows.length ? 'play' : 'sliders', 'hm-go')}`,
       );
@@ -1645,6 +1667,8 @@
             $('manual').checked = manual;
             return;
           }
+          if (k === 'task-tour') return previewJourney();
+          if (k.startsWith('journey-')) return journey?.click(k);
           if (k === 'tasks') return reviewTasks();
           if (k === 'task-other' || k === 'task-extend') {
             taskView.adjust(k, $, proposedTasks);
@@ -1765,6 +1789,7 @@
       scope,
       player,
       {
+        journey: () => journey,
         state: () => {
           const shown = roomDraft?.day ?? displayed;
           return {

@@ -212,9 +212,12 @@
       const width = canvas.clientWidth,
         height = canvas.clientHeight;
       const compact = height <= 532 && !scene.previewSun;
-      const k = Math.max(0.1, Math.min(width / 10.6, compact ? (height - 128) / 7.9 : height / 9.8));
-      const cx = width * 0.5 - 0.1 * k,
-        cy = compact ? (height - 12) / 2 : height * 0.49;
+      const area = scene.mapFrame;
+      const k = area
+        ? Math.min(area.width / 10.6, area.height / 8.2)
+        : Math.max(0.1, Math.min(width / 10.6, compact ? (height - 128) / 7.9 : height / 9.8));
+      const cx = (area ? area.x + area.width / 2 : width * 0.5) - 0.1 * k,
+        cy = area ? area.y + area.height / 2 : compact ? (height - 12) / 2 : height * 0.49;
       const r = Math.min(2, root.devicePixelRatio || 1);
       const pixels = Math.round(width * r),
         rows = Math.round(height * r);

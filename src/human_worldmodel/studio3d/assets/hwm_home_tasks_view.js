@@ -68,7 +68,7 @@
    <section id="hm-task-preview" aria-live="polite"></section>
    ${B.manual(t, true)}
    <p>${t('가상 신체와 집에서 매번 남은 목표를 다시 계산합니다. 중지하면 마친 일만 남습니다.', 'The game checks the simulated body and home after every visit. Stop to keep completed actions.')}</p>
-   <div class="hm-task-commit"><div id="hm-task-fix"></div><button class="hm-go" type="submit" disabled data-hm="task-run">${S.WorldView.icon('play', 16)}<span>${t('계획 시작', 'Start plan')}</span></button></div>
+   <div class="hm-task-commit"><button class="hm-secondary" hidden type="button" data-hm="task-tour" id="hm-task-tour">${S.WorldView.icon('film', 16)}<span>${t('미리 보기', 'Preview')}</span></button><div id="hm-task-fix"></div><button class="hm-go" type="submit" disabled data-hm="task-run">${S.WorldView.icon('play', 16)}<span>${t('계획 시작', 'Start plan')}</span></button></div>
  </form>`;
   }
   function options($, day) {

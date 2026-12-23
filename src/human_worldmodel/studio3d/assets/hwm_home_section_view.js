@@ -436,5 +436,5 @@
       },
     };
   }
-  S.HomeSectionView = Object.freeze({ create, markup, readings });
+  S.HomeSectionView = Object.freeze({ create, markup, readings, neutral });
 })(globalThis);

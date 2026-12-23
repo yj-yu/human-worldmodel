@@ -503,6 +503,20 @@
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (!w || !h) return;
+      const journey = callbacks.journey?.();
+      if (journey) {
+        const s = journey.frame(w, h);
+        const animate = journey.moving || moving;
+        if (flat) view = flat.draw(s);
+        else {
+          if (s.section && S.HomeLimbs.active(s.section)) s.section.rig = renderer.inspectPose(s, animate);
+          view = R.camera(w, h, s, renderer.rig, Infinity);
+          renderer.render(view, s, animate);
+        }
+        journey.overlay(w, h, view);
+        if (journey.moving) redraw();
+        return;
+      }
       const scene = { ...player, ...preview?.cfg.pose, ...callbacks.state(), plan, zoom };
       if (drag?.sash) scene.opening = drag.sash.value;
       if (slide(scene)) moving = true;
@@ -531,12 +545,7 @@
       }
       if (preview) {
         scene.action = { ...preview.cfg, phase: chair.phase(preview.cfg.facing, preview.fraction) };
-        if (scene.action.cooking) {
-          scene.pot = S.HomeHobRender.sample(scene.action.cooking, preview.fraction, scene.action.kept);
-          scene.action.heating = scene.pot;
-        } else scene.pot = scene.action.previousPot;
-        if (scene.action.washing)
-          Object.assign(scene.action, S.HomeDishes.sample(scene.action.washing, preview.fraction));
+        S.HomeClip.objects(scene, preview.fraction);
         if (
           !anchored() &&
           !scene.orbit &&
@@ -731,7 +740,8 @@
       redraw();
     }
     on(scope, 'input', (e) => {
-      if (['hm-chair-phase', 'hm-stride', 'hm-seek', 'hm-opening'].includes(e.target.id)) interactive();
+      if (['hm-chair-phase', 'hm-stride', 'hm-seek', 'hm-journey-seek', 'hm-opening'].includes(e.target.id))
+        interactive();
     });
     function finishSampling() {
       if (!samplingInput || finishInput) return;
@@ -895,33 +905,8 @@
       const review = finish === null;
       const sofa = cfg.id === 'sofa';
       if (sofa) cfg = { ...cfg, facing: cfg.pose?.heading ?? player.heading };
-      const seated = sofa ? S.HomeChair.clock(cfg.facing, cfg.kept) : null;
-      const seconds = cfg.plate?.bites
-        ? S.HomeServing.seconds(cfg.plate)
-        : seated
-          ? seated.seconds
-          : cfg.cooking
-            ? (S.HomeHobRender.seconds * cfg.kept) / cfg.cooking.duration
-            : cfg.washing
-              ? cfg.washing.seconds
-              : cfg.kind === 'wash'
-                ? S.HomeWash.seconds
-                : cfg.kind === 'water'
-                  ? (cfg.id === 'sink' ? 4.6 : 3.05) * S.HomeCup.cycles(cfg)
-                  : cfg.kind === 'asleep'
-                    ? 4.6
-                    : cfg.kind === 'ergometer'
-                      ? S.HomePedal.seconds
-                      : cfg.kind === 'rest'
-                        ? 2
-                        : 2.8 * Math.min(4, cfg.foods?.length || 1);
+      const { seated, timeline, seconds, end } = S.HomeClip.clock(cfg);
       const { follow, heading } = player;
-      const timeline = cfg.plate
-        ? S.HomeServing.timeline(cfg.plate)
-        : cfg.kind === 'water'
-          ? S.HomeCup.timeline(cfg)
-          : seated;
-      const end = timeline?.end ?? 1;
       preview = {
         timeline,
         end,

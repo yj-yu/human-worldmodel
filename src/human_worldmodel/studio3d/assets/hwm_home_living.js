@@ -163,12 +163,13 @@
   }
   // Follow the same floor graph, including the tray approach. Crossing
   // the 75 m boundary can change both the clock and the preferred action.
-  function route(position, job) {
+  function route(position, job, trace = null) {
     let p = position;
     const legs = [];
     function move(to) {
       const path = M.route(p, to);
       if (!path) throw new RangeError('distance');
+      if (trace) trace.push(path);
       let metres = 0;
       for (const q of path) {
         metres += M.dist(p, q);

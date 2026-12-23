@@ -17,6 +17,27 @@ for (const name of [
   'home_compare',
   'home_living',
   'home_tasks',
+  'breath_data',
+  'pedal_data',
+  'pedal_model',
+  'lung_model',
+  'home_player',
+  'home_footsteps',
+  'home_mesh',
+  'home_hob_render',
+  'home_pedal',
+  'home_serving',
+  'home_cup',
+  'home_dishes',
+  'home_wash',
+  'home_breath',
+  'home_clip',
+  'home_journey',
+  'home_reach',
+  'walkway_motion',
+  'home_gait',
+  'chair_motion',
+  'home_chair',
 ])
   require(path.resolve(__dirname, '../../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js'));
 const S = globalThis.HWMStudio,
@@ -55,6 +76,26 @@ function play(day, options, point = p, show = false) {
   if (states.length >= 30) throw new Error('loop');
   return { f, plan, states, a, point };
 }
+// The preview owns its own ledgers. Recompute each minute in reverse,
+// including travel debt, and compare with the forward game above.
+function verifyJourney(start, point, steps, end) {
+  if (!steps.length) return;
+  const player = { ...S.HomePlayer.initial(), p: point };
+  const track = S.HomeJourney.build(start, player, steps);
+  assert.equal(track.day.at, end.at);
+  assert.deepEqual(track.day.log, end.log);
+  assert.deepEqual(track.day.run.samples, end.run.samples);
+  for (let i = end.at; i >= start.at; i--) {
+    const shot = S.HomeJourney.sceneAt(track, S.HomeJourney.seek(track, i));
+    assert.equal(shot.at, i);
+    assert(Number.isFinite(shot.beats + shot.metres));
+    for (const k of ['glucose', 'hr', 'gut', 'bladder']) {
+      assert.equal(H.value(shot.scene.shown, k, i), H.value(end, k, i), [k, i, shot.clip.kind].join(' '));
+    }
+    stats.frames++;
+  }
+  stats.journeys++;
+}
 let rng = 0x1334a1;
 const r = (m) => Math.floor(((rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0) / 4294967296) * m),
   f = (a, b) => a + r(b - a + 1),
@@ -73,6 +114,8 @@ const stats = {
   withGoal: 0,
   triggered: 0,
   changed: 0,
+  journeys: 0,
+  frames: 0,
 };
 const assert = require('node:assert/strict');
 for (let i = 0; i < 360; i++) {
@@ -125,6 +168,7 @@ for (let i = 0; i < 360; i++) {
       stats[q.reason] = (stats[q.reason] || 0) + 1;
       continue;
     }
+    verifyJourney(a, pos, q.selected.steps, b);
     stats.ok++;
     stats.steps += states.length;
     stats.withGoal += +!!opt.bladder;

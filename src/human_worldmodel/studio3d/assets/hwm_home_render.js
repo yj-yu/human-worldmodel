@@ -22,6 +22,11 @@
       eye = [0.1, length * 0.856, length * 0.517];
       target = [0.1, 0.21, 0.14];
       fov = 2 * Math.atan(Math.max(4.23, 5.98 / aspect) / length / zoom);
+      if (scene.mapFrame) {
+        const area = scene.mapFrame;
+        const fit = Math.max((4.01 * h) / area.height, (5.72 * h) / area.width);
+        fov = 2 * Math.atan(fit / length);
+      }
       if (zoom > 1) {
         const dx = p[0] * (1 - 1 / zoom),
           dz = p[1] * (1 - 1 / zoom);
@@ -63,7 +68,14 @@
       target = M.add(eye, [Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), -Math.cos(yaw) * Math.cos(tilt)]);
     }
     const view = Mat4.lookAt(eye, target, [0, 1, 0]);
+    if (scene.actorFrame)
+      fov = 2 * Math.atan(Math.tan(fov / 2) * Math.min(1.48, h / scene.actorFrame.height));
     const projection = Mat4.perspective(fov, aspect, 0.029, 212);
+    const frame = scene.mapFrame || scene.actorFrame;
+    if (frame) {
+      projection[8] += 1 - (2 * frame.x + frame.width) / w;
+      projection[9] += (2 * frame.y + frame.height) / h - 1;
+    }
     if (tracking?.shift) {
       projection[8] += tracking.shift[0];
       projection[9] += tracking.shift[1];

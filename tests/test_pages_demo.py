@@ -11300,6 +11300,17 @@ def test_home_goals_replan_deadlines_and_compare_the_offline_run(staged_page):
     expected = ["cook", "bike", "drink", "serve", "tidy", "bladder", "hands"]
     assert visits() == expected
     assert run.is_enabled()
+    press("task-tour")
+    page.wait_for_selector('#hm-journey[data-at="0"]')
+    press("journey-stop-3")
+    page.wait_for_selector('#hm-journey[data-stop="3"]')
+    assert "275 / 550 g" in page.inner_text("#hm-journey-readout")
+    press("journey-stop-5")
+    page.wait_for_selector('#hm-journey[data-at="48"]')
+    assert "151 mL" in page.inner_text("#hm-journey-readout")
+    press("journey-back")
+    assert page.input_value("#hm-task-bladder") == "120"
+    assert root.get_attribute("data-actions") == "0"
     press("task-run")
     page.wait_for_selector("#hm-tasks-done", timeout=60000)
     assert root.get_attribute("data-minute") == "50"
@@ -11322,6 +11333,89 @@ def test_home_goals_replan_deadlines_and_compare_the_offline_run(staged_page):
     press("journal")
     assert not page.is_visible("[data-hm=live-log]")
     assert not errors and not requests
+
+
+def test_home_journey_scrubs_a_conditional_meal_then_matches_the_run_offline(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", requests.append)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def download(key):
+        with page.expect_download() as dl:
+            press(key)
+        return dl.value.path().read_bytes()
+
+    def checkpoint():
+        press("time")
+        data = download("checkpoint")
+        press("back")
+        return data
+
+    def command():
+        page.fill(
+            "#hm-input",
+            "초코파이 한 상자를 먹다가 혈당이 95를 넘으면 그만 먹고 한 시간 뒤 소변",
+        )
+        page.press("#hm-input", "Enter")
+        page.wait_for_selector("[data-hm=task-tour]")
+
+    before = checkpoint()
+    command()
+    press("task-tour")
+    tour = page.locator("#hm-journey")
+    page.wait_for_selector('#hm-journey[data-at="0"]')
+    assert tour.evaluate("el=>el.scrollWidth<=el.clientWidth")
+    press("journey-stop-0")
+    page.wait_for_selector('#hm-journey[data-at="5"]')
+    assert "117 / 468 g" in page.inner_text("#hm-journey-readout")
+    press("journey-later")
+    page.wait_for_selector('#hm-journey[data-at="6"]')
+    press("journey-earlier")
+    page.wait_for_selector('#hm-journey[data-at="5"]')
+    page.press("#hm-journey-seek", "End")
+    page.wait_for_selector('#hm-journey[data-at="71"]')
+    assert "0.00466% w/v" in page.inner_text("#hm-journey-readout")
+    forecast = download("journey-csv")
+    rows = list(csv.DictReader(io.StringIO(forecast.decode())))
+    assert len(rows) == 72
+    assert [int(r["simulated_minute"]) for r in rows if r["kind"]] == [0, 10, 70]
+    peak = max(range(72), key=lambda i: float(rows[i]["glucose_mg_per_dL"]))
+    tour.locator('[data-key="glucose"] button').click()
+    page.wait_for_selector(f'#hm-journey[data-at="{peak}"]')
+    page.set_viewport_size({"width": 568, "height": 320})
+    press("journey-stop-1")
+    page.wait_for_selector('#hm-journey[data-stop="1"]')
+    assert tour.evaluate("el=>el.scrollHeight<=el.clientHeight")
+    press("journey-speed")
+    press("journey-play")
+    page.wait_for_selector('#hm-journey[data-playing="true"]')
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-journey", state="detached")
+    assert page.locator("[data-hm=task-tour]").evaluate(
+        "el=>el===document.activeElement"
+    )
+    press("back")
+    assert checkpoint() == before
+    command()
+    press("run")
+    page.wait_for_selector('#hm-root[data-minute="71"][data-busy=false]', timeout=60000)
+    press("journal")
+    assert download("save") == forecast
+    assert not requests and not errors
 
 
 def test_home_hob_cooks_cools_and_plates_one_bowl_offline(staged_page):

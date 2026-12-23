@@ -310,6 +310,16 @@ For meal, cycle and sleep contrasts, the separate [population observer](../evide
 
 The learned outputs carry the identifier of the packaged model and a nominal 90% model radius. The export leaves unobserved minutes blank between sensor estimates. Dose checks apply to the complete intake and to totals starting in a shared bin. A violation suppresses both sensor paths. Neither the predicted values nor the alternative schedule enter the saved home file. These are synthetic sensitivity checks. The Brno and Duke diary evaluations do not validate effects of decisions, urinary outcomes or individual prognosis.
 
+## Replaying a proposed route
+
+Choose **Preview route and body** after entering a supported command with visits, or **Preview** under home goals. A proposal stays in a separate branch until the user returns and starts it. A forecast export uses the same columns and units as the observed diary. Each includes the history up to the branch point. The sample on a void row describes the emitted liquid, whereas the bladder state in the row is the post-void residual.
+
+- `HomeJourney.build` reuses the planner's collision paths, including a tray pickup, and completes one walking minute per accumulated 75 m. It evaluates a stop condition after walking to the station, binds any continuation to the actual interrupted portion and resolves timed waits from the current state.
+- `HomeClip` gives previews, play and diary review the same local clock. The route stores the path, pose, breath and heartbeat phase at each transition. Inverting the acceleration ramp locates a walking-minute boundary. Inverting the serving, drinking or sitting clock maps a model minute back to the right frame.
+- `sceneAt` reads the visit's own ledger. A later void can share the preceding action's end minute, so borrowing the final state for every pose could empty the bladder before the walk to the bathroom. Minute jumps use the post-event reading. The time slider can still show the walk to that event.
+- The graph button goes to the earliest model minute with the highest value on the proposed interval. Playback uses animation time, while the chart follows elapsed model minutes. The 3D organs illustrate model states and use anatomical motion approximations. The numeric readings come from the simulator.
+- `node tools/atlas/check_home_tasks.cjs` also compares the forward replanning run with 10,761 reverse minute selections across 252 feasible proposals, checking pulse, glucose, gut carbohydrate, bladder volume, logs and samples. The browser tests compare an exported forecast for a conditional meal against a fresh execution and check that dismissing the preview leaves the original day byte-identical. These checks test program consistency only.
+
 ## Completing goals by a deadline
 
 In [the apartment](https://yj-yu.github.io/human-worldmodel/#world/home), enter `home goals: ramen, dishes, bike 10 min and water 250 mL within 55 min`. **Wait** and the **hob** also open the editor. `HomeTasks.request` accepts each quantity once and rejects unmatched instructions. Ordinary sequential commands, body-triggered routes and time-use autoplay have separate entry points. The editor stores no input remotely.
