@@ -101,3 +101,52 @@ def test_report_is_linked_to_the_frozen_exercise_fit_and_includes_all_activities
         assert c["interval"][0] < c["difference"] < c["interval"][1]
     assert result["contrasts"]["learned_minus_optical"]["interval"][0] > 0
     assert result["contrasts"]["discount_minus_optical"]["interval"][1] < 0
+
+
+def test_browser_wrist_dft_replays_the_frozen_selector_on_synthetic_inputs():
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    if not shutil.which("node"):
+        pytest.skip("Node checks the interactive estimator")
+    directory = (
+        Path(__file__).resolve().parents[1] / "src/human_worldmodel/studio3d/assets"
+    )
+    script = """
+    global.HWMStudio={};
+    require('./hwm_home_optics.js');
+    const P=HWMStudio.HomeOptics;
+    const rows=[];
+    for(const hr of [46,57.3,92,130,191]){
+      for(const cadence of [40,90,114,170,210]){
+        for(const artifact of [0,43,105,159,200]){
+          const v=P.sample({hr,cadence,artifact,breaths:16});
+          rows.push([v.channels.map(x=>Array.from(x)),v.optical,v.discount,v.learned,v.gain,...v.features]);
+        }
+      }
+    }
+    process.stdout.write(JSON.stringify(rows));
+    """
+    p = subprocess.run(
+        ["node", "-e", script],
+        cwd=directory,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    )
+    rows = json.loads(p.stdout)
+    x = np.array([r[0] for r in rows]).transpose(0, 2, 1)
+    got = np.array([r[1:] for r in rows])
+    fit = dalia.frozen()
+    peaks = dalia.model.extract(x)
+    expected = fit.predict(peaks)
+    np.testing.assert_array_equal(
+        got[:, :3],
+        np.column_stack([expected[k] for k in ("optical", "discount", "learned")]),
+    )
+    np.testing.assert_allclose(got[:, 3], fit.improvements(peaks), rtol=0, atol=1e-9)
+    np.testing.assert_allclose(got[:, 4:], peaks.features, rtol=0, atol=1e-11)
+    assert np.any(got[:, 0] != got[:, 2])
+    assert np.any(got[:, 1] != got[:, 2])

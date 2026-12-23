@@ -301,6 +301,10 @@
           '동공 실험에서 0.5초의 가상 변화는 −10%부터 +4%까지입니다.',
           'Use −10% to +4% as the hypothetical change at 0.5 s.',
         ),
+        wristRange: t(
+          '손목시계의 진동수는 분당 40~210회, 흔들림은 0~200%로 입력하세요.',
+          'Use 40–210 rpm and 0–200% motion for the wristwatch.',
+        ),
         eyeRange: t(
           '동공 비교에는 1~10,000 lx의 정수와 20~80세를 쓸 수 있습니다. “35세 동공 800럭스에서 80럭스”처럼 입력하세요.',
           'Try “pupils from 800 to 80 lux”. Use 1–10,000 whole lux and ages 20–80.',
@@ -1612,6 +1616,11 @@
         status('');
         busy = false;
         refresh();
+        if (result.wrist) {
+          $('input').value = '';
+          scene.showWrist('', result.wrist);
+          return;
+        }
         if (result.pupil) {
           $('input').value = '';
           scene.showPupil('', result.pupil);
@@ -1851,6 +1860,7 @@
           if (k === 'bite-next' || k === 'bite-prev') return scene.bite(k === 'bite-next' ? 1 : -1);
           if (k === 'freeze') return scene.pause();
           if (k === 'inspect') return scene.inspect();
+          if (k === 'wrist' || k.startsWith('wrist-')) return scene.showWrist(k.slice(6));
           if (k === 'eye' || k.startsWith('eye-')) return scene.showPupil(k.slice(4));
           if (k === 'stance' || k.startsWith('stance-')) return scene.showStance(k.slice(7));
           if (k === 'shirt' || k.startsWith('shirt-')) {

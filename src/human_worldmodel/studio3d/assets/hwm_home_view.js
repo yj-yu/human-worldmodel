@@ -128,7 +128,8 @@
  <div id="hm-hint" aria-hidden="true" class="hm-glass" hidden></div>
  <div class="hm-top">
  <div class="hm-timebox">${btn('time', t('시간과 환경', 'Time and climate'), `<i>${icon('clock', 19)}</i><strong id="hm-clock"></strong><span id="hm-room"></span><small id="hm-deg"></small>`, 'hm-glass hm-time')}
- ${btn('flow', t('대기 중 시간 재생', 'Run time at rest'), icon('play', 14), 'hm-glass', 'id="hm-flow" aria-pressed="false"')}</div>
+ ${btn('flow', t('대기 중 시간 재생', 'Run time at rest'), icon('play', 14), 'hm-glass', 'id="hm-flow" aria-pressed="false"')}
+ ${S.HomeWatch.trigger(t, btn)}</div>
  <div class="hm-tools hm-glass">
  ${btn('undo', t('직전 행동 되돌리기', 'Undo action'), icon('undo', 18))}
  ${btn('inspect', t('행동 확대 (Z)', 'Action close-up (Z)'), icon('search', 18) + '<span>' + t('확대', 'Close-up') + '</span>', '', 'id="hm-inspect" hidden aria-pressed="false"')}
@@ -143,6 +144,7 @@
  </div></div>
  ${btn('journal', t('몸 상태와 활동 기록', 'Body and activity'), `<div id="hm-vitals"></div><div class="hm-sub">${icon('pulse', 16)}${t('가상 신체', 'Simulation')}<i id="hm-gas"></i><span>${t('기록', 'Log')} ${icon('more', 13)}</span></div>`, 'hm-glass hm-readout')}
  ${btn('view', t('평면도와 3D 시점 전환', 'Toggle overview'), map(), 'hm-glass hm-mini')}
+ ${S.HomeWatch.markup(t, btn)}
  ${S.HomeShirt.markup(t, btn)}
  ${S.HomeBalance.markup(t, btn)}
  ${S.HomePupil.markup(t, btn)}
@@ -744,7 +746,8 @@
    ]),
    String(rate),
  )}
- <p>${t('G 또는 셔츠 단추로 면과 폴리에스터의 수분량을 비교하세요. “옷이 얼마나 젖었어?”나 “면 셔츠 수분 지도”라고 입력해도 됩니다.', 'Press G or use the shirt button to compare cotton and polyester. Try “how wet is my shirt?” or “cotton shirt moisture map”.')}</p>
+ <p>${t('H 또는 시계 단추로 합성 맥파를 보세요. “손목시계 분당 114회 흔들림 120%”로도 열 수 있습니다.', 'Use H or the watch button to inspect a simulated wrist pulse. Try “wristwatch 114 rpm motion 120%”.')}</p>
+  <p>${t('G 또는 셔츠 단추로 면과 폴리에스터의 수분량을 비교하세요. “옷이 얼마나 젖었어?”나 “면 셔츠 수분 지도”라고 입력해도 됩니다.', 'Press G or use the shirt button to compare cotton and polyester. Try “how wet is my shirt?” or “cotton shirt moisture map”.')}</p>
  <p>${t('걸으면 이동 거리로 계산합니다. 메뉴와 입력창을 쓰거나 다른 창을 볼 때는 멈춥니다.', 'Steps count by distance. Menus, typing and switching windows pause this clock.')}</p>
  ${
    !idleMode

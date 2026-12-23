@@ -562,7 +562,57 @@
     const s = (28 + Math.log1p(Math.exp(2 * (r - 28))) / 2) / r;
     return [s * x, s * y, z];
   }
-  function fingers(m, k, cycle, wash) {
+  // Continue the forearm through the metacarpals for the macro lens.
+  // The wrist origin lies 32 mm toward the fingers from the dial centre.
+  // Rows every 10 mm give width, depth and displacement of the web.
+  function wristPalm(m) {
+    const sections = [
+      [38, 34, 0, 0],
+      [36, 32, 0, 0],
+      [34.6, 30, 0, 0],
+      [33.2, 28, 0, 0],
+      [32.6, 26.2, 0, 0],
+      [31.96, 25, 0, 0],
+      [32.3, 24.4, 0, 0],
+      [32.8, 24, 0, 0],
+      [33.5, 23.6, 0, 0],
+      [32.6, 22.9, 0, 0],
+      [32.9, 22.3, -0.45, -0.2],
+      [34.2, 21.8, -0.86, -1],
+      [36.5, 21, -1.4, -1.5],
+      [38, 20.2, -1.8, -1.34],
+      [40.3, 18.8, -1.5, -0.47],
+      [41, 17.4, -1, 0],
+      [40.7, 16, 0, 0.37],
+      [39, 14.2, 0, 0.4],
+      [32, 10.3, -0.34, -1.9],
+      [18, 0.24, -0.38, -3.3],
+    ];
+    surface(
+      m,
+      76,
+      89,
+      skin,
+      S.HomeMesh.Mat.skin,
+      (u, v) => {
+        const x = 190 * v - 60;
+        const [width, depth, offset, rise] = sample(sections, v);
+        const c = Math.cos(tau * u),
+          s = Math.sin(tau * u);
+        const y = width * c + offset;
+        const head = 1.68 * g((x - 18) / 8) * g((c - 0.62) / 0.43);
+        const tendon =
+          (0.55 * Math.cos((y + 1.2) * 0.347) + 0.15 * Math.cos(y * 0.68)) * g((x - 85) / 43) * g(c / 0.91);
+        const vein = 0.32 * g((y - 10.3 - 3.7 * Math.sin(0.094 * x + 0.4)) / 1.9) * g((x - 45) / 24);
+        const fold = 0.45 * g((x - 32 + 0.004 * y * y) / 1.34) * (s < 0 ? 1 : 0.24);
+        return [-(rise + depth * s + (s > 0 ? (head + tendon + vein) * s * s : 0) - s * fold), 32 - x, y];
+      },
+      1,
+      true,
+    );
+    m.patches.at(-1).region = 23;
+  }
+  function fingers(m, k, cycle, wash, reading = false) {
     const T = S.HomeMesh.Mat;
     const tube = (points, n = 10, l = 13) =>
       sweep(
@@ -603,19 +653,21 @@
         [-14, -33, -36, 0.35, 0.35],
       ]);
     } else {
-      tube(
-        [
-          [0, 15, 0, 29, 23],
-          [0, -4, 0, 30, 21],
-          [-2, -29, -2, 37, 21],
-          [0, -56, -1, 41, 17],
-          [1, -75, 0, 40, 15],
-          [-1, -87, 0, 33, 10],
-          [-2, -92, 0, 22, 0.2],
-        ],
-        16,
-        17,
-      );
+      if (reading) wristPalm(m);
+      else
+        tube(
+          [
+            [0, 15, 0, 29, 23],
+            [0, -4, 0, 30, 21],
+            [-2, -29, -2, 37, 21],
+            [0, -56, -1, 41, 17],
+            [1, -75, 0, 40, 15],
+            [-1, -87, 0, 33, 10],
+            [-2, -92, 0, 22, 0.2],
+          ],
+          16,
+          17,
+        );
       tube([
         [-2, -20, -13, 16, 16],
         [-11, -40, -26, 19, 16],
@@ -797,6 +849,7 @@
     const bar = mode === 'bar',
       wash = mode === 'wash';
     const place = () => stamp(m, 'hand' + k + (bar || wash ? mode : 'free'), (s) => fingers(s, k, bar, wash));
+    if (mode === 'wrist') return stamp(m, 'watchHand', (s) => fingers(s, -1, false, false, true));
     if (wash) return m.group(...wrist, 0, place, 0, swing);
     if (mode === 'bar')
       m.group(

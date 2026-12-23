@@ -118,6 +118,7 @@
         !touch.size &&
         !balance.active &&
         !eye.active &&
+        !watch.active &&
         !section.active &&
         !shirt.active &&
         (portrait || (!plan && player.follow)) &&
@@ -240,6 +241,36 @@
       keyStudy = null;
     const balance = S.HomeBalance.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
     const eye = S.HomePupil.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
+    const watch = S.HomeWatch.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
+    function showWrist(command = '', options) {
+      if (command === 'close' || (!options && !command && watch.active)) {
+        hideSection();
+        return wake();
+      }
+      if (command) {
+        if (!watch.active) return;
+        if (command === 'view') Object.assign(portrait, { azimuth: 0, tilt: 0, zoom: 1 });
+        return watch.command(command);
+      }
+      if (
+        preview ||
+        player.target ||
+        player.path.length ||
+        callbacks.busy() ||
+        blocked() ||
+        player.walking ||
+        onMove()
+      )
+        return;
+      hideSection();
+      if (!$('organs').hidden) callbacks.inside();
+      chair.reset();
+      clearHint();
+      portrait = { wrist: true, azimuth: 0, tilt: 0, zoom: 1 };
+      watch.show(callbacks.state(), options, reduced, !!flat);
+      renderer?.rig.reset();
+      wake();
+    }
     const anchored = () => !!portrait || section.active || balance.active;
     function showPupil(command = '', options) {
       if (command === 'close' || (!options && !command && eye.active)) {
@@ -358,6 +389,7 @@
     }
     function hideSection() {
       eye.hide();
+      watch.hide();
       if (balance.active) {
         balance.hide();
         renderer?.rig.reset();
@@ -522,7 +554,7 @@
       pad.firstElementChild.style.transform = '';
     }
     function cancel() {
-      if (balance.active || eye.active) hideSection();
+      if (balance.active || eye.active || watch.active) hideSection();
       if (chew.active()) chew.reset(true);
       keyStudy.reset();
       walkHold = false;
@@ -878,7 +910,10 @@
       }
       scene.motion = callbacks.breathe(body, scene.data, scene.at, time.elapsed, !onMove() && !idle);
       scene.resting = idle && !reduced;
-      if (eye.active) {
+      if (watch.active) {
+        scene.motion = { ...scene.motion, lid: 0, look: [0, -0.09] };
+        scene.resting = false;
+      } else if (eye.active) {
         scene.motion = { ...scene.motion, lid: 0, look: [0, 0] };
         scene.resting = false;
       } else if (balance.active) balance.place(scene, w, h);
@@ -893,7 +928,8 @@
       ) {
         scene.sway = S.HomeSway.pose(walkingTime.elapsed);
       }
-      if (eye.active && !flat && !scene.cabinet) {
+      if (watch.active) watch.place(scene, portrait, w, h, reduced);
+      else if (eye.active && !flat && !scene.cabinet) {
         scene.portrait = eye.place(portrait, w, h);
         scene.plan = false;
         scene.follow = true;
@@ -1097,6 +1133,9 @@
           'hm-chair-phase',
           'hm-stride',
           'hm-seek',
+          'hm-wrist-at',
+          'hm-wrist-cadence',
+          'hm-wrist-artifact',
           'hm-journey-seek',
           'hm-opening',
         ].includes(e.target.id)
@@ -1119,6 +1158,7 @@
       if (eye.active && blocked()) eye.task.stop();
       const active = onMove(),
         sampling =
+          watch.advance(dt, reduced, blocked()) ||
           eye.task.advance(dt) ||
           balance.advance(dt) ||
           chew.advance(dt) ||
@@ -1323,7 +1363,7 @@
       if (!blocked()) canvas.focus({ preventScroll: true });
     };
     function manual() {
-      if (balance.active || eye.active) hideSection();
+      if (balance.active || eye.active || watch.active) hideSection();
       if (callbacks.busy() || player.path.length) callbacks.interrupt();
     }
     function keydown(e) {
@@ -1391,6 +1431,19 @@
         e.stopPropagation();
         callbacks.interrupt();
         return;
+      }
+      if (!blocked() && e.code === 'KeyH' && (watch.active || !e.target.closest?.('input,textarea,select'))) {
+        e.preventDefault();
+        if (!e.repeat) showWrist();
+        return;
+      }
+      if (watch.active) {
+        if (e.code === 'KeyP' || e.code === 'KeyE') return;
+        if (e.code === 'Space' && !e.target.closest?.('button,select,textarea,input,a')) {
+          e.preventDefault();
+          if (!e.repeat) watch.command('play');
+          return;
+        }
       }
       if (!blocked() && e.code === 'KeyI' && (eye.active || !e.target.closest?.('input,textarea,select'))) {
         e.preventDefault();
@@ -1701,6 +1754,16 @@
           return;
         }
         settle();
+        if (
+          watch.active &&
+          clicked &&
+          view &&
+          !flat &&
+          !watch.wide &&
+          !blocked() &&
+          S.HomeWatchRig.hit(view, ...point(e))
+        )
+          watch.command('next');
         if (portrait?.shirt && clicked && view && !blocked()) {
           const [x, y] = point(e);
           shirt.select(renderer.shirtAt(x / canvas.clientWidth, 1 - y / canvas.clientHeight));
@@ -1776,6 +1839,7 @@
       inspect,
       showFace,
       showPupil,
+      showWrist,
       showStance,
       shirt,
       showShirt,
@@ -1793,7 +1857,9 @@
       toggle,
       restore,
       get idle() {
-        return !eye.active && !balance.active && !onMove() && !drag && !touch.size && !preview;
+        return (
+          !eye.active && !watch.active && !balance.active && !onMove() && !drag && !touch.size && !preview
+        );
       },
       get flat() {
         return !!flat;

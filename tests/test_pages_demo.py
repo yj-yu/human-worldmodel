@@ -10856,6 +10856,99 @@ def test_home_organs_track_food_and_keep_a_future_void_out_of_replay(staged_page
     assert file == checkpoint()
 
 
+def test_home_wristwatch_preserves_the_day_and_exports_only_the_shown_window(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on(
+        "request",
+        lambda r: requests.append(r.url) if r.url.startswith("http") else None,
+    )
+
+    def state():
+        return page.locator("#hm-root").evaluate("""({dataset:d})=>
+            [d.minute,d.shown,d.actions,d.x,d.z,d.mode]""")
+
+    def prompt(text):
+        page.fill("#hm-input", text)
+        page.press("#hm-input", "Enter")
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def rows():
+        with page.expect_download() as dl:
+            press("wrist-csv")
+        return list(csv.DictReader(io.StringIO(dl.value.path().read_text())))
+
+    initial = state()
+    press("wrist")
+    page.wait_for_selector("#hm-wrist-flat")
+    assert page.is_hidden("#hm-wrist-at")
+    original = page.inner_text("#hm-wrist-hr")
+    press("wrist-shake")
+    assert page.inner_text("#hm-wrist-bpm") == "114"
+    assert page.inner_text("#hm-wrist-hr") == original
+    press("wrist-next")
+    assert page.get_attribute('[data-hm="wrist-discount"]', "aria-pressed") == "true"
+    assert abs(float(page.inner_text("#hm-wrist-bpm")) - float(original)) < 2
+    press("wrist-learned")
+    press("wrist-power")
+    first = rows()
+    assert len(first) == 256
+    assert first[-1]["sample_seconds"] == "7.96875"
+    assert {r["displayed_method"] for r in first} == {"learned"}
+    assert {r["motion_per_min"] for r in first} == {"114"}
+    assert all(float(r["body_hr_bpm"]) == pytest.approx(float(original), abs=0.05) for r in first)
+    press("wrist-study")
+    assert page.inner_text("#hm-wrist-val-2") == "18.48"
+    page.select_option("#hm-wrist-study", "walking")
+    assert page.inner_text("#hm-wrist-val-1") == "24.70"
+    for w, h in [(568, 320), (390, 844), (320, 568), (1024, 700)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function("""()=>{
+          const f=document.querySelector('#hm-wrist-flat').getBoundingClientRect();
+          const p=document.querySelector('#hm-wrist-panel'),q=p.getBoundingClientRect();
+          return f.x>0 && f.y>0 && f.right<innerWidth && f.bottom<innerHeight &&
+                 (f.bottom<q.top || f.right<q.left) && q.right<innerWidth &&
+                 q.bottom<innerHeight && p.scrollWidth<=p.clientWidth+1;
+        }""")
+    page.keyboard.press("Escape")
+    assert state() == initial
+    prompt("손목시계 분당 114회 흔들림 120%")
+    page.wait_for_selector("#hm-wrist-panel")
+    press("wrist-learned")
+    assert rows() == first
+    press("wrist-close")
+    prompt("실내 자전거 100W 10분 타기")
+    press("run")
+    page.wait_for_selector('#hm-root[data-minute="10"][data-busy=false]')
+    after = state()
+    page.keyboard.press("h")
+    page.wait_for_selector("#hm-wrist-at")
+    assert float(page.inner_text("#hm-wrist-hr")) > float(original)
+    assert page.input_value("#hm-wrist-at") == "10"
+    page.press("#hm-wrist-at", "Home")
+    assert page.inner_text("#hm-wrist-hr") == original
+    assert rows()[0]["simulation_minute"] == first[0]["simulation_minute"]
+    page.press("#hm-wrist-at", "End")
+    assert int(rows()[0]["simulation_minute"]) == 10 + int(first[0]["simulation_minute"])
+    press("wrist-play")
+    press("wrist-play")
+    page.keyboard.press("h")
+    page.wait_for_selector("#hm-wrist-panel", state="hidden")
+    assert state() == after
+    assert not errors and not requests
+
+
 def test_home_pupil_comparison_preserves_the_day_and_defaults_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

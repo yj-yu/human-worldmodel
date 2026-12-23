@@ -90,19 +90,22 @@ vec3 printArt(vec2 uv,float type){
  }
  return c;
 }
+vec3 dialAt(vec2 st){
+  return texture(uRoom,vec2(.75,.25)+st*.249).rgb;
+}
 vec3 displayAt(vec3 P){
   // A 256-pixel front panel and a round cap below the wall displays.
   if(P.x< -4.2 && P.y<1.){
     vec2 st=P.y>.72 ? vec2(256.,912.)+vec2(-P.z+(${cleaner.z}),P.x- (${cleaner.x}))* (96./.068):
         vec2(256.-(P.z-(${cleaner.z}))*(512./${cleaner.width}),672.-(P.y-${cleaner.level})*(256./${cleaner.height}));
-    return texture(uRoom,st/vec2(512.,1024.)).rgb;
+    return texture(uRoom,st/1024.).rgb;
   }
   // See HomeRoom.climatePanel. Leave the gutter between the large
   // digits of the indoor unit and the thermostat on the same wall.
   if(P.x< -4.4){
     vec2 panel=P.y>2.?vec2(.5-(P.z+1.978)/.154,(.5-(P.y-2.313)/.06)*200./512.):
                      vec2(.5-(P.z+.714)/.272,(224.+(.5-(P.y-1.395)/.153)*288.)/512.);
-    return texture(uRoom,panel*vec2(1.,.5)).rgb;
+    return texture(uRoom,panel*.5).rgb;
   }
   vec2 st=P.x>4.?vec2(.5+(P.z+.31)/.676,.5-(P.y-1.127)/.382):
                    vec2(.5+(P.x-.421)/.198,.5-(P.y-1.2769)/.1004);
@@ -190,7 +193,7 @@ ${cutaway}
  // Use neighbours on the intake surface. Resolving dFdx after capture
  // would span the room behind it around its silhouette and panel edges.
  if(material==0 && layer==0 && P.x< -4.26 && P.y<.434)payload.x=intakePixel(P);
- else if(material==12)payload=displayAt(P);
+ else if(material==12)payload=layer==4?dialAt(chart):displayAt(P);
  else if((material==11 || material==18)&&layer!=4)payload=pictureAt(material,P);
  else if(material==4 || material==5){
    vec3 a=abs(normalize(N));
@@ -810,11 +813,17 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
 #ifdef DEFERRED
    vec3 screen=roomLight;
 #else
-   vec3 screen=displayAt(P);
+   vec3 screen=layer==4?dialAt(chart):displayAt(P);
 #endif
    float fres=pow(1.-sat(dot(n,v)),3.);
    vec3 glare=sky(reflect(-v,n));
-   if(P.x< -4.4)colour=vec4(screen*(1.-.4*fres)+glare*(.026+.21*fres),1.);
+   if(layer==4){
+     vec2 xy=chart;
+     float reflection=.009+.057*smoothstep(.38,.97,-xy.y-xy.x*.41);
+     float lip=.12*smoothstep(.953,.999,length(chart));
+     colour=vec4(screen*(1.-.56*fres)+glare*(reflection+lip+.31*fres),1.);
+   }
+   else if(P.x< -4.4)colour=vec4(screen*(1.-.4*fres)+glare*(.026+.21*fres),1.);
    else colour=vec4(screen*(.98-.5*fres)+glare*(.037+.25*fres),1.);
    return;
  }
@@ -1056,7 +1065,12 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    // Leave the weave fixed to the moving sleeve and trouser rings.
    albedo*=.961+.078*noiseAt(chart*vec2(256.,86.));
  }else albedo*=.794+.253*tex+.138*broad;
- if(m==3 && layer==4 && chart.x>3.5){
+ if(m==3 && layer==4 && chart.x>23.5){
+   // Two diagonal sets of yarn on the watch band, filtered in chart space.
+   vec2 yarn=vec2((chart.x-24.)*161.,chart.y*31.);
+   float fade=1.-smoothstep(.28,1.18,length(fwidth(yarn)));
+   albedo*=.87+fade*(.16*sin(6.283*(yarn.x+yarn.y))+.14*cos(6.283*(yarn.x-yarn.y)));
+ }else if(m==3 && layer==4 && chart.x>3.5){
    // Rib columns curve over the folded collar, including its return.
    float band=chart.y;
    float px=max(.27,fwidth(band)*49.);
@@ -1222,7 +1236,30 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
      float region=floor(chart.x*.5);
      vec2 p=chart-vec2(2.*region,0.);
      float edge=smoothstep(0.,.22,p.y)*(1.-smoothstep(.77,1.,p.y));
-     if(region==20.||region==21.){
+     if(region==23.){
+       // Millimetres along the watch arm and around its surface. Keep the
+       // contact shadow and pore texture fixed as the hand rotates.
+       float x=190.*p.y-60.;
+       float theta=p.x*6.2831853,halfWidth=33.*cos(theta);
+       float dorsal=smoothstep(.04,.93,sin(theta));
+       vec2 uv=vec2(x,204.*p.x);
+       float visible=1.-smoothstep(.52,1.6,length(fwidth(uv)));
+       float pores=noiseAt(uv*2.43)-.5;
+       float mottling=noiseAt(uv*.5+12.)-.49;
+       float flush=noiseAt(uv*.071)-.5;
+       float veins=halfWidth-10.3-3.7*sin(.094*x+.4);
+       float vein=exp(-veins*veins*.15-((x-45.)*(x-45.))*.0014)*dorsal;
+       float pressure=1.-smoothstep(11.6,15.6,abs(x));
+       float glass=1.-smoothstep(21.,31.,length(vec2(x,halfWidth)));
+       float nearCuff=1.-smoothstep(-40.,-26.,x);
+       float contact=max(max(.318*pressure,.329*nearCuff),.28*dorsal*glass);
+       float crease=x-32.+.004*halfWidth*halfWidth+.29*mottling;
+       float fold=exp(-crease*crease*1.25)+.62*exp(-((crease-3.)*(crease-3.))*.913);
+       albedo*=1.+visible*(.088*pores+.06*mottling)+.048*flush;
+       albedo+=vec3(.047,.013,.008)*flush-vec3(.043,.018,.006)*vein;
+       albedo*=1.-.12*fold*(1.-.78*dorsal)-contact;
+       spec=.057*(1.+.62*pores*visible);
+     }else if(region==20.||region==21.){
        // UVs follow the web and the phalanges. Keep freckles and the
        // transverse folds attached even as the joints open and close.
        bool finger=region==21.;

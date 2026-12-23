@@ -329,6 +329,7 @@
     occlusion = null,
     shades = null,
     section = null,
+    wrist: watch = null,
   }) {
     const m = S.HomeMesh.create(undefined, coarse);
     const { group, part, rod, ball, lathe, arc } = m;
@@ -573,7 +574,8 @@
               ? along(carry.tip, [0, 0.25, -0.464], 0.27 + 0.66 * dish.reach)
               : carry.grip;
             focus = m.world([x, hips + y + 0.017, z]);
-          } else if (cooking) focus = m.world(cooking.target);
+          } else if (watch) focus = m.world(watch.limb.wrist);
+          else if (cooking) focus = m.world(cooking.target);
           else if (dishes) focus = m.world(dishes.center);
           else if (wash) focus = m.world(along(wash.hands[0].wrist, wash.hands[1].wrist, 0.5));
           else if (pull) focus = m.world(S.HomeReach.position(pull.opening, 0));
@@ -627,7 +629,9 @@
                     ? (lean - 0.035) * 0.74 - 0.0189
                     : wash
                       ? -0.326
-                      : (carry?.pitch ?? -lean * 0.54),
+                      : watch
+                        ? -0.021 - watch.limb.t * 0.54
+                        : (carry?.pitch ?? -lean * 0.54),
               );
             },
             bend,
@@ -678,7 +682,11 @@
           const elbow = [arm, sy - 0.272, sz + 0.04];
           const wrist = [arm, sy - 0.506, sz - 0.072];
           const transfer = chair ? S.HomeChair.arm(chair, step, shoulder) : null;
-          if (transfer) {
+          const reading = side < 0 && watch?.limb;
+          if (reading) {
+            elbow.splice(0, 3, ...reading.elbow);
+            wrist.splice(0, 3, ...reading.wrist);
+          } else if (transfer) {
             elbow.splice(0, 3, ...transfer.elbow);
             wrist.splice(0, 3, ...transfer.wrist);
           } else if (cycling) {
@@ -726,7 +734,15 @@
           } else if (!plan && pull) continue;
           capsule(6 + slot, shoulder, elbow, 0.077, 0.064);
           capsule(8 + slot, elbow, wrist, 0.063, 0.04);
-          if (grip) {
+          if (reading) {
+            capsule(
+              4 + slot,
+              wrist,
+              S.HomeMesh.add(wrist, S.HomeMesh.scale(reading.axes[0], 0.147)),
+              0.031,
+              0.023,
+            );
+          } else if (grip) {
             const axis = S.HomeMesh.basis(grip.turn, 0, grip.pitch);
             capsule(4 + slot, wrist, S.HomeMesh.add(wrist, S.HomeMesh.apply([0, 0, -0.108], axis)), 0.032, 0.042);
           } else if (dish && side > 0) {
@@ -754,6 +770,11 @@
             capsule(4 + slot, wrist, tip, 0.032, 0.022);
           }
           const armStart = m.patches.length;
+          if (reading) {
+            S.HomeAvatar.sleeve(m, shoulder, elbow, along(elbow, wrist, 0.724), coarse);
+            S.HomeWatchRig.draw(m, reading, coarse);
+            continue;
+          }
           S.HomeAvatar.sleeve(m, shoulder, elbow, wrist, coarse);
           const sleeve = along(elbow, wrist, 0.81);
           // Offset the skin cap into the palm to avoid a coplanar cuff seam.

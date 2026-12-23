@@ -67,7 +67,7 @@
       }
       target = M.add(eye, [Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), -Math.cos(yaw) * Math.cos(tilt)]);
     }
-    const view = Mat4.lookAt(eye, target, [0, 1, 0]);
+    const view = Mat4.lookAt(eye, target, tracking?.up || [0, 1, 0]);
     if (scene.followFrame && tracking?.body) {
       const shot = S.HomeFollow.compose(view, fov, aspect, tracking, scene.followFrame, zoom);
       fov = shot.fov;
@@ -414,14 +414,25 @@
     const panel = document.createElement('canvas');
     panel.width = 512;
     panel.height = 1024;
-    let lastClimate;
+    // Keep a dial beside the wall controls on the same texture unit.
+    // An optical update leaves all room displays and key caps intact.
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 1024, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    let lastClimate, lastDial;
     function updateWall(scene, spec) {
-      if (lastClimate === spec) return;
-      S.HomeScreen.wall(panel, scene);
-      lastClimate = spec;
+      const watch = scene.wrist;
+      const change = watch && watch.token !== lastDial;
+      if (lastClimate === spec && !change) return;
       gl.activeTexture(gl.TEXTURE6);
       gl.bindTexture(gl.TEXTURE_2D, weather);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, panel);
+      if (lastClimate !== spec) {
+        S.HomeScreen.wall(panel, scene);
+        lastClimate = spec;
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, panel);
+      }
+      if (change) {
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 512, 0, gl.RGBA, gl.UNSIGNED_BYTE, watch.dial);
+        lastDial = watch.token;
+      }
       gl.generateMipmap(gl.TEXTURE_2D);
     }
     // Mirrors and software motion use single-sample offscreen buffers.
@@ -758,6 +769,8 @@
         scene.motion?.look,
         scene.reach?.level,
         scene.reach?.opening,
+        scene.wrist?.progress,
+        scene.wrist?.wave,
         scene.motion?.volume,
         scene.sway?.seconds,
         scene.sway?.condition,
@@ -912,6 +925,9 @@
         waterScale,
         scene.portrait?.shirt,
         scene.portrait?.panel,
+        scene.wrist?.token,
+        scene.wrist?.progress,
+        scene.wrist?.wave,
         pupil,
         sky,
         scene.opening,

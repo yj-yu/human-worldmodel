@@ -307,6 +307,8 @@
     if (s.length > P.MAX_LENGTH) fail('long');
     const range = S.HomeRanges?.request(s);
     if (range) return { menu: 'particles', range };
+    const wrist = S.HomeWatch?.request(s);
+    if (wrist) return { wrist };
     const pupil = S.HomePupil?.request(s);
     if (pupil) return { pupil };
     if (

@@ -100,10 +100,14 @@
       return seed / 4294967296;
     };
     function group(x, y, z, turn, draw, roll = 0, pitch = 0) {
+      align([x, y, z], basis(turn, roll, pitch), draw);
+    }
+    // Local axes supplied by a rigid limb or an accessory.
+    function align(origin, axes, draw) {
       const p = pos,
         r = frame;
-      pos = add(p, apply([x, y, z], r));
-      frame = basis(turn, roll, pitch).map((q) => apply(q, r));
+      pos = add(p, apply(origin, r));
+      frame = axes.map((q) => apply(q, r));
       draw();
       frame = r;
       pos = p;
@@ -344,6 +348,7 @@
       random,
       patch,
       group,
+      align,
       part,
       world,
       instance,
@@ -433,6 +438,12 @@
             const { kind, bays, floors, side, seed } = city;
             vertices[p + 11] = 32 * kind + bays * (side ? j / ny : i / nx);
             vertices[p + 12] = 32 * seed + floors * (side ? i / nx : j / ny);
+          } else if (layer === 4 && m === Mat.display) {
+            // Interpolate texture coordinates in the display plane. A fan
+            // has many vertices at the centre but a single centre texel.
+            const angle = (2 * pi * i) / nx;
+            vertices[p + 11] = (j / ny) * Math.cos(angle);
+            vertices[p + 12] = (j / ny) * Math.sin(angle);
           } else if (layer === 4 && faceChart) {
             // The source face coordinates are still in the local head frame.
             vertices[p + 11] = 1000 * faceChart[q];

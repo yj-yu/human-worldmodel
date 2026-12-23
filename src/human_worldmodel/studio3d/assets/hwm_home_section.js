@@ -214,20 +214,23 @@
     }
     const { core, torso, turn, bend, lean } = S.HomeActor.trunk(s, posed);
     const skull = core?.neck?.tip || [0, 0.684, -0.022];
-    const target = s.portrait.shirt
-      ? [0, 0.317, 0]
-      : M.add(
-          skull,
-          s.portrait.eye
-            ? [0.0313 * clamp((s.portrait.zoom - 1.08) / 0.72, 0, 1), -0.0015, -0.089]
-            : [0, -0.02, -0.052],
-        );
+    const target = s.wrist
+      ? [-0.023, 0.382, -0.086]
+      : s.portrait.shirt
+        ? [0, 0.317, 0]
+        : M.add(
+            skull,
+            s.portrait.eye
+              ? [0.0313 * clamp((s.portrait.zoom - 1.08) / 0.72, 0, 1), -0.0015, -0.089]
+              : [0, -0.02, -0.052],
+          );
     const local = M.add(torso, M.apply(target, M.basis(turn, bend, -lean)));
     return { pivot: M.add([x, 0, z], M.apply(local, M.basis(-angle, 0, 0))), angle, bed: false };
   }
   function framing(s) {
     if (s.stance) return { bearing: 0.555, preferred: 0.134, span: 2.18, width: 1.086, radius: 2.82 };
     const id = s.action?.id;
+    if (s.wrist) return { bearing: -0.72, preferred: 0.17, span: 1.052, width: 0.788, radius: 1.34 };
     if (s.portrait?.eye) return { bearing: 0, preferred: 0, span: 0.071, width: 0.121, radius: 0.493 };
     if (s.portrait?.shirt) {
       return {
@@ -290,6 +293,7 @@
   // Never move the controller to get a better angle. Move the inspection
   // camera along its ray toward the actor; if blocked, test nearby rays.
   function camera(s, aspect, h, sweep, routeCamera) {
+    if (s.wrist && !s.wrist.wide) return S.HomeWatchRig.camera(s, aspect, h);
     const faceView = !!s.portrait;
     const { pivot, angle, bed } = s.stance
       ? { pivot: [s.p[0], 0.934, s.p[1]], angle: s.heading, bed: false }

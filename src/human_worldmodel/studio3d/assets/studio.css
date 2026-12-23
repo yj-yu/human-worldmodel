@@ -52914,6 +52914,470 @@ html[lang='ko'] .inspect-actions button {
   }
 }
 
+/* The wrist stays in the free part of the viewport while the display
+   alternates between the simulated signal and the published study. */
+#hm-root #hm-wrist-start {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 3px 12px;
+  border-radius: 23px;
+  color: #9cead9;
+}
+#hm-root:is(
+    [data-busy='true'],
+    [data-stance='true'],
+    [data-eye='true'],
+    [data-shirt='true'],
+    [data-section='true'],
+    [data-target]:not([data-target=''])
+  )
+  #hm-wrist-start,
+#hm-root:has(#hm-organs:not([hidden])) #hm-wrist-start,
+#hm-root[data-wrist='true']
+  :is(
+    .hm-top,
+    .hm-readout,
+    .hm-mini,
+    .hm-bottom,
+    #hm-guide,
+    #hm-feedback,
+    #hm-markers,
+    #hm-near,
+    #hm-pad,
+    #hm-hint,
+    #hm-eye-start,
+    #hm-sun-inset
+  ) {
+  display: none;
+}
+#hm-root #hm-wrist-flat {
+  position: absolute;
+  padding: 0;
+  outline: 3px solid #2c3b41;
+  border: 4px solid #778081;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #10232a;
+  box-shadow:
+    0 0 0 8px #131e25,
+    0 14px 44px #060e17a1;
+}
+#hm-wrist-flat canvas {
+  width: 100%;
+  display: block;
+  height: 100%;
+  border-radius: 50%;
+}
+#hm-root #hm-wrist-panel {
+  --mint: #88efcf;
+  --pink: #ff9994;
+  position: absolute;
+  right: var(--hm-pad);
+  top: calc(50% + 28px);
+  transform: translateY(-50%);
+  width: min(370px, 44%);
+  max-height: calc(100% - 2 * var(--hm-pad) - 56px);
+  padding: 14px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  color: #f2faf8;
+  background: linear-gradient(140deg, #132932f7, #0c171ff5 78%);
+  font-size: 13px;
+  line-height: 1.36;
+  box-shadow: 0 11px 53px #04101750;
+}
+#hm-wrist-panel header,
+#hm-wrist-panel .hm-wrist-foot,
+#hm-wrist-panel .hm-wrist-plot > div,
+#hm-wrist-legend,
+#hm-wrist-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#hm-wrist-panel header strong {
+  font-size: 16px;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+#hm-wrist-time {
+  margin-right: auto;
+}
+#hm-wrist-panel header small,
+#hm-wrist-panel .hm-wrist-foot small {
+  color: #afc3c6;
+  font-size: 12px;
+}
+#hm-root #hm-wrist-panel button {
+  min-height: 32px;
+  border-radius: 9px;
+  color: #d5e5e7;
+  padding: 4px 8px;
+  white-space: nowrap;
+  font-size: 12px;
+  background: #ffffff0b;
+}
+#hm-root #hm-wrist-panel button:hover,
+#hm-root #hm-wrist-panel button:focus-visible {
+  background: #ffffff24;
+}
+#hm-root #hm-wrist-panel button[aria-pressed='true'] {
+  color: var(--mint);
+  border-color: #76d5bb52;
+  background: #76d5bb24;
+}
+.hm-wrist-stats {
+  display: grid;
+  grid-template-columns: 1fr 1.16fr 1fr;
+  margin: 14px 0 8px;
+  color: #b4c9ca;
+  font-size: 12px;
+}
+.hm-wrist-stats span + span {
+  border-left: 1px solid #c9eded21;
+  padding-left: 12px;
+}
+.hm-wrist-stats b {
+  display: block;
+  font-size: 26px;
+  letter-spacing: -0.032em;
+  font-weight: 630;
+  color: white;
+}
+#hm-wrist-hr {
+  color: var(--pink);
+}
+#hm-wrist-bpm {
+  color: var(--mint);
+}
+#hm-wrist-panel[data-warn='true'] #hm-wrist-gap {
+  color: #ffcb7d;
+}
+#hm-wrist-method {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 4px;
+}
+#hm-root #hm-wrist-method button {
+  padding-inline: 3px;
+}
+.hm-wrist-plot {
+  padding: 7px 0 2px;
+}
+#hm-wrist-panel .hm-wrist-plot > div,
+#hm-wrist-panel .hm-wrist-foot {
+  justify-content: space-between;
+}
+#hm-wrist-legend {
+  font-size: 11.5px;
+  gap: 11px;
+  color: #a8dad6;
+}
+#hm-wrist-legend span:first-child {
+  color: #ffa7a4;
+}
+#hm-wrist-legend span:nth-child(2) {
+  color: #ffcd87;
+}
+#hm-wrist-legend span:nth-child(3) {
+  color: var(--mint);
+}
+#hm-wrist-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: 2px;
+}
+#hm-root #hm-wrist-panel .hm-wrist-plot button {
+  min-height: 28px;
+  padding: 2px 7px;
+}
+#hm-wrist-chart {
+  display: block;
+  width: 100%;
+  height: 76px;
+  margin: 4px 0;
+  background: #030e158a;
+  border-radius: 7px;
+}
+.hm-wrist-ruler {
+  font-size: 11px;
+  line-height: 1;
+  color: #96b1ba;
+}
+#hm-wrist-limits {
+  margin: 4px 0 7px;
+}
+#hm-wrist-limits label {
+  display: grid;
+  grid-template-columns: 67px minmax(0, 1fr) 62px;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.25;
+  color: #d4e4e6;
+}
+#hm-wrist-limits output {
+  text-align: right;
+  font-weight: 590;
+  color: #ffcf85;
+}
+#hm-root #hm-wrist-limits input {
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+  height: 31px;
+  accent-color: #91e6d5;
+  cursor: pointer;
+}
+#hm-root #hm-wrist-tools button {
+  flex: 1;
+  padding-inline: 5px;
+}
+#hm-root #hm-wrist-panel #hm-wrist-tools button:first-child {
+  background: #95f1d3;
+  color: #0d2429;
+  font-weight: 700;
+}
+#hm-root #hm-wrist-panel p {
+  margin: 10px 0;
+  font-size: 12px;
+  line-height: 1.52;
+  color: #bcd0d2;
+  word-break: keep-all;
+}
+#hm-wrist-panel .hm-wrist-foot {
+  padding-top: 9px;
+  border-top: 1px solid #c5efee20;
+}
+#hm-root #hm-wrist-panel .hm-wrist-foot button {
+  color: var(--mint);
+}
+#hm-wrist-results {
+  min-height: 246px;
+}
+#hm-root #hm-wrist-study {
+  width: 100%;
+  margin-top: 14px;
+  padding: 8px 10px;
+  border: 1px solid #ffffff30;
+  border-radius: 9px;
+  font-size: 13px;
+  background: #21343e;
+  color: #eef7f4;
+}
+#hm-wrist-sample {
+  white-space: pre-line;
+}
+#hm-wrist-bars span {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 105px minmax(0, 1fr) 42px;
+  gap: 6px;
+  min-height: 25px;
+  color: #d3e6e5;
+  font-size: 12px;
+}
+#hm-wrist-bars i {
+  height: 7px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #73d9c2 var(--extent), #ffffff15 var(--extent));
+}
+#hm-wrist-bars b {
+  text-align: right;
+}
+@media (max-width: 1120px) {
+  #hm-root #hm-wrist-start {
+    padding: 0;
+  }
+  #hm-wrist-start span {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  #hm-root #hm-wrist-start {
+    min-width: 34px;
+    min-height: 34px;
+  }
+}
+@media (max-width: 359px) {
+  #hm-root #hm-wrist-start {
+    position: absolute;
+    left: 0;
+    top: 105px;
+  }
+}
+@media (max-width: 709px) and (min-height: 531px), (max-width: 549px) {
+  #hm-root #hm-wrist-panel {
+    top: auto;
+    bottom: var(--hm-pad);
+    right: var(--hm-pad);
+    width: calc(100% - 2 * var(--hm-pad));
+    max-height: 59%;
+    transform: none;
+  }
+}
+@media (max-height: 770px), (max-width: 785px) {
+  #hm-root #hm-wrist-panel {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+  #hm-wrist-panel header strong {
+    font-size: 14px;
+  }
+  .hm-wrist-stats {
+    margin: 6px 0;
+    font-size: 11px;
+  }
+  .hm-wrist-stats b {
+    font-size: 21px;
+  }
+  #hm-root #hm-wrist-panel button {
+    min-height: 29px;
+    font-size: 11.5px;
+    padding: 3px 5px;
+  }
+  #hm-root #hm-wrist-panel p {
+    margin: 6px 0;
+    font-size: 11px;
+    line-height: 1.38;
+  }
+  #hm-wrist-chart {
+    height: 52px;
+  }
+  #hm-wrist-limits {
+    margin: 1px 0;
+  }
+  #hm-root #hm-wrist-limits input {
+    height: 27px;
+  }
+  #hm-wrist-panel .hm-wrist-foot {
+    padding-top: 6px;
+  }
+  #hm-wrist-panel header small,
+  #hm-wrist-panel .hm-wrist-foot small,
+  #hm-wrist-legend {
+    font-size: 10.5px;
+  }
+  #hm-wrist-panel .hm-wrist-plot {
+    padding: 3px 0;
+  }
+  #hm-wrist-bars span {
+    grid-template-columns: 93px minmax(0, 1fr) 34px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 530px) and (min-width: 550px) {
+  #hm-root #hm-wrist-panel {
+    top: var(--hm-pad);
+    right: calc(49px + var(--hm-pad));
+    width: clamp(282px, 42%, 355px);
+    max-height: calc(100% - 2 * var(--hm-pad));
+    transform: none;
+  }
+}
+@media (max-width: 360px), (max-height: 645px) {
+  #hm-root #hm-wrist-panel {
+    padding-inline: 7px;
+  }
+  #hm-root #hm-wrist-panel button {
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+  #hm-wrist-chart {
+    height: 44px;
+  }
+  #hm-wrist-legend {
+    gap: 6px;
+  }
+  #hm-wrist-panel header,
+  #hm-wrist-panel #hm-wrist-tools {
+    gap: 3px;
+  }
+  #hm-wrist-panel header strong {
+    font-size: 13px;
+  }
+  #hm-wrist-panel header small {
+    font-size: 10px;
+  }
+  #hm-wrist-panel .hm-wrist-foot small {
+    font-size: 10px;
+  }
+}
+
+.hm-wrist-stats span:first-child b::after {
+  content: ' bpm';
+  color: #aac5c5;
+  letter-spacing: 0;
+  font-size: 11px;
+  font-weight: 500;
+}
+#hm-wrist-panel .hm-wrist-foot {
+  position: static;
+  width: 100%;
+  flex-wrap: wrap;
+}
+#hm-wrist-panel p,
+#hm-wrist-panel strong {
+  text-align: left;
+}
+#hm-wrist-panel small {
+  white-space: nowrap;
+}
+#hm-wrist-panel header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #152932;
+  border-radius: 9px;
+}
+#hm-root #hm-wrist-flat:not([style]) {
+  visibility: hidden;
+}
+@media (max-width: 785px), (max-height: 770px) {
+  #hm-wrist-panel header {
+    top: -8px;
+  }
+  #hm-wrist-results {
+    min-height: 0;
+  }
+  #hm-wrist-panel .hm-wrist-foot {
+    padding-top: 4px;
+  }
+}
+@media (max-width: 642px) and (max-height: 530px), (max-width: 349px) {
+  #hm-wrist-panel header {
+    gap: 3px;
+  }
+  #hm-wrist-panel header small {
+    font-size: 10px;
+  }
+  #hm-root #hm-wrist-panel {
+    padding-inline: 7px;
+  }
+  #hm-wrist-panel .hm-wrist-stats span + span {
+    padding-left: 7px;
+  }
+  #hm-wrist-panel .hm-wrist-stats b {
+    font-size: 19px;
+  }
+  #hm-wrist-panel .hm-wrist-stats span:first-child b::after {
+    font-size: 9.5px;
+  }
+  #hm-root #hm-wrist-panel button {
+    font-size: 10.75px;
+    padding-inline: 3px;
+  }
+  #hm-wrist-tools {
+    gap: 3px;
+  }
+}
+
 /* Food at the playback cursor. The separate Keep control applies whole minutes. */
 #hm-serving {
   grid-column: 1/-1;

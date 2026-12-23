@@ -88,3 +88,11 @@ python -m pytest -q tests/test_optical.py tests/test_optical_daily.py
 ```
 
 [Full aggregate results](optical_daily.json) use NumPy PCG64 seed 84272 for 10,000 paired resamples. Credit to Reiss, Indlekofer and Schmidt, PPG-DaLiA, UCI Machine Learning Repository (2019), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with the protocol by Reiss, Indlekofer, Schmidt and Van Laerhoven in [Deep PPG](https://doi.org/10.3390/s19143079). Derived outputs are our own analysis. No participant recordings or individual trajectories are distributed.
+
+## Interactive comparison
+
+In the [home scene](../atlas/HOME.md#wristwatch-and-motion), **H** opens a wristwatch. The activity menu reproduces the three methods’ group summaries above. Its exercise row uses held-out people. Its everyday rows use the fixed exercise fit. Each row reports mean absolute error, so the sign of a change cannot be inferred from an individual bar.
+
+The live dial uses a separate **synthetic** example. The simulator provides a breathing rate and pulse rate for a selected minute. Four pulse harmonics, breathing modulation, a user-specified interfering rhythm with a harmonic, deterministic interference and drift generate 256 optical samples. The same interfering rhythm drives three synthetic acceleration axes. The browser computes the three frequency estimates using the same detrending, frequency grid, scoring and frozen coefficients as the offline analysis. The direct Fourier sum and the offline FFT are checked against each other. All three estimates use the complete eight seconds even when the cursor is near the start. Replaying the window illustrates timing without streaming new estimates.
+
+This is a controlled way to demonstrate frequency overlap. The waveform shape, optical coupling, arm motion, fit of the strap and the response of the body are unvalidated. The dial uses no participant signals. Comparing its error with group errors cannot validate it or establish individual accuracy.
