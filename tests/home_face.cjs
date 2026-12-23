@@ -70,14 +70,23 @@ function scene(job, q) {
 // Same chart in the head frame however the avatar turns. Both eyes
 // converge at an object in front of the nose. The colour bytes carry
 // the sign in each eye's local coordinate system.
-const center = [0, -0.0065, -0.382];
+const center = [0, -0.0015, -0.382];
 for (const coarse of [false, true]) {
   const base = mesh(center, 0, coarse);
   const eyes = irises(base);
+  for (const patch of eyes) {
+    const { points, nx } = patch;
+    // In the unrotated head frame the eye centres straddle the point
+    // used for the gaze calculation. Compare both corners of each lid.
+    const y = 0.5 * (points[1] + points[6 * nx + 1]) - 2;
+    const x = 0.5 * (points[0] + points[6 * nx]) - 1;
+    near(y, center[1], 0.00032);
+    near(Math.abs(x), 0.0313, 0.00006);
+  }
   const start = offsets(base);
   near(start[0][0], -start[1][0]);
   near(start[0][1], 0);
-  assert(start[0][0] > offsets(mesh([0, -0.0065, -3]))[0][0]);
+  assert(start[0][0] > offsets(mesh([0, -0.0015, -3]))[0][0]);
   const turned = mesh(center, 0, coarse, false, 1.12);
   const skin = (parts) => G.arrays(parts.filter((p) => p.m === G.Mat.face)).vertices;
   const a = skin(base),
@@ -103,7 +112,7 @@ for (const coarse of [false, true]) {
   assert.equal(irises(mesh(center, 0, coarse, true)).length, 0);
   let last = [-5, -5];
   for (let x = -0.6; x < 0.601; x += 0.03) {
-    const target = [x, -0.0065, -0.68];
+    const target = [x, -0.0015, -0.68];
     const glance = offsets(mesh(target, 0, coarse));
     for (const [i, [horizontal, vertical]] of glance.entries()) {
       assert(horizontal >= last[i] && Math.abs(horizontal) < 4.1);
@@ -203,6 +212,7 @@ function faceDepth(x, y) {
   const t = (y - a[0][1]) / (b[0][1] - a[0][1]);
   return front(a, x) * (1 - t) + front(b, x) * t;
 }
+const [, lipY, lipZ] = V.lipTarget.map((x) => x * 1000);
 const box = Serving.plan(D.makeEvent('meal', 0, Food.meal([Food.entry('pie', 12)], 20)));
 let fingers = Infinity,
   cake = Infinity,
@@ -226,9 +236,9 @@ for (let k = 0; k <= 240; k++) {
   for (const { points: v, m: material } of m.patches) {
     for (let i = 0; i < v.length; i += 6) {
       const x = 1000 * v[i];
-      const z = 1000 * (v[i + 1] * frame[2][1] + v[i + 2] * frame[2][2]) - 100;
+      const z = 1000 * (v[i + 1] * frame[2][1] + v[i + 2] * frame[2][2]) + lipZ;
       if (z < -120 || Math.abs(x) > 80) continue;
-      const y = 1000 * (v[i + 1] * frame[1][1] + v[i + 2] * frame[1][2]) - 62;
+      const y = 1000 * (v[i + 1] * frame[1][1] + v[i + 2] * frame[1][2]) + lipY;
       if (y < -118 || y > 110) continue;
       const gap = faceDepth(x, y) - z;
       if (material === G.Mat.skin || material === G.Mat.nail) fingers = Math.min(gap, fingers);

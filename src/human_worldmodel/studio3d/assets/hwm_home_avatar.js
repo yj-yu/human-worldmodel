@@ -15,8 +15,9 @@
       const m = S.HomeMesh.create();
       fn(m);
       cache.set(key, m.patches);
+      if (key === 'head') cache.set('wideHead', m.patches.filter((p) => !p.portrait));
     }
-    target.instance(cache.get(key), false, distant);
+    target.instance(cache.get(distant && key === 'head' ? 'wideHead' : key), false, distant);
   }
   // Interpolate a centreline and its radii with matched endpoint tangents.
   function sample(points, t) {
@@ -801,27 +802,29 @@
   // Horizontal rings from chin to crown. More sampling near the eyes, nose
   // and lips gives one continuous skin surface even in profile.
   const skull = [
-    [-118, 1, 65, -63],
-    [-114, 24, 80, -34],
-    [-104, 42, 86, 9],
-    [-92, 57, 88, 39],
-    [-79, 65, 90, 52],
-    [-69, 67, 94, 58],
-    [-59, 71, 96, 67],
-    [-47, 74, 94, 76],
-    [-40, 76, 94, 81],
-    [-34, 77, 94, 84],
-    [-28, 78, 94, 86],
-    [-22, 79, 94, 89],
-    [-15, 80, 95, 92],
-    [-7, 81, 96, 95],
-    [2, 81, 97, 98],
-    [14, 82, 99, 102],
-    [33, 82, 99, 104],
-    [55, 79, 94, 102],
-    [79, 70, 79, 91],
-    [102, 52, 51, 73],
-    [115, 32, 29, 43],
+    [-110, 1, 82, -80],
+    [-108, 17, 92, -55],
+    [-103, 29, 96, -19],
+    [-94, 42, 95, 12],
+    [-83, 54, 93, 36],
+    [-74, 61, 92, 52],
+    [-68, 64, 94.4, 60],
+    [-59, 66.8, 96, 66],
+    [-48, 70.6, 95, 77],
+    [-41, 73.2, 94.6, 81],
+    [-34, 75, 94, 84],
+    [-28, 76.9, 93, 87],
+    [-22, 77.9, 91.9, 89],
+    [-15, 78, 91.6, 92],
+    [-7, 77.2, 92, 95],
+    [1, 76.1, 92.5, 98],
+    [12, 75.8, 95, 102],
+    [22, 76.4, 96, 103],
+    [36, 77.9, 94, 103.5],
+    [55, 76, 88.5, 101],
+    [76, 69, 76, 91],
+    [98, 54, 50, 72],
+    [114, 33, 28, 45],
     [122, 1, -5, 7],
   ];
   function ringAt(y) {
@@ -838,22 +841,32 @@
   // run under the smaller folds of the lids, alae and corners of the lips.
   function features(signed, y) {
     const x = Math.abs(signed);
-    const offset = 0.45 * Math.sin(0.063 * signed);
-    const bridge = 12.4 * g(x / 9.15) * g((y + 12) / 27.3);
-    const tip = 14.5 * g(x / 11.6) * g((y + 29.8) / 10.3);
-    const wing = 8.7 * g((x - 12.1) / 5.25) * g((y + 33.2) / 6.55);
-    const crease = 2.1 * g((x - 18) / 3.1) * g((y + 35) / 6.9);
-    const septum = 3.8 * g(x / 4.3) * g((y + 37) / 4.8);
-    const philtrum = 1.65 * g((x - 4.2) / 3.2) * g((y + 47) / 8.8);
-    const cheek = 6.35 * g((x - 43) / 23) * g((y + 28 + offset) / 16.8);
-    const socket = 7.9 * g((x - 31) / 18.8) * g((y + 4.4 - offset) / 11.8);
-    const brow = 4.9 * g((x - 27) / 24) * g((y - 9.2 - offset) / 8.6);
-    const orbital = 1.6 * g((x - 33) / 16) * g((y + 15 + offset) / 4.4);
-    const chin = 4.15 * g(x / 24) * g((y + 96) / 12);
-    const jaw = 3.15 * g((x - 38) / 20) * g((y + 59) / 19);
-    const smile = 1.2 * g((x - 24 - 0.34 * (-y - 52)) / 5.7) * g((y + 54) / 17);
-    const lip = 2.1 * g((x - 7) / 17) * g((y + 56) / 12);
-    const chinFold = 1.56 * g(x / 17) * g((y + 76) / 5.5);
+    const offset = 0.66 * Math.sin(0.052 * signed);
+    // Continuous dorsum, bulb and soft-tissue triangles under the alae.
+    const axis = Math.abs(signed - 0.63 * g((y + 27) / 19));
+    const bridge =
+      (13.6 * g((y + 16) / 19.8) + 5.8 * g((y + 23) / 29)) * g(axis / (7.55 + 1.32 * g((y - 1) / 10)));
+    const tip = 13.51 * g(axis / 10.92) * g((y + 30.9 + 0.9 * offset) / 8.66);
+    const wing = 9.65 * g((x - 12.06) / 5.7) * g((y + 34.2 - 0.44 * offset) / 6.02);
+    const crease = 2.38 * g((x - 18.2 + 0.24 * (y + 34)) / 2.82) * g((y + 34) / 7.5);
+    const septum = 5.3 * g(axis / 4.29) * g((y + 38.3) / 4.97);
+    const philtrum = 1.51 * g((x - 4.2 + 0.13 * (y + 47)) / 2.67) * g((y + 47) / 9.31);
+    const cheek =
+      7.37 * g((x - 43 - 0.21 * (y + 23)) / 23.9) * g((y + 23.7 + offset - 0.22 * (x - 44)) / 15.2);
+    const socket = 8.08 * g((x - 30) / 19.8) * g((y + 0.88 - offset) / 12.5);
+    const brow = 6.14 * g((x - 29) / 25) * g((y - 13.5 - offset - 0.14 * (x - 29)) / 8.18);
+    const orbit = 1.26 * g((x - 33) / 16) * g((y + 9.68 + offset) / 3.2);
+    const trough = 1.26 * g((x - 23) / 15.8) * g((y + 13 + 0.32 * (x - 27) - offset) / 3.64);
+    const temple = 4.18 * g((x - 64) / 9.9) * g((y - 3.1) / 20);
+    const chin = 2.21 * g(x / 23.5) * g((y + 92) / 11);
+    const jaw = 5.8 * g((x - 41) / 21) * g((y + 57) / 18);
+    const masseter = 3.84 * g((x - 57) / 12.2) * g((y + 65) / 18);
+    const line = 22.6 - 0.32 * (y + 50) - 0.005 * (y + 50) ** 2 + offset;
+    const smile = 2 * g((x - line) / 3.29) * g((y + 48) / 13.9);
+    const muzzle = 2.55 * g((x - 8) / 14.93) * g((y + 55) / 16);
+    const lip = 1.65 * g(x / 17) * g((y + 69) / 5.9);
+    const corner = 1.52 * g((x - 25) / 4.3) * g((y + 61.4 - offset) / 4.53);
+    const chinFold = 1.48 * g(x / 16) * g((y + 77.2) / 5);
     return (
       bridge +
       tip +
@@ -864,11 +877,16 @@
       cheek -
       socket +
       brow +
-      orbital +
+      orbit -
+      trough -
+      temple +
       chin -
-      jaw -
+      jaw +
+      masseter -
       smile +
+      muzzle +
       lip -
+      corner -
       chinFold
     );
   }
@@ -883,11 +901,11 @@
   }
   function face(m) {
     const rows = skull.length - 1;
-    const detail = 3;
+    const detail = 4;
     const profile = Array.from({ length: rows * detail + 1 }, (_, j) => sample(skull, j / (rows * detail)));
     surface(
       m,
-      104,
+      120,
       rows * detail,
       skin,
       S.HomeMesh.Mat.face,
@@ -927,12 +945,13 @@
     const lid = (u, v) => {
       const arch = shape(u);
       const y =
-        -7.5 +
-        u * 1.65 +
+        -2.35 +
+        u * 1.69 +
         0.26 * k +
-        arch * ((1 - close) * (v * 9.6 - 4.2 - down * (1.27 + 3.1 * v)) - close * 1.55 + 0.69 * (0.43 - u));
-      const surface = 1.22 + arch * (4.13 + 1.94 * v * (1 - v) * 4 * (1 - close));
-      return [16.7 + 29.25 * u, y, surface];
+        arch *
+          ((1 - close) * (v * 8.45 - 3.76 - down * (1.19 + 2.89 * v)) - close * 1.55 + 1.61 * (0.41 - u));
+      const surface = 0.42 + arch * (2.92 + 2.08 * v * (1 - v) * 4 * (1 - close));
+      return [17.38 + 27.84 * u, y, surface];
     };
     if (!asleep) {
       ribbon(m, k, 27, 9, 0x808080, lid, T.iris);
@@ -942,8 +961,8 @@
         // Keep the iris diameter constant as the upper lid follows a
         // downward glance. The lower margin moves a smaller distance.
         globe.margin = [
-          (2.65 * close - 1.27 * down * (1 - close)) / 9.6,
-          (1 - close) * (1 - (3.1 * down) / 9.6),
+          (2.21 * close - 1.19 * down * (1 - close)) / 8.45,
+          (1 - close) * (1 - (2.89 * down) / 8.45),
         ];
       }
     }
@@ -952,15 +971,15 @@
       const [x, y, d] = lid(u, 1);
       return [
         x,
-        y + v * (3.4 + (4.75 + 3.55 * close + 3.36 * down * (1 - close)) * shape(u)),
-        d * (1 - v) + 0.42 + 1.63 * shape(u) * Math.sin(v * Math.PI),
+        y + v * (3.36 + (5.45 + 3.92 * close + 2.98 * down * (1 - close)) * shape(u)),
+        d * (1 - v) + 0.26 + 1.55 * shape(u) * Math.sin(v * Math.PI),
       ];
     });
     m.patches.at(-1).region = 4;
     if (!asleep) {
       ribbon(m, k, 28, 5, 0xc88664, (u, v) => {
         const [x, y, d] = lid(u, 0);
-        return [x, y - (1 - v) * (2.8 + 2.45 * shape(u)), 0.32 + d * v + 0.42 * Math.sin(v * Math.PI)];
+        return [x, y - (1 - v) * (2.8 + 2.45 * shape(u)), 0.18 + d * v + 0.54 * Math.sin(v * Math.PI)];
       });
       m.patches.at(-1).region = 5;
       // The moist line just inside the lower eyelid.
@@ -991,12 +1010,18 @@
       });
     }
     ribbon(m, k, 33, 7, 0x604132, (u, v) => {
-      const x = 13.7 + 42.9 * u;
+      const x = 12.1 + 43.9 * u;
       const s = 0.1 + 0.9 * Math.pow(shape(u), 0.61);
       return [
         x,
-        9.63 + 3.95 * Math.sin(3.56 * u) - 1.15 * u + k * 0.55 + (v - 0.5) * s * (9.64 - 5.11 * u),
-        0.72 + 0.43 * s * Math.sin(v * Math.PI),
+        11.81 +
+          4.37 * Math.sin(2.85 * u) -
+          4.27 * u ** 3 +
+          0.96 * g((u - 0.64) / 0.27) +
+          k * 0.76 +
+          0.44 * Math.sin(13.3 * u + k * 0.9) +
+          (v - 0.5) * s * (11.54 - 5.89 * u),
+        0.51 + 0.74 * s * Math.sin(v * Math.PI),
       ];
     });
     m.patches.at(-1).region = 1;
@@ -1005,12 +1030,12 @@
     const lip = (u) => {
       const a = 2 * u - 1,
         env = 1 - a * a;
-      return [25.3 * a, -60.6 + 1.13 * a * a - 0.71 * g(a / 0.22) - 0.42 * Math.sin(4.9 * a + 0.6), env];
+      return [25.8 * a, -60.75 - 0.61 * a * a - 0.81 * g(a / 0.22) - 0.42 * Math.sin(4.9 * a + 0.6), env];
     };
     for (const k of [-1, 1]) {
       ribbon(m, 1, 40, 8, k < 0 ? 0xc67a65 : 0xb56858, (u, v) => {
         const [x, y, e] = lip(u);
-        const height = k < 0 ? 6.94 : 4.64 + 1.83 * g((Math.abs(x) - 5.21) / 3.48);
+        const height = k < 0 ? 8.49 : 5.83 + 1.77 * g((Math.abs(x) - 5.21) / 3.48);
         const t = k < 0 ? 1 - v : v;
         return [
           x,
@@ -1034,24 +1059,24 @@
         const a = 2 * u - 1;
         return [
           9.34 + 4.27 * a,
-          -36.43 + 0.76 * a - 0.35 * a * a + (v - 0.5) * 3.1 * Math.max(0.002, 1 - a * a),
+          -37.68 + 1.13 * a - 0.38 * a * a + (v - 0.5) * 3.1 * Math.max(0.002, 1 - a * a),
           0.67,
         ];
       });
   }
   function ear(m, k) {
     const T = S.HomeMesh.Mat;
-    m.group(k * 0.08, -0.014, 0.004, -k * 0.25, () => {
-      m.ball(0.004 * k, 0, 0, 0.011, 0.029, 0.016, skin, T.skin, 15);
-      m.ball(0.009 * k, 0.002, -0.005, 0.006, 0.018, 0.01, 0xa86148, T.skin, 11);
+    m.group(k * 0.076, -0.011, 0.009, -k * 0.13, () => {
+      m.ball(0.004 * k, 0, 0, 0.011, 0.029, 0.016, skin, T.skin, 23);
+      m.ball(0.009 * k, 0.002, -0.005, 0.006, 0.018, 0.01, 0xa86148, T.skin, 16);
       const arc = [
-        [6, -22, -5, 1],
-        [11, -15, -8, 3],
-        [14, -6, -3, 3.7],
+        [6, -24, -5, 1],
+        [11, -18, -6, 3],
+        [14, -8, -4.5, 3.4],
         [15, 5, -2, 3.2],
         [13, 16, -5, 3.7],
-        [7, 25, -7, 4.2],
-        [3, 26, -8, 3.6],
+        [8, 23, -7, 4.2],
+        [3, 25, -8, 3.6],
         [1, 18, -10, 3],
         [0, 8, -9, 1],
       ];
@@ -1061,12 +1086,12 @@
         [0, 0, 1],
         skin,
         T.skin,
-        8,
-        17,
+        14,
+        26,
       );
       // Concha, inner fork and the tragus interrupt the smooth outer rim.
       m.ball(0.012 * k, 0.001, -0.008, 0.0046, 0.0097, 0.0058, 0x7d4031, T.skin, 10);
-      m.ball(0.0132 * k, -0.003, -0.012, 0.0046, 0.0056, 0.0051, skin, T.skin, 10);
+      m.ball(0.0114 * k, -0.003, -0.012, 0.0038, 0.0051, 0.0043, skin, T.skin, 10);
       for (const branch of [
         [
           [9, -14, -6, 0.6],
@@ -1123,19 +1148,23 @@
       const front = g(t / 1.15);
       const low =
         sample(boundary, Math.abs(t) / Math.PI)[0] +
-        (6.85 * Math.sin(3.13 * t) + 1.1 * Math.cos(9 * t) + 2.46 * g((t + 0.57) / 0.19)) * front;
+        (7.21 * Math.sin(3.42 * t) +
+          1.89 * Math.sin(13.59 * t + 0.94) +
+          1.1 * Math.cos(9 * t) +
+          2.46 * g((t + 0.57) / 0.19)) *
+          front;
       const s = Math.sin(0.5 * Math.PI * v),
         c = Math.cos(0.5 * Math.PI * v);
       const [y, w, f, b] = ringAt(low + (121.91 - low) * s);
-      const drift = 0.355 * Math.sin(v * Math.PI);
+      const drift = 0.293 * Math.sin(v * Math.PI);
       const parting = g((t - 0.72 - 0.22 * v) / 0.114);
       const a = t - drift * (1 + 0.56 * Math.cos(t)) + 0.077 * parting * Math.sin(v * Math.PI);
       const wave = front * (0.7 + 0.3 * Math.sin(2 * t + 1.42));
       const bulk =
         1.46 +
         5.88 * (1 - g(v / 0.115)) +
-        wave * 13.7 * g((v - 0.197) / 0.275) * (1 - g(v / 0.081)) -
-        parting * 3.82 * g((v - 0.29) / 0.22);
+        wave * 14.8 * g((v - 0.197) / 0.275) * (1 - g(v / 0.081)) -
+        parting * 5.34 * g((v - 0.29) / 0.22);
       const curl =
         Math.sin(t * 23 - 2.53 * v + 0.7 * Math.sin(t * 6 + 3.5 * v)) + 0.47 * Math.sin(t * 42 + v);
       const taper = clamp((v + 0.013) / 0.082);
@@ -1145,7 +1174,7 @@
       return [
         x,
         y +
-          17.52 * s +
+          15.4 * s +
           10.14 * wave * Math.sin(v * Math.PI) +
           1.66 * curl * front * g(v / 0.286) * taper +
           s * extra,
@@ -1155,12 +1184,12 @@
     surface(m, 154, 36, hair, M.hair, (u, v) => strand(tau * (u - 0.5), v), -1, true);
     // Fine swept locks along the part, temples and forehead. These stay
     // on the head in profile and cast real shadows onto the skin.
-    for (let i = 0; i < 92; i++) {
-      const a = -1.47 + (2.94 * (i + 0.29 * Math.sin(i * 31.4 + 4 * i))) / 91;
-      const thick = 0.004 + 0.008 * (0.5 + 0.5 * Math.cos(i * 7.8));
+    for (let i = 0; i < 158; i++) {
+      const a = -1.47 + (2.94 * (i + 0.29 * Math.sin(i * 31.4 + 4 * i))) / 157;
+      const thick = 0.0021 + 0.0064 * (0.5 + 0.5 * Math.cos(i * 7.8));
       const length = 0.119 + 0.089 * (0.5 + 0.5 * Math.sin(i * 2.85));
-      const begin = -0.023 - 0.022 * Math.sin(i * 11.72) - 0.014 * Math.cos(i * 1.42);
-      const slant = 0.044 + 0.039 * Math.cos(i * 4.73);
+      const begin = -0.014 - 0.015 * Math.sin(i * 11.72) - 0.009 * Math.cos(i * 1.42);
+      const slant = 0.061 + 0.04 * Math.sin(i * 0.91) + 0.036 * Math.cos(i * 4.73);
       surface(
         m,
         2,
@@ -1171,11 +1200,47 @@
           const fan = Math.sin(v * Math.PI);
           const t = a + (u - 0.5) * thick * (0.09 + 1.52 * fan) + slant * (1 - v) * (1 - v);
           const h = begin + v * (length - begin);
-          return strand(t, h, (0.31 + 0.66 * fan) * Math.sin(Math.PI * u) + 0.8 * fan - 0.18);
+          return strand(t, h, (0.31 + 0.66 * fan) * Math.sin(Math.PI * u) + 1.04 * fan - 0.14);
         },
         -1,
       );
       m.patches.at(-1).region = 1;
+      m.patches.at(-1).portrait = true;
+    }
+    // Stagger the fringe. The larger locks split and flatten as they
+    // cross the hairline. Fine flyaways follow the same curved surface.
+    for (let i = 0; i < 73; i++) {
+      const wave = Math.cos(3.82 * i);
+      const t = -1.2 + (2.45 * (i + 0.26 * wave)) / 73;
+      const tuft = g((t + 0.2) / 0.96);
+      const length = 0.237 + 0.161 * (0.5 + 0.5 * Math.cos(2.16 * i));
+      const root =
+        -0.012 -
+        (0.021 + 0.033 * tuft) * (0.5 + 0.5 * Math.cos(5.71 * i)) -
+        0.026 * tuft * g((t - 0.47) / 0.39);
+      const curl = (0.108 + 0.143 * tuft) * (0.83 + 0.28 * wave);
+      const thick = (0.008 + 0.034 * tuft) * (0.79 + 0.23 * Math.sin(8.62 * i));
+      surface(
+        m,
+        4,
+        12,
+        i % 4 === 0 ? 0x412d23 : 0x33261c,
+        M.hair,
+        (u, v) => {
+          const height = root + v * (length - root);
+          const fan = Math.sin(v * Math.PI);
+          const ends = Math.pow(1 - v, 2);
+          const width = 0.019 + fan * (1.79 - 0.21 * wave);
+          const angle = t + (u - 0.5) * thick * width + curl * ends - 0.035 * fan * wave;
+          const crown = 0.25 + (0.92 + 0.38 * wave) * Math.sin(Math.PI * u);
+          const fall = (1.42 * tuft + 0.8) * fan * crown - 0.184;
+          return strand(angle, height, fall);
+        },
+        -1,
+      );
+      m.patches.at(-1).region = 2;
+      // Across the apartment a few broad locks still shape the silhouette.
+      m.patches.at(-1).portrait = i % 3 !== 0;
     }
   }
 
@@ -1342,7 +1407,7 @@
   // colour bytes, at 1/16 mm. The eyelid UVs can then remain unchanged.
   function fixation(k, target) {
     const dx = target[0] - k * 0.0313;
-    const dy = target[1] + 0.0065;
+    const dy = target[1] + 0.0015;
     // Stop following the fingertip before it reaches the nose.
     const forward = Math.max(0.17, -0.083 - target[2]);
     const yaw = clamp(Math.atan2(dx, forward), -0.343, 0.343);
@@ -1610,6 +1675,8 @@
     handle,
     head,
     fixation,
+    // Contact at the seam between the lips, in the head frame (metres).
+    lipTarget: Object.freeze([0, -0.062, -0.10265]),
     neck,
     shirt,
     sleeve,

@@ -116,6 +116,19 @@ Press `B` to frame the face. The same player pose drives both the camera and the
 - The table grip turns the cake as the hand approaches the mouth. When the curved cut passes the pinch, wrist and fingertips retreat together in the plane of the coating. The remaining mass follows the unmodified plate timeline. The arm still reaches its wrist target.
 - Run `node tests/home_face.cjs` for a CPU check of visibility in three viewports, binocular convergence, eyelid motion and replay. It samples 241 poses over three bites, transforms the hand and cake vertices into the head frame and estimates clearance from the facial rings. The separate lips can contact the food. This finite check does not bound collisions for all poses or treat the skin as deformable.
 
+### Checking proportions against a reference
+
+`check_home_profile.cjs` accepts a local copy of Google's [MediaPipe canonical face](https://github.com/google-ai-edge/mediapipe/blob/1d6adcb9e6270c3345c21b32f059ebdeaa2c5a6a/mediapipe/modules/face_geometry/data/canonical_face_model.obj) ([Apache 2.0](https://github.com/google-ai-edge/mediapipe/blob/1d6adcb9e6270c3345c21b32f059ebdeaa2c5a6a/LICENSE)). The scene uses an original parametric head. The reference file is used only in this optional design check. No face images, landmark file or camera permission are needed to run the demo.
+
+```sh
+curl -fL https://raw.githubusercontent.com/google-ai-edge/mediapipe/1d6adcb9e6270c3345c21b32f059ebdeaa2c5a6a/mediapipe/modules/face_geometry/data/canonical_face_model.obj -o /tmp/canonical_face_model.obj
+node tools/atlas/check_home_profile.cjs /tmp/canonical_face_model.obj
+```
+
+The script pins the SHA-256 digest, converts centimetres to millimetres and subtracts the mean position of the four eye corners (33, 133, 362, 263). The fixed mapping `(x, −1 + 0.885y, −81.5 − z + 0.057y)` registers the eye line and compresses the vertical span for this character. The scale and shear are artistic choices. Each of the 468 points is compared to the nearest triangle on the face, eye, brow, eyelid or lip surfaces with eyes open. In the neutral pose the median / 90th percentile / maximum distances changed from 2.84 / 7.12 / 13.01 mm at `80869ec` to 2.33 / 5.76 / 9.68 mm after the change. To reproduce the baseline, run the same script from the same relative location in a checkout of that revision.
+
+The distances describe proximity to the template used for shaping. They cannot establish landmark correspondence, realism or accuracy for a population. The proxy is intentionally separate from contact checks. The fixed lip target is now at (0, −62, −102.65) mm. In the meal check the smallest clearances to the main skin were 3.73 mm for fingers and 2.40 mm for cake. The wide view retains 25 broad locks of hair. Portraits add the remaining 48 and 158 fine strands.
+
 ## Holding a meal
 
 The hand turns in the local frame of the object. Each finger follows a curved centreline and carries its nail bed with it. Parallel transport keeps the rings from flipping at the knuckles. The grip on solid foods estimates a convex envelope from 546 supporting planes of the rendered mesh. It adjusts the joint centres first, then the surface of the pads. The spoon, tapered cup, open coffee handle and tray need separate grips. In the direct view the tray hides the lower fingers. They remain in the mesh used for reflections, shadows and the external view.

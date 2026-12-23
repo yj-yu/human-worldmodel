@@ -195,10 +195,11 @@
     // tilts. Keep the high side of the rim clear of the nose.
     const pitch = -0.23 + (drink ? 0.343 : 0.16) * reach + (drink ? 0.76 * Math.max(0, dish.tilt - 0.665) : 0);
     const angle = pitch - lean;
+    const [x, y, z] = S.HomeAvatar.lipTarget;
     const lips = [
-      0,
-      0.684 * Math.cos(lean) - 0.022 * Math.sin(lean) - 0.062 * Math.cos(angle) + 0.1 * Math.sin(angle),
-      -0.684 * Math.sin(lean) - 0.022 * Math.cos(lean) - 0.062 * Math.sin(angle) - 0.1 * Math.cos(angle),
+      x,
+      0.684 * Math.cos(lean) - 0.022 * Math.sin(lean) + y * Math.cos(angle) - z * Math.sin(angle),
+      -0.684 * Math.sin(lean) - 0.022 * Math.cos(lean) + y * Math.sin(angle) + z * Math.cos(angle),
     ];
     if (dish.sticks) {
       const hold = S.HomeNoodles.pose(dish, 0.617, lips);
