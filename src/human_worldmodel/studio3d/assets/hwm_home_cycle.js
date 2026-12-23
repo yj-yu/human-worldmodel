@@ -136,12 +136,14 @@
       src = null,
       key = '',
       lastHint = '',
-      menu = '';
+      menu = '',
+      returnFocus = false;
     function stop() {
       if (!clip) return;
       clock.clear();
       walking.hide();
       src = clip = null;
+      returnFocus = false;
       box.hidden = open.hidden = true;
       menu = key = lastHint = '';
       delete panel.dataset.cycle;
@@ -178,13 +180,19 @@
       slow.textContent = clock.rate === 1 ? '1×' : '¼×';
       slow.setAttribute('aria-pressed', String(clock.rate !== 1));
       back.disabled = !held;
+      if (returnFocus) {
+        returnFocus = false;
+        (open.offsetWidth ? open : play).focus({ preventScroll: true });
+      }
     }
     function command(k) {
       if (!clip) return false;
       if (k === 'section-return') {
+        // Publish 'ready' from frame(), in the same task that restores
+        // the recorded pose, joint values and slider. The controls change
+        // at narrow widths, so resolve keyboard focus only after layout.
         clock.clear();
-        align();
-        (open.offsetWidth ? open : play).focus({ preventScroll: true });
+        returnFocus = true;
       } else if (k === 'section-slow') clock.slow();
       else if (k === 'section-pulse' || k === 'section-cycle') {
         clock.toggle();

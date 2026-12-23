@@ -9318,8 +9318,20 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
     page.press("#hm-cycle-track", "End")
     page.wait_for_selector("#hm-cycle[data-phase='1.00000'][data-support=both]")
     assert player() == frozen
+    # Observe the first task that publishes 'ready', even if a later
+    # animation frame has already drawn by the time Playwright polls.
+    page.locator("#hm-section").evaluate("""s=>{
+        const observer=new MutationObserver(()=>{
+            if(s.dataset.cycle!=='ready')return;
+            s.dataset.restored=[...s.querySelectorAll('#hm-section-nums b')]
+              .map(n=>n.textContent).join(',');
+            observer.disconnect();
+        });
+        observer.observe(s,{attributes:true,attributeFilter:['data-cycle']});
+    }""")
     press("section-return")
     page.wait_for_selector("#hm-section[data-cycle=ready]")
+    assert page.get_attribute("#hm-section", "data-restored") == "8.0,8.0"
     assert page.locator("#hm-section-nums b").all_text_contents() == ["8.0", "8.0"]
     assert player() == [*before[:5], "follow"]
     page.keyboard.press("x")
