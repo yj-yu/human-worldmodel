@@ -60,6 +60,170 @@
    gl_Position=uVP*vec4(world,1.);
  }
  `;
+  const tissue = () => `
+ // All coordinates below are anchored to the undeformed atlas in mm.
+ // Filter the weave and veins at screen scale. These are illustration
+ // marks, not extra branches or lesions in the underlying reference.
+ float silk(float phase){
+   return sin(phase)*(1.-smoothstep(1.1,3.5,fwidth(phase)));
+ }
+ uniform highp sampler2D uCoat;
+ // Triplanar texture coordinates in the material frame. The atlas need
+ // not have UV charts. Use the major plane on a rounded surface.
+ float network(vec3 p,float warp){
+   vec3 n=cross(dFdx(p),dFdy(p));
+   vec3 w=n*n;
+   w*=w;
+   w/=max(1.e-18,w.x+w.y+w.z);
+   p=p*.0055+warp*vec3(.013,.009,.017);
+   return dot(w,vec3(texture(uCoat,p.yz).r,texture(uCoat,p.zx).r,texture(uCoat,p.xy).r));
+ }
+ vec3 reliefNormal(vec3 n, float height){
+   // Screen-space surface gradient. A tangent map would introduce seams
+   // between the independently segmented atlas parts.
+   vec3 dx=dFdx(world)*1000.,dy=dFdy(world)*1000.;
+   vec3 a=cross(dy,n),b=cross(n,dx);
+   float det=dot(dx,a);
+   vec3 g=dFdx(height)*a+dFdy(height)*b;
+   return normalize(n-sign(det)*g/max(1.e-5,abs(det)+1.95*length(g)));
+ }
+ float windowLight(vec3 n,vec3 h,vec3 along,float width,float lengthwise) {
+   vec3 d=n-h;
+   float y=dot(d,along);
+   float perpendicular=max(0.,dot(d,d)-y*y);
+   return exp2(-perpendicular*width-y*y*lengthwise);
+ }
+ // An illustrative connective-tissue pattern over the pleura.
+ // Distances to the nearest two scattered sites, in rest coordinates.
+ float lobules(vec3 x) {
+   vec3 base=floor(x),f=x-base;
+   vec2 d=vec2(8.);
+   for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)for(int k=-1;k<=1;k++){
+     vec3 b=vec3(i,j,k);
+     vec3 q=fract((base+b)*vec3(.1031,.1137,.1331));
+     q+=dot(q,q.yxz+31.32);
+     vec3 jitter=fract((q.xxy+q.yzz)*q.zyx);
+     vec3 a=b+.12+.76*jitter-f;
+     float r=dot(a,a);
+     d=vec2(min(d.x,r),min(d.y,max(d.x,r)));
+   }
+   vec2 dist=sqrt(d);
+   return dist.y-dist.x;
+ }
+ // A thin wet membrane reflects smaller lights over the broader,
+ // diffusely scattering tissue. Keep diffuse structure in the shadows.
+ vec3 visceral(vec3 N,vec3 V,vec3 K,vec3 F,vec3 up,vec3 side,float ao,float d){
+   vec3 p=native*1000.;
+   float mm=max(length(dFdx(p)),length(dFdy(p)));
+   float mottling=field(.039*p+41.)-.5;
+   float sheet=field(.113*p+7.)-.5;
+   float speck=(field(.53*p+19.)-.5)*(1.-smoothstep(.75,2.6,mm));
+   float grain=(field(1.55*p+15.)-.5)*(1.-smoothstep(.24,.98,mm));
+   float micro=speck+.64*grain;
+   float wave=sheet+.47*mottling+.077*speck;
+   float lace=min(1.,1.45*network(p,mottling+.37*sheet+.09*speck));
+   float height=.048*micro+.08*sheet+.148*mottling+.118*lace;
+   float sheen=1., scatter=1.;
+   vec3 tint;
+   vec3 emission=vec3(0.);
+   if(uLayer==5){
+     float hilum=1.-smoothstep(31.,44.,abs(p.x)+2.*sheet+3.*mottling);
+     hilum*=1.-smoothstep(6.,24.,abs(p.y-(p.x>0.?1115.:1098.)));
+     float fibre=silk(p.y*1.11+.71*p.z+2.6*wave);
+     tint=vec3(.626,.173,.159)+vec3(.135,.117,.076)*(mottling+.46*sheet);
+     tint+=vec3(.105,.081,.056)*micro+vec3(.014,.011,.008)*fibre;
+     tint=mix(tint,vec3(.962,.582,.417)+.13*sheet,hilum*clamp(.73+wave,.2,1.));
+     tint=mix(tint,vec3(.283,.043,.073),.49*lace);
+     height*=.84;
+   }else if(uLayer==6){
+     if(id==${S.Body.anatomy().ranges.get('FJ3149').id}.){
+       vec3 f=p-vec3(-.5,887.,2.);
+       float u=atan(f.x+.0001,f.z);
+       float edge=smoothstep(4.,23.,length(f.xz));
+       float fibre=edge*silk(17.*u+.43*f.y+5.*mottling+2.4*sheet);
+       float crossFibre=silk(1.4*f.y+.383*p.x-.46*p.z+1.23*fibre+3.7*wave);
+       float bundle=edge*silk(44.*u-.64*f.y+.65*crossFibre+4.4*sheet);
+       tint=vec3(.775,.338,.247)+vec3(.129,.093,.081)*(mottling+.45*sheet+micro);
+       tint+=.022*fibre+.027*crossFibre+.02*bundle;
+       tint=mix(tint,vec3(.43,.064,.079),lace*.68);
+       height+=.03*crossFibre+.033*fibre+.024*bundle;
+       sheen=.81;
+     }else{
+       float strand=silk(3.1*p.z+1.21*p.x+.18*p.y+2.3*wave);
+       tint=mix(vec3(.864,.512,.296),vec3(1.,.815,.596),smoothstep(1040.,1107.,p.y));
+       tint+=.11*micro+.037*strand+.135*sheet-.076*lace;
+       height=.52*height+.029*strand;
+       sheen=.79;
+     }
+   }else if(kind==6.){
+     float w=lobules(p*.076+vec3(.22,.13,-.083)*wave);
+     float aa=max(.006,.74*fwidth(w));
+     float web=(1.-smoothstep(.005,.033+aa,w))*.028/(.028+aa);
+     tint=mix(dye,vec3(.898,.489,.428),.44);
+     tint+=vec3(.192,.164,.173)*(.77*wave+.77*micro);
+     tint=mix(tint,vec3(.305,.133,.145),.39*lace+.371*web);
+     height+=.078*micro-.073*web;sheen=.59;
+   }else if(kind==7.){
+     if(dye.b<.53&&dye.r<.75){
+       float arch=p.x+.35*p.y+.47*p.z+7.*mottling+.54*sheet;
+       float line=silk(arch*1.07+.21*p.y);
+       float streak=silk(arch*2.13+.63*line);
+       tint=vec3(.69,.148,.12)+.134*wave+.104*micro+.022*line+.014*streak;
+       tint=mix(tint,vec3(.911,.563,.31),.31*lace);
+       height+=.041*line+.025*streak;
+     }else{
+       // Preserve the separate coronary tree and cardiac veins.
+       tint=dye+.12*micro+.06*wave;
+       sheen=.71;
+     }
+   }else if(kind==8.){
+     bool portal=dye.g>dye.r&&dye.g>dye.b;
+     bool vein=dye.b>dye.r;
+     tint=portal?vec3(.114,.56,.54):(vein?vec3(.117,.336,.581):vec3(.754,.137,.093));
+     tint=tint*(.99+.103*micro+.14*sheet+.106*mottling)+.028*speck;
+     height*=.33;sheen=.78;scatter=.61;
+   }else if(uLayer==3){
+     tint=vec3(.488,.12,.124)+vec3(.147,.106,.068)*(mottling+.6*sheet);
+     tint+=vec3(.089,.071,.055)*micro-.053*lace;
+     height*=.75;sheen=1.04;
+   }else if(uLayer==4){
+     float cells=1.-smoothstep(.013,.178,abs(sheet+.14*mottling));
+     height+=.28*cells;
+     tint=vec3(.918,.591,.312)+.18*(micro+mottling)+.13*(sheet+cells);
+     sheen=.59;
+   }else{
+     bool stomach=uLayer==1&&id==${S.Body.anatomy().ranges.get('FJ2564').id}.;
+     float streak=silk(.37*p.z+.77*p.x+(stomach?.55:.118)*p.y+wave*6.);
+     height+=.055*streak;
+     tint=stomach?vec3(.883,.456,.357):
+           uLayer==9?vec3(.68,.299,.25):uLayer==1?vec3(.758,.353,.288):dye*vec3(.94,.917,.953);
+     tint+=vec3(.134,.103,.071)*(mottling+.52*sheet)+vec3(.123,.087,.071)*micro+.022*streak;
+     tint=mix(tint,vec3(.408,.069,.088),.72*lace);
+     float signal=stomach?uTransit.x:uLayer==2?uTransit.y:0.;
+     tint=mix(tint,vec3(.97,.613,.18)+.11*wave,.67*signal);
+     emission+=vec3(.165,.059,.004)*signal;
+     sheen=.93;
+   }
+   N=reliefNormal(N,height);
+   float nv=clamp(dot(N,V),0.,1.);
+   float nl=dot(N,K);
+   float nf=dot(N,F);
+   float rim=pow(1.-nv,2.7);
+   vec3 wrap=smoothstep(vec3(-.83,-.57,-.44),vec3(1.07,.98,.97),vec3(nl));
+   vec3 diffuse=tint*(vec3(.191,.2,.251)+vec3(.878,.815,.759)*wrap+.12*nv);
+   diffuse+=tint*vec3(.224,.28,.365)*max(0.,nf);
+   diffuse+=scatter*vec3(.136,.025,.008)*pow(max(0.,1.-abs(nl)),3.)*smoothstep(.34,.81,tint.r);
+   vec3 hk=normalize(K+V),hf=normalize(F+V);
+   float sky=windowLight(N,hk,up,68.,21.);
+   float strip=windowLight(N,hk,up,375.,66.);
+   float gleam=windowLight(N,hf,side,189.,48.);
+   vec3 spec=vec3(1.,.914,.822)*(.165*sky+.439*strip)+vec3(.46,.786,1.)*.25*gleam;
+   spec+=vec3(1.,.843,.73)*.075*pow(max(dot(N,hk),0.),15.);
+   vec3 c=(diffuse+spec*sheen)*(.305+.725*ao)*(.86+.19*d);
+   c+=rim*(vec3(.124,.321,.421)+.108*tint)*(.47+.53*ao);
+   return c+emission;
+ }
+ `;
   const paint = () => `#version 300 es
  precision highp float;
  in vec3 world, normal, dye, pos, native;
@@ -85,6 +249,7 @@
    return mix(mix(mix(hash(a),hash(a+s),f.x),mix(hash(a+s.yxz),hash(a+s+s.yxz),f.x),f.y),
      mix(mix(hash(a+s.zyx),hash(a+s+s.zyx),f.x),mix(hash(a+s.yxz+s.zyx),hash(a+1.),f.x),f.y),f.z);
  }
+ ${tissue()}
  void main(){
    if(uLayer<12&&(pos.y>.557||pos.y<-.129))discard;
    if(uLayer==7&&uMode==4&&pos.y>.28)discard;
@@ -115,53 +280,39 @@
    float scatter=1.;
    float pore=0.;
    float gloss=.74;
-   if(uLayer>=14){
-     // Longitudinal striations are illustration marks in material space.
-     // Fine lines fade when their spacing approaches the pixel footprint.
-     float arc=field(native*vec3(83.,13.,75.))-.5;
-     float stria=(native.x+native.y*.103+native.z*.62+.0023*arc)*1680.;
-     float line=cos(stria)*(1.-smoothstep(.87,3.1,fwidth(stria)));
-     float tissue=field(native*vec3(126.,25.,134.));
-     tint=mix(vec3(.57,.129,.134),vec3(.966,.385,.265),.53*tissue+.32*fract(id*.618));
-     tint+=vec3(.073,.054,.034)*line;
-     tint=mix(tint,vec3(1.,.823,.672),.22*smoothstep(.56,.95,tissue));
-     scatter=.91;gloss=.79;
-   }else if(uLayer>=12 || (uLayer==0 && uMode==5)){
-     pore=field(native*382.)-.5;
-     tint=mix(vec3(.813,.65,.475),vec3(1.,.953,.81),.25+.6*ao);
-     float mottling=field(native*76.)-.5;
-     tint+=vec3(.06,.101,.087)*mottling;
-     scatter=.18;gloss=.36;
-   }else if(uLayer==0){
-     tint=vec3(.94,.844,.715);
-     scatter=.14;gloss=.35;
-   }else if(kind==7.){
-     if(dye.b<.53&&dye.r<.75)tint=vec3(.837,.208,.198);
-     pore=field(native*154.)-.5;
-     vec2 f=vec2(native.x+native.y*.37,native.z-.153*native.y);
-     tint*=1.+.047*sin((f.x+.56*f.y+pore*.004)*2171.);
-   }else if(kind==6.){
-     float q=field(native*104.)-.5;
-     pore=field(native*406.)+q*.66-.5;
-     tint=mix(dye,vec3(.934,.502,.429),.39);
-     tint+=vec3(.169,.146,.138)*pore;
-     gloss=.5;
-   }else if(kind==8.){tint=min(dye*1.13,vec3(1.));gloss=.79;}
-   else {
-     pore=field(native*202.)-.5;
-     if(uLayer==1&&id==${S.Body.anatomy().ranges.get('FJ2564').id}.)tint=mix(tint,vec3(1.,.742,.291),uTransit.x*.7);
-     if(uLayer==2)tint=mix(tint,vec3(.95,.631,.276),uTransit.y*.86);
-     if(uLayer==3)tint=vec3(.593,.188,.201);
-     if(uLayer==6)tint=vec3(.34,.863,.911);
-     if(uLayer==9)tint=vec3(.764,.391,.344);
+   vec3 c;
+   if((uLayer>0&&uLayer<=9)||(uLayer<12&&kind==8.)){
+     c=visceral(N,V,K,F,up,side,ao,d);
+   }else{
+     if(uLayer>=14){
+       // Longitudinal striations are illustration marks in material space.
+       // Fine lines fade when their spacing approaches the pixel footprint.
+       float arc=field(native*vec3(83.,13.,75.))-.5;
+       float stria=(native.x+native.y*.103+native.z*.62+.0023*arc)*1680.;
+       float line=cos(stria)*(1.-smoothstep(.87,3.1,fwidth(stria)));
+       float tissue=field(native*vec3(126.,25.,134.));
+       tint=mix(vec3(.57,.129,.134),vec3(.966,.385,.265),.53*tissue+.32*fract(id*.618));
+       tint+=vec3(.073,.054,.034)*line;
+       tint=mix(tint,vec3(1.,.823,.672),.22*smoothstep(.56,.95,tissue));
+       scatter=.91;gloss=.79;
+     }else if(uLayer>=12 || (uLayer==0 && uMode==5)){
+       pore=field(native*382.)-.5;
+       tint=mix(vec3(.813,.65,.475),vec3(1.,.953,.81),.25+.6*ao);
+       float mottling=field(native*76.)-.5;
+       tint+=vec3(.06,.101,.087)*mottling;
+       scatter=.18;gloss=.36;
+     }else if(uLayer==0){
+       tint=vec3(.94,.844,.715);
+       scatter=.14;gloss=.35;
+     }
+     tint*=1.+.084*pore;
+     vec3 spec=vec3(1.,.907,.782)*(.348*pow(max(0.,dot(N,normalize(K+V))),54.)+.092*pow(max(0.,dot(N,normalize(F+V))),19.));
+     vec3 diffuse=tint*(vec3(.231,.234,.274)+vec3(.812,.762,.7)*wax+.129*nv);
+     diffuse+=tint*vec3(.212,.30,.377)*max(dot(N,F),0.);
+     diffuse+=scatter*vec3(.136,.021,.009)*pow(1.-abs(NL),3.)*smoothstep(.39,.86,tint.r);
+     c=(diffuse+spec*gloss)*(.339+.687*ao)*(.88+.18*d);
+     c+=rim*(vec3(.16,.317,.379)+.149*tint)*(.53+.47*ao);
    }
-   tint*=1.+.084*pore;
-   vec3 spec=vec3(1.,.907,.782)*(.348*pow(max(0.,dot(N,normalize(K+V))),54.)+.092*pow(max(0.,dot(N,normalize(F+V))),19.));
-   vec3 diffuse=tint*(vec3(.231,.234,.274)+vec3(.812,.762,.7)*wax+.129*nv);
-   diffuse+=tint*vec3(.212,.30,.377)*max(dot(N,F),0.);
-   diffuse+=scatter*vec3(.136,.021,.009)*pow(1.-abs(NL),3.)*smoothstep(.39,.86,tint.r);
-   vec3 c=(diffuse+spec*gloss)*(.339+.687*ao)*(.88+.18*d);
-   c+=rim*(vec3(.16,.317,.379)+.149*tint)*(.53+.47*ao);
    if(reverse&&uFocus.w<.4)c=mix(c,.36*tint,.53);
    c=mix(c,vec3(.64,1.,.919),.85*(1.-smoothstep(.0,.0027,cut)));
    if(uSelected>0.&&!uGhost&&!uSolo){
@@ -246,11 +397,87 @@
    colour=vec4(image,mask*mix(.82,.995,present)*uContrast);
  }
  `;
+  // A single wrapping 8-bit chart, generated once, independent of the
+  // camera, time and participant. Branching marks have no atlas IDs.
+  function capsule() {
+    const side = 1024;
+    const ink = new Uint8Array(side * side);
+    const roll = S.HomeMesh.create(8705).random;
+    function mark(x, y, radius, density) {
+      const w = Math.ceil(radius);
+      for (let j = Math.floor(y) - w; j <= Math.floor(y) + w; j++) {
+        const v = (j & (side - 1)) * side;
+        for (let i = Math.floor(x) - w; i <= Math.floor(x) + w; i++) {
+          const k = v + (i & (side - 1));
+          const q = Math.sqrt((i - x) ** 2 + (j - y) ** 2);
+          const value = density * Math.min(1, radius + 0.51 - q);
+          if (value > ink[k]) ink[k] = value;
+        }
+      }
+    }
+    function grow(x, y, angle, size, depth, alpha) {
+      const reach = Math.round(size * (37 + 37 * roll()));
+      let next = 0.14 + 0.19 * roll(),
+        turn = 0,
+        side = roll() < 0.5 ? 1 : -1;
+      for (let k = 0; k < reach; k++) {
+        const t = k / reach;
+        const r = size * (1 - 0.81 * t);
+        mark(x, y, r, alpha * (1 - t * t));
+        turn = turn * 0.74 + (roll() - 0.5) * 0.104;
+        angle += turn;
+        x += 0.79 * Math.cos(angle);
+        y += 0.79 * Math.sin(angle);
+        if (t >= next && depth > 0) {
+          grow(
+            x,
+            y,
+            angle + side * (0.36 + 0.73 * roll()),
+            size * (0.39 + 0.28 * roll()),
+            depth - 1,
+            alpha * 0.93,
+          );
+          next += 0.19 + 0.176 * roll();
+          side = roll() > 0.21 ? -side : side;
+          angle += side * 0.151;
+        }
+      }
+    }
+    for (let i = 0; i < 52; i++) {
+      const x = side * roll(),
+        y = side * roll(),
+        angle = 2 * Math.PI * roll();
+      const radius = 1.15 + 1.17 * roll(),
+        strength = 177 + 78 * roll();
+      grow(x, y, angle, radius, 3, strength);
+      grow(x, y, angle + Math.PI, radius, 3, strength);
+    }
+    return { ink, side };
+  }
+  function coat(gl, release) {
+    const tex = gl.createTexture(),
+      { side, ink } = capsule();
+    release.push(() => gl.deleteTexture(tex));
+    // Unit 7 also carries a 3D room probe and may be temporarily used
+    // for contacts. Rebind the 2D image for this program on every draw.
+    gl.activeTexture(gl.TEXTURE7);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, side, side, 0, gl.RED, gl.UNSIGNED_BYTE, ink);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    return (u) => {
+      gl.activeTexture(gl.TEXTURE7);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(u.uCoat, 7);
+    };
+  }
   function create({ gl, program, target, release, software }) {
     const H = S.HomeSection;
     const paintMesh = program(vertex(), paint()),
       overlay = program(fit, project);
     // Unit 14 is used by deferred room lighting before this pass.
+    const bindCoat = coat(gl, release);
     const unit = 14;
     const start = target(unit);
     let pixelID,
@@ -365,6 +592,7 @@
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(p);
+      bindCoat(u);
       gl.uniformMatrix4fv(u.uVP, false, view.vp);
       gl.uniformMatrix4fv(u.uModel, false, matrix);
       gl.uniform3fv(u.uEye, view.eye);
