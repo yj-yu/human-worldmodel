@@ -927,7 +927,13 @@
           const rig = renderer.inspectPose(scene, movingView);
           section.joints(scene.section, rig);
         }
-        view = R.camera(w, h, scene, renderer.rig, reduced ? Infinity : dt);
+        const lens = scene.outlook && S.HomeSunView.lens(scene.outlook);
+        if (lens) {
+          scene.plan = false;
+          scene.highlight = null;
+          view = R.camera(w, h, lens);
+        } else view = R.camera(w, h, scene, renderer.rig, reduced ? Infinity : dt);
+        scope.dataset.outlook = lens ? scene.outlook : '';
         const wet = scene.sky === 'rain' || scene.sky === 'snow';
         clearTimeout(rainTimer);
         cancelAnimationFrame(rainFrame);

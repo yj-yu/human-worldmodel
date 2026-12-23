@@ -4888,6 +4888,71 @@ def test_home_sun_matches_geometric_reference_rotates_and_wraps_midnight():
     """)
 
 
+def test_skyline_uses_home_activity_targets_and_stays_out_of_the_baked_room():
+    run("""
+    for(const key of ["math","home_mesh","home_room","home_render","home_sun_view","time_use_data","home_rhythm"])
+      require("./hwm_"+key);
+    const {HomeSun:L,HomeRhythm:Rhythm,HomeRoom:R,HomeMesh:G,HomeSunView:V,HomeRender:C}=HWMStudio;
+    const sat={date:"2026-05-09",facing:123};
+    const sun={date:"2026-05-10",facing:123};
+    const near=(a,b)=>assert(Math.abs(a-b)<1e-9,[a,b]);
+    // The survey day starts at 04:00. Friday's clock still describes
+    // the early hours of Saturday, even if the apartment began at midnight.
+    assert(!L.neighbourhood(0,sat).weekend);
+    assert(!L.neighbourhood(239,sat).weekend);
+    assert(L.neighbourhood(240,sat).weekend);
+    assert(L.neighbourhood(1440,sat).weekend);
+    assert.deepEqual(L.neighbourhood(1440,sat),L.neighbourhood(0,sun));
+    for (const src of [L.standard,sat]){
+      const weekend=src===sat;
+      for(let i=0;i<95;i++){
+        const start=240+15*i;
+        const row=Rhythm.predict(start%1440,weekend,null);
+        const target=L.neighbourhood(start+15,src);
+        assert.equal(target.held,false);
+        assert.equal(target.weekend,weekend);
+        near(target.share,1-row.probabilities[0]-row.probabilities.at(-1));
+        const next=L.neighbourhood(start+30,src);
+        if(i<94)near(L.neighbourhood(start+20,src).share,
+          (2*target.share+next.share)/3);
+      }
+      assert(L.neighbourhood(244,src).held);
+      assert(L.neighbourhood(1667,src).held);
+      near(L.neighbourhood(244,src).share,L.neighbourhood(255,src).share);
+      near(L.neighbourhood(1679,src).share,L.neighbourhood(1665,src).share);
+    }
+    assert(L.neighbourhood(1200).share>.5);
+    assert(L.neighbourhood(1590).share<.05);
+    // Exterior meshes and local facade charts never enter chart packing.
+    const room=R.build(), indoor=R.build({outside:false});
+    assert.deepEqual(room.filter(p=>p.layer!==3),indoor);
+    assert.deepEqual(G.layout(room),G.layout(indoor));
+    const panes=room.filter(p=>p.city);
+    const kinds=new Set(panes.map(p=>p.city.kind));
+    for(const k of [1,2,3,5,6,7])assert(kinds.has(k));
+    for (const p of panes) {
+      assert.equal(p.layer,3);
+      assert(p.city.bays>0&&p.city.bays<32);
+      const {vertices}=G.arrays([p]);
+      const rows=new Set(),cols=new Set();
+      for(let i=11;i<vertices.length;i+=13){
+        assert.equal(Math.floor(vertices[i]/32),p.city.kind);
+        cols.add(vertices[i]);
+        rows.add(vertices[i+1]);
+      }
+      near(Math.max(...cols)-Math.min(...cols),p.city.bays);
+      near(Math.max(...rows)-Math.min(...rows),p.city.floors);
+    }
+    for(const key of ['living','bed']){
+      const lens=V.lens(key);
+      const view=C.camera(1230,700,lens);
+      assert(view.eye.every(Number.isFinite)&&view.eye[2]>-5.25&&view.eye[2]<-3.8);
+      assert(view.ray(615,350).direction[2]<-.7);
+    }
+    assert.equal(V.lens(''),null);
+    """)
+
+
 def test_home_sun_settings_round_trip_only_for_valid_nondefault_views():
     run("""
     for(const name of ['player','archive'])require('./hwm_home_'+name);

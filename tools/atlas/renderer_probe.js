@@ -118,7 +118,20 @@ globalThis.checkMotionRenderer = async () => {
     follow: true,
     portrait: { eye: true, pupilMM, azimuth: 0, tilt: 0, zoom: 2.2 },
   });
+  const district = (minute) => ({
+    p: [-0.715, -4.27],
+    yaw: 0.09,
+    pitch: -0.098,
+    zoom: 1.19,
+    lights: 'off',
+    sky: 'clear',
+    minute,
+  });
   const cases = [
+    ['blocks', district(1260)],
+    ['lateBlocks', district(1590)],
+    ['stillBlocks', district(1260)],
+    ['stillLateBlocks', district(1590)],
     ['brightEye', eyes(2.3)],
     ['dimEye', eyes(5.2)],
     ['stillBrightEye', eyes(2.3)],
@@ -168,6 +181,7 @@ globalThis.checkMotionRenderer = async () => {
     firm,
     bright,
     regular,
+    evening,
     saved;
   for (const [name, cfg] of cases) {
     const moving = !name.startsWith('still');
@@ -184,6 +198,19 @@ globalThis.checkMotionRenderer = async () => {
       reference.renderer.info().deferredFrames !== 0
     )
       throw Error('Wrong rendering path at ' + name);
+    if (name === 'blocks' || name === 'stillBlocks') evening = b;
+    if (name === 'lateBlocks' || name === 'stillLateBlocks') {
+      // Both views are well after sunset. The same individual panes should
+      // go dark in the quiet hours without relighting the entire facade.
+      let fading = 0,
+        rising = 0;
+      for (let i = 0; i < b.length; i += 4) {
+        if (evening[i] - b[i] > 38) fading++;
+        if (b[i] - evening[i] > 38) rising++;
+      }
+      if (fading < 0.002 * b.length || fading > 0.08 * b.length || rising > fading / 10)
+        throw Error('Unexpected light change at ' + name + ' ' + [fading, rising, b.length]);
+    }
     if (name === 'brightEye' || name === 'stillBrightEye')
       bright = { pixels: b, uploads: fast.renderer.info().uploads };
     if (name === 'dimEye' || name === 'stillDimEye') {

@@ -7,8 +7,15 @@
   // Depth-only pass for the building and the moving figure.
   const depthVS = `#version 300 es
 layout(location=0) in vec3 aPosition;
+layout(location=3) in vec2 aSurface;
+layout(location=4) in vec2 aTex;
 uniform mat4 uVP;
-void main(){gl_Position=uVP*vec4(aPosition,1.);}
+void main(){
+ gl_Position=uVP*vec4(aPosition,1.);
+ // The distant perforated tree crowns write depth in the shaded
+ // pass. A solid proxy would hide the skyline through the gaps.
+ if(aSurface.x==15. && aTex.x>=192. && aTex.x<224.)gl_Position=vec4(0.,0.,2.,1.);
+}
 `;
   const depthFS = `#version 300 es
 precision highp float;
@@ -116,6 +123,26 @@ flat in int material,layer;
 in vec2 chart;
 in vec3 roomLight;
 `;
+  // The same coverage test is used before writing the deferred buffers
+  // and before forward shading. It is anchored to the branches in metres.
+  const crowns = `
+vec3 leafy(vec3 p, vec3 n){
+ vec3 w=n*n;
+ w/=max(.001,w.x+w.y+w.z);
+ vec3 q=p+.19*n;
+ vec3 low=vec3(textureLod(grain,q.yz*.013,0.).r,textureLod(grain,q.zx*.014,0.).r,
+               textureLod(grain,q.xy*.011,0.).r);
+ vec3 mid=vec3(textureLod(grain,q.yz*.047,0.).r,textureLod(grain,q.zx*.049,0.).r,
+               textureLod(grain,q.xy*.052,0.).r);
+ vec3 high=vec3(textureLod(grain,q.yz*.119,0.).r,textureLod(grain,q.zx*.121,0.).r,
+               textureLod(grain,q.xy*.132,0.).r);
+ return vec3(dot(low,w),dot(mid,w),dot(high,w));
+}
+bool gapInCrown(vec3 p,vec3 n,vec3 field){
+ float angle=abs(dot(normalize(vec3(0.,1.5,-3.48)-p),normalize(n)));
+ return dot(field,vec3(.54,.22,.24))+.336*angle<.622;
+}
+`;
   const capture = (fabric) => `#version 300 es
 #define QUICK
 precision highp float;
@@ -129,11 +156,13 @@ uniform float uMap;
 uniform sampler2D grain,monitor,uRoom;
 ${hash2}
 ${noise}
+${crowns}
 ${pattern}
 float sat(float x){return clamp(x,0.,1.);}
 ${fabric}
 void main(){
 ${cutaway}
+ if(material==15 && chart.x>=192. && chart.x<224. && gapInCrown(P,N,leafy(P,N)))discard;
  worldZ=vec4(P,gl_FragCoord.z);
  normalU=vec4(N,chart.x);
  // Keep fwidth and mip level selection on the original surface, before
@@ -478,7 +507,7 @@ vec2 chart;
 ${surface}
 #endif
 uniform sampler2D baked,monitor,uReflection,uRoom;
-uniform float uMirror,uPupil;
+uniform float uMirror,uPupil,uHomeShare;
 uniform vec3 uWindow; // normal in xz and a signed offset, reflected lens only
 uniform vec3 uEye;
 uniform vec2 uFeet;
@@ -575,6 +604,7 @@ uniform vec4 uUse;
 uniform float uPantry;
 uniform float uReady;
 ${common}
+${crowns}
 ${cloth}
 #ifndef QUICK
 // Three rows of HDR incident light. Octahedral maps have folded gutters:
@@ -771,24 +801,105 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  float tex=noiseAt(uv*564.),broad=noiseAt(uv*89.);
 #endif
  if(m==15){
- vec2 grid=uv/vec2(2.49,2.78);
- float rand=hash(floor(grid));
- float on=step(.62,rand);
- vec2 f=abs(fract(grid)-.5);
- float panel=max(f.x/.413,f.y/.32);
- float pane=(1.-smoothstep(.96,1.04,panel))*step(.43,abs(1.-abs(n.y)));
- float signal=on*(1.-uLight.x);
- vec3 glass=mix(vec3(.294,.376,.449)*(.42+.62*uLight.x)*(.82+.45*rand),vec3(1.,.786,.552),signal);
- float rail=1.-smoothstep(.017,.036,min(abs(f.x-.18),f.x));
- glass=mix(glass,vec3(.609,.621,.654)*(.142+.8*uLight.x),max(rail,step(.238,f.y)));
- float exposure=.76+.32*dot(n,normalize(vec3(-.51,.15,.89)));
- albedo=mix(C*(.174+.81*uLight.x)*exposure,glass,pane);
- float haze=clamp(dist*.00524+.24-P.y*.008,.39,.942);
- if(uWeather>.5){
-   haze=mix(haze,1.,uWeather>1.5?.378:.123);
-   if(uWeather>2.5 && n.y>.75)albedo=vec3(.956,.982,1.)*(.24+.76*uLight.x);
- }
- colour=vec4(mix(albedo,sky(-v),haze)*film(),1.);return;
+   // Windows use the local columns and storeys of each wall. Their
+   // interior reveals shift with the observer. Solid slab faces, trees,
+   // roof equipment and the road share the same atmospheric perspective.
+   int style=int(floor(chart.x/32.));
+   float sunlit=max(0.,dot(n,uBeam))*uLight.y;
+   float night=1.-uLight.x;
+   float dusk=uLight.x*(1.-smoothstep(.09,.45,uBeam.y));
+   float weather=uWeather<.5?1.:uWeather<1.5?.865:uWeather<2.5?.63:.926;
+   float height=smoothstep(-18.,12.,P.y);
+   vec3 skylight=vec3(.701,.804,.91)*(.69+.31*height+.09*n.y);
+   vec3 ambient=mix(vec3(.087,.126,.174),skylight,uLight.x);
+   vec3 direct=mix(vec3(1.,.509,.22),vec3(1.,.924,.802),smoothstep(.05,.62,uBeam.y));
+   vec3 light=ambient*weather+direct*sunlit*.63;
+   light*=.958+.114*dot(n,normalize(vec3(-.58,.277,.93)));
+   albedo=C*light;
+   if(style>=1&&style<=3){
+     bool office=style==2, brick=style==3;
+     vec2 tile=floor(chart), q=fract(chart)-.5;
+     float rand=hash(tile), room=hash(tile+vec2(17.,52.));
+     float floorTint=hash(vec2(float(style),floor(chart.y)));
+     float coverage=clamp(dist/uResolution.y*.331,.008,.182);
+     vec2 halfWindow=office?vec2(.472,.385):brick?vec2(.327,.292):vec2(.423,.349);
+     vec2 rise=vec2(q.x,q.y-.049);
+     vec2 f=abs(rise);
+     float wall=max(f.x-halfWindow.x,f.y-halfWindow.y);
+     float opening=1.-smoothstep(-.016-coverage,.013+coverage,wall);
+     float frame=1.-smoothstep(.007,.022+coverage,abs(wall));
+     // Offset blinds and interior light behind the frame in both axes.
+     vec3 side=vec3(n.z,0.,-n.x);
+     vec2 tilt=vec2(dot(v,side),v.y)/max(.264,dot(n,v));
+     vec2 inside=rise-tilt*(brick?.093:.071);
+     vec2 e=abs(inside)-halfWindow;
+     float inset=1.-smoothstep(-.031-coverage,.012+coverage,max(e.x,e.y));
+     float blind=smoothstep(.411-.676*room*room,.458-.676*room*room,inside.y);
+     // A stable rank for each room. A changing survey-based activity
+     // share varies the brightness, with fewer lights in the offices.
+     float share=office?.046+.343*uHomeShare:.026+.874*uHomeShare;
+     float lit=smoothstep(.0,.079,rand+share-.962)*night;
+     vec3 glow=mix(vec3(1.,.61,.293),vec3(1.,.87,.667),room);
+     if(office)glow=mix(glow,vec3(.77,.94,1.),.56);
+     float mullion=1.-smoothstep(.002,.014+coverage,abs(q.x));
+     float middle=1.-smoothstep(.006,.016+coverage,abs(q.y+.106));
+     float hardware=office?.65*middle:max(.792*mullion,.437*middle);
+     float aa=1.-smoothstep(.046,.151,coverage);
+     float curtain=smoothstep(.071,.277,abs(inside.x)+.32*(room-.54));
+     vec3 ray=reflect(-v,n);
+     vec3 reflected=sky(ray)*vec3(.493,.627,.748);
+     float opposite=smoothstep(-.21,.269,ray.y+.1*(floorTint-.5));
+     vec3 pane=mix(vec3(.038,.094,.153),reflected,.369+.485*opposite);
+     pane*=.676+.322*rand+.172*floorTint;
+     pane=mix(pane,vec3(.62,.598,.536)*light,.48*blind+.234*curtain);
+     pane=mix(pane,glow*(.726+.387*room),lit*(.948-.362*blind-.382*curtain));
+     pane*=.494+.506*inset;
+     pane*=1.-.217*smoothstep(.194,.331,q.y);
+     pane=mix(pane,(office?vec3(.28,.364,.41):vec3(.603,.622,.611))*light,.85*aa*hardware);
+     albedo*=.939+.077*floorTint;
+     // Dark soffits and a thin sunward reveal cast onto each storey.
+     float soffit=smoothstep(.243,.508,q.y);
+     float shade=office?.104:brick?.155:.385;
+     albedo*=1.-shade*soffit;
+     if(!brick)pane*=1.-.206*soffit;
+     float sill=1.-smoothstep(.015,.042+coverage,abs(q.y+halfWindow.y-.022));
+     albedo*=1.-.169*sill;
+     if(office)albedo*=.613;
+     if(brick){
+       float lintel=1.-smoothstep(.017,.044+coverage,abs(q.y-.381));
+       albedo+=.127*light*lintel;
+     }
+     float shadeEdge=smoothstep(.012,.016,abs(inside.y+.226));
+     if(!office&&room>.671)pane=mix(pane,.641*light,.23*(1.-shadeEdge));
+     albedo=mix(albedo,pane,opening);
+     albedo=mix(albedo,vec3(.38,.41,.414)*light,.616*frame*aa);
+     float fringe=exp(-8.*max(.0,wall));
+     albedo+=glow*lit*fringe*(1.-opening)*.062;
+   }else if(style==6){
+     // Foliage clumps turn from deep blue green to yellow in the sun.
+     vec3 tint=leafy(P,N);
+#ifndef DEFERRED
+     if(gapInCrown(P,N,tint))discard;
+#endif
+     float shade=dot(tint,vec3(.57,.33,.1));
+     float crown=smoothstep(-.42,.98,n.y+1.36*(shade-.5));
+     albedo*=.338+.777*crown+.54*(tint.y-.5)+.681*(tint.z-.5)+.457*(tint.x-.5);
+     albedo+=vec3(.236,.176,.043)*(.26+.74*crown)*uLight.y*max(.03,n.y+.18);
+     albedo+=vec3(.084,.123,.041)*uLight.x*smoothstep(.17,.93,shade);
+     if(uWeather>2.5) albedo=mix(albedo,vec3(.96,.977,1.)*light,crown*.82);
+   }else if(style==5){
+     float road=1.-smoothstep(2.8,3.11,abs(P.z+23.24));
+     float marking=step(.79,fract(P.x*.219))*exp(-10.*abs(P.z+23.24));
+     albedo=mix(albedo,light*(vec3(.206,.219,.23)+vec3(.784,.65,.36)*marking),road);
+     vec2 lamp=vec2((fract(P.x/11.38+.5)-.5)*11.38,P.z+22.04);
+     albedo+=night*.361*exp(-dot(lamp,lamp)*.103)*vec3(1.,.558,.249);
+   }else if(style==7) albedo+=C*night;
+   if(uWeather>2.5&&n.y>.65&&style!=6) albedo=vec3(.951,.979,1.)*(.216+.784*uLight.x);
+   float density=uWeather>2.5?.0182:uWeather>1.5?.0161:uWeather>.5?.009:.0064;
+   float haze=clamp(1.-exp(-dist*density*(1.19-.44*height)),.015,.937);
+   vec3 mist=mix(sky(-v),vec3(.68,.808,.872)*(.181+.85*uLight.x),.546);
+   mist+=vec3(.164,.044,-.086)*dusk;
+   colour=vec4(mix(albedo,mist,haze)*film(),1.);return;
  }
  if(layer==3)l=vec3(.38,.46*max(dot(n,normalize(vec3(-.5,.66,-1.))),0.),.025);
  if(layer==4){
@@ -1188,7 +1299,15 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
       spec=.027+.026*fade*(.76*density+.49*silk);
       l.r+=.018;
     }
- }else if(m==14){albedo*=.836+tex*.231+broad*.144;}
+ }else if(m==14){
+   albedo*=.836+tex*.231+broad*.144;
+   if(layer==3){
+     float rib=abs(chart.x-.5);
+     float minor=rib-.46*chart.y+.039*chart.y*chart.y;
+     float vein=(1.-smoothstep(.0,.064,rib))+.63*(1.-smoothstep(.0,.131,abs(fract(7.*minor)-.5)));
+     albedo*=.706+.286*chart.y+.063*vein+.217*max(.0,1.-rib*2.);
+   }
+ }
  else {albedo*=.969+.031*tex+.028*broad;}
 #endif
  vec3 reflection=reflect(-v,n);

@@ -44,9 +44,12 @@ def test_home_renderer_matches_forward_and_restores_still():
     assert {"firm", "foam", "stillFoam"} <= results.keys()
     assert {"faster", "stillFaster"} <= results.keys()
     assert {"brightEye", "dimEye", "stillBrightEye", "stillDimEye"} <= results.keys()
-    assert len(results) >= 33
+    assert {"blocks", "lateBlocks", "stillBlocks", "stillLateBlocks"} <= results.keys()
+    assert len(results) >= 37
     for name in (
         "still",
+        "stillBlocks",
+        "stillLateBlocks",
         "stillMeal",
         "stillBrightEye",
         "stillDimEye",

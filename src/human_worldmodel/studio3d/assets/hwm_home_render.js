@@ -804,7 +804,9 @@
       const fabric = scene.fabric ?? 'cotton';
       const wet = scene.shown && S.HomeGarment?.pattern(scene.shown, fabric);
       const waterScale = scene.portrait?.waterMap ? S.HomeGarment.fabrics[fabric].cap / 250 : 0;
-      const sunlight = S.HomeSun.position(scene.sunMinute ?? minute, scene.sun);
+      const sunTime = scene.sunMinute ?? minute;
+      const sunlight = S.HomeSun.position(sunTime, scene.sun);
+      const { share } = S.HomeSun.neighbourhood(sunTime, scene.sun);
       const day = S.HomeSun.daylight(sunlight.ray, lights, scene.sky ?? 'clear');
       const pupil = S.HomePupil.reading(scene, light.grid, volume, day);
       const ray = building ? sunlight.ray : reference;
@@ -856,6 +858,7 @@
         glossReady,
         minute,
         sunKey,
+        share,
         climate,
         wet,
         waterScale,
@@ -1020,6 +1023,7 @@
           gl.uniform3fv(u.uLight, day);
           gl.uniform3fv(u.uBeam, ray);
           gl.uniform1f(u.uWeather, sky);
+          if (u.uHomeShare) gl.uniform1f(u.uHomeShare, share);
           gl.uniform1f(u.uMap, plan ? 1 : 0);
           gl.uniform2f(u.uResolution, x, y);
           gl.uniform1i(u.grain, 0);

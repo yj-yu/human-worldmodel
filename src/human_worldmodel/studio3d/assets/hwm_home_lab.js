@@ -1892,6 +1892,7 @@
             minute: shown.start + shown.at,
             sun: sunDraft?.sun ?? sun,
             sunMinute: sunDraft?.sunMinute,
+            outlook: sunDraft?.outlook,
             lightDrag: sunDraft?.dragging,
             previewSun: !!sunDraft && $('sun-panel')?.open,
             temperature: shown.temperature,

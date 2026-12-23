@@ -124,6 +124,7 @@
  <canvas id="hm-surface" tabindex="0" aria-label="${help}"></canvas>
  <div id="hm-shelves" role="group" aria-label="${t('냉장고 선반', 'Fridge shelves')}" hidden>${shelfButtons(t)}</div>
  <div id="hm-markers"></div>
+ <div id="hm-sun-inset" aria-hidden="true" class="hm-glass"></div>
  <div id="hm-hint" aria-hidden="true" class="hm-glass" hidden></div>
  <div class="hm-top">
  <div class="hm-timebox">${btn('time', t('시간과 환경', 'Time and climate'), `<i>${icon('clock', 19)}</i><strong id="hm-clock"></strong><span id="hm-room"></span><small id="hm-deg"></small>`, 'hm-glass hm-time')}

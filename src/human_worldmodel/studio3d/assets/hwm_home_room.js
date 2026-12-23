@@ -164,6 +164,205 @@
       pendant(-2.51, -1.36, 1.7, 0.34);
       pendant(3.58, -1.02, 2.17, 0.238);
     }
+    // Exterior geometry uses local window bays and floor counts. Keep it
+    // entirely on layer 3, outside the apartment light bake and hit tests.
+    function neighbourhood() {
+      const street = -17.65,
+        slab = 2.97,
+        chalk = 0xd4cec1,
+        graphite = 0x535e65;
+      const stone = [0xe3dac8, 0xc8c7bd, 0xaab2b1, 0xcac2b6, 0xbeb6a8];
+      const masonry = [0xab7055, 0xb58267, 0x965a48, 0xc09b82];
+      const glass = [0x7193a4, 0x567b8e, 0x8a9da3, 0x65879a];
+      const leaf = [0x435e3e, 0x516c39, 0x707e3d, 0x35594a, 0x5c783d];
+      const box = (x, y, z, w, h, d, c) => B(x, y, z, w, h, d, c, T.city);
+      const skin = (kind, bays = 1, floors = 1, side = false, seed = 0) => ({
+        kind,
+        bays,
+        floors,
+        side,
+        seed,
+      });
+      function facade(w, d, kind, floors, seed) {
+        // A box has two sides per axis. Side walls run up its U axis.
+        const faces = mesh.patches.slice(-6);
+        const bays = Math.max(2, Math.round(w / (kind === 2 ? 1.64 : kind === 3 ? 2.47 : 3.17)));
+        for (const k of [0, 1, 4, 5]) {
+          const side = k < 2;
+          if (side && kind !== 2 && seed % 3 === 1) continue;
+          const columns = side ? Math.max(2, Math.round(d / 3.21)) : bays;
+          faces[k].city = skin(kind, columns, floors, side, (seed * 3 + k) % 29);
+        }
+      }
+      // A staggered neighbourhood, with low garden blocks close to the
+      // balcony and a broken skyline that leaves the wooded ridge visible.
+      function building(x, z, width, depth, floors, kind, turn, near, id) {
+        const h = floors * slab,
+          top = street + h,
+          front = 0.5 * depth;
+        const tint = pick(kind === 3 ? masonry : kind === 2 ? glass : stone);
+        const edge = kind === 3 ? graphite : chalk;
+        group(x, street, z, turn, () => {
+          box(0, h / 2, 0, width, h, depth, tint);
+          facade(width, depth, kind, floors, id);
+          box(0, h + 0.15, 0, width + 0.33, 0.33, depth + 0.34, edge);
+          box(
+            -width * 0.186,
+            h + 1.315,
+            -0.41,
+            width * 0.37,
+            2.29,
+            depth * 0.39,
+            kind === 2 ? graphite : 0xa7aaa6,
+          );
+          if (!near) return;
+          // Stair core and alternating bays. The slabs and return walls
+          // project towards the observer, including in oblique views.
+          const corner = width * 0.369,
+            tower = kind === 2 ? graphite : 0xb4b4ad;
+          if (kind !== 3) {
+            box(corner, h * 0.5 + 0.68, front - 0.09, width * 0.12, h + 1.37, 1.06, tower);
+            box(corner, h * 0.502, front + 0.461, width * 0.043, h * 0.978, 0.052, 0x425762);
+          }
+          if (kind === 1) {
+            const span = width * 0.624,
+              at = -width * 0.108;
+            for (const s of [-1, 1]) box(at + (s * span) / 2, h * 0.5, front + 0.476, 0.201, h, 1.06, edge);
+            for (let i = 1; i < floors; i++) {
+              const y = slab * i;
+              box(at, y, front + 0.563, span + 0.306, 0.217, 1.16, edge);
+              box(at, y + 0.72, front + 1.03, span, 1.09, 0.08, 0x6e858c);
+              box(at, y + 1.296, front + 1.03, span + 0.18, 0.069, 0.13, graphite);
+            }
+            for (const s of [-1, 1])
+              box(at + s * span * 0.167, h * 0.5, front + 1.092, 0.092, h, 0.109, edge);
+          } else if (kind === 2) {
+            for (let i = -3; i <= 3; i++) box(i * width * 0.14, h * 0.5, front, 0.104, h, 0.57, 0x9aa9a8);
+          } else {
+            for (let i = 2; i < floors; i += 2)
+              box(0, slab * i, front + 0.09, width + 0.14, 0.14, 0.27, 0xd6c7b9);
+          }
+          // Rooftop service enclosure, vent slots, power cabinet and mast.
+          box(-width * 0.186, h + 2.49, -0.41, width * 0.39, 0.18, depth * 0.41, edge);
+          for (let j = 0; j < 3; j++)
+            box(
+              -width * 0.179,
+              h + 1.18 + 0.28 * j,
+              depth * 0.195 - 0.384,
+              width * 0.179,
+              0.132,
+              0.09,
+              graphite,
+            );
+          const tx = width * 0.198;
+          box(tx, h + 0.89, -0.78, 2.43, 1.28, 1.94, 0x8f9b99);
+          box(tx, h + 1.57, -0.78, 2.54, 0.13, 2.02, 0x637075);
+          if (id % 3 !== 0) {
+            const y = h + 3.76;
+            box(-width * 0.27, y, -0.78, 0.087, 3.11, 0.087, graphite);
+            box(-width * 0.27, y + 0.7, -0.78, 1.34, 0.061, 0.052, graphite);
+            box(-width * 0.27, y + 1.21, -0.78, 0.81, 0.056, 0.064, graphite);
+          }
+          if (top < 1) {
+            for (const side of [-1, 1]) {
+              group(
+                side * width * 0.225,
+                h + 0.82,
+                depth * 0.348,
+                0,
+                () => {
+                  box(0, 0, 0, width * 0.377, 0.13, 2.15, 0x385563);
+                  for (let j = -2; j <= 2; j++) box(width * 0.088 * j, 0.073, 0, 0.056, 0.05, 2.15, 0xa6b6b4);
+                },
+                0,
+                0.356,
+              );
+            }
+          }
+        });
+      }
+      let serial = 0;
+      for (const [row, z, step, lo, span] of [
+        [0, -34, 23, 5, 4],
+        [1, -56, 24, 6, 4],
+        [2, -81, 22, 5, 5],
+        [3, -116, 25, 6, 6],
+        [4, -151, 24, 7, 7],
+      ]) {
+        const count = 3 + row;
+        for (let i = -count; i <= count; i++) {
+          const x = (i + (row % 2 ? 0.41 : -0.21)) * step + R() * 2.18;
+          if (row > 1 && R() < 0.19) continue;
+          let floors = lo + Math.floor(R() * span);
+          if (!row) floors = [8, 6, 7, 5, 7, 6, 8][i + count];
+          if (row === 1 && i === 0) floors = 6;
+          const kind = row === 0 ? (i === 0 ? 3 : 1) : row === 1 ? pick([1, 1, 2, 3]) : pick([1, 2, 2, 3, 1]);
+          building(
+            x,
+            z + R() * 3.17,
+            step * (0.59 + 0.192 * R()),
+            9.4 + R() * 2.17,
+            floors,
+            kind,
+            (R() - 0.51) * 0.368,
+            row < 2,
+            ++serial,
+          );
+        }
+      }
+      // Lower terraces and a street seen through the balustrade.
+      box(0, street - 0.58, 0, 398, 1.13, 398, 0x807c75);
+      mesh.patches.at(-3).city = skin(5);
+      box(0, -14.88, -14.77, 142, 5.52, 9.48, 0x8c8c79);
+      box(0, -12.11, -14.77, 142, 0.12, 9.31, 0x707942);
+      // Branch groups grow in different directions. Leave irregular
+      // gaps between crowns and between the individual sprays of leaves.
+      for (let j = 0; j < 23; j++) {
+        const x = -65 + j * 5.88,
+          z = -12.46 - R() * 5.03,
+          tall = 9.74 + R() * 2.817,
+          base = -12.081;
+        const bark = 0x5e483b;
+        const tip = [x, base + tall - 0.73, z];
+        rod([x, base, z], tip, 0.227, bark, T.city, 6, 0.067, false);
+        const crown = pick(leaf);
+        for (let l = 0; l < 13; l++) {
+          const a = l * 2.39 + 0.77 * R(),
+            r = l ? 0.52 + 1.97 * R() : 0;
+          const h = base + tall - 0.816 * r + 1.33 * (R() - 0.49);
+          const w = 0.991 + 0.724 * R();
+          const X = x + r * Math.sin(a),
+            Z = z + r * Math.cos(a);
+          if (l) {
+            const fork = [x, h - 2.47 - R() * 0.45, z];
+            rod(fork, [X, h, Z], 0.087, bark, T.city, 4, 0.031, false);
+          }
+          const scaleY = 0.729 + 0.468 * R();
+          const phase = a + 4.86 * j;
+          // Ripples in the radius break up the silhouette at each fork.
+          patch(7, 4, 1, 1, l % 3 === 1 ? pick(leaf) : crown, T.city, (u, v) => {
+            const t = 2 * pi * u,
+              phi = (v - 0.5) * pi;
+            const N = [Math.cos(t) * Math.cos(phi), Math.sin(phi), Math.sin(t) * Math.cos(phi)];
+            const r =
+              w *
+              (1 +
+                0.182 * Math.cos(3 * t + phi + phase) * Math.cos(phi) +
+                0.097 * Math.sin(6 * phi + 2 * phase));
+            return [[X + r * N[0], h + r * scaleY * N[1], Z + r * N[2]], N];
+          });
+          mesh.patches.at(-1).city = skin(6);
+        }
+      }
+      // Warm pools on the lower road, far below the moving figure.
+      for (let j = -5; j <= 5; j++) {
+        const x = j * 11.38;
+        box(x, street + 2.85, -20.56, 0.116, 5.7, 0.116, graphite);
+        box(x, street + 5.72, -21.31, 0.163, 0.147, 1.53, graphite);
+        box(x, street + 5.58, -22.04, 0.427, 0.13, 0.75, 0xffd487);
+        for (const p of mesh.patches.slice(-6)) p.city = skin(7);
+      }
+    }
     function balcony() {
       part(3, () => {
         B(0.12, -0.11, -4.59, 9.88, 0.15, 1.72, 0xb0a390, T.tile);
@@ -171,10 +370,42 @@
         for (let i = 0; i < 60; i++) B(-4.73 + i * 0.165, 0.623, -5.35, 0.019, 0.925, 0.026, iron, T.metal);
         B(0.12, 1.094, -5.35, 9.87, 0.047, 0.067, iron, T.metal);
         for (const x of [-4.16, -3.23, 0.96, 3.67]) {
-          B(x, 0.23, -5.0, 0.78, 0.44, 0.35, 0xae8d73);
+          const body = x < 0 ? 0xa76448 : 0x797364;
+          // Fired clay trough with a raised lip, dark soil and a drip tray.
+          B(x, 0.184, -5, 0.724, 0.374, 0.327, body, T.stone, 0.018, 1);
+          B(x, 0.031, -5, 0.773, 0.045, 0.371, 0x6a483b, T.stone, 0.01, 1);
+          B(x, 0.352, -5, 0.758, 0.047, 0.347, 0x653a2d);
+          B(x, 0.395, -5, 0.788, 0.067, 0.37, body, T.stone, 0.018, 1);
+          B(x, 0.432, -5, 0.731, 0.012, 0.313, 0x4d3725, T.stone);
+          for (const side of [-1, 1]) {
+            B(x, 0.439, -5 + side * 0.173, 0.784, 0.026, 0.031, body, T.stone, 0.007, 1);
+            B(x + side * 0.376, 0.439, -5, 0.03, 0.026, 0.33, body, T.stone, 0.007, 1);
+            B(x + side * 0.243, 0.206, -4.834, 0.019, 0.295, 0.012, 0x684033);
+          }
+          for (let n = 0; n < 7; n++) {
+            const y = 0.582 + 0.07 * Math.cos(3.78 * n + x);
+            const X = x + 0.283 * Math.sin(n * 2.49),
+              Z = -4.89 + 0.061 * Math.cos(5.71 * n);
+            rod([x, 0.411, -5], [X, y, Z], 0.002, 0x496439, 0, 4, 0.001, false);
+            for (let k = 0; k < 5; k++) {
+              const a = (k * 2 * pi) / 5;
+              E(
+                X + 0.019 * Math.cos(a),
+                y + 0.016 * Math.sin(a),
+                Z + 0.011,
+                0.017,
+                0.015,
+                0.009,
+                n % 3 === 1 ? 0xe79d54 : 0xc94430,
+                0,
+                5,
+              );
+            }
+            E(X, y, Z + 0.021, 0.012, 0.012, 0.007, 0xfbc661, 0, 5);
+          }
           for (let i = 0; i < 11; i++) {
             const z = -5.02 + R() * 0.13,
-              X = x + R() * 0.74 - 0.37,
+              X = x + R() * 0.696 - 0.348,
               y = 0.48 + R() * 0.44;
             rod([x, 0.392, -5], [X, y, z], 0.004, 0x634932, 0, 4, 0.002, false);
             for (let j = 0; j < 13; j++) {
@@ -184,7 +415,7 @@
                 c = Math.cos(a),
                 h = y - (j / 13) * 0.2;
               const col = pick([0x809457, 0x758a53, 0x567446, 0x739153, 0x375b37]);
-              patch(2, 3, r, r * 1.8, col, T.leaf, (u, v) => {
+              patch(2, 4, r, r * 1.8, col, T.leaf, (u, v) => {
                 const b = (u - 0.5) * r * (0.01 + Math.sin(pi * v)),
                   l = v * r * 1.32;
                 return [
@@ -193,26 +424,14 @@
                     h + r * (0.5 * v + 0.3 * Math.sin(pi * v)) - Math.abs(b) * 0.3,
                     z + l * d + b * c,
                   ],
-                  S.HomeMesh.unit([c * (2 * v - 0.8), 1, d * (2 * v - 0.8)]),
+                  S.HomeMesh.unit([c * (2 * v - 0.8) - d * (u - 0.5), 1, d * (2 * v - 0.8) + c * (u - 0.5)]),
                 ];
               });
+              mesh.patches.at(-1).city = { kind: 0, bays: 1, floors: 1, seed: 0 };
             }
           }
         }
-        // Rooftop parapets, differently aligned streets and recesses. Stagger
-        // every block to leave sky and the distant wooded ridge in view.
-        for (let i = 0; i < 139; i++) {
-          const x = R() * 274 - 137,
-            z = -42 - R() * 112,
-            top = R() * 25 - 16 + Math.abs(x) * 0.032;
-          const w = R() * 11 + 8,
-            h = top + 34;
-          group(x, 0, z, (R() - 0.58) * 0.68, () => {
-            B(0, -34 + h / 2, 0, w, h, 8, pick([0xc7cacd, 0xd4d2ca, 0xc1c6cc, 0xb4b8be, 0xddded6]), T.city);
-            B(0, top + 0.19, 0, w + 0.2, 0.38, 8.14, 0xe7e7e4, T.city);
-            B(-0.5, top + 1.09, 0, w * 0.36, 2.17, 3, 0xb1b7b4, T.city);
-          });
-        }
+        neighbourhood();
       });
     }
     hutch();

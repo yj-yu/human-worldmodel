@@ -8,6 +8,7 @@ MODULES = [
     "map",
     "day",
     "sun",
+    "rhythm",
     "pupil",
     "mesh",
     "room",
@@ -61,6 +62,7 @@ def room_page(browser, width, height):
     for n in [
         "math",
         "food_data",
+        "time_use_data",
         "foods",
         "dynamics",
         "session",

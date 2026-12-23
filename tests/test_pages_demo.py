@@ -12917,7 +12917,7 @@ def test_home_sun_preview_keeps_the_recorded_minute_and_restores_solar_settings(
 
     def sunlight():
         press("time")
-        page.click("#hm-sun-panel summary")
+        page.click("#hm-sun-panel > summary")
         page.wait_for_selector("#hm-sun-panel[open]")
 
     def set_number(k, n):
@@ -12933,6 +12933,15 @@ def test_home_sun_preview_keeps_the_recorded_minute_and_restores_solar_settings(
 
     sunlight()
     baseline = file()
+    assert page.locator("#hm-outlook").is_hidden()
+    bars = page.get_attribute("#hm-neighbourhood", "d")
+    assert bars.count("M") == 96
+    for minute, share in ((1200, 0.608), (150, 0.022), (240, 0.036)):
+        set_number("sun-time", minute)
+        check(minute)
+        rate = float(page.get_attribute("#hm-home-rate", "data-share"))
+        assert abs(rate - share) < 0.001
+    assert file() == baseline
     set_number("sun-time", 720)
     check(720)
     assert "67.7" in page.inner_text("#hm-sun-info")

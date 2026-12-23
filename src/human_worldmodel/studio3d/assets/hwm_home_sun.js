@@ -70,6 +70,35 @@
     const automatic = 0.122 + 0.878 * (1 - day) + (sky === 'rain' ? 0.181 : clear ? 0 : 0.066) * day;
     return [day, clear ? sun : 0, lights === 'on' ? 1 : lights === 'off' ? 0.015 : automatic];
   }
+  // ATUS clock tables predict a target 15 minutes AFTER their origin.
+  // Sum the five primary activities that explicitly require home or yard.
+  // The table has no 04:00 target. Hold the nearest boundary value for
+  // the graphic and never interpolate across two survey days.
+  let activityTable;
+  function neighbourhood(minute, { date } = standard) {
+    const offset = minute - 240;
+    const day = Math.floor(offset / 1440);
+    const weekday = new Date(Date.parse(date) + day * 86400000).getUTCDay();
+    const weekend = weekday === 6 || weekday === 0;
+    const rhythm = root.HWMStudio.HomeRhythm;
+    if (!activityTable) {
+      const home = ['eat', 'household', 'work', 'leisure', 'exercise'].map((k) => rhythm.names.indexOf(k));
+      activityTable = [false, true].map((off) =>
+        Array.from({ length: 95 }, (_, i) => {
+          const origin = (240 + 15 * i) % 1440;
+          const p = rhythm.predict(origin, off, null).probabilities;
+          return home.reduce((s, k) => s + p[k], 0);
+        }),
+      );
+    }
+    const at = (offset - day * 1440) / 15 - 1;
+    const i = Math.min(94, Math.max(0, at));
+    const lo = Math.floor(i),
+      hi = Math.ceil(i);
+    const rate = activityTable[+weekend];
+    const share = rate[lo] + (i - lo) * (rate[hi] - rate[lo]);
+    return { share, weekend, held: i !== at };
+  }
   // Six directional sky slabs, six fixture slabs, one common sun mask.
   // Decode once for the eye probe and the renderer's RGB8 texture upload.
   const volumes = new WeakMap();
@@ -95,6 +124,7 @@
     valid,
     position,
     daylight,
+    neighbourhood,
     same: (a, b) => a.date === b.date && a.facing === b.facing,
   });
 })(globalThis);

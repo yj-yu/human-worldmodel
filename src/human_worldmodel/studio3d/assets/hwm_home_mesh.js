@@ -410,6 +410,7 @@
       ribbed,
       region,
       faceChart,
+      city,
       weft,
     } of patches) {
       const [x, y, w, h, flip] = uv || [0, 0, 1, 1, false];
@@ -426,7 +427,13 @@
           vertices[p + 10] = layer;
           // The character has no baked room light. Use those attributes
           // for shader coordinates on the moving surfaces.
-          if (layer === 4 && faceChart) {
+          if (layer === 3 && city) {
+            // Full floors and windows in the facade's local frame. City
+            // styles occupy disjoint spans of at most 31 columns.
+            const { kind, bays, floors, side, seed } = city;
+            vertices[p + 11] = 32 * kind + bays * (side ? j / ny : i / nx);
+            vertices[p + 12] = 32 * seed + floors * (side ? i / nx : j / ny);
+          } else if (layer === 4 && faceChart) {
             // The source face coordinates are still in the local head frame.
             vertices[p + 11] = 1000 * faceChart[q];
             vertices[p + 12] = 1000 * faceChart[q + 1];

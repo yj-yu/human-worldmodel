@@ -51604,6 +51604,90 @@ html[lang='ko'] .inspect-actions button {
   text-align: center;
   font-size: 12px;
 }
+#hm-root:has(#hm-sun-panel[open])
+  :is(.hm-top, .hm-readout, .hm-bottom, .hm-mini, #hm-markers, #hm-hint, #hm-near, #hm-pad, #hm-shirt-start, #hm-eye-start),
+#hwm-world .hm-dialog:has(#hm-sun-panel[open]) .w-dialog-head {
+  display: none;
+}
+#hm-root #hm-sun-inset {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  padding: 8px 13px;
+  border-radius: 999px;
+  color: #ffdea2;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+#hm-root:has(#hm-sun-panel[open]) #hm-sun-inset {
+  display: block;
+}
+/* The survey series and solar arc share one wall clock. */
+#hm-root .hm-sun .hm-home-share {
+  display: flex;
+  gap: 3px 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #8ce5dd;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+#hm-root .hm-home-share b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#hm-root #hm-night-source summary {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--hm-quiet);
+  padding: 7px 0 0;
+}
+#hm-root #hm-night-source summary::marker {
+  color: #67dace;
+}
+#hm-root #hm-night-source p {
+  margin: 6px 0 0;
+  color: var(--hm-quiet);
+  font-size: 12px;
+  line-height: 1.56;
+}
+#hm-root #hm-sheet label.hm-night-lens {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+#hm-root #hm-sheet #hm-outlook {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 70%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 6px;
+  font: inherit;
+  color: var(--hm-ink);
+  background: #1b3441;
+  border: 1px solid var(--hm-line);
+  border-radius: 8px;
+}
+#hm-root[data-flat='true'] #hm-sheet label.hm-night-lens {
+  display: none;
+}
+#hm-root #hm-sun-panel #hm-night-source {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
 @media (max-width: 700px) {
   #hm-root:has(#hm-sun-panel[open]) {
     --hm-sun-height: min(56%, 407px);
@@ -51635,7 +51719,7 @@ html[lang='ko'] .inspect-actions button {
     padding: 8px;
   }
   #hm-root .hm-sun svg {
-    max-height: 68px;
+    max-height: 77px;
   }
 }
 @media (max-width: 700px) and (min-aspect-ratio: 6/5) and (min-width: 540px) {
