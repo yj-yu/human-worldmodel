@@ -163,6 +163,7 @@ const names = Object.keys(M.stations);
 const routes = [
   ...names.flatMap((to) => [null, ...names].filter((from) => from !== to).map((from) => [from, to])),
   ['fridge', 'table', Tray.approach],
+  ['hob', 'table', Tray.approach],
 ];
 for (const fps of [25, 60, 120])
   for (const phase of [0, Math.PI])

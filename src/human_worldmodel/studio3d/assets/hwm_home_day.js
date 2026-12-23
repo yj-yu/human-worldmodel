@@ -247,7 +247,11 @@
       const expected = D.makeEvent(kind, day.at, resume(day, input.resumeAt, dt));
       check(JSON.stringify(expected) === JSON.stringify(action), 'homeLeftover');
     }
-    return record(day, id, dt, action, point.slice(), input.resumeAt);
+    const appliance = kind === 'cook' || input.fromPot !== undefined;
+    const logged = appliance ? S.HomeHob.visit(day, input, action) : action;
+    const next = record(day, id, dt, action, point.slice(), input.resumeAt);
+    if (appliance) next.log.at(-1).action = logged;
+    return next;
   }
   function rest(day, minutes) {
     check(minutes <= 240, 'duration');
@@ -399,7 +403,11 @@
     if (!action) return use(day, place, id, { kind: 'rest', duration: minutes });
     const intake = ['meal', 'water', 'coffee'].includes(action.kind);
     const input = intake ? D.serve(action, minutes) : { ...action, duration: minutes };
-    return use(day, place, id, { ...input, resumeAt: row.resumeAt });
+    return use(day, place, id, {
+      ...input,
+      ...(action.fromPot ? { fromPot: true } : {}),
+      resumeAt: row.resumeAt,
+    });
   }
   function value(day, key, t = day.at) {
     if (key === 'roomCO2') return S.HomeAir.concentration(day, t);

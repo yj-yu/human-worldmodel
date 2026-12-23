@@ -53011,3 +53011,121 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #hm-root[data-quick] :is(.hm-glass, #hm-feedback, #hm-guide, #hm-markers button) {
   backdrop-filter: none;
 }
+
+/* Electric hob · heat trace and the reserved bowl */
+#hm-root .hm-hob-controls {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 15px;
+  margin: -4px 0 5px;
+}
+#hm-root #hm-sheet #hm-hob-level {
+  width: 100%;
+  max-width: none;
+  border: 0;
+  padding: 0;
+  height: 32px;
+  background: transparent;
+  accent-color: #ffc180;
+  cursor: pointer;
+}
+#hm-root #hm-sheet #hm-hob-level::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 5px;
+  background: linear-gradient(to right, #febf7b var(--fill), #334a55 var(--fill));
+}
+#hm-hob-level::-webkit-slider-thumb {
+  margin-top: -5px;
+}
+#hm-root .hm-hob-state,
+#hm-root .hm-kettle {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 1.55;
+  background: #152932;
+  border: 1px solid #81c7cc32;
+  color: var(--hm-quiet);
+  border-radius: 13px;
+  padding: 11px 13px;
+  margin: 7px 0 12px;
+}
+#hm-root .hm-hob-state strong,
+#hm-root .hm-hob-head b {
+  color: var(--hm-ink);
+  font-size: 14px;
+}
+#hm-root .hm-hob-state small {
+  display: block;
+  margin-top: 5px;
+}
+#hm-root .hm-hob-head,
+#hm-root .hm-hob-set,
+#hm-root .hm-hob-alt {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 9px;
+}
+#hm-root .hm-hob-head strong {
+  color: #ffcd90;
+  font-size: 15px;
+}
+#hm-root .hm-kettle svg {
+  display: block;
+  margin: 5px 0;
+  width: 100%;
+  max-height: 119px;
+}
+#hm-root .hm-hob-set {
+  color: #ffcd90;
+}
+#hm-root .hm-hob-alt {
+  color: #91e0d6;
+}
+#hm-root .hm-hob-set b::before,
+#hm-root .hm-hob-alt b::before {
+  display: inline-block;
+  content: '';
+  width: 15px;
+  margin: 0 6px 3px 0;
+  border-bottom: 2px solid;
+}
+#hm-root .hm-hob-alt b::before {
+  border-bottom-style: dashed;
+}
+#hm-root .hm-hob-foot {
+  color: var(--hm-ink);
+  border-top: 1px solid var(--hm-line);
+  margin: 7px 0;
+  padding-top: 7px;
+}
+#hm-root .hm-kettle summary {
+  cursor: pointer;
+  color: var(--hm-accent);
+  padding-block: 3px;
+}
+#hm-root #hm-use #hm-hob-actions {
+  position: sticky;
+  bottom: 0;
+  background: #0e1a22;
+  box-shadow: 0 8px 6px 6px #0e1a22;
+}
+#hm-root #hm-use #hm-hob-actions.hm-single {
+  grid-template-columns: 1fr;
+}
+#hm-root #hm-use #hm-hob-actions.hm-single button[type='submit'] {
+  background: var(--hm-accent);
+  color: #0c2829;
+}
+@media (min-height: 760px) {
+  #hm-root #hm-use[data-kind='cook'] #hm-compare {
+    margin: 6px 0 4px;
+  }
+  #hm-root #hm-use[data-kind='cook'] #hm-compare > summary,
+  #hm-root .hm-kettle summary {
+    min-height: 30px;
+    padding-block: 5px;
+  }
+}

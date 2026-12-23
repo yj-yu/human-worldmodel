@@ -15,6 +15,7 @@
     asleep: 'pressure',
     wash: 'energy',
     dishes: 'energy',
+    cook: 'energy',
     stress: 'hr',
     void: 'bladder',
   };
@@ -56,7 +57,13 @@
       if (d.at >= end) break;
       if (input.kind === 'window') d = H.vent(d, input.opening);
       else if (i === skip || input.kind === 'rest') d = H.wait(d, Math.min(end - d.at, minutes));
-      else d = H.use(d, S.HomeMap.stations[id][0], id, input);
+      else
+        d = H.use(
+          d,
+          S.HomeMap.stations[id][0],
+          id,
+          input.fromPot ? S.HomeHob.compareInput(queue, i, skip) : input,
+        );
     }
     // Continue with quiet rest in the same room. Retain exposure even
     // after the last action and never step into a second simulated day.
@@ -427,7 +434,7 @@
       const delay =
         result.kind === 'void'
           ? 0
-          : ['wash', 'dishes'].includes(result.kind)
+          : ['wash', 'dishes', 'cook'].includes(result.kind)
             ? item.minutes
             : result.kind === 'meal'
               ? item.minutes + 60

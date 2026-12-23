@@ -146,7 +146,8 @@ for (const p of homes) {
   for (const q of Q.choices(player)) check(player, q);
 }
 console.log(JSON.stringify({ stats, legs: reports[0], whole: reports[1] }, null, 2));
-assert.equal(stats.routes, quick ? 11 : 121);
+const count = Object.keys(M.stations).length;
+assert.equal(stats.routes, quick ? count : count * count);
 assert.equal(stats.airborne, 0);
 assert(stats.doubleSupport && stats.closures && stats.peakGap > 0.05);
 for (const record of reports) {

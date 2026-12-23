@@ -25,6 +25,7 @@ MODULES = [
     "avatar",
     "reach",
     "wash",
+    "hob_render",
     "actor",
     "screen",
     "light",

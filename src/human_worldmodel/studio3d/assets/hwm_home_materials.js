@@ -400,7 +400,51 @@ vec3 handReflection(vec3 d,vec3 incident,vec3 light){
  return incident;
 }
 #endif
-${pattern}void main(){
+${pattern}// Integrate only along the portion of the view ray in the rising vapour,
+// stopping at the first visible surface (including fingers and the lid).
+// uSteam: emission, visual seconds, covered, surface height from the hob.
+uniform vec4 uSteam;
+float plume(vec3 ray,float stop){
+ if(uSteam.x<.001)return 0.;
+ float t=uSteam.y;
+ bool covered=uSteam.z>.5;
+ vec3 base=vec3(-3.166,.965+uSteam.w,3.267);
+ if(covered)base+=vec3(.032,0.,.039);
+ vec3 rel=uEye-base,mid=rel-vec3(.0,.146,.0);
+ float centre=-dot(mid,ray);
+ float span=.193*.193-dot(mid,mid)+centre*centre;
+ if(span<=.0)return 0.;
+ float reach=sqrt(span),start=max(.0,centre-reach);
+ float end=min(stop,centre+reach);
+ if(end<=start)return 0.;
+#ifdef QUICK
+ const int count=6;
+#else
+ const int count=14;
+#endif
+ float ds=(end-start)/float(count),density=0.;
+ for(int i=0;i<count;i++){
+   vec3 q=rel+ray*(start+(float(i)+.49)*ds);
+   float y=q.y;
+   if(y<=0.||y>=.324)continue;
+   float phase=y*23.-t*3.65;
+   vec2 shift=vec2(.083*y+y*.146*sin(phase),.091*y*cos(phase*1.45));
+   vec2 c=q.xz-shift;
+   float w=(covered?.0125:.042)+.161*y;
+   float edge=dot(c,c)/(w*w);
+   if(edge>4.)continue;
+   vec2 p=vec2(39.*c.x+24.*c.y,28.*y-4.81*t);
+   float mist=textureLod(grain,(p+vec2(.013,2.9))/256.,.0).r;
+#ifndef QUICK
+   mist=.71*mist+.29*textureLod(grain,(p*2.02+vec2(5.3,-1.8*t))/256.,.0).r;
+#endif
+   float thread=mix(.075,1.52,smoothstep(.13,.8,mist));
+   float column=exp(-1.54*edge)*smoothstep(0.,.056,y)*(1.-smoothstep(.058,.322,y));
+   density+=thread*column;
+ }
+ return 1.-exp(-uSteam.x*ds*density*(covered?4.5:2.02));
+}
+void main(){
 #ifdef DEFERRED
  ivec2 ij=ivec2(gl_FragCoord.xy);
  vec4 wz=texelFetch(uWorldZ,ij,0);
@@ -801,7 +845,15 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  }
  vec3 lin=albedo*albedo*irradiance;
  if(m==8)lin=albedo*albedo*(1.2+5.8*lamp);
- if(m==10||m==17)spec=.86;
+ // Chili oil changes both reflected colour and the strength of the
+ // window reflection. A low-frequency mask breaks up the oily film.
+ bool stock=m==17&&albedo.r>albedo.b+.18;
+ if(stock){
+   float oil=smoothstep(.29,.84,broad);
+   lin*=vec3(1.23,1.18,.61)*(.84+.43*oil);
+   lin+=vec3(.103,.014,.001)*(.51+oil)*(.35+l.r+.28*lamp.r);
+ }
+ if(m==10||m==17)spec=stock?.119:.86;
 #ifdef QUICK
  lin+=spec*irradiance*.054;
  if(m==10)lin=mix(lin,vec3(.135),.58);
@@ -840,7 +892,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
     }else if(m==27){
        lin+=vec3(.234,.29,.34)*(day+lamp)+reflected*(.047+.711*fresnel);
     }else{
-       float coat=metal?.23:glaze?.042:porcelain?.073:.143;
+       float coat=stock?.038:metal?.23:glaze?.042:porcelain?.073:.143;
        // The same incident light grazes the wet fingertips and the
        // glazed well. Keep the effect local to the active sink.
        if(porcelain||glaze)coat+=rinsed*(glaze?-.004:.037);
@@ -917,6 +969,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  c=(c*(1.81*c+.21))/(c*(1.58*c+.78)+.158);
  c=pow(c,vec3(.506));
  c=mix(c,vec3(.837,.891,.943),min(.15,dist*.0033)*uLight.x);
+ if(uSteam.x>.0)c=mix(c,vec3(.913,.928,.951)*(.58+.38*max(uLight.x,uLight.z)),plume(-v,dist));
  colour=vec4(c*film()+(hash(gl_FragCoord.xy)-.5)*.004,1.);
 }
 `;

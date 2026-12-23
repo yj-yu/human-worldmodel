@@ -45,6 +45,12 @@
       '거실 창문': 'window',
       'living room window': 'window',
       주방: 'sink',
+      냄비: 'hob',
+      가열대: 'hob',
+      조리대: 'hob',
+      stove: 'hob',
+      pot: 'hob',
+      'induction hob': 'hob',
       부엌: 'sink',
       거실: 'sofa',
       쇼파: 'sofa',
@@ -336,6 +342,12 @@
         /(?:분|시간)\s*(?:동안\s*)?$/.test(line.slice(0, at)) ? '쉬고 ' : '1분 쉬고 ',
       )
       .replace(/(?:앉아\s*있다가|앉아\s*있다|쉬고)\s*(?:다시\s*)?일어나(?:서|고|기)?\s*/gu, '쉬고 ')
+      // A lid belongs to the pan. Do not split "닫고" as a second
+      // window setting. Keep digit grouping in appliance quantities.
+      .replace(/뚜껑(?:을)?\s*닫고/gu, '뚜껑 덮고')
+      .replace(/끓인\s*(?:다음|뒤|후)에?\s*/gu, '끓이고 ')
+      .replace(/(\d),(?=\d{3}\s*(?:w(?:att)?s?\b|w|와트|ml|밀리리터))/giu, '$1')
+      .replace(/\bcook\s+and\s+eat\b/giu, 'cook & eat')
       .replace(/열어\s*(?:두고|놓고)\s*/gu, '열고 ')
       .replace(/(설거지(?:를)?\s*(?:\d+\s*분(?:간|\s*동안)?)?\s*)하고\s*나서\s*/gu, '$1하고 ')
       .replace(/(설거지(?:를)?\s*)(?:한\s*)?(?:후|뒤)(?:에)?\s*/gu, '$1하고 ')
@@ -344,7 +356,7 @@
       .replace(/(?:소변(?:을)?\s*본|쉬(?:를)?\s*한|배뇨한)\s*(?:후|뒤)(?:에)?\s*/gu, '소변 보고 ')
       .replace(/(?:타고|탄\s*(?:후|뒤)에?)\s*(?=(?:(?:다시|거실)\s*)?(?:창문|창|닫아|닫기|환기))/gu, '타고 ')
       .split(
-        /(?<=열고|열어두고|열어놓고|닫고|환기하고|먹고|마시고|씻고|설거지(?:를)?\s*(?:\d+\s*분(?:간|\s*동안)?)?\s*하고|보고|배뇨하고|쉬(?:를\s*)?하고|한 다음|앉고|쉬고|자고(?!\s*싶어)|타고|휴식하고|작업하고|일하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
+        /(?<=끓이고|열고|열어두고|열어놓고|닫고|환기하고|먹고|마시고|씻고|설거지(?:를)?\s*(?:\d+\s*분(?:간|\s*동안)?)?\s*하고|보고|배뇨하고|쉬(?:를\s*)?하고|한 다음|앉고|쉬고|자고(?!\s*싶어)|타고|휴식하고|작업하고|일하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
       )
       .map((s) => s.trim())
       .filter(Boolean);
@@ -358,6 +370,15 @@
     for (const s of slices) {
       if (!phrases.length && parts.at(-1)?.pause?.id === 'sofa' && /^stand\s+(?:back\s+)?up[.!? ]*$/iu.test(s))
         continue;
+      const previous = parts.at(-1)?.hob;
+      const cooked = !phrases.length && previous?.pot?.dish === 'ramyeon' && !previous.take;
+      const hob = S.HomeHob?.command(s, cooked);
+      if (hob) {
+        flush();
+        if (hob.delay) parts.push({ jobs: [{ id: 'wait', input: { kind: 'rest', duration: hob.delay } }] });
+        parts.push({ hob });
+        continue;
+      }
       const leftover = leftoverClause(s);
       if (leftover) {
         flush();
@@ -378,13 +399,13 @@
       } else phrases.push(s);
     }
     flush();
-    return parts.some((p) => p.pause || p.jobs || p.leftover) ? parts : [{ text }];
+    return parts.some((p) => p.pause || p.jobs || p.leftover || p.hob) ? parts : [{ text }];
   }
   function ending(text) {
     // "Go to" opens the controls without inferring that someone eats, works
     // under stress or voids just by visiting the room.
     const m =
-      /(?:^|\s+|[,，])(냉장고(?:를)?\s*(?:문\s*)?(?:열기|열어(?:\s*줘)?)|open\s+(?:the\s+)?(?:fridge|refrigerator)|(?:주방|부엌|식탁|냉장고|침실|침대|소파|거실|화장실|욕실|세면대|책상|실내 자전거|싱크대|커피 머신|(?:거실\s*)?창문)\s*(?:앞\s*)?(?:으로|로|에)?\s*(?:걸어\s*)?(?:가자|이동|가\s*줘|가기|가)|(?:go|move|walk)\s+to\s+(?:the\s+)?[a-z ]+)[.?! ]*$/iu.exec(
+      /(?:^|\s+|[,，])(냉장고(?:를)?\s*(?:문\s*)?(?:열기|열어(?:\s*줘)?)|open\s+(?:the\s+)?(?:fridge|refrigerator)|(?:주방|부엌|식탁|냉장고|침실|침대|소파|거실|화장실|욕실|세면대|책상|실내 자전거|싱크대|커피 머신|인덕션|냄비|(?:거실\s*)?창문)\s*(?:앞\s*)?(?:으로|로|에)?\s*(?:걸어\s*)?(?:가자|이동|가\s*줘|가기|가)|(?:go|move|walk)\s+to\s+(?:the\s+)?[a-z ]+)[.?! ]*$/iu.exec(
         text,
       );
     if (!m || !m.index) return null;
@@ -467,9 +488,10 @@
     const jobs = [];
     let cursor = day,
       suggested = false;
-    for (const { text: line, pause, jobs: windows, leftover } of parts) {
+    for (const { text: line, pause, jobs: windows, leftover, hob } of parts) {
       let items;
-      if (leftover) {
+      if (hob) items = S.HomeHob.jobs(cursor, hob);
+      else if (leftover) {
         const job = resumeJob(cursor, leftover);
         if (keepReferences) job.reference = leftover;
         items = [job];

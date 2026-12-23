@@ -23,6 +23,7 @@
   }
   function csv(day) {
     const keys = Object.keys(S.Dynamics.metrics);
+    const hob = day.log.some((r) => r.action?.kind === 'cook');
     const resumed = day.log.some((r) => r.resumeAt !== undefined);
     const water = S.HomeFluid.trace(S.Pathway.ledger(day.run));
     const lines = [
@@ -47,6 +48,7 @@
         ...(resumed ? ['continued_from_minute'] : []),
         'used_table_plates',
         'dishwashing_left_min',
+        ...(hob ? S.HomeHob.columns : []),
       ].join(','),
     ];
     for (let t = 0; t <= day.at; t++) {
@@ -76,6 +78,7 @@
           ...(resumed ? [start?.resumeAt] : []),
           load.count,
           load.minutes,
+          ...(hob ? S.HomeHob.fields(day, t, e) : []),
         ].join(','),
       );
     }
@@ -99,6 +102,7 @@
     let day = cached?.day || H.initial({ person: st.person, start: st.start });
     let displayed = day,
       dishes = [],
+      pot = null,
       leftover = null;
     let lights = cached?.lights || 'auto',
       sky = cached?.sky || 'clear',
@@ -192,6 +196,18 @@
         homeMiss: t(
           '이동 후에는 관찰 시간 안에 조건을 만족하지 않아 남은 동선을 멈췄습니다.',
           'After travel the condition was no longer reachable in time. The remaining route was cancelled.',
+        ),
+        hob: t(
+          '600~2,000 W와 250~1,500 mL를 정수로 적으세요. 물이 끓은 뒤 유지 시간은 0~8분입니다.',
+          'Use whole numbers from 600 to 2,000 W, 250 to 1,500 mL and 0 to 8 minutes at a boil.',
+        ),
+        hobEmpty: t(
+          '냄비에 완성된 라면이 없습니다. 인덕션에서 먼저 한 그릇을 끓이세요.',
+          'There is no finished bowl in the pot. Cook one on the hob first.',
+        ),
+        hobSyntax: t(
+          '“라면 한 그릇 끓여 먹기” 또는 “물 500 mL를 1200 W로 2분 끓이기”처럼 입력해 주세요.',
+          'Try “cook and eat one bowl of ramen” or “boil 500 mL water at 1200 W for 2 minutes”.',
         ),
         dishTime: t(
           '설거지는 1~30분 사이로 한 번만 입력해 주세요.',
@@ -312,6 +328,8 @@
       leftover = plates.length ? S.HomeServing.waiting(plates.at(-1)) : null;
       scope.dataset.plates = String(plates.length);
       dishes = H.dishQueue(d);
+      pot = S.HomeHob.state(d);
+      scope.dataset.pot = pot?.ready ? 'ready' : pot?.phase || 'empty';
       scope.dataset.usedPlates = String(dishes.length);
       scope.dataset.washingLeft = String(dishes.reduce((sum, p) => sum + p.left, 0));
       inside.render(d);
@@ -491,6 +509,8 @@
         minutes: kind === 'water' ? (action.offer?.duration ?? dt) : dt,
         kept: dt,
         served: id === 'table' && kind === 'meal',
+        cooking: kind === 'cook' ? S.HomeHob.schedule(row, action.pot) : null,
+        previousPot: action?.fromPot ? null : S.HomeHob.state(result, at),
         washing: kind === 'dishes' ? S.HomeDishes.schedule(H.dishQueue(result, at), dt) : null,
       };
       // Draw from the actual station for past visits. Nothing is written
@@ -518,6 +538,25 @@
       scene.action(
         config,
         (fraction, paused, phase) => {
+          if (config.cooking) {
+            const s = S.HomeHob.sample(config.cooking, dt * 60 * fraction);
+            const stage =
+              s.phase === 'heating'
+                ? t('가열', 'Heat')
+                : s.phase === 'simmer'
+                  ? t('끓는 중', 'Boil')
+                  : t('꺼짐', 'Off');
+            const label =
+              stage +
+              ' · ' +
+              s.temp.toFixed(1) +
+              ' °C · ' +
+              Math.round(s.power) +
+              ' W · ' +
+              s.vapour.toFixed(1) +
+              ' g ↑';
+            if ($('going').textContent !== label) $('going').textContent = label;
+          }
           if (config.water) {
             const d = S.HomeKitchen.describe({ ...config, phase });
             const cups = S.HomeCup.cycles(config);
@@ -572,7 +611,7 @@
               $('going').textContent = label;
             }
           }
-          if (config.plate) {
+          if (config.plate || config.cooking) {
             const second = Math.max(0, Math.min(59, Math.floor(60 * (fraction * dt - elapsed) + 1e-6)));
             const clock = elapsed + ':' + String(second).padStart(2, '0') + ' / ' + dt + ':00';
             if ($('elapsed').textContent !== clock) {
@@ -595,7 +634,7 @@
               const v = V.value(k, H.value(result, k, minute), S.HomeResponseView.digits(k));
               $('going').textContent = S.HomeResponseView.reading(gate, l) + ' · ' + t('현재 ', 'Now ') + v;
             }
-            if (!config.plate) {
+            if (!config.plate && !config.cooking) {
               const detail = elapsed + ' / ' + dt + t('분', ' min');
               $('elapsed').textContent = detail;
               slider.setAttribute('aria-valuetext', l.at(result.start, minute) + ' · ' + detail);
@@ -802,6 +841,7 @@
     function inputValue() {
       const kind = $('use').dataset.kind;
       const number = (id) => $(id).valueAsNumber;
+      if (kind === 'cook') return S.HomeHobView.input(day, $);
       if (kind === 'meal') {
         return { kind, ...S.Foods.meal(draft.foods.entries(), number('minutes')) };
       }
@@ -920,6 +960,7 @@
           return error(e);
         }
       }
+      if (form.dataset.kind === 'cook') S.HomeHobView.sync($, changed, t);
       if (!form.checkValidity()) return;
       try {
         const v = inputValue();
@@ -946,6 +987,8 @@
         $('preview').innerHTML = `<h4>${l.name(key)} · ${V.unit(key)}</h4>
  <div class="hm-forecast"><span>${l.at(day.start, day.at)}<b>${first}</b></span>${V.icon('more', 15)}
  <span>${l.at(day.start, at)}<b>${last}</b></span>${future > at ? V.icon('more', 15) + `<span>${t('휴식', 'Rest')} +${future - at}${t('분', ' min')}<b>${V.value(key, H.value(rested, key, future), 1)}</b></span>` : ''}</div>`;
+        if (v.kind === 'cook')
+          $('preview').insertAdjacentHTML('afterbegin', S.HomeHobView.preview(day, next, v.pot, t));
         if (v.kind === 'ergometer') {
           const rise = H.value(next, 'sweat') - H.value(day, 'sweat');
           const foot = t('운동 중 추가 발한', 'Extra sweat during ride') + ' · ' + Math.round(rise) + ' mL';
@@ -1581,6 +1624,19 @@
             $('amount').value = S.Foods.record($('food').value).box;
             return preview('hm-amount');
           }
+          if (k === 'cook-serve') {
+            if (!$('use').reportValidity()) return;
+            const hold = $('manual').checked;
+            present({ jobs: S.HomeHob.jobs(day, { pot: inputValue().pot, take: true }) });
+            $('manual').checked = hold;
+            return;
+          }
+          if (k === 'serve-hob') {
+            const hold = $('manual')?.checked ?? false;
+            present({ jobs: [S.HomeHob.serve(day)] });
+            $('manual').checked = hold;
+            return;
+          }
           if (k === 'save') return a.save(csv(day), 'home-simulation.csv');
           if (k === 'apply') return a.apply(day, B.keyMetric[day.log.at(-1)?.action?.kind] || 'glucose');
           if (k === 'leave') return a.close();
@@ -1627,6 +1683,7 @@
             pantry: open === 'fridge',
             leftover,
             dishes,
+            pot: player.target === 'table' && route[0]?.input?.fromPot && route[0]?.tray ? null : pot,
             tray: player.target === 'table' ? route[0]?.tray : undefined,
             trayPlate: player.target === 'table' ? route[0]?.trayPlate : undefined,
           };

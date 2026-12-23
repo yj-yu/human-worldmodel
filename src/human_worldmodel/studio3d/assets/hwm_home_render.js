@@ -708,6 +708,7 @@
         scene.dishes?.map((p) => [p.at, p.food, p.left]),
         a?.plateFood,
         a?.washingAt,
+        S.HomeHobRender?.key(scene.pot),
         scene.tray,
         scene.trayPlate?.count,
       ].join('|');
@@ -846,6 +847,7 @@
         scene.dishes?.map((p) => [p.at, p.food, p.left]),
         scene.action?.plateFood,
         scene.action?.washingAt,
+        S.HomeHobRender?.key(scene.pot),
         scene.action?.plate?.count,
         scene.trayPlate?.count,
         scene.tray,
@@ -977,7 +979,14 @@
             const V = S.HomeVisibility;
             if (!bodyBox || !V.outside(bodyBox, V.planes(lens.vp, frame))) actor.draw();
           } else if (plan || view.body) actor.draw();
-          else if (scene.action || scene.tray || scene.reach || scene.leftover || scene.dishes?.length) {
+          else if (
+            scene.action ||
+            scene.tray ||
+            scene.reach ||
+            scene.leftover ||
+            scene.dishes?.length ||
+            scene.pot
+          ) {
             if (!props) {
               props = S.HomeActor.build({ ...scene, coarse: full.coarse });
               if (cycling) props.push(...S.HomeActor.crank(scene.action));
@@ -1013,6 +1022,17 @@
           gl.uniform1f(u.uSpan, glossReady ? glossy.size / pitch : 0);
         }
         if (u['uCapsule[0]']) gl.uniform4fv(u['uCapsule[0]'], occlusion);
+        if (u.uSteam) {
+          const pot = scene.pot;
+          const covered = !!pot?.pot.cover;
+          const strength = pot?.phase === 'simmer' ? (covered ? 0.53 : 1) : 0;
+          const height = covered
+            ? 0.1246
+            : pot?.solid === undefined
+              ? 0
+              : 0.009 + ((pot.solid + pot.water) * 1e-6) / (Math.PI * S.HomeMap.hob.r ** 2);
+          gl.uniform4f(u.uSteam, strength, pot?.time || 0, +covered, height);
+        }
         if (u.uRinse)
           gl.uniform1f(u.uRinse, scene.action?.kind === 'dishes' ? Math.min(1, scene.action.phase * 20) : 0);
         if (u['uDishes[0]']) gl.uniform4fv(u['uDishes[0]'], shades);

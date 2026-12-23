@@ -10,6 +10,7 @@
     sunlight = 'hwm.home/4',
     windowed = 'hwm.home/5',
     resumed = 'hwm.home/6',
+    appliance = 'hwm.home/7',
     limit = 256 * 1024;
   const check = (ok) => {
     if (!ok) throw new RangeError('homeFile');
@@ -25,6 +26,7 @@
     const changed = (x) => x.opening !== 0 || x.maxAch !== 3;
     // A tenth field points to an earlier interrupted visit. Food mass
     // and nutrients are always recomputed, never restored as a balance.
+    const cooked = day.log.some((x) => x.id === 'hob');
     const returns = day.log.some((x) => x.resumeAt !== undefined);
     const ventilation = returns || changed(day) || day.log.some(changed);
     const extended =
@@ -45,17 +47,19 @@
     ]);
     const raw =
       JSON.stringify({
-        format: returns
-          ? resumed
-          : ventilation
-            ? windowed
-            : seasonal
-              ? sunlight
-              : sky !== 'clear'
-                ? outside
-                : extended
-                  ? climate
-                  : original,
+        format: cooked
+          ? appliance
+          : returns
+            ? resumed
+            : ventilation
+              ? windowed
+              : seasonal
+                ? sunlight
+                : sky !== 'clear'
+                  ? outside
+                  : extended
+                    ? climate
+                    : original,
         person,
         start,
         entry,
@@ -78,7 +82,7 @@
       check(typeof raw === 'string' && raw.length <= limit && new TextEncoder().encode(raw).length <= limit);
       const data = JSON.parse(raw);
       check(
-        [original, climate, outside, sunlight, windowed, resumed].includes(data?.format) &&
+        [original, climate, outside, sunlight, windowed, resumed, appliance].includes(data?.format) &&
           ['auto', 'on', 'off'].includes(data.lights),
       );
       const { p, yaw, pitch, heading, phase, follow, plan } = data.player;

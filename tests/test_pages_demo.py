@@ -9300,7 +9300,7 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
     press("section-reset")
     page.wait_for_selector("#hm-section[data-trace=stride][data-cycle=ready]")
     assert page.input_value("#hm-stride-place") == "window"
-    assert page.locator("#hm-stride-place option").count() == 11
+    assert page.locator("#hm-stride-place option").count() == 12
     assert "4.71 m" in page.inner_text("#hm-stride-span")
     frozen = player()
     page.locator("#hm-cycle-track").evaluate("""e=>{
@@ -10404,7 +10404,7 @@ def test_home_map_previews_the_actual_distance_and_moves_only_on_selection(
         }"""
     )
     listing = page.locator("#hm-locations")
-    assert listing.locator(".hm-pin").count() == 11
+    assert listing.locator(".hm-pin").count() == 12
     basin = listing.locator("[data-hm=go-basin]")
     basin.focus()
     line = page.get_attribute("#hm-track", "d")
@@ -11242,6 +11242,89 @@ def test_home_wash_visit_is_timed_and_keeps_tap_water_out_of_the_body(staged_pag
         "document.querySelector('[data-w=edit-0]').innerText.includes('4분')"
     )
     assert not errors
+
+
+def test_home_hob_cooks_cools_and_plates_one_bowl_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", requests.append)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def command(text):
+        page.fill("#hm-input", text)
+        page.press("#hm-input", "Enter")
+
+    def expect(at, state):
+        page.wait_for_selector(
+            f'#hm-root[data-busy=false][data-minute="{at}"][data-pot="{state}"]'
+        )
+
+    command("인덕션")
+    graph = page.locator("#hm-kettle")
+    assert graph.get_attribute("data-time") == "183.651"
+    page.check("#hm-hob-cover")
+    assert float(graph.get_attribute("data-time")) < 180
+    page.select_option("#hm-hob-dish", "water")
+    assert not page.is_visible("[data-hm=cook-serve]")
+    page.fill("#hm-hob-fill", "3000")
+    assert graph.count() == 0
+    page.fill("#hm-hob-fill", "800")
+    assert float(graph.get_attribute("data-wh")) > 0
+    assert page.locator("#hm-sheet").evaluate("el=>el.scrollWidth<=el.clientWidth")
+    page.select_option("#hm-hob-dish", "ramyeon")
+    page.uncheck("#hm-hob-cover")
+    page.check("#hm-manual")
+    press("cook-serve")
+    assert page.is_checked("#hm-manual")
+    press("run")
+    page.wait_for_selector("#hm-root[data-paused=true]")
+    page.locator("#hm-seek").evaluate(
+        """e=>{e.value=290;e.dispatchEvent(new Event('input',{bubbles:true}))}"""
+    )
+    assert "100.0 °C" in page.inner_text("#hm-going")
+    assert "12.6 g" in page.inner_text("#hm-going")
+    assert page.inner_text("#hm-elapsed") == "4:50 / 8:00"
+    press("until")
+    expect(4, "stopped")
+    press("journal")
+    assert not page.is_visible("[data-hm=serve-hob]")
+    press("back")
+    press("undo")
+    expect(0, "empty")
+    command("라면 끓이고 15분 쉬기")
+    press("run")
+    expect(23, "ready")
+    press("journal")
+    press("serve-hob")
+    press("run")
+    expect(48, "empty")
+    assert page.get_attribute("#hm-root", "data-used-plates") == "1"
+    press("journal")
+    with page.expect_download() as exported:
+        press("save")
+    rows = list(
+        csv.DictReader(
+            io.StringIO(exported.value.path().read_text(encoding="utf-8-sig"))
+        )
+    )
+    assert rows[4]["hob_phase"] == "simmer"
+    assert rows[8]["hob_water_g"] == "448.2500"
+    assert 22 < float(rows[23]["hob_temperature_c"]) < float(rows[8]["hob_temperature_c"])
+    assert rows[23]["plated_from_hob"] == "1"
+    assert not rows[24]["hob_contents"]
+    assert float(rows[-1]["hob_vapour_still_indoors_g"]) < float(rows[8]["hob_vapour_still_indoors_g"])
+    assert not errors and not requests
 
 
 def test_home_dishwashing_replays_and_commits_only_the_time_kept(staged_page):

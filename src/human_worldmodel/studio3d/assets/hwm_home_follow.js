@@ -81,6 +81,7 @@
       // activities start from the accessible side of the room.
       const [dx, y, dz, angle0, elevation, radius] =
         {
+          hob: [0, 1.128, 0.584, -1.88, 0.803, aspect > 1 ? 0.608 : 0.548],
           sink:
             kind === 'dishes'
               ? [-0.446, 1.067, -0.035, 0.166, 0.692, 0.641]
@@ -222,6 +223,7 @@
             0.204,
           ],
           desk: [1.13, 1.09, 0.31],
+          hob: [3.95, 1.194, 0.462],
           sink: s.action.kind === 'dishes' ? [-0.36, 1.218, 0.42] : [-0.26, 1.331, 0.384],
           basin: [1.245, 1.331, 0.384],
         }[s.action.id];

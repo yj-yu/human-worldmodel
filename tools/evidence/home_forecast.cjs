@@ -71,7 +71,21 @@ function start(i, { integer: u, item: pick }, challenge = false) {
   rest(challenge ? u(21, 110) : pick([0, u(1, 18), u(20, 60), u(21, 155)]));
   if (!challenge && u(0, 10) === 0) use('toilet', { kind: 'void', amount: 100 });
   day = H.walk(day, pick([u(0, 7499), u(6500, 7499)]) / 100);
-  const position = pick([M.spawn, ...Object.values(M.stations).map((x) => x[0])]);
+  // Freeze the eleven originally sampled destinations and their order.
+  const places = [
+    'window',
+    'sofa',
+    'table',
+    'sink',
+    'coffee',
+    'fridge',
+    'bike',
+    'bed',
+    'desk',
+    'basin',
+    'toilet',
+  ];
+  const position = pick([M.spawn, ...places.map((id) => M.stations[id][0])]);
   const opts = {
     minutes: 60,
     carbs: challenge ? u(52, 60) : u(0, 60),

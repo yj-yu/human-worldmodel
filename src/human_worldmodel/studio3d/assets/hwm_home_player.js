@@ -167,6 +167,7 @@
     sofa: [M.furniture.sofa, 1.08],
     table: [M.furniture.table, 1.05],
     fridge: [M.furniture.fridge, 2.1],
+    hob: [[-3.42, 3.107, -2.53, 3.67], 1.11],
     coffee: [[-4.79, 1.34, -4.07, 2.25], 1.48],
     sink: [[-4.79, -0.35, -4.07, 1.14], 1.25],
     bike: [M.furniture.bike, 1.37],

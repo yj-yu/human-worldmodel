@@ -68,6 +68,7 @@
     lift: 'strength',
     wash: 'other',
     dishes: 'other',
+    cook: 'other',
     sleep: 'sleep',
     asleep: 'sleep',
   };

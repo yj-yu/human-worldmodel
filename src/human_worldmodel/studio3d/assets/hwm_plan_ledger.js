@@ -161,7 +161,7 @@
           ? 'cycle'
           : e.kind === 'lift'
             ? 'strength'
-            : ['wash', 'dishes'].includes(e.kind)
+            : ['wash', 'dishes', 'cook'].includes(e.kind)
               ? 'other'
               : e.kind;
       check(motion.includes(kind) && kind !== 'sleep', 'kind');

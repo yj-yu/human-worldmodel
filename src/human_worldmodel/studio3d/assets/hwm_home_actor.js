@@ -10,6 +10,7 @@
     trim = 0x194a4d,
     denim = 0x374761;
   function seat(id, kind) {
+    if (id === 'hob') return { p: [-3.118, 2.923], height: 1.523, yaw: pi + 0.137, pitch: -0.987 };
     if (id === 'sink' && kind === 'dishes')
       return { p: [-4.176, 0.387], height: 1.53, yaw: -pi / 2, pitch: -1.146 };
     if (id === 'sink' && kind === 'water')
@@ -99,32 +100,37 @@
       desk = action?.id === 'desk';
     const basin = action?.kind === 'wash';
     const filling = action?.id === 'sink' && ['water', 'dishes'].includes(action.kind);
-    const center = filling
-      ? S.HomeCup.sink.feet
-      : basin
-        ? S.HomeMap.stations.basin[0]
-        : table
-          ? seat('table').p
-          : bike
-            ? S.HomePedal.centre
-            : chair
-              ? chair.center
-              : bed
-                ? [3.51, -1.6]
-                : desk
-                  ? [4.21, -0.324]
-                  : p;
-    const angle = filling
-      ? -pi / 2
-      : bike || table
-        ? 0
-        : chair
-          ? chair.angle
-          : bed
-            ? pi
-            : desk || basin
-              ? pi / 2
-              : heading;
+    const cooking = action?.id === 'hob';
+    const center = cooking
+      ? S.HomeMap.stations.hob[0]
+      : filling
+        ? S.HomeCup.sink.feet
+        : basin
+          ? S.HomeMap.stations.basin[0]
+          : table
+            ? seat('table').p
+            : bike
+              ? S.HomePedal.centre
+              : chair
+                ? chair.center
+                : bed
+                  ? [3.51, -1.6]
+                  : desk
+                    ? [4.21, -0.324]
+                    : p;
+    const angle = cooking
+      ? pi
+      : filling
+        ? -pi / 2
+        : bike || table
+          ? 0
+          : chair
+            ? chair.angle
+            : bed
+              ? pi
+              : desk || basin
+                ? pi / 2
+                : heading;
     const c = Math.cos(angle),
       s = Math.sin(angle);
     const gait = action
@@ -221,6 +227,7 @@
     const sits = table || bed || action?.id === 'desk' || action?.id === 'sofa';
     if (!wash && action?.kind === 'wash') wash = S.HomeWash.pose(action.phase);
     if (!wash && action?.kind === 'dishes') wash = S.HomeDishes.pose(action.phase);
+    if (!wash && action?.kind === 'cook') wash = S.HomeHobRender?.pose(action.heating, action.phase);
     const hips = gait
       ? gait.y
       : cycling
@@ -266,6 +273,7 @@
     trayPlate,
     leftover,
     dishes: queue = [],
+    pot = null,
     height = 1.54,
     yaw,
     coarse = false,
@@ -287,7 +295,8 @@
       if (occlusion) occlusion.set([...m.world(a), ra, ...m.world(b), rb], index * 8);
     }
     const dishes = kind === 'dishes' ? S.HomeDishes.pose(t) : null;
-    const wash = kind === 'wash' ? S.HomeWash.pose(t) : dishes;
+    const cooking = kind === 'cook' ? S.HomeHobRender?.pose(pot, t) : null;
+    const wash = kind === 'wash' ? S.HomeWash.pose(t) : dishes || cooking;
     const dish = S.HomeKitchen.describe(action);
     const board = tray?.length && !action ? S.HomeTray.pose(phase, walking) : null;
     const reach = dish?.reach || 0;
@@ -514,7 +523,8 @@
           if (carry) {
             const [x, y, z] = carry.grip;
             focus = m.world([x, hips + y + 0.017, z]);
-          } else if (dishes) focus = m.world(dishes.center);
+          } else if (cooking) focus = m.world(cooking.target);
+          else if (dishes) focus = m.world(dishes.center);
           else if (wash) focus = m.world(along(wash.hands[0].wrist, wash.hands[1].wrist, 0.5));
           else if (pull) focus = m.world(S.HomeReach.position(pull.opening, 0));
           else if (board) focus = m.world(along(board.base, [0, 1.35, -1.4], walking ? 0.76 : 0.25));
@@ -768,6 +778,7 @@
     }
     part(4, () => {
       const stack = dishes && queue.length && queue[0].at === action.washingAt ? queue.slice(1) : queue;
+      if (pot) S.HomeHobRender.setting(m, pot, coarse);
       if (stack.length) S.HomeDishes.waiting(m, stack);
       if (leftover && !action?.served) S.HomeTray.waiting(m, leftover, board ? null : shades);
       if (kind === 'asleep') return lyingDown();
@@ -777,7 +788,10 @@
         S.HomeKitchen.setting(m, dish);
         if (action?.served && action.foods?.length) S.HomeTray.table(m, action, shades);
       }
-      if (dishes) {
+      if (cooking) {
+        const [x, z] = S.HomeMap.stations.hob[0];
+        group(x, 0, z, -pi, () => S.HomeHobRender.draw(m, cooking, plan, capsule, bendElbow, coarse, limb));
+      } else if (dishes) {
         const [x, z] = S.HomeCup.sink.feet;
         group(x, 0, z, pi / 2, () =>
           S.HomeDishes.draw(m, dishes, plan, capsule, bendElbow, coarse, action.plateFood, limb),

@@ -18,7 +18,7 @@ def run(script):
             "-e",
             """
     const assert=require("node:assert/strict");
-    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_day","home_air",
+    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_day","home_air","home_hob",
                          "walkway_motion","home_footsteps","home_gait","home_sneaker",
                          "pedal_data","pedal_model","home_pedal",
                          "chair_motion","home_chair","home_chair_lens","home_visibility"])
@@ -2126,6 +2126,199 @@ def test_home_history_requires_a_completed_previous_episode_in_the_same_diary():
     assert.equal(historyAt({...c,start:207}),null);
     """
     )
+
+
+def test_hob_conserves_water_and_energy_and_cools_after_the_switch_opens():
+    run("""
+    const K=HWMStudio.HomeHob;
+    const close=(a,b,eps=1e-8)=>assert(Math.abs(a-b)<eps,[a,b]);
+    for(const watts of [600,1000,2000])for(const cover of [true,false])
+    for(const temperature of [20,36])for(const air of [.1,1,3,4])for(const fill of [250,1500]){
+      const room={temperature,air};
+      const cfg={dish:'water',watts,cover,fill,simmer:8};
+      const p=K.schedule(room,cfg);
+      const a=K.sample(p,0), b=K.sample(p,p.first), c=K.sample(p,p.stop);
+      close(a.temp,temperature);
+      close(a.wh,0);
+      close(b.temp,100);close(c.temp,100);
+      close(b.water,fill);close(c.water+c.vapour,fill);
+      close(c.vapour*K.latent+p.loss*(100-temperature)*p.simmer,
+            (c.wh-b.wh)*3600*K.efficiency);
+      assert(c.water>0 && c.power===0 && c.phase==='off');
+      assert(K.sample(p,p.stop+3600).temp<c.temp);
+      const hot=K.sample(p,.6*p.first);
+      const s=K.sample(p,.6*p.first+.001);
+      close((s.temp-hot.temp)*p.capacity/.001,p.peak-p.loss*(hot.temp-temperature),.004);
+      assert(p.duration<=40);
+      if(watts<2000)assert(K.schedule(room,{...cfg,watts:2000}).first<p.first);
+      if(!cover)assert(K.sample(K.schedule(room,{...cfg,cover:true}),3600).vapour<c.vapour);
+    }
+    close(K.advance(10,0,12,3),46);
+    close(K.advance(10,2,120,3),K.advance(K.advance(10,2,97,3),2,23,3));
+    const d=H.initial();
+    for(const x of [{watts:NaN},{watts:2001},{fill:750},{dish:'water'},{dish:'rice'},{cover:'no'}])
+      assert.throws(()=>K.schedule(d,{...K.standard,...x}),/hob/);
+    """)
+
+
+def test_boil_then_wait_then_serve_once_without_drinking_the_water_twice():
+    run("""
+    const K=HWMStudio.HomeHob;
+    const d=H.initial(),input=K.cook(d),a=place(d,'hob',input),hot=K.state(a);
+    assert.equal(a.at,8);
+    assert.equal(a.events.length,1);
+    assert.deepEqual(a.events[0],{kind:'cook',at:0,amount:2,duration:a.at});
+    assert.equal(hot.water,448.25);
+    assert.equal(hot.solid+hot.water,550);
+    assert.equal(K.vapour(a).emitted,hot.vapour);
+    assert.equal(H.value(a,'water'),H.value(H.wait(d,8),'water'));
+    assert(H.value(a,'energy')>H.value(H.wait(d,8),'energy'));
+    assert.equal(H.value(a,'steps'),0);
+    const wait=H.wait(a,18);
+    const vent=H.wait(H.vent(a,100),18);
+    assert(K.state(wait).temp<hot.temp);
+    assert.deepEqual(K.state(wait,a.at),hot);
+    assert(K.vapour(vent).grams<K.vapour(wait).grams);
+    assert.equal(K.vapour(vent).emitted,K.vapour(wait).emitted);
+    const meal=K.plate(wait),p=place(wait,'table',meal);
+    assert.equal(p.events.at(-1).moisture,448.3);
+    assert.equal(p.events.at(-1).amount,75.1);
+    assert.equal(p.events.filter(x=>x.kind==='water').length,0);
+    assert.equal(K.state(p),null);
+    assert.throws(()=>K.plate(p),/hobEmpty/);
+    assert.throws(()=>place(p,'table',meal),/hobEmpty/);
+    assert.throws(()=>place(wait,'table',{kind:'meal',...F.meal([F.entry('egg')]),fromPot:true}),/hobEmpty/);
+    const partial=H.until(wait,p.log.at(-1),10);
+    assert.equal(K.state(partial),null);
+    assert.equal(H.leftovers(partial).length,1);
+    const left=H.leftovers(partial)[0];
+    const final=place(partial,'table',H.resume(partial,left.at));
+    assert.equal(H.leftovers(final).length,0);
+    assert.equal(H.sinkLoad(final).count,1);
+    assert(Math.abs(H.value(final,'glucose')-H.value(p,'glucose'))<1e-8);
+    const stop=H.until(d,a.log.at(-1),5);
+    assert.equal(K.state(stop).phase,'stopped');
+    assert(K.vapour(stop).emitted<hot.vapour);
+    assert.throws(()=>K.plate(stop),/hobEmpty/);
+    assert.equal(K.state(d),null);
+    assert.equal(K.state(a,3).ready,false);
+    assert.equal(K.state(a,3).vapour,0);
+    """)
+
+
+def test_pot_checkpoints_rederive_state_and_require_the_cooking_visit():
+    run("""
+    for(const k of ['home_player','home_archive'])require('./hwm_'+k);
+    const {HomeHob:K, HomeArchive:A}=HWMStudio;
+    const dump=day=>A.dump({day,player:HWMStudio.HomePlayer.initial(),lights:'auto'});
+    const d=H.initial(), a=place(d,'hob',K.cook(d)), b=place(a,'table',K.plate(a));
+    assert.equal(JSON.parse(dump(d)).format,'hwm.home/1');
+    for(const day of [a,H.until(d,a.log[0],2),b,H.until(a,b.log[1],7)]){
+      const raw=dump(day), v=A.load(raw);
+      assert.equal(JSON.parse(raw).format,'hwm.home/7');
+      assert.equal(dump(v.day),raw);
+      assert.deepEqual(K.state(v.day),K.state(day));
+      assert.deepEqual(K.vapour(v.day),K.vapour(day));
+      assert.deepEqual(v.day.events,day.events);
+      for(const text of [raw.replace('"watts":1400','"watts":-1'),raw.replace('/7','/6'),
+        raw.replace('"cover":false','"extra":1,"cover":false')])
+        assert.throws(()=>A.load(text),/homeFile/);
+    }
+    const forged=JSON.parse(dump(b));
+    forged.visits.shift();
+    assert.throws(()=>A.load(JSON.stringify(forged)),/homeFile/);
+    """)
+
+
+def test_home_hob_language_shares_a_real_cooking_visit_and_rejects_quantity_loss():
+    run(
+        HOME_COMMANDS
+        + """
+    (async()=>{
+      const K=HWMStudio.HomeHob;
+      const initial=H.initial(), state={day:initial};
+      const plan=async s=>(await read(s,state)).jobs;
+      for(const s of ['라면 한 그릇 끓여 먹고 한 시간 뒤 소변',
+        '라면 끓인 다음 먹고 1시간 뒤 쉬를 하기','cook and eat ramen then pee in an hour']){
+        const jobs=await plan(s);
+        assert.deepEqual(jobs.map(j=>j.id),['hob','table','sofa','toilet']);
+        assert.deepEqual(jobs.map(j=>j.input.duration||1),[8,25,60,1]);
+        assert.equal(jobs[1].pickup,'hob');
+        assert.equal(jobs[1].input.fromPot,true);
+        const final=jobs.reduce((d,j)=>place(d,j.id,j.input),initial);
+        assert.equal(final.at,94);
+        assert(Number.isFinite(final.run.samples[0].mgDl));
+        assert.equal(K.state(final),null);
+        assert.equal(K.compareInput(jobs,1,0).fromPot,undefined);
+        assert.equal(K.compareInput(jobs,1,-1).fromPot,true);
+      }
+      const ko=await plan('뚜껑을 닫고 라면 끓이고 15분 뒤에 끓여 둔 라면 먹기');
+      const en=await plan('cook ramen with a lid and 15 minutes later eat it');
+      assert.deepEqual(ko,en);
+      assert.equal(ko[0].input.pot.cover,true);
+      assert.equal(ko[1].id,'wait');
+      assert.equal(ko[1].input.duration,15);
+      assert.equal(ko[2].pickup,'hob');
+      const water=await plan('냄비에 물 1리터 넣고 1,200 W로 2분 끓이기');
+      assert.deepEqual(water,await plan('boil one liter of water at 1.2 kW for 2 minutes'));
+      assert.deepEqual(water[0].input.pot,{dish:'water',watts:1200,cover:false,fill:1000,simmer:2});
+      assert.deepEqual((await plan('라면 먹기')).map(j=>j.id),['table']);
+      for(const s of ['라면 두 그릇 끓여 먹기','끓여 둔 라면 먹기','라면을 12W로 끓이기',
+        'boil water with a lid uncovered','boil 2510 mL water','cook 2 bowls of ramen',
+        'boil 2 mL water at 1100 watts','라면 0.5봉지 끓여 먹기','물 500mL 2.3분 끓여줘',
+        'boil water at 1300 W and eat the prepared ramen']){
+        await assert.rejects(()=>plan(s),/hob/);
+      }
+      assert.equal(initial.at,0);
+    })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
+def test_home_hob_orbit_reaches_the_pot_and_the_spoon_clears_the_iron():
+    run("""
+    for (const name of ['math','home_mesh','home_pedal','home_avatar','home_cup','home_serving',
+          'home_kitchen','home_tray','home_hob_render','home_actor','home_room','home_follow','home_render'])
+      require('./hwm_'+name);
+    const {HomeFollow:L,HomeMesh:G,HomeRoom:R,HomeActor:A,HomeHob:K,HomeHobRender:B,HomeRender:W}=HWMStudio;
+    const camera=L.create(R.build());
+    for(const cover of [true,false]){
+      const plan=K.schedule(H.initial(),{...K.standard,cover});
+      for(let i=0;i<=960;i++){
+        const s=B.sample(plan,i/960,plan.duration);
+        const q=B.pose(s);
+        for(const {shoulder,wrist,turn,roll,pitch,tip,end} of q.hands){
+          const gap=Math.hypot(...G.sub(shoulder,wrist));
+          assert(gap<.541&&gap>.019);
+          if(!end)continue;
+          assert(!cover);
+          const axes=G.basis(turn,roll,pitch);
+          const rim=G.add(end,G.scale(axes[1],(M.hob.y+M.hob.lip-end[1])/axes[1][1]));
+          assert(Math.hypot(rim[0],rim[2]+M.hob.z-at('hob')[1])+.008<M.hob.r);
+          assert(end[1]-.026*axes[1][1]-.018*Math.abs(axes[0][1])>M.hob.y+.009);
+          assert(Math.abs(Math.hypot(...G.sub(tip,end))-.197)<1e-9);
+        }
+      }
+      const pot=B.sample(plan,.66,plan.duration);
+      const state={p:at('hob'),heading:Math.PI,phase:0,action:{id:'hob',kind:'cook',phase:.66,heating:pot},
+        pot,yaw:Math.PI,pitch:-.98,follow:true};
+      for(const coarse of [true,false]){
+        const occlusion=new Float32Array(96);
+        const patches=A.build({...state,coarse,plan:true,occlusion});
+        assert(patches.every(p=>p.points.every(Number.isFinite)));
+        for(const i of [0,1]){
+          const a=occlusion.slice(8*(6+i),8*(6+i)+3),b=occlusion.slice(8*(8+i),8*(8+i)+3);
+          const c=occlusion.slice(8*(4+i),8*(4+i)+3);
+          assert(Math.abs(Math.hypot(...G.sub(a,b))-.28)<1e-6);
+          assert(Math.abs(Math.hypot(...G.sub(b,c))-.261)<1e-6);
+        }
+      }
+      for(const azimuth of [0, .4, -.4, 1, -1, 2, -2, 3])for(const [w,h] of [[1440,900],[390,844]]){
+        const view=W.camera(w,h,{...state,orbit:{azimuth,tilt:0,zoom:1}},camera);
+        assert(view.detail&&view.distance>.4&&view.eye.every(Number.isFinite));
+      }
+    }
+    """)
 
 
 def test_home_return_length_observes_prior_boundaries_and_holds_switch_risk_fixed():

@@ -543,12 +543,138 @@
         if (upper) B(0, 1.224, -0.298, w, 0.686, 0.022, cream, T.tile);
       });
     }
+    function induction() {
+      // Vitroceramic plate over a hairline stainless trim. Keep the markings
+      // flush with the plate so the base of the pot actually rests on it.
+      const { x, y, z, r, lip } = M.hob;
+      B(-2.971, 0.951, 3.391, 0.831, 0.016, 0.525, steel, T.metal, 0.006, 2);
+      B(-2.971, 0.958, 3.391, 0.825, 0.014, 0.52, 0x171d21, T.metal, 0.006, 2);
+      for (const a of [x, -2.8])
+        for (const b of [z, 3.514]) {
+          // Thin interrupted circles and an engraved centre target.
+          arc(a, y + 0.00022, b, 0.102, 0.102, 0.00065, 0xadb5ba, T.metal, 0, 2 * pi, 48);
+          arc(a, y + 0.00033, b, 0.095, 0.095, 0.00035, 0x768391, T.metal, 0.08, pi - 0.08, 24);
+          arc(a, y + 0.00033, b, 0.095, 0.095, 0.00035, 0x768391, T.metal, pi + 0.08, 2 * pi - 0.08, 24);
+          B(a, y + 0.0002, b, 0.045, 0.0005, 0.0014, steel, T.metal);
+          B(a, y + 0.0002, b, 0.0014, 0.0005, 0.045, steel, T.metal);
+        }
+      group(-2.996, y, 3.191, 0, () => {
+        arc(0, 0.0003, 0, 0.012, 0.012, 0.001, steel, T.metal, -0.99, pi + 0.99, 18);
+        B(0, 0.0005, -0.009, 0.002, 0.001, 0.019, steel, T.metal);
+        for (const k of [-1, 1]) {
+          B(k * 0.046, 0.0005, 0, 0.015, 0.001, 0.0016, steel, T.metal);
+          if (k === 1) B(k * 0.046, 0.0005, 0, 0.0016, 0.001, 0.015, steel, T.metal);
+        }
+      });
+      group(x, y, z, 0, () => {
+        // A rounded iron base, enamel body, rolled rim and contrasting
+        // vitreous lining. Capacity is measured up from the inside floor.
+        const colour = 0xc24a2b;
+        L(
+          0,
+          0,
+          0,
+          [
+            [0, 0],
+            [0.067, 0],
+            [0.071, 0.001],
+            [0.075, 0.005],
+            [0.08, 0.009],
+            [0.086, 0.017],
+            [0.088, 0.024],
+            [0.089, 0.05],
+            [0.09, 0.085],
+            [0.091, lip - 0.004],
+            [0.092, lip - 0.002],
+            [0.09, lip],
+            [r, lip],
+          ],
+          colour,
+          T.ceramic,
+          56,
+        );
+        L(
+          0,
+          0,
+          0,
+          [
+            [0.09, lip],
+            [r + 0.001, lip],
+            [r, lip - 0.001],
+            [r, lip - 0.004],
+            [r, 0.032],
+            [r - 0.002, 0.021],
+            [r - 0.005, 0.015],
+            [r - 0.009, 0.011],
+            [r - 0.014, 0.009],
+            [0.045, 0.009],
+            [0, 0.009],
+          ],
+          0xefe1c2,
+          T.ceramic,
+          56,
+        );
+        arc(0, lip, 0, 0.088, 0.088, 0.002, 0x393532, T.metal, 0, 2 * pi, 56);
+        arc(0, 0.021, 0, 0.0872, 0.0872, 0.0008, 0xbc4327, T.ceramic, 0, 2 * pi, 48);
+        for (const side of [-1, 1]) {
+          for (const end of [-1, 1]) {
+            rod(
+              [0.083 * side, 0.072, 0.029 * end],
+              [0.122 * side, 0.084, 0.029 * end],
+              0.0068,
+              colour,
+              T.ceramic,
+              16,
+              0.006,
+            );
+            E(0.121 * side, 0.084, 0.029 * end, 0.007, 0.006, 0.0065, colour, T.ceramic, 12);
+            E(0.085 * side, 0.073, 0.029 * end, 0.012, 0.0095, 0.011, colour, T.ceramic, 14);
+          }
+          B(0.122 * side, 0.084, 0, 0.014, 0.0125, 0.061, colour, T.ceramic, 0.0058, 3);
+        }
+      });
+      // The lid moves between the pot and an unused zone at runtime.
+      // A spoon rest and two small canisters beside the hob
+      // supply scale cues in a close first-person view.
+      group(-2.432, 0.944, 3.344, -0.1, () => {
+        L(
+          0,
+          0,
+          0,
+          [
+            [0, 0],
+            [0.042, 0],
+            [0.052, 0.004],
+            [0.054, 0.013],
+            [0.052, 0.015],
+            [0.046, 0.011],
+            [0.042, 0.005],
+            [0, 0.005],
+          ],
+          0x587981,
+          T.ceramic,
+          28,
+          2.42,
+        );
+        E(0, 0.017, 0.055, 0.026, 0.008, 0.044, walnut, T.oak, 20);
+        rod([0, 0.017, 0.032], [0, 0.025, -0.177], 0.0063, walnut, T.oak, 16, 0.009);
+        E(0, 0.025, -0.177, 0.009, 0.009, 0.01, walnut, T.oak, 14);
+      });
+      for (const k of [-1, 1]) {
+        const a = -2.502 + k * 0.065;
+        const h = 0.093 + (k + 1) * 0.017;
+        post(a, 0.943, 3.644, 0.046, h, k < 0 ? cream : green, T.ceramic, 28);
+        post(a, 0.943 + h, 3.644, 0.045, 0.014, oak, T.oak, 26);
+        post(a, 0.957 + h, 3.644, 0.012, 0.007, walnut, T.oak);
+        arc(a, 0.965, 3.644, 0.046, 0.046, 0.00085, oak, T.veneer);
+      }
+    }
     function kitchen() {
       cabinets(-4.469, 1.058, 2.837, pi / 2, 5, false);
       cabinets(-3.14, 3.431, 3.24, pi, 5, true);
       B(-4.47, 0.49, 2.798, 0.625, 0.769, 0.684, oak, T.veneer);
-      B(-4.466, 0.909, 1.727, 0.68, 0.068, 2.297, cream, T.stone, 0.011);
-      B(-4.466, 0.909, -0.122, 0.68, 0.068, 0.485, cream, T.stone, 0.011);
+      B(-4.466, 0.909, 1.727, 0.68, 0.068, 2.297, cream, T.stone, 0.0015);
+      B(-4.466, 0.909, -0.122, 0.68, 0.068, 0.485, cream, T.stone, 0.0015);
       B(-3.157, 0.909, 3.436, 3.31, 0.068, 0.69, cream, T.stone, 0.011);
       // Recessed steel sink. The worktop is cut around the basin.
       for (const v of [-1, 1]) B(-4.466 + v * 0.278, 0.909, 0.349, 0.124, 0.068, 0.466, cream, T.stone);
@@ -557,7 +683,28 @@
         B(-4.466 + 0.211 * k, 0.916, 0.349, 0.013, 0.085, 0.464, steel, T.metal);
         B(-4.466, 0.916, 0.349 + k * 0.229, 0.436, 0.085, 0.012, steel, T.metal);
       }
-      post(-4.465, 0.895, 0.349, 0.041, 0.005, coal, T.metal);
+      // Drain strainer with a rolled edge, perforations and centre plug.
+      group(-4.465, 0.8901, 0.349, 0, () => {
+        L(
+          0,
+          0,
+          0,
+          [
+            [0, 0.001],
+            [0.035, 0.001],
+            [0.044, 0.002],
+            [0.05, 0.0002],
+          ],
+          steel,
+          T.metal,
+          32,
+        );
+        arc(0, 0.003, 0, 0.042, 0.042, 0.0015, steel, T.chrome, 0, pi * 2, 36);
+        post(0, 0.001, 0, 0.033, 0.001, 0x292a2a, T.metal, 32);
+        for (let i = 0; i < 12; i++)
+          group(0, 0, 0, (i * pi) / 6, () => B(0, 0.003, 0.022, 0.005, 0.001, 0.025, steel, T.metal, 0.0003));
+        post(0, 0.001, 0, 0.013, 0.004, steel, T.chrome, 24);
+      });
       group(-4.748, 0.944, 0.36, pi / 2, () => faucet(0, 0, 0));
       vessel(-4.672, 0.943, -0.034, 0.057, 0.144, 0x709478);
       machine(-4.528, 0.945, 1.824);
@@ -585,14 +732,7 @@
         vessel(-4.605, 2.144, 2.351, 0.107, 0.343, clay);
         vessel(-4.612, 2.144, 2.719, 0.151, 0.196, blue);
       });
-      // Hob, saucepan and stacked dishes.
-      B(-2.971, 0.954, 3.391, 0.82, 0.02, 0.503, 0x28292b, T.metal, 0.009);
-      for (const x of [-3.166, -2.76])
-        for (const z of [3.267, 3.511]) arc(x, 0.966, z, 0.105, 0.105, 0.004, steel, T.metal);
-      post(-3.166, 0.961, 3.267, 0.143, 0.116, clay, T.ceramic, 28);
-      post(-3.166, 1.077, 3.267, 0.148, 0.015, clay, T.ceramic, 28);
-      E(-3.166, 1.097, 3.267, 0.031, 0.022, 0.031, coal);
-      for (const j of [-1, 1]) B(-3.166 + 0.16 * j, 1.03, 3.267, 0.062, 0.022, 0.071, clay, T.ceramic, 0.01);
+      induction();
       for (let j = 0; j < 4; j++)
         L(
           -2.182,

@@ -120,6 +120,8 @@
     wash: { ...range(2, 2, 2, 'MET'), duration: 1, exercise: true },
     // Adult Compendium 05041. Water at the tap is not ingested.
     dishes: { ...range(2, 2, 2, 'MET'), duration: 5, exercise: true },
+    // Adult Compendium 05050. Appliance settings belong to the room.
+    cook: { ...range(2, 2, 2, 'MET'), duration: 8, exercise: true },
     water: range(10, 1500, 300, 'mL'),
     coffee: range(1, 300, 100, 'mg'),
     sleep: range(0, 12, 8, 'h', 0.1),
@@ -162,17 +164,19 @@
   const metricNames = Object.keys(metrics);
   const maxEvents = 16;
   const maxDuration = (kind) =>
-    kind === 'dishes'
-      ? 30
-      : kind === 'wash'
-        ? 5
-        : kind === 'asleep'
-          ? 720
-          : kind === 'heat' || kind === 'stress' || kind === 'wind'
-            ? 480
-            : kind === 'water'
-              ? 240
-              : 180;
+    kind === 'cook'
+      ? 40
+      : kind === 'dishes'
+        ? 30
+        : kind === 'wash'
+          ? 5
+          : kind === 'asleep'
+            ? 720
+            : kind === 'heat' || kind === 'stress' || kind === 'wind'
+              ? 480
+              : kind === 'water'
+                ? 240
+                : 180;
   function fromPayload(payload) {
     const p = payload?.world_state?.scales?.physiology;
     const fields = {
@@ -1374,7 +1378,8 @@
         // The sport term mirrors plugins/respiratory_renal.py. Its 0.4 L/h
         // floor is inappropriate for light sink tasks. Keep the environmental
         // response here and the full heat budget in thermal mode.
-        const sport = effort && !['wash', 'dishes'].includes(effort.kind) ? 0.4 + 0.9 * effort.intensity : 0;
+        const sport =
+          effort && !['wash', 'dishes', 'cook'].includes(effort.kind) ? 0.4 + 0.9 * effort.intensity : 0;
         sweating += (1000 / 60) * (v.sweat ?? 1) * (sport + warmth * (0.24 + 0.42 * target));
       }
       const drive =

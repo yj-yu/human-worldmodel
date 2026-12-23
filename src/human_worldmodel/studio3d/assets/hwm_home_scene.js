@@ -531,6 +531,10 @@
       }
       if (preview) {
         scene.action = { ...preview.cfg, phase: chair.phase(preview.cfg.facing, preview.fraction) };
+        if (scene.action.cooking) {
+          scene.pot = S.HomeHobRender.sample(scene.action.cooking, preview.fraction, scene.action.kept);
+          scene.action.heating = scene.pot;
+        } else scene.pot = scene.action.previousPot;
         if (scene.action.washing)
           Object.assign(scene.action, S.HomeDishes.sample(scene.action.washing, preview.fraction));
         if (
@@ -550,6 +554,7 @@
               preview.cfg.hold ||
               preview.cfg.kind === 'wash' ||
               preview.cfg.id === 'sink' ||
+              preview.cfg.id === 'hob' ||
               preview.cfg.plate?.bites
                 ? 1
                 : w * w * (3 - 2 * w);
@@ -560,6 +565,10 @@
             scene.pitch += s * (pose.pitch - scene.pitch);
             if (scene.action.id === 'sink' && scene.action.kind === 'water')
               scene.pitch += 0.305 * S.HomeKitchen.describe(scene.action).reach;
+            if (scene.action.kind === 'cook') {
+              scene.pitch = h <= 600 ? -1.11 : -1.013;
+              scene.zoom = zoom * (w / h > 1 ? 1.367 : 1.08);
+            }
             if (scene.action.kind === 'dishes') {
               scene.pitch = h <= 620 ? -1.229 : -1.146;
               scene.zoom = zoom * (w / h > 1 ? 1.24 : 1.044);
@@ -891,19 +900,21 @@
         ? S.HomeServing.seconds(cfg.plate)
         : seated
           ? seated.seconds
-          : cfg.washing
-            ? cfg.washing.seconds
-            : cfg.kind === 'wash'
-              ? S.HomeWash.seconds
-              : cfg.kind === 'water'
-                ? (cfg.id === 'sink' ? 4.6 : 3.05) * S.HomeCup.cycles(cfg)
-                : cfg.kind === 'asleep'
-                  ? 4.6
-                  : cfg.kind === 'ergometer'
-                    ? S.HomePedal.seconds
-                    : cfg.kind === 'rest'
-                      ? 2
-                      : 2.8 * Math.min(4, cfg.foods?.length || 1);
+          : cfg.cooking
+            ? (S.HomeHobRender.seconds * cfg.kept) / cfg.cooking.duration
+            : cfg.washing
+              ? cfg.washing.seconds
+              : cfg.kind === 'wash'
+                ? S.HomeWash.seconds
+                : cfg.kind === 'water'
+                  ? (cfg.id === 'sink' ? 4.6 : 3.05) * S.HomeCup.cycles(cfg)
+                  : cfg.kind === 'asleep'
+                    ? 4.6
+                    : cfg.kind === 'ergometer'
+                      ? S.HomePedal.seconds
+                      : cfg.kind === 'rest'
+                        ? 2
+                        : 2.8 * Math.min(4, cfg.foods?.length || 1);
       const { follow, heading } = player;
       const timeline = cfg.plate
         ? S.HomeServing.timeline(cfg.plate)

@@ -93,7 +93,7 @@
   function category(id, kind) {
     if (kind === 'asleep') return 'sleep';
     if (['meal', 'water', 'coffee'].includes(kind)) return 'eat';
-    if (kind === 'dishes') return 'household';
+    if (kind === 'dishes' || kind === 'cook') return 'household';
     if (id === 'desk') return 'work';
     if (id === 'sofa') return 'leisure';
     if (id === 'bike') return 'exercise';

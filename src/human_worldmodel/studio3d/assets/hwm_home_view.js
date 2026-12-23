@@ -19,6 +19,7 @@
     void: 'bladder',
     wash: 'energy',
     dishes: 'energy',
+    cook: 'energy',
   };
   const keys = ['hr', 'glucose', 'gut', 'bladder'];
   const place = (id, t) => t(...M.stations[id][2]);
@@ -33,6 +34,7 @@
     toilet: 'void',
     basin: 'wash',
     sink: 'water',
+    hob: 'cook',
     bike: 'cycle',
   };
   function placeName(p, t) {
@@ -198,14 +200,20 @@
   }
   function vitals(d, { t, name }) {
     const kind = (d.visit || d.log.at(-1))?.action?.kind;
-    const alternate = { asleep: 'pressure', ergometer: 'sweat', wash: 'energy', dishes: 'energy' }[kind];
+    const alternate = {
+      asleep: 'pressure',
+      ergometer: 'sweat',
+      wash: 'energy',
+      dishes: 'energy',
+      cook: 'energy',
+    }[kind];
     const readings = alternate ? ['hr', 'glucose', alternate, 'bladder'] : keys;
     return readings
       .map(
         (
           k,
           i,
-        ) => `<div data-signal="${k}">${icon(k === 'energy' ? (kind === 'dishes' ? 'dishes' : 'wash') : k === 'pressure' ? 'sleep' : k === 'sweat' ? 'water' : ['pulse', 'glucose', 'stomach', 'void'][i], 17)}
+        ) => `<div data-signal="${k}">${icon(k === 'energy' ? (kind === 'cook' ? 'cook' : kind === 'dishes' ? 'dishes' : 'wash') : k === 'pressure' ? 'sleep' : k === 'sweat' ? 'water' : ['pulse', 'glucose', 'stomach', 'void'][i], 17)}
  <span>${k === 'gut' ? t('위장 탄수화물', 'Gut carbs') : k === 'bladder' ? t('방광', 'Bladder') : name(k)}</span><b>${V.value(k, H.value(d, k), k === 'energy' ? 1 : undefined)}</b><small>${V.unit(k)}</small>${spark(d, k)}</div>`,
       )
       .join('');
@@ -250,6 +258,7 @@
        ${cards.join('')}</section>${newMeal ? '<h4>' + t('새로 차리기', 'New meal') + '</h4>' : ''}`;
   }
   function actionName(e, l) {
+    if (e?.kind === 'cook') return S.HomeHobView.name(e, l.t);
     if (e?.kind === 'window')
       return e.opening
         ? l.t('거실 창 ' + e.opening + '% 열기', 'Open window ' + e.opening + '%')
@@ -286,7 +295,8 @@
     const minutes = (n, hi = 120) => field('minutes', t('시간', 'Duration'), n, 1, hi, t('분', 'min'));
     let content = '',
       label = '';
-    if (kind === 'meal') {
+    if (kind === 'cook') content = S.HomeHobView.form(day, t, select, field);
+    else if (kind === 'meal') {
       label = t('먹기', 'Eat');
       content =
         `<div id="hm-plate" role="group" aria-label="${t('담은 음식', 'Selected foods')}"></div>` +
@@ -370,8 +380,10 @@
         'hm-secondary',
       );
     const finish =
-      id === 'fridge' && kind === 'meal'
-        ? `<div class="hm-serve-actions"><button type="submit" class="hm-secondary">${t('여기서 먹기', 'Eat here')}</button>
+      kind === 'cook'
+        ? S.HomeHobView.finish(t)
+        : id === 'fridge' && kind === 'meal'
+          ? `<div class="hm-serve-actions"><button type="submit" class="hm-secondary">${t('여기서 먹기', 'Eat here')}</button>
         ${btn('serve', t('식탁에서 먹기', 'Eat at table'), icon('meal', 16) + t('식탁에서 먹기', 'Eat at table'), 'hm-go', 'id="hm-serve" disabled')}</div>`
         : `<button type="submit" class="hm-go">${icon(kind === 'dishes' ? 'dishes' : iconAt[id] || 'clock', 17)}${label}</button>`;
     return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'meal' ? t('식사', 'Meal') : k === 'rest' ? t('휴식', 'Rest') : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
@@ -483,6 +495,7 @@
  ${d.run.samples.length ? `<details class="hm-urine-evidence"><summary>${t('요당 수치를 어디까지 믿을 수 있나?', 'How reliable are the urine estimates?')}</summary>${V.urineEvidence(t)}</details>` : ''}
  ${d.log.some((x) => x.action?.kind === 'ergometer' || H.exposed(x)) ? '<p>' + t('발한 계산', 'Sweat model') + ' · ' + (d.person.thermalSweat ? t('열수지', 'Heat balance') : t('활동과 온도', 'Activity and temperature')) + '</p>' : ''}
  <div class="hm-stat">${t('실내 CO₂', 'Room CO₂')} <b>${S.HomeAirView.ppm(S.HomeAir.read(d).ppm)}</b> · ${t('거실 창', 'Window')} ${S.HomeAirView.pct(d.opening, t)}</div>
+ ${S.HomeHobView?.status(d, t) ?? ''}
  <h4>${t('집에서 한 일', 'Home history')} · ${d.log.length}</h4>
  ${steps(
    d.log

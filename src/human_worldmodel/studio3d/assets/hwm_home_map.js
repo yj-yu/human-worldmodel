@@ -53,7 +53,15 @@
   };
   // Inner track of the sliding panel in front of the fixed glazing.
   // Opening is expressed as a percentage of the 1.04 m clear travel.
-  const sash = Object.freeze({ origin: -1.48, end: 0.035, travel: 1.04, track: -3.698, y: 1.238, pull: 0.117 });
+  const sash = Object.freeze({
+    origin: -1.48,
+    end: 0.035,
+    travel: 1.04,
+    track: -3.698,
+    y: 1.238,
+    pull: 0.117,
+  });
+  const hob = Object.freeze({ x: -3.166, y: 0.965, z: 3.267, r: 0.084, lip: 0.102 });
   const stations = {
     // standing position, point of interest, names and admissible actions
     window: [[-0.965, -2.876], [-0.965, sash.y, sash.track], ['거실 창', 'Window'], []],
@@ -87,6 +95,7 @@
     ],
     basin: [[4.17, 2.952], [4.689, 1.074, 2.952], ['세면대', 'Basin'], ['wash']],
     toilet: [[3.14, 2.55], [3.14, 0.46, 3.36], ['화장실', 'Toilet'], ['void']],
+    hob: [[-3.166, 2.663], [-3.166, 1.068, 3.267], ['인덕션', 'Hob'], ['cook']],
   };
   function room([x, z]) {
     return x > 1.9 ? (z > 0.77 ? 'bath' : 'bedroom') : x < -1.5 ? 'kitchen' : 'living';
@@ -262,6 +271,7 @@
     cooling,
     skies: Object.freeze(['clear', 'cloudy', 'rain', 'snow']),
     stations,
+    hob,
     radius,
     dist,
     free,

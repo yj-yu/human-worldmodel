@@ -112,7 +112,11 @@
     const h = 0.033 - 0.008 * phase;
     const white = 0xf4e9d4;
     if (soup) {
-      post(0, h - 0.004, 0, 0.084, 0.004, 0xb74212, T.water, 26);
+      post(0, h - 0.004, 0, 0.084, 0.004, 0xdb5019, T.water, 36);
+      if (S.HomeHobRender) {
+        group(0, h + 0.001, 0, 0, () => S.HomeHobRender.noodles(m));
+        return;
+      }
       for (let j = 0; j < 10; j++) {
         const a = 2.39 * j,
           x = 0.034 * Math.sin(a),
