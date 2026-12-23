@@ -85,6 +85,8 @@ scenarios and the minute-by-minute physiology.
 
 ## Post-meal glucose
 
+[Daytime meal audit](DAYTIME.md) compares glucose and insulin contrasts after the same meal at different times. It also follows the changes in an out-of-range simulation through to a urine sample.
+
 [Learning and transfer](MEAL_LEARNING.md) compares fixed equations, ridge residuals and two fitted coefficients, with separate results for a later sensor update. It uses a four-horizon protocol and a held-out external study.
 
 Gutierrez-Osuna R, Kerr D, Mortazavi B, Das A. [CGMacros 1.0.0](https://doi.org/10.13026/3z8q-x658), PhysioNet, 2025. [Files, references and CC BY-NC-SA 4.0 terms](https://physionet.org/content/cgmacros/1.0.0/). See also Das et al., [Scientific Data 2025](https://doi.org/10.1038/s41597-025-05851-7) and Goldberger et al., [PhysioNet](https://doi.org/10.1161/01.CIR.101.23.e215). The source data remain subject to their original licenses. Use this comparison for noncommercial research. No source data are bundled here.

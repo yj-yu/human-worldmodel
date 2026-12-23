@@ -1,0 +1,2142 @@
+{
+  "solver": "18fc36a0ab5b6ef96bbdf0fc624c3f23432b9059d900214e3a1d163b7a0af982",
+  "data_sha256": "300ebf6b8c8361eca2bde9ad86e99995bdb3080711ce9bd701247743c88ad1c2",
+  "observed": {
+    "glucose": 50.243477,
+    "insulin": 12.1413086
+  },
+  "rows": [
+    {
+      "family": "Al-Naimi 2004",
+      "arm": "alnaimi",
+      "analyte": "glucose",
+      "day": 780,
+      "night": 60,
+      "minutes": 180,
+      "area": "AUC",
+      "proxy": "mixed",
+      "observed": 11.6923077,
+      "simulated_areas": [
+        19691.4065282,
+        19860.7623642
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 0.8563669,
+        "action": 1.2883945,
+        "release": 1.5037893,
+        "both": 2.2592793,
+        "constant": 58.5768742
+      }
+    },
+    {
+      "family": "Biston 1996",
+      "arm": "biston",
+      "analyte": "glucose",
+      "day": 510,
+      "night": 1200,
+      "minutes": 180,
+      "area": "iAUC",
+      "proxy": "mixed",
+      "observed": 94.6793997,
+      "simulated_areas": [
+        3290.8788225,
+        3953.9591258
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 18.3049037,
+        "action": 27.8849022,
+        "release": 36.2617173,
+        "both": 45.476083,
+        "constant": 42.8798981
+      }
+    },
+    {
+      "family": "Bo 2017",
+      "arm": "bo",
+      "analyte": "glucose",
+      "day": 480,
+      "night": 1200,
+      "minutes": 180,
+      "area": "AUC",
+      "proxy": "mixed",
+      "observed": 11.0562146,
+      "simulated_areas": [
+        19488.8164191,
+        20153.9591258
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 3.3556818,
+        "action": 5.1866574,
+        "release": 6.7357999,
+        "both": 8.6031386,
+        "constant": 58.5768742
+      }
+    },
+    {
+      "family": "Gibbs 2015",
+      "arm": "gibbs_lo",
+      "analyte": "glucose",
+      "day": 480,
+      "night": 1200,
+      "minutes": 180,
+      "area": "iAUC",
+      "proxy": "lower",
+      "observed": 74.0576497,
+      "simulated_areas": [
+        3185.7750311,
+        3828.5878699
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 18.328474,
+        "action": 27.928993,
+        "release": 22.7875326,
+        "both": 36.6885388,
+        "constant": 42.8798981
+      }
+    },
+    {
+      "family": "Gibbs 2015",
+      "arm": "gibbs_hi",
+      "analyte": "glucose",
+      "day": 480,
+      "night": 1200,
+      "minutes": 180,
+      "area": "iAUC",
+      "proxy": "higher",
+      "observed": 46.7486819,
+      "simulated_areas": [
+        3387.8624979,
+        4074.0690565
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 18.3921965,
+        "action": 27.9933844,
+        "release": 22.8474138,
+        "both": 36.7384867,
+        "constant": 42.8798981
+      }
+    },
+    {
+      "family": "Gil-Lozano 2015",
+      "arm": "gillo",
+      "analyte": "glucose",
+      "day": 660,
+      "night": 1380,
+      "minutes": 180,
+      "area": "iAUC",
+      "proxy": "mixed",
+      "observed": 12.8851541,
+      "simulated_areas": [
+        3364.110813,
+        3829.3379218
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 12.9347445,
+        "action": 19.5433944,
+        "release": 27.4202472,
+        "both": 33.8382134,
+        "constant": 58.5768742
+      }
+    },
+    {
+      "family": "Holmback",
+      "arm": "holm_c",
+      "analyte": "glucose",
+      "day": 720,
+      "night": 0,
+      "minutes": 180,
+      "area": "iAUC",
+      "proxy": "carbs",
+      "observed": 23.7523352,
+      "simulated_areas": [
+        3874.5324413,
+        4265.6095107
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 9.6086056,
+        "action": 14.4700816,
+        "release": 15.4705004,
+        "both": 23.1949044,
+        "constant": 58.5768742
+      }
+    },
+    {
+      "family": "Holmback",
+      "arm": "holm_f",
+      "analyte": "glucose",
+      "day": 720,
+      "night": 0,
+      "minutes": 180,
+      "area": "iAUC",
+      "proxy": "fat",
+      "observed": 42.8798981,
+      "simulated_areas": [
+        2435.0605476,
+        2624.2783485
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 7.4799417,
+        "action": 11.2639627,
+        "release": 12.1602659,
+        "both": 18.2220763,
+        "constant": 58.5768742
+      }
+    },
+    {
+      "family": "Leung 2017",
+      "arm": "leung_g",
+      "analyte": "glucose",
+      "day": 480,
+      "night": 1200,
+      "minutes": 120,
+      "area": "iAUC",
+      "proxy": "oral",
+      "observed": 65.9483559,
+      "simulated_areas": [
+        3094.3910097,
+        3846.7273719
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 21.6776698,
+        "action": 33.6164183,
+        "release": 42.9057525,
+        "both": 53.4037365,
+        "constant": 42.8798981
+      }
+    },
+    {
+      "family": "Leung 2017",
+      "arm": "leung_lo",
+      "analyte": "glucose",
+      "day": 480,
+      "night": 1200,
+      "minutes": 180,
+      "area": "iAUC",
+      "proxy": "lower",
+      "observed": 119.3490054,
+      "simulated_areas": [
+        3185.7750311,
+        3828.5878699
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 18.328474,
+        "action": 27.928993,
+        "release": 36.2197278,
+        "both": 45.4598322,
+        "constant": 42.8798981
+      }
+    },
+    {
+      "family": "Owen 1996",
+      "arm": "owen",
+      "analyte": "glucose",
+      "day": 480,
+      "night": 1200,
+      "minutes": 180,
+      "area": "iAUC",
+      "proxy": "mixed",
+      "observed": 66.3867506,
+      "simulated_areas": [
+        3288.8164191,
+        3953.9591258
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 18.3670667,
+        "action": 27.9701928,
+        "release": 22.8257686,
+        "both": 36.7264415,
+        "constant": 42.8798981
+      }
+    },
+    {
+      "family": "Van Cauter 1992",
+      "arm": "van12",
+      "analyte": "glucose",
+      "day": 480,
+      "night": 1200,
+      "minutes": 120,
+      "area": "iAUC",
+      "proxy": "mixed",
+      "observed": 58.5768742,
+      "simulated_areas": [
+        2568.9249058,
+        3111.9007174
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 19.116088,
+        "action": 29.1491448,
+        "release": 37.5643578,
+        "both": 47.2064634,
+        "constant": 42.8798981
+      }
+    },
+    {
+      "family": "Van Cauter 1992",
+      "arm": "van6",
+      "analyte": "glucose",
+      "day": 480,
+      "night": 1200,
+      "minutes": 120,
+      "area": "iAUC",
+      "proxy": "mixed",
+      "observed": 79.6701327,
+      "simulated_areas": [
+        2568.9249058,
+        3111.9007174
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 19.116088,
+        "action": 29.1491448,
+        "release": 37.5643578,
+        "both": 47.2064634,
+        "constant": 42.8798981
+      }
+    },
+    {
+      "family": "Al-Naimi 2004",
+      "arm": "alnaimi",
+      "analyte": "insulin",
+      "day": 780,
+      "night": 60,
+      "minutes": 180,
+      "area": "AUC",
+      "proxy": "mixed",
+      "observed": -23.8590873,
+      "simulated_areas": [
+        5130.2713086,
+        5331.4412314
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 3.8458316,
+        "action": 5.7804228,
+        "release": 1.41231,
+        "both": 2.1164833,
+        "constant": 19.8290598
+      }
+    },
+    {
+      "family": "Biston 1996",
+      "arm": "biston",
+      "analyte": "insulin",
+      "day": 510,
+      "night": 1200,
+      "minutes": 180,
+      "area": "iAUC",
+      "proxy": "mixed",
+      "observed": 23.0,
+      "simulated_areas": [
+        3735.3763337,
+        4491.7202593
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 18.3866548,
+        "action": 28.0120657,
+        "release": -7.0960024,
+        "both": 2.559467,
+        "constant": 15.916955
+      }
+    },
+    {
+      "family": "Bo 2017",
+      "arm": "bo",
+      "analyte": "insulin",
+      "day": 480,
+      "night": 1200,
+      "minutes": 180,
+      "area": "AUC",
+      "proxy": "mixed",
+      "observed": 20.9280066,
+      "simulated_areas": [
+        4903.462678,
+        5661.7202593
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 14.353894,
+        "action": 21.9504724,
+        "release": -5.5377903,
+        "both": 1.9686832,
+        "constant": 15.916955
+      }
+    },
+    {
+      "family": "Gibbs 2015",
+      "arm": "gibbs_lo",
+      "analyte": "insulin",
+      "day": 480,
+      "night": 1200,
+      "minutes": 180,
+      "area": "iAUC",
+      "proxy": "lower",
+      "observed": -22.9346486,
+      "simulated_areas": [
+        3606.6083501,
+        4337.5111061
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 18.4011018,
+        "action": 28.0456839,
+        "release": 12.1296728,
+        "both": 15.4993202,
+        "constant": 19.8290598
+      }
+    },
+    {
+      "family": "Gibbs 2015",
+      "arm": "gibbs_hi",
+      "analyte": "insulin",
+      "day": 480,
+      "night": 1200,
+      "minutes": 180,
+      "area": "iAUC",
+      "proxy": "higher",
+      "observed": 6.4300626,
+      "simulated_areas": [
+        3855.3426815,
+        4639.4704934
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 18.4613315,
+        "action": 28.1015409,
+        "release": 12.2138652,
+        "both": 15.5944342,
+        "constant": 19.8290598
+      }
+    },
+    {
+      "family": "Gil-Lozano 2015",
+      "arm": "gillo",
+      "analyte": "insulin",
+      "day": 660,
+      "night": 1380,
+      "minutes": 120,
+      "area": "iAUC",
+      "proxy": "mixed",
+      "observed": 19.8290598,
+      "simulated_areas": [
+        2905.1831622,
+        3374.9654431
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 14.9608651,
+        "action": 22.6044551,
+        "release": -4.1873019,
+        "both": 3.4198386,
+        "constant": 15.916955
+      }
+    },
+    {
+      "family": "Holmback",
+      "arm": "holm_c",
+      "analyte": "insulin",
+      "day": 720,
+      "night": 0,
+      "minutes": 180,
+      "area": "iAUC",
+      "proxy": "carbs",
+      "observed": -1.8817985,
+      "simulated_areas": [
+        4398.6909715,
+        4853.5529047
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 9.8324674,
+        "action": 14.8066489,
+        "release": 3.7691954,
+        "both": 5.6779236,
+        "constant": 19.8290598
+      }
+    },
+    {
+      "family": "Holmback",
+      "arm": "holm_f",
+      "analyte": "insulin",
+      "day": 720,
+      "night": 0,
+      "minutes": 180,
+      "area": "iAUC",
+      "proxy": "fat",
+      "observed": 10.4041888,
+      "simulated_areas": [
+        2757.1299077,
+        2976.4365483
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 7.6499206,
+        "action": 11.5199078,
+        "release": 0.9069511,
+        "both": 1.3441744,
+        "constant": 19.8290598
+      }
+    },
+    {
+      "family": "Leung 2017",
+      "arm": "leung_lo",
+      "analyte": "insulin",
+      "day": 480,
+      "night": 1200,
+      "minutes": 180,
+      "area": "iAUC",
+      "proxy": "lower",
+      "observed": 45.0082293,
+      "simulated_areas": [
+        3606.6083501,
+        4337.5111061
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 18.4011018,
+        "action": 28.0456839,
+        "release": -7.2238401,
+        "both": 2.459687,
+        "constant": 15.916955
+      }
+    },
+    {
+      "family": "Van Cauter 1992",
+      "arm": "van12",
+      "analyte": "insulin",
+      "day": 480,
+      "night": 1200,
+      "minutes": 120,
+      "area": "iAUC",
+      "proxy": "mixed",
+      "observed": 16.5137615,
+      "simulated_areas": [
+        2855.3733162,
+        3464.5751292
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 19.2786956,
+        "action": 29.3698558,
+        "release": -5.777902,
+        "both": 4.2787511,
+        "constant": 19.8290598
+      }
+    },
+    {
+      "family": "Van Cauter 1992",
+      "arm": "van6",
+      "analyte": "insulin",
+      "day": 480,
+      "night": 1200,
+      "minutes": 120,
+      "area": "iAUC",
+      "proxy": "mixed",
+      "observed": 15.916955,
+      "simulated_areas": [
+        2855.3733162,
+        3464.5751292
+      ],
+      "predicted": {
+        "null": 0.0,
+        "shipped": 19.2786956,
+        "action": 29.3698558,
+        "release": -5.777902,
+        "both": 4.2787511,
+        "constant": 19.8290598
+      }
+    }
+  ],
+  "fits": {
+    "Al-Naimi 2004": {
+      "action": [
+        0.33,
+        0
+      ],
+      "release": [
+        0.22,
+        0.11
+      ],
+      "both": [
+        0.33,
+        0.165
+      ],
+      "constant": {
+        "glucose": 58.5768742,
+        "insulin": 19.8290598
+      }
+    },
+    "Biston 1996": {
+      "action": [
+        0.33,
+        0
+      ],
+      "release": [
+        0.22,
+        0.22
+      ],
+      "both": [
+        0.33,
+        0.22
+      ],
+      "constant": {
+        "glucose": 42.8798981,
+        "insulin": 15.916955
+      }
+    },
+    "Bo 2017": {
+      "action": [
+        0.33,
+        0
+      ],
+      "release": [
+        0.22,
+        0.22
+      ],
+      "both": [
+        0.33,
+        0.22
+      ],
+      "constant": {
+        "glucose": 58.5768742,
+        "insulin": 15.916955
+      }
+    },
+    "Gibbs 2015": {
+      "action": [
+        0.33,
+        0
+      ],
+      "release": [
+        0.22,
+        0.055
+      ],
+      "both": [
+        0.33,
+        0.11
+      ],
+      "constant": {
+        "glucose": 42.8798981,
+        "insulin": 19.8290598
+      }
+    },
+    "Gil-Lozano 2015": {
+      "action": [
+        0.33,
+        0
+      ],
+      "release": [
+        0.22,
+        0.22
+      ],
+      "both": [
+        0.33,
+        0.22
+      ],
+      "constant": {
+        "glucose": 58.5768742,
+        "insulin": 15.916955
+      }
+    },
+    "Holmback": {
+      "action": [
+        0.33,
+        0
+      ],
+      "release": [
+        0.22,
+        0.11
+      ],
+      "both": [
+        0.33,
+        0.165
+      ],
+      "constant": {
+        "glucose": 58.5768742,
+        "insulin": 19.8290598
+      }
+    },
+    "Leung 2017": {
+      "action": [
+        0.33,
+        0
+      ],
+      "release": [
+        0.22,
+        0.22
+      ],
+      "both": [
+        0.33,
+        0.22
+      ],
+      "constant": {
+        "glucose": 42.8798981,
+        "insulin": 15.916955
+      }
+    },
+    "Owen 1996": {
+      "action": [
+        0.33,
+        0
+      ],
+      "release": [
+        0.22,
+        0.055
+      ],
+      "both": [
+        0.33,
+        0.11
+      ],
+      "constant": {
+        "glucose": 42.8798981,
+        "insulin": 16.5137615
+      }
+    },
+    "Van Cauter 1992": {
+      "action": [
+        0.33,
+        0
+      ],
+      "release": [
+        0.22,
+        0.22
+      ],
+      "both": [
+        0.33,
+        0.22
+      ],
+      "constant": {
+        "glucose": 42.8798981,
+        "insulin": 19.8290598
+      }
+    }
+  },
+  "comparisons": {
+    "shipped-null": {
+      "glucose": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": -0.8563669,
+          "Biston 1996": -18.3049037,
+          "Bo 2017": -3.3556818,
+          "Gibbs 2015": -18.3603352,
+          "Gil-Lozano 2015": -12.8355636,
+          "Holmback": -8.5442737,
+          "Leung 2017": -20.0030719,
+          "Owen 1996": -18.3670667,
+          "Van Cauter 1992": -19.116088
+        },
+        "mean": -13.3048168,
+        "improved": 9,
+        "interval": [
+          -17.525357,
+          -8.5820828
+        ],
+        "drop_one": [
+          -14.8608731,
+          -12.4675349
+        ]
+      },
+      "insulin": {
+        "families": 8,
+        "differences": {
+          "Al-Naimi 2004": 3.8458316,
+          "Biston 1996": -18.3866548,
+          "Bo 2017": -14.353894,
+          "Gibbs 2015": 12.0011541,
+          "Gil-Lozano 2015": -14.9608651,
+          "Holmback": 1.0912734,
+          "Leung 2017": -18.4011018,
+          "Van Cauter 1992": -13.1520208
+        },
+        "mean": -7.7895347,
+        "improved": 5,
+        "interval": [
+          -14.7871046,
+          0.1401903
+        ],
+        "drop_one": [
+          -10.6167759,
+          -6.2735965
+        ]
+      },
+      "joint": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": 1.4947324,
+          "Biston 1996": -18.3457792,
+          "Bo 2017": -8.8547879,
+          "Gibbs 2015": -3.1795906,
+          "Gil-Lozano 2015": -13.8982143,
+          "Holmback": -3.7265001,
+          "Leung 2017": -19.2020869,
+          "Owen 1996": -18.3670667,
+          "Van Cauter 1992": -16.1340544
+        },
+        "mean": -11.1348164,
+        "improved": 8,
+        "interval": [
+          -15.6939026,
+          -6.2040794
+        ],
+        "drop_one": [
+          -12.71351,
+          -10.1264076
+        ]
+      }
+    },
+    "action-null": {
+      "glucose": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": -1.2883945,
+          "Biston 1996": -27.8849022,
+          "Bo 2017": -5.1866574,
+          "Gibbs 2015": -27.9611887,
+          "Gil-Lozano 2015": -6.2269137,
+          "Holmback": -12.8670221,
+          "Leung 2017": -30.7727056,
+          "Owen 1996": -27.9701928,
+          "Van Cauter 1992": -29.1491448
+        },
+        "mean": -18.8119024,
+        "improved": 9,
+        "interval": [
+          -26.1466474,
+          -11.1995504
+        ],
+        "drop_one": [
+          -21.0023409,
+          -17.316802
+        ]
+      },
+      "insulin": {
+        "families": 8,
+        "differences": {
+          "Al-Naimi 2004": 5.7804228,
+          "Biston 1996": -17.9879343,
+          "Bo 2017": -19.9055407,
+          "Gibbs 2015": 21.6435498,
+          "Gil-Lozano 2015": -17.0536645,
+          "Holmback": 2.7590895,
+          "Leung 2017": -28.0456839,
+          "Van Cauter 1992": -3.0608607
+        },
+        "mean": -6.9838277,
+        "improved": 5,
+        "interval": [
+          -17.2540937,
+          4.099023
+        ],
+        "drop_one": [
+          -11.0734531,
+          -3.9749912
+        ]
+      },
+      "joint": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": 2.2460141,
+          "Biston 1996": -22.9364182,
+          "Bo 2017": -12.5460991,
+          "Gibbs 2015": -3.1588195,
+          "Gil-Lozano 2015": -11.6402891,
+          "Holmback": -5.0539663,
+          "Leung 2017": -29.4091948,
+          "Owen 1996": -27.9701928,
+          "Van Cauter 1992": -16.1050028
+        },
+        "mean": -14.0637743,
+        "improved": 8,
+        "interval": [
+          -20.8986698,
+          -7.281014
+        ],
+        "drop_one": [
+          -16.1024978,
+          -12.1455967
+        ]
+      }
+    },
+    "action-shipped": {
+      "glucose": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": -0.4320277,
+          "Biston 1996": -9.5799985,
+          "Bo 2017": -1.8309756,
+          "Gibbs 2015": -9.6008535,
+          "Gil-Lozano 2015": 6.6086498,
+          "Holmback": -4.3227484,
+          "Leung 2017": -10.7696338,
+          "Owen 1996": -9.6031261,
+          "Van Cauter 1992": -10.0330569
+        },
+        "mean": -5.5070856,
+        "improved": 8,
+        "interval": [
+          -8.9135806,
+          -1.6030341
+        ],
+        "drop_one": [
+          -7.0215526,
+          -4.8492671
+        ]
+      },
+      "insulin": {
+        "families": 8,
+        "differences": {
+          "Al-Naimi 2004": 1.9345912,
+          "Biston 1996": 0.3987205,
+          "Bo 2017": -5.5516467,
+          "Gibbs 2015": 9.6423957,
+          "Gil-Lozano 2015": -2.0927994,
+          "Holmback": 1.6678161,
+          "Leung 2017": -9.644582,
+          "Van Cauter 1992": 10.0911602
+        },
+        "mean": 0.8057069,
+        "improved": 3,
+        "interval": [
+          -3.5869275,
+          5.2808752
+        ],
+        "drop_one": [
+          -0.5207864,
+          2.2986054
+        ]
+      },
+      "joint": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": 0.7512818,
+          "Biston 1996": -4.590639,
+          "Bo 2017": -3.6913112,
+          "Gibbs 2015": 0.0207711,
+          "Gil-Lozano 2015": 2.2579252,
+          "Holmback": -1.3274662,
+          "Leung 2017": -10.2071079,
+          "Owen 1996": -9.6031261,
+          "Van Cauter 1992": 0.0290516
+        },
+        "mean": -2.9289578,
+        "improved": 5,
+        "interval": [
+          -5.8223185,
+          -0.3298972
+        ],
+        "drop_one": [
+          -3.5773182,
+          -2.0191891
+        ]
+      }
+    },
+    "release-null": {
+      "glucose": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": -1.5037893,
+          "Biston 1996": -36.2617173,
+          "Bo 2017": -6.7357999,
+          "Gibbs 2015": -22.8174732,
+          "Gil-Lozano 2015": 1.6499391,
+          "Holmback": -13.8153832,
+          "Leung 2017": -39.5627402,
+          "Owen 1996": -22.8257686,
+          "Van Cauter 1992": -37.5643578
+        },
+        "mean": -19.9374545,
+        "improved": 8,
+        "interval": [
+          -29.5329555,
+          -10.2818801
+        ],
+        "drop_one": [
+          -22.6358787,
+          -17.4842938
+        ]
+      },
+      "insulin": {
+        "families": 8,
+        "differences": {
+          "Al-Naimi 2004": 1.41231,
+          "Biston 1996": 7.0960024,
+          "Bo 2017": 5.5377903,
+          "Gibbs 2015": 5.7417064,
+          "Gil-Lozano 2015": 4.1873019,
+          "Holmback": 1.4311221,
+          "Leung 2017": 7.2238401,
+          "Van Cauter 1992": 5.777902
+        },
+        "mean": 4.8009969,
+        "improved": 0,
+        "interval": [
+          3.2258034,
+          6.2195685
+        ],
+        "drop_one": [
+          4.4548764,
+          5.285095
+        ]
+      },
+      "joint": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": -0.0457397,
+          "Biston 1996": -14.5828574,
+          "Bo 2017": -0.5990048,
+          "Gibbs 2015": -8.5378834,
+          "Gil-Lozano 2015": 2.9186205,
+          "Holmback": -6.1921305,
+          "Leung 2017": -16.16945,
+          "Owen 1996": -22.8257686,
+          "Van Cauter 1992": -15.8932279
+        },
+        "mean": -9.1030491,
+        "improved": 8,
+        "interval": [
+          -14.5757751,
+          -3.7452285
+        ],
+        "drop_one": [
+          -10.6057578,
+          -7.3877092
+        ]
+      }
+    },
+    "release-shipped": {
+      "glucose": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": -0.6474225,
+          "Biston 1996": -17.9568136,
+          "Bo 2017": -3.3801181,
+          "Gibbs 2015": -4.4571379,
+          "Gil-Lozano 2015": 14.4855027,
+          "Holmback": -5.2711095,
+          "Leung 2017": -19.5596683,
+          "Owen 1996": -4.458702,
+          "Van Cauter 1992": -18.4482698
+        },
+        "mean": -6.6326377,
+        "improved": 8,
+        "interval": [
+          -13.2013541,
+          0.4177111
+        ],
+        "drop_one": [
+          -9.2724052,
+          -5.0167588
+        ]
+      },
+      "insulin": {
+        "families": 8,
+        "differences": {
+          "Al-Naimi 2004": -2.4335216,
+          "Biston 1996": 25.4826572,
+          "Bo 2017": 19.8916843,
+          "Gibbs 2015": -6.2594477,
+          "Gil-Lozano 2015": 19.148167,
+          "Holmback": 0.3398487,
+          "Leung 2017": 25.6249419,
+          "Van Cauter 1992": 18.9299229
+        },
+        "mean": 12.5905316,
+        "improved": 2,
+        "interval": [
+          3.715082,
+          20.7371937
+        ],
+        "drop_one": [
+          10.728473,
+          15.2833858
+        ]
+      },
+      "joint": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": -1.540472,
+          "Biston 1996": 3.7629218,
+          "Bo 2017": 8.2557831,
+          "Gibbs 2015": -5.3582928,
+          "Gil-Lozano 2015": 16.8168348,
+          "Holmback": -2.4656304,
+          "Leung 2017": 3.0326368,
+          "Owen 1996": -4.458702,
+          "Van Cauter 1992": 0.2408265
+        },
+        "mean": 2.0317673,
+        "improved": 4,
+        "interval": [
+          -1.8960395,
+          6.6754624
+        ],
+        "drop_one": [
+          0.1836339,
+          2.9555248
+        ]
+      }
+    },
+    "both-null": {
+      "glucose": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": -2.2592793,
+          "Biston 1996": -45.476083,
+          "Bo 2017": -8.6031386,
+          "Gibbs 2015": -36.7135128,
+          "Gil-Lozano 2015": 8.0679053,
+          "Holmback": -20.7084903,
+          "Leung 2017": -49.4317843,
+          "Owen 1996": -36.7264415,
+          "Van Cauter 1992": -47.2064634
+        },
+        "mean": -26.5619209,
+        "improved": 8,
+        "interval": [
+          -39.2120704,
+          -13.1275452
+        ],
+        "drop_one": [
+          -30.8906492,
+          -23.703188
+        ]
+      },
+      "insulin": {
+        "families": 8,
+        "differences": {
+          "Al-Naimi 2004": 2.1164833,
+          "Biston 1996": -2.559467,
+          "Bo 2017": -1.9686832,
+          "Gibbs 2015": 9.1168146,
+          "Gil-Lozano 2015": -3.4198386,
+          "Holmback": 2.1668746,
+          "Leung 2017": -2.459687,
+          "Van Cauter 1992": -4.2787511
+        },
+        "mean": -0.1607818,
+        "improved": 5,
+        "interval": [
+          -2.6898337,
+          2.9669002
+        ],
+        "drop_one": [
+          -1.4861527,
+          0.4274995
+        ]
+      },
+      "joint": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": -0.071398,
+          "Biston 1996": -24.017775,
+          "Bo 2017": -5.2859109,
+          "Gibbs 2015": -13.7983491,
+          "Gil-Lozano 2015": 2.3240333,
+          "Holmback": -9.2708079,
+          "Leung 2017": -25.9457357,
+          "Owen 1996": -36.7264415,
+          "Van Cauter 1992": -25.7426073
+        },
+        "mean": -15.3927769,
+        "improved": 8,
+        "interval": [
+          -23.7441216,
+          -7.2947278
+        ],
+        "drop_one": [
+          -17.6073782,
+          -12.7260688
+        ]
+      }
+    },
+    "both-shipped": {
+      "glucose": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": -1.4029124,
+          "Biston 1996": -27.1711794,
+          "Bo 2017": -5.2474567,
+          "Gibbs 2015": -18.3531775,
+          "Gil-Lozano 2015": 20.9034688,
+          "Holmback": -12.1642166,
+          "Leung 2017": -29.4287124,
+          "Owen 1996": -18.3593749,
+          "Van Cauter 1992": -28.0903754
+        },
+        "mean": -13.2571041,
+        "improved": 8,
+        "interval": [
+          -22.3209258,
+          -2.5514532
+        ],
+        "drop_one": [
+          -17.5271757,
+          -11.235653
+        ]
+      },
+      "insulin": {
+        "families": 8,
+        "differences": {
+          "Al-Naimi 2004": -1.7293483,
+          "Biston 1996": 15.8271878,
+          "Bo 2017": 12.3852108,
+          "Gibbs 2015": -2.8843395,
+          "Gil-Lozano 2015": 11.5410265,
+          "Holmback": 1.0756011,
+          "Leung 2017": 15.9414149,
+          "Van Cauter 1992": 8.8732697
+        },
+        "mean": 7.6287529,
+        "improved": 2,
+        "interval": [
+          2.5060617,
+          12.4813992
+        ],
+        "drop_one": [
+          6.4412297,
+          9.1306232
+        ]
+      },
+      "joint": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": -1.5661304,
+          "Biston 1996": -5.6719958,
+          "Bo 2017": 3.568877,
+          "Gibbs 2015": -10.6187585,
+          "Gil-Lozano 2015": 16.2222477,
+          "Holmback": -5.5443078,
+          "Leung 2017": -6.7436488,
+          "Owen 1996": -18.3593749,
+          "Van Cauter 1992": -9.6085529
+        },
+        "mean": -4.2579605,
+        "improved": 7,
+        "interval": [
+          -9.9520915,
+          2.1408854
+        ],
+        "drop_one": [
+          -6.8179865,
+          -2.4952837
+        ]
+      }
+    },
+    "constant-null": {
+      "glucose": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": 35.1922588,
+          "Biston 1996": -42.8798981,
+          "Bo 2017": 36.4644451,
+          "Gibbs 2015": -42.8798981,
+          "Gil-Lozano 2015": 32.8065661,
+          "Holmback": -8.0553591,
+          "Leung 2017": -42.8798981,
+          "Owen 1996": -42.8798981,
+          "Van Cauter 1992": -42.8798981
+        },
+        "mean": -13.1101755,
+        "improved": 6,
+        "interval": [
+          -34.4702909,
+          9.5922686
+        ],
+        "drop_one": [
+          -19.3070031,
+          -9.3889602
+        ]
+      },
+      "insulin": {
+        "families": 8,
+        "differences": {
+          "Al-Naimi 2004": 19.8290598,
+          "Biston 1996": -15.916955,
+          "Bo 2017": -15.916955,
+          "Gibbs 2015": 13.3989972,
+          "Gil-Lozano 2015": -15.916955,
+          "Holmback": 9.424871,
+          "Leung 2017": -15.916955,
+          "Van Cauter 1992": -12.6016567
+        },
+        "mean": -4.2020686,
+        "improved": 5,
+        "interval": [
+          -12.7492268,
+          6.3770012
+        ],
+        "drop_one": [
+          -7.6350869,
+          -2.5285134
+        ]
+      },
+      "joint": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": 27.5106593,
+          "Biston 1996": -29.3984265,
+          "Bo 2017": 10.273745,
+          "Gibbs 2015": -14.7404504,
+          "Gil-Lozano 2015": 8.4448055,
+          "Holmback": 0.684756,
+          "Leung 2017": -29.3984265,
+          "Owen 1996": -42.8798981,
+          "Van Cauter 1992": -27.7407774
+        },
+        "mean": -10.8048903,
+        "improved": 5,
+        "interval": [
+          -24.892029,
+          3.8103488
+        ],
+        "drop_one": [
+          -15.594334,
+          -6.7955144
+        ]
+      }
+    },
+    "constant-shipped": {
+      "glucose": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": 36.0486257,
+          "Biston 1996": -24.5749944,
+          "Bo 2017": 39.8201269,
+          "Gibbs 2015": -24.5195628,
+          "Gil-Lozano 2015": 45.6421297,
+          "Holmback": 0.4889146,
+          "Leung 2017": -22.8768262,
+          "Owen 1996": -24.5128314,
+          "Van Cauter 1992": -23.7638101
+        },
+        "mean": 0.1946413,
+        "improved": 5,
+        "interval": [
+          -17.5286764,
+          20.1167908
+        ],
+        "drop_one": [
+          -5.4862947,
+          3.2908458
+        ]
+      },
+      "insulin": {
+        "families": 8,
+        "differences": {
+          "Al-Naimi 2004": 15.9832282,
+          "Biston 1996": 2.4696998,
+          "Bo 2017": -1.563061,
+          "Gibbs 2015": 1.3978431,
+          "Gil-Lozano 2015": -0.9560899,
+          "Holmback": 8.3335976,
+          "Leung 2017": 2.4841468,
+          "Van Cauter 1992": 0.5503642
+        },
+        "mean": 3.5874661,
+        "improved": 2,
+        "interval": [
+          0.3613592,
+          7.7551403
+        ],
+        "drop_one": [
+          1.816643,
+          4.3232557
+        ]
+      },
+      "joint": {
+        "families": 9,
+        "differences": {
+          "Al-Naimi 2004": 26.015927,
+          "Biston 1996": -11.0526473,
+          "Bo 2017": 19.128533,
+          "Gibbs 2015": -11.5608598,
+          "Gil-Lozano 2015": 22.3430199,
+          "Holmback": 4.4112561,
+          "Leung 2017": -10.1963397,
+          "Owen 1996": -24.5128314,
+          "Van Cauter 1992": -11.606723
+        },
+        "mean": 0.3299261,
+        "improved": 5,
+        "interval": [
+          -10.6421994,
+          11.6915617
+        ],
+        "drop_one": [
+          -2.880824,
+          3.4352708
+        ]
+      }
+    }
+  },
+  "scores": {
+    "null": {
+      "glucose": {
+        "mae": 50.243477,
+        "bias": -50.243477,
+        "families": {
+          "Al-Naimi 2004": 11.6923077,
+          "Biston 1996": 94.6793997,
+          "Bo 2017": 11.0562146,
+          "Gibbs 2015": 60.4031658,
+          "Gil-Lozano 2015": 12.8851541,
+          "Holmback": 33.3161166,
+          "Leung 2017": 92.6486807,
+          "Owen 1996": 66.3867506,
+          "Van Cauter 1992": 69.1235034
+        }
+      },
+      "insulin": {
+        "mae": 21.2081363,
+        "bias": -12.1413086,
+        "families": {
+          "Al-Naimi 2004": 23.8590873,
+          "Biston 1996": 23.0,
+          "Bo 2017": 20.9280066,
+          "Gibbs 2015": 14.6823556,
+          "Gil-Lozano 2015": 19.8290598,
+          "Holmback": 6.1429936,
+          "Leung 2017": 45.0082293,
+          "Van Cauter 1992": 16.2153582
+        }
+      },
+      "joint": {
+        "mae": 38.2357297,
+        "bias": -34.2060285,
+        "families": {
+          "Al-Naimi 2004": 17.7756975,
+          "Biston 1996": 58.8396999,
+          "Bo 2017": 15.9921106,
+          "Gibbs 2015": 37.5427607,
+          "Gil-Lozano 2015": 16.3571069,
+          "Holmback": 19.7295551,
+          "Leung 2017": 68.828455,
+          "Owen 1996": 66.3867506,
+          "Van Cauter 1992": 42.6694308
+        }
+      }
+    },
+    "shipped": {
+      "glucose": {
+        "mae": 36.9386602,
+        "bias": -36.9276401,
+        "families": {
+          "Al-Naimi 2004": 10.8359408,
+          "Biston 1996": 76.3744961,
+          "Bo 2017": 7.7005327,
+          "Gibbs 2015": 42.0428305,
+          "Gil-Lozano 2015": 0.0495905,
+          "Holmback": 24.7718429,
+          "Leung 2017": 72.6456088,
+          "Owen 1996": 48.019684,
+          "Van Cauter 1992": 50.0074155
+        }
+      },
+      "insulin": {
+        "mae": 13.4186016,
+        "bias": 2.4086231,
+        "families": {
+          "Al-Naimi 2004": 27.7049189,
+          "Biston 1996": 4.6133452,
+          "Bo 2017": 6.5741126,
+          "Gibbs 2015": 26.6835097,
+          "Gil-Lozano 2015": 4.8681947,
+          "Holmback": 7.2342671,
+          "Leung 2017": 26.6071274,
+          "Van Cauter 1992": 3.0633374
+        }
+      },
+      "joint": {
+        "mae": 27.1009133,
+        "bias": -20.0610811,
+        "families": {
+          "Al-Naimi 2004": 19.2704298,
+          "Biston 1996": 40.4939206,
+          "Bo 2017": 7.1373226,
+          "Gibbs 2015": 34.3631701,
+          "Gil-Lozano 2015": 2.4588926,
+          "Holmback": 16.003055,
+          "Leung 2017": 49.6263681,
+          "Owen 1996": 48.019684,
+          "Van Cauter 1992": 26.5353764
+        }
+      }
+    },
+    "action": {
+      "glucose": {
+        "mae": 31.4315746,
+        "bias": -29.9519656,
+        "families": {
+          "Al-Naimi 2004": 10.4039131,
+          "Biston 1996": 66.7944975,
+          "Bo 2017": 5.8695571,
+          "Gibbs 2015": 32.4419771,
+          "Gil-Lozano 2015": 6.6582403,
+          "Holmback": 20.4490945,
+          "Leung 2017": 61.875975,
+          "Owen 1996": 38.4165579,
+          "Van Cauter 1992": 39.9743586
+        }
+      },
+      "insulin": {
+        "mae": 14.2243086,
+        "bias": 9.9836722,
+        "families": {
+          "Al-Naimi 2004": 29.6395101,
+          "Biston 1996": 5.0120657,
+          "Bo 2017": 1.0224658,
+          "Gibbs 2015": 36.3259054,
+          "Gil-Lozano 2015": 2.7753953,
+          "Holmback": 8.9020832,
+          "Leung 2017": 16.9625454,
+          "Van Cauter 1992": 13.1544976
+        }
+      },
+      "joint": {
+        "mae": 24.1719554,
+        "bias": -12.6730484,
+        "families": {
+          "Al-Naimi 2004": 20.0217116,
+          "Biston 1996": 35.9032816,
+          "Bo 2017": 3.4460115,
+          "Gibbs 2015": 34.3839412,
+          "Gil-Lozano 2015": 4.7168178,
+          "Holmback": 14.6755888,
+          "Leung 2017": 39.4192602,
+          "Owen 1996": 38.4165579,
+          "Van Cauter 1992": 26.5644281
+        }
+      }
+    },
+    "release": {
+      "glucose": {
+        "mae": 30.3060225,
+        "bias": -27.0760018,
+        "families": {
+          "Al-Naimi 2004": 10.1885184,
+          "Biston 1996": 58.4176825,
+          "Bo 2017": 4.3204146,
+          "Gibbs 2015": 37.5856926,
+          "Gil-Lozano 2015": 14.5350932,
+          "Holmback": 19.5007335,
+          "Leung 2017": 53.0859405,
+          "Owen 1996": 43.560982,
+          "Van Cauter 1992": 31.5591456
+        }
+      },
+      "insulin": {
+        "mae": 26.0091332,
+        "bias": -13.8788942,
+        "families": {
+          "Al-Naimi 2004": 25.2713972,
+          "Biston 1996": 30.0960024,
+          "Bo 2017": 26.4657968,
+          "Gibbs 2015": 20.424062,
+          "Gil-Lozano 2015": 24.0163617,
+          "Holmback": 7.5741158,
+          "Leung 2017": 52.2320694,
+          "Van Cauter 1992": 21.9932603
+        }
+      },
+      "joint": {
+        "mae": 29.1326806,
+        "bias": -22.1264529,
+        "families": {
+          "Al-Naimi 2004": 17.7299578,
+          "Biston 1996": 44.2568424,
+          "Bo 2017": 15.3931057,
+          "Gibbs 2015": 29.0048773,
+          "Gil-Lozano 2015": 19.2757274,
+          "Holmback": 13.5374246,
+          "Leung 2017": 52.6590049,
+          "Owen 1996": 43.560982,
+          "Van Cauter 1992": 26.776203
+        }
+      }
+    },
+    "both": {
+      "glucose": {
+        "mae": 23.6815561,
+        "bias": -19.0253207,
+        "families": {
+          "Al-Naimi 2004": 9.4330284,
+          "Biston 1996": 49.2033167,
+          "Bo 2017": 2.453076,
+          "Gibbs 2015": 23.689653,
+          "Gil-Lozano 2015": 20.9530593,
+          "Holmback": 12.6076263,
+          "Leung 2017": 43.2168963,
+          "Owen 1996": 29.6603091,
+          "Van Cauter 1992": 21.91704
+        }
+      },
+      "insulin": {
+        "mae": 21.0473545,
+        "bias": -7.6587041,
+        "families": {
+          "Al-Naimi 2004": 25.9755705,
+          "Biston 1996": 20.440533,
+          "Bo 2017": 18.9593233,
+          "Gibbs 2015": 23.7991702,
+          "Gil-Lozano 2015": 16.4092213,
+          "Holmback": 8.3098682,
+          "Leung 2017": 42.5485423,
+          "Van Cauter 1992": 11.9366071
+        }
+      },
+      "joint": {
+        "mae": 22.8429528,
+        "bias": -14.5643238,
+        "families": {
+          "Al-Naimi 2004": 17.7042995,
+          "Biston 1996": 34.8219248,
+          "Bo 2017": 10.7061997,
+          "Gibbs 2015": 23.7444116,
+          "Gil-Lozano 2015": 18.6811403,
+          "Holmback": 10.4587472,
+          "Leung 2017": 42.8827193,
+          "Owen 1996": 29.6603091,
+          "Van Cauter 1992": 16.9268236
+        }
+      }
+    },
+    "constant": {
+      "glucose": {
+        "mae": 37.1333015,
+        "bias": -0.3871451,
+        "families": {
+          "Al-Naimi 2004": 46.8845665,
+          "Biston 1996": 51.7995017,
+          "Bo 2017": 47.5206597,
+          "Gibbs 2015": 17.5232677,
+          "Gil-Lozano 2015": 45.6917201,
+          "Holmback": 25.2607576,
+          "Leung 2017": 49.7687826,
+          "Owen 1996": 23.5068526,
+          "Van Cauter 1992": 26.2436054
+        }
+      },
+      "insulin": {
+        "mae": 17.0060677,
+        "bias": 5.7316988,
+        "families": {
+          "Al-Naimi 2004": 43.6881471,
+          "Biston 1996": 7.083045,
+          "Bo 2017": 5.0110516,
+          "Gibbs 2015": 28.0813528,
+          "Gil-Lozano 2015": 3.9121048,
+          "Holmback": 15.5678647,
+          "Leung 2017": 29.0912743,
+          "Van Cauter 1992": 3.6137016
+        }
+      },
+      "joint": {
+        "mae": 27.4308393,
+        "bias": 1.0479129,
+        "families": {
+          "Al-Naimi 2004": 45.2863568,
+          "Biston 1996": 29.4412733,
+          "Bo 2017": 26.2658556,
+          "Gibbs 2015": 22.8023103,
+          "Gil-Lozano 2015": 24.8019125,
+          "Holmback": 20.4143111,
+          "Leung 2017": 39.4300285,
+          "Owen 1996": 23.5068526,
+          "Van Cauter 1992": 14.9286535
+        }
+      }
+    }
+  },
+  "variants": {
+    "fixed120": {
+      "glucose": {
+        "mae": 36.5214272,
+        "bias": -36.1262171,
+        "families": {
+          "Al-Naimi 2004": 10.3394115,
+          "Biston 1996": 75.5333813,
+          "Bo 2017": 7.0755739,
+          "Gibbs 2015": 41.2830397,
+          "Gil-Lozano 2015": 1.7784456,
+          "Holmback": 23.1701994,
+          "Leung 2017": 72.2347156,
+          "Owen 1996": 47.2706627,
+          "Van Cauter 1992": 50.0074155
+        }
+      },
+      "insulin": {
+        "mae": 13.415151,
+        "bias": 3.2917977,
+        "families": {
+          "Al-Naimi 2004": 29.3426075,
+          "Biston 1996": 3.6776656,
+          "Bo 2017": 5.4659305,
+          "Gibbs 2015": 27.5295427,
+          "Gil-Lozano 2015": 4.8681947,
+          "Holmback": 7.6800467,
+          "Leung 2017": 25.6938827,
+          "Van Cauter 1992": 3.0633374
+        }
+      },
+      "joint": {
+        "mae": 26.8491509,
+        "bias": -19.2262353,
+        "families": {
+          "Al-Naimi 2004": 19.8410095,
+          "Biston 1996": 39.6055235,
+          "Bo 2017": 6.2707522,
+          "Gibbs 2015": 34.4062912,
+          "Gil-Lozano 2015": 3.3233202,
+          "Holmback": 15.4251231,
+          "Leung 2017": 48.9642992,
+          "Owen 1996": 47.2706627,
+          "Van Cauter 1992": 26.5353764
+        }
+      }
+    },
+    "fixed240": {
+      "glucose": {
+        "mae": 37.6923703,
+        "bias": -37.6923703,
+        "families": {
+          "Al-Naimi 2004": 11.1521469,
+          "Biston 1996": 76.9692689,
+          "Bo 2017": 8.1643166,
+          "Gibbs 2015": 42.5668794,
+          "Gil-Lozano 2015": 1.2220487,
+          "Holmback": 26.0566217,
+          "Leung 2017": 73.276668,
+          "Owen 1996": 48.5433148,
+          "Van Cauter 1992": 51.2800676
+        }
+      },
+      "insulin": {
+        "mae": 13.6552026,
+        "bias": 1.2234783,
+        "families": {
+          "Al-Naimi 2004": 26.5189923,
+          "Biston 1996": 5.2056716,
+          "Bo 2017": 7.4075372,
+          "Gibbs 2015": 26.1640473,
+          "Gil-Lozano 2015": 8.0034972,
+          "Holmback": 7.0957559,
+          "Leung 2017": 27.1425602,
+          "Van Cauter 1992": 1.7035594
+        }
+      },
+      "joint": {
+        "mae": 27.6120149,
+        "bias": -20.9992678,
+        "families": {
+          "Al-Naimi 2004": 18.8355696,
+          "Biston 1996": 41.0874702,
+          "Bo 2017": 7.7859269,
+          "Gibbs 2015": 34.3654633,
+          "Gil-Lozano 2015": 4.612773,
+          "Holmback": 16.5761888,
+          "Leung 2017": 50.2096141,
+          "Owen 1996": 48.5433148,
+          "Van Cauter 1992": 26.4918135
+        }
+      }
+    },
+    "positive": {
+      "glucose": {
+        "mae": 36.9386602,
+        "bias": -36.9276401,
+        "families": {
+          "Al-Naimi 2004": 10.8359408,
+          "Biston 1996": 76.3744961,
+          "Bo 2017": 7.7005327,
+          "Gibbs 2015": 42.0428305,
+          "Gil-Lozano 2015": 0.0495905,
+          "Holmback": 24.7718429,
+          "Leung 2017": 72.6456088,
+          "Owen 1996": 48.019684,
+          "Van Cauter 1992": 50.0074155
+        }
+      },
+      "insulin": {
+        "mae": 13.4186016,
+        "bias": 2.4086231,
+        "families": {
+          "Al-Naimi 2004": 27.7049189,
+          "Biston 1996": 4.6133452,
+          "Bo 2017": 6.5741126,
+          "Gibbs 2015": 26.6835097,
+          "Gil-Lozano 2015": 4.8681947,
+          "Holmback": 7.2342671,
+          "Leung 2017": 26.6071274,
+          "Van Cauter 1992": 3.0633374
+        }
+      },
+      "joint": {
+        "mae": 27.1009133,
+        "bias": -20.0610811,
+        "families": {
+          "Al-Naimi 2004": 19.2704298,
+          "Biston 1996": 40.4939206,
+          "Bo 2017": 7.1373226,
+          "Gibbs 2015": 34.3631701,
+          "Gil-Lozano 2015": 2.4588926,
+          "Holmback": 16.003055,
+          "Leung 2017": 49.6263681,
+          "Owen 1996": 48.019684,
+          "Van Cauter 1992": 26.5353764
+        }
+      }
+    },
+    "common": {
+      "glucose": {
+        "mae": 37.0125201,
+        "bias": -37.0015,
+        "families": {
+          "Al-Naimi 2004": 10.8359408,
+          "Biston 1996": 76.3744961,
+          "Bo 2017": 7.7005327,
+          "Gibbs 2015": 42.0360991,
+          "Gil-Lozano 2015": 0.0495905,
+          "Holmback": 24.1818187,
+          "Leung 2017": 73.9071034,
+          "Owen 1996": 48.019684,
+          "Van Cauter 1992": 50.0074155
+        }
+      },
+      "insulin": {
+        "mae": 13.2784281,
+        "bias": 2.4898553,
+        "families": {
+          "Al-Naimi 2004": 27.7049189,
+          "Biston 1996": 4.6133452,
+          "Bo 2017": 6.5741126,
+          "Gibbs 2015": 26.6897572,
+          "Gil-Lozano 2015": 4.8681947,
+          "Holmback": 6.1429936,
+          "Leung 2017": 26.5707651,
+          "Van Cauter 1992": 3.0633374
+        }
+      },
+      "joint": {
+        "mae": 27.0755439,
+        "bias": -20.0619079,
+        "families": {
+          "Al-Naimi 2004": 19.2704298,
+          "Biston 1996": 40.4939206,
+          "Bo 2017": 7.1373226,
+          "Gibbs 2015": 34.3629282,
+          "Gil-Lozano 2015": 2.4588926,
+          "Holmback": 15.1624062,
+          "Leung 2017": 50.2389342,
+          "Owen 1996": 48.019684,
+          "Van Cauter 1992": 26.5353764
+        }
+      }
+    },
+    "small": {
+      "glucose": {
+        "mae": 38.977509,
+        "bias": -38.977509,
+        "families": {
+          "Al-Naimi 2004": 11.1808549,
+          "Biston 1996": 78.7035091,
+          "Bo 2017": 8.8628336,
+          "Gibbs 2015": 44.350196,
+          "Gil-Lozano 2015": 1.8439018,
+          "Holmback": 25.6564455,
+          "Leung 2017": 76.6623159,
+          "Owen 1996": 50.3337808,
+          "Van Cauter 1992": 53.2037436
+        }
+      },
+      "insulin": {
+        "mae": 13.8387148,
+        "bias": 0.1246019,
+        "families": {
+          "Al-Naimi 2004": 26.6783048,
+          "Biston 1996": 7.000825,
+          "Bo 2017": 9.4727557,
+          "Gibbs 2015": 24.3179218,
+          "Gil-Lozano 2015": 7.7136696,
+          "Holmback": 6.1429936,
+          "Leung 2017": 28.9426004,
+          "Van Cauter 1992": 0.4406476
+        }
+      },
+      "joint": {
+        "mae": 28.4356156,
+        "bias": -22.2296971,
+        "families": {
+          "Al-Naimi 2004": 18.9295798,
+          "Biston 1996": 42.8521671,
+          "Bo 2017": 9.1677946,
+          "Gibbs 2015": 34.3340589,
+          "Gil-Lozano 2015": 4.7787857,
+          "Holmback": 15.8997195,
+          "Leung 2017": 52.8024582,
+          "Owen 1996": 50.3337808,
+          "Van Cauter 1992": 26.8221956
+        }
+      }
+    },
+    "large": {
+      "glucose": {
+        "mae": 36.1130295,
+        "bias": -35.8661952,
+        "families": {
+          "Al-Naimi 2004": 10.5432795,
+          "Biston 1996": 75.083297,
+          "Bo 2017": 6.7399046,
+          "Gibbs 2015": 40.7543432,
+          "Gil-Lozano 2015": 1.1107541,
+          "Holmback": 23.3486362,
+          "Leung 2017": 72.4080526,
+          "Owen 1996": 46.737928,
+          "Van Cauter 1992": 48.29107
+        }
+      },
+      "insulin": {
+        "mae": 13.0199425,
+        "bias": 3.8033881,
+        "families": {
+          "Al-Naimi 2004": 28.349975,
+          "Biston 1996": 3.29063,
+          "Bo 2017": 4.8132212,
+          "Gibbs 2015": 28.0028419,
+          "Gil-Lozano 2015": 3.4029655,
+          "Holmback": 6.1429936,
+          "Leung 2017": 25.2576804,
+          "Van Cauter 1992": 4.8992323
+        }
+      },
+      "joint": {
+        "mae": 26.4397074,
+        "bias": -18.8392545,
+        "families": {
+          "Al-Naimi 2004": 19.4466272,
+          "Biston 1996": 39.1869635,
+          "Bo 2017": 5.7765629,
+          "Gibbs 2015": 34.3785925,
+          "Gil-Lozano 2015": 2.2568598,
+          "Holmback": 14.7458149,
+          "Leung 2017": 48.8328665,
+          "Owen 1996": 46.737928,
+          "Van Cauter 1992": 26.5951511
+        }
+      }
+    }
+  },
+  "directions": [
+    {
+      "arm": "alnaimi",
+      "same_publication": true,
+      "same_window": true,
+      "observed_opposite": true,
+      "shipped_opposite": false
+    },
+    {
+      "arm": "biston",
+      "same_publication": true,
+      "same_window": true,
+      "observed_opposite": false,
+      "shipped_opposite": false
+    },
+    {
+      "arm": "bo",
+      "same_publication": true,
+      "same_window": true,
+      "observed_opposite": false,
+      "shipped_opposite": false
+    },
+    {
+      "arm": "gibbs_lo",
+      "same_publication": true,
+      "same_window": true,
+      "observed_opposite": true,
+      "shipped_opposite": false
+    },
+    {
+      "arm": "gibbs_hi",
+      "same_publication": true,
+      "same_window": true,
+      "observed_opposite": false,
+      "shipped_opposite": false
+    },
+    {
+      "arm": "gillo",
+      "same_publication": true,
+      "same_window": false,
+      "observed_opposite": false,
+      "shipped_opposite": false
+    },
+    {
+      "arm": "holm_c",
+      "same_publication": false,
+      "same_window": true,
+      "observed_opposite": true,
+      "shipped_opposite": false
+    },
+    {
+      "arm": "holm_f",
+      "same_publication": false,
+      "same_window": true,
+      "observed_opposite": false,
+      "shipped_opposite": false
+    },
+    {
+      "arm": "leung_lo",
+      "same_publication": true,
+      "same_window": true,
+      "observed_opposite": false,
+      "shipped_opposite": false
+    },
+    {
+      "arm": "van12",
+      "same_publication": true,
+      "same_window": true,
+      "observed_opposite": false,
+      "shipped_opposite": false
+    },
+    {
+      "arm": "van6",
+      "same_publication": true,
+      "same_window": true,
+      "observed_opposite": false,
+      "shipped_opposite": false
+    }
+  ],
+  "illustrations": [
+    {
+      "a": 0,
+      "b": 0,
+      "runs": [
+        {
+          "start": 480,
+          "peak": 205.4738938,
+          "peakAt": 47,
+          "at80": 151.1357133,
+          "ml": 164.0,
+          "mg": 24.7877415,
+          "mgDl": 15.1144765
+        },
+        {
+          "start": 1330,
+          "peak": 205.4738938,
+          "peakAt": 47,
+          "at80": 151.1357133,
+          "ml": 164.0,
+          "mg": 24.7877415,
+          "mgDl": 15.1144765
+        }
+      ]
+    },
+    {
+      "a": 0.22,
+      "b": 0,
+      "runs": [
+        {
+          "start": 480,
+          "peak": 196.7916245,
+          "peakAt": 45,
+          "at80": 139.2981722,
+          "ml": 164.0,
+          "mg": 10.3200825,
+          "mgDl": 6.2927333
+        },
+        {
+          "start": 1330,
+          "peak": 216.1854962,
+          "peakAt": 50,
+          "at80": 165.4718815,
+          "ml": 164.0,
+          "mg": 71.9957486,
+          "mgDl": 43.8998467
+        }
+      ]
+    },
+    {
+      "a": 0.33,
+      "b": 0.11,
+      "runs": [
+        {
+          "start": 480,
+          "peak": 188.8589837,
+          "peakAt": 43,
+          "at80": 129.671712,
+          "ml": 164.0,
+          "mg": 8.1784221,
+          "mgDl": 4.9868427
+        },
+        {
+          "start": 1330,
+          "peak": 228.132489,
+          "peakAt": 53,
+          "at80": 183.1070554,
+          "ml": 164.0,
+          "mg": 179.1012892,
+          "mgDl": 109.2081032
+        }
+      ]
+    },
+    {
+      "a": 0.33,
+      "b": 0.165,
+      "runs": [
+        {
+          "start": 480,
+          "peak": 186.908468,
+          "peakAt": 43,
+          "at80": 127.5030008,
+          "ml": 164.0,
+          "mg": 8.1385542,
+          "mgDl": 4.962533
+        },
+        {
+          "start": 1330,
+          "peak": 231.0581811,
+          "peakAt": 54,
+          "at80": 187.7338816,
+          "ml": 164.0,
+          "mg": 216.1062876,
+          "mgDl": 131.7721266
+        }
+      ]
+    },
+    {
+      "a": 0.33,
+      "b": 0.22,
+      "runs": [
+        {
+          "start": 480,
+          "peak": 185.0697806,
+          "peakAt": 42,
+          "at80": 125.5303205,
+          "ml": 164.0,
+          "mg": 8.1006108,
+          "mgDl": 4.9393968
+        },
+        {
+          "start": 1330,
+          "peak": 234.2281657,
+          "peakAt": 54,
+          "at80": 192.7299872,
+          "ml": 164.0,
+          "mg": 260.0426718,
+          "mgDl": 158.5626048
+        }
+      ]
+    }
+  ]
+}
