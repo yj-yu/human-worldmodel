@@ -1,6 +1,6 @@
 # Generating a night from lights out
 
-[Locked comparison](NIGHT_PROTOCOL.md) · [Data checks](night_data.py) · [Fit](night_train.py) · [Parameters](night_fit.json) · [Generator](night_kernel.py)
+[Age reassignment follow-up](NIGHT_AGE.md) · [Locked comparison](NIGHT_PROTOCOL.md) · [Data checks](night_data.py) · [Fit](night_train.py) · [Parameters](night_fit.json) · [Generator](night_kernel.py)
 
 ## Reproduce locally
 

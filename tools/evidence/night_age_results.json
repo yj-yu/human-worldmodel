@@ -1,0 +1,885 @@
+{
+  "fit": "552ac25ec96ade00fdeae6ea0b5e4623ca06ae75",
+  "base": "12296e3e35033f545d2d2be7a6b527555540c4c2",
+  "paths": 32768,
+  "home": {
+    "all": {
+      "people": 38,
+      "nights": 75,
+      "scores": {
+        "log_loss": {
+          "age_free": 0.41404516,
+          "matched": 0.41345812,
+          "permuted": 0.41543186,
+          "assignment": -0.00197374,
+          "interval": [
+            -0.00288306,
+            -0.00100735
+          ],
+          "permutation_p": 5e-05,
+          "mc_se": null,
+          "better_than_random_mean": 33,
+          "matched_minus_free": {
+            "difference": -0.00058704,
+            "interval": [
+              -0.00143938,
+              0.00017535
+            ],
+            "wins": 23,
+            "mc_se": null
+          },
+          "permuted_minus_free": {
+            "difference": 0.00138671,
+            "interval": [
+              0.00110075,
+              0.00169643
+            ],
+            "wins": 1,
+            "mc_se": null
+          }
+        },
+        "energy_minutes": {
+          "age_free": 37.30299927,
+          "matched": 36.99116906,
+          "permuted": 37.60248124,
+          "assignment": -0.61131217,
+          "interval": [
+            -0.93881305,
+            -0.25591819
+          ],
+          "permutation_p": 0.0001,
+          "mc_se": 0.00276138,
+          "better_than_random_mean": 27,
+          "matched_minus_free": {
+            "difference": -0.31183021,
+            "interval": [
+              -0.64686442,
+              0.02979944
+            ],
+            "wins": 22,
+            "mc_se": 0.01782533
+          },
+          "permuted_minus_free": {
+            "difference": 0.29948196,
+            "interval": [
+              0.26833215,
+              0.32989957
+            ],
+            "wins": 0,
+            "mc_se": 0.01774768
+          }
+        },
+        "switch_crps": {
+          "age_free": 19.3652151,
+          "matched": 18.8603604,
+          "permuted": 19.38258567,
+          "assignment": -0.52222527,
+          "interval": [
+            -1.09318915,
+            0.02703279
+          ],
+          "permutation_p": 0.04835,
+          "mc_se": 0.00577404,
+          "better_than_random_mean": 24,
+          "matched_minus_free": {
+            "difference": -0.5048547,
+            "interval": [
+              -1.11216545,
+              0.08380233
+            ],
+            "wins": 24,
+            "mc_se": 0.03474876
+          },
+          "permuted_minus_free": {
+            "difference": 0.01737057,
+            "interval": [
+              -0.06610483,
+              0.09870276
+            ],
+            "wins": 18,
+            "mc_se": 0.03489879
+          }
+        }
+      },
+      "minutes": {
+        "W": {
+          "observed": 48.32894737,
+          "age_free": 63.498598,
+          "matched": 63.27455741,
+          "permuted": 63.26937465,
+          "age_free_mae": 29.68065623,
+          "matched_mae": 28.65889258,
+          "permuted_mae": 30.08481437
+        },
+        "1": {
+          "observed": 41.94078947,
+          "age_free": 40.86040999,
+          "matched": 42.05243301,
+          "permuted": 42.04623461,
+          "age_free_mae": 19.50792594,
+          "matched_mae": 16.46904815,
+          "permuted_mae": 21.61453984
+        },
+        "2": {
+          "observed": 166.63815789,
+          "age_free": 167.51197755,
+          "matched": 167.78936045,
+          "permuted": 167.78733985,
+          "age_free_mae": 26.84737738,
+          "matched_mae": 26.98431196,
+          "permuted_mae": 26.95037068
+        },
+        "3+4": {
+          "observed": 42.04605263,
+          "age_free": 32.63559241,
+          "matched": 31.66979539,
+          "permuted": 31.6806708,
+          "age_free_mae": 28.70906468,
+          "matched_mae": 23.7975769,
+          "permuted_mae": 29.57927907
+        },
+        "R": {
+          "observed": 60.625,
+          "age_free": 55.07236942,
+          "matched": 54.7928011,
+          "permuted": 54.79532746,
+          "age_free_mae": 15.19370009,
+          "matched_mae": 14.53713527,
+          "permuted_mae": 16.22702488
+        }
+      }
+    },
+    "complete": {
+      "people": 32,
+      "nights": 51,
+      "scores": {
+        "log_loss": {
+          "age_free": 0.42133622,
+          "matched": 0.42118796,
+          "permuted": 0.4226641,
+          "assignment": -0.00147614,
+          "interval": [
+            -0.00239178,
+            -0.00052424
+          ],
+          "permutation_p": 0.0009,
+          "mc_se": null,
+          "better_than_random_mean": 27,
+          "matched_minus_free": {
+            "difference": -0.00014826,
+            "interval": [
+              -0.00081914,
+              0.00061935
+            ],
+            "wins": 19,
+            "mc_se": null
+          },
+          "permuted_minus_free": {
+            "difference": 0.00132788,
+            "interval": [
+              0.00096706,
+              0.00171112
+            ],
+            "wins": 4,
+            "mc_se": null
+          }
+        },
+        "energy_minutes": {
+          "age_free": 37.33422413,
+          "matched": 37.13735584,
+          "permuted": 37.63676687,
+          "assignment": -0.49941103,
+          "interval": [
+            -0.87601888,
+            -0.11422613
+          ],
+          "permutation_p": 0.0023,
+          "mc_se": 0.00339091,
+          "better_than_random_mean": 24,
+          "matched_minus_free": {
+            "difference": -0.19686829,
+            "interval": [
+              -0.56694205,
+              0.18065508
+            ],
+            "wins": 16,
+            "mc_se": 0.01859742
+          },
+          "permuted_minus_free": {
+            "difference": 0.30254274,
+            "interval": [
+              0.23528955,
+              0.37123764
+            ],
+            "wins": 2,
+            "mc_se": 0.0178516
+          }
+        },
+        "switch_crps": {
+          "age_free": 21.47232914,
+          "matched": 21.19758129,
+          "permuted": 21.32675168,
+          "assignment": -0.12917039,
+          "interval": [
+            -0.69906072,
+            0.44526038
+          ],
+          "permutation_p": 0.36275,
+          "mc_se": 0.00673308,
+          "better_than_random_mean": 17,
+          "matched_minus_free": {
+            "difference": -0.27474785,
+            "interval": [
+              -0.90925684,
+              0.37114031
+            ],
+            "wins": 20,
+            "mc_se": 0.0358204
+          },
+          "permuted_minus_free": {
+            "difference": -0.14557746,
+            "interval": [
+              -0.33352667,
+              0.03694423
+            ],
+            "wins": 19,
+            "mc_se": 0.036085
+          }
+        }
+      },
+      "minutes": {
+        "W": {
+          "observed": 52.3515625,
+          "age_free": 63.56248474,
+          "matched": 64.51465511,
+          "permuted": 64.51465511,
+          "age_free_mae": 33.89061928,
+          "matched_mae": 34.14507103,
+          "permuted_mae": 34.78760603
+        },
+        "1": {
+          "observed": 43.828125,
+          "age_free": 40.9059906,
+          "matched": 43.31767988,
+          "permuted": 43.31767988,
+          "age_free_mae": 19.35737324,
+          "matched_mae": 17.08431292,
+          "permuted_mae": 21.36091959
+        },
+        "2": {
+          "observed": 170.3359375,
+          "age_free": 167.71376038,
+          "matched": 167.63644028,
+          "permuted": 167.63644028,
+          "age_free_mae": 31.84046745,
+          "matched_mae": 32.66983223,
+          "permuted_mae": 32.06297317
+        },
+        "3+4": {
+          "observed": 37.1015625,
+          "age_free": 32.67552185,
+          "matched": 30.32959843,
+          "permuted": 30.32959843,
+          "age_free_mae": 25.8671875,
+          "matched_mae": 20.95318985,
+          "permuted_mae": 27.02196455
+        },
+        "R": {
+          "observed": 56.3828125,
+          "age_free": 55.14224243,
+          "matched": 54.2016263,
+          "permuted": 54.2016263,
+          "age_free_mae": 13.5212822,
+          "matched_mae": 13.53762197,
+          "permuted_mae": 14.50220582
+        }
+      }
+    },
+    "in_range": {
+      "people": 35,
+      "nights": 69,
+      "scores": {
+        "log_loss": {
+          "age_free": 0.41550568,
+          "matched": 0.41489185,
+          "permuted": 0.41659217,
+          "assignment": -0.00170032,
+          "interval": [
+            -0.00251911,
+            -0.00083099
+          ],
+          "permutation_p": 5e-05,
+          "mc_se": null,
+          "better_than_random_mean": 29,
+          "matched_minus_free": {
+            "difference": -0.00061383,
+            "interval": [
+              -0.00148499,
+              0.00016528
+            ],
+            "wins": 21,
+            "mc_se": null
+          },
+          "permuted_minus_free": {
+            "difference": 0.00108649,
+            "interval": [
+              0.00082844,
+              0.00135849
+            ],
+            "wins": 3,
+            "mc_se": null
+          }
+        },
+        "energy_minutes": {
+          "age_free": 37.15491082,
+          "matched": 36.84221243,
+          "permuted": 37.36459309,
+          "assignment": -0.52238066,
+          "interval": [
+            -0.81005424,
+            -0.21959367
+          ],
+          "permutation_p": 0.0002,
+          "mc_se": 0.00276069,
+          "better_than_random_mean": 25,
+          "matched_minus_free": {
+            "difference": -0.31269839,
+            "interval": [
+              -0.62918299,
+              0.00100195
+            ],
+            "wins": 20,
+            "mc_se": 0.01738739
+          },
+          "permuted_minus_free": {
+            "difference": 0.20968227,
+            "interval": [
+              0.18122777,
+              0.23996134
+            ],
+            "wins": 0,
+            "mc_se": 0.0170371
+          }
+        },
+        "switch_crps": {
+          "age_free": 19.02660086,
+          "matched": 18.59879935,
+          "permuted": 19.15297453,
+          "assignment": -0.55417518,
+          "interval": [
+            -1.07178974,
+            -0.03692892
+          ],
+          "permutation_p": 0.03535,
+          "mc_se": 0.00609927,
+          "better_than_random_mean": 22,
+          "matched_minus_free": {
+            "difference": -0.42780151,
+            "interval": [
+              -0.97650633,
+              0.12206312
+            ],
+            "wins": 22,
+            "mc_se": 0.03411561
+          },
+          "permuted_minus_free": {
+            "difference": 0.12637366,
+            "interval": [
+              0.10243471,
+              0.15012369
+            ],
+            "wins": 2,
+            "mc_se": 0.03431303
+          }
+        }
+      },
+      "minutes": {
+        "W": {
+          "observed": 46.96428571,
+          "age_free": 63.4993284,
+          "matched": 61.76366446,
+          "permuted": 61.75737179,
+          "age_free_mae": 29.82199075,
+          "matched_mae": 28.21677813,
+          "permuted_mae": 29.11072283
+        },
+        "1": {
+          "observed": 40.92142857,
+          "age_free": 40.86092834,
+          "matched": 40.34155644,
+          "permuted": 40.33470719,
+          "age_free_mae": 19.31034459,
+          "matched_mae": 15.55621142,
+          "permuted_mae": 20.64698401
+        },
+        "2": {
+          "observed": 167.52142857,
+          "age_free": 167.51126164,
+          "matched": 168.71743905,
+          "permuted": 168.71662568,
+          "age_free_mae": 27.60191062,
+          "matched_mae": 28.05068795,
+          "permuted_mae": 27.54438265
+        },
+        "3+4": {
+          "observed": 44.20714286,
+          "age_free": 32.63339146,
+          "matched": 33.05330614,
+          "permuted": 33.0640158,
+          "age_free_mae": 29.06360517,
+          "matched_mae": 24.22154258,
+          "permuted_mae": 29.61105175
+        },
+        "R": {
+          "observed": 59.96428571,
+          "age_free": 55.07366159,
+          "matched": 55.70260533,
+          "permuted": 55.70585097,
+          "age_free_mae": 13.74994289,
+          "matched_mae": 12.72737034,
+          "permuted_mae": 14.49428618
+        }
+      }
+    }
+  },
+  "hospital": {
+    "all": {
+      "people": 22,
+      "nights": 22,
+      "scores": {
+        "log_loss": {
+          "age_free": 0.38922814,
+          "matched": 0.38828901,
+          "permuted": 0.38930963,
+          "assignment": -0.00102062,
+          "interval": [
+            -0.00189413,
+            -0.00014239
+          ],
+          "permutation_p": 0.02365,
+          "mc_se": null,
+          "better_than_random_mean": 16,
+          "matched_minus_free": {
+            "difference": -0.00093912,
+            "interval": [
+              -0.00266598,
+              0.00049915
+            ],
+            "wins": 14,
+            "mc_se": null
+          },
+          "permuted_minus_free": {
+            "difference": 8.149e-05,
+            "interval": [
+              -0.00109377,
+              0.00109756
+            ],
+            "wins": 10,
+            "mc_se": null
+          }
+        },
+        "energy_minutes": {
+          "age_free": 38.65881438,
+          "matched": 37.94983216,
+          "permuted": 38.33883389,
+          "assignment": -0.38900173,
+          "interval": [
+            -0.62326033,
+            -0.12140629
+          ],
+          "permutation_p": 0.0142,
+          "mc_se": 0.00398927,
+          "better_than_random_mean": 19,
+          "matched_minus_free": {
+            "difference": -0.70898223,
+            "interval": [
+              -1.17621292,
+              -0.22641318
+            ],
+            "wins": 17,
+            "mc_se": 0.02366483
+          },
+          "permuted_minus_free": {
+            "difference": -0.31998049,
+            "interval": [
+              -0.59820528,
+              -0.00582417
+            ],
+            "wins": 16,
+            "mc_se": 0.02340297
+          }
+        },
+        "switch_crps": {
+          "age_free": 17.53203513,
+          "matched": 17.20081399,
+          "permuted": 18.31767248,
+          "assignment": -1.11685849,
+          "interval": [
+            -1.72749738,
+            -0.40294114
+          ],
+          "permutation_p": 0.00395,
+          "mc_se": 0.00943848,
+          "better_than_random_mean": 16,
+          "matched_minus_free": {
+            "difference": -0.33122115,
+            "interval": [
+              -1.23481064,
+              0.61055201
+            ],
+            "wins": 13,
+            "mc_se": 0.03072862
+          },
+          "permuted_minus_free": {
+            "difference": 0.78563734,
+            "interval": [
+              0.10070684,
+              1.42959637
+            ],
+            "wins": 9,
+            "mc_se": 0.0310219
+          }
+        }
+      },
+      "minutes": {
+        "W": {
+          "observed": 41.11363636,
+          "age_free": 62.20108795,
+          "matched": 54.18827126,
+          "permuted": 54.15967834,
+          "age_free_mae": 34.18973264,
+          "matched_mae": 28.9566803,
+          "permuted_mae": 31.39485172
+        },
+        "1": {
+          "observed": 32.56818182,
+          "age_free": 40.40006464,
+          "matched": 33.52525884,
+          "permuted": 33.50749774,
+          "age_free_mae": 15.22970442,
+          "matched_mae": 11.26611467,
+          "permuted_mae": 13.57954993
+        },
+        "2": {
+          "observed": 161.40909091,
+          "age_free": 167.05690211,
+          "matched": 169.45353768,
+          "permuted": 169.47520545,
+          "age_free_mae": 41.06809235,
+          "matched_mae": 41.12232486,
+          "permuted_mae": 41.3340788
+        },
+        "3+4": {
+          "observed": 65.63636364,
+          "age_free": 32.59740795,
+          "matched": 40.9940033,
+          "permuted": 41.01259036,
+          "age_free_mae": 41.22185308,
+          "matched_mae": 34.41758173,
+          "permuted_mae": 37.98343933
+        },
+        "R": {
+          "observed": 56.56818182,
+          "age_free": 55.0399919,
+          "matched": 59.13438346,
+          "permuted": 59.14048266,
+          "age_free_mae": 18.79966458,
+          "matched_mae": 16.51747201,
+          "permuted_mae": 18.64940123
+        }
+      }
+    },
+    "complete": {
+      "people": 12,
+      "nights": 12,
+      "scores": {
+        "log_loss": {
+          "age_free": 0.42569753,
+          "matched": 0.42603555,
+          "permuted": 0.42659928,
+          "assignment": -0.00056373,
+          "interval": [
+            -0.00139979,
+            0.00021822
+          ],
+          "permutation_p": 0.1104,
+          "mc_se": null,
+          "better_than_random_mean": 8,
+          "matched_minus_free": {
+            "difference": 0.00033803,
+            "interval": [
+              -0.00038916,
+              0.0010864
+            ],
+            "wins": 6,
+            "mc_se": null
+          },
+          "permuted_minus_free": {
+            "difference": 0.00090176,
+            "interval": [
+              0.00034481,
+              0.00161897
+            ],
+            "wins": 3,
+            "mc_se": null
+          }
+        },
+        "energy_minutes": {
+          "age_free": 38.31094739,
+          "matched": 38.15547719,
+          "permuted": 38.40314713,
+          "assignment": -0.24766994,
+          "interval": [
+            -0.56604492,
+            0.11332045
+          ],
+          "permutation_p": 0.09745,
+          "mc_se": 0.00587768,
+          "better_than_random_mean": 8,
+          "matched_minus_free": {
+            "difference": -0.15547019,
+            "interval": [
+              -0.6129145,
+              0.29677561
+            ],
+            "wins": 8,
+            "mc_se": 0.01908473
+          },
+          "permuted_minus_free": {
+            "difference": 0.09219975,
+            "interval": [
+              -0.15922298,
+              0.36239067
+            ],
+            "wins": 6,
+            "mc_se": 0.01869248
+          }
+        },
+        "switch_crps": {
+          "age_free": 23.1133728,
+          "matched": 22.96641541,
+          "permuted": 23.75808546,
+          "assignment": -0.79167006,
+          "interval": [
+            -1.39587171,
+            -0.05678521
+          ],
+          "permutation_p": 0.04835,
+          "mc_se": 0.00795716,
+          "better_than_random_mean": 8,
+          "matched_minus_free": {
+            "difference": -0.1469574,
+            "interval": [
+              -1.03160184,
+              0.81342939
+            ],
+            "wins": 6,
+            "mc_se": 0.0360286
+          },
+          "permuted_minus_free": {
+            "difference": 0.64471266,
+            "interval": [
+              0.21445578,
+              1.03020404
+            ],
+            "wins": 3,
+            "mc_se": 0.03574821
+          }
+        }
+      },
+      "minutes": {
+        "W": {
+          "observed": 59.25,
+          "age_free": 63.56248474,
+          "matched": 58.06401698,
+          "permuted": 58.06401698,
+          "age_free_mae": 28.33333333,
+          "matched_mae": 27.93110021,
+          "permuted_mae": 28.44929504
+        },
+        "1": {
+          "observed": 41.0,
+          "age_free": 40.9059906,
+          "matched": 36.25397746,
+          "permuted": 36.25397746,
+          "age_free_mae": 13.46866353,
+          "matched_mae": 12.36825053,
+          "permuted_mae": 14.01060232
+        },
+        "2": {
+          "observed": 151.75,
+          "age_free": 167.71376038,
+          "matched": 170.98844274,
+          "permuted": 170.98844274,
+          "age_free_mae": 45.03562673,
+          "matched_mae": 45.49976476,
+          "permuted_mae": 45.58140712
+        },
+        "3+4": {
+          "observed": 58.375,
+          "age_free": 32.67552185,
+          "matched": 36.67019908,
+          "permuted": 36.67019908,
+          "age_free_mae": 38.98315938,
+          "matched_mae": 36.44253286,
+          "permuted_mae": 38.6463907
+        },
+        "R": {
+          "observed": 49.625,
+          "age_free": 55.14224243,
+          "matched": 58.02336375,
+          "permuted": 58.02336375,
+          "age_free_mae": 16.14870707,
+          "matched_mae": 15.86011251,
+          "permuted_mae": 16.84660572
+        }
+      }
+    },
+    "in_range": {
+      "people": 15,
+      "nights": 15,
+      "scores": {
+        "log_loss": {
+          "age_free": 0.41339486,
+          "matched": 0.4134883,
+          "permuted": 0.41415668,
+          "assignment": -0.00066838,
+          "interval": [
+            -0.00158906,
+            0.00026971
+          ],
+          "permutation_p": 0.1123,
+          "mc_se": null,
+          "better_than_random_mean": 11,
+          "matched_minus_free": {
+            "difference": 9.345e-05,
+            "interval": [
+              -0.00091705,
+              0.00129887
+            ],
+            "wins": 9,
+            "mc_se": null
+          },
+          "permuted_minus_free": {
+            "difference": 0.00076183,
+            "interval": [
+              0.00030565,
+              0.00130401
+            ],
+            "wins": 3,
+            "mc_se": null
+          }
+        },
+        "energy_minutes": {
+          "age_free": 37.85691557,
+          "matched": 37.62722575,
+          "permuted": 37.8553242,
+          "assignment": -0.22809846,
+          "interval": [
+            -0.51077418,
+            0.08794907
+          ],
+          "permutation_p": 0.1256,
+          "mc_se": 0.00519302,
+          "better_than_random_mean": 9,
+          "matched_minus_free": {
+            "difference": -0.22968982,
+            "interval": [
+              -0.73482771,
+              0.26249096
+            ],
+            "wins": 10,
+            "mc_se": 0.01592311
+          },
+          "permuted_minus_free": {
+            "difference": -0.00159136,
+            "interval": [
+              -0.20858718,
+              0.22533857
+            ],
+            "wins": 8,
+            "mc_se": 0.0162911
+          }
+        },
+        "switch_crps": {
+          "age_free": 21.75454102,
+          "matched": 21.12894694,
+          "permuted": 22.15649902,
+          "assignment": -1.02755208,
+          "interval": [
+            -1.71391526,
+            -0.22122296
+          ],
+          "permutation_p": 0.01035,
+          "mc_se": 0.00777937,
+          "better_than_random_mean": 10,
+          "matched_minus_free": {
+            "difference": -0.62559408,
+            "interval": [
+              -1.4830717,
+              0.29067668
+            ],
+            "wins": 9,
+            "mc_se": 0.03470111
+          },
+          "permuted_minus_free": {
+            "difference": 0.40195801,
+            "interval": [
+              0.08975459,
+              0.69569321
+            ],
+            "wins": 5,
+            "mc_se": 0.03362372
+          }
+        }
+      },
+      "minutes": {
+        "W": {
+          "observed": 49.93333333,
+          "age_free": 62.83266907,
+          "matched": 58.18038635,
+          "permuted": 58.18150574,
+          "age_free_mae": 32.05767924,
+          "matched_mae": 29.42275085,
+          "permuted_mae": 31.29462775
+        },
+        "1": {
+          "observed": 36.66666667,
+          "age_free": 40.6512736,
+          "matched": 36.87571513,
+          "permuted": 36.87644938,
+          "age_free_mae": 14.83474528,
+          "matched_mae": 13.80328878,
+          "permuted_mae": 14.84319485
+        },
+        "2": {
+          "observed": 163.1,
+          "age_free": 167.44875488,
+          "matched": 170.50053813,
+          "permuted": 170.50009759,
+          "age_free_mae": 43.61165771,
+          "matched_mae": 43.52269389,
+          "permuted_mae": 43.82500658
+        },
+        "3+4": {
+          "observed": 60.0,
+          "age_free": 32.65110575,
+          "matched": 35.61338501,
+          "permuted": 35.61235019,
+          "age_free_mae": 39.35047709,
+          "matched_mae": 37.76247965,
+          "permuted_mae": 39.09951219
+        },
+        "R": {
+          "observed": 49.0,
+          "age_free": 55.1161967,
+          "matched": 57.52997538,
+          "permuted": 57.5295971,
+          "age_free_mae": 16.23547363,
+          "matched_mae": 15.45873515,
+          "permuted_mae": 16.85002204
+        }
+      }
+    }
+  }
+}
