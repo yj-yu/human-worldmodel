@@ -397,6 +397,7 @@
         });
       }
       cursor.scene.airField = field;
+      cursor.scene.breezeReverse = run.reverse;
       if (compare) {
         cursor.scene.opening = run.override;
         cursor.scene.reach = null;

@@ -97,6 +97,7 @@
             [...S.HomeMesh.unit([-1.42 * Math.cos(f), 0.04, 1])],
           ];
         });
+        mesh.patches.at(-1).breeze = 'curtain';
       });
     }
     function partition(x1, z1, x2, z2, c = plaster, bottom = 0, top = 2.72) {
@@ -483,6 +484,7 @@
               ];
             },
           );
+          mesh.patches.at(-1).breeze = 'leaf';
         });
       }
     }

@@ -54,6 +54,10 @@ void main(){
  P=aPosition;N=aNormal;C=aColour;
  material=int(aSurface.x+.25);layer=int(aSurface.y+.25);chart=aTex;
  roomLight=layer==4?lightAt(P,N):vec3(0.);
+ // Preserve both material coordinates on the bending strips, including
+ // in the G-buffer. These surfaces still sample the original bake.
+ if((material==3||material==14)&&layer<2&&fract(aSurface.x)>.1)
+  roomLight=vec3(2.*(fract(aSurface)-vec2(.125,0.)),1.);
  gl_Position=uVP*vec4(P,1.);
  if((uMap>.5&&(layer==2||layer==3))||(layer==5&&uPantry>.0))gl_Position=vec4(0.,0.,2.,1.);
 }
@@ -496,6 +500,20 @@ void main(){
   const sunlight = `uniform mat4 uRoomVP;
 uniform highp sampler2DShadow uBuilding;
 uniform float uSunSize;
+uniform highp sampler2DShadow uStrips;
+uniform float uStripSize;
+float stripLight(vec3 n,float mu) {
+ float bias=(14./uStripSize)*sqrt(max(0.,1.-mu*mu));
+ vec3 q=(uRoomVP*vec4(P+n*bias,1.)).xyz*.5+.5;
+ q.z-=.00016;
+#ifdef QUICK
+ return texture(uStrips,q);
+#else
+ vec3 o=vec3(.68/uStripSize,.47/uStripSize,.0);
+ return .4*texture(uStrips,q)+.15*(texture(uStrips,q+o)+texture(uStrips,q-o)+
+    texture(uStrips,q+vec3(-o.y,o.x,.0))+texture(uStrips,q+vec3(o.y,-o.x,.0)));
+#endif
+}
 float beam(vec3 n, float mu) {
  // One comparison tap spans up to four depth texels. Push the receiving
  // plane along its normal to cover that footprint, more at grazing angles.
@@ -1316,6 +1334,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
   if(uSunSize>0.){
     float mu=max(0.,dot(uBeam,n));
     l.g=mu>.012?mu*beam(n,mu):0.;
+    if(l.g>.001 && uStripSize>.0)l.g*=stripLight(n,mu);
   }
   if(l.g>.002&&layer!=3)l.g*=shade();
  }else l.g=0.;
@@ -1451,6 +1470,34 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  if(layer==4){
    // Leave the weave fixed to the moving sleeve and trouser rings.
    albedo*=.961+.078*noiseAt(chart*vec2(256.,86.));
+ }else if(m==3 && layer==1 && roomLight.z>.5){
+   // The woven tracks, turned hem and double stitch belong to the
+   // cloth. Use local coordinates so they never slide during a gust.
+   vec2 uv=roomLight.xy;
+   float width=abs(P.x+1.46)>2.19?.68:.23;
+   vec2 mm=uv*vec2(width*1230.,2630.);
+   vec2 footprint=max(vec2(.8),fwidth(mm));
+   float hem=min(mm.y,2630.-mm.y);
+   float edge=width*1230.*min(uv.x,1.-uv.x);
+   float margin=min(hem-64.,edge-13.);
+   float turn=1.-smoothstep(-3.,3.,margin);
+   float stitch=min(min(abs(hem-58.),abs(hem-52.)),abs(edge-9.));
+   float px=max(.8,fwidth(margin));
+   float seam=(1.-smoothstep(.35,1.4+px,stitch))*min(1.,1.6/px);
+   vec2 fade=1.-smoothstep(vec2(.7),vec2(3.7),footprint);
+   vec2 rib=sin(mm*vec2(1.91,2.08));
+   float weave=dot(rib*fade,vec2(.036,.025));
+   float wool=noiseAt(mm*vec2(.29,.025))-.5;
+   albedo*=1.+weave+.132*wool-.054*turn-.216*seam;
+   float soft=1.-.23*turn;
+   // Diffuse backlight across the pleats, with extra attenuation where
+   // the fabric doubles over. Keep direct shadows on the room surfaces.
+   l.r+=soft*(.096+.063*abs(n.z));
+   if(uBeam.z<-.06){
+     vec2 pane=P.xy-(P.z+3.75)*uBeam.xy/uBeam.z;
+     float through=smoothstep(.0,.053,min(min(pane.y-.082,2.45-pane.y),3.03-abs(pane.x+1.48)));
+     l.g+=through*soft*(.10+.154*abs(dot(n,uBeam)));
+   }
  }else albedo*=.794+.253*tex+.138*broad;
  if(m==3 && layer==4 && chart.x>25.5){
    vec2 q=vec2(chart.x-26.,chart.y);
@@ -1883,7 +1930,23 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
       l.r+=.018;
     }
  }else if(m==14){
-   albedo*=.836+tex*.231+broad*.144;
+   if(layer==0 && roomLight.z>.5){
+     // Branching veins curve from the midrib toward the distal tip.
+     vec2 q=roomLight.xy;
+     float a=abs(2.*q.x-1.);
+     float dy=q.y-.19*a+.078*a*a+.016*step(.5,q.x);
+     float w=max(.006,fwidth(a));
+     float rib=(1.-smoothstep(.006,.033+w,a))*min(1.,.06/w);
+     float phase=11.*dy;
+     float pw=max(.025,fwidth(phase));
+     float vein=(1.-smoothstep(.016,.057+pw,abs(fract(phase)-.5)))*min(1.,.084/pw);
+     float edge=smoothstep(.85,1.,a);
+     float mottled=noiseAt(vec2(a*9.,dy*37.))-.5;
+     albedo*=.895+.177*q.y+.14*mottled+.086*edge;
+     albedo+=vec3(.116,.112,.045)*(rib+.51*vein*(1.-a));
+     l.r+=.086*(1.-.32*rib);
+     spec=.048+.073*(1.-a);
+   }else albedo*=.836+tex*.231+broad*.144;
    if(layer==3){
      float rib=abs(chart.x-.5);
      float minor=rib-.46*chart.y+.039*chart.y*chart.y;

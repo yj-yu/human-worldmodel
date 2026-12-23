@@ -267,6 +267,10 @@
           gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, mode);
           count = indices.length;
         },
+        update(data) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, v);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
+        },
         surface(blocks) {
           gl.bindVertexArray(vao);
           for (const [first, n] of blocks) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, first * 4);
@@ -304,8 +308,17 @@
     const spec = M.layout(patches, light.size, light.rate);
     // Assign light-map charts before separating the two loose sticks.
     // Display either the pair on the mat or the one in the hand.
+    // Stream only the strips which bend, never the large room VBO.
+    // Their original chart order still belongs to the diffuse bake.
     const cutlery = buffer(),
-      fixed = patches.filter((p) => !p.chopsticks);
+      fixed = patches.filter((p) => !p.chopsticks && !(S.HomeBreeze && p.breeze)),
+      flexible = S.HomeBreeze?.create(
+        patches.filter((p) => p.breeze),
+        light.size,
+      ),
+      strips = flexible ? buffer() : null;
+    strips?.upload(flexible.geometry, gl.DYNAMIC_DRAW);
+    const stripCount = flexible ? flexible.geometry.indices.length / 3 : 0;
     cutlery.upload(
       M.arrays(
         patches.filter((p) => p.chopsticks),
@@ -313,7 +326,7 @@
       ),
     );
     const geometry = M.arrays(fixed, light.size),
-      triangles = geometry.indices.length / 3;
+      triangles = geometry.indices.length / 3 + stripCount;
     staticBatch.upload(geometry);
     // On hardware a single immutable batch is cheaper than a CPU copy.
     const visibility = software ? S.HomeVisibility.create(fixed, geometry) : null;
@@ -508,6 +521,10 @@
         available = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
         if (!available) gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         return available;
+      };
+      bind.attach = () => {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
       };
       bind.read = () => gl.bindFramebuffer(gl.READ_FRAMEBUFFER, framebuffer);
       return bind;
@@ -811,7 +828,7 @@
       const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       if (!complete) return null;
-      return (matrix, batch, indices, extra) => {
+      const draw = (matrix, batch, indices, extra, detail) => {
         gl.bindFramebuffer(gl.FRAMEBUFFER, output);
         gl.viewport(0, 0, size, size);
         gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -819,13 +836,23 @@
         gl.uniformMatrix4fv(depthPass.u.uVP, false, matrix);
         batch.draw(indices);
         extra?.draw();
+        detail?.draw();
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       };
+      draw.attach = () => {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, image);
+      };
+      return draw;
     }
     const silhouette = shadowMap(4, software ? 384 : 640);
     const shadows = !!silhouette;
     const depthSize = software ? 1280 : root.navigator?.deviceMemory <= 4 ? 1536 : 2048;
     const building = shadowMap(13, depthSize);
+    const stripSize = software ? 896 : Math.min(1536, depthSize);
+    let stripMap,
+      stripKey = '',
+      stripMaps = 0;
     let roomKey = '',
       figureKey = '',
       maps = 0;
@@ -840,12 +867,27 @@
       panelBounds = undefined;
       for (const { points } of parts) panelBounds = S.HomeVisibility.bounds(points, panelBounds);
     }
-    function projectSun(key, roomVP, lightVP, cabinet) {
-      const roomStamp = key + '@' + (position ?? '');
+    function projectSun(key, roomVP, lightVP, cabinet, wind) {
+      // Reserve the extra depth texture only in a sunlit moving scene.
+      // Reuse texture unit 9 between glazing passes.
+      if (building && wind && stripMap === undefined) stripMap = shadowMap(9, stripSize);
+      const separate = !!(wind && stripMap);
+      const roomStamp = key + '@' + (position ?? '') + ':' + Number(separate);
+      if (separate && stripKey !== key + '@' + wind.key) {
+        stripMap(roomVP, strips);
+        stripKey = key + '@' + wind.key;
+        stripMaps++;
+      }
       if (building && roomStamp !== roomKey) {
         // Culling streams a new index list on software. Restore the full
         // room for the sun, including objects behind the current camera.
-        building(roomVP, staticBatch, visibility ? geometry.indices : undefined, position == null ? null : slider);
+        building(
+          roomVP,
+          staticBatch,
+          visibility ? geometry.indices : undefined,
+          position == null ? null : slider,
+          separate ? null : strips,
+        );
         roomKey = roomStamp;
         maps++;
       }
@@ -1084,7 +1126,9 @@
             scene.section?.swallow,
           ].join('|')
         : null;
+      const wind = flexible && S.HomeBreeze.sample(scene);
       const stamp = [
+        wind?.key,
         w,
         h,
         width,
@@ -1167,6 +1211,7 @@
       // occlusion from hands, dishes, the window and the bicycle.
       function foregroundSurfaces() {
         staticBatch.draw();
+        strips?.draw();
         if (!scene.action?.plate?.portions) cutlery.draw();
         if (position != null) slider.draw();
         if (scene.action?.kind !== 'ergometer') restCranks.draw();
@@ -1284,7 +1329,9 @@
       // shadows independently of the static room and its diffuse bake.
       setPanel(scene.opening);
       if (!scene.cabinet) cast(full, center);
-      if (day[1] > 0.002) projectSun(sunKey, roomVP, lightVP, scene.cabinet);
+      if (flexible?.pose(wind)) strips.update(flexible.geometry.vertices);
+      if (day[1] > 0.002) projectSun(sunKey, roomVP, lightVP, scene.cabinet, wind);
+      const movingSun = day[1] > 0.002 && wind && stripMap;
       function pass(lens, shape, x, y, plane, frame, bank, defer = false, edges = null) {
         gl.viewport(0, 0, x, y);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -1300,10 +1347,11 @@
           gl.uniform1i(u.grain, 0);
         }
         const indices = visibility?.choose(lens, plan, moving, Math.max(0, -plane), frame, bank);
-        submitted += indices ? indices.length / 3 : triangles;
+        submitted += indices ? indices.length / 3 + stripCount : triangles;
         let props;
         function draw(reuse = false) {
           staticBatch.draw(reuse && indices?.length ? undefined : indices);
+          strips?.draw();
           if (!scene.action?.plate?.portions) cutlery.draw();
           if (position != null && !scene.cabinet && !plan) {
             const V = S.HomeVisibility;
@@ -1404,6 +1452,9 @@
         gl.uniform3fv(u['uSoles[0]'], soles);
         gl.uniform1i(u.uCaster, 4);
         gl.uniform1i(u.uBuilding, building ? 13 : 4);
+        if (movingSun) stripMap.attach();
+        gl.uniform1i(u.uStrips, movingSun ? 9 : 4);
+        gl.uniform1f(u.uStripSize, movingSun ? stripSize : 0);
         gl.uniform1f(u.uSunSize, building ? depthSize : 0);
         gl.uniformMatrix4fv(u.uRoomVP, false, roomVP);
         gl.uniform1f(u.uPantry, scene.cabinet || 0);
@@ -1550,6 +1601,7 @@
         frames,
         shadows,
         sunMaps: maps,
+        stripMaps,
         sunSize: building ? depthSize : 0,
         probes,
         glossy: glossReady ? glossy.positions.length : 0,

@@ -336,6 +336,9 @@ void main(){
       gl.uniform2f(u.uSize, w, h);
       for (const bank of list) {
         gl.uniform2f(u.uWall, bank.axis, bank.at);
+        // Unit 9 doubles as the moving curtain depth map during the
+        // room pass. Restore this window reflection before sampling it.
+        if (bank.unit === 9) reflected[1].attach();
         gl.uniform1i(u.uReflected, bank.unit || 8);
         gl.uniform1f(u.uEnabled, bank.unit ? 1 : 0);
         for (const bounds of bank.panes) {

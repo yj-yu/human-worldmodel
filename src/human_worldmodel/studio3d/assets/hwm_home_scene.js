@@ -100,8 +100,8 @@
       endPose();
       redraw();
     }
-    // Only a stationary third-person or face camera can use the optional
-    // visual clock. Replays, measurements and the P clock own their frames.
+    // An open window may use the visual clock in stationary first person.
+    // Replays, measurements and the P clock own their frames.
     function canPose() {
       return (
         renderer &&
@@ -122,7 +122,7 @@
         !night.active &&
         !section.active &&
         !shirt.active &&
-        (portrait || (!plan && player.follow)) &&
+        (portrait || (!plan && (player.follow || rail?.value > 0))) &&
         !blocked() &&
         !callbacks.busy() &&
         $('organs').hidden &&
@@ -969,6 +969,7 @@
       if (delta) motionTime(delta);
       if (scope.dataset.idleMotion !== String(posing)) scope.dataset.idleMotion = String(posing);
       const time = preview ? preview.track(preview.fraction, scene.at) : walkingTime;
+      scene.breezeTime = reduced ? 0 : time.elapsed;
       const body = S.HomeBreath.read(scene.data, scene.at, time);
       const idle = ticking && !preview && !walkHold && !player.walking;
       if (!preview && !player.walking && !posing && (!idle || reduced)) {
@@ -1156,6 +1157,7 @@
         scope.dataset.gloss = String(info.glossy);
         scope.dataset.shadows = String(info.shadows);
         scope.dataset.sunMaps = String(info.sunMaps);
+        scope.dataset.breezeMaps = String(info.stripMaps);
       }
       if (callbacks.sound.level && !preview?.review) {
         const yaw = flat || scene.plan ? 0 : Math.atan2(view.vp[8], view.vp[0]);

@@ -774,15 +774,15 @@
      ? ''
      : select(
          'idle-mode',
-         t('시계 정지 중 인물', 'Figure with clock off'),
+         t('시계 정지 중 움직임', 'Motion with clock off'),
          [
            ['auto', t('자동 · 그래픽 가속 시', 'Auto · with graphics acceleration')],
-           ['on', t('호흡과 시선 재생', 'Animate breath and gaze')],
+           ['on', t('호흡·시선·바람 재생', 'Animate breath, gaze and breeze')],
            ['off', t('정지', 'Still')],
          ],
          idleMode,
        ) +
-       `<p>${t('3인칭과 얼굴 보기에서만 움직입니다. 동작 줄이기가 켜져 있으면 멈춥니다.', 'Only in third-person and face views. Reduced motion keeps the pose still.')}</p>`
+       `<p>${t('3인칭과 얼굴 보기에서 인물이 움직입니다. 창을 열면 눈높이 시점에서도 커튼과 잎이 흔들립니다. 동작 줄이기를 켜면 멈춥니다.', 'The figure moves in third-person and face views. With the window open, curtains and leaves also move in first person. Reduced motion keeps them still.')}</p>`
  }
  ${field('temp', t('실내 온도', 'Room temperature'), d.temperature, 20, 36, '°C', 0.5)}
  ${select(

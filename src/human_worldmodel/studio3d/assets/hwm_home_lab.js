@@ -2378,6 +2378,7 @@
             humidity: shown.humidity,
             air: shown.air,
             opening: pendingOpening ?? $('opening')?.valueAsNumber ?? shown.opening,
+            maxAch: $('max-ach')?.valueAsNumber ?? shown.maxAch,
             adjustWindow: !!$('opening'),
             previewPull: open === 'window' && $('opening')?.valueAsNumber !== shown.opening,
             lights: $('lights')?.value || roomDraft?.lights || lights,
