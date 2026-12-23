@@ -133,3 +133,49 @@ def test_only_missing_previous_pupils_are_masked_in_sensitivity_analysis():
         sum(s["delta_mae_contribution"] for s in part.values()),
         base["history"]["mae"] - base["static"]["mae"],
     )
+
+
+def test_monotone_graphics_diagnostic_never_exceeds_endpoints():
+    from tools.evidence import pupil_curve as c
+
+    np.testing.assert_allclose(c.monotone([5, 4, 3, 8, 2, 1]), [5, 5, 5, 5, 2, 1])
+    obs = np.tile([[4, 40, 200, 180, 200, 180]], (18, 1)).astype(float)
+    obs[:, 2] = np.geomspace(1, 50000, len(obs))
+    obs[:, 4] = obs[::-1, 2]
+    obs[:, 1] = [18, 87] * 9
+    obs[:, 0] = 6.5 - np.log10(obs[:, 2]) + np.sin(np.arange(len(obs)))
+    model = c.fit([obs])
+    levels = np.ravel(model["mm"])
+    for age in [0, 18, 30, 55, 70, 87, 120]:
+        mesh = c.basis(obs[:, 2], np.full(len(obs), age))
+        np.testing.assert_allclose(mesh.sum(axis=1), 1)
+        assert np.all(np.diff(mesh @ levels) <= 1e-12)
+    a, b = c.project(obs, model)
+    assert np.all((a >= 1) & (a <= 9) & (b >= 1) & (b <= 9))
+    assert 0 <= model["dimming"] <= 1 and 0 <= model["brightening"] <= 1
+
+
+def test_timing_intersections_keep_phase_clock_and_targets_separate(tmp_path):
+    from tools.evidence import pupil_alignment as t
+
+    fixture = tmp_path / "tiny.csv"
+    fixture.write_text(
+        "id,sample_nr,Original file,Frame #\n"
+        "a,0,20010101235940.csv,1\n"
+        "a,1,20010101235950.csv,51\n"
+        "a,2,20010102000010.csv,101\n"
+        "b,0,20010103235940.csv,1\n"
+    )
+    assert t.gaps(fixture) == (
+        {("a", 2)},
+        {"seconds": {10: 1, 20: 1}, "frame_steps": {50: 2}},
+    )
+    rows = [image(i, lux=i + 1) for i in range(30)]
+    rows[2] = image(2, phase="Lab")
+    rows[16] = image(16, lux=17, size=10)
+    eyes = t.aligned(rows, ["a"], "Field", {("a", 8)}, 2)
+    # Last sample before the gap and first after it can be window boundaries.
+    loc = [5, 10, 11, 12, 13, 14, 15, *range(17, 28)]
+    np.testing.assert_array_equal(eyes[0][:, 2, 2], 1 + np.array(loc))
+    np.testing.assert_array_equal(eyes[0][:, 0, 2], np.array(loc) - 1)
+    np.testing.assert_array_equal(eyes[0][:, 4, 2], np.array(loc) + 3)

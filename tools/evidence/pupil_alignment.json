@@ -1,0 +1,320 @@
+{
+  "adjacent": {
+    "seconds": {
+      "10": 29579,
+      "20": 1
+    },
+    "frame_steps": {
+      "50": 29580
+    }
+  },
+  "development": 6434,
+  "Field": {
+    "strict_pairs": 3485,
+    "strict_contrast": {
+      "n": 28,
+      "mean": -0.06389279,
+      "improved": 25,
+      "interval": [
+        -0.09203253,
+        -0.03954892
+      ]
+    },
+    "radius1": {
+      "people": 28,
+      "rows": 3439,
+      "by_light_offset_s": {
+        "-10": {
+          "mse": 0.85177462,
+          "mae": 0.69400178,
+          "delta_vs_current": {
+            "n": 28,
+            "mean": -0.05259113,
+            "improved": 22,
+            "interval": [
+              -0.07442366,
+              -0.03148554
+            ]
+          }
+        },
+        "0": {
+          "mse": 0.90436574,
+          "mae": 0.71041472,
+          "delta_vs_current": {
+            "n": 28,
+            "mean": 0.0,
+            "improved": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "10": {
+          "mse": 0.96109504,
+          "mae": 0.73526161,
+          "delta_vs_current": {
+            "n": 28,
+            "mean": 0.0567293,
+            "improved": 4,
+            "interval": [
+              0.03372827,
+              0.08410419
+            ]
+          }
+        }
+      }
+    },
+    "radius3": {
+      "people": 28,
+      "rows": 3273,
+      "by_light_offset_s": {
+        "-30": {
+          "mse": 0.65417447,
+          "mae": 0.62079426,
+          "delta_vs_current": {
+            "n": 28,
+            "mean": -0.20378541,
+            "improved": 24,
+            "interval": [
+              -0.28753327,
+              -0.12779663
+            ]
+          }
+        },
+        "-20": {
+          "mse": 0.7450873,
+          "mae": 0.65394023,
+          "delta_vs_current": {
+            "n": 28,
+            "mean": -0.11287257,
+            "improved": 22,
+            "interval": [
+              -0.15789757,
+              -0.06923109
+            ]
+          }
+        },
+        "-10": {
+          "mse": 0.81027738,
+          "mae": 0.67666816,
+          "delta_vs_current": {
+            "n": 28,
+            "mean": -0.04768249,
+            "improved": 22,
+            "interval": [
+              -0.06898159,
+              -0.02648522
+            ]
+          }
+        },
+        "0": {
+          "mse": 0.85795988,
+          "mae": 0.69118701,
+          "delta_vs_current": {
+            "n": 28,
+            "mean": 0.0,
+            "improved": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "10": {
+          "mse": 0.89008539,
+          "mae": 0.70555212,
+          "delta_vs_current": {
+            "n": 28,
+            "mean": 0.03212552,
+            "improved": 6,
+            "interval": [
+              0.01613225,
+              0.04834849
+            ]
+          }
+        },
+        "20": {
+          "mse": 0.92561424,
+          "mae": 0.72455535,
+          "delta_vs_current": {
+            "n": 28,
+            "mean": 0.06765436,
+            "improved": 5,
+            "interval": [
+              0.03847023,
+              0.10055303
+            ]
+          }
+        },
+        "30": {
+          "mse": 0.96585787,
+          "mae": 0.73996366,
+          "delta_vs_current": {
+            "n": 28,
+            "mean": 0.10789799,
+            "improved": 5,
+            "interval": [
+              0.06007099,
+              0.16110676
+            ]
+          }
+        }
+      }
+    }
+  },
+  "Lab": {
+    "strict_pairs": 1196,
+    "strict_contrast": {
+      "n": 27,
+      "mean": 0.06330907,
+      "improved": 9,
+      "interval": [
+        0.01742458,
+        0.1105112
+      ]
+    },
+    "radius1": {
+      "people": 26,
+      "rows": 1075,
+      "by_light_offset_s": {
+        "-10": {
+          "mse": 2.11160933,
+          "mae": 1.08991682,
+          "delta_vs_current": {
+            "n": 26,
+            "mean": 0.53605001,
+            "improved": 3,
+            "interval": [
+              0.33093795,
+              0.73019846
+            ]
+          }
+        },
+        "0": {
+          "mse": 1.57555933,
+          "mae": 0.97409278,
+          "delta_vs_current": {
+            "n": 26,
+            "mean": 0.0,
+            "improved": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "10": {
+          "mse": 1.49506629,
+          "mae": 1.00269089,
+          "delta_vs_current": {
+            "n": 26,
+            "mean": -0.08049303,
+            "improved": 14,
+            "interval": [
+              -0.27801849,
+              0.1191808
+            ]
+          }
+        }
+      }
+    },
+    "radius3": {
+      "people": 26,
+      "rows": 701,
+      "by_light_offset_s": {
+        "-30": {
+          "mse": 3.1314123,
+          "mae": 1.29921512,
+          "delta_vs_current": {
+            "n": 26,
+            "mean": 1.94100261,
+            "improved": 3,
+            "interval": [
+              1.415808,
+              2.4636643
+            ]
+          }
+        },
+        "-20": {
+          "mse": 2.32989785,
+          "mae": 1.14202404,
+          "delta_vs_current": {
+            "n": 26,
+            "mean": 1.13948816,
+            "improved": 3,
+            "interval": [
+              0.76948334,
+              1.50993171
+            ]
+          }
+        },
+        "-10": {
+          "mse": 1.6037169,
+          "mae": 0.96648585,
+          "delta_vs_current": {
+            "n": 26,
+            "mean": 0.41330722,
+            "improved": 4,
+            "interval": [
+              0.19621112,
+              0.62382313
+            ]
+          }
+        },
+        "0": {
+          "mse": 1.19040969,
+          "mae": 0.88232089,
+          "delta_vs_current": {
+            "n": 26,
+            "mean": 0.0,
+            "improved": 0,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "10": {
+          "mse": 1.6174517,
+          "mae": 1.05617828,
+          "delta_vs_current": {
+            "n": 26,
+            "mean": 0.42704202,
+            "improved": 6,
+            "interval": [
+              0.21337047,
+              0.65097848
+            ]
+          }
+        },
+        "20": {
+          "mse": 2.45311923,
+          "mae": 1.29566922,
+          "delta_vs_current": {
+            "n": 26,
+            "mean": 1.26270955,
+            "improved": 4,
+            "interval": [
+              0.83864798,
+              1.70137143
+            ]
+          }
+        },
+        "30": {
+          "mse": 3.48300747,
+          "mae": 1.55412283,
+          "delta_vs_current": {
+            "n": 26,
+            "mean": 2.29259779,
+            "improved": 1,
+            "interval": [
+              1.7092575,
+              2.90330984
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 402건 · 논문 311건 · 데이터셋 59건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
+전체 404건 · 논문 312건 · 데이터셋 59건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -437,6 +437,8 @@
 
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |
+| 2026 · 배경 | Spitschan · [Age-corrected model for predicting pupil diameter in real-world conditions from melanopic equivalent daylight illuminance](https://doi.org/10.64898/2026.08.05.742771) · bioRxiv · `10.64898/2026.08.05.742771` · [원 논문](https://doi.org/10.1098/rsos.191613) | 같은 사람을 대상으로 밝기 구간별 중앙값을 예측한 사전 공개본입니다. 분석표의 빛과 동공 값을 대조했습니다. |
+| 2026 · 계산 근거 | Lazar · [Joint infrared pupil images and near-corneal-plane spectral light exposure data under natural conditions.](https://doi.org/10.1038/s41597-026-07816-w) · Sci Data · [PMID 42502107](https://pubmed.ncbi.nlm.nih.gov/42502107/) · [PMC13401600](https://pmc.ncbi.nlm.nih.gov/articles/PMC13401600/) · `10.1038/s41597-026-07816-w` · [원 논문](https://doi.org/10.1098/rsos.191613) | 동일 자료의 장치와 추정 시각을 설명합니다. 동공 사진과 스펙트럼은 같은 장치에 저장했습니다. |
 | 2024 · 원자료 | Lazar · [Regulation of pupil size in natural vision across the human lifespan – Supporting materials: Pre-processed data and laboratory log](https://doi.org/10.6084/m9.figshare.24230848.v3) · figshare · `10.6084/m9.figshare.24230848.v3` · [원 논문](https://doi.org/10.1098/rsos.191613) | 83명 자료에서 시각 순서를 유지해 직전 빛과 현재 동공의 관계를 재분석합니다. |
 | 2024 · 결과 비교 | Lazar · [Regulation of pupil size in natural vision across the human lifespan.](https://doi.org/10.1098/rsos.191613) · R Soc Open Sci · [PMID 39100191](https://pubmed.ncbi.nlm.nih.gov/39100191/) · [PMC11295891](https://pmc.ncbi.nlm.nih.gov/articles/PMC11295891/) · `10.1098/rsos.191613` | 일상 및 실험실에서 동공과 빛을 10초 간격으로 기록한 연구입니다. 빠른 반사에는 간격이 깁니다. |
 | 2012 · 계산 근거 | Watson · [A unified formula for light-adapted pupil size.](https://doi.org/10.1167/12.10.12) · J Vis · [PMID 23012448](https://pubmed.ncbi.nlm.nih.gov/23012448/) · `10.1167/12.10.12` | 눈에 들어오는 빛의 휘도, 시야 면적, 나이, 눈 수를 쓰는 식 10과 21을 확인했습니다. |
