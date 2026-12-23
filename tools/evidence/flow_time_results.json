@@ -1,0 +1,170 @@
+{
+  "estimand": "empirical mean V/Q (seconds), conditional on the specified bivariate summaries",
+  "N": 1000,
+  "certificates": {
+    "printed": {
+      "lower": {
+        "intervals": 27,
+        "depth": 14
+      },
+      "upper": {
+        "intervals": 14,
+        "depth": 13
+      }
+    },
+    "rounding": {
+      "lower": {
+        "intervals": 27,
+        "depth": 14
+      },
+      "upper": {
+        "intervals": 14,
+        "depth": 13
+      }
+    }
+  },
+  "examples": {
+    "lower": {
+      "relaxed_mean": [
+        45.513557892,
+        45.513557893
+      ],
+      "relaxed_weights": [
+        0.06229624389,
+        0.10048928888,
+        0.00299159983,
+        0.24400804079,
+        0.57144795831,
+        0.0187668683
+      ],
+      "relaxed_gap": [
+        9.9e-08,
+        1e-07
+      ],
+      "equal_weight_mean": [
+        45.54877364,
+        45.548774376
+      ],
+      "equal_weight_gap": [
+        0.006115847,
+        0.006116583
+      ],
+      "inverse_norm": 470.665998,
+      "linear_step": 1.2969849e-13
+    },
+    "upper": {
+      "relaxed_mean": [
+        53.79989643,
+        53.799896431
+      ],
+      "relaxed_weights": [
+        0.02330262797,
+        0.09166173119,
+        0.00554203204,
+        0.24395771647,
+        0.01244340028,
+        0.62309249204
+      ],
+      "relaxed_gap": [
+        1e-07,
+        1.01e-07
+      ],
+      "equal_weight_mean": [
+        53.795235438,
+        53.795236174
+      ],
+      "equal_weight_gap": [
+        0.001260357,
+        0.001261093
+      ],
+      "inverse_norm": 689.409484,
+      "linear_step": 2.8339755e-14
+    }
+  },
+  "printed": {
+    "sample_sd": {
+      "ratio_of_means": [
+        44.542857142,
+        44.542857143
+      ],
+      "elementary_gap": [
+        0.103543954,
+        28.157514477
+      ],
+      "quadratic": [
+        45.513557792,
+        53.799896531
+      ],
+      "quadratic_gap": [
+        0.97070065,
+        9.257039388
+      ],
+      "attained_extrema": [
+        45.542657792,
+        53.796496531
+      ]
+    },
+    "population_sd": {
+      "ratio_of_means": [
+        44.542857142,
+        44.542857143
+      ],
+      "elementary_gap": [
+        0.103647602,
+        28.185700177
+      ],
+      "quadratic": [
+        45.514642083,
+        53.808378191
+      ],
+      "quadratic_gap": [
+        0.971784941,
+        9.265521048
+      ],
+      "attained_extrema": [
+        45.543742083,
+        53.804978191
+      ]
+    }
+  },
+  "rounding": {
+    "sample_sd": {
+      "ratio_of_means": [
+        44.518773135,
+        44.56696665
+      ],
+      "elementary_gap": [
+        0.067818545,
+        34.090163221
+      ],
+      "quadratic": [
+        45.416678523,
+        55.911154584
+      ],
+      "quadratic_gap": [
+        0.849711874,
+        11.392381449
+      ],
+      "attained_extrema": null
+    },
+    "population_sd": {
+      "ratio_of_means": [
+        44.518773135,
+        44.56696665
+      ],
+      "elementary_gap": [
+        0.067886432,
+        34.124287509
+      ],
+      "quadratic": [
+        45.417682289,
+        55.921616032
+      ],
+      "quadratic_gap": [
+        0.85071564,
+        11.402842896
+      ],
+      "attained_extrema": null
+    }
+  }
+}

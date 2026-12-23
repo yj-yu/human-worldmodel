@@ -1,6 +1,6 @@
 # What survives a change of uroflow cohort?
 
-[Specification at 8014206](FLOW_PROTOCOL.md) · [Reproduction](flow_moments.py) · [Numerical results](flow_results.json) · [Tests](../../tests/test_flow_moments.py)
+[Specification at 8014206](FLOW_PROTOCOL.md) · [Reproduction](flow_moments.py) · [Numerical results](flow_results.json) · [Tests](../../tests/test_flow_moments.py) · [Flow-time bounds](FLOW_TIME.md)
 
 Two equations can share a volume coefficient and still give very different predictions. This exploratory audit asks what the **textual** equations would do if copied into a game. It makes no assessment of the plotted centiles, clinical performance of a nomogram, individual participants, software originally used or author intent.
 
@@ -57,6 +57,19 @@ Apply each rule from Javid unchanged to Thakur. For A,V take the intersection ac
 Intervals in the final column propagate input rounding, including rule inputs, conservatively allowing repeated quantities to vary independently. The middle columns round estimates to nearest. These are arithmetic ranges. They do not quantify sampling error. The development mean has smaller transfer RMSE for both outcomes than any of these three linear alternatives throughout those rounding enclosures. The mean volume differs by 194.05 mL. For average flow the V-only refit adds about 2.43 mL/s where the cohort mean actually falls by 2.02 mL/s. This explains much of the error without identifying why the populations differ. The constant also misses by 2.02 mL/s.
 
 The analysis uses aggregate moments seen in advance. It does not establish out-of-sample performance beyond this pair, that volume is unimportant within a person, or that a clinical nomogram fails. The RMSE concerns rates. A ratio of group means does not identify mean duration. Timing, interruption, concentration and glucose mass need separate observations. Keep these four equations out of default physiology. An independent sample with matched filling instructions, actual traces and participant identifiers for splitting, plus source clarification, would be needed for a stronger study.
+
+## Alternative summaries in the same paper
+
+Sensitivity added under [09317f3](FLOW_TIME_PLAN.md). The Javid abstract (p. 1) gives age 37.77 (9.91), V 229.90 (59), peak 23.42 (6.64) and average 11.71 (3.77). Table 2, the abstract and the Discussion therefore differ. We cannot determine the source of those differences. We retain Table 2 for the main analysis. For an additional calculation only, pair the abstract moments with the correlations in Table 3. The reported V SD of 59 is allowed to vary by 0.5.
+
+Using those inputs, the peak and average mean discrepancies for the text equations are +2.832 and +0.870 mL/s, with rounding intervals [+2.711,+2.953] and [+0.749,+0.991]. Reconstructed two-predictor V slopes are within [.01793,.01842] and [.01027,.01057]. Neither contains the corresponding printed slope even allowing its rounding. Compatibility of selected coefficients using Table 2 is sensitive to the source of the summaries.
+
+| Outcome | Constant | Text | Refit V | Refit A,V |
+|---|---:|---:|---:|---:|
+| Peak, transfer RMSE with rounding | 3.60–3.62 | 8.71–9.17 | 4.29–4.56 | 4.27–4.86 |
+| Average, transfer RMSE with rounding | 3.39–3.42 | 5.80–6.23 | 4.99–5.19 | 5.08–5.40 |
+
+The constant still has the smallest transfer RMSE among the four fixed rules in this sensitivity. No new measurements enter this calculation. The [separate time analysis](FLOW_TIME.md) shows which limits on a group average of V/Q follow from the second study under explicit assumptions.
 
 ## Reproduce
 

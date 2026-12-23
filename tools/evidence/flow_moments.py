@@ -44,6 +44,16 @@ JAVID = {
         "p_age": "0.091",
     },
 }
+# Page 1 reports another set of descriptives. For a labelled sensitivity
+# only, pair them with Table 3, holding the published correlations fixed.
+ABSTRACT = {
+    "a": "37.77",
+    "sa": "9.91",
+    "v": "229.90",
+    "sv": "59",
+    "max": {"y": "23.42", "sy": "6.64"},
+    "avg": {"y": "11.71", "sy": "3.77"},
+}
 DISCUSSION = {"y": "23.14", "sy": "6.07"}
 THAKUR = {
     "n": 1000,
@@ -282,9 +292,9 @@ def score(d, b, av):
     return {"bias": bias, "rmse": root(bias * bias + var * (d["n"] - 1) / d["n"])}
 
 
-def score_rules(key):
-    d, e = read(JAVID, key), read(THAKUR, key)
-    u, w = read(JAVID, key, True), read(THAKUR, key, True)
+def score_rules(key, changes=None):
+    d, e = read(JAVID, key, changes=changes), read(THAKUR, key)
+    u, w = read(JAVID, key, True, changes), read(THAKUR, key, True)
 
     def rules(x):
         return {
@@ -307,6 +317,12 @@ def score_rules(key):
     return results
 
 
+def abstract(key):
+    changes = {k: v for k, v in ABSTRACT.items() if isinstance(v, str)}
+    changes.update(ABSTRACT[key])
+    return {"fits": check_javid(key, changes), "scores": score_rules(key, changes)}
+
+
 def report():
     max_row = dominance([read(JAVID, k, True) for k in OUTCOMES])
     if max_row >= 1:
@@ -316,6 +332,7 @@ def report():
         "javid": {k: check_javid(k) for k in OUTCOMES},
         "off_diagonal_sum_bound": max_row,
         "discussion_sensitivity": check_javid("max", DISCUSSION),
+        "abstract_sensitivity": {k: abstract(k) for k in OUTCOMES},
         "witness": witness(),
         "thakur": {k: check_thakur(k) for k in OUTCOMES},
         "age_volume_bound": common_av(),
