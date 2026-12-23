@@ -1,6 +1,6 @@
 # Can the torso help predict the head?
 
-We estimated **horizontal head position 250 ms ahead** during quiet standing. For ten held-out participants, combining pelvis, shoulder and head motion reduced mean error from 0.915 to 0.722 mm against separate coordinate models. A second comparison against a denser head-only predictor in three additional standing conditions gave a 0.467 mm reduction. Both tests use one laboratory and the same ten test participants. The clock starts after the last included sample of each five-frame mean.
+We estimated **horizontal head position 250 ms ahead** during quiet standing. For ten held-out participants, combining pelvis, shoulder and head motion reduced mean error from 0.915 to 0.722 mm against separate coordinate models. A second comparison against a denser head-only predictor in three additional standing conditions gave a 0.467 mm reduction. Both tests use one laboratory and the same ten test participants. **The advantage did not replicate in a second laboratory** in [the external eyes-open test](#a-new-laboratory-changed-the-result). The clock starts after the last included sample of each five-frame mean.
 
 ## What was measured
 
@@ -52,6 +52,47 @@ The displacement features are `x(t) − x(t−a)` for lags of 1, 2, 4, 8, 16 and
 
 The renderer uses the same training spectrum through 3 Hz. Each positive-frequency matrix has a lower Cholesky factor. For each column the animation stores two times the real and imaginary components, quantized to micrometres, then multiplies them by cosine and sine with a shared phase. This retains the relative phase across body regions. The 180 bins capture at least 99.995% of estimated training variance on each channel before quantization. Timing jitter within a bin and randomized phase synthesize a new motion. There is no video or individual trajectory in the model. Synthetic drawings are evaluated separately from marker forecasts.
 
+## A new laboratory changed the result
+
+We reused the [weights and six comparisons](sway_transfer.py) trained on PDS and predicted the head centroid in another laboratory. The primary external comparison **did not replicate the mean benefit**. With eyes open, joint prediction had a mean distance error of **1.912 mm**, against **1.713 mm** for a predictor using only the head at all 32 past lags. The paired difference of **+0.199 mm** had a 95% participant bootstrap interval of **−0.093 to +0.549 mm**.
+
+### Study boundary
+
+[Leeuwis, van Aerts, Seth & Forbes (2026)](https://doi.org/10.1371/journal.pcbi.1013522) studied energy expenditure and initiation of walking. We used only preferred standing in their first experiment at TU Delft. Thirteen adults stood with their arms down for five minutes with eyes open or closed, wearing a metabolic analyser. The authors recorded 43 markers at 100 Hz. Their [DataverseNL v1.1 deposit](https://doi.org/10.34894/rawehm) has a [CC BY 4.0 licence](https://creativecommons.org/licenses/by/4.0/). We selected, rotated, aggregated and scored the marker trajectories, changing the research question. The original authors did not evaluate our forecast.
+
+[Protocol at 77e75a7](https://github.com/yj-yu/human-worldmodel/blob/77e75a7/tools/evidence/SWAY_EXTERNAL_PROTOCOL.md) was committed before reading preferred-posture positions. [Reader](sway_delft.py) and [evaluation](sway_external.py) were fixed at [028f350](https://github.com/yj-yu/human-worldmodel/commit/028f350) before scoring. Five-frame averaging, units, regression and horizon were unchanged. The only orientation calibration used the first second of each recording to align the shoulder axis and determine the front from the pelvic markers. The publication reports marker gap filling and 6 Hz low-pass filtering in the musculoskeletal workflow. The TRC export code copies labelled Qualisys positions with an axis transformation. We cannot establish the preprocessing history of every sample.
+
+Of 25 eyes-open and 26 eyes-closed recordings, one per condition lacked both anterior pelvic markers in its header. The remaining 49 supplied 143,054 and 149,019 candidate origins respectively. Missing marker values removed 233 overlapping windows from three eyes-open recordings, leaving 142,821 and 149,019 forecasts per timing scheme. Every model used the same windows. A window includes the complete input history and target, with enough past samples to run the delayed comparison too. All 13 people contributed to both conditions. No trial was removed on grounds of model fit.
+
+### Participant-level results
+
+| Forecast, mm | Eyes open | Eyes closed | Open, 100 ms delay | Closed, 100 ms delay |
+| --- | ---: | ---: | ---: | ---: |
+| Hold | 3.649 | 3.289 | 4.960 | 4.468 |
+| Velocity | 2.732 | 2.527 | 4.150 | 3.862 |
+| Two head axes, six lags | 1.717 | 1.553 | 2.822 | 2.550 |
+| Head, all 32 lags | 1.713 | 1.547 | 2.818 | 2.544 |
+| Head and shoulders | 1.880 | 1.449 | 3.048 | 2.427 |
+| Head and pelvis | 1.802 | 1.535 | 2.955 | 2.504 |
+| All three, six lags | 1.912 | 1.463 | 3.125 | 2.447 |
+| All three, 32 lags | 1.912 | 1.465 | 3.117 | 2.444 |
+
+We averaged squared distances within a person and condition before taking the square root. Each person then contributed one RMSE per model. In the eyes-open comparison, seven people out of 13 had lower error with the joint model (two-sided exact sign test p = 1). The median difference was −0.025 mm. Yet every leave-one-person-out **mean** difference was positive, from +0.081 to +0.257 mm. When a few losses are large, a count of improvements and the average error can tell different stories.
+
+With eyes closed, 11 of 13 improved, the median difference was −0.227 mm and the two-sided sign test gave p = 0.0225. The mean difference was −0.084 mm [−0.279, +0.206]. The sign test concerns direction. The interval concerns the mean. Eyes closed was secondary and we did not adjust for multiple comparisons. At 100 ms delay, the mean differences were +0.307 [−0.122, +0.801] and −0.098 [−0.375, +0.298] mm respectively. [Full results](sway_external.json) include counts, intervals, exact tests and input digests.
+
+[Hsu et al.](https://doi.org/10.1152/jn.01142.2006) studied coordinated joint variation and head stability. [Honegger et al.](https://doi.org/10.1016/j.neuroscience.2012.04.017) found frequency-dependent coordination between head and trunk rotations. [Scholz et al.](https://doi.org/10.1007/s00221-012-3210-9) examined the response to a moving visual field. Our question is the incremental forecast value of other marker histories, given dense head measurements. These results show why strong within-study coordination need not yield a portable improvement. They cannot isolate the contributions of trial duration, processing, sensor noise, participant mix or instructions.
+
+### Reproduce the Delft check
+
+Reuse the PDS development cache. The second cache stores the selected, transformed positions, about 13 MB. The download reads about 945 MB of compressed archive members and requires an HTTP server with byte ranges. It checks the pinned directory digest and relies on ZIP member length and CRC checks. Keep both caches outside the repository. Use a fresh folder to repeat acquisition.
+
+```sh
+python tools/evidence/sway_delft.py ../delft
+python tools/evidence/sway_external.py ../pds ../delft --check
+python -m pytest -q tests/test_sway_external.py
+```
+
 ## Simulation check
 
 The [browser model](../../src/human_worldmodel/studio3d/assets/hwm_home_sway.js) draws one set of shared phases per seed. We evaluated 128 seeds from 3626 to 3753 inclusive, each for 1,200 frames at 20 Hz, without loading any participant trajectory. The measures below use the same per-trial population standard deviation and Pearson correlation as the training summary. We average trials within a person and then people for the experimental column. The animation column gives each simulated minute equal weight.
@@ -85,4 +126,4 @@ node tests/home_sway.cjs --population
 
 The downloader checks the selected manifest digest, byte counts and the deposit's checksums. An interrupted run can reuse the cached files. The other commands read the external cache offline. Remove `--check` to regenerate the aggregate outputs. A change in numerical libraries can change the last printed digit.
 
-**Scope.** The data come from a single laboratory and the transfer conditions share the ten test participants. The result concerns a filtered, stationary task. The character's morphology, stance, room and clothing differ from the experiment. A new laboratory, untapered causal sensor feeds and tests under voluntary motion are needed before generalizing beyond this setting.
+**Scope.** The PDS transfer conditions share ten test participants. The independent Delft study supplied 13 more people. The result concerns a filtered, stationary task. The character's morphology, stance, room and clothing differ from the experiment. A new laboratory, untapered causal sensor feeds and tests under voluntary motion are needed before generalizing beyond this setting.

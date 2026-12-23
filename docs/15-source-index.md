@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 396건 · 논문 306건 · 데이터셋 58건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
+전체 399건 · 논문 309건 · 데이터셋 58건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -441,6 +441,9 @@
 | 2026 · 계산 근거 | Leeuwis · [The energetic cost of human standing balance and gait initiation over a range of natural postures.](https://doi.org/10.1371/journal.pcbi.1013522) · PLoS Comput Biol · [PMID 42412861](https://pubmed.ncbi.nlm.nih.gov/42412861/) · [PMC13340847](https://pmc.ncbi.nlm.nih.gov/articles/PMC13340847/) · `10.1371/journal.pcbi.1013522` | 실험 1의 5분 기립, 눈을 뜨고 감는 조건과 동작 표지점 보간 절차를 확인했다. |
 | 2017 · 원자료 | Santos · [A data set with kinematic and ground reaction forces of human balance](https://doi.org/10.6084/m9.figshare.4525082.v1) · figshare · `10.6084/m9.figshare.4525082.v1` · [원 논문](https://doi.org/10.7717/peerj.3626) | 단단한 바닥에서 눈을 뜨고 선 49명의 3차원 동작 자료 147회. 사람별로 나눠 골반, 어깨와 머리 위치를 분석한다. |
 | 2017 · 계산 근거 | Dos Santos · [A data set with kinematic and ground reaction forces of human balance.](https://doi.org/10.7717/peerj.3626) · PeerJ · [PMID 28761798](https://pubmed.ncbi.nlm.nih.gov/28761798/) · [PMC5534162](https://pmc.ncbi.nlm.nih.gov/articles/PMC5534162/) · `10.7717/peerj.3626` | 발뒤꿈치를 10 cm 벌리고 맨발로 서 있는 실험에서 사용한 자세와 표지점 좌표계를 확인했다. |
+| 2012 · 배경 | Honegger · [Coordination of the head with respect to the trunk and pelvis in the roll and pitch planes during quiet stance.](https://doi.org/10.1016/j.neuroscience.2012.04.017) · Neuroscience · [PMID 22521818](https://pubmed.ncbi.nlm.nih.gov/22521818/) · `10.1016/j.neuroscience.2012.04.017` | 시야와 지지면을 바꿔 머리·몸통·골반의 회전 운동이 주파수에 따라 어떻게 연관되는지 조사했다. |
+| 2012 · 배경 | Scholz · [How visual information links to multijoint coordination during quiet standing.](https://doi.org/10.1007/s00221-012-3210-9) · Exp Brain Res · [PMID 22918606](https://pubmed.ncbi.nlm.nih.gov/22918606/) · `10.1007/s00221-012-3210-9` | 시야의 움직임에 따른 여러 관절의 협응과 머리 앞뒤 위치 변화를 주파수별로 분석했다. |
+| 2007 · 배경 | Hsu · [Control and estimation of posture during quiet stance depends on multijoint coordination.](https://doi.org/10.1152/jn.01142.2006) · J Neurophysiol · [PMID 17314243](https://pubmed.ncbi.nlm.nih.gov/17314243/) · `10.1152/jn.01142.2006` | 여섯 관절의 움직임을 함께 분석해 머리와 질량중심 위치의 안정성을 살핀 연구. |
 
 ### 앉기와 일어서기 · Chair transfers
 
