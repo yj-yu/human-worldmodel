@@ -1862,7 +1862,9 @@
           settle();
         }
       });
-    const observer = new ResizeObserver(redraw);
+    // Restore the composition at the new aspect ratio before the full
+    // multisampled redraw. A stretched old frame hides the bed on rotation.
+    const observer = new ResizeObserver(() => (night.active ? interactive() : redraw()));
     observer.observe(scope);
     signal.addEventListener(
       'abort',

@@ -109,7 +109,10 @@
     }
     return 4;
   }
-  function draw({ model = 'memory', age = 40, drive = 0.71, seed = 1, n = size, force = null } = {}) {
+  function simulate(
+    { model = 'memory', age = 40, drive = 0.71, seed = 1, n = size, force = null } = {},
+    draws,
+  ) {
     if (
       !Number.isInteger(n) ||
       n < 1 ||
@@ -128,7 +131,7 @@
     )
       throw new RangeError('night inputs');
     const sequence = create(model, age);
-    const u = uniforms(seed, n);
+    const u = draws || uniforms(seed, n);
     const predicted = [],
       labels = [],
       pressure = [drive],
@@ -172,13 +175,45 @@
       now: { minute: at, drive: pressure(current) },
     };
   }
-  function compare({ drive, seed, model = 'memory', age = 40, force = null }) {
-    const a = draw({ drive, seed }),
-      b = model === 'memory' && !force ? a : draw({ drive, seed, model, age, force });
+  function draw(config) {
+    return simulate(config);
+  }
+  function pair({ drive, seed, model = 'memory', age = 40, force = null }, draws) {
+    const a = simulate({ drive, seed }, draws),
+      b = model === 'memory' && !force ? a : simulate({ drive, seed, model, age, force }, draws);
     const difference = b.labels.reduce((dt, y, i) => dt + (a.labels[i] === y ? 0 : 0.5), 0);
     return { a, b, difference };
   }
-  function csv({ a, b }, minute) {
+  function compare(config) {
+    return pair(config);
+  }
+  // Regenerate the common random tape from the given epoch, retaining each
+  // model's own prior history. A saved row can rebuild the entire pair.
+  function branch(config, seed, keep = 0) {
+    if (
+      !Number.isSafeInteger(seed) ||
+      !Number.isSafeInteger(config.seed) ||
+      !Number.isInteger(keep) ||
+      keep < 0 ||
+      keep >= size
+    )
+      throw new RangeError('trial origin');
+    const u = uniforms(seed, size);
+    if (keep) {
+      const prefix = uniforms(config.seed, keep);
+      for (let i = 0; i < keep; i++) u[i] = prefix[i];
+    }
+    return { ...pair({ ...config, seed }, u), prefixSeed: config.seed, keep };
+  }
+  function trial(config, seed, keep = 0) {
+    const { a, b, difference } = branch(config, seed, keep);
+    function summary(p) {
+      return { minutes: p.minutes, changes: p.changes, pressure: p.pressure.at(-1) };
+    }
+    return { seed, keep, difference, a: summary(a), b: summary(b) };
+  }
+  function csv({ a, b, prefixSeed, keep }, minute) {
+    const branched = prefixSeed !== undefined;
     const columns = [
       'synthetic',
       'start_minute',
@@ -196,6 +231,7 @@
       'rem_prob',
       'pressure_start',
       'pressure_end',
+      ...(branched ? ['prefix_seed', 'preserved_epochs'] : []),
     ];
     const rows = [['path', ...columns].join(',')];
     for (const [name, path] of [
@@ -218,6 +254,7 @@
             ...path.predicted[i],
             path.pressure[i],
             path.pressure[i + 1],
+            ...(branched ? [prefixSeed, keep] : []),
           ].join(','),
         );
       });
@@ -233,6 +270,8 @@
     draw,
     origins,
     compare,
+    branch,
+    trial,
     csv,
   });
 })(globalThis);

@@ -74,6 +74,7 @@ def test_paired_night_lab_offline():
                 "world_view",
                 "home_night_data",
                 "home_night",
+                "home_night_trials",
                 "home_bedside",
                 "home_night_view",
             ):
@@ -108,8 +109,45 @@ def test_paired_night_lab_offline():
             rows = page.evaluate("file").strip().splitlines()
             assert len(rows) == 1441
             assert sum(r.split(",")[8] == "1" for r in rows[1:]) == 10
+            click("trials")
+            click("resume")
+            page.wait_for_selector("#hn-results:visible")
+            assert "123" in page.inner_text("#hn-counts")
+            assert "52–128" in page.text_content("#hn-bound")
+            click("pairs")
+            table = page.evaluate("file").strip().splitlines()
+            assert len(table) == 129
+            assert table[3].split(",")[7:10] == ["1", "310", "4"]
+            page.focus("#hn-rank")
+            page.keyboard.press("End")
+            assert "+76.5 min" in page.inner_text("#hn-values")
+            click("replay")
+            assert "Seed 4" in page.inner_text("#hn-suffix")
+            assert "+76.5" in page.inner_text("#hn-sum")
+            assert page.input_value("#hn-seek") == "310"
+            assert page.get_attribute("#hm-night", "data-path") == "b"
+            assert page.is_hidden("#hn-nav")
+            click("csv")
+            pair = page.evaluate("file").strip().splitlines()
+            assert len(pair) == 1441
+            assert pair[0].endswith(",prefix_seed,preserved_epochs")
+            assert all(
+                row.endswith(",1,310") and row.split(",")[3] == "4" for row in pair[1:]
+            )
+            click("next")
+            click("return")
+            assert page.input_value("#hn-seek") == "310"
+            assert page.input_value("#hn-rank") == "127"
+            assert page.get_attribute("#hm-night", "data-path") == "a"
+            click("csv")
+            assert page.evaluate("file").strip().splitlines() == rows
+            click("min")
+            assert page.input_value("#hn-rank") == "0"
+            page.select_option("#hn-measure", "pressure")
+            assert "pp" in page.inner_text("#hn-values")
             click("edit")
             click("clear")
+            assert page.is_hidden("#hn-results")
             assert page.get_attribute("#hn-diff", "d") == ""
             page.focus("#hn-seek")
             page.keyboard.press("End")
@@ -123,6 +161,16 @@ def test_paired_night_lab_offline():
             click("play")
             assert page.evaluate("demo.advance(0.2,true,false)")
             assert 1 <= int(page.input_value("#hn-seek")) <= 5
+            page.evaluate("""()=>{
+                demo.command('trials');
+                demo.command('repeat');
+                demo.hide();
+                demo.show({shown:day},{},true,true);
+            }""")
+            click("trials")
+            assert page.is_enabled('[data-hm="night-repeat"]')
+            assert page.is_hidden("#hn-progress")
+            assert page.is_hidden("#hn-results")
             page.evaluate("demo.hide()")
             assert not page.evaluate("demo.advance(1,false,false)")
             assert page.evaluate("JSON.stringify(day)") == initial

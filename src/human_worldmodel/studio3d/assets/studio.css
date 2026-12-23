@@ -58847,6 +58847,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   padding-top: 4px;
   font-size: 11px;
 }
+#hm-root #hn-rank,
 #hm-root #hn-seek {
   position: absolute;
   cursor: ew-resize;
@@ -58862,15 +58863,18 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   touch-action: none;
   appearance: none;
 }
+#hn-rank::-webkit-slider-thumb,
 #hn-seek::-webkit-slider-thumb {
   appearance: none;
   width: 16px;
   height: 16px;
 }
+#hn-rank::-moz-range-thumb,
 #hn-seek::-moz-range-thumb {
   width: 16px;
   height: 16px;
 }
+.hn-strip-area:focus-within,
 #hn-traces:focus-within {
   outline: 1px solid #f4f5fd9e;
   outline-offset: 4px;
@@ -59246,5 +59250,179 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   #hm-root #hn-tools button {
     width: 28px;
     min-height: 30px;
+  }
+}
+
+/* Paired repetitions and the range over possible matchings. */
+#hn-panel .hn-run {
+  margin-top: 12px;
+}
+#hm-root #hn-panel .hn-run button {
+  flex: 1;
+  font-size: 12px;
+}
+#hm-root #hn-panel .hn-run [data-hm='night-resume'] {
+  color: var(--nb);
+  border-color: #ffc08375;
+}
+#hn-progress {
+  display: block;
+  appearance: auto;
+  width: 100%;
+  height: 8px;
+  margin: 12px 0 6px;
+  accent-color: var(--na);
+}
+#hn-trials .hn-output {
+  margin: 10px 0;
+  justify-content: space-between;
+}
+#hn-panel #hn-measure {
+  flex: 1;
+  min-width: 0;
+}
+#hn-trials .hn-means {
+  margin: 8px 0;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+#hn-mean-a {
+  color: var(--na);
+}
+#hn-mean-b {
+  color: var(--nb);
+}
+#hn-shift {
+  color: #fff;
+}
+.hn-dist {
+  margin-top: 8px;
+  padding: 4px 7px 6px;
+  background: #09172499;
+  border-radius: 9px;
+}
+#hn-strips {
+  display: block;
+  width: 100%;
+  height: 86px;
+}
+.hn-dist .hn-row {
+  justify-content: space-between;
+  font-size: 10px;
+  color: #bed4e4;
+}
+#hn-portions {
+  display: flex;
+  width: 100%;
+  margin: 9px 0 5px;
+  height: 6px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#hn-portions span:first-child {
+  background: var(--na);
+}
+#hn-portions span:nth-child(2) {
+  background: #9db4c8;
+}
+#hn-portions span:last-child {
+  background: var(--nb);
+}
+#hn-counts {
+  font-size: 12px;
+  text-align: center;
+}
+#hn-trials details {
+  margin-top: 13px;
+  border-top: 1px solid var(--rim);
+  padding-top: 10px;
+}
+#hn-trials summary {
+  cursor: pointer;
+  color: #efdfc6;
+  font-size: 12px;
+  padding: 4px 0;
+}
+#hn-trials #hn-caution {
+  font-size: 11.5px;
+}
+@media (max-width: 840px) {
+  #hm-root #hn-panel .hn-nav button {
+    font-size: 11px;
+  }
+  #hm-root #hn-panel .hn-run button {
+    font-size: 11.5px;
+    padding-inline: 3px;
+  }
+}
+
+/* Scrub a paired distribution and return from a selected night's replay. */
+#hn-review {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  align-items: center;
+}
+#hn-review #hn-suffix {
+  font-size: 11px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+#hm-root #hn-panel [data-hm='night-return'] {
+  font-size: 12px;
+  min-height: 32px;
+  color: var(--nb);
+}
+#hn-panel .hn-strip-area {
+  position: relative;
+}
+#hn-marker {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-left: 1.5px solid white;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 2px #112);
+}
+#hn-marker::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -5px;
+  border-top: 6px solid #fff;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+}
+#hm-root #hn-panel .hn-dist button {
+  min-height: 29px;
+  padding: 3px 7px;
+  font-size: 11px;
+}
+#hn-panel .hn-selection {
+  justify-content: space-between;
+  padding: 10px 0 4px;
+  flex-wrap: wrap;
+}
+#hn-panel #hn-order {
+  color: #e5edf2;
+  font-size: 12px;
+}
+#hn-panel #hn-values {
+  font-variant-numeric: tabular-nums;
+  color: #ccddea;
+}
+#hm-root #hn-panel [data-hm='night-replay'] {
+  color: var(--na);
+  border-color: #72e4d584;
+  font-size: 12px;
+}
+@media (max-width: 420px) {
+  #hn-strips {
+    height: 65px;
+  }
+  #hn-panel #hn-values {
+    font-size: 11px;
   }
 }

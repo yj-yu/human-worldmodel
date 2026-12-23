@@ -1,5 +1,6 @@
 """Cross-check the offline transition model at every forecast origin."""
 
+import itertools
 import json
 import subprocess
 
@@ -130,3 +131,90 @@ N.csv(result,1255).text().then(text=>{
 });
 """)
     assert report["n"] == 25 and report["max"] > 5
+
+
+def test_repetition_replays_the_selected_prefix_and_exports_the_selected_future():
+    out = node("""
+require('./hwm_home_night_trials');
+const T=HWMStudio.HomeNightTrials;
+const cfg={drive:.77,seed:1,model:'memory',age:65,force:{at:310,length:10}};
+for(const keep of [-1,.5,720,NaN])assert.throws(()=>N.branch(cfg,5,keep),RangeError);
+for(const seed of [NaN,1.3,undefined])assert.throws(()=>N.trial(cfg,seed),RangeError);
+assert.deepEqual([T.next(999998,0),T.next(999998,1),T.next(999998,2)],[999999,1,2]);
+for(const model of N.models){
+  const start={...cfg,model};
+  const baseline=N.compare(start);
+  for(const keep of [0,1,310,317,620,719]){
+    const copy=N.branch(start,1,keep), revived=N.branch(start,9,keep);
+    const row=N.trial(start,9,keep);
+    assert.equal(row.difference,revived.difference);
+    assert.deepEqual([row.seed,row.keep,revived.prefixSeed],[9,keep,1]);
+    for(const key of ['a','b']){
+      const first=baseline[key], path=revived[key], summary=row[key];
+      assert.deepEqual(copy[key],first);
+      assert.equal(path.seed,9);
+      assert.deepEqual(path.labels.slice(0,keep),first.labels.slice(0,keep));
+      assert.deepEqual(path.pressure.slice(0,keep+1),first.pressure.slice(0,keep+1));
+      assert.deepEqual(path.predicted.slice(0,keep+1),first.predicted.slice(0,keep+1));
+      assert.deepEqual(path.fixed,first.fixed);
+      if(!keep)assert.deepEqual(path,N.compare({...start,seed:9})[key]);
+      assert.deepEqual(summary,{minutes:path.minutes,pressure:path.pressure.at(-1),changes:path.changes});
+    }
+  }
+}
+const get=(keep)=>Array.from({length:T.count},(_,i)=>N.trial(cfg,T.next(cfg.seed,i),keep));
+const rows=get(310);
+assert.equal(rows.length,128);
+for(const [key,value] of Object.entries({sleep:r=>360-r.minutes[0],slow:r=>r.minutes[3],rem:r=>r.minutes[4],
+    changes:r=>r.changes,pressure:r=>100*r.pressure})){
+  const q=T.stats(rows,key);
+  assert.equal(new Set(q.indices).size,128);
+  assert.deepEqual(q.d,q.indices.map(i=>value(rows[i].b)-value(rows[i].a)));
+  assert.deepEqual(q.range,[q.d[6],q.d[121]]);
+  assert.ok(q.d.every((v,i)=>!i||v>=q.d[i-1]));
+  assert.ok(Math.abs(q.delta-q.b+q.a)<1e-11);
+}
+const q=T.stats(rows,'sleep'), all=T.stats(get(0),'sleep');
+const max=rows[q.indices.at(-1)];
+Promise.all([T.csv(rows,cfg,1350).text(),N.csv(N.branch(cfg,max.seed,max.keep),1350).text()]).then(list=>{
+  for(const [i,text] of list.entries()){
+    const [fields,...data]=text.trim().split(/\\r?\\n/).map(s=>s.split(','));
+    assert.equal(data.length,[128,1440][i]);
+    assert.ok(data.every(r=>r.length===fields.length&&r[fields.indexOf('prefix_seed')]==='1'
+        &&r[fields.indexOf('preserved_epochs')]==='310'));
+    if(!i)assert.ok(data.every((r,j)=>+r[fields.indexOf('suffix_seed')]===j+2));
+    else assert.ok(data.every(r=>+r[fields.indexOf('seed')]===max.seed));
+  }
+  const terms=r=>[r.a,r.b,r.lower,r.equal,r.upper,r.delta,...r.bounds,...r.range];
+  console.log(JSON.stringify([terms(q),terms(all),max.seed,q.d.at(-1)]));
+});
+""")
+    assert out == [
+        [331.72265625, 311.67578125, 123, 2, 3, -20.046875, 52, 128, -65.5, -1],
+        [292.421875, 271.4609375, 117, 9, 2, -20.9609375, 33, 127, -75, 0],
+        4,
+        76.5,
+    ]
+
+
+def test_bounds_include_ties_and_attain_both_extremes_over_all_permutations():
+    pairs = []
+    for n in range(1, 7):
+        values = list(itertools.combinations_with_replacement(range(3), n))
+        pairs.extend(itertools.product(values, repeat=2))
+    answer = node(
+        """
+require('./hwm_home_night_trials');
+const {bounds}=HWMStudio.HomeNightTrials;
+for(const [a,b] of [[[],[]],[[0],[]],[[NaN],[2]],[[1],[Infinity]]])
+  assert.throws(()=>bounds(a,b),RangeError);
+console.log(JSON.stringify(input.map(([a,b])=>bounds(a.reverse(),b))));
+""",
+        pairs,
+    )
+    for (a, b), bounds in zip(pairs, answer, strict=True):
+        possible = {
+            sum(y < x for x, y in zip(a, permuted, strict=True))
+            for permuted in set(itertools.permutations(b))
+        }
+        assert bounds == [min(possible), max(possible)]

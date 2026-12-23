@@ -78,7 +78,9 @@
  </div>
  <section id="hn-panel" aria-label="${panelLabel}">
  <header class="hn-row">
- <div><b>${icon('sleep', 19)} ${panelLabel}</b><small>${t('가상 6시간 · 생활 기록 유지', '6 h simulation · day unchanged')}</small></div>
+ <div>
+ <div id="hn-main"><b>${icon('sleep', 19)} ${panelLabel}</b><small>${t('가상 6시간 · 생활 기록 유지', '6 h simulation · day unchanged')}</small></div>
+ <div id="hn-review" hidden>${act('return', t('원래 밤과 128쌍으로 돌아가기', 'Return to original night and 128 pairs'), icon('back', 15) + t('128쌍으로', '128 pairs'))}<small id="hn-suffix"></small></div></div>
  ${act('csv', t('두 경로 내려받기', 'Download both paths'), icon('cloud', 15) + ' CSV')}
  ${act('close', t('실험 닫기 (Esc)', 'Exit lab (Esc)'), icon('close', 18))}
  </header>
@@ -109,10 +111,11 @@
  ${[2, 12, 24, 60].map((v) => `<option value="${v}"${v === 24 ? ' selected' : ''}>${v / 2} ${t('분/초', 'min/s')}</option>`).join('')}
  </select>
  </div>
- <div class="hn-row hn-nav">
+ <div id="hn-nav" class="hn-row hn-nav">
  ${act('edit', t('밤 바꾸기', 'Edit night'))}
  ${act('totals', t('두 밤 비교', 'Compare'))}
- ${act('study', t('모형과 근거', 'Evidence'))}
+ ${act('trials', t('128쌍', '128 pairs'))}
+ ${act('study', t('근거', 'Evidence'))}
  </div>
  <div id="hn-edit">
  <div class="hn-row hn-fork">
@@ -138,6 +141,7 @@
  <table><caption id="hn-prob"></caption><thead><tr><th>${t('단계', 'Stage')}</th><th>A</th><th>B</th></tr></thead><tbody id="hn-odds">${order.map((i) => `<tr><th>${names(t)[i]}</th><td id="hn-a-${i}"></td><td id="hn-b-${i}"></td></tr>`).join('')}</tbody></table>
  <p>${t('각성 구간에도 개입 전 확률을 표시합니다. CSV의 압력 값은 0~1입니다.', 'Probabilities precede a forced wake. Pressure in CSV ranges from 0 to 1.')}</p>
  </div>
+ ${S.HomeNightTrials.markup(t, btn)}
  <div id="hn-study" hidden>
  ${evidence(t)}
  </div>
@@ -198,6 +202,8 @@
     const $ = (id) => scope.querySelector('#hn-' + id),
       wrap = scope.querySelector('#hm-night'),
       panel = $('panel');
+    const trials = S.HomeNightTrials.create({ wrap, t, signal, save });
+    const modes = ['edit', 'totals', 'trials', 'study'];
     const b = (k) => wrap.querySelector('[data-hm="night-' + k + '"]');
     const text = (id, label) => {
       if ($(id).textContent !== label) $(id).textContent = label;
@@ -211,6 +217,8 @@
     let origins,
       origin,
       result,
+      original,
+      config,
       force,
       pick = 'b',
       flat,
@@ -232,7 +240,7 @@
     }
     function tab(key) {
       mode = key;
-      for (const k of ['edit', 'totals', 'study']) {
+      for (const k of modes) {
         $(k).hidden = key !== k;
         mark(k, key === k);
       }
@@ -318,11 +326,10 @@
         age = $('age').valueAsNumber;
       $('age-row').hidden = model !== 'age';
       text('years', age + t('세', ' y'));
-      result = N.compare({ drive: origin.drive, seed, model, age, force });
-      const { a, b, difference } = result;
-      attr('trace-a', 'd', path(a.labels, 'a'));
-      attr('trace-b', 'd', path(b.labels, 'b'));
-      attr('diff', 'd', bands(a.labels, b.labels));
+      config = { drive: origin.drive, seed, model, age, force };
+      result = N.compare(config);
+      trials.reset();
+      const { difference } = result;
       $('ticks').innerHTML = [0, 120, 240, 360]
         .map((i) => `<span>${time(origin.minute + i)}</span>`)
         .join('');
@@ -366,9 +373,46 @@
             '. Pressure does not drive stage prediction. Actual sleep can differ.',
           ),
       );
+      display();
+    }
+    function display() {
+      const { a, b } = result;
+      $('main').hidden = $('nav').hidden = !!original;
+      $('review').hidden = !original;
+      attr('trace-a', 'd', path(a.labels, 'a'));
+      attr('trace-b', 'd', path(b.labels, 'b'));
+      attr('diff', 'd', bands(a.labels, b.labels));
       summarize();
       sample(epoch);
       redraw();
+    }
+    function preview() {
+      const row = trials.selected();
+      if (!row || original) return;
+      play(false);
+      original = { result, epoch, pick, scroll: panel.scrollTop };
+      result = N.branch(config, row.seed, row.keep);
+      const split = result.a.labels.findIndex((v, i) => i >= row.keep && v !== result.b.labels[i]);
+      epoch = split < 0 ? row.keep : split;
+      select('b');
+      tab('totals');
+      text('suffix', timestamp(origin.minute + row.keep / 2) + ' · ' + t('난수 ', 'Seed ') + row.seed);
+      display();
+      panel.scrollTop = 0;
+      b('return').focus({ preventScroll: true });
+    }
+    function restore() {
+      if (!original) return;
+      play(false);
+      const scroll = original.scroll;
+      result = original.result;
+      epoch = original.epoch;
+      select(original.pick);
+      original = null;
+      tab('trials');
+      display();
+      panel.scrollTop = scroll;
+      b('replay').focus({ preventScroll: true });
     }
     function lens(k) {
       view = k;
@@ -405,7 +449,8 @@
       if (wrap.hidden) return;
       wrap.hidden = true;
       playing = false;
-      result = origin = origins = null;
+      trials.reset();
+      config = result = original = origin = origins = null;
       delete scope.dataset.night;
     }
     function seek(at) {
@@ -416,8 +461,20 @@
     function command(k) {
       if (wrap.hidden) return;
       if (k === 'csv') return save(N.csv(result, origin.minute), 'synthetic-night-6h.csv');
-      if (['edit', 'totals', 'study'].includes(k)) {
+      if (k === 'return') return restore();
+      if (k === 'replay') return preview();
+      if (k === 'min' || k === 'max') return trials.extreme(k);
+      if (k === 'repeat' || k === 'resume') {
+        play(false);
+        const keep = k === 'repeat' ? 0 : epoch;
+        return trials.start(config, origin, keep, timestamp(origin.minute + keep / 2));
+      }
+      if (k === 'pairs') return trials.download();
+      if (modes.includes(k)) {
         tab(k);
+        const nav = panel.querySelector('.hn-nav');
+        if (k === 'trials' || panel.clientHeight < 550)
+          panel.scrollTop = Math.max(0, nav.offsetTop - panel.querySelector('header').offsetHeight - 8);
         return redraw();
       }
       if (['face', 'wide', 'clock', 'view'].includes(k)) return lens(view === k || k === 'view' ? '' : k);
