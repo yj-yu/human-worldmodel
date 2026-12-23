@@ -179,3 +179,71 @@ def test_timing_intersections_keep_phase_clock_and_targets_separate(tmp_path):
     np.testing.assert_array_equal(eyes[0][:, 2, 2], 1 + np.array(loc))
     np.testing.assert_array_equal(eyes[0][:, 0, 2], np.array(loc) - 1)
     np.testing.assert_array_equal(eyes[0][:, 4, 2], np.array(loc) + 3)
+
+
+def test_window_history_never_wraps_or_bridges_an_unknown_phase():
+    from tools.evidence import pupil_alignment as a
+    from tools.evidence import pupil_timing as t
+
+    rows = [image(i, lux=i + 1) for i in range(32)]
+    rows[17] = image(17, phase="NA")
+    rows[24] = image(24, lux=25, size="NA")
+    rows[29] = image(29, lux="NA")
+    blocks = a.windows(rows, ["a"], "Field", {("a", 9)}, -5, 0)
+    targets = [5, 6, 7, 8, 14, 15, 16, 23, 25, 26, 27, 28]
+    np.testing.assert_array_equal(
+        blocks[0][:, :, 2], np.array(targets)[:, None] + np.arange(-4, 2)
+    )
+    np.testing.assert_array_equal(blocks[0][:, 0, 0], np.full(len(targets), 5))
+    with pytest.raises(ValueError):
+        a.windows(rows, ["a"], "Field", set(), 1, 3)
+    with pytest.raises(ValueError):
+        a.windows(rows + rows[0:1], ["a"], "Field", set(), -2, 3)
+    runs = t.segments(rows, ["a"], "Field", {("a", 9)})[0]
+    assert [len(x) for x in runs] == [9, 8, 14]
+    _, n = t.observations(runs, range(-1, 2), False, False)
+    assert n.tolist() == [26, 29, 26]
+
+
+def test_lag_orientation_and_common_support_use_same_eyes():
+    from tools.evidence import pupil_timing as t
+
+    x = np.random.default_rng(43).normal(size=101)
+    shifted = np.column_stack([x, np.r_[np.full(4, np.nan), x[:-4]]])
+    shifts = range(-6, 7)
+    for first_diff in [True, False]:
+        values, n = t.observations([shifted], shifts, first_diff, True)
+        assert set(n) == {89 - int(first_diff)}
+        assert np.argmax(values) - 6 == -4
+        assert np.max(values) == pytest.approx(1)
+        stats = t.peaks([[shifted], [shifted[:6]]], 6, True, first_diff)
+        assert stats["peaks"] == {"-4": 1} and stats["people"] == 1
+        natural, n = t.observations([shifted], shifts, first_diff, False)
+        assert n[0] < n[2] and natural[2] == pytest.approx(1)
+
+
+def test_four_step_model_changes_exposure_and_keeps_outcomes_fixed():
+    from tools.evidence import pupil_timing as t
+
+    rng = np.random.default_rng(11)
+    blocks = []
+    for age in [23, 34, 76, 47]:
+        x = 10 ** rng.uniform(0, 4, (99, 6))
+        y = 6 - np.log10(x[:, 1])
+        blocks.append(
+            np.stack(
+                [
+                    np.broadcast_to(y[:, None], x.shape),
+                    np.full_like(x, age),
+                    x,
+                    0.91 * x,
+                ],
+                axis=-1,
+            )
+        )
+    result = t.paired_fit(blocks[:3], blocks[3:])
+    assert result["people"] == 1 and result["rows"] == 99
+    assert result["static_-4"]["mse"] < 0.01
+    assert result["static_0"]["mse"] > 1
+    assert result["shift_static"]["improved"] == 1
+    assert result["history_-4"]["mae"] < 0.11

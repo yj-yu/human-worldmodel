@@ -51,9 +51,18 @@ def gaps(path):
 
 
 def aligned(rows, keys, phase, bad, radius):
+    return windows(rows, keys, phase, bad, -radius, radius)
+
+
+def windows(rows, keys, phase, bad, first, last):
+    """Return common exposure windows. A gap at the first row is outside."""
+    if not first <= 0 <= last:
+        raise ValueError("The observation must be in the window")
     by = defaultdict(dict)
     for k, g, i, *values in rows:
         if k in keys and phase == g:
+            if int(i) in by[k]:
+                raise ValueError("Duplicate counter")
             by[k][int(i)] = p.Image(g, int(i), *(p.number(x) for x in values))
     result = []
     for k in keys:
@@ -62,10 +71,10 @@ def aligned(rows, keys, phase, bad, radius):
         for i, s in sorted(series.items()):
             if not s.usable():
                 continue
-            loc = range(i - radius, i + radius + 1)
+            loc = range(i + first, i + last + 1)
             if any(j not in series or not series[j].exposed() for j in loc):
                 continue
-            if any((k, j) in bad for j in range(i - radius + 1, i + radius + 1)):
+            if any((k, j) in bad for j in range(i + first + 1, i + last + 1)):
                 continue
             held.append([[s.size, s.age, series[j].lux, series[j].edi] for j in loc])
         if len(held) >= 10:
