@@ -1,0 +1,98 @@
+"""Light-history comparisons only use adjacent exposure of the same observer."""
+
+import json
+
+import numpy as np
+import pytest
+
+from tools.evidence import pupil as p
+
+
+def image(index, *, who="a", phase="Field", lux=10, edi=6, size=5, conf=0.8):
+    return [who, phase, str(index), 40, lux, edi, size, conf]
+
+
+def test_adjacent_exposures_do_not_require_an_earlier_pupil():
+    rows = [image(i) for i in range(25)]
+    rows[0] = image(0, lux=77, size="NA", conf=0.1)
+    rows[3] = image(3, phase="Lab")
+    rows[6] = image(6, who="b")
+    rows[9] = image(9, lux=0)
+    rows[12] = image(12, edi="NA")
+    rows[14] = image(14, size=9.1)
+    rows[17] = image(17, conf=0.591)
+    rows[20] = image(20, size=1, conf=0.6)
+    # Excluded pupils at 0,14,17 still supply a preceding exposure.
+    blocks, summary = p.extract(rows[::-1], ["a"], "Field")
+    assert summary["records"] == 23
+    assert summary["missing_exposure"] == 2
+    assert summary["missing_or_low_quality_pupil"] == 3
+    assert summary["no_valid_previous_light"] == 4
+    assert summary["rows"] == 14
+    assert blocks[0][0, 4] == 77
+    assert np.isnan(blocks[0][:, 6:]).all()
+    with pytest.raises(ValueError, match="Duplicate"):
+        p.extract([*rows, rows[0]], ["a"], "Field")
+    assert not p.extract([*rows[:8], *rows[10:12]], ["a"], "Field")[0]
+    subset, _ = p.extract([image(i) for i in range(12)], ["a"], "Field", triplets=True)
+    assert len(subset[0]) == 10
+    assert np.isfinite(subset[0]).all()
+
+
+def test_split_and_future_control_are_separate():
+    names = [f"x{i}" for i in range(83)]
+    develop, test = p.partition(names)
+    assert len(develop) == 55 and len(test) == 28
+    assert not (set(develop) & set(test))
+    assert (develop, test) == p.partition(names[::-1] + names)
+    images = [
+        image(i, who=k, lux=(i + 1) ** 2, size=6 - i * 0.2)
+        for i in range(24)
+        for k in names[:3]
+    ]
+    blocks, _ = p.extract(images, names[:3], "Field", triplets=True)
+    v = blocks[0].copy()
+    v[:, 0] = np.nan
+    v[:, 6:] *= 20
+    for kind in ["history", "static", "photopic"]:
+        np.testing.assert_array_equal(p.design(blocks[0], kind), p.design(v, kind))
+    assert not np.array_equal(p.design(blocks[0], "future"), p.design(v, "future"))
+    assert p.design(v, "static").shape[1] == 24
+    assert p.design(v, "history").shape[1] == 28
+    assert p.design(v, "photopic").shape[1] == 13
+    v[:, 4:6] = v[:, 2:4] * [10, 0.1]
+    np.testing.assert_allclose(p.design(v, "history")[0, -4:], [1, 0, 0, 1], atol=1e-10)
+
+
+def test_weight_one_per_person_and_unpenalized_mean():
+    a = np.tile([[5, 42, 10, 8, 10, 8, 10, 8]], (12, 1)).astype(float)
+    b = np.tile([[3, 42, 10, 8, 10, 8, 10, 8]], (51, 1)).astype(float)
+    for kind in ["static", "history", "photopic"]:
+        beta = p.fit([a, b], kind)
+        np.testing.assert_allclose(beta, [4] + [0] * (len(beta) - 1), atol=1e-8)
+    b[:, 1] = 63
+    b[:, 2] = np.linspace(1, 500, 51)
+    for kind in ["history", "static"]:
+        x = p.design(np.vstack([a, b]), kind)
+        w = np.sqrt(np.r_[np.full(len(a), 1 / len(a)), np.full(len(b), 1 / len(b))])
+        root = np.sqrt(p.PENALTY) * np.eye(x.shape[1])[1:]
+        z = np.vstack([w[:, None] * x, root])
+        y = np.r_[np.vstack([a, b])[:, 0] * w, np.zeros(len(root))]
+        expected = np.linalg.lstsq(z, y, rcond=None)[0]
+        np.testing.assert_allclose(p.fit([a, b], kind), expected, atol=1e-9)
+
+
+def test_paired_units_and_uniform_source():
+    delta = np.array([-1, -1, -1, -1, -1.0])
+    assert p.paired(delta) == {"mean": -1, "interval": [-1, -1], "improved": 5, "n": 5}
+    assert "interval" not in p.paired(delta[:2])
+    # Set (L area/846)^.41 to one in Eq 10 and cancel the age term.
+    assert p.watson(846 / 3600, 28.58) == pytest.approx(7.75 - 5.75 / 3)
+    assert np.all(np.diff(p.watson(np.geomspace(1, 5000), 44)) < 0)
+    assert p.watson(150, 70) < p.watson(150, 30)
+    data = json.loads(p.FIT.read_text())
+    assert data["source_sha256"] == p.DIGEST
+    assert data["development"]["people"] == 55
+    assert data["development"]["rows"] == 6434
+    assert "future" not in data["coefficients"]
+    assert len(data["diagnostics"]["future"]) == 28
