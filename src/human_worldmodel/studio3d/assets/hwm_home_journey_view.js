@@ -353,6 +353,7 @@
         const { out, glucose } = scene.shown.drain;
         values.push(
           t('배출 누계 ', 'Collected ') + out.toFixed(1) + ' mL',
+          t('총량 약 ', 'Total ≈ ') + Math.round(scene.action.bath.sample.ml) + ' mL',
           t('포도당 ', 'Glucose ') + glucose.toFixed(2) + ' mg',
         );
       } else if (inPlace && step.reason === 'bladder') {

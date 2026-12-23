@@ -12073,7 +12073,11 @@ def test_home_goals_replan_deadlines_and_compare_the_offline_run(staged_page):
     assert "41.9 °C" in page.inner_text("#hm-journey-readout")
     press("journey-stop-5")
     page.wait_for_selector('#hm-journey[data-at="48"]')
-    assert "151 mL" in page.inner_text("#hm-journey-readout")
+    midway = page.inner_text("#hm-journey-readout")
+    assert "배출 누계 78.2 mL" in midway
+    assert "총량 약 151 mL" in midway
+    assert "포도당 2.87 mg" in midway
+    assert page.locator("#hm-journey").evaluate("el=>el.scrollWidth<=el.clientWidth")
     press("journey-back")
     assert page.input_value("#hm-task-bladder") == "120"
     assert root.get_attribute("data-actions") == "0"
