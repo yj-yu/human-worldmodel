@@ -212,7 +212,37 @@
     }
     return { seed, keep, difference, a: summary(a), b: summary(b) };
   }
-  function csv({ a, b, prefixSeed, keep }, minute) {
+  // A passive readout at the same 30 s boundaries as pressure. Both
+  // paths start at the chosen wake reference. No pulse value feeds into
+  // a transition, a random draw or the home profile.
+  function pulse({ a, b }, rest, model = 'sleep') {
+    const { min, max } = S.Dynamics.profile.hr;
+    if (
+      !Number.isFinite(rest) ||
+      rest < min ||
+      rest > max ||
+      !['none', 'sleep', 'stages'].includes(model) ||
+      a.labels.length !== b.labels.length
+    )
+      throw new RangeError('night pulse inputs');
+    function trace(path) {
+      const values = [rest];
+      for (const label of path.labels)
+        values.push(
+          model === 'none' ? rest : S.Dynamics.nightPulse(values.at(-1), rest, label, model === 'stages'),
+        );
+      return values;
+    }
+    const left = trace(a),
+      right = a === b ? left : trace(b);
+    // Include the terminal boundary even if the last forced epoch ends
+    // at lights-out + 6 h. Ties go to the earliest boundary.
+    let peak = 0;
+    for (let i = 1; i < left.length; i++)
+      if (Math.abs(right[i] - left[i]) > Math.abs(right[peak] - left[peak])) peak = i;
+    return { a: left, b: right, peak, rest, model };
+  }
+  function csv({ a, b, prefixSeed, keep }, minute, readings) {
     const branched = prefixSeed !== undefined;
     const columns = [
       'synthetic',
@@ -231,6 +261,7 @@
       'rem_prob',
       'pressure_start',
       'pressure_end',
+      ...(readings ? ['waking_bpm', 'pulse_model', 'pulse_start_bpm', 'pulse_end_bpm'] : []),
       ...(branched ? ['prefix_seed', 'preserved_epochs'] : []),
     ];
     const rows = [['path', ...columns].join(',')];
@@ -254,6 +285,14 @@
             ...path.predicted[i],
             path.pressure[i],
             path.pressure[i + 1],
+            ...(readings
+              ? [
+                  readings.rest,
+                  readings.model,
+                  readings[name.toLowerCase()][i],
+                  readings[name.toLowerCase()][i + 1],
+                ]
+              : []),
             ...(branched ? [prefixSeed, keep] : []),
           ].join(','),
         );
@@ -272,6 +311,7 @@
     compare,
     branch,
     trial,
+    pulse,
     csv,
   });
 })(globalThis);

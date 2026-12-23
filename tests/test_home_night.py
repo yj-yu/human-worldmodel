@@ -32,6 +32,10 @@ for(const line of ['수면 실험 2시간 35분 뒤 5분 깨우기', 'sleep lab 
 assert.deepEqual(request('수면 실험실 63세 1시간 뒤 4분 깨워'),{age:65,force:{at:120,length:8}});
 assert.deepEqual(request('sleep lab age 25'),{age:25});
 assert.deepEqual(request('수면 실험'),{});
+assert.deepEqual(request('수면 실험 맥박 2시간 35분 뒤 5분 깨우기'),{pulse:'sleep',force:{at:310,length:10}});
+assert.deepEqual(request('sleep lab age 25 stage pulse'),{age:25,pulse:'stages'});
+assert.deepEqual(request('수면 실험 단계별 맥박'),{pulse:'stages'});
+assert.equal(request('수면 실험 맥박 10분 보고 침대로 가기'),undefined);
 const {camera}=HWMStudio.HomeBedside;
 for(const [w,h,width,height] of [[1440,900,1008,900],[390,844,390,366],[667,375,357,375]])
  for(const view of ['','wide','face','clock'])for(const azimuth of [-2,0,2])for(const tilt of [-.72,0,1.1]) {
@@ -109,6 +113,47 @@ def test_paired_night_lab_offline():
             rows = page.evaluate("file").strip().splitlines()
             assert len(rows) == 1441
             assert sum(r.split(",")[8] == "1" for r in rows[1:]) == 10
+            click("pulse")
+            assert "56.5 → 56.5" in page.inner_text("#hn-rate-a")
+            assert "56.5 → 58.4" in page.inner_text("#hn-rate-b")
+            assert page.text_content("#hn-led") == "♥56.5"
+            click("zoom")
+            assert page.get_attribute("#hn-bpm-seek", "min") == "300"
+            page.press("#hn-bpm-seek", "ArrowRight")
+            assert page.input_value("#hn-seek") == "311"
+            click("rate-b")
+            assert page.inner_text("#hn-read") == "58.4"
+            assert page.text_content("#hn-led") == "♥58.4"
+            page.select_option("#hn-response", "stages")
+            page.fill("#hn-baseline", "105")
+            page.press("#hn-baseline", "Tab")
+            click("peak")
+            assert page.input_value("#hn-seek") == "315"
+            assert page.inner_text("#hn-read") == "104.9"
+            assert "Peak gap +4.8" in page.inner_text("#hn-largest")
+            click("csv")
+            meter = page.evaluate("file").strip().splitlines()
+            assert [r.rsplit(",", 4)[0] for r in rows] == [
+                r.rsplit(",", 4)[0] for r in meter
+            ]
+            assert all(r.rsplit(",", 4)[1:3] == ["105", "stages"] for r in meter[1:])
+            page.fill("#hn-baseline", "39.9")
+            page.press("#hn-baseline", "Tab")
+            assert page.input_value("#hn-baseline") == "105"
+            click("reset-rate")
+            page.select_option("#hn-response", "none")
+            assert page.is_disabled('[data-hm="night-peak"]')
+            assert page.inner_text("#hn-read") == "60.0"
+            page.select_option("#hn-response", "sleep")
+            click("rate-a")
+            page.press("#hn-bpm-seek", "Home")
+            for _ in range(10):
+                page.press("#hn-bpm-seek", "ArrowRight")
+            assert page.input_value("#hn-seek") == "310"
+            click("meter")
+            assert page.is_hidden("#hn-pulse")
+            assert page.is_visible("#hn-totals")
+            assert page.text_content("#hn-led") == "01:07"
             click("trials")
             click("resume")
             page.wait_for_selector("#hn-results:visible")
@@ -127,6 +172,10 @@ def test_paired_night_lab_offline():
             assert page.input_value("#hn-seek") == "310"
             assert page.get_attribute("#hm-night", "data-path") == "b"
             assert page.is_hidden("#hn-nav")
+            click("meter")
+            assert page.is_visible("#hn-pulse")
+            click("meter")
+            assert page.is_visible("#hn-totals")
             click("csv")
             pair = page.evaluate("file").strip().splitlines()
             assert len(pair) == 1441

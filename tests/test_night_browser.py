@@ -218,3 +218,67 @@ console.log(JSON.stringify(input.map(([a,b])=>bounds(a.reverse(),b))));
             for permuted in set(itertools.permutations(b))
         }
         assert bounds == [min(possible), max(possible)]
+
+
+def test_sleep_pulse_has_the_frozen_30_second_response_at_every_boundary():
+    from tools.evidence import night_pulse_model, night_pulse_study
+
+    report = node("""
+const run={seed:1,model:'memory',age:40,drive:.6,force:{at:310,length:10}};
+const result=N.compare(run);
+const snapshot=JSON.stringify(result);
+for(const r of [39.99,105.01,NaN,undefined,'60'])assert.throws(()=>N.pulse(result,r),RangeError);
+assert.throws(()=>N.pulse(result,60,'invalid'),RangeError);
+const checks=[];
+for(const pair of [result,N.branch(run,4,310),N.compare({...run,model:'recurrent'})]){
+ const rows=[];
+ for(const model of ['none','sleep','stages']){
+    for(const reference of [40,57.3,105]){
+      const p=N.pulse(pair,reference,model);
+      assert.equal(p.a.length,721);
+      assert.equal(p.b.length,721);
+      const gap=p.b.map((v,i)=>Math.abs(v-p.a[i]));
+      assert.equal(p.peak,gap.indexOf(Math.max(...gap)));
+      if(model==='none')assert.equal(p.peak,0);
+      if(pair.b.model==='memory')assert.deepEqual(p.a.slice(0,311),p.b.slice(0,311));
+      rows.push(p);
+    }
+ }
+ checks.push({labels:[pair.a.labels,pair.b.labels],rows});
+}
+assert.equal(JSON.stringify(result),snapshot);
+const p=N.pulse(result,57.3);
+assert.equal(p.peak,315);
+assert.equal(p.b[310].toFixed(1),'53.8');
+assert.equal(p.b[311].toFixed(1),'55.7');
+// A final forced wake with no earlier difference has a gap at boundary 720 only.
+const before={labels:new Array(720).fill(2)};
+const after={labels:[...before.labels.slice(0,719),0]};
+assert.equal(N.pulse({a:before,b:after},60).peak,720);
+N.csv(result,1350,p).text().then(text=>{
+  const [head,...rows]=text.trim().split(/\\r?\\n/).map(s=>s.split(','));
+  assert.deepEqual(head.slice(-4),['waking_bpm','pulse_model','pulse_start_bpm','pulse_end_bpm']);
+  rows.forEach((row,j)=>{
+    assert.equal(row.length,head.length);
+    const series=j<720?p.a:p.b;
+    assert.equal(+row.at(-4),57.3);
+    assert.equal(row.at(-3),'sleep');
+    assert.equal(+row.at(-2),series[j%720]);
+    assert.equal(+row.at(-1),series[j%720+1]);
+  });
+  console.log(JSON.stringify({offsets:D.sleepOffsets,checks}));
+});
+""")
+    offsets = night_pulse_study.frozen()["contrasts"]["bpm"]
+    assert report["offsets"] == offsets
+    for pair in report["checks"]:
+        for labels, side in zip(pair["labels"], ("a", "b"), strict=True):
+            for row in pair["rows"]:
+                expected = np.zeros(721)
+                if row["model"] != "none":
+                    expected[1:] = night_pulse_model.response(
+                        labels, offsets, binary=row["model"] == "sleep"
+                    )
+                np.testing.assert_allclose(
+                    row[side], row["rest"] + expected, atol=2e-12, rtol=0
+                )

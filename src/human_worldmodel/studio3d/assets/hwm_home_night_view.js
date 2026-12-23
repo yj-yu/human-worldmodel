@@ -36,6 +36,11 @@
       opts.age = N.bucket(years);
       args = args.slice(age[0].length);
     }
+    const pulse = /^(단계별\s*맥박|맥박|stage pulse|pulse)(?: |$)/u.exec(args);
+    if (pulse) {
+      opts.pulse = /^(?:단계별|stage)/u.test(pulse[1]) ? 'stages' : 'sleep';
+      args = args.slice(pulse[0].length);
+    }
     if (!args) return opts;
     // A full match is essential. Ordinary plans containing sleep or wake
     // must still reach the action parser with their durations intact.
@@ -51,6 +56,188 @@
     const length = Number(wake[3]);
     if (at >= 360 || length < 1 || length > 30) return;
     return { ...opts, force: { at: at * 2, length: length * 2 } };
+  }
+  function pulsePanel(t, act) {
+    const { min, max, step } = S.Dynamics.profile.hr;
+    return `<div id="hn-pulse" hidden>
+      <div id="hn-sample" class="hn-row"><strong id="hn-window"></strong><span>bpm</span>
+        ${act('zoom', t('10분 확대', 'Zoom to 10 min'), t('10분', '10 min'), 'aria-pressed="false"')}
+      </div>
+      <div class="hn-row hn-rates">
+      ${['a', 'b']
+        .map((k) =>
+          act(
+            'rate-' + k,
+            t(k.toUpperCase() + ' 맥박 보기', 'Show pulse ' + k.toUpperCase()),
+            `<i>${k.toUpperCase()}</i><span id="hn-rate-${k}"></span>`,
+            'aria-pressed="false"',
+          ),
+        )
+        .join('')}
+      </div>
+      <div id="hn-grid">
+      <div><span id="hn-high"></span><span id="hn-low"></span></div>
+      <div id="hn-curve">
+        <svg viewBox="0 0 720 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 6H720M0 50H720M0 94H720M180 0V100M360 0V100M540 0V100" stroke="#425666" stroke-width=".65" vector-effect="non-scaling-stroke"/>
+          <rect id="hn-waking" height="100" fill="#ffa46552"/>
+          <path id="hn-line-a" vector-effect="non-scaling-stroke"/>
+          <path id="hn-line-b" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <i id="hn-mark"></i><i id="hn-point-a"></i><i id="hn-point-b"></i>
+        <input type="range" id="hn-bpm-seek" min="0" max="719" step="1" aria-label="${t('수면 맥박 시점', 'Time on pulse chart')}">
+        <div id="hn-horizontal" aria-hidden="true"></div>
+      </div></div>
+      <div class="hn-row hn-peak">
+      ${act('earlier', t('30초 전', 'Back 30 s'), '−30 s')}
+      ${act('peak', t('가장 큰 맥박 차이로 이동', 'Jump to largest pulse gap'), '<span id="hn-largest"></span>')}
+      ${act('later', t('30초 뒤', 'Forward 30 s'), '+30 s')}
+      </div>
+      <div class="hn-settings">
+        <label>${t('수면에 따른 변화', 'Pulse response')}
+        <select id="hn-response">
+          <option value="sleep">${t('수면 중 동일', 'One sleep offset')}</option>
+          <option value="stages">${t('단계별', 'By stage')}</option>
+          <option value="none">${t('변화 없음', 'No change')}</option>
+        </select></label>
+        <label>${t('깨어 있을 때 (bpm)', 'Awake (bpm)')}
+        <span class="hn-row"><input id="hn-baseline" type="number" inputmode="decimal" required min="${min}" max="${max}" step="${step}">
+        ${act('reset-rate', t('안정 시 맥박으로 되돌리기', 'Reset to resting pulse'), S.WorldView.icon('reset', 15))}</span></label>
+      </div>
+      <p id="hn-response-info"></p>
+      <details id="hn-caution">
+        <summary>${t('맥박 추정의 한계', 'How to read this estimate')}</summary>
+        <p>${t(
+          '탁상시계의 숫자는 30초 구간 시작의 모의 맥박입니다. 재생 중 하트는 이 값에 맞춰 실제 시간으로 뜁니다. 그래프의 점선은 B, 주황색 띠는 강제로 깨운 시간입니다.',
+          'The clock shows simulated pulse at the start of each 30 s interval. During playback the heart follows that rate in real time. The dashed line is B. The amber band marks a forced wake.',
+        )}</p>
+        <p>${t(
+          '같은 밤의 깨어 있던 구간을 기준으로 손목 자료 21명(REM 20명)에서 평균 차이를 구했습니다. 집에서는 안정 시 맥박을 그 자리에 넣습니다. 개인별 맥박이나 깨우기의 효과를 예측하지 못합니다. 새로 만든 수면 단계로 실제 맥박을 더 잘 맞히지는 못했습니다.',
+          'Offsets use 21 wrist records (20 for REM), relative to wake during the same night. We substitute resting pulse. Generated stages did not improve forecasts of measured pulse. The comparison cannot predict your rate or the effect of waking you.',
+        )}</p>
+        <small>${S.HomeBedView?.credit(t) || ''}</small>
+      </details>
+    </div>`;
+  }
+  function pulsePlot({ $, b, text, attr, t }) {
+    let source, readings, minute, force, lo, hi, zoomed, reference;
+    const y = (value) => 6 + (readings.rest - value) * 17.6;
+    const clock = (i) => timestamp(minute + i / 2);
+    const rate = (v) => v.toFixed(1);
+    const diff = (i) => {
+      const delta = readings.b[i] - readings.a[i];
+      return (delta >= 0.05 ? '+' : '') + rate(Math.abs(delta) < 0.05 ? 0 : delta);
+    };
+    function setup(shown, model) {
+      reference = Number((shown.person?.hr ?? S.Dynamics.profile.hr.value).toFixed(1));
+      $('baseline').value = String(reference);
+      $('response').value = model || 'sleep';
+      $('caution').open = false;
+      lo = undefined;
+      zoomed = false;
+      b('zoom').setAttribute('aria-pressed', 'false');
+    }
+    function update(pair, start, hold) {
+      source = pair;
+      minute = start;
+      force = hold;
+      recalc();
+    }
+    function recalc(reset = false) {
+      const field = $('baseline');
+      if (reset) field.value = String(reference);
+      else if (!field.validity.valid) field.value = String(readings?.rest ?? reference);
+      const model = $('response').value;
+      readings = N.pulse(source, field.valueAsNumber, model);
+      b('reset-rate').disabled = readings.rest === reference;
+      const peak = readings.peak;
+      b('peak').disabled = !peak;
+      text(
+        'largest',
+        peak
+          ? t('최대 차이 ', 'Peak gap ') + diff(peak) + ' · ' + clock(peak)
+          : t('두 맥박이 같습니다', 'Matching pulse'),
+      );
+      const offsets = S.Dynamics.sleepOffsets;
+      text(
+        'response-info',
+        model === 'none'
+          ? t('깨어 있을 때의 값으로 고정합니다.', 'Holds pulse at the wake reference.')
+          : model === 'sleep'
+            ? t('자는 동안 목표 맥박 ', 'Target while asleep ') + offsets[0].toFixed(2) + ' bpm'
+            : t('목표 변화량 ', 'Targets ') +
+              ['1', '2', '3+4', 'REM'].map((s, i) => s + ' (' + offsets[i + 1].toFixed(2) + ')').join(' · ') +
+              ' bpm',
+      );
+      // Keep both axes aligned when comparing different responses at the same time.
+      if (lo !== undefined) frame((lo + hi) / 2);
+    }
+    function frame(i) {
+      const width = zoomed ? 20 : N.size;
+      lo = limit(i - width / 2, 0, N.size - width);
+      hi = lo + width;
+      const scale = 720 / width;
+      const at = (j) => (j - lo) * scale;
+      for (const k of ['a', 'b']) {
+        const line = readings[k]
+          .slice(lo, hi + 1)
+          .map((v, j) => (j ? 'L' : 'M') + j * scale + ' ' + y(v).toFixed(2))
+          .join('');
+        attr('line-' + k, 'd', line);
+      }
+      const left = force ? limit(force.at, lo, hi) : lo;
+      const right = force ? limit(force.at + force.length, lo, hi) : lo;
+      attr('waking', 'x', at(left));
+      attr('waking', 'width', at(right) - at(left));
+      text('high', rate(readings.rest));
+      text('low', rate(readings.rest - 5));
+      $('horizontal').innerHTML = [lo, lo + width / 2, hi]
+        .map((j) => '<span>' + clock(j) + '</span>')
+        .join('');
+      // The chart has one more boundary than selectable epoch starts.
+      $('bpm-seek').style.width = 'calc(' + (100 * (width - 1)) / width + '% + 16px)';
+      $('bpm-seek').min = String(lo);
+      $('bpm-seek').max = String(hi - 1);
+    }
+    function sync(i, pick) {
+      if (lo === undefined || i < lo || i >= hi) frame(i);
+      const x = (100 * (i - lo)) / (hi - lo) + '%';
+      $('mark').style.left = x;
+      $('bpm-seek').value = String(i);
+      b('earlier').disabled = !i;
+      b('later').disabled = i === last;
+      const span = clock(i) + ' → ' + clock(i + 1);
+      text('window', span);
+      const desc = [span];
+      for (const k of ['a', 'b']) {
+        const value = readings[k][i];
+        const label = rate(value) + ' → ' + rate(readings[k][i + 1]);
+        const dot = $('point-' + k);
+        dot.style.left = x;
+        dot.style.top = y(value) + '%';
+        text('rate-' + k, label);
+        const path = k.toUpperCase() + ' ' + label + ' bpm';
+        b('rate-' + k).setAttribute('aria-label', path);
+        b('rate-' + k).setAttribute('aria-pressed', String(k === pick));
+        desc.push(path);
+      }
+      attr('bpm-seek', 'aria-valuetext', desc.join(' · '));
+    }
+    function zoom() {
+      zoomed = !zoomed;
+      b('zoom').setAttribute('aria-pressed', String(zoomed));
+      lo = undefined;
+    }
+    return {
+      setup,
+      update,
+      recalc,
+      zoom,
+      sync,
+      get data() {
+        return readings;
+      },
+    };
   }
   function markup(t, btn) {
     const { icon } = S.WorldView;
@@ -68,7 +255,9 @@
     return `<div id="hm-night" hidden>
  <div id="hn-flat" aria-hidden="true" hidden>${S.HomeBedside.diagram()}</div>
  <div id="hn-hud">
- <div id="hn-now" class="hn-overlay"><strong id="hn-at"></strong><span id="hn-stage"></span></div>
+ <div id="hn-now" class="hn-overlay"><strong id="hn-at"></strong><span id="hn-stage"></span>
+ ${act('meter', t('수면 맥박 열고 닫기', 'Toggle pulse chart'), '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 21 3 12C-3 5 6-1 12 5 18-1 27 5 21 12Z"/></svg><b id="hn-read"></b> bpm', 'aria-expanded="false" aria-controls="hn-pulse"')}
+ </div>
  <div id="hn-tools" class="hn-overlay">
  ${act('wide', t('침대 전체 보기', 'Bed view'), icon('cube', 17), 'aria-pressed="false"')}
  ${act('face', t('얼굴 확대', 'Face close-up'), icon('portrait', 17), 'aria-pressed="false"')}
@@ -120,6 +309,7 @@
  <div id="hn-nav" class="hn-row hn-nav">
  ${act('edit', t('밤 바꾸기', 'Edit night'))}
  ${act('totals', t('두 밤 비교', 'Compare'))}
+ ${act('pulse', t('맥박', 'Pulse'))}
  ${act('trials', t('128쌍', '128 pairs'))}
  ${act('study', t('근거', 'Evidence'))}
  </div>
@@ -147,6 +337,7 @@
  <table><caption id="hn-prob"></caption><thead><tr><th>${t('단계', 'Stage')}</th><th>A</th><th>B</th></tr></thead><tbody id="hn-odds">${order.map((i) => `<tr><th>${names(t)[i]}</th><td id="hn-a-${i}"></td><td id="hn-b-${i}"></td></tr>`).join('')}</tbody></table>
  <p>${t('각성 구간에도 개입 전 확률을 표시합니다. CSV의 압력 값은 0~1입니다.', 'Probabilities precede a forced wake. Pressure in CSV ranges from 0 to 1.')}</p>
  </div>
+ ${pulsePanel(t, act)}
  ${S.HomeNightTrials.markup(t, btn)}
  <div id="hn-study" hidden>
  ${evidence(t)}
@@ -210,12 +401,13 @@
       wrap = scope.querySelector('#hm-night'),
       panel = $('panel');
     const trials = S.HomeNightTrials.create({ wrap, t, signal, save });
-    const modes = ['edit', 'totals', 'trials', 'study'];
+    const modes = ['edit', 'totals', 'pulse', 'trials', 'study'];
     const b = (k) => wrap.querySelector('[data-hm="night-' + k + '"]');
     const text = (id, label) => {
       if ($(id).textContent !== label) $(id).textContent = label;
     };
     const attr = (id, attr, value) => $(id).setAttribute(attr, String(value));
+    const pulse = pulsePlot({ $, b, text, attr, t });
     const mark = (k, v) => b(k).setAttribute('aria-pressed', String(v));
     const stage = names(t),
       min = t('분', ' min');
@@ -232,13 +424,16 @@
       sun,
       seed,
       view = '',
-      mode = 'edit';
+      mode = 'edit',
+      previousTab = 'edit',
+      beat = 0;
     let pos,
       epoch,
       playing = false,
       breath = 0;
     function play(on) {
       playing = on;
+      if (!on) wrap.style.removeProperty('--hn-beat');
       const word = on ? t('멈춤', 'Pause') : t('재생', 'Play');
       mark('play', on);
       b('play').innerHTML = S.WorldView.icon(on ? 'pause' : 'play', 15);
@@ -246,12 +441,16 @@
       b('play').title = word;
     }
     function tab(key) {
+      if (key === 'pulse' && mode !== 'pulse') previousTab = mode;
       mode = key;
+      wrap.dataset.pulse = String(key === 'pulse');
+      b('meter').setAttribute('aria-expanded', String(key === 'pulse'));
       for (const k of modes) {
         $(k).hidden = key !== k;
         mark(k, key === k);
       }
       if (key === 'totals') odds();
+      if (result) meter();
     }
     function odds() {
       text('prob', timestamp(origin.minute + epoch / 2) + t(' · 단계별 예측 확률', ' · Stage probabilities'));
@@ -262,6 +461,19 @@
           $(k + '-' + i).classList.toggle('hn-chosen', p.labels[epoch] === i);
         }
       }
+    }
+    function meter() {
+      const rate = pulse.data[pick][epoch].toFixed(1);
+      text('read', rate);
+      b('meter').setAttribute('aria-label', t('맥박 그래프 ', 'Pulse chart ') + rate + ' bpm');
+      if (mode === 'pulse') pulse.sync(epoch, pick);
+      if (flat)
+        S.HomeBedside.stamp(
+          wrap,
+          mode === 'pulse' ? '♥' + rate : time(origin.minute + epoch / 2),
+          !result[pick].labels[epoch],
+          S.HomeSun.position(origin.minute + epoch / 2, sun).altitude > -6,
+        );
     }
     function sample(at) {
       pos = at;
@@ -300,8 +512,7 @@
       }
       attr('seek', 'aria-valuetext', timestamp(epoch / 2) + ' · ' + label + ' · ' + descriptions.join(' · '));
       if (mode === 'totals') odds();
-      if (flat)
-        S.HomeBedside.stamp(wrap, time(m), !p.labels[epoch], S.HomeSun.position(m, sun).altitude > -6);
+      meter();
     }
     function select(k) {
       pick = k;
@@ -388,6 +599,7 @@
     }
     function display() {
       const { a, b } = result;
+      pulse.update(result, origin.minute, force);
       $('main').hidden = $('nav').hidden = !!original;
       $('review').hidden = !original;
       attr('trace-a', 'd', path(a.labels, 'a'));
@@ -444,7 +656,8 @@
       seed = 1;
       $('seed').value = String(seed);
       epoch = force?.at ?? options.epoch ?? 180;
-      breath = 0;
+      breath = beat = 0;
+      pulse.setup(shown, options.pulse);
       scope.dataset.night = 'true';
       wrap.hidden = false;
       flat = plan;
@@ -455,6 +668,7 @@
       tab('edit');
       solve();
       panel.scrollTop = 0;
+      if (options.pulse) command('pulse');
     }
     function hide() {
       if (wrap.hidden) return;
@@ -514,7 +728,18 @@
         return seek(at);
       }
       if (!$('jump').hidden) toggleJump(false);
-      if (k === 'csv') return save(N.csv(result, origin.minute), 'synthetic-night-6h.csv');
+      if (k === 'meter') k = mode === 'pulse' ? previousTab : 'pulse';
+      if (k === 'rate-a' || k === 'rate-b') k = k.slice(-1);
+      if (k === 'earlier') k = 'prev';
+      if (k === 'later') k = 'next';
+      if (k === 'peak') return seek(pulse.data.peak);
+      if (k === 'zoom' || k === 'reset-rate') {
+        if (k === 'zoom') pulse.zoom();
+        else pulse.recalc(true);
+        meter();
+        return redraw();
+      }
+      if (k === 'csv') return save(N.csv(result, origin.minute, pulse.data), 'synthetic-night-6h.csv');
       if (k === 'return') return restore();
       if (k === 'replay') return preview();
       if (k === 'min' || k === 'max') return trials.extreme(k);
@@ -527,7 +752,11 @@
       if (modes.includes(k)) {
         tab(k);
         const nav = panel.querySelector('.hn-nav');
-        if (k === 'trials' || panel.clientHeight < 550)
+        if (k === 'pulse' || (original && k === 'totals')) {
+          const showNav = !original && panel.clientHeight >= 288;
+          const top = (showNav ? nav : $(k)).offsetTop - panel.querySelector('header').offsetHeight - 8;
+          panel.scrollTop = panel.clientHeight < 660 ? Math.max(0, top) : 0;
+        } else if (k === 'trials' || panel.clientHeight < 550)
           panel.scrollTop = Math.max(0, nav.offsetTop - panel.querySelector('header').offsetHeight - 8);
         return redraw();
       }
@@ -562,11 +791,18 @@
       }
       const step = Math.min(0.25, dt);
       const to = Math.min(last, pos + step * Number($('speed').value));
-      if (!reduced) breath += step;
+      if (!reduced) {
+        breath += step;
+        beat = (beat + (dt * pulse.data[pick][epoch]) / 60) % 1;
+        if (mode === 'pulse') wrap.style.setProperty('--hn-beat', String(flash()));
+      }
       if (Math.floor(to) !== epoch) sample(to);
       else pos = to;
       if (epoch === last) play(false);
       return playing;
+    }
+    function flash() {
+      return Math.exp(-65 * (beat - 0.18) ** 2);
     }
     function place(scene, portrait, w, h, reduced) {
       if (flat) return;
@@ -590,13 +826,21 @@
         sway: null,
         resting: false,
         motion: { ...scene.motion, volume, lid: 0, look: [0, -0.09] },
-        night: { ...portrait, view, width, height },
+        night: {
+          ...portrait,
+          view,
+          width,
+          height,
+          pulse: mode === 'pulse' ? Number(pulse.data[pick][epoch].toFixed(1)) : 0,
+          flash: playing && !reduced ? flash() : 0,
+        },
       });
     }
     panel.addEventListener(
       'input',
       (e) => {
         if (wrap.hidden) return;
+        if (e.target === $('bpm-seek')) return seek(e.target.valueAsNumber);
         if (e.target === $('seek')) {
           toggleJump(false);
           seek(e.target.valueAsNumber);
@@ -612,6 +856,11 @@
       'change',
       (e) => {
         if (wrap.hidden) return;
+        if (e.target === $('baseline') || e.target === $('response')) {
+          pulse.recalc();
+          meter();
+          return redraw();
+        }
         if (e.target === $('seed')) {
           if (e.target.validity.valid) {
             seed = e.target.valueAsNumber;

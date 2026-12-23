@@ -8,7 +8,7 @@
 
 [잠든 지 10분 후](https://yj-yu.github.io/human-worldmodel/#world/bed) **맥박 비교**를 열고 안정 시 심박수를 바꿔 보세요. 같은 잠에서 수면 효과를 켜고 끈 두 조건의 심박수, 1회 박출량과 산소맥을 나란히 볼 수 있습니다. [사용법과 검증 범위](docs/68-home.md#침대에서-수면-맥박-비교하기)
 
-**“수면 실험 2시간 35분 뒤 5분 깨우기”**를 [집](https://yj-yu.github.io/human-worldmodel/#world/home)에 입력해 보세요. [같은 조건의 두 밤](docs/68-home.md#두-개의-밤을-같은-조건에서-비교하기) 중 한쪽만 깨워 30초 간격으로 수면 단계와 압력을 비교합니다. 집에서 **N**으로도 열립니다. [침실 바로가기](https://yj-yu.github.io/human-worldmodel/#world/night)에서는 **여기서 B 깨우기 → 128쌍 → 이 시점부터 128쌍**을 누르고, 그래프의 한 쌍을 골라 다시 볼 수 있습니다. [공개 수면 자료로 학습한 모형](tools/evidence/NIGHT.md)이며 생활 기록은 바뀌지 않습니다.
+**“수면 실험 2시간 35분 뒤 5분 깨우기”**를 [집](https://yj-yu.github.io/human-worldmodel/#world/home)에 입력해 보세요. [같은 조건의 두 밤](docs/68-home.md#두-개의-밤을-같은-조건에서-비교하기) 중 한쪽만 깨워 30초 간격으로 수면 단계와 압력을 비교합니다. 집에서 **N**으로도 열립니다. [맥박](docs/68-home.md#깨운-뒤-두-맥박을-비교하기)을 누르면 두 경로에서 맥박 차이가 가장 큰 시각으로 갈 수 있습니다. [침실 바로가기](https://yj-yu.github.io/human-worldmodel/#world/night)에서는 **여기서 B 깨우기 → 128쌍 → 이 시점부터 128쌍**을 누르고, 그래프의 한 쌍을 골라 다시 볼 수 있습니다. [공개 수면 자료로 학습한 모형](tools/evidence/NIGHT.md)이며 생활 기록은 바뀌지 않습니다.
 
 **“55분 안에 라면, 자전거 10분, 물 250mL, 설거지까지 알아서 해”**를 [집에서](https://yj-yu.github.io/human-worldmodel/#world/home) 입력해 보세요. [집안 목표](docs/68-home.md#집안-목표)에서 조리 전력량과 완료 시각을 비교하고, 남은 접시나 종료 시 방광 상한에 따라 바뀌는 동선을 확인할 수 있습니다.
 

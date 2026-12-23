@@ -332,6 +332,37 @@ def test_bedroom_link_and_exact_half_minute_entry_keep_the_day_offline(staged_pa
     hit("jump")
     hit("wake")
     assert "01:05:00" in page.inner_text("#hn-range")
+    for w, h in [(320, 568), (568, 320), (390, 844), (1280, 760)]:
+        page.set_viewport_size({"width": w, "height": h})
+        hit("meter")
+        assert page.get_attribute("#hm-night", "data-pulse") == "true"
+        assert page.locator("#hn-panel").evaluate("p=>p.scrollWidth<=p.clientWidth+1")
+        assert page.locator("#hn-curve").evaluate("""e=>{
+            const r=e.getBoundingClientRect();
+            const h=document.querySelector('#hn-panel header').getBoundingClientRect();
+            return r.y>=h.bottom && r.bottom<=innerHeight;
+        }""")
+        hit("meter")
+    hit("pulse")
+    assert page.input_value("#hn-baseline") == "57.3"
+    hit("zoom")
+    hit("peak")
+    assert page.input_value("#hn-seek") == "315"
+    assert page.text_content("#hn-at") == "01:07:30"
+    assert page.text_content("#hn-read") == "57.2"
+    hit("rate-a")
+    assert page.text_content("#hn-read") == "53.8"
+    page.select_option("#hn-response", "stages")
+    assert page.text_content("#hn-read") == "52.4"
+    page.fill("#hn-baseline", "100")
+    page.press("#hn-baseline", "Tab")
+    assert page.text_content("#hn-read") == "95.1"
+    hit("reset-rate")
+    page.select_option("#hn-response", "sleep")
+    page.press("#hn-bpm-seek", "Home")
+    for _ in range(10):
+        page.press("#hn-bpm-seek", "ArrowRight")
+    hit("rate-b")
     hit("trials")
     hit("resume")
     page.wait_for_selector("#hn-results:visible")

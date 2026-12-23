@@ -58849,6 +58849,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   padding-top: 4px;
   font-size: 11px;
 }
+#hm-root #hn-bpm-seek,
 #hm-root #hn-rank,
 #hm-root #hn-seek {
   position: absolute;
@@ -58865,12 +58866,14 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   touch-action: none;
   appearance: none;
 }
+#hn-bpm-seek::-webkit-slider-thumb,
 #hn-rank::-webkit-slider-thumb,
 #hn-seek::-webkit-slider-thumb {
   appearance: none;
   width: 16px;
   height: 16px;
 }
+#hn-bpm-seek::-moz-range-thumb,
 #hn-rank::-moz-range-thumb,
 #hn-seek::-moz-range-thumb {
   width: 16px;
@@ -59130,7 +59133,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     gap: 5px;
   }
 }
-@media (max-width: 770px) and (orientation: portrait), (max-width: 580px) {
+@media (max-width: 770px) and (orientation: portrait), (max-width: 499px) {
   #hm-root #hm-night {
     --sheet: calc(100% - 2 * var(--gap));
   }
@@ -59197,7 +59200,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     font-size: 12px;
   }
 }
-@media (max-width: 700px) and (orientation: landscape) and (min-width: 581px) {
+@media (max-width: 700px) and (orientation: landscape) and (min-width: 500px) {
   #hm-root #hm-night {
     --sheet: 296px;
     --gap: 5px;
@@ -59752,5 +59755,356 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   #hm-root #hm-bp {
     padding: 2px 0;
     gap: 2px;
+  }
+}
+
+/* Sleep lab. A and B share a baseline and a real half-minute cursor. */
+#hm-root #hn-now [data-hm='night-meter'] {
+  pointer-events: auto;
+  background: #ffffff0c;
+  border-radius: 9px;
+  min-height: 28px;
+  min-width: 100px;
+  margin: 5px -5px -3px;
+  padding: 3px 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #cee0ee;
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid #ffffff1e;
+}
+#hm-root #hn-now [data-hm='night-meter'][aria-expanded='true'] {
+  background: #162e36;
+  border-color: #70d5be93;
+  color: #92f2dd;
+}
+#hn-now [data-hm='night-meter'] svg {
+  color: #ff8e86;
+  transform: scale(calc(1 + 0.18 * var(--hn-beat, 0)));
+}
+#hn-read {
+  font-weight: 680;
+  font-size: 15px;
+  color: #edf9fa;
+}
+#hm-root #hn-nav.hn-nav button {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  padding-inline: 4px;
+}
+#hm-night[data-pulse='true'] #hn-plot {
+  height: clamp(70px, 10.5vh, 103px);
+}
+#hn-pulse {
+  padding: 12px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+#hn-panel #hn-sample {
+  color: #a5bdcf;
+  font-size: 12px;
+}
+#hn-sample strong {
+  color: #d6e5ed;
+  font-weight: 560;
+  font-size: 13px;
+}
+#hm-root #hn-panel #hn-sample button {
+  margin-left: auto;
+  min-height: 27px;
+  padding: 2px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+#hm-root #hn-panel #hn-sample [aria-pressed='true'] {
+  background: #d5eafa;
+  color: #15314a;
+}
+#hn-panel .hn-rates {
+  margin: 6px 0 10px;
+}
+#hm-root #hn-panel .hn-rates button {
+  flex: 1;
+  min-width: 0;
+  color: var(--na);
+  border: 1px solid #73e5dd19;
+  background: #73e5dd08;
+  font-size: 15px;
+  padding: 4px;
+  gap: 8px;
+  font-weight: 620;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+#hm-root #hn-panel .hn-rates button + button {
+  color: var(--nb);
+  background: #ffbe8410;
+}
+#hm-root #hn-panel .hn-rates button[aria-pressed='true'] {
+  border-color: currentColor;
+}
+#hn-panel .hn-rates i {
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 0.015em;
+  font-weight: 700;
+}
+#hn-grid {
+  display: flex;
+  height: 94px;
+  gap: 6px;
+  margin: 0 5px 29px 0;
+}
+#hn-grid > div:first-child,
+#hn-horizontal {
+  display: flex;
+  justify-content: space-between;
+  color: #b0c5d3;
+  font-size: 11px;
+}
+#hn-grid > div:first-child {
+  flex-direction: column;
+  text-align: right;
+  line-height: 1;
+}
+#hn-curve {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: linear-gradient(0deg, #07203260, #06121db0);
+  border-radius: 6px;
+}
+#hn-curve svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#hn-line-a,
+#hn-line-b {
+  fill: none;
+  stroke: var(--na);
+  stroke-linejoin: round;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+#hn-line-b {
+  stroke: var(--nb);
+  stroke-dasharray: 5 4;
+  stroke-width: 1.8;
+}
+#hn-horizontal {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  padding-top: 4px;
+}
+#hn-curve i {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+}
+#hn-mark {
+  top: 0;
+  height: 100%;
+  width: 1px;
+  background: #f5f6ffce;
+}
+#hn-point-a,
+#hn-point-b {
+  background: var(--na);
+  border-radius: 50%;
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #0b1c2f;
+}
+#hn-point-b {
+  background: var(--nb);
+  width: 7px;
+  height: 7px;
+}
+#hn-curve:focus-within {
+  outline: 1px solid #fffbe69c;
+  outline-offset: 4px;
+}
+#hn-panel .hn-peak {
+  gap: 4px;
+}
+#hm-root #hn-panel .hn-peak button {
+  font-size: 12px;
+  min-height: 33px;
+  padding: 5px 7px;
+}
+#hm-root #hn-panel .hn-peak button:nth-child(2) {
+  flex: 1;
+  color: #ffce9c;
+  background: #ffa65f0e;
+}
+#hm-root #hn-panel .hn-peak button:disabled {
+  opacity: 0.69;
+  color: #cbe1ef;
+}
+#hn-pulse .hn-settings {
+  padding-top: 10px;
+  margin-top: 10px;
+  grid-template-columns: 1.18fr 1fr;
+}
+#hn-pulse .hn-settings select {
+  height: 36px;
+}
+#hn-pulse .hn-settings label {
+  min-width: 0;
+}
+#hn-panel #hn-baseline {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  padding-inline: 8px;
+}
+#hm-root #hn-pulse button[data-hm='night-reset-rate'] {
+  padding-inline: 7px;
+  min-width: 34px;
+}
+#hn-panel #hn-response-info {
+  color: #c2d8e3;
+  margin-top: 7px;
+}
+#hn-caution {
+  margin-top: 7px;
+  font-size: 12px;
+  color: #bad1e2;
+  overflow-wrap: anywhere;
+}
+#hn-caution summary {
+  color: #a2eee0;
+  cursor: pointer;
+  min-height: 21px;
+}
+#hn-caution small {
+  margin-top: 8px;
+}
+@media (max-width: 870px), (max-height: 580px) {
+  #hm-root #hn-now [data-hm='night-meter'] {
+    margin: 3px -3px -2px;
+    min-height: 24px;
+    min-width: 94px;
+    padding-block: 2px;
+    font-size: 11px;
+  }
+  #hn-read {
+    font-size: 13px;
+  }
+  #hm-root #hn-nav.hn-nav button {
+    font-size: 11.5px;
+    padding-inline: 2px;
+  }
+  #hm-root #hn-panel .hn-rates button {
+    font-size: 13px;
+    gap: 4px;
+  }
+  #hn-grid {
+    height: 74px;
+  }
+  #hn-pulse .hn-settings select {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 368px), (max-width: 744px) and (orientation: landscape) {
+  #hm-root #hn-nav.hn-nav button {
+    font-size: 11px;
+    padding-inline: 1px;
+  }
+  #hn-pulse .hn-settings {
+    gap: 6px;
+  }
+  #hm-root #hn-panel .hn-peak button {
+    font-size: 11px;
+    padding-inline: 5px;
+  }
+  #hm-root #hn-panel .hn-rates button {
+    font-size: 12.5px;
+    padding-inline: 1px;
+  }
+  #hm-root #hn-panel #hn-sample button {
+    padding-inline: 6px;
+  }
+  #hn-sample strong {
+    font-size: 12px;
+  }
+  #hn-horizontal {
+    font-size: 10px;
+  }
+  #hm-root #hn-now [data-hm='night-meter'] {
+    min-height: 23px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hn-now [data-hm='night-meter'] svg {
+    transform: none;
+  }
+}
+
+/* Keep the nightstand, cursor and transport visible in a short room. */
+#hm-night[data-pulse='true'] #hn-led {
+  fill: #80f6db;
+  font-size: 22px;
+}
+@media (max-width: 580px) and (min-width: 500px) and (orientation: landscape) {
+  #hm-root #hm-night {
+    --sheet: min(296px, 58%);
+  }
+  #hn-tools {
+    flex-direction: column;
+  }
+  #hn-hud {
+    gap: 2px;
+  }
+  #hn-flat {
+    padding-top: 45px;
+  }
+}
+@media (max-height: 400px),
+  (max-height: 635px) and (max-width: 499px),
+  (max-height: 635px) and (orientation: portrait) {
+  #hn-pulse {
+    padding-top: 6px;
+  }
+  #hn-panel .hn-rates {
+    margin: 4px 0 7px;
+  }
+  #hn-grid {
+    height: 56px;
+    margin-bottom: 23px;
+  }
+  #hm-root #hn-panel .hn-rates button {
+    min-height: 30px;
+  }
+  #hn-pulse .hn-settings {
+    margin-top: 6px;
+    padding-top: 7px;
+  }
+  #hn-panel header {
+    padding-block: 6px;
+  }
+  #hn-panel .hn-nav {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 499px) and (orientation: landscape) {
+  #hm-root #hm-night {
+    --depth: 66%;
+  }
+  #hn-flat {
+    padding-top: 0;
+  }
+  #hn-flat svg {
+    max-height: 30vh;
+  }
+  #hn-hud {
+    max-height: 26vh;
   }
 }

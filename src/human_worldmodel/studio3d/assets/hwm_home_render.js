@@ -563,6 +563,7 @@
         gl.uniform1i(u.grain, 0);
         gl.uniform1i(u.monitor, 2);
         gl.uniform1i(u.uNightClock, Math.floor(scene.minute || 0) % 1440);
+        gl.uniform2f(u.uNightPulse, scene.night?.pulse || 0, scene.night?.flash || 0);
         gl.uniform1i(u.uRoom, 6);
         gl.uniform1i(u.uField, 7);
         gl.uniform3fv(u.uOrigin, origin);
@@ -974,6 +975,8 @@
         ready,
         glossReady,
         minute,
+        scene.night?.pulse,
+        scene.night?.flash,
         sunKey,
         share,
         climate,
@@ -1260,6 +1263,7 @@
         gl.uniform3fv(u.uInset, cell);
         gl.uniform1i(u.monitor, 2);
         if (u.uNightClock) gl.uniform1i(u.uNightClock, Math.floor(scene.minute || 0) % 1440);
+        if (u.uNightPulse) gl.uniform2f(u.uNightPulse, scene.night?.pulse || 0, scene.night?.flash || 0);
         gl.uniform1i(u.uRoom, 6);
         gl.uniform1i(u.uReflection, plane > 0 ? 3 : 0);
         gl.uniform1f(u.uMirror, plane);

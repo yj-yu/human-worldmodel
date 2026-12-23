@@ -96,6 +96,8 @@ vec3 dialAt(vec2 st){
 // A physical seven-segment face under the glass of HomeRoom.bedside.
 // Evaluate on that surface in both paths, before resolving deferred colour.
 uniform int uNightClock;
+// The horizontal component is zero outside the optional pulse display.
+uniform vec2 uNightPulse;
 float glowBar(vec2 d,float span){
   return length(vec2(max(0.,abs(d.x)-span),d.y));
 }
@@ -114,13 +116,36 @@ float bedsideDigit(int value,vec2 q){
 }
 vec3 bedsideTime(vec3 p){
   vec2 q=vec2(dot(p.xz-vec2(2.359,-3.215),vec2(.96638998,-.25708055)),p.y-.561);
+  float px=clamp(max(fwidth(q.x),fwidth(q.y)),.00035,.02);
+  if (uNightPulse.x>0.) {
+    // The same smoked glass and emission model as the clock. One
+    // decimal, with space for the leading 1 at 100.0–105.0 bpm.
+    int n=clamp(int(uNightPulse.x*10.+.5),1,1050);
+    bool wide=n>=1000;
+    vec2 v=q*vec2(wide?1.22:1.08,1.);
+    float d=bedsideDigit((n/100)%10,v+vec2(wide?.009:.022,0.));
+    if(wide)d=min(d,bedsideDigit(1,v+vec2(.051,0.)));
+    d=min(d,bedsideDigit((n/10)%10,v-vec2(wide?.033:.02,0.)));
+    d=min(d,bedsideDigit(n%10,v-vec2(wide?.092:.079,0.)));
+    d=min(d,length(v-vec2(wide?.062:.049,-.026))*.72);
+    float light=(1.-smoothstep(.0026-px*.53,.0026+px*.53,d))*min(1.,.0065/px)+.23*exp(-180.*d);
+    float r=(wide?.0165:.0205)*(1.+.13*uNightPulse.y);
+    vec2 heart=(q+vec2(wide?.074:.068,0.))/r;
+    // Circular lobes with a tangent at the join to the lower tip.
+    vec2 lobe=vec2(abs(heart.x)-.46,heart.y-.29);
+    if(lobe.y<0.)lobe.x=max(0.,lobe.x);
+    float sd=(lobe.y<-.38183766?(abs(heart.x)-heart.y-.93367532)*.70710678:
+      length(lobe)-.54)*r;
+    float led=1.-smoothstep(-px*.61,px*.61,sd)+.16*exp(-165.*abs(sd));
+    return vec3(.052,.087,.101)+vec3(.48,1.,.855)*light+
+      vec3(1.,.226,.201)*led*(.79+.40*uNightPulse.y);
+  }
   int hour=uNightClock/60, mins=uNightClock%60;
   float d=length(vec2(q.x,abs(q.y)-.011));
   d=min(d,bedsideDigit(hour/10,q+vec2(.075,0.)));
   d=min(d,bedsideDigit(hour%10,q+vec2(.031,0.)));
   d=min(d,bedsideDigit(mins/10,q-vec2(.031,0.)));
   d=min(d,bedsideDigit(mins%10,q-vec2(.075,0.)));
-  float px=clamp(max(fwidth(q.x),fwidth(q.y)),.00035,.02);
   float radiance=(1.-smoothstep(.0026-px*.53,.0026+px*.53,d))*min(1.,.0065/px);
   return vec3(.052,.087,.101)+vec3(1.,.733,.387)*(radiance+.23*exp(-180.*d));
 }
