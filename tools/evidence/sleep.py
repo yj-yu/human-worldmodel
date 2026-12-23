@@ -15,8 +15,11 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
-from ergometry import DYNAMICS, verify
-from scipy.signal import welch
+
+if __package__:
+    from .ergometry import DYNAMICS, verify
+else:
+    from ergometry import DYNAMICS, verify
 
 SUMS = "1bc88e19e2e921f7851d7cf61e31ceb8f6d670211ca546a323e9db5a77525edf"
 FLOOR = 0.30479484
@@ -63,8 +66,8 @@ def records(directory, files):
         yield int(code), int(age), round(lights * 86400), psg, labels
 
 
-def annotations(blob):
-    """Decode the 30 s TAL grid, including explicit movement intervals."""
+def annotations(blob, *, allow_gaps=False):
+    """Decode 30 s labels. Telemetry gaps, when allowed, remain unscored."""
     if (
         blob[192:197] != b"EDF+C"
         or int(blob[184:192]) != 512
@@ -80,12 +83,16 @@ def annotations(blob):
     stages = []
     for m in TAL.finditer(events):
         onset, duration, label = m.groups()
+        gap = int(onset) - len(stages) * SECONDS
         if (
             cursor != m.start()
-            or int(onset) != len(stages) * SECONDS
+            or gap < 0
+            or gap % SECONDS
+            or (gap and not allow_gaps)
             or int(duration) % SECONDS
         ):
             raise ValueError("Non-contiguous stage annotations")
+        stages.extend("?" * (gap // SECONDS))
         cursor = m.end()
         key = "M" if label == b"Movement time" else label[-1:].decode("ascii")
         stages.extend([key] * (int(duration) // SECONDS))
@@ -139,6 +146,8 @@ def epoch_index(header, lights):
 
 def power(samples, bounds, summary=None):
     """Absolute 0.75–4.5 Hz power per artifact-screened epoch in µV²."""
+    from scipy.signal import welch
+
     lo, hi, low, high = bounds
     if lo >= hi or low >= high:
         raise ValueError("Invalid signal scaling")
