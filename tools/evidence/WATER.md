@@ -1,5 +1,7 @@
 # Water after a drink
 
+[Flow-rate equation audit](FLOW.md) covers emptying the bladder in mL/s. The production rates below concern filling, typically in mL/min.
+
 [hydration.py](hydration.py) asks how much of an explicit drink could remain
 after absorption, extra sweat and a delayed increase in urine production.
 At rest, the comparison with collected urine also needs the output that
