@@ -10316,6 +10316,94 @@ def test_home_window_preview_and_ventilation_follow_accepted_minutes(staged_page
     assert state()[-1] == pytest.approx(projected, abs=0.501)
 
 
+def test_seoul_game_hides_targets_and_only_commits_the_selected_controls(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, network = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", lambda r: network.append(r.url) if r.url.startswith("http") else None)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def submit(prompt):
+        page.fill("#hm-input", prompt)
+        page.press("#hm-input", "Enter")
+
+    def save(key):
+        with page.expect_download() as pending:
+            press(key)
+        return pending.value.path().read_bytes()
+
+    press("time")
+    original = save("checkpoint")
+    press("back")
+    submit("Seoul PM2.5 challenge 2021-12-07 09:00")
+    page.wait_for_selector("#hm-range")
+    link = page.locator("#hm-range .w-research-link")
+    assert link.get_attribute("href") == "./research/outdoor.html"
+    assert "31.44" in page.inner_text("#hm-range-graph")
+    assert "36.52" not in page.inner_html("#hm-range")
+    assert not page.locator('[data-hm="range-csv"]').count()
+    page.fill("#hm-range-center-out", "34.02")
+    page.press("#hm-range-center-out", "Enter")
+    assert page.input_value("#hm-range-center") == "34.02"
+    page.fill("#hm-range-radius-out", "-1")
+    press("range-check")
+    assert page.locator("#hm-guess").is_visible()
+    page.fill("#hm-range-radius", "3.01")
+    assert page.input_value("#hm-range-radius-out") == "3.01"
+    assert page.inner_text("#hm-range-band") == "31.01 – 37.03"
+    assert "36.52" not in page.inner_html("#hm-range")
+    press("range-check")
+    page.wait_for_selector("#hm-range-score")
+    score = page.inner_text("#hm-range-score")
+    for value in ("36.52", "6.02", "22.44"):
+        assert value in score
+    assert not page.locator("#hm-guess").count()
+    page.fill("#hm-range-window", "90")
+    page.fill("#hm-cadr", "412")
+    assert page.inner_text("#hm-range-score") == score
+    assert "7.280" in page.inner_text("#hm-range-effect")
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth")
+    for _ in range(4):
+        press("range-next")
+        page.wait_for_selector("#hm-guess")
+        press("range-check")
+    page.wait_for_selector(".hm-range-final")
+    rows = list(csv.DictReader(io.StringIO(save("range-csv").decode())))
+    assert len(rows) == len({r["seoul_label"][:10] for r in rows}) == 5
+    assert rows[0]["seoul_label"] == "2021-12-07T09:00"
+    assert float(rows[0]["spread_score"]) == pytest.approx(22.43781896)
+    assert float(rows[0]["user_score"]) == pytest.approx(6.02)
+    assert rows[0]["window_pct"] == "90" and rows[0]["cadr_m3_h"] == "412"
+    assert float(rows[0]["inspired_ug"]) < float(rows[0]["reference_inspired_ug"])
+    press("back")
+    press("time")
+    assert save("checkpoint") == original
+    press("back")
+    submit("청정기")
+    page.wait_for_selector("#hm-cleaner")
+    press("range-play")
+    page.wait_for_selector("#hm-range")
+    page.fill("#hm-range-window", "77")
+    page.fill("#hm-cadr", "512")
+    page.click('#hm-range button[type="submit"]')
+    page.wait_for_selector('#hm-root[data-minute="0"][data-opening="77"][data-cadr="512"]')
+    press("undo")
+    press("time")
+    assert save("checkpoint") == original
+    press("back")
+    assert not errors and not network
+
+
 def test_home_particle_contrast_checkpoint_and_breathing_mass_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

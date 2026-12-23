@@ -147,10 +147,8 @@
       zoom: angle / (2 * Math.atan((0.5 * span) / Math.hypot(range, level - y))),
     };
   }
-  function device(day, t, comparison, flat) {
-    const { n, limited } = comparison;
-    return `<form id="hm-cleaner">
-     <div class="hm-cleaner-lenses" ${flat ? 'hidden' : ''}>
+  function lenses(t, flat) {
+    return `<div class="hm-cleaner-lenses" ${flat ? 'hidden' : ''}>
      ${[
        ['full', '전체', 'Full'],
        ['face', '표시창', 'Display'],
@@ -161,7 +159,13 @@
            `<button type="button" data-hm="filter-lens" data-lens="${k}" aria-pressed="${k === 'full'}">${t(a, b)}</button>`,
        )
        .join('')}</div>
-     <p id="hm-filter-tip" ${flat ? 'hidden' : ''}></p>
+     <p id="hm-filter-tip" ${flat ? 'hidden' : ''}></p>`;
+  }
+  function device(day, t, comparison, flat) {
+    const { n, limited } = comparison;
+    return `<form id="hm-cleaner">
+     ${lenses(t, flat)}
+     <button type="button" data-hm="range-play" class="hm-game-link">${t('다음 한 시간 · 초미세먼지 맞히기', 'Next hour · PM₂.₅ challenge')} →</button>
      <div id="hm-vent">
        <div class="hm-air-row"><label for="hm-cadr">${t('청정 공기 공급률', 'Clean air delivery rate')}</label><output id="hm-pm-cadr" for="hm-cadr"></output></div>
        <input type="range" id="hm-cadr" min="0" max="600" step="1" value="${day.cadr}">
@@ -274,6 +278,7 @@
     air,
     source,
     device,
+    lenses,
     deviceUpdate,
     lens,
   });

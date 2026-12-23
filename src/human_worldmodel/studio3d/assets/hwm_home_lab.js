@@ -161,6 +161,10 @@
     }
     function errorText(e) {
       const messages = {
+        rangeDate: t(
+          '그 시간의 연속된 관측이 없습니다. “초미세먼지 예측 2021-12-07 09:00”처럼 입력하세요.',
+          'No consecutive readings for that hour. Try “PM2.5 challenge 2021-12-07 09:00”.',
+        ),
         branchReference: t(
           'A에 앞으로의 배뇨가 하나 있을 때만 “같은 시각에 소변”으로 마칠 수 있습니다. 시각을 직접 적어도 됩니다.',
           'End with “pee at the same time as A” when A has one future void. Or specify a clock time.',
@@ -1182,9 +1186,24 @@
       deviceAdjust();
     }
     function deviceAdjust() {
-      deviceFrame = S.HomeParticleView.deviceUpdate($, day, t, deviceStudy);
+      deviceFrame = deviceStudy.game
+        ? S.HomeRangeView.update($, deviceStudy, t)
+        : S.HomeParticleView.deviceUpdate($, day, t, deviceStudy);
       if (deviceFrame.cadr > 0) deviceCurrent = deviceFrame.cadr;
       scene.redraw();
+    }
+    function playRange(study) {
+      const lens = deviceStudy?.game ? deviceShot : 'face';
+      show('device', S.HomeRangeView.form(study, t, scene.flat));
+      $('heading').textContent =
+        t('다음 한 시간', 'Next hour') + '　' + (study.game.index + 1) + ' / ' + S.HomeRanges.rounds;
+      S.HomeRangeView.connect($);
+      deviceStudy = study;
+      deviceCurrent = study.room.cadr || 300;
+      focusDevice(lens);
+      deviceAdjust();
+      const answer = $('range-score');
+      (answer || $('range-center')).focus({ preventScroll: true });
     }
     function menu(id) {
       if (busyNow()) return;
@@ -1612,6 +1631,7 @@
         }
         if (result.menu) {
           $('input').value = '';
+          if (result.range) return playRange(S.HomeRangeView.start(day, result.range));
           if (result.device) return menu('device');
           menu('time');
           if (result.menu === 'particles') {
@@ -1755,13 +1775,21 @@
           if (e.target.id === 'hm-dock') read($('input').value);
           if (e.target.id === 'hm-use') execute(selected, inputValue(), $('manual').checked);
           if (e.target.id === 'hm-cleaner') {
-            const next = H.vent(day, day.opening, day.maxAch, day.ambient, $('cadr').valueAsNumber);
+            const isGame = !!deviceStudy.game;
+            const opening = isGame ? deviceStudy.room.opening : day.opening;
+            const next = H.vent(day, opening, day.maxAch, day.ambient, $('cadr').valueAsNumber);
             const duration = e.submitter?.value === 'wait' ? deviceStudy.n : 0;
             applyRoom({ day: next, lights, sky });
             close();
             refresh();
             if (duration) execute('wait', { kind: 'rest', duration });
-            else report(t('공기청정기', 'Air purifier') + ' · ' + S.HomeParticleView.air(next.cadr));
+            else
+              report(
+                (isGame ? t('창문 ', 'Window ') + opening + '% · ' : '') +
+                  t('공기청정기', 'Air purifier') +
+                  ' · ' +
+                  S.HomeParticleView.air(next.cadr),
+              );
             return;
           }
           if (e.target.id === 'hm-window-form') {
@@ -1842,6 +1870,22 @@
             return;
           }
           if (k === 'device') return menu('device');
+          if (k === 'range-play')
+            return playRange(S.HomeRangeView.start(day, 'any', $('cadr')?.valueAsNumber));
+          if (k === 'range-check') {
+            if (deviceStudy.game.result || !$('cleaner').reportValidity()) return;
+            deviceStudy.game.reveal(deviceStudy.band);
+            return playRange(deviceStudy);
+          }
+          if (k === 'range-next') {
+            if (deviceStudy.game.next()) playRange(deviceStudy);
+            return;
+          }
+          if (k === 'range-csv')
+            return a.save(
+              new Blob([S.HomeRanges.csv(deviceStudy.game.log)], { type: 'text/csv;charset=utf-8' }),
+              'seoul-pm25.csv',
+            );
           if (k === 'filter-lens') return focusDevice(b.dataset.lens);
           if (k === 'filter-preset') {
             $('cadr').value = b.dataset.cadr;

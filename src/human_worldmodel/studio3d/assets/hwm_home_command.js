@@ -305,6 +305,8 @@
   async function read(raw, record, analyze) {
     const s = raw.normalize('NFKC').trim();
     if (s.length > P.MAX_LENGTH) fail('long');
+    const range = S.HomeRanges?.request(s);
+    if (range) return { menu: 'particles', range };
     const pupil = S.HomePupil?.request(s);
     if (pupil) return { pupil };
     if (

@@ -878,6 +878,7 @@
         scene.cleaner?.indoor?.toFixed(1),
         scene.cleaner?.cadr,
         scene.cleaner?.ahead,
+        scene.cleaner?.range,
       ].join('/');
       const layer = scene.section
         ? [

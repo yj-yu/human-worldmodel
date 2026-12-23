@@ -31,6 +31,14 @@ We used [Gneiting and Raftery's interval score](https://doi.org/10.1198/01621450
 
 An independent calculation using a wide hourly table, explicit lag checks, QR and resampling the summed scores and counts reproduced both contrasts and block intervals. A numerical detail matters for exact reproduction. At 11:00 on 16 August 2014 the Beijing mean lies at a decimal rounding boundary. Averaging the binary inputs with a rounded intermediate sum gave 56.32. The existing pipeline uses `statistics.mean`, matching an exact rational sum of the inputs before conversion to float and rounding to 56.33. The alternative changes the Beijing contrast by under 0.000004.
 
+## Replay a hidden outdoor reading
+
+Use [the apartment](https://yj-yu.github.io/human-worldmodel/#world/home) and type `Next hour PM2.5 challenge`, or ask for `Seoul PM2.5 challenge 2021-12-07 09:00`. Choose a centre and radius, then reveal the measured city mean. The device shows the last two available readings and the player's band. The scorecard compares that choice with the frozen Seoul spread interval. [The bilingual article](https://yj-yu.github.io/human-worldmodel/research/outdoor.html) explains how to read the score.
+
+The game retains all 1,237 targets in 65 consecutive runs across 63 target dates, using Kim et al. as above. Each round draws an hour uniformly among the remaining eligible hours. It excludes the other targets on that date and within two hours, so one round's input cannot include another's answer. A requested time can fix the first round. This game is a demonstration. It cannot estimate typical player accuracy. The offline asset includes the answers, which stay out of prediction, chart limits and exports until revealed. The browser score uses published coefficients at ten decimal places. Tests reproduce the score, widths and both tail counts across all 1,237 hours.
+
+The home calculation holds the hypothetical outdoor level and current breathing rate constant for 60 minutes. A closed-form test checks the room concentration and inspired mass integral. The comparison uses the same initial room, window and breathing but a filter set to zero, or 300 m³/h if initially off. Adjusting those assumptions can change the saved room values after revealing a reading. It cannot change either score. No January 2024 observations enter the game.
+
 ## Reproduce
 
 Run in a Python environment with NumPy installed. The download command checks pinned digests. Leave out `--download` when reusing the same archives.
@@ -38,7 +46,8 @@ Run in a Python environment with NumPy installed. The download command checks pi
 ```sh
 python tools/evidence/outdoor_interval.py /tmp/hwm-outdoor --download --check
 python tools/evidence/room_air_data.py /tmp/hwm-outdoor --check
-python -m pytest -q tests/test_room_air.py tests/test_outdoor_interval.py
+python tools/evidence/outdoor_game.py /tmp/hwm-outdoor --check
+python -m pytest -q tests/test_room_air.py tests/test_outdoor_interval.py tests/test_outdoor_game.py
 ```
 
 The protocol was committed before these models were fitted. It follows earlier data inspection, as described in that document. The work is exploratory research and has not been peer-reviewed.

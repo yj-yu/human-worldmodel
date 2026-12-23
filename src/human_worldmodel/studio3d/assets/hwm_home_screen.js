@@ -105,6 +105,7 @@
     text('µg/m³', 29, 763, 30, slate, 500);
     text(cadr ? String(cadr) : 'OFF', 486, 711, 66, active, 500, 'right');
     text('CADR  m³/h', 485, 763, 28, slate, 500, 'right');
+    if (cleaner?.range) S.HomeRangeView.draw(cleaner.range, { g, text, dot, rect, mint, amber, slate, snow });
     // Top cover. Each additional arc indicates a larger fraction of the
     // available clean-air flow, with no air-quality thresholds implied.
     const cx = 256,
