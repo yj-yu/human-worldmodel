@@ -1,0 +1,360 @@
+{
+  "challenge": {
+    "anchored_minus_direct_gru": {
+      "higher": 0,
+      "limits": [
+        0.0,
+        0.0
+      ],
+      "lower": 0,
+      "regret_difference": 0.0
+    },
+    "coverage": {
+      "actions": {
+        "asleep": 1024,
+        "dishes": 127,
+        "ergometer": 1269,
+        "meal": 4224,
+        "rest": 2048,
+        "void": 1024,
+        "water": 2048,
+        "window": 2444
+      },
+      "after_cycle": 712,
+      "decisions": 1024,
+      "food_options": {
+        "apple": 2112,
+        "pie": 2112
+      },
+      "options": 14208,
+      "sha256_lines": "b668a4200220d714fb049e89047b7f2d6e35c263991884595c206d3e595be8c7",
+      "walking_options": 3357
+    },
+    "solves": {
+      "full": 14208,
+      "reduction": 0.711711712,
+      "shortlist": 4096
+    },
+    "summary": {
+      "current": {
+        "agreement": 0.9140625,
+        "mae": {
+          "bladder": 35.710174404,
+          "energy": 5.571455446,
+          "glucose": 3.502593464,
+          "hr": 0.038100027,
+          "pressure": 1.507095417,
+          "retained": 109.56711544,
+          "roomCO2": 17.447367181
+        },
+        "max_regret": 3.66536509,
+        "mean_regret": 0.079365838,
+        "p95_regret": 0.607838429,
+        "raw_mean_regret": 0.098396508,
+        "raw_pick_agreement": 0.89453125,
+        "same_action": 936,
+        "scaled_mae": 0.364544018
+      },
+      "gru": {
+        "agreement": 0.997070312,
+        "mae": {
+          "bladder": 1.949781693,
+          "energy": 0.516259156,
+          "glucose": 0.294717746,
+          "hr": 0.131704793,
+          "pressure": 0.035881245,
+          "retained": 30.842329685,
+          "roomCO2": 1.141580222
+        },
+        "max_regret": 0.451584161,
+        "mean_regret": 0.000891374,
+        "p95_regret": 0.0,
+        "raw_mean_regret": 0.00142207,
+        "raw_pick_agreement": 0.990234375,
+        "same_action": 1021,
+        "scaled_mae": 0.059133076
+      },
+      "gru_rest": {
+        "agreement": 0.997070312,
+        "mae": {
+          "bladder": 0.478343347,
+          "energy": 0.163070347,
+          "glucose": 0.111906323,
+          "hr": 0.004912835,
+          "pressure": 0.010850134,
+          "retained": 3.440629124,
+          "roomCO2": 0.195181235
+        },
+        "max_regret": 0.451584161,
+        "mean_regret": 0.000891374,
+        "p95_regret": 0.0,
+        "raw_mean_regret": 0.002106484,
+        "raw_pick_agreement": 0.993164062,
+        "same_action": 1021,
+        "scaled_mae": 0.00849005
+      },
+      "rest": {
+        "agreement": 0.9140625,
+        "mae": {
+          "bladder": 13.041720403,
+          "energy": 5.571455443,
+          "glucose": 2.908949981,
+          "hr": 0.001481943,
+          "pressure": 0.341899435,
+          "retained": 44.896021225,
+          "roomCO2": 11.693692448
+        },
+        "max_regret": 3.66536509,
+        "mean_regret": 0.079365838,
+        "p95_regret": 0.607838429,
+        "raw_mean_regret": 0.098396508,
+        "raw_pick_agreement": 0.89453125,
+        "same_action": 936,
+        "scaled_mae": 0.182445593
+      },
+      "ridge": {
+        "agreement": 0.999023438,
+        "mae": {
+          "bladder": 4.184731219,
+          "energy": 0.658675467,
+          "glucose": 1.354121743,
+          "hr": 0.862843799,
+          "pressure": 0.000327257,
+          "retained": 55.749793262,
+          "roomCO2": 10.378803883
+        },
+        "max_regret": 0.07009092,
+        "mean_regret": 6.8448e-05,
+        "p95_regret": 0.0,
+        "raw_mean_regret": 0.002792974,
+        "raw_pick_agreement": 0.981445312,
+        "same_action": 1023,
+        "scaled_mae": 0.152860823
+      },
+      "ridge_rest": {
+        "agreement": 0.999023438,
+        "mae": {
+          "bladder": 3.969742447,
+          "energy": 0.546078855,
+          "glucose": 0.800701632,
+          "hr": 0.001477921,
+          "pressure": 0.000319869,
+          "retained": 10.517955516,
+          "roomCO2": 2.644977861
+        },
+        "max_regret": 0.07009092,
+        "mean_regret": 6.8448e-05,
+        "p95_regret": 0.0,
+        "raw_mean_regret": 0.001898493,
+        "raw_pick_agreement": 0.984375,
+        "same_action": 1023,
+        "scaled_mae": 0.041023338
+      },
+      "snapshot": {
+        "agreement": 0.998046875,
+        "mae": {
+          "bladder": 3.370551732,
+          "energy": 0.319993269,
+          "glucose": 0.332468033,
+          "hr": 0.26554689,
+          "pressure": 0.043214609,
+          "retained": 34.488884259,
+          "roomCO2": 0.76379185
+        },
+        "max_regret": 0.391091632,
+        "mean_regret": 0.000450374,
+        "p95_regret": 0.0,
+        "raw_mean_regret": 0.002392889,
+        "raw_pick_agreement": 0.98828125,
+        "same_action": 1022,
+        "scaled_mae": 0.067789285
+      }
+    }
+  },
+  "fit_sha256": "13d086f6868798d979658f98b94e29445b31b815066bf34d7e74a879ebdc55bc",
+  "optional_screening": true,
+  "ordinary": {
+    "anchored_minus_direct_gru": {
+      "higher": 0,
+      "limits": [
+        -0.000102068,
+        0.0
+      ],
+      "lower": 2,
+      "regret_difference": -3.4121e-05
+    },
+    "coverage": {
+      "actions": {
+        "asleep": 512,
+        "dishes": 108,
+        "ergometer": 1089,
+        "meal": 5275,
+        "rest": 1024,
+        "void": 438,
+        "wash": 67,
+        "water": 890,
+        "window": 1208
+      },
+      "after_cycle": 200,
+      "decisions": 512,
+      "food_options": {
+        "banana": 575,
+        "bibimbap": 115,
+        "bread": 599,
+        "cola": 530,
+        "egg": 687,
+        "gimbap": 322,
+        "juice": 590,
+        "milk": 658,
+        "orange": 602,
+        "potato": 308,
+        "ramyeon": 146,
+        "rice": 143
+      },
+      "options": 10611,
+      "sha256_lines": "52626a79d093c4f6918207a762fd5309430d2c3dab2a64241e8f9b12b30678ed",
+      "walking_options": 3579
+    },
+    "solves": {
+      "full": 10611,
+      "reduction": 0.806992743,
+      "shortlist": 2048
+    },
+    "summary": {
+      "current": {
+        "agreement": 0.564453125,
+        "mae": {
+          "bladder": 45.70707578,
+          "energy": 9.592038743,
+          "glucose": 5.609379505,
+          "hr": 7.532004935,
+          "pressure": 1.486284246,
+          "retained": 70.793828221,
+          "roomCO2": 22.566957163
+        },
+        "max_regret": 6.958110952,
+        "mean_regret": 0.463195479,
+        "p95_regret": 2.16712351,
+        "raw_mean_regret": 0.730599127,
+        "raw_pick_agreement": 0.224609375,
+        "same_action": 289,
+        "scaled_mae": 0.51244314
+      },
+      "gru": {
+        "agreement": 0.994140625,
+        "mae": {
+          "bladder": 1.230741775,
+          "energy": 0.302927295,
+          "glucose": 0.298068879,
+          "hr": 0.161026326,
+          "pressure": 0.025557187,
+          "retained": 3.897608221,
+          "roomCO2": 0.716940994
+        },
+        "max_regret": 0.017318511,
+        "mean_regret": 3.4121e-05,
+        "p95_regret": 0.0,
+        "raw_mean_regret": 0.007410614,
+        "raw_pick_agreement": 0.94140625,
+        "same_action": 509,
+        "scaled_mae": 0.017791661
+      },
+      "gru_rest": {
+        "agreement": 0.998046875,
+        "mae": {
+          "bladder": 0.38527391,
+          "energy": 0.087926935,
+          "glucose": 0.09102242,
+          "hr": 0.002712567,
+          "pressure": 0.005060538,
+          "retained": 1.284404872,
+          "roomCO2": 0.129560174
+        },
+        "max_regret": 0.0,
+        "mean_regret": 0.0,
+        "p95_regret": 0.0,
+        "raw_mean_regret": 0.001415383,
+        "raw_pick_agreement": 0.96875,
+        "same_action": 511,
+        "scaled_mae": 0.004389373
+      },
+      "rest": {
+        "agreement": 0.564453125,
+        "mae": {
+          "bladder": 10.369742522,
+          "energy": 8.556833443,
+          "glucose": 2.95525366,
+          "hr": 0.002124615,
+          "pressure": 0.267034727,
+          "retained": 47.586780661,
+          "roomCO2": 10.167066852
+        },
+        "max_regret": 6.958110952,
+        "mean_regret": 0.463195479,
+        "p95_regret": 2.16712351,
+        "raw_mean_regret": 0.730599127,
+        "raw_pick_agreement": 0.224609375,
+        "same_action": 289,
+        "scaled_mae": 0.185459478
+      },
+      "ridge": {
+        "agreement": 0.990234375,
+        "mae": {
+          "bladder": 2.929408312,
+          "energy": 0.768337221,
+          "glucose": 1.531639527,
+          "hr": 0.836611498,
+          "pressure": 0.000313831,
+          "retained": 18.244019129,
+          "roomCO2": 11.253022936
+        },
+        "max_regret": 0.321069369,
+        "mean_regret": 0.000889867,
+        "p95_regret": 0.0,
+        "raw_mean_regret": 0.031421055,
+        "raw_pick_agreement": 0.8515625,
+        "same_action": 507,
+        "scaled_mae": 0.102056554
+      },
+      "ridge_rest": {
+        "agreement": 0.98828125,
+        "mae": {
+          "bladder": 2.413415637,
+          "energy": 0.629796613,
+          "glucose": 0.774853409,
+          "hr": 0.001960538,
+          "pressure": 0.000305684,
+          "retained": 9.523018434,
+          "roomCO2": 2.895059689
+        },
+        "max_regret": 0.054021196,
+        "mean_regret": 0.00024793,
+        "p95_regret": 0.0,
+        "raw_mean_regret": 0.028094426,
+        "raw_pick_agreement": 0.876953125,
+        "same_action": 506,
+        "scaled_mae": 0.037891884
+      },
+      "snapshot": {
+        "agreement": 0.9921875,
+        "mae": {
+          "bladder": 1.379898404,
+          "energy": 0.253940863,
+          "glucose": 0.369382886,
+          "hr": 0.21942646,
+          "pressure": 0.029192802,
+          "retained": 4.092476712,
+          "roomCO2": 0.590033078
+        },
+        "max_regret": 0.053075359,
+        "mean_regret": 0.000137784,
+        "p95_regret": 0.0,
+        "raw_mean_regret": 0.006386876,
+        "raw_pick_agreement": 0.9453125,
+        "same_action": 508,
+        "scaled_mae": 0.019726804
+      }
+    }
+  },
+  "protocol": "1833defa6d543e87a3cba3f694e2f5ce1b9bfe88"
+}

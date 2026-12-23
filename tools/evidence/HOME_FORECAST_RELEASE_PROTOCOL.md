@@ -1,0 +1,14 @@
+# Deployment check for the public apartment
+
+The [frozen predictor](https://github.com/yj-yu/human-worldmodel/blob/1505bac/tools/evidence/home_forecast_fit.json) and [first scores](home_forecast_results.json) exist. Before scoring the following check we saw those scores and inspected the public demo's synthetic inputs. In the first evaluation, the 4,096 training starts and both holdouts used the historical glucose solver without an explicit kidney profile. The public interface supplies `Dynamics.kidney()`, which couples glucose to a renal sink. It also presents both new and familiar foods together. The initial browser integration therefore kept full evaluation for the default avatar. We do not know how the frozen model performs on the following generated menus.
+
+## Fixed comparison
+
+Keep all weights and the three-candidate rule. Use two new streams, 1,024 starts per stream, with the [frozen generator](https://github.com/yj-yu/human-worldmodel/blob/1505bac/tools/evidence/home_forecast.cjs). Use the hot-start procedure at odd indices and the ordinary procedure at even indices. Generate independent histories with the original climate, timing, prior events, positions, room settings and goals. Open the full menu in both cases. Do not filter candidate foods by split. Keep the original game with the diary off and the 30-minute horizon.
+
+1. **Public profile**, seed 70261223. Fix age at 35, mass at 71.92 kg, height at 175 cm, resting pulse at 57.31 bpm, glucose at 88.9 mg/dL, fitness at 44 and resting cardiac output at 3.7 L/min. Leave the thermal sweating switch as generated. Reuse of these parameters is intentional. Count histories, not people.
+2. **Varied profiles**, seed 70261224. Keep the generated person, including the thermal switch, and set resting cardiac output to 3.7 L/min.
+
+Rebuild each prior history through the archive replay with the explicit **default** kidney profile. Evaluate the anchored GRU in JavaScript. Compare the direct model pick, the exact best of its three highest ranked non-wait actions plus wait, and full search. Use the same tie order, means per decision and regret as the [first protocol](HOME_FORECAST_PROTOCOL.md). Also report the seven errors, action counts, maximum regret, numbers of solves and a check that the output and stroke-volume changes alone cannot affect the scored channels.
+
+Allow the default kidney setting in optional screening only if **both** streams reach at least 97% final exact agreement, mean regret at most 0.01 and at least 50% fewer solves than full search. If this fails, offer comparison alongside the full search for that setting. Custom kidney settings remain full-search only. Keep the full simulator authoritative. This follow-up is a software compatibility test motivated by the integration, with no independent human data.
