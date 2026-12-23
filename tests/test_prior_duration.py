@@ -124,3 +124,33 @@ def test_release_requires_all_prespecified_checks():
     assert not study.gates(*args)["interval"]
     row["history"]["binary"] = 0.38
     assert not any(study.gates(*args).values())
+
+
+def test_frozen_holdouts_and_release_decision():
+    report = json.loads(
+        models.FILE.with_name("prior_duration_results.json").read_text()
+    )
+    fit = json.loads(models.FILE.read_text())
+    assert hashlib.sha256(models.FILE.read_bytes()).hexdigest() == report["fit_sha256"]
+    assert [r["year"] for r in fit["train"]] == list(data.TRAIN)
+    assert [r["year"] for r in report["test"]] == [2016, 2017, 2025]
+    assert sum(r["eligible_changes"] for r in fit["train"]) == 182561
+    m = report["transfer"]
+    assert (m["diaries"], m["origins"], m["changes"]) == (20033, 1903135, 187251)
+    assert m["primary"]["changes"] == 147815
+    assert report["replicates"] == 10000 and report["seed"] == 20261227
+    assert report["permuted"]["permutations"] == 100
+    gates = study.gates(m, report["by_year"], report["plus_7"], report["permuted"])
+    assert report["enable_option"] and all(gates.values()) and gates == report["checks"]
+    for subset in ("length", "previous"):
+        assert sum(r["changes"] for r in m[subset].values()) == m["primary"]["changes"]
+    for result in (m, report["plus_7"], report["forward"], *report["by_year"].values()):
+        for name, values in result["loss_sums_vs_history"].items():
+            assert values == pytest.approx([values[0]] * 3)
+            base = result["seven"]["history"]["loss"]
+            assert result["seven"][name]["loss"] - base == pytest.approx(
+                values[0] / result["origins"]
+            )
+    # Report harms too. Neither the shortest spells nor Other show a gain over calibration.
+    for row in [m["length"]["1–4"], m["previous"]["other"]]:
+        assert row["duration"]["binary"] > row["calibration"]["binary"]
