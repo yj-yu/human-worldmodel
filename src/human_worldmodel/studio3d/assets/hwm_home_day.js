@@ -281,7 +281,7 @@
   // The planner reads the body only once, after travelling, acting and
   // (optionally) resting to a common horizon. Record each segment with
   // the same room, clock and serving rules used for manual actions.
-  function project(day, { legs, position }, { id, input }, horizon = null) {
+  function prepare(day, { legs, position }, { id, input }, horizon = null) {
     let next = day;
     for (const metres of legs) next = distance(next, metres);
     if (id === 'wait') next = rest(next, input.duration);
@@ -291,9 +291,21 @@
     if (horizon !== null) {
       check(Number.isInteger(horizon) && end <= horizon, 'time');
       if (end < horizon) next = rest(next, horizon - end);
-      return { day: finish(next, 0), end, position };
+      // Catch overlap and other schedule constraints before any body solve.
+      D.check(next.events);
     }
-    return { day: end === day.at ? next : finish(next), end, position };
+    // Keep the future agenda separate from the current simulation. The
+    // readings become available only on an explicit call to evaluate().
+    const { events, at, log, opening, metres } = next;
+    function evaluate() {
+      if (horizon !== null) return finish(next, 0);
+      return end === day.at ? next : finish(next);
+    }
+    return { end, position, agenda: { events, at, log, opening, metres }, evaluate };
+  }
+  function project(...args) {
+    const { end, position, evaluate } = prepare(...args);
+    return { day: evaluate(), end, position };
   }
   // Re-run the same time, dose and location rules without solving all
   // 1,440 minutes for each individual step. No results are read from disk.
@@ -405,6 +417,7 @@
     use,
     wait,
     walk,
+    prepare,
     project,
     replay,
     through,

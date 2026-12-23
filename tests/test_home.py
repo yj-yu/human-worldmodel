@@ -2269,6 +2269,44 @@ def test_autoplay_compares_equally_timed_forecasts_and_reacts_to_the_current_bod
     )
 
 
+def test_autoplay_features_use_only_committed_minutes_and_known_action_inputs():
+    run(
+        LIVING
+        + """
+    require('./hwm_home_forecast');
+    const X=HWMStudio.HomeForecast;
+    const d=H.walk(place(H.initial(),'sink',{kind:'water',amount:360,duration:3}),74.9);
+    const plan=L.start(d,{minutes:60,carbs:60});
+    const group=L.menu(d,M.spawn,plan);
+    const snapshot=JSON.stringify(d);
+    const history=X.history(d);
+    const context=X.context(d);
+    const rows=group.rows.map(r=>X.action(d,r));
+    assert(rows[0].every(x=>x===0));
+    assert.equal(rows[1][0],1);
+    assert.equal(history.length,9);
+    assert.equal(history[0].length,18);
+    assert(history.slice(0,8).flat().every(x=>x===0));
+    assert.equal(history.at(-1)[0],1);
+    assert.equal(context.length,14);
+    assert(rows.length>20&&rows.every(x=>x.length===19&&x.every(Number.isFinite)));
+    assert.equal(snapshot,JSON.stringify(d));
+    const hidden=structuredClone(d);
+    for(const series of Object.values(hidden.run.data))series.fill(NaN,d.at+1);
+    assert.deepEqual(X.history(hidden),history);
+    assert.deepEqual(X.context(hidden),context);
+    for(const [i,r] of group.rows.entries()){
+      const block={...r,score:Infinity,after:{},evaluate(){throw Error('Read an outcome')}};
+      assert.deepEqual(X.action(hidden,block),rows[i]);
+      const exact=r.evaluate();
+      const forecast=X.read(exact,plan);
+      const v=Object.fromEntries(X.keys.map((k,j)=>[k,forecast[j]]));
+      assert.deepEqual(L.assess(group,r,v).after,L.state(exact,plan));
+    }
+    """
+    )
+
+
 def test_autoplay_projection_matches_manual_steps_and_exposure_to_the_horizon():
     run(
         LIVING

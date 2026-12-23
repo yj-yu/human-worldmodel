@@ -181,65 +181,27 @@
     const next = H.project(day, route(position, job), job);
     return { day: next.day, position: next.position };
   }
-  function rank(day, position, plan, previous) {
+  function menu(day, position, plan, previous) {
     if (day.at >= plan.end) return null;
     const now = state(day, plan);
     const horizon = Math.min(1440, day.at + 30);
     const pattern = plan.mode === 'off' ? null : S.HomeRhythm.forecast(day, plan.mode, day.at, plan.history);
     const useDiary = pattern && plan.preference > 0;
     // All options start at one location. Serving sizes, workloads and
-    // valve settings do not change the route to the same destination.
+    // window settings do not change the route to the same destination.
     const routes = new Map();
     const rows = [];
     for (const job of candidates(day, plan, now, previous, useDiary)) {
       try {
         const path = job.id + '/' + (job.pickup || '');
         if (!routes.has(path)) routes.set(path, route(position, job));
-        const { day: future, end } = H.project(day, routes.get(path), job, horizon);
+        const { end, agenda, evaluate } = H.prepare(day, routes.get(path), job, horizon);
         if (end > plan.end) continue;
-        const after = state(future, plan);
-        const cost = losses(after, plan.goal);
-        const metres = future.metres - day.metres;
-        const kind = job.input.kind;
-        // Prefer sitting on the sofa to standing still. A move should buy a
-        // measurable improvement. Wash after using the toilet if possible.
-        cost.comfort = job.id === 'wait' || job.id === 'desk' ? 0.069 : 0;
-        cost.hands =
-          job.id === 'basin'
-            ? 0
-            : day.log.findLast((row) => row.id !== 'walk')?.action?.kind === 'void'
-              ? 1.5
-              : 0;
-        // Reward clearing existing plates. Do not penalize a meal
-        // for creating a plate that is not ready for washing yet.
-        cost.cleanup = plan.tidy ? Math.min(now.dishes, after.dishes) / 15 : 0;
-        cost.opening = future.opening * 0.00065;
-        cost.effort = metres * 0.009 + (kind === 'rest' ? 0 : 0.074);
-        // This explicitly chosen game preference favours longer matches
-        // to the 15-minute population distribution. Other gets no bonus.
-        // A two-minute drink gets at most 2/15 of the food preference.
-        const neutral = Object.values(cost).reduce((a, b) => a + b, 0);
-        let noHistoryScore;
-        if (useDiary) {
-          const R = S.HomeRhythm;
-          const label = R.category(job.id, kind);
-          const j = R.names.indexOf(label);
-          const span = label === 'other' ? 0 : Math.min(15, job.input.duration || 0);
-          const term = (values) => (plan.preference / 100) * (1 - (values[j] * span) / 15);
-          cost.rhythm = term(pattern.probabilities);
-          if (pattern.previous) noHistoryScore = neutral + term(pattern.baseline);
-        }
-        const score = neutral + (cost.rhythm || 0);
-        rows.push({
-          job,
-          end,
-          metres,
-          after,
-          cost,
-          score,
-          neutral,
-          noHistoryScore: noHistoryScore ?? score,
-        });
+        const { opening } = agenda;
+        const metres = agenda.metres - day.metres;
+        const carbs = intake(agenda, plan.since);
+        const dishes = H.sinkLoad(agenda).minutes;
+        rows.push({ job, end, metres, opening, carbs, dishes, evaluate });
       } catch (err) {
         // Keep feasible options when an extra event would exhaust a log,
         // the day is about to end or an approach is unavailable.
@@ -252,6 +214,51 @@
           throw err;
       }
     }
+    const base = rows.find((r) => r.job.id === 'wait');
+    if (!base) throw new RangeError('count');
+    return { day, plan, now, pattern, horizon, rows, base };
+  }
+  function assess({ day, plan, now, pattern }, { job, end, metres, opening, carbs, dishes }, values) {
+    const { energy, retained, bladder, roomCO2, pressure } = values;
+    const after = { energy, carbs, retained, bladder, roomCO2, pressure, dishes };
+    const cost = losses(after, plan.goal);
+    const kind = job.input.kind;
+    // Prefer sitting on the sofa to standing still. A move should buy a
+    // measurable improvement. Wash after using the toilet if possible.
+    cost.comfort = job.id === 'wait' || job.id === 'desk' ? 0.069 : 0;
+    cost.hands =
+      job.id === 'basin'
+        ? 0
+        : day.log.findLast((row) => row.id !== 'walk')?.action?.kind === 'void'
+          ? 1.5
+          : 0;
+    // Reward clearing existing plates. Do not penalize a meal
+    // for creating a plate that is not ready for washing yet.
+    cost.cleanup = plan.tidy ? Math.min(now.dishes, after.dishes) / 15 : 0;
+    cost.opening = opening * 0.00065;
+    cost.effort = metres * 0.009 + (kind === 'rest' ? 0 : 0.074);
+    // This explicitly chosen game preference favours longer matches
+    // to the 15-minute population distribution. Other gets no bonus.
+    // A two-minute drink gets at most 2/15 of the food preference.
+    const neutral = Object.values(cost).reduce((a, b) => a + b, 0);
+    let noHistoryScore;
+    if (pattern && plan.preference) {
+      const R = S.HomeRhythm;
+      const label = R.category(job.id, kind);
+      const j = R.names.indexOf(label);
+      const span = label === 'other' ? 0 : Math.min(15, job.input.duration || 0);
+      const term = (values) => (plan.preference / 100) * (1 - (values[j] * span) / 15);
+      cost.rhythm = term(pattern.probabilities);
+      if (pattern.previous) noHistoryScore = neutral + term(pattern.baseline);
+    }
+    const score = neutral + (cost.rhythm || 0);
+    return { job, end, metres, after, cost, score, neutral, noHistoryScore: noHistoryScore ?? score };
+  }
+  function rank(day, position, plan, previous) {
+    const group = menu(day, position, plan, previous);
+    if (!group) return null;
+    const { now, horizon, pattern } = group;
+    const rows = group.rows.map((row) => assess(group, row, state(row.evaluate(), plan)));
     // Desk work is offered only with the diary. Keep the comparison
     // identical to the unassisted menu at this same time and place.
     const unaided = rows
@@ -303,5 +310,5 @@
     }
     return choice;
   }
-  S.HomeLiving = Object.freeze({ fields, start, state, visit, decide });
+  S.HomeLiving = Object.freeze({ fields, start, state, visit, menu, assess, decide });
 })(globalThis);
