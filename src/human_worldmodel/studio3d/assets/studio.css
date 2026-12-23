@@ -53072,6 +53072,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   color: #ffcd90;
   font-size: 15px;
 }
+#hm-root .hm-cooling svg,
 #hm-root .hm-kettle svg {
   display: block;
   margin: 5px 0;
@@ -53101,6 +53102,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   margin: 7px 0;
   padding-top: 7px;
 }
+#hm-root .hm-cooling summary,
 #hm-root .hm-kettle summary {
   cursor: pointer;
   color: var(--hm-accent);
@@ -53472,7 +53474,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   padding: 2px 7px 2px 13px;
 }
 #hm-journey .hm-j-switch b {
-  font-size: 18px;
+  font-size: clamp(14px, 2vw, 18px);
   font-weight: 620;
   letter-spacing: .01em;
 }

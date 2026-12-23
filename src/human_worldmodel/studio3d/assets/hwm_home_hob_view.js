@@ -24,6 +24,39 @@
         : t('끓으면 끄기', 'Stop at boil'),
     ].join(' · ');
   }
+  function thermal(day, t) {
+    const rows = K.bowlHistory(day);
+    if (rows.length < 2) return '';
+    const last = rows.at(-1),
+      elapsed = rows.length - 1;
+    const x = (i) => (40 + (237 * i) / elapsed).toFixed(2);
+    const path = (key, max, base) =>
+      rows.map((s, i) => (i ? 'L' : 'M') + x(i) + ' ' + (base - (37 * s[key]) / max).toFixed(2)).join('');
+    const duration = elapsed + t('분', ' min');
+    const now = last.remaining
+      ? Math.round(last.remaining) + ' g · ' + last.temp.toFixed(1) + ' °C'
+      : t('다 먹음', 'Finished');
+    const caption = t('최근 그릇의 온도와 잔량', 'Latest bowl temperature and amount left');
+    const temperature = t('그릇 온도', 'Bowl temperature');
+    const mass = t('남은 양', 'Remaining');
+    return `<details class="hm-cooling" data-elapsed="${elapsed}" data-left="${Math.round(last.remaining)}">
+     <summary>${caption} · ${now}</summary>
+     <div class="hm-hob-set"><b>${temperature}</b><span>${last.initial.toFixed(1)} → ${last.temp.toFixed(1)} °C</span></div>
+     <div class="hm-hob-alt"><b>${mass}</b><span>${Math.round(last.grams)} → ${Math.round(last.remaining)} g</span></div>
+     <svg viewBox="0 0 288 122" role="img" aria-label="${caption}">
+      <path d="M40 9H277 M40 46H277 M40 63H277 M40 100H277" stroke="#c1d7df" opacity=".23"/>
+      <path d="${path('temp', 100, 46)}" fill="none" stroke="#ffbe76" stroke-width="2.3"/>
+      <path d="${path('remaining', last.grams, 100)}" fill="none" stroke="#80d9cc" stroke-dasharray="4 2" stroke-width="2"/>
+      <g fill="currentColor" font-size="11">
+       <text y="13">100°C</text><text y="49">0°C</text>
+       <text y="67">${Math.round(last.grams)} g</text><text y="103">0 g</text>
+       <text x="39" y="118">0</text><text x="277" y="118" text-anchor="end">${duration}</text>
+      </g>
+     </svg>
+     <div class="hm-hob-foot">${t('먹은 양의 평균 온도', 'Average temperature of food eaten')} ${last.mean.toFixed(1)} °C · ${t('방으로 간 열', 'Heat into room')} ${(last.exchanged / 1000).toFixed(1)} kJ</div>
+     <small>${t('그릇은 예열했고 뚜껑을 연 냄비와 열 특성이 같다고 가정합니다. 실측하지 않은 가상 실험입니다. 음식의 안전을 판단하는 데 쓸 수 없습니다.', 'The model assumes a preheated bowl with the thermal properties of the open pan. These uncalibrated estimates cannot determine food safety.')}</small>
+     </details>`;
+  }
   function status(day, t, canServe = true) {
     const p = K.state(day);
     if (!p && !day.log.some((r) => r.action?.kind === 'cook')) return '';
@@ -41,6 +74,7 @@
           : ''
       }
       <small>${t('하루 증발', 'Evaporated today')} ${v.emitted.toFixed(1)} g · ${t('실내에 남음', 'Still indoors')} +${v.density.toFixed(3)} g/m³</small>
+      ${canServe ? thermal(day, t) : ''}
       ${canServe && p?.ready ? S.HomeView.action('serve-hob', t('식탁으로 가져가 먹기', 'Take to the table and eat'), 'meal', 'hm-go') : ''}
     </div>`;
   }

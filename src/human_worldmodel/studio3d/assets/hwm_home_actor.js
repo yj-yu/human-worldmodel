@@ -200,6 +200,10 @@
       0.684 * Math.cos(lean) - 0.022 * Math.sin(lean) - 0.062 * Math.cos(angle) + 0.1 * Math.sin(angle),
       -0.684 * Math.sin(lean) - 0.022 * Math.cos(lean) - 0.062 * Math.sin(angle) - 0.1 * Math.cos(angle),
     ];
+    if (dish.sticks) {
+      const hold = S.HomeNoodles.pose(dish, 0.617, lips);
+      return { ...hold, pitch, wrist: S.HomeMesh.add(hold.grip, palm(dish)) };
+    }
     const tip = S.HomeKitchen.contact(dish);
     const rest = [spoon ? 0.079 : 0.12, 0.33, -0.421];
     const start = dish.frame
@@ -242,17 +246,19 @@
     const core = pull ? { ...gait.root, lean: pull.lean, bend: pull.bend } : gait?.root;
     const lean = core
       ? core.lean
-      : dish?.frame
-        ? (table ? 0.13 : 0.048) + 0.096 * (dish.reach ?? 0)
-        : dish?.filling
-          ? leanAtTap(dish)
-          : wash
-            ? wash.lean
-            : cycling
-              ? 0.378
-              : sits
-                ? 0.081
-                : 0.035;
+      : dish?.sticks
+        ? 0.16 + 0.118 * dish.reach
+        : dish?.frame
+          ? (table ? 0.13 : 0.048) + 0.096 * (dish.reach ?? 0)
+          : dish?.filling
+            ? leanAtTap(dish)
+            : wash
+              ? wash.lean
+              : cycling
+                ? 0.378
+                : sits
+                  ? 0.081
+                  : 0.035;
     const torso = [core?.x || 0, hips, 0];
     const turn = core?.chest || 0,
       bend = core?.bend || 0;
@@ -521,7 +527,9 @@
         const carry = dish ? mealPose(dish, lean) : null;
         if (plan) {
           if (carry) {
-            const [x, y, z] = carry.grip;
+            const [x, y, z] = dish.sticks
+              ? along(carry.tip, [0, 0.25, -0.464], 0.27 + 0.66 * dish.reach)
+              : carry.grip;
             focus = m.world([x, hips + y + 0.017, z]);
           } else if (cooking) focus = m.world(cooking.target);
           else if (dishes) focus = m.world(dishes.center);
@@ -629,7 +637,10 @@
             wrist[1] += hips;
             // The low reach starts over the edge of the tabletop. Swing
             // the elbow out to clear it, then tuck in on the way up.
-            const pole = dish.frame && table ? 2.84 - 2.3 * reach : 0.45;
+            const pole =
+              (dish.frame || dish.sticks) && table
+                ? (dish.sticks ? 1.93 : 2.84) - (dish.sticks ? 1.46 : 2.3) * reach
+                : 0.45;
             bendElbow(shoulder, elbow, wrist, side, pole);
           } else if (dish?.filling) {
             // The free hand hangs on the near side of the worktop.
@@ -691,7 +702,8 @@
           rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
           limb(armStart, side);
           if (grip) S.HomeAvatar.pull(m, side, grip);
-          else if (side > 0 && dish) group(carry.grip[0], hips + carry.grip[1], carry.grip[2], 0, grasp);
+          else if (side > 0 && dish)
+            group(carry.grip[0], hips + carry.grip[1], carry.grip[2], 0, () => grasp(carry));
           else if (transfer)
             group(
               ...wrist,
@@ -713,7 +725,23 @@
     }
     // Both camera rigs use this grip. Anchor the palm and all four
     // knuckles to the same wrist, then curl the tips around the object.
-    function grasp() {
+    function grasp(carry) {
+      if (dish.sticks) {
+        group(
+          0,
+          0,
+          0,
+          dish.turn,
+          () => {
+            S.HomeKitchen.held(m, dish);
+            S.HomeAvatar.foodGrip(m, dish);
+          },
+          dish.roll,
+          dish.tilt,
+        );
+        S.HomeNoodles.lifted(m, dish, carry, coarse);
+        return;
+      }
       if (dish.frame)
         return group(
           0,
@@ -751,7 +779,8 @@
       const target = dish.frame
         ? [0.02, -0.136, -0.169]
         : [spoon ? 0.039 : dish.drink ? 0.012 : 0.027, spoon ? -0.106 : -0.102, -0.196];
-      const [sx, sy, sz] = along(start, target, reach);
+      const serve = dish.sticks ? S.HomeNoodles.pose(dish, height, S.HomeNoodles.firstLips) : null;
+      const [sx, sy, sz] = serve?.grip ?? along(start, target, reach);
       group(
         p[0],
         height,
@@ -759,11 +788,11 @@
         -yaw,
         () => {
           group(sx, sy, sz, 0, () => {
-            grasp();
+            grasp(serve);
             const a = palm(dish);
             // Continue past the right edge even with a steep downward view
             // on small screens. A capped wrist keeps the cuff closed.
-            const b = dish.frame ? [x + 0.379, -0.274, 0.552] : [x + 0.261, -0.239, 0.234];
+            const b = dish.frame || dish.sticks ? [x + 0.379, -0.274, 0.552] : [x + 0.261, -0.239, 0.234];
             if (dish.filling) {
               // Keep the elbow above the countertop while filling the mug.
               b[1] += 0.373 * (1 - dish.depart);

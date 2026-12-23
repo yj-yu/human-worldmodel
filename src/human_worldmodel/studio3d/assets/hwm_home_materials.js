@@ -402,13 +402,14 @@ vec3 handReflection(vec3 d,vec3 incident,vec3 light){
 #endif
 ${pattern}// Integrate only along the portion of the view ray in the rising vapour,
 // stopping at the first visible surface (including fingers and the lid).
-// uSteam: emission, visual seconds, covered, surface height from the hob.
+// uSteam holds intensity, visual seconds, vessel (-1 on table, 0 open, 1 covered) and surface height.
 uniform vec4 uSteam;
 float plume(vec3 ray,float stop){
  if(uSteam.x<.001)return 0.;
  float t=uSteam.y;
  bool covered=uSteam.z>.5;
- vec3 base=vec3(-3.166,.965+uSteam.w,3.267);
+ bool bowl=uSteam.z<-.5;
+ vec3 base=bowl?vec3(-2.51,.867+uSteam.w,-.748):vec3(-3.166,.965+uSteam.w,3.267);
  if(covered)base+=vec3(.032,0.,.039);
  vec3 rel=uEye-base,mid=rel-vec3(.0,.146,.0);
  float centre=-dot(mid,ray);
@@ -430,7 +431,7 @@ float plume(vec3 ray,float stop){
    float phase=y*23.-t*3.65;
    vec2 shift=vec2(.083*y+y*.146*sin(phase),.091*y*cos(phase*1.45));
    vec2 c=q.xz-shift;
-   float w=(covered?.0125:.042)+.161*y;
+   float w=(covered?.0125:bowl?.034:.042)+.161*y;
    float edge=dot(c,c)/(w*w);
    if(edge>4.)continue;
    vec2 p=vec2(39.*c.x+24.*c.y,28.*y-4.81*t);

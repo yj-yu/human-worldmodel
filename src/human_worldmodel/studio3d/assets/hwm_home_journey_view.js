@@ -231,7 +231,15 @@
       const caption = inPlace
         ? name
         : (carrying ? t('쟁반 들고 이동', 'Carry tray') : t('이동', 'Walk')) + ' · ' + B.place(target, t);
-      const now = clock(at);
+      // The model readings use the previous whole minute. Show the
+      // fractional serving time as well so a half-eaten portion is legible.
+      const within = scene.action?.plate
+        ? Math.max(
+            0,
+            Math.min(59, Math.floor(60 * (scene.action.kept * frame.clock - (at - clip.at)) + 1e-6)),
+          )
+        : null;
+      const now = clock(at) + (within === null ? '' : ':' + String(within).padStart(2, '0'));
       say(el('time'), now);
       say(el('caption'), index + 1 + ' / ' + track.stops.length + '  ' + caption);
       say(
@@ -275,7 +283,13 @@
         const p = scene.action.plate;
         const food = S.HomeServing.weight(p, frame.clock);
         values.push(Math.round(food.grams) + ' / ' + Math.round(p.grams) + ' g');
-        if (food.sugars !== null) values.push(t('당류 ', 'Sugars ') + Number(food.sugars.toFixed(1)) + ' g');
+        if (p.portions) {
+          const dish = S.HomeKitchen.describe(scene.action);
+          values.push(t('한입 ', 'Bite ') + (dish.state.i + 1) + ' / ' + p.portions);
+          if (dish.thermal?.remaining)
+            values.push(t('그릇 ', 'Bowl ') + dish.thermal.temp.toFixed(1) + ' °C');
+        } else if (food.sugars !== null)
+          values.push(t('당류 ', 'Sugars ') + Number(food.sugars.toFixed(1)) + ' g');
       }
       if (inPlace && step.reason === 'tidy')
         values.push(

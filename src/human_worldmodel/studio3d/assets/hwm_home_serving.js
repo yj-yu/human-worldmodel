@@ -13,7 +13,7 @@
   // A serving can be cut short while the source recipe stays unchanged.
   // Even when a reduced recipe can be represented without rounding, keep
   // the original plate and denominators during review.
-  function plan(event, eaten = 0) {
+  function plan(event, eaten = 0, place = 'table') {
     if (event?.kind !== 'meal') return null;
     const source = S.Dynamics.offered(event);
     if (!source.items?.length) return null;
@@ -25,7 +25,14 @@
     const share = event.duration / available;
     const plate = { grams, share, offset, carbs: source.amount, sugars: source.sugars };
     const id = source.items[0].id;
-    if (source.items.length !== 1 || id !== 'pie') return plate;
+    if (source.items.length !== 1) return plate;
+    if (id === 'ramyeon' && place === 'table') {
+      // Gestures stand in for portions of the whole dish, including broth.
+      // An unfinished plate is re-divided from its exact remaining mass.
+      const portions = Math.max(1, Math.min(25, Math.ceil(snap((grams * (1 - offset)) / 33))));
+      return { ...plate, portions };
+    }
+    if (id !== 'pie') return plate;
     // Three illustrative mouthfuls per whole piece. A fractional serving
     // starts with the cut piece, so the lower layers can all stay put.
     const count = (grams * available) / (S.Foods.record(id).grams * source.duration);
@@ -40,14 +47,17 @@
   const begin = 0.372,
     end = 0.602;
   function state(p, phase) {
-    const cursor = snap(clamp(phase) * p.bites);
-    const i = Math.min(p.bites - 1, Math.floor(cursor));
+    const count = p.portions || p.bites;
+    const cursor = snap(clamp(phase) * count);
+    const i = Math.min(count - 1, Math.floor(cursor));
     const t = cursor - i;
+    const contact = p.portions ? 1 - end : begin;
+    const part = (1 - Math.cos(pi * clamp((t - contact) / (end - contact)))) / 2;
+    if (p.portions) return { i, t, part, clock: (i + part) / count };
     const n = i < p.lead ? p.lead : 3;
     const j = i < p.lead ? i : (i - p.lead) % 3;
     const which = i < p.lead ? 0 : 1 + Math.floor((i - p.lead) / 3);
     const size = which === 0 ? p.first : 1;
-    const part = (1 - Math.cos(pi * clamp((t - begin) / (end - begin)))) / 2;
     const fraction = size * (1 - (j + part) / n);
     const stock = p.units - which - 1;
     const left = stock + fraction;
@@ -63,20 +73,24 @@
     };
   }
   function index(p, clock) {
+    if (p.portions) return snap(clamp(clock * p.share) * p.portions);
     const used = clamp(clock * p.share) * p.count;
     return snap(used < p.first ? (p.lead * used) / p.first : p.lead + 3 * (used - p.first));
   }
   function atIndex(p, k) {
+    if (p.portions) return clamp(k / (p.portions * p.share));
     return clamp((k < p.lead ? (p.first * k) / p.lead : p.first + (k - p.lead) / 3) / (p.count * p.share));
   }
   function timeline(p) {
-    if (!p.bites)
+    const count = p.portions || p.bites;
+    if (!count)
       return { read: (phase) => clamp(phase / p.share), seek: (clock) => clock * p.share, end: p.share };
     const seek = (clock) => {
       const k = index(p, clock);
-      if (Number.isInteger(k)) return k / p.bites;
+      if (Number.isInteger(k)) return k / count;
       const f = Math.acos(1 - 2 * (k - Math.floor(k))) / pi;
-      return (Math.floor(k) + begin + (end - begin) * f) / p.bites;
+      const contact = p.portions ? 1 - end : begin;
+      return (Math.floor(k) + contact + (end - contact) * f) / count;
     };
     const read = (phase) => clamp(state(p, phase).clock / p.share);
     const step = (phase, direction) => {
@@ -87,6 +101,7 @@
   }
   function seconds(p) {
     // Compress long meals while leaving the paused contact frames accessible.
+    if (p.portions) return Math.min(32, p.portions * 1.88);
     return Math.min(32, 2.6 + p.bites * 0.83);
   }
   // Millimetre-scale chocolate coating, sponge and filled centre. In
@@ -371,7 +386,7 @@
   function waiting({ source, eaten, left }) {
     const foods = source.items.map((item) => item.id);
     const plate = plan(S.Dynamics.serve(source, left), eaten);
-    return { foods, plate, key: [foods, plate.count].join('/') };
+    return { foods, plate, key: [foods, plate.count, plate.offset].join('/') };
   }
   function setDown(m, plate, shades) {
     const d = dish(plate, 0, true);

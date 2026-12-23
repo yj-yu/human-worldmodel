@@ -171,6 +171,86 @@
     );
     return { ...action, fromPot: true };
   }
+  // Relative to cooking, assume a preheated serving vessel with the same
+  // thermal mass and open-vessel conductance. Estimate the temperature of
+  // one well-mixed portion, without changing the body or evaporation ledger.
+  // dT/dt = -K(T-Ta)/C(t). C declines linearly over each eating interval.
+  // The removed mass carries its instantaneous enthalpy out of the system.
+  function advanceBowl(b, room, minutes, eating) {
+    if (!minutes || !b.remaining) return b;
+    const dt = minutes * 60;
+    const eaten = Math.min(b.duration, b.eaten + (eating ? minutes : 0));
+    const fraction = Math.max(0, 1 - eaten / b.duration);
+    const remaining = b.grams * fraction;
+    const capacity = potCapacity + fraction * b.foodCapacity;
+    const loss = conductance(false, room.air);
+    const drop = b.capacity - capacity;
+    const theta = b.temp - room.temperature;
+    const integral = drop > 1e-9 ? (-dt * Math.log1p(-drop / b.capacity)) / drop : dt / b.capacity;
+    const temp = room.temperature + theta * Math.exp(-loss * integral);
+    // Split the sensible energy removed above ambient between the room
+    // and food taken. A negative sign permits warming in a hotter room.
+    const excess = b.capacity * theta - capacity * (temp - room.temperature);
+    const toRoom = (excess * loss) / (loss + drop / dt);
+    const removed = b.removed + drop * room.temperature + excess - toRoom;
+    const mean = eaten > 0 ? removed / ((b.foodCapacity * eaten) / b.duration) : null;
+    return { ...b, remaining, capacity, temp, removed, mean, eaten, exchanged: b.exchanged + toRoom };
+  }
+  // Reconstruct the exact source visit. A second pan or a different
+  // interrupted bowl must never reheat or replenish a saved serving.
+  function bowl(day, origin, at = day.at) {
+    const i = day.log.findIndex((v) => v.at === origin);
+    if (i < 0 || at < origin || !day.log[i].action?.fromPot) return null;
+    const p = state(day, origin);
+    if (!p?.ready) return null;
+    const duration = S.Dynamics.offered(day.log[i].action).duration;
+    const grams = p.water + p.solid;
+    let b = {
+      origin,
+      duration,
+      grams,
+      remaining: grams,
+      temp: p.temp,
+      initial: p.temp,
+      capacity: p.capacity,
+      foodCapacity: p.capacity - potCapacity,
+      eaten: 0,
+      exchanged: 0,
+      removed: 0,
+      mean: null,
+    };
+    for (let j = i; j < day.log.length; j++) {
+      const row = day.log[j];
+      if (row.at >= at || !b.remaining) break;
+      const eating = j === i || row.resumeAt === origin;
+      b = advanceBowl(b, row, Math.min(at, row.end) - row.at, eating);
+    }
+    return b;
+  }
+  function onTable(day, t) {
+    const row = day.log.findLast((r) => r.at <= t && r.id === 'table');
+    if (!row) return null;
+    const b = bowl(day, row.resumeAt ?? row.at, t);
+    return b && (b.remaining || row.end === t) ? b : null;
+  }
+  function bowlHistory(day) {
+    const cooked = new Set(day.log.filter((r) => r.action?.fromPot).map((r) => r.at));
+    if (!cooked.size) return [];
+    const source = (r) => r.resumeAt ?? r.at;
+    const origin = source(day.log.findLast((r) => cooked.has(source(r))));
+    let b = bowl(day, origin, origin);
+    if (!b) return [];
+    const points = [b];
+    for (const row of day.log) {
+      if (row.at < origin) continue;
+      if (!b.remaining) break;
+      for (let t = row.at; t < Math.min(day.at, row.end); t++) {
+        b = advanceBowl(b, row, 1, source(row) === origin);
+        points.push(b);
+      }
+    }
+    return points;
+  }
   // Incremental vapour mass from this hob. Integrate each overlap with
   // the constant boiling source exactly under the room exchange rate.
   function advance(grams, ach, seconds, rate = 0) {
@@ -318,6 +398,12 @@
     'hob_vapour_still_indoors_g',
     'hob_added_vapour_g_per_m3',
     'plated_from_hob',
+    'bowl_origin_minute',
+    'bowl_start_c',
+    'bowl_remaining_g',
+    'bowl_temperature_c',
+    'bowl_mean_eaten_c',
+    'bowl_heat_to_room_kj',
   ];
   function fields(day, t, row) {
     if (t < day.entry.at) return columns.map(() => '');
@@ -326,6 +412,7 @@
     // handling step. The event columns state what starts at that time.
     const p = state(day, t);
     const air = vapour(day, t);
+    const b = onTable(day, t);
     return [
       p?.pot.dish,
       p ? (p.pot.cover ? 'on' : 'off') : null,
@@ -339,6 +426,12 @@
       air.grams.toFixed(4),
       air.density.toFixed(6),
       start?.fromPot ? 1 : '',
+      b?.origin,
+      b?.initial.toFixed(4),
+      b?.remaining.toFixed(4),
+      b?.remaining ? b.temp.toFixed(4) : '',
+      b?.mean?.toFixed(4),
+      b ? (b.exchanged / 1000).toFixed(6) : '',
     ];
   }
   S.HomeHob = Object.freeze({
@@ -358,6 +451,10 @@
     settings,
     cook,
     coolFor,
+    advanceBowl,
+    bowl,
+    onTable,
+    bowlHistory,
     state,
     plate,
     visit,

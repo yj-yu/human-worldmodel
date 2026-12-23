@@ -16,7 +16,7 @@
       id,
       kind,
       foods: (action?.offer?.items ?? action?.items)?.map((e) => e.id),
-      plate: S.HomeServing.plan(action, prior),
+      plate: S.HomeServing.plan(action, prior, id),
       rpm: action?.rpm,
       watts: kind === 'ergometer' ? action.amount : undefined,
       water: kind === 'water' ? S.Dynamics.offered(action).amount : undefined,
@@ -28,30 +28,35 @@
       washing: kind === 'dishes' ? S.HomeDishes.schedule(H.dishQueue(result, at), dt) : null,
     };
 
+    if (config.plate?.portions) {
+      const start = S.HomeHob.bowl(result, row.resumeAt ?? at, at);
+      if (start) config.plate.heat = { start, temperature: row.temperature, air: row.air };
+    }
     return config;
   }
   function clock(cfg) {
     const sofa = cfg.id === 'sofa';
     const seated = sofa ? S.HomeChair.clock(cfg.facing, cfg.kept) : null;
-    const seconds = cfg.plate?.bites
-      ? S.HomeServing.seconds(cfg.plate)
-      : seated
-        ? seated.seconds
-        : cfg.cooking
-          ? (S.HomeHobRender.seconds * cfg.kept) / cfg.cooking.duration
-          : cfg.washing
-            ? cfg.washing.seconds
-            : cfg.kind === 'wash'
-              ? S.HomeWash.seconds
-              : cfg.kind === 'water'
-                ? (cfg.id === 'sink' ? 4.6 : 3.05) * S.HomeCup.cycles(cfg)
-                : cfg.kind === 'asleep'
-                  ? 4.6
-                  : cfg.kind === 'ergometer'
-                    ? S.HomePedal.seconds
-                    : cfg.kind === 'rest'
-                      ? 2
-                      : 2.8 * Math.min(4, cfg.foods?.length || 1);
+    const seconds =
+      cfg.plate?.bites || cfg.plate?.portions
+        ? S.HomeServing.seconds(cfg.plate)
+        : seated
+          ? seated.seconds
+          : cfg.cooking
+            ? (S.HomeHobRender.seconds * cfg.kept) / cfg.cooking.duration
+            : cfg.washing
+              ? cfg.washing.seconds
+              : cfg.kind === 'wash'
+                ? S.HomeWash.seconds
+                : cfg.kind === 'water'
+                  ? (cfg.id === 'sink' ? 4.6 : 3.05) * S.HomeCup.cycles(cfg)
+                  : cfg.kind === 'asleep'
+                    ? 4.6
+                    : cfg.kind === 'ergometer'
+                      ? S.HomePedal.seconds
+                      : cfg.kind === 'rest'
+                        ? 2
+                        : 2.8 * Math.min(4, cfg.foods?.length || 1);
     const timeline = cfg.plate
       ? S.HomeServing.timeline(cfg.plate)
       : cfg.kind === 'water'

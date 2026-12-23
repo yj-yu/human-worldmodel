@@ -2207,6 +2207,77 @@ def test_boil_then_wait_then_serve_once_without_drinking_the_water_twice():
     """)
 
 
+def test_cooling_bowl_closes_energy_during_interruptions_waits_and_changes_of_room():
+    run("""
+    for (const k of ['home_player','home_archive'])require('./hwm_'+k);
+    const {HomeHob:K,HomeArchive:A}=HWMStudio;
+    const d=H.initial(),pan=place(d,'hob',K.cook(d)),base=H.wait(pan,12);
+    const all=place(base,'table',K.plate(base));
+    const origin=base.at,initial=K.bowl(all,origin,origin);
+    const eq=(a,b,tol=1e-8)=>assert(Math.abs(a-b)<tol,a+' vs '+b);
+    eq(initial.temp,K.state(base).temp);
+    eq(initial.remaining,550);
+    eq(initial.temp,64.51,.005);
+    // Independent one-second forward integration. Each removed portion
+    // leaves at the current food temperature. The room stays at 22 °C.
+    let temperature=initial.temp,removed=0;
+    const seconds=initial.duration*60;
+    for(let i=0;i<seconds;i++){
+      const heatLoss=(1.45+.48*base.air)*(temperature-base.temperature);
+      const capacity=initial.capacity-initial.foodCapacity*i/seconds;
+      removed+=temperature*initial.foodCapacity/seconds;
+      temperature-=heatLoss/capacity;
+      if((i+1)%60===0){
+        const b=K.bowl(all,origin,origin+(i+1)/60);
+        eq(b.temp,temperature,.032);
+        eq(b.mean,removed/(initial.foodCapacity*(i+1)/seconds),.032);
+      }
+    }
+    for (const stop of [1,5,12,24]) {
+      const cut=H.until(base,all.log.at(-1),stop);
+      const resume=day=>place(day,'table',H.resume(day,origin));
+      const immediate=resume(cut);
+      for(const key of ['temp','remaining','mean','exchanged','removed'])
+        eq(K.bowl(immediate,origin)[key],K.bowl(all,origin)[key]);
+      const room=H.climate(cut,28,65,.2);
+      const waited=H.wait(room,15);
+      eq(K.bowl(waited,origin).remaining,K.bowl(cut,origin).remaining);
+      eq(K.bowl(waited,origin).mean,K.bowl(cut,origin).mean);
+      const final=resume(waited);
+      const a=K.bowlHistory(final);
+      assert.equal(a.length,41);
+      for(const [i,b] of a.entries()){
+        const at=origin+i;
+        const s=K.bowl(final,origin,at);
+        for(const key of ['temp','remaining','mean','exchanged','removed'])eq(s[key],b[key]);
+        eq(initial.temp*initial.capacity,b.temp*b.capacity+b.exchanged+b.removed);
+        if(i>stop&&i<=stop+15)eq(b.remaining,a[stop].remaining);
+      }
+      const done=a.at(-1);
+      assert.equal(done.eaten,25);
+      assert.equal(done.remaining,0);
+      assert.equal(H.sinkLoad(final).count,1);
+      const dump=A.dump({day:final,player:HWMStudio.HomePlayer.initial(),lights:'auto'});
+      const restored=A.load(dump).day;
+      assert.deepEqual(K.bowlHistory(restored),a);
+      assert.deepEqual(K.bowlHistory(H.wait(final,4)),a);
+      assert.equal(K.onTable(H.wait(final,1),final.at+1),null);
+      const later=place(waited,'hob',K.cook(waited));
+      const other=place(later,'table',K.plate(later));
+      const older=K.bowl(other,origin);
+      const both=resume(other);
+      eq(older.remaining,K.bowl(cut,origin).remaining);
+      eq(K.bowl(other,later.at).initial,K.state(later).temp);
+      assert.equal(K.bowlHistory(both)[0].origin,origin);
+      assert.equal(K.onTable(both,both.at).origin,origin);
+      assert.equal(H.sinkLoad(both).count,2);
+    }
+    const simple=place(d,'table',{kind:'meal',...F.meal([F.entry('ramyeon')])});
+    assert.equal(K.onTable(simple,0),null);
+    assert.deepEqual(K.bowlHistory(simple),[]);
+    """)
+
+
 def test_pot_checkpoints_rederive_state_and_require_the_cooking_visit():
     run("""
     for(const k of ['home_player','home_archive'])require('./hwm_'+k);
@@ -2519,6 +2590,100 @@ def test_home_journey_resolves_after_real_walking_and_never_credits_the_full_box
             if(text.includes('창문'))assert(center(z,z.stops[0].action).scene.reach);
           }
         })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
+def test_home_noodles_rewind_mass_and_heat_and_keep_the_hand_clear_of_the_bowl():
+    run(
+        JOURNEY
+        + """
+        for(const name of ['home_noodles','home_kitchen','home_actor','home_avatar','home_sneaker',
+                         'home_pantry'])require('./hwm_'+name);
+        const S=HWMStudio,{HomeNoodles:N,HomeActor:Actor,HomeMesh:G,HomeHob:K}=S;
+        const cooked=place(d,'hob',K.cook(d)),base=H.wait(cooked,12);
+        const meal=place(base,'table',K.plate(base));
+        const make=day=>S.HomeClip.config(day,day.log.at(-1));
+        const all=make(meal);
+        const p=all.plate,tl=Food.timeline(p);
+        const close=(x,y,tol=1e-7)=>assert(Math.abs(x-y)<tol,x+' vs '+y);
+        assert.equal(p.portions,17);
+        close(tl.read(.5),.5);
+        close(N.dish(p,.5).thermal.temp,41.91,.01);
+        assert(N.mist(N.dish(p,0)).strength>N.mist(N.dish(p,.5)).strength);
+        assert.equal(N.mist(N.dish(p,1)).strength,0);
+        for(let i=0;i<25;i++){
+          const prefix=i===0?base:H.until(base,meal.log.at(-1),i);
+          const start=i===0?meal:place(prefix,'table',H.resume(prefix,base.at));
+          const resumed=make(start).plate;
+          close(N.dish(resumed,0).fill.left,1-i/25);
+          close(N.dish(resumed,0).thermal.temp,K.bowl(meal,base.at,base.at+i).temp);
+          for(const keep of new Set([1,Math.ceil((25-i)/2),25-i])){
+            const row=keep===25-i?start:H.until(prefix,start.log.at(-1),keep);
+            const plate=make(row).plate;
+            const clock=Food.timeline(plate);
+            let phase=0;
+            for(let j=0;j<plate.portions+1;j++)phase=clock.step(phase,1);
+            close(phase,clock.end);
+            for(let j=0;j<plate.portions+1;j++)phase=clock.step(phase,-1);
+            close(phase,0);
+            for(let sec=60*keep;sec>=0;sec-=3){
+              const elapsed=sec/(60*keep),u=clock.seek(elapsed);
+              close(clock.read(u),elapsed);
+              const serving=N.dish(plate,u);
+              const mass=Food.weight(plate,elapsed);
+              close(serving.fill.left*550,mass.rest);
+              close(serving.thermal.remaining,mass.rest);
+              close(serving.fill.v/N.level(1).v,serving.fill.left);
+              close(serving.thermal.temp,K.bowl(row,base.at,base.at+i+sec/60).temp);
+            }
+          }
+        }
+        let previous,frames=0;
+        for(let sample=0;sample<=p.portions*200;sample++){
+          const phase=sample/(p.portions*200);
+          const action={...all,phase},dish=S.HomeKitchen.describe(action);
+          const {lean,hips}=Actor.trunk({action},{},dish);
+          const pose=Actor.mealPose(dish,lean);
+          const arm=Math.hypot(...G.sub(pose.wrist,[.168,.45*Math.cos(lean),-.49*Math.sin(lean)]));
+          assert(arm>Math.abs(.28-.261)&&arm<.28+.261);
+          if(previous)assert(Math.hypot(...G.sub(pose.wrist,previous))<.011);
+          previous=pose.wrist;
+          const rods=[];
+          N.sticks({ball(){},rod(a,b,r,ink,mat,n,R){rods.push([a,b,r,R])}},dish);
+          function clear(v,radius){
+            if(v[1]<.042){
+              assert(v[1]>-.036+radius);
+              assert(Math.hypot(v[0],v[2])+radius<N.capacity(v[1]).r);
+            }
+          }
+          for(const anchor of [pose,N.pose(dish,1.251,N.firstLips)]){
+            for(const [a,b,r,R] of rods)for(let k=0;k<=6;k++){
+              const v=G.apply(a.map((x,i)=>x+(b[i]-x)*k/6),dish.axes);
+              clear(G.sub(v,anchor.bowl),r+(R-r)*k/6);
+            }
+            for(let j=0;j<9;j++){
+              const path=N.strand(dish,anchor,j);
+              if(!path.length)continue;
+              if(dish.state.part>0)assert(Math.hypot(...G.sub(path[0].p,anchor.mouth))<.007);
+              let length=0;
+              for(const [i,q] of path.entries()){
+                clear(G.sub(q.p,anchor.bowl),.00168);
+                if(i)length+=Math.hypot(...G.sub(q.p,path[i-1].p));
+                close(length,q.s);
+              }
+              assert(length<.26*(1-dish.state.part)+1e-7);
+            }
+          }
+          frames++;
+        }
+        assert.equal(frames,3401);
+        for(const phase of [0,.014,.5,.91,1])for(const plan of [true,false]){
+          const state={...player,...Actor.seat('table'),action:{...all,phase},plan};
+          const geometry=G.arrays(Actor.build(state));
+          assert(geometry.vertices.every(Number.isFinite));
+          assert(geometry.indices.length>6000);
+        }
     """
     )
 

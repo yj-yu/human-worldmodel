@@ -30,6 +30,7 @@
   // Portion counts never multiply the number of generated objects.
   function describe(action) {
     if (!action || !['meal', 'water', 'coffee'].includes(action.kind)) return null;
+    if (action.plate?.portions) return S.HomeNoodles.dish(action.plate, action.phase);
     if (action.plate?.bites) return S.HomeServing.dish(action.plate, action.phase, action.served);
     const list = action.foods,
       n = list?.length || S.HomeCup.cycles(action);
@@ -82,7 +83,7 @@
       group(0.056, 0, 0, 0, () => arc(0, 0, 0, 0.025, 0.036, 0.006, body, T.ceramic, -2.2, 2.2, 18), 0, pi / 2);
     S.HomeCup.liquid(m, d, liquid);
   }
-  function bowl(m, { id, phase }) {
+  function bowl(m, { id, phase, fill }) {
     const { lathe, ball, arc, post, group, rod } = m;
     const soup = id === 'ramyeon',
       plain = id === 'rice';
@@ -99,10 +100,14 @@
         [0.089, 0.014],
         [0.092, 0.039],
         [0.091, 0.042],
-        [0.086, 0.042],
-        [0.078, 0.012],
-        [0.055, -0.026],
-        [0, -0.036],
+        ...(fill
+          ? S.HomeNoodles.inside.slice().reverse()
+          : [
+              [0.086, 0.042],
+              [0.078, 0.012],
+              [0.055, -0.026],
+              [0, -0.036],
+            ]),
       ],
       soup ? 0x3f5e63 : 0xe6d7c2,
       T.ceramic,
@@ -111,6 +116,7 @@
     arc(0, 0.039, 0, 0.09, 0.09, 0.0023, plain ? 0x729098 : 0xbb7946, T.brass, 0, 2 * pi, 24);
     const h = 0.033 - 0.008 * phase;
     const white = 0xf4e9d4;
+    if (fill) return S.HomeNoodles.surface(m, fill, phase);
     if (soup) {
       post(0, h - 0.004, 0, 0.084, 0.004, 0xdb5019, T.water, 36);
       if (S.HomeHobRender) {
@@ -325,6 +331,7 @@
     }
   }
   function held(m, d) {
+    if (d.sticks) return S.HomeNoodles.sticks(m, d);
     if (d.frame) return S.HomeServing.held(m, d);
     if (d.drink) beverage(m, d);
     else if (d.spoon) {
@@ -340,7 +347,7 @@
   function setting(m, d) {
     if (!d?.spoon) return;
     // Seat and plate are in the same coordinates as HomeRoom.dining.
-    m.group(-2.51, 0.867, -0.748, 0, () => bowl(m, d));
+    m.group(...(d.sticks ? S.HomeNoodles.center : [-2.51, 0.867, -0.748]), 0, () => bowl(m, d));
   }
   // Point on the rim, utensil or exposed part of the food in its own local
   // frame. Use this to solve the wrist position at the top of each arc.

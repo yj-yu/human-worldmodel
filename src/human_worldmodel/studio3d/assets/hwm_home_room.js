@@ -460,7 +460,9 @@
           T.ceramic,
           28,
         );
+        const first = mesh.patches.length;
         for (const k of [1, 2]) B(-2.371 + k * 0.012, 0.805, z, 0.005, 0.006, 0.233, walnut);
+        if (z === -0.748) for (const p of mesh.patches.slice(first)) p.chopsticks = true;
       }
       cup(-2.142, 0.794, -1.045, 0x658485);
       vessel(-2.823, 0.794, -1.093, 0.067, 0.26, clay);

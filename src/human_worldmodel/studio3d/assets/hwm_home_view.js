@@ -244,12 +244,14 @@
     const cards = list.reverse().map(({ at, source, left }) => {
       const time = l.at(d.start, at);
       const { labels, amount, nutrients } = servingLabel(source, left, t);
+      const b = S.HomeHob?.bowl(d, at);
+      const info = nutrients + (b ? ' · ' + t('그릇 ', 'Bowl ') + b.temp.toFixed(1) + ' °C' : '');
       const title = t('이어서 먹기', 'Resume meal');
       return btn(
         'resume-' + at,
-        [title, time, labels, amount, nutrients].join(' · '),
+        [title, time, labels, amount, info].join(' · '),
         `<span><b><time>${time}</time> ${labels}</b><strong>${amount}</strong>
-        <small>${nutrients}</small><em>${icon('meal', 15)}${title} · ${left}${t('분', ' min')} ${icon('more', 13)}</em></span>`,
+        <small>${info}</small><em>${icon('meal', 15)}${title} · ${left}${t('분', ' min')} ${icon('more', 13)}</em></span>`,
         'hm-left-card',
         `data-minutes="${left}"`,
       );

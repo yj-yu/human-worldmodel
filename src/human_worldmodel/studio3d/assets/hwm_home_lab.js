@@ -499,9 +499,12 @@
         (plate.offset ? t('누적 섭취 ', 'Total eaten ') : t('먹은 양 ', 'Eaten ')) + g(grams);
       $('left').textContent = t('남은 양 ', 'Left ') + g(rest);
       $('macros').textContent =
-        t('탄수화물 ', 'Carbs ') + g(carbs) + (sugars === null ? '' : ' · ' + t('당류 ', 'Sugars ') + g(sugars));
-      $('bite').hidden = !plate.bites;
-      if (plate.bites) {
+        t('탄수화물 ', 'Carbs ') +
+        g(carbs) +
+        (sugars === null ? '' : ' · ' + t('당류 ', 'Sugars ') + g(sugars));
+      const canStep = !!(plate.bites || plate.portions);
+      $('bite').hidden = !canStep;
+      if (canStep) {
         $('bite-prev').disabled = fraction < 1e-9;
         $('bite-next').disabled = fraction > 1 - 1e-9;
       }
@@ -603,8 +606,16 @@
           if (config.plate) plateReadout(config.plate, fraction, paused);
           if (config.foods?.length) {
             const next = S.HomeKitchen.describe({ ...config, phase: phase ?? fraction });
-            const count = next.frame ? ' · ' + Number(next.frame.left.toFixed(2)) + t('개 남음', ' left') : '';
-            const label = (next.frame ? '' : location + ' · ') + t(...S.Foods.record(next.id).name) + count;
+            const count = next.frame
+              ? ' · ' + Number(next.frame.left.toFixed(2)) + t('개 남음', ' left')
+              : '';
+            const label = next.sticks
+              ? t('라면 ', 'Ramyeon ') +
+                (next.state.i + 1) +
+                ' / ' +
+                next.plate.portions +
+                (next.thermal?.remaining ? ' · ' + next.thermal.temp.toFixed(1) + ' °C' : '')
+              : (next.frame ? '' : location + ' · ') + t(...S.Foods.record(next.id).name) + count;
             if (label !== food) {
               food = label;
               $('going').textContent = label;

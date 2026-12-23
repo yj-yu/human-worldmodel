@@ -9,6 +9,7 @@ for (const module of [
   'home_mesh',
   'home_cup',
   'home_serving',
+  'home_noodles',
   'home_kitchen',
   'home_tray',
   'home_avatar',
@@ -175,6 +176,15 @@ for (const coarse of [false, true]) {
     P.hand(hand, d);
     P.held(object, d);
     check('lifting ' + t + ' coarse=' + coarse, hand.patches, object.patches, 1, d.lift === 1 && t < 0.45);
+  }
+  const ramen = P.plan(D.makeEvent('meal', 0, F.meal([F.entry('ramyeon')])));
+  for (const t of [0, 0.046, 0.075, 0.12, 0.46, 0.557, 0.587, 0.61]) {
+    const d = K.describe({ kind: 'meal', id: 'table', plate: ramen, phase: t / ramen.portions });
+    const hand = make(),
+      sticks = make();
+    avatar.foodGrip(hand, d);
+    K.held(sticks, d);
+    check('chopsticks at ' + t + ' coarse=' + coarse, hand.patches, sticks.patches);
   }
   const carried = make();
   tray.carry(carried, ['pie'], tray.pose(0.33, true), false, null, plate);

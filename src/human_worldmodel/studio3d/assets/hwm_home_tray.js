@@ -163,6 +163,12 @@
   }
   function waiting(m, { foods, plate }, shades) {
     if (plate.bites) return S.HomeServing.setDown(m, plate, shades);
+    if (plate.portions) {
+      const d = S.HomeNoodles.dish(plate, 0);
+      S.HomeKitchen.setting(m, d);
+      if (shades) shades.set([-2.51, 0.811, -0.748, 0.086], 0);
+      return;
+    }
     m.group(-2.498, 0.793, -1.081, 0, () => service(m, foods, 0, shades));
   }
   S.HomeTray = Object.freeze({ approach, pose, layout, carry, table, waiting });

@@ -263,11 +263,21 @@
       patches = S.HomeRoom.build();
     const rig = S.HomeFollow.create(patches);
     const spec = M.layout(patches, light.size, light.rate);
-    const geometry = M.arrays(patches, light.size),
+    // Assign light-map charts before separating the two loose sticks.
+    // Display either the pair on the mat or the one in the hand.
+    const cutlery = buffer(),
+      fixed = patches.filter((p) => !p.chopsticks);
+    cutlery.upload(
+      M.arrays(
+        patches.filter((p) => p.chopsticks),
+        light.size,
+      ),
+    );
+    const geometry = M.arrays(fixed, light.size),
       triangles = geometry.indices.length / 3;
     staticBatch.upload(geometry);
     // On hardware a single immutable batch is cheaper than a CPU copy.
-    const visibility = software ? S.HomeVisibility.create(patches, geometry) : null;
+    const visibility = software ? S.HomeVisibility.create(fixed, geometry) : null;
     let submitted = 0;
     texture(0, false);
     const random = M.create(66821).random;
@@ -715,6 +725,8 @@
         a?.food,
         a?.foods,
         a?.plate?.count,
+        a?.plate?.offset,
+        a?.plate?.portions,
         a?.served,
         scene.leftover?.key,
         scene.dishes?.map((p) => [p.at, p.food, p.left]),
@@ -861,6 +873,9 @@
         scene.action?.washingAt,
         S.HomeHobRender?.key(scene.pot),
         scene.action?.plate?.count,
+        scene.action?.plate?.offset,
+        scene.action?.plate?.portions,
+        scene.action?.plate?.heat?.start.temp,
         scene.trayPlate?.count,
         scene.tray,
         highlight,
@@ -877,6 +892,7 @@
         gl.uniformMatrix4fv(depthPass.u.uVP, false, view.vp);
         gl.colorMask(false, false, false, false);
         staticBatch.draw();
+        if (!scene.action?.plate?.portions) cutlery.draw();
         if (position != null) slider.draw();
         if (scene.action?.kind !== 'ergometer') restCranks.draw();
         actor.draw();
@@ -981,6 +997,7 @@
         let props;
         function draw(reuse = false) {
           staticBatch.draw(reuse && indices?.length ? undefined : indices);
+          if (!scene.action?.plate?.portions) cutlery.draw();
           if (position != null && !scene.cabinet && !plan) {
             const V = S.HomeVisibility;
             if (!V.outside(panelBounds, V.planes(lens.vp, frame))) slider.draw();
@@ -1043,7 +1060,11 @@
             : pot?.solid === undefined
               ? 0
               : 0.009 + ((pot.solid + pot.water) * 1e-6) / (Math.PI * S.HomeMap.hob.r ** 2);
-          gl.uniform4f(u.uSteam, strength, pot?.time || 0, +covered, height);
+          if (scene.action?.plate?.heat) {
+            const d = S.HomeKitchen.describe(scene.action);
+            const steam = S.HomeNoodles.mist(d);
+            gl.uniform4f(u.uSteam, steam.strength, steam.time, -1, d.fill.y);
+          } else gl.uniform4f(u.uSteam, strength, pot?.time || 0, +covered, height);
         }
         if (u.uRinse)
           gl.uniform1f(u.uRinse, scene.action?.kind === 'dishes' ? Math.min(1, scene.action.phase * 20) : 0);

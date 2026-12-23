@@ -11305,6 +11305,8 @@ def test_home_goals_replan_deadlines_and_compare_the_offline_run(staged_page):
     press("journey-stop-3")
     page.wait_for_selector('#hm-journey[data-stop="3"]')
     assert "275 / 550 g" in page.inner_text("#hm-journey-readout")
+    assert page.inner_text("#hm-journey-time") == "08:32:30"
+    assert "41.9 °C" in page.inner_text("#hm-journey-readout")
     press("journey-stop-5")
     page.wait_for_selector('#hm-journey[data-at="48"]')
     assert "151 mL" in page.inner_text("#hm-journey-readout")
@@ -11498,6 +11500,98 @@ def test_home_hob_cooks_cools_and_plates_one_bowl_offline(staged_page):
     assert rows[23]["plated_from_hob"] == "1"
     assert not rows[24]["hob_contents"]
     assert float(rows[-1]["hob_vapour_still_indoors_g"]) < float(rows[8]["hob_vapour_still_indoors_g"])
+    assert not errors and not requests
+
+
+def test_home_bowl_keeps_its_mass_and_temperature_when_reopened(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", requests.append)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def wait(at, plates):
+        page.wait_for_selector(
+            f'#hm-root[data-minute="{at}"][data-plates="{plates}"][data-busy=false]',
+            timeout=60000,
+        )
+
+    def say(text):
+        page.fill("#hm-input", text)
+        page.press("#hm-input", "Enter")
+        page.locator("#hm-manual").uncheck()
+        press("run")
+
+    def inspect(seconds, left, temperature):
+        page.wait_for_selector("#hm-root[data-paused=true]")
+        page.locator("#hm-seek").evaluate(
+            "(e,n)=>{e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}))}",
+            seconds,
+        )
+        assert page.get_attribute("#hm-serving", "data-left") == f"{left:.4f}"
+        assert f"{temperature} °C" in page.inner_text("#hm-going")
+
+    say("라면 끓이고 12분 쉬기")
+    wait(20, 0)
+    press("journal")
+    press("serve-hob")
+    page.check("#hm-manual")
+    press("run")
+    inspect(0, 550, 64.5)
+    press("bite-next")
+    assert page.get_attribute("#hm-serving", "data-left") == "517.6471"
+    press("bite-prev")
+    assert page.get_attribute("#hm-serving", "data-left") == "550.0000"
+    inspect(750, 275, 41.9)
+    inspect(300, 440, 54.9)
+    press("until")
+    wait(25, 1)
+    say("실내 28도, 풍속 0.2m/s, 15분 쉬기")
+    wait(40, 1)
+    press("journal")
+    card = page.locator(".hm-cooling")
+    card.locator("summary").click()
+    assert card.get_attribute("data-left") == "440"
+    assert card.get_attribute("data-elapsed") == "20"
+    assert "59.6 °C" in card.inner_text() and "49.0 kJ" in card.inner_text()
+    assert "41.7 °C" in page.inner_text("#hm-leftovers")
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    press("resume-20")
+    press("task-tour")
+    press("journey-stop-0")
+    page.wait_for_selector('#hm-journey[data-at="50"]')
+    assert "35.7 °C" in page.inner_text("#hm-journey-readout")
+    with page.expect_download() as dl:
+        press("journey-csv")
+    forecast = dl.value.path().read_bytes()
+    press("journey-back")
+    page.check("#hm-manual")
+    press("run")
+    inspect(0, 440, 41.7)
+    inspect(600, 220, 35.7)
+    page.press("#hm-seek", "End")
+    press("freeze")
+    wait(60, 0)
+    press("journal")
+    with page.expect_download() as actual:
+        press("save")
+    assert forecast == actual.value.path().read_bytes()
+    rows = list(csv.DictReader(io.StringIO(forecast.decode("utf-8-sig"))))
+    assert rows[25]["bowl_remaining_g"] == rows[40]["bowl_remaining_g"] == "440.0000"
+    assert rows[40]["bowl_origin_minute"] == rows[40]["continued_from_minute"] == "20"
+    assert rows[60]["bowl_remaining_g"] == "0.0000"
+    assert rows[60]["bowl_temperature_c"] == ""
+    assert rows[60]["bowl_mean_eaten_c"] == "40.5437"
     assert not errors and not requests
 
 

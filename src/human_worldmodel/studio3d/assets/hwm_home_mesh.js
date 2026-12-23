@@ -120,7 +120,7 @@
     }
     // Pose a prebuilt surface without tessellating its curved profiles again.
     // group() supplies an orthonormal frame. Positions and normals share it.
-    function instance(parts, prepared = false, distant = false) {
+    function instance(parts, prepared = false, distant = false, size = 1) {
       if (!prepared) {
         // The face in a moving, wide software view covers very few
         // pixels. Keep the seam endpoints at each cached resolution.
@@ -133,9 +133,9 @@
         const src = patch.points,
           points = new Float32Array(src.length);
         for (let i = 0; i < src.length; i += 6) {
-          const u = src[i],
-            v = src[i + 1],
-            w = src[i + 2],
+          const u = size * src[i],
+            v = size * src[i + 1],
+            w = size * src[i + 2],
             m = src[i + 3],
             n = src[i + 4],
             o = src[i + 5];

@@ -219,6 +219,32 @@ The pan properties, efficiency, coupling to air, fixed hold power and four-minut
 
 **Rendering and checks.** The first-person and cutaway characters share a two-link elbow solution. One transform places the fingertip, shaft and wet end of the spoon during stirring. The grip stays outside the pan. The steam shader integrates noise over the visible interval of the plume and stops at scene depth. Neither mesh height nor optical opacity measures actual vapour mass. `python -m pytest tests/test_home.py -k 'hob or boil_then or pot_check'` checks power, mass, cooling, venting, pose, reach, command interpretation and file validation. The matching offline page test checks numeric controls, partial commit, undo, a delayed serving and the CSV at 320 × 568.
 
+## Cooling a served bowl
+
+Try `cook ramen then rest for 12 minutes` in a new [home](https://yj-yu.github.io/human-worldmodel/#world/home). Serve the contents at the table from the journal. Start paused, apply only the first five minutes, then try `room temperature 28 °C, air speed 0.2 m/s, rest 15 minutes`. Check the remaining mass and temperature in the journal. Resume that plate. The [Korean walkthrough](../../docs/68-home.md#한입씩-먹으며-그릇-온도-보기) includes numerical checks.
+
+### What the temperature means
+
+`HomeHob.bowl(day, origin, at)` reconstructs a serving from its first table visit. A partial visit retains the original serving time, even across a change of room settings, another cooking visit or a save and restore. A meal obtained directly from the fridge has no modeled temperature. Transfer to a preheated bowl is instantaneous. We assume the same 410 J/K container heat capacity and open-pan loss coefficient as at the stove. The food is well mixed with a fixed water to solids ratio. We omit further evaporation, heating of the person, the cooling of an empty container and any food safety model. These parameters have not been calibrated to a physical bowl.
+
+For each interval of `dt` seconds with fixed ambient temperature `Ta` (°C) and air speed `v` (m/s), use `K = 1.45 + 0.48 v` W/K and `C = 410 + 4.184 water_g + 1.8 solids_g` J/K. Remaining food mass decreases linearly with time spent eating. At 550 g the heat capacity including the bowl is 2468.628 J/K. With `D = C0 − C1`, integrate `dT/dt = −K (T − Ta) / C(t)` as follows.
+
+```text
+I = dt ln(C0 / C1) / D             for D > 0
+I = dt / C0                         while waiting
+T1 = Ta + (T0 − Ta) exp(−K I)
+Qroom = (C0 (T0 − Ta) − C1 (T1 − Ta)) K / (K + D / dt)
+Qeaten = C0 T0 − C1 T1 − Qroom
+```
+
+`Qroom` is signed and can be negative. Divide cumulative `Qeaten` (J relative to 0°C) by cumulative removed heat capacity (J/K) to recover the mean temperature of the food already eaten, weighted by mass. The minute CSV for days with cooking adds `bowl_origin_minute`, `bowl_start_c`, `bowl_remaining_g`, `bowl_temperature_c` (blank once empty), `bowl_mean_eaten_c` and `bowl_heat_to_room_kj` for the latest table visit if it refers to a cooked bowl. The journal plots every minute from serving until completion or the current time, including intervening visits.
+
+### Eating motion
+
+`HomeServing` assigns a single-item table bowl up to 25 gestures, one for each 33 g or fraction remaining. A full bowl has 17. Each closes a pair of chopsticks, lifts clear of the rim and withdraws as the strand bundle shortens along its arc. The strand tips follow the grip and lips. The broth level comes from inverting the volume of the bowl's inner frusta using the remaining mass fraction. The steam is optical. The gestures represent the consumed share, including broth. The animation eases the transfer at the mouth while modeled ingestion remains continuous and the body ledger advances in whole minutes. A pause and resume uses the exact remaining fraction. The playback clock supports reverse seeks and per-gesture steps without appending body events.
+
+`tests/test_home.py` compares temperatures to a one-second numerical reference, checks energy accounting, and samples reach, strand and rim clearance through the meal. `node tests/home_grasp.cjs` checks finger contact against the rendered grip at both detail levels. `tests/test_pages_demo.py` verifies the interrupted serving and an identical forecast and committed minute CSV on a narrow offline screen.
+
 ## Washing dishes in the kitchen
 
 At the sink select **Wash dishes** or enter `wash the dishes for ten minutes`. A bare request for dishwashing books five minutes. The form starts with the outstanding work when there is any. One visit takes 1–30 whole minutes. The household controller can consider it after a completed table meal. Hand washing stays at the bathroom basin.

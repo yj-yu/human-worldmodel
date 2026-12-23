@@ -564,7 +564,8 @@
               preview.cfg.kind === 'wash' ||
               preview.cfg.id === 'sink' ||
               preview.cfg.id === 'hob' ||
-              preview.cfg.plate?.bites
+              preview.cfg.plate?.bites ||
+              preview.cfg.plate?.portions
                 ? 1
                 : w * w * (3 - 2 * w);
             scene.p = scene.p.map((x, i) => x + s * (pose.p[i] - x));
@@ -581,6 +582,11 @@
             if (scene.action.kind === 'dishes') {
               scene.pitch = h <= 620 ? -1.229 : -1.146;
               scene.zoom = zoom * (w / h > 1 ? 1.24 : 1.044);
+            }
+            if (scene.action.plate?.portions) {
+              const { reach } = S.HomeKitchen.describe(scene.action);
+              scene.pitch = (h <= 620 ? -0.96 : -0.83) + 0.19 * reach;
+              scene.zoom = zoom * (w / h > 1 ? 1.08 : 0.98);
             }
             if (scene.action.id === 'table' && scene.action.plate?.bites) {
               // Frame the entire plate above the seek controls, including

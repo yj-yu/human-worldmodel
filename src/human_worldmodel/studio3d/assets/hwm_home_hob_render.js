@@ -13,13 +13,13 @@
   const seconds = 10;
   function stamp(draw) {
     let parts;
-    return (m) => {
+    return (m, size = 1) => {
       if (!parts) {
         const tmp = G.create();
         draw(tmp);
         parts = tmp.patches;
       }
-      m.instance(parts);
+      m.instance(parts, false, false, size);
     };
   }
   const wrist = [0.045, -0.016, 0.076],
