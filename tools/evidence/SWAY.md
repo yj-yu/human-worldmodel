@@ -184,6 +184,8 @@ python -m pytest -q tests/test_sway_surface.py tests/test_home_renderer.py
 node tests/home_sway.cjs
 ```
 
+[Follow-up on predicting mean speed](SWAY_SPEED.md) asks whether a minute on a firm floor helps estimate speed when the eyes or support change.
+
 ## Reproduce
 
 With Python 3.12 and NumPy 2.5.5, from the repository root, choose an external cache with about 700 MB free. The full download transfers about 1.69 GB. Omit `--transfer` to fetch only training records, or use `--include-test` for the initial OR analysis.

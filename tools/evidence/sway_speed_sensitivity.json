@@ -1,0 +1,556 @@
+{
+  "CR": {
+    "people": 10,
+    "overall_gain": 0.02854172,
+    "mean_shift": 0.00087249,
+    "spread_cost": -0.0223292,
+    "matching_gain": 0.04999844,
+    "gain_after_mean": 0.02766924,
+    "after_mean_interval": [
+      -0.00473767,
+      0.0537246
+    ],
+    "correlation": 0.72609384,
+    "two_sided_permutation_p": 0.01965,
+    "repeat": {
+      "first": {
+        "people": 10,
+        "input_mean_mm_s": 6.519523,
+        "target_mean_mm_s": 7.703758,
+        "rms_log": {
+          "population": 0.234019,
+          "regression": 0.161935,
+          "ratio": 0.160824,
+          "persistence": 0.221734
+        },
+        "mae_mm_s": {
+          "population": 1.543925,
+          "regression": 1.034908,
+          "ratio": 1.022585,
+          "persistence": 1.502994
+        },
+        "delta_mse_log": {
+          "population": {
+            "mean": -0.02854172,
+            "improved": 7,
+            "ties": 0,
+            "median": -0.01417816,
+            "interval": [
+              -0.06364588,
+              0.00244539
+            ],
+            "leave_one_out_range": [
+              -0.0373442,
+              -0.01703839
+            ]
+          },
+          "ratio": {
+            "mean": 0.00035883,
+            "improved": 6,
+            "ties": 0,
+            "median": -0.00021462,
+            "interval": [
+              -0.00480836,
+              0.00555706
+            ],
+            "leave_one_out_range": [
+              -0.0016041,
+              0.00233535
+            ]
+          },
+          "persistence": {
+            "mean": -0.02294312,
+            "improved": 8,
+            "ties": 0,
+            "median": -0.02478336,
+            "interval": [
+              -0.04322897,
+              -0.00072853
+            ],
+            "leave_one_out_range": [
+              -0.0297264,
+              -0.01750472
+            ]
+          }
+        }
+      },
+      "second": {
+        "people": 10,
+        "input_mean_mm_s": 6.256232,
+        "target_mean_mm_s": 7.703758,
+        "rms_log": {
+          "population": 0.234019,
+          "regression": 0.108395,
+          "ratio": 0.103549,
+          "persistence": 0.215165
+        },
+        "mae_mm_s": {
+          "population": 1.543925,
+          "regression": 0.643569,
+          "ratio": 0.618214,
+          "persistence": 1.447526
+        },
+        "delta_mse_log": {
+          "population": {
+            "mean": -0.04301524,
+            "improved": 10,
+            "ties": 0,
+            "median": -0.02040146,
+            "interval": [
+              -0.07964199,
+              -0.01407527
+            ],
+            "leave_one_out_range": [
+              -0.04771736,
+              -0.02894704
+            ]
+          },
+          "ratio": {
+            "mean": 0.00102707,
+            "improved": 6,
+            "ties": 0,
+            "median": -0.00023339,
+            "interval": [
+              -0.00301451,
+              0.00591917
+            ],
+            "leave_one_out_range": [
+              -0.00098499,
+              0.00220604
+            ]
+          },
+          "persistence": {
+            "mean": -0.03454647,
+            "improved": 10,
+            "ties": 0,
+            "median": -0.03064278,
+            "interval": [
+              -0.04564474,
+              -0.02402654
+            ],
+            "leave_one_out_range": [
+              -0.03691415,
+              -0.03154186
+            ]
+          }
+        }
+      }
+    }
+  },
+  "OF": {
+    "people": 10,
+    "overall_gain": 0.02466032,
+    "mean_shift": 0.00122973,
+    "spread_cost": -0.030842,
+    "matching_gain": 0.0542726,
+    "gain_after_mean": 0.0234306,
+    "after_mean_interval": [
+      -0.00200324,
+      0.04830104
+    ],
+    "correlation": 0.63964639,
+    "two_sided_permutation_p": 0.047555,
+    "repeat": {
+      "first": {
+        "people": 10,
+        "input_mean_mm_s": 6.519523,
+        "target_mean_mm_s": 14.120037,
+        "rms_log": {
+          "population": 0.24648,
+          "regression": 0.189979,
+          "ratio": 0.190065,
+          "persistence": 0.780647
+        },
+        "mae_mm_s": {
+          "population": 2.7325,
+          "regression": 2.144637,
+          "ratio": 2.148502,
+          "persistence": 7.600514
+        },
+        "delta_mse_log": {
+          "population": {
+            "mean": -0.02466032,
+            "improved": 7,
+            "ties": 0,
+            "median": -0.01641737,
+            "interval": [
+              -0.05345666,
+              -0.00369507
+            ],
+            "leave_one_out_range": [
+              -0.02968267,
+              -0.01232924
+            ]
+          },
+          "ratio": {
+            "mean": -3.266e-05,
+            "improved": 5,
+            "ties": 0,
+            "median": -9.39e-06,
+            "interval": [
+              -0.00018609,
+              0.00012709
+            ],
+            "leave_one_out_range": [
+              -9.021e-05,
+              1.029e-05
+            ]
+          },
+          "persistence": {
+            "mean": -0.57331858,
+            "improved": 10,
+            "ties": 0,
+            "median": -0.51480198,
+            "interval": [
+              -0.75159397,
+              -0.42042038
+            ],
+            "leave_one_out_range": [
+              -0.60690202,
+              -0.50542637
+            ]
+          }
+        }
+      },
+      "second": {
+        "people": 10,
+        "input_mean_mm_s": 6.256232,
+        "target_mean_mm_s": 14.120037,
+        "rms_log": {
+          "population": 0.24648,
+          "regression": 0.196575,
+          "ratio": 0.196851,
+          "persistence": 0.825235
+        },
+        "mae_mm_s": {
+          "population": 2.7325,
+          "regression": 2.371282,
+          "ratio": 2.376745,
+          "persistence": 7.863805
+        },
+        "delta_mse_log": {
+          "population": {
+            "mean": -0.02211046,
+            "improved": 6,
+            "ties": 0,
+            "median": -0.01530324,
+            "interval": [
+              -0.06198117,
+              0.01065537
+            ],
+            "leave_one_out_range": [
+              -0.03213286,
+              -0.00582151
+            ]
+          },
+          "ratio": {
+            "mean": -0.00010852,
+            "improved": 7,
+            "ties": 0,
+            "median": -0.00012574,
+            "interval": [
+              -0.00030823,
+              8.721e-05
+            ],
+            "leave_one_out_range": [
+              -0.00017236,
+              -4.363e-05
+            ]
+          },
+          "persistence": {
+            "mean": -0.64237024,
+            "improved": 10,
+            "ties": 0,
+            "median": -0.66919003,
+            "interval": [
+              -0.80648915,
+              -0.48479731
+            ],
+            "leave_one_out_range": [
+              -0.67948362,
+              -0.58455641
+            ]
+          }
+        }
+      }
+    }
+  },
+  "CF": {
+    "people": 10,
+    "overall_gain": 0.03492095,
+    "mean_shift": 0.00205971,
+    "spread_cost": -0.02268649,
+    "matching_gain": 0.05554773,
+    "gain_after_mean": 0.03286124,
+    "after_mean_interval": [
+      0.00456762,
+      0.05593739
+    ],
+    "correlation": 0.65443789,
+    "two_sided_permutation_p": 0.040915,
+    "repeat": {
+      "first": {
+        "people": 10,
+        "input_mean_mm_s": 6.519523,
+        "target_mean_mm_s": 21.03149,
+        "rms_log": {
+          "population": 0.295041,
+          "regression": 0.228317,
+          "ratio": 0.22523,
+          "persistence": 1.166662
+        },
+        "mae_mm_s": {
+          "population": 4.847579,
+          "regression": 3.373101,
+          "ratio": 3.125383,
+          "persistence": 14.511967
+        },
+        "delta_mse_log": {
+          "population": {
+            "mean": -0.03492095,
+            "improved": 7,
+            "ties": 0,
+            "median": -0.03990655,
+            "interval": [
+              -0.06455374,
+              -0.00711207
+            ],
+            "leave_one_out_range": [
+              -0.04351665,
+              -0.02377436
+            ]
+          },
+          "ratio": {
+            "mean": 0.00139979,
+            "improved": 3,
+            "ties": 0,
+            "median": 0.00208476,
+            "interval": [
+              -0.00305174,
+              0.00512397
+            ],
+            "leave_one_out_range": [
+              0.00058801,
+              0.00312791
+            ]
+          },
+          "persistence": {
+            "mean": -1.30897138,
+            "improved": 10,
+            "ties": 0,
+            "median": -1.24428894,
+            "interval": [
+              -1.61382005,
+              -1.04243044
+            ],
+            "leave_one_out_range": [
+              -1.38870207,
+              -1.18789458
+            ]
+          }
+        }
+      },
+      "second": {
+        "people": 10,
+        "input_mean_mm_s": 6.256232,
+        "target_mean_mm_s": 21.03149,
+        "rms_log": {
+          "population": 0.295041,
+          "regression": 0.253636,
+          "ratio": 0.25864,
+          "persistence": 1.216407
+        },
+        "mae_mm_s": {
+          "population": 4.847579,
+          "regression": 4.077827,
+          "ratio": 4.146007,
+          "persistence": 14.775258
+        },
+        "delta_mse_log": {
+          "population": {
+            "mean": -0.02271822,
+            "improved": 5,
+            "ties": 0,
+            "median": -0.02173157,
+            "interval": [
+              -0.06283706,
+              0.01787076
+            ],
+            "leave_one_out_range": [
+              -0.03613434,
+              -0.00991658
+            ]
+          },
+          "ratio": {
+            "mean": -0.00256364,
+            "improved": 6,
+            "ties": 0,
+            "median": -0.00336307,
+            "interval": [
+              -0.00952622,
+              0.00335768
+            ],
+            "leave_one_out_range": [
+              -0.00387832,
+              0.00018324
+            ]
+          },
+          "persistence": {
+            "mean": -1.41531448,
+            "improved": 10,
+            "ties": 0,
+            "median": -1.35151247,
+            "interval": [
+              -1.72851031,
+              -1.11700707
+            ],
+            "leave_one_out_range": [
+              -1.49545673,
+              -1.30987709
+            ]
+          }
+        }
+      }
+    },
+    "holm_p": 0.040915
+  },
+  "Delft": {
+    "people": 13,
+    "overall_gain": 0.19861164,
+    "mean_shift": 0.12843881,
+    "spread_cost": -0.0761815,
+    "matching_gain": 0.14635433,
+    "gain_after_mean": 0.07017283,
+    "after_mean_interval": [
+      0.00784095,
+      0.12915688
+    ],
+    "correlation": 0.84797692,
+    "two_sided_permutation_p": 0.00022,
+    "repeat": {
+      "first": {
+        "people": 11,
+        "input_mean_mm_s": 8.975522,
+        "target_mean_mm_s": 11.198045,
+        "rms_log": {
+          "population": 0.512431,
+          "regression": 0.217284,
+          "ratio": 0.199674,
+          "persistence": 0.286162
+        },
+        "mae_mm_s": {
+          "population": 4.172964,
+          "regression": 1.636953,
+          "ratio": 1.378047,
+          "persistence": 2.222522
+        },
+        "delta_mse_log": {
+          "population": {
+            "mean": -0.21537373,
+            "improved": 8,
+            "ties": 0,
+            "median": -0.05197949,
+            "interval": [
+              -0.39333298,
+              -0.06428795
+            ],
+            "leave_one_out_range": [
+              -0.23963338,
+              -0.15549804
+            ]
+          },
+          "ratio": {
+            "mean": 0.00734253,
+            "improved": 5,
+            "ties": 0,
+            "median": 0.00041268,
+            "interval": [
+              -0.00226349,
+              0.02054442
+            ],
+            "leave_one_out_range": [
+              0.00176501,
+              0.00958765
+            ]
+          },
+          "persistence": {
+            "mean": -0.03467638,
+            "improved": 10,
+            "ties": 0,
+            "median": -0.01995133,
+            "interval": [
+              -0.06480755,
+              -0.01350921
+            ],
+            "leave_one_out_range": [
+              -0.03815036,
+              -0.021327
+            ]
+          }
+        }
+      },
+      "second": {
+        "people": 11,
+        "input_mean_mm_s": 11.27735,
+        "target_mean_mm_s": 11.198045,
+        "rms_log": {
+          "population": 0.512431,
+          "regression": 0.347356,
+          "ratio": 0.393019,
+          "persistence": 0.368513
+        },
+        "mae_mm_s": {
+          "population": 4.172964,
+          "regression": 3.092191,
+          "ratio": 3.462945,
+          "persistence": 3.182015
+        },
+        "delta_mse_log": {
+          "population": {
+            "mean": -0.14192981,
+            "improved": 7,
+            "ties": 0,
+            "median": -0.15355116,
+            "interval": [
+              -0.36278814,
+              0.08909897
+            ],
+            "leave_one_out_range": [
+              -0.22756463,
+              -0.06791762
+            ]
+          },
+          "ratio": {
+            "mean": -0.03380781,
+            "improved": 7,
+            "ties": 0,
+            "median": -0.00626008,
+            "interval": [
+              -0.08548713,
+              0.00789577
+            ],
+            "leave_one_out_range": [
+              -0.04182419,
+              -0.01316611
+            ]
+          },
+          "persistence": {
+            "mean": -0.01514542,
+            "improved": 7,
+            "ties": 0,
+            "median": -0.00272229,
+            "interval": [
+              -0.03908802,
+              0.00314149
+            ],
+            "leave_one_out_range": [
+              -0.01938042,
+              -0.00571709
+            ]
+          }
+        }
+      }
+    },
+    "holm_p": 0.00044
+  }
+}

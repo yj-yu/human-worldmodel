@@ -75,3 +75,39 @@ def test_fitted_predictions_and_stronger_comparators():
     assert z["delta_mse_log"]["population"]["mean"] == pytest.approx(
         np.mean((a * test + b - 1.4) ** 2) - (y.mean() - 1.4) ** 2
     )
+
+
+def test_reassignment_effect_equals_all_pairings_and_cancels_mean_shift():
+    from itertools import permutations
+
+    from tools.evidence import sway_speed_sensitivity as sensitivity
+
+    forecast = np.array([1.0, 2.0, 3.0, 5.0, 7.0])
+    y = np.array([-0.5, 3.2, 2.0, 4.6, 9.0])
+    result = sensitivity.decompose(-3.0, forecast, y)
+    matched = np.mean((forecast - y) ** 2)
+    shuffled = np.mean([(forecast - v) ** 2 for v in permutations(y)])
+    assert result["matching_gain"] == pytest.approx(shuffled - matched)
+    assert result["overall_gain"] == pytest.approx(np.mean((-3.0 - y) ** 2) - matched)
+    assert result["gain_after_mean"] == pytest.approx(
+        np.mean((forecast.mean() - y) ** 2) - matched
+    )
+    assert sensitivity.paired_gain(forecast - 7, y + 9) == pytest.approx(
+        result["gain_after_mean"]
+    )
+    assert sensitivity.holm_two(0.004, 0.008) == [0.008, 0.008]
+    assert sensitivity.holm_two(0.004, 0.5) == [0.008, 0.5]
+    assert sensitivity.holm_two(0.43, 0.06) == [0.43, 0.12]
+    assert sensitivity.assignment(forecast, y, 4000) == sensitivity.assignment(
+        forecast, -y, 4000
+    )
+
+
+def test_alternative_minute_is_a_distinct_trial_with_required_support():
+    from tools.evidence import sway_speed_sensitivity as sensitivity
+
+    many = trace(20, 0, 6000)
+    assert sensitivity.doubles({2: many}) is None
+    assert sensitivity.doubles(
+        {1: np.full_like(many, np.nan), 3: trace(12), 2: many}
+    ) == [20, 12]
