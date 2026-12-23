@@ -36,6 +36,59 @@ function mesh(target, shutter = 0, coarse = false, asleep = false, spin = 0) {
   m.part(4, () => m.group(1, 2, 3, spin, () => V.head(m, asleep, 0, shutter, target), spin / 5, spin / 4));
   return m.patches;
 }
+// The eyelid tapers into both corners. A bite can move the oral
+// fissure, but must leave each folded ear and the hairline in place.
+function localHead(coarse, distant, close = 0, jaw = null) {
+  const m = G.create(undefined, coarse);
+  m.part(4, () => V.head(m, false, 0, close, undefined, distant, jaw));
+  return m.patches;
+}
+function seam({ points, nx, ny }) {
+  for (let j = 0; j <= ny; j++) {
+    const a = 6 * j * (nx + 1);
+    for (let i = 0; i < 6; i++) near(points[a + i], points[a + i + 6 * nx], 1e-6);
+  }
+}
+const triangles = (parts) => parts.reduce((n, p) => n + 2 * p.nx * p.ny, 0);
+const ears = (parts) => parts.filter((p) => p.m === G.Mat.skin && p.region === 8);
+const hair = (parts) => parts.filter((p) => p.m === G.Mat.hair);
+const lips = (parts) => parts.find((p) => p.m === G.Mat.skin && p.region === 7);
+for (const coarse of [false, true]) {
+  const nearHead = localHead(coarse, false);
+  const wide = localHead(coarse, true);
+  assert(triangles(wide) < 0.24 * triangles(nearHead));
+  assert(wide.every((p) => !p.portrait));
+  assert(hair(nearHead).some((p) => p.region === 1));
+  assert(hair(wide).every((p) => p.region !== 1));
+  assert(hair(wide).some((p) => p.region === 2));
+  assert(hair(wide).some((p) => p.region === 3));
+  assert.deepEqual(offsets(wide), offsets(nearHead));
+  for (const [distant, parts] of [
+    [true, wide],
+    [false, nearHead],
+  ]) {
+    const bite = localHead(coarse, distant, 0, Jaw.cycle(0.4));
+    assert.equal(ears(parts).length, 2);
+    for (const e of ears(parts)) seam(e);
+    seam(hair(parts).find((p) => !p.region));
+    assert.deepEqual(ears(parts), ears(bite));
+    assert.deepEqual(hair(parts), hair(bite));
+    assert.notDeepEqual(lips(parts).points, lips(bite).points);
+    for (const blink of [0, 0.5, 1]) {
+      const head = localHead(coarse, distant, blink);
+      const layers = (region) => head.filter((p) => p.m === G.Mat.skin && p.region === region);
+      assert.equal(layers(9).length, blink === 1 ? 0 : 2);
+      for (const region of [4, 5]) {
+        assert.equal(layers(region).length, 2);
+        for (const { nx, ny, points } of layers(region)) {
+          const thickness = (i) => Math.abs(points[1 + 6 * i] - points[1 + 6 * (i + ny * (nx + 1))]);
+          assert(thickness(0) < 0.0004 && thickness(nx) < 0.0004);
+          assert(thickness(Math.round(nx / 2)) > 0.004);
+        }
+      }
+    }
+  }
+}
 const rig = F.create(R.build());
 const actions = [
   null,

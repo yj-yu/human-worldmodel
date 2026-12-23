@@ -66,8 +66,9 @@
     const mesh = parts.map((p) => {
       const x = p.nx,
         y = p.ny;
-      const nx = Math.min(x, Math.max(6, Math.round(x / 2)));
-      const ny = Math.min(y, Math.max(2, Math.round(y / 2)));
+      const step = p.sampleStep || 2;
+      const nx = Math.min(x, Math.max(6, Math.round(x / step)));
+      const ny = Math.min(y, Math.max(2, Math.round(y / step)));
       if (nx === x && ny === y) return p;
       const points = new Float32Array((nx + 1) * (ny + 1) * 6);
       let n = 0;
@@ -78,7 +79,7 @@
           for (let k = 0; k < 6; k++) points[n++] = p.points[a + k];
         }
       }
-      return { ...p, nx, ny, points };
+      return { ...p, nx, ny, points, sampleStep: 2 };
     });
     movingMeshes.set(parts, mesh);
     return mesh;

@@ -609,12 +609,12 @@
                   0,
                   0,
                   () => {
-                    group(0, -neck.base, 0, 0, () => S.HomeAvatar.neck(m));
+                    group(0, -neck.base, 0, 0, () => S.HomeAvatar.neck(m, !detail));
                   },
                   neck.roll,
                   neck.pitch,
                 );
-              } else S.HomeAvatar.neck(m);
+              } else S.HomeAvatar.neck(m, !detail);
               group(
                 ...(neck?.tip || [0, 0.684, -0.022]),
                 pull?.look ?? -turn * 0.83 - 0.19 * (chair?.relax || 0),
