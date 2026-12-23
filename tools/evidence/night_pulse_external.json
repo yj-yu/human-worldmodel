@@ -1,0 +1,1477 @@
+{
+  "first": {
+    "record_minutes": {
+      "min": 77.0,
+      "max": 390.0,
+      "available": 4822.0,
+      "capped": 4742.0
+    },
+    "coverage": {
+      "people": 16,
+      "eligible": 16,
+      "distinct_timestamps": 340603,
+      "repeated_pairs": 0,
+      "people_with_repeats": 0,
+      "conflicting_timestamps": 0,
+      "stage4": 181,
+      "anchor_bins": 160,
+      "pulse_bins": 9301,
+      "labeled_bins": 9273,
+      "paired_bins": 9250,
+      "paired_range": [
+        144,
+        710
+      ],
+      "bins_per_stage": [
+        2692,
+        1708,
+        3580,
+        654,
+        616
+      ]
+    },
+    "forecast": {
+      "paired_bins": 9250,
+      "people": 16,
+      "mae": {
+        "bpm": {
+          "clock": 5.77493217,
+          "sleep": 5.73718323,
+          "stage": 5.86167408,
+          "continuous": 5.78903405,
+          "ensemble": 5.82177039,
+          "anchor": 6.70367237,
+          "draw": 6.03168447
+        },
+        "differences": {
+          "stage_minus_clock": {
+            "mean": 0.08674192,
+            "interval": [
+              -0.1697029,
+              0.36725636
+            ],
+            "negative": 8,
+            "ties": 0
+          },
+          "ensemble_minus_clock": {
+            "mean": 0.04683822,
+            "interval": [
+              -0.01704812,
+              0.11572933
+            ],
+            "negative": 9,
+            "ties": 0
+          },
+          "stage_minus_sleep": {
+            "mean": 0.12449086,
+            "interval": [
+              -0.08462466,
+              0.37589826
+            ],
+            "negative": 8,
+            "ties": 0
+          },
+          "sleep_minus_clock": {
+            "mean": -0.03774894,
+            "interval": [
+              -0.12259896,
+              0.0366362
+            ],
+            "negative": 11,
+            "ties": 0
+          },
+          "continuous_minus_clock": {
+            "mean": 0.01410188,
+            "interval": [
+              -0.02228254,
+              0.0509154
+            ],
+            "negative": 7,
+            "ties": 0
+          },
+          "clock_minus_anchor": {
+            "mean": -0.9287402,
+            "interval": [
+              -2.24996556,
+              0.46708023
+            ],
+            "negative": 12,
+            "ties": 0
+          },
+          "draw_minus_ensemble": {
+            "mean": 0.20991408,
+            "interval": [
+              0.16139916,
+              0.25813921
+            ],
+            "negative": 0,
+            "ties": 0
+          }
+        }
+      },
+      "centered": {
+        "bpm": {
+          "clock": 4.49875541,
+          "sleep": 4.4687176,
+          "stage": 4.4758599,
+          "continuous": 4.49995171,
+          "ensemble": 4.51040789,
+          "anchor": 4.66977304,
+          "draw": 4.75903499
+        },
+        "differences": {
+          "stage_minus_clock": {
+            "mean": -0.02289551,
+            "interval": [
+              -0.19395018,
+              0.14210272
+            ],
+            "negative": 7,
+            "ties": 0
+          },
+          "ensemble_minus_clock": {
+            "mean": 0.01165248,
+            "interval": [
+              -0.00238864,
+              0.02503509
+            ],
+            "negative": 5,
+            "ties": 0
+          },
+          "stage_minus_sleep": {
+            "mean": 0.0071423,
+            "interval": [
+              -0.11957614,
+              0.1410923
+            ],
+            "negative": 9,
+            "ties": 0
+          },
+          "sleep_minus_clock": {
+            "mean": -0.03003781,
+            "interval": [
+              -0.1181422,
+              0.04801262
+            ],
+            "negative": 8,
+            "ties": 0
+          },
+          "continuous_minus_clock": {
+            "mean": 0.00119629,
+            "interval": [
+              -0.02550562,
+              0.03059882
+            ],
+            "negative": 10,
+            "ties": 0
+          },
+          "clock_minus_anchor": {
+            "mean": -0.17101763,
+            "interval": [
+              -0.25491127,
+              -0.08671937
+            ],
+            "negative": 12,
+            "ties": 0
+          },
+          "draw_minus_ensemble": {
+            "mean": 0.2486271,
+            "interval": [
+              0.21690798,
+              0.28094505
+            ],
+            "negative": 0,
+            "ties": 0
+          }
+        }
+      }
+    },
+    "contrast": {
+      "sleep": {
+        "people": 16,
+        "bpm": {
+          "mean": -3.05099801,
+          "interval": [
+            -4.37257051,
+            -1.59974261
+          ],
+          "negative": 14,
+          "ties": 0
+        },
+        "offset_mae": 2.3003214,
+        "zero_mae": 3.65249652,
+        "offset_minus_zero": {
+          "mean": -1.35217512,
+          "interval": [
+            -2.56790318,
+            -0.01704471
+          ],
+          "negative": 11,
+          "ties": 0
+        }
+      },
+      "N1": {
+        "people": 16,
+        "bpm": {
+          "mean": -3.0086723,
+          "interval": [
+            -4.30484239,
+            -1.65718015
+          ],
+          "negative": 14,
+          "ties": 0
+        },
+        "offset_mae": 2.31507506,
+        "zero_mae": 3.40318134,
+        "offset_minus_zero": {
+          "mean": -1.08810628,
+          "interval": [
+            -2.14576096,
+            0.05468199
+          ],
+          "negative": 10,
+          "ties": 0
+        }
+      },
+      "N2": {
+        "people": 16,
+        "bpm": {
+          "mean": -3.26817798,
+          "interval": [
+            -4.73563015,
+            -1.5997452
+          ],
+          "negative": 14,
+          "ties": 0
+        },
+        "offset_mae": 2.56866009,
+        "zero_mae": 4.1091881,
+        "offset_minus_zero": {
+          "mean": -1.54052802,
+          "interval": [
+            -3.1817533,
+            0.23606238
+          ],
+          "negative": 10,
+          "ties": 0
+        }
+      },
+      "N3_4": {
+        "people": 14,
+        "bpm": {
+          "mean": -1.18460692,
+          "interval": [
+            -2.98802382,
+            0.82963527
+          ],
+          "negative": 10,
+          "ties": 0
+        },
+        "offset_mae": 2.93055018,
+        "zero_mae": 3.32403183,
+        "offset_minus_zero": {
+          "mean": -0.39348165,
+          "interval": [
+            -1.61693175,
+            0.87430412
+          ],
+          "negative": 9,
+          "ties": 0
+        }
+      },
+      "REM": {
+        "people": 13,
+        "bpm": {
+          "mean": -0.80001096,
+          "interval": [
+            -3.18219493,
+            1.29824038
+          ],
+          "negative": 6,
+          "ties": 0
+        },
+        "offset_mae": 3.51742752,
+        "zero_mae": 3.435004,
+        "offset_minus_zero": {
+          "mean": 0.08242352,
+          "interval": [
+            -0.30296325,
+            0.44597942
+          ],
+          "negative": 6,
+          "ties": 0
+        }
+      }
+    },
+    "one_minute": {
+      "paired_bins": 9250,
+      "people": 16,
+      "mae": {
+        "bpm": {
+          "clock": 5.76660428,
+          "sleep": 5.74028514,
+          "stage": 5.89046874,
+          "continuous": 5.76794124,
+          "ensemble": 5.82517099,
+          "anchor": 6.41785681
+        },
+        "differences": {
+          "stage_minus_clock": {
+            "mean": 0.12386447,
+            "interval": [
+              -0.12920587,
+              0.4073931
+            ],
+            "negative": 7,
+            "ties": 0
+          },
+          "ensemble_minus_clock": {
+            "mean": 0.05856672,
+            "interval": [
+              -0.00934407,
+              0.13032844
+            ],
+            "negative": 6,
+            "ties": 0
+          },
+          "stage_minus_sleep": {
+            "mean": 0.15018361,
+            "interval": [
+              -0.06629678,
+              0.40874341
+            ],
+            "negative": 8,
+            "ties": 0
+          },
+          "sleep_minus_clock": {
+            "mean": -0.02631914,
+            "interval": [
+              -0.11278643,
+              0.04829992
+            ],
+            "negative": 9,
+            "ties": 0
+          },
+          "continuous_minus_clock": {
+            "mean": 0.00133696,
+            "interval": [
+              -0.03161268,
+              0.03605966
+            ],
+            "negative": 8,
+            "ties": 0
+          },
+          "clock_minus_anchor": {
+            "mean": -0.65125253,
+            "interval": [
+              -2.04724882,
+              0.85864077
+            ],
+            "negative": 11,
+            "ties": 0
+          }
+        }
+      },
+      "centered": {
+        "bpm": {
+          "clock": 4.49887407,
+          "sleep": 4.4689355,
+          "stage": 4.4760549,
+          "continuous": 4.50025056,
+          "ensemble": 4.5105323,
+          "anchor": 4.66977304
+        },
+        "differences": {
+          "stage_minus_clock": {
+            "mean": -0.02281917,
+            "interval": [
+              -0.19388235,
+              0.14212376
+            ],
+            "negative": 7,
+            "ties": 0
+          },
+          "ensemble_minus_clock": {
+            "mean": 0.01165822,
+            "interval": [
+              -0.00238077,
+              0.02505494
+            ],
+            "negative": 5,
+            "ties": 0
+          },
+          "stage_minus_sleep": {
+            "mean": 0.0071194,
+            "interval": [
+              -0.11967281,
+              0.14109471
+            ],
+            "negative": 9,
+            "ties": 0
+          },
+          "sleep_minus_clock": {
+            "mean": -0.02993857,
+            "interval": [
+              -0.11799646,
+              0.04810632
+            ],
+            "negative": 8,
+            "ties": 0
+          },
+          "continuous_minus_clock": {
+            "mean": 0.00137649,
+            "interval": [
+              -0.02522749,
+              0.03068776
+            ],
+            "negative": 10,
+            "ties": 0
+          },
+          "clock_minus_anchor": {
+            "mean": -0.17089897,
+            "interval": [
+              -0.25490313,
+              -0.08650799
+            ],
+            "negative": 12,
+            "ties": 0
+          }
+        }
+      }
+    },
+    "earlier": {
+      "paired_bins": 9237,
+      "people": 16,
+      "mae": {
+        "bpm": {
+          "clock": 5.76990698,
+          "sleep": 5.69694015,
+          "stage": 5.83248441,
+          "continuous": 5.78442417,
+          "ensemble": 5.81714604,
+          "anchor": 6.6898163
+        },
+        "differences": {
+          "stage_minus_clock": {
+            "mean": 0.06257743,
+            "interval": [
+              -0.19981476,
+              0.35021612
+            ],
+            "negative": 8,
+            "ties": 0
+          },
+          "ensemble_minus_clock": {
+            "mean": 0.04723906,
+            "interval": [
+              -0.01657024,
+              0.11629836
+            ],
+            "negative": 9,
+            "ties": 0
+          },
+          "stage_minus_sleep": {
+            "mean": 0.13554426,
+            "interval": [
+              -0.07425891,
+              0.38586547
+            ],
+            "negative": 7,
+            "ties": 0
+          },
+          "sleep_minus_clock": {
+            "mean": -0.07296683,
+            "interval": [
+              -0.1587811,
+              0.00704926
+            ],
+            "negative": 12,
+            "ties": 0
+          },
+          "continuous_minus_clock": {
+            "mean": 0.01451719,
+            "interval": [
+              -0.02201301,
+              0.05156963
+            ],
+            "negative": 7,
+            "ties": 0
+          },
+          "clock_minus_anchor": {
+            "mean": -0.91990932,
+            "interval": [
+              -2.23926094,
+              0.47139307
+            ],
+            "negative": 12,
+            "ties": 0
+          }
+        }
+      },
+      "centered": {
+        "bpm": {
+          "clock": 4.49198494,
+          "sleep": 4.42231107,
+          "stage": 4.44612658,
+          "continuous": 4.49363129,
+          "ensemble": 4.50378375,
+          "anchor": 4.66203949
+        },
+        "differences": {
+          "stage_minus_clock": {
+            "mean": -0.04585837,
+            "interval": [
+              -0.22234637,
+              0.12333617
+            ],
+            "negative": 8,
+            "ties": 0
+          },
+          "ensemble_minus_clock": {
+            "mean": 0.01179881,
+            "interval": [
+              -0.00239467,
+              0.02534013
+            ],
+            "negative": 5,
+            "ties": 0
+          },
+          "stage_minus_sleep": {
+            "mean": 0.02381551,
+            "interval": [
+              -0.1141664,
+              0.16604313
+            ],
+            "negative": 8,
+            "ties": 0
+          },
+          "sleep_minus_clock": {
+            "mean": -0.06967387,
+            "interval": [
+              -0.159734,
+              0.01295974
+            ],
+            "negative": 10,
+            "ties": 0
+          },
+          "continuous_minus_clock": {
+            "mean": 0.00164635,
+            "interval": [
+              -0.02508809,
+              0.03106644
+            ],
+            "negative": 10,
+            "ties": 0
+          },
+          "clock_minus_anchor": {
+            "mean": -0.17005455,
+            "interval": [
+              -0.25360262,
+              -0.0863631
+            ],
+            "negative": 12,
+            "ties": 0
+          }
+        }
+      }
+    },
+    "later": {
+      "paired_bins": 9248,
+      "people": 16,
+      "mae": {
+        "bpm": {
+          "clock": 5.7824169,
+          "sleep": 5.7422404,
+          "stage": 5.87092852,
+          "continuous": 5.79639768,
+          "ensemble": 5.82937034,
+          "anchor": 6.70407386
+        },
+        "differences": {
+          "stage_minus_clock": {
+            "mean": 0.08851163,
+            "interval": [
+              -0.16019711,
+              0.36618851
+            ],
+            "negative": 8,
+            "ties": 0
+          },
+          "ensemble_minus_clock": {
+            "mean": 0.04695344,
+            "interval": [
+              -0.01688377,
+              0.11593122
+            ],
+            "negative": 9,
+            "ties": 0
+          },
+          "stage_minus_sleep": {
+            "mean": 0.12868812,
+            "interval": [
+              -0.07930167,
+              0.37890307
+            ],
+            "negative": 7,
+            "ties": 0
+          },
+          "sleep_minus_clock": {
+            "mean": -0.04017649,
+            "interval": [
+              -0.12268859,
+              0.03274823
+            ],
+            "negative": 10,
+            "ties": 0
+          },
+          "continuous_minus_clock": {
+            "mean": 0.01398078,
+            "interval": [
+              -0.02266089,
+              0.05092379
+            ],
+            "negative": 7,
+            "ties": 0
+          },
+          "clock_minus_anchor": {
+            "mean": -0.92165696,
+            "interval": [
+              -2.24321598,
+              0.47144484
+            ],
+            "negative": 12,
+            "ties": 0
+          }
+        }
+      },
+      "centered": {
+        "bpm": {
+          "clock": 4.50418055,
+          "sleep": 4.47239787,
+          "stage": 4.4884847,
+          "continuous": 4.50522228,
+          "ensemble": 4.51565855,
+          "anchor": 4.67434427
+        },
+        "differences": {
+          "stage_minus_clock": {
+            "mean": -0.01569585,
+            "interval": [
+              -0.178301,
+              0.14276456
+            ],
+            "negative": 6,
+            "ties": 0
+          },
+          "ensemble_minus_clock": {
+            "mean": 0.01147799,
+            "interval": [
+              -0.00246617,
+              0.0248228
+            ],
+            "negative": 5,
+            "ties": 0
+          },
+          "stage_minus_sleep": {
+            "mean": 0.01608683,
+            "interval": [
+              -0.11385111,
+              0.15140054
+            ],
+            "negative": 9,
+            "ties": 0
+          },
+          "sleep_minus_clock": {
+            "mean": -0.03178268,
+            "interval": [
+              -0.11876839,
+              0.0451945
+            ],
+            "negative": 9,
+            "ties": 0
+          },
+          "continuous_minus_clock": {
+            "mean": 0.00104173,
+            "interval": [
+              -0.02606426,
+              0.0306419
+            ],
+            "negative": 10,
+            "ties": 0
+          },
+          "clock_minus_anchor": {
+            "mean": -0.17016372,
+            "interval": [
+              -0.25366911,
+              -0.08629101
+            ],
+            "negative": 12,
+            "ties": 0
+          }
+        }
+      }
+    },
+    "ten_bins": {
+      "sleep": {
+        "people": 15,
+        "bpm": {
+          "mean": -2.92162004,
+          "interval": [
+            -4.30875594,
+            -1.39956217
+          ],
+          "negative": 13,
+          "ties": 0
+        },
+        "offset_mae": 2.35258069,
+        "zero_mae": 3.56321846,
+        "offset_minus_zero": {
+          "mean": -1.21063777,
+          "interval": [
+            -2.4723538,
+            0.15810462
+          ],
+          "negative": 10,
+          "ties": 0
+        }
+      },
+      "N1": {
+        "people": 15,
+        "bpm": {
+          "mean": -2.76773016,
+          "interval": [
+            -4.11323546,
+            -1.4376045
+          ],
+          "negative": 13,
+          "ties": 0
+        },
+        "offset_mae": 2.22682916,
+        "zero_mae": 3.18853981,
+        "offset_minus_zero": {
+          "mean": -0.96171064,
+          "interval": [
+            -2.08545549,
+            0.20291417
+          ],
+          "negative": 9,
+          "ties": 0
+        }
+      },
+      "N2": {
+        "people": 15,
+        "bpm": {
+          "mean": -3.15398543,
+          "interval": [
+            -4.70212249,
+            -1.40582284
+          ],
+          "negative": 13,
+          "ties": 0
+        },
+        "offset_mae": 2.73407499,
+        "zero_mae": 4.0510629,
+        "offset_minus_zero": {
+          "mean": -1.31698791,
+          "interval": [
+            -3.0314211,
+            0.49052969
+          ],
+          "negative": 9,
+          "ties": 0
+        }
+      },
+      "N3_4": {
+        "people": 9,
+        "bpm": {
+          "mean": -1.70766365,
+          "interval": [
+            -3.53671429,
+            0.35728642
+          ],
+          "negative": 7,
+          "ties": 0
+        },
+        "offset_mae": 2.42185523,
+        "zero_mae": 3.14993132,
+        "offset_minus_zero": {
+          "mean": -0.72807609,
+          "interval": [
+            -2.15458593,
+            0.87025761
+          ],
+          "negative": 6,
+          "ties": 0
+        }
+      },
+      "REM": {
+        "people": 12,
+        "bpm": {
+          "mean": -1.16918915,
+          "interval": [
+            -3.58986195,
+            1.02064926
+          ],
+          "negative": 6,
+          "ties": 0
+        },
+        "offset_mae": 3.44239383,
+        "zero_mae": 3.41874373,
+        "offset_minus_zero": {
+          "mean": 0.0236501,
+          "interval": [
+            -0.39385223,
+            0.41750233
+          ],
+          "negative": 6,
+          "ties": 0
+        }
+      }
+    },
+    "display": {
+      "people": 16,
+      "mae": {
+        "bpm": {
+          "zero": 5.55839259,
+          "binary": 4.91980102,
+          "stage": 4.92610894
+        },
+        "differences": {
+          "stage_minus_zero": {
+            "mean": -0.63228365,
+            "interval": [
+              -1.13969995,
+              -0.12434159
+            ],
+            "negative": 11,
+            "ties": 0
+          },
+          "binary_minus_zero": {
+            "mean": -0.63859157,
+            "interval": [
+              -1.14015122,
+              -0.14207308
+            ],
+            "negative": 12,
+            "ties": 0
+          },
+          "stage_minus_binary": {
+            "mean": 0.00630792,
+            "interval": [
+              -0.07750575,
+              0.08989956
+            ],
+            "negative": 8,
+            "ties": 0
+          }
+        }
+      },
+      "centered": {
+        "bpm": {
+          "zero": 4.66977304,
+          "binary": 4.61665617,
+          "stage": 4.62843825
+        },
+        "differences": {
+          "stage_minus_zero": {
+            "mean": -0.04133479,
+            "interval": [
+              -0.2076454,
+              0.12867685
+            ],
+            "negative": 9,
+            "ties": 0
+          },
+          "binary_minus_zero": {
+            "mean": -0.05311687,
+            "interval": [
+              -0.19237667,
+              0.09158781
+            ],
+            "negative": 10,
+            "ties": 0
+          },
+          "stage_minus_binary": {
+            "mean": 0.01178208,
+            "interval": [
+              -0.06910752,
+              0.08444606
+            ],
+            "negative": 7,
+            "ties": 0
+          }
+        }
+      }
+    }
+  },
+  "last": {
+    "record_minutes": {
+      "min": 77.0,
+      "max": 390.0,
+      "available": 4837.0,
+      "capped": 4757.0
+    },
+    "coverage": {
+      "people": 16,
+      "eligible": 16,
+      "distinct_timestamps": 339434,
+      "repeated_pairs": 0,
+      "people_with_repeats": 0,
+      "conflicting_timestamps": 0,
+      "stage4": 113,
+      "anchor_bins": 160,
+      "pulse_bins": 9331,
+      "labeled_bins": 9309,
+      "paired_bins": 9286,
+      "paired_range": [
+        144,
+        710
+      ],
+      "bins_per_stage": [
+        2927,
+        1730,
+        3505,
+        544,
+        580
+      ]
+    },
+    "forecast": {
+      "paired_bins": 9286,
+      "people": 16,
+      "mae": {
+        "bpm": {
+          "clock": 6.17456677,
+          "sleep": 6.08716188,
+          "stage": 6.2022181,
+          "continuous": 6.17595567,
+          "ensemble": 6.23329334,
+          "anchor": 7.01461593
+        },
+        "differences": {
+          "stage_minus_clock": {
+            "mean": 0.02765133,
+            "interval": [
+              -0.23373866,
+              0.32615242
+            ],
+            "negative": 9,
+            "ties": 0
+          },
+          "ensemble_minus_clock": {
+            "mean": 0.05872658,
+            "interval": [
+              -0.00982921,
+              0.13312311
+            ],
+            "negative": 8,
+            "ties": 0
+          },
+          "stage_minus_sleep": {
+            "mean": 0.11505621,
+            "interval": [
+              -0.10423962,
+              0.38032157
+            ],
+            "negative": 9,
+            "ties": 0
+          },
+          "sleep_minus_clock": {
+            "mean": -0.08740488,
+            "interval": [
+              -0.18807616,
+              0.00836281
+            ],
+            "negative": 12,
+            "ties": 0
+          },
+          "continuous_minus_clock": {
+            "mean": 0.0013889,
+            "interval": [
+              -0.03292642,
+              0.03480565
+            ],
+            "negative": 8,
+            "ties": 0
+          },
+          "clock_minus_anchor": {
+            "mean": -0.84004916,
+            "interval": [
+              -2.21751021,
+              0.60500437
+            ],
+            "negative": 12,
+            "ties": 0
+          }
+        }
+      },
+      "centered": {
+        "bpm": {
+          "clock": 4.79326527,
+          "sleep": 4.70520369,
+          "stage": 4.63358162,
+          "continuous": 4.78803182,
+          "ensemble": 4.80448085,
+          "anchor": 4.96198184
+        },
+        "differences": {
+          "stage_minus_clock": {
+            "mean": -0.15968365,
+            "interval": [
+              -0.36523131,
+              0.04797028
+            ],
+            "negative": 9,
+            "ties": 0
+          },
+          "ensemble_minus_clock": {
+            "mean": 0.01121559,
+            "interval": [
+              -0.00690057,
+              0.02841035
+            ],
+            "negative": 5,
+            "ties": 0
+          },
+          "stage_minus_sleep": {
+            "mean": -0.07162207,
+            "interval": [
+              -0.19426015,
+              0.06410398
+            ],
+            "negative": 11,
+            "ties": 0
+          },
+          "sleep_minus_clock": {
+            "mean": -0.08806158,
+            "interval": [
+              -0.20612061,
+              0.01964112
+            ],
+            "negative": 9,
+            "ties": 0
+          },
+          "continuous_minus_clock": {
+            "mean": -0.00523345,
+            "interval": [
+              -0.02698733,
+              0.01860743
+            ],
+            "negative": 10,
+            "ties": 0
+          },
+          "clock_minus_anchor": {
+            "mean": -0.16871658,
+            "interval": [
+              -0.25371179,
+              -0.08444859
+            ],
+            "negative": 12,
+            "ties": 0
+          }
+        }
+      }
+    },
+    "contrast": {
+      "sleep": {
+        "people": 16,
+        "bpm": {
+          "mean": -3.46883817,
+          "interval": [
+            -5.21056004,
+            -1.75638338
+          ],
+          "negative": 14,
+          "ties": 0
+        },
+        "offset_mae": 2.71816157,
+        "zero_mae": 4.07033669,
+        "offset_minus_zero": {
+          "mean": -1.35217512,
+          "interval": [
+            -2.56790318,
+            -0.01704471
+          ],
+          "negative": 11,
+          "ties": 0
+        }
+      },
+      "N1": {
+        "people": 16,
+        "bpm": {
+          "mean": -3.21847349,
+          "interval": [
+            -4.46312659,
+            -1.88934535
+          ],
+          "negative": 14,
+          "ties": 0
+        },
+        "offset_mae": 2.24886457,
+        "zero_mae": 3.61298254,
+        "offset_minus_zero": {
+          "mean": -1.36411796,
+          "interval": [
+            -2.38994919,
+            -0.24107652
+          ],
+          "negative": 11,
+          "ties": 0
+        }
+      },
+      "N2": {
+        "people": 16,
+        "bpm": {
+          "mean": -3.7254392,
+          "interval": [
+            -5.64775145,
+            -1.78503988
+          ],
+          "negative": 14,
+          "ties": 0
+        },
+        "offset_mae": 3.02592131,
+        "zero_mae": 4.56644933,
+        "offset_minus_zero": {
+          "mean": -1.54052802,
+          "interval": [
+            -3.1817533,
+            0.23606238
+          ],
+          "negative": 10,
+          "ties": 0
+        }
+      },
+      "N3_4": {
+        "people": 12,
+        "bpm": {
+          "mean": -0.75366714,
+          "interval": [
+            -2.69867478,
+            1.37398961
+          ],
+          "negative": 8,
+          "ties": 0
+        },
+        "offset_mae": 3.03487849,
+        "zero_mae": 3.24966286,
+        "offset_minus_zero": {
+          "mean": -0.21478437,
+          "interval": [
+            -1.59195331,
+            1.1797033
+          ],
+          "negative": 7,
+          "ties": 0
+        }
+      },
+      "REM": {
+        "people": 13,
+        "bpm": {
+          "mean": -1.81180372,
+          "interval": [
+            -4.43738491,
+            0.54159351
+          ],
+          "negative": 7,
+          "ties": 0
+        },
+        "offset_mae": 3.84955386,
+        "zero_mae": 3.88831565,
+        "offset_minus_zero": {
+          "mean": -0.03876179,
+          "interval": [
+            -0.42414856,
+            0.34662498
+          ],
+          "negative": 7,
+          "ties": 0
+        }
+      }
+    }
+  },
+  "count": {
+    "record_minutes": {
+      "min": 77.0,
+      "max": 390.0,
+      "available": 4822.0,
+      "capped": 4742.0
+    },
+    "coverage": {
+      "people": 16,
+      "eligible": 16,
+      "distinct_timestamps": 340603,
+      "repeated_pairs": 0,
+      "people_with_repeats": 0,
+      "conflicting_timestamps": 0,
+      "stage4": 181,
+      "anchor_bins": 160,
+      "pulse_bins": 9301,
+      "labeled_bins": 9273,
+      "paired_bins": 9250,
+      "paired_range": [
+        144,
+        710
+      ],
+      "bins_per_stage": [
+        2692,
+        1708,
+        3580,
+        654,
+        616
+      ]
+    },
+    "forecast": {
+      "paired_bins": 9250,
+      "people": 16,
+      "mae": {
+        "bpm": {
+          "clock": 5.50034507,
+          "sleep": 5.46256981,
+          "stage": 5.60327147,
+          "continuous": 5.51034526,
+          "ensemble": 5.55741407,
+          "anchor": 6.18156164
+        },
+        "differences": {
+          "stage_minus_clock": {
+            "mean": 0.1029264,
+            "interval": [
+              -0.15016911,
+              0.3857255
+            ],
+            "negative": 7,
+            "ties": 0
+          },
+          "ensemble_minus_clock": {
+            "mean": 0.057069,
+            "interval": [
+              -0.00426576,
+              0.12070269
+            ],
+            "negative": 8,
+            "ties": 0
+          },
+          "stage_minus_sleep": {
+            "mean": 0.14070166,
+            "interval": [
+              -0.06810057,
+              0.3884999
+            ],
+            "negative": 6,
+            "ties": 0
+          },
+          "sleep_minus_clock": {
+            "mean": -0.03777526,
+            "interval": [
+              -0.12116247,
+              0.03579759
+            ],
+            "negative": 11,
+            "ties": 0
+          },
+          "continuous_minus_clock": {
+            "mean": 0.01000019,
+            "interval": [
+              -0.0243213,
+              0.04618253
+            ],
+            "negative": 7,
+            "ties": 0
+          },
+          "clock_minus_anchor": {
+            "mean": -0.68121657,
+            "interval": [
+              -1.96258589,
+              0.69178493
+            ],
+            "negative": 10,
+            "ties": 0
+          }
+        }
+      },
+      "centered": {
+        "bpm": {
+          "clock": 4.38959746,
+          "sleep": 4.35124498,
+          "stage": 4.30390546,
+          "continuous": 4.3902602,
+          "ensemble": 4.40010902,
+          "anchor": 4.55926194
+        },
+        "differences": {
+          "stage_minus_clock": {
+            "mean": -0.085692,
+            "interval": [
+              -0.25384112,
+              0.08143019
+            ],
+            "negative": 9,
+            "ties": 0
+          },
+          "ensemble_minus_clock": {
+            "mean": 0.01051156,
+            "interval": [
+              -0.0034738,
+              0.02379068
+            ],
+            "negative": 5,
+            "ties": 0
+          },
+          "stage_minus_sleep": {
+            "mean": -0.04733952,
+            "interval": [
+              -0.16711912,
+              0.08052142
+            ],
+            "negative": 11,
+            "ties": 0
+          },
+          "sleep_minus_clock": {
+            "mean": -0.03835248,
+            "interval": [
+              -0.12687808,
+              0.041744
+            ],
+            "negative": 8,
+            "ties": 0
+          },
+          "continuous_minus_clock": {
+            "mean": 0.00066273,
+            "interval": [
+              -0.02525654,
+              0.02777134
+            ],
+            "negative": 10,
+            "ties": 0
+          },
+          "clock_minus_anchor": {
+            "mean": -0.16966448,
+            "interval": [
+              -0.26601328,
+              -0.07746631
+            ],
+            "negative": 13,
+            "ties": 0
+          }
+        }
+      }
+    },
+    "contrast": {
+      "sleep": {
+        "people": 16,
+        "bpm": {
+          "mean": -3.31896298,
+          "interval": [
+            -4.63157758,
+            -1.92974243
+          ],
+          "negative": 14,
+          "ties": 0
+        },
+        "offset_mae": 2.2784417,
+        "zero_mae": 3.73853799,
+        "offset_minus_zero": {
+          "mean": -1.46009629,
+          "interval": [
+            -2.70900527,
+            -0.10399893
+          ],
+          "negative": 11,
+          "ties": 0
+        }
+      },
+      "N1": {
+        "people": 16,
+        "bpm": {
+          "mean": -3.17345873,
+          "interval": [
+            -4.33530467,
+            -1.93840294
+          ],
+          "negative": 14,
+          "ties": 0
+        },
+        "offset_mae": 2.10349132,
+        "zero_mae": 3.50531118,
+        "offset_minus_zero": {
+          "mean": -1.40181986,
+          "interval": [
+            -2.38711404,
+            -0.30275142
+          ],
+          "negative": 12,
+          "ties": 0
+        }
+      },
+      "N2": {
+        "people": 16,
+        "bpm": {
+          "mean": -3.61728963,
+          "interval": [
+            -5.09347904,
+            -2.02211502
+          ],
+          "negative": 14,
+          "ties": 0
+        },
+        "offset_mae": 2.51009968,
+        "zero_mae": 4.22252045,
+        "offset_minus_zero": {
+          "mean": -1.71242077,
+          "interval": [
+            -3.39923349,
+            0.11031559
+          ],
+          "negative": 11,
+          "ties": 0
+        }
+      },
+      "N3_4": {
+        "people": 14,
+        "bpm": {
+          "mean": -1.22909059,
+          "interval": [
+            -2.99757757,
+            0.72550189
+          ],
+          "negative": 10,
+          "ties": 0
+        },
+        "offset_mae": 2.91501938,
+        "zero_mae": 3.31902932,
+        "offset_minus_zero": {
+          "mean": -0.40400995,
+          "interval": [
+            -1.65163193,
+            0.85943992
+          ],
+          "negative": 8,
+          "ties": 0
+        }
+      },
+      "REM": {
+        "people": 13,
+        "bpm": {
+          "mean": -0.73985634,
+          "interval": [
+            -3.02921408,
+            1.36166706
+          ],
+          "negative": 6,
+          "ties": 0
+        },
+        "offset_mae": 3.5148308,
+        "zero_mae": 3.45423815,
+        "offset_minus_zero": {
+          "mean": 0.06059265,
+          "interval": [
+            -0.30296325,
+            0.42414856
+          ],
+          "negative": 6,
+          "ties": 0
+        }
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 432건 · 논문 332건 · 데이터셋 67건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
+전체 436건 · 논문 334건 · 데이터셋 69건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -357,6 +357,9 @@
 | 2023 · 배경 | Fabregat-Sanjuan · [Comparison of electrode position marking procedures on the cranial surface.](https://doi.org/10.1002/brb3.3187) · Brain Behav · [PMID 37534627](https://pubmed.ncbi.nlm.nih.gov/37534627/) · [PMC10570493](https://pmc.ncbi.nlm.nih.gov/articles/PMC10570493/) · `10.1002/brb3.3187` | 뇌파 전극 위치를 정하는 표면 표지와 오차를 설명합니다. |
 | 2022 · 배경 | Scrivener · [Variability of EEG electrode positions and their underlying brain regions: visualizing gel artifacts from a simultaneous EEG-fMRI dataset.](https://doi.org/10.1002/brb3.2476) · Brain Behav · [PMID 35040596](https://pubmed.ncbi.nlm.nih.gov/35040596/) · [PMC8865144](https://pmc.ncbi.nlm.nih.gov/articles/PMC8865144/) · `10.1002/brb3.2476` | 머리 표면 전극의 위치가 사람마다 다를 수 있습니다. |
 | 2022 · 계산 근거 | Borbély · [The two-process model of sleep regulation: Beginnings and outlook.](https://doi.org/10.1111/jsr.13598) · J Sleep Res · [PMID 35502706](https://pubmed.ncbi.nlm.nih.gov/35502706/) · [PMC9540767](https://pmc.ncbi.nlm.nih.gov/articles/PMC9540767/) · `10.1111/jsr.13598` | 두 과정 모형 중 수면의 항상성 압력만 시간에 따라 나타냅니다. |
+| 2021 · 배경 | Shirota · [Discrepancies in the Time Course of Sleep Stage Dynamics, Electroencephalographic Activity and Heart Rate Variability Over Sleep Cycles in the Adaptation Night in Healthy Young Adults.](https://doi.org/10.3389/fphys.2021.623401) · Front Physiol · [PMID 33867997](https://pubmed.ncbi.nlm.nih.gov/33867997/) · [PMC8044772](https://pmc.ncbi.nlm.nih.gov/articles/PMC8044772/) · `10.3389/fphys.2021.623401` | 젊은 성인의 검사 첫날과 다음 날 수면을 비교했다. 첫날 자료를 일상 수면에 적용할 때의 한계와 관련이 있다. |
+| 2019 · 계수 설정 | Walch · [Motion and heart rate from a wrist-worn wearable and labeled sleep from polysomnography](https://doi.org/10.13026/hmhs-py35) · physionet.org · `10.13026/hmhs-py35` | 미시간대의 손목 맥박과 수면다원검사 자료를 사용했다. 21명으로 학습한 뒤 다른 10명에서 확인했다. |
+| 2019 · 배경 | Walch · [Sleep stage prediction with raw acceleration and photoplethysmography heart rate data derived from a consumer wearable device.](https://doi.org/10.1093/sleep/zsz180) · Sleep · [PMID 31579900](https://pubmed.ncbi.nlm.nih.gov/31579900/) · [PMC6930135](https://pmc.ncbi.nlm.nih.gov/articles/PMC6930135/) · `10.1093/sleep/zsz180` | 연구진의 대상자 선정과 손목 센서 기록 방법을 확인했다. 논문은 수면 단계를 분류한다. |
 | 2018 · 원자료 | Kemp · [The Sleep-EDF Database &#91;Expanded&#93;](https://doi.org/10.13026/c2x676) · physionet.org · `10.13026/c2x676` | Sleep-EDF Expanded의 수면 기록 153개에서 느린 뇌파를 계산했습니다. |
 | 2018 · 배경 | Kishi · [Markov modeling of sleep stage transitions and ultradian REM sleep rhythm.](https://doi.org/10.1088/1361-6579/aad900) · Physiol Meas · [PMID 30089099](https://pubmed.ncbi.nlm.nih.gov/30089099/) · `10.1088/1361-6579/aad900` | 수면 단계 전환과 유지 시간을 모의한 선행 연구다. REM 주기에 대한 초록을 참고했다. |
 | 2015 · 배경 | Rao · [Subchronic sleep restriction causes tissue-specific insulin resistance.](https://doi.org/10.1210/jc.2014-3911) · J Clin Endocrinol Metab · [PMID 25658017](https://pubmed.ncbi.nlm.nih.gov/25658017/) · [PMC4399283](https://pmc.ncbi.nlm.nih.gov/articles/PMC4399283/) · `10.1210/jc.2014-3911` | 여러 밤의 수면 제한과 인슐린 민감도에 관한 연구입니다. |
@@ -366,6 +369,7 @@
 | 2004 · 배경 | Ohayon · [Meta-analysis of quantitative sleep parameters from childhood to old age in healthy individuals: developing normative sleep values across the human lifespan.](https://doi.org/10.1093/sleep/27.7.1255) · Sleep · [PMID 15586779](https://pubmed.ncbi.nlm.nih.gov/15586779/) · `10.1093/sleep/27.7.1255` | 연령과 수면 지표의 연관성을 다룬 메타분석이다. 나이 정보 재배정 실험의 배경이며 개인의 경과를 예측하지 않는다. |
 | 2000 · 배경 | Karlsson · [A pharmacodynamic Markov mixed-effects model for the effect of temazepam on sleep.](https://doi.org/10.1067/mcp.2000.108669) · Clin Pharmacol Ther · [PMID 10976549](https://pubmed.ncbi.nlm.nih.gov/10976549/) · `10.1067/mcp.2000.108669` | 밤의 시각과 직전 전환 이후 시간이 단계 전환에 미치는 영향을 모형에 넣은 선행 연구다. 약물 계수는 쓰지 않았다. |
 | 2000 · 원자료 | Kemp · [Analysis of a sleep-dependent neuronal feedback loop: the slow-wave microcontinuity of the EEG.](https://doi.org/10.1109/10.867928) · IEEE Trans Biomed Eng · [PMID 11008419](https://pubmed.ncbi.nlm.nih.gov/11008419/) · `10.1109/10.867928` | Sleep-EDF 수면 기록과 뇌파 분석의 원 연구입니다. |
+| 1999 · 결과 비교 | Moody · [MIT-BIH Polysomnographic Database](https://doi.org/10.13026/c23k5s) · PhysioNet · `10.13026/c23k5s` | 보스턴 수면검사실 16명의 심전도 박동 시각과 수면 단계를 사용해 고정한 맥박 모형을 외부 평가했다. |
 
 ### 걷기와 산소 · Walking & oxygen
 

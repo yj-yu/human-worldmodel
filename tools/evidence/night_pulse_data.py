@@ -25,12 +25,12 @@ EPOCHS = 720
 ANCHOR = 10
 
 
-def fetch_file(directory, key, digest, fetch):
+def fetch_file(directory, key, digest, fetch, *, source=SOURCE):
     path = directory / key
     if not path.is_file() and fetch:
         if path.resolve().is_relative_to(HERE.parents[1]):
             raise ValueError("Store source files outside the repository")
-        with urllib.request.urlopen(SOURCE + key, timeout=60) as response:
+        with urllib.request.urlopen(source + key, timeout=60) as response:
             raw = response.read()
         if hashlib.sha256(raw).hexdigest() != digest:
             raise ValueError("Source version changed")
