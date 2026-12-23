@@ -125,6 +125,19 @@ def volumes(directory):
 
 def motility(directory):
     doc = ET.fromstring(verify(directory / "oa13195351.xml", MOTION))
+    protocol = " ".join("".join(doc.itertext()).split())
+    # The paper's two endpoint means are labelled by the END of each
+    # 180-second cine acquisition relative to the capsule, not the meal.
+    if not all(
+        text in protocol
+        for text in (
+            "within 15 min at t = − 30 min",
+            "240 mL water in an upright position at t = 0 min",
+            "at t = 4, 22, 42, 62, 82 min",
+            "FLASH2 data were acquired for 180 s",
+        )
+    ):
+        raise ValueError("Unknown gastric motility clock")
     results = next(
         node
         for node in doc.findall(".//body/sec")

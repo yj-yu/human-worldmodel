@@ -910,9 +910,9 @@ The drink model is restricted to an explicitly selected liquid. The default mixe
 
 We locate diagonal mean crosses in the 1600 × 674 resolution of Fig. 2 by maximizing contrast along all four arms relative to a 3-pixel vertical offset. A pixel spans about 2.45 mL. The three immediate points must match Table 3 within 3 mL. Use linear interpolation for a visual time cursor. The authors stopped scanning after participants reached their emptying endpoint. Later points may overrepresent slow emptying. No effective sample size at each plotted time is assumed. We omit 8 h, where the plot lacks the third meal. Crossing the mean curve is different from averaging the individual crossing times.
 
-[Neubauer et al. 2026](https://doi.org/10.1016/j.ijpx.2026.100557), CC BY 4.0. A separate crossover study of 12 healthy adults compared a light egg-white sandwich with a liquid meal. The text around Figs. 5–7 gives means and SDs at 7 and 85 minutes. Relative occlusion uses **slice 1**, each area's reduction from the median of the largest 10% of areas, clipped to zero, then averaged over time. We use the reported mean reductions rather than assuming the reported values are maximal closure.
+[Neubauer et al. 2026](https://doi.org/10.1016/j.ijpx.2026.100557), CC BY 4.0. A separate crossover study of 12 healthy adults compared a light egg-white sandwich with a liquid meal. [The protocol and Fig. 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC13195351/#f0005) put the start of the meal at −30 min and the capsule with 240 mL water at zero. Dynamic supine imaging began at 4, 22, 42, 62 and 82 min and lasted 180 seconds per sequence. The 7 and 85 min labels in Figs. 5–7 are the ends of the first and last acquisitions. Equation 1 computes an apparent speed from frequency and a participant-specific propagation distance. Relative occlusion uses **slice 1**, each area's reduction from the median of the largest 10% of areas, clipped to zero, then averaged over time. The peaks of the displayed waves can exceed those time averages.
 
-| Arm and minute | Cycles/min | Speed mm/s | Mean occlusion % |
+| Arm and end minute after capsule | Cycles/min | Apparent speed mm/s | Mean occlusion % |
 |---|---:|---:|---:|
 | Solid, 7 | 3.12 ± 0.27 | 2.01 ± 0.32 | 23.2 ± 12.9 |
 | Solid, 85 | 3.05 ± 0.21 | 2.00 ± 0.26 | 51.0 ± 19.5 |

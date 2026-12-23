@@ -2921,6 +2921,8 @@ def test_digestive_lab_clock_motion_volume_and_drink_replay_offline(staged_page)
     assert page.inner_text("#w-events") == before
     page.keyboard.press("d")
     gastric("tab-motion")
+    assert "240 mL" in page.inner_text("#gm-panel")
+    assert "82~85" in page.inner_text("#gm-panel").replace("–", "~")
     gastric("state-1")
     gastric("when-1")
     assert "57.8" in page.inner_text("#gm-panel .gm-stats")

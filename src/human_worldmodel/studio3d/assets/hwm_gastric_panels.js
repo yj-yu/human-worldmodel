@@ -240,23 +240,23 @@
         study = M.motion[i];
       return `${row(t('위 전정부 수축', 'Antral contractions'), 'Cine MRI · n = 12')}
       ${chips('state', [t('고형식', 'Solid'), t('액상식', 'Liquid')], Math.floor(i / 2))}
-      ${chips('when', [t('식후 7분', '7 min after meal'), t('식후 85분', '85 min after meal')], i % 2)}
+      ${chips('when', [t('캡슐 후 4~7분', '4–7 min after capsule'), t('캡슐 후 82~85분', '82–85 min after capsule')], i % 2)}
       ${stats([
         [t('빈도', 'Frequency'), fixed(study.cpm[0], 2), '± ' + fixed(study.cpm[1], 2) + ' /min'],
-        [t('전파 속도', 'Speed'), fixed(study.speed[0], 2), '± ' + fixed(study.speed[1], 2) + ' mm/s'],
+        [t('겉보기 속도', 'Apparent speed'), fixed(study.speed[0], 2), '± ' + fixed(study.speed[1], 2) + ' mm/s'],
         [t('평균 폐쇄율', 'Mean narrowing'), fixed(study.occlusion[0]), '± ' + fixed(study.occlusion[1]) + ' %'],
       ])}
       <div class="gm-slice"><canvas id="gm-slice" aria-label="${t('현재 위 전정부의 모의 단면', 'Illustrative antrum section')}"></canvas><div><small>${t('모의 단면적', 'Model area')}</small><b id="gm-area"></b><small>${t('이완 윤곽 대비', 'vs relaxed contour')}</small><b id="gm-ratio"></b></div></div>
       <p>${t('초록 선의 단면입니다. 점선은 이완했을 때의 모형 윤곽입니다. 단면의 모양과 순간 면적은 가상입니다.', 'Section at the green line. The dashed contour is the relaxed reference. Shape and instantaneous area are simulated.')}</p>
       ${type(t('보고된 평균과 표준편차', 'Reported mean ± SD'))}
       ${table(
-        [t('식사', 'Meal'), '/min', 'mm/s', '%'],
+        [t('식사 · 구간 끝(분)', 'Meal · End (min)'), '/min', 'mm/s', '%'],
         M.motion.map((r) => [
           (r.arm ? t('액상', 'Liquid') : t('고형', 'Solid')) + ' ' + r.minute,
           ...['cpm', 'speed', 'occlusion'].map((k) => r[k].join('±')),
         ]),
       )}
-      <p>${t('건강한 성인 12명이 흰자 샌드위치와 같은 열량의 액상식을 각각 먹었습니다. 연구의 폐쇄율은 첫 번째 촬영 단면에서 넓은 면적 상위 10%의 중앙값을 기준으로 매 순간 줄어든 비율을 평균한 값입니다. 이 연구와 위 부피 연구는 참가자와 식사가 다릅니다.', 'Twelve healthy adults took an egg-white sandwich and an equal-energy liquid meal. Mean narrowing in slice 1 used the median of the largest 10% of measured areas as reference, then averaged reductions over time. The volume study used other participants and meals.')}</p>
+      <p>${t('성인 12명이 두 번에 걸쳐 같은 열량의 흰자 샌드위치와 액상식을 각각 먹었습니다. 식사 시작은 −30분, 캡슐과 물 240 mL를 삼킨 시점은 0분입니다. 누워서 3분씩 촬영했고 보고된 속도는 빈도와 거리로 계산했습니다. 연구의 폐쇄율은 첫 번째 촬영 단면에서 넓은 면적 상위 10%의 중앙값을 기준으로 매 순간 줄어든 비율을 평균한 값입니다. 이 연구와 위 부피 연구는 참가자와 식사가 다릅니다.', 'Twelve healthy adults started an egg-white sandwich or an equal-energy liquid meal at −30 min. At 0 min they swallowed a capsule with 240 mL water. Each supine scan lasted 3 min. Apparent speed was computed from frequency and distance. Mean narrowing in slice 1 used the median of the largest 10% of measured areas as reference, then averaged reductions over time. The volume study used other participants and meals.')}</p>
       <small>Neubauer et al. 2026 · Figs. 5–7 · 10.1016/j.ijpx.2026.100557 · CC BY 4.0</small>`;
     }
     const group = () => (x.drink < 3 ? R[x.drinkGroup ? 'second' : 'first'] : R.oral[x.drink - 3]);

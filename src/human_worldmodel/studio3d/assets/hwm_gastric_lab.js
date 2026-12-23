@@ -52,7 +52,7 @@
      <div id="gm-panel"></div>
      <details class="gm-source"><summary>${t('3D 모형은 어떻게 만들었나요?', 'About the 3D model')}</summary>
       <p>${t('BodyParts3D 4.0의 위·식도·십이지장 표면을 부드럽게 나누고 위벽을 덧그렸습니다. 외벽에서 위동맥을 켜면 좌우 위동맥의 일부가 보입니다. 잘린 혈관 끝은 분기 전체를 보여주지 않습니다. 주름·잔혈관과 벽 두께는 표현을 위한 가정입니다.', 'Smoothed stomach, esophagus and duodenum from BodyParts3D 4.0. Outer view optionally shows segments of the left and right gastric arteries with truncated ends. Folds, fine vessels and wall thickness are illustrative.')}</p>
-      <p>${t('MRI 평균 부피는 900 mL의 가상 위 안에 평평한 경계면을 두어 나타냅니다. 절개와 외벽에서는 경계 아래에 색을 입힙니다. 실제 음식물의 위치와 형태는 이와 다릅니다. 위가 좁아진 만큼 위쪽을 넓혀 부피를 보존합니다. 수축 파형은 별도 실험의 식후 7분 고형식 조건을 사용합니다. 위 수축 탭에서 다른 조건을 선택할 수 있습니다.', 'The MRI view holds the equivalent group volume below a flat plane in a 900 mL reference stomach. The wall views tint that region. Position and shape are illustrative. Fundus dilation balances the contraction. Timing defaults to the solid meal at minute 7 from a separate experiment. Choose another timing under Contractions.')}</p>
+      <p>${t('MRI 평균 부피는 900 mL의 가상 위 안에 평평한 경계면을 두어 나타냅니다. 절개와 외벽에서는 경계 아래에 색을 입힙니다. 실제 음식물의 위치와 형태는 이와 다릅니다. 위가 좁아진 만큼 위쪽을 넓혀 부피를 보존합니다. 수축 파형은 별도 실험에서 고형식을 먹은 뒤 캡슐을 삼킨 시각 기준 4~7분 구간을 사용합니다. 위 수축 탭에서 다른 조건을 선택할 수 있습니다.', 'The MRI view holds the equivalent group volume below a flat plane in a 900 mL reference stomach. The wall views tint that region. Position and shape are illustrative. Fundus dilation balances the contraction. The default wave uses a separate solid-meal study recorded 4–7 min after capsule ingestion. Choose another timing under Contractions.')}</p>
       <small>BodyParts3D · © The Database Center for Life Science · CC BY 4.0</small>
      </details>
     </aside>
@@ -285,6 +285,7 @@
       $('period').textContent =
         (movement.arm ? t('액상', 'Liquid') : t('고형', 'Solid')) +
         ' · ' +
+        t('캡슐 후 ', 'Capsule +') +
         movement.minute +
         t('분', ' min') +
         ' · ' +
