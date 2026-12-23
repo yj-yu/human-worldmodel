@@ -214,7 +214,7 @@
         person[kind][key] = value;
       }
     }
-    for (const key of ['thermalSweat', 'walkGlucose', 'sleepPulse']) {
+    for (const key of ['thermalSweat', 'walkGlucose', 'sleepPulse', 'fixedInsulinClock']) {
       if (input[key] != null && typeof input[key] !== 'boolean') throw new RangeError(key);
       if (input[key]) person[key] = true;
     }
@@ -665,6 +665,11 @@
     if (e.kind !== 'meal') return age === 0 ? amount : 0;
     return age < pulse.length ? (amount * pulse[age]) / integral : 0;
   }
+  // Only the time-of-day modifier of insulin-mediated action is switched.
+  // A constant gain leaves insulin release and all other clocks running.
+  function insulinGain(person, minute) {
+    return person.fixedInsulinClock ? 1 : 1 + 0.22 * Math.cos((2 * Math.PI * (minute - 570)) / 1440);
+  }
   function glucoseTrace(
     person,
     meals,
@@ -763,7 +768,7 @@
       const g = s[0],
         x = s[1],
         i = s[2];
-      const circ = 1 + 0.22 * Math.cos((2 * Math.PI * (start + t - 570)) / 1440);
+      const circ = insulinGain(person, start + t);
       // Buffer the exercise sink below fasting in scenario mode. The source
       // model does not implement a glucagon axis during prolonged fasting.
       const buffer = reference ? 1 : clip((g - basal + 12) / 22, 0, 1);
@@ -1293,6 +1298,7 @@
     }
     if (nights.some((h) => h < 3 || h > 10)) flags.add('sleep');
     if (list.some((e) => e.at + (e.duration || 0) + 120 > n)) flags.add('tail');
+    if (person.fixedInsulinClock && meals.length) flags.add('fixedInsulinClock');
     if (meals.some((e) => e.amount > 160)) flags.add('mealRange');
     if (coffee.reduce((m, e) => m + e.amount, 0) > 400 || drinks.reduce((m, e) => m + e.amount, 0) > 4000)
       flags.add('intake');
@@ -1888,6 +1894,7 @@
     cycleReading,
     cycleOffset,
     fromPayload,
+    insulinGain,
     personOf,
     makeEvent,
     check,

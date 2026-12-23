@@ -118,6 +118,11 @@
     const person = D.personOf({ ...day.person, sleepPulse: enabled, hr });
     return finish({ ...day, person });
   }
+  function insulinClock(day, fixed) {
+    check(typeof fixed === 'boolean', 'fixedInsulinClock');
+    if (!!day.person.fixedInsulinClock === fixed) return day;
+    return finish({ ...day, person: D.personOf({ ...day.person, fixedInsulinClock: fixed }) });
+  }
   function sweatModel(day, useHeat) {
     check(typeof useHeat === 'boolean', 'thermalSweat');
     if (!!day.person.thermalSweat === useHeat) return day;
@@ -466,6 +471,7 @@
     exposed,
     nonstandardAir,
     cooling,
+    insulinClock,
     sweatModel,
     sleepModel,
     use,

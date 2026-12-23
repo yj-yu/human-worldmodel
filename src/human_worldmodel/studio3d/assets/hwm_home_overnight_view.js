@@ -64,11 +64,12 @@
       limit: options.limit ?? 350,
       wake: empty && (start >= 1020 || start < 240) ? '07:00' : '',
       plate,
+      compareClock: !!options.compareClock,
       before: options.before,
       pulse: !!day.person.sleepPulse,
     };
   }
-  function plateEditor(plate, t) {
+  function plateEditor(plate, t, compareClock) {
     if (!plate) return '';
     const mass = (side, grams) =>
       `<label id="hm-on-label-${side}"><span>${side.toUpperCase()} · g</span><input id="hm-on-mass-${side}" type="number" inputmode="decimal" min="1" max="2000" step="0.01" value="${grams}" required></label>`;
@@ -77,7 +78,7 @@
       <select id="hm-on-food">${S.Foods.labels.map((id) => `<option value="${id}" ${id === plate.id ? 'selected' : ''}>${t(...S.Foods.record(id).name)}</option>`).join('')}</select></label>
       ${mass('a', plate.grams)}
       ${mass('b', portion(plate))}
-      <label><span>${t('비교 항목', 'Vary')}</span><select id="hm-on-vary"><option value="food">${t('식사량', 'Portion')}</option><option value="water">${t('물', 'Water')}</option></select></label>
+      <label><span>${t('비교 항목', 'Vary')}</span><select id="hm-on-vary"><option value="food">${t('식사량', 'Portion')}</option><option value="water">${t('물', 'Water')}</option><option value="clock" ${compareClock ? 'selected' : ''}>${t('시각 효과', 'Clock')}</option></select></label>
       </div>`;
   }
   function portion({ id, grams }) {
@@ -131,9 +132,18 @@
         ${field('dose', water, t('마실 물', 'Water'), 0, 1000)}
         ${field('level', limit, t('깨울 기준', 'Wake at'), 100, 500)}
       </div>
-      ${plateEditor(values.plate, t)}
+      ${plateEditor(values.plate, t, values.compareClock)}
       ${empty ? `<label class="on-wake">${t('직전 기상', 'Last wake')}<input type="time" step="60" id="hm-on-wake" value="${values.wake}"><small>${t('수면 압력에만 반영', 'Affects sleep drive only')}</small></label>` : ''}
       </div>
+      ${
+        values.plate
+          ? `<div id="hm-on-clock" hidden>
+        ${empty ? `<div role="group" aria-label="${t('같은 길이로 시작 시각 이동', 'Shift the interval to start at')}">${button('am', t('아침 08시부터', 'Start at 08:00'), '08:00', 'aria-pressed="false"')}${button('pm', t('밤 10시 10분부터', 'Start at 22:10'), '22:10', 'aria-pressed="false"')}</div>` : ''}
+        <small>${t('인슐린 작용 배율 · 하루 전체 재계산', 'Insulin action · full day recalculated')}</small>
+        <div id="hm-on-gain"></div>
+      </div>`
+          : ''
+      }
       <div id="hm-on-problem" hidden role="alert"></div>
       <div id="hm-on-results" hidden>
         <div class="on-options" role="group" aria-label="${t('실행할 경로', 'Path to run')}">${[0, 1].map((i) => button('pick-' + i, badge(i), '', 'aria-pressed="false"')).join('')}</div>
@@ -171,7 +181,7 @@
         <p>${values.plate ? t('식사량 비교는 같은 음식과 식사 시간, 물 섭취량을 유지합니다. 물 비교에서는 같은 음식을 같은 양으로 먹습니다. ', 'The portion comparison holds food type, eating duration and water fixed. Water comparisons hold portions fixed. ') : ''}${t('물 비교에서 B는 추가할 물만 바꾸고 같은 알람과 기준을 씁니다. A가 0이면 B는 250 mL입니다. 이동과 행동 시간도 달라집니다. 그래프의 수직선은 배출 전후를 잇습니다.', 'In water mode B changes the extra water, keeping the same alarm and threshold. When A is zero, B adds 250 mL. Travel and activity time may change. Vertical drops join values before and after each void.')}</p>
         <p>${t('기준은 게임 규칙입니다. 요의나 각성 확률을 추정하지 않습니다. 수면 단계, 밤낮에 따른 소변 생성의 변화, 다시 잠드는 시간은 생략합니다. 검체와 혈당은 모의 수치입니다.', 'The threshold is a game rule. It cannot estimate urge or waking probability. Sleep stages, day–night variation in urine production and sleep latency are omitted. Samples and glucose are simulated.')}</p>
         ${values.before ? `<p>${t('식후 1시간은 다 먹은 뒤부터 셉니다. 최고 혈당은 이 구간 전체의 첫 최고점입니다. 위와 소장은 소화 가능한 탄수화물의 질량입니다. 요당 농도는 배출 직전 방광의 값이며, 비어 있을 때는 표시하지 않습니다. 음식의 당류가 그대로 소변으로 옮겨가는 것은 아닙니다.', 'One hour starts when eating ends. Peak glucose is the first maximum over this interval. Stomach and intestine show available carbohydrate. Urine glucose uses the bladder concentration before any void, with gaps for an empty bladder. Food sugars do not pass unchanged into urine.')}</p>` : ''}
-        ${values.before ? `<p>${t('시각에 따라 인슐린 작용의 크기를 최대 ±22% 바꿔 계산합니다. 이 가정은 요당 차이를 크게 키울 수 있습니다. 개인별 시각 효과나 검체 예측에는 쓸 수 없습니다.', 'The model varies insulin action with time of day by up to ±22%. This assumption can amplify differences in urinary glucose. It cannot predict a person’s timing effect or test result.')}</p>` : ''}
+        ${values.before ? `<p>${t('시각 효과 비교에서 A는 오전 9시 30분 1.22배, 밤 9시 30분 0.78배인 하루 주기를 따릅니다. B는 인슐린 작용의 시각 배율만 1로 고정합니다. 두 경로에서 식사와 물은 같습니다. 배율은 현재 선택한 분의 값입니다. 시작을 누르면 선택한 방식으로 이전 식사를 포함한 하루 전체를 다시 계산합니다.', 'In clock mode A peaks at 1.22× at 09:30 and falls to 0.78× at 21:30. B fixes only this multiplier at 1×. Both paths keep the same food and water. The multiplier follows the selected minute. Starting a path applies the setting to the full day, including earlier meals.')}</p><p>${t('시각 가정만으로도 요당 차이가 크게 나타날 수 있습니다. 개인의 시각 효과나 검체를 예측할 수 없습니다.', 'The timing assumption can amplify differences in simulated urine glucose. It cannot predict a person’s timing effect or test result.')}</p>` : ''}
         <p>${S.HomeBedView.notes(t)} ${S.HomeBedView.credit(t)}</p>
         ${S.WorldView.research(t, 'nocturnal')} ${S.WorldView.research(t, 'flow')}
       </details>
@@ -341,6 +351,7 @@
         .join('')}
       </div>
       <p>${plateText(plan, t)}</p>
+      ${plan.before?.some((j) => j.input.kind === 'meal') ? `<p>${day.person.fixedInsulinClock ? t('인슐린 작용의 시각 배율 1× 고정 · 하루 전체', 'Time multiplier for insulin action fixed at 1× all day') : t('인슐린 작용의 시각 배율 0.78~1.22×', 'Time multiplier for insulin action 0.78–1.22×')}</p>` : ''}
       <p>${warning({ stats: q, day, plan }, t)}</p>
       ${q.samples
         .map(
@@ -434,6 +445,7 @@
       btn = (k) => scope.querySelector('[data-hm="on-' + k + '"]');
     const form = $('overnight');
     const plate = N.recipe(before);
+    const varyingClock = () => !!plate && el('vary').value === 'clock';
     const varyingFood = () => !!plate && el('vary').value === 'food';
     const digits = (k) => (k === 'urine' ? 3 : 1);
     scope.insertAdjacentHTML('beforeend', hud(t, flat));
@@ -443,8 +455,8 @@
     let runs = [],
       active = 0,
       at = null,
-      key = before?.some((j) => j.input.kind === 'meal') ? 'glucose' : 'bladder',
-      layer = 0,
+      key = varyingClock() ? 'urine' : before?.some((j) => j.input.kind === 'meal') ? 'glucose' : 'bladder',
+      layer = varyingClock() && !flat ? 4 : 0,
       series = null,
       track = null,
       ledger = null,
@@ -495,12 +507,25 @@
     function describe(r, i) {
       const b = btn('pick-' + i);
       const { plan, stats: q } = r;
+      const byClock = varyingClock();
+      const label = i ? t('배율 고정', 'Fixed') : t('시각 반영', 'Clock on');
       const name =
-        badge(i) + ' · ' + (varyingFood() ? N.recipe(plan.before).grams + ' g' : pathName(plan.water, t));
-      const subtitle = q
-        ? t('깸 ' + q.wakes.length + '회', 'Wakes ' + q.wakes.length)
-        : t('계산 불가', 'Unavailable');
-      const detail = q ? t('수면 ', 'Sleep ') + length(q.asleep) : errorText(r.error);
+        badge(i) +
+        ' · ' +
+        (byClock ? label : varyingFood() ? N.recipe(plan.before).grams + ' g' : pathName(plan.water, t));
+      const first = byClock && q?.samples[0];
+      const subtitle =
+        first?.mgDl != null
+          ? num(first.mgDl, 3) + ' mg/dL'
+          : q
+            ? t('깸 ' + q.wakes.length + '회', 'Wakes ' + q.wakes.length)
+            : t('계산 불가', 'Unavailable');
+      const detail =
+        first?.mgDl != null
+          ? t('요당 ', 'Urine ') + stamp(r, first.at)
+          : q
+            ? t('수면 ', 'Sleep ') + length(q.asleep)
+            : errorText(r.error);
       b.disabled = !q;
       b.title = b.ariaLabel = name + ' · ' + subtitle + ' · ' + detail;
       b.innerHTML = `<span><i></i>${name}</span><strong>${subtitle}</strong><small></small>`;
@@ -571,6 +596,14 @@
         dot.setAttribute('cy', series.y(v));
         values.push(`<b class="on-${badge(i)}">${badge(i)} ${num(v, digits(key))}</b>`);
       }
+      if (varyingClock()) {
+        const gain = runs.map((test, i) =>
+          test.stats
+            ? `<b class="on-${badge(i)}">${badge(i)} ${num(S.Dynamics.insulinGain(test.day.person, test.day.start + at), 2)}×</b>`
+            : '',
+        );
+        el('gain').innerHTML = gain.join(' ');
+      }
       el('compare').innerHTML = `<time>${clockText}</time>${values.join(' ')} <span>${names[key][2]}</span>`;
       const detail = el('sample');
       const s = walking ? null : sample.sample;
@@ -640,7 +673,12 @@
       for (const k of [0, 1]) btn('pick-' + k).setAttribute('aria-pressed', String(active === k));
       const jump = stats.wakes[0]?.hit ?? stats.deferred ?? Math.floor((stats.first + plan.end) / 2);
       const meal = r.steps.find((s) => s.best.job.input.kind === 'meal')?.best;
-      const focus = meal ? Math.floor((meal.at + meal.end) / 2) : Math.max(stats.first, jump - 1);
+      const focus =
+        varyingClock() && stats.samples.length
+          ? stats.samples[0].at
+          : meal
+            ? Math.floor((meal.at + meal.end) / 2)
+            : Math.max(stats.first, jump - 1);
       const cursor = at === null || restart ? focus : at;
       if (before) {
         el('settings').textContent =
@@ -657,17 +695,28 @@
       }
       const text = plateText(plan, t);
       el('recipe').hidden = !text;
-      el('recipe').textContent = text;
-      el('recipe').classList.toggle(
-        'large',
-        !!plan.before?.some((j) => j.input.kind === 'meal' && j.input.amount > 150),
-      );
+      const large = !!plan.before?.some((j) => j.input.kind === 'meal' && j.input.amount > 150);
+      el('recipe').textContent = text + (large ? t(' · 검증 범위 밖', ' · Beyond tested range') : '');
+      el('recipe').classList.toggle('large', large);
 
       track = J.build(r.origin, player, N.visits(r));
       ledger = null;
       el('start').innerHTML = V.icon('play', 16) + t(badge(i) + '로 시작', 'Start ' + badge(i));
       el('events').innerHTML = events(r, t);
-      const warningText = warning(r, t);
+      const warningText = [
+        varyingClock()
+          ? t(
+              '버튼의 수치는 첫 모의 검체의 요당 농도입니다. 개인의 검사 결과를 예측하지 않습니다.',
+              'Path cards show glucose in the first simulated urine sample, when available. This cannot predict an individual test.',
+            )
+          : null,
+        !varyingClock() && r.day.person.fixedInsulinClock
+          ? t('인슐린 작용의 시각 배율을 1로 고정했습니다.', 'Insulin time multiplier fixed at 1×.')
+          : null,
+        warning(r, t),
+      ]
+        .filter(Boolean)
+        .join(' ');
       el('caution').hidden = !warningText;
       el('caution').textContent = warningText;
       slider.min = plan.start;
@@ -683,6 +732,18 @@
         alarm = el('until').valueAsNumber / 60000;
       const water = el('dose').valueAsNumber,
         limit = el('level').valueAsNumber;
+      const vary = varyingFood(),
+        compareClock = varyingClock();
+      if (plate) {
+        el('mass-b').disabled = !vary;
+        el('label-b').hidden = !vary;
+        el('label-a').firstElementChild.textContent = vary ? 'A · g' : t('공통 · g', 'Both · g');
+        form.dataset.vary = el('vary').value;
+        el('clock').hidden = !compareClock;
+        el('gain').textContent = '';
+        btn('am')?.setAttribute('aria-pressed', String(from === 480));
+        btn('pm')?.setAttribute('aria-pressed', String(from === 1330));
+      }
       runs = [];
       track = null;
       current = null;
@@ -698,15 +759,9 @@
           }
         }
         day = H.sleepModel(day, el('pulse').checked);
-        const vary = varyingFood();
-        if (plate) {
-          el('mass-b').disabled = !vary;
-          el('label-b').hidden = !vary;
-          form.dataset.vary = vary ? 'food' : 'water';
-        }
         const jobs = plate ? N.resize(before, el('food').value, el('mass-a').valueAsNumber) : before;
         const otherGrams = vary ? el('mass-b').valueAsNumber : null;
-        runs = N.alternatives(day, player.p, { water, limit, alarm, before: jobs, otherGrams });
+        runs = N.alternatives(day, player.p, { water, limit, alarm, before: jobs, otherGrams, compareClock });
         if (!runs.some((r) => r.stats)) throw runs[0].error;
         runs.forEach(describe);
         const i = runs[preferred].stats ? preferred : 1 - preferred;
@@ -742,6 +797,13 @@
     }
     function click(k) {
       if (k === 'edit') return expand(form.dataset.settings !== 'true');
+      if ((k === 'am' || k === 'pm') && varyingClock() && !el('from').readOnly) {
+        const next = k === 'am' ? 480 : 1330;
+        const span = (el('until').valueAsNumber / 60000 - el('from').valueAsNumber / 60000 + 1440) % 1440;
+        el('from').value = clock(next);
+        el('until').value = clock((next + (span >= 5 && span <= 720 ? span : 530)) % 1440);
+        return update();
+      }
       if (!track) return;
       if (k === 'play') {
         if (!playing && current.seconds >= track.seconds) seek(track.start.at, J.sceneAt(track, 0));
@@ -817,6 +879,7 @@
       },
       overlay() {},
     };
+    for (const [id] of layers) btn('layer-' + id)?.setAttribute('aria-pressed', String(id === layer));
     update();
     return {
       input,

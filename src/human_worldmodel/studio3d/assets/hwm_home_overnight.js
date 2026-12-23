@@ -62,6 +62,20 @@
       limit: 350,
     };
   }
+  function timing() {
+    const { before, limit } = dinner();
+    return {
+      before: [
+        ...before,
+        { id: 'sofa', input: { kind: 'rest', duration: 60 } },
+        { id: 'toilet', input: { kind: 'void', amount: 100 } },
+        { id: 'basin', input: { kind: 'wash', duration: 1 } },
+      ],
+      water: 0,
+      limit,
+      compareClock: true,
+    };
+  }
   function start(day, options = {}) {
     const { minutes, alarm, water = 0, limit = 350 } = options;
     assert(int(water, 0, 1000) && (!water || water >= 10) && int(limit, 100, 500), 'nightAmounts');
@@ -250,21 +264,25 @@
   function alternatives(day, position, options) {
     const a = start(day, options);
     const other = options.otherGrams;
-    const b = start(
-      day,
-      other == null
-        ? { ...a, water: a.water ? 0 : 250 }
-        : { ...a, before: resize(a.before, recipe(a.before)?.id, other) },
-    );
-    function run(plan) {
+    function run(plan, base = day) {
       try {
-        const result = forecast(day, position, plan);
+        const result = forecast(base, position, plan);
         return { ...result, stats: summarize(result) };
       } catch (error) {
         if (!(error instanceof RangeError)) throw error;
         return { plan, error };
       }
     }
+    if (options.compareClock) {
+      assert(other == null && recipe(a.before), 'nightBefore');
+      return [run(a, H.insulinClock(day, false)), run(a, H.insulinClock(day, true))];
+    }
+    const b = start(
+      day,
+      other == null
+        ? { ...a, water: a.water ? 0 : 250 }
+        : { ...a, before: resize(a.before, recipe(a.before)?.id, other) },
+    );
     return [run(a), run(b)];
   }
   // Keep the meaning of "until" and "from" as part of an overnight
@@ -348,6 +366,8 @@
       .replace(/\b(until|till)\s+morning\b/u, '$1 7am')
       .replace(/[.!?]+$/u, '')
       .trim();
+    if (/^(?:식사\s*시각\s*(?:실험|비교)|meal timing (?:experiment|comparison))$/u.test(text))
+      return timing();
     if (
       /^(?:밤새\s*생활|밤중\s*화장실|야간\s*알람|기상\s*알람|overnight|wake alarm|sleep alarm)$/u.test(text)
     )
@@ -484,6 +504,7 @@
       before: volume + (sample?.ml || 0),
       pressure: pressure[at],
       glucose: glucose[at],
+      gain: S.Dynamics.insulinGain(day.person, day.start + at),
       pulse: hr[at],
       retained: retained[at],
       urine: renal.concentration[at],
@@ -499,7 +520,7 @@
   }
   function csv(runs) {
     const lines = [
-      'path,extra_water_ml,threshold_ml,local_minute,day_offset,elapsed_min,action,threshold_event,bladder_before_ml,bladder_after_ml,void_ml,glucose_mg,glucose_mg_dl,glucose_pct_wv,sleep_pressure_pct,pulse_bpm,blood_glucose_mg_dl,fluid_retained_ml,available_carb_eaten_g,stomach_carb_g,intestine_carb_g,absorbed_carb_g,excreted_mg_interval,delivered_mg_interval,bladder_glucose_before_mg,bladder_glucose_after_mg,bladder_glucose_before_mg_dl,bladder_glucose_before_pct_wv,meal_at_start_g,meal_carb_g,meal_sugars_g,drink_at_start_ml',
+      'path,extra_water_ml,threshold_ml,local_minute,day_offset,elapsed_min,action,threshold_event,bladder_before_ml,bladder_after_ml,void_ml,glucose_mg,glucose_mg_dl,glucose_pct_wv,sleep_pressure_pct,pulse_bpm,blood_glucose_mg_dl,fluid_retained_ml,available_carb_eaten_g,stomach_carb_g,intestine_carb_g,absorbed_carb_g,excreted_mg_interval,delivered_mg_interval,bladder_glucose_before_mg,bladder_glucose_after_mg,bladder_glucose_before_mg_dl,bladder_glucose_before_pct_wv,meal_at_start_g,meal_carb_g,meal_sugars_g,drink_at_start_ml,fixed_insulin_clock,insulin_time_multiplier_at_minute',
     ];
     const value = (v) => (v == null ? '' : Number(v.toFixed(8)));
     for (const [i, r] of runs.entries()) {
@@ -546,6 +567,8 @@
               meal?.amount,
               meal?.sugars,
               entry?.kind === 'water' ? entry.amount : null,
+              Number(!!day.person.fixedInsulinClock),
+              point.gain,
             ].map(value),
           ].join(','),
         );
@@ -561,6 +584,7 @@
     recipe,
     resize,
     dinner,
+    timing,
     reading,
     interval,
     request,

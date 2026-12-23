@@ -51,7 +51,11 @@ function audit(r) {
   }
   assert.equal(sleep, stats.asleep);
   for (const sample of stats.samples) {
-    assert(sample.ml + 1e-9 >= plan.limit);
+    if (sample.requested) {
+      assert.equal(sample.awake, true);
+      assert.equal(sample.hit, undefined);
+      assert(plan.before?.some((j) => j.input.kind === 'void'));
+    } else assert(sample.ml + 1e-9 >= plan.limit);
     close(sample.mg, (sample.ml * sample.mgDl) / 100);
     close(sample.weightVolumePct, sample.mgDl / 1000);
     assert.equal(H.value(day, 'bladder', sample.at), 0);
@@ -77,7 +81,65 @@ function replay(r, base = player) {
   assert.deepEqual(restored.run.samples, day.run.samples);
   close(restored.pending, day.pending);
 }
+// Match the interactive solver against the two historical equations at
+// every minute, including rollover and both sides of the first void.
+function clocks() {
+  const { solver } = require('../tools/evidence/daytime_probe.cjs');
+  const D = S.Dynamics;
+  assert.throws(() => D.personOf({ fixedInsulinClock: 1 }), /fixedInsulinClock/);
+  assert.throws(() => H.insulinClock(origin, '1'), /fixedInsulinClock/);
+  assert.equal(H.insulinClock(origin, false), origin);
+  assert.deepEqual(H.insulinClock(H.insulinClock(origin, true), false).person, origin.person);
+  assert.throws(() => N.alternatives(origin, player.p, { ...N.timing(), otherGrams: 39 }), /nightBefore/);
+  for (const start of [480, 1330]) {
+    const base = H.initial(H.fresh({ fixedInsulinClock: start === 1330 }, start, 420));
+    const snapshot = structuredClone(base);
+    const runs = N.alternatives(base, player.p, { ...N.timing(), minutes: 530 });
+    assert.deepEqual(N.visits(runs[0]), N.visits(runs[1]));
+    for (const [i, r] of runs.entries()) {
+      audit(r);
+      replay(r);
+      const { day, stats } = r;
+      assert.equal(!!day.person.fixedInsulinClock, !!i);
+      assert.equal(day.run.flags.includes('fixedInsulinClock'), !!i);
+      const legacy = solver(i ? 0 : 0.22, 0);
+      // The research harness accepts numeric compositions directly.
+      // Drop only the store IDs and portions after their nutrients were checked.
+      const events = structuredClone(day.events);
+      for (const event of events) delete event.items;
+      const reference = legacy.plan(day.person, events, day.run.n, start);
+      for (const k of ['glucose', 'insulin', 'bladder', 'hr', 'pressure']) {
+        assert.deepEqual(Array.from(day.run.data[k]), Array.from(reference.data[k]));
+      }
+      const live = D.metabolism(day.run),
+        old = legacy.metabolism(reference);
+      for (const k of ['beforeMass', 'mass', 'excreted', 'delivered', 'concentration'])
+        assert.deepEqual(Array.from(live.renal[k]), Array.from(old.renal[k]));
+      assert.equal(JSON.stringify(day.run.samples), JSON.stringify(reference.samples));
+      const sample = stats.samples[0];
+      assert.equal(sample.at, 80);
+      close(sample.ml, 164);
+      close(sample.mgDl, i ? 15.114476528060116 : start === 480 ? 6.292733258335696 : 43.899846701020586);
+      close(sample.weightVolumePct, sample.mgDl / 1000);
+      close(N.reading(r, 80).gain, i ? 1 : start === 480 ? 1.2197906087480086 : 0.8094744111674235);
+      assert.equal(N.reading(r, 80).volume, 0);
+    }
+    const rows = N.csv(runs)
+      .trim()
+      .split('\n')
+      .map((line) => line.split(','));
+    const columns = rows.shift();
+    assert.equal(rows.length, 1062);
+    rows.forEach((row, n) => {
+      const i = +(n > 530);
+      assert.equal(+row[columns.indexOf('fixed_insulin_clock')], i);
+      close(+row[columns.indexOf('insulin_time_multiplier_at_minute')], N.reading(runs[i], n % 531).gain);
+    });
+    assert.deepEqual(base, snapshot);
+  }
+}
 async function main() {
+  clocks();
   const source = structuredClone(origin);
   const [a, b] = N.alternatives(origin, player.p, settings);
   for (const r of [a, b]) {
@@ -218,6 +280,8 @@ async function main() {
     assert.throws(() => N.start(origin, options), RangeError);
   }
   const read = (s) => S.HomeCommand.read(s, { ...room, day: H.initial() }, analyze);
+  for (const phrase of ['식사 시각 비교', '식사 시각 실험', 'meal timing experiment'])
+    assert.deepEqual((await read(phrase)).overnight, N.timing());
   const one = await read(
     '밤 10시 30분, 물 400mL 마시고 방광이 350mL 차면 깨서 화장실 갔다가 아침 7시까지 다시 자',
   );

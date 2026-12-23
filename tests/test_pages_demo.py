@@ -297,6 +297,89 @@ def test_overnight_alarm_replays_both_choices_but_only_runs_the_selected_path(st
     assert not errors and not requests
 
 
+def test_mealtime_switch_replays_the_selected_equations_and_exports_each_minute(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 320, "height": 658})
+    page.emulate_media(reduced_motion="reduce")
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/meal-time", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat] #hm-on-clock")
+    page.context.set_offline(True)
+    page.on("request", requests.append)
+    root = page.locator("#hm-root")
+    view = page.locator("#hm-overnight")
+
+    def press(key):
+        root.locator(f'[data-hm="{key}"]:visible').first.click()
+
+    def export(key):
+        with page.expect_download() as saving:
+            press(key)
+        return list(csv.DictReader(io.StringIO(saving.value.path().read_text())))
+
+    assert root.get_attribute("data-fixed-insulin-clock") == "false"
+    assert view.get_attribute("data-vary") == "clock"
+    assert view.get_attribute("data-at") == "80"
+    assert page.inner_text("#hm-on-now") == "23:30"
+    assert "41.642" in page.inner_text("#hm-on-compare")
+    assert "14.114" in page.inner_text("#hm-on-compare")
+    assert "0.81×" in page.inner_text("#hm-on-gain")
+    assert page.locator("#hm-sheet").evaluate("e => e.scrollWidth <= e.clientWidth")
+    press("on-am")
+    assert page.inner_text("#hm-on-now") == "09:20"
+    assert page.input_value("#hm-on-until") == "16:50"
+    assert "5.975" in page.inner_text("#hm-on-compare")
+    assert "14.114" in page.inner_text("#hm-on-compare")
+    assert "1.22×" in page.inner_text("#hm-on-gain")
+    press("on-key-insulin")
+    press("on-later")
+    assert view.get_attribute("data-at") == "81"
+    press("on-edit")
+    page.select_option("#hm-on-vary", "water")
+    assert page.is_hidden("#hm-on-clock")
+    assert page.is_hidden("#hm-on-label-b")
+    page.select_option("#hm-on-vary", "food")
+    assert page.is_visible("#hm-on-mass-b")
+    page.select_option("#hm-on-vary", "clock")
+    assert page.is_hidden("#hm-on-mass-b")
+    page.fill("#hm-on-until", "08:02")
+    assert page.is_visible("#hm-on-problem")
+    press("on-pm")
+    assert page.input_value("#hm-on-until") == "07:00"
+    press("on-pick-1")
+    press("back")
+    assert root.get_attribute("data-fixed-insulin-clock") == "false"
+    assert root.get_attribute("data-minute") == "0"
+    page.fill("#hm-input", "식사 시각 비교")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-on-clock")
+    assert page.inner_text("#hm-on-now") == "23:30"
+    press("on-pick-1")
+    planned = export("on-csv")
+    assert len(planned) == 1062
+    assert planned[80]["action"] == "void"
+    assert planned[80]["void_ml"] == planned[531 + 80]["void_ml"] == "164"
+    assert planned[80]["fixed_insulin_clock"] == "0"
+    assert all(row["fixed_insulin_clock"] == "1" for row in planned[531:])
+    assert all(row["insulin_time_multiplier_at_minute"] == "1" for row in planned[531:])
+    assert root.get_attribute("data-fixed-insulin-clock") == "false"
+    page.click("#hm-on-start")
+    page.wait_for_selector(".on-record", timeout=90000)
+    assert root.get_attribute("data-minute") == "530"
+    assert root.get_attribute("data-fixed-insulin-clock") == "true"
+    actual = export("live-save")
+    assert actual == [dict(row, path="actual") for row in planned[531:]]
+    press("back")
+    press("time")
+    assert page.is_checked("#hm-fixed-insulin-clock")
+    page.uncheck("#hm-fixed-insulin-clock")
+    page.locator("#hm-settings button[type=submit]").click()
+    assert root.get_attribute("data-fixed-insulin-clock") == "false"
+    assert not requests and not errors
+
+
 def test_dinner_link_replays_edited_food_and_bladder_samples_on_the_same_clock(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 390, "height": 844})

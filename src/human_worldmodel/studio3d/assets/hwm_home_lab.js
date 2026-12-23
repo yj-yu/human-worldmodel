@@ -143,6 +143,7 @@
         body: t('전신에서 이어 보기', 'Continue in body view'),
         wait: t('시간 보내기', 'Pass time'),
         overnight: t('밤중 화장실과 기상 알람', 'Overnight alarm'),
+        'meal-time': t('식사 시각과 요당', 'Meal time and urine glucose'),
         dinner: t('저녁부터 아침까지', 'Dinner to morning'),
         morning: t('밤사이 기록', 'Overnight log'),
         living: t('스스로 생활', 'Autoplay'),
@@ -461,6 +462,7 @@
         humidity: String(d.humidity),
         air: String(d.air),
         sweat: d.person.thermalSweat ? 'heat' : 'standard',
+        fixedInsulinClock: String(!!d.person.fixedInsulinClock),
         sleepPulse: String(!!d.person.sleepPulse),
         busy: String(busyNow()),
       });
@@ -506,7 +508,7 @@
       if (overnight) {
         overnight.dispose();
         overnight = null;
-        if (['#world/overnight', '#world/dinner'].includes(root.location.hash)) {
+        if (['#world/overnight', '#world/dinner', '#world/meal-time'].includes(root.location.hash)) {
           try {
             root.history.replaceState(root.history.state, '', '#world/home');
           } catch {
@@ -1383,7 +1385,7 @@
         show(
           id,
           `<p>${t('집의 활동과 현재 시각을 전신에 적용합니다. 전신의 이전 일정은 실행 취소로 복원할 수 있습니다.', 'Apply home activities and time to the body. Undo restores the prior schedule.')}</p>
- ${different(day) ? '<p class="hm-spot">' + t('집의 신체 설정과 발한·수면 맥박 계산 방식도 전신에 반영됩니다.', 'The home profile, sweat and sleep pulse settings will also apply to the body.') + '</p>' : ''}
+ ${different(day) ? '<p class="hm-spot">' + t('집의 신체 설정과 발한·수면 맥박·인슐린 작용 계산 방식도 전신에 반영됩니다.', 'The home profile and settings for sweat, sleep pulse and insulin action will also apply to the body.') + '</p>' : ''}
  <strong>${l.at(day.start, day.at)} · ${day.events.length}${t('개 조건', ' events')}</strong>
  ${B.action('apply', t('전신에 적용하고 열기', 'Apply and view body'), 'profile', 'hm-go')}
  ${B.btn('leave', t('적용하지 않고 닫기', 'Close without applying'), '', 'hm-secondary')}
@@ -1405,6 +1407,7 @@
         next.humidity === day.humidity &&
         next.person.thermalSweat === day.person.thermalSweat &&
         next.person.sleepPulse === day.person.sleepPulse &&
+        next.person.fixedInsulinClock === day.person.fixedInsulinClock &&
         lamp === lights &&
         outside === sky &&
         S.HomeSun.same(solar, sun)
@@ -1523,10 +1526,11 @@
         base.start === 480 &&
         !base.at &&
         !base.events.length;
-      const config = nightView.settings(base, values, example || morning);
+      const compare = values.compareClock && !setup && base.start === 480;
+      const config = nightView.settings(base, values, example || morning || compare);
       if (morning && !example && values.water === undefined) config.water = 0;
       show(
-        values.before ? 'dinner' : 'overnight',
+        values.compareClock ? 'meal-time' : values.before ? 'dinner' : 'overnight',
         (setup ? B.roomPreview(setup, { day, lights, sky }, l) : '') + nightView.markup(config, t),
       );
       overnight = nightView.create({
@@ -2008,9 +2012,9 @@
             if (e.submitter?.value === 'wait') execute('wait', { kind: 'rest', duration: 30 });
           }
           if (e.target.id === 'hm-settings') {
-            const n = H.sleepModel(
-              H.sweatModel(roomValues(), $('thermal').checked),
-              $('sleep-pulse').checked,
+            const n = H.insulinClock(
+              H.sleepModel(H.sweatModel(roomValues(), $('thermal').checked), $('sleep-pulse').checked),
+              $('fixed-insulin-clock').checked,
             );
             const rate = Number($('rate').value),
               lamp = $('lights').value,
@@ -2033,7 +2037,11 @@
             const minute = (id) => ($(id).value ? $(id).valueAsNumber / 60000 : null);
             reset(
               H.fresh(
-                { ...st.person, sleepPulse: $('sleep-pulse').checked },
+                {
+                  ...st.person,
+                  sleepPulse: $('sleep-pulse').checked,
+                  fixedInsulinClock: $('fixed-insulin-clock').checked,
+                },
                 minute('start'),
                 minute('wake'),
                 $('prior').valueAsNumber,
@@ -2066,6 +2074,7 @@
           }
           if (k === 'uro' || /^uro-\d+$/.test(k))
             return voidReplay(k === 'uro' ? undefined : Number(k.slice(4)));
+          if (k === 'meal-time') return reviewOvernight(S.HomeOvernight.timing());
           if (k === 'dinner')
             return reviewOvernight(
               S.HomeOvernight.dinner(),
@@ -2374,7 +2383,8 @@
     status('');
     refresh();
     scene.wake();
-    if (options.dinner) reviewOvernight(S.HomeOvernight.dinner(), null, !day.at && !day.events.length);
+    if (options.mealTime) reviewOvernight(S.HomeOvernight.timing(), null, !day.at && !day.events.length);
+    else if (options.dinner) reviewOvernight(S.HomeOvernight.dinner(), null, !day.at && !day.events.length);
     else if (options.overnight) reviewOvernight({}, null, !day.at && !day.events.length);
     else if (options.bed) previewBed();
     else if (options.night) scene.showNight('', { epoch: 310 });

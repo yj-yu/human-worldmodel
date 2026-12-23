@@ -1,4 +1,4 @@
-// Compare the actual browser equations, not a reimplementation.
+// Use the browser equations frozen with the paired-meal study.
 // The only optional substitutions are two declared diurnal gains.
 'use strict';
 const fs = require('node:fs');
@@ -34,10 +34,7 @@ const menus = {
   oral: { amount: 75, gi: 1, duration: 5, drinkRate: 2.5 },
 };
 
-const source = fs.readFileSync(
-  path.join(__dirname, '../../src/human_worldmodel/studio3d/assets/hwm_dynamics.js'),
-  'utf8',
-);
+const source = fs.readFileSync(path.join(__dirname, 'frozen/hwm_dynamics_daytime.js'), 'utf8');
 const hash = crypto.createHash('sha256').update(source).digest('hex');
 assert.equal(hash, '18fc36a0ab5b6ef96bbdf0fc624c3f23432b9059d900214e3a1d163b7a0af982');
 function solver(sensitivity, release) {

@@ -275,6 +275,10 @@
         '요구 강도가 설정한 운동 능력보다 커 계산에 상한을 적용했습니다.',
         'Demand exceeded modeled exercise capacity and was capped.',
       ),
+      fixedInsulinClock: t(
+        '인슐린 작용의 시각 배율을 하루 종일 1로 고정했습니다. 인슐린 농도는 계속 변합니다.',
+        'The time multiplier for insulin action stays at 1 all day. Insulin levels can still change.',
+      ),
       sleepPulse: t(
         '수면 맥박 실험 중입니다. 잠든 동안 목표 심박수에 집단 평균 −3.48 bpm을 더합니다. 수면 압력 외 다른 생리 과정은 휴식으로 계산합니다.',
         'Sleep pulse experiment. The target shifts by a group mean of −3.48 bpm during sleep. Sleep pressure falls. Other processes assume rest.',
@@ -1047,6 +1051,7 @@
         ' · ' +
         st.person.mass +
         ' kg · ' +
+        (st.person.fixedInsulinClock ? t('인슐린 시각 배율 1× · ', 'Insulin time gain 1× · ') : '') +
         (st.person.sleepPulse ? t('수면 맥박 실험 · ', 'Sleep pulse experiment · ') : '') +
         (st.person.walkGlucose ? t('식후 걷기 실험 · ', 'Meal walk experiment · ') : '') +
         (st.person.thermalSweat ? t('열수지 발한 · ', 'Heat-based sweat · ') : '') +
@@ -2612,9 +2617,14 @@
       });
       panels.packChange(pack.info());
       stage = Stage.stage(host, st, {
-        covered: ['#world/home', '#world/night', '#world/bed', '#world/overnight', '#world/dinner'].includes(
-          location.hash,
-        ),
+        covered: [
+          '#world/home',
+          '#world/night',
+          '#world/bed',
+          '#world/overnight',
+          '#world/dinner',
+          '#world/meal-time',
+        ].includes(location.hash),
         toast,
         values,
         metric,
@@ -2640,6 +2650,7 @@
       ['#world/home', ['apartment']],
       ['#world/night', ['apartment', { night: true }]],
       ['#world/overnight', ['apartment', { overnight: true }]],
+      ['#world/meal-time', ['apartment', { mealTime: true }]],
       ['#world/dinner', ['apartment', { dinner: true }]],
       ['#world/bed', ['apartment', { bed: true }]],
       ['#world/labs', ['labs']],

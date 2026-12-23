@@ -60863,7 +60863,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   margin-top: 9px;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.78fr) minmax(0, 0.78fr) minmax(0, 1fr);
 }
-#hm-root #hm-overnight[data-vary='water'] .on-serving {
+#hm-root #hm-overnight[data-vary]:not([data-vary='food']) .on-serving {
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.8fr) minmax(0, 1fr);
 }
 #hm-root #hm-overnight .on-serving label[hidden] {
@@ -60934,7 +60934,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 }
 @media (max-width: 345px) {
   #hm-root #hm-overnight .on-serving,
-  #hm-root #hm-overnight[data-vary='water'] .on-serving {
+  #hm-root #hm-overnight[data-vary]:not([data-vary='food']) .on-serving {
     grid-template-columns: 1fr 1fr;
   }
   #hm-root #hm-overnight .on-serving label:first-child {
@@ -61008,5 +61008,95 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   }
   #hm-overnight .on-line button {
     flex-shrink: 0;
+  }
+}
+
+/* Clock comparison. The switch changes the entire day. */
+#hm-on-clock:not([hidden]) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1px 10px;
+  align-items: center;
+  margin: 9px 0 0;
+  line-height: 1.42;
+}
+#hm-on-clock > [role='group'] {
+  display: flex;
+  align-self: center;
+  gap: 2px;
+  background: #081623b8;
+  padding: 2px;
+  border-radius: 11px;
+  grid-row: 1 / 3;
+}
+#hm-root #hm-on-clock button {
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 9px;
+  color: #bad6e1;
+  min-height: 35px;
+  padding: 4px 9px;
+  font-variant-numeric: tabular-nums;
+}
+#hm-root #hm-on-clock button[aria-pressed='true'] {
+  background: #305166;
+  color: #fff;
+}
+#hm-on-clock small,
+#hm-on-gain {
+  grid-column: 2;
+  color: #d3e7f0;
+  font-size: 11px;
+}
+#hm-on-gain {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#hm-on-gain .on-A {
+  color: var(--on-a);
+}
+#hm-on-gain .on-B {
+  color: var(--on-b);
+}
+#hm-overnight[data-vary='clock'] .on-options span {
+  width: 100%;
+}
+#hm-overnight[data-vary='clock'] .on-options strong {
+  font-size: 14px;
+  white-space: nowrap;
+}
+#hm-overnight[data-vary='clock'] .on-options button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-inline: 8px;
+  gap: 4px;
+}
+@media (max-width: 395px) {
+  #hm-root #hm-on-clock button {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  #hm-overnight[data-vary='clock'] .on-options strong {
+    font-size: 12px;
+  }
+  #hm-overnight[data-vary='clock'] .on-options button {
+    padding-inline: 6px;
+  }
+  #hm-overnight[data-vary='clock'] .on-options small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 345px) {
+  #hm-overnight[data-vary='clock'] .on-options button {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    text-align: start;
+  }
+  #hm-on-clock:not([hidden]) {
+    column-gap: 5px;
   }
 }
