@@ -2197,7 +2197,8 @@
     status('');
     refresh();
     scene.wake();
-    if (options.request) {
+    if (options.night) scene.showNight('', { epoch: 310 });
+    else if (options.request) {
       $('input').value = options.request;
       read(options.request);
     }

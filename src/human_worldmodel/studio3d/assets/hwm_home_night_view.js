@@ -106,10 +106,16 @@
  ${act('prev', t('30초 전', 'Back 30 s'), icon('back', 15))}
  ${act('play', t('재생', 'Play'), icon('play', 15), 'aria-pressed="false"')}
  ${act('next', t('30초 뒤', 'Forward 30 s'), icon('forward', 15))}
- <b id="hn-elapsed"></b>
+ ${act('goto', t('경과 시간 입력', 'Enter time since lights out'), '<b id="hn-elapsed"></b>', 'aria-expanded="false" aria-controls="hn-jump"')}
  <select id="hn-speed" aria-label="${t('재생 속도', 'Replay speed')}">
  ${[2, 12, 24, 60].map((v) => `<option value="${v}"${v === 24 ? ' selected' : ''}>${v / 2} ${t('분/초', 'min/s')}</option>`).join('')}
  </select>
+ </div>
+ <div id="hn-jump" class="hn-row" hidden>
+ <label for="hn-minute">${t('경과 시간(분)', 'Elapsed min')}</label>
+ <input id="hn-minute" type="number" inputmode="decimal" required min="0" max="359.5" step="0.5" aria-describedby="hn-span">
+ <small id="hn-span">0–359.5</small>
+ ${act('jump', t('이동', 'Go'))}
  </div>
  <div id="hn-nav" class="hn-row hn-nav">
  ${act('edit', t('밤 바꾸기', 'Edit night'))}
@@ -173,7 +179,8 @@
         '병원에서 관측한 평균 서파 수면은 65.6분, A는 32.6분, 나이를 추가한 모형은 41.0분이었습니다. 나이는 같은 자료에서 사후에 시험했습니다. 개인 수면을 측정하거나 진단할 수 없습니다.',
         'Mean slow-wave sleep in hospital was 65.6 min observed, 32.6 for A and 41.0 with age. We tested age after inspecting these samples. This cannot measure or diagnose personal sleep.',
       ) +
-      '<p>DOI 10.13026/C2X676</p>'
+      '<p>DOI 10.13026/C2X676</p>' +
+      S.WorldView.research(t, 'night')
     );
   }
   function y(i, k) {
@@ -267,6 +274,10 @@
       text('at', label);
       text('stage', pick.toUpperCase() + ' · ' + current + (p.fixed[epoch] ? t(' (고정)', ' (held)') : ''));
       text('elapsed', '+' + timestamp(epoch / 2));
+      b('goto').setAttribute(
+        'aria-label',
+        t('경과 시간 입력 ', 'Enter elapsed time ') + timestamp(epoch / 2),
+      );
       $('seek').value = String(epoch);
       $('needle').style.left = x;
       b('prev').disabled = !epoch;
@@ -432,7 +443,7 @@
       $('length').value = String(force ? force.length / 2 : 5);
       seed = 1;
       $('seed').value = String(seed);
-      epoch = force?.at ?? 180;
+      epoch = force?.at ?? options.epoch ?? 180;
       breath = 0;
       scope.dataset.night = 'true';
       wrap.hidden = false;
@@ -451,15 +462,58 @@
       playing = false;
       trials.reset();
       config = result = original = origin = origins = null;
+      toggleJump(false);
       delete scope.dataset.night;
+      if (root.location.hash === '#world/night') {
+        try {
+          root.history.replaceState(root.history.state, '', '#world/home');
+        } catch {
+          /* An offline export can have an opaque origin. */
+        }
+      }
     }
     function seek(at) {
       play(false);
       sample(limit(at, 0, last));
       interactive();
     }
+    function toggleJump(on) {
+      $('jump').hidden = !on;
+      b('goto').setAttribute('aria-expanded', String(on));
+      if (on) {
+        play(false);
+        $('minute').value = String(epoch / 2);
+        $('minute').focus();
+        $('minute').select();
+      }
+    }
+    $('minute').addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Enter' || e.key === 'Escape') {
+          e.stopPropagation();
+          e.preventDefault();
+          if (e.key === 'Enter') command('jump');
+          else {
+            toggleJump(false);
+            b('goto').focus();
+          }
+        }
+      },
+      { signal },
+    );
     function command(k) {
       if (wrap.hidden) return;
+      if (k === 'goto') return toggleJump($('jump').hidden);
+      if (k === 'jump') {
+        const input = $('minute');
+        if (!input.reportValidity()) return;
+        const at = input.valueAsNumber * 2;
+        toggleJump(false);
+        b('goto').focus({ preventScroll: true });
+        return seek(at);
+      }
+      if (!$('jump').hidden) toggleJump(false);
       if (k === 'csv') return save(N.csv(result, origin.minute), 'synthetic-night-6h.csv');
       if (k === 'return') return restore();
       if (k === 'replay') return preview();
@@ -543,7 +597,10 @@
       'input',
       (e) => {
         if (wrap.hidden) return;
-        if (e.target === $('seek')) seek(e.target.valueAsNumber);
+        if (e.target === $('seek')) {
+          toggleJump(false);
+          seek(e.target.valueAsNumber);
+        }
         if (e.target === $('age')) {
           solve();
           interactive();

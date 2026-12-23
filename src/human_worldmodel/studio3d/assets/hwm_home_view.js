@@ -749,7 +749,7 @@
    ]),
    String(rate),
  )}
- <p>${t('N을 누르거나 “수면 실험 2시간 35분 뒤 5분 깨우기”를 입력하세요. 실험은 생활 기록을 바꾸지 않습니다.', 'Press N or enter “sleep lab wake after 155 min for 5 min”. This leaves the day unchanged.')}</p>
+ <p>${t('N을 누르거나 “수면 실험 2시간 35분 뒤 5분 깨우기”를 입력하세요. 128쌍을 다시 뽑아도 생활 기록은 그대로입니다.', 'Press N or enter “sleep lab wake after 155 min for 5 min”. Draw 128 pairs without changing the day.')} ${V.research(t, 'night')}</p>
  <p>${t('H 또는 시계 단추로 합성 맥파를 보세요. “손목시계 분당 114회 흔들림 120%”로도 열 수 있습니다.', 'Use H or the watch button to inspect a simulated wrist pulse. Try “wristwatch 114 rpm motion 120%”.')}</p>
   <p>${t('G 또는 셔츠 단추로 면과 폴리에스터의 수분량을 비교하세요. “옷이 얼마나 젖었어?”나 “면 셔츠 수분 지도”라고 입력해도 됩니다.', 'Press G or use the shirt button to compare cotton and polyester. Try “how wet is my shirt?” or “cotton shirt moisture map”.')}</p>
  <p>${t('걸으면 이동 거리로 계산합니다. 메뉴와 입력창을 쓰거나 다른 창을 볼 때는 멈춥니다.', 'Steps count by distance. Menus, typing and switching windows pause this clock.')}</p>

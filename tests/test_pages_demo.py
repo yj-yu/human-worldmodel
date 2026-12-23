@@ -93,7 +93,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "arrival.html", reports / "rhythm.html", reports / "passage.html",
         reports / "destination.html", reports / "duration.html", reports / "standing.html",
         reports / "pupil.html", reports / "outdoor.html", reports / "wrist.html",
-        reports / "flow.html", reports / "index.html",
+        reports / "flow.html", reports / "night.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -210,6 +210,62 @@ def staged_page(demo):
             worker.join()
             assert all(method == "GET" and url.startswith(base) for method, url in requests)
             assert not errors
+
+
+def test_bedroom_link_and_exact_half_minute_entry_keep_the_day_offline(staged_page):
+    page, base, _, started = staged_page
+    page.goto(base + "#world/night", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-night=true]")
+    page.context.set_offline(True)
+    query = """()=>['clock','room','vitals'].map(k=>document.querySelector('#hm-'+k).textContent)"""
+    before = page.evaluate(query)
+
+    def hit(key):
+        page.locator('[data-hm="night-' + key + '"]:visible').first.click()
+
+    assert page.input_value("#hn-seek") == "310"
+    assert page.is_hidden("#hn-branch")
+    assert page.inner_text("#hn-at") == "01:05:00"
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().frames") == 0
+    for w, h in [(390, 844), (320, 568), (568, 320), (1280, 760)]:
+        page.set_viewport_size({"width": w, "height": h})
+        hit("goto")
+        assert page.input_value("#hn-minute") == "155"
+        assert page.locator("#hn-panel").evaluate("p=>p.scrollWidth<=p.clientWidth+1")
+        page.fill("#hn-minute", "12.5")
+        page.press("#hn-minute", "Escape")
+        assert page.is_hidden("#hn-jump") and page.is_visible("#hn-plot")
+    hit("goto")
+    for value in ["360", "-0.5", "3.25", ""]:
+        page.fill("#hn-minute", value)
+        page.press("#hn-minute", "Enter")
+        assert page.is_visible("#hn-jump") and page.input_value("#hn-seek") == "310"
+    page.fill("#hn-minute", "120.5")
+    page.press("#hn-minute", "Enter")
+    assert page.inner_text("#hn-at") == "00:30:30"
+    assert page.input_value("#hn-seek") == "241"
+    hit("goto")
+    page.fill("#hn-minute", "155")
+    hit("jump")
+    hit("wake")
+    assert "01:05:00" in page.inner_text("#hn-range")
+    hit("trials")
+    hit("resume")
+    page.wait_for_selector("#hn-results:visible")
+    hit("max")
+    assert "+76.5" in page.inner_text("#hn-values")
+    hit("replay")
+    assert "+76.5" in page.inner_text("#hn-sum")
+    hit("return")
+    hit("study")
+    assert page.get_attribute("#hn-study a", "href") == "./research/night.html"
+    assert page.get_attribute("#hn-study a", "rel") == "noopener noreferrer"
+    hit("close")
+    assert page.url == base + "#world/home"
+    assert before == page.evaluate(query)
+    assert page.is_hidden("#hm-night")
+    assert not any(e.is_set() for e in started.values())
 
 
 def test_skin_is_interactive_before_any_geometry_and_export_waits_for_all(staged_page):

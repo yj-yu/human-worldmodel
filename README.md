@@ -6,7 +6,7 @@
 
 **“초코파이 한 상자 먹고 한 시간 뒤 소변”**을 [집](https://yj-yu.github.io/human-worldmodel/#world/home)에 입력하고 **[동선과 몸 상태 미리 보기](docs/68-home.md#실행-전에-동선과-몸-상태-살펴보기)**를 누르세요. 행동을 고르거나 혈당 그래프를 눌러 최고점으로 이동하고, 같은 순간을 인물·소화·비뇨·골격으로 바꿔 볼 수 있습니다. 첫 식사에서 **[여기서 바꾸기](docs/68-home.md#같은-시각에-두-경로-비교하기)**를 누르고 `10분 쉬고 물 250mL 마시고 같은 시각에 소변`을 입력하면 두 경로의 수치와 몸속 모습을 같은 시각에 비교할 수 있습니다. 과식과 요당 수치는 가상 실험용입니다.
 
-**“수면 실험 2시간 35분 뒤 5분 깨우기”**를 [집](https://yj-yu.github.io/human-worldmodel/#world/home)에 입력해 보세요. [같은 조건의 두 밤](docs/68-home.md#두-개의-밤을-같은-조건에서-비교하기) 중 한쪽만 깨워 30초 간격으로 수면 단계와 압력을 비교합니다. 집에서 **N**으로도 열립니다. [공개 수면 자료로 학습한 모형](tools/evidence/NIGHT.md)이며 생활 기록은 바뀌지 않습니다.
+**“수면 실험 2시간 35분 뒤 5분 깨우기”**를 [집](https://yj-yu.github.io/human-worldmodel/#world/home)에 입력해 보세요. [같은 조건의 두 밤](docs/68-home.md#두-개의-밤을-같은-조건에서-비교하기) 중 한쪽만 깨워 30초 간격으로 수면 단계와 압력을 비교합니다. 집에서 **N**으로도 열립니다. [침실 바로가기](https://yj-yu.github.io/human-worldmodel/#world/night)에서는 **여기서 B 깨우기 → 128쌍 → 이 시점부터 128쌍**을 누르고, 그래프의 한 쌍을 골라 다시 볼 수 있습니다. [공개 수면 자료로 학습한 모형](tools/evidence/NIGHT.md)이며 생활 기록은 바뀌지 않습니다.
 
 **“55분 안에 라면, 자전거 10분, 물 250mL, 설거지까지 알아서 해”**를 [집에서](https://yj-yu.github.io/human-worldmodel/#world/home) 입력해 보세요. [집안 목표](docs/68-home.md#집안-목표)에서 조리 전력량과 완료 시각을 비교하고, 남은 접시나 종료 시 방광 상한에 따라 바뀌는 동선을 확인할 수 있습니다.
 
@@ -151,7 +151,9 @@
 
 [두 번째 연구](docs/19-sensor-forecast.md)에서는 43명의 270끼로 식후 반응을 학습했습니다. 다른 기관의 58명, 652끼에 시험했을 때 영양 성분을 더 알려주면 두 시점의 평균 절대오차가 0.78 mg/dL 늘었습니다. 기존 생리식에 최근 관측을 반영하는 방법이 이 자료에서 가장 오차가 작았습니다.
 
-[연구 초안 16편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
+[연구 초안 17편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
+
+[다음 30초를 잘 맞히면 여섯 시간도 닮을까?](https://yj-yu.github.io/human-worldmodel/research/night.html)에서는 가정 77박으로 학습한 다섯 모형을 가정 75박과 병원 22박에서 평가했습니다. 수면 단계 이력을 쓰면 평가 점수는 나아졌지만 병원의 평균 서파 수면을 나이까지 써도 약 25분 적게 생성했습니다. [빈 구간 183개의 영향](tools/evidence/NIGHT_GAPS.md)과 [연령 분포만 아는 예측과의 비교](tools/evidence/NIGHT_MIX.md)도 확인했습니다.
 
 [같은 요속 표에서 나온 두 가지 평균 흐름 시간](https://yj-yu.github.io/human-worldmodel/research/flow.html)에서는 1,000명의 공개 요약 통계를 만족하는 가상 표 두 개를 만들었습니다. 평균 흐름 시간은 두 표에서 8.25초 차이가 납니다. 집에서 화장실을 다녀온 뒤 `최근 배뇨 과정`을 입력하고 흐르는 속도와 멈춘 시간을 바꿔 보세요.
 

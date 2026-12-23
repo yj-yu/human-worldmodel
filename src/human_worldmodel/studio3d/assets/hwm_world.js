@@ -2607,7 +2607,7 @@
       });
       panels.packChange(pack.info());
       stage = Stage.stage(host, st, {
-        covered: location.hash === '#world/home',
+        covered: ['#world/home', '#world/night'].includes(location.hash),
         toast,
         values,
         metric,
@@ -2631,6 +2631,7 @@
     // an assay value, profile, free-text action or a model download.
     const publicViews = new Map([
       ['#world/home', ['apartment']],
+      ['#world/night', ['apartment', { night: true }]],
       ['#world/labs', ['labs']],
       ['#world/rhythm', ['rhythm-lab']],
       ['#world/rhythm-sync', ['rhythm-lab', { record: true }]],

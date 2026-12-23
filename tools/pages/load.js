@@ -37,7 +37,8 @@
   const symbol = opening.querySelector('svg');
   const bodyPreview = preview.src;
   const isWorld = !location.hash || location.hash === '#world';
-  const isHome = location.hash === '#world/home';
+  const isNight = location.hash === '#world/night';
+  const isHome = isNight || location.hash === '#world/home';
   function showPreview(key) {
     opening.toggleAttribute('data-home', key === 'home');
     const image = key === 'home' ? preview.dataset.home
@@ -371,7 +372,8 @@
     for (const mesh of meshes) prepareMesh(mesh);
     pages.sort((a, b) => a.file[2] - b.file[2]);
     const sources = await initialScripts();
-    message.textContent = isHome ? '거실 조명과 동작 준비 중'
+    message.textContent = isNight ? '침실 조명과 수면 실험 준비 중'
+      : isHome ? '거실 조명과 동작 준비 중'
       : isWorld ? '전신 레이어와 지표 준비 중' : '조명과 단면 준비 중';
     await frame();
     window.__HWM_STUDIO_CONFIG__.publicDemo = true;

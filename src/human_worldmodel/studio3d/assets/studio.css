@@ -59426,3 +59426,53 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     font-size: 11px;
   }
 }
+
+#hm-root #hn-panel .hn-transport [data-hm='night-goto'] {
+  width: auto;
+  min-width: 0;
+  flex-shrink: 1;
+  margin-right: auto;
+  padding-inline: 6px;
+  background: none;
+  border-color: transparent;
+}
+#hn-elapsed {
+  color: #dfedfa;
+  margin: 0;
+  border-bottom: 1px dotted #b6d9f2;
+  font-variant-numeric: tabular-nums;
+}
+#hn-panel #hn-jump {
+  gap: 8px;
+  margin-top: 9px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #0c1c29;
+  flex-wrap: wrap;
+}
+#hn-panel #hn-jump label {
+  font-size: 12px;
+}
+#hn-panel #hn-minute {
+  width: 85px;
+  flex: 1;
+  max-width: 124px;
+  font-size: 15px;
+}
+#hn-study .w-research-link {
+  color: var(--na);
+  margin-top: 11px;
+  font-size: 12px;
+}
+@media (max-width: 370px) {
+  #hm-root #hn-panel .hn-transport [data-hm='night-goto'] {
+    padding-inline: 2px;
+  }
+  #hn-panel #hn-jump {
+    padding: 7px 3px;
+    gap: 4px;
+  }
+  #hn-panel #hn-jump label {
+    font-size: 11px;
+  }
+}

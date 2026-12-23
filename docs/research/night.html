@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>다음 30초와 여섯 시간 · Six hours of simulated sleep</title>
+<style>
+:root{--ink:#162f3b;--teal:#00665f;--rust:#a44320;--gray:#475f68;--rule:#c2d1d3;--wash:#eef6f4;
+  color:var(--ink);background:#e7edec;font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+article[lang=ko]{word-break:keep-all}
+article[lang=en] h1,article[lang=en] h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.028em}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,a:hover{color:var(--rust)}
+body>input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+#kr:checked~main [lang=en],#en:checked~main [lang=ko]{display:none}
+nav,main{width:min(100%,900px);margin:0 auto}
+nav{display:flex;gap:4px;align-items:center;padding:16px 0;font-size:14px}
+nav a{font-weight:bold;margin-right:auto}
+nav label{cursor:pointer;padding:7px 15px;border:1px solid var(--teal);border-radius:26px;color:var(--teal)}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{color:#fff;background:var(--teal)}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en]{outline:3px solid var(--rust);outline-offset:3px}
+section{background:white;padding:50px 8%;margin:0 auto 18px;box-shadow:0 3px 16px #12273408}
+header,footer{font-size:.76em;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;font-weight:bold;color:var(--gray)}
+header{padding-bottom:12px;border-bottom:2px solid var(--teal);margin-bottom:2.3em}
+header b{color:var(--teal);letter-spacing:.05em;text-transform:uppercase}
+header span{text-align:right}
+footer{margin-top:2.3em;border-top:1px solid var(--rule);padding-top:13px}
+footer a{text-decoration:none}
+h1,h2,h3{line-height:1.22;margin:.3em 0 .6em;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:2.53em}
+h2{font-size:1.94em}
+h3{font-size:1.06em;color:var(--teal);margin-top:1.3em}
+p{margin:.8em 0}
+.lead{font-size:1.15em;line-height:1.54}
+.eyebrow{font-size:.78em;color:var(--teal);font-weight:bold;letter-spacing:.07em;text-transform:uppercase}
+.summary{padding:1.1em 1.25em;background:var(--wash);border-left:3px solid var(--teal);margin:1.25em 0}
+.summary p{margin:.28em 0}
+.summary strong{font-size:1.32em;color:var(--teal)}
+small,figcaption,caption,.small{font-size:.83em;color:var(--gray);line-height:1.5}
+figure{margin:1.6em 0}
+figcaption{margin-top:.6em}
+.timeline{display:flex;gap:4px;margin:.45em 0}
+.timeline span{padding:1.1em .6em;flex:1;text-align:center;font-weight:700;
+  background:var(--wash);border-top:4px solid var(--teal)}
+.timeline span+span{background:#f5efe9;border-color:var(--rust)}
+.timeline span:last-child{background:#f4f7f9;border-color:var(--ink);border-top-style:dashed}
+.timeline small{display:block;font-weight:normal;font-size:.77em}
+table{width:100%;border-collapse:collapse;font-size:.86em;margin:1.1em 0;border-top:1.5px solid var(--teal)}
+th,td{text-align:right;padding:.52em .45em;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+caption{text-align:left;font-weight:bold;margin-bottom:.4em}
+thead th{color:var(--teal)}
+tbody th{font-weight:500}
+td{white-space:nowrap}
+tbody tr:hover td,tbody tr:hover th{background:var(--wash)}
+.good{color:var(--teal)}.bad{color:var(--rust)}
+
+ol{padding-left:1.45em;margin:.65em 0}
+li{padding-left:.3em;margin-bottom:.55em}
+li::marker{color:var(--teal);font-weight:bold}
+code{font-size:.94em;color:var(--ink)}
+.meta{font-size:.78em;color:var(--gray)}
+@media screen and (max-width:940px){nav{padding:15px 5%}}
+@media screen and (max-width:640px){
+ :root{font-size:16px}
+ h1{font-size:2.02em} h2{font-size:1.67em}
+ section{padding:32px 5%}
+ .lead{font-size:1.06em}
+ header,footer{font-size:.71em}
+ .timeline{gap:2px;font-size:.88em}
+ .timeline span{padding:.8em 3px}
+ .timeline small{font-size:.78em}
+ table,tbody,caption,tbody th{display:block;width:100%}
+ table{font-size:.9em}
+ caption{padding-top:9px}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ thead tr,thead th{max-width:1px;padding:0;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--rule)}
+ tbody th{grid-column:1/-1;font-weight:bold;color:var(--teal)}
+ td,th{padding:.25em .15em;border:none}
+ td{text-align:center;font-size:.94em}
+ td:before{content:attr(data-key);display:block;color:var(--gray);font-size:.79em;margin-bottom:3px}
+ nav label{padding:6px 9px}
+}
+@page{size:A4;margin:0}
+@media print{
+ :root{font-size:10.85pt;background:#fff;line-height:1.5;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{margin:0;box-shadow:none;width:210mm;height:296.9mm;position:relative;
+  break-after:page;padding:16mm 19mm 19mm}
+ section:last-child{break-after:auto}
+ header{margin-bottom:2em}
+ footer{position:absolute;bottom:14mm;left:19mm;right:19mm}
+ a{color:var(--teal)}
+}
+
+.chart{margin:1.2em 0}
+.chart input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+.chart label{display:inline-block;padding:.34em .85em;font-size:.82em;color:var(--teal);border:1px solid var(--teal);margin:0 0 .55em;border-radius:1em;cursor:pointer}
+.chart input:checked+label{background:var(--teal);color:white}
+.chart input:focus-visible+label{outline:3px solid var(--rust);outline-offset:2px}
+.jump{display:flex;flex-wrap:wrap;gap:.5em 1.1em;font-size:.87em;margin:1.5em 0}
+.formula{font-size:.94em;color:var(--ink);padding:.48em .95em;border-left:2px solid var(--rule)}
+.eyebrow{letter-spacing:.045em}
+.range-line{display:grid;grid-template-columns:9em 1fr 8.3em;column-gap:12px;align-items:center;margin:.65em 0}
+.range-line b{font-size:.91em}
+.range-line strong{text-align:right;font-size:.98em}
+.track{background:#eef2f4;display:block;position:relative;height:1.2em;border-radius:3px}
+.track:before{content:"";position:absolute;inset:0 0 0 0;background:repeating-linear-gradient(90deg,transparent,transparent calc(25% - 1px),#b8cacc85 calc(25% - 1px),#b8cacc85 25%)}
+.track i{position:absolute;background:currentColor;left:var(--x);width:var(--w);border-radius:3px;top:28%;height:44%}
+.track i:after,.track i:before{content:"";position:absolute;height:190%;top:-45%;width:2px;background:currentColor}
+.track i:after{right:0}
+.track i.point:after{height:1em;width:1em;top:50%;border-radius:50%;transform:translate(50%,-50%)}
+.axis{display:flex;justify-content:space-between;color:var(--gray);font-size:.91em;margin:0 calc(9.12em + 12px - 1ch) 0 calc(9.89em + 12px - 1ch)}
+.axis span{width:2ch;text-align:center}
+.track i.point:before{display:none}
+.chart figcaption{margin-top:1.2em}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1em 0}
+.cards div{background:var(--wash);padding:.84em 1em;border-top:3px solid var(--teal)}
+.cards div+div{background:#f9f1e9;border-color:var(--rust)}
+.cards strong{display:block;font-size:1.54em;margin:.1em 0;letter-spacing:-.03em}
+.cards small{display:block}
+.formula{font-family:Georgia,'Noto Sans CJK KR',serif;font-variant-numeric:lining-nums tabular-nums;background:#f2f6f7;line-height:1.4}
+h3+p{margin-top:-.2em}
+.cites{font-size:.91em}
+.cites li{margin:.46em 0}
+@media screen{
+ .chart .first:checked~.other-panel,.chart .other:checked~.first-panel,
+ .chart .inside:checked~.outside-panel,.chart .outside:checked~.inside-panel{display:none}
+}
+@media screen and (max-width:640px) {
+ .range-line{grid-template-columns:1fr auto;column-gap:4px;row-gap:5px;margin:.9em 0}
+ .range-line .track{grid-column:1/-1;grid-row:2;height:1.1em}
+ .range-line strong{grid-row:1;grid-column:2}
+ .range-line .track{margin:0 .8ch}
+ .axis{margin:0;font-size:.8em}
+ .chart label{font-size:.8em}
+ .cards{gap:8px}
+ .cards div{font-size:.93em;padding:.65em}
+ .cards strong{font-size:1.3em}
+ .cards small{font-size:.9em}
+ td{white-space:normal}
+ tbody tr:has(td:nth-child(5):last-child),tbody tr:has(td:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ table,tbody,tbody tr{max-width:100%}
+}
+@media print{
+ .chart label,.chart input,.other-panel,.outside-panel,.jump{display:none}
+ .chart{margin:1em 0}
+ article[lang=ko]{font-size:12.0pt}
+ article[lang=en]{font-size:11.75pt}
+ h1{font-size:2.35em}
+ h2{font-size:1.83em}
+ header{margin-bottom:1.5em}
+ .summary{margin:1em 0}
+ tr{break-inside:avoid}
+}
+.track i.bar{top:13%;height:74%;background:currentColor;opacity:.87}
+.track i.bar:after,.track i.bar:before{display:none}
+#ko-generators .chart tbody tr:nth-last-child(2),#en-generators .chart tbody tr:nth-last-child(2){background:var(--wash)}
+#ko-gaps th,#en-gaps th{white-space:normal}
+.chart .clock{margin-top:8px}
+.chart h3{font-size:1em}
+.separate{border-top:1px solid var(--rule);padding-top:.72em}
+@media screen{
+ .chart .blinded:checked~.assign-panel,.chart .assign:checked~.blinded-panel{display:none}
+}
+@media print{
+ .blinded-panel{display:none}
+ .range-line{margin:.6em 0}
+ .chart figcaption{margin:.9em 0}
+ article section table caption{margin-bottom:.15em}
+}
+
+.signal-study{margin:1em 0 .7em}
+.signal-study svg{display:block;width:100%;color:var(--ink);height:auto}
+.signal-study svg text{font:13px Arial,sans-serif;fill:var(--gray)}
+.signal-study svg .a{stroke:var(--teal)}
+.signal-study svg .b{stroke:var(--rust);stroke-dasharray:7 3}
+.signal-study figcaption b{color:var(--teal)}
+.signal-study figcaption b+b{color:var(--rust)}
+@media screen and (max-width:490px){.signal-study svg text{font-size:16px}}
+
+</style>
+</head>
+<body>
+<input id="kr" type="radio" name="language" checked>
+<input id="en" type="radio" name="language">
+<nav><a href="./">Human Worldmodel</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<!-- begin study -->
+<article lang="ko">
+<section id="ko-start"><header><b>Human Worldmodel　/　17</b><span>연구 초안</span></header><h1>다음 30초를 잘 맞히면 여섯 시간도 닮을까?</h1>
+<p class="eyebrow">수면 단계 생성 · Sleep-EDF Expanded · 2026년 12월 23일</p>
+<p class="lead">단계가 이어진 시간을 쓰는 모형에 최근 이력을 더하자, 다음 단계의 예측 오차가 줄었다. 하지만 모형이 스스로 여섯 시간을 만들어 내게 하자, 병원에서 기록한 서파 수면의 절반 정도만 재현했다.</p>
+<div class="cards">
+<div>다음 30초<strong>2.30%</strong><small>로그 손실 감소 · 병원</small></div>
+<div>여섯 시간<strong>0.61%</strong><small>에너지 점수 감소 · 병원</small></div>
+</div>
+<p class="small">감소율은 유지 시간 모형을 기준으로 계산했다. 두 점수는 서로 다른 과제를 평가한다.</p>
+<h3>서파 수면을 몇 분으로 예측했을까?</h3>
+<figure class="chart">
+<input class="first" id="ko-first" type="radio" name="ko-setting" checked><label for="ko-first">병원</label>
+<input class="other" id="ko-other" type="radio" name="ko-setting"><label for="ko-other">가정</label>
+<div class="first-panel">
+<div class="range-line bad"><b>관측</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:82.0455%"></i></span><strong>65.64</strong></div>
+<div class="range-line good"><b>나이 제외</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:40.7468%"></i></span><strong>32.60</strong></div>
+<div class="range-line good"><b>나이 일치</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:51.2425%"></i></span><strong>40.99</strong></div>
+<div class="axis" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span></div>
+</div>
+<div class="other-panel">
+<div class="range-line bad"><b>관측</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:52.5576%"></i></span><strong>42.05</strong></div>
+<div class="range-line good"><b>나이 제외</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:40.7945%"></i></span><strong>32.64</strong></div>
+<div class="range-line good"><b>나이 일치</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:39.5872%"></i></span><strong>31.67</strong></div>
+<div class="axis" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span></div>
+</div>
+<figcaption>그림 1 · 처음 6시간 중 서파 수면(3·4단계)의 평균 시간(분). 사람별로 밤을 평균했다. 예측도 기록이 있는 구간만 셌다. 나이는 결과를 본 뒤 추가로 시험했다.</figcaption>
+</figure>
+<p class="summary">병원에서 나이를 추가한 뒤에도 평균 약 25분을 놓쳤다. 모형에 개인의 나이를 알려 주는 이점도 비교 대상이 집단의 나이 분포까지 알고 있을 때 작아졌다.</p>
+<div class="jump"><a href="#ko-sample">설계 ↘</a><a href="#ko-generators">결과 ↘</a><a href="#ko-gaps">빈 구간 ↘</a><a href="#ko-cues">나이 ↘</a><a href="#ko-mixture">분포 ↘</a><a href="#ko-sources">재현 ↘</a></div>
+<p class="meta">AI 보조 분석 · 탐색적 연구 · 미투고 · 동료 심사 전 · 개인의 수면을 판독할 수 없음</p>
+<footer><a href="#ko-start">잠든 뒤 여섯 시간</a><span>01　/　07</span></footer></section>
+<section id="ko-sample"><header><b>Human Worldmodel　/　17</b><span>자료와 방법</span></header><h2>실제 이력을 줄 때와 스스로 이어 갈 때</h2>
+<p>공개된 수면 단계 판독과 소등 시각을 썼다. 가정 자료는 참가자 번호가 짝수인 사람에게서 학습하고 홀수인 사람으로 평가했다. 같은 모형으로 입면에 가벼운 어려움을 호소한 병원 참가자들의 위약 복용일도 평가했다.</p>
+<div class="timeline">
+<span>학습 · 가정<small>SC · 40 / 77</small></span>
+<span>가정<small>SC · 38 / 75</small></span>
+<span>병원<small>ST · 22 / 22</small></span>
+</div>
+<p class="small">사람 수 / 밤 수. SC는 Sleep Cassette, ST는 Sleep Telemetry다. 소등 후 처음 720구간 중 648개 이상에 판독이 있어야 포함했다. 학습 후보 78박 중 1박을 제외했다.</p>
+<h3>① 실제 단계를 계속 알려 주기</h3>
+<p>소등 직전 W로 시작한다. 30초마다 실제 다음 단계에 준 확률의 음의 자연로그를 구한다. W, 1, 2, 3+4, REM은 옛 R&amp;K 판독 범주다. 빈 구간을 만나면 이력을 지우고 다음 관측으로 다시 시작한다. 그 첫 관측은 채점하지 않는다.</p>
+<h3>② 가상의 밤을 끝까지 생성하기</h3>
+<p>모형별로 같은 난수로 32,768박을 생성했다. 30분씩 12묶음에서 5단계별로 보낸 시간을 분으로 세면 한 밤이 숫자 60개가 된다. 실제 기록에서 비어 있는 위치는 모형에서도 뺐다.</p>
+<p class="formula">에너지 점수 = E‖X − y‖₂ − ½ E‖X − X′‖₂</p>
+<p>관측 y와 모의 X의 평균 거리에서, 독립적인 모의 두 개 사이 평균 거리의 절반을 뺀다. 두 번째 항은 겹치지 않는 쌍으로 추정했다. 낮을수록 좋다. 단위는 분이지만 틀린 구간을 합한 시간은 아니다. 밤별 점수를 사람별로 평균하고 장소별로 다시 평균했다.</p>
+<h3>학습과 비교</h3>
+<p>학습에는 소등 후 최대 8시간, 유효한 전환 73,841개를 썼다. 경과 시간 모형은 15분마다 독립적인 단계 분포를 쓴다. 직전 단계 모형의 전이 확률에 유지 시간과 기억의 항을 더할 때는 벌점이 있는 로그 손실로 적합했다. GRU는 은닉 단위 12개로 72회 학습했다. 평가 전 모든 가중치를 고정했다.</p>
+<footer><a href="#ko-start">잠든 뒤 여섯 시간</a><span>02　/　07</span></footer></section>
+<section id="ko-generators"><header><b>Human Worldmodel　/　17</b><span>처음 정한 비교</span></header><h2>어떤 이력을 기억해야 할까?</h2>
+<p>직전 단계만 쓴 모형에 단계가 이어진 길이, 소등 후 경과 시간, 앞선 다른 단계를 더했다. 여기에 각 단계를 최근 얼마나 거쳤는지 2·15·60분 단위로 가중한 이력을 추가하는 것이 주된 비교다.</p>
+<figure class="chart">
+<input class="inside" id="ko-inside" type="radio" name="ko-generators" checked><label for="ko-inside">병원</label>
+<input class="outside" id="ko-outside" type="radio" name="ko-generators"><label for="ko-outside">가정</label>
+<div class="inside-panel">
+<table><caption>병원 · 관측 전환 평균 92.1</caption><thead><tr>
+<th scope="col">모형</th>
+<th scope="col">로그 손실</th>
+<th scope="col">에너지</th>
+<th scope="col">CRPS</th>
+<th scope="col">전환 수</th>
+</tr></thead><tbody>
+<tr><th scope="row">경과 시간</th>
+<td data-key="로그 손실">1.34174</td>
+<td data-key="에너지">47.484</td>
+<td data-key="CRPS">381.62</td>
+<td data-key="전환 수">481.6</td>
+</tr>
+<tr><th scope="row">직전 단계</th>
+<td data-key="로그 손실">0.46716</td>
+<td data-key="에너지">41.538</td>
+<td data-key="CRPS">19.43</td>
+<td data-key="전환 수">79.1</td>
+</tr>
+<tr><th scope="row">유지 시간</th>
+<td data-key="로그 손실">0.39841</td>
+<td data-key="에너지">38.895</td>
+<td data-key="CRPS">17.58</td>
+<td data-key="전환 수">78.2</td>
+</tr>
+<tr><th scope="row">기억</th>
+<td data-key="로그 손실">0.38923</td>
+<td data-key="에너지">38.659</td>
+<td data-key="CRPS">17.53</td>
+<td data-key="전환 수">79.2</td>
+</tr>
+<tr><th scope="row">GRU</th>
+<td data-key="로그 손실">0.38951</td>
+<td data-key="에너지">38.400</td>
+<td data-key="CRPS">17.41</td>
+<td data-key="전환 수">80.7</td>
+</tr>
+</tbody></table>
+</div>
+<div class="outside-panel">
+<table><caption>가정 · 관측 전환 평균 93.9</caption><thead><tr>
+<th scope="col">모형</th>
+<th scope="col">로그 손실</th>
+<th scope="col">에너지</th>
+<th scope="col">CRPS</th>
+<th scope="col">전환 수</th>
+</tr></thead><tbody>
+<tr><th scope="row">경과 시간</th>
+<td data-key="로그 손실">1.37773</td>
+<td data-key="에너지">46.114</td>
+<td data-key="CRPS">382.38</td>
+<td data-key="전환 수">484.2</td>
+</tr>
+<tr><th scope="row">직전 단계</th>
+<td data-key="로그 손실">0.48407</td>
+<td data-key="에너지">38.863</td>
+<td data-key="CRPS">21.42</td>
+<td data-key="전환 수">79.7</td>
+</tr>
+<tr><th scope="row">유지 시간</th>
+<td data-key="로그 손실">0.42283</td>
+<td data-key="에너지">37.454</td>
+<td data-key="CRPS">19.40</td>
+<td data-key="전환 수">78.7</td>
+</tr>
+<tr><th scope="row">기억</th>
+<td data-key="로그 손실">0.41405</td>
+<td data-key="에너지">37.303</td>
+<td data-key="CRPS">19.37</td>
+<td data-key="전환 수">79.7</td>
+</tr>
+<tr><th scope="row">GRU</th>
+<td data-key="로그 손실">0.41335</td>
+<td data-key="에너지">37.212</td>
+<td data-key="CRPS">19.24</td>
+<td data-key="전환 수">81.1</td>
+</tr>
+</tbody></table>
+</div>
+<figcaption>표 1 · 앞 세 점수는 작을수록 좋다. CRPS는 이웃한 판독 사이 전환 수를 절대 거리로 채점한다. 마지막 열은 모의 전환 횟수다.</figcaption>
+</figure>
+<table><caption>기억 − 유지 시간 · 사람별 차이</caption><thead><tr>
+<th scope="col">장소</th>
+<th scope="col">차이</th>
+<th scope="col">95% 구간</th>
+<th scope="col">개선 인원</th>
+</tr></thead><tbody>
+<tr><th scope="row">가정 · 로그</th>
+<td data-key="차이">−0.00879</td>
+<td data-key="95% 구간">[−0.01053, −0.00692]</td>
+<td data-key="개선 인원">36/38</td>
+</tr>
+<tr><th scope="row">가정 · 에너지</th>
+<td data-key="차이">−0.151</td>
+<td data-key="95% 구간">[−0.229, −0.070]</td>
+<td data-key="개선 인원">26/38</td>
+</tr>
+<tr><th scope="row">병원 · 로그</th>
+<td data-key="차이">−0.00918</td>
+<td data-key="95% 구간">[−0.01300, −0.00477]</td>
+<td data-key="개선 인원">19/22</td>
+</tr>
+<tr><th scope="row">병원 · 에너지</th>
+<td data-key="차이">−0.236</td>
+<td data-key="95% 구간">[−0.378, −0.088]</td>
+<td data-key="개선 인원">15/22</td>
+</tr>
+</tbody></table>
+<p class="small">사람을 5,000번 복원추출한 백분위 구간이다. 적합과 모의 오차는 반영하지 않는다. 에너지 차이의 모의 표준오차는 가정 0.027, 병원 0.026이다. 전환 수 점수 차이의 구간은 두 곳 모두 0을 포함했다.</p>
+<p class="summary">직전 단계를 문맥으로 보강했을 때 에너지 점수가 가장 많이 개선됐다. 이력을 더한 뒤의 추가 개선은 두 곳 모두 1% 미만이었다. 신경망(GRU)의 평균 에너지가 가장 낮았다. 두 방식의 우열을 가리는 검정은 정하지 않았다.</p>
+<footer><a href="#ko-start">잠든 뒤 여섯 시간</a><span>03　/　07</span></footer></section>
+<section id="ko-gaps"><header><b>Human Worldmodel　/　17</b><span>사후 분석 · 결측</span></header><h2>빠진 구간을 어떻게 채워도 같을까?</h2>
+<p class="lead">병원 기록 중 빈 구간이 전혀 없는 12명으로 한정하면 기억 모형의 에너지 점수가 더 좋은 사람은 5명뿐이었다. 사람을 그대로 두고, 비어 있는 구간에 무엇을 넣는지만 바꿔 보았다.</p>
+<table><caption>표 2 · 기억 − 유지 시간, 에너지 점수</caption><thead><tr>
+<th scope="col">장소</th>
+<th scope="col">빈 구간</th>
+<th scope="col">완전 기록</th>
+<th scope="col">위치 제외</th>
+<th scope="col">전부 채우기</th>
+</tr></thead><tbody>
+<tr><th scope="row">가정</th>
+<td data-key="빈 구간">64</td>
+<td data-key="완전 기록">−0.123</td>
+<td data-key="위치 제외">−0.151</td>
+<td data-key="전부 채우기">[−0.153, −0.149]</td>
+</tr>
+<tr><th scope="row">병원</th>
+<td data-key="빈 구간">119</td>
+<td data-key="완전 기록">−0.059</td>
+<td data-key="위치 제외">−0.236</td>
+<td data-key="전부 채우기">[−0.238, −0.206]</td>
+</tr>
+</tbody></table>
+<p class="small">완전 기록은 6시간을 다 판독한 밤만, 위치 제외는 전체 표본에서 판독된 부분만 썼다. 마지막 열은 전체 표본의 빈 구간을 모두 채웠을 때 가능한 두 끝값이다. 수치를 반올림했다.</p>
+<h3>한밤중에 비어 있는 30초</h3>
+<p>모든 빈 구간에 다섯 단계 중 하나를 넣었다. 같은 완성 기록을 두 모형과 대조했다. 점수에는 30분 안의 단계별 횟수만 필요하다. 빈 구간이 m개라면 가능한 횟수 조합은 (m+4)개 중 4개를 고르는 수와 같다.</p>
+<p>가장 큰 탐색에서는 한 밤에 4,953,375개 조합이 가능했다. 각 후보의 점수에 수학적 한계를 씌워 기존 끝값을 넘을 수 없는 것만 제외했다. 밤마다 따로 고른 끝값을 사람별로 평균한 뒤 전체 평균을 구했다.</p>
+<p class="summary">두 장소 모두 차이의 방향은 바뀌지 않았다. 빈 구간을 여러 단계로 나눌 수 있게 넓혀 계산해도 병원에서 차이의 상한은 −0.133 이하다. 완전 기록만 고르는 순간 비교 대상도 달라진다.</p>
+<p class="small">수치 탐색은 고정된 모의 경로에 한정된다. 한계는 확률 구간이 아니다. 움직임이나 미기록 구간에 하나의 정답이 있다고 가정할 필요는 없다.</p>
+<h3>그래도 남는 서파 수면 오차</h3>
+<p>병원에서 모든 빈 구간을 서파 수면으로 놓으면 전체 평균은 68.34분, 하나도 배정하지 않으면 65.64분이다. 모의 경로의 6시간을 모두 세면 기억 모형은 32.68분, 나이를 반영해도 41.11분이다. 첫 쪽의 그림은 판독된 위치만 세므로 값이 조금 다르다.</p>
+<footer><a href="#ko-start">잠든 뒤 여섯 시간</a><span>04　/　07</span></footer></section>
+<section id="ko-cues"><header><b>Human Worldmodel　/　17</b><span>사후 분석 · 나이</span></header><h2>개인의 나이와 집단의 나이 분포</h2>
+<p>병원에서 서파 수면을 적게 생성한 것을 보고 나이 분포를 살폈다. 학습 참가자는 평균 58.5세, 병원 참가자는 40.2세였다. 병원에서는 7명이 학습 자료의 최저 연령인 25세보다 어렸다.</p>
+<p>25~95세로 범위를 제한하고 5세 단위로 반올림했다. 단계별로 나이 항을 하나 더해 원래 학습 자료로 다시 적합했다. 모형에 누구의 나이를 알릴지에 따라 세 가지 예측을 비교했다.</p>
+<ol>
+<li><b>일치</b>는 그 사람의 나이를 쓴다.</li>
+<li><b>무작위</b>는 같은 집단에서 나이를 재배정한 뒤 채점한다. 본인도 포함해 모든 조합을 채점하고 평균했다.</li>
+<li><b>분포만</b>은 각 연령의 예측을 집단의 비율로 섞은 뒤 채점한다. 한 밤 동안 나이는 바뀌지 않는다.</li>
+</ol>
+<table><caption>표 3 · 여섯 시간 에너지 점수와 나이 정보</caption><thead><tr>
+<th scope="col">장소</th>
+<th scope="col">나이 제외</th>
+<th scope="col">나이 일치</th>
+<th scope="col">무작위</th>
+<th scope="col">분포만</th>
+</tr></thead><tbody>
+<tr><th scope="row">가정</th>
+<td data-key="나이 제외">37.303</td>
+<td data-key="나이 일치">36.991</td>
+<td data-key="무작위">37.602</td>
+<td data-key="분포만">37.335</td>
+</tr>
+<tr><th scope="row">병원</th>
+<td data-key="나이 제외">38.659</td>
+<td data-key="나이 일치">37.950</td>
+<td data-key="무작위">38.339</td>
+<td data-key="분포만">38.194</td>
+</tr>
+</tbody></table>
+<h3>먼저 섞는 것과 먼저 채점하는 것</h3>
+<p class="summary">두 사람의 관측값이 0과 4이고 각자의 나이를 주면 정확히 맞힌다고 하자. 무작위 나이로 채점한 절대 오차는 평균 2다. 두 값에 절반씩 확률을 둔 분포는 관측과의 평균 거리가 2이고, 독립적으로 뽑은 두 값 사이 평균 거리도 2다. 에너지 점수는 2 − ½ × 2 = 1이다.</p>
+<p class="small">두 방식 모두 집단의 나이 구성은 같다. 두 번째 방식은 누구의 나이를 써야 할지 모른다는 불확실성까지 나타낸다.</p>
+<h3>나이를 다시 배정해 보기</h3>
+<p>일치와 무작위의 에너지 점수 차이는 가정 −0.611, 병원 −0.389였다. 장소 안에서 19,999번 나이를 섞어 확인한 단측 p값은 0.00010과 0.01420이다. 나이와 기록이 무관할 때 서로 바꿀 수 있다고 가정한 탐색적 검정이다. 기록이 빈 위치도 이 가정에 영향을 줄 수 있다.</p>
+<footer><a href="#ko-start">잠든 뒤 여섯 시간</a><span>05　/　07</span></footer></section>
+<section id="ko-mixture"><header><b>Human Worldmodel　/　17</b><span>사후 분석 · 비교 기준</span></header><h2>개인 나이로 더 얻은 정보</h2>
+<p class="lead">연령 분포만 아는 모형을 기준으로 삼으면 나이 일치의 이점은 무작위 배정과 비교했을 때보다 가정에서 44%, 병원에서 37% 작아졌다.</p>
+<h3>나이를 맞춰서 줄어든 에너지 점수</h3>
+<figure class="chart">
+<input class="assign" id="ko-assign" type="radio" name="ko-advantages" checked><label for="ko-assign">두 집단 비교</label>
+<input class="blinded" id="ko-blinded" type="radio" name="ko-advantages"><label for="ko-blinded">모두 판독한 밤만</label>
+<div class="assign-panel">
+<div class="range-line bad"><b>가정 · 무작위</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:76.4140%"></i></span><strong>0.611</strong></div>
+<div class="range-line good"><b>가정 · 분포만</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:42.9582%"></i></span><strong>0.344</strong></div>
+<div class="range-line bad"><b>병원 · 무작위</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:48.6252%"></i></span><strong>0.389</strong></div>
+<div class="range-line good"><b>병원 · 분포만</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:30.5819%"></i></span><strong>0.245</strong></div>
+<div class="axis" aria-hidden="true"><span>0</span><span>0.2</span><span>0.4</span><span>0.6</span><span>0.8</span></div>
+</div>
+<div class="blinded-panel">
+<div class="range-line bad"><b>가정 · 무작위</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:62.4264%"></i></span><strong>0.499</strong></div>
+<div class="range-line good"><b>가정 · 분포만</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:29.5364%"></i></span><strong>0.236</strong></div>
+<div class="range-line bad"><b>병원 · 무작위</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:30.9587%"></i></span><strong>0.248</strong></div>
+<div class="range-line good"><b>병원 · 분포만</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:19.3036%"></i></span><strong>0.154</strong></div>
+<div class="axis" aria-hidden="true"><span>0</span><span>0.2</span><span>0.4</span><span>0.6</span><span>0.8</span></div>
+</div>
+<figcaption>그림 2 · 막대가 길수록 나이를 맞춘 모형의 이점이 크다. 무작위 비교는 나이의 일치 여부를 본다. 분포만 쓰는 비교는 나이를 모르는 예측에 개인 정보를 더하는 가치를 본다.</figcaption>
+</figure>
+<table><caption>표 4 · 일치 − 분포만, 음수일 때 일치가 유리</caption><thead><tr>
+<th scope="col">표본</th>
+<th scope="col">차이</th>
+<th scope="col">95% 구간</th>
+<th scope="col">개선 인원</th>
+</tr></thead><tbody>
+<tr><th scope="row">가정 · 전체</th>
+<td data-key="차이">−0.344</td>
+<td data-key="95% 구간">[−0.640, −0.037]</td>
+<td data-key="개선 인원">22/38</td>
+</tr>
+<tr><th scope="row">가정 · 완전</th>
+<td data-key="차이">−0.236</td>
+<td data-key="95% 구간">[−0.574, 0.109]</td>
+<td data-key="개선 인원">18/32</td>
+</tr>
+<tr><th scope="row">가정 · 25–95</th>
+<td data-key="차이">−0.299</td>
+<td data-key="95% 구간">[−0.557, −0.034]</td>
+<td data-key="개선 인원">20/35</td>
+</tr>
+<tr><th scope="row">병원 · 전체</th>
+<td data-key="차이">−0.245</td>
+<td data-key="95% 구간">[−0.489, 0.033]</td>
+<td data-key="개선 인원">18/22</td>
+</tr>
+<tr><th scope="row">병원 · 완전</th>
+<td data-key="차이">−0.154</td>
+<td data-key="95% 구간">[−0.456, 0.184]</td>
+<td data-key="개선 인원">6/12</td>
+</tr>
+<tr><th scope="row">병원 · 25–95</th>
+<td data-key="차이">−0.121</td>
+<td data-key="95% 구간">[−0.420, 0.188]</td>
+<td data-key="개선 인원">8/15</td>
+</tr>
+</tbody></table>
+<p class="small">참가자를 다시 뽑을 때마다 나이 분포도 다시 계산했다. 완전 기록과 원래 나이가 25~95세인 표본은 각각 따로 제한했다. 병원에서는 세 구간 모두 0을 포함한다.</p>
+<p class="summary">실제 배포 환경의 나이 구성은 다를 수 있다. 나이에 따른 개인의 변화나 원인과 결과는 이 비교로 알 수 없다.</p>
+<footer><a href="#ko-start">잠든 뒤 여섯 시간</a><span>06　/　07</span></footer></section>
+<section id="ko-sources"><header><b>Human Worldmodel　/　17</b><span>한계와 재현</span></header><h2>침실에서 볼 수 있는 것</h2>
+<p>가정과 병원은 참가자 구성, 환경과 판독 관행이 다를 수 있다. 공개 자료를 재사용했고 나이 분석은 결과를 본 뒤 시작했다. 모형 학습은 한 번뿐이며 여러 비교를 보정하지 않았다. 다른 집단에서 다시 평가해야 한다.</p>
+<p class="summary"><a href="../#world/night">침실 실험</a>을 열고 <b>여기서 B 깨우기</b>를 누른다. B가 5분 동안 깨어 있도록 하면 이후 이력이 달라진다. 128쌍에서 경로의 짝을 바꾸면 같은 사람의 변화처럼 보이는 값도 달라진다.</p>
+<figure class="signal-study"><svg aria-hidden="true" viewBox="0 0 592 130" fill="none"><rect x="170" y="5" width="68" height="97" fill="#fce0c0"/><text x="0" y="19">W</text><path d="M34 15H578" stroke="#cedada"/><text x="0" y="45">R</text><path d="M34 41H578" stroke="#cedada"/><text x="0" y="71">1</text><path d="M34 67H578" stroke="#cedada"/><text x="0" y="97">2</text><path d="M34 93H578" stroke="#cedada"/><text x="21" y="123">145</text><path d="M34 5V102" stroke="#adbabc" stroke-width=".8"/><text x="157" y="123">155</text><path d="M170 5V102" stroke="#adbabc" stroke-width=".8"/><text x="293" y="123">165</text><path d="M306 5V102" stroke="#adbabc" stroke-width=".8"/><text x="429" y="123">175</text><path d="M442 5V102" stroke="#adbabc" stroke-width=".8"/><text x="565" y="123">185</text><path d="M578 5V102" stroke="#adbabc" stroke-width=".8"/><path class="a" stroke-width="2.5" d="M34 91H204.0V13H210.8V65H217.6V91H244.8V65H272.0V91H367.2V39H448.8V65H469.2V91H578"/><path class="b" stroke-width="2.5" d="M34 95H170.0V17H272.0V69H346.8V95H367.2V43H448.8V17H469.2V69H489.6V95H578"/></svg>
+<figcaption>그림 3 · 잠자리에 든 뒤 145~185분, 모의 경로 1. <b>실선 A</b>와 <b>점선 B</b>는 2단계에서 시작한다. 155~160분에 B를 W로 고정했다. B는 162.5분에 1단계로 내려간다. R은 REM이다.</figcaption>
+</figure>
+<p>이 실험으로 누군가를 실제로 깨웠을 때의 반응을 예측할 수 없다. 압력, 조명이나 카페인은 단계 예측에 들어가지 않는다. 수면 측정과 진단에 쓸 수 없다.</p>
+<h3>자료와 선행 연구</h3>
+<ol class="cites">
+<li><a href="https://doi.org/10.13026/C2X676">Kemp et al. · PhysioNet, 2018</a>. Sleep-EDF Expanded 1.0.0의 단계 판독과 소등 시각, 나이. ODC-By 1.0.</li>
+<li><a href="https://doi.org/10.1067/mcp.2000.108669">Karlsson et al., 2000</a>. 밤의 시각과 전환 이후 시간.</li>
+<li><a href="https://doi.org/10.1111/j.1365-2869.2011.00937.x">Bianchi et al., 2012</a>. 유지 시간과 숨은 상태.</li>
+<li><a href="https://doi.org/10.1088/1361-6579/aad900">Kishi et al., 2018</a>. 단계 전환의 모의와 REM 주기.</li>
+<li><a href="https://doi.org/10.1093/sleep/27.7.1255">Ohayon et al., 2004</a>. 나이와 수면의 메타분석.</li>
+<li><a href="https://doi.org/10.1198/016214506000001437">Gneiting &amp; Raftery, 2007</a>. 확률 예측과 에너지 점수.</li>
+</ol>
+<h3>검증 기록</h3>
+<p class="small">기본 계획 <a href="https://github.com/yj-yu/human-worldmodel/commit/d3eacd3575eaf4dbeeabfc5ee98df5644b0344eb">d3eacd3</a>, 적합 <a href="https://github.com/yj-yu/human-worldmodel/commit/12296e3e35033f545d2d2be7a6b527555540c4c2">12296e3</a>, 나이 적합 <a href="https://github.com/yj-yu/human-worldmodel/commit/552ac25ec96ade00fdeae6ea0b5e4623ca06ae75">552ac25</a>, 추가 검증 <a href="https://github.com/yj-yu/human-worldmodel/commit/581a6046416ba5a9e448457b552c8fd3dfb0e96c">581a604</a>. 정식 사전 등록은 하지 않았다.</p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/581a6046416ba5a9e448457b552c8fd3dfb0e96c/tools/evidence/NIGHT.md">재현 절차</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/581a6046416ba5a9e448457b552c8fd3dfb0e96c/tools/evidence/NIGHT_AGE.md">나이 재배정</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/581a6046416ba5a9e448457b552c8fd3dfb0e96c/tools/evidence/NIGHT_GAPS.md">결측 한계와 증명</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/581a6046416ba5a9e448457b552c8fd3dfb0e96c/tools/evidence/NIGHT_MIX.md">연령 혼합 계산</a></p>
+<footer><a href="#ko-start">잠든 뒤 여섯 시간</a><span>07　/　07</span></footer></section>
+</article>
+<article lang="en">
+<section id="en-start"><header><b>Human Worldmodel　/　17</b><span>Research draft</span></header><h1>Does a better 30-second forecast make a better night?</h1>
+<p class="eyebrow">Sleep stage generation · Sleep-EDF Expanded · 23 December 2026</p>
+<p class="lead">Adding recent history to a duration model improved forecasts of the next stage. Left to generate six hours on its own, the same model produced only about half the slow-wave sleep recorded in hospital.</p>
+<div class="cards">
+<div>Next 30 seconds<strong>2.30%</strong><small>Lower log loss · Hospital</small></div>
+<div>Six hours<strong>0.61%</strong><small>Lower energy score · Hospital</small></div>
+</div>
+<p class="small">Reductions are relative to the Duration model. The scores evaluate different tasks.</p>
+<h3>How many minutes of slow-wave sleep?</h3>
+<figure class="chart">
+<input class="first" id="en-first" type="radio" name="en-setting" checked><label for="en-first">Hospital</label>
+<input class="other" id="en-other" type="radio" name="en-setting"><label for="en-other">Home</label>
+<div class="first-panel">
+<div class="range-line bad"><b>Observed</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:82.0455%"></i></span><strong>65.64</strong></div>
+<div class="range-line good"><b>No age</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:40.7468%"></i></span><strong>32.60</strong></div>
+<div class="range-line good"><b>Matched</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:51.2425%"></i></span><strong>40.99</strong></div>
+<div class="axis" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span></div>
+</div>
+<div class="other-panel">
+<div class="range-line bad"><b>Observed</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:52.5576%"></i></span><strong>42.05</strong></div>
+<div class="range-line good"><b>No age</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:40.7945%"></i></span><strong>32.64</strong></div>
+<div class="range-line good"><b>Matched</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:39.5872%"></i></span><strong>31.67</strong></div>
+<div class="axis" aria-hidden="true"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span></div>
+</div>
+<figcaption>Figure 1 · Mean minutes in stages 3 and 4 over six hours. Each person counts once. Predictions use the same scored positions. We explored age after seeing the first results.</figcaption>
+</figure>
+<p class="summary">Adding age left a mean shortfall of about 25 min in hospital. The apparent value of knowing a person's age also shrank when the comparator knew the age distribution of the group.</p>
+<div class="jump"><a href="#en-sample">Design ↘</a><a href="#en-generators">Results ↘</a><a href="#en-gaps">Gaps ↘</a><a href="#en-cues">Age ↘</a><a href="#en-mixture">Mixtures ↘</a><a href="#en-sources">Reproduce ↘</a></div>
+<p class="meta">AI assisted · Exploratory study · No peer review or submission · Cannot measure personal sleep</p>
+<footer><a href="#en-start">Six hours of sleep</a><span>01　/　07</span></footer></section>
+<section id="en-sample"><header><b>Human Worldmodel　/　17</b><span>Data and methods</span></header><h2>Two ways to generate the next stage</h2>
+<p>We used scored stages and lights-out times. Even-numbered home participants supplied training nights. Odd-numbered participants formed the home test. We applied the frozen models to placebo nights in hospital among people reporting mild difficulty falling asleep.</p>
+<div class="timeline">
+<span>Fit · home<small>SC · 40 / 77</small></span>
+<span>Home<small>SC · 38 / 75</small></span>
+<span>Hospital<small>ST · 22 / 22</small></span>
+</div>
+<p class="small">People / nights. SC is Sleep Cassette and ST Sleep Telemetry. We required labels for at least 648 of 720 half minutes. One of 78 candidate training nights was excluded.</p>
+<h3>1. Supply the observed history</h3>
+<p>Start awake (W) just before lights out. Score the negative natural log probability of the observed label every 30 s. Classes are W, 1, 2, 3+4 and REM from the original R&amp;K system. Gaps reset the history. The next observation restarts the model without being scored.</p>
+<h3>2. Feed each model its own draws</h3>
+<p>We generated 32,768 paths per method using common random numbers. Minutes in five stages within each of twelve half hours give 60 numbers per night. We omitted the same missing positions from the forecasts and the observations.</p>
+<p class="formula">Energy score = E‖X − y‖₂ − ½ E‖X − X′‖₂</p>
+<p>Subtract half the average distance between independent draws from the average distance to the observation y. Disjoint pairs estimate the second term. Lower is better. The unit is minutes, with no direct conversion to time mislabeled. We averaged nights within people, then people within settings.</p>
+<h3>Training and benchmarks</h3>
+<p>Training used up to eight hours per night and 73,841 targets. Clock draws independently in 15-minute bins. We fitted Duration and Memory as offsets to Chain using penalized log loss. The gated recurrent unit (GRU) had 12 hidden units and 72 updates. We froze all weights before evaluation.</p>
+<footer><a href="#en-start">Six hours of sleep</a><span>02　/　07</span></footer></section>
+<section id="en-generators"><header><b>Human Worldmodel　/　17</b><span>Planned comparisons</span></header><h2>How much history helps?</h2>
+<p>Duration extends a last-stage model with run length, time since lights out and the previous distinct stage. The primary comparison adds exponentially fading stage histories with time constants of 2, 15 and 60 minutes.</p>
+<figure class="chart">
+<input class="inside" id="en-inside" type="radio" name="en-generators" checked><label for="en-inside">Hospital</label>
+<input class="outside" id="en-outside" type="radio" name="en-generators"><label for="en-outside">Home</label>
+<div class="inside-panel">
+<table><caption>Hospital · Observed mean switches 92.1</caption><thead><tr>
+<th scope="col">Model</th>
+<th scope="col">Log loss</th>
+<th scope="col">Energy</th>
+<th scope="col">CRPS</th>
+<th scope="col">Switches</th>
+</tr></thead><tbody>
+<tr><th scope="row">Clock</th>
+<td data-key="Log loss">1.34174</td>
+<td data-key="Energy">47.484</td>
+<td data-key="CRPS">381.62</td>
+<td data-key="Switches">481.6</td>
+</tr>
+<tr><th scope="row">Chain</th>
+<td data-key="Log loss">0.46716</td>
+<td data-key="Energy">41.538</td>
+<td data-key="CRPS">19.43</td>
+<td data-key="Switches">79.1</td>
+</tr>
+<tr><th scope="row">Duration</th>
+<td data-key="Log loss">0.39841</td>
+<td data-key="Energy">38.895</td>
+<td data-key="CRPS">17.58</td>
+<td data-key="Switches">78.2</td>
+</tr>
+<tr><th scope="row">Memory</th>
+<td data-key="Log loss">0.38923</td>
+<td data-key="Energy">38.659</td>
+<td data-key="CRPS">17.53</td>
+<td data-key="Switches">79.2</td>
+</tr>
+<tr><th scope="row">GRU</th>
+<td data-key="Log loss">0.38951</td>
+<td data-key="Energy">38.400</td>
+<td data-key="CRPS">17.41</td>
+<td data-key="Switches">80.7</td>
+</tr>
+</tbody></table>
+</div>
+<div class="outside-panel">
+<table><caption>Home · Observed mean switches 93.9</caption><thead><tr>
+<th scope="col">Model</th>
+<th scope="col">Log loss</th>
+<th scope="col">Energy</th>
+<th scope="col">CRPS</th>
+<th scope="col">Switches</th>
+</tr></thead><tbody>
+<tr><th scope="row">Clock</th>
+<td data-key="Log loss">1.37773</td>
+<td data-key="Energy">46.114</td>
+<td data-key="CRPS">382.38</td>
+<td data-key="Switches">484.2</td>
+</tr>
+<tr><th scope="row">Chain</th>
+<td data-key="Log loss">0.48407</td>
+<td data-key="Energy">38.863</td>
+<td data-key="CRPS">21.42</td>
+<td data-key="Switches">79.7</td>
+</tr>
+<tr><th scope="row">Duration</th>
+<td data-key="Log loss">0.42283</td>
+<td data-key="Energy">37.454</td>
+<td data-key="CRPS">19.40</td>
+<td data-key="Switches">78.7</td>
+</tr>
+<tr><th scope="row">Memory</th>
+<td data-key="Log loss">0.41405</td>
+<td data-key="Energy">37.303</td>
+<td data-key="CRPS">19.37</td>
+<td data-key="Switches">79.7</td>
+</tr>
+<tr><th scope="row">GRU</th>
+<td data-key="Log loss">0.41335</td>
+<td data-key="Energy">37.212</td>
+<td data-key="CRPS">19.24</td>
+<td data-key="Switches">81.1</td>
+</tr>
+</tbody></table>
+</div>
+<figcaption>Table 1 · Lower is better for the first three columns of scores. CRPS uses absolute distance to score counts of adjacent stage changes. The last column gives the simulated mean.</figcaption>
+</figure>
+<table><caption>Memory − Duration · paired differences</caption><thead><tr>
+<th scope="col">Setting</th>
+<th scope="col">Difference</th>
+<th scope="col">95% interval</th>
+<th scope="col">Improved</th>
+</tr></thead><tbody>
+<tr><th scope="row">Home · log</th>
+<td data-key="Difference">−0.00879</td>
+<td data-key="95% interval">[−0.01053, −0.00692]</td>
+<td data-key="Improved">36/38</td>
+</tr>
+<tr><th scope="row">Home · energy</th>
+<td data-key="Difference">−0.151</td>
+<td data-key="95% interval">[−0.229, −0.070]</td>
+<td data-key="Improved">26/38</td>
+</tr>
+<tr><th scope="row">Hospital · log</th>
+<td data-key="Difference">−0.00918</td>
+<td data-key="95% interval">[−0.01300, −0.00477]</td>
+<td data-key="Improved">19/22</td>
+</tr>
+<tr><th scope="row">Hospital · energy</th>
+<td data-key="Difference">−0.236</td>
+<td data-key="95% interval">[−0.378, −0.088]</td>
+<td data-key="Improved">15/22</td>
+</tr>
+</tbody></table>
+<p class="small">Percentile intervals use 5,000 participant resamples, excluding fit and simulation uncertainty. Monte Carlo SEs for energy differences were 0.027 at home and 0.026 in hospital. Both switch CRPS intervals included zero.</p>
+<p class="summary">Duration made the larger gain over Chain. Memory added less than 1% in either setting. A neural benchmark (GRU) had the lowest mean energy scores. We specified no test of superiority between GRU and Memory.</p>
+<footer><a href="#en-start">Six hours of sleep</a><span>03　/　07</span></footer></section>
+<section id="en-gaps"><header><b>Human Worldmodel　/　17</b><span>Post hoc · missing labels</span></header><h2>Could the gaps reverse the result?</h2>
+<p class="lead">Among the 12 fully scored hospital nights, Memory beat Duration on energy for only five people. We asked what could change if we kept everyone and varied only the labels in the gaps.</p>
+<table><caption>Table 2 · Energy, Memory − Duration</caption><thead><tr>
+<th scope="col">Setting</th>
+<th scope="col">Gaps</th>
+<th scope="col">Complete</th>
+<th scope="col">Masked</th>
+<th scope="col">Fill all gaps</th>
+</tr></thead><tbody>
+<tr><th scope="row">Home</th>
+<td data-key="Gaps">64</td>
+<td data-key="Complete">−0.123</td>
+<td data-key="Masked">−0.151</td>
+<td data-key="Fill all gaps">[−0.153, −0.149]</td>
+</tr>
+<tr><th scope="row">Hospital</th>
+<td data-key="Gaps">119</td>
+<td data-key="Complete">−0.059</td>
+<td data-key="Masked">−0.236</td>
+<td data-key="Fill all gaps">[−0.238, −0.206]</td>
+</tr>
+</tbody></table>
+<p class="small">Complete uses fully scored nights only. Masked retains the whole cohort at observed positions. The final column gives the two attainable endpoints for that cohort after completing every half minute. Values are rounded.</p>
+<h3>An unknown half minute</h3>
+<p>We allowed any of five stages in each gap and scored both generators against the same completion. Only counts within each half hour matter. A block with m gaps has (m+4 choose 4) count vectors.</p>
+<p>One night admitted 4,953,375 vectors. We bounded the distances to each and discarded only candidates unable to improve an attained endpoint. We could choose endpoints separately by night, then average within and across people.</p>
+<p class="summary">Neither difference could change sign. Even allowing fractional allocations of missing time, an independent upper bound in hospital is below −0.133. Restricting to complete records also changes the group being compared.</p>
+<p class="small">These bounds concern a fixed simulation bank and carry no confidence level. Movement or unrecorded time need not have a unique stage.</p>
+<h3>A shortfall under every completion</h3>
+<p>In hospital, assigning all or none of the gaps to stages 3+4 yields 68.34 or 65.64 minutes. Counting every simulated position gives 32.68 minutes for Memory and 41.11 with age. Figure 1 uses only scored positions and so differs slightly.</p>
+<footer><a href="#en-start">Six hours of sleep</a><span>04　/　07</span></footer></section>
+<section id="en-cues"><header><b>Human Worldmodel　/　17</b><span>Post hoc · age</span></header><h2>Whose age goes where?</h2>
+<p>After seeing the shortfall in hospital slow-wave sleep, we examined ages. Mean age was 58.5 years in training and 40.2 in hospital. Seven hospital participants were younger than the training minimum of 25.</p>
+<p>We rounded ages to five years and clipped them to 25–95. We refitted Memory to the original training data with one age feature per current stage. We compared three uses of those ages.</p>
+<ol>
+<li><b>Matched</b> uses the participant’s own age.</li>
+<li><b>Random</b> reassigns ages within a setting before scoring. We averaged scores over all recipient and donor combinations, including self.</li>
+<li><b>Mixture</b> scores one predictive distribution that mixes ages in the group’s proportions. Each generated path uses one age throughout.</li>
+</ol>
+<table><caption>Table 3 · Six-hour energy by access to age</caption><thead><tr>
+<th scope="col">Setting</th>
+<th scope="col">No age</th>
+<th scope="col">Matched</th>
+<th scope="col">Random</th>
+<th scope="col">Mixture</th>
+</tr></thead><tbody>
+<tr><th scope="row">Home</th>
+<td data-key="No age">37.303</td>
+<td data-key="Matched">36.991</td>
+<td data-key="Random">37.602</td>
+<td data-key="Mixture">37.335</td>
+</tr>
+<tr><th scope="row">Hospital</th>
+<td data-key="No age">38.659</td>
+<td data-key="Matched">37.950</td>
+<td data-key="Random">38.339</td>
+<td data-key="Mixture">38.194</td>
+</tr>
+</tbody></table>
+<h3>Why the order matters</h3>
+<p class="summary">Suppose two outcomes are 0 and 4, each predicted perfectly with the correct age. A random age scores 2 on average. A distribution placing half its mass at each point is 2 away from the observation on average. Its two independent draws are also 2 apart on average. Its energy score is 2 − ½ × 2 = 1.</p>
+<p class="small">The two controls use the same age composition. Only the mixture expresses uncertainty about which age to use.</p>
+<h3>Reassigning ages</h3>
+<p>Matched minus random energy was −0.611 at home and −0.389 in hospital. One-sided p values from 19,999 age permutations were 0.00010 and 0.01420. This exploratory test assumes exchangeability within settings under the null, including with respect to missingness.</p>
+<footer><a href="#en-start">Six hours of sleep</a><span>05　/　07</span></footer></section>
+<section id="en-mixture"><header><b>Human Worldmodel　/　17</b><span>Post hoc · comparator</span></header><h2>What does an individual age add?</h2>
+<p class="lead">Giving the comparator the group’s age distribution as a mixture reduced the apparent gain of matching by 44% at home and 37% in hospital relative to random assignment.</p>
+<h3>Reduction in energy score with a matched age</h3>
+<figure class="chart">
+<input class="assign" id="en-assign" type="radio" name="en-advantages" checked><label for="en-assign">Compare settings</label>
+<input class="blinded" id="en-blinded" type="radio" name="en-advantages"><label for="en-blinded">Complete nights only</label>
+<div class="assign-panel">
+<div class="range-line bad"><b>Home · Random</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:76.4140%"></i></span><strong>0.611</strong></div>
+<div class="range-line good"><b>Home · Mixture</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:42.9582%"></i></span><strong>0.344</strong></div>
+<div class="range-line bad"><b>Hospital · Random</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:48.6252%"></i></span><strong>0.389</strong></div>
+<div class="range-line good"><b>Hospital · Mixture</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:30.5819%"></i></span><strong>0.245</strong></div>
+<div class="axis" aria-hidden="true"><span>0</span><span>0.2</span><span>0.4</span><span>0.6</span><span>0.8</span></div>
+</div>
+<div class="blinded-panel">
+<div class="range-line bad"><b>Home · Random</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:62.4264%"></i></span><strong>0.499</strong></div>
+<div class="range-line good"><b>Home · Mixture</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:29.5364%"></i></span><strong>0.236</strong></div>
+<div class="range-line bad"><b>Hospital · Random</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:30.9587%"></i></span><strong>0.248</strong></div>
+<div class="range-line good"><b>Hospital · Mixture</b><span class="track" aria-hidden="true"><i class="bar" style="--x:0%;--w:19.3036%"></i></span><strong>0.154</strong></div>
+<div class="axis" aria-hidden="true"><span>0</span><span>0.2</span><span>0.4</span><span>0.6</span><span>0.8</span></div>
+</div>
+<figcaption>Figure 2 · Longer bars favor matching. Random reassignment tests whether the pairing matters. The mixture asks how much an individual age adds to an anonymous forecast.</figcaption>
+</figure>
+<table><caption>Table 4 · Matched − mixture, negative favors matching</caption><thead><tr>
+<th scope="col">Sample</th>
+<th scope="col">Difference</th>
+<th scope="col">95% interval</th>
+<th scope="col">Improved</th>
+</tr></thead><tbody>
+<tr><th scope="row">Home · all</th>
+<td data-key="Difference">−0.344</td>
+<td data-key="95% interval">[−0.640, −0.037]</td>
+<td data-key="Improved">22/38</td>
+</tr>
+<tr><th scope="row">Home · full</th>
+<td data-key="Difference">−0.236</td>
+<td data-key="95% interval">[−0.574, 0.109]</td>
+<td data-key="Improved">18/32</td>
+</tr>
+<tr><th scope="row">Home · 25–95</th>
+<td data-key="Difference">−0.299</td>
+<td data-key="95% interval">[−0.557, −0.034]</td>
+<td data-key="Improved">20/35</td>
+</tr>
+<tr><th scope="row">Hospital · all</th>
+<td data-key="Difference">−0.245</td>
+<td data-key="95% interval">[−0.489, 0.033]</td>
+<td data-key="Improved">18/22</td>
+</tr>
+<tr><th scope="row">Hospital · full</th>
+<td data-key="Difference">−0.154</td>
+<td data-key="95% interval">[−0.456, 0.184]</td>
+<td data-key="Improved">6/12</td>
+</tr>
+<tr><th scope="row">Hospital · 25–95</th>
+<td data-key="Difference">−0.121</td>
+<td data-key="95% interval">[−0.420, 0.188]</td>
+<td data-key="Improved">8/15</td>
+</tr>
+</tbody></table>
+<p class="small">We rebuilt age frequencies in each participant resample. Complete nights and original ages 25–95 are separate restrictions. All three hospital intervals include zero.</p>
+<p class="summary">A new population may have a different age distribution. This comparison cannot identify an individual aging trajectory or a causal effect.</p>
+<footer><a href="#en-start">Six hours of sleep</a><span>06　/　07</span></footer></section>
+<section id="en-sources"><header><b>Human Worldmodel　/　17</b><span>Limits and reproduction</span></header><h2>What the bedroom can show</h2>
+<p>Participants, setting and scoring practices may differ between home and hospital. We reused public records and explored age after the initial results. We trained each model once and made multiple comparisons without adjustment. An independent cohort is needed.</p>
+<p class="summary">Open the <a href="../#world/night">bedroom</a> and press <b>Wake B here</b>. Forcing B awake for five minutes changes its later history. In the 128 pairs, reassigning partners can change the apparent response within a pair.</p>
+<figure class="signal-study"><svg aria-hidden="true" viewBox="0 0 592 130" fill="none"><rect x="170" y="5" width="68" height="97" fill="#fce0c0"/><text x="0" y="19">W</text><path d="M34 15H578" stroke="#cedada"/><text x="0" y="45">R</text><path d="M34 41H578" stroke="#cedada"/><text x="0" y="71">1</text><path d="M34 67H578" stroke="#cedada"/><text x="0" y="97">2</text><path d="M34 93H578" stroke="#cedada"/><text x="21" y="123">145</text><path d="M34 5V102" stroke="#adbabc" stroke-width=".8"/><text x="157" y="123">155</text><path d="M170 5V102" stroke="#adbabc" stroke-width=".8"/><text x="293" y="123">165</text><path d="M306 5V102" stroke="#adbabc" stroke-width=".8"/><text x="429" y="123">175</text><path d="M442 5V102" stroke="#adbabc" stroke-width=".8"/><text x="565" y="123">185</text><path d="M578 5V102" stroke="#adbabc" stroke-width=".8"/><path class="a" stroke-width="2.5" d="M34 91H204.0V13H210.8V65H217.6V91H244.8V65H272.0V91H367.2V39H448.8V65H469.2V91H578"/><path class="b" stroke-width="2.5" d="M34 95H170.0V17H272.0V69H346.8V95H367.2V43H448.8V17H469.2V69H489.6V95H578"/></svg>
+<figcaption>Figure 3 · Simulated minutes 145–185, seed 1. <b>Solid A</b> and <b>dashed B</b> begin in stage 2. B is held awake (W) from 155 to 160 min and reaches stage 1 at 162.5. R denotes REM.</figcaption>
+</figure>
+<p>We did not test the effect of waking anyone. Pressure, light and caffeine do not drive the stages. These simulations cannot measure sleep or support diagnosis.</p>
+<h3>Data and related work</h3>
+<ol class="cites">
+<li><a href="https://doi.org/10.13026/C2X676">Kemp et al. · PhysioNet, 2018</a>. Sleep-EDF Expanded 1.0.0. Stage labels, lights out and ages. ODC-By 1.0.</li>
+<li><a href="https://doi.org/10.1067/mcp.2000.108669">Karlsson et al., 2000</a>. Time of night and time since transition.</li>
+<li><a href="https://doi.org/10.1111/j.1365-2869.2011.00937.x">Bianchi et al., 2012</a>. Durations and hidden states.</li>
+<li><a href="https://doi.org/10.1088/1361-6579/aad900">Kishi et al., 2018</a>. Simulated transitions and REM cycles.</li>
+<li><a href="https://doi.org/10.1093/sleep/27.7.1255">Ohayon et al., 2004</a>. Age and sleep meta-analysis.</li>
+<li><a href="https://doi.org/10.1198/016214506000001437">Gneiting &amp; Raftery, 2007</a>. Probabilistic forecasts and energy score.</li>
+</ol>
+<h3>Audit trail</h3>
+<p class="small">Initial plan <a href="https://github.com/yj-yu/human-worldmodel/commit/d3eacd3575eaf4dbeeabfc5ee98df5644b0344eb">d3eacd3</a>, fit <a href="https://github.com/yj-yu/human-worldmodel/commit/12296e3e35033f545d2d2be7a6b527555540c4c2">12296e3</a>, age fit <a href="https://github.com/yj-yu/human-worldmodel/commit/552ac25ec96ade00fdeae6ea0b5e4623ca06ae75">552ac25</a>, sensitivity <a href="https://github.com/yj-yu/human-worldmodel/commit/581a6046416ba5a9e448457b552c8fd3dfb0e96c">581a604</a>. No formal preregistration.</p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/581a6046416ba5a9e448457b552c8fd3dfb0e96c/tools/evidence/NIGHT.md">Reproduction</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/581a6046416ba5a9e448457b552c8fd3dfb0e96c/tools/evidence/NIGHT_AGE.md">Age reassignment</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/581a6046416ba5a9e448457b552c8fd3dfb0e96c/tools/evidence/NIGHT_GAPS.md">Bounds and proof</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/581a6046416ba5a9e448457b552c8fd3dfb0e96c/tools/evidence/NIGHT_MIX.md">Mixture analysis</a></p>
+<footer><a href="#en-start">Six hours of sleep</a><span>07　/　07</span></footer></section>
+</article>
+<!-- end study -->
+</main>
+</body>
+</html>
