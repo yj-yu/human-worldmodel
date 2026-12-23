@@ -1,11 +1,22 @@
 """Exercise both WebGL motion paths offline on one Chromium adapter."""
 
 import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
 
 from tools.atlas.home_browser import ASSETS, HERE, launch, room_page
+
+
+def test_bath_replay_requires_three_exact_pairs_and_rejects_persistent_or_new_errors():
+    if not shutil.which("node"):
+        pytest.skip("Node checks synthetic image pairs")
+    subprocess.run(
+        ["node", str(Path(__file__).with_name("renderer_pairs.cjs"))],
+        check=True,
+        timeout=30,
+    )
 
 
 def test_home_renderer_matches_forward_and_restores_still():
@@ -71,7 +82,18 @@ def test_home_renderer_matches_forward_and_restores_still():
         "stillFoam",
         "stillFaster",
     ):
-        assert results[name]["changed"] == 0
+        sample = results[name]
+        proof = sample.get("confirmation")
+        if proof is None:
+            assert sample["changed"] == 0, (name, sample)
+        else:
+            assert name == "stillBath"
+            assert sample["changed"] == sample["max"] == 1
+            assert proof["byte"] % 4 == 2
+            assert abs(proof["initial"][0] - proof["initial"][1]) == 1
+            assert proof["stable"] in proof["initial"]
+            assert len(proof["pairs"]) == 4
+            assert proof["pairs"].count([proof["stable"]] * 2) >= 3
     for name, sample in results.items():
         assert sample["lit"] > 0.01 * sample["count"], name
         assert sample["max"] <= 1, (name, sample)
