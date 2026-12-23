@@ -418,6 +418,7 @@
     motion = null,
     detail = false,
     occlusion = null,
+    headFrame = null,
     shades = null,
     section = null,
     wrist: watch = null,
@@ -508,14 +509,21 @@
       const jaw = dish ? S.HomeJaw.pose(dish) : null;
       const eye = m.world([0, 0, 0]);
       let target = [0, -0.061, -2.6];
-      if (focus) {
-        const gaze = S.HomeMesh.sub(focus, eye);
-        target = [0, 1, 2].map((i) => {
+      // The cornea and lid charts need the posed head axes even
+      // when there is no object to fix on. No scale in this frame.
+      if (headFrame) {
+        headFrame.set(eye, 12);
+        headFrame[15] = 1;
+      }
+      if (focus || headFrame) {
+        const gaze = focus && S.HomeMesh.sub(focus, eye);
+        for (let i = 0; i < 3; i++) {
           const axis = [0, 0, 0];
           axis[i] = 1;
           const p = S.HomeMesh.sub(m.world(axis), eye);
-          return p[0] * gaze[0] + p[1] * gaze[1] + p[2] * gaze[2];
-        });
+          if (headFrame) headFrame.set(p, 4 * i);
+          if (gaze) target[i] = p[0] * gaze[0] + p[1] * gaze[1] + p[2] * gaze[2];
+        }
       }
       if (motion?.look) {
         // Keep the point of regard close to a held object.

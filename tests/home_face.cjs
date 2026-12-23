@@ -179,6 +179,54 @@ for (const coarse of [false, true]) {
   assert.deepEqual(offsets(base), start);
   assert.deepEqual(offsets(mesh(center, 0, coarse)), start);
 }
+// Compare the two edges of the opening in the undeformed head frame.
+// During a blink they should follow the globe even in a downward glance.
+// Sample common columns of the 27-column iris and the 36-column lids.
+for (const aim of [center, [0.037, -0.42, -0.45]]) {
+  for (const close of [0, 0.5, 11 / 12, 1]) {
+    const m = G.create();
+    m.part(4, () => V.head(m, false, 0, close, aim));
+    for (const k of [-1, 1]) {
+      const lid = (r) => m.patches.find((p) => p.m === G.Mat.skin && p.region === r && p.points[0] * k > 0);
+      const upper = lid(4),
+        lower = lid(5);
+      const eye = irises(m.patches).find((p) => p.eye === k);
+      const point = (p, col, row) => {
+        const j = 6 * (row * (p.nx + 1) + (col * p.nx) / 9);
+        return p.points.subarray(j, j + 3);
+      };
+      for (let col = 0; col <= 9; col++) {
+        const top = point(upper, col, 0),
+          bottom = point(lower, col, lower.ny);
+        if (close === 1) {
+          for (let i = 0; i < 3; i++) near(top[i], bottom[i], 0.00006);
+          continue;
+        }
+        const high = point(eye, col, eye.ny),
+          low = point(eye, col, 0);
+        assert(top[1] >= bottom[1]);
+        for (const i of [0, 1]) {
+          near(top[i], high[i]);
+          near(bottom[i], low[i]);
+        }
+        // The soft margins sit just above the globe.
+        assert(high[2] >= top[2] && high[2] - top[2] < 0.00025);
+        assert(low[2] >= bottom[2] && low[2] - bottom[2] < 0.00021);
+      }
+      if (close === 0 && aim === center) {
+        const row = 6 * Math.round(eye.ny / 2) * (eye.nx + 1);
+        const at = (i, axis) => eye.points[row + 6 * i + axis];
+        let front = 0;
+        for (let i = 1; i <= eye.nx; i++) if (at(i, 2) < at(front, 2)) front = i;
+        near(at(front, 0), k * 0.0313, 0.0006);
+        // Normals point outward on either side. A flat or laterally
+        // tilted surface would move the glint in only one direction.
+        assert(at(front, 5) < -0.98);
+        assert(k * at(8, 3) < -0.44 && k * at(19, 3) > 0.44);
+      }
+    }
+  }
+}
 assert.deepEqual(B.look(0), [0, 0]);
 for (let i = 0; i < 1735; i++) {
   const t = i / 100;
@@ -197,7 +245,23 @@ for (const job of actions) {
   for (const phase of [0, 0.09, 0.29, 0.53, 0.74, 1]) {
     const state = scene(job, phase);
     const saved = JSON.stringify(state);
-    const full = A.build({ ...state, plan: true, detail: true });
+    const headFrame = new Float32Array(16);
+    const full = A.build({ ...state, plan: true, detail: true, headFrame });
+    // GLSL projects the lid back onto the face chart using the transpose.
+    // Check that this really is an orthonormal, rigid frame.
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j <= i; j++) {
+        let dot = 0;
+        for (let d = 0; d < 3; d++) dot += headFrame[i * 4 + d] * headFrame[j * 4 + d];
+        near(dot, +(i === j));
+      }
+    }
+    near(headFrame[15], 1);
+    for (const { points, eye } of irises(full)) {
+      let x = 0;
+      for (let i = 0; i < 3; i++) x += (points[i] - headFrame[12 + i]) * headFrame[i];
+      near(x, eye * 0.01738);
+    }
     const cheap = A.build({ ...state, plan: true, coarse: true });
     const gaze = offsets(full);
     assert.deepEqual(gaze, offsets(cheap));

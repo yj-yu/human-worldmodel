@@ -894,21 +894,21 @@
   // Horizontal rings from chin to crown. More sampling near the eyes, nose
   // and lips gives one continuous skin surface even in profile.
   const skull = [
-    [-110, 0.03, 81.03, -80.97],
-    [-108, 17, 92, -55],
-    [-103, 29, 96, -19],
-    [-94, 42, 95, 12],
-    [-83, 54, 93, 36],
-    [-74, 61, 92, 52],
-    [-68, 64, 94.4, 60],
-    [-59, 66.8, 96, 66],
-    [-48, 70.6, 95, 77],
-    [-41, 73.2, 94.6, 81],
-    [-34, 75, 94, 84],
-    [-28, 76.9, 93, 87],
-    [-22, 77.9, 91.9, 89],
-    [-15, 78, 91.6, 92],
-    [-7, 77.2, 92, 95],
+    [-108.8, 0.03, 77.03, -76.97],
+    [-106.8, 16, 87.4, -52],
+    [-101.8, 28.7, 92.6, -19],
+    [-94, 41.9, 94, 13],
+    [-83, 54.2, 92.7, 36],
+    [-74, 60.9, 92.3, 50],
+    [-68, 63, 94.1, 57],
+    [-59, 65.5, 96, 67],
+    [-48, 68.7, 95, 76],
+    [-41, 71, 94.6, 80],
+    [-34, 73, 94, 84],
+    [-28, 74.6, 93, 87],
+    [-22, 75.8, 91.9, 89],
+    [-15, 76.8, 91.6, 92],
+    [-7, 76.85, 92, 95],
     [1, 76.1, 92.5, 98],
     [12, 75.8, 95, 102],
     [22, 76.4, 96, 103],
@@ -942,29 +942,31 @@
     // Continuous dorsum, bulb and soft-tissue triangles under the alae.
     const axis = Math.abs(signed - 0.63 * g((y + 27) / 19));
     const bridge =
-      (13.6 * g((y + 16) / 19.8) + 5.8 * g((y + 23) / 29)) * g(axis / (7.55 + 1.32 * g((y - 1) / 10)));
-    const tip = 13.51 * g(axis / 10.92) * g((y + 30.9 + 0.9 * offset) / 8.66);
-    const wing = 9.65 * g((x - 12.06) / 5.7) * g((y + 34.2 - 0.44 * offset) / 6.02);
-    const crease = 2.38 * g((x - 18.2 + 0.24 * (y + 34)) / 2.82) * g((y + 34) / 7.5);
-    const nostril = 2.31 * g((x - 9.36) / 3.74) * g((y + 37.75 - 0.27 * (x - 9.36)) / 1.93);
-    const septum = 5.3 * g(axis / 4.29) * g((y + 38.3) / 4.97);
-    const philtrum = 1.51 * g((x - 4.2 + 0.13 * (y + 47)) / 2.67) * g((y + 47) / 9.31);
+      (12.71 * g((y + 16.3) / 20.6) + 5.3 * g((y + 23) / 27.2)) * g(axis / (7.99 + 1.35 * g((y - 1) / 10)));
+    const tip = 13.49 * g(axis / 10.12) * g((y + 30.9 + 0.9 * offset) / 8.66);
+    const wing = 10.07 * g((x - 12.69) / 5.44) * g((y + 33.93 - 0.51 * offset) / 5.47);
+    const crease = 2.1 * g((x - 18.6 + 0.24 * (y + 34)) / 2.82) * g((y + 34) / 7.5);
+    const nostril = 3.42 * g((x - 9.36) / 3.81) * g((y + 37.75 - 0.27 * (x - 9.36)) / 1.93);
+    const septum = 5.04 * g(axis / 3.82) * g((y + 38.3) / 4.97);
+    const philtrum = 1.03 * g((x - 4.24 + 0.148 * (y + 47)) / 2.67) * g((y + 47) / 9.31);
     const cheek =
-      7.37 * g((x - 43 - 0.21 * (y + 23)) / 23.9) * g((y + 23.7 + offset - 0.22 * (x - 44)) / 15.2);
-    const socket = 8.08 * g((x - 30) / 19.8) * g((y + 0.88 - offset) / 12.5);
-    const brow = 6.14 * g((x - 29) / 25) * g((y - 13.5 - offset - 0.14 * (x - 29)) / 8.18);
-    const orbit = 1.26 * g((x - 33) / 16) * g((y + 9.68 + offset) / 3.2);
-    const trough = 1.26 * g((x - 23) / 15.8) * g((y + 13 + 0.32 * (x - 27) - offset) / 3.64);
-    const temple = 4.18 * g((x - 64) / 9.9) * g((y - 3.1) / 20);
-    const chin = 2.21 * g(x / 23.5) * g((y + 92) / 11);
-    const jaw = 5.8 * g((x - 41) / 21) * g((y + 57) / 18);
-    const masseter = 3.84 * g((x - 57) / 12.2) * g((y + 65) / 18);
+      6.44 * g((x - 43 - 0.22 * (y + 23)) / 24.6) * g((y + 24.7 + offset - 0.22 * (x - 44)) / 18.4);
+    const socket = 7.79 * g((x - 29.5) / 20.8) * g((y + 0.88 - offset) / 12.5);
+    const brow = 6.09 * g((x - 29) / 24.7) * g((y - 13.5 - offset - 0.14 * (x - 29)) / 8.18);
+    // The soft pad below the orbit sits under the lid and the cheek.
+    const pad = 2.36 * g((x - 34.7) / 10.62) * g((y + 5.15 - offset) / 7.91);
+    const orbit = 1.54 * g((x - 33) / 16.5) * g((y + 10.21 + offset) / 3.61);
+    const trough = 1.14 * g((x - 23) / 16.5) * g((y + 13 + 0.32 * (x - 27) - offset) / 3.64);
+    const temple = 3.03 * g((x - 64) / 10.4) * g((y - 3.1) / 20);
+    const chin = 3.17 * g(x / 24.6) * g((y + 89) / 13.3);
+    const jaw = 4.55 * g((x - 40.4) / 18.2) * g((y + 60.7) / 17.5);
+    const masseter = 2.75 * g((x - 57) / 13.8) * g((y + 65) / 18);
     const line = 22.6 - 0.32 * (y + 50) - 0.005 * (y + 50) ** 2 + offset;
-    const smile = 2 * g((x - line) / 3.29) * g((y + 48) / 13.9);
-    const muzzle = 2.55 * g((x - 8) / 14.93) * g((y + 55) / 16);
-    const lip = 1.65 * g(x / 17) * g((y + 69) / 5.9);
-    const corner = 1.52 * g((x - 25) / 4.3) * g((y + 61.4 - offset) / 4.53);
-    const chinFold = 1.48 * g(x / 16) * g((y + 77.2) / 5);
+    const smile = 1.21 * g((x - line) / 3.29) * g((y + 48) / 13.9);
+    const muzzle = 2.91 * g((x - 8) / 15.3) * g((y + 55) / 15.6);
+    const lip = 1.96 * g(x / 18.1) * g((y + 69) / 5.31);
+    const corner = 1.38 * g((x - 25) / 4.3) * g((y + 61.4 - offset) / 4.53);
+    const chinFold = 1.16 * g(x / 16) * g((y + 77.2) / 4.77);
     return (
       bridge +
       tip +
@@ -976,6 +978,7 @@
       cheek -
       socket +
       brow +
+      pad +
       orbit -
       trough -
       temple +
@@ -1053,7 +1056,16 @@
         0.26 * k +
         arch *
           ((1 - close) * (v * 8.45 - 3.76 - down * (1.19 + 2.89 * v)) - close * 1.55 + 1.61 * (0.41 - u));
-      const surface = 0.12 + 0.3 * taper(u) + arch * (2.92 + 2.08 * v * (1 - v) * 4 * (1 - close));
+      // The face recedes towards the temple. Solve depth in the head
+      // frame so each margin tracks the same convex globe during a blink.
+      const x = (u - 0.5) * 27.84;
+      const h = y + 1.505 - 0.26 * k;
+      const r2 = x * x + h * h;
+      const globe = 75.91 + Math.sqrt(Math.max(9, 149 - r2)) + 0.97 * g(r2 / 33.8);
+      const delta = globe + frontZ(k * (31.3 + x), y);
+      const fade = clamp((1 - u) * 5);
+      const blend = fade * fade * (3 - 2 * fade) * Math.min(1, 13 * u);
+      const surface = 0.15 + 0.17 * taper(u) + 0.5 * blend * (delta + Math.sqrt(delta * delta + 0.42));
       return [17.38 + 27.84 * u, y, surface];
     };
     if (!asleep) {
@@ -1070,34 +1082,33 @@
       }
     }
     // Roll the upper lid over the top of the globe and into the brow.
-    ribbon(m, k, 36, 10, 0xc5815e, (u, v) => {
+    ribbon(m, k, 36, 13, skin, (u, v) => {
       const [x, y, d] = lid(u, 1);
       return [
-        x,
-        y + v * (0.19 + 2.66 * taper(u) + (4.13 + 4.62 * close + 3.73 * down * (1 - close)) * shape(u)),
+        x + v * v * (u - 0.5) * 6.7,
+        y + v * (0.19 + 3.16 * taper(u) + (4.98 + 4.85 * close + 3.73 * down * (1 - close)) * shape(u)),
         d * (1 - v) ** 2 * (1 + 2 * v) +
           0.24 * (1 - v) * taper(u) -
-          0.161 * v +
-          shape(u) * 2.46 * Math.sin(v * Math.PI) * (1 - v),
+          0.061 * v +
+          shape(u) * 2.22 * Math.sin(v * Math.PI) * (1 - v),
       ];
     });
     m.patches.at(-1).region = 4;
     // Keep the lower lid in place when the lashes meet.
-    ribbon(m, k, 36, 7, 0xc88664, (u, v) => {
+    ribbon(m, k, 36, 12, skin, (u, v) => {
       const [x, y, d] = lid(u, 0);
       return [
-        x,
-        y - (1 - v) * (0.24 + 2.56 * taper(u) + 2.45 * shape(u)),
-        -0.091 * (1 - v) +
-          0.193 * v * taper(u) +
-          d * v * v * (3 - 2 * v) +
-          1.44 * v * Math.sin(v * Math.PI) * shape(u),
+        x + (1 - v) ** 2 * (u - 0.5) * 9,
+        y - (1 - v) * (0.19 + 3.17 * taper(u) + 5.28 * shape(u)),
+        -0.042 * (1 - v) +
+          (d + 0.19 * taper(u)) * v ** 3 * (4 - 3 * v) +
+          1.44 * v * v * Math.sin(v * Math.PI) * shape(u),
       ];
     });
     m.patches.at(-1).region = 5;
     if (!asleep) {
       // The moist line just inside the lower eyelid.
-      ribbon(m, k, 24, 2, 0xb6705b, (u, v) => {
+      ribbon(m, k, 24, 2, 0xb26d56, (u, v) => {
         const [x, y, d] = lid(u, 0);
         return [x, y + (v - 0.33) * (0.08 + 0.31 * shape(u)), d + 0.42 * taper(u)];
       });
@@ -1109,9 +1120,9 @@
         return [x, y, d + 0.128 + 0.376 * a * Math.sin(v * Math.PI)];
       });
     }
-    ribbon(m, k, 36, 3, 0x63382b, (u, v) => {
+    ribbon(m, k, 36, 3, 0x64352c, (u, v) => {
       const [x, y, d] = lid(u, 1);
-      return [x, y + (v - 0.32) * (0.16 + (0.41 + 0.86 * u) * shape(u)), d + 1.18 * taper(u)];
+      return [x, y + (v - 0.32) * (0.16 + (0.41 + 0.86 * u) * shape(u)), d + 0.63 * taper(u)];
     });
     // Follow the arch of the lashes through the blink. On the way
     // down they rotate with the lid, approaching the finer lower row.
@@ -1123,7 +1134,7 @@
         const length = (0.73 + 0.43 * a + 0.268 * Math.sin(i * 1.82 + k)) * (0.53 + 0.47 * shape(a));
         const lean = 0.38 + 2.28 * (a - 0.32) + 0.42 * Math.sin(i * 5.26);
         const roll = upper ? 1 - close * 0.87 - 0.27 * down * (1 - close) : 1;
-        const thickness = upper ? 0.19 : 0.126;
+        const thickness = upper ? 0.213 : 0.128;
         ribbon(m, k, 1, 4, upper ? 0x48271e : 0x784135, (u, v) => {
           const [x, y, d] = root;
           const drag = v * length;
@@ -1132,9 +1143,10 @@
           return [
             x + drag * lean + f,
             y + (upper ? 0.247 : -0.317) + curl * drag - f * lean,
-            d + (upper ? 1.08 : 0.395) + drag * (upper ? 3.46 : 2.07),
+            d + (upper ? 0.61 : 0.315) + drag * (upper ? 3.46 : 2.07),
           ];
         });
+        m.patches.at(-1).region = upper ? 10 : 11;
         m.patches.at(-1).portrait = !upper || i % 4 !== 0;
       }
     }

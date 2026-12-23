@@ -806,6 +806,7 @@
       }
     }
     const occlusion = new Float32Array(12 * 8);
+    const headFrame = new Float32Array(16);
     const shades = new Float32Array(8 * 4);
     const dryFabric = new Float32Array(16);
     let pickPanel,
@@ -878,7 +879,7 @@
       if (key === bodyKey) return;
       bodyKey = key;
       section = scene.section ? {} : null;
-      const body = S.HomeActor.build({ ...scene, occlusion, shades, section });
+      const body = S.HomeActor.build({ ...scene, occlusion, headFrame, shades, section });
       if (section) {
         section.blocks = S.HomeSection.indices(body);
         if (linked && section.matrix) {
@@ -1337,6 +1338,7 @@
         gl.uniform1i(u.uReflection, plane > 0 ? 3 : 0);
         gl.uniform1f(u.uMirror, plane);
         gl.uniform1f(u.uPupil, pupil);
+        if (u.uHead) gl.uniformMatrix4fv(u.uHead, false, headFrame);
         if (bank) gl.uniform3f(u.uWindow, +(bank.axis === 0), +(bank.axis === 2), -bank.at);
         else gl.uniform3f(u.uWindow, 0, 0, 0);
         gl.uniform1f(u.uReady, ready ? 1 : 0);
