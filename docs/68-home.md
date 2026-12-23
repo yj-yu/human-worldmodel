@@ -340,6 +340,8 @@
 
 [얼굴 시점 열기](https://yj-yu.github.io/human-worldmodel/#world/face) · [동공 비교 열기](https://yj-yu.github.io/human-worldmodel/#world/pupil)
 
+[![오전 여덟 시 집 안의 얼굴과 몸 상태 패널](images/home-portrait.jpg)](https://yj-yu.github.io/human-worldmodel/#world/face)
+
 인물 주위를 돌면 각막에 비치는 창틀과 머릿결의 윤기가 함께 움직인다. 한입을 먹을 때 두 눈은 같은 조각을 바라보고, 눈꺼풀은 손을 내려다보는 시선을 따라간다. 카메라를 옮겨도 시뮬레이션에서 시선이 향하는 곳은 바뀌지 않는다. WebGL을 쓸 수 없으면 두 링크 모두 동공 비교 도식을 연다.
 
 [![식탁에서 초코파이를 입에 가까이 가져온 순간의 얼굴 시점](images/home-face.jpg)](https://yj-yu.github.io/human-worldmodel/#world/home)

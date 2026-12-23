@@ -87,6 +87,10 @@ globalThis.checkMotionRenderer = async () => {
     }
     canvas.style.width = portrait ? '272px' : '524px';
     canvas.style.height = portrait ? '482px' : '316px';
+    if (config.size) {
+      canvas.style.width = config.size[0] + 'px';
+      canvas.style.height = config.size[1] + 'px';
+    }
     const v = R.camera(canvas.clientWidth, canvas.clientHeight, state, renderer.rig);
     renderer.render(v, state, moving);
     const pixels = new Uint8Array(canvas.width * canvas.height * 4);
@@ -452,6 +456,33 @@ globalThis.checkMotionRenderer = async () => {
     return [focusedFrames, deferredStills];
   });
   results.macro = { still0, still1, side, change, repeat, resume, counts };
+  // Test the full apartment at desktop and phone aspect ratios. Each
+  // replay changes resolution and pass, then returns to the same camera.
+  const wide = {
+    follow: true,
+    heading: 0.37,
+    minute: 480,
+    size: [640, 424],
+  };
+  const vertical = { ...wide, size: [352, 748] };
+  const pane = { station: 'window', sky: 'rain', size: wide.size };
+  const pair = (config) =>
+    both.map((item) => {
+      item.renderer.rig.reset();
+      return draw(item, config, false, false);
+    });
+  const home = pair(wide);
+  const phone = compareImages(...pair(vertical));
+  const zoom = { ...eyes(2.3), size: wide.size };
+  const pupils = pair(zoom);
+  const iris = compareImages(...pupils);
+  const aperture = compareImages(pupils[1], draw(fast, { ...eyes(5.2), size: wide.size }, false, false));
+  const rain = compareImages(...pair(pane));
+  draw(fast, wide, true, false);
+  fast.renderer.rig.reset();
+  const replay = compareImages(home[1], draw(fast, wide, false, false));
+  const paths = both.map(({ renderer }) => renderer.info().coverageFrames);
+  results.room = { landscape: compareImages(...home), phone, iris, aperture, rain, replay, paths };
   for (const { renderer } of both) renderer.dispose();
   return results;
 };

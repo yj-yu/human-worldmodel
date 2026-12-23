@@ -1,8 +1,10 @@
 # 방 안에서 빛과 동공 비교하기
 
-[집으로 이동](https://yj-yu.github.io/human-worldmodel/#world/home) · [조작법](68-home.md) · [한글·영문 초안](https://yj-yu.github.io/human-worldmodel/research/pupil.html) · [재현 절차](../tools/evidence/PUPIL.md) · [연구 계획](../tools/evidence/PUPIL_PROTOCOL.md) · [기록 간격 점검](../tools/evidence/PUPIL_TRANSFER.md)
+[동공 비교 열기](https://yj-yu.github.io/human-worldmodel/#world/pupil) · [집으로 이동](https://yj-yu.github.io/human-worldmodel/#world/home) · [조작법](68-home.md) · [한글·영문 초안](https://yj-yu.github.io/human-worldmodel/research/pupil.html) · [재현 절차](../tools/evidence/PUPIL.md) · [연구 계획](../tools/evidence/PUPIL_PROTOCOL.md) · [기록 간격 점검](../tools/evidence/PUPIL_TRANSFER.md)
 
 아침 거실과 어두운 방에서 지름을 비교한다. 화면에서 검은 원의 **지름**이 조금 커져도 **면적**은 그 제곱에 비례해 커진다.
+
+[![아침 거실에서 모의 조도 461 lx와 10 lx의 동공 지름·면적 비교](images/home-pupil.jpg)](https://yj-yu.github.io/human-worldmodel/#world/pupil)
 
 1. 집 안에서 멈춘 다음 **I**를 누른다. **몸속 → 동공** 또는 **얼굴 → 동공**으로도 열 수 있다. 3D에서는 돋보기로 한쪽 눈을 확대하거나 드래그로 옆에서 볼 수 있다. 2D에서는 같은 수치로 홍채 도식의 중앙 지름을 바꾼다.
 2. A에는 방의 모의 조도가 들어간다. B는 밝은 방에서 10 lx, 어두운 방에서 800 lx로 시작한다. 조건을 번갈아 누르면 같은 눈을 각 조건에서 볼 수 있다. 선택된 조건의 슬라이더나 숫자 칸에서 조도를 바꾼다. 나이 설정은 두 조건에 함께 적용된다.

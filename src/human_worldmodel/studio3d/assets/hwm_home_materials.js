@@ -311,6 +311,61 @@ ${cutaway}
  colourType=vec4(tint,float(8*material+layer)/255.);
 }
 `;
+  // Re-rasterize the room at the canvas sample positions. The centre of
+  // an edge pixel belongs to one lit surface, but other samples may be on
+  // a different wall or behind the arm. Apply coverage to each separately.
+  const coverage = `#version 300 es
+precision highp float;
+precision highp int;
+${surface}
+uniform sampler2D grain;
+uniform highp sampler2D uFrame,uWorldZ,uColourType;
+uniform vec3 uEye,uLight;
+out vec4 colour;
+${crowns}
+const ivec2 offsets[8]=ivec2[8](
+ ivec2(1,0),ivec2(-1,0),ivec2(0,-1),ivec2(0,1),
+ ivec2(1,1),ivec2(-1,1),ivec2(-1,-1),ivec2(1,-1)
+);
+bool sameSurface(vec4 v){
+ return int(v.a*255.+.5)==8*material+layer;
+}
+void main(){
+ if(material==15 && chart.x>=192. && chart.x<224. && gapInCrown(P,N,leafy(P,N)))discard;
+ ivec2 p=ivec2(gl_FragCoord.xy);
+ vec4 centre=texelFetch(uWorldZ,p,0);
+ vec3 delta=centre.xyz-P;
+ if(centre.w<1.&&dot(delta,delta)<1.e-9&&sameSurface(texelFetch(uColourType,p,0))){
+   colour=texelFetch(uFrame,p,0);
+   return;
+ }
+ // Look for the nearest lit sample with matching material and layer.
+ // Penalize depth jumps in units of the local footprint. The actor's
+ // colour bytes can encode other quantities (e.g. the hair tangent).
+ ivec2 size=textureSize(uFrame,0);
+ float footprint=distance(uEye,P)/float(size.y);
+ float scale=.003/max(1.e-7,footprint*footprint);
+ float best=2.;
+ ivec2 pick=p;
+ for(int i=0;i<8;i++){
+   ivec2 q=clamp(p+offsets[i],ivec2(0),size-1);
+   vec4 other=texelFetch(uColourType,q,0);
+   vec4 point=texelFetch(uWorldZ,q,0);
+   if(point.w>=1.||!sameSurface(other))continue;
+   vec3 d=point.xyz-P;
+   vec3 tint=other.rgb-C;
+   float cost=(layer==4?0.:dot(tint,tint))+scale*dot(d,d);
+   if(cost<best){
+     best=cost;
+     pick=q;
+   }
+ }
+ // A feature narrower than a pixel may have no centre anywhere nearby.
+ // Give its actual coverage an ambient colour, never the occluded surface.
+ vec3 base=material==22?vec3(.18,.128,.09):C;
+ colour=best<2.?texelFetch(uFrame,pick,0):vec4(base*(.25+.67*uLight.x),1.);
+}
+`;
   const common = `
 uniform vec2 uResolution;
 uniform vec3 uLight; // daylight, sunlight, lamp intensity
@@ -2195,6 +2250,7 @@ void main(){
 }`;
   S.HomeMaterials = Object.freeze({
     focus,
+    coverage,
     vs,
     fs,
     capture: capture(cloth, confection),

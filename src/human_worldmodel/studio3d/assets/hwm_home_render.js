@@ -304,15 +304,24 @@
     let ready = false,
       live = true,
       frames = 0;
+    // Both baked images decode from the local bundle. On software show
+    // the small interactive frame until they settle, then invalidate once
+    // even if one image was rejected. Avoid queuing two unlit full stills.
+    let loading = spec.code === light.code ? 2 : 0;
+    function decoded() {
+      loading--;
+      if (live && (!software || !loading)) wake();
+    }
     if (spec.code === light.code) {
       const atlas = new Image();
+      atlas.onerror = decoded;
       atlas.onload = () => {
-        if (!live || atlas.width !== light.size || atlas.height !== light.size) return;
+        if (!live || atlas.width !== light.size || atlas.height !== light.size) return decoded();
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, field);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
         ready = true;
-        wake();
+        decoded();
       };
       atlas.src = 'data:image/webp;base64,' + light.webp;
     }
@@ -337,14 +346,16 @@
     gl.generateMipmap(gl.TEXTURE_2D);
     if (spec.code === light.code) {
       const image = new Image();
+      image.onerror = decoded;
       image.onload = () => {
-        if (!live || image.width !== pitch * glossy.positions.length || image.height !== pitch * 3) return;
+        if (!live || image.width !== pitch * glossy.positions.length || image.height !== pitch * 3)
+          return decoded();
         gl.activeTexture(gl.TEXTURE12);
         gl.bindTexture(gl.TEXTURE_2D, specular);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
         gl.generateMipmap(gl.TEXTURE_2D);
         glossReady = true;
-        wake();
+        decoded();
       };
       image.src = 'data:image/webp;base64,' + light.gloss_webp;
     }
@@ -437,7 +448,7 @@
       gl.generateMipmap(gl.TEXTURE_2D);
     }
     // Mirrors and software motion use single-sample offscreen buffers.
-    // Keep the full-resolution default framebuffer multisampled at rest.
+    // The default framebuffer retains the canvas multisample grid.
     function target(unit) {
       const tex = texture(unit, true);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -482,8 +493,8 @@
     const copy = motion ? program(src.background, src.copy) : null;
     // Store the visible sample before evaluating lighting. On software
     // WebGL this avoids shading the apartment behind every finger.
-    // Full materials in settled macro and anatomy views. Normal
-    // stills retain the multisampled path.
+    // Full materials at rest. For eligible apartment views, replay
+    // coverage on the canvas after shading the visible samples.
     function deferred() {
       if (!software || !gl.getExtension('EXT_color_buffer_float')) return null;
       let capture, shade;
@@ -608,6 +619,18 @@
       return { shade, still, prepare, begin, resolve, frames: () => frames, stills: () => detailedFrames };
     }
     const gbuffer = deferred();
+    let coverageProgram,
+      coverageFrames = 0;
+    function coverage() {
+      if (coverageProgram === undefined) {
+        try {
+          coverageProgram = program(src.vs, src.coverage);
+        } catch {
+          coverageProgram = null;
+        }
+      }
+      return coverageProgram;
+    }
     const contact = S.HomeContact?.create({ gl, program, texture, release, software });
     // Keep depth with its frame. A close-up sees the single visible
     // surface on software, and the resolved MSAA colour on hardware.
@@ -965,7 +988,7 @@
       // Visible mirrors, the blanket and third-person views do follow it.
       const visible = !scene.cabinet && (plan || view.body || pane || scene.action?.kind === 'asleep');
       const animateBody = visible && !(software && scene.resting && !scene.section && !scene.portrait);
-      if (animateBody && scene.motion?.playing) moving = true;
+      if ((software && loading) || (animateBody && scene.motion?.playing)) moving = true;
       // During a stationary close-up the OLED pixels can change much faster
       // than the environment. Keep the full lens resolution while scrubbing.
       // Moving the wrist or changing the camera resumes the regular pipeline.
@@ -1228,7 +1251,7 @@
       setPanel(scene.opening);
       if (!scene.cabinet) cast(full, center);
       if (day[1] > 0.002) projectSun(sunKey, roomVP, lightVP, scene.cabinet);
-      function pass(lens, shape, x, y, plane, frame, bank, defer = false) {
+      function pass(lens, shape, x, y, plane, frame, bank, defer = false, edges = null) {
         gl.viewport(0, 0, x, y);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         function bind({ p: prog, u }) {
@@ -1356,6 +1379,21 @@
         if (defer) gbuffer.begin(lens, scene, shape);
         draw(visibleContacts);
         if (defer) gbuffer.resolve(shape);
+        if (edges) {
+          // Use exactly the visible indices and prop geometry submitted
+          // above, including in first person. Draw sky into uncovered
+          // samples afterwards, with the regular depth test.
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          bind(edges);
+          gl.uniformMatrix4fv(edges.u.uVP, false, lens.vp);
+          gl.uniform1i(edges.u.uWorldZ, 10);
+          gl.uniform1i(edges.u.uColourType, 15);
+          gl.uniform1i(edges.u.uFrame, 5);
+          gl.uniform1i(edges.u.uField, 7);
+          draw(true);
+          coverageFrames++;
+        }
         bind(backdrop);
         gl.uniformMatrix4fv(backdrop.u.uInv, false, lens.inv);
         gl.bindVertexArray(null);
@@ -1394,10 +1432,26 @@
         !wetGlass &&
         optics()
       );
-      // Bound the extra storage for a full-resolution software close-up.
-      const shader = quick ? gbuffer?.shade : (focus || hold) && width * height <= 1400000 && gbuffer?.still();
-      const deferred = !!(shader && gbuffer.prepare(width, height));
-      const offscreen = (quick || deferred) && motion?.(width, height);
+      // Bound the float targets at rest. Small views and tools with
+      // dedicated colour/depth passes keep native forward rendering.
+      const pixels = width * height;
+      const detail = !quick && gbuffer && pixels <= 1400000;
+      const wide =
+        detail &&
+        motion &&
+        pixels >= 250000 &&
+        !wetGlass &&
+        !scene.wrist &&
+        !scene.section &&
+        !scene.cabinet &&
+        (!scene.portrait || scene.portrait.eye) &&
+        !plan &&
+        coverage();
+      const shader = quick ? gbuffer?.shade : detail && (focus || hold || wide) && gbuffer.still();
+      const prepared = shader && gbuffer.prepare(width, height);
+      const offscreen = (quick || prepared) && motion?.(width, height);
+      const deferred = !!(prepared && (!wide || offscreen));
+      const edges = deferred && wide;
       const depth = pass(
         view,
         deferred ? shader : quick ? fast : room,
@@ -1407,6 +1461,7 @@
         undefined,
         undefined,
         deferred,
+        edges,
       );
       // Visible panes and mirrors own other views of the arm. Leave the
       // original draw intact when even one reflection may change.
@@ -1432,7 +1487,7 @@
       overlay(offscreen && !hold);
       windows.finish(scene.weatherTime || 0);
       if (focus && (deferred || depth)) displayFocus(view, width, height, offscreen, deferred, moving);
-      else if (offscreen && !hold) displayMotion();
+      else if (offscreen && !hold && !edges) displayMotion();
       frames++;
     }
     return {
@@ -1458,6 +1513,7 @@
         quick,
         reusedRoom,
         contourReady: !!smoothCopy,
+        coverageFrames,
         dialReuse,
         deferredFrames: gbuffer?.frames() ?? 0,
         deferredStills: gbuffer?.stills() ?? 0,

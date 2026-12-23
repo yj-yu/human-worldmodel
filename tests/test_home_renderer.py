@@ -60,9 +60,21 @@ def test_home_renderer_matches_forward_and_restores_still():
     assert {"blocks", "lateBlocks", "stillBlocks", "stillLateBlocks"} <= results.keys()
     assert {"panelOn", "panelLater", "outletOn", "filter"} <= results.keys()
     assert {"typing", "stillTyping", "typist"} <= results.keys()
-    assert {"shifted", "stillShifted", "latin", "hangul", "latinAgain"} <= results.keys()
+    assert {
+        "shifted",
+        "stillShifted",
+        "latin",
+        "hangul",
+        "latinAgain",
+    } <= results.keys()
     assert {"bathTurn", "bathDown", "bathSeated", "stillBath"} <= results.keys()
-    assert {"asleepA", "awakeB", "asleepAgain", "bedside", "bedsideLater"} <= results.keys()
+    assert {
+        "asleepA",
+        "awakeB",
+        "asleepAgain",
+        "bedside",
+        "bedsideLater",
+    } <= results.keys()
     assert len(results) >= 63
     for name in (
         "still",
@@ -105,6 +117,15 @@ def test_home_renderer_matches_forward_and_restores_still():
         assert sample["meanDelta"] < 2.5 and sample["large"] < 0.02
     assert macro["change"]["large"] > 0.25
     assert macro["repeat"]["changed"] == macro["resume"]["changed"] == 0
+    room = results.pop("room")
+    assert room["paths"] == [0, 5]
+    for state in ("landscape", "phone"):
+        sample = room[state]
+        assert 65 < sample["light"] < 210 and sample["black"] < 0.001
+        assert sample["meanDelta"] < 1.5 and sample["large"] < 0.012
+    assert room["iris"]["meanDelta"] < 0.5 and room["iris"]["large"] < 0.005
+    assert 0.002 < room["aperture"]["large"] < 0.08
+    assert room["rain"]["changed"] == room["replay"]["changed"] == 0
     for name, sample in results.items():
         assert sample["lit"] > 0.01 * sample["count"], name
         assert sample["max"] <= 1, (name, sample)
