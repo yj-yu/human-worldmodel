@@ -180,6 +180,114 @@ function clocks() {
     assert.deepEqual(base, snapshot);
   }
 }
+// The displayed minute belongs to the requested path, including a
+// nonzero start and any earlier events already booked for this day.
+async function traceRoutes(read) {
+  const T = S.HomeTrace;
+  function simulate(day, request) {
+    const track = J.build(
+      request.setup?.day ?? day,
+      player,
+      request.jobs.map((job) => ({ job })),
+    );
+    return { track, r: T.journey(track) };
+  }
+  const plain = await read('초코파이 한 상자 먹고 한 시간 뒤 소변');
+  const query = '초코파이 한상자 먹고 한시간뒤에 쉬를 할때 상태에 따라 당분 비율까지';
+  const question = await read(query);
+  assert.equal(question.urineTrace, 'sample');
+  for (const s of [
+    query,
+    '초코파이 한 상자 먹고 한 시간 뒤 소변에서 당이 얼마나 나올까?',
+    '초코파이 한 상자 먹고 한 시간 뒤 쉬, 요당 추적',
+    'Eat a box of Choco Pies then pee after an hour and check urine glucose',
+    'Eat a box of Choco Pies then pee after an hour, trace urine glucose',
+  ]) {
+    const decoded = await read(s);
+    assert(decoded.urineTrace, s);
+    assert.deepEqual(decoded.jobs, plain.jobs, s);
+  }
+  const before = H.wait(H.initial(), 23);
+  const original = JSON.stringify(before);
+  const { track, r } = simulate(before, question);
+  assert.equal(JSON.stringify(before), original);
+  assert.deepEqual(r.result.plan, { start: 23, end: 104 });
+  const { result } = r;
+  const marked = T.automatic(result);
+  assert(marked > 23 && marked + 5 <= 103);
+  const ledger = S.Pathway.ledger(track.day.run).renal;
+  const capture = track.day.run.samples.at(-1);
+  assert.equal(capture.at, 103);
+  assert.equal(r.visits.length, 1);
+  const at = capture.at;
+  const approaching = J.sceneAt(track, r.visits[0].start - 0.0001);
+  assert.equal(approaching.at, at);
+  assert(!approaching.scene.shown.drain);
+  const walk = r.drain(approaching);
+  assert.equal(walk.out, 0);
+  close(walk.left, ledger.beforeVolume[at]);
+  close(walk.mass, ledger.beforeMass[at]);
+  assert.equal(T.reading(result, marked, at, walk).share, null);
+  const profile = r.bath(at).cfg.bath;
+  let previous = -1;
+  for (let j = 0; j <= 100; j++) {
+    const position = r.position(at, j / 100);
+    const frame = J.sceneAt(track, position);
+    assert(position > previous);
+    previous = position;
+    assert.equal(frame.at, at);
+    const drain = r.drain(frame);
+    close(drain.t, (profile.total * j) / 100);
+    close(drain.out + drain.left, ledger.beforeVolume[at]);
+    close(drain.glucose + drain.mass, ledger.beforeMass[at]);
+    const { q, share, stage } = T.reading(result, marked, at, drain);
+    for (const unit of ['ml', 'mg']) {
+      close(q.source[unit], q.moving[unit] + q.retained[unit] + q.released[unit]);
+      close(q.collected[unit], q.source[unit] * drain.fraction);
+    }
+    assert.equal(stage, j === 0 ? 'mixed' : j === 100 ? 'out' : 'partial');
+    if (j) {
+      close(drain.cup, capture.mgDl);
+      close(share, (100 * q.source.mg) / capture.mg);
+    }
+  }
+  const exported = T.csv([result], marked).trim().split('\n');
+  assert.equal(exported.length, 83);
+  const row = exported[81].split(',');
+  assert.equal(+row[3], 80);
+  assert.equal(+row[4], marked - 23);
+  close(+row[24], capture.mg);
+  const { r: rest } = simulate(H.initial(), await read('초코파이 한 상자 먹고 한 시간 쉬, 요당 추적'));
+  assert.equal(rest.result.day.at, 80);
+  assert.equal(rest.visits.length, 0);
+  assert.equal(T.reading(rest.result, 1, 80).sample, undefined);
+  const short = simulate(H.initial(), await read('물 한 잔 마시기, 요당 추적')).r;
+  assert.equal(short.result.day.at, 1);
+  assert.equal(T.automatic(short.result), 1);
+  assert.equal(T.reading(short.result, 1, 1).stage, 'moving');
+  const { r: multi } = simulate(
+    H.initial(),
+    await read('물 한 잔 마시고 1시간 뒤에 소변 보고 30분 뒤에 또 소변 봐, 요당 추적'),
+  );
+  assert.deepEqual(
+    multi.visits.map((a) => a.at),
+    [60, 90],
+  );
+  assert.equal(T.reading(multi.result, 56, 90).sample, 90);
+  assert.equal(T.reading(multi.result, 26, 90).share, 0);
+  const cfg = await read('실내 27도에서 물 300mL 마시고 30분 쉬고 소변, 요당 추적');
+  assert(cfg.setup && cfg.urineTrace);
+  assert.equal(simulate(H.initial(), cfg).r.visits[0].at, 31);
+  assert.equal(T.journey({ start: before, day: before }), null);
+  const conditional = await read(
+    '초코파이 한 상자를 먹다가 혈당이 95를 넘으면 그만 먹고 한 시간 뒤 소변, 요당 추적',
+  );
+  const hit = simulate(H.initial(), conditional);
+  assert(conditional.condition && conditional.urineTrace);
+  assert(hit.r.visits[0].at < 80);
+  assert.equal(hit.r.visits[0].at, hit.track.stops[0].step.end + 60);
+}
+
 async function main() {
   clocks();
   const source = structuredClone(origin);
@@ -322,6 +430,7 @@ async function main() {
     assert.throws(() => N.start(origin, options), RangeError);
   }
   const read = (s) => S.HomeCommand.read(s, { ...room, day: H.initial() }, analyze);
+  await traceRoutes(read);
   for (const phrase of ['식사 시각 비교', '식사 시각 실험', 'meal timing experiment'])
     assert.deepEqual((await read(phrase)).overnight, N.timing());
   for (const q of ['소변 1분치 추적', '요당 추적', 'trace one minute of urine', 'trace urine glucose'])

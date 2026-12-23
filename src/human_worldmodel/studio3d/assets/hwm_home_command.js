@@ -302,6 +302,34 @@
     const foam = /폼|말랑|foam/u.test(surface?.[0] || '');
     return (closed ? 'C' : 'O') + (foam ? 'F' : 'R');
   }
+  // A trace is a request to inspect the proposed route, never a command
+  // to apply it. Parse the underlying actions through the usual grammar.
+  function urineRoute(input) {
+    const text = input
+      .trim()
+      .replace(/[.!?]+$/u, '')
+      .trim();
+    const suffix =
+      /(?:[,;·]\s*|\s+(?:그리고|and)\s+)(?:(?:요당|소변)\s*(?:1\s*분\s*치\s*)?추적|trace (?:urine glucose|(?:one|1) minute of urine))$/iu.exec(
+        text,
+      );
+    let body = suffix ? text.slice(0, suffix.index).trim() : text;
+    // Do not turn "한 시간 쉬" (rest for an hour) into a void.
+    // Only disambiguate bare 쉬 after an explicit delay and urine cue.
+    if (suffix)
+      body = body
+        .replace(/((?:뒤|후)(?:에)?\s*)쉬$/u, '$1소변 보기')
+        .replace(/((?:시간|분)\s*)쉬$/u, '$1휴식');
+    const question =
+      /(?:소변(?:을?\s*(?:볼|보는)\s*때|에서|의|으로|에)?|쉬를?\s*(?:할|하는|눌)\s*때|배뇨\s*(?:시|할\s*때))\s*(?:상태에\s*따라\s*)?(?:요당|(?:포도)?당(?:분)?)(?:이|의|은|을)?\s*(?:(?:농도|비율|양)(?:이|은|을|까지)?\s*)?(?:(?:얼마나|얼마|몇\s*퍼센트)(?:\s*나올까|\s*나와|일까|야|인지|죠)?|알려\s*줘|보여\s*줘)?$/u.exec(
+        body,
+      );
+    if (question) return { text: body.slice(0, question.index) + '소변 보기', showSample: true };
+    const english = /\s+and\s+(?:check|show|measure)\s+(?:my\s+)?urine glucose$/iu.exec(body);
+    if (english && /\b(pee|void|urinate)\b/iu.test(body))
+      return { text: body.slice(0, english.index).trim(), showSample: true };
+    return suffix && body ? { text: body } : null;
+  }
   async function read(raw, record, analyze) {
     const s = raw.normalize('NFKC').trim();
     if (s.length > P.MAX_LENGTH) fail('long');
@@ -380,32 +408,46 @@
     }
     const weather = I.weather(s);
     if (weather) return { sky: weather };
-    const direct = I.link(s)?.request || s;
+    const text = I.link(s)?.request || s;
+    const trace = urineRoute(text);
+    const direct = trace?.text ?? text;
     const span = S.HomeOvernight?.interval(direct);
     async function overnight(goal, edit) {
       const setup = edit ? simulate(record, edit) : null;
       const options = await S.HomeOvernight.resolve(goal, setup?.day ?? record.day, analyze);
-      return { overnight: options, ...(setup ? { setup } : {}) };
+      return { overnight: trace ? { ...options, urineTrace: true } : options, ...(setup ? { setup } : {}) };
     }
     if (span) return overnight(span.goal, span.edit);
     const request = parse(direct);
     const goal = S.HomeOvernight?.request(request?.text ?? direct);
     if (goal) return overnight(goal, request?.edit);
-    const route = S.HomeResponse.read;
+    const route = async (source, day) => {
+      const action = await S.HomeResponse.read(source, day, analyze);
+      if (!trace) return action;
+      if (!action.condition && !action.jobs?.some((j) => !j.visit && j.id !== 'window')) fail('traceSyntax');
+      return { ...action, urineTrace: trace.showSample ? 'sample' : true };
+    };
     const tasks = S.HomeTasks?.request(request?.text ?? direct);
-    if (tasks) return { tasks, ...(request ? { setup: simulate(record, request.edit) } : {}) };
+    if (tasks)
+      return {
+        tasks,
+        ...(trace ? { urineTrace: true } : {}),
+        ...(request ? { setup: simulate(record, request.edit) } : {}),
+      };
     const auto = living(request?.text ?? direct);
-    if (!request) return auto ? { living: auto } : route(direct, record.day, analyze);
+    if (trace && (auto || (request && !request.text))) fail('traceSyntax');
+    if (!request) return auto ? { living: auto } : route(direct, record.day);
     const setup = simulate(record, request.edit);
     if (auto?.airBudget && request.edit.cadr != null) fail('homeAirConflict');
     if (auto) return { living: auto, setup };
     if (!request.text) return { jobs: [], setup };
-    const action = await route(request.text, setup.day, analyze);
+    const action = await route(request.text, setup.day);
     if (action.sky) fail('roomSyntax');
     return {
       jobs: action.id ? [{ id: action.id, visit: true }] : action.jobs,
       ...(action.condition ? { condition: action.condition } : {}),
       suggested: action.suggested,
+      ...(action.urineTrace ? { urineTrace: action.urineTrace } : {}),
       setup,
     };
   }

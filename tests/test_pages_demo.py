@@ -445,6 +445,123 @@ def test_mealtime_switch_replays_the_selected_equations_and_exports_each_minute(
     assert not requests and not errors
 
 
+def test_trace_follows_the_requested_route_and_the_live_drain_offline(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.emulate_media(reduced_motion="reduce")
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    page.on("request", requests.append)
+    root = page.locator("#hm-root")
+    tour = page.locator("#hm-journey")
+    marker = page.locator("#hm-journey-tracer")
+    sample = page.locator("#hm-journey-sample")
+
+    def press(key):
+        root.locator(f'[data-hm="{key}"]:visible').first.click()
+
+    def submit(text):
+        page.fill("#hm-input", text)
+        page.press("#hm-input", "Enter")
+
+    def download(key):
+        with page.expect_download() as item:
+            press(key)
+        return item.value.path().read_bytes()
+
+    def state():
+        press("time")
+        data = download("checkpoint")
+        press("back")
+        return data
+
+    def number(node, key):
+        return float(node.get_attribute("data-" + key))
+
+    def stage(name):
+        page.wait_for_selector(f"#hm-journey-tracer[data-stage={name}]")
+
+    initial = state()
+    submit("초코파이 한상자 먹고 한시간뒤에 쉬를 할때 상태에 따라 당분 비율까지")
+    stage("out")
+    assert tour.get_attribute("data-at") == "80"
+    assert page.is_hidden("[data-hm=journey-trace-lens]")
+    assert "0.00598% w/v" in sample.inner_text()
+    assert number(sample, "ml") == pytest.approx(164)
+    concentration = number(sample, "mg-dl")
+    mass = number(sample, "mg")
+    assert concentration == pytest.approx(mass * 100 / 164)
+    assert number(marker, "volume") == 0
+    assert number(marker, "origin") == 46
+    assert number(marker, "arrival") == 51
+    assert tour.evaluate("e => e.scrollWidth <= e.clientWidth")
+    assert page.locator("#hm-journey-trace").evaluate(
+        "e => e.scrollWidth <= e.clientWidth"
+    )
+    page.fill("#hm-journey-flow", "500")
+    stage("partial")
+    marked = number(marker, "left") + number(marker, "voided")
+    out = number(sample, "ml")
+    assert 0 < out < 164
+    assert number(marker, "volume") + out == pytest.approx(164)
+    assert number(sample, "mg-dl") == pytest.approx(concentration)
+    assert marked * out / 164 == pytest.approx(number(marker, "voided"))
+    flow = download("journey-trace-flow-csv")
+    rate = list(csv.DictReader(io.StringIO(flow.decode())))
+    assert all(int(r["sim_sample_minute"]) == 80 for r in rate)
+    assert float(rate[0]["voided_ml"]) == 0
+    assert float(rate[-1]["voided_glucose_mg"]) == pytest.approx(mass)
+    assert float(rate[-1]["bladder_ml"]) == 0
+    first = download("journey-trace-save")
+    values = list(csv.DictReader(io.StringIO(first.decode())))
+    assert len(values) == 82
+    assert float(values[80]["void_tag_glucose_mg"]) == pytest.approx(marked)
+    assert float(values[80]["void_mg"]) == pytest.approx(mass)
+    press("journey-trace-mark")
+    stage("moving")
+    assert number(marker, "origin") == 80
+    assert number(sample, "ml") == pytest.approx(out)
+    assert not page.locator("[data-hm=journey-trace-arrival]").is_enabled()
+    press("journey-trace-peak")
+    page.wait_for_selector('#hm-journey-tracer[data-age="2"]')
+    press("journey-trace-arrival")
+    stage("mixed")
+    assert number(marker, "left") == pytest.approx(marked)
+    press("journey-trace-sample")
+    stage("out")
+    assert first == download("journey-trace-save")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("[data-hm=journey-trace-open][aria-expanded=false]")
+    assert number(tour, "at") == 80
+    press("journey-back")
+    press("back")
+    assert state() == initial
+    submit("물 한 잔 마시고 1시간 뒤에 소변 보고 30분 뒤에 또 소변 봐, 요당 추적")
+    page.wait_for_selector("#hm-journey-visits button")
+    assert page.locator("#hm-journey-visits button").count() == 2
+    press("journey-visit-1")
+    page.wait_for_selector('#hm-journey[data-at="90"]')
+    second = download("journey-trace-flow-csv")
+    latest = next(csv.DictReader(io.StringIO(second.decode())))
+    assert int(latest["sim_sample_minute"]) == 90
+    press("journey-trace-close")
+    press("journey-back")
+    press("back")
+    submit("물 한 잔 마시기, 요당 추적")
+    stage("moving")
+    assert page.is_hidden("#hm-journey-drain")
+    assert page.is_disabled("[data-hm=journey-trace-sample]")
+    page.set_viewport_size({"width": 1024, "height": 768})
+    press("journey-trace-prev")
+    stage("before")
+    assert tour.evaluate("e => e.scrollWidth <= e.clientWidth")
+    assert not errors and not requests
+
+
 def test_renal_marker_tracks_one_minute_through_the_same_void_in_both_paths(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 320, "height": 658})

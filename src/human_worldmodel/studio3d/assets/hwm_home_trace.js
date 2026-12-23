@@ -53,6 +53,38 @@
     const share = sampleMg > 0 ? (100 * q.collected.mg) / sampleMg : null;
     return { q, packets, sample: sample?.at, delay, stage, signal, share };
   }
+  // A route can start in a partially played day. Keep absolute solver
+  // minutes here and only subtract the start when exporting elapsed time.
+  function journey(track) {
+    const { day } = track;
+    const plan = { start: track.start.at, end: day.at };
+    if (plan.end <= plan.start) return null;
+    const visits = track.stops.map((s) => s.action).filter((a) => a.cfg?.bath);
+    const stats = { minutes: plan.end - plan.start, visits: visits.length };
+    const result = { day, plan, stats };
+    const bath = (at) => visits.find((a) => a.at === at);
+    function drain(frame) {
+      if (frame.scene.shown.drain) return frame.scene.shown.drain;
+      const { at, seconds } = frame;
+      const action = bath(at);
+      // A turn, an approach or a look can share the minute that the
+      // ledger will later book at the start of the bathroom action.
+      if (action && seconds < action.start) return { at, ...S.HomeUroflow.frame(action.cfg.bath, 0) };
+      return null;
+    }
+    function position(at, fraction = null) {
+      const a = bath(at);
+      if (a && fraction != null) {
+        const { rest, up, length } = a.clock.seated.times;
+        // Invert HomeBath.reading. Interior points use physical flow
+        // time. Pick the adjacent plateaux at 0 and 1 to avoid roundoff.
+        const f = fraction <= 0 ? 0.05 : fraction >= 1 ? 0.95 : 0.1 + 0.8 * fraction;
+        return a.start + (a.clock.seconds * (rest + (up - rest) * f)) / length;
+      }
+      return S.HomeJourney.seek(track, at);
+    }
+    return { result, visits, bath, drain, position };
+  }
   function csv(runs, origin) {
     const lines = [
       'path,day_offset,local_minute,elapsed_min,origin_elapsed_min,arrival_elapsed_min,tag_stage,formed_tag_ml,formed_tag_glucose_mg,ureter_tag_ml,ureter_tag_glucose_mg,bladder_tag_ml,bladder_tag_glucose_mg,void_tag_ml,void_tag_glucose_mg,cumulative_void_tag_ml,cumulative_void_tag_glucose_mg,pre_void_ml,pre_void_mg,pre_void_mg_dl,bladder_ml,bladder_mg,bladder_mg_dl,void_ml,void_mg,tag_pct_of_void_glucose',
@@ -97,29 +129,29 @@
     partial: ['일부 배출', 'Partly voided'],
     out: ['배출 완료', 'Voided'],
   };
-  function markup(t, button) {
+  function markup(t, button, prefix = 'on') {
     const v = S.WorldView;
     const b = (key, ko, en, body = '', attr = '') => button('trace-' + key, t(ko, en), body, attr);
-    return `<section id="hm-on-tracer" hidden aria-label="${t('소변 1분치 추적', 'Trace one minute of urine')}">
-      <header><strong>${t('소변 1분치 추적', 'One minute of urine')}</strong><span id="hm-on-tag-stage"></span>
-      ${b('save', '두 경로 추적 CSV', 'Export traced paths', 'CSV')}
+    return `<section id="hm-${prefix}-tracer" hidden aria-label="${t('소변 1분치 추적', 'Trace one minute of urine')}">
+      <header><strong>${t('소변 1분치 추적', 'One minute of urine')}</strong><span id="hm-${prefix}-tag-stage"></span>
+      ${prefix === 'on' ? b('save', '두 경로 추적 CSV', 'Export traced paths', 'CSV') : b('save', '계획 추적 CSV', 'Export traced route', 'CSV')}
       ${b('close', '추적 닫기', 'Close trace', v.icon('close', 15))}</header>
-      <div id="hm-on-tag-source"></div>
+      <div id="hm-${prefix}-tag-source"></div>
       <div class="ut-line">
         ${b('origin', '생성된 시각', 'Formation minute', '<span></span><b></b>')}
         ${b('arrival', '방광에 들어간 시각', 'Bladder arrival', '<span></span><b></b>')}
         ${b('sample', '도착 후 첫 배뇨', 'First void after arrival', '<span></span><b></b>')}
       </div>
-      <div class="ut-legend"><span>${t('콩팥', 'Kidneys')}</span><span id="hm-on-tag-delay"></span><span>${t('방광', 'Bladder')}</span></div>
-      <div id="hm-on-packets"></div>
+      <div class="ut-legend"><span>${t('콩팥', 'Kidneys')}</span><span id="hm-${prefix}-tag-delay"></span><span>${t('방광', 'Bladder')}</span></div>
+      <div id="hm-${prefix}-packets"></div>
       <div class="ut-scale"><span>${t('농도', 'Glucose')} · mg/dL</span><i></i><span>${t('로그', 'log')} · 0–1,000</span></div>
-      <div id="hm-on-tag-flow">
+      <div id="hm-${prefix}-tag-flow">
          ${b('prev', '1분 전', 'One minute earlier', v.icon('left', 15))}
-         <div><span id="hm-on-tag-level"></span><span id="hm-on-tag-shape"></span></div>
+         <div><span id="hm-${prefix}-tag-level"></span><span id="hm-${prefix}-tag-shape"></span></div>
          ${b('next', '1분 뒤', 'One minute later', v.icon('right', 15))}
       </div>
-      <div id="hm-on-tag-amount" role="group" aria-label="${t('표시한 1분치의 분포', 'Distribution of the marked minute')}"></div>
-      <small id="hm-on-tag-share" hidden></small>
+      <div id="hm-${prefix}-tag-amount" role="group" aria-label="${t('표시한 1분치의 분포', 'Distribution of the marked minute')}"></div>
+      <small id="hm-${prefix}-tag-share" hidden></small>
       <div class="ut-tools">
         ${b('mark', '현재 분 표시', 'Mark this minute')}
         ${b('peak', '배설 최고점', 'Peak excretion')}
@@ -140,7 +172,7 @@
     const i = Math.min(Math.floor(u), 3);
     return 'rgb(' + ramp[i].map((x, j) => Math.round(x + (ramp[i + 1][j] - x) * (u - i))).join(',') + ')';
   }
-  function create({ el, btn, form, t, stamp, flat, initial }) {
+  function create({ el, btn, form, t, stamp, flat, initial, prefix = 'on' }) {
     let open = initial,
       lens = false,
       origin = null,
@@ -170,8 +202,10 @@
       open = !!on;
       form.dataset.tracing = String(open);
       panel.hidden = !open;
-      b('open').hidden = open;
-      b('badge').hidden = open;
+      if (prefix === 'on') {
+        b('open').hidden = open;
+        b('badge').hidden = open;
+      } else b('open').setAttribute('aria-expanded', String(open));
       lens = false;
       status('lens', false);
       b('lens').hidden = flat;
@@ -191,7 +225,7 @@
       const boxes = el('packets');
       if (boxes.childElementCount !== delay) {
         boxes.innerHTML = Array.from({ length: delay }, (_, i) =>
-          S.HomeView.btn('on-trace-cell-' + i, String(i + 1), '<i></i>'),
+          S.HomeView.btn(prefix + '-trace-cell-' + i, String(i + 1), '<i></i>'),
         ).join('');
       }
       boxes.hidden = !delay;
@@ -343,5 +377,5 @@
       },
     };
   }
-  S.HomeTrace = Object.freeze({ reading, automatic, tone, csv, markup, create });
+  S.HomeTrace = Object.freeze({ reading, automatic, tone, csv, journey, markup, create });
 })(globalThis);

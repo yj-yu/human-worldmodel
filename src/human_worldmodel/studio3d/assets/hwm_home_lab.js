@@ -195,6 +195,10 @@
           '제한 시간은 5~180분, 물은 10~500 mL, 자전거는 1~20분, 방광은 50~500 mL 범위로 설정하세요.',
           'Use 5–180 minutes, 10–500 mL water, 1–20 min cycling and 50–500 mL bladder.',
         ),
+        traceSyntax: t(
+          '추적할 행동을 넣어 주세요. 예를 들어 “물 한 잔 마시고 30분 뒤 소변, 요당 추적”이라고 입력해 보세요.',
+          'Include an activity. Try “Drink a glass of water, pee after 30 minutes, trace urine glucose”.',
+        ),
         taskEmpty: t('목표를 하나 이상 골라 주세요.', 'Choose at least one goal.'),
         taskMiss: t(
           '남은 시간 안에 마칠 수 없어 여기서 멈췄습니다.',
@@ -1510,13 +1514,14 @@
       refresh();
       return followRoute();
     }
-    function previewJourney() {
+    function previewJourney(inspect = false) {
       overnight?.pause();
       const visits =
         open === 'tasks' ? proposedTasks?.forecast.selected?.steps : proposed.map((job) => ({ job }));
       if ((!overnight?.track && !visits?.length) || journey || busyNow()) return;
       const track = overnight?.track ?? S.HomeJourney.build(roomDraft?.day ?? day, player, visits);
       journey = S.HomeJourneyView.create({
+        inspect,
         scope,
         track,
         l,
@@ -1887,10 +1892,15 @@
           return request(result.id);
         }
         if (result.overnight) return reviewOvernight(result.overnight, result.setup);
-        if (result.tasks) return reviewTasks(result.tasks, result.setup);
+        if (result.tasks) {
+          reviewTasks(result.tasks, result.setup);
+          if (result.urineTrace) previewJourney(true);
+          return;
+        }
         if (result.living) return reviewGame(result.living, result.setup);
-        if (result.condition) return reviewCondition(result);
-        present(result);
+        if (result.condition) reviewCondition(result);
+        else present(result);
+        if (result.urineTrace && proposed.length && !result.suggested) previewJourney(result.urineTrace);
       } catch (e) {
         if (signal.aborted || revision !== token) return;
         busy = false;

@@ -47,6 +47,7 @@
   </div>
   <div class="hm-j-tools hm-glass">
    ${btn('reset', t('처음으로', 'Rewind'), icon('reset', 17))}
+   ${track.day.at > track.start.at ? btn('trace-open', t('요당 추적', 'Trace urine glucose'), icon('water', 17) + '<span>' + t('요당', 'Urine') + '</span>', 'aria-expanded="false" aria-controls="hm-journey-trace"') : ''}
    ${btn('branch', t('이 시각부터 다른 행동 비교', 'Compare a new plan from here'), icon('swap', 17) + '<span>' + t('여기서 바꾸기', 'What if?') + '</span>', 'aria-expanded="false"')}
    ${btn('csv', t('가상 계획 CSV', 'Forecast CSV'), icon('folder', 16) + '<span>CSV</span>')}
   </div>
@@ -60,6 +61,30 @@
  </div>`,
    )
    .join('')}</div>
+ ${
+   track.day.at > track.start.at
+     ? `<aside id="hm-journey-trace" hidden aria-label="${t('계획의 소변과 포도당', 'Urine and glucose in the plan')}">
+   <div id="hm-journey-sample" role="group" aria-label="${t('포도당 농도와 양', 'Glucose concentration and mass')}">
+     <div><span id="hm-journey-sample-title"></span><strong id="hm-journey-sample-ml"></strong></div>
+     <div class="hm-j-glucose"><b id="hm-journey-sample-value" title="${t('질량·부피 백분율은 100 mL에 든 포도당의 g 수입니다.', 'Weight/volume percent is grams of glucose per 100 mL.')}"></b><span id="hm-journey-mass"></span></div>
+     <div id="hm-journey-until"></div>
+     <div id="hm-journey-drain" hidden>
+      <label for="hm-journey-flow">${t('배뇨 시간', 'Flow time')}<span id="hm-journey-flow-stamp"></span></label>
+      <div class="hm-j-wave">
+       <svg viewBox="0 0 300 32" preserveAspectRatio="none" aria-hidden="true"><path></path><path></path><line y1="0" y2="32"></line></svg>
+       <input id="hm-journey-flow" type="range" min="0" max="1000" step="1" value="0" aria-label="${t('배뇨 시간 이동', 'Scrub the void')}">
+      </div>
+     </div>
+     <div class="hm-j-samples">
+     <div id="hm-journey-visits" role="group" aria-label="${t('검체 시각', 'Collection times')}"></div>
+     ${btn('trace-flow-csv', t('이 배뇨의 시간별 유량 CSV', 'Export the selected flow curve'), t('유량 CSV', 'Flow CSV'), 'hidden')}
+     </div>
+   </div>
+   ${S.HomeTrace.markup(t, btn, 'journey')}
+   <small>${t('모의 수치 · 표시한 포도당의 음식별 출처는 알 수 없습니다.', 'Simulated. Glucose cannot be traced to a particular food.')}</small>
+ </aside>`
+     : ''
+ }
  <div id="hm-journey-bottom">
    <div id="hm-journey-context"><span class="hm-glass" id="hm-journey-readout"></span></div>
    <div id="hm-journey-controller" class="hm-glass">
@@ -136,7 +161,192 @@
     };
   }
 
-  function create({ scope, track, l, flat, redraw, back, save, weather, choice }) {
+  function routeTrace({ track, el, button, clock, panel, t, flat, seek, layer, pause, save }) {
+    const route = S.HomeTrace.journey(track);
+    if (!route) return null;
+    const { result, visits } = route;
+    const stamp = (_, at) => clock(at);
+    const trace = S.HomeTrace.create({
+      el,
+      btn: button,
+      t,
+      flat,
+      stamp,
+      form: panel,
+      prefix: 'journey',
+      initial: false,
+    });
+    const pane = el('trace');
+    const output = el('sample');
+    const scale = el('flow');
+    let active = -1,
+      sampled = null,
+      lastFrame;
+    // Each collection has its own volume, concentration and clock.
+    // Keep samples reachable even when an earlier void emptied the mark.
+    const picker = el('visits');
+    picker.hidden = !visits.length;
+    picker.innerHTML = visits
+      .map((a, i) =>
+        S.HomeView.btn(
+          'journey-visit-' + i,
+          t('배뇨 ', 'Void ') + (i + 1) + ' · ' + clock(a.at),
+          '<span>' + clock(a.at) + '</span>',
+          '',
+          'aria-pressed="false"',
+        ),
+      )
+      .join('');
+    scale.addEventListener('input', () => {
+      if (sampled) seek(route.position(sampled.at, scale.valueAsNumber / 1000));
+    });
+    const wave = el('drain').querySelector('svg');
+    const line = wave.querySelector('line');
+    let previousProfile;
+    function flowChart(profile, view) {
+      if (profile !== previousProfile) {
+        const samples = S.HomeUroflow.trace(profile);
+        const peak = Math.max(0.01, ...samples.map((d) => d.rate));
+        const path = samples
+          .map(
+            ({ t, rate }, i) =>
+              (i ? 'L' : 'M') +
+              ((300 * t) / profile.total).toFixed(2) +
+              ' ' +
+              (31 - (29 * rate) / peak).toFixed(2),
+          )
+          .join('');
+        const [area, stroke] = wave.querySelectorAll('path');
+        area.setAttribute('d', path + 'V32H0Z');
+        stroke.setAttribute('d', path);
+        previousProfile = profile;
+      }
+      const x = String((300 * view.t) / profile.total);
+      line.setAttribute('x1', x);
+      line.setAttribute('x2', x);
+    }
+    function close(focus = false) {
+      trace.toggle(false);
+      lastFrame = null;
+      pane.hidden = true;
+      if (focus) button('trace-open').focus({ preventScroll: true });
+    }
+    function open(answer = false) {
+      trace.toggle(true);
+      pane.scrollTop = 0;
+      pane.hidden = false;
+      const at = trace.set(result);
+      if (!flat) layer('4');
+      const visit = answer && visits[0];
+      seek(visit ? route.position(visit.at, 1) : route.position(at));
+      (visit ? scale : button('trace-origin')).focus({ preventScroll: true });
+    }
+    function click(key, frame) {
+      if (key === 'trace-open') {
+        if (trace.open) {
+          close(true);
+          seek(frame.seconds);
+        } else open();
+        return;
+      }
+      if (!trace.open) return;
+      if (key === 'trace-close') {
+        close(true);
+        seek(frame.seconds);
+        return;
+      }
+      if (key.startsWith('visit-')) {
+        const v = visits[Number(key.slice(6))];
+        if (v) seek(route.position(v.at, 1));
+        return;
+      }
+      const id = key.slice(6);
+      pause();
+      if (id === 'flow-csv') {
+        if (sampled) save(S.HomeUroflow.csv(sampled.cfg.bath), 'home-flow-' + sampled.at + '.csv');
+        return;
+      }
+      lastFrame = null;
+      trace.command(
+        id,
+        frame.at,
+        (at) => {
+          // A new mark, a lens change or a tap on a travelling minute
+          // must preserve the exact same point in a partial drain.
+          if (['lens', 'mark'].includes(id) || id.startsWith('cell-')) return seek(frame.seconds);
+          seek(route.position(at, id === 'sample' ? 1 : id === 'arrival' ? 0 : null));
+        },
+        save,
+        [result],
+      );
+    }
+    function draw(frame) {
+      if (!trace.open) return;
+      const { at } = frame;
+      const drain = route.drain(frame);
+      // Walking, chewing and pedalling have many camera frames for one
+      // unchanged minute. Flow time is the continuously changing exception.
+      if (lastFrame && lastFrame.at === at && lastFrame.drain === drain?.t) return;
+      lastFrame = { at, drain: drain?.t };
+      trace.draw(result, at, drain);
+      const { q, sample } = trace.state;
+      const index = visits.findIndex((a) => a.at === at);
+      if (index !== active) {
+        active = index;
+        [...picker.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+      }
+      sampled = visits[index] ?? null;
+      const next = visits.find((a) => a.at === sample);
+      const profile = sampled?.cfg.bath;
+      const fluid = profile?.sample;
+      const view = drain ?? (profile && S.HomeUroflow.frame(profile, profile.total));
+      const concentration = fluid?.mgDl;
+      const amount = view?.out;
+      const fmt = (v, d) => (v == null ? '—' : v.toFixed(d));
+      const label = el('sample-title');
+      const value = el('sample-value');
+      const volume = el('sample-ml');
+      const mL = fmt(amount ?? q.mixture.ml, 1) + ' mL';
+      const level = fluid ? (amount > 0 ? concentration : null) : q.mixture.mgDl;
+      const mg = fluid ? view.glucose : q.mixture.mg;
+      label.textContent = fluid
+        ? t('누적 배출량 · 포도당', 'Voided so far · Glucose')
+        : t('방광 잔량 · 포도당', 'In bladder · Glucose');
+      el('mass').textContent = fmt(mg, 2) + ' mg';
+      output.dataset.mg = mg;
+      value.textContent = level == null ? '—' : fmt(level, 2) + ' mg/dL · ' + fmt(level / 1000, 5) + '% w/v';
+      volume.textContent = mL;
+      output.dataset.ml = amount ?? q.mixture.ml;
+      output.dataset.mgDl = level ?? '';
+      const enabled = !!(profile?.total > 0);
+      el('drain').hidden = !enabled;
+      button('trace-flow-csv').hidden = !enabled;
+      if (enabled) {
+        flowChart(profile, view);
+        scale.value = Math.round((1000 * view.t) / profile.total);
+        const label =
+          fmt(view.t, 1) + ' / ' + fmt(profile.total, 1) + ' s · ' + view.rate.toFixed(1) + ' mL/s';
+        el('flow-stamp').textContent = label;
+        scale.setAttribute('aria-valuetext', label + ' · ' + mL);
+      }
+      el('until').hidden = !!fluid;
+      if (!fluid)
+        el('until').textContent = next
+          ? t('도착 후 첫 배뇨 ', 'First void after arrival ') + clock(next.at)
+          : t('도착 후 계획 안에 배뇨 없음', 'No void after arrival in this plan');
+    }
+    return {
+      open,
+      close,
+      click,
+      draw,
+      apply: trace.apply,
+      get visible() {
+        return trace.open;
+      },
+    };
+  }
+  function create({ scope, track, l, flat, redraw, back, save, weather, choice, inspect = false }) {
     const { t } = l;
     const sheet = scope.querySelector('#hm-sheet');
     const scroll = sheet.scrollTop;
@@ -168,6 +378,19 @@
       if (node.textContent !== value) node.textContent = value;
     }
     const clock = (n) => l.at(track.start.start, n);
+    const tracer = routeTrace({
+      track,
+      el,
+      button,
+      clock,
+      panel,
+      t,
+      flat,
+      seek,
+      layer,
+      pause,
+      save: (text, name) => choice.save(new Blob([text], { type: 'text/csv;charset=utf-8' }), name),
+    });
     function pause() {
       playing = false;
       previous = null;
@@ -203,6 +426,7 @@
     }
     function layer(k) {
       if (flat || !layers.some((row) => row[0] === k)) return;
+      if (tracer?.visible && k !== '4') tracer.close();
       button('layer-' + mode).setAttribute('aria-pressed', 'false');
       mode = k;
       scope.dataset.journey = mode;
@@ -222,6 +446,7 @@
       button('branch').focus({ preventScroll: true });
     }
     function beginBranch() {
+      tracer?.close();
       pause();
       const frame = J.sceneAt(track, time);
       branch = S.HomeBranchView.create({
@@ -247,6 +472,7 @@
         if (kind.startsWith('branch-')) return branch.click(kind.slice(7));
         return;
       }
+      if (kind.startsWith('trace-') || kind.startsWith('visit-')) return tracer?.click(kind, cursor);
       if (kind === 'reset') return seek(0);
       if (kind === 'csv') return save(track.day);
       if (kind === 'speed') {
@@ -379,6 +605,17 @@
         const height = Math.max(72, (side ? h : pane.top - base.top) - y - 4);
         return { x: 0, y, width, height };
       }
+      if (tracer?.visible) {
+        const pane = el('trace').getBoundingClientRect();
+        const head = el('head').getBoundingClientRect();
+        const side = pane.width < 0.8 * w;
+        const strip = el('measures').getBoundingClientRect();
+        const y = Math.max(head.bottom, flat ? strip.bottom : 0) - base.top + 3;
+        const end = el('bottom').getBoundingClientRect().top;
+        const width = side ? pane.left - base.left - 4 : w;
+        const height = (side ? end : pane.top) - base.top - y - 4;
+        return { x: 0, y, width: Math.max(90, width), height: Math.max(65, height) };
+      }
       const side = getComputedStyle(el('measures')).position === 'absolute';
       const top = el(side ? 'head' : 'measures').getBoundingClientRect().bottom - base.top;
       const bottom = base.bottom - el('bottom').getBoundingClientRect().top;
@@ -406,6 +643,7 @@
         panel.dataset.clip = cursor.clip.kind;
         panel.dataset.carrying = cursor.clip.carrying;
       } else readout(cursor);
+      tracer?.draw(cursor);
       box = viewport(w, h);
       if (mode === 'map') s.mapFrame = box;
       else {
@@ -424,6 +662,7 @@
             { left: box.x, right: w - box.width - box.x, top: box.y, bottom: h - box.height - box.y },
             orbit,
           );
+          tracer?.apply(s.section);
           if (s.action?.kind === 'asleep') s.section.extended = false;
           if (s.guide && mode === '5') s.strideStudy = true;
         }
@@ -442,6 +681,7 @@
         e.preventDefault();
         e.stopPropagation();
         if (branch) branch.back();
+        else if (tracer?.visible) tracer.click('trace-close', cursor);
         else back();
         return;
       }
@@ -513,7 +753,8 @@
       sheet.scrollTop = scroll;
     }
     pause();
-    button('back').focus({ preventScroll: true });
+    if (inspect && tracer) tracer.open(inspect === 'sample');
+    else button('back').focus({ preventScroll: true });
     return {
       frame,
       overlay,
