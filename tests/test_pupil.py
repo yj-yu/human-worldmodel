@@ -247,3 +247,51 @@ def test_four_step_model_changes_exposure_and_keeps_outcomes_fixed():
     assert result["static_0"]["mse"] > 1
     assert result["shift_static"]["improved"] == 1
     assert result["history_-4"]["mae"] < 0.11
+
+
+def test_directional_change_requires_both_diameters_at_both_endpoints():
+    from tools.evidence import pupil_events as e
+
+    seq = np.array([[0, -4], [1, -4], [1, -4], [1, -4], [1, -3], [1, -2]], dtype=float)
+    # One event at t=1, only the change 4 frames later shows constriction.
+    np.testing.assert_allclose(e.events([seq]), [[1, 1, 0, 1]])
+    np.testing.assert_allclose(e.events([-seq]), [[-1, 1, 0, 1]])
+    assert e.events([seq[:3], seq[3:]]).shape == (0, 4)
+    clustered = seq.copy()
+    clustered[2, 0] = 2
+    missed = seq.copy()
+    missed[4, 1] = np.nan
+    stats = e.event_summary([[seq], [-seq], [clustered], [missed], [seq, seq]])
+    assert stats["rise"]["all"] == {"people": 3, "events": 4, "candidates": 5}
+    assert stats["rise"]["isolated"] == {"people": 2, "events": 3, "candidates": 4}
+    assert stats["fall"]["isolated"] == {"people": 1, "events": 1, "candidates": 1}
+    repeated = e.event_summary([[seq, clustered] for _ in range(5)])
+    assert repeated["rise"]["all"]["events"] == 10
+    assert repeated["rise"]["all"]["interval"] == [1, 1]
+
+
+def test_circular_control_matches_direct_rotations_without_wrapping_lagged_pairs():
+    from tools.evidence import pupil_events as e
+    from tools.evidence import pupil_timing as t
+
+    x = np.random.default_rng(27).normal(size=(47, 2))
+    x[3:7, 0] = np.nan
+    x[13:15, 1] = np.nan
+    for seq in (x, np.diff(x, axis=0)):
+        reference = e.vote_table(seq)
+        for j in [0, 1, 18, 22, 32]:
+            alt = seq.copy()
+            alt[:, 0] = np.roll(alt[:, 0], j)
+            expected, _ = t.observations([alt], range(-14, 15), False, False)
+            np.testing.assert_allclose(reference[j], expected, atol=1e-10)
+    original = json.loads(t.REPORT.read_text())
+    other = json.loads(e.REPORT.read_text())
+    assert original["original"] == other["source"] == p.DIGEST
+    assert original["comparison"]["rows"] == 29663
+    assert all(n == 0 for n in original["comparison"]["different"].values())
+    for key in ("Field", "Lab"):
+        ref = original["paired"][key]
+        check = other[key]["models"]["static"]
+        assert ref["shift_static"] == check["difference"]
+        for lag in ("0", "-4"):
+            assert check[lag]["mse"] == ref["static_" + lag]["mse"]
