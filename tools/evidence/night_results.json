@@ -1,0 +1,934 @@
+{
+  "frozen": "12296e3e35033f545d2d2be7a6b527555540c4c2",
+  "draws": 32768,
+  "blocks": 16,
+  "stages": [
+    "W",
+    "1",
+    "2",
+    "3+4",
+    "R"
+  ],
+  "home": {
+    "sample": {
+      "input_people": 38,
+      "input_nights": 75,
+      "people": 38,
+      "nights": 75,
+      "complete": 51,
+      "scored_epochs": 53936,
+      "missing_epochs": 64
+    },
+    "all": {
+      "people": 38,
+      "nights": 75,
+      "pairs": 53878,
+      "methods": {
+        "clock": {
+          "log_loss": 1.37772609,
+          "brier": 0.68959424,
+          "predicted_change": 0.68168395,
+          "observed_change": 0.13075696,
+          "energy_minutes": 46.11412681,
+          "switch_crps": 382.38258442,
+          "switches": 484.23407023,
+          "actual_switches": 93.88157895,
+          "minutes_W": 57.08372377,
+          "minutes_1": 43.05960565,
+          "minutes_2": 169.49595622,
+          "minutes_3+4": 36.09921445,
+          "minutes_R": 53.84044728,
+          "actual_minutes_W": 48.32894737,
+          "actual_minutes_1": 41.94078947,
+          "actual_minutes_2": 166.63815789,
+          "actual_minutes_3+4": 42.04605263,
+          "actual_minutes_R": 60.625
+        },
+        "chain": {
+          "log_loss": 0.48406733,
+          "brier": 0.22822786,
+          "predicted_change": 0.1120714,
+          "observed_change": 0.13075696,
+          "energy_minutes": 38.86251809,
+          "switch_crps": 21.41614171,
+          "switches": 79.72316742,
+          "actual_switches": 93.88157895,
+          "minutes_W": 70.08801852,
+          "minutes_1": 46.14212618,
+          "minutes_2": 157.29655236,
+          "minutes_3+4": 28.59040572,
+          "minutes_R": 57.46184459,
+          "actual_minutes_W": 48.32894737,
+          "actual_minutes_1": 41.94078947,
+          "actual_minutes_2": 166.63815789,
+          "actual_minutes_3+4": 42.04605263,
+          "actual_minutes_R": 60.625
+        },
+        "duration": {
+          "log_loss": 0.42283288,
+          "brier": 0.20488759,
+          "predicted_change": 0.12055542,
+          "observed_change": 0.13075696,
+          "energy_minutes": 37.45413153,
+          "switch_crps": 19.39805683,
+          "switches": 78.70424572,
+          "actual_switches": 93.88157895,
+          "minutes_W": 66.45037219,
+          "minutes_1": 43.05977048,
+          "minutes_2": 163.78855595,
+          "minutes_3+4": 33.45356108,
+          "minutes_R": 52.82668766,
+          "actual_minutes_W": 48.32894737,
+          "actual_minutes_1": 41.94078947,
+          "actual_minutes_2": 166.63815789,
+          "actual_minutes_3+4": 42.04605263,
+          "actual_minutes_R": 60.625
+        },
+        "memory": {
+          "log_loss": 0.41404516,
+          "brier": 0.20191469,
+          "predicted_change": 0.12012922,
+          "observed_change": 0.13075696,
+          "energy_minutes": 37.30299927,
+          "switch_crps": 19.3652151,
+          "switches": 79.65728238,
+          "actual_switches": 93.88157895,
+          "minutes_W": 63.498598,
+          "minutes_1": 40.86040999,
+          "minutes_2": 167.51197755,
+          "minutes_3+4": 32.63559241,
+          "minutes_R": 55.07236942,
+          "actual_minutes_W": 48.32894737,
+          "actual_minutes_1": 41.94078947,
+          "actual_minutes_2": 166.63815789,
+          "actual_minutes_3+4": 42.04605263,
+          "actual_minutes_R": 60.625
+        },
+        "recurrent": {
+          "log_loss": 0.41335207,
+          "brier": 0.20149443,
+          "predicted_change": 0.12081896,
+          "observed_change": 0.13075696,
+          "energy_minutes": 37.21228517,
+          "switch_crps": 19.24419202,
+          "switches": 81.10249248,
+          "actual_switches": 93.88157895,
+          "minutes_W": 55.16864997,
+          "minutes_1": 43.04459381,
+          "minutes_2": 169.84820757,
+          "minutes_3+4": 37.66275225,
+          "minutes_R": 53.85474376,
+          "actual_minutes_W": 48.32894737,
+          "actual_minutes_1": 41.94078947,
+          "actual_minutes_2": 166.63815789,
+          "actual_minutes_3+4": 42.04605263,
+          "actual_minutes_R": 60.625
+        }
+      },
+      "contrasts": {
+        "memory_minus_duration": {
+          "log_loss": {
+            "difference": -0.00878772,
+            "interval": [
+              -0.010529,
+              -0.00691596
+            ],
+            "wins": 36,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -0.15113226,
+            "interval": [
+              -0.22940049,
+              -0.06975023
+            ],
+            "wins": 26,
+            "mc_se": 0.02682119
+          },
+          "switch_crps": {
+            "difference": -0.03284173,
+            "interval": [
+              -0.11035773,
+              0.0554984
+            ],
+            "wins": 26,
+            "mc_se": 0.05084507
+          }
+        },
+        "duration_minus_chain": {
+          "log_loss": {
+            "difference": -0.06123445,
+            "interval": [
+              -0.06814783,
+              -0.05417716
+            ],
+            "wins": 38,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -1.40838656,
+            "interval": [
+              -1.76159713,
+              -1.04375577
+            ],
+            "wins": 33,
+            "mc_se": 0.04388634
+          },
+          "switch_crps": {
+            "difference": -2.01808488,
+            "interval": [
+              -2.65638847,
+              -1.38838471
+            ],
+            "wins": 34,
+            "mc_se": 0.06707445
+          }
+        },
+        "recurrent_minus_duration": {
+          "log_loss": {
+            "difference": -0.0094808,
+            "interval": [
+              -0.01120124,
+              -0.00766107
+            ],
+            "wins": 35,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -0.24184637,
+            "interval": [
+              -0.39901297,
+              -0.07078489
+            ],
+            "wins": 26,
+            "mc_se": 0.04753841
+          },
+          "switch_crps": {
+            "difference": -0.15386481,
+            "interval": [
+              -0.34534966,
+              0.06769409
+            ],
+            "wins": 28,
+            "mc_se": 0.06516939
+          }
+        },
+        "memory_minus_clock": {
+          "log_loss": {
+            "difference": -0.96368093,
+            "interval": [
+              -1.00275098,
+              -0.92409029
+            ],
+            "wins": 38,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -8.81112753,
+            "interval": [
+              -9.39950336,
+              -8.21560327
+            ],
+            "wins": 38,
+            "mc_se": 0.0435455
+          },
+          "switch_crps": {
+            "difference": -363.01736932,
+            "interval": [
+              -373.65089202,
+              -351.29253034
+            ],
+            "wins": 38,
+            "mc_se": 0.13515745
+          }
+        }
+      }
+    },
+    "complete": {
+      "people": 32,
+      "nights": 51,
+      "pairs": 36720,
+      "methods": {
+        "clock": {
+          "log_loss": 1.3795763,
+          "brier": 0.68391977,
+          "predicted_change": 0.67894981,
+          "observed_change": 0.13504774,
+          "energy_minutes": 45.99137995,
+          "switch_crps": 380.21850586,
+          "switches": 485.32275391,
+          "actual_switches": 97.125,
+          "minutes_W": 57.13961792,
+          "minutes_1": 43.10688782,
+          "minutes_2": 169.70466614,
+          "minutes_3+4": 36.14167786,
+          "minutes_R": 53.90715027,
+          "actual_minutes_W": 52.3515625,
+          "actual_minutes_1": 43.828125,
+          "actual_minutes_2": 170.3359375,
+          "actual_minutes_3+4": 37.1015625,
+          "actual_minutes_R": 56.3828125
+        },
+        "chain": {
+          "log_loss": 0.49514032,
+          "brier": 0.2344773,
+          "predicted_change": 0.11196037,
+          "observed_change": 0.13504774,
+          "energy_minutes": 38.67909301,
+          "switch_crps": 23.77595329,
+          "switches": 79.90075684,
+          "actual_switches": 97.125,
+          "minutes_W": 70.16590881,
+          "minutes_1": 46.19526672,
+          "minutes_2": 157.48336792,
+          "minutes_3+4": 28.62449646,
+          "minutes_R": 57.53096008,
+          "actual_minutes_W": 52.3515625,
+          "actual_minutes_1": 43.828125,
+          "actual_minutes_2": 170.3359375,
+          "actual_minutes_3+4": 37.1015625,
+          "actual_minutes_R": 56.3828125
+        },
+        "duration": {
+          "log_loss": 0.43157195,
+          "brier": 0.20997592,
+          "predicted_change": 0.12175293,
+          "observed_change": 0.13504774,
+          "energy_minutes": 37.45696271,
+          "switch_crps": 21.51680279,
+          "switches": 78.88302612,
+          "actual_switches": 97.125,
+          "minutes_W": 66.51820374,
+          "minutes_1": 43.10816956,
+          "minutes_2": 163.98620605,
+          "minutes_3+4": 33.49397278,
+          "minutes_R": 52.89344788,
+          "actual_minutes_W": 52.3515625,
+          "actual_minutes_1": 43.828125,
+          "actual_minutes_2": 170.3359375,
+          "actual_minutes_3+4": 37.1015625,
+          "actual_minutes_R": 56.3828125
+        },
+        "memory": {
+          "log_loss": 0.42133622,
+          "brier": 0.20637057,
+          "predicted_change": 0.12128649,
+          "observed_change": 0.13504774,
+          "energy_minutes": 37.33422413,
+          "switch_crps": 21.47232914,
+          "switches": 79.83880615,
+          "actual_switches": 97.125,
+          "minutes_W": 63.56248474,
+          "minutes_1": 40.9059906,
+          "minutes_2": 167.71376038,
+          "minutes_3+4": 32.67552185,
+          "minutes_R": 55.14224243,
+          "actual_minutes_W": 52.3515625,
+          "actual_minutes_1": 43.828125,
+          "actual_minutes_2": 170.3359375,
+          "actual_minutes_3+4": 37.1015625,
+          "actual_minutes_R": 56.3828125
+        },
+        "recurrent": {
+          "log_loss": 0.42132104,
+          "brier": 0.20586432,
+          "predicted_change": 0.12207543,
+          "observed_change": 0.13504774,
+          "energy_minutes": 37.28355445,
+          "switch_crps": 21.33856201,
+          "switches": 81.28713989,
+          "actual_switches": 97.125,
+          "minutes_W": 55.2215271,
+          "minutes_1": 43.09194946,
+          "minutes_2": 170.05407715,
+          "minutes_3+4": 37.70965576,
+          "minutes_R": 53.92279053,
+          "actual_minutes_W": 52.3515625,
+          "actual_minutes_1": 43.828125,
+          "actual_minutes_2": 170.3359375,
+          "actual_minutes_3+4": 37.1015625,
+          "actual_minutes_R": 56.3828125
+        }
+      },
+      "contrasts": {
+        "memory_minus_duration": {
+          "log_loss": {
+            "difference": -0.01023573,
+            "interval": [
+              -0.01199601,
+              -0.00850391
+            ],
+            "wins": 32,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -0.12273858,
+            "interval": [
+              -0.22329739,
+              -0.01796654
+            ],
+            "wins": 21,
+            "mc_se": 0.02739017
+          },
+          "switch_crps": {
+            "difference": -0.04447365,
+            "interval": [
+              -0.13304045,
+              0.04906249
+            ],
+            "wins": 21,
+            "mc_se": 0.05244292
+          }
+        },
+        "duration_minus_chain": {
+          "log_loss": {
+            "difference": -0.06356837,
+            "interval": [
+              -0.07391171,
+              -0.05411552
+            ],
+            "wins": 32,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -1.22213029,
+            "interval": [
+              -1.63894549,
+              -0.78092025
+            ],
+            "wins": 25,
+            "mc_se": 0.04393189
+          },
+          "switch_crps": {
+            "difference": -2.25915051,
+            "interval": [
+              -3.03119001,
+              -1.51844289
+            ],
+            "wins": 27,
+            "mc_se": 0.07045648
+          }
+        },
+        "recurrent_minus_duration": {
+          "log_loss": {
+            "difference": -0.01025091,
+            "interval": [
+              -0.01242504,
+              -0.00818158
+            ],
+            "wins": 31,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -0.17340826,
+            "interval": [
+              -0.3818757,
+              0.05879143
+            ],
+            "wins": 20,
+            "mc_se": 0.04704435
+          },
+          "switch_crps": {
+            "difference": -0.17824078,
+            "interval": [
+              -0.3838762,
+              0.04695067
+            ],
+            "wins": 22,
+            "mc_se": 0.06784858
+          }
+        },
+        "memory_minus_clock": {
+          "log_loss": {
+            "difference": -0.95824008,
+            "interval": [
+              -1.00901746,
+              -0.90804133
+            ],
+            "wins": 32,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -8.65715582,
+            "interval": [
+              -9.42966954,
+              -7.81140308
+            ],
+            "wins": 32,
+            "mc_se": 0.04493537
+          },
+          "switch_crps": {
+            "difference": -358.74617672,
+            "interval": [
+              -374.28616524,
+              -339.78899431
+            ],
+            "wins": 32,
+            "mc_se": 0.13871405
+          }
+        }
+      }
+    }
+  },
+  "hospital": {
+    "sample": {
+      "input_people": 22,
+      "input_nights": 22,
+      "people": 22,
+      "nights": 22,
+      "complete": 12,
+      "scored_epochs": 15721,
+      "missing_epochs": 119
+    },
+    "all": {
+      "people": 22,
+      "nights": 22,
+      "pairs": 15693,
+      "methods": {
+        "clock": {
+          "log_loss": 1.34173651,
+          "brier": 0.68234218,
+          "predicted_change": 0.67902807,
+          "observed_change": 0.12892551,
+          "energy_minutes": 47.48378388,
+          "switch_crps": 381.61929321,
+          "switches": 481.64825162,
+          "actual_switches": 92.09090909,
+          "minutes_W": 55.71422716,
+          "minutes_1": 42.63131645,
+          "minutes_2": 169.06237377,
+          "minutes_3+4": 36.06996848,
+          "minutes_R": 53.81756869,
+          "actual_minutes_W": 41.11363636,
+          "actual_minutes_1": 32.56818182,
+          "actual_minutes_2": 161.40909091,
+          "actual_minutes_3+4": 65.63636364,
+          "actual_minutes_R": 56.56818182
+        },
+        "chain": {
+          "log_loss": 0.4671644,
+          "brier": 0.22475394,
+          "predicted_change": 0.11511648,
+          "observed_change": 0.12892551,
+          "energy_minutes": 41.53750116,
+          "switch_crps": 19.42768721,
+          "switches": 79.14945429,
+          "actual_switches": 92.09090909,
+          "minutes_W": 69.14014435,
+          "minutes_1": 45.75114372,
+          "minutes_2": 156.63705028,
+          "minutes_3+4": 28.49195862,
+          "minutes_R": 57.27515758,
+          "actual_minutes_W": 41.11363636,
+          "actual_minutes_1": 32.56818182,
+          "actual_minutes_2": 161.40909091,
+          "actual_minutes_3+4": 65.63636364,
+          "actual_minutes_R": 56.56818182
+        },
+        "duration": {
+          "log_loss": 0.3984114,
+          "brier": 0.19525088,
+          "predicted_change": 0.11832174,
+          "observed_change": 0.12892551,
+          "energy_minutes": 38.89478373,
+          "switch_crps": 17.578039,
+          "switches": 78.24480646,
+          "actual_switches": 92.09090909,
+          "minutes_W": 65.2134878,
+          "minutes_1": 42.59540835,
+          "minutes_2": 163.32707422,
+          "minutes_3+4": 33.37952562,
+          "minutes_R": 52.77995855,
+          "actual_minutes_W": 41.11363636,
+          "actual_minutes_1": 32.56818182,
+          "actual_minutes_2": 161.40909091,
+          "actual_minutes_3+4": 65.63636364,
+          "actual_minutes_R": 56.56818182
+        },
+        "memory": {
+          "log_loss": 0.38922814,
+          "brier": 0.19157172,
+          "predicted_change": 0.12096856,
+          "observed_change": 0.12892551,
+          "energy_minutes": 38.65881438,
+          "switch_crps": 17.53203513,
+          "switches": 79.2255249,
+          "actual_switches": 92.09090909,
+          "minutes_W": 62.20108795,
+          "minutes_1": 40.40006464,
+          "minutes_2": 167.05690211,
+          "minutes_3+4": 32.59740795,
+          "minutes_R": 55.0399919,
+          "actual_minutes_W": 41.11363636,
+          "actual_minutes_1": 32.56818182,
+          "actual_minutes_2": 161.40909091,
+          "actual_minutes_3+4": 65.63636364,
+          "actual_minutes_R": 56.56818182
+        },
+        "recurrent": {
+          "log_loss": 0.38951272,
+          "brier": 0.19141715,
+          "predicted_change": 0.11962426,
+          "observed_change": 0.12892551,
+          "energy_minutes": 38.40009462,
+          "switch_crps": 17.41115778,
+          "switches": 80.69863614,
+          "actual_switches": 92.09090909,
+          "minutes_W": 53.76359003,
+          "minutes_1": 42.60744546,
+          "minutes_2": 169.46778245,
+          "minutes_3+4": 37.62904635,
+          "minutes_R": 53.82759025,
+          "actual_minutes_W": 41.11363636,
+          "actual_minutes_1": 32.56818182,
+          "actual_minutes_2": 161.40909091,
+          "actual_minutes_3+4": 65.63636364,
+          "actual_minutes_R": 56.56818182
+        }
+      },
+      "contrasts": {
+        "memory_minus_duration": {
+          "log_loss": {
+            "difference": -0.00918326,
+            "interval": [
+              -0.01300023,
+              -0.00476848
+            ],
+            "wins": 19,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -0.23596935,
+            "interval": [
+              -0.37789783,
+              -0.08833285
+            ],
+            "wins": 15,
+            "mc_se": 0.02647545
+          },
+          "switch_crps": {
+            "difference": -0.04600386,
+            "interval": [
+              -0.19156536,
+              0.1199413
+            ],
+            "wins": 16,
+            "mc_se": 0.04953943
+          }
+        },
+        "duration_minus_chain": {
+          "log_loss": {
+            "difference": -0.068753,
+            "interval": [
+              -0.07745932,
+              -0.05985975
+            ],
+            "wins": 22,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -2.64271743,
+            "interval": [
+              -3.13022968,
+              -2.08604298
+            ],
+            "wins": 21,
+            "mc_se": 0.03754712
+          },
+          "switch_crps": {
+            "difference": -1.84964822,
+            "interval": [
+              -3.06010763,
+              -0.60960749
+            ],
+            "wins": 14,
+            "mc_se": 0.06503647
+          }
+        },
+        "recurrent_minus_duration": {
+          "log_loss": {
+            "difference": -0.00889867,
+            "interval": [
+              -0.0116045,
+              -0.00585569
+            ],
+            "wins": 20,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -0.49468911,
+            "interval": [
+              -0.74061759,
+              -0.22538411
+            ],
+            "wins": 17,
+            "mc_se": 0.04983375
+          },
+          "switch_crps": {
+            "difference": -0.16688121,
+            "interval": [
+              -0.50958606,
+              0.24345821
+            ],
+            "wins": 17,
+            "mc_se": 0.06351059
+          }
+        },
+        "memory_minus_clock": {
+          "log_loss": {
+            "difference": -0.95250837,
+            "interval": [
+              -1.02785769,
+              -0.88072312
+            ],
+            "wins": 22,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -8.8249695,
+            "interval": [
+              -9.80122362,
+              -7.81445513
+            ],
+            "wins": 22,
+            "mc_se": 0.04354597
+          },
+          "switch_crps": {
+            "difference": -364.08725808,
+            "interval": [
+              -380.20307992,
+              -345.03987545
+            ],
+            "wins": 22,
+            "mc_se": 0.13396774
+          }
+        }
+      }
+    },
+    "complete": {
+      "people": 12,
+      "nights": 12,
+      "pairs": 8640,
+      "methods": {
+        "clock": {
+          "log_loss": 1.39445784,
+          "brier": 0.70289908,
+          "predicted_change": 0.68872479,
+          "observed_change": 0.14386574,
+          "energy_minutes": 46.87333405,
+          "switch_crps": 373.76017253,
+          "switches": 485.32275391,
+          "actual_switches": 103.58333333,
+          "minutes_W": 57.13961792,
+          "minutes_1": 43.10688782,
+          "minutes_2": 169.70466614,
+          "minutes_3+4": 36.14167786,
+          "minutes_R": 53.90715027,
+          "actual_minutes_W": 59.25,
+          "actual_minutes_1": 41.0,
+          "actual_minutes_2": 151.75,
+          "actual_minutes_3+4": 58.375,
+          "actual_minutes_R": 49.625
+        },
+        "chain": {
+          "log_loss": 0.50700313,
+          "brier": 0.24845197,
+          "predicted_change": 0.11825837,
+          "observed_change": 0.14386574,
+          "energy_minutes": 40.40983264,
+          "switch_crps": 25.75013224,
+          "switches": 79.90075684,
+          "actual_switches": 103.58333333,
+          "minutes_W": 70.16590881,
+          "minutes_1": 46.19526672,
+          "minutes_2": 157.48336792,
+          "minutes_3+4": 28.62449646,
+          "minutes_R": 57.53096008,
+          "actual_minutes_W": 59.25,
+          "actual_minutes_1": 41.0,
+          "actual_minutes_2": 151.75,
+          "actual_minutes_3+4": 58.375,
+          "actual_minutes_R": 49.625
+        },
+        "duration": {
+          "log_loss": 0.43638214,
+          "brier": 0.21905538,
+          "predicted_change": 0.12845,
+          "observed_change": 0.14386574,
+          "energy_minutes": 38.36997405,
+          "switch_crps": 23.22632345,
+          "switches": 78.88302612,
+          "actual_switches": 103.58333333,
+          "minutes_W": 66.51820374,
+          "minutes_1": 43.10816956,
+          "minutes_2": 163.98620605,
+          "minutes_3+4": 33.49397278,
+          "minutes_R": 52.89344788,
+          "actual_minutes_W": 59.25,
+          "actual_minutes_1": 41.0,
+          "actual_minutes_2": 151.75,
+          "actual_minutes_3+4": 58.375,
+          "actual_minutes_R": 49.625
+        },
+        "memory": {
+          "log_loss": 0.42569753,
+          "brier": 0.21486717,
+          "predicted_change": 0.12840661,
+          "observed_change": 0.14386574,
+          "energy_minutes": 38.31094739,
+          "switch_crps": 23.1133728,
+          "switches": 79.83880615,
+          "actual_switches": 103.58333333,
+          "minutes_W": 63.56248474,
+          "minutes_1": 40.9059906,
+          "minutes_2": 167.71376038,
+          "minutes_3+4": 32.67552185,
+          "minutes_R": 55.14224243,
+          "actual_minutes_W": 59.25,
+          "actual_minutes_1": 41.0,
+          "actual_minutes_2": 151.75,
+          "actual_minutes_3+4": 58.375,
+          "actual_minutes_R": 49.625
+        },
+        "recurrent": {
+          "log_loss": 0.42666652,
+          "brier": 0.21457929,
+          "predicted_change": 0.13088508,
+          "observed_change": 0.14386574,
+          "energy_minutes": 38.25274026,
+          "switch_crps": 22.87341817,
+          "switches": 81.28713989,
+          "actual_switches": 103.58333333,
+          "minutes_W": 55.2215271,
+          "minutes_1": 43.09194946,
+          "minutes_2": 170.05407715,
+          "minutes_3+4": 37.70965576,
+          "minutes_R": 53.92279053,
+          "actual_minutes_W": 59.25,
+          "actual_minutes_1": 41.0,
+          "actual_minutes_2": 151.75,
+          "actual_minutes_3+4": 58.375,
+          "actual_minutes_R": 49.625
+        }
+      },
+      "contrasts": {
+        "memory_minus_duration": {
+          "log_loss": {
+            "difference": -0.01068461,
+            "interval": [
+              -0.0147609,
+              -0.00645347
+            ],
+            "wins": 11,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -0.05902666,
+            "interval": [
+              -0.27148451,
+              0.13247697
+            ],
+            "wins": 5,
+            "mc_se": 0.02798561
+          },
+          "switch_crps": {
+            "difference": -0.11295064,
+            "interval": [
+              -0.25938428,
+              0.07040888
+            ],
+            "wins": 10,
+            "mc_se": 0.06003933
+          }
+        },
+        "duration_minus_chain": {
+          "log_loss": {
+            "difference": -0.07062099,
+            "interval": [
+              -0.08228023,
+              -0.05844388
+            ],
+            "wins": 12,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -2.0398586,
+            "interval": [
+              -2.72205995,
+              -1.25462274
+            ],
+            "wins": 11,
+            "mc_se": 0.03674161
+          },
+          "switch_crps": {
+            "difference": -2.5238088,
+            "interval": [
+              -4.17358004,
+              -0.78410861
+            ],
+            "wins": 9,
+            "mc_se": 0.07773396
+          }
+        },
+        "recurrent_minus_duration": {
+          "log_loss": {
+            "difference": -0.00971562,
+            "interval": [
+              -0.01316516,
+              -0.00491613
+            ],
+            "wins": 11,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -0.11723378,
+            "interval": [
+              -0.44647916,
+              0.22106833
+            ],
+            "wins": 7,
+            "mc_se": 0.04864026
+          },
+          "switch_crps": {
+            "difference": -0.35290527,
+            "interval": [
+              -0.67069194,
+              0.10003166
+            ],
+            "wins": 11,
+            "mc_se": 0.0779157
+          }
+        },
+        "memory_minus_clock": {
+          "log_loss": {
+            "difference": -0.96876031,
+            "interval": [
+              -1.08327994,
+              -0.86368426
+            ],
+            "wins": 12,
+            "mc_se": null
+          },
+          "energy_minutes": {
+            "difference": -8.56238667,
+            "interval": [
+              -10.09596517,
+              -6.98870256
+            ],
+            "wins": 12,
+            "mc_se": 0.04704131
+          },
+          "switch_crps": {
+            "difference": -350.64679972,
+            "interval": [
+              -376.7219134,
+              -320.43060137
+            ],
+            "wins": 12,
+            "mc_se": 0.15158512
+          }
+        }
+      }
+    }
+  }
+}
