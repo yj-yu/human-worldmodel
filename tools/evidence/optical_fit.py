@@ -92,8 +92,8 @@ def evaluate(series, estimates, seed):
     return result
 
 
-def exercise(path):
-    counters = {i: Counter() for i in (0, -1, 1)}
+def exercise_series(path, shifts=(0, -1, 1)):
+    counters = {i: Counter() for i in shifts}
     batches = {i: [] for i in counters}
     notes = 0
     peaks = 0
@@ -117,6 +117,11 @@ def exercise(path):
                 )
             )
     series = {i: model.Series.combine(items) for i, items in batches.items()}
+    return series, counters, notes, peaks
+
+
+def exercise(path):
+    series, counters, notes, peaks = exercise_series(path)
     fit = model.fit(series[0])
     artifact = {
         "development": "10.13026/c2pq1x",

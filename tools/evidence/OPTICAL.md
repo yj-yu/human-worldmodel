@@ -96,3 +96,33 @@ In the [home scene](../atlas/HOME.md#wristwatch-and-motion), **H** opens a wrist
 The live dial uses a separate **synthetic** example. The simulator provides a breathing rate and pulse rate for a selected minute. Four pulse harmonics, breathing modulation, a user-specified interfering rhythm with a harmonic, deterministic interference and drift generate 256 optical samples. The same interfering rhythm drives three synthetic acceleration axes. The browser computes the three frequency estimates using the same detrending, frequency grid, scoring and frozen coefficients as the offline analysis. The direct Fourier sum and the offline FFT are checked against each other. All three estimates use the complete eight seconds even when the cursor is near the start. Replaying the window illustrates timing without streaming new estimates.
 
 This is a controlled way to demonstrate frequency overlap. The waveform shape, optical coupling, arm motion, fit of the strap and the response of the body are unvalidated. The dial uses no participant signals. Comparing its error with group errors cannot validate it or establish individual accuracy.
+
+## What can a better choice achieve?
+
+**Exploratory diagnostic after the external test.** A learner restricted to two peaks can only be as good as the closer one. With positive weights `w` summing to 1, reference `y` and output `q` chosen separately from `u` or `v` in each window, the smallest attainable sample MAE is
+
+    sum w × min(|u − y|, |v − y|) ≤ sum w × |q − y|.
+
+This lower bound is exact on these samples because knowing the reference would let us choose the closer candidate in every window. It is unavailable to an actual estimator. It also bounds any selector using context, including a history of past windows, as long as its final prediction must equal one of these two candidates. An interpolator, a tracker allowed other rates or different preprocessing can go below it.
+
+| Participant-weighted measure | Exercise | Daily |
+| --- | ---: | ---: |
+| Best possible two-peak choice, bpm | 35.80 | 12.46 |
+| Best possible with optical forced when separation ≤ 5 bpm | 36.12 | 12.85 |
+| Learned error above this restricted minimum, bpm | 13.38 | 5.63 |
+| Training median MAE, bpm | 23.88 | 23.47 |
+| Both peaks within 10 bpm | 13.20% | 54.39% |
+| Only optical within 10 bpm | 14.53% | 5.66% |
+| Only discount within 10 bpm | 14.69% | 10.04% |
+| Neither within 10 bpm | 57.58% | 29.91% |
+
+In these exercise recordings **no two-peak choice can beat the training median overall**, even with the reference in hand. This also holds for six of eight people individually and for each of the four activity aggregates. In daily life the minimum drops below the training median overall. It remains above the median’s error in walking, stairs and table soccer. The simple median sets a sample-specific error scale and does not track fluctuations.
+
+The raw counts with both candidates over 10 bpm away were 1,837 of 3,320 and 19,272 of 64,697. Percentages use the original participant and recording weights. These limits condition on the observed sensor signals, annotations and extraction, without generalizing to another device, another reference or a population. A direct Fourier calculation independently reproduced both minima and counts. The floor was not a planned hypothesis and changes none of the original scores.
+
+[Detailed aggregate limits](optical_limits.json). Reproduction uses the same local files and checks the published overall and activity-level statistics before computing bounds.
+
+```sh
+python tools/evidence/optical_limits.py /tmp/hwm-pulse/wrist.zip /tmp/hwm-pulse/ppg-dalia.zip --check
+python -m pytest -q tests/test_optical_limits.py
+```
