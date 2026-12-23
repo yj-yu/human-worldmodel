@@ -92,7 +92,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "renal.html", reports / "plasma.html", reports / "intake.html",
         reports / "arrival.html", reports / "rhythm.html", reports / "passage.html",
         reports / "destination.html", reports / "duration.html", reports / "standing.html",
-        reports / "index.html",
+        reports / "pupil.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -10731,6 +10731,8 @@ def test_home_pupil_trial_uses_the_same_three_series_in_view_and_csv(staged_page
     before = state()
     page.keyboard.press("i")
     page.click('[data-hm="eye-screen"]')
+    paper = page.locator("#hm-tr-notice .w-research-link")
+    assert paper.is_visible() and paper.get_attribute("href") == "./research/pupil.html"
     assert page.input_value("#hm-tr-seek") == "0"
     page.press("#hm-tr-obs", "Home")
     assert page.input_value("#hm-tr-obs") == "-10"

@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>빛과 동공의 기록 시각 · Light and pupil timing</title>
+<style>
+:root{--ink:#162f3b;--teal:#00665f;--rust:#a44320;--gray:#475f68;--rule:#c2d1d3;--wash:#eef6f4;
+  color:var(--ink);background:#e7edec;font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+article[lang=ko]{word-break:keep-all}
+article[lang=en] h1,article[lang=en] h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.028em}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,a:hover{color:var(--rust)}
+body>input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+#kr:checked~main [lang=en],#en:checked~main [lang=ko]{display:none}
+nav,main{width:min(100%,900px);margin:0 auto}
+nav{display:flex;gap:4px;align-items:center;padding:16px 0;font-size:14px}
+nav a{font-weight:bold;margin-right:auto}
+nav label{cursor:pointer;padding:7px 15px;border:1px solid var(--teal);border-radius:26px;color:var(--teal)}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{color:#fff;background:var(--teal)}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en]{outline:3px solid var(--rust);outline-offset:3px}
+section{background:white;padding:50px 8%;margin:0 auto 18px;box-shadow:0 3px 16px #12273408}
+header,footer{font-size:.76em;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;font-weight:bold;color:var(--gray)}
+header{padding-bottom:12px;border-bottom:2px solid var(--teal);margin-bottom:2.3em}
+header b{color:var(--teal);letter-spacing:.05em;text-transform:uppercase}
+header span{text-align:right}
+footer{margin-top:2.3em;border-top:1px solid var(--rule);padding-top:13px}
+footer a{text-decoration:none}
+h1,h2,h3{line-height:1.22;margin:.3em 0 .6em;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:2.53em}
+h2{font-size:1.94em}
+h3{font-size:1.06em;color:var(--teal);margin-top:1.3em}
+p{margin:.8em 0}
+.lead{font-size:1.15em;line-height:1.54}
+.eyebrow{font-size:.78em;color:var(--teal);font-weight:bold;letter-spacing:.07em;text-transform:uppercase}
+.summary{padding:1.1em 1.25em;background:var(--wash);border-left:3px solid var(--teal);margin:1.25em 0}
+.summary p{margin:.28em 0}
+.summary strong{font-size:1.32em;color:var(--teal)}
+small,figcaption,caption,.small{font-size:.83em;color:var(--gray);line-height:1.5}
+figure{margin:1.6em 0}
+figcaption{margin-top:.6em}
+.timeline{display:flex;gap:4px;margin:.45em 0}
+.timeline span{padding:1.1em .6em;flex:1;text-align:center;font-weight:700;
+  background:var(--wash);border-top:4px solid var(--teal)}
+.timeline span+span{background:#f5efe9;border-color:var(--rust)}
+.timeline span:last-child{background:#f4f7f9;border-color:var(--ink);border-top-style:dashed}
+.timeline small{display:block;font-weight:normal;font-size:.77em}
+table{width:100%;border-collapse:collapse;font-size:.86em;margin:1.1em 0;border-top:1.5px solid var(--teal)}
+th,td{text-align:right;padding:.52em .45em;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+caption{text-align:left;font-weight:bold;margin-bottom:.4em}
+thead th{color:var(--teal)}
+tbody th{font-weight:500}
+td{white-space:nowrap}
+tbody tr:hover td,tbody tr:hover th{background:var(--wash)}
+.good{color:var(--teal)}.bad{color:var(--rust)}
+
+ol{padding-left:1.45em;margin:.65em 0}
+li{padding-left:.3em;margin-bottom:.55em}
+li::marker{color:var(--teal);font-weight:bold}
+code{font-size:.94em;color:var(--ink)}
+.meta{font-size:.78em;color:var(--gray)}
+@media screen and (max-width:940px){nav{padding:15px 5%}}
+@media screen and (max-width:640px){
+ :root{font-size:16px}
+ h1{font-size:2.02em} h2{font-size:1.67em}
+ section{padding:32px 5%}
+ .lead{font-size:1.06em}
+ header,footer{font-size:.71em}
+ .timeline{gap:2px;font-size:.88em}
+ .timeline span{padding:.8em 3px}
+ .timeline small{font-size:.78em}
+ table,tbody,caption,tbody th{display:block;width:100%}
+ table{font-size:.9em}
+ caption{padding-top:9px}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ thead tr,thead th{max-width:1px;padding:0;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--rule)}
+ tbody th{grid-column:1/-1;font-weight:bold;color:var(--teal)}
+ td,th{padding:.25em .15em;border:none}
+ td{text-align:center;font-size:.94em}
+ td:before{content:attr(data-key);display:block;color:var(--gray);font-size:.79em;margin-bottom:3px}
+ nav label{padding:6px 9px}
+}
+@page{size:A4;margin:0}
+@media print{
+ :root{font-size:10.85pt;background:#fff;line-height:1.5;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{margin:0;box-shadow:none;width:210mm;height:296.9mm;position:relative;
+  break-after:page;padding:16mm 19mm 19mm}
+ section:last-child{break-after:auto}
+ header{margin-bottom:2em}
+ footer{position:absolute;bottom:14mm;left:19mm;right:19mm}
+ a{color:var(--teal)}
+}
+
+.chart{margin:1.2em 0}
+.chart input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+.chart label{display:inline-block;padding:.34em .85em;font-size:.82em;color:var(--teal);border:1px solid var(--teal);margin:0 0 .55em;border-radius:1em;cursor:pointer}
+.chart input:checked+label{background:var(--teal);color:white}
+.chart input:focus-visible+label{outline:3px solid var(--rust);outline-offset:2px}
+@media screen{
+ .chart .early:checked~.recent-panel,.chart .recent:checked~.early-panel{display:none}
+}
+svg{width:100%;max-width:640px;display:block;margin:auto;overflow:visible}
+svg text{fill:var(--gray);font:16px Arial,'Noto Sans CJK KR',sans-serif}
+.key{float:right;display:flex;gap:1em;font-size:.8em;margin:.45em 0;color:var(--gray)}
+.jump{display:flex;flex-wrap:wrap;gap:.5em 1.1em;font-size:.87em;margin:1.5em 0}
+.formula{font-size:.94em;color:var(--ink);padding:.48em .95em;border-left:2px solid var(--rule)}
+.eyebrow{letter-spacing:.045em}
+.callouts{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin:1.2em 0}
+.callouts div{padding:1.05em 1.25em;background:var(--wash);border-top:3px solid var(--teal)}
+.callouts div+div{border-color:var(--rust);background:#f8f1e9}
+.callouts strong{display:block;font-size:1.72em;line-height:1.28;margin:.26em 0}
+.callouts small{display:block;line-height:1.5}
+.cites{line-height:1.46;font-size:.9em}
+.cites li{margin-bottom:.78em}
+@media screen and (max-width:680px){
+ .timeline{flex-wrap:wrap}
+ .timeline span{min-width:5em}
+ .key{float:none;justify-content:center;margin:.6em 0}
+ .chart label{font-size:.79em}
+ table tr:has(td:nth-child(5)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+ tbody tr:has(td:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ td{white-space:normal}
+ .callouts{gap:.45em}
+ .callouts div{padding:.85em .65em}
+ .callouts strong{font-size:1.38em}
+ svg text{font-size:19px}
+}
+@media print{
+ .chart label,.chart input,.early-panel,.jump{display:none}
+ .chart{margin:1.1em 0}
+ h1{font-size:2.52em}
+ table{font-size:.885em}
+ header{margin-bottom:1.55em}
+ .summary{margin:1em 0}
+ svg{width:92%}
+}
+</style>
+</head>
+<body>
+<input id="kr" type="radio" name="language" checked>
+<input id="en" type="radio" name="language">
+<nav><a href="./">Human Worldmodel</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<!-- begin study -->
+<article lang="ko">
+<section id="ko-question">
+<header><b>Human Worldmodel</b><span>연구 초안 · 01 / 10</span></header>
+<p class="eyebrow">시계열 예측 · 두 공개 자료의 재분석</p>
+<h1>동공 크기를 예측할 때 직전의 빛은 얼마나 도움이 될까?</h1>
+<p class="lead">한 사람은 햇볕이 드는 길에서, 다른 사람은 그늘에서 같은 건물로 들어왔다. 지금의 동공 크기를 추정할 때 직전의 밝기를 알면 더 정확해질까?</p>
+<p>자연스러운 활동 중 눈과 빛을 기록한 83명의 자료에서 55명으로 모델을 학습했다. 나머지 참가자에게서 현재 조도와 나이에 더해 한 표본 전의 빛을 쓰면 일상 과제의 오차는 줄고 실험실 과제의 오차는 커졌다.</p>
+<div class="callouts">
+<div>일상 과제 · n = 28<strong class="good">−0.064 mm²</strong><small>95% [−0.092, −0.040]<br>25/28 오차 감소</small></div>
+<div>실험실 전이 · n = 27<strong class="bad">+0.063 mm²</strong><small>95% [0.017, 0.111]<br>9/27 오차 감소</small></div>
+</div>
+<p class="small">평균 제곱 오차의 변화량. 음수이면 직전의 조도를 추가했을 때 더 정확하다. 구간은 평가 대상자를 재표집해 얻었다. mm²는 지름 오차를 제곱한 단위다.</p>
+<h3>중요한 단서</h3>
+<p>추가 분석에서는 빛을 네 표본 앞당겨 짝지으면 일상 과제에서 직전 표본의 추가 이득이 작아졌다. 이 관찰만으로 눈의 반응과 측정 시점의 차이를 구별하기 어렵다.</p>
+<p>별도의 화면 실험에서 참가자 6명의 동공 궤적을 예측했다. 직전 화면의 정보를 더하면 한 도형 실험에서 여섯 명 모두 오차가 커졌다. 같은 시행의 초기 반응을 이용한 예측은 평가 지표와 화면 배치에 따라 달랐다.</p>
+<p class="meta">연구 초안 · 동료 심사 전 · 미투고 · 개인별 예측 검증 전</p>
+<div class="jump"><a href="#ko-pairs">분석 계획</a><a href="#ko-transfer">환경 간 전이</a><a href="#ko-timing">기록 시각</a><a href="#ko-changes">밝기 전환</a><a href="#ko-sensitivity">측정 시점 변경</a><a href="#ko-screens">화면 실험</a><a href="#ko-forecasts">반응 예측</a><a href="#ko-controls">해석</a><a href="#ko-sources">출처</a></div>
+<footer><a href="#ko-question">빛과 동공의 기록 시각</a><a href="#ko-pairs">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-pairs">
+<header><b>Human Worldmodel</b><span>연구 초안 · 02 / 10</span></header>
+<p class="eyebrow">연구 1 · 사전에 정한 비교</p>
+<h2>같은 눈과 같은 순간을 두 모델로 평가했다</h2>
+<p>Lazar 등은 실내외 활동과 실험실 조명 과제 중 약 10초 간격으로 동공과 빛을 기록했다 [1–3]. 참가자 식별자를 정렬하고 난수 시드 191613으로 섞어 28명을 평가용으로 분리했다. 나머지 55명의 일상 기록으로만 학습했다.</p>
+<table><caption>표 1. 원자료에서 순서대로 제외한 표본</caption><thead><tr>
+<th scope="col">자료</th>
+<th scope="col">전체</th>
+<th scope="col">동공 탈락</th>
+<th scope="col">빛 탈락</th>
+<th scope="col">채택</th>
+</tr></thead><tbody>
+<tr><th scope="row">일상 학습</th>
+<td data-key="전체">10,954</td>
+<td data-key="동공 탈락">4,312</td>
+<td data-key="빛 탈락">285</td>
+<td data-key="채택">6,434</td>
+</tr>
+<tr><th scope="row">일상 평가</th>
+<td data-key="전체">5,527</td>
+<td data-key="동공 탈락">1,929</td>
+<td data-key="빛 탈락">136</td>
+<td data-key="채택">3,485</td>
+</tr>
+<tr><th scope="row">실험실 평가</th>
+<td data-key="전체">2,000</td>
+<td data-key="동공 탈락">580</td>
+<td data-key="빛 탈락">254</td>
+<td data-key="채택">1,196</td>
+</tr>
+</tbody></table>
+<p class="small">현재 지름 1~9 mm, 검출 신뢰도 0.6 이상을 요구했다. 현재와 직전의 명소시 조도와 멜라놉신 등가 주광 조도(mEDI)는 모두 유한한 양수여야 했다. 실험실 평가에서 한 사람의 8쌍은 과제별 최소 10쌍 조건으로 추가 제외했다.</p>
+<h3>회귀식과 비교 기준</h3>
+<p>같은 사람과 과제에서 표본 번호가 연속인 경우만 연결했다. 암순응과 과제 미상 기록은 제외했다. 과거 동공 크기는 사용하지 않았다. x와 m은 각각 조도와 mEDI의 상용로그다. z = (나이 − 50)/25, c = m − x로 뒀다.</p>
+<p class="formula">현재 모델 · 1, z, x, c, zx, zc, (x − k)₊, (m − k)₊<br>
+직전 모델의 추가 항 · (±(xₜ₋₁ − xₜ))₊, (±(mₜ₋₁ − mₜ))₊</p>
+<p>양수 부분 (u)₊ = max(0, u)로 정의한다. 절점 k는 0.5부터 4.5까지 0.5 간격이다. 사람별 가중치 합은 1이며 절편을 제외한 계수에 릿지 벌점 0.05를 적용했다. 추정치는 1~9 mm로 제한했다.</p>
+<p>일상 과제에서 사람별 평균 제곱 오차(MSE)의 차이를 평균한 값이 주 지표다. 모델을 고정하고 사람 단위로 쌍을 유지해 50,000회 재표집한 2.5·97.5백분위수를 표시했다. 분할이나 학습을 반복한 불확실성은 포함하지 않는다.</p>
+<footer><a href="#ko-question">빛과 동공의 기록 시각</a><a href="#ko-transfer">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-transfer">
+<header><b>Human Worldmodel</b><span>연구 초안 · 03 / 10</span></header>
+<p class="eyebrow">연구 1 · 학습한 환경 밖에서</p>
+<h2>실험실에서는 오차가 커졌다</h2>
+<p>일상 과제의 평균 제곱 오차는 직전 조도를 더했을 때 감소했다. 같은 계수로 실험실을 추정하자 반대 방향의 차이가 나타났다. 밝아짐과 어두워짐은 조도가 두 배 이상 변한 쌍이 방향별로 세 개 이상인 사람만 포함했다.</p>
+<table><caption>표 2. 평균 절대 오차(MAE, mm)와 MSE 변화(mm²)</caption><thead><tr>
+<th scope="col">조건</th>
+<th scope="col">현재 MAE</th>
+<th scope="col">직전 포함</th>
+<th scope="col">ΔMSE</th>
+<th scope="col">개선</th>
+</tr></thead><tbody>
+<tr><th scope="row">일상 전체</th>
+<td data-key="현재 MAE">0.719</td>
+<td data-key="직전 포함">0.697</td>
+<td data-key="ΔMSE">−0.064</td>
+<td data-key="개선">25/28</td>
+</tr>
+<tr><th scope="row">밝아짐</th>
+<td data-key="현재 MAE">0.884</td>
+<td data-key="직전 포함">0.872</td>
+<td data-key="ΔMSE">−0.195</td>
+<td data-key="개선">17/28</td>
+</tr>
+<tr><th scope="row">어두워짐</th>
+<td data-key="현재 MAE">0.990</td>
+<td data-key="직전 포함">0.742</td>
+<td data-key="ΔMSE">−0.538</td>
+<td data-key="개선">22/28</td>
+</tr>
+<tr><th scope="row">실험실</th>
+<td data-key="현재 MAE">0.960</td>
+<td data-key="직전 포함">0.978</td>
+<td data-key="ΔMSE">+0.063</td>
+<td data-key="개선">9/27</td>
+</tr>
+</tbody></table>
+<p class="small">MSE (mm²) · 일상 0.928 → 0.864 · 실험실 1.573 → 1.636.</p>
+<p class="small">밝아짐과 어두워짐은 전체의 부분집합이다. 개선 인원은 각 사람의 MSE로 센다. 분할은 사람 단위로 유지했다.</p>
+<h3>이후의 빛을 쓰는 대조군</h3>
+<p>직전과 직후 조도가 모두 있는 구간만 골라 세 모델을 다시 적합했다. 일상 평가에서 다음 표본을 넣어도 오차가 조금 줄었으나 직전 표본보다 이득이 작았다.</p>
+<div class="summary"><p>3,439 개 평가 시점 · 현재 / 직전 추가 / 직후 추가</p>
+<strong>0.904 / 0.847 / 0.901 mm²</strong>
+<p>직전 추가 − 직후 추가 −0.054 [−0.075, −0.034]</p></div>
+<h3>분할을 바꾼 추가 점검</h3>
+<p>한 명씩 제외해 학습하자 일상에서 75/83명, 실험실에서 28/81명의 MSE가 줄었다. 55명과 28명으로 다시 나눈 100회 중 평균 MSE가 줄어든 횟수는 일상 100회, 실험실 16회였다. 같은 표본을 반복 사용했다.</p>
+<p class="small">학습 시 로그 조도비 c의 1~99백분위수를 벗어난 평가 쌍의 비율 · 일상 2.7% · 실험실 49.0%. 스펙트럼이나 과제 순서 등 여러 요인이 함께 달라졌다.</p>
+<footer><a href="#ko-question">빛과 동공의 기록 시각</a><a href="#ko-timing">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-timing">
+<header><b>Human Worldmodel</b><span>연구 초안 · 04 / 10</span></header>
+<p class="eyebrow">연구 1 · 결과 확인 후 탐색</p>
+<h2>어느 시점의 빛과 가장 잘 맞을까?</h2>
+<p>한 표본 전보다 더 이른 빛을 쓰면 오차가 더 줄었다. 이를 본 뒤 범위를 넓혔다. 음의 시차는 동공보다 먼저 기록한 빛을 뜻한다. 0초는 배포된 표에서 같은 행이다.</p>
+<figure class="chart">
+<input id="ko-recent" name="ko-type" type="radio" class="recent" checked><label for="ko-recent">연속 표본의 차이</label>
+<input id="ko-early" name="ko-type" type="radio" class="early"><label for="ko-early">원래 값</label>
+<div class="key"><i>r</i><b class="good">● 일상</b><b class="bad">■ 실험실</b></div>
+<div class="recent-panel"><svg viewBox="0 0 586 269" role="img" aria-label="야외 활동 포함. −40초에서 r=0.474, 0초에서 r=−0.032.">
+
+<path d="M54 22H558" stroke="#92a8ad" opacity="0.38"/><text text-anchor="end" x="43" y="27">1.0</text><path d="M54 81.0H558" stroke="#92a8ad" opacity="0.38"/><text text-anchor="end" x="43" y="86.0">0.5</text><path d="M54 140H558" stroke="#92a8ad" opacity="1"/><text text-anchor="end" x="43" y="145">0.0</text><path d="M54 199.0H558" stroke="#92a8ad" opacity="0.38"/><text text-anchor="end" x="43" y="204.0">−0.5</text><text x="54" y="225" text-anchor="middle">−60</text><text x="138" y="225" text-anchor="middle">−40</text><text x="222" y="225" text-anchor="middle">−20</text><text x="306" y="225" text-anchor="middle">0</text><text x="390" y="225" text-anchor="middle">20</text><text x="474" y="225" text-anchor="middle">40</text><text x="558" y="225" text-anchor="middle">60</text><path d="M138 12V204" stroke="#95aaad" stroke-dasharray="4 4"/><path d="M306 12V204" stroke="#95aaad" stroke-dasharray="4 4"/><polyline data-series="Field" points="54,135.672 96,121.520 138,84.064 180,137.331 222,147.460 264,144.174 306,143.744 348,141.775 390,136.937 432,138.036 474,140.518 516,143.074 558,145.340" stroke="#00695e" fill="none" stroke-width="3"/><g><title>Field · -60 s · r = 0.037</title><circle cx="54" cy="135.672" r="3.4" fill="#00695e"/></g><g><title>Field · -50 s · r = 0.157</title><circle cx="96" cy="121.520" r="3.4" fill="#00695e"/></g><g><title>Field · -40 s · r = 0.474</title><circle cx="138" cy="84.064" r="5" fill="#00695e"/></g><g><title>Field · -30 s · r = 0.023</title><circle cx="180" cy="137.331" r="3.4" fill="#00695e"/></g><g><title>Field · -20 s · r = −0.063</title><circle cx="222" cy="147.460" r="3.4" fill="#00695e"/></g><g><title>Field · -10 s · r = −0.035</title><circle cx="264" cy="144.174" r="3.4" fill="#00695e"/></g><g><title>Field · 0 s · r = −0.032</title><circle cx="306" cy="143.744" r="5" fill="#00695e"/></g><g><title>Field · 10 s · r = −0.015</title><circle cx="348" cy="141.775" r="3.4" fill="#00695e"/></g><g><title>Field · 20 s · r = 0.026</title><circle cx="390" cy="136.937" r="3.4" fill="#00695e"/></g><g><title>Field · 30 s · r = 0.017</title><circle cx="432" cy="138.036" r="3.4" fill="#00695e"/></g><g><title>Field · 40 s · r = −0.004</title><circle cx="474" cy="140.518" r="3.4" fill="#00695e"/></g><g><title>Field · 50 s · r = −0.026</title><circle cx="516" cy="143.074" r="3.4" fill="#00695e"/></g><g><title>Field · 60 s · r = −0.045</title><circle cx="558" cy="145.340" r="3.4" fill="#00695e"/></g><polyline data-series="Lab" points="54,155.429 96,117.208 138,75.670 180,169.002 222,168.455 264,161.533 306,144.644 348,128.818 390,63.862 432,163.100 474,169.162 516,160.645 558,129.206" stroke="#a44320" fill="none" stroke-width="3" stroke-dasharray="7 4"/><g><title>Lab · -60 s · r = −0.131</title><rect x="50.6" y="152.029" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -50 s · r = 0.193</title><rect x="92.6" y="113.808" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -40 s · r = 0.545</title><rect x="133" y="70.670" width="10" height="10" fill="#a44320"/></g><g><title>Lab · -30 s · r = −0.246</title><rect x="176.6" y="165.602" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -20 s · r = −0.241</title><rect x="218.6" y="165.055" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -10 s · r = −0.182</title><rect x="260.6" y="158.133" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 0 s · r = −0.039</title><rect x="301" y="139.644" width="10" height="10" fill="#a44320"/></g><g><title>Lab · 10 s · r = 0.095</title><rect x="344.6" y="125.418" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 20 s · r = 0.645</title><rect x="386.6" y="60.462" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 30 s · r = −0.196</title><rect x="428.6" y="159.700" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 40 s · r = −0.247</title><rect x="470.6" y="165.762" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 50 s · r = −0.175</title><rect x="512.6" y="157.245" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 60 s · r = 0.091</title><rect x="554.6" y="125.806" width="6.8" height="6.8" fill="#a44320"/></g>
+<text x="306" y="257" text-anchor="middle">조도 기록 시각 − 동공 기록 시각 (초)</text>
+</svg></div>
+<div class="early-panel"><svg viewBox="0 0 586 269" role="img" aria-label="야외 활동 포함. −40초에서 r=0.877, 0초에서 r=0.720.">
+
+<path d="M54 22H558" stroke="#92a8ad" opacity="0.38"/><text text-anchor="end" x="43" y="27">1.0</text><path d="M54 81.0H558" stroke="#92a8ad" opacity="0.38"/><text text-anchor="end" x="43" y="86.0">0.5</text><path d="M54 140H558" stroke="#92a8ad" opacity="1"/><text text-anchor="end" x="43" y="145">0.0</text><path d="M54 199.0H558" stroke="#92a8ad" opacity="0.38"/><text text-anchor="end" x="43" y="204.0">−0.5</text><text x="54" y="225" text-anchor="middle">−60</text><text x="138" y="225" text-anchor="middle">−40</text><text x="222" y="225" text-anchor="middle">−20</text><text x="306" y="225" text-anchor="middle">0</text><text x="390" y="225" text-anchor="middle">20</text><text x="474" y="225" text-anchor="middle">40</text><text x="558" y="225" text-anchor="middle">60</text><path d="M138 12V204" stroke="#95aaad" stroke-dasharray="4 4"/><path d="M306 12V204" stroke="#95aaad" stroke-dasharray="4 4"/><polyline data-series="Field" points="54,45.395 96,39.673 138,36.461 180,41.467 222,46.526 264,50.845 306,55.097 348,59.506 390,63.663 432,67.939 474,73.090 516,77.972 558,81.723" stroke="#00695e" fill="none" stroke-width="3"/><g><title>Field · -60 s · r = 0.802</title><circle cx="54" cy="45.395" r="3.4" fill="#00695e"/></g><g><title>Field · -50 s · r = 0.850</title><circle cx="96" cy="39.673" r="3.4" fill="#00695e"/></g><g><title>Field · -40 s · r = 0.877</title><circle cx="138" cy="36.461" r="5" fill="#00695e"/></g><g><title>Field · -30 s · r = 0.835</title><circle cx="180" cy="41.467" r="3.4" fill="#00695e"/></g><g><title>Field · -20 s · r = 0.792</title><circle cx="222" cy="46.526" r="3.4" fill="#00695e"/></g><g><title>Field · -10 s · r = 0.756</title><circle cx="264" cy="50.845" r="3.4" fill="#00695e"/></g><g><title>Field · 0 s · r = 0.720</title><circle cx="306" cy="55.097" r="5" fill="#00695e"/></g><g><title>Field · 10 s · r = 0.682</title><circle cx="348" cy="59.506" r="3.4" fill="#00695e"/></g><g><title>Field · 20 s · r = 0.647</title><circle cx="390" cy="63.663" r="3.4" fill="#00695e"/></g><g><title>Field · 30 s · r = 0.611</title><circle cx="432" cy="67.939" r="3.4" fill="#00695e"/></g><g><title>Field · 40 s · r = 0.567</title><circle cx="474" cy="73.090" r="3.4" fill="#00695e"/></g><g><title>Field · 50 s · r = 0.526</title><circle cx="516" cy="77.972" r="3.4" fill="#00695e"/></g><g><title>Field · 60 s · r = 0.494</title><circle cx="558" cy="81.723" r="3.4" fill="#00695e"/></g><polyline data-series="Lab" points="54,123.173 96,81.395 138,66.045 180,90.476 222,107.172 264,120.363 306,119.050 348,99.262 390,86.711 432,118.057 474,142.808 516,171.253 558,198.085" stroke="#a44320" fill="none" stroke-width="3" stroke-dasharray="7 4"/><g><title>Lab · -60 s · r = 0.143</title><rect x="50.6" y="119.773" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -50 s · r = 0.497</title><rect x="92.6" y="77.995" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -40 s · r = 0.627</title><rect x="133" y="61.045" width="10" height="10" fill="#a44320"/></g><g><title>Lab · -30 s · r = 0.420</title><rect x="176.6" y="87.076" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -20 s · r = 0.278</title><rect x="218.6" y="103.772" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -10 s · r = 0.166</title><rect x="260.6" y="116.963" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 0 s · r = 0.178</title><rect x="301" y="114.050" width="10" height="10" fill="#a44320"/></g><g><title>Lab · 10 s · r = 0.345</title><rect x="344.6" y="95.862" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 20 s · r = 0.452</title><rect x="386.6" y="83.311" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 30 s · r = 0.186</title><rect x="428.6" y="114.657" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 40 s · r = −0.024</title><rect x="470.6" y="139.408" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 50 s · r = −0.265</title><rect x="512.6" y="167.853" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 60 s · r = −0.492</title><rect x="554.6" y="194.685" width="6.8" height="6.8" fill="#a44320"/></g>
+<text x="306" y="257" text-anchor="middle">조도 기록 시각 − 동공 기록 시각 (초)</text>
+</svg></div>
+<figcaption>그림 1. 같은 사람 안에서 로그 조도와 동공 지름의 음수 간 피어슨 상관을 구한 뒤 사람별로 평균했다. 차이는 두 신호 각각에서 바로 전 표본을 뺀 값이다. 세로 점선은 −40초와 0초다.</figcaption>
+</figure>
+<table><caption>표 3. 같은 동공 표본에 13개 시차를 모두 적용한 경우</caption><thead><tr>
+<th scope="col">신호</th>
+<th scope="col">인원·시점</th>
+<th scope="col">−40초</th>
+<th scope="col">0초</th>
+<th scope="col">+20초</th>
+</tr></thead><tbody>
+<tr><th scope="row">일상 차이</th>
+<td data-key="인원·시점">83 / 6,418</td>
+<td data-key="−40초">0.474</td>
+<td data-key="0초">−0.032</td>
+<td data-key="+20초">0.026</td>
+</tr>
+<tr><th scope="row">실험실 차이</th>
+<td data-key="인원·시점">32 / 297</td>
+<td data-key="−40초">0.545</td>
+<td data-key="0초">−0.039</td>
+<td data-key="+20초">0.645</td>
+</tr>
+<tr><th scope="row">일상 값</th>
+<td data-key="인원·시점">83 / 8,703</td>
+<td data-key="−40초">0.877</td>
+<td data-key="0초">0.720</td>
+<td data-key="+20초">0.647</td>
+</tr>
+<tr><th scope="row">실험실 값</th>
+<td data-key="인원·시점">62 / 673</td>
+<td data-key="−40초">0.627</td>
+<td data-key="0초">0.178</td>
+<td data-key="+20초">0.452</td>
+</tr>
+</tbody></table>
+<p>연속 구간에서 −14~+14표본까지 시차별로 가능한 쌍을 쓰면 일상 과제의 개인별 상관 최대점이 75명은 −4, 8명은 −5였다. 모든 시차의 자료를 요구한 −6~+6표본 비교에서는 71명이 −4에서 최대였다. 연속 차이로도 70명이 그 지점에서 최대였다.</p>
+<p class="small">실험실에서는 조도가 약 6표본 간격으로 바뀌었다. 연속 차이에서 −4와 +2에 봉우리가 함께 있어 한 시차만 정하기 어렵다. 상관마다 최소 7쌍을 요구했고 시차별로 대상자가 달라지지 않게 했다.</p>
+<footer><a href="#ko-question">빛과 동공의 기록 시각</a><a href="#ko-changes">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-changes">
+<header><b>Human Worldmodel</b><span>연구 초안 · 05 / 10</span></header>
+<p class="eyebrow">연구 1 · 전환과 대조 실험</p>
+<h2>조도가 급변한 순간을 기준으로 보면</h2>
+<p>조도만으로 사건을 골랐다. 여섯 표본이 연속이고 첫 두 표본 사이의 조도가 두 배 이상으로 늘거나 절반 이하로 줄어야 한다. 같은 사건에서 첫 두 표본과 마지막 두 표본 각각의 지름 차이를 계산했다. 밝아질 때는 수축, 어두워질 때는 확대를 양수로 표시했다.</p>
+<table><caption>표 4. 밝기 변화 방향에 맞춰 부호를 정한 지름 변화(mm)</caption><thead><tr>
+<th scope="col">상황</th>
+<th scope="col">인원·사건</th>
+<th scope="col">직후</th>
+<th scope="col">네 표본 뒤</th>
+<th scope="col">차이</th>
+</tr></thead><tbody>
+<tr><th scope="row">일상 밝아짐</th>
+<td data-key="인원·사건">70 / 238</td>
+<td data-key="직후">−0.155</td>
+<td data-key="네 표본 뒤">+0.504</td>
+<td data-key="차이">+0.659</td>
+</tr>
+<tr><th scope="row">일상 어두워짐</th>
+<td data-key="인원·사건">70 / 240</td>
+<td data-key="직후">+0.064</td>
+<td data-key="네 표본 뒤">+0.516</td>
+<td data-key="차이">+0.452</td>
+</tr>
+<tr><th scope="row">실험실 밝아짐</th>
+<td data-key="인원·사건">67 / 211</td>
+<td data-key="직후">−0.043</td>
+<td data-key="네 표본 뒤">+0.732</td>
+<td data-key="차이">+0.774</td>
+</tr>
+</tbody></table>
+<p class="small">두 쌍 모두 유효해야 한다. 첫 순간의 지름에서 40초 뒤까지 누적한 변화량과 구분한다. 개인 내 평균을 먼저 구했다. 실험실에서 어두워진 사건은 요건을 만족한 사례가 없었다.</p>
+<h3>빛의 시간 순서를 유지하며 시작점만 옮기기</h3>
+<p>각 사람의 가장 긴 연속 일상 구간에서 조도와 그 결측 표시를 함께 원형 이동했다. 변화량은 차분한 뒤 이동했다. 양방향으로 최소 15표본 떨어진 시작점을 독립적으로 2,000번 뽑고 매번 ±14표본 내의 고유한 최대점만 셌다.</p>
+<table><caption>표 5. −4 또는 −5에서 상관이 최대인 일상 과제 참가자 수</caption><thead><tr>
+<th scope="col">신호</th>
+<th scope="col">실제 자료</th>
+<th scope="col">회전 중앙값</th>
+<th scope="col">회전 최댓값</th>
+</tr></thead><tbody>
+<tr><th scope="row">값</th>
+<td data-key="실제 자료">83/83</td>
+<td data-key="회전 중앙값">2</td>
+<td data-key="회전 최댓값">9</td>
+</tr>
+<tr><th scope="row">차이</th>
+<td data-key="실제 자료">77/83</td>
+<td data-key="회전 중앙값">5</td>
+<td data-key="회전 최댓값">14</td>
+</tr>
+</tbody></table>
+<p>회전한 모의 자료 중 관측치만큼 한곳에 몰린 경우는 없었다. 최대점 범위는 자료를 보고 정했다. 회전하면 공동 과제와 시간대의 구조도 깨지므로 이 수치를 유의확률이나 장치 오류의 증거로 쓰지 않는다.</p>
+<footer><a href="#ko-question">빛과 동공의 기록 시각</a><a href="#ko-sensitivity">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-sensitivity">
+<header><b>Human Worldmodel</b><span>연구 초안 · 06 / 10</span></header>
+<p class="eyebrow">연구 1 · 같은 자료에 다른 시점 적용</p>
+<h2>높은 상관이 더 정확한 전이를 보장하지 않았다</h2>
+<p>−5부터 0까지 조도가 유효한 구간만 남겼다. 같은 시점의 동공에 0 또는 −4의 빛으로 모델을 다시 맞췄다. 평가 표본은 일상 3,310개, 실험실 811개다. 직전 정보를 추가할 때는 각각 −1 또는 −5를 사용했다.</p>
+<table><caption>표 6. 0과 −4에서의 MAE(mm), 제곱 오차 변화(mm²)</caption><thead><tr>
+<th scope="col">학습 → 평가</th>
+<th scope="col">인원</th>
+<th scope="col">0</th>
+<th scope="col">−4</th>
+<th scope="col">ΔMSE</th>
+</tr></thead><tbody>
+<tr><th scope="row">일상 → 일상</th>
+<td data-key="인원">28</td>
+<td data-key="0">0.697</td>
+<td data-key="−4">0.588</td>
+<td data-key="ΔMSE">−0.295</td>
+</tr>
+<tr><th scope="row">일상 → 실험실</th>
+<td data-key="인원">26</td>
+<td data-key="0">0.902</td>
+<td data-key="−4">1.397</td>
+<td data-key="ΔMSE">+2.684</td>
+</tr>
+<tr><th scope="row">실험실 → 실험실</th>
+<td data-key="인원">26</td>
+<td data-key="0">0.696</td>
+<td data-key="−4">0.623</td>
+<td data-key="ΔMSE">−0.134</td>
+</tr>
+<tr><th scope="row">조도만 · 일상 → 실험실</th>
+<td data-key="인원">26</td>
+<td data-key="0">0.825</td>
+<td data-key="−4">0.948</td>
+<td data-key="ΔMSE">+0.329</td>
+</tr>
+<tr><th scope="row">광학식 · 일상</th>
+<td data-key="인원">25</td>
+<td data-key="0">0.697</td>
+<td data-key="−4">0.641</td>
+<td data-key="ΔMSE">−0.182</td>
+</tr>
+<tr><th scope="row">광학식 · 실험실</th>
+<td data-key="인원">23</td>
+<td data-key="0">0.824</td>
+<td data-key="−4">0.667</td>
+<td data-key="ΔMSE">−0.475</td>
+</tr>
+</tbody></table>
+<p class="small">표의 회귀식은 각 시점의 빛과 나이를 쓴다. 조도만 쓴 행은 mEDI 항을 뺐다. Watson과 Yellott의 광학식 [4]에 양안 60° 균일 원형 광원을 가정해 20~80세만 계산했다. 실제 광원의 모양은 기록에 없다.</p>
+<h3>직전의 빛이 주는 추가 이득</h3>
+<div class="summary">
+<p>일상 MSE 감소량 · 0 → −4</p>
+<strong>0.0537 → 0.0132 mm²</strong>
+<p>기준 시각을 바꾸면 추가 이득의 크기도 달라진다.</p>
+</div>
+<p>−4에서 일상 모델을 실험실에 적용했을 때 26명 모두 MSE가 늘었다. 반면 학습군 중 실험실 자료가 충분한 53명으로 다시 학습하면 26명 중 25명에서 줄었다. 조도만 사용한 모델과 고정 광학식도 서로 다른 결과를 냈다.</p>
+<p class="small">시차는 평가 자료까지 본 뒤 선택했다. 독립 자료에서의 검증은 남아 있다. 표 2와 표 6은 포함 기준이 다르다.</p>
+<footer><a href="#ko-question">빛과 동공의 기록 시각</a><a href="#ko-screens">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-screens">
+<header><b>Human Worldmodel</b><span>연구 초안 · 07 / 10</span></header>
+<p class="eyebrow">연구 2 · 별도 자료로 정한 비교</p>
+<h2>직전 화면을 기억하면 도움이 될까?</h2>
+<p>Eisma 등 [5, 6]은 여섯 명에게 정지 화면을 2초 보여 준 뒤 4초 동안 도형을 점멸시켰다. 한 도형 실험과 사각형 네 개 실험에 같은 사람들이 참여했다. 이 연구의 시간 단위, 빛의 종류와 측정값은 앞의 기록과 다르다.</p>
+<p>공개된 양안 평균 지름의 기준 대비 변화율을 썼다. 원자료의 2,000 Hz 시계에서 0.05초마다 하나씩 뽑아 0.05~3.95초의 79시점을 평가했다. 연습과 매 블록의 첫 시행, 결과가 결측인 시행을 빼고 1,898회와 2,546회가 남았다.</p>
+<p>한 명을 양쪽 실험에서 모두 제외하고 나머지 다섯 명의 한 배치로만 학습했다. 면적 지표, 색, 명목 목표 주파수를 범주로 두고 직전 시행의 같은 정보를 추가했다. 시점별 최소 노름 선형 회귀로, 사람마다 같은 총가중치를 줬다.</p>
+<table><caption>표 7. 화면에 표시된 조건으로 예측한 MSE(%p²)</caption><thead><tr>
+<th scope="col">학습 → 평가</th>
+<th scope="col">현재</th>
+<th scope="col">직전 포함</th>
+<th scope="col">ΔMSE</th>
+<th scope="col">개선</th>
+</tr></thead><tbody>
+<tr><th scope="row">1 → 1</th>
+<td data-key="현재">100.412</td>
+<td data-key="직전 포함">100.891</td>
+<td data-key="ΔMSE">+0.478</td>
+<td data-key="개선">0/6</td>
+</tr>
+<tr><th scope="row">4 → 4</th>
+<td data-key="현재">80.845</td>
+<td data-key="직전 포함">81.121</td>
+<td data-key="ΔMSE">+0.276</td>
+<td data-key="개선">1/6</td>
+</tr>
+<tr><th scope="row">1 → 4</th>
+<td data-key="현재">83.471</td>
+<td data-key="직전 포함">83.998</td>
+<td data-key="ΔMSE">+0.527</td>
+<td data-key="개선">0/6</td>
+</tr>
+<tr><th scope="row">4 → 1</th>
+<td data-key="현재">102.970</td>
+<td data-key="직전 포함">103.451</td>
+<td data-key="ΔMSE">+0.481</td>
+<td data-key="개선">0/6</td>
+</tr>
+</tbody></table>
+<p class="small">1과 4는 화면의 도형 수다. 1%p는 변화율 1퍼센트포인트다. 도형 모양, 목표 위치와 실제로 빠진 프레임 수는 포함하지 않았다. 배치를 바꾼 평가도 같은 참가자 집단을 쓴다.</p>
+<h3>주 비교 · 도형 하나</h3>
+<p>직전 화면을 더하면 여섯 명 모두 MSE가 커졌다. 평가 시점을 초기(0.05~0.5초), 중기(0.55~1.5초), 후기(1.55~3.95초)으로 나눈 평균 차이는 +0.068, +0.262, +0.650 %p²였다. 직전과 다음 화면을 모두 쓸 수 있는 구간에서는 직전 정보를 쓴 모델의 MSE가 다음 정보를 쓴 대조군보다 0.497 %p² 컸다.</p>
+<footer><a href="#ko-question">빛과 동공의 기록 시각</a><a href="#ko-forecasts">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-forecasts">
+<header><b>Human Worldmodel</b><span>연구 초안 · 08 / 10</span></header>
+<p class="eyebrow">연구 2 · 같은 시행의 초기 반응을 추가한 탐색</p>
+<h2>첫 0.5초의 정보는 얼마나 남을까?</h2>
+<p>직전 화면의 결과를 본 뒤, 이번 시행의 초반을 사용할 수 있다면 무엇이 달라질지 물었다. 참가자와 시행은 표 7과 같다. 불확실한 보간 구간을 줄이려고 첫 예측을 1초로 정했다.</p>
+<div class="timeline">
+<span>0.20–0.50 s<small>초기 반응</small></span>
+<span>0.50–1.00 s<small>입력 종료 후 간격</small></span>
+<span>1.00–3.95 s<small>예측 60시점</small></span>
+</div>
+<p>조건 평균을 μ(t), 0.5초 변화율을 y라 하자. 차이를 유지하는 예측은 μ(t) + y − μ(0.5)다. 학습 모델은 시점별로 y의 계수를 추정하거나 0.2, 0.3, 0.4, 0.5초 값 모두에 계수를 맞춘다.</p>
+<table><caption>표 8. 같은 배치에서 사람을 제외해 평가한 오차</caption><thead><tr>
+<th scope="col">방법</th>
+<th scope="col">1개 MAE</th>
+<th scope="col">4개 MAE</th>
+<th scope="col">1개 MSE</th>
+<th scope="col">4개 MSE</th>
+</tr></thead><tbody>
+<tr><th scope="row">조건 평균</th>
+<td data-key="1개 MAE">7.785</td>
+<td data-key="4개 MAE">7.051</td>
+<td data-key="1개 MSE">124.815</td>
+<td data-key="4개 MSE">99.494</td>
+</tr>
+<tr><th scope="row">0.5초 값 유지</th>
+<td data-key="1개 MAE">6.610</td>
+<td data-key="4개 MAE">6.438</td>
+<td data-key="1개 MSE">89.307</td>
+<td data-key="4개 MSE">76.153</td>
+</tr>
+<tr><th scope="row">평균과의 차이 유지</th>
+<td data-key="1개 MAE">6.609</td>
+<td data-key="4개 MAE">6.051</td>
+<td data-key="1개 MSE">89.165</td>
+<td data-key="4개 MSE">69.963</td>
+</tr>
+<tr><th scope="row">마지막 값만 학습</th>
+<td data-key="1개 MAE">6.651</td>
+<td data-key="4개 MAE">6.182</td>
+<td data-key="1개 MSE">89.112</td>
+<td data-key="4개 MSE">71.900</td>
+</tr>
+<tr><th scope="row">조건 + 마지막 값</th>
+<td data-key="1개 MAE">6.630</td>
+<td data-key="4개 MAE">6.151</td>
+<td data-key="1개 MSE">88.890</td>
+<td data-key="4개 MSE">71.183</td>
+</tr>
+<tr><th scope="row">조건 + 네 시점</th>
+<td data-key="1개 MAE">6.680</td>
+<td data-key="4개 MAE">6.110</td>
+<td data-key="1개 MSE">87.512</td>
+<td data-key="4개 MSE">70.656</td>
+</tr>
+</tbody></table>
+<p class="small">MAE 단위는 %p, MSE 단위는 %p²다. 각 시행에서 시간 평균, 사람별로 시행 평균, 마지막으로 여섯 사람의 평균을 냈다.</p>
+<p>네 시점 모델과 0.5초 값 유지를 비교했다. 도형 하나에서는 MSE가 줄어도 MAE가 커졌다. 도형 네 개에서는 두 오차가 모두 줄었지만 단순하게 차이를 유지하는 방법이 가장 낮은 MAE를 보였다.</p>
+<p class="small">필터와 눈 깜박임 구간의 보간에는 미래 표본이 쓰일 수 있다. 이 비교는 처리된 자료의 사후 예측이다. 실시간 성능은 알 수 없다.</p>
+<footer><a href="#ko-question">빛과 동공의 기록 시각</a><a href="#ko-controls">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-controls">
+<header><b>Human Worldmodel</b><span>연구 초안 · 09 / 10</span></header>
+<p class="eyebrow">해석과 다음 검증</p>
+<h2>학습 이득은 어디까지 옮겨갈까?</h2>
+<p>화면 배치를 바꾸면 네 시점 모델의 이점도 사라졌다. 여섯 번의 평가에서 학습 참가자가 서로 겹치므로 각 행은 기술 통계로만 제시한다.</p>
+<table><caption>표 9. 네 시점 학습 − 0.5초 유지, 1~3.95초</caption><thead><tr>
+<th scope="col">학습 → 평가</th>
+<th scope="col">ΔMSE</th>
+<th scope="col">ΔMAE</th>
+<th scope="col">MSE 개선</th>
+</tr></thead><tbody>
+<tr><th scope="row">1 → 1</th>
+<td data-key="ΔMSE">−1.794</td>
+<td data-key="ΔMAE">+0.070</td>
+<td data-key="MSE 개선">4/6</td>
+</tr>
+<tr><th scope="row">4 → 4</th>
+<td data-key="ΔMSE">−5.497</td>
+<td data-key="ΔMAE">−0.328</td>
+<td data-key="MSE 개선">5/6</td>
+</tr>
+<tr><th scope="row">1 → 4</th>
+<td data-key="ΔMSE">+2.780</td>
+<td data-key="ΔMAE">+0.191</td>
+<td data-key="MSE 개선">3/6</td>
+</tr>
+<tr><th scope="row">4 → 1</th>
+<td data-key="ΔMSE">+5.309</td>
+<td data-key="ΔMAE">+0.453</td>
+<td data-key="MSE 개선">2/6</td>
+</tr>
+</tbody></table>
+<p>한 도형 실험에서 1초 시점의 MAE 차이는 −0.606%p였지만 3초에는 +0.247%p가 됐다. 변화율이 한 번이라도 ±50%를 벗어난 시행을 제외하면 전체 구간의 차이는 −0.015%p였다. 미래의 결과로 대상을 고르는 민감도 분석이다.</p>
+<h3>두 실험에서 공통으로 배운 점</h3>
+<p>측정의 시간 관계와 예측에 허용한 정보를 함께 밝혀야 한다. 일상 자료의 −4를 생리적 지연으로 구현하지 않았다. 화면 실험의 계수는 각 배치의 6명으로 다시 학습해 별도 모드에서만 사용한다. 4 mm는 그림을 그리기 위한 시작값이다.</p>
+<h3>다음 연구가 해결할 문제</h3>
+<ol>
+<li>센서와 카메라의 공통 시계, 원본 트리거와 필터 지연을 확인한 뒤 다른 표본에서 시차를 고정해 평가한다.</li>
+<li>과제 순서가 반복되지 않는 환경을 포함하고, 관측 시점까지의 자료로만 전처리한 뒤 같은 참가자 단위로 비교한다.</li>
+<li>이전 값 유지와 고정 차이 유지, 서로 다른 배치로의 전이를 사전에 비교 대상으로 둔다.</li>
+</ol>
+<footer><a href="#ko-question">빛과 동공의 기록 시각</a><a href="#ko-sources">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-sources">
+<header><b>Human Worldmodel</b><span>연구 초안 · 10 / 10</span></header>
+<p class="eyebrow">재현성과 출처</p>
+<h2>측정 시점에 남은 불확실성</h2>
+<p class="small">장치의 시계 문제로 영상과 스펙트럼의 파일명을 모두 보정했다 [3]. 두 신호 모두에 공통인 보정은 상대적인 시차를 입증하지 않는다. 29,580개의 인접한 표본 중 29,579개는 10초, 1개는 20초 간격이었다. 이 한 쌍을 제외해도 주 결과가 같았다. 별도의 공개 분석표 [7]와 대조한 29,663행의 나이, 지름, 두 조도와 신뢰도는 모두 같았다. 두 표는 같은 사람과 원자료를 공유한다.</p>
+<p class="small">화면 실험 자료 [6]의 별도 원시 시선 압축 파일 12개 항목 중 10개가 영 바이트로만 채워져 있었다. 게시된 처리 결과 PTS와 PTS2를 분석했다. 원 논문 [5]의 지름 변화율 정의를 따랐으며, 원시 측정 단위와 전체 전처리 과정은 독립적으로 재현하지 못했다.</p>
+<ol class="cites"><li>Lazar et al. (2024). Regulation of pupil size in natural vision across the human lifespan. Royal Society Open Science. <a href="https://doi.org/10.1098/rsos.191613">10.1098/rsos.191613</a></li><li>Lazar &amp; Spitschan. Pre-processed data and laboratory log. Figshare v3. CC BY 4.0. <a href="https://doi.org/10.6084/m9.figshare.24230848.v3">10.6084/m9.figshare.24230848.v3</a></li><li>Lazar &amp; Spitschan (2026). Joint infrared pupil images and near-corneal-plane spectral light exposure data under natural conditions. Scientific Data. <a href="https://doi.org/10.1038/s41597-026-07816-w">10.1038/s41597-026-07816-w</a></li><li>Watson &amp; Yellott (2012). A unified formula for light-adapted pupil size. Journal of Vision. Equations 10, 21. <a href="https://doi.org/10.1167/12.10.12">10.1167/12.10.12</a></li><li>Eisma, van Vliet, Nederveen &amp; de Winter (2024). Assessing the influence of visual stimulus properties on steady-state visually evoked potentials and pupil diameter. Biomedical Physics &amp; Engineering Express. <a href="https://doi.org/10.1088/2057-1976/ad865d">10.1088/2057-1976/ad865d</a></li><li>Eisma, Van Vliet, Nederveen &amp; de Winter. Supplementary data. 4TU.ResearchData v1 (2024). CC BY 4.0. <a href="https://doi.org/10.4121/624445db-e312-495c-a9d9-c467d9f98eee.v1">10.4121/624445db-e312-495c-a9d9-c467d9f98eee.v1</a></li><li>Spitschan (2026). Age-corrected model for predicting pupil diameter in real-world conditions from melanopic equivalent daylight illuminance. Preprint. <a href="https://doi.org/10.64898/2026.08.05.742771">10.64898/2026.08.05.742771</a></li></ol>
+<h3>분석 기록</h3>
+<p class="small">AI 보조 분석이며 저장소에 각 계획과 탐색 순서를 남겼다. 외부 사전등록은 없다. 앞선 결과에서 다음 질문을 정했다. <a href="https://github.com/yj-yu/human-worldmodel/blob/de92184/tools/evidence/PUPIL_PROTOCOL.md">de92184</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/cf1b919/tools/evidence/PUPIL_TRANSFER.md">cf1b919</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/123393e/tools/evidence/PUPIL_TRANSFER.md">123393e</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/ffb647f/tools/evidence/PUPIL_SCREEN_PROTOCOL.md">ffb647f</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c1012eb/tools/evidence/PUPIL_SCREEN_PROTOCOL.md">c1012eb</a></p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/tree/5cae8b5/tools/evidence">분석 코드와 결과 · 5cae8b5</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/PUPIL.md">재현 절차</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="../#world/home">실험 화면</a></p>
+<footer><a href="#ko-question">빛과 동공의 기록 시각</a><a href="#ko-question">처음으로 ↗</a></footer>
+</section>
+</article>
+<article lang="en">
+<section id="en-question">
+<header><b>Human Worldmodel</b><span>Research draft · 01 / 10</span></header>
+<p class="eyebrow">Time series prediction · Two public datasets</p>
+<h1>How much does recent light tell us about pupil size?</h1>
+<p class="lead">Two people walk into the same building from different light conditions. Does knowing the preceding exposure help estimate their pupil diameters now?</p>
+<p>We fitted models to 55 of 83 people who wore a light sensor and eye camera. In the remaining participants, adding the previous light measurement to current light and age reduced error in field tasks and increased it in laboratory tasks.</p>
+<div class="callouts">
+<div>Field tasks · n = 28<strong class="good">−0.064 mm²</strong><small>95% [−0.092, −0.040]<br>25/28 improved</small></div>
+<div>Lab transfer · n = 27<strong class="bad">+0.063 mm²</strong><small>95% [0.017, 0.111]<br>9/27 improved</small></div>
+</div>
+<p class="small">Change in mean squared error. A negative value favours adding prior light. Intervals resample test participants. The unit mm² refers to squared diameter errors.</p>
+<h3>A clue in the timing</h3>
+<p>An exploratory pairing with light recorded four samples earlier reduced the extra benefit of the preceding measurement in the field. These observations cannot separate eye dynamics from possible differences in recording times.</p>
+<p>A separate display study followed six people. Adding the previous stimulus increased squared error for all six in the single-shape task. Forecasts based on the start of the current response depended on the metric and display layout.</p>
+<p class="meta">Research draft · No peer review or submission · Individual use unvalidated</p>
+<div class="jump"><a href="#en-pairs">Protocol</a><a href="#en-transfer">Transfer</a><a href="#en-timing">Timing</a><a href="#en-changes">Light steps</a><a href="#en-sensitivity">Sensitivity</a><a href="#en-screens">Displays</a><a href="#en-forecasts">Forecasts</a><a href="#en-controls">Interpretation</a><a href="#en-sources">Sources</a></div>
+<footer><a href="#en-question">Light and pupil timing</a><a href="#en-pairs">Next ↗</a></footer>
+</section>
+<section id="en-pairs">
+<header><b>Human Worldmodel</b><span>Research draft · 02 / 10</span></header>
+<p class="eyebrow">Study 1 · Planned comparison</p>
+<h2>Two models for the same eye at the same moment</h2>
+<p>Lazar and colleagues recorded light and pupil size about every 10 seconds during indoor and outdoor activities and a separate laboratory task [1–3]. We shuffled sorted participant keys with seed 191613 and reserved 28 people for evaluation. Training used only field data from the other 55.</p>
+<table><caption>Table 1. Sequential exclusions from each recording set</caption><thead><tr>
+<th scope="col">Set</th>
+<th scope="col">Input</th>
+<th scope="col">Pupil lost</th>
+<th scope="col">Light lost</th>
+<th scope="col">Kept</th>
+</tr></thead><tbody>
+<tr><th scope="row">Field train</th>
+<td data-key="Input">10,954</td>
+<td data-key="Pupil lost">4,312</td>
+<td data-key="Light lost">285</td>
+<td data-key="Kept">6,434</td>
+</tr>
+<tr><th scope="row">Field test</th>
+<td data-key="Input">5,527</td>
+<td data-key="Pupil lost">1,929</td>
+<td data-key="Light lost">136</td>
+<td data-key="Kept">3,485</td>
+</tr>
+<tr><th scope="row">Lab test</th>
+<td data-key="Input">2,000</td>
+<td data-key="Pupil lost">580</td>
+<td data-key="Light lost">254</td>
+<td data-key="Kept">1,196</td>
+</tr>
+</tbody></table>
+<p class="small">Current diameter had to be 1–9 mm at detection confidence ≥0.6. Both current and previous photopic illuminance and melanopic equivalent daylight illuminance (mEDI) had to be positive and finite. Eight more lab pairs were excluded because one person had fewer than ten pairs in that phase.</p>
+<h3>Regression and contrast</h3>
+<p>Pairs required adjacent sample numbers within a person and phase. Dark adaptation and unlabelled phases were excluded. No previous pupil data entered the models. Let x and m denote log₁₀ photopic illuminance and log₁₀ mEDI, z = (age − 50)/25 and c = m − x.</p>
+<p class="formula">Current · 1, z, x, c, zx, zc, (x − k)₊, (m − k)₊<br>
+Additional terms · (±(xₜ₋₁ − xₜ))₊, (±(mₜ₋₁ − mₜ))₊</p>
+<p>Here (u)₊ = max(0, u). Knots k run from 0.5 to 4.5 by 0.5. We used ridge regression with unit total weight per person, penalty 0.05 except on the intercept, and clipped predictions to 1–9 mm.</p>
+<p>The primary measure is the participant mean of paired changes in field MSE. The 2.5th and 97.5th percentiles come from 50,000 paired resamples of test people with both fits fixed. They omit uncertainty in training and splitting.</p>
+<footer><a href="#en-question">Light and pupil timing</a><a href="#en-transfer">Next ↗</a></footer>
+</section>
+<section id="en-transfer">
+<header><b>Human Worldmodel</b><span>Research draft · 03 / 10</span></header>
+<p class="eyebrow">Study 1 · Outside the training setting</p>
+<h2>Errors rose in the laboratory</h2>
+<p>Adding prior light lowered mean squared error for field tasks. Applying the same coefficients to the lab gave the opposite direction. For each direction of change we required at least three pairs with a doubling or halving of photopic illuminance.</p>
+<table><caption>Table 2. Mean absolute errors (MAE, mm) and MSE change (mm²)</caption><thead><tr>
+<th scope="col">Task</th>
+<th scope="col">Current MAE</th>
+<th scope="col">Add past</th>
+<th scope="col">ΔMSE</th>
+<th scope="col">Better</th>
+</tr></thead><tbody>
+<tr><th scope="row">Field</th>
+<td data-key="Current MAE">0.719</td>
+<td data-key="Add past">0.697</td>
+<td data-key="ΔMSE">−0.064</td>
+<td data-key="Better">25/28</td>
+</tr>
+<tr><th scope="row">Brighter</th>
+<td data-key="Current MAE">0.884</td>
+<td data-key="Add past">0.872</td>
+<td data-key="ΔMSE">−0.195</td>
+<td data-key="Better">17/28</td>
+</tr>
+<tr><th scope="row">Darker</th>
+<td data-key="Current MAE">0.990</td>
+<td data-key="Add past">0.742</td>
+<td data-key="ΔMSE">−0.538</td>
+<td data-key="Better">22/28</td>
+</tr>
+<tr><th scope="row">Lab</th>
+<td data-key="Current MAE">0.960</td>
+<td data-key="Add past">0.978</td>
+<td data-key="ΔMSE">+0.063</td>
+<td data-key="Better">9/27</td>
+</tr>
+</tbody></table>
+<p class="small">MSE (mm²) · Field 0.928 → 0.864 · Lab 1.573 → 1.636.</p>
+<p class="small">Directional subsets overlap in participants. Improvement counts refer to MSE per person. No participant crossed the training boundary.</p>
+<h3>Control using future light</h3>
+<p>We refitted three models on triplets with both neighbouring exposures. Even the next sample gave a small gain in field testing, although the previous sample helped more.</p>
+<div class="summary"><p>3,439 test points · current / add previous / add next</p>
+<strong>0.904 / 0.847 / 0.901 mm²</strong>
+<p>Previous minus next −0.054 [−0.075, −0.034]</p></div>
+<h3>Exploratory changes to the split</h3>
+<p>Leaving out one person at a time, 75/83 improved in field tasks and 28/81 in the lab. Over 100 new splits of 55 and 28, mean MSE fell in 100 field splits and 16 lab splits. These analyses reuse participants.</p>
+<p class="small">Test pairs outside the training 1st to 99th percentiles of the log exposure ratio c · Field 2.7% · Lab 49.0%. Both spectra and task order can change.</p>
+<footer><a href="#en-question">Light and pupil timing</a><a href="#en-timing">Next ↗</a></footer>
+</section>
+<section id="en-timing">
+<header><b>Human Worldmodel</b><span>Research draft · 04 / 10</span></header>
+<p class="eyebrow">Study 1 · Exploratory timing audit</p>
+<h2>Which light sample aligns best?</h2>
+<p>Earlier light continued to lower field error beyond one step, so we widened the search. Negative offsets use light recorded before the pupil sample. Zero pairs measurements on the same published row.</p>
+<figure class="chart">
+<input id="en-recent" name="en-type" type="radio" class="recent" checked><label for="en-recent">First differences</label>
+<input id="en-early" name="en-type" type="radio" class="early"><label for="en-early">Levels</label>
+<div class="key"><i>r</i><b class="good">● Field</b><b class="bad">■ Lab</b></div>
+<div class="recent-panel"><svg viewBox="0 0 586 269" role="img" aria-label="Field r=0.474 at −40 s and r=−0.032 at 0 s.">
+
+<path d="M54 22H558" stroke="#92a8ad" opacity="0.38"/><text text-anchor="end" x="43" y="27">1.0</text><path d="M54 81.0H558" stroke="#92a8ad" opacity="0.38"/><text text-anchor="end" x="43" y="86.0">0.5</text><path d="M54 140H558" stroke="#92a8ad" opacity="1"/><text text-anchor="end" x="43" y="145">0.0</text><path d="M54 199.0H558" stroke="#92a8ad" opacity="0.38"/><text text-anchor="end" x="43" y="204.0">−0.5</text><text x="54" y="225" text-anchor="middle">−60</text><text x="138" y="225" text-anchor="middle">−40</text><text x="222" y="225" text-anchor="middle">−20</text><text x="306" y="225" text-anchor="middle">0</text><text x="390" y="225" text-anchor="middle">20</text><text x="474" y="225" text-anchor="middle">40</text><text x="558" y="225" text-anchor="middle">60</text><path d="M138 12V204" stroke="#95aaad" stroke-dasharray="4 4"/><path d="M306 12V204" stroke="#95aaad" stroke-dasharray="4 4"/><polyline data-series="Field" points="54,135.672 96,121.520 138,84.064 180,137.331 222,147.460 264,144.174 306,143.744 348,141.775 390,136.937 432,138.036 474,140.518 516,143.074 558,145.340" stroke="#00695e" fill="none" stroke-width="3"/><g><title>Field · -60 s · r = 0.037</title><circle cx="54" cy="135.672" r="3.4" fill="#00695e"/></g><g><title>Field · -50 s · r = 0.157</title><circle cx="96" cy="121.520" r="3.4" fill="#00695e"/></g><g><title>Field · -40 s · r = 0.474</title><circle cx="138" cy="84.064" r="5" fill="#00695e"/></g><g><title>Field · -30 s · r = 0.023</title><circle cx="180" cy="137.331" r="3.4" fill="#00695e"/></g><g><title>Field · -20 s · r = −0.063</title><circle cx="222" cy="147.460" r="3.4" fill="#00695e"/></g><g><title>Field · -10 s · r = −0.035</title><circle cx="264" cy="144.174" r="3.4" fill="#00695e"/></g><g><title>Field · 0 s · r = −0.032</title><circle cx="306" cy="143.744" r="5" fill="#00695e"/></g><g><title>Field · 10 s · r = −0.015</title><circle cx="348" cy="141.775" r="3.4" fill="#00695e"/></g><g><title>Field · 20 s · r = 0.026</title><circle cx="390" cy="136.937" r="3.4" fill="#00695e"/></g><g><title>Field · 30 s · r = 0.017</title><circle cx="432" cy="138.036" r="3.4" fill="#00695e"/></g><g><title>Field · 40 s · r = −0.004</title><circle cx="474" cy="140.518" r="3.4" fill="#00695e"/></g><g><title>Field · 50 s · r = −0.026</title><circle cx="516" cy="143.074" r="3.4" fill="#00695e"/></g><g><title>Field · 60 s · r = −0.045</title><circle cx="558" cy="145.340" r="3.4" fill="#00695e"/></g><polyline data-series="Lab" points="54,155.429 96,117.208 138,75.670 180,169.002 222,168.455 264,161.533 306,144.644 348,128.818 390,63.862 432,163.100 474,169.162 516,160.645 558,129.206" stroke="#a44320" fill="none" stroke-width="3" stroke-dasharray="7 4"/><g><title>Lab · -60 s · r = −0.131</title><rect x="50.6" y="152.029" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -50 s · r = 0.193</title><rect x="92.6" y="113.808" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -40 s · r = 0.545</title><rect x="133" y="70.670" width="10" height="10" fill="#a44320"/></g><g><title>Lab · -30 s · r = −0.246</title><rect x="176.6" y="165.602" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -20 s · r = −0.241</title><rect x="218.6" y="165.055" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -10 s · r = −0.182</title><rect x="260.6" y="158.133" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 0 s · r = −0.039</title><rect x="301" y="139.644" width="10" height="10" fill="#a44320"/></g><g><title>Lab · 10 s · r = 0.095</title><rect x="344.6" y="125.418" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 20 s · r = 0.645</title><rect x="386.6" y="60.462" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 30 s · r = −0.196</title><rect x="428.6" y="159.700" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 40 s · r = −0.247</title><rect x="470.6" y="165.762" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 50 s · r = −0.175</title><rect x="512.6" y="157.245" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 60 s · r = 0.091</title><rect x="554.6" y="125.806" width="6.8" height="6.8" fill="#a44320"/></g>
+<text x="306" y="257" text-anchor="middle">Light time − pupil time (s)</text>
+</svg></div>
+<div class="early-panel"><svg viewBox="0 0 586 269" role="img" aria-label="Field r=0.877 at −40 s and r=0.720 at 0 s.">
+
+<path d="M54 22H558" stroke="#92a8ad" opacity="0.38"/><text text-anchor="end" x="43" y="27">1.0</text><path d="M54 81.0H558" stroke="#92a8ad" opacity="0.38"/><text text-anchor="end" x="43" y="86.0">0.5</text><path d="M54 140H558" stroke="#92a8ad" opacity="1"/><text text-anchor="end" x="43" y="145">0.0</text><path d="M54 199.0H558" stroke="#92a8ad" opacity="0.38"/><text text-anchor="end" x="43" y="204.0">−0.5</text><text x="54" y="225" text-anchor="middle">−60</text><text x="138" y="225" text-anchor="middle">−40</text><text x="222" y="225" text-anchor="middle">−20</text><text x="306" y="225" text-anchor="middle">0</text><text x="390" y="225" text-anchor="middle">20</text><text x="474" y="225" text-anchor="middle">40</text><text x="558" y="225" text-anchor="middle">60</text><path d="M138 12V204" stroke="#95aaad" stroke-dasharray="4 4"/><path d="M306 12V204" stroke="#95aaad" stroke-dasharray="4 4"/><polyline data-series="Field" points="54,45.395 96,39.673 138,36.461 180,41.467 222,46.526 264,50.845 306,55.097 348,59.506 390,63.663 432,67.939 474,73.090 516,77.972 558,81.723" stroke="#00695e" fill="none" stroke-width="3"/><g><title>Field · -60 s · r = 0.802</title><circle cx="54" cy="45.395" r="3.4" fill="#00695e"/></g><g><title>Field · -50 s · r = 0.850</title><circle cx="96" cy="39.673" r="3.4" fill="#00695e"/></g><g><title>Field · -40 s · r = 0.877</title><circle cx="138" cy="36.461" r="5" fill="#00695e"/></g><g><title>Field · -30 s · r = 0.835</title><circle cx="180" cy="41.467" r="3.4" fill="#00695e"/></g><g><title>Field · -20 s · r = 0.792</title><circle cx="222" cy="46.526" r="3.4" fill="#00695e"/></g><g><title>Field · -10 s · r = 0.756</title><circle cx="264" cy="50.845" r="3.4" fill="#00695e"/></g><g><title>Field · 0 s · r = 0.720</title><circle cx="306" cy="55.097" r="5" fill="#00695e"/></g><g><title>Field · 10 s · r = 0.682</title><circle cx="348" cy="59.506" r="3.4" fill="#00695e"/></g><g><title>Field · 20 s · r = 0.647</title><circle cx="390" cy="63.663" r="3.4" fill="#00695e"/></g><g><title>Field · 30 s · r = 0.611</title><circle cx="432" cy="67.939" r="3.4" fill="#00695e"/></g><g><title>Field · 40 s · r = 0.567</title><circle cx="474" cy="73.090" r="3.4" fill="#00695e"/></g><g><title>Field · 50 s · r = 0.526</title><circle cx="516" cy="77.972" r="3.4" fill="#00695e"/></g><g><title>Field · 60 s · r = 0.494</title><circle cx="558" cy="81.723" r="3.4" fill="#00695e"/></g><polyline data-series="Lab" points="54,123.173 96,81.395 138,66.045 180,90.476 222,107.172 264,120.363 306,119.050 348,99.262 390,86.711 432,118.057 474,142.808 516,171.253 558,198.085" stroke="#a44320" fill="none" stroke-width="3" stroke-dasharray="7 4"/><g><title>Lab · -60 s · r = 0.143</title><rect x="50.6" y="119.773" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -50 s · r = 0.497</title><rect x="92.6" y="77.995" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -40 s · r = 0.627</title><rect x="133" y="61.045" width="10" height="10" fill="#a44320"/></g><g><title>Lab · -30 s · r = 0.420</title><rect x="176.6" y="87.076" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -20 s · r = 0.278</title><rect x="218.6" y="103.772" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · -10 s · r = 0.166</title><rect x="260.6" y="116.963" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 0 s · r = 0.178</title><rect x="301" y="114.050" width="10" height="10" fill="#a44320"/></g><g><title>Lab · 10 s · r = 0.345</title><rect x="344.6" y="95.862" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 20 s · r = 0.452</title><rect x="386.6" y="83.311" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 30 s · r = 0.186</title><rect x="428.6" y="114.657" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 40 s · r = −0.024</title><rect x="470.6" y="139.408" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 50 s · r = −0.265</title><rect x="512.6" y="167.853" width="6.8" height="6.8" fill="#a44320"/></g><g><title>Lab · 60 s · r = −0.492</title><rect x="554.6" y="194.685" width="6.8" height="6.8" fill="#a44320"/></g>
+<text x="306" y="257" text-anchor="middle">Light time − pupil time (s)</text>
+</svg></div>
+<figcaption>Figure 1. Mean within-person Pearson correlation of log illuminance with negative diameter. The differences view subtracts the preceding sample in both signals. Dotted verticals mark −40 s and zero.</figcaption>
+</figure>
+<table><caption>Table 3. Pupil observations with all 13 offsets available</caption><thead><tr>
+<th scope="col">Signal</th>
+<th scope="col">People · rows</th>
+<th scope="col">−40 s</th>
+<th scope="col">0 s</th>
+<th scope="col">+20 s</th>
+</tr></thead><tbody>
+<tr><th scope="row">Field difference</th>
+<td data-key="People · rows">83 / 6,418</td>
+<td data-key="−40 s">0.474</td>
+<td data-key="0 s">−0.032</td>
+<td data-key="+20 s">0.026</td>
+</tr>
+<tr><th scope="row">Lab difference</th>
+<td data-key="People · rows">32 / 297</td>
+<td data-key="−40 s">0.545</td>
+<td data-key="0 s">−0.039</td>
+<td data-key="+20 s">0.645</td>
+</tr>
+<tr><th scope="row">Field level</th>
+<td data-key="People · rows">83 / 8,703</td>
+<td data-key="−40 s">0.877</td>
+<td data-key="0 s">0.720</td>
+<td data-key="+20 s">0.647</td>
+</tr>
+<tr><th scope="row">Lab level</th>
+<td data-key="People · rows">62 / 673</td>
+<td data-key="−40 s">0.627</td>
+<td data-key="0 s">0.178</td>
+<td data-key="+20 s">0.452</td>
+</tr>
+</tbody></table>
+<p>Across ±14 samples using available pairs within uninterrupted runs, individual field correlations peaked at −4 for 75 people and −5 for eight. Requiring all offsets within ±6 gave 71 peaks at −4. First differences gave 70 there.</p>
+<p class="small">Lab light stepped about every six samples. Differences show peaks at both −4 and +2, so the schedule can obscure unique timing. Each correlation required seven pairs and the common-window analyses held participants fixed across offsets.</p>
+<footer><a href="#en-question">Light and pupil timing</a><a href="#en-changes">Next ↗</a></footer>
+</section>
+<section id="en-changes">
+<header><b>Human Worldmodel</b><span>Research draft · 05 / 10</span></header>
+<p class="eyebrow">Study 1 · Transitions and negative controls</p>
+<h2>Around a sudden change in light</h2>
+<p>We selected events from illuminance alone. Six consecutive exposures had to include a doubling or halving from the first to the second sample. Within each event we compared diameter increments across the first pair and across the last pair. Constriction on brightening and dilation on dimming are positive.</p>
+<table><caption>Table 4. Direction-adjusted diameter increments (mm)</caption><thead><tr>
+<th scope="col">Step</th>
+<th scope="col">People · events</th>
+<th scope="col">At step</th>
+<th scope="col">Four later</th>
+<th scope="col">Difference</th>
+</tr></thead><tbody>
+<tr><th scope="row">Field rise</th>
+<td data-key="People · events">70 / 238</td>
+<td data-key="At step">−0.155</td>
+<td data-key="Four later">+0.504</td>
+<td data-key="Difference">+0.659</td>
+</tr>
+<tr><th scope="row">Field fall</th>
+<td data-key="People · events">70 / 240</td>
+<td data-key="At step">+0.064</td>
+<td data-key="Four later">+0.516</td>
+<td data-key="Difference">+0.452</td>
+</tr>
+<tr><th scope="row">Lab rise</th>
+<td data-key="People · events">67 / 211</td>
+<td data-key="At step">−0.043</td>
+<td data-key="Four later">+0.732</td>
+<td data-key="Difference">+0.774</td>
+</tr>
+</tbody></table>
+<p class="small">Both increments had to be observed. These are separate one-step increments rather than cumulative change over 40 seconds. We averaged within person first. No lab dimming event had both measurements.</p>
+<h3>Moving the start of each light record</h3>
+<p>In each person’s longest continuous field run we circularly shifted light and its missingness together. For increments we differenced before shifting. Across 2,000 independent sets of rotations, we required at least 15 samples displacement either way and counted unique peaks within ±14 samples.</p>
+<table><caption>Table 5. People with a field correlation peak at −4 or −5</caption><thead><tr>
+<th scope="col">Signal</th>
+<th scope="col">Observed</th>
+<th scope="col">Null median</th>
+<th scope="col">Null max</th>
+</tr></thead><tbody>
+<tr><th scope="row">Levels</th>
+<td data-key="Observed">83/83</td>
+<td data-key="Null median">2</td>
+<td data-key="Null max">9</td>
+</tr>
+<tr><th scope="row">Differences</th>
+<td data-key="Observed">77/83</td>
+<td data-key="Null median">5</td>
+<td data-key="Null max">14</td>
+</tr>
+</tbody></table>
+<p>No rotation produced as many peaks in this window as we observed. We chose the target window after seeing the data. Rotation disrupts shared tasks and trends too, so these counts provide neither a calibrated significance test nor proof of device error.</p>
+<footer><a href="#en-question">Light and pupil timing</a><a href="#en-sensitivity">Next ↗</a></footer>
+</section>
+<section id="en-sensitivity">
+<header><b>Human Worldmodel</b><span>Research draft · 06 / 10</span></header>
+<p class="eyebrow">Study 1 · Matched time windows</p>
+<h2>Better alignment did not ensure transfer</h2>
+<p>We required all six exposures from −5 to 0. We refitted at 0 and −4 for the same target pupils, scoring 3,310 field and 811 lab observations. The corresponding previous exposures were −1 and −5.</p>
+<table><caption>Table 6. MAE (mm) at 0 and −4 with change in MSE (mm²)</caption><thead><tr>
+<th scope="col">Train → test</th>
+<th scope="col">n</th>
+<th scope="col">0</th>
+<th scope="col">−4</th>
+<th scope="col">ΔMSE</th>
+</tr></thead><tbody>
+<tr><th scope="row">Field → field</th>
+<td data-key="n">28</td>
+<td data-key="0">0.697</td>
+<td data-key="−4">0.588</td>
+<td data-key="ΔMSE">−0.295</td>
+</tr>
+<tr><th scope="row">Field → lab</th>
+<td data-key="n">26</td>
+<td data-key="0">0.902</td>
+<td data-key="−4">1.397</td>
+<td data-key="ΔMSE">+2.684</td>
+</tr>
+<tr><th scope="row">Lab → lab</th>
+<td data-key="n">26</td>
+<td data-key="0">0.696</td>
+<td data-key="−4">0.623</td>
+<td data-key="ΔMSE">−0.134</td>
+</tr>
+<tr><th scope="row">Lux only · field → lab</th>
+<td data-key="n">26</td>
+<td data-key="0">0.825</td>
+<td data-key="−4">0.948</td>
+<td data-key="ΔMSE">+0.329</td>
+</tr>
+<tr><th scope="row">Formula · field</th>
+<td data-key="n">25</td>
+<td data-key="0">0.697</td>
+<td data-key="−4">0.641</td>
+<td data-key="ΔMSE">−0.182</td>
+</tr>
+<tr><th scope="row">Formula · lab</th>
+<td data-key="n">23</td>
+<td data-key="0">0.824</td>
+<td data-key="−4">0.667</td>
+<td data-key="ΔMSE">−0.475</td>
+</tr>
+</tbody></table>
+<p class="small">Regression rows use current light at the indicated offset and age. The lux-only fit omits mEDI terms. We evaluated Watson and Yellott [4] at ages 20–80 assuming a uniform 60° binocular disc. Actual source geometry was unavailable.</p>
+<h3>Incremental gain from one more exposure</h3>
+<div class="summary">
+<p>Field MSE reduction · 0 → −4</p>
+<strong>0.0537 → 0.0132 mm²</strong>
+<p>The size of the gain depended on the time assigned to light.</p>
+</div>
+<p>At −4 the field fit increased lab MSE for all 26 test participants. Refitting with 53 training participants who had sufficient lab data reduced MSE in 25 of 26. The lux-only model and the fixed optical formula also behaved differently.</p>
+<p class="small">The selected offset used information from the test data. Independent evaluation is still needed. Eligibility differs between Tables 2 and 6.</p>
+<footer><a href="#en-question">Light and pupil timing</a><a href="#en-screens">Next ↗</a></footer>
+</section>
+<section id="en-screens">
+<header><b>Human Worldmodel</b><span>Research draft · 07 / 10</span></header>
+<p class="eyebrow">Study 2 · Planned comparison on a different dataset</p>
+<h2>Does the prior display help?</h2>
+<p>Eisma and colleagues [5, 6] presented a static display for two seconds before four seconds of flicker. The same six people completed a single-shape and a four-square experiment. The timing, exposure and outcome differ from Study 1.</p>
+<p>The published response is percent change from baseline in mean binocular diameter. Sampling the reported 2,000 Hz clock at 0.05 s steps gave 79 scored points from 0.05 to 3.95 s. After removing practice, block starts and missing responses, 1,898 and 2,546 trials remained.</p>
+<p>We withheld one person across both experiments and trained on a single layout in the other five. Categorical predictors were pixel area, colour and nominal target frequency, with or without the preceding trial’s labels. Each time point used minimum-norm least squares with equal participant weights.</p>
+<table><caption>Table 7. MSE from display conditions (pp²)</caption><thead><tr>
+<th scope="col">Train → test</th>
+<th scope="col">Current</th>
+<th scope="col">Add past</th>
+<th scope="col">ΔMSE</th>
+<th scope="col">Better</th>
+</tr></thead><tbody>
+<tr><th scope="row">1 → 1</th>
+<td data-key="Current">100.412</td>
+<td data-key="Add past">100.891</td>
+<td data-key="ΔMSE">+0.478</td>
+<td data-key="Better">0/6</td>
+</tr>
+<tr><th scope="row">4 → 4</th>
+<td data-key="Current">80.845</td>
+<td data-key="Add past">81.121</td>
+<td data-key="ΔMSE">+0.276</td>
+<td data-key="Better">1/6</td>
+</tr>
+<tr><th scope="row">1 → 4</th>
+<td data-key="Current">83.471</td>
+<td data-key="Add past">83.998</td>
+<td data-key="ΔMSE">+0.527</td>
+<td data-key="Better">0/6</td>
+</tr>
+<tr><th scope="row">4 → 1</th>
+<td data-key="Current">102.970</td>
+<td data-key="Add past">103.451</td>
+<td data-key="ΔMSE">+0.481</td>
+<td data-key="Better">0/6</td>
+</tr>
+</tbody></table>
+<p class="small">The numerals count shapes and pp denotes percentage points of change. Shape type, target location and dropped frames were omitted. Cross-layout results reuse the same group of people.</p>
+<h3>Primary contrast · single shape</h3>
+<p>Adding the previous display increased MSE in all six people. Differences at 0.05–0.5, 0.55–1.5 and 1.55–3.95 s averaged +0.068, +0.262, +0.650 pp². With both neighbouring displays available, MSE with previous labels exceeded that with next labels by 0.497 pp².</p>
+<footer><a href="#en-question">Light and pupil timing</a><a href="#en-forecasts">Next ↗</a></footer>
+</section>
+<section id="en-forecasts">
+<header><b>Human Worldmodel</b><span>Research draft · 08 / 10</span></header>
+<p class="eyebrow">Study 2 · Exploratory forecasts from the same trial</p>
+<h2>What carries over from the first half-second?</h2>
+<p>After inspecting the previous-display result we asked what would change if the start of the current trial were available. We used the same trials and folds as Table 7. A half-second gap reduces direct overlap with centred filters.</p>
+<div class="timeline">
+<span>0.20–0.50 s<small>Early response</small></span>
+<span>0.50–1.00 s<small>Gap</small></span>
+<span>1.00–3.95 s<small>60 forecasts</small></span>
+</div>
+<p>Write μ(t) for the stimulus fit and y for the change at 0.5 s. The fixed residual predicts μ(t) + y − μ(0.5). Learned models fit coefficients on y or on observations at 0.2, 0.3, 0.4 and 0.5 s separately for each forecast time.</p>
+<table><caption>Table 8. Held-out error within layout</caption><thead><tr>
+<th scope="col">Method</th>
+<th scope="col">1 MAE</th>
+<th scope="col">4 MAE</th>
+<th scope="col">1 MSE</th>
+<th scope="col">4 MSE</th>
+</tr></thead><tbody>
+<tr><th scope="row">Stimulus only</th>
+<td data-key="1 MAE">7.785</td>
+<td data-key="4 MAE">7.051</td>
+<td data-key="1 MSE">124.815</td>
+<td data-key="4 MSE">99.494</td>
+</tr>
+<tr><th scope="row">Hold 0.5 s value</th>
+<td data-key="1 MAE">6.610</td>
+<td data-key="4 MAE">6.438</td>
+<td data-key="1 MSE">89.307</td>
+<td data-key="4 MSE">76.153</td>
+</tr>
+<tr><th scope="row">Fixed residual</th>
+<td data-key="1 MAE">6.609</td>
+<td data-key="4 MAE">6.051</td>
+<td data-key="1 MSE">89.165</td>
+<td data-key="4 MSE">69.963</td>
+</tr>
+<tr><th scope="row">Last value alone</th>
+<td data-key="1 MAE">6.651</td>
+<td data-key="4 MAE">6.182</td>
+<td data-key="1 MSE">89.112</td>
+<td data-key="4 MSE">71.900</td>
+</tr>
+<tr><th scope="row">Conditions + last</th>
+<td data-key="1 MAE">6.630</td>
+<td data-key="4 MAE">6.151</td>
+<td data-key="1 MSE">88.890</td>
+<td data-key="4 MSE">71.183</td>
+</tr>
+<tr><th scope="row">Conditions + four</th>
+<td data-key="1 MAE">6.680</td>
+<td data-key="4 MAE">6.110</td>
+<td data-key="1 MSE">87.512</td>
+<td data-key="4 MSE">70.656</td>
+</tr>
+</tbody></table>
+<p class="small">MAE is in pp and MSE in pp². We averaged over times in a trial, trials per person, then over six people.</p>
+<p>Against holding the last value, four observations lowered MSE but increased MAE for single shapes. For four squares both errors fell, yet the fixed residual had the smallest MAE.</p>
+<p class="small">Filtering and blink interpolation may use future samples. These are retrospective predictions of processed traces. Online performance is unknown.</p>
+<footer><a href="#en-question">Light and pupil timing</a><a href="#en-controls">Next ↗</a></footer>
+</section>
+<section id="en-controls">
+<header><b>Human Worldmodel</b><span>Research draft · 09 / 10</span></header>
+<p class="eyebrow">Interpretation and next test</p>
+<h2>Which gains travel?</h2>
+<p>The gain from the four-input forecast disappeared when the layout changed. Overlap in the training sets of the six folds limits these comparisons to descriptive summaries.</p>
+<table><caption>Table 9. Four inputs minus holding 0.5 s, scored at 1–3.95 s</caption><thead><tr>
+<th scope="col">Train → test</th>
+<th scope="col">ΔMSE</th>
+<th scope="col">ΔMAE</th>
+<th scope="col">Lower MSE</th>
+</tr></thead><tbody>
+<tr><th scope="row">1 → 1</th>
+<td data-key="ΔMSE">−1.794</td>
+<td data-key="ΔMAE">+0.070</td>
+<td data-key="Lower MSE">4/6</td>
+</tr>
+<tr><th scope="row">4 → 4</th>
+<td data-key="ΔMSE">−5.497</td>
+<td data-key="ΔMAE">−0.328</td>
+<td data-key="Lower MSE">5/6</td>
+</tr>
+<tr><th scope="row">1 → 4</th>
+<td data-key="ΔMSE">+2.780</td>
+<td data-key="ΔMAE">+0.191</td>
+<td data-key="Lower MSE">3/6</td>
+</tr>
+<tr><th scope="row">4 → 1</th>
+<td data-key="ΔMSE">+5.309</td>
+<td data-key="ΔMAE">+0.453</td>
+<td data-key="Lower MSE">2/6</td>
+</tr>
+</tbody></table>
+<p>In the single-shape task ΔMAE was −0.606 pp at 1 s and +0.247 pp at 3 s. Removing entire trials with any sampled excursion outside ±50% changed the full-window contrast to −0.015 pp. This sensitivity subset selects on future outcomes.</p>
+<h3>What the two studies suggest</h3>
+<p>Forecasts need an explicit clock and an inventory of available inputs. We did not implement the −4 field association as a physiological delay. The display demonstration refits each layout to all six people and uses a nominal 4 mm starting diameter for illustration.</p>
+<h3>A prospective test</h3>
+<ol>
+<li>Verify a shared camera and sensor clock, triggers and filter delay, then evaluate a fixed offset in a new sample.</li>
+<li>Include irregular task schedules and preprocessing restricted to observations already available. Keep evaluation grouped by participant.</li>
+<li>Specify persistence, residual carry-forward and cross-layout transfer in advance.</li>
+</ol>
+<footer><a href="#en-question">Light and pupil timing</a><a href="#en-sources">Next ↗</a></footer>
+</section>
+<section id="en-sources">
+<header><b>Human Worldmodel</b><span>Research draft · 10 / 10</span></header>
+<p class="eyebrow">Reproduction and sources</p>
+<h2>Uncertainty in the recorded times</h2>
+<p class="small">A clock problem led to renaming both pupil and spectral files [3]. A shared correction does not establish a relative offset. Of 29,580 adjacent pairs, 29,579 had a 10 s interval and one had 20 s. Excluding this gap left the primary result unchanged. Across 29,663 rows, age, diameter, two exposure measures and confidence agreed with a second public analysis table [7]. These tables share people and source data.</p>
+<p class="small">Ten of 12 members of the separate raw tracking archive [6] contained only zero bytes. We used the published PTS and PTS2 arrays, following the diameter-change definition in [5]. We could not independently reconstruct the raw measurement units or full preprocessing.</p>
+<ol class="cites"><li>Lazar et al. (2024). Regulation of pupil size in natural vision across the human lifespan. Royal Society Open Science. <a href="https://doi.org/10.1098/rsos.191613">10.1098/rsos.191613</a></li><li>Lazar &amp; Spitschan. Pre-processed data and laboratory log. Figshare v3. CC BY 4.0. <a href="https://doi.org/10.6084/m9.figshare.24230848.v3">10.6084/m9.figshare.24230848.v3</a></li><li>Lazar &amp; Spitschan (2026). Joint infrared pupil images and near-corneal-plane spectral light exposure data under natural conditions. Scientific Data. <a href="https://doi.org/10.1038/s41597-026-07816-w">10.1038/s41597-026-07816-w</a></li><li>Watson &amp; Yellott (2012). A unified formula for light-adapted pupil size. Journal of Vision. Equations 10, 21. <a href="https://doi.org/10.1167/12.10.12">10.1167/12.10.12</a></li><li>Eisma, van Vliet, Nederveen &amp; de Winter (2024). Assessing the influence of visual stimulus properties on steady-state visually evoked potentials and pupil diameter. Biomedical Physics &amp; Engineering Express. <a href="https://doi.org/10.1088/2057-1976/ad865d">10.1088/2057-1976/ad865d</a></li><li>Eisma, Van Vliet, Nederveen &amp; de Winter. Supplementary data. 4TU.ResearchData v1 (2024). CC BY 4.0. <a href="https://doi.org/10.4121/624445db-e312-495c-a9d9-c467d9f98eee.v1">10.4121/624445db-e312-495c-a9d9-c467d9f98eee.v1</a></li><li>Spitschan (2026). Age-corrected model for predicting pupil diameter in real-world conditions from melanopic equivalent daylight illuminance. Preprint. <a href="https://doi.org/10.64898/2026.08.05.742771">10.64898/2026.08.05.742771</a></li></ol>
+<h3>Decision record</h3>
+<p class="small">AI-assisted analysis. Repository plans record the sequence of decisions. There was no external registration. Earlier results informed later questions. <a href="https://github.com/yj-yu/human-worldmodel/blob/de92184/tools/evidence/PUPIL_PROTOCOL.md">de92184</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/cf1b919/tools/evidence/PUPIL_TRANSFER.md">cf1b919</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/123393e/tools/evidence/PUPIL_TRANSFER.md">123393e</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/ffb647f/tools/evidence/PUPIL_SCREEN_PROTOCOL.md">ffb647f</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c1012eb/tools/evidence/PUPIL_SCREEN_PROTOCOL.md">c1012eb</a></p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/tree/5cae8b5/tools/evidence">Code and results · 5cae8b5</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/PUPIL.md">Reproduction</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="../#world/home">Demo</a></p>
+<footer><a href="#en-question">Light and pupil timing</a><a href="#en-question">Top ↗</a></footer>
+</section>
+</article>
+<!-- end study -->
+</main>
+</body>
+</html>

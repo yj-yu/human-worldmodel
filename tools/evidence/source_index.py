@@ -53,7 +53,7 @@ TOPICS = {
     "gait": ("보행 주기", "Gait cycle", "tools/evidence/GAIT.md"),
     "time_use": ("생활시간", "Time use", "tools/evidence/TIME_USE.md"),
     "air": ("실내 공기와 환기", "Indoor air & ventilation", "tools/evidence/WINDOWS.md"),
-    "vision": ("빛과 동공", "Light and pupil", "tools/evidence/PUPIL_PROTOCOL.md"),
+    "vision": ("빛과 동공", "Light and pupil", "tools/evidence/PUPIL.md"),
     "stance": ("서 있는 자세", "Quiet standing", "tools/evidence/SWAY.md"),
     "chair": ("앉기와 일어서기", "Chair transfers", "tools/evidence/CHAIR.md"),
     "reach": ("팔과 손목", "Arm and wrist", "tools/evidence/ARM_PROTOCOL.md"),

@@ -119,7 +119,7 @@
        ${btn('eye-csv', t('세 곡선 CSV 저장', 'Save three curves as CSV'), 'CSV', '', 'id="hm-tr-csv"')}
      </div>
     </div>
-    <div id="hm-tr-notice"><span>${t('가상 기준 4 mm · 6명 · 실제 점멸 없음', '4 mm example · 6 people · no flicker')}</span></div>
+    <div id="hm-tr-notice"><span>${t('가상 기준 4 mm · 6명 · 실제 점멸 없음', '4 mm example · 6 people · no flicker')}</span>${S.WorldView.research(t, 'pupil')}</div>
    </div>`;
   }
   const x = (i) => 29 + (306 * i) / 79;

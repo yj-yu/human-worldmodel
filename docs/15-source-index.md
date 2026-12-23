@@ -433,7 +433,7 @@
 
 ### 빛과 동공 · Light and pupil
 
-[관련 방법 문서](../tools/evidence/PUPIL_PROTOCOL.md)
+[관련 방법 문서](../tools/evidence/PUPIL.md)
 
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |

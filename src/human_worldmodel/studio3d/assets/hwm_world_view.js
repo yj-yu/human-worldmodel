@@ -1060,6 +1060,7 @@
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
       renal: ['renal.html', t('요당 배설률 분석 · 영문', 'Urinary glucose analysis')],
+      pupil: ['pupil.html', t('연구', 'Study')],
       standing: ['standing.html', t('연구', 'Study')],
       duration: ['duration.html', t('직전 활동 길이 연구', 'Previous duration study')],
       destination: ['destination.html', t('직전 활동 연구 · 영문', 'Previous activity study')],
