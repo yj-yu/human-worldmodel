@@ -68,6 +68,7 @@
     return `<form id="hm-living">
       <p>${t('행동이 끝날 때마다 가상 신체와 집의 상태로 다음 행동을 고릅니다.', 'After each action the character chooses again using the simulated body and room.')}</p>
       ${field('minutes')}
+      ${S.HomeForecastView?.editor(plan, l) ?? ''}
       <label>${t('생활 리듬', 'Time use')}<select id="hm-goal-mode">
       ${[
         ['off', '게임 목표만', 'Targets only'],
@@ -104,6 +105,7 @@
   }
   function options($) {
     return {
+      search: $('goal-search')?.value,
       food: $('goal-food').value,
       tidy: $('goal-tidy').checked,
       mode: $('goal-mode').value,
@@ -232,7 +234,7 @@
     const { t } = l,
       { best, rows, base } = c;
     const when = l.at(day.start, c.horizon);
-    return `<div class="hm-living-choice" data-job="${best.job.id}">
+    return `${S.HomeForecastView?.card(c, day, l) ?? ''}<div class="hm-living-choice" data-job="${best.job.id}">
       <div><b>${name(best.job, l)}</b><small>${title(c.reason, t)}</small></div>
       <p>${when} · ${t('첫 행동 뒤 쉬는 경우의 예측', 'Forecast with rest after the first action')}</p>
       ${readings(c.now, base.after, best.after, [t('현재', 'Now'), t('제자리', 'Stay'), t('선택', 'Pick')], c.reason, l)}
@@ -270,7 +272,8 @@
       <h4>${t('어떻게 골랐을까?', 'How were the choices made?')}</h4>
       ${plan.history ? `<p class="hm-change-total">${t('직전 활동으로 달라진 선택', 'Choices affected by history')} · ${steps.filter((s) => s.best !== s.noHistory).length} / ${steps.length}</p>` : ''}
       <p>${t('각 시점의 예측은 첫 행동 뒤에 쉬는 경우입니다. 그다음 선택에 따라 결과가 달라집니다.', 'Each forecast assumes rest after that choice. Later decisions change the outcome.')}</p>
-      ${steps.map((s) => `<details class="hm-decision"><summary><time>${l.at(day.start, s.at)}</time> ${name(s.best.job, l)}${s.best !== s.noHistory ? ` <b class="hm-recall-pick">${t('기억 영향', 'History changed pick')}</b>` : ''}</summary></details>`).join('')}
+      ${plan.search === 'shortlist' ? `<p class="hm-change-total">${t('후보를 좁힌 선택', 'Decisions with a short list')} · ${steps.filter((s) => !s.search.reason).length} / ${steps.length}</p>` : ''}
+      ${steps.map((s, i) => `<details class="hm-decision" data-step="${i}"><summary><time>${l.at(day.start, s.at)}</time> ${name(s.best.job, l)}${s.best !== s.noHistory ? ` <b class="hm-recall-pick">${t('기억 영향', 'History changed pick')}</b>` : ''}</summary></details>`).join('')}
       ${B.action('live-save', t('선택과 대안 CSV 저장', 'Export choices CSV'), 'folder', 'hm-secondary')}
       ${B.action('live-journal', t('몸 상태와 활동 기록', 'Body and activity'), 'pulse', 'hm-secondary')}
       ${B.action('back', t('직접 움직이기', 'Take control'), 'profile', 'hm-go')}
@@ -355,6 +358,7 @@
           'cleanup_cost',
         ],
         activityFields,
+        session.plan.search ? (S.HomeForecastView?.fields ?? []) : [],
       ),
     ];
     for (const [index, step] of session.steps.entries()) {
@@ -417,6 +421,7 @@
                 ),
               ]
             : []),
+          ...(session.plan.search ? (S.HomeForecastView?.cells(step.search, row.model) ?? []) : []),
         ]);
       }
     }
@@ -424,6 +429,7 @@
   }
   S.HomeLivingView = Object.freeze({
     editor,
+    name,
     options,
     forecast,
     summary,

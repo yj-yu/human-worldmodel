@@ -11441,6 +11441,73 @@ def test_home_rhythm_updates_probabilities_and_compares_with_targets_offline(
     assert not errors and not requests
 
 
+def test_home_forecast_compares_then_rechecks_candidates_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", requests.append)
+    page.fill("#hm-input", "30분 알아서 생활해")
+    page.press("#hm-input", "Enter")
+    assert page.input_value("#hm-goal-search") == "full"
+    choice = page.locator("#hm-pick [data-job]")
+    job = choice.get_attribute("data-job")
+    assert job
+    page.select_option("#hm-goal-search", "compare")
+    trial = page.locator("#hm-pick .hm-trial")
+    assert trial.get_attribute("data-search") == "compare"
+    assert choice.get_attribute("data-job") == job
+    menu = trial.locator(".hm-trial-choice")
+    options = menu.locator("option").count()
+    assert options > 14
+    table = trial.locator(".hm-trial-data")
+    assert table.locator("tbody tr").count() == 7
+    first = table.inner_text()
+    menu.select_option(index=options - 1)
+    assert table.inner_text() != first
+    assert choice.get_attribute("data-job") == job
+    page.select_option("#hm-goal-search", "shortlist")
+    assert trial.get_attribute("data-search") == "shortlist"
+    assert menu.locator("option").count() == 4
+    assert table.inner_text() == first
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.select_option("#hm-goal-mode", "weekday")
+    page.wait_for_selector("#hm-pick [data-reason=diary]")
+    assert not trial.count()
+    page.select_option("#hm-goal-mode", "off")
+    page.click("[data-hm=live-run]")
+    page.wait_for_selector("#hm-lived", timeout=65000)
+    box = page.locator("#hm-lived .hm-decision").first
+    box.locator(":scope > summary").click()
+    box.locator(".hm-trial-choice").select_option(index=2)
+    with page.expect_download() as saved:
+        page.click("[data-hm=live-save]")
+    rows = list(csv.DictReader(io.StringIO(saved.value.path().read_text())))
+    assert all(None not in r and None not in r.values() for r in rows)
+    assert {r["requested_search"] for r in rows} == {"shortlist"}
+    initial = [r for r in rows if r["decision"] == "1"]
+    assert len(initial) == 4
+    assert initial[0]["chosen"] == "1"
+    for row in initial:
+        assert row["full_checks"] == "4"
+        assert int(row["available_options"]) == options
+        assert float(row["full_glucose_mg_dl"]) > 0
+        assert float(row["model_glucose_mg_dl"]) > 0
+    fallback = [r for r in rows if r["search_fallback"]]
+    assert fallback
+    for row in fallback:
+        assert not row["model_glucose_mg_dl"] and not row["model_rank"]
+        assert row["available_options"] == row["full_checks"]
+    assert not errors and not requests
+
+
 def test_home_previous_activity_what_if_leaves_the_recorded_choice_alone(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

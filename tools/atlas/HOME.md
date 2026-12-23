@@ -311,6 +311,14 @@ The choices CSV groups alternatives by `decision`, since a window slide may fini
 
 Run `node tools/atlas/check_home_living.cjs` for a seeded consistency check. It samples profiles, recent intake, environment, starting locations and game targets. Each choice must be feasible, all comparisons finite, time bounded and the restored body trace identical. A local run with seed 203066 covered 120 sessions, 1,070 decisions, 14,058 candidates and 60 dishwashing visits. These are coverage counts. See [the training plan](../../docs/35-training-plan.md#집에서의-행동-선택) for the limits of using these logs as labels.
 
+### Screening candidate actions
+
+In a fresh [apartment](https://yj-yu.github.io/human-worldmodel/#world/home), enter `autoplay for 30 minutes`. Set Search to **Compare model** to inspect any eligible action under the same 30-minute forecast. The table compares the frozen recurrent model with the full solver, even for alternatives that lose. Switching the table leaves the plan untouched. **Shortlist three** scores just the three leading non-wait candidates and the wait reference with the full solver. An omitted action can win under **Full search**, the default. The [evaluation](../evidence/HOME_FORECAST.md) reports failures and computational cost.
+
+The controller accepts `search: 'compare'` or `search: 'shortlist'`. If the day has fewer than 30 minutes left, the optional diary affects decisions, required history is unavailable, inputs fall outside the operating limits or the model fails, it evaluates the full menu. Custom kidney settings also take the full path. The app always executes a checked action. Only executed events and movement update a checkpoint.
+
+With either model option, the decision CSV includes `available_options`, `full_checks`, `requested_search`, `search_fallback` and one row per checked candidate. On supported decisions, `model_rank` is the proposed rank before rechecking, `model_shortlist` indicates inclusion, and `model_score` uses the same game penalties. The seven modeled endpoints correspond to the five physical `predicted_*` readings and the two additional `full_*` columns for glucose and pulse. Read the `simulated_end_*` columns only for the selected action, at its actual end. Inspecting another row in a saved decision never rewrites the CSV.
+
 ### Optional activity forecast
 
 Try `weekday autoplay for an hour` or `주말처럼 30분 알아서 생활해`. Select a US weekday or weekend in the review to see the [ATUS forecast and its limitations](../evidence/TIME_USE.md). The default game leaves it off. At zero influence the probabilities are still inspectable, while targets, candidate set, rest merging and dispatch match the default.

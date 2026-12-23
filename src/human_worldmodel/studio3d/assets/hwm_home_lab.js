@@ -1139,7 +1139,7 @@
       const output = $('pick');
       const button = form.querySelector('[type=submit]');
       button.disabled = true;
-      const opened = ['.hm-odds', '.hm-return', '.hm-reasons'].filter(
+      const opened = ['.hm-odds', '.hm-return', '.hm-reasons', '.hm-trial-note'].filter(
         (key) => output.querySelector(key)?.open,
       );
       output.replaceChildren();
@@ -1392,6 +1392,8 @@
           return;
         }
         if (e.target.matches('.hm-prior')) return cards.changeHistory(e.target, l);
+        if (e.target.matches('.hm-trial-choice'))
+          return S.HomeForecastView.change(e.target, proposedGame?.decision, latest, l);
         if (e.target.id.startsWith('hm-goal-')) return previewGame();
         if (e.target.closest('#hm-vent')) {
           if (open === 'time') showHeat();

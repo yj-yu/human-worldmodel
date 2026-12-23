@@ -19,6 +19,8 @@
   });
   const positive = (n) => Math.max(n, 0);
   function start(day, options = {}) {
+    const search = options.search === undefined ? 'full' : options.search;
+    if (!['full', 'compare', 'shortlist'].includes(search)) throw new RangeError('homeGoal');
     const goal = {};
     for (const [k, [base, lo, hi]] of Object.entries(fields)) {
       const v = options[k] === undefined ? base : options[k];
@@ -43,6 +45,7 @@
       throw new RangeError('homeGoal');
     return {
       goal,
+      ...(search !== 'full' ? { search } : {}),
       food,
       tidy,
       mode,
@@ -258,7 +261,11 @@
     const group = menu(day, position, plan, previous);
     if (!group) return null;
     const { now, horizon, pattern } = group;
-    const rows = group.rows.map((row) => assess(group, row, state(row.evaluate(), plan)));
+    const attempt = plan.search ? (S.HomeSearch?.screen(group) ?? { reason: 'model' }) : null;
+    const rows = attempt?.rows ?? group.rows.map((row) => assess(group, row, state(row.evaluate(), plan)));
+    const search = attempt
+      ? { mode: plan.search, total: group.rows.length, checked: rows.length, reason: attempt.reason ?? null }
+      : null;
     // Desk work is offered only with the diary. Keep the comparison
     // identical to the unassisted menu at this same time and place.
     const unaided = rows
@@ -278,6 +285,7 @@
       horizon,
       now,
       rows,
+      ...(search ? { search } : {}),
       best,
       base,
       pattern,

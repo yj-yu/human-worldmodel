@@ -1,0 +1,143 @@
+{
+  "plan": "23259e11938ac415173c3d2e132884cdec567051",
+  "fit": "13d086f6868798d979658f98b94e29445b31b815066bf34d7e74a879ebdc55bc",
+  "renal": {
+    "filtration": 120,
+    "threshold": 190,
+    "trace": 0.03,
+    "background": 0.8,
+    "delay": 5,
+    "initial": 100
+  },
+  "profile": {
+    "age": 35,
+    "mass": 71.92,
+    "height": 175,
+    "hr": 57.31,
+    "glucose": 88.9,
+    "fitness": 44,
+    "flow": 3.7
+  },
+  "public": {
+    "seed": 70261223,
+    "decisions": 1024,
+    "options": {
+      "rest": 2048,
+      "asleep": 1024,
+      "ergometer": 2073,
+      "water": 1926,
+      "dishes": 238,
+      "void": 967,
+      "window": 2431,
+      "meal": 18894,
+      "wash": 49
+    },
+    "foods": {
+      "pie": 1608,
+      "rice": 611,
+      "gimbap": 1227,
+      "ramyeon": 610,
+      "potato": 1211,
+      "bread": 1635,
+      "banana": 1598,
+      "apple": 1602,
+      "orange": 1634,
+      "egg": 1731,
+      "milk": 1696,
+      "juice": 1616,
+      "cola": 1569,
+      "bibimbap": 546
+    },
+    "chosen_by_full_search": {
+      "asleep": 26,
+      "meal": 700,
+      "water": 72,
+      "ergometer": 113,
+      "void": 66,
+      "window": 20,
+      "wash": 24,
+      "rest": 1,
+      "dishes": 2
+    },
+    "direct": 1005,
+    "same": 1022,
+    "agreement": 0.998046875,
+    "mean_regret": 0.000297974,
+    "maximum_regret": 0.157312476,
+    "mae": {
+      "energy": 0.109804233,
+      "retained": 2.294577263,
+      "bladder": 0.422025877,
+      "roomCO2": 0.128294719,
+      "pressure": 0.00679989,
+      "glucose": 0.118596933,
+      "hr": 0.003695105
+    },
+    "full": 29650,
+    "shortlist": 4096,
+    "reduction": 0.861854975,
+    "flow_pairs": 29650,
+    "passed": true
+  },
+  "varied": {
+    "seed": 70261224,
+    "decisions": 1024,
+    "options": {
+      "rest": 2048,
+      "asleep": 1024,
+      "ergometer": 2109,
+      "water": 1918,
+      "meal": 19143,
+      "void": 963,
+      "window": 2448,
+      "dishes": 229,
+      "wash": 56
+    },
+    "foods": {
+      "pie": 1635,
+      "bread": 1647,
+      "banana": 1624,
+      "apple": 1630,
+      "orange": 1645,
+      "egg": 1768,
+      "milk": 1721,
+      "juice": 1635,
+      "cola": 1582,
+      "rice": 613,
+      "gimbap": 1253,
+      "bibimbap": 566,
+      "ramyeon": 606,
+      "potato": 1218
+    },
+    "chosen_by_full_search": {
+      "ergometer": 96,
+      "meal": 715,
+      "dishes": 4,
+      "void": 62,
+      "wash": 32,
+      "water": 69,
+      "window": 22,
+      "asleep": 23,
+      "rest": 1
+    },
+    "direct": 1006,
+    "same": 1024,
+    "agreement": 1,
+    "mean_regret": 0,
+    "maximum_regret": 0,
+    "mae": {
+      "energy": 0.120564729,
+      "retained": 2.213200008,
+      "bladder": 0.463551929,
+      "roomCO2": 0.145236785,
+      "pressure": 0.007374517,
+      "glucose": 0.130135659,
+      "hr": 0.004037728
+    },
+    "full": 29938,
+    "shortlist": 4096,
+    "reduction": 0.863183913,
+    "flow_pairs": 29938,
+    "passed": true
+  }
+}

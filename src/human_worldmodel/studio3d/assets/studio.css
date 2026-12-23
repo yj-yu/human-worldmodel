@@ -51900,6 +51900,132 @@ html[lang='ko'] .inspect-actions button {
 #hm-lived time {
   margin-right: 5px;
 }
+/* Exact and learned endpoints of the same apartment action. */
+#hm-root .hm-trial {
+  margin: 6px 0 12px;
+  padding: 13px 12px 7px;
+  border: 1px solid #77cde845;
+  background: linear-gradient(145deg, #223b50 0%, #132831 62%);
+  border-radius: 15px;
+  color: var(--hm-quiet);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#hm-root .hm-trial :is(header, .hm-trial-tag, .hm-trial-note div) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+}
+#hm-root .hm-trial header strong {
+  color: var(--hm-ink);
+  font-size: 15px;
+}
+#hm-root .hm-trial header span {
+  color: #b5dcff;
+  font-weight: 650;
+}
+#hm-root .hm-trial-strip {
+  display: flex;
+  gap: 2px;
+  margin: 10px 0 6px;
+}
+#hm-root .hm-trial-strip i {
+  height: 5px;
+  flex: 1 1 0;
+  border-radius: 1px;
+  background: #ffffff21;
+}
+#hm-root .hm-trial-strip i.on {
+  background: #9cd5ff;
+}
+#hm-root .hm-trial[data-search='shortlist'] .hm-trial-strip i.on {
+  background: var(--hm-accent);
+}
+#hm-root #hm-sheet .hm-trial p {
+  margin: 3px 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--hm-quiet);
+}
+#hm-root #hm-sheet .hm-trial .hm-trial-first {
+  color: var(--hm-accent);
+}
+#hm-root #hm-sheet .hm-trial[data-same='false'] .hm-trial-first {
+  color: var(--hm-warm);
+}
+#hm-root #hm-sheet select.hm-trial-choice {
+  width: 100%;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 8px 0 6px;
+  border-color: #a6e3ff45;
+  background: #10212d;
+  text-overflow: ellipsis;
+}
+#hm-root .hm-trial-tag {
+  color: #abd4ee;
+  font-size: 11px;
+}
+#hm-root .hm-trial table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+  margin: 6px 0;
+}
+#hm-root .hm-trial :is(th, td) {
+  text-align: right;
+  padding: 5px 0;
+  border-bottom: 1px solid #dff6ff14;
+  font-weight: 500;
+  line-height: 1.25;
+}
+#hm-root .hm-trial tr > :first-child {
+  text-align: left;
+  width: 37%;
+  overflow-wrap: anywhere;
+}
+#hm-root .hm-trial small {
+  color: #9ebabf;
+  font-size: 10px;
+}
+#hm-root .hm-trial tr > :nth-child(2) {
+  color: #aedcff;
+}
+#hm-root .hm-trial tr > :nth-child(3) {
+  color: var(--hm-ink);
+  font-weight: 670;
+}
+#hm-root .hm-trial td[data-zero='false'] {
+  color: var(--hm-warm);
+}
+#hm-root #hm-sheet .hm-trial .hm-trial-note {
+  margin: 0;
+  font-size: 12px;
+  border: none;
+}
+#hm-root #hm-sheet .hm-trial .hm-trial-note p {
+  margin: 6px 0;
+}
+#hm-root #hm-sheet .hm-screen-message {
+  margin: 5px 0 10px;
+  color: var(--hm-warm);
+  font-size: 12px;
+}
+@media (max-width: 375px) {
+  #hm-root .hm-trial {
+    padding: 10px 7px 6px;
+  }
+  #hm-root .hm-trial table {
+    font-size: 11px;
+  }
+  #hm-root #hm-sheet select.hm-trial-choice {
+    font-size: 12px;
+  }
+}
 #hm-root .hm-living-choice {
   background: linear-gradient(152deg, #234447, #15262d 58%);
   border: 1px solid #94e3d337;

@@ -2307,6 +2307,101 @@ def test_autoplay_features_use_only_committed_minutes_and_known_action_inputs():
     )
 
 
+def test_home_forecast_ranking_rechecks_candidates_and_uses_actual_transitions():
+    run(
+        LIVING
+        + """
+    for(const k of ['home_forecast_data','home_forecast','home_search','home_forecast_view'])
+      require('./hwm_'+k);
+    const S=HWMStudio,N=S.HomeSearch,X=S.HomeForecast;
+    const options={minutes:30,carbs:60};
+    const day=H.initial({person:{flow:3.7}});
+    const control=H.initial();
+    const compare={...options,search:'compare'}, quick={...options,search:'shortlist'};
+    const group=first(day,options);
+    const complete=first(day,compare);
+    const swift=first(day,quick);
+    const size=group.rows.length;
+    assert(size>30);
+    assert.deepEqual(complete.rows.map(({model,...rest})=>rest),group.rows);
+    assert.deepEqual(swift.rows,complete.rows.filter(r=>r.model.keep));
+    assert.deepEqual(swift.best.job,group.best.job);
+    assert.equal(swift.search.checked,4);
+    assert.equal(swift.search.total,size);
+    assert.equal(swift.rows.filter(r=>r===swift.base).length,1);
+    const full=first(control,compare);
+    assert.deepEqual(full.rows,complete.rows);
+    assert.notEqual(H.value(day,'flow'),H.value(control,'flow'));
+    const sample=L.menu(day,M.spawn,L.start(day,quick));
+    const chosen=sample.rows.find(r=>r.job.id==='bike');
+    const readings=X.read(chosen.evaluate(),sample.plan);
+    assert.deepEqual(readings,complete.rows.find(r=>r.job.input.kind==='ergometer'&&
+      r.job.input.amount===chosen.job.input.amount).model.actual);
+    let count=0;
+    for(const r of sample.rows){
+      const call=r.evaluate;
+      r.evaluate=()=>{count++;return call();};
+    }
+    assert.equal(N.screen(sample).rows.length,4);
+    assert.equal(count,4);
+    const ref=sample.base.evaluate(),values=X.read(ref,sample.plan);
+    const prediction=N.propose(sample,values);
+    const reverse=N.propose({...sample,rows:[...sample.rows].reverse()},values).reverse();
+    for(const [i,r] of prediction.entries()){
+      assert.deepEqual(r.output,reverse[i].output);
+      if(r.row===sample.base)assert.deepEqual(r.output,values);
+    }
+    const next=L.visit(day,M.spawn,swift.best.job);
+    const manual=L.visit(day,M.spawn,group.best.job);
+    assert.deepEqual(next,manual);
+    assert.equal(day.at,0);
+    """
+    )
+
+
+def test_home_forecast_falls_back_when_history_limits_or_model_require_it():
+    run(
+        LIVING
+        + """
+    for(const k of ['home_forecast_data','home_forecast','home_search'])
+      require('./hwm_'+k);
+    const S=HWMStudio, d=H.initial();
+    const trial=(input,reason,plan={})=>{
+      const base=first(input,plan);
+      const v=first(input,{...plan,search:'shortlist'});
+      assert.equal(v.search.reason,reason);
+      assert.equal(v.search.total,v.search.checked);
+      assert.deepEqual(v.rows,base.rows);
+    };
+    assert.throws(()=>first(d,{search:'invent'}),/homeGoal/);
+    trial(H.initial({person:{age:76}}),'profile');
+    trial(H.initial({person:{renal:{delay:7}}}),'profile');
+    trial(H.initial({person:{renal:{concentration:0}}}),'profile');
+    const demo=H.initial({person:{flow:3.7,renal:D.kidney()}});
+    const same=first(demo,{search:'compare'});
+    assert(!same.search.reason);
+    assert.deepEqual(same.rows.map(({model,...r})=>r),first(demo,{}).rows);
+    trial(H.initial({at:1435}),'horizon',{minutes:5});
+    trial(H.climate(d,27,100),'history');
+    trial(place(d,'sink',{kind:'water',amount:1200,duration:3}),'history');
+    trial(d,'diary',{mode:'weekday',history:true});
+    const data=S.HomeForecastData;
+    S.HomeForecastData=null;
+    trial(d,'model');
+    S.HomeForecastData={...data,weights:{}};
+    trial(d,'model');
+    S.HomeForecastData={...data,weights:{...data.weights,'mapping.4.bias':Array(7).fill(NaN)}};
+    trial(d,'model');
+    S.HomeForecastData=data;
+    const meal=place(d,'table',{kind:'meal',...F.meal([F.entry('apple',1)])});
+    const interrupted=H.until(d,meal.log.at(-1),3);
+    const c=first(interrupted,{search:'compare'});
+    assert.equal(c.search.reason,null);
+    assert(c.rows.every(r=>r.model.output.every(Number.isFinite)));
+    """
+    )
+
+
 def test_autoplay_projection_matches_manual_steps_and_exposure_to_the_horizon():
     run(
         LIVING
