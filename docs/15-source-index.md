@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 447건 · 논문 344건 · 데이터셋 70건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
+전체 448건 · 논문 344건 · 데이터셋 71건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -450,6 +450,7 @@
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |
 | 2026 · 원자료 | Kim · [Hourly PM2.5 and PM2.5–10 concentration data from 25 air quality monitoring stations in Seoul, South Korea (2018–2023)](https://doi.org/10.17632/3nh4pb398r.2) · Mendeley Data · `10.17632/3nh4pb398r.2` | 서울 25개 구의 PM25 열로 시간별 평균을 다시 계산했다. 33개 시작일은 서로 겹치며 서울의 연간 노출을 대표하지 않는다. |
+| 2026 · 결과 비교 | Van Rooyen · [Longitudinal environmental and ventilation practice data from seven occupied homes in England](https://doi.org/10.17632/47gjkbm29h.2) · Mendeley Data · `10.17632/47gjkbm29h.2` | 영국의 일곱 주택에서 침실 CO₂를 추가하면 다른 집의 30분 뒤 거실 CO₂를 더 잘 예측하는지 비교했다. |
 | 2026 · 계수 설정 | Harvard CGBC at GSD · [HouseZero® one year dataset (June 2024 - May 2025)](https://doi.org/10.6084/m9.figshare.30260233.v1) · figshare · `10.6084/m9.figshare.30260233.v1` · [원 논문](https://doi.org/10.1038/s41597-026-07720-3) | 15개 구역의 실내 CO₂, 창 개방률, 날씨로 30분 뒤 농도를 예측하도록 학습했다. |
 | 2026 · 결과 비교 | Harvard CGBC at GSD · [HouseZero® one year dataset (June 2025 - May 2026)](https://doi.org/10.6084/m9.figshare.32790984.v1) · figshare · `10.6084/m9.figshare.32790984.v1` | 같은 건물의 다음 1년 자료에서 창 개방률을 쓰는 경우와 빼는 경우의 예측 오차를 비교했다. |
 | 2026 · 배경 | Lim · [Minute-Level Dataset from a Naturally Ventilated Building for Benchmarking and Learning-Based Modeling.](https://doi.org/10.1038/s41597-026-07720-3) · Sci Data · [PMID 42373664](https://pubmed.ncbi.nlm.nih.gov/42373664/) · [PMC13680368](https://pmc.ncbi.nlm.nih.gov/articles/PMC13680368/) · `10.1038/s41597-026-07720-3` | HouseZero의 자연 환기 제어와 1분 간격 센서, 결측 처리 방식을 확인했다. |
