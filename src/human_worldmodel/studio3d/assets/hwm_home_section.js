@@ -210,14 +210,24 @@
     } = posed;
     if (s.action?.kind === 'asleep') {
       const rise = S.HomeAvatar.shirt(false).height(s.motion?.volume || 0) * 0.00076;
-      return { pivot: [x, 0.951 + rise, z - 0.643], angle: 0, bed: true };
+      return { pivot: [x, 0.951 + rise, z - (s.portrait.shirt ? 0.32 : 0.643)], angle: 0, bed: true };
     }
     const { torso, turn, bend, lean } = S.HomeActor.trunk(s, posed);
-    const local = M.add(torso, M.apply([0, 0.664, -0.074], M.basis(turn, bend, -lean)));
+    const target = s.portrait.shirt ? [0, 0.317, 0] : [0, 0.664, -0.074];
+    const local = M.add(torso, M.apply(target, M.basis(turn, bend, -lean)));
     return { pivot: M.add([x, 0, z], M.apply(local, M.basis(-angle, 0, 0))), angle, bed: false };
   }
   function framing(s) {
     const id = s.action?.id;
+    if (s.portrait?.shirt) {
+      return {
+        bearing: 0.168,
+        preferred: id === 'bike' ? 0.106 - 0.285 * Math.cos(s.portrait.azimuth) : 0.132,
+        span: 0.913,
+        width: 0.72,
+        radius: 1.48,
+      };
+    }
     if (s.portrait) {
       return {
         bearing: { sink: 1.12, basin: -1.12, desk: -0.846, table: 0.633 }[id] ?? 0.469,
@@ -292,7 +302,7 @@
     let best = test(0, 0);
     const target = path
       ? Math.min(reach * 0.6, 0.52)
-      : faceView
+      : faceView && !s.portrait.shirt
         ? 0.483
         : Math.min(1.22, Math.max(0.71, span / zoom));
     if (best.distance < target) {
@@ -318,7 +328,7 @@
     }
     // A padded sofa or desktop bound can contain the pivot. A shorter
     // elevated view can still see the seated figure inside that bound.
-    if (best.distance < (faceView ? 0.306 : 0.448)) {
+    if (best.distance < (faceView && !s.portrait.shirt ? 0.306 : 0.448)) {
       const ray = [0.26 * Math.sin(yaw), 0.592, -0.26 * Math.cos(yaw)];
       best = { eye: M.add(pivot, ray), distance: Math.hypot(...ray) };
     }

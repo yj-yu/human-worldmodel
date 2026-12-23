@@ -174,13 +174,14 @@
       on(b, 'pointerleave', clearHint);
     }
     const section = S.HomeSectionView.create(scope, t, signal, redraw, interactive);
+    const shirt = S.HomeShirt.create(scope, t, signal, callbacks.save, redraw, shirtAction);
     let failed = false;
     let portrait = null,
       chew = null;
     const anchored = () => !!portrait || section.active;
     function showFace() {
       if (flat) return;
-      if (portrait) return hideSection();
+      if (portrait && !portrait.shirt) return hideSection();
       hideSection();
       if (!$('organs').hidden) callbacks.inside();
       chair.reset();
@@ -190,6 +191,30 @@
       $('portrait').setAttribute('aria-pressed', 'true');
       renderer.rig.reset();
       redraw();
+    }
+    function showShirt(request) {
+      if (shirt.active && !request) return hideSection();
+      hideSection();
+      if (!$('organs').hidden) callbacks.inside();
+      chair.reset();
+      clearHint();
+      if (!flat) portrait = { shirt: true, azimuth: Math.PI, tilt: 0, zoom: 1 };
+      shirt.show(callbacks.state().shown, request);
+      renderer?.rig.reset();
+      redraw();
+    }
+    function shirtAction(k) {
+      if (!shirt.active) return;
+      if (k === 'close') return hideSection();
+      if (k === 'front' || k === 'back') {
+        if (!portrait?.shirt) return;
+        shirt.select(-1);
+        Object.assign(portrait, { azimuth: k === 'back' ? Math.PI : 0, tilt: 0, zoom: 1 });
+        renderer.rig.reset();
+        redraw();
+        return;
+      }
+      shirt.change(k);
     }
     function faceFrame(w, h) {
       const rect = scope.getBoundingClientRect();
@@ -204,6 +229,7 @@
     }
     function hideSection() {
       chew?.reset();
+      shirt.hide();
       if (portrait) {
         portrait = null;
         scope.dataset.portrait = 'false';
@@ -283,11 +309,12 @@
       t,
       signal,
       redraw,
-      save: callbacks.saveBite,
+      save: callbacks.save,
       begin() {
         if (flat || !preview?.paused || blocked() || !$('organs').hidden) return null;
         const bite = S.HomeChew.focus(preview.cfg, preview.fraction);
         if (!bite) return null;
+        if (shirt.active) hideSection();
         previousFace = portrait;
         returnToSection = section.active;
         if (!portrait) showFace();
@@ -537,6 +564,7 @@
       const journey = callbacks.journey?.();
       if (journey) {
         const s = journey.frame(w, h);
+        s.fabric = shirt.fabric;
         const animate = journey.moving || moving;
         if (flat) view = flat.draw(s);
         else {
@@ -548,7 +576,14 @@
         if (journey.moving) redraw();
         return;
       }
-      const scene = { ...player, ...preview?.cfg.pose, ...callbacks.state(), plan, zoom };
+      const scene = {
+        ...player,
+        ...preview?.cfg.pose,
+        ...callbacks.state(),
+        plan,
+        zoom,
+        fabric: shirt.fabric,
+      };
       if (drag?.sash) scene.opening = drag.sash.value;
       if (slide(scene)) moving = true;
       scope.dataset.carrying = String(scene.tray?.length || 0);
@@ -649,7 +684,13 @@
       scene.motion = callbacks.breathe(body, scene.data, scene.at, time.elapsed, !onMove() && !idle);
       scene.resting = idle && !reduced;
       if (portrait && !scene.cabinet) {
-        scene.portrait = { ...portrait, frame: faceFrame(w, h) };
+        const frame = faceFrame(w, h);
+        scene.portrait = {
+          ...portrait,
+          frame: portrait.shirt ? shirt.frame(w, h, frame) : frame,
+          waterMap: portrait.shirt && shirt.map,
+          panel: portrait.shirt ? shirt.selected : -1,
+        };
         scene.plan = false;
         scene.follow = true;
       }
@@ -1022,7 +1063,7 @@
         callbacks.inside();
         return;
       }
-      if (!blocked() && anchored() && e.key === 'Escape') {
+      if (!blocked() && (anchored() || shirt.active) && e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
         hideSection();
@@ -1064,11 +1105,17 @@
       if (
         blocked() ||
         e.target.closest?.(
-          'input:not(#hm-seek):not(#hm-stride):not(#hm-chair-phase):not(#hm-chew-scrub):not(#hm-peel),textarea,select:not(#hm-structure)',
+          'input:not(#hm-seek):not(#hm-stride):not(#hm-chair-phase):not(#hm-chew-scrub):not(#hm-peel),textarea,select:not(#hm-structure):not(#hm-shirt-pick)',
         )
       )
         return;
+      if (e.target.id === 'hm-shirt-pick' && e.code !== 'KeyG') return;
       if ((e.target.id === 'hm-structure' || e.target.id === 'hm-peel') && e.code !== 'KeyX') return;
+      if (e.code === 'KeyG') {
+        e.preventDefault();
+        if (!e.repeat) showShirt();
+        return;
+      }
       if (e.code === 'KeyB' && !flat) {
         e.preventDefault();
         if (!e.repeat) showFace();
@@ -1261,6 +1308,10 @@
           return;
         }
         settle();
+        if (portrait?.shirt && clicked && view && !blocked()) {
+          const [x, y] = point(e);
+          shirt.select(renderer.shirtAt(x / canvas.clientWidth, 1 - y / canvas.clientHeight));
+        }
         if (portrait) return;
         if (section.active) {
           if (clicked && view && !blocked()) {
@@ -1328,6 +1379,9 @@
       pause,
       inspect,
       showFace,
+      shirt,
+      showShirt,
+      shirtAction,
       section: cutaway,
       hideSection,
       study: chair.start,

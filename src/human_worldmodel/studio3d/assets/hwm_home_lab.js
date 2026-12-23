@@ -367,6 +367,7 @@
       scope.dataset.usedPlates = String(dishes.length);
       scope.dataset.washingLeft = String(dishes.reduce((sum, p) => sum + p.left, 0));
       inside.render(d);
+      scene?.shirt.update(d);
       $('vitals').innerHTML = B.vitals(d, l);
       $('clock').textContent = l.at(d.start, d.at);
       $('deg').textContent = d.temperature + '°C';
@@ -1497,6 +1498,12 @@
         status('');
         busy = false;
         refresh();
+        if (result.shirt) {
+          $('input').value = '';
+          scene.showShirt(result.shirt);
+          scene.wake();
+          return;
+        }
         if (result.menu) {
           $('input').value = '';
           menu('time');
@@ -1691,6 +1698,10 @@
           if (k === 'bite-next' || k === 'bite-prev') return scene.bite(k === 'bite-next' ? 1 : -1);
           if (k === 'freeze') return scene.pause();
           if (k === 'inspect') return scene.inspect();
+          if (k === 'shirt' || k.startsWith('shirt-')) {
+            if (!sheet.hidden) close();
+            return k === 'shirt' ? scene.showShirt() : scene.shirtAction(k.slice(6));
+          }
           if (k === 'portrait') {
             if (!sheet.hidden) close();
             return scene.showFace();
@@ -1848,7 +1859,7 @@
       player,
       {
         journey: () => journey,
-        saveBite: (blob, name) => a.save(blob, name),
+        save: (blob, name) => a.save(blob, name),
         state: () => {
           const shown = roomDraft?.day ?? displayed;
           return {

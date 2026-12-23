@@ -246,7 +246,35 @@ float beam(vec3 n, float mu) {
 #endif
 }
 `;
+  const shirtPanel = `
+// Dominant panels use the halfway cuts of the blended wet field.
+// The same code drives a depth-tested pick and the selected weave.
+int shirtPanel(int kind,vec2 uv){
+ if(kind==3 && uv.x>3.5)return 0;
+ if(kind==29) {
+   if(uv.y>.34)return -1;
+   if(uv.y<.105)return 1;
+   return abs(uv.x-.5)<.25 ? 2 : 9;
+ }
+ if(kind!=28)return -1;
+ float t=abs(uv.x-.5)*4.;
+ float x=min(t,2.-t),y=uv.y;
+ if(y>.936&&x<.245)return 0;
+ if(y+.114*x>.824&&x>.53)return 1;
+ bool outside=x>.3735+.087*y;
+ if(t>=1.){
+   if(y<.154)return 7;
+   if(y<.4515)return outside?6:5;
+   return outside?4:3;
+ }
+ if(y<.154)return 14;
+ if(y<.412)return outside?13:12;
+ if(y<.7165)return outside?11:10;
+ return 8;
+}
+`;
   const cloth = `
+${shirtPanel}
 // All fabric coordinates travel with the garment. Distances in this
 // chart are nominal millimetres in the relaxed pose. Filter stitches
 // with the pixel footprint before the room or mirror downsamples them.
@@ -295,6 +323,78 @@ float pulseThread(vec2 p,float px){
  }
  return seamAt(gap,2.03,px);
 #endif
+}
+// Four groups of local water fractions. The measurement zones in
+// Raccuglia et al. meet on moving fabric, independent of the camera.
+// The second component shapes a damp front for the ordinary view only.
+// The third limits the sleeve map to the cut of a short-sleeved shirt.
+uniform vec4 uFabric[4];
+uniform float uClothScale;
+uniform int uShirtSelection;
+vec3 regionWet(int kind,vec2 uv){
+ vec4 a=uFabric[0],b=uFabric[1],c=uFabric[2],d=uFabric[3];
+ if(kind==3)return vec3(a.x,.09+.21*uv.y,1.);
+ float y=uv.y;
+ if(kind==29){
+    float front=smoothstep(.108,.391,.5-abs(uv.x-.5));
+    float panel=mix(c.y,a.z,front);
+    float edge=1.-smoothstep(.279,.401,y);
+    return vec3(mix(a.y,panel,smoothstep(.05,.161,y)),.265+1.73*y+.18*abs(2.*front-1.),edge);
+ }
+ float theta=abs(uv.x-.5)*4.;
+ // theta=0 at the spine, 1 on the flanks and 2 at mid-chest.
+ float x=min(theta,2.-theta);
+ float outer=smoothstep(.231,.516,x-.087*y);
+ float belt=smoothstep(.093,.215,y);
+ float belly=mix(b.y,b.z,outer);
+ float chest=mix(a.w,b.x,outer);
+ float front=mix(b.w,mix(belly,chest,smoothstep(.368,.535,y)),belt);
+ float lower=mix(d.x,d.y,outer);
+ float middle=mix(c.z,c.w,outer);
+ float back=mix(d.z,mix(lower,middle,smoothstep(.322,.502,y)),belt);
+ back=mix(back,c.x,smoothstep(.639,.794,y));
+ float anterior=smoothstep(.888,1.112,theta);
+ float field=mix(back,front,anterior);
+ field=mix(field,a.y,smoothstep(.708,.94,y+.114*x)*smoothstep(.3,.76,x));
+ field=mix(field,a.x,smoothstep(.879,.994,y)*(1.-smoothstep(.05,.44,x)));
+ // Central and underarm contact broaden as the local fraction rises.
+ vec2 q=vec2(x*(1.33-.65*y),y-mix(.659,.815,anterior));
+ float tail=1.-smoothstep(.48,.83,y);
+ float channel=1.-smoothstep(.017,.195,x);
+ float seam=.075*channel*tail+.031*(1.-smoothstep(.01,.16,abs(x-.316)));
+ float central=length(q*vec2(1.+.68*tail,1.07+.23*anterior))-seam;
+ float arm=length(vec2(.902-x,1.52*(y-.65)));
+ float near=min(central,.164+arm);
+ return vec3(field,.17+near,1.);
+}
+vec3 showWater(vec3 colour,int kind,vec2 uv,float facing){
+ vec3 z=regionWet(kind,uv);
+ if(z.z<.001)return colour;
+ if(uClothScale>.0){
+    // A common absolute 0–250 g/m² scale for both materials. Only this
+    // view uses false colour. Keep the lighting and folds legible.
+    float p=min(1.,z.x*uClothScale);
+    vec3 tint=mix(vec3(.106,.198,.276),vec3(.2,.807,.763),min(1.,3.*p));
+    tint=mix(tint,vec3(1.,.865,.516),sat(3.*p-1.));
+    tint=mix(tint,vec3(1.,.322,.204),sat(3.*p-2.));
+    float relief=.724+.405*sat(colour.g*1.62)+.073*sat(facing);
+    return mix(colour,tint*relief,z.z);
+ }
+ if(z.x<=.0008)return colour;
+ // Offset the two halves of the knit without a seam at the sternum.
+ vec2 p=vec2(abs(fract(uv.x)-.5)*2.,uv.y+.39*abs(fract(uv.x+.25)-.5));
+ float fleck=.187*(noiseAt(p*vec2(12.,11.))-.5)+.12*(noiseAt(p*vec2(33.,41.))-.5);
+#ifndef QUICK
+ fleck+=.083*(noiseAt(p*vec2(88.,137.))-.5)+.047*(noiseAt(p*vec2(211.,303.))-.5);
+#endif
+ float spread=1.654*sqrt(z.x)-z.y+fleck;
+ float soaked=smoothstep(-.105,.082,spread)*smoothstep(.001,.062,z.x);
+ float intensity=(.58+.42*smoothstep(.024,.562,z.x))*soaked;
+ float wet=z.z*min(1.,intensity+.115*smoothstep(.045,.63,z.x));
+ vec3 dye=colour*vec3(.414,.471,.558);
+ float edge=1.-sat(facing);
+ dye+=vec3(.026,.058,.071)*(edge*edge);
+ return mix(colour,dye,wet);
 }
 vec3 jersey(vec2 coord,vec3 base){
  // The front straddles the UV seam. Mirror the raglan pattern on
@@ -1154,9 +1254,31 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  c=(c*(1.81*c+.21))/(c*(1.58*c+.78)+.158);
  c=pow(c,vec3(.506));
  c=mix(c,vec3(.837,.891,.943),min(.15,dist*.0033)*uLight.x);
+ if(layer==4 && (uFabric[3].w>.0||uClothScale>.0) && (m==28||m==29||(m==3&&chart.x>3.5)))
+   c=showWater(c,m,chart,abs(dot(v,n)));
+ if(layer==4 && uShirtSelection>0 && (m==28||m==29||m==3)){
+   int panel=shirtPanel(m,chart);
+   if(panel>=0){
+     if(panel==uShirtSelection-1){
+       float thread=sin(423.7*chart.x-194.8*chart.y);
+       c+=vec3(.19,.16,.071)*(.823+.177*thread);
+     }else c*=.733;
+   }
+ }
  if(uSteam.x>.0)c=mix(c,vec3(.913,.928,.951)*(.58+.38*max(uLight.x,uLight.z)),plume(-v,dist));
  colour=vec4(c*film()+(hash(gl_FragCoord.xy)-.5)*.004,1.);
 }
 `;
-  S.HomeMaterials = Object.freeze({ vs, fs, capture, sky, copy, background, depthVS, depthFS, sunlight });
+  S.HomeMaterials = Object.freeze({
+    vs,
+    fs,
+    capture,
+    sky,
+    copy,
+    background,
+    depthVS,
+    depthFS,
+    sunlight,
+    shirtPanel,
+  });
 })(globalThis);

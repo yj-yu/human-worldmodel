@@ -52350,6 +52350,492 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   }
 }
 
+/* Shirt comparison, anchored to the current body minute. */
+#hm-root .hm-tools #hm-shirt-start {
+  color: #92e3de;
+}
+#hm-root .hm-tools #hm-shirt-start[aria-pressed='true'] {
+  background: #92e3de;
+  color: #13282a;
+}
+#hm-root[data-shirt='true'] :is(.hm-readout, #hm-guide, .hm-mini, #hm-near, #hm-markers),
+#hm-root[data-flat='true'] .hm-shirt-lenses,
+#hm-root:has(#hm-sheet:not([hidden])) #hm-shirt {
+  display: none;
+}
+#hm-root[data-shirt='true'] #hm-surface {
+  cursor: grab;
+}
+#hm-root[data-shirt='true'] #hm-surface:active {
+  cursor: grabbing;
+}
+#hm-root #hm-shirt {
+  position: absolute;
+  left: var(--hm-pad);
+  top: calc(var(--hm-pad) + 58px);
+  width: 290px;
+  max-width: calc(100% - 2 * var(--hm-pad));
+  padding: 10px 14px 11px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  background: linear-gradient(157deg, #142c34ec, #0c171fe8);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: left;
+}
+.hm-shirt-head,
+.hm-shirt-peak,
+.hm-shirt-graph > div,
+#hm-shirt-legend,
+.hm-shirt-lenses,
+.hm-shirt-tabs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.hm-shirt-head {
+  margin-bottom: 5px;
+  color: #92e3de;
+}
+#hm-shirt h3 {
+  margin: 0;
+  color: #fff;
+  font-weight: 650;
+  font-size: 15px;
+}
+#hm-shirt .hm-shirt-head small {
+  font-size: 11px;
+  color: var(--hm-quiet);
+}
+#hm-root #hm-shirt button {
+  min-height: 34px;
+  font-size: 12px;
+  line-height: 1.23;
+  padding: 6px;
+  border: 1px solid #ffffff21;
+  border-radius: 10px;
+}
+#hm-root #hm-shirt .hm-shirt-head button {
+  margin-left: auto;
+  min-height: 30px;
+  width: 30px;
+  padding: 2px;
+  color: var(--hm-quiet);
+  border: none;
+}
+#hm-root #hm-shirt .hm-shirt-tabs button {
+  flex: 1;
+  display: grid;
+  justify-content: start;
+  text-align: left;
+  gap: 4px;
+  padding: 8px 11px;
+  color: var(--hm-quiet);
+  font-weight: 520;
+}
+#hm-root #hm-shirt .hm-shirt-tabs button[aria-pressed='true'] {
+  color: var(--hm-ink);
+  background: #79ddcc14;
+  border-color: #8ae9d48a;
+}
+#hm-root #hm-shirt #hm-shirt-polyester[aria-pressed='true'] {
+  background: #ffc88815;
+  border-color: #ffc88890;
+}
+.hm-shirt-tabs b {
+  font-size: 19px;
+  font-weight: 640;
+}
+#hm-shirt-cotton b,
+#hm-shirt .hm-trail-cotton {
+  color: #8ae9d4;
+}
+#hm-shirt-polyester b,
+#hm-shirt .hm-trail-polyester {
+  color: #ffc888;
+}
+.hm-shirt-lenses {
+  margin: 8px 0 3px;
+}
+#hm-shirt .hm-shirt-lenses button {
+  flex: 1;
+}
+#hm-shirt .hm-shirt-lenses #hm-shirt-map {
+  flex-grow: 2;
+}
+#hm-root #hm-shirt-map[aria-pressed='true'] {
+  background: #ace6df;
+  color: #10242a;
+}
+#hm-shirt-legend {
+  margin: 10px 1px 5px;
+  color: #e5efed;
+  font-size: 11px;
+}
+#hm-shirt-legend i {
+  height: 8px;
+  flex: 1;
+  background: linear-gradient(to right, #1b3246, #33cec3 33%, #ffdd84 67%, #ff5234);
+  box-shadow: 0 0 0 1px #ffffff26;
+  border-radius: 5px;
+}
+.hm-shirt-peak,
+.hm-shirt-graph > div {
+  justify-content: space-between;
+  color: var(--hm-quiet);
+}
+.hm-shirt-peak {
+  margin-top: 11px;
+  min-width: 0;
+}
+#hm-root #hm-shirt-pick {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 28px;
+  margin: 0;
+  padding: 3px 2px;
+  font-size: 12px;
+  font-weight: 550;
+  color: #ccecea;
+  background: #142a35;
+  border: 1px solid #8ae9d439;
+  border-radius: 6px;
+}
+#hm-shirt-note {
+  color: #b9cdce;
+  margin-top: 4px;
+  font-size: 11px;
+}
+#hm-shirt .hm-shirt-current > * {
+  color: #f8ea9d;
+}
+.hm-shirt-peak b {
+  color: var(--hm-ink);
+  white-space: nowrap;
+}
+.hm-shirt-graph {
+  margin: 6px 0 10px;
+}
+.hm-shirt-graph svg {
+  display: block;
+  width: 100%;
+}
+.hm-shirt-graph > div {
+  font-size: 11px;
+}
+#hm-shirt-details {
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  border-top: 1px solid var(--hm-line);
+  margin-top: 9px;
+  line-height: 1.55;
+}
+#hm-shirt-details summary {
+  cursor: pointer;
+  padding: 8px 0 4px;
+  color: var(--hm-accent);
+  font-weight: 600;
+}
+#hm-shirt h4 {
+  margin: 15px 0 3px;
+  font-size: 13px;
+  color: #fff;
+}
+#hm-shirt p {
+  margin: 7px 0 10px;
+  color: var(--hm-quiet);
+  font-size: 12px;
+}
+#hm-shirt #hm-shirt-dry {
+  color: var(--hm-ink);
+  font-weight: 600;
+}
+#hm-shirt-details p {
+  overflow-wrap: anywhere;
+}
+#hm-shirt dl {
+  margin: 11px 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 12px;
+}
+#hm-shirt dt {
+  color: var(--hm-quiet);
+}
+#hm-shirt dd {
+  margin: 0;
+  text-align: right;
+}
+#hm-shirt table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: right;
+}
+#hm-shirt :is(th, td) {
+  padding: 4px 0 4px 5px;
+  border-bottom: 1px solid #ffffff15;
+  text-align: right;
+}
+#hm-shirt th {
+  color: var(--hm-quiet);
+  font-weight: 500;
+}
+#hm-shirt tr th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+#hm-shirt .hm-max-water {
+  font-weight: 720;
+  color: #ffc888;
+}
+#hm-shirt[data-fabric='cotton'] td:nth-child(2),
+#hm-shirt[data-fabric='polyester'] td:nth-child(3) {
+  background: #fff1;
+}
+#hm-shirt #hm-shirt-save {
+  width: 100%;
+  margin: 12px 0 6px;
+  background: #81edd71c;
+  color: var(--hm-accent);
+}
+@media (max-width: 1350px) {
+  #hm-shirt-tag {
+    display: none;
+  }
+}
+@media (max-width: 979px) {
+  #hm-root #hm-shirt {
+    width: 263px;
+    padding: 7px 10px;
+  }
+  #hm-root .hm-tools #hm-shirt-start {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 850px) {
+  #hm-root .hm-tools {
+    position: relative;
+  }
+  #hm-root .hm-tools #hm-shirt-start {
+    position: absolute;
+    right: -54px;
+    top: 54px;
+    border: 1px solid #fff3;
+    background: #0e1a22ef;
+    border-radius: 22px;
+    min-width: 38px;
+    box-shadow: 0 5px 19px #070e152a;
+  }
+  #hm-root:is([data-shirt='true'], [data-section='true'], [data-chair='true']) #hm-shirt-start,
+  #hm-root:has(#hm-organs:not([hidden])) #hm-shirt-start {
+    display: none;
+  }
+}
+@media (max-width: 680px) and (min-height: 531px) {
+  #hm-root .hm-tools #hm-shirt-start {
+    top: 105px;
+    right: -46px;
+  }
+  #hm-root #hm-shirt {
+    width: calc(100% - 2 * var(--hm-pad));
+    top: 58px;
+    padding: 6px 10px 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 7px;
+    align-items: center;
+  }
+  #hm-shirt .hm-shirt-head {
+    margin: 0;
+    grid-column: 1/-1;
+    gap: 5px;
+  }
+  #hm-shirt .hm-shirt-head h3 {
+    font-size: 13px;
+  }
+  #hm-shirt .hm-shirt-graph {
+    display: none;
+  }
+  #hm-shirt .hm-shirt-tabs {
+    grid-column: 1/-1;
+  }
+  #hm-root #hm-shirt .hm-shirt-tabs button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 34px;
+    padding: 5px 7px;
+  }
+  .hm-shirt-tabs b {
+    font-size: 15px;
+  }
+  #hm-shirt .hm-shirt-lenses {
+    margin: 0;
+    gap: 3px;
+    grid-column: 1/-1;
+  }
+  #hm-root #hm-shirt .hm-shirt-lenses button {
+    padding: 4px;
+    min-height: 31px;
+  }
+  #hm-shirt-legend {
+    margin: 2px 0;
+    grid-column: 1/-1;
+  }
+  .hm-shirt-peak {
+    margin: 0;
+    font-size: 11px;
+  }
+  #hm-shirt-details {
+    margin: 0;
+    border-top: none;
+  }
+  #hm-shirt-details summary {
+    padding: 4px 0;
+    font-size: 11px;
+  }
+  #hm-shirt-details[open],
+  #hm-shirt:has(details[open]) .hm-shirt-peak {
+    grid-column: 1/-1;
+  }
+  #hm-shirt-details[open] summary {
+    font-size: 12px;
+  }
+}
+@media (max-width: 359px) {
+  #hm-shirt #hm-shirt-pick {
+    font-size: 10px;
+  }
+  #hm-shirt .hm-shirt-peak {
+    line-height: 1.18;
+  }
+  #hm-root #hm-shirt .hm-shirt-tabs button {
+    font-size: 10px;
+    padding: 4px;
+  }
+}
+@media (max-height: 530px) {
+  #hm-root #hm-shirt {
+    top: 56px;
+    width: min(228px, 41%);
+    padding: 5px 8px;
+  }
+  #hm-shirt .hm-shirt-graph,
+  #hm-shirt .hm-shirt-head small {
+    display: none;
+  }
+  #hm-shirt .hm-shirt-head {
+    margin: 0;
+  }
+  #hm-shirt .hm-shirt-head h3 {
+    font-size: 13px;
+  }
+  #hm-root #hm-shirt .hm-shirt-tabs button {
+    min-height: 32px;
+    padding: 4px 6px;
+    font-size: 11px;
+    gap: 1px;
+  }
+  .hm-shirt-tabs b {
+    font-size: 15px;
+  }
+  .hm-shirt-lenses {
+    gap: 4px;
+    margin: 5px 0 1px;
+  }
+  #hm-root #hm-shirt .hm-shirt-lenses button {
+    padding: 3px;
+    min-height: 29px;
+  }
+  .hm-shirt-peak {
+    margin: 4px 0 0;
+  }
+  #hm-shirt-legend,
+  #hm-shirt-details {
+    margin-top: 5px;
+  }
+  #hm-shirt-details summary {
+    padding-top: 4px;
+  }
+}
+@media (max-width: 680px) and (max-height: 530px) {
+  #hm-root .hm-tools #hm-shirt-start {
+    right: -46px;
+    top: 50px;
+  }
+}
+#hm-root #hm-shirt {
+  max-height: min(var(--hm-shirt-free, 80vh), calc(100% - 115px));
+}
+@media (max-height: 530px), (max-width: 680px) {
+  #hm-root #hm-shirt-pick {
+    font-size: 11px;
+    min-height: 26px;
+  }
+  #hm-shirt-note {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  #hm-shirt[data-site=''] #hm-shirt-note {
+    display: none;
+  }
+}
+@media (max-height: 360px) and (min-width: 521px) {
+  #hm-root #hm-shirt {
+    padding: 4px 7px;
+  }
+  #hm-shirt .hm-shirt-head {
+    position: absolute;
+    right: 5px;
+    top: 4px;
+  }
+  #hm-shirt .hm-shirt-head :is(h3, small),
+  #hm-shirt .hm-shirt-head > svg {
+    display: none;
+  }
+  #hm-shirt .hm-shirt-tabs {
+    margin-right: 31px;
+    gap: 3px;
+  }
+  #hm-root #hm-shirt .hm-shirt-tabs button {
+    min-height: 31px;
+    padding: 2px 5px;
+    gap: 0;
+    font-size: 10px;
+  }
+  .hm-shirt-tabs b {
+    font-size: 13px;
+  }
+  #hm-shirt-legend {
+    margin: 3px 0;
+    line-height: 1.1;
+    font-size: 10px;
+  }
+  #hm-shirt .hm-shirt-peak {
+    margin-top: 1px;
+    font-size: 11px;
+  }
+  #hm-root #hm-shirt-pick {
+    min-height: 23px;
+  }
+  #hm-shirt-details {
+    margin-top: 1px;
+  }
+  #hm-shirt-details summary {
+    font-size: 11px;
+    padding: 2px 0;
+  }
+}
+#hm-root #hm-shirt[hidden],
+#hm-shirt #hm-shirt-legend[hidden] {
+  display: none;
+}
+
 /* Apartment anatomy overlay */
 #hm-root:is([data-flat='true'], [data-section-error='true']) :is(#hm-section-from, #hm-section-start),
 #hm-root[data-section='true'] :is(#hm-guide, .hm-mini) {

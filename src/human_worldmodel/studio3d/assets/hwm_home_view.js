@@ -131,6 +131,7 @@
  <div class="hm-tools hm-glass">
  ${btn('undo', t('직전 행동 되돌리기', 'Undo action'), icon('undo', 18))}
  ${btn('inspect', t('행동 확대 (Z)', 'Action close-up (Z)'), icon('search', 18) + '<span>' + t('확대', 'Close-up') + '</span>', '', 'id="hm-inspect" hidden aria-pressed="false"')}
+ ${S.HomeShirt.trigger(t, btn)}
  ${btn('portrait', t('얼굴 따라가기 (B)', 'Follow face (B)'), icon('portrait', 18) + '<span>' + t('얼굴', 'Face') + '</span>', '', 'id="hm-portrait" aria-pressed="false"')}
  ${btn('camera', t('캐릭터 따라가기 (C)', 'Follow character (C)'), icon('profile', 17) + `<span id="hm-camera"></span>`)}
  ${btn('view', t('집 전체 보기 전환 (V)', 'Toggle overview (V)'), icon('cube', 17) + `<span id="hm-view"></span>`)}
@@ -141,6 +142,7 @@
  </div></div>
  ${btn('journal', t('몸 상태와 활동 기록', 'Body and activity'), `<div id="hm-vitals"></div><div class="hm-sub">${icon('pulse', 16)}${t('가상 신체', 'Simulation')}<i id="hm-gas"></i><span>${t('기록', 'Log')} ${icon('more', 13)}</span></div>`, 'hm-glass hm-readout')}
  ${btn('view', t('평면도와 3D 시점 전환', 'Toggle overview'), map(), 'hm-glass hm-mini')}
+ ${S.HomeShirt.markup(t, btn)}
  ${S.HomeInside.markup(t)}
  ${S.HomeSectionView.markup(t)}
  ${S.HomeChairLens.markup(t, btn)}
@@ -682,6 +684,7 @@
    ]),
    String(rate),
  )}
+ <p>${t('G 또는 셔츠 단추로 면과 폴리에스터의 수분량을 비교하세요. “옷이 얼마나 젖었어?”나 “면 셔츠 수분 지도”라고 입력해도 됩니다.', 'Press G or use the shirt button to compare cotton and polyester. Try “how wet is my shirt?” or “cotton shirt moisture map”.')}</p>
  <p>${t('걸으면 이동 거리로 계산합니다. 메뉴와 입력창을 쓰거나 다른 창을 볼 때는 멈춥니다.', 'Steps count by distance. Menus, typing and switching windows pause this clock.')}</p>
  ${field('temp', t('실내 온도', 'Room temperature'), d.temperature, 20, 36, '°C', 0.5)}
  ${select(

@@ -258,6 +258,22 @@
       )
     )
       return { menu: 'window' };
+    const shirt =
+      /^(?:(면|폴리에스터|폴리|cotton|polyester)\s*)?(?:티?셔츠|옷)(?:의|에|이|가)?\s*(?:(?:땀(?:이)?|수분|젖은\s*정도|남은\s*땀)(?:을|를)?\s*)?(?:(?:얼마나\s*)?(?:젖었어|남았어|남아|찼어)|비교|입어|(?:분포|지도)?\s*(?:보여\s*줘|보기)?)[?.!]*$/iu.exec(
+        s,
+      ) ||
+      /^(?:show\s+(?:me\s+)?(?:the\s+)?|wear\s+(?:a\s+)?|compare\s+)?(?:(cotton|polyester)\s+)?(?:t-?)?shirt(?:s|\s+(?:moisture|water|sweat)(?:\s+map)?)?[?.!]*$/iu.exec(
+        s,
+      );
+    if (shirt || /^(?:how wet is (?:my|the) shirt|옷에\s*땀이?\s*얼마나\s*남았어)[?.!]*$/iu.test(s)) {
+      const material = shirt?.[1]?.toLowerCase();
+      return {
+        shirt: {
+          fabric: material ? (['면', 'cotton'].includes(material) ? 'cotton' : 'polyester') : null,
+          map: /지도|분포|map/i.test(s),
+        },
+      };
+    }
     const weather = I.weather(s);
     if (weather) return { sky: weather };
     const direct = I.link(s)?.request || s;

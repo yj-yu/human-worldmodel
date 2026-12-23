@@ -689,6 +689,14 @@
     }
     const occlusion = new Float32Array(12 * 8);
     const shades = new Float32Array(8 * 4);
+    const dryFabric = new Float32Array(16);
+    let pickPanel,
+      shirtFrame = null;
+    function shirtAt(x, y) {
+      if (!shirtFrame || gl.isContextLost()) return -1;
+      pickPanel ??= S.HomeShirtPick.create(gl, program, release);
+      return pickPanel(x, y, shirtFrame.vp, shirtFrame.draw);
+    }
     let uploads = 0,
       bodyKey = '';
     let bodyBox;
@@ -785,6 +793,9 @@
     }
     function render(view, scene, moving = false) {
       const { plan, p, minute, lights, highlight } = scene;
+      const fabric = scene.fabric ?? 'cotton';
+      const wet = scene.shown && S.HomeGarment?.pattern(scene.shown, fabric);
+      const waterScale = scene.portrait?.waterMap ? S.HomeGarment.fabrics[fabric].cap / 250 : 0;
       const sunlight = S.HomeSun.position(scene.sunMinute ?? minute, scene.sun);
       const day = S.HomeSun.daylight(sunlight.ray, lights, scene.sky ?? 'clear');
       const ray = building ? sunlight.ray : reference;
@@ -837,6 +848,10 @@
         minute,
         sunKey,
         climate,
+        wet,
+        waterScale,
+        scene.portrait?.shirt,
+        scene.portrait?.panel,
         sky,
         scene.opening,
         scene.reach?.level,
@@ -886,16 +901,20 @@
       // The last forward pass left the main visible index stream in
       // staticBatch. Replay the foreground at all samples, preserving
       // occlusion from hands, dishes, the window and the bicycle.
-      function foreground() {
-        gl.clear(gl.DEPTH_BUFFER_BIT);
-        gl.useProgram(depthPass.p);
-        gl.uniformMatrix4fv(depthPass.u.uVP, false, view.vp);
-        gl.colorMask(false, false, false, false);
+      function foregroundSurfaces() {
         staticBatch.draw();
         if (!scene.action?.plate?.portions) cutlery.draw();
         if (position != null) slider.draw();
         if (scene.action?.kind !== 'ergometer') restCranks.draw();
         actor.draw();
+      }
+      shirtFrame = scene.portrait?.shirt ? { vp: view.vp, draw: foregroundSurfaces } : null;
+      function foreground() {
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.useProgram(depthPass.p);
+        gl.uniformMatrix4fv(depthPass.u.uVP, false, view.vp);
+        gl.colorMask(false, false, false, false);
+        foregroundSurfaces();
         gl.colorMask(true, true, true, true);
       }
       function overlay(offscreen) {
@@ -1069,6 +1088,9 @@
         if (u.uRinse)
           gl.uniform1f(u.uRinse, scene.action?.kind === 'dishes' ? Math.min(1, scene.action.phase * 20) : 0);
         if (u['uDishes[0]']) gl.uniform4fv(u['uDishes[0]'], shades);
+        if (u['uFabric[0]']) gl.uniform4fv(u['uFabric[0]'], wet || dryFabric);
+        if (u.uClothScale) gl.uniform1f(u.uClothScale, waterScale);
+        if (u.uShirtSelection) gl.uniform1i(u.uShirtSelection, 1 + (scene.portrait?.panel ?? -1));
         gl.uniform3fv(u.uOrigin, origin);
         gl.uniform3fv(u.uGridScale, gridScale);
         gl.uniform3fv(u.uInset, cell);
@@ -1136,6 +1158,7 @@
     return {
       render,
       inspectPose,
+      shirtAt,
       animateWeather: windows.animate,
       rig,
       software,

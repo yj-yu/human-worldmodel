@@ -3791,6 +3791,12 @@ def test_home_setting_prefix_is_checked_before_each_route():
       assert.deepEqual(en.jobs,[{id:'fridge',visit:true}]);
       assert.deepEqual(await read('창밖에 눈 내려 줘'),{sky:'snow'});
       assert.deepEqual(await read('에어컨 켜 줘'),{menu:'air'});
+      for(const question of ['옷이 얼마나 젖었어?', '옷에 땀이 얼마나 남았어?', 'How wet is my shirt?'])
+        assert.deepEqual(await read(question),{shirt:{fabric:null,map:false}});
+      for(const phrase of ['면 셔츠 수분 지도','cotton shirt moisture map'])
+        assert.deepEqual(await read(phrase),{shirt:{fabric:'cotton',map:true}});
+      assert.deepEqual(await read('폴리에스터 셔츠 입어'),{shirt:{fabric:'polyester',map:false}});
+      assert.deepEqual(await read('show me the polyester shirt'),{shirt:{fabric:'polyester',map:false}});
       const morning=await read('오전 열한시 삼십분, 방 온도 스물네도, 습도 오십오%, 커피 한 잔');
       assert.equal(morning.setup.day.start,690);
       assert.equal(morning.setup.day.temperature,24);

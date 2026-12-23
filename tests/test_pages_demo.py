@@ -10602,6 +10602,81 @@ def test_home_organs_track_food_and_keep_a_future_void_out_of_replay(staged_page
     assert file == checkpoint()
 
 
+def test_home_shirt_uses_the_displayed_minutes_offline_and_rewinds(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def export():
+        page.locator("#hm-shirt-details summary").click()
+        with page.expect_download() as dl:
+            press("shirt-save")
+        page.locator("#hm-shirt-details summary").click()
+        return dl.value.path().read_bytes()
+
+    page.fill("#hm-input", "면 셔츠 수분 지도")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-shirt[data-fabric="cotton"][data-at="0"]')
+    assert page.is_hidden("#hm-shirt-map")
+    assert float(page.get_attribute("#hm-shirt", "data-water")) == 0
+    press("shirt-close")
+    page.fill(
+        "#hm-input", "실내 32도, 습도 50%, 풍속 0.2 m/s, 실내 자전거 100W 30분 타기"
+    )
+    page.press("#hm-input", "Enter")
+    page.check("#hm-manual")
+    press("run")
+    page.wait_for_selector("#hm-root[data-stage=action][data-paused=true]")
+    page.press("#hm-seek", "End")
+    page.keyboard.press("g")
+    page.wait_for_selector('#hm-shirt[data-at="30"]')
+    page.select_option("#hm-shirt-pick", "10")
+    page.wait_for_selector('#hm-shirt[data-site="mid_back_centre"]')
+    cotton = float(page.get_attribute("#hm-shirt", "data-water"))
+    press("shirt-polyester")
+    poly = float(page.get_attribute("#hm-shirt", "data-water"))
+    assert cotton > poly > 0
+    assert page.locator("#hm-shirt").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    data = export()
+    rows = list(csv.DictReader(io.StringIO(data.decode())))
+    assert len(rows) == 62
+    assert rows[-1]["fabric"] == "polyester"
+    assert float(rows[-2]["retained_g"]) == pytest.approx(cotton, abs=1e-6)
+    assert float(rows[-1]["retained_g"]) == pytest.approx(poly, abs=1e-6)
+    assert page.inner_text("#hm-shirt-dense").startswith(
+        f"{float(rows[-1]['mid_back_centre_g_m2']):.1f}"
+    )
+    assert rows[-1]["extra_sweat_g"] == rows[-2]["extra_sweat_g"]
+    page.set_viewport_size({"width": 568, "height": 320})
+    page.press("#hm-seek", "Home")
+    page.wait_for_selector('#hm-shirt[data-at="0"]')
+    assert float(page.get_attribute("#hm-shirt", "data-water")) == 0
+    page.wait_for_function("""()=>{
+        const shirt=document.querySelector('#hm-shirt').getBoundingClientRect();
+        const bottom=document.querySelector('#hm-motion').getBoundingClientRect();
+        return shirt.bottom < bottom.top;
+    }""")
+    page.press("#hm-seek", "End")
+    page.wait_for_selector('#hm-shirt[data-at="30"]')
+    assert export() == data
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-shirt", state="hidden")
+    page.wait_for_selector(
+        '#hm-root[data-minute="0"][data-actions="0"][data-paused=true]'
+    )
+    press("stop")
+    page.wait_for_selector('#hm-root[data-minute="0"][data-busy=false]')
+
+
 def test_home_cooling_preview_csv_replay_and_body_share_climate(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():
