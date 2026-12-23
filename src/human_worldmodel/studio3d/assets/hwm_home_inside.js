@@ -118,6 +118,7 @@
         <div id="hm-organ-cooling" hidden></div>
         <div id="hm-sample" hidden>
           <span id="hm-sample-text"></span>
+          ${S.HomeUroView?.trigger(t, '', 'hm-mix-link hm-uro-link') ?? ''}
           ${btn('inside-fluid-3', t('검체의 수분 구성', 'Sample breakdown'), '', 'hm-mix-link')}
           <div>${['before', 'after', 'now'].map((k, i) => btn('inside-' + k, t(['직전', '직후', '현재'][i], ['Before', 'After', 'Now'][i]))).join('')}</div>
         </div>

@@ -509,7 +509,7 @@
    .reverse()
    .map(
      (s) =>
-       `<div class="hm-spot"><strong>${t('모의 소변', 'Simulated void')} · ${l.at(d.start, s.at)}</strong><br>${sample(s, t)}</div>`,
+       `<div class="hm-spot"><strong>${t('모의 소변', 'Simulated void')} · ${l.at(d.start, s.at)}</strong><br>${sample(s, t)}${S.HomeUroView?.trigger(t, s.at) ?? ''}</div>`,
    )
    .join('')}
  <p>${t('가상 인체의 추정치입니다. 과량 섭취는 자료 범위를 벗어나며 소변 농도는 실제 검사에 쓸 수 없습니다.', 'Simulated estimates. Large portions extrapolate beyond available evidence. Urine results are unsuitable for clinical use.')}</p>
@@ -815,6 +815,7 @@
  <p>${t('시계에서 조명과 창밖 날씨를 바꿀 수 있습니다. 생활 소리의 음량을 높이면 발걸음과 빗소리가 들립니다. “비 오게 해 줘” 또는 “창밖에 눈 내려 줘”라고 입력해 보세요.', 'Change lighting and weather from the clock. Raise Room sound to hear footsteps and rain. Try “make it rain” or “let it snow”.')}</p>
  <p>${t('냉장고에서 음식을 고르고 식탁에서 먹기를 누르면 쟁반을 들고 걸어갑니다. 스페이스바로 걸음을 멈추거나 다시 걷습니다. 도착 전에 중지하면 걸은 거리만 남습니다.', 'Choose food at the fridge and select Eat at table to carry a tray there. Press Space to pause or resume a walk. Stopping before arrival keeps only the distance walked.')}</p>
  <p>${t('“저녁 8시 반, 비 오게 하고 실내 25도, 조명 켜고 커피 한 잔”처럼 시각과 환경을 앞에 쓰고 확인하세요. “에어컨”으로 세부 설정을 엽니다.', 'Put settings first, as in “8:30 pm, make it rain, 25°C, lights on, drink coffee”. Type “air conditioner” to open the controls.')}</p>
+ <p>${t('소변을 본 뒤 “배뇨 과정”을 입력하거나 기록의 검체를 누르세요. 요속과 중간 정지를 바꾸며 방광 단면과 포도당량을 초 단위로 확인합니다.', 'After a visit to the toilet, type “urine flow” or use a sample in the journal. Adjust the speed and pause to follow the bladder section and glucose mass in seconds.')}</p>
  <p>${t('“물 400mL 마시고 방광이 200mL 차면 소변 보고 손 씻기”처럼 몸 상태로 시각을 정할 수 있습니다. 시간 버튼을 눌러 기준과 목적지를 직접 골라도 됩니다.', 'Try “Drink 400 mL of water, when bladder reaches 200 mL then void and wash hands”. The Wait button also lets you choose a threshold and destination.')}</p>
  <p>${t('동선과 몸 상태 미리 보기에서 시각을 고르고 여기서 바꾸기(A/B)를 누르세요. 새 행동을 입력하면 두 경로를 같은 시각에 비교할 수 있습니다. B 실행을 눌러야 집에 반영됩니다.', 'In the route preview, choose a time and press What if? (A/B). Enter a new continuation to compare both at the same time. Start B applies the choice.')}</p>
  <p>${t('실행 전에 “대신 쉬면 어떻게 될까?”를 펼치면 한 가지 행동만 휴식으로 바꿔 다음 두 시간을 비교합니다. 이동 시간은 제외합니다.', 'Before starting, open “What if I rest instead?” to compare two hours with a single action replaced by rest. Travel time is excluded.')}</p>

@@ -13,6 +13,8 @@ for (const mod of [
   'dynamics',
   'urinary',
   'water_studies',
+  'home_uroflow',
+  'home_uro_view',
 ])
   require(path.join(__dirname, '../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js'));
 const { Urinary: U, Dynamics: D, WaterData: W } = globalThis.HWMStudio;
@@ -131,6 +133,15 @@ for (let passes = 1; passes <= 3; passes++) {
   checkTopology(row, passes);
   checkFilling(row, passes);
 }
+// The apartment overlay follows the cut triangles even after the view rotates.
+const sectionEdges = U.contour(U.template(3), 2);
+const loop = globalThis.HWMStudio.HomeUroView.outline(sectionEdges);
+assert.equal(loop.length, sectionEdges.length);
+assert.equal(loop.length, 212);
+const edgeID = (a, b) => [a, b].map(p => p.map(v => v.toFixed(6)).slice(0, 2).join('/')).sort().join('|');
+const fromMesh = new Set(sectionEdges.map(([a, b]) => edgeID(a, b)));
+for (const [i, a] of loop.entries()) assert(fromMesh.delete(edgeID(a, loop[(i + 1) % loop.length])));
+assert.deepEqual(globalThis.HWMStudio.HomeUroView.outline(sectionEdges.slice(1)), []);
 assert.throws(() => U.shape(U.template(1), -1), /volume/);
 assert.throws(() => U.shape(U.template(1), NaN), /volume/);
 const run = D.plan({}, [D.makeEvent('water', 0, { amount: 500, duration: 20 })]);

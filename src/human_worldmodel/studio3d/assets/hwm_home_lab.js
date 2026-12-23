@@ -124,6 +124,7 @@
       animating = false,
       busy = false;
     let draft = null;
+    let uro = null;
     let cut = null,
       incoming = null,
       undo = cached?.undo || [],
@@ -138,6 +139,7 @@
         device: t('공기청정기', 'Air purifier'),
         help: t('집에서 생활하기', 'Life at home'),
         journal: t('몸 상태와 활동 기록', 'Body and activity'),
+        uro: t('배뇨 과정', 'Void replay'),
         body: t('전신에서 이어 보기', 'Continue in body view'),
         wait: t('시간 보내기', 'Pass time'),
         living: t('스스로 생활', 'Autoplay'),
@@ -469,6 +471,8 @@
       scene.redraw();
     }
     function close(focus = true) {
+      uro?.dispose();
+      uro = null;
       if (journey) endJourney();
       if (open === 'fridge') sound.play('latch', 0.128);
       cabinet(false);
@@ -490,7 +494,14 @@
       if (focus) scene.wake();
       flow.gap();
     }
+    function voidReplay(at) {
+      if (busyNow()) return;
+      show('uro', S.HomeUroView.markup(day, l));
+      uro = S.HomeUroView.create(content, day, l, a.save, at);
+    }
     function show(page, html) {
+      uro?.dispose();
+      uro = null;
       scene.cancel();
       panelMode(true);
       incoming = null;
@@ -868,7 +879,7 @@
                 airPanel.ppm(S.HomeAir.read(day).ppm) +
                 '</b>'
               : kind === 'void'
-                ? B.sample(day.run.samples.at(-1), t)
+                ? B.sample(day.run.samples.at(-1), t) + S.HomeUroView.trigger(t, day.run.samples.at(-1).at)
                 : `${l.name(k)} ${v.before} → <b>${v.after}</b> ${V.unit(k)}`;
           report(`<strong>${title}</strong>${summary}`, kind === 'void' ? 9500 : 4800);
         },
@@ -1616,6 +1627,10 @@
         status('');
         busy = false;
         refresh();
+        if (result.uroflow) {
+          $('input').value = '';
+          return voidReplay();
+        }
         if (result.wrist) {
           $('input').value = '';
           scene.showWrist('', result.wrist);
@@ -1850,6 +1865,12 @@
             return inside.command(k);
           }
           if (k === 'back') return close();
+          if (k === 'uro-visit' && open === 'uro') {
+            close();
+            return request('toilet');
+          }
+          if (k === 'uro' || /^uro-\d+$/.test(k))
+            return voidReplay(k === 'uro' ? undefined : Number(k.slice(4)));
           if (k === 'stop') return stop();
           if (k === 'earlier' || k === 'later') {
             const slider = $('seek'),
@@ -2138,6 +2159,7 @@
     return {
       dispose() {
         if (animating) scene.cancel();
+        uro?.dispose();
         abort.abort();
         clearTimeout(timer);
         P.stop(player);

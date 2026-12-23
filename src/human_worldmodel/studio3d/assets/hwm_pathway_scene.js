@@ -250,13 +250,13 @@
     });
     return pins;
   }
-  function create(surface, pick) {
+  function create(surface, pick, { sections = false } = {}) {
     const abort = new AbortController();
     const on = (node, name, fn, opts = {}) => node.addEventListener(name, fn, { ...opts, signal: abort.signal });
     const model = surface.querySelector('.pf-geometry'),
       glass = surface.querySelector('.pf-glass');
     const renderer = B.create(model, {
-      studyLayers: P.build().studyLayers,
+      studyLayers: sections ? P.comparisonLayers() : P.build().studyLayers,
       rig: P.rig,
       pixels: 860000,
       motionPixels: 165000,
@@ -273,7 +273,7 @@
       phase = 0.45,
       needsFull = false,
       disposed = false;
-    function paint() {
+    function paint(currentPose) {
       if (!projection) return;
       const { width: w, height: h, scale } = projection;
       const r = Math.min(2, Math.max(1, root.devicePixelRatio || 1));
@@ -297,7 +297,8 @@
         disc(ctx, x, y, active ? 3.6 : 2.38, c);
         disc(ctx, x, y, 1.1, 'white');
       }
-      if (h >= 300) {
+      if (sections && state.overlay) state.overlay(ctx, projection, currentPose);
+      else if (h >= 300) {
         const mm = [100, 50, 20, 10, 5].find((n) => n * scale * 0.001 < Math.min(83, w * 0.2)) || 5;
         const x = (w - mm * scale * 0.001) * 0.5,
           b = w - x,
@@ -339,13 +340,24 @@
     function draw(moving = false) {
       if (disposed || !state || !model.clientWidth || !model.clientHeight) return;
       const { ledger, base, t, mode, labels } = state;
-      const view = camera(position, model.clientWidth, model.clientHeight, mode, labels);
+      const view = camera(position, model.clientWidth, model.clientHeight, mode, labels, state.target);
       const data = snapshot(ledger, base, t, state);
+      if (sections && mode === 3) {
+        // The replay supplies an instantaneous inventory. Leave both
+        // minute ledgers untouched. Keep a fixed camera as the shell shrinks.
+        data.pose = P.pose(state.volume, true);
+        if (state.section) {
+          data.pose.section = true;
+          data.levels.fill(0);
+          data.levels[6] = 1;
+          data.plane = [0, 0, -1, data.pose.center[2] / 1000 + 1e-6];
+        }
+      }
       projection = renderer.draw(view, data, moving);
       if (!projection) return;
-      arcs = pathways(projection, data.pose, state);
+      arcs = state.tracers ? pathways(projection, data.pose, state) : [];
       pins = leaders(surface, projection, data.pose, state);
-      paint();
+      paint(data.pose);
       animate();
     }
     function queue(final) {
