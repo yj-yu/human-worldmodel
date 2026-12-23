@@ -8,6 +8,7 @@ import pytest
 
 from tools.evidence import destination_study as old
 from tools.evidence import prior_duration as models
+from tools.evidence import prior_duration_browser as export
 from tools.evidence import prior_duration_study as study
 from tools.evidence import time_use_browser as browser
 from tools.evidence import time_use_data as data
@@ -131,6 +132,7 @@ def test_frozen_holdouts_and_release_decision():
         models.FILE.with_name("prior_duration_results.json").read_text()
     )
     fit = json.loads(models.FILE.read_text())
+    assert export.FILE.read_text() == export.render()
     assert hashlib.sha256(models.FILE.read_bytes()).hexdigest() == report["fit_sha256"]
     assert [r["year"] for r in fit["train"]] == list(data.TRAIN)
     assert [r["year"] for r in report["test"]] == [2016, 2017, 2025]

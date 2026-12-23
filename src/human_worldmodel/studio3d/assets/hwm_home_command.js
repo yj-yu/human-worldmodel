@@ -204,7 +204,7 @@
     // Require an explicit day type. The clock itself never implies
     // permission to mix a population forecast into the game score.
     const recall =
-      /^(?:직전\s*활동(?:을)?\s*(?:기억하고|기억해서|반영해서)|(?:remember|use) (?:the )?(?:last|previous) activity(?: and)?)\s+/u;
+      /^(?:직전\s*활동(?:의)?\s*(?:(길이|시간)(?:까지|도|를|을)?|을)?\s*(?:기억하고|기억해서|반영해서)|(?:remember|use) (?:the )?(?:last|previous) activity(?: (duration|length))?(?: and)?)\s+/u;
     const first = recall.exec(text);
     if (first) text = text.slice(first[0].length);
     const hint =
@@ -218,6 +218,8 @@
       if (!hint || (first && after)) fail('homeAutoSyntax');
       if (after) text = text.slice(after[0].length);
       mode.history = true;
+      const match = first || after;
+      if (match[1] || match[2]) mode.duration = true;
     }
     const ko =
       /^(?:(?:집에서|혼자|이제부터)\s*)?(?:스스로|알아서|자율\s*생활|자유\s*생활)\s*(?:일상\s*)?(?:(?:생활|지내|살아)(?:하기|하자|해|기|자|봐|해봐)?\s*(?:줘|봐|보자)?|모드)?$/u;

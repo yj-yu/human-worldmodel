@@ -1133,6 +1133,7 @@
       const form = $('living');
       if (!form) return;
       $('weight').hidden = $('goal-mode').value === 'off';
+      $('duration-toggle').hidden = !$('goal-history').checked;
       $('influence').textContent = $('goal-preference').value + '%';
       proposedGame = null;
       $('error').hidden = true;
@@ -1457,6 +1458,7 @@
         if (!b || b.disabled) return;
         const k = b.dataset.hm;
         try {
+          if (k === 'spell') return cards.changeHistory(b, l);
           if (k === 'section' || k.startsWith('section-')) return scene.section(k);
           if (k === 'inside' || k.startsWith('inside-')) {
             scene.hideSection();

@@ -11602,6 +11602,50 @@ def test_home_previous_activity_what_if_leaves_the_recorded_choice_alone(staged_
     assert not errors and not requests
 
 
+def test_home_compares_previous_lengths_without_editing_activity_or_forecast(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", requests.append)
+    page.fill("#hm-input", "물 120mL 마시고 책상에서 45분 일하고 물 120mL 마시기")
+    page.press("#hm-input", "Enter")
+    page.click("[data-hm=run]")
+    page.wait_for_selector('#hm-root[data-minute="47"][data-busy=false]', timeout=65000)
+    page.fill("#hm-input", "직전 활동 길이까지 기억하고 평일처럼 30분 알아서 생활해")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-pick [data-job]")
+    assert page.is_checked("#hm-goal-history") and page.is_checked("#hm-goal-duration")
+    pick = page.inner_text("#hm-pick .hm-living-choice")
+    panel = page.locator("#hm-pick .hm-return")
+    panel.locator("summary").click()
+    bars = panel.locator(".hm-spell button")
+    assert bars.count() == 6 and panel.get_attribute("data-minutes") == "45"
+    assert panel.locator("[data-history=observed]").is_visible()
+    assert "28.1%" in bars.nth(3).inner_text()
+    assert "39.1%" in bars.last.inner_text()
+    bars.last.click()
+    assert panel.locator("[data-history=example]").is_visible()
+    panel.locator(".hm-prior").select_option("leisure")
+    assert bars.last.get_attribute("aria-pressed") == "true"
+    assert "39.1%" not in bars.last.inner_text()
+    assert page.inner_text("#hm-pick .hm-living-choice") == pick
+    assert page.get_attribute("#hm-root", "data-minute") == "47"
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.uncheck("#hm-goal-duration")
+    assert not bars.count()
+    page.check("#hm-goal-duration")
+    assert panel.locator("[data-history=observed]").is_visible()
+    assert not errors and not requests
+
+
 def test_home_route_waits_for_the_body_and_exports_only_observed_minutes(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

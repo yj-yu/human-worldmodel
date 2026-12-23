@@ -33,7 +33,8 @@
     const tidy = options.tidy === undefined ? true : options.tidy;
     if (typeof tidy !== 'boolean') throw new RangeError('homeGoal');
     const history = options.history === undefined ? false : options.history;
-    if (typeof history !== 'boolean') throw new RangeError('homeGoal');
+    const duration = options.duration === undefined ? false : options.duration;
+    if (typeof history !== 'boolean' || typeof duration !== 'boolean') throw new RangeError('homeGoal');
     const mode = options.mode === undefined ? 'off' : options.mode;
     const preference = options.preference === undefined ? 60 : options.preference;
     if (
@@ -50,6 +51,7 @@
       tidy,
       mode,
       history: mode !== 'off' && history,
+      ...(mode !== 'off' && history && duration ? { duration: true } : {}),
       preference,
       start: day.at,
       end: day.at + goal.minutes,
@@ -188,7 +190,8 @@
     if (day.at >= plan.end) return null;
     const now = state(day, plan);
     const horizon = Math.min(1440, day.at + 30);
-    const pattern = plan.mode === 'off' ? null : S.HomeRhythm.forecast(day, plan.mode, day.at, plan.history);
+    const pattern =
+      plan.mode === 'off' ? null : S.HomeRhythm.forecast(day, plan.mode, day.at, plan.history, plan.duration);
     const useDiary = pattern && plan.preference > 0;
     // All options start at one location. Serving sizes, workloads and
     // window settings do not change the route to the same destination.
@@ -244,7 +247,7 @@
     // to the 15-minute population distribution. Other gets no bonus.
     // A two-minute drink gets at most 2/15 of the food preference.
     const neutral = Object.values(cost).reduce((a, b) => a + b, 0);
-    let noHistoryScore;
+    let noHistoryScore, noDurationScore;
     if (pattern && plan.preference) {
       const R = S.HomeRhythm;
       const label = R.category(job.id, kind);
@@ -253,9 +256,20 @@
       const term = (values) => (plan.preference / 100) * (1 - (values[j] * span) / 15);
       cost.rhythm = term(pattern.probabilities);
       if (pattern.previous) noHistoryScore = neutral + term(pattern.baseline);
+      if (pattern.previousMinutes) noDurationScore = neutral + term(pattern.historyProbabilities);
     }
     const score = neutral + (cost.rhythm || 0);
-    return { job, end, metres, after, cost, score, neutral, noHistoryScore: noHistoryScore ?? score };
+    return {
+      job,
+      end,
+      metres,
+      after,
+      cost,
+      score,
+      neutral,
+      noHistoryScore: noHistoryScore ?? score,
+      ...(plan.duration ? { noDurationScore: noDurationScore ?? score } : {}),
+    };
   }
   function rank(day, position, plan, previous) {
     const group = menu(day, position, plan, previous);
@@ -273,6 +287,8 @@
       .reduce((a, b) => (!a || a.neutral > b.neutral ? b : a), null);
     // Resolve equal costs in the original invitation order for both fits.
     const noHistory = rows.reduce((a, b) => (!a || a.noHistoryScore > b.noHistoryScore ? b : a), null);
+    const noDuration =
+      plan.duration && rows.reduce((a, b) => (a.noDurationScore > b.noDurationScore ? b : a));
     rows.sort((a, b) => a.score - b.score);
     const best = rows[0];
     const base = rows.find((r) => r.job.id === 'wait');
@@ -291,6 +307,7 @@
       pattern,
       mode: plan.mode,
       history: plan.history,
+      ...(plan.duration ? { duration: true, noDuration } : {}),
       preference: plan.preference,
       unaided,
       noHistory,

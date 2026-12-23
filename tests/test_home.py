@@ -1968,6 +1968,7 @@ LIVING = (
     + """
     require('./hwm_home_tray');
     require('./hwm_time_use_data');
+    require('./hwm_prior_duration_data');
     require('./hwm_home_rhythm');
     require('./hwm_home_living');
     require('./hwm_world_view');
@@ -2123,6 +2124,88 @@ def test_home_history_requires_a_completed_previous_episode_in_the_same_diary():
     assert.equal(historyAt({...c,start:211}).elapsed,null);
     assert.equal(historyAt({...c,start:1430}).previous,'work');
     assert.equal(historyAt({...c,start:207}),null);
+    """
+    )
+
+
+def test_home_return_length_observes_prior_boundaries_and_holds_switch_risk_fixed():
+    run(
+        LIVING
+        + """
+    const R=HWMStudio.HomeRhythm;
+    const a=place(H.initial({start:705}),'sofa',{kind:'rest',duration:15});
+    const b=place(a,'desk',{kind:'rest',duration:15});
+    const c=place(b,'desk',{kind:'rest',duration:30});
+    const d=place(c,'sink',{kind:'water',amount:100,duration:1});
+    const e=place(d,'bike',{kind:'ergometer',amount:50,duration:5});
+    const f=(day,t)=>R.forecast(day,'weekday',t,true,true);
+    assert.deepEqual(f(c),R.forecast(c,'weekday',c.at,true));
+    const p=f(d);
+    assert.deepEqual(f(e,61),p);
+    assert.equal(p.previous,'work');
+    assert.equal(p.previousMinutes,45);
+    assert.equal(f(e).previousMinutes,1);
+    assert.deepEqual(f({...d,start:225}),R.forecast({...d,start:225},'weekday',61,true));
+    assert.equal(f({...d,start:226}).previousMinutes,45);
+    assert.equal(f({...d,start:221}).previousMinutes,undefined);
+    const ref=R.forecast(d,'weekday',61,true);
+    assert.deepEqual(p.history,ref.conditional);
+    assert.deepEqual(p.historyProbabilities,ref.probabilities);
+    const j=R.names.indexOf('work'),i=R.names.indexOf('eat');
+    const risk=x=>R.predict(766,false,'eat',1,'work',x);
+    assert.equal(p.conditional[j],risk(30).conditional[j]);
+    assert.equal(p.conditional[j],risk(59).conditional[j]);
+    assert.notEqual(p.conditional[j],risk(60).conditional[j]);
+    for(const n of [0,1.5,-1,1440,NaN,'4']) assert.throws(()=>risk(n),/length/);
+    for(const n of [1,5,15,30,60,120,400]){
+      const q=risk(n);
+      assert.equal(q.probabilities[i],ref.probabilities[i]);
+      assert.equal(q.switchProbability,ref.switchProbability);
+      assert.equal(q.calibrated,p.calibrated);
+      assert(Math.abs(q.conditional[2]/q.conditional[4]-ref.conditional[2]/ref.conditional[4])<1e-10);
+      assert(Math.abs(q.probabilities.reduce((a,b)=>a+b)-1)<1e-10);
+    }
+    """
+    )
+
+
+def test_duration_is_opt_in_and_csv_preserves_original_history_comparison():
+    run(
+        LIVING
+        + """
+    (async()=>{
+      const d=H.initial();
+      const opts={history:true,duration:true,mode:'weekday',minutes:30};
+      for(const text of ['직전 활동 길이까지 기억하고 평일처럼 30분 알아서 생활해',
+                         'weekday use previous activity duration autoplay for 30 minutes'])
+        assert.deepEqual((await read(text)).living,opts);
+      assert.throws(()=>L.start(d,{...opts,duration:1}),/homeGoal/);
+      assert.equal(L.start(d,{...opts,mode:'off'}).duration,undefined);
+      assert.equal(L.start(d,{...opts,history:false}).duration,undefined);
+      assert.deepEqual(runGame(d,{...opts,preference:0}).day,runGame(d,{minutes:30}).day);
+      const game=runGame(d,opts);
+      const [head,...rows]=(await V.csv(game).text()).trimEnd().split(String.fromCharCode(10)).map(s=>s.split(','));
+      assert(rows.every(r=>r.length===head.length));
+      const choices=rows.filter(r=>r[head.indexOf('chosen')]==='1');
+      assert.equal(choices.length,game.steps.length);
+      assert.equal(rows.filter(r=>r[head.indexOf('top_without_duration')]==='1').length,choices.length);
+      assert(choices.some(r=>r[head.indexOf('duration_used')]==='1'));
+      for(const [i,row] of choices.entries()){
+        const get=k=>row[head.indexOf(k)], s=game.steps[i], p=s.pattern;
+        assert.equal(get('previous_minutes'),String(p.previousMinutes??''));
+        assert.equal(get('top_without_duration'),String(Number(s.best===s.noDuration)));
+        if(!p.previousMinutes){
+          assert.equal(get('duration_given_change_eat'),'');
+          assert.equal(s.best,s.noDuration);
+        } else {
+          assert.equal(get('calibrated_return_given_change'),p.calibrated.toFixed(8));
+          for(const [j,k] of HWMStudio.HomeRhythm.names.entries()){
+            assert.equal(get('duration_given_change_'+k),p.conditional[j].toFixed(8));
+            assert.equal(get('history_given_change_'+k),p.history[j].toFixed(8));
+          }
+        }
+      }
+    })().catch(e=>{console.error(e);process.exitCode=1});
     """
     )
 

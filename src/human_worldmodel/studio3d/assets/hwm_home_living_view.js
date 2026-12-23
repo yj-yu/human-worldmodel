@@ -85,6 +85,10 @@
       <label for="hm-goal-preference">${t('일지 반영 강도', 'Diary influence')}<output id="hm-influence" for="hm-goal-preference"></output></label>
       <input type="range" id="hm-goal-preference" min="0" max="100" value="${plan.preference}">
       <label class="hm-manual"><input type="checkbox" id="hm-goal-history" ${plan.history ? 'checked' : ''}>${t('직전 활동 기억하기', 'Remember previous activity')}</label>
+      <div id="hm-duration-toggle" hidden>
+      <label class="hm-manual"><input type="checkbox" id="hm-goal-duration" ${plan.duration ? 'checked' : ''}>${t('직전 활동 길이도 반영', 'Include previous duration')}</label>
+      <p>${t('활동이 두 번 바뀐 뒤부터 적용합니다. 효과는 작고, 1~4분 활동에서는 오차가 커졌습니다.', 'Starts after two changes. Gains were small and errors rose for 1–4 minute activities.')}</p>
+      </div>
       </div>
       <details id="hm-goals"><summary>${t('게임 목표 조절', 'Adjust game targets')}</summary>
         <p>${t('활동과 탄수화물은 시작 전 2시간부터 누적합니다. 0으로 두면 자전거나 간식을 고르지 않습니다. 수분은 하루 시작 대비 변화량이며 목표에서 ±45 mL까지 허용합니다.', 'Energy and carbs count from two hours before the run. Set either to zero to skip cycling or snacks. Net fluid is relative to day start with ±45 mL tolerance.')}</p>
@@ -110,6 +114,7 @@
       tidy: $('goal-tidy').checked,
       mode: $('goal-mode').value,
       history: $('goal-history').checked,
+      duration: $('goal-history').checked && $('goal-duration').checked,
       preference: $('goal-preference').valueAsNumber,
       ...Object.fromEntries(Object.keys(L.fields).map((k) => [k, $('goal-' + k).valueAsNumber])),
     };
@@ -146,32 +151,79 @@
   }
   const pct = (n) => (100 * n).toFixed(1) + '%';
   // A counterfactual query never enters the decision, log or CSV.
-  function returnChart({ wall, mode, current, elapsed, previous }, prior, t) {
+  function lengthPlot(context, prior, selected, t) {
+    const { wall, mode, current, elapsed, minutes } = context;
+    const R = S.HomeRhythm,
+      j = R.names.indexOf(prior);
+    const labels = ['1–4', '5–14', '15–29', '30–59', '60–119', '120+'];
+    const max = ((Number(wall) + 1200) % 1440) - Number(elapsed) - 1;
+    const bars = [1, ...S.PriorDuration.cuts].map((lo, i) => {
+      const hi = (S.PriorDuration.cuts[i] ?? 1440) - 1;
+      const chosen = Number(selected) >= lo && Number(selected) <= hi;
+      const recorded = Number(minutes) >= lo && Number(minutes) <= hi;
+      const length = recorded ? Number(minutes) : lo;
+      if (lo > max) return { label: labels[i], chosen: false };
+      const p = R.predict(Number(wall), mode === 'weekend', current, Number(elapsed), prior, length);
+      return { label: labels[i], value: p.probabilities[j], chosen, length };
+    });
+    const peak = Math.max(0.001, ...bars.map((x) => x.value || 0));
+    return `<div class="hm-spell" role="group" aria-label="${t('직전 활동 시간에 따른 복귀 확률', 'Return probability by previous spell length')}">
+      <p>${t('얼마나 오래 했을까? · 분', 'Time spent on that activity · min')}</p>
+      <div>${bars
+        .map(
+          (
+            x,
+          ) => `<button type="button" data-hm="spell" data-spell="${x.length || ''}" ${x.length ? '' : 'disabled'} aria-pressed="${x.chosen}" aria-label="${x.label}${t('분', ' min')} · ${x.length ? pct(x.value) : t('일지 시작 전', 'Before diary start')}">
+        <span>${x.length ? pct(x.value) : '–'}</span><i aria-hidden="true" style="--level:${((x.value || 0) * 100) / peak}%"></i><span>${x.label}</span>
+      </button>`,
+        )
+        .join('')}</div>
+      <small>${t('15분 뒤 복귀 확률 · 눌러서 비교', 'Return in 15 min · choose a range')}</small>
+    </div>`;
+  }
+  function returnChart(context, prior, t, selected = null) {
+    const { wall, mode, current, elapsed, previous, minutes } = context;
     const label = activityLabels(t),
       R = S.HomeRhythm;
-    const v = R.predict(Number(wall), mode === 'weekend', current, Number(elapsed), prior);
+    const v = R.predict(Number(wall), mode === 'weekend', current, Number(elapsed), prior, selected);
     const { control, conditional, switchProbability: q } = v;
     const i = R.names.indexOf(prior);
-    const actual = previous === prior;
+    const actual = previous === prior && (!selected || Number(minutes) === selected);
+    const left = selected ? v.history : control;
+    const diff = 100 * q * (conditional[i] - (v.calibrated ?? 0));
     return `<div class="hm-return-stats" data-history="${actual ? 'observed' : 'example'}">
-      <p>${actual ? t('기록에 있는 직전 활동', 'Recorded previous activity') : t('가정한 상황 · 선택과 기록에 영향 없음', 'What if · no effect on choices or history')}</p>
+      <p>${actual ? t('기록에 있는 직전 활동', 'Recorded previous activity') + (selected ? ' · ' + minutes + t('분', ' min') : '') : t('가정한 상황 · 선택과 기록에 영향 없음', 'What if · no effect on choices or history')}</p>
       <div><b>${pct(q)}</b> ${t('15분 뒤 활동이 달라질 확률', 'Chance of a different activity in 15 min')}</div>
       <div><b>${pct(q * conditional[i])}</b> ${t('복귀 확률 · ', 'Overall return · ')}${label[prior]}</div>
+      ${selected ? `<p class="hm-spell-diff">${t('길이 없이 보정하면 ', 'Calibrated without length ')}${pct(q * v.calibrated)} · ${diff > 0 ? '+' : ''}${diff.toFixed(2)}${t('%p 차이', ' pp difference')}</p>` : ''}
       <p>${t('활동이 바뀐 경우만 100%로 보면', 'Among changes only, rescaled to 100%')}</p>
-      <table class="hm-effects"><thead><tr><th>${t('활동', 'Activity')}</th><th>${t('경과만', 'Elapsed')}</th><th>${t('직전 포함', 'History')}</th></tr></thead>
+      <table class="hm-effects"><thead><tr><th>${t('활동', 'Activity')}</th><th>${selected ? t('직전 포함', 'History') : t('경과만', 'Elapsed')}</th><th>${selected ? t('길이 포함', 'Duration') : t('직전 포함', 'History')}</th></tr></thead>
       <tbody>${R.names
         .map((k, j) =>
           k === current
             ? ''
             : `<tr data-next="${k}" class="${i === j ? 'hm-reason' : ''}"><th scope="row">${label[k]}</th>
-      <td style="--odds:${100 * control[j]}%">${pct(control[j])}</td><td style="--odds:${100 * conditional[j]}%">${pct(conditional[j])}</td></tr>`,
+      <td style="--odds:${100 * left[j]}%">${pct(left[j])}</td><td style="--odds:${100 * conditional[j]}%">${pct(conditional[j])}</td></tr>`,
         )
         .join('')}</tbody></table>
     </div>`;
   }
   function changeHistory(select, l) {
     const box = select.closest('.hm-return');
-    box.querySelector('.hm-return-result').innerHTML = returnChart(box.dataset, select.value, l.t);
+    const prior = box.querySelector('.hm-prior').value;
+    const plot = box.querySelector('.hm-spell');
+    let selected = null;
+    if (plot) {
+      const button = select.matches('[data-spell]');
+      selected = Number(
+        button ? select.dataset.spell : plot.querySelector('[aria-pressed=true]').dataset.spell,
+      );
+      if (button) {
+        for (const choice of plot.querySelectorAll('[data-spell]'))
+          choice.setAttribute('aria-pressed', String(choice === select));
+      } else plot.outerHTML = lengthPlot(box.dataset, prior, selected, l.t);
+    }
+    box.querySelector('.hm-return-result').innerHTML = returnChart(box.dataset, prior, l.t, selected);
   }
   function historyPanel(c, l) {
     if (!c.history) return '';
@@ -180,13 +232,16 @@
       f = c.pattern;
     const ok = f.current && f.elapsed !== null;
     const { current, elapsed, wall } = ok ? f : { current: 'eat', elapsed: 15, wall: 735 };
-    const { previous } = f;
+    const { previous, previousMinutes: minutes } = f;
+    const max = ((wall + 1200) % 1440) - elapsed - 1;
+    const selected = c.duration && S.PriorDuration && max >= 1 ? minutes || Math.min(15, max) : null;
+    const context = { current, elapsed, wall, mode: c.mode, previous, minutes };
     const start = previous || (current === 'work' ? 'leisure' : 'work');
     const summary = previous
       ? `${t('직전', 'Previous')} · ${label[previous]}  →  ${label[current]}`
       : t('직전 활동을 가정해 보기', 'Try a previous activity');
     return `${previous ? '' : `<p>${t('서로 다른 두 활동이 기록되면 직전 활동을 반영합니다.', 'History starts after two distinct activities are recorded.')}</p>`}
-    <details class="hm-return" data-wall="${wall}" data-current="${current}" data-mode="${c.mode}" data-elapsed="${elapsed}" data-previous="${previous || ''}">
+    <details class="hm-return" data-wall="${wall}" data-current="${current}" data-mode="${c.mode}" data-elapsed="${elapsed}" data-previous="${previous || ''}" data-minutes="${minutes || ''}">
       <summary>${summary}</summary>
       <p>${ok ? t('현재', 'Now') : t('예시', 'Example')} · ${S.WorldView.clock(wall)} · ${label[current]} ${elapsed}${t('분 경과', ' min elapsed')}</p>
       <label>${t('직전 활동', 'Previous activity')}<select class="hm-prior">${S.HomeRhythm.names
@@ -196,8 +251,10 @@
             `<option value="${k}" ${k === start ? 'selected' : ''}>${label[k]}${k === previous ? t(' · 기록', ' · recorded') : ''}</option>`,
         )
         .join('')}</select></label>
-      <div class="hm-return-result" aria-live="polite">${returnChart({ current, elapsed, wall, mode: c.mode, previous }, start, t)}</div>
-      <p>${t('두 열 모두 시각·현재 활동·경과 시간을 씁니다. 오른쪽은 직전 활동까지 반영합니다.', 'Both columns use the time, current activity and duration. History also includes the previous activity.')}</p>
+      ${c.duration && !minutes ? `<p>${t('직전 활동의 시작과 끝이 모두 기록되기 전입니다. 아래 길이 비교는 선택에 쓰이지 않습니다.', 'Both boundaries are needed. Length examples here do not affect the choice.')}</p>` : ''}
+      ${selected ? lengthPlot(context, start, selected, t) : ''}
+      <div class="hm-return-result" aria-live="polite">${returnChart(context, start, t, selected)}</div>
+      <p>${selected ? t('왼쪽은 직전 활동을, 오른쪽은 길이까지 반영합니다. 같은 분류로 돌아가도 하던 일을 이어갔는지는 알 수 없습니다.', 'History uses the previous category. Duration adds its length. A match may be a different task in that category.') : t('두 열 모두 시각·현재 활동·경과 시간을 씁니다. 오른쪽은 직전 활동까지 반영합니다.', 'Both columns use the time, current activity and duration. History also includes the previous activity.')}</p>
     </details>`;
   }
   function diary(c, day, l) {
@@ -225,6 +282,7 @@
        <p>${c.history ? t('2018~19년 일지에서 활동이 바뀔 때 다음 활동을 1순위로 맞힌 비율은 경과 모델 47.6%, 직전 포함 48.6%입니다.', 'Among changes in 2018–19, the top destination matched 47.6% with Elapsed and 48.6% with History.') : t('2025년에 실제로 활동이 바뀐 시점에서 일곱 분류 중 1순위가 맞은 비율은 1.3%였습니다.', 'The top of all seven classes matched 1.3% of actual changes in 2025.')}
        ${t('각 활동의 확률과 시간에 비례해 점수를 조정합니다. 기타에는 가점이 없습니다.', 'Game bonuses scale with probability and duration up to 15 min. Other gets no bonus.')}</p>
      </details>
+     ${c.pattern.previousMinutes ? `<p class="hm-recall-pick">${t('직전 활동', 'Previous')} · ${label[c.pattern.previous]} ${c.pattern.previousMinutes}${t('분', ' min')} · ${c.best === c.noDuration ? t('길이 없이도 같은 선택', 'Same choice without length') : t('길이를 빼면 ', 'Without length, ') + name(c.noDuration.job, l)}</p>` : ''}
      ${historyPanel(c, l)}
      ${c.pattern.previous ? `<p class="hm-recall-pick">${c.best === c.noHistory ? t('직전 활동을 빼도 같은 선택', 'Same choice with memory off') : t('기억을 끄면 ', 'Memory off would choose ') + name(c.noHistory.job, l)}</p>` : ''}
      <p class="hm-unaided">${t('강도', 'Influence')} ${c.preference}% · ${c.unaided === c.best ? t('목표만 쓸 때와 같은 선택', 'Same choice as targets alone') : t('목표만 쓰면 ', 'Targets alone would choose ') + name(c.unaided.job, l)}</p>
@@ -270,6 +328,7 @@
         ${readings(steps[0].now, plan.goal, now, [t('시작', 'Start'), t('목표', 'Goal'), t('결과', 'End')], null, l, true)}
       </div>
       <h4>${t('어떻게 골랐을까?', 'How were the choices made?')}</h4>
+      ${plan.duration ? `<p class="hm-change-total">${t('길이 적용', 'Length used')} · ${steps.filter((s) => s.pattern?.previousMinutes).length} / ${steps.length} · ${t('선택 변경', 'Changed pick')} ${steps.filter((s) => s.best !== s.noDuration).length}</p>` : ''}
       ${plan.history ? `<p class="hm-change-total">${t('직전 활동으로 달라진 선택', 'Choices affected by history')} · ${steps.filter((s) => s.best !== s.noHistory).length} / ${steps.length}</p>` : ''}
       <p>${t('각 시점의 예측은 첫 행동 뒤에 쉬는 경우입니다. 그다음 선택에 따라 결과가 달라집니다.', 'Each forecast assumes rest after that choice. Later decisions change the outcome.')}</p>
       ${plan.search === 'shortlist' ? `<p class="hm-change-total">${t('후보를 좁힌 선택', 'Decisions with a short list')} · ${steps.filter((s) => !s.search.reason).length} / ${steps.length}</p>` : ''}
@@ -347,6 +406,15 @@
         ...diaryNames.map((k) => 'elapsed_given_change_' + k),
         ...diaryNames.map((k) => 'history_given_change_' + k),
       );
+    if (session.plan.duration)
+      activityFields.push(
+        'previous_minutes',
+        'duration_used',
+        'score_without_duration',
+        'top_without_duration',
+        'calibrated_return_given_change',
+        ...diaryNames.map((k) => 'duration_given_change_' + k),
+      );
     const data = [
       fields.concat(
         ...['goal', 'now', 'predicted', 'simulated_end'].map((prefix) => tags.map((k) => prefix + '_' + k)),
@@ -416,8 +484,20 @@
                 step.pattern?.switchProbability?.toFixed(8) ?? '',
                 row.noHistoryScore.toFixed(6),
                 Number(row === step.noHistory),
-                ...['baseline', 'control', 'conditional'].flatMap((key) =>
+                ...['baseline', 'control', step.pattern?.history ? 'history' : 'conditional'].flatMap((key) =>
                   diaryNames.map((_, j) => step.pattern?.[key]?.[j].toFixed(8) ?? ''),
+                ),
+              ]
+            : []),
+          ...(session.plan.duration
+            ? [
+                step.pattern?.previousMinutes ?? '',
+                Number(!!step.pattern?.previousMinutes),
+                row.noDurationScore.toFixed(6),
+                Number(row === step.noDuration),
+                step.pattern?.calibrated?.toFixed(8) ?? '',
+                ...diaryNames.map((_, j) =>
+                  step.pattern?.previousMinutes ? step.pattern.conditional[j].toFixed(8) : '',
                 ),
               ]
             : []),

@@ -74,3 +74,7 @@ python -m pytest -q tests/test_prior_duration.py tests/test_destination.py tests
 ```
 
 The Python reference uses full precision. Compare floating-point results with numerical tolerance across platforms. Only fitted coefficients and aggregate results are distributed here.
+
+## Offline model
+
+`python tools/evidence/prior_duration_browser.py --check "$data_dir"` compares all 239,400 combinations of class, clock, known elapsed bucket, distinct previous class and previous length band against the full-precision fit. The maximum absolute probability errors were 0.00006143 for the alternatives, 0.00003471 for the seven-category forecast and 0.00006128 for the calibrated return probability. Use `--write` to regenerate the two sets of return coefficients. The default [apartment](https://yj-yu.github.io/human-worldmodel/#world/home) setting leaves the diary off. After three distinct visits, try `weekday remember previous activity duration autoplay for 30 minutes`. Expand the previous activity and switch the duration bars. These comparisons do not modify the player's record or chosen action.
