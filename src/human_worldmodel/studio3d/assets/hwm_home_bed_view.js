@@ -20,8 +20,10 @@
   const cues = ['lower', 'slip', 'lie', 'cover', 'rest', 'sit', 'rise'];
   const signals = ['hr', 'stroke', 'o2Pulse'];
   function credit(t) {
-    return t('손목 맥박 자료 사용', 'Contains information from') +
-      ' Walch · Motion and heart rate from a wrist-worn wearable and labeled sleep from polysomnography · PhysioNet 1.0.0 · doi.org/10.13026/hmhs-py35 · ODC-By 1.0 · opendatacommons.org/licenses/by/1-0/';
+    return (
+      t('손목 맥박 자료 사용', 'Contains information from') +
+      ' Walch · Motion and heart rate from a wrist-worn wearable and labeled sleep from polysomnography · PhysioNet 1.0.0 · doi.org/10.13026/hmhs-py35 · ODC-By 1.0 · opendatacommons.org/licenses/by/1-0/'
+    );
   }
   function notes(t) {
     return t(
@@ -68,6 +70,8 @@
          '다시 보기의 조절은 저장되지 않습니다. 실제 일정은 시계 → 수면 맥박 실험에서 하루 전체에 적용합니다. 개인 예측이 아닙니다.',
          'Replay changes are temporary. Use Time → Sleep pulse experiment to recalculate your day. This is not a personal forecast.',
        )}</p>
+       ${S.WorldView?.research?.(t, 'nocturnal') || ''}
+       ${S.WorldView?.research?.(t, 'turn') || ''}
        <p>${credit(t)}</p>
       </div>
     </section>`;

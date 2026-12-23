@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>기준 맥박이 1 bpm 다르면 · A 1 bpm reference error</title>
+<style>
+:root{--ink:#162f3b;--teal:#00665f;--rust:#a44320;--gray:#475f68;--rule:#c2d1d3;--wash:#eef6f4;
+  color:var(--ink);background:#e7edec;font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+article[lang=ko]{word-break:keep-all}
+article[lang=en] h1,article[lang=en] h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.028em}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,a:hover{color:var(--rust)}
+body>input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+#kr:checked~main [lang=en],#en:checked~main [lang=ko]{display:none}
+nav,main{width:min(100%,900px);margin:0 auto}
+nav{display:flex;gap:4px;align-items:center;padding:16px 0;font-size:14px}
+nav a{font-weight:bold;margin-right:auto}
+nav label{cursor:pointer;padding:7px 15px;border:1px solid var(--teal);border-radius:26px;color:var(--teal)}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{color:#fff;background:var(--teal)}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en]{outline:3px solid var(--rust);outline-offset:3px}
+section{background:white;padding:50px 8%;margin:0 auto 18px;box-shadow:0 3px 16px #12273408}
+header,footer{font-size:.76em;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;font-weight:bold;color:var(--gray)}
+header{padding-bottom:12px;border-bottom:2px solid var(--teal);margin-bottom:2.3em}
+header b{color:var(--teal);letter-spacing:.05em;text-transform:uppercase}
+header span{text-align:right}
+footer{margin-top:2.3em;border-top:1px solid var(--rule);padding-top:13px}
+footer a{text-decoration:none}
+h1,h2,h3{line-height:1.22;margin:.3em 0 .6em;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:2.53em}
+h2{font-size:1.94em}
+h3{font-size:1.06em;color:var(--teal);margin-top:1.3em}
+p{margin:.8em 0}
+.lead{font-size:1.15em;line-height:1.54}
+.eyebrow{font-size:.78em;color:var(--teal);font-weight:bold;letter-spacing:.07em;text-transform:uppercase}
+.summary{padding:1.1em 1.25em;background:var(--wash);border-left:3px solid var(--teal);margin:1.25em 0}
+.summary p{margin:.28em 0}
+.summary strong{font-size:1.32em;color:var(--teal)}
+small,figcaption,caption,.small{font-size:.83em;color:var(--gray);line-height:1.5}
+figure{margin:1.6em 0}
+figcaption{margin-top:.6em}
+.timeline{display:flex;gap:4px;margin:.45em 0}
+.timeline span{padding:1.1em .6em;flex:1;text-align:center;font-weight:700;
+  background:var(--wash);border-top:4px solid var(--teal)}
+.timeline span+span{background:#f5efe9;border-color:var(--rust)}
+.timeline span:last-child{background:#f4f7f9;border-color:var(--ink);border-top-style:dashed}
+.timeline small{display:block;font-weight:normal;font-size:.77em}
+table{width:100%;border-collapse:collapse;font-size:.86em;margin:1.1em 0;border-top:1.5px solid var(--teal)}
+th,td{text-align:right;padding:.52em .45em;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+caption{text-align:left;font-weight:bold;margin-bottom:.4em}
+thead th{color:var(--teal)}
+tbody th{font-weight:500}
+td{white-space:nowrap}
+tbody tr:hover td,tbody tr:hover th{background:var(--wash)}
+.good{color:var(--teal)}.bad{color:var(--rust)}
+
+ol{padding-left:1.45em;margin:.65em 0}
+li{padding-left:.3em;margin-bottom:.55em}
+li::marker{color:var(--teal);font-weight:bold}
+code{font-size:.94em;color:var(--ink)}
+.meta{font-size:.78em;color:var(--gray)}
+@media screen and (max-width:940px){nav{padding:15px 5%}}
+@media screen and (max-width:640px){
+ :root{font-size:16px}
+ h1{font-size:2.02em} h2{font-size:1.67em}
+ section{padding:32px 5%}
+ .lead{font-size:1.06em}
+ header,footer{font-size:.71em}
+ .timeline{gap:2px;font-size:.88em}
+ .timeline span{padding:.8em 3px}
+ .timeline small{font-size:.78em}
+ table,tbody,caption,tbody th{display:block;width:100%}
+ table{font-size:.9em}
+ caption{padding-top:9px}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ thead tr,thead th{max-width:1px;padding:0;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--rule)}
+ tbody th{grid-column:1/-1;font-weight:bold;color:var(--teal)}
+ td,th{padding:.25em .15em;border:none}
+ td{text-align:center;font-size:.94em}
+ td:before{content:attr(data-key);display:block;color:var(--gray);font-size:.79em;margin-bottom:3px}
+ nav label{padding:6px 9px}
+}
+@page{size:A4;margin:0}
+@media print{
+ :root{font-size:10.85pt;background:#fff;line-height:1.5;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{margin:0;box-shadow:none;width:210mm;height:296.9mm;position:relative;
+  break-after:page;padding:16mm 19mm 19mm}
+ section:last-child{break-after:auto}
+ header{margin-bottom:2em}
+ footer{position:absolute;bottom:14mm;left:19mm;right:19mm}
+ a{color:var(--teal)}
+}
+
+.chart{margin:1.2em 0}
+.chart input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+.chart label{display:inline-block;padding:.34em .85em;font-size:.82em;color:var(--teal);border:1px solid var(--teal);margin:0 0 .55em;border-radius:1em;cursor:pointer}
+.chart input:checked+label{background:var(--teal);color:white}
+.chart input:focus-visible+label{outline:3px solid var(--rust);outline-offset:2px}
+.jump{display:flex;flex-wrap:wrap;gap:.5em 1.1em;font-size:.87em;margin:1.5em 0}
+.formula{font-size:.94em;color:var(--ink);padding:.48em .95em;border-left:2px solid var(--rule)}
+.eyebrow{letter-spacing:.045em}
+
+/* Switch plotted conditions without any script or remote dependency. */
+.chart{display:flex;flex-wrap:wrap;gap:0 5px;align-items:center}
+.chart input{left:5%;margin:0}
+.chart .choice,.chart figcaption{width:100%;order:2}
+.chart figcaption{order:3}
+.chart h3{font-size:1em;margin-top:.5em}
+.chart label{border-radius:8px;margin-top:.1em}
+.chart>input:not(:checked)+label+.choice{display:none}
+.chart svg,.plate svg{display:block;width:100%;height:auto;overflow:visible}
+.chart svg text,.plate svg text{font:15px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--gray)}
+.chart svg .a,.plate svg .a{stroke:var(--teal)}
+.chart svg .b,.plate svg .b{stroke:var(--rust);stroke-dasharray:7 4}
+.plate{margin:1em 0 1.1em}
+.legend{display:flex;gap:.3em 1em;flex-wrap:wrap;font-size:.86em;font-weight:600;margin:.2em 0}
+.legend span:before{content:'';display:inline-block;margin:0 6px .23em 0;width:1.7em;border-bottom:.18em solid currentColor}
+.legend .bad:before{border-bottom-style:dashed}
+.legend .neutral:before{border-bottom-style:dotted}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1.1em 0}
+.cards div{background:var(--wash);padding:.8em 1em;border-top:3px solid var(--teal)}
+.cards div+div{background:#f9f1e9;border-color:var(--rust)}
+.cards strong{display:block;font-size:1.5em;margin:.12em 0;letter-spacing:-.03em}
+.cards small{display:block}
+.formula{font-family:Georgia,'Noto Sans CJK KR',serif;background:#f2f6f7;line-height:1.43}
+h3+p{margin-top:-.18em}
+.cites{font-size:.91em}
+.cites li{margin:.45em 0}
+.duo{margin:.8em 0 1.2em}
+.duo .row{display:grid;grid-template-columns:6.5em 1fr 5.15em;align-items:center;gap:8px;margin:.68em 0}
+.duo .row strong{text-align:right;font-size:1.04em}
+.duo .row b{font-size:.9em}
+.duo .strip{background:#f2f4f5;border-radius:5px;display:flex;position:relative;overflow:hidden}
+.duo .strip span{font-size:.86em;padding:.5em 0;color:#fff;background:var(--teal);text-align:center;font-weight:bold}
+.duo .strip span+span{background:var(--rust)}
+.duo .strip i{position:absolute;top:.3em;bottom:.3em;border-radius:5px}
+.duo .strip .zero{background:#45555c;width:1px;top:0;bottom:0}
+.duo .strip i:first-child{background:var(--teal)}
+.duo .row:nth-child(2) i:first-child{background:var(--rust)}
+.duo .row .bounds{height:1.7em}
+.duo .compare{display:grid;grid-template-columns:7.5em 1fr 7.5em}
+.duo .compare strong{font-size:.94em}
+.compact{font-size:.91em}
+@media screen and (max-width:640px){
+ .chart label{font-size:.8em;padding:.46em .73em}
+ td{white-space:normal}
+ tbody tr:has(td:nth-child(5):last-child),tbody tr:has(td:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ table,tbody,tbody tr{max-width:100%}
+ .cards{gap:8px}
+ .cards div{font-size:.9em;padding:.65em}
+ .cards strong{font-size:1.34em}
+ .cards small{font-size:.93em}
+ .duo .row{grid-template-columns:1fr auto;gap:5px}
+ .duo .strip{grid-column:1/-1;grid-row:2}
+ .chart svg text,.plate svg text{font-size:19px}
+}
+@media print{
+ .chart label,.chart input,.jump{display:none}
+ .chart{margin:.85em 0;display:block}
+ .chart>input:not(:checked)+label+.choice.default{display:block}
+ .chart .choice:not(.default){display:none}
+ article[lang=ko]{font-size:11.9pt}
+ article[lang=en]{font-size:11.75pt}
+ h1{font-size:2.35em}
+ h2{font-size:1.83em}
+ header{margin-bottom:1.5em}
+ .summary{margin:1em 0}
+ tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<input id="kr" type="radio" name="language" checked>
+<input id="en" type="radio" name="language">
+<nav><a href="./">Human Worldmodel</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<article lang="ko">
+<section id="ko-start"><header><b>Human Worldmodel　/　19</b><span>연구 초안</span></header>
+<h1>기준 맥박이 1 bpm 다르면</h1>
+<p class="eyebrow">수면 중 맥박 · 손목 센서와 심전도 · 2026년 12월 23일</p>
+<p class="lead">잠든 동안 맥박이 평균적으로 느려진다면, 깨어 있을 때의 맥박에서 일정한 값을 빼도 될까? 손목 센서를 찬 21명에서 얻은 분당 3.48회(bpm) 감소를 다른 두 집단에 적용했다.</p>
+<figure class="chart">
+<input type="radio" name="ko-source" id="ko-source-0" checked><label for="ko-source-0">같은 밤의 각성 평균</label>
+<div class="choice default"><div class="duo"><div class="row compare"><b>손목 유지</b><div class="strip"><span style="width:68.2073%;background:var(--rust);height:1.4em"></span></div><strong>4.092 bpm</strong></div><div class="row compare"><b> −3.48</b><div class="strip"><span style="width:56.9201%;background:var(--teal);height:1.4em"></span></div><strong>3.415 bpm</strong></div><div class="row compare"><b>심전도 유지</b><div class="strip"><span style="width:60.8749%;background:var(--rust);height:1.4em"></span></div><strong>3.652 bpm</strong></div><div class="row compare"><b> −3.48</b><div class="strip"><span style="width:38.3387%;background:var(--teal);height:1.4em"></span></div><strong>2.300 bpm</strong></div></div></div>
+<input type="radio" name="ko-source" id="ko-source-1"><label for="ko-source-1">처음 5분</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>손목 유지</b><div class="strip"><span style="width:65.6621%;background:var(--rust);height:1.4em"></span></div><strong>3.940 bpm</strong></div><div class="row compare"><b> −3.48</b><div class="strip"><span style="width:83.4823%;background:var(--teal);height:1.4em"></span></div><strong>5.009 bpm</strong></div><div class="row compare"><b>심전도 유지</b><div class="strip"><span style="width:89.5718%;background:var(--rust);height:1.4em"></span></div><strong>5.374 bpm</strong></div><div class="row compare"><b> −3.48</b><div class="strip"><span style="width:68.1831%;background:var(--teal);height:1.4em"></span></div><strong>4.091 bpm</strong></div></div></div>
+<figcaption>그림 1 · 기준값을 유지하거나 3.48 bpm 낮춰 수면 평균을 추정한 절대 오차. 낮을수록 좋다. 인쇄본은 같은 밤의 각성 평균을 기준으로 한다.</figcaption></figure>
+<h3>깨어 있을 때의 맥박을 어떻게 알 수 있을까?</h3>
+<p>첫 번째 기준은 밤이 지난 뒤 평가 시간 중 깨어 있다고 판독한 모든 구간의 평균이다. 잠들기 전에는 이 값을 모른다. 두 번째 기준은 기록을 시작한 뒤 5분 동안의 맥박이다. 위에서 기준을 바꿔 두 경우를 비교할 수 있다.</p>
+<p>같은 밤에 깨어 있을 때의 평균을 정확히 넣으면 두 집단 모두 평균 오차가 작아졌다. 하지만 손목 자료에서는 기준을 1 bpm 낮게 잡기만 해도 순서가 바뀌었다. 심전도 자료에서는 1 bpm을 넘어도 우위가 남았다.</p>
+<p class="summary">언제 빨라지거나 느려지는지 맞히기는 별개의 문제다. 처음 5분의 맥박과 경과 시간을 사용한 모형에 가상 수면 단계 2,048개 경로를 더해도 이후 30초별 오차는 두 집단 모두 줄지 않았다.</p>
+<p class="small">동료 심사 전 · 미투고. 비교 순서가 뒤집히는 기준을 찾은 분석은 사후 분석이다. 개인의 수면 상태나 깨우기의 효과는 알 수 없다.</p>
+<div class="jump"><a href="#ko-data">자료</a><a href="#ko-contrast">평균 차이</a><a href="#ko-bias">기준 맥박</a><a href="#ko-forecast">30초 예측</a><a href="#ko-body">데모 해석</a><a href="#ko-record">재현</a><a href="../#world/bed">침대</a><a href="../#world/night">수면 실험</a></div>
+<footer><a href="#ko-start">수면과 맥박</a><span>01　/　07</span></footer></section>
+<section id="ko-data"><header><b>Human Worldmodel　/　19</b><span>자료와 측정</span></header>
+<h2>사람을 나누고 다른 센서에서 재검사했다</h2>
+<h3>미시간 · 손목 센서와 수면다원검사</h3>
+<p>Walch 등의 한밤 기록 31명 중 여성은 21명, 평균 나이는 29.4세였다. 기록 파일 이름으로 정한 순서에 따라 21명을 학습, 10명을 시험에 배정했다. 신호와 단계 파일을 받기 전에 분할 규칙을 남겼다.</p>
+<p>같은 시각과 맥박이 반복된 24,512쌍은 학습 자료 세 명에서 나왔다. 중복을 제거한 뒤 30초마다 중앙값을 구했다. 원 저자의 변환 코드에 따라 4단계 356구간을 학습 자료의 3단계와 합쳤다.</p>
+<h3>보스턴 · 심전도와 수면 단계</h3>
+<p>MIT-BIH 수면다원검사 자료의 18개 기록은 수면무호흡 평가를 받은 남성 16명(32~56세)에게서 나왔다. 각자 첫 기록을 썼다. 기록 길이는 77~390분이며 양압 치료가 포함될 수 있다. 분석 구간의 340,603개 박동에서 이웃한 두 박동 간 초로 60을 나눠 뒤쪽 박동의 시각에 놓았다.</p>
+<table><caption>표 1 · 처음 5분 뒤 맥박과 단계가 모두 있는 30초 구간</caption><thead><tr>
+<th scope="col">표본</th>
+<th scope="col">사람</th>
+<th scope="col">구간</th>
+<th scope="col">개인별</th>
+</tr></thead><tbody>
+<tr><th scope="row">손목 학습</th>
+<td data-key="사람">21</td>
+<td data-key="구간">13,640</td>
+<td data-key="개인별">179–710</td>
+</tr>
+<tr><th scope="row">손목 시험</th>
+<td data-key="사람">10</td>
+<td data-key="구간">6,447</td>
+<td data-key="개인별">407–709</td>
+</tr>
+<tr><th scope="row">심전도 외부 평가</th>
+<td data-key="사람">16</td>
+<td data-key="구간">9,250</td>
+<td data-key="개인별">144–710</td>
+</tr>
+</tbody></table>
+<h3>시계를 맞추는 법</h3>
+<p>손목 자료에서는 수면검사 시점 0, 심전도에서는 기록 시작을 기준으로 삼았다. 30초 경계의 박동은 다음 구간으로 보냈다. 손목의 −1과 6, 심전도의 움직임만 적힌 M과 MT는 미판독으로 남겼다. 두 자료 모두 같은 사람 안에서 모든 모형에 같은 평가 구간을 썼다.</p>
+<p class="small">시작부터 최대 6시간을 썼다. 처음 5분의 중앙값 10개 중 5개 이상과 이후 짝지어진 구간이 하나 이상 있어야 했다. 맥박 결측을 채우지 않았다. 시험과 외부 평가에서 재학습하지 않았다.</p>
+<footer><a href="#ko-start">수면과 맥박</a><span>02　/　07</span></footer></section>
+<section id="ko-contrast"><header><b>Human Worldmodel　/　19</b><span>같은 사람 안에서</span></header>
+<h2>수면 평균이 낮았던 사람은 몇 명일까?</h2>
+<div class="cards"><div>손목<strong>7 / 10</strong><small>시험 집단 · 미시간</small></div>
+<div>심전도<strong>14 / 16</strong><small>외부 평가 · 보스턴</small></div></div>
+<p>각 사람에서 잠든 구간의 평균 맥박과 깨어 있는 구간의 평균 맥박을 구했다. 수면 평균에서 각성 평균을 빼고, 그 차이가 있는 사람을 똑같이 가중했다. 두 상태가 모두 있어야 한다. 학습 집단에서 21명 중 19명이 자는 동안 더 낮았다.</p>
+<table><caption>표 2 · 같은 밤의 각성 구간 평균을 뺀 값 (bpm)</caption><thead><tr>
+<th scope="col">상태</th>
+<th scope="col">학습</th>
+<th scope="col">손목</th>
+<th scope="col">심전도</th>
+</tr></thead><tbody>
+<tr><th scope="row">수면 전체</th>
+<td data-key="학습">−3.475</td>
+<td data-key="손목">−2.611</td>
+<td data-key="심전도">−3.051</td>
+</tr>
+<tr><th scope="row">N1</th>
+<td data-key="학습">−2.984</td>
+<td data-key="손목">−0.688</td>
+<td data-key="심전도">−3.009</td>
+</tr>
+<tr><th scope="row">N2</th>
+<td data-key="학습">−4.894</td>
+<td data-key="손목">−3.564</td>
+<td data-key="심전도">−3.268</td>
+</tr>
+<tr><th scope="row">N3+4</th>
+<td data-key="학습">−2.766</td>
+<td data-key="손목">−2.189</td>
+<td data-key="심전도">−1.185</td>
+</tr>
+<tr><th scope="row">REM</th>
+<td data-key="학습">−0.788</td>
+<td data-key="손목">−0.427</td>
+<td data-key="심전도">−0.800</td>
+</tr>
+</tbody></table>
+<p class="small">수면 단계별 차이도 같은 방법으로 계산했다. 학습 집단의 REM은 20명, 손목 시험의 N3+4는 9명, 심전도의 N3+4는 14명, REM은 13명이다. 나머지 비교는 각 열의 전원이다.</p>
+<h3>수면 중 차이를 0으로 두는 경우와 비교</h3>
+<p>개인별 평균 차이를 학습값 −3.475 bpm으로 추정하면 손목 6명, 심전도 11명에서 절대 오차가 줄었다. 평균 오차의 변화와 95% 구간은 다음과 같다.</p>
+<div class="formula">손목　−0.677 [−2.517, 1.233] bpm<br>심전도　−1.352 [−2.568, −0.017] bpm</div>
+<p>각 상태에 10구간 이상 있어야 한다고 정하면 보스턴에 15명이 남았다. 이때 구간은 0을 포함했다. −1.211 [−2.472, 0.158] bpm.</p>
+<footer><a href="#ko-start">수면과 맥박</a><span>03　/　07</span></footer></section>
+<section id="ko-bias"><header><b>Human Worldmodel　/　19</b><span>사후 분석</span></header>
+<h2>기준 맥박이 낮게 잡혔다면</h2>
+<p>그날 밤 실제 각성 평균에 오차 b가 더해진 값을 쓴다고 하자. 수면과 각성의 실제 차이가 d이고 학습한 변화가 c = −3.475 bpm이면, 보정한 절대 오차에서 보정 전 오차를 뺀 값은 다음과 같다.</p>
+<div class="formula">Δ(b) = |b + c − d| − |b − d|</div>
+<figure class="chart">
+<input type="radio" name="ko-error" id="ko-error-0"><label for="ko-error-0">−3</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>손목</b><div class="strip bounds"><i style="left:50.0000%;width:25.7892%;background:var(--rust)"></i><i class="zero" style="left:50%"></i></div><strong>+1.805 bpm</strong></div><div class="row compare"><b>심전도</b><div class="strip bounds"><i style="left:50.0000%;width:17.2895%;background:var(--rust)"></i><i class="zero" style="left:50%"></i></div><strong>+1.210 bpm</strong></div></div></div>
+<input type="radio" name="ko-error" id="ko-error-1"><label for="ko-error-1">−2</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>손목</b><div class="strip bounds"><i style="left:50.0000%;width:12.0437%;background:var(--rust)"></i><i class="zero" style="left:50%"></i></div><strong>+0.843 bpm</strong></div><div class="row compare"><b>심전도</b><div class="strip bounds"><i style="left:50.0000%;width:4.1610%;background:var(--rust)"></i><i class="zero" style="left:50%"></i></div><strong>+0.291 bpm</strong></div></div></div>
+<input type="radio" name="ko-error" id="ko-error-2" checked><label for="ko-error-2">−1</label>
+<div class="choice default"><div class="duo"><div class="row compare"><b>손목</b><div class="strip bounds"><i style="left:50.0000%;width:1.1832%;background:var(--rust)"></i><i class="zero" style="left:50%"></i></div><strong>+0.083 bpm</strong></div><div class="row compare"><b>심전도</b><div class="strip bounds"><i style="left:41.3187%;width:8.6813%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−0.608 bpm</strong></div></div></div>
+<input type="radio" name="ko-error" id="ko-error-3"><label for="ko-error-3">0</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>손목</b><div class="strip bounds"><i style="left:40.3253%;width:9.6747%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−0.677 bpm</strong></div><div class="row compare"><b>심전도</b><div class="strip bounds"><i style="left:30.6832%;width:19.3168%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−1.352 bpm</strong></div></div></div>
+<input type="radio" name="ko-error" id="ko-error-4"><label for="ko-error-4">+1</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>손목</b><div class="strip bounds"><i style="left:33.4451%;width:16.5549%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−1.159 bpm</strong></div><div class="row compare"><b>심전도</b><div class="strip bounds"><i style="left:19.9675%;width:30.0325%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−2.102 bpm</strong></div></div></div>
+<input type="radio" name="ko-error" id="ko-error-5"><label for="ko-error-5">+2</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>손목</b><div class="strip bounds"><i style="left:27.7308%;width:22.2692%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−1.559 bpm</strong></div><div class="row compare"><b>심전도</b><div class="strip bounds"><i style="left:12.2687%;width:37.7313%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−2.641 bpm</strong></div></div></div>
+<input type="radio" name="ko-error" id="ko-error-6"><label for="ko-error-6">+3</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>손목</b><div class="strip bounds"><i style="left:23.6601%;width:26.3399%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−1.844 bpm</strong></div><div class="row compare"><b>심전도</b><div class="strip bounds"><i style="left:8.3015%;width:41.6985%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−2.919 bpm</strong></div></div></div>
+<figcaption>그림 2 · 기준 맥박 오차 b(bpm)를 고른다. 세로선 왼쪽은 보정으로 오차가 감소, 오른쪽은 증가한 경우다. 인쇄본은 −1 bpm이다.</figcaption></figure>
+<p>b가 d부터 d − c까지 커지는 동안 Δ는 직선으로 내려가고 나머지 구간에서는 일정하다. 사람별 두 꺾임점을 모두 모으면 그 사이에서는 평균도 직선이다. 부호가 바뀌는 구간에서 보간했다.</p>
+<table><caption>표 3 · 평균 오차가 같아지는 b (bpm)</caption><thead><tr>
+<th scope="col">표본</th>
+<th scope="col">전체</th>
+<th scope="col">한 명 제외 최솟값</th>
+<th scope="col">최댓값</th>
+</tr></thead><tbody>
+<tr><th scope="row">손목</th>
+<td data-key="전체">−0.896</td>
+<td data-key="한 명 제외 최솟값">−1.424</td>
+<td data-key="최댓값">−0.462</td>
+</tr>
+<tr><th scope="row">심전도</th>
+<td data-key="전체">−1.702</td>
+<td data-key="한 명 제외 최솟값">−1.926</td>
+<td data-key="최댓값">−1.445</td>
+</tr>
+</tbody></table>
+<p>예를 들어 기준을 1 bpm 낮게 잡으면 손목에서는 오차가 0.083 bpm 늘고, 심전도에서는 0.608 bpm 줄었다. 마지막 두 열은 한 명씩 돌아가며 뺀 뒤 다시 계산한 경계의 범위다. 손목에서는 누가 빠지느냐에 따라 −1에서 순위가 바뀐다.</p>
+<p class="summary">사람마다 b가 달라도 |b| ≤ a라면 평균 변화가 가장 나빠지는 경우는 전원이 −a일 때다. 각 항이 증가하지 않기 때문이다. 표의 경계는 현재 표본의 절대 오차에만 해당한다. 개인에게 허용되는 측정 오차를 뜻하지 않는다.</p>
+<footer><a href="#ko-start">수면과 맥박</a><span>04　/　07</span></footer></section>
+<section id="ko-forecast"><header><b>Human Worldmodel　/　19</b><span>30초별 예측</span></header>
+<h2>가상 단계를 넣어도 개선되지 않았다</h2>
+<p>처음 5분의 30초별 중앙값에서 다시 중앙값을 구했다. 이를 유지하거나, 시간으로 이후 변화를 예측했다. 실제 단계나 수면 여부를 추가한 경우에는 평가할 구간의 판독값까지 제공했다. 이 정보는 미래를 예측할 때는 없다.</p>
+<p>별도 Sleep-EDF 자료에서 학습한 모형으로 2,048개 경로를 만들고 모두에게 같은 경로를 썼다. 오차는 개인 안에서 먼저 평균했다. 선형 모형이므로 단계 지표를 평균한 후 예측해도 경로별 예측 평균과 같다.</p>
+<figure class="chart">
+<input type="radio" name="ko-errors" id="ko-errors-0" checked><label for="ko-errors-0">원래 오차</label>
+<div class="choice default"><table><caption>표 4 · 처음 5분 이후의 30초별 평균 절대 오차 (bpm)</caption><thead><tr>
+<th scope="col">입력</th>
+<th scope="col">손목</th>
+<th scope="col">심전도</th>
+</tr></thead><tbody>
+<tr><th scope="row">처음 5분 유지</th>
+<td data-key="손목">5.866</td>
+<td data-key="심전도">6.704</td>
+</tr>
+<tr><th scope="row">처음 5분과 시간</th>
+<td data-key="손목">6.504</td>
+<td data-key="심전도">5.775</td>
+</tr>
+<tr><th scope="row">계속 잔다고 가정</th>
+<td data-key="손목">6.532</td>
+<td data-key="심전도">5.789</td>
+</tr>
+<tr><th scope="row">실제 수면 여부</th>
+<td data-key="손목">6.423</td>
+<td data-key="심전도">5.737</td>
+</tr>
+<tr><th scope="row">실제 단계</th>
+<td data-key="손목">6.419</td>
+<td data-key="심전도">5.862</td>
+</tr>
+<tr><th scope="row">가상 경로 예측의 평균</th>
+<td data-key="손목">6.514</td>
+<td data-key="심전도">5.822</td>
+</tr>
+<tr><th scope="row">가상 경로 오차의 평균</th>
+<td data-key="손목">6.723</td>
+<td data-key="심전도">6.032</td>
+</tr>
+</tbody></table></div>
+<input type="radio" name="ko-errors" id="ko-errors-1"><label for="ko-errors-1">개인별 편향 제거</label>
+<div class="choice"><table><caption>표 4 · 처음 5분 이후의 30초별 평균 절대 오차 (bpm)</caption><thead><tr>
+<th scope="col">입력</th>
+<th scope="col">손목</th>
+<th scope="col">심전도</th>
+</tr></thead><tbody>
+<tr><th scope="row">처음 5분 유지</th>
+<td data-key="손목">4.243</td>
+<td data-key="심전도">4.670</td>
+</tr>
+<tr><th scope="row">처음 5분과 시간</th>
+<td data-key="손목">4.298</td>
+<td data-key="심전도">4.499</td>
+</tr>
+<tr><th scope="row">계속 잔다고 가정</th>
+<td data-key="손목">4.327</td>
+<td data-key="심전도">4.500</td>
+</tr>
+<tr><th scope="row">실제 수면 여부</th>
+<td data-key="손목">4.171</td>
+<td data-key="심전도">4.469</td>
+</tr>
+<tr><th scope="row">실제 단계</th>
+<td data-key="손목">4.150</td>
+<td data-key="심전도">4.476</td>
+</tr>
+<tr><th scope="row">가상 경로 예측의 평균</th>
+<td data-key="손목">4.270</td>
+<td data-key="심전도">4.510</td>
+</tr>
+<tr><th scope="row">가상 경로 오차의 평균</th>
+<td data-key="손목">4.558</td>
+<td data-key="심전도">4.759</td>
+</tr>
+</tbody></table></div>
+<figcaption>편향 제거는 평가 구간의 평균 잔차를 먼저 뺀 사후 비교다. 인쇄본은 원래 오차다.</figcaption></figure>
+<p class="compact">시간 모형과 비교한 평균 오차 변화와 95% 구간 · 손목, 심전도 순서</p>
+<div class="formula">실제 단계　−0.084 [−0.319, 0.134] · +0.087 [−0.170, 0.367]<br>가상 평균　+0.010 [−0.120, 0.146] · +0.047 [−0.017, 0.116]</div>
+<p class="compact">처음 1분만으로 맥박을 잡아도 같은 5분 이후를 평가했다. 이때 실제 단계와 시간 모형의 오차 차이는 −0.246 / +0.124 bpm. 단계 판독 시각을 30초 당기거나 늦추면 각각 −0.065 / +0.063, −0.070 / +0.089 bpm. 세 점검 모두 가상 평균의 오차는 시간 모형보다 컸다.</p>
+<p class="small">절댓값의 볼록성 때문에 개별 경로의 오차 평균은 예측을 먼저 평균한 경우보다 작을 수 없다. 실제 차이는 각각 0.209와 0.210 bpm이었다. 이 비교로 가상 경로의 변동성이 실제와 같은지 알 수는 없다.</p>
+<footer><a href="#ko-start">수면과 맥박</a><span>05　/　07</span></footer></section>
+<section id="ko-body"><header><b>Human Worldmodel　/　19</b><span>모의 인체</span></header>
+<h2>침실 시계가 표시하는 값</h2>
+<p>집은 예측에 쓴 처음 5분의 맥박을 알지 못한다. 대신 인물의 안정 시 맥박에서 시작해 자는 동안의 목표를 바꾼다. 오를 때 0.65분, 내려갈 때 2.1분의 시간 상수로 목표에 접근한다.</p>
+<div class="formula">h(t + Δt) = H + (h(t) − H) exp(−Δt / τ)</div>
+<p><a href="../#world/bed">침대</a> · 안정 시 57.3 bpm이면 가상 수면의 목표 H는 53.82 bpm이다. 10분 뒤 모의 맥박은 약 53.9 bpm이다. 기본 일정에서 이 변화는 꺼져 있다.</p>
+<p><a href="../#world/night">수면 실험</a> · ‘여기서 B 깨우기 → 맥박 → 10분’을 고른다. 30초마다 뽑은 단계에 따라 계산한다. ‘단계별’은 표 2의 학습값 중 해당 단계의 차이를 쓴다. 두 경우 모두 수면 단계는 맥박을 보지 않고 생성된다.</p>
+<table><caption>표 5 · 실제 각성 평균과 실제 단계가 주어졌을 때의 평균 절대 오차 (bpm)</caption><thead><tr>
+<th scope="col">반응</th>
+<th scope="col">손목</th>
+<th scope="col">심전도</th>
+</tr></thead><tbody>
+<tr><th scope="row">기준값 고정</th>
+<td data-key="손목">6.228</td>
+<td data-key="심전도">5.558</td>
+</tr>
+<tr><th scope="row">수면 여부</th>
+<td data-key="손목">5.741</td>
+<td data-key="심전도">4.920</td>
+</tr>
+<tr><th scope="row">단계별</th>
+<td data-key="손목">5.694</td>
+<td data-key="심전도">4.926</td>
+</tr>
+</tbody></table>
+<p class="small">표 5는 그날 밤의 실제 각성 평균과 판독값을 나중에 넣은 점검이다. 실제로 알 수 없는 정보를 썼다. 단계별 반응은 단순 수면 반응과 비교해 일관된 우위가 없었다.</p>
+<div class="formula">단계별 반응 − 수면 여부 반응 · 95% 구간<br>손목　−0.047 [−0.120, 0.025] bpm<br>심전도　+0.006 [−0.078, 0.090] bpm</div>
+<p class="summary">처음 5분을 각성 평균 대신 쓰면 수면 평균의 오차 변화도 달라졌다. 이 시간에 이미 잠들었을 수 있다.<br>손목　+1.069 [−1.002, 2.779] bpm<br>심전도　−1.283 [−2.689, 0.249] bpm</p>
+<footer><a href="#ko-start">수면과 맥박</a><span>06　/　07</span></footer></section>
+<section id="ko-record"><header><b>Human Worldmodel　/　19</b><span>방법과 재현</span></header>
+<h2>다른 밤에 적용하기 전에</h2>
+<p>처음 5분의 맥박을 L, 각 구간이 끝나는 시각을 t분, f(t) = 1 − exp(−t/3)이라 했다. 시간 모형의 입력은 f(t), 1 − exp(−t/40), t/360과 f(t)(L − 65)/10이다. 다른 모형은 수면 여부 하나 또는 단계 지표 네 개와 각 지표의 2·10분 지수 평활값을 더했다.</p>
+<p>결측 단계는 이력 계산에만 직전 단계를 썼고 처음에는 각성으로 뒀다. L에서 변한 양을 릿지 회귀로 추정했다. 개인별 평균 제곱오차에 같은 가중치를 두고 계수 제곱합에 0.01을 곱해 더했다. 95% 구간은 사람 단위로 짝을 유지해 10,000회 복원 추출한 백분위다. 학습 불확실성과 다중비교 보정은 포함하지 않았다.</p>
+<p class="summary">손목 시험을 본 뒤 심전도 평가 방법을 고정했다. 두 집단은 나이, 평가 이유, 센서와 시작 시각이 다르다. 한밤 자료만으로 다음 날, 낮잠, 6시간 이후의 변화 또는 진료 판단을 검증할 수 없다.</p>
+<h3>원자료와 문헌</h3>
+<ol class="cites"><li><a href="https://doi.org/10.13026/hmhs-py35">Walch · PhysioNet (2019)</a> · Motion and heart rate from a wrist-worn wearable and labeled sleep from polysomnography</li>
+<li><a href="https://doi.org/10.1093/sleep/zsz180">Walch et al. (2019)</a> · 손목 센서와 수면 단계</li>
+<li><a href="https://doi.org/10.13026/C23K5S">Moody · PhysioNet (1999)</a> · MIT-BIH Polysomnographic Database</li>
+<li><a href="https://doi.org/10.13026/C2X676">Kemp et al. · PhysioNet (2018)</a> · Sleep-EDF Database Expanded</li>
+<li><a href="https://doi.org/10.1161/01.CIR.101.23.e215">Goldberger et al. (2000)</a> · PhysioNet</li>
+<li><a href="https://doi.org/10.3389/fphys.2021.623401">Shirota et al. (2021)</a> · 수면검사 첫날과 적응</li></ol>
+<p class="small">PhysioNet의 위 세 자료(1.0.0)를 사용해 시각을 맞추고 모형과 집단별 오차를 구했다. <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</a></p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/883193ceb25d033833eec6ca50ce2fcc8a5c6f2e/tools/evidence/NIGHT_PULSE_PLAN.md">분할</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/883193ceb25d033833eec6ca50ce2fcc8a5c6f2e/tools/evidence/NIGHT_PULSE_LOCK.md">모형 고정</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/883193ceb25d033833eec6ca50ce2fcc8a5c6f2e/tools/evidence/NIGHT_PULSE_EXTERNAL_PLAN.md">외부 평가 계획</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/883193ceb25d033833eec6ca50ce2fcc8a5c6f2e/tools/evidence/NIGHT_PULSE.md">재현 절차와 표</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/883193ceb25d033833eec6ca50ce2fcc8a5c6f2e/tools/evidence/night_pulse_bias.json">기준 오차</a></p>
+<footer><a href="#ko-start">수면과 맥박</a><span>07　/　07</span></footer></section>
+</article>
+<article lang="en">
+<section id="en-start"><header><b>Human Worldmodel　/　19</b><span>Research draft</span></header>
+<h1>What changes with a 1 bpm error?</h1>
+<p class="eyebrow">Sleeping pulse · Wrist sensor and ECG · 23 December 2026</p>
+<p class="lead">Pulse tended to fall during sleep. Would subtracting a fixed amount from the waking rate improve an estimate? We estimated a fall of 3.48 beats per minute (bpm) in 21 wrist recordings and tested it in two other samples.</p>
+<figure class="chart">
+<input type="radio" name="en-source" id="en-source-0" checked><label for="en-source-0">Measured wake mean</label>
+<div class="choice default"><div class="duo"><div class="row compare"><b>Wrist hold</b><div class="strip"><span style="width:68.2073%;background:var(--rust);height:1.4em"></span></div><strong>4.092 bpm</strong></div><div class="row compare"><b> −3.48</b><div class="strip"><span style="width:56.9201%;background:var(--teal);height:1.4em"></span></div><strong>3.415 bpm</strong></div><div class="row compare"><b>ECG hold</b><div class="strip"><span style="width:60.8749%;background:var(--rust);height:1.4em"></span></div><strong>3.652 bpm</strong></div><div class="row compare"><b> −3.48</b><div class="strip"><span style="width:38.3387%;background:var(--teal);height:1.4em"></span></div><strong>2.300 bpm</strong></div></div></div>
+<input type="radio" name="en-source" id="en-source-1"><label for="en-source-1">First five minutes</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>Wrist hold</b><div class="strip"><span style="width:65.6621%;background:var(--rust);height:1.4em"></span></div><strong>3.940 bpm</strong></div><div class="row compare"><b> −3.48</b><div class="strip"><span style="width:83.4823%;background:var(--teal);height:1.4em"></span></div><strong>5.009 bpm</strong></div><div class="row compare"><b>ECG hold</b><div class="strip"><span style="width:89.5718%;background:var(--rust);height:1.4em"></span></div><strong>5.374 bpm</strong></div><div class="row compare"><b> −3.48</b><div class="strip"><span style="width:68.1831%;background:var(--teal);height:1.4em"></span></div><strong>4.091 bpm</strong></div></div></div>
+<figcaption>Figure 1 · Absolute errors in the mean sleeping rate, holding the reference or subtracting 3.48 bpm. Lower is better. Print uses the measured wake mean.</figcaption></figure>
+<h3>What counts as the waking rate?</h3>
+<p>One reference needs the whole recording. It averages the intervals scored awake during the evaluation period. The alternative uses only the first five minutes. Switch the reference above to see how much the choice matters.</p>
+<p>Using the offset with each night’s true waking mean reduced average error in both groups. A 1 bpm underestimate reversed the ranking for the wrist group. The ECG group retained a gain at that error.</p>
+<p class="summary">Predicting when pulse rises or falls is a separate task. Adding 2,048 simulated stage paths to a model using elapsed time and the first five minutes did not lower mean 30-second forecast error in either sample.</p>
+<p class="small">No peer review or submission. The search for a reversal point was post hoc. These results do not identify a person’s sleep state or the effect of waking them.</p>
+<div class="jump"><a href="#en-data">Data</a><a href="#en-contrast">Mean change</a><a href="#en-bias">Reference</a><a href="#en-forecast">Forecast</a><a href="#en-body">Demo</a><a href="#en-record">Audit</a><a href="../#world/bed">Bed</a><a href="../#world/night">Sleep lab</a></div>
+<footer><a href="#en-start">Sleep and pulse</a><span>01　/　07</span></footer></section>
+<section id="en-data"><header><b>Human Worldmodel　/　19</b><span>Data and measurement</span></header>
+<h2>Separate people, then a different sensor</h2>
+<h3>Michigan · Wrist pulse and polysomnography</h3>
+<p>Walch and colleagues recorded one night in 31 people, including 21 women, mean age 29.4 years. Before retrieving signals and labels, we fixed an ordering based on file identifiers and assigned 21 to training and ten to testing.</p>
+<p>Three training recordings contained 24,512 repeated time–pulse pairs. We removed duplicates before taking each 30 s median. Following the creators’ conversion code, we included 356 stage 4 training bins with stage 3.</p>
+<h3>Boston · ECG and sleep labels</h3>
+<p>The 18 MIT-BIH polysomnography records came from 16 men aged 32–56 evaluated for sleep apnea. We used the first record per person. Records span 77–390 min and may include positive airway pressure. From 340,603 beats in the analysis windows, we assigned 60 divided by seconds between adjacent beats to the second beat.</p>
+<table><caption>Table 1 · Paired 30-second bins after the first five minutes</caption><thead><tr>
+<th scope="col">Sample</th>
+<th scope="col">People</th>
+<th scope="col">Bins</th>
+<th scope="col">Per person</th>
+</tr></thead><tbody>
+<tr><th scope="row">Wrist fit</th>
+<td data-key="People">21</td>
+<td data-key="Bins">13,640</td>
+<td data-key="Per person">179–710</td>
+</tr>
+<tr><th scope="row">Wrist test</th>
+<td data-key="People">10</td>
+<td data-key="Bins">6,447</td>
+<td data-key="Per person">407–709</td>
+</tr>
+<tr><th scope="row">ECG external</th>
+<td data-key="People">16</td>
+<td data-key="Bins">9,250</td>
+<td data-key="Per person">144–710</td>
+</tr>
+</tbody></table>
+<h3>Aligning the clocks</h3>
+<p>Time zero was the study origin for wrist data and the start of recording for ECG. A beat exactly on a 30 s boundary starts the new bin. Wrist codes −1 and 6 and ECG movement-only codes M and MT were unscored. Within each participant all models used the same evaluation bins.</p>
+<p class="small">We used up to six hours from each origin. We required at least five of ten bin medians in the first five minutes and one paired bin later. We left missing pulse unfilled and did not refit on either test sample.</p>
+<footer><a href="#en-start">Sleep and pulse</a><span>02　/　07</span></footer></section>
+<section id="en-contrast"><header><b>Human Worldmodel　/　19</b><span>Within each person</span></header>
+<h2>How many had a lower sleeping pulse?</h2>
+<div class="cards"><div>Wrist<strong>7 / 10</strong><small>Test · Michigan</small></div>
+<div>ECG<strong>14 / 16</strong><small>External · Boston</small></div></div>
+<p>We subtracted the waking mean from the sleeping mean within each person, then averaged differences with equal person weights. Both states had to be represented. In training, 19 of 21 had lower average rates during sleep.</p>
+<table><caption>Table 2 · Difference from waking mean on the same night (bpm)</caption><thead><tr>
+<th scope="col">State</th>
+<th scope="col">Fit</th>
+<th scope="col">Wrist</th>
+<th scope="col">ECG</th>
+</tr></thead><tbody>
+<tr><th scope="row">All sleep</th>
+<td data-key="Fit">−3.475</td>
+<td data-key="Wrist">−2.611</td>
+<td data-key="ECG">−3.051</td>
+</tr>
+<tr><th scope="row">N1</th>
+<td data-key="Fit">−2.984</td>
+<td data-key="Wrist">−0.688</td>
+<td data-key="ECG">−3.009</td>
+</tr>
+<tr><th scope="row">N2</th>
+<td data-key="Fit">−4.894</td>
+<td data-key="Wrist">−3.564</td>
+<td data-key="ECG">−3.268</td>
+</tr>
+<tr><th scope="row">N3+4</th>
+<td data-key="Fit">−2.766</td>
+<td data-key="Wrist">−2.189</td>
+<td data-key="ECG">−1.185</td>
+</tr>
+<tr><th scope="row">REM</th>
+<td data-key="Fit">−0.788</td>
+<td data-key="Wrist">−0.427</td>
+<td data-key="ECG">−0.800</td>
+</tr>
+</tbody></table>
+<p class="small">We repeated the calculation by stage. REM had 20 people in training. N3+4 had nine wrist and 14 ECG test participants. ECG REM had 13. All other comparisons use the whole group in that column.</p>
+<h3>Compared with assuming no difference</h3>
+<p>Using the training estimate of −3.475 bpm lowered absolute error for six wrist and eleven ECG participants. Mean error changes and 95% intervals follow.</p>
+<div class="formula">Wrist　−0.677 [−2.517, 1.233] bpm<br>ECG　−1.352 [−2.568, −0.017] bpm</div>
+<p>Requiring at least ten bins per state retained 15 people in Boston. The interval then included zero. −1.211 [−2.472, 0.158] bpm.</p>
+<footer><a href="#en-start">Sleep and pulse</a><span>03　/　07</span></footer></section>
+<section id="en-bias"><header><b>Human Worldmodel　/　19</b><span>Post hoc analysis</span></header>
+<h2>When the reference is too low</h2>
+<p>Suppose our estimate of the waking mean is off by b, positive if too high. Write d for the true sleep minus wake difference and c = −3.475 bpm for the fitted offset. The change in absolute error is</p>
+<div class="formula">Δ(b) = |b + c − d| − |b − d|</div>
+<figure class="chart">
+<input type="radio" name="en-error" id="en-error-0"><label for="en-error-0">−3</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>Wrist</b><div class="strip bounds"><i style="left:50.0000%;width:25.7892%;background:var(--rust)"></i><i class="zero" style="left:50%"></i></div><strong>+1.805 bpm</strong></div><div class="row compare"><b>ECG</b><div class="strip bounds"><i style="left:50.0000%;width:17.2895%;background:var(--rust)"></i><i class="zero" style="left:50%"></i></div><strong>+1.210 bpm</strong></div></div></div>
+<input type="radio" name="en-error" id="en-error-1"><label for="en-error-1">−2</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>Wrist</b><div class="strip bounds"><i style="left:50.0000%;width:12.0437%;background:var(--rust)"></i><i class="zero" style="left:50%"></i></div><strong>+0.843 bpm</strong></div><div class="row compare"><b>ECG</b><div class="strip bounds"><i style="left:50.0000%;width:4.1610%;background:var(--rust)"></i><i class="zero" style="left:50%"></i></div><strong>+0.291 bpm</strong></div></div></div>
+<input type="radio" name="en-error" id="en-error-2" checked><label for="en-error-2">−1</label>
+<div class="choice default"><div class="duo"><div class="row compare"><b>Wrist</b><div class="strip bounds"><i style="left:50.0000%;width:1.1832%;background:var(--rust)"></i><i class="zero" style="left:50%"></i></div><strong>+0.083 bpm</strong></div><div class="row compare"><b>ECG</b><div class="strip bounds"><i style="left:41.3187%;width:8.6813%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−0.608 bpm</strong></div></div></div>
+<input type="radio" name="en-error" id="en-error-3"><label for="en-error-3">0</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>Wrist</b><div class="strip bounds"><i style="left:40.3253%;width:9.6747%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−0.677 bpm</strong></div><div class="row compare"><b>ECG</b><div class="strip bounds"><i style="left:30.6832%;width:19.3168%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−1.352 bpm</strong></div></div></div>
+<input type="radio" name="en-error" id="en-error-4"><label for="en-error-4">+1</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>Wrist</b><div class="strip bounds"><i style="left:33.4451%;width:16.5549%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−1.159 bpm</strong></div><div class="row compare"><b>ECG</b><div class="strip bounds"><i style="left:19.9675%;width:30.0325%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−2.102 bpm</strong></div></div></div>
+<input type="radio" name="en-error" id="en-error-5"><label for="en-error-5">+2</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>Wrist</b><div class="strip bounds"><i style="left:27.7308%;width:22.2692%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−1.559 bpm</strong></div><div class="row compare"><b>ECG</b><div class="strip bounds"><i style="left:12.2687%;width:37.7313%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−2.641 bpm</strong></div></div></div>
+<input type="radio" name="en-error" id="en-error-6"><label for="en-error-6">+3</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>Wrist</b><div class="strip bounds"><i style="left:23.6601%;width:26.3399%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−1.844 bpm</strong></div><div class="row compare"><b>ECG</b><div class="strip bounds"><i style="left:8.3015%;width:41.6985%;background:var(--teal)"></i><i class="zero" style="left:50%"></i></div><strong>−2.919 bpm</strong></div></div></div>
+<figcaption>Figure 2 · Select a reference error b in bpm. Left of the line means subtracting the offset magnitude helps. Right means it hurts. Print shows −1 bpm.</figcaption></figure>
+<p>Δ decreases linearly from b = d to d − c and is constant elsewhere. We combined all individual breakpoints. The mean is linear between consecutive knots, so interpolation at a sign change gives its zero.</p>
+<table><caption>Table 3 · Reference error b at equal mean loss (bpm)</caption><thead><tr>
+<th scope="col">Sample</th>
+<th scope="col">All</th>
+<th scope="col">Omit one, min</th>
+<th scope="col">Max</th>
+</tr></thead><tbody>
+<tr><th scope="row">Wrist</th>
+<td data-key="All">−0.896</td>
+<td data-key="Omit one, min">−1.424</td>
+<td data-key="Max">−0.462</td>
+</tr>
+<tr><th scope="row">ECG</th>
+<td data-key="All">−1.702</td>
+<td data-key="Omit one, min">−1.926</td>
+<td data-key="Max">−1.445</td>
+</tr>
+</tbody></table>
+<p>At b = −1, absolute error rises by 0.083 bpm for wrist and falls by 0.608 bpm for ECG. The last two columns give the range of thresholds after dropping one person at a time. For wrist, the ranking at −1 depends on who is left out.</p>
+<p class="summary">Even if reference errors differ, with |b| ≤ a the largest mean change occurs when every b is −a. Each term is nonincreasing. These thresholds describe sample losses. They cannot specify how accurately to measure any individual.</p>
+<footer><a href="#en-start">Sleep and pulse</a><span>04　/　07</span></footer></section>
+<section id="en-forecast"><header><b>Human Worldmodel　/　19</b><span>Half-minute estimates</span></header>
+<h2>Simulated stages did not improve the forecast</h2>
+<p>We took the median of bin medians in the first five minutes. We held it constant or used elapsed time to predict changes. Observed stage and sleep inputs include the label of the interval being estimated. That label is unavailable in advance.</p>
+<p>A generator trained separately on Sleep-EDF produced 2,048 paths shared by all participants. We averaged errors within people first. Linearity makes predicting from mean stage indicators equivalent to averaging path predictions.</p>
+<figure class="chart">
+<input type="radio" name="en-errors" id="en-errors-0" checked><label for="en-errors-0">Original errors</label>
+<div class="choice default"><table><caption>Table 4 · Mean absolute error after minute five (bpm)</caption><thead><tr>
+<th scope="col">Input</th>
+<th scope="col">Wrist</th>
+<th scope="col">ECG</th>
+</tr></thead><tbody>
+<tr><th scope="row">Hold first 5 min</th>
+<td data-key="Wrist">5.866</td>
+<td data-key="ECG">6.704</td>
+</tr>
+<tr><th scope="row">Clock</th>
+<td data-key="Wrist">6.504</td>
+<td data-key="ECG">5.775</td>
+</tr>
+<tr><th scope="row">Continuous sleep</th>
+<td data-key="Wrist">6.532</td>
+<td data-key="ECG">5.789</td>
+</tr>
+<tr><th scope="row">Observed sleep</th>
+<td data-key="Wrist">6.423</td>
+<td data-key="ECG">5.737</td>
+</tr>
+<tr><th scope="row">Observed stages</th>
+<td data-key="Wrist">6.419</td>
+<td data-key="ECG">5.862</td>
+</tr>
+<tr><th scope="row">Mean prediction over paths</th>
+<td data-key="Wrist">6.514</td>
+<td data-key="ECG">5.822</td>
+</tr>
+<tr><th scope="row">Mean error over paths</th>
+<td data-key="Wrist">6.723</td>
+<td data-key="ECG">6.032</td>
+</tr>
+</tbody></table></div>
+<input type="radio" name="en-errors" id="en-errors-1"><label for="en-errors-1">Remove nightly bias</label>
+<div class="choice"><table><caption>Table 4 · Mean absolute error after minute five (bpm)</caption><thead><tr>
+<th scope="col">Input</th>
+<th scope="col">Wrist</th>
+<th scope="col">ECG</th>
+</tr></thead><tbody>
+<tr><th scope="row">Hold first 5 min</th>
+<td data-key="Wrist">4.243</td>
+<td data-key="ECG">4.670</td>
+</tr>
+<tr><th scope="row">Clock</th>
+<td data-key="Wrist">4.298</td>
+<td data-key="ECG">4.499</td>
+</tr>
+<tr><th scope="row">Continuous sleep</th>
+<td data-key="Wrist">4.327</td>
+<td data-key="ECG">4.500</td>
+</tr>
+<tr><th scope="row">Observed sleep</th>
+<td data-key="Wrist">4.171</td>
+<td data-key="ECG">4.469</td>
+</tr>
+<tr><th scope="row">Observed stages</th>
+<td data-key="Wrist">4.150</td>
+<td data-key="ECG">4.476</td>
+</tr>
+<tr><th scope="row">Mean prediction over paths</th>
+<td data-key="Wrist">4.270</td>
+<td data-key="ECG">4.510</td>
+</tr>
+<tr><th scope="row">Mean error over paths</th>
+<td data-key="Wrist">4.558</td>
+<td data-key="ECG">4.759</td>
+</tr>
+</tbody></table></div>
+<figcaption>Removing each night’s mean residual needs hindsight. Print uses original errors.</figcaption></figure>
+<p class="compact">Mean error changes versus clock and 95% intervals, wrist then ECG</p>
+<div class="formula">Observed　−0.084 [−0.319, 0.134] · +0.087 [−0.170, 0.367]<br>Simulated　+0.010 [−0.120, 0.146] · +0.047 [−0.017, 0.116]</div>
+<p class="compact">Using only the first minute to set pulse and still scoring after minute five, the observed-stage changes were −0.246 / +0.124 bpm. Moving labels 30 s earlier and later gave −0.065 / +0.063, −0.070 / +0.089 bpm. The simulated mean still lost to the clock in all three checks.</p>
+<p class="small">Convexity makes mean absolute loss across paths at least as large as the loss of their mean prediction. The gaps were 0.209 and 0.210 bpm. This comparison cannot assess the realism of fluctuations across paths.</p>
+<footer><a href="#en-start">Sleep and pulse</a><span>05　/　07</span></footer></section>
+<section id="en-body"><header><b>Human Worldmodel　/　19</b><span>The simulated body</span></header>
+<h2>Reading the bedside clock</h2>
+<p>The home has no measured five-minute pulse. It starts with a resting value and changes the target during sleep. The rate approaches the new target with time constants of 0.65 min when rising and 2.1 min when falling.</p>
+<div class="formula">h(t + Δt) = H + (h(t) − H) exp(−Δt / τ)</div>
+<p><a href="../#world/bed">Bed</a> · A waking rate of 57.3 bpm gives a sleep target H of 53.82 bpm. Ten minutes later the illustrative rate is about 53.9 bpm. The full-day effect is off by default.</p>
+<p><a href="../#world/night">Sleep lab</a> · Select Wake B here, Pulse and 10 min. Labels are sampled every half minute. By stage uses the corresponding training offset in Table 2. Pulse never determines which label is drawn.</p>
+<table><caption>Table 5 · Mean absolute errors with measured wake mean and true labels (bpm)</caption><thead><tr>
+<th scope="col">Response</th>
+<th scope="col">Wrist</th>
+<th scope="col">ECG</th>
+</tr></thead><tbody>
+<tr><th scope="row">Reference only</th>
+<td data-key="Wrist">6.228</td>
+<td data-key="ECG">5.558</td>
+</tr>
+<tr><th scope="row">Asleep or awake</th>
+<td data-key="Wrist">5.741</td>
+<td data-key="ECG">4.920</td>
+</tr>
+<tr><th scope="row">By stage</th>
+<td data-key="Wrist">5.694</td>
+<td data-key="ECG">4.926</td>
+</tr>
+</tbody></table>
+<p class="small">Table 5 is a check with hindsight. It supplies the true labels and waking mean. The richer response had no consistent advantage over using a single sleep target.</p>
+<div class="formula">Stage minus binary response · 95% intervals<br>Wrist　−0.047 [−0.120, 0.025] bpm<br>ECG　+0.006 [−0.078, 0.090] bpm</div>
+<p class="summary">Replacing the true waking mean by the first five minutes changed the mean-sleep comparison. Sleep could already have begun.<br>Wrist　+1.069 [−1.002, 2.779] bpm<br>ECG　−1.283 [−2.689, 0.249] bpm</p>
+<footer><a href="#en-start">Sleep and pulse</a><span>06　/　07</span></footer></section>
+<section id="en-record"><header><b>Human Worldmodel　/　19</b><span>Methods and reproduction</span></header>
+<h2>Before applying this to another night</h2>
+<p>Write L for the initial five-minute rate, t for minutes to each interval end and f(t) = 1 − exp(−t/3). The clock uses f(t), 1 − exp(−t/40), t/360 and f(t)(L − 65)/10. Other models add a sleep bit or four stage indicators, each also smoothed over 2 and 10 minutes.</p>
+<p>We carried missing labels forward for history only, starting awake. Ridge regression estimated changes from L, averaging squared error equally across people with a 0.01 squared-norm penalty. Descriptive 95% percentile intervals use 10,000 paired participant resamples. They exclude training uncertainty and multiplicity adjustment.</p>
+<p class="summary">We fixed the ECG evaluation after seeing wrist results. Age, referral, sensors and time origins differ. One recording cannot establish performance on another night, in naps, beyond six hours or in clinical decisions.</p>
+<h3>Sources</h3>
+<ol class="cites"><li><a href="https://doi.org/10.13026/hmhs-py35">Walch · PhysioNet (2019)</a> · Motion and heart rate from a wrist-worn wearable and labeled sleep from polysomnography</li>
+<li><a href="https://doi.org/10.1093/sleep/zsz180">Walch et al. (2019)</a> · Wrist signals and staging</li>
+<li><a href="https://doi.org/10.13026/C23K5S">Moody · PhysioNet (1999)</a> · MIT-BIH Polysomnographic Database</li>
+<li><a href="https://doi.org/10.13026/C2X676">Kemp et al. · PhysioNet (2018)</a> · Sleep-EDF Database Expanded</li>
+<li><a href="https://doi.org/10.1161/01.CIR.101.23.e215">Goldberger et al. (2000)</a> · PhysioNet</li>
+<li><a href="https://doi.org/10.3389/fphys.2021.623401">Shirota et al. (2021)</a> · Adaptation to the first laboratory night</li></ol>
+<p class="small">Contains information from the three PhysioNet datasets above, each v1.0.0, adapted for alignment, model training and aggregate checks. <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</a></p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/883193ceb25d033833eec6ca50ce2fcc8a5c6f2e/tools/evidence/NIGHT_PULSE_PLAN.md">Split</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/883193ceb25d033833eec6ca50ce2fcc8a5c6f2e/tools/evidence/NIGHT_PULSE_LOCK.md">Frozen models</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/883193ceb25d033833eec6ca50ce2fcc8a5c6f2e/tools/evidence/NIGHT_PULSE_EXTERNAL_PLAN.md">ECG plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/883193ceb25d033833eec6ca50ce2fcc8a5c6f2e/tools/evidence/NIGHT_PULSE.md">Reproduction</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/883193ceb25d033833eec6ca50ce2fcc8a5c6f2e/tools/evidence/night_pulse_bias.json">Bias results</a></p>
+<footer><a href="#en-start">Sleep and pulse</a><span>07　/　07</span></footer></section>
+</article>
+</main>
+</body>
+</html>

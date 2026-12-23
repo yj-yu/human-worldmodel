@@ -1060,6 +1060,8 @@
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
       renal: ['renal.html', t('요당 배설률 분석 · 영문', 'Urinary glucose analysis')],
+      turn: ['turn.html', t('침대 동작 연구', 'Bed movement study')],
+      nocturnal: ['nocturnal.html', t('수면 맥박 연구', 'Sleep pulse study')],
       night: ['night.html', t('수면 연구와 한계', 'Sleep study and limits')],
       flow: ['flow.html', t('요속과 시간 연구', 'Flow and time study')],
       wrist: ['wrist.html', t('맥박 연구와 한계', 'Wrist study and limits')],

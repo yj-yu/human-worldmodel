@@ -4,6 +4,8 @@
 
 [Do sleep stages forecast pulse?](NIGHT_PULSE.md) compares wrist measurements and an external ECG cohort. [Timing a turn onto the bed](BED_RENDER.md) traces the displayed trunk against held-out waist sensor data.
 
+[Trunk rotation in bed](../../docs/research/turn.html) and [Sleeping pulse](../../docs/research/nocturnal.html) link the bedroom to [timing checks](BED_ALIGNMENT.md) and [two pulse cohorts](NIGHT_PULSE.md). Run `python tools/evidence/bed_render_paper.py --check` and `python tools/evidence/night_pulse_paper.py --check` to compare the bilingual editions with the pinned aggregate results.
+
 [Six hours from lights out](NIGHT.md) compares next-step forecasts with autonomous sleep stages. [Reassignment](NIGHT_AGE.md), [anonymous mixtures](NIGHT_MIX.md) and [missing labels](NIGHT_GAPS.md) check the choice of comparator and scoring grid. [Read the draft](../../docs/research/night.html) in English or Korean.
 
 [How wide should the next hour’s PM₂.₅ range be?](OUTDOOR_INTERVAL.md) checks outdoor forecasts in Seoul and Beijing. Intervals targeting 80% coverage contained 79.3% of Seoul test values and 45.9% of Beijing values.

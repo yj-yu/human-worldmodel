@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>평균이 놓친 110밀리초 · A mean missed 110 milliseconds</title>
+<style>
+:root{--ink:#162f3b;--teal:#00665f;--rust:#a44320;--gray:#475f68;--rule:#c2d1d3;--wash:#eef6f4;
+  color:var(--ink);background:#e7edec;font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+article[lang=ko]{word-break:keep-all}
+article[lang=en] h1,article[lang=en] h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.028em}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,a:hover{color:var(--rust)}
+body>input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+#kr:checked~main [lang=en],#en:checked~main [lang=ko]{display:none}
+nav,main{width:min(100%,900px);margin:0 auto}
+nav{display:flex;gap:4px;align-items:center;padding:16px 0;font-size:14px}
+nav a{font-weight:bold;margin-right:auto}
+nav label{cursor:pointer;padding:7px 15px;border:1px solid var(--teal);border-radius:26px;color:var(--teal)}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{color:#fff;background:var(--teal)}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en]{outline:3px solid var(--rust);outline-offset:3px}
+section{background:white;padding:50px 8%;margin:0 auto 18px;box-shadow:0 3px 16px #12273408}
+header,footer{font-size:.76em;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;font-weight:bold;color:var(--gray)}
+header{padding-bottom:12px;border-bottom:2px solid var(--teal);margin-bottom:2.3em}
+header b{color:var(--teal);letter-spacing:.05em;text-transform:uppercase}
+header span{text-align:right}
+footer{margin-top:2.3em;border-top:1px solid var(--rule);padding-top:13px}
+footer a{text-decoration:none}
+h1,h2,h3{line-height:1.22;margin:.3em 0 .6em;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:2.53em}
+h2{font-size:1.94em}
+h3{font-size:1.06em;color:var(--teal);margin-top:1.3em}
+p{margin:.8em 0}
+.lead{font-size:1.15em;line-height:1.54}
+.eyebrow{font-size:.78em;color:var(--teal);font-weight:bold;letter-spacing:.07em;text-transform:uppercase}
+.summary{padding:1.1em 1.25em;background:var(--wash);border-left:3px solid var(--teal);margin:1.25em 0}
+.summary p{margin:.28em 0}
+.summary strong{font-size:1.32em;color:var(--teal)}
+small,figcaption,caption,.small{font-size:.83em;color:var(--gray);line-height:1.5}
+figure{margin:1.6em 0}
+figcaption{margin-top:.6em}
+.timeline{display:flex;gap:4px;margin:.45em 0}
+.timeline span{padding:1.1em .6em;flex:1;text-align:center;font-weight:700;
+  background:var(--wash);border-top:4px solid var(--teal)}
+.timeline span+span{background:#f5efe9;border-color:var(--rust)}
+.timeline span:last-child{background:#f4f7f9;border-color:var(--ink);border-top-style:dashed}
+.timeline small{display:block;font-weight:normal;font-size:.77em}
+table{width:100%;border-collapse:collapse;font-size:.86em;margin:1.1em 0;border-top:1.5px solid var(--teal)}
+th,td{text-align:right;padding:.52em .45em;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+caption{text-align:left;font-weight:bold;margin-bottom:.4em}
+thead th{color:var(--teal)}
+tbody th{font-weight:500}
+td{white-space:nowrap}
+tbody tr:hover td,tbody tr:hover th{background:var(--wash)}
+.good{color:var(--teal)}.bad{color:var(--rust)}
+
+ol{padding-left:1.45em;margin:.65em 0}
+li{padding-left:.3em;margin-bottom:.55em}
+li::marker{color:var(--teal);font-weight:bold}
+code{font-size:.94em;color:var(--ink)}
+.meta{font-size:.78em;color:var(--gray)}
+@media screen and (max-width:940px){nav{padding:15px 5%}}
+@media screen and (max-width:640px){
+ :root{font-size:16px}
+ h1{font-size:2.02em} h2{font-size:1.67em}
+ section{padding:32px 5%}
+ .lead{font-size:1.06em}
+ header,footer{font-size:.71em}
+ .timeline{gap:2px;font-size:.88em}
+ .timeline span{padding:.8em 3px}
+ .timeline small{font-size:.78em}
+ table,tbody,caption,tbody th{display:block;width:100%}
+ table{font-size:.9em}
+ caption{padding-top:9px}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ thead tr,thead th{max-width:1px;padding:0;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--rule)}
+ tbody th{grid-column:1/-1;font-weight:bold;color:var(--teal)}
+ td,th{padding:.25em .15em;border:none}
+ td{text-align:center;font-size:.94em}
+ td:before{content:attr(data-key);display:block;color:var(--gray);font-size:.79em;margin-bottom:3px}
+ nav label{padding:6px 9px}
+}
+@page{size:A4;margin:0}
+@media print{
+ :root{font-size:10.85pt;background:#fff;line-height:1.5;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{margin:0;box-shadow:none;width:210mm;height:296.9mm;position:relative;
+  break-after:page;padding:16mm 19mm 19mm}
+ section:last-child{break-after:auto}
+ header{margin-bottom:2em}
+ footer{position:absolute;bottom:14mm;left:19mm;right:19mm}
+ a{color:var(--teal)}
+}
+
+.chart{margin:1.2em 0}
+.chart input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+.chart label{display:inline-block;padding:.34em .85em;font-size:.82em;color:var(--teal);border:1px solid var(--teal);margin:0 0 .55em;border-radius:1em;cursor:pointer}
+.chart input:checked+label{background:var(--teal);color:white}
+.chart input:focus-visible+label{outline:3px solid var(--rust);outline-offset:2px}
+.jump{display:flex;flex-wrap:wrap;gap:.5em 1.1em;font-size:.87em;margin:1.5em 0}
+.formula{font-size:.94em;color:var(--ink);padding:.48em .95em;border-left:2px solid var(--rule)}
+.eyebrow{letter-spacing:.045em}
+
+/* Switch plotted conditions without any script or remote dependency. */
+.chart{display:flex;flex-wrap:wrap;gap:0 5px;align-items:center}
+.chart input{left:5%;margin:0}
+.chart .choice,.chart figcaption{width:100%;order:2}
+.chart figcaption{order:3}
+.chart h3{font-size:1em;margin-top:.5em}
+.chart label{border-radius:8px;margin-top:.1em}
+.chart>input:not(:checked)+label+.choice{display:none}
+.chart svg,.plate svg{display:block;width:100%;height:auto;overflow:visible}
+.chart svg text,.plate svg text{font:15px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--gray)}
+.chart svg .a,.plate svg .a{stroke:var(--teal)}
+.chart svg .b,.plate svg .b{stroke:var(--rust);stroke-dasharray:7 4}
+.plate{margin:1em 0 1.1em}
+.legend{display:flex;gap:.3em 1em;flex-wrap:wrap;font-size:.86em;font-weight:600;margin:.2em 0}
+.legend span:before{content:'';display:inline-block;margin:0 6px .23em 0;width:1.7em;border-bottom:.18em solid currentColor}
+.legend .bad:before{border-bottom-style:dashed}
+.legend .neutral:before{border-bottom-style:dotted}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1.1em 0}
+.cards div{background:var(--wash);padding:.8em 1em;border-top:3px solid var(--teal)}
+.cards div+div{background:#f9f1e9;border-color:var(--rust)}
+.cards strong{display:block;font-size:1.5em;margin:.12em 0;letter-spacing:-.03em}
+.cards small{display:block}
+.formula{font-family:Georgia,'Noto Sans CJK KR',serif;background:#f2f6f7;line-height:1.43}
+h3+p{margin-top:-.18em}
+.cites{font-size:.91em}
+.cites li{margin:.45em 0}
+.duo{margin:.8em 0 1.2em}
+.duo .row{display:grid;grid-template-columns:6.5em 1fr 5.15em;align-items:center;gap:8px;margin:.68em 0}
+.duo .row strong{text-align:right;font-size:1.04em}
+.duo .row b{font-size:.9em}
+.duo .strip{background:#f2f4f5;border-radius:5px;display:flex;position:relative;overflow:hidden}
+.duo .strip span{font-size:.86em;padding:.5em 0;color:#fff;background:var(--teal);text-align:center;font-weight:bold}
+.duo .strip span+span{background:var(--rust)}
+.duo .strip i{position:absolute;top:.3em;bottom:.3em;border-radius:5px}
+.duo .strip .zero{background:#45555c;width:1px;top:0;bottom:0}
+.duo .strip i:first-child{background:var(--teal)}
+.duo .row:nth-child(2) i:first-child{background:var(--rust)}
+.duo .row .bounds{height:1.7em}
+.duo .compare{display:grid;grid-template-columns:7.5em 1fr 7.5em}
+.duo .compare strong{font-size:.94em}
+.compact{font-size:.91em}
+@media screen and (max-width:640px){
+ .chart label{font-size:.8em;padding:.46em .73em}
+ td{white-space:normal}
+ tbody tr:has(td:nth-child(5):last-child),tbody tr:has(td:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ table,tbody,tbody tr{max-width:100%}
+ .cards{gap:8px}
+ .cards div{font-size:.9em;padding:.65em}
+ .cards strong{font-size:1.34em}
+ .cards small{font-size:.93em}
+ .duo .row{grid-template-columns:1fr auto;gap:5px}
+ .duo .strip{grid-column:1/-1;grid-row:2}
+ .chart svg text,.plate svg text{font-size:19px}
+}
+@media print{
+ .chart label,.chart input,.jump{display:none}
+ .chart{margin:.85em 0;display:block}
+ .chart>input:not(:checked)+label+.choice.default{display:block}
+ .chart .choice:not(.default){display:none}
+ article[lang=ko]{font-size:11.9pt}
+ article[lang=en]{font-size:11.75pt}
+ h1{font-size:2.35em}
+ h2{font-size:1.83em}
+ header{margin-bottom:1.5em}
+ .summary{margin:1em 0}
+ tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<input id="kr" type="radio" name="language" checked>
+<input id="en" type="radio" name="language">
+<nav><a href="./">Human Worldmodel</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<article lang="ko">
+<section id="ko-start"><header><b>Human Worldmodel　/　18</b><span>연구 초안</span></header>
+<h1>평균이 놓친 110밀리초</h1>
+<p class="eyebrow">침대 동작의 시간 분포 · UCI HAPT · 2026년 12월 23일</p>
+<p class="lead">같은 캐릭터가 같은 자세를 같은 순서로 거쳐 침대에 눕는다. 도중에 몸통을 돌리는 속도만 바꾸면 실제 사람의 회전 시점에 더 가까워질까?</p>
+<div class="cards"><div>회전 시점 오차<strong>426 → 316 ms</strong><small>전체 분포로 비교</small></div>
+<div>평균 시각의 차이<strong>−0.21 ms</strong><small>288.69에서 288.48로</small></div></div>
+<p>휴대전화의 허리 회전 기록으로 눕기와 일어나 앉기의 시간 곡선을 구했다. 3D 인물의 몸통이 이 곡선을 따라가도록 재생 속도를 고쳤다. 학습에서 뺀 9명의 동작 36회를 비교하니 8명에서 평균 오차가 줄었다.</p>
+<figure class="duo">
+<div class="row"><b>수정 전</b><div class="strip"><span style="width:65.61190%">288.69</span><span style="width:31.22166%">137.38</span></div><strong>426.07</strong></div>
+<div class="row"><b>수정 후</b><div class="strip"><span style="width:65.56326%">288.48</span><span style="width:6.17906%"> </span></div><strong>315.67</strong></div>
+<figcaption>그림 1 · 시간 오차 W₁을 두 부분으로 나눴다. 청록색은 무게중심의 시차, 갈색은 앞서다 뒤처지거나 뒤처지다 앞서면서 평균에서 지워진 오차다. 갈색 부분은 137.38에서 27.19 ms로 줄었다.</figcaption></figure>
+<p class="summary">두 버전의 시작을 함께 옮겼다. 각 동작을 최대 250 ms 앞당기거나 늦춰도 수정 후의 평균 오차가 더 작았다. 동작별 오차를 381 ms까지 허용하면 평균 오차의 순서를 바꿀 수 있었다.</p>
+<p>평균은 시간축의 무게중심으로 정의했다. 각각의 작은 회전각을 그 회전이 일어난 시각에 놓고, 각도를 가중치로 평균한 시각이다.</p>
+<p class="small">사후 분석 · 동료 심사 전 · 미투고. 회전이 일어나는 시점만 평가했다. 겉모습의 자연스러움이나 관절의 정확도는 측정하지 않았다.</p>
+<div class="jump"><a href="#ko-phone">허리 센서</a><a href="#ko-pose">몸통 회전</a><a href="#ko-area">오차</a><a href="#ko-offset">시작 오차</a><a href="#ko-bounds">경계 계산</a><a href="#ko-audit">자료</a><a href="../#world/bed">침대 동작 열기</a></div>
+<footer><a href="#ko-start">회전의 타이밍</a><span>01　/　07</span></footer></section>
+<section id="ko-phone"><header><b>Human Worldmodel　/　18</b><span>자료와 첫 비교</span></header>
+<h2>눕는 동작을 거꾸로 틀면 될까?</h2>
+<p>UCI HAPT의 19~48세 참여자 30명은 허리에 휴대전화를 찼다. 영상으로 붙인 동작 구간 중 앉았다 눕기와 누웠다 앉기(9, 10)를 골랐다. 시작과 끝, 방향을 안다고 두었다. 동작 검출은 평가하지 않았다.</p>
+<p>50 Hz의 각속도 크기에 0.02초를 곱해 누적한 뒤 마지막 값으로 나눴다. 되돌아오는 회전도 더한다. 시간도 0에서 1로 바꿔 101개 지점 사이를 직선으로 이었다. 반복은 사람별로 먼저 평균했다.</p>
+<p>공식 학습 명단에서 눕기 21명 42회, 앉기 20명 42회를 썼다. 나머지 9명은 방향마다 2회씩이었다. 방향별 평균 곡선은 시간의 절반에서 각각 55.9%, 48.6%만큼 회전했다.</p>
+<table><caption>표 1 · 누적 회전 비율의 평균 절대 오차 (%p)</caption><thead><tr>
+<th scope="col">시간 곡선</th>
+<th scope="col">눕기</th>
+<th scope="col">일어나 앉기</th>
+<th scope="col">전체</th>
+</tr></thead><tbody>
+<tr><th scope="row">방향별</th>
+<td data-key="눕기">3.177</td>
+<td data-key="일어나 앉기">3.535</td>
+<td data-key="전체">3.356</td>
+</tr>
+<tr><th scope="row">통합</th>
+<td data-key="눕기">3.602</td>
+<td data-key="일어나 앉기">3.889</td>
+<td data-key="전체">3.745</td>
+</tr>
+<tr><th scope="row">역재생</th>
+<td data-key="눕기">4.721</td>
+<td data-key="일어나 앉기">4.671</td>
+<td data-key="전체">4.696</td>
+</tr>
+<tr><th scope="row">일정 속도</th>
+<td data-key="눕기">5.916</td>
+<td data-key="일어나 앉기">6.271</td>
+<td data-key="전체">6.094</td>
+</tr>
+<tr><th scope="row">최소 저크</th>
+<td data-key="눕기">7.068</td>
+<td data-key="일어나 앉기">5.253</td>
+<td data-key="전체">6.161</td>
+</tr>
+</tbody></table>
+<p class="small">곡선 내부 99개 지점에서 오차의 절댓값을 구했다. 역재생은 반대 방향 곡선 F에 1 − F(1 − u)를 적용한다. 통합은 역재생과 방향별 곡선의 평균이다. 최소 저크 기준은 10u³ − 15u⁴ + 6u⁵다.</p>
+<p>방향별 곡선과 통합 곡선의 차이는 −0.389%p였다. 가운데 90%만 잘라 다시 정규화하면 차이는 −0.426%p, 95% 구간은 [−0.832, +0.038]이었다. 적은 표본이라 어떤 곡선이 더 좋은지 단정하기 어렵다.</p>
+<p class="small">학습용 계수를 고정한 뒤 시험 신호를 열었다. 연속한 주석 642쌍의 끝과 다음 시작의 차이는 모두 한 표본이었다. 양 끝을 포함해 0부터 세고, 시작과 끝을 각각 한 표본씩 옮겨 9가지로 다시 학습하고 평가했다. 방향별 곡선과 통합 곡선의 차이는 −0.518~−0.281%p였다.</p>
+<footer><a href="#ko-start">회전의 타이밍</a><span>02　/　07</span></footer></section>
+<section id="ko-pose"><header><b>Human Worldmodel　/　18</b><span>구현 확인</span></header>
+<h2>몸통은 입력 곡선을 그대로 따르지 않았다</h2>
+<p>처음에는 누운 자세까지의 경로 매개변수 q에 학습한 누적 비율 F(u)를 바로 넣었다. 일어나 앉을 때는 1 − F(u)를 썼다. 하지만 몸통이 기울면서 방향을 바꾸는 구간에서 같은 q의 변화가 더 큰 회전을 만들었다.</p>
+<div class="legend"><span class="bad">몸통 · 수정 전</span><span class="good">몸통 · 수정 후</span></div>
+<figure class="chart">
+<input type="radio" name="ko-rotation" id="ko-rotation-0" checked><label for="ko-rotation-0">눕기</label>
+<div class="choice default"><svg aria-hidden="true" viewBox="0 0 600 212" fill="none"><path stroke="#cad8d8" d="M54.0 18V176M54 176.0H574"/><text x="54.0" y="204" text-anchor="middle">0%</text><text x="44" y="181.0" text-anchor="end">0%</text><path stroke="#cad8d8" d="M184.0 18V176M54 136.5H574"/><text x="184.0" y="204" text-anchor="middle">25%</text><text x="44" y="141.5" text-anchor="end">25%</text><path stroke="#cad8d8" d="M314.0 18V176M54 97.0H574"/><text x="314.0" y="204" text-anchor="middle">50%</text><text x="44" y="102.0" text-anchor="end">50%</text><path stroke="#cad8d8" d="M444.0 18V176M54 57.5H574"/><text x="444.0" y="204" text-anchor="middle">75%</text><text x="44" y="62.5" text-anchor="end">75%</text><path stroke="#cad8d8" d="M574.0 18V176M54 18.0H574"/><text x="574.0" y="204" text-anchor="middle">100%</text><text x="44" y="23.0" text-anchor="end">100%</text><path class="b" stroke-width="3.5" d="M54.0,176.000L59.2,176.000L64.4,176.000L69.6,176.000L74.8,175.987L80.0,175.939L85.2,175.835L90.4,175.659L95.6,175.393L100.8,175.018L106.0,174.533L111.2,173.940L116.4,173.242L121.6,172.437L126.8,171.525L132.0,170.503L137.2,169.344L142.4,168.041L147.6,166.603L152.8,165.098L158.0,163.464L163.2,161.773L168.4,160.090L173.6,158.420L178.8,156.786L184.0,155.139L189.2,153.461L194.4,151.700L199.6,149.933L204.8,148.041L210.0,146.044L215.2,143.850L220.4,141.472L225.6,138.932L230.8,136.228L236.0,133.336L241.2,130.308L246.4,127.264L251.6,124.155L256.8,121.048L262.0,117.822L267.2,114.461L272.4,110.975L277.6,107.412L282.8,103.816L288.0,100.000L293.2,96.161L298.4,92.465L303.6,88.862L308.8,85.337L314.0,81.778L319.2,78.121L324.4,74.557L329.6,71.124L334.8,67.855L340.0,64.609L345.2,61.387L350.4,58.305L355.6,55.275L360.8,52.303L366.0,49.440L371.2,46.707L376.4,44.137L381.6,41.762L386.8,39.666L392.0,37.694L397.2,35.901L402.4,34.204L407.6,32.512L412.8,31.014L418.0,29.673L423.2,28.455L428.4,27.326L433.6,26.321L438.8,25.365L444.0,24.461L449.2,23.622L454.4,22.880L459.6,22.218L464.8,21.576L470.0,20.995L475.2,20.467L480.4,19.999L485.6,19.594L490.8,19.249L496.0,18.948L501.2,18.695L506.4,18.492L511.6,18.339L516.8,18.212L522.0,18.127L527.2,18.067L532.4,18.025L537.6,18.004L542.8,18.000L548.0,18.000L553.2,18.000L558.4,18.000L563.6,18.000L568.8,18.000L574.0,18.000"/><path class="a" stroke-width="3.5" d="M54.0,176.000L59.2,175.963L64.4,174.822L69.6,173.831L74.8,172.894L80.0,171.841L85.2,170.605L90.4,169.248L95.6,167.778L100.8,166.217L106.0,164.622L111.2,163.004L116.4,161.377L121.6,159.724L126.8,158.045L132.0,156.328L137.2,154.533L142.4,152.649L147.6,150.691L152.8,148.739L158.0,146.700L163.2,144.655L168.4,142.650L173.6,140.646L178.8,138.703L184.0,136.796L189.2,134.926L194.4,133.054L199.6,131.272L204.8,129.463L210.0,127.654L215.2,125.774L220.4,123.842L225.6,121.884L230.8,119.899L236.0,117.870L241.2,115.833L246.4,113.857L251.6,111.901L256.8,109.997L262.0,108.065L267.2,106.090L272.4,104.075L277.6,102.041L282.8,100.006L288.0,97.862L293.2,95.713L298.4,93.647L303.6,91.631L308.8,89.654L314.0,87.649L319.2,85.580L324.4,83.551L329.6,81.584L334.8,79.695L340.0,77.805L345.2,75.911L350.4,74.080L355.6,72.258L360.8,70.445L366.0,68.670L371.2,66.920L376.4,65.190L381.6,63.501L386.8,61.922L392.0,60.342L397.2,58.808L402.4,57.248L407.6,55.559L412.8,53.923L418.0,52.313L423.2,50.709L428.4,49.091L433.6,47.528L438.8,45.931L444.0,44.332L449.2,42.758L454.4,41.274L459.6,39.866L464.8,38.400L470.0,36.965L475.2,35.548L480.4,34.164L485.6,32.841L490.8,31.578L496.0,30.337L501.2,29.135L506.4,28.000L511.6,26.987L516.8,25.960L522.0,25.083L527.2,24.260L532.4,23.419L537.6,22.624L542.8,21.802L548.0,21.086L553.2,20.435L558.4,19.812L563.6,18.855L568.8,18.001L574.0,18.000"/></svg></div>
+<input type="radio" name="ko-rotation" id="ko-rotation-1"><label for="ko-rotation-1">일어나 앉기</label>
+<div class="choice"><svg aria-hidden="true" viewBox="0 0 600 212" fill="none"><path stroke="#cad8d8" d="M54.0 18V176M54 176.0H574"/><text x="54.0" y="204" text-anchor="middle">0%</text><text x="44" y="181.0" text-anchor="end">0%</text><path stroke="#cad8d8" d="M184.0 18V176M54 136.5H574"/><text x="184.0" y="204" text-anchor="middle">25%</text><text x="44" y="141.5" text-anchor="end">25%</text><path stroke="#cad8d8" d="M314.0 18V176M54 97.0H574"/><text x="314.0" y="204" text-anchor="middle">50%</text><text x="44" y="102.0" text-anchor="end">50%</text><path stroke="#cad8d8" d="M444.0 18V176M54 57.5H574"/><text x="444.0" y="204" text-anchor="middle">75%</text><text x="44" y="62.5" text-anchor="end">75%</text><path stroke="#cad8d8" d="M574.0 18V176M54 18.0H574"/><text x="574.0" y="204" text-anchor="middle">100%</text><text x="44" y="23.0" text-anchor="end">100%</text><path class="b" stroke-width="3.5" d="M54.0,176.000L59.2,176.000L64.4,176.000L69.6,176.000L74.8,176.000L80.0,176.000L85.2,176.000L90.4,175.999L95.6,175.982L100.8,175.938L106.0,175.865L111.2,175.760L116.4,175.615L121.6,175.423L126.8,175.181L132.0,174.884L137.2,174.524L142.4,174.089L147.6,173.589L152.8,173.009L158.0,172.348L163.2,171.631L168.4,170.825L173.6,169.889L178.8,168.855L184.0,167.761L189.2,166.571L194.4,165.297L199.6,163.882L204.8,162.317L210.0,160.586L215.2,158.637L220.4,156.519L225.6,154.279L230.8,151.896L236.0,149.311L241.2,146.593L246.4,143.718L251.6,140.707L256.8,137.577L262.0,134.453L267.2,131.242L272.4,127.964L277.6,124.651L282.8,121.322L288.0,117.935L293.2,114.437L298.4,110.814L303.6,107.042L308.8,103.276L314.0,99.516L319.2,95.719L324.4,91.916L329.6,88.116L334.8,84.326L340.0,80.470L345.2,76.625L350.4,72.817L355.6,68.970L360.8,65.353L366.0,61.827L371.2,58.464L376.4,55.334L381.6,52.480L386.8,49.838L392.0,47.394L397.2,45.076L402.4,42.862L407.6,40.715L412.8,38.808L418.0,37.005L423.2,35.318L428.4,33.677L433.6,32.058L438.8,30.594L444.0,29.179L449.2,27.859L454.4,26.663L459.6,25.552L464.8,24.525L470.0,23.595L475.2,22.735L480.4,21.973L485.6,21.292L490.8,20.703L496.0,20.196L501.2,19.751L506.4,19.347L511.6,19.028L516.8,18.758L522.0,18.545L527.2,18.372L532.4,18.233L537.6,18.131L542.8,18.064L548.0,18.023L553.2,18.003L558.4,18.000L563.6,18.000L568.8,18.000L574.0,18.000"/><path class="a" stroke-width="3.5" d="M54.0,176.000L59.2,176.000L64.4,175.799L69.6,174.729L74.8,173.997L80.0,173.304L85.2,172.539L90.4,171.687L95.6,170.767L100.8,169.823L106.0,168.826L111.2,167.793L116.4,166.682L121.6,165.500L126.8,164.253L132.0,162.950L137.2,161.576L142.4,160.112L147.6,158.612L152.8,157.045L158.0,155.420L163.2,153.804L168.4,152.125L173.6,150.314L178.8,148.450L184.0,146.604L189.2,144.756L194.4,142.954L199.6,141.136L204.8,139.327L210.0,137.522L215.2,135.674L220.4,133.835L225.6,132.036L230.8,130.250L236.0,128.431L241.2,126.624L246.4,124.804L251.6,122.948L256.8,121.049L262.0,119.179L267.2,117.281L272.4,115.362L277.6,113.440L282.8,111.524L288.0,109.588L293.2,107.602L298.4,105.556L303.6,103.437L308.8,101.327L314.0,99.225L319.2,97.101L324.4,94.969L329.6,92.826L334.8,90.671L340.0,88.451L345.2,86.200L350.4,83.921L355.6,81.554L360.8,79.254L366.0,76.922L371.2,74.594L376.4,72.315L381.6,70.120L386.8,67.965L392.0,65.846L397.2,63.705L402.4,61.522L407.6,59.266L412.8,57.145L418.0,55.051L423.2,53.040L428.4,51.072L433.6,49.144L438.8,47.371L444.0,45.612L449.2,43.918L454.4,42.322L459.6,40.775L464.8,39.271L470.0,37.829L475.2,36.407L480.4,35.053L485.6,33.741L490.8,32.505L496.0,31.330L501.2,30.186L506.4,29.014L511.6,27.950L516.8,26.903L522.0,25.917L527.2,24.951L532.4,23.982L537.6,23.058L542.8,22.202L548.0,21.397L553.2,20.637L558.4,19.910L563.6,18.918L568.8,18.021L574.0,18.000"/></svg></div>
+<figcaption>그림 2 · 가로축은 동작 시간, 세로축은 누적 몸통 회전의 백분율이다. 각 선은 101개 지점을 이었다. 인쇄본은 눕는 동작이다.</figcaption></figure>
+<p>회전 경로를 512구간으로 나눠 이웃한 자세의 상대 회전각을 누적하고 정규화한 함수를 A라 했다. 이제 q = A⁻¹(F(u))로 둔다. 복귀할 때는 역함수 안에서 방향을 바꾼다. 회전이 거의 없는 양 끝 1% 부근은 3차식으로 이어 손발이 튀지 않게 했다.</p>
+<table><caption>표 2 · 입력 곡선과 몸통 사이의 평균 절대 오차 및 수정 후 최댓값 (%p)</caption><thead><tr>
+<th scope="col">방향</th>
+<th scope="col">수정 전 평균</th>
+<th scope="col">수정 후 평균</th>
+<th scope="col">수정 후 최대</th>
+</tr></thead><tbody>
+<tr><th scope="row">눕기</th>
+<td data-key="수정 전 평균">7.941</td>
+<td data-key="수정 후 평균">0.012</td>
+<td data-key="수정 후 최대">0.437</td>
+</tr>
+<tr><th scope="row">일어나 앉기</th>
+<td data-key="수정 전 평균">7.653</td>
+<td data-key="수정 후 평균">0.014</td>
+<td data-key="수정 후 최대">0.438</td>
+</tr>
+</tbody></table>
+<p class="small">회전 행렬 U, V 사이의 각 θ는 ‖U − V‖² = 8 sin²(θ/2)로도 구할 수 있다. 수정 전 경로는 입력과 최대 14.60%p 차이가 났다. 두 버전 모두 총 경로 길이는 약 2.477 rad였다.</p>
+<p class="small">몸통에 연결된 단면의 회전 행렬을 방향마다 401번 읽었다. 399개 내부 지점을 평균했다. 하나 걸러 다시 구해도 공통 지점에서 차이는 최대 0.0021%p 이내였다. 이는 입력 곡선을 구현한 정확도다.</p>
+<footer><a href="#ko-start">회전의 타이밍</a><span>03　/　07</span></footer></section>
+<section id="ko-area"><header><b>Human Worldmodel　/　18</b><span>관측 기록과 비교</span></header>
+<h2>빠른 부분과 느린 부분이 상쇄된다</h2>
+<p>동작 시작을 맞췄다. 대표 길이는 훈련 때 사람별 평균 시간의 중앙값으로 눕기 4.14초, 앉기 3.70초다. 시험 때 실제 길이와의 평균 절대 차이는 0.60초다. 통합 곡선은 양쪽 다 3.83초를 쓴다.</p>
+<p>실제 초 단위로 누적 회전 비율 두 곡선을 겹쳤다. 관측 쪽은 50 Hz의 원래 지점을 썼다. 선형 보간하고 끝 뒤에는 1로 고정했다. 교차점에서 잘라 곡선 사이의 면적을 더하면 1차 바서슈타인 거리 W₁이다.</p>
+<div class="formula">W₁ = P + N = |P − N| + 2 min(P, N)</div>
+<p>P와 N은 한 곡선이 다른 곡선 위와 아래에 있는 면적의 크기다. 두 평균 회전 시각의 차이는 절댓값으로 |P − N|이다. 예를 들어 0~4초와 1~3초에 일정한 속도로 돌면 중심은 둘 다 2초지만 W₁은 0.5초다.</p>
+<table><caption>표 3 · 회전 오차 (ms). 무게중심 시차에는 대표 길이를 썼다.</caption><thead><tr>
+<th scope="col">곡선</th>
+<th scope="col">대표 길이</th>
+<th scope="col">실제 길이</th>
+<th scope="col">중심 시차</th>
+</tr></thead><tbody>
+<tr><th scope="row">몸통 · 수정 전</th>
+<td data-key="대표 길이">426.1</td>
+<td data-key="실제 길이">308.0</td>
+<td data-key="중심 시차">288.7</td>
+</tr>
+<tr><th scope="row">몸통 · 수정 후</th>
+<td data-key="대표 길이">315.7</td>
+<td data-key="실제 길이">131.6</td>
+<td data-key="중심 시차">288.5</td>
+</tr>
+<tr><th scope="row">방향별</th>
+<td data-key="대표 길이">315.6</td>
+<td data-key="실제 길이">131.5</td>
+<td data-key="중심 시차">288.5</td>
+</tr>
+<tr><th scope="row">통합</th>
+<td data-key="대표 길이">332.7</td>
+<td data-key="실제 길이">148.0</td>
+<td data-key="중심 시차">301.2</td>
+</tr>
+<tr><th scope="row">역재생</th>
+<td data-key="대표 길이">399.6</td>
+<td data-key="실제 길이">186.7</td>
+<td data-key="중심 시차">369.2</td>
+</tr>
+<tr><th scope="row">일정 속도</th>
+<td data-key="대표 길이">369.3</td>
+<td data-key="실제 길이">237.0</td>
+<td data-key="중심 시차">309.1</td>
+</tr>
+<tr><th scope="row">최소 저크</th>
+<td data-key="대표 길이">397.4</td>
+<td data-key="실제 길이">244.8</td>
+<td data-key="중심 시차">309.1</td>
+</tr>
+</tbody></table>
+<p>대표 길이에서 몸통 수정 후와 전의 차이 <b>−110.4 ms</b> [−153.7, −65.5]. 실제 길이는 끝을 미리 아는 조건이다. 대표 길이에서 방향별 입력과 통합 입력의 차이는 −17.1 ms [−45.1, +10.3]였다.</p>
+<p class="small">동작별 점수를 사람과 방향 안에서 평균한 다음 방향을 똑같이, 마지막으로 사람을 똑같이 가중했다. 95% 구간은 시험 참여자를 5,000회 짝지어 복원 추출한 백분위다. 학습과 분석 선택의 불확실성은 빠졌다.</p>
+<footer><a href="#ko-start">회전의 타이밍</a><span>04　/　07</span></footer></section>
+<section id="ko-offset"><header><b>Human Worldmodel　/　18</b><span>사후 민감도 분석</span></header>
+<h2>두 영상을 함께 늦추거나 당기면</h2>
+<p>기록은 그대로 두고 두 버전의 시작만 같은 δ만큼 옮겼다. 앞당기면 음수다. 관측 구간의 경계에서 표본을 빼거나 더하는 것과 다르다. 여기서는 대표 길이만 쓴다.</p>
+<figure class="plate"><svg aria-hidden="true" viewBox="0 0 600 186" fill="none"><path stroke="#cad8d8" d="M68 152.6H578"/><text x="57" y="157.6" text-anchor="end">−120</text><path stroke="#cad8d8" d="M68 93.8H578"/><text x="57" y="98.8" text-anchor="end">−60</text><path stroke="#193942" d="M68 35.0H578"/><text x="57" y="40.0" text-anchor="end">0</text><path stroke="#cad8d8" d="M68.0 12V153"/><text x="68.0" y="181" text-anchor="middle">−2 s</text><path stroke="#cad8d8" d="M195.5 12V153"/><text x="195.5" y="181" text-anchor="middle">−1 s</text><path stroke="#cad8d8" d="M323.0 12V153"/><text x="323.0" y="181" text-anchor="middle">0 s</text><path stroke="#cad8d8" d="M450.5 12V153"/><text x="450.5" y="181" text-anchor="middle">1 s</text><path stroke="#cad8d8" d="M578.0 12V153"/><text x="578.0" y="181" text-anchor="middle">2 s</text><path class="a" stroke-width="3.5" d="M68.000,46.693L74.375,46.693L80.750,46.693L87.125,46.693L93.500,46.693L99.875,46.693L106.250,46.693L112.625,46.693L119.000,46.693L125.375,46.693L131.750,46.693L138.125,46.693L144.500,46.693L150.875,46.680L157.250,46.629L163.625,46.524L170.000,46.194L176.375,45.773L182.750,45.230L189.125,44.456L195.500,43.372L201.875,42.060L208.250,40.457L214.625,38.359L221.000,35.933L227.375,33.723L233.750,32.640L240.125,32.355L246.500,32.387L252.875,33.662L259.250,36.278L265.625,40.691L272.000,47.317L278.375,57.016L284.750,68.917L291.125,80.451L297.500,94.035L303.875,108.410L310.250,123.189L316.625,135.781L323.000,143.193L329.375,146.646L335.750,147.098L342.125,145.172L348.500,141.095L354.875,136.194L361.250,130.628L367.625,124.570L374.000,117.156L380.375,109.380L386.750,101.054L393.125,93.474L399.500,86.649L405.875,80.362L412.250,74.710L418.625,69.530L425.000,65.514L431.375,62.478L437.750,60.049L444.125,57.778L450.500,55.592L456.875,53.450L463.250,51.567L469.625,49.801L476.000,47.810L482.375,45.504L488.750,43.018L495.125,40.502L501.500,38.177L507.875,36.073L514.250,34.206L520.625,32.768L527.000,31.843L533.375,31.055L539.750,30.392L546.125,29.813L552.500,29.248L558.875,28.643L565.250,27.997L571.625,27.341L578.000,26.737"/><circle cx="259.250" cy="36.278" r="5" fill="#a44320"/><circle cx="323.000" cy="143.193" r="5" fill="#a44320"/><circle cx="386.750" cy="101.054" r="5" fill="#a44320"/></svg>
+<figcaption>그림 3 · 36회 모두에 같은 오차(가로축)를 줄 때 수정 후 W₁에서 수정 전 W₁을 뺀 값(ms). 50 ms마다 그렸다. 점은 −0.5초, 0초, +0.5초다.</figcaption>
+</figure>
+<p>모두 0.5초 일찍 시작하면 개선 폭이 1.3 ms로 줄었다. 모두 0.5초 늦으면 67.4 ms였다. 0.55초 앞당기면 수정 후가 1.4 ms 더 나빴다.</p>
+<h3>동작마다 다른 오차도 허용하면</h3>
+<figure class="chart">
+<input type="radio" name="ko-uncertainty" id="ko-uncertainty-0"><label for="ko-uncertainty-0">20 ms</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>같은 오차</b><div class="strip bounds"><i style="left:25.11457%;width:1.71378%"></i><i class="zero" style="left:70%"></i></div><strong>−112.2 … −107.9</strong></div><div class="row compare"><b>동작별 오차</b><div class="strip bounds"><i style="left:23.88292%;width:4.17150%"></i><i class="zero" style="left:70%"></i></div><strong>−115.3 … −104.9</strong></div></div></div>
+<input type="radio" name="ko-uncertainty" id="ko-uncertainty-1"><label for="ko-uncertainty-1">100 ms</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>같은 오차</b><div class="strip bounds"><i style="left:24.18128%;width:9.82326%"></i><i class="zero" style="left:70%"></i></div><strong>−114.5 … −90.0</strong></div><div class="row compare"><b>동작별 오차</b><div class="strip bounds"><i style="left:18.35974%;width:19.89530%"></i><i class="zero" style="left:70%"></i></div><strong>−129.1 … −79.4</strong></div></div></div>
+<input type="radio" name="ko-uncertainty" id="ko-uncertainty-2" checked><label for="ko-uncertainty-2">250 ms</label>
+<div class="choice default"><div class="duo"><div class="row compare"><b>같은 오차</b><div class="strip bounds"><i style="left:24.18128%;width:27.26746%"></i><i class="zero" style="left:70%"></i></div><strong>−114.5 … −46.4</strong></div><div class="row compare"><b>동작별 오차</b><div class="strip bounds"><i style="left:11.86018%;width:45.69454%"></i><i class="zero" style="left:70%"></i></div><strong>−145.3 … −31.1</strong></div></div></div>
+<input type="radio" name="ko-uncertainty" id="ko-uncertainty-3"><label for="ko-uncertainty-3">500 ms</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>같은 오차</b><div class="strip bounds"><i style="left:24.18128%;width:45.29698%"></i><i class="zero" style="left:70%"></i></div><strong>−114.5 … −1.3</strong></div><div class="row compare"><b>동작별 오차</b><div class="strip bounds"><i style="left:7.79825%;width:69.41718%"></i><i class="zero" style="left:70%"></i></div><strong>−155.5 … 18.0</strong></div></div></div>
+<input type="radio" name="ko-uncertainty" id="ko-uncertainty-4"><label for="ko-uncertainty-4">1000 ms</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>같은 오차</b><div class="strip bounds"><i style="left:24.18128%;width:46.91035%"></i><i class="zero" style="left:70%"></i></div><strong>−114.5 … 2.7</strong></div><div class="row compare"><b>동작별 오차</b><div class="strip bounds"><i style="left:4.23436%;width:81.90751%"></i><i class="zero" style="left:70%"></i></div><strong>−164.4 … 40.4</strong></div></div></div>
+<input type="radio" name="ko-uncertainty" id="ko-uncertainty-5"><label for="ko-uncertainty-5">2000 ms</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>같은 오차</b><div class="strip bounds"><i style="left:24.18128%;width:49.19125%"></i><i class="zero" style="left:70%"></i></div><strong>−114.5 … 8.4</strong></div><div class="row compare"><b>동작별 오차</b><div class="strip bounds"><i style="left:4.03120%;width:83.74848%"></i><i class="zero" style="left:70%"></i></div><strong>−164.9 … 44.4</strong></div></div></div>
+<figcaption>그림 4 · 허용 오차에 따른 평균 차이의 범위(ms). 세로선은 차이가 없는 지점이다. 인쇄본은 250 ms를 보여 준다.</figcaption></figure>
+<p class="summary">0.5초까지 허용하면 모든 동작에 같은 오차를 줘서는 결과가 뒤집히지 않는다. 동작마다 달리 정하면 수정 후가 평균 18.0 ms까지 더 나쁠 수 있다. 이 범위는 가능한 최솟값과 최댓값이다. 확률을 뜻하지 않는다.</p>
+<footer><a href="#ko-start">회전의 타이밍</a><span>05　/　07</span></footer></section>
+<section id="ko-bounds"><header><b>Human Worldmodel　/　18</b><span>경계와 독립 계산</span></header>
+<h2>관측 순위를 따라가면 경계를 구할 수 있다</h2>
+<p>전체 회전 중 비율 p에 이른 관측 시각에서 같은 비율의 모의 시각을 뺀 값을 R(p)라 하자. 1차원 W₁은 같은 순위의 시각 차이를 적분한 값이다.</p>
+<div class="formula">W₁(δ) = ∫₀¹ |R(p) − δ| dp</div>
+<p>두 누적 곡선의 확률 눈금을 합친다. 연속한 눈금 사이에서 두 역함수와 그 차이는 일차식이다. 평평한 부분 양쪽의 시각을 건너뛰어 잇지 않는다. p를 균등하게 뽑으면 R의 분포는 균등분포와 한 점에 몰린 질량의 혼합이다.</p>
+<p>따라서 시차에 따른 두 오차의 차이는 구간마다 최대 2차식이다. 구간 끝, 내부 정지점과 허용 범위의 경계를 검사한다. 공통 오차는 먼저 함수를 평균한 뒤 최댓값을 구한다. 동작별이면 각 최댓값을 평균한다.</p>
+<div class="formula">a &lt; b인 균등 구간 [a,b]의 내부 기여도 · 단위 질량<br>((δ − a)² + (b − δ)²) / (2 (b − a))</div>
+<p class="small">구간 밖에서는 중점까지의 거리다. 한 점에 놓인 질량은 그 점까지의 거리를 쓴다. 두 손실은 바깥쪽에서 기울기가 같아 그 차이는 일정하다.</p>
+<table><caption>표 4 · 평균 차이가 처음 0 이상이 될 수 있는 반경(ms)</caption><thead><tr>
+<th scope="col">길이</th>
+<th scope="col">하한</th>
+<th scope="col">동작별</th>
+<th scope="col">공통</th>
+</tr></thead><tbody>
+<tr><th scope="row">대표 길이</th>
+<td data-key="하한">55.2</td>
+<td data-key="동작별">380–381</td>
+<td data-key="공통">521–522</td>
+</tr>
+<tr><th scope="row">실제 길이</th>
+<td data-key="하한">88.2</td>
+<td data-key="동작별">445–446</td>
+<td data-key="공통">558–559</td>
+</tr>
+</tbody></table>
+<p>각 W₁은 시차의 크기보다 더 변할 수 없어 처음 우위의 절반이 하한이다. 별도 계산에서는 실제 시간축으로 1 ms마다 곡선 사이 면적을 구했다. 각 손실은 시차의 볼록함수다.</p>
+<p class="small">간격 h인 세 구간에서 수정 전 손실의 현 기울기를 a ≤ b ≤ c라 하자. 가운데 구간 안의 최대 차이는 양 끝 중 큰 값에 h(c − a)/4를 더한 값 이하다. 수정 후 손실은 현 아래, 수정 전 손실은 이웃한 두 현의 연장선 위에 있기 때문이다. 두 계산에서 같은 경계를 얻었다. 센서의 표본 간격은 20 ms로, 수치적 경계와 구별해야 한다.</p>
+<footer><a href="#ko-start">회전의 타이밍</a><span>06　/　07</span></footer></section>
+<section id="ko-audit"><header><b>Human Worldmodel　/　18</b><span>해석과 재현</span></header>
+<h2>시작점을 보고 고르면</h2>
+<p>동작 기록 전체를 본 뒤 버전마다 시작점을 따로 고르면 R의 중앙값에서 오차가 최소다. 대표 길이에서 수정 전과 후는 각각
+<b>295.7 → 163.4 ms</b>.
+차이는 −132.3 [−192.8, −66.8] ms.
+회전 중심을 맞춰도 304.0에서 169.4 ms로 내려갔다. 두 방법 다 실제 동작이 끝나야 쓸 수 있다.</p>
+<p>실제 길이와 최적의 시작점을 모두 주면 두 오차는 285.1과 90.4 ms였다. 시간 이동만으로는 수정 전의 오차를 없앨 수 없었다. 같은 집단에서 본 추가 비교이므로 다른 집단과 센서 위치에서 확인할 필요가 있다.</p>
+<p class="summary">허리 센서와 가상 몸통의 위치는 다르다. 정규화하면 회전량, 축과 방향이 사라진다. 표본이 작고 실제 침대와 손발 좌표는 없다. 이 결과로 균형, 안전이나 운동 기능을 판단할 수 없다.</p>
+<p><a href="../#world/bed">침대 동작 열기</a> · 눕기와 일어나 앉기를 골라 동작 막대를 움직인다. 1배속의 회전 구간만 분석했다. 침대 접근, 이불과 수면 시간은 제외했다.</p>
+<h3>자료와 선행 연구</h3>
+<ol class="cites"><li><a href="https://doi.org/10.24432/C54G7M">Reyes-Ortiz, Anguita, Oneto &amp; Parra (2015)</a> · UCI HAPT 341 · CC BY 4.0</li>
+<li><a href="https://doi.org/10.3390/s26196073">Park, Bold &amp; Cha (2026)</a> · 같은 자료의 전환 분류 연구</li>
+<li><a href="https://doi.org/10.1007/s10851-009-0161-2">Huynh (2009)</a> · 3차원 회전의 거리</li>
+<li><a href="https://doi.org/10.1137/1118101">Vallender (1974)</a> · 직선 위 바서슈타인 거리</li>
+<li><a href="https://doi.org/10.1523/JNEUROSCI.05-07-01688.1985">Flash &amp; Hogan (1985)</a> · 팔 동작과 최소 저크 모형</li></ol>
+<p class="small">원자료를 누적·정규화하고 평균과 시간 비교로 바꿨다. 원 신호는 배포하지 않는다. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p class="small">학습 결과를 먼저 고정했다. 몸통과 시차 분석은 첫 비교 뒤 같은 시험군을 다시 썼다. 계획은 저장소 작업 기록이다. 사후 분석 · 동료 심사 전 · 미투고.</p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/c3e3bd0d2ace27034d98894f70fdb493f0ad3a97/tools/evidence/BED_PROTOCOL.md">첫 계획</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c3e3bd0d2ace27034d98894f70fdb493f0ad3a97/tools/evidence/BED_RENDER_PLAN.md">몸통 계획</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c3e3bd0d2ace27034d98894f70fdb493f0ad3a97/tools/evidence/BED_ALIGNMENT_PLAN.md">시차 계획</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c3e3bd0d2ace27034d98894f70fdb493f0ad3a97/tools/evidence/BED.md">학습</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c3e3bd0d2ace27034d98894f70fdb493f0ad3a97/tools/evidence/BED_RENDER.md">검증</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c3e3bd0d2ace27034d98894f70fdb493f0ad3a97/tools/evidence/BED_ALIGNMENT.md">경계 재현</a></p>
+<footer><a href="#ko-start">회전의 타이밍</a><span>07　/　07</span></footer></section>
+</article>
+<article lang="en">
+<section id="en-start"><header><b>Human Worldmodel　/　18</b><span>Research draft</span></header>
+<h1>A mean missed 110 milliseconds</h1>
+<p class="eyebrow">Timing a bed transfer · UCI HAPT · 23 December 2026</p>
+<p class="lead">The same character lies down through the same sequence of poses. If only the timing changes, can the rotation of its trunk better match the timing of human movement?</p>
+<div class="cards"><div>Timing error<strong>426 → 316 ms</strong><small>Comparing distributions</small></div>
+<div>Centroid gap<strong>−0.21 ms</strong><small>From 288.69 to 288.48</small></div></div>
+<p>We estimated separate timing curves from waist-mounted phones for lying down and sitting up. We changed playback so the virtual trunk followed those curves. Across 36 transfers by nine people excluded from training, eight had lower mean error.</p>
+<figure class="duo">
+<div class="row"><b>Original</b><div class="strip"><span style="width:65.61190%">288.69</span><span style="width:31.22166%">137.38</span></div><strong>426.07</strong></div>
+<div class="row"><b>Revised</b><div class="strip"><span style="width:65.56326%">288.48</span><span style="width:6.17906%"> </span></div><strong>315.67</strong></div>
+<figcaption>Figure 1 · Total timing error W₁ in ms. Teal shows the centroid gap. Rust shows the timing error lost when early and late differences cancel. This part fell from 137.38 to 27.19 ms.</figcaption></figure>
+<p class="summary">Mean error stayed lower after revision even if each movement started up to 250 ms early or late, with the same shift for both versions. Allowing 381 ms per movement could reverse the result.</p>
+<p>The mean here is a time centroid. Each small increment of rotation contributes its time, weighted by the angle swept.</p>
+<p class="small">Post hoc analysis. No peer review or submission. We assess rotation timing only. Perceived realism and joint accuracy were not measured.</p>
+<div class="jump"><a href="#en-phone">Waist sensor</a><a href="#en-pose">Trunk</a><a href="#en-area">Error</a><a href="#en-offset">Onsets</a><a href="#en-bounds">Bounds</a><a href="#en-audit">Data</a><a href="../#world/bed">Open the bed</a></div>
+<footer><a href="#en-start">Timing a turn</a><span>01　/　07</span></footer></section>
+<section id="en-phone"><header><b>Human Worldmodel　/　18</b><span>Data and first comparison</span></header>
+<h2>Can we just run the movement backwards?</h2>
+<p>Thirty people aged 19–48 wore a phone at the waist in UCI HAPT. We used the video-labelled sit-to-lie and lie-to-sit intervals (9 and 10). We assumed the label, start and end were known for this first comparison. We did not evaluate detection.</p>
+<p>We summed 0.02 seconds times the norm of each 50 Hz angular velocity and divided by the final sum. Reversals still add rotation. We normalized time to [0,1] and sampled 101 equally spaced points by linear interpolation. We averaged repetitions within each person first.</p>
+<p>The official training split yielded 42 bouts per direction, with 21 people lying down and 20 sitting up. The other nine contributed two bouts each way. Mean training progress halfway through was 55.9% down and 48.6% up.</p>
+<table><caption>Table 1 · Mean absolute error in rotation progress (percentage points)</caption><thead><tr>
+<th scope="col">Profile</th>
+<th scope="col">Lie down</th>
+<th scope="col">Sit up</th>
+<th scope="col">Both</th>
+</tr></thead><tbody>
+<tr><th scope="row">Separate</th>
+<td data-key="Lie down">3.177</td>
+<td data-key="Sit up">3.535</td>
+<td data-key="Both">3.356</td>
+</tr>
+<tr><th scope="row">Pooled</th>
+<td data-key="Lie down">3.602</td>
+<td data-key="Sit up">3.889</td>
+<td data-key="Both">3.745</td>
+</tr>
+<tr><th scope="row">Reverse</th>
+<td data-key="Lie down">4.721</td>
+<td data-key="Sit up">4.671</td>
+<td data-key="Both">4.696</td>
+</tr>
+<tr><th scope="row">Linear</th>
+<td data-key="Lie down">5.916</td>
+<td data-key="Sit up">6.271</td>
+<td data-key="Both">6.094</td>
+</tr>
+<tr><th scope="row">Min. jerk</th>
+<td data-key="Lie down">7.068</td>
+<td data-key="Sit up">5.253</td>
+<td data-key="Both">6.161</td>
+</tr>
+</tbody></table>
+<p class="small">We scored 99 interior points. Reverse uses 1 − F(1 − u) from the other direction. Pooled averages that with the separate profile. Minimum jerk uses 10u³ − 15u⁴ + 6u⁵.</p>
+<p>Separate minus pooled was −0.389 points. Renormalizing the central 90% gave −0.426 [−0.832, +0.038]. The small sample leaves uncertainty about the gain over pooling.</p>
+<p class="small">The fit was frozen before opening test signals. All 642 adjacent annotation pairs placed the next start one sample after the preceding end. We used zero-based inclusive bounds. Refitting and scoring all nine independent endpoint shifts by zero or one sample either way gave differences from −0.518 to −0.281 points.</p>
+<footer><a href="#en-start">Timing a turn</a><span>02　/　07</span></footer></section>
+<section id="en-pose"><header><b>Human Worldmodel　/　18</b><span>Implementation check</span></header>
+<h2>The trunk followed a different curve</h2>
+<p>We originally mapped elapsed fraction u to position q along an authored pose path using trained progress F(u), or 1 − F(u) on return. The same increment in q caused more trunk rotation during the combined lean and turn.</p>
+<div class="legend"><span class="bad">Original trunk</span><span class="good">Revised trunk</span></div>
+<figure class="chart">
+<input type="radio" name="en-rotation" id="en-rotation-0" checked><label for="en-rotation-0">Lie down</label>
+<div class="choice default"><svg aria-hidden="true" viewBox="0 0 600 212" fill="none"><path stroke="#cad8d8" d="M54.0 18V176M54 176.0H574"/><text x="54.0" y="204" text-anchor="middle">0%</text><text x="44" y="181.0" text-anchor="end">0%</text><path stroke="#cad8d8" d="M184.0 18V176M54 136.5H574"/><text x="184.0" y="204" text-anchor="middle">25%</text><text x="44" y="141.5" text-anchor="end">25%</text><path stroke="#cad8d8" d="M314.0 18V176M54 97.0H574"/><text x="314.0" y="204" text-anchor="middle">50%</text><text x="44" y="102.0" text-anchor="end">50%</text><path stroke="#cad8d8" d="M444.0 18V176M54 57.5H574"/><text x="444.0" y="204" text-anchor="middle">75%</text><text x="44" y="62.5" text-anchor="end">75%</text><path stroke="#cad8d8" d="M574.0 18V176M54 18.0H574"/><text x="574.0" y="204" text-anchor="middle">100%</text><text x="44" y="23.0" text-anchor="end">100%</text><path class="b" stroke-width="3.5" d="M54.0,176.000L59.2,176.000L64.4,176.000L69.6,176.000L74.8,175.987L80.0,175.939L85.2,175.835L90.4,175.659L95.6,175.393L100.8,175.018L106.0,174.533L111.2,173.940L116.4,173.242L121.6,172.437L126.8,171.525L132.0,170.503L137.2,169.344L142.4,168.041L147.6,166.603L152.8,165.098L158.0,163.464L163.2,161.773L168.4,160.090L173.6,158.420L178.8,156.786L184.0,155.139L189.2,153.461L194.4,151.700L199.6,149.933L204.8,148.041L210.0,146.044L215.2,143.850L220.4,141.472L225.6,138.932L230.8,136.228L236.0,133.336L241.2,130.308L246.4,127.264L251.6,124.155L256.8,121.048L262.0,117.822L267.2,114.461L272.4,110.975L277.6,107.412L282.8,103.816L288.0,100.000L293.2,96.161L298.4,92.465L303.6,88.862L308.8,85.337L314.0,81.778L319.2,78.121L324.4,74.557L329.6,71.124L334.8,67.855L340.0,64.609L345.2,61.387L350.4,58.305L355.6,55.275L360.8,52.303L366.0,49.440L371.2,46.707L376.4,44.137L381.6,41.762L386.8,39.666L392.0,37.694L397.2,35.901L402.4,34.204L407.6,32.512L412.8,31.014L418.0,29.673L423.2,28.455L428.4,27.326L433.6,26.321L438.8,25.365L444.0,24.461L449.2,23.622L454.4,22.880L459.6,22.218L464.8,21.576L470.0,20.995L475.2,20.467L480.4,19.999L485.6,19.594L490.8,19.249L496.0,18.948L501.2,18.695L506.4,18.492L511.6,18.339L516.8,18.212L522.0,18.127L527.2,18.067L532.4,18.025L537.6,18.004L542.8,18.000L548.0,18.000L553.2,18.000L558.4,18.000L563.6,18.000L568.8,18.000L574.0,18.000"/><path class="a" stroke-width="3.5" d="M54.0,176.000L59.2,175.963L64.4,174.822L69.6,173.831L74.8,172.894L80.0,171.841L85.2,170.605L90.4,169.248L95.6,167.778L100.8,166.217L106.0,164.622L111.2,163.004L116.4,161.377L121.6,159.724L126.8,158.045L132.0,156.328L137.2,154.533L142.4,152.649L147.6,150.691L152.8,148.739L158.0,146.700L163.2,144.655L168.4,142.650L173.6,140.646L178.8,138.703L184.0,136.796L189.2,134.926L194.4,133.054L199.6,131.272L204.8,129.463L210.0,127.654L215.2,125.774L220.4,123.842L225.6,121.884L230.8,119.899L236.0,117.870L241.2,115.833L246.4,113.857L251.6,111.901L256.8,109.997L262.0,108.065L267.2,106.090L272.4,104.075L277.6,102.041L282.8,100.006L288.0,97.862L293.2,95.713L298.4,93.647L303.6,91.631L308.8,89.654L314.0,87.649L319.2,85.580L324.4,83.551L329.6,81.584L334.8,79.695L340.0,77.805L345.2,75.911L350.4,74.080L355.6,72.258L360.8,70.445L366.0,68.670L371.2,66.920L376.4,65.190L381.6,63.501L386.8,61.922L392.0,60.342L397.2,58.808L402.4,57.248L407.6,55.559L412.8,53.923L418.0,52.313L423.2,50.709L428.4,49.091L433.6,47.528L438.8,45.931L444.0,44.332L449.2,42.758L454.4,41.274L459.6,39.866L464.8,38.400L470.0,36.965L475.2,35.548L480.4,34.164L485.6,32.841L490.8,31.578L496.0,30.337L501.2,29.135L506.4,28.000L511.6,26.987L516.8,25.960L522.0,25.083L527.2,24.260L532.4,23.419L537.6,22.624L542.8,21.802L548.0,21.086L553.2,20.435L558.4,19.812L563.6,18.855L568.8,18.001L574.0,18.000"/></svg></div>
+<input type="radio" name="en-rotation" id="en-rotation-1"><label for="en-rotation-1">Sit up</label>
+<div class="choice"><svg aria-hidden="true" viewBox="0 0 600 212" fill="none"><path stroke="#cad8d8" d="M54.0 18V176M54 176.0H574"/><text x="54.0" y="204" text-anchor="middle">0%</text><text x="44" y="181.0" text-anchor="end">0%</text><path stroke="#cad8d8" d="M184.0 18V176M54 136.5H574"/><text x="184.0" y="204" text-anchor="middle">25%</text><text x="44" y="141.5" text-anchor="end">25%</text><path stroke="#cad8d8" d="M314.0 18V176M54 97.0H574"/><text x="314.0" y="204" text-anchor="middle">50%</text><text x="44" y="102.0" text-anchor="end">50%</text><path stroke="#cad8d8" d="M444.0 18V176M54 57.5H574"/><text x="444.0" y="204" text-anchor="middle">75%</text><text x="44" y="62.5" text-anchor="end">75%</text><path stroke="#cad8d8" d="M574.0 18V176M54 18.0H574"/><text x="574.0" y="204" text-anchor="middle">100%</text><text x="44" y="23.0" text-anchor="end">100%</text><path class="b" stroke-width="3.5" d="M54.0,176.000L59.2,176.000L64.4,176.000L69.6,176.000L74.8,176.000L80.0,176.000L85.2,176.000L90.4,175.999L95.6,175.982L100.8,175.938L106.0,175.865L111.2,175.760L116.4,175.615L121.6,175.423L126.8,175.181L132.0,174.884L137.2,174.524L142.4,174.089L147.6,173.589L152.8,173.009L158.0,172.348L163.2,171.631L168.4,170.825L173.6,169.889L178.8,168.855L184.0,167.761L189.2,166.571L194.4,165.297L199.6,163.882L204.8,162.317L210.0,160.586L215.2,158.637L220.4,156.519L225.6,154.279L230.8,151.896L236.0,149.311L241.2,146.593L246.4,143.718L251.6,140.707L256.8,137.577L262.0,134.453L267.2,131.242L272.4,127.964L277.6,124.651L282.8,121.322L288.0,117.935L293.2,114.437L298.4,110.814L303.6,107.042L308.8,103.276L314.0,99.516L319.2,95.719L324.4,91.916L329.6,88.116L334.8,84.326L340.0,80.470L345.2,76.625L350.4,72.817L355.6,68.970L360.8,65.353L366.0,61.827L371.2,58.464L376.4,55.334L381.6,52.480L386.8,49.838L392.0,47.394L397.2,45.076L402.4,42.862L407.6,40.715L412.8,38.808L418.0,37.005L423.2,35.318L428.4,33.677L433.6,32.058L438.8,30.594L444.0,29.179L449.2,27.859L454.4,26.663L459.6,25.552L464.8,24.525L470.0,23.595L475.2,22.735L480.4,21.973L485.6,21.292L490.8,20.703L496.0,20.196L501.2,19.751L506.4,19.347L511.6,19.028L516.8,18.758L522.0,18.545L527.2,18.372L532.4,18.233L537.6,18.131L542.8,18.064L548.0,18.023L553.2,18.003L558.4,18.000L563.6,18.000L568.8,18.000L574.0,18.000"/><path class="a" stroke-width="3.5" d="M54.0,176.000L59.2,176.000L64.4,175.799L69.6,174.729L74.8,173.997L80.0,173.304L85.2,172.539L90.4,171.687L95.6,170.767L100.8,169.823L106.0,168.826L111.2,167.793L116.4,166.682L121.6,165.500L126.8,164.253L132.0,162.950L137.2,161.576L142.4,160.112L147.6,158.612L152.8,157.045L158.0,155.420L163.2,153.804L168.4,152.125L173.6,150.314L178.8,148.450L184.0,146.604L189.2,144.756L194.4,142.954L199.6,141.136L204.8,139.327L210.0,137.522L215.2,135.674L220.4,133.835L225.6,132.036L230.8,130.250L236.0,128.431L241.2,126.624L246.4,124.804L251.6,122.948L256.8,121.049L262.0,119.179L267.2,117.281L272.4,115.362L277.6,113.440L282.8,111.524L288.0,109.588L293.2,107.602L298.4,105.556L303.6,103.437L308.8,101.327L314.0,99.225L319.2,97.101L324.4,94.969L329.6,92.826L334.8,90.671L340.0,88.451L345.2,86.200L350.4,83.921L355.6,81.554L360.8,79.254L366.0,76.922L371.2,74.594L376.4,72.315L381.6,70.120L386.8,67.965L392.0,65.846L397.2,63.705L402.4,61.522L407.6,59.266L412.8,57.145L418.0,55.051L423.2,53.040L428.4,51.072L433.6,49.144L438.8,47.371L444.0,45.612L449.2,43.918L454.4,42.322L459.6,40.775L464.8,39.271L470.0,37.829L475.2,36.407L480.4,35.053L485.6,33.741L490.8,32.505L496.0,31.330L501.2,30.186L506.4,29.014L511.6,27.950L516.8,26.903L522.0,25.917L527.2,24.951L532.4,23.982L537.6,23.058L542.8,22.202L548.0,21.397L553.2,20.637L558.4,19.910L563.6,18.918L568.8,18.021L574.0,18.000"/></svg></div>
+<figcaption>Figure 2 · Percentage of elapsed time horizontally and cumulative trunk rotation vertically. Each line joins 101 samples. Print shows lying down.</figcaption></figure>
+<p>We accumulated relative angles on 512 pose intervals and normalized to get A(q). We now use q = A⁻¹(F(u)), reversing inside the inverse on return. Cubics near the first and last 1% of rotation keep limbs moving continuously where A is nearly flat.</p>
+<table><caption>Table 2 · Absolute error against the input profile, percentage points</caption><thead><tr>
+<th scope="col">Direction</th>
+<th scope="col">Old mean</th>
+<th scope="col">New mean</th>
+<th scope="col">New max</th>
+</tr></thead><tbody>
+<tr><th scope="row">Lie down</th>
+<td data-key="Old mean">7.941</td>
+<td data-key="New mean">0.012</td>
+<td data-key="New max">0.437</td>
+</tr>
+<tr><th scope="row">Sit up</th>
+<td data-key="Old mean">7.653</td>
+<td data-key="New mean">0.014</td>
+<td data-key="New max">0.438</td>
+</tr>
+</tbody></table>
+<p class="small">For rotation matrices U and V, squared Frobenius distance equals 8 sin²(θ/2) for relative angle θ. Original progress missed its target by up to 14.60 points. Total path length was about 2.477 rad in both versions.</p>
+<p class="small">We sampled the registered trunk frame 401 times per direction and averaged the 399 interior errors. Dropping alternate frames changed progress at shared points by at most 0.0021 points. This check measures fidelity to the input.</p>
+<footer><a href="#en-start">Timing a turn</a><span>03　/　07</span></footer></section>
+<section id="en-area"><header><b>Human Worldmodel　/　18</b><span>Comparison with recordings</span></header>
+<h2>Early and late errors cancel</h2>
+<p>We aligned starts. Typical durations were medians of personal training means, 4.14 s down and 3.70 s up. Mean absolute duration error on test was 0.60 s. The pooled profile uses 3.83 s in both directions.</p>
+<p>We overlaid the two cumulative curves in seconds, retaining the original 50 Hz knots for observations. We interpolated linearly, extended each at one after its end and split at crossings. The area between curves equals the first Wasserstein distance W₁.</p>
+<div class="formula">W₁ = P + N = |P − N| + 2 min(P, N)</div>
+<p>P and N are the unsigned areas above and below. The absolute difference in mean times is |P − N| by integration of the survival curves. Uniform rotation over 0–4 s and 1–3 s has the same 2 s centroid but W₁ of 0.5 s.</p>
+<table><caption>Table 3 · Timing errors (ms). Centroid gaps use typical durations.</caption><thead><tr>
+<th scope="col">Profile</th>
+<th scope="col">Typical W₁</th>
+<th scope="col">Known W₁</th>
+<th scope="col">Centroid gap</th>
+</tr></thead><tbody>
+<tr><th scope="row">Original trunk</th>
+<td data-key="Typical W₁">426.1</td>
+<td data-key="Known W₁">308.0</td>
+<td data-key="Centroid gap">288.7</td>
+</tr>
+<tr><th scope="row">Revised trunk</th>
+<td data-key="Typical W₁">315.7</td>
+<td data-key="Known W₁">131.6</td>
+<td data-key="Centroid gap">288.5</td>
+</tr>
+<tr><th scope="row">Separate</th>
+<td data-key="Typical W₁">315.6</td>
+<td data-key="Known W₁">131.5</td>
+<td data-key="Centroid gap">288.5</td>
+</tr>
+<tr><th scope="row">Pooled</th>
+<td data-key="Typical W₁">332.7</td>
+<td data-key="Known W₁">148.0</td>
+<td data-key="Centroid gap">301.2</td>
+</tr>
+<tr><th scope="row">Reverse</th>
+<td data-key="Typical W₁">399.6</td>
+<td data-key="Known W₁">186.7</td>
+<td data-key="Centroid gap">369.2</td>
+</tr>
+<tr><th scope="row">Linear</th>
+<td data-key="Typical W₁">369.3</td>
+<td data-key="Known W₁">237.0</td>
+<td data-key="Centroid gap">309.1</td>
+</tr>
+<tr><th scope="row">Min. jerk</th>
+<td data-key="Typical W₁">397.4</td>
+<td data-key="Known W₁">244.8</td>
+<td data-key="Centroid gap">309.1</td>
+</tr>
+</tbody></table>
+<p>Revised minus original trunk at typical durations <b>−110.4 ms</b> [−153.7, −65.5]. Known duration uses hindsight. At typical durations the separate input versus pooled difference was −17.1 ms [−45.1, +10.3].</p>
+<p class="small">Average bouts within direction and person, then equally across directions and people. The 95% percentile intervals use 5,000 paired participant resamples and exclude training and analysis choices.</p>
+<footer><a href="#en-start">Timing a turn</a><span>04　/　07</span></footer></section>
+<section id="en-offset"><header><b>Human Worldmodel　/　18</b><span>Post hoc sensitivity analysis</span></header>
+<h2>When both animations start early or late</h2>
+<p>We translated the full time distributions of both animations by the same δ, negative for early starts. No observed samples entered or left the window. This page uses typical durations.</p>
+<figure class="plate"><svg aria-hidden="true" viewBox="0 0 600 186" fill="none"><path stroke="#cad8d8" d="M68 152.6H578"/><text x="57" y="157.6" text-anchor="end">−120</text><path stroke="#cad8d8" d="M68 93.8H578"/><text x="57" y="98.8" text-anchor="end">−60</text><path stroke="#193942" d="M68 35.0H578"/><text x="57" y="40.0" text-anchor="end">0</text><path stroke="#cad8d8" d="M68.0 12V153"/><text x="68.0" y="181" text-anchor="middle">−2 s</text><path stroke="#cad8d8" d="M195.5 12V153"/><text x="195.5" y="181" text-anchor="middle">−1 s</text><path stroke="#cad8d8" d="M323.0 12V153"/><text x="323.0" y="181" text-anchor="middle">0 s</text><path stroke="#cad8d8" d="M450.5 12V153"/><text x="450.5" y="181" text-anchor="middle">1 s</text><path stroke="#cad8d8" d="M578.0 12V153"/><text x="578.0" y="181" text-anchor="middle">2 s</text><path class="a" stroke-width="3.5" d="M68.000,46.693L74.375,46.693L80.750,46.693L87.125,46.693L93.500,46.693L99.875,46.693L106.250,46.693L112.625,46.693L119.000,46.693L125.375,46.693L131.750,46.693L138.125,46.693L144.500,46.693L150.875,46.680L157.250,46.629L163.625,46.524L170.000,46.194L176.375,45.773L182.750,45.230L189.125,44.456L195.500,43.372L201.875,42.060L208.250,40.457L214.625,38.359L221.000,35.933L227.375,33.723L233.750,32.640L240.125,32.355L246.500,32.387L252.875,33.662L259.250,36.278L265.625,40.691L272.000,47.317L278.375,57.016L284.750,68.917L291.125,80.451L297.500,94.035L303.875,108.410L310.250,123.189L316.625,135.781L323.000,143.193L329.375,146.646L335.750,147.098L342.125,145.172L348.500,141.095L354.875,136.194L361.250,130.628L367.625,124.570L374.000,117.156L380.375,109.380L386.750,101.054L393.125,93.474L399.500,86.649L405.875,80.362L412.250,74.710L418.625,69.530L425.000,65.514L431.375,62.478L437.750,60.049L444.125,57.778L450.500,55.592L456.875,53.450L463.250,51.567L469.625,49.801L476.000,47.810L482.375,45.504L488.750,43.018L495.125,40.502L501.500,38.177L507.875,36.073L514.250,34.206L520.625,32.768L527.000,31.843L533.375,31.055L539.750,30.392L546.125,29.813L552.500,29.248L558.875,28.643L565.250,27.997L571.625,27.341L578.000,26.737"/><circle cx="259.250" cy="36.278" r="5" fill="#a44320"/><circle cx="323.000" cy="143.193" r="5" fill="#a44320"/><circle cx="386.750" cy="101.054" r="5" fill="#a44320"/></svg>
+<figcaption>Figure 3 · Revised minus original W₁ (ms) at a single shared shift across all 36 bouts. Samples every 50 ms. Dots at −0.5, 0 and +0.5 seconds.</figcaption>
+</figure>
+<p>Starting half a second early left a gain of only 1.3 ms. Starting half a second late left 67.4 ms. Starting 0.55 s early made the revision 1.4 ms worse.</p>
+<h3>Allowing a separate shift for each bout</h3>
+<figure class="chart">
+<input type="radio" name="en-uncertainty" id="en-uncertainty-0"><label for="en-uncertainty-0">20 ms</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>One shift</b><div class="strip bounds"><i style="left:25.11457%;width:1.71378%"></i><i class="zero" style="left:70%"></i></div><strong>−112.2 … −107.9</strong></div><div class="row compare"><b>By bout</b><div class="strip bounds"><i style="left:23.88292%;width:4.17150%"></i><i class="zero" style="left:70%"></i></div><strong>−115.3 … −104.9</strong></div></div></div>
+<input type="radio" name="en-uncertainty" id="en-uncertainty-1"><label for="en-uncertainty-1">100 ms</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>One shift</b><div class="strip bounds"><i style="left:24.18128%;width:9.82326%"></i><i class="zero" style="left:70%"></i></div><strong>−114.5 … −90.0</strong></div><div class="row compare"><b>By bout</b><div class="strip bounds"><i style="left:18.35974%;width:19.89530%"></i><i class="zero" style="left:70%"></i></div><strong>−129.1 … −79.4</strong></div></div></div>
+<input type="radio" name="en-uncertainty" id="en-uncertainty-2" checked><label for="en-uncertainty-2">250 ms</label>
+<div class="choice default"><div class="duo"><div class="row compare"><b>One shift</b><div class="strip bounds"><i style="left:24.18128%;width:27.26746%"></i><i class="zero" style="left:70%"></i></div><strong>−114.5 … −46.4</strong></div><div class="row compare"><b>By bout</b><div class="strip bounds"><i style="left:11.86018%;width:45.69454%"></i><i class="zero" style="left:70%"></i></div><strong>−145.3 … −31.1</strong></div></div></div>
+<input type="radio" name="en-uncertainty" id="en-uncertainty-3"><label for="en-uncertainty-3">500 ms</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>One shift</b><div class="strip bounds"><i style="left:24.18128%;width:45.29698%"></i><i class="zero" style="left:70%"></i></div><strong>−114.5 … −1.3</strong></div><div class="row compare"><b>By bout</b><div class="strip bounds"><i style="left:7.79825%;width:69.41718%"></i><i class="zero" style="left:70%"></i></div><strong>−155.5 … 18.0</strong></div></div></div>
+<input type="radio" name="en-uncertainty" id="en-uncertainty-4"><label for="en-uncertainty-4">1000 ms</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>One shift</b><div class="strip bounds"><i style="left:24.18128%;width:46.91035%"></i><i class="zero" style="left:70%"></i></div><strong>−114.5 … 2.7</strong></div><div class="row compare"><b>By bout</b><div class="strip bounds"><i style="left:4.23436%;width:81.90751%"></i><i class="zero" style="left:70%"></i></div><strong>−164.4 … 40.4</strong></div></div></div>
+<input type="radio" name="en-uncertainty" id="en-uncertainty-5"><label for="en-uncertainty-5">2000 ms</label>
+<div class="choice"><div class="duo"><div class="row compare"><b>One shift</b><div class="strip bounds"><i style="left:24.18128%;width:49.19125%"></i><i class="zero" style="left:70%"></i></div><strong>−114.5 … 8.4</strong></div><div class="row compare"><b>By bout</b><div class="strip bounds"><i style="left:4.03120%;width:83.74848%"></i><i class="zero" style="left:70%"></i></div><strong>−164.9 … 44.4</strong></div></div></div>
+<figcaption>Figure 4 · Range of the mean difference in ms for the allowed offset. The vertical mark is zero. Print shows 250 ms.</figcaption></figure>
+<p class="summary">Within half a second, no single shift reverses the result. Choosing shifts separately can make the revision worse by up to 18.0 ms on average. The bars give attainable extrema. They do not assign probabilities.</p>
+<footer><a href="#en-start">Timing a turn</a><span>05　/　07</span></footer></section>
+<section id="en-bounds"><header><b>Human Worldmodel　/　18</b><span>Extrema and cross-check</span></header>
+<h2>Rotation ranks give sharp bounds</h2>
+<p>At fraction p of rotation, let R(p) be observed time minus simulated time. One-dimensional W₁ integrates the absolute difference in times at equal rank.</p>
+<div class="formula">W₁(δ) = ∫₀¹ |R(p) − δ| dp</div>
+<p>Merge the probability knots of both profiles. Each inverse and their difference are affine between neighboring ranks. Use distinct one-sided limits across plateaus. A uniform p yields a mixture of uniform intervals and point masses for R.</p>
+<p>Each loss difference is at most quadratic between residual endpoints. Check those endpoints, interior stationary points and the radius boundaries. For one shared shift maximize the average function. For separate shifts average the maxima.</p>
+<div class="formula">Within an interval [a,b] of uniform residuals with a &lt; b, per unit mass<br>((δ − a)² + (b − δ)²) / (2 (b − a))</div>
+<p class="small">Outside, use distance to the midpoint. For a point mass, use distance to the point. Both losses have the same slope in each outer tail, so the contrast is constant there.</p>
+<table><caption>Table 4 · Smallest radius allowing a nonnegative mean difference (ms)</caption><thead><tr>
+<th scope="col">Duration</th>
+<th scope="col">Lower bound</th>
+<th scope="col">By bout</th>
+<th scope="col">One shift</th>
+</tr></thead><tbody>
+<tr><th scope="row">Typical</th>
+<td data-key="Lower bound">55.2</td>
+<td data-key="By bout">380–381</td>
+<td data-key="One shift">521–522</td>
+</tr>
+<tr><th scope="row">Known</th>
+<td data-key="Lower bound">88.2</td>
+<td data-key="By bout">445–446</td>
+<td data-key="One shift">558–559</td>
+</tr>
+</tbody></table>
+<p>Each W₁ changes by at most the shift magnitude, so half the initial margin is a lower bound. An independent check integrated areas in time on a 1 ms shift grid. Each loss is convex in the shift.</p>
+<p class="small">For successive original-loss chord slopes a ≤ b ≤ c on cells of width h, add h(c − a)/4 to the larger endpoint contrast to bound the middle cell. The revised loss lies below its chord. The original lies above both extended neighboring secants. Both calculations gave the same brackets. Their numerical precision exceeds the 20 ms sampling resolution.</p>
+<footer><a href="#en-start">Timing a turn</a><span>06　/　07</span></footer></section>
+<section id="en-audit"><header><b>Human Worldmodel　/　18</b><span>Interpretation and reproduction</span></header>
+<h2>Choosing the start in hindsight</h2>
+<p>Given the whole movement, each proposal can choose a separate optimal shift at the median of R. With typical durations the original and revised errors were
+<b>295.7 → 163.4 ms</b>.
+The change was −132.3 [−192.8, −66.8] ms.
+Matching centroids instead gave 304.0 and 169.4 ms. Both alignments require the completed movement.</p>
+<p>Supplying both the actual duration and an optimal start gave errors of 285.1 and 90.4 ms. A simple translation could not remove the original error. The analyses reuse the same sample and need evaluation in another cohort and at other sensor locations.</p>
+<p class="summary">Sensor and trunk locations differ. Normalization discards rotation amount, axis and sign. This small sample supplies no bed or limb geometry. These results cannot assess balance, safety or motor ability.</p>
+<p><a href="../#world/bed">Open the bed</a> · Choose Lie down or Sit up and scrub the motion. Only the 1× rotation intervals enter the analysis. Approach, covers and sleep are excluded.</p>
+<h3>Data and related work</h3>
+<ol class="cites"><li><a href="https://doi.org/10.24432/C54G7M">Reyes-Ortiz, Anguita, Oneto &amp; Parra (2015)</a> · UCI HAPT 341 · CC BY 4.0</li>
+<li><a href="https://doi.org/10.3390/s26196073">Park, Bold &amp; Cha (2026)</a> · Transition classification on HAPT</li>
+<li><a href="https://doi.org/10.1007/s10851-009-0161-2">Huynh (2009)</a> · Metrics for 3D rotations</li>
+<li><a href="https://doi.org/10.1137/1118101">Vallender (1974)</a> · Wasserstein distance on the line</li>
+<li><a href="https://doi.org/10.1523/JNEUROSCI.05-07-01688.1985">Flash &amp; Hogan (1985)</a> · Minimum jerk in arm movement</li></ol>
+<p class="small">Adaptations include accumulation, normalization, averaging and timing comparisons. No raw signals are distributed. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<p class="small">The fit was frozen before testing. Trunk and onset analyses reused the test sample after the first comparison. Plans are repository records. Post hoc · No peer review or submission.</p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/c3e3bd0d2ace27034d98894f70fdb493f0ad3a97/tools/evidence/BED_PROTOCOL.md">First plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c3e3bd0d2ace27034d98894f70fdb493f0ad3a97/tools/evidence/BED_RENDER_PLAN.md">Trunk plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c3e3bd0d2ace27034d98894f70fdb493f0ad3a97/tools/evidence/BED_ALIGNMENT_PLAN.md">Offset plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c3e3bd0d2ace27034d98894f70fdb493f0ad3a97/tools/evidence/BED.md">Fit</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c3e3bd0d2ace27034d98894f70fdb493f0ad3a97/tools/evidence/BED_RENDER.md">Evaluation</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c3e3bd0d2ace27034d98894f70fdb493f0ad3a97/tools/evidence/BED_ALIGNMENT.md">Reproduce bounds</a></p>
+<footer><a href="#en-start">Timing a turn</a><span>07　/　07</span></footer></section>
+</article>
+</main>
+</body>
+</html>

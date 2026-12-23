@@ -93,7 +93,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "arrival.html", reports / "rhythm.html", reports / "passage.html",
         reports / "destination.html", reports / "duration.html", reports / "standing.html",
         reports / "pupil.html", reports / "outdoor.html", reports / "wrist.html",
-        reports / "flow.html", reports / "night.html", reports / "index.html",
+        reports / "flow.html", reports / "night.html", reports / "turn.html",
+        reports / "nocturnal.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -270,6 +271,9 @@ def test_bed_link_compares_a_temporary_pulse_without_changing_the_day(staged_pag
             )
     press("bp-help")
     assert "ODC-By" in page.inner_text("#hm-bp-note")
+    assert page.locator("#hm-bp-note a").evaluate_all(
+        "links => links.map(a => a.getAttribute('href'))"
+    ) == ["./research/nocturnal.html", "./research/turn.html"]
     press("bp-toggle")
     assert page.is_hidden("#hm-bp")
     assert root.get_attribute("data-shown") == "1"
@@ -374,6 +378,7 @@ def test_bedroom_link_and_exact_half_minute_entry_keep_the_day_offline(staged_pa
     hit("study")
     assert page.get_attribute("#hn-study a", "href") == "./research/night.html"
     assert page.get_attribute("#hn-study a", "rel") == "noopener noreferrer"
+    assert page.get_attribute("#hn-caution a", "href") == "./research/nocturnal.html"
     hit("close")
     assert page.url == base + "#world/home"
     assert before == page.evaluate(query)

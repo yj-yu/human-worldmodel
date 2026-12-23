@@ -153,7 +153,9 @@
 
 [두 번째 연구](docs/19-sensor-forecast.md)에서는 43명의 270끼로 식후 반응을 학습했습니다. 다른 기관의 58명, 652끼에 시험했을 때 영양 성분을 더 알려주면 두 시점의 평균 절대오차가 0.78 mg/dL 늘었습니다. 기존 생리식에 최근 관측을 반영하는 방법이 이 자료에서 가장 오차가 작았습니다.
 
-[연구 초안 17편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
+[연구 초안 19편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
+
+[기준 맥박이 1 bpm 다르면](https://yj-yu.github.io/human-worldmodel/research/nocturnal.html)에서는 기준 맥박 오차를 바꿔 수면 평균과 30초별 예측을 비교할 수 있습니다. [평균이 놓친 110밀리초](https://yj-yu.github.io/human-worldmodel/research/turn.html)에서는 센서에 맞춘 몸통 회전을 실제 렌더링 결과와 비교하고 시작 시각을 바꿔 검증했습니다.
 
 [다음 30초를 잘 맞히면 여섯 시간도 닮을까?](https://yj-yu.github.io/human-worldmodel/research/night.html)에서는 가정 77박으로 학습한 다섯 모형을 가정 75박과 병원 22박에서 평가했습니다. 수면 단계 이력을 쓰면 평가 점수는 나아졌지만 병원의 평균 서파 수면을 나이까지 써도 약 25분 적게 생성했습니다. [빈 구간 183개의 영향](tools/evidence/NIGHT_GAPS.md)과 [연령 분포만 아는 예측과의 비교](tools/evidence/NIGHT_MIX.md)도 확인했습니다.
 

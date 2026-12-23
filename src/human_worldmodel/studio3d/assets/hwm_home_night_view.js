@@ -116,6 +116,7 @@
           'Offsets use 21 wrist records (20 for REM), relative to wake during the same night. We substitute resting pulse. Generated stages did not improve forecasts of measured pulse. The comparison cannot predict your rate or the effect of waking you.',
         )}</p>
         <small>${S.HomeBedView?.credit(t) || ''}</small>
+        ${S.WorldView.research(t, 'nocturnal')}
       </details>
     </div>`;
   }
