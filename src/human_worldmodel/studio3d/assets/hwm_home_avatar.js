@@ -10,14 +10,18 @@
   const cache = new Map();
   const toWorld = (v) => v.map((x) => x * 0.001);
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  function stamp(target, key, fn, distant = false) {
+  function template(key, fn) {
     if (!cache.has(key)) {
       const m = S.HomeMesh.create();
       fn(m);
       cache.set(key, m.patches);
       if (key === 'head') cache.set('wideHead', m.patches.filter((p) => !p.portrait));
     }
-    target.instance(cache.get(distant && key === 'head' ? 'wideHead' : key), false, distant);
+    return cache.get(key);
+  }
+  function stamp(target, key, fn, distant = false, deform = null) {
+    const patches = template(key, fn);
+    target.instance(distant && key === 'head' ? cache.get('wideHead') : patches, false, distant, 1, deform);
   }
   // Interpolate a centreline and its radii with matched endpoint tangents.
   function sample(points, t) {
@@ -1053,6 +1057,7 @@
         0.99 + (3.2 - 2.6 * parted) * e,
       ];
     });
+    m.patches.at(-1).region = 7;
     // The nostril darkens into the ala and the columella.
     for (const k of [-1, 1])
       ribbon(m, k, 20, 5, 0x602f24, (u, v) => {
@@ -1415,9 +1420,17 @@
     const r = 11.8;
     return [k * r * Math.sin(yaw) * Math.cos(pitch), r * Math.sin(pitch)];
   }
-  function head(m, asleep, parted = 0, close = 0, target = [0, -0.061, -2.6], distant = false) {
+  function head(m, asleep, parted = 0, close = 0, target = [0, -0.061, -2.6], distant = false, jaw = null) {
+    const deform = jaw ? S.HomeJaw.skin(jaw) : null;
     // Reserve the fine samples for the action, anatomy and face cameras.
-    stamp(m, 'lips' + parted, (s) => mouth(s, parted), distant);
+    // Five rested lip poses follow the curved profile. Blend in the
+    // local frame before applying the jaw, keeping a bounded cache even
+    // when the scrubber visits thousands of different apertures.
+    const lips = (i) => template('lips' + i, (s) => mouth(s, i / 4));
+    const u = 4 * clamp(parted);
+    const i = Math.floor(u);
+    if (u === i) m.instance(lips(i), false, distant, 1, deform);
+    else m.blend(lips(i), lips(i + 1), u - i, distant, deform);
     stamp(
       m,
       'head',
@@ -1427,6 +1440,7 @@
         scalp(s);
       },
       distant,
+      deform,
     );
     const first = m.patches.length;
     const shutter = asleep ? 12 : Math.round(12 * clamp(close));

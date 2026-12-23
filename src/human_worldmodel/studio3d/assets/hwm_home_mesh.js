@@ -120,7 +120,7 @@
     }
     // Pose a prebuilt surface without tessellating its curved profiles again.
     // group() supplies an orthonormal frame. Positions and normals share it.
-    function instance(parts, prepared = false, distant = false, size = 1) {
+    function instance(parts, prepared = false, distant = false, size = 1, deform = null) {
       if (!prepared) {
         // The face in a moving, wide software view covers very few
         // pixels. Keep the seam endpoints at each cached resolution.
@@ -130,7 +130,7 @@
       const [[a, b, c], [d, e, f], [g, h, k]] = frame;
       const [x, y, z] = pos;
       for (const patch of parts) {
-        const src = patch.points,
+        const src = deform?.(patch) ?? patch.points,
           points = new Float32Array(src.length);
         for (let i = 0; i < src.length; i += 6) {
           const u = size * src[i],
@@ -147,14 +147,19 @@
           points[i + 5] = c * m + f * n + k * o;
         }
         const posed = { ...patch, points, layer };
-        if (patch.m === Mat.face) posed.faceChart = src;
+        // Keep every pore attached to its rest-pose vertex while chewing.
+        if (patch.m === Mat.face) posed.faceChart = patch.points;
         patches.push(posed);
       }
     }
     // Interpolate meshes with identical topology in the same local frame.
     // Decimate before blending on a moving software canvas, so the same
     // seam samples meet and every intermediate normal has unit length.
-    function blend(from, to, t) {
+    function blend(from, to, t, distant = false, deform = null) {
+      if (distant) {
+        from = simplified(from);
+        to = simplified(to);
+      }
       if (coarse) {
         from = simplified(from);
         to = simplified(to);
@@ -175,7 +180,7 @@
         }
         return { ...p, points };
       });
-      instance(parts, true);
+      instance(parts, true, distant, 1, deform);
     }
     function patch(nx, ny, w, h, color, m, fn) {
       const points = [];

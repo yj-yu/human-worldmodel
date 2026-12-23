@@ -22,6 +22,7 @@ MODULES = [
     "pedal",
     "chair",
     "sneaker",
+    "jaw",
     "avatar",
     "reach",
     "wash",

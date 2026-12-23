@@ -3,11 +3,12 @@
 const assert = require('node:assert/strict');
 for (const mod of `math food_data foods dynamics session home_day home_map home_mesh home_room
 walkway_motion home_footsteps home_gait home_sneaker pedal_data pedal_model home_pedal chair_motion home_chair
-home_cup home_serving home_kitchen home_tray home_avatar home_reach home_wash home_dishes home_actor
+home_cup home_serving home_noodles home_kitchen home_tray home_jaw home_avatar home_reach home_wash home_dishes home_actor
 home_breath home_player home_follow home_render home_section`.split(/\s+/))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
 const {
   HomeMesh: G,
+  HomeJaw: Jaw,
   HomeAvatar: V,
   HomeActor: A,
   HomeBreath: B,
@@ -180,76 +181,150 @@ const sample = (look) => offsets(A.build({ ...waiting, plan: true, motion: { ...
 assert.notDeepEqual(sample(B.look(0)), sample(B.look(2)));
 assert.deepEqual(sample(B.look(0)), sample(B.look(17.35)));
 
-// Sample the actual facial surface in millimetres. Interpolate between
-// the horizontal rings on either side of a projected hand or cake vertex.
+// Project the actual deformed mesh in the local head frame. The jaw
+// changes X as well as Y, so a face ring no longer has a single height.
+// Index the triangles in 4 mm tiles before sampling the nearest surface.
 // Contact with the separate vermilion surfaces is intentional.
-const face = mesh(center).find((p) => p.m === G.Mat.face);
-const rows = [];
-for (let j = 0; j <= face.ny; j++) {
-  const row = [];
-  for (let i = 0; i <= face.nx; i++) {
-    const t = 6 * (j * (face.nx + 1) + i);
-    row.push(Array.from(face.faceChart.slice(t, t + 3), (v) => 1000 * v));
+function foreheadToChin(jaw) {
+  const m = G.create();
+  m.part(4, () => V.head(m, false, jaw.parted, 0, center, false, jaw));
+  const { points: v, nx, ny } = m.patches.find((p) => p.m === G.Mat.face);
+  const tile = new Map();
+  function add(i, j, k) {
+    if (v[i + 2] > 0 && v[j + 2] > 0 && v[k + 2] > 0) return;
+    const x = v[i] * 1000,
+      y = v[i + 1] * 1000,
+      z = v[i + 2] * 1000;
+    const bx = v[j] * 1000,
+      by = v[j + 1] * 1000,
+      cx = v[k] * 1000,
+      cy = v[k + 1] * 1000;
+    const ux = bx - x,
+      uy = by - y,
+      vx = cx - x,
+      vy = cy - y;
+    const det = ux * vy - uy * vx;
+    if (Math.abs(det) < 1e-12) return;
+    const tri = {
+      x,
+      y,
+      z,
+      ax: vy / det,
+      ay: -vx / det,
+      bx: -uy / det,
+      by: ux / det,
+      dz: v[j + 2] * 1000 - z,
+      ez: v[k + 2] * 1000 - z,
+    };
+    for (let r = Math.floor(Math.min(y, by, cy) / 4); r <= Math.floor(Math.max(y, by, cy) / 4); r++)
+      for (let t = Math.floor(Math.min(x, bx, cx) / 4); t <= Math.floor(Math.max(x, bx, cx) / 4); t++) {
+        const cell = 128 * r + t;
+        if (!tile.has(cell)) tile.set(cell, []);
+        tile.get(cell).push(tri);
+      }
   }
-  rows.push(row);
-}
-function front(row, x) {
-  const sign = x < 0 ? -1 : 1;
-  const mid = face.nx / 2;
-  for (let i = mid; i > 0 && i < face.nx; i += sign) {
-    const [x0, , z0] = row[i],
-      [x1, , z1] = row[i + sign];
-    if (sign * x1 < sign * x0) break;
-    if (sign * x1 >= sign * x) return z0 + ((x - x0) * (z1 - z0)) / (x1 - x0);
-  }
-  return Infinity;
-}
-function faceDepth(x, y) {
-  const i = rows.findIndex((row) => row[0][1] >= y);
-  if (i < 1) return Infinity;
-  const a = rows[i - 1],
-    b = rows[i];
-  const t = (y - a[0][1]) / (b[0][1] - a[0][1]);
-  return front(a, x) * (1 - t) + front(b, x) * t;
+  for (let row = 0; row < ny; row++)
+    for (let col = 0; col < nx; col++) {
+      const i = 6 * (row * (nx + 1) + col),
+        k = i + 6 * (nx + 1);
+      add(i, i + 6, k);
+      add(k, i + 6, k + 6);
+    }
+  return (x, y) => {
+    let front = Infinity;
+    const bin = tile.get(128 * Math.floor(y / 4) + Math.floor(x / 4));
+    if (!bin) return front;
+    for (const t of bin) {
+      const dx = x - t.x,
+        dy = y - t.y;
+      const u = dx * t.ax + dy * t.ay,
+        w = dx * t.bx + dy * t.by;
+      if (u < 0 || w < 0 || u + w > 1) continue;
+      front = Math.min(front, t.z + u * t.dz + w * t.ez);
+    }
+    return front;
+  };
 }
 const [, lipY, lipZ] = V.lipTarget.map((x) => x * 1000);
 const box = Serving.plan(D.makeEvent('meal', 0, Food.meal([Food.entry('pie', 12)], 20)));
-let fingers = Infinity,
-  cake = Infinity,
-  nose = Infinity;
-for (let k = 0; k <= 240; k++) {
-  const d = Serving.dish(box, k / (80 * box.bites), true);
-  const lean = 0.13 + 0.096 * d.reach,
-    pose = A.mealPose(d, lean);
-  const frame = G.basis(0, 0, pose.pitch - lean);
-  const m = G.create();
-  m.group(
-    ...G.sub(pose.grip, pose.lips),
-    d.turn,
-    () => {
-      Kitchen.held(m, d);
-      Serving.hand(m, d);
-    },
-    d.roll,
-    d.tilt,
-  );
-  for (const { points: v, m: material } of m.patches) {
-    for (let i = 0; i < v.length; i += 6) {
-      const x = 1000 * v[i];
-      const z = 1000 * (v[i + 1] * frame[2][1] + v[i + 2] * frame[2][2]) + lipZ;
-      if (z < -120 || Math.abs(x) > 80) continue;
-      const y = 1000 * (v[i + 1] * frame[1][1] + v[i + 2] * frame[1][2]) + lipY;
-      if (y < -118 || y > 110) continue;
-      const gap = faceDepth(x, y) - z;
-      if (material === G.Mat.skin || material === G.Mat.nail) fingers = Math.min(gap, fingers);
-      else {
-        cake = Math.min(gap, cake);
-        if (Math.abs(x) < 23 && y > -45) nose = Math.min(gap, nose);
+// Use the same contact frame and grip as HomeActor, including the
+// extra neck rotation as fluid leaves a cup. Reuse the fully open
+// and closed surfaces across the pause in each reach.
+const neutral = foreheadToChin(Jaw.cycle(0));
+const steadies = new Map();
+function depth(jaw) {
+  if (!jaw.gap) return neutral;
+  if (jaw.lateral || jaw.gap < 3) return foreheadToChin(jaw);
+  const id = jaw.gap;
+  if (steadies.has(id)) return steadies.get(id);
+  const query = foreheadToChin(jaw);
+  if (steadies.size < 8) steadies.set(id, query);
+  return query;
+}
+const sweep = process.argv.includes('--sweep');
+function testClearance(cfg, n, extent = 1, cut = false) {
+  const name = [cfg.id, cfg.kind, cfg.foods?.[0] || cfg.water || (cut ? 'cut' : '')].join('/');
+  let atRest = Infinity,
+    fingers = Infinity,
+    food = Infinity,
+    nose = Infinity;
+  for (let k = 0; k <= n; k++) {
+    const action = { ...cfg, phase: (extent * k) / n };
+    const d = Kitchen.describe(action);
+    const lean = A.trunk({ action }, {}, d).lean;
+    const pose = A.mealPose(d, lean);
+    const frame = G.basis(0, 0, pose.pitch - lean);
+    const m = G.create();
+    m.group(
+      ...G.sub(pose.grip, pose.lips),
+      d.turn || 0,
+      () => {
+        Kitchen.held(m, d);
+        if (d.frame) Serving.hand(m, d);
+        else V.foodGrip(m, d);
+      },
+      d.roll || 0,
+      d.tilt,
+    );
+    let faceDepth;
+    for (const { points: v, m: material } of m.patches) {
+      const hand = material === G.Mat.skin || material === G.Mat.nail;
+      for (let i = 0; i < v.length; i += 6) {
+        const x = 1000 * v[i];
+        const z = 1000 * (v[i + 1] * frame[2][1] + v[i + 2] * frame[2][2]) + lipZ;
+        if (z < -134 || Math.abs(x) > 87) continue;
+        const y = 1000 * (v[i + 1] * frame[1][1] + v[i + 2] * frame[1][2]) + lipY;
+        if (y < -137 || y > 115) continue;
+        faceDepth ??= depth(Jaw.pose(d));
+        const gap = faceDepth(x, y) - z;
+        if (hand) {
+          if (cut) atRest = Math.min(atRest, neutral(x, y) - z);
+          fingers = Math.min(gap, fingers);
+        } else {
+          food = Math.min(gap, food);
+          if (Math.abs(x) < 23 && y > -45) nose = Math.min(gap, nose);
+        }
       }
     }
   }
+  const info = [name, ...[food, fingers, nose, atRest].map((v) => v.toFixed(3))].join(' ');
+  if (sweep) console.log(info);
+  // Check the posed skin as well as the original neutral clearances.
+  // The chin moves away from the pinching hand as the jaw opens.
+  if (cut) {
+    assert(atRest > 3 && atRest < 10, info);
+    assert(fingers > atRest && fingers < 13, info);
+    assert(food < 3 && nose < 10, info);
+  }
+  assert(fingers > 2 && food > 0.5 && nose > 2, info);
+  if (!cfg.plate?.portions) assert(food < 8, info);
 }
-
-assert(fingers > 3 && fingers < 10);
-assert(cake > 0 && cake < 3);
-assert(nose > 2 && nose < 10);
+testClearance({ id: 'table', kind: 'meal', plate: box, served: true }, 240, 3 / box.bites, true);
+const soup = Serving.plan(D.makeEvent('meal', 0, Food.meal([Food.entry('ramyeon')], 20)));
+testClearance({ id: 'table', kind: 'meal', plate: soup, served: true }, sweep ? 240 : 20, 1 / soup.portions);
+for (const water of [10, 300, 445]) testClearance({ id: 'sink', kind: 'water', water }, sweep ? 240 : 32);
+for (const id of ['table', 'fridge']) {
+  for (const food of [...Food.labels, 'coffee']) {
+    testClearance({ id, kind: food === 'coffee' ? food : 'meal', foods: [food] }, sweep ? 120 : 10);
+  }
+}

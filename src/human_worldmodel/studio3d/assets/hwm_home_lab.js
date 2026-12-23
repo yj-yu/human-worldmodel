@@ -1848,6 +1848,7 @@
       player,
       {
         journey: () => journey,
+        saveBite: (blob, name) => a.save(blob, name),
         state: () => {
           const shown = roomDraft?.day ?? displayed;
           return {

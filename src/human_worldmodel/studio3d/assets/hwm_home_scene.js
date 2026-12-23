@@ -175,7 +175,8 @@
     }
     const section = S.HomeSectionView.create(scope, t, signal, redraw, interactive);
     let failed = false;
-    let portrait = null;
+    let portrait = null,
+      chew = null;
     const anchored = () => !!portrait || section.active;
     function showFace() {
       if (flat) return;
@@ -202,6 +203,7 @@
       return { top, bottom, left };
     }
     function hideSection() {
+      chew?.reset();
       if (portrait) {
         portrait = null;
         scope.dataset.portrait = 'false';
@@ -275,6 +277,33 @@
       },
       redraw,
     );
+    let previousFace, returnToSection;
+    chew = S.HomeChew.create({
+      scope,
+      t,
+      signal,
+      redraw,
+      save: callbacks.saveBite,
+      begin() {
+        if (flat || !preview?.paused || blocked() || !$('organs').hidden) return null;
+        const bite = S.HomeChew.focus(preview.cfg, preview.fraction);
+        if (!bite) return null;
+        previousFace = portrait;
+        returnToSection = section.active;
+        if (!portrait) showFace();
+        // Look in from the side opposite the feeding hand.
+        portrait = { azimuth: -1.34, tilt: -0.185, zoom: 1.28 };
+        return bite;
+      },
+      restore() {
+        if (previousFace) portrait = previousFace;
+        else {
+          hideSection();
+          if (returnToSection) cutaway();
+        }
+        renderer?.rig.reset();
+      },
+    });
     const onMove = () =>
       !walkHold && !!(player.path.length || player.target || keys.size || stick || (preview && !preview.paused));
     function neutral() {
@@ -287,6 +316,7 @@
       pad.firstElementChild.style.transform = '';
     }
     function cancel() {
+      if (chew.active()) chew.reset(true);
       walkHold = false;
       walkOrbit = null;
       neutral();
@@ -343,6 +373,7 @@
     }
     function updateLens(close) {
       $('step-tools').hidden = !(close && walkOrbit && !preview && !anchored());
+      if (!preview || flat) chew.reset();
       chair.enable(!!preview && preview.cfg.id === 'sofa' && !flat);
       const lens = $('inspect');
       lens.hidden = (!preview && !player.target) || !!flat;
@@ -544,7 +575,10 @@
         strideView(scene);
       }
       if (preview) {
-        scene.action = { ...preview.cfg, phase: chair.phase(preview.cfg.facing, preview.fraction) };
+        scene.action = {
+          ...preview.cfg,
+          phase: chew.phase() ?? chair.phase(preview.cfg.facing, preview.fraction),
+        };
         S.HomeClip.objects(scene, preview.fraction);
         if (
           !anchored() &&
@@ -746,7 +780,11 @@
       redraw();
     }
     on(scope, 'input', (e) => {
-      if (['hm-chair-phase', 'hm-stride', 'hm-seek', 'hm-journey-seek', 'hm-opening'].includes(e.target.id))
+      if (
+        ['hm-chew-scrub', 'hm-chair-phase', 'hm-stride', 'hm-seek', 'hm-journey-seek', 'hm-opening'].includes(
+          e.target.id,
+        )
+      )
         interactive();
     });
     function finishSampling() {
@@ -763,7 +801,7 @@
       const dt = last ? Math.max(0, (now - last) / 1000) : 1 / 60;
       last = now;
       const active = onMove(),
-        sampling = chair.advance(dt);
+        sampling = chew.advance(dt) || chair.advance(dt);
       if (preview && !preview.paused) {
         const state = preview,
           before = state.fraction;
@@ -942,6 +980,7 @@
       }
       if (!value && preview.review && preview.fraction === preview.end) preview.fraction = 0;
       if (!value) chair.reset();
+      chew.reset();
       preview.paused = value;
       last = 0;
       preview.update(preview.fraction, value);
@@ -969,6 +1008,12 @@
           neutral();
           redraw();
         }
+        return;
+      }
+      if (chew.active() && e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        chew.reset(true);
         return;
       }
       if (!blocked() && e.key === 'Escape' && !$('organs').hidden) {
@@ -1013,13 +1058,13 @@
       if ((preview || player.target) && e.code === 'Space' && !e.target.closest?.('button,select')) {
         e.preventDefault();
         e.stopPropagation();
-        if (!e.repeat) chair.active() ? chair.toggle() : pause();
+        if (!e.repeat) chew.active() ? chew.toggle() : chair.active() ? chair.toggle() : pause();
         return;
       }
       if (
         blocked() ||
         e.target.closest?.(
-          'input:not(#hm-seek):not(#hm-stride):not(#hm-chair-phase):not(#hm-peel),textarea,select:not(#hm-structure)',
+          'input:not(#hm-seek):not(#hm-stride):not(#hm-chair-phase):not(#hm-chew-scrub):not(#hm-peel),textarea,select:not(#hm-structure)',
         )
       )
         return;
@@ -1053,7 +1098,10 @@
         if (!e.repeat) inspect();
         return;
       }
-      if (['hm-seek', 'hm-stride', 'hm-chair-phase'].includes(e.target.id) && !['KeyV', 'KeyC'].includes(e.code))
+      if (
+        ['hm-seek', 'hm-stride', 'hm-chair-phase', 'hm-chew-scrub'].includes(e.target.id) &&
+        !['KeyV', 'KeyC'].includes(e.code)
+      )
         return;
       if (anchored() || inspecting() || (walkHold && !flat)) {
         const motion = {

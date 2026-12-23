@@ -127,7 +127,36 @@ node tools/atlas/check_home_profile.cjs /tmp/canonical_face_model.obj
 
 The script pins the SHA-256 digest, converts centimetres to millimetres and subtracts the mean position of the four eye corners (33, 133, 362, 263). The fixed mapping `(x, −1 + 0.885y, −81.5 − z + 0.057y)` registers the eye line and compresses the vertical span for this character. The scale and shear are artistic choices. Each of the 468 points is compared to the nearest triangle on the face, eye, brow, eyelid or lip surfaces with eyes open. In the neutral pose the median / 90th percentile / maximum distances changed from 2.84 / 7.12 / 13.01 mm at `80869ec` to 2.33 / 5.76 / 9.68 mm after the change. To reproduce the baseline, run the same script from the same relative location in a checkout of that revision.
 
-The distances describe proximity to the template used for shaping. They cannot establish landmark correspondence, realism or accuracy for a population. The proxy is intentionally separate from contact checks. The fixed lip target is now at (0, −62, −102.65) mm. In the meal check the smallest clearances to the main skin were 3.73 mm for fingers and 2.40 mm for cake. The wide view retains 25 broad locks of hair. Portraits add the remaining 48 and 158 fine strands.
+The distances describe proximity to the template used for shaping. They cannot establish landmark correspondence, realism or accuracy for a population. The proxy is intentionally separate from contact checks. The fixed lip target is now at (0, −62, −102.65) mm. In the earlier neutral meal check at `ae65d61`, the smallest clearances to the main skin were 3.73 mm for fingers and 2.40 mm for cake. The wide view retains 25 broad locks of hair. Portraits add the remaining 48 and 158 fine strands.
+
+## One bite in slow motion
+
+In the [apartment](https://yj-yu.github.io/human-worldmodel/#world/home), enter **Eat a box of Choco Pies and drink 300 mL of water**, pause at the start of each action and move to 0:58 at the table. Select **Bite** between the minus and plus controls. Lift, Bite, Chew, the range input and half-speed playback act on an independent animation clock. Escape restores the original frame. The controls are available in WebGL for a cut pie or a noodle bowl. Drinks only part the lips.
+
+**Two clocks.** `HomeServing.timeline` maps the action into the meal and supplies its exact retained endpoint. `HomeChew.focus` selects the corresponding mouthful. A whole clip spans 2.4 seconds of transfer and a 0.8 second chewing cycle. An interrupted last bite can end partway through transfer. The cursor samples the same dish and weight functions as the main view. It never commits a meal, advances the day or replaces a body reading. At 58 seconds into a 1,200 second, 468 g offer, the plate has delivered 22.62 g, including 9.62 g from mouthful two. On a completed visit that same clip can show up to 26 g cumulatively.
+
+**Reference.** [Skeletal Anterior Open Bite Attenuates the Chewing-Related Increase in Brain Blood Flow, Table 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC11202511/#dentistry-12-00161-t004) (2024, [DOI](https://doi.org/10.3390/dj12060161)) gives summary measurements for gum chewing. The authors analyzed 15–20 cycles after stabilization. The normal-occlusion sample size reads 17 in Table 1 and 18 in the Table 4 heading. We use the right-side means as animation targets and do not pool participants. Table 4 omits unit labels on several rows. We interpret the duration in seconds, lengths in mm and peak speeds in mm/s.
+
+| Quantity | Target used by `HomeJaw.cycle` |
+| --- | ---: |
+| Cycle duration | 0.8 s |
+| Maximum opening | 15.6 mm |
+| Width between paths at 2 mm below closure | 2.6 mm |
+| Peak opening speed | 99.1 mm/s |
+| Peak closing speed | 99.8 mm/s |
+
+We construct a minimum-jerk opening and closing curve. Each duration is 1.875 times the excursion divided by the respective peak speed. The remaining time is spent closed. The 16/84 split of the lateral paths, alternating sides, contact aperture, forward slide, hinge, cheek weights and one loop per reach are design choices. The reported peak speeds set the vertical derivative in our reconstruction. No individual recordings were fit and these choices have no effect on the glucose or renal models.
+
+Five lip meshes interpolate in head coordinates. A hinge 51 mm above and 91 mm behind the virtual lower incisor rotates to the target vertical displacement. The skin follows smoothly from chin to cheeks. The renderer recomputes local normals and retains the neutral texture coordinates. Two lip boundaries meet during the chewing loop. The point on the plot follows the incisor reference, so the lip aperture can be zero while the jaw moves.
+
+**Export.** `home-bite.csv` samples every 0.01 s and includes the exact final sample even for a shortened clip. `simulated_bite` counts gestures from one in this visit. `clip_s` is animation time. `meal_phase` is the fraction of the original motion. `bite_stage` describes what the hand or jaw is doing, and `jaw_stage` describes the jaw alone. The two `lower_incisor_*_mm` columns measure inferior and signed local X displacement from closure. `hinge_deg` and `lip_open_fraction` give opening angle and normalized lip pose. `bite_g` is local to one gesture and `eaten_g` includes earlier servings from the same plate. `bowl_temperature_c` is populated for a tracked hot bowl. It uses accumulated meal time. A full clip produces 321 records.
+
+```sh
+node tests/home_chew.cjs
+node tests/home_face.cjs --sweep
+```
+
+The first command samples the constructed cycle at 8,001 instants, verifies peak speeds by central differences, checks its width and symmetry, then reverses full and interrupted plates. These are consistency checks against the design targets. The second probes 4,835 poses across 35 paths. For each nearby vertex on the food, held object or hand it looks up the frontmost deformed facial triangle along the head's Z axis. Columns give minimum depth gaps in mm for the item, hand, nasal area and the optional neutral hand comparison. Infinity means there was no eligible projected sample. The 241-frame cut pie test gives 2.42 mm for the food and 11.27 mm for the fingers. Lips and loose strands of noodles are outside this penetration test. The samples cannot rule out every collision between frames or triangles.
 
 ## Holding a meal
 

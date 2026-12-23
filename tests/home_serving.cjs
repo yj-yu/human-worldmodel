@@ -11,6 +11,7 @@ for (const module of [
   'home_serving',
   'home_tray',
   'home_kitchen',
+  'home_jaw',
   'home_avatar',
   'walkway_motion',
   'home_footsteps',

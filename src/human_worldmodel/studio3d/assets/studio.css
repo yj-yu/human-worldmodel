@@ -54175,3 +54175,67 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #hm-root #hm-branch #hm-branch-values th button {font-size:11px;max-width:108px}
  #hm-root #hm-branch-values :is(th,td) {padding-inline:2px}
 }
+
+/* Inspect one mouthful on its own, reversible display clock. */
+#hm-root:not([data-flat='true']):has(#hm-organs[hidden]) #hm-bite > span,
+#hm-root[data-chewing='true'] #hm-motion > :not(#hm-chew) {display:none}
+#hm-root #hm-serving [data-hm='chew-open'] {
+  display:flex;width:auto;gap:4px;align-items:center;
+  font-size:12px;min-width:55px;padding-inline:6px;
+}
+#hm-root[data-flat='true'] #hm-serving [data-hm='chew-open'],
+#hm-root:has(#hm-organs:not([hidden])) #hm-serving [data-hm='chew-open'] {display:none}
+#hm-chew {
+ display:grid;grid-column:1/-1;gap:6px;
+ font-size:13px;font-variant-numeric:tabular-nums;line-height:1.4;
+}
+#hm-chew :is(header,#hm-chew-tools,#hm-chew-info){
+ display:flex;align-items:center;gap:6px;min-width:0;
+}
+#hm-chew-amount {margin-right:auto;color:var(--hm-accent)}
+#hm-chew-elapsed {margin-left:auto;color:var(--hm-quiet)}
+#hm-root #hm-motion #hm-chew button {
+ display:inline-flex;align-items:center;justify-content:center;
+ min-height:32px;border-radius:10px;padding:4px 10px;
+ width:auto;gap:4px;font-weight:560;font-size:12px;
+}
+#hm-root #hm-motion #hm-chew [data-hm='chew-play'] {
+  background:var(--hm-accent);color:#10272a;
+}
+#hm-root #hm-motion #hm-chew [data-hm='chew-close'] {min-width:32px;padding:4px}
+#hm-chew #hm-chew-info {
+ background:#06121977;border:1px solid var(--hm-line);
+ padding:3px 10px;border-radius:11px;gap:12px;
+}
+#hm-chew-info svg {height:74px;width:56px;flex:none}
+#hm-chew-info div {display:grid;gap:1px}
+#hm-chew-stage {color:#85def4;font-size:12px}
+#hm-chew-gap {font-weight:610;font-size:15px}
+#hm-chew-info small {color:var(--hm-quiet);font-size:11px}
+#hm-root #hm-motion #hm-chew-scrub {
+ width:100%;margin:0;border:0;padding:0;max-width:none;height:28px;touch-action:none;
+ background:transparent;accent-color:var(--hm-accent);cursor:ew-resize;
+}
+@media(max-width:440px),(max-height:470px){
+ #hm-root #hm-motion #hm-chew button {padding:3px 7px;font-size:11px}
+ #hm-chew {gap:3px;font-size:12px;}
+ #hm-chew #hm-chew-info {gap:5px;padding:2px 6px}
+ #hm-chew-info svg {height:65px;width:45px}
+ #hm-chew-gap {font-size:13px}
+ #hm-chew-info small {font-size:10.5px}
+ #hm-bite {gap:3px}
+ #hm-root #hm-serving [data-hm='chew-open'] {min-width:45px;font-size:11px;padding-inline:4px}
+}
+@media(max-height:470px){
+ #hm-chew {grid-template-columns:minmax(0,1fr) auto}
+ #hm-chew #hm-chew-gap {font-size:11.5px}
+ #hm-chew-info svg {width:35px;height:57px}
+ #hm-chew #hm-chew-info {padding:3px 4px}
+ #hm-chew #hm-chew-tools {gap:3px}
+ #hm-root #hm-motion #hm-chew button {padding:3px 6px}
+ #hm-root #hm-motion #hm-chew [data-hm='chew-close'] {padding:3px}
+ #hm-chew #hm-chew-info {grid-row:1/3;grid-column:1/2}
+ #hm-chew header,#hm-chew-tools {grid-column:2;gap:4px}
+ #hm-chew-scrub {grid-column:1/-1}
+ #hm-root #hm-motion #hm-chew-scrub {height:24px}
+}

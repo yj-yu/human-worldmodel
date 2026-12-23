@@ -12,6 +12,7 @@ for (const module of [
   'home_noodles',
   'home_kitchen',
   'home_tray',
+  'home_jaw',
   'home_avatar',
 ])
   require('../src/human_worldmodel/studio3d/assets/hwm_' + module + '.js');

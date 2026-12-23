@@ -9920,6 +9920,8 @@ def test_home_preview_scrubbing_and_replaying_a_visit_never_duplicates_a_meal(
     state("action", 0, 0)
     assert page.locator("#hm-earlier").is_disabled()
     assert page.is_disabled("#hm-bite-prev")
+    assert page.is_hidden('#hm-bite [data-hm="chew-open"]')
+    assert page.is_visible("#hm-bite > span")
     assert "12개 남음" in page.inner_text("#hm-going")
     assert page.get_attribute("#hm-serving", "data-left") == "468.0000"
     press("bite-next")

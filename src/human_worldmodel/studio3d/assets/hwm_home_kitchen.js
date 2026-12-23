@@ -26,6 +26,20 @@
     bread: 0.06,
     banana: 0.042,
   };
+  // Local point to present to the lips (millimetres) and pitch at
+  // contact (radians). Present an edge of the fruit clear of the nose
+  // and a corner of small pieces clear of the thumb. A cut pie or
+  // chopsticks supply a moving target instead.
+  const delivery = {
+    pie: [-5, 4, 45, 0.03],
+    apple: [-18, 21, 37, 0.15],
+    orange: [-19, 15, 33, 0.2],
+    bread: [-21, 68, 3, 0.61],
+    banana: [-24, 105, 0, 0.61],
+    gimbap: [-23, 16, 16, 0.29],
+    egg: [-21, 20, 14, 0.55],
+    potato: [-9, 49, 11, 0.26],
+  };
   // A mix is shown one item at a time. Switch at the bottom of the arc.
   // Portion counts never multiply the number of generated objects.
   function describe(action) {
@@ -43,15 +57,7 @@
     const reach = Math.sin(Math.min(0.5, Math.min(phase, 1 - phase) / 0.9) * pi) ** 1.65;
     const width = spoon ? 0.021 : drink ? (id === 'coffee' ? 0.067 : 0.054) : grip[id] || 0.094;
     if (drink) return { id, drink, bowl, spoon, width, ...S.HomeCup.serving(action, index, phase) };
-    const tilt = spoon
-      ? 0.22 * reach
-      : bowl
-        ? 0.065
-        : id === 'bread' || id === 'banana'
-          ? 0.22 + 0.39 * reach
-          : id === 'pie'
-            ? 0.22 - 0.18 * reach
-            : 0.22;
+    const tilt = spoon ? 0.22 * reach : bowl ? 0.065 : 0.22 + ((delivery[id]?.[3] ?? 0.22) - 0.22) * reach;
     return { id, drink, bowl, spoon, phase, reach, width, tilt };
   }
   function beverage(m, d) {
@@ -353,17 +359,13 @@
   // frame. Use this to solve the wrist position at the top of each arc.
   function contact({ id, drink, spoon, tilt, tip: active }) {
     if (active) return active;
-    const tip = {
-      pie: [-4, 4, 43],
-      apple: [-9, 10, 39],
-      orange: [-8, 11, 37],
-      bread: [-22, 70, 5],
-      banana: [-24, 105, 0],
-      gimbap: [-4, 20, 21],
-      egg: [-4, 20, 20],
-      potato: [-8, 50, 7],
-    };
-    const [x, y, z] = drink ? [-6, 65, 45] : spoon ? [-42, 16, 23] : tip[id] || [-6, 42, 91];
+    const [x, y, z] = drink
+      ? [-6, 65, 45]
+      : spoon
+        ? id === 'bibimbap'
+          ? [-37, 17, 27]
+          : [-38, 18, 25]
+        : delivery[id] || [-1, 41, 90];
     const c = Math.cos(tilt),
       s = Math.sin(tilt);
     return [x / 1000, (y * c - z * s) / 1000, (y * s + z * c) / 1000];

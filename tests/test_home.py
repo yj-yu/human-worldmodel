@@ -18,7 +18,7 @@ def run(script):
             "-e",
             """
     const assert=require("node:assert/strict");
-    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_day","home_air","home_hob",
+    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_day","home_air","home_hob","home_jaw",
                          "walkway_motion","home_footsteps","home_gait","home_sneaker",
                          "pedal_data","pedal_model","home_pedal",
                          "chair_motion","home_chair","home_chair_lens","home_visibility"])
@@ -540,7 +540,13 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
 
 @pytest.mark.parametrize(
     "script",
-    ["home_serving.cjs", "home_grasp.cjs", "home_section.cjs", "home_face.cjs"],
+    [
+        "home_serving.cjs",
+        "home_grasp.cjs",
+        "home_section.cjs",
+        "home_face.cjs",
+        "home_chew.cjs",
+    ],
 )
 def test_home_geometry_and_playback_clock(script):
     if not shutil.which("node"):

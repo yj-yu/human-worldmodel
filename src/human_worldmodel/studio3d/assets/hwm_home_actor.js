@@ -211,6 +211,9 @@
       ? S.HomeServing.position(dish, 0.617, rest)
       : S.HomeCup.start(dish, S.HomeCup.sink.feet, 0.932, rest);
     const grip = start.map((v, i) => v + reach * (lips[i] - tip[i] - v));
+    // Let the rim clear the chin before lowering the arm. The arc
+    // vanishes both at the tap and at lip contact.
+    if (drink) grip[2] -= 0.152 * reach * (1 - reach);
     const wrist = S.HomeMesh.add(grip, palm(dish));
     return { pitch, lips, grip, wrist };
   }
@@ -369,10 +372,7 @@
     // pelvis, torso, neck and head have all been posed.
     let focus = null;
     function head() {
-      const opening = Math.min(1, Math.max(0, (reach - 0.751) / 0.205));
-      const parted = dish
-        ? Math.round(6 * opening * opening * (3 - 2 * opening) * (dish.drink ? 0.33 : 1)) / 6
-        : 0;
+      const jaw = dish ? S.HomeJaw.pose(dish) : null;
       const eye = m.world([0, 0, 0]);
       let target = [0, -0.061, -2.6];
       if (focus) {
@@ -392,7 +392,7 @@
         target[1] += motion.look[1] * forward;
       }
       capsule(1, [0, -0.057, -0.019], [0, 0.047, 0.013], 0.069, 0.093);
-      S.HomeAvatar.head(m, kind === 'asleep', parted, motion?.lid, target, !detail);
+      S.HomeAvatar.head(m, kind === 'asleep', jaw?.parted, motion?.lid, target, !detail, jaw);
     }
     function lyingDown() {
       // The mattress, pillows and folded cover are fixed in HomeRoom.

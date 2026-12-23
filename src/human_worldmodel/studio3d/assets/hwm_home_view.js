@@ -145,6 +145,7 @@
  ${S.HomeSectionView.markup(t)}
  ${S.HomeChairLens.markup(t, btn)}
  <div id="hm-motion" class="hm-glass" hidden>
+ ${S.HomeChew.markup(t, btn)}
  <div class="hm-caption"><small id="hm-live-note" hidden></small><small id="hm-during"></small><span id="hm-going"></span>
  ${btn('chair-open', t('앉기와 일어서기 확대', 'Inspect sitting and rising'), icon('pulse', 15) + t('동작 보기', 'Motion'), '', 'hidden aria-controls="hm-chair"')}</div>
  ${btn('freeze', t('일시 정지', 'Pause'), icon('pause', 18), '', 'id="hm-freeze" hidden')}
@@ -156,6 +157,7 @@
    <div id="hm-bite" hidden>
     ${btn('bite-prev', t('이전 한입', 'Previous bite'), '−', '', 'id="hm-bite-prev"')}
     <span>${t('한입', 'Bite')}</span>
+    ${btn('chew-open', t('한입 천천히 보기', 'A bite in slow motion'), icon('portrait', 14) + t('한입', 'Bite'), '', 'aria-controls="hm-chew"')}
     ${btn('bite-next', t('다음 한입', 'Next bite'), '+', '', 'id="hm-bite-next"')}
    </div>
   </div>
