@@ -290,6 +290,16 @@
       )
     )
       return { stance: true };
+    const reference =
+      /^(?:(?:평소|기준)\s*머리\s*속도|baseline\s+head\s+speed)\s*(?:[:=]\s*)?([+-]?\d+(?:\.\d+)?)\s*(?:mm\s*\/\s*(?:s|초)|밀리미터\s*\/\s*초)\s*(?:[,，]\s*)?(.*)$/iu.exec(
+        s,
+      );
+    if (reference) {
+      const baseline = Number(reference[1]);
+      const task = /^[.!?]*$/u.test(reference[2]) ? 'OR' : stanceTask(reference[2]);
+      if (!task || !(baseline >= 4 && baseline <= 11 && Number.isInteger(baseline * 10))) fail('stanceSpeed');
+      return { stance: true, baseline, task };
+    }
     const task = stanceTask(s);
     if (task) return { stance: true, task };
     const shirt =

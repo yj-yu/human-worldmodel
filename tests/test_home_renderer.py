@@ -23,7 +23,13 @@ def test_home_renderer_matches_forward_and_restores_still():
             page = room_page(browser, 560, 520)
             errors = []
             page.on("pageerror", errors.append)
-            for name in ("sway_data", "sway_tasks", "home_sway", "home_section"):
+            for name in (
+                "sway_data",
+                "sway_tasks",
+                "sway_profiles",
+                "home_sway",
+                "home_section",
+            ):
                 page.add_script_tag(path=ASSETS / f"hwm_{name}.js")
             page.add_script_tag(path=HERE / "renderer_probe.js")
             results = page.evaluate("checkMotionRenderer()")
@@ -36,8 +42,16 @@ def test_home_renderer_matches_forward_and_restores_still():
     assert {"closed", "ajar", "open", "grasp", "handover", "reach"} <= results.keys()
     assert {"resume", "movingAgain"} <= results.keys()
     assert {"firm", "foam", "stillFoam"} <= results.keys()
-    assert len(results) >= 27
-    for name in ("still", "stillMeal", "stillPantry", "stillReturn", "stillFoam"):
+    assert {"faster", "stillFaster"} <= results.keys()
+    assert len(results) >= 29
+    for name in (
+        "still",
+        "stillMeal",
+        "stillPantry",
+        "stillReturn",
+        "stillFoam",
+        "stillFaster",
+    ):
         assert results[name]["changed"] == 0
     for name, sample in results.items():
         assert sample["lit"] > 0.01 * sample["count"], name

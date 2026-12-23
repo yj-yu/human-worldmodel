@@ -8,7 +8,11 @@ globalThis.checkMotionRenderer = async () => {
     canvas.removeAttribute('id');
     canvas.style.position = 'fixed';
     document.body.appendChild(canvas);
-    const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+    const gl = canvas.getContext('webgl2', {
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
     if (!gl) return null;
     const extension = gl.getExtension.bind(gl);
     if (hideFloat) gl.getExtension = (name) => (name === 'EXT_color_buffer_float' ? null : extension(name));
@@ -95,19 +99,27 @@ globalThis.checkMotionRenderer = async () => {
     if (gl.getError() || flat < width * height * 0.1 || covered < width * height * 0.002)
       throw Error('Incorrect near field ' + [flat, covered, width, height]);
   }
-  const stance = (condition) => {
-    const sample = S.HomeSway.clip(0, condition).point(135);
+  const stance = (condition, baseline) => {
+    const model = baseline ? S.HomeSway.profile(baseline) : null;
+    const sample = S.HomeSway.clip(0, condition, model).point(135);
     return {
       follow: true,
       stance: { azimuth: 0, tilt: 0, zoom: 1 },
-      sway: { ...S.HomeSway.pose(6.75, sample), condition, pad: condition[1] === 'F' ? 0.051 : 0 },
+      sway: {
+        ...S.HomeSway.pose(6.75, sample),
+        condition,
+        profile: baseline,
+        pad: condition[1] === 'F' ? 0.051 : 0,
+      },
       motion: { lid: 1, look: [0, 0], volume: 0.3 },
     };
   };
   const cases = [
     ['firm', stance('CR')],
     ['foam', stance('CF')],
+    ['faster', stance('CF', 10)],
     ['stillFoam', stance('CF')],
+    ['stillFaster', stance('CF', 10)],
     ['closed', { station: 'window', opening: 0, sky: 'rain' }],
     ['ajar', { station: 'window', opening: 50, sky: 'rain' }],
     ['open', { station: 'window', opening: 100, sky: 'snow' }],
@@ -146,6 +158,7 @@ globalThis.checkMotionRenderer = async () => {
   let expected = 0,
     contacts = 0,
     firm,
+    regular,
     saved;
   for (const [name, cfg] of cases) {
     const moving = !name.startsWith('still');
@@ -167,6 +180,9 @@ globalThis.checkMotionRenderer = async () => {
     // the support must invalidate both the frame and the posed geometry.
     if (name === 'foam' && b.every((v, i) => v === firm[i]))
       throw Error('Unchanged figure after switching to foam');
+    if (name === 'foam' || name === 'stillFoam') regular = b;
+    if ((name === 'faster' || name === 'stillFaster') && b.every((v, i) => v === regular[i]))
+      throw Error('Unchanged figure after adjusting speed on the same surface');
     if (name === 'stillMeal') {
       readContacts(fast);
       saved = b;

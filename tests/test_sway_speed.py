@@ -111,3 +111,47 @@ def test_alternative_minute_is_a_distinct_trial_with_required_support():
     assert sensitivity.doubles(
         {1: np.full_like(many, np.nan), 3: trace(12), 2: many}
     ) == [20, 12]
+
+
+def test_amplitude_uses_generator_moments_and_preserves_joint_residuals():
+    from tools.evidence import sway_profiles as p
+
+    # Isotropic covariance has a Rayleigh radius with a known mean.
+    assert p.norm_of_normal(9 * np.eye(2)) == pytest.approx(3 * np.sqrt(np.pi / 2))
+    assert p.norm_of_normal(np.zeros((2, 2))) == 0
+    rng = np.random.default_rng(882)
+    x = rng.normal(size=52)
+    common = rng.normal(size=len(x))
+    y = {k: common + 3 * x + rng.normal(size=len(x)) for k in study.TASKS}
+    models = {k: study.coefficients(x, y[k]) for k in y}
+    factor = p.factors(x, y, models)
+    design = np.column_stack([x, np.ones_like(x)])
+    response = np.column_stack(list(y.values()))
+    errors = response - design @ np.linalg.lstsq(design, response, rcond=None)[0]
+    np.testing.assert_allclose(factor @ factor.T, errors.T @ errors / 50)
+    np.testing.assert_array_equal(factor, np.tril(factor))
+
+
+def test_standing_profile_matches_frozen_speed_fit_and_spectral_assets():
+    import hashlib
+    import json
+
+    from tools.evidence import sway_profiles as p
+
+    data = p.asset(p.BROWSER)
+    report = json.loads(p.REPORT.read_text())
+    assert (
+        report.pop("speed_fit_sha256")
+        == hashlib.sha256(study.FIT.read_bytes()).hexdigest()
+    )
+    assert (
+        report.pop("asset_sha256") == hashlib.sha256(p.BROWSER.read_bytes()).hexdigest()
+    )
+    assert report == data
+    assert data["people"] == 38
+    assert data["regression"] == json.loads(study.FIT.read_text())["models"]
+    source = {**p.asset(p.tasks.BROWSER)["conditions"], "OR": p.asset(p.fit.BROWSER)}
+    for condition, expected in data["expected"].items():
+        assert expected == pytest.approx(
+            p.expected_speed(source[condition]["modes"]), abs=5e-10
+        )

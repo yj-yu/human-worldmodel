@@ -10712,6 +10712,51 @@ def test_home_standing_scrub_and_export_share_one_clock_offline(staged_page):
     rows = list(csv.DictReader(io.StringIO(dl.value.path().read_text(encoding="utf-8"))))
     assert float(rows[135]["joint_error_mm"]) == pytest.approx(0.519932, abs=1e-6)
     press("close")
+    page.fill("#hm-input", "평소 머리 속도 8 mm/s, 폼 패드 위에서 눈 감고 서 있어")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-stance[data-condition="CF"][data-tick="0"]')
+    slider.evaluate("""e=>{
+        e.value=135;e.dispatchEvent(new Event("input",{bubbles:true}))}""")
+    assert page.locator("#hm-st-error b").all_text_contents() == ["0.57 mm", "2.59 mm"]
+    press("profile")
+    panel = page.locator("#hm-st-profile")
+    assert panel.is_visible()
+    assert panel.evaluate("el=>el.scrollWidth<=el.clientWidth && el.scrollHeight<=el.clientHeight")
+    base = page.locator("#hm-st-base")
+    assert base.input_value() == "8"
+
+    def speeds(estimate, actual):
+        assert page.text_content('[data-hm="stance-task-CF"] b') == estimate
+        page.wait_for_function("v=>document.querySelector('#hm-st-projected').textContent===v", arg=actual)
+        assert page.locator("#hm-st-position").input_value() == "135"
+
+    speeds("22.6", "21.8")
+    with page.expect_download() as dl:
+        press("csv")
+    assert dl.value.suggested_filename == "home-standing-CF-regression.csv"
+    rows = list(csv.DictReader(io.StringIO(dl.value.path().read_text(encoding="utf-8"))))
+    assert len(rows) == 1201 and len(rows[135]) == 21
+    assert rows[135]["speed_model"] == "regression"
+    assert float(rows[135]["baseline_mm_s"]) == 8
+    assert float(rows[135]["clip_mean_mm_s"]) == pytest.approx(21.768985, abs=1e-6)
+    assert float(rows[135]["model_speed_mm_s"]) == pytest.approx(22.630961, abs=1e-6)
+    press("mode-ratio")
+    speeds("23.4", "22.5")
+    press("draw")
+    speeds("14.7", "14.6")
+    assert base.input_value() == "5.1"
+    press("task-OR")
+    speeds("14.7", "5.2")
+    base.press("ArrowRight")
+    assert base.input_value() == "5.2"
+    page.keyboard.press("Escape")
+    assert not panel.is_visible()
+    assert page.text_content('[data-hm="stance-profile"]') == "5.2"
+    press("profile")
+    press("reset")
+    press("done")
+    assert page.locator("#hm-st-error b").all_text_contents() == errors_mm
+    press("close")
     assert state() == before
     assert not errors and not requests
 

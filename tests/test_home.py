@@ -3791,6 +3791,12 @@ def test_home_setting_prefix_is_checked_before_each_route():
       assert.deepEqual(en.jobs,[{id:'fridge',visit:true}]);
       assert.deepEqual(await read('창밖에 눈 내려 줘'),{sky:'snow'});
       assert.deepEqual(await read('서 있는 자세 보여줘'),{stance:true});
+      for (const [phrase,baseline,task] of [
+        ['평소 머리 속도 8 mm/s, 폼 패드 위에서 눈 감고 서 있어',8,'CF'],
+        ['기준 머리속도 4mm/초',4,'OR'],
+        ['baseline head speed 11 mm/s, stand on foam with eyes closed',11,'CF'],
+        ['Baseline head speed 5.8 mm/s, stand with eyes closed',5.8,'CR'],
+      ])assert.deepEqual(await read(phrase),{stance:true,baseline,task},phrase);
       for(const [phrase,task] of [
         ['눈을 감고 서 있어','CR'],['눈 감고 폼 패드 위에 서기','CF'],
         ['폼 위에서 눈 감고 가만히 서 있어 줘','CF'],['단단한 바닥에서 눈 뜨고 서기','OR'],
@@ -3818,6 +3824,8 @@ def test_home_setting_prefix_is_checked_before_each_route():
       assert.equal((await read('오후 12시')).setup.day.start,720);
       assert.equal(A.dump(record),earlier);
       for(const [raw,code] of [
+        ['평소 머리속도 11.1 mm/s','stanceSpeed'], ['baseline head speed 7.05 mm/s','stanceSpeed'],
+        ['기준 머리속도 3.9mm/s','stanceSpeed'],['평소 머리속도 8mm/s, 물 마셔','stanceSpeed'],
         ['실내 28도, 온도 25도','roomDuplicate'], ['실내 19도','heat'],['방 온도 3도 내려 줘','heat'],
         ['습도 75.5%','roomStep'],['풍속 0 m/s','air'],['92°F, drink water','roomSyntax'],
         ['air speed 2 km/h, drink water','roomSyntax'],['오후 25시, 김밥 한 줄','roomClock'],

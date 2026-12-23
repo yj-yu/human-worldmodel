@@ -21,7 +21,9 @@
     <div id="hm-st-task" role="group" aria-label="${t('시야와 바닥 조건', 'Vision and surface')}">
       ${b('eyes', t('눈을 감고 서기', 'Stand with eyes closed'), '')}
       ${b('pad', t('폼 패드에서 서기', 'Stand on foam'), '')}
+      ${b('profile', t('평소 머리 속도 조절', 'Set baseline head speed'), t('속도', 'Speed'))}
     </div>
+    ${S.HomeSwayView.markup(t, b)}
     <div id="hm-st-live">
     <button type="button" id="hm-st-chart" data-hm="stance-field" aria-controls="hm-st-field" aria-label="${t('머리의 0.25초 이동 확대', 'Enlarge head motion over 0.25 s')}">
      <svg viewBox="-125 -85 250 170">
@@ -260,13 +262,26 @@
       play.setAttribute('aria-pressed', String(active));
       play.innerHTML = S.WorldView.icon(active ? 'pause' : 'play', 15);
     }
-    const clips = new Map();
+    const clips = new Map(),
+      sources = new Map();
+    const editor = S.HomeSwayView.create({
+      $,
+      btn,
+      t,
+      signal,
+      redraw,
+      pause: () => animate(false),
+      change: (model, condition) => {
+        choose(condition ?? clip.condition, cursor, model);
+        redraw();
+      },
+    });
     let timer;
     function statistics() {
       const { people, speed } = Q.preset(clip.condition);
       const stat = $('speed');
       const format = (x) => x.toFixed(1);
-      stat.textContent = '…';
+      stat.textContent = $('projected').textContent = '…';
       $('observed').textContent = format(speed);
       $('people').textContent = t(people + '명', people + ' people');
       root.clearTimeout(timer);
@@ -282,13 +297,20 @@
           while (i < end) current.point(i++);
         } while (i < current.count && performance.now() - start < 6);
         if (i < current.count) timer = root.setTimeout(prepare, 8);
-        else stat.textContent = format(current.summary().headSpeed);
+        else stat.textContent = $('projected').textContent = format(current.summary().headSpeed);
       }
       timer = root.setTimeout(prepare, 16);
     }
     signal.addEventListener('abort', () => root.clearTimeout(timer), { once: true });
-    function choose(condition, index) {
-      if (!clips.size) for (const c of ['OR', 'CR', 'OF', 'CF']) clips.set(c, Q.clip(0, c));
+    function choose(condition, index, model = clip?.model ?? null) {
+      const seed = model?.seed ?? Q.seed;
+      if (sources.get('OR')?.seed !== seed) sources.clear();
+      if (!clips.size || clips.get('OR').model !== model)
+        for (const c of S.HomeSwayView.tasks) {
+          if (!sources.has(c)) sources.set(c, Q.source(0, c, seed));
+          clips.set(c, Q.clip(0, c, model, sources.get(c)));
+        }
+      editor.update(model, condition);
       $('window').textContent =
         condition === 'OR' ? t('최근 5초', 'Last 5 s') : t('5초 · 점선은 기본', '5 s · dashed baseline');
       clip = clips.get(condition);
@@ -318,8 +340,9 @@
       statistics();
       seek(index);
     }
-    function show(task = 'OR') {
-      choose(task, 0);
+    function show(task = 'OR', baseline) {
+      editor.edit(false, false);
+      choose(task, 0, baseline == null ? null : Q.profile(baseline));
       Object.assign(state, { azimuth: 0, tilt: 0, zoom: 1 });
       scope.dataset.stance = 'true';
       panel.hidden = false;
@@ -353,6 +376,7 @@
     }
     function command(k) {
       if (!clip) return;
+      if (editor.command(k)) return;
       if (k === 'eyes' || k === 'pad') {
         const [e, s] = clip.condition;
         const next = k === 'eyes' ? (e === 'O' ? 'C' : 'O') + s : e + (s === 'R' ? 'F' : 'R');
@@ -368,7 +392,11 @@
       if (k === 'csv')
         return save(
           new Blob([clip.csv()], { type: 'text/csv;charset=utf-8' }),
-          clip.condition === 'OR' ? 'home-standing.csv' : 'home-standing-' + clip.condition + '.csv',
+          clip.model
+            ? `home-standing-${clip.condition}-${clip.model.mode}.csv`
+            : clip.condition === 'OR'
+              ? 'home-standing.csv'
+              : 'home-standing-' + clip.condition + '.csv',
         );
       if (k === 'speed') {
         speed = speed === 1 ? 0.25 : speed === 0.25 ? 2 : 1;
@@ -428,7 +456,12 @@
         scene.motion.look = [0, 0];
       }
       const pad = clip.condition[1] === 'F' ? 0.051 : 0;
-      scene.sway = { ...Q.pose(elapsed, clip.point(cursor)), condition: clip.condition, pad };
+      scene.sway = {
+        ...Q.pose(elapsed, clip.point(cursor)),
+        condition: clip.condition,
+        pad,
+        profile: clip.model ? [clip.model.seed, clip.model.scale[clip.condition]].join('/') : '',
+      };
       scene.stance = { ...state, frame };
       scene.follow = true;
       scene.plan = false;
@@ -469,6 +502,9 @@
       state,
       get active() {
         return !!clip;
+      },
+      get adjusting() {
+        return editor.active;
       },
       get playing() {
         return running;

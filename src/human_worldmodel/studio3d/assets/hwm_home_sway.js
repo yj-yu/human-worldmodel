@@ -102,18 +102,85 @@
     }
     return { joint, separate };
   }
+  // One synthetic person has a shared eyes-open speed and a correlated
+  // three-task residual. No raw marker record or demographic is loaded.
+  function traits(seed) {
+    if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new RangeError('Invalid motion seed');
+    let state = (Math.imul(seed, 2654435761) ^ 0x56ad71c3) >>> 0;
+    function draw() {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return (state + 0.5) / 4294967296;
+    }
+    const z = () => Math.sqrt(-2 * Math.log(draw())) * Math.cos(tau * draw());
+    const p = S.SwayProfiles;
+    let reference;
+    do {
+      reference = Math.round(Math.exp(p.x_mean + p.x_sd * z()) * 10) / 10;
+    } while (reference < 4 || reference > 11);
+    const shifts = [z(), z(), z()];
+    const residual = p.residual.map((row) => row.reduce((v, a, i) => v + a * shifts[i], 0));
+    return { reference, residual };
+  }
+  function profile(reference, mode = 'regression', seed = data.seed) {
+    if (!Number.isFinite(reference) || reference < 4 || reference > 11)
+      throw new RangeError('Expected 4–11 mm/s');
+    if (!['regression', 'ratio', 'sample'].includes(mode)) throw new RangeError('Unknown speed method');
+    const p = S.SwayProfiles;
+    const { residual } = traits(seed);
+    const target = { OR: reference };
+    p.tasks.forEach((task, i) => {
+      const f = p.regression[task];
+      const x = Math.log(reference);
+      const y =
+        mode === 'ratio'
+          ? x + f.y_mean - f.x_mean
+          : f.intercept + f.slope * x + (mode === 'sample' ? residual[i] : 0);
+      target[task] = Math.exp(y);
+    });
+    const scale = {};
+    for (const c of Object.keys(target)) scale[c] = target[c] / p.expected[c];
+    return Object.freeze({
+      reference,
+      mode,
+      seed,
+      target: Object.freeze(target),
+      scale: Object.freeze(scale),
+    });
+  }
+  const person = (seed) => profile(traits(seed).reference, 'sample', seed);
+
+  function source(start, condition, seed) {
+    const draw = condition === 'OR' && seed === data.seed ? sample : oscillators(seed, condition);
+    const values = new Map();
+    return Object.freeze({
+      start,
+      condition,
+      seed,
+      read(i) {
+        if (!values.has(i)) values.set(i, draw(start + i / data.rate));
+        return values.get(i);
+      },
+    });
+  }
   // A separate 60 s clip never advances the body's clock. Expose *current*
   // position vs forecasts issued 250 ms earlier, so the chart can be scrubbed
   // without giving the predictor a future sample. Negative ticks are warm-up.
-  function clip(start = 0, condition = 'OR') {
+  function clip(start = 0, condition = 'OR', model = null, raw = null) {
     const task = preset(condition);
-    const draw = condition === 'OR' ? sample : oscillators(data.seed, condition);
+    const seed = model?.seed ?? data.seed;
+    const amp = model?.scale[condition] ?? 1;
+    if (raw && (raw.start !== start || raw.condition !== condition || raw.seed !== seed))
+      throw new Error('Wrong motion cache');
+    raw ??= source(start, condition, seed);
     const rate = data.rate;
     const count = 60 * rate;
     const values = new Map(),
       frames = new Map();
     function point(i) {
-      if (!values.has(i)) values.set(i, limited(draw(start + i / rate)));
+      if (!values.has(i)) {
+        const y = raw.read(i);
+        values.set(i, limited(amp === 1 ? y : y.map((value) => value * amp)));
+      }
       return values.get(i);
     }
     function read(i) {
@@ -126,8 +193,22 @@
       return frames.get(i);
     }
     function csv() {
+      const extras = model
+        ? [
+            condition,
+            model.mode,
+            model.seed,
+            model.reference,
+            model.target[condition].toFixed(6),
+            summary().headSpeed.toFixed(6),
+            amp.toFixed(9),
+          ]
+        : [];
       const rows = [
-        'elapsed_s,issued_s,pelvis_anterior_mm,pelvis_right_mm,shoulder_anterior_mm,shoulder_right_mm,head_anterior_mm,head_right_mm,joint_pred_anterior_mm,joint_pred_right_mm,axis_pred_anterior_mm,axis_pred_right_mm,joint_error_mm,axis_error_mm',
+        'elapsed_s,issued_s,pelvis_anterior_mm,pelvis_right_mm,shoulder_anterior_mm,shoulder_right_mm,head_anterior_mm,head_right_mm,joint_pred_anterior_mm,joint_pred_right_mm,axis_pred_anterior_mm,axis_pred_right_mm,joint_error_mm,axis_error_mm' +
+          (model
+            ? ',condition,speed_model,synthetic_seed,baseline_mm_s,model_speed_mm_s,clip_mean_mm_s,amplitude_gain'
+            : ''),
       ];
       for (let i = 0; i <= count; i++) {
         const { now, joint, separate, errors } = read(i);
@@ -136,6 +217,7 @@
             i / rate,
             (i - data.horizon) / rate,
             ...[...now, ...joint, ...separate, ...errors].map((n) => n.toFixed(6)),
+            ...extras,
           ].join(','),
         );
       }
@@ -156,11 +238,15 @@
       }
       return { headSpeed, observed: task.speed, people: task.people };
     }
-    return Object.freeze({ read, point, csv, count, start, condition, summary });
+    return Object.freeze({ read, point, csv, count, start, condition, summary, model });
   }
   S.HomeSway = Object.freeze({
     clip,
     preset,
+    source,
+    profile,
+    person,
+    seed: data.seed,
     sample,
     oscillators,
     limited,

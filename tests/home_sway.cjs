@@ -27,6 +27,7 @@ for (const name of [
   'home_room',
   'sway_data',
   'sway_tasks',
+  'sway_profiles',
   'home_sway',
 ])
   require(path.join(folder, 'hwm_' + name + '.js'));
@@ -270,3 +271,58 @@ assert.deepEqual(
   ['6.6', '7.4', '14.7', '19.8'],
 );
 console.log('head speeds (mm/s)', velocities);
+
+// A changed reference reuses the very same phase draw. Identical input to
+// a given seed must be independent of the order of scrubbing and scaling.
+for (const x of [3.9, 11.1, NaN, Infinity, '8']) assert.throws(() => Q.profile(x), RangeError);
+for (const s of [-1, 0.1, 4294967296]) assert.throws(() => Q.person(s), RangeError);
+assert.throws(() => Q.profile(8, 'other'), RangeError);
+assert.deepEqual(Q.person(3627), Q.person(3627));
+assert.equal(Q.person(3627).reference, 5.1);
+assert.notDeepEqual(Q.person(3627), Q.person(3628));
+const user = Q.profile(8);
+const alt = Q.profile(8, 'ratio');
+assert.equal(user.target.CF.toFixed(6), '22.630961');
+assert.equal(alt.target.CF.toFixed(6), '23.425155');
+const raw = Q.source(0, 'CF', Q.seed);
+assert.throws(() => Q.clip(0, 'OR', user, raw), /Wrong motion cache/);
+assert.throws(() => Q.clip(1, 'CF', user, raw), /Wrong motion cache/);
+assert.throws(() => Q.clip(0, 'CF', Q.person(3627), raw), /Wrong motion cache/);
+const measured = Q.clip(0, 'CF', user, raw);
+const first = measured.read(135);
+assert.equal(first.errors[0].toFixed(6), '0.571869');
+assert.equal(measured.summary().headSpeed.toFixed(6), '21.768985');
+assert.equal(Q.clip(0, 'CF', alt, raw).summary().headSpeed.toFixed(6), '22.532853');
+assert.equal(Q.clip(0, 'CF', null, raw).summary().headSpeed, velocities[3]);
+assert.deepEqual(first, measured.read(135));
+assert.deepEqual(first, Q.clip(0, 'CF', user, raw).read(135));
+const extended = measured.csv().trim().split('\r\n');
+assert.equal(extended.length, 1202);
+for (const line of extended) assert.equal(line.split(',').length, 21);
+assert.deepEqual(extended[136].split(',').slice(14, 20), [
+  'CF',
+  'regression',
+  '3626',
+  '8',
+  '22.630961',
+  '21.768985',
+]);
+for (const ref of [4, 11]) {
+  for (const mode of ['regression', 'ratio', 'sample']) {
+    const m = Q.profile(ref, mode);
+    const trial = Q.clip(0, 'CF', m, raw);
+    for (let j = 0; j <= 1200; j += 3) {
+      const pos = trial.point(j);
+      assert.deepEqual(pos, Q.limited(raw.read(j).map((x) => x * m.scale.CF)));
+      const sway = { ...Q.pose(j / 20, pos), pad: 0.051, condition: 'CF' };
+      const body = A.floorPose({ ...init, sway });
+      const locations = A.soles(body);
+      for (let q = 0; q < locations.length; q++)
+        assert(Math.abs(locations[q] - shoes[q] - (q % 3 === 2 ? 0.051 : 0)) < 1e-6);
+      for (const f of body.feet) {
+        assert(Math.abs(distance(f.hip, f.knee) - G.thigh) < 1e-9);
+        assert(Math.abs(distance(f.knee, f.ankle) - G.shin) < 1e-9);
+      }
+    }
+  }
+}

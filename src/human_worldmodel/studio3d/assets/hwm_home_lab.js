@@ -270,6 +270,10 @@
           'Put settings first. Try “8 pm, 25°C, lights on, drink coffee”.',
         ),
         roomDuplicate: t('같은 설정은 한 번만 입력해 주세요.', 'Use each setting only once.'),
+        stanceSpeed: t(
+          '평소 머리 속도는 4~11 mm/s 사이에서 0.1 단위로 입력해 주세요.',
+          'Enter baseline head speed from 4 to 11 mm/s in steps of 0.1.',
+        ),
         roomStep: t(
           '온도는 0.5°C, 습도는 1%, 풍속은 0.1 m/s 단위로 적어 주세요.',
           'Use steps of 0.5°C, 1% humidity and 0.1 m/s.',
@@ -1500,7 +1504,7 @@
         refresh();
         if (result.stance) {
           $('input').value = '';
-          scene.showStance('', result.task);
+          scene.showStance('', result.task, result.baseline);
           scene.wake();
           return;
         }

@@ -69,3 +69,28 @@ python -m pytest -q tests/test_sway_speed.py
 ```
 
 The apartment is a demonstration with a synthetic character. This analysis does not estimate an individual user's fall risk, identify an illness or measure centre of pressure. A new study should use different participants, prospective timing, a fixed reference protocol and multiple independent observations before deployment in any personal assessment.
+
+## From group frequencies to a synthetic person
+
+The [apartment](https://yj-yu.github.io/human-worldmodel/#world/home) accepts `Baseline head speed 8 mm/s, stand on foam with eyes closed`. Select **Speed** in the Q view to compare the fitted slope with the ratio. A sampled profile combines the fitted slopes with a single correlated draw. The first observation is a parameter here. No camera or sensor reads the user's motion.
+
+The [export script](sway_profiles.py) recomputes the frozen models, estimates the three-task residual covariance as EᵀE / (38 − 2) and stores its Cholesky factor. For a new draw we sample a log-normal baseline from the empirical log mean and standard deviation, round to tenths and reject values outside the UI limits of 4–11 mm/s. Three further standard normal variates multiplied by the factor give correlated offsets on the log scale. Moving the slider keeps the offsets and oscillator phases fixed. The same 32-bit seed recreates both generators. [Exported statistics](sway_profiles.json) contain no marker records.
+
+The model sets a target speed for each spectrum. To choose a gain without reading the future animation, we sum the covariance of one 50 ms head increment over the quantised modes. For each oscillator with cosine and sine amplitude vectors a and b, the contribution is (aaᵀ + bbᵀ) × (1 − E[cos(ω × 0.05)]), averaging over the uniform frequency offset within ±0.45 bins. A zero-mean Gaussian approximation to that step gives its mean length by radial integration and 256 uniformly spaced directions. The nominal speeds before scaling are 6.695, 7.524, 15.096 and 20.576 mm/s for OR, CR, OF and CF. Multiply all six coordinates in a task by target / nominal before applying the existing excursion limits. The two position forecasts keep their original coefficients. A summary across the generated minute measures the realised speed independently.
+
+We replayed seeds 3626 through 3753 with the [browser code](../../src/human_worldmodel/studio3d/assets/hwm_home_sway.js). The table compares 5th–95th percentiles of head speed (mm/s) and the mean absolute difference between realised and target speeds. The limited column counts time points where any position was bounded, out of 153,600 per task. [Full descriptive results](sway_profile_score.json).
+
+| Task | Original 128 | Sampled 128 | Held-out 10 | Mean absolute difference | Limited |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| OR | 6.27–7.17 | 4.44–9.37 | 5.24–8.30 | 0.210 | 8 |
+| CR | 7.04–8.01 | 5.06–11.13 | 5.93–11.04 | 0.242 | 0 |
+| OF | 14.20–16.02 | 8.13–23.81 | 10.43–20.86 | 0.435 | 2,195 |
+| CF | 19.30–21.89 | 12.24–32.06 | 13.27–31.08 | 0.656 | 4,192 |
+
+The held-out participant means average multiple trials. Each synthetic estimate uses one minute. These spreads were already known at the time of development, so this is a descriptive check. Sampling broadened every distribution and sometimes overestimated the spread. A shared gain also assumes pelvic and shoulder motion scale like head motion. We have not verified that assumption or tested whether the synthetic residual covariance generalises.
+
+```sh
+python tools/evidence/sway_profiles.py ../pds --check
+python tools/evidence/sway_profile_score.py --check
+node tests/home_sway.cjs
+```

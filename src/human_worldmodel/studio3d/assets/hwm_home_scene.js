@@ -186,7 +186,7 @@
       chew = null;
     const balance = S.HomeBalance.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
     const anchored = () => !!portrait || section.active || balance.active;
-    function showStance(command = '', task) {
+    function showStance(command = '', task, baseline) {
       if (command === 'close' || (!command && balance.active)) {
         hideSection();
         return wake();
@@ -205,7 +205,7 @@
       hideSection();
       if (!$('organs').hidden) callbacks.inside();
       clearHint();
-      balance.show(task);
+      balance.show(task, baseline);
       renderer?.rig.reset();
       wake();
     }
@@ -1153,7 +1153,8 @@
       if (!blocked() && (anchored() || shirt.active) && e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
-        hideSection();
+        if (balance.active && balance.adjusting) balance.command('done');
+        else hideSection();
         return;
       }
       if (chair.active() && e.key === 'Escape') {
@@ -1183,7 +1184,7 @@
           if (!e.repeat) balance.command('play');
           return;
         }
-        if (e.target.id === 'hm-st-position') return;
+        if (e.target.id === 'hm-st-position' || e.target.id === 'hm-st-base') return;
         if (e.code === 'KeyE' || e.code === 'KeyP') return;
       }
       if (e.target.id === 'hm-stride-place' && e.code === 'KeyX') {
