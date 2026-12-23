@@ -95,8 +95,35 @@ for (const [kind, minutes] of [
 }
 close(B.amount('lie', 0.5), 0.559184497);
 close(B.amount('sit', 0.5), 0.485915026);
-close(pose(phase('lie', 0.5)).recline, B.amount('lie', 0.5));
-close(pose(phase('sit', 0.5)).recline, 1 - B.amount('sit', 0.5));
+// Accumulate the shortest relative rotation between successive frames.
+// Compare actual actor section matrices to the double precision path
+// and check the timing independently of the rig's inverse lookup.
+for (const key of ['lie', 'sit']) {
+  let prev;
+  const n = 400,
+    arc = [0];
+  for (let i = 0; i <= n; i++) {
+    const f = phase(key, i / n),
+      p = pose(f);
+    const { lean, chest, bend } = p.gait.root;
+    const axes = M.basis(chest - p.angle, bend, -lean).flat();
+    if (i % 20 === 0) {
+      const section = {};
+      A.build({ ...at(f), coarse: true, section, motion: { volume: 0, lid: 0 } });
+      for (let j = 0; j < 9; j++) close(section.matrix[j + Math.floor(j / 3)], axes[j], 1e-7);
+    }
+    if (prev) {
+      const trace = axes.reduce((s, v, j) => s + v * prev[j], 0);
+      arc.push(arc.at(-1) + Math.acos(Math.min(1, (trace - 1) / 2)));
+    }
+    prev = axes;
+  }
+  close(arc.at(-1), 2.47742, 0.0001);
+  const dev = arc.map((v, i) => Math.abs(v / arc.at(-1) - B.amount(key, i / n)));
+  assert(Math.max(...dev) < 0.0045);
+  assert(Math.max(...dev.slice(15, -15)) < 0.00004);
+  assert(dev.reduce((a, b) => a + b, 0) / n < 0.00015);
+}
 assert.equal(pose(phase('rest', 0.5)).lids, 1);
 assert.equal(B.frame({ ...at(0.5).action, awake: true }).lids, 0);
 for (const c of times.cuts.slice(1)) {

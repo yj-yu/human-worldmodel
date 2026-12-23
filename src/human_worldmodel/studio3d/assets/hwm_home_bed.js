@@ -168,25 +168,77 @@
     const shin = M.sub(foot.knee, ankle);
     foot.pitch = mix(-0.239, Math.atan2(shin[2], shin[1]) - 0.134, fade(turn, 0, 0.22));
   }
+  function orientation(q) {
+    return {
+      angle: west * (1 + fade(q, 0.203, 0.823)),
+      lean: mix(0.081, -pi / 2, fade(q, 0.041, 0.974)),
+      chest: -0.164 * arc(q, 0.024, 0.785),
+      bend: -0.281 * arc(q, 0.014, 0.679),
+    };
+  }
+
+  // Tilting the chest and turning toward the pillow overlap in the
+  // middle. Calibrate the total rotation actually traced by this rig,
+  // then invert that distance so the HAPT clock drives the trunk.
+  const samples = 512;
+  let lengths;
+  function rotationArc() {
+    const a = new Float64Array(samples + 1);
+    let last;
+    for (let i = 0; i <= samples; i++) {
+      const { angle, lean, chest, bend } = orientation(i / samples);
+      const axes = M.basis(chest - angle, bend, -lean);
+      if (last) {
+        // ||R-S||_F = 2 sqrt(2) sin(theta/2) for a relative rotation theta.
+        let square = 0;
+        for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) square += (axes[j][k] - last[j][k]) ** 2;
+        a[i] = a[i - 1] + 2 * Math.asin(Math.sqrt(square / 8));
+      }
+      last = axes;
+    }
+    for (let i = 1; i <= samples; i++) a[i] /= a[samples];
+    // The shoulders are nearly still while the hands and feet begin
+    // moving. A raw inverse would jump across either flat end. Match
+    // the interior slope at the first knot beyond 1% of travel and
+    // use a cubic with zero endpoint speed for each transition.
+    let first = 1,
+      lastKnot = samples - 1;
+    while (a[first] < 0.01) first++;
+    while (a[lastKnot] > 0.99) lastKnot--;
+    return { a, first, lastKnot };
+  }
+  function join(u, end, slope) {
+    return (u * u * (end * (3 - 2 * u) + slope * (u - 1))) / samples;
+  }
+  function recline(f) {
+    if (f <= 0 || f >= 1) return clamp(f);
+    const { a, first, lastKnot } = (lengths ??= rotationArc());
+    if (f < a[first]) return join(f / a[first], first, a[first] / (a[first + 1] - a[first]));
+    if (f > a[lastKnot]) {
+      const span = 1 - a[lastKnot];
+      return 1 - join((1 - f) / span, samples - lastKnot, span / (a[lastKnot] - a[lastKnot - 1]));
+    }
+    let lo = first,
+      hi = lastKnot;
+    while (hi - lo > 1) {
+      const m = (hi + lo) >> 1;
+      if (a[m] < f) lo = m;
+      else hi = m;
+    }
+    return (lo + (f - a[lo]) / (a[hi] - a[lo])) / samples;
+  }
   function onBed(stage, u, q, quilt, reach, awake) {
     // Lean back onto the north elbow before bringing the farther leg
     // across the mattress. The nearer heel clears the edge first.
-    const spin = fade(q, 0.203, 0.823),
-      angle = west * (1 + spin);
+    const { angle, lean, chest, bend } = orientation(q);
     const slide = fade(q, 0.025, 0.848);
     const center = [mix(hipX, pillow[0], slide), mix(edge[1], pillow[1], slide)];
     const gait = G.stand(null, { p: edge, heading: west });
     const y = mix(seat, hipY, fade(q, 0.044, 0.675)) - 0.033 * arc(q, 0.001, 0.612);
-    const tilt = fade(q, 0.041, 0.974);
-    const lean = mix(0.081, -pi / 2, tilt);
     const head = fade(q, 0.573, 1);
     const resting = stage === 'rest';
     const eyes = resting && !awake ? fade(u, 0.006, 0.108) * fade(1 - u, 0.003, 0.085) : 0;
-    Object.assign(gait.root, {
-      lean,
-      chest: -0.164 * arc(q, 0.024, 0.785),
-      bend: -0.281 * arc(q, 0.014, 0.679),
-    });
+    Object.assign(gait.root, { lean, chest, bend });
     for (const foot of gait.feet) {
       const { side } = foot;
       const r = q - side * 0.032 * arc(q, 0, 1);
@@ -240,7 +292,7 @@
     }
     if (stage === 'lie' || stage === 'sit') {
       const f = amount(stage, u),
-        q = stage === 'lie' ? f : 1 - f;
+        q = recline(stage === 'lie' ? f : 1 - f);
       return onBed(stage, u, q, 0, 0, true);
     }
     if (stage === 'cover' || stage === 'open' || (stage === 'rest' && times.sleep)) {
