@@ -1,0 +1,25 @@
+# Held-out wrist pulse evaluation
+
+Follow-up to the [development plan](NIGHT_PULSE_PLAN.md), written after viewing 21 training recordings, before fetching the remaining ten pulse or label files. Analyze the fixed split even if the conditional improvement disappears, pulse offsets are wrong, or the evaluation sample is small. The training penalty grid and all fitted parameters are in [night_pulse_fit.json](night_pulse_fit.json).
+
+## Alignment
+
+Use the first 720 half minutes from PSG time zero. A label at t covers [t,t+30). Negative pulse times and values at 21,600 s or later are outside. Remove repeated timestamp–rate pairs, use a median for any conflicting readings at identical time, then the median per occupied interval. Do not fill pulse gaps. Collapse N3 and N4, label 5 is REM, −1 and 6 are unknown per [the creators' converter](https://github.com/ojwalch/sleep_classifiers/blob/c357a9a26bdb26c3ca0c25fe3df374fdefe92564/source/preprocessing/psg/psg_converter.py). No motion measurements. Use the median pulse of the first ten half minutes as anchor. Require at least five of these to contain pulse and at least one later interval with a measured rate and known stage. Evaluate only future paired intervals, keeping the same mask for every method. Each eligible person has equal weight regardless of available time. Report coverage. For lag history only, carry the last known label through missing stages, starting at wake.
+
+## Pulse forecast
+
+Predict the change from the anchor using linear ridge with person-averaged mean squared error plus 0.01 times squared coefficient norm. This choice after comparing penalties from 0.0003 to 0.1 on training participants gives near-minimal leave-one-person-out errors for both stage modes. Inputs include 1 − exp(−t/3), 1 − exp(−t/40), t/360, and the first term times (anchor − 65)/10, where t marks interval end in minutes. Sleep adds one binary indicator, Stage adds four indicators N1, N2, N3+4, REM. Include each indicator and its 2- and 10-minute exponential smoothers updated through the current interval. The stage features have a five-minute linear onset gate, equal to one throughout scoring.
+
+Compare these predictions, holding the fit fixed.
+
+- Anchor alone, clock, Sleep and Stage with observed labels, and Sleep with continuous assumed sleep.
+- Stage with the **expected occupancies** of 2,048 independent Sleep-EDF Memory draws (PCG64 seed 738061, draws by time then path). This equals averaging predictions since the filters and readout are linear in the indicators. Both sources count half minutes but the time zero conventions, populations and staging systems can differ.
+- Stage with one independent draw per path as a separate diagnostic. Average the errors after taking absolute values. Report the finite-ensemble gap compared with taking the absolute value after averaging predictions. The same draw bank is used for every test participant.
+
+The two main comparisons use mean absolute error in bpm. Compare observed Stage minus clock and mean simulated Stage minus clock. Also show observed Stage minus observed Sleep, Sleep minus clock, assumed continuous Sleep minus clock, clock minus anchor and single-draw minus ensemble. Score again after subtracting each night's mean residual on paired bins, a shape diagnostic using hindsight. Repeat the main comparisons and the other deterministic ones moving label times by ±30 seconds, and using only the first minute to anchor (at least one occupied bin, still score after minute five). Report all eligible people. For each paired difference summarize the mean, wins, ties within 10⁻¹⁰ and 95% percentile interval on 10,000 resamples of people with PCG64 seed 74194. These are descriptive with a fixed training set.
+
+## Pulse difference relative to waking
+
+The apartment knows a modelled waking pulse and has no measured five-minute reference. Use a separate question. Calculate each person's difference in **mean** observed pulse in sleep minus wake, then each stage minus wake, on the same scored intervals. Require both states. Compare the training average of the corresponding difference to zero as an estimate of the test person's difference. Summarize participant absolute errors as above. Check again restricting both states to at least ten intervals per participant.
+
+The prospective fit, the paired mean contrasts, and the game's display are different quantities. For the display, start from zero offset. Use the frozen mean training contrast as the pulse target while asleep, retaining the game's fall time of 2.1 min and rise time of 0.65 min, and a zero wake target. Apply the filter each half minute. Compare binary and stage-specific responses with the current zero-offset rule, giving all three a person's actual average wake pulse in hindsight for this check only. Report absolute errors and after removing the mean error. None of the checks validate personal forecasts after six hours, sleep as an intervention, breathing, circulation, cardiovascular disease or new use of a wearable.
