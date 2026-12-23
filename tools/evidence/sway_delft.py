@@ -2,7 +2,8 @@
 
 Source: Leeuwis, van Aerts, Seth & Forbes (2026), DataverseNL v1.1,
 doi:10.34894/rawehm, CC BY 4.0. See SWAY_EXTERNAL_PROTOCOL.md.
-Only the 51 preselected preferred-stance trajectory members are fetched.
+The default fetches the 51 preferred-stance members. --targets selects only
+the 152 prescribed targets in SWAY_PREFIX_PROTOCOL.md.
 """
 
 from __future__ import annotations
@@ -27,6 +28,8 @@ SIZE = 3306018069
 TAIL = 170000
 DIRECTORY = "f00b720a821f11ced9fdbd7cac96bed178d8da344cefbdd33959914f1320a1be"
 PREFERRED = re.compile(r"(S[0-9]{2})_T[0-9]{2}_(?:pref)?_(V|NV)_mkr[.]trc")
+TASKS = ("-2", "0", "2", "4", "6", "10")
+PRESCRIBED = re.compile(r"(S[0-9]{2})_T[0-9]{2}_(?:target)?_(-2|0|2|4|6|10)_mkr[.]trc")
 MARKERS = ("RASI", "LASI", "RPSI", "LPSI", "RACR", "LACR", "RHF", "LHF", "RHB", "LHB")
 MIN_ORIGINS = 1000
 
@@ -75,7 +78,8 @@ def read_bytes(start, stop):
             time.sleep(2**attempt)
 
 
-def records(tail):
+def records(tail, *, prescribed=False):
+    pattern = PRESCRIBED if prescribed else PREFERRED
     if hashlib.sha256(tail).hexdigest() != DIRECTORY:
         raise ValueError("Archive directory changed")
     with ZipFile(io.BytesIO(tail)) as z:
@@ -83,7 +87,7 @@ def records(tail):
         offsets = [item.header_offset for item in files] + [z.start_dir]
         out = []
         for i, item in enumerate(files):
-            hit = PREFERRED.fullmatch(Path(item.filename).name)
+            hit = pattern.fullmatch(Path(item.filename).name)
             if not hit:
                 continue
             # zipfile reports offsets relative to the supplied suffix.
@@ -96,9 +100,14 @@ def records(tail):
             ):
                 raise ValueError("Unexpected member size")
             out.append(Record(item.filename, *hit.groups(), start, stop))
+    expected = (
+        dict(zip(TASKS, (26, 25, 24, 25, 26, 26), strict=True))
+        if prescribed
+        else {"V": 25, "NV": 26}
+    )
     if (
-        len({r.stem for r in out}) != 51
-        or sum(r.condition == "V" for r in out) != 25
+        len({r.stem for r in out}) != sum(expected.values())
+        or any(sum(r.condition == k for r in out) != n for k, n in expected.items())
         or len({r.person for r in out}) != 13
     ):
         raise ValueError("Unexpected selection")
@@ -211,11 +220,11 @@ def read(cache, r):
         return data, f["reason"].item(), f["source_sha256"].item()
 
 
-def fetch(cache, workers=2):
+def fetch(cache, workers=2, *, prescribed=False):
     cache.mkdir(exist_ok=True, parents=True)
     path = cache / "delft.tail"
     tail = path.read_bytes() if path.exists() else read_bytes(SIZE - TAIL, SIZE)
-    targets = records(tail)
+    targets = records(tail, prescribed=prescribed)
     if not path.exists():
         path.write_bytes(tail)
 
@@ -250,5 +259,10 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("cache", type=Path)
     cli.add_argument("--workers", type=int, choices=(1, 2, 3), default=2)
+    cli.add_argument(
+        "--targets",
+        action="store_true",
+        help="Fetch prescribed targets instead of preferred stance",
+    )
     args = cli.parse_args()
-    fetch(args.cache, args.workers)
+    fetch(args.cache, args.workers, prescribed=args.targets)
