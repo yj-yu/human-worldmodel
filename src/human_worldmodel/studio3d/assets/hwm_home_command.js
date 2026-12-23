@@ -304,6 +304,19 @@
   }
   // A trace is a request to inspect the proposed route, never a command
   // to apply it. Parse the underlying actions through the usual grammar.
+  function foodRoute(input) {
+    const suffix =
+      /(?:[,;·]\s*|\s+(?:그리고|and)\s+)(?:(?:(?:첫(?:\s*번째)?|마지막|(\d+)\s*번째)\s*(?:한\s*)?|한\s*)입(?:을)?\s*추적(?:해\s*줘)?|trace (?:(?:the )?(?:a |first |last )?bite|bite\s+(\d+)))[.!?]*\s*$/iu.exec(
+        input,
+      );
+    if (!suffix) return null;
+    const text = input.slice(0, suffix.index).trim();
+    if (!text) fail('foodTraceSyntax');
+    const digits = suffix[1] ?? suffix[2];
+    const number = digits ? Number(digits) : /마지막|last/iu.test(suffix[0]) ? 'last' : 'first';
+    if (digits && (!Number.isSafeInteger(number) || number < 1)) fail('foodTraceRange');
+    return { text, number };
+  }
   function urineRoute(input) {
     const text = input
       .trim()
@@ -321,7 +334,7 @@
         .replace(/((?:뒤|후)(?:에)?\s*)쉬$/u, '$1소변 보기')
         .replace(/((?:시간|분)\s*)쉬$/u, '$1휴식');
     const question =
-      /(?:소변(?:을?\s*(?:볼|보는)\s*때|에서|의|으로|에)?|쉬를?\s*(?:할|하는|눌)\s*때|배뇨\s*(?:시|할\s*때))\s*(?:상태에\s*따라\s*)?(?:요당|(?:포도)?당(?:분)?)(?:이|의|은|을)?\s*(?:(?:농도|비율|양)(?:이|은|을|까지)?\s*)?(?:(?:얼마나|얼마|몇\s*퍼센트)(?:\s*나올까|\s*나와|일까|야|인지|죠)?|알려\s*줘|보여\s*줘)?$/u.exec(
+      /(?:소변(?:을?\s*(?:볼|보는)\s*때|에서|의|으로|에)?|쉬를?\s*(?:할|하는|눌)\s*때|배뇨\s*(?:시|할\s*때))\s*(?:상태에\s*따라\s*)?(?:요당|(?:포도)?당(?:분)?)(?:이|의|은|을)?\s*(?:(?:농도|비율|양)(?:이|은|을|까지)?\s*)?(?:(?:얼마나|얼마|몇\s*퍼센트)(?:\s*나올까|\s*나와|일까|야|인지|죠)?|알려\s*줘|보여\s*줘)?(?:\s*맞추고\s*내부\s*시뮬(?:레이션)?까지(?:\s*해\s*줘)?)?$/u.exec(
         body,
       );
     if (question) return { text: body.slice(0, question.index) + '소변 보기', showSample: true };
@@ -409,13 +422,19 @@
     const weather = I.weather(s);
     if (weather) return { sky: weather };
     const text = I.link(s)?.request || s;
-    const trace = urineRoute(text);
-    const direct = trace?.text ?? text;
+    const food = foodRoute(text);
+    const trace = urineRoute(food?.text ?? text);
+    const direct = trace?.text ?? food?.text ?? text;
+    const inspection = food ? { foodTrace: food.number } : {};
     const span = S.HomeOvernight?.interval(direct);
     async function overnight(goal, edit) {
       const setup = edit ? simulate(record, edit) : null;
       const options = await S.HomeOvernight.resolve(goal, setup?.day ?? record.day, analyze);
-      return { overnight: trace ? { ...options, urineTrace: true } : options, ...(setup ? { setup } : {}) };
+      return {
+        ...inspection,
+        overnight: trace && !food ? { ...options, urineTrace: true } : options,
+        ...(setup ? { setup } : {}),
+      };
     }
     if (span) return overnight(span.goal, span.edit);
     const request = parse(direct);
@@ -423,6 +442,14 @@
     if (goal) return overnight(goal, request?.edit);
     const route = async (source, day) => {
       const action = await S.HomeResponse.read(source, day, analyze);
+      if (food) {
+        if (
+          !action.condition &&
+          !action.jobs?.some((j) => j.input?.kind === 'meal' && j.input.duration && !j.input.drinkRate)
+        )
+          fail('foodTraceSyntax');
+        return { ...action, ...inspection };
+      }
       if (!trace) return action;
       if (!action.condition && !action.jobs?.some((j) => !j.visit && j.id !== 'window')) fail('traceSyntax');
       return { ...action, urineTrace: trace.showSample ? 'sample' : true };
@@ -431,11 +458,13 @@
     if (tasks)
       return {
         tasks,
-        ...(trace ? { urineTrace: true } : {}),
+        ...inspection,
+        ...(trace && !food ? { urineTrace: true } : {}),
         ...(request ? { setup: simulate(record, request.edit) } : {}),
       };
     const auto = living(request?.text ?? direct);
-    if (trace && (auto || (request && !request.text))) fail('traceSyntax');
+    if ((food || trace) && (auto || (request && !request.text)))
+      fail(food ? 'foodTraceSyntax' : 'traceSyntax');
     if (!request) return auto ? { living: auto } : route(direct, record.day);
     const setup = simulate(record, request.edit);
     if (auto?.airBudget && request.edit.cadr != null) fail('homeAirConflict');
@@ -447,6 +476,7 @@
       jobs: action.id ? [{ id: action.id, visit: true }] : action.jobs,
       ...(action.condition ? { condition: action.condition } : {}),
       suggested: action.suggested,
+      ...inspection,
       ...(action.urineTrace ? { urineTrace: action.urineTrace } : {}),
       setup,
     };

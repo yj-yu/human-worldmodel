@@ -934,6 +934,72 @@
     return rows;
   }
 
+  // A passive label on a fractional interval of one paced intake. For
+  // ordinary food, the solid -> liquid -> intestinal equations are linear
+  // conditional on the original mixed-meal delay. Retain that delay at all
+  // four RK4 stages. No feedback from glucose/insulin to these pools.
+  // Explicit drink loads share a capacity and cannot be isolated this way.
+  function pacedPortion(list, n, index, from = 0, to = 1) {
+    if (!Number.isInteger(n) || n < 1 || n > 1440) throw new RangeError('time');
+    if (
+      !Number.isInteger(index) ||
+      !(Number.isFinite(from) && Number.isFinite(to) && 0 <= from && from < to && to <= 1)
+    )
+      throw new RangeError('portion');
+    const meals = check(list).filter((e) => e.kind === 'meal');
+    const meal = meals[index];
+    if (!meal?.duration || meal.drinkRate) throw new RangeError('portion');
+    const source = meal.offer || meal;
+    const lo = from * meal.duration,
+      hi = to * meal.duration;
+    const dose = mealKinetics(source).available / source.duration;
+    // At most three private inputs: first and last fractional minutes
+    // and any intervening whole minutes. These are integrator inputs
+    // only. Never insert them into the event list or the household log.
+    const pieces = [];
+    for (let m = Math.floor(lo); m < Math.ceil(hi); ) {
+      const end = m < lo || m + 1 > hi ? m + 1 : Math.floor(hi);
+      const duration = end - m;
+      pieces.push({
+        kind: 'meal',
+        at: meal.at + m,
+        gi: meal.gi,
+        duration,
+        amount: dose * (Math.min(end, hi) - Math.max(m, lo)),
+      });
+      m = end;
+    }
+    const rows = tractRows(pieces, n);
+    const zero = () => new Float64Array(n + 1);
+    glucoseTrace(
+      personOf(),
+      pieces,
+      n,
+      480,
+      zero(),
+      zero(),
+      1,
+      1,
+      false,
+      null,
+      rows,
+      null,
+      null,
+      1,
+      mealDelay(meals, n),
+    );
+    const tag = tractRows([meal], n)[0];
+    tag.available = (hi - lo) * dose;
+    tag.systemic = zero();
+    tag.systemicRate = zero();
+    for (const field of ['consumed', 'solid', 'liquid', 'stomach', 'intestine', 'absorbed'])
+      for (const row of rows) for (let m = 0; m <= n; m++) tag[field][m] += row[field][m];
+    for (let m = 0; m <= n; m++) {
+      tag.systemic[m] = systemicFraction * tag.absorbed[m];
+      tag.systemicRate[m] = systemicFraction * uptakeAt(m) * tag.intestine[m];
+    }
+    return tag;
+  }
   function tractRows(meals, n) {
     const blank = () => new Float64Array(n + 1);
     return meals.map((e) => ({
@@ -1875,6 +1941,7 @@
     clearanceLimit,
     urineStep,
     mealKinetics,
+    pacedPortion,
     mealDelay,
     offered,
     serve,

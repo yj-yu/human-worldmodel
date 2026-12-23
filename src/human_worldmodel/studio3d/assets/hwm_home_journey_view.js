@@ -21,7 +21,7 @@
     ['gut', '위장 탄수화물', 'Gut carbs', 'g', 1],
     ['bladder', '방광', 'Bladder', 'mL', 1],
   ];
-  function markup(track, t, flat) {
+  function markup(track, t, flat, intake) {
     const btn = (key, caption, html = '', extra = '') => B.btn('journey-' + key, caption, html, '', extra);
     const icon = V.icon;
     const preset = (step, i) => {
@@ -47,6 +47,7 @@
   </div>
   <div class="hm-j-tools hm-glass">
    ${btn('reset', t('처음으로', 'Rewind'), icon('reset', 17))}
+   ${intake.length ? btn('food-open', t('섭취량 추적', 'Trace food'), icon('meal', 17) + '<span>' + t('섭취', 'Food') + '</span>', 'aria-expanded="false" aria-controls="hm-journey-food"') : ''}
    ${track.day.at > track.start.at ? btn('trace-open', t('요당 추적', 'Trace urine glucose'), icon('water', 17) + '<span>' + t('요당', 'Urine') + '</span>', 'aria-expanded="false" aria-controls="hm-journey-trace"') : ''}
    ${btn('branch', t('이 시각부터 다른 행동 비교', 'Compare a new plan from here'), icon('swap', 17) + '<span>' + t('여기서 바꾸기', 'What if?') + '</span>', 'aria-expanded="false"')}
    ${btn('csv', t('가상 계획 CSV', 'Forecast CSV'), icon('folder', 16) + '<span>CSV</span>')}
@@ -85,6 +86,7 @@
  </aside>`
      : ''
  }
+ ${intake.length ? S.HomeIntakeView.markup(t, btn) : ''}
  <div id="hm-journey-bottom">
    <div id="hm-journey-context"><span class="hm-glass" id="hm-journey-readout"></span></div>
    <div id="hm-journey-controller" class="hm-glass">
@@ -237,7 +239,9 @@
       pane.hidden = false;
       const at = trace.set(result);
       if (!flat) layer('4');
-      const visit = answer && visits[0];
+      const visit = Number.isInteger(answer)
+        ? visits.find((entry) => entry.at === answer)
+        : answer && visits[0];
       seek(visit ? route.position(visit.at, 1) : route.position(at));
       (visit ? scale : button('trace-origin')).focus({ preventScroll: true });
     }
@@ -350,7 +354,9 @@
     const { t } = l;
     const sheet = scope.querySelector('#hm-sheet');
     const scroll = sheet.scrollTop;
-    sheet.insertAdjacentHTML('beforeend', markup(track, t, flat));
+    const items = track.day.at > track.start.at ? S.HomeIntake.choices(track) : [];
+    const portion = inspect?.food && S.HomeIntake.selection(items, track.start.at, inspect.food);
+    sheet.insertAdjacentHTML('beforeend', markup(track, t, flat, items));
     const panel = sheet.lastElementChild;
     const el = (k) => panel.querySelector('#hm-journey-' + k);
     const button = (k) => panel.querySelector('[data-hm="journey-' + k + '"]');
@@ -378,6 +384,8 @@
       if (node.textContent !== value) node.textContent = value;
     }
     const clock = (n) => l.at(track.start.start, n);
+    const exportRows = (text, name) =>
+      choice.save(new Blob([text], { type: 'text/csv;charset=utf-8' }), name);
     const tracer = routeTrace({
       track,
       el,
@@ -389,7 +397,23 @@
       seek,
       layer,
       pause,
-      save: (text, name) => choice.save(new Blob([text], { type: 'text/csv;charset=utf-8' }), name),
+      save: exportRows,
+    });
+    const intake = S.HomeIntakeView.create({
+      track,
+      items,
+      el,
+      panel,
+      button,
+      t,
+      flat,
+      seek,
+      layer,
+      clock,
+      pause,
+      redraw,
+      save: exportRows,
+      urine: (at) => tracer?.open(at),
     });
     function pause() {
       playing = false;
@@ -427,6 +451,7 @@
     function layer(k) {
       if (flat || !layers.some((row) => row[0] === k)) return;
       if (tracer?.visible && k !== '4') tracer.close();
+      if (intake?.visible && k !== '3') intake.close();
       button('layer-' + mode).setAttribute('aria-pressed', 'false');
       mode = k;
       scope.dataset.journey = mode;
@@ -447,6 +472,7 @@
     }
     function beginBranch() {
       tracer?.close();
+      intake?.close();
       pause();
       const frame = J.sceneAt(track, time);
       branch = S.HomeBranchView.create({
@@ -472,6 +498,11 @@
         if (kind.startsWith('branch-')) return branch.click(kind.slice(7));
         return;
       }
+      if (kind.startsWith('food-')) {
+        if (kind === 'food-open' && tracer?.visible) tracer.close();
+        return intake?.click(kind);
+      }
+      if (kind === 'trace-open') intake?.close();
       if (kind.startsWith('trace-') || kind.startsWith('visit-')) return tracer?.click(kind, cursor);
       if (kind === 'reset') return seek(0);
       if (kind === 'csv') return save(track.day);
@@ -605,8 +636,8 @@
         const height = Math.max(72, (side ? h : pane.top - base.top) - y - 4);
         return { x: 0, y, width, height };
       }
-      if (tracer?.visible) {
-        const pane = el('trace').getBoundingClientRect();
+      if (tracer?.visible || intake?.visible) {
+        const pane = el(intake?.visible ? 'food' : 'trace').getBoundingClientRect();
         const head = el('head').getBoundingClientRect();
         const side = pane.width < 0.8 * w;
         const strip = el('measures').getBoundingClientRect();
@@ -644,6 +675,7 @@
         panel.dataset.carrying = cursor.clip.carrying;
       } else readout(cursor);
       tracer?.draw(cursor);
+      intake?.draw(cursor);
       box = viewport(w, h);
       if (mode === 'map') s.mapFrame = box;
       else {
@@ -663,6 +695,7 @@
             orbit,
           );
           tracer?.apply(s.section);
+          intake?.apply(s.section);
           if (s.action?.kind === 'asleep') s.section.extended = false;
           if (s.guide && mode === '5') s.strideStudy = true;
         }
@@ -682,6 +715,7 @@
         e.stopPropagation();
         if (branch) branch.back();
         else if (tracer?.visible) tracer.click('trace-close', cursor);
+        else if (intake?.visible) intake.close(true);
         else back();
         return;
       }
@@ -689,6 +723,7 @@
         e.stopPropagation();
         return;
       }
+      if (e.target.closest('select')) return;
       if (e.code === 'Space' && !e.target.closest('button')) {
         e.preventDefault();
         e.stopPropagation();
@@ -748,12 +783,14 @@
     function dispose() {
       playing = false;
       branch?.dispose();
+      intake?.dispose();
       panel.remove();
       delete scope.dataset.journey;
       sheet.scrollTop = scroll;
     }
     pause();
-    if (inspect && tracer) tracer.open(inspect === 'sample');
+    if (portion && intake) intake.open(portion);
+    else if (!inspect?.food && inspect && tracer) tracer.open(inspect === 'sample');
     else button('back').focus({ preventScroll: true });
     return {
       frame,

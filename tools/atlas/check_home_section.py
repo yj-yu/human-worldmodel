@@ -34,7 +34,7 @@ COMPARE = """
     changed = 0,
     serial = 0;
   const moving = [];
-  function draw(mode, peel, phase, reference, trace = null, moving = true, swallow = null) {
+  function draw(mode, peel, phase, reference, trace = null, moving = true, swallow = null, intake = null) {
     const motion = S.HomeBreath.read(data, 0, { elapsed: 0, turns: 0 }, phase);
     const section = {
       mode,
@@ -47,7 +47,8 @@ COMPARE = """
       zoom: 1,
       volume: 100,
       contrast: 1,
-      transit: [0, 0],
+      transit: intake || [0, 0],
+      intake: !!intake,
       trace,
       swallow,
       ...H.sample(data, 0, motion, (phase * data.hr[0]) / data.breaths[0]),
@@ -136,7 +137,25 @@ COMPARE = """
     }
     if (first.some((v, i) => v !== last[i])) throw Error('Swallow did not rewind');
   }
-  return { pairs, frames, restored, changed, moving, changes, transitChanges };
+  // Re-use the same measured state on both sides of the mode switch.
+  // A new label must also invalidate the cached surfaces on its own.
+  const intakeChanges = [];
+  for (const moving of [true, false]) {
+    let last, first;
+    for (const intake of [null, [0, 0], [1, 0], [0, .3], [0, 0], null]) {
+      const b = draw(3, 0, 0, false, null, moving, null, intake),
+        a = draw(3, 0, 0, true, null, moving, null, intake);
+      if (a.some((v, i) => v !== b[i])) throw Error('Stale label ' + JSON.stringify({ intake, moving }));
+      if (last) {
+        const n = a.reduce((n, v, i) => n + Number(v !== last[i]), 0);
+        if (n < 8) throw Error('Invisible label ' + JSON.stringify({ intake, moving, n }));
+        intakeChanges.push(n);
+      } else first = a;
+      last = a;
+    }
+    if (first.some((v, i) => v !== last[i])) throw Error('Intake did not rewind');
+  }
+  return { pairs, frames, restored, changed, moving, changes, transitChanges, intakeChanges };
 }
 """
 

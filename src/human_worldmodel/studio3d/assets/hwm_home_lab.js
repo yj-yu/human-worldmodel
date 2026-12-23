@@ -195,6 +195,14 @@
           '제한 시간은 5~180분, 물은 10~500 mL, 자전거는 1~20분, 방광은 50~500 mL 범위로 설정하세요.',
           'Use 5–180 minutes, 10–500 mL water, 1–20 min cycling and 50–500 mL bladder.',
         ),
+        foodTraceRange: t(
+          '이 식사에서 고를 수 있는 범위를 벗어납니다. “한입 추적”으로 열어 목록에서 골라 주세요.',
+          'That portion is out of range. Use “trace a bite” to choose from the list.',
+        ),
+        foodTraceSyntax: t(
+          '탄수화물이 든 식사를 넣어 주세요. 예를 들어 “초코파이 두 개 먹고 1시간 휴식, 한입 추적”이라고 입력해 보세요.',
+          'Include a meal with available carbohydrate. Try “Eat two Choco Pies and rest for an hour, trace a bite”.',
+        ),
         traceSyntax: t(
           '추적할 행동을 넣어 주세요. 예를 들어 “물 한 잔 마시고 30분 뒤 소변, 요당 추적”이라고 입력해 보세요.',
           'Include an activity. Try “Drink a glass of water, pee after 30 minutes, trace urine glucose”.',
@@ -1487,6 +1495,13 @@
       if (!journey) return;
       journey.dispose();
       journey = null;
+      if (root.location.hash === '#world/food-trace') {
+        try {
+          root.history.replaceState(root.history.state, '', '#world/home');
+        } catch {
+          /* Opaque local export. */
+        }
+      }
       const button = scope.querySelector('[data-hm="task-tour"]');
       if (button) button.focus({ preventScroll: true });
       scene.redraw();
@@ -1895,16 +1910,24 @@
           $('input').value = '';
           return request(result.id);
         }
-        if (result.overnight) return reviewOvernight(result.overnight, result.setup);
+        if (result.overnight) {
+          reviewOvernight(result.overnight, result.setup);
+          if (result.foodTrace && overnight?.track) previewJourney({ food: result.foodTrace });
+          return;
+        }
         if (result.tasks) {
           reviewTasks(result.tasks, result.setup);
-          if (result.urineTrace) previewJourney(true);
+          if (result.foodTrace) previewJourney({ food: result.foodTrace });
+          else if (result.urineTrace) previewJourney(true);
           return;
         }
         if (result.living) return reviewGame(result.living, result.setup);
         if (result.condition) reviewCondition(result);
         else present(result);
-        if (result.urineTrace && proposed.length && !result.suggested) previewJourney(result.urineTrace);
+        if (proposed.length && !result.suggested) {
+          if (result.foodTrace) previewJourney({ food: result.foodTrace });
+          else if (result.urineTrace) previewJourney(result.urineTrace);
+        }
       } catch (e) {
         if (signal.aborted || revision !== token) return;
         busy = false;
@@ -2430,9 +2453,15 @@
     else if (options.face || options.pupil) scene.showPupil('');
     else if (options.bed) previewBed();
     else if (options.night) scene.showNight('', { epoch: 310 });
-    else if (options.request) {
-      $('input').value = options.request;
-      read(options.request);
+    else if (options.foodTrace || options.request) {
+      const text = options.foodTrace
+        ? t(
+            '초코파이 한 상자 먹고 한 시간 뒤 소변, 한입 추적',
+            'Eat a box of Choco Pies then pee after an hour, trace a bite',
+          )
+        : options.request;
+      $('input').value = text;
+      read(text);
     }
     return {
       dispose() {

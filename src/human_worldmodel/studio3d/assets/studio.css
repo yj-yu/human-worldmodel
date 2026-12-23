@@ -61546,7 +61546,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   grid-area:3 / 1 / 4 / -1;
   justify-self:center;
 }
-#hm-root #hm-journey-trace {
+#hm-root :is(#hm-journey-trace, #hm-journey-food) {
   grid-area:2 / 2;
   width:100%;
   max-height:100%;
@@ -61662,7 +61662,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     grid-template-columns:minmax(0,1fr);
     grid-template-rows:auto minmax(58px,1fr) minmax(100px,min(44%,460px)) auto;
   }
-  #hm-root #hm-journey-trace {
+  #hm-root :is(#hm-journey-trace, #hm-journey-food) {
     grid-area:3 / 1;
     align-self:end;
   }
@@ -61675,7 +61675,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     grid-template-columns:minmax(0,1fr) min(56vw,320px);
     grid-template-rows:auto minmax(0,1fr) auto;
   }
-  #hm-root #hm-journey-trace {
+  #hm-root :is(#hm-journey-trace, #hm-journey-food) {
     grid-area:2 / 2;
   }
   #hm-root #hm-journey[data-tracing='true'] #hm-journey-bottom {
@@ -62158,5 +62158,319 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   }
   #hm-sw-item:has(select:not([hidden])) {
     padding-inline: 4px;
+  }
+}
+
+/* Intake label. Colours follow the selected portion, not whole-body glucose. */
+#hm-root #hm-journey-head [data-hm='journey-food-open'] {
+  color: #9af5d6;
+}
+#hm-root #hm-journey-head [data-hm='journey-food-open'][aria-expanded='true'] {
+  color: #112d33;
+  background: #9af5d6;
+}
+#hm-root #hm-journey[data-branch] [data-hm='journey-food-open'] {
+  display: none;
+}
+#hm-root #hm-journey-food {
+  --stomach: #ffc172;
+  --bowel: #64ebc3;
+  --entered: #80c8ff;
+  padding: 11px 14px;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  align-self: center;
+  height: fit-content;
+}
+#hm-journey-food :is(.hi-ribbon, .hi-choose, .hi-versus, .hi-scale, .hi-jumps, .hi-places, .hi-detail > div) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#hm-root #hm-sheet #hm-journey-food :is(button, select) {
+  appearance: auto;
+  min-width: 0;
+  margin: 0;
+  background: #243e4e;
+  border: 1px solid #91b8d446;
+  color: #e5f5ff;
+  color-scheme: dark;
+  padding: 4px 6px;
+  height: 31px;
+  border-radius: 9px;
+  line-height: 1.2;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+#hm-root #hm-sheet #hm-journey-food button {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-width: 31px;
+}
+#hm-root #hm-sheet #hm-journey-food button:hover:not(:disabled) {
+  background: #355b6b;
+}
+#hm-root #hm-sheet #hm-journey-food button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+#hm-root #hm-sheet #hm-journey-food [hidden] {
+  display: none;
+}
+#hm-root #hm-journey-food :is(button, input, select):focus-visible {
+  outline: 2px solid var(--entered);
+  outline-offset: 1px;
+}
+#hm-journey-food .hi-ribbon {
+  position: sticky;
+  top: -11px;
+  z-index: 2;
+  padding-block: 8px 4px;
+  margin: -8px 0 8px;
+  background: #142c3a;
+}
+#hm-journey-food [data-hm='journey-food-more'][data-back='true'] svg {
+  transform: rotate(180deg);
+}
+#hm-root #hm-sheet #hm-journey-food :is(button, select, input) {
+  scroll-margin-top: 55px;
+}
+#hm-root #hm-sheet #hm-journey-food [data-hm='journey-food-more'] {
+  color: #a3efdc;
+  background: #15484d;
+}
+#hm-journey-food .hi-ribbon b {
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-right: auto;
+}
+#hi-clock {
+  font-weight: 700;
+  color: var(--bowel);
+  font-size: 15px;
+  margin-right: 3px;
+}
+#hi-dish {
+  flex: 1 1 58%;
+}
+#hi-unit {
+  flex: 1 1 42%;
+}
+#hm-root #hm-journey-food select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#hi-sum {
+  color: #cbe2ec;
+  margin: 6px 1px 11px;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+#hm-journey-food .hi-places > div {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--stomach);
+}
+#hm-journey-food .hi-places > :nth-child(2) {
+  color: var(--bowel);
+}
+#hm-journey-food .hi-places > :nth-child(3) {
+  color: var(--entered);
+}
+#hm-journey-food .hi-places span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#hm-journey-food .hi-places i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 50%;
+}
+#hm-journey-food .hi-places strong {
+  display: block;
+  font-size: clamp(16px, 1.5vw, 21px);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+#hi-plot {
+  position: relative;
+  height: clamp(68px, 11vh, 123px);
+  background: #07162099;
+  border-radius: 7px;
+  margin: 8px 1px 3px;
+}
+#hi-plot svg {
+  overflow: visible;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#hi-plot path {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+#hi-gastric {
+  fill: var(--stomach) !important;
+  fill-opacity: 0.67;
+}
+#hi-small {
+  fill: var(--bowel) !important;
+  fill-opacity: 0.9;
+}
+#hi-absorbed {
+  fill: #246aa9 !important;
+}
+#hi-curve {
+  stroke: var(--entered);
+  stroke-width: 2;
+}
+#hi-other {
+  stroke: #fff;
+  stroke-width: 1.65;
+  stroke-dasharray: 4 4;
+}
+#hi-at {
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+#hi-dot {
+  fill: white;
+  stroke: #14364f;
+  stroke-width: 1.1;
+}
+#hi-plot .hi-axis {
+  stroke: #ffffff30;
+}
+#hm-root #hm-sheet #hm-journey-food #hi-t {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+#hi-plot:focus-within {
+  outline: 2px solid var(--entered);
+  outline-offset: 2px;
+}
+#hm-journey-food .hi-scale {
+  font-size: 11px;
+  color: #bad1de;
+  justify-content: space-between;
+}
+#hi-match {
+  margin: 9px 0;
+  padding: 8px 0 7px;
+  border-block: 1px solid #8faec941;
+}
+#hm-journey-food .hi-versus label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#hm-journey-food .hi-versus label::before {
+  content: '';
+  width: 17px;
+  border-top: 2px dashed white;
+}
+#hi-compare {
+  flex: 1;
+}
+#hi-delta {
+  margin-top: 5px;
+  text-align: right;
+  font-weight: 600;
+  color: #d5ebf7;
+}
+#hm-journey-food .hi-detail > div {
+  justify-content: space-between;
+  line-height: 1.68;
+}
+#hm-journey-food .hi-detail span {
+  color: #c2dbe6;
+}
+#hm-journey-food .hi-jumps {
+  margin: 10px 0 7px;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#hm-root #hm-sheet #hm-journey-food .hi-jumps button {
+  padding-inline: 4px;
+  flex: 1 1 auto;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+#hm-root #hm-sheet #hm-journey-food [data-hm='journey-food-void'] {
+  color: #ffdf9f;
+}
+#hm-journey-food #hi-note {
+  display: block;
+  margin-top: 7px;
+  font-size: 11px;
+  line-height: 1.46;
+  color: #aac4d4;
+}
+@media (max-width: 1030px), (max-height: 710px) {
+  #hm-root #hm-journey-food {
+    padding: 8px 10px;
+  }
+  #hm-journey-food .hi-ribbon {
+    margin-bottom: 5px;
+    top: -8px;
+    padding-bottom: 3px;
+  }
+  #hi-sum {
+    margin-block: 5px 6px;
+  }
+  #hm-journey-food .hi-jumps {
+    margin: 5px 0 8px;
+  }
+  #hi-plot {
+    height: 61px;
+    margin-block: 5px 1px;
+  }
+  #hi-match {
+    padding-block: 5px;
+    margin-block: 5px;
+  }
+  #hi-delta {
+    margin-top: 2px;
+  }
+}
+@media (max-width: 680px) and (min-height: 481px), (max-width: 510px) {
+  #hm-root #hm-journey-food {
+    align-self: end;
+  }
+}
+@media (max-width: 370px) {
+  #hm-root #hm-journey-food {
+    padding: 7px 8px;
+  }
+  #hm-journey-food .hi-ribbon b {
+    font-size: 14px;
+  }
+  #hm-journey-food .hi-ribbon {
+    gap: 4px;
+    top: -7px;
+  }
+  #hm-journey-food #hi-clock {
+    font-size: 13px;
+  }
+  #hm-journey-food .hi-versus label {
+    font-size: 11px;
   }
 }

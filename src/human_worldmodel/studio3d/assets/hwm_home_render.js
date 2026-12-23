@@ -1050,6 +1050,7 @@
             scene.section?.pump,
             scene.section?.air,
             scene.section?.transit,
+            scene.section?.intake,
             scene.section?.volume,
             scene.section?.trace,
             scene.section?.swallow,

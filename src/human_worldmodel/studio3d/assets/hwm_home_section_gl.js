@@ -274,8 +274,19 @@
      tint+=vec3(.134,.103,.071)*(mottling+.52*sheet)+vec3(.123,.087,.071)*micro+.022*streak;
      tint=mix(tint,vec3(.408,.069,.088),.72*lace);
      float signal=stomach?uTransit.x:uLayer==2?uTransit.y:0.;
-     tint=mix(tint,vec3(.97,.613,.18)+.11*wave,.67*signal);
-     emission+=vec3(.165,.059,.004)*signal;
+     if(uIntake&&(stomach||uLayer==2)){
+       // A whole-compartment label. Keep the moving tissue detail
+       // independent of the fraction of this portion still present.
+       vec3 ink=stomach?vec3(1.,.674,.146):vec3(.145,.839,.689);
+       float fraction=clamp(signal,0.,1.);
+       // The intestine typically holds far less than the stomach.
+       float amount=stomach?sqrt(fraction):1.-exp(-9.*fraction);
+       tint=mix(tint,ink*(.95+.12*wave+.18*micro+.11*sheet),amount);
+       emission+=ink*.218*amount;
+     }else{
+       tint=mix(tint,vec3(.97,.613,.18)+.11*wave,.67*signal);
+       emission+=vec3(.165,.059,.004)*signal;
+     }
      sheen=.93;
      if(uLayer==1&&uBolus.y>0.){
        vec3 marker=mix(vec3(1.,.651,.135),vec3(.129,.798,.979),uBolus.w);
@@ -333,6 +344,7 @@
  uniform mat4 uModel;
  uniform vec4 uFocus;
  uniform vec2 uTransit;
+ uniform bool uIntake;
  uniform highp int uLayer, uMode;
  uniform bool uGhost, uPick, uSolo;
  uniform float uSelected;
@@ -699,6 +711,7 @@
       gl.uniform3fv(u.uEye, view.eye);
       gl.uniform4fv(u.uFocus, plane);
       gl.uniform2fv(u.uTransit, transit);
+      gl.uniform1i(u.uIntake, +!!section.intake);
       const bolus = section.swallow;
       gl.uniform4fv(u.uBolus, bolus || [0, 0, 0, 0]);
       if (bolus) {
@@ -715,7 +728,13 @@
       S.PathwayMesh.rig.uniforms(gl, u, S.PathwayMesh.pose(volume, H.omitPortal(mode)));
       gl.uniform1i(u.uLinked, +linked);
       if (linked) gl.uniformMatrix4fv(u['uLinks[0]'], false, section.rig.matrices);
-      const [ghost, front] = linked ? [[], L.layers(section)] : bolus ? [[0], [1]] : H.sets[mode];
+      const [ghost, front] = linked
+        ? [[], L.layers(section)]
+        : bolus
+          ? [[0], [1]]
+          : section.intake
+            ? [[0], [1, 2, 9]]
+            : H.sets[mode];
       let submitted = 0;
       function pass(selected, muted, part = 0) {
         gl.uniform1i(u.uGhost, +muted);
@@ -780,6 +799,7 @@
             peel,
             volume,
             ...transit,
+            +!!section.intake,
             ...(trace || []),
             ...(bolus || []),
           ].join('/')

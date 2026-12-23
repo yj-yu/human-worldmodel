@@ -321,6 +321,99 @@ def test_portrait_link_keeps_the_same_visit_without_webgl(staged_page, route):
     assert not requests and not errors
 
 
+def test_food_trace_compares_bites_minutes_and_a_whole_sample_offline(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.emulate_media(reduced_motion="reduce")
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/food-trace", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#hm-root[data-mode=flat] #hm-journey-food[data-at="80"]')
+    page.context.set_offline(True)
+    page.on("request", requests.append)
+    root = page.locator("#hm-root")
+    pane = page.locator("#hm-journey-food")
+
+    def press(key):
+        root.locator(f'[data-hm="{key}"]:visible').first.click()
+
+    def value(name):
+        return float(pane.get_attribute("data-" + name))
+
+    def export():
+        with page.expect_download() as item:
+            press("journey-food-save")
+        return list(csv.DictReader(io.StringIO(item.value.path().read_text())))
+
+    def leave():
+        press("journey-back")
+        press("back")
+        assert page.url.endswith("#world/home")
+        assert root.get_attribute("data-actions") == "0"
+        assert root.get_attribute("data-minute") == "0"
+
+    assert (value("number"), value("total"), value("comparison")) == (1, 36, 36)
+    assert value("absorbed") == pytest.approx(3.398133554)
+    first = export()
+    assert len(first) == 82
+    assert first[80]["local_time"] == "09:20"
+    assert float(first[80]["systemic_g"]) == pytest.approx(2.71850684)
+    assert float(first[80]["declared_sugars_g"]) == pytest.approx(14 / 3)
+    assert float(first[80]["available_g"]) == pytest.approx(300 / 36)
+    press("journey-food-swap")
+    page.wait_for_selector('#hm-journey-food[data-number="36"]')
+    assert value("at") == 80 and value("absorbed") == pytest.approx(2.458866394)
+    last = export()
+    for a, b in zip(first, last, strict=True):
+        assert a["comparison_absorbed_g"] == b["absorbed_g"]
+        assert a["whole_body_glucose_mg_dL"] == b["whole_body_glucose_mg_dL"]
+    page.set_viewport_size({"width": 320, "height": 568})
+    press("journey-food-more")
+    page.wait_for_selector('[data-hm="journey-food-more"][data-back="true"]')
+    assert pane.evaluate("e=>e.scrollTop>0 && e.scrollWidth<=e.clientWidth")
+    press("journey-food-peak")
+    page.wait_for_selector('#hm-journey-food[data-at="73"]')
+    press("journey-food-void")
+    page.wait_for_selector("#hm-journey-sample[data-ml]")
+    assert pane.is_hidden()
+    sample = page.locator("#hm-journey-sample")
+    assert float(sample.get_attribute("data-ml")) == pytest.approx(164)
+    assert float(sample.get_attribute("data-mg-dl")) == pytest.approx(5.97533156)
+    press("journey-food-open")
+    assert pane.is_visible() and value("number") == 36
+    assert sample.is_hidden()
+    page.select_option("#hi-unit", "4")
+    page.select_option("#hi-compare", "2")
+    page.locator("#hi-t").press("Home")
+    page.wait_for_selector('#hm-journey-food[data-at="0"]')
+    assert value("comparison") == 2 and value("absorbed") == 0
+    press("journey-food-hour")
+    page.wait_for_selector('#hm-journey-food[data-at="80"]')
+    page.keyboard.press("Escape")
+    page.wait_for_selector("[data-hm=journey-food-open][aria-expanded=false]")
+    leave()
+    page.set_viewport_size({"width": 1240, "height": 830})
+    page.fill("#hm-input", "실내 24도, 사과 한 개 먹고 30분 쉬기, 마지막 한입 추적")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-journey-food[data-at]")
+    assert value("total") > 1 and value("number") == value("total")
+    assert page.is_disabled("[data-hm=journey-food-hour]")
+    assert page.is_hidden("[data-hm=journey-food-void]")
+    assert export()[0]["portion_unit"] == "minute"
+    leave()
+    page.fill("#hm-input", "초코파이 두 개 먹고 20분 휴식하고 라면 한 개 먹고 1시간 휴식, 5번째 한입 추적")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-journey-food[data-number="5"]')
+    assert value("total") == 6 and value("meal") == 1
+    page.select_option("#hi-dish", "1")
+    page.wait_for_selector('#hm-journey-food[data-meal="2"]')
+    assert value("number") == 1 and value("total") > 1
+    assert export()[0]["meal_number"] == "2"
+    leave()
+    assert not requests and not errors
+
+
 def test_swallow_replays_one_bite_and_a_water_sip_with_the_household_clock_frozen(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 390, "height": 844})

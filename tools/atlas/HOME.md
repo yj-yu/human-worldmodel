@@ -202,6 +202,41 @@ node tests/home_face.cjs --sweep
 
 The first command samples the constructed cycle at 8,001 instants, verifies peak speeds by central differences, checks its width and symmetry, then reverses full and interrupted plates. These are consistency checks against the design targets. The second probes 4,835 poses across 35 paths. For each nearby vertex on the food, held object or hand it looks up the frontmost deformed facial triangle along the head's Z axis. Columns give minimum depth gaps in mm for the item, hand, nasal area and the optional neutral hand comparison. Infinity means there was no eligible projected sample. The 241-frame cut pie test gives 2.42 mm for the food and 11.27 mm for the fingers. Lips and loose strands of noodles are outside this penetration test. The samples cannot rule out every collision between frames or triangles.
 
+## Following one portion
+
+Open `#world/food-trace` or ask the apartment for “Eat a box of Choco Pies then pee after an hour, trace bite 17”. The same route works with “trace a bite” or “trace the last bite”. The page link passes a request to the apartment command parser. It opens a forecast at the earlier of the plan end and 60 minutes after the selected meal ends, keeping the room and the original day untouched. Food and urine can be opened from the same forecast. Selecting **Sample** opens the first collection after this meal on the route and seeks to the end of that void. This is the whole mixed sample. The glucose equations cannot identify the food of origin of a urine molecule.
+
+### What the curves measure
+
+A portion is a passive label on a fractional interval of the model's paced intake. Its edges come from `HomeServing.atIndex` when the plate has hand phases, including the part eaten before an interruption. Resuming starts at the retained cut and divides the remaining food again. For mixed plates and foods without hand phases the unit is one minute of that meal. Untimed pulses and drinks with a shared emptying cap have no such selector. The subsecond swallow clock does not delay or duplicate the minute input.
+
+Each labelled quantity is available carbohydrate. Package sugars and food weight describe the portion separately. The stack shows solid plus liquid stomach, small intestine, and cumulative intestinal uptake. The upper edge is the amount eaten. The blue area and the dashed line compare the cumulative uptake of two portions in grams at the same absolute time. Chamber colour is a monotone display of the fraction of that portion remaining in each pool. Each organ has its own contrast curve, so use the printed masses to compare organs. No local spatial distribution was measured.
+
+### A conditional mass balance
+
+For each minute, intersect the portion interval with that minute and multiply the overlap by the original rate in g/min. This needs at most three private solver inputs, the two boundary minutes and the intervening whole minutes. With the original meal's glycaemic index, the fast and slow input fractions stay the same. Pass the full meal schedule's delay at every RK4 stage, including half minutes. Recomputing that delay from the portion alone would discard the effect of fat, protein, fibre and later meals.
+
+Conditional on this shared delay the three ordinary-food compartments are linear and have no feedback from insulin or blood glucose. Each tag therefore satisfies
+
+```text
+consumed = solid + liquid + intestine + absorbed
+absorbed = systemic + unassigned_absorbed
+systemic = 0.8 × absorbed
+systemic_rate_mg_per_min = 1000 × 0.8 × 0.06 × intestine_g
+```
+
+These are the existing household coefficients. The remaining 20% has no organ assignment. The rate is the instantaneous right derivative at the minute boundary. **Peak rate** finds the largest such value in the finite forecast through its last minute. Whole-body glucose and insulin come unmodified from the original trajectory. None of these checks calibrates a personal absorption rate or validates the timing of an individual mouthful.
+
+The CSV uses absolute minutes from day origin, local clock labels, and the meal's one-based solver index. Its fractional endpoints describe the source interval even for two bites within a single minute. At 09:20 in the fresh default day, the first and last bites of the same box have predicted uptake of 3.3981 g and 2.4589 g. Their respective instantaneous rates of appearance are 37.73 and 42.78 mg/min.
+
+```sh
+node tests/home_intake.cjs
+python -m pytest -q tests/test_pages_demo.py -k 'food_trace or follows_the_requested_route'
+python tools/atlas/check_home_section.py --chromium /usr/bin/chromium
+```
+
+The Node check compares the sum of portion histories at every minute against the ordinary meal ledger. It includes an interrupted and resumed plate, fractional servings, a later meal that changes the shared emptying delay, and a mixed activity route. The WebGL check cycles an unlabelled digestive view, an empty tag, two nonzero tags and the original view, with and without motion. It compares cached surfaces to a fresh draw on every transition.
+
 ## One swallow
 
 Open `#world/swallow` or pause a household meal, water or coffee visit. The single-swallow inspector has no write path to the action controller. Its portion picker stays inside the retained part of the visit. Leaving the inspector restores the exact paused minute and any nested hand and jaw preview. A gesture can stand for multiple swallows. No mass from this display enters the solver.
