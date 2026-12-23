@@ -236,7 +236,8 @@
     const shirt = S.HomeShirt.create(scope, t, signal, callbacks.save, redraw, shirtAction);
     let failed = false;
     let portrait = null,
-      chew = null;
+      chew = null,
+      keyStudy = null;
     const balance = S.HomeBalance.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
     const eye = S.HomePupil.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
     const anchored = () => !!portrait || section.active || balance.active;
@@ -362,6 +363,7 @@
         renderer?.rig.reset();
       }
       chew?.reset();
+      keyStudy?.reset();
       shirt.hide();
       if (portrait) {
         portrait = null;
@@ -383,6 +385,7 @@
         return;
       }
       if (k === 'section') {
+        keyStudy.reset();
         if (section.active) return hideSection();
         if (!$('organs').hidden) {
           // Carry the current organ system into the posed lens.
@@ -465,6 +468,46 @@
         renderer?.rig.reset();
       },
     });
+    let originalView;
+    keyStudy = S.HomeKeys.create({
+      scope,
+      t,
+      signal,
+      redraw,
+      save: callbacks.save,
+      begin() {
+        if (!preview?.cfg.typing || blocked() || !$('organs').hidden) return null;
+        hideSection();
+        if (!preview.paused) pause(true);
+        originalView = { orbit: preview.orbit, plan, zoom, follow: player.follow };
+        return { clip: preview.cfg.typing, fraction: preview.fraction, flat: !!flat };
+      },
+      angle(i) {
+        if (flat || !preview) return;
+        preview.orbit =
+          i === 2
+            ? null
+            : i === 1
+              ? { azimuth: 1.94, tilt: -0.55, zoom: 1 }
+              : { azimuth: 0, tilt: 0, zoom: 1 };
+        player.follow = i !== 2;
+        plan = false;
+        zoom = 1;
+        renderer?.rig.reset();
+      },
+      restore() {
+        if (!originalView) return;
+        if (preview) preview.orbit = originalView.orbit;
+        plan = !!flat || originalView.plan;
+        zoom = originalView.zoom;
+        player.follow = originalView.follow;
+        originalView = null;
+        renderer?.rig.reset();
+      },
+      sound(clip, a, b) {
+        if (!preview?.review) callbacks.sound.action({ id: 'desk', typing: clip }, a, b);
+      },
+    });
     const onMove = () =>
       !walkHold && !!(player.path.length || player.target || keys.size || stick || (preview && !preview.paused));
     function neutral() {
@@ -481,6 +524,7 @@
     function cancel() {
       if (balance.active || eye.active) hideSection();
       if (chew.active()) chew.reset(true);
+      keyStudy.reset();
       walkHold = false;
       walkOrbit = null;
       neutral();
@@ -538,6 +582,7 @@
     function updateLens(close) {
       $('step-tools').hidden = !(close && walkOrbit && !preview && !anchored());
       if (!preview || flat) chew.reset();
+      keyStudy.enable(!!preview?.cfg.typing);
       chair.enable(!!preview && preview.cfg.id === 'sofa' && !flat);
       const lens = $('inspect');
       lens.hidden = (!preview && !player.target) || !!flat;
@@ -753,6 +798,7 @@
         scene.action = {
           ...preview.cfg,
           phase: chew.phase() ?? chair.phase(preview.cfg.facing, preview.fraction),
+          ...keyStudy.override(),
         };
         S.HomeClip.objects(scene, preview.fraction);
         if (
@@ -940,6 +986,20 @@
           const rig = renderer.inspectPose(scene, movingView);
           section.joints(scene.section, rig);
         }
+        if (keyStudy.active() && !flat) {
+          const outer = scope.getBoundingClientRect();
+          const motion = $('motion').getBoundingClientRect();
+          const top = scope.querySelector('.hm-top').getBoundingClientRect().bottom - outer.top + 6;
+          const aside = motion.left - outer.left > w * 0.45;
+          const bottom = aside ? h - 8 : motion.top - outer.top - 6;
+          scene.keyFrame = {
+            x: 6,
+            y: top,
+            width: (aside ? motion.left - outer.left : w) - 12,
+            height: Math.max(80, bottom - top),
+          };
+          if (!scene.orbit) scene.pitch = -0.24;
+        }
         const lens = scene.device
           ? S.HomeParticleView.lens(scene.device, w, h)
           : scene.outlook && S.HomeSunView.lens(scene.outlook);
@@ -1031,9 +1091,15 @@
     }
     on(scope, 'input', (e) => {
       if (
-        ['hm-chew-scrub', 'hm-chair-phase', 'hm-stride', 'hm-seek', 'hm-journey-seek', 'hm-opening'].includes(
-          e.target.id,
-        )
+        [
+          'hm-key-scrub',
+          'hm-chew-scrub',
+          'hm-chair-phase',
+          'hm-stride',
+          'hm-seek',
+          'hm-journey-seek',
+          'hm-opening',
+        ].includes(e.target.id)
       )
         interactive();
     });
@@ -1052,7 +1118,12 @@
       last = now;
       if (eye.active && blocked()) eye.task.stop();
       const active = onMove(),
-        sampling = eye.task.advance(dt) || balance.advance(dt) || chew.advance(dt) || chair.advance(dt);
+        sampling =
+          eye.task.advance(dt) ||
+          balance.advance(dt) ||
+          chew.advance(dt) ||
+          chair.advance(dt) ||
+          keyStudy.advance(dt);
       if (preview && !preview.paused) {
         const state = preview,
           before = state.fraction;
@@ -1149,6 +1220,7 @@
       else interactive();
     }
     function toggle(camera = false) {
+      keyStudy.reset();
       if (anchored()) {
         hideSection();
         if (preview) preview.orbit = null;
@@ -1234,6 +1306,7 @@
       if (!value && preview.review && preview.fraction === preview.end) preview.fraction = 0;
       if (!value) chair.reset();
       chew.reset();
+      keyStudy.reset();
       preview.paused = value;
       last = 0;
       preview.update(preview.fraction, value);
@@ -1262,6 +1335,30 @@
           neutral();
           redraw();
         }
+        return;
+      }
+      if (keyStudy.active() && e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        keyStudy.reset(true);
+        return;
+      }
+      if (e.target.id === 'hm-key-input') return;
+      if (
+        !blocked() &&
+        preview?.cfg.typing &&
+        e.code === 'KeyT' &&
+        !e.target.closest?.('textarea,select,input:not([type=range])')
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!e.repeat) keyStudy.active() ? keyStudy.reset(true) : keyStudy.start();
+        return;
+      }
+      if (keyStudy.active() && e.code === 'Space' && !e.target.closest?.('button,select')) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!e.repeat) keyStudy.toggle();
         return;
       }
       if (chew.active() && e.key === 'Escape') {
@@ -1354,7 +1451,7 @@
       if (
         blocked() ||
         e.target.closest?.(
-          'input:not(#hm-seek):not(#hm-stride):not(#hm-chair-phase):not(#hm-chew-scrub):not(#hm-peel),textarea,select:not(#hm-structure):not(#hm-shirt-pick)',
+          'input:not(#hm-key-scrub):not(#hm-seek):not(#hm-stride):not(#hm-chair-phase):not(#hm-chew-scrub):not(#hm-peel),textarea,select:not(#hm-structure):not(#hm-shirt-pick)',
         )
       )
         return;
@@ -1395,7 +1492,7 @@
         return;
       }
       if (
-        ['hm-seek', 'hm-stride', 'hm-chair-phase', 'hm-chew-scrub'].includes(e.target.id) &&
+        ['hm-key-scrub', 'hm-seek', 'hm-stride', 'hm-chair-phase', 'hm-chew-scrub'].includes(e.target.id) &&
         !['KeyV', 'KeyC'].includes(e.code)
       )
         return;

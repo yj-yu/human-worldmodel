@@ -550,6 +550,7 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
         "home_face.cjs",
         "home_chew.cjs",
         "home_typing.cjs",
+        "home_keys.cjs",
     ],
 )
 def test_home_geometry_and_playback_clock(script):

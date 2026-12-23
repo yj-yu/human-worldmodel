@@ -75,8 +75,17 @@
     }
     if (scene.actorFrame)
       fov = 2 * Math.atan(Math.tan(fov / 2) * Math.min(1.48, h / scene.actorFrame.height));
+    let frame = scene.mapFrame || scene.actorFrame;
+    if (scene.keyFrame) {
+      ({ fov, frame } = S.HomeTypingRig.compose(
+        view,
+        h,
+        scene.keyFrame,
+        scene.orbit?.zoom ?? 1,
+        tracking?.distance ?? 0,
+      ));
+    }
     const projection = Mat4.perspective(fov, aspect, 0.029, 212);
-    const frame = scene.mapFrame || scene.actorFrame;
     if (frame) {
       projection[8] += 1 - (2 * frame.x + frame.width) / w;
       projection[9] += (2 * frame.y + frame.height) / h - 1;
@@ -366,7 +375,9 @@
     screen.height = 512;
     S.HomeScreen.legends(screen);
     const keys = buffer();
-    let capToken, screenToken;
+    let capToken,
+      screenToken,
+      hangul = false;
     function uploadKeys(state) {
       const token = state?.moving.map((s) => [s.key.index, s.press]).join('|') || '';
       if (token === capToken) return;
@@ -380,7 +391,12 @@
       const act = scene.action;
       const state = act?.typing ? S.HomeTyping.state(act.typing, act.phase) : null;
       uploadKeys(state);
-      const token = state ? [state.typed, state.clip.text.length].join('|') : null;
+      if (hangul !== !!state?.clip.hangul) {
+        hangul = !!state?.clip.hangul;
+        S.HomeScreen.legends(screen, hangul);
+        screenAt = -1;
+      }
+      const token = state ? [state.typed, state.count, state.clip.text.length].join('|') : null;
       if (scene.data === screenData && scene.at === screenAt && token === screenToken) return;
       if (scene.data) {
         S.HomeScreen.draw(screen, scene);
@@ -756,7 +772,7 @@
         a?.kind,
         a?.id,
         a?.phase,
-        a?.typing?.text,
+        a?.typing?.phrase ?? a?.typing?.text,
         a?.typing?.pace,
         a?.rpm,
         a?.pedalTurn,
@@ -927,7 +943,7 @@
         scene.action?.food,
         scene.action?.foods,
         scene.action?.phase,
-        scene.action?.typing?.text,
+        scene.action?.typing?.phrase ?? scene.action?.typing?.text,
         scene.action?.typing?.pace,
         scene.action?.hold,
         scene.action?.served,

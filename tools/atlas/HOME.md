@@ -144,6 +144,14 @@ Run `type for 10 minutes at the desk` in manual playback. **Z** frames both hand
 - Each hand has its own preparation window, wrist path, five articulated digits and a surface joined at each web. `HomeTypingSkin` shapes the pads over the cap plane and joins the wrist to the clothed forearm. The shoulders and elbows use the same seated transform. `HomeTypingRig` instances the keycaps in that frame while the desk mat, mouse, board and cable are stationary.
 - `node tests/home_typing.cjs` checks both mesh densities and their contact with the keys. The WebGL probe compares still and moving passes with a key held under the fingertip. Keep the switch, mesh, and scene clocks in sync when editing this shot.
 
+### Inspect the two hands independently
+
+During a visit or replay use **Keys (T)**, then **Edit**. Try `손 씻고 물 250mL 마시기` or `Wash hands then drink 250mL`. Choose **Try phrase** to play the sample at quarter speed. **Copy to prompt** places the phrase in the ordinary action box. Return to the visit and finish it before submitting the next action. The copy operation does not start the parser or change any committed time.
+
+The mint and amber lanes show the left and right hands, with thin segments for Shift. Scrub to the millisecond or use **‹** and **›** to show individual printable strokes. **Side**, **Screen** and **Top** switch between the keyboard and monitor. Their camera projects two support planes inside the screen area left by the controls. A flat device gets the same clock and an SVG keyboard. The pace selector recomputes the sample around the stroke under the cursor. Closing the panel restores the paused action. User samples are transient and excluded from checkpoints. The optional CSV contains the simulated physical keys, so review the file before sharing.
+
+Run `node tests/home_keys.cjs` to check all modern Hangul syllables, overlapping presses, changed pace and contact with both Shift keys. The [timing note](../evidence/TYPING.md#two-set-korean-and-switch-events) describes the composition and modifier assumptions.
+
 ## One bite in slow motion
 
 In the [apartment](https://yj-yu.github.io/human-worldmodel/#world/home), enter **Eat a box of Choco Pies and drink 300 mL of water**, pause at the start of each action and move to 0:58 at the table. Select **Bite** between the minus and plus controls. Lift, Bite, Chew, the range input and half-speed playback act on an independent animation clock. Escape restores the original frame. The controls are available in WebGL for a cut pie or a noodle bowl. Drinks only part the lips.

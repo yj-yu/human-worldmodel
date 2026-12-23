@@ -62,5 +62,42 @@
     const x = (0.217 * progress - 0.11) * (1 - peek) + (peek * near.x) / 1000;
     return [x, 1.025 - 0.23 * peek, -0.524 + 0.135 * peek];
   }
-  S.HomeTypingRig = Object.freeze({ unit, aim, keycaps });
+  // Keep both hands clear of the transport in either orientation. Fit
+  // the complete work surface at 1x so movement of a finger never pulls
+  // the camera. Undo only the camera dolly for the calculation of the
+  // focal length. Zooming in may then crop the keys intentionally.
+  function compose(view, h, rect, zoom, distance) {
+    const { Vec3 } = S.Math;
+    const xs = [],
+      ys = [];
+    const keyboard = distance > 0;
+    // The high point is at the knuckles, well inside the edge of the
+    // case. Use two support planes to keep that empty corner from
+    // shrinking the whole keyboard on narrow screens.
+    const planes = keyboard
+      ? [
+          [4.505, 4.616, 0.796, -0.461, -0.158],
+          [4.462, 4.572, 0.862, -0.442, -0.179],
+        ]
+      : [
+          [4.731, 4.731, 1.334, -0.672, 0.052],
+          [4.731, 4.731, 0.917, -0.672, 0.052],
+        ];
+    for (const [near, far, y, start, end] of planes)
+      for (const x of [near, far])
+        for (const z of [start, end]) {
+          const [a, b, c] = Vec3.transformMat4([x, y, z], view);
+          const depth = Math.max(0.056, -c + (zoom - 1) * distance);
+          xs.push(a / depth);
+          ys.push(-b / depth);
+        }
+    const l = Math.min(...xs),
+      r = Math.max(...xs),
+      t = Math.min(...ys),
+      b = Math.max(...ys);
+    const scale = 0.955 * Math.min(rect.width / (r - l), rect.height / (b - t));
+    const frame = { ...rect, x: rect.x - 0.5 * (l + r) * scale, y: rect.y - 0.5 * (t + b) * scale };
+    return { fov: 2 * Math.atan(h / (2 * scale)), frame };
+  }
+  S.HomeTypingRig = Object.freeze({ unit, aim, keycaps, compose });
 })(globalThis);

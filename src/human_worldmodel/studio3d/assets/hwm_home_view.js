@@ -151,7 +151,9 @@
  ${S.HomeChairLens.markup(t, btn)}
  <div id="hm-motion" class="hm-glass" hidden>
  ${S.HomeChew.markup(t, btn)}
+ ${S.HomeKeys.markup(t, btn)}
  <div class="hm-caption"><small id="hm-live-note" hidden></small><small id="hm-during"></small><span id="hm-going"></span>
+ ${S.HomeKeys.entry(t, btn)}
  ${btn('chair-open', t('앉기와 일어서기 확대', 'Inspect sitting and rising'), icon('pulse', 15) + t('동작 보기', 'Motion'), '', 'hidden aria-controls="hm-chair"')}</div>
  ${btn('freeze', t('일시 정지', 'Pause'), icon('pause', 18), '', 'id="hm-freeze" hidden')}
  ${btn('stop', t('중지', 'Stop'), icon('close', 16) + '<span id="hm-stop">' + t('중지', 'Stop') + '</span>', '', 'id="hm-cancel"')}

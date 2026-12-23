@@ -12395,6 +12395,46 @@ def test_home_typing_and_undo_on_a_manual_desk_visit(staged_page):
     page.wait_for_selector('#hm-root[data-stage=action][data-paused="true"]')
     assert "타이핑" in page.inner_text("#hm-motion")
     assert page.get_attribute("#hm-seek", "max") == "600"
+    page.press("#hm-seek", "t")
+    keys = page.locator("#hm-keys")
+    keys.wait_for()
+    assert keys.get_attribute("data-pace") == "usual"
+    assert page.locator("#hm-key-map [data-cap]").count() == 61
+    press("key-edit")
+    page.fill("#hm-key-input", "<bad>")
+    page.press("#hm-key-input", "Enter")
+    assert "1~32" in page.inner_text("#hm-key-error")
+    page.fill("#hm-key-input", "씻고 물 250mL")
+    page.press("#hm-key-input", "Space")
+    assert page.input_value("#hm-key-input").endswith(" ")
+    page.fill("#hm-key-input", "씻고 물 250mL 마시기")
+    press("key-send")
+    assert page.input_value("#hm-input") == "씻고 물 250mL 마시기"
+    press("key-next")
+    assert page.inner_text("#hm-key-typed") == "ㅆ"
+    assert page.locator("#hm-key-map [data-on]").count() == 2
+    assert keys.get_attribute("data-depth") == "3.000"
+    page.select_option("#hm-key-pace", "fast")
+    assert keys.get_attribute("data-held") == "2"
+    assert page.inner_text("#hm-key-chord") == "Shift + T"
+    assert "104 ms" in page.inner_text("#hm-key-overlap")
+    with page.expect_download() as downloaded:
+        press("key-csv")
+    rows = list(csv.DictReader(io.StringIO(downloaded.value.path().read_text())))
+    assert [row["key"] for row in rows[:2]] == ["Shift", "T"]
+    assert rows[1]["rollover_ms"] == "104.49"
+    assert len(rows) == 24 and rows[-1]["printable_ordinal"] == "22"
+    page.press("#hm-key-scrub", "End")
+    assert page.inner_text("#hm-key-typed") == "씻고 물 250mL 마시기"
+    press("key-play")
+    page.wait_for_selector('#hm-keys[data-count="0"]')
+    page.press("#hm-key-scrub", "Space")
+    page.press("#hm-key-scrub", "Escape")
+    assert not keys.is_visible()
+    assert page.input_value("#hm-key-input") == page.inner_text("#hm-key-typed") == ""
+    assert page.get_attribute("#hm-root", "data-actions") == "0"
+    assert page.input_value("#hm-seek") == "0"
+    assert page.get_attribute("#hm-root", "data-paused") == "true"
     page.press("#hm-seek", "End")
     assert page.get_attribute("#hm-root", "data-shown") == "10"
     assert page.get_attribute("#hm-root", "data-minute") == "0"
@@ -12405,6 +12445,19 @@ def test_home_typing_and_undo_on_a_manual_desk_visit(staged_page):
     page.press("#hm-seek", "Home")
     assert page.get_attribute("#hm-root", "data-shown") == "0"
     assert page.get_attribute("#hm-root", "data-minute") == "10"
+    press("key-open")
+    press("key-edit")
+    assert page.input_value("#hm-key-input").startswith("pulse ")
+    page.fill("#hm-key-input", "사과")
+    page.press("#hm-key-input", "Enter")
+    page.press("#hm-key-scrub", "End")
+    assert page.inner_text("#hm-key-typed") == "사과"
+    assert page.input_value("#hm-input") == "씻고 물 250mL 마시기"
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.locator("#hm-motion").evaluate("e=>e.scrollWidth<=e.clientWidth")
+    press("key-close")
+    assert page.get_attribute("#hm-root", "data-minute") == "10"
+    assert page.get_attribute("#hm-root", "data-shown") == "0"
     press("stop")
     press("undo")
     page.wait_for_selector('#hm-root[data-minute="0"][data-actions="0"]')

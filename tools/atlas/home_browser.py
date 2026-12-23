@@ -30,6 +30,7 @@ MODULES = [
     "wash",
     "hob_render",
     "typing",
+    "typing_text",
     "typing_rig",
     "typing_skin",
     "actor",

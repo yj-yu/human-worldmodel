@@ -73,6 +73,16 @@ globalThis.checkMotionRenderer = async () => {
     follow: true,
     orbit: { azimuth: 0, tilt: 0, zoom: 1 },
   };
+  const keyFrame = { x: 8, y: 45, width: 342, height: 250 };
+  function noteScene(phrase, phase, screen) {
+    const next = S.HomeTypingText.schedule(phrase, 'fast');
+    return {
+      ...typing,
+      action: { ...typing.action, typing: next, phase: phase ?? 282 / next.ms },
+      keyFrame,
+      ...(screen ? { follow: false, orbit: null, pitch: -0.24 } : {}),
+    };
+  }
   const eating = {
     ...S.HomeActor.seat('table', 'meal'),
     pitch: -0.88,
@@ -185,6 +195,11 @@ globalThis.checkMotionRenderer = async () => {
     ['screen', { station: 'desk', minute: 1200 }],
     ['typing', typing],
     ['stillTyping', typing],
+    ['shifted', noteScene('씻고 물 250mL 마시기')],
+    ['stillShifted', noteScene('씻고 물 250mL 마시기')],
+    ['latin', noteScene('gksrmf', 1, true)],
+    ['hangul', noteScene('한글', 1, true)],
+    ['latinAgain', noteScene('gksrmf', 1, true)],
     ['typist', { ...typing, orbit: null, follow: false }],
     [
       'sleep',
@@ -213,6 +228,7 @@ globalThis.checkMotionRenderer = async () => {
     regular,
     evening,
     closeup,
+    roman,
     saved;
   for (const [name, cfg] of cases) {
     const moving = !name.startsWith('still');
@@ -265,6 +281,17 @@ globalThis.checkMotionRenderer = async () => {
       if (altered < 8 || altered > b.length / 20 || bright.uploads !== fast.renderer.info().uploads)
         throw Error('Changing pupil size failed to isolate the aperture in ' + name + ' (' + altered + ')');
     }
+    if (name === 'latin') roman = b;
+    if (name === 'hangul') {
+      // Identical physical sequence at the same scene time. Switching
+      // only the composition rules must still update the desk texture.
+      let printed = 0;
+      for (let i = 0; i < b.length; i += 4) if (Math.abs(roman[i] - b[i]) > 40) printed++;
+      if (printed < 32 || printed > 0.02 * b.length)
+        throw Error('Text did not change in isolation ' + printed);
+    }
+    if (name === 'latinAgain' && b.some((v, i) => v !== roman[i]))
+      throw Error('Desk did not restore the original lettering');
     if (name === 'firm') firm = b;
     // Same person, eyes, time, viewpoint and dimensions. Changing only
     // the support must invalidate both the frame and the posed geometry.

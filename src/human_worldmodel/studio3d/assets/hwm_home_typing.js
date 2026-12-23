@@ -77,7 +77,14 @@
       Math.min(0, z + (slot === 4 ? 1 : 4)) + Math.max(0, z * 0.6),
     ];
   }
-  function schedule(text, pace = 'usual') {
+  const modifiers = keys.filter((k) => k.label === 'Shift');
+  function reachTime(previous, finger, x, z, move) {
+    if (!previous) return 0;
+    const delta = Math.hypot(move[0] - previous.move[0], move[1] - previous.move[1]);
+    const reach = previous.finger === finger ? Math.hypot(x - previous.x, z - previous.z) : 0;
+    return previous.up + Math.max(52 + 1.81 * delta, 54 + 1.69 * reach);
+  }
+  function schedule(text, pace = 'usual', shifted = []) {
     const profile = speeds[pace];
     if (
       !Object.hasOwn(speeds, pace) ||
@@ -88,6 +95,7 @@
     )
       throw new RangeError('homeTyping');
     const strokes = [],
+      events = [],
       hands = [[], []];
     const [mean, hold, left, right, alternate, repeat] = profile;
     let last;
@@ -109,17 +117,41 @@
           last.down +
           cadence * (ch === ' ' || last.key.ch === ' ' ? mean * 1.16 : ref + (mean - alternate) * 0.61);
       }
-      if (previous) {
-        const delta = Math.hypot(move[0] - previous.move[0], move[1] - previous.move[1]);
-        const reach = previous.finger === finger ? Math.hypot(x - previous.x, z - previous.z) : 0;
-        down = Math.max(down, previous.up + Math.max(52 + 1.81 * delta, 54 + 1.69 * reach));
-      }
+      down = Math.max(down, reachTime(previous, finger, x, z, move));
       const duration = hold * (ch === ' ' ? 1.06 : 1);
-      last = { key, finger, down, up: down + duration, x, z, move };
+      const ordinal = strokes.length;
+      if (shifted[ordinal]) {
+        // The other little finger closes Shift before the writing hand.
+        // Each hand releases independently before preparing its next key.
+        if (ch === ' ') throw new RangeError('homeTyping');
+        const side = -Math.sign(finger),
+          aux = Number(side > 0);
+        const shiftKey = modifiers[aux];
+        const xm = side > 0 ? 117 : -103,
+          zm = shiftKey.z,
+          fm = 5 * side;
+        const mm = shift(shiftKey, fm);
+        down = Math.max(down, reachTime(hands[aux].at(-1), fm, xm, zm, mm) + 48);
+        const chord = {
+          key: shiftKey,
+          finger: fm,
+          down: down - 48,
+          up: down + duration + 24,
+          x: xm,
+          z: zm,
+          move: mm,
+          ordinal,
+          modifier: true,
+        };
+        hands[aux].push(chord);
+        events.push(chord);
+      }
+      last = { key, finger, down, up: down + duration, x, z, move, ordinal };
+      events.push(last);
       strokes.push(last);
       hand.push(last);
     }
-    return { text, pace, strokes, hands, ms: last.up + 280 };
+    return { text, pace, strokes, events, hands, ms: Math.max(...events.map((s) => s.up)) + 280 };
   }
   function note(data, at) {
     const pulse = Math.round(data.hr[at]);
@@ -137,18 +169,27 @@
   function state(clip, phase) {
     const ms = clamp(phase) * clip.ms;
     const count = clip.strokes.filter((s) => s.down <= ms).length;
-    const held = clip.strokes.filter((s) => s.down <= ms && s.up > ms);
+    const held = clip.events.filter((s) => s.down <= ms && s.up > ms);
     const moving = [];
-    for (const key of clip.strokes) {
+    for (const key of clip.events) {
       const w = weight(key, ms);
       if (w.press) moving.push({ ...key, ...w });
     }
     const next = clip.strokes[count],
       last = clip.strokes[count - 1];
-    return { clip, ms, count, held, moving, typed: clip.text.slice(0, count), next, last };
+    return {
+      clip,
+      ms,
+      count,
+      held,
+      moving,
+      typed: clip.frames?.[count] ?? clip.text.slice(0, count),
+      next,
+      last,
+    };
   }
   function hits(clip, from, to) {
-    return clip.strokes.filter((s) => s.down > clip.ms * from && s.down <= clip.ms * to);
+    return clip.events.filter((s) => s.down > clip.ms * from && s.down <= clip.ms * to);
   }
   // Shape the transition from one held chord to another. A long rest
   // releases the hand back to the home row. During a short gap the next

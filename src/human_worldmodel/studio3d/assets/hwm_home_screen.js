@@ -149,7 +149,13 @@
     text('DAILY   /   NOTES', 23, 37, 19, '#bde4e2');
     text(S.WorldView.clock(scene.minute), 414, 38, 22, '#fbfaf0');
     text('DESK', 23, 91, 14, '#72cbb9');
-    const lines = state.typed.match(/.{1,24}/gu) || [''];
+    const lines = [''];
+    g.font = '600 28px monospace';
+    for (const ch of state.typed) {
+      const next = lines.at(-1) + ch;
+      if (g.measureText(next).width > 456) lines.push(ch);
+      else lines[lines.length - 1] = next;
+    }
     const y = 128;
     const size = 28;
     for (const [i, s] of lines.slice(-3).entries()) text(s, 23, y + 34 * i, size, '#fefff9', true);
@@ -163,7 +169,7 @@
     text('GLUCOSE   ' + Math.round(scene.data.glucose[scene.at]) + ' mg/dL', 270, 263, 18, '#f5d69d');
     g.restore();
   }
-  function legends(canvas) {
+  function legends(canvas, hangul = false) {
     const g = canvas.getContext('2d');
     g.save();
     g.fillStyle = '#233739';
@@ -179,12 +185,17 @@
       const w = (key.width + 1.0) * 3.4;
       g.fillRect(x - w / 2, y - 19.7, w, 39.4);
       g.fillStyle = light ? '#263b3f' : '#f6f3e9';
-      const size = key.label.length > 1 ? 12 : 16;
+      const alt = hangul && key.ch && S.HomeTypingText.legend(key.ch);
+      const size = key.label.length > 1 ? 12 : alt ? 13 : 16;
       g.font = '600 ' + size + 'px sans-serif';
       g.save();
       g.translate(x, y);
       g.scale(1.38, 1);
-      g.fillText(key.label, 0, 0.6);
+      g.fillText(key.label, alt ? -8 : 0, alt ? -5.4 : 0.6);
+      if (alt) {
+        g.fillStyle = '#23665f';
+        g.fillText(alt, 8, 5.6);
+      }
       g.restore();
     }
     g.restore();
