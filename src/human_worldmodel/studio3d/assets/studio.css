@@ -52618,6 +52618,11 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   }
 }
 @media (max-width: 850px) {
+  /* Keep the shirt shortcut below Close inside the toolbar bounds. */
+  #hm-root .hm-top {
+    right: var(--hm-pad);
+    padding-right: 55px;
+  }
   #hm-root .hm-tools {
     position: relative;
   }
@@ -52636,10 +52641,17 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     display: none;
   }
 }
+@media (max-width: 680px) {
+  #hm-root .hm-top {
+    padding-right: 46px;
+  }
+  #hm-root .hm-tools #hm-shirt-start {
+    right: -46px;
+  }
+}
 @media (max-width: 680px) and (min-height: 531px) {
   #hm-root .hm-tools #hm-shirt-start {
     top: 105px;
-    right: -46px;
   }
   #hm-root #hm-shirt {
     width: calc(100% - 2 * var(--hm-pad));

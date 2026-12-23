@@ -5023,6 +5023,50 @@ def test_home_rehearsal_is_reversible_and_uses_the_paused_route():
     """)
 
 
+def test_home_follow_fits_the_character_above_the_dock_and_preserves_rays():
+    run("""
+    for(const m of ['math','home_mesh','home_actor','home_avatar','home_player','home_kitchen',
+                    'home_cup','home_follow','home_render','home_room']) require('./hwm_'+m);
+    const {HomeActor:A,HomePlayer:P,HomeRender:R,HomeFollow:L,HomeRoom:T}=HWMStudio;
+    const rig=L.create(T.build());
+    const s={...P.initial(),follow:true,heading:.37};
+    const patches=A.build({...s,plan:true});
+    assert(patches.length>0);
+    for(const [w,h,above,below] of [
+        [320,480,105,63],[320,568,108,63],[390,844,108,63],[568,320,45,59],
+        [844,390,52,59],[768,1024,60,119],[1024,700,65,124],[1440,900,74,132],
+        [2560,1080,96,154],[960,540,68,122]]){
+      const followFrame={top:above/h,bottom:below/h};
+      const v=R.camera(w,h,{...s,followFrame},rig);
+      const original=R.camera(w,h,s,rig);
+      assert.deepEqual(v.eye,original.eye);
+      let head=h,sole=0;
+      for(const {points:p} of patches)for(let j=0;j<p.length;j+=6){
+        const [x,y]=v.project([p[j],p[j+1],p[j+2]]);
+        assert(x>0&&x<w&&y>above&&y<h-below,[w,h,x,y]);
+        head=Math.min(head,y);
+        sole=Math.max(sole,y);
+      }
+      assert(sole-head>.55*(h-above-below),[w,h,sole-head]);
+      for(const zoom of [1,1.3,1.68]){
+        for(const angle of [-.5,0,.4]){
+          const view=R.camera(w,h,{...s,followFrame,zoom,yaw:s.yaw+angle},rig);
+          const ground=[s.p[0]-.35,0,s.p[1]-.7];
+          const pixel=view.project(ground);
+          const hit=view.ground(...pixel);
+          assert(M.dist(hit,[ground[0],ground[2]])<.0002);
+          for(const id of ['table','sofa']){
+            const [u,y]=view.project(M.stations[id][1]);
+            // At +0.4 radians the fridge really hides the table until zoom moves the eye forward.
+            const behind=id==='table'&&angle===.4&&zoom===1;
+            if(u>0&&u<w&&y>0&&y<h) assert.equal(P.pick(view,u,y,false)?.id,behind?'fridge':id);
+          }
+        }
+      }
+    }
+    """)
+
+
 def test_home_stride_lens_keeps_the_feet_clear_of_mobile_controls_at_spawn():
     run("""
     for(const k of ['math','home_mesh','home_player','home_actor','home_follow','home_room','home_render'])

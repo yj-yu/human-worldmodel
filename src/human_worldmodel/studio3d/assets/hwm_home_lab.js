@@ -1932,6 +1932,8 @@
       signal,
       t,
     );
+    // Only frame a fresh visit. A resumed day keeps its saved camera and facing.
+    if (!cached?.player && !scene.flat) Object.assign(player, { follow: true, heading: 0.37 });
     $('seek').addEventListener('pointerdown', () => scene.pause(true), { signal });
     status('');
     refresh();

@@ -9207,6 +9207,9 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
         return page.locator("#hm-root").evaluate("""e=>[e.dataset.x,e.dataset.z,
         e.dataset.minute,e.dataset.shown,e.dataset.actions,e.dataset.mode]""")
 
+    assert player()[-1] == "follow"
+    press("camera")
+    page.wait_for_selector("#hm-root[data-mode=first]")
     before = player()
     press("portrait")
     page.wait_for_selector("#hm-root[data-portrait=true][data-mode=follow]")
@@ -9597,8 +9600,11 @@ def test_webgl_apartment_orbit_uses_the_same_player_and_stops_moving_offline(
             "e=>[Number(e.dataset.x),Number(e.dataset.z),Number(e.dataset.minute)]"
         )
 
-    view("first")
+    view("follow")
     start = position()
+    page.keyboard.press("c")
+    view("first")
+    assert position() == start
     # An uncommitted preview is visible through the glass, but affects
     # neither the active setting nor the body's clock.
     page.locator('#hm-root [data-hm="time"]:visible').first.click()
@@ -10787,6 +10793,8 @@ def test_home_pointing_previews_a_route_and_wall_controls_open_at_the_same_minut
     )
     page.goto(base + "#world/home", wait_until="domcontentloaded")
     page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-lit=true][data-mode=follow]")
+    page.keyboard.press("c")
     page.wait_for_selector("#hm-root[data-lit=true][data-mode=first]")
     page.context.set_offline(True)
 

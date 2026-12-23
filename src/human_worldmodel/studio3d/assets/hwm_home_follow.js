@@ -5,6 +5,35 @@
   'use strict';
   const S = root.HWMStudio;
   const clip = (x, a, b) => Math.min(b, Math.max(a, x));
+  // Compose a standing figure inside the space between the controls.
+  // The collision sweep still owns the eye. Off-axis projection leaves
+  // rails, floor picking and all other views on the same world rays.
+  function compose(view, fov, aspect, tracking, { top, bottom }, zoom) {
+    const [x, , z] = tracking.pivot;
+    const sample = (height) => {
+      const p = S.Math.Vec3.transformMat4([x, height, z], view);
+      return [p[0] / -p[2], p[1] / -p[2]];
+    };
+    // Fade out as the lens retracts through a doorway or into first person.
+    const t = clip((tracking.distance * zoom - 1.08) / 0.76, 0, 1);
+    if (!t) return { fov };
+    const weight = t * t * (3 - 2 * t);
+    const crown = sample(1.81);
+    const sole = sample(-0.055);
+    const tangent = Math.tan(fov / 2);
+    const safe = clip(1 - top - bottom, 0.48, 1);
+    const fit = (crown[1] - sole[1]) / (1.62 * safe * zoom);
+    const lens = tangent + weight * (clip(fit, tangent * 0.78, tangent * 1.16) - tangent);
+    // Keep the open side on wide screens and ease to centre on a phone.
+    const side = 0.157 * clip((aspect - 0.48) / 0.79, 0, 1);
+    return {
+      fov: 2 * Math.atan(lens),
+      shift: [
+        weight * clip((crown[0] + sole[0]) / (2 * aspect * lens) + side, -0.35, 0.35),
+        weight * clip((crown[1] + sole[1]) / (2 * lens) + top - bottom, -0.44, 0.26),
+      ],
+    };
+  }
   function bounds(patches, floor = 0.65) {
     const boxes = [];
     for (const { layer, points, m } of patches) {
@@ -300,5 +329,5 @@
     }
     return Object.freeze({ frame, sweep, reset });
   }
-  S.HomeFollow = Object.freeze({ create });
+  S.HomeFollow = Object.freeze({ create, compose });
 })(globalThis);

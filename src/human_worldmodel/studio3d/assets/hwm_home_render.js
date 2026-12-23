@@ -68,6 +68,11 @@
       target = M.add(eye, [Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), -Math.cos(yaw) * Math.cos(tilt)]);
     }
     const view = Mat4.lookAt(eye, target, [0, 1, 0]);
+    if (scene.followFrame && tracking?.body) {
+      const shot = S.HomeFollow.compose(view, fov, aspect, tracking, scene.followFrame, zoom);
+      fov = shot.fov;
+      tracking.shift = shot.shift;
+    }
     if (scene.actorFrame)
       fov = 2 * Math.atan(Math.tan(fov / 2) * Math.min(1.48, h / scene.actorFrame.height));
     const projection = Mat4.perspective(fov, aspect, 0.029, 212);

@@ -732,6 +732,28 @@
         scene.plan = false;
         scene.follow = true;
       }
+      if (
+        !flat &&
+        scene.follow &&
+        !scene.plan &&
+        !anchored() &&
+        !scene.orbit &&
+        !scene.action &&
+        !scene.tray?.length &&
+        !scene.cabinet
+      ) {
+        const top = scope.querySelector('.hm-top');
+        const readout = scope.querySelector('.hm-readout');
+        const dock = scope.querySelector('.hm-bottom');
+        scene.followFrame = {
+          top:
+            Math.max(
+              top.offsetTop + top.offsetHeight,
+              readout.offsetWidth > w * 0.5 ? readout.offsetTop + readout.offsetHeight : 0,
+            ) / h,
+          bottom: 1 - dock.offsetTop / h,
+        };
+      }
       if (player.target) scene.highlight = [...M.stations[player.target][1], 0.63];
       scope.dataset.mapped = String(floor.ready);
       const picker = $('locator');
