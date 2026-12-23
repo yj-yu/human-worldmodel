@@ -16,16 +16,15 @@ and the general deposit can have different IDs. They are not independent
 cohorts. Names in prose, URLs with no persistent ID, text embedded in
 images and programmatically assembled identifiers can require manual review.
 
-The current snapshot has 394 records. There are 305 articles, 10 correction
-notices, 6 supplements, 57 datasets, 5 anatomical models, 9 preprints,
-one software release and one engineering standard. Survey files use the first collection year
+The [generated index](../../docs/15-source-index.md) reports the current
+total and the count for every source type directly from the snapshot.
+Survey files use the first collection year
 in the year field. The title identifies the covered period. DataCite
 years refer to the cited release, which can be much later than its article.
 
-- [Europe PMC](https://europepmc.org/RestfulWebService) supplied 300
+- [Europe PMC](https://europepmc.org/RestfulWebService) supplied the
   MED records including ten notices. We checked the titles, years,
-  PubMed IDs, PMC IDs and DOI associations. The MED feed contained 290
-  abstracts. We retrieved full text for at least 201 records and
+  PubMed IDs, PMC IDs and DOI associations. The MED feed included at least 295 abstracts. We retrieved full text for at least 201 records and
   inspected relevant protocols, sections, tables, figures and supplements
   for the calculations. Availability of a text is not a claim that every
   line was reviewed. Some entries are contextual or were excluded from
@@ -56,18 +55,24 @@ years refer to the cited release, which can be much later than its article.
   abstracts on sequence generation, appliance timing and intensity coding.
   A conference paper on residential profiles was identified through Crossref.
   The differences in prediction targets prevent a direct performance comparison.
-- Europe PMC also provided five PPR records. We read the walking-break
+- Europe PMC also provided the PPR records. We read the walking-break
   preprint's methods and Fig. 1 alongside its deposited workbook.
   The Isaksen preprint shares its cohort with the 2023 publication and the DataverseNO deposit.
-  The other three preprints and the
+  Three preprints on nutrition and the
   Zenodo audit of CGMacros were assessed at the abstract level. They
   identify open questions about meal text, repeated responses, device
   transfer and interpolation. No performance claim from these reports
-  is treated as validation of this project.
-- We used [Crossref](https://api.crossref.org/) for fifteen additional
-  articles or conference papers and six supplemental objects. The latter use the parent
+  is treated as validation of this project. The age-corrected pupil
+  predictor is listed as a preprint in [the pupil study](PUPIL.md).
+- For the [particle study](ROOM_AIR.md) we checked five MED records and
+  two versioned DataCite datasets. The Texas files are the same two homes
+  as the Shah paper. The Seoul files supply a separate outdoor time series.
+  We standardized Minji Kim's capitalization and removed the duplicated
+  surname in Mkhitar Hobosyan's dataset byline using the companion paper.
+- We used [Crossref](https://api.crossref.org/) for additional
+  articles and conference papers as well as six supplemental objects. The latter use the parent
   publication's year, title and authors with the original supplement
-  label. [DataCite](https://api.datacite.org/) identified 48 dataset,
+  label. [DataCite](https://api.datacite.org/) identified dataset,
   software, model and preprint records.
 - For the remaining 20 items we checked CDC/NCHS codebooks and the
   public-use mortality guide, two DBCLS releases, ASME V&V 40-2018 and
@@ -81,7 +86,7 @@ years refer to the cited release, which can be much later than its article.
   NCHS guide and check its bytes. It must not be replaced with the
   separate NHANES III identifier.
 
-The viewer groups articles, preprints and their deposits through explicit curator links. A group may cover some of the same participants or a subset of visits. The 394 records are a bibliography. The number of independent cohorts is smaller. Search for `10.18710/KRYLXN` and choose **Related records** to inspect the Isaksen deposit, article and preprint. Use **Back** to restore the search and page. The RIS export uses the related group if nothing is selected.
+The viewer groups articles, preprints and their deposits through explicit curator links. A group may cover some of the same participants or a subset of visits. The bibliography contains more records than independent cohorts. Search for `10.18710/KRYLXN` and choose **Related records** to inspect the Isaksen deposit, article and preprint. Use **Back** to restore the search and page. The RIS export uses the related group if nothing is selected.
 
 ## Corrections and limitations
 
