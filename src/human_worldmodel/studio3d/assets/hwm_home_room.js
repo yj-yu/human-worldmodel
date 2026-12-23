@@ -1263,7 +1263,8 @@
       B(3.14, 0.569, 3.614, 0.48, 0.566, 0.196, cream, T.ceramic, 0.043);
       B(3.14, 0.85, 3.614, 0.492, 0.037, 0.209, white, T.ceramic, 0.016);
       post(3.14, 0.864, 3.614, 0.035, 0.009, steel, T.metal, 18);
-      arc(3.14, 0.434, 3.306, 0.184, 0.258, 0.034, white, T.ceramic, 0, 2 * pi, 38);
+      const rim = M.toiletSeat;
+      arc(rim.x, rim.y, rim.z, rim.rx, rim.rz, rim.tube, white, T.ceramic, 0, 2 * pi, 38);
       B(3.14, 0.678, 3.473, 0.411, 0.468, 0.034, cream, T.ceramic, 0.016);
       B(4.413, 0.057, 1.475, 1.121, 0.101, 1.245, white, T.stone, 0.022);
       post(4.094, 0.103, 1.852, 0.059, 0.009, iron, T.metal);

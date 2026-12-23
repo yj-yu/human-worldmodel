@@ -21,7 +21,7 @@ def run(script):
     for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_outdoor","home_day","home_air","home_particles","home_air_goal","home_hob","home_jaw","home_typing",
                          "walkway_motion","home_footsteps","home_gait","home_sneaker",
                          "pedal_data","pedal_model","home_pedal",
-                         "chair_motion","home_chair","home_chair_lens","home_visibility"])
+                         "chair_motion","home_chair","home_chair_lens","home_uroflow","home_bath","home_visibility"])
       require("./hwm_"+module+".js");
     const {HomeMap:M,HomeDay:H,Foods:F,Dynamics:D}=HWMStudio;
     const at=id=>M.stations[id][0];
@@ -554,6 +554,7 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
         "home_watch.cjs",
         "home_watch_history.cjs",
         "home_uroflow.cjs",
+        "home_bath.cjs",
     ],
 )
 def test_home_geometry_and_playback_clock(script):

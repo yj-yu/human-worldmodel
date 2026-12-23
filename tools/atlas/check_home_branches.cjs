@@ -9,7 +9,7 @@ for (const part of [
   'response response_language home_intent home_response home_command home_compare home_living home_tasks',
   'breath_data pedal_data pedal_model lung_model home_player home_footsteps home_mesh home_hob_render',
   'home_pedal home_serving home_cup home_dishes home_wash home_breath home_typing home_clip home_journey home_reach',
-  'walkway_motion home_gait chair_motion home_chair home_branch time_use_data prior_duration_data',
+  'walkway_motion home_gait chair_motion home_chair home_uroflow home_bath home_branch time_use_data prior_duration_data',
   'home_rhythm home_archive',
 ])
   for (const name of part.split(' '))

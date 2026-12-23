@@ -115,7 +115,7 @@
       const dot = el.querySelector('circle'),
         number = el.querySelector('b');
       return (d, at) => {
-        const v = S.HomeDay.value(d, key, at);
+        const v = key === 'bladder' && d.drain ? d.drain.left : S.HomeDay.value(d, key, at);
         const i = at - from,
           [x, h] = point(i, v);
         past.setAttribute('d', 'M' + [...points.slice(0, i), x + ',' + h].join('L'));
@@ -125,9 +125,11 @@
       };
     });
     let lastData = null,
+      lastDrain,
       last = -1;
     return (s) => {
-      if (lastData === s.data && last === s.at) return;
+      if (lastData === s.data && last === s.at && lastDrain === s.shown.drain?.left) return;
+      lastDrain = s.shown.drain?.left;
       for (const draw of series) draw(s.shown, s.at);
       last = s.at;
       lastData = s.data;
@@ -347,7 +349,13 @@
       if (scene.pot?.power) values.push(Math.round(scene.pot.power) + ' W');
       if (inPlace && step.temp !== undefined)
         values.push(t('첫술 ', 'First bite ') + step.temp.toFixed(1) + ' °C');
-      if (inPlace && step.reason === 'bladder') {
+      if (scene.shown.drain) {
+        const { out, glucose } = scene.shown.drain;
+        values.push(
+          t('배출 누계 ', 'Collected ') + out.toFixed(1) + ' mL',
+          t('포도당 ', 'Glucose ') + glucose.toFixed(2) + ' mg',
+        );
+      } else if (inPlace && step.reason === 'bladder') {
         const urine = clip.day.run.samples.at(-1);
         if (urine) values.push(t('소변 ', 'Urine ') + Math.round(urine.ml) + ' mL');
         if (urine?.mgDl != null)

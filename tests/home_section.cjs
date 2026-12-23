@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 for (const mod of `math atlas_data atlas_details skin_model world_data atlas_renderer body
  food_data foods dynamics session meal_model pathway urinary_data urinary gastric pathway_mesh
  lv_data lv breath_data lung_model home_breath home_cycle home_inside home_map home_mesh home_room home_day home_sun home_air
- walkway_motion home_footsteps home_gait home_sneaker pedal_data pedal_model home_pedal chair_motion home_chair home_cup home_serving home_kitchen
+ walkway_motion home_footsteps home_gait home_sneaker pedal_data pedal_model home_pedal chair_motion home_chair home_uroflow home_bath home_cup home_serving home_kitchen
  home_pantry home_tray home_jaw home_avatar home_reach home_wash home_dishes home_actor home_player
  home_follow home_render home_section home_section_view gait_rig home_limbs`.split(/\s+/))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');

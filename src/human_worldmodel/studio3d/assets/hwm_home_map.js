@@ -8,6 +8,7 @@
     radius = 0.215;
   // The finished floor is above the wood on the living-room rug and the
   // bathroom tiles. Reuse the same boxes for drawing, walking and sound.
+  const toiletSeat = Object.freeze({ x: 3.14, y: 0.434, z: 3.306, rx: 0.184, rz: 0.258, tube: 0.034 });
   const sofaPad = { center: 1.232, level: 0.443, width: 0.755, height: 0.168, depth: 0.628, roll: 0.018 };
   const coverings = [
     { x: -0.012, z: -1.814, width: 2.18, depth: 2.88, height: 0.028, material: 'rug' },
@@ -305,6 +306,7 @@
     covering,
     coverings,
     sofaPad,
+    toiletSeat,
     sash,
     walls,
     furniture,

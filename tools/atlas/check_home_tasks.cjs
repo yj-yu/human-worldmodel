@@ -39,6 +39,8 @@ for (const name of [
   'home_gait',
   'chair_motion',
   'home_chair',
+  'home_uroflow',
+  'home_bath',
 ])
   require(path.resolve(__dirname, '../../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js'));
 const S = globalThis.HWMStudio,

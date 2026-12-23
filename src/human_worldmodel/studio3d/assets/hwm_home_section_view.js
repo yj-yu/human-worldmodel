@@ -334,13 +334,13 @@
         previous = null;
       }
       const { mode } = state;
-      const volume = ledger.renal.volume[at],
+      const volume = shown.drain?.left ?? ledger.renal.volume[at],
         mass = ledger.mass;
       const total = mass.consumed[at];
       const transit = total > 0 ? [mass.stomach[at] / total, mass.intestine[at] / total] : [0, 0];
       const linked = S.HomeLimbs.active(live());
       const trace = panel.dataset.trace;
-      const id = [mode, at, linked, covered, trace].join('/');
+      const id = [mode, at, linked, covered, trace, mode === 4 ? volume : 0].join('/');
       if (previous !== id) {
         $('section-time').textContent = S.WorldView.clock(shown.start + at);
         if (linked) {

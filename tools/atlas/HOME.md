@@ -616,6 +616,14 @@ A continuation creates an intake event at the actual return time. The elapsed fr
 
 See [the Korean walkthrough](../../docs/68-home.md) for the clock, outputs and limitations.
 
+## A seated bathroom visit
+
+The avatar stops at the walkable toilet station. Within the visit, `HomeBath` turns the figure on alternating feet, takes two steps back, lowers it, then raises it and returns to the same mark and heading. These local steps do not add a second walk to the diary. The character stays clothed. The pose uses the directional transfer curves adapted from [Chalabi et al., COMFI](../evidence/CHAIR.md) with different seat height, hip travel and forward lean. These are chair recordings, with no measurements of bathroom behaviour. The avatar and seat share the same elliptical rim. Foot contacts, limb lengths, lid clearance, samples inside clothing triangles and on-screen bounds are tested in [home_bath.cjs](../../tests/home_bath.cjs).
+
+A completed withdrawal at the arrival minute is the only source of the sample. Seeking the action displays an interpolation of the same quantities without editing the minute ledger. **Now**, **Anatomy overlay**, the bladder readout and the route preview share the intermediate inventory. **Before** and **After** refer to the two sides of the instantaneous ledger event. The water breakdown and comparisons refer to full sample amounts. The end of the visit includes the next minute of incoming urine.
+
+The camera compresses the seated interval. The visit slider has a separate 60-second scale. Transfers use their original durations. The illustrative flow is centred in the remaining time, retaining the assumed duration when possible. If that duration exceeds 94% of the available interval the control says **Time scaled**. Only playback is compressed. Use the separate replay below to inspect the entire curve in seconds.
+
 ## Replay the withdrawal in seconds
 
 After a completed visit, use **Void replay** on the result or in the journal, or type `urine flow`. This layer reads `day.run.samples` up to the committed apartment minute. It never schedules a second visit. In the existing ledger, `s.remaining` is mL and `s.residual` is mg. A profile removes the specified `s.ml` and `s.mg` in the same proportions. Both the bladder and the collection are well mixed. An empty vessel has no concentration. The glucose mass in a void cannot be attributed to a particular meal.

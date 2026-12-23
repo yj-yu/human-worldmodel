@@ -1770,17 +1770,19 @@
   }
   // Constrain the waistband inside the shirt in the local frame of
   // the ribbing. The legs and the chest turn in opposite directions.
-  function waist({ points, rows, columns }, { torso, axes, cushion }) {
+  function waist({ points, rows, columns }, { torso, axes, cushion, seatHeight }) {
     const [a, b, c] = axes;
     for (let i = 0; i < points.length; i += 6) {
       let tuck = 1;
-      if (cushion) {
+      if (cushion || seatHeight) {
         // The waist follows the shirt but a folded thigh must leave it.
         const [kind, f] = rows[Math.floor(i / (6 * columns))];
         if (kind !== 0) continue;
         const alpha = clamp((0.52 - f) / 0.27);
         tuck = alpha * alpha * (3 - 2 * alpha);
-        const minimum = S.HomeChair.seatTop(cushion + points[i + 2]);
+        const minimum = seatHeight
+          ? seatHeight(points[i], points[i + 2])
+          : S.HomeChair.seatTop(cushion + points[i + 2]);
         if (minimum > 0) points[i + 1] = Math.max(minimum, points[i + 1]);
         if (!tuck) continue;
       }

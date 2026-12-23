@@ -70,10 +70,12 @@
     view.y = (y - h / 2) / f.scale + dy;
     return view;
   }
-  function snapshot(ledger, base, t, { mode, key, before, delta, selected, tracking }) {
+  function snapshot(ledger, base, t, { mode, key, before, delta, selected, tracking, volume }) {
     const levels = volumes[mode].slice();
     const { renal, series } = ledger;
-    const pose = P.pose(before ? renal.beforeVolume[t] : renal.volume[t], mode === 3);
+    // The apartment visit and replay can supply a sub-minute inventory
+    // without changing either ledger, even at an empty endpoint.
+    const pose = P.pose(volume ?? (before ? renal.beforeVolume[t] : renal.volume[t]), mode === 3);
     const effects = levels.map(() => 0);
     if (tracking && mode === 1) {
       // The two signs select the renderer's warm and cool palettes here.
@@ -342,16 +344,11 @@
       const { ledger, base, t, mode, labels } = state;
       const view = camera(position, model.clientWidth, model.clientHeight, mode, labels, state.target);
       const data = snapshot(ledger, base, t, state);
-      if (sections && mode === 3) {
-        // The replay supplies an instantaneous inventory. Leave both
-        // minute ledgers untouched. Keep a fixed camera as the shell shrinks.
-        data.pose = P.pose(state.volume, true);
-        if (state.section) {
-          data.pose.section = true;
-          data.levels.fill(0);
-          data.levels[6] = 1;
-          data.plane = [0, 0, -1, data.pose.center[2] / 1000 + 1e-6];
-        }
+      if (sections && mode === 3 && state.section) {
+        data.pose.section = true;
+        data.levels.fill(0);
+        data.levels[6] = 1;
+        data.plane = [0, 0, -1, data.pose.center[2] / 1000 + 1e-6];
       }
       projection = renderer.draw(view, data, moving);
       if (!projection) return;

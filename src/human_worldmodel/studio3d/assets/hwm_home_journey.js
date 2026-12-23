@@ -190,7 +190,7 @@
         action = add('look', hold, { day: result, opening: day.opening });
       } else {
         cfg = S.HomeClip.config(result, result.log.at(-1));
-        if (cfg.id === 'sofa') cfg.facing = heading;
+        if (cfg.id === 'sofa' || cfg.bath) cfg.facing = heading;
         clock = S.HomeClip.clock(cfg);
         action = add('action', clock.seconds * clock.end, { day: result, cfg, clock });
       }
@@ -235,6 +235,8 @@
       action = { ...clip.cfg, phase };
     }
     const shown = { ...day, at };
+    if (action?.bath && at === clip.at)
+      shown.drain = S.HomeBath.reading(clip.cfg, phase, clip.clock.seated.times);
     const data = day.run.data;
     const dishes = H.dishQueue(day, at);
     const plates = H.leftovers(day, action ? clip.at : at);

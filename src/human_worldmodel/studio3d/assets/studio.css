@@ -58166,8 +58166,40 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   background: #5bf3dd14;
   pointer-events: auto;
 }
+#hm-root[data-busy='true'] #hm-sample .hm-uro-link,
 #hm-root[data-busy='true'] .hm-uro-link {
   display: none;
+}
+/* A fixed second line keeps the lens steady as the mid-visit reading changes. */
+#hm-root[data-transfer] #hm-sample-text {
+  white-space: pre-line;
+  min-height: 3em;
+  font-variant-numeric: tabular-nums;
+}
+#hm-root[data-transfer] #hm-organs[data-mode='3'] #hm-organ-note {
+  min-height: 2lh;
+}
+@media (max-width: 570px) and (min-height: 533px) {
+  #hm-root[data-transfer] #hm-organs {
+    max-height: min(50%, calc(100% - 300px));
+  }
+}
+@media (max-height: 532px), (max-width: 570px) and (max-height: 740px) {
+  #hm-root[data-transfer] #hm-organs .hm-organ-top {
+    margin-bottom: 2px;
+  }
+  #hm-root[data-transfer] #hm-organs #hm-section-from,
+  #hm-root[data-transfer] #hm-organs .hm-organ-grid {
+    margin-block: 2px;
+  }
+  #hm-root[data-transfer] #hm-organ-values {
+    margin-block: 2px;
+    row-gap: 1px;
+  }
+  #hm-root[data-transfer] #hm-sample {
+    padding-top: 3px;
+    margin-top: 3px;
+  }
 }
 #hm-root #hm-sheet:has(#hm-uro) {
   top: 50%;

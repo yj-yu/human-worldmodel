@@ -23,6 +23,8 @@ MODULES = [
     "gait",
     "pedal",
     "chair",
+    "uroflow",
+    "bath",
     "sneaker",
     "jaw",
     "avatar",

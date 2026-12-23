@@ -841,7 +841,9 @@
           !player.follow
         ) {
           const pose = S.HomeActor.seat(scene.action.id, scene.action.kind);
-          if (scene.action.id === 'sofa') {
+          if (scene.action.bath) {
+            Object.assign(scene, S.HomeBath.eye(S.HomeBath.frame(scene.action), scene.pitch));
+          } else if (scene.action.id === 'sofa') {
             Object.assign(scene, S.HomeChair.eye(S.HomeChair.frame(scene.action), scene.pitch));
           } else if (pose) {
             const w = Math.min(1, Math.sin(Math.PI * preview.fraction) * 2.3);
@@ -988,7 +990,7 @@
         !scene.plan &&
         !anchored() &&
         !scene.orbit &&
-        !scene.action &&
+        (!scene.action || scene.action.bath) &&
         !scene.tray?.length &&
         !scene.cabinet
       ) {
@@ -1001,8 +1003,23 @@
               top.offsetTop + top.offsetHeight,
               readout.offsetWidth > w * 0.5 ? readout.offsetTop + readout.offsetHeight : 0,
             ) / h,
-          bottom: 1 - dock.offsetTop / h,
+          bottom: 1 - (scene.action?.bath ? $('motion') : dock).offsetTop / h,
         };
+        if (scene.action?.bath && !$('organs').hidden) {
+          // Reserve an unobstructed lane between the organ panel and
+          // the transport. In landscape the panel moves to the left.
+          const box = $('organs').getBoundingClientRect(),
+            rect = scope.getBoundingClientRect();
+          const frame = scene.followFrame;
+          if (box.width > w * 0.55) {
+            frame.top = Math.min(0.79 - frame.bottom, (box.bottom - rect.top + 6) / h);
+            frame.side = 0;
+          } else {
+            const right = box.right - rect.left;
+            frame.side = box.left - rect.left < 0.2 * w ? -right / w : (rect.right - box.left) / w;
+            if (frame.side > 0 && w > 900) frame.side *= 0.65;
+          }
+        }
       }
       if (player.target) scene.highlight = [...M.stations[player.target][1], 0.63];
       scope.dataset.mapped = String(floor.ready);
@@ -1315,7 +1332,7 @@
       neutral();
       const review = finish === null;
       const sofa = cfg.id === 'sofa';
-      if (sofa) cfg = { ...cfg, facing: cfg.pose?.heading ?? player.heading };
+      if (sofa || cfg.bath) cfg = { ...cfg, facing: cfg.pose?.heading ?? player.heading };
       const { seated, timeline, seconds, end } = S.HomeClip.clock(cfg);
       const { follow, heading } = player;
       preview = {
@@ -1328,7 +1345,15 @@
         original: review ? { follow, heading, zoom, plan: player.plan } : null,
         fraction: review ? (seated ? seated.seek(0.285) : 0.285 * end) : 0,
         paused: review || !!cfg.hold,
-        update: timeline ? (phase, paused) => update(timeline.read(phase), paused, phase) : update,
+        update: timeline
+          ? (phase, paused) =>
+              update(
+                timeline.read(phase),
+                paused,
+                phase,
+                cfg.bath ? S.HomeBath.reading(cfg, phase, seated.times) : null,
+              )
+          : update,
         finish,
       };
       last = 0;

@@ -53,6 +53,13 @@
   const curves = { rise: profile(data.rise, true), lower: profile(data.lower, false) };
   const seconds = (direction) => data[direction].seconds;
 
+  // Share only normalized transfer curves with seats of another height.
+  // Cushion relaxation and the short-horizon forecast remain sofa-specific.
+  function path(direction, fraction) {
+    const { fold, distance, lean } = curves[direction](fraction);
+    return { fold, setback: distance / depth, lean };
+  }
+
   function timeline(from) {
     const initial = { heading: from };
     S.HomeFootsteps.face(initial, west, 0);
@@ -134,7 +141,9 @@
   }
   function phase(from, direction, progress) {
     const times = timeline(from);
-    return ((direction === 'rise' ? times.up : times.down) + seconds(direction) * clamp(progress)) / times.length;
+    return (
+      ((direction === 'rise' ? times.up : times.down) + seconds(direction) * clamp(progress)) / times.length
+    );
   }
   function eye(pose, pitch) {
     const lean = pose.gait.root.lean;
@@ -206,8 +215,10 @@
   // Hands, hips and feet move at real speed at the two ends of a rest.
   // Only the seated interval compresses the intervening virtual minutes.
   function clock(facing, minutes) {
-    const { rest, up, length } = timeline(facing),
-      duration = minutes * 60;
+    return warp(timeline(facing), minutes);
+  }
+  function warp({ rest, up, length }, minutes) {
+    const duration = minutes * 60;
     const inverse = duration - (length - up);
     function convert(x, a, b, end, c, d, total) {
       return x <= a ? x : x >= b ? total - (end - x) : mix(c, d, (x - a) / (b - a));
@@ -238,6 +249,8 @@
   }
   S.HomeChair = Object.freeze({
     frame,
+    path,
+    warp,
     phase,
     timeline,
     sample,

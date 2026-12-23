@@ -148,7 +148,18 @@ globalThis.checkMotionRenderer = async () => {
     ...S.HomeParticleView.lens(shot, 524, 316),
     cleaner: { cadr, indoor, ahead },
   });
+  const sample = D.use(day, places.toilet[0], 'toilet', { kind: 'void', amount: 100 }).run.samples.at(-1);
+  const transfer = (phase) => ({
+    station: 'toilet',
+    follow: true,
+    followFrame: { top: 0.12, bottom: 0.22 },
+    action: { id: 'toilet', kind: 'void', phase, facing: Math.PI, bath: S.HomeUroflow.profile(sample) },
+  });
   const cases = [
+    ['bathTurn', transfer(0.06)],
+    ['bathDown', transfer(0.3)],
+    ['bathSeated', transfer(0.5)],
+    ['stillBath', transfer(0.5)],
     ['panelOff', cleaner('face', 0, 8.9)],
     ['panelOn', cleaner('face', 300, 8.9)],
     ['panelLater', cleaner('face', 300, 4.8, 30)],

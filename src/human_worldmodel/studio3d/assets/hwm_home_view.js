@@ -202,6 +202,7 @@
   }
   function spark(d, k) {
     const a = d.run.data[k].slice(Math.max(0, d.at - 60), d.at + 1);
+    if (k === 'bladder' && d.drain) a[a.length - 1] = d.drain.left;
     const lo = Math.min(...a),
       hi = Math.max(...a),
       minSpan = k === 'energy' ? 2 : k === 'pressure' ? 3 : k === 'hr' ? 5 : k === 'glucose' ? 8 : 20;
@@ -225,7 +226,7 @@
           k,
           i,
         ) => `<div data-signal="${k}">${icon(k === 'energy' ? (kind === 'cook' ? 'cook' : kind === 'dishes' ? 'dishes' : 'wash') : k === 'pressure' ? 'sleep' : k === 'sweat' ? 'water' : ['pulse', 'glucose', 'stomach', 'void'][i], 17)}
- <span>${k === 'gut' ? t('위장 탄수화물', 'Gut carbs') : k === 'bladder' ? t('방광', 'Bladder') : name(k)}</span><b>${V.value(k, H.value(d, k), k === 'energy' ? 1 : undefined)}</b><small>${V.unit(k)}</small>${spark(d, k)}</div>`,
+ <span>${k === 'gut' ? t('위장 탄수화물', 'Gut carbs') : k === 'bladder' ? t('방광', 'Bladder') : name(k)}</span><b>${V.value(k, k === 'bladder' && d.drain ? d.drain.left : H.value(d, k), k === 'energy' ? 1 : undefined)}</b><small>${V.unit(k)}</small>${spark(d, k)}</div>`,
       )
       .join('');
   }

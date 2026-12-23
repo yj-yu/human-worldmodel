@@ -49,10 +49,12 @@ def test_home_renderer_matches_forward_and_restores_still():
     assert {"panelOn", "panelLater", "outletOn", "filter"} <= results.keys()
     assert {"typing", "stillTyping", "typist"} <= results.keys()
     assert {"shifted", "stillShifted", "latin", "hangul", "latinAgain"} <= results.keys()
-    assert len(results) >= 52
+    assert {"bathTurn", "bathDown", "bathSeated", "stillBath"} <= results.keys()
+    assert len(results) >= 56
     for name in (
         "still",
         "stillFilter",
+        "stillBath",
         "stillTyping",
         "stillShifted",
         "stillBlocks",

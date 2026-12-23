@@ -543,6 +543,9 @@
       $('part').hidden = true;
       $('serving').hidden = true;
       scope.dataset.stage = stage;
+      delete scope.dataset.transfer;
+      delete scope.dataset.voided;
+      delete scope.dataset.urineGlucose;
       scope.dataset.paused = 'false';
       $('motion').hidden = !text;
       $('going').textContent = text;
@@ -631,7 +634,7 @@
       flow.gap();
       scene.action(
         config,
-        (fraction, paused, phase) => {
+        (fraction, paused, phase, drain) => {
           if (config.cooking) {
             const s = S.HomeHob.sample(config.cooking, dt * 60 * fraction);
             const stage =
@@ -661,6 +664,30 @@
           }
           const elapsed = Math.min(dt, Math.floor(dt * fraction + 1e-8));
           const minute = at + elapsed;
+          const emptying = drain?.at === minute ? drain : null;
+          if (drain) {
+            const label =
+              {
+                turn: t('방향 전환', 'Turning'),
+                back: t('자리 잡기', 'Stepping back'),
+                lower: t('앉기', 'Sitting down'),
+                rest: drain.compressed
+                  ? t('배뇨 시간 압축', 'Time scaled')
+                  : t('모의 배뇨', 'Simulated void'),
+                rise: t('일어서기', 'Standing up'),
+                forward: t('앞으로 걷기', 'Stepping forward'),
+                return: t('돌아오기', 'Returning'),
+              }[drain.stage] +
+              ' · ' +
+              drain.out.toFixed(1) +
+              ' mL';
+            if ($('going').textContent !== label) $('going').textContent = label;
+            Object.assign(scope.dataset, {
+              transfer: drain.stage,
+              voided: drain.out.toFixed(5),
+              urineGlucose: drain.glucose.toFixed(6),
+            });
+          }
           slider.value = String(Math.round(dt * 60 * fraction));
           slider.style.setProperty('--hm-progress', (fraction * 100).toFixed(2) + '%');
           if (minute !== tick || stopped !== paused) {
@@ -713,7 +740,7 @@
               $('going').textContent = label;
             }
           }
-          if (config.plate || config.cooking) {
+          if (config.plate || config.cooking || drain) {
             const second = Math.max(0, Math.min(59, Math.floor(60 * (fraction * dt - elapsed) + 1e-6)));
             const clock = elapsed + ':' + String(second).padStart(2, '0') + ' / ' + dt + ':00';
             if ($('elapsed').textContent !== clock) {
@@ -736,7 +763,7 @@
               const v = V.value(k, H.value(result, k, minute), S.HomeResponseView.digits(k));
               $('going').textContent = S.HomeResponseView.reading(gate, l) + ' · ' + t('현재 ', 'Now ') + v;
             }
-            if (!config.plate && !config.cooking) {
+            if (!config.plate && !config.cooking && !drain) {
               const detail = elapsed + ' / ' + dt + t('분', ' min');
               $('elapsed').textContent = detail;
               slider.setAttribute('aria-valuetext', l.at(result.start, minute) + ' · ' + detail);
@@ -744,7 +771,12 @@
             $('earlier').disabled = elapsed === 0;
             $('later').disabled = elapsed === dt;
             slider.dataset.elapsed = String(elapsed);
-            refresh({ ...result, at: minute, temperature, visit: row });
+            refresh({ ...result, at: minute, temperature, visit: row, drain: emptying });
+          } else if (emptying && displayed.drain?.fraction !== emptying.fraction) {
+            // Interpolate this one withdrawal without re-solving the minute.
+            displayed = { ...displayed, drain: emptying };
+            $('vitals').innerHTML = B.vitals(displayed, l);
+            inside.render(displayed);
           } else if (changing) inside.render(displayed);
         },
         finish,
@@ -849,7 +881,9 @@
         trial.log.at(-1),
         (result = trial) => {
           const title =
-            (kind === 'water' ? station(id) + ' · ' + l.eventName(kind) : $('going').textContent) +
+            (kind === 'water' || kind === 'void'
+              ? station(id) + ' · ' + l.eventName(kind)
+              : $('going').textContent) +
             ' +' +
             (result.at - day.at) +
             t('분', ' min');
@@ -1120,7 +1154,8 @@
     function use(id, kind) {
       if (busyNow()) return;
       if (!id) return menu('places');
-      if (id === 'sofa' && M.dist(player.p, M.stations.sofa[0]) > 1e-6) return request(id);
+      if ((id === 'sofa' || id === 'toilet') && M.dist(player.p, M.stations[id][0]) > 1e-6)
+        return request(id);
       if (id !== 'wait' && !M.reachable(player.p, id)) return request(id);
       if (id === 'window') {
         show('window', airPanel.markup(day, t, true));

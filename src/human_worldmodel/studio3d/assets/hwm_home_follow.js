@@ -8,29 +8,35 @@
   // Compose a standing figure inside the space between the controls.
   // The collision sweep still owns the eye. Off-axis projection leaves
   // rails, floor picking and all other views on the same world rays.
-  function compose(view, fov, aspect, tracking, { top, bottom }, zoom) {
+  function compose(view, fov, aspect, tracking, { top, bottom, side: lane }, zoom) {
     const [x, , z] = tracking.pivot;
-    const sample = (height) => {
-      const p = S.Math.Vec3.transformMat4([x, height, z], view);
+    const sample = (height, depth = z) => {
+      const p = S.Math.Vec3.transformMat4([x, height, depth], view);
       return [p[0] / -p[2], p[1] / -p[2]];
     };
     // Fade out as the lens retracts through a doorway or into first person.
     const t = clip((tracking.distance * zoom - 1.08) / 0.76, 0, 1);
     if (!t) return { fov };
-    const weight = t * t * (3 - 2 * t);
-    const crown = sample(1.81);
-    const sole = sample(-0.055);
+    const framed = !!tracking.crown;
+    const weight = framed ? 1 : t * t * (3 - 2 * t);
+    const crown = tracking.crown ? sample(...tracking.crown) : sample(1.81);
+    const sole = tracking.sole ? sample(...tracking.sole) : sample(-0.055);
     const tangent = Math.tan(fov / 2);
-    const safe = clip(1 - top - bottom, 0.48, 1);
+    const safe = clip(1 - top - bottom, framed ? 0.21 : 0.48, 1);
     const fit = (crown[1] - sole[1]) / (1.62 * safe * zoom);
-    const lens = tangent + weight * (clip(fit, tangent * 0.78, tangent * 1.16) - tangent);
+    const lens = tangent + weight * (clip(fit, tangent * 0.78, tangent * (framed ? 2.75 : 1.16)) - tangent);
     // Keep the open side on wide screens and ease to centre on a phone.
-    const side = 0.157 * clip((aspect - 0.48) / 0.79, 0, 1);
+    const side = lane ?? 0.157 * clip((aspect - 0.48) / 0.79, 0, 1);
     return {
       fov: 2 * Math.atan(lens),
       shift: [
-        weight * clip((crown[0] + sole[0]) / (2 * aspect * lens) + side, -0.35, 0.35),
-        weight * clip((crown[1] + sole[1]) / (2 * lens) + top - bottom, -0.44, 0.26),
+        weight *
+          clip(
+            (crown[0] + sole[0]) / (2 * aspect * lens) + side,
+            framed ? -0.66 : -0.35,
+            framed ? 0.66 : 0.35,
+          ),
+        weight * clip((crown[1] + sole[1]) / (2 * lens) + top - bottom, -0.44, framed ? 0.86 : 0.26),
       ],
     };
   }
@@ -96,7 +102,7 @@
       } = S.HomeActor.floorPose(s);
       const { id, kind } = s.action || {};
       const short = height <= 532;
-      const couch = id === 'sofa';
+      const couch = id === 'sofa' || id === 'toilet';
       // The phone readout spans both shoulders. Frame the whole transfer
       // between the readout and transport, including the instant of standing.
       const portrait = aspect <= 1 && aspect * height < 680.5;
@@ -121,6 +127,7 @@
           bike: [0, 1.397, -0.412, 4.456, 0.108, 1.529],
           bed: kind === 'asleep' ? [0, 0.988, -0.529, 1.198, 0.608, 0.912] : [0, 1.283, 0.159, 0.985, 0.18, 1.24],
           sofa: [0.81 - x, center, 0, 0.26, 0.15, 3.12],
+          toilet: [0, center, Math.min(0, 2.92 - z), 2.596, 0.295, 2.26],
         }[id] ||
         (shoes
           ? [0, height < 820 ? 0.156 : 0.182, 0, angle - 1.87, 0.321, Math.max(1.099, 0.956 / aspect)]
@@ -235,11 +242,14 @@
       }
       const seat = s.action && S.HomeActor.seat(s.action.id, s.action.kind);
       const couch = s.action?.id === 'sofa' ? S.HomeChair.frame(s.action, s.heading) : null;
-      const u = couch?.facing ?? 1;
+      const bath = s.action?.id === 'toilet' ? S.HomeBath.frame(s.action, s.heading) : null;
+      const u = bath?.facing ?? couch?.facing ?? 1;
       const blend = u * u * (3 - 2 * u);
       const v = couch
         ? [s.p[0] + (0.818 - s.p[0]) * blend, s.p[1] + (couch.center[1] - s.p[1]) * blend]
-        : seat?.p || s.p;
+        : bath
+          ? [bath.center[0], bath.center[1] - 0.3 * bath.fold]
+          : seat?.p || s.p;
       // At the wall-backed seats the open side faces the room. Pick
       // a fixed reverse angle so the backrest cannot mask the action.
       const seated =
@@ -252,6 +262,12 @@
             s.yaw + blend * Math.atan2(Math.sin(0.563 - s.yaw), Math.cos(0.563 - s.yaw)),
             1.517 - 0.552 * blend,
             0.204,
+          ],
+          // Look diagonally into the open floor, clear of the shower glass.
+          toilet: [
+            s.yaw + blend * Math.atan2(Math.sin(2.588 - s.yaw), Math.cos(2.588 - s.yaw)),
+            1.517 - blend * (0.375 + 0.235 * (bath?.fold ?? 0)),
+            0.29,
           ],
           desk: [0.725, 1.218, 0.419],
           hob: [3.95, 1.194, 0.462],
@@ -285,14 +301,21 @@
       const desk = s.action?.id === 'desk';
       const level = seated?.[1] ?? 1.517;
       const baseSlope = clip(0.371 - 0.67 * (s.pitch + 0.192), -0.158, 0.742);
-      const slope = couch ? baseSlope + blend * (seated[2] - baseSlope) : (seated?.[2] ?? baseSlope);
+      const slope = couch || bath ? baseSlope + blend * (seated[2] - baseSlope) : (seated?.[2] ?? baseSlope);
       const c = Math.cos(yaw),
         t = Math.sin(yaw);
       const zoom = s.zoom ?? 1;
-      const length = (couch ? 2.24 + 0.363 * blend : desk ? 1.084 : seated ? 2.01 : 2.24) / zoom;
+      const length =
+        (couch ? 2.24 + 0.363 * blend : bath ? 2.24 - 0.166 * blend : desk ? 1.084 : seated ? 2.01 : 2.24) /
+        zoom;
       const offset =
-        (couch?.center ? 0.646 - 0.574 * blend : seated ? 0.152 : 0.646 * (1 - trail)) *
-        clip(aspect / 1.02, 0.532, 1);
+        (couch?.center
+          ? 0.646 - 0.574 * blend
+          : bath
+            ? 0.646 - 0.554 * blend
+            : seated
+              ? 0.152
+              : 0.646 * (1 - trail)) * clip(aspect / 1.02, 0.532, 1);
       const pivot = desk ? [4.46, level, -0.318] : [v[0], level, v[1]];
       const direction = [
         offset * c - length * t,
@@ -321,14 +344,24 @@
       const away = clip((distance - 0.34) / 1.08, 0, 1);
       const turn =
         ahead +
-        (couch ? 1 - blend : seated ? 0 : 1 - trail) * x * (0.19 - 0.296 * away) * clip(aspect / 0.91, 0.65, 1);
+        (couch || bath ? 1 - blend : seated ? 0 : 1 - trail) *
+          x *
+          (0.19 - 0.296 * away) *
+          clip(aspect / 0.91, 0.65, 1);
       const target = [
         eye[0] + Math.sin(turn) * Math.cos(look),
         eye[1] + Math.sin(look),
         eye[2] - Math.cos(turn) * Math.cos(look),
       ];
       const fov = clip(1.151 * (1.48 / aspect) ** 0.24, 1.086, 1.525);
-      return { eye, target, fov, body: !tight, settling, pivot, distance };
+      const frame = { eye, target, fov, body: !tight, settling, pivot, distance };
+      if (bath) {
+        const lean = bath.gait.root.lean;
+        const z = bath.center[1];
+        frame.crown = [bath.gait.y + 0.826 - 0.48 * (1 - Math.cos(lean)), z - 0.6 * Math.sin(lean)];
+        frame.sole = [-0.055, z + bath.gait.feet[0].ankle[2] - 0.16 * blend];
+      }
+      return frame;
     }
     return Object.freeze({ frame, sweep, reset });
   }

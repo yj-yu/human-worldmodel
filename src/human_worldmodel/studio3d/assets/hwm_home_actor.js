@@ -22,6 +22,7 @@
       table: { p: [-2.51, -0.284], height: 1.251, yaw: 0, pitch: -0.583 },
       bed: { p: [3.51, -1.6], height: 1.386, yaw: pi, pitch: -0.22 },
       desk: { p: [4.198, -0.31], height: 1.258, yaw: pi / 2, pitch: -0.66 },
+      toilet: { p: [3.14, 2.964], height: 1.146, yaw: 0, pitch: -0.41 },
       sofa: { p: [1.079, -1.82], height: 1.172, yaw: -pi / 2, pitch: -0.298 },
       bike: { p: [0.421, 2.925], height: 1.711, yaw: 0, pitch: -0.824 },
     }[id];
@@ -95,7 +96,12 @@
       };
     const bike = action?.kind === 'ergometer',
       table = action?.id === 'table';
-    const chair = action?.id === 'sofa' ? S.HomeChair.frame(action, heading) : null,
+    const chair =
+        action?.id === 'sofa'
+          ? S.HomeChair.frame(action, heading)
+          : action?.id === 'toilet'
+            ? S.HomeBath.frame(action, heading)
+            : null,
       bed = action?.id === 'bed',
       desk = action?.id === 'desk';
     const basin = action?.kind === 'wash';
@@ -646,7 +652,7 @@
           const dx = 0.088 * side,
             hip = leg?.hip || [dx, hips, 0],
             ankle = legs[slot];
-          // A seated pose away from the bike and sofa has fixed knees.
+          // Fixed seats without a transfer clip have static knees.
           const y = ankle[1] - hips,
             zz = ankle[2],
             d = Math.hypot(y, zz);
@@ -665,7 +671,14 @@
             knee,
             ankle,
             coarse,
-            axes ? { torso, axes, cushion: chair && chair.stage !== 'turn' ? chair.center[0] : null } : null,
+            axes
+              ? {
+                  torso,
+                  axes,
+                  seatHeight: chair?.seatHeight,
+                  cushion: chair && !chair.bath && chair.stage !== 'turn' ? chair.center[0] : null,
+                }
+              : null,
           );
           cover(waist);
           cuff(knee, ankle, 0.835, 0.895, 0.058, 0.056, 0x28344b);

@@ -30,6 +30,10 @@
 
     // Write the values that were available upon sitting down. Replaying
     // a desk visit may seek anywhere without reading the end in advance.
+    if (id === 'toilet' && kind === 'void') {
+      const sample = result.run.samples.find((s) => s.at === at);
+      if (sample) config.bath = S.HomeUroflow.profile(sample);
+    }
     if (id === 'desk') config.typing = S.HomeTyping.note(result.run.data, at);
     if (config.plate?.portions) {
       const start = S.HomeHob.bowl(result, row.resumeAt ?? at, at);
@@ -39,7 +43,7 @@
   }
   function clock(cfg) {
     const sofa = cfg.id === 'sofa';
-    const seated = sofa ? S.HomeChair.clock(cfg.facing, cfg.kept) : null;
+    const seated = sofa ? S.HomeChair.clock(cfg.facing, cfg.kept) : cfg.bath ? S.HomeBath.clock(cfg) : null;
     const seconds =
       cfg.plate?.bites || cfg.plate?.portions
         ? S.HomeServing.seconds(cfg.plate)

@@ -36,8 +36,8 @@
     }
     return last;
   }
-  // Use the pre-void volume only on explicit request and label the actual
-  // sample time. The ordinary display always follows the apartment clock.
+  // Explicit Before/After views read the minute ledger. During a visit,
+  // Now can instead show an intermediate point on the same withdrawal.
   function atTime(day, ledger, mode, side = 'now', zone = null) {
     const current = day.at;
     const row = day.visit ?? day.log.at(-1);
@@ -51,8 +51,9 @@
     const before = !!sample && side === 'before';
     const { mass, renal } = ledger;
     const value = (k) => day.run.data[k][at];
-    const volume = before ? renal.beforeVolume[at] : renal.volume[at];
-    const sugar = before ? renal.beforeMass[at] : renal.mass[at];
+    const drain = side === 'now' && day.drain?.at === at && (mode === 0 || mode === 3) ? day.drain : null;
+    const volume = drain?.left ?? (before ? renal.beforeVolume[at] : renal.volume[at]);
+    const sugar = drain?.mass ?? (before ? renal.beforeMass[at] : renal.mass[at]);
     const concentration = volume > 0 ? (100 * sugar) / volume : null;
     const measures =
       mode === 1
@@ -78,7 +79,7 @@
                 ['glucose', '혈당', 'Glucose', value('glucose'), 'mg/dL', 1],
                 ['bladder', '방광', 'Bladder', volume, 'mL', 1],
               ];
-    return { at, before, volume, concentration, sample, measures, consumed: mass.consumed[at] };
+    return { at, before, drain, volume, concentration, sample, measures, consumed: mass.consumed[at] };
   }
   function markup(t) {
     const { icon } = S.WorldView,
@@ -190,7 +191,7 @@
       render(day);
     }
     function updateReadings(row) {
-      const { at, measures, consumed, volume, sample } = row;
+      const { at, measures, consumed, volume, sample, drain } = row;
       const instant = l.at(day.start, at);
       const before = t('배뇨 직전', 'Before void'),
         after = t('배뇨 직후', 'After void');
@@ -209,7 +210,12 @@
                     ? before
                     : side === 'after'
                       ? after
-                      : t('방광 속 소변', 'In the bladder')
+                      : drain
+                        ? t('방광 잔량', 'In bladder') +
+                          ' · ' +
+                          Math.round(drain.fraction * 100) +
+                          t('% 배출', '% voided')
+                        : t('방광 속 소변', 'In the bladder')
                   : t('장기와 혈관', 'Organs and vessels');
       $('organ-title').textContent = title;
       $('organ-clock').textContent = instant;
@@ -277,16 +283,22 @@
       }
       $('sample').hidden = !sample;
       if (sample) {
-        $('sample-text').textContent =
-          l.at(day.start, sample.at) +
-          ' · ' +
-          t('검체', 'Sample') +
-          ' ' +
-          sample.ml.toFixed(1) +
-          ' mL' +
-          (sample.mgDl == null
-            ? ''
-            : ' · ' + sample.mgDl.toFixed(2) + ' mg/dL · ' + sample.weightVolumePct.toFixed(5) + '% w/v');
+        $('sample-text').textContent = drain
+          ? t('배출 누계 ', 'Collected ') +
+            drain.out.toFixed(1) +
+            ' mL\n' +
+            drain.glucose.toFixed(2) +
+            ' mg' +
+            (drain.cup == null ? '' : ' · ' + drain.cup.toFixed(2) + ' mg/dL')
+          : l.at(day.start, sample.at) +
+            ' · ' +
+            t('검체', 'Sample') +
+            ' ' +
+            sample.ml.toFixed(1) +
+            ' mL' +
+            (sample.mgDl == null
+              ? ''
+              : ' · ' + sample.mgDl.toFixed(2) + ' mg/dL · ' + sample.weightVolumePct.toFixed(5) + '% w/v');
         for (const s of ['before', 'after', 'now']) press(s, side === s);
       }
       box.dataset.mode = String(mode);
@@ -332,11 +344,13 @@
         key: key || row.fluid?.focus || focus[mode],
         selected: part?.id,
         before: row.before,
+        volume: row.drain?.left,
         delta: false,
         pan: false,
         labels: false,
-        tracers: true,
-        motion: !reduced && scope.dataset.paused !== 'true' && scope.dataset.stage === 'action' && side === 'now',
+        tracers: !row.drain,
+        motion:
+          !reduced && scope.dataset.paused !== 'true' && scope.dataset.stage === 'action' && side === 'now',
       });
     }
     function command(k) {
