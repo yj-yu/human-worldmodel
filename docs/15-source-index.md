@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 416건 · 논문 321건 · 데이터셋 62건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
+전체 417건 · 논문 321건 · 데이터셋 63건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -435,6 +435,7 @@
 | 2022 · 배경 | Kim · [Efficient Energy Saving Scenarios for Indoor PM2.5 Management in an Apartment of South Korea.](https://doi.org/10.3390/toxics10100609) · Toxics · [PMID 36287889](https://pubmed.ncbi.nlm.nih.gov/36287889/) · [PMC9608909](https://pmc.ncbi.nlm.nih.gov/articles/PMC9608909/) · `10.3390/toxics10100609` | 한국 아파트의 입자 수지와 에너지 절감 조건을 살폈다. 이 집의 청정기 성능을 검증하는 자료는 아니다. |
 | 2021 · 계산 근거 | Barkjohn · [Development and Application of a United States wide correction for PM2.5 data collected with the PurpleAir sensor.](https://doi.org/10.5194/amt-14-4617-2021) · Atmos Meas Tech · [PMID 34504625](https://pubmed.ncbi.nlm.nih.gov/34504625/) · [PMC8422884](https://pmc.ncbi.nlm.nih.gov/articles/PMC8422884/) · `10.5194/amt-14-4617-2021` | 텍사스 자료에 이미 적용된 PurpleAir 센서 보정법이다. 보정된 열을 그대로 읽었다. |
 | 2019 · 계산 근거 | Breen · [Development of TracMyAir Smartphone Application for Modeling Exposures to Ambient PM2.5 and Ozone.](https://doi.org/10.3390/ijerph16183468) · Int J Environ Res Public Health · [PMID 31540404](https://pubmed.ncbi.nlm.nih.gov/31540404/) · [PMC6766031](https://pmc.ncbi.nlm.nih.gov/articles/PMC6766031/) · `10.3390/ijerph16183468` | 식 5와 6을 참고해 외기 침투와 실내 입자 제거를 구분했다. 개인별 흡입량에 맞춘 모형은 아니다. |
+| 2017 · 원자료 | Chen · [Beijing Multi-Site Air Quality](https://doi.org/10.24432/c5rk5g) · UCI Machine Learning Repository · `10.24432/c5rk5g` | 베이징 12개 관측소의 시간별 PM2.5와 PM10을 서울에서 맞춘 구간 예측의 외부 평가에 쓴다. 개인 노출을 측정하지 않았다. |
 | 2017 · 계산 근거 | Persily · [Carbon dioxide generation rates for building occupants.](https://doi.org/10.1111/ina.12383) · Indoor Air · [PMID 28321932](https://pubmed.ncbi.nlm.nih.gov/28321932/) · [PMC5666301](https://pmc.ncbi.nlm.nih.gov/articles/PMC5666301/) · `10.1111/ina.12383` | 산소 섭취량과 호흡지수에서 CO₂ 발생량을 환산하는 방법과 기체 부피의 온도 보정에 사용했다. |
 | 2015 · 계산 근거 | Breen · [Air Pollution Exposure Model for Individuals (EMI) in Health Studies: Evaluation for Ambient PM2.5 in Central North Carolina.](https://doi.org/10.1021/acs.est.5b02765) · Environ Sci Technol · [PMID 26561729](https://pubmed.ncbi.nlm.nih.gov/26561729/) · `10.1021/acs.est.5b02765` | 미국 노스캐롤라이나의 주택 침투와 개인 노출을 구분한 연구다. 여기서는 단일 공간과 집 안 시간만 계산한다. |
 
