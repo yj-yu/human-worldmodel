@@ -52914,6 +52914,184 @@ html[lang='ko'] .inspect-actions button {
   }
 }
 
+/* Live pulse history at already simulated minute boundaries. */
+#hm-wrist-tabs,
+.hm-wrist-scan {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+#hm-wrist-tabs {
+  margin-top: 10px;
+  border-bottom: 1px solid #e5ffff21;
+  padding-bottom: 7px;
+}
+#hm-root #hm-wrist-panel #hm-wrist-tabs button {
+  padding-inline: 2px;
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  color: #baced1;
+}
+#hm-root #hm-wrist-panel #hm-wrist-tabs button:is(:hover, :focus-visible) {
+  background-color: #ffffff10;
+}
+#hm-root #hm-wrist-panel #hm-wrist-tabs button[aria-pressed='true'] {
+  color: #0d3029;
+  background: #8eebd1;
+  font-weight: 660;
+}
+#hm-wrist-review {
+  font-size: 12px;
+}
+#hm-wrist-review .hm-wrist-traces,
+#hm-wrist-review .hm-wrist-period,
+#hm-wrist-review .hm-wrist-motion {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.hm-wrist-traces {
+  margin: 14px 0 5px;
+  color: #bed1d4;
+  font-size: 11.5px;
+}
+.hm-wrist-traces span::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  vertical-align: middle;
+  margin-right: 4px;
+  border-top: 2px solid var(--pink);
+}
+.hm-wrist-traces span:nth-child(2)::before {
+  border-color: var(--mint);
+  border-top-style: dashed;
+}
+.hm-wrist-traces span + span + span::before {
+  border-color: #ffc478;
+  border-top-style: solid;
+}
+#hm-wrist-unit {
+  margin-left: auto;
+  color: #abc8c9;
+  font-variant-numeric: tabular-nums;
+}
+#hm-wrist-day {
+  width: 100%;
+  height: 99px;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+#hm-root #hm-wrist-review input {
+  width: 100%;
+  padding: 0;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--mint);
+  min-width: 0;
+  cursor: pointer;
+}
+#hm-root #hm-wrist-review input:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+#hm-root #hm-wrist-review #hm-wrist-moment {
+  margin-left: 5.4%;
+  width: 94.6%;
+  display: block;
+}
+#hm-wrist-ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 1% 0 6.8%;
+  font-size: 11px;
+}
+.hm-wrist-period {
+  margin: 11px 0 0;
+  min-height: 29px;
+  color: #e6f5f5;
+  border-top: 1px solid #a8c7cd2b;
+  padding-top: 9px;
+}
+.hm-wrist-period strong {
+  font-weight: 590;
+}
+#hm-wrist-pace {
+  color: #ffd390;
+  margin-left: auto;
+  text-align: right;
+}
+.hm-wrist-motion {
+  margin: 6px 0 8px;
+}
+.hm-wrist-motion output {
+  color: #ffce84;
+  font-weight: 630;
+  min-width: 36px;
+  text-align: right;
+}
+.hm-wrist-motion label {
+  color: #c0d8db;
+  white-space: nowrap;
+}
+#hm-root #hm-wrist-panel .hm-wrist-scan button {
+  min-width: 0;
+  padding-inline: 2px;
+}
+#hm-root #hm-wrist-panel button:disabled {
+  opacity: 0.44;
+}
+#hm-root #hm-wrist-panel #hm-wrist-totals {
+  color: #9be6d4;
+}
+@media (max-width: 785px), (max-height: 770px) {
+  #hm-wrist-tabs {
+    margin-top: 5px;
+    padding-bottom: 5px;
+  }
+  #hm-wrist-review {
+    font-size: 11.5px;
+  }
+  #hm-wrist-day {
+    height: 73px;
+  }
+  .hm-wrist-traces {
+    margin: 9px 0 3px;
+    font-size: 10.5px;
+  }
+  #hm-root #hm-wrist-review input {
+    height: 25px;
+  }
+  .hm-wrist-period {
+    margin: 6px 0 0;
+    padding-top: 5px;
+  }
+  .hm-wrist-motion {
+    margin: 4px 0;
+  }
+}
+@media (max-width: 350px), (max-height: 550px) {
+  #hm-wrist-day {
+    height: 68px;
+  }
+  .hm-wrist-period {
+    align-items: flex-start;
+  }
+  #hm-wrist-review .hm-wrist-traces {
+    gap: 6px;
+  }
+  .hm-wrist-traces span::before {
+    width: 9px;
+  }
+  #hm-wrist-tabs {
+    gap: 3px;
+  }
+}
+
 /* The wrist stays in the free part of the viewport while the display
    alternates between the simulated signal and the published study. */
 #hm-root #hm-wrist-start {

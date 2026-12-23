@@ -1134,6 +1134,8 @@
           'hm-stride',
           'hm-seek',
           'hm-wrist-at',
+          'hm-wrist-moment',
+          'hm-wrist-force',
           'hm-wrist-cadence',
           'hm-wrist-artifact',
           'hm-journey-seek',

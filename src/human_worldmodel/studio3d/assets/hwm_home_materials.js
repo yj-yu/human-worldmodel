@@ -392,6 +392,7 @@ float pulseThread(vec2 p,float px){
 uniform vec4 uFabric[4];
 uniform float uClothScale;
 uniform int uShirtSelection;
+uniform bool uRefreshDial;
 vec3 regionWet(int kind,vec2 uv){
  vec4 a=uFabric[0],b=uFabric[1],c=uFabric[2],d=uFabric[3];
  if(kind==3)return vec3(a.x,.09+.21*uv.y,1.);
@@ -818,6 +819,13 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    float fres=pow(1.-sat(dot(n,v)),3.);
    vec3 glare=sky(reflect(-v,n));
    if(layer==4){
+     // Keep the resolved multisample colour of unchanged glass, especially
+     // near the bezel. The lower tile matches the cached room, not the
+     // last button press. A tiny tolerance covers mip sampling roundoff.
+     if(uRefreshDial){
+       vec3 old=texture(uRoom,vec2(.75,.75)+chart*.249).rgb;
+       if(dot(chart,chart)>.97*.97 || all(lessThan(abs(screen-old),vec3(.00001))))discard;
+     }
      vec2 xy=chart;
      float reflection=.009+.057*smoothstep(.38,.97,-xy.y-xy.x*.41);
      float lip=.12*smoothstep(.953,.999,length(chart));

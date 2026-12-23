@@ -10953,6 +10953,49 @@ def test_home_wristwatch_preserves_the_day_and_exports_only_the_shown_window(sta
     page.keyboard.press("h")
     page.wait_for_selector("#hm-wrist-panel", state="hidden")
     assert state() == after
+
+    prompt("손목시계 운동 기록 보여 줘")
+    page.wait_for_selector("#hm-wrist-review")
+    page.wait_for_selector('[data-hm="wrist-peak"]:enabled')
+    series = rows()
+    assert len(series) == 11
+    assert series[0]["activity"] == "initial"
+    assert [int(r["elapsed_minutes"]) for r in series] == list(range(11))
+    assert {r["activity"] for r in series[1:]} == {"ergometer"}
+    assert {r["power_W"] for r in series[1:]} == {"100"}
+    assert {r["assumed_motion_percent"] for r in series[1:]} == {"120"}
+    assert all(r["rhythm_source"] in {"rpm", "default_rpm"} for r in series[1:])
+    assert int(series[0]["simulation_minute"]) == int(first[0]["simulation_minute"])
+
+    def cursor():
+        return int(page.input_value("#hm-wrist-moment"))
+
+    press("wrist-peak")
+    assert cursor() == max(range(11), key=lambda i: float(series[i]["body_hr_bpm"]))
+    press("wrist-worst")
+    i = cursor()
+    assert i == max(range(1, 11), key=lambda j: abs(float(series[j]["displayed_minus_body_bpm"])))
+    press("wrist-waves")
+    wave = rows()
+    assert wave[0]["motion_per_min"] == series[i]["assumed_motion_per_min"]
+    assert wave[0]["body_hr_bpm"] == series[i]["body_hr_bpm"]
+    assert wave[0]["simulation_minute"] == series[i]["simulation_minute"]
+    press("wrist-history")
+    press("wrist-discount")
+    page.press("#hm-wrist-force", "Home")
+    quiet = rows()
+    assert {r["assumed_motion_percent"] for r in quiet} == {"0"}
+    assert {r["displayed_method"] for r in quiet} == {"discount"}
+    assert [r["body_hr_bpm"] for r in quiet] == [r["body_hr_bpm"] for r in series]
+    page.locator("#hm-wrist-day").click(position={"x": 3, "y": 10})
+    assert cursor() == 0
+    page.press("#hm-wrist-moment", "ArrowRight")
+    assert cursor() == 1
+    press("wrist-sweep")
+    page.wait_for_function("()=>document.querySelector('#hm-wrist-moment').valueAsNumber>1")
+    press("wrist-sweep")
+    press("wrist-close")
+    assert state() == after
     assert not errors and not requests
 
 

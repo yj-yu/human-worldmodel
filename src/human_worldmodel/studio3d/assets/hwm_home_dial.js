@@ -21,7 +21,7 @@
     g.lineWidth = weight;
     g.stroke();
   }
-  function display(target, read, key, clock, phase) {
+  function display(target, read, key, clock, phase, history) {
     const g = target.getContext('2d');
     g.save();
     g.lineCap = 'round';
@@ -51,7 +51,8 @@
       g.fillText(v, x, y);
     }
     ring(237, 0.056, tau - 0.056, '#20313b', 8);
-    ring(237, 0.056, 0.056 + (tau - 0.112) * phase, accent, 8);
+    const marker = history ? history.index / (history.rows.length - 1) : phase;
+    ring(237, 0.056, 0.056 + (tau - 0.112) * marker, accent, 8);
     for (let i = 0; i < 60; i++) {
       const a = (tau * i) / 60;
       ring(220, a, a + 0.001, i % 5 ? '#526775' : '#98b2bb', i % 5 ? 2.2 : 4.7);
@@ -70,19 +71,22 @@
     g.fill();
     g.restore();
     text(bpm, 252, 257, 126, white, 650);
-    text(names[key] + '    /    BPM', 256, 295, 25, accent, 590);
-    const wave = read.channels[0],
-      scale = norm(wave);
-    const index = Math.round(phase * (wave.length - 1));
-    trace(g, wave, scale, 70, 353, 372, 35, '#37484e', 3.6);
-    g.shadowColor = accent;
-    g.shadowBlur = 7;
-    trace(g, wave, scale, 70, 353, 372, 35, accent, 3.8, 0, phase);
-    g.shadowBlur = 0;
-    g.beginPath();
-    g.arc(70 + (372 * index) / (wave.length - 1), 353 - (35 * wave[index]) / scale, 5.6, 0, tau);
-    g.fillStyle = accent;
-    g.fill();
+    text((history ? 'DAY · ' + names[key] : names[key]) + '    /    BPM', 256, 295, 25, accent, 590);
+    if (history) S.HomeWatchReview.trace(g, history.rows, history.index, key, 81, 322, 348, 60, true);
+    else {
+      const wave = read.channels[0],
+        scale = norm(wave);
+      const index = Math.round(phase * (wave.length - 1));
+      trace(g, wave, scale, 70, 353, 372, 35, '#37484e', 3.6);
+      g.shadowColor = accent;
+      g.shadowBlur = 7;
+      trace(g, wave, scale, 70, 353, 372, 35, accent, 3.8, 0, phase);
+      g.shadowBlur = 0;
+      g.beginPath();
+      g.arc(70 + (372 * index) / (wave.length - 1), 353 - (35 * wave[index]) / scale, 5.6, 0, tau);
+      g.fillStyle = accent;
+      g.fill();
+    }
     text('SIM', 207, 423, 25, muted, 620);
     text(Math.round(read.hr), 287, 425, 36, red, 640);
     g.restore();

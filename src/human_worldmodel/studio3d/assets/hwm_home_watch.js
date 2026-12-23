@@ -35,8 +35,8 @@
     table_soccer: [23.26, 61.07],
     transition: [14.93, 37.59],
     walking: [19.83, 47.48],
-    working: [6.11, 15.60],
-    exercise: [35.80, 57.58],
+    working: [6.11, 15.6],
+    exercise: [35.8, 57.58],
   };
   const activity = {
     overall: ['일상 전체', 'All activities'],
@@ -63,6 +63,12 @@
     if (!match) return;
     const rest = match[1].trim();
     if (!rest) return {};
+    if (
+      /^(?:(?:(?:운동|생활|심박)\s*)?기록(?:\s*(?:보기|보여\s*줘|확인))?|(?:pulse |exercise )?(?:timeline|history))$/u.test(
+        rest,
+      )
+    )
+      return { history: true };
     const speed = /(?:분당\s*(\d{1,3})\s*회|(\d{1,3})\s*(?:rpm|cycles?\/min))/iu;
     const noise = /(?:(?:흔들림|잡음|motion|artifact)\s*)?(\d{1,3})\s*%/iu;
     const beat = rest.match(speed),
@@ -103,6 +109,11 @@
      ${b('view', t('손목과 상체 시점 전환', 'Switch wrist and upper body views'), t('상체', 'Pose'), 'aria-pressed="false"')}
      ${b('csv', t('합성 파형 내려받기', 'Save simulated waveforms'), 'CSV')}
      ${b('close', t('손목시계 닫기 (H)', 'Close wristwatch (H)'), icon('close', 15))}</header>
+    <div id="hm-wrist-tabs">
+      ${b('waves', t('선택한 8초 파형', 'Selected eight seconds'), t('8초 파형', '8s signal'), 'aria-pressed="true"')}
+      ${b('history', t('생활 시각별 맥박 비교', 'Explore the day minute by minute'), t('생활 기록', 'History'), 'aria-pressed="false"')}
+      ${b('study', t('공개 연구의 심전도 기준 오차 보기', 'See errors against published ECG references'), t('실측 오차', 'Study errors'), 'aria-pressed="false"')}
+    </div>
     <div class="hm-wrist-stats">
      <span>${t('가상 신체', 'Body model')}<b id="hm-wrist-hr"></b></span>
      <span>${t('시계 추정', 'Watch estimate')}<b id="hm-wrist-bpm"></b></span>
@@ -128,6 +139,7 @@
      </div>
      <p id="hm-wrist-note"></p>
     </section>
+    ${S.HomeWatchReview.markup(t, b)}
     <section id="hm-wrist-results" hidden>
      <select id="hm-wrist-study" aria-label="${t('연구 자료와 활동', 'Dataset and activity')}">${Object.entries(
        activity,
@@ -142,7 +154,7 @@
     </section>
     <div class="hm-wrist-foot">
      <small>${t('모의 신호 · 생활 일시정지', 'Synthetic · day paused')}</small>
-     ${b('study', t('공개 연구의 심전도 기준 오차 보기', 'See errors against published ECG references'), t('실측 오차 보기', 'Study errors'), 'aria-pressed="false"')}
+     <small id="hm-wrist-csv-note"></small>
     </div>
    </section>`;
   }
@@ -169,6 +181,25 @@
     const minute = () => state.minute - state.at + index;
     const clock = () => S.WorldView.clock(minute());
     const phase = () => Math.min(1, elapsed / 8);
+    const review = S.HomeWatchReview.create({
+      $,
+      b,
+      t,
+      signal,
+      redraw,
+      change(i, next) {
+        if (panel.hidden) return;
+        if (next) {
+          read = next;
+          index = i;
+          $('at').value = String(i);
+          $('artifact').value = String(read.artifact);
+          $('cadence').value = String(read.cadence);
+        }
+        values();
+        interactive();
+      },
+    });
     function synth() {
       index = Math.min(state.at, $('at').valueAsNumber);
       read = O.sample({
@@ -185,8 +216,8 @@
       values();
     }
     function paint() {
-      S.HomeDial.display(dial, read, key, clock(), phase());
-      S.HomeDial.chart($('chart'), read, phase(), power);
+      S.HomeDial.display(dial, read, key, clock(), phase(), review.dial);
+      if (!review.active) S.HomeDial.chart($('chart'), read, phase(), power);
       token++;
     }
     function values() {
@@ -202,6 +233,7 @@
         mark(k, k === key);
         b(k).textContent = t(...methods[i]) + ' ' + read[k];
       }
+      if (review.active) review.update(key);
       const labels = power
         ? [t('심박', 'Body'), t('가속도', 'Accel'), t('맥파', 'Optical')]
         : [t('원맥파', 'Pulse'), t('동작', 'Motion'), t('합성', 'Mixed')];
@@ -211,7 +243,7 @@
         labels.join(' · ') + t(' 상대 크기', ' relative amplitude') + ' · ' + (power ? '40–210 bpm' : '8 s'),
       );
       const labelsX = power ? ['40', '125', '210 bpm'] : ['0', '4', '8 s'];
-      for (const [i, el] of [...panel.querySelectorAll('.hm-wrist-ruler span')].entries())
+      for (const [i, el] of [...$('demo').querySelectorAll('.hm-wrist-ruler span')].entries())
         el.textContent = labelsX[i];
       b('power').textContent = power ? t('파형', 'Waves') : t('주파수', 'Spectra');
       mark('power', power);
@@ -283,16 +315,28 @@
             'Across all activities the learned method added 0.52 bpm of error versus optical. These group means do not predict your watch error.',
           );
     }
-    function study(flag) {
+    function tab(mode) {
+      const log = mode === 'history',
+        results = mode === 'study';
       panel.scrollTop = 0;
-      sheet.hidden = !flag;
-      $('demo').hidden = flag;
-      if (flag) {
-        play(false);
-        evidence();
-      }
-      mark('study', flag);
-      b('study').textContent = flag ? t('파형으로', 'Back to waves') : t('실측 오차 보기', 'Study errors');
+      elapsed = 8;
+      play(false);
+      review.hide();
+      sheet.hidden = !results;
+      $('demo').hidden = mode !== 'waves';
+      for (const name of ['waves', 'history', 'study']) mark(name, mode === name);
+      const title = log
+        ? t('모의 생활 기록 내려받기', 'Export simulated history')
+        : t('합성 파형 내려받기', 'Save simulated waveforms');
+      b('csv').setAttribute('aria-label', title);
+      b('csv').title = title;
+      $('csv-note').textContent = log
+        ? t('CSV · 1분 간격', 'CSV · 1 min step')
+        : t('CSV · 8초 파형', 'CSV · 8s signal');
+      if (results) evidence();
+      if (log) review.show(state.shown, index);
+      else synth();
+      redraw();
     }
     function show(scene, options, reduced, plan) {
       state = scene;
@@ -313,9 +357,9 @@
       $('flat').hidden = !plan;
       b('view').hidden = plan;
       $('study').value = 'overall';
-      study(false);
-      play(false);
-      synth();
+      $('force').value = '120';
+      index = state.at;
+      tab(options?.history ? 'history' : 'waves');
       if (flat) place(null, null, scope.clientWidth, scope.clientHeight, true);
       redraw();
     }
@@ -323,6 +367,7 @@
       if (panel.hidden) return;
       playing = false;
       panel.hidden = true;
+      review.hide();
       $('flat').hidden = true;
       $('start').setAttribute('aria-expanded', 'false');
       delete scope.dataset.wrist;
@@ -330,10 +375,18 @@
     }
     function command(k) {
       if (panel.hidden) return;
-      if (k === 'csv') return save(O.csv(read, minute(), key), 'synthetic-wrist-8s.csv');
+      if (k === 'csv') {
+        if (review.active) {
+          const blob = review.download();
+          if (blob) save(blob, 'synthetic-wrist-history.csv');
+          return;
+        }
+        return save(O.csv(read, minute(), key), 'synthetic-wrist-8s.csv');
+      }
+      if (['history', 'waves', 'study'].includes(k)) return tab(k);
+      if (review.command(k)) return;
       if (k === 'view' && !flat) wide = !wide;
       if (k === 'play') play(!playing);
-      if (k === 'study') study(sheet.hidden);
       if (k === 'power') power = !power;
       if (k === 'next') key = O.types[(O.types.indexOf(key) + 1) % 3];
       if (O.types.includes(k)) key = k;
@@ -347,13 +400,15 @@
     function advance(dt, reduced, blocked) {
       if (panel.hidden) return false;
       if (blocked) {
+        review.play(false);
         play(false);
         return false;
       }
       if (progress < 1) {
         progress = reduced ? 1 : Math.min(1, progress + Math.min(dt, 0.19) / 0.84);
-        return progress < 1 || playing;
+        return progress < 1 || playing || review.active;
       }
+      if (review.active) return review.advance(dt, blocked);
       if (!playing) return false;
       elapsed = Math.min(8, elapsed + Math.min(dt, 0.35));
       if (elapsed === 8) play(false);

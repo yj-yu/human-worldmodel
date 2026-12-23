@@ -418,10 +418,10 @@
     // An optical update leaves all room displays and key caps intact.
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 1024, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     let lastClimate, lastDial;
-    function updateWall(scene, spec) {
+    function updateWall(scene, spec, rememberDial = false) {
       const watch = scene.wrist;
       const change = watch && watch.token !== lastDial;
-      if (lastClimate === spec && !change) return;
+      if (lastClimate === spec && !change && !rememberDial) return;
       gl.activeTexture(gl.TEXTURE6);
       gl.bindTexture(gl.TEXTURE_2D, weather);
       if (lastClimate !== spec) {
@@ -433,6 +433,7 @@
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 512, 0, gl.RGBA, gl.UNSIGNED_BYTE, watch.dial);
         lastDial = watch.token;
       }
+      if (rememberDial) gl.texSubImage2D(gl.TEXTURE_2D, 0, 512, 512, gl.RGBA, gl.UNSIGNED_BYTE, watch.dial);
       gl.generateMipmap(gl.TEXTURE_2D);
     }
     // Mirrors and software motion use single-sample offscreen buffers.
@@ -752,7 +753,10 @@
     }
     let uploads = 0,
       bodyKey = '';
-    let bodyBox;
+    let bodyBox,
+      dialBlocks = null,
+      dialReuse = 0,
+      dialView = null;
     let section = null,
       anatomy = null,
       sectionFailed = false;
@@ -821,6 +825,10 @@
       // cause extra work, but can never clip a fingertip in a reflection.
       bodyBox = undefined;
       for (const { points } of body) bodyBox = S.HomeVisibility.bounds(points, bodyBox);
+      dialBlocks =
+        software && scene.wrist
+          ? S.HomeSection.indices(body, (p) => p.layer === 4 && p.m === M.Mat.display)
+          : null;
       actor.upload(M.arrays(body), gl.DYNAMIC_DRAW);
       uploads++;
     }
@@ -873,6 +881,33 @@
       const visible = !scene.cabinet && (plan || view.body || pane || scene.action?.kind === 'asleep');
       const animateBody = visible && !(software && scene.resting && !scene.section && !scene.portrait);
       if (animateBody && scene.motion?.playing) moving = true;
+      // During a stationary close-up the OLED pixels can change much faster
+      // than the environment. Keep the full lens resolution while scrubbing.
+      // Moving the wrist or changing the camera resumes the regular pipeline.
+      // A shallow view or a tiny disc can put the bezel inside a filtered
+      // texel on the progress ring. Keep a conservative projected radius.
+      function clearDial() {
+        const { limb } = scene.wrist;
+        const v = M.sub(view.eye, limb.display),
+          distance = Math.hypot(...v);
+        const cosine = limb.world[2].reduce((x, value, i) => x + value * v[i], 0) / distance;
+        const radius = (0.01952 * view.projection[5] * Math.min(h, 1500 * Math.sqrt(h / w)) * 0.5) / distance;
+        return cosine >= 0.75 && cosine * radius >= 56;
+      }
+      const stableFace =
+        software &&
+        scene.wrist?.progress === 1 &&
+        !scene.wrist.wave &&
+        !scene.wrist.wide &&
+        !plan &&
+        view.body &&
+        !pane &&
+        !scene.cabinet &&
+        !scene.section &&
+        clearDial();
+      const faceView = stableFace ? [w, h, ...view.vp].join('|') : null;
+      if (faceView && faceView === dialView && lastData === scene.data) moving = false;
+      const holdDial = stableFace && !moving;
       const factor = Math.min(
         root.devicePixelRatio || 1,
         Math.sqrt((moving ? (software ? 125000 : 1572864) : 2250000) / (w * h)),
@@ -925,7 +960,7 @@
         waterScale,
         scene.portrait?.shirt,
         scene.portrait?.panel,
-        scene.wrist?.token,
+        holdDial ? 'face' : scene.wrist?.token,
         scene.wrist?.progress,
         scene.wrist?.wave,
         pupil,
@@ -1033,7 +1068,24 @@
         }
       }
       if (previous === stamp && lastData === scene.data) {
-        if (layer === lastLayer) {
+        if (holdDial && lastDial !== scene.wrist.token) {
+          if (dialView && dialBlocks?.length && roomImage) {
+            // The camera, sunlight, pose, foreground and all program
+            // uniforms are unchanged. Restore colour, reconstruct depth
+            // at the canvas sample count, and shade just the actual fan.
+            // The deep bezel can occlude the glass at grazing angles.
+            updateWall(scene, climate);
+            restoreRoom(width, height);
+            foreground();
+            gl.useProgram(room.p);
+            gl.uniform1i(room.u.uRefreshDial, 1);
+            actor.surface(dialBlocks);
+            gl.uniform1i(room.u.uRefreshDial, 0);
+            frames++;
+            dialReuse++;
+            return;
+          }
+        } else if (layer === lastLayer) {
           if (!scene.section?.hit) return;
           if (hold && anatomy && section && tapDepth()) {
             function depth(x, y) {
@@ -1056,13 +1108,14 @@
           return;
         }
       }
+      dialView = null;
       lastLayer = layer;
       // A regular moving tap bypasses the organ motion cache. Repaint
       // the following frame even when the tap did not change selection.
       previous = scene.section?.hit && !hold ? null : stamp;
       lastData = scene.data;
       updateMonitor(scene);
-      updateWall(scene, climate);
+      updateWall(scene, climate, holdDial);
       const cycling = scene.action?.kind === 'ergometer';
       const full = {
         ...scene,
@@ -1229,7 +1282,10 @@
       const deferLight = quick && gbuffer?.prepare(width, height);
       const offscreen = quick && motion?.(width, height);
       pass(view, deferLight ? gbuffer.shade : quick ? fast : room, width, height, plane);
-      if (hold) {
+      // Visible panes and mirrors own other views of the arm. Leave the
+      // original draw intact when even one reflection may change.
+      if (holdDial && dialBlocks?.length && windows.info().windows === 0) dialView = faceView;
+      if (hold || dialView) {
         // Use the same resolved, antialiased RGB for the first blend
         // and subsequent blends. Otherwise partial coverage on a sleeve
         // mixes different room samples when the selection changes.
@@ -1263,6 +1319,7 @@
         triangles,
         quick,
         reusedRoom,
+        dialReuse,
         deferredFrames: gbuffer?.frames() ?? 0,
         contact: contact?.info(),
         section: sectionFailed ? false : anatomy?.info(),
