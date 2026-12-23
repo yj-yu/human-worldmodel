@@ -482,8 +482,8 @@
     const copy = motion ? program(src.background, src.copy) : null;
     // Store the visible sample before evaluating lighting. On software
     // WebGL this avoids shading the apartment behind every finger.
-    // Use full materials in a settled macro shot and the lighter
-    // program in motion. Normal stills retain the multisampled path.
+    // Full materials in settled macro and anatomy views. Normal
+    // stills retain the multisampled path.
     function deferred() {
       if (!software || !gl.getExtension('EXT_color_buffer_float')) return null;
       let capture, shade;
@@ -535,7 +535,7 @@
         if (x !== w || y !== h) {
           // WebGL 2 guarantees at least four draw buffers. Allocate
           // three RGBA32F attachments and one colour+code RGBA8,
-          // for 56 bytes per pixel. Limit the large buffers to close-ups.
+          // for 56 bytes per pixel. Bound the pixel count at rest.
           const buffers = [];
           w = x;
           h = y;
@@ -658,6 +658,7 @@
     // Unit 14 is rebound by the overlay as soon as this copy is drawn.
     let roomImage,
       roomCopy,
+      smoothCopy,
       cachedW,
       cachedH,
       reusedRoom = 0,
@@ -673,14 +674,22 @@
       }
       gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
     }
-    function restoreRoom(w, h) {
+    function restoreRoom(w, h, smooth = false) {
+      if (smooth && smoothCopy === undefined) {
+        try {
+          smoothCopy = program(src.background, src.contour);
+        } catch {
+          smoothCopy = null;
+        }
+      }
       roomCopy ??= copy || program(src.background, src.copy);
+      const pass = (smooth && smoothCopy) || roomCopy;
       gl.viewport(0, 0, w, h);
       gl.disable(gl.DEPTH_TEST);
       gl.activeTexture(gl.TEXTURE0 + 14);
       gl.bindTexture(gl.TEXTURE_2D, roomImage);
-      gl.useProgram(roomCopy.p);
-      gl.uniform1i(roomCopy.u.uFrame, 14);
+      gl.useProgram(pass.p);
+      gl.uniform1i(pass.u.uFrame, 14);
       gl.bindVertexArray(null);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.DEPTH_TEST);
@@ -1384,7 +1393,7 @@
         optics()
       );
       // Bound the extra storage for a full-resolution software close-up.
-      const shader = quick ? gbuffer?.shade : focus && width * height <= 1400000 && gbuffer?.still();
+      const shader = quick ? gbuffer?.shade : (focus || hold) && width * height <= 1400000 && gbuffer?.still();
       const deferred = !!(shader && gbuffer.prepare(width, height));
       const offscreen = (quick || deferred) && motion?.(width, height);
       const depth = pass(
@@ -1405,12 +1414,23 @@
         // and subsequent blends. Otherwise partial coverage on a sleeve
         // mixes different room samples when the selection changes.
         rememberRoom(width, height);
-        restoreRoom(width, height);
+        // For an anatomy still, shade the visible room once but rebuild
+        // depth on the destination multisample grid. Picks, occlusion
+        // and cached recolouring must all use the same foreground.
+        if (deferred) gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        restoreRoom(width, height, deferred);
+        if (deferred) {
+          // Start the first overlay from the same resolved RGB8 bytes
+          // as every subsequent layer change, even at covered edges.
+          rememberRoom(width, height);
+          restoreRoom(width, height);
+          foreground();
+        }
       }
-      overlay(offscreen);
+      overlay(offscreen && !hold);
       windows.finish(scene.weatherTime || 0);
       if (focus && (deferred || depth)) displayFocus(view, width, height, offscreen, deferred, moving);
-      else if (offscreen) displayMotion();
+      else if (offscreen && !hold) displayMotion();
       frames++;
     }
     return {
@@ -1435,6 +1455,7 @@
         triangles,
         quick,
         reusedRoom,
+        contourReady: !!smoothCopy,
         dialReuse,
         deferredFrames: gbuffer?.frames() ?? 0,
         deferredStills: gbuffer?.stills() ?? 0,

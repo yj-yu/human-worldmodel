@@ -305,6 +305,11 @@ async () => {
     picks = after.section.singlePicks - before.section.singlePicks;
   const images = after.reusedRoom - before.reusedRoom;
   if (images !== states.length || picks !== hits + misses) throw Error('Missing settled frame or pick');
+  const detailed = after.deferredStills - before.deferredStills;
+  const available = gl.getExtension('EXT_color_buffer_float');
+  const expected = available ? 2 * states.length + picks : 0;
+  if (detailed !== expected || after.contourReady !== !!available)
+    throw Error(JSON.stringify({ detailed, expected, filtered: after.contourReady }));
   function medians([full, reuse]) {
     function median(x) {
       x.sort((a, b) => a - b);
@@ -312,7 +317,7 @@ async () => {
     }
     return { full: median(full), reuse: median(reuse) };
   }
-  return { images, picks, hits, misses, tap_ms: medians(taps), redraw_ms: medians(paints) };
+  return { images, picks, hits, misses, detailed, tap_ms: medians(taps), redraw_ms: medians(paints) };
 }
 """
 
@@ -320,6 +325,7 @@ async () => {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--chromium")
+    parser.add_argument("--forward", action="store_true", help="Mask float targets")
     args = parser.parse_args()
     with sync_playwright() as pw:
         browser = launch(pw, args.chromium)
@@ -327,6 +333,20 @@ def main():
             page = room_page(browser, 424, 295)
             for name in EXTRA.split():
                 page.add_script_tag(path=ASSETS / f"hwm_{name}.js")
+            if args.forward:
+                page.evaluate("""() => {
+                  const c = document.getElementById('out');
+                  const create = c.getContext.bind(c);
+                  c.getContext = (...args) => {
+                    const gl = create(...args);
+                    if (gl && !gl.masked) {
+                      const ext = gl.getExtension.bind(gl);
+                      gl.getExtension = name => name === 'EXT_color_buffer_float' ? null : ext(name);
+                      gl.masked = true;
+                    }
+                    return gl;
+                  };
+                }""")
             page.evaluate("""() => {
               const room=HWMStudio.HomeRender.create(document.getElementById('out'),()=>{});
               if(!room.software)throw Error('Run with SwiftShader');

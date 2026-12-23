@@ -77,6 +77,29 @@ void main(){
  vec2 a=abs(fract(v+.5)-.5),f=min(fwidth(v),vec2(.16));
  return 1.-min(smoothstep(0.,gap.x+f.x,a.x),smoothstep(0.,gap.y+f.y,a.y));
 }
+// Filter wood grain and grout against the original triangle. Computing
+// derivatives on the deferred image can cross a depth discontinuity.
+vec2 board(int m,vec2 uv){
+ if(m==5){
+   vec2 grid=uv*(P.x<0.?vec2(4.0,7.):vec2(2.5,2.5));
+   return vec2(1.,.945+.055*hash(floor(grid))-.27*border(grid,vec2(.006)));
+ }
+ float seam=1.;
+ vec2 q=m==2?uv.yx:uv;
+ if(m==4){
+   q=uv.yx;
+   float strip=floor(q.y*5.89);
+   vec2 grid=vec2(q.x/1.82+hash(vec2(strip,23.)),q.y*5.89);
+   float plank=hash(floor(grid));
+   seam=.962+.116*plank-.276*border(grid,vec2(.0007,.006));
+   q+=plank*vec2(4.2,9.3);
+ }
+ float warp=(noiseAt(q*vec2(1.4,18.))-.5)*.008+(noiseAt(q*vec2(4.,7.))-.5)*.003;
+ q.y+=warp;
+ float grain1=noiseAt(q*vec2(2.3,95.)),grain2=noiseAt(q*vec2(7.8,557.));
+ float grain3=noiseAt(q*vec2(1.21,28.));
+ return vec2(seam,.803+.125*grain1+.14*grain2+.12*grain3);
+}
 vec3 printArt(vec2 uv,float type){
  float d=distance((uv-vec2(.34,.27))*vec2(1.,1.08),vec2(0.));
  vec3 c=mix(vec3(.99,.925,.813),vec3(.86,.415,.187),1.-smoothstep(.142,.147,d));
@@ -249,17 +272,28 @@ ${cutaway}
  // the resolve step sees adjacent pixels belonging to other objects.
  // The ambient volume only supplies light on the moving figure (layer 4).
  vec3 payload=roomLight;
+ float payloadV=chart.y;
  // Use neighbours on the intake surface. Resolving dFdx after capture
  // would span the room behind it around its silhouette and panel edges.
  if(material==0 && layer==0 && P.x< -4.26 && P.y<.434)payload.x=intakePixel(P);
  else if(material==12)payload=layer==4?dialAt(chart):displayAt(P);
  else if((material==11 || material==18)&&layer!=4)payload=pictureAt(material,P);
+ else if(uDetailed && (material==1 || material==2 || material==4 || material==5)){
+   vec3 a=abs(normalize(N));
+   vec2 uv=a.y>.64?P.xz:(a.x>a.z?P.zy:P.xy);
+   vec2 pattern=board(material,uv);
+   // Only static surfaces need the two chart coordinates for baked
+   // lighting. Moving wooden props use both slots for their pattern.
+   if(layer==4)normalU.w=pattern.x;
+   else payload.xy=pattern;
+   if(layer==4)payloadV=pattern.y;
+ }
  else if(material==4 || material==5){
    vec3 a=abs(normalize(N));
    vec2 uv=a.y>.64?P.xz:(a.x>a.z?P.zy:P.xy);
    payload.x=flooring(material,P,uv);
  }
- lightV=vec4(payload,chart.y);
+ lightV=vec4(payload,payloadV);
  // The 5-bit material and 3-bit layer fit in the alpha byte.
  // Evaluate knit seams while neighbours still belong to the same
  // primitive. The deferred pass sees different surfaces at its edges.
@@ -318,6 +352,64 @@ uniform sampler2D uFrame;
 out vec4 colour;
 void main(){
  colour=texelFetch(uFrame,ivec2(gl_FragCoord.xy),0);
+}
+`;
+  // The anatomy pass restores full sample depth separately. Resolve
+  // the room outline before copying the clean room for later taps.
+  const contour = `#version 300 es
+precision highp float;
+uniform highp sampler2D uFrame;
+vec3 roomAt(ivec2 p){
+ return texelFetch(uFrame,clamp(p,ivec2(0),textureSize(uFrame,0)-1),0).rgb;
+}
+float luma(vec3 c){
+ return dot(c,vec3(.25,.625,.125));
+}
+// Follow both sides of the step. Positive distances are turns onto
+// this pixel's side. Saturated distances mean no corner was found.
+float turn(ivec2 p,ivec2 across,ivec2 along,float a,float span){
+ for(int i=1;i<=5;i++){
+   p+=along;
+   float left=(luma(roomAt(p))-a)/span;
+   float right=(luma(roomAt(p+across))-a)/span;
+   if(left>.57&&right>.48)return float(i);
+   if(left<.52&&right<.43)return -float(i);
+   if(right-left<.22)return 0.;
+ }
+ return -6.;
+}
+// Approximate the area of the pixel on the other side of a diagonal
+// boundary. Leave textures and straight runs alone.
+vec3 contour(ivec2 p,vec3 c){
+ ivec2 x=ivec2(1,0),y=ivec2(0,1);
+ float m=luma(c);
+ float r=luma(roomAt(p+x)),l=luma(roomAt(p-x));
+ float u=luma(roomAt(p+y)),d=luma(roomAt(p-y));
+ float sx=max(abs(m-r),abs(m-l)),sy=max(abs(m-u),abs(m-d));
+ if(max(sx,sy)<.049)return c;
+ float h=abs(l+r-2.*m),v=abs(u+d-2.*m);
+ if(sx>.049&&sy>.049){
+   float lu=luma(roomAt(p-x+y)),ru=luma(roomAt(p+x+y));
+   float ld=luma(roomAt(p-x-y)),rd=luma(roomAt(p+x-y));
+   h+=.5*(abs(lu+ru-2.*u)+abs(ld+rd-2.*d));
+   v+=.5*(abs(lu+ld-2.*l)+abs(ru+rd-2.*r));
+ }
+ ivec2 stepX=abs(m-r)>abs(m-l)?x:-x,stepY=abs(m-u)>abs(m-d)?y:-y;
+ ivec2 across=h>v?stepX:stepY, along=h>v?y:x;
+ vec3 next=roomAt(p+across);
+ float span=luma(next)-m;
+ if(abs(span)<.049)return c;
+ float a=turn(p,across,along,m,span),b=turn(p,across,-along,m,span);
+ if(a*b>=0.)return c;
+ float near=max(a,b)-.5,far=-min(a,b)-.5;
+ float amount=max(0.,.5-near/(near+far));
+ if(near==.5 && far==.5)amount=.125;
+ return mix(c,next,amount*smoothstep(.049,.106,abs(span)));
+}
+out vec4 colour;
+void main(){
+ ivec2 p=ivec2(gl_FragCoord.xy);
+ colour=vec4(contour(p,texelFetch(uFrame,p,0).rgb),1.);
 }
 `;
   const sky = `#version 300 es
@@ -1236,24 +1328,23 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  else if(m==29)albedo=jerseySleeve(chart,albedo);
 #else
  if(m==1||m==2||m==4){
- vec2 q=m==2?uv.yx:uv;
+#ifdef DEFERRED
+ vec2 wood=layer==4?chart:roomLight.xy;
+#else
+ vec2 wood=board(m,uv);
+#endif
  if(m==4){
- q=uv.yx;
- float strip=floor(q.y*5.89);
- vec2 grid=vec2(q.x/1.82+hash(vec2(strip,23.)),q.y*5.89);
- float plank=hash(floor(grid));
- albedo*=.962+.116*plank-.276*border(grid,vec2(.0007,.006));
- q+=plank*vec2(4.2,9.3);
- spec=.125;
+   albedo*=wood.x;
+   spec=.125;
  }
- float warp=(noiseAt(q*vec2(1.4,18.))-.5)*.008+(noiseAt(q*vec2(4.,7.))-.5)*.003;
- q.y+=warp;
- float grain1=noiseAt(q*vec2(2.3,95.)),grain2=noiseAt(q*vec2(7.8,557.));
- float grain3=noiseAt(q*vec2(1.21,28.));
- albedo*=.803+.125*grain1+.14*grain2+.12*grain3;
+ albedo*=wood.y;
  }else if(m==5){
+#ifdef DEFERRED
+ albedo*=layer==4?chart.y:roomLight.y;
+#else
  vec2 grid=uv*(P.x<0.?vec2(4.0,7.):vec2(2.5,2.5));
  albedo*=.945+.055*hash(floor(grid))-.27*border(grid,vec2(.006));
+#endif
  spec=.132;
  }else if(m==3||m==13||m==28||m==29||m==30){
  float fuzz=.04*(1.-abs(dot(n,v)));
@@ -1518,7 +1609,16 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
        spec=mix(spec,.075,seam);
      }else if(region==2.||region==3.){
        float t=region==2.?1.-p.y:p.y;
-       float ridge=noiseAt(vec2((p.x+.018*t*(2.*p.x-1.))*96.,t*4.));
+       vec2 lip=vec2((p.x+.018*t*(2.*p.x-1.))*96.,t*4.);
+#ifdef DEFERRED
+       // A pixel beside a lip may belong to a different chart. Filter
+       // its 96 furrows over a mouth roughly 50 mm wide at this depth.
+       float focal=length(vec3(uVP[0][1],uVP[1][1],uVP[2][1]));
+       float footprint=2000.*pixelDepth()/max(1.,focal*uResolution.y);
+       float ridge=textureLod(grain,lip/256.,log2(max(1.,1.92*footprint))).r;
+#else
+       float ridge=noiseAt(lip);
+#endif
        float feather=smoothstep(.56,1.,t);
        albedo=mix(albedo*vec3(.961,.928,.94)*(.992+.239*(ridge-.5)),vec3(.678,.421,.321),.96*feather);
        albedo*=.804+.211*smoothstep(.0,.33,t);
@@ -1977,6 +2077,7 @@ void main(){
     capture: capture(cloth, confection),
     sky,
     copy,
+    contour,
     background,
     depthVS,
     depthFS,
