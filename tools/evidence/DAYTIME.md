@@ -1,6 +1,6 @@
 # What the clock gets right after a meal
 
-[Fixed design](DAYTIME_PLAN.md) · [Group summaries](daytime_areas.tsv) · [Predictions, fits and contrasts](daytime_results.json) · [Try a portion comparison](https://yj-yu.github.io/human-worldmodel/#world/dinner)
+[Four later studies](DAYTIME_EXTERNAL.md) · [Fixed design](DAYTIME_PLAN.md) · [Group summaries](daytime_areas.tsv) · [Predictions, fits and contrasts](daytime_results.json) · [Try a portion comparison](https://yj-yu.github.io/human-worldmodel/#world/dinner)
 
 The existing clock reduces error for night versus day glucose responses relative to predicting no difference. It misses most of the magnitude. A model learned from both glucose and insulin improves glucose predictions but **increases insulin error** in this small collection. The coefficients concentrate at the edge of the search. We have kept the public simulation unchanged.
 

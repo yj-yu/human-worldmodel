@@ -1,0 +1,1196 @@
+{
+  "forecasts": {
+    "models": {
+      "null": [
+        0,
+        0
+      ],
+      "shipped": [
+        0.22,
+        0
+      ],
+      "action": [
+        0.33,
+        0
+      ],
+      "both": [
+        0.33,
+        0.165
+      ]
+    },
+    "fixed": {
+      "glucose": 46.7486819,
+      "insulin": 16.5137615
+    },
+    "forecasts": {
+      "null": [
+        {
+          "id": "snack",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 2026.2450293,
+          "night": 2026.2450293,
+          "contrast": 0
+        },
+        {
+          "id": "snack",
+          "measure": "glucose",
+          "protocol": "history",
+          "day": 725.8656006,
+          "night": 579.9598435,
+          "contrast": -22.3469006
+        },
+        {
+          "id": "chronotype",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 2958.5792436,
+          "night": 2958.5792436,
+          "contrast": 0
+        },
+        {
+          "id": "oral",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 14190.6768581,
+          "night": 14190.6768581,
+          "contrast": 0
+        },
+        {
+          "id": "shift",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 3553.6919781,
+          "night": 3553.6919781,
+          "contrast": 0
+        },
+        {
+          "id": "shift",
+          "measure": "glucose",
+          "protocol": "day",
+          "day": 3553.6919781,
+          "night": 1754.6767021,
+          "contrast": -67.780344
+        },
+        {
+          "id": "shift",
+          "measure": "glucose",
+          "protocol": "night",
+          "day": 2271.302201,
+          "night": 1804.2643943,
+          "contrast": -22.9189143
+        },
+        {
+          "id": "oral",
+          "measure": "insulin",
+          "protocol": "fresh",
+          "day": 4511.652064,
+          "night": 4511.652064,
+          "contrast": 0
+        },
+        {
+          "id": "shift",
+          "measure": "insulin",
+          "protocol": "fresh",
+          "day": 4228.9082237,
+          "night": 4228.9082237,
+          "contrast": 0
+        },
+        {
+          "id": "shift",
+          "measure": "insulin",
+          "protocol": "day",
+          "day": 4228.9082237,
+          "night": 2037.9191387,
+          "contrast": -69.9233905
+        },
+        {
+          "id": "shift",
+          "measure": "insulin",
+          "protocol": "night",
+          "day": 2665.1693885,
+          "night": 2098.6276093,
+          "contrast": -23.7853032
+        }
+      ],
+      "shipped": [
+        {
+          "id": "snack",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 1902.0963117,
+          "night": 2209.6984619,
+          "contrast": 14.9619408
+        },
+        {
+          "id": "snack",
+          "measure": "glucose",
+          "protocol": "history",
+          "day": 694.169506,
+          "night": 635.5924512,
+          "contrast": -8.8101565
+        },
+        {
+          "id": "chronotype",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 2729.0936216,
+          "night": 3288.9150271,
+          "contrast": 18.6048721
+        },
+        {
+          "id": "oral",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 13894.3910097,
+          "night": 14646.7273719,
+          "contrast": 5.2719473
+        },
+        {
+          "id": "shift",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 3253.0270001,
+          "night": 3887.8077412,
+          "contrast": 17.7788946
+        },
+        {
+          "id": "shift",
+          "measure": "glucose",
+          "protocol": "day",
+          "day": 3253.0270001,
+          "night": 1934.0591909,
+          "contrast": -50.8558277
+        },
+        {
+          "id": "shift",
+          "measure": "glucose",
+          "protocol": "night",
+          "day": 2041.2076524,
+          "night": 1988.9930046,
+          "contrast": -2.5911686
+        },
+        {
+          "id": "oral",
+          "measure": "insulin",
+          "protocol": "fresh",
+          "day": 4179.6868952,
+          "night": 5020.336991,
+          "contrast": 18.2749546
+        },
+        {
+          "id": "shift",
+          "measure": "insulin",
+          "protocol": "fresh",
+          "day": 3883.1893306,
+          "night": 4615.8153364,
+          "contrast": 17.2402778
+        },
+        {
+          "id": "shift",
+          "measure": "insulin",
+          "protocol": "day",
+          "day": 3883.1893306,
+          "night": 2242.1118501,
+          "contrast": -53.5835686
+        },
+        {
+          "id": "shift",
+          "measure": "insulin",
+          "protocol": "night",
+          "day": 2400.4687039,
+          "night": 2309.293887,
+          "contrast": -3.8717373
+        }
+      ],
+      "action": [
+        {
+          "id": "snack",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 1849.3555219,
+          "night": 2326.679423,
+          "contrast": 22.8601488
+        },
+        {
+          "id": "snack",
+          "measure": "glucose",
+          "protocol": "history",
+          "day": 679.928245,
+          "night": 695.6143459,
+          "contrast": 2.2807147
+        },
+        {
+          "id": "chronotype",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 2633.9599962,
+          "night": 3506.3082917,
+          "contrast": 28.4140124
+        },
+        {
+          "id": "oral",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 13776.9380951,
+          "night": 14979.8692388,
+          "contrast": 8.3662357
+        },
+        {
+          "id": "shift",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 3129.0721364,
+          "night": 4096.1185762,
+          "contrast": 26.768745
+        },
+        {
+          "id": "shift",
+          "measure": "glucose",
+          "protocol": "day",
+          "day": 3129.0721364,
+          "night": 2046.2013923,
+          "contrast": -41.8478652
+        },
+        {
+          "id": "shift",
+          "measure": "glucose",
+          "protocol": "night",
+          "day": 1949.285367,
+          "night": 2104.6102444,
+          "contrast": 7.6629934
+        },
+        {
+          "id": "oral",
+          "measure": "insulin",
+          "protocol": "fresh",
+          "day": 4048.8166721,
+          "night": 5374.8906799,
+          "contrast": 28.1433614
+        },
+        {
+          "id": "shift",
+          "measure": "insulin",
+          "protocol": "fresh",
+          "day": 3740.6459467,
+          "night": 4857.2266308,
+          "contrast": 25.9734178
+        },
+        {
+          "id": "shift",
+          "measure": "insulin",
+          "protocol": "day",
+          "day": 3740.6459467,
+          "night": 2369.9334129,
+          "contrast": -44.8635867
+        },
+        {
+          "id": "shift",
+          "measure": "insulin",
+          "protocol": "night",
+          "day": 2294.8136568,
+          "night": 2441.2880121,
+          "contrast": 6.1854397
+        }
+      ],
+      "both": [
+        {
+          "id": "snack",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 1755.9323606,
+          "night": 2475.1484696,
+          "contrast": 33.9968031
+        },
+        {
+          "id": "snack",
+          "measure": "glucose",
+          "protocol": "history",
+          "day": 650.1963309,
+          "night": 804.9584693,
+          "contrast": 21.2708831
+        },
+        {
+          "id": "chronotype",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 2481.5256898,
+          "night": 3775.89253,
+          "contrast": 41.3706355
+        },
+        {
+          "id": "oral",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 13585.6549516,
+          "night": 15372.7500881,
+          "contrast": 12.342497
+        },
+        {
+          "id": "shift",
+          "measure": "glucose",
+          "protocol": "fresh",
+          "day": 2920.0777625,
+          "night": 4391.4439343,
+          "contrast": 40.2478782
+        },
+        {
+          "id": "shift",
+          "measure": "glucose",
+          "protocol": "day",
+          "day": 2920.0777625,
+          "night": 2240.971081,
+          "contrast": -26.3166152
+        },
+        {
+          "id": "shift",
+          "measure": "glucose",
+          "protocol": "night",
+          "day": 1789.2306188,
+          "night": 2303.3159659,
+          "contrast": 25.1230053
+        },
+        {
+          "id": "oral",
+          "measure": "insulin",
+          "protocol": "fresh",
+          "day": 4332.0510346,
+          "night": 4972.394324,
+          "contrast": 13.7642442
+        },
+        {
+          "id": "shift",
+          "measure": "insulin",
+          "protocol": "fresh",
+          "day": 4064.4491727,
+          "night": 4469.0115175,
+          "contrast": 9.4817884
+        },
+        {
+          "id": "shift",
+          "measure": "insulin",
+          "protocol": "day",
+          "day": 4064.4491727,
+          "night": 2298.1591138,
+          "contrast": -55.520943
+        },
+        {
+          "id": "shift",
+          "measure": "insulin",
+          "protocol": "night",
+          "day": 2477.0051354,
+          "night": 2361.4053949,
+          "contrast": -4.778418
+        }
+      ]
+    }
+  },
+  "primary": [
+    {
+      "id": "snack",
+      "label": "snack",
+      "measure": "glucose",
+      "medium": "sensor",
+      "day": 24.6,
+      "night": 10.5,
+      "observed": -80.3418803,
+      "predicted": {
+        "null": 0,
+        "shipped": 14.9619408,
+        "action": 22.8601488,
+        "both": 33.9968031,
+        "constant": 46.7486819
+      }
+    },
+    {
+      "id": "chronotype",
+      "label": "early",
+      "measure": "glucose",
+      "medium": "sensor",
+      "day": 195,
+      "night": 234,
+      "observed": 18.1818182,
+      "predicted": {
+        "null": 0,
+        "shipped": 18.6048721,
+        "action": 28.4140124,
+        "both": 41.3706355,
+        "constant": 46.7486819
+      }
+    },
+    {
+      "id": "chronotype",
+      "label": "late",
+      "measure": "glucose",
+      "medium": "sensor",
+      "day": 211,
+      "night": 207,
+      "observed": -1.9138756,
+      "predicted": {
+        "null": 0,
+        "shipped": 18.6048721,
+        "action": 28.4140124,
+        "both": 41.3706355,
+        "constant": 46.7486819
+      }
+    },
+    {
+      "id": "oral",
+      "label": "oral_glucose",
+      "measure": "glucose",
+      "medium": "plasma",
+      "day": 15.39,
+      "night": 18.54,
+      "observed": 18.5676393,
+      "predicted": {
+        "null": 0,
+        "shipped": 5.2719473,
+        "action": 8.3662357,
+        "both": 12.342497,
+        "constant": 46.7486819
+      }
+    },
+    {
+      "id": "oral",
+      "label": "oral_insulin",
+      "measure": "insulin",
+      "medium": "plasma",
+      "day": 429.8,
+      "night": 411.4,
+      "observed": -4.3747028,
+      "predicted": {
+        "null": 0,
+        "shipped": 18.2749546,
+        "action": 28.1433614,
+        "both": 13.7642442,
+        "constant": 16.5137615
+      }
+    },
+    {
+      "id": "shift",
+      "label": "day_plasma_glucose",
+      "schedule": "day",
+      "measure": "glucose",
+      "medium": "plasma",
+      "day": 75.5700326,
+      "night": 231.9218241,
+      "observed": 101.6949153,
+      "range": [
+        94.9152542,
+        108.4745763
+      ],
+      "predicted": {
+        "null": 0,
+        "shipped": 17.7788946,
+        "action": 26.768745,
+        "both": 40.2478782,
+        "constant": 46.7486819
+      }
+    },
+    {
+      "id": "shift",
+      "label": "day_plasma_insulin",
+      "schedule": "day",
+      "measure": "insulin",
+      "medium": "plasma",
+      "day": 7948.0519481,
+      "night": 2805.1948052,
+      "observed": -95.6521739,
+      "range": [
+        -99.5169082,
+        -91.7874396
+      ],
+      "predicted": {
+        "null": 0,
+        "shipped": 17.2402778,
+        "action": 25.9734178,
+        "both": 9.4817884,
+        "constant": 16.5137615
+      }
+    }
+  ],
+  "history": [
+    {
+      "id": "snack",
+      "label": "snack",
+      "measure": "glucose",
+      "medium": "sensor",
+      "day": 24.6,
+      "night": 10.5,
+      "observed": -80.3418803,
+      "with_prior": {
+        "null": -22.3469006,
+        "shipped": -8.8101565,
+        "action": 2.2807147,
+        "both": 21.2708831
+      }
+    },
+    {
+      "id": "shift",
+      "label": "day_plasma_glucose",
+      "schedule": "day",
+      "measure": "glucose",
+      "medium": "plasma",
+      "day": 75.5700326,
+      "night": 231.9218241,
+      "observed": 101.6949153,
+      "range": [
+        94.9152542,
+        108.4745763
+      ],
+      "with_prior": {
+        "null": -67.780344,
+        "shipped": -50.8558277,
+        "action": -41.8478652,
+        "both": -26.3166152
+      }
+    },
+    {
+      "id": "shift",
+      "label": "day_plasma_insulin",
+      "schedule": "day",
+      "measure": "insulin",
+      "medium": "plasma",
+      "day": 7948.0519481,
+      "night": 2805.1948052,
+      "observed": -95.6521739,
+      "range": [
+        -99.5169082,
+        -91.7874396
+      ],
+      "with_prior": {
+        "null": -69.9233905,
+        "shipped": -53.5835686,
+        "action": -44.8635867,
+        "both": -55.520943
+      }
+    },
+    {
+      "id": "shift",
+      "label": "day_sensor_glucose",
+      "schedule": "day",
+      "measure": "glucose",
+      "medium": "sensor",
+      "day": 77.2277228,
+      "night": 181.1881188,
+      "observed": 80.4597701,
+      "range": [
+        75.862069,
+        85.0574713
+      ],
+      "with_prior": {
+        "null": -67.780344,
+        "shipped": -50.8558277,
+        "action": -41.8478652,
+        "both": -26.3166152
+      }
+    },
+    {
+      "id": "shift",
+      "label": "night1_plasma_glucose",
+      "schedule": "night1",
+      "measure": "glucose",
+      "medium": "plasma",
+      "day": 226.7100977,
+      "night": 195.4397394,
+      "observed": -14.8148148,
+      "range": [
+        -19.7530864,
+        -9.8765432
+      ],
+      "with_prior": {
+        "null": -22.9189143,
+        "shipped": -2.5911686,
+        "action": 7.6629934,
+        "both": 25.1230053
+      }
+    },
+    {
+      "id": "shift",
+      "label": "night1_plasma_insulin",
+      "schedule": "night1",
+      "measure": "insulin",
+      "medium": "plasma",
+      "day": 5038.961039,
+      "night": 4675.3246753,
+      "observed": -7.486631,
+      "range": [
+        -11.7647059,
+        -3.2085561
+      ],
+      "with_prior": {
+        "null": -23.7853032,
+        "shipped": -3.8717373,
+        "action": 6.1854397,
+        "both": -4.778418
+      }
+    },
+    {
+      "id": "shift",
+      "label": "night1_sensor_glucose",
+      "schedule": "night1",
+      "measure": "glucose",
+      "medium": "sensor",
+      "day": 199.009901,
+      "night": 160.3960396,
+      "observed": -21.4876033,
+      "range": [
+        -24.7933884,
+        -18.1818182
+      ],
+      "with_prior": {
+        "null": -22.9189143,
+        "shipped": -2.5911686,
+        "action": 7.6629934,
+        "both": 25.1230053
+      }
+    },
+    {
+      "id": "shift",
+      "label": "night2_sensor_glucose",
+      "schedule": "night2",
+      "measure": "glucose",
+      "medium": "sensor",
+      "day": 187.1287129,
+      "night": 176.7326733,
+      "observed": -5.7142857,
+      "range": [
+        -8.9795918,
+        -2.4489796
+      ],
+      "with_prior": {
+        "null": -22.9189143,
+        "shipped": -2.5911686,
+        "action": 7.6629934,
+        "both": 25.1230053
+      }
+    }
+  ],
+  "results": {
+    "all": {
+      "scores": {
+        "null": {
+          "by_study": {
+            "snack": 80.3418803,
+            "chronotype": 10.0478469,
+            "oral": 11.471171,
+            "shift": 98.6735446
+          },
+          "mae": 50.1336107
+        },
+        "shipped": {
+          "by_study": {
+            "snack": 95.3038212,
+            "chronotype": 10.4709008,
+            "oral": 17.9726747,
+            "shift": 98.4042362
+          },
+          "mae": 55.5379082
+        },
+        "action": {
+          "by_study": {
+            "snack": 103.2020291,
+            "chronotype": 20.2800411,
+            "oral": 21.3597339,
+            "shift": 98.275881
+          },
+          "mae": 60.7794213
+        },
+        "both": {
+          "by_study": {
+            "snack": 114.3386834,
+            "chronotype": 33.2366642,
+            "oral": 12.1820446,
+            "shift": 83.2904997
+          },
+          "mae": 60.761973
+        },
+        "constant": {
+          "by_study": {
+            "snack": 127.0905622,
+            "chronotype": 38.6147106,
+            "oral": 24.5347535,
+            "shift": 83.5560844
+          },
+          "mae": 68.4490277
+        }
+      },
+      "sensitivity": {
+        "null": {
+          "mae": 50.1336107,
+          "reading_bounds": [
+            48.8030613,
+            51.4641601
+          ],
+          "versus_shipped": -5.4042975,
+          "difference_bounds": [
+            -5.4042975,
+            -5.4042975
+          ]
+        },
+        "shipped": {
+          "mae": 55.5379082,
+          "reading_bounds": [
+            54.2073588,
+            56.8684576
+          ],
+          "versus_shipped": 0.0,
+          "difference_bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "action": {
+          "mae": 60.7794213,
+          "reading_bounds": [
+            59.4488719,
+            62.1099707
+          ],
+          "versus_shipped": 5.2415131,
+          "difference_bounds": [
+            5.2415131,
+            5.2415131
+          ]
+        },
+        "both": {
+          "mae": 60.761973,
+          "reading_bounds": [
+            59.4314236,
+            62.0925224
+          ],
+          "versus_shipped": 5.2240648,
+          "difference_bounds": [
+            5.2240648,
+            5.2240648
+          ]
+        },
+        "constant": {
+          "mae": 68.4490277,
+          "reading_bounds": [
+            67.1184783,
+            69.7795771
+          ],
+          "versus_shipped": 12.9111195,
+          "difference_bounds": [
+            12.9111195,
+            12.9111195
+          ]
+        }
+      }
+    },
+    "glucose": {
+      "scores": {
+        "null": {
+          "by_study": {
+            "snack": 80.3418803,
+            "chronotype": 10.0478469,
+            "oral": 18.5676393,
+            "shift": 101.6949153
+          },
+          "mae": 52.6630704
+        },
+        "shipped": {
+          "by_study": {
+            "snack": 95.3038212,
+            "chronotype": 10.4709008,
+            "oral": 13.2956919,
+            "shift": 83.9160207
+          },
+          "mae": 50.7466086
+        },
+        "action": {
+          "by_study": {
+            "snack": 103.2020291,
+            "chronotype": 20.2800411,
+            "oral": 10.2014035,
+            "shift": 74.9261702
+          },
+          "mae": 52.152411
+        },
+        "both": {
+          "by_study": {
+            "snack": 114.3386834,
+            "chronotype": 33.2366642,
+            "oral": 6.2251423,
+            "shift": 61.4470371
+          },
+          "mae": 53.8118817
+        },
+        "constant": {
+          "by_study": {
+            "snack": 127.0905622,
+            "chronotype": 38.6147106,
+            "oral": 28.1810426,
+            "shift": 54.9462334
+          },
+          "mae": 62.2081372
+        }
+      },
+      "sensitivity": {
+        "null": {
+          "mae": 52.6630704,
+          "reading_bounds": [
+            50.9681552,
+            54.3579857
+          ],
+          "versus_shipped": 1.9164618,
+          "difference_bounds": [
+            1.9164618,
+            1.9164618
+          ]
+        },
+        "shipped": {
+          "mae": 50.7466086,
+          "reading_bounds": [
+            49.0516934,
+            52.4415239
+          ],
+          "versus_shipped": 0.0,
+          "difference_bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "action": {
+          "mae": 52.152411,
+          "reading_bounds": [
+            50.4574957,
+            53.8473263
+          ],
+          "versus_shipped": 1.4058024,
+          "difference_bounds": [
+            1.4058024,
+            1.4058024
+          ]
+        },
+        "both": {
+          "mae": 53.8118817,
+          "reading_bounds": [
+            52.1169665,
+            55.506797
+          ],
+          "versus_shipped": 3.0652731,
+          "difference_bounds": [
+            3.0652731,
+            3.0652731
+          ]
+        },
+        "constant": {
+          "mae": 62.2081372,
+          "reading_bounds": [
+            60.513222,
+            63.9030525
+          ],
+          "versus_shipped": 11.4615286,
+          "difference_bounds": [
+            11.4615286,
+            11.4615286
+          ]
+        }
+      }
+    },
+    "insulin": {
+      "scores": {
+        "null": {
+          "by_study": {
+            "oral": 4.3747028,
+            "shift": 95.6521739
+          },
+          "mae": 50.0134384
+        },
+        "shipped": {
+          "by_study": {
+            "oral": 22.6496574,
+            "shift": 112.8924517
+          },
+          "mae": 67.7710546
+        },
+        "action": {
+          "by_study": {
+            "oral": 32.5180642,
+            "shift": 121.6255917
+          },
+          "mae": 77.071828
+        },
+        "both": {
+          "by_study": {
+            "oral": 18.138947,
+            "shift": 105.1339624
+          },
+          "mae": 61.6364547
+        },
+        "constant": {
+          "by_study": {
+            "oral": 20.8884643,
+            "shift": 112.1659354
+          },
+          "mae": 66.5271998
+        }
+      },
+      "sensitivity": {
+        "null": {
+          "mae": 50.0134384,
+          "reading_bounds": [
+            48.0810712,
+            51.9458055
+          ],
+          "versus_shipped": -17.7576162,
+          "difference_bounds": [
+            -17.7576162,
+            -17.7576162
+          ]
+        },
+        "shipped": {
+          "mae": 67.7710546,
+          "reading_bounds": [
+            65.8386874,
+            69.7034217
+          ],
+          "versus_shipped": 0.0,
+          "difference_bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "action": {
+          "mae": 77.071828,
+          "reading_bounds": [
+            75.1394608,
+            79.0041951
+          ],
+          "versus_shipped": 9.3007734,
+          "difference_bounds": [
+            9.3007734,
+            9.3007734
+          ]
+        },
+        "both": {
+          "mae": 61.6364547,
+          "reading_bounds": [
+            59.7040875,
+            63.5688218
+          ],
+          "versus_shipped": -6.1345999,
+          "difference_bounds": [
+            -6.1345999,
+            -6.1345999
+          ]
+        },
+        "constant": {
+          "mae": 66.5271998,
+          "reading_bounds": [
+            64.5948327,
+            68.459567
+          ],
+          "versus_shipped": -1.2438547,
+          "difference_bounds": [
+            -1.2438547,
+            -1.2438547
+          ]
+        }
+      }
+    },
+    "sensor": {
+      "scores": {
+        "null": {
+          "by_study": {
+            "snack": 80.3418803,
+            "chronotype": 10.0478469
+          },
+          "mae": 45.1948636
+        },
+        "shipped": {
+          "by_study": {
+            "snack": 95.3038212,
+            "chronotype": 10.4709008
+          },
+          "mae": 52.887361
+        },
+        "action": {
+          "by_study": {
+            "snack": 103.2020291,
+            "chronotype": 20.2800411
+          },
+          "mae": 61.7410351
+        },
+        "both": {
+          "by_study": {
+            "snack": 114.3386834,
+            "chronotype": 33.2366642
+          },
+          "mae": 73.7876738
+        },
+        "constant": {
+          "by_study": {
+            "snack": 127.0905622,
+            "chronotype": 38.6147106
+          },
+          "mae": 82.8526364
+        }
+      },
+      "sensitivity": {
+        "null": {
+          "mae": 45.1948636,
+          "reading_bounds": [
+            45.1948636,
+            45.1948636
+          ],
+          "versus_shipped": -7.6924974,
+          "difference_bounds": [
+            -7.6924974,
+            -7.6924974
+          ]
+        },
+        "shipped": {
+          "mae": 52.887361,
+          "reading_bounds": [
+            52.887361,
+            52.887361
+          ],
+          "versus_shipped": 0.0,
+          "difference_bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "action": {
+          "mae": 61.7410351,
+          "reading_bounds": [
+            61.7410351,
+            61.7410351
+          ],
+          "versus_shipped": 8.8536741,
+          "difference_bounds": [
+            8.8536741,
+            8.8536741
+          ]
+        },
+        "both": {
+          "mae": 73.7876738,
+          "reading_bounds": [
+            73.7876738,
+            73.7876738
+          ],
+          "versus_shipped": 20.9003128,
+          "difference_bounds": [
+            20.9003128,
+            20.9003128
+          ]
+        },
+        "constant": {
+          "mae": 82.8526364,
+          "reading_bounds": [
+            82.8526364,
+            82.8526364
+          ],
+          "versus_shipped": 29.9652754,
+          "difference_bounds": [
+            29.9652754,
+            29.9652754
+          ]
+        }
+      }
+    },
+    "plasma": {
+      "scores": {
+        "null": {
+          "by_study": {
+            "oral": 11.471171,
+            "shift": 98.6735446
+          },
+          "mae": 55.0723578
+        },
+        "shipped": {
+          "by_study": {
+            "oral": 17.9726747,
+            "shift": 98.4042362
+          },
+          "mae": 58.1884554
+        },
+        "action": {
+          "by_study": {
+            "oral": 21.3597339,
+            "shift": 98.275881
+          },
+          "mae": 59.8178074
+        },
+        "both": {
+          "by_study": {
+            "oral": 12.1820446,
+            "shift": 83.2904997
+          },
+          "mae": 47.7362722
+        },
+        "constant": {
+          "by_study": {
+            "oral": 24.5347535,
+            "shift": 83.5560844
+          },
+          "mae": 54.0454189
+        }
+      },
+      "sensitivity": {
+        "null": {
+          "mae": 55.0723578,
+          "reading_bounds": [
+            52.411259,
+            57.7334566
+          ],
+          "versus_shipped": -3.1160976,
+          "difference_bounds": [
+            -3.1160976,
+            -3.1160976
+          ]
+        },
+        "shipped": {
+          "mae": 58.1884554,
+          "reading_bounds": [
+            55.5273566,
+            60.8495543
+          ],
+          "versus_shipped": 0.0,
+          "difference_bounds": [
+            0.0,
+            0.0
+          ]
+        },
+        "action": {
+          "mae": 59.8178074,
+          "reading_bounds": [
+            57.1567086,
+            62.4789063
+          ],
+          "versus_shipped": 1.629352,
+          "difference_bounds": [
+            1.629352,
+            1.629352
+          ]
+        },
+        "both": {
+          "mae": 47.7362722,
+          "reading_bounds": [
+            45.0751733,
+            50.397371
+          ],
+          "versus_shipped": -10.4521833,
+          "difference_bounds": [
+            -10.4521833,
+            -10.4521833
+          ]
+        },
+        "constant": {
+          "mae": 54.0454189,
+          "reading_bounds": [
+            51.3843201,
+            56.7065177
+          ],
+          "versus_shipped": -4.1430365,
+          "difference_bounds": [
+            -4.1430365,
+            -4.1430365
+          ]
+        }
+      }
+    }
+  }
+}
