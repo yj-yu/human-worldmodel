@@ -1,0 +1,201 @@
+{
+  "paths": 32768,
+  "fit": "552ac25ec96ade00fdeae6ea0b5e4623ca06ae75",
+  "blocks": 16,
+  "home": {
+    "all": {
+      "people": 38,
+      "nights": 75,
+      "scores": {
+        "energy_minutes": {
+          "matched": 36.99116906,
+          "random": 37.60248124,
+          "mixture": 37.33483499,
+          "random_minus_mixture": 0.26764625,
+          "matched_minus_mixture": -0.34366592,
+          "interval": [
+            -0.63986624,
+            -0.03724564
+          ],
+          "wins": 22,
+          "mc_se": 0.00434245
+        },
+        "switch_crps": {
+          "matched": 18.8603604,
+          "random": 19.38258567,
+          "mixture": 19.18383294,
+          "random_minus_mixture": 0.19875273,
+          "matched_minus_mixture": -0.32347254,
+          "interval": [
+            -0.87345711,
+            0.21299532
+          ],
+          "wins": 19,
+          "mc_se": 0.01182661
+        }
+      }
+    },
+    "complete": {
+      "people": 32,
+      "nights": 51,
+      "scores": {
+        "energy_minutes": {
+          "matched": 37.13735584,
+          "random": 37.63676687,
+          "mixture": 37.37364732,
+          "random_minus_mixture": 0.26311955,
+          "matched_minus_mixture": -0.23629148,
+          "interval": [
+            -0.57398,
+            0.1093703
+          ],
+          "wins": 18,
+          "mc_se": 0.00590352
+        },
+        "switch_crps": {
+          "matched": 21.19758129,
+          "random": 21.32675168,
+          "mixture": 21.13704565,
+          "random_minus_mixture": 0.18970603,
+          "matched_minus_mixture": 0.06053564,
+          "interval": [
+            -0.5072375,
+            0.62329206
+          ],
+          "wins": 17,
+          "mc_se": 0.01381801
+        }
+      }
+    },
+    "in_range": {
+      "people": 35,
+      "nights": 69,
+      "scores": {
+        "energy_minutes": {
+          "matched": 36.84221243,
+          "random": 37.36459309,
+          "mixture": 37.14134592,
+          "random_minus_mixture": 0.22324717,
+          "matched_minus_mixture": -0.29913349,
+          "interval": [
+            -0.55662608,
+            -0.03387122
+          ],
+          "wins": 20,
+          "mc_se": 0.00389495
+        },
+        "switch_crps": {
+          "matched": 18.59879935,
+          "random": 19.15297453,
+          "mixture": 18.97691905,
+          "random_minus_mixture": 0.17605547,
+          "matched_minus_mixture": -0.3781197,
+          "interval": [
+            -0.88601969,
+            0.11898914
+          ],
+          "wins": 22,
+          "mc_se": 0.01120042
+        }
+      }
+    }
+  },
+  "hospital": {
+    "all": {
+      "people": 22,
+      "nights": 22,
+      "scores": {
+        "energy_minutes": {
+          "matched": 37.94983216,
+          "random": 38.33883389,
+          "mixture": 38.19448722,
+          "random_minus_mixture": 0.14434667,
+          "matched_minus_mixture": -0.24465507,
+          "interval": [
+            -0.48912328,
+            0.03304468
+          ],
+          "wins": 18,
+          "mc_se": 0.00573793
+        },
+        "switch_crps": {
+          "matched": 17.20081399,
+          "random": 18.31767248,
+          "mixture": 18.18559155,
+          "random_minus_mixture": 0.13208093,
+          "matched_minus_mixture": -0.98477756,
+          "interval": [
+            -1.57438732,
+            -0.30778138
+          ],
+          "wins": 15,
+          "mc_se": 0.00991181
+        }
+      }
+    },
+    "complete": {
+      "people": 12,
+      "nights": 12,
+      "scores": {
+        "energy_minutes": {
+          "matched": 38.15547719,
+          "random": 38.40314713,
+          "mixture": 38.30990583,
+          "random_minus_mixture": 0.0932413,
+          "matched_minus_mixture": -0.15442864,
+          "interval": [
+            -0.45592567,
+            0.18446221
+          ],
+          "wins": 6,
+          "mc_se": 0.00688541
+        },
+        "switch_crps": {
+          "matched": 22.96641541,
+          "random": 23.75808546,
+          "mixture": 23.674789,
+          "random_minus_mixture": 0.08329646,
+          "matched_minus_mixture": -0.7083736,
+          "interval": [
+            -1.3034024,
+            -0.00156097
+          ],
+          "wins": 8,
+          "mc_se": 0.00934141
+        }
+      }
+    },
+    "in_range": {
+      "people": 15,
+      "nights": 15,
+      "scores": {
+        "energy_minutes": {
+          "matched": 37.62722575,
+          "random": 37.8553242,
+          "mixture": 37.74798492,
+          "random_minus_mixture": 0.10733928,
+          "matched_minus_mixture": -0.12075918,
+          "interval": [
+            -0.42007638,
+            0.18839548
+          ],
+          "wins": 8,
+          "mc_se": 0.00459961
+        },
+        "switch_crps": {
+          "matched": 21.12894694,
+          "random": 22.15649902,
+          "mixture": 22.06835261,
+          "random_minus_mixture": 0.08814641,
+          "matched_minus_mixture": -0.93940567,
+          "interval": [
+            -1.58426184,
+            -0.17437443
+          ],
+          "wins": 10,
+          "mc_se": 0.01042388
+        }
+      }
+    }
+  }
+}
