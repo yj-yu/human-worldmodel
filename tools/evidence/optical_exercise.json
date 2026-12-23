@@ -1,0 +1,673 @@
+{
+  "manifest_sha256": "3d187a65462656a830072f536363f44c7e48c05fc251fbf3025c23c3f11e732e",
+  "beats": 11388,
+  "ignored_notes": 1,
+  "shifts": {
+    "0": {
+      "selection": {
+        "windows": 3332,
+        "out_of_bounds": 0,
+        "missing_sensor": 12,
+        "constant_optical": 0,
+        "missing_reference": 0,
+        "used": 3320
+      },
+      "people": 8,
+      "records": 19,
+      "windows": 3320,
+      "methods": {
+        "optical": {
+          "mae": 47.7242411414,
+          "bias": -0.7091349658,
+          "above_10": 0.7227665693,
+          "changed": 0.0,
+          "changed_n": 0
+        },
+        "discount": {
+          "mae": 52.1554170666,
+          "bias": 25.7460664353,
+          "above_10": 0.7211012996,
+          "changed": 0.8625716171,
+          "changed_n": 2788
+        },
+        "learned": {
+          "mae": 49.4988464886,
+          "bias": 2.1291945579,
+          "above_10": 0.7369931927,
+          "changed": 0.2074801194,
+          "changed_n": 667
+        },
+        "constant": {
+          "mae": 23.8767934613,
+          "bias": -4.853932599,
+          "above_10": 0.6984677307,
+          "changed": 1.0,
+          "changed_n": 3320
+        }
+      },
+      "seed": 84271,
+      "draws": 10000,
+      "contrasts": {
+        "learned_minus_optical": {
+          "difference": 1.7746053472,
+          "interval": [
+            -4.4960609499,
+            10.7556755253
+          ],
+          "improved": 5,
+          "tied": 0,
+          "min": -8.3199023367,
+          "max": 31.0054435918
+        },
+        "learned_minus_discount": {
+          "difference": -2.6565705779,
+          "interval": [
+            -13.8785808819,
+            7.9279725304
+          ],
+          "improved": 5,
+          "tied": 0,
+          "min": -34.7147802807,
+          "max": 23.0500178971
+        },
+        "discount_minus_optical": {
+          "difference": 4.4311759252,
+          "interval": [
+            -10.0129828102,
+            24.1325389692
+          ],
+          "improved": 4,
+          "tied": 0,
+          "min": -25.3645526502,
+          "max": 65.7202238726
+        }
+      },
+      "activities": {
+        "high_resistance_bike": {
+          "people": 3,
+          "records": 3,
+          "windows": 631,
+          "methods": {
+            "optical": {
+              "mae": 47.7986431374,
+              "bias": -44.8339684242,
+              "above_10": 0.7226328445,
+              "changed": 0.0,
+              "changed_n": 0
+            },
+            "discount": {
+              "mae": 18.8229453509,
+              "bias": -12.7237321431,
+              "above_10": 0.2859602596,
+              "changed": 0.7625738998,
+              "changed_n": 460
+            },
+            "learned": {
+              "mae": 44.6772417369,
+              "bias": -42.2139907423,
+              "above_10": 0.6467076922,
+              "changed": 0.1158337927,
+              "changed_n": 89
+            },
+            "constant": {
+              "mae": 16.5171248354,
+              "bias": -12.3115164005,
+              "above_10": 0.7732343046,
+              "changed": 1.0,
+              "changed_n": 631
+            }
+          }
+        },
+        "low_resistance_bike": {
+          "people": 5,
+          "records": 5,
+          "windows": 868,
+          "methods": {
+            "optical": {
+              "mae": 33.2340867484,
+              "bias": -23.5551957407,
+              "above_10": 0.6796987268,
+              "changed": 0.0,
+              "changed_n": 0
+            },
+            "discount": {
+              "mae": 22.1059828543,
+              "bias": -2.9940039737,
+              "above_10": 0.4574662481,
+              "changed": 0.8081503386,
+              "changed_n": 686
+            },
+            "learned": {
+              "mae": 31.6337207687,
+              "bias": -21.4517549669,
+              "above_10": 0.6223672154,
+              "changed": 0.1751001288,
+              "changed_n": 166
+            },
+            "constant": {
+              "mae": 13.7213270859,
+              "bias": -3.24219757,
+              "above_10": 0.5803478399,
+              "changed": 1.0,
+              "changed_n": 868
+            }
+          }
+        },
+        "run": {
+          "people": 5,
+          "records": 5,
+          "windows": 729,
+          "methods": {
+            "optical": {
+              "mae": 50.8072885445,
+              "bias": 3.6250819079,
+              "above_10": 0.8946114784,
+              "changed": 0.0,
+              "changed_n": 0
+            },
+            "discount": {
+              "mae": 60.6159940615,
+              "bias": 28.8746336948,
+              "above_10": 0.8919122353,
+              "changed": 0.8548199674,
+              "changed_n": 625
+            },
+            "learned": {
+              "mae": 52.2977209267,
+              "bias": 4.0474331583,
+              "above_10": 0.8881647983,
+              "changed": 0.1549510396,
+              "changed_n": 114
+            },
+            "constant": {
+              "mae": 26.5710989121,
+              "bias": -14.3904517494,
+              "above_10": 0.7092108844,
+              "changed": 1.0,
+              "changed_n": 729
+            }
+          }
+        },
+        "walk": {
+          "people": 6,
+          "records": 6,
+          "windows": 1092,
+          "methods": {
+            "optical": {
+              "mae": 53.4954327233,
+              "bias": 41.5301641499,
+              "above_10": 0.7312490764,
+              "changed": 0.0,
+              "changed_n": 0
+            },
+            "discount": {
+              "mae": 70.289672176,
+              "bias": 64.0292013423,
+              "above_10": 0.8779797679,
+              "changed": 0.9267898159,
+              "changed_n": 1017
+            },
+            "learned": {
+              "mae": 53.1481008134,
+              "bias": 39.7191884045,
+              "above_10": 0.7518737201,
+              "changed": 0.2630874977,
+              "changed_n": 298
+            },
+            "constant": {
+              "mae": 21.0038500316,
+              "bias": 21.0026559239,
+              "above_10": 0.6762831048,
+              "changed": 1.0,
+              "changed_n": 1092
+            }
+          }
+        }
+      }
+    },
+    "-1": {
+      "selection": {
+        "windows": 3332,
+        "out_of_bounds": 19,
+        "missing_sensor": 12,
+        "constant_optical": 0,
+        "missing_reference": 0,
+        "used": 3301
+      },
+      "people": 8,
+      "records": 19,
+      "windows": 3301,
+      "methods": {
+        "optical": {
+          "mae": 47.7052557074,
+          "bias": -0.6568021476,
+          "above_10": 0.7183590457,
+          "changed": 0.0,
+          "changed_n": 0
+        },
+        "discount": {
+          "mae": 52.0450822052,
+          "bias": 25.7741328216,
+          "above_10": 0.7194881596,
+          "changed": 0.8621419156,
+          "changed_n": 2771
+        },
+        "learned": {
+          "mae": 49.7174710608,
+          "bias": 2.4933940844,
+          "above_10": 0.7355175675,
+          "changed": 0.2106154143,
+          "changed_n": 667
+        },
+        "constant": {
+          "mae": 23.9004340294,
+          "bias": -4.9801174078,
+          "above_10": 0.6987538023,
+          "changed": 1.0,
+          "changed_n": 3301
+        }
+      },
+      "seed": 84271,
+      "draws": 10000,
+      "contrasts": {
+        "learned_minus_optical": {
+          "difference": 2.0122153533,
+          "interval": [
+            -4.5250098925,
+            11.5061742405
+          ],
+          "improved": 5,
+          "tied": 0,
+          "min": -8.2966461599,
+          "max": 32.936660414
+        },
+        "learned_minus_discount": {
+          "difference": -2.3276111445,
+          "interval": [
+            -13.2305620874,
+            7.990878883
+          ],
+          "improved": 5,
+          "tied": 0,
+          "min": -32.6719637838,
+          "max": 23.1365314083
+        },
+        "discount_minus_optical": {
+          "difference": 4.3398264978,
+          "interval": [
+            -10.1254401877,
+            24.0403059659
+          ],
+          "improved": 4,
+          "tied": 0,
+          "min": -25.5336311562,
+          "max": 65.6086241978
+        }
+      },
+      "activities": {
+        "high_resistance_bike": {
+          "people": 3,
+          "records": 3,
+          "windows": 628,
+          "methods": {
+            "optical": {
+              "mae": 47.7067096585,
+              "bias": -44.7178534316,
+              "above_10": 0.7200874956,
+              "changed": 0.0,
+              "changed_n": 0
+            },
+            "discount": {
+              "mae": 18.6140094516,
+              "bias": -12.4350626779,
+              "above_10": 0.2858735164,
+              "changed": 0.763143079,
+              "changed_n": 458
+            },
+            "learned": {
+              "mae": 44.5521402043,
+              "bias": -42.0655001892,
+              "above_10": 0.64501369,
+              "changed": 0.116317722,
+              "changed_n": 89
+            },
+            "constant": {
+              "mae": 16.5332012357,
+              "bias": -12.3541422108,
+              "above_10": 0.7691589849,
+              "changed": 1.0,
+              "changed_n": 628
+            }
+          }
+        },
+        "low_resistance_bike": {
+          "people": 5,
+          "records": 5,
+          "windows": 863,
+          "methods": {
+            "optical": {
+              "mae": 33.2062652031,
+              "bias": -23.4574526118,
+              "above_10": 0.6770263791,
+              "changed": 0.0,
+              "changed_n": 0
+            },
+            "discount": {
+              "mae": 21.8831741986,
+              "bias": -3.0111942003,
+              "above_10": 0.4539445782,
+              "changed": 0.8070082753,
+              "changed_n": 681
+            },
+            "learned": {
+              "mae": 31.5111024276,
+              "bias": -21.2725958302,
+              "above_10": 0.6168159666,
+              "changed": 0.1766432305,
+              "changed_n": 166
+            },
+            "constant": {
+              "mae": 13.7432830933,
+              "bias": -3.343155311,
+              "above_10": 0.5724181232,
+              "changed": 1.0,
+              "changed_n": 863
+            }
+          }
+        },
+        "run": {
+          "people": 5,
+          "records": 5,
+          "windows": 724,
+          "methods": {
+            "optical": {
+              "mae": 50.8560503594,
+              "bias": 3.5947672075,
+              "above_10": 0.8871638173,
+              "changed": 0.0,
+              "changed_n": 0
+            },
+            "discount": {
+              "mae": 60.5269176089,
+              "bias": 28.8657875114,
+              "above_10": 0.8897392954,
+              "changed": 0.855140855,
+              "changed_n": 621
+            },
+            "learned": {
+              "mae": 52.4361871465,
+              "bias": 4.1645104421,
+              "above_10": 0.879257095,
+              "changed": 0.1532719506,
+              "changed_n": 112
+            },
+            "constant": {
+              "mae": 26.6717543267,
+              "bias": -14.5993850518,
+              "above_10": 0.7113218242,
+              "changed": 1.0,
+              "changed_n": 724
+            }
+          }
+        },
+        "walk": {
+          "people": 6,
+          "records": 6,
+          "windows": 1086,
+          "methods": {
+            "optical": {
+              "mae": 53.4542858719,
+              "bias": 41.5525372439,
+              "above_10": 0.7241904064,
+              "changed": 0.0,
+              "changed_n": 0
+            },
+            "discount": {
+              "mae": 70.3186776362,
+              "bias": 64.054689613,
+              "above_10": 0.8791004458,
+              "changed": 0.9263299983,
+              "changed_n": 1011
+            },
+            "learned": {
+              "mae": 53.4029753269,
+              "bias": 40.10450428,
+              "above_10": 0.7514704709,
+              "changed": 0.2680387304,
+              "changed_n": 300
+            },
+            "constant": {
+              "mae": 20.9397659946,
+              "bias": 20.9372238347,
+              "above_10": 0.6770474611,
+              "changed": 1.0,
+              "changed_n": 1086
+            }
+          }
+        }
+      }
+    },
+    "1": {
+      "selection": {
+        "windows": 3332,
+        "out_of_bounds": 11,
+        "missing_sensor": 1,
+        "constant_optical": 0,
+        "missing_reference": 0,
+        "used": 3320
+      },
+      "people": 8,
+      "records": 19,
+      "windows": 3320,
+      "methods": {
+        "optical": {
+          "mae": 47.741704384,
+          "bias": -0.7843429133,
+          "above_10": 0.7203261298,
+          "changed": 0.0,
+          "changed_n": 0
+        },
+        "discount": {
+          "mae": 52.1701462905,
+          "bias": 25.6708584879,
+          "above_10": 0.7220679045,
+          "changed": 0.8625716171,
+          "changed_n": 2788
+        },
+        "learned": {
+          "mae": 49.7376922312,
+          "bias": 2.3163614833,
+          "above_10": 0.7359268451,
+          "changed": 0.2101989915,
+          "changed_n": 670
+        },
+        "constant": {
+          "mae": 23.8873055622,
+          "bias": -4.9501050979,
+          "above_10": 0.6991641136,
+          "changed": 1.0,
+          "changed_n": 3320
+        }
+      },
+      "seed": 84271,
+      "draws": 10000,
+      "contrasts": {
+        "learned_minus_optical": {
+          "difference": 1.9959878472,
+          "interval": [
+            -4.4919507754,
+            11.4355079086
+          ],
+          "improved": 5,
+          "tied": 0,
+          "min": -8.3367182622,
+          "max": 32.7753816065
+        },
+        "learned_minus_discount": {
+          "difference": -2.4324540593,
+          "interval": [
+            -13.3523288418,
+            7.9195461994
+          ],
+          "improved": 5,
+          "tied": 0,
+          "min": -33.1162903732,
+          "max": 22.8404854432
+        },
+        "discount_minus_optical": {
+          "difference": 4.4284419065,
+          "interval": [
+            -10.0317055055,
+            24.1615250889
+          ],
+          "improved": 4,
+          "tied": 0,
+          "min": -25.290223985,
+          "max": 65.8916719797
+        }
+      },
+      "activities": {
+        "high_resistance_bike": {
+          "people": 3,
+          "records": 3,
+          "windows": 631,
+          "methods": {
+            "optical": {
+              "mae": 47.8959376562,
+              "bias": -44.8780420393,
+              "above_10": 0.7237783199,
+              "changed": 0.0,
+              "changed_n": 0
+            },
+            "discount": {
+              "mae": 18.9606481308,
+              "bias": -12.7678057581,
+              "above_10": 0.2890422642,
+              "changed": 0.7625738998,
+              "changed_n": 460
+            },
+            "learned": {
+              "mae": 44.8375258606,
+              "bias": -42.3050288476,
+              "above_10": 0.648998643,
+              "changed": 0.1146883173,
+              "changed_n": 88
+            },
+            "constant": {
+              "mae": 16.5674642555,
+              "bias": -12.3966064273,
+              "above_10": 0.7700923716,
+              "changed": 1.0,
+              "changed_n": 631
+            }
+          }
+        },
+        "low_resistance_bike": {
+          "people": 5,
+          "records": 5,
+          "windows": 868,
+          "methods": {
+            "optical": {
+              "mae": 33.323495544,
+              "bias": -23.6437473569,
+              "above_10": 0.6798427004,
+              "changed": 0.0,
+              "changed_n": 0
+            },
+            "discount": {
+              "mae": 22.1864421934,
+              "bias": -3.0825555899,
+              "above_10": 0.4604794114,
+              "changed": 0.8081503386,
+              "changed_n": 686
+            },
+            "learned": {
+              "mae": 31.6914891463,
+              "bias": -21.4389917304,
+              "above_10": 0.6213135843,
+              "changed": 0.1762977336,
+              "changed_n": 167
+            },
+            "constant": {
+              "mae": 13.7449807304,
+              "bias": -3.3516798944,
+              "above_10": 0.5738858359,
+              "changed": 1.0,
+              "changed_n": 868
+            }
+          }
+        },
+        "run": {
+          "people": 5,
+          "records": 5,
+          "windows": 729,
+          "methods": {
+            "optical": {
+              "mae": 50.8789655951,
+              "bias": 3.5475481551,
+              "above_10": 0.8864890294,
+              "changed": 0.0,
+              "changed_n": 0
+            },
+            "discount": {
+              "mae": 60.600631769,
+              "bias": 28.797099942,
+              "above_10": 0.8918442081,
+              "changed": 0.8548199674,
+              "changed_n": 625
+            },
+            "learned": {
+              "mae": 52.3847867833,
+              "bias": 3.9698994054,
+              "above_10": 0.8799193255,
+              "changed": 0.1549510396,
+              "changed_n": 114
+            },
+            "constant": {
+              "mae": 26.6346314339,
+              "bias": -14.5405084485,
+              "above_10": 0.7119319728,
+              "changed": 1.0,
+              "changed_n": 729
+            }
+          }
+        },
+        "walk": {
+          "people": 6,
+          "records": 6,
+          "windows": 1092,
+          "methods": {
+            "optical": {
+              "mae": 53.4263270356,
+              "bias": 41.5035695272,
+              "above_10": 0.7286752254,
+              "changed": 0.0,
+              "changed_n": 0
+            },
+            "discount": {
+              "mae": 70.2766845713,
+              "bias": 64.0026067196,
+              "above_10": 0.8780121417,
+              "changed": 0.9267898159,
+              "changed_n": 1017
+            },
+            "learned": {
+              "mae": 53.3473262465,
+              "bias": 40.0647942727,
+              "above_10": 0.7544946811,
+              "changed": 0.267248412,
+              "changed_n": 301
+            },
+            "constant": {
+              "mae": 20.9506325675,
+              "bias": 20.9481085659,
+              "above_10": 0.6768852472,
+              "changed": 1.0,
+              "changed_n": 1092
+            }
+          }
+        }
+      }
+    }
+  }
+}

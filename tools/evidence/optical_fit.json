@@ -1,0 +1,52 @@
+{
+  "development": "10.13026/c2pq1x",
+  "rate": 32,
+  "seconds": 8,
+  "bpm_range": [
+    40,
+    210
+  ],
+  "distance_gt": 5,
+  "penalty": 0.1,
+  "features": [
+    "optical_at_discount",
+    "motion_at_optical",
+    "motion_at_discount",
+    "signed_separation",
+    "separation",
+    "optical_concentration",
+    "motion_concentration"
+  ],
+  "fit_windows": 1872,
+  "selector": {
+    "mean": [
+      0.4773042444,
+      0.8563772494,
+      0.0830659944,
+      0.2443465037,
+      0.341640037,
+      0.3568044826,
+      0.4172350899
+    ],
+    "scale": [
+      0.2205491265,
+      0.2408656293,
+      0.0928310944,
+      0.3261118585,
+      0.2221176339,
+      0.1153896972,
+      0.1345710017
+    ],
+    "intercept": -4.1235354048,
+    "coefficient": [
+      -14.7838881727,
+      0.6413172356,
+      2.3414285701,
+      -22.6856057817,
+      5.3667182615,
+      -9.1239662626,
+      14.2515554776
+    ],
+    "median": 104.0180586907
+  }
+}
