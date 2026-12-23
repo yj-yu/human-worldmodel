@@ -114,7 +114,15 @@ globalThis.checkMotionRenderer = async () => {
       motion: { lid: 1, look: [0, 0], volume: 0.3 },
     };
   };
+  const eyes = (pupilMM) => ({
+    follow: true,
+    portrait: { eye: true, pupilMM, azimuth: 0, tilt: 0, zoom: 2.2 },
+  });
   const cases = [
+    ['brightEye', eyes(2.3)],
+    ['dimEye', eyes(5.2)],
+    ['stillBrightEye', eyes(2.3)],
+    ['stillDimEye', eyes(5.2)],
     ['firm', stance('CR')],
     ['foam', stance('CF')],
     ['faster', stance('CF', 10)],
@@ -158,6 +166,7 @@ globalThis.checkMotionRenderer = async () => {
   let expected = 0,
     contacts = 0,
     firm,
+    bright,
     regular,
     saved;
   for (const [name, cfg] of cases) {
@@ -175,6 +184,18 @@ globalThis.checkMotionRenderer = async () => {
       reference.renderer.info().deferredFrames !== 0
     )
       throw Error('Wrong rendering path at ' + name);
+    if (name === 'brightEye' || name === 'stillBrightEye')
+      bright = { pixels: b, uploads: fast.renderer.info().uploads };
+    if (name === 'dimEye' || name === 'stillDimEye') {
+      // Diameter is a fragment uniform. A comparison must redraw the aperture,
+      // and must leave the room, lid positions and uploaded mesh unchanged.
+      let altered = 0;
+      for (let i = 0; i < b.length; i += 4) {
+        if (Math.abs(b[i] - bright.pixels[i]) > 4) altered++;
+      }
+      if (altered < 8 || altered > b.length / 20 || bright.uploads !== fast.renderer.info().uploads)
+        throw Error('Changing pupil size failed to isolate the aperture in ' + name + ' (' + altered + ')');
+    }
     if (name === 'firm') firm = b;
     // Same person, eyes, time, viewpoint and dimensions. Changing only
     // the support must invalidate both the frame and the posed geometry.

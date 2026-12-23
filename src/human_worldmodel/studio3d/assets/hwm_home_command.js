@@ -266,6 +266,8 @@
   async function read(raw, record, analyze) {
     const s = raw.normalize('NFKC').trim();
     if (s.length > P.MAX_LENGTH) fail('long');
+    const pupil = S.HomePupil?.request(s);
+    if (pupil) return { pupil };
     if (
       /^(?:집\s*설정|환경\s*설정|환경|집안\s*환경|(?:실내\s*)?(?:날씨|조명)\s*설정|home settings|settings|environment)[.!?]*$/iu.test(
         s,

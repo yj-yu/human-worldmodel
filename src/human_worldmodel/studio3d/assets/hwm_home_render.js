@@ -806,6 +806,7 @@
       const waterScale = scene.portrait?.waterMap ? S.HomeGarment.fabrics[fabric].cap / 250 : 0;
       const sunlight = S.HomeSun.position(scene.sunMinute ?? minute, scene.sun);
       const day = S.HomeSun.daylight(sunlight.ray, lights, scene.sky ?? 'clear');
+      const pupil = S.HomePupil.reading(scene, light.grid, volume, day);
       const ray = building ? sunlight.ray : reference;
       const sunKey = sunlight.ray.join('|');
       const sky = Math.max(0, S.HomeMap.skies.indexOf(scene.sky));
@@ -860,6 +861,7 @@
         waterScale,
         scene.portrait?.shirt,
         scene.portrait?.panel,
+        pupil,
         sky,
         scene.opening,
         scene.reach?.level,
@@ -1109,6 +1111,7 @@
         gl.uniform1i(u.uRoom, 6);
         gl.uniform1i(u.uReflection, plane > 0 ? 3 : 0);
         gl.uniform1f(u.uMirror, plane);
+        gl.uniform1f(u.uPupil, pupil);
         if (bank) gl.uniform3f(u.uWindow, +(bank.axis === 0), +(bank.axis === 2), -bank.at);
         else gl.uniform3f(u.uWindow, 0, 0, 0);
         gl.uniform1f(u.uReady, ready ? 1 : 0);

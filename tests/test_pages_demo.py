@@ -10636,6 +10636,77 @@ def test_home_organs_track_food_and_keep_a_future_void_out_of_replay(staged_page
     assert file == checkpoint()
 
 
+def test_home_pupil_comparison_preserves_the_day_and_defaults_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on(
+        "request",
+        lambda r: requests.append(r.url) if r.url.startswith("http") else None,
+    )
+
+    def state():
+        return page.locator("#hm-root").evaluate("""({dataset:d})=>
+            [d.minute,d.shown,d.actions,d.x,d.z,d.mode]""")
+
+    def prompt(text):
+        page.fill("#hm-input", text)
+        page.press("#hm-input", "Enter")
+
+    before = state()
+    page.keyboard.press("i")
+    page.wait_for_selector('#hm-root[data-eye=true] #hm-eye[data-selected="A"]')
+    ambient = page.inner_text("#hm-eye-A-level")
+    assert page.is_hidden("#hm-eye-zoom")
+    assert page.is_hidden("#hm-flow")
+    page.keyboard.press("Escape")
+    prompt("35세 동공 800럭스에서 80럭스")
+    page.wait_for_selector('#hm-eye[data-selected="B"]')
+    assert page.inner_text("#hm-eye-A-mm") == "2.37"
+    assert page.inner_text("#hm-eye-B-mm") == "2.85"
+    assert page.inner_text("#hm-eye-B-area") == "6.38 mm²"
+    assert "+44%" in page.inner_text("#hm-eye-delta")
+    page.click("#hm-eye-A")
+    page.fill("#hm-eye-lux", "80")
+    assert page.inner_text("#hm-eye-A-mm") == "2.85"
+    page.fill("#hm-eye-lux", "10001")
+    page.press("#hm-eye-lux", "Enter")
+    assert page.input_value("#hm-eye-lux") == "80"
+    page.press("#hm-eye-age", "End")
+    assert page.input_value("#hm-eye-age") == "80"
+    page.press("#hm-eye-slider", "Home")
+    assert page.inner_text("#hm-eye-A-level") == "1 lx"
+    page.click('[data-hm="eye-home"]')
+    assert page.inner_text("#hm-eye-A-level") == ambient
+    assert page.input_value("#hm-eye-age") == "35"
+    for w, h in [(320, 568), (568, 320), (390, 844), (1024, 700)]:
+        page.set_viewport_size({"width": w, "height": h})
+        assert page.locator("#hm-eye").evaluate("""e=>[e,...e.querySelectorAll('*')].every(v=>{
+          const r=v.getBoundingClientRect();
+          return !r.width || (r.left>=0 && r.right<=innerWidth+1 && r.top>=0 &&
+           r.bottom<=innerHeight+1 && v.scrollWidth<=v.clientWidth+2);
+        })""")
+    page.keyboard.press("q")
+    page.wait_for_selector("#hm-stance")
+    assert page.is_hidden("#hm-eye")
+    page.keyboard.press("i")
+    assert page.is_visible("#hm-eye") and page.is_hidden("#hm-stance")
+    page.click('[data-hm="eye-close"]')
+    prompt("pupils from 800 to 80 lux")
+    page.wait_for_selector('#hm-eye[data-selected="B"]')
+    assert "+44%" in page.inner_text("#hm-eye-delta")
+    page.keyboard.press("Escape")
+    assert state() == before
+    assert not errors and not requests
+
+
 def test_home_standing_scrub_and_export_share_one_clock_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

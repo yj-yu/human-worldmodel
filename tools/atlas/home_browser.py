@@ -8,6 +8,7 @@ MODULES = [
     "map",
     "day",
     "sun",
+    "pupil",
     "mesh",
     "room",
     "contact",

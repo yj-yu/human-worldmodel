@@ -270,6 +270,10 @@
           'Put settings first. Try “8 pm, 25°C, lights on, drink coffee”.',
         ),
         roomDuplicate: t('같은 설정은 한 번만 입력해 주세요.', 'Use each setting only once.'),
+        eyeRange: t(
+          '동공 비교에는 1~10,000 lx의 정수와 20~80세를 쓸 수 있습니다. “35세 동공 800럭스에서 80럭스”처럼 입력하세요.',
+          'Try “pupils from 800 to 80 lux”. Use 1–10,000 whole lux and ages 20–80.',
+        ),
         stanceSpeed: t(
           '평소 머리 속도는 4~11 mm/s 사이에서 0.1 단위로 입력해 주세요.',
           'Enter baseline head speed from 4 to 11 mm/s in steps of 0.1.',
@@ -1502,6 +1506,11 @@
         status('');
         busy = false;
         refresh();
+        if (result.pupil) {
+          $('input').value = '';
+          scene.showPupil('', result.pupil);
+          return;
+        }
         if (result.stance) {
           $('input').value = '';
           scene.showStance('', result.task, result.baseline);
@@ -1709,6 +1718,7 @@
           if (k === 'bite-next' || k === 'bite-prev') return scene.bite(k === 'bite-next' ? 1 : -1);
           if (k === 'freeze') return scene.pause();
           if (k === 'inspect') return scene.inspect();
+          if (k === 'eye' || k.startsWith('eye-')) return scene.showPupil(k.slice(4));
           if (k === 'stance' || k.startsWith('stance-')) return scene.showStance(k.slice(7));
           if (k === 'shirt' || k.startsWith('shirt-')) {
             if (!sheet.hidden) close();

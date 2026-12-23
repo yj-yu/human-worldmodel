@@ -117,6 +117,7 @@
         !drag &&
         !touch.size &&
         !balance.active &&
+        !eye.active &&
         !section.active &&
         !shirt.active &&
         (portrait || (!plan && player.follow)) &&
@@ -231,7 +232,37 @@
     let portrait = null,
       chew = null;
     const balance = S.HomeBalance.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
+    const eye = S.HomePupil.create({ scope, t, signal, redraw, interactive });
     const anchored = () => !!portrait || section.active || balance.active;
+    function showPupil(command = '', options) {
+      if (command === 'close' || (!options && !command && eye.active)) {
+        hideSection();
+        return wake();
+      }
+      if (command === 'A' || command === 'B') return eye.choose(command);
+      if (command === 'zoom' && eye.active) {
+        Object.assign(portrait, { zoom: portrait.zoom >= 1.8 ? 1 : 2.2, azimuth: 0, tilt: 0 });
+        return redraw();
+      }
+      if (
+        preview ||
+        player.target ||
+        player.path.length ||
+        callbacks.busy() ||
+        blocked() ||
+        player.walking ||
+        onMove()
+      )
+        return;
+      hideSection();
+      if (!$('organs').hidden) callbacks.inside();
+      chair.reset();
+      clearHint();
+      portrait = { eye: true, azimuth: 0, tilt: 0, zoom: 1 };
+      eye.show({ ...player, ...callbacks.state() }, options);
+      renderer?.rig.reset();
+      wake();
+    }
     function showStance(command = '', task, baseline) {
       if (command === 'close' || (!command && balance.active)) {
         hideSection();
@@ -271,7 +302,7 @@
     }
     function showFace() {
       if (flat) return;
-      if (portrait && !portrait.shirt) return hideSection();
+      if (portrait && !portrait.shirt && !portrait.eye) return hideSection();
       hideSection();
       if (!$('organs').hidden) callbacks.inside();
       chair.reset();
@@ -318,6 +349,7 @@
       return { top, bottom, left };
     }
     function hideSection() {
+      eye.hide();
       if (balance.active) {
         balance.hide();
         renderer?.rig.reset();
@@ -438,7 +470,7 @@
       pad.firstElementChild.style.transform = '';
     }
     function cancel() {
-      if (balance.active) hideSection();
+      if (balance.active || eye.active) hideSection();
       if (chew.active()) chew.reset(true);
       walkHold = false;
       walkOrbit = null;
@@ -786,7 +818,10 @@
       }
       scene.motion = callbacks.breathe(body, scene.data, scene.at, time.elapsed, !onMove() && !idle);
       scene.resting = idle && !reduced;
-      if (balance.active) balance.place(scene, w, h);
+      if (eye.active) {
+        scene.motion = { ...scene.motion, lid: 0, look: [0, 0] };
+        scene.resting = false;
+      } else if (balance.active) balance.place(scene, w, h);
       else if (
         !preview &&
         !scene.walking &&
@@ -798,7 +833,11 @@
       ) {
         scene.sway = S.HomeSway.pose(walkingTime.elapsed);
       }
-      if (portrait && !scene.cabinet) {
+      if (eye.active && !flat && !scene.cabinet) {
+        scene.portrait = eye.place(portrait, w, h);
+        scene.plan = false;
+        scene.follow = true;
+      } else if (portrait && !eye.active && !scene.cabinet) {
         const frame = faceFrame(w, h);
         scene.portrait = {
           ...portrait,
@@ -1186,7 +1225,7 @@
       if (!blocked()) canvas.focus({ preventScroll: true });
     };
     function manual() {
-      if (balance.active) hideSection();
+      if (balance.active || eye.active) hideSection();
       if (callbacks.busy() || player.path.length) callbacks.interrupt();
     }
     function keydown(e) {
@@ -1231,6 +1270,12 @@
         callbacks.interrupt();
         return;
       }
+      if (!blocked() && e.code === 'KeyI' && (eye.active || !e.target.closest?.('input,textarea,select'))) {
+        e.preventDefault();
+        if (!e.repeat) showPupil();
+        return;
+      }
+      if (eye.active && (e.code === 'KeyP' || e.code === 'KeyE')) return;
       if (
         !blocked() &&
         e.code === 'KeyQ' &&
@@ -1560,6 +1605,7 @@
       pause,
       inspect,
       showFace,
+      showPupil,
       showStance,
       shirt,
       showShirt,
@@ -1577,7 +1623,7 @@
       toggle,
       restore,
       get idle() {
-        return !balance.active && !onMove() && !drag && !touch.size && !preview;
+        return !eye.active && !balance.active && !onMove() && !drag && !touch.size && !preview;
       },
       get flat() {
         return !!flat;

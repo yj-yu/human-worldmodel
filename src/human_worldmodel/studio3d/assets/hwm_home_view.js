@@ -144,6 +144,7 @@
  ${btn('view', t('평면도와 3D 시점 전환', 'Toggle overview'), map(), 'hm-glass hm-mini')}
  ${S.HomeShirt.markup(t, btn)}
  ${S.HomeBalance.markup(t, btn)}
+ ${S.HomePupil.markup(t, btn)}
  ${S.HomeInside.markup(t)}
  ${S.HomeSectionView.markup(t)}
  ${S.HomeChairLens.markup(t, btn)}

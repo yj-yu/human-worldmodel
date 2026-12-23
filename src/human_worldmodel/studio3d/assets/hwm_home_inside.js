@@ -95,8 +95,9 @@
     <div class="hm-organ-tabs" role="group" aria-label="${t('보고 싶은 부분', 'Organ systems')}">
     ${names.map((n, i) => btn('inside-' + i, t(...n))).join('')}</div>
     <div class="hm-posture">
-    ${btn('section', t('인물에 겹쳐 보기 (X)', 'Overlay on character (X)'), icon('focus', 15) + t('인물에 겹쳐 보기', 'Overlay on character'), '', 'id="hm-section-from" aria-controls="hm-section"')}
-    ${btn('stance', t('서 있는 자세 (Q)', 'Quiet standing (Q)'), icon('profile', 15) + t('자세', 'Sway'), '', 'id="hm-stance-from" aria-controls="hm-stance"')}</div>
+    ${btn('section', t('인물에 겹쳐 보기 (X)', 'Overlay on character (X)'), icon('focus', 15) + t('겹쳐 보기', 'Overlay'), '', 'id="hm-section-from" aria-controls="hm-section"')}
+    ${btn('stance', t('서 있는 자세 (Q)', 'Quiet standing (Q)'), icon('profile', 15) + t('자세', 'Sway'), '', 'id="hm-stance-from" aria-controls="hm-stance"')}
+    ${btn('eye', t('빛과 동공 (I)', 'Light and pupil (I)'), icon('show', 15) + t('동공', 'Pupils'), '', 'id="hm-eye-from" aria-controls="hm-eye"')}</div>
     ${S.HomeFluid.controls(t, btn)}
     ${S.HomeDigest.markup(t, btn)}
     <div class="hm-organ-grid">

@@ -5452,3 +5452,57 @@ def test_home_standing_soles_skinning_exports_and_frozen_predictions():
         pytest.skip("Node checks the browser solver")
     path = Path(__file__).with_name("home_sway.cjs")
     subprocess.run(["node", str(path)], check=True, timeout=30)
+
+
+def test_home_pupil_uniform_reference_and_room_samples_are_separate():
+    run(r"""
+    require('./hwm_home_pupil');
+    const P=HWMStudio.HomePupil;
+    for (const age of [20,28.58,35,67,80]) {
+      let earlier=Infinity;
+      for (const lux of [1,10,80,800,10000]) {
+        const {mm,area}=P.estimate(lux,age);
+        const z=Math.pow((lux/(Math.PI*.25))*Math.PI*30**2/846,.41);
+        const d=7.75-5.75*z/(z+2);
+        const ref=d+(age-28.58)*(.02132-.009562*d);
+        assert.ok(Math.abs(ref-mm)<1e-10);
+        assert.ok(Math.abs(area-Math.PI*ref*ref*.25)<1e-9);
+        assert.ok(mm<earlier);
+        earlier=mm;
+      }
+    }
+    assert.equal(P.ageOf({shown:{person:{age:18}}}),20);
+    assert.equal(P.ageOf({}),35);
+    for (const a of [[1,19],[0,35],[10001,42],[5,81],[NaN,21],[26,Infinity]])
+      assert.throws(()=>P.estimate(...a),/eyeRange/);
+    const grid={origin:[0,0,0],spacing:[1,1,1],size:[2,2,2]};
+    const volume=new Uint8Array(6*8*3);
+    for (let j=0;j<48;j++) volume.set([j,255,2*j],3*j);
+    for(let face=0; face<6; face++){
+      const n=[0,0,0];n[face>>1]=face%2?-1:1;
+      for (const [p,delta] of [[[.5,.5,.5],0], [[1.5,1.5,1.5],7], [[1,1,1],3.5],
+            [[32,7,45],7],[[-3,-4,-5],0],[[1.25,.5,1.5],4.75]]) {
+        const j=8*face+delta;
+        assert.deepEqual(P.sample(grid,volume,p,n),[j/255,j*8/255]);
+      }
+    }
+    const [a,b]=P.sample(grid,volume,[1,1,1],[.6,0,-.8]);
+    assert(Math.abs((a*255)-(3.5+40*.64))<1e-10);
+    assert(Math.abs(b-8*a)<1e-10);
+    const s={p:[0,0],heading:0};
+    assert(P.room(s,grid,volume,[1,0,0])>P.room({...s,sky:'rain'},grid,volume,[1,0,0]));
+    assert(P.room(s,grid,volume,[1,0,0])>P.room({...s,heading:Math.PI},grid,volume,[1,0,0]));
+    assert.equal(P.room(s,grid,volume,[0,1,0]),1);
+    assert.equal(P.reading({...s,portrait:{pupilMM:3}},grid,volume,[1,0,0]),3);
+    assert.equal(P.reading(s,grid,volume,[0,0,0]),P.estimate(1,35).mm);
+    assert.equal(P.request("drink water"),undefined);
+    assert.deepEqual(P.request("동공 보여줘").values,[]);
+    for (const example of ["35세 조도 800럭스에서 80럭스로 바뀌면 동공은?",
+        "pupils from 800 to 80 lux age 35", "35살 동공 800 lx → 80 lx"])
+      assert.deepEqual(P.request(example),{values:[800,80],age:35});
+    assert.equal(P.request("show pupils at 10,000 lux").values[0],10000);
+    for (const example of ["10세 동공","동공 -5럭스","81세 동공", "5 6 lx pupils",
+          "pupil 10,001 lx","pupils 4.5 lux", "age 32 40yo pupil", "동공 물 200mL 마시기",
+          "0럭스 동공 보기","pupils 10 lx 20 lx 30 lx", "동공 60000lx"])
+      assert.throws(()=>P.request(example),/eyeRange/,example);
+    """)

@@ -55722,3 +55722,335 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     padding-block: 3px;
   }
 }
+
+/* Two steady pupil estimates under the same field assumptions. */
+#hm-root #hm-eye-start {
+  position: absolute;
+  top: calc(var(--hm-pad) + 61px);
+  right: var(--hm-pad);
+  color: #ffe2b4;
+  padding-inline: 13px;
+}
+#hm-eye-start kbd {
+  font-size: 11px;
+  border: 1px solid #fff4;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+#hm-root:not([data-portrait='true']) #hm-eye-start,
+#hm-root:is([data-shirt='true'], [data-busy='true'], [data-target]:not([data-target='']))
+  :is(#hm-eye-start, #hm-eye-from),
+#hm-root:has(#hm-organs:not([hidden])) #hm-eye-start,
+#hm-root[data-eye='true']
+  :is(
+    .hm-readout,
+    .hm-mini,
+    .hm-bottom,
+    #hm-guide,
+    #hm-pad,
+    #hm-markers,
+    #hm-near,
+    #hm-feedback,
+    #hm-shirt-start,
+    #hm-flow,
+    #hm-hint
+  ) {
+  display: none;
+}
+#hm-root #hm-organs #hm-eye-from {
+  padding: 4px 9px;
+  margin: 2px 0 6px;
+  color: #ffdaac;
+  background: #ffc0771c;
+  white-space: nowrap;
+}
+#hm-root #hm-organs .hm-posture {
+  flex-wrap: wrap;
+}
+#hm-root #hm-organs #hm-section-from {
+  flex: 1.7;
+  min-width: 0;
+}
+#hm-root:has(#hm-sheet:not([hidden])) #hm-eye {
+  visibility: hidden;
+}
+#hm-root[data-eye='true'] #hm-surface {
+  cursor: grab;
+}
+#hm-root[data-eye='true'] #hm-surface:active {
+  cursor: grabbing;
+}
+#hm-root #hm-eye {
+  position: absolute;
+  width: min(675px, calc(100% - 2 * var(--hm-pad)));
+  bottom: var(--hm-pad);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 15px 13px;
+  background: linear-gradient(115deg, #14272ef5, #0b1922f2);
+  font-variant-numeric: tabular-nums;
+  color: #f3f7f6;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#hm-eye header,
+#hm-eye .hm-eye-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#hm-eye header strong {
+  font-size: 16px;
+  white-space: nowrap;
+}
+#hm-eye header #hm-eye-delta {
+  color: #a7f3db;
+  margin-right: auto;
+  font-size: 12px;
+}
+#hm-root #hm-eye header button {
+  padding: 4px 7px;
+  min-height: 32px;
+  color: #dce9e9;
+  white-space: nowrap;
+  font-size: 12px;
+}
+#hm-eye-compare {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 17px;
+  align-items: center;
+  margin: 7px 0 10px;
+}
+#hm-eye-cases {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#hm-root #hm-eye-cases button {
+  text-align: left;
+  gap: 10px;
+  padding: 9px 6px;
+  color: #dbe5e9;
+  background: #ffffff0b;
+  border-color: #ffffff29;
+}
+#hm-root #hm-eye-cases button[aria-pressed='true'] {
+  border-color: #fbce95;
+  background: #ffc06f1c;
+  color: #ffdaaf;
+}
+#hm-root #hm-eye-cases button:hover {
+  background: #e6f8ff27;
+}
+#hm-eye-cases small,
+#hm-eye-cases strong {
+  display: block;
+  white-space: nowrap;
+}
+#hm-eye-cases small {
+  font-size: 11px;
+  font-weight: 500;
+}
+#hm-eye-cases strong {
+  font-size: 16px;
+  font-weight: 650;
+  color: white;
+  margin: 1px 0;
+}
+#hm-eye-cases i {
+  width: clamp(40px, 6vw, 54px);
+  aspect-ratio: 1;
+  flex: none;
+  position: relative;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, transparent 35%, #553c2466 64%, #1b1510d4 90%, #1e1b1a 96%, #d1ba9491),
+    repeating-conic-gradient(#ddac71aa 0deg, #72361eaa 1.5deg, #dea46433 3.6deg, #3e2814bb 4deg), #9f6a32;
+  box-shadow: 0 0 0 1px #eccb9959;
+}
+#hm-eye-cases i::before,
+#hm-eye-cases i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  width: var(--eye-r);
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  background: #08090c;
+  box-shadow:
+    0 0 0 1px #442410,
+    0 0 6px 1px #f7ad682e;
+}
+#hm-eye-cases i::after {
+  width: 10%;
+  left: 38%;
+  top: 36%;
+  background: #fff9ebbf;
+  box-shadow: 3px 2px 4px #ffdda34a;
+}
+#hm-eye-controls > div {
+  display: grid;
+  grid-template-columns: 45px 1fr 76px;
+  gap: 6px;
+  align-items: center;
+}
+#hm-eye-controls label {
+  color: #d3dcdf;
+  font-size: 12px;
+}
+#hm-root #hm-eye-controls input[type='range'] {
+  display: block;
+  padding: 0;
+  height: 36px;
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  accent-color: #80e3cb;
+  cursor: pointer;
+}
+#hm-eye-controls .hm-eye-n,
+#hm-eye-controls output {
+  text-align: right;
+  white-space: nowrap;
+}
+#hm-root #hm-eye-lux {
+  appearance: textfield;
+  width: 57px;
+  height: 30px;
+  background: #f1f8ff0a;
+  border: 1px solid #c6deef45;
+  border-radius: 6px;
+  font: inherit;
+  text-align: right;
+  color: white;
+  padding: 4px 6px;
+}
+#hm-eye-lux::-webkit-inner-spin-button,
+#hm-eye-lux::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+#hm-root #hm-eye-lux:invalid {
+  border-color: #ffac89;
+}
+#hm-eye .hm-eye-note {
+  color: #b7c6cc;
+  font-size: 11px;
+  justify-content: space-between;
+}
+#hm-eye .hm-eye-note span:first-child {
+  color: #ffe1ae;
+}
+@media (max-width: 850px) {
+  #hm-root #hm-eye-start {
+    top: auto;
+    bottom: calc(var(--hm-pad) + 86px);
+  }
+}
+@media (max-width: 644px), (max-height: 520px) {
+  #hm-root #hm-eye {
+    padding: 7px 10px 10px;
+  }
+  #hm-eye-compare {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    margin: 4px 0;
+  }
+  #hm-eye header strong {
+    font-size: 14px;
+  }
+  #hm-eye header {
+    gap: 5px;
+  }
+  #hm-root #hm-eye header button {
+    font-size: 11px;
+    padding: 3px 5px;
+    gap: 3px;
+  }
+  #hm-eye header #hm-eye-delta {
+    font-size: 11px;
+  }
+  #hm-root #hm-eye-cases button {
+    gap: 8px;
+    padding: 6px 5px;
+  }
+  #hm-eye-cases strong {
+    font-size: 14px;
+    margin: 0;
+  }
+  #hm-eye .hm-eye-note {
+    font-size: 10px;
+    line-height: 1.25;
+  }
+  #hm-eye .hm-eye-note span:last-child {
+    text-align: right;
+  }
+  #hm-root #hm-eye-controls input[type='range'] {
+    height: 32px;
+  }
+  #hm-eye-cases i {
+    width: 44px;
+  }
+  #hm-eye-controls > div {
+    gap: 9px;
+  }
+  #hm-eye-start kbd {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (min-width: 540px) {
+  #hm-root #hm-eye {
+    left: auto;
+    transform: none;
+    bottom: var(--hm-pad);
+    right: var(--hm-pad);
+    width: min(338px, 50%);
+    max-height: calc(100% - 70px);
+    overflow: auto;
+  }
+}
+@media (max-width: 372px), (max-height: 520px) and (max-width: 635px) {
+  #hm-eye-cases i {
+    width: 35px;
+  }
+  #hm-root #hm-eye-cases button {
+    gap: 6px;
+  }
+  #hm-root #hm-eye header [data-hm='eye-home'] svg {
+    display: none;
+  }
+  #hm-eye-cases small {
+    font-size: 10px;
+  }
+  #hm-eye header strong {
+    font-size: 13px;
+  }
+  #hm-eye header #hm-eye-delta {
+    font-size: 10px;
+  }
+  #hm-root #hm-eye header button {
+    padding: 3px;
+  }
+}
+
+#hm-root[data-flat='true'] #hm-eye-zoom {
+  display: none;
+}
+#hm-root #hm-eye header #hm-eye-zoom[aria-pressed='true'] {
+  color: #ffdaaf;
+}
+@media (max-width: 372px), (max-height: 520px) and (max-width: 644px) {
+  #hm-root #hm-eye header {
+    gap: 3px;
+  }
+  #hm-root #hm-eye header button {
+    padding: 4px 2px;
+  }
+  #hm-root #hm-organs .hm-posture button {
+    font-size: 11px;
+    padding-inline: 4px;
+    gap: 4px;
+  }
+}

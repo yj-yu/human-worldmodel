@@ -214,13 +214,21 @@
     }
     const { core, torso, turn, bend, lean } = S.HomeActor.trunk(s, posed);
     const skull = core?.neck?.tip || [0, 0.684, -0.022];
-    const target = s.portrait.shirt ? [0, 0.317, 0] : M.add(skull, [0, -0.02, -0.052]);
+    const target = s.portrait.shirt
+      ? [0, 0.317, 0]
+      : M.add(
+          skull,
+          s.portrait.eye
+            ? [0.0313 * clamp((s.portrait.zoom - 1.08) / 0.72, 0, 1), -0.0015, -0.089]
+            : [0, -0.02, -0.052],
+        );
     const local = M.add(torso, M.apply(target, M.basis(turn, bend, -lean)));
     return { pivot: M.add([x, 0, z], M.apply(local, M.basis(-angle, 0, 0))), angle, bed: false };
   }
   function framing(s) {
     if (s.stance) return { bearing: 0.555, preferred: 0.134, span: 2.18, width: 1.086, radius: 2.82 };
     const id = s.action?.id;
+    if (s.portrait?.eye) return { bearing: 0, preferred: 0, span: 0.071, width: 0.121, radius: 0.493 };
     if (s.portrait?.shirt) {
       return {
         bearing: 0.168,
@@ -345,7 +353,7 @@
     const high = Math.max(h * 0.28, h - top - bottom),
       wide = Math.max(w * 0.37, w - left - right);
     const extent = (Math.max(span / high, width / wide) * h) / zoom;
-    const fov = clamp(2 * Math.atan(extent / (2 * best.distance)), 0.174, 1.883);
+    const fov = clamp(2 * Math.atan(extent / (2 * best.distance)), s.portrait?.eye ? 0.068 : 0.174, 1.883);
     const shift = [(right - left) / w, (top - bottom) / h];
     if (path) {
       const fit = S.HomeRouteCamera.aperture(

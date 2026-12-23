@@ -971,64 +971,59 @@
       }
     }
     // Roll the upper lid over the top of the globe and into the brow.
-    ribbon(m, k, 28, 7, 0xc5815e, (u, v) => {
+    ribbon(m, k, 36, 10, 0xc5815e, (u, v) => {
       const [x, y, d] = lid(u, 1);
       return [
         x,
         y + v * (3.36 + (5.45 + 3.92 * close + 2.98 * down * (1 - close)) * shape(u)),
-        d * (1 - v) + 0.26 + 1.55 * shape(u) * Math.sin(v * Math.PI),
+        d * (1 - v) ** 2 * (1 + 2 * v) +
+          0.24 * (1 - v) -
+          0.036 * v +
+          shape(u) * 2.46 * Math.sin(v * Math.PI) * (1 - v),
       ];
     });
     m.patches.at(-1).region = 4;
     if (!asleep) {
-      ribbon(m, k, 28, 5, 0xc88664, (u, v) => {
+      ribbon(m, k, 36, 7, 0xc88664, (u, v) => {
         const [x, y, d] = lid(u, 0);
-        return [x, y - (1 - v) * (2.8 + 2.45 * shape(u)), 0.18 + d * v + 0.54 * Math.sin(v * Math.PI)];
+        return [
+          x,
+          y - (1 - v) * (2.8 + 2.45 * shape(u)),
+          -0.033 * (1 - v) +
+            0.193 * v +
+            d * v * v * (3 - 2 * v) +
+            1.44 * v * Math.sin(v * Math.PI) * shape(u),
+        ];
       });
       m.patches.at(-1).region = 5;
       // The moist line just inside the lower eyelid.
-      ribbon(m, k, 24, 2, 0xd2947d, (u, v) => {
+      ribbon(m, k, 24, 2, 0xb6705b, (u, v) => {
         const [x, y, d] = lid(u, 0);
-        return [x, y + (v - 0.33) * (0.18 + 0.54 * shape(u)), d + 0.55];
+        return [x, y + (v - 0.33) * (0.08 + 0.31 * shape(u)), d + 0.42];
       });
       // Lacrimal caruncle, confined to the medial canthus.
-      ribbon(m, k, 8, 3, 0xc58172, (u, v) => {
-        const [x, y, d] = lid(0.014 + 0.081 * u, 0.15 + 0.64 * v);
-        return [x, y, d + 0.53];
+      ribbon(m, k, 11, 5, 0xb76d62, (u, v) => {
+        const a = Math.sqrt(Math.max(0.001, 1 - (2 * u - 1) ** 2));
+        const [x, y, d] = lid(0.011 + 0.092 * u, 0.454 + (v - 0.5) * a * 0.698);
+        return [x, y, d + 0.128 + 0.376 * a * Math.sin(v * Math.PI)];
       });
     }
-    ribbon(m, k, 30, 3, 0x4e3026, (u, v) => {
+    ribbon(m, k, 36, 3, 0x63382b, (u, v) => {
       const [x, y, d] = lid(u, 1);
-      return [x, y + (v - 0.32) * (0.23 + (0.58 + 1.1 * u) * shape(u)), d + 1.18];
+      return [x, y + (v - 0.32) * (0.16 + (0.41 + 0.86 * u) * shape(u)), d + 1.18];
     });
     // Irregular outer hairs taper into the lash line.
-    for (let i = 0; i < 12; i++) {
-      const a = 0.31 + 0.053 * i;
+    for (let i = 0; i < 37; i++) {
+      const a = 0.18 + 0.02152 * i + 0.009 * Math.sin(i * 4.38 + k);
       ribbon(m, k, 2, 3, 0x563228, (u, v) => {
         const [x, y, d] = lid(a, 1);
         return [
-          x + v * (0.61 + 1.13 * a) + (0.43 - 0.39 * v) * (u - 0.5),
-          y + 0.39 + (0.81 + 0.58 * Math.sin(i * 2.39)) * v,
-          d + 1.02 + v * (1.8 + 0.55 * Math.cos(i * 3.73)),
+          x + v * (0.61 + 1.13 * a) + (0.24 - 0.215 * v) * (u - 0.5),
+          y + 0.201 + (0.69 + 0.74 * a + 0.56 * Math.sin(i * 2.39 + k)) * v * v,
+          d + 0.963 + v * (2.72 + 0.57 * Math.cos(i * 3.73)),
         ];
       });
     }
-    ribbon(m, k, 33, 7, 0x604132, (u, v) => {
-      const x = 12.1 + 43.9 * u;
-      const s = 0.1 + 0.9 * Math.pow(shape(u), 0.61);
-      return [
-        x,
-        11.81 +
-          4.37 * Math.sin(2.85 * u) -
-          4.27 * u ** 3 +
-          0.96 * g((u - 0.64) / 0.27) +
-          k * 0.76 +
-          0.44 * Math.sin(13.3 * u + k * 0.9) +
-          (v - 0.5) * s * (11.54 - 5.89 * u),
-        0.51 + 0.74 * s * Math.sin(v * Math.PI),
-      ];
-    });
-    m.patches.at(-1).region = 1;
   }
   function mouth(m, parted) {
     const lip = (u) => {

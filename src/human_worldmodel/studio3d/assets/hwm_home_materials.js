@@ -478,7 +478,7 @@ vec2 chart;
 ${surface}
 #endif
 uniform sampler2D baked,monitor,uReflection,uRoom;
-uniform float uMirror;
+uniform float uMirror,uPupil;
 uniform vec3 uWindow; // normal in xz and a signed offset, reflected lens only
 uniform vec3 uEye;
 uniform vec2 uFeet;
@@ -666,6 +666,41 @@ float plume(vec3 ray,float stop){
  }
  return 1.-exp(-uSteam.x*ds*density*(covered?4.5:2.02));
 }
+// Direction turns outward along the eyebrow. The undercoat also
+// serves as a stable low-frequency version on a distant head.
+float browAt(vec2 xy){
+ float x=abs(xy.x);
+ float u=sat((x-11.8)/44.8);
+ float arch=12.4+4.12*sin(2.77*u)-4.32*u*u*u+.59*sign(xy.x);
+ arch+=.68*sin(9.6*u+.92*sign(xy.x));
+ float w=4.86-2.44*u+.67*sin(4.08*u);
+ float h=xy.y-arch;
+ float taper=smoothstep(9.3,19.,x)*(1.-smoothstep(41.4,57.9,x));
+#ifdef QUICK
+ return .729*taper*(1.-smoothstep(.18*w,1.32*w,abs(h)));
+#else
+ float detail=1.-smoothstep(.272,1.29,length(fwidth(xy)));
+ float y=h+.128*sin(xy.x*.77+.25*h);
+ float t=h/w;
+ float bend=smoothstep(.02,.79,u);
+ float fan=y*(.44+1.31*bend-.061*t);
+ float sweep=x-fan+.213*sin(y*.48+u*9.2);
+ float tuft=noiseAt(vec2(sweep*.58,xy.y*.146));
+ float shortHair=noiseAt(vec2(sweep*3.96+tuft*.57,xy.y*.836));
+ float fine=noiseAt(vec2((x-y*(.85+1.74*bend))*2.66,y*.393));
+ float crossHair=noiseAt(vec2((x+.88*y)*2.73,h*.449));
+ float front=1.-smoothstep(.11,.44,u);
+ float layers=mix(fine,crossHair,.31*front);
+ float density=.61*shortHair+.39*layers;
+ float end=abs(t)+.197*(.5-tuft)+.36*(.5-density)*detail;
+ float bulk=1.-smoothstep(.344,1.18,end);
+ float body=taper*(.061+.939*bulk)*(1.-smoothstep(1.,1.63,end));
+ float hair=smoothstep(.21,.77,density);
+ float flecks=smoothstep(.562,.86,shortHair)*smoothstep(.26,.78,fine);
+ float stray=(1.-smoothstep(.51,1.6,end))*taper;
+ return sat(body*(.669+.19*tuft+.48*(hair-.5)*detail)+stray*flecks*.507*detail);
+#endif
+}
 void main(){
 #ifdef DEFERRED
  ivec2 ij=ivec2(gl_FragCoord.xy);
@@ -781,7 +816,8 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    q.y=q.y*max(.001,4.*chart.x*(1.-chart.x))+(chart.x-.5)*1.23;
    q-=gaze;
    float d=length(q);
-   vec3 iris=mix(vec3(.052,.035,.033),vec3(.214,.124,.068),smoothstep(1.7,3.5,d));
+   float pupil=.5*uPupil;
+   vec3 iris=mix(vec3(.043,.033,.032),vec3(.242,.137,.069),smoothstep(pupil-.49,pupil+.49,d));
    albedo=mix(iris,vec3(.851,.792,.755),smoothstep(4.4,7.1,d));
    albedo*=.952-.325*smoothstep(.46,.99,chart.y);
    q.x*=C.b<.5?-1.:1.;
@@ -801,10 +837,10 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
       float eye=sat(1.-dot(socket,socket));
       albedo*=vec3(.992,.954,.975)*(1.-.228*eye-.236*sat(1.-dot(nose,nose)));
       albedo*=mix(vec3(1.),vec3(.84,.893,.953),beard)*(1.-.21*under);
+      albedo=mix(albedo,vec3(.164,.088,.065),browAt(chart));
    }else if(chart.x>1.5){
       float region=floor(chart.x*.5);
-      if(region==1.)albedo*=.86;
-      else if(region<=3.)albedo*=vec3(.86,.82,.83);
+      if(region==2.||region==3.)albedo*=vec3(.86,.82,.83);
       else if(region==6.)albedo*=.657+.328*sin(3.14159*chart.y);
    }
  }
@@ -985,26 +1021,15 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
      albedo*=1.-stubble*detail*(.042+.607*hairs);
      float tzone=1.-smoothstep(7.,26.,a.x);
      spec=(.026+.019*tzone)*(.92+fine*.67+.49*mid);
+     float brows=browAt(xy);
+     albedo=mix(albedo,vec3(.172,.103,.079),brows);
+     spec=mix(spec,.012,brows);
      l*=.76+.24*smoothstep(-109.,-76.,a.y);
    }else if(m==20&&chart.x>1.5){
      float region=floor(chart.x*.5);
      vec2 p=chart-vec2(2.*region,0.);
      float edge=smoothstep(0.,.22,p.y)*(1.-smoothstep(.77,1.,p.y));
-     if(region==1.){
-       // Crossing tufts turn outward across the brow. The feathered
-       // margin transitions to the shadow of each brow ridge.
-       float slope=p.y*(.082+.213*p.x);
-       float shaft=p.x-slope+.008*sin(p.x*17.+p.y*.84);
-       float strand=noiseAt(vec2(shaft*122.,p.y*1.86+p.x*3.));
-       float under=noiseAt(vec2((p.x+.077*p.y)*99.,p.y*2.8));
-       float fray=noiseAt(vec2((p.x-.082*p.y)*84.,(.48+p.x)*p.y*4.));
-       float a=p.y+.019*sin(p.x*19.)+.109*(fray-.5);
-       float volume=smoothstep(.006,.28,a)*(1.-smoothstep(.61,.989,a));
-       float arch=(.13+.87*volume)*smoothstep(-.082,.19,p.x)*(1.-smoothstep(.68,1.17,p.x));
-       float density=sat(arch*(1.14-.21*under-.442*strand)+.27*(under-.76*strand));
-       albedo=mix(vec3(.639,.369,.266),vec3(.164,.088,.063),density);
-       spec=.017;
-     }else if(region<=3.){
+     if(region==2.||region==3.){
        float t=region==2.?1.-p.y:p.y;
        float ridge=noiseAt(vec2((p.x+.018*t*(2.*p.x-1.))*96.,t*4.));
        float feather=smoothstep(.56,1.,t);
@@ -1013,12 +1038,18 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
        albedo*=1.-.228*smoothstep(.59,.99,abs(p.x*2.-1.));
        spec=.029+.033*edge;
      }else if(region==4.){
-       float crease=.67+.19*(p.x-.5)+.03*sin(p.x*6.);
-       float lid=exp(-pow(abs(p.y-crease)*11.,2.));
-       albedo*=vec3(.912,.879,.835)*(.73+.257*smoothstep(.0,.29,p.y)-.145*lid);
+       float crease=.53+.149*(p.x-.5)+.047*sin(p.x*6.);
+       float lid=exp(-pow(abs(p.y-crease)*18.,2.));
+       float grain=noiseAt(p*vec2(49.,19.))-.5;
+       vec3 skin=vec3(.713,.435,.322)*(.99+.089*grain);
+       albedo=mix(albedo*vec3(.927,.881,.857),skin,smoothstep(.2,1.,p.y));
+       albedo*=.706+.286*smoothstep(.0,.37,p.y)-.166*lid*(.35+.65*edge)+grain*.06;
        spec=.019;
      }else if(region==5.){
-       albedo*=vec3(.899,.825,.822)*(.981-.142*smoothstep(.61,1.,p.y)-.051*(1.-edge));
+       float grain=noiseAt(p*vec2(67.,15.))-.5;
+       vec3 skin=vec3(.684,.421,.322)*(.99+.101*grain);
+       albedo=mix(skin,albedo*vec3(.916,.813,.814),smoothstep(.08,.96,p.y));
+       albedo*=.987-.213*smoothstep(.671,1.,p.y)+grain*.046;
        spec=.026;
      }else if(region==6.){
        float neck=pow(max(0.,sin(3.14159*p.y)),.77);
@@ -1035,23 +1066,49 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
     q.y=q.y*pow(max(.001,sin(3.141593*chart.x)),.73)+(chart.x-.5)*1.23;
     q-=gaze;
     float r=length(q);
-    float aa=clamp(fwidth(r)*.63,.09,1.9);
+    float aa=clamp(fwidth(r)*.65,.022,1.9);
+    float pupil=.5*uPupil;
+    // Parameterise the stroma between the moving pupillary margin and
+    // the fixed limbus. Keep a continuous angular texture at the seam.
     vec2 orient=normalize(q+vec2(.0001));
-    float fibre=noiseAt(orient*35.+r*.23);
-    float outer=noiseAt(orient*19.+r*.37);
-    vec3 iris=vec3(.284,.154,.078)*(.613+.49*fibre+.28*outer-.083*q.y);
-    iris+=vec3(.062,.048,.023)*exp(-pow(abs(r-3.25)*1.94,2.));
-    iris=mix(vec3(.046,.033,.031),iris,smoothstep(2.51-aa,2.51+aa,r)*(1.-smoothstep(4.72-aa,5.5+aa,r)));
-    vec3 white=mix(vec3(.851,.792,.755),vec3(.586,.375,.345),pow(abs(2.*chart.x-1.),1.48));
-    albedo=mix(iris,white,smoothstep(5.85-aa,5.85+aa,r));
-    albedo*=.948-.324*smoothstep(.46,.99,chart.y)-.093*abs(2.*chart.x-1.);
+    float zone=sat((r-pupil)/(5.72-pupil));
+    float root=noiseAt(orient*9.6+vec2(zone,3.*zone));
+    float fibre=noiseAt(orient*43.+zone*1.9+root*.5);
+    float spoke=noiseAt(orient*81.+vec2(zone*5.2,root*1.6));
+    float ridge=.297+.125*(root-.5)+.071*(fibre-.5);
+    float collarette=1.-smoothstep(.0,.078+aa*.19,abs(zone-ridge));
+    float periphery=1.-smoothstep(.687-aa*.14,.997+aa*.14,zone);
+    float furrows=sin(zone*119.+5.5*root)*.037*zone;
+    float micro=smoothstep(.024,.43,aa);
+    vec3 iris=mix(vec3(.384,.211,.079),vec3(.263,.161,.085),smoothstep(.126,.653,zone));
+    iris*=.54+.47*root+.43*fibre+(.57*(spoke-.5)+furrows)*(1.-micro);
+    iris+=vec3(.132,.097,.035)*collarette*(.14+root);
+    iris*=.95-.081*q.y;
+    iris=mix(vec3(.105,.074,.062),iris,periphery);
+    iris*=.48+.52*smoothstep(.0,.082,zone);
+    iris=mix(vec3(.027,.021,.022),iris,smoothstep(pupil-aa,pupil+aa,r));
+    vec3 white=mix(vec3(.832,.776,.747),vec3(.606,.392,.367),pow(abs(2.*chart.x-1.),1.48));
+    vec2 cap=q*vec2(.31,1.7);
+    float vein=abs(noiseAt(cap+.62*noiseAt(.44*cap))-.54);
+    white.gb-=vec2(.072,.06)*smoothstep(6.3,12.5,r)*(1.-smoothstep(.0,.062,vein))*(1.-micro);
+    albedo=mix(iris,white,smoothstep(5.63-aa,5.97+aa,r));
+    albedo*=.959-.365*smoothstep(.43,.98,chart.y)-.092*abs(2.*chart.x-1.);
+    // Glaze and glints sit on the tear film, in front of the iris.
     vec2 z=q*vec2(side,1.);
-    // A window and a small second highlight have the same handedness
-    // on both eyes, including in a mirror.
-    z-=vec2(-1.59,1.31);
-    float glint=1.-smoothstep(.45-aa*.42,1.12+aa*.45,length(z*vec2(.88,1.26)));
-    albedo+=.907*glint+.225*(1.-smoothstep(.12,.55+aa*.35,length(z-vec2(1.75,.16))));
-    albedo+=.088*exp(-pow(abs(q.y+3.12)*2.1,2.));
+    float sky=l.r*uLight.x/(.0001+l.r*uLight.x+1.39*l.b*uLight.z);
+    float dome=1.-smoothstep(5.2,7.4,r);
+    albedo+=dome*vec3(.083,.09,.119)*smoothstep(.33,.936,chart.y);
+    z-=vec2(-1.59,1.31)+vec2(.42*side*gaze.x,.18*gaze.y);
+    z.y+=.093*z.x*z.x;
+    vec2 frame=abs(z*vec2(.87,1.24));
+    float pane=1.-smoothstep(.54-aa*.58,.817+aa*.54,max(frame.x,frame.y));
+    pane*=.57+.43*smoothstep(.025,.112+aa*.33,abs(z.x-.18));
+    float point=1.-smoothstep(.14-aa*.28,.683+aa*.51,length(z));
+    albedo+=mix(vec3(1.,.837,.641)*point,vec3(.934,1.032,1.1)*pane,sky);
+    albedo+=vec3(.374,.328,.277)*(1.-smoothstep(.071,.398+aa*.34,length(z-vec2(1.62,.34))));
+    float trough=smoothstep(.016,.057,chart.y)*(1.-smoothstep(.064,.121,chart.y));
+    albedo+=vec3(.127,.124,.112)*trough*(.4+fibre);
+    albedo+=.057*exp(-pow(abs(q.y+3.12)*2.1,2.));
     spec=.011;
     l.r+=.028;
  }else if(m==22){
