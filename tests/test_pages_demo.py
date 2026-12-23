@@ -91,7 +91,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "pulse.html", reports / "meals.html", reports / "memory.html",
         reports / "renal.html", reports / "plasma.html", reports / "intake.html",
         reports / "arrival.html", reports / "rhythm.html", reports / "passage.html",
-        reports / "destination.html", reports / "duration.html", reports / "index.html",
+        reports / "destination.html", reports / "duration.html", reports / "standing.html",
+        reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -10644,6 +10645,9 @@ def test_home_standing_scrub_and_export_share_one_clock_offline(staged_page):
     page.press("#hm-input", "Enter")
     page.wait_for_selector('#hm-root[data-stance=true] #hm-stance[data-tick="0"]')
     assert page.is_visible("#hm-st-field")
+    paper = page.locator("#hm-st-card .w-research-link")
+    assert paper.is_visible() and paper.get_attribute("href") == "./research/standing.html"
+    assert paper.get_attribute("rel") == "noopener noreferrer"
     assert page.is_disabled('[data-hm="stance-prev"]')
     page.click("#hm-st-chart")
     assert page.is_hidden("#hm-st-field")

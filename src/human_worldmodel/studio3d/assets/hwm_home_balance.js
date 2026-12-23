@@ -15,6 +15,7 @@
     <button type="button" id="hm-st-field" hidden data-hm="stance-field" aria-label="${t('확대 그래프 닫기', 'Close enlarged plot')}"><canvas aria-hidden="true"></canvas>${S.WorldView.icon('close', 16)}</button>
     <section class="hm-glass" id="hm-st-card" aria-label="${label}">
     <header><strong>${label}</strong><small>${t('모의', 'Simulated')}</small>
+    ${S.WorldView.research(t, 'standing')}
     ${b('csv', t('자세와 추정값 저장', 'Save motion and estimates'), 'CSV')}
     ${b('close', t('자세 보기 닫기 (Q)', 'Close standing view (Q)'), S.WorldView.icon('close', 17))}</header>
     <div id="hm-st-live">

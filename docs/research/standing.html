@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>몸통의 움직임과 머리 위치 예측 · Head motion during quiet standing</title>
+<style>
+:root{--ink:#162f3b;--teal:#00665f;--rust:#a44320;--gray:#475f68;--rule:#c2d1d3;--wash:#eef6f4;
+  color:var(--ink);background:#e7edec;font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+article[lang=ko]{word-break:keep-all}
+article[lang=en] h1,article[lang=en] h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.028em}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,a:hover{color:var(--rust)}
+body>input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+#kr:checked~main [lang=en],#en:checked~main [lang=ko]{display:none}
+nav,main{width:min(100%,900px);margin:0 auto}
+nav{display:flex;gap:4px;align-items:center;padding:16px 0;font-size:14px}
+nav a{font-weight:bold;margin-right:auto}
+nav label{cursor:pointer;padding:7px 15px;border:1px solid var(--teal);border-radius:26px;color:var(--teal)}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{color:#fff;background:var(--teal)}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en]{outline:3px solid var(--rust);outline-offset:3px}
+section{background:white;padding:50px 8%;margin:0 auto 18px;box-shadow:0 3px 16px #12273408}
+header,footer{font-size:.76em;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;font-weight:bold;color:var(--gray)}
+header{padding-bottom:12px;border-bottom:2px solid var(--teal);margin-bottom:2.3em}
+header b{color:var(--teal);letter-spacing:.05em;text-transform:uppercase}
+header span{text-align:right}
+footer{margin-top:2.3em;border-top:1px solid var(--rule);padding-top:13px}
+footer a{text-decoration:none}
+h1,h2,h3{line-height:1.22;margin:.3em 0 .6em;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:2.53em}
+h2{font-size:1.94em}
+h3{font-size:1.06em;color:var(--teal);margin-top:1.3em}
+p{margin:.8em 0}
+.lead{font-size:1.15em;line-height:1.54}
+.eyebrow{font-size:.78em;color:var(--teal);font-weight:bold;letter-spacing:.07em;text-transform:uppercase}
+.summary{padding:1.1em 1.25em;background:var(--wash);border-left:3px solid var(--teal);margin:1.25em 0}
+.summary p{margin:.28em 0}
+.summary strong{font-size:1.32em;color:var(--teal)}
+small,figcaption,caption,.small{font-size:.83em;color:var(--gray);line-height:1.5}
+figure{margin:1.6em 0}
+figcaption{margin-top:.6em}
+.timeline{display:flex;gap:4px;margin:.45em 0}
+.timeline span{padding:1.1em .6em;flex:1;text-align:center;font-weight:700;
+  background:var(--wash);border-top:4px solid var(--teal)}
+.timeline span+span{background:#f5efe9;border-color:var(--rust)}
+.timeline span:last-child{background:#f4f7f9;border-color:var(--ink);border-top-style:dashed}
+.timeline small{display:block;font-weight:normal;font-size:.77em}
+table{width:100%;border-collapse:collapse;font-size:.86em;margin:1.1em 0;border-top:1.5px solid var(--teal)}
+th,td{text-align:right;padding:.52em .45em;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+caption{text-align:left;font-weight:bold;margin-bottom:.4em}
+thead th{color:var(--teal)}
+tbody th{font-weight:500}
+td{white-space:nowrap}
+tbody tr:hover td,tbody tr:hover th{background:var(--wash)}
+.good{color:var(--teal)}.bad{color:var(--rust)}
+
+ol{padding-left:1.45em;margin:.65em 0}
+li{padding-left:.3em;margin-bottom:.55em}
+li::marker{color:var(--teal);font-weight:bold}
+code{font-size:.94em;color:var(--ink)}
+.meta{font-size:.78em;color:var(--gray)}
+@media screen and (max-width:940px){nav{padding:15px 5%}}
+@media screen and (max-width:640px){
+ :root{font-size:16px}
+ h1{font-size:2.02em} h2{font-size:1.67em}
+ section{padding:32px 5%}
+ .lead{font-size:1.06em}
+ header,footer{font-size:.71em}
+ .timeline{gap:2px;font-size:.88em}
+ .timeline span{padding:.8em 3px}
+ .timeline small{font-size:.78em}
+ table,tbody,caption,tbody th{display:block;width:100%}
+ table{font-size:.9em}
+ caption{padding-top:9px}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ thead tr,thead th{max-width:1px;padding:0;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--rule)}
+ tbody th{grid-column:1/-1;font-weight:bold;color:var(--teal)}
+ td,th{padding:.25em .15em;border:none}
+ td{text-align:center;font-size:.94em}
+ td:before{content:attr(data-key);display:block;color:var(--gray);font-size:.79em;margin-bottom:3px}
+ nav label{padding:6px 9px}
+}
+@page{size:A4;margin:0}
+@media print{
+ :root{font-size:10.85pt;background:#fff;line-height:1.5;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{margin:0;box-shadow:none;width:210mm;height:296.9mm;position:relative;
+  break-after:page;padding:16mm 19mm 19mm}
+ section:last-child{break-after:auto}
+ header{margin-bottom:2em}
+ footer{position:absolute;bottom:14mm;left:19mm;right:19mm}
+ a{color:var(--teal)}
+}
+
+.chart{margin:1.2em 0}
+.chart input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+.chart label{display:inline-block;padding:.34em .85em;font-size:.82em;color:var(--teal);border:1px solid var(--teal);margin:0 0 .55em;border-radius:1em;cursor:pointer}
+.chart input:checked+label{background:var(--teal);color:white}
+.chart input:focus-visible+label{outline:3px solid var(--rust);outline-offset:2px}
+@media screen{
+ .chart .early:checked~.recent-panel,.chart .recent:checked~.early-panel{display:none}
+}
+.stripe{display:grid;grid-template-columns:24% 1fr minmax(11em,auto);gap:.65em;align-items:center;line-height:1.26;font-size:.86em}
+.stripe+.stripe{border-top:1px solid #d8e1de}
+.stripe a{font-weight:bold;text-decoration:none;color:var(--ink)}
+.stripe a:is(:hover,:focus-visible){text-decoration:underline}
+.stripe b{font-weight:normal;text-align:right}
+.stripe b span{display:block;color:var(--gray);font-size:.91em}
+.stripe strong{font-weight:bold}
+.rule{display:block;position:relative;height:3.2em;
+ background:linear-gradient(to right,#f0f8f6 calc(50% - .65px),#61747f calc(50% - .65px) calc(50% + .65px),#fbf4ef calc(50% + .65px))}
+.rule:after,.rule:before{content:"";position:absolute;top:50%;transform:translateY(-50%)}
+.rule:before{height:.18em;background:currentColor;left:var(--lo);width:var(--width)}
+.rule:after{background:currentColor;width:.82em;height:.82em;margin-left:-.41em;border-radius:50%;left:var(--dot)}
+.ticks{margin-bottom:.4em;color:var(--gray);font-size:.86em}
+.ticks i{font-style:normal;display:flex;justify-content:space-between}
+.jump{display:flex;flex-wrap:wrap;gap:.4em 1em;font-size:.86em;font-weight:bold}
+.eq{font-family:Georgia,'Times New Roman',serif;background:var(--wash);padding:.6em .8em;text-align:center;font-size:1.12em}
+.sources{font-size:.86em}
+.sources li{padding-left:.25em}
+.sources a{overflow-wrap:anywhere}
+.sources i{color:var(--gray)}
+@media screen and (max-width:680px){
+ .stripe{grid-template-columns:1fr max-content;gap:.3em;padding:.55em 0}
+ .stripe b{display:flex;gap:.6em;align-items:baseline}
+ .stripe b span{font-size:.85em}
+ .ticks i,.rule{grid-row:2;grid-column:1/-1;height:1.7em}
+ .ticks{margin:0;padding-bottom:0}
+ .ticks i{height:1.1em}
+ .chart label{font-size:.8em}
+ .timeline{flex-wrap:wrap}
+ .timeline span{min-width:5em}
+ .eq{font-size:1em;padding:.45em .4em}
+ table tr:has(td:nth-child(5)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+ tbody tr:has(td:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ td{white-space:normal}
+}
+@media print{
+ .chart label,.chart input,.early-panel,.jump{display:none}
+ .chart{margin:1.1em 0}
+ h1{font-size:2.52em}
+ section[id$="-pds"] :is(th,td){padding-block:.43em}
+ .rule{height:3.55em}
+ .chart{margin-block:1.45em}
+ .sources{font-size:.89em}
+ table{font-size:.875em}
+ header{margin-bottom:1.6em}
+ .summary{margin:1em 0}
+}
+</style>
+</head>
+<body>
+<input id="kr" type="radio" name="language" checked>
+<input id="en" type="radio" name="language">
+<nav><a href="./">Human Worldmodel</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<!-- begin study -->
+<article lang="ko">
+<section id="ko-question">
+<header><b>Human Worldmodel</b><span>연구 초안 · 01 / 07</span></header>
+<p class="eyebrow">동작 예측 · 두 실험실의 공개 자료</p>
+<h1>몸통 움직임을 보면 머리 위치를 더 잘 예측할 수 있을까?</h1>
+<p class="lead">가만히 서 있을 때도 머리는 움직인다. 0.25초 뒤 머리 위치를 예측할 때 골반과 어깨의 움직임까지 관측하면 얼마나 유리할까?</p>
+<p>한 실험실의 성인 39명으로 선형 예측 모델을 학습했다. 그곳의 다른 10명에서는 네 가지 조건 모두에서 세 부위를 함께 보면 평균 오차가 작아졌다. 학습한 계수를 고정하고 다른 실험실의 13명에게 적용하자 눈을 뜬 조건에서 차이의 방향이 바뀌었다.</p>
+<figure class="chart">
+<input type="radio" id="ko-recent" name="ko-timing" class="recent" checked><label for="ko-recent">현재까지 관측</label>
+<input type="radio" id="ko-early" name="ko-timing" class="early"><label for="ko-early">100 ms 지연</label>
+<div class="recent-panel">
+<div class="stripe ticks"><span>실험과 조건</span><i><span>−1</span><span>0</span><span>+1</span></i><b>차이와 95% 구간 (mm)</b></div>
+<div class="stripe good"><a href="#ko-pds">PDS · 눈 뜸, 단단한 바닥</a><i class="rule" aria-hidden="true" style="--lo:38.4415%;--width:3.4391%;--dot:40.2796%"></i><b><strong>−0.194</strong> <span>[−0.231, −0.162]</span></b></div>
+<div class="stripe good"><a href="#ko-pds">PDS · 추가 세 조건</a><i class="rule" aria-hidden="true" style="--lo:20.4036%;--width:12.3402%;--dot:26.6397%"></i><b><strong>−0.467</strong> <span>[−0.592, −0.345]</span></b></div>
+<div class="stripe bad"><a href="#ko-delft">델프트 · 눈 뜸</a><i class="rule" aria-hidden="true" style="--lo:45.3576%;--width:32.0896%;--dot:59.9496%"></i><b><strong>+0.199</strong> <span>[−0.093, +0.549]</span></b></div>
+<div class="stripe good"><a href="#ko-delft">델프트 · 눈 감음</a><i class="rule" aria-hidden="true" style="--lo:36.0272%;--width:24.2569%;--dot:45.8007%"></i><b><strong>−0.084</strong> <span>[−0.279, +0.206]</span></b></div>
+</div>
+<div class="early-panel">
+<div class="stripe ticks"><span>실험과 조건</span><i><span>−1</span><span>0</span><span>+1</span></i><b>차이와 95% 구간 (mm)</b></div>
+<div class="stripe good"><a href="#ko-pds">PDS · 눈 뜸, 단단한 바닥</a><i class="rule" aria-hidden="true" style="--lo:32.9916%;--width:5.5733%;--dot:35.9992%"></i><b><strong>−0.280</strong> <span>[−0.340, −0.229]</span></b></div>
+<div class="stripe good"><a href="#ko-pds">PDS · 추가 세 조건</a><i class="rule" aria-hidden="true" style="--lo:6.0799%;--width:19.4002%;--dot:15.7296%"></i><b><strong>−0.685</strong> <span>[−0.878, −0.490]</span></b></div>
+<div class="stripe bad"><a href="#ko-delft">델프트 · 눈 뜸</a><i class="rule" aria-hidden="true" style="--lo:43.9021%;--width:46.1598%;--dot:65.3713%"></i><b><strong>+0.307</strong> <span>[−0.122, +0.801]</span></b></div>
+<div class="stripe good"><a href="#ko-delft">델프트 · 눈 감음</a><i class="rule" aria-hidden="true" style="--lo:31.2389%;--width:33.6711%;--dot:45.1249%"></i><b><strong>−0.098</strong> <span>[−0.375, +0.298]</span></b></div>
+</div>
+<figcaption>그림 1. 세 부위 모델에서 머리 두 축의 32개 시차를 쓰는 모델의 오차를 뺐다. 왼쪽일수록 세 부위 모델이 유리하다. 점은 참가자별 차이의 평균이고 선은 참가자를 다시 뽑아 구한 95% 구간이다.</figcaption></figure>
+<p>추가 세 조건에서는 세 부위 모델의 오차가 평균 0.467 mm 작았다. 델프트에서 눈을 뜬 조건에서는 0.199 mm 컸다. 13명 중 7명에게는 도움이 됐지만 나머지 사람의 오차 증가가 더 컸다.</p>
+<div class="summary"><p><strong>개인 보정은 도움이 됐을까?</strong></p>
+<p>다른 여섯 과제에서 첫 20초로 두 예측을 섞는 비율을 정했다. 반반씩 섞었을 때와의 평균 오차 차이는 −0.039 mm였다. 95% 구간 [−0.130, +0.045] mm에는 개선과 악화가 모두 들어간다.</p></div>
+<p class="meta">AI 보조 분석 · 미투고 · 동료 심사 전. 공개된 위치 기록에 대한 후향적 분석이다. 사용자의 균형이나 낙상 위험을 판단할 수 없다.</p>
+<div class="jump"><a href="#ko-method">측정법</a>
+<a href="#ko-pds">첫 실험실</a>
+<a href="#ko-delft">다른 실험실</a>
+<a href="#ko-calibration">개인 보정</a>
+<a href="#ko-targets">기울기별 결과</a>
+<a href="#ko-sources">근거</a></div>
+<footer><a href="#ko-question">서 있는 동안의 머리 움직임</a><a href="#ko-method">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-method">
+<header><b>Human Worldmodel</b><span>연구 초안 · 02 / 07</span></header>
+<h2>세 부위에서 수평 좌표 여섯 개를 읽는다</h2>
+<p>선 자세에서는 여러 관절의 움직임이 서로 연관되고, 머리와 몸통의 회전 관계는 주파수에 따라 달라진다 [1–3]. 이 관계가 머리의 최근 이력보다 더 많은 예측 정보를 주는지 검토했다. 관절을 움직이는 원인이나 신경계의 제어 방식을 추정하는 문제는 다루지 않았다.</p>
+<figure><div class="timeline"><span>골반<small>좌우 앞·뒤 위엉덩뼈가시 4점</small></span><span>어깨<small>양쪽 어깨 2점</small></span><span>머리<small>좌우 앞·뒤 4점</small></span></div>
+<figcaption>그림 2. 부위별 평균점의 앞뒤·좌우 위치를 mm로 표시했다. 각 평균점은 해당 부위에 붙인 표지의 중심이다. 압력중심이나 질량중심은 별도로 측정해야 한다.</figcaption></figure>
+<h3>언제 예측을 시작하는가</h3>
+<p>초당 100개 프레임을 앞에서부터 다섯 개씩 겹치지 않게 평균했다. 20 Hz의 표본 하나가 끝나는 시각 t에서 다섯 표본 뒤 머리의 두 좌표를 예측했다. 입력 지연을 확인할 때는 마지막 두 표본을 감추고 350 ms 앞을 예측하도록 다시 학습해 정답 시각을 유지했다.</p>
+<h3>한 실험실에서 한 번 학습한 공분산</h3>
+<p>학습 기록별로 평균을 빼고 주기적 Hann 창을 곱했다. 창 에너지로 정규화한 교차 스펙트럼에서 직류 성분을 뺀 뒤, 사람 안에서 먼저 평균하고 사람 간에 다시 평균했다. 이를 역변환해 각 시차의 공분산을 얻었다. 평가 때는 해당 시각까지의 변위만 썼다.</p>
+<p class="eq">u<sub>k</sub> = x<sub>t</sub> − x<sub>t−k</sub> &nbsp; · &nbsp; ŷ<sub>t+5</sub> = y<sub>t</sub> + Bᵀu</p>
+<p>x는 입력 좌표, y는 머리 위치다. 세 부위 모델 J는 시차 k = 1, 2, 4, 8, 16, 32에서 36개 변위를 쓴다. 머리 모델 H는 머리의 두 축에 1부터 32까지 모든 시차를 써서 64개다. 입력 공분산의 대각에 각 분산의 0.001배를 더해 미래 변위에 대한 최소제곱 계수 B를 구했다.</p>
+<h3>차이와 불확실성</h3>
+<p>같은 사람·조건의 반복과 시각에 걸쳐 수평 거리의 제곱을 평균하고 제곱근을 취했다. 이 RMSE에 사람마다 같은 가중치를 줬다. 95% 구간은 모델 간 짝을 유지하며 참가자를 20,000번 복원 추출한 평균 차이의 2.5·97.5백분위수다. 표본이 작고 학습 자료의 변동은 포함하지 않는다.</p>
+<footer><a href="#ko-question">서 있는 동안의 머리 움직임</a><a href="#ko-pds">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-pds">
+<header><b>Human Worldmodel</b><span>연구 초안 · 03 / 07</span></header>
+<h2>첫 실험실에서는 바닥이 바뀌어도 오차가 줄었다</h2>
+<p>PDS v1 [4]의 성인 49명은 맨발로 양 뒤꿈치를 10 cm 벌리고 섰다. 39명이 단단한 바닥에서 눈을 뜨고 선 60초 기록 117개로 학습했다. 식별 번호를 5로 나눈 나머지가 4인 10명은 모든 반복을 평가용으로 남겼다. 필요한 표지가 빠져 제외된 기록은 없었다.</p>
+<h3>첫 비교 · 같은 조건의 새로운 사람</h3>
+<p>처음에는 각 축의 여섯 시차를 따로 쓰는 모델과 비교했다. 30개 기록에서 기록당 1,128번 예측했다. 250 ms에서 평균 차이는 −0.193 mm, 95% 구간은 [−0.231, −0.160] mm였다. 10명 모두 오차가 작아졌다.</p>
+<table><caption>표 1. 예측 거리별 머리 RMSE (mm). 차이는 J에서 축별 모델을 뺀 값이다.</caption><thead><tr>
+<th scope="col">예측 (ms)</th>
+<th scope="col">위치 유지</th>
+<th scope="col">등속</th>
+<th scope="col">축별</th>
+<th scope="col">세 부위 J</th>
+<th scope="col">차이</th>
+</tr></thead><tbody>
+<tr><th scope="row">250</th>
+<td data-key="위치 유지">1.752</td>
+<td data-key="등속">1.441</td>
+<td data-key="축별">0.915</td>
+<td data-key="세 부위 J">0.722</td>
+<td data-key="차이">−0.193</td>
+</tr>
+<tr><th scope="row">500</th>
+<td data-key="위치 유지">3.194</td>
+<td data-key="등속">3.331</td>
+<td data-key="축별">2.250</td>
+<td data-key="세 부위 J">1.897</td>
+<td data-key="차이">−0.353</td>
+</tr>
+<tr><th scope="row">1000</th>
+<td data-key="위치 유지">5.259</td>
+<td data-key="등속">7.659</td>
+<td data-key="축별">4.583</td>
+<td data-key="세 부위 J">4.323</td>
+<td data-key="차이">−0.260</td>
+</tr>
+<tr><th scope="row">2000</th>
+<td data-key="위치 유지">7.176</td>
+<td data-key="등속">15.526</td>
+<td data-key="축별">6.868</td>
+<td data-key="세 부위 J">6.804</td>
+<td data-key="차이">−0.064</td>
+</tr>
+</tbody></table>
+<p class="small">등속 예측은 직전 250 ms의 속도를 유지한다. 2초 뒤 머리에서는 차이가 작았고, 어깨에서는 차이의 구간이 0을 포함했다.</p>
+<h3>두 번째 비교 · 더 많은 머리 이력과 새 조건</h3>
+<p>평가에 쓴 10명의 다른 조건 기록 90개를 추가했다. 두 축을 함께 쓰는 H와 비교하기 위해 기록당 1,126개 시점으로 맞췄다. 세 조건을 사람별로 평균한 차이는 −0.467 mm, 95% 구간은 [−0.592, −0.345] mm였다.</p>
+<table><caption>표 2. 같은 시각의 RMSE (mm). 차이는 J − H다.</caption><thead><tr>
+<th scope="col">조건</th>
+<th scope="col">머리 H</th>
+<th scope="col">머리+어깨</th>
+<th scope="col">머리+골반</th>
+<th scope="col">J</th>
+<th scope="col">J 32</th>
+<th scope="col">차이</th>
+</tr></thead><tbody>
+<tr><th scope="row">눈 뜸 · 단단함</th>
+<td data-key="머리 H">0.916</td>
+<td data-key="머리+어깨">0.750</td>
+<td data-key="머리+골반">0.829</td>
+<td data-key="J">0.722</td>
+<td data-key="J 32">0.719</td>
+<td data-key="차이">−0.194</td>
+</tr>
+<tr><th scope="row">눈 감음 · 단단함</th>
+<td data-key="머리 H">1.070</td>
+<td data-key="머리+어깨">0.865</td>
+<td data-key="머리+골반">0.973</td>
+<td data-key="J">0.829</td>
+<td data-key="J 32">0.824</td>
+<td data-key="차이">−0.241</td>
+</tr>
+<tr><th scope="row">눈 뜸 · 폼</th>
+<td data-key="머리 H">1.911</td>
+<td data-key="머리+어깨">1.500</td>
+<td data-key="머리+골반">1.715</td>
+<td data-key="J">1.450</td>
+<td data-key="J 32">1.454</td>
+<td data-key="차이">−0.460</td>
+</tr>
+<tr><th scope="row">눈 감음 · 폼</th>
+<td data-key="머리 H">2.638</td>
+<td data-key="머리+어깨">2.036</td>
+<td data-key="머리+골반">2.311</td>
+<td data-key="J">1.937</td>
+<td data-key="J 32">1.943</td>
+<td data-key="차이">−0.700</td>
+</tr>
+<tr><th scope="row">추가 세 조건</th>
+<td data-key="머리 H">1.873</td>
+<td data-key="머리+어깨">1.467</td>
+<td data-key="머리+골반">1.667</td>
+<td data-key="J">1.406</td>
+<td data-key="J 32">1.407</td>
+<td data-key="차이">−0.467</td>
+</tr>
+<tr><th scope="row">세 조건 · 100 ms 지연</th>
+<td data-key="머리 H">3.069</td>
+<td data-key="머리+어깨">2.558</td>
+<td data-key="머리+골반">2.692</td>
+<td data-key="J">2.383</td>
+<td data-key="J 32">2.382</td>
+<td data-key="차이">−0.685</td>
+</tr>
+</tbody></table>
+<p class="small">머리와 다른 한 부위를 본 모델은 여섯 시차를, J 32는 세 부위의 32개 시차를 모두 썼다. 추가 세 조건은 첫 행을 제외한다. 어깨를 더했을 때 이미 차이 대부분이 나타났다.</p>
+<footer><a href="#ko-question">서 있는 동안의 머리 움직임</a><a href="#ko-delft">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-delft">
+<header><b>Human Worldmodel</b><span>연구 초안 · 04 / 07</span></header>
+<h2>다른 실험실에서는 왜 평균과 인원수가 엇갈렸을까?</h2>
+<p>델프트 공대의 별도 연구 [5]에서 13명이 대사 측정기를 착용하고 5분씩 편한 자세로 섰다. 연구진은 43개 표지를 기록했다. 이 가운데 열 개를 골라 첫 1초의 어깨선과 골반 방향으로 좌표축을 맞췄다. 이 자료로 회귀 계수를 조정하지 않았다.</p>
+<div class="summary"><p><strong>주 분석 · 눈을 뜨고 서기</strong></p>
+<p>J는 1.912 mm, H는 1.713 mm였다. 평균 차이 +0.199 mm의 95% 구간은 [−0.093, +0.549] mm였다. 첫 실험실의 평균 개선은 재현되지 않았다.</p></div>
+<table><caption>표 3. 델프트의 머리 RMSE (mm). 오른쪽 두 열은 관측이 100 ms 늦은 경우다.</caption><thead><tr>
+<th scope="col">모델</th>
+<th scope="col">눈 뜸</th>
+<th scope="col">눈 감음</th>
+<th scope="col">뜸 · 지연</th>
+<th scope="col">감음 · 지연</th>
+</tr></thead><tbody>
+<tr><th scope="row">위치 유지</th>
+<td data-key="눈 뜸">3.649</td>
+<td data-key="눈 감음">3.289</td>
+<td data-key="뜸 · 지연">4.960</td>
+<td data-key="감음 · 지연">4.468</td>
+</tr>
+<tr><th scope="row">등속</th>
+<td data-key="눈 뜸">2.732</td>
+<td data-key="눈 감음">2.527</td>
+<td data-key="뜸 · 지연">4.150</td>
+<td data-key="감음 · 지연">3.862</td>
+</tr>
+<tr><th scope="row">머리 두 축 · 여섯 시차</th>
+<td data-key="눈 뜸">1.717</td>
+<td data-key="눈 감음">1.553</td>
+<td data-key="뜸 · 지연">2.822</td>
+<td data-key="감음 · 지연">2.550</td>
+</tr>
+<tr><th scope="row">머리 두 축 · H</th>
+<td data-key="눈 뜸">1.713</td>
+<td data-key="눈 감음">1.547</td>
+<td data-key="뜸 · 지연">2.818</td>
+<td data-key="감음 · 지연">2.544</td>
+</tr>
+<tr><th scope="row">머리와 어깨</th>
+<td data-key="눈 뜸">1.880</td>
+<td data-key="눈 감음">1.449</td>
+<td data-key="뜸 · 지연">3.048</td>
+<td data-key="감음 · 지연">2.427</td>
+</tr>
+<tr><th scope="row">머리와 골반</th>
+<td data-key="눈 뜸">1.802</td>
+<td data-key="눈 감음">1.535</td>
+<td data-key="뜸 · 지연">2.955</td>
+<td data-key="감음 · 지연">2.504</td>
+</tr>
+<tr><th scope="row">세 부위 · J</th>
+<td data-key="눈 뜸">1.912</td>
+<td data-key="눈 감음">1.463</td>
+<td data-key="뜸 · 지연">3.125</td>
+<td data-key="감음 · 지연">2.447</td>
+</tr>
+<tr><th scope="row">세 부위 · 32개 시차</th>
+<td data-key="눈 뜸">1.912</td>
+<td data-key="눈 감음">1.465</td>
+<td data-key="뜸 · 지연">3.117</td>
+<td data-key="감음 · 지연">2.444</td>
+</tr>
+</tbody></table>
+<p class="small">눈 뜸 25개와 눈 감음 26개 기록에서 각 한 개씩 골반 앞쪽 표지가 둘 다 없어 제외했다. 눈 뜸에서 손상된 관측이 걸친 시점 233개를 더 제외했다. 각각 142,821회와 149,019회 예측했다. 두 조건에 13명이 모두 남았다.</p>
+<h3>몇 명이 좋아졌는지와 얼마나 달라졌는지</h3>
+<p>눈을 뜨면 7명에서 J가 더 정확했다. 차이의 중앙값은 −0.025 mm였다. 일부의 큰 오차 증가가 평균을 끌어올렸다. 한 명씩 빼도 평균 차이는 +0.081~+0.257 mm로 양수였다. 양측 부호 검정은 p = 1이었다.</p>
+<p>눈을 감은 보조 분석에서는 11명이 개선됐다. 부호 검정 p = 0.022는 변화의 방향만 반영한다. 평균 차이 −0.084 mm의 구간 [−0.279, +0.206] mm에는 0이 포함된다. 두 연구의 차이를 시각 정보나 장비 하나로 설명할 수 없다.</p>
+<footer><a href="#ko-question">서 있는 동안의 머리 움직임</a><a href="#ko-calibration">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-calibration">
+<header><b>Human Worldmodel</b><span>연구 초안 · 05 / 07</span></header>
+<h2>처음 20초만 보고 두 예측의 비율을 정한다</h2>
+<p>자유롭게 선 결과가 사람마다 달라 추가 분석을 계획했다. 같은 델프트 참가자들이 화면에 표시된 압력중심을 여섯 목표에 맞추며 약 2분씩 서 있던 기록을 이때 처음 사용했다. 새로운 사람에게도 통하는지는 이 분석으로 확인할 수 없다.</p>
+<figure><div class="timeline"><span>0–20 s<small>보정 · t = 34…394</small></span><span>20–21.7 s<small>새 이력 쌓기</small></span><span>≥ 21.7 s<small>채점 · t ≥ 434</small></span></div>
+<figcaption>그림 3. t는 0부터 센 예측 기준 표본이다. 보정의 마지막 정답 표본은 399다. 첫 평가 창은 400에서 시작하고 표본 439를 예측한다. 원자료의 사전 처리는 이 경계를 넘을 수 있다.</figcaption></figure>
+<p>각 기록에서 두 축에 공통으로 쓸 비율 a 하나만 정한 뒤 고정했다. y는 관측 위치, D는 두 예측의 차이 J − H다. 첫 구간의 제곱 오차 합을 최소로 만드는 a를 0과 1 사이로 제한했다.</p>
+<p class="eq">H + aD &nbsp; · &nbsp; a = clip<sub>[0,1]</sub> (Σ D · (y − H) / Σ D · D)</p>
+<h3>어느 방법과 비교해야 할까?</h3>
+<p>단순 평균만으로 두 방법 각각의 오차보다 작아질 수 있다. 그래서 주 비교는 a = 0.5로 고정했다. 보정 모델의 평균은 1.167 mm였다. 아래는 같은 12명과 같은 평가 구간을 쓴 결과다.</p>
+<table><caption>표 4. 보정 모델에서 각 비교 모델을 뺀 차이 (mm). 개선은 12명 중 인원수다.</caption><thead><tr>
+<th scope="col">비교 모델</th>
+<th scope="col">RMSE</th>
+<th scope="col">차이</th>
+<th scope="col">95% 구간</th>
+<th scope="col">개선</th>
+</tr></thead><tbody>
+<tr><th scope="row">반반 혼합 · 주 비교</th>
+<td data-key="RMSE">1.206</td>
+<td data-key="차이">−0.039</td>
+<td data-key="95% 구간">[−0.130, +0.045]</td>
+<td data-key="개선">9</td>
+</tr>
+<tr><th scope="row">머리 H</th>
+<td data-key="RMSE">1.337</td>
+<td data-key="차이">−0.170</td>
+<td data-key="95% 구간">[−0.269, −0.065]</td>
+<td data-key="개선">11</td>
+</tr>
+<tr><th scope="row">세 부위 J</th>
+<td data-key="RMSE">1.276</td>
+<td data-key="차이">−0.109</td>
+<td data-key="95% 구간">[−0.214, −0.028]</td>
+<td data-key="개선">8</td>
+</tr>
+<tr><th scope="row">20초로 하나 선택</th>
+<td data-key="RMSE">1.197</td>
+<td data-key="차이">−0.030</td>
+<td data-key="95% 구간">[−0.048, −0.015]</td>
+<td data-key="개선">9</td>
+</tr>
+<tr><th scope="row">다른 12명의 평소 자세</th>
+<td data-key="RMSE">1.225</td>
+<td data-key="차이">−0.058</td>
+<td data-key="95% 구간">[−0.147, +0.033]</td>
+<td data-key="개선">10</td>
+</tr>
+<tr><th scope="row">본인의 평소 자세</th>
+<td data-key="RMSE">1.196</td>
+<td data-key="차이">−0.029</td>
+<td data-key="95% 구간">[−0.121, +0.050]</td>
+<td data-key="개선">8</td>
+</tr>
+</tbody></table>
+<p class="small">하나를 고르는 방법은 첫 20초의 제곱 오차가 작은 쪽을 채택했다. 아래 두 방법은 평소 자세에서 눈을 뜨고 감은 기록을 합쳐 a를 구했다. 각 방법이 필요로 하는 관측 시간과 대상이 다르다.</p>
+<footer><a href="#ko-question">서 있는 동안의 머리 움직임</a><a href="#ko-targets">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-targets">
+<header><b>Human Worldmodel</b><span>연구 초안 · 06 / 07</span></header>
+<h2>여섯 목표의 결과를 평균하면 무엇이 가려질까?</h2>
+<p>목표별로 한 기록씩 골반 표지가 빠져 총 152개 중 146개를 사용했다. 보정 시점 52,664개, 평가 시점 285,969개가 남았다. 한 명은 0° 조건이 빠져 주 분석에는 12명의 141개 기록이 들어갔다. 사람별로 여섯 목표의 RMSE를 같은 비중으로 평균했다.</p>
+<div class="summary"><p><strong>개인 보정의 효과는 불확실했다</strong></p><p>9명에서 반반 혼합보다 개선됐다. 평균 차이는 −0.039 mm, 중앙값은 −0.026 mm였다. 95% 구간은 [−0.130, +0.045] mm이고 양측 부호 검정은 p = 0.146였다.</p></div>
+<table><caption>표 5. 목표마다 가능한 모든 사람의 결과 (mm). 차이는 보정에서 반반 혼합을 뺐다.</caption><thead><tr>
+<th scope="col">목표 기울기</th>
+<th scope="col">사람</th>
+<th scope="col">기록</th>
+<th scope="col">보정</th>
+<th scope="col">반반</th>
+<th scope="col">개선 인원</th>
+<th scope="col">차이</th>
+</tr></thead><tbody>
+<tr><th scope="row">−1.15°</th>
+<td data-key="사람">13</td>
+<td data-key="기록">25</td>
+<td data-key="보정">1.421</td>
+<td data-key="반반">1.334</td>
+<td data-key="개선 인원">8</td>
+<td data-key="차이">+0.088</td>
+</tr>
+<tr><th scope="row">0.00°</th>
+<td data-key="사람">12</td>
+<td data-key="기록">24</td>
+<td data-key="보정">1.128</td>
+<td data-key="반반">1.207</td>
+<td data-key="개선 인원">8</td>
+<td data-key="차이">−0.079</td>
+</tr>
+<tr><th scope="row">1.15°</th>
+<td data-key="사람">13</td>
+<td data-key="기록">23</td>
+<td data-key="보정">1.084</td>
+<td data-key="반반">1.099</td>
+<td data-key="개선 인원">8</td>
+<td data-key="차이">−0.016</td>
+</tr>
+<tr><th scope="row">2.29°</th>
+<td data-key="사람">13</td>
+<td data-key="기록">24</td>
+<td data-key="보정">1.146</td>
+<td data-key="반반">1.194</td>
+<td data-key="개선 인원">10</td>
+<td data-key="차이">−0.047</td>
+</tr>
+<tr><th scope="row">3.44°</th>
+<td data-key="사람">13</td>
+<td data-key="기록">25</td>
+<td data-key="보정">0.920</td>
+<td data-key="반반">1.049</td>
+<td data-key="개선 인원">11</td>
+<td data-key="차이">−0.129</td>
+</tr>
+<tr><th scope="row">5.73°</th>
+<td data-key="사람">13</td>
+<td data-key="기록">25</td>
+<td data-key="보정">1.298</td>
+<td data-key="반반">1.351</td>
+<td data-key="개선 인원">7</td>
+<td data-key="차이">−0.054</td>
+</tr>
+</tbody></table>
+<p class="small">각도는 실험에서 요구한 전신 기울기다. 실제 측정된 각도와는 다를 수 있다. 조건별 사람 수가 달라 마지막 열의 단순 평균은 주 분석 결과와 다르다.</p>
+<p>주 분석에서 J에 둔 비중의 중앙값은 0.780, 사분위 범위는 0.618~0.937였다. 26개 기록에서는 J에만 비중을 뒀고 H만 선택한 경우는 없었다. 뒤로 기울이는 목표에서는 13명 중 8명의 오차가 줄었지만 평균은 0.088 mm 커졌다.</p>
+<h3>어떤 결론이 남는가</h3>
+<p>같은 실험실에서는 몸통 정보가 유용했다. 다른 실험실로 옮기면 같은 계수의 이점이 일정하지 않았다. 첫 20초로 혼합 비율을 정하면 개별 모델보다 오차가 작아졌지만, 단순 평균을 넘는 이점은 불확실했다. 보조 분석에는 다중 비교 보정을 하지 않았다.</p>
+<footer><a href="#ko-question">서 있는 동안의 머리 움직임</a><a href="#ko-sources">다음 쪽 ↗</a></footer>
+</section>
+<section id="ko-sources">
+<header><b>Human Worldmodel</b><span>연구 초안 · 07 / 07</span></header>
+<h2>공개 기록에서 실제 동작까지</h2>
+<h3>지연을 더해도 미래 정보가 사라지지 않는다</h3>
+<p>PDS는 공개 전에 10 Hz 4차 버터워스 필터로 위상 지연 없이 처리했다. 시각 t의 값에 이후 프레임이 이미 섞일 수 있다. 델프트 논문은 누락 보간과 근골격 분석의 6 Hz 필터를 설명하지만, 내려받은 좌표마다 어떤 처리를 거쳤는지 확정하기 어렵다. 다음 검증에는 새 실험실의 필터 전 기록과 과거 신호만 쓰는 처리 과정이 필요하다.</p>
+<h3>집 화면에서 확인할 수 있는 것</h3>
+<p>같은 학습 스펙트럼 중 3 Hz까지의 180개 주파수 성분에 새 위상을 부여했다. 눈을 뜨고 단단한 바닥에 선 모의 동작 128분에서 머리 좌우 위치의 표준편차는 3.86 mm였다. 학습 자료의 4.69 mm보다 약 18% 작았다. 합성한 움직임은 이 연구의 시험 자료에 들어가지 않았다.</p>
+<p class="small"><a href="../#world/home">집에서 Q 누르기</a> · 기본 화면의 네모 표시는 첫 비교의 축별 모델이다. 다른 실험실에서 사용한 모델 H는 두 축을 함께 본다.</p>
+<h3>문헌과 공개 자료</h3>
+<ol class="sources"><li>Hsu et al. (2007). <a href="https://doi.org/10.1152/jn.01142.2006">Control and estimation of posture during quiet stance depends on multijoint coordination.</a> <i>J Neurophysiol</i>. </li><li>Honegger, van Spijker &amp; Allum (2012). <a href="https://doi.org/10.1016/j.neuroscience.2012.04.017">Coordination of the head with respect to the trunk and pelvis in the roll and pitch planes during quiet stance.</a> <i>Neuroscience</i>. </li><li>Scholz et al. (2012). <a href="https://doi.org/10.1007/s00221-012-3210-9">How visual information links to multijoint coordination during quiet standing.</a> <i>Exp Brain Res</i>. </li><li>Dos Santos, Fukuchi, Fukuchi &amp; Duarte (2017). <a href="https://doi.org/10.7717/peerj.3626">A data set with kinematic and ground reaction forces of human balance.</a> <i>PeerJ</i>. <a href="https://doi.org/10.6084/m9.figshare.4525082.v1">PDS v1</a> · CC0.</li><li>Leeuwis, van Aerts, Seth &amp; Forbes (2026). <a href="https://doi.org/10.1371/journal.pcbi.1013522">The energetic cost of human standing balance and gait initiation over a range of natural postures.</a> <i>PLoS Comput Biol</i>. <a href="https://doi.org/10.34894/rawehm">DataverseNL v1.1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li></ol>
+<p class="small">두 연구의 표지를 선별·변환해 새 예측 과제에 사용했다. 원저자들은 이 예측을 평가하지 않았다. 이 초안과 함께 개인별 기록을 재배포하지 않는다.</p>
+<h3>분석 순서와 재현</h3>
+<p class="small">각 단계의 점수를 보기 전에 해당 계획을 저장했다. 뒤의 질문은 앞의 결과를 본 뒤 정했다. 외부 사전등록은 하지 않았다. <a href="https://github.com/yj-yu/human-worldmodel/blob/308a1c9/tools/evidence/SWAY_PROTOCOL.md">308a1c9</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/95a7472/tools/evidence/SWAY_TRANSFER_PROTOCOL.md">95a7472</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/77e75a7/tools/evidence/SWAY_EXTERNAL_PROTOCOL.md">77e75a7</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/9df5463/tools/evidence/SWAY_PREFIX_PROTOCOL.md">9df5463</a>.</p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/614bb51/tools/evidence/SWAY.md">코드와 재현 절차 · 614bb51</a> · 파이썬 3.12 · NumPy 2.5.5 · 난수 시드 3626</p>
+<footer><a href="#ko-question">서 있는 동안의 머리 움직임</a><a href="#ko-question">처음으로 ↗</a></footer>
+</section>
+</article>
+<article lang="en">
+<section id="en-question">
+<header><b>Human Worldmodel</b><span>Research draft · 01 / 07</span></header>
+<p class="eyebrow">Motion forecasting · Two public datasets</p>
+<h1>Does trunk motion help predict head position?</h1>
+<p class="lead">Even a stationary person sways. How much can the pelvis and shoulders tell us about where the head will be a quarter of a second later?</p>
+<p>We fitted linear predictors on 39 adults. In ten other people from the same laboratory, three body points gave smaller mean errors in all four conditions. With coefficients frozen, the mean difference changed sign in the eyes-open task for 13 people in another laboratory.</p>
+<figure class="chart">
+<input type="radio" id="en-recent" name="en-timing" class="recent" checked><label for="en-recent">Current input</label>
+<input type="radio" id="en-early" name="en-timing" class="early"><label for="en-early">100 ms delay</label>
+<div class="recent-panel">
+<div class="stripe ticks"><span>Study and task</span><i><span>−1</span><span>0</span><span>+1</span></i><b>Difference and 95% CI (mm)</b></div>
+<div class="stripe good"><a href="#en-pds">PDS · Open, rigid</a><i class="rule" aria-hidden="true" style="--lo:38.4415%;--width:3.4391%;--dot:40.2796%"></i><b><strong>−0.194</strong> <span>[−0.231, −0.162]</span></b></div>
+<div class="stripe good"><a href="#en-pds">PDS · Three further tasks</a><i class="rule" aria-hidden="true" style="--lo:20.4036%;--width:12.3402%;--dot:26.6397%"></i><b><strong>−0.467</strong> <span>[−0.592, −0.345]</span></b></div>
+<div class="stripe bad"><a href="#en-delft">Delft · Open</a><i class="rule" aria-hidden="true" style="--lo:45.3576%;--width:32.0896%;--dot:59.9496%"></i><b><strong>+0.199</strong> <span>[−0.093, +0.549]</span></b></div>
+<div class="stripe good"><a href="#en-delft">Delft · Closed</a><i class="rule" aria-hidden="true" style="--lo:36.0272%;--width:24.2569%;--dot:45.8007%"></i><b><strong>−0.084</strong> <span>[−0.279, +0.206]</span></b></div>
+</div>
+<div class="early-panel">
+<div class="stripe ticks"><span>Study and task</span><i><span>−1</span><span>0</span><span>+1</span></i><b>Difference and 95% CI (mm)</b></div>
+<div class="stripe good"><a href="#en-pds">PDS · Open, rigid</a><i class="rule" aria-hidden="true" style="--lo:32.9916%;--width:5.5733%;--dot:35.9992%"></i><b><strong>−0.280</strong> <span>[−0.340, −0.229]</span></b></div>
+<div class="stripe good"><a href="#en-pds">PDS · Three further tasks</a><i class="rule" aria-hidden="true" style="--lo:6.0799%;--width:19.4002%;--dot:15.7296%"></i><b><strong>−0.685</strong> <span>[−0.878, −0.490]</span></b></div>
+<div class="stripe bad"><a href="#en-delft">Delft · Open</a><i class="rule" aria-hidden="true" style="--lo:43.9021%;--width:46.1598%;--dot:65.3713%"></i><b><strong>+0.307</strong> <span>[−0.122, +0.801]</span></b></div>
+<div class="stripe good"><a href="#en-delft">Delft · Closed</a><i class="rule" aria-hidden="true" style="--lo:31.2389%;--width:33.6711%;--dot:45.1249%"></i><b><strong>−0.098</strong> <span>[−0.375, +0.298]</span></b></div>
+</div>
+<figcaption>Figure 1. Three points minus a two-axis head model with 32 lags. Left favours three points. Dots show the mean paired difference. Lines show 95% intervals from resampling participants.</figcaption></figure>
+<p>Across three further tasks in the original laboratory, the three-point model reduced mean error by 0.467 mm. In the eyes-open Delft task, mean error rose by 0.199 mm. Improvements for seven of 13 people were outweighed by larger losses in the others.</p>
+<div class="summary"><p><strong>Does a brief calibration help?</strong></p>
+<p>In six further tasks we used the first 20 s to weight two forecasts. The mean difference versus equal weights was −0.039 mm. The 95% interval [−0.130, +0.045] mm allows both benefit and harm.</p></div>
+<p class="meta">AI-assisted analysis · No peer review or submission. This retrospective analysis of released coordinates cannot assess a person’s balance or fall risk.</p>
+<div class="jump"><a href="#en-method">Methods</a>
+<a href="#en-pds">PDS</a>
+<a href="#en-delft">Delft</a>
+<a href="#en-calibration">Calibration</a>
+<a href="#en-targets">Lean targets</a>
+<a href="#en-sources">Sources</a></div>
+<footer><a href="#en-question">Head motion during quiet standing</a><a href="#en-method">Next ↗</a></footer>
+</section>
+<section id="en-method">
+<header><b>Human Worldmodel</b><span>Research draft · 02 / 07</span></header>
+<h2>From ten markers to six coordinates</h2>
+<p>Standing involves coordination across joints. The coupling of head and trunk rotation varies with frequency [1–3]. We ask whether these relationships add predictive information beyond recent head motion. This analysis cannot identify a neural controller or the direction of a causal effect.</p>
+<figure><div class="timeline"><span>Pelvis<small>Four iliac spines</small></span><span>Shoulders<small>Two shoulder markers</small></span><span>Head<small>Four front and rear markers</small></span></div>
+<figcaption>Figure 2. For each centroid we retain anterior and rightward positions in mm. These marker averages should be distinguished from centres of pressure or mass.</figcaption></figure>
+<h3>When the forecast starts</h3>
+<p>We averaged consecutive, non-overlapping groups of five frames at 100 Hz. After the final frame of block t, we predicted the head five blocks ahead at 20 Hz. For a delay check, we withheld the last two blocks and fitted a 350 ms forecast to keep the same target time.</p>
+<h3>One covariance estimate for both laboratories</h3>
+<p>We demeaned each training trial and applied a periodic Hann window. We normalised cross-spectra by window energy, dropped DC and averaged within and then across participants. The inverse transform gave lagged covariances. At evaluation the only features were observed displacements.</p>
+<p class="eq">u<sub>k</sub> = x<sub>t</sub> − x<sub>t−k</sub> &nbsp; · &nbsp; ŷ<sub>t+5</sub> = y<sub>t</sub> + Bᵀu</p>
+<p>Here x denotes input coordinates and y head position. J uses 36 features at lags 1, 2, 4, 8, 16 and 32 from all three points. H uses 64 features from both head axes at all 32 lags. We solved for the least-squares weights B of future displacement after adding 0.001 times each input variance to the covariance diagonal.</p>
+<h3>Differences and uncertainty</h3>
+<p>We pooled squared horizontal distances across repetitions and times within person and condition, then took the square root (RMSE). Each person had equal weight. Intervals use the 2.5th and 97.5th percentiles of 20,000 paired resamples of participants. Samples are small and training uncertainty is excluded.</p>
+<footer><a href="#en-question">Head motion during quiet standing</a><a href="#en-pds">Next ↗</a></footer>
+</section>
+<section id="en-pds">
+<header><b>Human Worldmodel</b><span>Research draft · 03 / 07</span></header>
+<h2>The advantage persisted on foam</h2>
+<p>In PDS v1 [4], 49 adults stood barefoot with heels 10 cm apart. We fitted on 117 eyes-open, rigid-surface trials of 60 s from 39 people. We held out all trials of ten people with identifier remainder 4 modulo 5. No record was excluded for missing markers.</p>
+<h3>First test · New people in the training condition</h3>
+<p>The initial control predicted each axis separately from six lags. We made 1,128 forecasts in each of 30 trials. At 250 ms the mean difference was −0.193 mm, with a 95% interval of [−0.231, −0.160] mm. All ten improved.</p>
+<table><caption>Table 1. Head RMSE (mm) by horizon. Difference is J minus separate axes.</caption><thead><tr>
+<th scope="col">Horizon (ms)</th>
+<th scope="col">Hold</th>
+<th scope="col">Velocity</th>
+<th scope="col">Separate</th>
+<th scope="col">Joint J</th>
+<th scope="col">Difference</th>
+</tr></thead><tbody>
+<tr><th scope="row">250</th>
+<td data-key="Hold">1.752</td>
+<td data-key="Velocity">1.441</td>
+<td data-key="Separate">0.915</td>
+<td data-key="Joint J">0.722</td>
+<td data-key="Difference">−0.193</td>
+</tr>
+<tr><th scope="row">500</th>
+<td data-key="Hold">3.194</td>
+<td data-key="Velocity">3.331</td>
+<td data-key="Separate">2.250</td>
+<td data-key="Joint J">1.897</td>
+<td data-key="Difference">−0.353</td>
+</tr>
+<tr><th scope="row">1000</th>
+<td data-key="Hold">5.259</td>
+<td data-key="Velocity">7.659</td>
+<td data-key="Separate">4.583</td>
+<td data-key="Joint J">4.323</td>
+<td data-key="Difference">−0.260</td>
+</tr>
+<tr><th scope="row">2000</th>
+<td data-key="Hold">7.176</td>
+<td data-key="Velocity">15.526</td>
+<td data-key="Separate">6.868</td>
+<td data-key="Joint J">6.804</td>
+<td data-key="Difference">−0.064</td>
+</tr>
+</tbody></table>
+<p class="small">Velocity extrapolates the last 250 ms. By 2 s the head difference was small. For shoulders at 2 s the interval spanned zero.</p>
+<h3>Second test · Denser history and new conditions</h3>
+<p>We added 90 trials from the same ten people. All comparisons with H used 1,126 common origins per trial. Averaging the three new conditions within each person gave a mean difference of −0.467 mm with a 95% interval of [−0.592, −0.345] mm.</p>
+<table><caption>Table 2. RMSE (mm) at matched times. Difference is J − H.</caption><thead><tr>
+<th scope="col">Condition</th>
+<th scope="col">H</th>
+<th scope="col">Head + shoulders</th>
+<th scope="col">Head + pelvis</th>
+<th scope="col">J</th>
+<th scope="col">J 32</th>
+<th scope="col">Diff.</th>
+</tr></thead><tbody>
+<tr><th scope="row">Open · Rigid</th>
+<td data-key="H">0.916</td>
+<td data-key="Head + shoulders">0.750</td>
+<td data-key="Head + pelvis">0.829</td>
+<td data-key="J">0.722</td>
+<td data-key="J 32">0.719</td>
+<td data-key="Diff.">−0.194</td>
+</tr>
+<tr><th scope="row">Closed · Rigid</th>
+<td data-key="H">1.070</td>
+<td data-key="Head + shoulders">0.865</td>
+<td data-key="Head + pelvis">0.973</td>
+<td data-key="J">0.829</td>
+<td data-key="J 32">0.824</td>
+<td data-key="Diff.">−0.241</td>
+</tr>
+<tr><th scope="row">Open · Foam</th>
+<td data-key="H">1.911</td>
+<td data-key="Head + shoulders">1.500</td>
+<td data-key="Head + pelvis">1.715</td>
+<td data-key="J">1.450</td>
+<td data-key="J 32">1.454</td>
+<td data-key="Diff.">−0.460</td>
+</tr>
+<tr><th scope="row">Closed · Foam</th>
+<td data-key="H">2.638</td>
+<td data-key="Head + shoulders">2.036</td>
+<td data-key="Head + pelvis">2.311</td>
+<td data-key="J">1.937</td>
+<td data-key="J 32">1.943</td>
+<td data-key="Diff.">−0.700</td>
+</tr>
+<tr><th scope="row">Three further tasks</th>
+<td data-key="H">1.873</td>
+<td data-key="Head + shoulders">1.467</td>
+<td data-key="Head + pelvis">1.667</td>
+<td data-key="J">1.406</td>
+<td data-key="J 32">1.407</td>
+<td data-key="Diff.">−0.467</td>
+</tr>
+<tr><th scope="row">Three · 100 ms delay</th>
+<td data-key="H">3.069</td>
+<td data-key="Head + shoulders">2.558</td>
+<td data-key="Head + pelvis">2.692</td>
+<td data-key="J">2.383</td>
+<td data-key="J 32">2.382</td>
+<td data-key="Diff.">−0.685</td>
+</tr>
+</tbody></table>
+<p class="small">Two-point models used six lags. J 32 used all 32 lags at three points. The three-task mean excludes the first row. Adding shoulders accounted for much of the gain.</p>
+<footer><a href="#en-question">Head motion during quiet standing</a><a href="#en-delft">Next ↗</a></footer>
+</section>
+<section id="en-delft">
+<header><b>Human Worldmodel</b><span>Research draft · 04 / 07</span></header>
+<h2>More people improved, yet mean error rose</h2>
+<p>In a separate TU Delft study [5], 13 people wore a metabolic analyser and stood in a preferred posture for five minutes per trial. We selected ten of 43 markers, orienting the axes from shoulder and pelvic markers in the first second. Regression weights stayed fixed.</p>
+<div class="summary"><p><strong>Primary test · Eyes open</strong></p>
+<p>RMSE was 1.912 mm for J and 1.713 mm for H. The difference was +0.199 mm, with a 95% interval of [−0.093, +0.549] mm. The mean benefit did not replicate.</p></div>
+<table><caption>Table 3. Delft head RMSE (mm). Final two columns have a 100 ms input delay.</caption><thead><tr>
+<th scope="col">Predictor</th>
+<th scope="col">Open</th>
+<th scope="col">Closed</th>
+<th scope="col">Open · delay</th>
+<th scope="col">Closed · delay</th>
+</tr></thead><tbody>
+<tr><th scope="row">Hold</th>
+<td data-key="Open">3.649</td>
+<td data-key="Closed">3.289</td>
+<td data-key="Open · delay">4.960</td>
+<td data-key="Closed · delay">4.468</td>
+</tr>
+<tr><th scope="row">Velocity</th>
+<td data-key="Open">2.732</td>
+<td data-key="Closed">2.527</td>
+<td data-key="Open · delay">4.150</td>
+<td data-key="Closed · delay">3.862</td>
+</tr>
+<tr><th scope="row">Head axes · six lags</th>
+<td data-key="Open">1.717</td>
+<td data-key="Closed">1.553</td>
+<td data-key="Open · delay">2.822</td>
+<td data-key="Closed · delay">2.550</td>
+</tr>
+<tr><th scope="row">Head axes · H</th>
+<td data-key="Open">1.713</td>
+<td data-key="Closed">1.547</td>
+<td data-key="Open · delay">2.818</td>
+<td data-key="Closed · delay">2.544</td>
+</tr>
+<tr><th scope="row">Head and shoulders</th>
+<td data-key="Open">1.880</td>
+<td data-key="Closed">1.449</td>
+<td data-key="Open · delay">3.048</td>
+<td data-key="Closed · delay">2.427</td>
+</tr>
+<tr><th scope="row">Head and pelvis</th>
+<td data-key="Open">1.802</td>
+<td data-key="Closed">1.535</td>
+<td data-key="Open · delay">2.955</td>
+<td data-key="Closed · delay">2.504</td>
+</tr>
+<tr><th scope="row">Three points · J</th>
+<td data-key="Open">1.912</td>
+<td data-key="Closed">1.463</td>
+<td data-key="Open · delay">3.125</td>
+<td data-key="Closed · delay">2.447</td>
+</tr>
+<tr><th scope="row">Three points · 32 lags</th>
+<td data-key="Open">1.912</td>
+<td data-key="Closed">1.465</td>
+<td data-key="Open · delay">3.117</td>
+<td data-key="Closed · delay">2.444</td>
+</tr>
+</tbody></table>
+<p class="small">One of 25 open and one of 26 closed recordings lacked both anterior pelvic markers. Missing data ruled out 233 more open windows. All 13 people contributed to 142,821 open and 149,019 closed forecasts.</p>
+<h3>Direction and magnitude answer different questions</h3>
+<p>With eyes open, J helped 7 people. The median change was −0.025 mm. Larger losses outweighed the gains. Omitting each participant in turn left a positive mean from +0.081 to +0.257 mm. The two-sided sign test gave p = 1.</p>
+<p>With eyes closed, 11 improved. The sign test (p = 0.022) concerns direction only. The mean difference was −0.084 mm and its interval [−0.279, +0.206] mm spans zero. We cannot isolate vision or equipment as the source of the discrepancy.</p>
+<footer><a href="#en-question">Head motion during quiet standing</a><a href="#en-calibration">Next ↗</a></footer>
+</section>
+<section id="en-calibration">
+<header><b>Human Worldmodel</b><span>Research draft · 05 / 07</span></header>
+<h2>Can the first 20 seconds set the weights?</h2>
+<p>Variation in the preferred-stance results prompted a follow-up. We opened previously unused trials in which the same Delft participants matched their centre of pressure to six visual targets for about two minutes each. These trials test a new task in familiar participants.</p>
+<figure><div class="timeline"><span>0–20 s<small>Fit · t = 34…394</small></span><span>20–21.7 s<small>Fresh history</small></span><span>≥ 21.7 s<small>Score · t ≥ 434</small></span></div>
+<figcaption>Figure 3. Here t is the zero-based origin index. Calibration targets end at block 399. The first evaluation window starts at block 400 and predicts block 439. Upstream preprocessing could cross the boundary.</figcaption></figure>
+<p>One scalar a per recording was shared across axes and fixed after calibration. With observed position y and D = J − H, we minimised the sum of squared errors over the first segment, constraining a to [0, 1].</p>
+<p class="eq">H + aD &nbsp; · &nbsp; a = clip<sub>[0,1]</sub> (Σ D · (y − H) / Σ D · D)</p>
+<h3>What is the right comparison?</h3>
+<p>A simple average can already outperform its two components. We therefore specified a = 0.5 as the primary control. Calibration averaged 1.167 mm. All comparisons below use the same 12 people and scoring windows.</p>
+<table><caption>Table 4. Calibrated minus comparator (mm). Wins count people out of 12.</caption><thead><tr>
+<th scope="col">Comparator</th>
+<th scope="col">RMSE</th>
+<th scope="col">Difference</th>
+<th scope="col">95% interval</th>
+<th scope="col">Wins</th>
+</tr></thead><tbody>
+<tr><th scope="row">Equal mix · primary</th>
+<td data-key="RMSE">1.206</td>
+<td data-key="Difference">−0.039</td>
+<td data-key="95% interval">[−0.130, +0.045]</td>
+<td data-key="Wins">9</td>
+</tr>
+<tr><th scope="row">Head H</th>
+<td data-key="RMSE">1.337</td>
+<td data-key="Difference">−0.170</td>
+<td data-key="95% interval">[−0.269, −0.065]</td>
+<td data-key="Wins">11</td>
+</tr>
+<tr><th scope="row">Three points J</th>
+<td data-key="RMSE">1.276</td>
+<td data-key="Difference">−0.109</td>
+<td data-key="95% interval">[−0.214, −0.028]</td>
+<td data-key="Wins">8</td>
+</tr>
+<tr><th scope="row">Choose one in 20 s</th>
+<td data-key="RMSE">1.197</td>
+<td data-key="Difference">−0.030</td>
+<td data-key="95% interval">[−0.048, −0.015]</td>
+<td data-key="Wins">9</td>
+</tr>
+<tr><th scope="row">Other 12 · preferred</th>
+<td data-key="RMSE">1.225</td>
+<td data-key="Difference">−0.058</td>
+<td data-key="95% interval">[−0.147, +0.033]</td>
+<td data-key="Wins">10</td>
+</tr>
+<tr><th scope="row">Same person · preferred</th>
+<td data-key="RMSE">1.196</td>
+<td data-key="Difference">−0.029</td>
+<td data-key="95% interval">[−0.121, +0.050]</td>
+<td data-key="Wins">8</td>
+</tr>
+</tbody></table>
+<p class="small">Selection uses the lower squared error during calibration. The last two controls pool both preferred-stance conditions to estimate a. They require different amounts and sources of data.</p>
+<footer><a href="#en-question">Head motion during quiet standing</a><a href="#en-targets">Next ↗</a></footer>
+</section>
+<section id="en-targets">
+<header><b>Human Worldmodel</b><span>Research draft · 06 / 07</span></header>
+<h2>What does the average hide?</h2>
+<p>One recording per target lacked pelvic markers. We used 146 of 152 recordings, with 52,664 calibration and 285,969 scoring origins. One participant lacked the 0° condition. The primary analysis covered 141 trials of 12 people and gave the six target RMSEs equal weight within each person.</p>
+<div class="summary"><p><strong>Calibration benefit remains uncertain</strong></p><p>9 people improved over equal weights. The mean difference was −0.039 mm and the median was −0.026 mm. The 95% interval was [−0.130, +0.045] mm. The two-sided sign test gave p = 0.146.</p></div>
+<table><caption>Table 5. All available people per target (mm). Difference is calibrated minus equal.</caption><thead><tr>
+<th scope="col">Target lean</th>
+<th scope="col">People</th>
+<th scope="col">Trials</th>
+<th scope="col">Calibrated</th>
+<th scope="col">Equal</th>
+<th scope="col">Wins</th>
+<th scope="col">Diff.</th>
+</tr></thead><tbody>
+<tr><th scope="row">−1.15°</th>
+<td data-key="People">13</td>
+<td data-key="Trials">25</td>
+<td data-key="Calibrated">1.421</td>
+<td data-key="Equal">1.334</td>
+<td data-key="Wins">8</td>
+<td data-key="Diff.">+0.088</td>
+</tr>
+<tr><th scope="row">0.00°</th>
+<td data-key="People">12</td>
+<td data-key="Trials">24</td>
+<td data-key="Calibrated">1.128</td>
+<td data-key="Equal">1.207</td>
+<td data-key="Wins">8</td>
+<td data-key="Diff.">−0.079</td>
+</tr>
+<tr><th scope="row">1.15°</th>
+<td data-key="People">13</td>
+<td data-key="Trials">23</td>
+<td data-key="Calibrated">1.084</td>
+<td data-key="Equal">1.099</td>
+<td data-key="Wins">8</td>
+<td data-key="Diff.">−0.016</td>
+</tr>
+<tr><th scope="row">2.29°</th>
+<td data-key="People">13</td>
+<td data-key="Trials">24</td>
+<td data-key="Calibrated">1.146</td>
+<td data-key="Equal">1.194</td>
+<td data-key="Wins">10</td>
+<td data-key="Diff.">−0.047</td>
+</tr>
+<tr><th scope="row">3.44°</th>
+<td data-key="People">13</td>
+<td data-key="Trials">25</td>
+<td data-key="Calibrated">0.920</td>
+<td data-key="Equal">1.049</td>
+<td data-key="Wins">11</td>
+<td data-key="Diff.">−0.129</td>
+</tr>
+<tr><th scope="row">5.73°</th>
+<td data-key="People">13</td>
+<td data-key="Trials">25</td>
+<td data-key="Calibrated">1.298</td>
+<td data-key="Equal">1.351</td>
+<td data-key="Wins">7</td>
+<td data-key="Diff.">−0.054</td>
+</tr>
+</tbody></table>
+<p class="small">Angles describe the prescribed whole-body lean. Actual lean can differ. The sample changes across rows, so averaging the final column does not recover the primary estimate.</p>
+<p>The median weight on J was 0.780, with quartiles 0.618 and 0.937. In 26 trials J received all the weight. None used only H. At the backward target, eight of 13 people improved but mean error rose by 0.088 mm.</p>
+<h3>What the comparisons support</h3>
+<p>Trunk information helped within the first laboratory. The same coefficients gave inconsistent gains elsewhere. Learning a weight in 20 s reduced error against the individual forecasts, but its advantage over averaging remains uncertain. Secondary analyses have no multiplicity adjustment.</p>
+<footer><a href="#en-question">Head motion during quiet standing</a><a href="#en-sources">Next ↗</a></footer>
+</section>
+<section id="en-sources">
+<header><b>Human Worldmodel</b><span>Research draft · 07 / 07</span></header>
+<h2>From released traces to a moving body</h2>
+<h3>Why the delay check cannot rule out leakage</h3>
+<p>PDS used a fourth-order 10 Hz zero-lag Butterworth filter before release. Future frames may already affect the coordinates at t. The Delft report describes gap filling and 6 Hz filtering in a musculoskeletal workflow. The exact history of each exported coordinate is uncertain. A new laboratory should test unfiltered streams with causal processing and measured latency.</p>
+<h3>What the apartment demonstrates</h3>
+<p>We synthesised motion with fresh phases for 180 frequencies up to 3 Hz from the same training spectrum. Across 128 simulated minutes of eyes-open standing on rigid ground, mean lateral head SD was 3.86 mm, about 18% below the 4.69 mm in training. Simulations contributed no observations to the forecast tests.</p>
+<p class="small"><a href="../#world/home">Press Q in the apartment</a> · The default square marks the original independent-axis control. The external control H uses both axes together.</p>
+<h3>References and data</h3>
+<ol class="sources"><li>Hsu et al. (2007). <a href="https://doi.org/10.1152/jn.01142.2006">Control and estimation of posture during quiet stance depends on multijoint coordination.</a> <i>J Neurophysiol</i>. </li><li>Honegger, van Spijker &amp; Allum (2012). <a href="https://doi.org/10.1016/j.neuroscience.2012.04.017">Coordination of the head with respect to the trunk and pelvis in the roll and pitch planes during quiet stance.</a> <i>Neuroscience</i>. </li><li>Scholz et al. (2012). <a href="https://doi.org/10.1007/s00221-012-3210-9">How visual information links to multijoint coordination during quiet standing.</a> <i>Exp Brain Res</i>. </li><li>Dos Santos, Fukuchi, Fukuchi &amp; Duarte (2017). <a href="https://doi.org/10.7717/peerj.3626">A data set with kinematic and ground reaction forces of human balance.</a> <i>PeerJ</i>. <a href="https://doi.org/10.6084/m9.figshare.4525082.v1">PDS v1</a> · CC0.</li><li>Leeuwis, van Aerts, Seth &amp; Forbes (2026). <a href="https://doi.org/10.1371/journal.pcbi.1013522">The energetic cost of human standing balance and gait initiation over a range of natural postures.</a> <i>PLoS Comput Biol</i>. <a href="https://doi.org/10.34894/rawehm">DataverseNL v1.1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li></ol>
+<p class="small">We selected and transformed markers from both studies for a new task. The source authors did not evaluate these predictors. No individual records accompany the draft.</p>
+<h3>Audit trail</h3>
+<p class="small">Each versioned plan preceded its own scores. Earlier results informed later questions. There was no external registration. <a href="https://github.com/yj-yu/human-worldmodel/blob/308a1c9/tools/evidence/SWAY_PROTOCOL.md">308a1c9</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/95a7472/tools/evidence/SWAY_TRANSFER_PROTOCOL.md">95a7472</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/77e75a7/tools/evidence/SWAY_EXTERNAL_PROTOCOL.md">77e75a7</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/9df5463/tools/evidence/SWAY_PREFIX_PROTOCOL.md">9df5463</a>.</p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/614bb51/tools/evidence/SWAY.md">Analysis and reproduction · 614bb51</a> · Python 3.12 · NumPy 2.5.5 · Seed 3626</p>
+<footer><a href="#en-question">Head motion during quiet standing</a><a href="#en-question">Top ↗</a></footer>
+</section>
+</article>
+<!-- end study -->
+</main>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # 가만히 서 있을 때도 어디가 얼마나 움직일까
 
-[집에서 열기](https://yj-yu.github.io/human-worldmodel/#world/home) · [집 조작](68-home.md) · [실험과 코드](../tools/evidence/SWAY.md)
+[집에서 열기](https://yj-yu.github.io/human-worldmodel/#world/home) · [집 조작](68-home.md) · [두 실험실의 결과와 개인 보정](https://yj-yu.github.io/human-worldmodel/research/standing.html) · [실험과 코드](../tools/evidence/SWAY.md)
 
 거실에서 **인물의 몸통**을 누르거나 **Q**를 누르세요. 휴대폰에서는 **몸속 → 자세**도 됩니다. 입력창에는 `서 있는 자세 보여줘` 또는 `show standing balance`를 쓸 수 있습니다.
 

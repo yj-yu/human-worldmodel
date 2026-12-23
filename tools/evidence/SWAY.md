@@ -1,5 +1,9 @@
 # Can the torso help predict the head?
 
+[Korean and English draft](https://yj-yu.github.io/human-worldmodel/research/standing.html) · [Research index](https://yj-yu.github.io/human-worldmodel/research/)
+
+Switch the input delay on Figure 1, or select a language and print to A4. The printed figure always shows the main comparison. Tables 2 and 3 also report the delayed scores. Verify the document with `python tools/evidence/sway_paper.py`. Use `--write` after editing the draft generator. It checks the hashes of the fit and four aggregate reports.
+
 We estimated **horizontal head position 250 ms ahead** during quiet standing. For ten held-out participants, combining pelvis, shoulder and head motion reduced mean error from 0.915 to 0.722 mm against separate coordinate models. A second comparison against a denser head-only predictor in three additional standing conditions gave a 0.467 mm reduction. Both tests use one laboratory and the same ten test participants. **The advantage did not replicate in a second laboratory** in [the external eyes-open test](#a-new-laboratory-changed-the-result). The clock starts after the last included sample of each five-frame mean.
 
 ## What was measured

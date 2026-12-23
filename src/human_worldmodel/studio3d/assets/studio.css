@@ -54841,6 +54841,25 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   font-size: 16px;
   white-space: nowrap;
 }
+#hm-root #hm-st-card header .w-research-link {
+  margin-left: auto;
+  white-space: nowrap;
+  padding-block: 6px;
+  font-size: 11px;
+}
+@media (max-width: 1050px), (max-height: 685px) {
+  #hm-root #hm-st-card header:has(.w-research-link) small {
+    display: none;
+  }
+}
+@media (max-height: 532px) and (min-width: 520px) {
+  #hm-root #hm-st-card header:has(.w-research-link) {
+    gap: 4px;
+  }
+  #hm-root #hm-st-card header:has(.w-research-link) strong {
+    font-size: 12px;
+  }
+}
 #hm-st-card header small {
   color: #90dfce;
   font-weight: 600;

@@ -141,7 +141,9 @@
 
 [두 번째 연구](docs/19-sensor-forecast.md)에서는 43명의 270끼로 식후 반응을 학습했습니다. 다른 기관의 58명, 652끼에 시험했을 때 영양 성분을 더 알려주면 두 시점의 평균 절대오차가 0.78 mg/dL 늘었습니다. 기존 생리식에 최근 관측을 반영하는 방법이 이 자료에서 가장 오차가 작았습니다.
 
-[연구 초안 11편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [직전 활동 길이와 복귀 예측](https://yj-yu.github.io/human-worldmodel/research/duration.html)은 2016~17년 미국 성인 20,033명의 일지에 적용했습니다. 길이를 더해 얻은 평균 개선은 작았고, 직전 활동이 1~4분이었던 경우 오차가 커졌습니다. [게임에서 같은 상황 비교하기](docs/68-home.md#직전-활동이-얼마나-길었을까)
+[연구 초안 12편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [머리 위치 예측](https://yj-yu.github.io/human-worldmodel/research/standing.html)에서 골반과 어깨를 함께 관측한 효과가 다른 실험실로 옮겼을 때 달라지는 양상을 비교했습니다.
+
+[직전 활동 길이와 복귀 예측](https://yj-yu.github.io/human-worldmodel/research/duration.html)은 2016~17년 미국 성인 20,033명의 일지에 적용했습니다. 길이를 더해 얻은 평균 개선은 작았고, 직전 활동이 1~4분이었던 경우 오차가 커졌습니다. [게임에서 같은 상황 비교하기](docs/68-home.md#직전-활동이-얼마나-길었을까)
 
 [직전 활동과 생활 예측 연구 초안](https://yj-yu.github.io/human-worldmodel/research/destination.html) · [한국어 해설](docs/35-training-plan.md#식사-전에-하던-일로-돌아갈까) · [3D 집에서 비교하기](docs/68-home.md#끊겼던-일로-돌아가는지-비교하기). 미국 성인 일지 18,511건에서 15분 뒤 활동이 바뀐 경우, 직전 활동을 기억하면 다음 분류를 맞힌 비율이 47.60%에서 48.63%로 올랐습니다. 전체 시점의 정답률은 거의 같았습니다.
 
