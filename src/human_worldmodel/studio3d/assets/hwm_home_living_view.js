@@ -21,6 +21,7 @@
         hands: ['손 씻기', 'Hand washing'],
         cleanup: ['식탁 정리', 'Clean up'],
         opening: ['창 닫기', 'Close window'],
+        particles: ['들숨 PM₂.₅', 'Inhaled PM₂.₅'],
       }[k],
     );
   // Partial recipes retain their unrounded source even when the ordinary
@@ -90,6 +91,7 @@
       <p>${t('활동이 두 번 바뀐 뒤부터 적용합니다. 효과는 작고, 1~4분 활동에서는 오차가 커졌습니다.', 'Starts after two changes. Gains were small and errors rose for 1–4 minute activities.')}</p>
       </div>
       </div>
+      ${S.HomeAirGoalView?.editor(plan, t) ?? ''}
       <details id="hm-goals"><summary>${t('게임 목표 조절', 'Adjust game targets')}</summary>
         <p>${t('활동과 탄수화물은 시작 전 2시간부터 누적합니다. 0으로 두면 자전거나 간식을 고르지 않습니다. 수분은 하루 시작 대비 변화량이며 목표에서 ±45 mL까지 허용합니다.', 'Energy and carbs count from two hours before the run. Set either to zero to skip cycling or snacks. Net fluid is relative to day start with ±45 mL tolerance.')}</p>
         ${keys.map(field).join('')}
@@ -110,6 +112,7 @@
   function options($) {
     return {
       search: $('goal-search')?.value,
+      ...($('goal-filter')?.checked ? { airBudget: $('goal-budget').valueAsNumber } : {}),
       food: $('goal-food').value,
       tidy: $('goal-tidy').checked,
       mode: $('goal-mode').value,
@@ -298,6 +301,7 @@
       <p>${when} · ${t('첫 행동 뒤 쉬는 경우의 예측', 'Forecast with rest after the first action')}</p>
       ${readings(c.now, base.after, best.after, [t('현재', 'Now'), t('제자리', 'Stay'), t('선택', 'Pick')], c.reason, l)}
       ${c.now.dishes || best.after.dishes ? `<p>${t('남은 설거지', 'Washing left')} · ${c.now.dishes} → ${best.after.dishes}${t('분', ' min')}</p>` : ''}
+      ${c.air ? S.HomeAirGoalView.forecast(c, best, day, l) : ''}
       ${missing(best.job, t)}
     </div>
     ${diary(c, day, l)}
@@ -311,6 +315,7 @@
         <p>${r.metres.toFixed(1)} m · ${l.at(day.start, c.at)} → ${l.at(day.start, r.end)}</p>
         ${r.cost.rhythm == null ? '' : `<p>${t('목표 점수', 'Targets')} ${r.neutral.toFixed(3)} + ${t('생활 리듬', 'Time use')} ${r.cost.rhythm.toFixed(3)}</p>`}
         ${readings(c.now, base.after, r.after, [t('현재', 'Now'), t('제자리', 'Stay'), t('비교', 'Trial')], null, l)}
+        ${c.air ? S.HomeAirGoalView.forecast(c, r, day, l, true) : ''}
         ${missing(r.job, t)}
       </details>`,
         )
@@ -328,6 +333,7 @@
         <p>${t('게임 목표와 모의 결과', 'Targets and simulated result')}</p>
         ${readings(steps[0].now, plan.goal, now, [t('시작', 'Start'), t('목표', 'Goal'), t('결과', 'End')], null, l, true)}
       </div>
+      ${plan.airBudget ? S.HomeAirGoalView.summary(session, day, l) : ''}
       <h4>${t('어떻게 골랐을까?', 'How were the choices made?')}</h4>
       ${plan.duration ? `<p class="hm-change-total">${t('길이 적용', 'Length used')} · ${steps.filter((s) => s.pattern?.previousMinutes).length} / ${steps.length} · ${t('선택 변경', 'Changed pick')} ${steps.filter((s) => s.best !== s.noDuration).length}</p>` : ''}
       ${plan.history ? `<p class="hm-change-total">${t('직전 활동으로 달라진 선택', 'Choices affected by history')} · ${steps.filter((s) => s.best !== s.noHistory).length} / ${steps.length}</p>` : ''}
@@ -340,6 +346,7 @@
     </div>`;
   }
   function mountLog(content, session, l) {
+    if (session.plan.airBudget) S.HomeAirGoalView.mount(content, session, l);
     // Even a short run can include hundreds of simulated alternatives.
     // Only build their tables when someone opens the corresponding visit.
     content.querySelectorAll('.hm-decision').forEach((box, i) => {
@@ -416,6 +423,7 @@
         'calibrated_return_given_change',
         ...diaryNames.map((k) => 'duration_given_change_' + k),
       );
+    const trace = session.plan.airBudget && S.HomeAirGoal.account(session.day, session.plan);
     const data = [
       fields.concat(
         ...['goal', 'now', 'predicted', 'simulated_end'].map((prefix) => tags.map((k) => prefix + '_' + k)),
@@ -428,6 +436,7 @@
         ],
         activityFields,
         session.plan.search ? (S.HomeForecastView?.fields ?? []) : [],
+        trace ? S.HomeAirGoalView.fields : [],
       ),
     ];
     for (const [index, step] of session.steps.entries()) {
@@ -503,6 +512,7 @@
               ]
             : []),
           ...(session.plan.search ? (S.HomeForecastView?.cells(step.search, row.model) ?? []) : []),
+          ...(trace ? S.HomeAirGoalView.cells(step, row, trace, next?.at ?? session.day.at) : []),
         ]);
       }
     }

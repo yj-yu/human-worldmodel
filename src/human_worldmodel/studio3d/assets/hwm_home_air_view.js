@@ -16,7 +16,7 @@
       $('cadr').valueAsNumber,
     );
   }
-  function plot(selected, other, minimum, at = null) {
+  function plot(selected, other, minimum, at = null, target = null) {
     const n = selected.length - 1;
     const lo = Math.min(...selected, ...other),
       hi = Math.max(...selected, ...other);
@@ -28,6 +28,7 @@
     }
     return `<svg viewBox="0 0 296 76" fill="none" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true">
       <path d="M6 9H290M6 38H290M6 67H290" stroke="#ffffff20" stroke-width="1"/>
+      ${target !== null && target >= lo && target <= hi ? `<path d="M6 ${y(target)}h284" stroke="white" stroke-width="1.5" stroke-dasharray="1 4" opacity=".8"/>` : ''}
       ${line(other, 'var(--hm-warm)', true)}${line(selected, 'var(--hm-accent)')}
       <circle cx="6" cy="${y(selected[0])}" r="3.4" fill="#fff"/>
       ${

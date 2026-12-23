@@ -18,7 +18,7 @@ def run(script):
             "-e",
             """
     const assert=require("node:assert/strict");
-    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_outdoor","home_day","home_air","home_particles","home_hob","home_jaw",
+    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_outdoor","home_day","home_air","home_particles","home_air_goal","home_hob","home_jaw",
                          "walkway_motion","home_footsteps","home_gait","home_sneaker",
                          "pedal_data","pedal_model","home_pedal",
                          "chair_motion","home_chair","home_chair_lens","home_visibility"])
@@ -2386,6 +2386,8 @@ LIVING = (
     require('./hwm_home_tasks');
     require('./hwm_world_view');
     require('./hwm_home_view');
+    require('./hwm_home_air_view');
+    require('./hwm_home_air_goal_view');
     require('./hwm_home_living_view');
     const {HomeLiving:L,HomeLivingView:V}=HWMStudio;
     const quiet={carbs:0,energy:0,retained:0,roomCO2:1000};
@@ -2417,6 +2419,155 @@ LIVING = (
     };
 """
 )
+
+
+def test_autoplay_particle_target_preserves_the_rest_of_the_prompt():
+    run(
+        LIVING
+        + """
+    (async()=>{
+      for(const [text,goal] of [
+        ['들숨 목표 4µg, 한 시간 알아서 생활해',4],
+        ['초미세먼지 들숨 한도 0.1 마이크로그램으로 스스로 생활 60분',0.1],
+        ['PM2.5 inhaled target of 999 ug, autoplay for one hour',999],
+      ])assert.deepEqual(await read(text),{living:{airBudget:goal,minutes:60}});
+      const req=await read('서울 초미세먼지 2021-12-07, 들숨 목표 4.5μg, 평일처럼 30분 알아서 생활해');
+      assert.equal(req.setup.day.ambient,'2021-12-07');
+      assert.equal(req.living.airBudget,4.5);
+      assert.equal(req.living.mode,'weekday');
+      assert.equal(req.living.minutes,30);
+      for(const value of [0,1000,NaN,0.12,Infinity,null,'4.5'])
+        assert.throws(()=>L.start(record.day,{airBudget:value}),/homeAirBudget/);
+      for(const text of ['들숨 목표 4g, 알아서 생활해','들숨 목표 -4µg, 알아서 생활해',
+           '들숨 목표 4.05μg, 스스로 생활','들숨 목표 3µg, 물 300ml 마셔',
+           'inhaled budget 20 µg/m³, autoplay','들숨 목표 4µg, 들숨 목표 3µg, 스스로 생활'])
+        await assert.rejects(read(text),/homeAirBudget|homeAutoSyntax/);
+      await assert.rejects(read('공기청정기 300, 들숨 목표 4µg, 알아서 생활해'),/homeAirConflict/);
+      assert.equal(record.day.cadr,0);
+      assert.equal(record.day.ambient,15);
+    })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
+def test_particle_choices_match_the_full_solver_and_use_the_least_integer_flow():
+    run(
+        LIVING
+        + """
+    const {HomeParticles:B}=HWMStudio;
+    const d=H.wait(H.walk(H.vent(H.initial(),83,4,60,225),50),7);
+    const seen=new Set();
+    for(const [budget,minutes] of [[.1,60],[8,60],[12,60],[999,10]]){
+      const c=first(d,{airBudget:budget,minutes});
+      assert.equal(c.air.spent,0);
+      assert.equal(c.air.end,d.at+Math.min(minutes,30));
+      assert.equal(c.air.allowance,budget*Math.min(minutes,30)/minutes);
+      for(const row of c.rows) {
+        const {air,job}=row;
+        const check=cadr=>{
+          const room=H.vent(d,d.opening,d.maxAch,d.ambient,cadr);
+          const future=H.project(room,L.route(M.spawn,job),job,c.air.end).day;
+          const at=B.read(future);
+          return {mass:at.inspired-B.read(d).inspired,indoor:at.indoor};
+        };
+        const off=check(0),on=check(air.cadr);
+        assert(Math.abs(off.mass-air.off)<1e-10 && Math.abs(off.indoor-air.offIndoor)<1e-10);
+        assert(Math.abs(on.mass-air.mass)<1e-10 && Math.abs(on.indoor-air.indoor)<1e-10);
+        assert.equal(job.cadr,air.cadr);
+        assert.equal(row.cost.particles,air.excess+air.cadr/3000);
+        if(air.excess){
+          seen.add('miss');
+          assert.equal(air.cadr,600);
+          assert(on.mass>c.air.allowance);
+        }else{
+          assert(on.mass<=c.air.allowance+1e-10);
+          if(air.cadr>0){
+            assert(check(air.cadr-1).mass>c.air.allowance);
+            seen.add('adjust');
+          }else seen.add('off');
+        }
+      }
+    }
+    assert.deepEqual([...seen].sort(),['adjust','miss','off']);
+    assert.equal(d.cadr,225);
+    assert.equal(B.read(d).inspired>0,true);
+    """
+    )
+
+
+def test_particle_planning_cannot_see_future_hours_and_rechecks_at_action_boundaries():
+    run(
+        LIVING
+        + """
+    require('./hwm_home_search');
+    const S=HWMStudio,key='2021-12-07',source=S.HomeOutdoor;
+    const d=H.vent(H.initial({start:530}),10,3,key,0);
+    const options={airBudget:4,minutes:60,mode:'weekday',history:true,search:'shortlist'};
+    const c=first(d,options);
+    assert.equal(c.search.reason,'particles');
+    assert.equal(c.search.total,c.search.checked);
+    assert.equal(c.air.outdoor,source[key].levels[8]);
+    const normal=H.wait(d,12);
+    const before=S.HomeParticles.read(normal);
+    try{
+      S.HomeOutdoor={...source,[key]:{...source[key],
+         levels:source[key].levels.map((x,i)=>i>8?500:x)}};
+      // Same first 10 minutes, different next 20.
+      assert.deepEqual(first(d,options),c);
+      const changed=H.wait(d,12);
+      assert(S.HomeParticles.read(changed).indoor>before.indoor);
+      assert.equal(first(changed,options).air.outdoor,500);
+    }finally{S.HomeOutdoor=source;}
+    const last=runGame(H.initial({at:1430}),{...quiet,minutes:10,airBudget:.3});
+    assert(last.steps.every(x=>x.air.end===1440));
+    const steady=runGame(d,{...quiet,minutes:45,airBudget:999});
+    assert(steady.steps.length>=3);
+    assert(steady.steps.every(x=>x.best.air.cadr===0));
+    assert.equal(first(d,quiet).air,undefined);
+    """
+    )
+
+
+def test_particle_replay_and_decision_export_use_only_completed_exposure_since_start():
+    run(
+        LIVING
+        + """
+    (async()=>{
+      const {HomeAirGoal:G,HomeParticles:B}=HWMStudio;
+      const d=H.wait(H.vent(H.initial({start:498}),70,3,'2021-12-07',450),7);
+      const run=runGame(d,{airBudget:4,minutes:60});
+      const {day,plan,steps}=run;
+      const trace=G.account(day,plan);
+      const row=trace.at(-1);
+      assert.equal(trace.length,61);
+      assert.equal(trace[0].at,7);
+      assert.equal(trace[0].mass,0);
+      assert.equal(trace[0].indoor,B.read(d).indoor);
+      assert.equal(row.mass,B.read(day).inspired-B.read(d).inspired);
+      assert(row.off>row.mass && row.throughput>0);
+      assert(steps.some(s=>s.air.outdoor!==steps[0].air.outdoor));
+      let control=H.vent(d,d.opening,d.maxAch,d.ambient,0),p=M.spawn;
+      for(const s of steps){
+        const {cadr,...job}=s.best.job;
+        ({day:control,position:p}=L.visit(control,p,job));
+      }
+      for(const t of trace){
+        const r=B.read(control,t.at);
+        assert(Math.abs(t.off-(r.inspired-B.read(d).inspired))<1e-10);
+        assert(Math.abs(t.offIndoor-r.indoor)<1e-10);
+      }
+      const [header,...rows]=(await V.csv(run).text()).trim().split('\\n').map(s=>s.split(','));
+      assert(rows.every(r=>r.length===header.length));
+      const last=header.indexOf('pm25_run_inhaled_ug');
+      assert(last>0);
+      const selected=rows.filter(r=>r[5]==='1');
+      assert.equal(selected.length,steps.length);
+      assert(Math.abs(+selected.at(-1)[last]-row.mass)<1e-9);
+      assert(rows.every(r=>r[5]==='1'||r[last]===''));
+      assert(!(await V.csv(runGame(d,{...quiet,minutes:10})).text()).includes('pm25_budget'));
+    })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
 
 
 def test_autoplay_prompts_must_explicitly_open_the_review_and_never_drop_an_action():

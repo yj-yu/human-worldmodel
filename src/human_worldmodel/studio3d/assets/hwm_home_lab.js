@@ -191,6 +191,14 @@
           'Stopped because the remaining goals no longer fit the deadline.',
         ),
         homeGoal: t('스스로 생활은 5~180분까지 가능합니다.', 'Autoplay runs for 5 to 180 minutes.'),
+        homeAirConflict: t(
+          '청정기를 직접 설정하거나 들숨 목표에 맞춰 자동 조절하는 방법 중 하나를 고르세요.',
+          'Choose either a fixed purifier setting or an inhaled mass target.',
+        ),
+        homeAirBudget: t(
+          '들숨 목표는 게임 전체에서 0.1~999 µg로 정하세요. 예를 들어 “들숨 목표 4µg, 한 시간 알아서 생활해”처럼 입력하세요.',
+          'Enter a game target of 0.1–999 µg. Try “inhaled budget 4 µg, autoplay for one hour”.',
+        ),
         homeAutoSyntax: t(
           '“한 시간 알아서 생활해”처럼 시간과 모드만 적어 주세요.',
           'Use a duration and mode, such as “autoplay for one hour”.',
@@ -432,7 +440,8 @@
           (living.plan.kind === 'tasks' ? taskView : cards).title(living.next.reason, t) +
           ' · ' +
           l.at(day.start, living.plan.end) +
-          t('까지', ' end');
+          t('까지', ' end') +
+          (living.next.air ? ' · ' + S.HomeParticleView.air(living.next.best.air.cadr) : '');
       scope.querySelector('[data-hm="undo"]').disabled = !undo.length || busyNow();
       for (const b of $('dock').querySelectorAll('button,input')) b.disabled = busyNow();
       $('flow').disabled = busyNow();
@@ -1410,6 +1419,7 @@
       const form = $('living');
       if (!form) return;
       $('weight').hidden = $('goal-mode').value === 'off';
+      if ($('goal-filter')) $('air-target').hidden = $('goal-budget').disabled = !$('goal-filter').checked;
       $('duration-toggle').hidden = !$('goal-history').checked;
       $('influence').textContent = $('goal-preference').value + '%';
       proposedGame = null;
@@ -1423,8 +1433,8 @@
       output.replaceChildren();
       if (!form.checkValidity()) {
         output.textContent = t(
-          '목표를 표시된 범위 안에서 정수로 입력하세요.',
-          'Enter whole numbers within the target ranges.',
+          '목표를 표시된 범위로 입력하세요. 들숨 목표는 소수점 한 자리, 나머지는 정수입니다.',
+          'Use the target ranges. Enter tenths for inhaled mass and whole numbers elsewhere.',
         );
         return;
       }
@@ -1465,6 +1475,7 @@
           if (steps.length) showLog();
           return;
         }
+        if (decision.air) applyRoom({ day: S.HomeAirGoal.apply(day, decision.best.job), lights, sky });
         living.next = decision;
         route = [{ ...decision.best.job, hold }];
         refresh();

@@ -46,6 +46,7 @@
       throw new RangeError('homeGoal');
     return {
       goal,
+      ...(options.airBudget !== undefined ? { airBudget: S.HomeAirGoal.validate(options.airBudget) } : {}),
       ...(search !== 'full' ? { search } : {}),
       food,
       tidy,
@@ -184,7 +185,8 @@
     return { legs, position: p };
   }
   function visit(day, position, job) {
-    const next = H.project(day, route(position, job), job);
+    const room = job.cadr === undefined ? day : S.HomeAirGoal.apply(day, job);
+    const next = H.project(room, route(position, job), job);
     return { day: next.day, position: next.position };
   }
   function menu(day, position, plan, previous) {
@@ -223,9 +225,15 @@
     }
     const base = rows.find((r) => r.job.id === 'wait');
     if (!base) throw new RangeError('count');
-    return { day, plan, now, pattern, horizon, rows, base };
+    const air = plan.airBudget ? S.HomeAirGoal.prepare(day, plan, horizon) : null;
+    return { day, plan, now, pattern, horizon, rows, base, ...(air ? { air } : {}) };
   }
-  function assess({ day, plan, now, pattern }, { job, end, metres, opening, carbs, dishes }, values) {
+  function assess(
+    { day, plan, now, pattern },
+    { job, end, metres, opening, carbs, dishes },
+    values,
+    air = null,
+  ) {
     const { energy, retained, bladder, roomCO2, pressure } = values;
     const after = { energy, carbs, retained, bladder, roomCO2, pressure, dishes };
     const cost = losses(after, plan.goal);
@@ -243,6 +251,12 @@
     // for creating a plate that is not ready for washing yet.
     cost.cleanup = plan.tidy ? Math.min(now.dishes, after.dishes) / 15 : 0;
     cost.opening = opening * 0.00065;
+    if (air) {
+      // Game weights. One point per additional µg of excess, and a
+      // modest preference for a lower flow at equal feasibility.
+      cost.particles = air.excess + air.cadr / 3000;
+      job = { ...job, cadr: air.cadr };
+    }
     cost.effort = metres * 0.009 + (kind === 'rest' ? 0 : 0.074);
     // This explicitly chosen game preference favours longer matches
     // to the 15-minute population distribution. Other gets no bonus.
@@ -265,6 +279,7 @@
       end,
       metres,
       after,
+      ...(air ? { air } : {}),
       cost,
       score,
       neutral,
@@ -277,7 +292,12 @@
     if (!group) return null;
     const { now, horizon, pattern } = group;
     const attempt = plan.search ? (S.HomeSearch?.screen(group) ?? { reason: 'model' }) : null;
-    const rows = attempt?.rows ?? group.rows.map((row) => assess(group, row, state(row.evaluate(), plan)));
+    const rows =
+      attempt?.rows ??
+      group.rows.map((row) => {
+        const future = row.evaluate();
+        return assess(group, row, state(future, plan), group.air?.estimate(future));
+      });
     const search = attempt
       ? { mode: plan.search, total: group.rows.length, checked: rows.length, reason: attempt.reason ?? null }
       : null;
@@ -303,6 +323,7 @@
       now,
       rows,
       ...(search ? { search } : {}),
+      ...(group.air ? { air: group.air.current } : {}),
       best,
       base,
       pattern,
@@ -319,7 +340,10 @@
   // A single continuous rest gets one sit/stand cycle, even on a long run.
   function decide(day, position, plan, previous) {
     const choice = rank(day, position, plan, previous);
-    if (choice?.best.job.input.kind !== 'rest' || (plan.mode !== 'off' && plan.preference)) return choice;
+    // The remote setting is held only through the next real action.
+    // Re-read the outdoor signal even between two consecutive rests.
+    if (plan.airBudget || choice?.best.job.input.kind !== 'rest' || (plan.mode !== 'off' && plan.preference))
+      return choice;
     const { best } = choice;
     while (best.end < plan.end) {
       const trial = visit(day, position, best.job);

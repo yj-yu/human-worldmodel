@@ -163,6 +163,8 @@
     const n = prefix.length + token.n + (until ? 2 : 0) + chg.trimEnd().length;
     return { ...token, n, until };
   }
+  const budgetPrefix =
+    /^(?:(?:초미세먼지|pm\s*2\.5)\s*)?(?:들숨\s*(?:목표|한도)|inhaled (?:mass )?(?:budget|target))\s*(?:를|를?\s*[:=]|of\s*)?(\d+(?:\.\d+)?)\s*(?:μg|µg|ug|마이크로그램)(?:으로|로)?(?:\s*,\s*|\s+)/iu;
   function parse(raw) {
     let text = P.normalize(numbers(raw))
       .replace(/[.!?]+$/u, '')
@@ -184,7 +186,12 @@
         .trim();
       if (!text) break;
     }
-    if (/미세먼지|청정기|pm\s*(?:2\.5|10)|\b(?:air cleaner|purifier|cadr)\b/i.test(text)) fail('homeDust');
+    if (
+      /미세먼지|청정기|pm\s*(?:2\.5|10)|\b(?:air cleaner|purifier|cadr)\b/i.test(
+        text.replace(budgetPrefix, ''),
+      )
+    )
+      fail('homeDust');
     // Do not silently execute the recognizable half of a mixed request.
     if (
       /(?:\d\s*°\s*f\b)|(?:^|\s)(?:온도|기온)\s*\d|실내\s*(?:환경|온도|[가-힣]+도(?=\s|,|$)|[\d.]+\s*(?:°|도))|방\s*온도|에어컨|냉방|조명|전등|불(?:을)?\s*(?:켜|꺼|끄)|습도|풍속|창밖(?:에)?\s*(?:눈|비)|(?:비|눈)(?:가|이)?\s*(?:오게|오는|와서|오면|내리|내려)|\b(?:lights?|thermostat|room temperature|humidity|air speed|air conditioner|ac|make it rain|rainy|snowy)\b/i.test(
@@ -225,7 +232,13 @@
       .toLowerCase();
     const marker =
       /스스로|알아서|자율\s*생활|자유\s*생활|(?:auto\s*play|live (?:on your own|autonomously))\b/iu;
-    if (!marker.test(text)) return null;
+    const budget = budgetPrefix.exec(text);
+    if (!marker.test(text)) {
+      if (budget || /들숨\s*(?:목표|한도)|inhaled (?:mass )?(?:budget|target)/i.test(text))
+        fail('homeAirBudget');
+      return null;
+    }
+    if (budget) text = text.slice(budget[0].length);
     // Require an explicit day type. The clock itself never implies
     // permission to mix a population forecast into the game score.
     const recall =
@@ -237,6 +250,7 @@
     const mode = hint
       ? { mode: ['주말', 'weekend'].includes(hint[1] || hint[2]) ? 'weekend' : 'weekday' }
       : {};
+    if (budget) mode.airBudget = S.HomeAirGoal.validate(Number(budget[1]));
     if (hint) text = text.slice(hint[0].length);
     const after = recall.exec(text);
     if (first || after) {
@@ -367,6 +381,7 @@
     const auto = living(request?.text ?? direct);
     if (!request) return auto ? { living: auto } : route(direct, record.day, analyze);
     const setup = simulate(record, request.edit);
+    if (auto?.airBudget && request.edit.cadr != null) fail('homeAirConflict');
     if (auto) return { living: auto, setup };
     if (!request.text) return { jobs: [], setup };
     const action = await route(request.text, setup.day, analyze);

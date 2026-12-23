@@ -51769,6 +51769,97 @@ html[lang='ko'] .inspect-actions button {
   }
 }
 
+/* Forecast a candidate, then scrub the same actions with filtration off. */
+#hm-root #hm-content .hm-air-plan,
+#hm-root #hm-air-audit {
+  margin: 12px 0 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #0b1f26c9;
+  color: var(--hm-quiet);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 1.55;
+}
+#hm-root #hm-content :is(.hm-air-plan, #hm-air-audit) p,
+#hm-root #hm-air-target p {
+  font-size: 12px;
+  margin: 7px 0 0;
+}
+#hm-root #hm-air-audit {
+  border: 1px solid #90d1da45;
+  background: linear-gradient(152deg, #19343c, #111e26 78%);
+  margin-bottom: 20px;
+}
+#hm-root #hm-content :is(.hm-air-plan, #hm-air-audit, #hm-air-audit-detail) > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 10px;
+}
+#hm-root #hm-air-audit .hm-air-total {
+  display: block;
+  font-size: 22px;
+  font-weight: 600;
+  margin-top: 6px;
+  letter-spacing: -0.03em;
+}
+#hm-root #hm-content .hm-air-plan strong,
+#hm-root #hm-air-audit .hm-air-total,
+#hm-root #hm-air-audit-detail b:first-child {
+  color: var(--hm-accent);
+}
+#hm-root #hm-content :is(#hm-air-audit-detail b:last-child, .hm-air-miss) {
+  color: var(--hm-warm);
+}
+#hm-root #hm-air-audit-detail {
+  display: grid;
+  gap: 3px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #fff2;
+}
+#hm-root #hm-air-audit-detail time {
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+}
+#hm-root #hm-air-audit [role='group'] {
+  margin: 14px 0 9px;
+}
+#hm-root #hm-sheet #hm-air-audit button {
+  flex: 1 0 auto;
+  width: auto;
+  min-height: 34px;
+  border: 1px solid #a9ece339;
+  border-radius: 10px;
+  background: #fff0;
+  color: var(--hm-quiet);
+  padding: 5px 7px;
+  font-size: 12px;
+}
+#hm-root #hm-sheet #hm-air-audit [aria-pressed='true'] {
+  background: #82dbca20;
+  color: var(--hm-accent);
+  border-color: #82dbca80;
+}
+#hm-root #hm-air-audit-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#hm-root #hm-sheet #hm-air-audit input[type='range'] {
+  width: 100%;
+  max-width: 100%;
+  background: none;
+  accent-color: var(--hm-accent);
+  border: none;
+  height: 34px;
+  padding: 0;
+  margin: 0;
+  cursor: grab;
+}
+
 /* Inspect a stationary appliance without moving the player or the day. */
 #hm-root:has(#hm-cleaner) {
   --device-panel: min(46%, 408px);

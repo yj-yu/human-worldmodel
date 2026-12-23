@@ -61,6 +61,7 @@
   // Explicit operating limits for this game experiment. The controls
   // allow wider ranges, where we keep the whole menu and full solver.
   function fallback({ day, plan, horizon, rows }) {
+    if (plan.airBudget) return 'particles';
     if (!X || !S.HomeForecastData?.weights || (plan.search === 'shortlist' && !S.HomeForecastData.screen))
       return 'model';
     if (day.at + 30 !== horizon) return 'horizon';

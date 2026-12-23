@@ -12363,6 +12363,60 @@ def test_home_dishwashing_replays_and_commits_only_the_time_kept(staged_page):
     assert not errors and not requests
 
 
+def test_autoplay_home_can_adjust_the_purifier_and_replay_identical_actions(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 360, "height": 760})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", requests.append)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    page.fill("#hm-input", "서울 초미세먼지 2021-12-07, 들숨 목표 0.7µg, 15분 알아서 생활해")
+    page.press("#hm-input", "Enter")
+    assert page.is_checked("#hm-goal-filter")
+    assert page.input_value("#hm-goal-budget") == "0.7"
+    assert "32.64 µg/m³" in page.locator("#hm-pick .hm-air-plan").first.inner_text()
+    page.fill("#hm-goal-budget", "0.15")
+    assert page.is_disabled("[data-hm=live-run]")
+    page.uncheck("#hm-goal-filter")
+    assert not page.is_disabled("[data-hm=live-run]")
+    assert not page.locator(".hm-air-plan").count()
+    page.check("#hm-goal-filter")
+    page.fill("#hm-goal-budget", "0.7")
+    assert page.locator(".hm-air-miss").count()
+    assert page.get_attribute("#hm-root", "data-cadr") == "0"
+    press("live-run")
+    page.wait_for_selector("#hm-air-audit", timeout=65000)
+    assert page.get_attribute("#hm-root", "data-minute") == "15"
+    assert "08:15" in page.inner_text("#hm-air-audit-detail")
+    page.press("#hm-air-audit-time", "Home")
+    assert page.inner_text("#hm-air-audit-detail").count("0.000 µg") == 2
+    page.press("#hm-air-audit-time", "ArrowRight")
+    page.click("[data-air-track=indoor]")
+    assert "08:01" in page.inner_text("#hm-air-audit-detail")
+    assert page.inner_text("#hm-air-audit-detail").count("µg/m³") == 3
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    with page.expect_download() as saved:
+        press("live-save")
+    rows = list(csv.DictReader(io.StringIO(saved.value.path().read_text())))
+    chosen = [r for r in rows if r["chosen"] == "1"]
+    assert len(chosen) > 1
+    actual = float(chosen[-1]["pm25_run_inhaled_ug"])
+    assert float(chosen[-1]["pm25_run_off_inhaled_ug"]) > actual > 0.7
+    assert float(page.get_attribute("#hm-root", "data-inspired")) == pytest.approx(actual, abs=1e-6)
+    assert page.get_attribute("#hm-root", "data-cadr") == chosen[-1]["pm25_candidate_cadr_m3_h"]
+    assert not errors and not requests
+
+
 def test_autoplay_home_uses_actual_steps_and_exports_counterfactuals_offline(
     staged_page,
 ):

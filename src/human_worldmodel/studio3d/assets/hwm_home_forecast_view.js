@@ -15,6 +15,10 @@
   }
   function messages(t) {
     return {
+      particles: t(
+        '이 목표에는 매분의 호흡량이 필요합니다.',
+        'This target requires the full minute-by-minute breathing curve.',
+      ),
       profile: t('가상 인물의 설정이 학습 범위를 벗어납니다.', 'This profile is outside the model range.'),
       model: t('이 예측 모델을 사용할 수 없습니다.', 'The predictor is unavailable.'),
       horizon: t('30분 뒤까지 계산할 시간이 부족합니다.', 'There are fewer than 30 minutes left in the day.'),
