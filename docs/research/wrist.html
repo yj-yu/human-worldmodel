@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>손목이 흔들릴 때 맥박 읽기 · Reading a moving pulse</title>
+<style>
+:root{--ink:#162f3b;--teal:#00665f;--rust:#a44320;--gray:#475f68;--rule:#c2d1d3;--wash:#eef6f4;
+  color:var(--ink);background:#e7edec;font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+article[lang=ko]{word-break:keep-all}
+article[lang=en] h1,article[lang=en] h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.028em}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,a:hover{color:var(--rust)}
+body>input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+#kr:checked~main [lang=en],#en:checked~main [lang=ko]{display:none}
+nav,main{width:min(100%,900px);margin:0 auto}
+nav{display:flex;gap:4px;align-items:center;padding:16px 0;font-size:14px}
+nav a{font-weight:bold;margin-right:auto}
+nav label{cursor:pointer;padding:7px 15px;border:1px solid var(--teal);border-radius:26px;color:var(--teal)}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{color:#fff;background:var(--teal)}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en]{outline:3px solid var(--rust);outline-offset:3px}
+section{background:white;padding:50px 8%;margin:0 auto 18px;box-shadow:0 3px 16px #12273408}
+header,footer{font-size:.76em;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;font-weight:bold;color:var(--gray)}
+header{padding-bottom:12px;border-bottom:2px solid var(--teal);margin-bottom:2.3em}
+header b{color:var(--teal);letter-spacing:.05em;text-transform:uppercase}
+header span{text-align:right}
+footer{margin-top:2.3em;border-top:1px solid var(--rule);padding-top:13px}
+footer a{text-decoration:none}
+h1,h2,h3{line-height:1.22;margin:.3em 0 .6em;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:2.53em}
+h2{font-size:1.94em}
+h3{font-size:1.06em;color:var(--teal);margin-top:1.3em}
+p{margin:.8em 0}
+.lead{font-size:1.15em;line-height:1.54}
+.eyebrow{font-size:.78em;color:var(--teal);font-weight:bold;letter-spacing:.07em;text-transform:uppercase}
+.summary{padding:1.1em 1.25em;background:var(--wash);border-left:3px solid var(--teal);margin:1.25em 0}
+.summary p{margin:.28em 0}
+.summary strong{font-size:1.32em;color:var(--teal)}
+small,figcaption,caption,.small{font-size:.83em;color:var(--gray);line-height:1.5}
+figure{margin:1.6em 0}
+figcaption{margin-top:.6em}
+.timeline{display:flex;gap:4px;margin:.45em 0}
+.timeline span{padding:1.1em .6em;flex:1;text-align:center;font-weight:700;
+  background:var(--wash);border-top:4px solid var(--teal)}
+.timeline span+span{background:#f5efe9;border-color:var(--rust)}
+.timeline span:last-child{background:#f4f7f9;border-color:var(--ink);border-top-style:dashed}
+.timeline small{display:block;font-weight:normal;font-size:.77em}
+table{width:100%;border-collapse:collapse;font-size:.86em;margin:1.1em 0;border-top:1.5px solid var(--teal)}
+th,td{text-align:right;padding:.52em .45em;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+caption{text-align:left;font-weight:bold;margin-bottom:.4em}
+thead th{color:var(--teal)}
+tbody th{font-weight:500}
+td{white-space:nowrap}
+tbody tr:hover td,tbody tr:hover th{background:var(--wash)}
+.good{color:var(--teal)}.bad{color:var(--rust)}
+
+ol{padding-left:1.45em;margin:.65em 0}
+li{padding-left:.3em;margin-bottom:.55em}
+li::marker{color:var(--teal);font-weight:bold}
+code{font-size:.94em;color:var(--ink)}
+.meta{font-size:.78em;color:var(--gray)}
+@media screen and (max-width:940px){nav{padding:15px 5%}}
+@media screen and (max-width:640px){
+ :root{font-size:16px}
+ h1{font-size:2.02em} h2{font-size:1.67em}
+ section{padding:32px 5%}
+ .lead{font-size:1.06em}
+ header,footer{font-size:.71em}
+ .timeline{gap:2px;font-size:.88em}
+ .timeline span{padding:.8em 3px}
+ .timeline small{font-size:.78em}
+ table,tbody,caption,tbody th{display:block;width:100%}
+ table{font-size:.9em}
+ caption{padding-top:9px}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ thead tr,thead th{max-width:1px;padding:0;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--rule)}
+ tbody th{grid-column:1/-1;font-weight:bold;color:var(--teal)}
+ td,th{padding:.25em .15em;border:none}
+ td{text-align:center;font-size:.94em}
+ td:before{content:attr(data-key);display:block;color:var(--gray);font-size:.79em;margin-bottom:3px}
+ nav label{padding:6px 9px}
+}
+@page{size:A4;margin:0}
+@media print{
+ :root{font-size:10.85pt;background:#fff;line-height:1.5;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{margin:0;box-shadow:none;width:210mm;height:296.9mm;position:relative;
+  break-after:page;padding:16mm 19mm 19mm}
+ section:last-child{break-after:auto}
+ header{margin-bottom:2em}
+ footer{position:absolute;bottom:14mm;left:19mm;right:19mm}
+ a{color:var(--teal)}
+}
+
+.chart{margin:1.2em 0}
+.chart input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+.chart label{display:inline-block;padding:.34em .85em;font-size:.82em;color:var(--teal);border:1px solid var(--teal);margin:0 0 .55em;border-radius:1em;cursor:pointer}
+.chart input:checked+label{background:var(--teal);color:white}
+.chart input:focus-visible+label{outline:3px solid var(--rust);outline-offset:2px}
+.jump{display:flex;flex-wrap:wrap;gap:.5em 1.1em;font-size:.87em;margin:1.5em 0}
+.formula{font-size:.94em;color:var(--ink);padding:.48em .95em;border-left:2px solid var(--rule)}
+.eyebrow{letter-spacing:.045em}
+.callouts{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin:1.2em 0}
+.callouts div{padding:1.05em 1.25em;background:#f8f1e9;border-top:3px solid var(--rust)}
+.callouts div+div{border-color:var(--teal);background:var(--wash)}
+.callouts strong{display:block;font-size:1.72em;line-height:1.28;margin:.26em 0}
+.callouts small{display:block;line-height:1.5}
+.cites{line-height:1.46;font-size:.9em}
+.cites li{margin-bottom:.78em}
+.plot{font-size:.9em;line-height:1.32}
+.rank{display:grid;grid-template-columns:8em minmax(0,1fr) 4.2em;gap:.9em;align-items:center;padding:.45em 0}
+.rank strong{text-align:right}
+.track{position:relative;display:block;height:1.2em;background:#f1f4f4}
+.track:before{content:"";position:absolute;width:1px;left:50%;top:-.4em;bottom:-.4em;background:var(--gray);z-index:1}
+.track i{position:absolute;left:var(--left);width:var(--width);border-radius:.16em;background:currentColor;inset-block:.22em}
+.hint{display:flex;justify-content:space-between;color:var(--gray);gap:1em;font-size:.86em;margin:.95em 0}
+.axis{display:flex;justify-content:space-between;height:.9em;margin-left:8.9em;margin-right:5.1em}
+.axis b{font-size:.83em;color:var(--gray)}
+.axis b:first-child{transform:translateX(-50%)}
+.axis b:last-child{transform:translateX(50%)}
+.dotline .track{height:1.7em}
+.dotline .track i{height:2px;top:calc(50% - 1px)}
+.dotline .track i:before,.dotline .track i:after{content:"";position:absolute;top:-.31em;height:.72em;border-left:2px solid}
+.dotline .track i:after{right:0}
+.dotline .track em{position:absolute;left:var(--at);top:50%;background:currentColor;border:1px solid white;
+ width:.9em;height:.9em;border-radius:50%;transform:translate(-50%,-50%);z-index:2}
+@media screen{
+ .chart .fixed:checked~:is(.learn-panel,.choice-panel),
+ .chart .learn:checked~:is(.fixed-panel,.choice-panel),
+ .chart .choice:checked~:is(.fixed-panel,.learn-panel){display:none}
+}
+@media screen and (max-width:680px){
+ .timeline{flex-wrap:wrap}
+ .timeline span{min-width:5em}
+ .chart label{font-size:.82em}
+ td{white-space:normal}
+ .rank{font-size:.95em;gap:.65em;grid-template-columns:6em minmax(0,1fr) 3.8em}
+ .axis{font-size:.95em;margin-left:6.65em;margin-right:4.45em}
+ .callouts{gap:.45em}
+ .callouts div{padding:.85em .65em;font-size:.93em}
+ .callouts strong{font-size:1.38em}
+}
+@media screen and (max-width:640px){
+ tbody tr:has(td:nth-child(5):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ tbody tr:has(td:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{
+ .chart label,.chart input,.learn-panel,.choice-panel,.jump{display:none}
+ article[lang=ko]{font-size:11.9pt}
+ #ko-start,#ko-activity,#ko-samples{font-size:12.7pt}
+ #en-activity,#en-samples{font-size:12pt}
+ article[lang=en]{font-size:11.35pt}
+ .chart{margin:1.1em 0}
+ h1{font-size:2.41em}
+ table{font-size:.88em}
+ header{margin-bottom:1.5em}
+ .summary{margin:1em 0}
+}
+</style>
+</head>
+<body>
+<input id="kr" type="radio" name="language" checked>
+<input id="en" type="radio" name="language">
+<nav><a href="./">Human Worldmodel</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<!-- begin study -->
+<article lang="ko">
+<section id="ko-start"><header><b>Human Worldmodel　/　15</b><span>연구 초안</span></header><h1>손목이 흔들릴 때, 어떤 맥박을 믿을까?</h1>
+<div class="meta">공개 자료 재분석　·　AI 보조　·　미투고, 동료 심사 전</div>
+<p class="lead">손목으로 잰 맥파에는 심장 박동과 손의 움직임이 함께 나타난다. 운동 자료로 언제 흔들림을 줄여야 하는지 학습했지만, 별도의 일상생활 기록에서 평균 오차가 늘었다.</p>
+<div class="callouts">
+<div>학습 − 맥파<strong>+0.52 bpm</strong><small>95% [+0.14, +0.93]</small></div>
+<div>보정 − 맥파<strong>−1.66 bpm</strong><small>95% [−3.16, −0.28]</small></div>
+</div>
+<p>참여자 15명의 일상생활 중 손목 맥파로 8초 동안의 심박수를 추정하고 같은 구간의 심전도 기준값과 비교했다. 맥파는 가장 강한 주파수를 택한다. 보정은 가속도와 겹치는 주파수의 비중을 매번 낮춘다. 학습은 두 방식 중 하나를 고른다.</p>
+<figure class="dotline"><div class="plot"><div class="axis" aria-hidden="true"><b>−4</b><b>0</b><b>+4</b></div>
+<div class="rank"><span>학습 − 맥파</span><span aria-hidden="true" class="track bad" style="--left:51.78986%;--width:9.89409%;--at:56.44347%"><i></i><em></em></span><strong class="bad">+0.52</strong></div>
+<div class="rank"><span>학습 − 보정</span><span aria-hidden="true" class="track bad" style="--left:57.01197%;--width:42.72413%;--at:77.13374%"><i></i><em></em></span><strong class="bad">+2.17</strong></div>
+<div class="rank"><span>보정 − 맥파</span><span aria-hidden="true" class="track good" style="--left:10.44483%;--width:36.02421%;--at:29.30973%"><i></i><em></em></span><strong class="good">−1.66</strong></div>
+</div><figcaption>그림 1. 개인별 평균 절대오차의 차이와 95% 부트스트랩 구간. 0 왼쪽이면 앞 방식이 유리하다. 단위는 분당 박동 수(bpm).</figcaption></figure>
+<p>사전에 정한 첫 비교에서 학습으로 오차가 줄어든 사람은 4명뿐이었다. 보정을 항상 적용하면 10명이 개선됐지만 앉아 있을 때는 평균 오차가 커졌다. 이 결과를 개인의 시계 정확도로 해석할 수 없다.</p>
+<div class="jump"><a href="#ko-activity">활동별 오차 ↓</a><a href="#ko-methods">추정 방법 ↓</a><a href="#ko-samples">평가 설계 ↓</a><a href="#ko-results">전체 결과 ↓</a><a href="#ko-audit">해석과 재현 ↓</a></div>
+<div class="summary"><p>두 후보 모두 심전도에서 10 bpm 넘게 벗어난 구간은 일상에서 얼마나 자주 나올까? <a href="#ko-audit">사후 분석에서 두 후보로 가능한 최저 오차를 계산했다.</a></p></div>
+<footer><a href="#ko-audit">← 해석과 재현</a><span>PPG　/　1 · 6</span><a href="#ko-activity">활동별 오차 →</a></footer></section>
+<section id="ko-activity"><header><b>Human Worldmodel　/　15</b><span>활동별 오차</span></header><h2>걷기와 앉기에서 효과가 갈린다</h2>
+<p>보정을 적용하자 걷기 오차는 28.95에서 24.70 bpm으로 줄고 앉기 오차는 2.83에서 4.69 bpm으로 늘었다. 웹에서는 비교할 두 방식을 고를 수 있다.</p>
+<figure class="chart">
+<input id="ko-fixed" name="ko-pair" type="radio" class="fixed" checked><label for="ko-fixed">보정 − 맥파</label>
+<input id="ko-learn" name="ko-pair" type="radio" class="learn"><label for="ko-learn">학습 − 맥파</label>
+<input id="ko-choice" name="ko-pair" type="radio" class="choice"><label for="ko-choice">학습 − 보정</label>
+<div class="plot fixed-panel"><b>보정 − 맥파　·　bpm</b>
+<div class="hint"><span>← 오차 감소</span><span>오차 증가 →</span></div>
+<div class="axis" aria-hidden="true"><b>−8</b><b>0</b><b>+8</b></div>
+<div class="rank"><span>앉기</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:11.58106%;--at:61.58106%"><i></i></span><strong class="bad">+1.85</strong></div>
+<div class="rank"><span>업무</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:7.15081%;--at:57.15081%"><i></i></span><strong class="bad">+1.14</strong></div>
+<div class="rank"><span>운전</span><span aria-hidden="true" class="track good" style="--left:48.70468%;--width:1.29532%;--at:48.70468%"><i></i></span><strong class="good">−0.21</strong></div>
+<div class="rank"><span>점심시간</span><span aria-hidden="true" class="track good" style="--left:45.05223%;--width:4.94777%;--at:45.05223%"><i></i></span><strong class="good">−0.79</strong></div>
+<div class="rank"><span>활동 전환</span><span aria-hidden="true" class="track good" style="--left:33.59803%;--width:16.40197%;--at:33.59803%"><i></i></span><strong class="good">−2.62</strong></div>
+<div class="rank"><span>걷기</span><span aria-hidden="true" class="track good" style="--left:23.42625%;--width:26.57375%;--at:23.42625%"><i></i></span><strong class="good">−4.25</strong></div>
+<div class="rank"><span>자전거</span><span aria-hidden="true" class="track good" style="--left:12.19487%;--width:37.80513%;--at:12.19487%"><i></i></span><strong class="good">−6.05</strong></div>
+<div class="rank"><span>테이블 축구</span><span aria-hidden="true" class="track good" style="--left:37.39353%;--width:12.60647%;--at:37.39353%"><i></i></span><strong class="good">−2.02</strong></div>
+<div class="rank"><span>계단</span><span aria-hidden="true" class="track good" style="--left:25.12344%;--width:24.87656%;--at:25.12344%"><i></i></span><strong class="good">−3.98</strong></div>
+</div>
+<div class="plot learn-panel"><b>학습 − 맥파　·　bpm</b>
+<div class="hint"><span>← 오차 감소</span><span>오차 증가 →</span></div>
+<div class="axis" aria-hidden="true"><b>−8</b><b>0</b><b>+8</b></div>
+<div class="rank"><span>앉기</span><span aria-hidden="true" class="track good" style="--left:49.96937%;--width:0.03063%;--at:49.96937%"><i></i></span><strong class="good">−0.005</strong></div>
+<div class="rank"><span>업무</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:0.93506%;--at:50.93506%"><i></i></span><strong class="bad">+0.15</strong></div>
+<div class="rank"><span>운전</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:0.92767%;--at:50.92767%"><i></i></span><strong class="bad">+0.15</strong></div>
+<div class="rank"><span>점심시간</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:0.56151%;--at:50.56151%"><i></i></span><strong class="bad">+0.09</strong></div>
+<div class="rank"><span>활동 전환</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:3.36999%;--at:53.36999%"><i></i></span><strong class="bad">+0.54</strong></div>
+<div class="rank"><span>걷기</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:6.08801%;--at:56.08801%"><i></i></span><strong class="bad">+0.97</strong></div>
+<div class="rank"><span>자전거</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:10.52362%;--at:60.52362%"><i></i></span><strong class="bad">+1.68</strong></div>
+<div class="rank"><span>테이블 축구</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:0.39891%;--at:50.39891%"><i></i></span><strong class="bad">+0.06</strong></div>
+<div class="rank"><span>계단</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:18.30712%;--at:68.30712%"><i></i></span><strong class="bad">+2.93</strong></div>
+</div>
+<div class="plot choice-panel"><b>학습 − 보정　·　bpm</b>
+<div class="hint"><span>← 오차 감소</span><span>오차 증가 →</span></div>
+<div class="axis" aria-hidden="true"><b>−8</b><b>0</b><b>+8</b></div>
+<div class="rank"><span>앉기</span><span aria-hidden="true" class="track good" style="--left:38.38830%;--width:11.61170%;--at:38.38830%"><i></i></span><strong class="good">−1.86</strong></div>
+<div class="rank"><span>업무</span><span aria-hidden="true" class="track good" style="--left:43.78425%;--width:6.21575%;--at:43.78425%"><i></i></span><strong class="good">−0.99</strong></div>
+<div class="rank"><span>운전</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:2.22299%;--at:52.22299%"><i></i></span><strong class="bad">+0.36</strong></div>
+<div class="rank"><span>점심시간</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:5.50928%;--at:55.50928%"><i></i></span><strong class="bad">+0.88</strong></div>
+<div class="rank"><span>활동 전환</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:19.77197%;--at:69.77197%"><i></i></span><strong class="bad">+3.16</strong></div>
+<div class="rank"><span>걷기</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:32.66176%;--at:82.66176%"><i></i></span><strong class="bad">+5.23</strong></div>
+<div class="rank"><span>자전거</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:48.32875%;--at:98.32875%"><i></i></span><strong class="bad">+7.73</strong></div>
+<div class="rank"><span>테이블 축구</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:13.00538%;--at:63.00538%"><i></i></span><strong class="bad">+2.08</strong></div>
+<div class="rank"><span>계단</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:43.18368%;--at:93.18368%"><i></i></span><strong class="bad">+6.91</strong></div>
+</div>
+<figcaption>그림 2. 같은 활동에서 두 방식의 평균 절대오차를 뺀 값. 반올림 전 값을 사용했다. 각 줄은 참여자에게 같은 가중치를 준다.</figcaption></figure>
+<h3>누가 어떤 활동에 참여했나?</h3>
+<p class="small">앉기 15/4,573　·　업무 14/8,501　·　운전 15/6,846　·　점심시간 14/13,550　·　활동 전환 15/17,495　·　걷기 14/4,696　·　자전거 15/3,478　·　테이블 축구 15/2,316　·　계단 15/3,242</p>
+<p>위 수는 사람 수와 구간 수다. 각 구간의 4초 지점에 기록된 활동으로 나눴다. 활동 전환 중인 구간도 포함했다. 참가자, 신호 품질, 실제 심박수가 활동마다 달라질 수 있어 원인이나 개인별 규칙을 알 수 없다.</p>
+<footer><a href="#ko-start">← 연구 초안</a><span>PPG　/　2 · 6</span><a href="#ko-methods">추정 방법 →</a></footer></section>
+<section id="ko-methods"><header><b>Human Worldmodel　/　15</b><span>추정 방법</span></header><h2>두 주파수 사이에서 고르는 법</h2>
+<p>손목에 빛을 비추면 맥박에 따라 반사광이 달라진다. 센서가 움직여도 반사광이 변할 수 있다. 가속도 신호는 움직임의 단서가 된다. 하지만 걸음과 맥박의 주기가 비슷할 때 같은 주파수를 억제하면 맥박도 약해질 수 있다.</p>
+<h3>1　같은 시간과 주파수 축</h3>
+<p>채널별로 연속 표본을 묶어 평균한 뒤 32 Hz의 256개 값에서 절편과 직선 추세를 제거했다. 대칭형 Hann 창을 곱하고 푸리에 변환 길이를 1,920으로 두었다. 40~210 bpm을 1씩 살폈다. 8초 기록의 기본 주파수 간격은 7.5 bpm이므로 촘촘한 격자만으로 인접 박동을 구별할 수는 없다.</p>
+<p>맥파 전력을 대역 내 최댓값으로 나눈 값을 P라 한다. 가속도는 세 축의 전력을 더한 후 같은 방식으로 나눠 A를 얻었다. 가속도 전력이 모두 0이면 A도 0이다. 동점이면 낮은 주파수를 택했다.</p>
+<div class="formula"><b>맥파</b>　u = argmax P　　<b>보정</b>　v = argmax [P / (1 + 9A)]</div>
+<h3>2　학습으로 고르는 시점</h3>
+<p>두 값이 5 bpm 넘게 떨어진 운동 구간 1,872개로 선형 회귀식을 맞췄다. 목표값은 |u − 심전도| − |v − 심전도|다. 평가할 때도 5 bpm 넘게 떨어지고 예상 이득이 양수일 때만 v로 바꿨다.</p>
+<p>입력은 P(v), A(u), A(v), (v − u)/170과 그 절댓값, 각 신호에서 최고점 ±5 bpm의 전력 비율이다. 훈련 자료에서 표준화하고 가중 평균 제곱오차에 기울기 제곱합의 0.1배를 더해 최소화했다. 절편은 그대로 뒀다.</p>
+<h3>3　두 후보로 충분한가?　·　사후 분석</h3>
+<p>심전도 정답 y를 본 뒤 각 구간에서 두 값 중 더 가까운 쪽을 골랐다. 어떤 방식으로 결정해도 두 후보만 허용하면 이보다 작은 오차를 낼 수 없다. 이는 같은 자료에서 계산한 한계이며 실제 예측에는 쓸 수 없다.</p>
+<div class="formula">q ∈ {u, v}　⇒　|q − y| ≥ min( |u − y|, |v − y| )</div>
+<footer><a href="#ko-activity">← 활동별 오차</a><span>PPG　/　3 · 6</span><a href="#ko-samples">평가 설계 →</a></footer></section>
+<section id="ko-samples"><header><b>Human Worldmodel　/　15</b><span>평가 설계</span></header><h2>사람과 자료를 나눠 평가했다</h2>
+<div class="timeline">
+<span>운동 자료 [1, 2]<small>8명 · 기록 19건</small></span>
+<span>계수 확정<small>9c79c95</small></span>
+<span>일상 자료 [3, 4]<small>15명 · 64,697구간</small></span>
+</div>
+<h3>심전도와 맥파를 어떻게 맞췄나?</h3>
+<p>두 자료 모두 0초부터 2초 간격으로 8초씩 나눴다. 운동 자료는 맥파와 가속도 모두 256 Hz다. 심전도 R파가 적어도 세 번 있는 구간에서 첫 R파와 마지막 R파 사이에 완성된 박동 간격 수를 걸린 분으로 나눴다. 한 개의 메모를 제외해 11,388개 R파를 확인했다. 총 3,332구간 중 센서 결측 12개를 뺐다.</p>
+<p>일상 자료는 맥파 64 Hz, 가속도 32 Hz다. 공개된 6번 참여자 자료도 모두 썼다. 참여자마다 구간 수가 심전도 기반 정답 수와 같았다. 64,697개를 모두 평가했다. 별도로 700 Hz 시각 192,229개 중 중복 4개를 한 번씩만 세고 위 방식으로 구한 값은 공개 정답과 절대차 중앙값 0.094 bpm을 보였다. 10 bpm을 넘은 75개도 그대로 뒀다.</p>
+<h3>한 사람이 길게 움직여도 가중치는 같다</h3>
+<p>운동 자료의 내부 평가에서는 한 사람의 모든 기록을 빼고 나머지로 학습한 뒤 그 사람을 평가했다. 일상 평가에는 운동 자료 전체로 한 번 학습한 계수를 그대로 썼다. 구간에서 기록, 기록에서 사람, 사람에서 집단 순으로 단순 평균했다. 학습 시에도 조건을 만족하는 구간에 같은 원칙을 썼다.</p>
+<p>일상에서 학습과 맥파의 오차 차이를 주 분석으로 정했다. 같은 사람끼리 짝을 맞춰 사람 단위로 1만 번 복원 추출했다. 차이의 2.5·97.5백분위가 모두 음수여야 개선으로 보기로 했다. 여러 비교에 따른 보정과 재학습의 변동은 반영하지 않았다.</p>
+<footer><a href="#ko-methods">← 추정 방법</a><span>PPG　/　4 · 6</span><a href="#ko-results">전체 결과 →</a></footer></section>
+<section id="ko-results"><header><b>Human Worldmodel　/　15</b><span>전체 결과</span></header><h2>하나의 기준으로 본 네 방법</h2>
+<table><caption>표 1. 일상 자료, 15명. 오차와 편향은 bpm.</caption><thead><tr>
+<th scope="col">방식</th>
+<th scope="col">절대오차</th>
+<th scope="col">편향</th>
+<th scope="col">10 초과</th>
+</tr></thead><tbody>
+<tr><th scope="row">맥파</th>
+<td data-key="절대오차">17.96</td>
+<td data-key="편향">−14.38</td>
+<td data-key="10 초과">39.95%</td>
+</tr>
+<tr><th scope="row">보정</th>
+<td data-key="절대오차">16.30</td>
+<td data-key="편향">−8.82</td>
+<td data-key="10 초과">35.57%</td>
+</tr>
+<tr><th scope="row">학습</th>
+<td data-key="절대오차">18.48</td>
+<td data-key="편향">−15.65</td>
+<td data-key="10 초과">40.15%</td>
+</tr>
+<tr><th scope="row">중앙값</th>
+<td data-key="절대오차">23.47</td>
+<td data-key="편향">+14.16</td>
+<td data-key="10 초과">81.15%</td>
+</tr>
+</tbody></table>
+<table><caption>표 2. 일상 자료의 개인별 쌍 비교. 감소한 사람 수를 함께 표시했다.</caption><thead><tr>
+<th scope="col">비교</th>
+<th scope="col">차이</th>
+<th scope="col">95%</th>
+<th scope="col">감소</th>
+</tr></thead><tbody>
+<tr><th scope="row">학습 − 맥파</th>
+<td data-key="차이">+0.52</td>
+<td data-key="95%">[+0.14, +0.93]</td>
+<td data-key="감소">4/15</td>
+</tr>
+<tr><th scope="row">학습 − 보정</th>
+<td data-key="차이">+2.17</td>
+<td data-key="95%">[+0.56, +3.98]</td>
+<td data-key="감소">4/15</td>
+</tr>
+<tr><th scope="row">보정 − 맥파</th>
+<td data-key="차이">−1.66</td>
+<td data-key="95%">[−3.16, −0.28]</td>
+<td data-key="감소">10/15</td>
+</tr>
+</tbody></table>
+<table><caption>표 3. 운동 자료, 8명. 각자 자신의 기록을 학습에서 제외했다.</caption><thead><tr>
+<th scope="col">방식</th>
+<th scope="col">절대오차</th>
+<th scope="col">편향</th>
+<th scope="col">10 초과</th>
+</tr></thead><tbody>
+<tr><th scope="row">맥파</th>
+<td data-key="절대오차">47.72</td>
+<td data-key="편향">−0.71</td>
+<td data-key="10 초과">72.28%</td>
+</tr>
+<tr><th scope="row">보정</th>
+<td data-key="절대오차">52.16</td>
+<td data-key="편향">+25.75</td>
+<td data-key="10 초과">72.11%</td>
+</tr>
+<tr><th scope="row">학습</th>
+<td data-key="절대오차">49.50</td>
+<td data-key="편향">+2.13</td>
+<td data-key="10 초과">73.70%</td>
+</tr>
+<tr><th scope="row">중앙값</th>
+<td data-key="절대오차">23.88</td>
+<td data-key="편향">−4.85</td>
+<td data-key="10 초과">69.85%</td>
+</tr>
+</tbody></table>
+<p>편향은 추정값에서 심전도 기준값을 뺀 평균이다. 마지막 열은 절대오차가 10 bpm을 넘은 비율이다. 비교 기준은 학습군의 가중 중앙값으로, 일상 평가에서는 104.02 bpm이다. 학습이 맥파와 다른 값을 낸 비율은 운동에서 20.75%, 일상에서 5.00%였다.</p>
+<p>운동에서 학습과 맥파의 차이는 +1.77 [−4.50, +10.76] bpm이었다. 최대 1.21초의 시계 어긋남이 보고돼 [2] 심전도를 1초 앞당긴 구간과 늦춘 구간도 봤다. 각각 +2.01와 +2.00 bpm으로 불확실성이 남았다.</p>
+<footer><a href="#ko-samples">← 평가 설계</a><span>PPG　/　5 · 6</span><a href="#ko-audit">해석과 재현 →</a></footer></section>
+<section id="ko-audit"><header><b>Human Worldmodel　/　15</b><span>해석과 재현</span></header><h2>두 값이 모두 틀릴 때</h2>
+<h3>사후 분석　·　같은 구간, 같은 가중치</h3>
+<table><caption>오차의 하한과 중앙값 방식의 평균 절대오차(bpm). 마지막 열은 두 값 모두 10 bpm 넘게 틀린 비율.</caption><thead><tr>
+<th scope="col">자료</th>
+<th scope="col">하한</th>
+<th scope="col">중앙값</th>
+<th scope="col">동시 실패</th>
+</tr></thead><tbody>
+<tr><th scope="row">운동</th>
+<td data-key="하한">35.80</td>
+<td data-key="중앙값">23.88</td>
+<td data-key="동시 실패">57.58%</td>
+</tr>
+<tr><th scope="row">일상</th>
+<td data-key="하한">12.46</td>
+<td data-key="중앙값">23.47</td>
+<td data-key="동시 실패">29.91%</td>
+</tr>
+</tbody></table>
+<p>운동에서는 정답을 보고 골라도 전체 오차가 중앙값보다 컸다. 개인별로도 8명 중 6명에서 그랬다. 일상에서는 더 낮은 오차가 가능했지만 두 후보 모두 10 bpm 넘게 틀린 구간이 19,272개였다.</p>
+<p>장치, 표본 주파수, 신호 처리, 참여자, 활동과 정답 정의가 함께 달라져 어떤 차이가 일반화를 가로막았는지 알 수 없다.</p>
+<p>64,697개 구간은 6초씩 겹치며, 독립적으로 볼 수 있는 기록은 많아야 15명분이다. 내부 평가 자료도 서로 학습군을 공유한다. 다음에는 이전 구간까지 쓸 수 있는 추정법을 강한 기준과 비교하고, 독립된 사람과 장치에서 다시 시험할 필요가 있다.</p>
+<h3>자료와 논문</h3>
+<ol class="cites">
+<li><a href="https://doi.org/10.13026/c2pq1x">Jarchi &amp; Casson · PhysioNet</a>. Wrist PPG During Exercise, v1.0.0.</li>
+<li><a href="https://doi.org/10.3390/data2010001">Jarchi &amp; Casson · Data 2, 1 (2017)</a>. 운동 자료의 수집과 시간 정렬.</li>
+<li><a href="https://doi.org/10.24432/c53890">Reiss, Indlekofer &amp; Schmidt · UCI (2019)</a>. PPG-DaLiA. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. 오차와 집계는 새로 계산했다.</li>
+<li><a href="https://doi.org/10.3390/s19143079">Reiss, Indlekofer, Schmidt &amp; Van Laerhoven · Sensors 19, 3079 (2019)</a>. Deep PPG.</li>
+</ol>
+<h3>공개 기록과 재현</h3>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/1d1b055/tools/evidence/OPTICAL_PROTOCOL.md">계획 1d1b055</a>　<a href="https://github.com/yj-yu/human-worldmodel/blob/9c79c95/tools/evidence/optical_fit.json">계수 9c79c95</a>　<a href="https://github.com/yj-yu/human-worldmodel/blob/20543b3/tools/evidence/OPTICAL.md">재현 절차 20543b3</a>　<a href="https://github.com/yj-yu/human-worldmodel/blob/02239e8/tools/evidence/OPTICAL.md">사후 분석 02239e8</a></p>
+<p>결과를 계산하기 전 계획과 외부 평가 전 계수를 저장소에 남긴 탐색 연구다. 별도 기관에 등록하지 않았다. 원자료는 위 자료 제공처에서 받을 수 있다.</p>
+<p class="small"><a href="../#world/home">가상 집</a>에서 H를 누르면 합성 신호에 동작을 더해 볼 수 있다. 의료 기기 검증이나 개인의 실제 심박수 예측에는 쓸 수 없다.</p>
+<footer><a href="#ko-results">← 전체 결과</a><span>PPG　/　6 · 6</span><a href="#ko-start">연구 초안 →</a></footer></section>
+</article>
+<article lang="en">
+<section id="en-start"><header><b>Human Worldmodel　/　15</b><span>Research draft</span></header><h1>Which pulse can we trust on a moving wrist?</h1>
+<div class="meta">Secondary analysis　·　AI assisted　·　No peer review or submission</div>
+<p class="lead">A wrist pulse signal can pick up both a heartbeat and a moving hand. A rule trained on exercise data to decide when to discount motion increased average error on separate everyday recordings.</p>
+<div class="callouts">
+<div>Learned − optical<strong>+0.52 bpm</strong><small>95% [+0.14, +0.93]</small></div>
+<div>Discount − optical<strong>−1.66 bpm</strong><small>95% [−3.16, −0.28]</small></div>
+</div>
+<p>For 15 people we estimated heart rate from eight seconds of wrist data and compared it with an ECG reference over the same interval. Optical picks the strongest peak. Discount always penalizes frequencies shared with acceleration. Learned chooses between them.</p>
+<figure class="dotline"><div class="plot"><div class="axis" aria-hidden="true"><b>−4</b><b>0</b><b>+4</b></div>
+<div class="rank"><span>Learned − Optical</span><span aria-hidden="true" class="track bad" style="--left:51.78986%;--width:9.89409%;--at:56.44347%"><i></i><em></em></span><strong class="bad">+0.52</strong></div>
+<div class="rank"><span>Learned − Discount</span><span aria-hidden="true" class="track bad" style="--left:57.01197%;--width:42.72413%;--at:77.13374%"><i></i><em></em></span><strong class="bad">+2.17</strong></div>
+<div class="rank"><span>Discount − Optical</span><span aria-hidden="true" class="track good" style="--left:10.44483%;--width:36.02421%;--at:29.30973%"><i></i><em></em></span><strong class="good">−1.66</strong></div>
+</div><figcaption>Figure 1. Paired differences in mean absolute error (MAE) with 95% bootstrap intervals. Left of zero favours the first method. Units are beats per minute (bpm).</figcaption></figure>
+<p>Only four people improved with learning in the planned first comparison. Always discounting helped ten people overall but increased mean error while seated. These results cannot establish the accuracy of a personal watch.</p>
+<div class="jump"><a href="#en-activity">Activities ↓</a><a href="#en-methods">Methods ↓</a><a href="#en-samples">Design ↓</a><a href="#en-results">Results ↓</a><a href="#en-audit">Replication ↓</a></div>
+<div class="summary"><p>How often did both estimates miss by over 10 bpm in daily life? <a href="#en-audit">A post hoc calculation bounds the best possible choice.</a></p></div>
+<footer><a href="#en-audit">← Replication</a><span>PPG　/　1 · 6</span><a href="#en-activity">Activities →</a></footer></section>
+<section id="en-activity"><header><b>Human Worldmodel　/　15</b><span>Activities</span></header><h2>Walking and sitting pull in opposite directions</h2>
+<p>With discounting, walking MAE fell from 28.95 to 24.70 bpm. Seated MAE rose from 2.83 to 4.69 bpm. The chart compares pairs of methods.</p>
+<figure class="chart">
+<input id="en-fixed" name="en-pair" type="radio" class="fixed" checked><label for="en-fixed">Discount − Optical</label>
+<input id="en-learn" name="en-pair" type="radio" class="learn"><label for="en-learn">Learned − Optical</label>
+<input id="en-choice" name="en-pair" type="radio" class="choice"><label for="en-choice">Learned − Discount</label>
+<div class="plot fixed-panel"><b>Discount − Optical　·　bpm</b>
+<div class="hint"><span>← Lower MAE</span><span>Higher MAE →</span></div>
+<div class="axis" aria-hidden="true"><b>−8</b><b>0</b><b>+8</b></div>
+<div class="rank"><span>Sitting</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:11.58106%;--at:61.58106%"><i></i></span><strong class="bad">+1.85</strong></div>
+<div class="rank"><span>Working</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:7.15081%;--at:57.15081%"><i></i></span><strong class="bad">+1.14</strong></div>
+<div class="rank"><span>Driving</span><span aria-hidden="true" class="track good" style="--left:48.70468%;--width:1.29532%;--at:48.70468%"><i></i></span><strong class="good">−0.21</strong></div>
+<div class="rank"><span>Lunch break</span><span aria-hidden="true" class="track good" style="--left:45.05223%;--width:4.94777%;--at:45.05223%"><i></i></span><strong class="good">−0.79</strong></div>
+<div class="rank"><span>Transition</span><span aria-hidden="true" class="track good" style="--left:33.59803%;--width:16.40197%;--at:33.59803%"><i></i></span><strong class="good">−2.62</strong></div>
+<div class="rank"><span>Walking</span><span aria-hidden="true" class="track good" style="--left:23.42625%;--width:26.57375%;--at:23.42625%"><i></i></span><strong class="good">−4.25</strong></div>
+<div class="rank"><span>Cycling</span><span aria-hidden="true" class="track good" style="--left:12.19487%;--width:37.80513%;--at:12.19487%"><i></i></span><strong class="good">−6.05</strong></div>
+<div class="rank"><span>Table soccer</span><span aria-hidden="true" class="track good" style="--left:37.39353%;--width:12.60647%;--at:37.39353%"><i></i></span><strong class="good">−2.02</strong></div>
+<div class="rank"><span>Stairs</span><span aria-hidden="true" class="track good" style="--left:25.12344%;--width:24.87656%;--at:25.12344%"><i></i></span><strong class="good">−3.98</strong></div>
+</div>
+<div class="plot learn-panel"><b>Learned − Optical　·　bpm</b>
+<div class="hint"><span>← Lower MAE</span><span>Higher MAE →</span></div>
+<div class="axis" aria-hidden="true"><b>−8</b><b>0</b><b>+8</b></div>
+<div class="rank"><span>Sitting</span><span aria-hidden="true" class="track good" style="--left:49.96937%;--width:0.03063%;--at:49.96937%"><i></i></span><strong class="good">−0.005</strong></div>
+<div class="rank"><span>Working</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:0.93506%;--at:50.93506%"><i></i></span><strong class="bad">+0.15</strong></div>
+<div class="rank"><span>Driving</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:0.92767%;--at:50.92767%"><i></i></span><strong class="bad">+0.15</strong></div>
+<div class="rank"><span>Lunch break</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:0.56151%;--at:50.56151%"><i></i></span><strong class="bad">+0.09</strong></div>
+<div class="rank"><span>Transition</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:3.36999%;--at:53.36999%"><i></i></span><strong class="bad">+0.54</strong></div>
+<div class="rank"><span>Walking</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:6.08801%;--at:56.08801%"><i></i></span><strong class="bad">+0.97</strong></div>
+<div class="rank"><span>Cycling</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:10.52362%;--at:60.52362%"><i></i></span><strong class="bad">+1.68</strong></div>
+<div class="rank"><span>Table soccer</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:0.39891%;--at:50.39891%"><i></i></span><strong class="bad">+0.06</strong></div>
+<div class="rank"><span>Stairs</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:18.30712%;--at:68.30712%"><i></i></span><strong class="bad">+2.93</strong></div>
+</div>
+<div class="plot choice-panel"><b>Learned − Discount　·　bpm</b>
+<div class="hint"><span>← Lower MAE</span><span>Higher MAE →</span></div>
+<div class="axis" aria-hidden="true"><b>−8</b><b>0</b><b>+8</b></div>
+<div class="rank"><span>Sitting</span><span aria-hidden="true" class="track good" style="--left:38.38830%;--width:11.61170%;--at:38.38830%"><i></i></span><strong class="good">−1.86</strong></div>
+<div class="rank"><span>Working</span><span aria-hidden="true" class="track good" style="--left:43.78425%;--width:6.21575%;--at:43.78425%"><i></i></span><strong class="good">−0.99</strong></div>
+<div class="rank"><span>Driving</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:2.22299%;--at:52.22299%"><i></i></span><strong class="bad">+0.36</strong></div>
+<div class="rank"><span>Lunch break</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:5.50928%;--at:55.50928%"><i></i></span><strong class="bad">+0.88</strong></div>
+<div class="rank"><span>Transition</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:19.77197%;--at:69.77197%"><i></i></span><strong class="bad">+3.16</strong></div>
+<div class="rank"><span>Walking</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:32.66176%;--at:82.66176%"><i></i></span><strong class="bad">+5.23</strong></div>
+<div class="rank"><span>Cycling</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:48.32875%;--at:98.32875%"><i></i></span><strong class="bad">+7.73</strong></div>
+<div class="rank"><span>Table soccer</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:13.00538%;--at:63.00538%"><i></i></span><strong class="bad">+2.08</strong></div>
+<div class="rank"><span>Stairs</span><span aria-hidden="true" class="track bad" style="--left:50.00000%;--width:43.18368%;--at:93.18368%"><i></i></span><strong class="bad">+6.91</strong></div>
+</div>
+<figcaption>Figure 2. Within-activity difference of MAEs, computed before rounding. Each person contributing to a row receives equal weight.</figcaption></figure>
+<h3>Who contributed to each activity?</h3>
+<p class="small">Sitting 15/4,573　·　Working 14/8,501　·　Driving 15/6,846　·　Lunch break 14/13,550　·　Transition 15/17,495　·　Walking 14/4,696　·　Cycling 15/3,478　·　Table soccer 15/2,316　·　Stairs 15/3,242</p>
+<p>Counts show people/windows. We used the activity at second four and kept transitions. Participants, signal quality and heart rate can vary across activities. This descriptive breakdown cannot identify a cause or a rule for an individual.</p>
+<footer><a href="#en-start">← Research draft</a><span>PPG　/　2 · 6</span><a href="#en-methods">Methods →</a></footer></section>
+<section id="en-methods"><header><b>Human Worldmodel　/　15</b><span>Methods</span></header><h2>Choosing between two peaks</h2>
+<p>Light reflected from the wrist varies with the pulse. Sensor motion can also change the light reaching the detector. Acceleration offers a clue to motion, yet discounting a cadence close to the pulse may weaken the very peak we need.</p>
+<h3>1　A common time and frequency scale</h3>
+<p>We block-averaged each channel to 256 samples at 32 Hz, removed an intercept and linear trend, applied a symmetric Hann taper and took a 1,920-point Fourier transform. We searched 40–210 bpm in steps of one. Interpolation does not overcome the native 7.5 bpm spacing of eight seconds of data.</p>
+<p>We divided optical power by its band maximum to obtain P. We summed power over three acceleration axes before normalizing to obtain A. A is zero for a flat acceleration spectrum. Ties go to the lower frequency.</p>
+<div class="formula"><b>Optical</b>　u = argmax P　　<b>Discount</b>　v = argmax [P / (1 + 9A)]</div>
+<h3>2　When the selector can switch</h3>
+<p>On 1,872 exercise windows with |u − v| above 5 bpm, we regressed the gain |u − ECG| − |v − ECG| on seven features. At evaluation we switched to v only if the same separation rule held and predicted gain was positive.</p>
+<p>Inputs were P(v), A(u), A(v), (v − u)/170, its magnitude and each spectrum’s power fraction within 5 bpm of its maximum. We standardized on training data and minimized weighted mean squared error plus 0.1 times the sum of squared slopes. The intercept was unpenalized.</p>
+<h3>3　Are two candidates enough?　·　Post hoc</h3>
+<p>After seeing the ECG reference y we chose the nearer candidate in each window. Any choice confined to these two values must have at least this much error. This is an in-sample lower bound that requires the answers.</p>
+<div class="formula">q ∈ {u, v}　⇒　|q − y| ≥ min( |u − y|, |v − y| )</div>
+<footer><a href="#en-activity">← Activities</a><span>PPG　/　3 · 6</span><a href="#en-samples">Design →</a></footer></section>
+<section id="en-samples"><header><b>Human Worldmodel　/　15</b><span>Design</span></header><h2>Separate people, then a separate dataset</h2>
+<div class="timeline">
+<span>Exercise [1, 2]<small>8 people · 19 records</small></span>
+<span>Freeze<small>9c79c95</small></span>
+<span>Daily [3, 4]<small>15 people · 64,697 windows</small></span>
+</div>
+<h3>How did we align ECG and pulse?</h3>
+<p>In both sources eight-second windows began at zero and advanced by two seconds. Exercise optical and acceleration data were sampled at 256 Hz. With at least three ECG R peaks we divided the count of complete intervals by minutes from first to last peak. Excluding one note left 11,388 peaks. Twelve of 3,332 windows lacked sensor samples.</p>
+<p>Daily optical and acceleration rates were 64 and 32 Hz. Window counts matched ECG-derived labels per person, including the available portion of S6. We retained all 64,697 labels. As a check we counted four repeated timestamps once each among 192,229 R peaks at 700 Hz. Complete-interval rates differed from published labels by a median absolute 0.094 bpm. We kept the 75 discrepancies over 10 bpm.</p>
+<h3>Longer recordings do not give a person extra weight</h3>
+<p>For internal checks we held out one person with all their exercise recordings, fitting on the rest. For daily evaluation we used one fit on all exercise records. We averaged windows per record, then records per person, then people equally. Training used the same hierarchy among eligible windows.</p>
+<p>The primary contrast was learned minus optical MAE in daily life. We resampled people with replacement 10,000 times in pairs across methods. Improvement required both percentile bounds (2.5, 97.5) below zero. Intervals omit refitting uncertainty and multiplicity adjustment.</p>
+<footer><a href="#en-methods">← Methods</a><span>PPG　/　4 · 6</span><a href="#en-results">Results →</a></footer></section>
+<section id="en-results"><header><b>Human Worldmodel　/　15</b><span>Results</span></header><h2>Four methods against the same reference</h2>
+<table><caption>Table 1. Daily transfer, 15 people. MAE and bias in bpm.</caption><thead><tr>
+<th scope="col">Method</th>
+<th scope="col">MAE</th>
+<th scope="col">Bias</th>
+<th scope="col">Over 10</th>
+</tr></thead><tbody>
+<tr><th scope="row">Optical</th>
+<td data-key="MAE">17.96</td>
+<td data-key="Bias">−14.38</td>
+<td data-key="Over 10">39.95%</td>
+</tr>
+<tr><th scope="row">Discount</th>
+<td data-key="MAE">16.30</td>
+<td data-key="Bias">−8.82</td>
+<td data-key="Over 10">35.57%</td>
+</tr>
+<tr><th scope="row">Learned</th>
+<td data-key="MAE">18.48</td>
+<td data-key="Bias">−15.65</td>
+<td data-key="Over 10">40.15%</td>
+</tr>
+<tr><th scope="row">Median</th>
+<td data-key="MAE">23.47</td>
+<td data-key="Bias">+14.16</td>
+<td data-key="Over 10">81.15%</td>
+</tr>
+</tbody></table>
+<table><caption>Table 2. Daily paired differences in MAE (bpm) and people improved.</caption><thead><tr>
+<th scope="col">Contrast</th>
+<th scope="col">Change</th>
+<th scope="col">95%</th>
+<th scope="col">Lower</th>
+</tr></thead><tbody>
+<tr><th scope="row">Learned − Optical</th>
+<td data-key="Change">+0.52</td>
+<td data-key="95%">[+0.14, +0.93]</td>
+<td data-key="Lower">4/15</td>
+</tr>
+<tr><th scope="row">Learned − Discount</th>
+<td data-key="Change">+2.17</td>
+<td data-key="95%">[+0.56, +3.98]</td>
+<td data-key="Lower">4/15</td>
+</tr>
+<tr><th scope="row">Discount − Optical</th>
+<td data-key="Change">−1.66</td>
+<td data-key="95%">[−3.16, −0.28]</td>
+<td data-key="Lower">10/15</td>
+</tr>
+</tbody></table>
+<table><caption>Table 3. Exercise, 8 people. Each person held out in turn.</caption><thead><tr>
+<th scope="col">Method</th>
+<th scope="col">MAE</th>
+<th scope="col">Bias</th>
+<th scope="col">Over 10</th>
+</tr></thead><tbody>
+<tr><th scope="row">Optical</th>
+<td data-key="MAE">47.72</td>
+<td data-key="Bias">−0.71</td>
+<td data-key="Over 10">72.28%</td>
+</tr>
+<tr><th scope="row">Discount</th>
+<td data-key="MAE">52.16</td>
+<td data-key="Bias">+25.75</td>
+<td data-key="Over 10">72.11%</td>
+</tr>
+<tr><th scope="row">Learned</th>
+<td data-key="MAE">49.50</td>
+<td data-key="Bias">+2.13</td>
+<td data-key="Over 10">73.70%</td>
+</tr>
+<tr><th scope="row">Median</th>
+<td data-key="MAE">23.88</td>
+<td data-key="Bias">−4.85</td>
+<td data-key="Over 10">69.85%</td>
+</tr>
+</tbody></table>
+<p>Bias is mean estimate minus reference. Over 10 counts absolute errors above 10 bpm. The constant uses the training weighted median, 104.02 bpm in daily testing. Learning changed the optical choice in 20.75% of exercise and 5.00% of daily windows after weighting.</p>
+<p>Exercise learned minus optical was +1.77 [−4.50, +10.76] bpm. Given reported drift up to 1.21 s [2], we shifted ECG windows by −1 and +1 s. Differences of +2.01 and +2.00 bpm remained uncertain.</p>
+<footer><a href="#en-samples">← Design</a><span>PPG　/　5 · 6</span><a href="#en-audit">Replication →</a></footer></section>
+<section id="en-audit"><header><b>Human Worldmodel　/　15</b><span>Replication</span></header><h2>When both peaks miss</h2>
+<h3>Post hoc check　·　Same windows and weights</h3>
+<table><caption>Lowest two-peak MAE and training median MAE (bpm). Misses are windows where both errors exceed 10 bpm.</caption><thead><tr>
+<th scope="col">Source</th>
+<th scope="col">Minimum</th>
+<th scope="col">Median</th>
+<th scope="col">Misses</th>
+</tr></thead><tbody>
+<tr><th scope="row">Exercise</th>
+<td data-key="Minimum">35.80</td>
+<td data-key="Median">23.88</td>
+<td data-key="Misses">57.58%</td>
+</tr>
+<tr><th scope="row">Daily</th>
+<td data-key="Minimum">12.46</td>
+<td data-key="Median">23.47</td>
+<td data-key="Misses">29.91%</td>
+</tr>
+</tbody></table>
+<p>Even the better candidate in every window lost to the median in exercise overall and for six of eight people. In daily life lower error was possible, but both candidates missed by over 10 bpm in 19,272 windows.</p>
+<p>Device, sampling, processing, people, activity mix and reference definitions changed together, preventing attribution to any one factor.</p>
+<p>The 64,697 windows overlap by six seconds, with at most 15 independent series. Internal folds also share training observations. A next test could compare a method using past windows against a strong temporal baseline, then evaluate on new people and devices.</p>
+<h3>Data and references</h3>
+<ol class="cites">
+<li><a href="https://doi.org/10.13026/c2pq1x">Jarchi &amp; Casson · PhysioNet</a>. Wrist PPG During Exercise, v1.0.0.</li>
+<li><a href="https://doi.org/10.3390/data2010001">Jarchi &amp; Casson · Data 2, 1 (2017)</a>. Exercise recording and timing.</li>
+<li><a href="https://doi.org/10.24432/c53890">Reiss, Indlekofer &amp; Schmidt · UCI (2019)</a>. PPG-DaLiA. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Errors and summaries are our analysis.</li>
+<li><a href="https://doi.org/10.3390/s19143079">Reiss, Indlekofer, Schmidt &amp; Van Laerhoven · Sensors 19, 3079 (2019)</a>. Deep PPG.</li>
+</ol>
+<h3>Public record and reproduction</h3>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/1d1b055/tools/evidence/OPTICAL_PROTOCOL.md">Plan 1d1b055</a>　<a href="https://github.com/yj-yu/human-worldmodel/blob/9c79c95/tools/evidence/optical_fit.json">Model 9c79c95</a>　<a href="https://github.com/yj-yu/human-worldmodel/blob/20543b3/tools/evidence/OPTICAL.md">Reproduce 20543b3</a>　<a href="https://github.com/yj-yu/human-worldmodel/blob/02239e8/tools/evidence/OPTICAL.md">Bounds 02239e8</a></p>
+<p>This exploratory study posted its plan before analysis and its fit before daily scoring. It has no external registration. Recordings remain with the providers linked above.</p>
+<p class="small">In the <a href="../#world/home">apartment</a>, press H to add motion to a synthetic pulse. This cannot validate a device or predict an individual’s actual rate.</p>
+<footer><a href="#en-results">← Results</a><span>PPG　/　6 · 6</span><a href="#en-start">Research draft →</a></footer></section>
+</article>
+<!-- end study -->
+</main>
+</body>
+</html>

@@ -24,6 +24,20 @@
     working: [14, 8501, 8.35, 9.5, 8.5, 28.68],
     exercise: [8, 3320, 47.72, 52.16, 49.5, 23.88],
   };
+  // Reference-aware lower bound, then weighted percentage of windows in which both miss by >10 bpm.
+  const limits = {
+    overall: [12.46, 29.91],
+    cycling: [19.39, 31.88],
+    driving: [8.98, 24.11],
+    lunch: [8.96, 24.48],
+    sitting: [2.26, 5.39],
+    stairs: [26.55, 52.72],
+    table_soccer: [23.26, 61.07],
+    transition: [14.93, 37.59],
+    walking: [19.83, 47.48],
+    working: [6.11, 15.60],
+    exercise: [35.80, 57.58],
+  };
   const activity = {
     overall: ['일상 전체', 'All activities'],
     sitting: ['앉아서 읽기', 'Reading seated'],
@@ -123,6 +137,8 @@
      <p id="hm-wrist-sample"></p>
      <div id="hm-wrist-bars">${[...methods, ['학습군 중앙값', 'Training median']].map((n, i) => `<span>${t(...n)}<i></i><b id="hm-wrist-val-${i}"></b></span>`).join('')}</div>
      <p id="hm-wrist-finding"></p>
+     <p id="hm-wrist-limit"></p>
+     ${S.WorldView.research(t, 'wrist')}
     </section>
     <div class="hm-wrist-foot">
      <small>${t('모의 신호 · 생활 일시정지', 'Synthetic · day paused')}</small>
@@ -252,6 +268,11 @@
         el.textContent = value.toFixed(2);
         el.previousElementSibling.style.setProperty('--extent', value * 2 + '%');
       }
+      const [best, both] = limits[name];
+      $('limit').textContent = t(
+        `사후 분석에서 두 후보 모두 10 bpm 넘게 틀린 비율은 ${both.toFixed(2)}%였습니다. 정답에 더 가까운 후보를 매번 골라도 평균 절대오차는 ${best.toFixed(2)} bpm입니다.`,
+        `Post hoc, both peaks missed by over 10 bpm in ${both.toFixed(2)}% of windows after weighting. Even the closer peak in each window gave ${best.toFixed(2)} bpm mean absolute error.`,
+      );
       $('finding').textContent = isExercise
         ? t(
             '운동 자료에서 한 명씩 뺀 뒤 학습하고 해당 사람을 평가했습니다.',

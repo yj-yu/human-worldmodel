@@ -92,7 +92,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "renal.html", reports / "plasma.html", reports / "intake.html",
         reports / "arrival.html", reports / "rhythm.html", reports / "passage.html",
         reports / "destination.html", reports / "duration.html", reports / "standing.html",
-        reports / "pupil.html", reports / "outdoor.html", reports / "index.html",
+        reports / "pupil.html", reports / "outdoor.html", reports / "wrist.html",
+        reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -10910,8 +10911,14 @@ def test_home_wristwatch_preserves_the_day_and_exports_only_the_shown_window(sta
     assert all(float(r["body_hr_bpm"]) == pytest.approx(float(original), abs=0.05) for r in first)
     press("wrist-study")
     assert page.inner_text("#hm-wrist-val-2") == "18.48"
+    assert "29.91%" in page.inner_text("#hm-wrist-limit")
+    link = page.locator("#hm-wrist-results .w-research-link")
+    assert link.get_attribute("href") == "./research/wrist.html"
+    assert link.get_attribute("rel") == "noopener noreferrer"
+    assert link.get_attribute("target") == "_blank"
     page.select_option("#hm-wrist-study", "walking")
     assert page.inner_text("#hm-wrist-val-1") == "24.70"
+    assert "19.83" in page.inner_text("#hm-wrist-limit")
     for w, h in [(568, 320), (390, 844), (320, 568), (1024, 700)]:
         page.set_viewport_size({"width": w, "height": h})
         page.wait_for_function("""()=>{

@@ -2,6 +2,8 @@
 
 The [advance plan](OPTICAL_PROTOCOL.md) was fixed in [1d1b055](https://github.com/yj-yu/human-worldmodel/commit/1d1b055). Commit [9c79c95](https://github.com/yj-yu/human-worldmodel/commit/9c79c95) froze [the fitted selector](optical_fit.json) before evaluating any PPG-DaLiA labels. Its SHA-256 is `4e21f5b83fc09bfcc11e302eb64b0919db8d3109a5901d6d0cf1ac2c002c0ea7`. The primary question concerns transfer to that everyday dataset. [The independent test](#transfer-to-daily-activities) found higher error for the learned choice than for both simple rules.
 
+[Bilingual six-page draft with activity contrasts](https://yj-yu.github.io/human-worldmodel/research/wrist.html) · [offline copy](../../docs/research/wrist.html). Run `python tools/evidence/optical_paper.py` to check the locked inputs and prose against the saved file. Use `--write` to refresh its two editions after reviewing changes.
+
 ## Exercise development check
 
 The learned selector increased mean absolute error by **1.77 bpm** against the largest optical peak. Five of eight people improved, but individual differences ranged from −8.32 to +31.01 bpm. A constant set to the training median had far less error than any spectral rule. These simple signal estimators are unreliable in this setting.
