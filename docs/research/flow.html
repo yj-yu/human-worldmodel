@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>요속 표로 흐름 시간 추정하기 · What flow tables say about time</title>
+<style>
+:root{--ink:#162f3b;--teal:#00665f;--rust:#a44320;--gray:#475f68;--rule:#c2d1d3;--wash:#eef6f4;
+  color:var(--ink);background:#e7edec;font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+article[lang=ko]{word-break:keep-all}
+article[lang=en] h1,article[lang=en] h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.028em}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,a:hover{color:var(--rust)}
+body>input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+#kr:checked~main [lang=en],#en:checked~main [lang=ko]{display:none}
+nav,main{width:min(100%,900px);margin:0 auto}
+nav{display:flex;gap:4px;align-items:center;padding:16px 0;font-size:14px}
+nav a{font-weight:bold;margin-right:auto}
+nav label{cursor:pointer;padding:7px 15px;border:1px solid var(--teal);border-radius:26px;color:var(--teal)}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{color:#fff;background:var(--teal)}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en]{outline:3px solid var(--rust);outline-offset:3px}
+section{background:white;padding:50px 8%;margin:0 auto 18px;box-shadow:0 3px 16px #12273408}
+header,footer{font-size:.76em;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;font-weight:bold;color:var(--gray)}
+header{padding-bottom:12px;border-bottom:2px solid var(--teal);margin-bottom:2.3em}
+header b{color:var(--teal);letter-spacing:.05em;text-transform:uppercase}
+header span{text-align:right}
+footer{margin-top:2.3em;border-top:1px solid var(--rule);padding-top:13px}
+footer a{text-decoration:none}
+h1,h2,h3{line-height:1.22;margin:.3em 0 .6em;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:2.53em}
+h2{font-size:1.94em}
+h3{font-size:1.06em;color:var(--teal);margin-top:1.3em}
+p{margin:.8em 0}
+.lead{font-size:1.15em;line-height:1.54}
+.eyebrow{font-size:.78em;color:var(--teal);font-weight:bold;letter-spacing:.07em;text-transform:uppercase}
+.summary{padding:1.1em 1.25em;background:var(--wash);border-left:3px solid var(--teal);margin:1.25em 0}
+.summary p{margin:.28em 0}
+.summary strong{font-size:1.32em;color:var(--teal)}
+small,figcaption,caption,.small{font-size:.83em;color:var(--gray);line-height:1.5}
+figure{margin:1.6em 0}
+figcaption{margin-top:.6em}
+.timeline{display:flex;gap:4px;margin:.45em 0}
+.timeline span{padding:1.1em .6em;flex:1;text-align:center;font-weight:700;
+  background:var(--wash);border-top:4px solid var(--teal)}
+.timeline span+span{background:#f5efe9;border-color:var(--rust)}
+.timeline span:last-child{background:#f4f7f9;border-color:var(--ink);border-top-style:dashed}
+.timeline small{display:block;font-weight:normal;font-size:.77em}
+table{width:100%;border-collapse:collapse;font-size:.86em;margin:1.1em 0;border-top:1.5px solid var(--teal)}
+th,td{text-align:right;padding:.52em .45em;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+caption{text-align:left;font-weight:bold;margin-bottom:.4em}
+thead th{color:var(--teal)}
+tbody th{font-weight:500}
+td{white-space:nowrap}
+tbody tr:hover td,tbody tr:hover th{background:var(--wash)}
+.good{color:var(--teal)}.bad{color:var(--rust)}
+
+ol{padding-left:1.45em;margin:.65em 0}
+li{padding-left:.3em;margin-bottom:.55em}
+li::marker{color:var(--teal);font-weight:bold}
+code{font-size:.94em;color:var(--ink)}
+.meta{font-size:.78em;color:var(--gray)}
+@media screen and (max-width:940px){nav{padding:15px 5%}}
+@media screen and (max-width:640px){
+ :root{font-size:16px}
+ h1{font-size:2.02em} h2{font-size:1.67em}
+ section{padding:32px 5%}
+ .lead{font-size:1.06em}
+ header,footer{font-size:.71em}
+ .timeline{gap:2px;font-size:.88em}
+ .timeline span{padding:.8em 3px}
+ .timeline small{font-size:.78em}
+ table,tbody,caption,tbody th{display:block;width:100%}
+ table{font-size:.9em}
+ caption{padding-top:9px}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ thead tr,thead th{max-width:1px;padding:0;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--rule)}
+ tbody th{grid-column:1/-1;font-weight:bold;color:var(--teal)}
+ td,th{padding:.25em .15em;border:none}
+ td{text-align:center;font-size:.94em}
+ td:before{content:attr(data-key);display:block;color:var(--gray);font-size:.79em;margin-bottom:3px}
+ nav label{padding:6px 9px}
+}
+@page{size:A4;margin:0}
+@media print{
+ :root{font-size:10.85pt;background:#fff;line-height:1.5;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{margin:0;box-shadow:none;width:210mm;height:296.9mm;position:relative;
+  break-after:page;padding:16mm 19mm 19mm}
+ section:last-child{break-after:auto}
+ header{margin-bottom:2em}
+ footer{position:absolute;bottom:14mm;left:19mm;right:19mm}
+ a{color:var(--teal)}
+}
+
+.chart{margin:1.2em 0}
+.chart input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+.chart label{display:inline-block;padding:.34em .85em;font-size:.82em;color:var(--teal);border:1px solid var(--teal);margin:0 0 .55em;border-radius:1em;cursor:pointer}
+.chart input:checked+label{background:var(--teal);color:white}
+.chart input:focus-visible+label{outline:3px solid var(--rust);outline-offset:2px}
+.jump{display:flex;flex-wrap:wrap;gap:.5em 1.1em;font-size:.87em;margin:1.5em 0}
+.formula{font-size:.94em;color:var(--ink);padding:.48em .95em;border-left:2px solid var(--rule)}
+.eyebrow{letter-spacing:.045em}
+.range-line{display:grid;grid-template-columns:9em 1fr 7.5em;column-gap:12px;align-items:center;margin:.65em 0}
+.range-line b{font-size:.91em}
+.range-line strong{text-align:right;font-size:.98em}
+.track{background:#eef2f4;display:block;position:relative;height:1.2em;border-radius:3px}
+.track:before{content:"";position:absolute;inset:0 0 0 0;background:repeating-linear-gradient(90deg,transparent,transparent calc(25% - 1px),#b8cacc85 calc(25% - 1px),#b8cacc85 25%)}
+.track i{position:absolute;background:currentColor;left:var(--x);width:var(--w);border-radius:3px;top:28%;height:44%}
+.track i:after,.track i:before{content:"";position:absolute;height:190%;top:-45%;width:2px;background:currentColor}
+.track i:after{right:0}
+.track i.point:after{height:1em;width:1em;top:50%;border-radius:50%;transform:translate(50%,-50%)}
+.axis{display:flex;justify-content:space-between;color:var(--gray);font-size:.91em;margin:0 calc(8.24em + 12px - 1ch) 0 calc(9.89em + 12px - 1ch)}
+.axis span{width:2ch;text-align:center}
+.track i.point:before{display:none}
+.chart figcaption{margin-top:1.2em}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1em 0}
+.cards div{background:var(--wash);padding:.84em 1em;border-top:3px solid var(--teal)}
+.cards div+div{background:#f9f1e9;border-color:var(--rust)}
+.cards strong{display:block;font-size:1.54em;margin:.1em 0;letter-spacing:-.03em}
+.cards small{display:block}
+.formula{font-family:Georgia,'Noto Sans CJK KR',serif;font-variant-numeric:lining-nums tabular-nums;background:#f2f6f7;line-height:1.4}
+h3+p{margin-top:-.2em}
+.cites{font-size:.91em}
+.cites li{margin:.46em 0}
+@media screen{
+ .chart .primary:checked~.wide-panel,.chart .wide:checked~.primary-panel,
+ .chart .average:checked~.peak-panel,.chart .peak:checked~.average-panel{display:none}
+}
+@media screen and (max-width:640px) {
+ .range-line{grid-template-columns:1fr auto;column-gap:4px;row-gap:5px;margin:.9em 0}
+ .range-line .track{grid-column:1/-1;grid-row:2;height:1.1em}
+ .range-line strong{grid-row:1;grid-column:2}
+ .range-line .track{margin:0 .8ch}
+ .axis{margin:0;font-size:.8em}
+ .chart label{font-size:.8em}
+ .cards{gap:8px}
+ .cards div{font-size:.93em;padding:.65em}
+ .cards strong{font-size:1.3em}
+ .cards small{font-size:.9em}
+ td{white-space:normal}
+ tbody tr:has(td:nth-child(5):last-child),tbody tr:has(td:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ table,tbody,tbody tr{max-width:100%}
+}
+@media print{
+ .chart label,.chart input,.wide-panel,.peak-panel,.jump{display:none}
+ .chart{margin:1em 0}
+ article[lang=ko]{font-size:12.8pt}
+ article[lang=en]{font-size:12.35pt}
+ h1{font-size:2.35em}
+ h2{font-size:1.83em}
+ header{margin-bottom:1.5em}
+ .summary{margin:1em 0}
+ tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<input id="kr" type="radio" name="language" checked>
+<input id="en" type="radio" name="language">
+<nav><a href="./">Human Worldmodel</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<!-- begin study -->
+<article lang="ko">
+<section id="ko-start"><header><b>Human Worldmodel　/　16</b><span>연구 초안</span></header><h1>같은 요속 표에서 나온 두 가지 평균 흐름 시간</h1>
+<p class="eyebrow">비뇨기계 · 공개 요약 통계 · 2026년 12월 23일</p>
+<p class="lead">1,000명의 평균 배출량을 평균 요속으로 나누면 44.54초다. 실제로 흐른 시간을 기록별로 먼저 구해 평균하면 어떻게 될까? 두 개의 가상 표에서 그 답이 8.25초 달랐다. 두 표는 논문에 나온 부피와 요속의 평균, 표준편차, 범위, 상관계수가 모두 같다.</p>
+<div class="cards">
+<div>구성 예시 A<strong>45.55초</strong><small>1,000개 기록의 평균</small></div>
+<div>구성 예시 B<strong>53.80초</strong><small>1,000개 기록의 평균</small></div>
+</div>
+<h3>부피를 요속으로 나눈 값의 평균은 어디에 있을까?</h3>
+<figure class="chart">
+<input class="primary" id="ko-primary" type="radio" name="ko-timing" checked><label for="ko-primary">표 그대로</label>
+<input class="wide" id="ko-wide" type="radio" name="ko-timing"><label for="ko-wide">반올림 허용</label>
+<div class="primary-panel">
+<div class="range-line bad"><b>평균끼리 나눈 값</b><span class="track" aria-hidden="true"><i class="point" style="--x:4.5238%;--w:0.0000%"></i></span><strong>44.54</strong></div>
+<div class="range-line good"><b>평균 시간의 한계</b><span class="track" aria-hidden="true"><i style="--x:12.8555%;--w:68.7820%"></i></span><strong>45.54–53.80</strong></div>
+<div class="axis" aria-hidden="true"><span>44</span><span>47</span><span>50</span><span>53</span><span>56</span></div>
+</div>
+<div class="wide-panel">
+<div class="range-line bad"><b>평균끼리 나눈 값</b><span class="track" aria-hidden="true"><i style="--x:4.3231%;--w:0.4016%"></i></span><strong>44.51–44.57</strong></div>
+<div class="range-line good"><b>평균 시간의 한계</b><span class="track" aria-hidden="true"><i style="--x:11.8057%;--w:87.4540%"></i></span><strong>45.41–55.92</strong></div>
+<div class="axis" aria-hidden="true"><span>44</span><span>47</span><span>50</span><span>53</span><span>56</span></div>
+</div>
+<figcaption>그림 1 · 단위는 초다. 선은 요약 통계가 허용하는 바깥 한계다. 반올림을 고려해도 두 계산은 최소 0.84초 차이가 난다. 개인의 정상 범위나 신뢰구간을 뜻하지 않는다.</figcaption>
+</figure>
+<p class="summary">표본 표준편차를 가정하고 표의 수치를 그대로 쓰면 평균은 <b>45.54–53.80초</b> 안에 있다. 별도로 남성 500명의 자료에서 나온 네 가지 요속 예측법을 이 집단에 적용했다. 평균·최대 요속 모두 첫 집단의 평균을 쓰는 방법이 가장 작은 오차를 냈다.</p>
+<div class="jump"><a href="#ko-why">두 평균의 차이 ↘</a><a href="#ko-proof">두 가지 예시 ↘</a><a href="#ko-transfer">예측 오차 ↘</a><a href="#ko-equations">식 검토 ↘</a><a href="#ko-sources">한계와 자료 ↘</a></div>
+<p class="meta">AI 보조 · 탐색적 분석 · 미투고 · 동료 심사 전 · 개인의 검사 수치 예측에 사용할 수 없음</p>
+<footer><a href="#ko-start">요속과 시간</a><span>01　/　06</span></footer></section>
+<section id="ko-why"><header><b>Human Worldmodel　/　16</b><span>시간 계산</span></header><h2>빠르게 흐른 기록에 더 큰 가중치가 붙는다</h2>
+<p>국제요실금학회(ICS)는 배출된 부피 V를 실제 흐름이 측정된 시간 T로 나눈 값을 평균 요속 Q로 정의한다. 흐름이 멈춘 시간은 전체 배뇨 시간에만 들어간다. 같은 기록에서 Q = V/T이고 Q가 양수이면 T = V/Q다.</p>
+<table><caption>표 1 · 계산 방법을 보여 주는 두 가상 기록</caption><thead><tr>
+<th scope="col">기록</th>
+<th scope="col">V · mL</th>
+<th scope="col">Q · mL/s</th>
+<th scope="col">T · s</th>
+</tr></thead><tbody>
+<tr><th scope="row">1</th>
+<td data-key="V · mL">200</td>
+<td data-key="Q · mL/s">5</td>
+<td data-key="T · s">40</td>
+</tr>
+<tr><th scope="row">2</th>
+<td data-key="V · mL">200</td>
+<td data-key="Q · mL/s">20</td>
+<td data-key="T · s">10</td>
+</tr>
+<tr><th scope="row">평균</th>
+<td data-key="V · mL">200</td>
+<td data-key="Q · mL/s">12.5</td>
+<td data-key="T · s">25</td>
+</tr>
+</tbody></table>
+<p>두 시간의 평균은 25초다. 평균 부피를 평균 요속으로 나누면 16초가 된다. 두 번째 기록의 속도가 네 배여서 두 번째의 짧은 시간에 네 배의 가중치가 붙는다.</p>
+<h3>Thakur 등의 표에서 사용한 값</h3>
+<p>15~40세 남성 1,000명을 대상으로 한 연구의 표 1과 본문 294쪽을 썼다. 부피는 420.93 ± 97.89 mL(150~1,182), 평균 요속은 9.45 ± 2.55 mL/s(3~18)다. 두 변수의 피어슨 상관계수는 0.18이다. ± 뒤 숫자는 표준편차다.</p>
+<h3>차이의 부호를 손으로 확인하기</h3>
+<p>E는 1,000개 값의 산술평균이다. m = E[Q]로 놓고 1/Q를 전개하면 다음 등식이 성립한다.</p>
+<p class="formula">E[V/Q] − E[V]/m = { E[(V/Q)(Q − m)²] − Cov(V,Q) } / m².</p>
+<p>우변의 V/Q 대신 가능한 최솟값 150/18을 쓰면 하한을 얻는다. 표본 표준편차를 썼다면 분산과 공분산에 999/1,000을 곱해 전체 기록 기준으로 바꾼다. 이렇게만 해도 차이가 0.103초보다 크다.</p>
+<p class="small">사후 분석에서는 원자료의 짝이 모두 같다고 가정했다. 표의 각 숫자에 마지막 자리의 절반까지 오차를 허용하면 더 강한 방법으로 구한 평균의 한계는 45.41–55.92초다. 기기 측정 오차는 알 수 없다.</p>
+<footer><a href="#ko-start">요속과 시간</a><span>02　/　06</span></footer></section>
+<section id="ko-proof"><header><b>Human Worldmodel　/　16</b><span>가능한 평균 시간</span></header><h2>다른 두 기록표가 같은 통계를 만족한다</h2>
+<p>아래 각 열은 다섯 종류의 값 쌍을 왼쪽에 적힌 횟수만큼 반복한 가상 자료다. 각 쌍은 배출량(mL)과 평균 요속(mL/s)이다. 두 열 모두 네 극값을 포함한다. 나이와 최대 요속에는 조건을 걸지 않았다. 사람의 관측값을 복원한 자료가 아니다.</p>
+<table><caption>표 2 · 횟수 × 부피 / 평균 요속. 좌표는 짧게 반올림했다.</caption><thead><tr>
+<th scope="col">유형</th>
+<th scope="col">예시 A</th>
+<th scope="col">예시 B</th>
+</tr></thead><tbody>
+<tr><th scope="row">1</th>
+<td data-key="예시 A">96 × 150.00 / 5.372</td>
+<td data-key="예시 B">116 × 482.49 / 3.000</td>
+</tr>
+<tr><th scope="row">2</th>
+<td data-key="예시 A">66 × 321.78 / 18.000</td>
+<td data-key="예시 B">16 × 1130.87 / 18.000</td>
+</tr>
+<tr><th scope="row">3</th>
+<td data-key="예시 A">836 × 459.27 / 9.252</td>
+<td data-key="예시 B">866 × 399.00 / 10.149</td>
+</tr>
+<tr><th scope="row">4</th>
+<td data-key="예시 A">1 × 158.04 / 3.000</td>
+<td data-key="예시 B">1 × 150.00 / 7.286</td>
+</tr>
+<tr><th scope="row">5</th>
+<td data-key="예시 A">1 × 1182.00 / 8.703</td>
+<td data-key="예시 B">1 × 1182.00 / 18.000</td>
+</tr>
+<tr><th scope="row">평균</th>
+<td data-key="예시 A">45.5488 s</td>
+<td data-key="예시 B">53.7952 s</td>
+</tr>
+</tbody></table>
+<h3>범위 안의 모든 조합을 검사했다</h3>
+<p>V와 Q를 논문의 평균과 표준편차로 표준화한 값을 X와 Y라 하자. 두 식 P를 골라 한쪽은 모든 V/Q 아래에, 다른 쪽은 위에 오도록 했다. 여섯 항의 평균은 전부 공개 통계에서 구할 수 있다.</p>
+<p class="formula">P = a + bX + cY + dX² + eXY + fY²</p>
+<p>양수 Q를 곱한 뒤 차이의 부호를 고르면 X에 대해 볼록한 이차식이 된다. 꼭짓점 또는 양 끝의 조건을 Q의 다항식으로 바꾸고, 구간을 나눠 베른슈타인 계수의 부호를 유리수 연산으로 검증했다. 최솟값과 최댓값이 적어도 한 번씩 나오는 조건도 반영했다.</p>
+<p>표 2의 정밀한 좌표 근처에 정확한 해가 존재하는지도 확인했다. 집단별 횟수와 극값을 고정한 뒤 표준화한 좌표 다섯 개를 10⁻⁹ 이내로 움직이면 된다. 아래와 위 한계까지 남는 간격은 각각 0.0062초와 0.0013초보다 작다.</p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/dea5ffdc1bbbb0afbcca7749508960ec0baf939d/tools/evidence/FLOW_TIME.md">계산 증명과 정밀 좌표</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/dea5ffdc1bbbb0afbcca7749508960ec0baf939d/tools/evidence/flow_time.py">유리수 검증기</a></p>
+<footer><a href="#ko-start">요속과 시간</a><span>03　/　06</span></footer></section>
+<section id="ko-transfer"><header><b>Human Worldmodel　/　16</b><span>집단 간 예측</span></header><h2>다른 집단에서 오차가 가장 작았던 방법</h2>
+<p>Javid 등은 남성 500명(관측 연령 19~72세)을 조사했다. 이 연구에서 얻은 네 식을 고정하고 Thakur 등의 요약 통계에서 오차를 계산했다. 각 집단의 부피 분포와 검사 조건이 달랐다. 평균 부피는 226.88 mL에서 420.93 mL로 커졌지만 평균 요속은 11.47에서 9.45 mL/s로 낮아졌다.</p>
+<table><caption>표 3 · 집단별 평균 제곱 오차의 제곱근(RMSE)와 예측 편향 · mL/s</caption><thead><tr>
+<th scope="col">목표와 식</th>
+<th scope="col">J · RMSE</th>
+<th scope="col">T · 편향</th>
+<th scope="col">T · RMSE</th>
+</tr></thead><tbody>
+<tr><th scope="row">평균 요속 · 집단 평균</th>
+<td data-key="J · RMSE">3.55</td>
+<td data-key="T · 편향">+2.02</td>
+<td data-key="T · RMSE">3.25</td>
+</tr>
+<tr><th scope="row">평균 요속 · 본문 식</th>
+<td data-key="J · RMSE">3.65</td>
+<td data-key="T · 편향">+5.42</td>
+<td data-key="T · RMSE">6.02</td>
+</tr>
+<tr><th scope="row">평균 요속 · V 재적합</th>
+<td data-key="J · RMSE">3.49</td>
+<td data-key="T · 편향">+4.45</td>
+<td data-key="T · RMSE">5.16</td>
+</tr>
+<tr><th scope="row">평균 요속 · A, V 재적합</th>
+<td data-key="J · RMSE">3.48</td>
+<td data-key="T · 편향">+4.58</td>
+<td data-key="T · RMSE">5.23–5.31</td>
+</tr>
+<tr><th scope="row">최대 요속 · 집단 평균</th>
+<td data-key="J · RMSE">9.86</td>
+<td data-key="T · 편향">−0.83</td>
+<td data-key="T · RMSE">3.60</td>
+</tr>
+<tr><th scope="row">최대 요속 · 본문 식</th>
+<td data-key="J · RMSE">10.07</td>
+<td data-key="T · 편향">+8.04</td>
+<td data-key="T · RMSE">8.94</td>
+</tr>
+<tr><th scope="row">최대 요속 · V 재적합</th>
+<td data-key="J · RMSE">9.71</td>
+<td data-key="T · 편향">+5.85</td>
+<td data-key="T · RMSE">7.10</td>
+</tr>
+<tr><th scope="row">최대 요속 · A, V 재적합</th>
+<td data-key="J · RMSE">9.69</td>
+<td data-key="T · 편향">+6.19</td>
+<td data-key="T · RMSE">7.11–7.51</td>
+</tr>
+</tbody></table>
+<p class="small">J는 Javid, T는 Thakur다. 편향은 예측값에서 관측값을 뺀 평균이다. A는 나이, V는 부피다. 재적합은 J의 표에서 최소제곱계수를 복원했다.</p>
+<figure class="chart">
+<input class="average" id="ko-average" type="radio" name="ko-metric" checked><label for="ko-average">평균 요속</label>
+<input class="peak" id="ko-peak" type="radio" name="ko-metric"><label for="ko-peak">최대 요속</label>
+<div class="average-panel">
+<div class="range-line good"><b>집단 평균</b><span class="track" aria-hidden="true"><i style="--x:15.5252%;--w:0.2532%"></i></span><strong>3.24–3.27</strong></div>
+<div class="range-line bad"><b>본문 식</b><span class="track" aria-hidden="true"><i style="--x:47.5481%;--w:5.3189%"></i></span><strong>5.80–6.23</strong></div>
+<div class="range-line bad"><b>V 재적합</b><span class="track" aria-hidden="true"><i style="--x:38.9617%;--w:1.1704%"></i></span><strong>5.11–5.22</strong></div>
+<div class="range-line bad"><b>A, V 재적합</b><span class="track" aria-hidden="true"><i style="--x:39.5327%;--w:2.6649%"></i></span><strong>5.16–5.38</strong></div>
+<div class="axis" aria-hidden="true"><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span></div>
+</div>
+<div class="peak-panel">
+<div class="range-line good"><b>집단 평균</b><span class="track" aria-hidden="true"><i style="--x:19.8526%;--w:0.1793%"></i></span><strong>3.58–3.61</strong></div>
+<div class="range-line bad"><b>본문 식</b><span class="track" aria-hidden="true"><i style="--x:83.9507%;--w:5.6548%"></i></span><strong>8.71–9.17</strong></div>
+<div class="range-line bad"><b>V 재적합</b><span class="track" aria-hidden="true"><i style="--x:62.6202%;--w:2.2998%"></i></span><strong>7.00–7.20</strong></div>
+<div class="range-line bad"><b>A, V 재적합</b><span class="track" aria-hidden="true"><i style="--x:61.8850%;--w:8.8019%"></i></span><strong>6.95–7.66</strong></div>
+<div class="axis" aria-hidden="true"><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span></div>
+</div>
+<figcaption>그림 2 · 반올림까지 허용한 T의 RMSE 범위(mL/s). 두 요속 모두 집단 평균의 상한이 나머지 세 식의 하한보다 작다. 인쇄본에는 평균 요속만 그렸다.</figcaption>
+</figure>
+<footer><a href="#ko-start">요속과 시간</a><span>04　/　06</span></footer></section>
+<section id="ko-equations"><header><b>Human Worldmodel　/　16</b><span>식과 요약값</span></header><h2>원문 식은 표의 평균을 지날까?</h2>
+<p>같은 표본과 원래 단위에서 절편을 넣은 비가중 선형 최소제곱식은 입력 평균에서 결과 평균을 지나야 한다. 두 논문 본문 식에 각 연구의 평균을 대입해 결과 평균을 뺐다. 모든 계수와 평균에 마지막 자리의 절반을 허용했다.</p>
+<table><caption>표 4 · 입력 평균에서의 차이 · mL/s</caption><thead><tr>
+<th scope="col">연구와 목표</th>
+<th scope="col">본문 식</th>
+<th scope="col">차이</th>
+<th scope="col">반올림 허용</th>
+</tr></thead><tbody>
+<tr><th scope="row">Javid · 최대 요속</th>
+<td data-key="본문 식">18.895 + .032 V</td>
+<td data-key="차이">+2.67</td>
+<td data-key="반올림 허용">2.54–2.79</td>
+</tr>
+<tr><th scope="row">Javid · 평균 요속</th>
+<td data-key="본문 식">9.821 + .012 V</td>
+<td data-key="차이">+1.07</td>
+<td data-key="반올림 허용">0.95–1.20</td>
+</tr>
+<tr><th scope="row">Thakur · 최대 요속</th>
+<td data-key="본문 식">22.5 + .103 V − .0928 A</td>
+<td data-key="차이">+39.01</td>
+<td data-key="반올림 허용">38.73–39.28</td>
+</tr>
+<tr><th scope="row">Thakur · 평균 요속</th>
+<td data-key="본문 식">10.2 + .00536 V − .0053 A</td>
+<td data-key="차이">+2.86</td>
+<td data-key="반올림 허용">2.80–2.93</td>
+</tr>
+</tbody></table>
+<h3>나이를 포함하면 달라지는 부분</h3>
+<p>네 구간 모두 0을 벗어난다. 그러나 Javid의 표 2와 3에서 평균·표준편차·상관을 반올림 범위 안에서 함께 움직이면 나이와 부피를 넣은 두 식의 절편과 부피 계수가 모두 본문 숫자에 맞는 예가 있다. 표준적인 양측 검정에서는 부피의 p값이 최대 요속은 0.000297~0.000334, 평균 요속은 0.000257~0.000289로 본문의 p &lt; 0.0001과 맞지 않았다.</p>
+<p>초록과 표 2의 평균 및 표준편차가 다르다. 토의의 최대 요속도 다르다. 사후에 표 3 상관을 유지하고 초록 수치로 바꾸자 두 부피 계수 모두 일치하지 않았다. 이 글 표 3에서 오차가 가장 작았던 방법은 그대로 1위였다. 분석 대상이나 검정이 달랐는지는 확인할 수 없다.</p>
+<h3>개인별 자료 없이 오차를 구한 방법</h3>
+<p class="formula">RMSE² = D² + (N − 1)/N × (S<sub>yy</sub> + bᵀS<sub>xx</sub>b − 2bᵀS<sub>xy</sub>)</p>
+<p class="small">D는 편향, b는 고정한 기울기, S는 표본 공분산이다. Thakur 연구에서 A와 V의 상관은 찾지 못했다. 각 결과와 A, V의 상관행렬이 허용하는 구간의 교집합 양 끝에서 오차를 계산했다. 이 항은 제곱 오차에 선형으로 들어간다.</p>
+<footer><a href="#ko-start">요속과 시간</a><span>05　/　06</span></footer></section>
+<section id="ko-sources"><header><b>Human Worldmodel　/　16</b><span>해석과 재현</span></header><h2>집의 시계에 적용할 수 있는 것</h2>
+<p class="lead">모의 검체가 164 mL라면 11.47 mL/s를 가정할 때 실제로 흐르는 시간은 약 14.30초다. 3초 멈추면 경과 시간은 17.30초가 된다. 이 가정에서 속도를 바꿔도 이미 계산한 검체의 양과 포도당 질량은 달라지지 않는다.</p>
+<p class="summary">기본 속도는 Javid의 표 2에서 가져온 설명용 값이다. <a href="../#world/home">가상 집</a>에서 화장실을 다녀온 뒤 <b>최근 배뇨 과정</b>을 입력하면 평균 요속과 멈춘 시간을 조절할 수 있다. 집은 한 번에 1분을 기록한다. 별도 재생 화면에서는 1분보다 긴 곡선도 볼 수 있다.</p>
+<p>평균 요속을 8.2 mL/s로 낮춰 보자. 흐르는 시간은 20초가 된다. 3초를 멈춰도 방광에서 빠져나간 양은 여전히 164 mL다. 하나의 검체 안에서 농도는 균일하다고 가정한다.</p>
+<h3>이 분석의 한계</h3>
+<p>연구 두 편의 요약값을 미리 본 뒤 계산했다. 표본 추출 오차, 한 사람의 반복 측정, 개인의 생리적 차이와 요당을 평가할 수 없다. 본문의 식을 옮겼을 때 생기는 문제를 살펴봤다. 백분위 그림이나 임상적 유용성, 저자의 의도는 판단할 수 없다. 같은 조건으로 모은 독립적인 원시 곡선과 원저자의 설명이 필요하다.</p>
+<h3>자료와 방법</h3>
+<ol class="cites">
+<li><a href="https://doi.org/10.4103/0970-1591.191253">Thakur et al. · Indian Journal of Urology, 2016</a>. 294쪽 표 1, 결과와 상자 1.</li>
+<li><a href="https://doi.org/10.7759/cureus.48283">Javid et al. · Cureus, 2023</a>. 초록, 표 2~3, 회귀식과 토의.</li>
+<li><a href="https://www.ics.org/glossary/investigation/averageurineflowrateaufrmlsqave">International Continence Society · Glossary</a>. 평균 요속, 흐름 시간, 배뇨 시간. 항목 1428, 1500, 1715.</li>
+<li><a href="https://doi.org/10.1137/S1052623401399903">Bertsimas &amp; Popescu · SIAM Journal on Optimization, 2005</a>. 모멘트 조건을 이용한 부등식.</li>
+</ol>
+<p class="small">요속 분석 계획 <a href="https://github.com/yj-yu/human-worldmodel/commit/8014206f54ba03def3df022ac757fcbf5a22fd55">8014206</a>과 결과 <a href="https://github.com/yj-yu/human-worldmodel/commit/d92e08992bd7c860c32a1d574cb9e322d04582d9">d92e089</a>, 사후 시간 분석 계획 <a href="https://github.com/yj-yu/human-worldmodel/commit/09317f32edddb1446100e3a55786941a0e8115c3">09317f3</a>과 검증 <a href="https://github.com/yj-yu/human-worldmodel/commit/dea5ffdc1bbbb0afbcca7749508960ec0baf939d">dea5ffd</a>. <a href="https://github.com/yj-yu/human-worldmodel/blob/dea5ffdc1bbbb0afbcca7749508960ec0baf939d/tools/evidence/FLOW.md">두 연구 대조</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/dea5ffdc1bbbb0afbcca7749508960ec0baf939d/tools/evidence/FLOW_TIME.md">시간 한계와 재현 절차</a>. 등록 연구가 아니다.</p>
+<footer><a href="#ko-start">요속과 시간</a><span>06　/　06</span></footer></section>
+</article>
+<article lang="en">
+<section id="en-start"><header><b>Human Worldmodel　/　16</b><span>Research draft</span></header><h1>One flow table, two different mean durations</h1>
+<p class="eyebrow">Uroflowmetry · Published summaries · 23 December 2026</p>
+<p class="lead">Divide the mean volume of 1,000 recordings by the mean flow rate and the answer is 44.54 seconds. Average each recording’s active flow time instead and the result can differ by 8.25 seconds between two constructed samples with the same reported means, SDs, ranges and correlation.</p>
+<div class="cards">
+<div>Example A<strong>45.55 s</strong><small>Mean of 1,000 records</small></div>
+<div>Example B<strong>53.80 s</strong><small>Mean of 1,000 records</small></div>
+</div>
+<h3>Where can the mean of the individual ratios lie?</h3>
+<figure class="chart">
+<input class="primary" id="en-primary" type="radio" name="en-timing" checked><label for="en-primary">As printed</label>
+<input class="wide" id="en-wide" type="radio" name="en-timing"><label for="en-wide">Allow rounding</label>
+<div class="primary-panel">
+<div class="range-line bad"><b>Ratio of means</b><span class="track" aria-hidden="true"><i class="point" style="--x:4.5238%;--w:0.0000%"></i></span><strong>44.54</strong></div>
+<div class="range-line good"><b>Mean time bounds</b><span class="track" aria-hidden="true"><i style="--x:12.8555%;--w:68.7820%"></i></span><strong>45.54–53.80</strong></div>
+<div class="axis" aria-hidden="true"><span>44</span><span>47</span><span>50</span><span>53</span><span>56</span></div>
+</div>
+<div class="wide-panel">
+<div class="range-line bad"><b>Ratio of means</b><span class="track" aria-hidden="true"><i style="--x:4.3231%;--w:0.4016%"></i></span><strong>44.51–44.57</strong></div>
+<div class="range-line good"><b>Mean time bounds</b><span class="track" aria-hidden="true"><i style="--x:11.8057%;--w:87.4540%"></i></span><strong>45.41–55.92</strong></div>
+<div class="axis" aria-hidden="true"><span>44</span><span>47</span><span>50</span><span>53</span><span>56</span></div>
+</div>
+<figcaption>Figure 1 · Seconds. Lines show outer bounds from summary data. Even allowing for rounding, the two calculations differ by at least 0.84 s. These bounds describe arithmetic uncertainty. They have no confidence level or individual reference interpretation.</figcaption>
+</figure>
+<p class="summary">With sample SDs and literal summaries, the mean must lie within <b>45.54–53.80 s</b>. We also transferred four rate predictors from a separate study of 500 men. Its group mean had the smallest error for both average and peak flow.</p>
+<div class="jump"><a href="#en-why">Weighting ↘</a><a href="#en-proof">Examples ↘</a><a href="#en-transfer">Transfer ↘</a><a href="#en-equations">Equations ↘</a><a href="#en-sources">Sources ↘</a></div>
+<p class="meta">AI assisted · Exploratory · No peer review or submission · Cannot predict an individual’s test result</p>
+<footer><a href="#en-start">Flow and time</a><span>01　/　06</span></footer></section>
+<section id="en-why"><header><b>Human Worldmodel　/　16</b><span>Estimand</span></header><h2>A ratio of means gives faster flows more weight</h2>
+<p>The International Continence Society defines average flow Q as voided volume V divided by the time T with measurable flow. Interruptions count toward total voiding time. For positive Q measured on the same recording, T = V/Q.</p>
+<table><caption>Table 1 · Two fictional recordings to show the weighting</caption><thead><tr>
+<th scope="col">Record</th>
+<th scope="col">V · mL</th>
+<th scope="col">Q · mL/s</th>
+<th scope="col">T · s</th>
+</tr></thead><tbody>
+<tr><th scope="row">1</th>
+<td data-key="V · mL">200</td>
+<td data-key="Q · mL/s">5</td>
+<td data-key="T · s">40</td>
+</tr>
+<tr><th scope="row">2</th>
+<td data-key="V · mL">200</td>
+<td data-key="Q · mL/s">20</td>
+<td data-key="T · s">10</td>
+</tr>
+<tr><th scope="row">Mean</th>
+<td data-key="V · mL">200</td>
+<td data-key="Q · mL/s">12.5</td>
+<td data-key="T · s">25</td>
+</tr>
+</tbody></table>
+<p>The ordinary mean is 25 s. Dividing 200 by 12.5 gives 16 s. The shorter recording carries four times the weight of the longer one because its rate is four times higher.</p>
+<h3>Inputs from Thakur et al.</h3>
+<p>Table 1 and the Results on p. 294 report 1,000 males aged 15–40. Volume was 420.93 ± 97.89 mL (150–1,182) and average rate was 9.45 ± 2.55 mL/s (3–18). The Pearson correlation was 0.18. Values after ± are SDs.</p>
+<h3>A check by hand</h3>
+<p>Let E denote an arithmetic average over all recordings and m = E[Q]. An exact expansion about m gives</p>
+<p class="formula">E[V/Q] − E[V]/m = { E[(V/Q)(Q − m)²] − Cov(V,Q) } / m².</p>
+<p>Replacing V/Q on the right by its lower bound 150/18 gives a lower bound on the difference. Convert sample variance and covariance to averages by multiplying by 999/1,000. This alone puts the gap above 0.103 s.</p>
+<p class="small">Post hoc analysis assumes the same paired records throughout. Allow half a last printed unit on every summary, including integer endpoints. The stronger method on the next page then gives an outer range of 45.41–55.92 s. Device errors remain unknown.</p>
+<footer><a href="#en-start">Flow and time</a><span>02　/　06</span></footer></section>
+<section id="en-proof"><header><b>Human Worldmodel　/　16</b><span>Bounds</span></header><h2>Two samples fit the same summaries</h2>
+<p>Each example repeats five volume–rate pairs with the counts shown. Pairs are in mL and mL/s. Each example includes all four endpoints. Neither age nor peak flow is constrained. These constructed values do not reconstruct any participant.</p>
+<table><caption>Table 2 · Count × volume / rate. Coordinates rounded for display.</caption><thead><tr>
+<th scope="col">Pair</th>
+<th scope="col">Example A</th>
+<th scope="col">Example B</th>
+</tr></thead><tbody>
+<tr><th scope="row">1</th>
+<td data-key="Example A">96 × 150.00 / 5.372</td>
+<td data-key="Example B">116 × 482.49 / 3.000</td>
+</tr>
+<tr><th scope="row">2</th>
+<td data-key="Example A">66 × 321.78 / 18.000</td>
+<td data-key="Example B">16 × 1130.87 / 18.000</td>
+</tr>
+<tr><th scope="row">3</th>
+<td data-key="Example A">836 × 459.27 / 9.252</td>
+<td data-key="Example B">866 × 399.00 / 10.149</td>
+</tr>
+<tr><th scope="row">4</th>
+<td data-key="Example A">1 × 158.04 / 3.000</td>
+<td data-key="Example B">1 × 150.00 / 7.286</td>
+</tr>
+<tr><th scope="row">5</th>
+<td data-key="Example A">1 × 1182.00 / 8.703</td>
+<td data-key="Example B">1 × 1182.00 / 18.000</td>
+</tr>
+<tr><th scope="row">Mean</th>
+<td data-key="Example A">45.5488 s</td>
+<td data-key="Example B">53.7952 s</td>
+</tr>
+</tbody></table>
+<h3>Checking the continuum</h3>
+<p>Standardize V and Q using the printed means and SDs to obtain X and Y. Choose two functions P, one below every possible V/Q and one above. The published moments determine the average of each term.</p>
+<p class="formula">P = a + bX + cY + dX² + eXY + fY²</p>
+<p>Multiply by positive Q and orient the difference to give a convex quadratic in X. Vertex and endpoint checks reduce to polynomials in Q. We certified Bernstein coefficient signs on subintervals with rational arithmetic and charged the minimum discrepancy at required extrema.</p>
+<p>A contraction test proves that correcting five standardized coordinates by at most 10⁻⁹ from the high-precision seeds matches the moments exactly, keeping counts and extrema. The gaps to the lower and upper bounds are under 0.0062 s and 0.0013 s, respectively.</p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/dea5ffdc1bbbb0afbcca7749508960ec0baf939d/tools/evidence/FLOW_TIME.md">Proof and high-precision seeds</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/dea5ffdc1bbbb0afbcca7749508960ec0baf939d/tools/evidence/flow_time.py">Exact verifier</a></p>
+<footer><a href="#en-start">Flow and time</a><span>03　/　06</span></footer></section>
+<section id="en-transfer"><header><b>Human Worldmodel　/　16</b><span>Transfer</span></header><h2>Which rule travelled best?</h2>
+<p>Javid et al. studied 500 men aged 19–72. We fixed four rules from that study and scored them on summaries from Thakur et al. Filling instructions and volume distributions differed. Mean volume rose from 226.88 to 420.93 mL while mean flow fell from 11.47 to 9.45 mL/s.</p>
+<table><caption>Table 3 · Root mean squared error (RMSE) and prediction bias · mL/s</caption><thead><tr>
+<th scope="col">Target and rule</th>
+<th scope="col">J · RMSE</th>
+<th scope="col">T · Bias</th>
+<th scope="col">T · RMSE</th>
+</tr></thead><tbody>
+<tr><th scope="row">Average flow · Group mean</th>
+<td data-key="J · RMSE">3.55</td>
+<td data-key="T · Bias">+2.02</td>
+<td data-key="T · RMSE">3.25</td>
+</tr>
+<tr><th scope="row">Average flow · Text equation</th>
+<td data-key="J · RMSE">3.65</td>
+<td data-key="T · Bias">+5.42</td>
+<td data-key="T · RMSE">6.02</td>
+</tr>
+<tr><th scope="row">Average flow · Refit V</th>
+<td data-key="J · RMSE">3.49</td>
+<td data-key="T · Bias">+4.45</td>
+<td data-key="T · RMSE">5.16</td>
+</tr>
+<tr><th scope="row">Average flow · Refit A, V</th>
+<td data-key="J · RMSE">3.48</td>
+<td data-key="T · Bias">+4.58</td>
+<td data-key="T · RMSE">5.23–5.31</td>
+</tr>
+<tr><th scope="row">Peak flow · Group mean</th>
+<td data-key="J · RMSE">9.86</td>
+<td data-key="T · Bias">−0.83</td>
+<td data-key="T · RMSE">3.60</td>
+</tr>
+<tr><th scope="row">Peak flow · Text equation</th>
+<td data-key="J · RMSE">10.07</td>
+<td data-key="T · Bias">+8.04</td>
+<td data-key="T · RMSE">8.94</td>
+</tr>
+<tr><th scope="row">Peak flow · Refit V</th>
+<td data-key="J · RMSE">9.71</td>
+<td data-key="T · Bias">+5.85</td>
+<td data-key="T · RMSE">7.10</td>
+</tr>
+<tr><th scope="row">Peak flow · Refit A, V</th>
+<td data-key="J · RMSE">9.69</td>
+<td data-key="T · Bias">+6.19</td>
+<td data-key="T · RMSE">7.11–7.51</td>
+</tr>
+</tbody></table>
+<p class="small">J denotes Javid and T denotes Thakur. Bias is mean prediction minus observation. Refits reconstruct least squares from J’s tables. A is age, V is volume.</p>
+<figure class="chart">
+<input class="average" id="en-average" type="radio" name="en-metric" checked><label for="en-average">Average flow</label>
+<input class="peak" id="en-peak" type="radio" name="en-metric"><label for="en-peak">Peak flow</label>
+<div class="average-panel">
+<div class="range-line good"><b>Group mean</b><span class="track" aria-hidden="true"><i style="--x:15.5252%;--w:0.2532%"></i></span><strong>3.24–3.27</strong></div>
+<div class="range-line bad"><b>Text equation</b><span class="track" aria-hidden="true"><i style="--x:47.5481%;--w:5.3189%"></i></span><strong>5.80–6.23</strong></div>
+<div class="range-line bad"><b>Refit V</b><span class="track" aria-hidden="true"><i style="--x:38.9617%;--w:1.1704%"></i></span><strong>5.11–5.22</strong></div>
+<div class="range-line bad"><b>Refit A, V</b><span class="track" aria-hidden="true"><i style="--x:39.5327%;--w:2.6649%"></i></span><strong>5.16–5.38</strong></div>
+<div class="axis" aria-hidden="true"><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span></div>
+</div>
+<div class="peak-panel">
+<div class="range-line good"><b>Group mean</b><span class="track" aria-hidden="true"><i style="--x:19.8526%;--w:0.1793%"></i></span><strong>3.58–3.61</strong></div>
+<div class="range-line bad"><b>Text equation</b><span class="track" aria-hidden="true"><i style="--x:83.9507%;--w:5.6548%"></i></span><strong>8.71–9.17</strong></div>
+<div class="range-line bad"><b>Refit V</b><span class="track" aria-hidden="true"><i style="--x:62.6202%;--w:2.2998%"></i></span><strong>7.00–7.20</strong></div>
+<div class="range-line bad"><b>Refit A, V</b><span class="track" aria-hidden="true"><i style="--x:61.8850%;--w:8.8019%"></i></span><strong>6.95–7.66</strong></div>
+<div class="axis" aria-hidden="true"><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span></div>
+</div>
+<figcaption>Figure 2 · T RMSE allowing for rounding (mL/s). The constant’s upper bound is below the three other lower bounds for each outcome. Print shows average flow.</figcaption>
+</figure>
+<footer><a href="#en-start">Flow and time</a><span>04　/　06</span></footer></section>
+<section id="en-equations"><header><b>Human Worldmodel　/　16</b><span>Equations</span></header><h2>Do the equations pass through the means?</h2>
+<p>Unweighted linear least squares with an intercept, in raw units on the same cases, must pass through the means. For each study we substituted its means into its text equations and subtracted its outcome means. We allowed half a last printed unit on each coefficient and mean.</p>
+<table><caption>Table 4 · Mean discrepancy in mL/s</caption><thead><tr>
+<th scope="col">Study and target</th>
+<th scope="col">Equation</th>
+<th scope="col">Gap</th>
+<th scope="col">With rounding</th>
+</tr></thead><tbody>
+<tr><th scope="row">Javid · Peak flow</th>
+<td data-key="Equation">18.895 + .032 V</td>
+<td data-key="Gap">+2.67</td>
+<td data-key="With rounding">2.54–2.79</td>
+</tr>
+<tr><th scope="row">Javid · Average flow</th>
+<td data-key="Equation">9.821 + .012 V</td>
+<td data-key="Gap">+1.07</td>
+<td data-key="With rounding">0.95–1.20</td>
+</tr>
+<tr><th scope="row">Thakur · Peak flow</th>
+<td data-key="Equation">22.5 + .103 V − .0928 A</td>
+<td data-key="Gap">+39.01</td>
+<td data-key="With rounding">38.73–39.28</td>
+</tr>
+<tr><th scope="row">Thakur · Average flow</th>
+<td data-key="Equation">10.2 + .00536 V − .0053 A</td>
+<td data-key="Gap">+2.86</td>
+<td data-key="With rounding">2.80–2.93</td>
+</tr>
+</tbody></table>
+<h3>What changes when age enters?</h3>
+<p>All four intervals exclude zero. However, a joint completion within rounding of Javid Tables 2 and 3 matches both reported intercepts and both volume coefficients when age is included. Conventional two-sided volume tests give p of .000297–.000334 for peak flow and .000257–.000289 for average flow, inconsistent with the stated p &lt; .0001.</p>
+<p>The abstract and Table 2 differ on means and SDs. The Discussion also differs on peak flow. Substituting abstract moments while keeping Table 3 correlations fixed, post hoc, lost both volume coefficient matches. The best transfer rule remained the same. Other subsets or tests are possible.</p>
+<h3>Computing squared error from summaries</h3>
+<p class="formula">RMSE² = D² + (N − 1)/N × (S<sub>yy</sub> + bᵀS<sub>xx</sub>b − 2bᵀS<sub>xy</sub>)</p>
+<p class="small">D is bias, b the fixed slopes and S sample covariance. We could not locate Thakur’s A,V correlation. Squared error is affine in that correlation. We used both ends of the intersection allowed by each three-variable correlation matrix.</p>
+<footer><a href="#en-start">Flow and time</a><span>05　/　06</span></footer></section>
+<section id="en-sources"><header><b>Human Worldmodel　/　16</b><span>Interpretation</span></header><h2>Setting the simulation clock</h2>
+<p class="lead">For a simulated 164 mL sample, an assumed 11.47 mL/s gives about 14.30 s of active flow. A three-second interruption makes 17.30 s elapsed. Changing this assumed rate preserves the simulated sample volume and glucose mass.</p>
+<p class="summary">The initial rate is illustrative, from Javid Table 2. After a toilet visit in the <a href="../#world/home">apartment</a>, type <b>urine flow</b> to adjust rate and pause. Each visit books one minute. The separate replay can exceed a minute.</p>
+<p>Lower the rate to 8.2 mL/s. The flow now lasts 20 s. Adding the same 3 s pause still transfers 164 mL from the bladder. The simulation assumes uniform concentration in one sample.</p>
+<h3>Limits</h3>
+<p>We saw both sets of aggregate results before analysis. They cannot resolve sampling error, repeated measurements, personal physiology or glucose. We examined transport of text equations. We cannot assess plotted centiles, clinical utility or author intent. Replication needs independent traces under matched conditions and clarification from the original investigators.</p>
+<h3>Data and methods</h3>
+<ol class="cites">
+<li><a href="https://doi.org/10.4103/0970-1591.191253">Thakur et al. · Indian Journal of Urology, 2016</a>. p. 294, Table 1, Results and Box 1.</li>
+<li><a href="https://doi.org/10.7759/cureus.48283">Javid et al. · Cureus, 2023</a>. Abstract, Tables 2–3, equations and Discussion.</li>
+<li><a href="https://www.ics.org/glossary/investigation/averageurineflowrateaufrmlsqave">International Continence Society · Glossary</a>. Average flow, flow time and voiding time. Terms 1428, 1500, 1715.</li>
+<li><a href="https://doi.org/10.1137/S1052623401399903">Bertsimas &amp; Popescu · SIAM Journal on Optimization, 2005</a>. Moment inequalities and optimization.</li>
+</ol>
+<p class="small">Rate plan <a href="https://github.com/yj-yu/human-worldmodel/commit/8014206f54ba03def3df022ac757fcbf5a22fd55">8014206</a> and scoring <a href="https://github.com/yj-yu/human-worldmodel/commit/d92e08992bd7c860c32a1d574cb9e322d04582d9">d92e089</a>. Post hoc timing plan <a href="https://github.com/yj-yu/human-worldmodel/commit/09317f32edddb1446100e3a55786941a0e8115c3">09317f3</a> and verification <a href="https://github.com/yj-yu/human-worldmodel/commit/dea5ffdc1bbbb0afbcca7749508960ec0baf939d">dea5ffd</a>. <a href="https://github.com/yj-yu/human-worldmodel/blob/dea5ffdc1bbbb0afbcca7749508960ec0baf939d/tools/evidence/FLOW.md">Rate audit</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/dea5ffdc1bbbb0afbcca7749508960ec0baf939d/tools/evidence/FLOW_TIME.md">Time bounds and reproduction</a>. No preregistration.</p>
+<footer><a href="#en-start">Flow and time</a><span>06　/　06</span></footer></section>
+</article>
+<!-- end study -->
+</main>
+</body>
+</html>

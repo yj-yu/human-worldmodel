@@ -149,7 +149,9 @@
 
 [두 번째 연구](docs/19-sensor-forecast.md)에서는 43명의 270끼로 식후 반응을 학습했습니다. 다른 기관의 58명, 652끼에 시험했을 때 영양 성분을 더 알려주면 두 시점의 평균 절대오차가 0.78 mg/dL 늘었습니다. 기존 생리식에 최근 관측을 반영하는 방법이 이 자료에서 가장 오차가 작았습니다.
 
-[연구 초안 15편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
+[연구 초안 16편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
+
+[같은 요속 표에서 나온 두 가지 평균 흐름 시간](https://yj-yu.github.io/human-worldmodel/research/flow.html)에서는 1,000명의 공개 요약 통계를 만족하는 가상 표 두 개를 만들었습니다. 평균 흐름 시간은 두 표에서 8.25초 차이가 납니다. 집에서 화장실을 다녀온 뒤 `최근 배뇨 과정`을 입력하고 흐르는 속도와 멈춘 시간을 바꿔 보세요.
 
 [손목이 흔들릴 때, 어떤 맥박을 믿을까?](https://yj-yu.github.io/human-worldmodel/research/wrist.html)에서는 운동 자료로 학습한 추정법을 일상 활동 15명의 기록으로 검증했습니다. [가상 집](https://yj-yu.github.io/human-worldmodel/#world/home)에서 **H**를 누르면 손목의 움직임 때문에 표시되는 심박이 어떻게 달라지는지 볼 수 있습니다.
 

@@ -89,6 +89,7 @@
   <details class="hu-info"><summary>${t('이 속도와 농도는 어떻게 정했나요?', 'Where do the speed and concentration come from?')}</summary>
   <p>${t('처음 표시하는 11.47 mL/s는 Javid 등(2023)의 남성 500명 연구 표 2에 나온 평균입니다. 다른 1,000명 연구의 통계에 대입해 보니 이 상수를 쓴 평균 요속의 오차(RMSE)는 3.25 mL/s, 본문 회귀식은 6.02 mL/s였습니다. 개인의 요속을 추정할 근거로는 부족합니다.', 'The starting 11.47 mL/s is a group average from Table 2 in Javid et al. (2023, 500 men). On summaries from another study of 1,000 males, average-flow RMSE was 3.25 mL/s for this constant and 6.02 mL/s for the text equation. Neither establishes an individual speed.')}</p>
   <p>${t('흐를 때의 평균과 검체 부피로 시간을 정합니다. 완만한 곡선의 최고 요속은 가정한 평균의 두 배입니다. 정지를 넣으면 60%와 40%를 두 번에 나눠 비웁니다. 기록한 1분의 첫 시점에서 이미 빠져나간 양을 펼쳐 보여주며, 표시 시간이 1분을 넘어도 물이나 포도당을 새로 더하지 않습니다.', 'Flow time is volume divided by the assumed active mean. Each smooth pulse peaks at twice that rate. A pause splits output 60/40. This reconstructs the withdrawal at the start of a one-minute visit, adding no inflow even when the illustration exceeds a minute.')}</p>
+  ${S.WorldView.research(t, 'flow')}
   ${S.WorldView.urineEvidence(t)}
   </details>
   </section>`;

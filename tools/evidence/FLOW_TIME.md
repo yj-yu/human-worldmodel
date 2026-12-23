@@ -1,5 +1,7 @@
 # How long did flow last on average?
 
+[Read the six-page Korean and English draft](https://yj-yu.github.io/human-worldmodel/research/flow.html) · [Rebuild it from both results](flow_paper.py)
+
 [Study plan at 09317f3](FLOW_TIME_PLAN.md) · [Cohort comparison](FLOW.md) · [Rational verification](flow_time.py) · [Results](flow_time_results.json) · [Tests](../../tests/test_flow_time.py)
 
 ## The result

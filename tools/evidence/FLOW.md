@@ -1,5 +1,7 @@
 # What survives a change of uroflow cohort?
 
+[Read the six-page Korean and English draft](https://yj-yu.github.io/human-worldmodel/research/flow.html) · [Rebuild it from both results](flow_paper.py)
+
 [Specification at 8014206](FLOW_PROTOCOL.md) · [Reproduction](flow_moments.py) · [Numerical results](flow_results.json) · [Tests](../../tests/test_flow_moments.py) · [Flow-time bounds](FLOW_TIME.md)
 
 Two equations can share a volume coefficient and still give very different predictions. This exploratory audit asks what the **textual** equations would do if copied into a game. It makes no assessment of the plotted centiles, clinical performance of a nomogram, individual participants, software originally used or author intent.
