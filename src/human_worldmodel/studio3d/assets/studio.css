@@ -47732,6 +47732,8 @@ html[lang='ko'] .inspect-actions button {
   outline: none;
 }
 #hm-surface {
+  /* Keep the old frame proportional until the first redraw after rotation. */
+  object-fit: cover;
   background: linear-gradient(#bbced6, #edd4bc);
   cursor: grab;
 }
@@ -59474,5 +59476,74 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   }
   #hn-panel #hn-jump label {
     font-size: 11px;
+  }
+}
+
+/* Keep the short motion scale distinct from the actual visit clock. */
+#hm-bed-motion {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 5.4em;
+  gap: 2px 8px;
+  color: #cae3e1;
+  align-items: center;
+  min-width: 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+#hm-bed-motion[hidden],
+#hm-bed-motion button[hidden] {
+  display: none;
+}
+#hm-bed-motion .hm-bed-stops {
+  display: flex;
+  grid-column: 1/-1;
+  gap: 4px;
+}
+#hm-root #hm-bed-motion .hm-bed-stops button {
+  min-width: 0;
+  min-height: 31px;
+  padding: 3px 4px;
+  flex: auto;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+#hm-root #hm-bed-motion .hm-bed-stops button[aria-pressed='true'] {
+  background: #a9f8de;
+  color: #142e29;
+}
+#hm-root #hm-motion #hm-move-speed {
+  color: #ffd8a7;
+  font-weight: 700;
+}
+#hm-root #hm-motion #hm-bed-phase {
+  min-width: 0;
+  width: 100%;
+  height: 23px;
+  accent-color: #ffc78b;
+  cursor: ew-resize;
+  margin: 0;
+}
+#hm-root #hm-motion #hm-bed-film {
+  text-align: right;
+  color: #ffdaaa;
+  white-space: nowrap;
+}
+@media (max-height: 460px) {
+  #hm-root #hm-bed-motion .hm-bed-stops button {
+    min-height: 26px;
+  }
+  #hm-root #hm-motion #hm-bed-phase {
+    height: 19px;
+  }
+}
+@media (max-width: 370px) {
+  #hm-root #hm-bed-motion .hm-bed-stops button {
+    padding: 2px;
+    font-size: 10px;
+  }
+  #hm-bed-motion .hm-bed-stops {
+    gap: 2px;
   }
 }

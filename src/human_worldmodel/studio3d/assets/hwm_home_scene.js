@@ -847,7 +847,9 @@
           !player.follow
         ) {
           const pose = S.HomeActor.seat(scene.action.id, scene.action.kind);
-          if (scene.action.bath) {
+          if (scene.action.transfer) {
+            Object.assign(scene, S.HomeBed.eye(S.HomeBed.frame(scene.action), scene.pitch));
+          } else if (scene.action.bath) {
             Object.assign(scene, S.HomeBath.eye(S.HomeBath.frame(scene.action), scene.pitch));
           } else if (scene.action.id === 'sofa') {
             Object.assign(scene, S.HomeChair.eye(S.HomeChair.frame(scene.action), scene.pitch));
@@ -997,7 +999,7 @@
         !scene.plan &&
         !anchored() &&
         !scene.orbit &&
-        (!scene.action || scene.action.bath) &&
+        (!scene.action || scene.action.bath || scene.action.transfer) &&
         !scene.tray?.length &&
         !scene.cabinet
       ) {
@@ -1010,9 +1012,9 @@
               top.offsetTop + top.offsetHeight,
               readout.offsetWidth > w * 0.5 ? readout.offsetTop + readout.offsetHeight : 0,
             ) / h,
-          bottom: 1 - (scene.action?.bath ? $('motion') : dock).offsetTop / h,
+          bottom: 1 - (scene.action?.bath || scene.action?.transfer ? $('motion') : dock).offsetTop / h,
         };
-        if (scene.action?.bath && !$('organs').hidden) {
+        if ((scene.action?.bath || scene.action?.transfer) && !$('organs').hidden) {
           // Reserve an unobstructed lane between the organ panel and
           // the transport. In landscape the panel moves to the left.
           const box = $('organs').getBoundingClientRect(),
@@ -1155,6 +1157,7 @@
           'hm-key-scrub',
           'hm-chew-scrub',
           'hm-chair-phase',
+          'hm-bed-phase',
           'hm-stride',
           'hm-seek',
           'hm-wrist-at',
@@ -1197,7 +1200,7 @@
         state.fraction =
           reduced && !state.review && !state.cfg.hold
             ? state.end
-            : Math.min(state.end, state.fraction + Math.min(0.24, dt / state.seconds));
+            : Math.min(state.end, state.fraction + Math.min(0.24, (dt * state.rate) / state.seconds));
         if (!state.review && !(reduced && !state.cfg.hold))
           callbacks.sound.action(state.cfg, before, state.fraction);
         if (state.fraction === state.end && state.review) state.paused = true;
@@ -1340,10 +1343,11 @@
       neutral();
       const review = finish === null;
       const sofa = cfg.id === 'sofa';
-      if (sofa || cfg.bath) cfg = { ...cfg, facing: cfg.pose?.heading ?? player.heading };
+      if (sofa || cfg.bath || cfg.transfer) cfg = { ...cfg, facing: cfg.pose?.heading ?? player.heading };
       const { seated, timeline, seconds, end } = S.HomeClip.clock(cfg);
       const { follow, heading } = player;
       preview = {
+        rate: cfg.transfer && !review ? 2 : 1,
         timeline,
         end,
         cfg,
@@ -1360,6 +1364,7 @@
                 paused,
                 phase,
                 cfg.bath ? S.HomeBath.reading(cfg, phase, seated.times) : null,
+                cfg.transfer ? { times: seated.times, rate: preview.rate } : null,
               )
           : update,
         finish,
@@ -1864,7 +1869,7 @@
       });
     // Restore the composition at the new aspect ratio before the full
     // multisampled redraw. A stretched old frame hides the bed on rotation.
-    const observer = new ResizeObserver(() => (night.active ? interactive() : redraw()));
+    const observer = new ResizeObserver(interactive);
     observer.observe(scope);
     signal.addEventListener(
       'abort',
@@ -1900,6 +1905,21 @@
       hideSection,
       study: chair.start,
       seek,
+      bed(action, fraction) {
+        if (!preview?.cfg.transfer) return;
+        if (action === 'speed') {
+          preview.rate = { 0.5: 1, 1: 2, 2: 4, 4: 0.5 }[preview.rate];
+          preview.update(preview.fraction, preview.paused);
+          return;
+        }
+        const { times } = preview.timeline;
+        const point = times.cuts.find((c) => c.stage === action);
+        if (point) preview.fraction = (point.start + point.seconds * 0.5) / times.length;
+        else if (Number.isFinite(fraction)) preview.fraction = clamp(fraction, 0, 1);
+        else return;
+        interactive();
+        pause(true);
+      },
       bite(direction) {
         if (!preview?.timeline?.step) return;
         preview.fraction = preview.timeline.step(preview.fraction, direction);

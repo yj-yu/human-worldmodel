@@ -190,7 +190,7 @@
         action = add('look', hold, { day: result, opening: day.opening });
       } else {
         cfg = S.HomeClip.config(result, result.log.at(-1));
-        if (cfg.id === 'sofa' || cfg.bath) cfg.facing = heading;
+        if (cfg.id === 'sofa' || cfg.bath || cfg.transfer) cfg.facing = heading;
         clock = S.HomeClip.clock(cfg);
         action = add('action', clock.seconds * clock.end, { day: result, cfg, clock });
       }

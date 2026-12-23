@@ -68,7 +68,7 @@
       target = M.add(eye, [Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), -Math.cos(yaw) * Math.cos(tilt)]);
     }
     const view = Mat4.lookAt(eye, target, tracking?.up || [0, 1, 0]);
-    if (scene.followFrame && tracking?.body) {
+    if (scene.followFrame && tracking?.body && !tracking.fit) {
       const shot = S.HomeFollow.compose(view, fov, aspect, tracking, scene.followFrame, zoom);
       fov = shot.fov;
       tracking.shift = shot.shift;
@@ -789,6 +789,8 @@
         phase,
         a?.kind,
         a?.awake,
+        a?.transfer,
+        a?.facing,
         a?.id,
         a?.phase,
         a?.typing?.phrase ?? a?.typing?.text,
@@ -847,6 +849,23 @@
       }
       shelving.draw();
       doors.draw();
+    }
+    // The folded cover stays visible before and after the transfer. Keep
+    // its own buffer so the room bake and the actor's shadow bounds don't
+    // grow and the whole grid doesn't need uploading on every step.
+    let folded;
+    const quiltBox = [3.39, 0.51, -2.921, 4.365, 0.91, -1.274];
+    function blanket(scene, lens, frame) {
+      if (scene.action?.transfer || scene.action?.kind === 'asleep') return;
+      const v = S.HomeVisibility;
+      if (v.outside(quiltBox, v.planes(lens.vp, frame))) return;
+      if (!folded) {
+        const m = M.create(undefined, software);
+        m.part(4, () => S.HomeQuilt.draw(m, 0, 0));
+        folded = buffer();
+        folded.upload(M.arrays(m.patches));
+      }
+      folded.draw();
     }
     const restCranks = buffer();
     restCranks.upload(M.arrays(S.HomeActor.crank()));
@@ -991,6 +1010,8 @@
         scene.pivot?.elapsed,
         scene.action?.kind,
         scene.action?.awake,
+        scene.action?.transfer,
+        scene.action?.facing,
         scene.action?.id,
         scene.action?.rpm,
         scene.action?.pedalTurn,
@@ -1027,6 +1048,7 @@
         if (position != null) slider.draw();
         if (scene.action?.kind !== 'ergometer') restCranks.draw();
         keys.draw();
+        blanket(scene, view);
         actor.draw();
       }
       shirtFrame = scene.portrait?.shirt ? { vp: view.vp, draw: foregroundSurfaces } : null;
@@ -1163,6 +1185,7 @@
           }
           if (!cycling) restCranks.draw();
           keys.draw();
+          blanket(scene, lens, frame);
           if (scene.cabinet) drawCabinet(scene.cabinet);
           else if (plane < 0 || bank) {
             const V = S.HomeVisibility;

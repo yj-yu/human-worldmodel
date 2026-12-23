@@ -100,7 +100,7 @@
       gait,
       legs,
     } = placed;
-    const asleep = scene.action?.kind === 'asleep';
+    const asleep = scene.action?.kind === 'asleep' && (!scene.action.transfer || placed.chair.recline > 0.58);
     const carrying = !!scene.tray?.length;
     const size = asleep ? k : Math.max(47, k);
     ctx.save();
@@ -136,10 +136,14 @@
       oval(0, 0.598, 0.178, 0.154, '#ffffffb5');
       ctx.translate(0, 0.59);
       oval(0, -0.07, 0.234, 0.201, shirt);
+      if (placed.chair?.bed) {
+        for (const f of gait.feet) stroke(f.hip[0], -0.59, f.ankle[0], f.ankle[2] - 0.59, '#30415a', 0.164);
+      }
+      const shift = placed.chair?.bed ? -0.82 * (1 - placed.chair.quilt) : 0;
       ctx.fillStyle = '#decfbd';
-      ctx.fillRect(-0.35, -1.35, 0.7, 1.186);
+      ctx.fillRect(shift - 0.35, -1.35, 0.7, 1.186);
       ctx.fillStyle = '#faf3e5';
-      ctx.fillRect(-0.35, -0.265, 0.7, 0.15);
+      ctx.fillRect(shift - 0.35, -0.265, 0.7, 0.15);
     } else {
       oval(0.043, 0.041, 0.297, 0.222, '#28160f42');
       // A light locator ring and forward chevron double as a heading cue.

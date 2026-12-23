@@ -217,6 +217,10 @@
         reset();
         return S.HomeSection.camera(s, aspect, height, sweep, routeCamera);
       }
+      if (s.action?.transfer) {
+        reset();
+        return S.HomeBedLens.camera(s, aspect, height, sweep);
+      }
       if (s.orbit && (s.action || s.target)) {
         const closer = detail(aspect, s, height);
         if (closer) {

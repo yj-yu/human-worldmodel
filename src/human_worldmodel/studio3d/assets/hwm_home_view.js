@@ -160,6 +160,7 @@
  ${btn('chair-open', t('앉기와 일어서기 확대', 'Inspect sitting and rising'), icon('pulse', 15) + t('동작 보기', 'Motion'), '', 'hidden aria-controls="hm-chair"')}</div>
  ${btn('freeze', t('일시 정지', 'Pause'), icon('pause', 18), '', 'id="hm-freeze" hidden')}
  ${btn('stop', t('중지', 'Stop'), icon('close', 16) + '<span id="hm-stop">' + t('중지', 'Stop') + '</span>', '', 'id="hm-cancel"')}
+ ${S.HomeBedView.markup(t, btn)}
  <div id="hm-serving" hidden>
   <div class="hm-plate-info"><b id="hm-eaten"></b><span id="hm-left"></span></div>
   <div id="hm-plate-track" aria-hidden="true"></div>

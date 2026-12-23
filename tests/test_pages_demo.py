@@ -10777,6 +10777,22 @@ def test_home_can_sleep_through_midnight_and_transfer_pressure(staged_page):
     page.check("#hm-manual")
     page.locator("#hm-use button[type=submit]").click()
     page.wait_for_selector('#hm-root[data-paused=true][data-shown="0"]')
+    assert page.locator("#hm-bed-motion").is_visible()
+    assert page.locator("#hm-move-speed").inner_text() == "2×"
+    for title in ("4×", "0.5×", "1×"):
+        press("move-speed")
+        assert page.locator("#hm-move-speed").inner_text() == title
+    for target, rotation, minute in (("lie", "56%", "0"), ("sit", "49%", "479")):
+        press("move-" + target)
+        assert page.locator("#hm-bed-phase").get_attribute("data-stage") == target
+        assert rotation in page.inner_text("#hm-going")
+        assert page.locator("#hm-root").get_attribute("data-shown") == minute
+        assert page.locator("#hm-root").get_attribute("data-minute") == "0"
+    page.locator("#hm-bed-phase").evaluate(
+        "(e)=>{e.value='5000';e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    assert page.locator("#hm-bed-phase").get_attribute("data-stage") == "rest"
+    assert page.locator("#hm-motion").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
     page.locator("#hm-seek").evaluate(
         "(e)=>{e.value='10800';e.dispatchEvent(new Event('input',{bubbles:true}))}"
     )
@@ -10790,6 +10806,7 @@ def test_home_can_sleep_through_midnight_and_transfer_pressure(staged_page):
         '#hm-root[data-minute="480"][data-actions="1"][data-busy=false]'
     )
     assert "06:30 +1" in page.inner_text("#hm-clock")
+    assert page.locator("#hm-bed-motion").is_hidden()
     press("journal")
     with page.expect_download() as dl:
         press("save")

@@ -84,7 +84,7 @@
     return walking ? S.HomeGait.frame(phase).feet[side > 0 ? 1 : 0].ankle : [0.089 * side, 0.097, side * 0.026];
   }
   function floorPose({ p, heading, phase, walking, action, guide, pivot, sway, reach, tray }) {
-    if (action?.kind === 'asleep')
+    if (action?.kind === 'asleep' && !action.transfer)
       return {
         center: [3.076, -2.48],
         angle: pi,
@@ -96,8 +96,9 @@
       };
     const bike = action?.kind === 'ergometer',
       table = action?.id === 'table';
-    const chair =
-        action?.id === 'sofa'
+    const chair = action?.transfer
+        ? S.HomeBed.frame(action, heading)
+        : action?.id === 'sofa'
           ? S.HomeChair.frame(action, heading)
           : action?.id === 'toilet'
             ? S.HomeBath.frame(action, heading)
@@ -425,6 +426,10 @@
     const { group, part, rod, ball, lathe, arc } = m;
     const kind = action?.kind;
     const t = action?.phase || 0;
+    const placement = action?.transfer
+      ? floorPose({ p, heading, phase, walking, action, guide, pivot, sway, reach: pull, tray })
+      : null;
+    const bedPose = placement?.chair;
     const typing = action?.typing ? S.HomeTyping.pose(action.typing, t) : null;
     // Soft indirect shadows use twelve tapered capsules in the posed
     // figure. The first six cover the torso, head, thighs and hands.
@@ -522,9 +527,9 @@
       capsule(1, [0, -0.057, -0.019], [0, 0.047, 0.013], 0.069, 0.093);
       S.HomeAvatar.head(
         m,
-        kind === 'asleep' && !action.awake,
+        kind === 'asleep' && !action.awake && (!bedPose || bedPose.lids >= 0.999),
         jaw?.parted,
-        motion?.lid,
+        bedPose ? Math.max(bedPose.lids, motion?.lid || 0) : motion?.lid,
         target,
         !detail,
         jaw,
@@ -617,7 +622,8 @@
         feet,
         gait,
         chair,
-      } = floorPose({ p, heading, phase, walking, action, guide, pivot, sway, reach: pull, tray });
+      } = placement ??
+      floorPose({ p, heading, phase, walking, action, guide, pivot, sway, reach: pull, tray });
       const theta = -angle;
       group(x, 0, z, theta, () => {
         if (gait?.root.pad) {
@@ -659,6 +665,7 @@
               capsule(0, [0, 0.034, 0], [0, 0.423, 0], 0.148, 0.166);
               register();
               sweatshirt();
+              if (chair?.bed && chair.fold > 0.1) S.HomeBed.tuck(m.patches, start);
               cover(start);
               const neck = core?.neck;
               if (neck) {
@@ -677,19 +684,20 @@
                 );
               } else S.HomeAvatar.neck(m, !detail);
               group(
-                ...(neck?.tip || [0, 0.684, -0.022]),
-                pull?.look ?? -turn * 0.83 - 0.19 * (chair?.relax || 0),
+                ...(chair?.skull || neck?.tip || [0, 0.684, -0.022]),
+                chair?.yaw ?? pull?.look ?? -turn * 0.83 - 0.19 * (chair?.relax || 0),
                 head,
-                -bend * 0.79,
-                chair
-                  ? -0.0189 + 0.47 * (lean - 0.035) - 0.151 * (chair.relax || 0)
-                  : pull
-                    ? (lean - 0.035) * 0.74 - 0.0189
-                    : wash
-                      ? -0.326
-                      : watch
-                        ? -0.021 - watch.limb.t * 0.54
-                        : (carry?.pitch ?? -lean * 0.54),
+                chair?.roll ?? -bend * 0.79,
+                chair?.pitch ??
+                  (chair
+                    ? -0.0189 + 0.47 * (lean - 0.035) - 0.151 * (chair.relax || 0)
+                    : pull
+                      ? (lean - 0.035) * 0.74 - 0.0189
+                      : wash
+                        ? -0.326
+                        : watch
+                          ? -0.021 - watch.limb.t * 0.54
+                          : (carry?.pitch ?? -lean * 0.54)),
               );
             },
             bend,
@@ -728,7 +736,8 @@
                   torso,
                   axes,
                   seatHeight: chair?.seatHeight,
-                  cushion: chair && !chair.bath && chair.stage !== 'turn' ? chair.center[0] : null,
+                  cushion:
+                    chair && !chair.bath && !chair.bed && chair.stage !== 'turn' ? chair.center[0] : null,
                 }
               : null,
           );
@@ -737,7 +746,11 @@
           cuff(knee, ankle, 0.895, 0.952, 0.056, 0.054, 0x475473);
           rod(along(knee, ankle, 0.935), ankle, 0.043, 0xc1b7a4, T.linen, 14, 0.041);
           limb(waist, side, true);
-          group(...ankle, leg?.toeOut ?? -0.055 * side, () => S.HomeSneaker.draw(m, side, leg?.boot, coarse));
+          if (chair?.shoes) S.HomeQuilt.foot(m, leg);
+          else
+            group(...ankle, leg?.toeOut ?? -0.055 * side, () =>
+              S.HomeSneaker.draw(m, side, leg?.boot, coarse),
+            );
           if (wash) continue;
           const shoulder = axes
             ? S.HomeMesh.add(torso, S.HomeMesh.apply([0.168 * side, 0.45, 0], axes))
@@ -746,7 +759,11 @@
           const arm = step ? torso[0] + 0.231 * side : 0.213 * side;
           const elbow = [arm, sy - 0.272, sz + 0.04];
           const wrist = [arm, sy - 0.506, sz - 0.072];
-          const transfer = chair ? S.HomeChair.arm(chair, step, shoulder) : null;
+          const transfer = chair?.bed
+            ? S.HomeBed.arm(chair, step, shoulder)
+            : chair
+              ? S.HomeChair.arm(chair, step, shoulder)
+              : null;
           const reading = side < 0 && watch?.limb;
           if (reading) {
             elbow.splice(0, 3, ...reading.elbow);
@@ -852,7 +869,7 @@
           else if (transfer)
             group(
               ...wrist,
-              0,
+              transfer.yaw ?? 0,
               () => S.HomeAvatar.hand(m, [0, 0, 0], side, 'transfer', chair.reach),
               0,
               transfer.pitch,
@@ -955,6 +972,17 @@
       if (pot) S.HomeHobRender.setting(m, pot, coarse);
       if (stack.length) S.HomeDishes.waiting(m, stack);
       if (leftover && !action?.served) S.HomeTray.waiting(m, leftover, board ? null : shades);
+      if (bedPose) {
+        if (bedPose.shoes) S.HomeQuilt.shoes(m, coarse);
+        if (plan || bedPose.fold > 0.35) figure();
+        const rise = motion
+          ? S.HomeAvatar.shirt(coarse).height(motion.volume) * 0.00076
+          : 0.0045 * Math.sin(2 * pi * t);
+        const start = m.patches.length;
+        S.HomeQuilt.draw(m, bedPose.quilt, rise);
+        cover(start);
+        return;
+      }
       if (kind === 'asleep') return lyingDown();
       if (dish?.filling) S.HomeCup.pour(m, dish);
       if (dish?.frame) S.HomeServing.setting(m, dish, shades);

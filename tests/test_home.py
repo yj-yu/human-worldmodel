@@ -555,6 +555,7 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
         "home_watch_history.cjs",
         "home_uroflow.cjs",
         "home_bath.cjs",
+        "home_bed.cjs",
     ],
 )
 def test_home_geometry_and_playback_clock(script):
@@ -3072,7 +3073,7 @@ JOURNEY = (
     + """
     for(const name of ['breath_data','lung_model','home_mesh','home_hob_render','home_serving',
                        'home_cup','home_dishes','home_wash','home_breath','home_clip','home_reach',
-                       'home_journey','home_journey_map'])
+                       'home_journey','home_journey_map','bed_motion','home_bed'])
       require('./hwm_'+name);
     const {HomeJourney:J,HomeTasks:T,HomeServing:Food}=HWMStudio;
     const d=H.initial(),player=P.initial();
@@ -3096,6 +3097,34 @@ JOURNEY = (
     };
 """
 )
+
+
+def test_home_journey_seeks_bed_transfers_without_booking_another_walk():
+    run(
+        JOURNEY
+        + """
+        const input={kind:'asleep',duration:87};
+        const z=J.build(d,player,[{job:{id:'bed',input}}]);
+        const action=z.stops[0].action, c=action.clock.seated;
+        const before=JSON.stringify([d,z.day.log,z.day.run.samples,player]);
+        assert(c.times.sleep);
+        const seen=new Set();
+        for(const {stage,start,seconds} of c.times.cuts) {
+          const r=J.sceneAt(z,action.start+start+.5*seconds);
+          const frame=HWMStudio.HomeBed.frame(r.scene.action);
+          assert.equal(frame.stage,stage);
+          seen.add(frame.stage);
+          assert.equal(r.at,stage==='rest'?43:start<c.times.rest?0:86);
+          assert(Math.abs(r.metres-z.metres)<1e-8);
+        }
+        for(const key of ['lie','cover','open','sit'])assert(seen.has(key));
+        assert.equal(z.day.at,87);
+        assert.equal(z.day.log.length,1);
+        assert.equal(z.day.log[0].action.kind,'asleep');
+        rewind(z);
+        assert.equal(before,JSON.stringify([d,z.day.log,z.day.run.samples,player]));
+        """
+    )
 
 
 def test_home_journey_rewinds_a_private_route_through_pickup_washing_and_void():

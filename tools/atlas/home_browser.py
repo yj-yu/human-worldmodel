@@ -25,6 +25,9 @@ MODULES = [
     "chair",
     "uroflow",
     "bath",
+    "bed",
+    "quilt",
+    "bed_lens",
     "sneaker",
     "jaw",
     "avatar",
@@ -76,6 +79,7 @@ def room_page(browser, width, height):
         "pedal_data",
         "pedal_model",
         "chair_motion",
+        "bed_motion",
     ] + ["home_" + i for i in MODULES]:
         page.add_script_tag(path=ASSETS / ("hwm_" + n + ".js"))
     # Only the cosmetic desk clock needs this dependency.

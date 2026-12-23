@@ -194,7 +194,7 @@
     const y =
       mode === 3 && s.action?.id === 'table' ? 0.256 : [0.328, 0.398, 0.275, 0.156, 0.101, 0.235][mode];
     const aim = (s.section.solo && center(mode, s.section.selected)) || [0, y, 0];
-    if (s.action?.kind === 'asleep')
+    if (s.action?.kind === 'asleep' && !s.action.transfer)
       return { pivot: [x - aim[0], 0.85 - aim[2], z - aim[1]], angle: 0, bed: true };
     const { torso, turn, bend, lean } = S.HomeActor.trunk(s, posed);
     const local = M.add(torso, M.apply(aim, M.basis(turn, bend, -lean)));
@@ -208,12 +208,12 @@
       center: [x, z],
       angle,
     } = posed;
-    if (s.action?.kind === 'asleep') {
+    if (s.action?.kind === 'asleep' && !s.action.transfer) {
       const rise = S.HomeAvatar.shirt(false).height(s.motion?.volume || 0) * 0.00076;
       return { pivot: [x, 0.951 + rise, z - (s.portrait.shirt ? 0.32 : 0.643)], angle: 0, bed: true };
     }
     const { core, torso, turn, bend, lean } = S.HomeActor.trunk(s, posed);
-    const skull = core?.neck?.tip || [0, 0.684, -0.022];
+    const skull = posed.chair?.skull || core?.neck?.tip || [0, 0.684, -0.022];
     const target = s.wrist
       ? [-0.023, 0.382, -0.086]
       : s.portrait.shirt
@@ -304,8 +304,17 @@
     const { bearing, preferred, span, width, radius } = framing(s);
     const path = s.strideStudy && !s.section?.solo && routeCamera?.(s.guide, pivot[1], bearing);
     const reach = path ? Math.hypot(...path) : radius;
-    const yaw = azimuth + (path ? Math.atan2(path[0], -path[2]) : angle + (bed ? Math.PI + 0.21 : bearing));
-    const elevation = path ? Math.atan2(path[1], Math.hypot(path[0], path[2])) : bed ? 1.28 : preferred;
+    const lying = s.action?.transfer ? S.HomeBed.frame(s.action, s.heading).recline : 0;
+    const yaw =
+      azimuth +
+      (path
+        ? Math.atan2(path[0], -path[2])
+        : angle + (bed ? Math.PI + 0.21 : bearing + (0.21 - bearing) * lying));
+    const elevation = path
+      ? Math.atan2(path[1], Math.hypot(path[0], path[2]))
+      : bed
+        ? 1.28
+        : preferred + (1.28 - preferred) * lying;
     const test = (a, t) => {
       const el = clamp(elevation + tilt + t, bed ? 0.54 : -0.609, 1.484);
       const len = Math.cos(el) * reach;

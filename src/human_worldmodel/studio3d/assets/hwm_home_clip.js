@@ -34,6 +34,7 @@
       const sample = result.run.samples.find((s) => s.at === at);
       if (sample) config.bath = S.HomeUroflow.profile(sample);
     }
+    if (id === 'bed' && (kind === 'asleep' || kind === 'rest')) config.transfer = true;
     if (id === 'desk') config.typing = S.HomeTyping.note(result.run.data, at);
     if (config.plate?.portions) {
       const start = S.HomeHob.bowl(result, row.resumeAt ?? at, at);
@@ -43,7 +44,13 @@
   }
   function clock(cfg) {
     const sofa = cfg.id === 'sofa';
-    const seated = sofa ? S.HomeChair.clock(cfg.facing, cfg.kept) : cfg.bath ? S.HomeBath.clock(cfg) : null;
+    const seated = cfg.transfer
+      ? S.HomeBed.clock(cfg)
+      : sofa
+        ? S.HomeChair.clock(cfg.facing, cfg.kept)
+        : cfg.bath
+          ? S.HomeBath.clock(cfg)
+          : null;
     const seconds =
       cfg.plate?.bites || cfg.plate?.portions
         ? S.HomeServing.seconds(cfg.plate)

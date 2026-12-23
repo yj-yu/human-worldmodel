@@ -542,6 +542,7 @@
       cut = null;
       $('part').hidden = true;
       $('serving').hidden = true;
+      $('bed-motion').hidden = true;
       scope.dataset.stage = stage;
       delete scope.dataset.transfer;
       delete scope.dataset.voided;
@@ -628,13 +629,15 @@
       status(location + ' · ' + caption, review ? 'review' : 'action');
       const slider = $('seek');
       slider.max = String(dt * 60);
+      if (config.transfer) S.HomeBedView.start($, t, kind === 'asleep');
       let tick = -1,
         stopped = null,
         food = null;
       flow.gap();
       scene.action(
         config,
-        (fraction, paused, phase, drain) => {
+        (fraction, paused, phase, drain, transfer) => {
+          if (transfer) S.HomeBedView.update($, t, phase, transfer);
           if (config.cooking) {
             const s = S.HomeHob.sample(config.cooking, dt * 60 * fraction);
             const stage =
@@ -740,7 +743,7 @@
               $('going').textContent = label;
             }
           }
-          if (config.plate || config.cooking || drain) {
+          if (config.plate || config.cooking || drain || transfer) {
             const second = Math.max(0, Math.min(59, Math.floor(60 * (fraction * dt - elapsed) + 1e-6)));
             const clock = elapsed + ':' + String(second).padStart(2, '0') + ' / ' + dt + ':00';
             if ($('elapsed').textContent !== clock) {
@@ -763,7 +766,7 @@
               const v = V.value(k, H.value(result, k, minute), S.HomeResponseView.digits(k));
               $('going').textContent = S.HomeResponseView.reading(gate, l) + ' · ' + t('현재 ', 'Now ') + v;
             }
-            if (!config.plate && !config.cooking && !drain) {
+            if (!config.plate && !config.cooking && !drain && !transfer) {
               const detail = elapsed + ' / ' + dt + t('분', ' min');
               $('elapsed').textContent = detail;
               slider.setAttribute('aria-valuetext', l.at(result.start, minute) + ' · ' + detail);
@@ -1803,6 +1806,7 @@
       'input',
       (e) => {
         if (e.target.closest('#hm-compare')) return;
+        if (e.target === $('bed-phase')) return scene.bed('scrub', e.target.valueAsNumber / 10000);
         if (e.target === $('seek')) return scene.seek(e.target.valueAsNumber / Number(e.target.max));
         if (e.target === $('volume')) {
           const label = B.loudness(t, e.target.valueAsNumber);
@@ -1911,6 +1915,7 @@
           }
           if (k === 'uro' || /^uro-\d+$/.test(k))
             return voidReplay(k === 'uro' ? undefined : Number(k.slice(4)));
+          if (k.startsWith('move-') && !$('bed-motion').hidden) return scene.bed(k.slice(5));
           if (k === 'stop') return stop();
           if (k === 'earlier' || k === 'later') {
             const slider = $('seek'),
