@@ -1,0 +1,414 @@
+{
+  "evaluation": "10.24432/c53890",
+  "data_zip_sha256": "fcda4d13f6475e88a24f1ef9658627dc98e04dd5c5dd790cd2b0a1a22e31913b",
+  "fit_commit": "9c79c956fca5a03206c2d21cf8cf161da12a4413",
+  "fit_sha256": "4e21f5b83fc09bfcc11e302eb64b0919db8d3109a5901d6d0cf1ac2c002c0ea7",
+  "selection": {
+    "windows": 64697,
+    "out_of_bounds": 0,
+    "missing_sensor": 0,
+    "constant_optical": 0,
+    "missing_reference": 0,
+    "used": 64697,
+    "excess_optical": 0,
+    "excess_motion": 0,
+    "excess_label": 0,
+    "mismatched_records": 0
+  },
+  "clock_check": {
+    "peaks": 192229,
+    "duplicates": 4,
+    "pairs": 64697,
+    "median_absolute_difference": 0.0940816798,
+    "mean_absolute_difference": 0.3246486576,
+    "p95_absolute_difference": 1.2576836068,
+    "above_10": 75
+  },
+  "people": 15,
+  "records": 15,
+  "windows": 64697,
+  "methods": {
+    "optical": {
+      "mae": 17.9595903673,
+      "bias": -14.3830386122,
+      "above_10": 0.3994741535,
+      "changed": 0.0,
+      "changed_n": 0
+    },
+    "discount": {
+      "mae": 16.3043689405,
+      "bias": -8.8223405197,
+      "above_10": 0.3557128982,
+      "changed": 0.812318254,
+      "changed_n": 52615
+    },
+    "learned": {
+      "mae": 18.4750680211,
+      "bias": -15.6544660673,
+      "above_10": 0.4015422653,
+      "changed": 0.049994218,
+      "changed_n": 3261
+    },
+    "constant": {
+      "mae": 23.4722159607,
+      "bias": 14.1594765786,
+      "above_10": 0.8114817023,
+      "changed": 1.0,
+      "changed_n": 64697
+    }
+  },
+  "seed": 84272,
+  "draws": 10000,
+  "contrasts": {
+    "learned_minus_optical": {
+      "difference": 0.5154776537,
+      "interval": [
+        0.1431884169,
+        0.9347158478
+      ],
+      "improved": 4,
+      "tied": 0,
+      "min": -0.7184193097,
+      "max": 2.6066935099
+    },
+    "learned_minus_discount": {
+      "difference": 2.1706990806,
+      "interval": [
+        0.5609579567,
+        3.9788881261
+      ],
+      "improved": 4,
+      "tied": 0,
+      "min": -2.1308019437,
+      "max": 10.491802828
+    },
+    "discount_minus_optical": {
+      "difference": -1.6552214269,
+      "interval": [
+        -3.164413849,
+        -0.2824767452
+      ],
+      "improved": 10,
+      "tied": 0,
+      "min": -7.885109318,
+      "max": 2.1047535892
+    }
+  },
+  "activities": {
+    "cycling": {
+      "people": 15,
+      "records": 15,
+      "windows": 3478,
+      "methods": {
+        "optical": {
+          "mae": 29.402452889,
+          "bias": -27.3770494873,
+          "above_10": 0.4503984993,
+          "changed": 0.0,
+          "changed_n": 0
+        },
+        "discount": {
+          "mae": 23.3536315107,
+          "bias": -19.9048830406,
+          "above_10": 0.3696585697,
+          "changed": 0.8286852189,
+          "changed_n": 2876
+        },
+        "learned": {
+          "mae": 31.0862313172,
+          "bias": -29.4075874786,
+          "above_10": 0.4754364286,
+          "changed": 0.0394255865,
+          "changed_n": 134
+        },
+        "constant": {
+          "mae": 23.1099868298,
+          "bias": -18.6092132631,
+          "above_10": 0.6775840406,
+          "changed": 1.0,
+          "changed_n": 3478
+        }
+      }
+    },
+    "driving": {
+      "people": 15,
+      "records": 15,
+      "windows": 6846,
+      "methods": {
+        "optical": {
+          "mae": 12.6157407795,
+          "bias": -9.0456986884,
+          "above_10": 0.3121801547,
+          "changed": 0.0,
+          "changed_n": 0
+        },
+        "discount": {
+          "mae": 12.4084897153,
+          "bias": -3.4708681797,
+          "above_10": 0.3057260335,
+          "changed": 0.8208432967,
+          "changed_n": 5617
+        },
+        "learned": {
+          "mae": 12.7641677064,
+          "bias": -9.3184230351,
+          "above_10": 0.3171544381,
+          "changed": 0.0111747009,
+          "changed_n": 78
+        },
+        "constant": {
+          "mae": 22.231693948,
+          "bias": 19.5669204012,
+          "above_10": 0.8550647312,
+          "changed": 1.0,
+          "changed_n": 6846
+        }
+      }
+    },
+    "lunch": {
+      "people": 14,
+      "records": 14,
+      "windows": 13550,
+      "methods": {
+        "optical": {
+          "mae": 12.9851134732,
+          "bias": -10.0222941264,
+          "above_10": 0.3281123827,
+          "changed": 0.0,
+          "changed_n": 0
+        },
+        "discount": {
+          "mae": 12.1934701145,
+          "bias": -4.2121689593,
+          "above_10": 0.3058342732,
+          "changed": 0.8049071966,
+          "changed_n": 10901
+        },
+        "learned": {
+          "mae": 13.0749543705,
+          "bias": -10.3530520382,
+          "above_10": 0.3313253101,
+          "changed": 0.0200430824,
+          "changed_n": 268
+        },
+        "constant": {
+          "mae": 23.5089563251,
+          "bias": 21.4392285494,
+          "above_10": 0.8833883988,
+          "changed": 1.0,
+          "changed_n": 13550
+        }
+      }
+    },
+    "sitting": {
+      "people": 15,
+      "records": 15,
+      "windows": 4573,
+      "methods": {
+        "optical": {
+          "mae": 2.8348049047,
+          "bias": -0.8379138301,
+          "above_10": 0.0722537615,
+          "changed": 0.0,
+          "changed_n": 0
+        },
+        "discount": {
+          "mae": 4.6877749084,
+          "bias": 1.2449280032,
+          "above_10": 0.0870194133,
+          "changed": 0.7838304976,
+          "changed_n": 3586
+        },
+        "learned": {
+          "mae": 2.8299036437,
+          "bias": -0.9207593371,
+          "above_10": 0.0717068632,
+          "changed": 0.006311731,
+          "changed_n": 31
+        },
+        "constant": {
+          "mae": 42.9516840351,
+          "bias": 42.9225776878,
+          "above_10": 0.9727858395,
+          "changed": 1.0,
+          "changed_n": 4573
+        }
+      }
+    },
+    "stairs": {
+      "people": 15,
+      "records": 15,
+      "windows": 3242,
+      "methods": {
+        "optical": {
+          "mae": 37.0037781427,
+          "bias": -32.0406686086,
+          "above_10": 0.6773866487,
+          "changed": 0.0,
+          "changed_n": 0
+        },
+        "discount": {
+          "mae": 33.0235282462,
+          "bias": -27.4907313808,
+          "above_10": 0.5922427541,
+          "changed": 0.8402974223,
+          "changed_n": 2723
+        },
+        "learned": {
+          "mae": 39.9329167364,
+          "bias": -37.3006627411,
+          "above_10": 0.6931109656,
+          "changed": 0.1534720434,
+          "changed_n": 491
+        },
+        "constant": {
+          "mae": 21.5073685352,
+          "bias": -14.5085617259,
+          "above_10": 0.671391487,
+          "changed": 1.0,
+          "changed_n": 3242
+        }
+      }
+    },
+    "table_soccer": {
+      "people": 15,
+      "records": 15,
+      "windows": 2316,
+      "methods": {
+        "optical": {
+          "mae": 29.1783543378,
+          "bias": -24.4418454443,
+          "above_10": 0.6979815336,
+          "changed": 0.0,
+          "changed_n": 0
+        },
+        "discount": {
+          "mae": 27.1613188746,
+          "bias": -19.7677071773,
+          "above_10": 0.6740785679,
+          "changed": 0.8254837929,
+          "changed_n": 1913
+        },
+        "learned": {
+          "mae": 29.2421796204,
+          "bias": -25.5337061348,
+          "above_10": 0.7022377738,
+          "changed": 0.0302444938,
+          "changed_n": 71
+        },
+        "constant": {
+          "mae": 20.7724718184,
+          "bias": 13.3655919578,
+          "above_10": 0.8777960543,
+          "changed": 1.0,
+          "changed_n": 2316
+        }
+      }
+    },
+    "transition": {
+      "people": 15,
+      "records": 15,
+      "windows": 17495,
+      "methods": {
+        "optical": {
+          "mae": 21.9594962291,
+          "bias": -17.3946101627,
+          "above_10": 0.5124812434,
+          "changed": 0.0,
+          "changed_n": 0
+        },
+        "discount": {
+          "mae": 19.335180339,
+          "bias": -11.2072040198,
+          "above_10": 0.4333669706,
+          "changed": 0.8247895302,
+          "changed_n": 14433
+        },
+        "learned": {
+          "mae": 22.4986950962,
+          "bias": -19.3640098048,
+          "above_10": 0.5073706698,
+          "changed": 0.0848526565,
+          "changed_n": 1456
+        },
+        "constant": {
+          "mae": 19.7248024791,
+          "bias": 9.6834989958,
+          "above_10": 0.7468668629,
+          "changed": 1.0,
+          "changed_n": 17495
+        }
+      }
+    },
+    "walking": {
+      "people": 14,
+      "records": 14,
+      "windows": 4696,
+      "methods": {
+        "optical": {
+          "mae": 28.9503114647,
+          "bias": -24.4125383961,
+          "above_10": 0.6596119154,
+          "changed": 0.0,
+          "changed_n": 0
+        },
+        "discount": {
+          "mae": 24.698511631,
+          "bias": -16.9518395734,
+          "above_10": 0.5275620492,
+          "changed": 0.8216957723,
+          "changed_n": 3841
+        },
+        "learned": {
+          "mae": 29.924393227,
+          "bias": -27.1879136502,
+          "above_10": 0.6438259502,
+          "changed": 0.1441443928,
+          "changed_n": 659
+        },
+        "constant": {
+          "mae": 14.8868364123,
+          "bias": 4.5405709061,
+          "above_10": 0.636450124,
+          "changed": 1.0,
+          "changed_n": 4696
+        }
+      }
+    },
+    "working": {
+      "people": 14,
+      "records": 14,
+      "windows": 8501,
+      "methods": {
+        "optical": {
+          "mae": 8.351196044,
+          "bias": -5.4213865955,
+          "above_10": 0.2016381555,
+          "changed": 0.0,
+          "changed_n": 0
+        },
+        "discount": {
+          "mae": 9.4953258482,
+          "bias": -1.36912526,
+          "above_10": 0.2105367295,
+          "changed": 0.7905367428,
+          "changed_n": 6725
+        },
+        "learned": {
+          "mae": 8.5008060074,
+          "bias": -5.6675832181,
+          "above_10": 0.2053648939,
+          "changed": 0.0084429597,
+          "changed_n": 73
+        },
+        "constant": {
+          "mae": 28.6808153844,
+          "bias": 27.8057139278,
+          "above_10": 0.925903602,
+          "changed": 1.0,
+          "changed_n": 8501
+        }
+      }
+    }
+  }
+}
