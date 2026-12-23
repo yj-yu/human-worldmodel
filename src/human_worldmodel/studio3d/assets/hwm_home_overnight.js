@@ -366,6 +366,19 @@
       .replace(/\b(until|till)\s+morning\b/u, '$1 7am')
       .replace(/[.!?]+$/u, '')
       .trim();
+    const tag =
+      /(?:^|[,;·]\s*)(?:(?:소변|요당)\s*(?:1\s*분\s*치\s*)?추적|trace (?:urine glucose|1 minute of urine))$/u.exec(
+        text,
+      );
+    if (!tag) return parseNight(text);
+    // A suffix changes the initial display only. Keep the same strict
+    // parsing for every job, date and alarm in the actual request.
+    const goal = !tag.index ? timing() : parseNight(text.slice(0, tag.index).trim());
+    return goal && { ...goal, urineTrace: true };
+  }
+  function parseNight(raw) {
+    let text = raw;
+    const P = S.ScenarioPrompt;
     if (/^(?:식사\s*시각\s*(?:실험|비교)|meal timing (?:experiment|comparison))$/u.test(text))
       return timing();
     if (

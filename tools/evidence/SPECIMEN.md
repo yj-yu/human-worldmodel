@@ -31,6 +31,17 @@ For two pools initialize `λ = (0,0)` and walk backward from M through 1. The in
 
 At any earlier time t, split the final specimen again by location. The portion already in the bladder equals the post-void inventory at t times W[t+1]. The portion yet to be formed sums contributions from j > t. The rest is in transit. At M use the pre-void bladder. This query looks back from a known simulated future and is unsuitable as an input to live forecasting.
 
+## Following a mark forward
+
+The apartment [trace](https://yj-yu.github.io/human-worldmodel/#world/urine-trace) uses the actual fixed-delay ledger. One mark identifies all urine formed by both kidneys during the minute ending at `k`. In each path, the source is the pair of amounts `(formed[k], excreted[k])` in mL and mg. The simulator stores these amounts separately. A mark never changes them. It carries no information about the meal of origin.
+
+* Before `k`, the future amount is blank. Until `a = k + D` the mark is in transit. At `a` it mixes before that minute's withdrawal, including when `D = 0`.
+* The retained fraction starts at one on arrival. At each later withdrawal including the arrival boundary, multiply by `1 − p`, where `p` is the fraction withdrawn. The share removed from the mark is its fraction immediately before that event times `p`. During the motion use `p × (mL collected / mL in the completed sample)` at the current event only. While approaching the seat within that same clock minute use zero.
+* Transit, retained and cumulatively released amounts sum to the marked amount separately for water and glucose. The percentage at a void divides the marked glucose captured in **that void** by its total glucose. An empty denominator is blank. A positive denominator with no contribution displays 0%.
+* [The forward test](../../tests/world_specimen.cjs) checks the result against the independent backward coefficients at every pair of marker and observation minutes over 88 minutes for delays of 0, 1, 5 and 15 minutes. It covers partial removals, withdrawals at arrival, and five phases of the live withdrawal. [The preview test](../../tests/home_overnight.cjs) checks the two insulin clocks. [The browser test](../../tests/test_pages_demo.py) exports both paths offline and checks the unmodified day on exit.
+
+The graph samples the bladder before withdrawal. The overlay follows the live motion. In `home-urine-trace.csv`, `pre_void_*` precede withdrawal, `bladder_*` include the completed withdrawal, `void_tag_*` concern that minute, and `cumulative_void_tag_*` include earlier collections. Offsets are relative to the start of the preview, with the local minute of day and date offset given separately.
+
 ## Independent check
 
 [The Node test](../../tests/world_specimen.cjs) integrates the survival function from each input time to each later arrival bin separately and applies all intervening removal fractions. For two pools the integral of survival from age y through infinity is `(y+D) exp(−2y/D)`. That independent calculation checks the backward coefficients, both opening quantities, and the complete specimen. It also compares the default clock minute by minute with the original simulator.

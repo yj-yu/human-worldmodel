@@ -12,6 +12,90 @@ const base = [
   e('meal', 45, { duration: 20, amount: 300, fat: 84, protein: 24 }),
   e('void', 125),
 ];
+// The two visible ureters represent one delay line. At t=0 it already
+// contains fasting fluid, even if the starting bladder was empty.
+for (const delay of [0, 1, 2, 5, 12, 15]) {
+  const l = led({ delay, initial: 0, concentration: 143.7 }, base);
+  const { renal: r } = l;
+  for (let t = 0; t <= l.n; t++) {
+    const packets = S.inFlight(l, t);
+    assert.equal(packets.length, delay);
+    let ml = 0,
+      mg = 0;
+    for (const [i, q] of packets.entries()) {
+      assert.equal(q.origin, t - i);
+      assert.equal(q.arrival, t + delay - i);
+      assert(q.arrival > t && q.origin <= t);
+      near(q.mgDl, (100 * q.mg) / q.ml);
+      if (q.arrival <= l.n) {
+        near(q.ml, r.incoming[q.arrival]);
+        near(q.mg, r.delivered[q.arrival]);
+      }
+      ml += q.ml;
+      mg += q.mg;
+    }
+    near(ml, r.transitVolume[t]);
+    near(mg, r.transitMass[t]);
+  }
+  assert.throws(() => S.inFlight(l, -1), RangeError);
+  assert.throws(() => S.inFlight(l, 1.5), RangeError);
+  assert.throws(() => S.inFlight(l, l.n + 1), RangeError);
+}
+
+// Compare a forward tag with the independently computed adjoint weight
+// for every one of the first 88 one-minute sources. Partial withdrawals,
+// a void at arrival, two successive withdrawals, a dry bladder, no lag
+// and a delay crossing the end of the observation window all occur here.
+for (const delay of [0, 1, 5, 15]) {
+  const list = [
+    e('meal', 0, { amount: 132 }),
+    e('void', 22, { amount: 35 }),
+    e('void', 23, { amount: 50 }),
+    e('void', 39),
+    e('void', 87),
+  ];
+  const l = led({ delay, initial: 0 }, list, 88);
+  const r = l.renal;
+  const checks = r.samples.map((s) => S.build(l, s.at));
+  for (let origin = 1; origin <= 88; origin++) {
+    let released = 0;
+    for (let t = 0; t <= 88; t++) {
+      const q = S.tagged(l, origin, t);
+      assert.equal(!!q.source, t >= origin);
+      assert.equal(q.age, t >= origin && t < origin + delay ? t - origin : null);
+      if (q.age != null) near(q.moving.mg, S.inFlight(l, t)[q.age].mg);
+      near(q.mixture.mg, r.mass[t]);
+      near(q.mixture.ml, r.volume[t]);
+      assert.equal(q.mixture.mgDl == null, r.volume[t] === 0);
+      near(q.moving.mg + q.retained.mg + q.released.mg, q.source?.mg ?? 0);
+      near(q.moving.ml + q.retained.ml + q.released.ml, q.source?.ml ?? 0);
+      const sample = checks.find((z) => z.end === t);
+      const contribution = sample && t >= origin ? sample.contribution[origin] : 0;
+      near(q.collected.mg, contribution * r.excreted[origin]);
+      near(q.collected.ml, contribution * r.formed[origin]);
+      released += contribution;
+      near(q.released.mg, released * r.excreted[origin]);
+      if (!sample) continue;
+      for (const f of [0, 0.19, 0.5, 0.875, 1]) {
+        const live = S.tagged(l, origin, t, {
+          at: t,
+          out: f * r.voided[t],
+          left: r.beforeVolume[t] - f * r.voided[t],
+          mass: r.beforeMass[t] - f * r.released[t],
+        });
+        near(live.collected.ml, q.collected.ml * f);
+        near(live.collected.mg, q.collected.mg * f);
+        near(live.retained.mg, q.retained.mg + q.collected.mg * (1 - f));
+        near(live.released.mg, q.released.mg - q.collected.mg * (1 - f));
+        assert(live.retained.mg <= live.mixture.mg + 1e-8);
+      }
+    }
+  }
+  assert.throws(() => S.tagged(l, 0, 0), RangeError);
+  assert.throws(() => S.tagged(l, 1, 9, { at: 10 }), RangeError);
+  assert.throws(() => S.tagged(l, 1, 89), RangeError);
+}
+
 const example = led({}, base);
 const obs = S.build(example, 125),
   point = S.location(obs, 45);

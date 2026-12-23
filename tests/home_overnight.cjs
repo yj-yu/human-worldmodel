@@ -6,7 +6,7 @@ for (const part of [
   'breath_data pedal_data pedal_model lung_model home_player home_footsteps home_mesh home_hob_render',
   'home_pedal home_serving home_cup home_dishes home_wash home_breath home_typing home_clip home_journey home_reach',
   'walkway_motion home_gait chair_motion home_chair home_uroflow home_bath home_branch time_use_data prior_duration_data',
-  'home_rhythm home_archive bed_motion home_bed home_overnight',
+  'home_rhythm home_archive bed_motion home_bed home_overnight meal_model pathway specimen home_trace',
 ])
   for (const name of part.split(' ')) require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 
@@ -123,6 +123,48 @@ function clocks() {
       close(sample.weightVolumePct, sample.mgDl / 1000);
       close(N.reading(r, 80).gain, i ? 1 : start === 480 ? 1.2197906087480086 : 0.8094744111674235);
       assert.equal(N.reading(r, 80).volume, 0);
+    }
+    const T = S.HomeTrace;
+    const origin = T.automatic(runs[0]);
+    const end = 80;
+    for (const [i, r] of runs.entries()) {
+      const line = S.Pathway.ledger(r.day.run).renal;
+      const latest = end - line.settings.delay;
+      assert.equal(line.excreted[T.automatic(r)], Math.max(...line.excreted.slice(1, latest + 1)));
+      const a = T.reading(r, origin, origin);
+      assert.equal(a.stage, 'moving');
+      assert.equal(a.signal.length, 9);
+      assert.equal(a.sample, end);
+      assert.equal(a.signal[1], 0);
+      assert.equal(a.signal[4], T.tone(a.q.source.mgDl));
+      const start = T.reading(r, origin, 0);
+      assert.equal(start.stage, 'before');
+      assert.equal(start.share, null);
+      assert.equal(T.reading(r, origin + 1, end - 1).share, null);
+      const b = T.reading(r, origin, end);
+      assert.equal(b.stage, 'out');
+      close(b.q.collected.mg, line.excreted[origin]);
+      assert.equal(b.signal[0], -1);
+      close(b.share, (100 * b.q.source.mg) / line.released[end]);
+      const newer = T.reading(r, end, end);
+      assert.equal(newer.share, 0);
+      const frame = T.reading(r, origin, end, {
+        at: end,
+        out: line.voided[end] / 4,
+        glucose: line.released[end] / 4,
+        left: line.beforeVolume[end] * 0.75,
+        mass: line.beforeMass[end] * 0.75,
+      });
+      assert.equal(frame.stage, 'partial');
+      assert.equal(frame.signal[2], 1);
+      close(frame.q.retained.mg, 0.75 * line.excreted[origin]);
+      close(frame.share, b.share);
+      close(frame.q.mixture.mgDl, b.q.pre.mgDl);
+      assert.equal(T.tone(1000), 1);
+      assert.equal(T.tone(1500), 1);
+      assert.equal(T.tone(0), 0);
+      assert.equal(T.tone(null), -1);
+      assert.equal(+T.csv(runs, origin).split('\n')[1 + 531 * i + end].split(',')[4], origin);
     }
     const rows = N.csv(runs)
       .trim()
@@ -282,6 +324,23 @@ async function main() {
   const read = (s) => S.HomeCommand.read(s, { ...room, day: H.initial() }, analyze);
   for (const phrase of ['식사 시각 비교', '식사 시각 실험', 'meal timing experiment'])
     assert.deepEqual((await read(phrase)).overnight, N.timing());
+  for (const q of ['소변 1분치 추적', '요당 추적', 'trace one minute of urine', 'trace urine glucose'])
+    assert.deepEqual((await read(q)).overnight, { ...N.timing(), urineTrace: true });
+  const traced = await read(
+    '밤 10시부터 김밥 한 줄 먹고 실내 자전거 120W로 20분 타고 물 한 잔 마시고 아침 7시까지 자, 요당 추적',
+  );
+  assert.equal(traced.setup.day.start, 1320);
+  assert.equal(traced.overnight.alarm, 420);
+  assert.equal(traced.overnight.water, 250);
+  assert.equal(traced.overnight.urineTrace, true);
+  assert.deepEqual(
+    traced.overnight.before.map((j) => j.input.kind),
+    ['meal', 'ergometer'],
+  );
+  assert.deepEqual(
+    (await read('22:30, drink 400ml then sleep until 7am, wake at 350ml, trace urine glucose')).overnight,
+    { ...settings, urineTrace: true },
+  );
   const one = await read(
     '밤 10시 30분, 물 400mL 마시고 방광이 350mL 차면 깨서 화장실 갔다가 아침 7시까지 다시 자',
   );

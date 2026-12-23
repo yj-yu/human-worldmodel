@@ -508,7 +508,11 @@
       if (overnight) {
         overnight.dispose();
         overnight = null;
-        if (['#world/overnight', '#world/dinner', '#world/meal-time'].includes(root.location.hash)) {
+        if (
+          ['#world/overnight', '#world/dinner', '#world/meal-time', '#world/urine-trace'].includes(
+            root.location.hash,
+          )
+        ) {
           try {
             root.history.replaceState(root.history.state, '', '#world/home');
           } catch {
@@ -1548,6 +1552,7 @@
       );
       overnight = nightView.create({
         before: config.before,
+        inspect: !!values.urineTrace,
         scope,
         $,
         l,
@@ -2397,7 +2402,12 @@
     status('');
     refresh();
     scene.wake();
-    if (options.mealTime) reviewOvernight(S.HomeOvernight.timing(), null, !day.at && !day.events.length);
+    if (options.mealTime)
+      reviewOvernight(
+        { ...S.HomeOvernight.timing(), urineTrace: options.urineTrace },
+        null,
+        !day.at && !day.events.length,
+      );
     else if (options.dinner) reviewOvernight(S.HomeOvernight.dinner(), null, !day.at && !day.events.length);
     else if (options.overnight) reviewOvernight({}, null, !day.at && !day.events.length);
     else if (options.bite) previewBite();

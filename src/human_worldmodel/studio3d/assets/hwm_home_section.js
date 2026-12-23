@@ -271,6 +271,11 @@
     const radius = clamp(1.62 / Math.sqrt(zoom), 1.14, 2.08);
     const preferred = low ? 0.34 : 0.142;
     if (!rig || !S.HomeLimbs.active(s.section)) {
+      if (mode === 4 && id === 'sofa') {
+        // Sight between the resting forearms. In the oblique trunk view
+        // one palm can cover the filling surface on the same minute.
+        return { bearing: 0, preferred: 0.31, span: 0.531, width: 0.517, radius };
+      }
       // At the sink the working hand and counter cover the pelvis.
       // Start the renal study from the back and keep orbit free.
       return {

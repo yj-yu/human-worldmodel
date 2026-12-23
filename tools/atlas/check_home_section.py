@@ -34,7 +34,7 @@ COMPARE = """
     changed = 0,
     serial = 0;
   const moving = [];
-  function draw(mode, peel, phase, reference) {
+  function draw(mode, peel, phase, reference, trace = null, moving = true) {
     const motion = S.HomeBreath.read(data, 0, { elapsed: 0, turns: 0 }, phase);
     const section = {
       mode,
@@ -48,13 +48,14 @@ COMPARE = """
       volume: 100,
       contrast: 1,
       transit: [0, 0],
+      trace,
       ...H.sample(data, 0, motion, (phase * data.hr[0]) / data.breaths[0]),
     };
     // A tap uses the full ID and colour passes. Pick the outermost
     // pixel and ignore the result to keep the pose and selection fixed.
     if (reference) section.hit = { x: 0, y: 0, serial: ++serial, finish() {} };
     const scene = { ...base, section, motion };
-    room.render(R.camera(canvas.clientWidth, canvas.clientHeight, scene, room.rig), scene, true);
+    room.render(R.camera(canvas.clientWidth, canvas.clientHeight, scene, room.rig), scene, moving);
     const { width: w, height: h } = canvas,
       pixels = new Uint8Array(4 * w * h);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
@@ -81,7 +82,36 @@ COMPARE = """
   const { frames, restored } = room.info().section;
   if (frames !== 2 * pairs || restored !== (3 * pairs) / 4 || !changed || moving[0] !== 79554)
     throw Error('Missing frames');
-  return { pairs, frames, restored, changed, moving };
+  // Keep volume, pose and camera fixed. Changing the dissolved glucose,
+  // a marked band or its status must invalidate both colour caches. A
+  // repeated pass has to match a full render including the membrane.
+  const changes = [];
+  for (const moving of [true, false]) {
+    let last;
+    const flow = [0.4, 0.5, 0.6, 0.7, 0.8];
+    const states = [
+      null,
+      [0.22, 0, 0, 5, ...flow],
+      [0.22, 3, 0, 5, ...flow],
+      [0.22, 3, 0, 5, ...flow.slice(0, 3), 0.1, 0.8],
+      [0.22, -1, 1, 5, ...flow],
+      [0.87, -1, 1, 5, ...flow],
+      [-1, -1, 0, 5, ...flow],
+    ];
+    for (const trace of states) {
+      const b = draw(4, 0, 0, false, trace, moving),
+        a = draw(4, 0, 0, true, trace, moving);
+      const at = a.findIndex((p, i) => p !== b[i]);
+      if (at !== -1) throw Error(JSON.stringify({ trace, moving, at, full: a[at], reuse: b[at] }));
+      if (last) {
+        const n = a.reduce((n, v, i) => n + Number(v !== last[i]), 0);
+        if (!n) throw Error('Invisible marker ' + JSON.stringify({ trace, moving }));
+        changes.push(n);
+      }
+      last = a;
+    }
+  }
+  return { pairs, frames, restored, changed, moving, changes };
 }
 """
 

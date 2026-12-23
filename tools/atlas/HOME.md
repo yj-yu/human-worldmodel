@@ -631,6 +631,14 @@ A completed withdrawal at the arrival minute is the only source of the sample. S
 
 The camera compresses the seated interval. The visit slider has a separate 60-second scale. Transfers use their original durations. The illustrative flow is centred in the remaining time, retaining the assumed duration when possible. If that duration exceeds 94% of the available interval the control says **Time scaled**. Only playback is compressed. Use the separate replay below to inspect the entire curve in seconds.
 
+## Following renal output during a route
+
+Open [the trace](https://yj-yu.github.io/human-worldmodel/#world/urine-trace) or type `trace one minute of urine`. To trace a custom night try `22:30, drink 400ml then sleep until 7am, wake at 350ml, trace urine glucose`. The suffix only opens the readout. It leaves the actions, deadlines and initial state unchanged. See [the balance check](../evidence/SPECIMEN.md#following-a-mark-forward) for the meaning of a mark and the CSV.
+
+`HomeTrace` passes a bladder value, a marked minute index, a retention flag, a delay length and up to 15 concentrations to `HomeSectionGL`. Both ureters show the combined signal sampled by native height. The white bands advance in integer minutes and a thin rim marks the mixed reservoir while any marked volume remains. The colours use `min(1, log1p(mg/dL) / log1p(1000))`, with a separate sentinel for absence of fluid. The colours, bands and blood-vessel patterns are schematic. This display cannot localize excretion to an individual kidney, measure transit speed or identify the meal that supplied the glucose.
+
+`tools/atlas/check_home_section.py` changes concentration and position independently at fixed bladder volume and camera. It compares reused pixels with a forced full render in moving and settled frames. Normal layer selection does not enable trace mode.
+
 ## Replay the withdrawal in seconds
 
 After a completed visit, use **Void replay** on the result or in the journal, or type `urine flow`. This layer reads `day.run.samples` up to the committed apartment minute. It never schedules a second visit. In the existing ledger, `s.remaining` is mL and `s.residual` is mg. A profile removes the specified `s.ml` and `s.mg` in the same proportions. Both the bladder and the collection are well mixed. An empty vessel has no concentration. The glucose mass in a void cannot be attributed to a particular meal.

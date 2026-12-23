@@ -110,6 +110,16 @@
    vec2 dist=sqrt(d);
    return dist.y-dist.x;
  }
+ // The same log(1 + mg/dL) scale as the one-minute readout. Inactive
+ // and empty states use different sentinels. Tissue stays visible.
+ uniform vec4 uTrace; // bladder, marked age, retained, minutes
+ uniform float uLine[15];
+ vec3 tracer(float v){
+   float x=4.*clamp(v,0.,1.);
+   vec3 a=vec3(40,148,229), b=vec3(35,215,187), c=vec3(251,183,77);
+   vec3 d=vec3(249,98,74), e=vec3(233,113,223);
+   return (x<1.?mix(a,b,x):x<2.?mix(b,c,x-1.):x<3.?mix(c,d,x-2.):mix(d,e,x-3.))/255.;
+ }
  // A thin wet membrane reflects smaller lights over the broader,
  // diffusely scattering tissue. Keep diffuse structure in the shadows.
  vec3 visceral(vec3 N,vec3 V,vec3 K,vec3 F,vec3 up,vec3 side,float ao,float d){
@@ -148,12 +158,45 @@
        tint=mix(tint,vec3(.43,.064,.079),lace*.68);
        height+=.03*crossFibre+.033*fibre+.024*bundle;
        sheen=.81;
+       if(uTrace.w>=0.&&uTrace.x>=0.){
+         // A view through the muscle coat into a single mixed volume.
+         float face=clamp(dot(N,V),0.,1.);
+         float clear=smoothstep(.15,.65,face);
+         vec3 ink=tracer(uTrace.x);
+         tint=mix(tint,ink*(.76+.085*wave+.044*micro-.073*lace),.38+.52*clear);
+         emission+=ink*(.087+.184*clear);
+         sheen=1.07;
+         height*=.98;
+         float mark=1.-smoothstep(.028,.135,abs(face-.26));
+         emission+=uTrace.z*vec3(.721,.923,1.)*mark*.404;
+       }
      }else{
        float strand=silk(3.1*p.z+1.21*p.x+.18*p.y+2.3*wave);
        tint=mix(vec3(.864,.512,.296),vec3(1.,.815,.596),smoothstep(1040.,1107.,p.y));
        tint+=.11*micro+.037*strand+.135*sheet-.076*lace;
        height=.52*height+.029*strand;
        sheen=.79;
+       if(uTrace.w>0.){
+         // Display equal minute bands over the native height of each
+         // ureter. Both sides repeat the combined reading. The height
+         // scale is illustrative and does not infer flow speed.
+         vec2 ends=p.x>0.?vec2(1073.,912.):vec2(1055.,906.);
+         float path=clamp((ends.x-p.y)/(ends.x-ends.y),0.,.99999)*uTrace.w;
+         float aa=min(.24,.52*fwidth(path));
+         int j=int(floor(path));
+         float edge=abs(fract(path)-.5);
+         if(uLine[j]>=0.){
+           vec3 ink=tracer(uLine[j]);
+           float band=1.-smoothstep(.425-aa,.49+aa,edge);
+           tint=mix(tint*.45,ink*(.76+.08*wave+.065*micro),.9*band);
+           emission+=ink*band*.365;
+           if(abs(uTrace.y-float(j))<.5){
+             float collar=smoothstep(.30-aa,.389+aa,edge);
+             float rim=1.-smoothstep(.32,.69,dot(N,V));
+             emission+=vec3(.88,.96,1.)*(.835*collar+.498*rim+.116);
+           }
+         }
+       }
      }
    }else if(kind==6.){
      float w=lobules(p*.076+vec3(.22,.13,-.083)*wave);
@@ -598,6 +641,9 @@
       gl.uniform3fv(u.uEye, view.eye);
       gl.uniform4fv(u.uFocus, plane);
       gl.uniform2fv(u.uTransit, transit);
+      const trace = section.trace;
+      gl.uniform4fv(u.uTrace, trace ? trace.slice(0, 4) : [-1, -1, 0, -1]);
+      if (trace?.length > 4) gl.uniform1fv(u['uLine[0]'], trace.slice(4));
       gl.uniform1i(u.uMode, mode);
       gl.uniform1f(u.uSelected, selected);
       gl.uniform1i(u.uSolo, +solo);
@@ -670,6 +716,7 @@
             peel,
             volume,
             ...transit,
+            ...(trace || []),
           ].join('/')
         : null;
       if (key) {

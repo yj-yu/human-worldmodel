@@ -61104,3 +61104,331 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     column-gap: 5px;
   }
 }
+
+/* A mark on one minute of renal excretion follows the same replay. */
+#hm-root #hm-sheet [data-hm='on-trace-open'] {
+  display: flex;
+  align-items: center;
+  color: #a4eadd;
+  gap: 6px;
+  border: 1px solid #64d9cb44;
+  border-radius: 11px;
+  padding: 6px 10px;
+  font-size: 13px;
+  background: #59bab512;
+  margin-top: 8px;
+  min-height: 36px;
+  justify-content: center;
+  width: 100%;
+}
+#hm-root #hm-on-hud [data-hm='on-trace-badge'] {
+  color: #fed894;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+}
+#hm-root #hm-overnight[data-tracing='true'] [data-hm='on-edit'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 9px;
+  min-height: 34px;
+  font-size: 12px;
+  background: #0c1a27;
+  color: #cfe3ee;
+  border-radius: 10px;
+  text-align: left;
+  gap: 5px;
+}
+#hm-overnight[data-tracing='true'] [data-hm='on-edit'] b {
+  color: var(--on-a);
+  flex-shrink: 0;
+}
+#hm-overnight[data-tracing='true'] [data-hm='on-edit'][aria-expanded='false'] + #hm-on-config,
+#hm-overnight[data-tracing='true']:has([data-hm='on-edit'][aria-expanded='false']) #hm-on-clock,
+#hm-overnight[data-tracing='true'] .on-measures {
+  display: none;
+}
+#hm-root #hm-overnight[data-tracing='true'] #hm-on-graph {
+  height: 66px;
+  margin-top: 10px;
+}
+#hm-on-tracer {
+  --tag: #ffde94;
+  margin: 9px 0 0;
+  color: #ecf5f4;
+  background: linear-gradient(139deg, #102937, #101b28 75%);
+  border: 1px solid #769ca04d;
+  border-radius: 15px;
+  padding: 11px 12px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.32;
+}
+#hm-on-tracer :is(header, .ut-legend, .ut-scale) {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#hm-on-tracer strong {
+  font-size: 15px;
+  letter-spacing: -0.018em;
+}
+#hm-on-tag-stage {
+  font-weight: 570;
+  background: #43c9be1f;
+  border-radius: 6px;
+  color: #91f0d9;
+  padding: 4px 6px;
+  letter-spacing: -0.018em;
+}
+#hm-on-tracer header {
+  flex-wrap: wrap;
+}
+#hm-on-tag-source {
+  margin: 4px 0 8px;
+  color: var(--tag);
+  font-weight: 530;
+}
+#hm-root #hm-on-tracer button {
+  min-width: 0;
+  min-height: 31px;
+  padding: 4px 5px;
+  font-size: 12px;
+  background: #acc8d612;
+  color: #ecf7ff;
+  line-height: 1.23;
+  border-radius: 9px;
+  letter-spacing: -0.01em;
+}
+#hm-root #hm-on-tracer button:disabled {
+  opacity: 0.53;
+}
+#hm-root #hm-on-tracer button[aria-pressed='true'] {
+  background: #caf8ed;
+  color: #0c3335;
+}
+#hm-root #hm-on-tracer [data-hm='on-trace-save'] {
+  margin-left: auto;
+  font-size: 11px;
+  padding-inline: 8px;
+}
+#hm-root #hm-on-tracer [data-hm='on-trace-close'] {
+  min-width: 31px;
+}
+#hm-on-tracer :is(.ut-line, .ut-tools, #hm-on-tag-amount) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+#hm-on-tracer .ut-line button {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+}
+#hm-on-tracer .ut-line b {
+  font-size: 14px;
+}
+#hm-on-tracer .ut-legend {
+  justify-content: space-between;
+  color: #c7d9e3;
+  margin: 9px 0 2px;
+  font-size: 11px;
+}
+#hm-on-tag-delay {
+  color: #9bb5cb;
+}
+#hm-on-packets {
+  display: flex;
+  gap: 7px;
+}
+#hm-on-tag-shape {
+  font-size: 10px;
+  color: #c6d6e3;
+  margin-left: 5px;
+}
+#hm-root #hm-on-tracer #hm-on-packets button {
+  background: none;
+  display: flex;
+  align-items: center;
+  padding: 0;
+  flex: 1;
+  min-height: 29px;
+  position: relative;
+  opacity: 1;
+}
+#hm-on-packets i {
+  display: block;
+  flex: 1;
+  border-radius: 5px;
+  background: var(--ink);
+  height: 12px;
+  width: 100%;
+}
+#hm-on-packets [aria-pressed='true'] i {
+  height: 17px;
+  box-shadow:
+    0 0 0 1px #072033,
+    0 0 0 3px #fff,
+    0 0 16px #90ffff64;
+}
+#hm-on-packets button:not(:disabled):hover i {
+  outline: 1px solid #fff;
+  outline-offset: 1px;
+}
+#hm-on-tracer .ut-scale {
+  color: #abc0d1;
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+#hm-on-tracer .ut-scale i {
+  flex: 1;
+  min-width: 10px;
+  height: 4px;
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    rgb(40, 148, 229),
+    rgb(35, 215, 187),
+    rgb(251, 183, 77),
+    rgb(249, 98, 74),
+    rgb(233, 113, 223)
+  );
+}
+#hm-on-tag-flow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  margin: 4px 0 7px;
+  color: #cddfeb;
+  letter-spacing: -0.015em;
+}
+#hm-root #hm-on-tracer #hm-on-tag-flow button {
+  flex: 0 0 31px;
+  min-height: 30px;
+}
+#hm-root #hm-on-tracer #hm-on-tag-flow button:focus-visible {
+  outline: 2px solid var(--on-a);
+}
+#hm-on-tag-amount div {
+  display: grid;
+  gap: 2px;
+  padding: 6px 7px 9px;
+  background: #06131e99;
+  border-radius: 9px;
+  position: relative;
+  color: #c7d9e3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+#hm-on-tag-amount div::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: var(--part);
+  background: var(--tag);
+}
+#hm-on-tag-amount b {
+  color: #fff5d2;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+#hm-on-tag-amount small {
+  font-size: 11px;
+  color: #bccfda;
+  font-weight: 480;
+}
+#hm-on-tag-share {
+  display: block;
+  color: var(--tag);
+  font-size: 12px;
+  margin-top: 7px;
+}
+#hm-on-tracer .ut-tools {
+  margin-top: 9px;
+}
+#hm-root #hm-on-tracer .ut-tools > button {
+  font-size: 11.5px;
+  min-height: 34px;
+}
+#hm-root[data-flat='true'] #hm-on-tracer .ut-tools {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 530px), (max-height: 620px) {
+  #hm-on-tracer {
+    padding: 7px 8px;
+    margin-top: 6px;
+    font-size: 11.5px;
+    border-radius: 12px;
+  }
+  #hm-on-tracer strong {
+    font-size: 13px;
+  }
+  #hm-on-tracer .ut-legend {
+    margin-top: 5px;
+    margin-bottom: 0;
+  }
+  #hm-root #hm-on-tracer button {
+    font-size: 11.5px;
+  }
+  #hm-on-tag-flow {
+    margin: 3px 0;
+    font-size: 11px;
+  }
+  #hm-on-tag-source {
+    font-size: 11px;
+  }
+  #hm-on-tag-amount div {
+    padding: 4px 5px 7px;
+    gap: 1px;
+  }
+  #hm-on-tag-amount b {
+    font-size: 13px;
+  }
+  #hm-on-tag-amount small {
+    font-size: 10px;
+  }
+  #hm-on-tracer .ut-tools {
+    margin-top: 6px;
+  }
+  #hm-on-tag-stage {
+    font-size: 10.5px;
+    padding: 4px;
+  }
+  #hm-on-tracer .ut-scale {
+    font-size: 10px;
+  }
+  #hm-on-tag-source {
+    margin: 3px 0 6px;
+  }
+  #hm-root #hm-on-tracer [data-hm='on-trace-save'] {
+    padding: 4px;
+  }
+  #hm-root #hm-on-tracer .ut-tools button {
+    padding-inline: 2px;
+    font-size: 11px;
+  }
+  #hm-root #hm-overnight[data-tracing='true'] .on-options {
+    margin: 5px 0 2px;
+  }
+  #hm-root #hm-overnight[data-tracing='true'] #hm-on-graph {
+    height: 51px;
+  }
+}
+@media (max-width: 360px), (max-width: 680px) and (min-aspect-ratio: 11/10) {
+  #hm-on-tracer :is(header, .ut-scale) {
+    gap: 4px;
+  }
+  #hm-on-tracer strong {
+    font-size: 12px;
+  }
+  #hm-root #hm-on-hud .on-play [data-hm='on-trace-badge'] {
+    display: none;
+  }
+}

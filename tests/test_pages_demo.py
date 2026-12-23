@@ -421,6 +421,94 @@ def test_mealtime_switch_replays_the_selected_equations_and_exports_each_minute(
     assert not requests and not errors
 
 
+def test_renal_marker_tracks_one_minute_through_the_same_void_in_both_paths(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 320, "height": 658})
+    page.emulate_media(reduced_motion="reduce")
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/urine-trace", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat] #hm-on-tracer[data-stage=moving]")
+    page.context.set_offline(True)
+    page.on("request", requests.append)
+    root = page.locator("#hm-root")
+    view = page.locator("#hm-overnight")
+    marker = page.locator("#hm-on-tracer")
+
+    def press(key):
+        root.locator(f'[data-hm="{key}"]:visible').first.click()
+
+    def tag(key):
+        return marker.get_attribute("data-" + key)
+
+    assert page.locator("#hm-sheet").evaluate("e => e.scrollWidth <= e.clientWidth")
+    assert view.get_attribute("data-at") == "52"
+    assert (tag("origin"), tag("arrival"), tag("age")) == ("50", "55", "2")
+    assert float(tag("mg-dl")) == pytest.approx(16.709504)
+    assert page.locator("#hm-on-packets button").count() == 5
+    assert page.locator("#hm-on-packets [aria-pressed=true] i").bounding_box()["width"] > 16
+    assert page.is_hidden('[data-hm="on-trace-lens"]')
+    press("on-trace-prev")
+    assert tag("age") == "1"
+    press("on-trace-next")
+    assert tag("age") == "2"
+    press("on-trace-cell-0")
+    assert (tag("origin"), tag("age")) == ("52", "0")
+    press("on-trace-peak")
+    press("on-trace-origin")
+    assert tag("age") == "0"
+    press("on-earlier")
+    assert tag("stage") == "before"
+    press("on-trace-arrival")
+    assert tag("stage") == "mixed"
+    assert float(tag("volume")) == pytest.approx(144)
+    assert float(tag("left")) == pytest.approx(3.812125)
+    press("on-trace-sample")
+    assert tag("stage") == "partial"
+    assert float(tag("left")) + float(tag("voided")) == pytest.approx(3.812125)
+    assert float(tag("mg-dl")) == pytest.approx(41.641808)
+    assert "5.58%" in page.inner_text("#hm-on-tag-share")
+    press("on-pick-1")
+    assert tag("origin") == "50" and view.get_attribute("data-at") == "80"
+    assert float(tag("mg-dl")) == pytest.approx(14.1136)
+    assert "5.40%" in page.inner_text("#hm-on-tag-share")
+    press("on-later")
+    assert tag("stage") == "out"
+    assert float(tag("left")) == 0
+    with page.expect_download() as saving:
+        press("on-trace-save")
+    assert saving.value.suggested_filename == "home-urine-trace.csv"
+    rows = list(csv.DictReader(io.StringIO(saving.value.path().read_text())))
+    assert len(rows) == 1062 and len(rows[0]) == 26
+    assert rows[0]["formed_tag_ml"] == ""
+    assert rows[52]["tag_stage"] == "moving"
+    assert rows[55]["tag_stage"] == "mixed"
+    for i, mass in enumerate([3.812125, 1.249983]):
+        row = rows[531 * i + 80]
+        assert row["path"] == "AB"[i]
+        assert row["origin_elapsed_min"] == "50"
+        assert row["arrival_elapsed_min"] == "55"
+        assert row["void_ml"] == "164"
+        assert float(row["void_tag_glucose_mg"]) == pytest.approx(mass)
+        assert row["bladder_mg_dl"] == "" and row["bladder_ml"] == "0"
+        assert float(row["tag_pct_of_void_glucose"]) == pytest.approx(100 * mass / float(row["void_mg"]))
+    press("on-trace-peak")
+    assert tag("origin") == "48"
+    press("on-trace-close")
+    assert marker.is_hidden()
+    press("on-trace-open")
+    assert marker.is_visible()
+    press("back")
+    assert root.get_attribute("data-fixed-insulin-clock") == "false"
+    assert root.get_attribute("data-minute") == "0"
+    page.fill("#hm-input", "소변 1분치 추적")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-on-tracer[data-stage=moving]")
+    assert tag("origin") == "50"
+    assert not errors and not requests
+
+
 def test_dinner_link_replays_edited_food_and_bladder_samples_on_the_same_clock(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 390, "height": 844})

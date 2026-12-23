@@ -32,6 +32,61 @@
   function tick(t, last) {
     if (!Number.isInteger(t) || t < 0 || t > last) throw RangeError('Specimen time');
   }
+  // Read the actual run's fixed-delay line in travel order. Each row
+  // covers one complete minute, both kidneys combined. An origin <= 0
+  // belongs to the opening fasting inventory.
+  function inFlight({ renal, n }, t) {
+    tick(t, n);
+    const {
+      settings: { background, delay },
+      baseline,
+      formed,
+      excreted,
+    } = renal;
+    return Array.from({ length: delay }, (_, age) => {
+      const origin = t - age;
+      const amount = origin > 0 ? portion(formed[origin], excreted[origin]) : portion(background, baseline);
+      return { origin, arrival: origin + delay, ...amount };
+    });
+  }
+  // Follow the fluid formed in (origin-1,origin]. A mark has no effect
+  // on the solver. At the arrival boundary the mark joins the mixture
+  // before any withdrawal. Each removal takes the same fraction of all
+  // earlier arrivals. A live drain is part of that very event.
+  function tagged({ renal: r, n }, origin, t, drain = null) {
+    tick(t, n);
+    tick(origin, n);
+    if (!origin || (drain && drain.at !== t)) throw RangeError('Trace minute');
+    const arrival = origin + r.settings.delay;
+    const source = t < origin ? null : portion(r.formed[origin], r.excreted[origin]);
+    const travelling = !!source && t < arrival;
+    const arrived = t >= arrival;
+    let held = +arrived,
+      taken = 0;
+    for (const s of r.samples) {
+      if (s.at < arrival || s.at > t) continue;
+      const live = drain && s.at === t;
+      const fraction = live && s.ml > 0 ? Math.min(1, Math.max(0, drain.out / s.ml)) : 1;
+      const removed = held * (s.percent / 100) * fraction;
+      held -= removed;
+      if (s.at === t) taken = removed;
+    }
+    const part = (f) => portion(f * (source?.ml || 0), f * (source?.mg || 0));
+    const mixture = drain ? portion(drain.left, drain.mass) : portion(r.volume[t], r.mass[t]);
+    return {
+      t,
+      origin,
+      arrival,
+      source,
+      age: travelling ? t - origin : null,
+      moving: part(+travelling),
+      retained: part(held),
+      released: part(+arrived - held),
+      collected: part(taken),
+      mixture,
+      pre: portion(r.beforeVolume[t], r.beforeMass[t]),
+    };
+  }
   function forward(input, rest, initial, k, voids) {
     const length = voids.length;
     const series = () => new Float64Array(length);
@@ -260,5 +315,5 @@
         .join('\r\n') + '\r\n'
     );
   }
-  S.Specimen = Object.freeze({ build, location, transport, portion, csv });
+  S.Specimen = Object.freeze({ build, location, inFlight, tagged, transport, portion, csv });
 })(globalThis.HWMStudio);

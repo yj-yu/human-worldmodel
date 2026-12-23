@@ -148,6 +148,7 @@
       <div id="hm-on-results" hidden>
         <div class="on-options" role="group" aria-label="${t('실행할 경로', 'Path to run')}">${[0, 1].map((i) => button('pick-' + i, badge(i), '', 'aria-pressed="false"')).join('')}</div>
         <div id="hm-on-recipe" hidden></div>
+        ${S.HomeTrace.markup(t, button)}
         <div class="on-measures" role="group" aria-label="${t('몸 상태 지표', 'Body metric')}">
           ${Object.entries(names)
             .slice(0, values.before ? 8 : 4)
@@ -167,6 +168,7 @@
         </div>
         <div id="hm-on-events"></div>
         <div id="hm-on-sample" hidden></div>
+        ${button('trace-open', t('소변 1분치 추적', 'Trace one minute of urine'), V.icon('water', 15) + t('소변 1분치 추적', 'Trace one minute of urine') + V.icon('right', 14))}
         <div id="hm-on-caution" hidden></div>
         <div class="on-run">
           ${B.action('task-tour', t('동선 보기', 'Route film'), 'film', 'hm-secondary')}
@@ -182,6 +184,8 @@
         <p>${t('기준은 게임 규칙입니다. 요의나 각성 확률을 추정하지 않습니다. 수면 단계, 밤낮에 따른 소변 생성의 변화, 다시 잠드는 시간은 생략합니다. 검체와 혈당은 모의 수치입니다.', 'The threshold is a game rule. It cannot estimate urge or waking probability. Sleep stages, day–night variation in urine production and sleep latency are omitted. Samples and glucose are simulated.')}</p>
         ${values.before ? `<p>${t('식후 1시간은 다 먹은 뒤부터 셉니다. 최고 혈당은 이 구간 전체의 첫 최고점입니다. 위와 소장은 소화 가능한 탄수화물의 질량입니다. 요당 농도는 배출 직전 방광의 값이며, 비어 있을 때는 표시하지 않습니다. 음식의 당류가 그대로 소변으로 옮겨가는 것은 아닙니다.', 'One hour starts when eating ends. Peak glucose is the first maximum over this interval. Stomach and intestine show available carbohydrate. Urine glucose uses the bladder concentration before any void, with gaps for an empty bladder. Food sugars do not pass unchanged into urine.')}</p>` : ''}
         ${values.before ? `<p>${t('시각 효과 비교에서 A는 오전 9시 30분 1.22배, 밤 9시 30분 0.78배인 하루 주기를 따릅니다. B는 인슐린 작용의 시각 배율만 1로 고정합니다. 두 경로에서 식사와 물은 같습니다. 배율은 현재 선택한 분의 값입니다. 시작을 누르면 선택한 방식으로 이전 식사를 포함한 하루 전체를 다시 계산합니다.', 'In clock mode A peaks at 1.22× at 09:30 and falls to 0.78× at 21:30. B fixes only this multiplier at 1×. Both paths keep the same food and water. The multiplier follows the selected minute. Starting a path applies the setting to the full day, including earlier meals.')}</p><p>${t('시각 가정만으로도 요당 차이가 크게 나타날 수 있습니다. 개인의 시각 효과나 검체를 예측할 수 없습니다.', 'The timing assumption can amplify differences in simulated urine glucose. It cannot predict a person’s timing effect or test result.')}</p>` : ''}
+        <p>${t('1분치 추적은 해당 분의 끝까지 두 콩팥이 만든 소변에 가상의 표시를 붙입니다. 요관의 좌우 표시는 같은 자료입니다. 색은 포도당 농도를 나타냅니다. 0에서 1,000 mg/dL까지 로그 눈금을 쓰며 실제 소변색과 다릅니다. 방광에 도착하면 그 분의 배뇨 전에 섞입니다. 방광 그림의 표시 범위는 40~550 mL입니다. 빈 방광의 농도는 표시하지 않습니다.', 'Mark urine formed by both kidneys in the minute ending at the chosen time. Both ureters show the same combined reading. Colour uses a 0–1,000 mg/dL log scale for glucose. It does not depict the appearance of urine. Arrivals mix before a void in the same minute. Bladder shape covers 40–550 mL. Empty concentrations are blank.')}</p>
+        <p>${t('배설 최고점은 처음 도착 가능한 검체까지 방광에 들어올 수 있는 분 중 포도당 배설량이 가장 큰 분입니다. A와 B를 바꿔도 표시한 분을 유지합니다. 검체가 없으면 종료 시각을 사용합니다. CSV는 각 분의 배출을 마친 값입니다.', 'Peak excretion marks the minute with the largest glucose mass that could arrive by the first reachable sample, or by the end. Switching paths keeps that minute. CSV rows use completed withdrawals.')}</p>
         <p>${S.HomeBedView.notes(t)} ${S.HomeBedView.credit(t)}</p>
         ${values.before ? S.WorldView.research(t, 'daytime') : ''}
         ${S.WorldView.research(t, 'nocturnal')} ${S.WorldView.research(t, 'flow')}
@@ -195,6 +199,7 @@
         ${button('reset', t('처음으로', 'Rewind'), V.icon('reset', 16))}
         ${button('play', t('이 장면부터 미리 재생', 'Play preview from here'), V.icon('play', 16))}
         ${button('speed', t('재생 속도', 'Playback speed'), '1×')}
+        ${button('trace-badge', t('소변 1분치 추적', 'Trace one minute of urine'), V.icon('water', 14) + t('1분 추적', 'Trace'))}
         ${flat ? '' : button('home', t('시점 초기화', 'Reset camera'), V.icon('focus', 16), 'hidden')}
       </div>
       <div class="on-clock hm-glass"><small id="hm-on-caption"></small><strong id="hm-on-now"></strong>
@@ -440,7 +445,20 @@
       },
     };
   }
-  function create({ scope, $, l, base, player, room, redraw, flat, errorText, save, before }) {
+  function create({
+    scope,
+    $,
+    l,
+    base,
+    player,
+    room,
+    redraw,
+    flat,
+    errorText,
+    save,
+    before,
+    inspect = false,
+  }) {
     const { t } = l;
     const el = (k) => $('on-' + k),
       btn = (k) => scope.querySelector('[data-hm="on-' + k + '"]');
@@ -452,12 +470,18 @@
     scope.insertAdjacentHTML('beforeend', hud(t, flat));
     const head = el('hud');
     head.inert = false;
+    const trace = S.HomeTrace.create({ el, btn, form, t, stamp, flat, initial: inspect });
     const slider = el('seek');
     let runs = [],
       active = 0,
       at = null,
-      key = varyingClock() ? 'urine' : before?.some((j) => j.input.kind === 'meal') ? 'glucose' : 'bladder',
-      layer = varyingClock() && !flat ? 4 : 0,
+      key =
+        inspect || varyingClock()
+          ? 'urine'
+          : before?.some((j) => j.input.kind === 'meal')
+            ? 'glucose'
+            : 'bladder',
+      layer = (inspect || varyingClock()) && !flat ? 4 : 0,
       series = null,
       track = null,
       ledger = null,
@@ -469,6 +493,8 @@
           head.dataset.angle = String(orbit?.azimuth ?? 0);
           redraw();
         });
+    let returnLayer = layer,
+      returnKey = key;
     let playing = false,
       rate = 1,
       previous = null;
@@ -625,27 +651,50 @@
       // The animated drain is continuous. Graphs use the completed sample.
       const live = current.scene.shown.drain;
       const shown = live?.left ?? (walking ? H.value(current.scene.shown, 'bladder', at) : volume);
+      // Walking and turning can already share the closing clock minute
+      // of the next sample. The player hasn't reached the seat yet.
+      const waiting = walking && sample.sample;
+      trace.draw(
+        r,
+        at,
+        waiting ? { at, out: 0, glucose: 0, left: sample.before, mass: sample.urinaryMass } : live,
+      );
       const tiles =
-        before && layer === 3
+        trace.open && (layer === 4 || flat)
           ? [
-              [t('위 탄수화물', 'Stomach'), num(sample.stomach), 'g'],
-              [t('소장 탄수화물', 'Intestine'), num(sample.intestine), 'g'],
-              [t('누적 흡수', 'Absorbed'), num(sample.absorbed), 'g'],
+              [t('방광 잔량', 'In bladder'), num(shown), 'mL'],
+              [t('표시한 분', 'Marked'), stamp(r, trace.state.q.origin), ''],
+              [
+                t('혼합 농도', 'Mixture'),
+                trace.state.q.mixture.mgDl == null ? '—' : num(trace.state.q.mixture.mgDl, 2),
+                'mg/dL',
+              ],
               [t('혈당', 'Glucose'), num(glucose), 'mg/dL'],
             ]
-          : before && layer === 4
+          : before && layer === 3
             ? [
-                [live ? t('장면 속 잔량', 'In scene') : t('방광', 'Bladder'), num(shown), 'mL'],
-                [t('포도당 배설', 'Excreted'), num(sample.excreted, 3), 'mg/min'],
-                [t('배출 전 요당', 'Pre-void'), sample.urine === null ? '—' : num(sample.urine, 3), 'mg/dL'],
+                [t('위 탄수화물', 'Stomach'), num(sample.stomach), 'g'],
+                [t('소장 탄수화물', 'Intestine'), num(sample.intestine), 'g'],
+                [t('누적 흡수', 'Absorbed'), num(sample.absorbed), 'g'],
                 [t('혈당', 'Glucose'), num(glucose), 'mg/dL'],
               ]
-            : [
-                [live ? t('장면 속 잔량', 'In scene') : t('방광', 'Bladder'), num(shown), 'mL'],
-                [t('수면 압력', 'Sleep drive'), num(pressure), '%'],
-                [t('심박수', 'Pulse'), num(pulse), 'bpm'],
-                [t('혈당', 'Glucose'), num(glucose), 'mg/dL'],
-              ];
+            : before && layer === 4
+              ? [
+                  [live ? t('장면 속 잔량', 'In scene') : t('방광', 'Bladder'), num(shown), 'mL'],
+                  [t('포도당 배설', 'Excreted'), num(sample.excreted, 3), 'mg/min'],
+                  [
+                    t('배출 전 요당', 'Pre-void'),
+                    sample.urine === null ? '—' : num(sample.urine, 3),
+                    'mg/dL',
+                  ],
+                  [t('혈당', 'Glucose'), num(glucose), 'mg/dL'],
+                ]
+              : [
+                  [live ? t('장면 속 잔량', 'In scene') : t('방광', 'Bladder'), num(shown), 'mL'],
+                  [t('수면 압력', 'Sleep drive'), num(pressure), '%'],
+                  [t('심박수', 'Pulse'), num(pulse), 'bpm'],
+                  [t('혈당', 'Glucose'), num(glucose), 'mg/dL'],
+                ];
       el('values').innerHTML = tiles
         .map(([name, value, unit]) => `<div><small>${name}</small><b>${value}</b> ${unit}</div>`)
         .join('');
@@ -680,7 +729,8 @@
           : meal
             ? Math.floor((meal.at + meal.end) / 2)
             : Math.max(stats.first, jump - 1);
-      const cursor = at === null || restart ? focus : at;
+      const marked = trace.open ? trace.set(r, restart) : null;
+      const cursor = at === null || restart ? (marked ?? focus) : at;
       if (before) {
         el('settings').textContent =
           stamp(r, plan.start) +
@@ -796,6 +846,13 @@
       }
       if (target.id !== 'hm-manual') update();
     }
+    function showLayer(id) {
+      layer = flat ? 0 : id;
+      if (layer !== 4) trace.resetLens();
+      pad?.reset();
+      if (!flat)
+        for (const [i] of layers) btn('layer-' + i).setAttribute('aria-pressed', String(i === layer));
+    }
     function click(k) {
       if (k === 'edit') return expand(form.dataset.settings !== 'true');
       if ((k === 'am' || k === 'pm') && varyingClock() && !el('from').readOnly) {
@@ -806,6 +863,34 @@
         return update();
       }
       if (!track) return;
+      if (k.startsWith('trace-')) {
+        if (playing) play(false);
+        const id = k.slice(6);
+        if (['open', 'badge', 'close'].includes(id)) {
+          const on = id !== 'close';
+          if (on) {
+            returnLayer = layer;
+            returnKey = key;
+            if (before) expand(false);
+          }
+          trace.toggle(on);
+          showLayer(on ? 4 : returnLayer);
+          key = on ? 'urine' : returnKey;
+          plot();
+          seek(on ? trace.set(runs[active], true) : at);
+          const target = on
+            ? btn('trace-origin')
+            : btn('trace-badge').getClientRects().length
+              ? btn('trace-badge')
+              : btn('pick-' + active);
+          target.focus({ preventScroll: true });
+          $('sheet').scrollTop = 0;
+          return;
+        }
+        if (!trace.open) return;
+        if (id === 'lens') showLayer(4);
+        return trace.command(id, at, seek, save, runs);
+      }
       if (k === 'play') {
         if (!playing && current.seconds >= track.seconds) seek(track.start.at, J.sceneAt(track, 0));
         return play(!playing);
@@ -832,10 +917,8 @@
         seek(at);
       }
       if (k.startsWith('layer-')) {
-        layer = Number(k.slice(6));
-        pad?.reset();
-        if (before) seek(at, current, true);
-        for (const [id] of layers) btn('layer-' + id).setAttribute('aria-pressed', String(id === layer));
+        showLayer(Number(k.slice(6)));
+        if (before || trace.open) seek(at, current, true);
         redraw();
       }
     }
@@ -867,6 +950,7 @@
           pad?.orbit ?? {},
         );
         if (s.action?.kind === 'asleep') s.section.extended = false;
+        trace.apply(s.section);
       } else {
         s.actorFrame = box;
         if (pad?.orbit) s.orbit = pad.orbit;

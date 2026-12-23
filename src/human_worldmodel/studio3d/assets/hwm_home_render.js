@@ -1018,6 +1018,7 @@
             scene.section?.air,
             scene.section?.transit,
             scene.section?.volume,
+            scene.section?.trace,
           ].join('|')
         : null;
       const stamp = [
