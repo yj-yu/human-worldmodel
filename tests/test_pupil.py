@@ -96,3 +96,40 @@ def test_paired_units_and_uniform_source():
     assert data["development"]["rows"] == 6434
     assert "future" not in data["coefficients"]
     assert len(data["diagnostics"]["future"]) == 28
+
+
+def test_only_missing_previous_pupils_are_masked_in_sensitivity_analysis():
+    from tools.evidence import pupil_transfer as t
+
+    rows = [image(i) for i in range(20)]
+    rows[0] = image(0, size="NA")
+    rows[3] = image(3, conf=0.59)
+    rows[7] = image(7, phase="Lab")
+    rows[11] = image(11, who="b")
+    both, _ = p.extract(t.require_previous(rows), ["a"], "Field")
+    assert len(both[0]) == 12
+    regular, _ = p.extract(rows, ["a"], "Field")
+    assert len(regular[0]) == 14
+    groups = [regular[0], regular[0][:10].copy()]
+    groups[1][:, 0] = np.arange(10) * 0.12 + 2
+    groups[1][:, 2] = [40, 2, 12, 5, 2, 70, 80, 15, 2, 10]
+    data = {k: v for k, v in enumerate(groups)}
+    coefs = {}
+    for kind in ["static", "history", "photopic"]:
+        cache = t.prepare(data, {}, kind)[0]
+        exact = p.fit(groups, kind)
+        np.testing.assert_allclose(t.coefficients(cache, list(data)), exact, atol=1e-9)
+        coefs[kind] = exact
+    part = t.contribution(groups, coefs)
+    assert part["brighter"]["rows"] == 3
+    assert part["darker"]["rows"] == 4
+    assert sum(s["rows"] for s in part.values()) == 24
+    base = p.describe(groups, coefs)
+    np.testing.assert_allclose(
+        sum(s["delta_mse_contribution"]["mean"] for s in part.values()),
+        base["delta_mse"]["history"]["mean"],
+    )
+    np.testing.assert_allclose(
+        sum(s["delta_mae_contribution"] for s in part.values()),
+        base["history"]["mae"] - base["static"]["mae"],
+    )

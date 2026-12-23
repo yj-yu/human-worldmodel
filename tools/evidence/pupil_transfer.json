@@ -1,0 +1,213 @@
+{
+  "primary_sha256": "bbb426775c4be9cd12dfae67a197079aef5e4fa70e866c563456b376de62cfd2",
+  "development_log_ratio": [
+    -0.40342142,
+    0.03297783
+  ],
+  "Field": {
+    "outside_log_ratio": 0.02697274,
+    "direction": {
+      "darker": {
+        "rows": 279,
+        "people": 28,
+        "delta_mse_contribution": {
+          "n": 28,
+          "mean": -0.0422717,
+          "improved": 22,
+          "interval": [
+            -0.06077451,
+            -0.02370282
+          ]
+        },
+        "delta_mae_contribution": -0.01934307
+      },
+      "brighter": {
+        "rows": 324,
+        "people": 28,
+        "delta_mse_contribution": {
+          "n": 28,
+          "mean": -0.01797537,
+          "improved": 17,
+          "interval": [
+            -0.04629909,
+            0.00940695
+          ]
+        },
+        "delta_mae_contribution": -2.551e-05
+      },
+      "other": {
+        "rows": 2882,
+        "people": 28,
+        "delta_mse_contribution": {
+          "n": 28,
+          "mean": -0.00364573,
+          "improved": 16,
+          "interval": [
+            -0.01264576,
+            0.00555627
+          ]
+        },
+        "delta_mae_contribution": -0.00252642
+      }
+    },
+    "both_images": {
+      "rows": 2633,
+      "delta_mse": {
+        "n": 28,
+        "mean": -0.06171664,
+        "improved": 24,
+        "interval": [
+          -0.10314647,
+          -0.03049395
+        ]
+      }
+    }
+  },
+  "Lab": {
+    "outside_log_ratio": 0.48996656,
+    "direction": {
+      "darker": {
+        "rows": 9,
+        "people": 7,
+        "delta_mse_contribution": {
+          "n": 27,
+          "mean": 0.00080647,
+          "improved": 3,
+          "interval": [
+            -0.00841732,
+            0.00960123
+          ]
+        },
+        "delta_mae_contribution": -0.00038619
+      },
+      "brighter": {
+        "rows": 152,
+        "people": 26,
+        "delta_mse_contribution": {
+          "n": 27,
+          "mean": 0.03412398,
+          "improved": 11,
+          "interval": [
+            -0.00183747,
+            0.0703461
+          ]
+        },
+        "delta_mae_contribution": 0.01603341
+      },
+      "other": {
+        "rows": 1035,
+        "people": 27,
+        "delta_mse_contribution": {
+          "n": 27,
+          "mean": 0.02837862,
+          "improved": 10,
+          "interval": [
+            0.0134121,
+            0.04415789
+          ]
+        },
+        "delta_mae_contribution": 0.0024289
+      }
+    },
+    "both_images": {
+      "rows": 976,
+      "delta_mse": {
+        "n": 25,
+        "mean": 0.0495846,
+        "improved": 9,
+        "interval": [
+          -0.00640607,
+          0.10781396
+        ]
+      }
+    }
+  },
+  "leave_one_out": {
+    "with_medi": {
+      "Field": {
+        "people": 83,
+        "static_mse": 0.86799169,
+        "history": {
+          "mse": 0.79715139,
+          "delta_mse": -0.0708403,
+          "improved": 75,
+          "tied": 0
+        },
+        "darker_only": {
+          "mse": 0.84181808,
+          "delta_mse": -0.02617361,
+          "improved": 58,
+          "tied": 0
+        }
+      },
+      "Lab": {
+        "people": 81,
+        "static_mse": 1.36247864,
+        "history": {
+          "mse": 1.40071621,
+          "delta_mse": 0.03823757,
+          "improved": 28,
+          "tied": 0
+        },
+        "darker_only": {
+          "mse": 1.36848796,
+          "delta_mse": 0.00600933,
+          "improved": 9,
+          "tied": 59
+        }
+      }
+    },
+    "photopic_only": {
+      "Field": {
+        "people": 83,
+        "static_mse": 0.87989707,
+        "history": {
+          "mse": 0.81346382,
+          "delta_mse": -0.06643326,
+          "improved": 74,
+          "tied": 0
+        },
+        "darker_only": {
+          "mse": 0.858795,
+          "delta_mse": -0.02110208,
+          "improved": 57,
+          "tied": 0
+        }
+      },
+      "Lab": {
+        "people": 81,
+        "static_mse": 1.2807618,
+        "history": {
+          "mse": 1.30116477,
+          "delta_mse": 0.02040297,
+          "improved": 29,
+          "tied": 0
+        },
+        "darker_only": {
+          "mse": 1.26427399,
+          "delta_mse": -0.01648781,
+          "improved": 21,
+          "tied": 59
+        }
+      }
+    }
+  },
+  "resplit": {
+    "Field": {
+      "p05_median_p95": [
+        -0.08518419,
+        -0.07154043,
+        -0.05640746
+      ],
+      "negative": 100
+    },
+    "Lab": {
+      "p05_median_p95": [
+        -0.01462082,
+        0.03331384,
+        0.0871707
+      ],
+      "negative": 16
+    }
+  }
+}
