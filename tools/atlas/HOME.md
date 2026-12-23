@@ -528,6 +528,25 @@ The visual clock for an automatic slide runs through an approach, travel and rel
 
 `test_window_motion_hands_over_the_handle_without_stretching_or_popping` checks the two directions, planted soles, segment lengths, handover and successive elbow and wrist positions. It separately samples skin and nail vertices for clearance at the glass, plate, brackets and pull. At full grip the closest sample must be within half a millimetre. These sampled distances do not certify continuous collision clearance between mesh faces. The renderer comparison includes both the close-up arm and its full-body reflection.
 
+### Where the room air goes
+
+The optional spatial replay takes the starting CO₂ and outdoor-origin particle concentration from the ordinary room ledger. Both branches initialize a uniform field. A change in window setting replays the same route from that boundary with the alternative opening held fixed. It leaves body inputs, the original opening history, the model's room-average forecasts and the saved day untouched. For the comparison, the outdoor concentration and metabolic source still change each minute with the plan.
+
+`HomeRoomFlow` partitions the 9.8 × 7.5 × 2.72 m volume into 20 × 16 × 6 finite volumes. The two cross-wall apertures have the same 1.02 m width and 2.19 m height as the doors. Wall thickness and furniture displacement are neglected, so the total is still 199.92 m³. Inside each cell, in SI units,
+
+```text
+flow i→j = max(Fij, 0) Ci + min(Fij, 0) Cj + K Aij / dij (Ci − Cj)
+Vi dCi/dt = sources − sinks − sum of outgoing face flows
+```
+
+The source includes balanced background exchange at 0.5/h in every cell. Extra flow at the sliding window is (ACH − 0.5) × volume / 3600 m³/s. Both lower inlet and upper return carry that amount. The lower jet favours the inward direction with a 2 m decay length. The initial upper preference is one fifth as strong in the reverse direction. A graph Laplacian with conductances Aij/dij projects these preferences onto a divergence-free field with the prescribed inlet and outlet. Conjugate gradients use diagonal preconditioning. A face shared by two cells transfers the same mass with opposite signs. The explicit time step fits the minute exactly and bounds each cell's outgoing weight at 0.94. Donor-cell advection also contributes numerical diffusion.
+
+`HomeAirReplay` assigns the modelled metabolic source to the cell near the actor at each minute's midpoint. A whole walking minute uses the stride that crosses the minute boundary. Approximate source heights are 1.55 m standing or cycling, 1.17 m seated, 0.88 m lying down. The model interpolates oxygen uptake within the minute. The particle balance shares penetration and deposition parameters with `HomeParticles`. CADR is a sink in the cell containing the purifier. There is no indoor particle generation, filter recirculation jet, thermal plume, fan, atmospheric pressure field or change in inhaled dose in the body ledger. Only the outdoor boundary can use the archived Seoul series. All indoor fields are simulated.
+
+The window flow direction, 0.012 m²/s scalar diffusivity, source placement and mixing lengths are hypotheses. A source cell includes the occupant's own emissions. Its concentration cannot be interpreted as an inhaled sample. The [seven-home sensor comparison](../evidence/ROOM_TRANSFER.md) tests predictive transfer across buildings and does not calibrate the grid.
+
+`node tests/home_room_flow.cjs` independently sums the aperture areas and all signed fluxes, checks the uniform outdoor equilibrium, compares a closed room with the analytic single-box limit, and balances CO₂ and particle mass against boundary, surface, filter and metabolic terms. It also tests a mid-route closure, an archived outdoor hour, a nonzero starting time, an interrupted comparison, reversal to identical settings and unchanged body events.
+
 ### Outdoor-origin particles and the air carried by a breath
 
 Use **Home settings → Window · PM₂.₅** or enter `PM2.5`. The same controls are at the sash. Try `Seoul PM2.5 2021-12-07, air purifier 300, open the window and bike at 100W for 30 minutes`. The two comparisons use the same time, breathing series, cleaner and outdoor trace. Only the aperture changes. Reducing CO₂ can increase the amount of particulate matter entering from outdoors.
