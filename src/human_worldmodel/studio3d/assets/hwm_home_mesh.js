@@ -397,7 +397,20 @@
       indices = new Uint32Array(faces * 3);
     let offset = 0,
       n = 0;
-    for (const { points, color: c, m, nx, ny, layer, uv, margin, ribbed, region, faceChart } of patches) {
+    for (const {
+      points,
+      color: c,
+      m,
+      nx,
+      ny,
+      layer,
+      uv,
+      margin,
+      ribbed,
+      region,
+      faceChart,
+      weft,
+    } of patches) {
       const [x, y, w, h, flip] = uv || [0, 0, 1, 1, false];
       for (let j = 0; j <= ny; j++)
         for (let i = 0; i <= nx; i++) {
@@ -418,7 +431,7 @@
             vertices[p + 12] = 1000 * faceChart[q + 1];
           } else if (layer === 4) {
             vertices[p + 11] = 2 * (region || (ribbed ? 1 : 0)) + i / nx;
-            vertices[p + 12] = margin ? margin[0] + (j / ny) * margin[1] : j / ny;
+            vertices[p + 12] = weft ? weft[j] : margin ? margin[0] + (j / ny) * margin[1] : j / ny;
           } else {
             vertices[p + 11] = (x + 0.5 + (w - 1) * (flip ? j / ny : i / nx)) / size;
             vertices[p + 12] = (y + 0.5 + (h - 1) * (flip ? i / nx : j / ny)) / size;

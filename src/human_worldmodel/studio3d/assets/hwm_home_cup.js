@@ -15,7 +15,8 @@
   const sink = Object.freeze({
     // West worktop, HomeRoom.kitchen and its swan-neck tap.
     spout: Object.freeze([-4.54, 1.155, 0.36]),
-    cupY: 1.042,
+    // Clear the worktop with both the little finger and the rolled cuff.
+    cupY: 1.054,
     feet: Object.freeze([-3.946, 0.421]),
     eye: Object.freeze([-4.043, 0.421]),
   });

@@ -365,8 +365,7 @@
       );
       for (const h of [-0.05, -0.034, -0.018])
         arc(0, h, 0, 0.189, 0.141, 0.0018, 0x326964, T.linen, 0, 2 * pi, 24);
-      arc(0, 0.546, 0, 0.089, 0.073, 0.014, trim, T.linen, 0, 2 * pi, 22);
-      arc(0, 0.556, 0, 0.088, 0.073, 0.003, 0x417b70, T.linen, 0, 2 * pi, 22);
+      S.HomeAvatar.collar(m);
     }
     // Convert the shared world point to head coordinates after the
     // pelvis, torso, neck and head have all been posed.
@@ -696,9 +695,6 @@
           const armStart = m.patches.length;
           S.HomeAvatar.sleeve(m, shoulder, elbow, wrist, coarse);
           const sleeve = along(elbow, wrist, 0.81);
-          cuff(elbow, wrist, 0.778, 0.806, 0.055, 0.052, shirt);
-          cuff(elbow, wrist, 0.798, 0.985, 0.052, 0.043, trim);
-          rod(along(elbow, wrist, 0.965), wrist, 0.043, trim, T.linen, 16, 0.036);
           // Offset the skin cap into the palm to avoid a coplanar cuff seam.
           rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
           limb(armStart, side);

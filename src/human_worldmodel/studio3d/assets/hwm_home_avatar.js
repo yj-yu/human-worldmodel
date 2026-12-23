@@ -1284,6 +1284,51 @@
     });
   }
 
+  // Drop the centre front of the neck more than the nape.
+  const scoop = (c) => 5.9 + 13.7 * Math.max(0, c) ** 1.7;
+  // A folded crew neck follows the slope of the upper chest. The
+  // first ring turns down inside the shirt. The last tucks under it.
+  function collar(m) {
+    stamp(m, 'collar', (g) => {
+      // Height, lateral radius, front and back depth, all in mm.
+      const rows = [
+        [551, 53, 47, 56],
+        [560, 54, 49, 58],
+        [563, 56, 51, 59],
+        [564, 59, 54, 61],
+        [563.5, 63, 58, 64],
+        [561, 67, 62, 66],
+        [556, 78, 72, 75],
+        [550, 94, 84, 86],
+        [549.2, 98, 86, 88],
+        [547.9, 102, 89, 90],
+        [545, 104, 90, 91],
+        [540, 103, 86, 88],
+      ];
+      surface(
+        g,
+        48,
+        rows.length - 1,
+        0x265858,
+        S.HomeMesh.Mat.linen,
+        (u, v, i, j) => {
+          const [y, w, front, back] = rows[j];
+          const a = u === 1 ? 0 : u * tau;
+          const c = Math.cos(a),
+            s = Math.sin(a);
+          const crease = 0.53 * Math.cos(6 * a - 0.3 * v) + 0.27 * Math.sin(9 * a + v);
+          return [
+            (w + crease) * s,
+            y + 1.05 * Math.sin(2 * a - 0.1 * v) - scoop(c),
+            (back - front) * 0.5 - c * ((front + back) * 0.5 + crease),
+          ];
+        },
+        1,
+        true,
+      );
+      g.patches.at(-1).region = 2;
+    });
+  }
   // Shirt rings at 42 mm intervals, starting inside the ribbed hem.
   // Each row gives half width, front and back depth in millimetres.
   // The hem, collar and y coordinates stay fixed during a breath.
@@ -1333,22 +1378,33 @@
         const knit =
           bell((y - 146) / 145) * (3.6 * Math.sin(11 * u + 0.008 * y) + 2 * Math.cos(17 * u - 0.005 * y));
         const pit = (5 * Math.cos(0.042 * local - 2 * Math.sin(u * 4)) - 4) * x ** 4 * bell((y - 405) / 93);
-        const drape = (fold * (0.22 + 0.46 * x * x) + knit + pit) * Math.min(1, Math.sin(Math.PI * v) * 5);
+        const shoulder = 18.8 * bell((y - 495) / 50) * x ** 4;
+        const cut = clamp((y - 447) / 89);
+        const bias = y + 96 * Math.abs(x) - 12 * x;
+        const ripple =
+          bell((y - 337) / 78) * x * x * (4.1 * Math.sin(0.114 * bias) + 2.3 * Math.sin(0.152 * bias + 0.46));
+        const drape =
+          (fold * (0.22 + 0.46 * x * x) + knit + pit + ripple) * Math.min(1, Math.sin(Math.PI * v) * 5);
         const k = 3 * (j * columns + i);
-        base[k] = x * (w + drape);
-        base[k + 1] = y;
+        base[k] = x * (w + drape + shoulder);
+        base[k + 1] = y - scoop(-z) * cut * cut * (3 - 2 * cut);
         base[k + 2] = 0.5 * (back - front) + z * (0.5 * (back + front) + drape);
         move[k] = flex * x * 0.385;
         move[k + 2] = flex * (0.64 * z - 0.36);
       }
     }
-    // Integrate x times the outward normal's x component. The flat end
-    // caps contribute zero. Because only horizontal coordinates change,
+    // Integrate x times the outward normal's x component. Fixed end
+    // caps cancel. Because only horizontal coordinates change,
     // enclosed volume is a quadratic in the displacement. Solve it once
     // per tessellation, then invert for arbitrary expansion in mL.
     function ml(h) {
       const x = (i) => base[i] + h * move[i],
+        y = (i) => base[i + 1],
         z = (i) => base[i + 2] + h * move[i + 2];
+      // Project both triangles of each panel onto YZ. The neckline
+      // curves downward so the samples in a row can differ in height.
+      const integral = (a, b, c) =>
+        (x(a) + x(b) + x(c)) * ((y(c) - y(a)) * (z(b) - z(a)) - (y(b) - y(a)) * (z(c) - z(a)));
       let sum = 0;
       for (let j = 0; j < ny; j++)
         for (let i = 0; i < nx; i++) {
@@ -1356,9 +1412,7 @@
             b = a + 3,
             c = a + 3 * columns,
             d = c + 3;
-          sum +=
-            (base[c + 1] - base[a + 1]) *
-            ((x(a) + x(b) + x(c)) * (z(b) - z(a)) + (x(c) + x(b) + x(d)) * (z(d) - z(c)));
+          sum += integral(a, b, c) + integral(c, b, d);
         }
       return sum / 6000;
     }
@@ -1390,9 +1444,10 @@
           const dx = points[r] - points[l],
             dz = points[r + 2] - points[l + 2];
           const dy = points[hi + 1] - points[lo + 1];
-          const a = dy * dz,
+          const drop = points[r + 1] - points[l + 1];
+          const a = dy * dz - drop * (points[hi + 2] - points[lo + 2]),
             b = (points[hi + 2] - points[lo + 2]) * dx - (points[hi] - points[lo]) * dz,
-            c = -dy * dx;
+            c = drop * (points[hi] - points[lo]) - dy * dx;
           const s = 1 / Math.sqrt(a * a + b * b + c * c);
           points[k + 3] = a * s;
           points[k + 4] = b * s;
@@ -1470,12 +1525,12 @@
     const arc = coarse ? 3 : 6;
     // Segment (upper, round, lower), fraction of length, radius, gathering.
     const rows = [
-      [0, -0.299, 1, 0],
-      [0, -0.27, 37, 0],
-      [0, -0.199, 62, 0],
-      [0, -0.12, 77, 0.4],
-      [0, 0, 82, 0.8],
-      [0, 0.13, 80, 1],
+      [0, -0.241, 1, 0],
+      [0, -0.222, 34, 0],
+      [0, -0.178, 53, 0],
+      [0, -0.098, 68, 0.4],
+      [0, 0, 75, 0.8],
+      [0, 0.13, 75, 1],
       [0, 0.28, 76, 1],
       [0, 0.45, 72, 0.84],
       [0, 0.6, 72, 0.9],
@@ -1494,16 +1549,44 @@
       [2, 0.582, 60, 1],
       [2, 0.665, 57, 1],
       [2, 0.711, 59, 0.87],
-      [2, 0.769, 55, 0.32],
-      [2, 0.796, 52, 0],
-      [2, 0.816, 51, 0],
+      [2, 0.758, 57, 0.3],
+      [2, 0.777, 54, 0.1],
+      // The ribbing turns over the wrist in one continuous surface.
+      // The fifth coordinate is the fraction along the folded band.
+      [2, 0.789, 49, 0, 0],
+      [2, 0.796, 49.9, 0, 0.04],
+      [2, 0.806, 50.2, 0, 0.09],
+      [2, 0.815, 49.8, 0, 0.135],
+      [2, 0.875, 46.6, 0, 0.39],
+      [2, 0.938, 43.6, 0, 0.68],
+      [2, 0.962, 43.4, 0, 0.79],
+      [2, 0.978, 42.7, 0, 0.85],
+      [2, 0.988, 41.3, 0, 0.9],
+      [2, 0.994, 38.6, 0, 0.94],
+      [2, 0.997, 35, 0, 0.98],
+      [2, 1, 30.8, 0, 1],
     ].filter(
       ([kind, u]) =>
         !coarse ||
         kind === 1 ||
-        [0, -0.299, -0.199, 0.28, 0.6, 0.762, 0.868, 0.152, 0.36, 0.582, 0.711, 0.816].includes(u),
+        [
+          0, -0.241, -0.178, 0.28, 0.6, 0.762, 0.868, 0.152, 0.36, 0.582, 0.711, 0.777, 0.789, 0.806, 0.938,
+          0.978, 0.994, 1,
+        ].includes(u),
     );
-    return profile(rows, coarse, S.HomeMesh.Mat.sleeve, 0x327272, 0.064, 0.816);
+    const sleeve = profile(rows, coarse, S.HomeMesh.Mat.sleeve, 0x327272, 0.064, 0.789);
+    // Follow arc length on each link. The same material points mark the
+    // elbow and cuff even when the moving canvas skips intermediate rows.
+    sleeve.patch[0].weft = Float32Array.from(rows, ([kind, f, , , band]) =>
+      band != null
+        ? 0.88 + 0.12 * band
+        : kind === 0
+          ? (0.45 * (f + 0.241)) / 1.241
+          : kind === 1
+            ? 0.45 + 0.12 * f
+            : 0.57 + (0.31 * f) / 0.789,
+    );
+    return sleeve;
   }
   // A tapered leg with gathers over the knee and calf. The final
   // three rows disappear into the rolled hem. Dimensions in mm.
@@ -1630,6 +1713,10 @@
       const gather = Math.sin(f * (upper ? 14 : 19) + 0.57) * 0.0022;
       const join = corner ? 1 : upper ? clamp(f) ** 1.3 : clamp(1 - f / hem) ** 1.24;
       const along = upper ? a : b;
+      // At the shoulder cap the wrapped rings shrink to a pole. A
+      // cylindrical reference normal can point into the torso there.
+      const cap = upper && f < 0 && template.patch[0].m === S.HomeMesh.Mat.sleeve ? f / -rows[0][1] : 0;
+      const radialScale = Math.sqrt(Math.max(0, 1 - cap * cap));
       for (let i = 0; i <= nx; i++) {
         const [x, y, tuck, width, fold] = around[i];
         const k = 6 * (j * columns + i);
@@ -1643,7 +1730,8 @@
             slack * along[p] +
             y * radius * n[p] +
             x * ((1 - inside) * radius * radial[p] + inside * crease[p]);
-          points[k + p + 3] = y * n[p] + x * ((1 - inside) * radial[p] + inside * side[p]);
+          points[k + p + 3] =
+            cap * a[p] + radialScale * (y * n[p] + x * ((1 - inside) * radial[p] + inside * side[p]));
         }
       }
     }
@@ -1667,7 +1755,7 @@
           s = u * y - v * x;
         const norm = Math.sqrt(p * p + q * q + s * s);
         const dot = p * points[k + 3] + q * points[k + 4] + s * points[k + 5];
-        if (norm < 1e-8 || Math.abs(dot) < norm * 0.18) {
+        if ((j === 0 && patch[0].m === S.HomeMesh.Mat.sleeve) || norm < 1e-8 || Math.abs(dot) < norm * 0.18) {
           p = points[k + 3];
           q = points[k + 4];
           s = points[k + 5];
@@ -1693,6 +1781,7 @@
     lipTarget: Object.freeze([0, -0.062, -0.10265]),
     neck,
     shirt,
+    collar,
     sleeve,
     trousers,
     pull,

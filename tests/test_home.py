@@ -4617,6 +4617,59 @@ def test_home_articulated_sleeves_keep_arm_lengths_in_both_mesh_qualities():
     """)
 
 
+def test_moving_sleeves_keep_ribbing_at_the_wrist_and_a_smooth_shoulder_cap():
+    run("""
+    for (const m of ['home_mesh','home_avatar']) require('./hwm_'+m);
+    const {HomeMesh:G,HomeAvatar:V}=HWMStudio;
+    const near=(x,y)=>assert(Math.abs(x-y)<1e-5,x+' != '+y);
+    const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+    for(const coarse of [false,true]){
+      const neck=G.create(1,coarse);
+      neck.part(4,()=>V.collar(neck));
+      const c=neck.patches[0];
+      assert.equal(c.region,2);
+      const dy=c.points[6*Math.round(c.nx/2)+1]-c.points[1];
+      assert(dy>.012&&dy<.017);
+      let saved;
+      for(const angle of [-.18,.13,.79,1.9,2.01]){
+        const origin=[.2,.93,.12], axis=G.unit([.18,-1,.02]);
+        const elbow=G.add(origin,G.scale(axis,.28));
+        const forearm=[0,-Math.cos(angle),-Math.sin(angle)];
+        const wrist=G.add(elbow,G.scale(forearm,.261));
+        const m=G.create(1,coarse);
+        m.part(4,()=>V.sleeve(m,origin,elbow,wrist,coarse));
+        assert.equal(m.patches.length,1);
+        const {nx,ny,weft,points:p}=m.patches[0];
+        assert.equal(weft.length,ny+1);
+        const {vertices:v}=G.arrays(m.patches);
+        const chart=[];
+        for(let j=0;j<=ny;j++){
+          const k=j*(nx+1);
+          if(j)assert(weft[j]>weft[j-1]);
+          for(let i=0;i<=nx;i++){
+            const q=6*(k+i);
+            const u=13*(k+i);
+            near(v[u+11],i/nx);
+            near(v[u+12],weft[j]);
+            chart.push(v[u+11],v[u+12]);
+            if(!j)near(dot(axis,p.slice(q+3,q+6)),-1);
+            if(j===ny)near(Math.hypot(...G.sub(p.slice(q,q+3),wrist)),.0308);
+            if(Math.abs(weft[j]-.88)<1e-5){
+              const h=dot(forearm,G.sub(p.slice(q,q+3),elbow));
+              near(h,.789*.261);
+            }
+          }
+          for(let i=0;i<6;i++)near(p[k*6+i],p[(k+nx)*6+i]);
+        }
+        near(weft[0],0); near(weft[ny],1);
+        assert(weft.some(t=>Math.abs(t-.88)<1e-5));
+        if(saved)assert.deepEqual(chart,saved);
+        saved=chart;
+      }
+    }
+    """)
+
+
 def test_home_sun_matches_geometric_reference_rotates_and_wraps_midnight():
     run("""
     for (const key of ['math','home_mesh','home_render'])require('./hwm_'+key);

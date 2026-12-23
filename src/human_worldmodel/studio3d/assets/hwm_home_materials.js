@@ -246,6 +246,120 @@ float beam(vec3 n, float mu) {
 #endif
 }
 `;
+  const cloth = `
+// All fabric coordinates travel with the garment. Distances in this
+// chart are nominal millimetres in the relaxed pose. Filter stitches
+// with the pixel footprint before the room or mirror downsamples them.
+float seamAt(float d,float r,float px){
+ return (1.-smoothstep(max(0.,r-.5*px),r+.5*px,abs(d)))*min(1.,(r*2.)/px);
+}
+float yarnAt(vec2 p,vec2 span){
+ float fade=1.-smoothstep(.55,2.9,max(span.x,span.y));
+ float slub=noiseAt(p*vec2(.79,.5));
+ float twill=cos(3.1415926*p.x+.81*sin(4.2*p.y));
+ float thread=cos(4.2*p.y+sin(3.1415926*p.x));
+ return .948+.104*slub+fade*(.042*twill+.026*thread);
+}
+float ribs(float column,float along,float width){
+ float px=max(.02,fwidth(column));
+ float ridge=cos(6.2831853*column);
+ float course=cos(5.92*along+ridge);
+ float fall=1.-smoothstep(.15,.62,px);
+ return 1.+fall*(.143*ridge-.057*ridge*ridge+.038*course*(1.-smoothstep(.29,1.25,width)));
+}
+vec3 topstitch(vec3 base,float d,float along,float px){
+ float trough=seamAt(d,1.52,px);
+ float roll=seamAt(d+2.1,1.32,px);
+ float sides=seamAt(abs(d)-3.78,.86,px);
+ float fine=1.-smoothstep(.8,3.1,px);
+ float stitch=.68+.32*mix(.52,smoothstep(-.8,.5,sin(along*2.07)),fine);
+ base*=1.-.327*trough+.114*roll-.159*sides;
+ return base+vec3(.073,.117,.101)*sides*stitch;
+}
+float pulseThread(vec2 p,float px){
+#ifdef QUICK
+ // Fold the same polyline into ramps in the moving pass. Only the
+ // larger raster needs a distance test for each embroidered segment.
+ float y=13.*sat((p.x+16.)/7.)-29.*sat((p.x+9.)/11.)+
+         23.*sat((p.x-2.)/9.)-7.*sat((p.x-11.)/5.);
+ float slope=step(-16.,p.x)-step(16.,p.x);
+ return seamAt((p.y-y)*(1.-.46*slope),2.03,px)*(1.-smoothstep(35.,38.,abs(p.x)));
+#else
+ vec2 a=vec2(-37.,0.);
+ vec2 path[6]=vec2[6](vec2(-16.,0.),vec2(-9.,13.),vec2(2.,-16.),vec2(11.,7.),vec2(16.,0.),vec2(36.,0.));
+ float gap=96.;
+ for(int k=0;k<6;k++){
+   vec2 b=path[k],d=b-a;
+   gap=min(gap,length(p-a-d*sat(dot(p-a,d)/dot(d,d))));
+   a=b;
+ }
+ return seamAt(gap,2.03,px);
+#endif
+}
+vec3 jersey(vec2 coord,vec3 base){
+ // The front straddles the UV seam. Mirror the raglan pattern on
+ // each side of the chest, leaving a smaller mark over the heart.
+ vec2 mm=coord*vec2(1184.,588.)-vec2(0.,28.);
+ vec2 size=max(fwidth(mm),vec2(.24));
+ float px=min(21.,max(size.x,size.y));
+ float x=mm.x-(coord.x>.5?1184.:0.);
+ float side=min(abs(x),abs(mm.x-592.));
+ float h=495.-mm.y;
+ float d=(side-119.-.583*h-.00144*h*h)*.797;
+ float cap=smoothstep(-px*.53,px*.53,d);
+ vec3 cloth=mix(base,vec3(.102,.311,.331),cap);
+ float dart=(abs(x)*1.43-mm.y+479.)*.57;
+#ifdef QUICK
+ cloth*=1.-.21*seamAt(d,1.82,px)-.145*(1.-smoothstep(-px,px,dart));
+#else
+ float gather=smoothstep(291.,372.,mm.y);
+ float wear=sin(.059*mm.y-.033*side+.4)*.023*gather;
+ float grain=noiseAt(coord*vec2(256.,141.));
+ cloth*=yarnAt(mm,size)*(.958+.084*grain+wear);
+ // Double row at the armhole and an inset V under the front collar.
+ cloth=topstitch(cloth,d,mm.y-side*.35,px);
+ cloth+=vec3(.088,.134,.077)*seamAt(d-7.4,1.,px);
+ float face=smoothstep(470.,481.,mm.y)*(1.-smoothstep(540.,548.,mm.y));
+ float inset=face*(1.-smoothstep(-px*.5,px*.5,dart));
+ cloth*=mix(1.,.857*ribs(x*.331,mm.y,size.y),inset);
+ cloth=mix(cloth,topstitch(cloth,dart,mm.y,px),face);
+ cloth*=1.-.21*smoothstep(526.,549.,mm.y);
+#endif
+ bool back=abs(mm.x-592.)<296.;
+ vec2 p=back?vec2(mm.x-592.,mm.y-447.):vec2(x+104.,mm.y-393.)*1.24;
+ float badge=0.;
+ if(abs(p.x)<45.&&abs(p.y)<23.)badge=pulseThread(p,back?px:px*1.24);
+ float stitch=1.;
+#ifndef QUICK
+ stitch+=.135*sin(5.*mm.x+2.*mm.y)*(1.-smoothstep(.3,1.1,px));
+#endif
+ return mix(cloth,vec3(.723,.872,.739)*stitch,badge);
+}
+vec3 jerseySleeve(vec2 coord,vec3 base){
+ vec3 cloth=base*vec3(.52,.687,.748);
+ vec3 band=vec3(.081,.249,.25);
+#ifdef QUICK
+ return mix(cloth,band,smoothstep(.876,.884,coord.y));
+#else
+ vec2 mm=vec2(408.,668.)*coord;
+ vec2 size=max(fwidth(mm),vec2(.21));
+ float px=min(14.,max(size.x,size.y));
+ float cuff=(coord.y-.88)/.12;
+ float join=mm.y-587.84;
+ float turn=smoothstep(-.5*px,.5*px,join);
+ float shade=1.-.056*smoothstep(.23,.46,abs(coord.x-.5));
+ float seam=mm.x-204.;
+ float puckering=.013*sin(18.8*coord.x+mm.y*.21);
+ vec3 yarn=mix(cloth,band,turn);
+ yarn*=shade*yarnAt(mm,size)*(.957+.087*noiseAt(coord*vec2(256.,146.))+puckering);
+ yarn*=mix(1.,ribs(78.*coord.x,cuff*53.,size.y*.68),turn);
+ yarn*=1.-.26*seamAt(join,2.35,px)+.073*seamAt(join-3.8,1.35,px);
+ yarn+=vec3(.09,.137,.115)*seamAt((cuff-.74)*53.,.96,px);
+ yarn*=1.-.26*smoothstep(.9,1.,cuff);
+ return topstitch(yarn,seam,mm.y,px);
+#endif
+}
+`;
   const fs = `#version 300 es
 precision highp float;
 precision highp int;
@@ -355,6 +469,7 @@ uniform vec4 uUse;
 uniform float uPantry;
 uniform float uReady;
 ${common}
+${cloth}
 #ifndef QUICK
 // Three rows of HDR incident light. Octahedral maps have folded gutters:
 // the end of a reflection remains filterable at every supported roughness.
@@ -472,7 +587,9 @@ void main(){
  }
 ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  float dist=length(P-uEye),dusk=sat(.96-uLight.y),spec=.03;
- if(dot(n,v)<-.01)n=-n;
+ // Smooth normals on the fully enclosed sleeve can graze the view
+ // along the shoulder. Keep outward normals on that silhouette.
+ if(dot(n,v)<-.01 && m!=29)n=-n;
  vec3 a=abs(n);
  vec2 uv=a.y>.64?P.xz:(a.x>a.z?P.zy:P.xy);
  vec3 l=texture(baked,chart).rgb;
@@ -554,11 +671,39 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
 #endif
  }else if(m==23){
    vec2 gaze=(floor(C.rg*255.+.5)-128.)/16.;
-   vec2 q=(chart-vec2(.497,.559))*vec2(27.84,8.45)-gaze;
+   vec2 q=(chart-vec2(.497,.559))*vec2(27.84,8.45);
+   q.y=q.y*max(.001,4.*chart.x*(1.-chart.x))+(chart.x-.5)*1.23;
+   q-=gaze;
    float d=length(q);
-   albedo=mix(vec3(.174,.108,.075),vec3(.874,.781,.696),smoothstep(3.7,7.1,d));
-   albedo*=.965-.214*smoothstep(.66,1.,chart.y);
- }else if(m==20||m==24){l.r+=.047;}
+   vec3 iris=mix(vec3(.052,.035,.033),vec3(.214,.124,.068),smoothstep(1.7,3.5,d));
+   albedo=mix(iris,vec3(.851,.792,.755),smoothstep(4.4,7.1,d));
+   albedo*=.952-.325*smoothstep(.46,.99,chart.y);
+   q.x*=C.b<.5?-1.:1.;
+   albedo+=.587*(1.-smoothstep(.12,1.85,length(q-vec2(-1.59,1.31))));
+   spec=.011;
+   l.r+=.028;
+ }else if(m==20||m==24){
+   // Carry the largest colour fields through a low-resolution turn.
+   // Only the resting shader resolves individual pores and hairs.
+   l.r+=.0345;
+   if(m==24){
+      vec2 a=vec2(abs(chart.x),chart.y);
+      vec2 socket=(a-vec2(30.,.6))/vec2(24.,14.);
+      vec2 nose=(a-vec2(3.,-39.))/vec2(16.,6.);
+      float beard=1.-smoothstep(-79.,-56.,a.y-.41*a.x);
+      float under=1.-smoothstep(-109.,-76.,a.y);
+      float eye=sat(1.-dot(socket,socket));
+      albedo*=vec3(.992,.954,.975)*(1.-.228*eye-.236*sat(1.-dot(nose,nose)));
+      albedo*=mix(vec3(1.),vec3(.84,.893,.953),beard)*(1.-.21*under);
+   }else if(chart.x>1.5){
+      float region=floor(chart.x*.5);
+      if(region==1.)albedo*=.86;
+      else if(region<=3.)albedo*=vec3(.86,.82,.83);
+      else if(region==6.)albedo*=.657+.328*sin(3.14159*chart.y);
+   }
+ }
+ else if(m==28)albedo=jersey(chart,albedo);
+ else if(m==29)albedo=jerseySleeve(chart,albedo);
 #else
  if(m==1||m==2||m==4){
  vec2 q=m==2?uv.yx:uv;
@@ -582,8 +727,19 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  spec=.132;
  }else if(m==3||m==13||m==28||m==29||m==30){
  float fuzz=.04*(1.-abs(dot(n,v)));
- albedo=albedo*(.794+.253*tex+.138*broad)+fuzz;
- if(m==3 && layer==4 && chart.x>1.5){
+ if(layer==4){
+   // Leave the weave fixed to the moving sleeve and trouser rings.
+   albedo*=.961+.078*noiseAt(chart*vec2(256.,86.));
+ }else albedo*=.794+.253*tex+.138*broad;
+ if(m==3 && layer==4 && chart.x>3.5){
+   // Rib columns curve over the folded collar, including its return.
+   float band=chart.y;
+   float px=max(.27,fwidth(band)*49.);
+   albedo*=ribs((chart.x-4.)*134.,band*48.,px);
+   albedo*=.98-.29*seamAt((band-.748)*49.,1.36,px);
+   albedo*=.7+.3*smoothstep(.11,.4,band);
+   albedo+=vec3(.142,.186,.146)*seamAt((band-.624)*49.,1.18,px);
+ }else if(m==3 && layer==4 && chart.x>1.5){
    // Filter the rib columns in screen space and follow the rolled hem
    // with a pair of rows of stitches. The threads stay on the moving wrist.
    float yarn=(chart.x-2.)*72.;
@@ -614,39 +770,9 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    albedo*=1.-.26*welt*min(1.,6./px);
    albedo+=vec3(.179,.129,.075)*thread*min(1.,1.8/px)*(.65+.35*step(.34,fract(mm.y*.18)));
  }
- if(m==29){
-    float crease=abs(chart.x-.5);
-    float edge=fwidth(crease);
-    // Topstitch at the turn of the underarm.
-    albedo*=1.-.24*(1.-smoothstep(.002,.008+edge,abs(crease-.021)))*min(1.,.01/max(edge,.001));
-    albedo*=.953+.083*noiseAt(chart*vec2(137.,188.));
- }
- if(m==28){
- // Two lines of topstitching on each side of the neckline. The shirt
- // coordinates move with the fabric and the knit is filtered at distance.
- vec2 mm=vec2((chart.x-.5)*1240.,chart.y*588.-28.);
- float seam=abs(556.-abs(mm.x)*.67-mm.y);
- float px=max(.27,fwidth(seam));
- float line=1.-smoothstep(1.2,2.65+px,abs(seam-2.8));
- float yoke=smoothstep(329.,387.,mm.y);
- float yarn=noiseAt(chart*vec2(221.,173.));
- albedo*=.939+.112*yarn;
- albedo*=1.-.22*yoke*line*min(1.,2.4/px);
- albedo+=.078*yoke*line*step(.64,fract(mm.x*.26))*min(1.,1./px);
- // Embroidered pulse motif on the back.
- if(abs(mm.x)<45.&&abs(mm.y-447.)<23.){
-   vec2 p=mm-vec2(0.,447.);
-   vec2 a=vec2(-37.,0.);
-   vec2 stitches[6]=vec2[6](vec2(-16.,0.),vec2(-9.,13.),vec2(2.,-16.),vec2(11.,7.),vec2(16.,0.),vec2(36.,0.));
-   float gap=96.;
-   for(int k=0;k<6;k++){
-      vec2 b=stitches[k],d=b-a;
-      gap=min(gap,length(p-a-d*sat(dot(p-a,d)/dot(d,d))));
-      a=b;
-   }
-   albedo=mix(albedo,vec3(.6,.82,.715),1.-smoothstep(1.3,2.55+min(px,2.),gap));
- }
- }
+ if(m==29)albedo=jerseySleeve(chart,albedo);
+ if(m==28)albedo=jersey(chart,albedo);
+ albedo+=fuzz;
  if(m==13){
  vec2 q=abs(uv+vec2(.012,1.814))/vec2(1.09,1.44);
  float b=max(q.x,q.y);
@@ -956,11 +1082,18 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  if(m==25)lin+=.11*(day+lamp)*(.15+.85*abs(n.x));
  if(m==26||m==27)lin+=vec3(.202,.274,.3)*(day+lamp);
 #endif
-#ifndef QUICK
  // Restore directional contrast in the soft field for the moving
  // figure. Aim at the appropriate aperture and local luminaire.
  // The baked field still determines visibility, colour and strength.
  if(layer==4 && (m==3 || (m>=20&&m<=24)||m==28 || m==29 || m==30)){
+#ifdef QUICK
+   // Keep a broad directional term in motion. The full pass considers
+   // the individual lamp and aperture and resolves the grazing fibres.
+   vec3 key=normalize(vec3(P.x>1.9 ? 3.53 : -1.48,2.31,-3.79)-P);
+   float sky=l.r*uLight.x/(.0001+l.r*uLight.x+1.39*l.b*uLight.z);
+   float light=mix(.65+.53*sat(n.y+.14),.532+.78*sat(dot(n,key)+.19),sky);
+   lin*=light;
+#else
    bool skin=m==20 || m==21 || m==24;
    bool textile=m==3 || m==28 || m==29 || m==30;
    bool east=P.x>1.9;
@@ -1013,8 +1146,8 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
         lin+=reflected*.047;
      }
    }
- }
 #endif
+ }
  if(uUse.w>0.)lin+=vec3(.3,.147,.046)*uUse.w*exp(-3.82*dot(P-uUse.xyz,P-uUse.xyz));
  // Shoulder on sunlit whites, gentle toe in the darkest creases.
  vec3 c=max(vec3(0.),lin)*vec3(1.03,1.,.965);
