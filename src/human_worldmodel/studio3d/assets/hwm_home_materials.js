@@ -3,7 +3,8 @@
  * correct at arbitrary positions and receives view-dependent highlights. */
 (function (root) {
   'use strict';
-  const S = root.HWMStudio;
+  const S = root.HWMStudio,
+    cleaner = S.HomeMap.cleaner;
   // Depth-only pass for the building and the moving figure.
   const depthVS = `#version 300 es
 layout(location=0) in vec3 aPosition;
@@ -90,12 +91,18 @@ vec3 printArt(vec2 uv,float type){
  return c;
 }
 vec3 displayAt(vec3 P){
+  // A 256-pixel front panel and a round cap below the wall displays.
+  if(P.x< -4.2 && P.y<1.){
+    vec2 st=P.y>.72 ? vec2(256.,912.)+vec2(-P.z+(${cleaner.z}),P.x- (${cleaner.x}))* (96./.068):
+        vec2(256.-(P.z-(${cleaner.z}))*(512./${cleaner.width}),672.-(P.y-${cleaner.level})*(256./${cleaner.height}));
+    return texture(uRoom,st/vec2(512.,1024.)).rgb;
+  }
   // See HomeRoom.climatePanel. Leave the gutter between the large
   // digits of the indoor unit and the thermostat on the same wall.
   if(P.x< -4.4){
     vec2 panel=P.y>2.?vec2(.5-(P.z+1.978)/.154,(.5-(P.y-2.313)/.06)*200./512.):
                      vec2(.5-(P.z+.714)/.272,(224.+(.5-(P.y-1.395)/.153)*288.)/512.);
-    return texture(uRoom,panel).rgb;
+    return texture(uRoom,panel*vec2(1.,.5)).rgb;
   }
   vec2 st=P.x>4.?vec2(.5+(P.z+.31)/.676,.5-(P.y-1.127)/.382):
                    vec2(.5+(P.x-.421)/.198,.5-(P.y-1.2769)/.1004);
@@ -105,6 +112,9 @@ vec3 pictureAt(int m,vec3 P){
  vec2 p=m==11?vec2(.5-(P.z+1.817)/1.004,.5-(P.y-1.703)/.912):
  (P.z>2.?vec2(.5-(P.x+.048)/1.122,.5-(P.y-2.078)/.636):vec2(.5+(P.x-3.062)/.589,.5-(P.y-1.661)/.815));
  return printArt(p,float(m==18));
+}
+float intakePixel(vec3 point){
+  return clamp(154.*max(length(dFdx(point)),length(dFdy(point))),.014,.75);
 }
 float flooring(int m,vec3 P,vec2 uv){
  if(m==4){
@@ -169,7 +179,10 @@ ${cutaway}
  // the resolve step sees adjacent pixels belonging to other objects.
  // The ambient volume only supplies light on the moving figure (layer 4).
  vec3 payload=roomLight;
- if(material==12)payload=displayAt(P);
+ // Use neighbours on the intake surface. Resolving dFdx after capture
+ // would span the room behind it around its silhouette and panel edges.
+ if(material==0 && layer==0 && P.x< -4.26 && P.y<.434)payload.x=intakePixel(P);
+ else if(material==12)payload=displayAt(P);
  else if(material==11 || material==18)payload=pictureAt(material,P);
  else if(material==4 || material==5){
    vec3 a=abs(normalize(N));
@@ -800,6 +813,28 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
 #else
  float tex=noiseAt(uv*564.),broad=noiseAt(uv*89.);
 #endif
+ // Staggered intake perforations around the cylindrical filter housing.
+ // Fade to the area average before the sub-pixel grid starts to shimmer.
+ if(m==0&&layer==0&&P.x< -4.26&&P.y>.059&&P.y<.434&&abs(P.z-(${cleaner.z}))<.2){
+   vec2 off=P.xz-vec2(${cleaner.x},${cleaner.z});
+   if(abs(dot(off,off)-${cleaner.r * cleaner.r})<.0007){
+     vec2 grid=vec2(atan(off.y,off.x)*29.284509,(P.y-.072)/.0061);
+#ifdef DEFERRED
+     float pixel=roomLight.x;
+#else
+     float pixel=intakePixel(P);
+#endif
+     grid.x+=.5*mod(floor(grid.y),2.);
+     vec2 f=fract(grid)-.5;
+     float q=length(f*vec2(1.,.91));
+     float edge=1.-smoothstep(.322-pixel*.5,.322+pixel*.5,q);
+     float lip=1.-smoothstep(.378-pixel*.5,.378+pixel*.5,q);
+     float mask=smoothstep(.067,.078,P.y)*(1.-smoothstep(.411,.423,P.y));
+     float holes=mix(.69*edge+.19*lip+.1*lip*f.y,.346,smoothstep(.19,.68,pixel));
+     albedo*=1.-mask*holes;
+     spec*=1.-mask*edge;
+   }
+ }
  if(m==15){
    // Windows use the local columns and storeys of each wall. Their
    // interior reveals shift with the observer. Solid slab faces, trees,

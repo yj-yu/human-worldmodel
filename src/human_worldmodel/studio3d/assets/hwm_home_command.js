@@ -294,6 +294,12 @@
     const pupil = S.HomePupil?.request(s);
     if (pupil) return { pupil };
     if (
+      /^(?:(?:공기\s*)?청정기(?:\s*(?:설정|보기|확대|보여\s*줘))?|(?:(?:show|inspect|view)\s+)?(?:the\s+)?(?:air\s+(?:cleaner|purifier)|purifier))[.!? ]*$/iu.test(
+        s,
+      )
+    )
+      return { menu: 'particles', device: true };
+    if (
       /^(?:(?:실외|실내|서울|바깥|outdoor|indoor)\s*)?(?:초?미세먼지|공기\s*청정기|pm\s*2\.5|particle exposure|air purifier|cadr)(?:\s*(?:설정|보기|보여\s*줘|settings))?[.!? ]*$/iu.test(
         s,
       )

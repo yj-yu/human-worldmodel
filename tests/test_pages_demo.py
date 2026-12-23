@@ -10370,6 +10370,41 @@ def test_home_particle_contrast_checkpoint_and_breathing_mass_offline(staged_pag
     assert download("checkpoint") == baseline
     press("back")
 
+    submit("Air purifier")
+    page.wait_for_selector("#hm-cleaner")
+    assert reading("filter-room") > reading("filter-other")
+    page.fill("#hm-cadr", "513")
+    page.fill("#hm-filter-minute", "0")
+    assert reading("filter-room") == reading("filter-other")
+    assert reading("filter-caught") == 0
+    page.fill("#hm-filter-minute", "12")
+    assert reading("filter-room") < reading("filter-other")
+    assert reading("filter-caught") > 0
+    assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth")
+    press("back")
+    press("time")
+    assert download("checkpoint") == baseline
+    press("back")
+    press("places")
+    press("device")
+    page.click('#hm-cleaner button[data-cadr="600"]')
+    expected = reading("filter-room"), reading("filter-in")
+    page.click('#hm-cleaner button[value="wait"]')
+    page.wait_for_selector('#hm-root[data-cadr="600"][data-minute="30"][data-busy=false]')
+    assert float(page.get_attribute("#hm-root", "data-pm")) == pytest.approx(
+        expected[0], abs=0.0051
+    )
+    assert float(page.get_attribute("#hm-root", "data-inspired")) == pytest.approx(
+        expected[1], abs=0.00051
+    )
+    press("undo")
+    page.wait_for_selector('#hm-root[data-cadr="600"][data-minute="0"]')
+    press("undo")
+    page.wait_for_selector('#hm-root[data-cadr="0"][data-minute="0"]')
+    press("time")
+    assert download("checkpoint") == baseline
+    press("back")
+
     submit("서울 초미세먼지 2021-12-07, 공기청정기 300, 창문 열고 실내 자전거 100W 30분 타기")
     page.wait_for_selector("#hm-sheet [data-hm=run]")
     assert "2021-12-07" in page.inner_text("#hm-room-preview")

@@ -1833,6 +1833,109 @@ def test_home_outdoor_particle_history_follows_real_windows_and_tidal_volume():
     """)
 
 
+def test_purifier_preview_matches_wait_with_the_window_and_history_frozen():
+    run("""
+    const {HomeParticles:B,HomeAir:A}=HWMStudio;
+    const exercise=place(H.vent(H.initial({person,start:23*60+31}),47,4,'2021-12-07',225),
+        'bike',{kind:'ergometer',duration:15,amount:95});
+    const first=H.initial();
+    for(const day of [first,H.vent(first,100,10,500),H.climate(exercise,35,80,.3),
+        H.vent(exercise,0,2.5,0),H.initial({at:1439}),H.wait(H.initial({at:1439}),1)]){
+      const raw=JSON.stringify(day);
+      const study=B.comparison(day),n=Math.min(1440-day.at,30);
+      assert.equal(study.n,n);
+      assert.equal(study.limited,false);
+      for(const cadr of [0,1,150,300,571,600]){
+        const {selected,alternate,altCadr,setting}=study.preview(cadr);
+        assert.deepEqual(setting,{...day,cadr});
+        assert.equal(altCadr,cadr===0?300:0);
+        assert.equal(selected.length,n+1);
+        for(const [series,rate] of [[selected,cadr],[alternate,altCadr]]){
+          const d=n?H.wait({...setting,cadr:rate},n):setting;
+          const co2=A.read(d).ppm;
+          assert.equal(co2,A.read(n?H.wait(day,n):day).ppm);
+          for(let i=0;i<=n;i++){
+            const actual=B.read(d,day.at+i),x=series[i];
+            for(const key of ['indoor','outdoor','filtered','inspired'])
+              assert(Math.abs(actual[key]-x[key])<1e-8,[i,key,x[key],actual[key]]);
+          }
+        }
+        for(let i=1;i<=n;i++){
+          assert(cadr?selected[i].indoor<alternate[i].indoor:selected[i].indoor>alternate[i].indoor);
+          assert(cadr?selected[i].inspired<alternate[i].inspired:selected[i].inspired>alternate[i].inspired);
+        }
+        assert.throws(()=>study.preview(601),/homeCadr/);
+      }
+      assert.equal(JSON.stringify(day),raw);
+    }
+    let full=first;
+    for(let i=0;i<D.maxEvents;i++)full=place(full,'sink',{kind:'water',amount:10});
+    const last=B.comparison(H.climate(full,29));
+    assert(last.limited);
+    assert.equal(last.n,0);
+    assert.equal(last.preview(600).selected.length,1);
+    """)
+
+
+def test_purifier_ray_dial_and_camera_use_metres_at_every_aspect_ratio():
+    run("""
+    for (const k of ['math','home_mesh','home_player','home_render','home_particle_view','home_screen'])
+      require('./hwm_'+k);
+    const {HomeRender:R,HomePlayer:P,HomeParticleView:V,HomeScreen:B}=HWMStudio;
+    const c=M.cleaner,mid=[c.x,c.h,c.z],display=[c.x+c.face,c.level,c.z];
+    assert(!M.free([c.x,c.z]));
+    assert.equal(P.floorPick([c.x,c.z]).id,'purifier');
+    const occluded=R.camera(1440,920,{p:[4,-1.2],yaw:-Math.PI/2,pitch:-.1});
+    assert.notEqual(P.pick(occluded,...occluded.project(display).slice(0,2),false)?.id,'purifier');
+    for(const [w,h] of [[1032,900],[320,270],[350,670],[1680,697]]){
+      for(const shot of ['full','face','top']){
+        const view=R.camera(w,h,V.lens(shot,w,h));
+        const hit=p=>{
+          const [x,y]=view.project(p);
+          assert(x>=0&&x<=w&&y>=0&&y<=h,[shot,w,h,x,y]);
+          return P.cleanerHit(view,x,y,shot);
+        };
+        if(shot!=='top')assert.equal(hit(display),shot==='full'?'face':'power');
+        if(shot!=='face')assert.equal(hit(mid),shot==='full'?'top':'power');
+        if(shot==='full'){
+          assert.equal(P.pick(view,...view.project(display).slice(0,2),false)?.id,'purifier');
+        }
+        if(shot==='top'){
+          for(let v=0;v<=600;v+=5){
+            const a=c.start+c.span*v/600;
+            assert.equal(hit([c.x+.125*Math.sin(a),c.h,c.z-.125*Math.cos(a)]),v);
+          }
+          assert.equal(hit([c.x+.205,c.h,c.z]),null);
+        }
+      }
+    }
+    const labels=[];
+    const g=new Proxy({},{get:(_,k)=>(s)=>{if(k==='fillText')labels.push(s)}});
+    B.wall({getContext:()=>g},{cleaner:{indoor:10.244,cadr:531,ahead:14}});
+    for(const label of ['10.2','531','+14 min'])assert(labels.includes(label));
+    """)
+
+
+def test_saved_home_moves_only_a_pose_overlapping_the_new_purifier():
+    run("""
+    require('./hwm_home_player');require('./hwm_home_archive');
+    const {HomeArchive:L,HomePlayer:P}=HWMStudio;
+    const day=H.wait(H.initial({person}),3);
+    const file=p=>L.dump({day,player:{...P.initial(),p},lights:'auto'});
+    for(const p of [[-4.48,-.84],[-4.15,-.86],[-4.57,-1.19]]){
+      const record=L.load(file(p));
+      assert(record.relocated&&M.free(record.player.p));
+      assert.equal(record.player.p[1],p[1]);
+      assert.deepEqual(record.day.log,day.log);
+      assert(!L.load(L.dump(record)).relocated);
+    }
+    const clean=file([-4.1,-2]);
+    assert.equal(L.dump(L.load(clean)),clean);
+    for(const p of [[-4.7,-.84],[-4.28,-.45],[3.09,-2.12],[5,3.7]])
+      assert.throws(()=>L.load(file(p)),/homeFile/);
+    """)
+
+
 def test_particle_checkpoint_preserves_exposures_and_revalidates_source():
     run("""
     for(const n of ['player','archive'])require('./hwm_home_'+n);

@@ -16,7 +16,7 @@
       $('cadr').valueAsNumber,
     );
   }
-  function plot(selected, other, minimum) {
+  function plot(selected, other, minimum, at = null) {
     const n = selected.length - 1;
     const lo = Math.min(...selected, ...other),
       hi = Math.max(...selected, ...other);
@@ -30,6 +30,14 @@
       <path d="M6 9H290M6 38H290M6 67H290" stroke="#ffffff20" stroke-width="1"/>
       ${line(other, 'var(--hm-warm)', true)}${line(selected, 'var(--hm-accent)')}
       <circle cx="6" cy="${y(selected[0])}" r="3.4" fill="#fff"/>
+      ${
+        at === null
+          ? ''
+          : `<g transform="translate(${6 + (284 * at) / n},0)">
+        <path d="M0 2V74" stroke="#fff" stroke-width="1.4" opacity=".8"/>
+        <circle cy="${y(selected[at])}" r="4" fill="var(--hm-accent)" stroke="#fff" stroke-width="1.5"/>
+      </g>`
+      }
     </svg>`;
   }
   function chart(day, room, t, { ref, selected, other }) {

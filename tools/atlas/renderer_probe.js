@@ -127,7 +127,18 @@ globalThis.checkMotionRenderer = async () => {
     sky: 'clear',
     minute,
   });
+  const cleaner = (shot, cadr, indoor, ahead = 0) => ({
+    ...S.HomeParticleView.lens(shot, 524, 316),
+    cleaner: { cadr, indoor, ahead },
+  });
   const cases = [
+    ['panelOff', cleaner('face', 0, 8.9)],
+    ['panelOn', cleaner('face', 300, 8.9)],
+    ['panelLater', cleaner('face', 300, 4.8, 30)],
+    ['outletOff', cleaner('top', 0, 8.9)],
+    ['outletOn', cleaner('top', 600, 8.9)],
+    ['filter', cleaner('full', 150, 8.9)],
+    ['stillFilter', cleaner('full', 150, 8.9)],
     ['blocks', district(1260)],
     ['lateBlocks', district(1590)],
     ['stillBlocks', district(1260)],
@@ -182,6 +193,7 @@ globalThis.checkMotionRenderer = async () => {
     bright,
     regular,
     evening,
+    closeup,
     saved;
   for (const [name, cfg] of cases) {
     const moving = !name.startsWith('still');
@@ -198,6 +210,17 @@ globalThis.checkMotionRenderer = async () => {
       reference.renderer.info().deferredFrames !== 0
     )
       throw Error('Wrong rendering path at ' + name);
+    if (['panelOn', 'panelLater', 'outletOn'].includes(name)) {
+      // Time, climate and pose are fixed. The visible panel or light ring
+      // must still react to a dial turn and a changed preview result.
+      let altered = 0;
+      for (let i = 0; i < b.length; i += 4) {
+        if (Math.abs(b[i + 1] - closeup[i + 1]) > 40) altered++;
+      }
+      if (altered < 70 || altered > 0.02 * b.length)
+        throw Error('Appliance texture change at ' + name + ' ' + [altered, b.length]);
+    }
+    if (['panelOff', 'panelOn', 'outletOff'].includes(name)) closeup = b;
     if (name === 'blocks' || name === 'stillBlocks') evening = b;
     if (name === 'lateBlocks' || name === 'stillLateBlocks') {
       // Both views are well after sunset. The same individual panes should

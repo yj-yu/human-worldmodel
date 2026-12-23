@@ -376,7 +376,8 @@
     }
     const weather = texture(6, false);
     const panel = document.createElement('canvas');
-    panel.width = panel.height = 512;
+    panel.width = 512;
+    panel.height = 1024;
     let lastClimate;
     function updateWall(scene, spec) {
       if (lastClimate === spec) return;
@@ -831,7 +832,15 @@
         canvas.width = width;
         canvas.height = height;
       }
-      const climate = [scene.temperature, scene.humidity, scene.air, lights].join('/');
+      const climate = [
+        scene.temperature,
+        scene.humidity,
+        scene.air,
+        lights,
+        scene.cleaner?.indoor?.toFixed(1),
+        scene.cleaner?.cadr,
+        scene.cleaner?.ahead,
+      ].join('/');
       const layer = scene.section
         ? [
             scene.section?.mode,

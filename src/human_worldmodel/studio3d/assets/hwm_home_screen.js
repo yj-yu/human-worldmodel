@@ -53,7 +53,7 @@
   }
   // One texture for both wall surfaces. Its contents are independent of the
   // body trace and are refreshed even if a setting changes at the same time.
-  function wall(canvas, { temperature = 22, humidity = 50, air = 1, lights = 'auto' }) {
+  function wall(canvas, { temperature = 22, humidity = 50, air = 1, lights = 'auto', cleaner }) {
     const g = canvas.getContext('2d');
     const rect = (x, y, w, h, c) => {
       g.fillStyle = c;
@@ -92,6 +92,39 @@
     text(air.toFixed(1), 296, 426, 53, tone);
     text('m/s', 481, 426, 26, slate, 500, 'right');
     for (let i = 0; i < 12; i++) rect(298 + i * 15.4, 459, 11, 10, i < air * 3 ? tone : '#30515a');
+    // Lower half of the same atlas. Only display the supplied minute,
+    // never the final value of a future activity or a saved day.
+    const { indoor, cadr = 0, ahead = 0 } = cleaner || {};
+    const digits = Number.isFinite(indoor) ? indoor.toFixed(1) : '—';
+    const active = cadr > 0 ? mint : slate;
+    rect(0, 512, 512, 512, '#0b1920');
+    text('PM₂.₅', 25, 596, 30, snow);
+    text(ahead ? '+' + ahead + ' min' : 'SIM', 485, 596, 28, ahead ? amber : slate, 500, 'right');
+    rect(26, 615, 458, 2, '#385058');
+    text(digits, 26, 714, digits.length > 4 ? 79 : 90, snow, 500);
+    text('µg/m³', 29, 763, 30, slate, 500);
+    text(cadr ? String(cadr) : 'OFF', 486, 711, 66, active, 500, 'right');
+    text('CADR  m³/h', 485, 763, 28, slate, 500, 'right');
+    // Top cover. Each additional arc indicates a larger fraction of the
+    // available clean-air flow, with no air-quality thresholds implied.
+    const cx = 256,
+      cy = 912;
+    dot(cx, cy, 100, '#15262c');
+    for (let i = 0; i < 48; i++) {
+      const angle = S.HomeMap.cleaner.start + (i * S.HomeMap.cleaner.span) / 48;
+      const lit = i < (cadr * 48) / 600;
+      g.beginPath();
+      g.lineWidth = lit ? 9 : 5;
+      g.strokeStyle = lit ? mint : '#3b4e55';
+      g.arc(cx, cy, 87, angle + 0.015, angle + 0.099);
+      g.stroke();
+    }
+    g.lineWidth = 7;
+    g.beginPath();
+    g.strokeStyle = active;
+    g.arc(cx, cy, 33, -Math.PI * 0.344, Math.PI * 1.344);
+    g.stroke();
+    rect(cx - 3.5, cy - 43, 7, 41, active);
   }
   S.HomeScreen = Object.freeze({ draw, wall });
 })(globalThis);

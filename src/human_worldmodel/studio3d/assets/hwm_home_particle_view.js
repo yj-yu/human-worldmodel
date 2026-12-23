@@ -128,6 +128,95 @@
       b.setAttribute('aria-pressed', String(+b.dataset.cadr === room.cadr));
     $('pm-projection').innerHTML = projection(day, room, t, gas);
   }
+  const labelRate = (v, t) => (v ? air(v) : t('끄기', 'Off'));
+  function lens(shot, w, h) {
+    const f = S.HomeMap.cleaner;
+    const [x, y, z, level, front, vertical, horizontal] = {
+      face: [0.618, 0.695, 0.059, f.level, f.face, 0.288, 0.357],
+      top: [0.279, 1.26, 0.119, 0.762, 0, 0.501, 0.523],
+      full: [0.988, 0.872, 0.285, 0.405, 0, 1.012, 0.661],
+    }[shot];
+    const range = Math.hypot(x - front, z);
+    const angle = Math.max(0.87, Math.min(1.46, 1.115 * Math.pow((1.55 * h) / w, 0.45)));
+    const span = Math.max(vertical, (horizontal * h) / w);
+    return {
+      p: [f.x + x, f.z + z],
+      height: y,
+      yaw: Math.atan2(front - x, z),
+      pitch: Math.atan2(level - y, range),
+      zoom: angle / (2 * Math.atan((0.5 * span) / Math.hypot(range, level - y))),
+    };
+  }
+  function device(day, t, comparison, flat) {
+    const { n, limited } = comparison;
+    return `<form id="hm-cleaner">
+     <div class="hm-cleaner-lenses" ${flat ? 'hidden' : ''}>
+     ${[
+       ['full', '전체', 'Full'],
+       ['face', '표시창', 'Display'],
+       ['top', '송풍구', 'Outlet'],
+     ]
+       .map(
+         ([k, a, b]) =>
+           `<button type="button" data-hm="filter-lens" data-lens="${k}" aria-pressed="${k === 'full'}">${t(a, b)}</button>`,
+       )
+       .join('')}</div>
+     <p id="hm-filter-tip" ${flat ? 'hidden' : ''}></p>
+     <div id="hm-vent">
+       <div class="hm-air-row"><label for="hm-cadr">${t('청정 공기 공급률', 'Clean air delivery rate')}</label><output id="hm-pm-cadr" for="hm-cadr"></output></div>
+       <input type="range" id="hm-cadr" min="0" max="600" step="1" value="${day.cadr}">
+       <div class="hm-air-choice">
+        ${[0, 150, 300, 600].map((v) => `<button type="button" data-hm="filter-preset" data-cadr="${v}">${v || t('끄기', 'Off')}</button>`).join('')}
+       </div>
+       <div class="hm-cleaner-chart">
+        <div class="hm-air-row"><label for="hm-filter-minute">${t('휴식 미리 보기', 'Rest preview')}</label><output id="hm-filter-clock" for="hm-filter-minute"></output></div>
+        <div id="hm-filter-plot"></div>
+        <input id="hm-filter-minute" type="range" min="0" max="${n}" step="1" value="${n}" ${!n ? 'disabled hidden' : ''}>
+        <div id="hm-filter-comparison"></div>
+       </div>
+       <button type="submit" class="hm-go">${t('현재 시각에 적용', 'Apply now')}</button>
+       ${n ? `<button class="hm-secondary" type="submit" value="wait">${t('적용하고 ' + n + '분 쉬기', 'Apply and rest for ' + n + ' min')}</button>` : ''}
+       <p>${t('거실 창', 'Window')} ${S.HomeAirView.pct(day.opening, t)} · ${source(day, t)}</p>
+       <p>${
+         limited
+           ? t(
+               '활동 기록에 여유가 없어 현재 상태만 표시합니다.',
+               'At the event limit. Showing the current state only.',
+             )
+           : t(
+               '외기 유래 PM₂.₅만 비교합니다. 청정기는 CO₂를 줄이지 않습니다. 미리 보기 동안 집의 시계는 멈춥니다.',
+               'Only PM₂.₅ from outside is modelled. Filtration leaves CO₂ unchanged. Previewing keeps the home clock paused.',
+             )
+       }</p>
+      </div>
+    </form>`;
+  }
+  function deviceUpdate($, day, t, comparison) {
+    const { n } = comparison,
+      ahead = $('filter-minute').valueAsNumber,
+      cadr = $('cadr').valueAsNumber;
+    const { selected, alternate, altCadr } = comparison.preview(cadr);
+    const primary = selected[ahead],
+      alt = alternate[ahead],
+      first = selected[0];
+    const title = S.WorldView.clock(day.start + day.at + ahead) + ' · +' + ahead + t('분', ' min');
+    const levels = (arr) => arr.map((row) => row.indoor);
+    $('filter-clock').textContent = title;
+    $('filter-minute').setAttribute('aria-valuetext', title);
+    $('pm-cadr').textContent = air(cadr);
+    $('cadr').setAttribute('aria-valuetext', air(cadr));
+    for (const b of $('cleaner').querySelectorAll('[data-cadr]'))
+      b.setAttribute('aria-pressed', String(+b.dataset.cadr === cadr));
+    $('filter-plot').innerHTML = n ? S.HomeAirView.plot(levels(selected), levels(alternate), 1, ahead) : '';
+    $('filter-comparison').innerHTML = `<table class="hm-pm-summary">
+      <thead><tr><th scope="col">${t('비교', 'Compare')}</th><th scope="col">${labelRate(cadr, t)}</th><th scope="col">${labelRate(altCadr, t)}</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">PM₂.₅<small>µg/m³</small></th><td id="hm-filter-room">${primary.indoor.toFixed(2)}</td><td id="hm-filter-other">${alt.indoor.toFixed(2)}</td></tr>
+      <tr><th scope="row">${t('들숨', 'Inhaled')}<small>µg</small></th><td id="hm-filter-in">${(primary.inspired - first.inspired).toFixed(3)}</td><td>${(alt.inspired - first.inspired).toFixed(3)}</td></tr>
+      <tr><th scope="row">${t('필터 포집', 'Filtered')}<small>µg</small></th><td id="hm-filter-caught">${(primary.filtered - first.filtered).toFixed(1)}</td><td>${(alt.filtered - first.filtered).toFixed(1)}</td></tr>
+      </tbody></table>`;
+    return { cadr, ahead, indoor: primary.indoor };
+  }
   function stats(day, t) {
     const row = B.read(day);
     const visits = day.log
@@ -176,5 +265,16 @@
     return `<div class="hm-pm-impact"><span>${t('활동 중 들이마실 실외 유래 PM₂.₅', 'Outdoor PM₂.₅ breathed during activity')}</span>
      <b>${mass(end.inspired - start.inspired)}</b></div>`;
   }
-  S.HomeParticleView = Object.freeze({ controls, update, stats, effect, level, air, source });
+  S.HomeParticleView = Object.freeze({
+    controls,
+    update,
+    stats,
+    effect,
+    level,
+    air,
+    source,
+    device,
+    deviceUpdate,
+    lens,
+  });
 })(globalThis);

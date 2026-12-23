@@ -22,7 +22,28 @@
     [1.84, 2.99, 1.96, 3.75],
     [1.96, 0.71, 5, 0.83],
   ];
+  // Freestanding cleaner below the existing wall dial. Its terminal faces
+  // east. Use the same dimensions for walking, pointer rays and the lens.
+  const cleaner = Object.freeze({
+    x: -4.494,
+    z: -0.86,
+    r: 0.197,
+    h: 0.775,
+    face: 0.209,
+    level: 0.602,
+    width: 0.198,
+    height: 0.099,
+    start: (Math.PI * 11) / 18,
+    span: (Math.PI * 16) / 9,
+  });
+  const cleanerBox = [
+    cleaner.x - cleaner.r,
+    cleaner.z - cleaner.r,
+    cleaner.x + cleaner.face,
+    cleaner.z + cleaner.r,
+  ];
   const furniture = {
+    purifier: cleanerBox,
     sofa: [0.89, -3, 1.79, -0.64],
     island: [-0.42, -2.28, 0.28, -1.2],
     table: [-3.09, -2.18, -1.93, -0.48],
@@ -103,14 +124,33 @@
   const blocks = [...walls, ...Object.values(furniture)];
   const dist = ([x, z], [u, v]) => Math.hypot(x - u, z - v);
   const clamp = (v, l, h) => Math.max(l, Math.min(h, v));
-  function free([x, z], r = radius) {
+  function free(p, r = radius) {
+    return fits(p, r, blocks);
+  }
+  // A canonical day can predate the appliance. Preserve every formerly
+  // valid pose except a direct overlap, in which case step just east of it.
+  // Never rescue a pose inside an old obstacle or outside the apartment.
+  function fromArchive(p) {
+    if (free(p)) return p;
+    if (
+      !fits(
+        p,
+        radius,
+        blocks.filter((b) => b !== cleanerBox),
+      )
+    )
+      return null;
+    const moved = [cleanerBox[2] + radius + 0.002, p[1]];
+    return free(moved) ? moved : null;
+  }
+  function fits([x, z], r, obstacles) {
     const [x0, z0, x1, z1] = extent;
     return (
       x >= x0 + r &&
       x <= x1 - r &&
       z >= z0 + r &&
       z <= z1 - r &&
-      !blocks.some(([a, b, c, d]) => (x - clamp(x, a, c)) ** 2 + (z - clamp(z, b, d)) ** 2 < r * r)
+      !obstacles.some(([a, b, c, d]) => (x - clamp(x, a, c)) ** 2 + (z - clamp(z, b, d)) ** 2 < r * r)
     );
   }
   // Segment versus expanded rectangles. Conservative at furniture corners.
@@ -269,12 +309,14 @@
     walls,
     furniture,
     cooling,
+    cleaner,
     skies: Object.freeze(['clear', 'cloudy', 'rain', 'snow']),
     stations,
     hob,
     radius,
     dist,
     free,
+    fromArchive,
     move,
     route,
     room,

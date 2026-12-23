@@ -93,8 +93,12 @@
         ) && ['auto', 'on', 'off'].includes(data.lights),
       );
       const { p, yaw, pitch, heading, phase, follow, plan } = data.player;
-      check(Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) && S.HomeMap.free(p));
-      check([yaw, pitch, heading, phase].every(Number.isFinite) && Math.abs(yaw) < 1e8 && Math.abs(heading) < 1e8);
+      check(Array.isArray(p) && p.length === 2 && p.every(Number.isFinite));
+      const position = S.HomeMap.fromArchive(p);
+      check(position);
+      check(
+        [yaw, pitch, heading, phase].every(Number.isFinite) && Math.abs(yaw) < 1e8 && Math.abs(heading) < 1e8,
+      );
       check(pitch >= -1.2 && pitch <= 0.97 && phase >= 0 && phase < Math.PI * 2);
       check(typeof plan === 'boolean' && typeof follow === 'boolean');
       check(Array.isArray(data.entry.events) && data.entry.events.every((e) => typeof e.kind === 'string'));
@@ -110,6 +114,10 @@
       // Re-encoding also rejects duplicate keys, arbitrary extra fields,
       // inconsistent positions and unrecognised profile or recipe fields.
       check(raw.trim() === dump(result).trim());
+      if (position !== p) {
+        result.relocated = true;
+        result.player.p = position;
+      }
       return result;
     } catch {
       throw new RangeError('homeFile');

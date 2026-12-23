@@ -445,6 +445,7 @@
       </div>
       <div id="hm-distance">${t('지도에서 선택 · 걸어갈 거리', 'Choose a stop · Walking distance')}</div>
       <div class="hm-locations">${list.join('')}</div>
+      ${action('device', t('공기청정기', 'Air purifier'), 'wind', 'hm-secondary')}
     </div>`;
   }
   function steps(list, d, l) {
@@ -537,6 +538,14 @@
     const rows = [
       [t('현재 시각', 'Time'), l.at(d.start, d.at)],
       [t('위치', 'Room'), placeName(player.p, t)],
+      ...(state.relocated
+        ? [
+            [
+              t('위치 조정', 'Adjusted position'),
+              t('청정기 자리에서 바로 앞으로 이동', 'Moved clear of the new purifier'),
+            ],
+          ]
+        : []),
       [t('실내 온도', 'Temperature'), d.temperature + ' °C'],
       [t('습도와 바람', 'Humidity and air'), climateText(d)],
       [

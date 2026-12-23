@@ -29,6 +29,7 @@ def test_home_renderer_matches_forward_and_restores_still():
                 "sway_profiles",
                 "home_sway",
                 "home_section",
+                "home_particle_view",
             ):
                 page.add_script_tag(path=ASSETS / f"hwm_{name}.js")
             page.add_script_tag(path=HERE / "renderer_probe.js")
@@ -45,9 +46,11 @@ def test_home_renderer_matches_forward_and_restores_still():
     assert {"faster", "stillFaster"} <= results.keys()
     assert {"brightEye", "dimEye", "stillBrightEye", "stillDimEye"} <= results.keys()
     assert {"blocks", "lateBlocks", "stillBlocks", "stillLateBlocks"} <= results.keys()
-    assert len(results) >= 37
+    assert {"panelOn", "panelLater", "outletOn", "filter"} <= results.keys()
+    assert len(results) >= 44
     for name in (
         "still",
+        "stillFilter",
         "stillBlocks",
         "stillLateBlocks",
         "stillMeal",

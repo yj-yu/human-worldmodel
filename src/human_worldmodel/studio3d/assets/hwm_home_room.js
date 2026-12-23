@@ -1249,6 +1249,172 @@
       B(2.864, 1.219, 0.987, 0.747, 0.027, 0.029, steel, T.metal);
       B(2.871, 0.923, 1.005, 0.468, 0.631, 0.058, 0x738a7c, T.linen, 0.025);
     }
+    function purifier() {
+      const { x, z, r, level, face, width, height } = M.cleaner;
+      const bone = 0xf5f2e9,
+        cool = 0xb7b7af,
+        ink = 0x16242a;
+      part(
+        0,
+        () =>
+          group(x, 0, z, pi / 2, () => {
+            const shell = (profile, c, m = T.paint, n = 56) => L(0, 0, 0, profile, c, m, n);
+            // Rubber foot, brushed skirt with an undercut and removable sleeve.
+            shell(
+              [
+                [0.001, 0.002],
+                [0.154, 0.002],
+                [0.159, 0.007],
+                [0.159, 0.03],
+                [0.172, 0.034],
+              ],
+              0x414747,
+            );
+            shell(
+              [
+                [0.156, 0.016],
+                [0.177, 0.016],
+                [0.187, 0.021],
+                [0.193, 0.034],
+                [0.193, 0.046],
+                [0.19, 0.048],
+                [0.17, 0.048],
+              ],
+              cool,
+              T.metal,
+            );
+            shell(
+              [
+                [0.19, 0.046],
+                [0.19, 0.052],
+              ],
+              ink,
+            );
+            shell(
+              [
+                [0.183, 0.048],
+                [0.192, 0.049],
+                [r, 0.055],
+                [r, 0.436],
+                [0.195, 0.443],
+                [0.183, 0.445],
+              ],
+              bone,
+            );
+            shell(
+              [
+                [0.188, 0.441],
+                [0.188, 0.452],
+              ],
+              ink,
+              T.metal,
+            );
+            // A slightly tapered case, turned lip and recessed black plenum.
+            shell(
+              [
+                [0.184, 0.446],
+                [0.194, 0.447],
+                [r, 0.451],
+                [r, 0.491],
+                [0.191, 0.722],
+                [0.19, 0.748],
+                [0.188, 0.757],
+                [0.184, 0.761],
+                [0.179, 0.763],
+                [0.175, 0.762],
+                [0.173, 0.757],
+                [0.173, 0.734],
+              ],
+              bone,
+            );
+            shell(
+              [
+                [0.173, 0.753],
+                [0.171, 0.738],
+                [0.168, 0.715],
+                [0.14, 0.702],
+                [0.078, 0.702],
+                [0.065, 0.754],
+              ],
+              ink,
+              T.metal,
+            );
+            shell(
+              [
+                [0.184, 0.757],
+                [0.182, 0.763],
+                [0.18, 0.764],
+                [0.177, 0.762],
+              ],
+              0xd6dccd,
+              T.metal,
+            );
+            // Each radial louvre curves toward the outlet. Its rounded upper
+            // edge catches a thread of light above the dark intake cavity.
+            for (let i = 0; i < 56; i++) {
+              const a = (i * 2 * pi) / 56;
+              patch(5, 4, 0.101, 0.024, 0xced0c9, T.paint, (u, v, j, k) => {
+                const offset = [-0.00185, -0.00185, 0, 0.00185, 0.00185][k];
+                const height = [-0.012, -0.002, 0, -0.002, -0.012][k];
+                const angle = a + 0.31 * u - 0.11 * u * u;
+                const radial = 0.067 + 0.108 * u;
+                const c = Math.cos(angle),
+                  s = Math.sin(angle);
+                const slope = ((0.31 - 0.22 * u) * radial) / 0.108;
+                const up = [0, 0.58, 1, 0.58, 0][k],
+                  sign = (Math.sign(k - 2) * Math.sqrt(1 - up * up)) / Math.hypot(1, slope);
+                return [
+                  [radial * c - offset * s, 0.765 - 0.009 * u + height, radial * s + offset * c],
+                  [-sign * (s + c * slope), up, sign * (c - s * slope)],
+                ];
+              });
+            }
+            shell(
+              [
+                [0.066, 0.732],
+                [0.07, 0.755],
+                [0.071, 0.769],
+                [0.068, 0.774],
+                [0.06, 0.775],
+              ],
+              cool,
+              T.metal,
+              40,
+            );
+            // Light ring and power mark share a texture with the front display.
+            shell(
+              [
+                [0.068, 0.772],
+                [0.066, 0.775],
+                [0.001, 0.775],
+              ],
+              ink,
+              T.display,
+              48,
+            );
+            B(0, level, 0.18, 0.224, 0.126, 0.049, 0xc1c5be, T.metal, 0.019, 3);
+            B(0, level, face - 0.0065, 0.218, 0.119, 0.012, ink, T.metal, 0.005, 3);
+            patch(1, 1, width, height, ink, T.display, (u, v) => [
+              [(u - 0.5) * width, level + (v - 0.5) * height, face],
+              [0, 0, 1],
+            ]);
+            for (let i = -2; i <= 2; i++)
+              B(
+                i * 0.008,
+                0.503,
+                0.196,
+                0.004,
+                0.009 + (0.5 + 0.5 * Math.cos(i * 1.3)) * 0.014,
+                0.003,
+                0xb0b4ac,
+                T.metal,
+                0.001,
+                1,
+              );
+          }),
+        0.89,
+      );
+    }
     function climatePanel() {
       // The local positive Z points into the room. Keep wall controls out of
       // the top-down cutaway but include their real surface in the light bake.
@@ -1352,6 +1518,7 @@
     bath();
     cycle();
     climatePanel();
+    purifier();
     if (outside) balcony();
     return mesh.patches;
   }

@@ -110,6 +110,10 @@
       sky = cached?.sky || 'clear',
       sun = cached?.sun ?? S.HomeSun.standard,
       sunDraft = null,
+      deviceStudy = null,
+      deviceFrame = null,
+      deviceShot = 'full',
+      deviceCurrent = 300,
       scene = null,
       open = '',
       selected = '',
@@ -131,6 +135,7 @@
       ({
         places: t('어디로 갈까요?', 'Where to?'),
         time: t('집 설정', 'Home settings'),
+        device: t('공기청정기', 'Air purifier'),
         help: t('집에서 생활하기', 'Life at home'),
         journal: t('몸 상태와 활동 기록', 'Body and activity'),
         body: t('전신에서 이어 보기', 'Continue in body view'),
@@ -456,7 +461,8 @@
       incoming = null;
       content.replaceChildren();
       $('error').hidden = true;
-      if (open === 'time' || open === 'window' || roomDraft) {
+      if (open === 'time' || open === 'window' || open === 'device' || roomDraft) {
+        deviceStudy = deviceFrame = null;
         roomDraft = sunDraft = null;
         scene.redraw();
       }
@@ -473,6 +479,10 @@
       incoming = null;
       if (page === 'fridge' && open !== 'fridge') sound.play('latch', 0.237);
       sunDraft = null;
+      if (open === 'device') {
+        deviceStudy = deviceFrame = null;
+        scene.redraw();
+      }
       open = page;
       cabinet(page === 'fridge');
       flow.suspend();
@@ -1132,8 +1142,44 @@
         highlight(sheet.contains(document.activeElement) ? document.activeElement : null),
       );
     }
+    function focusDevice(shot) {
+      deviceShot = shot;
+      for (const button of $('cleaner').querySelectorAll('[data-lens]'))
+        button.setAttribute('aria-pressed', String(button.dataset.lens === shot));
+      $('filter-tip').textContent = {
+        full: t('본체의 표시창이나 윗면을 눌러 확대합니다.', 'Tap the display or the top for a closer view.'),
+        face: t('표시창을 눌러 전원을 켜거나 끕니다.', 'Tap the display to switch power on or off.'),
+        top: t(
+          '가운데를 눌러 켜고, 테두리를 따라 돌려 보세요.',
+          'Tap the centre for power. Drag along the rim to adjust flow.',
+        ),
+      }[shot];
+      scene.redraw();
+    }
+    function operate(value) {
+      if (open !== 'device') return;
+      if (value === 'face' || value === 'top') return focusDevice(value);
+      const input = $('cadr');
+      if (value === 'power') value = input.valueAsNumber ? 0 : deviceCurrent;
+      if (typeof value !== 'number' || input.valueAsNumber === value) return;
+      input.value = value;
+      deviceAdjust();
+    }
+    function deviceAdjust() {
+      deviceFrame = S.HomeParticleView.deviceUpdate($, day, t, deviceStudy);
+      if (deviceFrame.cadr > 0) deviceCurrent = deviceFrame.cadr;
+      scene.redraw();
+    }
     function menu(id) {
       if (busyNow()) return;
+      if (id === 'device') {
+        const preview = S.HomeParticles.comparison(day);
+        show(id, S.HomeParticleView.device(day, t, preview, scene.flat));
+        deviceStudy = preview;
+        deviceCurrent = day.cadr || 300;
+        focusDevice('full');
+        return deviceAdjust();
+      }
       if (id === 'help') return show(id, B.help(l, scene.flat));
       if (id === 'journal') {
         const summary = hasLog()
@@ -1548,6 +1594,7 @@
         }
         if (result.menu) {
           $('input').value = '';
+          if (result.device) return menu('device');
           menu('time');
           if (result.menu === 'particles') {
             $('window-panel').open = true;
@@ -1666,6 +1713,7 @@
           return S.HomeForecastView.change(e.target, proposedGame?.decision, latest, l);
         if (e.target.id.startsWith('hm-task-')) return previewTasks();
         if (e.target.id.startsWith('hm-goal-')) return previewGame();
+        if (open === 'device' && e.target.closest('#hm-cleaner')) return deviceAdjust();
         if (e.target.closest('#hm-vent')) {
           if (open === 'time') showHeat();
           else airPanel.update($, day, t);
@@ -1688,6 +1736,16 @@
           if (e.target.id === 'hm-living') return startGame();
           if (e.target.id === 'hm-dock') read($('input').value);
           if (e.target.id === 'hm-use') execute(selected, inputValue(), $('manual').checked);
+          if (e.target.id === 'hm-cleaner') {
+            const next = H.vent(day, day.opening, day.maxAch, day.ambient, $('cadr').valueAsNumber);
+            const duration = e.submitter?.value === 'wait' ? deviceStudy.n : 0;
+            applyRoom({ day: next, lights, sky });
+            close();
+            refresh();
+            if (duration) execute('wait', { kind: 'rest', duration });
+            else report(t('공기청정기', 'Air purifier') + ' · ' + S.HomeParticleView.air(next.cadr));
+            return;
+          }
           if (e.target.id === 'hm-window-form') {
             const next = airPanel.read($, day);
             if (e.submitter?.value === 'wait') H.wait(next, 30);
@@ -1765,6 +1823,8 @@
             $('opening').dispatchEvent(new Event('input', { bubbles: true }));
             return;
           }
+          if (k === 'device') return menu('device');
+          if (k === 'filter-lens') return focusDevice(b.dataset.lens);
           if (k === 'filter-preset') {
             $('cadr').value = b.dataset.cadr;
             $('cadr').dispatchEvent(new Event('input', { bubbles: true }));
@@ -1920,6 +1980,8 @@
           const shown = roomDraft?.day ?? displayed;
           return {
             minute: shown.start + shown.at,
+            cleaner: deviceFrame ?? S.HomeParticles.read(shown),
+            device: deviceFrame ? deviceShot : '',
             sun: sunDraft?.sun ?? sun,
             sunMinute: sunDraft?.sunMinute,
             outlook: sunDraft?.outlook,
@@ -1964,6 +2026,8 @@
                 airPanel.ppm(S.HomeAir.read(day).ppm),
             );
         },
+        purifier: () => menu('device'),
+        operate,
         climate: () => {
           menu('time');
           if ($('air-panel')) $('air-panel').open = true;

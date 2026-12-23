@@ -183,11 +183,15 @@
         clearHint();
         if (pull) canvas.dataset.pull = 'true';
         const climate = id === 'climate';
+        const purifier = id === 'purifier';
         const stance = id === 'stance';
         let detail = '';
         if (stance) detail = 'Q';
         else if (pull) detail = t('좌우로 밀기', 'Drag sideways');
-        else if (climate) {
+        else if (purifier) {
+          const { indoor, cadr } = callbacks.state().cleaner;
+          detail = S.HomeParticleView.level(indoor) + ' · ' + S.HomeParticleView.air(cadr);
+        } else if (climate) {
           const env = callbacks.state();
           detail = env.temperature + '°C · ' + V.climateText(env);
         } else {
@@ -203,11 +207,13 @@
         canvas.dataset.over = id;
         const title = stance
           ? t('서 있는 자세', 'Quiet standing')
-          : climate
-            ? t('실내 환경', 'Room settings')
-            : V.place(id, t);
+          : purifier
+            ? t('공기청정기', 'Air purifier')
+            : climate
+              ? t('실내 환경', 'Room settings')
+              : V.place(id, t);
         hint.innerHTML =
-          S.WorldView.icon(stance ? 'profile' : climate ? 'sliders' : V.iconAt[id], 16) +
+          S.WorldView.icon(stance ? 'profile' : purifier ? 'wind' : climate ? 'sliders' : V.iconAt[id], 16) +
           '<b>' +
           title +
           '</b><span>' +
@@ -466,6 +472,8 @@
       keys.clear();
       stick = null;
       drag = null;
+      dial = null;
+      delete canvas.dataset.knob;
       delete canvas.dataset.sliding;
       touch.clear();
       pad.firstElementChild.style.transform = '';
@@ -927,13 +935,16 @@
           const rig = renderer.inspectPose(scene, movingView);
           section.joints(scene.section, rig);
         }
-        const lens = scene.outlook && S.HomeSunView.lens(scene.outlook);
+        const lens = scene.device
+          ? S.HomeParticleView.lens(scene.device, w, h)
+          : scene.outlook && S.HomeSunView.lens(scene.outlook);
         if (lens) {
           scene.plan = false;
           scene.highlight = null;
           view = R.camera(w, h, lens);
         } else view = R.camera(w, h, scene, renderer.rig, reduced ? Infinity : dt);
-        scope.dataset.outlook = lens ? scene.outlook : '';
+        scope.dataset.outlook = lens ? scene.outlook || '' : '';
+        scope.dataset.device = scene.device;
         const wet = scene.sky === 'rain' || scene.sky === 'snow';
         clearTimeout(rainTimer);
         cancelAnimationFrame(rainFrame);
@@ -1443,6 +1454,39 @@
       zoom = clamp(zoom * factor, 1, plan ? 2.4 : 1.68);
       interactive();
     }
+    let dial = null;
+    function cleanerPress(e) {
+      if (!view || e.button !== 0 || dial || flat || !scope.dataset.device) return;
+      const [x, y] = point(e),
+        shot = scope.dataset.device;
+      const command = P.cleanerHit(view, x, y, shot);
+      if (command === null) return;
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      dial = { id: e.pointerId, x, y, shot, command, initial: $('cadr').valueAsNumber };
+      if (typeof command === 'number') callbacks.operate(command);
+    }
+    function followDial(e) {
+      if (!view || !scope.dataset.device) return;
+      const [x, y] = point(e),
+        hit = P.cleanerHit(view, x, y, scope.dataset.device);
+      const rotate = typeof hit === 'number';
+      if (!dial) {
+        if (e.pointerType === 'mouse') canvas.dataset.knob = rotate ? 'grab' : hit ? 'pointer' : '';
+      } else if (e.pointerId === dial.id && typeof dial.command === 'number' && rotate)
+        callbacks.operate(hit);
+    }
+    function endDial(e) {
+      const own = dial;
+      dial = null;
+      const [x, y] = point(e);
+      if (!$('cleaner') || scope.dataset.device !== own.shot) return;
+      if (e.type !== 'pointerup') {
+        if (typeof own.command === 'number') callbacks.operate(own.initial);
+      } else if (typeof own.command !== 'number' && Math.hypot(x - own.x, y - own.y) < 8) {
+        callbacks.operate(own.command);
+      }
+    }
     function inputs() {
       on(
         canvas,
@@ -1459,6 +1503,7 @@
       on(canvas, 'pointerdown', (e) => {
         clearHint();
         if (blocked()) {
+          if ($('cleaner')) return cleanerPress(e);
           if (scope.dataset.pantry !== 'true') callbacks.dismiss();
           return;
         }
@@ -1483,6 +1528,7 @@
         }
       });
       on(canvas, 'pointermove', (e) => {
+        if ($('cleaner')) return followDial(e);
         if (!touch.has(e.pointerId)) {
           if (
             !anchored() &&
@@ -1540,6 +1586,7 @@
         redraw();
       }
       function end(e) {
+        if (dial?.id === e.pointerId) return endDial(e);
         touch.delete(e.pointerId);
         if (!drag || drag.id !== e.pointerId) return;
         const clicked = e.type === 'pointerup' && drag.d <= 4;
@@ -1568,7 +1615,8 @@
         const [x, y] = point(e);
         if (standingAt(x, y)) return showStance();
         const pick = flat ? P.floorPick(view.ground(x, y)) : P.pick(view, x, y, plan);
-        if (pick?.id === 'climate') callbacks.climate();
+        if (pick?.id === 'purifier') callbacks.purifier();
+        else if (pick?.id === 'climate') callbacks.climate();
         else if (pick) callbacks.request(pick.id, pick.point);
       }
       for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) on(canvas, ev, end);

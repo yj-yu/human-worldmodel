@@ -148,6 +148,33 @@
     if (t <= 0) return null;
     return [o[0] + t * d[0], o[1] + t * d[1]];
   }
+  // The louvres and illuminated ring form one dial. Map input to its
+  // actual plane in metres. Leave a 40 degree stop at the front.
+  function cleanerHit(view, x, y, shot) {
+    const ray = view.ray(x, y);
+    const { origin: o, direction: d } = ray,
+      f = M.cleaner;
+    if (shot !== 'top' && d[0] < -0.001) {
+      const t = (f.x + f.face - o[0]) / d[0];
+      const z = o[2] + t * d[2],
+        h = o[1] + t * d[1];
+      if (t > 0 && Math.abs(z - f.z) < f.width * 0.62 && Math.abs(h - f.level) < f.height * 0.67)
+        return shot === 'full' ? 'face' : 'power';
+    }
+    if (shot === 'face' || d[1] >= -0.001) return null;
+    const t = (f.h - o[1]) / d[1];
+    if (t <= 0) return null;
+    const dx = o[0] + t * d[0] - f.x,
+      dy = o[2] + t * d[2] - f.z;
+    const radius = Math.hypot(dx, dy);
+    if (radius > f.r) return null;
+    if (shot === 'full') return 'top';
+    if (radius < 0.041) return 'power';
+    const circle = 2 * Math.PI;
+    let angle = (Math.atan2(dx, -dy) - f.start + circle) % circle;
+    if (angle > (circle + f.span) / 2) angle = 0;
+    return Math.round(Math.min(1, angle / f.span) * 600);
+  }
   function grip(view, x, y, value, touch = false) {
     const q = onRail(view, x, y);
     const { origin, travel, y: level } = M.sash;
@@ -163,6 +190,7 @@
     return percent <= 2 ? 0 : percent >= 98 ? 100 : Math.round(percent);
   }
   const targets = {
+    purifier: [M.furniture.purifier, M.cleaner.h],
     window: [[-3.88, -3.81, 0.99, -3.62], 2.43, 0.13],
     sofa: [M.furniture.sofa, 1.08],
     table: [M.furniture.table, 1.05],
@@ -206,5 +234,17 @@
     if (!point || !M.free(point) || (!plan && near < -ray.origin[1] / ray.direction[1])) return null;
     return { id: null, point };
   }
-  S.HomePlayer = Object.freeze({ initial, stop, aim, turn, step, pick, floorPick, go, grip, pull });
+  S.HomePlayer = Object.freeze({
+    initial,
+    stop,
+    aim,
+    turn,
+    step,
+    pick,
+    floorPick,
+    go,
+    grip,
+    pull,
+    cleanerHit,
+  });
 })(globalThis);

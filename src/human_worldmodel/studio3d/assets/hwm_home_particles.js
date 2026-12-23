@@ -88,10 +88,9 @@
       rate: (state.indoor * ventilation[at]) / 1000,
     }; // µg/min at the boundary
   }
-  function project(day, room = day, minutes = 30) {
+  function project(day, room = day, minutes = 30, ventilation = day.run.data.ventilation) {
     const n = Math.min(minutes, day.run.n - day.at);
     const r = rates(room);
-    const ventilation = day.run.data.ventilation;
     const values = [read(day, day.at, room)];
     for (let t = day.at; t < day.at + n; t++) {
       const last = values.at(-1);
@@ -104,6 +103,31 @@
       });
     }
     return values;
+  }
+  // Run the same quiet wait that will be committed. Its extra heat
+  // events can change ventilation. CADR itself has no physiological input,
+  // so both forecasts share a single body trace and the same window.
+  function comparison(day) {
+    const n = Math.min(30, day.run.n - day.at);
+    const setting = (cadr) => S.HomeDay.vent(day, day.opening, day.maxAch, day.ambient, cadr);
+    let future = null;
+    if (n) {
+      try {
+        future = S.HomeDay.wait(day, n);
+      } catch (err) {
+        if (!(err instanceof RangeError && err.message === 'count')) throw err;
+      }
+    }
+    const nValid = future ? n : 0;
+    const projectAt = (cadr) => project(day, setting(cadr), nValid, future?.run.data.ventilation);
+    const off = projectAt(0),
+      half = projectAt(300);
+    function preview(cadr) {
+      const selected = cadr === 0 ? off : cadr === 300 ? half : projectAt(cadr);
+      const alternate = cadr === 0 ? half : off;
+      return { selected, alternate, altCadr: cadr === 0 ? 300 : 0, setting: setting(cadr) };
+    }
+    return { n: nValid, limited: n > 0 && !future, preview };
   }
   const columns = [
     'pm25_outdoor_ug_m3',
@@ -140,6 +164,7 @@
     step,
     read,
     project,
+    comparison,
     columns,
     fields,
   });
