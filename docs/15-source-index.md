@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 399건 · 논문 309건 · 데이터셋 58건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
+전체 402건 · 논문 311건 · 데이터셋 59건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -430,6 +430,16 @@
 | 2026 · 결과 비교 | Harvard CGBC at GSD · [HouseZero® one year dataset (June 2025 - May 2026)](https://doi.org/10.6084/m9.figshare.32790984.v1) · figshare · `10.6084/m9.figshare.32790984.v1` | 같은 건물의 다음 1년 자료에서 창 개방률을 쓰는 경우와 빼는 경우의 예측 오차를 비교했다. |
 | 2026 · 배경 | Lim · [Minute-Level Dataset from a Naturally Ventilated Building for Benchmarking and Learning-Based Modeling.](https://doi.org/10.1038/s41597-026-07720-3) · Sci Data · [PMID 42373664](https://pubmed.ncbi.nlm.nih.gov/42373664/) · [PMC13680368](https://pmc.ncbi.nlm.nih.gov/articles/PMC13680368/) · `10.1038/s41597-026-07720-3` | HouseZero의 자연 환기 제어와 1분 간격 센서, 결측 처리 방식을 확인했다. |
 | 2017 · 계산 근거 | Persily · [Carbon dioxide generation rates for building occupants.](https://doi.org/10.1111/ina.12383) · Indoor Air · [PMID 28321932](https://pubmed.ncbi.nlm.nih.gov/28321932/) · [PMC5666301](https://pmc.ncbi.nlm.nih.gov/articles/PMC5666301/) · `10.1111/ina.12383` | 산소 섭취량과 호흡지수에서 CO₂ 발생량을 환산하는 방법과 기체 부피의 온도 보정에 사용했다. |
+
+### 빛과 동공 · Light and pupil
+
+[관련 방법 문서](../tools/evidence/PUPIL_PROTOCOL.md)
+
+| 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
+| --- | --- | --- |
+| 2024 · 원자료 | Lazar · [Regulation of pupil size in natural vision across the human lifespan – Supporting materials: Pre-processed data and laboratory log](https://doi.org/10.6084/m9.figshare.24230848.v3) · figshare · `10.6084/m9.figshare.24230848.v3` · [원 논문](https://doi.org/10.1098/rsos.191613) | 83명 자료에서 시각 순서를 유지해 직전 빛과 현재 동공의 관계를 재분석합니다. |
+| 2024 · 결과 비교 | Lazar · [Regulation of pupil size in natural vision across the human lifespan.](https://doi.org/10.1098/rsos.191613) · R Soc Open Sci · [PMID 39100191](https://pubmed.ncbi.nlm.nih.gov/39100191/) · [PMC11295891](https://pmc.ncbi.nlm.nih.gov/articles/PMC11295891/) · `10.1098/rsos.191613` | 일상 및 실험실에서 동공과 빛을 10초 간격으로 기록한 연구입니다. 빠른 반사에는 간격이 깁니다. |
+| 2012 · 계산 근거 | Watson · [A unified formula for light-adapted pupil size.](https://doi.org/10.1167/12.10.12) · J Vis · [PMID 23012448](https://pubmed.ncbi.nlm.nih.gov/23012448/) · `10.1167/12.10.12` | 눈에 들어오는 빛의 휘도, 시야 면적, 나이, 눈 수를 쓰는 식 10과 21을 확인했습니다. |
 
 ### 서 있는 자세 · Quiet standing
 
