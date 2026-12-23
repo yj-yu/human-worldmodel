@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 389건 · 논문 301건 · 데이터셋 56건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
+전체 394건 · 논문 305건 · 데이터셋 57건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -223,6 +223,7 @@
 | 2024 · 결과 비교 | Ahmadi · [SUGAR study metadata](https://doi.org/10.6084/m9.figshare.24978102.v1) · figshare · `10.6084/m9.figshare.24978102.v1` · [원 논문](https://doi.org/10.2215/cjn.0000000000000566) | 95명의 경구 검사를 외부 평가에 썼고 별도 분석에서는 정맥 반응을 연결해 한 명씩 빼고 다시 학습했습니다. 단위와 전체 행 수에는 불확실성이 있습니다. |
 | 2024 · 배경 | Faggionato · [The Minimally-Invasive Oral Glucose Minimal Model: Estimation of Gastric Retention, Glucose Rate of Appearance, and Insulin Sensitivity From Type 1 Diabetes Data Collected in Real-Life Conditions.](https://doi.org/10.1109/tbme.2023.3324206) · IEEE Trans Biomed Eng · [PMID 37844003](https://pubmed.ncbi.nlm.nih.gov/37844003/) · [PMC10973685](https://pmc.ncbi.nlm.nih.gov/articles/PMC10973685/) · `10.1109/tbme.2023.3324206` | 연속혈당과 인슐린 펌프 자료를 사용한 식후 모형을 혈장 자료 기반 모형에 대조했습니다. |
 | 2024 · 배경 | Toh · [Higher adiposity predicts greater intra-individual inconsistencies in postprandial glycemic measurements-an analysis of three randomized controlled trials in Asian populations.](https://doi.org/10.1038/s41430-024-01457-1) · Eur J Clin Nutr · [PMID 38866975](https://pubmed.ncbi.nlm.nih.gov/38866975/) · `10.1038/s41430-024-01457-1` | 세 시험에서 같은 사람이 같은 음식을 섭취해도 반응이 다를 수 있음을 보고한 초록입니다. |
+| 2024 · 계산 근거 | Kariya · [Skeletal Anterior Open Bite Attenuates the Chewing-Related Increase in Brain Blood Flow.](https://doi.org/10.3390/dj12060161) · Dent J (Basel) · [PMID 38920862](https://pubmed.ncbi.nlm.nih.gov/38920862/) · [PMC11202511](https://pmc.ncbi.nlm.nih.gov/articles/PMC11202511/) · `10.3390/dj12060161` | 보통 교합군이 껌을 씹을 때의 턱 운동 요약값으로 한입 동작을 구성했다. 실제 음식별 움직임과 뇌혈류는 예측하지 않는다. |
 | 2024 · 배경 | Renklint · [Surrogate measures of first-phase insulin secretion versus reference methods intravenous glucose tolerance test and hyperglycemic clamp: a systematic review and meta-analyses.](https://doi.org/10.1136/bmjdrc-2024-004256) · BMJ Open Diabetes Res Care · [PMID 39013634](https://pubmed.ncbi.nlm.nih.gov/39013634/) · [PMC11268049](https://pmc.ncbi.nlm.nih.gov/articles/PMC11268049/) · `10.1136/bmjdrc-2024-004256` | 공복·경구 검사에서 구한 초기 인슐린 분비 대리 지표를 정맥 검사와 클램프에 대조한 33개 논문의 메타분석입니다. 간접 지표의 해석 범위를 확인했습니다. |
 | 2024 · 계산 근거 | Weinisch · [The HuMet Repository: Watching human metabolism at work.](https://doi.org/10.1016/j.celrep.2024.114416) · Cell Rep · [PMID 39033506](https://pubmed.ncbi.nlm.nih.gov/39033506/) · [PMC11513335](https://pmc.ncbi.nlm.nih.gov/articles/PMC11513335/) · `10.1016/j.celrep.2024.114416` | 15명의 식사·자전거·한랭 자극 후 혈장과 소변 등의 시계열을 제공합니다. 소변의 비표적 포도당 신호는 검체 농도가 아닙니다. |
 | 2024 · 배경 | Xiong · [Prediction of personalised postprandial glycaemic response in type 1 diabetes mellitus.](https://doi.org/10.3389/fendo.2024.1423303) · Front Endocrinol (Lausanne) · [PMID 39045276](https://pubmed.ncbi.nlm.nih.gov/39045276/) · [PMC11263474](https://pmc.ncbi.nlm.nih.gov/articles/PMC11263474/) · `10.3389/fendo.2024.1423303` | 제1형 당뇨병 성인 13명의 개인별 식후 반응 예측과 센서 결측 처리 연구입니다. |
@@ -430,6 +431,15 @@
 | 2026 · 배경 | Lim · [Minute-Level Dataset from a Naturally Ventilated Building for Benchmarking and Learning-Based Modeling.](https://doi.org/10.1038/s41597-026-07720-3) · Sci Data · [PMID 42373664](https://pubmed.ncbi.nlm.nih.gov/42373664/) · [PMC13680368](https://pmc.ncbi.nlm.nih.gov/articles/PMC13680368/) · `10.1038/s41597-026-07720-3` | HouseZero의 자연 환기 제어와 1분 간격 센서, 결측 처리 방식을 확인했다. |
 | 2017 · 계산 근거 | Persily · [Carbon dioxide generation rates for building occupants.](https://doi.org/10.1111/ina.12383) · Indoor Air · [PMID 28321932](https://pubmed.ncbi.nlm.nih.gov/28321932/) · [PMC5666301](https://pmc.ncbi.nlm.nih.gov/articles/PMC5666301/) · `10.1111/ina.12383` | 산소 섭취량과 호흡지수에서 CO₂ 발생량을 환산하는 방법과 기체 부피의 온도 보정에 사용했다. |
 
+### 서 있는 자세 · Quiet standing
+
+[관련 방법 문서](../tools/evidence/SWAY_PROTOCOL.md)
+
+| 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
+| --- | --- | --- |
+| 2017 · 원자료 | Santos · [A data set with kinematic and ground reaction forces of human balance](https://doi.org/10.6084/m9.figshare.4525082.v1) · figshare · `10.6084/m9.figshare.4525082.v1` · [원 논문](https://doi.org/10.7717/peerj.3626) | 단단한 바닥에서 눈을 뜨고 선 49명의 3차원 동작 자료 147회. 사람별로 나눠 골반, 어깨와 머리 위치를 분석한다. |
+| 2017 · 계산 근거 | Dos Santos · [A data set with kinematic and ground reaction forces of human balance.](https://doi.org/10.7717/peerj.3626) · PeerJ · [PMID 28761798](https://pubmed.ncbi.nlm.nih.gov/28761798/) · [PMC5534162](https://pmc.ncbi.nlm.nih.gov/articles/PMC5534162/) · `10.7717/peerj.3626` | 발뒤꿈치를 10 cm 벌리고 맨발로 서 있는 실험에서 사용한 자세와 표지점 좌표계를 확인했다. |
+
 ### 앉기와 일어서기 · Chair transfers
 
 [관련 방법 문서](../tools/evidence/CHAIR.md)
@@ -484,6 +494,7 @@
 
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |
+| 2025 · 계산 근거 | Jerkovic · [Drying Performance of Fabrics on the Human Body.](https://doi.org/10.3390/ma18112655) · Materials (Basel) · [PMID 40508652](https://pubmed.ncbi.nlm.nih.gov/40508652/) · [PMC12155929](https://pmc.ncbi.nlm.nih.gov/articles/PMC12155929/) · `10.3390/ma18112655` | 가열 원통에서 젖은 직물 두께와 건조 시간의 관계를 셔츠가 마르는 속도에 적용했다. 운동 후 착용자의 측정치는 아니다. |
 | 2025 · 배경 | Strickland · [Degrees of uncertainty: conformal deep learning for non-invasive core body temperature prediction in extreme environments.](https://doi.org/10.1038/s44172-025-00548-6) · Commun Eng · [PMID 41266785](https://pubmed.ncbi.nlm.nih.gov/41266785/) · [PMC12727793](https://pmc.ncbi.nlm.nih.gov/articles/PMC12727793/) · `10.1038/s44172-025-00548-6` | 체온 예측값에 따라 보정 자료를 나눈 연구입니다. 심박 예측값을 구간별로 나누는 방법과 비교합니다. |
 | 2024 · 비교 제외 | Jay · [Whole body sweat rate prediction: indoor treadmill and cycle ergometer exercise.](https://doi.org/10.1152/japplphysiol.00829.2023) · J Appl Physiol (1985) · [PMID 39205641](https://pubmed.ncbi.nlm.nih.gov/39205641/) · `10.1152/japplphysiol.00829.2023` | 별도의 실내 발한량 계산기는 공개되지 않아 구현에 쓰지 않았습니다. |
 | 2024 · 결과 비교 | Bartman · [Heat strain differences walking in hot-dry and warm-wet environments of equivalent wet bulb globe temperature.](https://doi.org/10.1080/23328940.2024.2384185) · Temperature (Austin) · [PMID 39583902](https://pubmed.ncbi.nlm.nih.gov/39583902/) · [PMC11583583](https://pmc.ncbi.nlm.nih.gov/articles/PMC11583583/) · `10.1080/23328940.2024.2384185` | 고온 건조·습윤 조건에서 체중 변화와 발한량 추정을 비교합니다. |
@@ -492,6 +503,7 @@
 | 2022 · 원자료 | Peel · [Measurement of thermal sweating at rest and steady-state exercise in healthy adults: Inter-day reliability and relationships with components of partitional calorimetry.](https://doi.org/10.1371/journal.pone.0278652) · PLoS One · [PMID 36455061](https://pubmed.ncbi.nlm.nih.gov/36455061/) · [PMC9714830](https://pmc.ncbi.nlm.nih.gov/articles/PMC9714830/) · `10.1371/journal.pone.0278652` | 보충자료의 단계별 열 부하와 발한량을 재분석했습니다. |
 | 2021 · 원자료 | Coull · [Body mapping of regional sweat distribution in young and older males.](https://doi.org/10.1007/s00421-020-04503-5) · Eur J Appl Physiol · [PMID 32990756](https://pubmed.ncbi.nlm.nih.gov/32990756/) · [PMC7815578](https://pmc.ncbi.nlm.nih.gov/articles/PMC7815578/) · `10.1007/s00421-020-04503-5` | 피부의 국소 발한량과 적외선 온도 지도를 공개 부위별 평균으로 구성했습니다. |
 | 2019 · 계산 근거 | Cramer · [Partitional calorimetry.](https://doi.org/10.1152/japplphysiol.00191.2018) · J Appl Physiol (1985) · [PMID 30496710](https://pubmed.ncbi.nlm.nih.gov/30496710/) · [PMC6397408](https://pmc.ncbi.nlm.nih.gov/articles/PMC6397408/) · `10.1152/japplphysiol.00191.2018` | 대류·복사·증발 및 호흡에 의한 열 교환 계산의 근거입니다. |
+| 2018 · 계수 설정 | Raccuglia · [Spatial and temporal migration of sweat: from skin to clothing.](https://doi.org/10.1007/s00421-018-3941-9) · Eur J Appl Physiol · [PMID 30027521](https://pubmed.ncbi.nlm.nih.gov/30027521/) · [PMC6153606](https://pmc.ncbi.nlm.nih.gov/articles/PMC6153606/) · `10.1007/s00421-018-3941-9` | 면 셔츠를 입고 달린 남성 8명과 그중 폴리에스터도 시험한 4명의 부위별 수분으로 흡수 계수를 정했다. |
 | 2017 · 배경 | Baker · [Sweating Rate and Sweat Sodium Concentration in Athletes: A Review of Methodology and Intra/Interindividual Variability.](https://doi.org/10.1007/s40279-017-0691-5) · Sports Med · [PMID 28332116](https://pubmed.ncbi.nlm.nih.gov/28332116/) · [PMC5371639](https://pmc.ncbi.nlm.nih.gov/articles/PMC5371639/) · `10.1007/s40279-017-0691-5` | 운동 중 발한량과 땀의 나트륨 농도는 개인차가 큽니다. |
 | 2012 · 계산 근거 | Gonzalez · [Sweat rate prediction equations for outdoor exercise with transient solar radiation.](https://doi.org/10.1152/japplphysiol.01056.2011) · J Appl Physiol (1985) · [PMID 22241058](https://pubmed.ncbi.nlm.nih.gov/22241058/) · `10.1152/japplphysiol.01056.2011` | 초록의 야외 운동 발한량 계수를 선형 비교식에 반영했습니다. |
 | 2009 · 계산 근거 | Gonzalez · [Expanded prediction equations of human sweat loss and water needs.](https://doi.org/10.1152/japplphysiol.00089.2009) · J Appl Physiol (1985) · [PMID 19407259](https://pubmed.ncbi.nlm.nih.gov/19407259/) · `10.1152/japplphysiol.00089.2009` | 초록에 제시된 계수를 발한량의 선형 비교식에 사용했습니다. |
