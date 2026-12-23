@@ -60857,3 +60857,156 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     bottom: 0;
   }
 }
+
+/* Changing the serving size keeps the duration and alarm fixed. */
+#hm-root #hm-overnight .on-serving {
+  margin-top: 9px;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.78fr) minmax(0, 0.78fr) minmax(0, 1fr);
+}
+#hm-root #hm-overnight[data-vary='water'] .on-serving {
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.8fr) minmax(0, 1fr);
+}
+#hm-root #hm-overnight .on-serving label[hidden] {
+  display: none;
+}
+#hm-root #hm-overnight .on-serving select {
+  color-scheme: dark;
+  color: #eefbff;
+  font-size: 13px;
+  height: 36px;
+  min-width: 0;
+  width: 100%;
+  padding: 4px;
+  border: 1px solid #a0c6d334;
+  border-radius: 10px;
+  background: #0d2130;
+}
+#hm-root #hm-overnight .on-serving input[type='number'] {
+  padding-inline: 6px;
+  font-size: 14px;
+  height: 36px;
+}
+#hm-on-label-a > span {
+  color: var(--on-a);
+}
+#hm-on-label-b > span {
+  color: var(--on-b);
+}
+#hm-on-recipe {
+  font-size: 12px;
+  color: #daf2ef;
+  line-height: 1.5;
+  margin: -5px 1px 9px;
+}
+#hm-on-recipe.large {
+  color: #ffd59a;
+}
+#hm-overnight:has(.on-serving) #hm-on-graph {
+  height: 84px;
+}
+#hm-root #hm-overnight:has(.on-serving) .on-measures button {
+  font-size: 11.5px;
+  min-height: 28px;
+  padding: 2px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+#hm-overnight:has(.on-serving) .on-options {
+  margin: 9px 0 11px;
+}
+#hm-overnight:has(.on-serving) .on-options button {
+  padding: 8px 9px;
+}
+@media (max-width: 450px) {
+  #hm-root #hm-overnight .on-serving select {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  #hm-overnight:has(.on-serving) #hm-on-graph {
+    height: 73px;
+  }
+  #hm-root #hm-overnight .on-serving {
+    gap: 5px;
+  }
+  #hm-on-recipe {
+    font-size: 11px;
+  }
+}
+@media (max-width: 345px) {
+  #hm-root #hm-overnight .on-serving,
+  #hm-root #hm-overnight[data-vary='water'] .on-serving {
+    grid-template-columns: 1fr 1fr;
+  }
+  #hm-root #hm-overnight .on-serving label:first-child {
+    grid-column: span 2;
+  }
+  #hm-root #hm-overnight[data-vary='food'] .on-serving label:last-child {
+    grid-column: span 2;
+  }
+}
+
+#hm-root #hm-overnight .on-serving select {
+  max-width: none;
+}
+#hm-root #hm-overnight [data-hm='on-edit'] {
+  display: none;
+}
+@media (max-width: 870px), (max-height: 600px) {
+  #hm-root #hm-overnight [data-hm='on-edit'] {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    background: #0d1b29;
+    border: 1px solid #91b9db41;
+    color: #cfe3ee;
+    gap: 5px;
+    min-height: 36px;
+    border-radius: 11px;
+    padding: 5px 9px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    font-size: 12px;
+  }
+  #hm-root #hm-overnight [data-hm='on-edit'] b {
+    color: var(--on-a);
+    flex-shrink: 0;
+  }
+  #hm-root #hm-overnight [data-hm='on-edit'][aria-expanded='true'] {
+    margin-bottom: 8px;
+  }
+  #hm-root #hm-overnight [data-hm='on-edit'][aria-expanded='false'] + #hm-on-config {
+    display: none;
+  }
+  #hm-overnight:has(.on-serving) .on-options button {
+    padding: 6px;
+  }
+  #hm-root #hm-overnight:has(.on-serving) #hm-on-events button {
+    font-size: 11.5px;
+    padding-inline: 6px;
+  }
+  #hm-root #hm-overnight:has(.on-serving) #hm-on-compare {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px), (max-width: 700px) and (orientation: landscape) {
+  #hm-root #hm-overnight .on-line output#hm-on-compare {
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 6px;
+    font-size: 11.5px;
+    padding-block: 4px;
+  }
+  #hm-on-compare time {
+    font-size: 13px;
+  }
+  #hm-on-compare b {
+    white-space: nowrap;
+  }
+  #hm-overnight .on-line button {
+    flex-shrink: 0;
+  }
+}

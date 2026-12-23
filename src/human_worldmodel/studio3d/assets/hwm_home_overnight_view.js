@@ -9,6 +9,8 @@
     B = S.HomeView,
     V = S.WorldView;
   const actions = {
+    meal: ['식사', 'Meal'],
+    ergometer: ['실내 자전거', 'Cycling'],
     drink: ['잠들기 전 물', 'Bedtime water'],
     water: ['물 마시기', 'Drinking water'],
     sleep: ['기준에 닿을 때까지 수면', 'Sleep to threshold'],
@@ -18,7 +20,7 @@
     void: ['배뇨', 'Voiding'],
     wash: ['손 씻기', 'Washing hands'],
     walk: ['이동', 'Walking'],
-    rest: ['침대에 앉기', 'Sitting on bed'],
+    rest: ['휴식', 'Resting'],
     arrive: ['침대에 앉기', 'Sit on bed'],
   };
   const names = {
@@ -26,6 +28,10 @@
     pressure: ['수면 압력', 'Sleep drive', '%'],
     hr: ['심박수', 'Pulse', 'bpm'],
     glucose: ['혈당', 'Glucose', 'mg/dL'],
+    stomach: ['위', 'Stomach', 'g'],
+    intestine: ['소장', 'Intestine', 'g'],
+    insulin: ['인슐린', 'Insulin', 'µU/mL'],
+    urine: ['요당 농도', 'Urine glucose', 'mg/dL'],
   };
   const layers = [
     [0, 'profile', '인물', 'Person'],
@@ -46,8 +52,9 @@
   function settings(day, options = {}, example = false) {
     const empty = !day.at && !day.events.length;
     const evening = empty && example;
-    const start = evening ? 1350 : N.clock(day);
-    const window = options.minutes ?? (evening ? 510 : Math.min(480, 1440 - day.at));
+    const plate = N.recipe(options.before);
+    const start = evening ? (options.before ? 1330 : 1350) : N.clock(day);
+    const window = options.minutes ?? (evening ? (options.before ? 530 : 510) : Math.min(480, 1440 - day.at));
     const end = options.alarm ?? (start + window) % 1440;
     return {
       empty,
@@ -56,8 +63,58 @@
       water: options.water ?? (example ? 400 : 0),
       limit: options.limit ?? 350,
       wake: empty && (start >= 1020 || start < 240) ? '07:00' : '',
+      plate,
+      before: options.before,
       pulse: !!day.person.sleepPulse,
     };
+  }
+  function plateEditor(plate, t) {
+    if (!plate) return '';
+    const mass = (side, grams) =>
+      `<label id="hm-on-label-${side}"><span>${side.toUpperCase()} · g</span><input id="hm-on-mass-${side}" type="number" inputmode="decimal" min="1" max="2000" step="0.01" value="${grams}" required></label>`;
+    return `<div class="on-inputs on-serving">
+      <label><span>${t('음식', 'Food')}</span>
+      <select id="hm-on-food">${S.Foods.labels.map((id) => `<option value="${id}" ${id === plate.id ? 'selected' : ''}>${t(...S.Foods.record(id).name)}</option>`).join('')}</select></label>
+      ${mass('a', plate.grams)}
+      ${mass('b', portion(plate))}
+      <label><span>${t('비교 항목', 'Vary')}</span><select id="hm-on-vary"><option value="food">${t('식사량', 'Portion')}</option><option value="water">${t('물', 'Water')}</option></select></label>
+      </div>`;
+  }
+  function portion({ id, grams }) {
+    const unit = S.Foods.record(id).grams;
+    return grams > unit ? unit : Math.max(1, Math.round(grams * 50) / 100);
+  }
+  function plateText(plan, t) {
+    return (plan.before || [])
+      .filter((j) => j.input.kind === 'meal')
+      .map(({ input: q }) => {
+        const f = S.Foods;
+        const single = q.items?.length === 1 ? q.items[0] : null;
+        const name = q.items ? f.describe(q.items, t) : t('식사', 'Meal');
+        const pieces = single ? single.grams / f.record(single.id).grams : null;
+        let count = '';
+        if (Number.isInteger(pieces) && pieces > 1) {
+          const [ko, en] = f.record(single.id).unit;
+          count = ' · ' + t(pieces + ko, pieces + ' ' + en + (en === 'glass' ? 'es' : 's'));
+        }
+        const sugar =
+          q.sugars == null || (q.items && f.total(q.items).missing.includes('sugars'))
+            ? t('당류 자료 미상', 'Sugars unknown')
+            : t('당류 ', 'Sugars ') + q.sugars + ' g';
+        return (
+          name +
+          count +
+          ' · ' +
+          t('탄수화물 ', 'Carbs ') +
+          q.amount +
+          ' g · ' +
+          sugar +
+          ' · ' +
+          q.duration +
+          t('분', ' min')
+        );
+      })
+      .join(' / ');
   }
   function markup(values, t) {
     const { empty, start, end, water, limit, pulse } = values;
@@ -66,18 +123,24 @@
     const field = (name, v, label, min, max) =>
       `<label><span>${label}</span><span class="on-field"><input id="hm-on-${name}" type="number" inputmode="numeric" required min="${min}" max="${max}" step="1" value="${v}"><small>mL</small></span></label>`;
     return `<form id="hm-overnight" novalidate>
+      ${values.before ? button('edit', t('시간과 섭취량 조절', 'Edit time and intake'), `<span id="hm-on-settings"></span><b>${t('조절', 'Edit')}</b>`, 'aria-controls="hm-on-config" aria-expanded="false"') : ''}
+      <div id="hm-on-config">
       <div class="on-inputs">
         ${time('from', start, t('시작', 'Start'), !empty)}
         ${time('until', end, t('알람', 'Alarm'))}
         ${field('dose', water, t('마실 물', 'Water'), 0, 1000)}
         ${field('level', limit, t('깨울 기준', 'Wake at'), 100, 500)}
       </div>
+      ${plateEditor(values.plate, t)}
       ${empty ? `<label class="on-wake">${t('직전 기상', 'Last wake')}<input type="time" step="60" id="hm-on-wake" value="${values.wake}"><small>${t('수면 압력에만 반영', 'Affects sleep drive only')}</small></label>` : ''}
+      </div>
       <div id="hm-on-problem" hidden role="alert"></div>
       <div id="hm-on-results" hidden>
         <div class="on-options" role="group" aria-label="${t('실행할 경로', 'Path to run')}">${[0, 1].map((i) => button('pick-' + i, badge(i), '', 'aria-pressed="false"')).join('')}</div>
+        <div id="hm-on-recipe" hidden></div>
         <div class="on-measures" role="group" aria-label="${t('몸 상태 지표', 'Body metric')}">
           ${Object.entries(names)
+            .slice(0, values.before ? 8 : 4)
             .map(([key, p]) => button('key-' + key, t(p[0], p[1]), '', 'aria-pressed="false"'))
             .join('')}
         </div>
@@ -105,8 +168,10 @@
       <details class="on-notes"><summary>${t('계산 조건과 한계', 'Rules and limits')}</summary>
         <label class="hm-manual"><input type="checkbox" id="hm-on-pulse" ${pulse ? 'checked' : ''}>${t('수면 맥박 실험 · 하루 전체', 'Sleep pulse experiment · whole day')}</label>
         <p>${t('시작부터 알람까지 5분~12시간입니다. 이동 거리 75m마다 1분, 물 마시기와 배뇨, 손 씻기에 각각 1분이 듭니다. 다시 잠들 시간이 1분도 남지 않으면 알람이 우선입니다.', 'Allow 5 min to 12 h. Each 75 m of travel, drink, void and hand wash takes one minute. The alarm takes priority unless at least one minute of sleep would remain.')}</p>
-        <p>${t('B는 추가할 물만 바꾸고 같은 알람과 기준을 씁니다. A가 0이면 B는 250 mL입니다. 이동과 행동 시간도 달라집니다. 그래프의 수직선은 배출 전후를 잇습니다.', 'B changes the extra water, keeping the same alarm and threshold. When A is zero, B adds 250 mL. Travel and activity time may change. Vertical drops join values before and after each void.')}</p>
+        <p>${values.plate ? t('식사량 비교는 같은 음식과 식사 시간, 물 섭취량을 유지합니다. 물 비교에서는 같은 음식을 같은 양으로 먹습니다. ', 'The portion comparison holds food type, eating duration and water fixed. Water comparisons hold portions fixed. ') : ''}${t('물 비교에서 B는 추가할 물만 바꾸고 같은 알람과 기준을 씁니다. A가 0이면 B는 250 mL입니다. 이동과 행동 시간도 달라집니다. 그래프의 수직선은 배출 전후를 잇습니다.', 'In water mode B changes the extra water, keeping the same alarm and threshold. When A is zero, B adds 250 mL. Travel and activity time may change. Vertical drops join values before and after each void.')}</p>
         <p>${t('기준은 게임 규칙입니다. 요의나 각성 확률을 추정하지 않습니다. 수면 단계, 밤낮에 따른 소변 생성의 변화, 다시 잠드는 시간은 생략합니다. 검체와 혈당은 모의 수치입니다.', 'The threshold is a game rule. It cannot estimate urge or waking probability. Sleep stages, day–night variation in urine production and sleep latency are omitted. Samples and glucose are simulated.')}</p>
+        ${values.before ? `<p>${t('식후 1시간은 다 먹은 뒤부터 셉니다. 최고 혈당은 이 구간 전체의 첫 최고점입니다. 위와 소장은 소화 가능한 탄수화물의 질량입니다. 요당 농도는 배출 직전 방광의 값이며, 비어 있을 때는 표시하지 않습니다. 음식의 당류가 그대로 소변으로 옮겨가는 것은 아닙니다.', 'One hour starts when eating ends. Peak glucose is the first maximum over this interval. Stomach and intestine show available carbohydrate. Urine glucose uses the bladder concentration before any void, with gaps for an empty bladder. Food sugars do not pass unchanged into urine.')}</p>` : ''}
+        ${values.before ? `<p>${t('시각에 따라 인슐린 작용의 크기를 최대 ±22% 바꿔 계산합니다. 이 가정은 요당 차이를 크게 키울 수 있습니다. 개인별 시각 효과나 검체 예측에는 쓸 수 없습니다.', 'The model varies insulin action with time of day by up to ±22%. This assumption can amplify differences in urinary glucose. It cannot predict a person’s timing effect or test result.')}</p>` : ''}
         <p>${S.HomeBedView.notes(t)} ${S.HomeBedView.credit(t)}</p>
         ${S.WorldView.research(t, 'nocturnal')} ${S.WorldView.research(t, 'flow')}
       </details>
@@ -145,11 +210,29 @@
         label + ' <b>' + stamp(r, at) + '</b>',
         'data-minute="' + at + '"',
       );
-    if (r.plan.water) items.push(jump(r.steps[0].best.at, t('물', 'Drink')));
-    for (const sample of q.samples) {
-      items.push(jump(onset(sample), sample.awake ? t('자기 전', 'Before bed') : t('깸', 'Wake')));
-      if (sample.hit !== sample.at && !sample.awake) items.push(jump(sample.at, t('배뇨', 'Void')));
+    const insights = [];
+    let served = false;
+    for (const { best } of r.steps) {
+      const { job, at, end } = best;
+      const kind = job.input.kind;
+      if (kind === 'asleep') break;
+      if (kind === 'void') continue;
+      if (kind === 'meal') {
+        served = true;
+        insights.push([at + Math.floor((end - at) / 2), t('식사', 'Meal')]);
+        if (end + 60 <= q.end) insights.push([end + 60, t('식후 1시간', '1h later')]);
+      } else if (kind === 'water') insights.push([at, t('물', 'Drink')]);
+      else if (best.prepared) insights.push([at, title(kind, t)]);
     }
+    if (served) insights.push([N.peakAt(r, 'glucose'), t('최고 혈당', 'Peak glucose')]);
+    for (const sample of q.samples) {
+      insights.push([
+        onset(sample),
+        sample.requested ? t('배뇨', 'Void') : sample.awake ? t('자기 전', 'Before bed') : t('깸', 'Wake'),
+      ]);
+      if (sample.hit !== sample.at && !sample.awake) insights.push([sample.at, t('배뇨', 'Void')]);
+    }
+    for (const [at, k] of insights.sort((a, b) => a[0] - b[0])) items.push(jump(at, k));
     if (q.deferred !== null) items.push(jump(q.deferred, t('알람 우선', 'Deferred')));
     items.push(jump(q.end, t('기상', 'Alarm')));
     return items.join('');
@@ -162,6 +245,9 @@
   function warning(r, t) {
     const { stats: q } = r;
     return [
+      r.plan?.before?.some((j) => j.input.kind === 'meal' && j.input.amount > 150 + 1e-9)
+        ? t('큰 섭취량은 검증 범위 밖입니다.', 'Large portions are outside validation.')
+        : null,
       q.deferred !== null
         ? t(
             stamp(r, q.deferred) + '에 기준에 닿지만 다녀와서 잘 시간이 부족해 기상까지 잡니다.',
@@ -193,18 +279,19 @@
       }
       const row = [];
       let j = 0;
-      const data = r.day.run.data[key];
+      const data = N.series(r.day, key);
       for (let at = start; at <= end; at++) {
         if (voids && r.stats.samples[j]?.at === at) {
           const before = data[at] + r.stats.samples[j++].ml;
           row.push([at, before]);
           all.push(before);
         }
-        all.push(data[at]);
+        if (data[at] !== null) all.push(data[at]);
         row.push([at, data[at]]);
       }
       paths.push(row);
     }
+    if (!all.length) all.push(0);
     const lo = voids ? 0 : Math.floor(Math.min(...all)) - 0.5;
     const hi = voids ? Math.ceil(Math.max(limit, ...all) / 50) * 50 + 20 : Math.ceil(Math.max(...all)) + 0.5;
     const x = (at) => num((400 * (at - start)) / (end - start), 2);
@@ -214,8 +301,17 @@
     for (const i of [1 - selected, selected]) {
       const path = paths[i];
       if (!path) continue;
-      const points = path.map(([at, v]) => x(at) + ',' + y(v)).join(' ');
-      output += `<polyline class="on-curve on-${badge(i)} ${i === selected ? 'selected' : ''}" points="${points}"/>`;
+      let points = [];
+      const segment = () => {
+        if (points.length)
+          output += `<polyline class="on-curve on-${badge(i)} ${i === selected ? 'selected' : ''}" points="${points.join(' ')}"/>`;
+        points = [];
+      };
+      for (const [at, v] of path) {
+        if (v === null) segment();
+        else points.push(x(at) + ',' + y(v));
+      }
+      segment();
       if (voids)
         for (const sample of runs[i].stats.samples) {
           output += `<circle class="on-pt-${badge(i)}" cx="${x(sample.at)}" cy="${y(sample.ml + sample.remaining)}" r="3.6"/>`;
@@ -244,12 +340,13 @@
         .map(([a, v]) => `<div>${a}<strong>${v}</strong></div>`)
         .join('')}
       </div>
-      <p>${warning({ stats: q, day }, t)}</p>
+      <p>${plateText(plan, t)}</p>
+      <p>${warning({ stats: q, day, plan }, t)}</p>
       ${q.samples
         .map(
           (
             s,
-          ) => `<article><b>${s.awake ? t('잠들기 전', 'Before sleep') : t('깬 시각', 'Woke at')} ${l.at(day.start, s.hit)} · ${t('검체', 'Sample')} ${l.at(day.start, s.at)}</b>
+          ) => `<article><b>${s.requested ? t('지정한 배뇨', 'Requested void') : s.awake ? t('잠들기 전', 'Before sleep') : t('깬 시각', 'Woke at')} ${l.at(day.start, s.hit ?? s.at)} · ${t('검체', 'Sample')} ${l.at(day.start, s.at)}</b>
         <p>${sampleText(s, t)}</p>${S.HomeUroView.trigger(t, s.at)}</article>`,
         )
         .join('')}
@@ -331,11 +428,14 @@
       },
     };
   }
-  function create({ scope, $, l, base, player, room, redraw, flat, errorText, save }) {
+  function create({ scope, $, l, base, player, room, redraw, flat, errorText, save, before }) {
     const { t } = l;
     const el = (k) => $('on-' + k),
       btn = (k) => scope.querySelector('[data-hm="on-' + k + '"]');
     const form = $('overnight');
+    const plate = N.recipe(before);
+    const varyingFood = () => !!plate && el('vary').value === 'food';
+    const digits = (k) => (k === 'urine' ? 3 : 1);
     scope.insertAdjacentHTML('beforeend', hud(t, flat));
     const head = el('hud');
     head.inert = false;
@@ -343,7 +443,7 @@
     let runs = [],
       active = 0,
       at = null,
-      key = 'bladder',
+      key = before?.some((j) => j.input.kind === 'meal') ? 'glucose' : 'bladder',
       layer = 0,
       series = null,
       track = null,
@@ -395,7 +495,8 @@
     function describe(r, i) {
       const b = btn('pick-' + i);
       const { plan, stats: q } = r;
-      const name = badge(i) + ' · ' + pathName(plan.water, t);
+      const name =
+        badge(i) + ' · ' + (varyingFood() ? N.recipe(plan.before).grams + ' g' : pathName(plan.water, t));
       const subtitle = q
         ? t('깸 ' + q.wakes.length + '회', 'Wakes ' + q.wakes.length)
         : t('계산 불가', 'Unavailable');
@@ -408,16 +509,23 @@
     function plot() {
       series = graph(runs, key, active);
       el('graph').querySelector('svg').innerHTML = series.output;
-      for (const k of Object.keys(names)) btn('key-' + k).setAttribute('aria-pressed', String(key === k));
+      for (const k of Object.keys(names)) btn('key-' + k)?.setAttribute('aria-pressed', String(key === k));
       const r = runs[active];
       const left = stamp(r, r.plan.start),
         right = stamp(r, r.plan.end);
       const interval = r.plan.end - r.plan.start;
-      const label = key === 'bladder' ? t('기준 ', 'Wake at ') + r.plan.limit + ' mL' : names[key][2];
+      const label =
+        key === 'bladder'
+          ? t('기준 ', 'Wake at ') + r.plan.limit + ' mL'
+          : key === 'urine'
+            ? t('배출 전 mg/dL', 'Before void mg/dL')
+            : key === 'stomach' || key === 'intestine'
+              ? t('탄수화물 g', 'Carbs g')
+              : names[key][2];
       el('axis').innerHTML =
         `<span>${left}</span><span>${label} · ${interval}${t('분', ' min')}</span><span>${right}</span>`;
     }
-    function seek(minute, animation = null) {
+    function seek(minute, animation = null, force = false) {
       const r = runs[active];
       if (!track || !r?.stats) return;
       const { plan } = r;
@@ -425,6 +533,7 @@
       const last = current;
       current = animation ?? J.sceneAt(track, J.seek(track, Math.min(plan.end, minute + 0.5)));
       if (
+        !force &&
         animation &&
         last?.at === minute &&
         last.clip === current.clip &&
@@ -451,11 +560,16 @@
       const values = [];
       for (const [i, test] of runs.entries()) {
         if (!test.stats) continue;
-        const v = test.day.run.data[key][at];
+        const v = N.series(test.day, key)[at];
         const dot = el('cursor-' + i);
+        dot.setAttribute('visibility', v === null ? 'hidden' : 'visible');
+        if (v === null) {
+          values.push(`<b class="on-${badge(i)}">${badge(i)} —</b>`);
+          continue;
+        }
         dot.setAttribute('cx', series.x(at));
         dot.setAttribute('cy', series.y(v));
-        values.push(`<b class="on-${badge(i)}">${badge(i)} ${num(v)}</b>`);
+        values.push(`<b class="on-${badge(i)}">${badge(i)} ${num(v, digits(key))}</b>`);
       }
       el('compare').innerHTML = `<time>${clockText}</time>${values.join(' ')} <span>${names[key][2]}</span>`;
       const detail = el('sample');
@@ -477,27 +591,78 @@
       // The animated drain is continuous. Graphs use the completed sample.
       const live = current.scene.shown.drain;
       const shown = live?.left ?? (walking ? H.value(current.scene.shown, 'bladder', at) : volume);
-      const tiles = [
-        [live ? t('장면 속 잔량', 'In scene') : t('방광', 'Bladder'), num(shown), 'mL'],
-        [t('수면 압력', 'Sleep drive'), num(pressure), '%'],
-        [t('심박수', 'Pulse'), num(pulse), 'bpm'],
-        [t('혈당', 'Glucose'), num(glucose), 'mg/dL'],
-      ];
+      const tiles =
+        before && layer === 3
+          ? [
+              [t('위 탄수화물', 'Stomach'), num(sample.stomach), 'g'],
+              [t('소장 탄수화물', 'Intestine'), num(sample.intestine), 'g'],
+              [t('누적 흡수', 'Absorbed'), num(sample.absorbed), 'g'],
+              [t('혈당', 'Glucose'), num(glucose), 'mg/dL'],
+            ]
+          : before && layer === 4
+            ? [
+                [live ? t('장면 속 잔량', 'In scene') : t('방광', 'Bladder'), num(shown), 'mL'],
+                [t('포도당 배설', 'Excreted'), num(sample.excreted, 3), 'mg/min'],
+                [t('배출 전 요당', 'Pre-void'), sample.urine === null ? '—' : num(sample.urine, 3), 'mg/dL'],
+                [t('혈당', 'Glucose'), num(glucose), 'mg/dL'],
+              ]
+            : [
+                [live ? t('장면 속 잔량', 'In scene') : t('방광', 'Bladder'), num(shown), 'mL'],
+                [t('수면 압력', 'Sleep drive'), num(pressure), '%'],
+                [t('심박수', 'Pulse'), num(pulse), 'bpm'],
+                [t('혈당', 'Glucose'), num(glucose), 'mg/dL'],
+              ];
       el('values').innerHTML = tiles
         .map(([name, value, unit]) => `<div><small>${name}</small><b>${value}</b> ${unit}</div>`)
         .join('');
       if (!animation) redraw();
     }
+    function expand(on) {
+      form.dataset.settings = String(on);
+      const b = btn('edit');
+      if (!b) return;
+      b.setAttribute('aria-expanded', String(on));
+      b.lastElementChild.textContent = on ? t('접기', 'Done') : t('조절', 'Edit');
+    }
+    let requireChoice = false,
+      preferred = 0;
     function select(i, restart = false) {
       const r = runs[i];
       if (!r?.stats) return;
       active = i;
-      el('start').disabled = false;
+      if (!restart) {
+        preferred = i;
+        requireChoice = false;
+      }
+      el('start').disabled = requireChoice;
       const { stats, plan } = r;
       form.dataset.path = badge(i);
       for (const k of [0, 1]) btn('pick-' + k).setAttribute('aria-pressed', String(active === k));
       const jump = stats.wakes[0]?.hit ?? stats.deferred ?? Math.floor((stats.first + plan.end) / 2);
-      const cursor = at === null || restart ? Math.max(stats.first, jump - 1) : at;
+      const meal = r.steps.find((s) => s.best.job.input.kind === 'meal')?.best;
+      const focus = meal ? Math.floor((meal.at + meal.end) / 2) : Math.max(stats.first, jump - 1);
+      const cursor = at === null || restart ? focus : at;
+      if (before) {
+        el('settings').textContent =
+          stamp(r, plan.start) +
+          ' → ' +
+          stamp(r, plan.end) +
+          ' · ' +
+          t('물 ', 'Water ') +
+          plan.water +
+          ' · ' +
+          t('기준 ', 'Wake ') +
+          plan.limit +
+          ' mL';
+      }
+      const text = plateText(plan, t);
+      el('recipe').hidden = !text;
+      el('recipe').textContent = text;
+      el('recipe').classList.toggle(
+        'large',
+        !!plan.before?.some((j) => j.input.kind === 'meal' && j.input.amount > 150),
+      );
+
       track = J.build(r.origin, player, N.visits(r));
       ledger = null;
       el('start').innerHTML = V.icon('play', 16) + t(badge(i) + '로 시작', 'Start ' + badge(i));
@@ -533,15 +698,22 @@
           }
         }
         day = H.sleepModel(day, el('pulse').checked);
-        runs = N.alternatives(day, player.p, { water, limit, alarm });
+        const vary = varyingFood();
+        if (plate) {
+          el('mass-b').disabled = !vary;
+          el('label-b').hidden = !vary;
+          form.dataset.vary = vary ? 'food' : 'water';
+        }
+        const jobs = plate ? N.resize(before, el('food').value, el('mass-a').valueAsNumber) : before;
+        const otherGrams = vary ? el('mass-b').valueAsNumber : null;
+        runs = N.alternatives(day, player.p, { water, limit, alarm, before: jobs, otherGrams });
         if (!runs.some((r) => r.stats)) throw runs[0].error;
         runs.forEach(describe);
-        const i = runs[active].stats ? active : 1 - active;
+        const i = runs[preferred].stats ? preferred : 1 - preferred;
         error(runs.find((r) => r.error)?.error);
-        const changed = i !== active;
+        requireChoice = i !== preferred;
         select(i, true);
-        if (changed) {
-          el('start').disabled = true;
+        if (requireChoice) {
           el('problem').textContent +=
             ' ' + t('다른 경로를 사용하려면 직접 선택하세요.', 'Select the other path to use it.');
         }
@@ -551,15 +723,25 @@
         current = null;
         head.hidden = true;
         el('results').hidden = true;
+        if (before) {
+          el('settings').textContent = t('시간과 섭취량 조절', 'Edit time and intake');
+          expand(true);
+        }
         error(e);
         redraw();
       }
     }
     function input(target) {
       if (target === slider) return seek(slider.valueAsNumber);
+      if (target === el('food')) {
+        const grams = S.Foods.record(target.value).grams;
+        el('mass-a').value = String(grams);
+        el('mass-b').value = String(portion({ id: target.value, grams }));
+      }
       if (target.id !== 'hm-manual') update();
     }
     function click(k) {
+      if (k === 'edit') return expand(form.dataset.settings !== 'true');
       if (!track) return;
       if (k === 'play') {
         if (!playing && current.seconds >= track.seconds) seek(track.start.at, J.sceneAt(track, 0));
@@ -589,6 +771,7 @@
       if (k.startsWith('layer-')) {
         layer = Number(k.slice(6));
         pad?.reset();
+        if (before) seek(at, current, true);
         for (const [id] of layers) btn('layer-' + id).setAttribute('aria-pressed', String(id === layer));
         redraw();
       }

@@ -11,6 +11,57 @@
     if (!ok) throw new RangeError(message);
   };
   const int = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+  // Explicit activities run once in their original order before the
+  // sensor takes over. The same meal and ergometer validators used on
+  // the floor apply here. Nothing in this list specifies a wake time.
+  function preparation(jobs) {
+    assert(Array.isArray(jobs) && jobs.length <= 8, 'nightBefore');
+    return jobs.map(({ id, input, pickup }) => {
+      const kind = input?.kind;
+      assert(
+        ['meal', 'ergometer', 'rest', 'wash', 'water', 'void'].includes(kind) &&
+          input.resumeAt === undefined &&
+          input.fromPot === undefined &&
+          (id === 'wait' ? kind === 'rest' : S.HomeMap.stations[id]?.[3].includes(kind)) &&
+          (pickup === undefined || (id === 'table' && pickup === 'fridge' && kind === 'meal')),
+        'nightBefore',
+      );
+      return {
+        id,
+        input: { ...input, ...(input.items ? { items: S.Foods.check(input, input.items) } : {}) },
+        ...(pickup ? { pickup } : {}),
+      };
+    });
+  }
+  function recipe(before) {
+    // A plate with several foods keeps the exact requested composition.
+    // Edit just one unambiguous, labelled, single-item serving.
+    if (!before) return null;
+    const meals = before.filter((j) => j.input.kind === 'meal');
+    if (meals.length !== 1 || meals[0].input.items?.length !== 1) return null;
+    const {
+      items: [{ id, grams }],
+      duration,
+      gi,
+    } = meals[0].input;
+    return { id, grams, duration, gi };
+  }
+  function resize(before, id, grams) {
+    const plate = recipe(before);
+    assert(plate, 'nightBefore');
+    const item = S.Foods.entry(id, grams, 'grams');
+    assert(item.grams === grams, 'foodUnit');
+    const input = { kind: 'meal', ...S.Foods.meal([item], plate.duration, plate.gi) };
+    return before.map((j) => (j.input.kind === 'meal' ? { ...j, input } : j));
+  }
+  function dinner() {
+    const items = [S.Foods.entry('pie', 1, 'box')];
+    return {
+      before: [{ id: 'table', input: { kind: 'meal', ...S.Foods.meal(items) } }],
+      water: 400,
+      limit: 350,
+    };
+  }
   function start(day, options = {}) {
     const { minutes, alarm, water = 0, limit = 350 } = options;
     assert(int(water, 0, 1000) && (!water || water >= 10) && int(limit, 100, 500), 'nightAmounts');
@@ -20,7 +71,17 @@
     assert(int(span, 5, 720));
     const end = day.at + span;
     assert(end <= 1440, 'time');
-    return { kind: 'overnight', start: day.at, end, alarm: clock(day, end), limit, water };
+    assert(options.prior === undefined, 'nightBefore');
+    const before = preparation(options.before ?? []);
+    return {
+      kind: 'overnight',
+      start: day.at,
+      end,
+      alarm: clock(day, end),
+      limit,
+      water,
+      ...(before.length ? { before } : {}),
+    };
   }
   const toilet = { id: 'toilet', input: { kind: 'void', amount: 100 } };
   const basin = { id: 'basin', input: { kind: 'wash', duration: 1 } };
@@ -55,10 +116,29 @@
     const { end, water, limit } = plan;
     if (day.at === end) return null;
     assert(day.at < end);
-    if (!previous && water)
-      return pick(day, position, { id: 'sink', input: { kind: 'water', amount: water } }, 'drink');
+    const before = plan.before ?? [];
+    if (!previous)
+      assert(
+        day.at + before.reduce((acc, j) => acc + (j.input.duration ?? 1), 0) + (water ? 1 : 0) < end,
+        'nightShort',
+      );
+    const i = previous ? previous.prepared : 0;
+    if (i < before.length) {
+      const job = before[i];
+      const step = pick(day, position, job, job.input.kind, {
+        prepared: i + 1,
+        ...(job.input.kind === 'void' ? { awake: true, requested: true } : {}),
+      });
+      assert(step.best.end < end, 'nightShort');
+      return step;
+    }
+    if (i === before.length && water) {
+      const step = pick(day, position, { id: 'sink', input: { kind: 'water', amount: water } }, 'drink');
+      assert(step.best.end < end, 'nightShort');
+      return step;
+    }
     const last = previous?.job.input.kind;
-    if (last === 'void') {
+    if (last === 'void' && !previous.requested) {
       assert(fits(day, position, end, [basin]));
       return pick(day, position, basin, 'wash');
     }
@@ -130,7 +210,12 @@
       } else if (kind === 'void') {
         const value = day.run.samples.find((s) => s.at === best.at);
         assert(value, 'taskMiss');
-        samples.push({ ...value, hit: best.hit, awake: best.awake });
+        samples.push({
+          ...value,
+          hit: best.hit,
+          awake: best.awake,
+          ...(best.requested ? { requested: true } : {}),
+        });
       }
     }
     const wakes = samples.filter((s) => !s.awake);
@@ -164,7 +249,13 @@
 
   function alternatives(day, position, options) {
     const a = start(day, options);
-    const b = start(day, { ...a, water: a.water ? 0 : 250 });
+    const other = options.otherGrams;
+    const b = start(
+      day,
+      other == null
+        ? { ...a, water: a.water ? 0 : 250 }
+        : { ...a, before: resize(a.before, recipe(a.before)?.id, other) },
+    );
     function run(plan) {
       try {
         const result = forecast(day, position, plan);
@@ -200,11 +291,61 @@
     }
     return null;
   }
+  // Split at the start of the goal, never at the first number. Keep
+  // durations and quantities (e.g. an hour of rest) with their verb.
+  function separate(text) {
+    const marker =
+      /(?:방광(?:이|에|은|을)?\s*\d+\s*(?:ml|밀리리터)|(?:아침|오전|밤|오후|새벽|저녁)?\s*\d{1,2}(?::\d{2}|\s*시(?:\s*\d+\s*분)?)\s*까지|(?:\d+\s*시간\s*)?(?:\d+\s*분\s*)?(?:동안\s*)?(?:알아서\s*|푹\s*)?(?:자되|자다가|자는\s*동안|잠들|잠자기|자기(?:\s|$))|\b(?:sleep\b|wake\s+(?:up\s+)?(?:when|at|if)\b|(?:my\s+)?bladder\b))/u.exec(
+        text,
+      );
+    if (!marker || !marker.index) return null;
+    const prior = text
+      .slice(0, marker.index)
+      .replace(/[\s,;·]+$/u, '')
+      .replace(/(?:그리고|(?:\band\s+)?\bthen\b|\band\b)$/u, '')
+      .trim();
+    // A leading clock or a second sleep/condition must never be
+    // reinterpreted as a meal by a more permissive action parser.
+    if (
+      !prior ||
+      /까지|방광|자다가|자되|깨서|깨워|수면|알람|\b(?:alarm|sleep|until|wake|bladder)\b/u.test(prior)
+    )
+      return null;
+    if (
+      !/(?:먹|섭취|마시|마신|쉬고|타고|자전거|식사|운동|(?:초코|쵸코)\s*파이|라면|\b(?:eat|drink|have|ride|cycle|rest|wait)\b)/u.test(
+        prior,
+      )
+    )
+      return null;
+    // Let the simple water-only grammar keep its strict amount errors.
+    if (
+      /^(?:물(?:을)?\s*|(?:drink|have)\s+)\d+\s*(?:ml|밀리리터|잔|컵|glass(?:es)?|cups?)(?:\s*of)?(?:\s*water\b)?(?:을|를)?\s*(?:마시고|마신\s*(?:뒤|후)|먹고)?$/u.test(
+        prior,
+      )
+    )
+      return null;
+    return { prior, goal: text.slice(marker.index) };
+  }
+  async function resolve(goal, day, analyze) {
+    if (!goal.prior) return goal;
+    const { prior, ...fields } = goal;
+    const result = await S.HomeIntent.read(prior, day, analyze);
+    assert(result.jobs?.length && !result.suggested && !result.jobs.some((j) => j.visit), 'nightBefore');
+    const jobs = result.jobs.slice();
+    if (jobs.at(-1).id === 'sink' && jobs.at(-1).input.kind === 'water') {
+      assert(fields.water === undefined, 'nightSyntax');
+      fields.water = jobs.pop().input.amount;
+    }
+    if (jobs.length) fields.before = preparation(jobs);
+    return fields;
+  }
   // Recognize the overnight goal before the generic one-shot condition.
   // A clock ending in 까지 belongs to the wake target in this grammar.
   function request(raw) {
     const P = S.ScenarioPrompt;
     let text = P.normalize(raw)
+      .replace(/아침\s*까지(?=\s*(?:다시\s*|푹\s*|알아서\s*)?(?:자|잠))/u, '아침 7시까지')
+      .replace(/\b(until|till)\s+morning\b/u, '$1 7am')
       .replace(/[.!?]+$/u, '')
       .trim();
     if (
@@ -215,12 +356,14 @@
       !/(?:자다|자되|자고|자기|잠들|잠자|다시\s*자|까지\s*(?:푹\s*|알아서\s*)?자|자는\s*동안|\bsleep\b)/u.test(
         text,
       ) ||
-      !/(?:자다가|자는\s*동안|알아서|깨서|깨고|깨어|깨워|\bwake(?:\s+up)?\s+(?:at|when|if)\b|\bbladder\b|방광.*(?:다시|화장실|소변|자되)|자되.*방광)/u.test(
+      !/(?:까지\s*(?:푹\s*|다시\s*)?(?:자|잠)|\bsleep\s+(?:until|till)\b|자다가|자는\s*동안|알아서|깨서|깨고|깨어|깨워|\bwake(?:\s+up)?\s+(?:at|when|if)\b|\bbladder\b|방광.*(?:다시|화장실|소변|자되)|자되.*방광)/u.test(
         text,
       )
     )
       return null;
-    const fields = {},
+    const split = separate(text);
+    if (split) text = split.goal;
+    const fields = split ? { prior: split.prior } : {},
       state = new Set();
     function set(key, val) {
       if (state.has(key)) throw new RangeError('nightSyntax');
@@ -296,10 +439,29 @@
         take(m);
       } else throw new RangeError('nightSyntax');
     }
-    assert(sleep && (trip || /알아서/u.test(raw)), 'nightSyntax');
+    assert(sleep && (trip || /알아서/u.test(raw) || fields.alarm !== undefined), 'nightSyntax');
     assert(fields.minutes === undefined || fields.alarm === undefined, 'nightTarget');
     if (fields.minutes !== undefined) assert(int(fields.minutes, 5, 720));
     return fields;
+  }
+  // The metabolic audit follows the same run as the selected route.
+  // Keep the pre-void concentration distinct from the post-void volume.
+  const audits = new WeakMap();
+  function audit(day) {
+    if (!audits.has(day.run)) audits.set(day.run, S.Dynamics.metabolism(day.run));
+    return audits.get(day.run);
+  }
+  function series(day, key) {
+    if (key === 'urine') return audit(day).renal.concentration;
+    if (key === 'stomach' || key === 'intestine') return audit(day).mass[key];
+    return day.run.data[key];
+  }
+  function peakAt(r, key) {
+    const y = series(r.day, key);
+    let high = null;
+    for (let i = r.plan.start; i <= r.plan.end; i++)
+      if (y[i] !== null && (high === null || y[i] > y[high])) high = i;
+    return high;
   }
   // At a void the minute ledger is already post-void. Keep the sample,
   // the threshold time and the post-void reading in different fields.
@@ -312,6 +474,7 @@
     const action = step?.best.job.input.kind ?? (at === plan.end ? 'alarm' : 'walk');
     const { bladder, pressure, glucose, hr, retained } = day.run.data;
     const volume = bladder[at];
+    const { mass, renal } = audit(day);
     return {
       at,
       action,
@@ -323,18 +486,30 @@
       glucose: glucose[at],
       pulse: hr[at],
       retained: retained[at],
+      urine: renal.concentration[at],
+      urinaryMass: renal.beforeMass[at],
+      urinaryLeft: renal.mass[at],
+      excreted: renal.excreted[at],
+      delivered: renal.delivered[at],
+      consumed: mass.consumed[at],
+      stomach: mass.stomach[at],
+      intestine: mass.intestine[at],
+      absorbed: mass.absorbed[at],
     };
   }
   function csv(runs) {
     const lines = [
-      'path,extra_water_ml,threshold_ml,local_minute,day_offset,elapsed_min,action,threshold_event,bladder_before_ml,bladder_after_ml,void_ml,glucose_mg,glucose_mg_dl,glucose_pct_wv,sleep_pressure_pct,pulse_bpm,blood_glucose_mg_dl,fluid_retained_ml',
+      'path,extra_water_ml,threshold_ml,local_minute,day_offset,elapsed_min,action,threshold_event,bladder_before_ml,bladder_after_ml,void_ml,glucose_mg,glucose_mg_dl,glucose_pct_wv,sleep_pressure_pct,pulse_bpm,blood_glucose_mg_dl,fluid_retained_ml,available_carb_eaten_g,stomach_carb_g,intestine_carb_g,absorbed_carb_g,excreted_mg_interval,delivered_mg_interval,bladder_glucose_before_mg,bladder_glucose_after_mg,bladder_glucose_before_mg_dl,bladder_glucose_before_pct_wv,meal_at_start_g,meal_carb_g,meal_sugars_g,drink_at_start_ml',
     ];
     const value = (v) => (v == null ? '' : Number(v.toFixed(8)));
     for (const [i, r] of runs.entries()) {
       if (!r?.stats) continue;
       const { plan, day, stats } = r;
       for (let at = plan.start; at <= plan.end; at++) {
-        const { action, hit, sample, before, volume, pressure, pulse, glucose, retained } = reading(r, at);
+        const point = reading(r, at);
+        const { action, hit, sample, before, volume, pressure, pulse, glucose, retained } = point;
+        const entry = r.steps.find((s) => s.best.at === at)?.best.job.input;
+        const meal = entry?.kind === 'meal' ? entry : null;
         const event = hit ? (hit.awake ? 'before_sleep' : 'wake') : at === stats.deferred ? 'deferred' : '';
         lines.push(
           [
@@ -357,6 +532,20 @@
               pulse,
               glucose,
               retained,
+              point.consumed,
+              point.stomach,
+              point.intestine,
+              point.absorbed,
+              point.excreted,
+              point.delivered,
+              point.urinaryMass,
+              point.urinaryLeft,
+              point.urine,
+              point.urine === null ? null : point.urine / 1000,
+              meal?.items?.reduce((sum, v) => sum + v.grams, 0),
+              meal?.amount,
+              meal?.sugars,
+              entry?.kind === 'water' ? entry.amount : null,
             ].map(value),
           ].join(','),
         );
@@ -366,6 +555,12 @@
   }
   S.HomeOvernight = Object.freeze({
     csv,
+    series,
+    peakAt,
+    resolve,
+    recipe,
+    resize,
+    dinner,
     reading,
     interval,
     request,

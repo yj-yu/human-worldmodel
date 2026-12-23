@@ -260,6 +260,101 @@ async function main() {
   close(c.stats.samples[0].mgDl, 20.941945835493414);
   close(e.stats.samples[0].mgDl, 23.38978743126805);
   assert.deepEqual(origin, source);
+  {
+    // Keep the clock, plate identity and ingestion duration identical while
+    // varying the portion. Rebuild the alternative from the food table.
+    const dinnerText =
+      '밤 10시 10분, 초코파이 한 상자 먹고 물 400mL 마시고 방광이 350mL 차면 깨서 화장실 갔다가 아침 7시까지 다시 자';
+    const full = await read(dinnerText);
+    assert.equal(full.setup.day.start, 1330);
+    assert.deepEqual(full.overnight, { ...N.dinner(), alarm: 420 });
+    const english = await read(
+      '22:10, eat a box of choco pies then drink 400 ml of water and sleep until 7am, wake at 350 ml',
+    );
+    assert.deepEqual(english.overnight, full.overnight);
+    const copy = structuredClone(full.overnight);
+    const [box, single] = N.alternatives(dinner, player.p, { ...full.overnight, otherGrams: 39 });
+    assert.deepEqual(full.overnight, copy);
+    for (const r of [box, single]) {
+      audit(r);
+      replay(r);
+      assert.equal(r.steps[1].reason, 'drink');
+      assert.equal(r.steps[0].end, 20);
+      assert.equal(r.steps[1].at, 20);
+      assert.equal(r.steps[1].job.input.amount, 400);
+      assert.deepEqual(
+        r.stats.samples.map((v) => v.at),
+        [105, 302],
+      );
+      for (let at = 0; at <= r.plan.end; at++) {
+        const p = N.reading(r, at);
+        close(p.consumed, p.stomach + p.intestine + p.absorbed);
+        close(p.urinaryMass, p.urinaryLeft + (p.sample?.mg ?? 0));
+        if (p.before > 0) close(p.urine, (100 * p.urinaryMass) / p.before);
+        else assert.equal(p.urine, null);
+      }
+    }
+    assert.deepEqual(box.day.events, c.day.events);
+    assert.deepEqual(box.stats.samples, c.stats.samples);
+    assert.equal(N.recipe(single.plan.before).grams, 39);
+    assert.equal(single.steps[0].job.input.sugars, 14);
+    assert.equal(box.steps[0].job.input.sugars, 168);
+    assert.equal(N.peakAt(box, 'glucose'), 50);
+    assert.equal(N.peakAt(single, 'glucose'), 55);
+    close(N.reading(box, 105).urine, 20.941945835493414);
+    close(N.reading(single, 105).urine, 2.249788713914642);
+    const lines2 = N.csv([box, single]).trim().split('\n');
+    assert.equal(lines2.length, 1063);
+    const readCell = (i, k) => lines2[1 + i].split(',')[lines2[0].split(',').indexOf(k)];
+    assert.equal(readCell(0, 'meal_at_start_g'), '468');
+    assert.equal(readCell(531, 'meal_at_start_g'), '39');
+    assert.equal(readCell(20, 'drink_at_start_ml'), '400');
+    assert.equal(readCell(105, 'bladder_glucose_after_mg'), '0');
+    assert.equal(readCell(105, 'bladder_glucose_before_mg_dl'), readCell(105, 'glucose_mg_dl'));
+    assert.equal(readCell(80, 'glucose_mg_dl'), '');
+    close(Number(readCell(80, 'bladder_glucose_before_mg_dl')), 26.168906719300416);
+    const mixed = await read(
+      '밤 10시부터 김밥 한 줄 먹고 실내 자전거 120W로 20분 타고 물 한 잔 마시고 아침 7시까지 자',
+    );
+    assert.equal(mixed.setup.day.start, 1320);
+    assert.equal(mixed.overnight.water, 250);
+    assert.deepEqual(
+      mixed.overnight.before.map((v) => v.input.kind),
+      ['meal', 'ergometer'],
+    );
+    const [bike, noDrink] = N.alternatives(dinner, player.p, mixed.overnight);
+    replay(bike);
+    replay(noDrink);
+    assert.equal(bike.steps[1].job.input.amount, 120);
+    assert.equal(noDrink.plan.water, 0);
+    const userVoid = await read('초코파이 한 상자 먹고 한 시간 뒤 소변 보고 아침까지 자');
+    assert.equal(userVoid.overnight.alarm, 420);
+    const [asked] = N.alternatives(dinner, player.p, userVoid.overnight);
+    replay(asked);
+    const first = asked.stats.samples[0];
+    assert.equal(first.at, 80);
+    assert.equal(first.requested, true);
+    assert.equal(first.hit, undefined);
+    assert.equal(asked.stats.wakes.length, 1);
+    assert.equal(N.reading(asked, 80).hit, undefined);
+    assert.equal(N.reading(asked, 80).action, 'void');
+    assert.equal(N.reading(asked, 80).volume, 0);
+    assert(first.ml < asked.plan.limit);
+    assert.equal(N.reading(asked, 80).urine, first.mgDl);
+    const goals = await read('초코파이 3개 먹고 물 마신 뒤 아침까지 자');
+    assert.equal(goals.overnight.water, 250);
+    assert.equal(N.recipe(goals.overnight.before).grams, 117);
+    assert.throws(
+      () => N.start(dinner, { before: [{ id: 'bed', input: { kind: 'asleep', duration: 25 } }] }),
+      /nightBefore/,
+    );
+    assert.throws(() => N.start(dinner, { before: Array(9).fill(N.dinner().before[0]) }), /nightBefore/);
+    assert.throws(() => N.start(dinner, { prior: 'skipped' }), /nightBefore/);
+    assert.throws(() => N.resize(N.dinner().before, 'pie', 0), RangeError);
+    const [shorter, longer] = N.alternatives(dinner, player.p, { ...N.dinner(), minutes: 21 });
+    assert.equal(shorter.error.message, 'nightShort');
+    assert.equal(longer.stats.asleep, 1);
+  }
   console.log('overnight checks passed');
 }
 main().catch((err) => {

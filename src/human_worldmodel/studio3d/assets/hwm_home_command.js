@@ -382,10 +382,15 @@
     if (weather) return { sky: weather };
     const direct = I.link(s)?.request || s;
     const span = S.HomeOvernight?.interval(direct);
-    if (span) return { overnight: span.goal, ...(span.edit ? { setup: simulate(record, span.edit) } : {}) };
+    async function overnight(goal, edit) {
+      const setup = edit ? simulate(record, edit) : null;
+      const options = await S.HomeOvernight.resolve(goal, setup?.day ?? record.day, analyze);
+      return { overnight: options, ...(setup ? { setup } : {}) };
+    }
+    if (span) return overnight(span.goal, span.edit);
     const request = parse(direct);
     const goal = S.HomeOvernight?.request(request?.text ?? direct);
-    if (goal) return { overnight: goal, ...(request ? { setup: simulate(record, request.edit) } : {}) };
+    if (goal) return overnight(goal, request?.edit);
     const route = S.HomeResponse.read;
     const tasks = S.HomeTasks?.request(request?.text ?? direct);
     if (tasks) return { tasks, ...(request ? { setup: simulate(record, request.edit) } : {}) };

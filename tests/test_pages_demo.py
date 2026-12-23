@@ -297,6 +297,92 @@ def test_overnight_alarm_replays_both_choices_but_only_runs_the_selected_path(st
     assert not errors and not requests
 
 
+def test_dinner_link_replays_edited_food_and_bladder_samples_on_the_same_clock(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.emulate_media(reduced_motion="reduce")
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/dinner", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat] #hm-on-recipe")
+    page.context.set_offline(True)
+    page.on("request", requests.append)
+    root = page.locator("#hm-root")
+    view = page.locator("#hm-overnight")
+
+    def press(key):
+        root.locator(f'[data-hm="{key}"]:visible').first.click()
+
+    def export(key):
+        with page.expect_download() as saving:
+            press(key)
+        return list(csv.DictReader(io.StringIO(saving.value.path().read_text())))
+
+    assert view.get_attribute("data-action") == "meal"
+    assert view.get_attribute("data-at") == "10"
+    assert page.input_value("#hm-on-from") == "22:10"
+    assert page.is_hidden("#hm-on-config")
+    assert page.is_visible("#hm-on-caution")
+    assert "168 g" in page.inner_text("#hm-on-recipe")
+    press("on-key-stomach")
+    assert "143.4" in page.inner_text("#hm-on-compare")
+    press("on-key-urine")
+    press("on-jump-105")
+    assert "19.884" in page.inner_text("#hm-on-compare")
+    assert "2.224" in page.inner_text("#hm-on-compare")
+    press("on-pick-1")
+    assert view.get_attribute("data-at") == "105"
+    assert "2.224 mg/dL" in page.inner_text("#hm-on-sample")
+    assert "14 g" in page.inner_text("#hm-on-recipe")
+    press("on-edit")
+    page.fill("#hm-on-mass-b", "0")
+    assert page.is_visible("#hm-on-problem")
+    assert page.is_hidden("#hm-on-results")
+    page.fill("#hm-on-mass-b", "78")
+    assert "28 g" in page.inner_text("#hm-on-recipe")
+    page.select_option("#hm-on-vary", "water")
+    assert page.is_hidden("#hm-on-mass-b")
+    assert "168 g" in page.inner_text("#hm-on-recipe")
+    page.select_option("#hm-on-vary", "food")
+    assert page.input_value("#hm-on-mass-b") == "78"
+    assert page.locator("#hm-sheet").evaluate("e => e.scrollWidth <= e.clientWidth")
+    press("back")
+    assert root.get_attribute("data-minute") == "0"
+    page.fill("#hm-input", "초코파이 한 상자 먹고 한 시간 뒤 소변 보고 아침까지 자")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-overnight")
+    press("on-jump-80")
+    assert view.get_attribute("data-action") == "void"
+    assert page.inner_text("#hm-on-now") == "23:30"
+    assert page.input_value("#hm-on-dose") == "0"
+    press("back")
+    page.fill(
+        "#hm-input",
+        "밤 10시 10분, 초코파이 한 상자 먹고 물 400mL 마시고 "
+        "방광이 350mL 차면 깨서 화장실 갔다가 아침 7시까지 다시 자",
+    )
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-overnight")
+    press("on-edit")
+    page.fill("#hm-on-mass-b", "78")
+    press("on-edit")
+    press("on-pick-1")
+    planned = export("on-csv")
+    assert len(planned) == 1062
+    assert planned[0]["meal_at_start_g"] == "468"
+    assert planned[531]["meal_at_start_g"] == "78"
+    assert planned[531 + 20]["drink_at_start_ml"] == "400"
+    assert planned[531 + 105]["threshold_event"] == "wake"
+    assert root.get_attribute("data-minute") == "0"
+    page.click("#hm-on-start")
+    page.wait_for_selector(".on-record", timeout=90000)
+    assert root.get_attribute("data-minute") == "530"
+    actual = export("live-save")
+    assert actual == [dict(row, path="actual") for row in planned[531:]]
+    assert not requests and not errors
+
+
 def test_bed_link_compares_a_temporary_pulse_without_changing_the_day(staged_page):
     page, base, _, started = staged_page
     page.goto(base + "#world/bed", wait_until="domcontentloaded")

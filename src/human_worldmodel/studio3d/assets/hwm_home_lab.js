@@ -143,6 +143,7 @@
         body: t('전신에서 이어 보기', 'Continue in body view'),
         wait: t('시간 보내기', 'Pass time'),
         overnight: t('밤중 화장실과 기상 알람', 'Overnight alarm'),
+        dinner: t('저녁부터 아침까지', 'Dinner to morning'),
         morning: t('밤사이 기록', 'Overnight log'),
         living: t('스스로 생활', 'Autoplay'),
         tasks: t('집안 목표', 'Home goals'),
@@ -197,6 +198,14 @@
         taskMiss: t(
           '남은 시간 안에 마칠 수 없어 여기서 멈췄습니다.',
           'Stopped because the remaining goals no longer fit the deadline.',
+        ),
+        nightShort: t(
+          '취침 전 행동과 이동을 마치고 최소 1분 잘 수 있게 알람을 늦추세요.',
+          'Allow at least one minute of sleep after evening activities and travel.',
+        ),
+        nightBefore: t(
+          '저녁에는 식사, 물, 실내 자전거, 휴식, 배뇨, 손 씻기를 8개까지 넣을 수 있습니다.',
+          'Include up to eight pre-bed actions. Try meals, water, cycling, rest, voiding or washing hands.',
         ),
         nightAmounts: t(
           '물은 0 또는 10~1,000 mL, 깨울 기준은 100~500 mL의 정수로 넣으세요.',
@@ -497,7 +506,7 @@
       if (overnight) {
         overnight.dispose();
         overnight = null;
-        if (root.location.hash === '#world/overnight') {
+        if (['#world/overnight', '#world/dinner'].includes(root.location.hash)) {
           try {
             root.history.replaceState(root.history.state, '', '#world/home');
           } catch {
@@ -1507,12 +1516,21 @@
     function reviewOvernight(values = {}, setup = null, example = false) {
       if (busyNow()) return;
       const base = setup?.day ?? day;
-      const config = nightView.settings(base, values, example);
+      const morning =
+        !setup &&
+        values.alarm != null &&
+        values.alarm < 660 &&
+        base.start === 480 &&
+        !base.at &&
+        !base.events.length;
+      const config = nightView.settings(base, values, example || morning);
+      if (morning && !example && values.water === undefined) config.water = 0;
       show(
-        'overnight',
+        values.before ? 'dinner' : 'overnight',
         (setup ? B.roomPreview(setup, { day, lights, sky }, l) : '') + nightView.markup(config, t),
       );
       overnight = nightView.create({
+        before: config.before,
         scope,
         $,
         l,
@@ -2048,6 +2066,12 @@
           }
           if (k === 'uro' || /^uro-\d+$/.test(k))
             return voidReplay(k === 'uro' ? undefined : Number(k.slice(4)));
+          if (k === 'dinner')
+            return reviewOvernight(
+              S.HomeOvernight.dinner(),
+              null,
+              day.start === 480 && !day.at && !day.events.length,
+            );
           if (k === 'overnight')
             return reviewOvernight({}, null, day.start === 480 && !day.at && !day.events.length);
           if (k.startsWith('on-')) return overnight?.click(k.slice(3));
@@ -2350,7 +2374,8 @@
     status('');
     refresh();
     scene.wake();
-    if (options.overnight) reviewOvernight({}, null, !day.at && !day.events.length);
+    if (options.dinner) reviewOvernight(S.HomeOvernight.dinner(), null, !day.at && !day.events.length);
+    else if (options.overnight) reviewOvernight({}, null, !day.at && !day.events.length);
     else if (options.bed) previewBed();
     else if (options.night) scene.showNight('', { epoch: 310 });
     else if (options.request) {

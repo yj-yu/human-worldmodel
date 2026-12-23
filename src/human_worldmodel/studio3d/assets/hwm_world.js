@@ -2612,7 +2612,9 @@
       });
       panels.packChange(pack.info());
       stage = Stage.stage(host, st, {
-        covered: ['#world/home', '#world/night', '#world/bed', '#world/overnight'].includes(location.hash),
+        covered: ['#world/home', '#world/night', '#world/bed', '#world/overnight', '#world/dinner'].includes(
+          location.hash,
+        ),
         toast,
         values,
         metric,
@@ -2638,6 +2640,7 @@
       ['#world/home', ['apartment']],
       ['#world/night', ['apartment', { night: true }]],
       ['#world/overnight', ['apartment', { overnight: true }]],
+      ['#world/dinner', ['apartment', { dinner: true }]],
       ['#world/bed', ['apartment', { bed: true }]],
       ['#world/labs', ['labs']],
       ['#world/rhythm', ['rhythm-lab']],
