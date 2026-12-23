@@ -311,6 +311,90 @@
     pads.set(side, mesh.patches);
     return mesh.patches;
   }
+  // A folded, pinched header and a continuous quilt share a material
+  // coordinate system, even along the overhang. Cache the two respiratory
+  // endpoints so movement only needs the same interpolation as the shirt.
+  let covers;
+  function bedding(rise) {
+    const cloth = S.HomeMesh.create();
+    const { sub, cross, unit } = S.HomeMesh,
+      wave = Math.sin;
+    const gaussian = (v) => Math.exp(-v * v);
+    function sheet(u, v) {
+      const dx = (u - 0.5) * 1.074;
+      const side = dx + 0.022 * wave(v * 7.33);
+      const turn = 1 / (1 + Math.exp((0.42 - v) * 13));
+      const chest = (0.048 + rise) * gaussian((v - 0.097) / 0.224) * gaussian(dx / 0.241);
+      const trunk = 0.239 * Math.exp(-((side / 0.348) ** 4)) * (1 - 0.666 * turn);
+      const knee = gaussian((dx - 0.108) / 0.108) + gaussian((dx + 0.092) / 0.11);
+      const leg = 0.086 * knee * (0.72 + 0.34 * Math.cos(v * 12.47)) * turn;
+      const crown = 0.017 * gaussian((v - 0.023) * 48);
+      const pleats =
+        0.023 * wave((dx + v * 0.33) * 34) * gaussian((dx - 0.19) / 0.29) +
+        0.018 * Math.cos((dx - v * 0.19) * 24) * gaussian((dx + 0.173) / 0.24);
+      // Gathered fabric beside the shoulders and knees. Individual darts
+      // start and fade inside the cloth instead of running edge to edge.
+      const pull = dx + 0.088 * wave(v * 8.6 + 0.5);
+      const darts =
+        0.016 *
+          wave(59 * pull + 0.52 * wave(112 * pull)) *
+          gaussian((v - 0.34) / 0.255) *
+          gaussian((Math.abs(dx) - 0.255) / 0.14) +
+        0.009 * wave(59 * v - 22 * dx + wave(36 * dx)) * gaussian((v - 0.7) / 0.208);
+      const fold = 0.018 * gaussian((v - 0.133) * 45) - 0.013 * gaussian((v - 0.152) * 54);
+      const cell = (v - 0.14) * 6.2;
+      const channels =
+        (0.5 + 0.5 * Math.cos(2 * pi * cell)) ** 6 + (0.5 + 0.5 * Math.cos(2 * pi * 5 * u)) ** 6;
+      const quilt = v > 0.145 ? 0.008 * (1 - channels) : 0;
+      const hang = Math.max(0, v - 0.885) / 0.115;
+      const hem = Math.abs(dx) / 0.605;
+      const y =
+        0.737 +
+        trunk +
+        leg +
+        chest +
+        crown +
+        fold +
+        pleats * (0.455 + 0.54 * turn) +
+        darts +
+        quilt -
+        0.208 * hang * hang -
+        0.362 * hem ** 9 +
+        0.012 * wave(13 * v + 1.47) * hem ** 3;
+      return [
+        3.075 + dx + 0.014 * wave(16 * v) * hem ** 5,
+        y,
+        -2.869 + v * 1.466 + 0.018 * Math.cos(18 * dx) + 0.007 * wave(7 * v + 23 * dx),
+      ];
+    }
+    const nx = 80;
+    function strip(low, high, n, col) {
+      cloth.patch(nx, n, 1.074, 1.466 * (high - low), col, T.linen, (u, t) => {
+        const v = low + (high - low) * t,
+          d = 0.0002;
+        const vertical = sub(sheet(u, v + d), sheet(u, v - d));
+        const along = sub(sheet(u + d, v), sheet(u - d, v));
+        return [sheet(u, v), unit(cross(vertical, along))];
+      });
+      Object.assign(cloth.patches.at(-1), { region: 13, margin: [low, high - low] });
+    }
+    strip(0, 0.042, 5, 0xe8e1cd);
+    strip(0.042, 0.048, 1, 0x546e65);
+    strip(0.048, 0.056, 1, 0xeae4dc);
+    strip(0.056, 0.067, 1, 0x57796f);
+    strip(0.067, 0.14, 10, 0xe8e1cd);
+    strip(0.14, 1, 100, 0xddd9ca);
+    // Curve the header down behind the chest. Use the local normal of
+    // the upper surface to avoid a sharp change around the shoulders.
+    cloth.patch(nx, 9, 1.074, 0.15, 0xc4b79d, T.linen, (u, v) => {
+      const p = sheet(u, 0),
+        a = v * pi * 0.5;
+      const side = sub(sheet(u + 0.0001, 0), sheet(u - 0.0001, 0));
+      const normal = unit(cross([0, 0.205 * Math.sin(a), 0.041 * Math.cos(a)], side));
+      return [[p[0], p[1] - 0.238 * (1 - Math.cos(a)), p[2] - 0.041 * Math.sin(a)], normal];
+    });
+    return cloth.patches;
+  }
   function build({
     p,
     heading,
@@ -436,7 +520,15 @@
         target[1] += motion.look[1] * forward;
       }
       capsule(1, [0, -0.057, -0.019], [0, 0.047, 0.013], 0.069, 0.093);
-      S.HomeAvatar.head(m, kind === 'asleep', jaw?.parted, motion?.lid, target, !detail, jaw);
+      S.HomeAvatar.head(
+        m,
+        kind === 'asleep' && !action.awake,
+        jaw?.parted,
+        motion?.lid,
+        target,
+        !detail,
+        jaw,
+      );
     }
     function lyingDown() {
       // The mattress, pillows and folded cover are fixed in HomeRoom.
@@ -466,7 +558,15 @@
             rod([0, 0.484, 0], [0, 0.646, -0.036], 0.06, skin, T.skin, 22, 0.051);
             ball(0, 0.629, -0.032, 0.055, 0.062, 0.053, skin, T.skin, 18);
             group(0, 0.546, 0, 0, () => arc(0, 0, 0, 0.084, 0.062, 0.013, trim, T.linen, 0, pi * 2, 22));
-            group(0, 0.657, -0.054, -0.13, head, -0.084, -0.105);
+            group(
+              0,
+              0.657,
+              -0.054,
+              action.awake ? 0.061 : -0.13,
+              head,
+              -0.084,
+              action.awake ? -0.16 : -0.105,
+            );
             for (const side of [-1, 1]) {
               const shoulder = [0.171 * side, 0.446, -0.008];
               ball(...shoulder, 0.08, 0.082, 0.072, shirt, T.linen, 14);
@@ -476,58 +576,10 @@
           0,
           pi / 2,
         );
-      const width = 1.036,
-        depth = 1.458;
-      const gaussian = (n) => Math.exp(-n * n);
-      const height = (dx, v) => {
-        const z = Math.min(1, Math.max(0, v)),
-          edge = dx + 0.029 * Math.sin(z * 6.87);
-        const centre = 0.239 * Math.exp(-((edge / 0.349) ** 4));
-        const chest = (0.048 + rise) * gaussian((v - 0.1) / 0.22);
-        const legs = 0.085 * (gaussian((dx - 0.107) / 0.105) + gaussian((dx + 0.093) / 0.108));
-        const shin = 0.67 + 0.35 * Math.cos(z * 12.47);
-        const turn = 1 / (1 + Math.exp((0.42 - z) * 13));
-        const form = centre * (1 - 0.666 * turn) + chest * gaussian(dx / 0.226) + legs * shin * turn;
-        const seam = gaussian((z - 0.023) * 48);
-        const roll =
-          0.023 * Math.sin((dx + z * 0.33) * 34) * gaussian((dx - 0.19) / 0.29) +
-          0.018 * Math.cos((dx - z * 0.19) * 24) * gaussian((dx + 0.173) / 0.24);
-        return (
-          0.737 +
-          form +
-          roll * (0.46 + 0.54 * turn) +
-          0.017 * seam -
-          (0.215 * Math.max(0, z - 0.884) ** 2) / 0.01346 -
-          0.37 * (Math.abs(dx) / 0.604) ** 8
-        );
-      };
-      const surface = (u, v) => {
-        const dx = (u - 0.5) * width;
-        const d = 0.001;
-        const nx = (height(dx - d, v) - height(dx + d, v)) / (2 * d);
-        const nz = (height(dx, v - d) - height(dx, v + d)) / (2 * d * depth);
-        return [
-          [x + dx, height(dx, v), -2.869 + v * depth + 0.019 * Math.cos(19 * dx)],
-          S.HomeMesh.unit([nx, 1, nz]),
-        ];
-      };
-      const blanket = (v0, v1, rows, c) =>
-        m.patch(32, rows, width, (v1 - v0) * depth, c, T.linen, (u, v) => surface(u, v0 + (v1 - v0) * v));
+      covers ??= [bedding(-0.006), bedding(0.027)];
       const start = m.patches.length;
-      blanket(0.065, 1, 27, 0xe6ddd0);
-      blanket(0.059, 0.065, 1, 0x82958b);
-      blanket(0.05, 0.059, 1, 0xf5ede2);
-      blanket(0.044, 0.05, 1, 0x82958b);
-      blanket(0, 0.044, 4, 0xe9dfcc);
+      m.blend(covers[0], covers[1], Math.max(0, Math.min(1, (rise + 0.006) / 0.033)));
       cover(start);
-      m.patch(32, 5, width, 0.15, 0xc7b59a, T.linen, (u, v) => {
-        const [p] = surface(u, 0),
-          a = v * pi * 0.5;
-        return [
-          [p[0], p[1] - 0.27 * (1 - Math.cos(a)), p[2] - 0.037 * Math.sin(a)],
-          [0, Math.cos(a), -Math.sin(a)],
-        ];
-      });
     }
     // Place the elbow on the circle where two fixed-length links meet.
     // A downward and outward pole keeps it clear of the torso and plate.

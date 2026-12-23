@@ -562,6 +562,7 @@
         gl.uniform1f(u.uPantry, scene.cabinet || 0);
         gl.uniform1i(u.grain, 0);
         gl.uniform1i(u.monitor, 2);
+        gl.uniform1i(u.uNightClock, Math.floor(scene.minute || 0) % 1440);
         gl.uniform1i(u.uRoom, 6);
         gl.uniform1i(u.uField, 7);
         gl.uniform3fv(u.uOrigin, origin);
@@ -787,6 +788,7 @@
         scene.pivot?.elapsed,
         phase,
         a?.kind,
+        a?.awake,
         a?.id,
         a?.phase,
         a?.typing?.phrase ?? a?.typing?.text,
@@ -1233,6 +1235,7 @@
         gl.uniform3fv(u.uGridScale, gridScale);
         gl.uniform3fv(u.uInset, cell);
         gl.uniform1i(u.monitor, 2);
+        if (u.uNightClock) gl.uniform1i(u.uNightClock, Math.floor(scene.minute || 0) % 1440);
         gl.uniform1i(u.uRoom, 6);
         gl.uniform1i(u.uReflection, plane > 0 ? 3 : 0);
         gl.uniform1f(u.uMirror, plane);

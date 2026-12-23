@@ -93,7 +93,39 @@ vec3 printArt(vec2 uv,float type){
 vec3 dialAt(vec2 st){
   return texture(uRoom,vec2(.75,.25)+st*.249).rgb;
 }
+// A physical seven-segment face under the glass of HomeRoom.bedside.
+// Evaluate on that surface in both paths, before resolving deferred colour.
+uniform int uNightClock;
+float glowBar(vec2 d,float span){
+  return length(vec2(max(0.,abs(d.x)-span),d.y));
+}
+float bedsideDigit(int value,vec2 q){
+  const int masks[10]=int[10](63,6,91,79,102,109,125,7,127,111);
+  int m=masks[value];
+  float d=.08;
+  if((m&1)!=0)d=min(d,glowBar(q-vec2(0.,.028),.012));
+  if((m&2)!=0)d=min(d,glowBar(q.yx-vec2(.014,.014),.011));
+  if((m&4)!=0)d=min(d,glowBar(q.yx-vec2(-.014,.014),.011));
+  if((m&8)!=0)d=min(d,glowBar(q+vec2(0.,.028),.012));
+  if((m&16)!=0)d=min(d,glowBar(q.yx+vec2(.014,.014),.011));
+  if((m&32)!=0)d=min(d,glowBar(q.yx+vec2(-.014,.014),.011));
+  if((m&64)!=0)d=min(d,glowBar(q,.012));
+  return d;
+}
+vec3 bedsideTime(vec3 p){
+  vec2 q=vec2(dot(p.xz-vec2(2.359,-3.215),vec2(.96638998,-.25708055)),p.y-.561);
+  int hour=uNightClock/60, mins=uNightClock%60;
+  float d=length(vec2(q.x,abs(q.y)-.011));
+  d=min(d,bedsideDigit(hour/10,q+vec2(.075,0.)));
+  d=min(d,bedsideDigit(hour%10,q+vec2(.031,0.)));
+  d=min(d,bedsideDigit(mins/10,q-vec2(.031,0.)));
+  d=min(d,bedsideDigit(mins%10,q-vec2(.075,0.)));
+  float px=clamp(max(fwidth(q.x),fwidth(q.y)),.00035,.02);
+  float radiance=(1.-smoothstep(.0026-px*.53,.0026+px*.53,d))*min(1.,.0065/px);
+  return vec3(.052,.087,.101)+vec3(1.,.733,.387)*(radiance+.23*exp(-180.*d));
+}
 vec3 displayAt(vec3 P){
+  if(P.x>2.1 && P.x<2.6 && P.z< -3.05)return bedsideTime(P);
   // A 256-pixel front panel and a round cap below the wall displays.
   if(P.x< -4.2 && P.y<1.){
     vec2 st=P.y>.72 ? vec2(256.,912.)+vec2(-P.z+(${cleaner.z}),P.x- (${cleaner.x}))* (96./.068):
@@ -1073,7 +1105,21 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    // Leave the weave fixed to the moving sleeve and trouser rings.
    albedo*=.961+.078*noiseAt(chart*vec2(256.,86.));
  }else albedo*=.794+.253*tex+.138*broad;
- if(m==3 && layer==4 && chart.x>23.5){
+ if(m==3 && layer==4 && chart.x>25.5){
+   vec2 q=vec2(chart.x-26.,chart.y);
+   vec2 grid=vec2(5.*q.x,6.2*(q.y-.14));
+   vec2 mm=q*vec2(1074.,1466.);
+   float px=max(.2,length(fwidth(mm)));
+   vec2 d=abs(fract(grid+.5)-.5)*vec2(214.8,236.45);
+   float stitch=1.-smoothstep(.36,1.1+px,abs(min(d.x,d.y)-1.8));
+   float fold=exp(-.008*pow(min(d.x,d.y),2.));
+   float pattern=smoothstep(.137,.151,q.y);
+   float edge=abs(mm.y-159.);
+   float trim=1.-smoothstep(.21,.9+px,abs(edge-1.9));
+   float grain=sin(4.8*mm.y)*.036+sin(4.8*mm.x)*.038;
+   albedo*=1.-pattern*.083*fold-.19*min(1.,1.5/px)*(pattern*stitch+trim)
+           +grain*(1.-smoothstep(.4,1.5,px))+.07*(tex-.5);
+ }else if(m==3 && layer==4 && chart.x>23.5){
    // Two diagonal sets of yarn on the watch band, filtered in chart space.
    vec2 yarn=vec2((chart.x-24.)*161.,chart.y*31.);
    float fade=1.-smoothstep(.28,1.18,length(fwidth(yarn)));
@@ -1517,7 +1563,15 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
 #endif
  }
  vec3 lin=albedo*albedo*irradiance;
- if(m==8)lin=albedo*albedo*(1.2+5.8*lamp);
+ if(m==8){
+   lin=albedo*albedo*(1.2+5.8*lamp);
+   if(P.x>2.19&&P.x<2.51&&P.z< -3.24&&P.y<.9){
+     vec3 radius=vec3(P.x-2.351,0.,P.z+3.401);
+     float seam=abs(dot(normalize(radius),n));
+     float z=(P.y-.764)*9.;
+     lin*=(.455+.66*seam)*(.64+.68*exp(-1.3*z*z))*(.88+.18*tex);
+   }
+ }
  // Chili oil changes both reflected colour and the strength of the
  // window reflection. A low-frequency mask breaks up the oily film.
  bool stock=m==17&&albedo.r>albedo.b+.18;
@@ -1663,7 +1717,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  c=(c*(1.81*c+.21))/(c*(1.58*c+.78)+.158);
  c=pow(c,vec3(.506));
  c=mix(c,vec3(.837,.891,.943),min(.15,dist*.0033)*uLight.x);
- if(layer==4 && (uFabric[3].w>.0||uClothScale>.0) && (m==28||m==29||(m==3&&chart.x>3.5)))
+ if(layer==4 && (uFabric[3].w>.0||uClothScale>.0) && (m==28||m==29||(m==3&&chart.x>3.5&&chart.x<23.5)))
    c=showWater(c,m,chart,abs(dot(v,n)));
  if(layer==4 && uShirtSelection>0 && (m==28||m==29||m==3)){
    int panel=shirtPanel(m,chart);

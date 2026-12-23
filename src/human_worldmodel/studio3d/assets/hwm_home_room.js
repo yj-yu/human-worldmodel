@@ -1005,22 +1005,178 @@
       });
     }
     kitchen();
+    // A lens-shaped pair of panels pinched together at the welt. Small
+    // gathers start at different points along each edge of the four cases.
+    function pillow(x, y, z, w, h, d, colour, tilt, key) {
+      group(
+        x,
+        y,
+        z,
+        0,
+        () => {
+          const seamColour = colour === white ? 0xe6d8c6 : 0x77887c;
+          const shell = (u, v, side) => {
+            const a = Math.sin((u - 0.5) * pi),
+              b = Math.sin((v - 0.5) * pi);
+            const q = Math.max(0, Math.cos((u - 0.5) * pi) * Math.cos((v - 0.5) * pi));
+            const crest = Math.pow(q, 0.855),
+              corner = a * a * b * b;
+            const along = Math.abs(a) > 0.775 ? b + 0.22 * a : a - 0.11 * b;
+            const wave =
+              0.024 * Math.cos(27 * along + key + 6 * q) + 0.051 * Math.sin(42 * along - 7 * q + key);
+            const dip = Math.exp(-((a - 0.019) ** 2 * 10 + b * b * 4));
+            const puff = crest * (1 + wave * (1 - q) * 2.7 - (key === 1 ? 0.13 : 0.032) * dip);
+            return [
+              w * 0.5 * a * (1 - 0.068 * b ** 6 + 0.017 * b * Math.sin(key)),
+              h * (0.5 * side * puff + 0.038 * Math.sin(4 * a + key) * b + 0.146 * corner - 0.026 * b),
+              d * 0.5 * b * (1 - 0.094 * a ** 6 + 0.029 * a * Math.cos(key)),
+            ];
+          };
+          for (const side of [1, -1]) {
+            patch(32, 20, w, d, colour, T.linen, (u, v) => {
+              const p = shell(u, v, side),
+                eps = 0.0001;
+              const tangent = (a, b) =>
+                S.HomeMesh.sub(
+                  shell(Math.min(1, u + a), Math.min(1, v + b), side),
+                  shell(Math.max(0, u - a), Math.max(0, v - b), side),
+                );
+              const n = S.HomeMesh.unit(S.HomeMesh.cross(tangent(0, eps), tangent(eps, 0)));
+              return [p, n.map((v) => v * side)];
+            });
+          }
+          // Bias tape at the perimeter. Use a continuous seam at the front.
+          part(
+            0,
+            () => {
+              for (const v of [0, 1]) {
+                patch(32, 6, w, 0.022, seamColour, T.linen, (u, t) => {
+                  const p = shell(u, v, 1),
+                    b = pi * 2 * t,
+                    n = [0, Math.cos(b), Math.sin(b)];
+                  return [S.HomeMesh.add(p, S.HomeMesh.scale(n, 0.0032)), n];
+                });
+              }
+              for (const u of [0, 1]) {
+                patch(20, 5, d, 0.022, seamColour, T.linen, (v, t) => {
+                  const p = shell(u, v, 1),
+                    b = pi * 2 * t,
+                    n = [Math.sin(b), Math.cos(b), 0];
+                  return [S.HomeMesh.add(p, S.HomeMesh.scale(n, 0.0032)), n];
+                });
+              }
+            },
+            0.54,
+          );
+        },
+        0,
+        tilt,
+      );
+    }
+    function bedside() {
+      fit('night', 0.242, 0.48, oak, T.veneer, 0.028);
+      part(
+        0,
+        () => {
+          B(2.34, 0.288, -3.117, 0.428, 0.255, 0.018, walnut, T.veneer, 0.008);
+          B(2.34, 0.296, -3.105, 0.404, 0.208, 0.015, oak, T.veneer, 0.004);
+          B(2.34, 0.305, -3.078, 0.122, 0.013, 0.018, gold, T.brass, 0.006);
+          for (const k of [-1, 1]) B(2.34 + k * 0.047, 0.305, -3.092, 0.009, 0.01, 0.025, gold, T.brass);
+          // The luminous shade shares the same centre as the area emitter.
+          const x = 2.351,
+            z = -3.401;
+          L(
+            x,
+            0.482,
+            z,
+            [
+              [0, 0],
+              [0.078, 0],
+              [0.08, 0.01],
+              [0.088, 0.031],
+              [0.088, 0.052],
+              [0.083, 0.065],
+              [0.059, 0.1],
+              [0.041, 0.122],
+              [0.033, 0.138],
+              [0, 0.139],
+            ],
+            0x537470,
+            T.ceramic,
+            28,
+          );
+          for (const [a, r] of [
+            [0.491, 0.08],
+            [0.543, 0.085],
+            [0.618, 0.033],
+          ])
+            arc(x, a, z, r, r, 0.0029, gold, T.brass, 0, 2 * pi, 28);
+          post(x, 0.618, z, 0.014, 0.09, gold, T.brass);
+          E(x, 0.759, z, 0.052, 0.065, 0.052, 0xe9c491, T.bulb, 20);
+          // Thirty-six ridges and a fine contrasting hem at either end.
+          for (const [lo, hi, c] of [
+            [0, 0.028, 0x705132],
+            [0.028, 0.975, 0xab906c],
+            [0.975, 1, 0x765637],
+          ]) {
+            patch(144, 2, 0.81, 0.198 * (hi - lo), c, T.bulb, (u, v, i) => {
+              const a = 2 * pi * u,
+                f = lo + v * (hi - lo),
+                r = 0.146 - 0.039 * f + 0.0039 * Math.cos(i * pi * 0.5);
+              const sin = Math.sin(a),
+                cos = Math.cos(a),
+                slope = 1.08 * Math.sin(i * pi * 0.5);
+              return [
+                [x + r * cos, 0.672 + 0.19 * f, z + r * sin],
+                S.HomeMesh.unit([cos - slope * sin, 0.2, sin + slope * cos]),
+              ];
+            });
+          }
+          // The face in displayAt is aligned to the front glass in this frame.
+          group(2.359, 0.561, -3.215, 0.26, () => {
+            for (const k of [-1, 1]) {
+              B(k * 0.091, -0.068, 0.001, 0.037, 0.021, 0.068, coal, T.paint, 0.006, 1);
+              B(k * 0.099, 0.062, -0.008, 0.034, 0.009, 0.024, gold, T.brass, 0.004, 1);
+            }
+            B(0, 0, 0, 0.279, 0.119, 0.113, 0x34504d, T.paint, 0.022, 3);
+            B(0, 0, 0.056, 0.255, 0.101, 0.009, gold, T.brass, 0.0044, 2);
+            B(0, 0, 0.061, 0.246, 0.092, 0.007, 0x1e2225, T.paint, 0.003, 1);
+            patch(1, 1, 0.234, 0.083, 0x262524, T.display, (u, v) => [
+              [(u - 0.5) * 0.234, (v - 0.5) * 0.083, 0.065],
+              [0, 0, 1],
+            ]);
+          });
+        },
+        0.65,
+      );
+    }
     function bedroom() {
       fit('bed', 0.199, 0.375, walnut, T.veneer, 0.036);
       B(3.48, 0.648, -3.574, 1.88, 1.128, 0.132, oak, T.oak, 0.029);
       cushion(3.48, 0.419, -2.516, 1.692, 0.287, 2.06, cream);
-      for (const x of [3.065, 3.891]) {
-        cushion(x, 0.703, -3.135, 0.704, 0.214, 0.431, white, 0, 0.343);
-        cushion(x, 0.793, -3.322, 0.748, 0.304, 0.424, 0x96a399, 0, 0.355);
+      // Recessed walnut slats and two oak rails above the cushions.
+      part(
+        0,
+        () => {
+          B(3.48, 1.012, -3.501, 1.788, 0.307, 0.014, 0x59392a, T.veneer, 0.005, 1);
+          for (let i = 0; i < 42; i++)
+            B(2.623 + i * 0.0418, 1.012, -3.483, 0.035, 0.301, 0.029, 0xad7952, T.veneer, 0.006, 1);
+          for (const dy of [-0.165, 0.165])
+            B(3.48, 1.012 + dy, -3.486, 1.836, 0.028, 0.039, oak, T.oak, 0.005, 1);
+          B(3.48, 1.192, -3.489, 1.824, 0.004, 0.02, gold, T.brass);
+        },
+        0.66,
+      );
+      for (const [i, x] of [3.065, 3.891].entries()) {
+        pillow(x, 0.704, -3.135, 0.742, 0.221, 0.462, white, 0.288, 1 + i);
+        pillow(x, 0.794, -3.313, 0.794, 0.293, 0.453, 0x92a59b, 0.41, 3 + i);
       }
       cushion(3.48, 0.565, -2.202, 1.801, 0.239, 1.533, 0xf1eae0);
       cushion(3.48, 0.659, -2.67, 1.833, 0.151, 0.334, 0xdbd2c0);
       cushion(3.48, 0.681, -1.835, 1.81, 0.072, 0.417, 0x8d7861);
-      for (let i = 0; i < 12; i++) B(2.664 + i * 0.151, 0.713, -1.839, 0.014, 0.011, 0.389, 0xb08f70, T.linen);
-      fit('night', 0.242, 0.48, oak, T.veneer, 0.028);
-      post(2.351, 0.483, -3.401, 0.088, 0.036, gold, T.brass);
-      post(2.351, 0.515, -3.401, 0.011, 0.187, gold, T.brass);
-      E(2.351, 0.764, -3.401, 0.128, 0.11, 0.128, cream, T.bulb);
+      for (let i = 0; i < 12; i++)
+        B(2.664 + i * 0.151, 0.713, -1.839, 0.014, 0.011, 0.389, 0xb08f70, T.linen);
+      bedside();
       fit('work', 0.742, 0.063, oak, T.oak, 0.023);
       const [, north, , south] = M.furniture.work;
       for (const z of [north + 0.08, south - 0.088]) B(4.688, 0.355, z, 0.476, 0.715, 0.055, walnut, T.oak);
