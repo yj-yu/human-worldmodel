@@ -338,6 +338,10 @@
 
 ## 얼굴을 따라가며 한입 보기
 
+[얼굴 시점 열기](https://yj-yu.github.io/human-worldmodel/#world/face) · [동공 비교 열기](https://yj-yu.github.io/human-worldmodel/#world/pupil)
+
+인물 주위를 돌면 각막에 비치는 창틀과 머릿결의 윤기가 함께 움직인다. 한입을 먹을 때 두 눈은 같은 조각을 바라보고, 눈꺼풀은 손을 내려다보는 시선을 따라간다. 카메라를 옮겨도 시뮬레이션에서 시선이 향하는 곳은 바뀌지 않는다. WebGL을 쓸 수 없으면 두 링크 모두 동공 비교 도식을 연다.
+
 [![식탁에서 초코파이를 입에 가까이 가져온 순간의 얼굴 시점](images/home-face.jpg)](https://yj-yu.github.io/human-worldmodel/#world/home)
 
 1. **초코파이 한 상자 먹고 물 300mL 마시기**를 입력한다. **각 행동을 시작할 때 일시 정지**를 켜고 출발한다.

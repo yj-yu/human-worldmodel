@@ -2411,6 +2411,8 @@
     else if (options.dinner) reviewOvernight(S.HomeOvernight.dinner(), null, !day.at && !day.events.length);
     else if (options.overnight) reviewOvernight({}, null, !day.at && !day.events.length);
     else if (options.bite) previewBite();
+    else if (options.face && !scene.flat) scene.showFace();
+    else if (options.face || options.pupil) scene.showPupil('');
     else if (options.bed) previewBed();
     else if (options.night) scene.showNight('', { epoch: 310 });
     else if (options.request) {

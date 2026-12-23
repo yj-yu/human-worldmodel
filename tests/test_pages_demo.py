@@ -297,6 +297,30 @@ def test_overnight_alarm_replays_both_choices_but_only_runs_the_selected_path(st
     assert not errors and not requests
 
 
+@pytest.mark.parametrize("route", ["face", "pupil"])
+def test_portrait_link_keeps_the_same_visit_without_webgl(staged_page, route):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.emulate_media(reduced_motion="reduce")
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/" + route, wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat][data-eye=true] #hm-eye")
+    page.context.set_offline(True)
+    page.on("request", requests.append)
+    assert page.is_hidden("#hm-eye-zoom")
+    page.click("#hm-eye-B")
+    page.fill("#hm-eye-lux", "80")
+    assert page.inner_text("#hm-eye-B-mm") == "2.85"
+    page.click('[data-hm="eye-close"]')
+    page.wait_for_selector("#hm-root[data-eye=false]")
+    assert page.url.endswith("#world/home")
+    assert page.get_attribute("#hm-root", "data-actions") == "0"
+    assert page.get_attribute("#hm-root", "data-minute") == "0"
+    assert not requests and not errors
+
+
 def test_bite_preview_follows_the_same_plate_without_writing_a_visit(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 390, "height": 844})

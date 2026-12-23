@@ -52,6 +52,35 @@ function seam({ points, nx, ny }) {
 const triangles = (parts) => parts.reduce((n, p) => n + 2 * p.nx * p.ny, 0);
 const ears = (parts) => parts.filter((p) => p.m === G.Mat.skin && p.region === 8);
 const hair = (parts) => parts.filter((p) => p.m === G.Mat.hair);
+// The shaded tangent should follow its own posed ribbon even when the
+// adjacent pixel is skin. Decode the packed lanes at all four resolutions.
+function checkComb(patches) {
+  const { vertices } = G.arrays(patches);
+  let at = 0;
+  for (const { nx, ny, region, color } of patches) {
+    const row = (nx + 1) * 13;
+    for (let j = 0; j <= ny; j++) {
+      for (let i = 0; i <= nx; i++, at += 13) {
+        const lo = j ? at - row : at;
+        const hi = j < ny ? at + row : at;
+        const dx = vertices[hi] - vertices[lo];
+        const dy = vertices[hi + 1] - vertices[lo + 1];
+        const dz = vertices[hi + 2] - vertices[lo + 2];
+        const len = Math.hypot(dx, dy, dz);
+        assert(len > 1e-8);
+        near(2 * vertices[at + 6] - 1, dx / len);
+        near(2 * vertices[at + 7] - 1, dy / len);
+        near(2 * vertices[at + 8] - 1, dz / len);
+        near(vertices[at + 11], 2 * (region || 0) + i / nx);
+        const v = vertices[at + 12];
+        const index = Math.floor(v / 2 + 0.125);
+        assert.equal(index, color >> 16);
+        near(v - 2 * index, j / ny, 0.00001);
+      }
+    }
+  }
+  assert.equal(at, vertices.length);
+}
 const lips = (parts) => parts.find((p) => p.m === G.Mat.skin && p.region === 7);
 for (const coarse of [false, true]) {
   const nearHead = localHead(coarse, false);
@@ -67,6 +96,7 @@ for (const coarse of [false, true]) {
     [true, wide],
     [false, nearHead],
   ]) {
+    checkComb(hair(parts));
     const bite = localHead(coarse, distant, 0, Jaw.cycle(0.4));
     assert.equal(ears(parts).length, 2);
     for (const e of ears(parts)) seam(e);
@@ -142,6 +172,7 @@ for (const coarse of [false, true]) {
   near(start[0][1], 0);
   assert(start[0][0] > offsets(mesh([0, -0.0015, -3]))[0][0]);
   const turned = mesh(center, 0, coarse, false, 1.12);
+  checkComb(hair(turned));
   const skin = (parts) => G.arrays(parts.filter((p) => p.m === G.Mat.face)).vertices;
   const a = skin(base),
     b = skin(turned);

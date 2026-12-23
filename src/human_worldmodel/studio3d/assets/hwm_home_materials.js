@@ -1069,6 +1069,12 @@ void main(){
  }
 ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  float fibreSize=0.;
+ float along=chart.y;
+ if(m==22){
+   float shade=floor(chart.y*.5+.125);
+   along-=2.*shade;
+   albedo=mix(vec3(.158,.116,.082),vec3(.291,.203,.146),sat((shade-42.)/21.));
+ }
 #ifndef QUICK
  vec3 cornea=vec3(0.);
  float wetnessEye=0.;
@@ -1280,16 +1286,26 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    float d=length(q);
    float pupil=.5*uPupil;
    vec3 iris=mix(vec3(.043,.033,.032),vec3(.242,.137,.069),smoothstep(pupil-.49,pupil+.49,d));
-   albedo=mix(iris,vec3(.851,.792,.755),smoothstep(4.4,7.1,d));
-   albedo*=.952-.325*smoothstep(.46,.99,chart.y);
-   q.x*=C.b<.5?-1.:1.;
-   albedo+=.587*(1.-smoothstep(.12,1.85,length(q-vec2(-1.59,1.31))));
+   albedo=mix(iris,vec3(.761,.692,.664),smoothstep(4.8,6.7,d));
+   albedo*=.937-.347*smoothstep(.39,.99,chart.y)-.193*abs(chart.x*2.-1.);
+   vec2 xy=vec2(C.b<.5?-1.:1.,1.)*(q/7.82+gaze/11.8);
+   vec3 film=mat3(uHead)*normalize(vec3(xy,-sqrt(max(.047,1.-dot(xy,xy)))));
+   vec3 ray=reflect(-v,film);
+   vec3 src=normalize(vec3(P.x>1.9?3.53:-3.753,2.31,-3.79)-P);
+   float glow=pow(sat(dot(src,ray)),36.)*(1.-smoothstep(5.1,7.31,d));
+   albedo+=vec3(.85,.897,.944)*uLight.x*glow;
    spec=.011;
    l.r+=.028;
- }else if(m==22&&chart.x<1.5){
-   float clip=smoothstep(.91,1.41,abs(chart.x-.5)*6.2831853);
-   float fade=1.-smoothstep(-.018,.042+.134*clip,chart.y);
-   albedo=mix(albedo,vec3(.529,.35,.26),fade*clip*.88);
+ }else if(m==22){
+   if(chart.x<1.5){
+     float clip=smoothstep(.91,1.41,abs(chart.x-.5)*6.2831853);
+     float fade=1.-smoothstep(-.014,.088+.112*clip,along);
+     albedo=mix(albedo,vec3(.558,.358,.245),fade*(.33+.58*clip));
+   }else{
+     float front=1.-smoothstep(-.049,-.023,((P-uHead[3].xyz)*mat3(uHead)).z);
+     float taper=1.-smoothstep(.0,.17,along);
+     albedo=mix(albedo,vec3(.603,.398,.278),front*taper*(chart.x<3.5?.57:.33));
+   }
  }else if(m==31 && uMacro) {
 #ifdef DEFERRED
    spec=chart.x;
@@ -1306,20 +1322,39 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    // Carry the largest colour fields through a low-resolution turn.
    // Only the resting shader resolves individual pores and hairs.
    l.r+=.0345;
-   if(m==24){
-      vec2 a=vec2(abs(chart.x),chart.y);
+   bool lid=m==20&&chart.x>=8.&&chart.x<=11.;
+   if(m==24||lid){
+      vec2 xy=lid?1000.*((P-uHead[3].xyz)*mat3(uHead)).xy:chart;
+      vec2 a=vec2(abs(xy.x),xy.y);
       vec2 socket=(a-vec2(30.,.6))/vec2(24.,14.);
       vec2 nose=(a-vec2(3.,-39.))/vec2(16.,6.);
-      float beard=1.-smoothstep(-79.,-56.,a.y-.41*a.x);
+      float beard=1.-smoothstep(-77.,-55.,a.y-.47*a.x);
+      vec2 cheek=(a-vec2(45.,-23.))/vec2(19.,14.);
+      vec2 flare=(a-vec2(11.5,-34.5))/vec2(5.81,4.36);
+      float fringe=smoothstep(32.,55.,a.y+.0019*a.x*a.x);
+      float textureTone=textureLod(grain,xy*.421/256.,1.).r-.5;
+      albedo+=vec3(.021,-.029,-.015)*sat(1.-dot(cheek,cheek));
+      albedo*=1.-.163*sat(1.-dot(flare,flare))-.252*fringe+.091*textureTone;
       float under=1.-smoothstep(-109.,-76.,a.y);
       float eye=sat(1.-dot(socket,socket));
-      albedo*=vec3(.992,.954,.975)*(1.-.228*eye-.236*sat(1.-dot(nose,nose)));
+      albedo*=vec3(1.001,.973,.993)*(1.-.227*eye-.236*sat(1.-dot(nose,nose)));
       albedo*=mix(vec3(1.),vec3(.84,.893,.953),beard)*(1.-.21*under);
-      albedo=mix(albedo,vec3(.164,.088,.065),browAt(chart));
+      albedo=mix(albedo,vec3(.164,.088,.065),browAt(xy));
       albedo=mix(albedo,vec3(.275,.124,.091),nostrilAt(a));
+      if(lid)albedo*=.821+.179*smoothstep(.0,.46,chart.x<9.5?chart.y:1.-chart.y);
    }else if(chart.x>1.5){
       float region=floor(chart.x*.5);
-      if(region==2.||region==3.)albedo*=vec3(.86,.82,.83);
+      if(region==2.||region==3.) {
+        float t=region==2.?1.-chart.y:chart.y;
+        albedo*=vec3(.933,.894,.89)*(.751+.24*smoothstep(.0,.36,t));
+      }else if(region==8.){
+        float angle=6.283185*(chart.x-16.);
+        float radius=cos((chart.y-.5)*3.13859);
+        vec2 q=radius*vec2(cos(angle),sin(angle))+vec2(.235,.069);
+        float pit=sat(1.-23.*dot(q,q));
+        float shell=1.-smoothstep(.21,.91,radius);
+        albedo*=vec3(1.,.923,.921)*(1.-.26*shell-.41*pit);
+      }else if(region==10.||region==11.)albedo=mix(albedo,vec3(.517,.297,.239),.53);
       else if(region==6.)albedo*=.657+.328*sin(3.14159*chart.y);
       else if(uMacro && (region==20.||region==21.)){
         vec2 q=chart-vec2(2.*region,0.);
@@ -1486,15 +1521,25 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
      float smile=exp(-dot(p,p));
      p=(a-vec2(11.,-59.))/vec2(14.,8.);
      float mouth=exp(-dot(p,p));
-     float freckle=detail*smoothstep(.216,.496,fine+.273*mid)*blush;
+     float freckle=detail*smoothstep(.262,.491,fine+.273*mid)*blush;
+     vec3 localN=n*mat3(uHead);
+     // The forehead curves under a swept fringe, with diffuse light
+     // reaching further below the tips near the temples.
+     float hairLine=47.9+2.64*sin(.084*xy.x)+.7*sin(.393*xy.x)-.0023*a.x*a.x;
+     float fringe=smoothstep(hairLine-13.,hairLine+8.,a.y)*smoothstep(.21,.8,-localN.z);
+     // Contact where the pinna and temple meet.
+     vec3 ear=((P-uHead[3].xyz)*mat3(uHead))*1000.;
+     vec2 around=vec2(ear.z-3.84-.22*(ear.y+9.47),ear.y+9.47)/vec2(18.6,34.9);
+     float root=(1.-smoothstep(.74,1.39,length(around)))*smoothstep(58.,72.,a.x);
+     float side=smoothstep(43.,73.,a.x);
      float occlusion=.181*sockets+.063*bag+.22*flare+.239*nose+
-             .22*corner+.145*fold+.12*smile+.115*mouth;
+             .22*corner+.125*fold+.096*smile+.115*mouth+.298*fringe+.205*root;
      // Broken capillaries and skin colour vary over much longer distances
      // than the pores. Keep both fields in the rotating head chart.
      vec2 q=xy+vec2(1.7*warm,1.4*mid);
      float pink=fibreNoise(q*.073+17.,.076*mm)-.47;
      float flux=fibreNoise(q*.247-11.,.26*mm)-.5;
-     albedo*=vec3(.992,.954,.975)*(1.-occlusion-.169*freckle+.123*fine*detail+.063*mid+.038*warm);
+     albedo*=vec3(1.001,.973,.993)*(1.-occlusion-.17*freckle+(.089*fine*detail+.053*mid+.033*warm)*(1.-.73*side));
      albedo+=vec3(.022,-.036,-.018)*(blush+.38*mouth+.55*flare+.45*sockets+pink+.78*flux);
      albedo+=vec3(.016,.025,.045)*bag;
      // Fine horizontal lines taper out before reaching the temples.
@@ -1511,7 +1556,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
      float chin=1.-smoothstep(-85.,-64.,a.y);
      float moustache=exp(-pow(abs(a.y+52.+.011*a.x*a.x)*.169,2.))*(1.-smoothstep(18.,28.,a.x));
      float beard=sat(.82*chin+.72*cheeks+.32*jaw+.94*moustache);
-     float stubble=beard*(1.-.94*mouth)*(.81+.31*warm+.37*mid);
+     float stubble=beard*(1.-.94*mouth)*(.72+.29*warm+.282*mid);
      albedo*=mix(vec3(1.),vec3(.82,.872,.931),stubble);
      // A root and a short tapered shaft in each millimetre-scale cell.
      // Sub-pixel strands fade into the broader tint on a moving face.
@@ -1523,13 +1568,19 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
      float bend=sign(xy.x)*(.14+.54*r1);
      local.x+=local.y*(bend-.19);
      float px=clamp(1.61*mm,.09,1.84);
-     float shadow=1.-smoothstep(.0,.47+px*.54,length(local));
+     float shadow=1.-smoothstep(.0,.409+px*.54,length(local));
      float distRoot=length(local*vec2(1.,.51+.32*r0));
      float follicle=1.-smoothstep(.027,.107+px*.42,distRoot);
      float hairs=follicle*(.133/(.14+px))*(.6+.74*r0)+.104*shadow;
-     albedo*=1.-stubble*detail*(.042+.607*hairs);
+     albedo*=1.-stubble*detail*(.049+.52*hairs)*(1.-.72*side);
      float tzone=1.-smoothstep(7.,26.,a.x);
-     spec=(.026+.019*tzone)*(.92+fine*.67+.49*mid);
+     // Small bumps follow head axes. A camera pan cannot move the
+     // pores and fine detail fades before the pattern aliases.
+     vec2 slope=vec2(fibreNoise(xy*2.41+vec2(1.,0.),2.41*mm),
+                     fibreNoise(xy*2.41+vec2(0.,1.),2.41*mm))-.5-fine;
+     vec3 bump=mat3(uHead)*vec3(slope,0.);
+     n=normalize(n+.098*(bump-n*dot(n,bump))*detail*(1.-.84*side));
+     spec=(.027+.038*tzone+.014*blush)*(.94+fine*.41+.56*mid);
      float brows=browAt(xy);
      albedo=mix(albedo,vec3(.172,.103,.079),brows);
      float cavity=nostrilAt(a);
@@ -1642,9 +1693,9 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
        float ridge=fibreNoise(lip,1.92*mm);
        float feather=smoothstep(.56,1.,t);
        albedo=mix(albedo*vec3(.961,.928,.94)*(.992+.239*(ridge-.5)),vec3(.678,.421,.321),.96*feather);
-       albedo*=.804+.211*smoothstep(.0,.33,t);
+       albedo*=.743+.256*smoothstep(.0,.37,t);
        albedo*=1.-.228*smoothstep(.59,.99,abs(p.x*2.-1.));
-       spec=.029+.033*edge;
+       spec=.034+.067*edge;
      }else if(region==10.||region==11.){
        // A single fine lash can occupy only a fraction of a pixel.
        float density=1./max(.001,mm);
@@ -1665,11 +1716,17 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
        vec2 canal=(q-vec2(-.235,-.069))*vec2(5.55,6.81);
        float pit=exp(-dot(canal,canal));
        float notch=exp(-pow(abs(length(q)-.65)*7.1,2.));
-       float warm=cheek*(shell+.51*notch);
-       albedo*=vec3(1.-.084*warm,1.-.228*warm,1.-.157*warm);
-       albedo*=1.-cheek*(pit*.539+.148*notch);
-       albedo*=.975+.056*noiseAt(vec2(61.,107.)*q);
-       spec=.028;
+       float warm=cheek*(shell+.4*notch);
+       vec2 bowl=(q-vec2(.017,.027))*vec2(2.19,2.31);
+       float inner=exp(-dot(bowl,bowl));
+       float fold=exp(-pow(abs(length(q)-.88)*9.,2.));
+       float ridge=exp(-pow(abs(q.x-.347-.39*q.y+.87*q.y*q.y)*5.7,2.)-4.67*q.y*q.y);
+       float rim=fold*smoothstep(.43,.86,q.y);
+       albedo*=vec3(1.-.078*warm,1.-.236*warm,1.-.18*warm);
+       albedo*=1.-cheek*(.648*pit+.184*notch+.189*inner-.154*ridge-.11*fold);
+       albedo*=.953+.079*fibreNoise(vec2(43.,78.)*q,2.56*mm);
+       albedo.r+=.063*rim;
+       spec=.024+.024*cheek*(fold+ridge);
      }else if(region==6.){
        float neck=pow(max(0.,sin(3.14159*p.y)),.77);
        float sternum=pow(abs(2.*p.x-1.),.74);
@@ -1733,29 +1790,40 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  }else if(m==22){
     fibreSize=millimetresPerPixel();
     if(chart.x>1.5){
-      vec2 p=vec2(fract(chart.x*.5)*2.,chart.y);
-      float width=chart.x>5.5?19.:chart.x>3.5?12.:3.;
-      float line=fibreNoise(p*vec2(width,2.7),1.72*fibreSize);
-      float fringe=1.-smoothstep(.136,.553,fibreSize);
-      float thread=sin(p.x*17.*width+4.8*p.y+line);
-      albedo*=.79+.096*sin(p.y*3.1416)+.24*line+.18*thread*fringe;
-      albedo*=.84+.214*sin(3.14159*p.x);
-      spec=.025+.03*line;
+      vec2 p=vec2(fract(chart.x*.5)*2.,along);
+      float width=chart.x>5.5?23.:chart.x>3.5?15.:2.;
+      float band=p.x+.048*sin(p.y*5.31+.87*p.x);
+      float line=fibreNoise(vec2(band*width,p.y*3.1),2.1*fibreSize);
+      float tuft=fibreNoise(vec2(band*width*.295,p.y*1.54),.78*fibreSize);
+      float fringe=1.-smoothstep(.163,.664,fibreSize);
+      float thread=sin(band*8.1*width+4.8*p.y+2.6*line);
+      albedo*=.67+.085*sin(p.y*3.1416)+.44*line+.18*thread*fringe+.19*tuft;
+      albedo*=.856+.183*sin(3.14159*p.x);
+      // Fade the smallest tapered tips into the temple they cover.
+      vec3 q=((P-uHead[3].xyz)*mat3(uHead))*1000.;
+      float temple=(1.-smoothstep(42.,59.,q.y))*(1.-smoothstep(-48.,-21.,q.z));
+      float fan=sin(p.y*3.14159);
+      float size=chart.x<3.5?.339*sqrt(.017+fan):4.32*(.036+fan);
+      float cover=1.-smoothstep(.087,1.35,size/max(.071,fibreSize));
+      float taper=1.-smoothstep(.0,.146,p.y);
+      float fade=temple*(.53*taper+.41*cover);
+      albedo=mix(albedo,vec3(.649,.405,.295),fade);
+      spec=.016+.028*line;
     } else {
-      float u=(chart.x-.5)*6.2831853,row=chart.y;
+      float u=(chart.x-.5)*6.2831853,row=along;
       float h=u-.067*row+.024*sin(6.*u+4.*row);
       float tuft=sin(h*23.+.6*sin(u*7.+3.*row))+.4*sin(h*42.+row);
       float density=fibreNoise(vec2(h*71.,row*4.),.93*fibreSize);
       float silk=fibreNoise(vec2(h*156.,row*6.+tuft*.15),1.92*fibreSize);
-      float fall=1.-smoothstep(.21,.96,fibreSize);
+      float fall=1.-smoothstep(.27,.96,fibreSize);
       float shortCut=smoothstep(.9,1.39,abs(u));
       float fray=.032*(silk-.61)+.025*(density-.67);
-      float fade=smoothstep(-.018,.043+shortCut*.137,row+fray);
+      float fade=smoothstep(-.013,.077+shortCut*.116,row+fray);
       float stubble=fibreNoise(vec2(h*263.,row*173.),2.9*fibreSize);
       albedo*=.661+.351*density+.314*silk+.114*tuft;
       albedo*=1.+.125*fall*sin(h*635.+tuft+11.*row);
-      vec3 roots=vec3(.636,.411,.295)*(.811+.428*stubble);
-      albedo=mix(roots,albedo,mix(mix(.4,.045,shortCut),1.,fade));
+      vec3 roots=vec3(.708,.448,.314)*(.818+.371*stubble);
+      albedo=mix(roots,albedo,mix(mix(.19,.015,shortCut),1.,fade));
       spec=.027+.026*fade*(.76*density+.49*silk);
       l.r+=.018;
     }
@@ -1923,6 +1991,15 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    float sky=l.r*uLight.x/(.0001+l.r*uLight.x+1.39*l.b*uLight.z);
    float light=mix(.65+.53*sat(n.y+.14),.532+.78*sat(dot(n,key)+.19),sky);
    lin*=light;
+   if(m==22){
+     vec3 t=normalize(C*2.-1.+vec3(0.,.00001,0.));
+     float h=dot(t,normalize(v+key))-.072;
+     float spec=exp(-19.*h*h);
+     lin+=spec*(.029+.068*sat(dot(n,key)))*day*l.r+.013*lamp*l.b;
+   }else if(m==24){
+     float spec=pow(sat(dot(n,normalize(v+key))),38.);
+     lin+=.101*spec*day*l.r;
+   }
 #else
    bool lash=m==20&&chart.x>=20.&&chart.x<=23.;
    bool skin=m==20 || m==21 || m==24;
@@ -1965,7 +2042,11 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
         float thin=1.-abs(front);
         lin+=vec3(1.,.41,.25)*thin*(.033+.067*rim)*(l.r*day+l.b*lamp);
         float lobes=m==24?.58+spec*14.:.86;
-        lin+=reflected*vec3(.084,.076,.062)*lobes;
+        lin+=reflected*vec3(.11,.106,.101)*lobes;
+        if(m==24){
+          vec3 skinFilm=day*l.r*pow(sat(dot(n,halfDay)),134.)+lamp*l.b*pow(sat(dot(n,halfLamp)),126.);
+          lin+=vec3(1.,.944,.887)*skinFilm*spec*1.681;
+        }
         if(rinsed>.001) {
           float droplet=noiseAt(chart*vec2(86.,158.));
           vec3 shine=pow(max(.0,dot(halfDay,n)),91.)*l.r*day+
@@ -1993,21 +2074,24 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
         float sky=smoothstep(.0,.078,l.r)*pane;
         lin+=wetnessEye*(light*clear+(1.18*lamp*bulb+1.09*day*sky)/blur);
      }else if(m==22){
-        // Recover the tangent along the combed chart in world space.
-        // Highlights track the fibres as the head turns below each light.
-        vec3 raw=dFdy(P)*dFdx(chart.x)-dFdx(P)*dFdy(chart.x);
-        float len=dot(raw,raw);
-        vec3 strand=raw*inversesqrt(max(1.e-26,len));
+        // The tangent is interpolated along each individual lock.
+        vec3 raw=C*2.-1.;
+        vec3 strand=raw*inversesqrt(max(1.e-8,dot(raw,raw)));
         vec2 angles=vec2(dot(strand,halfDay),dot(strand,halfLamp));
-        vec2 bands=exp(-32.*angles*angles);
-        vec2 broad=exp(-6.*angles*angles);
-        vec3 gloss=day*key*l.r*(.054*bands.x+.037*broad.x)
-                  +lamp*back*l.b*(.061*bands.y+.031*broad.y);
-        float fibre=.51+.83*fibreNoise(chart*vec2(chart.x<1.5?517.:22.,7.),1.69*fibreSize);
-        float edge=chart.x>1.5?1.:smoothstep(.0,.182,chart.y);
+        // An off-axis primary lobe follows the cuticle. The wider
+        // secondary lobe is tinted by transmitted light in the fibre.
+        vec2 primary=angles-.079;
+        vec2 secondary=angles+.157;
+        vec2 bands=exp(-44.*primary*primary);
+        vec2 broad=exp(-13.*secondary*secondary);
+        vec3 copper=vec3(.072,.043,.027);
+        vec3 gloss=day*key*l.r*(.106*bands.x+copper*broad.x)
+                  +lamp*back*l.b*(.119*bands.y+copper*broad.y);
+        float fibre=.33+1.17*fibreNoise(vec2(chart.x,along)*vec2(chart.x<1.5?517.:22.,7.),1.69*fibreSize);
+        float edge=chart.x>1.5?1.:smoothstep(.0,.182,along);
         gloss=mix(gloss,.037*reflected,smoothstep(.9,3.2,fibreSize));
         lin+=fibre*edge*(gloss*(.4+.71*sat(dot(n,v)))+
-            reflected*vec3(.036,.025,.015)+rim*(.036+.088*tint)*(day*l.r+lamp*l.b));
+            reflected*vec3(.024,.018,.012)+rim*(.026+.079*tint)*(day*l.r+lamp*l.b));
      }else{
         lin+=reflected*.047;
      }
@@ -2065,14 +2149,19 @@ vec3 soften(vec3 c,vec2 uv,vec2 px){
   vec3 e=at(uv+px*vec2(.65,-.65));
   vec4 lum=vec4(luma(a),luma(b),luma(d),luma(e));
   vec2 dir=vec2(lum.z+lum.w-lum.x-lum.y,lum.y+lum.w-lum.x-lum.z);
-  float edge=smoothstep(.094,.29,length(dir));
+  // A hair tip or lash may have high contrast but zero net gradient.
+  // Estimate coverage from the diagonal footprint before sharpening
+  // the longer contour. Leave low-contrast skin and cloth alone.
+  vec3 mean=.25*(a+b+d+e);
+  float feature=smoothstep(.041,.164,abs(luma(c)-luma(mean)));
+  c=mix(c,mean,.66*feature);
+  float edge=smoothstep(.071,.251,length(dir));
   if(edge<.001)return c;
   dir=dir*px/max(abs(dir.x),abs(dir.y));
   vec3 nearPair=(at(uv+dir*.47)+at(uv-dir*.47))*.5;
   vec3 pair=(at(uv+dir*1.18)+at(uv-dir*1.18))*.5;
-  vec3 mean=.25*(a+b+d+e);
   float agreement=1.-smoothstep(.029,.13,abs(luma(pair)-luma(nearPair)));
-  return mix(c,mix(mix(nearPair,pair,.38*agreement),mean,.205),.88*edge);
+  return mix(c,mix(mix(nearPair,pair,.38*agreement),mean,.236+.41*feature),(.88-.5*feature)*edge);
 }
 void main(){
   vec2 px=1./vec2(textureSize(uScene,0));

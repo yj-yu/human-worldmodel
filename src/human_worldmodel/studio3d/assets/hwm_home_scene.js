@@ -404,6 +404,13 @@
       keyStudy?.reset();
       shirt.hide();
       if (portrait) {
+        if (['#world/face', '#world/pupil'].includes(root.location?.hash)) {
+          try {
+            root.history.replaceState(root.history.state, '', '#world/home');
+          } catch {
+            // A read-only offline document can still change cameras.
+          }
+        }
         portrait = null;
         scope.dataset.portrait = 'false';
         $('portrait').setAttribute('aria-pressed', 'false');

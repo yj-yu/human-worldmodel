@@ -1186,8 +1186,8 @@
   function ear(m, k) {
     surface(
       m,
-      60,
-      40,
+      72,
+      52,
       0xc8805f,
       S.HomeMesh.Mat.skin,
       (u, v) => {
@@ -1198,36 +1198,37 @@
         const h = r * Math.sin(angle),
           a = r * Math.cos(angle);
         const bump = (z, y, w, b) => g((a - z) / w) * g((h - y) / b);
-        const lobe = bump(-0.12, -0.732, 0.63, 0.298);
-        const attach = clamp(0.8 - 1.2 * h) * clamp(0.16 - 1.9 * a);
+        const lobe = bump(-0.16, -0.757, 0.591, 0.29);
+        const attach = clamp(0.86 - 1.35 * h) * clamp(0.19 - 2.05 * a);
         // Roll the rim inward at the root, then separate it from the
         // inner fold with the scapha, a long shallow trough.
-        const rim = 6.24 * g((r - 0.86) / 0.136) * (1 - 0.81 * attach) * (1 - 0.65 * lobe);
-        const hollow = 1.51 * g((r - 0.652) / 0.14) * (1 - attach);
-        const ridge = 3.62 * bump(0.32 + 0.231 * h - 0.63 * h * h, 0.063, 0.184, 0.514);
-        const fork = 3.13 * bump(0.286 - 1.37 * (h - 0.105), 0.382, 0.191, 0.29);
-        const crus = 3.25 * bump(-0.33, 0.196 - 0.192 * (a + 0.44), 0.381, 0.088);
-        const bowl = 4.23 * bump(-0.042, 0.022, 0.448, 0.411) + 2.14 * bump(-0.247, -0.082, 0.17, 0.144);
-        const tragus = 6.44 * bump(-0.565, -0.078, 0.206, 0.158);
-        const anti = 3.96 * bump(0.071, -0.334, 0.215, 0.117);
+        const rim = 6.01 * g((r - 0.854) / 0.116) * (1 - 0.81 * attach) * (1 - 0.65 * lobe);
+        const hollow = 1.93 * g((r - 0.674) / 0.105) * (1 - attach);
+        const ridge = 4.72 * bump(0.347 + 0.39 * h - 0.87 * h * h, 0.091, 0.156, 0.568);
+        const fork = 3.71 * bump(0.256 - 1.54 * (h - 0.108), 0.358, 0.193, 0.242);
+        const crus = 4.28 * bump(-0.369, 0.187 - 0.251 * (a + 0.44), 0.366, 0.074);
+        const bowl = 3.88 * bump(-0.021, 0.019, 0.418, 0.427) + 2.61 * bump(-0.266, -0.061, 0.17, 0.144);
+        const tragus = 7.06 * bump(-0.538, -0.059, 0.192, 0.145);
+        const anti = 4.25 * bump(0.059, -0.347, 0.167, 0.108);
         const roll = clamp(lateral * 4.1);
         const relief = rim - hollow + ridge + fork + crus - bowl + tragus + anti;
-        const y = -10.1 + h * (31.4 + 0.45 * k) + 0.56 * k - 0.72 * a;
-        const z = 4.38 + (15.12 + 2.69 * h) * a + 5.89 * h - 1.83 * lobe;
+        const y = -9.47 + h * (30.7 + 0.42 * k) + 0.51 * k - 0.81 * a;
+        const z = 3.84 + (15.42 + 3.07 * h) * a + 6.68 * h - 2.86 * lobe;
         const x =
-          79.01 +
-          a * 6.86 -
-          2.73 * h * h +
-          lateral * (4.83 + 2.1 * lobe) +
-          1.94 * lobe +
+          78.26 +
+          a * 7.38 -
+          3.08 * h * h +
+          lateral * (4.32 + 2.97 * lobe) +
+          2.32 * lobe +
           roll * relief -
-          1.85 * attach;
+          2.34 * attach;
         return [k * x, y, z];
       },
       -k,
       true,
     );
     m.patches.at(-1).region = 8;
+    m.patches.at(-1).sampleStep = 3;
   }
   function scalp(m) {
     // Hairline samples every five degrees from the centre of the forehead.
@@ -1252,14 +1253,14 @@
       const low =
         sample(boundary, q / Math.PI)[0] +
         forehead *
-          (5.29 * Math.sin(3 * t + 0.2) + 1.52 * Math.sin(t * 17 + 0.6) - 4.53 * g((t + 0.31) / 0.29)) +
+          (3.17 * Math.sin(3 * t + 0.2) + 1.52 * Math.sin(t * 17 + 0.6) - 4.53 * g((t + 0.31) / 0.29)) +
         (1 - forehead) * (0.67 * Math.sin(19 * t) + 0.41 * Math.sin(37 * t + 0.8));
       const s = Math.sin(v * Math.PI * 0.5),
         c = Math.cos(v * Math.PI * 0.5);
       const [y, w, f, b] = ringAt(low + (121.97 - low) * s);
       const crest = mixRange(y, 24, 100);
       const part = g((t - 0.67 + 0.06 * Math.sin(4 * v)) / 0.119);
-      const turn = mixRange(y, 32, 98) * (0.1 + 0.26 * forehead - 0.19 * g((t - 0.91) / 0.33));
+      const turn = mixRange(y, 32, 98) * (0.1 + 0.195 * forehead - 0.19 * g((t - 0.91) / 0.33));
       const a = t - turn + 0.079 * part * crest + 0.012 * Math.sin(6 * t + 5 * v) * crest;
       const wave = forehead * (0.87 + 0.18 * Math.sin(4 * t + 2.29));
       const bend = t + 0.061 * Math.sin(4 * t + 3 * v) + v * 0.21;
@@ -1271,7 +1272,7 @@
       const fade = mixRange(v, -0.01, 0.19);
       const base = 0.89 - 1.04 * cut + (2.8 + 1.2 * (1 - cut)) * fade + 3.78 * crest;
       const comb =
-        wave * 8.3 * g((v - 0.253) / 0.323) * mixRange(v, 0, 0.126) - part * 4.63 * g((v - 0.272) / 0.244);
+        wave * 7.91 * g((v - 0.253) / 0.323) * mixRange(v, 0, 0.126) - part * 4.63 * g((v - 0.272) / 0.244);
       const relief = (0.31 + 1.17 * crest + 0.78 * wave) * tuft;
       const push = c * ((v < 0 ? 0.8 + 14.3 * v : base + comb + relief * fade) + extra);
       const x = (w + push) * Math.sin(a) - 6.45 * s * s;
@@ -1287,24 +1288,26 @@
     // Extended tips break the outline while fine strands remain near it.
     function lock(t, start, end, sweep, width, rise, seed, grade, portrait = true) {
       const lean = Math.sin(seed * 5.2 + 0.85);
-      const tint = [0x39281f, 0x2b201d, 0x3f2d22, 0x392922, 0x312521][seed % 5];
+      const tint = [0x39281f, 0x30221c, 0x3e2b21, 0x382922, 0x342521][seed % 5];
       const fine = grade === 1;
       surface(
         m,
-        fine ? 2 : 4,
-        fine ? 7 : 12,
+        fine ? 2 : portrait ? 6 : 4,
+        fine ? 9 : portrait ? 16 : 12,
         tint,
         M.hair,
         (u, v) => {
           const fan = Math.sin(v * Math.PI);
           const prox = (1 - v) * (1 - v);
-          const spread = 0.019 + Math.pow(fan, 0.778) * (1.34 + 0.312 * Math.cos(v * Math.PI));
-          const wave = lean * fan * (0.47 + 0.57 * v);
+          const spread =
+            (fine ? 0.16 : 0.037) +
+            Math.pow(fan, fine ? 0.48 : 0.96) * (1.05 + 0.147 * Math.cos(v * Math.PI));
+          const wave = lean * fan * (0.32 + 0.47 * v);
           const a = t + sweep * (prox + 0.32 * wave) + (u - 0.5) * width * spread;
           const h = start + (end - start) * v;
-          const lift = 0.36 + 0.64 * Math.sin(Math.PI * u);
-          const swell = rise * fan * lift * (1.27 - 0.65 * v);
-          const gap = (fine ? 0.519 : 0.31) * rise * prox;
+          const lift = 0.69 + 0.31 * Math.sin(Math.PI * u);
+          const swell = rise * Math.pow(fan, 0.816) * lift * (1.18 - 0.63 * v);
+          const gap = (fine ? 0.72 : 0.364) * rise * prox;
           const arc = (grade === 2 ? 0.057 : 0.041) * lean * (1 - v) * Math.sin(4.2 * v);
           return strand(a + arc, h, swell + gap - 0.32 + lean * 0.31);
         },
@@ -1324,8 +1327,8 @@
         low,
         0.89 + 0.044 * Math.cos(j * 2.94),
         0.066 + 0.067 * seed + 0.262 * front,
-        0.071 + 0.037 * seed,
-        2.13 + 1.97 * seed + 1.36 * front,
+        0.083 + 0.021 * seed,
+        2.25 + 1.57 * seed + 1.26 * front,
         j,
         3,
         j % 3 !== 0,
@@ -1337,45 +1340,46 @@
       const seed = 1 + Math.cos(5.168 * j);
       const drop =
         -0.008 -
-        0.045 * front -
-        0.016 * front * seed +
+        0.021 * front -
+        0.024 * front * seed +
         0.016 * Math.sin(j * 2.72) -
-        0.081 * g((t - 0.08) / 0.29) +
+        0.045 * g((t - 0.09) / 0.31) +
         0.015 * Math.cos(9 * t);
       lock(
         t,
         drop,
         0.308 + 0.157 * seed,
-        0.059 + 0.216 * front + 0.056 * Math.cos(4.86 * j) - 0.203 * g((t - 0.86) / 0.28),
-        0.024 + 0.037 * front + 0.013 * seed,
-        1.95 + 2.95 * front + 0.932 * seed,
+        0.05 + 0.198 * front + 0.051 * Math.cos(4.86 * j) - 0.157 * g((t - 0.86) / 0.28),
+        0.026 + 0.037 * front + 0.009 * seed,
+        1.88 + 2.11 * front + 1.238 * seed,
         j,
         2,
         j % 3 !== 0,
       );
     }
-    for (let j = 0; j < 235; j++) {
-      const fringe = j < 136;
+    for (let j = 0; j < 488; j++) {
+      const fringe = j < 337;
       const t = fringe
-        ? -1.139 + (2.19 * (j + 0.39 * Math.cos(2.07 * j))) / 135
-        : tau * ((j - 136) / 99 - 0.5);
+        ? -1.139 + (2.19 * (j + 0.39 * Math.cos(2.07 * j))) / 336
+        : tau * ((j - 337) / 151 - 0.5);
       const front = g((t + 0.25) / 0.924);
       const seed = 1 + Math.cos(j * 5.78);
       const drop = fringe
         ? -0.006 -
-          front * (0.038 + 0.024 * seed) +
-          0.022 * Math.sin(1.85 * j) -
-          0.059 * g((t - 0.08) / 0.31) +
+          front * (0.024 + 0.027 * seed) +
+          0.025 * Math.sin(1.85 * j) +
+          0.03 * Math.sin(14.92 * t + 0.7) -
+          0.089 * g((t + 0.023) / 0.286) +
           0.019 * Math.cos(9 * t)
         : 0.184 + 0.26 * seed;
-      const reach = fringe ? 0.206 + 0.071 * seed : 0.293 + 0.071 * Math.sin(1.42 * j);
+      const reach = fringe ? 0.278 + 0.096 * seed : 0.293 + 0.071 * Math.sin(1.42 * j);
       lock(
         t,
         drop,
         Math.min(0.926, drop + reach),
-        0.071 + 0.204 * front + 0.075 * Math.cos(j * 4.32) - 0.23 * g((t - 0.86) / 0.28),
-        0.0027 + 0.0032 * seed,
-        1.15 + seed * 1.32 + 2.43 * front,
+        0.051 + 0.211 * front + 0.029 * Math.cos(j * 4.32) - 0.23 * g((t - 0.86) / 0.28),
+        0.0013 + 0.00197 * seed,
+        1.17 + seed * 1.27 + 2.61 * front,
         j,
         1,
       );

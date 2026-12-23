@@ -439,7 +439,25 @@
           vertices[p + 10] = layer;
           // The character has no baked room light. Use those attributes
           // for shader coordinates on the moving surfaces.
-          if (layer === 3 && city) {
+          if (layer === 4 && m === Mat.hair) {
+            // The combed direction belongs to the ribbon, even where it
+            // covers less than one pixel. Keep it with each vertex to
+            // avoid estimating tangents across unrelated strands.
+            const a = q - (j ? 6 * (nx + 1) : 0);
+            const b = q + (j < ny ? 6 * (nx + 1) : 0);
+            const dx = points[b] - points[a],
+              dy = points[b + 1] - points[a + 1],
+              dz = points[b + 2] - points[a + 2];
+            const f = 0.5 / Math.sqrt(Math.max(1e-18, dx * dx + dy * dy + dz * dz));
+            vertices[p + 6] = 0.5 + dx * f;
+            vertices[p + 7] = 0.5 + dy * f;
+            vertices[p + 8] = 0.5 + dz * f;
+            vertices[p + 11] = 2 * (region || 0) + i / nx;
+            // A whole ribbon has the same chestnut swatch. Its
+            // luminance index and the local longitudinal coordinate
+            // share a float without increasing the vertex stride.
+            vertices[p + 12] = 2 * (c >> 16) + j / ny;
+          } else if (layer === 3 && city) {
             // Full floors and windows in the facade's local frame. City
             // styles occupy disjoint spans of at most 31 columns.
             const { kind, bays, floors, side, seed } = city;
