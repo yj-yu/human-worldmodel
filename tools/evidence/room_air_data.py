@@ -18,6 +18,7 @@ import zipfile
 from collections import defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSET = ROOT / "src/human_worldmodel/studio3d/assets/hwm_home_outdoor.js"
@@ -86,7 +87,22 @@ def download(folder: Path, source: str) -> Path:
     return archive
 
 
-def build_outdoor(raw: bytes) -> tuple[dict, dict]:
+class StationHour(NamedTuple):
+    mean: float
+    stations: int
+    spread: float
+
+
+def summarize(values: list[float]) -> StationHour:
+    """Equal station weights. Keep the released two-decimal precision."""
+    return StationHour(
+        round(statistics.mean(values), 2),
+        len(values),
+        round(statistics.pstdev(values), 2),
+    )
+
+
+def seoul_hours(raw: bytes) -> tuple[dict[datetime, StationHour], dict]:
     """Use PM25 directly, never Fine_PM, and never fill missing hours."""
     readings = defaultdict(dict)
     published = {}
@@ -125,9 +141,26 @@ def build_outdoor(raw: bytes) -> tuple[dict, dict]:
             raise ValueError("Cannot reproduce the source PM25_mean")
         valid = [fine for fine, total in pairs.values() if fine <= total]
         if len(valid) >= 20:
-            hourly[t] = (round(statistics.mean(valid), 2), len(valid))
+            hourly[t] = summarize(valid)
 
     days = sorted({t.date() for t in readings})
+    coverage = {
+        "doi": f"10.17632/{SEOUL}.2",
+        "source_rows": count,
+        "source_districts": len(districts),
+        "source_timestamps": len(readings),
+        "source_dates": len(days),
+        "verified_city_means": len(published),
+        "derived_column_differs_from_pm25": misnamed,
+        "pm25_above_pm10_excluded": inversions,
+        "hours_with_at_least_20_districts": len(hourly),
+    }
+    return hourly, coverage
+
+
+def build_outdoor(raw: bytes) -> tuple[dict, dict]:
+    hourly, coverage = seoul_hours(raw)
+    days = sorted({t.date() for t in hourly})
     complete = {}
     for day in days:
         hours = [
@@ -140,23 +173,16 @@ def build_outdoor(raw: bytes) -> tuple[dict, dict]:
         if day + DAY in complete:
             pair = current + complete[day + DAY]
             series[day.isoformat()] = {
-                "levels": [level for level, _ in pair],
-                "stations": [n for _, n in pair],
+                "levels": [hour.mean for hour in pair],
+                "stations": [hour.stations for hour in pair],
             }
-    coverage = {
-        "doi": f"10.17632/{SEOUL}.2",
-        "source_rows": count,
-        "source_districts": len(districts),
-        "source_timestamps": len(readings),
-        "source_dates": len(days),
-        "verified_city_means": len(published),
-        "derived_column_differs_from_pm25": misnamed,
-        "pm25_above_pm10_excluded": inversions,
-        "hours_with_at_least_20_districts": len(hourly),
-        "complete_days": len(complete),
-        "pairs": len(series),
-        "starts": list(series),
-    }
+    coverage.update(
+        {
+            "complete_days": len(complete),
+            "pairs": len(series),
+            "starts": list(series),
+        }
+    )
     return series, coverage
 
 

@@ -1,0 +1,517 @@
+{
+  "target": "next labelled outdoor mean PM2.5, ug/m3",
+  "nominal": 0.8,
+  "training": {
+    "n": 2311,
+    "days": 122,
+    "year": 2018
+  },
+  "calibration": {
+    "n": 957,
+    "days": 56,
+    "year": 2019
+  },
+  "predictors": [
+    "intercept",
+    "log1p(mean)",
+    "log1p(abs(delta))",
+    "delta/(1+abs(delta))",
+    "sites/network",
+    "log1p(spread)"
+  ],
+  "models": {
+    "fixed": {
+      "beta": [],
+      "multiplier": 1.95
+    },
+    "history": {
+      "beta": [
+        0.3120072585,
+        0.1842983768,
+        0.2556051826,
+        -0.0073207252,
+        -0.3491213653
+      ],
+      "multiplier": 0.9391163994
+    },
+    "spread": {
+      "beta": [
+        0.1710530618,
+        0.0584062152,
+        0.2307647925,
+        -0.0094425635,
+        -0.3342294878,
+        0.3054159294
+      ],
+      "multiplier": 0.9501168231
+    }
+  },
+  "seoul": {
+    "source": {
+      "doi": "10.17632/3nh4pb398r.2",
+      "source_rows": 128707,
+      "source_districts": 25,
+      "source_timestamps": 5878,
+      "source_dates": 256,
+      "verified_city_means": 5878,
+      "derived_column_differs_from_pm25": 124082,
+      "pm25_above_pm10_excluded": 522,
+      "hours_with_at_least_20_districts": 4994
+    },
+    "n": 1237,
+    "target_days": 63,
+    "spread_wins_days": 33,
+    "tied_days": 0,
+    "mae": 1.2411156023,
+    "methods": {
+      "fixed": {
+        "score": 6.0795472918,
+        "width": 3.9,
+        "coverage": 0.7978981407,
+        "below": 82,
+        "above": 168
+      },
+      "history": {
+        "score": 5.822121015,
+        "width": 3.8680418038,
+        "coverage": 0.7970897332,
+        "below": 76,
+        "above": 175
+      },
+      "spread": {
+        "score": 5.8178482472,
+        "width": 3.7791753097,
+        "coverage": 0.793047696,
+        "below": 76,
+        "above": 180
+      }
+    },
+    "difference": -0.0042727678,
+    "weekly": {
+      "block_days": 7,
+      "blocks": 47,
+      "seed": 76314,
+      "draws": 10000,
+      "interval": [
+        -0.0406120744,
+        0.0302252306
+      ]
+    },
+    "longer": {
+      "block_days": 28,
+      "blocks": 30,
+      "seed": 76414,
+      "draws": 10000,
+      "interval": [
+        -0.0425222244,
+        0.0306485969
+      ]
+    },
+    "years": {
+      "2020": {
+        "n": 240,
+        "target_days": 13,
+        "spread_wins_days": 6,
+        "tied_days": 0,
+        "mae": 1.1595833333,
+        "methods": {
+          "fixed": {
+            "score": 5.6225,
+            "width": 3.9,
+            "coverage": 0.8166666667,
+            "below": 10,
+            "above": 34
+          },
+          "history": {
+            "score": 5.5347497818,
+            "width": 3.9268641984,
+            "coverage": 0.825,
+            "below": 7,
+            "above": 35
+          },
+          "spread": {
+            "score": 5.5516061171,
+            "width": 3.8396821376,
+            "coverage": 0.8208333333,
+            "below": 8,
+            "above": 35
+          }
+        },
+        "difference": 0.0168563352
+      },
+      "2021": {
+        "n": 403,
+        "target_days": 20,
+        "spread_wins_days": 9,
+        "tied_days": 0,
+        "mae": 1.3805210918,
+        "methods": {
+          "fixed": {
+            "score": 6.9550868486,
+            "width": 3.9,
+            "coverage": 0.7518610422,
+            "below": 33,
+            "above": 67
+          },
+          "history": {
+            "score": 6.6345044652,
+            "width": 3.8964687978,
+            "coverage": 0.7568238213,
+            "below": 31,
+            "above": 67
+          },
+          "spread": {
+            "score": 6.6578947818,
+            "width": 3.8262051266,
+            "coverage": 0.7593052109,
+            "below": 31,
+            "above": 66
+          }
+        },
+        "difference": 0.0233903166
+      },
+      "2022": {
+        "n": 287,
+        "target_days": 15,
+        "spread_wins_days": 7,
+        "tied_days": 0,
+        "mae": 1.1503832753,
+        "methods": {
+          "fixed": {
+            "score": 5.5693379791,
+            "width": 3.9,
+            "coverage": 0.8118466899,
+            "below": 20,
+            "above": 34
+          },
+          "history": {
+            "score": 5.193601636,
+            "width": 3.8178633421,
+            "coverage": 0.818815331,
+            "below": 17,
+            "above": 35
+          },
+          "spread": {
+            "score": 5.2070700733,
+            "width": 3.7467788128,
+            "coverage": 0.8222996516,
+            "below": 16,
+            "above": 35
+          }
+        },
+        "difference": 0.0134684373
+      },
+      "2023": {
+        "n": 307,
+        "target_days": 15,
+        "spread_wins_days": 11,
+        "tied_days": 0,
+        "mae": 1.2066775244,
+        "methods": {
+          "fixed": {
+            "score": 5.764495114,
+            "width": 3.9,
+            "coverage": 0.8306188925,
+            "below": 19,
+            "above": 33
+          },
+          "history": {
+            "score": 5.5679308759,
+            "width": 3.8316501594,
+            "coverage": 0.8078175896,
+            "below": 21,
+            "above": 38
+          },
+          "spread": {
+            "score": 5.4942413863,
+            "width": 3.7004233217,
+            "coverage": 0.7882736156,
+            "below": 21,
+            "above": 44
+          }
+        },
+        "difference": -0.0736894897
+      }
+    },
+    "all_sites": {
+      "n": 478,
+      "target_days": 54,
+      "spread_wins_days": 30,
+      "tied_days": 0,
+      "mae": 1.0330543933,
+      "methods": {
+        "fixed": {
+          "score": 5.0451882845,
+          "width": 3.9,
+          "coverage": 0.8619246862,
+          "below": 14,
+          "above": 52
+        },
+        "history": {
+          "score": 4.8299134399,
+          "width": 3.7308866104,
+          "coverage": 0.8535564854,
+          "below": 17,
+          "above": 53
+        },
+        "spread": {
+          "score": 4.8220825426,
+          "width": 3.6258747194,
+          "coverage": 0.8451882845,
+          "below": 18,
+          "above": 56
+        }
+      },
+      "difference": -0.0078308974
+    }
+  },
+  "beijing": {
+    "source": {
+      "doi": "10.24432/c5rk5g",
+      "source_rows": 420768,
+      "sites": 12,
+      "source_timestamps": 35064,
+      "missing": 8955,
+      "invalid": 0,
+      "pm25_above_pm10_excluded": 21312,
+      "hours_with_at_least_10_sites": 31806
+    },
+    "n": 30579,
+    "target_days": 1421,
+    "spread_wins_days": 1341,
+    "tied_days": 0,
+    "mae": 6.2394025311,
+    "methods": {
+      "fixed": {
+        "score": 50.3612577259,
+        "width": 3.9,
+        "coverage": 0.3391543216,
+        "below": 8498,
+        "above": 11710
+      },
+      "history": {
+        "score": 44.3154404084,
+        "width": 5.9222270878,
+        "coverage": 0.4100853527,
+        "below": 7480,
+        "above": 10559
+      },
+      "spread": {
+        "score": 41.3376687256,
+        "width": 7.1532864573,
+        "coverage": 0.4589097093,
+        "below": 6724,
+        "above": 9822
+      }
+    },
+    "difference": -2.9777716828,
+    "weekly": {
+      "block_days": 7,
+      "blocks": 209,
+      "seed": 76315,
+      "draws": 10000,
+      "interval": [
+        -3.2893984103,
+        -2.6920320311
+      ]
+    },
+    "longer": {
+      "block_days": 28,
+      "blocks": 54,
+      "seed": 76415,
+      "draws": 10000,
+      "interval": [
+        -3.445527251,
+        -2.5582047937
+      ]
+    },
+    "years": {
+      "2013": {
+        "n": 4555,
+        "target_days": 281,
+        "spread_wins_days": 259,
+        "tied_days": 0,
+        "mae": 5.9374796926,
+        "methods": {
+          "fixed": {
+            "score": 47.434050494,
+            "width": 3.9,
+            "coverage": 0.3334796926,
+            "below": 1069,
+            "above": 1967
+          },
+          "history": {
+            "score": 41.9435427616,
+            "width": 5.8346520742,
+            "coverage": 0.4090010977,
+            "below": 940,
+            "above": 1752
+          },
+          "spread": {
+            "score": 39.2888795204,
+            "width": 7.0249542227,
+            "coverage": 0.4572996707,
+            "below": 832,
+            "above": 1640
+          }
+        },
+        "difference": -2.6546632411
+      },
+      "2014": {
+        "n": 7478,
+        "target_days": 350,
+        "spread_wins_days": 334,
+        "tied_days": 0,
+        "mae": 6.2533565124,
+        "methods": {
+          "fixed": {
+            "score": 50.2991709013,
+            "width": 3.9,
+            "coverage": 0.3178657395,
+            "below": 2137,
+            "above": 2964
+          },
+          "history": {
+            "score": 43.8987584669,
+            "width": 6.065456877,
+            "coverage": 0.3974324686,
+            "below": 1851,
+            "above": 2655
+          },
+          "spread": {
+            "score": 41.0853998208,
+            "width": 7.2469274909,
+            "coverage": 0.4478470179,
+            "below": 1658,
+            "above": 2471
+          }
+        },
+        "difference": -2.813358646
+      },
+      "2015": {
+        "n": 8529,
+        "target_days": 365,
+        "spread_wins_days": 344,
+        "tied_days": 0,
+        "mae": 6.4253945363,
+        "methods": {
+          "fixed": {
+            "score": 52.1074686364,
+            "width": 3.9,
+            "coverage": 0.33544378,
+            "below": 2500,
+            "above": 3168
+          },
+          "history": {
+            "score": 45.8676077528,
+            "width": 5.967245632,
+            "coverage": 0.4070817212,
+            "below": 2199,
+            "above": 2858
+          },
+          "spread": {
+            "score": 42.741627344,
+            "width": 7.2357322972,
+            "coverage": 0.4560909837,
+            "below": 1986,
+            "above": 2653
+          }
+        },
+        "difference": -3.1259804088
+      },
+      "2016": {
+        "n": 8659,
+        "target_days": 366,
+        "spread_wins_days": 348,
+        "tied_days": 0,
+        "mae": 5.930733341,
+        "methods": {
+          "fixed": {
+            "score": 47.4378796628,
+            "width": 3.9,
+            "coverage": 0.3583554683,
+            "below": 2423,
+            "above": 3133
+          },
+          "history": {
+            "score": 41.8219690229,
+            "width": 5.7686974707,
+            "coverage": 0.4207183278,
+            "below": 2163,
+            "above": 2853
+          },
+          "spread": {
+            "score": 38.928800596,
+            "width": 6.9512943395,
+            "coverage": 0.4678369327,
+            "below": 1960,
+            "above": 2648
+          }
+        },
+        "difference": -2.8931684269
+      },
+      "2017": {
+        "n": 1358,
+        "target_days": 59,
+        "spread_wins_days": 56,
+        "tied_days": 0,
+        "mae": 7.9753019146,
+        "methods": {
+          "fixed": {
+            "score": 68.1946980854,
+            "width": 3.9,
+            "coverage": 0.3762886598,
+            "below": 369,
+            "above": 478
+          },
+          "history": {
+            "score": 60.7163791313,
+            "width": 6.1234653891,
+            "coverage": 0.4344624448,
+            "below": 327,
+            "above": 441
+          },
+          "spread": {
+            "score": 56.1408556014,
+            "width": 7.8382458521,
+            "coverage": 0.4860088365,
+            "below": 288,
+            "above": 410
+          }
+        },
+        "difference": -4.57552353
+      }
+    },
+    "all_sites": {
+      "n": 19376,
+      "target_days": 1253,
+      "spread_wins_days": 1143,
+      "tied_days": 0,
+      "mae": 6.1176852808,
+      "methods": {
+        "fixed": {
+          "score": 49.1839801817,
+          "width": 3.9,
+          "coverage": 0.3458918249,
+          "below": 5244,
+          "above": 7430
+        },
+        "history": {
+          "score": 43.2527359287,
+          "width": 5.8618865217,
+          "coverage": 0.4138625103,
+          "below": 4622,
+          "above": 6735
+        },
+        "spread": {
+          "score": 40.3236951052,
+          "width": 7.0838043501,
+          "coverage": 0.4646985962,
+          "below": 4134,
+          "above": 6238
+        }
+      },
+      "difference": -2.9290408235
+    }
+  }
+}
