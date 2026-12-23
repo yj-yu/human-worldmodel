@@ -50180,6 +50180,8 @@ html[lang='ko'] .inspect-actions button {
 #hm-root #hm-breath button {
   background-color: #bfdbed14;
   flex: 1 1 auto;
+  padding-inline: 5px;
+  font-size: 11px;
 }
 #hm-root #hm-breath [data-hm='inside-cycle'] {
   color: #a2ebd5;
@@ -50190,6 +50192,7 @@ html[lang='ko'] .inspect-actions button {
 }
 #hm-breath-guide {
   display: block;
+  word-break: keep-all;
   font-size: 11px;
   margin-top: 6px;
   color: var(--hm-quiet);
@@ -50218,6 +50221,36 @@ html[lang='ko'] .inspect-actions button {
     font-size: 10px;
   }
 }
+#hm-breath #hm-breath-pm[hidden] {
+  display: none;
+}
+#hm-breath #hm-breath-pm {
+  margin-top: 6px;
+  color: var(--hm-quiet);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  gap: 4px;
+}
+#hm-breath-pm b,
+#hm-breath-pm-rate {
+  color: #a2ebd5;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hm-breath-bar {
+  flex: 0 0 100%;
+  height: 4px;
+  background: #d3e9ff21;
+  overflow: hidden;
+  border-radius: 2px;
+}
+.hm-breath-bar i {
+  display: block;
+  transform-origin: left;
+  height: 100%;
+  background: linear-gradient(90deg, #3faec9, #a2ffe6);
+}
+
 /* End hmInCSS */
 
 /* Air movement and evaporative cooling at home */

@@ -12931,6 +12931,24 @@ def test_home_one_breath_freezes_the_selected_minute_and_restores_the_lung_layer
     assert phase(0) == 0
     assert phase(410) == pytest.approx(value("tidal"), abs=0.51)
     rest = value("breaths")
+
+    def inspired(key="mass"):
+        return float(page.get_attribute("#hm-breath-pm", f"data-{key}"))
+
+    press("inside-pm")
+    assert phase(0) == 0 and inspired() == 0
+    up = phase(205)
+    half = inspired()
+    assert half > 0 and inspired("rate") > 0
+    phase(410)
+    total = inspired()
+    assert total == pytest.approx(half * 2)
+    assert phase(705) == up
+    assert inspired() == total and inspired("rate") == 0
+    assert phase(1000) == 0
+    assert inspired() == total and inspired("rate") == 0
+    press("inside-pm")
+    assert not page.is_visible("#hm-breath-pm")
     page.keyboard.press("Escape")
     page.fill("#hm-input", "Cycle on a stationary bike at 100 W for 10 minutes")
     page.press("#hm-input", "Enter")

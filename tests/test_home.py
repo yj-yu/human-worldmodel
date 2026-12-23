@@ -4837,6 +4837,48 @@ def test_home_water_stock_and_flow_keep_food_delayed_urine_and_voids_distinct():
     """)
 
 
+def test_inspired_particle_mass_accrues_only_on_inhalation_and_matches_the_day():
+    run("""
+    for(const k of ['breath_data','lung_model','home_breath'])require('./hwm_'+k);
+    const {HomeParticles:P,HomeBreath:B,Lung:L}=HWMStudio;
+    const day=place(H.initial({person}),'bike',{kind:'ergometer',amount:100,duration:10});
+    const saved=JSON.stringify(day.log);
+    for (const t of [0,1,5,10]) {
+      const room=P.read(day,t),data=day.run.data;
+      const breathing=B.read(data,t,{turns:0,elapsed:0},0).cycle;
+      const inflow=(c,cycle,phase)=>B.particles(c,{cycle,...L.sample(cycle,phase),phase});
+      const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,[a,b]);
+      near(inflow(room.indoor,breathing,1).carried,room.perBreath);
+      near(room.perBreath*breathing.rate*.001,room.rate);
+      // The geometry caps expansion at 3 L. Inspired mass does not use this cap.
+      for(const cycle of [breathing,L.breath(18,3700,.52)]){
+        for (const c of [room.indoor,0,500]) {
+          const total=c*cycle.depth/1000;
+          const one=phase=>inflow(c,cycle,phase);
+          near(one(0).carried,0);
+          near(one(cycle.inspiratory/2).carried,total/2);
+          let sum=0,last=0;
+          const n=10000;
+          for(let i=0;i<n;i++){
+            const x=one((i+.5)/n);
+            assert(x.carried>=last&&x.rate>=0&&x.glow>=0&&x.glow<1);
+            last=x.carried;
+            sum+=x.rate*cycle.seconds/n;
+          }
+          assert(Math.abs(sum-total)<1e-6*(total+1));
+          for(const t of [cycle.inspiratory,.9,1]){
+            const x=one(t);
+            near(x.carried,total);
+            near(x.rate,0);
+            near(x.glow,0);
+          }
+        }
+      }
+    }
+    assert.equal(JSON.stringify(day.log),saved);
+    """)
+
+
 def test_home_breath_drives_both_shirt_meshes_and_lids_without_advancing_the_day():
     run("""
     for(const k of ["breath_data","lung_model","home_breath","home_mesh","home_cup","home_kitchen",

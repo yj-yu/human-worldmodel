@@ -403,6 +403,12 @@ Let `a` be total air changes per hour, `b = 0.5` the background rate, `V = 199.9
 
 `hwm.home/8` stores a constant outdoor level or a validated trace start, and an integer CADR in 0–600 m³/h. These two values follow the aperture and maximum exchange fields in every completed visit and precede an optional plate continuation. Older versions continue to round-trip when both settings are at the defaults throughout. Nine new columns at the end of the activity CSV describe the boundary inputs and the simulated indoor level, inspired mass, filter removal, mass per breath and instantaneous rate. Concentrations and accumulators are recomputed from the recorded visits. The settings on the final CSV row apply going forward. Rows before entry are blank for this layer.
 
+### Inspect a single breath
+
+**Inside the body → Lungs → PM₂.₅** pins the concentration at the displayed minute. The volume fraction follows a half cosine over each phase. During inspiration, multiply its time derivative by the tidal volume in mL and the room estimate in µg/m³, then divide by 1,000 for ng/s. During expiration the inspired mass stays at the full-breath value and the incoming rate is zero, including the end of the slider. The 3 L deformation cap does not truncate this calculation. Replaying this illustrative cycle never increments the minute-integrated exposure.
+
+The trachea and bronchi use a cue attached to the original BodyParts3D mesh. Surface distances follow triangle edges from the inlet and the two main branches. The four-way subdivision inherits parent values at shared vertices and interpolates edge midpoints. Tiny disconnected islands remain unlit. CPU and WebGL use this same coordinate for a pulse whose position follows inspired fraction and whose contrast follows the incoming mass rate. It illustrates timing only. Neither distance along a particle path nor branch flow, retention or exhaled mass can be inferred.
+
 ## Sound at home
 
 Room sound is initially muted. The first positive volume submitted from the clock creates an AudioContext. No audio input, downloads or device permissions are used. A 24 kHz generator makes short impacts, filtered air noise and a pair of independent rain loops. The rain mix weights the two nearest window banks by distance and pans according to the current view. Each heel strike follows a quarter or three-quarter phase crossing on the 1.32 m stride. The contact point determines the floor material. Blocked travel, seeking and replays do not retrigger the effects.

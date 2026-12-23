@@ -38,6 +38,8 @@ The browser uses a separate [Seoul dataset](https://doi.org/10.17632/3nh4pb398r.
 
 Only the outdoor boundary is drawn from this source. Playing a historical trace uses its known future hours. The simulation is a conditional replay. It did not predict those outdoor levels, nor were any indoor concentrations in Seoul measured for this feature.
 
+For [the breathing view](../atlas/HOME.md#inspect-a-single-breath), the exposure unit is ng in inspired air per breath at the chosen minute. The archived data do not include any inhalation measurements. A separate numerical check integrates the displayed flow and verifies its agreement with concentration times tidal volume. It does not validate the respiratory or indoor assumptions.
+
 ## Data credits and modifications
 
 - Minji Kim, Chang-Eui Park, Jihoon Seo, Seongwoo Jeon and Hyun Chan Sung (2026). [Hourly PM2.5 and PM2.5–10 concentration data from 25 air quality monitoring stations in Seoul, South Korea (2018–2023)](https://doi.org/10.17632/3nh4pb398r.2). Mendeley Data, v2, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Filtered, averaged, rounded and repackaged as described above.

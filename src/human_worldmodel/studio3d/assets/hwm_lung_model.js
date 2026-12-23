@@ -223,6 +223,93 @@
     out[2] = (z + 39) * radius - 39;
     return out;
   }
+  // A material coordinate for an illustrative inhalation pulse. Compute
+  // distances on the fixed parent triangles once. On a folded branch,
+  // straight-line distance from the carina can decrease downstream.
+  // Each parent corner is shared by all four-child refinements.
+  const paths = new WeakMap();
+  function routes(base, trachea) {
+    if (paths.has(base)) return paths.get(base);
+    const { positions: p, indices: f } = base.geometry;
+    const n = base.count;
+    const links = new Int32Array(n).fill(-1);
+    const next = new Int32Array(f.length);
+    const distance = new Float64Array(n).fill(Infinity);
+    const queue = new Uint32Array(n),
+      pending = new Uint8Array(n);
+    let start = 0,
+      end = 0;
+    // Each incidence links a vertex to both neighbours in this triangle.
+    // There can be at most n entries waiting for relaxation at any time.
+    for (let i = 0; i < f.length; i++) {
+      next[i] = links[f[i]];
+      links[f[i]] = i;
+    }
+    function relax(i, d) {
+      if (d >= distance[i]) return;
+      distance[i] = d;
+      if (!pending[i]) {
+        pending[i] = 1;
+        queue[end++ % n] = i;
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      const y = p[3 * i + 1] * 1000;
+      if (trachea) {
+        if (y >= 1490) relax(i, Math.max(0, 1495 - y));
+      } else {
+        // Separate right and left components start near the bifurcation.
+        // Join to the displayed length of the trachea in atlas mm.
+        const d = Math.hypot(p[3 * i] * 1000, y - 1384, p[3 * i + 2] * 1000 + 5);
+        if (d < 12) relax(i, 112 + d);
+      }
+    }
+    while (start < end) {
+      const a = queue[start++ % n],
+        j = a * 3;
+      pending[a] = 0;
+      for (let k = links[a]; k >= 0; k = next[k]) {
+        const offset = k - (k % 3);
+        for (let r = offset; r < offset + 3; r++) {
+          if (k === r) continue;
+          const b = f[r],
+            u = b * 3;
+          if (distance[b] <= distance[a]) continue;
+          const x = p[j] - p[u],
+            y = p[j + 1] - p[u + 1],
+            z = p[j + 2] - p[u + 2];
+          relax(b, distance[a] + 1000 * Math.sqrt(x * x + y * y + z * z));
+        }
+      }
+    }
+    const values = Float32Array.from(distance, (v) => (Number.isFinite(v) ? v : -1));
+    paths.set(base, values);
+    return values;
+  }
+  function airwayPath(mesh) {
+    const { batch, base } = mesh;
+    const dist = routes(base, mesh.id === 5);
+    if (batch.count === base.count) return dist;
+    if (paths.has(batch)) return paths.get(batch);
+    // For each split face the first three children preserve opposite
+    // corner indices. Average the two endpoint values at each midpoint.
+    const f = batch.geometry.indices;
+    const result = new Float32Array(batch.count).fill(-1);
+    result.set(dist);
+    const size = base.geometry.indices.length;
+    if (f.length !== 4 * size) throw Error('Unexpected airway subdivision');
+    for (let i = 0; i < size; i += 3) {
+      const a = f[i],
+        b = f[size + i + 1],
+        c = f[2 * size + i + 2];
+      if (dist[a] < 0 || dist[b] < 0 || dist[c] < 0) continue;
+      result[f[i + 1]] = (dist[a] + dist[b]) * 0.5;
+      result[f[i + 2]] = (dist[a] + dist[c]) * 0.5;
+      result[f[size + i + 2]] = (dist[b] + dist[c]) * 0.5;
+    }
+    paths.set(batch, result);
+    return result;
+  }
   function model(reduced = false, study = S.AtlasRenderer.pulmonaryStudy()) {
     const meshes = study.parts.map((p, id) => ({
       id,
@@ -230,6 +317,7 @@
       name: p.name,
       ko: p.ko,
       fma: p.fma,
+      base: study.motion.get(p.group),
       batch: (reduced ? study.motion : study.groups).get(p.group),
     }));
     const lobes = meshes.slice(0, 5).map((m) => surface(m.batch.geometry));
@@ -243,5 +331,5 @@
       },
     };
   }
-  S.Lung = Object.freeze({ model, sample, breath, frame, point, field, study, LIMIT });
+  S.Lung = Object.freeze({ model, airwayPath, sample, breath, frame, point, field, study, LIMIT });
 })(globalThis);

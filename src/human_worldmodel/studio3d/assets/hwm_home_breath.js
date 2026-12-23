@@ -91,13 +91,37 @@
     const sample = L.sample(cycle, position);
     return { cycle, phase: position, ...sample, lid: blink(time.elapsed), look: look(time.elapsed) };
   }
+  // Freeze the room at the shown minute while inspecting a single cycle.
+  // mL x µg/m³ / 1000 gives ng. Exhalation never subtracts inspired mass.
+  // The wave is a phase cue on the surface, with no deposition model.
+  function particles(indoor, { cycle, phase, fraction, flow }) {
+    const breathingIn = phase < cycle.inspiratory;
+    const part = breathingIn ? fraction : 1;
+    const ng = (indoor * cycle.depth) / 1000;
+    const rate = breathingIn ? (Math.max(0, flow) * indoor) / 1000 : 0;
+    return {
+      ng,
+      rate,
+      carried: ng * part,
+      part,
+      front: 18 + 338 * part,
+      glow: Math.sqrt(rate / (rate + 1.5)),
+    };
+  }
   function controls(t, btn) {
     const label = t('한 호흡의 진행 단계', 'Phase of one breath');
     return `<div id="hm-breath" hidden>
        <div><output id="hm-breath-label" for="hm-breath-phase"></output><span id="hm-breath-seconds"></span></div>
        <input id="hm-breath-phase" type="range" min="0" max="1000" step="1" value="0" aria-label="${label}">
        <div>${btn('inside-cycle', t('한 호흡 재생', 'One breath'))}
-       ${btn('inside-airways', t('기관지', 'Airways'), '', '', 'aria-pressed="false"')}</div>
+       ${btn('inside-airways', t('기관지', 'Airways'), '', '', 'aria-pressed="false"')}
+       ${btn('inside-pm', t('한 호흡의 초미세먼지 유입량', 'PM₂.₅ in one breath'), 'PM₂.₅', '', 'aria-pressed="false"')}</div>
+       <div id="hm-breath-pm" hidden>
+         <span>${t('실내', 'Room')} <b id="hm-breath-pm-conc"></b></span>
+         <span id="hm-breath-pm-rate"></span>
+         <span class="hm-breath-bar" aria-hidden="true"><i></i></span>
+         <span>${t('이번 들숨', 'This inhale')}</span><b id="hm-breath-pm-total"></b>
+       </div>
        <small id="hm-breath-guide"></small>
     </div>`;
   }
@@ -117,7 +141,13 @@
       pick = $('organ-pick');
     const range = $('breath-phase'),
       play = btn('cycle'),
-      parts = btn('airways');
+      parts = btn('airways'),
+      dust = btn('pm'),
+      meter = $('breath-pm'),
+      progress = meter.querySelector('i');
+    let requested = null,
+      pm = false,
+      indoor = 0;
     const on = (target, kind, fn, f = {}) => target.addEventListener(kind, fn, { ...f, signal });
     const fingers = new Map();
     const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -170,11 +200,30 @@
         return;
       }
       if (source !== day.run.data || !stamp.startsWith(day.at + '|')) stop();
+      indoor = S.HomeParticles.read(day).indoor;
+      const enabled = requested ?? S.HomeDay.hasParticles(day);
+      if (pm !== enabled) toggled(enabled);
       title();
       redraw();
     }
+    function toggled(enabled) {
+      pm = enabled;
+      dust.setAttribute('aria-pressed', String(pm));
+      meter.hidden = !pm;
+      if (!pm) {
+        delete meter.dataset.mass;
+        delete meter.dataset.rate;
+      }
+      selected = -1;
+      detail = null;
+      title();
+    }
     function command(k) {
-      if (k === 'inside-airways') {
+      if (k === 'inside-pm') {
+        requested = !pm;
+        toggled(requested);
+        if (pm && manual === null && !range.disabled) manual = 0.205;
+      } else if (k === 'inside-airways') {
         airways = !airways;
         selected = -1;
         detail = null;
@@ -194,7 +243,7 @@
       redraw();
       return true;
     }
-    function draw(state, moving) {
+    function draw(state, moving, inlet) {
       const depth = Math.min(state.cycle.depth, L.LIMIT);
       engine ??= S.LungRender.create(
         stage,
@@ -202,7 +251,7 @@
           lastKey = '';
           redraw();
         },
-        { motionPixels: 72000 },
+        { motionPixels: 72000, pulses: true },
       );
       const key = [
         stage.clientWidth,
@@ -214,6 +263,9 @@
         state.volume,
         selected,
         airways,
+        pm,
+        inlet?.front,
+        inlet?.glow,
         moving,
       ].join('|');
       if (key === lastKey) return;
@@ -227,10 +279,11 @@
             mode: 'free',
             map: 0,
             split: false,
-            opacity: airways ? 0.29 : 0.97,
+            opacity: pm ? (airways ? 0.04 : 0.21) : airways ? 0.29 : 0.97,
             selected,
             airway: true,
-            vessels: true,
+            vessels: !pm,
+            inlet,
           },
         ],
         view,
@@ -286,10 +339,24 @@
         play.title = name;
         play.setAttribute('aria-label', name);
       }
-      $('breath-guide').textContent = locked
-        ? t('이 시각의 한 호흡을 실제 속도로 봅니다.', 'One breath at this minute, in real time.')
-        : t('멈추면 한 호흡을 따로 볼 수 있습니다.', 'Pause to explore one breath.');
-      draw(current, !locked || running || !!drag);
+      const inlet = pm ? particles(indoor, current) : null;
+      if (pm) {
+        meter.dataset.mass = inlet.carried.toFixed(7);
+        meter.dataset.rate = inlet.rate.toFixed(7);
+        $('breath-pm-conc').textContent = indoor.toFixed(1) + ' µg/m³';
+        $('breath-pm-total').textContent = inlet.carried.toFixed(2) + ' / ' + inlet.ng.toFixed(2) + ' ng';
+        $('breath-pm-rate').textContent = inlet.rate.toFixed(2) + ' ng/s';
+        progress.style.transform = 'scaleX(' + (inlet.ng > 0 ? inlet.part : 0) + ')';
+      }
+      $('breath-guide').textContent = pm
+        ? t(
+            '외기 유래 PM₂.₅ 모형 · 빛은 들숨 시점을 표시합니다. 폐 침착량은 알 수 없습니다.',
+            'Outdoor PM₂.₅ model · Light marks inhale timing. Lung deposition is unknown.',
+          )
+        : locked
+          ? t('이 시각의 한 호흡을 실제 속도로 봅니다.', 'One breath at this minute, in real time.')
+          : t('멈추면 한 호흡을 따로 볼 수 있습니다.', 'Pause to explore one breath.');
+      draw(current, !locked || running || !!drag, inlet);
       return current;
     }
     on(range, 'input', () => {
@@ -380,5 +447,5 @@
     );
     return { active, reset, sample, stop, command };
   }
-  S.HomeBreath = Object.freeze({ idlePace, track, blink, look, read, controls, measures, create });
+  S.HomeBreath = Object.freeze({ idlePace, track, blink, look, read, particles, controls, measures, create });
 })(globalThis);

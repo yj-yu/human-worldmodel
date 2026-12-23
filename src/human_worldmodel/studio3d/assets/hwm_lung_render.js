@@ -71,6 +71,7 @@ uniform float map;
 uniform float mapLimit;
 uniform float chosen;
 uniform float ghost;
+uniform vec2 breathPulse;
 out vec4 pixel;
 vec3 hash(vec3 p) {
  p=fract(p*vec3(.1031,.1030,.0973));
@@ -137,6 +138,15 @@ void main(){
  rgb+=vec3(1.,.91,.79)*spec*highlight;
  rgb+=vec3(.36,.64,.83)*(back*.65+rim*.24);
  rgb+=vec3(.07,.18,.21)*chosen*(.45+1.8*rim);
+ // Optional inhalation timing cue on the actual conducting airway.
+ // The phase is driven by inspired volume, not measured particle paths.
+ if (index>5.5 && index<7.5 && breathPulse.y>0. && tissue.y>=0.) {
+   float d=breathPulse.x-tissue.y;
+   float a=clamp(d*.04+.5,0.,1.);
+   float ring=.5+.5*cos(d*.089);
+   float wave=a*(.43+.57*ring*ring*ring)*breathPulse.y;
+   rgb=mix(rgb,vec3(.06,.985,.94)*(.78+.36*wrap+rim*.15),wave);
+ }
  rgb*=mix(1.,.60,ghost);
  pixel=vec4(rgb,index/255.);
 }`;
@@ -208,15 +218,20 @@ void main(){
       L.field(cal.a, v[i] * 1000, v[i + 1] * 1000, v[i + 2] * 1000, f, j);
     return f;
   }
-  function relief(m) {
-    if (m.id === 5 || m.id === 6) return S.AtlasRenderer.airwayRelief(m.batch);
-    return null;
+  function relief(m, pulses) {
+    if (m.id !== 5 && m.id !== 6) return null;
+    const rings = S.AtlasRenderer.airwayRelief(m.batch);
+    if (pulses) {
+      const route = L.airwayPath(m);
+      for (let i = 0; i < route.length; i++) rings[4 * i + 1] = route[i];
+    }
+    return rings;
   }
   function origin(o) {
     const center = 1347 - o.maxDepth * 0.015;
     return [0, center, 10];
   }
-  function graphics(gl) {
+  function graphics(gl, pulses) {
     const p = S.Body.material(gl, vertex, fragment),
       mix = S.Body.material(gl, quad, compositeSource);
     const meshes = new Map();
@@ -285,7 +300,7 @@ void main(){
         for (let i = 0; i < v.length; i++) mm[i] = v[i] * 1000;
         bind(0, mm, 3);
         bind(1, n, 3);
-        const pattern = relief(mesh);
+        const pattern = relief(mesh, pulses);
         if (pattern) bind(2, pattern, 4);
         gl.enableVertexAttribArray(3);
         entry.buffers.push(upload(gl.ELEMENT_ARRAY_BUFFER, f instanceof Uint32Array ? f : new Uint32Array(f)));
@@ -309,6 +324,7 @@ void main(){
       gl.uniform3fv(p.origin, origin(o));
       gl.uniform1f(p.map, o.map);
       gl.uniform1f(p.mapLimit, o.mapLimit);
+      gl.uniform2f(p.breathPulse, o.inlet?.front ?? 0, o.inlet?.glow ?? 0);
       for (let layer = 0; layer < 2; layer++) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, views[layer].fbo);
         for (const m of model.meshes) {
@@ -386,7 +402,7 @@ void main(){
     };
   }
 
-  function software(canvas) {
+  function software(canvas, pulses) {
     const ctx = canvas.getContext('2d');
     const attr = new Map(),
       cartilage = new Map();
@@ -442,7 +458,7 @@ void main(){
           if (!attr.has(k)) attr.set(k, attributes(mesh, cal));
           const field = attr.get(k);
           const ghost = o.selected >= 0 && mesh.id < 5 && mesh.id !== o.selected;
-          if (!cartilage.has(mesh.id)) cartilage.set(mesh.id, relief(mesh));
+          if (!cartilage.has(mesh.id)) cartilage.set(mesh.id, relief(mesh, pulses));
           const rings = cartilage.get(mesh.id);
           for (let r = 0, j = 0; r < v.length; r += 3, j += 4) {
             L.point(v[r] * 1000, v[r + 1] * 1000, v[r + 2] * 1000, field, j, f, point);
@@ -476,6 +492,17 @@ void main(){
                 t = value > 1 ? [255, 202, 84] : [20, 196, 201];
               for (let u = 0; u < 3; u++) p[pt + 3 + u] = ((1 - x) * s[u] + x * t[u]) * diffuse + spec;
             } else for (let u = 0; u < 3; u++) p[pt + 3 + u] = ink[u] * diffuse + spec;
+            if (rings && o.inlet?.glow > 0 && rings[j + 1] >= 0) {
+              const u = o.inlet.front - rings[j + 1];
+              if (u > -12.5) {
+                const wave = 0.5 + 0.5 * Math.cos(u * 0.089);
+                const a = o.inlet.glow * clip(u * 0.04 + 0.5, 0, 1) * (0.43 + 0.57 * wave * wave * wave);
+                const light = a * (0.78 + 0.36 * diffuse);
+                p[pt + 3] = p[pt + 3] * (1 - a) + 15 * light;
+                p[pt + 4] = p[pt + 4] * (1 - a) + 251 * light;
+                p[pt + 5] = p[pt + 5] * (1 - a) + 240 * light;
+              }
+            }
             p[pt + 6] = 1;
             p[pt + 7] = 1;
             pt += 8;
@@ -549,7 +576,7 @@ void main(){
         node.getContext('webgl2', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true });
       if (gl) {
         try {
-          engine = graphics(gl);
+          engine = graphics(gl, options.pulses);
         } catch (err) {
           gl.getExtension('WEBGL_lose_context')?.loseContext();
           console.warn('lung', err);
@@ -566,7 +593,7 @@ void main(){
           },
           { once: true },
         );
-      } else engine = software(node);
+      } else engine = software(node, options.pulses);
       cpu = !gl;
       active = engine;
       target = canvas = node;
@@ -582,7 +609,7 @@ void main(){
       const preview = moving && !cpu && options.softwareMotion;
       if (preview && !small) {
         small = canvas.cloneNode(false);
-        motion = software(small);
+        motion = software(small, options.pulses);
         host.appendChild(small);
       }
       if (small) {

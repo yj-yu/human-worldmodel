@@ -620,6 +620,39 @@ for (const [axis, at] of [
 {
   const L = globalThis.HWMStudio.Lung;
   const original = R.pulmonaryStudy();
+  // Phase markers must track the same surface after the renderer
+  // switches between the motion mesh and its subdivided still.
+  for (const id of [5, 6]) {
+    const moving = L.model(true, original).meshes[id];
+    const still = L.model(false, original).meshes[id];
+    const route = L.airwayPath(moving);
+    const smooth = L.airwayPath(still);
+    assert.equal(smooth, L.airwayPath(still));
+    assert.equal(route.length, moving.batch.count);
+    assert.equal(smooth.length, still.batch.count);
+    assert.deepEqual(route, smooth.subarray(0, route.length));
+    for (const mesh of [moving, still]) {
+      const values = L.airwayPath(mesh);
+      const { indices: f, positions: p } = mesh.batch.geometry;
+      const live = values.filter((v) => v >= 0);
+      // Small isolated components without a path to the inlet remain dark.
+      assert.ok(live.length > 0.998 * values.length && live.length < values.length);
+      const first = live.reduce((x, y) => Math.min(x, y));
+      const last = live.reduce((x, y) => Math.max(x, y));
+      assert.ok(id === 5 ? first < 1 && last > 125 && last < 140 : first > 110 && last > 320 && last < 350);
+      for (let i = 0; i < f.length; i++) {
+        const a = f[i];
+        const b = f[i % 3 === 2 ? i - 2 : i + 1];
+        if (values[a] < 0 || values[b] < 0) {
+          assert.equal(values[a], values[b]);
+          continue;
+        }
+        const edge = Math.hypot(...[0, 1, 2].map((d) => p[3 * a + d] - p[3 * b + d])) * 1000;
+        const slack = mesh === moving ? 0.001 : 0.12; // smoothed midpoints can move
+        assert.ok(Math.abs(values[a] - values[b]) <= edge + slack);
+      }
+    }
+  }
   assert.throws(() => L.breath(0, 430), RangeError);
   assert.throws(() => L.breath(14, NaN), RangeError);
   assert.throws(() => L.breath(14, 500, 1), RangeError);
