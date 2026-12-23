@@ -1,0 +1,324 @@
+{
+  "fit_sha256": "969e83f48e08317e8697b43783dd745914600293042171dff9914229174b1089",
+  "rate": 20,
+  "test_people": 10,
+  "test_trials": 30,
+  "exclusions": [],
+  "forecasts_per_trial": 1128,
+  "test_summary": {
+    "sd_mm": [
+      5.444561,
+      3.866852,
+      7.924208,
+      5.153851,
+      9.882704,
+      6.106366
+    ],
+    "pelvis_head_r": [
+      0.854651,
+      0.850739
+    ],
+    "shoulders_head_r": [
+      0.96575,
+      0.952815
+    ]
+  },
+  "by_horizon_steps": {
+    "5": {
+      "pelvis": {
+        "rms_mm": {
+          "hold": 1.018878,
+          "velocity": 0.778786,
+          "joint": 0.36945,
+          "separate": 0.46475
+        },
+        "joint_minus_separate": {
+          "mean_mm": -0.0953,
+          "interval_mm": [
+            -0.111328,
+            -0.075786
+          ],
+          "people_improved": 10
+        },
+        "joint_minus_hold": {
+          "mean_mm": -0.649427,
+          "interval_mm": [
+            -0.75958,
+            -0.549978
+          ],
+          "people_improved": 10
+        }
+      },
+      "shoulders": {
+        "rms_mm": {
+          "hold": 1.413976,
+          "velocity": 1.002024,
+          "joint": 0.486952,
+          "separate": 0.574317
+        },
+        "joint_minus_separate": {
+          "mean_mm": -0.087365,
+          "interval_mm": [
+            -0.10597,
+            -0.069756
+          ],
+          "people_improved": 10
+        },
+        "joint_minus_hold": {
+          "mean_mm": -0.927024,
+          "interval_mm": [
+            -1.107976,
+            -0.764136
+          ],
+          "people_improved": 10
+        }
+      },
+      "head": {
+        "rms_mm": {
+          "hold": 1.751893,
+          "velocity": 1.440739,
+          "joint": 0.722443,
+          "separate": 0.91526
+        },
+        "joint_minus_separate": {
+          "mean_mm": -0.192817,
+          "interval_mm": [
+            -0.230895,
+            -0.159668
+          ],
+          "people_improved": 10
+        },
+        "joint_minus_hold": {
+          "mean_mm": -1.02945,
+          "interval_mm": [
+            -1.239745,
+            -0.83636
+          ],
+          "people_improved": 10
+        }
+      }
+    },
+    "10": {
+      "pelvis": {
+        "rms_mm": {
+          "hold": 1.883288,
+          "velocity": 1.905951,
+          "joint": 1.021556,
+          "separate": 1.242855
+        },
+        "joint_minus_separate": {
+          "mean_mm": -0.221299,
+          "interval_mm": [
+            -0.266115,
+            -0.175176
+          ],
+          "people_improved": 10
+        },
+        "joint_minus_hold": {
+          "mean_mm": -0.861733,
+          "interval_mm": [
+            -1.029276,
+            -0.719499
+          ],
+          "people_improved": 10
+        }
+      },
+      "shoulders": {
+        "rms_mm": {
+          "hold": 2.644629,
+          "velocity": 2.540081,
+          "joint": 1.457826,
+          "separate": 1.614773
+        },
+        "joint_minus_separate": {
+          "mean_mm": -0.156948,
+          "interval_mm": [
+            -0.201588,
+            -0.118719
+          ],
+          "people_improved": 10
+        },
+        "joint_minus_hold": {
+          "mean_mm": -1.186803,
+          "interval_mm": [
+            -1.441701,
+            -0.968822
+          ],
+          "people_improved": 10
+        }
+      },
+      "head": {
+        "rms_mm": {
+          "hold": 3.194366,
+          "velocity": 3.330609,
+          "joint": 1.897443,
+          "separate": 2.24995
+        },
+        "joint_minus_separate": {
+          "mean_mm": -0.352508,
+          "interval_mm": [
+            -0.439301,
+            -0.277671
+          ],
+          "people_improved": 10
+        },
+        "joint_minus_hold": {
+          "mean_mm": -1.296924,
+          "interval_mm": [
+            -1.591795,
+            -1.036225
+          ],
+          "people_improved": 10
+        }
+      }
+    },
+    "20": {
+      "pelvis": {
+        "rms_mm": {
+          "hold": 3.103127,
+          "velocity": 4.462389,
+          "joint": 2.489691,
+          "separate": 2.65953
+        },
+        "joint_minus_separate": {
+          "mean_mm": -0.169839,
+          "interval_mm": [
+            -0.228183,
+            -0.114948
+          ],
+          "people_improved": 10
+        },
+        "joint_minus_hold": {
+          "mean_mm": -0.613436,
+          "interval_mm": [
+            -0.772506,
+            -0.452855
+          ],
+          "people_improved": 10
+        }
+      },
+      "shoulders": {
+        "rms_mm": {
+          "hold": 4.407998,
+          "velocity": 6.126345,
+          "joint": 3.584154,
+          "separate": 3.702594
+        },
+        "joint_minus_separate": {
+          "mean_mm": -0.118439,
+          "interval_mm": [
+            -0.167589,
+            -0.06996
+          ],
+          "people_improved": 9
+        },
+        "joint_minus_hold": {
+          "mean_mm": -0.823844,
+          "interval_mm": [
+            -1.026305,
+            -0.620543
+          ],
+          "people_improved": 10
+        }
+      },
+      "head": {
+        "rms_mm": {
+          "hold": 5.258882,
+          "velocity": 7.659117,
+          "joint": 4.322604,
+          "separate": 4.582691
+        },
+        "joint_minus_separate": {
+          "mean_mm": -0.260087,
+          "interval_mm": [
+            -0.35207,
+            -0.160439
+          ],
+          "people_improved": 9
+        },
+        "joint_minus_hold": {
+          "mean_mm": -0.936278,
+          "interval_mm": [
+            -1.174228,
+            -0.699407
+          ],
+          "people_improved": 10
+        }
+      }
+    },
+    "40": {
+      "pelvis": {
+        "rms_mm": {
+          "hold": 4.211907,
+          "velocity": 9.05139,
+          "joint": 3.961797,
+          "separate": 4.00725
+        },
+        "joint_minus_separate": {
+          "mean_mm": -0.045452,
+          "interval_mm": [
+            -0.0786,
+            -0.01662
+          ],
+          "people_improved": 9
+        },
+        "joint_minus_hold": {
+          "mean_mm": -0.25011,
+          "interval_mm": [
+            -0.308988,
+            -0.194834
+          ],
+          "people_improved": 10
+        }
+      },
+      "shoulders": {
+        "rms_mm": {
+          "hold": 6.056521,
+          "velocity": 12.543536,
+          "joint": 5.742785,
+          "separate": 5.757278
+        },
+        "joint_minus_separate": {
+          "mean_mm": -0.014492,
+          "interval_mm": [
+            -0.038731,
+            0.0133
+          ],
+          "people_improved": 7
+        },
+        "joint_minus_hold": {
+          "mean_mm": -0.313736,
+          "interval_mm": [
+            -0.391038,
+            -0.239806
+          ],
+          "people_improved": 10
+        }
+      },
+      "head": {
+        "rms_mm": {
+          "hold": 7.175593,
+          "velocity": 15.52584,
+          "joint": 6.803893,
+          "separate": 6.868138
+        },
+        "joint_minus_separate": {
+          "mean_mm": -0.064245,
+          "interval_mm": [
+            -0.103353,
+            -0.027694
+          ],
+          "people_improved": 8
+        },
+        "joint_minus_hold": {
+          "mean_mm": -0.3717,
+          "interval_mm": [
+            -0.464767,
+            -0.278234
+          ],
+          "people_improved": 10
+        }
+      }
+    }
+  }
+}
