@@ -28,11 +28,11 @@
     }
     events.push(event);
   }
-  function solve({ person, events, start, at }) {
+  function solve({ person, events, start, at }, lookahead = 120) {
     return D.plan(
       person,
       events,
-      Math.min(1440, Math.max(at + 120, ...events.map((e) => e.at + (e.duration || 1)))),
+      Math.min(1440, Math.max(at + lookahead, ...events.map((e) => e.at + (e.duration || 1)))),
       start,
     );
   }
@@ -231,8 +231,8 @@
     const log = [...day.log, row];
     return { ...day, events, at: end, log };
   }
-  function finish(day) {
-    const run = solve(day);
+  function finish(day, lookahead) {
+    const run = solve(day, lookahead);
     return { ...day, run, events: run.events };
   }
   function visit(day, point, id, input) {
@@ -266,13 +266,34 @@
   // Count actual path length, excluding blocked motion and camera rotation.
   // Accumulate sub-minute fragments across the visit, never rounding a short
   // trip up to a full exercise event. The clock is turn-based, including rest.
-  function walk(day, length) {
+  function distance(day, length) {
     check(Number.isFinite(length) && length >= 0 && length <= strideMinute, 'distance');
     const pending = day.pending + length,
       metres = day.metres + length;
     const moved = { ...day, metres, pending };
     if (pending < strideMinute) return moved;
-    return finish({ ...walkMinute(moved), pending: pending - strideMinute });
+    return { ...walkMinute(moved), pending: pending - strideMinute };
+  }
+  function walk(day, length) {
+    const next = distance(day, length);
+    return next.at === day.at ? next : finish(next);
+  }
+  // The planner reads the body only once, after travelling, acting and
+  // (optionally) resting to a common horizon. Record each segment with
+  // the same room, clock and serving rules used for manual actions.
+  function project(day, { legs, position }, { id, input }, horizon = null) {
+    let next = day;
+    for (const metres of legs) next = distance(next, metres);
+    if (id === 'wait') next = rest(next, input.duration);
+    else if (id === 'window') next = vent(next, input.opening);
+    else next = visit(next, position, id, input);
+    const end = next.at;
+    if (horizon !== null) {
+      check(Number.isInteger(horizon) && end <= horizon, 'time');
+      if (end < horizon) next = rest(next, horizon - end);
+      return { day: finish(next, 0), end, position };
+    }
+    return { day: end === day.at ? next : finish(next), end, position };
   }
   // Re-run the same time, dose and location rules without solving all
   // 1,440 minutes for each individual step. No results are read from disk.
@@ -384,6 +405,7 @@
     use,
     wait,
     walk,
+    project,
     replay,
     through,
     leftovers,

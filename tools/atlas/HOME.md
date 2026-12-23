@@ -290,6 +290,8 @@ The learned outputs carry the identifier of the packaged model and a nominal 90%
 
 A candidate walks on the apartment graph. The path to a new meal includes the fridge and the tray approach. Walking crosses into the solver at the same 75 m boundary as direct control. A new serving can be half or all of one menu portion. It must fit the remaining carbohydrate target with a 3 g allowance. A plate in progress uses at most 15 of its remaining minutes at the original rate. New servings and water have 20-minute repeat limits. Voiding has a 10-minute repeat limit. The window cannot be selected twice in a row. A full event list, the 24-hour boundary or incompatible ongoing intake can exclude a candidate. Long unrepresentable exposures stop the run.
 
+Within each decision the planner searches once per destination and pickup pair. `HomeDay.project` appends walked minutes, any action, and the remaining rest using the ordinary visit rules. It evaluates the body once through the comparison horizon. An actual visit still keeps the normal forecasting tail. The regression test compares every minute and all 27 body channels, event and visit records, the unspent distance and room CO₂ to explicit walking, acting and waiting.
+
 The cost is a sum of arbitrary game terms. All quantities in the six body, intake and room measures are sampled at the forecast boundary. Positive part means max(0, x). Lower scores win with stable enumeration order for ties.
 
 | Input | Cost |

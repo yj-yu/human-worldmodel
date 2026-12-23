@@ -2269,6 +2269,50 @@ def test_autoplay_compares_equally_timed_forecasts_and_reacts_to_the_current_bod
     )
 
 
+def test_autoplay_projection_matches_manual_steps_and_exposure_to_the_horizon():
+    run(
+        LIVING
+        + """
+    let d=H.sweatModel(H.climate(H.initial(),29,73,1.6),true);
+    d=place(d,'sink',{kind:'water',amount:300,duration:3});
+    d=H.walk(d,73);
+    const old=JSON.stringify(d), horizon=d.at+30, point=M.stations.table[0];
+    const trials=[
+      [{legs:[1,3],position:point},{id:'table',input:{kind:'meal',...F.meal([F.entry('pie',1)])}}],
+      [{legs:[1],position:M.stations.desk[0]},{id:'desk',input:{kind:'rest',duration:11}}],
+      [{legs:[],position:point},{id:'wait',input:{kind:'rest',duration:15}}],
+      [{legs:[1],position:M.stations.window[0]},{id:'window',input:{opening:100}}],
+      [{legs:[3],position:M.stations.window[0]},{id:'window',input:{opening:50}}],
+      [{legs:[4],position:M.stations.toilet[0]},{id:'toilet',input:{kind:'void',amount:100}}],
+      [{legs:[3],position:M.stations.bike[0]},{id:'bike',input:{kind:'ergometer',amount:100,duration:15}}]
+    ];
+    for(const [route, job] of trials){
+      let manual=d;
+      for(const m of route.legs)manual=H.walk(manual,m);
+      if(job.id==='window')manual=H.vent(manual,job.input.opening);
+      else if(job.id==='wait')manual=H.wait(manual,job.input.duration);
+      else manual=H.use(manual,route.position,job.id,job.input);
+      const proj=H.project(d,route,job,horizon);
+      assert.equal(proj.end,manual.at);
+      assert.deepEqual(H.project(d,route,job).day,manual);
+      const full=H.wait(manual,horizon-manual.at);
+      const short=proj.day;
+      assert.equal(short.at,horizon);
+      assert.equal(short.run.n,horizon);
+      assert.equal(short.pending,full.pending);
+      assert.deepEqual(short.events,full.events);
+      assert.deepEqual(short.log,full.log);
+      for(const k of Object.keys(full.run.data))
+        assert.deepEqual(short.run.data[k],full.run.data[k].slice(0,horizon+1),k);
+      for(let at=d.at;at<=horizon;at++)
+        assert.equal(H.value(short,'roomCO2',at),H.value(full,'roomCO2',at));
+    }
+    assert.throws(()=>H.project(d,...trials[0],d.at),/time/);
+    assert.equal(old,JSON.stringify(d));
+    """
+    )
+
+
 def test_autoplay_accounts_for_walking_carryover_interrupted_plates_and_in_flight_intake():
     run(
         LIVING

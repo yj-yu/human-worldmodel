@@ -158,9 +158,10 @@
   }
   // Follow the same floor graph, including the tray approach. Crossing
   // the 75 m boundary can change both the clock and the preferred action.
-  function visit(day, position, job) {
+  function route(position, job) {
     let p = position;
-    const move = (to) => {
+    const legs = [];
+    function move(to) {
       const path = M.route(p, to);
       if (!path) throw new RangeError('distance');
       let metres = 0;
@@ -168,16 +169,17 @@
         metres += M.dist(p, q);
         p = q;
       }
-      day = H.walk(day, metres);
-    };
-    if (job.id === 'wait') {
-      day = H.wait(day, job.input.duration);
-    } else {
+      legs.push(metres);
+    }
+    if (job.id !== 'wait') {
       if (job.pickup) move(M.stations[job.pickup][0]);
       move(job.pickup ? S.HomeTray.approach : M.stations[job.id][0]);
-      day = job.id === 'window' ? H.vent(day, job.input.opening) : H.use(day, p, job.id, job.input);
     }
-    return { day, position: p };
+    return { legs, position: p };
+  }
+  function visit(day, position, job) {
+    const next = H.project(day, route(position, job), job);
+    return { day: next.day, position: next.position };
   }
   function rank(day, position, plan, previous) {
     if (day.at >= plan.end) return null;
@@ -185,15 +187,19 @@
     const horizon = Math.min(1440, day.at + 30);
     const pattern = plan.mode === 'off' ? null : S.HomeRhythm.forecast(day, plan.mode, day.at, plan.history);
     const useDiary = pattern && plan.preference > 0;
+    // All options start at one location. Serving sizes, workloads and
+    // valve settings do not change the route to the same destination.
+    const routes = new Map();
     const rows = [];
     for (const job of candidates(day, plan, now, previous, useDiary)) {
       try {
-        const next = visit(day, position, job).day;
-        if (next.at > plan.end || next.at > horizon) continue;
-        const future = horizon === next.at ? next : H.wait(next, horizon - next.at);
+        const path = job.id + '/' + (job.pickup || '');
+        if (!routes.has(path)) routes.set(path, route(position, job));
+        const { day: future, end } = H.project(day, routes.get(path), job, horizon);
+        if (end > plan.end) continue;
         const after = state(future, plan);
         const cost = losses(after, plan.goal);
-        const metres = next.metres - day.metres;
+        const metres = future.metres - day.metres;
         const kind = job.input.kind;
         // Prefer sitting on the sofa to standing still. A move should buy a
         // measurable improvement. Wash after using the toilet if possible.
@@ -207,7 +213,7 @@
         // Reward clearing existing plates. Do not penalize a meal
         // for creating a plate that is not ready for washing yet.
         cost.cleanup = plan.tidy ? Math.min(now.dishes, after.dishes) / 15 : 0;
-        cost.opening = next.opening * 0.00065;
+        cost.opening = future.opening * 0.00065;
         cost.effort = metres * 0.009 + (kind === 'rest' ? 0 : 0.074);
         // This explicitly chosen game preference favours longer matches
         // to the 15-minute population distribution. Other gets no bonus.
@@ -226,7 +232,7 @@
         const score = neutral + (cost.rhythm || 0);
         rows.push({
           job,
-          end: next.at,
+          end,
           metres,
           after,
           cost,
