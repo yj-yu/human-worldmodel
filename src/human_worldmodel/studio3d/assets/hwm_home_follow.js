@@ -5,7 +5,7 @@
   'use strict';
   const S = root.HWMStudio;
   const clip = (x, a, b) => Math.min(b, Math.max(a, x));
-  function bounds(patches) {
+  function bounds(patches, floor = 0.65) {
     const boxes = [];
     for (const { layer, points, m } of patches) {
       if (layer === 3 || m === S.HomeMesh.Mat.leaf) continue;
@@ -16,7 +16,7 @@
           lo[j] = Math.min(lo[j], points[i + j]);
           hi[j] = Math.max(hi[j], points[i + j]);
         }
-      if (hi[1] < 0.65 || lo[1] > 2.67) continue;
+      if (hi[1] < floor || lo[1] > 2.67) continue;
       boxes.push(...lo, ...hi);
     }
     // Keep the camera inside even at a fully glazed opening.
@@ -26,6 +26,7 @@
   }
   function create(patches) {
     const boxes = bounds(patches);
+    const routeCamera = S.HomeRouteCamera?.create(bounds(patches, 0.085));
     // First intersection of a segment against padded patch bounds. The
     // clearance also keeps the small near plane inside the room.
     function sweep(origin, direction, clearance = 0.078) {
@@ -171,7 +172,7 @@
     function frame(aspect, s, dt = Infinity, height = 900) {
       if (s.section || s.portrait) {
         reset();
-        return S.HomeSection.camera(s, aspect, height, sweep);
+        return S.HomeSection.camera(s, aspect, height, sweep, routeCamera);
       }
       if (s.orbit && (s.action || s.target)) {
         const closer = detail(aspect, s, height);

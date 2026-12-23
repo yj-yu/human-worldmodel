@@ -3854,6 +3854,40 @@ def test_home_shoes_follow_the_sole_and_shadows_clear_the_floor_in_both_resoluti
     """)
 
 
+def test_home_walking_anatomy_preserves_contacts_and_follows_all_spawn_routes():
+    if not shutil.which("node"):
+        pytest.skip("Node checks the travelling cutaway")
+    path = ASSETS.parents[3] / "tools/atlas/check_home_stride.cjs"
+    subprocess.run(["node", str(path), "--quick"], check=True, timeout=30)
+
+
+def test_home_rehearsal_is_reversible_and_uses_the_paused_route():
+    run("""
+    for(const k of ['home_mesh','home_player','home_limbs','home_stride'])require('./hwm_'+k);
+    const {HomePlayer:P,HomeStride:Q,HomeMesh:Mesh}=HWMStudio;
+    const s=P.initial();
+    assert(P.go(s,'window'));
+    const before=structuredClone(s);
+    const choice=Q.choices(s);
+    assert.equal(choice.length,1);
+    assert.equal(choice[0].guide,s.guide);
+    const clip=Q.clip(choice[0]);
+    const a=clip.study(.365);
+    assert.equal(a.guide.d.toFixed(2),"1.74");
+    assert.deepEqual(a.strideStudy.feet.map(f=>f.degrees.toFixed(1)),["67.2","11.7"]);
+    assert.deepEqual(a.strideStudy.feet.map(f=>f.swing),[true,false]);
+    assert.equal((a.strideStudy.feet[0].gap*100).toFixed(1),"5.8");
+    assert.equal(clip.study(1).guide.d,s.guide.span);
+    assert.deepEqual(clip.study(.365),a);
+    for (const f of [0,.04,.365,.602,1]) {
+      const patches=Q.traces(clip.study(f).strideStudy);
+      assert(patches.length>2&&patches.every(p=>p.layer===4));
+      assert(Mesh.arrays(patches).vertices.every(Number.isFinite));
+    }
+    assert.deepEqual(s,before);
+    """)
+
+
 def test_home_stride_lens_keeps_the_feet_clear_of_mobile_controls_at_spawn():
     run("""
     for(const k of ['math','home_mesh','home_player','home_actor','home_follow','home_room','home_render'])

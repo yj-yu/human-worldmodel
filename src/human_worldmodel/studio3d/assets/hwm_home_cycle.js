@@ -80,9 +80,14 @@
        ${btn('section-return', t('원래 순간으로', 'Return to current pose'), icon('reset', 15))}
       </div>
       <div id="hm-cycle-power" hidden><span></span><span></span></div>
+      <div id="hm-stride-choice" hidden>
+        <select id="hm-stride-place" aria-label="${t('경로를 미리 볼 목적지', 'Destination to preview')}"></select>
+        <span id="hm-stride-span"></span>
+      </div>
       <div id="hm-cycle-graph">
        <svg viewBox="0 0 280 44" preserveAspectRatio="none" aria-hidden="true">
         <path id="hm-cycle-lungs"></path><path id="hm-cycle-heart"></path>
+        <path class="hm-stance"></path><path class="hm-stance"></path>
         <circle r="3.3"></circle><circle r="3.3"></circle>
        </svg>
        <input id="hm-cycle-track" type="range" min="0" max="1000" step="1" value="0" aria-label="${key}">
@@ -123,7 +128,9 @@
       pulse = read.lastElementChild;
     const time = $('cycle-time');
     const breathClock = cursor(),
-      turnClock = cursor(0.25);
+      turnClock = cursor(0.25),
+      walkClock = cursor(0.25);
+    const walking = S.HomeStride.controls(scope, t, signal, redraw);
     let clock = breathClock;
     let clip = null,
       src = null,
@@ -133,6 +140,7 @@
     function stop() {
       if (!clip) return;
       clock.clear();
+      walking.hide();
       src = clip = null;
       box.hidden = open.hidden = true;
       menu = key = lastHint = '';
@@ -148,23 +156,23 @@
       menu = id;
       panel.dataset.cycle = held ? 'held' : 'ready';
       box.dataset.playing = String(clock.playing);
-      const next = clock.playing
-        ? t('일시 정지', 'Pause')
-        : held && clock.phase < 1
-          ? t('이어서', 'Resume')
+      const playing = clock.playing;
+      const resuming = held && clock.phase < 1;
+      const label =
+        clock === walkClock
+          ? t('걷기', 'Walk')
           : clock === turnClock
             ? t('한 바퀴', 'One turn')
             : t('한 호흡', 'One breath');
-      play.innerHTML = icon(clock.playing ? 'pause' : 'play', 14) + next;
-      const title = clock.playing
-        ? t('재생 일시 정지', 'Pause playback')
-        : held && clock.phase < 1
-          ? clock === turnClock
-            ? t('페달 이어서 재생', 'Resume turn')
-            : t('한 호흡 이어서 재생', 'Resume breath')
+      const next = playing ? t('일시 정지', 'Pause') : resuming ? t('이어서', 'Resume') : label;
+      play.innerHTML = icon(playing ? 'pause' : 'play', 14) + next;
+      const resume =
+        clock === walkClock
+          ? t('걷기 이어서 재생', 'Resume walk')
           : clock === turnClock
-            ? t('페달 한 바퀴 재생', 'Play one revolution')
-            : t('한 호흡 재생', 'Play one breath');
+            ? t('페달 이어서 재생', 'Resume turn')
+            : t('한 호흡 이어서 재생', 'Resume breath');
+      const title = playing ? t('재생 일시 정지', 'Pause playback') : resuming ? resume : open.title;
       play.title = title;
       play.setAttribute('aria-label', title);
       slow.textContent = clock.rate === 1 ? '1×' : '¼×';
@@ -206,7 +214,18 @@
       },
       { signal },
     );
-    function setup(pedal) {
+    function setup(pedal, route) {
+      if (route) {
+        panel.dataset.trace = 'stride';
+        $('cycle-power').hidden = true;
+        const title = t('걷기 미리 보기', 'Preview walk');
+        open.title = title;
+        open.setAttribute('aria-label', title);
+        open.innerHTML = icon('play', 14) + t('걷기', 'Walk');
+        walking.start(clip);
+        return;
+      }
+      walking.hide();
       const label = pedal
         ? t('왼쪽 페달 한 바퀴 동안의 무릎 굽힘', 'Knee flexion over one left pedal revolution')
         : t('한 호흡 동안의 심장과 폐', 'Heart and lungs over one breath');
@@ -269,26 +288,45 @@
       if (clock.playing) redraw();
       return { motion: { ...motion, playing: clock.playing }, beats, pedalTurn: f };
     }
-    function frame(data, at, elapsed, motion, beats, locked, action) {
+    function frame(data, at, elapsed, motion, beats, locked, action, player) {
       if (!locked) {
         stop();
         return null;
       }
-      const id = action
-        ? [at, elapsed, action.phase, action.rpm, action.watts, 'pedal'].join('/')
-        : [at, elapsed, beats, motion.phase].join('/');
+      const route = player && walking.prepare(player);
+      if (player && !route) {
+        stop();
+        return null;
+      }
+      const id = route
+        ? ['walk', route.key].join('/')
+        : action
+          ? [at, elapsed, action.phase, action.rpm, action.watts, 'pedal'].join('/')
+          : [at, elapsed, beats, motion.phase].join('/');
       if (src !== data || id !== key) {
         clock.clear();
-        clock = action ? turnClock : breathClock;
+        clock = route ? walkClock : action ? turnClock : breathClock;
         src = data;
         key = id;
         box.hidden = open.hidden = false;
-        clip = action ? S.HomePedal.cycle(action) : segment(motion, beats, data.hr[at]);
-        setup(!!action);
-        const [lungs, heart] = action ? S.HomePedal.traces(clip) : traces(clip);
+        clip = route
+          ? S.HomeStride.clip(route.option)
+          : action
+            ? S.HomePedal.cycle(action)
+            : segment(motion, beats, data.hr[at]);
+        setup(!!action, route);
+        const [lungs, heart] = route ? clip.curves : action ? S.HomePedal.traces(clip) : traces(clip);
         $('cycle-lungs').setAttribute('d', lungs);
         $('cycle-heart').setAttribute('d', heart);
         lastHint = menu = '';
+      }
+      if (route) {
+        const f = clock.advance(performance.now(), clip.seconds);
+        align();
+        const walk = walking.sample(clip, f);
+        if (!walk) return null;
+        if (clock.playing) redraw();
+        return { motion: { ...motion, playing: clock.playing }, beats, walk };
       }
       if (action) return turn(motion, beats);
       const { seconds, inspiratory } = clip.cycle;

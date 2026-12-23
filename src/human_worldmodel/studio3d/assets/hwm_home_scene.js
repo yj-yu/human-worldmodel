@@ -342,7 +342,7 @@
       shoes.setAttribute('aria-pressed', String(!!walkOrbit.feet));
     }
     function updateLens(close) {
-      $('step-tools').hidden = !(close && walkOrbit && !preview);
+      $('step-tools').hidden = !(close && walkOrbit && !preview && !anchored());
       chair.enable(!!preview && preview.cfg.id === 'sofa' && !flat);
       const lens = $('inspect');
       lens.hidden = (!preview && !player.target) || !!flat;
@@ -614,8 +614,10 @@
           beats,
           !onMove() && !idle && !blocked(),
           scene.action,
+          player,
         );
         if (held) {
+          if (held.walk) Object.assign(scene, held.walk);
           if (held.pedalTurn != null) scene.action.pedalTurn = held.pedalTurn;
           scene.motion = held.motion;
           beats = held.beats;
@@ -686,7 +688,7 @@
                   ? S.HomeWash.wet(scene.action.phase)
                   : 0;
         callbacks.sound.listen({
-          p: scene.p,
+          p: scene.strideStudy ? player.p : scene.p,
           yaw,
           sky: scene.sky,
           air: scene.air,
@@ -989,6 +991,11 @@
         e.preventDefault();
         e.stopPropagation();
         callbacks.interrupt();
+        return;
+      }
+      if (e.target.id === 'hm-stride-place' && e.code === 'KeyX') {
+        e.preventDefault();
+        if (!e.repeat) hideSection();
         return;
       }
       if (e.target.id === 'hm-cycle-track') {

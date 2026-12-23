@@ -174,7 +174,11 @@
       const pivot = S.HomeLimbs.pivot(s.section);
       // Keep both feet in a stable frame around the crank. The midpoint
       // of a pair of knees can be inside the bike's stationary frame.
-      if (!s.section.solo && s.action?.id === 'bike' && mode !== 6) {
+      if (!s.section.solo && s.strideStudy) {
+        // Follow the pelvis along the route. Centring the camera on the
+        // swinging knee makes the room lurch back at every step.
+        pivot.splice(0, 3, x, mode === 7 ? 0.544 : 0.978, z);
+      } else if (!s.section.solo && s.action?.id === 'bike' && mode !== 6) {
         pivot.splice(
           0,
           3,
@@ -242,9 +246,14 @@
     let bearing = low ? 0.44 : 0.194;
     if (sink && mode === 5) bearing = 1.986;
     if (side) bearing = side === 1 ? -1.079 : 1.079;
+    if (s.strideStudy) bearing = [-1.184, -1.321, 1.321][side];
     if (id === 'bike') bearing = [-1.047, -1.285, 1.285][side];
     let span = [1.943, 0.813, 1.12][mode - 5];
     let width = side ? 0.51 : mode === 7 ? 0.634 : 0.881;
+    if (s.strideStudy && mode === 7) {
+      span = 1.229;
+      width = 1.17;
+    }
     if (solo) {
       const part = S.Body.anatomy().byId[selected];
       span = clamp(part.bounds.maxExtent * 2.1 + 0.111, 0.304, 1.2);
@@ -260,25 +269,32 @@
   }
   // Never move the controller to get a better angle. Move the inspection
   // camera along its ray toward the actor; if blocked, test nearby rays.
-  function camera(s, aspect, h, sweep) {
+  function camera(s, aspect, h, sweep, routeCamera) {
     const faceView = !!s.portrait;
     const { pivot, angle, bed } = faceView ? face(s) : focus(s);
     const { azimuth, tilt, zoom, frame } = s.portrait || s.section;
     const { bearing, preferred, span, width, radius } = framing(s);
-    const yaw = angle + azimuth + (bed ? Math.PI + 0.21 : bearing);
+    const path = s.strideStudy && !s.section?.solo && routeCamera?.(s.guide, pivot[1], bearing);
+    const reach = path ? Math.hypot(...path) : radius;
+    const yaw = azimuth + (path ? Math.atan2(path[0], -path[2]) : angle + (bed ? Math.PI + 0.21 : bearing));
+    const elevation = path ? Math.atan2(path[1], Math.hypot(path[0], path[2])) : bed ? 1.28 : preferred;
     const test = (a, t) => {
-      const el = clamp((bed ? 1.28 : preferred) + tilt + t, bed ? 0.54 : -0.609, 1.484);
-      const len = Math.cos(el) * radius;
+      const el = clamp(elevation + tilt + t, bed ? 0.54 : -0.609, 1.484);
+      const len = Math.cos(el) * reach;
       const ray = [
         len * Math.sin(yaw + a),
-        clamp(radius * Math.sin(el), 0.368 - pivot[1], 2.58 - pivot[1]),
+        clamp(reach * Math.sin(el), 0.368 - pivot[1], 2.58 - pivot[1]),
         -len * Math.cos(yaw + a),
       ];
       const u = sweep(pivot, ray, 0.036);
       return { eye: M.add(pivot, M.scale(ray, u)), distance: u * Math.hypot(...ray) };
     };
     let best = test(0, 0);
-    const target = faceView ? 0.483 : Math.min(1.22, Math.max(0.71, span / zoom));
+    const target = path
+      ? Math.min(reach * 0.6, 0.52)
+      : faceView
+        ? 0.483
+        : Math.min(1.22, Math.max(0.71, span / zoom));
     if (best.distance < target) {
       let score = best.distance;
       search: for (let i = 1; i <= 15; i++) {
@@ -313,6 +329,29 @@
     const extent = (Math.max(span / high, width / wide) * h) / zoom;
     const fov = clamp(2 * Math.atan(extent / (2 * best.distance)), 0.174, 1.883);
     const shift = [(right - left) / w, (top - bottom) / h];
+    if (path) {
+      const fit = S.HomeRouteCamera.aperture(
+        pivot,
+        best.eye,
+        s.heading,
+        high,
+        wide,
+        h,
+        zoom,
+        s.section.mode === 5,
+      );
+      shift[1] += fit.vertical;
+      return {
+        ...best,
+        target: pivot,
+        pivot,
+        body: true,
+        settling: false,
+        detail: true,
+        fov: fit.fov,
+        shift,
+      };
+    }
     return { ...best, target: pivot, pivot, body: true, settling: false, detail: true, fov, shift };
   }
   function sample(data, at, breath, beats) {

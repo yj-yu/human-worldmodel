@@ -9295,6 +9295,32 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
     page.mouse.click(795, 256)
     page.wait_for_selector('#hm-section[data-part="FJ1433M"]')
     assert page.input_value("#hm-structure") == "1711"
+    # Scrubbing a real route freezes the live player. The two curves
+    # and the height of the swing foot agree with the rendered pose.
+    press("section-reset")
+    page.wait_for_selector("#hm-section[data-trace=stride][data-cycle=ready]")
+    assert page.input_value("#hm-stride-place") == "window"
+    assert page.locator("#hm-stride-place option").count() == 11
+    assert "4.71 m" in page.inner_text("#hm-stride-span")
+    frozen = player()
+    page.locator("#hm-cycle-track").evaluate("""e=>{
+        e.value=365;e.dispatchEvent(new Event('input',{bubbles:true}))}""")
+    page.wait_for_selector(
+        "#hm-cycle[data-phase='0.36500'][data-support=right]"
+    )
+    assert page.locator("#hm-section-nums b").all_text_contents() == ["67.2", "11.7"]
+    assert "5.8 cm" in page.inner_text("#hm-cycle-read")
+    assert "1.74 m" in page.inner_text("#hm-cycle-time")
+    assert player() == frozen
+    page.select_option("#hm-stride-place", "bed")
+    page.wait_for_selector("#hm-section[data-cycle=ready]")
+    assert "5.00 m" in page.inner_text("#hm-stride-span")
+    page.press("#hm-cycle-track", "End")
+    page.wait_for_selector("#hm-cycle[data-phase='1.00000'][data-support=both]")
+    assert player() == frozen
+    press("section-return")
+    page.wait_for_selector("#hm-section[data-cycle=ready]")
+    assert page.locator("#hm-section-nums b").all_text_contents() == ["8.0", "8.0"]
     assert player() == [*before[:5], "follow"]
     page.keyboard.press("x")
     page.wait_for_selector("#hm-root[data-section=false][data-mode=first]")
@@ -9628,6 +9654,26 @@ def test_webgl_apartment_orbit_uses_the_same_player_and_stops_moving_offline(
         assert (position(), page.inner_text("#hm-vitals")) == paused
     page.locator("#hm-shoes").click()
     page.wait_for_selector("#hm-shoes[aria-pressed=true]")
+    # The small-screen overlay hides the readout. innerText loses the
+    # flex layout's line breaks while hidden, so compare the DOM text.
+    vitals = page.text_content("#hm-vitals")
+    page.keyboard.press("x")
+    page.locator("#hm-section [data-hm=section-7]").click()
+    page.wait_for_selector("#hm-section[data-trace=stride]")
+    assert page.is_disabled("#hm-stride-place")
+    assert page.input_value("#hm-stride-place") == "table"
+    # The mobile button starts the walk study without resuming the route.
+    page.click("#hm-section [data-hm=section-cycle]")
+    page.wait_for_selector("#hm-section[data-cycle=held] #hm-cycle-track")
+    page.press("#hm-cycle-track", "End")
+    page.wait_for_selector("#hm-cycle[data-phase='1.00000']")
+    assert position() == paused[0]
+    assert page.text_content("#hm-vitals") == vitals
+    assert page.is_hidden("#hm-stride")
+    page.press("#hm-cycle-track", "x")
+    page.wait_for_selector("#hm-stride")
+    assert page.is_visible("#hm-shoes[aria-pressed=true]")
+    assert (position(), page.inner_text("#hm-vitals")) == paused
     for w, h in [(568, 320), (320, 625)]:
         page.set_viewport_size({"width": w, "height": h})
         assert page.locator("#hm-motion").evaluate(

@@ -43,6 +43,12 @@
     const before = g.beat;
     const beat = (g.beat = Math.min(g.end, before + budget / Math.max(0.544, g.step)));
     g.change = Math.PI * (beat - before);
+    const wanted = interpolate(g, beat);
+    // Use the last frame to cover any remaining sub-millimetre
+    // difference between the polyline and swept collision distances.
+    return beat === g.end ? budget : Math.min(budget, Math.max(0, wanted - g.d));
+  }
+  function interpolate(g, beat) {
     const left = g.end - beat;
     g.strength = Math.min(1, g.step / 0.64) * smooth(Math.min((beat + lead) / 0.91, left / 1.09));
     const progress =
@@ -51,9 +57,25 @@
         : left < 2 * trail
           ? g.steps - (left * left) / (4 * trail)
           : beat;
-    // Use the last frame to cover any remaining sub-millimetre
-    // difference between the polyline and swept collision distances.
-    return beat === g.end ? budget : Math.min(budget, Math.max(0, g.step * progress - g.d));
+    return g.step * progress;
+  }
+  // Sample the walking portion only, between the initial and final pivots.
+  // Nodes are immutable. Interpolation updates a private copy of the ramp.
+  function sample(source, fraction) {
+    const beat = Math.max(-lead, Math.min(source.end, fraction * (source.end + lead) - lead));
+    const guide = { ...source, beat, change: 0 };
+    guide.d = Math.min(guide.span, interpolate(guide, beat));
+    return {
+      guide,
+      p: at(guide, guide.d),
+      heading: course(guide, guide.d),
+      phase: phase(guide),
+      walking: true,
+      pivot: null,
+    };
+  }
+  function duration(g) {
+    return ((lead + g.end) * Math.max(0.544, g.step)) / S.HomeDay.speed;
   }
   function phase(g) {
     return Math.PI * ((g.beat + g.start + 2) % 2);
@@ -143,5 +165,16 @@
     return { turn, lift };
   }
 
-  S.HomeFootsteps = Object.freeze({ prepare, advance, contact, phase, face, pivotFoot, course, at });
+  S.HomeFootsteps = Object.freeze({
+    prepare,
+    advance,
+    sample,
+    duration,
+    contact,
+    phase,
+    face,
+    pivotFoot,
+    course,
+    at,
+  });
 })(globalThis);

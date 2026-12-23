@@ -690,6 +690,8 @@
         heading,
         walking,
         scene.guide?.beat,
+        scene.strideStudy?.id,
+        scene.strideStudy?.f,
         scene.pivot?.elapsed,
         phase,
         a?.kind,
@@ -720,6 +722,7 @@
           if (section.rig) section.parts = S.HomeLimbs.receiver(body);
         }
       }
+      if (scene.strideStudy) body.push(...S.HomeStride.traces(scene.strideStudy));
       if (a?.kind === 'ergometer') body.push(...S.HomeActor.crank(a));
       // Include any tray, props and crank in the box. A loose box can
       // cause extra work, but can never clip a fingertip in a reflection.
@@ -823,6 +826,8 @@
         animateBody ? scene.motion?.lid : 0,
         animateBody ? scene.motion?.look : 0,
         animateBody ? scene.motion?.volume : 0,
+        scene.strideStudy?.id,
+        scene.strideStudy?.f,
         scene.phase,
         scene.walking,
         scene.guide?.beat,

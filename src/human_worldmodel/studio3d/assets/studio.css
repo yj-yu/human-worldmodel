@@ -52854,6 +52854,74 @@ html[lang='ko'] .inspect-actions button {
   }
 }
 
+/* A shared vertical scale for the knees, with two stance bars below. */
+#hm-root[data-section='true']:has(#hm-section[data-trace='stride']) #hm-pad {
+  display: none;
+}
+#hm-stride-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin: 3px 0;
+}
+#hm-root #hm-stride-place {
+  min-width: 0;
+  width: min(103px, 48%);
+  padding: 4px 2px;
+  min-height: 30px;
+  font-size: 12px;
+  border: 1px solid #d4eeff33;
+  border-radius: 7px;
+  background: #102732;
+  color: #eefafd;
+}
+#hm-stride-span {
+  white-space: nowrap;
+  font-size: 11px;
+  color: #ccdee9;
+}
+#hm-section:not([data-trace='stride']) .hm-stance,
+#hm-section[data-trace='stride'][data-cycle='ready'] #hm-cycle-graph::after {
+  display: none;
+}
+#hm-section[data-trace='stride'] #hm-cycle-graph .hm-stance {
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+#hm-section[data-trace='stride'] .hm-stance + .hm-stance {
+  stroke: #ff968d;
+}
+#hm-section[data-trace='stride'][data-cycle='held'] #hm-cycle-graph circle {
+  display: initial;
+}
+#hm-section[data-trace='stride'] [data-joint='2'] :is(span, b) {
+  color: #8be9eb;
+}
+#hm-section[data-trace='stride'] [data-joint='3'] :is(span, b) {
+  color: #ffaea1;
+}
+#hm-section[data-trace='stride'] #hm-cycle-graph::after {
+  border-width: 1px;
+  opacity: 0.67;
+}
+#hm-section[data-trace='stride'] #hm-cycle-time {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px), (max-height: 745px) {
+  #hm-root[data-section='true']:has(#hm-section[data-trace='stride'][data-cycle='held']) .hm-bottom {
+    display: none;
+  }
+  #hm-root #hm-stride-place {
+    min-height: 25px;
+    padding: 2px;
+    font-size: 11px;
+  }
+  #hm-stride-choice {
+    margin: 1px 0;
+  }
+}
+
 /* The apartment covers the entire viewport. Its dialog backdrop never
    shows the atlas and does not need a second blur of the whole frame. */
 #w-dialog.hm-dialog::backdrop {

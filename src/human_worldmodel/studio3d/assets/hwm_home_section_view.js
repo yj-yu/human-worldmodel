@@ -285,7 +285,15 @@
       const right = box.width < w * 0.48 ? box.width + Math.max(0, scopeBox.right - box.right) : 0;
       const top = right ? (h < 555 ? 48 : 78) : box.bottom - scopeBox.top + 4;
       const motion = $('motion').getBoundingClientRect();
-      const bottom = motion.height ? Math.max(0, scopeBox.bottom - motion.top) : Math.min(112, h * 0.169);
+      const compactWalk =
+        panel.dataset.trace === 'stride' &&
+        panel.dataset.cycle === 'held' &&
+        !scope.querySelector('.hm-bottom').offsetWidth;
+      const bottom = motion.height
+        ? Math.max(0, scopeBox.bottom - motion.top)
+        : compactWalk
+          ? 18
+          : Math.min(112, h * 0.169);
       const left = right && scope.querySelector('.hm-readout').offsetWidth ? Math.min(right, w * 0.375) : 0;
       return { top, bottom, left, right };
     }
@@ -331,8 +339,8 @@
       const total = mass.consumed[at];
       const transit = total > 0 ? [mass.stomach[at] / total, mass.intestine[at] / total] : [0, 0];
       const linked = S.HomeLimbs.active(live());
-      const pedal = panel.dataset.trace === 'pedal';
-      const id = [mode, at, linked, covered, pedal].join('/');
+      const trace = panel.dataset.trace;
+      const id = [mode, at, linked, covered, trace].join('/');
       if (previous !== id) {
         $('section-time').textContent = S.WorldView.clock(shown.start + at);
         if (linked) {
@@ -359,19 +367,24 @@
                 '모양의 표시 범위를 넘었습니다. 수치를 확인하세요.',
                 'Volume outside the shape range. Use the numeric value.',
               )
-            : pedal
+            : trace === 'stride'
               ? t(
-                  '왼쪽 페달이 맨 위일 때 0°입니다. 두 선은 양쪽 무릎의 굽힘입니다. 토크는 크랭크의 평균값입니다.',
-                  'Left pedal at the top is 0°. Lines show knee flexion. Torque is the crank average.',
+                  '두 곡선은 무릎 굽힘, 아래 두 줄은 접지 시간입니다. 발이 뜨면 밑창과 바닥 사이 거리를 표시합니다. 걷기 미리 보기는 기록에 남지 않습니다.',
+                  'Curves show knee flexion. The bars show ground contact. Swing height is sole clearance. Previewing a walk leaves the log unchanged.',
                 )
-              : linked
+              : trace === 'pedal'
                 ? t(
-                    '인물 자세에서 계산한 굽힘 각도입니다. 곧게 펴면 0°입니다.',
-                    'Flexion in the avatar pose. A straight joint reads 0°.',
+                    '왼쪽 페달이 맨 위일 때 0°입니다. 두 선은 양쪽 무릎의 굽힘입니다. 토크는 크랭크의 평균값입니다.',
+                    'Left pedal at the top is 0°. Lines show knee flexion. Torque is the crank average.',
                   )
-                : covered && mode === 5
-                  ? t('이불 아래 팔과 다리 자세는 생략합니다.', 'Limb poses under the covers are omitted.')
-                  : t(...notes[mode])) +
+                : linked
+                  ? t(
+                      '인물 자세에서 계산한 굽힘 각도입니다. 곧게 펴면 0°입니다.',
+                      'Flexion in the avatar pose. A straight joint reads 0°.',
+                    )
+                  : covered && mode === 5
+                    ? t('이불 아래 팔과 다리 자세는 생략합니다.', 'Limb poses under the covers are omitted.')
+                    : t(...notes[mode])) +
           ' ' +
           t('가상 인체 · 설명용 모형', 'Simulation · illustrative');
         panel.dataset.at = String(at);
@@ -389,17 +402,19 @@
         frame: frame(w, h),
       };
     }
-    function inspect(shown, elapsed, motion, beats, locked, action) {
+    function inspect(shown, elapsed, motion, beats, locked, action, player) {
       const riding =
         action?.kind === 'ergometer' && (state.mode === 7 || (state.mode === 5 && state.extended));
+      const walker = !action && player && (state.mode === 7 || (state.mode === 5 && state.extended));
       return cycle.frame(
         shown.run.data,
         shown.at,
         elapsed,
         motion,
         beats,
-        locked && (state.mode <= 2 || riding),
+        !!(locked && (state.mode <= 2 || riding || walker)),
         riding ? action : null,
+        walker ? player : null,
       );
     }
     return {
