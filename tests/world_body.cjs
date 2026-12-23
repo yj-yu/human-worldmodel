@@ -678,6 +678,31 @@ for (const [axis, at] of [
   }
   for (const reduced of [false, true]) {
     const model = L.model(reduced, original);
+    // Switching between the motion and still models must not lend a
+    // neighbour's volume to another lobe. These values come from the same
+    // closed-triangle integrations checked below, in mL, rounded to .0001.
+    const expected = reduced
+      ? [740.9263, 323.3446, 701.4386, 720.9563, 768.7956]
+      : [743.3742, 323.3050, 702.0628, 722.9233, 769.2535];
+    const again = L.model(reduced, original);
+    const other = L.model(!reduced, original);
+    for (const [i, lobe] of model.lobes.entries()) {
+      assert.equal(again.lobes[i], lobe);
+      assert.notEqual(other.lobes[i], lobe);
+      assert.ok(Object.isFrozen(lobe) && Object.isFrozen(lobe.coefficients) && Object.isFrozen(lobe.pc));
+      assert.ok(Math.abs(lobe.base - expected[i]) < 0.0001, [reduced, i, lobe.base, expected[i]].join('/'));
+    }
+    // A second study may have the same FMA IDs and different vertices.
+    const key = reduced ? 'motion' : 'groups';
+    const batches = new Map(original[key]);
+    const lobe = original.parts[1].group;
+    const { positions, indices } = batches.get(lobe).geometry;
+    const taller = positions.map((x, i) => (i % 3 === 1 ? (x - 1.32) * 1.1 + 1.32 : x));
+    batches.set(lobe, { geometry: { positions: taller, indices } });
+    const changed = L.model(reduced, { ...original, [key]: batches });
+    assert.ok(Math.abs(changed.lobes[1].base / model.lobes[1].base - 1.1) < 0.00001);
+    assert.equal(changed.lobes[0], model.lobes[0]);
+    assert.notEqual(changed.lobes[1], model.lobes[1]);
     assert.deepEqual(
       model.meshes.map((m) => m.fma),
       ['FMA7333', 'FMA7383', 'FMA7337', 'FMA7370', 'FMA7371', 'FMA7394', 'FMA7409', 'FMA66326', 'FMA66643'],

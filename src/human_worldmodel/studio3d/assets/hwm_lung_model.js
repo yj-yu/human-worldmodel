@@ -87,7 +87,13 @@
   // For a fixed x,z projection the signed volume of an indexed closed
   // surface is exactly linear in the y coordinates, including the motion
   // of the fissures. Compute each y coefficient just once.
-  function surface({ positions: v, indices: f }) {
+  // The reference geometry is immutable. Keep one immutable set of
+  // integrals per decoded mesh, independent of pose, resolution switches
+  // and subsequent model construction. Never key by lobe number alone.
+  const integrals = new WeakMap();
+  function surface(geometry) {
+    if (integrals.has(geometry)) return integrals.get(geometry);
+    const { positions: v, indices: f } = geometry;
     const w = new Float64Array(v.length / 3);
     for (let i = 0; i < f.length; i += 3) {
       const a = 3 * f[i],
@@ -130,7 +136,14 @@
       pc[4] += bl * q * anterior;
     }
     if (base < 100 || !Number.isFinite(base)) throw new Error('lung surface');
-    return { base, coefficients, posteriorBase, pc };
+    const result = Object.freeze({
+      base,
+      coefficients: Object.freeze(coefficients),
+      posteriorBase,
+      pc: Object.freeze(pc),
+    });
+    integrals.set(geometry, result);
+    return result;
   }
   const soft = (x) => 14 * Math.log1p(Math.exp(x / 14));
   const logistic = (x) => 1 / (1 + Math.exp(-x / 14));
