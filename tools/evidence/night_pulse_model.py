@@ -58,13 +58,16 @@ def observed(labels):
     return np.eye(5)[np.r_[0, labels][history], 1:]
 
 
-def population():
+def bank():
     # Expectations of these features equal features of expected occupancies.
     # Use one fixed draw table from the independent Sleep-EDF model.
     fit = json.loads(generator.OUT.read_text())
     rng = np.random.Generator(np.random.PCG64(SEED))
     u = rng.random((data.EPOCHS, DRAWS))
-    paths = generator.Predictor(fit).draws("memory", u)
+    return generator.Predictor(fit).draws("memory", u)
+
+
+def population(paths):
     return np.stack([(paths == k).mean(axis=1) for k in range(1, 5)], axis=1)
 
 

@@ -1,0 +1,15 @@
+# Independent check of the Michigan pulse models in Boston
+
+Decision record after viewing the Michigan held-out results and the MIT-BIH project page, manifest, record names and stage code key. No Boston annotations or heart rates used to design the models or choose the split. Do not change [the Michigan fit](night_pulse_fit.json) or replace the primary Michigan comparison. The new question is how the same predictions fare on a very different cohort observed by ECG.
+
+## Source and alignment
+
+[George Moody, MIT-BIH Polysomnographic Database 1.0.0](https://doi.org/10.13026/C23K5S), via PhysioNet, available under [ODC Attribution](https://opendatacommons.org/licenses/by/1-0/). The project describes 16 male subjects aged 32–56 selected from sleep apnea evaluations, with or without apnea and recordings that can include positive airway pressure. The Records file lists 18 records. Group segments with the same numeric identifier. Use each segment from its own recording origin, never splice across a gap. In the primary analysis use the first listed segment per person to keep one origin and equal person weighting. As sensitivity use the last instead. Do not infer any effect of disease or treatment.
+
+Download only verified version 1.0.0 headers and stage and reviewed QRS annotations. Use WFDB to decode them and inspect annotation conventions before scoring. Use R&K W, 1, 2, 3+4, REM as in the game. Ignore accompanying event labels. Treat absent or uncertain stages as missing. Use non-overlapping 30-second bins from the start of each record. Confirm stage alignment, and shift by ±30 s in the existing sensitivity analysis. For each interval between adjacent annotated beats use the corresponding instantaneous rate, 60 divided by seconds between beats, timestamped at the **second** beat. Use all annotated cardiac beats regardless of type. No beat detection or removal based on interval length. Collapse to the median per occupied bin. As a check, compare a simple count of beats per half minute times two in complete observed intervals. No interpolation. Exclude incomplete final bins.
+
+## Frozen checks
+
+Apply the [same assessment](NIGHT_PULSE_LOCK.md) to first segments. Include all eligible recordings. Report duration and missingness. Show at minimum both principal comparisons (observed Stage and simulated ensemble minus clock), performance against the five-minute anchor, the within-person contrast of sleep minus wake compared with a zero difference, and display errors with a hindsight waking baseline. For the last-segment and beat-count checks summarize the main comparisons and the relative sleep contrast. Seven timing methods, half-minute alignment, missing label handling, first five-minute anchor, six-hour cap, generator draws and weights remain fixed.
+
+This is a cross-device and population check. The beginning of an ECG record need not coincide with PSG preparation, lights out or sleep onset. Postural differences, arousals, electrode and PPG artifacts, CPAP and missing intervals can all affect comparison. There are no matched sensor pairs or interventions. No participant-level outputs belong in the repository.
