@@ -137,7 +137,7 @@ def evaluation_input(trials):
     return None, 0
 
 
-def delft(folder):
+def delft_records(folder):
     tail = (folder / "delft.tail").read_bytes()
     refs = json.loads(SCORES.with_name("sway_external.json").read_text())
     source_digest = hashlib.sha256()
@@ -153,6 +153,11 @@ def delft(folder):
         people[r.person][r.condition][trial] = y
     if source_digest.hexdigest() != refs["external_members_sha256"]:
         raise ValueError("Expected the original preferred-stance records")
+    return people
+
+
+def delft(folder):
+    people = delft_records(folder)
     inputs, targets = [], []
     used = {"people": 0, "open_steps": 0, "closed_steps": 0, "closed_trials": 0}
     for person in sorted(people):
