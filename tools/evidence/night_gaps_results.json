@@ -1,0 +1,135 @@
+{
+  "draws": 32768,
+  "age_fit": "552ac25ec96ade00fdeae6ea0b5e4623ca06ae75",
+  "base": "12296e3e35033f545d2d2be7a6b527555540c4c2",
+  "home": {
+    "people": 38,
+    "nights": 75,
+    "missing": 64,
+    "vectors": 211101,
+    "largest_search": 196875,
+    "contrasts": {
+      "memory_minus_duration": {
+        "masked": -0.15113226,
+        "completed": [
+          -0.15276921,
+          -0.14898974
+        ],
+        "soft_outer": [
+          -0.1531955,
+          -0.14856769
+        ],
+        "masked_improved": 26,
+        "improved": [
+          25,
+          26
+        ]
+      },
+      "matched_minus_random": {
+        "masked": -0.61131217,
+        "completed": [
+          -0.61830378,
+          -0.60628047
+        ],
+        "soft_outer": [
+          -0.6186884,
+          -0.60590668
+        ],
+        "masked_improved": 27,
+        "improved": [
+          27,
+          27
+        ]
+      },
+      "matched_minus_memory": {
+        "masked": -0.31183021,
+        "completed": [
+          -0.31808959,
+          -0.30655524
+        ],
+        "soft_outer": [
+          -0.31852255,
+          -0.30613227
+        ],
+        "masked_improved": 22,
+        "improved": [
+          22,
+          22
+        ]
+      }
+    },
+    "slow_minutes": {
+      "observed": [
+        42.04605263,
+        42.46710526
+      ],
+      "memory": 32.67552185,
+      "matched": 31.71948041
+    }
+  },
+  "hospital": {
+    "people": 22,
+    "nights": 22,
+    "missing": 119,
+    "vectors": 5897382,
+    "largest_search": 4953375,
+    "contrasts": {
+      "memory_minus_duration": {
+        "masked": -0.23596935,
+        "completed": [
+          -0.23811076,
+          -0.20590421
+        ],
+        "soft_outer": [
+          -0.31070006,
+          -0.13330352
+        ],
+        "masked_improved": 15,
+        "improved": [
+          15,
+          15
+        ]
+      },
+      "matched_minus_random": {
+        "masked": -0.38900173,
+        "completed": [
+          -0.41337917,
+          -0.37077623
+        ],
+        "soft_outer": [
+          -0.46963954,
+          -0.3155935
+        ],
+        "masked_improved": 19,
+        "improved": [
+          19,
+          19
+        ]
+      },
+      "matched_minus_memory": {
+        "masked": -0.70898223,
+        "completed": [
+          -0.75282165,
+          -0.68397681
+        ],
+        "soft_outer": [
+          -0.82824481,
+          -0.61121253
+        ],
+        "masked_improved": 17,
+        "improved": [
+          17,
+          17
+        ]
+      }
+    },
+    "slow_minutes": {
+      "observed": [
+        65.63636364,
+        68.34090909
+      ],
+      "memory": 32.67552185,
+      "matched": 41.11013517
+    }
+  }
+}

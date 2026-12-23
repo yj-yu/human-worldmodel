@@ -1,6 +1,6 @@
 # Does a sleep generator use the right age?
 
-[Post hoc plan](NIGHT_AGE_PROTOCOL.md) · [Age fit](night_age.py) · [Frozen weights](https://github.com/yj-yu/human-worldmodel/commit/552ac25ec96ade00fdeae6ea0b5e4623ca06ae75) · [Reassignment](night_reassign.py) · [Results](night_age_results.json) · [Tests](../../tests/test_night_reassign.py)
+[Anonymous comparison](NIGHT_MIX.md) · [Full-grid checks](NIGHT_GAPS.md) · [Post hoc plan](NIGHT_AGE_PROTOCOL.md) · [Age fit](night_age.py) · [Frozen weights](https://github.com/yj-yu/human-worldmodel/commit/552ac25ec96ade00fdeae6ea0b5e4623ca06ae75) · [Reassignment](night_reassign.py) · [Results](night_age_results.json) · [Tests](../../tests/test_night_reassign.py)
 
 The [first comparison](NIGHT.md) had already identified poor agreement for slow-wave sleep in the external sample. We used that observation and the age distributions to design this follow-up. Neither evaluation set is new. We tested one continuous age feature per current stage in Memory with age rounded to the nearest five years and clipped to 25–95. There are no age-specific training subsets. The transition model is refitted jointly. R&K stages 3 and 4 are combined.
 
