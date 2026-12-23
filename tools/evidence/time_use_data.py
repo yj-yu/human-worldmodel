@@ -16,6 +16,12 @@ import numpy as np
 
 BASE = "https://www.bls.gov/tus/datafiles/"
 SHA256 = {
+    "atusact_2016.zip": "6f1ed2e87f2292ffe19ec862f93e8607d6dfaa19400412ece0eacdc3284985c8",
+    "atusact_2017.zip": "b44a5c12680d44eccd4b74bbd2ea879bca47bd2eb04a1d67caab93c46fa97767",
+    "atusresp_2016.zip": "3f549e09eaa422bec8213202a45f146d312e3f4cd4b0c40df21a043f65b4a57f",
+    "atusresp_2017.zip": "6b435434a890d1508cb1ff2460d22513eaffdbe496c530af87be3e33149e428c",
+    "atusrost_2016.zip": "d6f661c63cedb1a23b6b0c56f2441321493b11286e416817b38d23f15df7996e",
+    "atusrost_2017.zip": "2a1aa320d92216e298a64649e1f12f1da14f312df286ae190052044dc8d6eebc",
     "atusact-2018.zip": "b6dd4dc08642692a40097f754b09df058b9a4457b15052d2cab118ffb88dbeb9",
     "atusact-2019.zip": "2d0d90b3ade5e1a1b5ab69ea37135fb0faabb5cfb6c8dc53a1795dfc21fc3682",
     "atusresp-2018.zip": "0d554414fa190a21c0849faaa2cb4d8c532c8cccb55426962adb3d8e533c38c0",
@@ -58,6 +64,11 @@ class Grid(NamedTuple):
     weight: np.ndarray
 
 
+def archive_name(table: str, year: int) -> str:
+    sep = "_" if year in (2016, 2017) else "-"
+    return f"atus{table}{sep}{year}.zip"
+
+
 def files(
     directory: Path, download: bool, years: tuple[int, ...] = (*TRAIN, TEST)
 ) -> None:
@@ -66,11 +77,11 @@ def files(
         directory.mkdir(parents=True, exist_ok=True)
     for year in years:
         if any(
-            f"atus{table}-{year}.zip" not in SHA256 for table in ("act", "rost", "resp")
+            archive_name(table, year) not in SHA256 for table in ("act", "rost", "resp")
         ):
             raise ValueError(f"Unpinned release {year}")
     for name, expected in SHA256.items():
-        if int(Path(name).stem.split("-")[-1]) not in years:
+        if int(Path(name).stem[-4:]) not in years:
             continue
         path = directory / name
         if path.is_file():
@@ -88,9 +99,12 @@ def files(
 
 
 def rows(directory: Path, year: int, table: str) -> Iterator[dict[str, str]]:
+    member = f"atus{table}_{year}.dat"
+    if year == 2016:
+        member = f"atus{table}_{year}/{member}"
     with (
-        ZipFile(directory / f"atus{table}-{year}.zip") as archive,
-        archive.open(f"atus{table}_{year}.dat") as stream,
+        ZipFile(directory / archive_name(table, year)) as archive,
+        archive.open(member) as stream,
         io.TextIOWrapper(stream, encoding="ascii", newline="") as text,
     ):
         yield from csv.DictReader(text)

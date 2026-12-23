@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 387건 · 논문 301건 · 데이터셋 54건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
+전체 389건 · 논문 301건 · 데이터셋 56건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 9건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -414,6 +414,8 @@
 | 2020 · 배경 | Lund · [Generation and Classification of Activity Sequences for Spatiotemporal Modeling of Human Populations.](https://doi.org/10.5210/ojphi.v12i1.10588) · Online J Public Health Inform · [PMID 32908643](https://pubmed.ncbi.nlm.nih.gov/32908643/) · [PMC7462521](https://pmc.ncbi.nlm.nih.gov/articles/PMC7462521/) · `10.5210/ojphi.v12i1.10588` | 생활시간 일지를 군집화하고 활동 순서를 생성한 연구다. 활동이 바뀐 경우의 목적 활동을 예측하는 우리 평가와 구분했다. |
 | 2019 · 결과 비교 | U.S. Bureau of Labor Statistics · [American Time Use Survey — 2019 Microdata Files](https://www.bls.gov/tus/data/datafiles-2019.htm) · BLS | 2019년 미국 성인 일지에서 15분 뒤 활동이 바뀔 때 직전 활동 정보가 예측에 도움이 되는지 후향적으로 평가했다. 학습에서는 제외했다. |
 | 2018 · 결과 비교 | U.S. Bureau of Labor Statistics · [American Time Use Survey — 2018 Microdata Files](https://www.bls.gov/tus/data/datafiles-2018.htm) · BLS | 2018년 미국 성인 일지에서 15분 뒤 활동이 바뀔 때 직전 활동 정보가 예측에 도움이 되는지 후향적으로 평가했다. 학습에서는 제외했다. |
+| 2017 · 결과 비교 | U.S. Bureau of Labor Statistics · [American Time Use Survey — 2017 Microdata Files](https://www.bls.gov/tus/data/datafiles_2017.htm) · BLS | 직전 활동을 얼마나 오래 했는지가 복귀 예측에 도움이 되는지 검증하기 위해 분리한 2017년 미국 성인 일지다. |
+| 2016 · 결과 비교 | U.S. Bureau of Labor Statistics · [American Time Use Survey — 2016 Microdata Files](https://www.bls.gov/tus/data/datafiles_2016.htm) · BLS | 직전 활동을 얼마나 오래 했는지가 복귀 예측에 도움이 되는지 검증하기 위해 분리한 2016년 미국 성인 일지다. |
 | 2015 · 배경 | Marufuzzaman · [A time series based sequence prediction algorithm to detect activities of daily living in smart home.](https://doi.org/10.3414/me14-01-0061) · Methods Inf Med · [PMID 25604028](https://pubmed.ncbi.nlm.nih.gov/25604028/) · `10.3414/me14-01-0061` | 스마트홈 기기의 상태 지속 시간을 사용한 선행 연구다. 기기 상태를 맞힌 비율은 사람의 활동 예측과 직접 비교할 수 없다. |
 | 2009 · 배경 | Tudor-Locke · [Linking the American Time Use Survey (ATUS) and the Compendium of Physical Activities: methods and rationale.](https://doi.org/10.1123/jpah.6.3.347) · J Phys Act Health · [PMID 19564664](https://pubmed.ncbi.nlm.nih.gov/19564664/) · `10.1123/jpah.6.3.347` | 일지 활동과 운동 강도 분류를 연결할 때의 한계를 확인했다. 이 분류로 개인의 에너지 소비를 추정하지 않는다. |
 

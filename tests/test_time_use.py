@@ -132,3 +132,27 @@ def test_evaluation_and_decision_follow_frozen_plan():
     assert r["elapsed_enabled"] == (
         hi < 0 and main["awake_home_delta"] < 0 and r["plus_7"]["delta"] < 0
     )
+
+
+@pytest.mark.parametrize("year, sep", [(2016, "_"), (2017, "_"), (2022, "-")])
+def test_time_use_archive_layout(tmp_path, year, sep, monkeypatch):
+    import hashlib
+    from zipfile import ZipFile
+
+    stem = f"atusact_{year}"
+    member = (stem + "/" if year == 2016 else "") + stem + ".dat"
+    name = f"atusact{sep}{year}.zip"
+    path = tmp_path / name
+    with ZipFile(path, "w") as archive:
+        archive.writestr(member, b"TUCASEID,TRCODE\nexample,010101\n")
+    files = {name: hashlib.sha256(path.read_bytes()).hexdigest()}
+    for table in ("rost", "resp"):
+        k = f"atus{table}{sep}{year}.zip"
+        (tmp_path / k).write_bytes(b"empty")
+        files[k] = hashlib.sha256(b"empty").hexdigest()
+    monkeypatch.setattr(data, "SHA256", files)
+    data.files(tmp_path, False, (year,))
+    assert next(data.rows(tmp_path, year, "act"))["TRCODE"] == "010101"
+    path.write_bytes(b"wrong release")
+    with pytest.raises(ValueError, match="changed"):
+        data.files(tmp_path, False, (year,))

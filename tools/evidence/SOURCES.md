@@ -6,7 +6,7 @@ abstracts, personal measurements, affiliation details or licensed article
 figures are included. A bibliographic match establishes identity. It
 does not establish scientific validity or a treatment effect.
 
-## Scope on 2026-12-22
+## Scope on 2026-12-23
 
 This is a repository audit, not a systematic review of every paper on
 human physiology. We searched the tracked source, tests and documentation
@@ -16,8 +16,8 @@ and the general deposit can have different IDs. They are not independent
 cohorts. Names in prose, URLs with no persistent ID, text embedded in
 images and programmatically assembled identifiers can require manual review.
 
-The current snapshot has 387 records. There are 301 articles, 10 correction
-notices, 6 supplements, 54 datasets, 5 anatomical models, 9 preprints,
+The current snapshot has 389 records. There are 301 articles, 10 correction
+notices, 6 supplements, 56 datasets, 5 anatomical models, 9 preprints,
 one software release and one engineering standard. Survey files use the first collection year
 in the year field. The title identifies the covered period. DataCite
 years refer to the cited release, which can be much later than its article.
@@ -69,10 +69,11 @@ years refer to the cited release, which can be much later than its article.
   publication's year, title and authors with the original supplement
   label. [DataCite](https://api.datacite.org/) identified 47 dataset,
   software, model and preprint records.
-- For the remaining 18 items we checked CDC/NCHS codebooks and the
+- For the remaining 20 items we checked CDC/NCHS codebooks and the
   public-use mortality guide, two DBCLS releases, ASME V&V 40-2018 and
-  the Stanford CGM download page, together with six US Bureau of Labor
-  Statistics file listings for the American Time Use Survey. The 2018 and
+  the Stanford CGM download page, together with eight US Bureau of Labor
+  Statistics file listings for the American Time Use Survey. We reserved
+  2016 and 2017 for the [duration study](PRIOR_DURATION_PROTOCOL.md). The 2018 and
   2019 files supplied the retrospective test, 2022–24 supplied training
   and the available 2025 diaries supplied the earlier switch test.
   The public linkage guide supplies the identifier for Continuous NHANES.
@@ -80,7 +81,7 @@ years refer to the cited release, which can be much later than its article.
   NCHS guide and check its bytes. It must not be replaced with the
   separate NHANES III identifier.
 
-The viewer groups articles, preprints and their deposits through explicit curator links. A group may cover some of the same participants or a subset of visits. The 387 records are a bibliography. The number of independent cohorts is smaller. Search for `10.18710/KRYLXN` and choose **Related records** to inspect the Isaksen deposit, article and preprint. Use **Back** to restore the search and page. The RIS export uses the related group if nothing is selected.
+The viewer groups articles, preprints and their deposits through explicit curator links. A group may cover some of the same participants or a subset of visits. The 389 records are a bibliography. The number of independent cohorts is smaller. Search for `10.18710/KRYLXN` and choose **Related records** to inspect the Isaksen deposit, article and preprint. Use **Back** to restore the search and page. The RIS export uses the related group if nothing is selected.
 
 ## Corrections and limitations
 
