@@ -54737,3 +54737,659 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #hm-chew-scrub {grid-column:1/-1}
  #hm-root #hm-motion #hm-chew-scrub {height:24px}
 }
+/* Review a 60 s quiet-standing clip without moving the clock. */
+#hm-root #hm-guide button[data-hm='stance'] {
+  display: inline-flex;
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  gap: 6px;
+  font: inherit;
+  pointer-events: auto;
+  color: #9edcd5;
+}
+#hm-root #hm-guide button[data-hm='stance']:hover {
+  color: white;
+}
+#hm-root[data-stance='true']
+  :is(.hm-mini, .hm-bottom, #hm-near, #hm-pad, #hm-feedback, #hm-markers, #hm-shirt-start, #hm-flow),
+#hm-root[data-flat='true'] #hm-st-pins {
+  display: none;
+}
+#hm-root[data-stance='true'] #hm-surface {
+  cursor: grab;
+}
+#hm-root[data-stance='true'] #hm-surface:active {
+  cursor: grabbing;
+}
+#hm-root #hm-stance {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+#hm-stance :is(#hm-st-card, #hm-st-controls) {
+  position: absolute;
+  pointer-events: auto;
+  background: linear-gradient(140deg, #162932f2, #0b1821ef);
+}
+#hm-st-pins {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#hm-st-pins i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  color: var(--st-c);
+  font-style: normal;
+  font-size: 11px;
+}
+#hm-st-pins i::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border: 1px solid #ffffffd0;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px #0a162851,
+    0 0 0 6px currentColor;
+}
+#hm-st-pins i::after {
+  content: '';
+  position: absolute;
+  width: 56px;
+  height: 1px;
+  background: currentColor;
+  box-shadow: 0 1px 3px #0009;
+  left: 11px;
+}
+#hm-st-pins i span {
+  position: absolute;
+  padding: 4px 10px;
+  background: #0d202edf;
+  top: -11px;
+  left: 67px;
+  line-height: 14px;
+  border-radius: 13px;
+  white-space: nowrap;
+}
+#hm-st-card {
+  top: 49%;
+  transform: translateY(-50%);
+  right: var(--hm-pad);
+  width: min(310px, 32%);
+  padding: 15px 18px;
+  color: var(--hm-ink);
+}
+#hm-st-card header,
+#hm-st-controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#hm-root #hm-st-card header strong {
+  font-size: 16px;
+  white-space: nowrap;
+}
+#hm-st-card header small {
+  color: #90dfce;
+  font-weight: 600;
+  font-size: 10.5px;
+  margin-right: auto;
+}
+#hm-root #hm-st-card button,
+#hm-root #hm-st-controls button {
+  background: #b0cee017;
+  border: 1px solid #bddbed23;
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 12px;
+  border-radius: 10px;
+}
+#hm-root #hm-st-card button:hover,
+#hm-root #hm-st-controls button:not(:disabled):hover {
+  background: #e5f6ff33;
+}
+#hm-st-chart {
+  position: relative;
+  border-radius: 14px;
+  margin: 13px 0 12px;
+  color: #b5d1df;
+}
+#hm-st-chart span {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  font-size: 10px;
+  color: #acc6d8;
+}
+#hm-st-chart svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 250/170;
+}
+#hm-st-details {
+  font-size: 13px;
+}
+.hm-st-values,
+#hm-st-error {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 6px 4px;
+}
+.hm-st-values :is(b, small):not(:first-child) {
+  text-align: right;
+}
+#hm-st-card small {
+  font-size: 11px;
+  color: #b5cbd9;
+}
+.hm-st-values span {
+  color: var(--st-c);
+}
+.hm-st-values span::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  background: currentColor;
+  margin-right: 7px;
+  vertical-align: 1px;
+}
+#hm-st-error {
+  padding-top: 12px;
+  margin-top: 13px;
+  border-top: 1px solid #d3e8f12b;
+  grid-template-columns: auto auto;
+}
+#hm-st-error i {
+  font-style: normal;
+}
+#hm-st-error div {
+  grid-column: 1/-1;
+  color: #b5cbd9;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+#hm-st-error b {
+  text-align: right;
+  font-size: 14px;
+}
+#hm-st-error b:first-of-type {
+  color: #a1e8d9;
+}
+#hm-st-card .hm-st-note {
+  font-size: 11px;
+  margin-top: 13px;
+  border-top: 1px solid #d3e8f12b;
+  color: #a7bdca;
+  padding-top: 10px;
+}
+#hm-st-controls {
+  left: 50%;
+  bottom: var(--hm-pad);
+  width: min(600px, 94%);
+  padding: 9px 10px;
+  transform: translateX(-50%);
+}
+#hm-root #hm-st-controls button[data-hm='stance-play'] {
+  color: #0b3130;
+  background: #97e2d4;
+  min-width: 36px;
+}
+#hm-st-controls output {
+  font-size: 13px;
+  min-width: 66px;
+  text-align: center;
+  white-space: nowrap;
+}
+#hm-root #hm-st-controls input {
+  margin: 0;
+  min-width: 0;
+  width: auto;
+  flex: 1;
+  accent-color: #97e2d4;
+  padding: 0;
+  height: 28px;
+}
+#hm-root #hm-st-controls button[data-hm='stance-speed'] {
+  min-width: 54px;
+}
+@media (max-width: 1050px), (max-height: 685px) {
+  #hm-root[data-stance='true'] .hm-readout {
+    display: none;
+  }
+  #hm-st-card {
+    width: 265px;
+    padding: 11px 13px;
+  }
+  #hm-st-chart {
+    margin: 8px 0;
+  }
+  #hm-st-chart svg {
+    max-height: 134px;
+  }
+  #hm-st-details {
+    font-size: 12px;
+  }
+  .hm-st-values,
+  #hm-st-error {
+    row-gap: 4px;
+  }
+  #hm-st-error {
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+  #hm-st-card .hm-st-note {
+    margin-top: 8px;
+    padding-top: 8px;
+    font-size: 10px;
+  }
+  #hm-root #hm-st-card header strong {
+    font-size: 14px;
+  }
+  #hm-st-pins i::after {
+    width: 28px;
+  }
+  #hm-st-pins i span {
+    left: 39px;
+  }
+}
+@media (max-width: 740px) and (min-height: 533px), (max-width: 519px) {
+  #hm-st-card {
+    width: calc(100% - 2 * var(--hm-pad));
+    padding: 8px 10px;
+    top: auto;
+    bottom: calc(var(--hm-pad) + 54px);
+    transform: none;
+  }
+  #hm-st-live {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(167px, 51%);
+    gap: 9px;
+    align-items: center;
+    margin-top: 5px;
+  }
+  #hm-st-chart svg {
+    max-height: 176px;
+  }
+  #hm-st-details,
+  .hm-st-values small,
+  #hm-st-error div {
+    font-size: 10px;
+  }
+  #hm-st-error b {
+    font-size: 11px;
+  }
+  .hm-st-values span::before {
+    margin-right: 4px;
+    width: 5px;
+    height: 5px;
+  }
+  #hm-st-error {
+    margin-top: 5px;
+    padding-top: 5px;
+  }
+  #hm-st-card .hm-st-note {
+    margin: 6px 0 0;
+    padding-top: 4px;
+  }
+  #hm-st-controls {
+    width: calc(100% - 2 * var(--hm-pad));
+    padding: 6px;
+    gap: 4px;
+  }
+  #hm-st-chart span {
+    top: -20px;
+    left: 0;
+    font-size: 9px;
+  }
+}
+@media (max-width: 470px) {
+  #hm-root #hm-st-controls button {
+    min-height: 30px;
+    padding: 4px;
+    font-size: 11px;
+  }
+  #hm-root #hm-st-controls button[data-hm='stance-speed'] {
+    min-width: 44px;
+  }
+  #hm-root #hm-st-controls button[data-hm='stance-play'] {
+    min-width: 30px;
+  }
+  #hm-st-controls output {
+    min-width: 47px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 532px) and (min-width: 520px) {
+  #hm-st-card {
+    right: 8px;
+    top: 56px;
+    bottom: 8px;
+    width: 243px;
+    transform: none;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  #hm-st-live {
+    min-height: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  #hm-st-chart {
+    min-height: 0;
+    flex: 1;
+    margin: 3px 0;
+  }
+  #hm-st-chart svg {
+    height: 100%;
+    max-height: none;
+  }
+  #hm-st-chart span {
+    top: 4px;
+    left: 5px;
+    font-size: 9px;
+  }
+  #hm-st-details {
+    font-size: 11px;
+  }
+  #hm-st-error {
+    margin-top: 4px;
+    padding-top: 4px;
+    grid-template-columns: auto 1fr auto 1fr;
+    column-gap: 3px;
+  }
+  #hm-st-error div {
+    font-size: 10px;
+  }
+  #hm-st-error b {
+    font-size: 10px;
+  }
+  #hm-st-card .hm-st-note {
+    margin-top: 5px;
+    padding-top: 4px;
+  }
+  #hm-st-controls {
+    left: 8px;
+    bottom: 8px;
+    transform: none;
+    width: calc(100% - 268px);
+    max-width: 480px;
+    padding: 5px;
+    gap: 4px;
+  }
+  #hm-root #hm-st-controls button {
+    min-height: 28px;
+    padding: 3px 5px;
+    font-size: 11px;
+  }
+  #hm-root #hm-st-controls button[data-hm='stance-speed'] {
+    min-width: 43px;
+  }
+  #hm-root #hm-st-controls button[data-hm='stance-play'] {
+    min-width: 27px;
+  }
+  #hm-st-controls output {
+    min-width: 48px;
+    font-size: 11px;
+  }
+}
+
+#hm-st-pins i:last-child::after {
+  left: auto;
+  right: 11px;
+}
+#hm-st-pins i:last-child span {
+  left: auto;
+  right: 67px;
+}
+@media (max-width: 1050px), (max-height: 685px) {
+  #hm-st-pins i:last-child span {
+    right: 39px;
+  }
+  #hm-st-pins i::before {
+    width: 6px;
+    height: 6px;
+    left: -4px;
+    top: -4px;
+    box-shadow:
+      0 0 0 3px #0a162851,
+      0 0 0 4px currentColor;
+  }
+}
+@media (max-height: 532px) and (min-width: 520px) {
+  #hm-st-card header small {
+    display: none;
+  }
+  #hm-st-card header strong {
+    margin-right: auto;
+  }
+  #hm-st-card .hm-st-note {
+    display: none;
+  }
+  #hm-st-card #hm-st-error {
+    font-size: 10px;
+    line-height: 1.32;
+  }
+  #hm-st-card #hm-st-error b {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
+@media (min-height: 533px) and (max-height: 605px) {
+  #hm-root #hm-st-card .hm-st-note {
+    display: none;
+  }
+  #hm-st-card #hm-st-chart svg {
+    max-height: 128px;
+  }
+}
+@media (max-width: 369px) {
+  #hm-root #hm-st-card header strong {
+    font-size: 13px;
+  }
+  #hm-st-card #hm-st-chart svg {
+    aspect-ratio: 1;
+  }
+  #hm-st-card #hm-st-chart span {
+    top: -13px;
+  }
+}
+
+#hm-root[data-displacement='true'] :is(.hm-readout, #hm-st-pins) {
+  display: none;
+}
+#hm-root #hm-stance #hm-st-field {
+  position: absolute;
+  box-sizing: border-box;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  cursor: zoom-out;
+  pointer-events: auto;
+  min-height: 0;
+  border: 1px solid #d1f1ff3b;
+  background: radial-gradient(ellipse at center, #143445fa, #0c1e2afc);
+  box-shadow: 0 11px 44px #0e181e30;
+  border-radius: 18px;
+}
+#hm-st-field canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#hm-root #hm-st-field > svg {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: #cedfe7;
+  width: 23px;
+  height: 23px;
+  padding: 2px;
+  background: #90c4dc19;
+  border-radius: 7px;
+}
+#hm-root #hm-st-card #hm-st-chart {
+  padding: 0;
+  border: none;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  background: radial-gradient(circle at center, #204352a6, transparent 77%), #06121b75;
+  text-align: left;
+  font-weight: 500;
+  cursor: zoom-in;
+}
+#hm-root #hm-st-card #hm-st-chart[aria-expanded='true'] {
+  cursor: zoom-out;
+}
+#hm-root #hm-st-card #hm-st-chart:hover,
+#hm-root #hm-st-card #hm-st-chart:focus-visible {
+  box-shadow: inset 0 0 0 1.5px #b1fff982;
+}
+#hm-st-chart i {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  color: #c7fdf8;
+  pointer-events: none;
+}
+#hm-root #hm-st-chart i svg {
+  width: 14px;
+  height: 14px;
+}
+#hm-st-error span:first-of-type i {
+  color: #91f8d2;
+}
+#hm-st-error span:last-of-type i,
+#hm-st-error b:last-child {
+  color: #ffcf91;
+}
+#hm-st-error span {
+  white-space: nowrap;
+}
+@media (max-width: 519px) and (max-height: 532px) {
+  #hm-st-card .hm-st-note {
+    display: none;
+  }
+  #hm-st-card header small {
+    display: none;
+  }
+  #hm-st-card header strong {
+    margin-right: auto;
+  }
+  #hm-st-card #hm-st-chart svg {
+    max-height: 105px;
+  }
+  #hm-st-details {
+    line-height: 1.3;
+  }
+  #hm-st-pins i span {
+    font-size: 10px;
+    padding: 2px 6px;
+    top: -9px;
+  }
+}
+@media (max-width: 519px) and (max-height: 412px) {
+  #hm-st-card {
+    padding: 5px 8px;
+  }
+  #hm-st-live {
+    display: block;
+  }
+  #hm-st-details {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hm-st-values {
+    flex: 1.2;
+  }
+  #hm-st-error {
+    margin: 0;
+    padding: 0 0 0 5px;
+    border: 0;
+    border-left: 1px solid #c9d7e932;
+    flex: 1;
+  }
+  #hm-st-error div {
+    font-size: 9px;
+    line-height: 1.15;
+  }
+  #hm-root #hm-st-card #hm-st-chart {
+    position: absolute;
+    width: 34px;
+    top: 4px;
+    height: 32px;
+    right: 102px;
+    margin: 0;
+  }
+  #hm-st-chart > svg,
+  #hm-st-chart > span {
+    display: none;
+  }
+  #hm-st-chart i {
+    top: 9px;
+    right: 10px;
+  }
+  #hm-st-pins i span,
+  #hm-st-pins i::after {
+    display: none;
+  }
+}
+@media (max-width: 740px) and (min-height: 533px), (max-width: 519px) {
+  #hm-st-chart i {
+    top: 4px;
+    right: 4px;
+  }
+  #hm-st-chart svg text {
+    font-size: 13px;
+  }
+}
+@media (max-height: 532px) and (min-width: 520px) {
+  #hm-st-card #hm-st-error {
+    grid-template-columns: auto 1fr auto 1fr;
+    column-gap: 5px;
+  }
+  #hm-st-card #hm-st-error span:last-of-type {
+    margin-left: 5px;
+  }
+  #hm-st-chart span {
+    top: 3px;
+    left: 5px;
+  }
+}
+
+#hm-root #hm-organs .hm-posture {
+  display: flex;
+  gap: 5px;
+}
+#hm-root #hm-organs #hm-stance-from {
+  flex: auto;
+  white-space: nowrap;
+  color: #9cf2d9;
+  background: #88ecbd1c;
+  margin: 2px 0 6px;
+  padding: 4px 12px;
+}
+#hm-root:is([data-busy='true'], [data-target]:not([data-target=''])) #hm-stance-from {
+  display: none;
+}
+#hm-root:has(#hm-sheet:not([hidden])) #hm-stance {
+  visibility: hidden;
+}

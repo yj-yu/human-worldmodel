@@ -258,6 +258,12 @@
       )
     )
       return { menu: 'window' };
+    if (
+      /^(?:(?:서\s*있는\s*)?(?:자세|몸(?:의)?\s*흔들림|미세\s*움직임|균형)(?:을|를|이)?\s*(?:보기|분석|측정|보여\s*줘|어때)?|(?:show\s+(?:me\s+)?(?:my\s+)?)?(?:standing\s+(?:posture|balance)|quiet\s+standing|postural\s+sway))[.!?]*$/iu.test(
+        s,
+      )
+    )
+      return { stance: true };
     const shirt =
       /^(?:(면|폴리에스터|폴리|cotton|polyester)\s*)?(?:티?셔츠|옷)(?:의|에|이|가)?\s*(?:(?:땀(?:이)?|수분|젖은\s*정도|남은\s*땀)(?:을|를)?\s*)?(?:(?:얼마나\s*)?(?:젖었어|남았어|남아|찼어)|비교|입어|(?:분포|지도)?\s*(?:보여\s*줘|보기)?)[?.!]*$/iu.exec(
         s,

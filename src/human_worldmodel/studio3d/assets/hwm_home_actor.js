@@ -82,7 +82,7 @@
   function foot(phase, side, walking) {
     return walking ? S.HomeGait.frame(phase).feet[side > 0 ? 1 : 0].ankle : [0.089 * side, 0.097, side * 0.026];
   }
-  function floorPose({ p, heading, phase, walking, action, guide, pivot }) {
+  function floorPose({ p, heading, phase, walking, action, guide, pivot, sway, reach, tray }) {
     if (action?.kind === 'asleep')
       return {
         center: [3.076, -2.48],
@@ -137,7 +137,7 @@
       ? (chair?.gait ?? null)
       : walking
         ? S.HomeGait.frame(phase, { guide, p, heading })
-        : S.HomeGait.stand(pivot, { p, heading });
+        : S.HomeGait.stand(pivot, { p, heading, sway: !reach && !tray?.length && sway });
     const feet = bike ? S.HomePedal.pose(action) : gait?.feet;
     const legs = feet
       ? feet.map((f) => f.ankle)
@@ -263,7 +263,7 @@
                 : sits
                   ? 0.081
                   : 0.035;
-    const torso = [core?.x || 0, hips, 0];
+    const torso = [core?.x || 0, hips, core?.z || 0];
     const turn = core?.chest || 0,
       bend = core?.bend || 0;
 
@@ -276,6 +276,7 @@
     walking,
     guide,
     pivot,
+    sway,
     plan,
     action,
     reach: pull = null,
@@ -520,7 +521,7 @@
         feet,
         gait,
         chair,
-      } = floorPose({ p, heading, phase, walking, action, guide, pivot });
+      } = floorPose({ p, heading, phase, walking, action, guide, pivot, sway, reach: pull, tray });
       const theta = -angle;
       group(x, 0, z, theta, () => {
         const { core, hips, lean, turn, bend, torso } = trunk({ action, reach: pull }, { gait }, dish, wash);
@@ -558,11 +559,24 @@
               register();
               sweatshirt();
               cover(start);
-              S.HomeAvatar.neck(m);
+              const neck = core?.neck;
+              if (neck) {
+                // Pivot below the collar. The head follows the upper end
+                // while its orientation stays nearly level with the room.
+                group(
+                  0,
+                  neck.base,
+                  0,
+                  0,
+                  () => {
+                    group(0, -neck.base, 0, 0, () => S.HomeAvatar.neck(m));
+                  },
+                  neck.roll,
+                  neck.pitch,
+                );
+              } else S.HomeAvatar.neck(m);
               group(
-                0,
-                0.684,
-                -0.022,
+                ...(neck?.tip || [0, 0.684, -0.022]),
                 pull?.look ?? -turn * 0.83 - 0.19 * (chair?.relax || 0),
                 head,
                 -bend * 0.79,

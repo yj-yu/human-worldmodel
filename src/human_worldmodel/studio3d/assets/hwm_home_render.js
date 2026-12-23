@@ -722,6 +722,7 @@
         scene.reach?.level,
         scene.reach?.opening,
         scene.motion?.volume,
+        scene.sway?.seconds,
         heading,
         walking,
         scene.guide?.beat,
@@ -871,6 +872,7 @@
         animateBody ? scene.motion?.lid : 0,
         animateBody ? scene.motion?.look : 0,
         animateBody ? scene.motion?.volume : 0,
+        animateBody ? scene.sway?.seconds : 0,
         scene.strideStudy?.id,
         scene.strideStudy?.f,
         scene.phase,
@@ -1163,6 +1165,7 @@
     return {
       render,
       inspectPose,
+      standingAt: (view, x, y) => S.HomeBalance.hit(view, x, y, occlusion),
       shirtAt,
       animateWeather: windows.animate,
       rig,

@@ -1,0 +1,149 @@
+/* Quiet standing. The moving figure and the forecast use one PDS v1 fit.
+ * Inputs to the animator are seconds, outputs are horizontal millimetres
+ * in the order [anterior, right] for pelvis, shoulders, head. See SWAY.md. */
+(function (root) {
+  'use strict';
+  const S = root.HWMStudio,
+    data = S.SwayData;
+  const tau = 2 * Math.PI;
+  function oscillators(seed) {
+    let state = seed >>> 0;
+    const random = () => {
+      state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+    const waves = [];
+    let k = 0;
+    // Pair the real and imaginary columns of 2 * chol(S). Share
+    // each mode's phase across the whole chain, never across modes.
+    for (let bin = 1; bin <= data.bins; bin++) {
+      for (let first = 0; first < 6; first++) {
+        const omega = (tau * (bin + 0.9 * (random() - 0.5))) / data.duration;
+        const phase = tau * random();
+        const offset = k;
+        let last = first;
+        for (let channel = first; channel < 6; channel++, k += 2) {
+          if (data.modes[k] || data.modes[k + 1]) last = channel + 1;
+        }
+        if (last > first) waves.push({ omega, phase, first, last, offset });
+      }
+    }
+    // Direct evaluation makes a backwards seek independent of frame rate.
+    return function sample(seconds) {
+      const y = [0, 0, 0, 0, 0, 0];
+      for (const w of waves) {
+        const theta = w.phase + w.omega * seconds;
+        const cos = Math.cos(theta),
+          sin = Math.sin(theta);
+        let i = w.offset;
+        for (let j = w.first; j < w.last; j++, i += 2) y[j] += data.modes[i] * cos + data.modes[i + 1] * sin;
+      }
+      return y.map((v) => v / data.units);
+    };
+  }
+  const sample = oscillators(data.seed);
+  // Limit radial displacement smoothly near the end of each segment's
+  // available excursion. Ordinary millimetre-scale movement is unchanged.
+  function bound(x, y, radius) {
+    const r = Math.hypot(x, y);
+    const start = radius * 0.75;
+    const k = r < start ? 1 : (start + (radius - start) * Math.tanh((r - start) / (radius - start))) / r;
+    return [x * k, y * k];
+  }
+  function limited(values) {
+    const [a, r] = bound(values[0], values[1], 38);
+    const [da, dr] = bound(values[2] - values[0], values[3] - values[1], 27);
+    const [ha, hr] = bound(values[4] - values[2], values[5] - values[3], 16);
+    return [a, r, a + da, r + dr, a + da + ha, r + dr + hr];
+  }
+  const at = (seconds) => limited(sample(seconds));
+  // The stance rig faces -Z. Rotate the chest about the moving pelvis, then
+  // solve the head independently about a second joint inside the collar.
+  function pose(seconds, mm = at(seconds)) {
+    const [p, x, a, r, h, u] = mm.map((q) => q * 0.001);
+    const bend = -Math.asin((r - x) / 0.45);
+    const lean = Math.asin((Math.sin(0.035) + (a - p) / 0.45) / Math.cos(bend));
+    const frame = S.HomeMesh.basis(0, bend, -lean);
+    const base = 0.542,
+      length = 0.684 - base,
+      back = -0.022;
+    const dx = u - x - base * frame[1][0];
+    const dz = back * Math.cos(0.035) - 0.684 * Math.sin(0.035) - h + p - base * frame[1][2];
+    const dy = Math.sqrt(length ** 2 + back ** 2 - dx ** 2 - dz ** 2);
+    const [lx, ly, lz] = frame.map(([a, b, c]) => a * dx + b * dy + c * dz);
+    const roll = -Math.asin(lx / length);
+    const pitch = Math.atan2(lz, ly) - Math.atan2(back, length * Math.cos(roll));
+    // Keep the same distance from the midpoint between the ankles.
+    const drop = 0.87186 - Math.sqrt(0.87186 ** 2 - x * x - p * p);
+    return { seconds, x, z: -p, drop, bend, lean, neck: { base, roll, pitch, tip: [lx, base + ly, lz] } };
+  }
+  // No forward samples here. Each coefficient multiplies a displacement
+  // from a past frame to the last frame the observer has seen.
+  function forecast(read) {
+    const now = read(0);
+    const joint = now.slice(4);
+    const separate = now.slice(4);
+    let k = 0;
+    for (const lag of data.lags) {
+      const before = read(lag);
+      for (let j = 0; j < 6; j++, k++) {
+        const d = now[j] - before[j];
+        for (let axis = 0; axis < 2; axis++) {
+          joint[axis] += d * data.joint[k][axis];
+          separate[axis] += d * data.separate[k][axis];
+        }
+      }
+    }
+    return { joint, separate };
+  }
+  // A separate 60 s clip never advances the body's clock. Expose *current*
+  // position vs forecasts issued 250 ms earlier, so the chart can be scrubbed
+  // without giving the predictor a future sample. Negative ticks are warm-up.
+  function clip(start = 0) {
+    const rate = data.rate;
+    const count = 60 * rate;
+    const values = new Map(),
+      frames = new Map();
+    function point(i) {
+      if (!values.has(i)) values.set(i, at(start + i / rate));
+      return values.get(i);
+    }
+    function read(i) {
+      if (!frames.has(i)) {
+        const now = point(i);
+        const { joint, separate } = forecast((lag) => point(i - data.horizon - lag));
+        const error = ([a, r]) => Math.hypot(now[4] - a, now[5] - r);
+        frames.set(i, { now, joint, separate, errors: [error(joint), error(separate)] });
+      }
+      return frames.get(i);
+    }
+    function csv() {
+      const rows = [
+        'elapsed_s,issued_s,pelvis_anterior_mm,pelvis_right_mm,shoulder_anterior_mm,shoulder_right_mm,head_anterior_mm,head_right_mm,joint_pred_anterior_mm,joint_pred_right_mm,axis_pred_anterior_mm,axis_pred_right_mm,joint_error_mm,axis_error_mm',
+      ];
+      for (let i = 0; i <= count; i++) {
+        const { now, joint, separate, errors } = read(i);
+        rows.push(
+          [
+            i / rate,
+            (i - data.horizon) / rate,
+            ...[...now, ...joint, ...separate, ...errors].map((n) => n.toFixed(6)),
+          ].join(','),
+        );
+      }
+      return rows.join('\r\n') + '\r\n';
+    }
+    return Object.freeze({ read, point, csv, count, start });
+  }
+  S.HomeSway = Object.freeze({
+    clip,
+    sample,
+    oscillators,
+    limited,
+    at,
+    pose,
+    forecast,
+    rate: data.rate,
+    horizon: data.horizon,
+  });
+})(globalThis);

@@ -5416,3 +5416,10 @@ def test_apartment_plan_matches_geometry_and_uses_walked_distances():
     assert.deepEqual(P.floorPick(M.spawn),{point:M.spawn,id:null});
     for (const p of [[0,-1.7],[1.9,1.4],[-6,3]])assert.equal(P.floorPick(p),null);
     """)
+
+
+def test_home_standing_soles_skinning_exports_and_frozen_predictions():
+    if not shutil.which("node"):
+        pytest.skip("Node checks the browser solver")
+    path = Path(__file__).with_name("home_sway.cjs")
+    subprocess.run(["node", str(path)], check=True, timeout=30)

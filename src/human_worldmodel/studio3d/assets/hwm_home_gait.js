@@ -260,6 +260,7 @@
     return articulate(root, feet, y);
   }
   function stand(pivot, track) {
+    const sway = !pivot && track?.sway;
     const feet = [-1, 1].map((side) => {
       const motion = pivot ? S.HomeFootsteps.pivotFoot(pivot, side) : null;
       const { turn, lift } = motion ?? { turn: 0, lift: 0 };
@@ -267,15 +268,15 @@
       const x = side * 0.084 * Math.cos(turn),
         z = -side * 0.084 * Math.sin(turn);
       const floor = floorLevel(track, x, z, toeOut, side, flatBoot, lift * 4);
-      const hip = [side * 0.088, 0, 0],
+      const hip = [side * 0.088 + (sway?.x || 0), 0, sway?.z || 0],
         ankle = [x, 0.097 + lift + floor, z];
       const anchor = [x - 0.043 * Math.sin(toeOut), z - 0.043 * Math.cos(toeOut), lift];
       return { side, toeOut, hip, ankle, anchor, floor, swing: lift > 0, arm: -0.15, elbow: 0.449, boot: shoe() };
     });
     return articulate(
-      { x: 0, yaw: 0, roll: 0, chest: 0, bend: 0, lean: 0.035, strength: 0 },
+      { x: 0, yaw: 0, roll: 0, chest: 0, bend: 0, lean: 0.035, strength: 0, ...sway },
       feet,
-      0.96886 + Math.min(feet[0].floor, feet[1].floor),
+      0.96886 + Math.min(feet[0].floor, feet[1].floor) - (sway?.drop || 0),
     );
   }
   function articulate(root, feet, y) {

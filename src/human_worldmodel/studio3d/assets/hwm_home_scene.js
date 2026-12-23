@@ -136,8 +136,10 @@
         clearHint();
         if (pull) canvas.dataset.pull = 'true';
         const climate = id === 'climate';
+        const stance = id === 'stance';
         let detail = '';
-        if (pull) detail = t('좌우로 밀기', 'Drag sideways');
+        if (stance) detail = 'Q';
+        else if (pull) detail = t('좌우로 밀기', 'Drag sideways');
         else if (climate) {
           const env = callbacks.state();
           detail = env.temperature + '°C · ' + V.climateText(env);
@@ -152,9 +154,13 @@
         }
         hovered = id;
         canvas.dataset.over = id;
-        const title = climate ? t('실내 환경', 'Room settings') : V.place(id, t);
+        const title = stance
+          ? t('서 있는 자세', 'Quiet standing')
+          : climate
+            ? t('실내 환경', 'Room settings')
+            : V.place(id, t);
         hint.innerHTML =
-          S.WorldView.icon(climate ? 'sliders' : V.iconAt[id], 16) +
+          S.WorldView.icon(stance ? 'profile' : climate ? 'sliders' : V.iconAt[id], 16) +
           '<b>' +
           title +
           '</b><span>' +
@@ -178,7 +184,45 @@
     let failed = false;
     let portrait = null,
       chew = null;
-    const anchored = () => !!portrait || section.active;
+    const balance = S.HomeBalance.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
+    const anchored = () => !!portrait || section.active || balance.active;
+    function showStance(command = '') {
+      if (command === 'close' || (!command && balance.active)) {
+        hideSection();
+        return wake();
+      }
+      if (command) return balance.command(command);
+      if (
+        preview ||
+        player.target ||
+        player.path.length ||
+        callbacks.busy() ||
+        blocked() ||
+        player.walking ||
+        onMove()
+      )
+        return;
+      hideSection();
+      if (!$('organs').hidden) callbacks.inside();
+      clearHint();
+      balance.show();
+      renderer?.rig.reset();
+      wake();
+    }
+    function standingAt(x, y) {
+      return (
+        !flat &&
+        !plan &&
+        view?.body &&
+        !player.walking &&
+        !player.target &&
+        !player.path.length &&
+        !callbacks.busy() &&
+        !preview &&
+        !anchored() &&
+        renderer.standingAt(view, x, y)
+      );
+    }
     function showFace() {
       if (flat) return;
       if (portrait && !portrait.shirt) return hideSection();
@@ -228,6 +272,10 @@
       return { top, bottom, left };
     }
     function hideSection() {
+      if (balance.active) {
+        balance.hide();
+        renderer?.rig.reset();
+      }
       chew?.reset();
       shirt.hide();
       if (portrait) {
@@ -243,7 +291,7 @@
     }
     function cutaway(k = 'section') {
       if (flat || failed) return;
-      if (portrait) hideSection();
+      if (portrait || balance.active) hideSection();
       if (k === 'section-detail') {
         hideSection();
         callbacks.inside(section.detail());
@@ -343,6 +391,7 @@
       pad.firstElementChild.style.transform = '';
     }
     function cancel() {
+      if (balance.active) hideSection();
       if (chew.active()) chew.reset(true);
       walkHold = false;
       walkOrbit = null;
@@ -683,6 +732,18 @@
       }
       scene.motion = callbacks.breathe(body, scene.data, scene.at, time.elapsed, !onMove() && !idle);
       scene.resting = idle && !reduced;
+      if (balance.active) balance.place(scene, w, h);
+      else if (
+        !preview &&
+        !scene.walking &&
+        !scene.pivot &&
+        !scene.reach &&
+        !scene.tray?.length &&
+        !flat &&
+        !reduced
+      ) {
+        scene.sway = S.HomeSway.pose(walkingTime.elapsed);
+      }
       if (portrait && !scene.cabinet) {
         const frame = faceFrame(w, h);
         scene.portrait = {
@@ -778,6 +839,7 @@
         if (!animate) weatherLast = null;
         scene.weatherTime = animate ? weatherTick(performance.now()) : weatherTime;
         renderer.render(view, scene, movingView || view.settling);
+        if (scene.stance) balance.locate(scene, view);
         if (scene.cabinet) showShelves(view, scene.cabinet === 1);
         const info = renderer.info();
         scope.toggleAttribute('data-quick', info.quick);
@@ -864,7 +926,7 @@
       const dt = last ? Math.max(0, (now - last) / 1000) : 1 / 60;
       last = now;
       const active = onMove(),
-        sampling = chew.advance(dt) || chair.advance(dt);
+        sampling = balance.advance(dt) || chew.advance(dt) || chair.advance(dt);
       if (preview && !preview.paused) {
         const state = preview,
           before = state.fraction;
@@ -951,7 +1013,9 @@
         if ((!preview && !player.target) || flat) return;
         if (!inspecting()) inspect();
       }
-      const lens = portrait || (section.active ? section.state : lensState());
+      const lens = balance.active
+        ? balance.state
+        : portrait || (section.active ? section.state : lensState());
       lens.azimuth += dx;
       lens.tilt = clamp(lens.tilt + dy, -0.72, 1.12);
       lens.zoom = clamp(lens.zoom * factor, section.active ? 0.42 : 0.62, section.active ? 3.75 : 2.22);
@@ -1060,6 +1124,7 @@
       if (!blocked()) canvas.focus({ preventScroll: true });
     };
     function manual() {
+      if (balance.active) hideSection();
       if (callbacks.busy() || player.path.length) callbacks.interrupt();
     }
     function keydown(e) {
@@ -1102,6 +1167,24 @@
         e.stopPropagation();
         callbacks.interrupt();
         return;
+      }
+      if (
+        !blocked() &&
+        e.code === 'KeyQ' &&
+        (balance.active || !e.target.closest?.('input,textarea,select'))
+      ) {
+        e.preventDefault();
+        if (!e.repeat) showStance();
+        return;
+      }
+      if (balance.active) {
+        if (e.code === 'Space' && !e.target.closest?.('button')) {
+          e.preventDefault();
+          if (!e.repeat) balance.command('play');
+          return;
+        }
+        if (e.target.id === 'hm-st-position') return;
+        if (e.code === 'KeyE' || e.code === 'KeyP') return;
       }
       if (e.target.id === 'hm-stride-place' && e.code === 'KeyX') {
         e.preventDefault();
@@ -1278,7 +1361,13 @@
             !blocked()
           ) {
             const [x, y] = point(e);
-            describe((flat ? P.floorPick(view.ground(x, y)) : P.pick(view, x, y, plan))?.id, x, y);
+            describe(
+              standingAt(x, y)
+                ? 'stance'
+                : (flat ? P.floorPick(view.ground(x, y)) : P.pick(view, x, y, plan))?.id,
+              x,
+              y,
+            );
           }
           return;
         }
@@ -1334,7 +1423,7 @@
           const [x, y] = point(e);
           shirt.select(renderer.shirtAt(x / canvas.clientWidth, 1 - y / canvas.clientHeight));
         }
-        if (portrait) return;
+        if (portrait || balance.active) return;
         if (section.active) {
           if (clicked && view && !blocked()) {
             const [x, y] = point(e);
@@ -1344,6 +1433,7 @@
         }
         if (!clicked || !view || preview || callbacks.busy() || blocked()) return;
         const [x, y] = point(e);
+        if (standingAt(x, y)) return showStance();
         const pick = flat ? P.floorPick(view.ground(x, y)) : P.pick(view, x, y, plan);
         if (pick?.id === 'climate') callbacks.climate();
         else if (pick) callbacks.request(pick.id, pick.point);
@@ -1401,6 +1491,7 @@
       pause,
       inspect,
       showFace,
+      showStance,
       shirt,
       showShirt,
       shirtAction,
@@ -1417,7 +1508,7 @@
       toggle,
       restore,
       get idle() {
-        return !onMove() && !drag && !touch.size && !preview;
+        return !balance.active && !onMove() && !drag && !touch.size && !preview;
       },
       get flat() {
         return !!flat;

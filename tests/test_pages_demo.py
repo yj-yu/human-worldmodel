@@ -9208,6 +9208,16 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
         e.dataset.minute,e.dataset.shown,e.dataset.actions,e.dataset.mode]""")
 
     assert player()[-1] == "follow"
+    # The frontmost torso and the keyboard shortcut open the same view.
+    initial = player()
+    page.mouse.click(615, 355)
+    page.wait_for_selector("#hm-root[data-stance=true] #hm-st-pins i:not([hidden]) span")
+    assert page.locator("#hm-st-pins i:not([hidden]) span:visible").count() == 3
+    page.click("#hm-st-chart")
+    page.wait_for_selector("#hm-root[data-displacement=true] #hm-st-field canvas")
+    page.keyboard.press("q")
+    page.wait_for_selector("#hm-stance", state="hidden")
+    assert player() == initial
     press("camera")
     page.wait_for_selector("#hm-root[data-mode=first]")
     before = player()
@@ -10606,6 +10616,76 @@ def test_home_organs_track_food_and_keep_a_future_void_out_of_replay(staged_page
     page.keyboard.press("Escape")
     page.wait_for_selector("#hm-organs", state="hidden")
     assert file == checkpoint()
+
+
+def test_home_standing_scrub_and_export_share_one_clock_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="stance-{key}"]:visible').first.click()
+
+    def state():
+        return page.locator("#hm-root").evaluate("""({dataset:d})=>
+            [d.minute,d.shown,d.actions,d.x,d.z,d.mode]""")
+
+    before = state()
+    page.fill("#hm-input", "서 있는 자세 보여줘")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-root[data-stance=true] #hm-stance[data-tick="0"]')
+    assert page.is_visible("#hm-st-field")
+    assert page.is_disabled('[data-hm="stance-prev"]')
+    page.click("#hm-st-chart")
+    assert page.is_hidden("#hm-st-field")
+    slider = page.locator("#hm-st-position")
+    slider.evaluate("""e=>{
+        e.value=135;e.dispatchEvent(new Event('input',{bubbles:true}))}""")
+    assert page.inner_text("#hm-st-time") == "6.75 s"
+    errors_mm = page.locator("#hm-st-error b").all_text_contents()
+    assert errors_mm == ["0.08 mm", "0.74 mm"]
+    press("next")
+    assert slider.input_value() == "140"
+    press("prev")
+    press("speed")
+    assert page.inner_text('[data-hm="stance-speed"]') == "0.25×"
+    with page.expect_download() as dl:
+        press("csv")
+    assert dl.value.suggested_filename == "home-standing.csv"
+    rows = list(csv.DictReader(io.StringIO(dl.value.path().read_text(encoding="utf-8"))))
+    assert len(rows) == 1201 and len(rows[0]) == 14
+    assert float(rows[0]["issued_s"]) == -0.25
+    assert float(rows[-1]["elapsed_s"]) == 60
+    row = rows[int(slider.input_value())]
+    assert float(row["elapsed_s"]) == 6.75
+    assert float(row["issued_s"]) == 6.50
+    assert [
+        f"{float(row[k]):.2f} mm" for k in ("joint_error_mm", "axis_error_mm")
+    ] == errors_mm
+    press("play")
+    page.wait_for_function("Number(document.querySelector('#hm-stance').dataset.tick)>136")
+    press("play")
+    slider.press("End")
+    assert page.inner_text("#hm-st-time") == "60.00 s"
+    assert page.is_disabled('[data-hm="stance-next"]')
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-stance", state="hidden")
+    page.click('[data-hm="inside"]:visible')
+    page.click("#hm-stance-from")
+    page.wait_for_selector('#hm-stance[data-tick="0"]')
+    assert page.is_hidden("#hm-organs")
+    press("close")
+    assert state() == before
+    assert not errors and not requests
 
 
 def test_home_shirt_uses_the_displayed_minutes_offline_and_rewinds(staged_page):

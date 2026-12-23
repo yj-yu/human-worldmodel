@@ -1498,6 +1498,12 @@
         status('');
         busy = false;
         refresh();
+        if (result.stance) {
+          $('input').value = '';
+          scene.showStance();
+          scene.wake();
+          return;
+        }
         if (result.shirt) {
           $('input').value = '';
           scene.showShirt(result.shirt);
@@ -1698,6 +1704,7 @@
           if (k === 'bite-next' || k === 'bite-prev') return scene.bite(k === 'bite-next' ? 1 : -1);
           if (k === 'freeze') return scene.pause();
           if (k === 'inspect') return scene.inspect();
+          if (k === 'stance' || k.startsWith('stance-')) return scene.showStance(k.slice(7));
           if (k === 'shirt' || k.startsWith('shirt-')) {
             if (!sheet.hidden) close();
             return k === 'shirt' ? scene.showShirt() : scene.shirtAction(k.slice(6));

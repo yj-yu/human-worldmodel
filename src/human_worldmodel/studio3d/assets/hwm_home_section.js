@@ -212,12 +212,14 @@
       const rise = S.HomeAvatar.shirt(false).height(s.motion?.volume || 0) * 0.00076;
       return { pivot: [x, 0.951 + rise, z - (s.portrait.shirt ? 0.32 : 0.643)], angle: 0, bed: true };
     }
-    const { torso, turn, bend, lean } = S.HomeActor.trunk(s, posed);
-    const target = s.portrait.shirt ? [0, 0.317, 0] : [0, 0.664, -0.074];
+    const { core, torso, turn, bend, lean } = S.HomeActor.trunk(s, posed);
+    const skull = core?.neck?.tip || [0, 0.684, -0.022];
+    const target = s.portrait.shirt ? [0, 0.317, 0] : M.add(skull, [0, -0.02, -0.052]);
     const local = M.add(torso, M.apply(target, M.basis(turn, bend, -lean)));
     return { pivot: M.add([x, 0, z], M.apply(local, M.basis(-angle, 0, 0))), angle, bed: false };
   }
   function framing(s) {
+    if (s.stance) return { bearing: 0.555, preferred: 0.134, span: 2.112, width: 1.064, radius: 2.82 };
     const id = s.action?.id;
     if (s.portrait?.shirt) {
       return {
@@ -281,8 +283,12 @@
   // camera along its ray toward the actor; if blocked, test nearby rays.
   function camera(s, aspect, h, sweep, routeCamera) {
     const faceView = !!s.portrait;
-    const { pivot, angle, bed } = faceView ? face(s) : focus(s);
-    const { azimuth, tilt, zoom, frame } = s.portrait || s.section;
+    const { pivot, angle, bed } = s.stance
+      ? { pivot: [s.p[0], 0.957, s.p[1]], angle: s.heading, bed: false }
+      : faceView
+        ? face(s)
+        : focus(s);
+    const { azimuth, tilt, zoom, frame } = s.stance || s.portrait || s.section;
     const { bearing, preferred, span, width, radius } = framing(s);
     const path = s.strideStudy && !s.section?.solo && routeCamera?.(s.guide, pivot[1], bearing);
     const reach = path ? Math.hypot(...path) : radius;
@@ -300,11 +306,13 @@
       return { eye: M.add(pivot, M.scale(ray, u)), distance: u * Math.hypot(...ray) };
     };
     let best = test(0, 0);
-    const target = path
-      ? Math.min(reach * 0.6, 0.52)
-      : faceView && !s.portrait.shirt
-        ? 0.483
-        : Math.min(1.22, Math.max(0.71, span / zoom));
+    const target = s.stance
+      ? 2.32
+      : path
+        ? Math.min(reach * 0.6, 0.52)
+        : faceView && !s.portrait.shirt
+          ? 0.483
+          : Math.min(1.22, Math.max(0.71, span / zoom));
     if (best.distance < target) {
       let score = best.distance;
       search: for (let i = 1; i <= 15; i++) {

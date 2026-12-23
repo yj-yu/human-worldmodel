@@ -52,6 +52,24 @@ The displacement features are `x(t) − x(t−a)` for lags of 1, 2, 4, 8, 16 and
 
 The renderer uses the same training spectrum through 3 Hz. Each positive-frequency matrix has a lower Cholesky factor. For each column the animation stores two times the real and imaginary components, quantized to micrometres, then multiplies them by cosine and sine with a shared phase. This retains the relative phase across body regions. The 180 bins capture at least 99.995% of estimated training variance on each channel before quantization. Timing jitter within a bin and randomized phase synthesize a new motion. There is no video or individual trajectory in the model. Synthetic drawings are evaluated separately from marker forecasts.
 
+## Simulation check
+
+The [browser model](../../src/human_worldmodel/studio3d/assets/hwm_home_sway.js) draws one set of shared phases per seed. We evaluated 128 seeds from 3626 to 3753 inclusive, each for 1,200 frames at 20 Hz, without loading any participant trajectory. The measures below use the same per-trial population standard deviation and Pearson correlation as the training summary. We average trials within a person and then people for the experimental column. The animation column gives each simulated minute equal weight.
+
+| Measure | PDS development trials | Generated minutes |
+| --- | ---: | ---: |
+| Pelvis SD, anterior / right, mm | 5.103 / 3.026 | 4.469 / 2.562 |
+| Shoulder SD, anterior / right, mm | 6.930 / 3.963 | 6.507 / 3.297 |
+| Head SD, anterior / right, mm | 8.465 / 4.691 | 7.764 / 3.856 |
+| Pelvis and head correlation, anterior / right | 0.749 / 0.826 | 0.834 / 0.834 |
+| Shoulders and head correlation, anterior / right | 0.924 / 0.945 | 0.957 / 0.957 |
+
+The generated head's lateral SD is 18% lower, and the generated body points move together more closely. None of the 153,600 frames reached the smooth excursion limits. The simulator draws from one averaged, tapered spectrum. Removing DC after windowing changes the distribution of the slowest motion. Random phases also do not reproduce between-person differences. These are descriptive checks on the animator under the training condition. The trajectories provide no new evidence for the prediction comparison.
+
+In [the apartment](https://yj-yu.github.io/human-worldmodel/#world/home) press **Q** or enter `show standing balance`. A separate 60 s clip uses seed 3626 and includes both endpoints. The position plot shows the last five seconds. Open it for an enlarged comparison from the last known head position to the current simulated position, with a diamond for the joint forecast and a square for independent axes. The CSV uses seconds relative to the clip start, with negative times for warm-up, and horizontal mm in body axes. The 1,201-frame synthetic RMS distances are 0.674 and 0.867 mm. Instantaneous errors can favour either estimate. The archived PDS scores above use different inputs and a different averaging scheme.
+
+The [runtime check](../../tests/home_sway.cjs) independently recomputes every forecast from the saved coefficients, inspects posed high and low resolution meshes and checks 12,001 poses over ten minutes for foot slip, limb length and horizontal landmark error. It does not evaluate a medical sensor or validate individual balance.
+
 ## Reproduce
 
 With Python 3.12 and NumPy 2.5.5, from the repository root, choose an external cache with about 700 MB free. The full download transfers about 1.69 GB. Omit `--transfer` to fetch only training records, or use `--include-test` for the initial OR analysis.
@@ -62,6 +80,7 @@ python tools/evidence/sway_fit.py ../pds --check
 python tools/evidence/sway_score.py ../pds --check
 python tools/evidence/sway_transfer.py ../pds --check
 python -m pytest -q tests/test_sway.py
+node tests/home_sway.cjs --population
 ```
 
 The downloader checks the selected manifest digest, byte counts and the deposit's checksums. An interrupted run can reuse the cached files. The other commands read the external cache offline. Remove `--check` to regenerate the aggregate outputs. A change in numerical libraries can change the last printed digit.
