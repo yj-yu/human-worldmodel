@@ -4674,6 +4674,19 @@ def test_home_breath_drives_both_shirt_meshes_and_lids_without_advancing_the_day
     const {data}=day.run;
     const sample=B.track(data.breaths,0,10,2.8);
     near(sample(.5,5).turns,data.breaths.slice(0,5).reduce((s,x)=>s+x,0)*.28/60);
+    const pace=B.idlePace();
+    for(const mode of ['auto','on','off']){
+      assert(!pace.permitted(mode,true,false,false));
+      assert.equal(pace.permitted(mode,false,true,false),mode==='on');
+      assert.equal(pace.permitted(mode,false,false,true),mode==='on');
+      assert.equal(pace.permitted(mode,false,false,false),mode!=='off');
+    }
+    near(pace.step(0,true),0);near(pace.step(80,true),.08);
+    near(pace.step(150,false),0);near(pace.step(800,true),0);
+    near(pace.step(2400,true),0);near(pace.step(2500,true),.1);
+    assert(pace.delay(5,true,true)>pace.delay(5,false,false));
+    assert(pace.delay(5,false,false)>pace.delay(5,false,true));
+    for(let i=0;i<25;i++)assert(pace.delay(320,false,true)>=10);
     const current=B.read(data,5,sample(.5,5));
     near(current.cycle.ventilation,data.ventilation[5]);
     const max=B.read(data,5,sample(.5,5),.41);

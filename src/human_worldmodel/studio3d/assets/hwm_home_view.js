@@ -667,7 +667,16 @@
   function loudness(t, level) {
     return level ? level + '%' : t('무음', 'Off');
   }
-  function setup(d, st, lights, rate = 0, sky = 'clear', sound = null, sun = S.HomeSun.standard) {
+  function setup(
+    d,
+    st,
+    lights,
+    rate = 0,
+    sky = 'clear',
+    sound = null,
+    sun = S.HomeSun.standard,
+    idleMode = null,
+  ) {
     const previous = d.entry.events.find((e) => e.kind === 'sleep');
     const { l } = st,
       { t } = l;
@@ -687,6 +696,21 @@
  )}
  <p>${t('G 또는 셔츠 단추로 면과 폴리에스터의 수분량을 비교하세요. “옷이 얼마나 젖었어?”나 “면 셔츠 수분 지도”라고 입력해도 됩니다.', 'Press G or use the shirt button to compare cotton and polyester. Try “how wet is my shirt?” or “cotton shirt moisture map”.')}</p>
  <p>${t('걸으면 이동 거리로 계산합니다. 메뉴와 입력창을 쓰거나 다른 창을 볼 때는 멈춥니다.', 'Steps count by distance. Menus, typing and switching windows pause this clock.')}</p>
+ ${
+   !idleMode
+     ? ''
+     : select(
+         'idle-mode',
+         t('시계 정지 중 인물', 'Figure with clock off'),
+         [
+           ['auto', t('자동 · 그래픽 가속 시', 'Auto · with graphics acceleration')],
+           ['on', t('호흡과 시선 재생', 'Animate breath and gaze')],
+           ['off', t('정지', 'Still')],
+         ],
+         idleMode,
+       ) +
+       `<p>${t('3인칭과 얼굴 보기에서만 움직입니다. 동작 줄이기가 켜져 있으면 멈춥니다.', 'Only in third-person and face views. Reduced motion keeps the pose still.')}</p>`
+ }
  ${field('temp', t('실내 온도', 'Room temperature'), d.temperature, 20, 36, '°C', 0.5)}
  ${select(
    'lights',

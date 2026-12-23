@@ -9209,8 +9209,25 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
         e.dataset.minute,e.dataset.shown,e.dataset.actions,e.dataset.mode]""")
 
     assert player()[-1] == "follow"
-    # The frontmost torso and the keyboard shortcut open the same view.
+    # Reduced motion holds even with the idle figure explicitly enabled.
     initial = player()
+    page.wait_for_selector("#hm-root[data-idle-motion=false]")
+    page.click("#hm-clock")
+    assert page.input_value("#hm-idle-mode") == "auto"
+    page.select_option("#hm-idle-mode", "on")
+    page.click("#hm-settings button[type=submit]")
+    page.wait_for_selector("#hm-sheet", state="hidden")
+    assert page.get_attribute("#hm-root", "data-idle-motion") == "false"
+    page.emulate_media(reduced_motion="no-preference")
+    page.wait_for_selector("#hm-root[data-idle-motion=true]")
+    page.focus("#hm-input")
+    page.wait_for_selector("#hm-root[data-idle-motion=false]")
+    page.locator("#hm-input").blur()
+    page.wait_for_selector("#hm-root[data-idle-motion=true]")
+    page.emulate_media(reduced_motion="reduce")
+    page.wait_for_selector("#hm-root[data-idle-motion=false]")
+    assert player() == initial
+    # The frontmost torso and the keyboard shortcut open the same view.
     page.mouse.click(615, 355)
     page.wait_for_selector("#hm-root[data-stance=true] #hm-st-pins i:not([hidden]) span")
     assert page.locator("#hm-st-pins i:not([hidden]) span:visible").count() == 3

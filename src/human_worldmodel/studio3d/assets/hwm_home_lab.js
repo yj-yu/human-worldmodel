@@ -1125,7 +1125,7 @@
       }
       if (id === 'places') locations();
       if (id === 'time') {
-        show(id, B.setup(day, st, lights, flow.rate, sky, sound, sun));
+        show(id, B.setup(day, st, lights, flow.rate, sky, sound, sun, scene.idleMode));
         const panel = $('sun-panel');
         const release = () => {
           if (sunDraft?.dragging && panel === $('sun-panel')) showSun();
@@ -1670,6 +1670,7 @@
               sound.set(volume);
               sound.play('key', 0.141);
             }
+            scene.setIdle($('idle-mode')?.value);
             close();
             flow.set(rate);
             refresh();

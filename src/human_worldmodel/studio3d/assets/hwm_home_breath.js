@@ -28,6 +28,28 @@
   // Deterministic eyelid path for replay. A fast close, brief contact
   // and slower reopening. No inference of fatigue or alertness.
   const intervals = [1.81, 5.34, 9.83, 13.52];
+  // Visual time belongs to the visible figure. The day, position, action
+  // and the editable lung cycle must not advance when its clock is off.
+  function idlePace() {
+    let last = null,
+      cost = 0;
+    function step(ms, ready) {
+      const gap = last === null ? 0 : ms - last;
+      last = ready ? ms : null;
+      return ready && gap > 0 && gap <= 1000 ? gap / 1000 : 0;
+    }
+    // Reserve most of each interval for input and other work. Software
+    // rendering is opt-in and uses the moving mesh at a lower cadence.
+    function delay(ms, software, portrait) {
+      cost += (clamp(ms, 0, 180) - cost) * 0.35;
+      const period = Math.max(software ? 140 : portrait ? 40 : 54, 2.8 * cost);
+      return Math.max(10, period - ms - 7);
+    }
+    function permitted(mode, reduced, software, saving) {
+      return !reduced && (mode === 'on' || (mode === 'auto' && !software && !saving));
+    }
+    return { step, delay, permitted };
+  }
   function blink(elapsed) {
     const u = elapsed % 17.35;
     for (const at of intervals) {
@@ -358,5 +380,5 @@
     );
     return { active, reset, sample, stop, command };
   }
-  S.HomeBreath = Object.freeze({ track, blink, look, read, controls, measures, create });
+  S.HomeBreath = Object.freeze({ idlePace, track, blink, look, read, controls, measures, create });
 })(globalThis);

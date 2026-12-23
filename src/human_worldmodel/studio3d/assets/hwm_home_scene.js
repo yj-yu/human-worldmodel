@@ -84,7 +84,53 @@
       walkOrbit = null,
       current = '',
       zoom = 1;
-    const reduced = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const preference = root.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduced = preference.matches;
+    const pace = S.HomeBreath.idlePace();
+    let idleMode = 'auto',
+      poseTimer = 0;
+    function endPose() {
+      clearTimeout(poseTimer);
+      pace.step(0, false);
+      if (scope.dataset.idleMotion === 'true') scope.dataset.idleMotion = 'false';
+    }
+    function setIdle(value) {
+      if (!['off', 'auto', 'on'].includes(value)) return;
+      idleMode = value;
+      endPose();
+      redraw();
+    }
+    // Only a stationary third-person or face camera can use the optional
+    // visual clock. Replays, measurements and the P clock own their frames.
+    function canPose() {
+      return (
+        renderer &&
+        !signal.aborted &&
+        !document.hidden &&
+        document.hasFocus() &&
+        pace.permitted(idleMode, reduced, renderer.software, root.navigator?.connection?.saveData) &&
+        !ticking &&
+        !preview &&
+        !walkHold &&
+        !onMove() &&
+        !player.walking &&
+        !drag &&
+        !touch.size &&
+        !balance.active &&
+        !section.active &&
+        !shirt.active &&
+        (portrait || (!plan && player.follow)) &&
+        !blocked() &&
+        !callbacks.busy() &&
+        $('organs').hidden &&
+        document.activeElement !== $('input')
+      );
+    }
+    on(preference, 'change', () => {
+      reduced = preference.matches;
+      endPose();
+      redraw();
+    });
     const labels = Object.fromEntries(
       Object.entries(M.stations).map(([id, s]) => {
         const b = document.createElement('button');
@@ -313,6 +359,7 @@
     function fallback() {
       hideSection();
       weatherStop();
+      endPose();
       clearHint();
       if (flat || signal.aborted) return;
       const c = canvas.cloneNode();
@@ -607,11 +654,14 @@
     }
     function draw(moving = false, dt = Infinity) {
       if (signal.aborted || document.hidden) return;
+      const start = performance.now();
+      clearTimeout(poseTimer);
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
-      if (!w || !h) return;
+      if (!w || !h) return endPose();
       const journey = callbacks.journey?.();
       if (journey) {
+        endPose();
         const s = journey.frame(w, h);
         s.fabric = shirt.fabric;
         const animate = journey.moving || moving;
@@ -723,10 +773,14 @@
           preview.seconds,
           preview.timeline,
         );
+      const posing = !!(!scene.cabinet && !scene.tray?.length && !scene.reach && !scene.pivot && canPose());
+      const delta = pace.step(start, posing);
+      if (delta) motionTime(delta);
+      if (scope.dataset.idleMotion !== String(posing)) scope.dataset.idleMotion = String(posing);
       const time = preview ? preview.track(preview.fraction, scene.at) : walkingTime;
       const body = S.HomeBreath.read(scene.data, scene.at, time);
       const idle = ticking && !preview && !walkHold && !player.walking;
-      if (!preview && !player.walking && (!idle || reduced)) {
+      if (!preview && !player.walking && !posing && (!idle || reduced)) {
         body.lid = 0;
         body.look = [0, 0];
       }
@@ -824,6 +878,7 @@
       else {
         const movingView =
           moving ||
+          (posing && renderer.software) ||
           (anchored() && scene.resting) ||
           !!scene.lightDrag ||
           (scene.cabinet && scene.cabinet < 1);
@@ -883,6 +938,13 @@
       if (moving || onMove() || preview || view.settling) clearHint();
       updateLabels(w, h);
       if (rail?.start == null && scope.dataset.stage === 'opening') callbacks.windowReady();
+      if (posing && !frame) {
+        const delay = pace.delay(performance.now() - start, renderer.software, !!portrait);
+        poseTimer = setTimeout(() => {
+          if (canPose()) redraw();
+          else endPose();
+        }, delay);
+      }
     }
     function redraw() {
       if (signal.aborted || frame || document.hidden) return;
@@ -1290,12 +1352,17 @@
     on(root, 'keyup', (e) => {
       if (keys.delete(e.code)) settle();
     });
+    on(root, 'focus', redraw);
+    on($('input'), 'focus', endPose);
+    on($('input'), 'blur', redraw);
     on(root, 'blur', () => {
+      endPose();
       neutral();
       settle();
     });
     on(document, 'visibilitychange', () => {
       weatherStop();
+      endPose();
       neutral();
       last = 0;
       if (!document.hidden) redraw();
@@ -1474,6 +1541,7 @@
       'abort',
       () => {
         weatherStop();
+        endPose();
         observer.disconnect();
         cancelAnimationFrame(frame);
         clearTimeout(still);
@@ -1513,6 +1581,10 @@
       },
       get flat() {
         return !!flat;
+      },
+      setIdle,
+      get idleMode() {
+        return flat ? null : idleMode;
       },
       diagnostics: () => renderer?.info(),
     };
