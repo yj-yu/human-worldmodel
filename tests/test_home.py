@@ -18,7 +18,7 @@ def run(script):
             "-e",
             """
     const assert=require("node:assert/strict");
-    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_outdoor","home_day","home_air","home_particles","home_air_goal","home_hob","home_jaw",
+    for(const module of ["food_data","foods","dynamics","session","home_map","home_sun","home_outdoor","home_day","home_air","home_particles","home_air_goal","home_hob","home_jaw","home_typing",
                          "walkway_motion","home_footsteps","home_gait","home_sneaker",
                          "pedal_data","pedal_model","home_pedal",
                          "chair_motion","home_chair","home_chair_lens","home_visibility"])
@@ -549,6 +549,7 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
         "home_section.cjs",
         "home_face.cjs",
         "home_chew.cjs",
+        "home_typing.cjs",
     ],
 )
 def test_home_geometry_and_playback_clock(script):
@@ -2333,6 +2334,28 @@ HOME_COMMANDS = """
    const record={day:H.walk(H.initial({person}),13.5),lights:'auto',sky:'clear',player:P.initial()};
    const read=(text,base=record)=>C.read(text,base,Q.parse);
 """
+
+
+def test_type_at_a_desk_preserves_duration_and_following_actions():
+    run(
+        HOME_COMMANDS
+        + """
+        (async()=>{
+          for(const prompt of ["책상에서 10분 타이핑해", "키보드로 10분 동안 타이핑해 줘",
+               "type for 10 minutes at the desk","work at the computer for 10 minutes"]){
+            const {jobs}=await read(prompt);
+            assert.deepEqual(jobs.map(j=>[j.id,j.input.kind,j.input.duration]),[['desk','rest',10]],prompt);
+          }
+          for(const prompt of ["10분 타이핑하고 물 250mL 마시기", "type 10 min then drink 250mL water"]){
+            const {jobs}=await read(prompt);
+            assert.deepEqual(jobs.map(j=>j.id),['desk','sink'],prompt);
+            assert.equal(jobs[0].input.duration,10);
+            assert.equal(jobs[1].input.amount,250);
+          }
+          for(const prompt of ["0분 타이핑", "type for 0 minutes"])await assert.rejects(()=>read(prompt),undefined,prompt);
+        })().catch(e=>{console.error(e);process.exit(1)});
+        """
+    )
 
 
 def test_particle_language_accepts_only_explicit_units_and_packaged_traces():

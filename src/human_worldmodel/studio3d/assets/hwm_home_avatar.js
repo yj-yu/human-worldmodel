@@ -87,9 +87,10 @@
   // Smooth the grasp in millimetres. A single skin patch continues across
   // all the finger joints. Transport the nail-facing frame back from the
   // last phalanx so an almost vertical knuckle cannot flip the surface.
-  function digit(m, path, dorsal, thumb = false, contact = null) {
+  function digit(m, path, dorsal, thumb = false, contact = null, compact = false) {
     const { Mat, cross, unit, sub, add, scale } = S.HomeMesh;
-    const last = (path.length - 1) * 5;
+    const steps = compact ? 2 : 5;
+    const last = (path.length - 1) * steps;
     const rows = Array.from({ length: last + 1 }, (_, j) => {
       const t = j / last,
         [x, y, z, r] = sample(path, t);
@@ -127,13 +128,22 @@
         back = Math.sin(angle);
       // A shallow dorsal crease between each pair of phalanges.
       const t = i - rootRings;
-      const crease = t > 0 && t < last && t % 5 === 0 ? Math.max(0, back) * Math.min(0.49, r * 0.05) : 0;
+      const crease = t > 0 && t < last && t % steps === 0 ? Math.max(0, back) * Math.min(0.49, r * 0.05) : 0;
       const width = (r + bias) * side,
         height = (r * (back > 0 ? 0.91 : 1) - crease + bias) * back;
       const q = add(p, add(scale(a, width), scale(b, height)));
       return contact ? contact(q) : q;
     }
-    surface(m, thumb ? 20 : 16, rows.length - 1, skin, Mat.skin, (u, v, i, j) => shell(j, tau * u), 1, true);
+    surface(
+      m,
+      compact ? 12 : thumb ? 20 : 16,
+      rows.length - 1,
+      skin,
+      Mat.skin,
+      (u, v, i, j) => shell(j, tau * u),
+      1,
+      true,
+    );
     // A curved nail bed and pale distal rim follow the very same sections
     // as the skin. Sink the side walls slightly into the lateral folds.
     const nail = (u, v) => {
@@ -146,8 +156,8 @@
       const bias = 0.27 + 0.22 * (1 - w * w) - 0.53 * Math.pow(w, 8) - 0.45 * Math.pow(1 - v, 10);
       return add(scale(shell(j - 1, angle, bias), 1 - t), scale(shell(j, angle, bias), t));
     };
-    surface(m, 10, 9, 0xd99a80, Mat.nail, (u, v) => nail(u, v * 0.916));
-    surface(m, 10, 2, 0xeac4a9, Mat.nail, (u, v) => nail(u, 0.916 + v * 0.084));
+    surface(m, compact ? 4 : 10, compact ? 3 : 9, 0xd99a80, Mat.nail, (u, v) => nail(u, v * 0.916));
+    surface(m, compact ? 4 : 10, compact ? 1 : 2, 0xeac4a9, Mat.nail, (u, v) => nail(u, 0.916 + v * 0.084));
   }
   function palm(m, path, axis) {
     sweep(m, path, axis, skin, S.HomeMesh.Mat.skin, 20, 20);

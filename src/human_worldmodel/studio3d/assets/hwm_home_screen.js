@@ -126,5 +126,68 @@
     g.stroke();
     rect(cx - 3.5, cy - 43, 7, 41, active);
   }
-  S.HomeScreen = Object.freeze({ draw, wall });
+  // Upper left is the bike. The desk has its own upper-right screen so
+  // typing never leaks onto the handlebars. Draw only synthetic content.
+  function desktop(canvas, scene, state) {
+    const g = canvas.getContext('2d');
+    g.save();
+    g.translate(512, 0);
+    if (!state) {
+      g.drawImage(canvas, 0, 0, 512, 288, 0, 0, 512, 288);
+      g.restore();
+      return;
+    }
+    g.fillStyle = '#102330';
+    g.fillRect(0, 0, 512, 288);
+    const text = (label, x, y, n, c, mono = false) => {
+      g.font = '600 ' + n + 'px ' + (mono ? 'monospace' : 'sans-serif');
+      g.fillStyle = c;
+      g.fillText(label, x, y);
+    };
+    g.fillStyle = '#1a3847';
+    g.fillRect(0, 0, 512, 58);
+    text('DAILY   /   NOTES', 23, 37, 19, '#bde4e2');
+    text(S.WorldView.clock(scene.minute), 414, 38, 22, '#fbfaf0');
+    text('DESK', 23, 91, 14, '#72cbb9');
+    const lines = state.typed.match(/.{1,24}/gu) || [''];
+    const y = 128;
+    const size = 28;
+    for (const [i, s] of lines.slice(-3).entries()) text(s, 23, y + 34 * i, size, '#fefff9', true);
+    g.fillStyle = '#87efc8';
+    g.fillRect(23 + g.measureText(lines.at(-1)).width, y - 23 + 34 * (Math.min(3, lines.length) - 1), 3, 27);
+    g.fillStyle = '#36505d';
+    g.fillRect(24, 225, 464, 3);
+    g.fillStyle = '#88eed3';
+    g.fillRect(24, 225, (464 * state.count) / state.clip.text.length, 3);
+    text('HEART   ' + Math.round(scene.data.hr[scene.at]) + ' bpm', 77, 263, 18, '#ffa89f');
+    text('GLUCOSE   ' + Math.round(scene.data.glucose[scene.at]) + ' mg/dL', 270, 263, 18, '#f5d69d');
+    g.restore();
+  }
+  function legends(canvas) {
+    const g = canvas.getContext('2d');
+    g.save();
+    g.fillStyle = '#233739';
+    g.fillRect(0, 288, 1024, 224);
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    for (const key of S.HomeTyping.keys) {
+      const x = 512 + (key.x - S.HomeTyping.center) * 3.4,
+        y = 400 + (key.z + 350.1) * 2.12;
+      const mint = key.ch === ' ',
+        light = key.ch && !mint;
+      g.fillStyle = mint ? '#418680' : light ? '#f2eadc' : '#54676e';
+      const w = (key.width + 1.0) * 3.4;
+      g.fillRect(x - w / 2, y - 19.7, w, 39.4);
+      g.fillStyle = light ? '#263b3f' : '#f6f3e9';
+      const size = key.label.length > 1 ? 12 : 16;
+      g.font = '600 ' + size + 'px sans-serif';
+      g.save();
+      g.translate(x, y);
+      g.scale(1.38, 1);
+      g.fillText(key.label, 0, 0.6);
+      g.restore();
+    }
+    g.restore();
+  }
+  S.HomeScreen = Object.freeze({ draw, wall, desktop, legends });
 })(globalThis);

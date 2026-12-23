@@ -117,7 +117,7 @@
               : [-0.265, 1.361, -0.034, 0.204, 0.258, 1.302],
           basin: [0.417, 1.114, 0, -0.178, 0.493, 0.581],
           table: [0, 1.222, -0.162, 2.14, 0.084, 0.876],
-          desk: [0.21, 1.071, 0, 2.986, 0.147, 1.12],
+          desk: [0.322, 0.852, 0.014, Math.PI / 2, 1.275, 0.333],
           bike: [0, 1.397, -0.412, 4.456, 0.108, 1.529],
           bed: kind === 'asleep' ? [0, 0.988, -0.529, 1.198, 0.608, 0.912] : [0, 1.283, 0.159, 0.985, 0.18, 1.24],
           sofa: [0.81 - x, center, 0, 0.26, 0.15, 3.12],
@@ -180,8 +180,10 @@
         }
       }
       const { eye, distance } = choice;
-      if (distance < 0.327) return null;
+      if (distance < (id === 'desk' ? 0.104 : 0.327)) return null;
       let fov = clip(0.792 * (1.45 / aspect) ** 0.32, 0.733, 1.423);
+      if (id === 'desk')
+        fov = clip(2 * Math.atan(0.173 / ((distance * s.orbit.zoom + 0.054) * aspect)), 0.484, 1.78);
       if (walk || shoes || couch) {
         // Leave room for the controls under the contact points.
         const span = couch
@@ -251,7 +253,7 @@
             1.517 - 0.552 * blend,
             0.204,
           ],
-          desk: [1.13, 1.09, 0.31],
+          desk: [0.725, 1.218, 0.419],
           hob: [3.95, 1.194, 0.462],
           sink: s.action.kind === 'dishes' ? [-0.36, 1.218, 0.42] : [-0.26, 1.331, 0.384],
           basin: [1.245, 1.331, 0.384],
@@ -280,17 +282,18 @@
         const facing = clip((Math.cos(s.heading) - 0.07) / 0.86, 0, 1);
         yaw -= 1.045 * close * close * (3 - 2 * close) * facing * facing * (3 - 2 * facing);
       }
+      const desk = s.action?.id === 'desk';
       const level = seated?.[1] ?? 1.517;
       const baseSlope = clip(0.371 - 0.67 * (s.pitch + 0.192), -0.158, 0.742);
       const slope = couch ? baseSlope + blend * (seated[2] - baseSlope) : (seated?.[2] ?? baseSlope);
       const c = Math.cos(yaw),
         t = Math.sin(yaw);
       const zoom = s.zoom ?? 1;
-      const length = (couch ? 2.24 + 0.363 * blend : seated ? 2.01 : 2.24) / zoom;
+      const length = (couch ? 2.24 + 0.363 * blend : desk ? 1.084 : seated ? 2.01 : 2.24) / zoom;
       const offset =
         (couch?.center ? 0.646 - 0.574 * blend : seated ? 0.152 : 0.646 * (1 - trail)) *
         clip(aspect / 1.02, 0.532, 1);
-      const pivot = [v[0], level, v[1]];
+      const pivot = desk ? [4.46, level, -0.318] : [v[0], level, v[1]];
       const direction = [
         offset * c - length * t,
         clip(Math.tan(slope) * length - 0.298, 0.87 - level, 2.495 - level),

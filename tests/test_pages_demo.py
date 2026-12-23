@@ -12363,6 +12363,46 @@ def test_home_dishwashing_replays_and_commits_only_the_time_kept(staged_page):
     assert not errors and not requests
 
 
+def test_home_typing_and_undo_on_a_manual_desk_visit(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 360, "height": 760})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", requests.append)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    page.fill("#hm-input", "책상에서 10분 타이핑해")
+    page.press("#hm-input", "Enter")
+    page.check("#hm-manual")
+    press("run")
+    page.wait_for_selector('#hm-root[data-stage=action][data-paused="true"]')
+    assert "타이핑" in page.inner_text("#hm-motion")
+    assert page.get_attribute("#hm-seek", "max") == "600"
+    page.press("#hm-seek", "End")
+    assert page.get_attribute("#hm-root", "data-shown") == "10"
+    assert page.get_attribute("#hm-root", "data-minute") == "0"
+    press("freeze")
+    page.wait_for_selector('#hm-root[data-minute="10"][data-busy="false"]')
+    press("journal")
+    press("replay-0")
+    page.press("#hm-seek", "Home")
+    assert page.get_attribute("#hm-root", "data-shown") == "0"
+    assert page.get_attribute("#hm-root", "data-minute") == "10"
+    press("stop")
+    press("undo")
+    page.wait_for_selector('#hm-root[data-minute="0"][data-actions="0"]')
+    assert not errors and not requests
+
+
 def test_autoplay_home_can_adjust_the_purifier_and_replay_identical_actions(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

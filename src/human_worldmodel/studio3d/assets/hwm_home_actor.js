@@ -21,7 +21,7 @@
       basin: { p: [4.292, 2.952], height: 1.521, yaw: pi / 2, pitch: -0.762 },
       table: { p: [-2.51, -0.284], height: 1.251, yaw: 0, pitch: -0.583 },
       bed: { p: [3.51, -1.6], height: 1.386, yaw: pi, pitch: -0.22 },
-      desk: { p: [4.15, -0.32], height: 1.22, yaw: pi / 2, pitch: -0.174 },
+      desk: { p: [4.198, -0.31], height: 1.258, yaw: pi / 2, pitch: -0.66 },
       sofa: { p: [1.079, -1.82], height: 1.172, yaw: -pi / 2, pitch: -0.298 },
       bike: { p: [0.421, 2.925], height: 1.711, yaw: 0, pitch: -0.824 },
     }[id];
@@ -334,6 +334,7 @@
     const { group, part, rod, ball, lathe, arc } = m;
     const kind = action?.kind;
     const t = action?.phase || 0;
+    const typing = action?.typing ? S.HomeTyping.pose(action.typing, t) : null;
     // Soft indirect shadows use twelve tapered capsules in the posed
     // figure. The first six cover the torso, head, thighs and hands.
     if (occlusion) occlusion.fill(0);
@@ -577,7 +578,7 @@
           else if (wash) focus = m.world(along(wash.hands[0].wrist, wash.hands[1].wrist, 0.5));
           else if (pull) focus = m.world(S.HomeReach.position(pull.opening, 0));
           else if (board) focus = m.world(along(board.base, [0, 1.35, -1.4], walking ? 0.76 : 0.25));
-          else if (desk) focus = m.world([0.018, 1.157, -0.71]);
+          else if (desk) focus = m.world(typing ? S.HomeTypingRig.aim(typing) : [0.018, 1.157, -0.524]);
           else if (cycling) focus = m.world([0, 1.339, -1.088]);
           else if (walking) focus = m.world([0, 1.431, -3.2]);
         }
@@ -701,8 +702,10 @@
             wrist[2] = -0.079;
             bendElbow(shoulder, elbow, wrist, side);
           } else if (desk) {
-            const press = 0.004 * Math.sin(2 * pi * t * 7 + side);
-            wrist.splice(0, 3, 0.096 * side, 0.831 + press, -0.217);
+            const target = typing
+              ? S.HomeTypingRig.unit(typing.hands[slot].wrist)
+              : [0.096 * side, 0.831, -0.217];
+            wrist.splice(0, 3, ...target);
             bendElbow(shoulder, elbow, wrist, side);
           } else if (sits) {
             // Rest the free wrist behind the thick table edge.
@@ -734,6 +737,10 @@
               0.035,
               0.052,
             );
+          } else if (typing) {
+            const fingers = typing.hands[slot].digits;
+            const centre = along(fingers[1].points[1], fingers[4].points[1], 0.5);
+            capsule(4 + slot, wrist, S.HomeTypingRig.unit(centre), 0.032, 0.026);
           } else if (board) {
             capsule(4 + slot, wrist, board.finger(side), 0.034, 0.022);
           } else if (cycling) {
@@ -750,9 +757,10 @@
           S.HomeAvatar.sleeve(m, shoulder, elbow, wrist, coarse);
           const sleeve = along(elbow, wrist, 0.81);
           // Offset the skin cap into the palm to avoid a coplanar cuff seam.
-          rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
+          if (!typing) rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
           limb(armStart, side);
-          if (grip) S.HomeAvatar.pull(m, side, grip);
+          if (typing) S.HomeTypingSkin.draw(m, typing.hands[slot], coarse, elbow);
+          else if (grip) S.HomeAvatar.pull(m, side, grip);
           else if (side > 0 && dish)
             group(carry.grip[0], hips + carry.grip[1], carry.grip[2], 0, () => grasp(carry));
           else if (transfer)
@@ -880,8 +888,9 @@
         const [x, z] = S.HomeMap.stations.basin[0];
         group(x, 0, z, -pi / 2, () => S.HomeWash.draw(m, wash, plan, capsule, bendElbow, coarse, limb));
       }
-      if (plan || pull) figure();
-      else if (board) group(p[0], 0, p[1], -yaw, () => S.HomeTray.carry(m, tray, board, true, null, trayPlate));
+      if (plan || pull || typing) figure();
+      else if (board)
+        group(p[0], 0, p[1], -yaw, () => S.HomeTray.carry(m, tray, board, true, null, trayPlate));
       else if (dish) hold();
       else if (kind === 'ergometer' && (action.hold || (t > 0.15 && t < 0.85))) figure();
     });

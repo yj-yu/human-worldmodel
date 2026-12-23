@@ -47,10 +47,12 @@ def test_home_renderer_matches_forward_and_restores_still():
     assert {"brightEye", "dimEye", "stillBrightEye", "stillDimEye"} <= results.keys()
     assert {"blocks", "lateBlocks", "stillBlocks", "stillLateBlocks"} <= results.keys()
     assert {"panelOn", "panelLater", "outletOn", "filter"} <= results.keys()
-    assert len(results) >= 44
+    assert {"typing", "stillTyping", "typist"} <= results.keys()
+    assert len(results) >= 47
     for name in (
         "still",
         "stillFilter",
+        "stillTyping",
         "stillBlocks",
         "stillLateBlocks",
         "stillMeal",

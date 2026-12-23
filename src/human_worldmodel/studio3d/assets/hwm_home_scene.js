@@ -773,6 +773,7 @@
               preview.cfg.kind === 'wash' ||
               preview.cfg.id === 'sink' ||
               preview.cfg.id === 'hob' ||
+              preview.cfg.typing ||
               preview.cfg.plate?.bites ||
               preview.cfg.plate?.portions
                 ? 1
@@ -782,6 +783,10 @@
             const angle = pose.yaw - scene.yaw;
             scene.yaw += s * Math.atan2(Math.sin(angle), Math.cos(angle));
             scene.pitch += s * (pose.pitch - scene.pitch);
+            if (scene.action.typing) {
+              scene.zoom = zoom * (w / h > 1 ? 0.82 : 0.93);
+              if (h <= 620) scene.pitch = -0.76;
+            }
             if (scene.action.id === 'sink' && scene.action.kind === 'water')
               scene.pitch += 0.305 * S.HomeKitchen.describe(scene.action).reach;
             if (scene.action.kind === 'cook') {

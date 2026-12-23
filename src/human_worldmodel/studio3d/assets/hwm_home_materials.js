@@ -106,9 +106,17 @@ vec3 displayAt(vec3 P){
   }
   vec2 st=P.x>4.?vec2(.5+(P.z+.31)/.676,.5-(P.y-1.127)/.382):
                    vec2(.5+(P.x-.421)/.198,.5-(P.y-1.2769)/.1004);
-  return texture(monitor,clamp(st,vec2(.0001),vec2(.9999))).rgb;
+  vec2 origin=vec2(P.x>4.?512.:0.,0.);
+  return texture(monitor,(origin+clamp(st,vec2(.002),vec2(.998))*vec2(512.,288.))/vec2(1024.,512.)).rgb;
 }
 vec3 pictureAt(int m,vec3 P){
+ if(m==11 && P.x>4.4){
+   vec2 pixel=vec2(512.+3400.*(P.z+.3097125),400.+2120.*(4.5601-P.x));
+   vec3 label=texture(monitor,pixel/vec2(1024.,512.)).rgb;
+   vec3 ink=mix(label,vec3(.275,.947,.799),.54*smoothstep(.0008,.003,.798-P.y));
+   // The quick path stores the ink in an 8-bit attachment.
+   return floor(ink*255.+.5)/255.;
+ }
  vec2 p=m==11?vec2(.5-(P.z+1.817)/1.004,.5-(P.y-1.703)/.912):
  (P.z>2.?vec2(.5-(P.x+.048)/1.122,.5-(P.y-2.078)/.636):vec2(.5+(P.x-3.062)/.589,.5-(P.y-1.661)/.815));
  return printArt(p,float(m==18));
@@ -183,7 +191,7 @@ ${cutaway}
  // would span the room behind it around its silhouette and panel edges.
  if(material==0 && layer==0 && P.x< -4.26 && P.y<.434)payload.x=intakePixel(P);
  else if(material==12)payload=displayAt(P);
- else if(material==11 || material==18)payload=pictureAt(material,P);
+ else if((material==11 || material==18)&&layer!=4)payload=pictureAt(material,P);
  else if(material==4 || material==5){
    vec3 a=abs(normalize(N));
    vec2 uv=a.y>.64?P.xz:(a.x>a.z?P.zy:P.xy);
@@ -194,6 +202,8 @@ ${cutaway}
  // Evaluate knit seams while neighbours still belong to the same
  // primitive. The deferred pass sees different surfaces at its edges.
  vec3 tint=material==28?jersey(chart,C):C;
+ // Moving keycaps need the probe irradiance in lightV as well as ink.
+ if(material==11&&layer==4)tint=pictureAt(material,P);
  colourType=vec4(tint,float(8*material+layer)/255.);
 }
 `;
@@ -963,7 +973,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  }else l.g=0.;
  if(m==11||m==18){
 #ifdef DEFERRED
-   albedo=roomLight*(.951+tex*.086);
+   albedo=(layer==4?C:roomLight)*(.951+tex*.086);
 #else
    albedo=pictureAt(m,P)*(.951+tex*.086);
 #endif
@@ -1197,11 +1207,70 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
      albedo=mix(albedo,vec3(.246,.108,.081),cavity);
      spec=mix(spec,.009,max(brows,cavity));
      l*=.76+.24*smoothstep(-109.,-76.,a.y);
+   }else if(m==21&&chart.x>43.5){
+     vec2 p=chart-vec2(44.,0.);
+     float s=2.*p.x-1.;
+     float edge=smoothstep(.58,1.,abs(s));
+     float bed=smoothstep(.095,.19,p.y+.13*s*s);
+     float rim=smoothstep(.88,.94,p.y);
+     float fleck=noiseAt(p*vec2(68.,4.));
+     albedo=mix(vec3(.941,.72,.632),vec3(.879,.582,.506),bed);
+     albedo=mix(albedo,vec3(.985,.843,.731),rim);
+     albedo*=1.02-.067*edge+.039*(fleck-.5);
+     spec=.214;
    }else if(m==20&&chart.x>1.5){
      float region=floor(chart.x*.5);
      vec2 p=chart-vec2(2.*region,0.);
      float edge=smoothstep(0.,.22,p.y)*(1.-smoothstep(.77,1.,p.y));
-     if(region==2.||region==3.){
+     if(region==20.||region==21.){
+       // UVs follow the web and the phalanges. Keep freckles and the
+       // transverse folds attached even as the joints open and close.
+       bool finger=region==21.;
+       vec2 uv=p*vec2(finger?53.:214.,finger?112.:131.);
+       vec2 width=fwidth(uv);
+       float fine=1.-smoothstep(.55,1.87,length(width));
+       float detail=noiseAt(uv*2.89)-.5;
+       float mid=noiseAt(uv*.46)-.5;
+       float warm=noiseAt(uv*.1)-.5;
+       vec3 bare=albedo;
+       albedo=albedo*vec3(1.048,1.029,1.026)*(.99+mid*.052+detail*.093*fine);
+       albedo+=warm*vec3(.044,.023,.017);
+       float facing=max(0.,dot(normalize(vec3(-.35,.95,.27)),n));
+       albedo*=.887+.138*facing;
+       if(finger){
+          float back=sin(6.283185*p.x);
+          float ridge=smoothstep(.12,.89,back);
+          float transverse=cos(6.283185*p.x);
+          float knot=min(abs(p.y-.36),abs(p.y-.56));
+          float roll=exp(-pow(16.*knot,2.));
+          float offset=transverse*transverse*.013+mid*.006+.003*sin(12.*transverse);
+          float line=p.y+offset-.006;
+          float g=abs(mod(line-.26,.20)-.1);
+          float fold=exp(-pow(187.*g,2.))+.57*exp(-pow(259.*abs(g-.016),2.));
+          float shade=(.82+mid*.4)*roll*(.36+.64*ridge);
+          float between=(1.-smoothstep(.04,.35,p.y))*(1.-ridge);
+          float root=exp(-pow(abs(p.y-.123)*10.,2.))*ridge;
+          float tip=smoothstep(.5,.91,p.y);
+          albedo*=1.-.22*between-.054*(1.-ridge)-.126*fold*shade*fine;
+          albedo*=vec3(1.+.057*root,1.-.076*shade-.03*tip,1.-.078*shade-.02*tip);
+          albedo+=vec3(.04,.012,.004)*tip;
+          float tight=exp(-pow(abs(knot-.023)*69.,2.));
+          albedo+=(.028*tight*ridge-.018*fold)*fine*roll;
+          spec=.054+.048*ridge;
+       }else{
+          float back=1.-smoothstep(.186,.275,abs(p.x-.231));
+          float along=sin(6.283185*4.*p.x/.46154);
+          float tendons=.016*along*smoothstep(.42,1.,p.y);
+          float vein=abs(p.x-.187-.028*sin(6.5*p.y)-.002*sin(24.*p.y));
+          float trace=.073*exp(-vein*155.)*smoothstep(.5,.62,p.y)*smoothstep(.0,.28,1.-p.y);
+          albedo+=back*(tendons-vec3(1.,.2,.28)*trace);
+          albedo*=.94+.075*back;
+          spec=.083;
+       }
+       float seam=1.-smoothstep(0.,.18,finger?p.y:1.-p.y);
+       albedo=mix(albedo,bare*vec3(1.03,1.015,1.01),seam);
+       spec=mix(spec,.075,seam);
+     }else if(region==2.||region==3.){
        float t=region==2.?1.-p.y:p.y;
        float ridge=noiseAt(vec2((p.x+.018*t*(2.*p.x-1.))*96.,t*4.));
        float feather=smoothstep(.56,1.,t);

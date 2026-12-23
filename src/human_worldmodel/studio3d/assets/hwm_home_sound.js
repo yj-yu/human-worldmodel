@@ -269,11 +269,9 @@
     function action(cfg, from, to) {
       const { kind, id, foods } = cfg;
       if (!ctx || to <= from) return;
-      if (id === 'desk') {
-        // Match the two lowest wrist positions in each typing cycle.
-        for (const side of [-1, 1]) {
-          const index = (x) => Math.floor(x * 7 + 0.25 + side / tau);
-          if (index(to) > index(from)) play('key', 0.108, side * 0.22);
+      if (id === 'desk' && cfg.typing) {
+        for (const hit of S.HomeTyping.hits(cfg.typing, from, to)) {
+          play('key', hit.key.ch === ' ' ? 0.139 : 0.108, hit.x * 0.0033);
         }
       } else if (['meal', 'water', 'coffee'].includes(kind)) {
         const parts = kind === 'water' ? S.HomeCup.cycles(cfg) : foods?.length || 1;

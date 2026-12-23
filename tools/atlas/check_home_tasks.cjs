@@ -31,6 +31,7 @@ for (const name of [
   'home_dishes',
   'home_wash',
   'home_breath',
+  'home_typing',
   'home_clip',
   'home_journey',
   'home_reach',

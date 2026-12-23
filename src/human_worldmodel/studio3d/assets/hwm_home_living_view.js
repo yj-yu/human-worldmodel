@@ -39,7 +39,7 @@
     if (id === 'window') return B.actionName(e, l);
     if (id === 'sofa' || id === 'bed')
       return (id === 'sofa' ? t('소파에서 쉬기', 'Rest on sofa') : t('잠자기', 'Sleep')) + ' · ' + minutes;
-    if (id === 'desk') return t('책상에 앉기', 'Sit at desk') + ' · ' + minutes;
+    if (id === 'desk') return t('책상에서 타이핑', 'Type at desk') + ' · ' + minutes;
     if (id === 'toilet') return t('화장실 가기', 'Use the toilet');
     if (id === 'basin') return t('손 씻기', 'Wash hands');
     if (e.kind === 'dishes') return t('설거지', 'Wash dishes') + ' · ' + minutes;

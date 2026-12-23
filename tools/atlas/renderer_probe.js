@@ -66,6 +66,13 @@ globalThis.checkMotionRenderer = async () => {
     if (gl.getError() !== gl.NO_ERROR || gl.isContextLost()) throw Error('WebGL frame failed');
     return pixels;
   }
+  const clip = S.HomeTyping.note(day.run.data, day.at);
+  const typing = {
+    ...S.HomeActor.seat('desk', 'rest'),
+    action: { id: 'desk', kind: 'rest', phase: (clip.strokes[0].down + 32) / clip.ms, typing: clip },
+    follow: true,
+    orbit: { azimuth: 0, tilt: 0, zoom: 1 },
+  };
   const eating = {
     ...S.HomeActor.seat('table', 'meal'),
     pitch: -0.88,
@@ -176,10 +183,22 @@ globalThis.checkMotionRenderer = async () => {
     ['tray', { pitch: -0.53, tray: snack, walking: true, phase: 1 }],
     ['fridge', { station: 'fridge', cabinet: 0.8 }],
     ['screen', { station: 'desk', minute: 1200 }],
-    ['sleep', { station: 'bed', follow: true, minute: 1340, action: { id: 'bed', kind: 'asleep', phase: 0.5 } }],
+    ['typing', typing],
+    ['stillTyping', typing],
+    ['typist', { ...typing, orbit: null, follow: false }],
+    [
+      'sleep',
+      { station: 'bed', follow: true, minute: 1340, action: { id: 'bed', kind: 'asleep', phase: 0.5 } },
+    ],
     ['map', { plan: true }],
-    ['snow', { p: [0.52, -2.032], yaw: -1, pitch: -0.22, heading: -1, follow: true, minute: 1257, sky: 'snow' }],
-    ['still', { p: [0.52, -2.032], yaw: -1, pitch: -0.22, heading: -1, follow: true, minute: 1257, sky: 'snow' }],
+    [
+      'snow',
+      { p: [0.52, -2.032], yaw: -1, pitch: -0.22, heading: -1, follow: true, minute: 1257, sky: 'snow' },
+    ],
+    [
+      'still',
+      { p: [0.52, -2.032], yaw: -1, pitch: -0.22, heading: -1, follow: true, minute: 1257, sky: 'snow' },
+    ],
     ['resume', { station: 'table', action: eating.action }],
     ['stillMeal', eating],
     ['movingAgain', { station: 'window', opening: 20, sky: 'rain' }],

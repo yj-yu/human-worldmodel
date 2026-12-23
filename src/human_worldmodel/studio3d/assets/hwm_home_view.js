@@ -375,12 +375,19 @@
         field('amount', t('비울 비율', 'Fraction voided'), 100, 1, 100, '%') +
         `<p>${t('현재 시각에 채취하고 1분이 지납니다.', 'Sample at the current clock time, then advance one minute.')}</p>`;
     } else {
-      label = id === 'sofa' ? t('소파에서 쉬기', 'Rest on sofa') : t('시간 보내기', 'Pass time');
+      label =
+        id === 'sofa'
+          ? t('소파에서 쉬기', 'Rest on sofa')
+          : id === 'desk'
+            ? t('타이핑 시작', 'Start typing')
+            : t('시간 보내기', 'Pass time');
       content =
         minutes(id === 'desk' ? 30 : 15, 240) +
         `<div class="hm-short">${[5, 15, 30, 60].map((n) => btn('min-' + n, n + t('분', ' min'))).join('')}</div>
  <p>${t('깨어 있는 휴식으로 계산합니다. 수면 단계와 자세별 변화는 포함하지 않습니다.', 'Awake rest. No sleep stages or posture-specific effects.')}</p>`;
     }
+    if (id === 'desk')
+      content += `<p>${t('책상에 앉는 순간의 모의 심박수와 혈당을 입력합니다. 몇 초의 손동작으로 작업 시간을 압축해 보여줍니다.', 'The character types the simulated pulse and glucose at the start of the visit. A few seconds of hand motion represent the work period.')}${flat ? '' : t(' 일시 정지한 뒤 확대(Z)로 손을 살펴보세요.', ' Pause and zoom (Z) to see the hands.')}</p>`;
     if (id === 'sofa' && !flat)
       content += action(
         'study',
@@ -394,8 +401,8 @@
         : id === 'fridge' && kind === 'meal'
           ? `<div class="hm-serve-actions"><button type="submit" class="hm-secondary">${t('여기서 먹기', 'Eat here')}</button>
         ${btn('serve', t('식탁에서 먹기', 'Eat at table'), icon('meal', 16) + t('식탁에서 먹기', 'Eat at table'), 'hm-go', 'id="hm-serve" disabled')}</div>`
-        : `<button type="submit" class="hm-go">${icon(kind === 'dishes' ? 'dishes' : iconAt[id] || 'clock', 17)}${label}</button>`;
-    return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'meal' ? t('식사', 'Meal') : k === 'rest' ? t('휴식', 'Rest') : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
+          : `<button type="submit" class="hm-go">${icon(kind === 'dishes' ? 'dishes' : iconAt[id] || 'clock', 17)}${label}</button>`;
+    return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'meal' ? t('식사', 'Meal') : k === 'rest' ? (id === 'desk' ? t('타이핑', 'Type') : t('휴식', 'Rest')) : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
  ${id === 'wait' ? action('watch', t('몸과 집의 상태로 시간 정하기', 'Wait for a body or room signal'), 'pulse', 'hm-secondary hm-watch') : ''}
  ${id === 'wait' ? action('live', t('스스로 생활 · 게임 목표 설정', 'Autoplay · game targets'), 'flag', 'hm-secondary hm-live') : ''}
  ${id === 'wait' || id === 'hob' ? action('tasks', t('시간 안에 여러 목표 끝내기', 'Plan several goals by a deadline'), 'clock', 'hm-secondary hm-live') : ''}
@@ -457,7 +464,7 @@
         if (input?.kind === 'window')
           return `<li><time>${l.at(d.start, at)}</time><div><b>${actionName(input, l)}</b><small>${t('창가까지 걸어가서 조절', 'Walk to the window and slide it')}</small></div></li>`;
         const kind = input?.kind || 'rest';
-        return `<li><time>${l.at(d.start, at)}</time><div><b>${pickup ? place(pickup, t) + ' → ' : ''}${M.stations[id] ? place(id, t) : kind === 'walk' ? t('실내 이동', 'Indoor walk') : t('시간 보내기', 'Wait')} · ${end - at}${t('분', ' min')}</b><small>${input?.resumeAt === undefined ? '' : l.at(d.start, input.resumeAt) + ' · '}${actionName(input, l)}</small>${replay == null ? '' : action('replay-' + replay, t('다시 보기', 'Replay'), 'play', 'hm-repeat')}</div></li>`;
+        return `<li><time>${l.at(d.start, at)}</time><div><b>${pickup ? place(pickup, t) + ' → ' : ''}${M.stations[id] ? place(id, t) : kind === 'walk' ? t('실내 이동', 'Indoor walk') : t('시간 보내기', 'Wait')} · ${end - at}${t('분', ' min')}</b><small>${input?.resumeAt === undefined ? '' : l.at(d.start, input.resumeAt) + ' · '}${id === 'desk' && kind === 'rest' ? t('타이핑 · 몸은 휴식으로 계산', 'Typing · modelled as rest') : actionName(input, l)}</small>${replay == null ? '' : action('replay-' + replay, t('다시 보기', 'Replay'), 'play', 'hm-repeat')}</div></li>`;
       })
       .join('')}</ol>`;
   }

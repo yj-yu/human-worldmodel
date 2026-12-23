@@ -588,7 +588,14 @@
         config.pose = { p: place, yaw, heading: yaw, pitch };
       }
       const location = id === 'wait' ? panelTitle(id) : station(id);
-      const name = kind === 'rest' ? t('휴식', 'Rest') : kind === 'meal' ? t('식사', 'Meal') : l.eventName(kind);
+      const name =
+        kind === 'rest'
+          ? id === 'desk'
+            ? t('타이핑', 'Typing')
+            : t('휴식', 'Rest')
+          : kind === 'meal'
+            ? t('식사', 'Meal')
+            : l.eventName(kind);
       close();
       report('');
       animating = true;

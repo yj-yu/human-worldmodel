@@ -28,6 +28,9 @@
       washing: kind === 'dishes' ? S.HomeDishes.schedule(H.dishQueue(result, at), dt) : null,
     };
 
+    // Write the values that were available upon sitting down. Replaying
+    // a desk visit may seek anywhere without reading the end in advance.
+    if (id === 'desk') config.typing = S.HomeTyping.note(result.run.data, at);
     if (config.plate?.portions) {
       const start = S.HomeHob.bowl(result, row.resumeAt ?? at, at);
       if (start) config.plate.heat = { start, temperature: row.temperature, air: row.air };
@@ -64,7 +67,7 @@
         : seated;
     const end = timeline?.end ?? 1;
 
-    return { seated, timeline, seconds, end };
+    return { seated, timeline, seconds: cfg.typing ? cfg.typing.ms / 1000 : seconds, end };
   }
   function objects(scene, phase) {
     if (scene.action.cooking) {

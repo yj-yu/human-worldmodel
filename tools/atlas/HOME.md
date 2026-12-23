@@ -136,6 +136,14 @@ Each ear has a closed longitudinal seam and a single folded surface for the heli
 
 For an open neutral head, the still and moving portrait meshes have 70,220 and 21,274 triangles. The equivalent wide meshes have 13,146 and 4,018 triangles. These are head counts, excluding the neck, clothing and room. Run `node tests/home_face.cjs` to check the seams and eyelid corners, the distant mesh budget, gaze agreement and isolation of the jaw motion.
 
+## Typing a note
+
+Run `type for 10 minutes at the desk` in manual playback. **Z** frames both hands from above. Drag to see the switch travel from the side. Leave the close-up and use **C** for the monitor. The house can advance by minutes while a single representative phrase takes a few seconds. See [timing and its limitations](../evidence/TYPING.md).
+
+- `HomeClip` snapshots two readings at the visit start. `HomeTyping` turns that note into a deterministic schedule. The hands, caps, optional switch sound, gaze and screen all use its events. Seeking reconstructs the visible prefix without posting a new visit. The working screen and bike display share a texture with the key labels on a separate strip.
+- Each hand has its own preparation window, wrist path, five articulated digits and a surface joined at each web. `HomeTypingSkin` shapes the pads over the cap plane and joins the wrist to the clothed forearm. The shoulders and elbows use the same seated transform. `HomeTypingRig` instances the keycaps in that frame while the desk mat, mouse, board and cable are stationary.
+- `node tests/home_typing.cjs` checks both mesh densities and their contact with the keys. The WebGL probe compares still and moving passes with a key held under the fingertip. Keep the switch, mesh, and scene clocks in sync when editing this shot.
+
 ## One bite in slow motion
 
 In the [apartment](https://yj-yu.github.io/human-worldmodel/#world/home), enter **Eat a box of Choco Pies and drink 300 mL of water**, pause at the start of each action and move to 0:58 at the table. Select **Bite** between the minus and plus controls. Lift, Bite, Chew, the range input and half-speed playback act on an independent animation clock. Escape restores the original frame. The controls are available in WebGL for a cut pie or a noodle bowl. Drinks only part the lips.

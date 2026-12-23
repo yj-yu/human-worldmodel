@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 414건 · 논문 319건 · 데이터셋 62건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
+전체 416건 · 논문 321건 · 데이터셋 62건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -497,7 +497,9 @@
 | 2021 · 배경 | Frykberg · [How many trials are needed in kinematic analysis of reach-to-grasp?-A study of the drinking task in persons with stroke and non-disabled controls.](https://doi.org/10.1186/s12984-021-00895-3) · J Neuroeng Rehabil · [PMID 34130716](https://pubmed.ncbi.nlm.nih.gov/34130716/) · [PMC8207615](https://pmc.ncbi.nlm.nih.gov/articles/PMC8207615/) · `10.1186/s12984-021-00895-3` | 별도 표본 44명의 우세 팔로 물을 마시는 다섯 단계입니다. 과제의 지시와 관절각 정의가 달라 비교에 주의해야 합니다. |
 | 2021 · 계산 근거 | Averta · [U-Limb: A multi-modal, multi-center database on arm motion control in healthy and post-stroke conditions.](https://doi.org/10.1093/gigascience/giab043) · Gigascience · [PMID 34143875](https://pubmed.ncbi.nlm.nih.gov/34143875/) · [PMC8212873](https://pmc.ncbi.nlm.nih.gov/articles/PMC8212873/) · `10.1093/gigascience/giab043` | 하노버의 광학 동작 측정과 유리잔, 손잡이 잔, 사과 과제에 대한 설명입니다. 3번 그림의 표지와 4번 표의 과제를 사용합니다. |
 | 2020 · 원자료 | Averta · [U-Limb](https://doi.org/10.7910/dvn/fu3qz9) · Harvard Dataverse · `10.7910/dvn/fu3qz9` | 하노버 비장애 성인 20명의 160회 움직임을 사용합니다. 손목과 팔꿈치 궤적을 보며 팔 동작을 학습하고 새 사람에서 평가합니다. |
+| 2018 · 계산 근거 | Dhakal · [Observations on Typing from 136 Million Keystrokes](https://doi.org/10.1145/3173574.3174220) · Proceedings of the 2018 CHI Conference on Human Factors in Computing Systems · `10.1145/3173574.3174220` | 표 3의 키 간격과 누르는 시간의 집단 평균을 참고했다. 손가락 배치와 개별 간격은 그래픽 모형이 만든 값이다. |
 | 2018 · 계산 근거 | Kleckner · [Simple, Transparent, and Flexible Automated Quality Assessment Procedures for Ambulatory Electrodermal Activity Data.](https://doi.org/10.1109/tbme.2017.2758643) · IEEE Trans Biomed Eng · [PMID 28976309](https://pubmed.ncbi.nlm.nih.gov/28976309/) · [PMC5880745](https://pmc.ncbi.nlm.nih.gov/articles/PMC5880745/) · `10.1109/tbme.2017.2758643` | 표 1의 온도와 피부 전도도 진폭 기준만 민감도 분석에 썼습니다. 장비와 구간 길이가 달라 센서 접촉을 판정할 수 없습니다. |
+| 2016 · 배경 | Feit · [How We Type](https://doi.org/10.1145/2858036.2858233) · Proceedings of the 2016 CHI Conference on Human Factors in Computing Systems · `10.1145/2858036.2858233` | 30명의 타자 동작 연구에서 다음 키를 미리 준비하는 동작을 참고했다. 개인별 궤적을 복사하지 않았다. |
 
 ### 자전거와 체력 · Cycling & fitness
 

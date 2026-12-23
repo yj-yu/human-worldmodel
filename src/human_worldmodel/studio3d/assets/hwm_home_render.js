@@ -357,16 +357,36 @@
     const gridScale = size.map((n, i) => 1 / (n * spacing[i]));
     const cell = size.map((n) => 0.5 / n);
     const probes = size[0] * size[1] * size[2];
-    // The clock texture only needs uploading when the body moves in time.
+    // The two screens and the key legends share a single sampler. Key
+    // geometry changes continuously but a texture update is only needed
+    // when the note, the displayed minute or a screen value changes.
     const display = texture(2, false);
     const screen = document.createElement('canvas');
-    screen.width = 512;
-    screen.height = 288;
+    screen.width = 1024;
+    screen.height = 512;
+    S.HomeScreen.legends(screen);
+    const keys = buffer();
+    let capToken, screenToken;
+    function uploadKeys(state) {
+      const token = state?.moving.map((s) => [s.key.index, s.press]).join('|') || '';
+      if (token === capToken) return;
+      const parts = S.HomeTypingRig.keycaps(state);
+      keys.upload(M.arrays(parts), gl.DYNAMIC_DRAW);
+      capToken = token;
+    }
     let screenData = null,
       screenAt = -1;
     function updateMonitor(scene) {
-      if (scene.data === screenData && scene.at === screenAt) return;
-      if (scene.data) S.HomeScreen.draw(screen, scene);
+      const act = scene.action;
+      const state = act?.typing ? S.HomeTyping.state(act.typing, act.phase) : null;
+      uploadKeys(state);
+      const token = state ? [state.typed, state.clip.text.length].join('|') : null;
+      if (scene.data === screenData && scene.at === screenAt && token === screenToken) return;
+      if (scene.data) {
+        S.HomeScreen.draw(screen, scene);
+        S.HomeScreen.desktop(screen, scene, state);
+      }
+      screenToken = token;
       screenData = scene.data;
       screenAt = scene.at;
       gl.activeTexture(gl.TEXTURE2);
@@ -736,6 +756,8 @@
         a?.kind,
         a?.id,
         a?.phase,
+        a?.typing?.text,
+        a?.typing?.pace,
         a?.rpm,
         a?.pedalTurn,
         a?.water,
@@ -905,6 +927,8 @@
         scene.action?.food,
         scene.action?.foods,
         scene.action?.phase,
+        scene.action?.typing?.text,
+        scene.action?.typing?.pace,
         scene.action?.hold,
         scene.action?.served,
         scene.leftover?.key,
@@ -931,6 +955,7 @@
         if (!scene.action?.plate?.portions) cutlery.draw();
         if (position != null) slider.draw();
         if (scene.action?.kind !== 'ergometer') restCranks.draw();
+        keys.draw();
         actor.draw();
       }
       shirtFrame = scene.portrait?.shirt ? { vp: view.vp, draw: foregroundSurfaces } : null;
@@ -1048,6 +1073,7 @@
             if (!V.outside(panelBounds, V.planes(lens.vp, frame))) slider.draw();
           }
           if (!cycling) restCranks.draw();
+          keys.draw();
           if (scene.cabinet) drawCabinet(scene.cabinet);
           else if (plane < 0 || bank) {
             const V = S.HomeVisibility;
