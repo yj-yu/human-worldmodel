@@ -24,7 +24,7 @@ years refer to the cited release, which can be much later than its article.
 
 - [Europe PMC](https://europepmc.org/RestfulWebService) supplied the
   MED records including ten notices. We checked the titles, years,
-  PubMed IDs, PMC IDs and DOI associations. The MED feed included at least 295 abstracts. We retrieved full text for at least 201 records and
+  PubMed IDs, PMC IDs and DOI associations. The MED feed included at least 296 abstracts. We retrieved full text for at least 202 records and
   inspected relevant protocols, sections, tables, figures and supplements
   for the calculations. Availability of a text is not a claim that every
   line was reviewed. Some entries are contextual or were excluded from

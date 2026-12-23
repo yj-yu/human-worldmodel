@@ -39,6 +39,61 @@
     cache = { groups, layers, bounds: layers.map(indexLayer) };
     return cache;
   }
+  // Reconstruct a centre for each horizontal slice of FJ2563 from the
+  // actual triangle intersections. Vertex averages would bias the axis
+  // towards the many short edges at the cardia. The two spare channels
+  // of the private upload store radial offsets in x and z. Leave the
+  // shared pathway and stomach buffers unchanged.
+  let lumen;
+  function esophagus() {
+    if (lumen) return lumen;
+    const { bounds, layers } = anatomy();
+    const id = S.Body.anatomy().ranges.get('FJ2563').id;
+    const { lo, hi } = bounds[1].get(id);
+    const top = hi[1],
+      height = top - lo[1];
+    const mesh = layers[1],
+      { indices } = mesh;
+    const v = mesh.vertices.slice();
+    const count = 64;
+    const extents = Array.from({ length: count + 1 }, () => [Infinity, -Infinity, Infinity, -Infinity]);
+    for (let i = 0; i < indices.length; i += 3) {
+      if (v[indices[i] * 12 + 10] % 4096 !== id) continue;
+      for (let k = 0; k < 3; k++) {
+        const a = indices[i + k] * 12,
+          b = indices[i + ((k + 1) % 3)] * 12;
+        const from = ((top - v[a + 1]) * count) / height,
+          to = ((top - v[b + 1]) * count) / height;
+        if (from === to) continue;
+        for (
+          let j = Math.max(0, Math.ceil(Math.min(from, to) - 1e-8));
+          j <= Math.min(count, Math.max(from, to) + 1e-8);
+          j++
+        ) {
+          const f = (j - from) / (to - from);
+          const x = v[a] + f * (v[b] - v[a]),
+            z = v[a + 2] + f * (v[b + 2] - v[a + 2]);
+          const e = extents[j];
+          e[0] = Math.min(e[0], x);
+          e[1] = Math.max(e[1], x);
+          e[2] = Math.min(e[2], z);
+          e[3] = Math.max(e[3], z);
+        }
+      }
+    }
+    const rings = extents.map(([a, b, c, d]) => [(a + b) * 0.5, (c + d) * 0.5]);
+    for (let i = 0; i < v.length; i += 12) {
+      if (v[i + 10] % 4096 !== id) continue;
+      const u = clamp(((top - v[i + 1]) * count) / height, 0, count);
+      const j = Math.min(count - 1, Math.floor(u)),
+        f = u - j;
+      for (let k = 0; k < 2; k++) {
+        v[i + 6 + 2 * k] = v[i + 2 * k] - ((1 - f) * rings[j][k] + f * rings[j + 1][k]);
+      }
+    }
+    lumen = { ...mesh, vertices: v, rings, id, top, height };
+    return lumen;
+  }
   // Focus by depth and anatomy, with a muted scaffold for context.
   // In the urinary view the renal tree remains and portal branches recede.
   const sets = [
@@ -193,7 +248,9 @@
     }
     const y =
       mode === 3 && s.action?.id === 'table' ? 0.256 : [0.328, 0.398, 0.275, 0.156, 0.101, 0.235][mode];
-    const aim = (s.section.solo && center(mode, s.section.selected)) || [0, y, 0];
+    const aim = s.section.swallow
+      ? [-0.021, 0.365, -0.028]
+      : (s.section.solo && center(mode, s.section.selected)) || [0, y, 0];
     if (s.action?.kind === 'asleep' && !s.action.transfer)
       return { pivot: [x - aim[0], 0.85 - aim[2], z - aim[1]], angle: 0, bed: true };
     const { torso, turn, bend, lean } = S.HomeActor.trunk(s, posed);
@@ -269,6 +326,7 @@
     const low = id === 'table' || id === 'desk';
     const sink = id === 'sink' || id === 'basin';
     const radius = clamp(1.62 / Math.sqrt(zoom), 1.14, 2.08);
+    if (s.section.swallow) return { bearing: -0.409, preferred: 0.312, span: 0.433, width: 0.294, radius };
     const preferred = low ? 0.34 : 0.142;
     if (!rig || !S.HomeLimbs.active(s.section)) {
       if (mode === 4 && id === 'sofa') {
@@ -428,6 +486,7 @@
     point,
     local,
     anatomy,
+    esophagus,
     sets,
     plane,
     catalog,

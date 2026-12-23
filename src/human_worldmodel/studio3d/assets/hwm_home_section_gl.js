@@ -4,6 +4,25 @@
 (function (root) {
   'use strict';
   const S = root.HWMStudio;
+  // Tail and support width in projected FJ2563 coordinates, fraction
+  // across the junction and reference texture (food or liquid).
+  const swallow = `
+ uniform vec4 uBolus;
+ uniform vec2 uThroat;
+ float throat(float y){return (uThroat.x-y)*uThroat.y;}
+ vec2 sleeve(float x){
+   float r=clamp((x-uBolus.x)/uBolus.y,0.,1.);
+   float content=4.*r*(1.-r);
+   float delta=(x-uBolus.x+.028)/.048;
+   float contraction=exp(-delta*delta);
+   return vec2(content,contraction);
+ }
+ float diameter(float x){
+   vec2 b=sleeve(x);
+   float taper=smoothstep(0.,.043,x)*(1.-smoothstep(.945,1.,x));
+   return 1.+dot(b,vec2(mix(.56,.39,uBolus.w),-.395))*taper;
+ }
+ `;
   const vertex = () => `#version 300 es
  precision highp float;
  layout(location=0)in vec3 aPos;
@@ -18,6 +37,7 @@
  out vec3 world, normal, dye, pos, native;
  out float light;
  flat out float kind, id;
+ ${swallow}
  ${S.PathwayMesh.rig.vertex}
  void main(){
    id=mod(aInfo.y,4096.);
@@ -49,6 +69,17 @@
    vec3 p=aPos,n=aNorm;
    ${S.Body.motionGLSL}
    articulate(p,n,base,kind);
+   if(uLayer==1&&uBolus.y>0.&&id==${S.Body.anatomy().ranges.get('FJ2563').id}.){
+     float x=throat(aPos.y);
+     float scale=diameter(x);
+     vec2 radius=aFiber.xz;
+     p.xz+=radius*(scale-1.);
+     // Inverse transpose of the varying radial scale at this slice.
+     float slope=(diameter(x+.002)-diameter(x-.002))*250.*uThroat.y;
+     n.xz/=scale;
+     n.y+=slope*dot(n.xz,radius);
+     n=normalize(n);
+   }
    // Reference axes remain orthonormal through the change of facing.
    vec3 turn=vec3(-1.,1.,-1.);
    pos=turn*(p-vec3(0.,${S.HomeSection.anchor},0.));
@@ -246,6 +277,32 @@
      tint=mix(tint,vec3(.97,.613,.18)+.11*wave,.67*signal);
      emission+=vec3(.165,.059,.004)*signal;
      sheen=.93;
+     if(uLayer==1&&uBolus.y>0.){
+       vec3 marker=mix(vec3(1.,.651,.135),vec3(.129,.798,.979),uBolus.w);
+       float strength,band;
+       if(stomach){
+         // The inlet lies on the posterior wall. A diffusing surface
+         // stain lets the arrival be read from the front and the side.
+         vec3 v=(p-vec3(28.,1198.,33.))*vec3(1.,1.12,.77);
+         float dist=length(v)+mottling*9.+2.1*wave;
+         float extent=84.*sqrt(uBolus.z);
+         float fill=smoothstep(0.,.087,uBolus.z);
+         strength=fill*(1.-smoothstep(extent-15.,extent+9.,dist));
+         band=fill*(1.-smoothstep(0.,6.,abs(dist-extent)));
+       }else{
+         float x=throat(native.y);
+         vec2 b=sleeve(x);
+         float ring=silk(1.48*p.x-.41*p.z+.104*p.y+.84*mottling+wave*1.34);
+         height+=.065*ring;
+         strength=b.x;
+         band=pow(b.x,6.);
+         tint*=1.-b.y*vec3(.137,.46,.34);
+         tint+=.039*ring+.048*streak;
+       }
+       tint=mix(tint,marker*(.97+.21*micro+.172*sheet+.117*streak),.92*strength);
+       emission+=marker*(.16*strength+.182*band)+vec3(.073,.071,.040)*band;
+       sheen+=.34*strength;
+     }
    }
    N=reliefNormal(N,height);
    float nv=clamp(dot(N,V),0.,1.);
@@ -292,6 +349,7 @@
    return mix(mix(mix(hash(a),hash(a+s),f.x),mix(hash(a+s.yxz),hash(a+s+s.yxz),f.x),f.y),
      mix(mix(hash(a+s.zyx),hash(a+s+s.zyx),f.x),mix(hash(a+s.yxz+s.zyx),hash(a+1.),f.x),f.y),f.z);
  }
+ ${swallow}
  ${tissue()}
  void main(){
    if(uLayer<12&&(pos.y>.557||pos.y<-.129))discard;
@@ -641,6 +699,12 @@
       gl.uniform3fv(u.uEye, view.eye);
       gl.uniform4fv(u.uFocus, plane);
       gl.uniform2fv(u.uTransit, transit);
+      const bolus = section.swallow;
+      gl.uniform4fv(u.uBolus, bolus || [0, 0, 0, 0]);
+      if (bolus) {
+        const { top, height } = H.esophagus();
+        gl.uniform2f(u.uThroat, top, 1 / height);
+      }
       const trace = section.trace;
       gl.uniform4fv(u.uTrace, trace ? trace.slice(0, 4) : [-1, -1, 0, -1]);
       if (trace?.length > 4) gl.uniform1fv(u['uLine[0]'], trace.slice(4));
@@ -651,7 +715,7 @@
       S.PathwayMesh.rig.uniforms(gl, u, S.PathwayMesh.pose(volume, H.omitPortal(mode)));
       gl.uniform1i(u.uLinked, +linked);
       if (linked) gl.uniformMatrix4fv(u['uLinks[0]'], false, section.rig.matrices);
-      const [ghost, front] = linked ? [[], L.layers(section)] : H.sets[mode];
+      const [ghost, front] = linked ? [[], L.layers(section)] : bolus ? [[0], [1]] : H.sets[mode];
       let submitted = 0;
       function pass(selected, muted, part = 0) {
         gl.uniform1i(u.uGhost, +muted);
@@ -659,7 +723,7 @@
           const limb = i >= 12;
           const ranges = limb ? (part ? [] : [L.indices(i, mode === 5 ? 0 : section.side)]) : chunks[i][part];
           if (!ranges.length) continue;
-          buffers[i] ??= upload(limb ? L.entries(i).mesh : layers[i]);
+          buffers[i] ??= upload(limb ? L.entries(i).mesh : i === 1 ? H.esophagus() : layers[i]);
           gl.bindVertexArray(buffers[i]);
           gl.uniform1i(u.uLayer, i);
           for (const [first, count] of ranges) {
@@ -717,6 +781,7 @@
             volume,
             ...transit,
             ...(trace || []),
+            ...(bolus || []),
           ].join('/')
         : null;
       if (key) {

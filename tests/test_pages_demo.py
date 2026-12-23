@@ -321,6 +321,118 @@ def test_portrait_link_keeps_the_same_visit_without_webgl(staged_page, route):
     assert not requests and not errors
 
 
+def test_swallow_replays_one_bite_and_a_water_sip_with_the_household_clock_frozen(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.emulate_media(reduced_motion="reduce")
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/swallow", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat] #hm-sw[data-isolate=true]")
+    page.context.set_offline(True)
+    page.on("request", requests.append)
+    root = page.locator("#hm-root")
+    card = page.locator("#hm-sw")
+    canvas = page.locator("#hm-sw-projection")
+
+    def press(key):
+        root.locator(f'[data-hm="{key}"]:visible').first.click()
+
+    def download():
+        with page.expect_download() as export:
+            press("sw-csv")
+        return list(csv.DictReader(io.StringIO(export.value.path().read_text())))
+
+    def uncommitted():
+        assert root.get_attribute("data-actions") == "0"
+        assert root.get_attribute("data-minute") == "0"
+
+    uncommitted()
+    assert card.get_attribute("data-texture") == "jelly"
+    assert float(card.get_attribute("data-amount")) == pytest.approx(13)
+    assert page.is_hidden("#hm-motion")
+    assert canvas.is_visible()
+    assert canvas.evaluate(
+        """c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data
+        .filter((x,i)=>i%4===3&&x>0).length>20000"""
+    )
+    angle = canvas.get_attribute("data-angle")
+    canvas.press("ArrowRight")
+    assert canvas.get_attribute("data-angle") != angle
+    press("sw-view")
+    assert canvas.get_attribute("data-angle") == angle
+    original = download()
+    assert len(original) == 1171
+    assert float(original[-1]["stomach_amount"]) == pytest.approx(11.7)
+    assert float(original[-1]["esophagus_amount"]) == pytest.approx(1.3)
+    press("sw-end")
+    page.select_option("#hm-sw-select", "35")
+    assert "36 / 36" in page.inner_text("#hm-sw-name")
+    page.select_option("#hm-sw-select", "1")
+    assert page.inner_text("#hm-sw-in") == "11.7 g"
+    assert page.inner_text("#hm-sw-left") == "1.3 g"
+    press("sw-clock-2")
+    assert float(card.get_attribute("data-time")) == pytest.approx(11.7)
+    assert float(card.get_attribute("data-entered")) < 0.9
+    press("sw-clock-0")
+    assert page.input_value("#hm-sw-time") == "8"
+    assert len(download()) == 801
+    press("sw-clock-1")
+    press("sw-jump-1")
+    assert 0 < float(card.get_attribute("data-time")) < 11.7
+    assert download() == original
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.locator("#hm-sw-board").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    press("sw-info")
+    assert page.is_visible("#hm-sw-notes")
+    press("sw-info")
+    page.press("#hm-sw-time", "Escape")
+    assert card.is_hidden()
+    assert float(page.get_attribute("#hm-serving", "data-grams")) == pytest.approx(13)
+    uncommitted()
+    press("bite-next")
+    press("sw-open")
+    assert "3 / 36" in page.inner_text("#hm-sw-name")
+    press("sw-close")
+    press("stop")
+    page.wait_for_selector("#hm-root[data-stage=idle]")
+    assert page.url.endswith("#world/home")
+
+    # Use a real user-specified amount. No changes to the retained action
+    # or to the day when opening and unwinding this separate timeline.
+    page.fill("#hm-input", "냉장고 열어 줘")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-use[data-kind=meal]")
+    press("mode-water")
+    page.fill("#hm-amount", "370")
+    page.check("#hm-manual")
+    page.click("#hm-use button[type=submit]")
+    page.wait_for_selector("#hm-root[data-stage=action][data-paused=true]")
+    press("sw-open")
+    assert card.get_attribute("data-texture") == "liquid"
+    assert page.inner_text("#hm-sw-left") == "15 mL"
+    press("sw-end")
+    assert page.inner_text("#hm-sw-in") == "13.5 mL"
+    water = download()
+    assert len(water) == 931 and water[-1]["unit"] == "mL"
+    page.select_option("#hm-sw-select", "24")
+    assert card.get_attribute("data-portion") == "25"
+    assert page.inner_text("#hm-sw-in") == "9 mL"
+    assert page.inner_text("#hm-sw-left") == "1 mL"
+    last_sip = download()
+    assert last_sip[-1]["portion_number"] == "25"
+    assert last_sip[-1]["portion"] == "10"
+    assert last_sip[-1]["cup_number"] == "1"
+    page.select_option("#hm-sw-select", "0")
+    assert download() == water
+    press("sw-close")
+    assert page.input_value("#hm-seek") == "0"
+    uncommitted()
+    press("stop")
+    assert not requests and not errors
+
+
 def test_bite_preview_follows_the_same_plate_without_writing_a_visit(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 390, "height": 844})

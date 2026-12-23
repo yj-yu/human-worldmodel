@@ -152,11 +152,13 @@
  ${S.HomeInside.markup(t)}
  ${S.HomeSectionView.markup(t)}
  ${S.HomeChairLens.markup(t, btn)}
+ ${S.HomeSwallowView.markup(t, btn)}
  <div id="hm-motion" class="hm-glass" hidden>
  ${S.HomeChew.markup(t, btn)}
  ${S.HomeKeys.markup(t, btn)}
  <div class="hm-caption"><small id="hm-live-note" hidden></small><small id="hm-during"></small><span id="hm-going"></span>
  ${S.HomeKeys.entry(t, btn)}
+ ${btn('sw-open', t('삼킴 · 식도에서 위까지', 'Swallow · Esophagus to stomach'), t('삼킴', 'Swallow'), '', 'hidden aria-controls="hm-sw"')}
  ${btn('bp-toggle', t('수면 맥박 비교', 'Compare sleep pulse'), icon('pulse', 14) + '<span>' + t('맥박 비교', 'Pulse') + '</span>', '', 'id="hm-bp-toggle" hidden aria-controls="hm-bp" aria-expanded="false"')}
  ${btn('chair-open', t('앉기와 일어서기 확대', 'Inspect sitting and rising'), icon('pulse', 15) + t('동작 보기', 'Motion'), '', 'hidden aria-controls="hm-chair"')}</div>
  ${btn('freeze', t('일시 정지', 'Pause'), icon('pause', 18), '', 'id="hm-freeze" hidden')}

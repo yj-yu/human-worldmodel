@@ -859,7 +859,7 @@
     }
     // Use a private visit and the same seek/weight mapping as a real
     // meal. Start after the first bite, before cutting into the second.
-    function previewBite() {
+    function previewBite(swallow = false) {
       if (busyNow()) return;
       const start = H.initial({ person: day.person });
       const meal = S.Foods.meal([S.Foods.entry('pie', 12)], 20);
@@ -868,7 +868,8 @@
       transport(example, row);
       $('during').textContent = t('가상 식사 · 기록 유지', 'Meal preview · day unchanged');
       scene.seek(S.HomeServing.atIndex(S.HomeServing.plan(row.action), 1));
-      if (!scene.flat) scene.inspectBite();
+      if (swallow) scene.inspectSwallow();
+      else if (!scene.flat) scene.inspectBite();
     }
     function previewBed() {
       if (busyNow()) return;
@@ -885,7 +886,10 @@
     }
     function stop() {
       if (journey) return endJourney();
-      if ((pulsePanel && root.location.hash === '#world/bed') || root.location.hash === '#world/bite') {
+      if (
+        (pulsePanel && root.location.hash === '#world/bed') ||
+        ['#world/bite', '#world/swallow'].includes(root.location.hash)
+      ) {
         try {
           root.history.replaceState(root.history.state, '', '#world/home');
         } catch {
@@ -2420,6 +2424,7 @@
       );
     else if (options.dinner) reviewOvernight(S.HomeOvernight.dinner(), null, !day.at && !day.events.length);
     else if (options.overnight) reviewOvernight({}, null, !day.at && !day.events.length);
+    else if (options.swallow) previewBite(true);
     else if (options.bite) previewBite();
     else if (options.face && !scene.flat) scene.showFace();
     else if (options.face || options.pupil) scene.showPupil('');

@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 446건 · 논문 343건 · 데이터셋 70건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
+전체 447건 · 논문 344건 · 데이터셋 70건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -264,6 +264,7 @@
 | 2020 · 배경 | Li · [GluNet: A Deep Learning Framework for Accurate Glucose Forecasting.](https://doi.org/10.1109/jbhi.2019.2931842) · IEEE J Biomed Health Inform · [PMID 31369390](https://pubmed.ncbi.nlm.nih.gov/31369390/) · `10.1109/jbhi.2019.2931842` | 초록에서 최근 혈당과 식사 등으로 미래 센서값의 확률분포를 예측한 모의 실험을 다뤘습니다. |
 | 2020 · 결과 비교 | Solomon · [Immediate post-breakfast physical activity improves interstitial postprandial glycemia: a comparison of different activity-meal timings.](https://doi.org/10.1007/s00424-019-02300-4) · Pflugers Arch · [PMID 31396757](https://pubmed.ncbi.nlm.nih.gov/31396757/) · [PMC7035221](https://pmc.ncbi.nlm.nih.gov/articles/PMC7035221/) · `10.1007/s00424-019-02300-4` | 아침 식사와 걷기 시작 시점별 혈당 반응의 비교 자료입니다. |
 | 2020 · 배경 | Leung · [Time of day difference in postprandial glucose and insulin responses: Systematic review and meta-analysis of acute postprandial studies.](https://doi.org/10.1080/07420528.2019.1683856) · Chronobiol Int · [PMID 31782659](https://pubmed.ncbi.nlm.nih.gov/31782659/) · `10.1080/07420528.2019.1683856` | 같은 시험 식사를 낮과 밤에 한 뒤 혈당과 인슐린을 비교한 체계적 문헌고찰이다. |
+| 2020 · 계수 설정 | Sood · [In-house-Prepared Semisolid Bolus for Esophageal Transit Scintigraphy in Normal Volunteers and its Comparison with Liquid Bolus.](https://doi.org/10.4103/ijnm.ijnm_204_19) · Indian J Nucl Med · [PMID 32351267](https://pubmed.ncbi.nlm.nih.gov/32351267/) · [PMC7182328](https://pmc.ncbi.nlm.nih.gov/articles/PMC7182328/) · `10.4103/ijnm.ijnm_204_19` | 건강한 성인 33명이 앉아서 삼킨 물 15 mL와 젤리 약 2 g의 식도 90% 비움 시간입니다. 초록의 중앙값과 사분위수를 삼킴 모의 시계에 사용했습니다. 초코파이나 부위별 분포는 측정하지 않았습니다. |
 | 2020 · 배경 | Howard · [Imprecision nutrition? Different simultaneous continuous glucose monitors provide discordant meal rankings for incremental postprandial glucose in subjects without diabetes.](https://doi.org/10.1093/ajcn/nqaa198) · Am J Clin Nutr · [PMID 32766882](https://pubmed.ncbi.nlm.nih.gov/32766882/) · [PMC7528568](https://pmc.ncbi.nlm.nih.gov/articles/PMC7528568/) · `10.1093/ajcn/nqaa198` | 같은 식사에 동시에 착용한 두 CGM이 준 면적 순위의 차이를 보고했습니다. |
 | 2020 · 배경 | Koepsell · [Glucose transporters in the small intestine in health and disease.](https://doi.org/10.1007/s00424-020-02439-5) · Pflugers Arch · [PMID 32829466](https://pubmed.ncbi.nlm.nih.gov/32829466/) · [PMC7462918](https://pmc.ncbi.nlm.nih.gov/articles/PMC7462918/) · `10.1007/s00424-020-02439-5` | 소장 상피의 포도당 수송체에 관한 종설. 포도당의 이동 경로와 수송체별 속도를 구분한다. |
 | 2020 · 배경 | Saito · [Eating Fast Has a Significant Impact on Glycemic Excursion in Healthy Women: Randomized Controlled Cross-Over Trial.](https://doi.org/10.3390/nu12092767) · Nutrients · [PMID 32927895](https://pubmed.ncbi.nlm.nih.gov/32927895/) · [PMC7551722](https://pmc.ncbi.nlm.nih.gov/articles/PMC7551722/) · `10.3390/nu12092767` | 여성 19명이 같은 메뉴를 10분 또는 20분간 먹었습니다. 10분 조건에서 혈당 변동이 컸지만 음식을 섞었고, 20분 조건은 채소부터 먹었습니다. 속도만 따로 평가하기 어렵습니다. |

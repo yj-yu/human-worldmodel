@@ -107,6 +107,7 @@
     <div id="hm-chew-tools">
      ${b('play', t('느리게 재생', 'Slow motion'), S.WorldView.icon('play', 16))}
      ${b('lift', t('집기', 'Lift'))}${b('bite', t('한입', 'Bite'))}${b('chewing', t('씹기', 'Chew'))}
+     ${btn('sw-bite', t('삼킴 · 식도에서 위까지', 'Swallow · Esophagus to stomach'), t('삼킴', 'Swallow'), '', 'aria-controls="hm-sw"')}
       <output id="hm-chew-elapsed" for="hm-chew-scrub"></output>
     </div>
     <input id="hm-chew-scrub" type="range" min="0" max="1000" step="1" value="0" aria-label="${label}"/>
@@ -261,7 +262,7 @@
     };
     on(document, 'visibilitychange', stop);
     on(root, 'blur', stop);
-    return { active, start, reset, toggle, advance, phase: () => reading?.phase };
+    return { active, start, reset, toggle, advance, stop, phase: () => reading?.phase };
   }
   S.HomeChew = Object.freeze({ focus, csv, markup, create });
 })(globalThis);

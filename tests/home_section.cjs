@@ -32,6 +32,41 @@ const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 equal(Q.point(I, [0.03, 1, 0.06]), [-0.03, 1 - Q.anchor, -0.06]);
 const { layers, groups } = Q.anatomy();
 assert.equal(groups.flat().length, 621);
+// Cut the real atlas geometry at 65 heights. Its private radial
+// coordinates may bend with FJ2563. The same buffer also serves the
+// pathway explorer and every other structure must stay unchanged.
+{
+  const original = layers[1].vertices.slice();
+  const gut = Q.esophagus();
+  assert.equal(Q.esophagus(), gut);
+  assert.equal(gut.id, B.anatomy().ranges.get('FJ2563').id);
+  assert.equal(gut.rings.length, 65);
+  near(gut.height, 0.27411723);
+  near(gut.top, 1.4683125);
+  assert(gut.rings.every((pair) => pair.every(Number.isFinite)));
+  assert(gut.rings[32][1] < -0.016 && gut.rings.at(-1)[1] > 0.023);
+  assert.equal(gut.indices, layers[1].indices);
+  assert.notEqual(gut.vertices, layers[1].vertices);
+  assert.deepEqual(original, layers[1].vertices);
+  let count = 0;
+  const v = gut.vertices;
+  for (let i = 0; i < v.length; i += 12) {
+    const esophagus = v[i + 10] % 4096 === gut.id;
+    for (let j = 0; j < 12; j++)
+      if (!esophagus || (j !== 6 && j !== 8)) assert.equal(v[i + j], original[i + j]);
+    if (!esophagus) continue;
+    const u = ((gut.top - v[i + 1]) * 64) / gut.height;
+    const k = Math.min(63, Math.floor(u)),
+      f = u - k;
+    for (let j = 0; j < 2; j++) {
+      const axis = (1 - f) * gut.rings[k][j] + f * gut.rings[k + 1][j];
+      near(v[i + 2 * j] - v[i + 6 + 2 * j], axis, 1e-8);
+    }
+    assert(Math.hypot(v[i + 6], v[i + 8]) < 0.017);
+    count++;
+  }
+  assert(count > 1000);
+}
 assert.equal(new Set(groups.flat()).size, 621);
 assert.equal(
   layers.reduce((s, l) => s + l.indices.length / 3, 0),

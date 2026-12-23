@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 EXTRA = """
 atlas_data atlas_details skin_model world_data atlas_renderer body
 meal_model pathway urinary_data urinary gastric pathway_mesh lv_data lv
-breath_data lung_model home_breath home_dishes home_section gait_rig home_limbs home_section_gl
+breath_data lung_model home_breath home_dishes home_section gait_rig home_limbs home_section_gl home_swallow
 """
 
 COMPARE = """
@@ -34,7 +34,7 @@ COMPARE = """
     changed = 0,
     serial = 0;
   const moving = [];
-  function draw(mode, peel, phase, reference, trace = null, moving = true) {
+  function draw(mode, peel, phase, reference, trace = null, moving = true, swallow = null) {
     const motion = S.HomeBreath.read(data, 0, { elapsed: 0, turns: 0 }, phase);
     const section = {
       mode,
@@ -49,6 +49,7 @@ COMPARE = """
       contrast: 1,
       transit: [0, 0],
       trace,
+      swallow,
       ...H.sample(data, 0, motion, (phase * data.hr[0]) / data.breaths[0]),
     };
     // A tap uses the full ID and colour passes. Pick the outermost
@@ -111,7 +112,31 @@ COMPARE = """
       last = a;
     }
   }
-  return { pairs, frames, restored, changed, moving, changes };
+  // Reversing through either texture should keep the organ and its
+  // moving bolus exactly in step, even with the static cache enabled.
+  const transitChanges = [];
+  const states = [
+    ['jelly', 1.8], ['jelly', 4.3], ['liquid', 4.3],
+    ['jelly', 9.9], ['jelly', 11.7], ['jelly', 1.8],
+  ];
+  for (const moving of [true, false]) {
+    let last, first;
+    for (const [type, seconds] of states) {
+      const { signal } = S.HomeSwallow.sample(type, seconds);
+      const b = draw(3, 0, 0, false, null, moving, signal),
+        a = draw(3, 0, 0, true, null, moving, signal);
+      const at = a.findIndex((p, i) => p !== b[i]);
+      if (at !== -1) throw Error(JSON.stringify({ type, seconds, moving, at, full: a[at], reuse: b[at] }));
+      if (last) {
+        const n = a.reduce((n, v, i) => n + Number(v !== last[i]), 0);
+        if (n < 8) throw Error('Invisible swallow ' + JSON.stringify({ type, seconds, moving, n }));
+        transitChanges.push(n);
+      } else first = a;
+      last = a;
+    }
+    if (first.some((v, i) => v !== last[i])) throw Error('Swallow did not rewind');
+  }
+  return { pairs, frames, restored, changed, moving, changes, transitChanges };
 }
 """
 

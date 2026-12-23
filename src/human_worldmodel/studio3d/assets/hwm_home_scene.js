@@ -238,6 +238,7 @@
     const shirt = S.HomeShirt.create(scope, t, signal, callbacks.save, redraw, shirtAction);
     let failed = false;
     let portrait = null,
+      swallow = null,
       chew = null,
       keyStudy = null;
     const balance = S.HomeBalance.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
@@ -400,6 +401,7 @@
         balance.hide();
         renderer?.rig.reset();
       }
+      swallow?.reset();
       chew?.reset();
       keyStudy?.reset();
       shirt.hide();
@@ -519,6 +521,35 @@
         renderer?.rig.reset();
       },
     });
+    let beforeSwallow;
+    swallow = S.HomeSwallowView.create({
+      scope,
+      t,
+      signal,
+      redraw,
+      interactive,
+      save: callbacks.save,
+      select: (i) => preview && S.HomeSwallow.portion(preview.cfg, preview.fraction, i),
+      begin() {
+        if (!preview?.paused || blocked() || !$('organs').hidden) return null;
+        const item = S.HomeSwallow.portion(preview.cfg, preview.fraction);
+        if (!item) return null;
+        chew.stop();
+        beforeSwallow = portrait;
+        portrait = { azimuth: 0, tilt: 0, zoom: 1 };
+        renderer?.rig.reset();
+        return item;
+      },
+      restore() {
+        portrait = beforeSwallow;
+        renderer?.rig.reset();
+        redraw();
+      },
+      view() {
+        if (swallow.active()) Object.assign(portrait, { azimuth: 0, tilt: 0, zoom: 1 });
+        redraw();
+      },
+    });
     let originalView;
     keyStudy = S.HomeKeys.create({
       scope,
@@ -574,6 +605,7 @@
     }
     function cancel() {
       if (balance.active || eye.active || watch.active || night.active) hideSection();
+      swallow.reset();
       if (chew.active()) chew.reset(true);
       keyStudy.reset();
       walkHold = false;
@@ -633,6 +665,8 @@
     function updateLens(close) {
       $('step-tools').hidden = !(close && walkOrbit && !preview && !anchored());
       if (!preview || flat) chew.reset();
+      if (!preview) swallow.reset();
+      swallow.enable(preview?.paused && ['meal', 'water', 'coffee'].includes(preview.cfg.kind));
       keyStudy.enable(!!preview?.cfg.typing);
       chair.enable(!!preview && preview.cfg.id === 'sofa' && !flat);
       const lens = $('inspect');
@@ -796,6 +830,10 @@
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (!w || !h) return endPose();
+      if (swallow?.active() && swallow.project(w, h, !!flat) && view && scope.dataset.mode) {
+        endPose();
+        return;
+      }
       const journey = callbacks.journey?.();
       if (journey) {
         endPose();
@@ -854,7 +892,7 @@
       if (preview) {
         scene.action = {
           ...preview.cfg,
-          phase: chew.phase() ?? chair.phase(preview.cfg.facing, preview.fraction),
+          phase: swallow.phase() ?? chew.phase() ?? chair.phase(preview.cfg.facing, preview.fraction),
           ...keyStudy.override(),
         };
         S.HomeClip.objects(scene, preview.fraction);
@@ -957,7 +995,9 @@
       ) {
         scene.sway = S.HomeSway.pose(walkingTime.elapsed);
       }
-      if (night.active) night.place(scene, portrait, w, h, reduced);
+      if (swallow.active()) {
+        if (!flat) swallow.place(scene, portrait, w);
+      } else if (night.active) night.place(scene, portrait, w, h, reduced);
       else if (watch.active) watch.place(scene, portrait, w, h, reduced);
       else if (eye.active && !flat && !scene.cabinet) {
         scene.portrait = eye.place(portrait, w, h);
@@ -975,7 +1015,7 @@
         scene.plan = false;
         scene.follow = true;
       }
-      if (section.active && !scene.cabinet) {
+      if (section.active && !scene.cabinet && !swallow.active()) {
         let beats = walkingTime.beats;
         if (preview) {
           preview.pulse ??= S.HomeBreath.track(
@@ -1176,6 +1216,7 @@
         [
           'hm-key-scrub',
           'hm-chew-scrub',
+          'hm-sw-time',
           'hm-chair-phase',
           'hm-bed-phase',
           'hm-bp-seek',
@@ -1213,6 +1254,7 @@
           watch.advance(dt, reduced, blocked()) ||
           eye.task.advance(dt) ||
           balance.advance(dt) ||
+          swallow.advance(dt) ||
           chew.advance(dt) ||
           chair.advance(dt) ||
           keyStudy.advance(dt);
@@ -1407,6 +1449,7 @@
       }
       if (!value && preview.review && preview.fraction === preview.end) preview.fraction = 0;
       if (!value) chair.reset();
+      swallow.reset();
       chew.reset();
       keyStudy.reset();
       preview.paused = value;
@@ -1430,6 +1473,31 @@
     }
     function keydown(e) {
       if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || signal.aborted) return;
+      if (swallow.active()) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          swallow.reset(true);
+        } else if (e.code === 'Space' && !e.target.closest?.('button,a,select')) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!e.repeat) swallow.toggle();
+        } else if (!flat && !e.target.closest?.('input,button,a,select')) {
+          const d = {
+            ArrowLeft: [-0.14, 0],
+            ArrowRight: [0.14, 0],
+            ArrowUp: [0, 0.105],
+            ArrowDown: [0, -0.105],
+            Equal: [0, 0, 1.15],
+            Minus: [0, 0, 1 / 1.15],
+          }[e.code];
+          if (d) {
+            e.preventDefault();
+            orbit(...d);
+          }
+        }
+        return;
+      }
       if (drag?.sash) {
         if (e.key === 'Escape') {
           e.preventDefault();
@@ -1927,6 +1995,7 @@
       hideSection,
       study: chair.start,
       inspectBite: () => chew.start(true),
+      inspectSwallow: () => swallow.start(),
       seek,
       bed(action, fraction) {
         if (!preview?.cfg.transfer) return;

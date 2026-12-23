@@ -202,6 +202,41 @@ node tests/home_face.cjs --sweep
 
 The first command samples the constructed cycle at 8,001 instants, verifies peak speeds by central differences, checks its width and symmetry, then reverses full and interrupted plates. These are consistency checks against the design targets. The second probes 4,835 poses across 35 paths. For each nearby vertex on the food, held object or hand it looks up the frontmost deformed facial triangle along the head's Z axis. Columns give minimum depth gaps in mm for the item, hand, nasal area and the optional neutral hand comparison. Infinity means there was no eligible projected sample. The 241-frame cut pie test gives 2.42 mm for the food and 11.27 mm for the fingers. Lips and loose strands of noodles are outside this penetration test. The samples cannot rule out every collision between frames or triangles.
 
+## One swallow
+
+Open `#world/swallow` or pause a household meal, water or coffee visit. The single-swallow inspector has no write path to the action controller. Its portion picker stays inside the retained part of the visit. Leaving the inspector restores the exact paused minute and any nested hand and jaw preview. A gesture can stand for multiple swallows. No mass from this display enters the solver.
+
+**Evidence and clock.** [Sood et al., 2020](https://doi.org/10.4103/ijnm.ijnm_204_19) ([open text](https://pmc.ncbi.nlm.nih.gov/articles/PMC7182328/), PMID 32351267) imaged 33 healthy volunteers using single swallows of water (15 mL) and jelly (~2 g). Whole-esophagus T90 runs from peak activity in the proximal esophagus to 90% clearance of the entire region of interest. Time zero therefore excludes the jaw and pharyngeal phases. The display stops at this endpoint, with 10% still in transit.
+
+| Seated reference | Q1 | Median | Q3 |
+| --- | ---: | ---: | ---: |
+| Water | 8.0 s | 9.3 s | 13.3 s |
+| Jelly | 8.0 s | 11.7 s | 16.7 s |
+
+The abstract reports medians and IQRs. The statistical methods specify medians and the 25th and 75th percentiles. The Results prose calls the intervals ranges and calls the liquid statistic a mean. We use the abstract consistently, with no inference about a population distribution or a significant difference between textures. Segment-level times have other origins and are not additive. We do not fit to the segment means or reproduce article images. Model states at 100 Hz by interpolation should not be read as a recording at that rate.
+
+**Spatial assumptions.** Normalize projected height on BodyParts3D FJ2563 from proximal 0 to distal 1. Let `t = elapsed / T90`, `p = 0.19580010565909172`, and use constants `(b, w, k)` of `(.26, .56, .97)` for liquid and `(.17, .40, .59)` for food. These illustrative shape parameters give the liquid band a wider support. Its trailing and leading coordinates are
+
+```text
+a = t (1 − p w) (1 + 0.35 (1 − t))
+z = b (1 − t) + t (1 + (1 − p) w) + k t (1 − t)
+r(x) = clamp((x − a) / (z − a), 0, 1)
+F(x) = r(x)² (3 − 2 r(x))
+```
+
+The two edges advance monotonically. The closed-form integral of the density `6r(1 − r)` gives upper, middle and lower shares as successive differences of F at 0, ⅓, ⅔ and 1. We assign the remaining `1 − F(1)` to stomach entry, with no stomach outflow on this short clock. At T90, `r(1) = p` and `F(1) = 0.1`. The density, stages of wall contraction, gastric surface stain and conversion of signal fractions to portion mass are illustrations. There is no measured esophageal pressure, lumen reconstruction, pharyngeal safety model or food-specific calibration. Absorption stays in the minute model.
+
+**Portions.** The difference between retained bite endpoints supplies grams, available carbohydrate and sugars when available. A large noodle gesture is still one display portion. Divide each retained water mug separately into nominal 15 mL sips, including the smaller remainder. A generic food or coffee gesture has a fraction without any made-up volume. The seated water and jelly clocks also stand in for other postures and textures. `home-swallow.csv` uses one-based portion and cup numbers, the chosen quartile, time in seconds, normalized regional fractions and optional totals in the indicated unit. A blank field means unavailable.
+
+**Rendering and checks.** Intersect the indexed esophagus triangles at 65 horizontal levels. The centers of the x and z ranges give the local axis. The two spare channels of a private upload carry the radial offsets. The bolus expands the wall and a trailing constriction tapers out at both ends. In isolation the CPU renderer uses the same deformed vertices and depth tests against stomach FJ2564. The chart, both backends and CSV share an absolute-time sample. Geometry tests assert that the shared pathway meshes remain identical.
+
+```sh
+node tests/home_swallow.cjs
+node tests/home_section.cjs
+python tools/atlas/check_home_section.py --chromium /usr/bin/chromium
+python -m pytest -q tests/test_pages_demo.py -k 'swallow_replays or bite_preview'
+```
+
 ## Holding a meal
 
 The hand turns in the local frame of the object. Each finger follows a curved centreline and carries its nail bed with it. Parallel transport keeps the rings from flipping at the knuckles. The grip on solid foods estimates a convex envelope from 546 supporting planes of the rendered mesh. It adjusts the joint centres first, then the surface of the pads. The spoon, tapered cup, open coffee handle and tray need separate grips. In the direct view the tray hides the lower fingers. They remain in the mesh used for reflections, shadows and the external view.
