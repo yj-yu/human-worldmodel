@@ -47,6 +47,7 @@
   </div>
   <div class="hm-j-tools hm-glass">
    ${btn('reset', t('처음으로', 'Rewind'), icon('reset', 17))}
+   ${track.day.at > track.start.at ? btn('air-open', t('공기 지도', 'Air map'), icon('wind', 17) + '<span>' + t('공기', 'Air') + '</span>', 'aria-expanded="false" aria-controls="hm-journey-air"') : ''}
    ${intake.length ? btn('food-open', t('섭취량 추적', 'Trace food'), icon('meal', 17) + '<span>' + t('섭취', 'Food') + '</span>', 'aria-expanded="false" aria-controls="hm-journey-food"') : ''}
    ${track.day.at > track.start.at ? btn('trace-open', t('요당 추적', 'Trace urine glucose'), icon('water', 17) + '<span>' + t('요당', 'Urine') + '</span>', 'aria-expanded="false" aria-controls="hm-journey-trace"') : ''}
    ${btn('branch', t('이 시각부터 다른 행동 비교', 'Compare a new plan from here'), icon('swap', 17) + '<span>' + t('여기서 바꾸기', 'What if?') + '</span>', 'aria-expanded="false"')}
@@ -87,6 +88,7 @@
      : ''
  }
  ${intake.length ? S.HomeIntakeView.markup(t, btn, flat) : ''}
+ ${track.day.at > track.start.at ? S.HomeAirViewMap.markup(t, btn, flat) : ''}
  <div id="hm-journey-bottom">
    <div id="hm-journey-context"><span class="hm-glass" id="hm-journey-readout"></span></div>
    <div id="hm-journey-controller" class="hm-glass">
@@ -415,6 +417,20 @@
       save: exportRows,
       urine: (at) => tracer?.open(at),
     });
+    const air = S.HomeAirViewMap.create({
+      track,
+      t,
+      panel,
+      el,
+      button,
+      clock,
+      save: exportRows,
+      redraw,
+      seek,
+      layer,
+      flat,
+      pause,
+    });
     function pause() {
       playing = false;
       previous = null;
@@ -452,6 +468,7 @@
     }
     function layer(k) {
       if (flat || !layers.some((row) => row[0] === k)) return;
+      if (air?.visible && k !== 'map') air.close();
       if (tracer?.visible && k !== '4') tracer.close();
       if (intake?.visible && k !== '3') intake.close();
       button('layer-' + mode).setAttribute('aria-pressed', 'false');
@@ -473,6 +490,7 @@
       button('branch').focus({ preventScroll: true });
     }
     function beginBranch() {
+      air?.close();
       tracer?.close();
       intake?.close();
       pause();
@@ -500,6 +518,14 @@
         if (kind.startsWith('branch-')) return branch.click(kind.slice(7));
         return;
       }
+      if (kind.startsWith('air-')) {
+        if (kind === 'air-open' && !air?.visible) {
+          if (tracer?.visible) tracer.close();
+          if (intake?.visible) intake.close();
+        }
+        return air?.click(kind.slice(4));
+      }
+      if (kind === 'food-open' || kind === 'trace-open') air?.close();
       if (kind.startsWith('food-')) {
         if (kind === 'food-open' && tracer?.visible) tracer.close();
         return intake?.click(kind);
@@ -517,6 +543,7 @@
       if (kind === 'earlier' || kind === 'later')
         return seek(J.seek(track, cursor.at + (kind === 'later' ? 1 : -1)));
       if (kind.startsWith('stop-')) return jump(Number(kind.slice(5)));
+      if (kind === 'layer-map' && air?.visible) return air.close(true);
       if (kind.startsWith('layer-')) return layer(kind.slice(6));
     }
     function readout(frame) {
@@ -638,8 +665,8 @@
         const height = Math.max(72, (side ? h : pane.top - base.top) - y - 4);
         return { x: 0, y, width, height };
       }
-      if (tracer?.visible || intake?.visible) {
-        const pane = el(intake?.visible ? 'food' : 'trace').getBoundingClientRect();
+      if (tracer?.visible || intake?.visible || air?.visible) {
+        const pane = el(air?.visible ? 'air' : intake?.visible ? 'food' : 'trace').getBoundingClientRect();
         const head = el('head').getBoundingClientRect();
         const side = pane.width < 0.8 * w;
         const strip = el('measures').getBoundingClientRect();
@@ -678,6 +705,8 @@
       } else readout(cursor);
       tracer?.draw(cursor);
       intake?.draw(cursor);
+      air?.draw(cursor);
+      if (air?.visible && !flat) s.airLens = orbit;
       box = viewport(w, h);
       if (mode === 'map') s.mapFrame = box;
       else {
@@ -705,6 +734,7 @@
       return s;
     }
     function overlay(w, h, view) {
+      if (air?.visible) return air.overlay(canvas, w, h, view, box);
       if (mode === 'map') pins = S.HomeJourneyMap.paint(canvas, w, h, visibleTrack, cursor, view, box, t);
       else if (canvas.width) canvas.width = 0;
     }
@@ -716,6 +746,7 @@
         e.preventDefault();
         e.stopPropagation();
         if (branch) branch.back();
+        else if (air?.visible) air.close(true);
         else if (tracer?.visible) tracer.click('trace-close', cursor);
         else if (intake?.gastric.active) intake.gastric.close(true);
         else if (intake?.visible) intake.close(true);
@@ -755,7 +786,7 @@
       drag = { x: e.clientX, y: e.clientY, id: e.pointerId, azimuth: orbit.azimuth, tilt: orbit.tilt };
     });
     canvas.addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id || mode === 'map') return;
+      if (!drag || e.pointerId !== drag.id || (mode === 'map' && (!air?.visible || flat))) return;
       orbit.azimuth = drag.azimuth + 0.009 * (e.clientX - drag.x);
       orbit.tilt = clamp(drag.tilt + 0.007 * (e.clientY - drag.y), -0.65, 0.95);
       redraw();
@@ -771,6 +802,7 @@
       const tap = Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7;
       drag = null;
       if (!tap || mode !== 'map') return;
+      if (air?.visible) return air.select(x, y);
       const pin = pins.findLast(
         (p) => Math.abs(p.x - x) <= p.width / 2 + 3 && Math.abs(p.y - y) <= p.height / 2 + 3,
       );
@@ -782,7 +814,7 @@
     canvas.addEventListener(
       'wheel',
       (e) => {
-        if (mode === 'map') return;
+        if (mode === 'map' && (!air?.visible || flat)) return;
         e.preventDefault();
         orbit.zoom = clamp(orbit.zoom * Math.exp(-0.0016 * e.deltaY), 0.77, 1.84);
         redraw();
@@ -792,13 +824,15 @@
     function dispose() {
       playing = false;
       branch?.dispose();
+      air?.dispose();
       intake?.dispose();
       panel.remove();
       delete scope.dataset.journey;
       sheet.scrollTop = scroll;
     }
     pause();
-    if (portion && intake) {
+    if (inspect?.air && air) air.open(inspect.air);
+    else if (portion && intake) {
       intake.open(portion);
       if (inspect.gastric) intake.gastric.open();
     } else if (!inspect?.food && inspect && tracer) tracer.open(inspect === 'sample');

@@ -122,7 +122,7 @@
   // Split the clear aperture into a lower inlet and upper outlet of
   // equal flow, weighted by face area. Project the momentum preference
   // onto the graph of open faces to remove divergence at each cell.
-  function wind(room) {
+  function wind(room, reverse = false) {
     const t = mesh(),
       { n, x, y, z, X, Y, Z, iof, from, to, dir, g, areas } = t;
     const m = from.length,
@@ -217,6 +217,11 @@
     }
     field.residual = b.reduce((s, v) => Math.max(s, Math.abs(v)), 0);
     if (!(field.residual < 1e-10 * q)) throw new Error('room continuity');
+    if (reverse) {
+      field.inlet = outlet;
+      field.outlet = inlet;
+      for (const a of [F, vx, vy, vz]) for (let i = 0; i < a.length; i++) a[i] = -a[i];
+    }
     return field;
   }
   const mean = (a) => {
@@ -234,13 +239,13 @@
   // One pair of conservative donor-cell transports on the same
   // graph. Each interior transfer is computed once and applied with
   // opposite signs. Every individual forward step has nonnegative weights.
-  function transport(room, diffusion = 0.012) {
+  function transport(room, diffusion = 0.012, reverse = false) {
     const { cadr = 0 } = room;
     if (!(cadr >= 0 && cadr <= 1000 && diffusion >= 0 && diffusion <= 0.1))
       throw new RangeError('room transport');
     const P = S.HomeParticles;
     const { n, volume, from, to, g, cell } = mesh();
-    const field = wind(room),
+    const field = wind(room, reverse),
       { F, inlet, outlet } = field;
     const m = from.length,
       left = make(m),

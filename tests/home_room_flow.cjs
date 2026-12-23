@@ -6,7 +6,7 @@ for (const part of [
   'breath_data pedal_data pedal_model lung_model home_player home_footsteps home_mesh home_hob_render',
   'home_pedal home_serving home_cup home_dishes home_wash home_breath home_typing home_clip home_journey home_reach',
   'walkway_motion home_gait chair_motion home_chair home_uroflow home_bath home_branch time_use_data prior_duration_data',
-  'home_rhythm home_archive bed_motion home_bed home_overnight meal_model pathway specimen home_trace home_intake home_sneaker home_actor home_room_flow home_air_replay',
+  'home_rhythm home_archive bed_motion home_bed home_overnight meal_model pathway specimen home_trace home_intake home_sneaker home_actor home_room_flow home_air_replay home_air_volume home_air_map',
 ])
   for (const name of part.split(' ')) require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 
@@ -159,6 +159,43 @@ async function main() {
   assert(both.frame(20).actual.pm.every(Number.isFinite));
   const delay = await trackOf('창문 열고 30분 뒤에 닫기');
   assert.equal(V.schedule(delay).length, 30);
+  const closedAtEnd = V.create(delay);
+  closedAtEnd.advance();
+  assert.equal(closedAtEnd.frame(29).opening, 100);
+  assert.equal(closedAtEnd.frame(30).opening, 0);
+  assert.equal(closedAtEnd.frame(30).field.q, 0);
+  const openFlow = sim.frame(9).field;
+  const flipped = V.create(track, 0.012, true);
+  flipped.advance();
+  const high = flipped.frame(9).field;
+  assert.deepEqual(high.inlet, openFlow.outlet);
+  assert.deepEqual(high.outlet, openFlow.inlet);
+  for (let j = 0; j < high.F.length; j++) near(high.F[j], -openFlow.F[j]);
+  assert(flipped.frame(10).actual.pm[win.index] > actual.pm[win.index]);
+  const sampler = S.HomeAirMap.sampler(openFlow);
+  near(sampler([1.9, 1.45, -1])[0], 0);
+  near(sampler([1.9, 2.5, 0.2])[0], 0);
+  near(sampler([4, 1.43, 0.71])[2], 0);
+  assert(sampler([1.9, 1.45, 0.2])[0] !== 0);
+  for (const line of S.HomeAirMap.lines(openFlow)) {
+    assert(line.path.length > 2);
+    assert(line.path.every(([p]) => sampler(p)?.every(Number.isFinite)));
+    assert(line.side * (line.path[0][0][1] - 1.314) < 0);
+  }
+  assert.equal(S.HomeAirMap.lines(small.field).length, 0);
+  assert.equal(S.HomeAirVolume.scale(sim.rows, sim.actual[0], 'pm').high, 35);
+  assert.equal(S.HomeAirVolume.scale(sim.rows, sim.actual[0], 'co2').f(420), 0);
+  assert.equal((await read('30분 쉬기, CO₂ 지도')).airMap, 'co2');
+  assert.equal((await read('공기 흐름')).airMap, 'pm');
+  const en = await read(
+    'Seoul PM2.5 2021-12-07, open the window and bike at 100W for 10 minutes then rest for 20 minutes on the sofa, air map',
+  );
+  assert.equal(en.airMap, 'pm');
+  assert.deepEqual(
+    en.jobs.map((j) => j.id),
+    ['window', 'bike', 'sofa'],
+  );
+  await assert.rejects(() => read('창문 열어, 공기 지도'), /airMapSyntax/);
   const long = await trackOf('수면 1시간', H.wait(start, 35));
   const night = V.create(long);
   assert.equal(night.start, 35);

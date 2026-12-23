@@ -13,7 +13,9 @@ def chart(monkeypatch):
     np = pytest.importorskip("numpy")
     folder = Path(__file__).resolve().parents[1] / "tools/evidence"
     monkeypatch.syspath_prepend(str(folder))
-    return runpy.run_path(str(folder / "gastric_wave.py")), np.full((331, 679, 3), 255.0)
+    return runpy.run_path(str(folder / "gastric_wave.py")), np.full(
+        (331, 679, 3), 255.0
+    )
 
 
 def test_gastric_trace_finds_both_colours_beside_a_whisker(chart):

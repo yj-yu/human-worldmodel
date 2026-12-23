@@ -62831,3 +62831,150 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     height: 33px;
   }
 }
+
+/* The probe and comparison share the route controls. */
+#hm-root #hm-journey[data-branch] [data-hm='journey-air-open'],
+#hm-root #hm-journey[data-air] #hm-journey-measures {display:none}
+#hm-root #hm-journey-head [data-hm='journey-air-open'] {color:#a2e0ff}
+#hm-root #hm-journey-head [data-hm='journey-air-open'][aria-expanded='true'] {background:#a2e0ff;color:#052432}
+#hm-root #hm-journey-air {
+  grid-area:2 / 2;
+  width:100%;max-height:100%;overflow:auto;position:relative;
+  align-self:center;overscroll-behavior:contain;touch-action:pan-y;
+  border-radius:19px;
+  border:1px solid #acd8f040;
+  background:linear-gradient(145deg,#142e39fa,#0d1b28fc 75%);
+  box-shadow:0 10px 32px #02102042;
+  color:#eef8ff;
+  padding:14px;
+  font-size:12px;
+  line-height:1.35;
+  font-variant-numeric:tabular-nums;
+  scrollbar-width:thin
+}
+#hm-root #hm-sheet #hm-journey-air :is(button,select) {
+  border:1px solid #c5e2fa30;
+  min-height:34px;
+  height:auto;
+  min-width:0;
+  padding:5px 10px;
+  font-size:12.5px;
+  line-height:1.15;
+  border-radius:10px;
+  color:#e2f4ff;
+  background:#203c4c
+}
+#hm-root #hm-sheet #hm-journey-air button[aria-pressed=true] {background:#b2e6ff;color:#071a25}
+#hm-root #hm-sheet #hm-journey-air button:hover {border-color:#ace2f2}
+#hm-journey-air :is(.haf-top,.haf-tab,.haf-line,.haf-alt,.haf-probe,.haf-values,details label) {display:flex;align-items:center;gap:7px}
+#hm-journey-air .haf-top {
+  position:sticky;
+  top:-14px;
+  background:#142c39;
+  padding:8px 0;
+  margin-top:-8px;
+  z-index:2
+}
+#hm-journey-air .haf-top b {flex:1;font-size:17px;letter-spacing:-.03em}
+#hm-journey-air :is(.haf-tab,.haf-alt,.haf-values) button{flex:1}
+#hm-journey-air .haf-probe {margin:13px 0 10px}
+#hm-journey-air #haf-site {width:26%}
+#hm-journey-air .haf-probe label {font-size:12px;color:#bbd1e2}
+#hm-journey-air .haf-probe input {flex:1;min-width:32px;width:10px;margin:0;accent-color:#b2e6ff}
+#hm-root #hm-sheet #hm-journey-air .haf-values button{
+ display:block;text-align:left;background:#0b1a27;padding:11px;
+ border-radius:14px; color:#e8f6ff;min-height:78px
+}
+#hm-root #hm-sheet #hm-journey-air .haf-values button[aria-pressed=true]{border-color:var(--haf-case);background:linear-gradient(140deg,#223d4c,#112735)}
+#hm-journey-air .haf-values button:first-child {--haf-case:#82f6d7}
+#hm-journey-air .haf-values button:last-child {--haf-case:#ffbf86}
+#hm-journey-air .haf-values i {display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--haf-case);margin-right:6px}
+#hm-journey-air .haf-values button>span{display:block;color:#c6deec;margin-bottom:6px}
+#hm-journey-air .haf-values button>b{color:var(--haf-case);font-size:26px;letter-spacing:-.035em;margin-right:6px}
+#hm-journey-air .haf-unit{font-size:12px;color:#c6deec}
+#hm-journey-air .haf-line{justify-content:space-between;color:#c1d9e9;font-size:12px;margin:8px 1px}
+#hm-journey-air .haf-line b{color:#e4f3ff}
+#haf-plot{position:relative;isolation:isolate;height:90px;border-radius:10px;background:#071a25;overflow:hidden}
+#haf-plot svg,#hm-root #hm-sheet #hm-journey-air #haf-time{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0
+}
+#hm-root #hm-sheet #hm-journey-air #haf-time{opacity:0;cursor:ew-resize}
+#haf-plot:focus-within{outline:2px solid #beebff}
+#haf-plot path{fill:none;vector-effect:non-scaling-stroke}
+#haf-other{stroke:#ffbf86;stroke-width:1.9;stroke-dasharray:5 3}
+#haf-route{stroke:#82f6d7;stroke-width:2.05}
+#haf-tick{stroke:#e7f7ff;stroke-width:1.1}
+#haf-dot{stroke:#0b1929;stroke-width:.8}
+#hm-journey-air .haf-times{margin:3px 1px 12px}
+#hm-journey-air .haf-alt>span{margin-right:3px}
+#hm-journey-air .haf-scale{
+ height:7px;border-radius:6px;margin:14px 0 4px;
+ background:linear-gradient(90deg,#2360dd,#22cae7,#4de6ae,#ffcb59,#ff5e48)
+}
+#hm-journey-air .haf-keys{margin:0 1px 10px;font-size:11px;display:grid;grid-template-columns:1fr 1fr 1fr}
+#haf-mid{text-align:center}
+#haf-high{text-align:right}
+#haf-source,#haf-budget{font-size:12px;font-weight:560}
+#haf-budget{color:#c5dfec;margin-top:2px}
+#haf-info,#hm-journey-air details{font-size:11.5px;color:#bed4e3;margin:7px 0 0}
+#hm-journey-air summary{cursor:pointer;padding:7px 1px;color:#aff0fd;font-weight:600}
+#hm-journey-air details label{justify-content:space-between;margin:6px 0}
+#hm-journey-air details p{margin:8px 0 2px}
+#haf-progress{position:sticky;bottom:0;background:#183648;color:#cef9ff;text-align:center;border-radius:10px;padding:6px}
+@media (max-width:1070px),(max-height:793px){
+  #hm-root #hm-journey-air {padding:9px;border-radius:15px}
+  #hm-root #hm-sheet #hm-journey-air :is(button,select){min-height:32px;padding:4px 7px;font-size:12px}
+  #hm-journey-air .haf-top {top:-9px;margin-top:-7px;padding:6px 0}
+  #hm-journey-air .haf-top b{font-size:15px}
+  #hm-journey-air .haf-probe{margin:6px 0;gap:5px}
+  #hm-root #hm-sheet #hm-journey-air .haf-values button{padding:6px 10px;min-height:58px;border-radius:11px}
+  #hm-journey-air .haf-values button>span{margin-bottom:3px}
+  #hm-journey-air .haf-values button>b{font-size:20px}
+  #hm-journey-air .haf-line{margin:5px 1px;font-size:11.5px}
+  #hm-journey-air .haf-keys{font-size:11px}
+  #hm-journey-air .haf-times{margin:2px 1px 6px}
+  #haf-plot{height:54px}
+  #hm-journey-air .haf-scale{margin-top:9px}
+}
+@media (max-width:680px) and (min-height:481px),(max-width:510px) {
+  #hm-root #hm-journey[data-air] {
+    grid-template-rows:auto minmax(58px,1fr) minmax(100px,min(41%,380px)) auto;
+  }
+  #hm-root #hm-journey-air {grid-area:3 / 1; align-self:end}
+}
+@media (max-width:680px) and (max-height:480px) {
+  #hm-root #hm-journey-air{grid-area:2 / 2}
+}
+@media (max-width:370px) {
+ #hm-root #hm-journey .hm-j-tools button {min-width:27px}
+ #hm-root #hm-journey .hm-j-tools{gap:2px}
+ #hm-root #hm-sheet #hm-journey-air :is(button,select){padding:4px;font-size:11px}
+ #hm-journey-air .haf-line{font-size:11px}
+}
+#hm-root #hm-sheet #hm-journey-air .haf-probe{
+  display:grid;
+  grid-template-columns:minmax(74px,29%) auto minmax(54px,1fr) auto;
+}
+#hm-root #hm-sheet #hm-journey-air #haf-site,
+#hm-root #hm-sheet #hm-journey-air #haf-height{
+  width:100%;min-width:0;max-width:none
+}
+#hm-root #hm-sheet #hm-journey-air #haf-height{
+  border:0; background:transparent;padding:0;cursor:ew-resize;
+  height:28px;box-shadow:none
+}
+#hm-root #hm-sheet #hm-journey-air #haf-metres{font-size:12px;white-space:nowrap}
+@media (max-width:680px) and (min-height:700px) {
+  #hm-root #hm-journey[data-air] {
+    grid-template-rows:auto minmax(58px,1fr) minmax(100px,min(43.8%,389px)) auto;
+  }
+}
+@media (min-width:681px) and (max-width:1260px){
+  #hm-root #hm-journey-head .hm-j-tools [data-hm="journey-air-open"] span {display:none}
+}
+#hm-root #hm-sheet #hm-journey-air[aria-busy='true'] :is(.haf-values, .haf-line:not(.haf-keys), #haf-plot, #haf-source, #haf-budget) {
+  visibility:hidden;
+}
+#hm-root #hm-sheet #hm-journey-air[aria-busy='true'] #haf-progress {
+  position:absolute;top:152px;bottom:auto;left:11px;right:11px;
+}

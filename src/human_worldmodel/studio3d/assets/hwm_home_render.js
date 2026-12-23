@@ -27,6 +27,31 @@
         const fit = Math.max((4.01 * h) / area.height, (5.72 * h) / area.width);
         fov = 2 * Math.atan(fit / length);
       }
+      if (scene.airLens && scene.mapFrame) {
+        const { azimuth: a, tilt, zoom: scale } = scene.airLens;
+        const theta = Math.max(0.36, Math.min(1.51, 1.02 + tilt));
+        const ca = Math.cos(a),
+          sa = Math.sin(a),
+          ct = Math.cos(theta),
+          st = Math.sin(theta);
+        target = [0.1, 0.95, 0];
+        eye = [0.1 + length * sa * ct, 0.95 + length * st, length * ca * ct];
+        // Fit all eight corners at the new angle. The field must stay
+        // inside the space between the tools, timeline and probe panel.
+        let fit = 0;
+        for (const x of [-4.9, 4.9])
+          for (const z of [-3.75, 3.75])
+            for (const y of [-0.95, 1.77]) {
+              const away = x * sa + z * ca,
+                depth = length - away * ct - y * st;
+              fit = Math.max(
+                fit,
+                (Math.abs(x * ca - z * sa) * h) / (depth * scene.mapFrame.width),
+                (Math.abs(y * ct - away * st) * h) / (depth * scene.mapFrame.height),
+              );
+            }
+        fov = 2 * Math.atan((fit * 1.035) / scale);
+      }
       if (zoom > 1) {
         const dx = p[0] * (1 - 1 / zoom),
           dz = p[1] * (1 - 1 / zoom);
@@ -634,6 +659,8 @@
     const contact = S.HomeContact?.create({ gl, program, texture, release, software });
     // Keep depth with its frame. A close-up sees the single visible
     // surface on software, and the resolved MSAA colour on hardware.
+    let drawAir,
+      airFailed = false;
     let focusProgram,
       focusedFrames = 0;
     function optics() {
@@ -1082,6 +1109,7 @@
         pupil,
         sky,
         scene.opening,
+        scene.airField?.stamp,
         scene.reach?.level,
         scene.cabinet,
         !!scene.section,
@@ -1206,7 +1234,10 @@
             return;
           }
         } else if (layer === lastLayer) {
-          if (!scene.section?.hit) return;
+          if (!scene.section?.hit) {
+            if (scene.airField) scene.airField.drawn = !airFailed;
+            return;
+          }
           if (hold && anatomy && section && tapDepth()) {
             function depth(x, y) {
               gl.bindFramebuffer(gl.FRAMEBUFFER, tile);
@@ -1485,6 +1516,18 @@
           rememberRoom(width, height);
           restoreRoom(width, height);
           foreground();
+        }
+      }
+      if (scene.airField && plan && !airFailed) {
+        try {
+          drawAir ??= S.HomeAirVolume.create({ gl, program, release, software });
+          drawAir(view, scene.airField);
+        } catch (error) {
+          airFailed = true;
+          gl.disable(gl.BLEND);
+          gl.depthMask(true);
+          gl.enable(gl.DEPTH_TEST);
+          console.warn('Room field is using the plan surface', error);
         }
       }
       overlay(offscreen && !hold);

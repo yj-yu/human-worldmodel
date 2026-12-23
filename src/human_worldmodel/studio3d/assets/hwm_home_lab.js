@@ -199,6 +199,10 @@
           '이 식사에서 고를 수 있는 범위를 벗어납니다. “한입 추적”으로 열어 목록에서 골라 주세요.',
           'That portion is out of range. Use “trace a bite” to choose from the list.',
         ),
+        airMapSyntax: t(
+          '시간이 걸리는 행동 뒤에 공기 지도를 붙여 주세요. 예를 들어 “30분 쉬기, 공기 지도”처럼 입력하세요.',
+          'Add an activity with a duration, such as “Rest for 30 minutes, air map”.',
+        ),
         foodTraceSyntax: t(
           '탄수화물이 든 식사를 넣어 주세요. 예를 들어 “초코파이 두 개 먹고 1시간 휴식, 한입 추적”이라고 입력해 보세요.',
           'Include a meal with available carbohydrate. Try “Eat two Choco Pies and rest for an hour, trace a bite”.',
@@ -1495,7 +1499,7 @@
       if (!journey) return;
       journey.dispose();
       journey = null;
-      if (['#world/food-trace', '#world/motility'].includes(root.location.hash)) {
+      if (['#world/food-trace', '#world/motility', '#world/airflow'].includes(root.location.hash)) {
         try {
           root.history.replaceState(root.history.state, '', '#world/home');
         } catch {
@@ -1912,12 +1916,14 @@
         }
         if (result.overnight) {
           reviewOvernight(result.overnight, result.setup);
-          if (result.foodTrace && overnight?.track) previewJourney({ food: result.foodTrace });
+          if (result.airMap && overnight?.track) previewJourney({ air: result.airMap });
+          else if (result.foodTrace && overnight?.track) previewJourney({ food: result.foodTrace });
           return;
         }
         if (result.tasks) {
           reviewTasks(result.tasks, result.setup);
-          if (result.foodTrace) previewJourney({ food: result.foodTrace });
+          if (result.airMap) previewJourney({ air: result.airMap });
+          else if (result.foodTrace) previewJourney({ food: result.foodTrace });
           else if (result.urineTrace) previewJourney(true);
           return;
         }
@@ -1925,7 +1931,8 @@
         if (result.condition) reviewCondition(result);
         else present(result);
         if (proposed.length && !result.suggested) {
-          if (result.foodTrace) previewJourney({ food: result.foodTrace, gastric });
+          if (result.airMap) previewJourney({ air: result.airMap });
+          else if (result.foodTrace) previewJourney({ food: result.foodTrace, gastric });
           else if (result.urineTrace) previewJourney(result.urineTrace);
         }
       } catch (e) {
@@ -2453,19 +2460,26 @@
     else if (options.face || options.pupil) scene.showPupil('');
     else if (options.bed) previewBed();
     else if (options.night) scene.showNight('', { epoch: 310 });
-    else if (options.foodTrace || options.request) {
-      const text = options.foodTrace
+    else if (options.foodTrace || options.request || options.airflow) {
+      const text = options.airflow
         ? t(
-            '초코파이 한 상자 먹고 한 시간 뒤 소변, 한입 추적',
-            'Eat a box of Choco Pies then pee after an hour, trace a bite',
+            '서울 초미세먼지 2021-12-07, 창문 열고 실내 자전거 100W 10분 타고 소파에서 20분 쉬기, 공기 지도',
+            'Seoul PM2.5 2021-12-07, open the window and bike at 100W for 10 minutes then rest for 20 minutes on the sofa, air map',
           )
-        : options.request;
+        : options.foodTrace
+          ? t(
+              '초코파이 한 상자 먹고 한 시간 뒤 소변, 한입 추적',
+              'Eat a box of Choco Pies then pee after an hour, trace a bite',
+            )
+          : options.request;
       $('input').value = text;
       read(text, !!options.gastric);
     }
     return {
       dispose() {
         if (animating) scene.cancel();
+        journey?.dispose();
+        journey = null;
         overnight?.dispose();
         uro?.dispose();
         abort.abort();

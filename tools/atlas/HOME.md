@@ -530,6 +530,12 @@ The visual clock for an automatic slide runs through an approach, travel and rel
 
 ### Where the room air goes
 
+Open `#world/airflow`, choose **Air** in a route preview, or append “, air map” or “, CO₂ map” to a timed household command. Select the current route or the alternative window, move the sensor, or change its height. The plan starts at the existing household boundary. Initially the view seeks ten minutes into the plan or the last frame of a shorter one.
+
+The sensor samples an actual grid cell. A WebGL 2 pass draws either one depth-tested horizontal plane or a stack of translucent planes in the room's colour and depth buffers. A 3D texture holds the normalized concentration (linear for PM₂.₅, logarithmic for CO₂). The shader interpolates between cells, respecting partitions. Volume colours accumulate over the line of sight. For numerical comparisons use the pins or slice, not the composite colour. The canvas fallback displays individual cells. Projected streaks use intercell face fluxes. The normal velocity interpolates linearly between the opposite faces of each cell, so it vanishes at a closed boundary. The streak animation can continue while the route clock is stopped. Reduced motion freezes it.
+
+The controls can reverse the entire circulation or use 0.004 or 0.036 m²/s for both runs. CSV rows at minute t report the concentration at that boundary and transfers over the preceding minute. A latch at the final instant affects the displayed aperture, leaving the preceding interval's opening and mass budget intact.
+
 The optional spatial replay takes the starting CO₂ and outdoor-origin particle concentration from the ordinary room ledger. Both branches initialize a uniform field. A change in window setting replays the same route from that boundary with the alternative opening held fixed. It leaves body inputs, the original opening history, the model's room-average forecasts and the saved day untouched. For the comparison, the outdoor concentration and metabolic source still change each minute with the plan.
 
 `HomeRoomFlow` partitions the 9.8 × 7.5 × 2.72 m volume into 20 × 16 × 6 finite volumes. The two cross-wall apertures have the same 1.02 m width and 2.19 m height as the doors. Wall thickness and furniture displacement are neglected, so the total is still 199.92 m³. Inside each cell, in SI units,

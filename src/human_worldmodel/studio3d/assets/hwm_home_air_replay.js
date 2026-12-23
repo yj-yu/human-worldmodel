@@ -78,9 +78,17 @@
   }
   // Chunk the two trajectories. A long sleep should never block the
   // pointer until morning. Only the cursor, charts and CSV use snapshots.
-  function create(track, diffusion = 0.012) {
+  function create(track, diffusion = 0.012, reverse = false) {
     const { start, day } = track,
       rows = schedule(track);
+    // A latch at the final instant changes the visible aperture, even
+    // though the last saved transfer still belongs to the previous minute.
+    const terminal = {
+      at: day.at,
+      room: day,
+      first: A.source(day.run.data.oxygen[day.at], day.person.mass, day.temperature),
+      outdoor: P.boundary(day.ambient, day.start + day.at).outdoor,
+    };
     const solver = new Map();
     const primary = arm(start),
       alternate = arm(start);
@@ -93,7 +101,7 @@
       const key = opening + '-' + room.maxAch + '-' + room.cadr;
       if (!solver.has(key)) {
         if (solver.size >= 8) solver.delete(solver.keys().next().value);
-        solver.set(key, R.transport({ ...room, opening }, diffusion));
+        solver.set(key, R.transport({ ...room, opening }, diffusion, reverse));
       }
       return solver.get(key);
     }
@@ -127,9 +135,8 @@
     }
     function frame(at, compare = false) {
       if (!Number.isInteger(at) || at < start.at || at > current()) return null;
-      const i = at - start.at,
-        j = Math.min(rows.length - 1, i);
-      const row = rows[j];
+      const i = at - start.at;
+      const row = rows[i] ?? terminal;
       return {
         at,
         row,
@@ -150,6 +157,7 @@
       frame,
       change,
       diffusion,
+      reverse,
       start: start.at,
       end: day.at,
       get override() {
@@ -166,7 +174,7 @@
     if (run.current() !== run.end) throw new RangeError('incomplete room forecast');
     const header =
       'absolute_minute,elapsed_min,sensor_x_m,sensor_y_m,sensor_z_m,case,co2_ppm,pm25_ug_m3,volume_mean_co2_ppm,volume_mean_pm25_ug_m3,' +
-      'diffusivity_m2_s,preceding_activity,opening_pct,ach,cadr_m3_h,outdoor_pm25_ug_m3,source_x_m,source_y_m,source_z_m,co2_emitted_L,co2_in_L,co2_out_L,pm25_in_ug,pm25_out_ug,pm25_deposited_ug,pm25_filtered_ug';
+      'diffusivity_m2_s,preceding_activity,opening_pct,ach,cadr_m3_h,outdoor_pm25_ug_m3,source_x_m,source_y_m,source_z_m,co2_emitted_L,co2_in_L,co2_out_L,pm25_in_ug,pm25_out_ug,pm25_deposited_ug,pm25_filtered_ug,inlet';
     const rows = [header];
     const label = (v) => (typeof v === 'number' ? Number(v.toFixed(8)) : v);
     for (let i = 0; i < run.actual.length; i++)
@@ -206,6 +214,7 @@
             item.mean.pm,
             run.diffusion,
             ...after,
+            run.reverse ? 'upper' : 'lower',
           ]
             .map(label)
             .join(','),

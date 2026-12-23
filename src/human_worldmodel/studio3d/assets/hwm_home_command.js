@@ -304,6 +304,17 @@
   }
   // A trace is a request to inspect the proposed route, never a command
   // to apply it. Parse the underlying actions through the usual grammar.
+  // A trailing request opens a read-only spatial comparison. Keep
+  // the ordinary route parser in charge of every activity and setting.
+  function roomRoute(s) {
+    const m =
+      /(?:^|[,;·]\s*|\s+(?:그리고|and)\s+)((?:집\s*안\s*)?(?:공기\s*(?:흐름|분포|지도)|(?:초?미세먼지|이산화탄소|CO[₂2]|PM2[.]5)\s*(?:분포|지도))(?:를|을)?(?:\s*보여\s*줘)?|(?:show\s+)?(?:the\s+)?(?:air\s*flow|air\s+map|(?:CO[₂2]|PM2[.]5)\s+map))[.!? ]*$/iu.exec(
+        s,
+      );
+    if (!m) return null;
+    const text = s.slice(0, m.index).trim();
+    return { text: text || '30분 쉬기', key: /이산화탄소|CO[₂2]/iu.test(m[1]) ? 'co2' : 'pm' };
+  }
   function foodRoute(input) {
     const suffix =
       /(?:[,;·]\s*|\s+(?:그리고|and)\s+)(?:(?:(?:첫(?:\s*번째)?|마지막|(\d+)\s*번째)\s*(?:한\s*)?|한\s*)입(?:을)?\s*추적(?:해\s*줘)?|trace (?:(?:the )?(?:a |first |last )?bite|bite\s+(\d+)))[.!?]*\s*$/iu.exec(
@@ -422,10 +433,11 @@
     const weather = I.weather(s);
     if (weather) return { sky: weather };
     const text = I.link(s)?.request || s;
-    const food = foodRoute(text);
-    const trace = urineRoute(food?.text ?? text);
-    const direct = trace?.text ?? food?.text ?? text;
-    const inspection = food ? { foodTrace: food.number } : {};
+    const air = roomRoute(text);
+    const food = !air && foodRoute(text);
+    const trace = !air && urineRoute(food?.text ?? text);
+    const direct = air?.text ?? trace?.text ?? food?.text ?? text;
+    const inspection = air ? { airMap: air.key } : food ? { foodTrace: food.number } : {};
     const span = S.HomeOvernight?.interval(direct);
     async function overnight(goal, edit) {
       const setup = edit ? simulate(record, edit) : null;
@@ -450,6 +462,11 @@
           fail('foodTraceSyntax');
         return { ...action, ...inspection };
       }
+      if (air) {
+        if (!action.condition && !action.jobs?.some((j) => !j.visit && j.id !== 'window'))
+          fail('airMapSyntax');
+        return { ...action, ...inspection };
+      }
       if (!trace) return action;
       if (!action.condition && !action.jobs?.some((j) => !j.visit && j.id !== 'window')) fail('traceSyntax');
       return { ...action, urineTrace: trace.showSample ? 'sample' : true };
@@ -463,6 +480,7 @@
         ...(request ? { setup: simulate(record, request.edit) } : {}),
       };
     const auto = living(request?.text ?? direct);
+    if (air && (auto || (request && !request.text))) fail('airMapSyntax');
     if ((food || trace) && (auto || (request && !request.text)))
       fail(food ? 'foodTraceSyntax' : 'traceSyntax');
     if (!request) return auto ? { living: auto } : route(direct, record.day);

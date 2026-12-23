@@ -321,6 +321,90 @@ def test_portrait_link_keeps_the_same_visit_without_webgl(staged_page, route):
     assert not requests and not errors
 
 
+def test_room_flow_preview_moves_a_probe_and_never_commits_the_forecast(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.emulate_media(reduced_motion="reduce")
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/airflow", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat] #hm-journey-air[data-complete=true]")
+    page.context.set_offline(True)
+    page.on("request", requests.append)
+    root = page.locator("#hm-root")
+    pane = page.locator("#hm-journey-air")
+
+    def act(key):
+        page.locator(f'[data-hm="journey-air-{key}"]').click()
+
+    def wait(key, value):
+        page.wait_for_selector(f'#hm-journey-air[data-{key}="{value}"]')
+
+    def number(key):
+        return float(pane.get_attribute("data-" + key))
+
+    def export():
+        with page.expect_download() as item:
+            act("csv")
+        return list(csv.DictReader(io.StringIO(item.value.path().read_text())))
+
+    wait("at", 10)
+    wait("render", "canvas")
+    wait("key", "pm")
+    assert number("plan") == pytest.approx(25.721, abs=0.005)
+    assert number("alt") == pytest.approx(10.038, abs=0.005)
+    data = export()
+    assert len(data) == 62
+    assert data[0]["preceding_activity"] == ""
+    assert data[20]["preceding_activity"] == "bike"
+    assert data[22]["preceding_activity"] == "sofa"
+    assert data[20]["outdoor_pm25_ug_m3"] == "32.64"
+    assert float(data[20]["pm25_ug_m3"]) == pytest.approx(number("plan"))
+    page.select_option("#haf-site", "bed")
+    wait("site", "bed")
+    assert number("plan") < 11
+    page.select_option("#haf-site", "bike")
+    act("co2")
+    wait("key", "co2")
+    assert number("plan") == pytest.approx(1651.80, abs=0.1)
+    page.locator("#haf-time").press("End")
+    wait("at", 30)
+    assert number("plan") < 600
+    prior = number("plan")
+    act("set-50")
+    wait("opening", 50)
+    wait("complete", "true")
+    assert number("plan") == prior
+    page.locator("#haf-height").press("Home")
+    wait("height", 0)
+    pane.locator("summary").click()
+    page.select_option("#haf-inlet", "high")
+    wait("reverse", "true")
+    page.select_option("#haf-mix", "0.036")
+    wait("diffusion", "0.036")
+    wait("complete", "true")
+    updated = export()
+    assert updated[21]["opening_pct"] == "50"
+    assert updated[21]["inlet"] == "upper"
+    assert float(updated[21]["sensor_y_m"]) < 0.3
+    assert updated[20]["co2_emitted_L"] == data[20]["co2_emitted_L"]
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert pane.evaluate("e=>e.scrollWidth<=e.clientWidth")
+    assert page.locator("#haf-height").bounding_box()["width"] >= 60
+    page.click("[data-hm=journey-trace-open]")
+    assert pane.is_hidden()
+    act("open")
+    assert page.is_hidden("#hm-journey-trace")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-journey-air", state="hidden")
+    page.click("[data-hm=journey-back]")
+    assert page.url.endswith("#world/home")
+    assert root.get_attribute("data-actions") == "0"
+    assert root.get_attribute("data-minute") == "0"
+    assert not requests and not errors
+
+
 def test_motility_mri_cycle_and_exports_leave_the_intake_and_home_frozen(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 390, "height": 844})
@@ -375,6 +459,7 @@ def test_motility_mri_cycle_and_exports_leave_the_intake_and_home_frozen(staged_
     act("s0")
     act("peak")
     wait("mark", 1)
+    wait("phase", 0.755)
     assert number("seconds") == pytest.approx(14.852459, abs=1e-5)
     page.select_option("#hg-window", "2")
     wait("index", 2)
