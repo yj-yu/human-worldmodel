@@ -116,7 +116,8 @@ flat in int material,layer;
 in vec2 chart;
 in vec3 roomLight;
 `;
-  const capture = `#version 300 es
+  const capture = (fabric) => `#version 300 es
+#define QUICK
 precision highp float;
 precision highp int;
 ${surface}
@@ -129,6 +130,8 @@ uniform sampler2D grain,monitor,uRoom;
 ${hash2}
 ${noise}
 ${pattern}
+float sat(float x){return clamp(x,0.,1.);}
+${fabric}
 void main(){
 ${cutaway}
  worldZ=vec4(P,gl_FragCoord.z);
@@ -146,7 +149,10 @@ ${cutaway}
  }
  lightV=vec4(payload,chart.y);
  // The 5-bit material and 3-bit layer fit in the alpha byte.
- colourType=vec4(C,float(8*material+layer)/255.);
+ // Evaluate knit seams while neighbours still belong to the same
+ // primitive. The deferred pass sees different surfaces at its edges.
+ vec3 tint=material==28?jersey(chart,C):C;
+ colourType=vec4(tint,float(8*material+layer)/255.);
 }
 `;
   const common = `
@@ -802,7 +808,10 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
       else if(region==6.)albedo*=.657+.328*sin(3.14159*chart.y);
    }
  }
- else if(m==28)albedo=jersey(chart,albedo);
+#ifndef DEFERRED
+ // Use the same RGBA8 albedo precision as the moving geometry pass.
+ else if(m==28)albedo=roundEven(255.*jersey(chart,albedo))/255.;
+#endif
  else if(m==29)albedo=jerseySleeve(chart,albedo);
 #else
  if(m==1||m==2||m==4){
@@ -1272,7 +1281,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
   S.HomeMaterials = Object.freeze({
     vs,
     fs,
-    capture,
+    capture: capture(cloth),
     sky,
     copy,
     background,
