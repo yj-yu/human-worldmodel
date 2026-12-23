@@ -33,6 +33,7 @@
  uniform mat4 uLinks[11];
  uniform bool uLinked;
  uniform vec2 uMotion;
+ uniform vec2 uAntrum;
  uniform highp int uLayer;
  out vec3 world, normal, dye, pos, native;
  out float light;
@@ -44,6 +45,23 @@
    kind=floor(aInfo.y/4096.);
    float c=aInfo.x;
    vec3 base=vec3(floor(c/65536.),floor(mod(c,65536.)/256.),mod(c,256.))/255.;
+   if(uLayer==1&&uAntrum.x>0.){
+     // GastricRenderer stores millimetres on axes rotated 45 degrees
+     // about atlas x. The normal rotates without the origin shift.
+     mat3 axes=mat3(1.,0.,0.,0.,.70710678,-.70710678,0.,.70710678,.70710678);
+     vec3 offset=vec3(0.,1.175,.05),turn=vec3(-1.,1.,-1.);
+     vec3 mm=offset+.001*(axes*aPos);
+     native=offset+.001*(axes*aFiber);
+     pos=turn*(mm-vec3(0.,${S.HomeSection.anchor},0.));
+     world=(uModel*vec4(pos,1.)).xyz;
+     normal=mat3(uModel)*(turn*(axes*aNorm));
+     kind=aInfo.x;
+     const int ids[5]=int[5](${['FJ2564', 'FJ2563', 'FJ2573', 'FJ3499', 'FJ3594'].map((k) => S.Body.anatomy().ranges.get(k).id).join(',')});
+     id=float(ids[int(aInfo.y)-1]);
+     light=.944;dye=vec3(.85,.37,.31);
+     gl_Position=uVP*vec4(world,1.);
+     return;
+   }
    if(uLinked&&uLayer==0){
       world=(uLinks[10]*vec4(aPos,1.)).xyz;
       normal=transpose(inverse(mat3(uLinks[10])))*aNorm;
@@ -167,7 +185,57 @@
    float sheen=1., scatter=1.;
    vec3 tint;
    vec3 emission=vec3(0.);
-   if(uLayer==5){
+   if(uLayer==1&&uAntrum.x>0.){
+     // The material coordinate travels with the wall. Split highlights
+     // across the cut lip, the folded mucosa and the outer membrane.
+     vec2 yz=(p.yz-vec2(1175.,50.))*.70710678;
+     float h=yz.x-yz.y,z=yz.x+yz.y;
+     vec2 arch=vec2(.86*(p.x-14.),h-3.);
+     float radius=length(arch);
+     float stria=.5+.5*silk(3.84*(radius-.15*z)+11.*mottling+4.5*sheet);
+     float twig=field(.153*p+.58*mottling+.09*sheet)-.5;
+     float trace=1.-smoothstep(.006,.018+.68*fwidth(twig),abs(twig+.07*mottling));
+     trace*=smoothstep(-.29,.337,sheet+.45*mottling);
+     float cap=.9*lace;
+     if(kind==2.){
+       // A staggered second set of crests interrupted by shallow
+       // grooves breaks up the long folds near the greater curvature.
+       float warp=field(p*vec3(.062,.069,.04)+1.2*mottling)-.5;
+       float bend=radius-.22*z+2.13*sin(z*.21+4.5*mottling)+8.4*mottling+2.72*sheet+5.7*warp;
+       float loops=.5+.5*silk(.747*bend);
+       float branches=.5+.5*silk(1.325*bend+.13*h+5.9*warp);
+       float local=field(p*.041+4.7+.27*sheet);
+       float ridge=mix(loops,branches,.54*smoothstep(.31,.78,local));
+       float crest=pow(max(0.,ridge),.43);
+       float pocket=pow(1.-ridge,3.);
+       float velvet=field(.34*p+1.35*sheet)-.5;
+       tint=mix(vec3(.53,.106,.103),vec3(.99,.537,.431),crest);
+       tint*=.927-.165*pocket+.14*sheet+.209*velvet+.071*stria+.08*warp;
+       tint-=cap*vec3(.079,.18,.155)+trace*vec3(.069,.133,.115);
+       height+=1.04*crest-.29*pocket+.053*stria+.135*velvet+.1*twig;
+       sheen=1.19;scatter=1.22;
+     }else if(kind==3.){
+       tint=mix(vec3(.794,.295,.229),vec3(1.,.783,.532),.5+.4*stria+.32*sheet);
+       height+=.19*stria;sheen=.62;
+     }else if(kind==7.){
+       tint=vec3(.724,.092,.093)+.088*sheet+.064*micro;
+       height*=.4;sheen=1.1;
+     }else{
+       tint=kind==1.?vec3(.892,.399,.321):vec3(.748,.311,.247);
+       tint+=vec3(.097,.122,.091)*(mottling+.84*sheet)+vec3(.074,.07,.046)*micro+.059*stria;
+       tint=mix(tint,vec3(.375,.032,.064),min(.87,cap+.22*trace));
+       height+=.037*stria+.055*twig;
+       sheen=.95;
+     }
+     if(kind<=3.&&h<0.){
+       float arc=abs(p.x-uAntrum.y);
+       float scale=max(.1,.72*fwidth(p.x));
+       float hit=1.-smoothstep(.35,.55+scale,arc);
+       vec3 mark=uAntrum.y<0.?vec3(1.,.676,.172):uAntrum.y>9.?vec3(.764,.516,1.):vec3(.182,.946,.883);
+       tint=mix(tint,mark,.92*hit);
+       emission+=mark*(.329*hit+.215*exp(-.61*arc));
+     }
+   }else if(uLayer==5){
      float hilum=1.-smoothstep(31.,44.,abs(p.x)+2.*sheet+3.*mottling);
      hilum*=1.-smoothstep(6.,24.,abs(p.y-(p.x>0.?1115.:1098.)));
      float fibre=silk(p.y*1.11+.71*p.z+2.6*wave);
@@ -345,6 +413,7 @@
  uniform vec4 uFocus;
  uniform vec2 uTransit;
  uniform bool uIntake;
+ uniform vec2 uAntrum;
  uniform highp int uLayer, uMode;
  uniform bool uGhost, uPick, uSolo;
  uniform float uSelected;
@@ -601,14 +670,14 @@
     let frozenKey = null,
       frozen = null,
       restored = 0;
-    function upload(layer) {
+    function upload(layer, dynamic = false) {
       const vao = gl.createVertexArray(),
         v = gl.createBuffer(),
         i = gl.createBuffer();
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, v);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i);
-      gl.bufferData(gl.ARRAY_BUFFER, layer.vertices, gl.STATIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, layer.vertices, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, layer.indices, gl.STATIC_DRAW);
       for (let k = 0; k < 4; k++) {
         gl.enableVertexAttribArray(k);
@@ -619,7 +688,24 @@
         gl.deleteBuffer(v);
         gl.deleteBuffer(i);
       });
-      return vao;
+      return dynamic ? { vao, array: v } : vao;
+    }
+    let stomach;
+    const coats = new Map();
+    function gastricBuffer(signal) {
+      stomach ??= S.HomeGastric.surface();
+      const frame = stomach.frame(signal);
+      const { mesh, wall } = frame;
+      if (!coats.has(wall)) {
+        coats.set(wall, { ...upload(mesh, true), frame });
+      }
+      const coat = coats.get(wall);
+      if (coat.frame !== frame) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, coat.array);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh.vertices);
+        coat.frame = frame;
+      }
+      return { vao: coat.vao, count: mesh.indices.length };
     }
     const limit = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_TEXTURE_SIZE));
     let frames = 0,
@@ -712,6 +798,8 @@
       gl.uniform4fv(u.uFocus, plane);
       gl.uniform2fv(u.uTransit, transit);
       gl.uniform1i(u.uIntake, +!!section.intake);
+      const gastric = section.gastric ? gastricBuffer(section.gastric) : null;
+      gl.uniform2f(u.uAntrum, +!!gastric, section.gastric?.x ?? 0);
       const bolus = section.swallow;
       gl.uniform4fv(u.uBolus, bolus || [0, 0, 0, 0]);
       if (bolus) {
@@ -730,7 +818,7 @@
       if (linked) gl.uniformMatrix4fv(u['uLinks[0]'], false, section.rig.matrices);
       const [ghost, front] = linked
         ? [[], L.layers(section)]
-        : bolus
+        : bolus || gastric
           ? [[0], [1]]
           : section.intake
             ? [[0], [1, 2, 9]]
@@ -739,6 +827,16 @@
       function pass(selected, muted, part = 0) {
         gl.uniform1i(u.uGhost, +muted);
         for (const i of selected) {
+          if (gastric && i === 1) {
+            // Only the backdrop is static. Stream the selected wall
+            // through the same posed depth, picking and garment masks.
+            if (part !== 1) continue;
+            gl.bindVertexArray(gastric.vao);
+            gl.uniform1i(u.uLayer, i);
+            gl.drawElements(gl.TRIANGLES, gastric.count, gl.UNSIGNED_INT, 0);
+            submitted += gastric.count / 3;
+            continue;
+          }
           const limb = i >= 12;
           const ranges = limb ? (part ? [] : [L.indices(i, mode === 5 ? 0 : section.side)]) : chunks[i][part];
           if (!ranges.length) continue;
@@ -800,6 +898,7 @@
             volume,
             ...transit,
             +!!section.intake,
+            +!!gastric,
             ...(trace || []),
             ...(bolus || []),
           ].join('/')

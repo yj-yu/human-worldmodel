@@ -321,6 +321,95 @@ def test_portrait_link_keeps_the_same_visit_without_webgl(staged_page, route):
     assert not requests and not errors
 
 
+def test_motility_mri_cycle_and_exports_leave_the_intake_and_home_frozen(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.emulate_media(reduced_motion="reduce")
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/motility", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#hm-root[data-mode=flat] #hg-study[data-index="4"]')
+    page.context.set_offline(True)
+    page.on("request", requests.append)
+    root = page.locator("#hm-root")
+    study = page.locator("#hg-study")
+    food = page.locator("#hm-journey-food")
+    before = food.evaluate("e=>[e.dataset.at,e.dataset.stomach,e.dataset.absorbed]")
+
+    def act(key):
+        study.locator(f'[data-hm="journey-food-gas-{key}"]').click()
+
+    def wait(key, number):
+        page.wait_for_selector(f'#hg-study[data-{key}="{number}"]')
+
+    def number(key):
+        return float(study.get_attribute("data-" + key))
+
+    def export():
+        with page.expect_download() as item:
+            act("save")
+        return list(csv.DictReader(io.StringIO(item.value.path().read_text())))
+
+    assert number("phase") == 0.5
+    assert number("area") == pytest.approx(3.813736858)
+    assert page.locator("#hg-img-1").evaluate(
+        """c=>c.getContext("2d").getImageData(0,0,c.width,c.height)
+        .data.filter((v,i)=>i%4===3&&v>0).length>2000"""
+    )
+    assert page.is_hidden('[data-hm="journey-food-gas-cut"]')
+    assert "real-time MRI" in page.text_content("#hg-paper")
+    assert "10.1016/j.ijpx.2026.100557" in page.text_content("#hg-cite")
+    rows = export()
+    assert len(rows) == 603
+    assert rows[301]["study_meal"] == "solid"
+    assert rows[301]["scan_start_min_after_capsule"] == "82"
+    assert rows[301]["scan_end_min_after_capsule"] == "85"
+    assert rows[301]["timing_source"] == "text"
+    assert rows[300]["occlusion_source"] == "text"
+    assert rows[301]["occlusion_source"] == "figure"
+    assert float(rows[301]["study_mean_occlusion_pct"]) == 42.7
+    assert float(rows[301]["area_cm2"]) == pytest.approx(number("area"))
+    assert float(rows[301]["reduction_pct"]) == pytest.approx(number("reduction") * 100)
+    assert rows[0]["area_cm2"] == rows[-3]["area_cm2"]
+    act("s0")
+    act("peak")
+    wait("mark", 1)
+    assert number("seconds") == pytest.approx(14.852459, abs=1e-5)
+    page.select_option("#hg-window", "2")
+    wait("index", 2)
+    assert export()[0]["timing_source"] == "figure"
+    page.select_option("#hg-window", "0")
+    act("liquid")
+    wait("index", 5)
+    act("relax")
+    wait("phase", 0)
+    act("speed")
+    act("play")
+    page.wait_for_function("Number(document.querySelector('#hg-study').dataset.phase) > .03")
+    act("play")
+    wait("playing", "false")
+    assert number("speed") == 2
+    assert export()[0]["study_meal"] == "liquid"
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert food.evaluate("e=>e.scrollWidth<=e.clientWidth")
+    page.locator("#hg-t").press("End")
+    wait("phase", 1)
+    assert number("seconds") == pytest.approx(60 / 3.14)
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hg-study", state="hidden")
+    assert food.evaluate("e=>[e.dataset.at,e.dataset.stomach,e.dataset.absorbed]") == before
+    page.click("[data-hm=journey-food-gas-open]")
+    act("play")
+    page.click("[data-hm=journey-earlier]")
+    assert study.is_hidden()
+    page.click("[data-hm=journey-back]")
+    assert page.url.endswith("#world/home")
+    assert root.get_attribute("data-actions") == "0"
+    assert root.get_attribute("data-minute") == "0"
+    assert not requests and not errors
+
+
 def test_food_trace_compares_bites_minutes_and_a_whole_sample_offline(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 390, "height": 844})

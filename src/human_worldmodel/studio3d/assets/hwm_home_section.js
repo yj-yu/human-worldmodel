@@ -248,11 +248,13 @@
     }
     const y =
       mode === 3 && s.action?.id === 'table' ? 0.256 : [0.328, 0.398, 0.275, 0.156, 0.101, 0.235][mode];
-    const aim = s.section.intake
-      ? [0, 0.183, 0]
-      : s.section.swallow
-        ? [-0.021, 0.365, -0.028]
-        : (s.section.solo && center(mode, s.section.selected)) || [0, y, 0];
+    const aim = s.section.gastric
+      ? [-0.044, 0.249, -0.05]
+      : s.section.intake
+        ? [0, 0.183, 0]
+        : s.section.swallow
+          ? [-0.021, 0.365, -0.028]
+          : (s.section.solo && center(mode, s.section.selected)) || [0, y, 0];
     if (s.action?.kind === 'asleep' && !s.action.transfer)
       return { pivot: [x - aim[0], 0.85 - aim[2], z - aim[1]], angle: 0, bed: true };
     const { torso, turn, bend, lean } = S.HomeActor.trunk(s, posed);
@@ -329,6 +331,14 @@
     const sink = id === 'sink' || id === 'basin';
     const radius = clamp(1.62 / Math.sqrt(zoom), 1.14, 2.08);
     if (s.section.swallow) return { bearing: -0.409, preferred: 0.312, span: 0.433, width: 0.294, radius };
+    if (s.section.gastric)
+      return {
+        bearing: 0.077,
+        preferred: s.section.gastric.wall ? 0.694 : 0.391,
+        span: 0.211,
+        width: 0.202,
+        radius,
+      };
     if (s.section.intake)
       return {
         bearing: low ? -0.41 : 0.137,

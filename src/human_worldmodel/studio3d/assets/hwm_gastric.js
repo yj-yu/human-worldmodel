@@ -152,9 +152,21 @@
     amplitudes.set(mean, peak);
     return peak;
   }
+  // Optional paired section coordinates and peak depths, ordered from
+  // pylorus to proximal antrum. Only the wall between sites is inferred.
+  function depthAt(x, depth, sites) {
+    if (!sites) return depth;
+    const i = x < sites[1].x ? 0 : 1;
+    const a = sites[i],
+      b = sites[i + 1];
+    return a.depth + (b.depth - a.depth) * smooth(a.x, b.x, x);
+  }
   function wave(phase, study, x) {
     const { speed, cpm, occlusion } = study;
-    return amplitude(occlusion[0] / 100) * shape(Math.cos(tau * (phase + (x * cpm[0]) / (60 * speed[0]))));
+    return (
+      depthAt(x, amplitude(occlusion[0] / 100), study.sites) *
+      shape(Math.cos(tau * (phase + (x * cpm[0]) / (60 * speed[0]))))
+    );
   }
   function bend(p, dest, phase, motion) {
     const omega = (tau * motion.cpm[0]) / (60 * motion.speed[0]),
@@ -165,7 +177,7 @@
         z = p[i + 2];
       const mask = smooth(-19, -7, x) * smooth(34, 16, x) * smooth(7, -22, y);
       if (mask === 0) continue;
-      const strength = depth * shape(Math.cos(tau * phase + x * omega));
+      const strength = depthAt(x, depth, motion.sites) * shape(Math.cos(tau * phase + x * omega));
       const r = 1 - mask * (1 - Math.sqrt(1 - strength));
       const cy = -46 + 14 * smooth(0, -23, x) + 11 * smooth(11, 34, x);
       const cz = -14 * smooth(-1, -18, x);
@@ -197,7 +209,7 @@
   }
   // Intersect a real sagittal plane with the deformed triangles. Use
   // directed segments to integrate signed area without assuming a circle.
-  function slice(mesh, x = 0.2) {
+  function slice(mesh, x = 0.2, distal = false) {
     const { positions: p, faces: f } = mesh;
     const lines = [];
     let sum = 0;
@@ -206,6 +218,7 @@
         b = 3 * f[i + 1],
         c = 3 * f[i + 2];
       if (p[a] < x === p[b] < x && p[b] < x === p[c] < x) continue;
+      if (distal && p[a + 1] > 0) continue;
       let ay, az, by, bz;
       for (let j = 0; j < 3; j++) {
         const u = f[i + j] * 3,
@@ -227,5 +240,41 @@
     }
     return { lines, cm2: Math.abs(sum) / 200 };
   }
-  S.Gastric = Object.freeze({ create, update, volume, measured, wave, amplitude, slice });
+  // Preview sagittal sections of the undilated distal chamber. With the
+  // atlas volume fixed, bend leaves x unchanged, and the compensating
+  // dilation has disjoint support. Only triangles crossing the cut at
+  // rest can ever contribute, including both of their deformed edges.
+  function antralSection(mesh, x) {
+    if (mesh.id !== 0 || !(x >= -14 && x <= 18)) throw new RangeError('antral section');
+    const { rest, faces } = mesh;
+    const indices = [],
+      vertices = [],
+      order = new Map();
+    for (let j = 0; j < faces.length; j += 3) {
+      const a = rest[3 * faces[j]] < x,
+        b = rest[3 * faces[j + 1]] < x,
+        c = rest[3 * faces[j + 2]] < x;
+      if (a === b && b === c) continue;
+      // The same plane can intersect the superior fundus in a
+      // separate loop. Only the negative-y antral lumen is measured.
+      if (rest[3 * faces[j] + 1] > 0) continue;
+      for (let k = j; k < j + 3; k++) {
+        const i = faces[k];
+        if (!order.has(i)) {
+          if (mesh.weights[i] !== 0) throw new Error('Fundal support intersects section');
+          order.set(i, order.size);
+          vertices.push(rest[i * 3], rest[i * 3 + 1], rest[i * 3 + 2]);
+        }
+        indices.push(order.get(i));
+      }
+    }
+    const source = Float64Array.from(vertices);
+    const local = { positions: source.slice(), faces: Uint32Array.from(indices) };
+    return (phase, motion) => {
+      local.positions.set(source);
+      if (motion) bend(source, local.positions, phase, motion);
+      return slice(local, x);
+    };
+  }
+  S.Gastric = Object.freeze({ create, update, volume, measured, wave, amplitude, slice, antralSection });
 })(globalThis);

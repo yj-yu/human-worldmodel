@@ -86,7 +86,7 @@
  </aside>`
      : ''
  }
- ${intake.length ? S.HomeIntakeView.markup(t, btn) : ''}
+ ${intake.length ? S.HomeIntakeView.markup(t, btn, flat) : ''}
  <div id="hm-journey-bottom">
    <div id="hm-journey-context"><span class="hm-glass" id="hm-journey-readout"></span></div>
    <div id="hm-journey-controller" class="hm-glass">
@@ -424,6 +424,7 @@
       panel.dataset.playing = 'false';
     }
     function toggle() {
+      intake?.gastric.close();
       if (playing) pause();
       else {
         if (time >= track.seconds) time = 0;
@@ -437,6 +438,7 @@
       redraw();
     }
     function seek(value) {
+      intake?.gastric.close();
       pause();
       time = clamp(value, 0, track.seconds);
       redraw();
@@ -715,6 +717,7 @@
         e.stopPropagation();
         if (branch) branch.back();
         else if (tracer?.visible) tracer.click('trace-close', cursor);
+        else if (intake?.gastric.active) intake.gastric.close(true);
         else if (intake?.visible) intake.close(true);
         else back();
         return;
@@ -724,6 +727,12 @@
         return;
       }
       if (e.target.closest('select')) return;
+      if (intake?.gastric.active && e.code === 'Space' && !e.target.closest('button')) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!e.repeat) intake.gastric.click('play');
+        return;
+      }
       if (e.code === 'Space' && !e.target.closest('button')) {
         e.preventDefault();
         e.stopPropagation();
@@ -789,8 +798,10 @@
       sheet.scrollTop = scroll;
     }
     pause();
-    if (portion && intake) intake.open(portion);
-    else if (!inspect?.food && inspect && tracer) tracer.open(inspect === 'sample');
+    if (portion && intake) {
+      intake.open(portion);
+      if (inspect.gastric) intake.gastric.open();
+    } else if (!inspect?.food && inspect && tracer) tracer.open(inspect === 'sample');
     else button('back').focus({ preventScroll: true });
     return {
       frame,
@@ -798,7 +809,7 @@
       dispose,
       click,
       get moving() {
-        return playing;
+        return playing || !!intake?.gastric.moving;
       },
     };
   }

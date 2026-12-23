@@ -1051,6 +1051,7 @@
             scene.section?.air,
             scene.section?.transit,
             scene.section?.intake,
+            scene.section?.gastric?.key,
             scene.section?.volume,
             scene.section?.trace,
             scene.section?.swallow,

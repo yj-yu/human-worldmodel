@@ -62474,3 +62474,360 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     font-size: 11px;
   }
 }
+
+/* A motility cycle advances independently of the frozen room. */
+#hm-root #hm-sheet #hm-journey-food [data-hm='journey-food-gas-open'] {
+  width: 100%;
+  height: 34px;
+  color: #ffddb5;
+  background: #2b3c43;
+  border-color: #f1c89554;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+#hm-root #hm-sheet #hm-journey-food [data-hm='journey-food-gas-open'] svg:last-child {
+  margin-left: auto;
+}
+#hm-root #hm-sheet #hm-journey-food[data-gastric='true'] > :not(#hg-study) {
+  display: none;
+}
+#hg-study {
+  font-variant-numeric: tabular-nums;
+}
+#hg-study :is(.hg-head, .hg-options, .hg-buttons, .hg-cap, .hg-ref, .hg-options > div) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#hg-study .hg-head {
+  position: sticky;
+  top: -11px;
+  background: #142c3a;
+  padding: 8px 0 6px;
+  margin: -8px 0 5px;
+  z-index: 2;
+}
+#hg-study .hg-head b {
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: -0.017em;
+  margin-right: auto;
+}
+#hg-study .hg-options {
+  gap: 9px;
+}
+#hg-study .hg-options > div {
+  flex: 1;
+  gap: 2px;
+  background: #08152082;
+  border-radius: 10px;
+  padding: 2px;
+}
+#hm-root #hm-sheet #hm-journey-food #hg-study .hg-options button {
+  border: 0;
+  background: transparent;
+  color: #cfe1ed;
+  padding: 3px 2px;
+  flex: 1;
+  white-space: nowrap;
+}
+#hm-root #hm-sheet #hm-journey-food #hg-study :is(.hg-options, .hg-head) button[aria-pressed='true'] {
+  background: #acefda;
+  color: #102432;
+  font-weight: 700;
+}
+#hg-study :is(.hg-ref, .hg-cap) {
+  justify-content: space-between;
+}
+#hg-study .hg-ref {
+  font-size: 11px;
+  color: #bad4e6;
+  margin: 7px 1px 2px;
+}
+#hg-study .hg-ref span:last-child {
+  color: #9cf0d8;
+}
+#hg-data {
+  font-size: 12px;
+  font-weight: 600;
+  color: #f5faff;
+  margin: 0 1px 9px;
+}
+#hg-cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+#hm-root #hm-sheet #hm-journey-food #hg-cells button {
+  display: flex;
+  flex-flow: column;
+  gap: 0;
+  padding: 7px 2px;
+  border-radius: 12px;
+  background: #0b1b26;
+  color: var(--hg-ink);
+  height: auto;
+  min-width: 0;
+  width: 100%;
+}
+#hm-root #hm-sheet #hm-journey-food #hg-cells button[aria-pressed='true'] {
+  border-color: var(--hg-ink);
+  background: #203948;
+}
+#hg-cells button span {
+  font-size: 11.5px;
+}
+#hg-cells canvas {
+  width: 100%;
+  max-width: 106px;
+  height: auto;
+  aspect-ratio: 210/154;
+  pointer-events: none;
+}
+#hg-cells strong {
+  font-size: clamp(15px, 1.4vw, 20px);
+  letter-spacing: -0.023em;
+  line-height: 1.25;
+}
+#hg-cells small {
+  font-size: 11px;
+  color: #cadbe6;
+}
+#hg-study .hg-cap {
+  font-size: 11px;
+  color: #c1d9e7;
+  margin: 4px 1px;
+}
+#hg-study #hg-cells + .hg-cap {
+  margin-top: 10px;
+}
+#hg-plot {
+  position: relative;
+  height: clamp(62px, 10vh, 103px);
+  background: linear-gradient(#0a1926, #08131c99);
+  border-radius: 8px;
+  margin: 0 2px;
+}
+#hg-plot svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+#hg-plot path {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+  stroke-linecap: round;
+}
+#hg-lines path {
+  stroke-width: 1.6;
+  opacity: 0.8;
+}
+#hg-lines path:last-child {
+  stroke-width: 2.4;
+  opacity: 1;
+}
+#hg-dot {
+  stroke: #efffff;
+  stroke-width: 1.2;
+}
+#hg-needle {
+  stroke: #edf8ff;
+  stroke-width: 1.2;
+}
+#hg-plot .hg-grid {
+  stroke: #96cce134;
+  stroke-width: 1;
+}
+#hm-root #hm-sheet #hm-journey-food #hg-t {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+#hg-plot:focus-within {
+  outline: 2px solid var(--entered);
+  outline-offset: 2px;
+}
+#hg-elapsed {
+  font-size: 13px;
+  color: white;
+}
+#hg-study .hg-buttons {
+  margin-top: 7px;
+}
+#hm-root #hm-sheet #hm-journey-food #hg-study .hg-buttons button {
+  flex: 1;
+  padding-inline: 2px;
+}
+#hm-root #hm-sheet #hm-journey-food #hg-study [data-hm='journey-food-gas-play'] {
+  background: #95ecd5;
+  color: #0a2733;
+}
+#hg-result {
+  color: #edf8ff;
+  margin: 8px 1px 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+#hg-study > :is(small, details) {
+  display: block;
+  color: #bcd5e5;
+  font-size: 11px;
+  line-height: 1.45;
+}
+#hg-study details summary {
+  cursor: pointer;
+  margin-top: 7px;
+  color: #accfee;
+}
+#hg-study details p {
+  margin: 5px 0;
+}
+#hg-study details cite {
+  color: #98e7db;
+  font-style: normal;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+@media (max-width: 1030px), (max-height: 710px) {
+  #hg-study .hg-head {
+    top: -8px;
+    padding-bottom: 4px;
+    margin-bottom: 0;
+  }
+  #hg-study .hg-head b {
+    font-size: 14px;
+  }
+  #hg-study .hg-ref {
+    margin: 4px 0 1px;
+  }
+  #hg-data {
+    font-size: 11px;
+    margin-bottom: 5px;
+  }
+  #hm-root #hm-sheet #hm-journey-food #hg-cells button {
+    padding: 4px 2px;
+  }
+  #hg-cells canvas {
+    max-width: 70px;
+  }
+  #hg-study #hg-cells + .hg-cap {
+    margin-top: 5px;
+  }
+  #hg-plot {
+    height: 53px;
+  }
+  #hg-study .hg-buttons,
+  .hg-cap {
+    margin-block: 3px;
+  }
+}
+@media (max-width: 370px) {
+  #hg-study .hg-head {
+    top: -7px;
+  }
+  #hg-study .hg-options {
+    gap: 3px;
+  }
+  #hm-root #hm-sheet #hm-journey-food #hg-study .hg-options button {
+    font-size: 11px;
+  }
+  #hg-data {
+    font-size: 10.5px;
+  }
+}
+
+@media (max-width: 1030px), (max-height: 710px) {
+  #hm-root #hm-sheet #hm-journey-food #hg-study button {
+    min-height: 32px;
+  }
+  #hm-root #hm-sheet #hm-journey-food #hg-study #hg-cells button {
+    padding: 3px 1px;
+  }
+  #hg-study .hg-buttons {
+    margin-top: 2px;
+  }
+  #hg-study .hg-cap {
+    margin-block: 1px;
+  }
+  #hg-study .hg-head {
+    padding-block: 5px 3px;
+    margin-top: -5px;
+  }
+  #hg-study .hg-options {
+    margin-top: 2px;
+  }
+  #hg-plot {
+    height: 48px;
+  }
+  #hg-cells canvas {
+    max-width: 67px;
+  }
+}
+@media (max-width: 680px) and (min-height: 620px) {
+  #hm-root #hm-journey[data-tracing='true']:has(#hg-study:not([hidden])) {
+    grid-template-rows: auto minmax(62px, 1fr) minmax(346px, min(46%, 470px)) auto;
+  }
+}
+@media (max-width: 680px) and (min-height: 481px) and (max-height: 695px) {
+  #hm-root #hm-journey:has(#hg-study:not([hidden])) #hm-journey-stops {
+    display: none;
+  }
+}
+
+@media (min-height: 481px) and (max-height: 619px) and (max-width: 680px) {
+  #hm-root #hm-sheet #hm-journey-food #hg-cells button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: center;
+  }
+  #hg-cells button span {
+    grid-column: 1 / -1;
+  }
+  #hg-cells canvas {
+    grid-row: 2 / span 2;
+  }
+  #hg-cells strong {
+    font-size: 13px;
+  }
+  #hg-cells small {
+    font-size: 10.5px;
+  }
+}
+
+@media (max-height: 803px) and (max-width: 680px), (max-height: 580px) {
+  #hg-study .hg-buttons {
+    position: sticky;
+    bottom: -9px;
+    z-index: 2;
+    background: #112637;
+    padding-block: 5px 6px;
+  }
+  #hm-root #hm-sheet #hm-journey-food #hg-study :is(button, input, summary) {
+    scroll-margin-bottom: 47px;
+  }
+  #hm-root #hm-sheet #hm-journey-food #hg-study .hg-buttons button {
+    scroll-margin-bottom: 0;
+  }
+}
+
+#hm-root #hm-sheet #hm-journey-food #hg-window {
+  flex: 1.25;
+  padding-inline: 5px;
+  color: #dff9ef;
+  background: #1a3c47;
+  height: 37px;
+}
+@media (max-width: 1030px), (max-height: 710px) {
+  #hm-root #hm-sheet #hm-journey-food #hg-window {
+    font-size: 11.5px;
+    height: 33px;
+  }
+}

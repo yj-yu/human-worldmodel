@@ -44,7 +44,7 @@
   // A cut follows material coordinates so it remains on the same portion
   // of the wall throughout the contraction. Interpolate both lips on each
   // triangle edge, and use the exact same vertices for their joining strip.
-  function topology(state, mode, cut, arteries = false) {
+  function topology(state, mode, cut, arteries = false, inlet = 86) {
     const triangles = [],
       refs = [];
     for (const m of state.meshes) {
@@ -69,7 +69,7 @@
         if (!byEdge.has(key)) byEdge.set(key, point(a, b, da / (da - db)));
         return byEdge.get(key);
       }
-      const distance = (i) => (hollow ? cut - rest[i + 2] : id === 1 ? 86 - rest[i + 1] : 1);
+      const distance = (i) => (hollow ? cut - rest[i + 2] : id === 1 ? inlet - rest[i + 1] : 1);
       function add(a, b, c) {
         triangles.push(a, b, c);
         if (hollow) triangles.push(a + 1, c + 1, b + 1);

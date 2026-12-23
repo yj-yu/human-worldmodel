@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 EXTRA = """
 atlas_data atlas_details skin_model world_data atlas_renderer body
-meal_model pathway urinary_data urinary gastric pathway_mesh lv_data lv
+meal_model pathway urinary_data urinary gastric_data gastric gastric_fill gastric_render gastric_cycle_data home_gastric pathway_mesh lv_data lv
 breath_data lung_model home_breath home_dishes home_section gait_rig home_limbs home_section_gl home_swallow
 """
 
@@ -34,7 +34,7 @@ COMPARE = """
     changed = 0,
     serial = 0;
   const moving = [];
-  function draw(mode, peel, phase, reference, trace = null, moving = true, swallow = null, intake = null) {
+  function draw(mode, peel, phase, reference, trace = null, moving = true, swallow = null, intake = null, gastric = null) {
     const motion = S.HomeBreath.read(data, 0, { elapsed: 0, turns: 0 }, phase);
     const section = {
       mode,
@@ -49,6 +49,7 @@ COMPARE = """
       contrast: 1,
       transit: intake || [0, 0],
       intake: !!intake,
+      gastric,
       trace,
       swallow,
       ...H.sample(data, 0, motion, (phase * data.hr[0]) / data.breaths[0]),
@@ -155,7 +156,24 @@ COMPARE = """
     }
     if (first.some((v, i) => v !== last[i])) throw Error('Intake did not rewind');
   }
-  return { pairs, frames, restored, changed, moving, changes, transitChanges, intakeChanges };
+  const waveChanges = [];
+  for (const moving of [true, false]) {
+    let last, first;
+    for (const args of [[4,0],[4,.5],[4,.5,0],[4,.5,0,false],[9,.5],[4,1]]) {
+      const wave = S.HomeGastric.signal(...args);
+      const b = draw(3, 0, 0, false, null, moving, null, null, wave),
+        a = draw(3, 0, 0, true, null, moving, null, null, wave);
+      if (a.some((v, i) => v !== b[i])) throw Error('Stale stomach ' + JSON.stringify({ args, moving }));
+      if (last) {
+        const n = a.reduce((n, v, i) => n + Number(v !== last[i]), 0);
+        if (n < 8) throw Error('Invisible wave ' + JSON.stringify({ args, moving, n }));
+        waveChanges.push(n);
+      } else first = a;
+      last = a;
+    }
+    if (first.some((v, i) => v !== last[i])) throw Error('Gastric cycle did not close');
+  }
+  return { pairs, frames, restored, changed, moving, changes, transitChanges, intakeChanges, waveChanges };
 }
 """
 

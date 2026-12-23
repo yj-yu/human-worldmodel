@@ -1495,7 +1495,7 @@
       if (!journey) return;
       journey.dispose();
       journey = null;
-      if (root.location.hash === '#world/food-trace') {
+      if (['#world/food-trace', '#world/motility'].includes(root.location.hash)) {
         try {
           root.history.replaceState(root.history.state, '', '#world/home');
         } catch {
@@ -1831,7 +1831,7 @@
       present({ jobs: [{ id: 'table', input }] });
       $('manual').checked = true;
     }
-    async function read(text) {
+    async function read(text, gastric = false) {
       if (busyNow()) return;
       close(false);
       scene.cancel();
@@ -1925,7 +1925,7 @@
         if (result.condition) reviewCondition(result);
         else present(result);
         if (proposed.length && !result.suggested) {
-          if (result.foodTrace) previewJourney({ food: result.foodTrace });
+          if (result.foodTrace) previewJourney({ food: result.foodTrace, gastric });
           else if (result.urineTrace) previewJourney(result.urineTrace);
         }
       } catch (e) {
@@ -2461,7 +2461,7 @@
           )
         : options.request;
       $('input').value = text;
-      read(text);
+      read(text, !!options.gastric);
     }
     return {
       dispose() {

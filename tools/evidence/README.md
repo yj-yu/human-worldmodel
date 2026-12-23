@@ -919,9 +919,17 @@ We locate diagonal mean crosses in the 1600 × 674 resolution of Fig. 2 by maxim
 | Liquid, 7 | 3.14 ± 0.29 | 2.11 ± 0.28 | 19.8 ± 14.7 |
 | Liquid, 85 | 2.92 ± 0.13 | 1.97 ± 0.25 | 57.8 ± 19.9 |
 
+#### Three sections of the antrum
+
+[The home replay](https://yj-yu.github.io/human-worldmodel/#world/motility) also uses the intervening scans and all three sections. [gastric_wave.py](gastric_wave.py) adapts Figs. 5–7 of [Neubauer et al., Int J Pharm X, 2026](https://doi.org/10.1016/j.ijpx.2026.100557) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Participants ate the egg-white sandwich or consumed 200 mL of isocaloric Fresubin Energy within 15 minutes. They were scanned supine. All ten rows come from the same crossover study. The authors found no significant effect of meal type on occlusion. The apparent speed is derived from frequency times a length (three slice thicknesses plus twice the individual inter-slice distance). Treat the means as constraints on the illustration.
+
+The script verifies three JPEG hashes and the article XML. Figures 5 and 6 use a colour-weighted centroid of the red or blue lines on either side of the error bars. The scale is 146.5 vertical pixels per unit. For Fig. 7 the script estimates each bar’s colour near its base and interpolates half coverage at the upper edge. It uses the second lightest of five columns to suppress the whisker and reads the axis at 2.93 pixels per percentage point. Slice numbers follow the legend even when two bars are almost equal. The four text rows above must agree with the figures to within two vertical pixels on every axis. Their means and SDs supersede those estimates.
+
+Of the 30 occlusion means, 4 are from the text and 26 are digitised. For frequency and apparent speed, 8 of 20 means are from the text. Approximate values are marked in the UI and tagged in the CSV. Only the text endpoints supply SDs. Pixel agreement does not bound between-person variability. The [mesh calculation](../atlas/HOME.md#antral-motion) applies the paper’s reference-area rule to a synthetic cycle. Agreement with those targets does not test predictive performance.
+
 #### Reproduce the two gastric studies and drink comparisons
 
-Use Poppler `pdftotext` (tested with 25.03.0), NumPy, Pillow with WebP support (tested with 12.3.0) and Node. Inputs are external. The two scripts only emit aggregate summaries.
+Use Poppler `pdftotext` (tested with 25.03.0), NumPy, Pillow with WebP support (tested with 12.3.0) and Node. Inputs are external. The scripts only emit aggregate summaries.
 
 ```sh
 work=$(mktemp -d)
@@ -934,4 +942,10 @@ f=414_2026_3836_Fig2_HTML.webp
 curl -fsSL "https://pmc-oa-opendata.s3.amazonaws.com/PMC13499749.1/$f" -o "$work/$f"
 python tools/evidence/drinks.py "$work" --check
 python tools/evidence/gastric.py "$work" --check
+mkdir -p "$work/motility"
+for i in 5 6 7
+do
+  curl -fsSL "https://pmc-oa-opendata.s3.amazonaws.com/PMC13195351.1/gr$i.jpg" -o "$work/motility/gr$i.jpg"
+done
+python tools/evidence/gastric_wave.py "$work" --check
 ```

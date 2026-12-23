@@ -6,7 +6,7 @@
     I = S.HomeIntake,
     J = S.HomeJourney;
   const f = (x, d = 2) => Number(x.toFixed(d));
-  function markup(t, btn) {
+  function markup(t, btn, flat) {
     const icon = S.WorldView.icon,
       b = (id, label, body = label, extra = '') => btn('food-' + id, label, body, extra);
     return `<aside id="hm-journey-food" hidden aria-label="${t('섭취량 추적', 'Intake trace')}">
@@ -45,12 +45,14 @@
        ${b('hour', t('식사를 마친 지 한 시간', 'One hour after the meal'), t('식후 1시간', 'Meal +1 h'))}
        ${b('void', t('식사 후 첫 검체를 별도로 열기', 'First sample after the meal'), icon('water', 14) + t('검체', 'Sample'))}
       </div>
+      ${b('gas-open', t('위 수축 연구 재생', 'Play the gastric motion study'), icon('play', 14) + t('위 수축 · 세 단면', 'Stomach wave · 3 slices') + icon('right', 14), 'aria-controls="hg-study"')}
       <div class="hi-detail">
         <div><span>${t('위 · 고형 / 액상', 'Stomach · Solid / liquid')}</span><strong id="hi-pools"></strong></div>
         <div><span>${t('누적 전신 순환 유입', 'Cumulative appearance')}</span><strong id="hi-systemic"></strong></div>
         <div><span>${t('현재 유입 속도', 'Appearance rate')}</span><strong id="hi-rate"></strong></div>
       </div>
       <small id="hi-note">${t('1분 간격으로 모의한 가용 탄수화물입니다. 흡수량의 80%가 전신 순환에 들어간다고 가정합니다. 혈당과 요당은 전신 기준입니다.', 'One-minute model of available carbs. Assumes 80% of uptake enters circulation. Blood and urine glucose describe the whole body.')}</small>
+      ${S.HomeGastricView.markup(t, b, icon, flat)}
     </aside>`;
   }
   function create({
@@ -85,9 +87,19 @@
       sample,
       previous = -1;
     const rows = new Map();
+    const gastric = S.HomeGastricView.create({
+      pane,
+      b,
+      t,
+      flat,
+      pause,
+      redraw,
+      save,
+      icon: S.WorldView.icon,
+    });
     // Leave the title and a way back in reach when the panel scrolls.
     function measure() {
-      if (pane.hidden) return;
+      if (pane.hidden || gastric.active) return;
       const more = b('more');
       const end = pane.scrollHeight - pane.clientHeight;
       more.hidden = end < 2;
@@ -197,7 +209,9 @@
       select(which, which === 1 ? meal.count : 1);
     }
     function draw(frame) {
-      if (pane.hidden || previous === frame.at) return;
+      if (pane.hidden) return;
+      gastric.draw();
+      if (previous === frame.at) return;
       const at = frame.at;
       previous = at;
       const q = main.read(at);
@@ -249,6 +263,7 @@
     }
     function close(focus = false) {
       if (pane.hidden) return;
+      gastric.close();
       pane.hidden = true;
       panel.dataset.tracing = 'false';
       delete panel.dataset.intake;
@@ -278,6 +293,7 @@
     function click(key) {
       if (key === 'food-open') return pane.hidden ? open() : close(true);
       if (pane.hidden) return;
+      if (key.startsWith('food-gas-')) return gastric.click(key.slice('food-gas-'.length));
       switch (key) {
         case 'food-more':
           pane.scrollTop = b('more').dataset.back === 'true' ? 0 : pane.scrollHeight;
@@ -310,6 +326,7 @@
     }
     function apply(section) {
       if (pane.hidden || section.mode !== 3) return;
+      if (gastric.active) return gastric.apply(section);
       section.transit = main.read(previous).signal;
       section.intake = true;
     }
@@ -323,6 +340,7 @@
       close,
       click,
       apply,
+      gastric,
       dispose: () => observer.disconnect(),
       get visible() {
         return !pane.hidden;

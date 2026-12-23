@@ -237,6 +237,19 @@ python tools/atlas/check_home_section.py --chromium /usr/bin/chromium
 
 The Node check compares the sum of portion histories at every minute against the ordinary meal ledger. It includes an interrupted and resumed plate, fractional servings, a later meal that changes the shared emptying delay, and a mixed activity route. The WebGL check cycles an unlabelled digestive view, an empty tag, two nonzero tags and the original view, with and without motion. It compares cached surfaces to a fresh draw on every transition.
 
+## Antral motion
+
+Open `#world/motility` or select **Stomach wave · 3 slices** in an intake forecast. The household preview, portion selection and the study clock are independent. Escape or the back arrow restores the portion. Moving the household cursor closes the study. The experiment has no write path into digestion, bladder history or the saved day.
+
+`HomeGastric` reads ten sets of [aggregate measurements](../evidence/README.md#three-sections-of-the-antrum). One display cycle lasts 60 divided by the mean cycles per minute. The crest moves toward decreasing x using the reported apparent speed as a phase assumption. The middle plane starts relaxed and reaches maximum contraction halfway through the cycle. Closing the loop exactly at 1 avoids a seam. Neither a subject-specific velocity nor a within-person sequence of wall positions is available.
+
+* The three planes lie at local x = −5.8, 4.2, 14.2 mm in order from the pylorus. This spacing is a display choice. The study used 5 mm slices with individual inter-slice distances of 7.5–15 mm. The mesh uses infinitesimal planes and has no registration to the study scans.
+* The calibrated radial amplitude varies smoothly between the sites. Fundal compensation preserves the enclosed volume of the level-two atlas mesh (about 562.35 mL). The procedural surface and the section solver evaluate the same deformation. The atlas volume carries no information about the size of a meal or gastric contents in the study.
+* `Gastric.antralSection` intersects the deformed triangles with a fixed plane. Keeping the lower loop prevents a second intersection with the upper stomach from distorting proximal areas. The outlines correspond to these intersections. The dashed contour is the relaxed geometry.
+* Sample 200 phases excluding the duplicate endpoint. The reference for each area is the mean of ranks 10 and 11 in descending order. Reduction is the nonnegative fraction lost from that reference. Plot and CSV repeat the endpoint, yielding 603 rows over three sections. The per-frame outlines and readouts are evaluated at the cursor phase, which may fall between samples.
+
+The mean reduction printed next to peak time comes from evaluating the mesh. It differs slightly from the group target above the sections. Agreement is an internal calibration check because the target sets the deformation itself. No meal-specific physiological response is inferred. `node tests/home_gastric.cjs` checks all ten windows, the CSV, phases, area cuts and volume conservation. `python tools/atlas/check_home_section.py` tests the rendered surface and depth. Repeat with `--forward` to check the alternate shader.
+
 ## One swallow
 
 Open `#world/swallow` or pause a household meal, water or coffee visit. The single-swallow inspector has no write path to the action controller. Its portion picker stays inside the retained part of the visit. Leaving the inspector restores the exact paused minute and any nested hand and jaw preview. A gesture can stand for multiple swallows. No mass from this display enters the solver.
