@@ -500,7 +500,9 @@
       else {
         // In a reviewed home route the stand-alone noun after an explicit
         // rest means a void. Leave destination names and measurement queries alone.
-        const source = location(/^소변[.!]?$/u.test(line) ? '배뇨' : line);
+        const source = location(
+          line.replace(/(^|(?:마시고|먹고|쉬고|그리고|,)\s*)소변(?=[.!?]?$)/u, '$1배뇨'),
+        );
         const result = await analyze(source.text, {
           start: (cursor.start + cursor.at) % 1440,
           height: day.person.height,

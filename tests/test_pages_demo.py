@@ -11420,6 +11420,144 @@ def test_home_journey_scrubs_a_conditional_meal_then_matches_the_run_offline(
     assert not requests and not errors
 
 
+def test_home_can_change_course_at_a_half_meal_and_apply_only_the_reviewed_choice(
+    staged_page,
+):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", requests.append)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def download(key):
+        with page.expect_download() as dl:
+            press(key)
+        return dl.value.path().read_bytes()
+
+    def checkpoint():
+        press("time")
+        data = download("checkpoint")
+        press("back")
+        return data
+
+    def branch(action):
+        press("journey-branch-" + action)
+
+    def choose():
+        page.fill("#hm-input", "초코파이 한 상자 먹고 한 시간 뒤 소변")
+        page.press("#hm-input", "Enter")
+        press("task-tour")
+        press("journey-stop-0")
+        page.wait_for_selector('#hm-journey[data-at="10"]')
+        press("journey-branch")
+        assert "234 g" in page.inner_text("#hm-branch")
+        assert "84 g" in page.inner_text("#hm-branch")
+
+    def run_text(words):
+        page.fill("#hm-branch-input", words)
+        page.press("#hm-branch-input", "Enter")
+        page.wait_for_selector('#hm-journey[data-branch="compare"]')
+
+    before = checkpoint()
+    choose()
+    alt = "물 250mL 마시고 한 시간 뒤 소변"
+    run_text(alt)
+    box = page.locator("#hm-branch")
+    assert box.evaluate("e=>e.scrollWidth<=e.clientWidth")
+    assert box.get_attribute("data-side") == "B"
+    samples = box.locator(".hm-br-voids button")
+    assert samples.count() == 2
+    for sample in samples.all():
+        assert sample.evaluate("e=>e.scrollWidth<=e.clientWidth")
+        assert " mg · " in sample.get_attribute("aria-label")
+        assert " mg/dL" in sample.inner_text()
+        assert "% w/v" in sample.inner_text()
+    assert page.locator("#hm-branch-metric option").count() == 28
+    assert page.inner_text("#hm-branch-time") == "08:51"
+    branch("A")
+    assert box.get_attribute("data-side") == "A"
+    assert page.inner_text("#hm-branch-time") == "08:51"
+    box.locator("summary").click()
+    page.wait_for_selector("#hm-branch-values[open] tbody")
+    assert box.locator("tbody tr").count() == 28
+    assert box.evaluate("e=>e.clientWidth>=e.scrollWidth")
+    branch("signal-glucoseLoss")
+    assert page.input_value("#hm-branch-metric") == "glucoseLoss"
+    assert page.inner_text("#hm-branch-time") == "08:51"
+    page.select_option("#hm-branch-metric", "bladder")
+    page.press("#hm-branch-seek", "End")
+    assert box.get_attribute("data-at") == "81"
+    branch("void-1-70")
+    assert box.get_attribute("data-side") == "B"
+    assert box.get_attribute("data-at") == "70"
+    branch("next")
+    assert "비교용 대기" in box.inner_text()
+    trial = download("journey-csv")
+    assert alt.encode() not in trial
+    branch("edit")
+    page.fill("#hm-branch-input", "80분 쉬고 같은 시각에 소변")
+    branch("compare")
+    page.wait_for_selector("#hm-branch-message:has-text('시각이 지납니다')")
+    branch("return")
+    assert page.inner_text("#hm-branch-text") == alt
+    assert trial == download("journey-csv")
+    page.keyboard.press("Escape")
+    page.wait_for_selector('#hm-journey[data-at="10"]:not([data-branch])')
+    assert page.locator('[data-hm="journey-branch"]').evaluate(
+        "e=>e===document.activeElement"
+    )
+    press("journey-back")
+    press("back")
+    assert checkpoint() == before
+
+    choose()
+    run_text("물 250mL 마시고 A와 같은 시각에 소변")
+    page.set_viewport_size({"width": 568, "height": 320})
+    assert box.evaluate("e=>e.scrollWidth<=e.clientWidth")
+    paired = list(csv.DictReader(io.StringIO(download("journey-csv").decode())))
+    assert len(paired) == 72
+    assert all(row["b_after_plan"] == "0" for row in paired)
+    assert paired[-2]["local_time"] == "09:20"
+    assert float(paired[-2]["a_void_glucose_mg_dl"]) > float(
+        paired[-2]["b_void_glucose_mg_dl"]
+    )
+    branch("review")
+    assert "09:20" in box.inner_text()
+    assert page.get_attribute("#hm-root", "data-minute") == "0"
+    branch("run")
+    page.wait_for_selector('#hm-root[data-minute="81"][data-busy=false]', timeout=60000)
+    assert page.get_attribute("#hm-root", "data-plates") == "1"
+    press("journal")
+    actual = list(csv.DictReader(io.StringIO(download("save").decode())))
+    assert len(actual) == 82
+    assert [r["location"] for r in actual if r["kind"]] == [
+        "table",
+        "sink",
+        "sofa",
+        "toilet",
+    ]
+    columns = [k for k in actual[0] if "b_" + k in paired[0]]
+    assert len(columns) >= 32
+    for row, projected in zip(actual[10:], paired, strict=True):
+        assert all(projected["b_" + k] == row[k] for k in columns)
+    press("back")
+    for minute in (80, 11, 10, 0):
+        press("undo")
+        assert page.get_attribute("#hm-root", "data-minute") == str(minute)
+    assert checkpoint() == before
+    assert not requests and not errors
+
+
 def test_home_hob_cooks_cools_and_plates_one_bowl_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

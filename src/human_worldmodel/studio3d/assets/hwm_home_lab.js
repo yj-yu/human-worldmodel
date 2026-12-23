@@ -152,8 +152,24 @@
         }, delay);
       }
     }
-    function error(e) {
+    function errorText(e) {
       const messages = {
+        branchReference: t(
+          'A에 앞으로의 배뇨가 하나 있을 때만 “같은 시각에 소변”으로 마칠 수 있습니다. 시각을 직접 적어도 됩니다.',
+          'End with “pee at the same time as A” when A has one future void. Or specify a clock time.',
+        ),
+        branchLate: t(
+          'B의 앞선 행동과 이동을 마치면 그 시각이 지납니다. 시각을 더 늦게 정해 보세요.',
+          'Earlier actions and travel in B would miss that time. Choose a later time.',
+        ),
+        homeBranch: t(
+          '시간이 걸리는 행동을 한 가지 이상 입력하세요. 예를 들어 “물 250mL 마시고 한 시간 뒤 소변”처럼 적습니다.',
+          'Enter a timed action, such as “Drink 250 mL water and pee in one hour”.',
+        ),
+        branchClock: t(
+          '시각으로 시작하면 행동만 지정할 수 있습니다. 실내 조건을 바꾸려면 “실내 26도, 20분 쉬기”처럼 입력하세요.',
+          'A later start time can only precede direct actions. For a room change try “room temperature 26°C, rest 20 minutes”.',
+        ),
         taskSyntax: t(
           '“55분 안에 라면, 물 250mL, 자전거 10분, 설거지”처럼 각 목표를 한 번씩 적으세요.',
           'List each goal once, e.g. “Ramen, 250 mL water, cycle 10 min and dishes within 55 minutes”.',
@@ -279,7 +295,10 @@
         air: t('실내 풍속은 0.1~4 m/s입니다.', 'Indoor air speed must be 0.1–4 m/s.'),
         heat: t('실내 온도는 20~36°C입니다.', 'Room temperature must be 20–36°C.'),
       };
-      const text = messages[e.message] || a.errorText(e.message, l);
+      return messages[e.message] || a.errorText(e.message, l);
+    }
+    function error(e) {
+      const text = errorText(e);
       if (open) {
         $('error').textContent = text;
         $('error').hidden = false;
@@ -1193,6 +1212,33 @@
       if (button) button.focus({ preventScroll: true });
       scene.redraw();
     }
+    // Commit the shared prefix only after an explicit review. Actual
+    // movement, thresholds and decisions still run through the controller.
+    function adoptBranch(result, hold) {
+      if (!journey || busyNow()) return;
+      const { point, steps, plan } = result;
+      const start = result.pair[1].track.start;
+      const room = result.weather[1];
+      flow.stop();
+      chain = null;
+      save();
+      close(false);
+      day = start;
+      lights = room.lights;
+      sky = room.sky;
+      revision++;
+      P.stop(player);
+      Object.assign(player, point.player, { p: point.player.p.slice(), yaw: point.player.heading });
+      $('input').value = '';
+      if (plan) {
+        living = { plan, steps: [], hold, next: null };
+        refresh();
+        return choose();
+      }
+      route = steps.map(({ job }) => ({ ...job, hold }));
+      refresh();
+      return followRoute();
+    }
     function previewJourney() {
       const visits =
         open === 'tasks' ? proposedTasks?.forecast.selected?.steps : proposed.map((job) => ({ job }));
@@ -1206,6 +1252,7 @@
         redraw: scene.redraw,
         back: endJourney,
         save: (d) => a.save(csv(d), 'home-forecast.csv'),
+        choice: { adopt: adoptBranch, save: a.save, analyze: a.analyze, errorText },
         weather: { lights: roomDraft?.lights ?? lights, sky: roomDraft?.sky ?? sky, sun },
       });
       scene.redraw();

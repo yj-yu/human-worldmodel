@@ -125,6 +125,7 @@
           p,
           heading,
           phase,
+          before: day,
           day,
           at,
           metres: day.metres - base,

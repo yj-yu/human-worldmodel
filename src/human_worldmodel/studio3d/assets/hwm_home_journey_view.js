@@ -39,7 +39,7 @@
  <div id="hm-journey-head">
   <div class="hm-j-switch hm-glass">
     ${btn('back', t('계획으로 돌아가기', 'Back to plan'), icon('left', 17) + `<span>${t('계획', 'Plan')}</span>`)}
-    <span>${t('가상 예측', 'Forecast')}</span>
+    <span id="hm-journey-badge">${t('가상 예측', 'Forecast')}</span>
     <b id="hm-journey-time"></b>
   </div>
   <div id="hm-journey-layers" class="hm-glass" role="group" aria-label="${t('시점과 레이어', 'Camera and layers')}" ${flat ? 'hidden' : ''}>
@@ -47,6 +47,7 @@
   </div>
   <div class="hm-j-tools hm-glass">
    ${btn('reset', t('처음으로', 'Rewind'), icon('reset', 17))}
+   ${btn('branch', t('이 시각부터 다른 행동 비교', 'Compare a new plan from here'), icon('swap', 17) + '<span>' + t('여기서 바꾸기', 'What if?') + '</span>', 'aria-expanded="false"')}
    ${btn('csv', t('가상 계획 CSV', 'Forecast CSV'), icon('folder', 16) + '<span>CSV</span>')}
   </div>
  </div>
@@ -133,7 +134,7 @@
     };
   }
 
-  function create({ scope, track, l, flat, redraw, back, save, weather }) {
+  function create({ scope, track, l, flat, redraw, back, save, weather, choice }) {
     const { t } = l;
     const sheet = scope.querySelector('#hm-sheet');
     const scroll = sheet.scrollTop;
@@ -157,6 +158,8 @@
     let cursor = J.sceneAt(track, 0),
       drag = null,
       active = -1;
+    let branch = null,
+      visibleTrack = track;
     scope.dataset.journey = mode;
     sheet.scrollTop = 0;
     function say(node, value) {
@@ -206,9 +209,42 @@
       pins = [];
       redraw();
     }
+    function closeBranch() {
+      branch?.dispose();
+      branch = null;
+      button('branch').setAttribute('aria-expanded', 'false');
+      focusBranch();
+      redraw();
+    }
+    function focusBranch() {
+      button('branch').focus({ preventScroll: true });
+    }
+    function beginBranch() {
+      pause();
+      const frame = J.sceneAt(track, time);
+      branch = S.HomeBranchView.create({
+        panel,
+        track,
+        frame,
+        l,
+        weather,
+        redraw,
+        exit: closeBranch,
+        ...choice,
+      });
+      button('branch').setAttribute('aria-expanded', 'true');
+      redraw();
+    }
     function click(key) {
       const kind = key.slice(8);
-      if (kind === 'back') return back();
+      if (kind === 'branch') return branch ? closeBranch() : beginBranch();
+      if (kind === 'back') return branch ? branch.back() : back();
+      if (branch) {
+        if (kind === 'csv') return branch.csv();
+        if (kind.startsWith('layer-')) return layer(kind.slice(6));
+        if (kind.startsWith('branch-')) return branch.click(kind.slice(7));
+        return;
+      }
       if (kind === 'reset') return seek(0);
       if (kind === 'csv') return save(track.day);
       if (kind === 'speed') {
@@ -325,6 +361,15 @@
     }
     function viewport(w, h) {
       const base = panel.getBoundingClientRect();
+      if (branch) {
+        const head = el('head').getBoundingClientRect();
+        const pane = branch.el.getBoundingClientRect();
+        const side = getComputedStyle(branch.el).position === 'absolute';
+        const y = clamp(head.bottom - base.top + 5, 0, 0.43 * h);
+        const width = side ? Math.max(96, pane.left - base.left - 5) : w;
+        const height = Math.max(72, (side ? h : pane.top - base.top) - y - 4);
+        return { x: 0, y, width, height };
+      }
       const side = getComputedStyle(el('measures')).position === 'absolute';
       const top = el(side ? 'head' : 'measures').getBoundingClientRect().bottom - base.top;
       const bottom = base.bottom - el('bottom').getBoundingClientRect().top;
@@ -339,10 +384,19 @@
         if (time >= track.seconds) pause();
       }
       previous = now;
-      cursor = J.sceneAt(track, time);
+      const view = branch?.view;
+      visibleTrack = view?.track ?? track;
+      cursor = view?.frame ?? J.sceneAt(track, time);
       const { scene: s } = cursor;
-      Object.assign(s, weather);
-      readout(cursor);
+      Object.assign(s, view?.weather ?? weather);
+      say(el('badge'), view ? view.title + ' · ' + t('가상 예측', 'Forecast') : t('가상 예측', 'Forecast'));
+      if (view) {
+        say(el('time'), clock(cursor.at));
+        panel.dataset.at = cursor.at;
+        panel.dataset.stop = cursor.clip.stop.index;
+        panel.dataset.clip = cursor.clip.kind;
+        panel.dataset.carrying = cursor.clip.carrying;
+      } else readout(cursor);
       box = viewport(w, h);
       if (mode === 'map') s.mapFrame = box;
       else {
@@ -358,7 +412,7 @@
             cursor,
             ledgers.get(run),
             Number(mode),
-            { left: 0, right: 0, top: box.y, bottom: h - box.height - box.y },
+            { left: box.x, right: w - box.width - box.x, top: box.y, bottom: h - box.height - box.y },
             orbit,
           );
           if (s.action?.kind === 'asleep') s.section.extended = false;
@@ -368,7 +422,7 @@
       return s;
     }
     function overlay(w, h, view) {
-      if (mode === 'map') pins = S.HomeJourneyMap.paint(canvas, w, h, track, cursor, view, box, t);
+      if (mode === 'map') pins = S.HomeJourneyMap.paint(canvas, w, h, visibleTrack, cursor, view, box, t);
       else if (canvas.width) canvas.width = 0;
     }
 
@@ -378,7 +432,12 @@
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
-        back();
+        if (branch) branch.back();
+        else back();
+        return;
+      }
+      if (branch) {
+        e.stopPropagation();
         return;
       }
       if (e.code === 'Space' && !e.target.closest('button')) {
@@ -422,7 +481,10 @@
       const pin = pins.findLast(
         (p) => Math.abs(p.x - x) <= p.width / 2 + 3 && Math.abs(p.y - y) <= p.height / 2 + 3,
       );
-      if (pin) jump(pin.i);
+      if (pin) {
+        if (branch) branch.select(pin.i);
+        else jump(pin.i);
+      }
     });
     canvas.addEventListener(
       'wheel',
@@ -436,6 +498,7 @@
     );
     function dispose() {
       playing = false;
+      branch?.dispose();
       panel.remove();
       delete scope.dataset.journey;
       sheet.scrollTop = scroll;

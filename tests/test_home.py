@@ -2594,6 +2594,256 @@ def test_home_journey_resolves_after_real_walking_and_never_credits_the_full_box
     )
 
 
+BRANCH = (
+    JOURNEY
+    + """
+    require('./hwm_home_branch');
+    const U=HWMStudio.HomeBranch;
+    const eq=(a,b)=>assert(Math.abs(a-b)<1e-7,a+' != '+b);
+    const room={lights:'auto',sky:'clear'};
+    const earlier='초코파이 한 상자 먹고 한 시간 뒤 소변';
+    const path=async (text,day=d)=>{
+      const r=await read(text,{day,...room});
+      return J.build(r.setup?.day??day,player,r.jobs.map(job=>({job})));
+    };
+    const branch=(z,here,text)=>U.project(z,U.checkpoint(here),text,{analyze:Q.parse,weather:room});
+    const signals=r=>{
+      for(const {track,day,rest} of r.pair){
+        assert.equal(day.at,r.end);
+        assert.equal(!!rest,track.day.at<r.end);
+      }
+      const series=Object.keys(U.metrics).map(key=>({key,...U.curve(r,key)}));
+      assert.equal(series.length,28);
+      for(let at=r.end;at>=r.start;at--){
+        const [a,b]=r.pair.map(s=>{
+          const {frame,waiting}=U.sample(s,at);
+          assert.equal(waiting,!!s.rest&&at>=s.track.day.at);
+          assert.equal(frame.at,at);
+          return frame.scene.shown;
+        });
+        for(const {key,rows,max} of series){
+          const x=rows[at-r.start];
+          assert.equal(x.at,at);
+          assert.equal(x.delta,x.b-x.a);
+          assert(Math.abs(max.delta)>=Math.abs(x.delta));
+          eq(H.value(a,key),x.a);
+          eq(H.value(b,key),x.b);
+        }
+      }
+    };
+"""
+)
+
+
+def test_home_branch_uses_only_the_shared_minutes_and_preserves_later_samples_separately():
+    run(
+        BRANCH
+        + """
+        (async()=>{
+          const z=await path(earlier);
+          const mark=minute(z,10),cp=U.checkpoint(mark);
+          const original=JSON.stringify([z.day.log,z.day.run.samples,d.events,player]);
+          const where=JSON.stringify(cp);
+          assert.equal(cp.elapsed,10);
+          assert.equal(cp.day.at,10);
+          assert.equal(cp.day.log.length,1);
+          assert.equal(cp.day.run.samples.length,0);
+          assert.equal(cp.day.log[0].action.sugars,84);
+          assert.equal(H.leftovers(cp.day)[0].left,10);
+          const r=await branch(z,mark,'물 250mL 마시고 한 시간 뒤 소변');
+          assert.deepEqual([r.start,r.end,...r.pair.map(x=>x.track.day.at)],[10,81,81,71]);
+          assert.deepEqual(r.voids,[70,80]);
+          const [a,b]=r.pair;
+          assert.equal(a.day,z.day);
+          assert.equal(b.track.start.at,10);
+          assert.deepEqual(b.track.stops.map(s=>s.step.reason),['drink','rest','bladder']);
+          assert.equal(H.leftovers(b.day)[0].at,0);
+          assert.equal(H.sinkLoad(b.day).count,0);
+          assert.equal(H.sinkLoad(a.day).count,1);
+          assert.equal(b.track.day.log.length,4);
+          assert.equal(b.day.log.length,5);
+          assert.equal(b.day.log.at(-1).id,'wait');
+          assert(!U.urine(a,70)&&!U.urine(b,80));
+          assert(U.urine(b,70).ml>U.urine(a,80).ml);
+          assert(U.curve(r,'glucose').max.delta < -30);
+          assert.throws(()=>U.curve(r,'temperature'),/metric/);
+          assert.throws(()=>U.sample(b,9),/time/);
+          assert.throws(()=>U.sample(a,82),/time/);
+          signals(r);
+          const raw=await U.csv(r).text();
+          assert(!raw.includes("물")&&!raw.includes("한 시간"));
+          const [head,...data]=raw.trimEnd().split('\\r\\n').map(line=>line.split(','));
+          assert.equal(data.length,72);
+          assert(new Set(head).size===head.length);
+          assert(data.every(v=>v.length===head.length));
+          const val=(t,key)=>data[t-10][head.indexOf(key)];
+          assert.equal(val(70,'a_void_glucose_mg_dl'),'');
+          assert.equal(val(80,'b_void_glucose_mg_dl'),'');
+          assert.equal(val(71,'b_after_plan'),'1');
+          assert.equal(val(81,'a_after_plan'),'0');
+          eq(+val(70,'b_void_glucose_mg_dl'),1000*Number(val(70,'b_void_glucose_percent_w_v')));
+          assert.equal(val(51,'b_minus_a_glucose_mg_per_dL'),U.curve(r,'glucose').rows[41].delta.toFixed(5));
+          const next=await branch(z,mark,'5분 쉬고 이어서 먹기');
+          assert.equal(next.pair[1].track.day.log.at(-1).resumeAt,0);
+          assert.equal(H.leftovers(next.pair[1].day).length,0);
+          assert.equal(H.sinkLoad(next.pair[1].day).count,1);
+          assert.equal(next.pair[1].day.events.reduce((s,e)=>s+(e.sugars||0),0),168);
+          assert.equal(U.checkpoint(center(z,z.stops.at(-1).action)).day.run.samples.length,0);
+          assert.equal(U.checkpoint(minute(z,81)).day.run.samples.length,1);
+          assert.equal(where,JSON.stringify(cp));
+          assert.equal(original,JSON.stringify([z.day.log,z.day.run.samples,d.events,player]));
+        })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
+def test_home_branch_recomputes_walking_cooking_and_body_rules_at_the_split():
+    run(
+        BRANCH
+        + """
+        (async()=>{
+          const z=await path(earlier,H.walk(d,74.9));
+          const travel=z.clips.find(c=>c.kind==='walk');
+          for(const u of [0,0.5,travel.cross-1e-7,travel.cross+1e-7,1]){
+            const frame=J.sceneAt(z,travel.start+u*travel.duration);
+            const point=U.checkpoint(frame);
+            eq(point.day.metres,74.9+frame.metres);
+            assert.equal(point.day.at,+(u>travel.cross));
+            assert(!point.day.events.some(e=>e.kind==='meal'));
+            assert.deepEqual(point.player.p,frame.scene.p);
+            assert.equal(point.player.phase,frame.scene.phase);
+            assert.equal(point.player.heading,frame.scene.heading);
+            const fresh=await branch(z,frame,'물 250ml 마시고 같은 시간에 소변 보기');
+            signals(fresh);
+            const next=fresh.pair[1].track;
+            eq(next.day.pending+H.strideMinute*next.day.log.filter(r=>r.id==='walk').length,next.day.metres);
+            assert.equal(next.day.run.samples[0].at,z.day.run.samples[0].at);
+            assert.deepEqual(next.clips[0].p,point.player.p);
+            eq(next.clips[0].heading,point.player.heading);
+          }
+          const soup=await path('라면 한 그릇 끓여 먹고 30분 쉬기');
+          const [cook,serving]=soup.stops;
+          const shift=minute(soup,cook.step.at+3);
+          const short=await branch(soup,shift,'10분 쉬기');
+          assert(!HWMStudio.HomeHob.state(short.pair[1].day)?.ready);
+          assert(!short.pair[1].day.events.some(e=>e.kind==='meal'));
+          const transit=soup.clips.find(c=>c.carrying&&c.kind==='walk');
+          const tray=U.checkpoint(center(soup,transit));
+          assert(tray.carrying&&HWMStudio.HomeHob.state(tray.day)?.ready);
+          assert(!tray.day.events.some(e=>e.kind==='meal'));
+          const atTable=minute(soup,serving.step.at+5);
+          const result=await branch(soup,atTable,'실내 28도, 풍속 0.2m/s, 15분 쉬고 이어서 먹기');
+          const b=result.pair[1].track;
+          const [prefix,rest,resumed]=b.day.log.slice(-3);
+          assert.equal(prefix.temperature,22);
+          assert.equal(rest.temperature,28);
+          assert.equal(resumed.resumeAt,serving.step.at);
+          assert.equal(prefix.end-prefix.at,5);
+          assert.equal(resumed.end-resumed.at,20);
+          assert.equal(b.day.air,0.2);
+          assert.equal(soup.day.temperature,22);
+          assert.equal(H.sinkLoad(b.day).count,1);
+          assert.equal(H.leftovers(b.day).length,0);
+          const bowl=HWMStudio.HomeHob.bowl(b.day,serving.step.at,resumed.at);
+          eq(bowl.remaining,440);
+          assert(bowl.temp<bowl.initial);
+          signals(result);
+          const linked=await branch(soup,atTable,'물 300ml 마시고 방광이 180ml가 넘으면 소변');
+          assert.equal(linked.pair[1].track.stops.at(-2).step.reason,'watch');
+          assert.equal(linked.pair[1].day.run.samples.length,1);
+        })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
+def test_home_branch_recomputes_the_meal_and_water_at_matched_times():
+    run(
+        BRANCH
+        + """
+        (async()=>{
+          const z=await path(earlier),cut=minute(z,10);
+          const arms=[];
+          for(const text of [
+            '같은 시각에 소변',
+            '10분 쉬고 물 250mL 마시고 같은 시각에 소변',
+            '이어서 먹고 같은 시각에 소변',
+            '이어서 먹고 물 250mL 마시고 같은 시각에 소변',
+          ]){
+            const r=await branch(z,cut,text);
+            const b=r.pair[1];
+            const wet=arms.length%2;
+            const full=arms.length>=2;
+            assert.deepEqual(r.voids,[80]);
+            assert.deepEqual(b.day.log.filter(row=>row.action?.kind==='water').map(row=>row.at),wet?[20]:[]);
+            assert.equal(H.leftovers(b.day).length,full?0:1);
+            const u=U.urine(b,80);
+            eq(u.mgDl,100*u.mg/u.ml);
+            eq(u.mgDl,1000*u.weightVolumePct);
+            if(full&&!wet)for(const {a,b} of U.curve(r,'glucose').rows)eq(a,b);
+            arms.push(u);
+          }
+          // The current model holds filtration fixed when only water changes.
+          // Real urine concentrations cannot be inferred from this invariant.
+          for(const [dry,wet] of [[arms[0],arms[1]],[arms[2],arms[3]]]){
+            eq(dry.mg,wet.mg);
+            assert(wet.ml>dry.ml&&wet.mgDl<dry.mgDl);
+          }
+          assert(arms[2].mg>arms[0].mg);
+          eq(arms[2].ml,arms[0].ml);
+          eq(arms[3].ml,arms[1].ml);
+        })().catch(e=>{console.error(e);process.exitCode=1});
+        """
+    )
+
+
+def test_home_branch_aligns_two_voids_and_rejects_an_impossible_or_ambiguous_request():
+    run(
+        BRANCH
+        + """
+        (async()=>{
+          const z=await path(earlier);
+          for(const s of ['물 250mL 마시고 A와 같은 시각에 소변',
+                         '물 250ml 마시고 9시 20분에 소변',
+                         'Drink 250 mL of water and pee at the same time as A']){
+            const r=await branch(z,minute(z,10),s);
+            const [a,b]=r.pair;
+            assert(!a.rest&&!b.rest);
+            assert.deepEqual(r.voids,[80]);
+            assert.equal(b.track.day.at,81);
+            assert.equal(b.day.log.at(-2).end-b.day.log.at(-2).at,69);
+            assert.notEqual(U.urine(a,80).mgDl,U.urine(b,80).mgDl);
+            assert.equal(U.urine(b,80).at,80);
+            assert.equal(b.day.log[1].action.amount,250);
+            assert.equal(H.leftovers(b.day)[0].left,10);
+          }
+          const later=await branch(z,minute(z,10),'90분 쉬고 소변');
+          assert(later.pair[0].rest);
+          signals(later);
+          const linked='같은 시간에 소변';
+          await assert.rejects(branch(z,minute(z,10),'80분 쉬고 '+linked),/branchLate/);
+          await assert.rejects(branch(z,minute(z,81),linked),/branchReference/);
+          for(const i of [0,10,60]){
+            const delayed=await branch(z,minute(z,i),'오전 아홉 시 이십 분에 소변');
+            assert.equal(delayed.pair[1].track.start.at,i);
+            assert.equal(delayed.pair[1].track.stops.at(-1).step.at,80);
+            assert.deepEqual(delayed.voids,[80]);
+          }
+          await assert.rejects(branch(z,minute(z,10),'오후 5시, 실내 30도, 20분 쉬기'),/branchClock/);
+          const twice=await path('물 250mL 마시고 30분 뒤 소변 보고 40분 뒤 소변');
+          assert.equal(twice.day.run.samples.length,2);
+          await assert.rejects(branch(twice,minute(twice,0),linked),/branchReference/);
+          const active=await branch(z,minute(z,10),'30분 알아서 생활해');
+          assert.equal(active.pair[1].track.day.at,40);
+          assert(active.steps.length>1);
+          const tasks=await branch(z,minute(z,10),'집안 목표 55분 안에 라면, 자전거 10분, 물 250mL, 설거지');
+          assert.equal(tasks.plan.kind,'tasks');
+          assert(tasks.pair[1].track.day.at<=65);
+          assert(tasks.pair[1].track.stops.some(s=>s.step.reason==='tidy'));
+        })().catch(e=>{console.error(e);process.exitCode=1});
+    """
+    )
+
+
 def test_home_noodles_rewind_mass_and_heat_and_keep_the_hand_clear_of_the_bowl():
     run(
         JOURNEY
