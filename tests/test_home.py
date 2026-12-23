@@ -684,6 +684,62 @@ def test_home_keeping_elapsed_minutes_preserves_prior_signals_and_exact_dose():
     """)
 
 
+def test_optional_sleep_pulse_is_causal_reversible_and_shared_with_the_body():
+    run("""
+    for(const k of ["home_player","home_archive"])require("./hwm_"+k);
+    const {HomeArchive:A,HomePlayer:P}=HWMStudio;
+    const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-9,[x,y]);
+    assert.throws(()=>D.personOf({sleepPulse:"yes"}),/sleepPulse/);
+    assert.throws(()=>H.sleepModel(H.initial(),1),/sleepPulse/);
+    for(const k of [-1,.2,5,NaN])assert.throws(()=>D.nightPulse(60,60,k),/nightPulse/);
+    for(const hr of [40,57.3,105]){
+      const d=H.wait(H.initial(H.fresh({...person,hr},1350,420,8)),2);
+      const rest=H.wait(d,30);
+      assert.deepEqual(H.sleepModel(rest,true).run.data,rest.run.data);
+      const original=place(d,'bed',{kind:'asleep',duration:480});
+      const stored=A.dump({day:original,player:P.initial(),lights:'auto'});
+      const enabled=H.sleepModel(original,true);
+      const {at}=enabled;
+      assert.equal(at,482);
+      assert(!original.person.sleepPulse);
+      assert(enabled.person.sleepPulse);
+      assert.deepEqual(enabled.events,original.events);
+      assert.strictEqual(H.sleepModel(enabled,true),enabled);
+      assert.deepEqual(H.sleepModel(enabled,false),original);
+      assert(enabled.run.flags.includes('sleepPulse') && !enabled.run.flags.includes('timedSleep'));
+      const data=enabled.run.data,base=original.run.data;
+      for(const k of Object.keys(base)){
+        if(!['hr','stroke','o2Pulse'].includes(k))assert.deepEqual(data[k],base[k],k);
+      }
+      const offset=D.sleepOffsets[0];
+      close(offset,-3.475235407);
+      let y=hr;
+      for(let j=0;j<data.hr.length;j++){
+        const value=data.hr[j];
+        const asleep=j>d.at && j<=at;
+        if(j>d.at){
+          const stage=asleep?2:0;
+          y=D.nightPulse(D.nightPulse(y,hr,stage),hr,stage);
+        }
+        close(value,y);
+        close(value,hr+offset*(1-Math.exp(-Math.max(0,Math.min(j-d.at,480))/2.1))*Math.exp(-Math.max(0,j-at)/.65));
+        close(value*data.stroke[j],1000*data.flow[j]);
+        close(value*data.o2Pulse[j],data.oxygen[j]*enabled.person.mass);
+      }
+      const before=H.until(H.sleepModel(d,true),enabled.log.at(-1),7);
+      assert.deepEqual(before.run.data.hr.slice(0,10),data.hr.slice(0,10));
+      assert(before.run.data.hr[10]>data.hr[10]);
+      const raw=A.dump({day:enabled,player:P.initial(),lights:'auto'});
+      assert.deepEqual(A.load(raw).day.run.data.hr,data.hr);
+      assert.equal(A.dump({day:original,player:P.initial(),lights:'auto'}),stored);
+      assert.deepEqual(A.load(stored).day.run.data,base);
+      assert.deepEqual(H.through(enabled,enabled.log.length-1).run.data.hr,data.hr);
+      assert.deepEqual(D.plan(enabled.person,enabled.events,enabled.run.n,enabled.start).data.hr,data.hr);
+      assert.throws(()=>H.sleepModel(d,false,106),/hr/);
+    }
+    """)
+
+
 def test_bedtime_changes_only_process_s_across_midnight_and_replays():
     run(
         """

@@ -634,6 +634,12 @@ The initial 11.47 mL/s is a descriptive group mean. See the [two-study audit](..
 
 The section reuses the paired lumen geometry. Projecting the 212 connected edges of the inner coronal cut tints the contents on both rendering paths. A dashed contour uses the pre-void shell and a common camera, with a scale bar in mm. Suppress the interior whenever the volume is outside the 40–550 mL range. `node tests/home_uroflow.cjs` checks 72 profiles across partial and complete voids, including integration against the solver and comparison at matching fractions. `node tests/world_urinary.cjs` checks all section edges and detects an open outline.
 
+## Bedside pulse
+
+Open [the bed](https://yj-yu.github.io/human-worldmodel/#world/bed) or choose **Preview pulse and bed motion** in the clock panel. A separate eight-hour example starts paused ten minutes after 22:30. Open **Pulse** on shorter screens. Both curves represent sleep. Choose **Default** or **Sleep effect** for the displayed body, move by a minute with the arrow keys on the first 15 minutes, or seek across the visit below. Change resting rate in review by one beat per minute within 40–105. Check how the stroke volume and oxygen pulse curves move. CSV gives elapsed minutes, clock minutes, resting rate and the three pairs of values, including both boundaries. Closing the example leaves the home schedule untouched.
+
+Enable **Sleep pulse experiment · full day** under the clock to recompute all scheduled sleep. The switch follows the profile through undo, save, reload and transfer to the body. During a live visit the comparison uses the current profile. The [wrist and ECG evaluation](../evidence/NIGHT_PULSE.md) uses averages from observed wake intervals during the same night. The resting pulse used at home is a proxy. Default playback leaves the switch off.
+
 ## Bed transfers
 
 In **Places → Bed → Sleep** choose **8 hours**, select **Start paused** and submit. Press C to see the actor. Try **Lie down**, **Covers** and **Sit up**. Each cue seeks the midpoint of its shot and pauses. The motion slider (`hm-bed-phase`) spans the film in ten-thousandths. The time slider (`hm-seek`) spans the visit in simulation seconds. The speed button cycles through ½, 1, 2 and 4×. Ordinary playback starts at 2× and review at 1×. The route, visit and body clocks are independent of the display rate.

@@ -1158,6 +1158,7 @@
           'hm-chew-scrub',
           'hm-chair-phase',
           'hm-bed-phase',
+          'hm-bp-seek',
           'hm-stride',
           'hm-seek',
           'hm-wrist-at',

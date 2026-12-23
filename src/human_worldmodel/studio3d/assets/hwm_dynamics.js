@@ -214,7 +214,7 @@
         person[kind][key] = value;
       }
     }
-    for (const key of ['thermalSweat', 'walkGlucose']) {
+    for (const key of ['thermalSweat', 'walkGlucose', 'sleepPulse']) {
       if (input[key] != null && typeof input[key] !== 'boolean') throw new RangeError(key);
       if (input[key]) person[key] = true;
     }
@@ -1097,6 +1097,25 @@
   // circadian timing and EEG amplitudes are not inferred from this state.
   const sleepStart = 0.71,
     maxNights = 14;
+  // Walch 2019, PhysioNet sleep-accel v1.0.0 (ODC-By 1.0).
+  // Within-night mean bpm differences to observed wake. Game assumption
+  // only. The five-minute pulse prediction model is deliberately separate.
+  // See tools/evidence/NIGHT_PULSE.md and night_pulse_fit.json.
+  const sleepOffsets = Object.freeze([-3.475235407, -2.98404081, -4.893629662, -2.765625869, -0.787704461]);
+  // Half-minute interval ending at the displayed time. The night lab
+  // shares the existing pulse rise and fall rates of the minute solver.
+  function nightPulse(previous, rest, stage, detailed = false) {
+    if (
+      !Number.isInteger(stage) ||
+      stage < 0 ||
+      stage > 4 ||
+      !Number.isFinite(rest) ||
+      !Number.isFinite(previous)
+    )
+      throw new RangeError('nightPulse');
+    const aim = rest + (stage === 0 ? 0 : sleepOffsets[detailed ? stage : 0]);
+    return aim + (previous - aim) * Math.exp(-0.5 / (aim > previous ? 0.65 : 2.1));
+  }
   function sleepStep(value, hours, asleep) {
     if (
       !Number.isFinite(value) ||
@@ -1295,8 +1314,9 @@
     let pulse = hr + loss * 0.7,
       extra = 0;
     const wake = sleepSeries(nights).at(-1).wake;
-    sleepCourse(data.pressure, sleepStep(wake, (prior?.awake ?? 0) / 60, false), by('asleep'));
-    if (list.some((e) => e.kind === 'asleep')) flags.add('timedSleep');
+    const sleeping = by('asleep');
+    sleepCourse(data.pressure, sleepStep(wake, (prior?.awake ?? 0) / 60, false), sleeping);
+    if (sleeping.length) flags.add(person.sleepPulse ? 'sleepPulse' : 'timedSleep');
     for (let t = 0; t <= n; t++) {
       let concentration = 0;
       for (const e of coffee)
@@ -1397,7 +1417,11 @@
           Math.min(3, shortfall) * 4 * target +
           activation * 5 +
           loss * 0.7);
-      const aim = Math.min(hrMax, (effort?.pulseTarget ?? hr) + drive);
+      // The same correction applies to the pulse target during every
+      // scheduled sleep minute. Keep earlier food, heat and activity
+      // responses. Per-beat signals use this pulse in their denominator.
+      const sleepShift = person.sleepPulse && sleeping.length && active(sleeping, t) ? sleepOffsets[0] : 0;
+      const aim = Math.min(hrMax, (effort?.pulseTarget ?? hr) + drive + sleepShift);
       pulse = approach(pulse, aim, (aim > pulse ? 0.65 : 2.1) * (v.kinetics ?? 1));
       const prev = uptake;
       uptake = approach(prev, target, (target > prev ? 0.75 : 1.2) * (v.kinetics ?? 1));
@@ -1832,6 +1856,8 @@
     thermalAt,
     sleepStart,
     sleepStep,
+    sleepOffsets,
+    nightPulse,
     sleepSeries,
     maxNights,
     heatBalance,

@@ -112,6 +112,12 @@
   }
   // A change of secretion law belongs to the person and requires an
   // explicit re-solve. No weather is backfilled into prior minutes.
+  function sleepModel(day, enabled, hr = day.person.hr) {
+    check(typeof enabled === 'boolean', 'sleepPulse');
+    if (!!day.person.sleepPulse === enabled && hr === day.person.hr) return day;
+    const person = D.personOf({ ...day.person, sleepPulse: enabled, hr });
+    return finish({ ...day, person });
+  }
   function sweatModel(day, useHeat) {
     check(typeof useHeat === 'boolean', 'thermalSweat');
     if (!!day.person.thermalSweat === useHeat) return day;
@@ -461,6 +467,7 @@
     nonstandardAir,
     cooling,
     sweatModel,
+    sleepModel,
     use,
     wait,
     walk,

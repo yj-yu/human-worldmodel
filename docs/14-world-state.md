@@ -205,8 +205,17 @@ or type **show sleep stages**. The two time axes are independent.
   During the day, `asleep` records an explicit sleep interval of 1–720
   minutes. Sleep cannot overlap intake, exercise, stress, a void or other
   sleep. Heat and wind can continue. A branch can end the interval early.
-  Only sleep pressure responds directly to these new intervals in the
-  mechanistic simulator. Separately, the learned diary input uses the
+  By default only sleep pressure responds directly to these intervals.
+  An optional `person.sleepPulse` flag applies to the full schedule.
+  While asleep, the heart rate target drops by 3.475235407 bpm. The
+  existing response time constants remain 2.1 minutes on a fall and
+  0.65 on a rise. At fixed flow and oxygen uptake, stroke volume and
+  oxygen pulse vary as their respective ratios to heart rate. A change
+  can persist briefly after waking. The [bed review](../tools/atlas/HOME.md#bedside-pulse)
+  can compare both runs without applying either one. The estimate comes
+  from a [within-night contrast](../tools/evidence/NIGHT_PULSE.md)
+  with observed wake periods. A resting clinic pulse may differ from
+  that reference. The learned diary input separately uses the
   fraction of each five-minute interval spent asleep.
 - **Glucose**, also opened with **sleep and glucose**, compares the simulator
   with glucose and insulin concentrations in 48 participants randomized to

@@ -124,7 +124,14 @@ for (const key of ['lie', 'sit']) {
   assert(Math.max(...dev.slice(15, -15)) < 0.00004);
   assert(dev.reduce((a, b) => a + b, 0) / n < 0.00015);
 }
-assert.equal(pose(phase('rest', 0.5)).lids, 1);
+for (const u of [0, 0.0001, 0.01, 0.5, 0.99, 0.9999]) assert.equal(pose(phase('rest', u)).lids, 1);
+for (const stage of ['cover', 'open']) {
+  const opening = stage === 'open';
+  const lids = (u) => pose(phase(stage, opening ? 1 - u : u)).lids;
+  assert.equal(lids(0.5), 0);
+  assert(lids(0.85) > 0.4 && lids(0.85) < 0.65);
+  assert.equal(lids(1), 1);
+}
 assert.equal(B.frame({ ...at(0.5).action, awake: true }).lids, 0);
 for (const c of times.cuts.slice(1)) {
   const l = pose((c.start - 1e-7) / times.length),

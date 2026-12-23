@@ -157,6 +157,7 @@
  ${S.HomeKeys.markup(t, btn)}
  <div class="hm-caption"><small id="hm-live-note" hidden></small><small id="hm-during"></small><span id="hm-going"></span>
  ${S.HomeKeys.entry(t, btn)}
+ ${btn('bp-toggle', t('수면 맥박 비교', 'Compare sleep pulse'), icon('pulse', 14) + '<span>' + t('맥박 비교', 'Pulse') + '</span>', '', 'id="hm-bp-toggle" hidden aria-controls="hm-bp" aria-expanded="false"')}
  ${btn('chair-open', t('앉기와 일어서기 확대', 'Inspect sitting and rising'), icon('pulse', 15) + t('동작 보기', 'Motion'), '', 'hidden aria-controls="hm-chair"')}</div>
  ${btn('freeze', t('일시 정지', 'Pause'), icon('pause', 18), '', 'id="hm-freeze" hidden')}
  ${btn('stop', t('중지', 'Stop'), icon('close', 16) + '<span id="hm-stop">' + t('중지', 'Stop') + '</span>', '', 'id="hm-cancel"')}
@@ -358,7 +359,7 @@
       content =
         minutes(30, S.Dynamics.maxDuration('asleep')) +
         `<div class="hm-short">${[20, 90, 360, 480].map((n) => btn('min-' + n, n >= 360 ? n / 60 + t('시간', ' h') : n + t('분', ' min'))).join('')}</div>
-      <p>${t('지정한 시간 동안 잠든 것으로 가정해 수면 압력을 낮춥니다. 수면 단계는 추정하지 않으며 다른 수치는 휴식으로 계산합니다.', 'Assumes sleep for the full interval. Sleep pressure falls, other signals follow rest. No sleep stages are predicted.')}</p>`;
+      <p>${t('수면 압력이 내려갑니다. 맥박 비교에서 두 조건을 확인하세요. 수면 단계는 수면 실험에서 따로 생성합니다.', 'Sleep pressure falls. Compare both pulse settings during the visit. Stages are generated in the separate sleep lab.') + ' ' + (day.person.sleepPulse ? t('수면 맥박 효과 켜짐', 'Sleep pulse on') : t('기본 맥박 유지', 'Default pulse'))}</p>`;
     } else if (kind === 'dishes') {
       label = t('설거지하기', 'Wash dishes');
       const cap = S.Dynamics.maxDuration(kind);
@@ -507,7 +508,7 @@
      return `<div><span>${l.name(k)}</span><b>${after} <small>${V.unit(k)}</small></b><em>${delta}</em></div>`;
    })
    .join('')}</div>
- ${d.events.some((e) => e.kind === 'asleep') ? '<p>' + t('잠자는 동안 수면 압력만 수면을 반영합니다. 다른 수치는 깨어 있는 휴식을 가정했습니다.', 'Scheduled sleep changes sleep pressure only. All other signals assume awake rest.') + '</p>' + action('night-start', t('최근 잠자리에서 수면 실험', 'Sleep lab from last bedtime'), 'sleep', 'hm-secondary') : action('night-start', t('6시간 수면 실험 (N)', 'Six-hour sleep lab (N)'), 'sleep', 'hm-secondary')}
+ ${d.events.some((e) => e.kind === 'asleep') ? '<p>' + (d.person.sleepPulse ? t('수면 압력과 맥박 실험이 반영됩니다. 다른 과정은 휴식으로 계산합니다.', 'Sleep pressure and the pulse experiment are active. Other processes assume rest.') : t('잠자는 동안 수면 압력만 수면을 반영합니다. 다른 수치는 깨어 있는 휴식을 가정했습니다.', 'Scheduled sleep changes sleep pressure only. All other signals assume awake rest.')) + '</p>' + action('night-start', t('최근 잠자리에서 수면 실험', 'Sleep lab from last bedtime'), 'sleep', 'hm-secondary') : action('night-start', t('6시간 수면 실험 (N)', 'Six-hour sleep lab (N)'), 'sleep', 'hm-secondary')}
  ${d.run.samples
    .slice()
    .reverse()
@@ -750,6 +751,9 @@
    ]),
    String(rate),
  )}
+ <label class="hm-manual"><input id="hm-sleep-pulse" type="checkbox" ${d.person.sleepPulse ? 'checked' : ''}/>${t('수면 맥박 실험 · 하루 전체', 'Sleep pulse experiment · full day')}</label>
+ <p class="hm-bp-source">${S.HomeBedView.notes(t)} ${S.HomeBedView.credit(t)}</p>
+ ${action('bed-preview', t('수면 맥박과 침대 동작 미리 보기', 'Preview pulse and bed motion'), 'pulse', 'hm-secondary')}
  <p>${t('N을 누르거나 “수면 실험 2시간 35분 뒤 5분 깨우기”를 입력하세요. 128쌍을 다시 뽑아도 생활 기록은 그대로입니다.', 'Press N or enter “sleep lab wake after 155 min for 5 min”. Draw 128 pairs without changing the day.')} ${V.research(t, 'night')}</p>
  <p>${t('H 또는 시계 단추로 합성 맥파를 보세요. “손목시계 분당 114회 흔들림 120%”로도 열 수 있습니다.', 'Use H or the watch button to inspect a simulated wrist pulse. Try “wristwatch 114 rpm motion 120%”.')}</p>
   <p>${t('G 또는 셔츠 단추로 면과 폴리에스터의 수분량을 비교하세요. “옷이 얼마나 젖었어?”나 “면 셔츠 수분 지도”라고 입력해도 됩니다.', 'Press G or use the shirt button to compare cotton and polyester. Try “how wet is my shirt?” or “cotton shirt moisture map”.')}</p>

@@ -212,6 +212,88 @@ def staged_page(demo):
             assert not errors
 
 
+def test_bed_link_compares_a_temporary_pulse_without_changing_the_day(staged_page):
+    page, base, _, started = staged_page
+    page.goto(base + "#world/bed", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-stage=review][data-shown='10'] #hm-bp")
+    page.context.set_offline(True)
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().frames") == 0
+    root = page.locator("#hm-root")
+
+    def press(key):
+        page.locator('[data-hm="' + key + '"]:visible').first.click()
+
+    def metric(key):
+        return float(page.inner_text("#hm-bp-" + key + " b").split()[0])
+
+    for w, h in [(390, 844), (320, 568), (568, 320), (1280, 760)]:
+        page.set_viewport_size({"width": w, "height": h})
+        assert page.locator("#hm-motion").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+        assert page.locator("#hm-bp").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert root.get_attribute("data-minute") == "0"
+    assert root.get_attribute("data-sleep-pulse") == "true"
+    lower = metric("hr")
+    press("bp-0")
+    assert metric("hr") - lower == pytest.approx(3.45, abs=0.06)
+    reference = metric("hr")
+    assert root.get_attribute("data-sleep-pulse") == "false"
+    press("bp-up")
+    assert metric("hr") == pytest.approx(reference + 1)
+    press("bp-1")
+    page.press("#hm-bp-seek", "Home")
+    assert root.get_attribute("data-shown") == "0"
+    assert metric("hr") == pytest.approx(reference + 1)
+    page.press("#hm-bp-seek", "ArrowRight")
+    assert root.get_attribute("data-shown") == "1"
+    assert metric("hr") == pytest.approx(reference + 1 - 1.32, abs=0.06)
+    press("bp-stroke")
+    assert metric("1") > metric("0")
+    press("bp-o2Pulse")
+    assert metric("1") > metric("0")
+    assert page.locator("#hm-bp-sleep").get_attribute("d").count("L") == 15
+    with page.expect_download() as message:
+        press("bp-csv")
+    file = message.value
+    assert file.suggested_filename == "sleep-pulse.csv"
+    with file.path().open(encoding="utf-8-sig") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 481
+    assert rows[180]["minute_of_day"] == "90"
+    assert float(rows[180]["resting_bpm"]) == pytest.approx(reference + 1)
+    assert float(rows[180]["sleep_bpm"]) == pytest.approx(reference + 1 - 3.475235407)
+    for row in rows:
+        for key in ("stroke_ml", "o2_ml_per_beat"):
+            assert float(row["base_bpm"]) * float(row["base_" + key]) == pytest.approx(
+                float(row["sleep_bpm"]) * float(row["sleep_" + key]), abs=0.0002
+            )
+    press("bp-help")
+    assert "ODC-By" in page.inner_text("#hm-bp-note")
+    press("bp-toggle")
+    assert page.is_hidden("#hm-bp")
+    assert root.get_attribute("data-shown") == "1"
+    press("move-cover")
+    assert page.get_attribute("#hm-bed-phase", "data-stage") == "cover"
+    press("stop")
+    assert page.url == base + "#world/home"
+    assert root.get_attribute("data-actions") == root.get_attribute("data-minute") == "0"
+    assert root.get_attribute("data-sleep-pulse") == "false"
+    press("time")
+    assert not page.is_checked("#hm-sleep-pulse")
+    page.check("#hm-sleep-pulse")
+    page.locator("#hm-settings button[type=submit]").first.click()
+    assert root.get_attribute("data-sleep-pulse") == "true"
+    press("time")
+    press("bed-preview")
+    press("bp-0")
+    press("stop")
+    assert root.get_attribute("data-sleep-pulse") == "true"
+    press("undo")
+    assert root.get_attribute("data-sleep-pulse") == "false"
+    assert not any(e.is_set() for e in started.values())
+
+
 def test_bedroom_link_and_exact_half_minute_entry_keep_the_day_offline(staged_page):
     page, base, _, started = staged_page
     page.goto(base + "#world/night", wait_until="domcontentloaded")

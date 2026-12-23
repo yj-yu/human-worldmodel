@@ -438,6 +438,7 @@
         humidity: String(d.humidity),
         air: String(d.air),
         sweat: d.person.thermalSweat ? 'heat' : 'standard',
+        sleepPulse: String(!!d.person.sleepPulse),
         busy: String(busyNow()),
       });
       const note = $('live-note');
@@ -538,7 +539,11 @@
       if (scope.dataset.stage === 'walking')
         $('during').textContent = paused ? t('이동 일시 정지', 'Walk paused') : '';
     }
+    let pulsePanel = null;
     function status(text, stage = 'idle') {
+      pulsePanel = null;
+      $('bp-toggle').hidden = true;
+      $('bp').hidden = true;
       cut = null;
       $('part').hidden = true;
       $('serving').hidden = true;
@@ -633,6 +638,22 @@
       let tick = -1,
         stopped = null,
         food = null;
+      if (config.transfer && kind === 'asleep') {
+        pulsePanel = S.HomeBedView.study(
+          $,
+          t,
+          result,
+          row,
+          review,
+          (next) => {
+            result = next;
+            tick = -1;
+            scene.pause(true);
+          },
+          a.save,
+          scene.redraw,
+        );
+      }
       flow.gap();
       scene.action(
         config,
@@ -761,6 +782,7 @@
           }
           if (minute !== tick) {
             tick = minute;
+            pulsePanel?.update(minute);
             if (gate && id === 'wait') {
               const k = gate.metric;
               const v = V.value(k, H.value(result, k, minute), S.HomeResponseView.digits(k));
@@ -785,12 +807,28 @@
         finish,
       );
     }
+    function previewBed() {
+      if (busyNow()) return;
+      const start = H.initial(H.fresh({ ...day.person, sleepPulse: true }, 1350, 420, 8));
+      const example = H.use(start, M.stations.bed[0], 'bed', { kind: 'asleep', duration: 480 });
+      transport(example, example.log[0]);
+      $('during').textContent = t('가상 8시간 · 기록 유지', '8 h example · day unchanged');
+      scene.seek(10 / 480);
+      if (scope.clientHeight > 535) pulsePanel.command('toggle');
+    }
     function review(index) {
       const row = day.log[index];
       if (row?.place) transport(H.through(day, index), row);
     }
     function stop() {
       if (journey) return endJourney();
+      if (pulsePanel && root.location.hash === '#world/bed') {
+        try {
+          root.history.replaceState(root.history.state, '', '#world/home');
+        } catch {
+          // Offline exports can have opaque origins.
+        }
+      }
       living = null;
       revision++;
       busy = animating = false;
@@ -1303,7 +1341,7 @@
         show(
           id,
           `<p>${t('집의 활동과 현재 시각을 전신에 적용합니다. 전신의 이전 일정은 실행 취소로 복원할 수 있습니다.', 'Apply home activities and time to the body. Undo restores the prior schedule.')}</p>
- ${different(day) ? '<p class="hm-spot">' + t('집의 가상 신체 기준과 발한 계산 방식도 전신에 반영됩니다.', 'The home profile and sweat model will also apply to the body.') + '</p>' : ''}
+ ${different(day) ? '<p class="hm-spot">' + t('집의 신체 설정과 발한·수면 맥박 계산 방식도 전신에 반영됩니다.', 'The home profile, sweat and sleep pulse settings will also apply to the body.') + '</p>' : ''}
  <strong>${l.at(day.start, day.at)} · ${day.events.length}${t('개 조건', ' events')}</strong>
  ${B.action('apply', t('전신에 적용하고 열기', 'Apply and view body'), 'profile', 'hm-go')}
  ${B.btn('leave', t('적용하지 않고 닫기', 'Close without applying'), '', 'hm-secondary')}
@@ -1323,6 +1361,7 @@
         next.air === day.air &&
         next.humidity === day.humidity &&
         next.person.thermalSweat === day.person.thermalSweat &&
+        next.person.sleepPulse === day.person.sleepPulse &&
         lamp === lights &&
         outside === sky &&
         S.HomeSun.same(solar, sun)
@@ -1806,6 +1845,8 @@
       'input',
       (e) => {
         if (e.target.closest('#hm-compare')) return;
+        if (pulsePanel && e.target === $('bp-seek'))
+          return scene.seek((60 * e.target.valueAsNumber) / Number($('seek').max));
         if (e.target === $('bed-phase')) return scene.bed('scrub', e.target.valueAsNumber / 10000);
         if (e.target === $('seek')) return scene.seek(e.target.valueAsNumber / Number(e.target.max));
         if (e.target === $('volume')) {
@@ -1867,7 +1908,10 @@
             if (e.submitter?.value === 'wait') execute('wait', { kind: 'rest', duration: 30 });
           }
           if (e.target.id === 'hm-settings') {
-            const n = H.sweatModel(roomValues(), $('thermal').checked);
+            const n = H.sleepModel(
+              H.sweatModel(roomValues(), $('thermal').checked),
+              $('sleep-pulse').checked,
+            );
             const rate = Number($('rate').value),
               lamp = $('lights').value,
               outside = $('settings').elements.namedItem('hm-sky').value;
@@ -1887,7 +1931,14 @@
           }
           if (e.target.id === 'hm-new') {
             const minute = (id) => ($(id).value ? $(id).valueAsNumber / 60000 : null);
-            reset(H.fresh(st.person, minute('start'), minute('wake'), $('prior').valueAsNumber));
+            reset(
+              H.fresh(
+                { ...st.person, sleepPulse: $('sleep-pulse').checked },
+                minute('start'),
+                minute('wake'),
+                $('prior').valueAsNumber,
+              ),
+            );
           }
         } catch (err) {
           error(err);
@@ -1915,6 +1966,11 @@
           }
           if (k === 'uro' || /^uro-\d+$/.test(k))
             return voidReplay(k === 'uro' ? undefined : Number(k.slice(4)));
+          if (k === 'bed-preview') return previewBed();
+          if (k.startsWith('bp-') && pulsePanel) {
+            scene.pause(true);
+            return pulsePanel.command(k.slice(3));
+          }
           if (k.startsWith('move-') && !$('bed-motion').hidden) return scene.bed(k.slice(5));
           if (k === 'stop') return stop();
           if (k === 'earlier' || k === 'later') {
@@ -2202,7 +2258,8 @@
     status('');
     refresh();
     scene.wake();
-    if (options.night) scene.showNight('', { epoch: 310 });
+    if (options.bed) previewBed();
+    else if (options.night) scene.showNight('', { epoch: 310 });
     else if (options.request) {
       $('input').value = options.request;
       read(options.request);

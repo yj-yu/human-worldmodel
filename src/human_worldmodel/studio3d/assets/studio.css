@@ -59547,3 +59547,210 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     gap: 2px;
   }
 }
+
+/* Display two solutions of one scheduled sleep at a common minute. */
+#hm-root #hm-motion .hm-caption:has(#hm-bp-toggle:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 4px;
+}
+#hm-root #hm-motion #hm-bp-toggle {
+  grid-column: 2;
+  grid-row: 1/3;
+  gap: 5px;
+  color: #ffb7a1;
+  background: #c566591f;
+  padding: 4px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#hm-root #hm-motion #hm-bp-toggle[aria-expanded='true'] {
+  background: #f9c0a7;
+  color: #48281c;
+}
+#hm-root #hm-bp[hidden],
+#hm-root #hm-bp [hidden],
+#hm-root #hm-bp-toggle[hidden] {
+  display: none;
+}
+#hm-root #hm-bp {
+  display: grid;
+  grid-column: 1/-1;
+  gap: 4px;
+  border-top: 1px solid #afc6de2f;
+  margin-top: 3px;
+  padding-top: 6px;
+  line-height: 1.35;
+  min-width: 0;
+  font-size: 11px;
+}
+#hm-bp .hm-bp-tabs,
+#hm-bp-charts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+#hm-root #hm-bp .hm-bp-tabs button,
+#hm-root #hm-bp-charts button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  background: #a9cbdd0e;
+  box-shadow: inset 0 0 0 1px transparent;
+  min-width: 0;
+  min-height: 34px;
+  padding: 3px 8px;
+  color: #c5d9e1;
+  line-height: 1.2;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#hm-root #hm-bp b {
+  font-weight: 650;
+  line-height: 1.2;
+  font-size: 13px;
+}
+#hm-root #hm-bp .hm-bp-tabs [aria-pressed='true'] {
+  background: #b9d9ea22;
+  box-shadow: inset 0 0 0 1px #bfdeea90;
+  color: #f0fbff;
+}
+#hm-bp-plot {
+  position:relative;
+  min-width:0;
+  grid-column:2;
+  grid-row:1;
+  text-align:center;
+}
+#hm-bp-plot svg {
+  display:block;
+  height:26px;
+  width:100%;
+}
+#hm-bp-scale {
+  font-size:10px;
+  line-height:12px;
+  color:#bfd1da;
+}
+#hm-root #hm-motion #hm-bp-seek {
+  position:absolute;
+  inset:0;
+  min-width:0;
+  width:100%;
+  height:100%;
+  margin:0;
+  cursor:ew-resize;
+  opacity:0;
+  touch-action:pan-y;
+}
+#hm-bp-plot:focus-within {
+  outline:2px solid #c5e9e4;
+  border-radius:6px;
+}
+#hm-root #hm-bp-charts #hm-bp-0 {
+  color: #ffcf92;
+}
+#hm-root #hm-bp-charts #hm-bp-1 {
+  color: #90f6d3;
+  grid-column: 3;
+  align-items: flex-end;
+}
+#hm-root #hm-bp-charts button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+#hm-root #hm-bp-charts button:disabled {
+  opacity: 0.96;
+}
+#hm-root #hm-bp .hm-bp-controls,
+#hm-bp-adjust {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#hm-root #hm-bp .hm-bp-controls button {
+  min-width: 29px;
+  padding: 4px 6px;
+  min-height: 28px;
+  color: #bfeadd;
+  font-size: 12px;
+}
+#hm-root #hm-bp-adjust button {
+  font-size: 15px;
+}
+#hm-bp-adjust output {
+  min-width: 4em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: white;
+  text-align: center;
+}
+#hm-bp-mode {
+  margin-left: auto;
+  color: #ffd3af;
+}
+#hm-bp-note {
+  overflow: auto;
+  max-height: 116px;
+  overscroll-behavior: contain;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #dfebf4;
+}
+#hm-bp-note p {
+  margin: 2px 0 7px;
+}
+#hm-root :is(#hm-bp-note, .hm-bp-source) a {
+  color: #a9efdb;
+  text-decoration: underline;
+}
+#hm-root #hm-motion:has(#hm-bp:not([hidden])) {
+  max-height: min(470px, 65%);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 530px) {
+  #hm-root #hm-motion #hm-bp-toggle {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  #hm-root .hm-caption:has(#hm-bp-toggle:not([hidden])) #hm-during {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 370px), (max-height: 479px) {
+  #hm-root #hm-motion #hm-bp-toggle span {
+    display: none;
+  }
+  #hm-root #hm-motion #hm-bp-toggle {
+    padding: 4px 8px;
+  }
+  #hm-root #hm-bp .hm-bp-tabs button,
+  #hm-root #hm-bp-charts button {
+    padding: 3px 6px;
+    font-size: 10px;
+  }
+  #hm-root #hm-bp b {
+    font-size: 12px;
+  }
+  #hm-bp-mode {
+    font-size: 10px;
+  }
+  #hm-root #hm-bp .hm-bp-controls button {
+    min-width: 25px;
+    padding: 3px 5px;
+  }
+}
+@media (max-height: 540px), (max-width: 360px) {
+  #hm-bed-motion:has(#hm-bp:not([hidden])) > :not(#hm-bp) {
+    display: none;
+  }
+}
+@media (max-height: 540px) {
+  #hm-root #hm-bp {
+    padding: 2px 0;
+    gap: 2px;
+  }
+}

@@ -236,8 +236,17 @@
     const gait = G.stand(null, { p: edge, heading: west });
     const y = mix(seat, hipY, fade(q, 0.044, 0.675)) - 0.033 * arc(q, 0.001, 0.612);
     const head = fade(q, 0.573, 1);
-    const resting = stage === 'rest';
-    const eyes = resting && !awake ? fade(u, 0.006, 0.108) * fade(1 - u, 0.003, 0.085) : 0;
+    // Keep the eyelids on the short motion clock. One blink must not
+    // take a fixed fraction of an eight-hour visit.
+    const eyes = awake
+      ? 0
+      : stage === 'rest'
+        ? 1
+        : stage === 'cover'
+          ? fade(u, 0.692, 0.994)
+          : stage === 'open'
+            ? 1 - fade(u, 0.006, 0.296)
+            : 0;
     Object.assign(gait.root, { lean, chest, bend });
     for (const foot of gait.feet) {
       const { side } = foot;
