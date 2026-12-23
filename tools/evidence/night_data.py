@@ -30,6 +30,7 @@ SOURCE = "https://physionet.org/files/sleep-edfx/1.0.0/"
 class Night:
     person: int
     stages: np.ndarray
+    age: int | None = None
 
     @property
     def known(self):
@@ -72,9 +73,9 @@ def entries(directory, files, split, fetch):
         raise ValueError("Unknown split")
     if split != "hospital":
         verified(directory, "SC-subjects.xls", files["SC-subjects.xls"], fetch)
-        for person, _, lights, _, key in sleep.records(directory, files):
+        for person, age, lights, _, key in sleep.records(directory, files):
             if person % 2 == int(split == "home"):
-                yield person, lights, key
+                yield person, lights, key, age
         return
     import xlrd
 
@@ -89,12 +90,12 @@ def entries(directory, files, split, fetch):
     ):
         raise ValueError("Unrecognized ST workbook")
     for i in range(2, sheet.nrows):
-        num, _, _, night, lights, _, _ = sheet.row_values(i)
+        num, age, _, night, lights, _, _ = sheet.row_values(i)
         prefix = f"sleep-telemetry/ST7{int(num):02}{int(night)}"
         (key,) = [
             k for k in files if k.startswith(prefix) and k.endswith("-Hypnogram.edf")
         ]
-        yield int(num), round(lights * 86400), key
+        yield int(num), round(lights * 86400), key, int(age)
 
 
 def read(directory, split, fetch=False):
@@ -103,9 +104,9 @@ def read(directory, split, fetch=False):
         k: h for h, k in (row.split() for row in manifest.decode("ascii").splitlines())
     }
     out = []
-    for person, lights, key in entries(directory, files, split, fetch):
+    for person, lights, key, age in entries(directory, files, split, fetch):
         raw = verified(directory, key, files[key], fetch)
-        out.append(Night(person, align(raw, lights, split == "hospital")))
+        out.append(Night(person, align(raw, lights, split == "hospital"), age))
     if len(out) != {"train": 78, "home": 75, "hospital": 22}[split]:
         raise ValueError("Study size changed")
     nights = [n for n in out if n.known >= MINIMUM]
