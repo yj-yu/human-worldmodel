@@ -82,7 +82,7 @@ def fetch(ident, size):
         return f.read(size + 1)
 
 
-def groups(folder):
+def labelled(folder):
     rows = selected((folder / "metadata.json").read_bytes())
     checksum = hashlib.sha256()
     out = {c: {p: [] for p in source.TRAIN} for c in CONDITIONS}
@@ -94,7 +94,13 @@ def groups(folder):
         out[name[5:7]][int(name[3:5])].append(values)
     if checksum.hexdigest() != DIGEST:
         raise ValueError("Unexpected trajectory digest " + checksum.hexdigest())
-    return {c: [np.stack(a) for a in people.values() if a] for c, people in out.items()}
+    return {
+        c: {p: np.stack(a) for p, a in people.items() if a} for c, people in out.items()
+    }
+
+
+def groups(folder):
+    return {k: list(v.values()) for k, v in labelled(folder).items()}
 
 
 def download(folder):
