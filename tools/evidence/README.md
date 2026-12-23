@@ -286,6 +286,10 @@ curl --fail --location --output "$work/korea.xml" 'https://pmc-oa-opendata.s3.am
 - The figure is cross-sectional. Lines link group means and do not follow individuals over time. SD describes sample spread. No national survey weighting, individual fitness classification, direct gas measurement or validation of a simulation result is implied.
 - Both study strata are shown without guessing the user's sex. Only an explicit choice copies a group mean into the draft VO₂max field, in mL/kg/min. A new age changes the highlighted group without overwriting the field. Age, weight, pulse and all other scenario inputs stay independent.
 
+## Water retained in clothing
+
+[Shirt transfer and drying](GARMENT.md) compares three models using five held durations, 15 regions and two materials. The [plan](GARMENT_PROTOCOL.md), source-table reconstruction, full error table and offline refit accompany the apartment model.
+
 ## Exercise in a hot chamber
 
 Protocol recorded before scoring. We inspected design, ranges, missingness and unit labels, including the aggregate range of the response. This is a published-data comparison, with no blinded endpoint. It involves no fitting to this cohort.

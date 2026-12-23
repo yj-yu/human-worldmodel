@@ -1600,6 +1600,137 @@ def test_window_handle_tracks_pointer_rays_across_aspects_zoom_and_oblique_views
     """)
 
 
+def test_garment_reproduces_run_fit_and_cannot_create_water():
+    run("""
+    for (const m of ['garment_data','home_garment']) require('./hwm_'+m);
+    const {HomeGarment:G}=HWMStudio;
+    const near=(a,b,tol=1e-7)=>assert(Math.abs(a-b)<tol,[a,b]);
+    const chamber={temperature:27.2,humidity:49.7,air:1.5};
+    const still={temperature:20,humidity:65,air:0};
+    const wet={temperature:36,humidity:100,air:1.5};
+    const expected={
+      cotton:[15.4786895,40.9190603,64.3658734,83.6648537,99.0314265],
+      polyester:[5.9244127,15.5251888,24.6016972,32.4814415,39.1922217],
+    };
+    const sum=arr=>arr.reduce((a,n)=>a+n,0);
+    near(sum(G.areas),.873);
+    assert.equal(G.sites.length,15);
+    for(const [name,fit] of Object.entries(G.fabrics)){
+      const c=G.coefficients(fit,chamber),w=G.coefficients(fit,wet);
+      const check=r=>{
+        near(r.retained,sum(r.density.map((x,i)=>x*G.areas[i])));
+        assert(r.density.every(x=>x>=0&&x<=fit.cap));
+        near(r.input,r.retained+r.outside+r.evaporated+r.overflow);
+        assert(Math.min(r.retained,r.outside,r.evaporated,r.overflow)>=0);
+        assert(r.drive>=0&&r.drive<=1);
+      };
+      let point=G.dry();
+      assert.throws(()=>G.step(point,-1,c),RangeError);
+      for(let t=1;t<=50;t++){
+        point=G.step(point,21.66,c);
+        check(point);
+        if(t%10===0)near(point.retained,expected[name][t/10-1]);
+      }
+      near(point.input,1083);
+      near(point.overflow,0);
+      assert.equal(G.sites[point.density.indexOf(Math.max(...point.density))],
+                   name==='cotton'?'mid_back_centre':'collar');
+      const {retained}=point,stillAir=G.coefficients(fit,still);
+      near(Math.exp(-fit.t95*G.drying(fit,still)),.05);
+      for(let t=1;t<=100;t++) {
+        point=G.step(point,0,stillAir);
+        check(point);
+        near(point.retained,retained*.05**(t/fit.t95));
+      }
+      near(G.step(point,0,w).retained,point.retained);
+      const fast=G.coefficients(fit,{...still,air:1});
+      assert(G.step(point,0,fast).retained<G.step(point,0,stillAir).retained);
+      const damp=G.coefficients(fit,{...still,humidity:88});
+      assert(G.step(point,0,damp).retained>G.step(point,0,stillAir).retained);
+      for(let i=0;i<300;i++){
+        point=G.step(point,47,w);
+        check(point);
+      }
+      near(point.retained,fit.cap*.873);
+      assert(point.overflow>0);
+      for(let t=0;t<1440;t++){
+        const cf=G.coefficients(fit,{temperature:20+(t%17),humidity:t%101,air:(t%31)/10});
+        point=G.step(point,(t%177)/5,cf);
+        check(point);
+      }
+    }
+    """)
+
+
+def test_shirt_seek_replay_climate_and_export_use_one_unchanged_sweat_history():
+    run("""
+    for (const m of ['garment_data','home_garment']) require('./hwm_'+m);
+    const {HomeGarment:G}=HWMStudio;
+    const near=(a,b,tol=1e-7)=>assert(Math.abs(a-b)<tol,[a,b]);
+    const ride={kind:'ergometer',amount:100,rpm:74,duration:30};
+    const first=place(H.initial(),'bike',ride);
+    const start=H.initial({...first, events:first.events});
+    assert(start.run.data.sweat[30]>0);
+    assert.equal(G.read(start).input,0);
+    assert.equal(G.pattern(start),null);
+    assert.equal(G.read(start,'cotton',29),null);
+    const hot=H.climate(start,31,71,0.3);
+    const middle=place(hot,'bike',ride);
+    const end=H.wait(H.climate(middle,22,40,1.5),20);
+    const before=JSON.stringify(end);
+    const replay=H.through(end,1);
+    const part=H.until(hot,middle.log[0],12);
+    for(const name of Object.keys(G.fabrics)){
+      assert.equal(G.read(end,name,81),null);
+      assert.equal(G.read(end,name,42.2),null);
+      for(const t of [41,80,58,72,30,60,42,79,32]){
+        const snapshot={...end,at:t};
+        const s=G.read(snapshot,name);
+        assert.deepEqual(s,G.read(replay,name,t));
+        near(s.input,end.run.data.sweat[t]-end.run.data.sweat[30]);
+        if(t===30)continue;
+        const v=G.pattern(snapshot,name);
+        assert.equal(v.length,16);
+        for(let i=0;i<15;i++)near(v[i],s.density[i]/G.fabrics[name].cap);
+      }
+      assert.deepEqual(G.read(part,name),G.read(end,name,42));
+      assert.deepEqual(G.read(end,name,60),G.read(middle,name));
+      assert.deepEqual(G.read(H.climate(middle,25,25,2),name),G.read(middle,name));
+      assert(G.read(middle,name).retained>G.read(end,name).retained);
+    }
+    assert(G.read(middle).retained>G.read(middle,'polyester').retained);
+    assert.notEqual(G.read(H.sweatModel(end,true)).input,G.read(end).input);
+    assert.equal(JSON.stringify(end),before);
+    (async()=>{
+      const rows=(await G.csv({...end,at:42}).text()).trim().split('\\r\\n').map(r=>r.split(','));
+      assert.equal(rows.length,27);
+      assert.equal(rows[0].length,23);
+      assert.equal(rows[0][18],'mid_back_centre_g_m2');
+      for(let i=1;i<rows.length;i++) {
+        const [t,clock,name,q,w,e,b,u,...local]=rows[i];
+        assert.equal(+clock,+t+end.start);
+        assert.equal(name,i%2?'cotton':'polyester');
+        const s=G.read(part,name,+t);
+        near(+q,+w+ +e+ +b+ +u,4e-7);
+        near(+w,s.retained);
+        assert.equal(local.length,15);
+        local.forEach((d,j)=>near(+d,s.density[j]));
+      }
+    })().catch(err=>{ console.error(err);process.exitCode=1 });
+    """)
+
+
+def test_garment_held_duration_results_and_browser_fit_are_reproducible():
+    import sys
+
+    subprocess.run(
+        [sys.executable, "tools/evidence/garment.py", "--check"],
+        cwd=ASSETS.parents[3],
+        timeout=12,
+        check=True,
+    )
+
+
 def test_home_air_integrates_a_linear_source_tracks_exercise_and_preserves_the_past():
     run("""
     const A=HWMStudio.HomeAir;

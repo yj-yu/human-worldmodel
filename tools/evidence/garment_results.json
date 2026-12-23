@@ -1,0 +1,309 @@
+{
+  "protocol": "a5070f57c15340c56342f852bf275f1cef5c09b7",
+  "source_sha256": [
+    "cf32591b5c4b0e94f7576707a828f8c5611dd830f3794922a965080617055933",
+    "4a325f8e34096cdb7343e43c23c9f5b412a6bbb67971f6243cebca642998fff0"
+  ],
+  "cotton": {
+    "observed_g": [
+      12.472,
+      38.13,
+      59.12,
+      89.644,
+      99.012
+    ],
+    "comparison": {
+      "linear": {
+        "rmse_g_m2": 19.7805685,
+        "mae_g": 5.9676597,
+        "folds": [
+          {
+            "minutes": 10,
+            "tau_min": 0,
+            "predicted_g": 20.5047407,
+            "error_g": 8.0327407,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 20,
+            "tau_min": 0,
+            "predicted_g": 40.9203137,
+            "error_g": 2.7903137,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 30,
+            "tau_min": 0,
+            "predicted_g": 61.4587826,
+            "error_g": 2.3387826,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 40,
+            "tau_min": 0,
+            "predicted_g": 78.0668718,
+            "error_g": -11.5771282,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 50,
+            "tau_min": 0,
+            "predicted_g": 104.1113333,
+            "error_g": 5.0993333,
+            "sites_at_cap": 0
+          }
+        ]
+      },
+      "drying": {
+        "rmse_g_m2": 43.5851416,
+        "mae_g": 30.3932337,
+        "folds": [
+          {
+            "minutes": 10,
+            "tau_min": 0,
+            "predicted_g": 54.3092072,
+            "error_g": 41.8372072,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 20,
+            "tau_min": 0,
+            "predicted_g": 67.9976786,
+            "error_g": 29.8676786,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 30,
+            "tau_min": 0,
+            "predicted_g": 67.2925281,
+            "error_g": 8.1725281,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 40,
+            "tau_min": 0,
+            "predicted_g": 59.5510148,
+            "error_g": -30.0929852,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 50,
+            "tau_min": 0,
+            "predicted_g": 57.0162306,
+            "error_g": -41.9957694,
+            "sites_at_cap": 0
+          }
+        ]
+      },
+      "memory": {
+        "rmse_g_m2": 17.9993425,
+        "mae_g": 4.566842,
+        "folds": [
+          {
+            "minutes": 10,
+            "tau_min": 38,
+            "predicted_g": 15.8444332,
+            "error_g": 3.3724332,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 20,
+            "tau_min": 40,
+            "predicted_g": 41.3380672,
+            "error_g": 3.2080672,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 30,
+            "tau_min": 38,
+            "predicted_g": 66.0799734,
+            "error_g": 6.9599734,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 40,
+            "tau_min": 41,
+            "predicted_g": 81.0266487,
+            "error_g": -8.6173513,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 50,
+            "tau_min": 44,
+            "predicted_g": 99.688385,
+            "error_g": 0.676385,
+            "sites_at_cap": 0
+          }
+        ]
+      }
+    },
+    "selected": "memory",
+    "tau_min": 41,
+    "max_capture": 0.9538064,
+    "refit_g": [
+      15.4786895,
+      40.9190603,
+      64.3658734,
+      83.6648537,
+      99.0314265
+    ]
+  },
+  "polyester": {
+    "observed_g": [
+      5.356,
+      14.53,
+      18.691,
+      34.42,
+      41.776
+    ],
+    "comparison": {
+      "linear": {
+        "rmse_g_m2": 8.5036742,
+        "mae_g": 3.545293,
+        "folds": [
+          {
+            "minutes": 10,
+            "tau_min": 0,
+            "predicted_g": 7.9943148,
+            "error_g": 2.6383148,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 20,
+            "tau_min": 0,
+            "predicted_g": 15.9995686,
+            "error_g": 1.4695686,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 30,
+            "tau_min": 0,
+            "predicted_g": 24.8462609,
+            "error_g": 6.1552609,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 40,
+            "tau_min": 0,
+            "predicted_g": 30.7045128,
+            "error_g": -3.7154872,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 50,
+            "tau_min": 0,
+            "predicted_g": 38.0281667,
+            "error_g": -3.7478333,
+            "sites_at_cap": 0
+          }
+        ]
+      },
+      "drying": {
+        "rmse_g_m2": 20.2176735,
+        "mae_g": 14.0001536,
+        "folds": [
+          {
+            "minutes": 10,
+            "tau_min": 0,
+            "predicted_g": 22.103673,
+            "error_g": 16.747673,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 20,
+            "tau_min": 0,
+            "predicted_g": 26.2430008,
+            "error_g": 11.7130008,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 30,
+            "tau_min": 0,
+            "predicted_g": 26.3909093,
+            "error_g": 7.6999093,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 40,
+            "tau_min": 0,
+            "predicted_g": 22.2026887,
+            "error_g": -12.2173113,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 50,
+            "tau_min": 0,
+            "predicted_g": 20.1531265,
+            "error_g": -21.6228735,
+            "sites_at_cap": 0
+          }
+        ]
+      },
+      "memory": {
+        "rmse_g_m2": 8.3436902,
+        "mae_g": 3.2439934,
+        "folds": [
+          {
+            "minutes": 10,
+            "tau_min": 60,
+            "predicted_g": 5.9302167,
+            "error_g": 0.5742167,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 20,
+            "tau_min": 60,
+            "predicted_g": 15.59942,
+            "error_g": 1.06942,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 30,
+            "tau_min": 60,
+            "predicted_g": 25.8493973,
+            "error_g": 7.1583973,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 40,
+            "tau_min": 60,
+            "predicted_g": 31.6353831,
+            "error_g": -2.7846169,
+            "sites_at_cap": 0
+          },
+          {
+            "minutes": 50,
+            "tau_min": 60,
+            "predicted_g": 37.1426837,
+            "error_g": -4.6333163,
+            "sites_at_cap": 0
+          }
+        ]
+      }
+    },
+    "selected": "memory",
+    "tau_min": 60,
+    "max_capture": 0.5544332,
+    "refit_g": [
+      5.9244127,
+      15.5251888,
+      24.6016972,
+      32.4814415,
+      39.1922217
+    ]
+  },
+  "pooled": {
+    "linear": {
+      "rmse_g_m2": 15.2247063,
+      "mae_g": 4.7564763
+    },
+    "drying": {
+      "rmse_g_m2": 33.9736581,
+      "mae_g": 22.1966936
+    },
+    "memory": {
+      "rmse_g_m2": 14.0284264,
+      "mae_g": 3.9054177
+    }
+  }
+}

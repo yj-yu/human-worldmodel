@@ -966,6 +966,16 @@
   // Partitional calorimetry, Cramer & Jay (2019), doi:10.1152/japplphysiol.00191.2018,
   // eqs. 2, 6–9, 11–19 and 21. Sea level, no solar load, light athletic
   // clothing, fixed 34 °C mean skin temperature. All heat transfers in watts.
+  const vapor = (T) => 0.6116441 * 10 ** ((7.5911386 * T) / (T + 240.7263));
+  const convective = (air) => (air <= 0.2 ? 3.1 : 8.3 * air ** 0.6);
+  const clothingArea = 1 + 2 * 0.03;
+  function evaporativeCapacity(area, surface, pressure, hc) {
+    return positive((area * (vapor(surface) - pressure)) / (0.01 + 1 / (16.5 * hc * clothingArea)));
+  }
+  // Same vapour gradient and resistance as the body, per square metre.
+  function vaporTransport(surface, { temperature, humidity, air }) {
+    return evaporativeCapacity(1, surface, (vapor(temperature) * humidity) / 100, convective(air));
+  }
   function heatBalance({ area, metabolic, work = 0, dragWork = 0, temperature, humidity, air, seated = true }) {
     if (
       ![area, metabolic, work, dragWork, temperature, humidity, air].every(Number.isFinite) ||
@@ -978,20 +988,18 @@
       !within(air, climate.air)
     )
       throw new RangeError('heat');
-    const vapor = (T) => 0.6116441 * 10 ** ((7.5911386 * T) / (T + 240.7263));
     const skin = 34,
       pressure = (vapor(temperature) * humidity) / 100;
-    const hc = air <= 0.2 ? 3.1 : 8.3 * air ** 0.6;
+    const hc = convective(air);
     const hr = 4 * 0.95 * 5.67e-8 * (seated ? 0.7 : 0.73) * (273.2 + (skin + temperature) / 2) ** 3;
-    const factor = 1 + 2 * 0.03;
-    const dry = (area * (skin - temperature)) / (0.03 + 1 / ((hc + hr) * factor));
+    const dry = (area * (skin - temperature)) / (0.03 + 1 / ((hc + hr) * clothingArea));
     const respiratory =
       metabolic *
       (0.001516 * (28.56 + 0.641 * pressure - 0.885 * temperature) +
         0.00127 * (59.34 + 0.53 * temperature - 11.63 * pressure));
     const generated = metabolic - (work + dragWork);
     const required = positive(generated - dry - respiratory);
-    const capacity = positive((area * (vapor(skin) - pressure)) / (0.01 + 1 / (16.5 * hc * factor)));
+    const capacity = evaporativeCapacity(area, skin, pressure, hc);
     // No positive vapour gradient or insufficient evaporative capacity:
     // never extrapolate the sweat-efficiency equation to wetter skin.
     const wetness = capacity > 0 ? required / capacity : null;
@@ -1827,6 +1835,7 @@
     sleepSeries,
     maxNights,
     heatBalance,
+    vaporTransport,
     sweatTarget,
     sweatLimit,
     drinking,
