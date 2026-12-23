@@ -232,3 +232,17 @@ def test_dynamics_comparison_is_an_unissued_branch_in_both_engines():
                 [a[k] for k in a], [b[k] for k in a], atol=1e-7, rtol=0
             )
         assert json.loads(json.dumps(row)) == other
+
+
+def test_synthetic_columns_reject_value_or_clock_changes_instead_of_rounding():
+    from tools.evidence import dynamics_example as example
+
+    assert example.hundredths("") == b"\xff\xff"
+    assert example.hundredths("91.2") == (9120).to_bytes(2, "little")
+    for value in ("-0.01", "655.35", "1.001", "91", "91.20"):
+        with pytest.raises(ValueError, match="precision"):
+            example.hundredths(value)
+    with pytest.raises(ValueError, match="complete synthetic days"):
+        example.index_states("header\n1,1,0,9.0,9.0,0\n")
+    with pytest.raises(ValueError, match="day boundary"):
+        example.index_states("header\n" + "1,1,0,9.0,9.0,0\n" * 288)
