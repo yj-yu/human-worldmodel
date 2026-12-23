@@ -94,6 +94,17 @@ def test_home_renderer_matches_forward_and_restores_still():
             assert proof["stable"] in proof["initial"]
             assert len(proof["pairs"]) == 4
             assert proof["pairs"].count([proof["stable"]] * 2) >= 3
+    # A detailed food close-up uses a single visible sample and an edge
+    # resolve. The forward fallback has multisampled coverage. Check the
+    # two paths against each other, and each replay against itself.
+    macro = results.pop("macro")
+    assert macro["counts"] == [[3, 0], [5, 4]]
+    for state in ("still0", "still1", "side"):
+        sample = macro[state]
+        assert 40 < sample["light"] < 200 and sample["black"] < 0.001
+        assert sample["meanDelta"] < 2.5 and sample["large"] < 0.02
+    assert macro["change"]["large"] > 0.25
+    assert macro["repeat"]["changed"] == macro["resume"]["changed"] == 0
     for name, sample in results.items():
         assert sample["lit"] > 0.01 * sample["count"], name
         assert sample["max"] <= 1, (name, sample)

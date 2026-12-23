@@ -56496,9 +56496,11 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #hm-bite {gap:3px}
  #hm-root #hm-serving [data-hm='chew-open'] {min-width:45px;font-size:11px;padding-inline:4px}
 }
-@media(max-height:470px){
+@media(max-height:470px) and (min-width:466px){
+ #hm-root[data-chewing='true'] #hm-motion {width:min(568px,calc(100% - 2 * var(--hm-pad)))}
  #hm-chew {grid-template-columns:minmax(0,1fr) auto}
  #hm-chew #hm-chew-gap {font-size:11.5px}
+ #hm-chew :is(#hm-chew-gap,#hm-chew-intake) {text-wrap:balance}
  #hm-chew-info svg {width:35px;height:57px}
  #hm-chew #hm-chew-info {padding:3px 4px}
  #hm-chew #hm-chew-tools {gap:3px}

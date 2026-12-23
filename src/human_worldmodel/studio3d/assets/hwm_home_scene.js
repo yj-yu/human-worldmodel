@@ -957,6 +957,7 @@
         const frame = faceFrame(w, h);
         scene.portrait = {
           ...portrait,
+          autoFocus: !portrait.shirt,
           frame: portrait.shirt ? shirt.frame(w, h, frame) : frame,
           waterMap: portrait.shirt && shirt.map,
           panel: portrait.shirt ? shirt.selected : -1,

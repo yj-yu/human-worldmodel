@@ -221,7 +221,7 @@ bool gapInCrown(vec3 p,vec3 n,vec3 field){
  return dot(field,vec3(.54,.22,.24))+.336*angle<.622;
 }
 `;
-  const capture = (fabric) => `#version 300 es
+  const capture = (fabric, food) => `#version 300 es
 #define QUICK
 precision highp float;
 precision highp int;
@@ -232,12 +232,14 @@ layout(location=2) out vec4 lightV;
 layout(location=3) out vec4 colourType;
 uniform float uMap;
 uniform sampler2D grain,monitor,uRoom;
+uniform bool uDetailed;
 ${hash2}
 ${noise}
 ${crowns}
 ${pattern}
 float sat(float x){return clamp(x,0.,1.);}
 ${fabric}
+${food}
 void main(){
 ${cutaway}
  if(material==15 && chart.x>=192. && chart.x<224. && gapInCrown(P,N,leafy(P,N)))discard;
@@ -261,9 +263,17 @@ ${cutaway}
  // The 5-bit material and 3-bit layer fit in the alpha byte.
  // Evaluate knit seams while neighbours still belong to the same
  // primitive. The deferred pass sees different surfaces at its edges.
- vec3 tint=material==28?jersey(chart,C):C;
+ vec3 tint=!uDetailed&&material==28?jersey(chart,C):C;
  // Moving keycaps need the probe irradiance in lightV as well as ink.
  if(material==11&&layer==4)tint=pictureAt(material,P);
+ // Sample height derivatives while all lanes still belong to the
+ // same cake triangle. After visibility, a neighbour may be skin.
+ if(material==31&&(uDetailed||uMacro)){
+   vec3 n=normalize(N);
+   float spec=.104;
+   treat(tint,n,spec);
+   normalU=vec4(n,spec);
+ }
  colourType=vec4(tint,float(8*material+layer)/255.);
 }
 `;
@@ -395,7 +405,9 @@ int shirtPanel(int kind,vec2 uv){
   // chart stays with the food even when the face changes width. Filter
   // the smallest cells before they drop below one screen pixel.
   const confection = `
-#ifndef QUICK
+#ifdef QUICK
+uniform bool uMacro;
+#endif
 float crumbNoise(vec2 q) {return textureLod(grain,q*(1./256.),0.).r;}
 // Each irregular cell can hold a gas pocket. Rotate the second scale
 // to keep the grain from suggesting a regular grid of pinholes.
@@ -430,7 +442,9 @@ void treat(inout vec3 albedo,inout vec3 n,inout float spec) {
   vec2 q=chart;
   if(lid)q.y-=64.*sign(q.y);
   if(inside)q.x+=40.;
-  float px=max(length(dFdx(q)),length(dFdy(q)));
+  // Keep the chart offsets until after measuring the footprint. A
+  // quad that also contains a finger must not borrow its height.
+  float px=max(length(dFdx(chart)),length(dFdy(chart)));
   float small=1.-smoothstep(.33,.94,px);
   float wave=crumbNoise(q*.31+21.)-.5;
   float fleck=(crumbNoise(q*2.3+19.)-.5)*small;
@@ -477,7 +491,6 @@ void treat(inout vec3 albedo,inout vec3 n,inout float spec) {
   }
   n=snackRelief(n,height,px);
 }
-#endif
 `;
   const cloth = `
 ${shirtPanel}
@@ -740,6 +753,16 @@ float dishAmbient(vec3 p,vec3 n){
  return max(.16,1.-.87*sum*n.y);
 }
 #ifndef QUICK
+uniform mat4 uVP;
+// A deferred fragment belongs to the full-screen triangle. Recover
+// the original camera depth for contact shadows and hair filtering.
+float pixelDepth(){
+#ifdef DEFERRED
+ return (uVP*vec4(P,1.)).w;
+#else
+ return 1./gl_FragCoord.w;
+#endif
+}
 uniform highp sampler2D uNearField;
 uniform float uOcclude;
 float contactLight(vec2 location){
@@ -748,7 +771,7 @@ float contactLight(vec2 location){
  float z=dot(sampleAO.ba,vec2(256.,1.)*(255./4096.));
  // Depth discontinuities in the upsample cannot darken a foreground
  // edge with ambient occlusion taken from an unrelated surface.
- float gap=abs(z-1./gl_FragCoord.w)/(.005+.012*z);
+ float gap=abs(z-pixelDepth())/(.005+.012*z);
  float amount=sampleAO.r*(1.-smoothstep(.35,2.3,gap));
  return exp2(-2.35*amount);
 }
@@ -873,7 +896,6 @@ float plume(vec3 ray,float stop){
 // second VP row removes the camera rotation. Use an explicit mip on
 // hair, where neighbouring samples can be on entirely different locks.
 #ifndef QUICK
-uniform mat4 uVP;
 float fibreNoise(vec2 p,float mm){
  return textureLod(grain,p/256.,log2(max(1.,mm))).r;
 }
@@ -1166,6 +1188,18 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    float clip=smoothstep(.91,1.41,abs(chart.x-.5)*6.2831853);
    float fade=1.-smoothstep(-.018,.042+.134*clip,chart.y);
    albedo=mix(albedo,vec3(.529,.35,.26),fade*clip*.88);
+ }else if(m==31 && uMacro) {
+#ifdef DEFERRED
+   spec=chart.x;
+#else
+   treat(albedo,n,spec);
+#endif
+   l.rb*=bodyAmbient(P,n);
+ }else if(m==21 && chart.x>43.5 && uMacro){
+   float p=chart.y;
+   albedo=mix(vec3(.946,.72,.632),vec3(.879,.582,.506),smoothstep(.09,.21,p));
+   albedo=mix(albedo,vec3(.985,.843,.731),smoothstep(.88,.94,p));
+   l.r+=.0345;
  }else if(m==20||m==24){
    // Carry the largest colour fields through a low-resolution turn.
    // Only the resting shader resolves individual pores and hairs.
@@ -1185,6 +1219,14 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
       float region=floor(chart.x*.5);
       if(region==2.||region==3.)albedo*=vec3(.86,.82,.83);
       else if(region==6.)albedo*=.657+.328*sin(3.14159*chart.y);
+      else if(uMacro && (region==20.||region==21.)){
+        vec2 q=chart-vec2(2.*region,0.);
+        float textureTone=noiseAt(q*vec2(46.,82.))-.5;
+        float joint=min(abs(q.y-.36),abs(q.y-.56));
+        float band=region==21.?1.-smoothstep(.0,.024,joint):0.;
+        albedo*=1.+.076*textureTone-.143*band;
+        l.rb*=bodyAmbient(P,n);
+      }
    }
  }
 #ifndef DEFERRED
@@ -1298,8 +1340,10 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  }else if(m==6||m==7){spec=.59;albedo*=.94+.10*tex;}
  else if(m==9||m==16){spec=.235;if(m==9)albedo*=.944+.064*broad+.047*tex;}
  else if(m==31){
+#ifdef DEFERRED
+   spec=chart.x;
+#else
    spec=.104;
-#ifndef QUICK
    treat(albedo,n,spec);
 #endif
  }
@@ -1577,7 +1621,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
     l.r+=.028;
  }else if(m==22){
     float focal=length(vec3(uVP[0][1],uVP[1][1],uVP[2][1]));
-    fibreSize=2000./max(1.,gl_FragCoord.w*focal*uResolution.y);
+    fibreSize=2000./max(1.,focal*uResolution.y/pixelDepth());
     if(chart.x>1.5){
       vec2 p=vec2(fract(chart.x*.5)*2.,chart.y);
       float width=chart.x>5.5?19.:chart.x>3.5?12.:3.;
@@ -1703,7 +1747,14 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  vec3 env=mix(irradiance*.16,day*1.4,through);
  if(m>=20 && m<=24)env=mix(irradiance*.17,day*.64,smoothstep(-.94,-.19,-dot(reflection,normalize(vec3(.35,.55,-1.)))));
  lin+=spec*((.16+.56*fresnel)*env+1.18*gleam*l.g*sun);
+ if(m==10){lin=mix(lin,env*.94,.69);}
+#endif
+#ifdef QUICK
+ if(m==31 && uMacro) {
+   float fresnel=pow(1.-sat(dot(n,v)),4.);
+#else
  if(m==31) {
+#endif
    vec3 beam=normalize(vec3(-1.48,2.31,-3.79)-P);
    vec3 direction=normalize(vec3(.37,.79,-.38));
    float facing=.57*sat(dot(n,beam)+.135)+.43*sat(dot(n,direction)+.11);
@@ -1712,8 +1763,6 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    lin*=.755+.421*facing;
    lin+=spec*(windowHighlight*.49+softbox*.41+.069*fresnel)*irradiance;
  }
- if(m==10){lin=mix(lin,env*.94,.69);}
-#endif
 #ifndef QUICK
  bool chrome=m==25;
  bool filmWater=m==26;
@@ -1852,10 +1901,80 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  colour=vec4(c*film()+(hash(gl_FragCoord.xy)-.5)*.004,1.);
 }
 `;
+  const focus = `#version 300 es
+precision highp float;
+uniform highp sampler2D uScene;
+uniform highp sampler2D uDepth;
+uniform vec2 uLens; // inverse focus distance (m^-1), pupil radius (m) times focal length (px)
+// Software sees world positions at native resolution. The forward
+// path reuses the packed depth of the contact pass after MSAA.
+uniform bool uWorld,uMoving;
+uniform vec4 uViewDepth;
+out vec4 result;
+// Camera space depth is packed as two linear bytes. Sampling both
+// together is continuous, including on a carry to the high byte.
+float distanceAt(vec2 uv) {
+  vec4 pixel=textureLod(uDepth,clamp(uv,vec2(0.),vec2(.999999)),0.);
+  if(uWorld) return pixel.w>=1.?16.:max(.01,dot(uViewDepth,vec4(pixel.xyz,1.)));
+  return max(.01,dot(pixel.ba,vec2(256.,1.)*(255./4096.)));
+}
+float luma(vec3 c){return dot(c,vec3(.26,.61,.13));}
+vec3 at(vec2 uv){
+  vec2 d=.5/vec2(textureSize(uScene,0));
+  return textureLod(uScene,clamp(uv,d,1.-d),0.).rgb;
+}
+vec3 soften(vec3 c,vec2 uv,vec2 px){
+  if(!uWorld) return c;
+  vec3 a=at(uv+px*vec2(-.65,.65));
+  vec3 b=at(uv+px*.65);
+  vec3 d=at(uv-px*.65);
+  vec3 e=at(uv+px*vec2(.65,-.65));
+  vec4 lum=vec4(luma(a),luma(b),luma(d),luma(e));
+  vec2 dir=vec2(lum.z+lum.w-lum.x-lum.y,lum.y+lum.w-lum.x-lum.z);
+  float edge=smoothstep(.094,.29,length(dir));
+  if(edge<.001)return c;
+  dir=dir*px/max(abs(dir.x),abs(dir.y));
+  vec3 nearPair=(at(uv+dir*.47)+at(uv-dir*.47))*.5;
+  vec3 pair=(at(uv+dir*1.18)+at(uv-dir*1.18))*.5;
+  vec3 mean=.25*(a+b+d+e);
+  float agreement=1.-smoothstep(.029,.13,abs(luma(pair)-luma(nearPair)));
+  return mix(c,mix(mix(nearPair,pair,.38*agreement),mean,.205),.88*edge);
+}
+void main(){
+  vec2 px=1./vec2(textureSize(uScene,0));
+  vec2 uv=gl_FragCoord.xy*px;
+  float z=distanceAt(uv);
+  float k=min(23.,abs(1./z-uLens.x)*uLens.y);
+  vec3 core=at(uv);
+  // Past the blend interval only the disk contributes.
+  vec3 sharp=k<2.21?soften(core,uv,px):core;
+  if(k<.93){result=vec4(sharp,1.);return;}
+  // A fixed disk in lens space. Reject any sharper foreground sample
+  // whose footprint does not actually reach this pixel. Sum radiance.
+  vec3 sum=core*core;
+  float w=1.;
+  vec2 dir=vec2(.1887,.982);
+  // Use fewer taps on the smaller moving target. Keep the same
+  // physical pupil, focal plane and sharp foreground in both passes.
+  int taps=uMoving?(uWorld?7:12):28;
+  for(int i=0;i<taps;i++){
+    float r=sqrt((float(i)+.68)/float(taps))*k;
+    vec2 p=uv+dir*px*r;
+    float depth=distanceAt(p);
+    float support=abs(1./depth-uLens.x)*uLens.y;
+    float weight=smoothstep(r-1.21,r+.39,support);
+    vec3 c=at(p);
+    sum+=weight*c*c;
+    w+=weight;
+    dir=mat2(-.737369,.67549,-.67549,-.737369)*dir;
+  }
+  result=vec4(mix(sharp,sqrt(sum/w),smoothstep(.93,2.21,k)),1.);
+}`;
   S.HomeMaterials = Object.freeze({
+    focus,
     vs,
     fs,
-    capture: capture(cloth),
+    capture: capture(cloth, confection),
     sky,
     copy,
     background,

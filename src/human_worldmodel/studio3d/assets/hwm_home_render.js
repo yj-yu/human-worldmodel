@@ -480,10 +480,10 @@
     const beginMirror = target(3);
     const motion = software && gl.getParameter(gl.SAMPLES) > 1 ? target(5) : null;
     const copy = motion ? program(src.background, src.copy) : null;
-    // Software WebGL only. Store the visible sample at each moving pixel
-    // before evaluating the room lighting. Hidden surfaces can otherwise
-    // shade the same pixel dozens of times. Full-size and hardware views
-    // continue to use the forward material program and multisampling.
+    // Store the visible sample before evaluating lighting. On software
+    // WebGL this avoids shading the apartment behind every finger.
+    // Use full materials in a settled macro shot and the lighter
+    // program in motion. Normal stills retain the multisampled path.
     function deferred() {
       if (!software || !gl.getExtension('EXT_color_buffer_float')) return null;
       let capture, shade;
@@ -495,6 +495,21 @@
         );
       } catch {
         return null;
+      }
+      let detailed,
+        detailedFrames = 0;
+      function still() {
+        if (detailed === undefined) {
+          try {
+            detailed = program(
+              src.background,
+              src.fs.replace('#version 300 es', '#version 300 es\n#define DEFERRED'),
+            );
+          } catch {
+            detailed = null;
+          }
+        }
+        return detailed;
       }
       const units = [10, 11, 14, 15];
       const layers = units.map((i) => {
@@ -519,8 +534,8 @@
         gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
         if (x !== w || y !== h) {
           // WebGL 2 guarantees at least four draw buffers. Allocate
-          // three RGBA32F attachments and one colour+code RGBA8, only
-          // at the small moving resolution (about 7 MB with depth).
+          // three RGBA32F attachments and one colour+code RGBA8,
+          // for 56 bytes per pixel. Limit the large buffers to close-ups.
           const buffers = [];
           w = x;
           h = y;
@@ -551,12 +566,14 @@
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         return ok;
       }
-      function begin(view, scene) {
+      function begin(view, scene, pass) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
         gl.clearBufferfv(gl.COLOR, 0, clear);
         gl.clear(gl.DEPTH_BUFFER_BIT);
         const { u, p } = capture;
         gl.useProgram(p);
+        gl.uniform1i(u.uDetailed, Number(pass === detailed));
+        gl.uniform1i(u.uMacro, Number(!!scene.portrait?.snack));
         gl.uniformMatrix4fv(u.uVP, false, view.vp);
         gl.uniform1f(u.uMap, scene.plan ? 1 : 0);
         gl.uniform1f(u.uPantry, scene.cabinet || 0);
@@ -570,16 +587,17 @@
         gl.uniform3fv(u.uGridScale, gridScale);
         gl.uniform3fv(u.uInset, cell);
       }
-      function resolve() {
-        frames++;
+      function resolve(pass) {
+        if (pass === detailed) detailedFrames++;
+        else frames++;
         if (!motion?.(w, h)) gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         // Rain, snow and the contact map share these units in other passes.
         for (let i = 0; i < layers.length; i++) {
           gl.activeTexture(gl.TEXTURE0 + units[i]);
           gl.bindTexture(gl.TEXTURE_2D, layers[i]);
         }
-        gl.useProgram(shade.p);
-        const { u } = shade;
+        gl.useProgram(pass.p);
+        const { u } = pass;
         gl.uniform1i(u.uWorldZ, 10);
         gl.uniform1i(u.uNormalU, 11);
         gl.uniform1i(u.uLightV, 14);
@@ -587,10 +605,45 @@
         gl.bindVertexArray(null);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
-      return { shade, prepare, begin, resolve, frames: () => frames };
+      return { shade, still, prepare, begin, resolve, frames: () => frames, stills: () => detailedFrames };
     }
     const gbuffer = deferred();
     const contact = S.HomeContact?.create({ gl, program, texture, release, software });
+    // Keep depth with its frame. A close-up sees the single visible
+    // surface on software, and the resolved MSAA colour on hardware.
+    let focusProgram,
+      focusedFrames = 0;
+    function optics() {
+      if (focusProgram === undefined) {
+        try {
+          focusProgram = program(src.background, src.focus);
+        } catch {
+          focusProgram = null;
+        }
+      }
+      return focusProgram;
+    }
+    function displayFocus(view, w, h, offscreen, worldDepth, moving) {
+      if (!offscreen) rememberRoom(w, h);
+      const { p, u } = focusProgram;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.useProgram(p);
+      gl.uniform1i(u.uScene, offscreen ? 5 : 14);
+      gl.uniform1i(u.uDepth, worldDepth ? 10 : 15);
+      gl.uniform1i(u.uWorld, Number(worldDepth));
+      gl.uniform1i(u.uMoving, Number(moving));
+      const a = view.vp;
+      gl.uniform4f(u.uViewDepth, a[3], a[7], a[11], a[15]);
+      const focus = Math.hypot(...M.sub(view.target, view.eye));
+      // A 5.7 mm entrance pupil. Project its radius through the
+      // current field of view, including zoom and portrait framing.
+      gl.uniform2f(u.uLens, 1 / focus, 0.00285 * h * 0.5 * view.projection[5]);
+      gl.disable(gl.DEPTH_TEST);
+      gl.bindVertexArray(null);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.enable(gl.DEPTH_TEST);
+      focusedFrames++;
+    }
     function displayMotion() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.disable(gl.DEPTH_TEST);
@@ -983,6 +1036,8 @@
         wet,
         waterScale,
         scene.portrait?.shirt,
+        scene.portrait?.autoFocus,
+        scene.portrait?.snack,
         scene.portrait?.panel,
         holdDial ? 'face' : scene.wrist?.token,
         scene.wrist?.progress,
@@ -1162,7 +1217,7 @@
       setPanel(scene.opening);
       if (!scene.cabinet) cast(full, center);
       if (day[1] > 0.002) projectSun(sunKey, roomVP, lightVP, scene.cabinet);
-      function pass(lens, shape, x, y, plane, frame, bank) {
+      function pass(lens, shape, x, y, plane, frame, bank, defer = false) {
         gl.viewport(0, 0, x, y);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         function bind({ p: prog, u }) {
@@ -1216,7 +1271,7 @@
         // sample before running the forward shader, including MSAA edges.
         // The pantry removes a wall in its vertex program so it cannot
         // share the ordinary building caster here.
-        if (software && visibleContacts && !scene.cabinet) {
+        if (software && !defer && visibleContacts && !scene.cabinet) {
           gl.useProgram(depthPass.p);
           gl.uniformMatrix4fv(depthPass.u.uVP, false, lens.vp);
           gl.colorMask(false, false, false, false);
@@ -1225,8 +1280,12 @@
         }
         bind(shape);
         const { u } = shape;
+        if (u.uMacro) gl.uniform1i(u.uMacro, Number(lens === view && !!scene.portrait?.snack));
         if (u.uNearField) {
-          gl.uniform1i(u.uNearField, visibleContacts ? 15 : 0);
+          // The fourth deferred texture also occupies unit 15. Unit
+          // 7 is free in the full-screen pass (no 3D vertex sampler).
+          if (defer && visibleContacts) contact.bind(7);
+          gl.uniform1i(u.uNearField, visibleContacts ? (defer ? 7 : 15) : 0);
           gl.uniform1f(u.uOcclude, visibleContacts ? 1 : 0);
         }
         gl.uniform1i(u.baked, 1);
@@ -1282,13 +1341,14 @@
         gl.uniform1f(u.uShadow, shadows && !scene.cabinet ? 1 : 0);
         gl.uniformMatrix4fv(u.uSunVP, false, lightVP);
         gl.uniform4fv(u.uUse, highlight || [0, 0, 0, 0]);
-        if (shape === gbuffer?.shade) gbuffer.begin(lens, scene);
+        if (defer) gbuffer.begin(lens, scene, shape);
         draw(visibleContacts);
-        if (shape === gbuffer?.shade) gbuffer.resolve();
+        if (defer) gbuffer.resolve(shape);
         bind(backdrop);
         gl.uniformMatrix4fv(backdrop.u.uInv, false, lens.inv);
         gl.bindVertexArray(null);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        return !!visibleContacts;
       }
       submitted = 0;
       let plane = pane?.plane ?? 0;
@@ -1310,9 +1370,32 @@
         pass(lens, moving ? fast : room, x, y, 0, clip, bank);
       });
       quick = !!(software && moving);
-      const deferLight = quick && gbuffer?.prepare(width, height);
-      const offscreen = quick && motion?.(width, height);
-      pass(view, deferLight ? gbuffer.shade : quick ? fast : room, width, height, plane);
+      // Precipitation on visible glass has its own retained colour pass.
+      const wetGlass = (scene.sky === 'rain' || scene.sky === 'snow') && windows.info().windows;
+      const focus = !!(
+        (scene.portrait?.snack || scene.portrait?.autoFocus) &&
+        !plan &&
+        view.body &&
+        !scene.section &&
+        !scene.cabinet &&
+        view.target &&
+        !wetGlass &&
+        optics()
+      );
+      // Bound the extra storage for a full-resolution software close-up.
+      const shader = quick ? gbuffer?.shade : focus && width * height <= 1400000 && gbuffer?.still();
+      const deferred = !!(shader && gbuffer.prepare(width, height));
+      const offscreen = (quick || deferred) && motion?.(width, height);
+      const depth = pass(
+        view,
+        deferred ? shader : quick ? fast : room,
+        width,
+        height,
+        plane,
+        undefined,
+        undefined,
+        deferred,
+      );
       // Visible panes and mirrors own other views of the arm. Leave the
       // original draw intact when even one reflection may change.
       if (holdDial && dialBlocks?.length && windows.info().windows === 0) dialView = faceView;
@@ -1325,7 +1408,8 @@
       }
       overlay(offscreen);
       windows.finish(scene.weatherTime || 0);
-      if (offscreen) displayMotion();
+      if (focus && (deferred || depth)) displayFocus(view, width, height, offscreen, deferred, moving);
+      else if (offscreen) displayMotion();
       frames++;
     }
     return {
@@ -1352,6 +1436,8 @@
         reusedRoom,
         dialReuse,
         deferredFrames: gbuffer?.frames() ?? 0,
+        deferredStills: gbuffer?.stills() ?? 0,
+        focusedFrames,
         contact: contact?.info(),
         section: sectionFailed ? false : anatomy?.info(),
         submitted,

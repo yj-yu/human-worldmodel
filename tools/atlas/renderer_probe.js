@@ -403,6 +403,55 @@ globalThis.checkMotionRenderer = async () => {
     };
     results.stillBath.confirmation = globalThis.checkSettledBath(...bath, replay);
   }
+  // Crop from the same plate as the regular table view. A macro still
+  // resolves one full material sample per pixel on the float path. The
+  // masked reference uses MSAA and a lower-resolution contact depth.
+  // Compare the frame as well as testing restoration of ordinary views.
+  const macroSample = (time, portrait = { snack: true }, k = 1) => ({
+    ...eating,
+    follow: true,
+    minute: 552,
+    action: { ...eating.action, phase: (k + time) / 6, served: true, foods: ['pie'] },
+    portrait: { azimuth: 0, tilt: 0, zoom: 1, ...portrait },
+  });
+  const compareImages = (a, b) => {
+    if (a.length !== b.length) throw Error('Lens viewport mismatch');
+    let changed = 0,
+      total = 0,
+      large = 0,
+      mean = 0,
+      max = 0,
+      black = 0;
+    for (let j = 0; j < a.length; j += 4) {
+      const d = Math.max(...[0, 1, 2].map((c) => Math.abs(a[j + c] - b[j + c])));
+      const y = (a[j] + a[j + 1] + a[j + 2]) / 3;
+      max = Math.max(max, d);
+      mean += y;
+      if (y < 4) black++;
+      if (d > 0) changed++;
+      if (d > 24) large++;
+      total += d;
+    }
+    const n = a.length / 4;
+    return { changed, meanDelta: total / n, large: large / n, max, light: mean / n, black: black / n };
+  };
+  const compare = (t, portrait) => both.map((item) => draw(item, macroSample(t, portrait), false, false));
+  const first = compare(0.112);
+  const still0 = compareImages(...first);
+  const cut = compare(0.523);
+  const still1 = compareImages(...cut);
+  const change = compareImages(first[1], cut[1]);
+  const face = compare(0.18, { autoFocus: true, azimuth: -1.34, tilt: -0.185, zoom: 1.28 });
+  const side = compareImages(...face);
+  draw(fast, macroSample(0.259), true, false);
+  const back = draw(fast, macroSample(0.112), false, false);
+  const repeat = compareImages(first[1], back);
+  const resume = compareImages(saved, draw(fast, eating, false, false));
+  const counts = both.map(({ renderer }) => {
+    const { focusedFrames, deferredStills } = renderer.info();
+    return [focusedFrames, deferredStills];
+  });
+  results.macro = { still0, still1, side, change, repeat, resume, counts };
   for (const { renderer } of both) renderer.dispose();
   return results;
 };
