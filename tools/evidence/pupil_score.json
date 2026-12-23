@@ -1,0 +1,519 @@
+{
+  "fit_sha256": "e88269be17e41ed15cd88307658112dc16d931ee0b429402fb2fc3a796ccddcb",
+  "Field": {
+    "assessment": {
+      "records": 5527,
+      "missing_or_low_quality_pupil": 1929,
+      "missing_exposure": 83,
+      "no_valid_previous_light": 53,
+      "people": 28,
+      "rows": 3485
+    },
+    "all": {
+      "people": 28,
+      "rows": 3485,
+      "constant": {
+        "bias": 0.21638832,
+        "mae": 1.01402004,
+        "rmse": 1.25083244,
+        "mse": 1.64007353
+      },
+      "static": {
+        "bias": 0.19291473,
+        "mae": 0.71868183,
+        "rmse": 0.94421867,
+        "mse": 0.92791659
+      },
+      "history": {
+        "bias": 0.19871537,
+        "mae": 0.69678682,
+        "rmse": 0.91039763,
+        "mse": 0.86402379
+      },
+      "photopic": {
+        "bias": 0.19558125,
+        "mae": 0.72569474,
+        "rmse": 0.95030792,
+        "mse": 0.94145197
+      },
+      "delta_mse": {
+        "constant": {
+          "n": 28,
+          "mean": 0.71215695,
+          "improved": 0,
+          "interval": [
+            0.53030123,
+            0.91518665
+          ]
+        },
+        "history": {
+          "n": 28,
+          "mean": -0.06389279,
+          "improved": 25,
+          "interval": [
+            -0.09203253,
+            -0.03954892
+          ]
+        },
+        "photopic": {
+          "n": 28,
+          "mean": 0.01353539,
+          "improved": 13,
+          "interval": [
+            -0.00250354,
+            0.03071747
+          ]
+        }
+      }
+    },
+    "brighter": {
+      "people": 28,
+      "rows": 324,
+      "constant": {
+        "bias": -0.11593919,
+        "mae": 1.2163373,
+        "rmse": 1.46988412,
+        "mse": 2.31469307
+      },
+      "static": {
+        "bias": -0.36797733,
+        "mae": 0.88433956,
+        "rmse": 1.14669552,
+        "mse": 1.50594229
+      },
+      "history": {
+        "bias": 0.17162046,
+        "mae": 0.87179344,
+        "rmse": 1.09480909,
+        "mse": 1.31110661
+      },
+      "photopic": {
+        "bias": -0.39411142,
+        "mae": 0.88383711,
+        "rmse": 1.14937313,
+        "mse": 1.51251671
+      },
+      "delta_mse": {
+        "constant": {
+          "n": 28,
+          "mean": 0.80875079,
+          "improved": 3,
+          "interval": [
+            0.5574797,
+            1.05623743
+          ]
+        },
+        "history": {
+          "n": 28,
+          "mean": -0.19483568,
+          "improved": 17,
+          "interval": [
+            -0.4831819,
+            0.0972727
+          ]
+        },
+        "photopic": {
+          "n": 28,
+          "mean": 0.00657442,
+          "improved": 13,
+          "interval": [
+            -0.03034111,
+            0.04340256
+          ]
+        }
+      }
+    },
+    "darker": {
+      "people": 28,
+      "rows": 279,
+      "constant": {
+        "bias": 0.38688526,
+        "mae": 1.07064022,
+        "rmse": 1.25079878,
+        "mse": 1.69904537
+      },
+      "static": {
+        "bias": 0.64716926,
+        "mae": 0.99044087,
+        "rmse": 1.17902496,
+        "mse": 1.47298162
+      },
+      "history": {
+        "bias": 0.13118045,
+        "mae": 0.74200654,
+        "rmse": 0.91742259,
+        "mse": 0.93467754
+      },
+      "photopic": {
+        "bias": 0.63127239,
+        "mae": 0.97959675,
+        "rmse": 1.16969392,
+        "mse": 1.45282382
+      },
+      "delta_mse": {
+        "constant": {
+          "n": 28,
+          "mean": 0.22606375,
+          "improved": 10,
+          "interval": [
+            -0.106889,
+            0.57230523
+          ]
+        },
+        "history": {
+          "n": 28,
+          "mean": -0.53830407,
+          "improved": 22,
+          "interval": [
+            -0.76630899,
+            -0.30540373
+          ]
+        },
+        "photopic": {
+          "n": 28,
+          "mean": -0.0201578,
+          "improved": 16,
+          "interval": [
+            -0.05855472,
+            0.02095099
+          ]
+        }
+      }
+    },
+    "ages20to80": {
+      "people": 25,
+      "rows": 3063,
+      "constant": {
+        "bias": 0.28938136,
+        "mae": 1.00836904,
+        "rmse": 1.23843843,
+        "mse": 1.61382379
+      },
+      "static": {
+        "bias": 0.24473373,
+        "mae": 0.73333752,
+        "rmse": 0.94773089,
+        "mse": 0.93761363
+      },
+      "history": {
+        "bias": 0.25141989,
+        "mae": 0.7110188,
+        "rmse": 0.91579383,
+        "mse": 0.87632313
+      },
+      "photopic": {
+        "bias": 0.24894819,
+        "mae": 0.74087246,
+        "rmse": 0.95419755,
+        "mse": 0.95202284
+      },
+      "watson": {
+        "bias": -0.29416767,
+        "mae": 0.72572251,
+        "rmse": 0.98581451,
+        "mse": 1.13209022
+      },
+      "delta_mse": {
+        "constant": {
+          "n": 25,
+          "mean": 0.67621016,
+          "improved": 0,
+          "interval": [
+            0.48265255,
+            0.89832053
+          ]
+        },
+        "history": {
+          "n": 25,
+          "mean": -0.0612905,
+          "improved": 22,
+          "interval": [
+            -0.09294534,
+            -0.03480737
+          ]
+        },
+        "photopic": {
+          "n": 25,
+          "mean": 0.01440921,
+          "improved": 12,
+          "interval": [
+            -0.00377005,
+            0.03341834
+          ]
+        },
+        "watson": {
+          "n": 25,
+          "mean": 0.19447659,
+          "improved": 11,
+          "interval": [
+            -0.08163487,
+            0.50110287
+          ]
+        }
+      }
+    }
+  },
+  "Lab": {
+    "assessment": {
+      "records": 2000,
+      "missing_or_low_quality_pupil": 580,
+      "missing_exposure": 140,
+      "no_valid_previous_light": 114,
+      "below_pair_minimum": 8,
+      "people": 27,
+      "rows": 1196
+    },
+    "all": {
+      "people": 27,
+      "rows": 1196,
+      "constant": {
+        "bias": -0.115603,
+        "mae": 0.99981962,
+        "rmse": 1.2184407,
+        "mse": 1.58966718
+      },
+      "static": {
+        "bias": 0.31507462,
+        "mae": 0.96016787,
+        "rmse": 1.23025128,
+        "mse": 1.5728714
+      },
+      "history": {
+        "bias": 0.40208719,
+        "mae": 0.97824399,
+        "rmse": 1.252197,
+        "mse": 1.63618047
+      },
+      "photopic": {
+        "bias": 0.30199406,
+        "mae": 0.91854063,
+        "rmse": 1.10425394,
+        "mse": 1.26964174
+      },
+      "delta_mse": {
+        "constant": {
+          "n": 27,
+          "mean": 0.01679578,
+          "improved": 14,
+          "interval": [
+            -0.38423014,
+            0.43345479
+          ]
+        },
+        "history": {
+          "n": 27,
+          "mean": 0.06330907,
+          "improved": 9,
+          "interval": [
+            0.01742458,
+            0.1105112
+          ]
+        },
+        "photopic": {
+          "n": 27,
+          "mean": -0.30322966,
+          "improved": 15,
+          "interval": [
+            -0.58004663,
+            -0.05290214
+          ]
+        }
+      }
+    },
+    "brighter": {
+      "people": 25,
+      "rows": 151,
+      "constant": {
+        "bias": -0.20522656,
+        "mae": 0.86775162,
+        "rmse": 0.99468179,
+        "mse": 1.11432541
+      },
+      "static": {
+        "bias": 0.0325392,
+        "mae": 0.75471531,
+        "rmse": 0.95584632,
+        "mse": 1.09214497
+      },
+      "history": {
+        "bias": 0.6482692,
+        "mae": 0.87249524,
+        "rmse": 1.02559846,
+        "mse": 1.36955422
+      },
+      "photopic": {
+        "bias": 0.0222559,
+        "mae": 0.73677657,
+        "rmse": 0.84889582,
+        "mse": 0.80084821
+      },
+      "delta_mse": {
+        "constant": {
+          "n": 25,
+          "mean": 0.02218044,
+          "improved": 11,
+          "interval": [
+            -0.35099837,
+            0.39169027
+          ]
+        },
+        "history": {
+          "n": 25,
+          "mean": 0.27740924,
+          "improved": 11,
+          "interval": [
+            -0.03425272,
+            0.59553425
+          ]
+        },
+        "photopic": {
+          "n": 25,
+          "mean": -0.29129676,
+          "improved": 10,
+          "interval": [
+            -0.58767448,
+            -0.02350945
+          ]
+        }
+      }
+    },
+    "darker": {
+      "people": 0,
+      "rows": 0
+    },
+    "ages20to80": {
+      "people": 24,
+      "rows": 1045,
+      "constant": {
+        "bias": -0.02083607,
+        "mae": 0.97965478,
+        "rmse": 1.18425855,
+        "mse": 1.49926427
+      },
+      "static": {
+        "bias": 0.36908621,
+        "mae": 0.97075296,
+        "rmse": 1.24898177,
+        "mse": 1.61753074
+      },
+      "history": {
+        "bias": 0.45643878,
+        "mae": 0.99422874,
+        "rmse": 1.27620127,
+        "mse": 1.69371357
+      },
+      "photopic": {
+        "bias": 0.35229686,
+        "mae": 0.91345703,
+        "rmse": 1.09845392,
+        "mse": 1.25897644
+      },
+      "watson": {
+        "bias": -0.43300655,
+        "mae": 0.8902731,
+        "rmse": 1.08209136,
+        "mse": 1.38955178
+      },
+      "delta_mse": {
+        "constant": {
+          "n": 24,
+          "mean": -0.11826647,
+          "improved": 14,
+          "interval": [
+            -0.53548415,
+            0.31002058
+          ]
+        },
+        "history": {
+          "n": 24,
+          "mean": 0.07618283,
+          "improved": 6,
+          "interval": [
+            0.02629633,
+            0.12550884
+          ]
+        },
+        "photopic": {
+          "n": 24,
+          "mean": -0.3585543,
+          "improved": 15,
+          "interval": [
+            -0.65911633,
+            -0.08380541
+          ]
+        },
+        "watson": {
+          "n": 24,
+          "mean": -0.22797896,
+          "improved": 14,
+          "interval": [
+            -0.81046172,
+            0.37311959
+          ]
+        }
+      }
+    }
+  },
+  "triplets": {
+    "assessment": {
+      "records": 5527,
+      "missing_or_low_quality_pupil": 1929,
+      "missing_exposure": 83,
+      "no_valid_previous_light": 53,
+      "no_valid_next_light": 46,
+      "people": 28,
+      "rows": 3439
+    },
+    "all": {
+      "people": 28,
+      "rows": 3439,
+      "static": {
+        "bias": 0.19378881,
+        "mae": 0.71041472,
+        "rmse": 0.93225833,
+        "mse": 0.90436574
+      },
+      "history": {
+        "bias": 0.19799711,
+        "mae": 0.69089645,
+        "rmse": 0.90072305,
+        "mse": 0.84725327
+      },
+      "future": {
+        "bias": 0.19328333,
+        "mae": 0.70872033,
+        "rmse": 0.93038933,
+        "mse": 0.90108064
+      },
+      "delta_mse": {
+        "history": {
+          "n": 28,
+          "mean": -0.05711247,
+          "improved": 25,
+          "interval": [
+            -0.07781306,
+            -0.03705092
+          ]
+        },
+        "future": {
+          "n": 28,
+          "mean": -0.00328511,
+          "improved": 17,
+          "interval": [
+            -0.00556678,
+            -0.00108667
+          ]
+        }
+      },
+      "history_minus_future": {
+        "n": 28,
+        "mean": -0.05382737,
+        "improved": 25,
+        "interval": [
+          -0.07461273,
+          -0.03401839
+        ]
+      }
+    }
+  }
+}
