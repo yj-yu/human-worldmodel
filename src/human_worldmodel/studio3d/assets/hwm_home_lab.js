@@ -270,6 +270,10 @@
           'Put settings first. Try “8 pm, 25°C, lights on, drink coffee”.',
         ),
         roomDuplicate: t('같은 설정은 한 번만 입력해 주세요.', 'Use each setting only once.'),
+        eyeTrialRange: t(
+          '동공 실험에서 0.5초의 가상 변화는 −10%부터 +4%까지입니다.',
+          'Use −10% to +4% as the hypothetical change at 0.5 s.',
+        ),
         eyeRange: t(
           '동공 비교에는 1~10,000 lx의 정수와 20~80세를 쓸 수 있습니다. “35세 동공 800럭스에서 80럭스”처럼 입력하세요.',
           'Try “pupils from 800 to 80 lux”. Use 1–10,000 whole lux and ages 20–80.',

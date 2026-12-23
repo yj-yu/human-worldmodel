@@ -5506,3 +5506,48 @@ def test_home_pupil_uniform_reference_and_room_samples_are_separate():
           "0럭스 동공 보기","pupils 10 lx 20 lx 30 lx", "동공 60000lx"])
       assert.throws(()=>P.request(example),/eyeRange/,example);
     """)
+
+
+def test_home_pupil_experiment_replays_only_supported_layouts_without_filling_gaps():
+    run(r"""
+    require('./hwm_pupil_tasks');
+    require('./hwm_home_pupil_screen');
+    require('./hwm_home_pupil');
+    const Q=HWMStudio.HomePupilScreen,P=HWMStudio.HomePupil, Tasks=HWMStudio.PupilTasks;
+    assert.deepEqual(P.request("동공 4초 실험"),{task:{}});
+    assert.deepEqual(P.request("동공 실험 0.5초에 −6%"),{task:{obs:-6}});
+    assert.deepEqual(P.request("Pupil trial 0.50s +2.4%"),{task:{obs:2.4}});
+    for(const text of ["동공 실험 0.5초에 +4.1%","pupil trial 0.5s -11%","동공 실험 1초에 -5%","동공 실험 500lx","pupil trial and drink"])
+        assert.throws(()=>P.request(text),/eye(Trial)?Range/);
+    for(const input of [{layout:"x"},{frequency:9},{pixel_surface:1},{obs:4.1},{obs:NaN},{obs:-10.1},{color_mode:"blue"}])
+        assert.throws(()=>Q.predict(input),/eyeTrialRange/);
+    let n=0;
+    for(const layout of ['one','four'])
+      for(const pixel_surface of Tasks.levels.pixel_surface)
+       for(const color_mode of Tasks.levels.color_mode)
+        for(const frequency of Tasks.levels.frequency){
+          const cfg={layout,pixel_surface,color_mode,frequency}, a=Q.predict({...cfg,obs:-10}),b=Q.predict({...cfg,obs:4});
+          assert.deepEqual(a.current,b.current);
+          assert.equal(a.current.length,80);
+          assert(Math.abs(a.current[0])<1e-6);
+          assert.equal(a.last.length,60);
+          assert.equal(a.offset.length,60);
+          for(const u of [a,b]){
+            const rows=Q.csv(u).trim().split(/\r?\n/).slice(1).map(r=>r.split(','));
+            assert.equal(rows.length,80);
+            for(const [i,r] of rows.entries()){
+              assert.equal(Number(r[4]),i/20);
+              assert.equal(r[6],i===10?String(u.cfg.obs):'');
+              assert.equal(r[8]==='',i<20);
+              assert.equal(r[9]==='',i<20);
+            }
+            for(const y of [...u.current,...u.last,...u.offset])assert(y>=-18&&y<=12);
+            for(const [i,y] of u.offset.entries()){
+              assert(Math.abs(y-u.current[i+20]+u.current[10]-u.cfg.obs)<1e-10);
+              assert(Math.abs(b.last[i]-a.last[i]-14*Tasks[layout].last[11][i])<1e-9);
+            }
+          }
+          n++;
+        }
+    assert.equal(n,72);
+    """)

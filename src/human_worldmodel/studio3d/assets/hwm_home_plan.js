@@ -208,6 +208,7 @@
     const room = document.createElement('canvas');
     room.width = 1176;
     room.height = 900;
+    const iris = S.HomeIris.create();
     function draw(scene) {
       const width = canvas.clientWidth,
         height = canvas.clientHeight;
@@ -226,6 +227,14 @@
         canvas.height = rows;
       }
       ctx.setTransform(r, 0, 0, r, 0, 0);
+      const view = {
+        project: ([x, , z]) => [cx + x * k, cy + z * k, 1],
+        ground: (x, y) => [(x - cx) / k, (y - cy) / k],
+      };
+      if (scene.eyeDiagram) {
+        iris(ctx, width, height, scene.eyeDiagram);
+        return view;
+      }
       const light = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(width, height) * 0.65);
       light.addColorStop(0, '#435358');
       light.addColorStop(1, '#101b24');
@@ -255,10 +264,7 @@
         ctx.restore();
       }
       person(ctx, scene, cx, cy, k);
-      return {
-        project: ([x, , z]) => [cx + x * k, cy + z * k, 1],
-        ground: (x, y) => [(x - cx) / k, (y - cy) / k],
-      };
+      return view;
     }
     return { draw };
   }

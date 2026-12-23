@@ -56054,3 +56054,319 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     gap: 4px;
   }
 }
+
+/* Display trials and targets use a separate time axis from the home. */
+#hm-root #hm-eye [hidden],
+#hm-eye[data-task='true'] #hm-eye-delta,
+#hm-root #hm-eye[data-task='true'] header [data-hm='eye-home'] {
+  display: none !important;
+}
+#hm-eye[data-task='true'] header strong {
+  margin-right: auto;
+}
+#hm-root #hm-eye-series button,
+#hm-root #hm-eye header #hm-eye-back {
+  font-size: 12px;
+  color: #a3f7da;
+  border: 1px solid #75d6c54a;
+  background: #5ed4ba16;
+  white-space: nowrap;
+  gap: 4px;
+  min-height: 29px;
+  padding: 3px 8px;
+}
+#hm-eye-trial {
+  --tr-a: #93c8ff;
+  --tr-b: #82efd5;
+  --tr-c: #ffc575;
+  --tr-color: var(--tr-a);
+  display: grid;
+  grid-template-columns: 1fr 1.06fr;
+  gap: 6px 16px;
+  margin-top: 7px;
+  line-height: 1.3;
+}
+#hm-eye-trial[data-curve='last'] {
+  --tr-color: var(--tr-b);
+}
+#hm-eye-trial[data-curve='offset'] {
+  --tr-color: var(--tr-c);
+}
+.hm-tr-controls,
+.hm-tr-monitor {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.hm-tr-choices {
+  display: grid;
+  grid-template-columns: 1fr 1.22fr 0.85fr 0.86fr;
+  gap: 3px;
+}
+#hm-root #hm-eye-trial select {
+  font: inherit;
+  font-size: 12px;
+  color: #e8f4f5;
+  min-width: 0;
+  width: 100%;
+  height: 32px;
+  padding: 0 3px;
+  background: #21383f;
+  border: 1px solid #abc7cd35;
+  border-radius: 7px;
+  cursor: pointer;
+  appearance: auto;
+  color-scheme: dark;
+}
+.hm-tr-observation,
+.hm-tr-playback,
+#hm-tr-notice,
+#hm-tr-readout {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.hm-tr-observation {
+  font-size: 12px;
+  color: #e6b6fc;
+}
+#hm-root #hm-eye-trial input[type='range'] {
+  padding: 0;
+  margin: 0;
+  height: 27px;
+  accent-color: var(--tr-color);
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  cursor: pointer;
+}
+#hm-root #hm-eye-trial #hm-tr-obs {
+  accent-color: #e6b6fc;
+}
+#hm-tr-input {
+  text-align: right;
+  width: 47px;
+}
+.hm-tr-kinds {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 5px;
+}
+#hm-root #hm-eye-trial button {
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 30px;
+  padding: 3px 8px;
+}
+#hm-root #hm-eye-trial .hm-tr-kinds button {
+  padding: 5px;
+  display: grid;
+  gap: 1px;
+  justify-items: center;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--swatch);
+  border: 1px solid #cad7e123;
+  background: #23435040;
+}
+#hm-tr-current {
+  --swatch: var(--tr-a);
+}
+#hm-tr-last {
+  --swatch: var(--tr-b);
+}
+#hm-tr-offset {
+  --swatch: var(--tr-c);
+}
+#hm-eye-trial .hm-tr-kinds small {
+  color: #c8d6d8;
+  font-size: 11px;
+  font-weight: 500;
+}
+.hm-tr-kinds i {
+  display: inline-block;
+  vertical-align: middle;
+  width: 12px;
+  margin-right: 5px;
+  border-top: 2px solid currentColor;
+}
+#hm-tr-offset i {
+  border-top-style: dashed;
+}
+#hm-tr-current i {
+  border-top-style: dotted;
+}
+#hm-root #hm-eye-trial .hm-tr-kinds button[aria-pressed='true'] {
+  border-color: var(--swatch);
+  background: #44606f4d;
+}
+#hm-tr-errors,
+#hm-tr-notice {
+  color: #bbccce;
+  font-size: 11px;
+}
+#hm-tr-notice {
+  grid-column: 1/-1;
+  border-top: 1px solid #bfebe019;
+  padding-top: 7px;
+}
+#hm-tr-readout {
+  font-size: 14px;
+  line-height: 1.4;
+}
+#hm-tr-readout strong {
+  font-weight: 570;
+}
+#hm-tr-pct {
+  font-size: 17px;
+  font-weight: 680;
+  color: var(--tr-color);
+}
+#hm-tr-chart {
+  display: block;
+  height: 92px;
+  width: 100%;
+  cursor: crosshair;
+  overflow: visible;
+}
+#hm-tr-chart path {
+  stroke: #bed5d837;
+  fill: none;
+}
+#hm-tr-chart text {
+  fill: #c2cfd2;
+  font-size: 11px;
+}
+#hm-tr-chart .current {
+  stroke: var(--tr-a);
+  stroke-dasharray: 1 3;
+  stroke-linecap: round;
+}
+#hm-tr-chart .last {
+  stroke: var(--tr-b);
+}
+#hm-tr-chart .offset {
+  stroke: var(--tr-c);
+  stroke-dasharray: 5 3;
+}
+#hm-tr-chart #hm-tr-cursor {
+  stroke: var(--tr-color);
+  opacity: 0.75;
+}
+#hm-tr-value {
+  fill: var(--tr-color);
+  stroke: #16242c;
+}
+#hm-root #hm-eye-trial #hm-tr-play {
+  color: var(--tr-color);
+  width: 35px;
+}
+@media (max-width: 650px), (max-height: 520px) {
+  #hm-root #hm-eye-series {
+    gap: 4px;
+    font-size: 10.5px;
+  }
+  #hm-root #hm-eye-series button {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+  #hm-eye-trial {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  #hm-tr-chart {
+    height: 83px;
+  }
+  #hm-tr-notice {
+    padding-top: 5px;
+  }
+  .hm-tr-controls {
+    gap: 4px;
+  }
+  #hm-root #hm-eye-trial select {
+    height: 31px;
+  }
+}
+@media (max-width: 390px), (max-height: 520px) {
+  #hm-root #hm-eye-series span:nth-child(2) {
+    display: none;
+  }
+  #hm-root #hm-eye-trial .hm-tr-kinds button,
+  #hm-root #hm-eye-trial select {
+    font-size: 11px;
+    padding: 3px;
+  }
+  #hm-tr-errors,
+  #hm-tr-notice {
+    font-size: 10.5px;
+  }
+}
+@media (max-height: 520px) {
+  #hm-root #hm-eye[data-task='true'] {
+    max-height: calc(100% - 52px);
+    padding: 5px 8px;
+  }
+  #hm-tr-chart {
+    height: 65px;
+  }
+  #hm-root #hm-eye-trial {
+    margin-top: 2px;
+    gap: 1px;
+  }
+  #hm-root #hm-eye-trial input[type='range'],
+  #hm-root #hm-eye-trial select {
+    height: 24px;
+  }
+  #hm-root #hm-eye-trial button {
+    min-height: 26px;
+  }
+  #hm-root #hm-eye-trial .hm-tr-kinds button {
+    padding: 2px 5px;
+  }
+  .hm-tr-controls {
+    gap: 2px;
+  }
+}
+@media (max-height: 410px) and (max-width: 539px) {
+  #hm-root #hm-eye[data-task='true'] {
+    max-height: 64%;
+    overflow: auto;
+  }
+}
+
+@media (max-height: 343px) and (min-width: 540px) {
+  #hm-root #hm-eye[data-task='true'] {
+    padding: 3px 7px;
+  }
+  #hm-root #hm-eye[data-task='true'] header button {
+    min-height: 25px;
+    height: 25px;
+    padding: 2px 6px;
+  }
+  #hm-tr-chart {
+    height: 61px;
+  }
+  #hm-tr-notice {
+    border-top: none;
+    padding-top: 0;
+  }
+  #hm-root #hm-eye-trial {
+    gap: 0;
+  }
+  #hm-root #hm-eye-trial select {
+    padding: 0 1px;
+    font-size: 10.5px;
+  }
+  #hm-tr-readout {
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  #hm-tr-pct {
+    font-size: 15px;
+  }
+  .hm-tr-controls {
+    gap: 1px;
+  }
+}

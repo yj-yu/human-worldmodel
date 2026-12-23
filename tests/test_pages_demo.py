@@ -10707,6 +10707,79 @@ def test_home_pupil_comparison_preserves_the_day_and_defaults_offline(staged_pag
     assert not errors and not requests
 
 
+def test_home_pupil_trial_uses_the_same_three_series_in_view_and_csv(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    errors, requests = [], []
+    page.context.set_offline(True)
+    page.on("pageerror", errors.append)
+    page.on(
+        "request",
+        lambda r: requests.append(r.url) if r.url.startswith("http") else None,
+    )
+
+    def state():
+        return page.locator("#hm-root").evaluate("""({dataset:d})=>
+            [d.minute,d.shown,d.actions,d.x,d.z,d.mode]""")
+
+    before = state()
+    page.keyboard.press("i")
+    page.click('[data-hm="eye-screen"]')
+    assert page.input_value("#hm-tr-seek") == "0"
+    page.press("#hm-tr-obs", "Home")
+    assert page.input_value("#hm-tr-obs") == "-10"
+    assert page.get_attribute("#hm-tr-last", "aria-pressed") == "true"
+    assert page.input_value("#hm-tr-seek") == "20"
+    page.select_option("#hm-tr-color_mode", "white")
+    page.select_option("#hm-tr-frequency", "25")
+    page.select_option("#hm-tr-pixel_surface", "30000")
+    page.select_option("#hm-tr-layout", "one")
+    page.press("#hm-tr-seek", "End")
+    assert page.inner_text("#hm-tr-time") == "3.95 s"
+    with page.expect_download() as download:
+        page.click("#hm-tr-csv")
+    rows = list(csv.DictReader(io.StringIO(download.value.path().read_text())))
+    assert len(rows) == 80 and rows[10]["hypothetical_pct"] == "-10"
+    assert not any(row["learned_pct"] or row["offset_pct"] for row in rows[:20])
+    assert rows[-1]["nominal_hz"] == "25" and rows[-1]["layout"] == "one"
+    for key, column in [
+        ("last", "learned_pct"),
+        ("offset", "offset_pct"),
+        ("current", "stimulus_pct"),
+    ]:
+        page.click("#hm-tr-" + key)
+        mm = 4 * (1 + float(rows[-1][column]) / 100)
+        assert page.inner_text("#hm-tr-size") == f"{mm:.2f} mm"
+    page.press("#hm-tr-seek", "Space")
+    page.wait_for_function("document.querySelector('#hm-tr-seek').value !== '79'")
+    page.evaluate("window.dispatchEvent(new Event('blur'))")
+    frozen = page.input_value("#hm-tr-seek")
+    for w, h in [(540, 320), (390, 844), (1024, 700)]:
+        page.set_viewport_size({"width": w, "height": h})
+        assert page.locator("#hm-eye").evaluate("""e=>[e,...e.querySelectorAll('*')].every(v=>{
+          const r=v.getBoundingClientRect();
+          return !r.width || (r.left>=0 && r.right<=innerWidth+1 && r.top>=0 &&
+           r.bottom<=innerHeight+1 && v.scrollWidth<=v.clientWidth+2);
+        })""")
+    assert page.input_value("#hm-tr-seek") == frozen
+    page.click("#hm-eye-back")
+    assert page.is_visible("#hm-eye-compare")
+    page.keyboard.press("Escape")
+    page.fill("#hm-input", "동공 4초 실험 0.5초에 +2.3%")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-eye-trial")
+    assert page.input_value("#hm-tr-obs") == "2.3"
+    page.keyboard.press("Escape")
+    assert state() == before
+    assert not errors and not requests
+
+
 def test_home_standing_scrub_and_export_share_one_clock_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

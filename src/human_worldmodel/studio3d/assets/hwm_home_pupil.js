@@ -57,6 +57,8 @@
   function request(input) {
     const s = input.normalize('NFKC').trim().toLowerCase();
     if (!/(?:동공|\bpupils?\b)/u.test(s)) return;
+    const trial = S.HomePupilScreen?.request(s);
+    if (trial) return trial;
     const values = [];
     let age;
     // Reject stray actions or numbers. A comparison never commits a day.
@@ -113,6 +115,7 @@
     <section id="hm-eye" hidden class="hm-glass" aria-label="${title}">
       <header><strong>${title}</strong>
        <span id="hm-eye-delta" aria-live="polite"></span>
+       ${btn('eye-back', t('방 조도 비교로 돌아가기', 'Return to light comparison'), t('방 조도', 'Light'), '', 'id="hm-eye-back" hidden')}
        ${btn('eye-zoom', t('한쪽 눈 확대 또는 복원', 'Focus one eye or reset'), icon('lens', 16), '', 'id="hm-eye-zoom" aria-pressed="false"')}
        ${btn('eye-home', t('방의 모의 조도로 돌아가기', 'Use simulated room light'), icon('reset', 15) + t('현재 방', 'Room'))}
        ${btn('eye-close', t('동공 보기 닫기 (I)', 'Close pupil view (I)'), icon('close', 17))}
@@ -132,14 +135,16 @@
           </div>
         </div>
       </div>
-      <div class="hm-eye-note"><span id="hm-eye-room"></span><span>${t('양안 60° 균일광 가정 · 적응 후 추정', 'Both eyes · uniform 60° field · steady estimate')}</span></div>
+      <div class="hm-eye-note" id="hm-eye-series"><span id="hm-eye-room"></span><span>${t('양안 60° · 적응 후 추정', '60° · steady estimate')}</span>${btn('eye-screen', t('동공 4초 실험', 'Pupil experiment'), t('4초 실험', '4 s trial') + icon('arrow', 13))}</div>
+      ${S.HomePupilScreen.markup(t, btn)}
     </section>`
     );
   }
 
-  function create({ scope, t, signal, redraw, interactive }) {
+  function create({ scope, t, signal, redraw, interactive, save }) {
     const panel = scope.querySelector('#hm-eye');
     const $ = (id) => scope.querySelector('#hm-eye-' + id);
+    const task = S.HomePupilScreen.create({ panel, scope, t, signal, redraw, interactive, save });
     const slider = $('slider'),
       manual = $('lux'),
       age = $('age');
@@ -190,10 +195,12 @@
       state.B = values.at(-1) ?? (ambient > 100 ? 10 : 800);
       panel.hidden = false;
       scope.dataset.eye = 'true';
+      task.show(options.task);
       choose(values.length ? 'B' : 'A');
     }
     function hide() {
       if (panel.hidden) return;
+      task.stop();
       panel.hidden = true;
       scope.dataset.eye = 'false';
       if (panel.contains(document.activeElement))
@@ -245,11 +252,12 @@
         right: side ? w - (card.left - rect.left) + 8 : 0,
       };
       $('zoom').setAttribute('aria-pressed', String(portrait.zoom >= 1.8));
-      return { ...portrait, frame, pupilMM: estimate(state[selected], years).mm };
+      return { ...portrait, frame, pupilMM: task.active() ? task.mm : estimate(state[selected], years).mm };
     }
     return {
       show,
       hide,
+      task,
       choose,
       place,
       get active() {

@@ -232,13 +232,14 @@
     let portrait = null,
       chew = null;
     const balance = S.HomeBalance.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
-    const eye = S.HomePupil.create({ scope, t, signal, redraw, interactive });
+    const eye = S.HomePupil.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
     const anchored = () => !!portrait || section.active || balance.active;
     function showPupil(command = '', options) {
       if (command === 'close' || (!options && !command && eye.active)) {
         hideSection();
         return wake();
       }
+      if (eye.active && eye.task.command(command)) return;
       if (command === 'A' || command === 'B') return eye.choose(command);
       if (command === 'zoom' && eye.active) {
         Object.assign(portrait, { zoom: portrait.zoom >= 1.8 ? 1 : 2.2, azimuth: 0, tilt: 0 });
@@ -913,6 +914,7 @@
       const picker = $('locator');
       if (picker) floor.stamp(picker, scene);
       if (!flat && !plan && !anchored()) floor.stamp($('inset'), scene);
+      if (flat && eye.active) scene.eyeDiagram = eye.place(portrait, w, h);
       if (flat) view = flat.draw(scene);
       else {
         const movingView =
@@ -1026,8 +1028,9 @@
       if (signal.aborted || document.hidden) return;
       const dt = last ? Math.max(0, (now - last) / 1000) : 1 / 60;
       last = now;
+      if (eye.active && blocked()) eye.task.stop();
       const active = onMove(),
-        sampling = balance.advance(dt) || chew.advance(dt) || chair.advance(dt);
+        sampling = eye.task.advance(dt) || balance.advance(dt) || chew.advance(dt) || chair.advance(dt);
       if (preview && !preview.paused) {
         const state = preview,
           before = state.fraction;
@@ -1273,6 +1276,17 @@
       if (!blocked() && e.code === 'KeyI' && (eye.active || !e.target.closest?.('input,textarea,select'))) {
         e.preventDefault();
         if (!e.repeat) showPupil();
+        return;
+      }
+      if (
+        eye.active &&
+        eye.task.active() &&
+        !blocked() &&
+        e.code === 'Space' &&
+        !e.target.closest?.('button,select,textarea,input:not(#hm-tr-seek):not(#hm-tr-obs),a')
+      ) {
+        e.preventDefault();
+        if (!e.repeat) eye.task.command('play');
         return;
       }
       if (eye.active && (e.code === 'KeyP' || e.code === 'KeyE')) return;
