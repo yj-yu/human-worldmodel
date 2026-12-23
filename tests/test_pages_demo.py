@@ -213,6 +213,90 @@ def staged_page(demo):
             assert not errors
 
 
+def test_overnight_alarm_replays_both_choices_but_only_runs_the_selected_path(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(base + "#world/overnight", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", requests.append)
+    root = page.locator("#hm-root")
+    view = page.locator("#hm-overnight")
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def download(key):
+        with page.expect_download() as exported:
+            press(key)
+        return list(csv.DictReader(io.StringIO(exported.value.path().read_text())))
+
+    assert page.input_value("#hm-on-from") == "22:30"
+    assert page.input_value("#hm-on-until") == page.input_value("#hm-on-wake") == "07:00"
+    assert root.get_attribute("data-minute") == "0"
+    assert view.get_attribute("data-at") == "90"
+    press("on-jump-91")
+    assert view.get_attribute("data-action") == "void"
+    assert "1.969 mg/dL" in page.inner_text("#hm-on-sample")
+    press("on-pick-1")
+    assert view.get_attribute("data-at") == "91"
+    assert view.get_attribute("data-action") == "asleep"
+    assert not page.is_visible("#hm-on-sample")
+    press("on-jump-313")
+    assert page.inner_text("#hm-on-now") == "03:43"
+    press("on-pick-0")
+    page.fill("#hm-on-level", "90")
+    assert not page.is_visible("#hm-on-results")
+    assert page.is_visible("#hm-on-problem")
+    page.fill("#hm-on-level", "350")
+    page.locator(".on-notes summary").click()
+    page.check("#hm-on-pulse")
+    assert "53.8" in page.inner_text("#hm-on-values")
+    planned = download("on-csv")
+    assert len(planned) == 1022
+    assert planned[91]["threshold_event"] == "wake"
+    assert planned[91]["bladder_after_ml"] == "0"
+    assert planned[511 + 91]["action"] == "asleep"
+    press("task-tour")
+    page.wait_for_selector("#hm-journey")
+    press("journey-stop-2")
+    page.wait_for_selector('#hm-journey[data-at="91"]')
+    assert "351 mL" in page.inner_text("#hm-journey-readout")
+    press("journey-back")
+    assert root.get_attribute("data-actions") == "0"
+    assert page.locator("#hm-sheet").evaluate("el=>el.scrollWidth<=el.clientWidth")
+    page.click("#hm-on-start")
+    page.wait_for_selector(".on-record", timeout=90000)
+    assert root.get_attribute("data-minute") == "510"
+    actual = download("live-save")
+    assert actual == [dict(row, path="actual") for row in planned[:511]]
+    press("live-journal")
+    press("live-log")
+    press("uro-91")
+    page.wait_for_selector("#hm-uro")
+    press("back")
+    press("undo")
+    press("journal")
+    assert not page.is_visible("[data-hm=live-log]")
+    press("back")
+    page.fill("#hm-input", "물 한 잔 마시고 1시간 자되 방광이 300mL 차면 화장실 다녀와")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector("#hm-overnight")
+    assert page.input_value("#hm-on-dose") == "250"
+    assert page.locator("#hm-on-from").get_attribute("readonly") is not None
+    assert page.input_value("#hm-on-level") == "300"
+    assert page.input_value("#hm-on-until") == "04:29"
+    press("back")
+    assert root.get_attribute("data-minute") == "299"
+    assert not errors and not requests
+
+
 def test_bed_link_compares_a_temporary_pulse_without_changing_the_day(staged_page):
     page, base, _, started = staged_page
     page.goto(base + "#world/bed", wait_until="domcontentloaded")

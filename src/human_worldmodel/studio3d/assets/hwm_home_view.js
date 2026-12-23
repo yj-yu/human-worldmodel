@@ -411,6 +411,7 @@
         ${btn('serve', t('식탁에서 먹기', 'Eat at table'), icon('meal', 16) + t('식탁에서 먹기', 'Eat at table'), 'hm-go', 'id="hm-serve" disabled')}</div>`
           : `<button type="submit" class="hm-go">${icon(kind === 'dishes' ? 'dishes' : iconAt[id] || 'clock', 17)}${label}</button>`;
     return `${options.length > 1 ? ' <div class="hm-short">' + options.map((k) => btn('mode-' + k, k === 'meal' ? t('식사', 'Meal') : k === 'rest' ? (id === 'desk' ? t('타이핑', 'Type') : t('휴식', 'Rest')) : l.eventName(k), '', '', `aria-pressed="${k === kind}"`)).join('') + '</div>' : ''}
+ ${id === 'bed' || id === 'wait' ? action('overnight', t('밤중 화장실과 기상 알람', 'Overnight alarm'), 'sleep', 'hm-secondary') : ''}
  ${id === 'bed' ? action('night-start', t('6시간 수면 실험 (N)', 'Six-hour sleep lab (N)'), 'sleep', 'hm-secondary') : ''}
  ${id === 'wait' ? action('watch', t('몸과 집의 상태로 시간 정하기', 'Wait for a body or room signal'), 'pulse', 'hm-secondary hm-watch') : ''}
  ${id === 'wait' ? action('live', t('스스로 생활 · 게임 목표 설정', 'Autoplay · game targets'), 'flag', 'hm-secondary hm-live') : ''}
@@ -753,6 +754,7 @@
  )}
  <label class="hm-manual"><input id="hm-sleep-pulse" type="checkbox" ${d.person.sleepPulse ? 'checked' : ''}/>${t('수면 맥박 실험 · 하루 전체', 'Sleep pulse experiment · full day')}</label>
  <p class="hm-bp-source">${S.HomeBedView.notes(t)} ${S.HomeBedView.credit(t)}</p>
+ ${action('overnight', t('밤중 화장실과 기상 알람', 'Overnight alarm'), 'sleep', 'hm-secondary')}
  ${action('bed-preview', t('수면 맥박과 침대 동작 미리 보기', 'Preview pulse and bed motion'), 'pulse', 'hm-secondary')}
  <p>${t('N을 누르거나 “수면 실험 2시간 35분 뒤 5분 깨우기”를 입력하세요. 128쌍을 다시 뽑아도 생활 기록은 그대로입니다.', 'Press N or enter “sleep lab wake after 155 min for 5 min”. Draw 128 pairs without changing the day.')} ${V.research(t, 'night')}</p>
  <p>${t('H 또는 시계 단추로 합성 맥파를 보세요. “손목시계 분당 114회 흔들림 120%”로도 열 수 있습니다.', 'Use H or the watch button to inspect a simulated wrist pulse. Try “wristwatch 114 rpm motion 120%”.')}</p>

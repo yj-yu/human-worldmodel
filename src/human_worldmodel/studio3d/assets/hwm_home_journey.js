@@ -317,7 +317,9 @@
       frame,
       hit: null,
       ...S.HomeSection.sample(run.data, at, motion, beats),
-      volume: renal.volume[at],
+      // The minute ledger records a completed void at its start.
+      // The seated pose can still be partway through that same sample.
+      volume: sample.scene.shown.drain?.left ?? renal.volume[at],
       transit: total > 0 ? [mass.stomach[at] / total, mass.intestine[at] / total] : [0, 0],
     };
   }

@@ -794,7 +794,10 @@
           if (s.section && S.HomeLimbs.active(s.section)) s.section.rig = renderer.inspectPose(s, animate);
           view = R.camera(w, h, s, renderer.rig, Infinity);
           renderer.render(view, s, animate);
+          scope.dataset.lit = String(renderer.info().ready);
         }
+        // A direct link can open a preview before the first room frame.
+        if (!scope.dataset.mode) updateLabels(w, h);
         journey.overlay(w, h, view);
         if (journey.moving) redraw();
         return;

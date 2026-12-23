@@ -60108,3 +60108,752 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     max-height: 26vh;
   }
 }
+
+/* Overnight alarm. One common minute controls two trajectories. */
+#hwm-world .hm-dialog:has(#hm-overnight) .w-dialog-head {
+  display: none;
+}
+#hm-root #hm-overnight label.on-wake {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  margin: 8px 0 0;
+  color: #bad1df;
+  font-size: 12px;
+}
+#hm-root #hm-sheet #hm-on-wake {
+  color: #e1f3fb;
+  background: #081521aa;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 5px;
+  width: auto;
+  min-width: 0;
+  height: 30px;
+}
+#hm-root #hm-on-wake::-webkit-calendar-picker-indicator {
+  display: none;
+}
+#hm-overnight .on-wake small {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--on-dim);
+}
+#hm-on-graph {
+  overflow: clip;
+}
+#hm-root:has(#hm-overnight):not([data-journey]) > :not(#hm-sheet, #hm-surface, #hm-on-hud) {
+  visibility: hidden;
+}
+#hm-root:has(#hm-overnight):not([data-journey]) #hm-surface {
+  cursor: default;
+}
+#hm-root #hm-sheet:has(#hm-overnight):not(:has(#hm-journey)) {
+  --on-a: #89f0d5;
+  --on-b: #ffc385;
+  width: min(456px, 48%);
+  top: var(--hm-pad);
+  bottom: auto;
+  max-height: calc(100% - var(--hm-pad) * 2);
+  background: linear-gradient(134deg, #192d40f7 0%, #101f2cf7 48%, #0e1a25fb 100%);
+  color: #e4edf5;
+  padding-inline: 17px;
+}
+#hm-sheet:has(#hm-overnight) .hm-heading {
+  background: #172b3d;
+  margin-bottom: 11px;
+}
+#hm-root #hm-on-hud {
+  position: absolute;
+  pointer-events: none;
+  inset: var(--hm-pad) calc(min(456px, 48%) + 2 * var(--hm-pad)) var(--hm-pad) var(--hm-pad);
+  z-index: 4;
+  display: block;
+}
+#hm-root[data-journey] #hm-on-hud {
+  display: none;
+}
+#hm-on-hud .on-clock {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 17px;
+  align-items: flex-start;
+}
+#hm-on-hud .on-clock small {
+  color: #a7dcdf;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  font-weight: 650;
+}
+#hm-on-hud .on-clock strong {
+  font-size: 29px;
+  line-height: 1.12;
+  letter-spacing: 0.03em;
+}
+#hm-on-place {
+  font-size: 14px;
+  font-weight: 600;
+}
+#hm-on-hud .on-layers {
+  position: absolute;
+  right: 0;
+  top: 0;
+  display: flex;
+  gap: 1px;
+  padding: 4px;
+  pointer-events: auto;
+}
+#hm-root #hm-on-hud .on-layers button {
+  padding: 6px 10px;
+  font-size: 12px;
+  gap: 4px;
+  min-width: 32px;
+}
+#hm-root #hm-on-hud .on-layers [aria-pressed='true'] {
+  background: #dafcf4;
+  color: #163e40;
+}
+#hm-root #hm-on-values {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 538px);
+  padding: 12px 2px;
+  letter-spacing: 0.01em;
+  text-align: center;
+  font-size: 11px;
+  color: #c4d4dc;
+}
+#hm-on-values div + div {
+  border-left: 1px solid #bac4e336;
+}
+#hm-on-values b {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  color: #f7ffff;
+  font-weight: 600;
+}
+#hm-on-values div:first-child b {
+  color: #84f2d9;
+}
+#hm-on-values small {
+  display: block;
+  font-weight: 500;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+#hm-overnight {
+  --on-dim: #aec5d8;
+  color: #eaf2fb;
+  line-height: 1.42;
+}
+#hm-overnight .on-inputs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+#hm-root #hm-overnight .on-inputs label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  color: var(--on-dim);
+  font-weight: 550;
+  font-size: 12px;
+  margin-bottom: 0;
+}
+#hm-root #hm-overnight .on-inputs input {
+  border: 1px solid #a0c6d334;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 16px;
+  height: 40px;
+  color: #eefbff;
+  background: #070f1d83;
+  padding: 6px;
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  font-weight: 600;
+  appearance: none;
+  color-scheme: dark;
+}
+#hm-root #hm-overnight .on-inputs input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+#hm-root #hm-overnight .on-inputs input[type='time'] {
+  font-size: 14px;
+  letter-spacing: -0.015em;
+  text-align: center;
+  padding-inline: 3px;
+}
+#hm-root #hm-overnight .on-inputs input:read-only {
+  color: #a6bcd5;
+  background: #7c87951c;
+}
+#hm-root #hm-overnight .on-inputs .on-field {
+  position: relative;
+}
+#hm-overnight .on-field small {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: #adbecc;
+  pointer-events: none;
+}
+#hm-root #hm-overnight .on-inputs input[type='number'] {
+  padding-inline: 9px 26px;
+  appearance: textfield;
+  text-align: left;
+}
+#hm-root #hm-overnight .on-inputs input::-webkit-inner-spin-button {
+  appearance: none;
+}
+#hm-on-problem,
+#hm-on-caution {
+  color: #ffe0af;
+  font-size: 13px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--on-b);
+  background: #cd814617;
+}
+#hm-overnight .on-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+#hm-overnight .on-options button {
+  --mark: var(--on-a);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  padding: 10px 12px;
+  justify-items: start;
+  gap: 4px;
+  line-height: 1.28;
+  background: #729abb12;
+  border-color: #93c3d537;
+}
+#hm-overnight .on-options button + button {
+  --mark: var(--on-b);
+}
+#hm-overnight .on-options button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--mark) 9%, transparent);
+  border-color: var(--mark);
+}
+#hm-overnight .on-options span {
+  grid-column: 1/-1;
+  color: var(--mark);
+  font-size: 13px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  text-align: start;
+}
+#hm-overnight .on-options i {
+  display: inline-block;
+  width: 13px;
+  border-top: 2px solid var(--mark);
+}
+#hm-overnight .on-options button + button i {
+  border-top-style: dashed;
+}
+#hm-overnight .on-options strong {
+  font-size: 16px;
+  font-weight: 650;
+}
+#hm-overnight .on-options small {
+  color: #d3e3ef;
+  font-size: 12px;
+  font-weight: 500;
+}
+#hm-overnight .on-options button:disabled {
+  grid-template-columns: 1fr;
+}
+#hm-overnight .on-options button:disabled small {
+  text-align: start;
+  line-height: 1.45;
+}
+#hm-root .on-measures {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #081522a6;
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
+}
+#hm-root .on-measures button {
+  font-size: 12px;
+  min-height: 32px;
+  border-radius: 9px;
+  padding: 4px;
+  color: #bcd2e3;
+  letter-spacing: -0.015em;
+}
+#hm-root .on-measures button[aria-pressed='true'] {
+  background: #385266;
+  color: white;
+}
+
+#hm-on-graph {
+  position: relative;
+  height: 106px;
+  isolation: isolate;
+  margin: 8px 3px 0;
+}
+#hm-on-graph svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  fill: none;
+}
+#hm-on-graph .on-grid {
+  stroke: #bedff433;
+}
+#hm-on-graph .on-limit {
+  stroke: #d9e5e6aa;
+  stroke-dasharray: 2 4;
+}
+#hm-on-graph .on-curve {
+  stroke: currentColor;
+  stroke-width: 1.7;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  opacity: 0.87;
+}
+#hm-on-graph .on-curve.selected {
+  stroke-width: 2.5;
+  opacity: 1;
+}
+#hm-on-graph .on-curve.on-B {
+  stroke-dasharray: 5 3;
+}
+#hm-overnight .on-A {
+  color: var(--on-a);
+}
+#hm-overnight .on-B {
+  color: var(--on-b);
+}
+#hm-on-graph .on-pt-A {
+  fill: var(--on-a);
+}
+#hm-on-graph .on-pt-B {
+  fill: var(--on-b);
+}
+#hm-on-graph circle {
+  stroke: #0c2234;
+  stroke-width: 1.4;
+}
+#hm-on-hair {
+  position: absolute;
+  height: 97%;
+  top: 0;
+  width: 1px;
+  background: #fff;
+  box-shadow: 0 0 5px #fff5;
+}
+#hm-on-hair:before {
+  display: block;
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: white;
+  border-radius: 50%;
+  margin-left: -3px;
+}
+#hm-root #hm-sheet #hm-on-graph input {
+  position: absolute;
+  top: 0;
+  left: -8px;
+  width: calc(100% + 16px);
+  max-width: none;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  margin: 0;
+  padding: 0;
+  touch-action: pan-y;
+}
+#hm-on-graph:has(:focus-visible) {
+  outline: 2px solid #8df3d3;
+  outline-offset: 4px;
+}
+#hm-on-axis,
+#hm-overnight .on-line,
+#hm-overnight .on-pause {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+#hm-on-axis {
+  padding-inline: 2px;
+  color: var(--on-dim);
+  font-size: 11px;
+}
+#hm-overnight .on-line {
+  margin: 8px 0 6px;
+  border-radius: 11px;
+  background: #08152199;
+}
+#hm-on-compare {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: center;
+}
+#hm-on-compare time {
+  font-size: 16px;
+  color: #f2f8ff;
+  font-weight: 650;
+}
+#hm-on-compare span {
+  color: var(--on-dim);
+  font-size: 11px;
+}
+#hm-on-events {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#hm-root #hm-on-events button {
+  gap: 4px;
+  border-color: #a6d3ed33;
+  background: #c2ddf20b;
+  color: #bad3e3;
+  font-weight: 500;
+  font-size: 12px;
+  border-radius: 10px;
+  padding: 4px 8px;
+  min-height: 32px;
+}
+#hm-root #hm-on-events button[aria-pressed='true'] {
+  background: #c6f1ec;
+  color: #133543;
+}
+#hm-on-events b {
+  color: #f2f9ff;
+  font-weight: 630;
+}
+#hm-on-events [aria-pressed='true'] b {
+  color: #16443d;
+}
+#hm-on-sample {
+  margin-top: 7px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  background: #0717237d;
+  border-radius: 10px;
+}
+#hm-on-sample b {
+  color: #b4cddd;
+  margin-right: 4px;
+}
+#hm-overnight .on-run {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 1px;
+}
+#hm-root #hm-overnight .on-run button {
+  font-size: 14px;
+  min-height: 42px;
+  padding: 8px;
+  margin: 0;
+  width: 100%;
+}
+#hm-overnight .on-pause {
+  min-height: 42px;
+}
+#hm-root #hm-overnight .hm-manual {
+  margin: 0;
+  font-size: 12px;
+  gap: 7px;
+  justify-content: flex-start;
+}
+#hm-root #hm-overnight .on-pause button {
+  font-size: 12px;
+  min-height: 34px;
+  color: #c4d9e5;
+}
+#hm-overnight .on-notes {
+  font-size: 12px;
+  border-top: 1px solid #d0eff629;
+}
+#hm-overnight .on-notes summary {
+  cursor: pointer;
+  padding: 10px 0;
+  color: var(--on-a);
+  font-size: 13px;
+}
+#hm-overnight .on-notes p {
+  color: var(--on-dim);
+  font-size: 12px;
+  line-height: 1.56;
+  overflow-wrap: anywhere;
+}
+.on-record {
+  font-size: 14px;
+}
+.on-record header,
+.on-record article {
+  padding: 13px;
+  background: #213645;
+  margin-bottom: 10px;
+  border-radius: 12px;
+}
+.on-record header {
+  display: grid;
+  gap: 4px;
+}
+.on-record header b {
+  font-size: 22px;
+  color: #8af0d5;
+}
+.on-record header span {
+  font-size: 13px;
+  color: #c6d6df;
+}
+.on-grid-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  font-size: 12px;
+  color: #b0c5d5;
+}
+.on-grid-stats strong {
+  font-size: 16px;
+  color: #edf7ff;
+  display: block;
+}
+
+@media (max-width: 1050px) {
+  #hm-root #hm-on-hud .on-layers button {
+    padding: 6px 7px;
+  }
+  #hm-root #hm-on-hud .on-layers span {
+    display: none;
+  }
+  #hm-root #hm-sheet:has(#hm-overnight):not(:has(#hm-journey)) {
+    padding-inline: 13px;
+  }
+  #hm-root #hm-overnight .on-options button {
+    padding: 9px;
+    grid-template-columns: 1fr;
+  }
+  #hm-root #hm-overnight .on-options small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 820px) and (min-aspect-ratio: 11/10) {
+  #hm-root #hm-sheet:has(#hm-overnight):not(:has(#hm-journey)) {
+    width: 50%;
+  }
+  #hm-root #hm-on-hud {
+    right: calc(50% + 2 * var(--hm-pad));
+  }
+  #hm-root #hm-on-values {
+    display: none;
+  }
+  #hm-on-hud .on-clock {
+    padding: 7px 10px;
+  }
+  #hm-on-hud .on-clock strong {
+    font-size: 19px;
+  }
+}
+@media (max-width: 850px) and (max-aspect-ratio: 11/10) {
+  #hm-root #hm-sheet:has(#hm-overnight):not(:has(#hm-journey)) {
+    width: auto;
+    top: 40%;
+    bottom: var(--hm-pad);
+    left: var(--hm-pad);
+    max-height: none;
+  }
+  #hm-root #hm-on-hud {
+    right: var(--hm-pad);
+    bottom: calc(60% + var(--hm-pad));
+  }
+  #hm-on-hud .on-clock {
+    padding: 8px 11px;
+    gap: 1px;
+  }
+  #hm-on-hud .on-clock strong {
+    font-size: 21px;
+  }
+  #hm-on-hud .on-clock small,
+  #hm-on-place {
+    font-size: 11px;
+  }
+  #hm-root #hm-on-values {
+    font-size: 10px;
+    line-height: 1.19;
+    padding: 7px 2px;
+    border-radius: 12px;
+  }
+  #hm-root #hm-on-values small {
+    font-size: 10px;
+    line-height: 1.2;
+    margin-bottom: 1px;
+  }
+  #hm-root #hm-on-values b {
+    font-size: 13px;
+  }
+  #hm-root .on-inputs {
+    gap: 4px;
+  }
+  #hm-overnight .on-options {
+    margin: 8px 0;
+  }
+  #hm-root #hm-overnight .on-options button {
+    gap: 3px;
+    padding: 7px 10px;
+  }
+  #hm-root #hm-on-graph {
+    height: 87px;
+  }
+  #hm-sheet:has(#hm-overnight) .hm-heading {
+    padding-block: 4px;
+    margin-bottom: 8px;
+  }
+}
+@media (max-width: 730px) {
+  #hm-root #hm-overnight .on-inputs {
+    gap: 4px;
+  }
+  #hm-root #hm-overnight .on-inputs label {
+    font-size: 11px;
+  }
+  #hm-root #hm-overnight .on-inputs input[type='number'] {
+    padding-inline: 5px 21px;
+    font-size: 14px;
+  }
+  #hm-overnight .on-field small {
+    font-size: 10px;
+    right: 4px;
+  }
+  #hm-root #hm-overnight .on-inputs input[type='time'] {
+    font-size: 12px;
+  }
+  #hm-root #hm-on-compare {
+    gap: 6px;
+    font-size: 12px;
+  }
+  #hm-root #hm-on-hud .on-layers button {
+    min-width: 32px;
+    padding: 4px;
+  }
+  #hm-root #hm-overnight .on-measures button {
+    padding: 3px;
+    font-size: 11px;
+  }
+  #hm-root #hm-overnight .on-line button {
+    padding: 5px;
+    min-width: 31px;
+  }
+  #hm-root #hm-overnight .on-options small {
+    font-size: 11px;
+  }
+}
+@media (max-height: 560px) {
+  #hm-on-hud .on-clock {
+    font-size: 11px;
+  }
+  #hm-root #hm-on-graph {
+    height: 72px;
+  }
+  #hm-root #hm-on-values {
+    display: none;
+  }
+  #hm-root #hm-sheet:has(#hm-overnight):not(:has(#hm-journey)) {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 360px) {
+  #hm-root #hm-overnight .on-options span {
+    font-size: 11px;
+  }
+  #hm-root #hm-overnight .on-inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #hm-root #hm-overnight .on-line output {
+    font-size: 11px;
+    gap: 4px;
+  }
+  #hm-root #hm-overnight .on-pause button {
+    padding-inline: 4px;
+  }
+}
+
+#hm-root #hm-on-drag {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  z-index: -1;
+}
+#hm-root #hm-on-drag:active {
+  cursor: grabbing;
+}
+#hm-root #hm-on-drag:focus-visible {
+  outline: 2px solid #88edd0;
+  border-radius: 15px;
+}
+#hm-root #hm-on-hud .on-play {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  top: 54px;
+  right: 0;
+  pointer-events: auto;
+  padding: 3px;
+  border-radius: 14px;
+}
+#hm-root #hm-on-hud .on-play button {
+  font-size: 12px;
+  min-width: 35px;
+  min-height: 34px;
+  padding: 4px 6px;
+  line-height: 1;
+}
+#hm-root #hm-on-hud .on-play [data-hm='on-play'] {
+  color: #163e40;
+  background: #defff5;
+  border-radius: 10px;
+}
+#hm-root[data-flat='true'] #hm-on-hud .on-play {
+  top: 0;
+}
+@media (max-width: 530px), (max-height: 575px) {
+  #hm-root #hm-on-hud .on-play {
+    top: 51px;
+  }
+  #hm-root #hm-on-hud .on-play button {
+    min-width: 31px;
+    min-height: 31px;
+  }
+}
+@media (max-width: 670px) and (min-aspect-ratio: 11/10) {
+  #hm-root #hm-on-hud .on-layers {
+    flex-direction: column;
+  }
+  #hm-root #hm-on-hud .on-play {
+    top: auto;
+    bottom: 0;
+  }
+}

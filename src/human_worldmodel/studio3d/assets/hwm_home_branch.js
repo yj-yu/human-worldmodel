@@ -120,7 +120,11 @@
     const tasks = S.HomeTasks;
     let plan = null,
       steps;
-    if (request.tasks) {
+    if (request.overnight) {
+      const N = S.HomeOvernight;
+      plan = N.start(day, request.overnight);
+      steps = N.visits(N.forecast(day, player.p, plan));
+    } else if (request.tasks) {
       plan = tasks.start(day, { minutes: Math.min(55, 1440 - day.at), ...request.tasks });
       const schedule = tasks.search(day, player.p, plan);
       check(schedule.ok, schedule.reason === 'count' ? 'count' : 'taskMiss');

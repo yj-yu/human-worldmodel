@@ -142,6 +142,8 @@
         uro: t('배뇨 과정', 'Void replay'),
         body: t('전신에서 이어 보기', 'Continue in body view'),
         wait: t('시간 보내기', 'Pass time'),
+        overnight: t('밤중 화장실과 기상 알람', 'Overnight alarm'),
+        morning: t('밤사이 기록', 'Overnight log'),
         living: t('스스로 생활', 'Autoplay'),
         tasks: t('집안 목표', 'Home goals'),
         completed: t('목표 달성', 'Goals complete'),
@@ -195,6 +197,18 @@
         taskMiss: t(
           '남은 시간 안에 마칠 수 없어 여기서 멈췄습니다.',
           'Stopped because the remaining goals no longer fit the deadline.',
+        ),
+        nightAmounts: t(
+          '물은 0 또는 10~1,000 mL, 깨울 기준은 100~500 mL의 정수로 넣으세요.',
+          'Use whole mL. Water is 0 or 10–1,000 and the wake threshold is 100–500.',
+        ),
+        nightTarget: t(
+          '시작 시각에서 5분~12시간 뒤로 알람을 맞추세요.',
+          'Set the alarm between 5 minutes and 12 hours from the start.',
+        ),
+        nightSyntax: t(
+          '예시처럼 물, 방광 기준, 알람을 한 번씩만 입력하세요. 물 250mL 마시고 방광이 350mL 차면 깨서 아침 7시까지 다시 자',
+          'Try a single drink, threshold and alarm. Drink 250 mL then sleep until 7am, wake at 350 mL.',
         ),
         homeGoal: t('스스로 생활은 5~180분까지 가능합니다.', 'Autoplay runs for 5 to 180 minutes.'),
         homeAirConflict: t(
@@ -448,7 +462,12 @@
         note.textContent =
           t('스스로', 'Auto') +
           ' · ' +
-          (living.plan.kind === 'tasks' ? taskView : cards).title(living.next.reason, t) +
+          (living.plan.kind === 'tasks'
+            ? taskView
+            : living.plan.kind === 'overnight'
+              ? nightView
+              : cards
+          ).title(living.next.reason, t) +
           ' · ' +
           l.at(day.start, living.plan.end) +
           t('까지', ' end') +
@@ -475,6 +494,18 @@
       uro?.dispose();
       uro = null;
       if (journey) endJourney();
+      if (overnight) {
+        overnight.dispose();
+        overnight = null;
+        if (root.location.hash === '#world/overnight') {
+          try {
+            root.history.replaceState(root.history.state, '', '#world/home');
+          } catch {
+            /* Opaque local export. */
+          }
+        }
+        scene.redraw();
+      }
       if (open === 'fridge') sound.play('latch', 0.128);
       cabinet(false);
       draft = null;
@@ -1311,9 +1342,11 @@
         const summary = hasLog()
           ? B.action(
               'live-log',
-              latest.plan.kind === 'tasks'
-                ? t('집안 목표 기록', 'Home goals log')
-                : t('스스로 생활 기록', 'Autoplay log'),
+              latest.plan.kind === 'overnight'
+                ? t('밤사이 기록', 'Overnight log')
+                : latest.plan.kind === 'tasks'
+                  ? t('집안 목표 기록', 'Home goals log')
+                  : t('스스로 생활 기록', 'Autoplay log'),
               'flag',
               'hm-secondary',
             )
@@ -1352,6 +1385,7 @@
     function applyRoom({ day: next, lights: lamp, sky: outside, sun: solar = sun }) {
       if (
         next.at === day.at &&
+        next.entry === day.entry &&
         next.start === day.start &&
         next.temperature === day.temperature &&
         next.opening === day.opening &&
@@ -1395,16 +1429,19 @@
     const game = S.HomeLiving,
       cards = S.HomeLivingView,
       tasks = S.HomeTasks,
-      taskView = S.HomeTasksView;
+      taskView = S.HomeTasksView,
+      nightView = S.HomeOvernightView;
     let living = null,
       latest = cached?.latest ?? null,
       proposedTasks = null,
+      overnight = null,
       journey = null,
       proposedGame = null;
     function hasLog() {
       return latest && day.log[latest.day.log.length - 1] === latest.day.log.at(-1);
     }
     function showLog() {
+      if (latest.plan.kind === 'overnight') return show('morning', nightView.summary(latest, l));
       if (latest.plan.kind === 'tasks') return show('completed', taskView.summary(latest, latest.day, l));
       show('lived', cards.summary(latest, latest.day, l));
       cards.mountLog(content, latest, l);
@@ -1445,10 +1482,11 @@
       return followRoute();
     }
     function previewJourney() {
+      overnight?.pause();
       const visits =
         open === 'tasks' ? proposedTasks?.forecast.selected?.steps : proposed.map((job) => ({ job }));
-      if (!visits?.length || journey || busyNow()) return;
-      const track = S.HomeJourney.build(roomDraft?.day ?? day, player, visits);
+      if ((!overnight?.track && !visits?.length) || journey || busyNow()) return;
+      const track = overnight?.track ?? S.HomeJourney.build(roomDraft?.day ?? day, player, visits);
       journey = S.HomeJourneyView.create({
         scope,
         track,
@@ -1458,9 +1496,45 @@
         back: endJourney,
         save: (d) => a.save(csv(d), 'home-forecast.csv'),
         choice: { adopt: adoptBranch, save: a.save, analyze: a.analyze, errorText },
-        weather: { lights: roomDraft?.lights ?? lights, sky: roomDraft?.sky ?? sky, sun },
+        weather: overnight?.weather ?? {
+          lights: roomDraft?.lights ?? lights,
+          sky: roomDraft?.sky ?? sky,
+          sun,
+        },
       });
       scene.redraw();
+    }
+    function reviewOvernight(values = {}, setup = null, example = false) {
+      if (busyNow()) return;
+      const base = setup?.day ?? day;
+      const config = nightView.settings(base, values, example);
+      show(
+        'overnight',
+        (setup ? B.roomPreview(setup, { day, lights, sky }, l) : '') + nightView.markup(config, t),
+      );
+      overnight = nightView.create({
+        scope,
+        $,
+        l,
+        base,
+        player,
+        room: { lights: setup?.lights ?? lights, sky: setup?.sky ?? sky, sun },
+        redraw: scene.redraw,
+        flat: scene.flat,
+        errorText,
+        save: (text, name) => a.save(new Blob([text], { type: 'text/csv;charset=utf-8' }), name),
+      });
+      scene.redraw();
+    }
+    function startOvernight() {
+      if (!overnight?.current || journey || busyNow()) return;
+      const { origin, plan } = overnight.current;
+      flow.stop();
+      applyRoom({ day: origin, ...overnight.weather });
+      living = { plan, steps: [], hold: $('manual').checked, next: null };
+      $('input').value = '';
+      close();
+      choose();
     }
     function reviewTasks(values = {}, setup = null) {
       const previewDay = setup?.day ?? day;
@@ -1585,7 +1659,12 @@
           first ||
           (plan.kind === 'tasks'
             ? tasks.decide(day, player.p, plan)
-            : game.decide(day, player.p, plan, steps.at(-1)?.best));
+            : (plan.kind === 'overnight' ? S.HomeOvernight : game).decide(
+                day,
+                player.p,
+                plan,
+                steps.at(-1)?.best,
+              ));
         if (!decision) {
           if (steps.length) latest = { ...living, day };
           living = null;
@@ -1767,6 +1846,7 @@
           $('input').value = '';
           return request(result.id);
         }
+        if (result.overnight) return reviewOvernight(result.overnight, result.setup);
         if (result.tasks) return reviewTasks(result.tasks, result.setup);
         if (result.living) return reviewGame(result.living, result.setup);
         if (result.condition) return reviewCondition(result);
@@ -1855,6 +1935,7 @@
           e.target.setAttribute('aria-valuetext', label);
           return;
         }
+        if (e.target.closest('#hm-overnight')) return overnight?.input(e.target);
         if (e.target.matches('.hm-prior')) return cards.changeHistory(e.target, l);
         if (e.target.matches('.hm-trial-choice'))
           return S.HomeForecastView.change(e.target, proposedGame?.decision, latest, l);
@@ -1879,6 +1960,7 @@
       (e) => {
         e.preventDefault();
         try {
+          if (e.target.id === 'hm-overnight') return startOvernight();
           if (e.target.id === 'hm-tasks') return startTasks();
           if (e.target.id === 'hm-living') return startGame();
           if (e.target.id === 'hm-dock') read($('input').value);
@@ -1966,6 +2048,9 @@
           }
           if (k === 'uro' || /^uro-\d+$/.test(k))
             return voidReplay(k === 'uro' ? undefined : Number(k.slice(4)));
+          if (k === 'overnight')
+            return reviewOvernight({}, null, day.start === 480 && !day.at && !day.events.length);
+          if (k.startsWith('on-')) return overnight?.click(k.slice(3));
           if (k === 'bed-preview') return previewBed();
           if (k.startsWith('bp-') && pulsePanel) {
             scene.pause(true);
@@ -2065,6 +2150,13 @@
           if (k === 'live-journal') return menu('journal');
           if (k === 'live-log' && hasLog()) return showLog();
           if (k === 'live-save' && hasLog()) {
+            if (latest.plan.kind === 'overnight') {
+              const r = { ...latest, stats: S.HomeOvernight.summarize(latest) };
+              return a.save(
+                new Blob([S.HomeOvernight.csv([r])], { type: 'text/csv;charset=utf-8' }),
+                'home-overnight.csv',
+              );
+            }
             if (latest.plan.kind === 'tasks') return a.save(taskView.csv(latest), 'home-goals.csv');
             return a.save(cards.csv(latest), 'home-choices.csv');
           }
@@ -2173,7 +2265,7 @@
       scope,
       player,
       {
-        journey: () => journey,
+        journey: () => journey ?? overnight?.scene,
         save: (blob, name) => a.save(blob, name),
         state: () => {
           const shown = roomDraft?.day ?? displayed;
@@ -2258,7 +2350,8 @@
     status('');
     refresh();
     scene.wake();
-    if (options.bed) previewBed();
+    if (options.overnight) reviewOvernight({}, null, !day.at && !day.events.length);
+    else if (options.bed) previewBed();
     else if (options.night) scene.showNight('', { epoch: 310 });
     else if (options.request) {
       $('input').value = options.request;
@@ -2267,6 +2360,7 @@
     return {
       dispose() {
         if (animating) scene.cancel();
+        overnight?.dispose();
         uro?.dispose();
         abort.abort();
         clearTimeout(timer);
