@@ -194,6 +194,8 @@ def test_dynamics_comparison_is_an_unissued_branch_in_both_engines():
     const s=Timeline.load(require('node:fs').readFileSync(0,'utf8'));
     (async()=>{
       const raw=DynamicsExample.weights;
+      const digest=require('node:crypto').createHash("sha256").update(DynamicsExample.csv).digest("hex");
+      assert.equal(digest,"eb3d48dc85c139da7dab51770556ba01a6d012bb006beef385c388ed105f298d");
       const model=await SensorStep.load(raw);
       assert.equal(model.pin,DynamicsExample.pin);
       assert.throws(()=>s.project(60,{model:{advance:SensorStep.advance}}));

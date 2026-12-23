@@ -70,7 +70,27 @@
     const automatic = 0.122 + 0.878 * (1 - day) + (sky === 'rain' ? 0.181 : clear ? 0 : 0.066) * day;
     return [day, clear ? sun : 0, lights === 'on' ? 1 : lights === 'off' ? 0.015 : automatic];
   }
+  // Six directional sky slabs, six fixture slabs, one common sun mask.
+  // Decode once for the eye probe and the renderer's RGB8 texture upload.
+  const volumes = new WeakMap();
+  function volume(light) {
+    const cached = volumes.get(light);
+    if (cached) return cached;
+    const [nx, ny, nz] = light.grid.size;
+    const n = nx * ny * nz;
+    const planes = atob(light.planes);
+    if (planes.length !== n * 13) throw new RangeError('Invalid light planes');
+    const bytes = new Uint8Array(n * 18);
+    for (let i = 0; i < n * 6; ++i) {
+      bytes[3 * i] = planes.charCodeAt(i);
+      bytes[3 * i + 1] = planes.charCodeAt(12 * n + (i % n));
+      bytes[3 * i + 2] = planes.charCodeAt(6 * n + i);
+    }
+    volumes.set(light, bytes);
+    return bytes;
+  }
   root.HWMStudio.HomeSun = Object.freeze({
+    volume,
     standard,
     valid,
     position,

@@ -20,9 +20,34 @@ ASSETS = Path(__file__).resolve().parents[2] / "src/human_worldmodel/studio3d/as
 OUTPUT = ASSETS / "hwm_dynamics_example.js"
 PIN = "c88dbd12117026f40456c8d7b5084a255fd84fa0ab39ae7aacd4397dcad7f897"
 HEADER = """/* Generated from 12 artificial streams by tools/evidence/dynamics_example.py.
- * No human observations. For testing the interface only. */
-globalThis.HWMStudio.DynamicsExample = Object.freeze("""
+ * No human observations. For testing the interface only.
+ * Index repeated meal and activity columns. Rebuild the sample only on demand. */
+(function (data) {
+  'use strict';
+  const {pin, weights, origins, header, lines, states} = data;
+  let sample;
+  globalThis.HWMStudio.DynamicsExample = Object.freeze({
+    pin, weights, origins,
+    get csv() {
+      return sample ??= header + lines.replace(/,(\\d+)\\n/g, (_, i) => ',' + states[i] + '\\n');
+    },
+  });
+})("""
 TAIL = ");\n"
+
+
+def index_states(sample):
+    """Share identical trailing columns, keeping leading numeric text intact."""
+    header, *rows = sample.splitlines(keepends=True)
+    states = {}
+    encoded = []
+    for row in rows:
+        cells = row.removesuffix("\n").split(",", 5)
+        if len(cells) != 6 or not row.endswith("\n") or '"' in row or "\r" in row:
+            raise ValueError("Unexpected synthetic CSV layout")
+        index = states.setdefault(cells[-1], len(states))
+        encoded.append(",".join(cells[:-1]) + f",{index}\n")
+    return {"header": header, "lines": "".join(encoded), "states": list(states)}
 
 
 def unpack():
@@ -30,7 +55,10 @@ def unpack():
     if not text.startswith(HEADER) or not text.endswith(TAIL):
         raise ValueError("Unexpected example script")
     values = json.loads(text[len(HEADER) : -len(TAIL)])
-    if set(values) != {"pin", "weights", "csv", "origins"} or values["pin"] != PIN:
+    if (
+        set(values) != {"pin", "weights", "header", "lines", "states", "origins"}
+        or values["pin"] != PIN
+    ):
         raise ValueError("Example model fingerprint")
     return Dynamics(values["weights"])
 
@@ -55,7 +83,7 @@ def render(model):
             {
                 "pin": PIN,
                 "weights": model.dumps(),
-                "csv": stream.getvalue(),
+                **index_states(stream.getvalue()),
                 "origins": origins,
             },
             separators=(",", ":"),

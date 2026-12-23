@@ -186,7 +186,7 @@
     function show(scene, options = {}) {
       // Use the same volume for the plan fallback as for the WebGL view.
       const light = S.HomeLight;
-      const volume = Uint8Array.from(atob(light.volume), (c) => c.charCodeAt(0));
+      const volume = S.HomeSun.volume(light);
       const sun = S.HomeSun.position(scene.sunMinute ?? scene.minute, scene.sun);
       ambient = room(scene, light.grid, volume, S.HomeSun.daylight(sun.ray, scene.lights, scene.sky));
       const { values = [], age } = options;

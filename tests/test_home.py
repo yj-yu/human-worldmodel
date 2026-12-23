@@ -272,10 +272,13 @@ def test_baked_irradiance_layout_and_geometry_are_reproducible():
     assert(glossy.length>10000&&glossy.length<140000);
     assert.equal(L.gloss.positions.length,6);
     assert(L.gloss.gutter>=8&&(L.gloss.size+2*L.gloss.gutter)%8===0);
-    const volume=Buffer.from(L.volume,"base64");
+    const volume=HWMStudio.HomeSun.volume(L);
+    assert.strictEqual(HWMStudio.HomeSun.volume(L),volume);
+    assert.throws(()=>HWMStudio.HomeSun.volume({...L,planes:'AA=='}),/light planes/);
     const [nx,ny,nz]=L.grid.size;
     const n=nx*ny*nz;
     assert.equal(volume.length,18*n);
+    assert.equal(Buffer.from(L.planes,"base64").length,13*n);
     assert.equal(require('node:crypto').createHash('sha256').update(volume).digest('hex'),L.volume_sha256);
     assert(n>=15000&&6*nz<=256);
     for(let i=0;i<n;i+=31){

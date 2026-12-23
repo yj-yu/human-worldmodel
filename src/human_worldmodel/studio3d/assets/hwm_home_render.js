@@ -350,7 +350,7 @@
     gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     for (const a of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R])
       gl.texParameteri(gl.TEXTURE_3D, a, gl.CLAMP_TO_EDGE);
-    const volume = Uint8Array.from(atob(light.volume), (c) => c.charCodeAt(0));
+    const volume = S.HomeSun.volume(light);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGB8, size[0], size[1], 6 * size[2], 0, gl.RGB, gl.UNSIGNED_BYTE, volume);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
