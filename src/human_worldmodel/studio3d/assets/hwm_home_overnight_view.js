@@ -183,6 +183,7 @@
         ${values.before ? `<p>${t('식후 1시간은 다 먹은 뒤부터 셉니다. 최고 혈당은 이 구간 전체의 첫 최고점입니다. 위와 소장은 소화 가능한 탄수화물의 질량입니다. 요당 농도는 배출 직전 방광의 값이며, 비어 있을 때는 표시하지 않습니다. 음식의 당류가 그대로 소변으로 옮겨가는 것은 아닙니다.', 'One hour starts when eating ends. Peak glucose is the first maximum over this interval. Stomach and intestine show available carbohydrate. Urine glucose uses the bladder concentration before any void, with gaps for an empty bladder. Food sugars do not pass unchanged into urine.')}</p>` : ''}
         ${values.before ? `<p>${t('시각 효과 비교에서 A는 오전 9시 30분 1.22배, 밤 9시 30분 0.78배인 하루 주기를 따릅니다. B는 인슐린 작용의 시각 배율만 1로 고정합니다. 두 경로에서 식사와 물은 같습니다. 배율은 현재 선택한 분의 값입니다. 시작을 누르면 선택한 방식으로 이전 식사를 포함한 하루 전체를 다시 계산합니다.', 'In clock mode A peaks at 1.22× at 09:30 and falls to 0.78× at 21:30. B fixes only this multiplier at 1×. Both paths keep the same food and water. The multiplier follows the selected minute. Starting a path applies the setting to the full day, including earlier meals.')}</p><p>${t('시각 가정만으로도 요당 차이가 크게 나타날 수 있습니다. 개인의 시각 효과나 검체를 예측할 수 없습니다.', 'The timing assumption can amplify differences in simulated urine glucose. It cannot predict a person’s timing effect or test result.')}</p>` : ''}
         <p>${S.HomeBedView.notes(t)} ${S.HomeBedView.credit(t)}</p>
+        ${values.before ? S.WorldView.research(t, 'daytime') : ''}
         ${S.WorldView.research(t, 'nocturnal')} ${S.WorldView.research(t, 'flow')}
       </details>
     </form>`;

@@ -94,7 +94,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "destination.html", reports / "duration.html", reports / "standing.html",
         reports / "pupil.html", reports / "outdoor.html", reports / "wrist.html",
         reports / "flow.html", reports / "night.html", reports / "turn.html",
-        reports / "nocturnal.html", reports / "index.html",
+        reports / "nocturnal.html", reports / "daytime.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -321,6 +321,7 @@ def test_mealtime_switch_replays_the_selected_equations_and_exports_each_minute(
 
     assert root.get_attribute("data-fixed-insulin-clock") == "false"
     assert view.get_attribute("data-vary") == "clock"
+    assert view.locator('a[href="./research/daytime.html"]').count() == 1
     assert view.get_attribute("data-at") == "80"
     assert page.inner_text("#hm-on-now") == "23:30"
     assert "41.642" in page.inner_text("#hm-on-compare")

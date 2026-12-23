@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>같은 식사, 다른 시각 · The same meal at different times</title>
+<style>
+:root{--ink:#162f3b;--teal:#00665f;--rust:#a44320;--gray:#475f68;--rule:#c2d1d3;--wash:#eef6f4;
+  color:var(--ink);background:#e7edec;font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+article[lang=ko]{word-break:keep-all}
+article[lang=en] h1,article[lang=en] h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.028em}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,a:hover{color:var(--rust)}
+body>input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+#kr:checked~main [lang=en],#en:checked~main [lang=ko]{display:none}
+nav,main{width:min(100%,900px);margin:0 auto}
+nav{display:flex;gap:4px;align-items:center;padding:16px 0;font-size:14px}
+nav a{font-weight:bold;margin-right:auto}
+nav label{cursor:pointer;padding:7px 15px;border:1px solid var(--teal);border-radius:26px;color:var(--teal)}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{color:#fff;background:var(--teal)}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en]{outline:3px solid var(--rust);outline-offset:3px}
+section{background:white;padding:50px 8%;margin:0 auto 18px;box-shadow:0 3px 16px #12273408}
+header,footer{font-size:.76em;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;font-weight:bold;color:var(--gray)}
+header{padding-bottom:12px;border-bottom:2px solid var(--teal);margin-bottom:2.3em}
+header b{color:var(--teal);letter-spacing:.05em;text-transform:uppercase}
+header span{text-align:right}
+footer{margin-top:2.3em;border-top:1px solid var(--rule);padding-top:13px}
+footer a{text-decoration:none}
+h1,h2,h3{line-height:1.22;margin:.3em 0 .6em;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:2.53em}
+h2{font-size:1.94em}
+h3{font-size:1.06em;color:var(--teal);margin-top:1.3em}
+p{margin:.8em 0}
+.lead{font-size:1.15em;line-height:1.54}
+.eyebrow{font-size:.78em;color:var(--teal);font-weight:bold;letter-spacing:.07em;text-transform:uppercase}
+.summary{padding:1.1em 1.25em;background:var(--wash);border-left:3px solid var(--teal);margin:1.25em 0}
+.summary p{margin:.28em 0}
+.summary strong{font-size:1.32em;color:var(--teal)}
+small,figcaption,caption,.small{font-size:.83em;color:var(--gray);line-height:1.5}
+figure{margin:1.6em 0}
+figcaption{margin-top:.6em}
+.timeline{display:flex;gap:4px;margin:.45em 0}
+.timeline span{padding:1.1em .6em;flex:1;text-align:center;font-weight:700;
+  background:var(--wash);border-top:4px solid var(--teal)}
+.timeline span+span{background:#f5efe9;border-color:var(--rust)}
+.timeline span:last-child{background:#f4f7f9;border-color:var(--ink);border-top-style:dashed}
+.timeline small{display:block;font-weight:normal;font-size:.77em}
+table{width:100%;border-collapse:collapse;font-size:.86em;margin:1.1em 0;border-top:1.5px solid var(--teal)}
+th,td{text-align:right;padding:.52em .45em;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+caption{text-align:left;font-weight:bold;margin-bottom:.4em}
+thead th{color:var(--teal)}
+tbody th{font-weight:500}
+td{white-space:nowrap}
+tbody tr:hover td,tbody tr:hover th{background:var(--wash)}
+.good{color:var(--teal)}.bad{color:var(--rust)}
+
+ol{padding-left:1.45em;margin:.65em 0}
+li{padding-left:.3em;margin-bottom:.55em}
+li::marker{color:var(--teal);font-weight:bold}
+code{font-size:.94em;color:var(--ink)}
+.meta{font-size:.78em;color:var(--gray)}
+@media screen and (max-width:940px){nav{padding:15px 5%}}
+@media screen and (max-width:640px){
+ :root{font-size:16px}
+ h1{font-size:2.02em} h2{font-size:1.67em}
+ section{padding:32px 5%}
+ .lead{font-size:1.06em}
+ header,footer{font-size:.71em}
+ .timeline{gap:2px;font-size:.88em}
+ .timeline span{padding:.8em 3px}
+ .timeline small{font-size:.78em}
+ table,tbody,caption,tbody th{display:block;width:100%}
+ table{font-size:.9em}
+ caption{padding-top:9px}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+ thead tr,thead th{max-width:1px;padding:0;overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--rule)}
+ tbody th{grid-column:1/-1;font-weight:bold;color:var(--teal)}
+ td,th{padding:.25em .15em;border:none}
+ td{text-align:center;font-size:.94em}
+ td:before{content:attr(data-key);display:block;color:var(--gray);font-size:.79em;margin-bottom:3px}
+ nav label{padding:6px 9px}
+}
+@page{size:A4;margin:0}
+@media print{
+ :root{font-size:10.85pt;background:#fff;line-height:1.5;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{margin:0;box-shadow:none;width:210mm;height:296.9mm;position:relative;
+  break-after:page;padding:16mm 19mm 19mm}
+ section:last-child{break-after:auto}
+ header{margin-bottom:2em}
+ footer{position:absolute;bottom:14mm;left:19mm;right:19mm}
+ a{color:var(--teal)}
+}
+
+.chart{margin:1.2em 0}
+.chart input{position:absolute;clip-path:inset(100%);height:1px;width:1px}
+.chart label{display:inline-block;padding:.34em .85em;font-size:.82em;color:var(--teal);border:1px solid var(--teal);margin:0 0 .55em;border-radius:1em;cursor:pointer}
+.chart input:checked+label{background:var(--teal);color:white}
+.chart input:focus-visible+label{outline:3px solid var(--rust);outline-offset:2px}
+.jump{display:flex;flex-wrap:wrap;gap:.5em 1.1em;font-size:.87em;margin:1.5em 0}
+.formula{font-size:.94em;color:var(--ink);padding:.48em .95em;border-left:2px solid var(--rule)}
+.eyebrow{letter-spacing:.045em}
+
+/* Switch plotted conditions without any script or remote dependency. */
+.chart{display:flex;flex-wrap:wrap;gap:0 5px;align-items:center}
+.chart input{left:5%;margin:0}
+.chart .choice,.chart figcaption{width:100%;order:2}
+.chart figcaption{order:3}
+.chart h3{font-size:1em;margin-top:.5em}
+.chart label{border-radius:8px;margin-top:.1em}
+.chart>input:not(:checked)+label+.choice{display:none}
+.chart svg,.plate svg{display:block;width:100%;height:auto;overflow:visible}
+.chart svg text,.plate svg text{font:15px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--gray)}
+.chart svg .a,.plate svg .a{stroke:var(--teal)}
+.chart svg .b,.plate svg .b{stroke:var(--rust);stroke-dasharray:7 4}
+.plate{margin:1em 0 1.1em}
+.legend{display:flex;gap:.3em 1em;flex-wrap:wrap;font-size:.86em;font-weight:600;margin:.2em 0}
+.legend span:before{content:'';display:inline-block;margin:0 6px .23em 0;width:1.7em;border-bottom:.18em solid currentColor}
+.legend .bad:before{border-bottom-style:dashed}
+.legend .neutral:before{border-bottom-style:dotted}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1.1em 0}
+.cards div{background:var(--wash);padding:.8em 1em;border-top:3px solid var(--teal)}
+.cards div+div{background:#f9f1e9;border-color:var(--rust)}
+.cards strong{display:block;font-size:1.5em;margin:.12em 0;letter-spacing:-.03em}
+.cards small{display:block}
+.formula{font-family:Georgia,'Noto Sans CJK KR',serif;background:#f2f6f7;line-height:1.43}
+h3+p{margin-top:-.18em}
+.cites{font-size:.91em}
+.cites li{margin:.45em 0}
+.duo{margin:.8em 0 1.2em}
+.duo .row{display:grid;grid-template-columns:6.5em 1fr 5.15em;align-items:center;gap:8px;margin:.68em 0}
+.duo .row strong{text-align:right;font-size:1.04em}
+.duo .row b{font-size:.9em}
+.duo .strip{background:#f2f4f5;border-radius:5px;display:flex;position:relative;overflow:hidden}
+.duo .strip span{font-size:.86em;padding:.5em 0;color:#fff;background:var(--teal);text-align:center;font-weight:bold}
+.duo .strip span+span{background:var(--rust)}
+.duo .strip i{position:absolute;top:.3em;bottom:.3em;border-radius:5px}
+.duo .strip .zero{background:#45555c;width:1px;top:0;bottom:0}
+.duo .strip i:first-child{background:var(--teal)}
+.duo .row:nth-child(2) i:first-child{background:var(--rust)}
+.duo .row .bounds{height:1.7em}
+.duo .compare{display:grid;grid-template-columns:7.5em 1fr 7.5em}
+.duo .compare strong{font-size:.94em}
+.compact{font-size:.91em}
+@media screen and (max-width:640px){
+ .chart label{font-size:.8em;padding:.46em .73em}
+ td{white-space:normal}
+ tbody tr:has(td:nth-child(5):last-child),tbody tr:has(td:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ table,tbody,tbody tr{max-width:100%}
+ .cards{gap:8px}
+ .cards div{font-size:.9em;padding:.65em}
+ .cards strong{font-size:1.34em}
+ .cards small{font-size:.93em}
+ .duo .row{grid-template-columns:1fr auto;gap:5px}
+ .duo .strip{grid-column:1/-1;grid-row:2}
+ .chart svg text,.plate svg text{font-size:19px}
+}
+@media print{
+ .chart label,.chart input,.jump{display:none}
+ .chart{margin:.85em 0;display:block}
+ .chart>input:not(:checked)+label+.choice.default{display:block}
+ .chart .choice:not(.default){display:none}
+ article[lang=ko]{font-size:11.9pt}
+ article[lang=en]{font-size:11.75pt}
+ h1{font-size:2.35em}
+ h2{font-size:1.83em}
+ header{margin-bottom:1.5em}
+ .summary{margin:1em 0}
+ tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<input id="kr" type="radio" name="language" checked>
+<input id="en" type="radio" name="language">
+<nav><a href="./">Human Worldmodel</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<article lang="ko">
+<section id="ko-start"><header><b>Human Worldmodel　/　20</b><span>식사 시각과 두 지표</span></header>
+<h1>혈당을 더 잘 맞추면 인슐린도 맞을까?</h1>
+<p class="eyebrow">연구 초안 · AI 보조 · 미투고 · 동료 심사 전</p>
+<p class="lead">같은 식사를 낮과 밤에 먹으면 두 반응은 어떻게 달라질까? 기존 연구 9개 묶음에서 인슐린 작용과 분비의 하루 주기를 학습하자 혈당 오차는 줄고 인슐린 오차는 커졌다. 이후 연구 4편에서는 종합 오차도 커졌다.</p>
+<div class="jump"><a href="#ko-design">자료</a><a href="#ko-later">이후 연구</a><a href="#ko-shape">모형의 제약</a><a href="#ko-sample">가상 검체</a><a href="#ko-notes">출처</a></div>
+<figure class="chart">
+<input type="radio" name="ko-error" id="ko-error-0" checked><label for="ko-error-0">종합</label>
+<div class="choice default"><h3>초기 9묶음</h3><div class="duo"><div class="row compare"><b>차이 없음</b><div class="strip"><span style="width:44.98321%;background:var(--gray)"></span></div><strong>38.24</strong></div><div class="row compare"><b>기본</b><div class="strip"><span style="width:31.88343%;background:var(--teal)"></span></div><strong>27.10</strong></div><div class="row compare"><b>둘 다 학습</b><div class="strip"><span style="width:26.87406%;background:var(--rust)"></span></div><strong>22.84</strong></div></div><h3>이후 4편</h3><div class="duo"><div class="row compare"><b>차이 없음</b><div class="strip"><span style="width:58.98072%;background:var(--gray)"></span></div><strong>50.13</strong></div><div class="row compare"><b>기본</b><div class="strip"><span style="width:65.33872%;background:var(--teal)"></span></div><strong>55.54</strong></div><div class="row compare"><b>둘 다 학습</b><div class="strip"><span style="width:71.48467%;background:var(--rust)"></span></div><strong>60.76</strong></div></div></div>
+<input type="radio" name="ko-error" id="ko-error-1"><label for="ko-error-1">혈당</label>
+<div class="choice"><h3>초기 9묶음</h3><div class="duo"><div class="row compare"><b>차이 없음</b><div class="strip"><span style="width:59.10997%;background:var(--gray)"></span></div><strong>50.24</strong></div><div class="row compare"><b>기본</b><div class="strip"><span style="width:43.45725%;background:var(--teal)"></span></div><strong>36.94</strong></div><div class="row compare"><b>둘 다 학습</b><div class="strip"><span style="width:27.86065%;background:var(--rust)"></span></div><strong>23.68</strong></div></div><h3>이후 4편</h3><div class="duo"><div class="row compare"><b>차이 없음</b><div class="strip"><span style="width:61.95655%;background:var(--gray)"></span></div><strong>52.66</strong></div><div class="row compare"><b>기본</b><div class="strip"><span style="width:59.70189%;background:var(--teal)"></span></div><strong>50.75</strong></div><div class="row compare"><b>둘 다 학습</b><div class="strip"><span style="width:63.30810%;background:var(--rust)"></span></div><strong>53.81</strong></div></div></div>
+<input type="radio" name="ko-error" id="ko-error-2"><label for="ko-error-2">인슐린</label>
+<div class="choice"><h3>초기 8묶음</h3><div class="duo"><div class="row compare"><b>차이 없음</b><div class="strip"><span style="width:24.95075%;background:var(--gray)"></span></div><strong>21.21</strong></div><div class="row compare"><b>기본</b><div class="strip"><span style="width:15.78659%;background:var(--teal)"></span></div><strong>13.42</strong></div><div class="row compare"><b>둘 다 학습</b><div class="strip"><span style="width:24.76159%;background:var(--rust)"></span></div><strong>21.05</strong></div></div><h3>이후 2편</h3><div class="duo"><div class="row compare"><b>차이 없음</b><div class="strip"><span style="width:58.83934%;background:var(--gray)"></span></div><strong>50.01</strong></div><div class="row compare"><b>기본</b><div class="strip"><span style="width:79.73065%;background:var(--teal)"></span></div><strong>67.77</strong></div><div class="row compare"><b>둘 다 학습</b><div class="strip"><span style="width:72.51348%;background:var(--rust)"></span></div><strong>61.64</strong></div></div></div>
+<figcaption>그림 1　식사 시각에 따른 면적 차이의 평균 절대오차, %p. 막대가 짧을수록 오차가 작다. 모든 축은 0~85다.</figcaption></figure>
+<div class="cards"><div>기존 자료에서 오차 변화<strong>−4.26 %p</strong><small>9개 묶음 중 7개에서 감소</small></div>
+<div>이후 자료에서 오차 변화<strong>+5.22 %p</strong><small>평가 전에 계수와 예측을 고정</small></div></div>
+<p>기본 모형과 두 계수를 모두 학습한 모형의 종합 오차를 비교했다. 같은 혈당 반응이라도 인슐린이 언제 얼마나 분비되는지에 따라 결과는 달라질 수 있다.</p>
+<p class="small">연구별 평균을 이용한 후향적 비교다. 개인의 혈당이나 소변 검사 결과를 예측할 수 없다. 새 계수는 공개 모형에 적용하지 않았다.</p>
+<footer><a href="#ko-start">식사 시각과 두 지표</a><span>01　/　08</span></footer></section>
+<section id="ko-design"><header><b>Human Worldmodel　/　20</b><span>자료와 설계</span></header>
+<h2>같은 연구 안에서 낮과 밤을 비교했다</h2>
+<p>Leung 등의 부록 3과 4에서 혈당 13쌍과 인슐린 11쌍을 모두 옮겼다. 같은 논문의 식사 조건은 한 묶음으로 두고 Holmback의 두 논문은 한 묶음으로 취급했다. 이 기준으로 9개 묶음 중 8개에서 두 지표가 모두 있었다.</p>
+<h3>두 면적의 차이 C</h3>
+<div class="formula">C = 200 × (N − D) / (|N| + |D|)</div>
+<p>D와 N은 낮과 밤의 농도 곡선 아래 면적이다. 둘 다 0이면 C도 0이다. 총면적에는 기저값이 들어간다. 증분 면적은 기준값을 빼고 부호를 유지했다. Gibbs의 낮은 혈당지수 식사에서 혈당 면적은 142에서 309로 변해 C가 +74.06%다. 인슐린 면적은 1,356에서 1,077로 변해 −22.93%다.</p>
+<h3>모형의 두 계수</h3>
+<div class="formula">c(t) = cos(2π(t − 570)/1440)<br>인슐린 작용 × (1 + a c(t))　·　분비 × (1 + b c(t))</div>
+<p>t는 자정부터 센 현지 시각(분)이다. 둘 다 09시 30분에 코사인이 최대다. 기본값은 a = 0.22, b = 0이다. a는 0~0.33, b는 −0.22~0.22에서 0.055 간격으로 총 63개 조합을 비교했다. 위상과 제거율은 고정했다.</p>
+<h3>원래의 식사를 얼마나 재현했나?</h3>
+<p>35세, 72 kg, 기준 혈당 90 mg/dL인 가상 인물을 매번 같은 공복 상태에서 시작했다. 혼합식의 기본값은 탄수화물 75 g, 지방과 단백질 각각 15 g, 식사 시간 15분이다. 음식 정보에 따라 여섯 대표 식단 중 하나를 골랐다. 시간 범위가 빠진 표에는 180분을 가정하고 매분 사다리꼴로 적분했다.</p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/DAYTIME_PLAN.md">첫 설계</a>　·　<a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/daytime_areas.tsv">24쌍의 수치와 원 단위</a>　·　단위 배율은 상쇄되어도 기저선과 적분 구간의 차이는 남는다.</p>
+<footer><a href="#ko-start">식사 시각과 두 지표</a><span>02　/　08</span></footer></section>
+<section id="ko-fit"><header><b>Human Worldmodel　/　20</b><span>묶음별 교차 검증</span></header>
+<h2>두 지표의 오차가 갈라졌다</h2>
+<p>각 묶음을 차례로 숨기고 나머지 여덟 묶음으로 계수를 골랐다. 훈련 묶음의 종합 절대오차가 최소인 조합을 썼다. 한 묶음 안에서는 같은 지표의 조건별 오차를 평균한 뒤 지표끼리 평균했다. 그다음 묶음별 결과를 똑같은 비중으로 합쳤다.</p>
+<table><caption>표 1　절대오차, %p</caption><thead><tr>
+<th scope="col">모형</th>
+<th scope="col">혈당</th>
+<th scope="col">인슐린</th>
+<th scope="col">종합</th>
+</tr></thead><tbody>
+<tr><th scope="row">차이 없음</th>
+<td data-key="혈당">50.24</td>
+<td data-key="인슐린">21.21</td>
+<td data-key="종합">38.24</td>
+</tr>
+<tr><th scope="row">기본</th>
+<td data-key="혈당">36.94</td>
+<td data-key="인슐린">13.42</td>
+<td data-key="종합">27.10</td>
+</tr>
+<tr><th scope="row">지표별 상수</th>
+<td data-key="혈당">37.13</td>
+<td data-key="인슐린">17.01</td>
+<td data-key="종합">27.43</td>
+</tr>
+<tr><th scope="row">작용만 학습</th>
+<td data-key="혈당">31.43</td>
+<td data-key="인슐린">14.22</td>
+<td data-key="종합">24.17</td>
+</tr>
+<tr><th scope="row">분비만 학습</th>
+<td data-key="혈당">30.31</td>
+<td data-key="인슐린">26.01</td>
+<td data-key="종합">29.13</td>
+</tr>
+<tr><th scope="row">둘 다 학습</th>
+<td data-key="혈당">23.68</td>
+<td data-key="인슐린">21.05</td>
+<td data-key="종합">22.84</td>
+</tr>
+</tbody></table>
+<p>혈당 평균 13쌍은 모두 밤에 컸다. 인슐린은 11쌍 중 3쌍이 반대였다. 기본 모형의 두 지표는 한 번도 반대 방향을 보이지 않았다. 지표마다 하나의 고정값을 학습해도 종합 오차는 기본 모형과 비슷했다.</p>
+<table><caption>표 2　두 계수 학습 후 기본 대비 오차 변화</caption><thead><tr>
+<th scope="col">평가</th>
+<th scope="col">차이</th>
+<th scope="col">95% 구간</th>
+<th scope="col">개선</th>
+</tr></thead><tbody>
+<tr><th scope="row">혈당</th>
+<td data-key="차이">−13.26</td>
+<td data-key="95% 구간">[−22.32, −2.55]</td>
+<td data-key="개선">8/9</td>
+</tr>
+<tr><th scope="row">인슐린</th>
+<td data-key="차이">+7.63</td>
+<td data-key="95% 구간">[2.51, 12.48]</td>
+<td data-key="개선">2/8</td>
+</tr>
+<tr><th scope="row">종합</th>
+<td data-key="차이">−4.26</td>
+<td data-key="95% 구간">[−9.95, 2.14]</td>
+<td data-key="개선">7/9</td>
+</tr>
+</tbody></table>
+<p class="small">50,000회 묶음 재표집의 백분위 구간이다. 각 묶음에 대해 이미 계산한 오차를 재사용했다. 훈련 자료가 겹치며, 원 연구의 표본 오차나 재학습 변동은 포함하지 않는다.</p>
+<div class="summary"><p>9번 모두 작용 계수가 탐색 상한 0.33에 닿았다. 더 큰 계수가 옳다는 증거는 부족하다. 이후의 네 연구를 보기 전에 전체 자료로 a = 0.33, b = 0.165를 정하고 수치 예측을 저장했다.</p></div>
+<footer><a href="#ko-start">식사 시각과 두 지표</a><span>03　/　08</span></footer></section>
+<section id="ko-later"><header><b>Human Worldmodel　/　20</b><span>외부 연구 4편</span></header>
+<h2>발표 시기가 다른 연구에서 순위가 바뀌었다</h2>
+<p>발표된 연구 4편을 목적에 맞춰 골랐다. 각 논문에는 같은 가중치를 주고 두 결과가 있는 경우 절반씩 나눴다. 센서 연구는 간식과 혈당지수가 높은 식사, 혈장 연구는 경구 포도당과 모의 주간 근무일의 식사였다.</p>
+<table><caption>표 3　발표된 반응과 예측값 C, %</caption><thead><tr>
+<th scope="col">조건</th>
+<th scope="col">관측</th>
+<th scope="col">기본</th>
+<th scope="col">둘 다 학습</th>
+</tr></thead><tbody>
+<tr><th scope="row">간식 · 센서</th>
+<td data-key="관측">−80.34</td>
+<td data-key="기본">+14.96</td>
+<td data-key="둘 다 학습">+34.00</td>
+</tr>
+<tr><th scope="row">아침형 · 센서</th>
+<td data-key="관측">+18.18</td>
+<td data-key="기본">+18.60</td>
+<td data-key="둘 다 학습">+41.37</td>
+</tr>
+<tr><th scope="row">저녁형 · 센서</th>
+<td data-key="관측">−1.91</td>
+<td data-key="기본">+18.60</td>
+<td data-key="둘 다 학습">+41.37</td>
+</tr>
+<tr><th scope="row">경구 · 혈당</th>
+<td data-key="관측">+18.57</td>
+<td data-key="기본">+5.27</td>
+<td data-key="둘 다 학습">+12.34</td>
+</tr>
+<tr><th scope="row">경구 · 인슐린</th>
+<td data-key="관측">−4.37</td>
+<td data-key="기본">+18.27</td>
+<td data-key="둘 다 학습">+13.76</td>
+</tr>
+<tr><th scope="row">주간 · 혈당</th>
+<td data-key="관측">+101.69</td>
+<td data-key="기본">+17.78</td>
+<td data-key="둘 다 학습">+40.25</td>
+</tr>
+<tr><th scope="row">주간 · 인슐린</th>
+<td data-key="관측">−95.65</td>
+<td data-key="기본">+17.24</td>
+<td data-key="둘 다 학습">+9.48</td>
+</tr>
+</tbody></table>
+<p class="small">간질액 센서의 세 행은 120분 증분 면적, 경구는 120분 총면적, 주간 근무는 식후 30~210분 증분 면적이다. 기기와 시험 식사가 함께 달라서 결과의 차이를 센서 탓으로 돌리기 어렵다.</p>
+<table><caption>표 4　측정 방식별 종합 오차, %p</caption><thead><tr>
+<th scope="col">연구</th>
+<th scope="col">차이 없음</th>
+<th scope="col">기본</th>
+<th scope="col">둘 다 학습</th>
+</tr></thead><tbody>
+<tr><th scope="row">센서 2편</th>
+<td data-key="차이 없음">45.19</td>
+<td data-key="기본">52.89</td>
+<td data-key="둘 다 학습">73.79</td>
+</tr>
+<tr><th scope="row">혈장 2편</th>
+<td data-key="차이 없음">55.07</td>
+<td data-key="기본">58.19</td>
+<td data-key="둘 다 학습">47.74</td>
+</tr>
+<tr><th scope="row">전체 4편</th>
+<td data-key="차이 없음">50.13</td>
+<td data-key="기본">55.54</td>
+<td data-key="둘 다 학습">60.76</td>
+</tr>
+</tbody></table>
+<p>분비와 작용을 함께 학습하자 혈장 두 연구의 오차는 10.45%p 줄고 센서 두 연구에서는 20.90%p 늘었다. 주간 근무 실험의 막대를 위아래 2픽셀씩 독립적으로 움직여도 전체 오차의 증가는 5.22%p였다. 표본 오차와 모형의 불확실성은 포함하지 않았다.</p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/DAYTIME_EXTERNAL_PLAN.md">고정한 예측과 설계</a>　·　<a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/DAYTIME_EXTERNAL.md">앞서 먹은 식사와 그래프 판독</a></p>
+<footer><a href="#ko-start">식사 시각과 두 지표</a><span>04　/　08</span></footer></section>
+<section id="ko-case"><header><b>Human Worldmodel　/　20</b><span>한 연구의 재점검</span></header>
+<h2>식후 2시간까지만 비교하면?</h2>
+<p>결과를 본 뒤 Gibbs의 낮은 혈당지수 식사를 골랐다. 원 논문 초록에 따르면 10명이 08시와 20시에 혈당지수 37과 73인 식사를 했고 120분간 채혈했다. 부록의 면적 표에 없던 두 정보를 반영해 학습을 반복했다.</p>
+<figure class="chart">
+<input type="radio" name="ko-trace" id="ko-trace-0" checked><label for="ko-trace-0">혈당</label>
+<div class="choice default"><div class="legend"><span class="good">08:00</span><span class="bad">20:00</span><span>식후 모의 혈당, mg/dL</span></div><svg viewBox="0 0 640 245" role="img" aria-label="식후 모의 혈당, mg/dL"><rect x="468.50000000000006" y="14" width="139.49999999999994" height="189" fill="#f9efe6"/><path d="M50 203.0H608" stroke="#d1dcdc"/><text x="40" y="208.0" text-anchor="end">80</text><path d="M50 155.75H608" stroke="#d1dcdc"/><text x="40" y="160.75" text-anchor="end">95</text><path d="M50 108.5H608" stroke="#d1dcdc"/><text x="40" y="113.5" text-anchor="end">110</text><path d="M50 61.25H608" stroke="#d1dcdc"/><text x="40" y="66.25" text-anchor="end">125</text><path d="M50 14.0H608" stroke="#d1dcdc"/><text x="40" y="19.0" text-anchor="end">140</text><text x="50.0" y="230" text-anchor="middle">0</text><text x="189.5" y="230" text-anchor="middle">30</text><text x="329.0" y="230" text-anchor="middle">60</text><text x="468.50000000000006" y="230" text-anchor="middle">90</text><text x="608.0" y="230" text-anchor="middle">120</text><path class="a" d="M50.00 171.50L54.65 171.49L59.30 171.46L63.95 171.35L68.60 171.16L73.25 170.86L77.90 170.42L82.55 169.83L87.20 169.07L91.85 168.13L96.50 167.00L101.15 165.66L105.80 164.10L110.45 162.33L115.10 160.32L119.75 158.09L124.40 155.62L129.05 152.93L133.70 150.05L138.35 146.98L143.00 143.74L147.65 140.36L152.30 136.84L156.95 133.22L161.60 129.51L166.25 125.73L170.90 121.90L175.55 118.05L180.20 114.20L184.85 110.37L189.50 106.59L194.15 102.88L198.80 99.27L203.45 95.78L208.10 92.43L212.75 89.23L217.40 86.14L222.05 83.20L226.70 80.41L231.35 77.77L236.00 75.32L240.65 73.04L245.30 70.96L249.95 69.07L254.60 67.39L259.25 65.92L263.90 64.66L268.55 63.61L273.20 62.78L277.85 62.17L282.50 61.77L287.15 61.58L291.80 61.60L296.45 61.82L301.10 62.24L305.75 62.86L310.40 63.65L315.05 64.62L319.70 65.76L324.35 67.06L329.00 68.50L333.65 70.08L338.30 71.79L342.95 73.62L347.60 75.55L352.25 77.57L356.90 79.67L361.55 81.85L366.20 84.09L370.85 86.38L375.50 88.71L380.15 91.07L384.80 93.44L389.45 95.64L394.10 97.63L398.75 99.43L403.40 101.06L408.05 102.54L412.70 103.88L417.35 105.11L422.00 106.23L426.65 107.25L431.30 108.19L435.95 109.05L440.60 109.84L445.25 110.57L449.90 111.25L454.55 111.89L459.20 112.48L463.85 113.03L468.50 113.54L473.15 114.03L477.80 114.49L482.45 114.92L487.10 115.34L491.75 115.73L496.40 116.11L501.05 116.47L505.70 116.82L510.35 117.16L515.00 117.48L519.65 117.80L524.30 118.11L528.95 118.41L533.60 118.71L538.25 118.99L542.90 119.28L547.55 119.56L552.20 119.83L556.85 120.10L561.50 120.37L566.15 120.64L570.80 120.90L575.45 121.16L580.10 121.42L584.75 121.68L589.40 121.93L594.05 122.19L598.70 122.44L603.35 122.70L608.00 122.95" fill="none" stroke-width="3.2"/><path class="b" d="M50.00 171.50L54.65 171.49L59.30 171.46L63.95 171.35L68.60 171.16L73.25 170.86L77.90 170.42L82.55 169.83L87.20 169.07L91.85 168.13L96.50 167.00L101.15 165.66L105.80 164.10L110.45 162.33L115.10 160.32L119.75 158.08L124.40 155.61L129.05 152.92L133.70 150.03L138.35 146.95L143.00 143.70L147.65 140.29L152.30 136.75L156.95 133.09L161.60 129.33L166.25 125.48L170.90 121.57L175.55 117.61L180.20 113.63L184.85 109.64L189.50 105.66L194.15 101.71L198.80 97.82L203.45 94.01L208.10 90.28L212.75 86.63L217.40 83.05L222.05 79.58L226.70 76.20L231.35 72.95L236.00 69.82L240.65 66.83L245.30 63.99L249.95 61.30L254.60 58.77L259.25 56.41L263.90 54.21L268.55 52.20L273.20 50.37L277.85 48.72L282.50 47.25L287.15 45.97L291.80 44.88L296.45 43.98L301.10 43.27L305.75 42.73L310.40 42.38L315.05 42.21L319.70 42.21L324.35 42.38L329.00 42.72L333.65 43.21L338.30 43.86L342.95 44.66L347.60 45.59L352.25 46.66L356.90 47.86L361.55 49.17L366.20 50.59L370.85 52.11L375.50 53.73L380.15 55.44L384.80 57.22L389.45 59.07L394.10 60.99L398.75 62.96L403.40 64.99L408.05 67.05L412.70 69.15L417.35 71.27L422.00 73.42L426.65 75.58L431.30 77.74L435.95 79.92L440.60 82.09L445.25 84.25L449.90 86.40L454.55 88.54L459.20 90.66L463.85 92.75L468.50 94.72L473.15 96.49L477.80 98.09L482.45 99.53L487.10 100.83L491.75 102.01L496.40 103.09L501.05 104.07L505.70 104.97L510.35 105.79L515.00 106.55L519.65 107.25L524.30 107.90L528.95 108.51L533.60 109.07L538.25 109.60L542.90 110.09L547.55 110.56L552.20 111.00L556.85 111.41L561.50 111.81L566.15 112.19L570.80 112.56L575.45 112.91L580.10 113.25L584.75 113.58L589.40 113.90L594.05 114.21L598.70 114.51L603.35 114.81L608.00 115.10" fill="none" stroke-width="3.2"/></svg></div>
+<input type="radio" name="ko-trace" id="ko-trace-1"><label for="ko-trace-1">인슐린</label>
+<div class="choice"><div class="legend"><span class="good">08:00</span><span class="bad">20:00</span><span>식후 모의 인슐린, µU/mL</span></div><svg viewBox="0 0 640 245" role="img" aria-label="식후 모의 인슐린, µU/mL"><rect x="468.50000000000006" y="14" width="139.49999999999994" height="189" fill="#f9efe6"/><path d="M50 203.0H608" stroke="#d1dcdc"/><text x="40" y="208.0" text-anchor="end">0</text><path d="M50 155.75H608" stroke="#d1dcdc"/><text x="40" y="160.75" text-anchor="end">15</text><path d="M50 108.5H608" stroke="#d1dcdc"/><text x="40" y="113.5" text-anchor="end">30</text><path d="M50 61.25H608" stroke="#d1dcdc"/><text x="40" y="66.25" text-anchor="end">45</text><path d="M50 14.0H608" stroke="#d1dcdc"/><text x="40" y="19.0" text-anchor="end">60</text><text x="50.0" y="230" text-anchor="middle">0</text><text x="189.5" y="230" text-anchor="middle">30</text><text x="329.0" y="230" text-anchor="middle">60</text><text x="468.50000000000006" y="230" text-anchor="middle">90</text><text x="608.0" y="230" text-anchor="middle">120</text><path class="a" d="M50.00 182.53L54.65 182.52L59.30 182.52L63.95 182.51L68.60 182.48L73.25 182.42L77.90 182.32L82.55 182.16L87.20 181.94L91.85 181.62L96.50 181.21L101.15 180.67L105.80 180.01L110.45 179.20L115.10 178.23L119.75 177.10L124.40 175.78L129.05 174.27L133.70 172.56L138.35 170.65L143.00 168.54L147.65 166.24L152.30 163.73L156.95 161.04L161.60 158.17L166.25 155.13L170.90 151.94L175.55 148.59L180.20 145.12L184.85 141.53L189.50 137.85L194.15 134.08L198.80 130.26L203.45 126.41L208.10 122.54L212.75 118.67L217.40 114.83L222.05 111.02L226.70 107.27L231.35 103.58L236.00 99.98L240.65 96.47L245.30 93.07L249.95 89.79L254.60 86.65L259.25 83.65L263.90 80.82L268.55 78.15L273.20 75.66L277.85 73.36L282.50 71.25L287.15 69.34L291.80 67.64L296.45 66.14L301.10 64.86L305.75 63.79L310.40 62.94L315.05 62.30L319.70 61.87L324.35 61.65L329.00 61.63L333.65 61.82L338.30 62.20L342.95 62.78L347.60 63.53L352.25 64.47L356.90 65.56L361.55 66.82L366.20 68.23L370.85 69.78L375.50 71.45L380.15 73.25L384.80 75.16L389.45 77.15L394.10 79.19L398.75 81.26L403.40 83.31L408.05 85.34L412.70 87.32L417.35 89.25L422.00 91.12L426.65 92.91L431.30 94.63L435.95 96.28L440.60 97.84L445.25 99.34L449.90 100.75L454.55 102.09L459.20 103.36L463.85 104.57L468.50 105.70L473.15 106.78L477.80 107.79L482.45 108.75L487.10 109.66L491.75 110.51L496.40 111.33L501.05 112.09L505.70 112.82L510.35 113.51L515.00 114.17L519.65 114.79L524.30 115.39L528.95 115.96L533.60 116.50L538.25 117.02L542.90 117.52L547.55 118.00L552.20 118.46L556.85 118.91L561.50 119.34L566.15 119.76L570.80 120.16L575.45 120.56L580.10 120.94L584.75 121.32L589.40 121.68L594.05 122.04L598.70 122.39L603.35 122.74L608.00 123.08" fill="none" stroke-width="3.2"/><path class="b" d="M50.00 182.53L54.65 182.52L59.30 182.52L63.95 182.51L68.60 182.48L73.25 182.42L77.90 182.32L82.55 182.16L87.20 181.94L91.85 181.62L96.50 181.21L101.15 180.67L105.80 180.01L110.45 179.20L115.10 178.23L119.75 177.10L124.40 175.78L129.05 174.27L133.70 172.56L138.35 170.65L143.00 168.53L147.65 166.22L152.30 163.71L156.95 161.01L161.60 158.12L166.25 155.06L170.90 151.83L175.55 148.45L180.20 144.93L184.85 141.27L189.50 137.51L194.15 133.65L198.80 129.71L203.45 125.70L208.10 121.65L212.75 117.57L217.40 113.48L222.05 109.38L226.70 105.30L231.35 101.24L236.00 97.22L240.65 93.25L245.30 89.34L249.95 85.51L254.60 81.77L259.25 78.13L263.90 74.60L268.55 71.20L273.20 67.92L277.85 64.79L282.50 61.80L287.15 58.97L291.80 56.31L296.45 53.82L301.10 51.50L305.75 49.36L310.40 47.40L315.05 45.63L319.70 44.06L324.35 42.67L329.00 41.47L333.65 40.46L338.30 39.64L342.95 39.01L347.60 38.57L352.25 38.31L356.90 38.23L361.55 38.32L366.20 38.58L370.85 39.01L375.50 39.59L380.15 40.33L384.80 41.22L389.45 42.25L394.10 43.40L398.75 44.69L403.40 46.09L408.05 47.61L412.70 49.22L417.35 50.94L422.00 52.74L426.65 54.62L431.30 56.57L435.95 58.59L440.60 60.67L445.25 62.80L449.90 64.97L454.55 67.18L459.20 69.42L463.85 71.69L468.50 73.97L473.15 76.24L477.80 78.47L482.45 80.65L487.10 82.76L491.75 84.80L496.40 86.76L501.05 88.63L505.70 90.41L510.35 92.11L515.00 93.72L519.65 95.24L524.30 96.68L528.95 98.03L533.60 99.32L538.25 100.53L542.90 101.66L547.55 102.74L552.20 103.75L556.85 104.70L561.50 105.60L566.15 106.45L570.80 107.26L575.45 108.02L580.10 108.73L584.75 109.42L589.40 110.06L594.05 110.68L598.70 111.27L603.35 111.82L608.00 112.36" fill="none" stroke-width="3.2"/></svg></div>
+<figcaption>그림 2　기본 모형의 식후 120분. 마지막 30분을 옅게 칠했다. 곡선은 모두 계산값이다. 원 논문의 개인 자료는 없다.</figcaption></figure>
+<table><caption>표 5　한 연구의 조건을 바꾼 후 전체 오차, %p</caption><thead><tr>
+<th scope="col">시간과 GI</th>
+<th scope="col">기본 종합</th>
+<th scope="col">학습 종합</th>
+<th scope="col">학습 인슐린</th>
+</tr></thead><tbody>
+<tr><th scope="row">180 min · 45/85</th>
+<td data-key="기본 종합">27.101</td>
+<td data-key="학습 종합">22.843</td>
+<td data-key="학습 인슐린">21.047</td>
+</tr>
+<tr><th scope="row">120 min · 45/85</th>
+<td data-key="기본 종합">27.106</td>
+<td data-key="학습 종합">22.841</td>
+<td data-key="학습 인슐린">21.260</td>
+</tr>
+<tr><th scope="row">180 min · 37/73</th>
+<td data-key="기본 종합">27.101</td>
+<td data-key="학습 종합">22.842</td>
+<td data-key="학습 인슐린">21.043</td>
+</tr>
+<tr><th scope="row">120 min · 37/73</th>
+<td data-key="기본 종합">27.106</td>
+<td data-key="학습 종합">22.839</td>
+<td data-key="학습 인슐린">21.260</td>
+</tr>
+</tbody></table>
+<p>GI 37, 120분 조건에서 이 연구를 빼고 학습한 모형은 혈당 +38.32%, 인슐린 +17.06%를 예측했다. 보고된 두 평균의 방향은 달랐다. 원 연구에서는 인슐린 차이가 확인되지 않았고 편차도 컸다.</p>
+<footer><a href="#ko-start">식사 시각과 두 지표</a><span>05　/　08</span></footer></section>
+<section id="ko-shape"><header><b>Human Worldmodel　/　20</b><span>작용과 분비의 제약</span></header>
+<h2>시간을 늦춰도 맞추기 어려운 두 면적</h2>
+<p>각 지표의 밤 면적을 낮 면적으로 나누고, 인슐린의 비를 혈당의 비로 나눠 Q를 구했다. 이 식사의 평균에서 Q는 0.3650이다. 인슐린이 같다고 가정하면 0.4595다. 같은 조건의 모형 63개는 0.6426~1.5568이었다.</p>
+<div class="formula">Q = (1077 / 1356) / (309 / 142) ≈ 0.3650</div>
+<h3>마지막 몇 분의 영향</h3>
+<p>고정된 제거율 때문에 마지막에 분비된 인슐린은 관찰 구간 안에서 면적에 덜 기여한다. 공복 대비 인슐린을 x, 다음 분까지 남는 비율을 R, 1분간의 분비 중 제거 후 남는 유효 입력을 u라고 하자. 모형은 120분에서 관찰을 멈춘다.</p>
+<div class="formula">x[m+1] = R x[m] + u[m]　·　R ≈ 0.886921<br>W(j) = (1 − R<sup>j</sup>) / (1 − R) + ½ R<sup>j</sup></div>
+<p>한 입력은 이후 j분 동안 가중치 W(j)만큼 면적에 기여한다. 혈당 증분 면적당 유효 입력 총량의 밤낮 비 H는 최저 0.64273이었다. 저녁 입력 중 마지막 L분의 비중이 F라면, 마지막 구간을 빼고 그 앞의 입력에 가장 작은 가중치를 적용해도 다음 하한이 남는다.</p>
+<div class="formula">Q ≥ H (1 − F) W(L) / W(119)</div>
+<table><caption>표 6　저녁에 늦게 나타나는 유효 입력의 비율</caption><thead><tr>
+<th scope="col">마지막 구간</th>
+<th scope="col">최대 F</th>
+<th scope="col">필요한 F</th>
+<th scope="col">Q 하한</th>
+</tr></thead><tbody>
+<tr><th scope="row">15 min</th>
+<td data-key="최대 F">10.22%</td>
+<td data-key="필요한 F">32.72%</td>
+<td data-key="Q 하한">0.4871</td>
+</tr>
+<tr><th scope="row">30 min</th>
+<td data-key="최대 F">23.65%</td>
+<td data-key="필요한 F">41.71%</td>
+<td data-key="Q 하한">0.4781</td>
+</tr>
+<tr><th scope="row">45 min</th>
+<td data-key="최대 F">41.20%</td>
+<td data-key="필요한 F">42.97%</td>
+<td data-key="Q 하한">0.3763</td>
+</tr>
+</tbody></table>
+<p>마지막 30분만 보면 저녁 유효 입력의 41.71% 이상이 이 구간에 필요했다. 모형에서 그 비율은 최대 23.65%였다. 식사량, 위 배출, 인슐린 제거율을 바꾸면 이 숫자도 달라질 수 있다.</p>
+<p class="small">Q = 0.3650에 필요한 최소 F는 세 구간 모두 모의 최댓값보다 컸다. 이는 선택한 가상 식사와 탐색 격자에 대한 계산 제약이다. 표본 오차를 고려한 신뢰한계나 생리학적 한계로 해석할 수 없다.　<a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/DAYTIME_SHAPE.md">두 방식의 유도와 검산</a></p>
+<footer><a href="#ko-start">식사 시각과 두 지표</a><span>06　/　08</span></footer></section>
+<section id="ko-sample"><header><b>Human Worldmodel　/　20</b><span>검증 범위 밖의 예시</span></header>
+<h2>시각 가정이 모의 요당을 바꿨다</h2>
+<p>가상 인물이 20분간 초코파이 468 g을 먹고 60분 쉰 뒤 방광을 비운다. 탄수화물은 300 g, 이 중 당류는 168 g이다. 검체는 항상 164 mL다. 분비 계수와 작용 계수만 바꾸면 어떤 차이가 날까?</p>
+<figure class="chart">
+<input type="radio" name="ko-sample" id="ko-sample-0" checked><label for="ko-sample-0">요당</label>
+<div class="choice default"><table><caption>검체 농도, mg/dL</caption><thead><tr>
+<th scope="col">a / b</th>
+<th scope="col">08:00</th>
+<th scope="col">22:10</th>
+<th scope="col">차이</th>
+</tr></thead><tbody>
+<tr><th scope="row">0.00 / 0.000</th>
+<td data-key="08:00">15.11</td>
+<td data-key="22:10">15.11</td>
+<td data-key="차이">+0.00</td>
+</tr>
+<tr><th scope="row">0.22 / 0.000</th>
+<td data-key="08:00">6.29</td>
+<td data-key="22:10">43.90</td>
+<td data-key="차이">+37.61</td>
+</tr>
+<tr><th scope="row">0.33 / 0.110</th>
+<td data-key="08:00">4.99</td>
+<td data-key="22:10">109.21</td>
+<td data-key="차이">+104.22</td>
+</tr>
+<tr><th scope="row">0.33 / 0.165</th>
+<td data-key="08:00">4.96</td>
+<td data-key="22:10">131.77</td>
+<td data-key="차이">+126.81</td>
+</tr>
+<tr><th scope="row">0.33 / 0.220</th>
+<td data-key="08:00">4.94</td>
+<td data-key="22:10">158.56</td>
+<td data-key="차이">+153.62</td>
+</tr>
+</tbody></table></div>
+<input type="radio" name="ko-sample" id="ko-sample-1"><label for="ko-sample-1">포도당 양</label>
+<div class="choice"><table><caption>검체의 포도당, mg</caption><thead><tr>
+<th scope="col">a / b</th>
+<th scope="col">08:00</th>
+<th scope="col">22:10</th>
+<th scope="col">차이</th>
+</tr></thead><tbody>
+<tr><th scope="row">0.00 / 0.000</th>
+<td data-key="08:00">24.79</td>
+<td data-key="22:10">24.79</td>
+<td data-key="차이">+0.00</td>
+</tr>
+<tr><th scope="row">0.22 / 0.000</th>
+<td data-key="08:00">10.32</td>
+<td data-key="22:10">72.00</td>
+<td data-key="차이">+61.68</td>
+</tr>
+<tr><th scope="row">0.33 / 0.110</th>
+<td data-key="08:00">8.18</td>
+<td data-key="22:10">179.10</td>
+<td data-key="차이">+170.92</td>
+</tr>
+<tr><th scope="row">0.33 / 0.165</th>
+<td data-key="08:00">8.14</td>
+<td data-key="22:10">216.11</td>
+<td data-key="차이">+207.97</td>
+</tr>
+<tr><th scope="row">0.33 / 0.220</th>
+<td data-key="08:00">8.10</td>
+<td data-key="22:10">260.04</td>
+<td data-key="차이">+251.94</td>
+</tr>
+</tbody></table></div>
+<input type="radio" name="ko-sample" id="ko-sample-2"><label for="ko-sample-2">혈당 최고점</label>
+<div class="choice"><table><caption>최고 혈당, mg/dL</caption><thead><tr>
+<th scope="col">a / b</th>
+<th scope="col">08:00</th>
+<th scope="col">22:10</th>
+<th scope="col">차이</th>
+</tr></thead><tbody>
+<tr><th scope="row">0.00 / 0.000</th>
+<td data-key="08:00">205.47</td>
+<td data-key="22:10">205.47</td>
+<td data-key="차이">+0.00</td>
+</tr>
+<tr><th scope="row">0.22 / 0.000</th>
+<td data-key="08:00">196.79</td>
+<td data-key="22:10">216.19</td>
+<td data-key="차이">+19.39</td>
+</tr>
+<tr><th scope="row">0.33 / 0.110</th>
+<td data-key="08:00">188.86</td>
+<td data-key="22:10">228.13</td>
+<td data-key="차이">+39.27</td>
+</tr>
+<tr><th scope="row">0.33 / 0.165</th>
+<td data-key="08:00">186.91</td>
+<td data-key="22:10">231.06</td>
+<td data-key="차이">+44.15</td>
+</tr>
+<tr><th scope="row">0.33 / 0.220</th>
+<td data-key="08:00">185.07</td>
+<td data-key="22:10">234.23</td>
+<td data-key="차이">+49.16</td>
+</tr>
+</tbody></table></div>
+<figcaption>표 7　계수별 가상 검체. 첫 두 행이 시각 보정이 없는 경우와 기본값이다. 아래 세 행은 연구용으로만 계산했다.</figcaption></figure>
+<p>모형은 신장에서 포도당을 다시 흡수하는 양에 한계를 두고 소변으로 이동하는 시간을 반영한다. 최고 혈당 변화가 비교적 작아도 검체 농도는 크게 달라질 수 있다. 음식의 당류가 그대로 배출된다는 뜻은 아니다.</p>
+<div class="summary"><p><b><a href="../#world/meal-time">집에서 시각 보정을 켜고 끄기</a></b></p>
+<p>표의 기준 혈당은 90 mg/dL다. 공개 데모 인물은 88.9 mg/dL에서 시작하므로 값이 다르다. A는 시각에 따라 작용이 변하고 B는 그 배율이 1이다. 두 경로 모두 인슐린 농도는 계속 변한다.</p></div>
+<p class="small">이 섭취량은 검증 범위를 벗어난다. 앞의 연구는 요당에 대한 검증 자료를 제공하지 않는다. 식사나 건강에 관한 의사결정에 사용할 수 없다.</p>
+<footer><a href="#ko-start">식사 시각과 두 지표</a><span>07　/　08</span></footer></section>
+<section id="ko-notes"><header><b>Human Worldmodel　/　20</b><span>해석과 재현</span></header>
+<h2>다음 실험에서 측정할 것</h2>
+<p class="lead">두 지표를 같은 시각에 측정하고 식사 전과 두 시간 이후의 변화까지 남겨야 한다. 한쪽 지표를 개선한 모형이 다른 쪽도 개선하는지 새 참가자에서 따로 평가하는 것이 다음 과제다.</p>
+<p>앞서 먹은 음식도 중요하다. 간식 전에 보고된 평균 식사를 넣으면 모의 혈당 차이는 +14.96%에서 −8.81%로 관측 방향에 가까워진다. 주간 근무일에서는 반대로 +17.78%가 −50.86%가 되어 관측 방향에서 멀어진다. C-펩타이드를 함께 측정하면 분비와 제거를 구분하는 데 도움이 된다.</p>
+<p>연구 수가 적고 모집단, 공복 조건과 활동 기록이 다르다. 분석 전 공개 등록은 하지 않았다. 이후 연구 네 편에서 얻은 오차를 새 개인이나 모집단에 적용할 근거는 부족하다.</p>
+<h3>공개 자료와 문헌</h3>
+<ol class="cites"><li><a href="https://doi.org/10.1080/07420528.2019.1683856">Leung et al. · Chronobiol Int</a> · 낮과 밤의 식후 반응 문헌 검토</li><li><a href="https://doi.org/10.1016/j.clnu.2013.09.018">Gibbs et al. · Clin Nutr</a> · 혈당지수와 채혈 시간</li><li><a href="https://doi.org/10.1080/07420528.2022.2105230">Timmer et al. · Chronobiol Int</a> · 간식, 표 3</li><li><a href="https://doi.org/10.1007/s00394-024-03372-4">Stutz et al. · Eur J Nutr</a> · 일주기 유형, 표 2</li><li><a href="https://doi.org/10.1111/jdi.13810">Fujimoto et al. · J Diabetes Investig</a> · 경구 검사, 그림 1</li><li><a href="https://doi.org/10.1111/nbu.70060">Khan Sullivan et al. · Nutr Bull</a> · 교대 근무, 그림 4</li></ol>
+<p class="small"><a href="https://doi.org/10.6084/m9.figshare.11298530">Leung et al., Taylor &amp; Francis, 2019</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 부록 3과 4의 집단 평균을 옮기고 변수명과 단위를 정리해 상대 차이를 계산했다. Gibbs의 부록 연도는 2015, 인쇄 연도는 2014다.</p>
+<h3>재현 자료</h3>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/DAYTIME.md">초기 평가와 원자료</a>　·　<a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/DAYTIME_EXTERNAL.md">외부 재검사</a>　·　<a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/DAYTIME_SHAPE.md">유도와 시간창</a>　·　<a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/daytime_shape.py">계산 코드</a>　·　<a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/RENAL_GLUCOSE.md">별도 신장 검토</a></p>
+<footer><a href="#ko-start">식사 시각과 두 지표</a><span>08　/　08</span></footer></section>
+</article>
+<article lang="en">
+<section id="en-start"><header><b>Human Worldmodel　/　20</b><span>Timing and two outcomes</span></header>
+<h1>If glucose fits better, does insulin?</h1>
+<p class="eyebrow">Research draft · AI assisted · No peer review or submission</p>
+<p class="lead">We asked how the same meal changes glucose and insulin responses across the day. Fitting two daily rhythms reduced glucose error and increased insulin error across nine study families. Joint error rose on four later studies.</p>
+<div class="jump"><a href="#en-design">Design</a><a href="#en-later">Later studies</a><a href="#en-shape">Model constraint</a><a href="#en-sample">Simulation</a><a href="#en-notes">Sources</a></div>
+<figure class="chart">
+<input type="radio" name="en-error" id="en-error-0" checked><label for="en-error-0">Joint</label>
+<div class="choice default"><h3>Earlier 9</h3><div class="duo"><div class="row compare"><b>No difference</b><div class="strip"><span style="width:44.98321%;background:var(--gray)"></span></div><strong>38.24</strong></div><div class="row compare"><b>Default</b><div class="strip"><span style="width:31.88343%;background:var(--teal)"></span></div><strong>27.10</strong></div><div class="row compare"><b>Fit both</b><div class="strip"><span style="width:26.87406%;background:var(--rust)"></span></div><strong>22.84</strong></div></div><h3>Later 4</h3><div class="duo"><div class="row compare"><b>No difference</b><div class="strip"><span style="width:58.98072%;background:var(--gray)"></span></div><strong>50.13</strong></div><div class="row compare"><b>Default</b><div class="strip"><span style="width:65.33872%;background:var(--teal)"></span></div><strong>55.54</strong></div><div class="row compare"><b>Fit both</b><div class="strip"><span style="width:71.48467%;background:var(--rust)"></span></div><strong>60.76</strong></div></div></div>
+<input type="radio" name="en-error" id="en-error-1"><label for="en-error-1">Glucose</label>
+<div class="choice"><h3>Earlier 9</h3><div class="duo"><div class="row compare"><b>No difference</b><div class="strip"><span style="width:59.10997%;background:var(--gray)"></span></div><strong>50.24</strong></div><div class="row compare"><b>Default</b><div class="strip"><span style="width:43.45725%;background:var(--teal)"></span></div><strong>36.94</strong></div><div class="row compare"><b>Fit both</b><div class="strip"><span style="width:27.86065%;background:var(--rust)"></span></div><strong>23.68</strong></div></div><h3>Later 4</h3><div class="duo"><div class="row compare"><b>No difference</b><div class="strip"><span style="width:61.95655%;background:var(--gray)"></span></div><strong>52.66</strong></div><div class="row compare"><b>Default</b><div class="strip"><span style="width:59.70189%;background:var(--teal)"></span></div><strong>50.75</strong></div><div class="row compare"><b>Fit both</b><div class="strip"><span style="width:63.30810%;background:var(--rust)"></span></div><strong>53.81</strong></div></div></div>
+<input type="radio" name="en-error" id="en-error-2"><label for="en-error-2">Insulin</label>
+<div class="choice"><h3>Earlier 8</h3><div class="duo"><div class="row compare"><b>No difference</b><div class="strip"><span style="width:24.95075%;background:var(--gray)"></span></div><strong>21.21</strong></div><div class="row compare"><b>Default</b><div class="strip"><span style="width:15.78659%;background:var(--teal)"></span></div><strong>13.42</strong></div><div class="row compare"><b>Fit both</b><div class="strip"><span style="width:24.76159%;background:var(--rust)"></span></div><strong>21.05</strong></div></div><h3>Later 2</h3><div class="duo"><div class="row compare"><b>No difference</b><div class="strip"><span style="width:58.83934%;background:var(--gray)"></span></div><strong>50.01</strong></div><div class="row compare"><b>Default</b><div class="strip"><span style="width:79.73065%;background:var(--teal)"></span></div><strong>67.77</strong></div><div class="row compare"><b>Fit both</b><div class="strip"><span style="width:72.51348%;background:var(--rust)"></span></div><strong>61.64</strong></div></div></div>
+<figcaption>Figure 1　Mean absolute error in the timing contrast, in percentage points. Shorter is better. All axes run from 0 to 85.</figcaption></figure>
+<div class="cards"><div>Change on earlier studies<strong>−4.26 pp</strong><small>Decreases in 7 of 9 families</small></div>
+<div>Change on later studies<strong>+5.22 pp</strong><small>Coefficients and predictions held fixed</small></div></div>
+<p>These changes compare joint error for the two fitted coefficients against the default. Even for the same glucose response, the amount and timing of insulin release can matter.</p>
+<p class="small">A retrospective comparison of study summaries. The new coefficients remain outside the public simulation. These results cannot predict an individual glucose reading or urine test.</p>
+<footer><a href="#en-start">Timing and two outcomes</a><span>01　/　08</span></footer></section>
+<section id="en-design"><header><b>Human Worldmodel　/　20</b><span>Data and design</span></header>
+<h2>We compared day and night within each study</h2>
+<p>We transcribed all 13 glucose pairs and 11 insulin pairs in Leung et al., Appendices 3 and 4. Meal arms from the same reference stayed together. The two Holmback reports formed one family. Eight of nine families contributed both outcomes.</p>
+<h3>The contrast C between two areas</h3>
+<div class="formula">C = 200 × (N − D) / (|N| + |D|)</div>
+<p>D and N are daytime and nighttime areas under the concentration curve. We set C to zero when both vanish. Total areas include baseline. Simulated incremental areas subtract baseline and retain the sign. For the Gibbs low-GI meal, glucose areas of 142 and 309 yield +74.06%. Insulin areas of 1,356 and 1,077 yield −22.93%.</p>
+<h3>Two daily rhythms</h3>
+<div class="formula">c(t) = cos(2π(t − 570)/1440)<br>Action × (1 + a c(t))　·　Release × (1 + b c(t))</div>
+<p>Local minute t runs from midnight. The cosine peaks at 09:30. Defaults are a = 0.22 and b = 0. We examined 63 pairs in steps of 0.055, with a from 0 to 0.33 and b from −0.22 to 0.22. Phase and clearance stayed fixed.</p>
+<h3>How closely did we recreate the meals?</h3>
+<p>Each run starts with the same fasting state for a synthetic 35-year-old, 72 kg person at 90 mg/dL glucose. The mixed proxy has 75 g carbohydrate, 15 g each of protein and fat, consumed over 15 minutes. We chose among six meal proxies from the meal descriptions. When the tables omitted duration we used 180 minutes. Integration used one-minute trapezoids.</p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/DAYTIME_PLAN.md">Initial design</a>　·　<a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/daytime_areas.tsv">All 24 pairs and original units</a>　·　Common scale factors cancel. Baseline and window choices still matter.</p>
+<footer><a href="#en-start">Timing and two outcomes</a><span>02　/　08</span></footer></section>
+<section id="en-fit"><header><b>Human Worldmodel　/　20</b><span>Leave-one-family-out</span></header>
+<h2>The two errors moved apart</h2>
+<p>We held out each family in turn and selected coefficients by minimum joint absolute error on the other eight. Within a family we averaged conditions per outcome and then available outcomes. Each family received equal weight in the final score.</p>
+<table><caption>Table 1　Absolute error, percentage points</caption><thead><tr>
+<th scope="col">Model</th>
+<th scope="col">Glucose</th>
+<th scope="col">Insulin</th>
+<th scope="col">Joint</th>
+</tr></thead><tbody>
+<tr><th scope="row">No difference</th>
+<td data-key="Glucose">50.24</td>
+<td data-key="Insulin">21.21</td>
+<td data-key="Joint">38.24</td>
+</tr>
+<tr><th scope="row">Default</th>
+<td data-key="Glucose">36.94</td>
+<td data-key="Insulin">13.42</td>
+<td data-key="Joint">27.10</td>
+</tr>
+<tr><th scope="row">Constant</th>
+<td data-key="Glucose">37.13</td>
+<td data-key="Insulin">17.01</td>
+<td data-key="Joint">27.43</td>
+</tr>
+<tr><th scope="row">Fit action</th>
+<td data-key="Glucose">31.43</td>
+<td data-key="Insulin">14.22</td>
+<td data-key="Joint">24.17</td>
+</tr>
+<tr><th scope="row">Fit release</th>
+<td data-key="Glucose">30.31</td>
+<td data-key="Insulin">26.01</td>
+<td data-key="Joint">29.13</td>
+</tr>
+<tr><th scope="row">Fit both</th>
+<td data-key="Glucose">23.68</td>
+<td data-key="Insulin">21.05</td>
+<td data-key="Joint">22.84</td>
+</tr>
+</tbody></table>
+<p>All 13 glucose means rose at night. Insulin moved in the opposite direction in three of 11 pairs. The default model never gave opposite directions here. A learned constant per outcome came close to its joint score.</p>
+<table><caption>Table 2　Change in error after fitting both coefficients</caption><thead><tr>
+<th scope="col">Measure</th>
+<th scope="col">Change</th>
+<th scope="col">95% interval</th>
+<th scope="col">Improved</th>
+</tr></thead><tbody>
+<tr><th scope="row">Glucose</th>
+<td data-key="Change">−13.26</td>
+<td data-key="95% interval">[−22.32, −2.55]</td>
+<td data-key="Improved">8/9</td>
+</tr>
+<tr><th scope="row">Insulin</th>
+<td data-key="Change">+7.63</td>
+<td data-key="95% interval">[2.51, 12.48]</td>
+<td data-key="Improved">2/8</td>
+</tr>
+<tr><th scope="row">Joint</th>
+<td data-key="Change">−4.26</td>
+<td data-key="95% interval">[−9.95, 2.14]</td>
+<td data-key="Improved">7/9</td>
+</tr>
+</tbody></table>
+<p class="small">Percentile intervals use 50,000 resamples of the family errors, without refitting. Training sets overlap. These intervals omit uncertainty in the source means and changes that refitting could introduce.</p>
+<div class="summary"><p>The action coefficient reached the grid limit of 0.33 in all nine fits. The data cannot establish a higher value. We fitted a = 0.33 and b = 0.165 to all earlier families and saved numerical forecasts before reading the designated pairs in four later studies.</p></div>
+<footer><a href="#en-start">Timing and two outcomes</a><span>03　/　08</span></footer></section>
+<section id="en-later"><header><b>Human Worldmodel　/　20</b><span>Four later studies</span></header>
+<h2>The ranking changed in later studies</h2>
+<p>We deliberately selected four published studies. Each study received one vote, split equally when there were two outcomes. Sensor studies tested a snack and a high-GI meal. Plasma studies used oral glucose and meals on a simulated day shift.</p>
+<table><caption>Table 3　Reported and predicted C, %</caption><thead><tr>
+<th scope="col">Challenge</th>
+<th scope="col">Observed</th>
+<th scope="col">Default</th>
+<th scope="col">Fit both</th>
+</tr></thead><tbody>
+<tr><th scope="row">Snack · sensor</th>
+<td data-key="Observed">−80.34</td>
+<td data-key="Default">+14.96</td>
+<td data-key="Fit both">+34.00</td>
+</tr>
+<tr><th scope="row">Early · sensor</th>
+<td data-key="Observed">+18.18</td>
+<td data-key="Default">+18.60</td>
+<td data-key="Fit both">+41.37</td>
+</tr>
+<tr><th scope="row">Late · sensor</th>
+<td data-key="Observed">−1.91</td>
+<td data-key="Default">+18.60</td>
+<td data-key="Fit both">+41.37</td>
+</tr>
+<tr><th scope="row">Oral · glucose</th>
+<td data-key="Observed">+18.57</td>
+<td data-key="Default">+5.27</td>
+<td data-key="Fit both">+12.34</td>
+</tr>
+<tr><th scope="row">Oral · insulin</th>
+<td data-key="Observed">−4.37</td>
+<td data-key="Default">+18.27</td>
+<td data-key="Fit both">+13.76</td>
+</tr>
+<tr><th scope="row">Shift · glucose</th>
+<td data-key="Observed">+101.69</td>
+<td data-key="Default">+17.78</td>
+<td data-key="Fit both">+40.25</td>
+</tr>
+<tr><th scope="row">Shift · insulin</th>
+<td data-key="Observed">−95.65</td>
+<td data-key="Default">+17.24</td>
+<td data-key="Fit both">+9.48</td>
+</tr>
+</tbody></table>
+<p class="small">The first three rows use 120-minute incremental interstitial glucose area. The oral test uses 120-minute total area. The shift comparison uses incremental area over minutes 30–210. Device and challenge differ together.</p>
+<table><caption>Table 4　Joint error by study type, percentage points</caption><thead><tr>
+<th scope="col">Studies</th>
+<th scope="col">No difference</th>
+<th scope="col">Default</th>
+<th scope="col">Fit both</th>
+</tr></thead><tbody>
+<tr><th scope="row">Sensor, 2</th>
+<td data-key="No difference">45.19</td>
+<td data-key="Default">52.89</td>
+<td data-key="Fit both">73.79</td>
+</tr>
+<tr><th scope="row">Plasma, 2</th>
+<td data-key="No difference">55.07</td>
+<td data-key="Default">58.19</td>
+<td data-key="Fit both">47.74</td>
+</tr>
+<tr><th scope="row">All 4</th>
+<td data-key="No difference">50.13</td>
+<td data-key="Default">55.54</td>
+<td data-key="Fit both">60.76</td>
+</tr>
+</tbody></table>
+<p>Fitting both terms lowered error by 10.45 points in the plasma studies and raised it by 20.90 in the sensor studies. Shifting the day-shift bars independently by up to two pixels left the overall increase at 5.22 points. This check covers neither sampling uncertainty nor uncertainty in the model.</p>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/DAYTIME_EXTERNAL_PLAN.md">Frozen forecasts and design</a>　·　<a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/DAYTIME_EXTERNAL.md">Meal history and figure readings</a></p>
+<footer><a href="#en-start">Timing and two outcomes</a><span>04　/　08</span></footer></section>
+<section id="en-case"><header><b>Human Worldmodel　/　20</b><span>Revisiting one study</span></header>
+<h2>What changes at two hours?</h2>
+<p>After seeing the results we selected the low-GI Gibbs meal. The original abstract reports ten participants, GI 37 and 73 meals at 08:00 and 20:00 and two hours of sampling. We repeated all fits using these details.</p>
+<figure class="chart">
+<input type="radio" name="en-trace" id="en-trace-0" checked><label for="en-trace-0">Glucose</label>
+<div class="choice default"><div class="legend"><span class="good">08:00</span><span class="bad">20:00</span><span>Simulated blood glucose, mg/dL</span></div><svg viewBox="0 0 640 245" role="img" aria-label="Simulated blood glucose, mg/dL"><rect x="468.50000000000006" y="14" width="139.49999999999994" height="189" fill="#f9efe6"/><path d="M50 203.0H608" stroke="#d1dcdc"/><text x="40" y="208.0" text-anchor="end">80</text><path d="M50 155.75H608" stroke="#d1dcdc"/><text x="40" y="160.75" text-anchor="end">95</text><path d="M50 108.5H608" stroke="#d1dcdc"/><text x="40" y="113.5" text-anchor="end">110</text><path d="M50 61.25H608" stroke="#d1dcdc"/><text x="40" y="66.25" text-anchor="end">125</text><path d="M50 14.0H608" stroke="#d1dcdc"/><text x="40" y="19.0" text-anchor="end">140</text><text x="50.0" y="230" text-anchor="middle">0</text><text x="189.5" y="230" text-anchor="middle">30</text><text x="329.0" y="230" text-anchor="middle">60</text><text x="468.50000000000006" y="230" text-anchor="middle">90</text><text x="608.0" y="230" text-anchor="middle">120</text><path class="a" d="M50.00 171.50L54.65 171.49L59.30 171.46L63.95 171.35L68.60 171.16L73.25 170.86L77.90 170.42L82.55 169.83L87.20 169.07L91.85 168.13L96.50 167.00L101.15 165.66L105.80 164.10L110.45 162.33L115.10 160.32L119.75 158.09L124.40 155.62L129.05 152.93L133.70 150.05L138.35 146.98L143.00 143.74L147.65 140.36L152.30 136.84L156.95 133.22L161.60 129.51L166.25 125.73L170.90 121.90L175.55 118.05L180.20 114.20L184.85 110.37L189.50 106.59L194.15 102.88L198.80 99.27L203.45 95.78L208.10 92.43L212.75 89.23L217.40 86.14L222.05 83.20L226.70 80.41L231.35 77.77L236.00 75.32L240.65 73.04L245.30 70.96L249.95 69.07L254.60 67.39L259.25 65.92L263.90 64.66L268.55 63.61L273.20 62.78L277.85 62.17L282.50 61.77L287.15 61.58L291.80 61.60L296.45 61.82L301.10 62.24L305.75 62.86L310.40 63.65L315.05 64.62L319.70 65.76L324.35 67.06L329.00 68.50L333.65 70.08L338.30 71.79L342.95 73.62L347.60 75.55L352.25 77.57L356.90 79.67L361.55 81.85L366.20 84.09L370.85 86.38L375.50 88.71L380.15 91.07L384.80 93.44L389.45 95.64L394.10 97.63L398.75 99.43L403.40 101.06L408.05 102.54L412.70 103.88L417.35 105.11L422.00 106.23L426.65 107.25L431.30 108.19L435.95 109.05L440.60 109.84L445.25 110.57L449.90 111.25L454.55 111.89L459.20 112.48L463.85 113.03L468.50 113.54L473.15 114.03L477.80 114.49L482.45 114.92L487.10 115.34L491.75 115.73L496.40 116.11L501.05 116.47L505.70 116.82L510.35 117.16L515.00 117.48L519.65 117.80L524.30 118.11L528.95 118.41L533.60 118.71L538.25 118.99L542.90 119.28L547.55 119.56L552.20 119.83L556.85 120.10L561.50 120.37L566.15 120.64L570.80 120.90L575.45 121.16L580.10 121.42L584.75 121.68L589.40 121.93L594.05 122.19L598.70 122.44L603.35 122.70L608.00 122.95" fill="none" stroke-width="3.2"/><path class="b" d="M50.00 171.50L54.65 171.49L59.30 171.46L63.95 171.35L68.60 171.16L73.25 170.86L77.90 170.42L82.55 169.83L87.20 169.07L91.85 168.13L96.50 167.00L101.15 165.66L105.80 164.10L110.45 162.33L115.10 160.32L119.75 158.08L124.40 155.61L129.05 152.92L133.70 150.03L138.35 146.95L143.00 143.70L147.65 140.29L152.30 136.75L156.95 133.09L161.60 129.33L166.25 125.48L170.90 121.57L175.55 117.61L180.20 113.63L184.85 109.64L189.50 105.66L194.15 101.71L198.80 97.82L203.45 94.01L208.10 90.28L212.75 86.63L217.40 83.05L222.05 79.58L226.70 76.20L231.35 72.95L236.00 69.82L240.65 66.83L245.30 63.99L249.95 61.30L254.60 58.77L259.25 56.41L263.90 54.21L268.55 52.20L273.20 50.37L277.85 48.72L282.50 47.25L287.15 45.97L291.80 44.88L296.45 43.98L301.10 43.27L305.75 42.73L310.40 42.38L315.05 42.21L319.70 42.21L324.35 42.38L329.00 42.72L333.65 43.21L338.30 43.86L342.95 44.66L347.60 45.59L352.25 46.66L356.90 47.86L361.55 49.17L366.20 50.59L370.85 52.11L375.50 53.73L380.15 55.44L384.80 57.22L389.45 59.07L394.10 60.99L398.75 62.96L403.40 64.99L408.05 67.05L412.70 69.15L417.35 71.27L422.00 73.42L426.65 75.58L431.30 77.74L435.95 79.92L440.60 82.09L445.25 84.25L449.90 86.40L454.55 88.54L459.20 90.66L463.85 92.75L468.50 94.72L473.15 96.49L477.80 98.09L482.45 99.53L487.10 100.83L491.75 102.01L496.40 103.09L501.05 104.07L505.70 104.97L510.35 105.79L515.00 106.55L519.65 107.25L524.30 107.90L528.95 108.51L533.60 109.07L538.25 109.60L542.90 110.09L547.55 110.56L552.20 111.00L556.85 111.41L561.50 111.81L566.15 112.19L570.80 112.56L575.45 112.91L580.10 113.25L584.75 113.58L589.40 113.90L594.05 114.21L598.70 114.51L603.35 114.81L608.00 115.10" fill="none" stroke-width="3.2"/></svg></div>
+<input type="radio" name="en-trace" id="en-trace-1"><label for="en-trace-1">Insulin</label>
+<div class="choice"><div class="legend"><span class="good">08:00</span><span class="bad">20:00</span><span>Simulated insulin, µU/mL</span></div><svg viewBox="0 0 640 245" role="img" aria-label="Simulated insulin, µU/mL"><rect x="468.50000000000006" y="14" width="139.49999999999994" height="189" fill="#f9efe6"/><path d="M50 203.0H608" stroke="#d1dcdc"/><text x="40" y="208.0" text-anchor="end">0</text><path d="M50 155.75H608" stroke="#d1dcdc"/><text x="40" y="160.75" text-anchor="end">15</text><path d="M50 108.5H608" stroke="#d1dcdc"/><text x="40" y="113.5" text-anchor="end">30</text><path d="M50 61.25H608" stroke="#d1dcdc"/><text x="40" y="66.25" text-anchor="end">45</text><path d="M50 14.0H608" stroke="#d1dcdc"/><text x="40" y="19.0" text-anchor="end">60</text><text x="50.0" y="230" text-anchor="middle">0</text><text x="189.5" y="230" text-anchor="middle">30</text><text x="329.0" y="230" text-anchor="middle">60</text><text x="468.50000000000006" y="230" text-anchor="middle">90</text><text x="608.0" y="230" text-anchor="middle">120</text><path class="a" d="M50.00 182.53L54.65 182.52L59.30 182.52L63.95 182.51L68.60 182.48L73.25 182.42L77.90 182.32L82.55 182.16L87.20 181.94L91.85 181.62L96.50 181.21L101.15 180.67L105.80 180.01L110.45 179.20L115.10 178.23L119.75 177.10L124.40 175.78L129.05 174.27L133.70 172.56L138.35 170.65L143.00 168.54L147.65 166.24L152.30 163.73L156.95 161.04L161.60 158.17L166.25 155.13L170.90 151.94L175.55 148.59L180.20 145.12L184.85 141.53L189.50 137.85L194.15 134.08L198.80 130.26L203.45 126.41L208.10 122.54L212.75 118.67L217.40 114.83L222.05 111.02L226.70 107.27L231.35 103.58L236.00 99.98L240.65 96.47L245.30 93.07L249.95 89.79L254.60 86.65L259.25 83.65L263.90 80.82L268.55 78.15L273.20 75.66L277.85 73.36L282.50 71.25L287.15 69.34L291.80 67.64L296.45 66.14L301.10 64.86L305.75 63.79L310.40 62.94L315.05 62.30L319.70 61.87L324.35 61.65L329.00 61.63L333.65 61.82L338.30 62.20L342.95 62.78L347.60 63.53L352.25 64.47L356.90 65.56L361.55 66.82L366.20 68.23L370.85 69.78L375.50 71.45L380.15 73.25L384.80 75.16L389.45 77.15L394.10 79.19L398.75 81.26L403.40 83.31L408.05 85.34L412.70 87.32L417.35 89.25L422.00 91.12L426.65 92.91L431.30 94.63L435.95 96.28L440.60 97.84L445.25 99.34L449.90 100.75L454.55 102.09L459.20 103.36L463.85 104.57L468.50 105.70L473.15 106.78L477.80 107.79L482.45 108.75L487.10 109.66L491.75 110.51L496.40 111.33L501.05 112.09L505.70 112.82L510.35 113.51L515.00 114.17L519.65 114.79L524.30 115.39L528.95 115.96L533.60 116.50L538.25 117.02L542.90 117.52L547.55 118.00L552.20 118.46L556.85 118.91L561.50 119.34L566.15 119.76L570.80 120.16L575.45 120.56L580.10 120.94L584.75 121.32L589.40 121.68L594.05 122.04L598.70 122.39L603.35 122.74L608.00 123.08" fill="none" stroke-width="3.2"/><path class="b" d="M50.00 182.53L54.65 182.52L59.30 182.52L63.95 182.51L68.60 182.48L73.25 182.42L77.90 182.32L82.55 182.16L87.20 181.94L91.85 181.62L96.50 181.21L101.15 180.67L105.80 180.01L110.45 179.20L115.10 178.23L119.75 177.10L124.40 175.78L129.05 174.27L133.70 172.56L138.35 170.65L143.00 168.53L147.65 166.22L152.30 163.71L156.95 161.01L161.60 158.12L166.25 155.06L170.90 151.83L175.55 148.45L180.20 144.93L184.85 141.27L189.50 137.51L194.15 133.65L198.80 129.71L203.45 125.70L208.10 121.65L212.75 117.57L217.40 113.48L222.05 109.38L226.70 105.30L231.35 101.24L236.00 97.22L240.65 93.25L245.30 89.34L249.95 85.51L254.60 81.77L259.25 78.13L263.90 74.60L268.55 71.20L273.20 67.92L277.85 64.79L282.50 61.80L287.15 58.97L291.80 56.31L296.45 53.82L301.10 51.50L305.75 49.36L310.40 47.40L315.05 45.63L319.70 44.06L324.35 42.67L329.00 41.47L333.65 40.46L338.30 39.64L342.95 39.01L347.60 38.57L352.25 38.31L356.90 38.23L361.55 38.32L366.20 38.58L370.85 39.01L375.50 39.59L380.15 40.33L384.80 41.22L389.45 42.25L394.10 43.40L398.75 44.69L403.40 46.09L408.05 47.61L412.70 49.22L417.35 50.94L422.00 52.74L426.65 54.62L431.30 56.57L435.95 58.59L440.60 60.67L445.25 62.80L449.90 64.97L454.55 67.18L459.20 69.42L463.85 71.69L468.50 73.97L473.15 76.24L477.80 78.47L482.45 80.65L487.10 82.76L491.75 84.80L496.40 86.76L501.05 88.63L505.70 90.41L510.35 92.11L515.00 93.72L519.65 95.24L524.30 96.68L528.95 98.03L533.60 99.32L538.25 100.53L542.90 101.66L547.55 102.74L552.20 103.75L556.85 104.70L561.50 105.60L566.15 106.45L570.80 107.26L575.45 108.02L580.10 108.73L584.75 109.42L589.40 110.06L594.05 110.68L598.70 111.27L603.35 111.82L608.00 112.36" fill="none" stroke-width="3.2"/></svg></div>
+<figcaption>Figure 2　Simulations over 120 minutes. Shading marks the last 30 minutes. No participant traces were available.</figcaption></figure>
+<table><caption>Table 5　Errors in points after changing one family</caption><thead><tr>
+<th scope="col">Window and GI</th>
+<th scope="col">Default joint</th>
+<th scope="col">Fitted joint</th>
+<th scope="col">Fit insulin</th>
+</tr></thead><tbody>
+<tr><th scope="row">180 min · 45/85</th>
+<td data-key="Default joint">27.101</td>
+<td data-key="Fitted joint">22.843</td>
+<td data-key="Fit insulin">21.047</td>
+</tr>
+<tr><th scope="row">120 min · 45/85</th>
+<td data-key="Default joint">27.106</td>
+<td data-key="Fitted joint">22.841</td>
+<td data-key="Fit insulin">21.260</td>
+</tr>
+<tr><th scope="row">180 min · 37/73</th>
+<td data-key="Default joint">27.101</td>
+<td data-key="Fitted joint">22.842</td>
+<td data-key="Fit insulin">21.043</td>
+</tr>
+<tr><th scope="row">120 min · 37/73</th>
+<td data-key="Default joint">27.106</td>
+<td data-key="Fitted joint">22.839</td>
+<td data-key="Fit insulin">21.260</td>
+</tr>
+</tbody></table>
+<p>At GI 37 over 120 minutes the model fitted without this study predicted +38.32% for glucose and +17.06% for insulin. The reported means moved in opposite directions. Insulin dispersion was large and the original study detected no difference in insulin response.</p>
+<footer><a href="#en-start">Timing and two outcomes</a><span>05　/　08</span></footer></section>
+<section id="en-shape"><header><b>Human Worldmodel　/　20</b><span>A constraint on the model</span></header>
+<h2>Why a delay alone falls short</h2>
+<p>Divide evening by morning area for each outcome. Divide the insulin ratio by the glucose ratio to get Q. The published means give Q = 0.3650. Equal insulin areas would give 0.4595. Across 63 simulations Q ranged from 0.6426 to 1.5568.</p>
+<div class="formula">Q = (1077 / 1356) / (309 / 142) ≈ 0.3650</div>
+<h3>The effect of the final minutes</h3>
+<p>At a fixed clearance rate a later release contributes less area before the end of observation. Let x denote insulin above fasting, R the fraction retained per minute and u the effective input from that minute after clearance. We stop at 120 minutes.</p>
+<div class="formula">x[m+1] = R x[m] + u[m]　·　R ≈ 0.886921<br>W(j) = (1 − R<sup>j</sup>) / (1 − R) + ½ R<sup>j</sup></div>
+<p>An input with j steps remaining has area weight W(j). The evening-to-morning ratio H of total effective input per unit incremental glucose area was at least 0.64273 on the grid. F is the final L-minute share of evening input. Dropping that block and using the smallest earlier weight gives a lower bound.</p>
+<div class="formula">Q ≥ H (1 − F) W(L) / W(119)</div>
+<table><caption>Table 6　Share of effective evening input late in the window</caption><thead><tr>
+<th scope="col">Final period</th>
+<th scope="col">Max F</th>
+<th scope="col">F needed</th>
+<th scope="col">Q bound</th>
+</tr></thead><tbody>
+<tr><th scope="row">15 min</th>
+<td data-key="Max F">10.22%</td>
+<td data-key="F needed">32.72%</td>
+<td data-key="Q bound">0.4871</td>
+</tr>
+<tr><th scope="row">30 min</th>
+<td data-key="Max F">23.65%</td>
+<td data-key="F needed">41.71%</td>
+<td data-key="Q bound">0.4781</td>
+</tr>
+<tr><th scope="row">45 min</th>
+<td data-key="Max F">41.20%</td>
+<td data-key="F needed">42.97%</td>
+<td data-key="Q bound">0.3763</td>
+</tr>
+</tbody></table>
+<p>At least 41.71% of effective evening input would have to arrive in the last 30 minutes. The simulated maximum was 23.65%. Dose, gastric emptying and clearance assumptions can change these results.</p>
+<p class="small">The minimum F needed for Q = 0.3650 exceeded the simulated maxima. The numerical bound applies to this meal proxy and grid. It cannot establish a confidence limit or a biological limit.　<a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/DAYTIME_SHAPE.md">Derivation and checks</a></p>
+<footer><a href="#en-start">Timing and two outcomes</a><span>06　/　08</span></footer></section>
+<section id="en-sample"><header><b>Human Worldmodel　/　20</b><span>Outside the tested range</span></header>
+<h2>A clock assumption changes simulated urine glucose</h2>
+<p>A virtual person eats 468 g of chocolate pies over 20 minutes, rests for an hour and empties the bladder. The meal contains 300 g of carbohydrate, including 168 g of sugars. Each sample is 164 mL. How much can the two coefficients change the result?</p>
+<figure class="chart">
+<input type="radio" name="en-sample" id="en-sample-0" checked><label for="en-sample-0">Urine</label>
+<div class="choice default"><table><caption>Sample concentration, mg/dL</caption><thead><tr>
+<th scope="col">a / b</th>
+<th scope="col">08:00</th>
+<th scope="col">22:10</th>
+<th scope="col">Difference</th>
+</tr></thead><tbody>
+<tr><th scope="row">0.00 / 0.000</th>
+<td data-key="08:00">15.11</td>
+<td data-key="22:10">15.11</td>
+<td data-key="Difference">+0.00</td>
+</tr>
+<tr><th scope="row">0.22 / 0.000</th>
+<td data-key="08:00">6.29</td>
+<td data-key="22:10">43.90</td>
+<td data-key="Difference">+37.61</td>
+</tr>
+<tr><th scope="row">0.33 / 0.110</th>
+<td data-key="08:00">4.99</td>
+<td data-key="22:10">109.21</td>
+<td data-key="Difference">+104.22</td>
+</tr>
+<tr><th scope="row">0.33 / 0.165</th>
+<td data-key="08:00">4.96</td>
+<td data-key="22:10">131.77</td>
+<td data-key="Difference">+126.81</td>
+</tr>
+<tr><th scope="row">0.33 / 0.220</th>
+<td data-key="08:00">4.94</td>
+<td data-key="22:10">158.56</td>
+<td data-key="Difference">+153.62</td>
+</tr>
+</tbody></table></div>
+<input type="radio" name="en-sample" id="en-sample-1"><label for="en-sample-1">Mass</label>
+<div class="choice"><table><caption>Glucose in the sample, mg</caption><thead><tr>
+<th scope="col">a / b</th>
+<th scope="col">08:00</th>
+<th scope="col">22:10</th>
+<th scope="col">Difference</th>
+</tr></thead><tbody>
+<tr><th scope="row">0.00 / 0.000</th>
+<td data-key="08:00">24.79</td>
+<td data-key="22:10">24.79</td>
+<td data-key="Difference">+0.00</td>
+</tr>
+<tr><th scope="row">0.22 / 0.000</th>
+<td data-key="08:00">10.32</td>
+<td data-key="22:10">72.00</td>
+<td data-key="Difference">+61.68</td>
+</tr>
+<tr><th scope="row">0.33 / 0.110</th>
+<td data-key="08:00">8.18</td>
+<td data-key="22:10">179.10</td>
+<td data-key="Difference">+170.92</td>
+</tr>
+<tr><th scope="row">0.33 / 0.165</th>
+<td data-key="08:00">8.14</td>
+<td data-key="22:10">216.11</td>
+<td data-key="Difference">+207.97</td>
+</tr>
+<tr><th scope="row">0.33 / 0.220</th>
+<td data-key="08:00">8.10</td>
+<td data-key="22:10">260.04</td>
+<td data-key="Difference">+251.94</td>
+</tr>
+</tbody></table></div>
+<input type="radio" name="en-sample" id="en-sample-2"><label for="en-sample-2">Peak</label>
+<div class="choice"><table><caption>Peak blood glucose, mg/dL</caption><thead><tr>
+<th scope="col">a / b</th>
+<th scope="col">08:00</th>
+<th scope="col">22:10</th>
+<th scope="col">Difference</th>
+</tr></thead><tbody>
+<tr><th scope="row">0.00 / 0.000</th>
+<td data-key="08:00">205.47</td>
+<td data-key="22:10">205.47</td>
+<td data-key="Difference">+0.00</td>
+</tr>
+<tr><th scope="row">0.22 / 0.000</th>
+<td data-key="08:00">196.79</td>
+<td data-key="22:10">216.19</td>
+<td data-key="Difference">+19.39</td>
+</tr>
+<tr><th scope="row">0.33 / 0.110</th>
+<td data-key="08:00">188.86</td>
+<td data-key="22:10">228.13</td>
+<td data-key="Difference">+39.27</td>
+</tr>
+<tr><th scope="row">0.33 / 0.165</th>
+<td data-key="08:00">186.91</td>
+<td data-key="22:10">231.06</td>
+<td data-key="Difference">+44.15</td>
+</tr>
+<tr><th scope="row">0.33 / 0.220</th>
+<td data-key="08:00">185.07</td>
+<td data-key="22:10">234.23</td>
+<td data-key="Difference">+49.16</td>
+</tr>
+</tbody></table></div>
+<figcaption>Table 7　Synthetic samples. The first rows show no time modulation and the default clock. The last three rows use research settings only.</figcaption></figure>
+<p>The renal model limits glucose recovery and delays delivery to the bladder. A moderate change in peak glucose can translate into a large difference in sample concentration. This calculation cannot identify which sugars in a meal reached the urine.</p>
+<div class="summary"><p><b><a href="../#world/meal-time">Try both clocks in the apartment</a></b></p>
+<p>This table starts at 90 mg/dL. The public demo starts at 88.9 mg/dL and gives different results. A varies insulin action with time and B fixes the multiplier at 1. Insulin concentration still changes in both.</p></div>
+<p class="small">This portion lies outside validation. The preceding studies provide no check of urine glucose. These calculations cannot guide personal diet or care.</p>
+<footer><a href="#en-start">Timing and two outcomes</a><span>07　/　08</span></footer></section>
+<section id="en-notes"><header><b>Human Worldmodel　/　20</b><span>Interpretation and replication</span></header>
+<h2>What the next study should measure</h2>
+<p class="lead">Measure both outcomes on the same schedule, including repeated baseline samples and observations beyond two hours. Evaluate gains for each outcome separately in new participants.</p>
+<p>History matters. Adding the reported mean preceding meals shifted the simulated snack glucose contrast from +14.96% to −8.81%, toward the observed direction. For day shifts the same idea moved it away, from +17.78% to −50.86%. Concurrent C-peptide could help distinguish secretion from clearance.</p>
+<p>Few studies were available. Populations, fasting conditions and activity records differ. This retrospective work was not preregistered. Four later studies cannot establish expected error for a new person or population.</p>
+<h3>Public sources</h3>
+<ol class="cites"><li><a href="https://doi.org/10.1080/07420528.2019.1683856">Leung et al. · Chronobiol Int</a> · Systematic review of meal timing</li><li><a href="https://doi.org/10.1016/j.clnu.2013.09.018">Gibbs et al. · Clin Nutr</a> · GI and two-hour sampling</li><li><a href="https://doi.org/10.1080/07420528.2022.2105230">Timmer et al. · Chronobiol Int</a> · Snack, Table 3</li><li><a href="https://doi.org/10.1007/s00394-024-03372-4">Stutz et al. · Eur J Nutr</a> · Chronotypes, Table 2</li><li><a href="https://doi.org/10.1111/jdi.13810">Fujimoto et al. · J Diabetes Investig</a> · Oral glucose, Figure 1</li><li><a href="https://doi.org/10.1111/nbu.70060">Khan Sullivan et al. · Nutr Bull</a> · Shifts, Figure 4</li></ol>
+<p class="small"><a href="https://doi.org/10.6084/m9.figshare.11298530">Leung et al., Taylor &amp; Francis, 2019</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · We transcribed group means from Appendices 3 and 4, shortened labels, recorded units and calculated contrasts. The tables list Gibbs as 2015. Print publication was in 2014.</p>
+<h3>Reproduction</h3>
+<p class="small"><a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/DAYTIME.md">Development</a>　·　<a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/DAYTIME_EXTERNAL.md">Transfer</a>　·　<a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/DAYTIME_SHAPE.md">Bounds</a>　·　<a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/daytime_shape.py">Code</a>　·　<a href="https://github.com/yj-yu/human-worldmodel/blob/62ba31441f10c16f32327b8ca6567ea96a155d4f/tools/evidence/RENAL_GLUCOSE.md">Renal evaluation</a></p>
+<footer><a href="#en-start">Timing and two outcomes</a><span>08　/　08</span></footer></section>
+</article>
+</main>
+</body>
+</html>

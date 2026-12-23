@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 import pytest
 
 from tools.evidence import bed_render_paper as turn
+from tools.evidence import daytime_paper as meal
 from tools.evidence import night_pulse_paper as pulse
 from tools.evidence import paired_paper as p
 
@@ -20,7 +21,8 @@ def editions(module):
 
 
 @pytest.mark.parametrize(
-    ("module", "first"), [(turn, "bed_results"), (pulse, "night_pulse_bias")]
+    ("module", "first"),
+    [(turn, "bed_results"), (pulse, "night_pulse_bias"), (meal, "daytime_results")],
 )
 def test_editions_are_reproducible_and_self_contained(module, first, tmp_path):
     doc = module.PAPER.read_text()
@@ -42,7 +44,12 @@ def test_editions_are_reproducible_and_self_contained(module, first, tmp_path):
     for link in re.findall(' href="([^"]+)"', doc):
         if link.startswith("#"):
             assert link[1:] in ids
-        elif link not in ("./", "../#world/bed", "../#world/night"):
+        elif link not in (
+            "./",
+            "../#world/bed",
+            "../#world/night",
+            "../#world/meal-time",
+        ):
             url = urlsplit(link)
             assert url.scheme == "https" and url.hostname in {
                 "github.com",
@@ -51,9 +58,11 @@ def test_editions_are_reproducible_and_self_contained(module, first, tmp_path):
                 "opendatacommons.org",
             }
     for edition in editions(module):
-        assert edition.count("<section ") == 7
-        assert edition.count("<footer>") == 7
-        assert module.REF in edition and "../#world/bed" in edition
+        pages = 8 if module is meal else 7
+        assert edition.count("<section ") == pages
+        assert edition.count("<footer>") == pages
+        route = "../#world/meal-time" if module is meal else "../#world/bed"
+        assert module.REF in edition and route in edition
         for figure in re.findall(
             r'<figure class="chart">(.*?)</figure>', edition, re.DOTALL
         ):
@@ -104,6 +113,29 @@ def test_both_monitors_all_forecasts_and_reference_errors():
             for b in range(-3, 4):
                 assert pulse.n(sample["sensitivity"][str(b)], True) in body
         assert "2,048" in body
+
+
+def test_meal_timing_tables_cover_both_clocks_outcomes_and_external_pairs():
+    early, later, case = meal.load().values()
+    for body in editions(meal):
+        assert "../#world/meal-time" in body
+        curves = re.findall(r'<path class="[ab]" d="M([^"]+)"', body)
+        assert [len(line.split("L")) for line in curves] == [121] * 4
+        assert body.count('<figure class="chart">') == 3
+        for model in ("null", "shipped", "action", "release", "constant", "both"):
+            for column in early["scores"][model].values():
+                assert meal.n(column["mae"]) in body
+        for pair in later["primary"]:
+            assert meal.n(pair["observed"], True) in body
+            for key in ("shipped", "both"):
+                assert meal.n(pair["predicted"][key], True) in body
+        for row in case["shape"]["late"]:
+            assert p.number(row["grid_lower_bound"], 4) in body
+            assert meal.n(row["max_input_tail"] * 100) + "%" in body
+            assert meal.n(row["need_input_tail"] * 100) + "%" in body
+        for row in early["illustrations"]:
+            for sample in row["runs"]:
+                assert all(meal.n(sample[k]) in body for k in ("peak", "mgDl", "mg"))
 
 
 def test_register_each_study_exactly_once():

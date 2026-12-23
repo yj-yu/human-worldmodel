@@ -6,7 +6,7 @@
 
 **“초코파이 한 상자 먹고 한 시간 뒤 소변”**을 [집](https://yj-yu.github.io/human-worldmodel/#world/home)에 입력하고 **[동선과 몸 상태 미리 보기](docs/68-home.md#실행-전에-동선과-몸-상태-살펴보기)**를 누르세요. 행동을 고르거나 혈당 그래프를 눌러 최고점으로 이동하고, 같은 순간을 인물·소화·비뇨·골격으로 바꿔 볼 수 있습니다. 첫 식사에서 **[여기서 바꾸기](docs/68-home.md#같은-시각에-두-경로-비교하기)**를 누르고 `10분 쉬고 물 250mL 마시고 같은 시각에 소변`을 입력하면 두 경로의 수치와 몸속 모습을 같은 시각에 비교할 수 있습니다. 과식과 요당 수치는 가상 실험용입니다.
 
-**[식사 시각과 요당](https://yj-yu.github.io/human-worldmodel/#world/meal-time)**에서 **08:00**과 **22:10**을 번갈아 누르세요. 식사와 휴식이 같을 때 인슐린 작용의 시각 보정 하나가 모의 요당을 얼마나 바꾸는지 볼 수 있습니다. [조작법과 예시](docs/68-home.md#식사-시각과-요당-비교) · [논문 9편과 이후 4편에서의 검토](tools/evidence/DAYTIME_EXTERNAL.md)
+**[식사 시각과 요당](https://yj-yu.github.io/human-worldmodel/#world/meal-time)**에서 **08:00**과 **22:10**을 번갈아 누르세요. 식사와 휴식이 같을 때 인슐린 작용의 시각 보정 하나가 모의 요당을 얼마나 바꾸는지 볼 수 있습니다. [조작법과 예시](docs/68-home.md#식사-시각과-요당-비교) · [기존 연구 9개 묶음 및 이후 4편 검토](tools/evidence/DAYTIME_EXTERNAL.md)
 
 **[저녁부터 아침까지](https://yj-yu.github.io/human-worldmodel/#world/dinner)**에서 초코파이 한 상자와 한 개를 같은 시간에 걸쳐 먹는 두 경로를 비교합니다. **소화 → 위 → 식후 1시간 → 비뇨 → 요당 농도 → 깸 23:55** 순으로 살펴보세요. 음식, 섭취량과 깨울 기준을 바꾸면 몸의 변화와 다음 동작을 다시 계산합니다. 휴대폰에서는 **조절**을 누르세요. [계산 예시와 한계](docs/68-home.md#저녁부터-아침까지)
 
@@ -159,7 +159,9 @@
 
 [두 번째 연구](docs/19-sensor-forecast.md)에서는 43명의 270끼로 식후 반응을 학습했습니다. 다른 기관의 58명, 652끼에 시험했을 때 영양 성분을 더 알려주면 두 시점의 평균 절대오차가 0.78 mg/dL 늘었습니다. 기존 생리식에 최근 관측을 반영하는 방법이 이 자료에서 가장 오차가 작았습니다.
 
-[연구 초안 19편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
+[연구 초안 20편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
+
+[혈당을 더 잘 맞추면 인슐린도 맞을까?](https://yj-yu.github.io/human-worldmodel/research/daytime.html)에서는 식사 시각 효과를 학습했을 때 혈당과 인슐린 오차가 왜 다른 방향으로 움직였는지 살펴봅니다. [두 시간 식사 조건의 계산 검토](tools/evidence/DAYTIME_SHAPE.md)와 [데모](https://yj-yu.github.io/human-worldmodel/#world/meal-time)도 함께 볼 수 있습니다.
 
 [기준 맥박이 1 bpm 다르면](https://yj-yu.github.io/human-worldmodel/research/nocturnal.html)에서는 기준 맥박 오차를 바꿔 수면 평균과 30초별 예측을 비교할 수 있습니다. [평균이 놓친 110밀리초](https://yj-yu.github.io/human-worldmodel/research/turn.html)에서는 센서에 맞춘 몸통 회전을 실제 렌더링 결과와 비교하고 시작 시각을 바꿔 검증했습니다.
 
