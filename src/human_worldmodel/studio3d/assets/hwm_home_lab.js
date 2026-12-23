@@ -1666,6 +1666,11 @@
           $('input').value = '';
           return voidReplay();
         }
+        if (result.night) {
+          $('input').value = '';
+          scene.showNight('', result.night);
+          return;
+        }
         if (result.wrist) {
           $('input').value = '';
           scene.showWrist('', result.wrist);
@@ -1916,6 +1921,11 @@
           if (k === 'bite-next' || k === 'bite-prev') return scene.bite(k === 'bite-next' ? 1 : -1);
           if (k === 'freeze') return scene.pause();
           if (k === 'inspect') return scene.inspect();
+          if (k === 'night-start') {
+            if (!sheet.hidden) close();
+            return scene.showNight();
+          }
+          if (k.startsWith('night-')) return scene.showNight(k.slice(6));
           if (k === 'wrist' || k.startsWith('wrist-')) return scene.showWrist(k.slice(6));
           if (k === 'eye' || k.startsWith('eye-')) return scene.showPupil(k.slice(4));
           if (k === 'stance' || k.startsWith('stance-')) return scene.showStance(k.slice(7));

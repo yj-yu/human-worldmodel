@@ -155,7 +155,22 @@ globalThis.checkMotionRenderer = async () => {
     followFrame: { top: 0.12, bottom: 0.22 },
     action: { id: 'toilet', kind: 'void', phase, facing: Math.PI, bath: S.HomeUroflow.profile(sample) },
   });
+  const bedroom = (view, awake = false, minute = 1505) => ({
+    follow: true,
+    minute,
+    motion: { volume: 250, lid: 0, look: [0, -0.09] },
+    p: [3.075, -3.09],
+    night: { view, width: 320, height: 316 },
+    action: { id: 'bed', kind: 'asleep', phase: 310 / 720, awake },
+  });
   const cases = [
+    ['asleepA', bedroom('face')],
+    ['awakeB', bedroom('face', true)],
+    ['asleepAgain', bedroom('face')],
+    ['stillAsleep', bedroom('face')],
+    ['stillAwake', bedroom('face', true)],
+    ['bedside', bedroom('clock')],
+    ['bedsideLater', bedroom('clock', false, 1513)],
     ['bathTurn', transfer(0.06)],
     ['bathDown', transfer(0.3)],
     ['bathSeated', transfer(0.5)],
@@ -237,6 +252,7 @@ globalThis.checkMotionRenderer = async () => {
     firm,
     bright,
     regular,
+    bedside,
     evening,
     closeup,
     roman,
@@ -291,6 +307,18 @@ globalThis.checkMotionRenderer = async () => {
       }
       if (altered < 8 || altered > b.length / 20 || bright.uploads !== fast.renderer.info().uploads)
         throw Error('Changing pupil size failed to isolate the aperture in ' + name + ' (' + altered + ')');
+    }
+    // Switch path at the same instant. The clock stays fixed while
+    // the eyelids and head turn, then the original image must return.
+    if (['asleepA', 'stillAsleep', 'bedside'].includes(name)) bedside = b;
+    if (name === 'asleepAgain' && b.some((v, i) => v !== bedside[i]))
+      throw Error('Room did not return to A after a forced wake');
+    if (['awakeB', 'stillAwake', 'bedsideLater'].includes(name)) {
+      let altered = 0;
+      for (let i = 0; i < b.length; i += 4) {
+        if (Math.abs(b[i] - bedside[i]) > 12) altered++;
+      }
+      if (altered < 55) throw Error('No visible bedside change at ' + name);
     }
     if (name === 'latin') roman = b;
     if (name === 'hangul') {

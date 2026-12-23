@@ -209,6 +209,10 @@
       return { eye, target: pivot, pivot, distance, body: true, settling: false, detail: true, fov };
     }
     function frame(aspect, s, dt = Infinity, height = 900) {
+      if (s.night) {
+        reset();
+        return S.HomeBedside.camera(s.night, aspect, height);
+      }
       if (s.section || s.portrait || s.stance) {
         reset();
         return S.HomeSection.camera(s, aspect, height, sweep, routeCamera);

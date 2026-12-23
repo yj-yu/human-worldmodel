@@ -29,6 +29,7 @@ def test_home_renderer_matches_forward_and_restores_still():
                 "sway_profiles",
                 "home_sway",
                 "home_section",
+                "home_bedside",
                 "home_particle_view",
             ):
                 page.add_script_tag(path=ASSETS / f"hwm_{name}.js")
@@ -50,10 +51,13 @@ def test_home_renderer_matches_forward_and_restores_still():
     assert {"typing", "stillTyping", "typist"} <= results.keys()
     assert {"shifted", "stillShifted", "latin", "hangul", "latinAgain"} <= results.keys()
     assert {"bathTurn", "bathDown", "bathSeated", "stillBath"} <= results.keys()
-    assert len(results) >= 56
+    assert {"asleepA", "awakeB", "asleepAgain", "bedside", "bedsideLater"} <= results.keys()
+    assert len(results) >= 63
     for name in (
         "still",
         "stillFilter",
+        "stillAsleep",
+        "stillAwake",
         "stillBath",
         "stillTyping",
         "stillShifted",

@@ -119,6 +119,7 @@
         !balance.active &&
         !eye.active &&
         !watch.active &&
+        !night.active &&
         !section.active &&
         !shirt.active &&
         (portrait || (!plan && player.follow)) &&
@@ -242,15 +243,19 @@
     const balance = S.HomeBalance.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
     const eye = S.HomePupil.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
     const watch = S.HomeWatch.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
-    function showWrist(command = '', options) {
-      if (command === 'close' || (!options && !command && watch.active)) {
+    const night = S.HomeNightView.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
+    const showWrist = (command = '', options) => showInspector(watch, command, options);
+    const showNight = (command = '', options) => showInspector(night, command, options);
+    function showInspector(tool, command, options) {
+      if (command === 'close' || (!options && !command && tool.active)) {
         hideSection();
         return wake();
       }
       if (command) {
-        if (!watch.active) return;
-        if (command === 'view') Object.assign(portrait, { azimuth: 0, tilt: 0, zoom: 1 });
-        return watch.command(command);
+        if (!tool.active) return;
+        if (command === 'view' || (tool === night && ['face', 'wide', 'clock'].includes(command)))
+          Object.assign(portrait, { azimuth: 0, tilt: 0, zoom: 1 });
+        return tool.command(command);
       }
       if (
         preview ||
@@ -266,8 +271,8 @@
       if (!$('organs').hidden) callbacks.inside();
       chair.reset();
       clearHint();
-      portrait = { wrist: true, azimuth: 0, tilt: 0, zoom: 1 };
-      watch.show(callbacks.state(), options, reduced, !!flat);
+      portrait = { [tool === night ? 'night' : 'wrist']: true, azimuth: 0, tilt: 0, zoom: 1 };
+      tool.show(callbacks.state(), options, reduced, !!flat);
       renderer?.rig.reset();
       wake();
     }
@@ -390,6 +395,7 @@
     function hideSection() {
       eye.hide();
       watch.hide();
+      night.hide();
       if (balance.active) {
         balance.hide();
         renderer?.rig.reset();
@@ -554,7 +560,7 @@
       pad.firstElementChild.style.transform = '';
     }
     function cancel() {
-      if (balance.active || eye.active || watch.active) hideSection();
+      if (balance.active || eye.active || watch.active || night.active) hideSection();
       if (chew.active()) chew.reset(true);
       keyStudy.reset();
       walkHold = false;
@@ -912,7 +918,7 @@
       }
       scene.motion = callbacks.breathe(body, scene.data, scene.at, time.elapsed, !onMove() && !idle);
       scene.resting = idle && !reduced;
-      if (watch.active) {
+      if (watch.active || night.active) {
         scene.motion = { ...scene.motion, lid: 0, look: [0, -0.09] };
         scene.resting = false;
       } else if (eye.active) {
@@ -930,7 +936,8 @@
       ) {
         scene.sway = S.HomeSway.pose(walkingTime.elapsed);
       }
-      if (watch.active) watch.place(scene, portrait, w, h, reduced);
+      if (night.active) night.place(scene, portrait, w, h, reduced);
+      else if (watch.active) watch.place(scene, portrait, w, h, reduced);
       else if (eye.active && !flat && !scene.cabinet) {
         scene.portrait = eye.place(portrait, w, h);
         scene.plan = false;
@@ -1177,6 +1184,7 @@
       if (eye.active && blocked()) eye.task.stop();
       const active = onMove(),
         sampling =
+          night.advance(dt, reduced, blocked()) ||
           watch.advance(dt, reduced, blocked()) ||
           eye.task.advance(dt) ||
           balance.advance(dt) ||
@@ -1390,7 +1398,7 @@
       if (!blocked()) canvas.focus({ preventScroll: true });
     };
     function manual() {
-      if (balance.active || eye.active || watch.active) hideSection();
+      if (balance.active || eye.active || watch.active || night.active) hideSection();
       if (callbacks.busy() || player.path.length) callbacks.interrupt();
     }
     function keydown(e) {
@@ -1458,6 +1466,20 @@
         e.stopPropagation();
         callbacks.interrupt();
         return;
+      }
+      if (!blocked() && e.code === 'KeyN' && !e.target.closest?.('input,textarea,select')) {
+        e.preventDefault();
+        if (!e.repeat) showNight();
+        return;
+      }
+      if (night.active) {
+        if (e.target.closest?.('input,textarea,select')) return;
+        if (e.code === 'Space' && !e.target.closest?.('a,button')) {
+          e.preventDefault();
+          if (!e.repeat) night.command('play');
+          return;
+        }
+        if (!/^(?:Arrow(?:Left|Right|Up|Down)|Equal|Minus|NumpadAdd|NumpadSubtract)$/.test(e.code)) return;
       }
       if (!blocked() && e.code === 'KeyH' && (watch.active || !e.target.closest?.('input,textarea,select'))) {
         e.preventDefault();
@@ -1867,6 +1889,7 @@
       showFace,
       showPupil,
       showWrist,
+      showNight,
       showStance,
       shirt,
       showShirt,
@@ -1885,7 +1908,14 @@
       restore,
       get idle() {
         return (
-          !eye.active && !watch.active && !balance.active && !onMove() && !drag && !touch.size && !preview
+          !eye.active &&
+          !watch.active &&
+          !night.active &&
+          !balance.active &&
+          !onMove() &&
+          !drag &&
+          !touch.size &&
+          !preview
         );
       },
       get flat() {

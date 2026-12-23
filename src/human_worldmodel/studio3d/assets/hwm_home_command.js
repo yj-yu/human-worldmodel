@@ -308,6 +308,8 @@
     const range = S.HomeRanges?.request(s);
     if (range) return { menu: 'particles', range };
     if (S.HomeUroflow?.request(s)) return { uroflow: true };
+    const night = S.HomeNightView?.request(s);
+    if (night) return { night };
     const wrist = S.HomeWatch?.request(s);
     if (wrist) return { wrist };
     const pupil = S.HomePupil?.request(s);

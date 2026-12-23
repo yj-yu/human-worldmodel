@@ -990,6 +990,7 @@
         scene.guide?.beat,
         scene.pivot?.elapsed,
         scene.action?.kind,
+        scene.action?.awake,
         scene.action?.id,
         scene.action?.rpm,
         scene.action?.pedalTurn,
