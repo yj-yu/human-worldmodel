@@ -149,6 +149,19 @@ def test_routes_are_built_from_actions_across_languages_and_clocks():
       assert.equal(I.destination("go to the fridge"),'fridge');
       for (const text of ['냉장고 열기','냉장고 열어 줘','Open the fridge!','open refrigerator'])
         assert.deepEqual(await I.read(text,a,Q.parse),{id:'fridge'});
+      for(const text of [
+        "자전거 100W 30분, 휴식 10분",
+        "실내 자전거 100W 30분 타고 소파에서 휴식 10분간",
+        "Bike 100W 30 min, 10 min rest",
+        "Bike at 100W for 30 minutes, take a 10-minute break on the couch",
+      ]) {
+        const route=await I.read(text,a,Q.parse);
+        assert.deepEqual(route.jobs.map(j=>[j.id,j.input.duration]),[['bike',30],['sofa',10]]);
+      }
+      for(const text of ["책상에서 휴식 두 시간", "two hours of rest at the desk"]) {
+        const route=await I.read(text,a,Q.parse);
+        assert.deepEqual(route.jobs.map(j=>[j.id,j.input.duration]),[['desk',120]]);
+      }
       const open=await I.read("한 시간 쉬고 냉장고 열어줘",a,Q.parse);
       assert.equal(open.jobs[0].input.duration,60);
       assert.deepEqual(open.jobs[1],{id:"fridge",visit:true});

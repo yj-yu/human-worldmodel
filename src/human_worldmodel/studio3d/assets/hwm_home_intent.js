@@ -167,6 +167,16 @@
         /^(?:type|work)(?:\s+at\s+(?:the\s+)?(?:desk|computer|keyboard))?((?:\s+(?:for\s+)?\d+\s*(?:min(?:ute)?s?|hours?|h))?)(?:\s+at\s+(?:the\s+)?(?:desk|computer|keyboard))?[.!? ]*$/iu,
         'rest$1 at the desk',
       )
+      // Keep a separate rest clause out of the preceding exercise's
+      // duration, including noun-first Korean and duration-first English.
+      .replace(
+        /^((?:(?:소파|침대|책상)(?:에서|에)?\s*)?)(?:휴식|쉬기|기다리기)\s*(\d+\s*(?:분|시간))(?:간|\s*동안)?(?:\s*(?:하기|하고|취하기|취하고))?[.!? ]*$/u,
+        '$1$2 휴식',
+      )
+      .replace(
+        /^(?:(?:take|have)\s+)?(?:a\s+)?(\d+\s*(?:min(?:ute)?s?|hours?|h))\s+(?:of\s+)?(?:rest|break|wait)(\s+(?:on|at|in)\s+(?:the\s+)?(?:sofa|bed|desk))?[.!? ]*$/iu,
+        'rest $1$2',
+      )
       .replace(/^(책상(?:에서|에)?\s*.*?)(?:작업하기|일하기|작업하고|일하고|작업|업무)[.!? ]*$/u, '$1휴식')
       .replace(/(쉬고|앉아|앉기|앉고|앉아\s*있기|잠깐\s*쉬기|잠시\s*휴식|휴식하고|휴식하기)[.!? ]*$/u, '휴식');
     const ko =
