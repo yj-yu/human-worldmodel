@@ -205,12 +205,85 @@ async function compare(text) {
   assert(second.samples[0].at > a.day.at);
   assert.equal(C.values(C.align(second), 'glucose')[0].series.length, second.length + 1);
 }
+async function timeAndUnits() {
+  for (const [text, minutes] of [
+    ['소파에서 1시간 15분 쉬기', 75],
+    ['1시간 십오 분 동안 소파에서 쉬기', 75],
+    ['소파에서 한 시간 반 휴식', 90],
+    ['책상에서 한 시간 이십 분 타이핑하기', 80],
+    ['소파에서 15분간 쉬기', 15],
+    ['Rest for an hour and a half on the sofa', 90],
+    ['Rest for 1 hour 25 minutes on the sofa', 85],
+    ['Work for one hour and fifteen minutes at the desk', 75],
+    ['Take a 10-minute break on the couch', 10],
+    ['Take a 1-hour break on the sofa', 60],
+    ['Sleep 7 hours and 30 minutes', 450],
+  ]) {
+    const slots = C.slots(text);
+    assert.equal(slots.length, 1, text);
+    assert.equal(slots[0].value, minutes);
+    const full = await draft(text);
+    assert.equal(full.length, minutes, text);
+    const next = C.change(text, slots[0], 35);
+    assert.deepEqual(
+      C.slots(next).map((s) => s.value),
+      [35],
+    );
+    const edited = await draft(next);
+    assert.equal(edited.length, 35, next);
+    assert.equal(edited.result.jobs[0].id, full.result.jobs[0].id);
+  }
+  const sentence = '물 1리터 마시고 1시간 15분간 소파에 앉아 있다가 소변 보기';
+  const [amount, duration] = C.slots(sentence);
+  assert.equal(amount.value, 1000);
+  assert.equal(duration.value, 75);
+  const short = C.change(sentence, duration, 10);
+  const plan = C.change(short, amount, 350);
+  assert.equal(plan, '물 350mL 마시고 10분간 소파에 앉아 있다가 소변 보기');
+  const g = await draft(plan);
+  assert.deepEqual(
+    g.result.jobs.map((j) => j.id),
+    ['sink', 'sofa', 'toilet'],
+  );
+  assert.equal(g.samples[0].at, 11);
+  const fluid = 'Drink 0.75 litres of water and rest for an hour and a half on the sofa';
+  assert.deepEqual(
+    C.slots(fluid).map((s) => s.value),
+    [750, 90],
+  );
+  assert.equal(C.change(fluid, C.slots(fluid)[0], 120), fluid.replace('0.75 litres', '120 mL'));
+  assert.equal((await draft(fluid)).length, 91);
+  assert.deepEqual(
+    C.slots('물 250cc, 물 500밀리리터, 사과 80그램, eat 120 grams of rice').map((s) => s.value),
+    [250, 500, 80, 120],
+  );
+  assert.deepEqual(C.slots('아홉 시 30분, 오후 2시 15분, 1개월, 18 L/min, 120 mg/dL'), []);
+  assert.deepEqual(
+    C.slots('Wait 1 hour and then bike for 15 minutes').map((s) => s.value),
+    [60, 15],
+  );
+  const independent = 'Rest for 1 hour and 20 minutes of cycling at 100W';
+  assert.deepEqual(
+    C.slots(independent).map((s) => s.value),
+    [60, 20, 100],
+  );
+  assert.deepEqual(
+    (await draft(independent)).result.jobs.map((j) => j.input.duration),
+    [60, 20],
+  );
+  const bike = await draft('실내 자전거 100W 10분 타고 소파에서 1시간 15분 쉬기');
+  assert.deepEqual(
+    bike.result.jobs.map((j) => j.input.duration),
+    [10, 75],
+  );
+}
 async function main() {
   const before = JSON.stringify([record, player]);
   const text = edit();
   await compare(text);
   await scenes();
   await vocabulary();
+  await timeAndUnits();
   assert.equal(JSON.stringify([record, player]), before);
 }
 main().catch((err) => {

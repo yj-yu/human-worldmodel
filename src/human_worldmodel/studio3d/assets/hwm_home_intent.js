@@ -156,6 +156,8 @@
     const text = S.ScenarioPrompt.normalize(raw)
       .replace(/^(?:거실\s*)?(?:쇼|소)파(?=에서|에|\s)/u, '소파')
       .replace(/^소파(?:에서|에)?\s*앉아(?:서)?\s*(?=\d+)/u, '소파에서 ')
+      .replace(/(\d+\s*(?:분|시간))간(?=\s*(?:소파|침대|책상|쉬|휴식|기다리|누워|앉))/u, '$1 동안')
+      .replace(/^(\d+\s*(?:분|시간))\s*(?:동안\s*)?((?:소파|침대|책상)(?:에서|에)?)\s*/u, '$2 $1 ')
       .replace(/앉아\s*(?:있다가|있다|있어|쉬고|쉬기|쉬어|있고|있자)[.!? ]*$/u, '휴식')
       .replace(/^sit(?:\s+down)?(?:\s+on\s+(?:the\s+)?(?:sofa|couch))?(?=\s|[.!?]|$)/iu, 'rest')
       .replace(/\bon\s+(?:the\s+)?couch[.!? ]*$/iu, 'on the sofa')
@@ -348,7 +350,9 @@
     if (minutes !== undefined && (minutes < 1 || minutes > choices[0].left)) error('homeLeftTime');
     return { id: 'table', input: H.resume(day, choices[0].at, minutes) };
   }
-  function clauses(text, windowMentioned) {
+  function clauses(source, windowMentioned) {
+    // Join “an hour and a half” before splitting independent actions at “and”.
+    const text = S.ScenarioPrompt.joinDurations(source);
     const slices = text
       // Rising is the end of the same seated interval. Keep any next
       // action separate. An untimed sit-and-rise takes the minimum minute.
@@ -360,6 +364,7 @@
         /(?:분|시간)\s*(?:동안\s*)?$/.test(line.slice(0, at)) ? '쉬고 ' : '1분 쉬고 ',
       )
       .replace(/(?:앉아\s*있다가|앉아\s*있다|쉬고)\s*(?:다시\s*)?일어나(?:서|고|기)?\s*/gu, '쉬고 ')
+      .replace(/앉아\s*있다가(?=\s|[,，.!?]|$)/gu, '쉬고')
       // A lid belongs to the pan. Do not split "닫고" as a second
       // window setting. Keep digit grouping in appliance quantities.
       .replace(/뚜껑(?:을)?\s*닫고/gu, '뚜껑 덮고')

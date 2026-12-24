@@ -18,12 +18,12 @@
     [
       `초코\\s*파이(?:\\s*정)?\\s*(${number})\\s*(개(?!월)|상자|박스)`,
       `(?<![\\w.])(${number})\\s+(?:(box(?:es)?)\\s+of\\s+)?(?:orion\\s+)?choco[ -]?pies?\\b`,
-      `(?<![\\w.])(${number})\\s*(시간(?:\\s*반)?|분(?![량당해의])|개(?!월)|[°℃](?:\\s*C(?![a-z]))?|도(?!착)|%|m[lℓ](?![a-z])|rpm(?![a-z])|알피엠|와트|watts?\\b|w(?![a-z])|g(?![a-z])|mins?\\b|minutes?\\b|hours?\\b|hrs?\\b)`,
+      `(?<![\\w.])(${number})\\s*(개(?!월)|[°℃](?:\\s*C(?![a-z]))?|도(?!착)|%|(?:m[lℓ]|cc|l(?:it(?:er|re)s?)?)(?![a-z/])|밀리리터|리터|rpm(?![a-z])|알피엠|와트|watts?\\b|w(?![a-z])|(?:g|grams?)(?![a-z/])|그램|그람)`,
     ].join('|'),
     'giu',
   );
   function slots(text) {
-    const out = [];
+    const out = S.ScenarioPrompt.durations(text);
     for (const m of text.matchAll(pattern)) {
       const [raw, ko, unit, en, box, n, u] = m;
       let kind, value, format;
@@ -33,33 +33,26 @@
         format = (x) => (ko ? '초코파이 ' + x + '개' : x + ' Choco Pie' + (x === 1 ? '' : 's'));
       } else {
         const type = u.toLowerCase();
-        if (type === '분' && /(?:\d+|한|두|세|네)\s*시\s*$/u.test(text.slice(0, m.index))) continue;
         value = amount(n);
-        if (type.startsWith('시간') || /^h/.test(type)) {
-          kind = 'minutes';
-          value = value * 60 + (type.endsWith('반') ? 30 : 0);
-          format = (x) => x + (type.startsWith('시간') ? '분' : x === 1 ? ' minute' : ' minutes');
-        } else {
-          kind =
-            type === '분' || /^min/.test(type)
-              ? 'minutes'
-              : /^w|와트/.test(type)
-                ? 'watts'
-                : type === 'rpm' || type === '알피엠'
-                  ? 'rpm'
-                  : type === '%'
-                    ? 'percent'
-                    : type === '개'
-                      ? 'pieces'
-                      : type === 'g'
-                        ? 'grams'
-                        : /^m/.test(type)
-                          ? 'ml'
-                          : 'degrees';
-          const tail = raw.slice(n.length);
-          format = (x) =>
-            kind === 'minutes' && /^minutes?$/i.test(u) ? x + (x === 1 ? ' minute' : ' minutes') : x + tail;
-        }
+        const litres = /^(?:l|리터)/.test(type);
+        if (litres) value = Math.round(value * 1000 * 100) / 100;
+        kind = /^w|와트/.test(type)
+          ? 'watts'
+          : type === 'rpm' || type === '알피엠'
+            ? 'rpm'
+            : type === '%'
+              ? 'percent'
+              : type === '개'
+                ? 'pieces'
+                : /^(?:g|그램|그람)/.test(type)
+                  ? 'grams'
+                  : litres || /^(?:m|cc|밀리리터)/.test(type)
+                    ? 'ml'
+                    : 'degrees';
+        const tail = raw.slice(n.length);
+        if (litres) format = (x) => x + (type === '리터' ? 'mL' : ' mL');
+        else if (/^grams?$/.test(type)) format = (x) => x + (x === 1 ? ' gram' : ' grams');
+        else format = (x) => x + tail;
       }
       // Avoid creating an unusable slider for an invalid outlier.
       if (!Number.isFinite(value) || value > 10000) continue;
@@ -67,7 +60,7 @@
         end = start + raw.length;
       out.push({ start, end, raw, value, kind, format });
     }
-    return out;
+    return out.sort((a, b) => a.start - b.start);
   }
   function change(text, slot, x) {
     if (!Number.isFinite(x) || x < 0 || text.slice(slot.start, slot.end) !== slot.raw)

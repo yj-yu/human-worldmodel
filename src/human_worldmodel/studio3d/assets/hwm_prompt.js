@@ -49,16 +49,10 @@
   };
   const units =
     '시간|분|잔|컵|공기|접시|개|인분|그릇|장|봉지|줄|상자|박스|시(?!간|속)|킬로|리터|hours?|hrs?|minutes?|mins?|cups?|glass(?:es)?|bowls?|box(?:es)?|packs?|pieces?|slices?|rolls?|bananas?|oranges?|apples?|eggs?|choco[ -]?pie';
-  const numeral = new RegExp(
-    '(' +
-      Object.keys(numberWords)
-        .sort((a, b) => b.length - a.length)
-        .join('|') +
-      ')\\s*(?=' +
-      units +
-      ')',
-    'gu',
-  );
+  const names = Object.keys(numberWords)
+    .sort((a, b) => b.length - a.length)
+    .join('|');
+  const numeral = new RegExp('(' + names + ')\\s*(?=' + units + ')', 'gu');
   // "아홉 시 이십 분" and "9시 20분" need the same clock. Restrict
   // Sino-Korean numerals to the minute immediately following an hour.
   const digit = '영일이삼사오육칠팔구';
@@ -72,6 +66,71 @@
         return prefix + value;
       },
     );
+  }
+  // A duration may have two spoken parts but it is one elapsed interval.
+  // Keep offsets in the original string so changing it leaves neighbouring
+  // commands, clock times and punctuation intact.
+  const durationCount = `(?:${names}|반|half(?:\\s+an?)?|(?:\\d{1,3},\\d{3}|\\d+)(?:\\.\\d+)?)`;
+  const sino = '[이삼사오육칠팔구]?십[일이삼사오육칠팔구]?|[일이삼사오육칠팔구]';
+  const minuteUnit = '분(?![량당해의])|min(?:ute)?s?\\b';
+  // "Rest for an hour and 20 minutes of cycling" has two activities.
+  // Combine an English conjunction only at the end of the duration.
+  const stop = '(?=\\s*(?:$|[.,!?;]|(?:and|then|on|at|in|before|after|later|of\\s+(?:rest|sleep))\\b))';
+  const elapsed = new RegExp(
+    `(?<![\\w.])(${durationCount})(\\s*|[-‐‑–])(?:(시간|hours?\\b|hrs?\\b|h\\b)` +
+      `(?:(\\s*반(?!\\s*(?:개|상자|잔|컵|공기|시간))|\\s+and\\s+a\\s+half${stop})` +
+      `|\\s*(${durationCount}|${sino})\\s*(?:${minuteUnit})` +
+      `|\\s+and\\s+(${durationCount})\\s*min(?:ute)?s?\\b${stop})?|(?:${minuteUnit}))`,
+    'giu',
+  );
+  const precedingHour = new RegExp(`(?:\\d+|${names})\\s*시\\s*$`, 'iu');
+  function quantity(word) {
+    if (!word) return 0;
+    const lower = word.toLowerCase();
+    if (lower === '반' || lower.startsWith('half')) return 0.5;
+    if (numberWords[lower] != null) return numberWords[lower];
+    if (lower.includes('십')) {
+      const [ten, one] = lower.split('십');
+      return (ten ? digit.indexOf(ten) : 1) * 10 + (one ? digit.indexOf(one) : 0);
+    }
+    return /^[일이삼사오육칠팔구]$/u.test(lower) ? digit.indexOf(lower) : Number(lower.replace(',', ''));
+  }
+  function durations(text) {
+    const list = [];
+    for (const m of text.matchAll(elapsed)) {
+      const [raw, n, space, hour, half, adjacent, conjoined] = m;
+      const extra = adjacent || conjoined;
+      if (!hour && raw.endsWith('분') && precedingHour.test(text.slice(0, m.index))) continue;
+      const value = quantity(n) * (hour ? 60 : 1) + (half ? 30 : quantity(extra));
+      if (!Number.isFinite(value) || value > 10000) continue;
+      const korean = /시간|분/.test(raw);
+      const dashed = /[-‐‑–]/.test(space);
+      const format = (x) =>
+        korean ? x + '분' : dashed ? x + space + 'minute' : x + (x === 1 ? ' minute' : ' minutes');
+      list.push({
+        start: m.index,
+        end: m.index + raw.length,
+        raw,
+        value,
+        kind: 'minutes',
+        format,
+        joined: !!(
+          extra ||
+          half ||
+          dashed ||
+          (hour && (quantity(n) % 1 !== 0 || /^(?:h|hrs?)$/i.test(hour)))
+        ),
+      });
+    }
+    return list;
+  }
+  function joinDurations(text) {
+    for (const d of durations(text).reverse()) {
+      if (!d.joined) continue;
+      const suffix = /시간|분/.test(d.raw) ? '분' : ' minutes';
+      text = text.slice(0, d.start) + d.value + suffix + text.slice(d.end);
+    }
+    return text;
   }
   function normalize(input) {
     return (
@@ -1944,6 +2003,8 @@
     MAX_LENGTH,
     rolloutRequest,
     leadingTime,
+    durations,
+    joinDurations,
     foodId,
     numberWords: Object.freeze(numberWords),
   });

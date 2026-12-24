@@ -418,6 +418,17 @@ def test_home_composer_keeps_the_clock_and_the_reference_during_preview(staged_p
         page.wait_for_selector('#hm-compose[data-state="ready"]')
         assert pane.evaluate("e=>e.scrollWidth<=e.clientWidth")
 
+    page.fill("#hc-words", "물 1리터 마시고 1시간 15분간 소파에 앉아 있다가 소변 보기")
+    ready()
+    assert value("duration") == 77
+    assert page.locator("#hc-slots input").count() == 2
+    assert page.input_value("#hc-slot-1") == "75"
+    page.locator("#hc-slot-0").press("ArrowLeft")
+    ready()
+    page.locator("#hc-slot-1").press("ArrowLeft")
+    ready()
+    assert page.input_value("#hc-words") == "물 990mL 마시고 74분간 소파에 앉아 있다가 소변 보기"
+    assert value("duration") == 76
     page.fill("#hc-words", "초코파이 한 상자 먹고 한 시간 뒤 소변")
     ready()
     assert value("duration") == 81
