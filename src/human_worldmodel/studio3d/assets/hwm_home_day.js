@@ -349,6 +349,9 @@
   // Count actual path length, excluding blocked motion and camera rotation.
   // Accumulate sub-minute fragments across the visit, never rounding a short
   // trip up to a full exercise event. The clock is turn-based, including rest.
+  // A sum of thousands of short strides or a handful of chords
+  // can differ in the last decimal places at exactly 75 m.
+  const completedStride = (m) => m >= strideMinute - 1e-8;
   function distance(day, length, outdoor) {
     check(Number.isFinite(length) && length >= 0 && length <= strideMinute, 'distance');
     verifyWalk(outdoor, length);
@@ -366,12 +369,15 @@
       }
       if (bands.length) moved.pendingOutdoor = bands;
     }
-    if (pending < strideMinute) return moved;
+    if (!completedStride(pending)) return moved;
     const bands = moved.pendingOutdoor;
-    const rest = walkSlice(bands, strideMinute, pending);
+    const rest = pending - strideMinute < 1e-8 ? undefined : walkSlice(bands, strideMinute, pending);
     if (rest) moved.pendingOutdoor = rest;
     else if (bands) delete moved.pendingOutdoor;
-    return { ...walkMinute(moved, walkSlice(bands, 0, strideMinute)), pending: pending - strideMinute };
+    return {
+      ...walkMinute(moved, walkSlice(bands, 0, strideMinute)),
+      pending: pending - strideMinute < 1e-8 ? 0 : pending - strideMinute,
+    };
   }
   function walk(day, length, outdoor) {
     const next = distance(day, length, outdoor);
@@ -383,10 +389,27 @@
   function extend(day, { legs, position, outdoor }, { id, input }) {
     let next = day;
     for (const [i, metres] of legs.entries()) next = distance(next, metres, outdoor?.[i]);
+    if (id === 'walk') {
+      check(next.at - day.at === input.duration, 'distance');
+      return next;
+    }
     if (id === 'wait') next = rest(next, input.duration, position);
     else if (id === 'window') next = vent(next, input.opening);
     else next = visit(next, position, id, input);
     return next;
+  }
+  // Validate a timed walk against the same terrain and event budget
+  // as dispatch. Position-free planners use a neutral departure point.
+  function stroll(day, input, from = M.spawn) {
+    check(
+      input.kind === 'walk' &&
+        Number.isInteger(input.duration) &&
+        input.duration >= 1 &&
+        input.duration <= D.maxDuration('walk'),
+      'duration',
+    );
+    const plan = M.stroll(from, input.area, strideMinute * input.duration, day.opening);
+    return finish(extend(day, plan, { id: 'walk', input }));
   }
   // A branch can accrue several physical stops before evaluating the
   // body once. Never expose yesterday's readings on a future agenda.
@@ -555,6 +578,8 @@
     use,
     wait,
     walk,
+    stroll,
+    completedStride,
     walkSlice,
     outdoorMetres,
     airSlices,

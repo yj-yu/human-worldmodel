@@ -628,6 +628,117 @@ function walkGrid(tr) {
   }
 }
 
+// A duration is a target distance, never a shortcut to an activity row.
+// Exercise the same bent routes in the planner, camera and live controller.
+async function stroll() {
+  const samples = [
+    ['집 안에서 2분 걷기', 'home'],
+    ['walk for 2 min on the balcony', 'deck'],
+    ['거실과 발코니를 오가며 2분 걷기', 'both'],
+    ['walk back and forth between the living room and the balcony for 2 minutes', 'both'],
+  ];
+  for (const [s, area] of samples) {
+    const { jobs } = await read(s);
+    assert.deepEqual(
+      jobs.map((j) => j.id),
+      area === 'home' ? ['walk'] : ['window', 'walk'],
+    );
+    assert.deepEqual(jobs.at(-1).input, { kind: 'walk', amount: 4.5, area, duration: 2 });
+  }
+  const combo = await read('초코파이 한 개 먹고 실내외 3분 걷고 물 250mL 마시고 한시간 뒤 소변');
+  const tr = J.build(
+    H.initial(),
+    player,
+    combo.jobs.map((job) => ({ job })),
+  );
+  assert.deepEqual(
+    tr.stops.map((s) => s.step.job.input.kind),
+    ['meal', 'window', 'walk', 'water', 'rest', 'void'],
+  );
+  const sample = tr.day.run.samples[0];
+  assert.ok(sample.ml > 0 && sample.mg > 0 && sample.mgDl > 0);
+  assert.ok(tr.metres > 225 && tr.day.opening === 100);
+  await assert.rejects(read('창문 30% 열고 발코니에서 1분 걷기'), /balconyNarrow/);
+  assert.throws(() => M.stroll(M.spawn, 'both', 75, 64), /balconyNarrow/);
+  assert.throws(() => M.stroll(M.spawn, 'street', 75, 100), /distance/);
+  assert.throws(() => H.stroll(H.initial(), { kind: 'walk', area: 'home', duration: 1.7 }), /duration/);
+  for (const [i, area] of ['home', 'deck', 'both'].entries()) {
+    for (const opening of [65, 100]) {
+      const p = P.initial();
+      p.p = (opening === 65 ? M.spawn : [B.stand, M.stations.bed[0], M.stations.window[0]][i]).slice();
+      const origin = p.p;
+      const start = H.walk(H.vent(H.initial(), opening, 3, 60, 207), opening === 65 ? 0 : 74.98);
+      const input = { kind: 'walk', amount: 4.5, area, duration: 2 };
+      const t = J.build(start, p, [{ job: { id: 'walk', input } }]);
+      assert.equal(t.stops[0].ticks.length, 3);
+      const r = M.stroll(origin, area, 150, opening);
+      assert.deepEqual(t.stops.at(-1).p, r.position);
+      let d = start;
+      for (const path of r.paths) {
+        assert.ok(P.go(p, 'walk', path, null, opening));
+        let arrived = null;
+        for (let j = 0; j < 2000 && !arrived; j++) {
+          const dt = opening === 65 ? 0.3 : [0.1, 0.047, 1 / 60][j % 3];
+          const frame = P.step(p, dt, {}, false, false, opening);
+          assert.ok(M.free(p.p, M.radius, opening));
+          d = H.walk(d, frame.m, frame.outdoor);
+          arrived = frame.arrived;
+        }
+        assert.equal(arrived, 'walk');
+      }
+      assert.equal(p.target, null);
+      close(M.dist(p.p, r.position), 0);
+      close(d.metres - start.metres, 150);
+      close(d.pending, start.pending);
+      assert.equal(d.at, 2);
+      assert.equal(d.events.length, 1);
+      assert.equal(d.events[0].duration, 2);
+      pairs(d.pendingOutdoor, t.day.pendingOutdoor);
+      for (const row of d.log) pairs(row.outdoorWalk, t.day.log[row.at].outdoorWalk);
+      close(Dust.read(d).inspired, Dust.read(t.day).inspired, 1e-10);
+      close(Gas.read(d).ppm, Gas.read(t.day).ppm, 1e-9);
+      const saved = A.dump({ ...room, day: d, player: p });
+      assert.equal(A.dump(A.load(saved)), saved);
+      for (const minute of [0, 0.5, 1, 1.5, 2]) {
+        const f = J.sceneAt(t, J.seek(t, minute));
+        assert.equal(f.at, Math.floor(minute));
+        const point = S.HomeBranch.checkpoint(f);
+        assert.equal(point.day.at, f.at);
+        if (minute === 1) close(point.day.metres, H.strideMinute);
+      }
+    }
+  }
+  // A branch into an indoor walk must retain the completed minute and
+  // the actual outdoor stretches since it, even after a save/restore.
+  const s = H.walk(H.vent(H.initial(), 65, 3, 60, 207), 32);
+  const t = J.build(s, player, [
+    { job: { id: 'walk', input: { area: 'both', kind: 'walk', duration: 3, amount: 4.5 } } },
+  ]);
+  const f = J.sceneAt(t, J.seek(t, 1.67));
+  const point = S.HomeBranch.checkpoint(f);
+  assert.ok(point.day.pendingOutdoor.length >= 2);
+  assert.equal(M.outside(point.player.p), false);
+  const restored = A.load(A.dump({ ...room, day: point.day, player: { ...player, ...point.player } }));
+  const b = (await S.HomeBranch.project(t, restored, '집 안에서 2분 걷기', { weather: room, analyze }))
+    .pair[1].track;
+  close(b.metres, 150);
+  assert.equal(b.day.at, 3);
+  pairs(b.day.log[0].outdoorWalk, t.day.log[0].outdoorWalk);
+  pairs(b.day.log[1].outdoorWalk, point.day.pendingOutdoor);
+  assert.equal(b.day.log[2].outdoorWalk, undefined);
+  const clocked = await S.HomeBranch.project(t, restored, '08:03 집 안에서 2분 걷기', {
+    weather: room,
+    analyze,
+  });
+  const later = clocked.pair[1].track;
+  assert.equal(later.stops[1].step.at, 3);
+  close(later.metres, 150);
+  assert.equal(later.day.at, 5);
+  const air = S.HomeAirReplay.create(t);
+  air.advance();
+  close(air.actual.at(-1).breath.box, Dust.read(t.day).inspired, 1e-8);
+}
+
 walkGrid(distances());
 walkingBalance();
 motion();
@@ -635,6 +746,7 @@ exposure();
 for (const opening of [65, 75, 100]) roundTrip(opening);
 requests()
   .then(routeAir)
+  .then(stroll)
   .then(prehistory)
   .catch((e) => {
     console.error(e);

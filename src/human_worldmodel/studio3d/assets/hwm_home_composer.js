@@ -79,6 +79,7 @@
   }
   const actions = [
     ['water', '물', 'Water', '물 300mL 마시기', 'Drink 300 mL of water'],
+    ['walk', '산책', 'Walk', '집 안에서 5분 걷기', 'Walk indoors for 5 minutes'],
     ['ergometer', '자전거', 'Bike', '실내 자전거 100W 10분 타기', 'Bike at 100W for 10 minutes'],
     ['clock', '휴식', 'Rest', '소파에서 20분 쉬기', 'Rest for 20 minutes on the sofa'],
     ['void', '화장실', 'Toilet', '소변 보기', 'Urinate'],

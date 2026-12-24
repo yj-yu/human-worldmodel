@@ -10,12 +10,12 @@
   // A walking minute can be completed partway through a spatial leg.
   // Invert the actual acceleration ramps rather than interpolating metres.
   function crossing(guide, pending) {
-    if (pending + guide.span < H.strideMinute) return Infinity;
+    if (!H.completedStride(pending + guide.span)) return Infinity;
     let lo = 0,
       hi = 1;
     for (let i = 0; i < 40; i++) {
       const mid = (lo + hi) / 2;
-      if (F.sample(guide, mid).guide.d + pending < H.strideMinute) lo = mid;
+      if (!H.completedStride(F.sample(guide, mid).guide.d + pending)) lo = mid;
       else hi = mid;
     }
     return hi;
@@ -31,6 +31,7 @@
     );
   }
   function title(step, t) {
+    if (step.job.id === 'walk') return S.HomeView.walkName(step.job.input.area, t);
     if (step.reason === 'visit') return S.HomeView.place(step.job.id, t);
     const names = {
       meal: ['식사', 'Meal'],
@@ -63,8 +64,14 @@
     }
     const paths = [];
     if (job.id === 'balcony' && day.opening < S.HomeMap.balcony.min) throw new RangeError('balconyNarrow');
-    const path = S.HomeLiving.route(p, job, paths);
-    const arrival = path.legs.reduce((d, m, i) => H.walk(d, m, path.outdoor?.[i]), day);
+    const strolling = job.id === 'walk';
+    const path = strolling
+      ? S.HomeMap.stroll(p, job.input.area, job.input.duration * H.strideMinute, day.opening)
+      : S.HomeLiving.route(p, job, paths);
+    if (strolling) paths.push(...path.paths);
+    const arrival = strolling
+      ? H.evaluate(H.stage(day, path, job))
+      : path.legs.reduce((d, m, i) => H.walk(d, m, path.outdoor?.[i]), day);
     if (job.stopAt) {
       const { input, remaining } = S.HomeResponse.resolveStop(
         arrival,
@@ -74,16 +81,17 @@
       job = { ...job, input };
       queue.splice(0, queue.length, ...remaining.map((job) => ({ job })));
     }
-    const instant = job.visit || job.id === 'window';
-    const result = job.visit
-      ? arrival
-      : instant
-        ? H.vent(arrival, job.input.opening)
-        : H.evaluate(H.stage(arrival, { legs: [], position: path.position }, job));
+    const instant = strolling || job.visit || job.id === 'window';
+    const result =
+      strolling || job.visit
+        ? arrival
+        : instant
+          ? H.vent(arrival, job.input.opening)
+          : H.evaluate(H.stage(arrival, { legs: [], position: path.position }, job));
     const step = {
       job,
       reason: proposed.reason || reason(job),
-      at: arrival.at,
+      at: strolling ? day.at : arrival.at,
       end: result.at,
       metres: result.metres - day.metres,
     };
@@ -114,7 +122,9 @@
       let cfg, clock;
       const stop = { step, index: stops.length, begin: seconds, points: [p], metres: day.metres - base };
       stops.push(stop);
-      let target = job.pickup || job.id,
+      const strolling = job.id === 'walk';
+      if (strolling) stop.ticks = [seconds];
+      let target = strolling ? null : job.pickup || job.id,
         carrying = false;
       function add(kind, duration, data = {}) {
         const at = day.at;
@@ -171,24 +181,34 @@
           const cross = crossing(guide, day.pending);
           const outdoor = path.outdoor?.[i];
           const next = H.walk(day, path.legs[i], outdoor);
-          add('walk', F.duration(guide), { guide, cross, day: next, ...(outdoor ? { outdoor } : {}) });
+          const stride = add('walk', F.duration(guide), {
+            guide,
+            cross,
+            day: next,
+            ...(outdoor ? { outdoor } : {}),
+          });
+          if (strolling && Number.isFinite(cross)) {
+            // Seek just to the right of the boundary, even when the
+            // foot lands exactly at the end of this leg.
+            stop.ticks.push(Math.min(stride.finish, stride.start + cross * stride.duration + 1e-9));
+          }
           phase = F.sample(guide, 1).phase;
           heading = F.course(guide, guide.span);
           p = line.at(-1);
           day = next;
           stop.points.push(...line);
         }
-        turn(S.HomePlayer.aim({ p }, target)[0]);
+        if (!strolling) turn(S.HomePlayer.aim({ p }, target)[0]);
         if (i === 0 && job.pickup) {
           target = job.id;
           carrying = true;
         }
       }
       carrying = false;
-      if (day.at !== step.at) throw new RangeError('taskMiss');
+      if (day.at !== (strolling ? step.end : step.at)) throw new RangeError('taskMiss');
       let action;
       if (instant) {
-        const hold = job.visit ? 1.5 : S.HomeReach.duration(day.opening, result.opening);
+        const hold = strolling ? 0.22 : job.visit ? 1.5 : S.HomeReach.duration(day.opening, result.opening);
         action = add('look', hold, { day: result, opening: day.opening });
       } else {
         cfg = S.HomeClip.config(result, result.log.at(-1));
@@ -280,7 +300,7 @@
       pot: carrying ? null : S.HomeHob.state(day, at),
     };
     if (action) S.HomeClip.objects(scene, phase);
-    if (kind === 'look' && !stop.step.job.visit) {
+    if (kind === 'look' && !stop.step.job.visit && stop.step.job.id !== 'walk') {
       scene.reach = S.HomeReach.frame(clip.opening, day.opening, elapsed);
       scene.opening = scene.reach.opening;
     }
@@ -298,6 +318,11 @@
         action: a,
         step: { at, end },
       } = s;
+      if (s.ticks && minute >= at && minute < end) {
+        const v = minute - at,
+          i = Math.floor(v);
+        return s.ticks[i] + (s.ticks[i + 1] - s.ticks[i]) * (v - i);
+      }
       if (minute === at) return s.arrive;
       if (minute < at) return s.begin;
       if (minute >= end) continue;

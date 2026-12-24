@@ -22,8 +22,16 @@
     cook: 'energy',
   };
   const keys = ['hr', 'glucose', 'gut', 'bladder'];
-  const place = (id, t) => (id === 'inside' ? t('거실로', 'Back inside') : t(...M.station(id)[2]));
+  const walkName = (area, t) =>
+    area === 'deck'
+      ? t('발코니 산책', 'Balcony walk')
+      : area === 'both'
+        ? t('실내외 왕복', 'Indoor & outdoor')
+        : t('집 안 산책', 'Indoor walk');
+  const place = (id, t) =>
+    id === 'walk' ? t('산책', 'Walk') : id === 'inside' ? t('거실로', 'Back inside') : t(...M.station(id)[2]);
   const iconAt = {
+    walk: 'walk',
     window: 'wind',
     balcony: 'wind',
     sofa: 'clock',
@@ -160,11 +168,12 @@
  <div id="hm-motion" class="hm-glass" hidden>
  ${S.HomeChew.markup(t, btn)}
  ${S.HomeKeys.markup(t, btn)}
- <div class="hm-caption"><small id="hm-live-note" hidden></small><small id="hm-during"></small><span id="hm-going"></span>
+ <div class="hm-caption"><small id="hm-live-note" hidden></small><small id="hm-during"></small><span id="hm-going"></span><span id="hm-stroll-bar" hidden aria-hidden="true"><span id="hm-stroll-fill"></span></span>
  ${S.HomeKeys.entry(t, btn)}
  ${btn('sw-open', t('삼킴 · 식도에서 위까지', 'Swallow · Esophagus to stomach'), t('삼킴', 'Swallow'), '', 'hidden aria-controls="hm-sw"')}
  ${btn('bp-toggle', t('수면 맥박 비교', 'Compare sleep pulse'), icon('pulse', 14) + '<span>' + t('맥박 비교', 'Pulse') + '</span>', '', 'id="hm-bp-toggle" hidden aria-controls="hm-bp" aria-expanded="false"')}
  ${btn('chair-open', t('앉기와 일어서기 확대', 'Inspect sitting and rising'), icon('pulse', 15) + t('동작 보기', 'Motion'), '', 'hidden aria-controls="hm-chair"')}</div>
+ ${btn('stroll-speed', t('산책 재생 속도', 'Walk playback speed'), '1×', '', 'id="hm-stroll-speed" hidden')}
  ${btn('freeze', t('일시 정지', 'Pause'), icon('pause', 18), '', 'id="hm-freeze" hidden')}
  ${btn('stop', t('중지', 'Stop'), icon('close', 16) + '<span id="hm-stop">' + t('중지', 'Stop') + '</span>', '', 'id="hm-cancel"')}
  ${S.HomeBedView.markup(t, btn)}
@@ -282,6 +291,16 @@
        ${cards.join('')}</section>${newMeal ? '<h4>' + t('새로 차리기', 'New meal') + '</h4>' : ''}`;
   }
   function actionName(e, l) {
+    if (e?.kind === 'walk' && e.area)
+      return (
+        walkName(e.area, l.t) +
+        ' · ' +
+        e.duration +
+        l.t('분', ' min') +
+        ' · ' +
+        e.duration * H.strideMinute +
+        ' m'
+      );
     if (e?.kind === 'cook') return S.HomeHobView.name(e, l.t);
     if (e?.kind === 'window')
       return e.opening
@@ -473,15 +492,85 @@
       </div></div>
       <div class="hm-map-info">
         <div id="hm-distance">${t('목적지 선택 · 거리', 'Preview distance')}</div>
+        ${btn('stroll', t('경로와 시간을 정해 산책하기', 'Choose a route and duration'), t('산책', 'Walk'), 'hm-balcony hm-route-link')}
         ${M.outside(player.p) ? btn('exposure', t('실내와 발코니의 미세먼지 비교', 'Compare indoor and balcony exposure'), t('들숨 비교', 'Compare air'), 'hm-balcony') : btn('go-balcony', full ? t('발코니로 걷기', 'Walk to the balcony') : t('거실 창을 열고 발코니로 나가기', 'Open the living room window and step onto the balcony'), full ? place('balcony', t) : t('열고 발코니로', 'Open · Balcony'), 'hm-balcony')}
       </div>
       <div class="hm-locations">${list.join('')}</div>
     </div>`;
   }
+  function stroll(t) {
+    const [x, y, right, bottom] = M.inset(true);
+    return `<section id="hm-stroll">
+      <div class="hm-courses" role="radiogroup" aria-label="${t('산책 경로', 'Walking route')}">
+        ${['home', 'deck', 'both'].map((area) => `<label><input type="radio" name="hm-course" value="${area}" ${area === 'home' ? 'checked' : ''}><span>${area === 'deck' ? t('발코니', 'Balcony') : area === 'both' ? t('실내외 왕복', 'In & out') : t('집 안', 'Indoors')}</span></label>`).join('')}
+      </div>
+      <div class="hm-tile">
+        <canvas id="hm-locator" data-deck="true" width="784" height="600" aria-hidden="true"></canvas>
+        <svg viewBox="${x} ${y} ${right - x} ${bottom - y}" aria-hidden="true" id="hm-course-line"></svg>
+        <small id="hm-course-key">${t('● 출발　◆ 도착', '● Start　◆ End')}</small>
+      </div>
+      <div class="hm-legs" aria-live="polite">
+        <span>${t('실내', 'Inside')} <b id="hm-course-home"></b></span>
+        <span>${t('실외', 'Outside')} <b id="hm-course-deck"></b></span>
+      </div>
+      <svg id="hm-course-steps" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="hm-course-time">
+        <label for="hm-course-min">${t('산책 시간', 'Walk for')}</label>
+        <input type="range" min="1" max="30" value="2" step="1" id="hm-course-min">
+        <output id="hm-course-value" for="hm-course-min"></output>
+      </div>
+      <div id="hm-course-note"></div>
+      ${manual(t)}
+    </section>`;
+  }
+  function courseLine(start, walk, approach) {
+    const format = (p) => p.map((v) => v.toFixed(3)).join(' ');
+    // A longer walk retraces portions of the same floor. Draw each
+    // stretch once for an even line and keep the *order* on the strip.
+    const edges = new Map();
+    let p = start;
+    for (const line of walk.paths) {
+      for (const q of line) {
+        const ends = [format(p), format(q)].sort().join('L');
+        edges.set(ends, 'M' + ends);
+        p = q;
+      }
+    }
+    const [x, y] = walk.position;
+    const t = M.balcony.threshold;
+    return `<defs><linearGradient id="hm-course-dye" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${t - 0.01}" y2="${t + 0.01}">
+      <stop stop-color="#ffd080"/><stop offset="1" stop-color="#83ffdc"/>
+      </linearGradient></defs>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        ${approach.length ? `<path d="M${approach.map(format).join('L')}" stroke="#fff" stroke-width=".11" stroke-dasharray=".05 .18"/>` : ''}
+        <path d="${[...edges.values()].join('')}" stroke="#112735" stroke-width=".19"/>
+        <path d="${[...edges.values()].join('')}" stroke="url(#hm-course-dye)" stroke-width=".095"/>
+      </g>
+      <circle cx="${start[0]}" cy="${start[1]}" r=".21" stroke="#92ffe2" stroke-width=".1" fill="#064846"/>
+      <path d="M${x} ${y - 0.29}l.29 .29-.29 .29-.29-.29z" stroke="#112735" stroke-width=".065" fill="#fff"/>
+    `;
+  }
+  function courseSteps(walk, length) {
+    let offset = 0,
+      outside = 0,
+      line = '';
+    for (const [i, leg] of walk.legs.entries()) {
+      const steps = walk.outdoor?.[i] || [];
+      for (let j = 0; j < steps.length; j += 2) {
+        const distance = steps[j + 1] - steps[j];
+        line += `M${((1000 * (offset + steps[j])) / length).toFixed(4)} 5h${((1000 * distance) / length).toFixed(4)}`;
+        outside += distance;
+      }
+      offset += leg;
+    }
+    return { outside, strip: line ? `<path d="${line}" stroke="#ffcd89" stroke-width="10"/>` : '' };
+  }
   function steps(list, d, l) {
     const { t } = l;
     return `<ol class="hm-log">${list
       .map(({ id, input, at, end, visit, replay, pickup, outdoorWalk }) => {
+        if (input?.kind === 'walk' && input.area)
+          return `<li><time>${l.at(d.start, at)}</time><div><b>${walkName(input.area, t)} · ${input.duration}${t('분', ' min')}</b><small>${input.duration * H.strideMinute} m · ${H.speed * 3.6} km/h</small></div></li>`;
         if (visit)
           return `<li><time>${l.at(d.start, at)}</time><div><b>${place(id, t)}</b><small>${t('도착해서 직접 선택', 'Choose on arrival')}</small></div></li>`;
         if (input?.kind === 'window')
@@ -929,6 +1018,10 @@
     plate,
     nutrition,
     place,
+    walkName,
+    stroll,
+    courseLine,
+    courseSteps,
     placeName,
     form,
     manual,

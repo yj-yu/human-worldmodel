@@ -654,6 +654,26 @@
       touch.clear();
       pad.firstElementChild.style.transform = '';
     }
+    // Fast turns are easier to follow from a still overhead camera.
+    // Keep the saved lens intact. A deliberate camera switch takes
+    // priority for the rest of this fast stretch.
+    let fastView = null,
+      chosenView = false;
+    function paceView() {
+      const fast = !flat && player.target === 'walk' && callbacks.strollSpeed() >= 12;
+      if (!fast) chosenView = false;
+      const overhead = fast && !chosenView && !walkHold;
+      if (overhead && !plan) {
+        fastView = { zoom };
+        plan = true;
+        zoom = 1;
+      } else if (!overhead && fastView) {
+        zoom = fastView.zoom;
+        fastView = null;
+        plan = !!player.plan;
+        renderer?.rig.reset();
+      }
+    }
     function cancel() {
       if (balance.active || eye.active || forehead.active || dew.active || watch.active || night.active)
         hideSection();
@@ -664,6 +684,7 @@
       walkOrbit = null;
       neutral();
       P.stop(player);
+      paceView();
       if (preview?.original) {
         const original = preview.original;
         plan = !!flat || original.plan;
@@ -960,6 +981,7 @@
     }
     function draw(moving = false, dt = Infinity) {
       if (signal.aborted || document.hidden) return;
+      paceView();
       const start = performance.now();
       clearTimeout(poseTimer);
       const w = canvas.clientWidth,
@@ -1266,7 +1288,7 @@
           }
         }
       }
-      if (player.target) scene.highlight = [...M.station(player.target)[1], 0.63];
+      if (player.target && player.target !== 'walk') scene.highlight = [...M.station(player.target)[1], 0.63];
       scope.dataset.mapped = String(floor.ready);
       const picker = $('locator');
       if (picker) floor.stamp(picker, scene);
@@ -1490,18 +1512,38 @@
           spin: pressed('ArrowRight') - pressed('ArrowLeft'),
           tilt: pressed('KeyF') - pressed('KeyR'),
         };
-        const before = player.p;
-        const { m, arrived, outdoor } = P.step(player, dt, controls, plan, reduced, callbacks.passage());
-        if (m && !callbacks.move(m, outdoor)) {
-          player.p = before;
-          cancel();
-          return;
+        const stroll = player.target === 'walk';
+        const speed = stroll ? callbacks.strollSpeed() : 1;
+        // Keep each collision, doorway crossing and ledger update small.
+        // Never accelerate an action that follows the final walking leg.
+        const seconds = Math.min(0.3, dt) * speed;
+        const count = speed === 1 ? 1 : Math.max(1, Math.ceil(seconds / 0.1));
+        for (let i = 0; i < count; i++) {
+          const before = player.p;
+          const { m, arrived, outdoor } = P.step(
+            player,
+            seconds / count,
+            controls,
+            plan && !fastView,
+            reduced,
+            callbacks.passage(),
+          );
+          if (m && !callbacks.move(m, outdoor)) {
+            player.p = before;
+            cancel();
+            return;
+          }
+          if (m) {
+            motionTime(m / S.HomeDay.speed);
+            if (speed === 1) callbacks.sound.step(player, m);
+          }
+          if (arrived) callbacks.arrive(arrived);
+          else if (stroll && !player.target) {
+            callbacks.interruptedWalk();
+            return;
+          }
+          if (player.target !== 'walk' || walkHold) break;
         }
-        if (m) {
-          motionTime(m / S.HomeDay.speed);
-          callbacks.sound.step(player, m);
-        }
-        if (arrived) callbacks.arrive(arrived);
       }
       draw(sampling || active || !!drag || samplingInput, dt);
       finishSampling();
@@ -1561,6 +1603,10 @@
       else interactive();
     }
     function toggle(camera = false) {
+      if (player.target === 'walk' && !flat) {
+        fastView = null;
+        chosenView = true;
+      }
       keyStudy.reset();
       if (anchored()) {
         hideSection();

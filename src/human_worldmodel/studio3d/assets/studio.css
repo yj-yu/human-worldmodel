@@ -65300,3 +65300,166 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     margin: 0;
   }
 }
+
+/* Each bar follows elapsed walking distance, including repeat crossings. */
+#hm-root[data-stage='walking'][data-stroll] #hm-motion {
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  width: min(382px, calc(100% - 2 * var(--hm-pad)));
+  gap: 6px;
+}
+#hm-root[data-stroll] #hm-motion .hm-caption {
+  display: grid;
+  gap: 3px;
+}
+#hm-root[data-stroll] #hm-motion #hm-going {
+  font-variant-numeric: tabular-nums;
+}
+#hm-stroll-bar {
+  height: 3px;
+  background: #ffffff26;
+  max-width: 170px;
+  border-radius: 9px;
+  overflow: hidden;
+  margin-right: 4px;
+}
+#hm-stroll-fill {
+  display: block;
+  background: var(--hm-accent);
+  height: 100%;
+}
+#hm-root[data-stroll] #hm-motion #hm-stroll-speed {
+  color: var(--hm-accent);
+  background: #83ffdc12;
+  border: 1px solid #83ffdc55;
+  min-width: 49px;
+  font-size: 14px;
+}
+#hm-sheet .hm-map-info .hm-route-link {
+  color: var(--hm-accent);
+  background: #93ffdb13;
+  border-color: #93ffdb4d;
+}
+#hm-stroll {
+  display: grid;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+#hm-stroll .hm-courses {
+  display: flex;
+  background: #06161e73;
+  border-radius: 13px;
+  padding: 3px;
+  gap: 2px;
+}
+#hm-sheet .hm-courses label {
+  flex: 1;
+  position: relative;
+  display: block;
+  margin: 0;
+  cursor: pointer;
+}
+#hm-sheet .hm-courses input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  left: 50%;
+  top: 0;
+  padding: 0;
+}
+#hm-stroll .hm-courses span {
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  min-height: 36px;
+  text-align: center;
+  border-radius: 11px;
+  color: #bbd0d4;
+  border: 1px solid transparent;
+}
+#hm-stroll .hm-courses span:hover {
+  border-color: #93ffdb7d;
+}
+#hm-stroll .hm-courses :checked + span {
+  background: #a2ffe1;
+  color: #0a332e;
+  font-weight: 700;
+}
+#hm-stroll .hm-courses :focus-visible + span {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+#hm-stroll .hm-tile {
+  justify-self: center;
+  width: min(100%, max(213px, 41vh));
+}
+#hm-course-key {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  background: #091521bf;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1;
+  padding: 5px 8px;
+  border-radius: 8px;
+}
+#hm-stroll .hm-legs,
+#hm-stroll .hm-course-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  font-size: 13px;
+}
+#hm-stroll .hm-legs b {
+  font-weight: 600;
+  font-size: 16px;
+  margin-left: 3px;
+}
+#hm-stroll .hm-legs span:first-child {
+  color: var(--hm-accent);
+}
+#hm-stroll .hm-legs span:last-child {
+  color: #ffcd89;
+}
+#hm-root #hm-course-steps {
+  width: 100%;
+  height: 6px;
+  border-radius: 4px;
+  background: #83ffdc;
+  overflow: hidden;
+  margin-top: -4px;
+}
+#hm-sheet #hm-stroll .hm-course-time label {
+  margin: 0;
+  font-size: 13px;
+}
+#hm-stroll #hm-course-min {
+  min-width: 40px;
+  width: 0;
+  flex: 1;
+  margin: 0;
+  height: 34px;
+  accent-color: var(--hm-accent);
+}
+#hm-stroll output {
+  font-size: 13px;
+  color: white;
+  text-align: right;
+}
+#hm-course-note {
+  font-size: 12px;
+  color: #c2d4d7;
+  line-height: 1.5;
+}
+#hm-sheet #hm-stroll .hm-manual {
+  margin: 0;
+}
+@media (max-width: 380px) {
+  #hm-root[data-stroll] #hm-motion #hm-cancel span {
+    display: none;
+  }
+  #hm-root[data-stroll] #hm-motion #hm-cancel {
+    min-width: 40px;
+  }
+}

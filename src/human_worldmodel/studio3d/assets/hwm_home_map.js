@@ -472,6 +472,85 @@
     for (const q of steps) if (dist(q, path.at(-1) ?? from) > 1e-8) path.push(q);
     return path.length ? path : [to];
   }
+  // Build an ordered walk of the requested length, starting at the
+  // current footprint. Prefer long, clear stretches and a new turning
+  // point. A waypoint is only a turn, never a visit to an appliance.
+  function stroll(from, area, metres, opening = 100) {
+    if (
+      !['home', 'deck', 'both'].includes(area) ||
+      !(metres > 0 && metres <= S.Dynamics.maxDuration('walk') * S.HomeDay.strideMinute)
+    )
+      throw new RangeError('distance');
+    if (area !== 'home' && opening < balcony.min) throw new RangeError('balconyNarrow');
+    const inside = [
+      stations.window[0],
+      stations.sink[0],
+      stations.fridge[0],
+      stations.bed[0],
+      stations.coffee[0],
+      [0.72, 1.67],
+      [-3.73, -2.28],
+      [-0.79, -0.46],
+    ];
+    const deck = [
+      [extent[0] + 0.56, balcony.lane],
+      [extent[2] - 0.61, balcony.lane],
+    ];
+    const paths = [],
+      legs = [],
+      outdoor = [];
+    const used = new Map(),
+      cache = new Map();
+    let p = from,
+      left = metres,
+      index = 0;
+    while (left > 1e-9) {
+      const out = area === 'deck' || (area === 'both' && !outside(p));
+      const pool = out ? deck : inside;
+      const score = (q) =>
+        dist(p, q) + 1.52 * Math.min(pool.length + 2, index - (used.get(q) ?? -pool.length - 2));
+      const order = pool
+        .filter((q) => dist(p, q) > 1 && free(q, 0.32, opening))
+        .sort((a, b) => score(b) - score(a));
+      let path = null,
+        target;
+      for (const q of order) {
+        const key = [...p, ...q].join();
+        if (!cache.has(key)) cache.set(key, route(p, q, opening));
+        path = cache.get(key);
+        if (path) {
+          target = q;
+          break;
+        }
+      }
+      if (!path) throw new RangeError('distance');
+      used.set(target, index++);
+      // Clip by arclength, including a partial last chord. A route can
+      // finish anywhere on traversable flooring, even in the doorway.
+      const line = [];
+      for (const q of path) {
+        const start = line.at(-1) ?? p,
+          span = dist(start, q);
+        if (span <= 1e-8) continue;
+        if (span >= left) {
+          const f = left / span;
+          line.push(start.map((v, i) => v + (q[i] - v) * f));
+          left = 0;
+          break;
+        }
+        line.push(q);
+        left -= span;
+        if (left < 1e-9) break;
+      }
+      const step = walkLine(p, line);
+      if (!step.metres) throw new RangeError('distance');
+      if (step.outdoor) outdoor[legs.length] = step.outdoor;
+      legs.push(step.metres);
+      paths.push(line);
+      p = line.at(-1);
+    }
+    return { paths, legs, position: p, ...(outdoor.length ? { outdoor } : {}) };
+  }
   function inset(show) {
     const left = extent[0],
       right = extent[2],
@@ -504,6 +583,7 @@
     outside,
     outdoorSegment,
     walkLine,
+    stroll,
     showDeck,
     glazing,
     dividers,

@@ -24,7 +24,8 @@
       else if (i === skip || job.id === 'wait') {
         for (let left = duration(job); left > 0; left -= limit)
           cursor = H.wait(cursor, Math.min(limit, left));
-      } else
+      } else if (job.id === 'walk') cursor = H.stroll(cursor, job.input);
+      else
         cursor = H.use(
           cursor,
           M.station(job.id)[0],

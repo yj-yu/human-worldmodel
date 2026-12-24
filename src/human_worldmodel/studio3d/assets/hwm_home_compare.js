@@ -57,6 +57,7 @@
       if (d.at >= end) break;
       if (input.kind === 'window') d = H.vent(d, input.opening);
       else if (i === skip || input.kind === 'rest') d = H.wait(d, Math.min(end - d.at, minutes));
+      else if (id === 'walk') d = H.stroll(d, { ...input, duration: Math.min(end - d.at, minutes) });
       else
         d = H.use(
           d,

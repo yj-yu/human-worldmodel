@@ -371,6 +371,46 @@
     if (minutes !== undefined && (minutes < 1 || minutes > choices[0].left)) error('homeLeftTime');
     return { id: 'table', input: H.resume(day, choices[0].at, minutes) };
   }
+  // Treat walking as a timed path, independent of destination-only
+  // phrases such as "walk to the kitchen". Only complete clauses match.
+  function strollClause(raw) {
+    const line = raw
+      .toLowerCase()
+      .replace(/[.!? ]+$/u, '')
+      .trim();
+    const time =
+      /(?:\bfor\s+)?(\d+|한|두|세|다섯|십|one|two|three|five)\s*(분|시간|min(?:ute)?s?\b|hours?\b)(?:간|\s*동안)?/iu.exec(
+        line,
+      );
+    if (!time) return null;
+    const body = (line.slice(0, time.index) + line.slice(time.index + time[0].length)).replace(/\s+/gu, '');
+    const where = body.match(/^(.*?)(?:걷기|걷고|걷자|걸어(?:줘|요)?|산책(?:하기|하고|하자|해줘)?)$/u);
+    let area;
+    if (where) {
+      const place = where[1];
+      if (/^(?:(?:집안?|안|방안?|실내|거실)(?:에서|을|를)?)?$/u.test(place)) area = 'home';
+      else if (/^(?:발코니|베란다)(?:에서|를|로가서|로나가서)?$/u.test(place)) area = 'deck';
+      else if (
+        /^(?:(?:실내외|왕복|안팎|집안팎)|(?:(?:거실|실내|집안)(?:과|와|에서)(?:발코니|베란다)|(?:발코니|베란다)(?:와|랑|에서)(?:거실|실내|집안))(?:를|을)?)?(?:오가며|오가면서|왕복하며|왕복|번갈아)?$/u.test(
+          place,
+        )
+      )
+        area = 'both';
+    } else if (/^(?:walk|stroll|takeawalk)(?:inside|indoors|athome|inthehouse|intheapartment)?$/u.test(body))
+      area = 'home';
+    else if (/^(?:walk|stroll|takeawalk)(?:on|along)(?:the)?balcony$/u.test(body)) area = 'deck';
+    else if (
+      /^(?:walk|stroll)(?:backandforth)?(?:inandout|between(?:the)?livingroomand(?:the)?balcony|between(?:the)?balconyand(?:the)?livingroom)$/u.test(
+        body,
+      )
+    )
+      area = 'both';
+    if (!area) return null;
+    const n =
+      { 한: 1, 두: 2, 세: 3, 다섯: 5, 십: 10, one: 1, two: 2, three: 3, five: 5 }[time[1]] ?? Number(time[1]);
+    const duration = n * (/시간|hours?/iu.test(time[2]) ? 60 : 1);
+    return { id: 'walk', input: { kind: 'walk', duration, area, amount: H.speed * 3.6 } };
+  }
   function clauses(source, windowMentioned, wipes) {
     // Join “an hour and a half” before splitting independent actions at “and”.
     const text = S.ScenarioPrompt.joinDurations(source)
@@ -387,6 +427,11 @@
         '',
       );
     const slices = text
+      .replace(
+        /\b(back|in|balcony|living room)\s+and\s+(?=forth\b|out\b|(?:the\s+)?(?:living room|balcony)\b)/giu,
+        '$1and',
+      )
+      .replace(/걷다가|걷고\s*나서|걸은\s*(?:후|뒤)(?:에)?/gu, '걷고 ')
       // Rising is the end of the same seated interval. Keep any next
       // action separate. An untimed sit-and-rise takes the minimum minute.
       .replace(
@@ -413,7 +458,7 @@
       .replace(/(?:소변(?:을)?\s*본|쉬(?:를)?\s*한|배뇨한)\s*(?:후|뒤)(?:에)?\s*/gu, '소변 보고 ')
       .replace(/(?:타고|탄\s*(?:후|뒤)에?)\s*(?=(?:(?:다시|거실)\s*)?(?:창문|창|닫아|닫고|닫기|환기))/gu, '타고 ')
       .split(
-        /(?<=끓이고|닦고|열고|열어두고|열어놓고|닫고|환기하고|먹고|마시고|씻고|설거지(?:를)?\s*(?:\d+\s*분(?:간|\s*동안)?)?\s*하고|보고|배뇨하고|쉬(?:를\s*)?하고|한 다음|앉고|쉬고|자고(?!\s*싶어)|타고|휴식하고|작업하고|일하고|타이핑하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
+        /(?<=끓이고|닦고|열고|열어두고|열어놓고|닫고|환기하고|먹고|마시고|씻고|설거지(?:를)?\s*(?:\d+\s*분(?:간|\s*동안)?)?\s*하고|보고|배뇨하고|걷고|산책하고|쉬(?:를\s*)?하고|한 다음|앉고|쉬고|자고(?!\s*싶어)|타고|휴식하고|작업하고|일하고|타이핑하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
       )
       .map((s) => s.trim())
       .filter(Boolean);
@@ -455,7 +500,7 @@
         parts.push({ jobs });
         continue;
       }
-      const pause = washing(s) || dishes(s) || sleepVisit(s) || rest(s);
+      const pause = strollClause(s) || washing(s) || dishes(s) || sleepVisit(s) || rest(s);
       if (pause) {
         flush();
         parts.push({ pause });
@@ -560,7 +605,7 @@
         if (keepReferences) job.reference = leftover;
         items = [job];
       } else if (windows) items = windows;
-      else if (pause?.id === 'balcony') {
+      else if (pause?.id === 'balcony' || (pause?.id === 'walk' && pause.input.area !== 'home')) {
         const approach = toBalcony(
           cursor,
           jobs.some((j) => j.id === 'window'),
@@ -599,7 +644,8 @@
           jobs.push(item);
           continue;
         }
-        if (item.id === 'window') cursor = H.vent(cursor, item.input.opening);
+        if (item.id === 'walk') cursor = H.stroll(cursor, item.input);
+        else if (item.id === 'window') cursor = H.vent(cursor, item.input.opening);
         else if (item.id === 'wait') cursor = H.wait(cursor, item.input.duration);
         else cursor = H.use(cursor, M.station(item.id)[0], item.id, item.input);
         jobs.push(item);

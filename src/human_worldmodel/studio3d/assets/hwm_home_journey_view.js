@@ -554,9 +554,10 @@
       const { index, step } = stop;
       const inPlace = kind === 'action' || kind === 'look';
       const name = J.title(step, t);
-      const caption = inPlace
-        ? name
-        : (carrying ? t('쟁반 들고 이동', 'Carry tray') : t('이동', 'Walk')) + ' · ' + B.place(target, t);
+      const caption =
+        inPlace || step.job.id === 'walk'
+          ? name
+          : (carrying ? t('쟁반 들고 이동', 'Carry tray') : t('이동', 'Walk')) + ' · ' + B.place(target, t);
       // The model readings use the previous whole minute. Show the
       // fractional serving time as well so a half-eaten portion is legible.
       const within = scene.action?.plate

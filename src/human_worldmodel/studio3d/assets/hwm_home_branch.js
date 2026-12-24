@@ -29,6 +29,12 @@
     return list;
   }
   function pauseBefore(day, p, job, at) {
+    // A timed walk starts from the exact pose where this branch was
+    // made. A trip to the sofa would change its route and clock.
+    if (job.id === 'walk') {
+      check(at >= day.at, 'branchLate');
+      return waitSteps(at - day.at);
+    }
     const travel = (...legs) => Math.floor(legs.reduce((n, m) => n + m, day.pending) / H.strideMinute);
     const direct = S.HomeLiving.route(p, job);
     const gap = at - day.at - travel(...direct.legs);

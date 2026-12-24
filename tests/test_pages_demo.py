@@ -12650,6 +12650,68 @@ def test_window_condensation_links_air_glass_and_body_without_advancing_the_day(
     assert clock() == start and not requests and not errors
 
 
+def test_timed_stroll_preserves_real_crossings_on_pause_preview_and_undo(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 360, "height": 740})
+    page.goto(base + "#world/stroll", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat] #hm-stroll")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+
+    def press(name):
+        page.locator(f'#hm-root [data-hm="{name}"]:visible').first.click()
+
+    def state():
+        return page.locator("#hm-root").evaluate(
+            "e=>[e.dataset.minute,e.dataset.x,e.dataset.z,e.dataset.inspired,e.dataset.ppm]"
+        )
+
+    start = state()
+    assert page.inner_text("#hm-course-deck") == "0.0 m"
+    page.click('#hm-stroll label:has([value="both"])')
+    assert page.inner_text("#hm-course-deck") == "71.4 m"
+    assert page.inner_text("#hm-course-home") == "78.6 m"
+    assert page.locator("#hm-sheet").evaluate("el=>el.scrollWidth<=el.clientWidth")
+    press("task-tour")
+    page.wait_for_selector("#hm-journey")
+    for minute in (1, 2):
+        press("journey-later")
+        page.wait_for_function(
+            "m=>document.getElementById('hm-journey-time').textContent.includes(m)", arg=f"08:0{minute}"
+        )
+    press("journey-back")
+    assert state() == start
+    page.check("#hm-manual")
+    press("run")
+    page.wait_for_selector("#hm-root[data-stroll=both][data-paused=true]")
+    window = state()
+    assert window[0] == "0" and window[1:3] != start[1:3]
+    for speed in (4, 12, 24):
+        press("stroll-speed")
+        assert page.inner_text("#hm-stroll-speed") == f"{speed}×"
+    assert state() == window
+    press("freeze")
+    page.wait_for_selector('#hm-root[data-minute="2"][data-busy=false]', timeout=60000)
+    press("journal")
+    with page.expect_download() as record:
+        press("save")
+    rows = list(csv.DictReader(io.StringIO(record.value.path().read_text())))
+    assert len(rows) == 3
+    metres = sum(float(x["walk_outdoor_m"] or 0) for x in rows) + float(rows[-1]["pending_outdoor_m"])
+    assert round(metres, 1) == 71.4
+    press("back")
+    press("undo")
+    page.wait_for_selector('#hm-root[data-minute="0"]')
+    assert state() == window
+    assert not errors and not requests
+
+
 def test_balcony_tracks_the_actual_slider_and_walks_back_before_closing(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

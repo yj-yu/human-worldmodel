@@ -141,6 +141,7 @@
     const panelTitle = (id) =>
       ({
         compose: t('일정 만들기', 'Plan my day'),
+        stroll: t('산책 경로', 'Plan a walk'),
         places: t('어디로 갈까요?', 'Where to?'),
         time: t('집 설정', 'Home settings'),
         device: t('공기청정기', 'Air purifier'),
@@ -683,6 +684,24 @@
       P.stop(saved);
       undo = [...undo.slice(-23), { player: saved, day, lights, sky, sun, curtains, view }];
     }
+    // Playback speed affects travel animation only. The body clock is
+    // driven by measured strides at a fixed 4.5 km/h in all views.
+    const rates = [1, 4, 12, 24];
+    let rateIndex = 0;
+    function strollProgress(item) {
+      const end = item.input.duration * H.strideMinute;
+      const current = Math.min(end, Math.max(0, day.metres - item.begin));
+      const label = Math.floor(current + 1e-8) + ' / ' + end + ' m';
+      if ($('going').textContent !== label) $('going').textContent = label;
+      $('stroll-fill').style.width = (100 * current) / end + '%';
+    }
+    function playbackRate(index) {
+      rateIndex = index % rates.length;
+      const button = $('stroll-speed');
+      button.textContent = rates[rateIndex] + '×';
+      button.title = t('산책 재생 속도', 'Walk playback speed') + ' · ' + button.textContent;
+      button.setAttribute('aria-label', button.title);
+    }
     function halt(paused) {
       const button = $('freeze');
       scope.dataset.paused = String(paused);
@@ -692,7 +711,11 @@
       button.innerHTML = V.icon(paused ? 'play' : 'pause', 17);
 
       if (scope.dataset.stage === 'walking')
-        $('during').textContent = paused ? t('이동 일시 정지', 'Walk paused') : '';
+        $('during').textContent = paused
+          ? t('이동 일시 정지', 'Walk paused')
+          : route[0]?.paths
+            ? B.walkName(route[0].input.area, t)
+            : '';
     }
     let pulsePanel = null;
     function status(text, stage = 'idle') {
@@ -709,6 +732,10 @@
       delete scope.dataset.urineGlucose;
       scope.dataset.paused = 'false';
       $('motion').hidden = !text;
+      const stroll = stage === 'walking' && !!route[0]?.paths;
+      $('stroll-speed').hidden = $('stroll-bar').hidden = !stroll;
+      if (stroll) scope.dataset.stroll = route[0].input.area;
+      else delete scope.dataset.stroll;
       $('going').textContent = text;
       $('slider').hidden = stage === 'idle' || stage === 'walking' || stage === 'opening';
       $('freeze').hidden = stage === 'idle' || stage === 'opening';
@@ -1019,8 +1046,10 @@
       try {
         const next = H.walk(day, m, outdoor),
           advance = next.at !== day.at;
-        if (advance) save();
+        const item = route[0];
+        if (advance && !item?.paths) save();
         day = next;
+        if (item?.paths) strollProgress(item);
         if (advance || scope.dataset.balcony !== String(M.outside(player.p))) refresh();
         return true;
       } catch (e) {
@@ -1073,6 +1102,44 @@
           refresh();
           return error(err);
         }
+      }
+      if (route[0].id === 'walk') {
+        const item = route[0];
+        try {
+          if (!item.paths) {
+            const plan = M.stroll(
+              player.p,
+              item.input.area,
+              item.input.duration * H.strideMinute,
+              day.opening,
+            );
+            // Check clock and event limits before the first footfall.
+            H.stage(day, plan, item);
+            save();
+            Object.assign(item, { paths: plan.paths, index: 0, begin: day.metres, at: day.at });
+          }
+          if (item.index === item.paths.length) {
+            if (day.at !== item.at + item.input.duration) throw new RangeError('distance');
+            route.shift();
+            status('');
+            refresh();
+            if (route.length) return followRoute();
+            return report(B.actionName(item.input, l) + ' · ' + t('완료', 'Complete'));
+          }
+          if (!scene.go('walk', item.paths[item.index++])) throw new RangeError('distance');
+          if (item.index === 1) {
+            report('');
+            status('0', 'walking');
+            playbackRate(rateIndex);
+            strollProgress(item);
+            if (item.hold) scene.pause(true);
+            refresh();
+          }
+        } catch (e) {
+          stop();
+          error(e);
+        }
+        return;
       }
       if (route[0].id === 'wait') {
         const { input, hold } = route.shift();
@@ -1139,6 +1206,7 @@
       );
     }
     function arrive(id) {
+      if (id === 'walk' && route[0]?.paths) return followRoute();
       if (route.length) {
         const item = route.shift();
         // Reconsider if a real stride crossed a minute boundary that the
@@ -1408,6 +1476,51 @@
       }
       preview();
     }
+    function planStroll() {
+      const area = $('stroll').querySelector('input[name="hm-course"]:checked').value;
+      const duration = $('course-min').valueAsNumber;
+      const length = duration * H.strideMinute;
+      $('course-value').textContent = duration + t('분', ' min') + ' · ' + length + ' m';
+      const run = content.querySelector('[data-hm="run"]');
+      const preview = content.querySelector('[data-hm="task-tour"]');
+      proposed = [];
+      preview.disabled = run.disabled = true;
+      $('error').hidden = true;
+      try {
+        const jobs = area === 'home' ? [] : S.HomeIntent.toBalcony(day).slice(0, -1);
+        const approach = [];
+        let p = player.p,
+          d = day,
+          note = '';
+        if (jobs.length) {
+          const paths = [];
+          const to = S.HomeLiving.route(p, jobs[0], paths);
+          d = H.stage(d, to, jobs[0]);
+          approach.push(p, ...paths[0]);
+          p = to.position;
+          note =
+            t('먼저 창가까지 ', 'First walk ') +
+            to.legs[0].toFixed(1) +
+            t(' m 걸어 창을 엽니다. ', ' m to open the window. ');
+        }
+        const walk = M.stroll(p, area, length, d.opening);
+        const job = { id: 'walk', input: { kind: 'walk', duration, amount: H.speed * 3.6, area } };
+        const { outside, strip } = B.courseSteps(walk, length);
+        $('course-line').innerHTML = B.courseLine(p, walk, approach);
+        $('course-steps').innerHTML = strip;
+        $('course-home').textContent = (length - outside).toFixed(1) + ' m';
+        $('course-deck').textContent = outside.toFixed(1) + ' m';
+        $('course-note').textContent =
+          note +
+          t('속도 4.5 km/h · 75 m마다 1분 경과', 'Pace 4.5 km/h · 1 min per 75 m') +
+          (scene.flat ? '' : t(' · 12배속부터 집 전체 보기', ' · Overhead at 12× and up'));
+        H.stage(d, walk, job);
+        proposed = [...jobs, job];
+        preview.disabled = run.disabled = false;
+      } catch (e) {
+        error(e);
+      }
+    }
     function locations() {
       show('places', B.places(player, l, day.opening));
       const sheet = $('locations'),
@@ -1536,6 +1649,14 @@
             )
           : '';
         show(id, summary + B.journal(day, l, M.outside(player.p)));
+      }
+      if (id === 'stroll') {
+        show(
+          id,
+          B.stroll(t) + B.action('run', t('걷기 시작', 'Start walking'), 'play', 'hm-go') + previewButton(),
+        );
+        scene.redraw();
+        return planStroll();
       }
       if (id === 'places') locations();
       if (id === 'time') {
@@ -2237,6 +2358,7 @@
     scope.addEventListener(
       'input',
       (e) => {
+        if (e.target.closest('#hm-stroll')) return planStroll();
         if (e.target.closest('#hm-exposure')) {
           try {
             exposurePreview();
@@ -2424,6 +2546,7 @@
           if (k === 'flow') return runClock();
           if (k === 'bite-next' || k === 'bite-prev') return scene.bite(k === 'bite-next' ? 1 : -1);
           if (k === 'freeze') return scene.pause();
+          if (k === 'stroll-speed') return playbackRate(rateIndex + 1);
           if (k === 'inspect') return scene.inspect();
           if (k === 'night-start') {
             if (!sheet.hidden) close();
@@ -2710,6 +2833,11 @@
         halt,
         sound,
         move: walk,
+        strollSpeed: () => rates[rateIndex],
+        interruptedWalk: () => {
+          stop();
+          error(new RangeError('distance'));
+        },
         arrive,
         use,
         request,
@@ -2727,7 +2855,8 @@
     status('');
     refresh();
     scene.wake();
-    if (options.balcony) {
+    if (options.stroll) menu('stroll');
+    else if (options.balcony) {
       if (cached?.player) present({ jobs: S.HomeIntent.toBalcony(day) });
       else request('balcony');
     } else if (options.compose) compose();

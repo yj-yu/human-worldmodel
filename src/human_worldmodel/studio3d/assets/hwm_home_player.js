@@ -43,8 +43,12 @@
   }
   function go(s, id, point, approach = null, opening = 0) {
     if (approach && !M.reachable(approach, id)) return false;
-    const to = approach || (id ? M.station(id)[0] : point);
-    const path = to && M.route(s.p, to, opening);
+    // A timed walk supplies a checked leg of an existing route.
+    // Keep its target until the last foot settles, without aiming at
+    // a station or consuming the planner's copy of the waypoints.
+    const stroll = id === 'walk';
+    const to = approach || (!stroll && id ? M.station(id)[0] : point);
+    const path = stroll ? point?.slice() : to && M.route(s.p, to, opening);
     if (!path) return false;
     s.pivot = null;
     s.direction = null;
@@ -118,13 +122,17 @@
         s.heading = S.HomeFootsteps.course(s.guide, s.guide.d);
       }
       const left = s.path.length;
-      const close = s.target && (!left || (left === 1 && M.dist(s.p, s.path[0]) < 0.65));
+      const close =
+        s.target && s.target !== 'walk' && (!left || (left === 1 && M.dist(s.p, s.path[0]) < 0.65));
       const [yaw, pitch] = close ? aim(s, s.target) : [s.heading, -0.18];
       const k = 1 - Math.exp(-5 * dt);
       s.yaw += angle(s.yaw, yaw) * k;
       s.pitch += (pitch - s.pitch) * k;
     }
-    if (!s.path.length && s.target) {
+    if (!s.path.length && s.target === 'walk') {
+      arrived = s.target;
+      s.target = null;
+    } else if (!s.path.length && s.target) {
       const [yaw, pitch] = aim(s, s.target);
       const diff = angle(s.yaw, yaw),
         k = reduced ? 1 : 1 - Math.exp(-9 * dt);
