@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 for (const name of `math food_data foods dynamics session home_day home_map home_mesh home_room
 walkway_motion home_footsteps home_gait home_sneaker chair_motion home_chair home_cup home_serving
 home_noodles home_kitchen home_tray home_jaw home_avatar home_reach home_wash home_dishes home_actor
-home_player home_cushion`.split(/\s+/))
+home_player home_cushion home_bath home_uroflow`.split(/\s+/))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 const { HomeChair: C, HomeActor: A, HomeMesh: M, HomeMap: room, HomePlayer: P } = globalThis.HWMStudio;
 const from = Math.PI / 2,
@@ -33,7 +33,8 @@ for (const minutes of [1, 10, 60, 240]) {
   }
 }
 
-// Index the trouser triangles in 12.5 mm bins. Project the rendered\n// skin vertices onto these faces, including the thumb and each finger.
+// Index the trouser triangles in 12.5 mm bins. Project the rendered
+// skin vertices onto these faces, including the thumb and each finger.
 function support(parts) {
   const grid = new Map(),
     scale = 80,
@@ -90,6 +91,35 @@ function support(parts) {
   };
 }
 
+function hands(body, chair) {
+  const gap = support(body.filter((e) => e.m === M.Mat.denim));
+  let count = 0;
+  for (const [index, q] of body.entries()) {
+    if (q.region !== 20) continue;
+    count++;
+    // Scan the whole hand including the thumb and nail tips. A good
+    // fingertip fit can still leave the cuff or watch inside the leg.
+    const hand = body.slice(index, index + 16);
+    assert.equal(hand.filter((e) => e.region === 21).length, 5);
+    assert.equal(hand.filter((e) => e.region === 22).length, 10);
+    const nearest = Math.min(...hand.map(gap));
+    assert(nearest > 0, 'hand gap ' + nearest);
+    if (chair.stage === 'rest') assert(nearest < 0.002, 'hand floating ' + nearest);
+    const cuff = body[index - 1];
+    assert.equal(cuff.m, M.Mat.sleeve);
+    assert(gap(cuff) > 0, 'sleeve crosses the trousers');
+    if (count === 1) {
+      const watch = body.slice(index + hand.length, index + hand.length + 5);
+      assert.equal(watch.at(-1).m, M.Mat.ceramic);
+      assert(
+        watch.every((e) => gap(e) > 0),
+        'watch crosses the trousers',
+      );
+    }
+  }
+  assert.equal(count, 2);
+}
+
 function pose(t, coarse) {
   const s = frame(60, t),
     headFrame = new Float32Array(16),
@@ -98,16 +128,7 @@ function pose(t, coarse) {
   const point = A.airway(s, axes);
   const { chair } = A.floorPose(s);
   assert.equal(chair.stage, 'rest');
-  const gap = support(body.filter((e) => e.m === M.Mat.denim));
-  for (const side of [-1, 1]) {
-    const hand = body.filter(
-      (e) =>
-        e.m === M.Mat.skin && e.ny > 1 && e.points[1] < 0.85 && (e.points[2] - chair.center[1]) * side < 0,
-    );
-    assert.equal(hand.length, 6);
-    const closest = Math.min(...hand.map(gap));
-    assert(closest > -0.0005 && closest < 0.0025, 'hand gap ' + closest);
-  }
+  hands(body, chair);
   // Test the point in the actual head frame as well as the fast path
   // used by the air solver without building the avatar mesh.
   for (let i = 0; i < 3; i++) {
@@ -126,6 +147,49 @@ for (const coarse of [true, false]) {
   assert(a.forward[2] > 0.18 && b.forward[2] < -0.35);
   for (let i = 0; i <= 40; i++) pose(0.1 + (59.8 * i) / 40, coarse);
   assert.deepEqual(a, pose(1, coarse));
+}
+
+// Include approach and release. Test both screen resolutions, alternate
+// between distant seats and revisit a frame after evicting its cached fit.
+for (const coarse of [false, true]) {
+  const seen = [];
+  function draw(bath, t, held) {
+    const facing = bath ? Math.PI : from;
+    const id = bath ? 'toilet' : 'sofa';
+    const s = {
+      ...P.initial(),
+      coarse,
+      plan: true,
+      heading: facing,
+      p: room.stations[id][0],
+      action: { id, kind: bath ? 'void' : 'rest', phase: t, facing, kept: 1, minutes: 1 },
+    };
+    const occlusion = new Float32Array(12 * 8);
+    const body = A.build({ ...s, occlusion });
+    const { chair } = A.floorPose(s);
+    if (held) assert.equal(chair.stage, 'rest');
+    hands(body, chair);
+    const pads = body.filter((q) => q.region === 21).map((q) => q.points);
+    const bound = occlusion.slice(32, 48);
+    assert(bound.every(Number.isFinite));
+    assert(bound[3] > 0 && bound[15] > 0);
+    return { pads, bound };
+  }
+  for (const bath of [true, false]) seen.push(draw(bath, 0.5, true));
+  for (let i = 0; i <= 14; i++)
+    for (const bath of [true, false]) {
+      const T = bath ? globalThis.HWMStudio.HomeBath.timeline(Math.PI) : times;
+      for (const [a, b] of [
+        [T.down, T.rest],
+        [T.rest, T.up],
+        [T.up, bath ? T.step : T.turn],
+      ])
+        draw(bath, (a + ((b - a) * i) / 14) / T.length, false);
+    }
+  for (let i = 0; i < 2; i++) {
+    assert.deepEqual(draw(true, 0.5, true), seen[0]);
+    assert.deepEqual(draw(false, 0.5, true), seen[1]);
+  }
 }
 
 // Probe the final two moving charts and the actual triangles under the

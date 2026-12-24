@@ -89,7 +89,8 @@
   // last phalanx so an almost vertical knuckle cannot flip the surface.
   function digit(m, path, dorsal, thumb = false, contact = null, compact = false, detail = false) {
     const { Mat, cross, unit, sub, add, scale } = S.HomeMesh;
-    const steps = compact ? 2 : detail ? 7 : 5;
+    const rest = detail === 'rest';
+    const steps = compact ? 2 : rest ? 6 : detail ? 7 : 5;
     const last = (path.length - 1) * steps;
     const rows = Array.from({ length: last + 1 }, (_, j) => {
       const t = j / last,
@@ -108,7 +109,7 @@
       a = ring.a = cross(ring.b, ring.d);
     }
     // The distal pad rounds off beyond the last joint centre.
-    const cap = detail ? 9 : 6;
+    const cap = rest ? 8 : detail ? 9 : 6;
     for (let j = 1; j <= cap; j++) {
       const angle = (j * (Math.PI / 2 - 0.00001)) / cap,
         h = Math.sin(angle) * tip.r;
@@ -137,7 +138,7 @@
     }
     surface(
       m,
-      compact ? 12 : detail ? (thumb ? 36 : 24) : thumb ? 20 : 16,
+      compact ? 12 : rest ? 24 : detail ? (thumb ? 36 : 24) : thumb ? 20 : 16,
       rows.length - 1,
       skin,
       Mat.skin,
@@ -154,7 +155,11 @@
       let j = 1;
       while (j < rows.length - 1 && rows[j].h < h) j++;
       const t = clamp((h - rows[j - 1].h) / (rows[j].h - rows[j - 1].h));
-      const bias = 0.27 + 0.22 * (1 - w * w) - 0.53 * Math.pow(w, 8) - 0.45 * Math.pow(1 - v, 10);
+      const bias =
+        0.27 +
+        0.22 * (1 - w * w) -
+        (rest ? 0.78 : 0.53) * Math.pow(w, 8) -
+        (rest ? 0.78 : 0.45) * Math.pow(1 - v, 10);
       return add(scale(shell(j - 1, angle, bias), 1 - t), scale(shell(j, angle, bias), t));
     };
     if (detail) {
@@ -169,8 +174,10 @@
         return (0.16 * j) / (rootRings + last - 3 * steps);
       });
     }
-    const nx = compact ? 4 : detail ? (thumb ? 20 : 16) : 10;
-    surface(m, nx, compact ? 3 : detail ? 16 : 9, 0xd99a80, Mat.nail, (u, v) => nail(u, v * 0.916));
+    const nx = compact ? 4 : rest ? 12 : detail ? (thumb ? 20 : 16) : 10;
+    surface(m, nx, compact ? 3 : rest ? 10 : detail ? 16 : 9, 0xd99a80, Mat.nail, (u, v) =>
+      nail(u, v * 0.916),
+    );
     surface(m, nx, compact ? 1 : 2, 0xeac4a9, Mat.nail, (u, v) => nail(u, 0.916 + v * 0.084));
     if (detail) {
       Object.assign(m.patches.at(-2), { region: 22, margin: [0, 0.916] });
@@ -632,7 +639,332 @@
     );
     m.patches.at(-1).region = 23;
   }
-  function fingers(m, k, cycle, wash, reading = false) {
+  // A relaxed hand. The four MCP heads sit on a shallow arch. Finger
+  // bases turn gradually into the palm instead of ending at its edge.
+  // Local coordinates in mm: dorsal, down the hand, across the knuckles.
+  function relaxed(m, k, reading) {
+    const { Mat } = S.HomeMesh;
+    const heads = [-29.1, -9.45, 10.1, 28.35];
+    const widths = [9.58, 9.78, 9.16, 8.2];
+    const roots = [75, 79, 76, 70];
+    if (reading) wristPalm(m);
+    else {
+      const sections = [
+        // The round end envelops the sleeve's 30.8 mm opening even
+        // as the hand pitches away from the forearm. Extend beneath
+        // the knit, then flatten into the metacarpals in one surface.
+        [32.4, 0.08, 0.08, 0, 0],
+        [30.2, 11.64, 11.64, 0, 0],
+        [25.6, 19.86, 19.86, 0, 0],
+        [19.1, 26.17, 26.17, 0, 0],
+        [11, 30.49, 30.49, 0, 0],
+        [2, 32.25, 32.25, 0, 0],
+        [-7, 32.7, 31.47, -0.05, 0],
+        [-15, 33, 28.87, -0.19, -0.18],
+        [-24, 35.3, 23.8, -1, -0.74],
+        [-37, 38.6, 19, -1.84, -1.27],
+        [-56, 40.7, 16.7, -1, -0.12],
+        [-68, 41.1, 14.4, 0, 1.05],
+        [-77, 39.8, 12.7, 0.1, 1.74],
+        [-85, 35.5, 8.4, -0.17, 0.6],
+        [-92, 27.4, 3.8, -1, -0.85],
+        [-94, 20.1, 0.1, -0.82, -1],
+      ];
+      surface(
+        m,
+        48,
+        44,
+        skin,
+        Mat.skin,
+        (u, v) => {
+          const [y, width, depth, z0, x0] = sample(sections, v);
+          const c = Math.cos(tau * u),
+            s = Math.sin(tau * u);
+          const z = c * width + z0;
+          const flat = s * (1 + 0.19 * c * c * clamp(-y / 35));
+          const x = -y;
+          let ridge = 0;
+          for (const [j, head] of heads.entries()) {
+            const dz = z - head * (0.63 + 0.37 * clamp((x + 5) / 80));
+            ridge += 0.78 * g(dz / 2.64) * g((x - 47) / 33) + 2.67 * g(dz / 6.22) * g((x - roots[j]) / 8.51);
+          }
+          // A shallow vein over the extensor tendons, a fold at the
+          // ulnar styloid and the raised hypothenar pad on the palm.
+          const vein = 0.53 * g((z - 8.1 - 3.8 * Math.sin(0.092 * x + 0.52)) / 1.78) * g((x - 40) / 24);
+          const wrist = 1.26 * g((x - 6) / 8) * g((c - 0.72) / 0.37);
+          const pad = 2.18 * g((z - 22) / 16) * g((x - 39) / 30) + 1.6 * g((x - 71 - 0.21 * z) / 11);
+          const d = x0 + flat * depth + s * s * (s > 0 ? ridge + vein + wrist : -pad);
+          return [k * d, y + 5.48 * Math.pow(Math.abs(c), 3) * g((x - 81) / 26), z];
+        },
+        -k,
+        true,
+      );
+      m.patches.at(-1).region = 20;
+    }
+    // One continuous thenar mound, opposed thumb and thumbnail.
+    digit(
+      m,
+      [
+        [-3 * k, -25, -13, 15.45],
+        [-10 * k, -42, -24, 18.58],
+        [-13.86 * k, -61, -39, 13.1],
+        [-19.3 * k, -78, -48, 10.7],
+        [-29.75 * k, -97, -48.7, 9.24],
+      ],
+      [0.43 * k, 0, -0.91],
+      true,
+      null,
+      false,
+      'rest',
+    );
+    for (let j = 0; j < 4; j++) {
+      const r = widths[j],
+        z = heads[j],
+        h = roots[j];
+      const mid = [37, 40, 38, 32][j],
+        end = [59, 65, 60, 50][j],
+        tip = [75, 81, 76, 62][j];
+      const curl = 1 + 0.19 * j;
+      const path = [
+        [k * 1.4, -h + 21, z * 0.84, r * 1.17],
+        [k * [3.9, 5.2, 4.6, 2.2][j], -h, z, r * 1.15],
+        [k * (1.03 - 0.65 * j), -h - mid, z * 1.023, r],
+        [-k * 5.6 * curl, -h - end, z * 1.047, r * 0.878],
+        [-k * 11.76 * curl, -h - tip, z * 1.063, r * 0.794],
+      ];
+      const start = m.patches.length;
+      digit(m, path, [k, 0, 0], false, null, false, 'rest');
+      const flex = { j, hinges: path.slice(1, 4).map(([x, y]) => [x * 0.001, y * 0.001]) };
+      for (const p of m.patches.slice(start)) p.flex = flex;
+    }
+  }
+
+  // Secondary finger flexion follows arm swing. Chain the rotations
+  // about the MCP, PIP and DIP axes. Blend only in a narrow band of
+  // skin over a joint. The curved nail and free edge move as one unit.
+  function fingerMotion(k, amount) {
+    if (!amount) return null;
+    const rig = [];
+    return (patch) => {
+      const { flex, points } = patch;
+      if (!flex) return points;
+      const { hinges, j } = flex;
+      const target = new Float32Array(points);
+      if (!rig[j]) {
+        let a = 1,
+          b = 0,
+          dx = 0,
+          dy = 0;
+        const bend = k * amount * (0.86 + 0.136 * j);
+        rig[j] = hinges.map(([x, y], i) => {
+          const t = bend * [0.087, 0.171, 0.112][i];
+          const u = Math.cos(t),
+            v = Math.sin(t);
+          const c = a * u - b * v,
+            s = a * v + b * u;
+          dx += (a - c) * x + (b - s) * y;
+          dy += (a - c) * y - (b - s) * x;
+          a = c;
+          b = s;
+          return [a, b, dx, dy];
+        });
+      }
+      const joints = rig[j];
+      for (let i = 0; i < points.length; i += 6) {
+        const x = points[i],
+          y = points[i + 1];
+        const n =
+          patch.m === S.HomeMesh.Mat.nail
+            ? 2
+            : y < hinges[2][1] + 0.005
+              ? 2
+              : y < hinges[1][1] + 0.006
+                ? 1
+                : 0;
+        const [c, s, tx, ty] = joints[n];
+        const [a, b, dx, dy] = n ? joints[n - 1] : [1, 0, 0, 0];
+        const t =
+          patch.m === S.HomeMesh.Mat.nail
+            ? 1
+            : clamp(0.5 + (hinges[n][1] - y) / (n === 0 ? 0.017 : n === 1 ? 0.012 : 0.01));
+        const w = t * t * (3 - 2 * t),
+          cos = a + (c - a) * w,
+          sin = b + (s - b) * w;
+        target[i] = cos * x + sin * y + dx + (tx - dx) * w;
+        target[i + 1] = cos * y - sin * x + dy + (ty - dy) * w;
+        const adjust = 1 / Math.hypot(cos, sin);
+        target[i + 3] = (cos * points[i + 3] + sin * points[i + 4]) * adjust;
+        target[i + 4] = (cos * points[i + 4] - sin * points[i + 3]) * adjust;
+      }
+      return target;
+    };
+  }
+  // Two per-side entries keep adjacent 3D comparisons independent. Reuse
+  // only an identical support surface and identical posed fingertip data.
+  const contactCache = [[], []];
+  function matchContact(last, parts, origin) {
+    if (last.origin.some((v, i) => origin[i] !== v) || last.buffers.length !== parts.length) return false;
+    for (let n = 0; n < parts.length; n++) {
+      const a = parts[n].points,
+        b = last.buffers[n];
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false;
+    }
+    return true;
+  }
+  function fitAngle(parts, origin, slot) {
+    const bank = contactCache[slot];
+    const hit = bank.find((row) => matchContact(row, parts, origin));
+    if (hit) return hit.angle;
+    const angle = projectAngle(parts, ...origin);
+    const record = bank.length === 2 ? bank.pop() : { buffers: [] };
+    record.origin = origin;
+    record.angle = angle;
+    record.buffers.length = parts.length;
+    for (const [i, { points }] of parts.entries()) {
+      if (record.buffers[i]?.length !== points.length) record.buffers[i] = new Float32Array(points.length);
+      record.buffers[i].set(points);
+    }
+    bank.unshift(record);
+    return angle;
+  }
+  function projectAngle([thigh, ...digits], ox, oy, oz, ax, az) {
+    // A 40 cm square centred on the wrist. Only upward-facing cloth
+    // near the hand can support a fingertip.
+    const bins = new Array(256);
+    const { points: p, nx, ny } = thigh;
+    const ix = (v) => Math.floor(8 + (v - ox) * 40),
+      iz = (v) => Math.floor(8 + (v - oz) * 40);
+    function index(i, j, k) {
+      if (Math.max(p[i + 4], p[j + 4], p[k + 4]) <= 0) return;
+      const x = p[i],
+        y = p[i + 1],
+        z = p[i + 2];
+      if (y < oy - 0.2 || y > oy + 0.04) return;
+      const bx = p[j] - x,
+        bz = p[j + 2] - z,
+        cx = p[k] - x,
+        cz = p[k + 2] - z;
+      const d = bx * cz - bz * cx;
+      if (Math.abs(d) < 1e-11) return;
+      const left = Math.max(0, ix(Math.min(x, p[j], p[k]))),
+        right = Math.min(15, ix(Math.max(x, p[j], p[k])));
+      const near = Math.max(0, iz(Math.min(z, p[j + 2], p[k + 2]))),
+        far = Math.min(15, iz(Math.max(z, p[j + 2], p[k + 2])));
+      if (left > right || near > far) return;
+      const tri = {
+        x,
+        y,
+        z,
+        a: cz / d,
+        b: -cx / d,
+        c: -bz / d,
+        d: bx / d,
+        hy: p[j + 1] - y,
+        vy: p[k + 1] - y,
+      };
+      for (let u = left; u <= right; u++)
+        for (let v = near; v <= far; v++) (bins[16 * v + u] ??= []).push(tri);
+    }
+    const stride = (nx + 1) * 6;
+    for (let j = 0; j < ny; j++)
+      for (let i = 0; i < nx; i++) {
+        const k = j * stride + i * 6;
+        index(k, k + 6, k + stride);
+        index(k + 6, k + stride + 6, k + stride);
+      }
+    const clearance = 0.0011;
+    let angle = 0;
+    // Two local projections suffice at the small angles allowed here.
+    // At the wrist the lever is too short to adjust with pitch alone.
+    for (let pass = 0; pass < 2; pass++) {
+      const c = Math.cos(angle),
+        s = Math.sin(angle);
+      let required = -Infinity;
+      for (const { points: q, nx, ny } of digits) {
+        // The 12 x 18 pad samples are shared by both mesh levels. A
+        // change of resolution must not shift the hand or its shadow.
+        const step = nx === 24 ? 2 : 1;
+        for (let row = 0; row <= ny; row += step)
+          for (let col = 0; col <= nx; col += step) {
+            const i = 6 * (row * (nx + 1) + col);
+            if (q[i + 4] > 0.07 || q[i + 1] > oy - 0.015) continue;
+            const fwd = (q[i] - ox) * az - (q[i + 2] - oz) * ax;
+            const dy = q[i + 1] - oy,
+              dist = c * fwd - s * dy;
+            if (dist < 0.068) continue;
+            const x = q[i] + az * (dist - fwd),
+              z = q[i + 2] - ax * (dist - fwd);
+            const u = ix(x),
+              v = iz(z);
+            if (u < 0 || u > 15 || v < 0 || v > 15) continue;
+            const cell = bins[16 * v + u];
+            if (!cell) continue;
+            const y = oy + s * fwd + c * dy;
+            for (const face of cell) {
+              const a = x - face.x,
+                b = z - face.z;
+              const h = a * face.a + b * face.b,
+                w = a * face.c + b * face.d;
+              if (h < 0 || w < 0 || h + w > 1) continue;
+              const height = face.y + h * face.hy + w * face.vy;
+              required = Math.max(required, (height + clearance - y) / dist);
+            }
+          }
+      }
+      if (!Number.isFinite(required)) return 0;
+      angle = clamp(angle + required, -0.06, 0.085);
+      if (Math.abs(required) < 0.004) break;
+    }
+    return angle;
+  }
+  // Fit a relaxed hand to this frame's trousers. Work after posing
+  // both surfaces so that folds, rotation and mesh resolution agree.
+  // The wrist stays fixed. One small rotation moves every finger, nail
+  // and shadow tip rigidly, without stretching the lower arm.
+  function supportHand(m, from, thigh, wrist, yaw, fold, shadow, slot) {
+    if (!(fold > 0.68)) return;
+    const [ox, oy, oz] = m.world(wrist);
+    const [x, , z] = m.world([wrist[0] + Math.cos(yaw), wrist[1], wrist[2] - Math.sin(yaw)]);
+    const ax = x - ox,
+      az = z - oz;
+    const hand = m.patches.slice(from);
+    const parts = [thigh, ...hand.filter((q) => q.region === 21)];
+    const t = clamp((fold - 0.68) / 0.32),
+      weight = t * t * (3 - 2 * t);
+    const angle = fitAngle(parts, [ox, oy, oz, ax, az], slot) * weight;
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    const xx = 1 + (c - 1) * az * az,
+      yy = c,
+      zz = 1 + (c - 1) * ax * ax;
+    const xy = -s * az,
+      xz = (1 - c) * ax * az,
+      yz = -s * ax;
+    const tx = ox - xx * ox - xy * oy - xz * oz;
+    const ty = oy + xy * ox - yy * oy - yz * oz;
+    const tz = oz - xz * ox + yz * oy - zz * oz;
+    function pose(q, i) {
+      const x = q[i],
+        y = q[i + 1],
+        z = q[i + 2];
+      q[i] = xx * x + xy * y + xz * z + tx;
+      q[i + 1] = -xy * x + yy * y + yz * z + ty;
+      q[i + 2] = xz * x - yz * y + zz * z + tz;
+    }
+    for (const { points: q } of hand)
+      for (let i = 0; i < q.length; i += 6) {
+        pose(q, i);
+        const x = q[i + 3],
+          y = q[i + 4],
+          z = q[i + 5];
+        q[i + 3] = xx * x + xy * y + xz * z;
+        q[i + 4] = -xy * x + yy * y + yz * z;
+        q[i + 5] = xz * x - yz * y + zz * z;
+      }
+    if (shadow) pose(shadow, 8 * (4 + slot) + 4);
+  }
+  function fingers(m, k, cycle, wash) {
     const T = S.HomeMesh.Mat;
     const tube = (points, n = 10, l = 13) =>
       sweep(
@@ -673,21 +1005,19 @@
         [-14, -33, -36, 0.35, 0.35],
       ]);
     } else {
-      if (reading) wristPalm(m);
-      else
-        tube(
-          [
-            [0, 15, 0, 29, 23],
-            [0, -4, 0, 30, 21],
-            [-2, -29, -2, 37, 21],
-            [0, -56, -1, 41, 17],
-            [1, -75, 0, 40, 15],
-            [-1, -87, 0, 33, 10],
-            [-2, -92, 0, 22, 0.2],
-          ],
-          16,
-          17,
-        );
+      tube(
+        [
+          [0, 15, 0, 29, 23],
+          [0, -4, 0, 30, 21],
+          [-2, -29, -2, 37, 21],
+          [0, -56, -1, 41, 17],
+          [1, -75, 0, 40, 15],
+          [-1, -87, 0, 33, 10],
+          [-2, -92, 0, 22, 0.2],
+        ],
+        16,
+        17,
+      );
       tube([
         [-2, -20, -13, 16, 16],
         [-11, -40, -26, 19, 16],
@@ -865,11 +1195,20 @@
       arm.pitch,
     );
   }
-  function hand(m, wrist, k, mode = 'free', swing = 0) {
+  function hand(m, wrist, k, mode = 'free', swing = 0, distant = false) {
     const bar = mode === 'bar',
       wash = mode === 'wash';
-    const place = () => stamp(m, 'hand' + k + (bar || wash ? mode : 'free'), (s) => fingers(s, k, bar, wash));
-    if (mode === 'wrist') return stamp(m, 'watchHand', (s) => fingers(s, -1, false, false, true));
+    const place = () => {
+      if (bar || wash) return stamp(m, 'hand' + k + mode, (s) => fingers(s, k, bar, wash));
+      const amount =
+        mode === 'free'
+          ? 0.47 + 0.4 * clamp(swing, -1, 1)
+          : mode === 'transfer'
+            ? 0.47 * (1 - clamp(swing))
+            : 0;
+      stamp(m, 'relaxed' + k, (s) => relaxed(s, k, false), distant, fingerMotion(k, amount));
+    };
+    if (mode === 'wrist') return stamp(m, 'watchHand', (s) => relaxed(s, -1, true));
     if (wash) return m.group(...wrist, 0, place, 0, swing);
     if (mode === 'bar')
       m.group(
@@ -1928,6 +2267,7 @@
   }
   S.HomeAvatar = Object.freeze({
     hand,
+    supportHand,
     handle,
     head,
     fixation,

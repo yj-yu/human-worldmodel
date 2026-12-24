@@ -203,7 +203,9 @@
     // Use the same wrist for inverse kinematics, contact and shadows.
     const weight = pose.shift === undefined ? 0 : pose.relax;
     const alongLeg = 0.53 - 0.031 * weight + 0.061 * side * (pose.shift || 0);
-    const height = mix(0.118, 0.108 + (0.53 - alongLeg) * 0.034, weight);
+    // Leave room for the thicker cuff and watch. Pitch the relaxed
+    // hand towards the thigh before fitting to the actual cloth.
+    const height = 0.129;
     const palm = add(add(hip, scale(sub(knee, hip), alongLeg)), scale(up, height));
     palm[0] += mix(0.016, 0.013, weight) * side;
     const arc = 4 * r * (1 - r);
@@ -230,7 +232,7 @@
       add(scale(axis, along), scale(normal, Math.sqrt(Math.max(0, 0.28 ** 2 - along * along)))),
     );
     const hand = add(shoulder, scale(axis, d));
-    const pitch = Math.max(-0.35, Math.atan2(knee[1] - hip[1], -knee[2])) * r - 0.056 * weight;
+    const pitch = Math.max(-0.35, Math.atan2(knee[1] - hip[1], -knee[2])) * r - 0.164 * r;
     const yaw = -0.156 * side * weight;
     const tip = add(hand, [
       (-0.022 + 0.022 * weight) * side,

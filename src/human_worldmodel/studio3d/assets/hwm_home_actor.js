@@ -792,13 +792,13 @@
           capsule(10 + slot, knee, ankle, 0.066, 0.047);
           const waist = m.patches.length;
           // Keep the same surface beneath the hands when switching
-          // between a moving view and a still on the sofa.
+          // between a moving view and a still during seated contact.
           S.HomeAvatar.trousers(
             m,
             hip,
             knee,
             ankle,
-            coarse && !couch,
+            coarse && !couch && !chair?.bath,
             axes
               ? {
                   torso,
@@ -941,13 +941,18 @@
               0,
               -Math.atan2(y, Math.hypot(x, z)),
             );
-          } else if (!typing) rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
+          } else if (!typing && (grip || cycling || board || (side > 0 && dish))) {
+            // Relaxed hands now include the whole rounded wrist. Only
+            // prop-specific grips need the older bridge through the cuff.
+            rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
+          }
           limb(armStart, side);
           if (typing) S.HomeTypingSkin.draw(m, typing.hands[slot], coarse, elbow);
           else if (grip) S.HomeAvatar.pull(m, side, grip);
           else if (side > 0 && dish)
             group(carry.grip[0], hips + carry.grip[1], carry.grip[2], 0, () => grasp(carry));
-          else if (transfer)
+          else if (transfer) {
+            const handStart = m.patches.length;
             group(
               ...wrist,
               transfer.yaw ?? 0,
@@ -955,8 +960,28 @@
               0,
               transfer.pitch,
             );
-          else if (!board)
-            S.HomeAvatar.hand(m, wrist, side, cycling ? 'bar' : desk ? 'desk' : sits ? 'seat' : 'free', swing);
+            if (!chair.bed)
+              S.HomeAvatar.supportHand(
+                m,
+                handStart,
+                m.patches[waist],
+                wrist,
+                transfer.yaw ?? 0,
+                chair.fold,
+                occlusion,
+                slot,
+              );
+          } else if (!board)
+            S.HomeAvatar.hand(
+              m,
+              wrist,
+              side,
+              cycling ? 'bar' : desk ? 'desk' : sits ? 'seat' : 'free',
+              swing,
+              // Spend the meal's vertex budget on the hand carrying
+              // the food. The other hand stays behind the table edge.
+              side < 0 && !!dish && !coarse,
+            );
           if (side < 0) {
             rod(along(elbow, wrist, 0.938), along(elbow, wrist, 1.038), 0.045, 0x282a2b, T.metal, 16, 0.042);
             const button = along(elbow, wrist, 0.985);

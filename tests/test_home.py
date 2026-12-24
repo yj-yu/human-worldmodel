@@ -574,6 +574,7 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
         "home_watch_history.cjs",
         "home_uroflow.cjs",
         "home_bath.cjs",
+        "home_hands.cjs",
         "home_repose.cjs",
         "home_bed.cjs",
     ],
@@ -1321,16 +1322,20 @@ def test_apartment_eyes_sleep_wrists_and_bicycle_grips_follow_body_coordinates()
       }
       const first=mesh(m=>V.hand(m,[0,0,0],k));
       const turned=mesh(m=>m.group(1,2,3,Math.PI,()=>V.hand(m,[0,0,0],k)));
-      assert.equal(first.filter(g=>g.m===G.Mat.nail).length,4);
+      // Each of the five digits has a curved plate and a free edge.
+      assert.equal(first.filter(g=>g.m===G.Mat.nail).length,10);
       assert.deepEqual(mesh(m=>V.hand(m,[0,0,0],k)),first);
       assert(Math.abs(turned[0].points[0]+first[0].points[0]-1)<1e-6);
     }
     for(const id of ["desk","bed","sofa"]){
       const body=A.build({...P.initial(),plan:true,action:{id,phase:.5,kind:"wait"}});
       const nails=body.filter(g=>g.m===G.Mat.nail);
-      assert.equal(nails.length,8);
-      const y=id==="desk"?.822:id==="bed"?.852:.664;
-      for(const n of nails)for(const p of vertices(n))assert(Math.abs(p[1]-y)<.022);
+      assert.equal(nails.length,20);
+      const [thumb,fingers]={desk:[.806,.816],bed:[.831,.846],sofa:[.659,.652]}[id];
+      for(const [i,n] of nails.entries()){
+        const y=i%10<2?thumb:fingers;
+        for(const p of vertices(n))assert(Math.abs(p[1]-y)<.014);
+      }
     }
     """)
 
