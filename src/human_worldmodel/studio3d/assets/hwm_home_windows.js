@@ -4,19 +4,7 @@
 (function (root) {
   'use strict';
   const S = root.HWMStudio;
-  // Wall axis, position along the axis, and rectangles (across, height).
-  // The window above the sink faces west. The other two face north.
-  const banks = [
-    {
-      axis: 2,
-      at: -3.791,
-      panes: [
-        [-4.51, 0.082, 1.55, 2.45],
-        [2.36, 1.18, 4.67, 2.45],
-      ],
-    },
-    { axis: 0, at: -4.84, panes: [[-0.12, 1.09, 1.17, 2.01]] },
-  ];
+  const banks = S.HomeMap.glazing;
   const offset = (percent) => (S.HomeMap.sash.travel * percent) / 100;
   // A second pair of rails in front of the fixed mullions, with a recessed
   // reveal, a brushed pull, end caps and two countersunk fasteners.

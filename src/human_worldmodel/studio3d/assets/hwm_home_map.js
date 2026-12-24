@@ -83,6 +83,20 @@
     y: 1.238,
     pull: 0.117,
   });
+  // Wall axis, position along the axis, and rectangles (across, height).
+  // The window above the sink faces west. The other two face north.
+  const glazing = [
+    {
+      axis: 2,
+      at: -3.791,
+      panes: [
+        [-4.51, 0.082, 1.55, 2.45],
+        [2.36, 1.18, 4.67, 2.45],
+      ],
+    },
+    { axis: 0, at: -4.84, panes: [[-0.12, 1.09, 1.17, 2.01]] },
+  ];
+  const dividers = Object.freeze({ kitchen: -1.5, east: 1.9, bath: 0.77 });
   const hob = Object.freeze({ x: -3.166, y: 0.965, z: 3.267, r: 0.084, lip: 0.102 });
   const stations = {
     // standing position, point of interest, names and admissible actions
@@ -120,7 +134,8 @@
     hob: [[-3.166, 2.663], [-3.166, 1.068, 3.267], ['인덕션', 'Hob'], ['cook']],
   };
   function room([x, z]) {
-    return x > 1.9 ? (z > 0.77 ? 'bath' : 'bedroom') : x < -1.5 ? 'kitchen' : 'living';
+    if (x > dividers.east) return z > dividers.bath ? 'bath' : 'bedroom';
+    return x < dividers.kitchen ? 'kitchen' : 'living';
   }
   const blocks = [...walls, ...Object.values(furniture)];
   const dist = ([x, z], [u, v]) => Math.hypot(x - u, z - v);
@@ -340,6 +355,8 @@
     sofaPad,
     toiletSeat,
     sash,
+    glazing,
+    dividers,
     walls,
     furniture,
     cooling,

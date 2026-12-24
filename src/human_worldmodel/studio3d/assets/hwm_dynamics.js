@@ -1038,6 +1038,8 @@
   // eqs. 2, 6–9, 11–19 and 21. Sea level, no solar load, light athletic
   // clothing, fixed 34 °C mean skin temperature. All heat transfers in watts.
   const vapor = (T) => 0.6116441 * 10 ** ((7.5911386 * T) / (T + 240.7263));
+  const respiratoryLatent = (temperature, pressure) =>
+    0.00127 * (59.34 + 0.53 * temperature - 11.63 * pressure);
   const convective = (air) => (air <= 0.2 ? 3.1 : 8.3 * air ** 0.6);
   const clothingArea = 1 + 2 * 0.03;
   function evaporativeCapacity(area, surface, pressure, hc) {
@@ -1072,7 +1074,7 @@
     const respiratory =
       metabolic *
       (0.001516 * (28.56 + 0.641 * pressure - 0.885 * temperature) +
-        0.00127 * (59.34 + 0.53 * temperature - 11.63 * pressure));
+        respiratoryLatent(temperature, pressure));
     const generated = metabolic - (work + dragWork);
     const required = positive(generated - dry - respiratory);
     const capacity = evaporativeCapacity(area, skin, pressure, hc);
@@ -1938,6 +1940,8 @@
     sleepSeries,
     maxNights,
     heatBalance,
+    vapor,
+    respiratoryLatent,
     vaporTransport,
     bareVaporTransport,
     sweatTarget,
