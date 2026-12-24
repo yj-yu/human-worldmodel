@@ -335,6 +335,14 @@
           '창은 0~100%까지 1% 단위로 열 수 있습니다.',
           'Use a whole percentage from 0 to 100 for the window.',
         ),
+        homeDustStart: t(
+          '시작 농도는 “초기 실내 PM2.5 10.5”처럼 0~500 µg/m³ 사이에서 0.1 단위로 적으세요.',
+          'Use “initial indoor PM2.5 10.5”. Enter 0–500 µg/m³ in steps of 0.1.',
+        ),
+        homeDustLocked: t(
+          '입장 농도는 시간이 흐르기 전에만 바꿀 수 있습니다.',
+          'Set the indoor starting level before time advances.',
+        ),
         homeDust: t(
           '실외 초미세먼지는 0~500 사이 정수로 적으세요. 서울 자료는 “서울 초미세먼지 2021-12-07”처럼 지정합니다. “초미세먼지”로 가능한 날짜를 볼 수 있습니다.',
           'Use a whole outdoor PM2.5 level from 0 to 500, or try “Seoul PM2.5 2021-12-07”. Enter “PM2.5” to see available dates.',
@@ -1214,6 +1222,7 @@
       if (!preview) return;
       preview.replaceChildren();
       $('error').hidden = true;
+      if (!S.HomeParticleView.validPrior($)) airPanel.update($, day, t);
       if (!$('settings').checkValidity()) {
         $('air-label').textContent = '—';
         return;
@@ -2034,7 +2043,7 @@
       refresh();
       status(t('문장 해석 중', 'Reading the action'));
       try {
-        const result = await S.HomeCommand.read(text, { day, lights, sky }, a.analyze);
+        const result = await S.HomeCommand.read(text, { day, lights, sky, position: player.p }, a.analyze);
         if (token !== revision || signal.aborted) return;
         status('');
         busy = false;
@@ -2353,6 +2362,7 @@
         if (!b || b.disabled) return;
         const k = b.dataset.hm;
         try {
+          if (k === 'exposure-csv' && !$('exposure').reportValidity()) return;
           if (k === 'exposure-csv')
             return a.save(
               new Blob([S.HomeExposure.csv(exposurePreview())], { type: 'text/csv;charset=utf-8' }),
@@ -2457,10 +2467,14 @@
             return;
           }
           if (k === 'vent-watch') {
+            if (!$('window-form').reportValidity()) return;
             const room = airPanel.read($, day);
             const condition = S.HomeResponse.ventPlan(day, room);
             const setup =
-              room.maxAch !== day.maxAch || room.ambient !== day.ambient || room.cadr !== day.cadr
+              room.entry !== day.entry ||
+              room.maxAch !== day.maxAch ||
+              room.ambient !== day.ambient ||
+              room.cadr !== day.cadr
                 ? { day: condition.context.day, lights, sky, minutes: 0, rebased: false }
                 : null;
             return reviewCondition({ condition, setup });

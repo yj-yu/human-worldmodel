@@ -12,6 +12,7 @@
     resumed = 'hwm.home/6',
     appliance = 'hwm.home/7',
     particles = 'hwm.home/8',
+    seeded = 'hwm.home/9',
     limit = 256 * 1024;
   const check = (ok) => {
     if (!ok) throw new RangeError('homeFile');
@@ -50,21 +51,24 @@
     ]);
     const raw =
       JSON.stringify({
-        format: dust
-          ? particles
-          : cooked
-            ? appliance
-            : returns
-              ? resumed
-              : ventilation
-                ? windowed
-                : seasonal
-                  ? sunlight
-                  : sky !== 'clear'
-                    ? outside
-                    : extended
-                      ? climate
-                      : original,
+        format:
+          entry.pm !== undefined
+            ? seeded
+            : dust
+              ? particles
+              : cooked
+                ? appliance
+                : returns
+                  ? resumed
+                  : ventilation
+                    ? windowed
+                    : seasonal
+                      ? sunlight
+                      : sky !== 'clear'
+                        ? outside
+                        : extended
+                          ? climate
+                          : original,
         person,
         start,
         entry,
@@ -88,7 +92,7 @@
       check(typeof raw === 'string' && raw.length <= limit && new TextEncoder().encode(raw).length <= limit);
       const data = JSON.parse(raw);
       check(
-        [original, climate, outside, sunlight, windowed, resumed, appliance, particles].includes(
+        [original, climate, outside, sunlight, windowed, resumed, appliance, particles, seeded].includes(
           data?.format,
         ) && ['auto', 'on', 'off'].includes(data.lights),
       );

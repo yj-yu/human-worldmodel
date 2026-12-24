@@ -11966,6 +11966,18 @@ def test_home_particle_contrast_checkpoint_and_breathing_mass_offline(staged_pag
     page.select_option("#hm-pm-trace", "2021-12-07")
     assert page.locator("#hm-pm-constant").is_hidden()
     assert "25" in page.inner_text("#hm-pm-record")
+    page.click("#hm-pre > summary")
+    page.select_option("#hm-pre-mode", "closed")
+    assert reading("pm-now") == pytest.approx(17.9)
+    assert reading("pre-label") == pytest.approx(17.93)
+    later = reading("pm-later")
+    page.select_option("#hm-pre-mode", "manual")
+    page.fill("#hm-pre-mass", "")
+    assert not page.inner_text("#hm-pm-projection")
+    page.select_option("#hm-pre-mode", "open")
+    assert reading("pm-now") == pytest.approx(28.5)
+    assert reading("pre-label") == pytest.approx(28.54)
+    assert reading("pm-later") > later
     assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth")
     assert download("checkpoint") == baseline
     page.click("#hm-settings button[type=submit]")
@@ -12752,11 +12764,31 @@ def test_balcony_air_matches_position_in_both_branches_and_the_download(staged_p
     page.select_option("#hm-ep-series", "2021-12-07")
     assert panel.get_attribute("data-deck") == "4.569600"
     assert panel.get_attribute("data-litres") == "140.000"
+    page.click("#hm-pre > summary")
+    page.select_option("#hm-pre-mode", "closed")
+    assert panel.get_attribute("data-room") == "3.145700"
+    page.select_option("#hm-pre-mode", "open")
+    assert panel.get_attribute("data-room") == "4.057739"
+    assert download("exposure-csv")[-1]["prior_minutes"] == "480"
+    page.select_option("#hm-ep-series", "2018-10-18")
+    assert download("exposure-csv")[-1]["prior_minutes"] == "1440"
+    page.select_option("#hm-ep-series", "2021-12-07")
+    page.select_option("#hm-pre-mode", "manual")
+    page.fill("#hm-pre-mass", "500.1")
+    assert not page.inner_text("#hm-ep-chart")
+    assert not panel.get_attribute("data-room")
+    press("exposure-csv")
+    assert page.locator("#hm-pre-mass").evaluate("e=>!e.validity.valid")
+    page.fill("#hm-pre-mass", "40")
+    assert panel.get_attribute("data-room") == "5.042929"
+    assert panel.get_attribute("data-deck") == "4.569600"
     for w, h in [(320, 568), (720, 360), (1390, 840), (390, 795)]:
         page.set_viewport_size({"width": w, "height": h})
         assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
     rows = download("exposure-csv")
     assert len(rows) == 21 and rows[0]["stations"] == "25"
+    assert rows[0]["prior_window_or_manual"] == "manual"
+    assert float(rows[0]["entry_indoor_ug_m3"]) == 40
     assert float(rows[-1]["balcony_inspired_ug"]) == pytest.approx(4.5696)
     assert read() == start
     page.click('#hm-exposure [value="deck"]')
@@ -12772,6 +12804,8 @@ def test_balcony_air_matches_position_in_both_branches_and_the_download(staged_p
     press("back")
     compare()
     assert page.input_value("#hm-ep-series") == "2021-12-07"
+    assert page.locator("#hm-pre-mode").count() == 0
+    assert "40.00" in page.inner_text(".hm-pre-lock")
     rows = download("exposure-csv")
     page.click('#hm-exposure [value="room"]')
     page.wait_for_selector('#hm-root[data-busy=false][data-minute="40"][data-balcony=false]')

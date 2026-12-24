@@ -48,8 +48,8 @@
   // The outdoor boundary is either a constant in µg/m³ or the start
   // date of one complete two-day Seoul observation sequence.
   const defaultOutdoor = 15;
-  const hasParticles = (x) => x.ambient !== defaultOutdoor || x.cadr !== 0;
-  function initial({ person = {}, events = [], at = 0, start = 480 } = {}) {
+  const hasParticles = (x) => x.ambient !== defaultOutdoor || x.cadr !== 0 || x.entry?.pm !== undefined;
+  function initial({ person = {}, events = [], at = 0, start = 480, pm } = {}) {
     // Keep food and water already in transit. Stop sleep, activities and exposures
     // at the doorway, discarding future plans. A fresh visit passes no events.
     const past = S.WorldSession.reset({ person, start, events, at, n: 1440 })
@@ -73,7 +73,8 @@
       pending: 0,
       log: [],
     };
-    return { ...day, run: solve(day) };
+    const first = { ...day, run: solve(day) };
+    return pm === undefined ? first : S.HomeParticles.prime(first, pm);
   }
   // Preserve the whole-body defaults (including their implicit encoding).
   const normalHumidity = D.climate.humidity.value;
@@ -364,7 +365,7 @@
     const checkPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
     const ok = (v) => check(v, 'homeFile');
     ok(Array.isArray(visits) && visits.length <= 1440);
-    let day = initial({ person, start, at: entry.at, events: entry.events });
+    let day = initial({ person, start, at: entry.at, events: entry.events, pm: entry.pm });
     let walks = 0;
     for (const row of visits) {
       ok(Array.isArray(row) && [5, 7, 9, 10, 11, 12].includes(row.length));

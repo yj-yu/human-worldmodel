@@ -11,6 +11,69 @@
   const air = (v) => v + ' m³/h';
   const source = (day, t) =>
     typeof day.ambient === 'number' ? level(day.ambient) : t('서울 ', 'Seoul ') + day.ambient;
+  function describe(day, t) {
+    const { minutes, mode, ambient } = B.prior(day);
+    const source = typeof ambient === 'string' ? t('서울 ', 'Seoul ') + ambient : ambient + ' µg/m³';
+    if (mode === 'manual') return t('직접 입력', 'Entered level');
+    if (mode === 'default') return t('기본 배경 농도', 'Default background');
+    if (!minutes) return t('앞선 관측 없음 · 기본값', 'No earlier observations · default');
+    const elapsed = minutes % 60 ? minutes + t('분', ' min') : minutes / 60 + t('시간', ' h');
+    return (
+      source +
+      ' · ' +
+      elapsed +
+      ' · ' +
+      (mode === 'open' ? t('창 활짝', 'Fully open') : t('창 닫힘', 'Closed'))
+    );
+  }
+  function inlet(day, t) {
+    const prior = B.prior(day),
+      edit = B.canStart(day);
+    const caption = t('입장 시 실내 PM₂.₅', 'Initial indoor PM₂.₅');
+    const label = prior.indoor.toFixed(2) + ' µg/m³';
+    if (!edit)
+      return `<div class="hm-pre-lock">${caption} · ${label}<small>${describe(day, t)} · ${t('기록 보존', 'History retained')}</small></div>`;
+    return `<details class="hm-pre" id="hm-pre">
+      <summary>${caption}<b id="hm-pre-label">${label}</b></summary>
+      <select id="hm-pre-mode" aria-label="${caption}">
+        ${day.entry.pm ? `<option value="keep">${t('입장 조건 유지', 'Keep entry setting')}</option>` : ''}
+        <option value="default">${t('기본값 · 8.87 µg/m³', 'Default · 8.87 µg/m³')}</option>
+        <option value="closed">${t('앞선 시간 · 창 닫힘', 'Prior hours · window closed')}</option>
+        <option value="open">${t('앞선 시간 · 창 활짝', 'Prior hours · window open')}</option>
+        <option value="manual">${t('직접 입력', 'Enter concentration')}</option>
+      </select>
+      <label id="hm-pre-manual" hidden>${t('입장 농도', 'Entry level')} (µg/m³)
+      <input id="hm-pre-mass" type="number" min="0" max="500" step="0.1" value="${prior.indoor.toFixed(1)}" disabled required></label>
+      <b id="hm-pre-state" role="status">${describe(day, t)}</b>
+      <p>${t('같은 실외 농도 또는 선택한 관측일의 앞선 자료로 최대 24시간 환기합니다. 앞선 시간이 없으면 8.87로 시작합니다. 이때 빈집의 시간당 공기 교환은 닫힘 0.5회, 활짝 3회이고 청정기는 끕니다.', 'Use the selected constant or up to 24 available hours before entry. With no earlier hours, start at 8.87. Empty room, purifier off, 0.5 air changes/h closed or 3 open.')}</p>
+    </details>`;
+  }
+  function validPrior($) {
+    if (!$('pre')) return true;
+    const manual = $('pre-mode').value === 'manual';
+    $('pre-manual').hidden = !manual;
+    $('pre-mass').disabled = !manual;
+    return !manual || $('pre-mass').validity.valid;
+  }
+  function seed($, room) {
+    const node = $('pre-mode');
+    if (!node || !validPrior($) || node.value === 'keep') return room;
+    const mode = node.value;
+    if (mode === 'manual') return B.prime(room, { level: $('pre-mass').valueAsNumber });
+    return B.prime(
+      room,
+      mode === 'default' ? undefined : { ambient: room.ambient, opening: mode === 'open' ? 100 : 0 },
+    );
+  }
+  function showPrior($, room, t) {
+    if (!$('pre')) return true;
+    const valid = validPrior($);
+    $('pre-label').textContent = valid ? B.prior(room).indoor.toFixed(2) + ' µg/m³' : '–';
+    $('pre-state').textContent = valid
+      ? describe(room, t)
+      : t('0~500 사이를 0.1 단위로 입력하세요.', 'Use 0–500 in steps of 0.1.');
+    return valid;
+  }
   function controls(day, t, standalone) {
     const selected = typeof day.ambient === 'string' ? day.ambient : '';
     const outdoor = selected ? H.defaultOutdoor : day.ambient;
@@ -35,6 +98,7 @@
        <input id="hm-ambient" type="range" min="0" max="500" step="1" value="${outdoor}">
      </div>
      <div id="hm-pm-record"></div>
+      ${inlet(day, t)}
      <div class="hm-air-row"><label for="hm-cadr">${t('청정 공기 공급률', 'Clean air delivery rate')}</label><output id="hm-pm-cadr" for="hm-cadr"></output></div>
      <input type="range" id="hm-cadr" min="0" max="600" step="1" value="${day.cadr}">
      <div class="hm-air-choice">
@@ -48,8 +112,8 @@
          'We track particles entering from outdoors. The filter removes particles and leaves CO₂ unchanged. We omit cooking emissions, other indoor sources, room differences and lung deposition.',
        )}</p>
        <p>${t(
-         '집에 들어올 때 8.87 µg/m³로 시작합니다. 건물 틈 통과율 84%, 열린 창 100%, 시간당 표면 손실 계수 0.21과 일정한 필터 유량을 가정합니다.',
-         'Start at 8.87 µg/m³. Assume 84% penetration through gaps, 100% through the open sash, surface loss of 0.21 per hour and steady filtration.',
+         '기본 입장 농도는 8.87 µg/m³입니다. 건물 틈 통과율 84%, 열린 창 100%, 시간당 표면 손실 계수 0.21과 일정한 필터 유량을 가정합니다.',
+         'Default entry concentration 8.87 µg/m³. Assume 84% penetration through gaps, 100% through the open sash, surface loss of 0.21 per hour and steady filtration.',
        )}</p>
        <p>${t(
          '서울 25개 구 중 매시간 20개 구 이상이 관측된 연속 이틀을 골랐습니다. 선택한 날짜의 자료를 집 시계에 맞춰 재생합니다. 햇빛 날짜와 별개이며 실시간 예보는 제공하지 않습니다.',
@@ -114,8 +178,9 @@
      <p>${t('입장에서 지금까지의 양은 활동 기록에서 볼 수 있습니다. 폐에 남는 양은 알 수 없습니다.', 'See the log for total mass breathed in. Lung retention is unknown.')}</p>`;
   }
   function update($, day, room, t, gas) {
-    const now = B.read(day, day.at, room);
-    $('pm-now').textContent = level(now.indoor);
+    const valid = showPrior($, room, t);
+    const now = B.read(room);
+    $('pm-now').textContent = valid ? level(now.indoor) : '–';
     const series = typeof room.ambient === 'string';
     $('pm-constant').hidden = series;
     $('pm-record').hidden = !series;
@@ -126,7 +191,7 @@
     $('cadr').setAttribute('aria-valuetext', air(room.cadr));
     for (const b of $('pm').querySelectorAll('[data-cadr]'))
       b.setAttribute('aria-pressed', String(+b.dataset.cadr === room.cadr));
-    $('pm-projection').innerHTML = projection(day, room, t, gas);
+    $('pm-projection').innerHTML = valid ? projection(room, room, t, gas) : '';
   }
   const labelRate = (v, t) => (v ? air(v) : t('끄기', 'Off'));
   function lens(shot, w, h) {
@@ -271,6 +336,10 @@
      <b>${mass(end.inspired - start.inspired)}</b></div>`;
   }
   S.HomeParticleView = Object.freeze({
+    validPrior,
+    inlet,
+    seed,
+    showPrior,
     controls,
     update,
     stats,

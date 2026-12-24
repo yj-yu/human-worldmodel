@@ -33,6 +33,8 @@
     /^(?:(?:실내|방|거실|indoor|room)\s*)?(?:바람(?:\s*세기)?|풍속|기류|air\s*speed|airflow|fan\s*speed)\s*(?:[를을은는]|to\b|at\b|[:=])?\s*(?:초속\s*)?([+-]?\d+(?:\.\d+)?)\s*(?:m\s*\/\s*s(?:ec)?\b|미터(?:\s*\/\s*초)?|m\b)?/;
   const particles =
     /^(?:(?:실외|바깥|외부|창밖|outside|outdoor)\s*)?(?:초미세먼지|pm\s*2\.5)\s*(?:농도|level)?\s*(?:[를을은는]|to\b|at\b|[:=])?\s*([+-]?\d+(?:\.\d+)?)\s*(?:(?:μg|ug)\s*\/\s*m3\b|마이크로그램(?:\s*\/\s*세제곱미터)?)?/;
+  const entryParticles =
+    /^(?:초기\s*실내|실내\s*초기|initial\s+(?:indoor|room))\s*(?:초미세먼지|pm\s*2\.5)\s*(?:농도|level)?\s*(?:[를을은는]|to\b|at\b|[:=])?\s*([+-]?\d+(?:\.\d+)?)\s*(?:(?:μg|ug)\s*\/\s*m3\b|마이크로그램(?:\s*\/\s*세제곱미터)?)?/;
   const cleanAir =
     /^(?:공기\s*청정기|청정기|air cleaner|air purifier|purifier|cadr)\s*(?:풍량|유량|cadr)?\s*(?:[를을은는]|to\b|at\b|[:=])?\s*([+-]?\d+(?:\.\d+)?)\s*(?:m3\s*\/\s*(?:h(?:r)?\b|시간))?/;
   const suffix =
@@ -46,13 +48,14 @@
     // No covert clamping or unit conversions. Keep parity with the sliders.
     if (!Number.isFinite(value) || /^(?:°?\s*(?:f|fahrenheit|km\/h|mph|ft\/s)\b|[a-z/%°])/i.test(tail))
       fail();
-    if (kind === 'ambient' || kind === 'cadr') {
+    if (kind === 'ambient' || kind === 'cadr' || kind === 'initialPM') {
       // A suffix in the wrong units must never reach the action parser.
       if (
-        !Number.isInteger(value) ||
+        !Number.isInteger(value * (kind === 'initialPM' ? 10 : 1)) ||
+        (kind === 'initialPM' && (value < 0 || value > 500)) ||
         /^\s*(?:[a-zμ]+\s*\/|(?:ppm|ppb|mg|μg|ug|ng|m3|w|kw|cfm)\b|%)/i.test(tail)
       )
-        fail(kind === 'ambient' ? 'homeDust' : 'homeCadr');
+        fail(kind === 'initialPM' ? 'homeDustStart' : kind === 'ambient' ? 'homeDust' : 'homeCadr');
       return { kind, value, n, numeric: true };
     }
     const resolution = { temperature: 2, humidity: 1, air: 10 }[kind];
@@ -102,6 +105,7 @@
     }
     if (!token)
       token =
+        quantity(line, 'initialPM', entryParticles) ||
         quantity(line, 'ambient', particles) ||
         quantity(line, 'cadr', cleanAir) ||
         quantity(line, 'temperature', temperature) ||
@@ -215,12 +219,16 @@
       } else {
         minutes = (clock - d.start - d.at + 2880) % 1440;
         if (d.at + minutes > 1440) fail('time');
-        for (let left = minutes; left > 0; left -= 240) d = H.wait(d, Math.min(240, left));
+        for (let left = minutes; left > 0; left -= 240) d = H.wait(d, Math.min(240, left), record.position);
       }
     }
     const setting = temperature?.by == null ? temperature : d.temperature + temperature.by;
     const climate = H.climate(d, setting ?? d.temperature, humidity ?? d.humidity, air ?? d.air);
-    const day = H.vent(climate, d.opening, d.maxAch, edit.ambient, edit.cadr);
+    let day = H.vent(climate, d.opening, d.maxAch, edit.ambient, edit.cadr);
+    if (edit.initialPM != null) {
+      if (!S.HomeParticles.canStart(day)) fail('homeDustLocked');
+      day = S.HomeParticles.prime(day, { level: edit.initialPM });
+    }
     return { day, lights, sky, minutes, rebased };
   }
   // An opt-in request opens the editable game panel. Reject mixed verbs

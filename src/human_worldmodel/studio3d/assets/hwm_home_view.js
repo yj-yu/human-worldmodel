@@ -672,6 +672,14 @@
       ...(d.maxAch === current.day.maxAch
         ? []
         : [[t('최대 환기', 'Max exchange'), current.day.maxAch + ' /h', d.maxAch + ' /h']]),
+      ...(d.entry.pm || current.day.entry.pm
+        ? [
+            [
+              t('입장 시 실내 PM₂.₅', 'Initial indoor PM₂.₅'),
+              ...[current.day, d].map((x) => S.HomeParticles.prior(x).indoor.toFixed(2) + ' µg/m³'),
+            ],
+          ]
+        : []),
       ...(d.ambient !== current.day.ambient
         ? [
             [
@@ -700,8 +708,8 @@
         )
       : minutes
         ? t(
-            `현재 방에서 ${minutes}분간 깨어 쉬고 나서 새 설정을 적용합니다.${nextDay ? ' 다음 날로 넘어갑니다.' : ''}`,
-            `Rest awake for ${minutes} min in the current room before applying the new settings.${nextDay ? ' This crosses midnight.' : ''}`,
+            `현재 위치에서 ${minutes}분간 깨어 쉬고 나서 새 설정을 적용합니다.${nextDay ? ' 다음 날로 넘어갑니다.' : ''}`,
+            `Rest awake for ${minutes} min at your current location before applying the new settings.${nextDay ? ' This crosses midnight.' : ''}`,
           )
         : t('기존 기록은 유지하고 이후 시간에 적용합니다.', 'Only the time ahead uses these settings.');
     return `<section id="hm-room-preview"><div class="hm-setting-grid">

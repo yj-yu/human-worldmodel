@@ -184,7 +184,7 @@
   }
   const windowJob = (opening) => ({ id: 'window', input: { kind: 'window', opening } });
   function ventPlan(day, room) {
-    const cursor = H.vent(day, day.opening, room.maxAch, room.ambient, room.cadr);
+    const cursor = H.vent(room, day.opening, room.maxAch, room.ambient, room.cadr);
     const before = room.opening === day.opening ? [] : [windowJob(room.opening)];
     const context = prepare(cursor, before, [windowJob(room.opening ? 0 : 100)]);
     const { future } = context.main;

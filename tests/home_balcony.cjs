@@ -343,11 +343,124 @@ async function routeAir() {
   close(Dust.read(tr.day, 30).inspired - Dust.read(tr.day, 10).inspired, expected);
   close(r.actual.at(-1).breath.box, Dust.read(tr.day).inspired);
 }
+async function prehistory() {
+  const first = H.vent(H.initial(), 100, 3, '2021-12-07');
+  // Check the exponential over each partial or full hour against a
+  // minute recurrence from the same public record, including day 2.
+  for (const ambient of [...Object.keys(S.HomeOutdoor), 0, 200]) {
+    for (const [start, at] of [
+      [0, 0],
+      [480, 0],
+      [1420, 200],
+    ]) {
+      const end = start + at;
+      const previous =
+        typeof ambient === 'string'
+          ? S.HomeOutdoor[new Date(Date.parse(ambient) - 86400000).toISOString().slice(0, 10)]
+          : null;
+      const span = typeof ambient === 'number' || previous ? 1440 : Math.min(end, 1440);
+      for (const opening of [0, 100]) {
+        const view = { ...first, start, entry: { at, pm: { ambient, opening } } };
+        const past = Dust.prior(view);
+        assert.equal(past.minutes, span);
+        let expected = Dust.initial;
+        const exchange = opening === 0 ? 0.5 : 3;
+        const loss = exchange + 0.21,
+          penetration = 0.5 * 0.84 + exchange - 0.5;
+        for (let t = end - span; t < end; t++) {
+          const c =
+            typeof ambient === 'number'
+              ? ambient
+              : t < 0
+                ? previous.levels[Math.floor((t + 1440) / 60)]
+                : S.HomeOutdoor[ambient].levels[Math.floor(t / 60)];
+          const target = (c * penetration) / loss;
+          expected = target + (expected - target) * Math.exp(-loss / 60);
+        }
+        close(past.indoor, expected, 1e-9);
+      }
+    }
+  }
+  const entry = Dust.prime(first, { ambient: first.ambient, opening: 0 });
+  const outside = H.initial({ pm: { ambient: first.ambient, opening: 100 } });
+  assert.equal(Dust.prior(outside).minutes, 480);
+  assert.equal(outside.opening, 0);
+  close(Dust.read(outside).indoor, 28.539176265);
+  assert.equal(entry.opening, 100);
+  close(Dust.read(entry).indoor, 17.9293158);
+  close(Dust.read(entry).inspired, 0);
+  close(Dust.read(entry).filtered, 0);
+  close(Dust.read(first).indoor, Dust.initial);
+  close(Dust.read(entry).indoor, 17.9293158);
+  assert.equal(Dust.prime(entry, entry.entry.pm), entry);
+  assert.deepEqual(Dust.prime(entry).entry, first.entry);
+  const resumed = H.initial({ start: 1420, at: 200, pm: entry.entry.pm });
+  close(Dust.read(resumed).inspired, 0);
+  assert.equal(Dust.prior(resumed).minutes, 1440);
+  const comparison = E.compare(entry, B.stand);
+  close(comparison.last.room, 3.14569957);
+  const cols = E.csv(comparison).trim().split('\r\n');
+  assert.ok(cols[0].includes('entry_indoor_ug_m3'));
+  for (const line of cols.slice(1)) {
+    assert.ok(line.endsWith(',closed,480,2021-12-07'));
+    assert.equal(line.split(',').length, cols[0].split(',').length);
+  }
+  const back = H.wait(H.vent(comparison.deck, 0, 5, 12, 330), 10);
+  const raw = A.dump({ day: back, player, ...room });
+  assert.equal(JSON.parse(raw).format, 'hwm.home/9');
+  const replay = A.load(raw);
+  assert.equal(A.dump(replay), raw);
+  close(Dust.read(replay.day).indoor, Dust.read(back).indoor);
+  close(Dust.read(H.through(back, 0)).indoor, comparison.last.indoor);
+  const cut = H.until(entry, back.log[0], 5);
+  close(Dust.read(cut).indoor, comparison.samples[5].indoor);
+  const malformed = [
+    {},
+    null,
+    { level: '10' },
+    { level: 0.03 },
+    { level: 501 },
+    { level: -1 },
+    { opening: 99, ambient: 11 },
+    { opening: 0, ambient: '1900-01-01' },
+  ];
+  for (const pm of malformed) {
+    assert.throws(() => Dust.prime(first, pm), /homeDust/);
+    const f = JSON.parse(raw);
+    f.entry.pm = pm;
+    assert.throws(() => A.load(JSON.stringify(f)), /homeFile/);
+  }
+  assert.throws(() => Dust.prime(back, { level: 2 }), /homeDust/);
+  const direct = await read('초기 실내 PM2.5 40, 실외 PM2.5 15, 발코니에서 20분 쉬기');
+  assert.equal(Dust.read(direct.setup.day).indoor, 40);
+  assert.equal(direct.jobs.at(-1).id, 'balcony');
+  const user = await read(
+    'initial indoor PM2.5 10.5 µg/m³, Seoul PM2.5 2021-12-07, rest 20 min on the balcony',
+  );
+  assert.equal(Dust.read(user.setup.day).indoor, 10.5);
+  assert.equal(user.setup.day.ambient, first.ambient);
+  for (const text of [
+    '초기 실내 초미세먼지 13.55',
+    'initial indoor PM2.5 20 mg/m3',
+    'initial indoor PM2.5 501',
+    '실내 초미세먼지 4',
+  ])
+    await assert.rejects(read(text), /homeDust/);
+  await assert.rejects(read('초기 실내 초미세먼지 12', back), /homeDustLocked/);
+  const time = await S.HomeCommand.read(
+    '8시 25분까지',
+    { ...room, day: comparison.deck, position: B.stand },
+    analyze,
+  );
+  assert.equal(time.setup.day.log.at(-1).id, 'balcony');
+  close(Dust.read(time.setup.day).inspired, E.compare(entry, B.stand, 25).last.deck);
+}
 motion();
 exposure();
 for (const opening of [65, 75, 100]) roundTrip(opening);
 requests()
   .then(routeAir)
+  .then(prehistory)
   .catch((e) => {
     console.error(e);
     process.exitCode = 1;

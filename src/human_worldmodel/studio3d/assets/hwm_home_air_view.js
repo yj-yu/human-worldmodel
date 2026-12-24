@@ -8,12 +8,15 @@
   const pct = (value, t) => (value ? value + '%' : t('닫힘', 'Closed'));
   function read($, day) {
     const ambient = $('pm-trace').value || $('ambient').valueAsNumber;
-    return S.HomeDay.vent(
-      day,
-      $('opening').valueAsNumber,
-      $('max-ach').valueAsNumber,
-      ambient,
-      $('cadr').valueAsNumber,
+    return S.HomeParticleView.seed(
+      $,
+      S.HomeDay.vent(
+        day,
+        $('opening').valueAsNumber,
+        $('max-ach').valueAsNumber,
+        ambient,
+        $('cadr').valueAsNumber,
+      ),
     );
   }
   function plot(selected, other, minimum, at = null, target = null) {

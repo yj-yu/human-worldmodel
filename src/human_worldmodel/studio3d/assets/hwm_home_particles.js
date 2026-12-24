@@ -53,13 +53,72 @@
   // The outdoor station series is held over a labelled hour. The
   // trapezoidal integral is therefore exact for linearly varying flow.
   const openAir = (outdoor, v0, v1) => outdoor * 0.0005 * (v0 + v1);
+  // The room may precede the person. Retain the inputs of the earlier
+  // interval, never an inhaled dose, a body state or a fitted trajectory.
+  const invalid = () => {
+    throw new RangeError('homeDust');
+  };
+  const canStart = (day) => !day.log.length && day.at === day.entry.at;
+  function conditions(pm) {
+    if (pm === undefined) return;
+    if (!pm || typeof pm !== 'object' || Array.isArray(pm)) invalid();
+    if (Object.hasOwn(pm, 'level')) {
+      if (!Number.isInteger(pm.level * 10) || typeof pm.level !== 'number' || pm.level < 0 || pm.level > 500)
+        invalid();
+      return { level: pm.level };
+    }
+    const { ambient, opening } = pm;
+    if (opening !== 0 && opening !== 100) invalid();
+    if (
+      typeof ambient === 'number'
+        ? !Number.isInteger(ambient) || ambient < 0 || ambient > 500
+        : typeof ambient !== 'string' || !Object.hasOwn(S.HomeOutdoor, ambient)
+    )
+      invalid();
+    return { ambient, opening };
+  }
+  function prime(day, request) {
+    if (!canStart(day)) invalid();
+    const pm = conditions(request);
+    if (JSON.stringify(pm) === JSON.stringify(day.entry.pm)) return day;
+    const entry = { ...day.entry };
+    if (pm === undefined) delete entry.pm;
+    else entry.pm = pm;
+    return { ...day, entry };
+  }
+  function earlier(series) {
+    const date = new Date(Date.parse(series) - 86400000).toISOString().slice(0, 10);
+    return Object.hasOwn(S.HomeOutdoor, date) ? date : null;
+  }
+  function prior(day) {
+    const pm = day.entry.pm;
+    if (pm === undefined) return { indoor: initial, minutes: 0, mode: 'default' };
+    if (pm.level != null) return { indoor: pm.level, minutes: 0, mode: 'manual' };
+    const { opening, ambient } = pm;
+    const end = day.start + day.entry.at;
+    // Use the preceding start only when the bundle actually contains
+    // that complete pair. Never cycle a future hour into the past.
+    const previous = typeof ambient === 'string' && end < 1440 ? earlier(ambient) : null;
+    const minutes = typeof ambient === 'number' || previous ? 1440 : Math.min(end, 1440);
+    const r = rates({ opening, maxAch: 3, cadr: 0 });
+    let indoor = initial;
+    for (let t = end - minutes; t < end; ) {
+      const outside = t < 0 && previous ? boundary(previous, t + 1440) : boundary(ambient, t);
+      const n = Math.min(end, 60 * (Math.floor(t / 60) + 1)) - t;
+      const target = (outside.outdoor * r.supply) / r.removal;
+      indoor += (target - indoor) * -Math.expm1((-r.removal * n) / 60);
+      t += n;
+    }
+    return { indoor, minutes, mode: opening ? 'open' : 'closed', ambient };
+  }
   // The day object may change its controls without advancing time.
   // Only completed, immutable visits contribute to this history.
   const histories = new WeakMap();
   function history(day) {
-    if (histories.has(day.run)) return histories.get(day.run);
+    const cached = histories.get(day.run);
+    if (cached?.entry === day.entry) return cached.values;
     const values = [];
-    let state = { indoor: initial, inspired: 0, filtered: 0 };
+    let state = { indoor: prior(day).indoor, inspired: 0, filtered: 0 };
     values[day.entry.at] = state;
     for (const row of day.log) {
       const r = rates(row);
@@ -77,7 +136,7 @@
         values[at + 1] = state;
       }
     }
-    histories.set(day.run, values);
+    histories.set(day.run, { entry: day.entry, values });
     return values;
   }
   function read(day, at = day.at, room = null) {
@@ -166,6 +225,9 @@
     penetration,
     surface,
     initial,
+    prior,
+    prime,
+    canStart,
     boundary,
     rates,
     step,

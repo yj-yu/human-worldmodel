@@ -51481,6 +51481,71 @@ html[lang='ko'] .inspect-actions button {
   scroll-margin-block: 10px;
 }
 
+/* The apartment can already contain particles before the first breath. */
+#hm-root #hm-sheet :is(.hm-pre, .hm-pre-lock) {
+  margin: 8px 0 12px;
+  padding: 0;
+  border-block: 1px solid var(--hm-line);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#hm-root #hm-sheet .hm-pre > summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-weight: 560;
+  min-height: 21px;
+  line-height: 1.55;
+}
+#hm-pre > summary::marker {
+  color: var(--hm-accent);
+}
+#hm-root #hm-pre-label {
+  color: var(--hm-accent);
+  font-size: 12px;
+  float: right;
+}
+#hm-root #hm-sheet #hm-pre-mode {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 1px 0 8px;
+  padding-block: 6px;
+  font-size: 14px;
+  min-height: 36px;
+}
+#hm-root #hm-sheet #hm-pre-manual[hidden] {
+  display: none;
+}
+#hm-root #hm-sheet #hm-pre-manual {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0;
+  font-size: 13px;
+}
+#hm-root #hm-sheet #hm-pre-mass {
+  font-size: 16px;
+  max-width: 102px;
+  padding-block: 6px;
+}
+#hm-root #hm-sheet .hm-pre-lock {
+  padding: 9px 0;
+}
+#hm-pre-state,
+#hm-root #hm-sheet .hm-pre-lock small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 520;
+  color: var(--hm-accent);
+}
+#hm-root #hm-sheet .hm-pre p {
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 6px 0 10px;
+  opacity: 0.84;
+}
+
 /* The same opening and the same ventilation in two places. */
 #hm-root[data-balcony='true'] #hm-near:has([data-hm='exposure']) {
   display: flex;

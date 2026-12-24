@@ -42,8 +42,10 @@
     return { start, minutes, room, deck, samples, last: samples.at(-1) };
   }
   function csv({ start, samples }) {
+    const pre = start.entry.pm ? P.prior(start) : null;
     const lines = [
-      'minute,day_offset,minute_of_day,source_date,stations,opening_pct,clean_air_m3_h,air_l_min,air_l,indoor_pm25_ug_m3,outdoor_pm25_ug_m3,room_inspired_ug,balcony_inspired_ug,balcony_minus_room_ug,room_occupied_co2_ppm,room_empty_co2_ppm',
+      'minute,day_offset,minute_of_day,source_date,stations,opening_pct,clean_air_m3_h,air_l_min,air_l,indoor_pm25_ug_m3,outdoor_pm25_ug_m3,room_inspired_ug,balcony_inspired_ug,balcony_minus_room_ug,room_occupied_co2_ppm,room_empty_co2_ppm' +
+        (pre ? ',entry_indoor_ug_m3,prior_window_or_manual,prior_minutes,prior_date_or_ug_m3' : ''),
     ];
     for (const v of samples) {
       lines.push(
@@ -66,6 +68,7 @@
             v.occupied,
             v.empty,
           ].map((x) => x.toFixed(7)),
+          ...(pre ? [pre.indoor.toFixed(7), pre.mode, pre.minutes, pre.ambient ?? ''] : []),
         ].join(','),
       );
     }
@@ -91,6 +94,7 @@
       <div class="he-line"><label for="hm-ep-mass">${t('농도', 'Concentration')}</label><output id="hm-ep-out" for="hm-ep-mass"></output></div>
       <input type="range" id="hm-ep-mass" min="0" max="500" step="1" value="${fixed ? day.ambient : H.defaultOutdoor}">
     </div>
+    ${S.HomeParticleView.inlet(day, t)}
     <div class="he-line"><label for="hm-ep-minutes">${t('쉬는 시간', 'Rest duration')}</label><output for="hm-ep-minutes" id="hm-ep-stop"></output></div>
     <input type="range" id="hm-ep-minutes" min="1" max="${max}" step="1" value="${Math.min(20, max)}">
     <div id="hm-ep-chart"></div>
@@ -145,7 +149,15 @@
     $('ep-constant').hidden = !!source;
     $('ep-out').textContent = $('ep-mass').value + ' µg/m³';
     $('ep-stop').textContent = minutes + t('분', ' min');
-    const response = compare(day, point, minutes, ambient);
+    const entered = S.HomeParticleView.seed($, H.vent(day, day.opening, day.maxAch, ambient));
+    if (!S.HomeParticleView.showPrior($, entered, t)) {
+      $('ep-chart').replaceChildren();
+      $('ep-note').textContent = '';
+      const { dataset } = $('exposure');
+      for (const key of Object.keys(dataset)) delete dataset[key];
+      return;
+    }
+    const response = compare(entered, point, minutes, ambient);
     const { samples, start } = response;
     $('ep-chart').innerHTML = chart(response, l);
     const n = minutes - 1,
