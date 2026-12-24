@@ -100,9 +100,13 @@ def design(data, model):
 
 def fit(houses, model):
     """Return coefficients in ppm units. Mean loss gives each house equal weight."""
-    inputs = [design(h, model) for h in houses]
+    return fit_ridge([design(h, model) for h in houses], [h.y for h in houses])
+
+
+def fit_ridge(inputs, targets):
+    """One design matrix and response vector per equally weighted training home."""
     x = np.concatenate(inputs)
-    y = np.concatenate([h.y for h in houses])
+    y = np.concatenate(targets)
     w = np.concatenate([np.full(len(a), 1 / (len(inputs) * len(a))) for a in inputs])
     center = w @ x
     scale = np.sqrt(w @ ((x - center) ** 2))
@@ -131,11 +135,11 @@ def score(delta):
     }
 
 
-def summary(folds, baseline="living"):
+def summary(folds, baseline="living", augmented="both"):
     ids = sorted(folds)
     gains = np.array(
         [
-            folds[h]["metrics"][baseline]["mae"] - folds[h]["metrics"]["both"]["mae"]
+            folds[h]["metrics"][baseline]["mae"] - folds[h]["metrics"][augmented]["mae"]
             for h in ids
         ]
     )

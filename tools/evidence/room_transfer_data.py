@@ -1,4 +1,4 @@
-"""Read two numeric CO2 columns and a clock from each public release file.
+"""Read selected numeric columns and the clock from each public release file.
 
 Source: Van Rooyen et al. (2026), DOI 10.17632/47gjkbm29h.2, CC BY 4.0.
 The files are pickles. Never unpickle them. Check their hashes and inspect
@@ -54,8 +54,10 @@ def fetch(row: dict) -> bytes:
     return checked(data, row)
 
 
-def literals(data: bytes, home: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """The two channels are stored as separate contiguous little-endian float64 columns.
+def read_columns(
+    data: bytes, home: int, fields: tuple[str, ...]
+) -> tuple[np.ndarray, ...]:
+    """Read only the requested contiguous little-endian float64 columns.
 
     Resolve each column by its label and the corresponding integer
     placement slice, not by the order of the blocks in the file.
@@ -118,18 +120,20 @@ def literals(data: bytes, home: int) -> tuple[np.ndarray, np.ndarray, np.ndarray
             raise ValueError("Expected one numeric column")
         return np.frombuffer(data, dtype="<f8", count=count, offset=locations[0])
 
-    return (
-        times.copy(),
-        column("living_co2").copy(),
-        column("bedroom_co2" if home == 1 else "bedroom1_co2").copy(),
+    return times.copy(), *(column(k).copy() for k in fields)
+
+
+def literals(data: bytes, home: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    return read_columns(
+        data, home, ("living_co2", "bedroom_co2" if home == 1 else "bedroom1_co2")
     )
 
 
-def series(directory: Path, download: bool = False):
+def series(directory: Path, download: bool = False, *, reader=literals):
     rows = json.loads(MANIFEST.read_text())
     for row in rows:
         path = directory / row["name"]
         if not path.exists() and download:
             path.parent.mkdir(exist_ok=True, parents=True)
             path.write_bytes(fetch(row))
-        yield row["id"], literals(checked(path.read_bytes(), row), row["id"])
+        yield row["id"], reader(checked(path.read_bytes(), row), row["id"])
