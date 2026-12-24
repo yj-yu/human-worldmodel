@@ -38,3 +38,26 @@ For each simulated minute, allow the route sample to move to any cell sharing an
 | 0.036 | Upper | 8.0811 | 7.9187–8.2521 | 13.0527 | 11.6919–14.9076 | 5.5354 |
 
 Even the largest perturbed route total is below the lowest perturbed window total for this input. Fixed-location discrepancies are larger than changes among the route totals. The well-mixed comparison yields 9.0695 µg across settings because that equation has no position or inlet direction. Cleaner outdoor air, changed exercise timing, another room layout or indoor production could give different rankings. Experiments with colocated, time-synchronised indoor, outdoor and wearable sensors would be needed to test predictive accuracy.
+
+## Time-integration error on the same mesh
+
+Run `python tools/evidence/room_breath.py` with Node and the Python `biomechanics` extra. The script uses no saved sessions or network connections. It rebuilds the concentration operator from the face list, geometry, steady volumetric flows and removal terms. For this particular 30-minute replay the outdoor boundary and air settings are constant. Python applies the sparse matrix exponential to the augmented state
+
+```text
+C′ = B C + b,  1′ = 0,  I′ = C,  J′ = I,  I(0) = J(0) = 0.
+```
+
+Over a unit minute, the left moment L = ΔJ − I(start) equals the integral of (1 − u) C(start + u). The right moment R = ΔI − L integrates u C(start + u). Multiplying these moments by the two endpoint ventilation rates and dividing the sum by 1,000 gives the reference mass for each cell. A manufactured linear ramp and exponential decay exercise both moments. A separate forward solution uses Simpson integration of the within-step product and reproduces the browser's route totals to 10⁻¹⁰ µg.
+
+Each error below is the maximum absolute difference from the exponential solution across all **30 minute endpoints**. Concentration and fixed totals include all **1,920 cells**. Route errors use the same assumed breathing positions. The last two columns halve and quarter the browser step in Python, leaving spatial resolution fixed.
+
+| Diffusivity | Inlet | Steps/min | PM₂.₅ (µg/m³) | Fixed (µg) | Route (µg) | Half step (µg) | Quarter step (µg) |
+| ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.004 | Lower | 25 | 0.34674 | 0.01598 | 0.000982 | 0.000490 | 0.000245 |
+| 0.004 | Upper | 25 | 0.30602 | 0.01632 | 0.001924 | 0.000962 | 0.000481 |
+| 0.012 | Lower | 37 | 0.11392 | 0.00744 | 0.000579 | 0.000289 | 0.000144 |
+| 0.012 | Upper | 37 | 0.11393 | 0.00797 | 0.000673 | 0.000336 | 0.000168 |
+| 0.036 | Lower | 75 | 0.01869 | 0.00243 | 0.000234 | 0.000117 | 0.000059 |
+| 0.036 | Upper | 75 | 0.01980 | 0.00252 | 0.000251 | 0.000125 | 0.000063 |
+
+The route error nearly halves with each halving of the step, consistent with first-order time integration. In the default case the 30-minute total is 7.87243 µg in the reference and 7.87273 µg in the browser. The largest fixed-point error in this sweep exceeds the display increment of 0.01 µg. Interpret the displayed decimals as a way of comparing simulations. Temporal agreement cannot bound errors due to mesh spacing, flux assumptions, breathing location or missing indoor sources.
