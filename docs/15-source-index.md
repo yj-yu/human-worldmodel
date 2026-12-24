@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 448건 · 논문 344건 · 데이터셋 71건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
+전체 450건 · 논문 346건 · 데이터셋 71건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -563,8 +563,10 @@
 | 2022 · 원자료 | Peel · [Measurement of thermal sweating at rest and steady-state exercise in healthy adults: Inter-day reliability and relationships with components of partitional calorimetry.](https://doi.org/10.1371/journal.pone.0278652) · PLoS One · [PMID 36455061](https://pubmed.ncbi.nlm.nih.gov/36455061/) · [PMC9714830](https://pmc.ncbi.nlm.nih.gov/articles/PMC9714830/) · `10.1371/journal.pone.0278652` | 보충자료의 단계별 열 부하와 발한량을 재분석했습니다. |
 | 2021 · 원자료 | Coull · [Body mapping of regional sweat distribution in young and older males.](https://doi.org/10.1007/s00421-020-04503-5) · Eur J Appl Physiol · [PMID 32990756](https://pubmed.ncbi.nlm.nih.gov/32990756/) · [PMC7815578](https://pmc.ncbi.nlm.nih.gov/articles/PMC7815578/) · `10.1007/s00421-020-04503-5` | 피부의 국소 발한량과 적외선 온도 지도를 공개 부위별 평균으로 구성했습니다. |
 | 2019 · 계산 근거 | Cramer · [Partitional calorimetry.](https://doi.org/10.1152/japplphysiol.00191.2018) · J Appl Physiol (1985) · [PMID 30496710](https://pubmed.ncbi.nlm.nih.gov/30496710/) · [PMC6397408](https://pmc.ncbi.nlm.nih.gov/articles/PMC6397408/) · `10.1152/japplphysiol.00191.2018` | 대류·복사·증발 및 호흡에 의한 열 교환 계산의 근거입니다. |
+| 2019 · 결과 비교 | Baker · [Exercise intensity effects on total sweat electrolyte losses and regional vs. whole-body sweat &#91;Na+&#93;, &#91;Cl-&#93;, and &#91;K+&#93;.](https://doi.org/10.1007/s00421-018-4048-z) · Eur J Appl Physiol · [PMID 30523403](https://pubmed.ncbi.nlm.nih.gov/30523403/) · [PMC6373370](https://pmc.ncbi.nlm.nih.gov/articles/PMC6373370/) · `10.1007/s00421-018-4048-z` | 운동 강도 두 단계에서 이마 발한과 전신 평균의 비를 비교할 수 있습니다. |
 | 2018 · 계수 설정 | Raccuglia · [Spatial and temporal migration of sweat: from skin to clothing.](https://doi.org/10.1007/s00421-018-3941-9) · Eur J Appl Physiol · [PMID 30027521](https://pubmed.ncbi.nlm.nih.gov/30027521/) · [PMC6153606](https://pmc.ncbi.nlm.nih.gov/articles/PMC6153606/) · `10.1007/s00421-018-3941-9` | 면 셔츠를 입고 달린 남성 8명과 그중 폴리에스터도 시험한 4명의 부위별 수분으로 흡수 계수를 정했다. |
 | 2017 · 배경 | Baker · [Sweating Rate and Sweat Sodium Concentration in Athletes: A Review of Methodology and Intra/Interindividual Variability.](https://doi.org/10.1007/s40279-017-0691-5) · Sports Med · [PMID 28332116](https://pubmed.ncbi.nlm.nih.gov/28332116/) · [PMC5371639](https://pmc.ncbi.nlm.nih.gov/articles/PMC5371639/) · `10.1007/s40279-017-0691-5` | 운동 중 발한량과 땀의 나트륨 농도는 개인차가 큽니다. |
+| 2013 · 계산 근거 | Taylor · [Regional variations in transepidermal water loss, eccrine sweat gland density, sweat secretion rates and electrolyte composition in resting and exercising humans.](https://doi.org/10.1186/2046-7648-2-4) · Extrem Physiol Med · [PMID 23849497](https://pubmed.ncbi.nlm.nih.gov/23849497/) · [PMC3710196](https://pmc.ncbi.nlm.nih.gov/articles/PMC3710196/) · `10.1186/2046-7648-2-4` | 이마 발한량과 전신 기준량을 따로 읽어 두 값의 비를 가설로 세웠습니다. |
 | 2012 · 계산 근거 | Gonzalez · [Sweat rate prediction equations for outdoor exercise with transient solar radiation.](https://doi.org/10.1152/japplphysiol.01056.2011) · J Appl Physiol (1985) · [PMID 22241058](https://pubmed.ncbi.nlm.nih.gov/22241058/) · `10.1152/japplphysiol.01056.2011` | 초록의 야외 운동 발한량 계수를 선형 비교식에 반영했습니다. |
 | 2009 · 계산 근거 | Gonzalez · [Expanded prediction equations of human sweat loss and water needs.](https://doi.org/10.1152/japplphysiol.00089.2009) · J Appl Physiol (1985) · [PMID 19407259](https://pubmed.ncbi.nlm.nih.gov/19407259/) · `10.1152/japplphysiol.00089.2009` | 초록에 제시된 계수를 발한량의 선형 비교식에 사용했습니다. |
 
