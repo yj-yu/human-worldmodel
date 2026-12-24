@@ -548,6 +548,27 @@
           $('input').value = text;
         },
         save: a.save,
+        compare(aligned, metric, pointer, update) {
+          if (journey || busyNow()) return;
+          try {
+            journey = S.HomePairView.create({
+              scope,
+              aligned,
+              metric,
+              pointer,
+              update,
+              largeMeal,
+              l,
+              flat: scene.flat,
+              redraw: scene.redraw,
+              weather: { lights, sky, sun },
+              back: endJourney,
+            });
+            scene.redraw();
+          } catch (e) {
+            error(e);
+          }
+        },
         confirm(text, forecast, inspect) {
           if (!forecast) return read(text);
           try {
@@ -1543,6 +1564,7 @@
     }
     function endJourney() {
       if (!journey) return;
+      const paired = !!journey.pair;
       journey.dispose();
       journey = null;
       if (
@@ -1561,7 +1583,9 @@
           /* Opaque local export. */
         }
       }
-      const button = scope.querySelector(composer ? '[data-co="preview"]' : '[data-hm="task-tour"]');
+      const button = scope.querySelector(
+        composer ? (paired ? '[data-co="pair"]' : '[data-co="preview"]') : '[data-hm="task-tour"]',
+      );
       if (button) button.focus({ preventScroll: true });
       scene.redraw();
     }

@@ -854,15 +854,31 @@
       const journey = callbacks.journey?.();
       if (journey) {
         endPose();
-        const s = journey.frame(w, h);
-        s.fabric = shirt.fabric;
-        s.curtains ??= callbacks.curtains?.();
+        // Render both candidates with the existing apartment, meshes,
+        // light probes and organ atlas. Present each result in its own
+        // pane before the next render overwrites the WebGL drawing buffer.
         const animate = journey.moving || moving;
-        if (flat) view = flat.draw(s);
-        else {
-          if (s.section && S.HomeLimbs.active(s.section)) s.section.rig = renderer.inspectPose(s, animate);
-          view = R.camera(w, h, s, renderer.rig, Infinity);
-          renderer.render(view, s, animate);
+        function paint(s, target = canvas) {
+          s.fabric = shirt.fabric;
+          s.curtains ??= callbacks.curtains?.();
+          if (flat) view = flat.draw(s, target);
+          else {
+            if (target !== canvas) renderer.rig.reset();
+            if (s.section && S.HomeLimbs.active(s.section)) s.section.rig = renderer.inspectPose(s, animate);
+            view = R.camera(target.clientWidth, target.clientHeight, s, renderer.rig, Infinity);
+            renderer.render(view, s, animate, target);
+          }
+          if (target !== canvas) {
+            if (target.width !== canvas.width || target.height !== canvas.height) {
+              target.width = canvas.width;
+              target.height = canvas.height;
+            }
+            target.getContext('2d', { alpha: false }).drawImage(canvas, 0, 0);
+          }
+        }
+        if (journey.pair) journey.pair(paint, !!flat);
+        else paint(journey.frame(w, h));
+        if (!flat) {
           const info = renderer.info();
           scope.dataset.lit = String(info.ready);
           scope.dataset.gloss = String(info.glossy);
@@ -872,7 +888,7 @@
         }
         // A direct link can open a preview before the first room frame.
         if (!scope.dataset.mode) updateLabels(w, h);
-        journey.overlay(w, h, view);
+        if (!journey.pair) journey.overlay(w, h, view);
         if (journey.moving) redraw();
         return;
       }
@@ -1279,6 +1295,7 @@
           'hm-wrist-artifact',
           'hm-journey-seek',
           'hm-journey-flow',
+          'hp-seek',
           'hm-opening',
           'hm-br-phase',
           'hm-br-gap',

@@ -462,6 +462,85 @@ def test_home_composer_keeps_the_clock_and_the_reference_during_preview(staged_p
     assert not errors and not requests
 
 
+@pytest.mark.parametrize("webgl", [False, True], ids=["map", "posed"])
+def test_home_pair_scrubs_two_plans_with_one_clock_and_keeps_the_day(staged_page, webgl):
+    fallback, base, _, _ = staged_page
+    page = fallback
+    if webgl:
+        page = fallback.context.browser.new_page(
+            reduced_motion="reduce", viewport={"width": 880, "height": 630}
+        )
+        if not page.evaluate("!!document.createElement('canvas').getContext('webgl2')"):
+            page.close()
+            pytest.skip("WebGL 2 is unavailable")
+        page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
+    else:
+        page.set_viewport_size({"width": 320, "height": 568})
+    page.set_default_timeout(65000)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/compose", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-lit=true]" if webgl else "#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+    page.fill("#hc-words", "초코파이 한 상자 먹고 한 시간 뒤 소변")
+    page.wait_for_selector('#hm-compose[data-duration="81"]')
+    page.click('[data-co="pin"]')
+    page.locator("#hc-slot-0").press("Home")
+    page.wait_for_selector('#hm-compose[data-duration="66"]')
+    page.click('[data-co="pair"]')
+    pane = page.locator("#hm-journey.hp")
+
+    def rendered(m, layer):
+        page.wait_for_selector(f'#hm-journey.hp[data-rendered="{m}"][data-layer="{layer}"]')
+        assert pane.evaluate("e=>e.clientWidth>=e.scrollWidth && e.clientHeight>=e.scrollHeight")
+        for letter in ["A", "B"]:
+            assert page.get_attribute("#hp-" + letter, "data-at") == str(m)
+
+    initial = "actor" if webgl else "map"
+    rendered(12, initial)
+    assert page.get_attribute("#hp-A", "data-action") == "table"
+    assert page.get_attribute("#hp-B", "data-action") == "sofa"
+    assert float(pane.get_attribute("data-delta")) == pytest.approx(-7.2106194)
+    if webgl:
+        page.click('[data-hp="mode-3"]')
+        rendered(12, "3")
+        for key, stomach in [("A", 170.955757), ("B", 22.419541)]:
+            panel = page.locator("#hp-" + key)
+            assert float(panel.get_attribute("data-scale")) == 300
+            assert float(panel.get_attribute("data-stomach")) == pytest.approx(stomach)
+        assert page.evaluate("document.querySelector('#hm-surface').getContext('webgl2').getError()") == 0
+    # Both canvases contain distinct room views. Detect a cleared WebGL
+    # buffer or a second candidate overwriting the first one.
+    assert pane.evaluate("""panel=>{
+        const [a,b]=Array.from(panel.querySelectorAll('canvas'),c=>{
+          const p=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+          return Array.from(new Uint32Array(p.buffer).filter((_,i)=>i%149===0));
+        });
+        return new Set(a).size>50 && new Set(b).size>50 && a.some((v,i)=>b[i]!==v);
+    }""")
+    if not webgl:
+        page.click('[data-hp="peak"]')
+        rendered(45, "map")
+        page.select_option("#hp-metric", "bladder")
+        page.click('[data-hp="sample"]')
+        rendered(65, "map")
+        assert page.locator("#hp-B .hp-extra").is_visible()
+        page.click('[data-hp="sample"]')
+        rendered(80, "map")
+        assert page.get_attribute("#hp-B", "data-action") == "padding"
+    page.click('[data-hp="back"]')
+    edit = page.locator("#hm-compose")
+    edit.wait_for()
+    assert edit.get_attribute("data-elapsed") == ("12" if webgl else "80")
+    assert edit.get_attribute("data-reference")
+    assert page.locator('#hm-root[data-minute="0"][data-actions="0"]').count() == 1
+    assert not errors and not requests
+    if webgl:
+        page.close()
+
+
 def test_inspired_air_keeps_the_route_when_the_fixed_sampler_moves(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 320, "height": 568})

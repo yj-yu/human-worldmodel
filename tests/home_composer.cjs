@@ -6,7 +6,7 @@ for (const part of [
   'breath_data pedal_data pedal_model lung_model home_player home_footsteps home_mesh home_hob_render',
   'home_pedal home_serving home_cup home_dishes home_wash home_breath home_typing home_clip home_journey home_reach',
   'walkway_motion home_gait chair_motion home_chair home_uroflow home_bath home_branch time_use_data prior_duration_data',
-  'home_rhythm home_archive bed_motion home_bed home_overnight meal_model pathway specimen home_trace home_intake home_composer',
+  'home_rhythm home_archive bed_motion home_bed home_overnight meal_model pathway specimen home_trace home_intake home_composer home_pair',
 ])
   for (const name of part.split(' ')) require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 
@@ -92,10 +92,72 @@ async function vocabulary() {
     assert.equal(rate.series.length, 31);
   }
 }
+function synchronized(pair) {
+  const x = S.HomePair.make(pair);
+  let difference = 0;
+  for (let m = 0; m <= x.length; m++)
+    for (const [i, lane] of x.lanes.entries()) {
+      const sample = lane.sample(Math.min(m + 0.5, x.length));
+      const { at, scene, segment } = sample;
+      assert.equal(at, lane.plan.start.at + m);
+      assert.equal(scene.at, at);
+      if (m === x.length) assert.equal(segment, null);
+      else assert(segment && segment.start <= m && m < segment.end);
+      for (const [key] of C.metrics) {
+        const n = scene.data[key][at];
+        assert(Number.isFinite(n));
+        difference = Math.max(difference, Math.abs(n - lane.tail.run.data[key][at]));
+      }
+      const food = x.digestion(i, m);
+      near(
+        food.grams.reduce((a, b) => a + b, 0),
+        lane.ledger.mass.consumed[at],
+      );
+      assert(food.portions.every((v) => v >= 0 && v <= 1));
+    }
+  near(difference, 0);
+  return x;
+}
+async function scenes() {
+  const exercise = await draft('자전거 100W 30분, 휴식 10분');
+  const response = await draft('물 400mL 마시고 방광이 200mL 되면 소변');
+  assert.equal(exercise.length, 40);
+  const plan = synchronized(C.align(exercise, response));
+  assert.equal(plan.length, response.length);
+  assert.equal(response.samples[0].at, 42);
+  assert.equal(plan.lanes[0].sample(42.5).specimen.at, 42);
+  assert.equal(plan.lanes[1].sample(42.5).segment.kind, 'padding');
+  assert.equal(plan.lanes[1].sample(30.5).segment.step.reason, 'rest');
+  assert.throws(() => plan.lanes[1].sample(-1), RangeError);
+  assert.throws(() => plan.lanes[1].sample(NaN), RangeError);
+  assert.throws(() => S.HomePair.make(C.align(exercise)), RangeError);
+  const long = await draft('수면 6시간');
+  const day = await draft('20:00, 사과 150g 먹고 소변');
+  const different = synchronized(C.align(day, long));
+  assert.equal(different.length, 360);
+  assert.equal(different.lanes[1].tail.metres, day.day.metres);
+  assert.equal(different.lanes[1].plan.start.start, 1200);
+  const late = await C.project('소파에서 15분 휴식', { ...record, day: exercise.day }, player);
+  const later = await C.project('물 150mL 마시고 25분 뒤 소변', { ...record, day: exercise.day }, player);
+  const more = synchronized(C.align(later, late));
+  assert.equal(more.lanes[0].sample(12.5).at, 52);
+}
 async function compare(text) {
   const a = await draft(text),
     b = await draft(C.change(text, C.slots(text)[0], 1));
   const pair = C.align(b, a);
+  const x = synchronized(pair);
+  assert.deepEqual(x.boundaries, [0, 5, 20, 65, 66, 80, 81]);
+  assert.equal(x.opening('glucose'), 12);
+  const signals = x.signals('glucose');
+  assert.equal(signals.peak, 45);
+  near(signals.gaps[45], -89.169129963);
+  const a12 = x.digestion(0, 12),
+    b12 = x.digestion(1, 12);
+  assert.equal(a12.scale, b12.scale);
+  near(a12.grams[0], 170.955756619);
+  near(b12.grams[0], 22.41954148);
+  near(a12.portions[0] / b12.portions[0], a12.grams[0] / b12.grams[0]);
   assert.equal(a.length, 81);
   assert.equal(b.length, 66);
   assert.equal(a.samples[0].at, 80);
@@ -147,6 +209,7 @@ async function main() {
   const before = JSON.stringify([record, player]);
   const text = edit();
   await compare(text);
+  await scenes();
   await vocabulary();
   assert.equal(JSON.stringify([record, player]), before);
 }

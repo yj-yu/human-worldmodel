@@ -859,5 +859,5 @@
       },
     };
   }
-  S.HomeJourneyView = Object.freeze({ create });
+  S.HomeJourneyView = Object.freeze({ create, layers });
 })(globalThis);

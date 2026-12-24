@@ -55,7 +55,7 @@
      </div>
      <p id="hc-note" role="status"></p>
      <section id="hc-result" hidden aria-label="${t('가상 예측', 'Simulated forecast')}">
-       <div class="hc-title"><b id="hc-time"></b>${button('pin', t('A로 고정', 'Pin as A'), 'pin')}${button('csv', t('CSV 저장', 'Save CSV'), 'data', 'hidden')}</div>
+       <div class="hc-title"><b id="hc-time"></b>${button('pin', t('A로 고정', 'Pin as A'), 'pin')}${button('csv', 'CSV', 'data', 'hidden')}${button('pair', t('나란히 보기', 'Side by side'), 'pair', 'hidden')}</div>
        <div id="hc-path"></div>
        <div class="hc-keys" role="group" aria-label="${t('바꿔 볼 지표', 'Compare a measurement')}">
         ${C.metrics.map(([key, label, en]) => button('key-' + key, t(label, en))).join('')}
@@ -87,7 +87,10 @@
      </div>
    </div>`;
   }
-  function create(host, { l, record, player, initial, errorText, confirm, remember, largeMeal, save }) {
+  function create(
+    host,
+    { l, record, player, initial, errorText, confirm, remember, largeMeal, save, compare },
+  ) {
     const { t } = l;
     const el = (k) => host.querySelector('#hc-' + k);
     const btn = (k) => host.querySelector('[data-co="' + k + '"]');
@@ -247,7 +250,7 @@
       );
       say('path', places.join('  →  '));
       btn('pin').hidden = !!held;
-      btn('csv').hidden = !held;
+      btn('pair').hidden = btn('csv').hidden = !held;
       const warning = [held, current].some((p) => p && largeMeal(p.start, p.result.jobs));
       el('warning').hidden = !warning;
       if (warning)
@@ -426,14 +429,18 @@
       // Avoid flashing an empty chart during a drag, but stale results
       // cannot be pinned or opened for preview.
       host.dataset.state = 'reading';
-      btn('pin').disabled = btn('preview').disabled = btn('csv').disabled = true;
+      btn('pin').disabled = btn('preview').disabled = btn('pair').disabled = btn('csv').disabled = true;
       say('note', t('계산 중…', 'Calculating…'));
       timer = setTimeout(
         () => {
           clearResult();
           evaluate(id, text).then(() => {
             if (id === generation && !closed) {
-              btn('pin').disabled = btn('preview').disabled = btn('csv').disabled = !current?.track;
+              btn('pin').disabled =
+                btn('preview').disabled =
+                btn('pair').disabled =
+                btn('csv').disabled =
+                  !current?.track;
             }
           });
         },
@@ -491,7 +498,8 @@
         el('catalog').open = true;
         held = null;
         hold();
-        if (current?.track) measures();
+        if (current?.track && current.text === raw.value.trim()) measures();
+        else schedule();
         return;
       }
       if (!current?.track || current.text !== raw.value.trim()) return;
@@ -500,6 +508,12 @@
         el('catalog').open = false;
         hold();
         measures();
+      } else if (k === 'pair' && held) {
+        compare(aligned, metric, pointer, (key, minute) => {
+          metric = key;
+          pointer = minute;
+          graph();
+        });
       } else if (k === 'csv' && held) {
         save(new Blob([C.csv(aligned)], { type: 'text/csv;charset=utf-8' }), 'home-comparison.csv');
       } else if (k.startsWith('key-')) {

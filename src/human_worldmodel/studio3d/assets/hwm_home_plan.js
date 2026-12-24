@@ -213,9 +213,9 @@
     room.width = 1176;
     room.height = 900;
     const iris = S.HomeIris.create();
-    function draw(scene) {
-      const width = canvas.clientWidth,
-        height = canvas.clientHeight;
+    function draw(scene, size = canvas) {
+      const width = size.clientWidth,
+        height = size.clientHeight;
       const compact = height <= 532 && !scene.previewSun;
       const area = scene.mapFrame;
       const k = area

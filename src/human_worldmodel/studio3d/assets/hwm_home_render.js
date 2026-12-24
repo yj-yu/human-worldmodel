@@ -1069,7 +1069,7 @@
       cast(full, S.HomeActor.floorPose(full).center);
       return section?.rig ?? null;
     }
-    function render(view, scene, moving = false) {
+    function render(view, scene, moving = false, size = canvas) {
       const { plan, p, minute, lights, highlight } = scene;
       const fabric = scene.fabric ?? 'cotton';
       const wet = scene.shown && S.HomeGarment?.pattern(scene.shown, fabric);
@@ -1082,8 +1082,8 @@
       const ray = building ? sunlight.ray : reference;
       const sunKey = sunlight.ray.join('|');
       const sky = Math.max(0, S.HomeMap.skies.indexOf(scene.sky));
-      const w = Math.max(1, canvas.clientWidth),
-        h = Math.max(1, canvas.clientHeight);
+      const w = Math.max(1, size.clientWidth),
+        h = Math.max(1, size.clientHeight);
       const pane = !plan && !scene.cabinet ? mirrorRegion(view) : null;
       // A first-person viewer of a mini lung has no visible torso. Leave the
       // finished room intact while the independent organ canvas animates.

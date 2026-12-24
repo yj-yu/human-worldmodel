@@ -109,7 +109,7 @@
       const top = portrait ? (s.studying ? 143 : 126) : short ? 53 : 83;
       const bottom = s.studying ? (short && aspect * height >= 480 ? 65 : 123) : height <= 430 ? 132 : 166;
       const available = Math.max(height * 0.337, height - top - bottom);
-      const center = 0.929 + (top - bottom) / available;
+      const center = s.comparing && couch ? 0.84 : 0.929 + (top - bottom) / available;
       const shoes = !!(s.target && !s.action && s.orbit.feet);
       const walk = !!(s.target && !s.action && !s.tray?.length && !shoes);
       // Aim between the eyes and the working hands. For wall-backed
@@ -191,7 +191,11 @@
       let fov = clip(0.792 * (1.45 / aspect) ** 0.32, 0.733, 1.423);
       if (id === 'desk')
         fov = clip(2 * Math.atan(0.173 / ((distance * s.orbit.zoom + 0.054) * aspect)), 0.484, 1.78);
-      if (walk || shoes || couch) {
+      if (s.comparing && couch) {
+        // Each split view owns an unobstructed pane. Its controls sit
+        // outside the viewport, so reserve only the local caption.
+        fov = clip(2 * Math.atan(Math.max(0.79, 0.55 / aspect) / (distance * s.orbit.zoom)), 0.31, 1.6);
+      } else if (walk || shoes || couch) {
         // Leave room for the controls under the contact points.
         const span = couch
           ? Math.max(1.225, height / available)
