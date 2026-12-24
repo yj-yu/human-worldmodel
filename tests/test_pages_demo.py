@@ -673,12 +673,12 @@ def test_inspired_air_keeps_the_route_when_the_fixed_sampler_moves(staged_page):
     assert pane.evaluate("e=>e.scrollWidth<=e.clientWidth")
     assert number("at") == 11
     assert number("litres") == pytest.approx(405.247, abs=0.001)
-    assert number("plan") == pytest.approx(4.45585, abs=0.00001)
-    assert number("alt") == pytest.approx(3.86998, abs=0.00001)
-    assert number("fixed") == pytest.approx(9.55908, abs=0.00001)
+    assert number("plan") == pytest.approx(4.45614, abs=0.00001)
+    assert number("alt") == pytest.approx(3.86991, abs=0.00001)
+    assert number("fixed") == pytest.approx(9.55334, abs=0.00001)
     page.select_option("#haf-site", "bed")
     page.wait_for_selector("#hm-journey-air[data-site=bed]")
-    assert number("plan") == pytest.approx(4.45585, abs=0.00001)
+    assert number("plan") == pytest.approx(4.45614, abs=0.00001)
     assert number("fixed") < 4
     with page.expect_download() as item:
         page.locator('[data-hm="journey-air-csv"]').click()
@@ -695,7 +695,7 @@ def test_inspired_air_keeps_the_route_when_the_fixed_sampler_moves(staged_page):
         assert float(data[22][name]) == pytest.approx(number(attr))
     assert float(data[23]["path_pm25_ug"]) == pytest.approx(number("alt"))
     fixed = number("fixed")
-    for method, expected in (("cell", 4.455851), ("blend", 4.425014)):
+    for method, expected in (("cell", 4.456144), ("blend", 4.425342)):
         page.select_option("#haf-method", method)
         page.wait_for_selector(f"#hm-journey-air[data-method={method}]")
         assert number("plan") == pytest.approx(expected, abs=1e-6)
@@ -709,8 +709,8 @@ def test_inspired_air_keeps_the_route_when_the_fixed_sampler_moves(staged_page):
     assert posed[0]["face_x_m"] == ""
     assert float(posed[22]["face_blended_pm25_ug"]) == pytest.approx(number("plan"))
     assert float(posed[22]["face_blended_pm25_ug_step"]) == pytest.approx(number("passed"))
-    assert float(posed[60]["face_cell_pm25_ug"]) == pytest.approx(7.843300)
-    assert float(posed[60]["face_blended_pm25_ug"]) == pytest.approx(7.768126)
+    assert float(posed[60]["face_cell_pm25_ug"]) == pytest.approx(7.842975)
+    assert float(posed[60]["face_blended_pm25_ug"]) == pytest.approx(7.767847)
     assert all(all(b[key] == v for key, v in a.items()) for a, b in zip(data, posed, strict=True))
     select("co2")
     assert page.locator("#haf-reference").is_hidden()
@@ -757,7 +757,7 @@ def test_room_flow_preview_moves_a_probe_and_never_commits_the_forecast(staged_p
     wait("at", 10)
     wait("render", "canvas")
     wait("key", "pm")
-    assert number("plan") == pytest.approx(25.721, abs=0.005)
+    assert number("plan") == pytest.approx(25.717, abs=0.005)
     assert number("alt") == pytest.approx(10.038, abs=0.005)
     data = export()
     assert len(data) == 62
@@ -772,7 +772,7 @@ def test_room_flow_preview_moves_a_probe_and_never_commits_the_forecast(staged_p
     page.select_option("#haf-site", "bike")
     act("co2")
     wait("key", "co2")
-    assert number("plan") == pytest.approx(1651.80, abs=0.1)
+    assert number("plan") == pytest.approx(1651.64, abs=0.1)
     page.locator("#haf-time").press("End")
     wait("at", 30)
     assert number("plan") < 600

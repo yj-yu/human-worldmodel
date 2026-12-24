@@ -347,8 +347,10 @@
     const dt = 60 / steps,
       h = Float64Array.from(volume, (v) => dt / v);
     const dg = make(n),
-      dp = make(n);
-    function advance(data, source, ambient, first, last, litres0 = 0, litres1 = litres0) {
+      dp = make(n),
+      predG = make(n),
+      predP = make(n);
+    function begin(data, source, ambient, first, last, litres0 = 0, litres1 = litres0) {
       if (
         !(
           Number.isInteger(source) &&
@@ -367,21 +369,27 @@
         outP = 0,
         surface = 0,
         area = 0;
-      for (let k = 0; k < steps; k++) {
+      function flux(co2, pm, sourceRate) {
         const scrub = pm[filter] * clean;
         filtered += scrub;
+        let gasLoss = 0,
+          dustLoss = 0,
+          deposit = 0;
         for (let i = 0; i < n; i++) {
           const gOut = co2[i] * exhaust[i],
             pOut = pm[i] * exhaust[i],
             deposited = pm[i] * wall[i];
-          outG += gOut;
-          outP += pOut;
-          surface += deposited;
+          gasLoss += gOut;
+          dustLoss += pOut;
+          deposit += deposited;
           dg[i] = supply[i] - gOut;
           dp[i] = ambient * entry[i] - pOut - deposited;
         }
-        // Source L/min -> ppm m³/s. Midpoints integrate a linear ramp.
-        dg[source] += (mix(first, last, (k + 0.5) / steps) * 1000) / 60;
+        outG += gasLoss;
+        outP += dustLoss;
+        surface += deposit;
+        // L/min to ppm m³/s
+        dg[source] += (sourceRate * 1000) / 60;
         dp[filter] -= scrub;
         for (let e = 0; e < m; e++) {
           const i = from[e],
@@ -395,33 +403,58 @@
           dp[i] -= dust;
           dp[j] += dust;
         }
-        area += pm[source] + 0.5 * h[source] * dp[source];
-        // Within one numerical step use C(u)=C0+u·dC and V(u)=V0+u·dV,
-        // u in [0,1]. The product has a quadratic term. Integrate before
-        // converting L/min × µg/m³ into µg over this fraction of a minute.
-        const rate = litres0 + k * slope;
-        const weight = norm * (rate + 0.5 * slope);
-        const change = norm * (0.5 * rate + slope / 3);
-        for (let i = 0; i < n; i++) {
-          co2[i] += h[i] * dg[i];
-          const diff = h[i] * dp[i];
-          inspired[i] += weight * pm[i] + change * diff;
-          pm[i] += diff;
-        }
       }
-      return {
-        emitted: mid(first, last) * 1000,
-        gasIn: sum(supply) * 60,
-        gasOut: outG * dt,
-        dustIn: sum(entry) * ambient * 60,
-        dustOut: outP * dt,
-        deposited: surface * dt,
-        filtered: filtered * dt,
-        near: area / steps,
-        passed: inspired[source] - before,
+      // Only yield at full step boundaries. Both trajectories can reuse
+      // the scratch arrays, including when they have the same opening.
+      let cursor = 0;
+      return function resume(deadline = Infinity) {
+        // SSPRK(2,2) (Heun). Both forward steps obey the same positivity
+        // restriction. Average their boundary fluxes with identical weights.
+        for (let k = cursor; k < steps; k++) {
+          flux(co2, pm, mix(first, last, k / steps));
+          for (let i = 0; i < n; i++) {
+            predG[i] = co2[i] + h[i] * dg[i];
+            predP[i] = pm[i] + h[i] * dp[i];
+          }
+          flux(predG, predP, mix(first, last, (k + 1) / steps));
+          // Second-order dense output C(u)=C0+u·b+u²·c, 0 ≤ u ≤ 1.
+          // Its midpoint Bézier control is (C0 + predictor)/2, so it
+          // stays nonnegative. Integrate C(u) times a linear breathing
+          // rate exactly, including the cubic term. L × µg/m³ → µg.
+          const v = litres0 + k * slope;
+          const m0 = norm * (v + slope / 2),
+            m1 = norm * (v / 2 + slope / 3),
+            m2 = norm * (v / 3 + slope / 4);
+          for (let i = 0; i < n; i++) {
+            co2[i] = 0.5 * (co2[i] + predG[i] + h[i] * dg[i]);
+            const a = pm[i],
+              b = predP[i] - a,
+              c = 0.5 * (h[i] * dp[i] - b);
+            inspired[i] += m0 * a + m1 * b + m2 * c;
+            if (i === source) area += a + 0.5 * b + c / 3;
+            pm[i] = a + b + c;
+          }
+          if (deadline !== Infinity && (k & 7) === 7 && k + 1 < steps && performance.now() >= deadline) {
+            cursor = k + 1;
+            return null;
+          }
+        }
+        cursor = steps;
+        return {
+          emitted: mid(first, last) * 1000,
+          gasIn: sum(supply) * 60,
+          gasOut: outG * (dt / 2),
+          dustIn: sum(entry) * ambient * 60,
+          dustOut: outP * (dt / 2),
+          deposited: surface * (dt / 2),
+          filtered: filtered * (dt / 2),
+          near: area / steps,
+          passed: inspired[source] - before,
+        };
       };
     }
-    return { field, steps, dt, limit, filter, diffusion, advance };
+    const advance = (...args) => begin(...args)();
+    return { field, steps, dt, limit, filter, diffusion, advance, begin };
   }
   S.HomeRoomFlow = Object.freeze({ mesh, wind, mean, state, transport, stencil, sample });
 })(globalThis);

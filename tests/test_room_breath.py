@@ -19,13 +19,15 @@ def test_room_breath_minute_samples_agree_with_augmented_exponential():
     for row in checks:
         # Numerical regression envelopes for this demonstration. These
         # thresholds do not specify real-world sensor or model accuracy.
-        assert row["max_abs_pm_ug_m3"] < 0.36
-        assert row["max_abs_fixed_ug"] < 0.017
-        assert row["max_abs_step_ug"] < 0.0007
+        assert row["max_abs_co2_ppm"] < 0.60
+        assert row["max_abs_pm_ug_m3"] < 0.013
+        assert row["max_abs_fixed_ug"] < 0.0018
+        assert row["max_abs_step_ug"] < 1.4e-6
         base, half, quarter = row["max_abs_route_ug"]
-        assert base < 0.002
-        assert max(row["max_abs_face_ug"]) < 0.002
+        assert base < 5.5e-6
+        assert base < row["max_abs_euler_ug"] / 250
+        assert max(row["max_abs_face_ug"]) < 5.5e-6
         assert max(row["face_ug"]) < row["window_ref_ug"]
-        assert 0.48 < half / base < 0.52
-        assert 0.48 < quarter / half < 0.52
+        assert 0.24 < half / base < 0.26
+        assert 0.24 < quarter / half < 0.26
         assert row["route_ref_ug"] < row["window_ref_ug"]

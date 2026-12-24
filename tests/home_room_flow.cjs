@@ -106,8 +106,9 @@ near(R.mean(test.pm), P.step(P.rates(closed), 12, 50, 0, 0).indoor, 0.0001);
 assert.throws(() => R.transport(closed, -0.1), RangeError);
 assert.throws(() => small.advance(test, 0, -1, 0, 0), RangeError);
 
-// No internal mixing, closed aperture, one update. Integrate the two
-// linear ramps explicitly, including their covariance and the L to m³ factor.
+// No mixing, closed aperture, one Heun step. Particle concentration
+// is quadratic in local time, breathing rate linear. Check all four
+// terms of the cubic against their integrals and the unit conversion.
 const isolated = R.transport(closed, 0);
 assert.equal(isolated.steps, 1);
 for (const [v0, v1] of [
@@ -119,11 +120,14 @@ for (const [v0, v1] of [
   const data = R.state(420, 14);
   const q = isolated.advance(data, 0, 50, 0, 0, v0, v1);
   const dx = (50 * P.penetration * A.background - 14 * (A.background + P.surface)) / 60;
-  const expected = ((14 * (v0 + v1)) / 2 + dx * (v0 / 2 + (v1 - v0) / 3)) / 1000;
-  near(q.near, 14 + dx / 2, 1e-11);
+  const quadratic = (-dx * (A.background + P.surface)) / 120;
+  const mean = 14 + dx / 2 + quadratic / 3;
+  const first = 14 / 2 + dx / 3 + quadratic / 4;
+  const expected = (v0 * mean + (v1 - v0) * first) / 1000;
+  near(q.near, mean, 1e-11);
   near(q.passed, expected, 1e-11);
   for (const m of data.inspired) near(m, expected, 1e-11);
-  near(data.pm[0], 14 + dx);
+  near(data.pm[0], 14 + dx + quadratic);
 }
 for (const invalid of [-0.1, NaN, Infinity]) {
   assert.throws(() => isolated.advance(test, 0, 50, 0, 0, invalid, 0), RangeError);
@@ -239,13 +243,13 @@ async function breathedAir(win) {
     }
   }
   near(a[11].breath.litres, 405.24723893);
-  near(a[11].breath.path, 4.45585097);
-  near(a[11].inspired[win.index], 9.559075, 1e-6);
+  near(a[11].breath.path, 4.45614404);
+  near(a[11].inspired[win.index], 9.553344, 1e-6);
   assert(a[11].breath.minute > a[10].breath.minute);
   assert(a[11].breath.litres - a[10].breath.litres < a[10].breath.litres - a[9].breath.litres);
-  near(a[30].breath.path, 7.84329960);
-  near(s.other[30].breath.path, 5.5354514);
-  near(a[30].inspired[win.index], 13.692677, 1e-6);
+  near(a[30].breath.path, 7.8429755);
+  near(s.other[30].breath.path, 5.53532209);
+  near(a[30].inspired[win.index], 13.686609, 1e-6);
   near(a[30].breath.box, P.read(route.day).inspired - P.read(day).inspired);
   const csv = V.csv(s, win, 480, true)
     .trim()
@@ -260,9 +264,9 @@ async function breathedAir(win) {
   near(+csv[23][32], a[11].breath.path);
   near(+csv[23][33], a[11].inspired[win.index]);
   near(+csv[24][35], s.other[11].breath.box);
-  near(a[11].breath.blend, 4.425014, 1e-6);
-  near(a[30].breath.cell, 7.843300, 1e-6);
-  near(a[30].breath.blend, 7.768126, 1e-6);
+  near(a[11].breath.blend, 4.425342, 1e-6);
+  near(a[30].breath.cell, 7.842975, 1e-6);
+  near(a[30].breath.blend, 7.767847, 1e-6);
   near(s.other[30].breath.blend, s.other[30].breath.path);
   for (let i = 0; i < s.rows.length; i++) {
     const { cell, weights } = s.rows[i].face;
@@ -285,8 +289,8 @@ async function breathedAir(win) {
   const posedScene = J.sceneAt(route, J.seek(route, 11)).scene;
   const view = lens.observe(posedScene, s.frame(11), 'blend', s.override);
   const alternate = lens.observe(posedScene, s.frame(11, true), 'blend', s.override);
-  near(view.value, 19.739754, 1e-6);
-  near(view.ng, 23.687362, 1e-6);
+  near(view.value, 19.732199, 1e-6);
+  near(view.ng, 23.678297, 1e-6);
   near(alternate.value, view.values[1]);
   assert(alternate.ng < view.ng);
   for (const axis of Object.values(view.axes)) near(Math.hypot(...axis), 1);
@@ -396,10 +400,33 @@ async function main() {
   assert.equal(report[21][11], 'bike');
   assert.equal(report[23][11], 'sofa');
   assert.equal(report[1][11], '');
+  // Finish eight complete substeps per call with a zero time budget.
+  // A partial minute cannot leak into the CSV or a snapshot. Lose only
+  // the alternate accumulator when its aperture changes part way.
+  const paused = V.create(track);
+  assert.equal(paused.advance(1, 0), 0);
+  assert.equal(paused.actual.length, 1);
+  assert.equal(paused.other.length, 1);
+  assert.equal(paused.frame(1), null);
+  assert.throws(() => V.csv(paused, win, 480), RangeError);
+  for (let i = 0; i < 100 && paused.actual.length === 1; i++) paused.advance(1, 0);
+  assert.equal(paused.actual.length, 2);
+  assert.equal(paused.current(), 0);
+  assert.equal(paused.advance(1, 0), 0);
+  paused.change(100);
+  assert.equal(paused.advance(1), 1);
+  for (const item of [paused.actual, paused.other]) assert.deepEqual(item[1], sim.actual[1]);
+  // Change during primary integration too, retaining that work.
+  paused.advance(2, 0);
+  paused.change(0);
+  assert.equal(paused.advance(2), 2);
+  assert.deepEqual(paused.actual[2], sim.actual[2]);
+  assert.deepEqual(paused.other[2], sim.other[2]);
   sim.change(100);
   assert.equal(sim.current(), 0);
   const stop = sim.advance(30, 0);
-  assert.equal(stop, 1);
+  assert.equal(stop, 0);
+  assert.equal(sim.frame(1), null);
   sim.advance();
   assert.deepEqual(sim.actual.at(-1).co2, sim.other.at(-1).co2);
   assert.deepEqual(sim.actual.at(-1).pm, sim.other.at(-1).pm);

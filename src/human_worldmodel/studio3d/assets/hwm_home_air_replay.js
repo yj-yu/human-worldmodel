@@ -130,7 +130,10 @@
       }
       return solver.get(key);
     }
-    function step(compare) {
+    // At most one partly integrated minute per trajectory. History and
+    // export stay on snapshots until both arms finish the same minute.
+    const pending = [null, null];
+    function begin(compare) {
       const state = compare ? alternate : primary,
         history = compare ? other : actual;
       const row = rows[history.length - 1];
@@ -141,7 +144,7 @@
       const fixed = state.inspired;
       const leftCell = fixed[cell],
         leftBlend = R.sample(fixed, weights);
-      const budget = use(row, compare).advance(
+      const resume = use(row, compare).begin(
         state,
         row.source,
         outdoor,
@@ -150,32 +153,38 @@
         litres0,
         litres1,
       );
-      // One increment at the occupied cell per completed minute. Never
-      // difference cumulative readings at two different positions. Keep
-      // the well-mixed diary as an independent same-window comparison.
-      const prior = history.at(-1).breath;
-      const cellStep = fixed[cell] - leftCell;
-      const blendStep = R.sample(fixed, weights) - leftBlend;
-      const rates = P.rates(compare ? { ...room, opening: override } : room);
-      const box = P.step(rates, prior.indoor, outdoor, litres0, litres1);
-      history.push(
-        snapshot(state, budget, {
-          path: prior.path + budget.passed,
-          minute: budget.passed,
-          cellStep,
-          blendStep,
-          cell: prior.cell + cellStep,
-          blend: prior.blend + blendStep,
-          litres: prior.litres + 0.5 * (litres0 + litres1),
-          box: prior.box + box.inspired,
-          indoor: box.indoor,
-        }),
-      );
+      return (deadline) => {
+        const budget = resume(deadline);
+        if (!budget) return false;
+        // One increment at the occupied cell per completed minute. Never
+        // difference cumulative readings at two different positions. Keep
+        // the well-mixed diary as an independent same-window comparison.
+        const prior = history.at(-1).breath;
+        const cellStep = fixed[cell] - leftCell;
+        const blendStep = R.sample(fixed, weights) - leftBlend;
+        const rates = P.rates(compare ? { ...room, opening: override } : room);
+        const box = P.step(rates, prior.indoor, outdoor, litres0, litres1);
+        history.push(
+          snapshot(state, budget, {
+            path: prior.path + budget.passed,
+            minute: budget.passed,
+            cellStep,
+            blendStep,
+            cell: prior.cell + cellStep,
+            blend: prior.blend + blendStep,
+            litres: prior.litres + 0.5 * (litres0 + litres1),
+            box: prior.box + box.inspired,
+            indoor: box.indoor,
+          }),
+        );
+        return true;
+      };
     }
     function change(opening) {
       if (!Number.isInteger(opening) || opening < 0 || opening > 100) throw new RangeError('window');
       if (override === opening) return;
       override = opening;
+      pending[1] = null;
       other.splice(1);
       // Restart from the original doubles, avoiding round-off from
       // back-projecting the displayed spatial mean into the grid.
@@ -185,8 +194,10 @@
       const end = Math.min(rows.length, until - start.at);
       const deadline = budget === Infinity ? Infinity : performance.now() + budget;
       while (actual.length <= end || other.length <= end) {
-        if (actual.length <= other.length) step(false);
-        else step(true);
+        const branch = actual.length > other.length ? 1 : 0;
+        pending[branch] ??= begin(branch === 1);
+        if (!pending[branch](deadline)) break;
+        pending[branch] = null;
         if (deadline !== Infinity && performance.now() >= deadline) break;
       }
       return current();

@@ -95,6 +95,8 @@ async function main() {
       volume,
       station,
       initial: P.read(day).indoor,
+      ppm: A.read(day).ppm,
+      outside: A.outside,
       background: A.background,
       penetration: P.penetration,
       surface: P.surface,
@@ -130,7 +132,9 @@ async function main() {
         const { cell, blend } = s.actual[i + 1].breath;
         return { anchor: face.cell, weights: face.weights, cell, blend };
       });
-      dump({ d, reverse, steps, F, inlet, outlet, rows, trace, summary, probes });
+      const sources = s.rows.map((r) => [r.first, r.last]);
+      const gas = s.actual.slice(1).map((a) => a.co2);
+      dump({ d, reverse, steps, F, inlet, outlet, rows, trace, summary, probes, sources, gas });
     }
 }
 main().catch((e) => {
