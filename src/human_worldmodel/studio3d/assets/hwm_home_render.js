@@ -9,11 +9,13 @@
     const { p, yaw, pitch, plan = false, bob = 0, height = 1.54, zoom = 1 } = scene;
     const aspect = w / h;
     let eye, target, fov;
-    const tracking = scene.cabinet
-      ? S.HomePantry.lens(aspect)
-      : !plan && scene.follow && rig
-        ? rig.frame(aspect, scene, dt, h)
-        : null;
+    const tracking =
+      scene.windowShot ||
+      (scene.cabinet
+        ? S.HomePantry.lens(aspect)
+        : !plan && scene.follow && rig
+          ? rig.frame(aspect, scene, dt, h)
+          : null);
     if (tracking) ({ eye, target, fov } = tracking);
     else rig?.reset();
     if (plan) {
@@ -870,9 +872,9 @@
     function projectSun(key, roomVP, lightVP, cabinet, wind) {
       // Reserve the extra depth texture only in a sunlit moving scene.
       // Reuse texture unit 9 between glazing passes.
-      if (building && wind && stripMap === undefined) stripMap = shadowMap(9, stripSize);
-      const separate = !!(wind && stripMap);
-      const roomStamp = key + '@' + (position ?? '') + ':' + Number(separate);
+      if (building && wind?.gain && stripMap === undefined) stripMap = shadowMap(9, stripSize);
+      const separate = !!(wind?.gain && stripMap);
+      const roomStamp = key + '@' + (position ?? '') + ':' + (separate ? 'wind' : (wind?.spread ?? 0));
       if (separate && stripKey !== key + '@' + wind.key) {
         stripMap(roomVP, strips);
         stripKey = key + '@' + wind.key;
@@ -1331,7 +1333,7 @@
       if (!scene.cabinet) cast(full, center);
       if (flexible?.pose(wind)) strips.update(flexible.geometry.vertices);
       if (day[1] > 0.002) projectSun(sunKey, roomVP, lightVP, scene.cabinet, wind);
-      const movingSun = day[1] > 0.002 && wind && stripMap;
+      const movingSun = day[1] > 0.002 && wind?.gain && stripMap;
       function pass(lens, shape, x, y, plane, frame, bank, defer = false, edges = null) {
         gl.viewport(0, 0, x, y);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

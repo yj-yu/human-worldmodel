@@ -55643,6 +55643,188 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   height: 100%;
   font-size: 13px;
 }
+/* Window preview keeps the camera between two compact control rows. */
+#hm-root #hm-journey.hm-breeze {
+  padding: max(8px, min(2.2vw, 2.5vh));
+  gap: 0;
+}
+#hm-root .hm-breeze :is(header, header strong, nav, .hm-br-stats, .hm-br-note, .hm-br-controls) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#hm-root #hm-journey.hm-breeze .hm-glass {
+  flex: 0 0 auto;
+  pointer-events: auto;
+  width: min(100%, 704px);
+  font-size: 13px;
+  line-height: 1.38;
+}
+#hm-root .hm-breeze header {
+  padding: 5px;
+  color: var(--hm-quiet);
+}
+#hm-root .hm-breeze header strong {
+  font-size: 15px;
+}
+#hm-root .hm-breeze header svg {
+  color: var(--hm-accent);
+}
+#hm-root .hm-breeze header span {
+  color: var(--hm-quiet);
+  font-size: 11px;
+}
+#hm-root .hm-breeze header nav {
+  gap: 0;
+  margin-left: auto;
+}
+#hm-root .hm-breeze [data-breeze] {
+  white-space: nowrap;
+  padding: 6px 12px;
+  min-height: 36px;
+  min-width: 36px;
+  line-height: 1.2;
+}
+#hm-root .hm-breeze [aria-pressed='true'] {
+  color: var(--hm-accent);
+  background: #68cdb52a;
+}
+#hm-root .hm-breeze button[data-breeze='review'],
+#hm-root .hm-breeze button[data-breeze='play'] {
+  background: var(--hm-warm);
+  color: #2c2012;
+}
+#hm-root .hm-breeze header strong + span + button {
+  margin-left: auto;
+}
+#hm-br-stage {
+  width: 100%;
+  flex: 1 1 0;
+  touch-action: none;
+  cursor: grab;
+}
+#hm-br-stage:active { cursor: grabbing; }
+#hm-root .hm-breeze section {
+  padding: 13px 19px 11px;
+  font-weight: 490;
+}
+#hm-root .hm-breeze .hm-br-stats {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--hm-line);
+  padding-bottom: 11px;
+  margin-bottom: 11px;
+  white-space: nowrap;
+}
+#hm-root .hm-breeze .hm-br-stats b {
+  color: var(--hm-accent);
+  font-weight: 660;
+  font-size: 15px;
+  margin-left: 3px;
+}
+#hm-root .hm-breeze #hm-br-wait {
+  color: var(--hm-warm);
+  border-left: 1px solid var(--hm-line);
+  padding-left: 4%;
+}
+#hm-root .hm-breeze .hm-br-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+#hm-root #hm-sheet .hm-breeze label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0;
+  align-items: center;
+  color: var(--hm-ink);
+  font-size: inherit;
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+#hm-root #hm-sheet .hm-breeze label output { color: var(--hm-accent); }
+#hm-root #hm-sheet .hm-breeze input[type='range'] {
+  margin: 0;
+  max-width: 100%;
+  border: none;
+  background: none;
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 26px;
+  height: 30px;
+  grid-column: 1 / -1;
+  accent-color: var(--hm-accent);
+  cursor: ew-resize;
+}
+#hm-root #hm-sheet .hm-br-controls label {
+  display: flex;
+  flex: 1;
+  gap: 9px;
+}
+#hm-root #hm-sheet .hm-br-controls output {
+  flex: 0 0 4em;
+  order: 1;
+  text-align: right;
+  color: var(--hm-warm);
+}
+#hm-root .hm-breeze .hm-br-note {
+  justify-content: space-between;
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--hm-quiet);
+}
+@media (max-width: 650px) {
+  #hm-root #hm-journey.hm-breeze .hm-glass {
+    font-size: 12px;
+  }
+  #hm-root .hm-breeze header {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  #hm-root .hm-breeze header nav {
+    order: 2;
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+  #hm-root .hm-breeze header span { display: none; }
+  #hm-root .hm-breeze header strong { font-size: 14px; }
+  #hm-root .hm-breeze [data-breeze='review'] { margin-left: auto; }
+  #hm-root .hm-breeze header nav button { flex: 1; }
+  #hm-root .hm-breeze section { padding: 9px 11px; }
+  #hm-root .hm-breeze .hm-br-stats {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 4px 8px;
+    padding-bottom: 7px;
+    margin-bottom: 8px;
+  }
+  #hm-root .hm-breeze #hm-br-wait {
+    border: none;
+    padding-left: 0;
+  }
+  #hm-root .hm-breeze .hm-br-stats span:nth-child(even) { text-align: right; }
+  #hm-root .hm-breeze .hm-br-stats b { font-size: 13px; }
+  #hm-root .hm-breeze .hm-br-fields { gap: 0 15px; grid-template-columns: 1fr 1fr; }
+  #hm-root #hm-sheet .hm-breeze .hm-br-fields label:last-child {
+    grid-column: 1/-1; display: flex; gap: 10px;
+  }
+  #hm-root #hm-sheet .hm-breeze .hm-br-fields label:last-child output {
+    order: 1; text-align: right; flex: 0 0 3em;
+  }
+  #hm-root .hm-breeze .hm-br-note { font-size: 10px; }
+}
+@media (max-height: 490px) {
+  #hm-root #hm-journey.hm-breeze { padding: 4px; }
+  #hm-root .hm-breeze section { padding: 5px 12px; }
+  #hm-root .hm-breeze .hm-br-note { margin-top: 1px; }
+  #hm-root .hm-breeze .hm-br-stats { margin-bottom: 4px; padding-bottom: 4px; }
+  #hm-root .hm-breeze header { padding: 2px; }
+  #hm-root .hm-breeze header span { display: none; }
+  #hm-root .hm-breeze header nav { order: 0; flex: 0 1 auto; }
+  #hm-root .hm-breeze header strong { display: none; }
+  #hm-root .hm-breeze [data-breeze] { min-height: 30px; padding: 4px 7px; }
+}
 #hwm-world .hm-dialog:has(#hm-root[data-journey]) .w-dialog-head {
   display: none;
 }

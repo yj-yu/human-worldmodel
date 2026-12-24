@@ -235,6 +235,10 @@
         project: ([x, , z]) => [cx + x * k, cy + z * k, 1],
         ground: (x, y) => [(x - cx) / k, (y - cy) / k],
       };
+      if (scene.breezeProfile) {
+        scene.breezeProfile(ctx, width, height, scene);
+        return view;
+      }
       if (scene.eyeDiagram) {
         iris(ctx, width, height, scene.eyeDiagram);
         return view;

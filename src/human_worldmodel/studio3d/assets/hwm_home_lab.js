@@ -106,6 +106,7 @@
       dishes = [],
       pot = null,
       leftover = null;
+    let curtains = cached?.curtains ?? 0;
     let lights = cached?.lights || 'auto',
       sky = cached?.sky || 'clear',
       sun = cached?.sun ?? S.HomeSun.standard,
@@ -469,6 +470,7 @@
         date: sun.date,
         facing: String(sun.facing),
         opening: String(d.opening),
+        curtains: String(curtains),
         ppm: gas.ppm.toFixed(3),
         pm: dust.indoor.toFixed(4),
         outdoor: String(dust.outdoor),
@@ -580,6 +582,7 @@
       report('');
       $('heading').textContent = panelTitle(page);
       content.innerHTML = html;
+      if ($('drape')) $('drape').value = curtains;
       $('error').hidden = true;
       sheet.hidden = false;
       sheet.scrollTop = 0;
@@ -588,7 +591,7 @@
     function save(view = false) {
       const saved = structuredClone(player);
       P.stop(saved);
-      undo = [...undo.slice(-23), { player: saved, day, lights, sky, sun, view }];
+      undo = [...undo.slice(-23), { player: saved, day, lights, sky, sun, curtains, view }];
     }
     function halt(paused) {
       const button = $('freeze');
@@ -1430,7 +1433,7 @@
         );
       }
     }
-    function applyRoom({ day: next, lights: lamp, sky: outside, sun: solar = sun }) {
+    function applyRoom({ day: next, lights: lamp, sky: outside, sun: solar = sun, spread = curtains }) {
       if (
         next.at === day.at &&
         next.entry === day.entry &&
@@ -1445,6 +1448,7 @@
         next.person.thermalSweat === day.person.thermalSweat &&
         next.person.sleepPulse === day.person.sleepPulse &&
         next.person.fixedInsulinClock === day.person.fixedInsulinClock &&
+        spread === curtains &&
         lamp === lights &&
         outside === sky &&
         S.HomeSun.same(solar, sun)
@@ -1454,6 +1458,7 @@
       save();
       if (next.opening !== day.opening) sound.play('latch', 0.121);
       day = next;
+      curtains = spread;
       lights = lamp;
       sky = outside;
       sun = solar;
@@ -1462,7 +1467,7 @@
     }
     function commitWindow(next) {
       if (busyNow()) return;
-      applyRoom({ day: next, lights, sky });
+      applyRoom({ day: next, lights, sky, spread: $('drape')?.valueAsNumber ?? curtains });
       close();
       refresh();
       report(
@@ -1499,7 +1504,11 @@
       if (!journey) return;
       journey.dispose();
       journey = null;
-      if (['#world/food-trace', '#world/motility', '#world/airflow'].includes(root.location.hash)) {
+      if (
+        ['#world/food-trace', '#world/motility', '#world/airflow', '#world/breeze'].includes(
+          root.location.hash,
+        )
+      ) {
         try {
           root.history.replaceState(root.history.state, '', '#world/home');
         } catch {
@@ -1536,6 +1545,53 @@
       route = steps.map(({ job }) => ({ ...job, hold }));
       refresh();
       return followRoute();
+    }
+    function previewBreeze(direct = false) {
+      if (journey || busyNow()) return;
+      if (direct) {
+        menu('time');
+        $('window-panel').open = true;
+      }
+      const room = airPanel.read($, day);
+      const restore = () => {
+        endJourney();
+        scope.querySelector('[data-hm="breeze-open"]')?.focus({ preventScroll: true });
+      };
+      const review = (choice, spread) => {
+        endJourney();
+        $('drape').value = spread;
+        $('max-ach').value = choice.maxAch;
+        $('opening').value = choice.opening;
+        $('opening').dispatchEvent(new Event('input', { bubbles: true }));
+        $('opening').scrollIntoView({ block: 'center' });
+        $('opening').focus({ preventScroll: true });
+      };
+      const auto =
+        !scene.flat &&
+        S.HomeBreath.idlePace().permitted(
+          scene.idleMode,
+          root.matchMedia('(prefers-reduced-motion: reduce)').matches,
+          scene.diagnostics()?.software,
+          root.navigator?.connection?.saveData,
+        );
+      journey = S.HomeBreezeView.create({
+        scope,
+        day,
+        t,
+        flat: scene.flat,
+        curtains: direct && !curtains ? 74 : $('drape').valueAsNumber,
+        room: direct && !room.opening ? H.vent(room, 100) : room,
+        weather: {
+          lights: $('lights')?.value || lights,
+          sky: $('settings')?.elements.namedItem('hm-sky')?.value || sky,
+          sun,
+        },
+        redraw: scene.redraw,
+        back: direct ? () => close() : restore,
+        review,
+        auto,
+      });
+      scene.redraw();
     }
     function previewJourney(inspect = false) {
       overnight?.pause();
@@ -1851,6 +1907,10 @@
         status('');
         busy = false;
         refresh();
+        if (result.breeze) {
+          $('input').value = '';
+          return previewBreeze(true);
+        }
         if (result.uroflow) {
           $('input').value = '';
           return voidReplay();
@@ -2002,6 +2062,7 @@
       lights = 'auto';
       sky = 'clear';
       sun = S.HomeSun.standard;
+      curtains = 0;
       Object.assign(player, P.initial(), { plan: player.plan, follow: player.follow });
       refresh();
     }
@@ -2084,7 +2145,7 @@
             const solar = S.HomeSunView.read($);
             if (!M.skies.includes(outside) || !solar) throw new RangeError('homeEvent');
             if (!S.HomeClock.speeds.includes(rate) || (rate && day.at === 1440)) throw new RangeError('time');
-            applyRoom({ day: n, lights: lamp, sky: outside, sun: solar });
+            applyRoom({ day: n, lights: lamp, sky: outside, sun: solar, spread: $('drape').valueAsNumber });
             const volume = $('volume')?.valueAsNumber;
             if (volume !== undefined && volume !== sound.level) {
               sound.set(volume);
@@ -2129,6 +2190,7 @@
             scene.hideSection();
             return inside.command(k);
           }
+          if (k === 'breeze-open') return previewBreeze();
           if (k === 'back') return close();
           if (k === 'uro-visit' && open === 'uro') {
             close();
@@ -2283,7 +2345,12 @@
             lights = state.lights;
             sky = state.sky;
             sun = state.sun ?? S.HomeSun.standard;
-            Object.assign(player, state.player, state.view ? {} : { plan: player.plan, follow: player.follow });
+            curtains = state.curtains ?? 0;
+            Object.assign(
+              player,
+              state.player,
+              state.view ? {} : { plan: player.plan, follow: player.follow },
+            );
             if (state.view) scene.restore();
             refresh();
             return;
@@ -2362,6 +2429,7 @@
       player,
       {
         journey: () => journey ?? overnight?.scene,
+        curtains: () => curtains,
         save: (blob, name) => a.save(blob, name),
         state: () => {
           const shown = roomDraft?.day ?? displayed;
@@ -2379,6 +2447,7 @@
             air: shown.air,
             opening: pendingOpening ?? $('opening')?.valueAsNumber ?? shown.opening,
             maxAch: $('max-ach')?.valueAsNumber ?? shown.maxAch,
+            curtains: $('drape')?.valueAsNumber ?? curtains,
             adjustWindow: !!$('opening'),
             previewPull: open === 'window' && $('opening')?.valueAsNumber !== shown.opening,
             lights: $('lights')?.value || roomDraft?.lights || lights,
@@ -2460,6 +2529,7 @@
     else if (options.face && !scene.flat) scene.showFace();
     else if (options.face || options.pupil) scene.showPupil('');
     else if (options.bed) previewBed();
+    else if (options.breeze) previewBreeze(true);
     else if (options.night) scene.showNight('', { epoch: 310 });
     else if (options.foodTrace || options.request || options.airflow) {
       const text = options.airflow
@@ -2489,7 +2559,13 @@
         revision++;
         incoming = null;
         a.remember({
-          day, player, undo, lights, sky, sun,
+          day,
+          player,
+          undo,
+          lights,
+          sky,
+          sun,
+          curtains,
           latest: hasLog() ? latest : null,
           from: JSON.stringify(S.Dynamics.personOf(st.person)),
         });

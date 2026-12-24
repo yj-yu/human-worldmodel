@@ -1474,11 +1474,12 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    // The woven tracks, turned hem and double stitch belong to the
    // cloth. Use local coordinates so they never slide during a gust.
    vec2 uv=roomLight.xy;
-   float width=abs(P.x+1.46)>2.19?.68:.23;
-   vec2 mm=uv*vec2(width*1230.,2630.);
+   // Surface distance stays close to a metre when the pleats open.
+   vec2 mm=uv*vec2(982.,2630.);
+   float fold=sin(3.141593*(9.75*uv.x+.14*uv.y+.05*sin(5.*uv.x+6.*uv.y)));
    vec2 footprint=max(vec2(.8),fwidth(mm));
    float hem=min(mm.y,2630.-mm.y);
-   float edge=width*1230.*min(uv.x,1.-uv.x);
+   float edge=982.*min(uv.x,1.-uv.x);
    float margin=min(hem-64.,edge-13.);
    float turn=1.-smoothstep(-3.,3.,margin);
    float stitch=min(min(abs(hem-58.),abs(hem-52.)),abs(edge-9.));
@@ -1488,8 +1489,10 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    vec2 rib=sin(mm*vec2(1.91,2.08));
    float weave=dot(rib*fade,vec2(.036,.025));
    float wool=noiseAt(mm*vec2(.29,.025))-.5;
-   albedo*=1.+weave+.132*wool-.054*turn-.216*seam;
-   float soft=1.-.23*turn;
+   float ridge=smoothstep(-1.,.86,fold);
+   albedo*=.873+.163*ridge+weave+.126*wool-.084*turn-.242*seam;
+   float soft=(1.-.23*turn)*(.64+.44*ridge);
+   l.r*=.72+.32*ridge;
    // Diffuse backlight across the pleats, with extra attenuation where
    // the fabric doubles over. Keep direct shadows on the room surfaces.
    l.r+=soft*(.096+.063*abs(n.z));

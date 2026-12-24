@@ -321,6 +321,81 @@ def test_portrait_link_keeps_the_same_visit_without_webgl(staged_page, route):
     assert not requests and not errors
 
 
+def test_window_breeze_replays_strips_and_only_hands_settings_back_for_review(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.emulate_media(reduced_motion="reduce")
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/breeze", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    panel = page.locator("#hm-journey.hm-breeze")
+    page.wait_for_selector("#hm-root[data-mode=flat] #hm-journey.hm-breeze")
+    page.context.set_offline(True)
+    page.on("request", requests.append)
+    root = page.locator("#hm-root")
+
+    def state():
+        return root.evaluate(
+            "e=>[e.dataset.minute,e.dataset.actions,e.dataset.opening,e.dataset.ach,e.dataset.ppm].map(Number)"
+        )
+
+    def tap(key):
+        panel.locator(f"[data-breeze={key}]").click()
+
+    start = state()
+    assert start == [0, 0, 0, 0.5, 460]
+    assert panel.get_attribute("data-playing") == "false"
+    assert page.inner_text("#hm-br-ls") == "139 L/s"
+    assert page.inner_text("#hm-br-gas") == "447 ppm"
+    assert panel.evaluate("e=>e.scrollWidth<=e.clientWidth && e.scrollHeight<=e.clientHeight")
+    assert page.locator("#hm-br-gap").bounding_box()["width"] > 104
+    assert panel.get_attribute("data-curtains") == "74"
+    page.locator("#hm-br-drape").press("End")
+    assert panel.get_attribute("data-curtains") == "100"
+    assert page.inner_text("#hm-br-gas") == "447 ppm"
+    tap("play")
+    page.wait_for_function("Number(document.querySelector('#hm-br-phase').value)>0")
+    page.locator("#hm-br-phase").press("End")
+    assert panel.get_attribute("data-playing") == "false"
+    assert page.inner_text("#hm-br-phase-label") == "12.0 s"
+    page.locator("#hm-br-gap").press("Home")
+    assert float(panel.get_attribute("data-ach")) == 0.5
+    assert page.inner_text("#hm-br-gas") == "482 ppm"
+    assert page.inner_text("#hm-br-ls") == "0.0 L/s"
+    page.locator("#hm-br-rate").press("ArrowRight")
+    page.locator("#hm-br-gap").press("End")
+    assert float(panel.get_attribute("data-ach")) == 3.5
+    tap("review")
+    assert panel.count() == 0
+    assert page.input_value("#hm-drape") == "100"
+    assert root.get_attribute("data-curtains") == "0"
+    assert page.input_value("#hm-max-ach") == "3.5"
+    assert page.input_value("#hm-opening") == "100"
+    assert state() == start
+    page.click("[data-hm=breeze-open]")
+    page.locator("#hm-br-gap").press("Home")
+    page.locator("#hm-br-drape").press("Home")
+    tap("back")
+    assert page.input_value("#hm-drape") == "100"
+    assert page.input_value("#hm-opening") == "100"
+    page.click("#hm-settings button[type=submit]")
+    assert root.get_attribute("data-curtains") == "100"
+    assert state() == [0, 0, 100, 3.5, 460]
+    page.click('#hm-root [data-hm="undo"]')
+    assert root.get_attribute("data-curtains") == "0"
+    assert state() == start
+    assert page.url.endswith("#world/home")
+    for text in ["창가 바람 보여 줘", "show me the window breeze"]:
+        page.fill("#hm-input", text)
+        page.press("#hm-input", "Enter")
+        page.wait_for_selector("#hm-journey.hm-breeze")
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#hm-sheet", state="hidden")
+        assert state() == start
+    assert not requests and not errors
+
+
 def test_room_flow_preview_moves_a_probe_and_never_commits_the_forecast(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 390, "height": 844})

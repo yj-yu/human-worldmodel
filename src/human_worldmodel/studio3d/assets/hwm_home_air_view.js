@@ -60,6 +60,8 @@
     $('gap').textContent = room.opening + '%';
     $('opening').setAttribute('aria-valuetext', pct(room.opening, t));
     $('ach').textContent = Number(A.exchange(room).toFixed(3)) + t(' 회/시간', ' /h');
+    $('drape-label').textContent = $('drape').value + '%';
+    $('drape').setAttribute('aria-valuetext', $('drape-label').textContent);
     $('ach-label').textContent = room.maxAch + t(' 회/시간', ' /h');
     for (const b of $('vent').querySelectorAll('[data-open]'))
       b.setAttribute('aria-pressed', String(Number(b.dataset.open) === room.opening));
@@ -86,6 +88,9 @@
       <div class="hm-air-row hm-air-source"><span>${t('인체 CO₂ 배출 추정', 'Modelled CO₂ output')}</span>
         <b id="hm-output">${a.litres.toFixed(2)} L/min</b></div>
       ${S.HomeParticleView.controls(day, t, standalone)}
+      <label for="hm-drape">${t('가운데 커튼 펼침', 'Inner curtain spread')} <output id="hm-drape-label"></output></label>
+      <input type="range" id="hm-drape" min="0" max="100" step="1" value="0">
+      <button type="button" data-hm="breeze-open" class="hm-secondary">${S.WorldView.icon('wind', 17)} ${t('창가 바람 보기', 'Preview the breeze')}</button>
       <details class="hm-air-details">
         <summary>${t('환기 가정', 'Air model')}<b id="hm-ach-label"></b></summary>
         <label for="hm-max-ach">${t('활짝 열었을 때 시간당 공기 교환 횟수', 'Air changes per hour when wide open')}</label>

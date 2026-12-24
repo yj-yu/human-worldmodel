@@ -839,6 +839,7 @@
         endPose();
         const s = journey.frame(w, h);
         s.fabric = shirt.fabric;
+        s.curtains ??= callbacks.curtains?.();
         const animate = journey.moving || moving;
         if (flat) view = flat.draw(s);
         else {
@@ -848,6 +849,8 @@
           const info = renderer.info();
           scope.dataset.lit = String(info.ready);
           scope.dataset.gloss = String(info.glossy);
+          scope.dataset.sunMaps = String(info.sunMaps);
+          scope.dataset.breezeMaps = String(info.stripMaps);
           scope.toggleAttribute('data-quick', info.quick);
         }
         // A direct link can open a preview before the first room frame.
@@ -1232,6 +1235,11 @@
           'hm-journey-seek',
           'hm-journey-flow',
           'hm-opening',
+          'hm-br-phase',
+          'hm-br-gap',
+          'hm-br-drape',
+          'hm-drape',
+          'hm-br-rate',
         ].includes(e.target.id)
       )
         interactive();

@@ -11,7 +11,9 @@
   function sample(scene) {
     const air = S.HomeAir;
     const opening = scene.opening || 0;
-    if (!air || !opening || scene.cabinet) return null;
+    const spread = scene.curtains || 0;
+    if (scene.cabinet || !air) return null;
+    if (!opening) return spread ? { spread, gain: 0, flow: 0, key: 'still/' + spread } : null;
     const maxAch = scene.maxAch ?? scene.shown?.maxAch ?? 3;
     const extra = air.exchange({ opening, maxAch }) - air.background;
     if (!(extra > 0)) return null;
@@ -21,7 +23,15 @@
     const { origin, travel } = S.HomeMap.sash;
     const source = origin + 0.005 * opening * travel;
     const reverse = !!scene.breezeReverse;
-    return { flow, gain, time, source, reverse, key: [opening, maxAch, reverse, time].join('/') };
+    return {
+      flow,
+      gain,
+      time,
+      source,
+      reverse,
+      spread,
+      key: [opening, maxAch, reverse, time, spread].join('/'),
+    };
   }
 
   // Rotate a rest vector about x and then z. Accumulating the rotated
@@ -110,12 +120,67 @@
     }
   }
 
+  // Slide the inner pair along their rails. For a requested pleat depth,
+  // intersect two circles at each node after removing the depth component
+  // from the weft and warp lengths. Choose the branch toward the free edge.
+  // Cost is paid once when the user changes the setting, never per gust.
+  function unfold({ base, nx, ny, track }, r, v, spread) {
+    if (track == null) return;
+    const row = stride * (nx + 1);
+    const a = spread * 0.01;
+    const depth = sqrt(1 - 0.84 * a * (0.24 + 0.76 * a));
+    const length2 = (p, q) =>
+      (r[p] - r[q]) ** 2 +
+      (r[p + 1] - r[q + 1]) ** 2 +
+      (r[p + 2] - r[q + 2]) ** 2 -
+      (v[p + 2] - v[q + 2]) ** 2;
+    for (let j = ny; j >= 0; j--) {
+      const start = base + j * row;
+      for (let i = 0; i <= nx; i++) {
+        const k = start + i * stride;
+        const above = k + row,
+          prev = k - stride;
+        v[k + 2] = track + (r[k + 2] - track) * depth;
+        if (j === ny) {
+          if (i) v[k] = v[prev] + sqrt(Math.max(0, length2(k, prev) - (v[k + 1] - v[prev + 1]) ** 2));
+        } else if (!i) {
+          v[k + 1] = v[above + 1] - sqrt(Math.max(0, length2(k, above) - (v[k] - v[above]) ** 2));
+        } else {
+          const dx = v[above] - v[prev],
+            dy = v[above + 1] - v[prev + 1];
+          const d2 = dx * dx + dy * dy;
+          const side = length2(k, prev);
+          const along = (0.5 * (side - length2(k, above) + d2)) / d2;
+          const across = sqrt(Math.max(0, side / d2 - along * along));
+          v[k] = v[prev] + along * dx + across * dy;
+          v[k + 1] = v[prev + 1] + along * dy - across * dx;
+        }
+      }
+      for (let i = 0; i <= nx; i++) {
+        const k = start + i * stride;
+        const left = i ? k - stride : k,
+          right = i < nx ? k + stride : k;
+        const x = v[left + 2] - v[right + 2],
+          z = v[right] - v[left];
+        const ramp = Math.min(1, a * 4);
+        const d = ramp / hypot(x, z);
+        const X = x * d + (1 - ramp) * r[k + 3],
+          Y = r[k + 4] * (1 - ramp),
+          Z = z * d + (1 - ramp) * r[k + 5];
+        const n = hypot(X, Y, Z);
+        v[k + 3] = X / n;
+        v[k + 4] = Y / n;
+        v[k + 5] = Z / n;
+      }
+    }
+  }
+
   function create(patches, size) {
     const geometry = S.HomeMesh.arrays(patches, size);
     const vertices = geometry.vertices;
     let base = 0;
-    const parts = patches.map(({ breeze, nx, ny, h }) => {
-      const part = { base, nx, ny, h, move: breeze === 'curtain' ? curtain : leaf };
+    const parts = patches.map(({ breeze, nx, ny, h, track }) => {
+      const part = { base, nx, ny, h, track, move: breeze === 'curtain' ? curtain : leaf };
       // Use otherwise unused fractional bits of the integer material
       // and layer attributes. Keep the original colour and baked UVs.
       for (let j = 0; j <= ny; j++)
@@ -126,13 +191,21 @@
         }
       return part;
     });
-    const rest = vertices.slice();
+    const original = vertices.slice(),
+      rest = original.slice();
+    let spread = 0;
     let key = '';
     function pose(frame) {
       const next = frame?.key ?? '';
       if (key === next) return false;
       key = next;
-      if (frame) for (const p of parts) p.move(p, rest, vertices, frame);
+      if (spread !== (frame?.spread ?? 0)) {
+        spread = frame?.spread ?? 0;
+        rest.set(original);
+        if (spread) for (const p of parts) unfold(p, original, rest, spread);
+        vertices.set(rest);
+      }
+      if (frame?.gain) for (const p of parts) p.move(p, rest, vertices, frame);
       else vertices.set(rest);
       return true;
     }

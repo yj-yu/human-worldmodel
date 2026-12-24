@@ -391,6 +391,12 @@
     )
       return { menu: 'air' };
     if (
+      /^(?:(?:창가(?:의)?\s*바람|커튼(?:의)?\s*(?:움직임|바람))(?:(?:을|이)?\s*(?:보여\s*줘|보기|볼래))?|(?:show\s+(?:me\s+)?)?(?:the\s+)?(?:window breeze|curtain movement|curtain breeze))[.!? ]*$/iu.test(
+        s,
+      )
+    )
+      return { breeze: true };
+    if (
       /^(?:(?:실내\s*)?(?:공기|환기|창문\s*설정|이산화탄소|co[2₂])|window settings|air quality|room co2|ventilation)[.!? ]*$/iu.test(
         s,
       )

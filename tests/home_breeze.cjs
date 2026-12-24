@@ -91,3 +91,47 @@ pose(frame(1.25));
 assert.deepEqual(now, sample);
 assert.ok(pose(null));
 assert.deepEqual(now, rest);
+
+// Along the rail the fabric can unfold independently of the window.
+// Check every slider stop without wind, then bend the same material.
+const mesh = M.create();
+R.curtains(mesh);
+const cloth = mesh.patches;
+const study = B.create(cloth);
+const fabric = study.geometry.vertices;
+const folded = fabric.slice();
+assert.deepEqual(folded, rest.slice(0, folded.length));
+const width = cloth[0].nx + 1,
+  row = width * 13,
+  count = (cloth[0].ny + 1) * row;
+let gap = 0;
+for (let curtains = 1; curtains <= 100; curtains++) {
+  const s = B.sample({ curtains, opening: 0 });
+  assert.ok(study.pose(s));
+  assert.equal(s.flow, 0);
+  assert.equal(study.pose(B.sample({ curtains, opening: 0, weatherTime: 99 })), false);
+  assert.deepEqual(fabric.subarray(0, 2 * count), folded.subarray(0, 2 * count));
+  const span = fabric[2 * count + row - 13] - fabric[2 * count];
+  assert.ok(span > gap && span < 0.9);
+  gap = span;
+  const top = [];
+  for (let p = count * 2; p < fabric.length; p += 13) {
+    const onPanel = p % count;
+    if (p % row) {
+      assert.ok(fabric[p] > fabric[p - 13]);
+      assert.ok(Math.abs(length(fabric, p, p - 13) - length(folded, p, p - 13)) < 2e-7);
+    }
+    if (onPanel >= row) assert.ok(Math.abs(length(fabric, p, p - row) - length(folded, p, p - row)) < 2e-7);
+    if (onPanel >= count - row) top.push([p, fabric[p], fabric[p + 1], fabric[p + 2]]);
+    assert.ok(Math.abs(Math.hypot(fabric[p + 3], fabric[p + 4], fabric[p + 5]) - 1) < 2e-6);
+  }
+  study.pose(B.sample({ curtains, opening: 100, breezeTime: curtains / 12, maxAch: 10 }));
+  for (const [p, x, y, z] of top) assert.ok(fabric[p] === x && fabric[p + 1] === y && fabric[p + 2] === z);
+  for (let p = count * 2; p < fabric.length; p += 13) {
+    if (p % count >= row) assert.ok(Math.abs(length(fabric, p, p - row) - length(folded, p, p - row)) < 1e-6);
+    assert.ok(fabric[p + 1] > 0.012 && fabric[p + 2] > -3.698);
+  }
+}
+assert.ok(gap > 0.81);
+study.pose(null);
+assert.deepEqual(fabric, folded);

@@ -20,6 +20,27 @@
     clay = 0xbd674a,
     green = 0x586c55;
   const tones = [cream, walnut, clay, oak, blue, green, 0xd39f44, 0x324447, 0xbbbbb7];
+  function curtains(mesh) {
+    const { part, patch } = mesh;
+    function curtain(x, z, w, h = 2.63) {
+      part(1, () => {
+        patch(42, 5, w * 1.24, h, 0xe8ddcd, T.linen, (u, v) => {
+          const f = (9.75 * u + 0.14 * v + 0.05 * Math.sin(5 * u + 6 * v)) * pi;
+          const d = 0.045 * Math.sin(f) + 0.023 * Math.sin(8 * u);
+          return [
+            [x + w * (u - 0.5) * (1 - 0.23 * v), 0.034 + h * v + 0.01 * Math.cos(f), z + d],
+            [...S.HomeMesh.unit([-1.42 * Math.cos(f), 0.04, 1])],
+          ];
+        });
+        mesh.patches.at(-1).breeze = 'curtain';
+        if (w < 0.3) mesh.patches.at(-1).track = z;
+      });
+    }
+    curtain(-4.23, -3.56, 0.69);
+    curtain(1.29, -3.56, 0.68);
+    curtain(0.07, -3.58, 0.22);
+    curtain(-2.98, -3.58, 0.23);
+  }
   function build({ outside = true } = {}) {
     const mesh = S.HomeMesh.create();
     const { random: R, group, part, box: B, ball: E, rod, post, arc, lathe: L, patch } = mesh;
@@ -87,19 +108,6 @@
         B(x, base, z + 0.01, w + 0.06, 0.03, 0.245, ash, T.oak);
       });
     }
-    function curtain(x, z, w, h = 2.63) {
-      part(1, () => {
-        patch(42, 5, w * 1.24, h, 0xe8ddcd, T.linen, (u, v) => {
-          const f = (9.75 * u + 0.14 * v + 0.05 * Math.sin(5 * u + 6 * v)) * pi;
-          const d = 0.045 * Math.sin(f) + 0.023 * Math.sin(8 * u);
-          return [
-            [x + w * (u - 0.5) * (1 - 0.23 * v), 0.034 + h * v + 0.01 * Math.cos(f), z + d],
-            [...S.HomeMesh.unit([-1.42 * Math.cos(f), 0.04, 1])],
-          ];
-        });
-        mesh.patches.at(-1).breeze = 'curtain';
-      });
-    }
     function partition(x1, z1, x2, z2, c = plaster, bottom = 0, top = 2.72) {
       const x = (x1 + x2) / 2,
         z = (z1 + z2) / 2,
@@ -141,10 +149,7 @@
       frame(-1.48, 6.06, -3.791, 0.082, 2.45, 4);
       frame(3.515, 2.31, -3.791, 1.18, 2.45, 2);
       group(-4.84, 0, 0.525, pi / 2, () => frame(0, 1.29, 0, 1.09, 2.01, 2));
-      curtain(-4.23, -3.56, 0.69);
-      curtain(1.29, -3.56, 0.68);
-      curtain(0.07, -3.58, 0.22);
-      curtain(-2.98, -3.58, 0.23);
+      curtains(mesh);
       part(2, () => {
         B(0.1, 2.78, 0, 10, 0.12, 7.6, cream);
         B(-1.52, 2.628, -3.53, 6.34, 0.184, 0.073, white);
@@ -1709,5 +1714,5 @@
     if (outside) balcony();
     return mesh.patches;
   }
-  S.HomeRoom = Object.freeze({ build });
+  S.HomeRoom = Object.freeze({ build, curtains });
 })(globalThis);
