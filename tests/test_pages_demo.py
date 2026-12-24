@@ -441,6 +441,24 @@ def test_inspired_air_keeps_the_route_when_the_fixed_sampler_moves(staged_page):
     ]:
         assert float(data[22][name]) == pytest.approx(number(attr))
     assert float(data[23]["path_pm25_ug"]) == pytest.approx(number("alt"))
+    fixed = number("fixed")
+    for method, expected in (("cell", 4.481335), ("blend", 4.433613)):
+        page.select_option("#haf-method", method)
+        page.wait_for_selector(f"#hm-journey-air[data-method={method}]")
+        assert number("plan") == pytest.approx(expected, abs=1e-6)
+        assert number("fixed") == fixed
+    assert page.locator("#haf-live").is_hidden()
+    assert pane.evaluate("e=>e.scrollWidth<=e.clientWidth")
+    with page.expect_download() as item:
+        page.locator('[data-hm="journey-air-csv"]').click()
+    posed = list(csv.DictReader(io.StringIO(item.value.path().read_text())))
+    assert posed[0]["sampler"] == "blend"
+    assert posed[0]["face_x_m"] == ""
+    assert float(posed[22]["face_blended_pm25_ug"]) == pytest.approx(number("plan"))
+    assert float(posed[22]["face_blended_pm25_ug_step"]) == pytest.approx(number("passed"))
+    assert float(posed[60]["face_cell_pm25_ug"]) == pytest.approx(7.903528)
+    assert float(posed[60]["face_blended_pm25_ug"]) == pytest.approx(7.789042)
+    assert all(all(b[key] == v for key, v in a.items()) for a, b in zip(data, posed, strict=True))
     select("co2")
     assert page.locator("#haf-reference").is_hidden()
     select("inspired")

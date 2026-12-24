@@ -6,7 +6,7 @@ for (const part of [
   'breath_data pedal_data pedal_model lung_model home_player home_mesh home_room home_cup home_serving home_noodles home_kitchen home_pantry home_tray',
   'home_footsteps walkway_motion home_gait home_pedal chair_motion home_chair bed_motion home_bed home_quilt home_sneaker home_jaw home_avatar',
   'home_reach home_wash home_dishes home_hob_render home_typing home_breath home_clip home_journey home_uroflow home_bath home_branch time_use_data prior_duration_data',
-  'home_rhythm home_archive home_overnight meal_model pathway specimen home_trace home_intake home_actor home_room_flow home_air_replay home_air_volume home_air_map',
+  'home_rhythm home_archive home_overnight meal_model pathway specimen home_trace home_intake home_actor home_room_flow home_air_replay home_air_volume home_air_map home_air_portrait',
 ])
   for (const name of part.split(' ')) require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 
@@ -281,6 +281,58 @@ async function breathedAir(win) {
   near(+posed[23][42], a[11].breath.cell);
   near(+posed[61][44], a[30].breath.blend);
   assert.throws(() => V.csv(s, win, 480, true, 'nowhere'), RangeError);
+  const lens = S.HomeAirPortrait;
+  const posedScene = J.sceneAt(route, J.seek(route, 11)).scene;
+  const view = lens.observe(posedScene, s.frame(11), 'blend', s.override);
+  const alternate = lens.observe(posedScene, s.frame(11, true), 'blend', s.override);
+  near(view.value, 20.002672, 1e-6);
+  near(view.ng, 24.00286, 1e-6);
+  near(alternate.value, view.values[1]);
+  assert(alternate.ng < view.ng);
+  for (const axis of Object.values(view.axes)) near(Math.hypot(...axis), 1);
+  const pulse = lens
+    .csv(view)
+    .trim()
+    .split('\n')
+    .map((row) => row.split(','));
+  assert.equal(pulse.length, 403);
+  assert(pulse.every((row) => row.length === 16));
+  assert.equal(lens.csv(alternate), lens.csv(view));
+  for (const [k, item] of [view, alternate].entries()) {
+    const data = pulse
+      .slice(1)
+      .filter((r, i) => i % 2 === k)
+      .map((r) => r.map(Number));
+    near(data[0][0], 491);
+    near(data[0][2], k ? 0 : 100);
+    near(data[0][7], item.value);
+    near(data[0][15], 0);
+    near(data[100][12], data[0][9]);
+    near(data[100][15], item.ng);
+    near(data.at(-1)[10], 1);
+    near(data.at(-1)[12], 0);
+    near(data.at(-1)[15], item.ng);
+    near(data.at(-1)[11], 60 / data[0][8]);
+    let integral = 0;
+    for (let i = 1; i < data.length; i++) {
+      const l = data[i - 1],
+        r = data[i];
+      assert(r[11] > l[11] && r[15] >= l[15]);
+      integral += (r[11] - l[11]) * (r[14] + l[14]) * 0.5;
+      if (i >= 100) near(r[14], 0);
+      if (i < 100) assert(r[13] > 0);
+      if (i > 100 && i < 200) assert(r[13] < 0);
+    }
+    near(integral, item.ng, 0.0021);
+  }
+  for (const q of ['코앞 공기', '코앞 초미세먼지 보여줘', 'air at my nose']) {
+    const cmd = await read('소파에서 12분 쉬기, ' + q);
+    assert.equal(cmd.airMap, 'face');
+    assert.deepEqual(
+      cmd.jobs.map((j) => j.id),
+      ['sofa'],
+    );
+  }
   const scale = S.HomeAirVolume.scale(s.rows, a[0], 'inspired');
   assert.equal(scale.high, 19);
   assert.equal(scale.f(9.5), 0.5);

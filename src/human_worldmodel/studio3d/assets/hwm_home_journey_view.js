@@ -440,6 +440,7 @@
       panel.dataset.playing = 'false';
     }
     function toggle() {
+      air?.resetBreath();
       intake?.gastric.close();
       if (playing) pause();
       else {
@@ -454,6 +455,7 @@
       redraw();
     }
     function seek(value) {
+      air?.resetBreath();
       intake?.gastric.close();
       pause();
       time = clamp(value, 0, track.seconds);
@@ -706,10 +708,20 @@
       tracer?.draw(cursor);
       intake?.draw(cursor);
       air?.draw(cursor);
-      if (air?.visible && !flat) s.airLens = orbit;
       box = viewport(w, h);
-      if (mode === 'map') s.mapFrame = box;
-      else {
+      if (air?.face) {
+        s.plan = false;
+        s.follow = true;
+        s.portrait = {
+          ...orbit,
+          air: true,
+          autoFocus: true,
+          frame: { left: box.x, right: w - box.width - box.x, top: box.y, bottom: h - box.height - box.y },
+        };
+      } else if (mode === 'map') {
+        if (air?.visible && !flat) s.airLens = orbit;
+        s.mapFrame = box;
+      } else {
         s.plan = false;
         s.follow = true;
         if (mode === 'actor') {
@@ -843,7 +855,7 @@
       dispose,
       click,
       get moving() {
-        return playing || !!intake?.gastric.moving;
+        return playing || !!intake?.gastric.moving || !!air?.moving;
       },
     };
   }

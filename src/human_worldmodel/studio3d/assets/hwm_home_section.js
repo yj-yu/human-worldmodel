@@ -307,6 +307,14 @@
     if (s.wrist) return { bearing: -0.72, preferred: 0.17, span: 1.052, width: 0.788, radius: 1.34 };
     if (s.portrait?.snack)
       return { bearing: -1.979, preferred: 0.378, span: 0.101, width: 0.118, radius: 0.59 };
+    if (s.portrait?.air)
+      return {
+        bearing: { sink: 1.12, basin: -1.12, desk: -0.96, table: 0.91 }[id] ?? 1.035,
+        preferred: id === 'bike' ? -0.209 : 0.065,
+        span: 0.552,
+        width: 0.508,
+        radius: 0.998,
+      };
     if (s.portrait?.eye) return { bearing: 0, preferred: 0, span: 0.071, width: 0.121, radius: 0.493 };
     if (s.portrait?.shirt) {
       return {

@@ -443,12 +443,19 @@
   // Head-local coordinates, metres. A sampling point a few centimetres
   // in front of the nose is a geometric convention, with no airway flux.
   const nose = Object.freeze([0, -0.038, -0.14]);
-  function airway(scene) {
+  function airway(scene, axes = null) {
     const { action, reach, wrist, motion, coarse, pot } = scene;
     const { group, world } = S.HomeMesh.create();
     let point;
     const read = () => {
       point = world(nose);
+      if (axes) {
+        const o = world([0, 0, 0]);
+        const axis = (v) => S.HomeMesh.sub(world(v), o);
+        axes.forward = axis([0, 0, -1]);
+        axes.right = axis([1, 0, 0]);
+        axes.up = axis([0, 1, 0]);
+      }
     };
     if (action?.kind === 'asleep' && !action.transfer) {
       const rise = bedRise(motion, coarse, action.phase || 0);

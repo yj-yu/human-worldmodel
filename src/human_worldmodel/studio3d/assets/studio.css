@@ -63105,6 +63105,55 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  background:linear-gradient(90deg,#2360dd,#22cae7,#4de6ae,#ffcb59,#ff5e48)
 }
 #hm-journey-air .haf-keys{margin:0 1px 10px;font-size:11px;display:grid;grid-template-columns:1fr 1fr 1fr}
+#hm-root #hm-sheet #hm-journey-air[data-focus=true] :is(.haf-probe,.haf-scale,.haf-keys),
+#hm-root #hm-sheet #hm-journey-air button[hidden],
+#haf-sampling[hidden],#haf-live[hidden]{display:none}
+#haf-sampling .haf-follow,#haf-sampling .haf-wave{display:flex;align-items:center;gap:8px}
+#haf-sampling .haf-follow{margin:6px 0 9px}
+#haf-sampling label,#haf-sample-height{color:#cbe4f4;white-space:nowrap}
+#hm-root #hm-sheet #hm-journey-air #haf-method{min-width:0;flex:1}
+#hm-root #hm-sheet #hm-journey-air [data-hm="journey-air-focus"]{color:#0b2f34;background:#a4efdb;white-space:nowrap}
+#hm-root #hm-sheet #hm-journey-air [data-hm="journey-air-focus"][aria-pressed=true]{color:#a4efdb;background:#1d3c4d}
+#haf-live{margin:5px 0 10px;padding:9px 12px;border-radius:12px;background:#081c27;border:1px solid #a3efde42}
+#haf-live .haf-spot{display:grid;grid-template-columns:1fr 1fr;color:#c0daea;font-size:12px}
+#haf-live .haf-spot>span+span{border-left:1px solid #a3efde42;padding-left:15px}
+#haf-live .haf-spot b{display:block;color:#effaff;font-weight:650;font-size:20px;letter-spacing:-.02em;margin:3px 0 6px}
+.haf-cycle{position:relative;flex:1;min-width:20px;height:40px;background:#142f3c;border-radius:7px;overflow:hidden}
+.haf-cycle:focus-within{outline:2px solid #9cf7e4}
+.haf-cycle svg,#hm-root #hm-sheet #hm-journey-air #haf-phase{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0
+}
+#hm-root #hm-sheet #hm-journey-air #haf-phase{opacity:0;cursor:ew-resize;touch-action:pan-y}
+.haf-cycle path{vector-effect:non-scaling-stroke}
+#haf-live .haf-status{min-width:44px;text-align:right;font-size:12px}
+#haf-second{display:block;color:#d6ecf8;font-size:11px}
+#haf-direction{color:#92f5da}
+#haf-live[data-direction=out] #haf-direction{color:#ffd796}
+#haf-live small{font-size:11px;line-height:1.4;color:#acccdc;display:block}
+#hm-journey-air[data-focus=true] #haf-plot{height:59px}
+#hm-journey-air[data-focus=true] .haf-alt{margin:6px 0}
+#hm-journey-air[data-focus=true] #haf-source{margin-top:5px}
+@media (max-width:1070px),(max-height:793px) {
+ #haf-live{padding:5px 8px;margin:4px 0 7px}
+ #haf-live .haf-spot b{font-size:16px;margin:0 0 4px}
+ #haf-sampling .haf-follow{gap:5px;margin:4px 0 6px;font-size:11px}
+ #haf-live small{font-size:10.5px}
+ #haf-live .haf-cycle{height:33px}
+ #hm-journey-air[data-focus=true] #haf-plot{height:50px}
+}
+@media (max-width:360px),(max-height:480px) {
+ #haf-sampling .haf-follow label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #hm-journey-air #haf-sampling .haf-spot{font-size:11px}
+ #hm-journey-air #haf-sampling .haf-spot b{font-size:14px}
+ #hm-journey-air[data-key=inspired] .haf-tab{gap:3px}
+ #hm-root #hm-sheet #hm-journey-air[data-key=inspired] :is(button,select){min-height:28px}
+ #hm-journey-air #haf-sampling .haf-follow{margin-block:3px}
+ #hm-root #hm-sheet #hm-journey-air .haf-values button{min-height:48px;padding:3px 6px}
+ #hm-journey-air .haf-values button>b{font-size:17px}
+ #hm-journey-air .haf-values button>span{margin-bottom:0}
+ #hm-journey-air[data-key=inspired] #haf-breath-title{margin:3px 0}
+ #hm-journey-air[data-key=inspired] .haf-probe{margin:4px 0}
+}
 #haf-mid{text-align:center}
 #haf-high{text-align:right}
 #haf-source,#haf-budget{font-size:12px;font-weight:560}
