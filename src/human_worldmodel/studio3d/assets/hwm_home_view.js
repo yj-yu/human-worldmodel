@@ -22,9 +22,15 @@
     cook: 'energy',
   };
   const keys = ['hr', 'glucose', 'gut', 'bladder'];
-  const place = (id, t) => t(...M.stations[id][2]);
+  const place = (id, t) =>
+    id === 'inside'
+      ? t('거실로', 'Back inside')
+      : id === 'balcony'
+        ? t('발코니', 'Balcony')
+        : t(...M.stations[id][2]);
   const iconAt = {
     window: 'wind',
+    balcony: 'wind',
     sofa: 'clock',
     coffee: 'coffee',
     table: 'meal',
@@ -44,7 +50,7 @@
       bedroom: ['침실', 'Bedroom'],
       bath: ['욕실', 'Bathroom'],
     };
-    return t(...names[M.room(p)]);
+    return M.outside(p) ? place('balcony', t) : t(...names[M.room(p)]);
   }
   function btn(id, title, contents = '', cls = '', extra = '') {
     return `<button type="button" aria-label="${title}" title="${title}" data-hm="${id}" class="${cls}" ${extra}>${contents || title}</button>`;
@@ -428,8 +434,9 @@
  ${id === 'table' && kind === 'meal' ? leftovers(day, l, true) : ''}
  <form id="hm-use" data-kind="${kind}">${content}<div id="hm-preview"></div>${manual(t)}${finish}</form>`;
   }
-  function places(player, { t }) {
-    const [a, b, c, d] = M.extent;
+  function places(player, { t }, opening = 0) {
+    const full = M.showDeck({ p: player.p, opening });
+    const [a, b, c, d] = M.inset(full);
     const cap = (v) => Math.min(93.7, Math.max(6.3, v * 100)).toFixed(2) + '%';
     const pins = [],
       list = [];
@@ -456,7 +463,7 @@
     const turn = (player.heading * 180) / Math.PI;
     return `<div id="hm-locations">
       <div class="hm-map-frame"><div class="hm-tile">
-        <canvas id="hm-locator" width="784" height="600" aria-hidden="true"></canvas>
+        <canvas id="hm-locator" data-deck="${full}" width="784" height="600" aria-hidden="true"></canvas>
         <svg viewBox="${a} ${b} ${c - a} ${d - b}" aria-hidden="true">
           <g fill="none" stroke-linejoin="round" stroke-linecap="round">
             <path id="hm-track" stroke="#163c3c" stroke-width=".158"/>
@@ -469,7 +476,10 @@
         </svg>
         ${pins.join('')}
       </div></div>
-      <div id="hm-distance">${t('지도에서 선택 · 걸어갈 거리', 'Choose a stop · Walking distance')}</div>
+      <div class="hm-map-info">
+        <div id="hm-distance">${t('목적지 선택 · 거리', 'Preview distance')}</div>
+        ${btn('go-balcony', full ? t('발코니로 걷기', 'Walk to the balcony') : t('거실 창을 열고 발코니로 나가기', 'Open the living room window and step onto the balcony'), full ? place('balcony', t) : t('열고 발코니로', 'Open · Balcony'), 'hm-balcony')}
+      </div>
       <div class="hm-locations">${list.join('')}</div>
     </div>`;
   }

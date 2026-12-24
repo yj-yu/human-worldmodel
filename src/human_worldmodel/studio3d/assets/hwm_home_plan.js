@@ -20,6 +20,58 @@
     const warm = (1 - 0.65 * day) * lamp;
     return [shine, warm, (1 - day) * (1 - lamp) * 0.63];
   }
+  // Shared by the floor view, route sheet and first-person inset. Draw
+  // the tiles in metres so the opening and rail stay aligned with steps.
+  function deck(ctx, scene, cx, cy, k) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(k, k);
+    const box = (x, z, u, v, col) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(x, z, u, v);
+    };
+    const top = M.balcony.edge;
+    box(a, top, w, b - top, '#938d83');
+    ctx.beginPath();
+    ctx.rect(a, top, w, b - top);
+    ctx.clip();
+    for (let i = 0; i < 20; i++)
+      for (let j = 0; j < 4; j++) {
+        const tone = ['#bfb6a9', '#c4b8a8', '#bfb5a4'][(i * i + 3 * i + j) % 3];
+        box(a + i * 0.5, top + j * 0.5, 0.485, 0.485, tone);
+      }
+    const shadow = ctx.createLinearGradient(0, top, 0, b);
+    shadow.addColorStop(0, '#252d3a70');
+    shadow.addColorStop(0.23, '#30394504');
+    shadow.addColorStop(0.78, '#3039450a');
+    shadow.addColorStop(1, '#12101e5c');
+    box(a, top, w, b - top, shadow);
+    ctx.save();
+    ctx.transform(1, 0, 0.45, 1, 2.44, 0);
+    for (let i = -6.5; i < c; i += 0.164) box(i, top, 0.025, 2, '#24304031');
+    ctx.restore();
+    box(a, top, w, 0.134, '#766f61');
+    box(a, top + 0.035, w, 0.031, '#e9dcbd');
+    for (const x of [a, c - 0.071]) box(x, top, 0.071, b - top, '#746c5e');
+    box(a, b - 0.095, w, 0.095, '#625853');
+    box(M.sash.origin, b - 0.095, (M.sash.travel * scene.opening) / 100, 0.095, '#dbcaac');
+    for (const x of M.balcony.planters) {
+      box(x - 0.414, -5.18, 0.9, 0.515, '#2f2e2e5f');
+      box(x - 0.391, -5.2, 0.782, 0.4, x < 0 ? '#ae6944' : '#7b6956');
+      box(x - 0.349, -5.15, 0.698, 0.3, '#49301e');
+      for (let i = 0; i < 46; i++) {
+        const theta = i * 2.4 + x,
+          u = x + 0.34 * Math.cos(theta),
+          v = -5 + 0.162 * Math.sin(i * 0.68 + x);
+        ctx.fillStyle = i % 9 === 0 ? '#fa8b65' : ['#3a5439', '#608546', '#819846', '#94a85d'][i % 4];
+        ctx.beginPath();
+        ctx.ellipse(u, v, 0.084, 0.048, theta, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    box(a, top, w, b - top, 'rgba(8,26,46,' + Math.min(0.65, exposure(scene)[2]) + ')');
+    ctx.restore();
+  }
   function surface(redraw, signal) {
     const images = {};
     const cache = new WeakMap();
@@ -75,11 +127,25 @@
     }
     function stamp(canvas, scene) {
       if (!canvas) return;
-      const key = [count, ...exposure(scene).map((t) => Math.round(t * 32))].join(',');
+      const full = canvas.id === 'hm-inset' ? M.showDeck(scene) : canvas.dataset?.deck === 'true';
+      const key = [count, full ? scene.opening : -1, ...exposure(scene).map((t) => Math.round(t * 32))].join(
+        ',',
+      );
       if (cache.get(canvas) === key) return;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
-      background(ctx, scene, 0, 0, canvas.width, canvas.height);
+      if (full) {
+        const [l, t, r, bt] = M.inset(true),
+          k = canvas.width / (r - l);
+        ctx.fillStyle = '#29333a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        background(ctx, scene, (a - l) * k, (b - t) * k, w * k, h * k);
+        deck(ctx, scene, -l * k, -t * k, k);
+      } else background(ctx, scene, 0, 0, canvas.width, canvas.height);
+      if (canvas.id === 'hm-inset') {
+        const [l, t, r, bt] = M.inset(full);
+        canvas.nextElementSibling.setAttribute('viewBox', [l, t, r - l, bt - t].join(' '));
+      }
       cache.set(canvas, key);
     }
     return {
@@ -218,11 +284,17 @@
         height = size.clientHeight;
       const compact = height <= 532 && !scene.previewSun;
       const area = scene.mapFrame;
+      const full = M.showDeck(scene);
+      const extra = full ? b - M.balcony.edge : 0;
       const k = area
         ? Math.min(area.width / 10.6, area.height / 8.2)
-        : Math.max(0.1, Math.min(width / 10.6, compact ? (height - 128) / 7.9 : height / 9.8));
+        : Math.max(
+            0.1,
+            Math.min(width / 10.6, compact ? (height - 128) / (7.9 + extra) : height / (9.8 + extra)),
+          );
       const cx = (area ? area.x + area.width / 2 : width * 0.5) - 0.1 * k,
-        cy = area ? area.y + area.height / 2 : compact ? (height - 12) / 2 : height * 0.49;
+        cy =
+          (area ? area.y + area.height / 2 : compact ? (height - 12) / 2 : height * 0.49) + (extra * k) / 2;
       const r = Math.min(2, root.devicePixelRatio || 1);
       const pixels = Math.round(width * r),
         rows = Math.round(height * r);
@@ -265,6 +337,7 @@
       ctx.fillRect(x - 3, y - 3, k * w + 6, k * h + 6);
       surface.stamp(room, scene);
       ctx.drawImage(room, x, y, k * w, k * h);
+      if (full) deck(ctx, scene, cx, cy, k);
       if (scene.path.length) {
         ctx.save();
         ctx.lineCap = 'round';

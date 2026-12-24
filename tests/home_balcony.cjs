@@ -1,0 +1,208 @@
+'use strict';
+const assert = require('node:assert/strict');
+for (const part of [
+  'math food_data foods dynamics session prompt home_map home_sun home_outdoor home_day home_air home_particles home_hob',
+  'response response_language home_intent home_response home_command home_compare home_living home_tasks',
+  'breath_data pedal_data pedal_model lung_model home_player home_mesh home_room home_cup home_serving home_noodles home_kitchen home_pantry home_tray',
+  'home_footsteps walkway_motion home_gait home_pedal chair_motion home_chair bed_motion home_bed home_quilt home_sneaker home_jaw home_avatar',
+  'home_reach home_wash home_dishes home_hob_render home_typing home_breath home_clip home_journey home_uroflow home_bath home_branch time_use_data prior_duration_data',
+  'home_rhythm home_archive home_overnight meal_model pathway specimen home_trace home_intake home_actor home_room_flow home_air_replay home_air_volume home_air_map home_air_portrait',
+])
+  for (const name of part.split(' ')) require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
+
+const S = globalThis.HWMStudio,
+  H = S.HomeDay,
+  J = S.HomeJourney;
+const room = { sky: 'clear', lights: 'auto' };
+const player = S.HomePlayer.initial();
+const analyze = S.ScenarioPrompt.parse;
+const read = (s, day = H.initial()) => S.HomeCommand.read(s, { ...room, day }, analyze);
+const { HomeMap: M, HomePlayer: P, HomeArchive: A, HomeActor: Actor } = S;
+const B = M.balcony;
+const close = (x, y, t = 1e-6) => assert.ok(Math.abs(x - y) < t, x + ' ≠ ' + y);
+function motion() {
+  for (const level of [0, 64, 65, 68, 75, 100])
+    for (const dt of [0.3, 0.047, 1 / 60]) {
+      const p = { ...P.initial(), p: M.stations.window[0], yaw: 0, heading: 0 };
+      for (const forward of [1, -1]) {
+        for (let i = 0; i < Math.ceil(2.1 / dt); i++) {
+          const prev = p.p;
+          const { m } = P.step(p, dt, { forward }, false, false, level);
+          assert.ok(M.dist(prev, p.p) <= H.speed * dt + 1e-7);
+          close(m, M.dist(prev, p.p));
+          assert.ok(M.free(p.p, M.radius, level));
+        }
+        if (forward === 1) assert.equal(M.outside(p.p), level >= B.min);
+        else assert.equal(M.passage(p.p), false);
+      }
+    }
+  for (const level of [-5, 0, 20, 64, 101, NaN]) {
+    assert.equal(M.free(B.stand, M.radius, level), false);
+    assert.equal(M.route(M.spawn, B.stand, level), null);
+    assert.equal(P.go(P.initial(), 'balcony', null, null, level), false);
+  }
+  for (const invalid of [
+    [NaN, -5],
+    [B.gateX, NaN],
+    [0, -8],
+    [-5, -4.4],
+    [5.2, -4.8],
+    [0, -3.8],
+    [-3.02, -3.72],
+  ]) {
+    assert.equal(M.free(invalid, M.radius, 100), false);
+  }
+  for (const opening of [65, 75, 100]) {
+    assert.equal(P.floorPick(B.stand, 0), null);
+    assert.deepEqual(P.floorPick(B.stand, opening), { point: B.stand, id: null });
+    for (const x of B.planters) {
+      const hit = M.move([x, B.lane], 0, -10, opening);
+      assert.ok(hit[1] > -4.55);
+      assert.equal(P.floorPick([x, -5], opening), null);
+    }
+    assert.ok(M.move(B.stand, 0, -12, opening)[1] >= B.rail + M.radius);
+    for (let i = 0; i <= 200; i++) {
+      const x = M.extent[0] + i * 0.049;
+      const q = [x, B.lane];
+      if (!M.free(q, M.radius, opening)) continue;
+      const [u, z] = M.move(q, 0, 1.4, opening);
+      if (!M.passage([u, z]))
+        assert.ok(x > M.sash.origin + 0.3 && x < M.sash.origin + (M.sash.travel * opening) / 100 - 0.3);
+      else assert.ok(z <= B.wall - M.radius);
+      for (const side of [-1, 1]) {
+        const [v] = M.move(q, side * 1.5, 0, opening);
+        assert.ok(v >= M.extent[0] + M.radius && v <= M.extent[2] - M.radius);
+      }
+      const path = M.route(q, B.stand, opening);
+      let start = q;
+      for (const goal of path) {
+        const end = M.move(start, goal[0] - start[0], goal[1] - start[1], opening);
+        close(M.dist(end, goal), 0);
+        start = goal;
+      }
+      assert.deepEqual(start, B.stand);
+    }
+  }
+}
+// The centre disc alone cannot detect a sleeve colliding with a door
+// handle. Use the rendered surfaces of a walking body on the narrowest
+// route, then check the actual shoe tread height above both sill levels.
+function checkMesh(scene, opening) {
+  const body = Actor.build({ ...scene, opening, plan: true, coarse: true });
+  let clearance = 1,
+    toe = 1;
+  for (const mesh of body)
+    for (let i = 0; i < mesh.points.length; i += 6) {
+      const [x, y, z] = [mesh.points[i], mesh.points[i + 1], mesh.points[i + 2]];
+      if (z < -3.735 && z > -3.848 && y > 0.11) clearance = Math.min(clearance, x - (M.sash.origin + 0.027));
+      if (z < -3.56 && z > -3.726 && y > 0.135)
+        clearance = Math.min(clearance, M.sash.origin + (M.sash.travel * opening) / 100 - 0.025 - x);
+      if (x >= -1.48 && x <= -0.44 && z < -3.661 && z > -3.906)
+        toe = Math.min(toe, y - (z < -3.7075 && z > -3.8435 ? 0.156 : 0.097));
+    }
+  assert.ok(clearance > 0.012, clearance);
+  assert.ok(toe > -0.0015, toe);
+}
+function roundTrip(opening) {
+  const start = H.walk(H.vent(H.initial(), opening), 70);
+  const p = P.initial();
+  const jobs = ['window', 'balcony', 'sofa'].map((id) => ({ id, visit: true }));
+  const tr = J.build(
+    start,
+    p,
+    jobs.map((job) => ({ job })),
+  );
+  let d = start,
+    metres = 0,
+    frames = 0;
+  for (const [i, job] of jobs.entries()) {
+    assert.ok(P.go(p, job.id, null, null, opening));
+    let at = null;
+    for (let j = 0; j < 600 && !at; j++) {
+      const { m, arrived } = P.step(p, 0.023, {}, false, false, opening);
+      d = H.walk(d, m);
+      metres += m;
+      assert.ok(M.free(p.p, M.radius, opening));
+      if (opening === 65 && p.p[1] <= -3.12 && p.p[1] >= -4.49 && p.walking) {
+        checkMesh(p, opening);
+        frames++;
+      }
+      at = arrived;
+    }
+    assert.equal(at, job.id);
+    assert.equal(d.at, tr.stops[i].step.at);
+    close(M.dist(tr.stops[i].p, p.p), 0);
+    if (i === 1) {
+      close(metres, 6.8288685);
+      assert.equal(d.at, 1);
+      assert.equal(d.log.at(-1).id, 'walk');
+      const raw = A.dump({ ...room, day: d, player: p });
+      const restored = A.load(raw);
+      assert.equal(A.dump(restored), raw);
+      assert.deepEqual(restored.player.p, B.stand);
+      assert.equal(restored.day.opening, opening);
+      const invalid = JSON.parse(raw);
+      invalid.opening = 64;
+      assert.throws(() => A.load(JSON.stringify(invalid)), /homeFile/);
+      invalid.opening = opening;
+      invalid.player.p = [B.planters[0], -5];
+      assert.throws(() => A.load(JSON.stringify(invalid)), /homeFile/);
+    }
+  }
+  if (opening === 65) assert.ok(frames > 100);
+  close(d.metres - start.metres, metres);
+  close(tr.metres, metres);
+  close(tr.day.pending, d.pending);
+  for (let i = 0; i <= 220; i++) {
+    const { scene } = J.sceneAt(tr, (tr.seconds * i) / 220);
+    assert.ok(M.free(scene.p, M.radius, scene.opening));
+  }
+}
+async function requests() {
+  for (const [query, ids, opening, minutes] of [
+    ['발코니로 나가', ['window', 'balcony'], 100, 0],
+    ['창문을 65% 열고 베란다로 나가', ['window', 'balcony'], 65, 0],
+    ['open the window 75% then step onto the balcony', ['window', 'balcony'], 75, 0],
+    ['초코파이 한 개 먹고 발코니로 나가', ['table', 'window', 'balcony'], 100, 5],
+    ['drink 250 ml water then go out onto the balcony', ['sink', 'window', 'balcony'], 100, 1],
+  ]) {
+    const start = H.initial();
+    const result = await read(query, start);
+    assert.deepEqual(
+      result.jobs.map((j) => j.id),
+      ids,
+    );
+    const tr = J.build(
+      start,
+      player,
+      result.jobs.map((job) => ({ job })),
+    );
+    assert.equal(tr.day.at, minutes);
+    assert.equal(tr.day.opening, opening);
+    assert.deepEqual(tr.stops.at(-1).p, B.stand);
+    assert.equal(start.opening, 0);
+    const { scene } = J.sceneAt(tr, tr.seconds);
+    assert.deepEqual(scene.p, B.stand);
+    assert.ok(M.showDeck(scene));
+  }
+  for (const query of ['거실 창문 30% 열고 베란다로 가', 'close the window then go to the balcony'])
+    await assert.rejects(read(query), /balconyNarrow/);
+  const apart = H.vent(H.initial(), 68);
+  const open = await read('발코니로 가자', apart);
+  assert.deepEqual(open.jobs, [{ id: 'balcony', visit: true }]);
+  assert.throws(() => J.build(H.initial(), player, [{ job: open.jobs[0] }]), /balconyNarrow/);
+  const back = await read('창문 닫기', apart);
+  const closeUp = J.build(
+    apart,
+    { ...player, p: B.stand },
+    back.jobs.map((job) => ({ job })),
+  );
+  assert.equal(closeUp.day.opening, 0);
+  assert.deepEqual(closeUp.stops.at(-1).p, M.stations.window[0]);
+}
+motion();
+for (const opening of [65, 75, 100]) roundTrip(opening);
+requests().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

@@ -569,11 +569,18 @@
     }
     function balcony() {
       part(3, () => {
-        B(0.12, -0.11, -4.59, 9.88, 0.15, 1.72, 0xb0a390, T.tile);
+        B(0.12, -0.075, -4.59, 9.88, 0.15, 1.72, 0xb6aa9a, T.tile);
+        // Return the low parapet and guard rail at both ends of the slab.
+        for (const x of [-4.754, 4.99]) {
+          B(x, 0.068, -4.574, 0.135, 0.22, 1.57, plaster);
+          B(x, 1.094, -4.568, 0.067, 0.047, 1.59, iron, T.metal);
+          for (let i = 0; i <= 9; i++)
+            B(x, 0.627, -5.35 + i * 0.164, i === 0 || i === 9 ? 0.048 : 0.026, 0.935, 0.025, iron, T.metal);
+        }
         B(0.12, 0.068, -5.37, 9.88, 0.22, 0.16, plaster);
         for (let i = 0; i < 60; i++) B(-4.73 + i * 0.165, 0.623, -5.35, 0.019, 0.925, 0.026, iron, T.metal);
         B(0.12, 1.094, -5.35, 9.87, 0.047, 0.067, iron, T.metal);
-        for (const x of [-4.16, -3.23, 0.96, 3.67]) {
+        for (const x of M.balcony.planters) {
           const body = x < 0 ? 0xa76448 : 0x797364;
           // Fired clay trough with a raised lip, dark soil and a drip tray.
           B(x, 0.184, -5, 0.724, 0.374, 0.327, body, T.stone, 0.018, 1);

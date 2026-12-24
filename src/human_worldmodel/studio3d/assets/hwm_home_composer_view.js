@@ -287,7 +287,9 @@
           ' m',
       );
       const places = track.stops.map((s) =>
-        S.HomeMap.stations[s.step.job.id] ? S.HomeView.place(s.step.job.id, t) : t('시간 보내기', 'Wait'),
+        s.step.job.id === 'balcony' || S.HomeMap.stations[s.step.job.id]
+          ? S.HomeView.place(s.step.job.id, t)
+          : t('시간 보내기', 'Wait'),
       );
       say('path', places.join('  →  '));
       btn('sweep').hidden = !edits.length;

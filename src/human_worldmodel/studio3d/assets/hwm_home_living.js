@@ -168,7 +168,7 @@
     let p = position;
     const legs = [];
     function move(to) {
-      const path = M.route(p, to);
+      const path = job.id === 'balcony' ? M.route(p, to, 100) : M.route(p, to);
       if (!path) throw new RangeError('distance');
       if (trace) trace.push(path);
       let metres = 0;
@@ -180,7 +180,7 @@
     }
     if (job.id !== 'wait') {
       if (job.pickup) move(M.stations[job.pickup][0]);
-      move(job.pickup ? S.HomeTray.approach : M.stations[job.id][0]);
+      move(job.pickup ? S.HomeTray.approach : job.id === 'balcony' ? M.balcony.stand : M.stations[job.id][0]);
     }
     return { legs, position: p };
   }

@@ -38,7 +38,7 @@
   const bodyPreview = preview.src;
   const isWorld = !location.hash || location.hash === '#world';
   const isNight = location.hash === '#world/night';
-  const isHome = isNight || ['#world/home', '#world/dew', '#world/wipe', '#world/forehead'].includes(location.hash);
+  const isHome = isNight || ['#world/home', '#world/dew', '#world/wipe', '#world/balcony', '#world/forehead'].includes(location.hash);
   function showPreview(key) {
     opening.toggleAttribute('data-home', key === 'home');
     const image = key === 'home' ? preview.dataset.home

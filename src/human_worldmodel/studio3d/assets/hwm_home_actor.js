@@ -83,7 +83,20 @@
   function foot(phase, side, walking) {
     return walking ? S.HomeGait.frame(phase).feet[side > 0 ? 1 : 0].ankle : [0.089 * side, 0.097, side * 0.026];
   }
-  function floorPose({ p, heading, phase, walking, action, guide, direction, pivot, sway, reach, tray }) {
+  function floorPose({
+    p,
+    heading,
+    phase,
+    walking,
+    action,
+    guide,
+    direction,
+    pivot,
+    sway,
+    reach,
+    tray,
+    opening,
+  }) {
     if (action?.kind === 'asleep' && !action.transfer)
       return {
         center: [3.076, -2.48],
@@ -146,13 +159,13 @@
       !pivot &&
       !reach &&
       !tray?.length &&
-      S.HomeMap?.free(p) &&
+      S.HomeMap?.free(p, S.HomeMap.radius, opening) &&
       !S.HomeMap.free(p, 0.85);
     const gait = action
       ? (chair?.gait ?? null)
       : walking
-        ? S.HomeGait.frame(phase, { guide, p, heading, direction, freeStep })
-        : S.HomeGait.stand(pivot, { p, heading, freeStep, sway: !reach && !tray?.length && sway });
+        ? S.HomeGait.frame(phase, { guide, p, heading, direction, freeStep, opening })
+        : S.HomeGait.stand(pivot, { p, heading, freeStep, opening, sway: !reach && !tray?.length && sway });
     const feet = bike ? S.HomePedal.pose(action) : gait?.feet;
     const legs = feet
       ? feet.map((f) => f.ankle)
@@ -492,6 +505,7 @@
   }
   function build({
     p,
+    opening,
     heading,
     phase,
     walking,
@@ -523,7 +537,20 @@
     const kind = action?.kind;
     const t = action?.phase || 0;
     const placement = action?.transfer
-      ? floorPose({ p, heading, phase, walking, action, guide, direction, pivot, sway, reach: pull, tray })
+      ? floorPose({
+          p,
+          heading,
+          phase,
+          walking,
+          action,
+          guide,
+          direction,
+          pivot,
+          sway,
+          reach: pull,
+          tray,
+          opening,
+        })
       : null;
     const bedPose = placement?.chair;
     const typing = action?.typing ? S.HomeTyping.pose(action.typing, t) : null;
@@ -709,7 +736,20 @@
         gait,
         chair,
       } = placement ??
-      floorPose({ p, heading, phase, walking, action, guide, direction, pivot, sway, reach: pull, tray });
+      floorPose({
+        p,
+        heading,
+        phase,
+        walking,
+        action,
+        guide,
+        direction,
+        pivot,
+        sway,
+        reach: pull,
+        tray,
+        opening,
+      });
       const theta = -angle;
       group(x, 0, z, theta, () => {
         if (gait?.root.pad) {
@@ -839,8 +879,22 @@
           const [, sy, sz] = shoulder;
           // Give the fingers room when the leading leg opens sideways.
           // Split the outward reach between the upper and lower arm.
-          const spread = walking && direction ? Math.abs(direction.right) * direction.length * 0.16 : 0;
-          const arm = step ? torso[0] + (0.231 + spread * 0.6) * side : 0.213 * side;
+          // Draw elbows in at the jamb and reduce arm swing before the
+          // shoulders reach the pull. Solve the same two segment lengths.
+          const sash = S.HomeMap?.sash;
+          const margin =
+            opening >= S.HomeMap?.balcony?.min &&
+            sash &&
+            !action &&
+            !pull &&
+            Math.abs(x - sash.origin - 0.5) < 0.8
+              ? Math.abs(z - sash.track)
+              : Infinity;
+          const clearance = Math.min(1, Math.max(0, (0.68 - margin) / 0.36));
+          const tuck = clearance * clearance * (3 - 2 * clearance);
+          const spread =
+            walking && direction ? Math.abs(direction.right) * direction.length * 0.16 * (1 - tuck) : 0;
+          const arm = step ? torso[0] + (0.231 + spread * 0.6 - 0.038 * tuck) * side : 0.213 * side;
           const elbow = [arm, sy - 0.272, sz + 0.04];
           const wrist = [arm, sy - 0.506, sz - 0.072];
           const transfer = chair?.bed
@@ -887,8 +941,8 @@
             bendElbow(shoulder, elbow, wrist, side);
           } else {
             // Swing about each joint with invariant segment lengths.
-            const a = step ? -step.arm : 0.15,
-              b = step ? -step.elbow : -0.449;
+            const a = step ? -step.arm * (1 - 0.67 * tuck) : 0.15,
+              b = step ? -step.elbow * (1 - 0.67 * tuck) - 0.25 * tuck : -0.449;
             const plane = Math.sqrt(0.28 ** 2 - (arm - shoulder[0]) ** 2);
             elbow.splice(0, 3, arm, sy - plane * Math.cos(a), sz + plane * Math.sin(a));
             const dx = side * spread * 0.4,

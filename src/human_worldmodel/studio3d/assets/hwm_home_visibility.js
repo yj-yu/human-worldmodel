@@ -235,13 +235,29 @@
         const [x, y, z, a, d, c] = p.points;
         back = [a, d, c, -x * a - y * d - z * c];
       }
-      return { box: b, layer: p.layer, exact, fast, back, thin: p.city?.thin };
+      return {
+        box: b,
+        layer: p.layer,
+        street: p.m === S.HomeMesh.Mat.city,
+        exact,
+        fast,
+        back,
+        thin: p.city?.thin,
+      };
     });
     const out = new Uint32Array(index);
     const walls = S.HomeMap.walls;
     // The caller uploads immediately. Reuse a single index array even when
     // the reflected and direct view are rendered back to back.
-    function choose({ eye, vp }, plan = false, quick = false, mirror = 0, frame = full, bank = null) {
+    function choose(
+      { eye, vp },
+      plan = false,
+      quick = false,
+      mirror = 0,
+      frame = full,
+      bank = null,
+      deck = false,
+    ) {
       const clip = planes(vp, frame);
       const [x, y, z] = eye;
       const indoor = !plan && !mirror && x >= -4.8 && x <= 5 && z >= -3.75 && z <= 3.75 && y > 0 && y < 2.72;
@@ -250,7 +266,11 @@
       for (let i = 0; i < items.length; i++) {
         const o = items[i],
           b = o.box;
-        if (plan && (o.layer === 2 || o.layer === 3 || (o.layer === 1 && b[1] > 0.651))) continue;
+        if (
+          plan &&
+          (o.layer === 2 || (o.layer === 3 && (!deck || o.street)) || (o.layer === 1 && b[1] > 0.651))
+        )
+          continue;
         if (mirror && b[0] >= mirror) continue;
         if (bank && (o.layer === 3 || b[bank.axis + 3] < bank.at + 0.063)) continue;
         if (quick && o.thin) continue;

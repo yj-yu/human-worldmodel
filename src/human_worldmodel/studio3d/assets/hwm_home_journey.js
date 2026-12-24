@@ -62,6 +62,7 @@
       job = { ...job, input: { kind: 'rest', duration: delay } };
     }
     const paths = [];
+    if (job.id === 'balcony' && day.opening < S.HomeMap.balcony.min) throw new RangeError('balconyNarrow');
     const path = S.HomeLiving.route(p, job, paths);
     const arrival = path.legs.reduce((d, m) => H.walk(d, m), day);
     if (job.stopAt) {

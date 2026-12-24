@@ -7,14 +7,16 @@
     { Mat4, Ray, Vec3 } = S.Math;
   // Limit the lens, not the walking path. Stop short of the wall even
   // when the observer leans towards a corner between two cabinets.
-  function lean(p, yaw, reach) {
+  function lean(p, yaw, reach, opening) {
     const point = (d) => [p[0] + Math.sin(yaw) * d, p[1] - Math.cos(yaw) * d];
-    if (S.HomeMap.clear(p, point(reach), 0.045)) return point(reach);
+    const clear = (d) =>
+      S.HomeMap.passage(p) ? S.HomeMap.free(point(d), 0.045, opening) : S.HomeMap.clear(p, point(d), 0.045);
+    if (clear(reach)) return point(reach);
     let lo = 0,
       hi = reach;
     for (let i = 0; i < 9; i++) {
       const d = (lo + hi) * 0.5;
-      if (S.HomeMap.clear(p, point(d), 0.045)) lo = d;
+      if (clear(d)) lo = d;
       else hi = d;
     }
     return point(lo);
@@ -42,6 +44,11 @@
       eye = [0.1, length * 0.856, length * 0.517];
       target = [0.1, 0.21, 0.14];
       fov = 2 * Math.atan(Math.max(4.23, 5.98 / aspect) / length / zoom);
+      if (S.HomeMap.showDeck(scene)) {
+        eye[2] -= 0.744;
+        target[2] -= 0.744;
+        fov = 2 * Math.atan(Math.max(5.37, 6.45 / aspect) / length / zoom);
+      }
       if (scene.mapFrame) {
         const area = scene.mapFrame;
         const fit = Math.max((4.01 * h) / area.height, (5.72 * h) / area.width);
@@ -120,7 +127,7 @@
         const t = Math.max(0, Math.min(1, (-pitch - 0.24) / 1.16));
         const bend = 1 - (1 - t) ** 3;
         if (bend && pull < 1) {
-          const [x, z] = lean(p, yaw, 0.267 * bend);
+          const [x, z] = lean(p, yaw, 0.267 * bend, scene.opening);
           eye[0] += (x - p[0]) * (1 - pull);
           eye[2] += (z - p[1]) * (1 - pull);
           eye[1] -= 0.046 * bend * (1 - pull);
@@ -684,7 +691,7 @@
         gl.uniform1i(u.uDetailed, Number(pass === detailed));
         gl.uniform1i(u.uMacro, Number(!!scene.portrait?.snack));
         gl.uniformMatrix4fv(u.uVP, false, view.vp);
-        gl.uniform1f(u.uMap, scene.plan ? 1 : 0);
+        gl.uniform1f(u.uMap, scene.plan ? (S.HomeMap.showDeck(scene) ? 2 : 1) : 0);
         gl.uniform1f(u.uPantry, scene.cabinet || 0);
         gl.uniform1i(u.grain, 0);
         gl.uniform1i(u.monitor, 2);
@@ -1471,11 +1478,19 @@
           gl.uniform3fv(u.uBeam, ray);
           gl.uniform1f(u.uWeather, sky);
           if (u.uHomeShare) gl.uniform1f(u.uHomeShare, share);
-          gl.uniform1f(u.uMap, plan ? 1 : 0);
+          gl.uniform1f(u.uMap, plan ? (S.HomeMap.showDeck(scene) ? 2 : 1) : 0);
           gl.uniform2f(u.uResolution, x, y);
           gl.uniform1i(u.grain, 0);
         }
-        const indices = visibility?.choose(lens, plan, moving, Math.max(0, -plane), frame, bank);
+        const indices = visibility?.choose(
+          lens,
+          plan,
+          moving,
+          Math.max(0, -plane),
+          frame,
+          bank,
+          S.HomeMap.showDeck(scene),
+        );
         submitted += indices ? indices.length / 3 + looseCount : triangles;
         let props;
         function draw(reuse = false) {

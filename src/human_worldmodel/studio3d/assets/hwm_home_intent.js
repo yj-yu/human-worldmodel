@@ -28,7 +28,19 @@
     if (!match) return null;
     return { request: text.trim().slice(match[0].length).trim() };
   }
+  function toBalcony(day, explicit = false) {
+    const visit = { id: 'balcony', visit: true };
+    if (day.opening >= M.balcony.min) return [visit];
+    if (explicit) error('balconyNarrow');
+    return [{ id: 'window', input: { kind: 'window', opening: 100 } }, visit];
+  }
   function destination(text) {
+    if (
+      /^(?:(?:거실\s*)?(?:발코니|베란다)(?:로|에)?\s*(?:걸어\s*)?(?:나가(?:기|자|\s*줘)?|가(?:기|자|\s*줘)?|이동)?|(?:(?:go|step|move|walk)(?:\s+out)?\s+(?:to|onto)\s+(?:the\s+)?)?balcony)[.!? ]*$/iu.test(
+        text,
+      )
+    )
+      return 'balcony';
     if (
       /^(?:냉장고(?:를)?\s*(?:문\s*)?(?:열기|열어(?:\s*줘)?)|open\s+(?:the\s+)?(?:fridge|refrigerator))[.!? ]*$/iu.test(
         text,
@@ -435,7 +447,7 @@
     // "Go to" opens the controls without inferring that someone eats, works
     // under stress or voids just by visiting the room.
     const m =
-      /(?:^|\s+|[,，])(냉장고(?:를)?\s*(?:문\s*)?(?:열기|열어(?:\s*줘)?)|open\s+(?:the\s+)?(?:fridge|refrigerator)|(?:주방|부엌|식탁|냉장고|침실|침대|소파|거실|화장실|욕실|세면대|책상|실내 자전거|싱크대|커피 머신|인덕션|냄비|(?:거실\s*)?창문)\s*(?:앞\s*)?(?:으로|로|에)?\s*(?:걸어\s*)?(?:가자|이동|가\s*줘|가기|가)|(?:go|move|walk)\s+to\s+(?:the\s+)?[a-z ]+)[.?! ]*$/iu.exec(
+      /(?:^|\s+|[,，])((?:거실\s*)?(?:발코니|베란다)(?:로|에)?\s*(?:걸어\s*)?(?:나가(?:기|자|\s*줘)?|가(?:기|자|\s*줘)?|이동)|(?:go|step|move|walk)(?:\s+out)?\s+(?:to|onto)\s+(?:the\s+)?balcony|냉장고(?:를)?\s*(?:문\s*)?(?:열기|열어(?:\s*줘)?)|open\s+(?:the\s+)?(?:fridge|refrigerator)|(?:주방|부엌|식탁|냉장고|침실|침대|소파|거실|화장실|욕실|세면대|책상|실내 자전거|싱크대|커피 머신|인덕션|냄비|(?:거실\s*)?창문)\s*(?:앞\s*)?(?:으로|로|에)?\s*(?:걸어\s*)?(?:가자|이동|가\s*줘|가기|가)|(?:go|move|walk)\s+to\s+(?:the\s+)?[a-z ]+)[.?! ]*$/iu.exec(
         text,
       );
     if (!m || !m.index) return null;
@@ -511,6 +523,7 @@
     const sky = weather(text);
     if (sky) return { sky };
     const id = destination(text);
+    if (id === 'balcony') return { jobs: toBalcony(day), suggested: false };
     if (id) return { id };
     const tail = ending(text);
     const parts = clauses(tail ? tail.text : text, windowMentioned, wipes);
@@ -564,8 +577,16 @@
         jobs.push(item);
       }
     }
-    if (tail) jobs.push({ id: tail.id, visit: true });
+    if (tail?.id === 'balcony')
+      jobs.push(
+        ...toBalcony(
+          cursor,
+          jobs.some((j) => j.id === 'window'),
+        ),
+      );
+    else if (tail) jobs.push({ id: tail.id, visit: true });
+    if (jobs.length > 24) error('count');
     return { jobs, suggested };
   }
-  S.HomeIntent = Object.freeze({ link, destination, compile, read, weather, resumeJob });
+  S.HomeIntent = Object.freeze({ link, destination, compile, read, weather, resumeJob, toBalcony });
 })(globalThis);

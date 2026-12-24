@@ -94,7 +94,7 @@
       );
       const { p, yaw, pitch, heading, phase, follow, plan } = data.player;
       check(Array.isArray(p) && p.length === 2 && p.every(Number.isFinite));
-      const position = S.HomeMap.fromArchive(p);
+      const position = S.HomeMap.fromArchive(p, data.opening ?? 0);
       check(position);
       check(
         [yaw, pitch, heading, phase].every(Number.isFinite) && Math.abs(yaw) < 1e8 && Math.abs(heading) < 1e8,
@@ -104,6 +104,7 @@
       check(Array.isArray(data.entry.events) && data.entry.events.every((e) => typeof e.kind === 'string'));
       const player = { ...S.HomePlayer.initial(), p, yaw, pitch, heading, phase, follow, plan };
       const day = S.HomeDay.replay(data);
+      check(S.HomeMap.free(position, S.HomeMap.radius, day.opening));
       const result = {
         day,
         player,

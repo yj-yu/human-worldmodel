@@ -108,6 +108,7 @@
         <span>${t('모의 실내 CO₂', 'Simulated room CO₂')}</span><b>${ppm(a.ppm)}</b></div>
       ${opening}
       <button class="hm-go" type="submit">${t('창문 설정 적용', 'Apply window setting')}</button>
+      <button class="hm-secondary" type="submit" value="balcony">${t('열고 발코니로 나가기 · 65% 미만이면 활짝', 'Step onto balcony · open fully if below 65%')}</button>
       ${day.at <= 1410 ? `<button type="submit" class="hm-secondary" value="wait">${t('적용하고 30분 쉬기', 'Apply and rest for 30 min')}</button>` : ''}
       ${day.at < 1440 ? '<button type="button" class="hm-secondary" id="hm-vent-watch" data-hm="vent-watch"></button>' : ''}
     </form>`;

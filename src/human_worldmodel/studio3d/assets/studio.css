@@ -48328,7 +48328,27 @@ html[lang='ko'] .inspect-actions button {
   color: #002d31;
   background: #a1ffe3;
 }
+.hm-map-info {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+#hm-sheet .hm-map-info .hm-balcony {
+  min-height: 26px;
+  padding: 3px 9px;
+  border-radius: 9px;
+  color: var(--hm-warm);
+  font-size: 12px;
+  background: #f0c78215;
+  border: 1px solid #f0c78248;
+  flex: none;
+}
 #hm-distance {
+  flex: auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   padding-block: 9px;
   text-align: center;
   font-size: 13px;
@@ -48482,7 +48502,7 @@ html[lang='ko'] .inspect-actions button {
     min-height: 0;
   }
   #hm-sheet:has(#hm-locations) .hm-heading,
-  #hm-locations :is(#hm-distance, .hm-locations) {
+  #hm-locations :is(.hm-map-info, .hm-locations) {
     flex: none;
   }
   #hm-locations .hm-map-frame {

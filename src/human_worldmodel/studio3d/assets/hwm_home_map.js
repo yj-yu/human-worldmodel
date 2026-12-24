@@ -13,6 +13,9 @@
   const coverings = [
     { x: -0.012, z: -1.814, width: 2.18, depth: 2.88, height: 0.028, material: 'rug' },
     { x: 3.48, z: 2.29, width: 3.04, depth: 2.92, height: 0.016, material: 'tile' },
+    // The raised sill, slim track and fixed foot of the sliding frame.
+    { x: -0.96, z: -3.783, width: 1.04, depth: 0.15, height: 0.156, material: 'metal' },
+    { x: -0.96, z: -3.791, width: 1.04, depth: 0.251, height: 0.097, material: 'oak' },
   ];
   function covering(x, z) {
     return coverings.find((t) => Math.abs(x - t.x) <= t.width / 2 && Math.abs(z - t.z) <= t.depth / 2);
@@ -140,14 +143,80 @@
   const blocks = [...walls, ...Object.values(furniture)];
   const dist = ([x, z], [u, v]) => Math.hypot(x - u, z - v);
   const clamp = (v, l, h) => Math.max(l, Math.min(h, v));
-  function free(p, r = radius) {
-    return fits(p, r, blocks);
+  // The only connection to the exterior is the sliding living sash.
+  // Reserve shoulder and frame clearance in the passage, including the
+  // handle side. The outdoor lane stays in front of the planter row.
+  const planterX = Object.freeze([-4.16, -3.23, 0.96, 3.67]);
+  const balcony = Object.freeze({
+    min: 65,
+    edge: -5.45,
+    rail: -5.29,
+    wall: -3.935,
+    lane: -4.35,
+    gateX: sash.origin + 0.34,
+    stepZ: -3.39,
+    planters: planterX,
+    stand: Object.freeze([-0.96, -4.79]),
+    look: Object.freeze([-0.85, 1.25, -6.64]),
+    boxes: Object.freeze(planterX.map((x) => Object.freeze([x - 0.412, -5.21, x + 0.412, -4.757]))),
+  });
+  const passage = (p) => p[1] < extent[1] + radius;
+  const outside = (p) => p[1] < -3.87;
+  // Keep the room-only footprint in charts and the air-field editor.
+  const showDeck = (scene) =>
+    !scene.mapFrame && (scene.opening >= balcony.min || (scene.p && passage(scene.p)));
+  // Shoes and the leaning lens can get closer than the shoulder.
+  const jamb = (r) => r + (r >= radius ? 0.106 : 0.075);
+  function atDoor([x, z], r, opening) {
+    if (
+      !Number.isFinite(x) ||
+      !Number.isFinite(z) ||
+      z >= extent[1] + r ||
+      z < balcony.rail + r ||
+      opening < balcony.min ||
+      opening > 100 ||
+      !Number.isFinite(opening)
+    )
+      return false;
+    if (z <= balcony.wall - r) {
+      if (x < extent[0] + r || x > extent[2] - r) return false;
+      return !touches(x, z, r, balcony.boxes);
+    }
+    const edge = jamb(r);
+    return x >= sash.origin + edge && x <= sash.origin + (sash.travel * opening) / 100 - edge;
+  }
+  // A straight key press from the pull should clear even a narrow gap.
+  // Steer within the requested step length. Do not pull the walker
+  // through a closed sash or change a deliberate sideways step.
+  function approachDoor([x, z], dx, dz, opening) {
+    const distance = Math.hypot(dx, dz);
+    if (opening < balcony.min || !distance || Math.abs(dx) > 0.55 * Math.abs(dz)) return [dx, dz];
+    const inner = extent[1] + radius,
+      outer = balcony.wall - radius;
+    const left = dz < 0 ? z - inner : outer - z;
+    if (left > 0.52 || (dz < 0 ? z < outer : z > inner)) return [dx, dz];
+    const edge = jamb(radius) + 0.009;
+    const low = sash.origin + edge,
+      high = sash.origin + (sash.travel * opening) / 100 - edge;
+    if (x < low - 0.216 || x > high + 0.216) return [dx, dz];
+    const next = clamp(x + dx, low, high);
+    if (next === x + dx) return [dx, dz];
+    const aim = clamp(x + dx * Math.max(1, left / Math.abs(dz)), low, high) - x;
+    const t = distance / Math.max(distance, Math.hypot(aim, Math.max(0, left)));
+    const step = aim * t;
+    return [step, Math.sign(dz) * Math.sqrt(Math.max(0, distance ** 2 - step ** 2))];
+  }
+  function touches(x, z, r, obstacles) {
+    return obstacles.some(([a, b, c, d]) => (x - clamp(x, a, c)) ** 2 + (z - clamp(z, b, d)) ** 2 < r * r);
+  }
+  function free(p, r = radius, opening = 0) {
+    return fits(p, r, blocks) || atDoor(p, r, opening);
   }
   // A canonical day can predate the appliance. Preserve every formerly
   // valid pose except a direct overlap, in which case step just east of it.
   // Never rescue a pose inside an old obstacle or outside the apartment.
-  function fromArchive(p) {
-    if (free(p)) return p;
+  function fromArchive(p, opening = 0) {
+    if (free(p, radius, opening)) return p;
     if (
       !fits(
         p,
@@ -161,13 +230,7 @@
   }
   function fits([x, z], r, obstacles) {
     const [x0, z0, x1, z1] = extent;
-    return (
-      x >= x0 + r &&
-      x <= x1 - r &&
-      z >= z0 + r &&
-      z <= z1 - r &&
-      !obstacles.some(([a, b, c, d]) => (x - clamp(x, a, c)) ** 2 + (z - clamp(z, b, d)) ** 2 < r * r)
-    );
+    return x >= x0 + r && x <= x1 - r && z >= z0 + r && z <= z1 - r && !touches(x, z, r, obstacles);
   }
   // Segment versus expanded rectangles. Conservative at furniture corners.
   function clear(a, b, r = radius) {
@@ -196,7 +259,7 @@
   // radius. Cover the swinging shoe with seven overlapping discs along
   // the outsole. Retreat towards a stance inside the player disc,
   // leaving the actual travelled metres and the route planner alone.
-  function fitShoe({ p, heading }, x, z, turn, side) {
+  function fitShoe({ p, heading, opening }, x, z, turn, side) {
     const c = Math.cos(heading),
       s = Math.sin(heading);
     const dx = Math.sin(heading - turn),
@@ -206,7 +269,7 @@
         v = p[1] + a * s + b * c;
       for (let j = 6; j >= 0; j--) {
         const q = 0.034 * j - 0.05;
-        if (!free([u + q * dx, v + q * dz], 0.077)) return false;
+        if (!free([u + q * dx, v + q * dz], 0.077, opening)) return false;
       }
       return true;
     }
@@ -225,17 +288,17 @@
     return [ax + (x - ax) * lo, az + (z - az) * lo];
   }
   // Sweep short pieces for framerate-independent input, sliding along walls.
-  function move(at, dx, dz) {
+  function move(at, dx, dz, opening = 0) {
     let [x, z] = at;
     const n = Math.ceil(Math.hypot(dx, dz) / 0.035);
     for (let j = 0; j < n; j++) {
       const u = x + dx / n,
         v = z + dz / n;
-      if (free([u, v])) {
+      if (free([u, v], radius, opening)) {
         x = u;
         z = v;
-      } else if (free([u, z])) x = u;
-      else if (free([x, v])) z = v;
+      } else if (free([u, z], radius, opening)) x = u;
+      else if (free([x, v], radius, opening)) z = v;
     }
     return [x, z];
   }
@@ -293,7 +356,7 @@
     }
     return true;
   }
-  function route(from, to) {
+  function insideRoute(from, to) {
     if (!free(from) || !free(to)) return null;
     if (clear(from, to)) return [to];
     const { pts, edges } = grid(),
@@ -338,6 +401,53 @@
   }
   // Distances in the destination sheet come from the same collision
   // planner as the walk itself. These points also draw the hover preview.
+  // When returning from the terrace the whole-body planner and the
+  // live controller must debit the same path. The centreline fits every
+  // traversable opening. A partial crossing can also reverse on the spot.
+  function route(from, to, opening = passage(from) ? 100 : 0) {
+    const out = passage(from),
+      dest = passage(to);
+    if (!out && !dest) return insideRoute(from, to);
+    if (!free(from, radius, opening) || !free(to, radius, opening)) return null;
+    const { gateX: x, stepZ, lane, wall } = balcony;
+    const sill = [x, stepZ],
+      entry = [x, lane];
+    const deck = (p) => p[1] <= wall - radius;
+    function access(p) {
+      if (deck(p)) return [[p[0], lane], entry];
+      return [[x, p[1]], entry];
+    }
+    let steps;
+    if (out && dest) {
+      if (deck(from) && deck(to)) {
+        steps =
+          from[0] === to[0] || (from[1] >= lane && to[1] >= lane)
+            ? [to]
+            : [[from[0], lane], [to[0], lane], to];
+      } else if (!deck(from) && !deck(to)) steps = [to];
+      else steps = [...access(from), ...access(to).reverse(), to];
+    } else if (out) {
+      const tail = insideRoute(sill, to);
+      if (!tail) return null;
+      steps = deck(from) ? [...access(from), sill, ...tail] : [[x, from[1]], sill, ...tail];
+    } else {
+      const start = insideRoute(from, sill);
+      if (!start) return null;
+      steps = deck(to) ? [...start, ...access(to).reverse(), to] : [...start, [x, to[1]], to];
+    }
+    const path = [];
+    for (const q of steps) if (dist(q, path.at(-1) ?? from) > 1e-8) path.push(q);
+    return path.length ? path : [to];
+  }
+  function inset(show) {
+    const left = extent[0],
+      right = extent[2],
+      upper = extent[1],
+      lower = extent[3];
+    const top = show ? balcony.edge : upper;
+    const side = (0.5 * (upper - top) * (right - left)) / (lower - upper);
+    return [left - side, top, right + side, lower];
+  }
   function directions(p, id) {
     const path = route(p, stations[id][0]);
     if (!path) return null;
@@ -355,6 +465,11 @@
     sofaPad,
     toiletSeat,
     sash,
+    balcony,
+    passage,
+    approachDoor,
+    outside,
+    showDeck,
     glazing,
     dividers,
     walls,
@@ -376,5 +491,6 @@
     reachable,
     nearest,
     directions,
+    inset,
   });
 })(globalThis);

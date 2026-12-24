@@ -325,6 +325,10 @@
         ),
         distance: t('조금 더 가까이 가세요.', 'Move closer to use this.'),
         location: t('이 위치에서는 할 수 없는 행동입니다.', 'Action unavailable here.'),
+        balconyNarrow: t(
+          '발코니를 드나들려면 거실 창을 65% 이상 열어 두세요. 안으로 돌아오면 닫을 수 있어요.',
+          'Keep the living room window at least 65% open to cross. Come inside before closing it.',
+        ),
         window: t(
           '창은 0~100%까지 1% 단위로 열 수 있습니다.',
           'Use a whole percentage from 0 to 100 for the window.',
@@ -468,10 +472,11 @@
       scene?.dew.update(d);
       $('vitals').innerHTML = B.vitals(d, l);
       $('clock').textContent = l.at(d.start, d.at);
-      $('deg').textContent = d.temperature + '°C';
+      const outdoors = M.outside(player.p);
+      $('deg').textContent = outdoors ? B.weatherName(sky, t) : d.temperature + '°C';
       const gas = S.HomeAir.read(d);
       const dust = S.HomeParticles.read(d);
-      $('gas').textContent = 'CO₂ ' + airPanel.ppm(gas.ppm);
+      $('gas').textContent = outdoors ? 'PM₂.₅ ' + dust.outdoor + ' µg/m³' : 'CO₂ ' + airPanel.ppm(gas.ppm);
       Object.assign(scope.dataset, {
         minute: String(day.at),
         shown: String(d.at),
@@ -1003,7 +1008,7 @@
           advance = next.at !== day.at;
         if (advance) save();
         day = next;
-        if (advance) refresh();
+        if (advance || scope.dataset.balcony !== String(M.outside(player.p))) refresh();
         return true;
       } catch (e) {
         stop();
@@ -1013,6 +1018,10 @@
     }
     function request(id, point) {
       if (animating || busy) return;
+      if (id === 'balcony' && !route.length) {
+        route = S.HomeIntent.toBalcony(day);
+        return followRoute();
+      }
       close();
       report('');
       const carrying = !!route[0]?.tray;
@@ -1349,6 +1358,16 @@
     function use(id, kind) {
       if (busyNow()) return;
       if (!id) return menu('places');
+      if (id === 'inside') return request('window');
+      if (id === 'balcony') {
+        if (!M.outside(player.p)) return request('balcony');
+        return report(
+          t(
+            '발코니 · 원하는 곳을 누르거나 방향키로 걸어보세요.',
+            'Balcony · Tap a spot or use the arrow keys to walk.',
+          ),
+        );
+      }
       if ((id === 'sofa' || id === 'toilet') && M.dist(player.p, M.stations[id][0]) > 1e-6)
         return request(id);
       if (id !== 'wait' && !M.reachable(player.p, id)) return request(id);
@@ -1374,7 +1393,7 @@
       preview();
     }
     function locations() {
-      show('places', B.places(player, l));
+      show('places', B.places(player, l, day.opening));
       const sheet = $('locations'),
         detail = $('distance');
       const defaultText = detail.textContent;
@@ -1506,6 +1525,8 @@
       }
     }
     function applyRoom({ day: next, lights: lamp, sky: outside, sun: solar = sun, spread = curtains }) {
+      if (M.passage(player.p) && !M.free(player.p, M.radius, next.opening))
+        throw new RangeError('balconyNarrow');
       if (
         next.at === day.at &&
         next.entry === day.entry &&
@@ -2232,6 +2253,11 @@
           }
           if (e.target.id === 'hm-window-form') {
             const next = airPanel.read($, day);
+            if (e.submitter?.value === 'balcony') {
+              // The button states that a narrow opening will be widened.
+              commitWindow(next.opening >= M.balcony.min ? next : H.vent(next, 100));
+              return request('balcony');
+            }
             if (e.submitter?.value === 'wait') H.wait(next, 30);
             commitWindow(next);
             if (e.submitter?.value === 'wait') execute('wait', { kind: 'rest', duration: 30 });
@@ -2576,6 +2602,7 @@
             trayPlate: player.target === 'table' ? route[0]?.trayPlate : undefined,
           };
         },
+        passage: () => day.opening,
         window: (percent) => commitWindow(H.vent(day, percent)),
         windowReady() {
           if (pendingOpening === null) return;
@@ -2629,7 +2656,10 @@
     status('');
     refresh();
     scene.wake();
-    if (options.compose) compose();
+    if (options.balcony) {
+      if (cached?.player) present({ jobs: S.HomeIntent.toBalcony(day) });
+      else request('balcony');
+    } else if (options.compose) compose();
     else if (options.mealTime)
       reviewOvernight(
         { ...S.HomeOvernight.timing(), urineTrace: options.urineTrace },

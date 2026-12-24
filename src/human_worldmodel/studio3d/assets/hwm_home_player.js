@@ -36,15 +36,15 @@
     s.bob = 0;
   }
   function aim(s, id) {
-    const [x, y, z] = M.stations[id][1],
+    const [x, y, z] = id === 'balcony' ? M.balcony.look : M.stations[id][1],
       dx = x - s.p[0],
       dz = z - s.p[1];
     return [Math.atan2(dx, -dz), Math.atan2(y - 1.54, Math.hypot(dx, dz)) * 0.82];
   }
-  function go(s, id, point, approach = null) {
+  function go(s, id, point, approach = null, opening = 0) {
     if (approach && !M.reachable(approach, id)) return false;
-    const to = approach || (id ? M.stations[id][0] : point);
-    const path = to && M.route(s.p, to);
+    const to = approach || (id === 'balcony' ? M.balcony.stand : id ? M.stations[id][0] : point);
+    const path = to && M.route(s.p, to, opening);
     if (!path) return false;
     s.pivot = null;
     s.direction = null;
@@ -60,7 +60,14 @@
     s.pitch = clamp(s.pitch - dy, lookDown, 0.97);
     if (!s.follow || s.plan) s.heading = s.yaw;
   }
-  function step(s, seconds, { right = 0, forward = 0, spin = 0, tilt = 0 } = {}, plan = false, reduced = false) {
+  function step(
+    s,
+    seconds,
+    { right = 0, forward = 0, spin = 0, tilt = 0 } = {},
+    plan = false,
+    reduced = false,
+    opening = 0,
+  ) {
     if (right || forward || spin || tilt) turn(s, spin * seconds * 1.87, tilt * seconds * 1.42);
     const dt = clamp(seconds, 0, 0.3),
       pace = S.HomeDay.speed;
@@ -68,7 +75,7 @@
     let m = 0,
       arrived = null;
     function move(dx, dz) {
-      const pos = M.move(s.p, dx, dz);
+      const pos = M.move(s.p, dx, dz, opening);
       const d = M.dist(s.p, pos);
       m += d;
       if (d > 1e-6) s.heading = Math.atan2(pos[0] - s.p[0], s.p[1] - pos[1]);
@@ -137,7 +144,7 @@
         speed = requested ? Math.min(pace, 1.21 * requested.length) : pace,
         a = (speed * dt) / Math.max(1, Math.hypot(right, forward));
       const [x, z] = s.p;
-      move((right * c + forward * t) * a, (right * t - forward * c) * a);
+      move(...M.approachDoor(s.p, (right * c + forward * t) * a, (right * t - forward * c) * a, opening));
       if (first) {
         // Slide along the actual wall or cabinet, not the requested line.
         const dx = s.p[0] - x,
@@ -221,14 +228,15 @@
     toilet: [M.furniture.toilet, 0.93],
     basin: [M.furniture.basin, 1.29],
   };
-  function floorPick(point) {
+  function floorPick(point, opening = 0) {
+    if (!point) return null;
     const [x, z] = point;
     for (const [id, [[left, top, right, bottom]]] of Object.entries(targets)) {
       if (x >= left - 0.012 && x <= right + 0.012 && z >= top - 0.012 && z <= bottom) return { id };
     }
-    return M.free(point) ? { point, id: null } : null;
+    return M.free(point, M.radius, opening) ? { point, id: null } : null;
   }
-  function pick(view, x, y, plan) {
+  function pick(view, x, y, plan, opening = 0) {
     const ray = view.ray(x, y);
     const box = ([x1, z1, x2, z2], h, y0 = 0) => S.Math.Ray.rayAABBIntersect(ray, [x1, y0, z1], [x2, h, z2]);
     const near = plan ? Infinity : Math.min(...M.walls.map((w) => box(w, 2.72) ?? Infinity));
@@ -248,7 +256,8 @@
       .sort((a, b) => a[1] - b[1])[0];
     if (hit) return { id: Object.hasOwn(M.cooling, hit[0]) ? 'climate' : hit[0] };
     const point = view.ground(x, y);
-    if (!point || !M.free(point) || (!plan && near < -ray.origin[1] / ray.direction[1])) return null;
+    if (!point || !M.free(point, M.radius, opening) || (!plan && near < -ray.origin[1] / ray.direction[1]))
+      return null;
     return { id: null, point };
   }
   S.HomePlayer = Object.freeze({

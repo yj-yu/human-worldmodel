@@ -12638,6 +12638,80 @@ def test_window_condensation_links_air_glass_and_body_without_advancing_the_day(
     assert clock() == start and not requests and not errors
 
 
+def test_balcony_tracks_the_actual_slider_and_walks_back_before_closing(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 390, "height": 700})
+    page.goto(base + "#world/balcony", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+
+    def press(name):
+        page.locator(f'#hm-root [data-hm="{name}"]:visible').first.click()
+
+    def outside(opening):
+        page.wait_for_selector(
+            f'#hm-root[data-busy=false][data-balcony=true][data-opening="{opening}"]'
+            '[data-x="-0.9600"][data-z="-4.7900"]',
+            timeout=45000,
+        )
+        assert page.inner_text("#hm-room") == "발코니"
+        assert "PM₂.₅" in page.text_content("#hm-gas")
+        assert "°C" not in page.text_content("#hm-deg")
+
+    def follow(text):
+        page.fill("#hm-input", text)
+        page.press("#hm-input", "Enter")
+        page.wait_for_selector("#hm-sheet [data-hm=run]")
+        press("run")
+
+    outside(100)
+    press("time")
+    page.click("#hm-window-panel > summary")
+    page.click('#hm-settings [data-open="50"]')
+    page.click("#hm-settings button[type=submit]")
+    page.wait_for_selector("#hm-error")
+    assert "65%" in page.inner_text("#hm-error")
+    press("back")
+    outside(100)
+    press("journal")
+    with page.expect_download() as saved:
+        press("checkpoint")
+    doc = json.loads(saved.value.path().read_text())
+    assert doc["metres"] == pytest.approx(6.8288685)
+    assert doc["visits"] == [] and doc["opening"] == 100
+    assert doc["player"]["p"] == pytest.approx([-0.96, -4.79])
+    press("back")
+    page.keyboard.press("e")
+    page.wait_for_selector("#hm-window-form")
+    page.click('#hm-window-form [data-open="50"]')
+    page.click('#hm-window-form [value="balcony"]')
+    outside(100)
+    follow("창문 닫기")
+    page.wait_for_selector('#hm-root[data-busy=false][data-opening="0"][data-near=window]')
+    assert page.get_attribute("#hm-root", "data-balcony") == "false"
+    follow("창문을 65% 열고 발코니로 나가")
+    outside(65)
+    press("places")
+    assert page.get_attribute("#hm-locator", "data-deck") == "true"
+    assert page.locator("#hm-sheet").evaluate("el=>el.scrollWidth===el.clientWidth")
+    page.click("#hm-locations [data-hm=go-sofa]")
+    page.wait_for_selector("#hm-use")
+    press("back")
+    press("places")
+    press("go-balcony")
+    outside(65)
+    assert page.get_attribute("#hm-root", "data-minute") == "0"
+    assert page.get_attribute("#hm-root", "data-actions") == "0"
+    assert not errors and not requests
+
+
 def test_window_wiping_replays_the_same_patch_and_holds_the_household_clock(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

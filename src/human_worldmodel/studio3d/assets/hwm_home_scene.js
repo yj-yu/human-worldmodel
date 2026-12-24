@@ -769,6 +769,13 @@
       if (t < 1) redraw();
       else bow = null;
     }
+    function nearest() {
+      return M.passage(player.p) ? 'inside' : M.nearest(player.p, plan ? undefined : player.yaw);
+    }
+    function pickRoom(x, y) {
+      const opening = callbacks.passage();
+      return flat ? P.floorPick(view.ground(x, y), opening) : P.pick(view, x, y, plan, opening);
+    }
     function updateLabels(w, h) {
       const close = inspecting();
       const active = anchored() || close || (!plan && player.follow);
@@ -779,11 +786,12 @@
       $('route').setAttribute('d', path.map(([x, z], i) => (i ? 'L' : 'M') + x + ' ' + z).join(''));
       $('me').setAttribute('transform', `translate(${a} ${b}) rotate(${(currentPose.heading * 180) / Math.PI})`);
       setLabel('room', V.placeName(currentPose.p, t));
-      const near = preview ? null : M.nearest(player.p, plan ? undefined : player.yaw);
+      const near = preview ? null : nearest();
       Object.assign(scope.dataset, {
         x: a.toFixed(4),
         z: b.toFixed(4),
         near: near || '',
+        balcony: String(M.outside(currentPose.p)),
         target: player.target || '',
         mode: flat ? 'flat' : active ? 'follow' : plan ? 'plan' : 'first',
         orbit: close ? lensState().azimuth.toFixed(3) : '',
@@ -1231,7 +1239,11 @@
           }
         }
       }
-      if (player.target) scene.highlight = [...M.stations[player.target][1], 0.63];
+      if (player.target)
+        scene.highlight = [
+          ...(player.target === 'balcony' ? M.balcony.look : M.stations[player.target][1]),
+          0.63,
+        ];
       scope.dataset.mapped = String(floor.ready);
       const picker = $('locator');
       if (picker) floor.stamp(picker, scene);
@@ -1455,7 +1467,7 @@
           tilt: pressed('KeyF') - pressed('KeyR'),
         };
         const before = player.p;
-        const { m, arrived } = P.step(player, dt, controls, plan, reduced);
+        const { m, arrived } = P.step(player, dt, controls, plan, reduced, callbacks.passage());
         if (m && !callbacks.move(m)) {
           player.p = before;
           cancel();
@@ -1489,7 +1501,7 @@
       }, 113);
     }
     function go(id, point = null, approach = null) {
-      if (!P.go(player, id, point, approach)) return false;
+      if (!P.go(player, id, point, approach, callbacks.passage())) return false;
       walkHold = false;
       walkOrbit = null;
       redraw();
@@ -1919,7 +1931,7 @@
         e.preventDefault();
         if (e.repeat) return;
         if (e.code === 'KeyV' || e.code === 'KeyC') toggle(e.code === 'KeyC');
-        else if (!callbacks.busy()) callbacks.use(M.nearest(player.p, plan ? undefined : player.yaw));
+        else if (!callbacks.busy()) callbacks.use(nearest());
         return;
       }
       if (!/^(?:Arrow(?:Left|Right|Up|Down)|Key[WASDRF])$/.test(e.code)) return;
@@ -2049,11 +2061,7 @@
             !blocked()
           ) {
             const [x, y] = point(e);
-            describe(
-              bodyTarget(x, y) ?? (flat ? P.floorPick(view.ground(x, y)) : P.pick(view, x, y, plan))?.id,
-              x,
-              y,
-            );
+            describe(bodyTarget(x, y) ?? pickRoom(x, y)?.id, x, y);
           }
           return;
         }
@@ -2134,7 +2142,7 @@
         const hit = bodyTarget(x, y);
         if (hit === 'wrist') return showWrist();
         if (hit === 'stance') return showStance();
-        const pick = flat ? P.floorPick(view.ground(x, y)) : P.pick(view, x, y, plan);
+        const pick = pickRoom(x, y);
         if (pick?.id === 'purifier') callbacks.purifier();
         else if (pick?.id === 'climate') callbacks.climate();
         else if (pick) callbacks.request(pick.id, pick.point);

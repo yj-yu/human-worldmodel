@@ -59,7 +59,7 @@ void main(){
  if((material==3||material==14)&&layer<2&&fract(aSurface.x)>.1)
   roomLight=vec3(2.*(fract(aSurface)-vec2(.125,0.)),1.);
  gl_Position=uVP*vec4(P,1.);
- if((uMap>.5&&(layer==2||layer==3))||(layer==5&&uPantry>.0))gl_Position=vec4(0.,0.,2.,1.);
+ if((uMap>.5&&(layer==2||(layer==3&&(uMap<1.5||material==15))))||(layer==5&&uPantry>.0))gl_Position=vec4(0.,0.,2.,1.);
 }
 `;
   const background = `#version 300 es
