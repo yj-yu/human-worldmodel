@@ -63284,11 +63284,12 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #hm-compose .hc-title{justify-content:space-between;font-size:15px}
 #hm-root #hm-compose [data-co=pin]{color:#ffe1ac}
 #hc-path{font-size:12px;color:#a7e6ff;margin:3px 0 9px}
-#hm-compose .hc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+#hm-compose .hc-keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
 #hm-root #hm-compose .hc-keys button{padding-inline:2px;color:#bdd5e3;font-size:11.5px}
 #hm-root #hm-compose .hc-keys button[aria-pressed=true]{background:#a1ecd6;color:#102e32}
 .hc-signal{border:1px solid #9fc5d02b;background:#061925;padding:8px 10px;margin:6px 0;border-radius:12px}
-#hc-values>div,#hc-sample>div{display:flex;align-items:center;gap:5px}
+#hm-compose #hc-values{flex-wrap:wrap}
+#hc-values>div,#hc-sample>div,#hc-mix>div{display:flex;align-items:center;gap:5px}
 #hc-values>div{font-weight:650;font-size:15px}
 #hc-values strong{margin-left:auto;font-size:12px;color:#c3dbe6;white-space:nowrap}
 #hm-compose b.hc-a,#hm-compose b.hc-b{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:5px;font-size:11px;color:#0e2328;flex:none}
@@ -63300,8 +63301,17 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 .hc-graph:focus-within{outline:2px solid #9af1ef}
 #hc-lines path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
 #hc-area{fill:#7effd411}
-#hc-lines .hc-a{stroke:#ffd694;stroke-dasharray:5 4}
+#hc-lines .hc-a{stroke:#ffd694}
+#hc-lines path.hc-a{stroke-dasharray:5 4}
 #hc-lines .hc-b{stroke:#91fcda}
+#hc-lines circle,#hp-curves circle{stroke-width:2;stroke-dasharray:none;fill:#09212b;vector-effect:non-scaling-stroke}
+#hc-mix{margin-top:7px;padding-top:5px;border-top:1px solid #cce4ff24;font-size:12px}
+#hc-mix>div{flex-wrap:wrap;color:#e7f6fc;padding:2px 0;gap:4px}
+#hc-mix small{display:block;color:#adc8d6;font-size:11px}
+#hc-mix>div small{color:#9ff1da;margin-left:auto}
+#hc-mix>div:has(b.hc-a) small{color:#ffd694}
+#hm-compose[data-metric=urinePct] #hc-values>div{font-size:13px}
+#hm-compose .hc-legend{flex-wrap:wrap}
 #hm-compose .hc-legend{font-size:11.5px;color:#b6d3df;justify-content:space-between;flex-wrap:wrap}
 #hm-compose #hc-sample>div{flex-wrap:wrap;font-size:12px;margin:5px 0}
 #hm-compose #hc-sample strong{color:#ffe1ac;margin-left:auto;font-weight:520}
@@ -63393,7 +63403,8 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #hm-root #hm-sheet .hp #hp-seek {cursor:ew-resize;opacity:0}
 #hp-scale:focus-within{outline:2px solid #93f0d7;outline-offset:3px}
 #hp-curves path{stroke-width:2.3;vector-effect:non-scaling-stroke;fill:none}
-#hp-curves .hp-a{stroke:var(--hp-a);stroke-dasharray:6 3}
+#hp-curves path.hp-a{stroke:var(--hp-a);stroke-dasharray:6 3}
+#hp-curves circle.hp-a{stroke:var(--hp-a)}
 #hp-curves .hp-b{stroke:var(--hp-b)}
 #hp-bars .hp-a{fill:var(--hp-a)}
 #hp-bars .hp-b{fill:var(--hp-b)}
@@ -63463,14 +63474,45 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   #hp-foot{justify-content:center}
 }
 
+/* The same log(1 + mg/dL) colour scale as the renal tracer. */
+.hp-ink{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:1;pointer-events:none;
+  border-radius:12px;color:#e9f6fb;background:#081c26d6;padding:8px 10px 15px;
+  text-align:right;font-size:11px;font-variant-numeric:tabular-nums;border:1px solid #ebf8ff2b
+}
+.hp-ink>div{
+  position:relative;height:clamp(96px,14vh,175px);width:7px;margin:11px 0 0 36px;border-radius:4px;
+  background:linear-gradient(to top,#2894e5,#23d7bb,#fbb74d,#f9624a,#e971df)
+}
+.hp-ink span{position:absolute;right:13px;bottom:0;transform:translateY(50%)}
+.hp-ink span:nth-child(1){bottom:100%}
+.hp-ink span:nth-child(2){bottom:66.80%}
+.hp-ink span:nth-child(3){bottom:34.71%}
+.hp-ink i{
+  position:absolute;left:-2px;width:11px;height:11px;transform:translateY(50%);
+  border-radius:50%;border:2px solid white;box-shadow:0 0 3px 1px #051217
+}
+#hm-root #hm-journey.hp #hp-layers [data-hp=zoom]{border-color:#8ef7ea66}
+@media (max-width:920px),(max-height:590px){
+  .hp-ink{display:none}
+}
+@media (max-width:430px){
+  #hm-root #hm-journey.hp #hp-layers [data-hp=zoom]{width:31px}
+}
+@media (max-width:390px){
+  #hm-root #hm-journey.hp:has([data-hp=zoom]:not([hidden])) #hp-optics {display:none}
+}
 #hp-map-label{flex:1;text-align:right;font-size:13px;color:#a7cedb}
-.hp-detail{font-size:13px;color:#ebf6ff}
+.hp-detail,.hp-mix{font-size:13px;color:#ebf6ff}
+#hm-journey.hp:is([data-metric=urinePct],[data-metric=urineMass]) .hp-extra{color:var(--accent)}
+#hm-root #hm-journey.hp #hp-compare{min-width:0}
+#hm-root #hm-journey.hp #hp-metric{min-width:0}
 .hp-mass{display:flex;height:6px;width:100%;border-radius:6px;background:#9bc1db26;overflow:hidden;margin:4px 0}
 .hp-mass i{display:block;background:#fbbb53;height:100%;flex:none}
 .hp-mass i+i{background:#60e2b7}
 .hp-mass i+i+i{background:#a7d8ff}
 @media(max-width:780px),(max-height:620px){
- .hp-detail,.hp-extra{font-size:11px}
+ .hp-detail,.hp-extra,.hp-mix{font-size:11px}
  .hp-mass{height:4px;margin:0}
 }
 @media(max-height:620px){

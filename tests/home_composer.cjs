@@ -104,6 +104,14 @@ function synchronized(pair) {
       if (m === x.length) assert.equal(segment, null);
       else assert(segment && segment.start <= m && m < segment.end);
       for (const [key] of C.metrics) {
+        if (C.urinary(key)) {
+          const instant = C.mixture(C.ledger(scene.shown.run).renal, at);
+          const view = C.mixture(lane.ledger.renal, at);
+          near(instant.mg, view.mg);
+          near(instant.ml, view.ml);
+          assert.equal(instant.urinePct, view.urinePct);
+          continue;
+        }
         const n = scene.data[key][at];
         assert(Number.isFinite(n));
         difference = Math.max(difference, Math.abs(n - lane.tail.run.data[key][at]));
@@ -200,6 +208,26 @@ async function compare(text) {
   );
   near(+voids[0][at('urine_glucose_pct_w_v')], a.samples[0].weightVolumePct);
   near(+rows.at(-1)[at('glucose_mg_dL')], right.last);
+  const pct = x.signals('urinePct');
+  near(pct.rows[0].series[65], 0.005883462);
+  near(pct.rows[1].series[65], 0.004163719);
+  near(pct.rows[1].mix[66].ml, 0.8);
+  assert.equal(pct.rows[1].mix[65].afterPct, null);
+  near(x.signals('urineMass').gaps[65], -2.614009917);
+  assert.equal(pct.peak, 81);
+  for (const row of rows) {
+    const get = (k) => row[at(k)];
+    const mg = +get('bladder_glucose_before_mg');
+    const ml = +get('bladder_before_mL');
+    near(mg, +get('bladder_glucose_after_mg') + +get('urine_glucose_mg'));
+    near(ml, +get('bladder_mL') + +get('void_mL'));
+    near((100 * mg) / ml, +get('bladder_glucose_before_mg_dL'));
+    near(mg / (10 * ml), +get('bladder_glucose_before_pct_w_v'));
+    if (get('void_mL') !== '') {
+      assert.equal(get('bladder_glucose_after_pct_w_v'), '');
+      near(+get('urine_glucose_pct_w_v'), mg / (10 * ml));
+    } else assert.equal(get('urine_glucose_pct_w_v'), '');
+  }
   const second = await C.project('물 250mL 마시고 20분 뒤 소변', { ...record, day: a.day }, player);
   assert.equal(second.samples.length, 1);
   assert(second.samples[0].at > a.day.at);
@@ -277,10 +305,58 @@ async function timeAndUnits() {
     [10, 75],
   );
 }
+async function reservoir() {
+  const partial = await draft('물 250mL 마시고 15분 뒤 방광 절반 비우기');
+  const sip = await draft('물 500mL 마시고 1시간 뒤 소변');
+  const aligned = C.align(sip, partial);
+  const m = partial.samples[0].at;
+  const {
+    rows: [row],
+  } = S.HomePair.make(aligned).signals('urinePct');
+  const q = row.mix[m];
+  near(q.voided, q.ml * 0.5);
+  near(q.after, q.voided);
+  near(q.mg, 2 * q.residual);
+  near(q.urinePct, q.afterPct);
+  near(row.series[m], partial.samples[0].weightVolumePct);
+  const path = C.path(
+    row,
+    (i) => i,
+    (v) => v * 1000,
+    30,
+  );
+  assert.deepEqual(
+    path.marks.map((r) => r[2]),
+    [m],
+  );
+  assert.equal(path.line.match(/M/g).length, 2);
+  assert.equal(path.area.match(/Z/g).length, 2);
+  const { person } = record.day;
+  const day = H.initial({ person: { ...person, renal: { ...person.renal, initial: 0 } } });
+  const empty = await C.project('방광 절반 비우기', { ...record, day }, player);
+  const short = C.align(empty, empty);
+  const { rows, gaps, peak } = S.HomePair.make(short).signals('urinePct');
+  assert.equal(gaps[0], null);
+  assert.equal(peak, 1);
+  assert.equal(rows[0].first, null);
+  assert.equal(rows[0].mix[0].afterPct, null);
+  const { line, marks } = C.path(rows[0], (i) => i, C.scale(rows, 'urinePct'), 100);
+  assert(line.startsWith('M1.00,') && !line.includes('NaN'));
+  assert.deepEqual(marks, []);
+  assert.equal(C.values(short, 'urineMass')[0].first, 0);
+  assert.equal(C.csv(short).split('\r\n')[1].split(',').slice(-6).join(','), '0,0,,,0,');
+  const next = await C.project('5분 쉬고 소변 보기', { ...record, day: partial.day }, player);
+  const delayed = C.align(next, partial);
+  const [a, b] = C.values(delayed, 'urinePct');
+  near(b.first, b.mix[0].mg / (10 * b.mix[0].ml));
+  near(b.mix[0].ml, C.ledger(partial.day.run).renal.volume[partial.day.at]);
+  near(a.mix[next.start.at].mg, b.mix[0].mg);
+}
 async function main() {
   const before = JSON.stringify([record, player]);
   const text = edit();
   await compare(text);
+  await reservoir();
   await scenes();
   await vocabulary();
   await timeAndUnits();

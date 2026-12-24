@@ -5,6 +5,38 @@
   const S = root.HWMStudio,
     C = S.HomeComposer,
     V = S.WorldView;
+  function fmt(n, d = 1) {
+    if (!Number.isFinite(n)) return '—';
+    const fixed = n.toFixed(d);
+    return Number(fixed) === 0 ? (0).toFixed(d) : fixed;
+  }
+  function difference(v, metric, digits, t, unit = '') {
+    if (v == null) return 'Δ —';
+    const s = fmt(v, digits);
+    const label = metric === 'urinePct' ? t('%p', 'pp') : unit;
+    return 'Δ ' + (Number(s) > 0 ? '+' : '') + s + (label ? ' ' + label : '');
+  }
+  const volume = (n) => (n > 0 && n < 0.05 ? '<0.05 mL' : String(+n.toFixed(1)) + ' mL');
+  function contents(q, metric, t) {
+    if (q.mgDl === null) return t('빈 방광 · 농도 없음', 'Empty bladder · no concentration');
+    const n = metric === 'urinePct' ? fmt(q.mg, 2) + ' mg' : fmt(q.urinePct, 5) + '% w/v';
+    return [n, volume(q.ml), fmt(q.mgDl, 2) + ' mg/dL'].join(' · ');
+  }
+  function drawSeries(parent, path, id) {
+    const make = (tag, attrs) => {
+      const node = document.createElementNS(parent.namespaceURI, tag);
+      for (const [key, v] of Object.entries(attrs)) node.setAttribute(key, v);
+      node.setAttribute('class', id);
+      parent.append(node);
+    };
+    make('path', { d: path.line });
+    for (const [cx, cy, i] of path.marks) make('circle', { cx, cy, r: 4, 'data-at': i });
+  }
+  function point(dot, x, y, v) {
+    dot.style.display = v === null ? 'none' : '';
+    dot.setAttribute('cx', x);
+    if (v !== null) dot.setAttribute('cy', y(v));
+  }
   const ranges = {
     pieces: [1, 24, 1, '개', 'pieces'],
     minutes: [1, 120, 1, '분', 'min'],
@@ -73,6 +105,7 @@
           <input id="hc-seek" type="range" min="0" step="1" aria-label="${t('계획 시작 후 경과 시간', 'Minutes since plan start')}">
         </div>
         <div class="hc-legend"><span id="hc-elapsed"></span><span id="hc-high"></span></div>
+         <div id="hc-mix" hidden></div>
        </div>
        <p id="hc-adjust" hidden></p>
        <div id="hc-sample" hidden></div>
@@ -143,7 +176,7 @@
         const stamp = l.at(p.start.start, last.at);
         const n = p.samples.length;
         const info = n > 1 ? t(n + '번째 배뇨', 'Void ' + n) : t('배뇨', 'Void');
-        const row = badge(label, stamp + ' · ' + info + ' ' + last.ml.toFixed(0) + ' mL', box);
+        const row = badge(label, stamp + ' · ' + info + ' ' + volume(last.ml), box);
         const text = document.createElement('strong');
         text.textContent =
           last.ml > 0
@@ -163,28 +196,25 @@
       const { length } = aligned;
       const [, , , unit, digits] = C.metrics.find((r) => r[0] === metric);
       for (const [key] of C.metrics) btn('key-' + key).setAttribute('aria-pressed', key === metric);
-      const fmt = (v) => Number(v).toFixed(digits);
-      const low = Math.min(...values.map((v) => Math.min(...v.series)));
-      const high = Math.max(...values.map((v) => v.peak));
-      const span = Math.max(high - low, metric === 'ventilation' ? 2 : 10);
-      const x = (i) => 3 + (354 * i) / Math.max(1, length);
-      const y = (v) => 43 - (70 * (v - (low + high) / 2)) / span;
+      const read = (v) => fmt(v, digits);
+      const scale = C.scale(values, metric);
+      const x = (i) => 5 + (350 * i) / Math.max(1, length);
+      const y = (v) => 43 - 70 * scale(v);
       const lines = el('lines');
       lines.replaceChildren();
-      const point = (i, v) => x(i).toFixed(2) + ',' + y(v).toFixed(2);
-      for (const [i, v] of values.entries()) {
-        const d = 'M' + v.series.map((p, k) => point(k, p)).join('L');
-        const line = document.createElementNS(lines.namespaceURI, 'path');
-        line.setAttribute('d', d);
-        line.setAttribute('class', i === values.length - 1 ? 'hc-b' : 'hc-a');
-        lines.append(line);
-        if (i === values.length - 1) el('area').setAttribute('d', d + 'L357 86L3 86Z');
+      for (const [i, row] of values.entries()) {
+        const b = i === values.length - 1;
+        const path = C.path(row, x, y, 86);
+        drawSeries(lines, path, b ? 'hc-b' : 'hc-a');
+        if (b) el('area').setAttribute('d', path.area);
       }
+      const mix = el('mix');
+      mix.hidden = !C.urinary(metric);
       const seek = el('seek');
       seek.max = length;
       seek.disabled = !length;
       el('ref').style.display = held ? '' : 'none';
-      say('high', t('최고 ', 'Peak ') + values.map((v) => fmt(v.peak)).join(' / ') + ' ' + unit);
+      say('high', t('최고 ', 'Peak ') + values.map((v) => read(v.peak)).join(' / ') + ' ' + unit);
       drawPoint = () => {
         const at = Math.min(pointer, length);
         seek.value = at;
@@ -192,22 +222,41 @@
         el('cursor').setAttribute('d', 'M' + px + ' 0V86');
         const labels = el('values');
         labels.replaceChildren();
+        mix.replaceChildren();
         for (const [i, v] of values.entries()) {
           const b = i === values.length - 1;
           const dot = el(b ? 'dot' : 'ref');
-          dot.setAttribute('cx', px);
-          dot.setAttribute('cy', y(v.series[at]));
-          badge(held ? (b ? 'B' : 'A') : '', fmt(v.series[at]) + ' ' + unit, labels);
+          point(dot, px, y, v.series[at]);
+          const label = held ? (b ? 'B' : 'A') : '';
+          badge(label, read(v.series[at]) + (v.series[at] === null ? '' : ' ' + unit), labels);
+          if (v.mix) {
+            const q = v.mix[at];
+            const row = badge(label, contents(q, metric, t), mix);
+            if (q.voided > 0) {
+              row.dataset.before = 'true';
+              const small = document.createElement('small');
+              small.textContent =
+                t('○ 배뇨 직전', '○ Before void') + ' · ' + t('배뇨 후 ', 'After ') + volume(q.after);
+              row.append(small);
+            }
+          }
         }
         if (held) {
-          const gap = Number(fmt(values[1].series[at] - values[0].series[at]));
           const delta = document.createElement('strong');
-          delta.textContent = 'Δ ' + (gap > 0 ? '+' : '') + fmt(gap);
+          delta.textContent = difference(C.gap(...values.map((v) => v.series[at])), metric, digits, t);
           labels.append(delta);
         } else {
           const start = document.createElement('strong');
-          start.textContent = t('시작 ', 'Start ') + fmt(values[0].first);
+          start.textContent = t('시작 ', 'Start ') + read(values[0].first);
           labels.append(start);
+        }
+        if (!mix.hidden && lines.querySelector('circle')) {
+          const small = document.createElement('small');
+          small.textContent = t(
+            '○ 배뇨 직전 · 빈 방광은 농도 없음',
+            '○ Before void · no concentration when empty',
+          );
+          mix.append(small);
         }
         const different = held && clock(held, at) !== clock(current, at);
         say(
@@ -218,14 +267,14 @@
           'aria-valuetext',
           el('elapsed').textContent +
             ' · ' +
-            Array.from(labels.children, (child) => child.textContent).join(' · '),
+            Array.from([...labels.children, ...mix.children], (child) => child.textContent).join(' · '),
         );
         Object.assign(host.dataset, {
           elapsed: at,
           metric,
-          value: values.at(-1).series[at],
-          peak: values.at(-1).peak,
-          reference: held ? values[0].series[at] : '',
+          value: values.at(-1).series[at] ?? '',
+          peak: values.at(-1).peak ?? '',
+          reference: held ? (values[0].series[at] ?? '') : '',
         });
       };
       drawPoint();
@@ -539,5 +588,14 @@
       },
     };
   }
-  S.HomeComposerView = Object.freeze({ markup, create });
+  S.HomeComposerView = Object.freeze({
+    markup,
+    create,
+    contents,
+    difference,
+    point,
+    drawSeries,
+    volume,
+    fmt,
+  });
 })(globalThis);

@@ -53,13 +53,16 @@
         const segment = m === length ? null : ribbon.find((s) => m >= s.start && m < s.end);
         return { at, scene: cursor.scene, cursor, segment, padded, specimen: samples.get(m) };
       }
-      return { plan, tail, sample, ribbon, ledger: S.Pathway.ledger(tail.run) };
+      return { plan, tail, sample, ribbon, ledger: C.ledger(tail.run) };
     });
     const boundaries = [...limits].sort((a, b) => a - b);
     function signals(metric) {
       const rows = C.values(aligned, metric);
-      const gaps = rows[0].series.map((a, m) => rows[1].series[m] - a);
-      const peak = gaps.reduce((best, v, m) => (Math.abs(v) > Math.abs(gaps[best]) ? m : best), 0);
+      const gaps = rows[0].series.map((a, m) => C.gap(a, rows[1].series[m]));
+      const peak = gaps.reduce(
+        (best, v, m) => (v !== null && (best === null || Math.abs(v) > Math.abs(gaps[best])) ? m : best),
+        null,
+      );
       return { rows, gaps, peak };
     }
     // Start where both plans still have real actions but the person is in
@@ -75,7 +78,7 @@
         minute = Math.floor((a + b - 1) / 2);
         best = b - a;
       }
-      return minute ?? signals(metric).peak;
+      return minute ?? signals(metric).peak ?? 0;
     }
     // Use a common gram scale for matched tissue colours. Consumption
     // includes earlier food that is still part of this virtual day.

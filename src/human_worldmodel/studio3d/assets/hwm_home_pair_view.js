@@ -5,7 +5,8 @@
   const S = root.HWMStudio,
     J = S.HomeJourney,
     V = S.WorldView,
-    C = S.HomeComposer;
+    C = S.HomeComposer,
+    F = S.HomeComposerView;
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const layers = S.HomeJourneyView.layers;
   function markup(t) {
@@ -18,13 +19,16 @@
     ) => `<div class="hp-pane" id="hp-${id}" role="group" aria-label="${t('일정 ', 'Plan ') + id}">
      <canvas tabindex="0" aria-label="${id + ' · ' + t('두 장면 회전', 'Orbit both views')}"></canvas>
      <div class="hp-info"><b>${id}</b><time></time><span class="hp-plan"></span></div>
-     <div class="hp-bottom"><div class="hp-place"></div><div class="hp-val"></div><div class="hp-detail" hidden></div><div class="hp-mass" hidden><i></i><i></i><i></i></div><div class="hp-extra" hidden></div></div>
+     <div class="hp-ink" hidden aria-hidden="true">
+       <b>mg/dL</b><div><span>1000+</span><span>100</span><span>10</span><span>0</span><i></i></div>
+     </div>
+     <div class="hp-bottom"><div class="hp-place"></div><div class="hp-val"></div><div class="hp-mix" hidden></div><div class="hp-detail" hidden></div><div class="hp-mass" hidden><i></i><i></i><i></i></div><div class="hp-extra" hidden></div></div>
    </div>`;
     return `<section id="hm-journey" class="hp" aria-label="${t('두 일정의 몸 상태 비교', 'Compare the two forecasts')}">
      <header id="hp-head">
        ${btn('back', '편집', 'Edit', 'left')}
        <b id="hp-map-label" hidden>${t('두 일정의 동선 비교', 'Compare routes')}</b>
-       <div id="hp-layers" role="group" aria-label="${t('두 장면의 레이어', 'Layer for both views')}">${layers.map(([id, icon, k, e]) => btn('mode-' + id, k, e, icon)).join('')}</div>
+       <div id="hp-layers" role="group" aria-label="${t('두 장면의 레이어', 'Layer for both views')}">${layers.map(([id, icon, k, e]) => btn('mode-' + id, k, e, icon)).join('')}${btn('zoom', '방광 확대', 'Bladder zoom', 'lens')}</div>
        <div id="hp-optics">${btn('out', '축소', 'Zoom out', 'remove')}${btn('reset', '시점 초기화', 'Reset view', 'reset')}${btn('in', '확대', 'Zoom in', 'add')}</div>
      </header>
      <div id="hp-panes">${pane('A') + pane('B')}</div>
@@ -74,6 +78,8 @@
         place: by('place'),
         value: by('val'),
         note: by('extra'),
+        mix: by('mix'),
+        ink: by('ink'),
         detail: by('detail'),
         bar: by('mass'),
       };
@@ -109,11 +115,10 @@
     ]
       .filter(Boolean)
       .join(' · ');
-    el('tip').title = combined;
-    say('tip', combined);
     say('start', minutes(0));
     say('end', minutes(length));
-    let mode = flat ? 'map' : 'actor',
+    let mode = flat ? 'map' : C.urinary(metric) ? '4' : 'actor',
+      solo = false,
       playing = false,
       last = null,
       drag = null;
@@ -147,15 +152,15 @@
       metric = key;
       traces = study.signals(key);
       [, , , unit, digits] = C.metrics.find((q) => q[0] === key);
-      const a = traces.rows.flatMap((r) => r.series);
-      const low = Math.min(...a),
-        high = Math.max(...a);
-      cy = (v) => 27 - (42 * (v - (low + high) / 2)) / Math.max(high - low, key === 'ventilation' ? 2 : 10);
+      const scale = C.scale(traces.rows, key);
+      cy = (v) => 27 - 42 * scale(v);
       el('curves').replaceChildren();
-      for (const [i, { series }] of traces.rows.entries()) {
-        const d = 'M' + series.map((v, j) => x(j).toFixed(2) + ',' + cy(v).toFixed(2)).join('L');
-        shape(el('curves'), { d, class: i ? 'hp-b' : 'hp-a' });
+      for (const [i, row] of traces.rows.entries()) {
+        F.drawSeries(el('curves'), C.path(row, x, cy, 50), i ? 'hp-b' : 'hp-a');
       }
+      btn('peak').disabled = traces.peak === null;
+      if (C.urinary(key) && !flat && mode === 'actor') setMode('4');
+      legend();
       shown = -1;
       numeric();
     }
@@ -165,21 +170,22 @@
       shown = m;
       panel.dataset.elapsed = m;
       panel.dataset.metric = metric;
-      panel.dataset.delta = traces.gaps[m];
+      panel.dataset.delta = traces.gaps[m] ?? '';
       seek.value = String(m);
-      const delta = Number(traces.gaps[m].toFixed(digits));
       say('now', minutes(m));
-      say('delta', 'Δ ' + (delta > 0 ? '+' : '') + delta.toFixed(digits) + ' ' + unit);
+      say('delta', F.difference(traces.gaps[m], metric, digits, t, unit));
       const px = x(m);
       el('pointer').setAttribute('d', 'M' + px + ' 0V80');
       for (const [i, pane] of panes.entries()) {
-        const value = traces.rows[i].series[m];
-        const point = el('point-' + (i ? 'b' : 'a'));
-        point.setAttribute('cx', px);
-        point.setAttribute('cy', cy(value));
+        const row = traces.rows[i],
+          value = row.series[m],
+          mix = row.mix?.[m];
+        F.point(el('point-' + (i ? 'b' : 'a')), px, cy, value);
         node(pane.clock, clock(i, m));
-        node(pane.value, value.toFixed(digits) + ' ' + unit);
-        pane.main.dataset.value = value;
+        node(pane.value, value === null ? '—' : F.fmt(value, digits) + ' ' + unit);
+        pane.main.dataset.value = value ?? '';
+        pane.mix.hidden = !mix;
+        node(pane.mix, mix ? F.contents(mix, metric, t) : '');
       }
 
       let i = 0;
@@ -194,8 +200,29 @@
         minutes(m) + ' · ' + panes.map((p, i) => (i ? 'B ' : 'A ') + p.value.textContent).join(' · '),
       );
     }
+    function legend() {
+      const urinary = mode === '4' && C.urinary(metric);
+      if (!urinary) solo = false;
+      btn('zoom').hidden = !urinary;
+      btn('zoom').setAttribute('aria-pressed', String(solo));
+      panel.dataset.zoom = String(solo);
+      for (const pane of panes) pane.ink.hidden = !urinary;
+      const note = C.urinary(metric)
+        ? t('○ 배뇨 직전', '○ Before void') +
+          (mode === '4'
+            ? solo
+              ? t(' · 색은 요당 농도', ' · Colour shows concentration')
+              : t(' · 농도 색상 · 요관 한 칸은 1분', ' · Colour shows concentration · 1 min per band')
+            : '') +
+          ' · '
+        : '';
+      say('tip', note + combined);
+      el('tip').title = note + combined;
+    }
     function setMode(key) {
       mode = key;
+      solo = false;
+      legend();
       panel.dataset.mode = mode;
       el('map-label').hidden = !flat;
       el('layers').hidden = flat;
@@ -244,19 +271,29 @@
             ' L/min',
         );
       } else if (mode === '4') {
-        detail.hidden = !!specimen || metric === 'bladder';
+        detail.hidden = !!specimen || metric === 'bladder' || C.urinary(metric);
         node(detail, t('방광 ', 'Bladder ') + show(data.bladder[at]) + ' mL');
       }
       pane.main.dataset.at = at;
       pane.main.dataset.action = step?.job.id ?? segment?.kind ?? 'end';
       pane.note.hidden = !specimen;
-      if (specimen) {
+      if (specimen && C.urinary(metric)) {
+        node(
+          pane.note,
+          (specimen.ml > 0
+            ? t('○ 배뇨 직전 · 배출 ', '○ Before void · voided ')
+            : t('배뇨 시도 · 배출 ', 'Attempt · voided ')) +
+            F.volume(specimen.ml) +
+            t(' · 잔량 ', ' · left ') +
+            F.volume(specimen.remaining),
+        );
+      } else if (specimen) {
         const concentration = specimen.weightVolumePct;
         const value =
           concentration !== null ? ' · ' + t('요당 ', 'Glucose ') + concentration.toFixed(5) + '% w/v' : '';
         const left = sample.scene.shown.drain?.left;
         const live = Number.isFinite(left) ? t('현재 방광 ', 'Now ') + left.toFixed(0) + ' mL · ' : '';
-        node(pane.note, live + t('배뇨 ', 'Void ') + specimen.ml.toFixed(0) + ' mL' + value);
+        node(pane.note, live + t('배뇨 ', 'Void ') + F.volume(specimen.ml) + value);
         if (metric === 'bladder')
           node(
             pane.value,
@@ -306,6 +343,29 @@
             { left: 0, right: 0, top: margin, bottom: margin },
             orbit,
           );
+          if (mode === '4' && C.urinary(metric)) {
+            // Pose may be mid-action. The contents are the minute's
+            // immediately pre-void mixture on both curves and both bodies.
+            const q = traces.rows[i].mix[shown];
+            s.section.volume = q.ml;
+            const tone = S.HomeTrace.tone(q.mgDl);
+            const packets = S.Specimen.inFlight(lane.ledger, sample.at);
+            s.section.trace = [tone, -1, 0, packets.length, ...packets.map((v) => S.HomeTrace.tone(v.mgDl))];
+            const marker = pane.ink.querySelector('i');
+            marker.hidden = tone < 0;
+            marker.style.bottom = 100 * tone + '%';
+            if (solo) {
+              s.section.solo = true;
+              s.section.selected = S.Body.anatomy().ranges.get('FJ3149').id;
+              s.section.zoom *= 2.54;
+            }
+            // Reserve the same reading space on both short canvases
+            // so the organ does not move when just one plan voids.
+            if (h < 380) {
+              s.section.frame.top = Math.min(32, h * 0.18);
+              s.section.frame.bottom = Math.min(h < 245 ? 70 : 88, h * 0.44);
+            }
+          }
           if (mode === '3') {
             // Look down past the edge of a table so that eating and the
             // intestine remain visible together. Keep occlusion testing.
@@ -325,6 +385,7 @@
       }
       panel.dataset.rendered = shown;
       panel.dataset.layer = mode;
+      panel.dataset.renderedZoom = String(solo);
     }
     function play(active) {
       if (active && time >= length) time = 0;
@@ -356,10 +417,16 @@
       const k = e.target.closest('[data-hp]')?.dataset.hp;
       if (!k) return;
       if (k === 'back') return back();
+      if (k === 'zoom') {
+        solo = !solo;
+        legend();
+        lens(0, 0, 1);
+        return;
+      }
       if (k === 'play') return play(!playing);
       if (k === 'prev') return jump(boundaries.findLast((x) => x < shown) ?? 0);
       if (k === 'next') return jump(boundaries.find((x) => x > shown) ?? length);
-      if (k === 'peak') return jump(traces.peak);
+      if (k === 'peak' && traces.peak !== null) return jump(traces.peak);
       if (k === 'sample' && marks.length) return jump(marks.find((x) => x > shown) ?? marks[0]);
       if (k === 'out' || k === 'in') return magnify(k === 'in' ? 1.18 : 1 / 1.18);
       if (k === 'reset' || k.startsWith('mode-')) {
@@ -371,6 +438,7 @@
     choice.addEventListener('change', () => {
       setMetric(choice.value);
       for (const [i, lane] of lanes.entries()) describe(panes[i], lane.sample(time), i);
+      redraw();
     });
     for (const { target } of panes) {
       target.addEventListener('pointerdown', (e) => {

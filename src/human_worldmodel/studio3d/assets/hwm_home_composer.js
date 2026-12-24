@@ -130,28 +130,115 @@
   const metrics = [
     ['glucose', '혈당', 'Glucose', 'mg/dL', 1],
     ['hr', '심박수', 'Heart rate', 'bpm', 0],
-    ['bladder', '방광', 'Bladder', 'mL', 0],
     ['ventilation', '분당 환기량', 'Ventilation', 'L/min', 1],
+    ['bladder', '방광 잔량', 'Bladder', 'mL', 0],
+    ['urineMass', '방광 포도당량', 'Glucose mass', 'mg', 2],
+    ['urinePct', '요당 농도', 'Urine glucose', '% w/v', 5],
   ];
+  // One balance per simulated run for the graph, both posed views and
+  // the spreadsheet. Never infer current contents from the next sample.
+  const cache = new WeakMap();
+  function ledger(run) {
+    if (!cache.has(run)) cache.set(run, S.Pathway.ledger(run));
+    return cache.get(run);
+  }
+  const urinary = (key) => key === 'urinePct' || key === 'urineMass';
+  function mixture(r, t) {
+    const ml = r.beforeVolume[t],
+      mg = r.beforeMass[t];
+    const mgDl = r.concentration[t],
+      after = r.volume[t];
+    return {
+      ml,
+      mg,
+      mgDl,
+      urinePct: mgDl === null ? null : mgDl / 1000,
+      voided: r.voided[t],
+      after,
+      residual: r.mass[t],
+      afterPct: after > 0 ? r.mass[t] / (10 * after) : null,
+    };
+  }
   function values({ items, length }, metric) {
     if (!metrics.some((m) => m[0] === metric)) throw new RangeError('metric');
     return items.map(({ plan, tail }) => {
-      const series = Array.from(tail.run.data[metric].slice(plan.start.at, plan.start.at + length + 1));
-      return { series, peak: Math.max(...series), last: series.at(-1), first: series[0] };
+      const start = plan.start.at;
+      let series,
+        mix = null;
+      if (urinary(metric)) {
+        const { renal } = ledger(tail.run);
+        mix = Array.from({ length: length + 1 }, (_, i) => mixture(renal, start + i));
+        series = mix.map((q) => (metric === 'urinePct' ? q.urinePct : q.mg));
+      } else series = Array.from(tail.run.data[metric].slice(start, start + length + 1));
+      const valid = series.filter(Number.isFinite);
+      return {
+        series,
+        mix,
+        peak: valid.length ? Math.max(...valid) : null,
+        last: series.at(-1),
+        first: series[0],
+      };
     });
+  }
+  function gap(a, b) {
+    return Number.isFinite(a) && Number.isFinite(b) ? b - a : null;
+  }
+  function scale(rows, metric) {
+    const points = rows.flatMap((row) => row.series).filter(Number.isFinite);
+    const low = points.length ? Math.min(...points) : 0,
+      high = points.length ? Math.max(...points) : 0;
+    const span = Math.max(
+      high - low,
+      metric === 'urinePct' ? 0.0001 : metric === 'urineMass' ? 0.1 : metric === 'ventilation' ? 2 : 10,
+    );
+    return (v) => (v - (low + high) / 2) / span;
+  }
+  // Separate the contents before a void from the following minute.
+  // A missing concentration is a gap. Highlight real collection events.
+  function path(row, x, y, base) {
+    let line = '',
+      area = '',
+      start = 0,
+      run = '';
+    const marks = [];
+    function finish(i) {
+      if (!run) return;
+      const end = x(i).toFixed(2);
+      line += run + (i === start ? 'h0.1' : '');
+      area += run + 'L' + end + ' ' + base + 'H' + x(start).toFixed(2) + 'Z';
+      run = '';
+    }
+    row.series.forEach((v, i) => {
+      if (v === null) {
+        finish(i - 1);
+        return;
+      }
+      const a = x(i).toFixed(2),
+        b = y(v).toFixed(2);
+      if (!run) start = i;
+      run += (run ? 'L' : 'M') + a + ',' + b;
+      if (row.mix?.[i].voided > 0) {
+        marks.push([a, b, i]);
+        finish(i);
+      }
+    });
+    finish(row.series.length - 1);
+    return { line, area, marks };
   }
   // Each row is an observation, including both endpoints. A void appears
   // at its actual minute. No plan text enters a spreadsheet.
   function csv({ items, length }) {
     const rows = [
-      'plan,elapsed_min,day_minute,local_minute_of_day,plan_duration_min,added_rest,glucose_mg_dL,hr_bpm,bladder_mL,ventilation_L_min,void_mL,urine_glucose_mg,urine_glucose_mg_dL,urine_glucose_pct_w_v',
+      'plan,elapsed_min,day_minute,local_minute_of_day,plan_duration_min,added_rest,glucose_mg_dL,hr_bpm,bladder_mL,ventilation_L_min,void_mL,urine_glucose_mg,urine_glucose_mg_dL,urine_glucose_pct_w_v,bladder_before_mL,bladder_glucose_before_mg,bladder_glucose_before_mg_dL,bladder_glucose_before_pct_w_v,bladder_glucose_after_mg,bladder_glucose_after_pct_w_v',
     ];
     for (const [i, { plan, tail }] of items.entries()) {
+      const { renal } = ledger(tail.run);
       const samples = new Map(plan.samples.map((q) => [q.at, q]));
       for (let m = 0; m <= length; m++) {
         const at = plan.start.at + m;
         const s = samples.get(at);
-        const vals = metrics.map(([key]) => tail.run.data[key][at]);
+        const q = mixture(renal, at),
+          { glucose, hr, bladder, ventilation } = tail.run.data;
         rows.push(
           [
             i ? 'B' : 'A',
@@ -160,11 +247,20 @@
             (plan.start.start + at) % 1440,
             plan.length,
             Number(m > plan.length),
-            ...vals,
+            glucose[at],
+            hr[at],
+            bladder[at],
+            ventilation[at],
             s?.ml,
             s?.mg,
             s?.mgDl,
             s?.weightVolumePct,
+            q.ml,
+            q.mg,
+            q.mgDl,
+            q.urinePct,
+            q.residual,
+            q.afterPct,
           ].join(','),
         );
       }
@@ -180,6 +276,12 @@
     project,
     align,
     metrics,
+    ledger,
+    urinary,
+    mixture,
+    scale,
+    path,
+    gap,
     values,
     csv,
   });

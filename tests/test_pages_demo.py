@@ -451,6 +451,17 @@ def test_home_composer_keeps_the_clock_and_the_reference_during_preview(staged_p
     button("key-bladder").click()
     page.locator("#hc-seek").press("ArrowLeft")
     assert value("elapsed") == 80
+    assert rows[80]["bladder_glucose_after_pct_w_v"] == ""
+    assert rows[79]["urine_glucose_mg"] == ""
+    assert rows[80]["bladder_glucose_before_mg"] == rows[80]["urine_glucose_mg"]
+    button("key-urinePct").click()
+    assert value("reference") == float(rows[80]["urine_glucose_pct_w_v"])
+    assert value("value") == float(rows[-2]["bladder_glucose_before_pct_w_v"])
+    assert page.locator("#hc-lines circle").count() == 2
+    assert "164 mL" in page.inner_text("#hc-mix")
+    button("key-urineMass").click()
+    assert value("reference") == pytest.approx(9.79954)
+    button("key-bladder").click()
     page.select_option("#hc-layer", "sample")
     button("preview").click()
     page.wait_for_selector("#hm-journey-trace")
@@ -541,10 +552,31 @@ def test_home_pair_scrubs_two_plans_with_one_clock_and_keeps_the_day(staged_page
         page.click('[data-hp="sample"]')
         rendered(80, "map")
         assert page.get_attribute("#hp-B", "data-action") == "padding"
+    page.select_option("#hp-metric", "urinePct")
+    if webgl:
+        page.click('[data-hp="mode-4"]')
+    page.click('[data-hp="sample"]')
+    rendered(65, "4" if webgl else "map")
+    assert page.locator("#hp-curves circle").count() == 2
+    assert float(pane.get_attribute("data-delta")) == pytest.approx(-0.00171974337)
+    assert "6.33 mg" in page.inner_text("#hp-B .hp-mix")
+    assert "0 mL" in page.inner_text("#hp-B .hp-extra")
+    if webgl:
+        page.click('[data-hp="zoom"]')
+        page.wait_for_selector('#hm-journey.hp[data-rendered-zoom="true"]')
+        assert page.evaluate("document.querySelector('#hm-surface').getContext('webgl2').getError()") == 0
+    else:
+        page.click('[data-hp="peak"]')
+        rendered(81, "map")
+        assert "0.8 mL" in page.inner_text("#hp-A .hp-mix")
+        page.select_option("#hp-metric", "urineMass")
+        assert float(pane.get_attribute("data-delta")) == pytest.approx(0.53833175)
+        page.click('[data-hp="sample"]')
+        rendered(65, "map")
     page.click('[data-hp="back"]')
     edit = page.locator("#hm-compose")
     edit.wait_for()
-    assert edit.get_attribute("data-elapsed") == ("12" if webgl else "80")
+    assert edit.get_attribute("data-elapsed") == "65"
     assert edit.get_attribute("data-reference")
     assert page.locator('#hm-root[data-minute="0"][data-actions="0"]').count() == 1
     assert not errors and not requests
