@@ -12533,6 +12533,111 @@ def test_home_wristwatch_preserves_the_day_and_exports_only_the_shown_window(sta
     assert not errors and not requests
 
 
+def test_window_condensation_links_air_glass_and_body_without_advancing_the_day(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/dew", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#hm-root[data-mode=flat][data-dew=true] #hm-dew[data-at="20"]')
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+
+    def clock():
+        return page.locator("#hm-root").evaluate(
+            "r=>[r.dataset.minute,r.dataset.shown,r.dataset.actions,r.dataset.busy]"
+        )
+
+    def amounts():
+        a, b = (float(page.inner_text(f"#hd-{k}-amount")) for k in ("a", "b"))
+        assert page.locator("#hm-dew").evaluate("p=>p.scrollWidth<=p.clientWidth+1")
+        assert clock() == start
+        return a, b
+
+    def set_range(name, value):
+        page.locator("#hd-" + name).evaluate(
+            "(s,x)=>{s.value=x;s.dispatchEvent(new Event('input',{bubbles:true}))}", value
+        )
+
+    start = clock()
+    assert start == ["0", "0", "0", "false"]
+    assert page.is_hidden("#hd-zoom")
+    assert page.is_hidden("#hm-wrist-start") and page.is_hidden("#hm-shirt-start")
+    a, b = amounts()
+    assert a > b > 0
+    page.click("#hd-rh")
+    h, k = amounts()
+    assert 100 > h > k > 0 and page.inner_text("#hd-a-unit") == "%"
+    page.click("#hd-body")
+    u, v = amounts()
+    assert v > u > 0 and "bpm" in page.inner_text("#hd-person")
+    page.click("#hd-pane")
+    page.click("#hd-dry")
+    assert amounts()[1] == 0
+    assert page.get_attribute("#hm-dew", "data-branch") == "b"
+    page.press("#hd-seek", "ArrowLeft")
+    assert amounts()[1] > 0
+    set_range("seek", 8)
+    assert amounts()[0] == amounts()[1]
+    page.press("#hd-seek", "ArrowRight")
+    assert page.get_attribute("#hm-dew", "data-at") == "9"
+    page.click("#hd-peak")
+    page.click("#hd-room1")
+    assert page.get_attribute("#hm-dew", "data-room") == "kitchen"
+    assert amounts()[1] > 0
+    page.click("#hd-room0")
+    assert amounts()[1] == 0
+    page.set_viewport_size({"width": 812, "height": 375})
+    page.click("#hd-air summary")
+    set_range("supply", 94)
+    assert amounts()[1] > amounts()[0]
+    assert page.is_hidden("#hd-dry")
+    set_range("opening", 0)
+    assert amounts()[1] == amounts()[0]
+    page.click("#hd-plan summary")
+    page.select_option("#hd-dish", "none")
+    page.press("#hd-work", "Home")
+    assert page.is_disabled("#hd-cover") and page.is_disabled("#hd-watts")
+    assert page.get_attribute("#hd-seek", "max") == "20"
+    page.click("#hd-history")
+    assert page.is_disabled("#hd-play") and amounts() == (0, 0)
+    page.click("#hd-close")
+    assert page.url.endswith("#world/home")
+    page.keyboard.press("y")
+    page.wait_for_selector("#hm-root[data-dew=true]")
+    page.keyboard.press("Escape")
+    page.fill("#hm-input", "window condensation study 13°C 40% 8 min 100%")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-dew[data-at="20"][data-mode=trial]')
+    assert amounts() == (a, b)
+    with page.expect_download() as download:
+        page.click("#hd-save")
+    rows = list(csv.DictReader(io.StringIO(download.value.path().read_text(encoding="utf-8"))))
+    assert len(rows) == 82
+    assert [r["branch"] for r in rows[40:42]] == ["A", "B"]
+    for column, expected in (("living_film_um", (a, b)), ("living_rh_pct", (h, k)), ("body_vapour_g", (u, v))):
+        assert [float(r[column]) for r in rows[40:42]] == pytest.approx(expected, abs=0.0051)
+    page.click("#hd-close")
+    page.fill("#hm-input", "실내 22도, 습도 70%, 실내 자전거 100W 12분 타고 소파에서 20분 쉬기, 창문 결로")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-dew[data-at="32"][data-mode=route]')
+    assert amounts()[0] > amounts()[1]
+    page.click("#hd-balance summary")
+    page.wait_for_selector("#hd-ledger table")
+    page.click("#hd-trial")
+    page.click("#hd-route")
+    page.press("#hd-seek", "Home")
+    assert amounts() == (0, 0)
+    page.click("#hd-play")
+    page.wait_for_function("Number(document.querySelector('#hm-dew').dataset.at)>0")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-dew", state="hidden")
+    assert clock() == start and not requests and not errors
+
+
 def test_forehead_comparison_holds_the_real_clock_and_exports_both_sides(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

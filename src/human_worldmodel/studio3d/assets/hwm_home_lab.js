@@ -350,6 +350,10 @@
           '손목시계의 진동수는 분당 40~210회, 흔들림은 0~200%로 입력하세요.',
           'Use 40–210 rpm and 0–200% motion for the wristwatch.',
         ),
+        dewSyntax: t(
+          '“결로 비교 유리 13도 유입 40% 8분 뒤 창 100%”처럼 입력하거나, 생활 문장 뒤에 “, 창문 결로”를 붙이세요.',
+          'Try “window condensation study 13°C 40% 8 min 100%” or add “, window condensation” after a plan.',
+        ),
         forehead: t(
           '“이마 땀 비교 100W 12분 20분 3m/s”처럼 운동과 회복을 순서대로 적으세요. 50~200W, 운동 0~60분, 회복 1~60분, 바람 0.1~4m/s입니다.',
           'Try “compare forehead sweat 100W 12 min 20 min 3m/s”. Use 50–200 W, 0–60 min riding, 1–60 min resting and 0.1–4 m/s.',
@@ -461,6 +465,7 @@
       inside.render(d);
       scene?.shirt.update(d);
       scene?.forehead.update(d);
+      scene?.dew.update(d);
       $('vitals').innerHTML = B.vitals(d, l);
       $('clock').textContent = l.at(d.start, d.at);
       $('deg').textContent = d.temperature + '°C';
@@ -2002,6 +2007,21 @@
           scene.showWrist('', result.wrist);
           return;
         }
+        if (result.dew) {
+          const cfg = result.dew;
+          const { plan } = cfg;
+          const track =
+            plan &&
+            S.HomeJourney.build(
+              plan.setup?.day ?? day,
+              player,
+              plan.jobs.map((job) => ({ job })),
+            );
+          if (track && track.day.at <= track.start.at) throw new RangeError('dewSyntax');
+          $('input').value = '';
+          scene.showDew('', { ...cfg, track, setup: plan?.setup });
+          return;
+        }
         if (result.forehead) {
           $('input').value = '';
           scene.showForehead('', result.forehead);
@@ -2273,6 +2293,10 @@
             return inside.command(k);
           }
           if (k === 'compose') return compose();
+          if (k === 'dew' || k.startsWith('dew-')) {
+            if (!sheet.hidden) close();
+            return scene.showDew(k.slice(4));
+          }
           if (k === 'breeze-open') return previewBreeze();
           if (k === 'back') return close();
           if (k === 'uro-visit' && open === 'uro') {
@@ -2616,6 +2640,7 @@
     else if (options.overnight) reviewOvernight({}, null, !day.at && !day.events.length);
     else if (options.swallow) previewBite(true);
     else if (options.bite) previewBite();
+    else if (options.dew) scene.showDew('', { mode: 'trial' });
     else if (options.forehead) scene.showForehead('', { compare: true });
     else if (options.face && !scene.flat) scene.showFace();
     else if (options.face || options.pupil) scene.showPupil('');

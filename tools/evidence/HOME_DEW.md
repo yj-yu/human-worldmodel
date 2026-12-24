@@ -4,6 +4,18 @@
 
 [Simulation](../../src/human_worldmodel/studio3d/assets/hwm_home_moisture.js) · [Checks](../../tests/home_moisture.cjs) · [Spectral calculation](home_dew.py) · [Separate UK sensor experiment](ROOM_MOISTURE.md)
 
+## Replaying both branches
+
+[Open the interactive comparison](https://yj-yu.github.io/human-worldmodel/#world/dew) · [Pair construction and export](../../src/human_worldmodel/studio3d/assets/hwm_home_dew.js) · [Interface](../../src/human_worldmodel/studio3d/assets/hwm_home_dew_view.js)
+
+The history lens reuses the logged room and exposure for each visit. A plan ending in `, window condensation` first goes through the regular household parser and route builder. Its source zone for each planned minute comes from the air replay's sampled path. Earlier logged minutes initialise air, glass and clothing before that path. The independent trial keeps the current person's metabolic history but starts a new moisture ledger at the current minute. It omits travel and food intake, and models only preparation, effort and recovery. All three modes share the existing four-zone solver.
+
+The A and B branches have separate air, glass and evaporative stores. B overrides only the living-room sash after the switch. Changing supply RH, the assumed common glass temperature or the inter-room mixing rate affects **both** runs. The sample stamped at the switch still represents the preceding minute. Both follow the same underlying activity, cardiac, ventilation, glucose and sweat-production series. The local vapour pressure affects evaporative fluxes. There is no feedback to core physiology, illness, meal uptake or urinary glucose.
+
+Each CSV row describes an endpoint. The pair of rows at elapsed zero includes any prior history, with no preceding visit or source zone in the selected interval. To recover a flow during the selected plan, subtract that branch's starting cumulative reading. `body_vapour_g` equals `respiratory_g + shirt_evaporated_g + forehead_evaporated_g`. It excludes the pot, liquid stores, sweat on other skin, drips and other moisture sources. Relative humidity differences use percentage points. The two traces and time jumps are recomputed for the selected observable. The dry jump finds the first wet-to-dry transition in B after switching, at minute resolution. A later event can wet that window again.
+
+With indoor and supply temperatures both 22°C, 70% starting RH and 13°C glass, the 40-minute experiment changes sign when the incoming RH changes. At 40% supply the final B−A depth is −8.89 µm. At 94% it is +9.86 µm. The positive contrast follows directly from the assumed outside moisture source. This is a sensitivity check. The UK event study did not measure window film, identify ventilation changes or estimate this contrast.
+
 ## Where each gram goes
 
 The [floor plan](../../src/human_worldmodel/studio3d/assets/hwm_home_map.js) defines the rooms and pane rectangles for the solver and renderer. The kitchen and living room share an open floor. We partition it at x = −1.50 m, the same line used to name the room during a walk. Closed partitions use their centrelines. The horizontal bath wall meets the vertical bedroom wall at x = 1.90 m, z = 0.77 m. Each air volume is well mixed and 2.72 m high. No furniture volume is subtracted. Sliding the sash changes outdoor flow. Glass area stays constant even during overlap. Frames are included in the rectangular area approximation.

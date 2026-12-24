@@ -374,6 +374,22 @@
     if (night) return { night };
     const wrist = S.HomeWatch?.request(s);
     if (wrist) return { wrist };
+    const dew = S.HomeDew?.request(s);
+    if (dew) {
+      if (!dew.text) return { dew };
+      if (S.HomeDew.request(dew.text)) fail('dewSyntax');
+      const plan = await read(dew.text, record, analyze);
+      if (
+        !plan.jobs?.some((job) => !job.visit && job.id !== 'window') ||
+        plan.suggested ||
+        plan.condition ||
+        plan.airMap ||
+        plan.foodTrace ||
+        plan.urineTrace
+      )
+        fail('dewSyntax');
+      return { dew: { ...dew, plan } };
+    }
     const forehead = S.HomeForeheadView?.request(s);
     if (forehead) return { forehead };
     const pupil = S.HomePupil?.request(s);

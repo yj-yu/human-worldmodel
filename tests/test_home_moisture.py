@@ -21,6 +21,7 @@ def test_drying_condensation_mass_and_clock():
         text=True,
     )
     assert "max mass error" in result
+    assert "window comparison and export passed" in result
 
 
 def test_air_glass_and_exhaust_against_linear_reference():

@@ -1,7 +1,7 @@
 'use strict';
 // Run with Node. Loads the same pure simulation modules as the offline page.
 const assert = require('node:assert/strict');
-for (const name of 'food_data foods dynamics session home_map home_sun home_outdoor home_day home_air home_particles home_air_goal home_hob garment_data home_garment home_forehead home_moisture'.split(
+for (const name of 'food_data foods dynamics session home_map home_sun home_outdoor home_day home_air home_particles home_air_goal home_hob garment_data home_garment home_forehead home_moisture home_dew'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -246,6 +246,125 @@ function extremes() {
   }
   console.log('minutes', count, 'max mass error', worst);
 }
+async function windows() {
+  const L = globalThis.HWMStudio.HomeDew;
+  const cfg = L.defaults;
+  const day = H.initial({ person });
+  const before = JSON.stringify(day);
+  const base = L.setup(day, cfg);
+  const pair = L.paired(base, cfg);
+  assert.equal(pair.end, 40);
+  assert.equal(pair.switchAt, 8);
+  assert.deepEqual(pair.read(-1), null);
+  assert.equal(pair.read(41), null);
+  assert.equal(pair.read(1.1), null);
+  const humid = L.paired(base, { ...cfg, supply: 94 });
+  const same = L.paired(base, { ...cfg, opening: 0 });
+  for (const p of pair.values) {
+    check(p.a);
+    check(p.b);
+    const z = same.read(p.at);
+    assert.deepEqual(z.a, z.b);
+    assert.deepEqual(z.a, p.a);
+    if (p.at <= 8) assert.deepEqual(p.a, p.b);
+    else {
+      assert.equal(p.b.opening, 100);
+      assert.equal(p.a.sweat, p.b.sweat);
+      assert.equal(p.a.cooking, p.b.cooking);
+      assert.ok(p.b.rooms[0].humidity < p.a.rooms[0].humidity);
+      assert.ok(L.fromBody(p.b) >= L.fromBody(p.a));
+    }
+    near(p.b.cooking + L.fromBody(p.b), p.b.emitted);
+  }
+  const peak = pair.read(20);
+  assert.equal(peak.id, 'bike');
+  assert.equal(peak.a.where, 0);
+  near(peak.a.rooms[0].depth, 6.03, 0.005);
+  near(peak.b.rooms[0].depth, 3.27, 0.005);
+  assert.ok(peak.b.rooms[0].dew < cfg.glass && peak.b.rooms[0].depth > 0);
+  assert.ok(pair.read(35).b.rooms[0].film > 0);
+  assert.equal(pair.read(36).b.rooms[0].film, 0);
+  const last = humid.read(40);
+  near(last.b.rooms[0].depth - last.a.rooms[0].depth, 9.86, 0.005);
+  // Changes to B must not leak into A, nor alter any of the earlier visits.
+  const brief = { ...cfg, rest: 3 };
+  const cut = L.paired(L.setup(day, brief), brief);
+  assert.deepEqual(cut.values, pair.values.slice(0, 24));
+  const lid = { ...cfg, cover: true };
+  assert.ok(L.paired(L.setup(day, lid), lid).values.at(-1).a.cooking < peak.a.cooking);
+  const quiet = { ...cfg, dish: 'none', work: 0, rest: 4 };
+  const rest = L.paired(L.setup(day, quiet), quiet);
+  assert.equal(rest.switchAt, 4);
+  assert.equal(rest.read(4).a.cooking, 0);
+  const past = H.wait(H.climate(day, 23, 85), 15);
+  const history = { ...cfg, mode: 'history' };
+  const prev = L.paired(L.setup(past, history), history);
+  assert.ok(prev.read(15).a.film > 0);
+  const continued = L.paired(L.setup(past, cfg), cfg);
+  assert.equal(continued.read(15).a.film, 0);
+  near(continued.read(15).a.rooms[0].humidity, cfg.humidity);
+  assert.equal(continued.read(14), null);
+  const nonzero = { ...cfg, after: 0 };
+  const altered = L.paired(
+    {
+      ...base,
+      zones: new Map([
+        [0, 2],
+        [1, 3],
+      ]),
+    },
+    nonzero,
+  );
+  assert.equal(altered.read(1).a.where, 2);
+  assert.equal(altered.read(2).b.where, 3);
+  assert.throws(() => L.paired({ ...base, zones: new Map([[4, 4]]) }, cfg), /moisture source/);
+  assert.throws(() => L.setup(day, { ...cfg, work: -1 }), /dewSyntax/);
+  assert.throws(() => L.paired(base, { ...cfg, opening: 101 }), /dewSyntax/);
+  assert.throws(() => L.paired(base, { ...cfg, after: 1.01 }), /dewSyntax/);
+  const text = '초코파이 한 상자 먹고 한 시간 뒤 소변';
+  assert.deepEqual(L.request(text + ', 창문 결로'), { mode: 'route', text });
+  assert.deepEqual(L.request('rest for 10 minutes and show window condensation'), {
+    mode: 'route',
+    text: 'rest for 10 minutes',
+  });
+  assert.deepEqual(L.request('창문에 맺힌 물 보여줘'), { mode: 'history' });
+  assert.deepEqual(L.request('창문 결로'), { mode: 'history' });
+  assert.equal(L.request('창문 30% 열어'), null);
+  assert.deepEqual(
+    L.request('결로 비교 유리 13.1도 유입 40% 8분 뒤 창 100%'),
+    L.request('window condensation study 13.1°C 40% 8 min 100%'),
+  );
+  for (const phrase of [
+    '창문 결로 유리 -5도',
+    '결로 13도 유입 101%',
+    '결로 13도 9분 뒤 창 105%',
+    'condensation study 412°C',
+    '창문 결로 22도 비밀',
+  ])
+    assert.throws(() => L.request(phrase), /dewSyntax/);
+  const csv = await L.csv(pair).text();
+  const rows = csv
+    .trim()
+    .split('\r\n')
+    .map((s) => s.split(','));
+  const cols = rows.shift();
+  assert.equal(rows.length, 82);
+  assert.equal(cols.length, new Set(cols).size);
+  rows.forEach((row, i) => {
+    assert.equal(row.length, cols.length);
+    const pick = (k) => row[cols.indexOf(k)];
+    const minute = Math.floor(i / 2);
+    const sample = pair.read(minute)[i % 2 ? 'b' : 'a'];
+    assert.equal(pick('branch'), i % 2 ? 'B' : 'A');
+    assert.equal(Number(pick('minute')), minute);
+    near(Number(pick('body_vapour_g')), L.fromBody(sample));
+    near(Number(pick('living_film_um')), sample.rooms[0].depth);
+    near(Number(pick('heart_rate_bpm')), pair.day.run.data.hr[minute]);
+    near(Number(pick('residual_g')), 0, 1e-6);
+  });
+  assert.equal(JSON.stringify(day), before);
+  console.log('window comparison and export passed');
+}
 function exportCases() {
   const day = trial();
   const cases = [];
@@ -286,4 +405,8 @@ else {
   crossings();
   coupling();
   extremes();
+  windows().catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });
 }

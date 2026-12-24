@@ -90,6 +90,7 @@
       ${S.HomeParticleView.controls(day, t, standalone)}
       <label for="hm-drape">${t('가운데 커튼 펼침', 'Inner curtain spread')} <output id="hm-drape-label"></output></label>
       <input type="range" id="hm-drape" min="0" max="100" step="1" value="0">
+      <button type="button" data-hm="dew" class="hm-secondary">${S.WorldView.icon('water', 17)} ${t('창에 맺힌 물 · 습도 비교 (Y)', 'Window condensation · Compare RH (Y)')}</button>
       <button type="button" data-hm="breeze-open" class="hm-secondary">${S.WorldView.icon('wind', 17)} ${t('창가 바람 보기', 'Preview the breeze')}</button>
       <details class="hm-air-details">
         <summary>${t('환기 가정', 'Air model')}<b id="hm-ach-label"></b></summary>

@@ -239,6 +239,11 @@
         scene.breezeProfile(ctx, width, height, scene);
         return view;
       }
+      if (scene.dewDiagram) {
+        ctx.clearRect(0, 0, width, height);
+        scene.dewDiagram(ctx);
+        return view;
+      }
       if (scene.foreheadDiagram) {
         scene.foreheadDiagram(ctx);
         return view;

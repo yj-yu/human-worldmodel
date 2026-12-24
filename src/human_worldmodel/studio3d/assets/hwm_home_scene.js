@@ -121,6 +121,7 @@
         !balance.active &&
         !eye.active &&
         !forehead.active &&
+        !dew.active &&
         !watch.active &&
         !night.active &&
         !section.active &&
@@ -264,6 +265,8 @@
       save: callbacks.save,
       shirt,
     });
+    const dew = S.HomeDewView.create({ scope, t, signal, redraw, interactive, save: callbacks.save });
+    const showDew = (command = '', options) => showInspector(dew, command, options);
     const showForehead = (command = '', options) => showInspector(forehead, command, options);
     const showWrist = (command = '', options) => showInspector(watch, command, options);
     const showNight = (command = '', options) => showInspector(night, command, options);
@@ -274,6 +277,12 @@
       }
       if (command) {
         if (!tool.active) return;
+        if (tool === dew && command === 'zoom') {
+          Object.assign(portrait, { zoom: portrait.zoom > 1.5 ? 1 : 2.15, azimuth: 0, tilt: 0 });
+          return redraw();
+        }
+        if (tool === dew && command.startsWith('room'))
+          Object.assign(portrait, { zoom: 1, azimuth: 0, tilt: 0 });
         if (tool === forehead && command === 'zoom') {
           Object.assign(portrait, { zoom: portrait.zoom >= 1.7 ? 1 : 2.1, tilt: 0, azimuth: 0 });
           return redraw();
@@ -296,7 +305,7 @@
       if (!$('organs').hidden) callbacks.inside();
       chair.reset();
       clearHint();
-      const mode = tool === night ? 'night' : tool === forehead ? 'forehead' : 'wrist';
+      const mode = tool === dew ? 'dew' : tool === night ? 'night' : tool === forehead ? 'forehead' : 'wrist';
       portrait = { [mode]: true, azimuth: 0, tilt: 0, zoom: 1 };
       tool.show(callbacks.state(), options, reduced, !!flat);
       renderer?.rig.reset();
@@ -425,6 +434,7 @@
     function hideSection() {
       eye.hide();
       forehead.hide();
+      dew.hide();
       watch.hide();
       night.hide();
       if (balance.active) {
@@ -436,7 +446,7 @@
       keyStudy?.reset();
       shirt.hide();
       if (portrait) {
-        if (['#world/face', '#world/pupil', '#world/forehead'].includes(root.location?.hash)) {
+        if (['#world/face', '#world/pupil', '#world/forehead', '#world/dew'].includes(root.location?.hash)) {
           try {
             root.history.replaceState(root.history.state, '', '#world/home');
           } catch {
@@ -641,7 +651,8 @@
       pad.firstElementChild.style.transform = '';
     }
     function cancel() {
-      if (balance.active || eye.active || forehead.active || watch.active || night.active) hideSection();
+      if (balance.active || eye.active || forehead.active || dew.active || watch.active || night.active)
+        hideSection();
       swallow.reset();
       if (chew.active()) chew.reset(true);
       keyStudy.reset();
@@ -1104,7 +1115,7 @@
       if (watch.active || night.active) {
         scene.motion = { ...scene.motion, lid: 0, look: [0, -0.09] };
         scene.resting = false;
-      } else if (eye.active || forehead.active) {
+      } else if (eye.active || forehead.active || dew.active) {
         scene.motion = { ...scene.motion, lid: 0, look: [0, 0] };
         scene.resting = false;
       } else if (balance.active) balance.place(scene, w, h);
@@ -1123,6 +1134,7 @@
         if (!flat) swallow.place(scene, portrait, w);
       } else if (night.active) night.place(scene, portrait, w, h, reduced);
       else if (watch.active) watch.place(scene, portrait, w, h, reduced);
+      else if (dew.active && !scene.cabinet) dew.place(scene, portrait, w, h);
       else if (forehead.active && !scene.cabinet) forehead.place(scene, portrait, w, h);
       else if (eye.active && !flat && !scene.cabinet) {
         scene.portrait = eye.place(portrait, w, h);
@@ -1406,6 +1418,7 @@
           night.advance(dt, reduced, blocked()) ||
           watch.advance(dt, reduced, blocked()) ||
           forehead.advance(dt, reduced, blocked()) ||
+          dew.advance(dt, reduced, blocked()) ||
           eye.task.advance(dt) ||
           balance.advance(dt) ||
           swallow.advance(dt) ||
@@ -1622,7 +1635,8 @@
       if (!blocked()) canvas.focus({ preventScroll: true });
     };
     function manual() {
-      if (balance.active || eye.active || forehead.active || watch.active || night.active) hideSection();
+      if (balance.active || eye.active || forehead.active || dew.active || watch.active || night.active)
+        hideSection();
       if (callbacks.busy() || player.path.length) callbacks.interrupt();
     }
     function keydown(e) {
@@ -1715,6 +1729,20 @@
         e.stopPropagation();
         callbacks.interrupt();
         return;
+      }
+      if (!blocked() && e.code === 'KeyY' && !e.target.closest?.('input,textarea,select')) {
+        e.preventDefault();
+        if (!e.repeat) showDew();
+        return;
+      }
+      if (dew.active && e.code !== 'Escape') {
+        if (e.target.closest?.('input,textarea,select')) return;
+        if (!blocked() && e.code === 'Space' && !e.target.closest?.('button,a,summary')) {
+          e.preventDefault();
+          if (!e.repeat) dew.command('play');
+          return;
+        }
+        if (e.code === 'KeyE' || e.code === 'KeyP') return;
       }
       if (!blocked() && e.code === 'KeyJ' && !e.target.closest?.('input,textarea,select')) {
         e.preventDefault();
@@ -2162,6 +2190,8 @@
       showPupil,
       forehead,
       showForehead,
+      dew,
+      showDew,
       showWrist,
       showNight,
       showStance,
@@ -2202,6 +2232,7 @@
         return (
           !eye.active &&
           !forehead.active &&
+          !dew.active &&
           !watch.active &&
           !night.active &&
           !balance.active &&

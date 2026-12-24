@@ -273,6 +273,12 @@
         previous = room;
       }
       const { temperature } = room;
+      if (cfg.zones?.has(t)) {
+        const zone = cfg.zones.get(t);
+        if (!Number.isInteger(zone) || zone < 0 || zone >= names.length)
+          throw new RangeError('moisture source');
+        where = zone;
+      }
       const pressure = s.mass[where] / (volume[where] * factor(temperature));
       // Fixed whole-body secretion. Feed local vapour pressure back into
       // drying and respiratory evaporation once per minute, before release.
