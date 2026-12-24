@@ -37,28 +37,66 @@ def publish(assets: Path, name: str, data: bytes) -> tuple[str, str, int, bool]:
     return name, stem, len(data), packed
 
 
+def table_groups(scripts: list[tuple[str, bytes]], limit: int) -> dict[str, str]:
+    """Pack generated tables independently so UI changes don't invalidate them."""
+    names = {"hwm_atlas_details.js", "hwm_atlas_artwork.js", "hwm_home_light.js", "hwm_home_floor.js"}
+    tables = [
+        (name, len(data))
+        for name, data in scripts
+        if len(data) <= limit and (name in names or name.endswith("_data.js"))
+    ]
+    # Largest first, then a stable name tie-break. This assigns a destination
+    # only. The byte ranges are appended in the original Studio order below.
+    bins: list[list[str]] = []
+    free: list[int] = []
+    for name, size in sorted(tables, key=lambda row: (-row[1], row[0])):
+        slot = next((i for i, room in enumerate(free) if room >= size), len(free))
+        if slot == len(free):
+            free.append(limit)
+            bins.append([])
+        free[slot] -= size
+        bins[slot].append(name)
+    return {
+        name: f"hwm_tables_{i}.js"
+        for i, group in enumerate(bins, 1)
+        if len(group) > 1
+        for name in group
+    }
+
+
 def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, list]:
     """Batch small scripts, preserving the bytes, names and order of all inline modules.
 
     Large data modules retain their own cache keys across UI edits. Modules
     never rely on implicit concatenation or JS character counts as byte offsets.
     """
-    # Preserve cache keys of individual data modules above 1 MiB. Batch
-    # the smaller scripts separately to bound requests as the UI grows.
     standalone = 1024 * 1024
+    tables = table_groups(scripts, 2 * standalone)
+    isolated = {name for name, data in scripts if name not in tables and len(data) >= standalone}
     # Leave the compact packs alone for small builds. If a larger studio
     # spills out of its initial request budget, grow in 256 KiB increments.
     # Keep an upper bound on bytes to retry even when that budget is full.
-    slots = max(1, 12 - sum(len(data) >= standalone for _, data in scripts))
-    small = sum(len(data) for _, data in scripts if len(data) < standalone)
+    slots = max(1, 12 - len(isolated) - len(set(tables.values())))
+    small = sum(len(data) for name, data in scripts if name not in tables and name not in isolated)
     unit = 256 * 1024
     steps = (small + slots * unit - 1) // (slots * unit)
     pack_size = min(8, max(6, steps)) * unit
     blobs: list[tuple[str, bytes | bytearray]] = []
     modules = []
     packages: list[tuple[int, bytearray]] = []
+    groups: dict[str, tuple[int, bytearray]] = {}
     for name, source in scripts:
-        if len(source) >= standalone:
+        if name in tables:
+            table = tables[name]
+            if table not in groups:
+                group = bytearray()
+                groups[table] = len(blobs), group
+                blobs.append((table, group))
+            slot, group = groups[table]
+            modules.append([name, slot, len(group), len(source)])
+            group.extend(source)
+            continue
+        if name in isolated:
             modules.append([name, len(blobs), 0, len(source)])
             blobs.append((name, source))
             continue

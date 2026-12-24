@@ -63,6 +63,26 @@ def test_pack_growth_bounds_retry_cost_and_keeps_geometry_cache_keys(tmp_path):
     assert max(row[2] for row in large) == 2048 * 1024
 
 
+def test_table_packs_share_spare_space_and_survive_ui_edits(tmp_path):
+    packs = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/pages/build.py"))["script_packs"]
+    scripts = [
+        ("first_data.js", "열".encode() * 200000),
+        ("view.js", b"old"),
+        ("hwm_atlas_details.js", b"g" * 1400000),
+        ("big_data.js", b"G" * 2100000),
+        ("last_data.js", b"e" * 97000),
+    ]
+    initial, order = packs(tmp_path, scripts)
+    assert [row[1] for row in order] == [0, 1, 0, 2, 0]
+    assert len(initial) == 3 and initial[2][0] == "big_data.js"
+    assert initial[0][2] == 2097000
+    scripts[1] = ("view.js", b"changed")
+    files, modules = packs(tmp_path, scripts)
+    assert files[0] == initial[0] and files[1] != initial[1] and files[2] == initial[2]
+    blobs = [(tmp_path / (stem + ".js")).read_bytes() for _, stem, _, _ in files]
+    assert [(k, blobs[i][a:a + n]) for k, i, a, n in modules] == scripts
+
+
 def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     html = (demo / "index.html").read_text(encoding="utf-8")
     assert '<html lang="ko" data-revision="a123456">' in html
