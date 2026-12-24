@@ -88,7 +88,7 @@
       // independent of the arm and pane, even at the handover.
       let tilt = pitch,
         pull = 0;
-      if (scene.opening != null) {
+      if (!scene.fixedLens && scene.opening != null) {
         const { sash, stations } = S.HomeMap;
         const smooth = (k) => {
           const u = Math.min(1, Math.max(0, k));
@@ -114,7 +114,9 @@
       }
       // Move the lens ahead of the collar as the head bows. Keep the
       // existing window composition and the hands of task-specific poses.
-      if (!scene.action && !scene.tray?.length && !scene.reach && !scene.cabinet) {
+      // A dedicated device camera can point down too. Its optical centre
+      // and aim must stay fixed for the outlet dial to line up with taps.
+      if (!scene.fixedLens && !scene.action && !scene.tray?.length && !scene.reach && !scene.cabinet) {
         const t = Math.max(0, Math.min(1, (-pitch - 0.24) / 1.16));
         const bend = 1 - (1 - t) ** 3;
         if (bend && pull < 1) {

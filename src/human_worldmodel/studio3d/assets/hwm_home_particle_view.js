@@ -140,6 +140,7 @@
     const angle = Math.max(0.87, Math.min(1.46, 1.115 * Math.pow((1.55 * h) / w, 0.45)));
     const span = Math.max(vertical, (horizontal * h) / w);
     return {
+      fixedLens: true,
       p: [f.x + x, f.z + z],
       height: y,
       yaw: Math.atan2(front - x, z),

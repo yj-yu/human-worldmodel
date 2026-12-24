@@ -125,8 +125,9 @@
   }
   // Fixed virtual lenses at the windows. They never write the actor pose.
   function lens(view) {
-    if (view === 'living') return { p: [-0.715, -4.27], yaw: 0.09, pitch: -0.098, zoom: 1.19 };
-    if (view === 'bed') return { p: [3.6, -4.27], yaw: 0.52, pitch: -0.08, zoom: 1.13 };
+    if (view === 'living')
+      return { fixedLens: true, p: [-0.715, -4.27], yaw: 0.09, pitch: -0.098, zoom: 1.19 };
+    if (view === 'bed') return { fixedLens: true, p: [3.6, -4.27], yaw: 0.52, pitch: -0.08, zoom: 1.13 };
     return null;
   }
   S.HomeSunView = Object.freeze({ markup, compass, read, update, lens });

@@ -1982,9 +1982,15 @@ def test_purifier_ray_dial_and_camera_use_metres_at_every_aspect_ratio():
     assert.equal(P.floorPick([c.x,c.z]).id,'purifier');
     const occluded=R.camera(1440,920,{p:[4,-1.2],yaw:-Math.PI/2,pitch:-.1});
     assert.notEqual(P.pick(occluded,...occluded.project(display).slice(0,2),false)?.id,'purifier');
-    for(const [w,h] of [[1032,900],[320,270],[350,670],[1680,697]]){
+    for(const [w,h] of [[1032,900],[320,270],[350,670],[1680,697],[524,316],[390,844]]){
       for(const shot of ['full','face','top']){
-        const view=R.camera(w,h,V.lens(shot,w,h));
+        const lens=V.lens(shot,w,h);
+        const view=R.camera(w,h,lens);
+        assert.equal(view.ownBody,false,[shot,w,h]);
+        assert.deepEqual(view.eye,[lens.p[0],lens.height,lens.p[1]]);
+        const goal=shot==='face' ? display : [c.x, shot==='top' ? .762 : .405, c.z];
+        const [u,v]=view.project(goal);
+        assert(Math.abs(u-w/2)<.003&&Math.abs(v-h/2)<.003,[shot,w,h,u,v]);
         const hit=p=>{
           const [x,y]=view.project(p);
           assert(x>=0&&x<=w&&y>=0&&y<=h,[shot,w,h,x,y]);
