@@ -6,7 +6,7 @@ for (const part of [
   'breath_data pedal_data pedal_model lung_model home_player home_footsteps home_mesh home_hob_render',
   'home_pedal home_serving home_cup home_dishes home_wash home_breath home_typing home_clip home_journey home_reach',
   'walkway_motion home_gait chair_motion home_chair home_uroflow home_bath home_branch time_use_data prior_duration_data',
-  'home_rhythm home_archive bed_motion home_bed home_overnight meal_model pathway specimen home_trace home_intake home_composer home_pair',
+  'home_rhythm home_archive bed_motion home_bed home_overnight meal_model pathway specimen home_trace home_intake home_composer home_pair home_sweep',
 ])
   for (const name of part.split(' ')) require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 
@@ -352,11 +352,109 @@ async function reservoir() {
   near(b.mix[0].ml, C.ledger(partial.day.run).renal.volume[partial.day.at]);
   near(a.mix[next.start.at].mg, b.mix[0].mg);
 }
+async function explore() {
+  const G = S.HomeSweep;
+  const text = '물 250mL 마시고 1시간 뒤 소변';
+  const grid = G.layout(text);
+  assert.deepEqual(grid.X, [125, 250, 375, 500, 625]);
+  assert.deepEqual(grid.Y, [30, 45, 60, 75, 90]);
+  assert.equal(grid.origin.text, text);
+  assert.equal(grid.cells[13].text, '물 500mL 마시고 1시간 뒤 소변');
+  const pause = () => {};
+  const original = await draft(text);
+  const progress = [];
+  let evaluations = 0;
+  await G.compute(
+    grid,
+    (s) => {
+      evaluations++;
+      return draft(s);
+    },
+    { original, pause, progress: (n) => progress.push(n) },
+  );
+  assert.equal(evaluations, 24);
+  assert.equal(progress.at(-1), 25);
+  assert.equal(grid.origin.run.length, 61);
+  const score = (id, metric, mode, minute) => G.read(grid.cells[id], metric, mode, minute);
+  near(score(11, 'urinePct', 'sample').value, 0.00272280966);
+  near(score(13, 'urinePct', 'sample').value, 0.00206369974);
+  near(score(13, 'urineMass', 'sample').value, 5.92074);
+  assert.equal(score(13, 'bladder', 'sample').value, 0);
+  assert.equal(score(13, 'urinePct', 'clock', 75).reason, 'ended');
+  assert.equal(score(13, 'urinePct', 'end').at, 61);
+  assert.equal(score(13, 'glucose', 'peak').at, 0);
+  for (const cell of grid.cells) {
+    const { run } = cell;
+    assert(run);
+    near(run.sample.at, cell.v);
+    near(run.length, cell.v + 1);
+    near(run.sample.mg, grid.cells.filter((c) => c.v === cell.v)[0].run.sample.mg);
+    near(run.sample.mgDl, (100 * run.sample.mg) / run.sample.ml);
+    const sample = G.read(cell, 'urinePct', 'sample');
+    near(sample.value, run.sample.mgDl / 1000);
+    for (const [metric] of C.metrics) {
+      const { value, at } = G.read(cell, metric, 'peak');
+      const trace = run.traces[metric].series;
+      assert.equal(value, Math.max(...trace));
+      assert.equal(trace[at], value);
+    }
+  }
+  const csv = G.csv(grid, 'urinePct', 'clock', 75, grid.cells[13]);
+  assert(!csv.includes('소변'));
+  const [header, ...body] = csv
+    .trimEnd()
+    .split('\r\n')
+    .map((r) => r.split(','));
+  assert.equal(body.length, 25);
+  assert(body.every((r) => r.length === header.length));
+  assert.equal(body.filter((r) => r.includes('ended')).length, 15);
+  assert.equal(body[13][header.indexOf('value')], '');
+  assert.equal(body[18][header.indexOf('measure')], 'bladder_glucose_before_mg_dL');
+  near(+body[18][header.indexOf('value')], score(18, 'urinePct', 'clock', 75).value * 1000);
+  assert.equal(body[11][header.indexOf('original')], '1');
+  assert.equal(body[13][header.indexOf('selected')], '1');
+  const food = G.layout('Eat a box of Choco Pies and pee after an hour', 1, 0);
+  assert.equal(food.cells[0].text, 'Eat 4 Choco Pies and pee after 30 minutes');
+  assert.deepEqual(food.Y, [4, 6, 8, 10, 12]);
+  assert.equal(food.origin.u, 60);
+  assert.equal(food.origin.v, 12);
+  const bike = G.layout('실내 30도, 100W로 자전거 20분 타고 20분 쉬기', 2, 3);
+  assert.equal(bike.cells[0].text, '실내 30도, 100W로 자전거 10분 타고 10분 쉬기');
+  assert.throws(() => G.layout(text, 0, 0), RangeError);
+  assert.throws(() => G.layout(text, 0, 1, 0), RangeError);
+  assert.throws(() => G.layout('휴식'), RangeError);
+  let n = 0;
+  assert.equal(
+    await G.compute(food, draft, {
+      pause,
+      progress: (i) => {
+        n = i;
+      },
+      cancelled: () => n >= 2,
+    }),
+    false,
+  );
+  assert.equal(n, 2);
+  const one = G.layout('소파에서 25분 쉬기');
+  assert.equal(one.cells.length, 5);
+  await G.compute(
+    one,
+    (s) => {
+      if (s === one.cells[1].text) throw new RangeError('duration');
+      return draft(s);
+    },
+    { pause },
+  );
+  assert.equal(G.read(one.origin, 'urinePct', 'sample').reason, 'noSample');
+  assert.equal(G.read(one.cells[1], 'hr', 'peak').reason, 'invalid');
+  assert(one.cells.at(-1).run);
+}
 async function main() {
   const before = JSON.stringify([record, player]);
   const text = edit();
   await compare(text);
   await reservoir();
+  await explore();
   await scenes();
   await vocabulary();
   await timeAndUnits();

@@ -37,16 +37,7 @@
     dot.setAttribute('cx', x);
     if (v !== null) dot.setAttribute('cy', y(v));
   }
-  const ranges = {
-    pieces: [1, 24, 1, '개', 'pieces'],
-    minutes: [1, 120, 1, '분', 'min'],
-    watts: [50, 200, 5, 'W', 'W'],
-    percent: [0, 100, 5, '%', '%'],
-    ml: [10, 1500, 10, 'mL', 'mL'],
-    grams: [1, 800, 1, 'g', 'g'],
-    rpm: [50, 110, 5, 'rpm', 'rpm'],
-    degrees: [20, 36, 1, '°C', '°C'],
-  };
+  const ranges = C.ranges;
   function button(key, name, icon = '', extra = '') {
     return `<button type="button" data-co="${key}" ${extra}>${icon ? V.icon(icon, 15) : ''}<span>${name}</span></button>`;
   }
@@ -88,7 +79,7 @@
      <p id="hc-note" role="status"></p>
      <section id="hc-result" hidden aria-label="${t('가상 예측', 'Simulated forecast')}">
        <div class="hc-title"><b id="hc-time"></b>${button('pin', t('A로 고정', 'Pin as A'), 'pin')}${button('csv', 'CSV', 'data', 'hidden')}${button('pair', t('나란히 보기', 'Side by side'), 'pair', 'hidden')}</div>
-       <div id="hc-path"></div>
+       <div class="hc-route"><div id="hc-path"></div>${button('sweep', t('변화 지도', 'Explore'), 'chart', 'hidden')}</div>
        <div class="hc-keys" role="group" aria-label="${t('바꿔 볼 지표', 'Compare a measurement')}">
         ${C.metrics.map(([key, label, en]) => button('key-' + key, t(label, en))).join('')}
        </div>
@@ -142,7 +133,8 @@
       generation = 0,
       timer = 0,
       closed = false,
-      focus = null;
+      focus = null,
+      sweep = null;
     const clock = (p, min) => l.at(p.start.start, p.start.at + min);
     const minutes = (x) => x + t('분', ' min');
     function mark(label) {
@@ -298,6 +290,8 @@
         S.HomeMap.stations[s.step.job.id] ? S.HomeView.place(s.step.job.id, t) : t('시간 보내기', 'Wait'),
       );
       say('path', places.join('  →  '));
+      btn('sweep').hidden = !edits.length;
+      btn('sweep').disabled = false;
       btn('pin').hidden = !!held;
       btn('pair').hidden = btn('csv').hidden = !held;
       const warning = [held, current].some((p) => p && largeMeal(p.start, p.result.jobs));
@@ -458,6 +452,9 @@
       }
     }
     function schedule(rebuild = true) {
+      sweep?.dispose();
+      sweep = null;
+      btn('sweep').disabled = true;
       const id = ++generation;
       clearTimeout(timer);
       const text = raw.value.trim();
@@ -552,7 +549,27 @@
         return;
       }
       if (!current?.track || current.text !== raw.value.trim()) return;
-      if (k === 'pin') {
+      if (k === 'sweep' && !sweep) {
+        const project = (text) => {
+          if (text.length > raw.maxLength) throw new RangeError('homeEvent');
+          return C.project(text, record, player);
+        };
+        sweep = S.HomeSweepView.open(host, {
+          l,
+          original: current,
+          project,
+          largeMeal,
+          errorText,
+          compare,
+          apply: write,
+          save,
+          initial: metric,
+          leave: () => {
+            sweep = null;
+            btn('sweep').focus({ preventScroll: true });
+          },
+        });
+      } else if (k === 'pin') {
         held = current;
         el('catalog').open = false;
         hold();
@@ -583,6 +600,7 @@
     return {
       dispose() {
         closed = true;
+        sweep?.dispose();
         generation++;
         clearTimeout(timer);
       },

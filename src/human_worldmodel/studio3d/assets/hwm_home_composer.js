@@ -5,6 +5,16 @@
   'use strict';
   const S = root.HWMStudio,
     H = S.HomeDay;
+  const ranges = {
+    pieces: [1, 24, 1, '개', 'pieces'],
+    minutes: [1, 120, 1, '분', 'min'],
+    watts: [50, 200, 5, 'W', 'W'],
+    percent: [0, 100, 5, '%', '%'],
+    ml: [10, 1500, 10, 'mL', 'mL'],
+    grams: [1, 800, 1, 'g', 'g'],
+    rpm: [50, 110, 5, 'rpm', 'rpm'],
+    degrees: [20, 36, 1, '°C', '°C'],
+  };
   const pieces = S.Foods.record('pie').box;
   const words = { ...S.ScenarioPrompt.numberWords, 반: 0.5, 'half a': 0.5, 'half an': 0.5, half: 0.5 };
   const amount = (x) => words[x.toLowerCase()] ?? Number(x.replace(',', ''));
@@ -58,7 +68,7 @@
       if (!Number.isFinite(value) || value > 10000) continue;
       const start = m.index,
         end = start + raw.length;
-      out.push({ start, end, raw, value, kind, format });
+      out.push({ start, end, raw, value, kind, format, box: ko || en ? pieces : null });
     }
     return out.sort((a, b) => a.start - b.start);
   }
@@ -268,6 +278,7 @@
     return rows.join('\r\n') + '\r\n';
   }
   S.HomeComposer = Object.freeze({
+    ranges,
     slots,
     change,
     actions,

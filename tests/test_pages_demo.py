@@ -484,6 +484,71 @@ def test_home_composer_keeps_the_clock_and_the_reference_during_preview(staged_p
     assert not errors and not requests
 
 
+def test_home_sweep_edits_real_quantities_and_does_not_extend_finished_cells(staged_page):
+    page, base, _, _ = staged_page
+    errors, requests = [], []
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/compose", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat] #hm-compose")
+    page.context.set_offline(True)
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+    original = "물 250mL 마시고 1시간 뒤 소변"
+    page.fill("#hc-words", original)
+    page.wait_for_selector('#hm-compose[data-state="ready"]')
+    page.click('[data-co="sweep"]')
+    study = page.locator("#hxs-study")
+
+    def ready():
+        page.wait_for_selector('#hxs-study[data-state="ready"]')
+        assert study.evaluate("e=>e.clientWidth>=e.scrollWidth")
+
+    ready()
+    assert study.locator("#hxs-table button").count() == 25
+    page.click('#hxs-table [data-cell="13"]')
+    assert float(study.get_attribute("data-value")) == pytest.approx(0.0020637)
+    assert "500" in page.inner_text("#hxs-plan")
+    with page.expect_download() as item:
+        page.click('[data-xs="csv"]')
+    text = item.value.path().read_text(encoding="utf-8-sig")
+    assert "소변" not in text
+    rows = list(csv.DictReader(io.StringIO(text)))
+    assert len(rows) == 25
+    assert rows[11]["original"] == rows[13]["selected"] == "1"
+    assert float(rows[13]["value"]) == pytest.approx(2.06369974)
+    assert float(rows[13]["void_glucose_pct_w_v"]) == pytest.approx(0.00206369974)
+    assert rows[11]["void_glucose_mg"] == rows[13]["void_glucose_mg"]
+    assert float(rows[11]["void_mL"]) < float(rows[13]["void_mL"])
+    page.click('[data-xs="compare"]')
+    page.wait_for_selector('#hm-journey.hp[data-rendered="60"]')
+    page.click('[data-hp="back"]')
+    ready()
+    assert study.get_attribute("data-pick") == "13"
+    assert page.input_value("#hc-words") == original
+    page.select_option("#hxs-mode", "clock")
+    page.locator("#hxs-seek").evaluate(
+        "e=>{e.value=75;e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    assert page.locator('#hxs-table [data-missing="true"]').count() == 15
+    assert study.get_attribute("data-value") == ""
+    assert page.locator('[data-xs="compare"]').is_disabled()
+    page.locator('#hxs-table [data-cell="13"]').press("ArrowDown")
+    assert study.get_attribute("data-pick") == "18"
+    assert page.locator('[data-xs="compare"]').is_enabled()
+    page.click('[data-xs="apply"]')
+    page.wait_for_selector('#hm-compose[data-state="ready"]')
+    assert page.input_value("#hc-words") == "물 500mL 마시고 75분 뒤 소변"
+    page.click('[data-co="undo"]')
+    page.wait_for_selector('#hm-compose[data-state="ready"]')
+    assert page.input_value("#hc-words") == original
+    page.click('[data-co="sweep"]')
+    page.click('[data-xs="back"]')
+    assert study.count() == 0
+    assert page.locator('#hm-root[data-actions="0"][data-minute="0"]').count() == 1
+    assert not errors and not requests
+
+
 @pytest.mark.parametrize("webgl", [False, True], ids=["map", "posed"])
 def test_home_pair_scrubs_two_plans_with_one_clock_and_keeps_the_day(staged_page, webgl):
     fallback, base, _, _ = staged_page
