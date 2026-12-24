@@ -12720,6 +12720,90 @@ def test_meal_walks_align_with_the_last_bite_and_compare_offline(staged_page):
     assert not requests and not errors
 
 
+def test_custom_walk_edits_the_actual_floor_and_keeps_the_draft_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 360, "height": 740})
+    page.goto(base + "#world/walk-path", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    board = page.locator("#hm-root[data-mode=flat] #hm-course-board")
+    board.wait_for()
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+
+    def press(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def pin(x, z):
+        point = page.locator("#hm-course-pins").evaluate(
+            """(el,[x,z])=>{
+              const p=new DOMPoint(x,z).matrixTransform(el.getScreenCTM());
+              const box=el.getBoundingClientRect();
+              return {x:p.x-box.x,y:p.y-box.y};
+            }""",
+            [x, z],
+        )
+        board.click(position=point)
+
+    run = page.locator('#hm-sheet [data-hm="run"]')
+    assert run.is_disabled()
+    board.press("ArrowUp")
+    board.press("Enter")
+    assert run.is_disabled()
+    for _ in range(6):
+        board.press("ArrowUp")
+    board.press("Enter")
+    assert run.is_enabled()
+    assert page.inner_text("#hm-course-home") == "150.0 m"
+    pin(-2.3, -1.42)
+    assert page.locator("#hm-course-help").get_attribute("data-invalid") == "true"
+    assert page.locator("#hm-course-pins text").all_text_contents() == ["1", "2"]
+    page.click("#hm-pin-clear")
+    assert run.is_disabled()
+    pin(-3.62, 1.67)
+    pin(-1.50, -0.53)
+    assert page.inner_text("#hm-course-deck") == "0.0 m"
+    pin(2.36, -4.35)
+    pin(1.11, 1.55)
+    page.click("#hm-pin-undo")
+    page.locator("#hm-course-min").press("ArrowLeft")
+    assert page.locator("#hm-course-pins text").all_text_contents() == ["1", "2", "3"]
+    assert page.locator("#hm-sheet").evaluate("el=>el.scrollWidth<=el.clientWidth")
+    distances = [page.inner_text("#hm-course-" + k) for k in ("home", "deck")]
+    assert min(float(d.split()[0]) for d in distances) > 0
+    press("task-tour")
+    page.wait_for_selector('#hm-journey[data-deck="true"]')
+    press("journey-back")
+    board.wait_for()
+    press("course-compose")
+    page.wait_for_selector('#hm-compose[data-state=ready][data-duration="1"]')
+    text = page.input_value("#hc-words")
+    assert text.count("→") == 2 and "발코니" in text
+    assert page.locator("#hc-slots input").count() == 1
+    page.locator("#hc-slot-0").press("ArrowRight")
+    page.wait_for_selector('#hm-compose[data-state=ready][data-duration="2"]')
+    assert page.input_value("#hc-words") == text.replace("1분", "2분")
+    page.locator("#hc-slot-0").press("ArrowLeft")
+    page.wait_for_selector('#hm-compose[data-state=ready][data-duration="1"]')
+    page.locator('[data-co="review"]').click()
+    page.wait_for_selector('#hm-sheet [data-hm="run"]')
+    page.locator("#hm-manual").check()
+    press("run")
+    page.wait_for_selector('#hm-root[data-stroll=custom][data-paused="true"]')
+    for _ in range(3):
+        press("stroll-speed")
+    press("freeze")
+    page.wait_for_selector('#hm-root[data-minute="1"][data-busy=false]', timeout=60000)
+    assert distances == [page.text_content("#hm-stroll-" + k) for k in ("indoor", "outdoor")]
+    press("undo")
+    page.wait_for_selector('#hm-root[data-minute="0"][data-x="-0.9650"][data-z="-2.8760"]')
+    assert not errors and not requests
+
+
 def test_timed_stroll_preserves_real_crossings_on_pause_preview_and_undo(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

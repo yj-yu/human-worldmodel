@@ -118,6 +118,22 @@ At 12× and 24× on that software map, sample distant cloth and leaves with the 
 
 Run `python tools/atlas/check_home_overview.py` with Playwright and Chromium. It compares the RGB channels of each incremental frame to a forced full redraw of the same configuration, including a change of window opening at the same time of day. The report includes the rectangle fraction and synchronous timings. Those include GPU readback and are specific to the machine.
 
+### Choose the floor points
+
+Open [Custom walk](https://yj-yu.github.io/human-worldmodel/#world/walk-path). Place two to eight pins at least 65 cm apart on clear floor. You can also focus the map, move with the arrow keys (25 cm, or 5 cm with Shift) and press Enter. Undo removes the last pin. Clear starts a fresh circuit.
+
+The avatar approaches pin 1 from the current position, visits the remaining pins in order, then returns to pin 1. A timed walk stops at the requested distance even in the middle of a segment. Each segment is routed around furniture and through the opening. A balcony pin can add a separate visit to open the window. This approach counts towards the body clock but is outside the timed circuit. A narrow opening explicitly requested in the same sentence is respected and can prevent that walk.
+
+**Add walk to plan** appends the circuit to the current draft. Room labels and pairs of floor coordinates in metres travel with the sentence. Only the duration becomes a slider. You can change it, add a meal or drink, pin a comparison and preview both timelines without advancing the day. Named routes work in the same editor.
+
+- `식탁에서 소파를 거쳐 발코니까지 2분 걷기`
+- `초코파이 한 개 먹고 식탁 → 소파 → 발코니 2분 걷고 물 250mL 마시고 한 시간 뒤 소변`
+- `Walk from the table via the sofa to the balcony for two minutes`
+
+Passing a place on this path does not use it. When a route reaches the balcony, map previews show the outside floor from the first frame. The actual window opening, ventilation and outdoor exposure still follow the simulated clock. Both sides of a paired map use the same view if only one visits the balcony.
+
+Run `node tests/home_circuit.cjs` to replay 670 seeded routes at four opening settings. It checks the collision boundary, timestamp, centre position and outdoor fraction of each sampled movement against the planned path. A gait can leave a very small remaining distance near a corner. The controller carries it into the following step so a complete route still earns the last minute. The check covers numerical consistency. It does not measure real-world walking speed or inhaled dose.
+
 ### Looking down and moving in first person
 
 In [the apartment](https://yj-yu.github.io/human-worldmodel/#world/home), press **C**, then **L** or select **First person → Feet**. Hold **F** to lower the gaze and **R** to raise it. A stationary wrist tap opens the same reading as **H**. The face in a mirror and the shadow still belong to the complete actor. The main view draws two index ranges from that mesh, omitting the head and neck. Gaze changes never move the walking controller, clock or air sampler.

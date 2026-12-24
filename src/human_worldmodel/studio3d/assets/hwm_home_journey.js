@@ -66,7 +66,13 @@
     if (job.id === 'balcony' && day.opening < S.HomeMap.balcony.min) throw new RangeError('balconyNarrow');
     const strolling = job.id === 'walk';
     const path = strolling
-      ? S.HomeMap.stroll(p, job.input.area, job.input.duration * H.strideMinute, day.opening)
+      ? S.HomeMap.stroll(
+          p,
+          job.input.area,
+          job.input.duration * H.strideMinute,
+          day.opening,
+          job.input.points,
+        )
       : S.HomeLiving.route(p, job, paths);
     if (strolling) paths.push(...path.paths);
     const arrival = strolling
@@ -223,7 +229,10 @@
       day = result;
     }
     if (!clips.length) throw new RangeError('taskEmpty');
-    return { clips, stops, day, start, seconds, metres: day.metres - base };
+    // Size a route map for the entire path. Opening the sash is still a
+    // timed event, even if a later leg needs floor outside the room.
+    const deck = stops.some((stop) => stop.points.some(S.HomeMap.passage));
+    return { clips, stops, day, start, seconds, metres: day.metres - base, deck };
   }
   function sceneAt(track, where) {
     const seconds = Math.max(0, Math.min(where, track.seconds));

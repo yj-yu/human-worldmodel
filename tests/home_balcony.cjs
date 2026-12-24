@@ -630,6 +630,103 @@ function walkGrid(tr) {
 
 // A duration is a target distance, never a shortcut to an activity row.
 // Exercise the same bent routes in the planner, camera and live controller.
+async function circuits() {
+  const forms = [
+    '식탁 → 소파 → 발코니 2분 걷기',
+    '식탁에서 소파를 거쳐 발코니까지 2분 걷기',
+    'Walk table → sofa → balcony for two minutes',
+    'Walk from the table via the sofa to the balcony for 2 min',
+  ];
+  for (const words of forms) {
+    const { jobs } = await read(words);
+    assert.deepEqual(
+      jobs.map((j) => j.id),
+      ['window', 'walk'],
+    );
+    const input = jobs[1].input;
+    assert.equal(input.area, 'custom');
+    assert.deepEqual(input.points, [M.stations.table[0], M.stations.sofa[0], B.stand]);
+    const track = J.build(
+      H.initial(),
+      player,
+      jobs.map((job) => ({ job })),
+    );
+    assert(track.deck);
+    assert.equal(track.day.at, 2);
+    assert.equal(J.sceneAt(track, 0).scene.opening, 0);
+    assert.equal(track.day.opening, 100);
+    const window = M.stations.window[0];
+    const line = M.stroll(window, 'custom', 150, 100, input.points);
+    for (let i = 0; i < 3; i++) assert.deepEqual(line.paths[i].at(-1), input.points[i]);
+    assert.deepEqual(track.stops.at(-1).p, line.position);
+    const frozen = JSON.stringify(input);
+    const live = P.initial();
+    live.p = window;
+    let d = H.walk(H.vent(H.initial(), 100), track.metres - 150);
+    for (const path of line.paths) {
+      assert(P.go(live, 'walk', path, null, 100));
+      for (let i = 0; live.target; i++) {
+        assert(i < 2000);
+        const frame = P.step(live, [0.008, 0.047, 0.3, 0.06][i % 4], {}, false, false, 100);
+        d = H.walk(d, frame.m, frame.outdoor);
+      }
+    }
+    assert.equal(d.at, track.day.at);
+    close(d.metres, track.day.metres);
+    for (const row of d.log) pairs(row.outdoorWalk, track.day.log[row.at].outdoorWalk);
+    pairs(d.pendingOutdoor, track.day.pendingOutdoor);
+    assert.equal(JSON.stringify(input), frozen);
+  }
+  const input = {
+    duration: 3,
+    points: [
+      [-3.62, 1.67],
+      [-1.5, -0.53],
+      [2.36, -4.35],
+    ],
+  };
+  for (const t of [(k, e) => k, (k, e) => e]) {
+    const phrase = S.HomeIntent.courseText(input, t);
+    const { jobs } = await read(phrase);
+    assert.deepEqual(jobs.at(-1).input.points, input.points);
+    assert.equal(jobs.at(-1).input.duration, 3);
+  }
+  for (const s of ['싱크대부터 침대까지 2분 걷기', 'Walk from the sink to the bed for 2 min']) {
+    const { jobs } = await read(s);
+    assert.deepEqual(
+      jobs.map((j) => j.id),
+      ['walk'],
+    );
+    assert.deepEqual(jobs[0].input.points, [M.stations.sink[0], M.stations.bed[0]]);
+    assert.equal(J.build(H.initial(), player, [{ job: jobs[0] }]).deck, false);
+  }
+  const request = await read(
+    '초코파이 한 개 먹고 식탁에서 소파를 거쳐 발코니까지 2분 걷고 물 250mL 마시고 한 시간 뒤 소변',
+  );
+  const t = J.build(
+    H.initial(),
+    player,
+    request.jobs.map((job) => ({ job })),
+  );
+  assert.deepEqual(
+    t.stops.map((s) => s.step.job.id),
+    ['table', 'window', 'walk', 'sink', 'sofa', 'toilet'],
+  );
+  assert(t.day.run.samples[0].mgDl > 0);
+  await assert.rejects(read('창문 15% 열고 싱크대 → 소파 → 발코니 2분 걷기'), /balconyNarrow/);
+  await assert.rejects(read('도서관 → 식탁 2분 걷기'), /courseName/);
+  await assert.rejects(read('Kitchen(3.38/-1) → Sofa 2분 걷기'), /courseFloor/);
+  const flat = (points) => M.stroll(M.spawn, 'custom', 75, 0, points);
+  assert.throws(() => flat([]), /courseCount/);
+  assert.throws(() => flat([M.spawn, [0, NaN]]), /courseFloor/);
+  assert.throws(() => flat([M.spawn, [1e6, 0]]), /courseFloor/);
+  assert.throws(() => flat([M.spawn, M.spawn]), /courseNear/);
+  assert.throws(() => flat(Array(9).fill(M.spawn)), /courseCount/);
+  assert.throws(() => flat([M.spawn, B.stand]), /balconyNarrow/);
+  const first = flat([M.spawn, M.stations.table[0]]);
+  assert.deepEqual(first.paths[0].at(-1), M.stations.table[0]);
+}
+
 async function stroll() {
   const samples = [
     ['집 안에서 2분 걷기', 'home'],
@@ -769,6 +866,7 @@ for (const opening of [65, 75, 100]) roundTrip(opening);
 requests()
   .then(routeAir)
   .then(stroll)
+  .then(circuits)
   .then(prehistory)
   .catch((e) => {
     console.error(e);

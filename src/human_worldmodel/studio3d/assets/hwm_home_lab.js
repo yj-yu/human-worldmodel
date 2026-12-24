@@ -330,6 +330,19 @@
           '집을 열 수 없습니다. 여기서 저장한 256 KiB 이하의 .hwm-home.json 파일을 선택하세요.',
           'Choose a valid .hwm-home.json saved here, up to 256 KiB.',
         ),
+        courseNear: t(
+          '연속된 지점은 65 cm 이상 떨어져야 합니다.',
+          'Separate consecutive stops by at least 65 cm.',
+        ),
+        courseFloor: t(
+          '가구와 벽을 피해 이동할 수 있는 바닥을 선택하세요.',
+          'Choose open floor clear of walls and furniture.',
+        ),
+        courseCount: t('경유지를 두 곳에서 여덟 곳까지 정하세요.', 'Choose two to eight waypoints.'),
+        courseName: t(
+          '식탁 → 소파 → 발코니 2분 걷기처럼 장소 이름과 시간을 입력하세요.',
+          'Try “Walk table → sofa → balcony for 2 min”.',
+        ),
         distance: t('조금 더 가까이 가세요.', 'Move closer to use this.'),
         location: t('이 위치에서는 할 수 없는 행동입니다.', 'Action unavailable here.'),
         balconyNarrow: t(
@@ -657,6 +670,7 @@
       sheet.hidden = true;
       incoming = null;
       content.replaceChildren();
+      readPins = null;
       $('error').hidden = true;
       if (open === 'time' || open === 'window' || open === 'device' || roomDraft) {
         deviceStudy = deviceFrame = null;
@@ -1150,6 +1164,7 @@
               item.input.area,
               item.input.duration * H.strideMinute,
               day.opening,
+              item.input.points,
             );
             // Check clock and event limits before the first footfall.
             H.stage(day, plan, item);
@@ -1528,6 +1543,7 @@
       }
       preview();
     }
+    let readPins = null;
     function planStroll() {
       const area = $('stroll').querySelector('input[name="hm-course"]:checked').value;
       const duration = $('course-min').valueAsNumber;
@@ -1535,11 +1551,21 @@
       $('course-value').textContent = duration + t('분', ' min') + ' · ' + length + ' m';
       const run = content.querySelector('[data-hm="run"]');
       const preview = content.querySelector('[data-hm="task-tour"]');
+      const attach = content.querySelector('[data-hm="course-compose"]');
+      attach.hidden = area !== 'custom';
+      attach.disabled = true;
       proposed = [];
       preview.disabled = run.disabled = true;
       $('error').hidden = true;
       try {
-        const jobs = area === 'home' ? [] : S.HomeIntent.toBalcony(day).slice(0, -1);
+        const points = readPins(area === 'custom');
+        $('course-line').replaceChildren();
+        $('course-steps').replaceChildren();
+        $('course-home').textContent = $('course-deck').textContent = '—';
+        $('course-note').textContent = '';
+        if (points && points.length < 2) return;
+        const throughDoor = points ? points.some(M.passage) : area !== 'home';
+        const jobs = throughDoor ? S.HomeIntent.toBalcony(day).slice(0, -1) : [];
         const approach = [];
         let p = player.p,
           d = day,
@@ -1555,8 +1581,11 @@
             to.legs[0].toFixed(1) +
             t(' m 걸어 창을 엽니다. ', ' m to open the window. ');
         }
-        const walk = M.stroll(p, area, length, d.opening);
-        const job = { id: 'walk', input: { kind: 'walk', duration, amount: H.speed * 3.6, area } };
+        const walk = M.stroll(p, area, length, d.opening, points);
+        const job = {
+          id: 'walk',
+          input: { kind: 'walk', duration, amount: H.speed * 3.6, area, ...(points ? { points } : {}) },
+        };
         const { outside, strip } = B.courseSteps(walk, length);
         $('course-line').innerHTML = B.courseLine(p, walk, approach);
         $('course-steps').innerHTML = strip;
@@ -1568,7 +1597,7 @@
           (scene.flat ? '' : t(' · 12배속부터 집 전체 보기', ' · Overhead at 12× and up'));
         H.stage(d, walk, job);
         proposed = [...jobs, job];
-        preview.disabled = run.disabled = false;
+        attach.disabled = preview.disabled = run.disabled = false;
       } catch (e) {
         error(e);
       }
@@ -1709,8 +1738,10 @@
           B.stroll(t) +
             B.action('run', t('걷기 시작', 'Start walking'), 'play', 'hm-go') +
             previewButton() +
+            B.action('course-compose', t('동선을 계획에 넣기', 'Add walk to plan'), 'edit', 'hm-secondary') +
             B.action('timing', t('식후 산책 비교', 'Walk after a meal'), 'meal', 'hm-secondary'),
         );
+        readPins = B.courseEditor($('stroll'), t, planStroll);
         scene.redraw();
         return planStroll();
       }
@@ -2614,6 +2645,21 @@
           if (k === 'flow') return runClock();
           if (k === 'bite-next' || k === 'bite-prev') return scene.bite(k === 'bite-next' ? 1 : -1);
           if (k === 'freeze') return scene.pause();
+          if (k === 'course-compose') {
+            const walk = proposed.at(-1)?.input;
+            if (!walk?.points) return;
+            const text = [
+              $('input')
+                .value.trim()
+                .replace(/[,;]+$/u, ''),
+              S.HomeIntent.courseText(walk, t),
+            ]
+              .filter(Boolean)
+              .join(', ');
+            if (text.length > S.ScenarioPrompt.MAX_LENGTH) return error(new RangeError('long'));
+            $('input').value = text;
+            return compose();
+          }
           if (k === 'stroll-speed') return playbackRate(rateIndex + 1);
           if (k === 'inspect') return scene.inspect();
           if (k === 'night-start') {
@@ -2925,8 +2971,13 @@
     refresh();
     scene.wake();
     if (options.timing) timing();
-    else if (options.stroll) menu('stroll');
-    else if (options.balcony) {
+    else if (options.stroll) {
+      menu('stroll');
+      if (options.stroll === 'custom') {
+        $('stroll').querySelector('input[value="custom"]').checked = true;
+        planStroll();
+      }
+    } else if (options.balcony) {
       if (cached?.player) present({ jobs: S.HomeIntent.toBalcony(day) });
       else request('balcony');
     } else if (options.compose) compose();

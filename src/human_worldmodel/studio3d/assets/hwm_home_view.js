@@ -23,11 +23,13 @@
   };
   const keys = ['hr', 'glucose', 'gut', 'bladder'];
   const walkName = (area, t) =>
-    area === 'deck'
-      ? t('발코니 산책', 'Balcony walk')
-      : area === 'both'
-        ? t('실내외 왕복', 'Indoor & outdoor')
-        : t('집 안 산책', 'Indoor walk');
+    area === 'custom'
+      ? t('직접 정한 산책', 'Custom walk')
+      : area === 'deck'
+        ? t('발코니 산책', 'Balcony walk')
+        : area === 'both'
+          ? t('실내외 왕복', 'Indoor & outdoor')
+          : t('집 안 산책', 'Indoor walk');
   const place = (id, t) =>
     id === 'walk' ? t('산책', 'Walk') : id === 'inside' ? t('거실로', 'Back inside') : t(...M.station(id)[2]);
   const iconAt = {
@@ -46,15 +48,7 @@
     hob: 'cook',
     bike: 'cycle',
   };
-  function placeName(p, t) {
-    const names = {
-      living: ['거실', 'Living room'],
-      kitchen: ['주방', 'Kitchen'],
-      bedroom: ['침실', 'Bedroom'],
-      bath: ['욕실', 'Bathroom'],
-    };
-    return M.outside(p) ? place('balcony', t) : t(...names[M.room(p)]);
-  }
+  const placeName = (p, t) => t(...M.roomNames(p));
   function btn(id, title, contents = '', cls = '', extra = '') {
     return `<button type="button" aria-label="${title}" title="${title}" data-hm="${id}" class="${cls}" ${extra}>${contents || title}</button>`;
   }
@@ -503,12 +497,22 @@
     const [x, y, right, bottom] = M.inset(true);
     return `<section id="hm-stroll">
       <div class="hm-courses" role="radiogroup" aria-label="${t('산책 경로', 'Walking route')}">
-        ${['home', 'deck', 'both'].map((area) => `<label><input type="radio" name="hm-course" value="${area}" ${area === 'home' ? 'checked' : ''}><span>${area === 'deck' ? t('발코니', 'Balcony') : area === 'both' ? t('실내외 왕복', 'In & out') : t('집 안', 'Indoors')}</span></label>`).join('')}
+        ${['home', 'deck', 'both', 'custom'].map((area) => `<label><input type="radio" name="hm-course" value="${area}" ${area === 'home' ? 'checked' : ''}><span>${area === 'custom' ? t('직접 지정', 'Custom') : area === 'deck' ? t('발코니', 'Balcony') : area === 'both' ? t('왕복', 'In & out') : t('집 안', 'Indoors')}</span></label>`).join('')}
       </div>
       <div class="hm-tile">
         <canvas id="hm-locator" data-deck="true" width="784" height="600" aria-hidden="true"></canvas>
         <svg viewBox="${x} ${y} ${right - x} ${bottom - y}" aria-hidden="true" id="hm-course-line"></svg>
+        <svg viewBox="${x} ${y} ${right - x} ${bottom - y}" aria-hidden="true" id="hm-course-pins"></svg>
+        <button id="hm-course-board" type="button" aria-label="${t('지도에서 경유지 추가. 방향키로 이동하고 Enter로 추가하세요.', 'Add a waypoint on the map. Move with the arrow keys and press Enter to add.')}" aria-describedby="hm-course-help" hidden></button>
         <small id="hm-course-key">${t('● 출발　◆ 도착', '● Start　◆ End')}</small>
+      </div>
+      <div id="hm-course-tools" hidden>
+        <div>
+          <strong id="hm-course-count"></strong>
+          <button type="button" id="hm-pin-undo">${icon('undo', 14)} ${t('하나 지우기', 'Undo')}</button>
+          <button type="button" id="hm-pin-clear">${t('처음부터', 'Clear')}</button>
+        </div>
+        <p id="hm-course-help" role="status"></p>
       </div>
       <div class="hm-legs" aria-live="polite">
         <span>${t('실내', 'Inside')} <b id="hm-course-home"></b></span>
@@ -523,6 +527,123 @@
       <div id="hm-course-note"></div>
       ${manual(t)}
     </section>`;
+  }
+  // Keep draft pins with the planner. A preview receives its own copy,
+  // and the editable route remains in place on return from the preview.
+  function courseEditor(panel, t, change) {
+    const get = (id) => panel.querySelector('#hm-' + id);
+    const board = get('course-board'),
+      pins = get('course-pins'),
+      help = get('course-help');
+    const points = [];
+    const [x0, z0, x1, z1] = M.inset(true);
+    let cursor = M.spawn.slice(),
+      aim = false,
+      invalid = false;
+    function floor(p) {
+      return M.free(p, M.radius, 100);
+    }
+    function cue(problem = '') {
+      const n = points.length;
+      get('course-count').textContent = t('경유지 ', 'Pins ') + n + ' / ' + M.waypointLimit;
+      get('pin-undo').disabled = get('pin-clear').disabled = n === 0;
+      const hint =
+        n < 2
+          ? n === 0
+            ? t('지도의 빈 바닥을 두 곳 이상 누르세요.', 'Tap two or more clear spots on the floor.')
+            : t('두 번째 지점을 누르면 경로가 보입니다.', 'Tap a second point to see the route.')
+          : t('표시한 순서대로 반복해서 걷습니다.', 'Walk the points in order, then repeat.');
+      help.textContent = problem || hint;
+      help.dataset.invalid = String(!!problem);
+      pins.innerHTML =
+        points
+          .map(
+            ([x, z], i) =>
+              `<g transform="translate(${x} ${z})">
+        <circle r=".345" stroke="#102631" stroke-width=".115" fill="${M.outside([x, z]) ? '#ffd082' : '#90ffdf'}"/>
+        <text x="0" y=".135" font-size=".41" font-weight="800" text-anchor="middle" fill="#102631">${i + 1}</text>
+        </g>`,
+          )
+          .join('') +
+        (aim || invalid
+          ? `<g transform="translate(${cursor[0]} ${cursor[1]})" stroke-linecap="round" fill="none">
+          <path d="M-.27 0h.54M0 -.27v.54" stroke="#11242f" stroke-width=".18"/>
+          <path d="M-.27 0h.54M0 -.27v.54" stroke="${floor(cursor) && !invalid ? '#f7fffd' : '#ff8870'}" stroke-width=".091"/>
+        </g>`
+          : '');
+    }
+    function add(q) {
+      q = q.map((v) => Math.round(v * 1000) / 1000);
+      cursor = q;
+      invalid = true;
+      if (points.length === M.waypointLimit)
+        return cue(
+          t(
+            '여덟 곳까지 정할 수 있습니다. 먼저 하나를 지우세요.',
+            'Eight pins fit. Remove one before adding another.',
+          ),
+        );
+      if (!floor(q))
+        return cue(
+          t(
+            '가구, 벽, 난간을 피해 빈 바닥을 누르세요.',
+            'Pick clear floor away from furniture, walls and the railing.',
+          ),
+        );
+      if (points.some((p) => M.dist(q, p) < 0.65))
+        return cue(
+          t(
+            '다른 점과 65 cm 이상 띄워 주세요. 마지막 점은 처음과 자동으로 이어집니다.',
+            'Leave 65 cm between pins. The last one connects back to the first.',
+          ),
+        );
+      points.push(q);
+      invalid = aim = false;
+      change();
+    }
+    board.addEventListener('click', (e) => {
+      if (!e.detail) return add(cursor);
+      // SVG and the rendered canvas can be scaled independently on mobile.
+      const matrix = pins.getScreenCTM();
+      if (!matrix) return;
+      const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
+      add([q.x, q.y]);
+    });
+    board.addEventListener('keydown', (e) => {
+      const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      if (!Object.hasOwn(delta, e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const d = delta[e.key],
+        step = e.shiftKey ? 0.05 : 0.25;
+      cursor = [
+        Math.max(x0, Math.min(x1, cursor[0] + d[0] * step)),
+        Math.max(z0, Math.min(z1, cursor[1] + d[1] * step)),
+      ];
+      aim = true;
+      invalid = false;
+      cue();
+      help.textContent =
+        (floor(cursor)
+          ? placeName(cursor, t) + t(' · Enter로 추가', ' · Enter to add')
+          : t('막힌 위치', 'Blocked')) +
+        ' · ' +
+        cursor.map((v) => v.toFixed(2)).join(', ') +
+        ' m';
+    });
+    for (const clear of [true, false])
+      get(clear ? 'pin-clear' : 'pin-undo').addEventListener('click', () => {
+        points.splice(clear ? 0 : -1);
+        invalid = aim = false;
+        change();
+      });
+    return (active) => {
+      get('course-key').hidden = active;
+      board.hidden = pins.hidden = get('course-tools').hidden = !active;
+      if (!active) return null;
+      cue();
+      return points.map((p) => p.slice());
+    };
   }
   function courseLine(start, walk, approach) {
     const format = (p) => p.map((v) => v.toFixed(3)).join(' ');
@@ -1021,6 +1142,7 @@
     place,
     walkName,
     stroll,
+    courseEditor,
     courseLine,
     courseSteps,
     placeName,

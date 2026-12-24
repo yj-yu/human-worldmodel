@@ -408,7 +408,7 @@
         input.duration <= D.maxDuration('walk'),
       'duration',
     );
-    const plan = M.stroll(from, input.area, strideMinute * input.duration, day.opening);
+    const plan = M.stroll(from, input.area, strideMinute * input.duration, day.opening, input.points);
     return finish(extend(day, plan, { id: 'walk', input }));
   }
   // A branch can accrue several physical stops before evaluating the

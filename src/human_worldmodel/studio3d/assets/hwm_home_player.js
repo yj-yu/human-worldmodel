@@ -99,10 +99,14 @@
         }
       }
       let travel = S.HomeFootsteps.advance(s.guide, pace * dt);
-      while (s.path.length && travel > 1e-7) {
+      // A near-finished stride can leave one tiny chord before the next
+      // beat. Consume it on that beat. Dropping such chords across turns
+      // can strand the clock just below a complete 75 m walking minute.
+      const reached = 1e-12;
+      while (s.path.length && travel > reached) {
         const q = s.path[0],
           d = M.dist(s.p, q);
-        if (d <= 1e-7) {
+        if (d <= reached) {
           s.path.shift();
           continue;
         }
@@ -110,12 +114,12 @@
           z = q[1] - s.p[1];
         const k = Math.min(1, travel / d);
         const actual = move(x * k, z * k);
-        if (actual < 1e-7) {
+        if (actual < reached) {
           stop(s);
           break;
         }
         travel -= k * d;
-        if (M.dist(s.p, q) <= 1e-7) s.path.shift();
+        if (M.dist(s.p, q) <= reached) s.path.shift();
       }
       if (s.guide && m) {
         s.guide.d += m;

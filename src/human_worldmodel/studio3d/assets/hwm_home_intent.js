@@ -371,6 +371,52 @@
     if (minutes !== undefined && (minutes < 1 || minutes > choices[0].left)) error('homeLeftTime');
     return { id: 'table', input: H.resume(day, choices[0].at, minutes) };
   }
+  // A timed sequence of place names means walking past those positions.
+  // It never starts a meal or operates the appliance at a waypoint.
+  function namedRoute(ko, raw) {
+    let line;
+    if (ko) {
+      line = ko[1].replace(/(?:왕복하며|왕복|오가며)$/u, '').replace(/(?:까지|으로|로)$/u, '');
+      line = line.replace(/(?:에서|부터|(?:을|를)?거쳐(?:서)?)(?=.)/gu, '→');
+    } else if (/^(?:walk|stroll)\s+/u.test(raw)) {
+      line = raw.replace(/^(?:walk|stroll)\s+(?:from\s+)?/u, '').replace(/\s+(?:via|to)\s+/gu, '→');
+    } else return null;
+    const parts = line.split(/→|->|⇄/u);
+    if (parts.length === 1) return null;
+    if (parts.length > M.waypointLimit) error('courseCount');
+    const labels = new Map();
+    for (const [key, station] of Object.entries(M.stations))
+      for (const name of station[2]) labels.set(name.toLowerCase().replaceAll(' ', ''), key);
+    labels.set('livingroom', 'sofa');
+    labels.set('bathroomsink', 'basin');
+    labels.set('거실창문', 'window');
+    return parts.map((raw) => {
+      const name = raw
+        .trim()
+        .replace(/^the\s+/u, '')
+        .replace(/\s+/gu, '');
+      // A draft can carry a point that has no named station. The number
+      // pair is in apartment metres. Reject stale labels and invalid pins.
+      const pin = /^([a-z가-힣]+)\((-?\d+(?:\.\d{1,3})?)\/(-?\d+(?:\.\d{1,3})?)\)$/u.exec(name);
+      if (pin) {
+        const q = pin.slice(2).map(Number);
+        if (
+          !M.free(q, M.radius, 100) ||
+          !M.roomNames(q).some((label) => label.toLowerCase().replaceAll(' ', '') === pin[1])
+        )
+          error('courseFloor');
+        return q;
+      }
+      const id = labels.get(name) ?? destination(name);
+      if (id === 'balcony') return M.balcony.stand.slice();
+      if (!id || !Object.hasOwn(M.stations, id)) error('courseName');
+      return M.stations[id][0].slice();
+    });
+  }
+  function courseText({ points, duration }, t) {
+    const path = points.map((p) => t(...M.roomNames(p)) + '(' + p.join('/') + ')').join(' → ');
+    return t(path + ' ' + duration + '분 걷기', 'Walk ' + path + ' for ' + duration + ' min');
+  }
   // Treat walking as a timed path, independent of destination-only
   // phrases such as "walk to the kitchen". Only complete clauses match.
   function strollClause(raw) {
@@ -383,7 +429,8 @@
         line,
       );
     if (!time) return null;
-    const body = (line.slice(0, time.index) + line.slice(time.index + time[0].length)).replace(/\s+/gu, '');
+    const rawPath = (line.slice(0, time.index) + ' ' + line.slice(time.index + time[0].length)).trim();
+    const body = rawPath.replace(/\s+/gu, '');
     const where = body.match(/^(.*?)(?:걷기|걷고|걷자|걸어(?:줘|요)?|산책(?:하기|하고|하자|해줘)?)$/u);
     let area;
     if (where) {
@@ -405,11 +452,16 @@
       )
     )
       area = 'both';
+    const points = area ? null : namedRoute(where, rawPath);
+    if (points) area = 'custom';
     if (!area) return null;
     const n =
       { 한: 1, 두: 2, 세: 3, 다섯: 5, 십: 10, one: 1, two: 2, three: 3, five: 5 }[time[1]] ?? Number(time[1]);
     const duration = n * (/시간|hours?/iu.test(time[2]) ? 60 : 1);
-    return { id: 'walk', input: { kind: 'walk', duration, area, amount: H.speed * 3.6 } };
+    return {
+      id: 'walk',
+      input: { kind: 'walk', duration, area, amount: H.speed * 3.6, ...(points ? { points } : {}) },
+    };
   }
   function clauses(source, windowMentioned, wipes) {
     // Join “an hour and a half” before splitting independent actions at “and”.
@@ -605,7 +657,11 @@
         if (keepReferences) job.reference = leftover;
         items = [job];
       } else if (windows) items = windows;
-      else if (pause?.id === 'balcony' || (pause?.id === 'walk' && pause.input.area !== 'home')) {
+      else if (
+        pause?.id === 'balcony' ||
+        (pause?.id === 'walk' &&
+          (pause.input.points ? pause.input.points.some(M.passage) : pause.input.area !== 'home'))
+      ) {
         const approach = toBalcony(
           cursor,
           jobs.some((j) => j.id === 'window'),
@@ -662,5 +718,14 @@
     if (jobs.length > 24) error('count');
     return { jobs, suggested };
   }
-  S.HomeIntent = Object.freeze({ link, destination, compile, read, weather, resumeJob, toBalcony });
+  S.HomeIntent = Object.freeze({
+    link,
+    destination,
+    compile,
+    read,
+    weather,
+    resumeJob,
+    toBalcony,
+    courseText,
+  });
 })(globalThis);

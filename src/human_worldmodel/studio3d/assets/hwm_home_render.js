@@ -44,7 +44,7 @@
       // from the headboard by less than a metre. A shallow lens projects
       // the shoes and the route arrow onto the front of that furniture.
       const deck = S.HomeMap.showDeck(scene);
-      const lane = deck && scene.target === 'walk' && !scene.mapFrame;
+      const lane = deck && (scene.mapDeck || scene.target === 'walk');
       const length = lane ? 28 : 18;
       const angle = (73 * Math.PI) / 180;
       eye = lane
@@ -59,7 +59,7 @@
       }
       if (scene.mapFrame) {
         const area = scene.mapFrame;
-        const fit = Math.max((4.01 * h) / area.height, (5.72 * h) / area.width);
+        const fit = Math.max(((deck ? 5.24 : 4.01) * h) / area.height, (5.72 * h) / area.width);
         fov = 2 * Math.atan(fit / length);
       }
       if (scene.airLens && scene.mapFrame) {

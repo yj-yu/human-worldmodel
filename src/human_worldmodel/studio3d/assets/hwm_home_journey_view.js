@@ -722,6 +722,8 @@
       } else if (mode === 'map') {
         if (air?.visible && !flat) s.airLens = orbit;
         s.mapFrame = box;
+        s.mapDeck = !!visibleTrack.deck && !air?.visible;
+        panel.dataset.deck = String(s.mapDeck);
       } else {
         s.plan = false;
         s.follow = true;

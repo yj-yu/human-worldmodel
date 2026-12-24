@@ -574,6 +574,7 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
         "home_composer.cjs",
         "home_room_flow.cjs",
         "home_balcony.cjs",
+        "home_circuit.cjs",
         "home_breeze.cjs",
         "home_typing.cjs",
         "home_keys.cjs",

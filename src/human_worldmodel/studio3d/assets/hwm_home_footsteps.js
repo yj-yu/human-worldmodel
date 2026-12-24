@@ -14,7 +14,7 @@
     for (const next of path) {
       const before = nodes.at(-1),
         d = M.dist(before.p, next);
-      if (d > 1e-7) nodes.push({ p: next, d: before.d + d });
+      if (d > 1e-12) nodes.push({ p: next, d: before.d + d });
     }
     if (nodes.length < 2) return null;
     const span = nodes.at(-1).d,

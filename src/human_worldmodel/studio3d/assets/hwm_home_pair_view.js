@@ -330,8 +330,10 @@
         const box = { x: 0, y: margin, width: w, height: h - 2 * margin };
         s.plan = mode === 'map';
         s.follow = !s.plan;
-        if (s.plan) s.mapFrame = box;
-        else if (mode === 'actor') {
+        if (s.plan) {
+          s.mapFrame = box;
+          s.mapDeck = lanes.some(({ plan }) => plan.track.deck);
+        } else if (mode === 'actor') {
           s.comparing = true;
           s.orbit = orbit;
           s.actorFrame = box;

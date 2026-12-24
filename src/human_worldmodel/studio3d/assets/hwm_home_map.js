@@ -190,7 +190,7 @@
   }
   // Keep the room-only footprint in charts and the air-field editor.
   const showDeck = (scene) =>
-    !scene.mapFrame && (scene.opening >= balcony.min || (scene.p && passage(scene.p)));
+    scene.mapFrame ? !!scene.mapDeck : scene.opening >= balcony.min || (scene.p && passage(scene.p));
   // Shoes and the leaning lens can get closer than the shoulder.
   const jamb = (r) => r + (r >= radius ? 0.106 : 0.075);
   function atDoor([x, z], r, opening) {
@@ -473,16 +473,34 @@
     for (const q of steps) if (dist(q, path.at(-1) ?? from) > 1e-8) path.push(q);
     return path.length ? path : [to];
   }
+  const waypointLimit = 8;
+  // Keep the centres of successive pins separate enough for a turning
+  // stride, including the join between the end and start of a circuit.
+  function waypoints(points, opening) {
+    if (!Array.isArray(points) || points.length < 2 || points.length > waypointLimit)
+      throw new RangeError('courseCount');
+    for (const p of points) {
+      if (!Array.isArray(p) || p.length !== 2 || !Number.isFinite(p[0]) || !Number.isFinite(p[1]))
+        throw new RangeError('courseFloor');
+      if (passage(p) && opening < balcony.min) throw new RangeError('balconyNarrow');
+      if (!free(p, radius, opening)) throw new RangeError('courseFloor');
+    }
+    for (let i = 0; i < points.length; i++) {
+      if (dist(points[i], points[(i + 1) % points.length]) < 0.65) throw new RangeError('courseNear');
+    }
+    return points;
+  }
   // Build an ordered walk of the requested length, starting at the
   // current footprint. Prefer long, clear stretches and a new turning
   // point. A waypoint is only a turn, never a visit to an appliance.
-  function stroll(from, area, metres, opening = 100) {
+  function stroll(from, area, metres, opening = 100, points = null) {
     if (
-      !['home', 'deck', 'both'].includes(area) ||
+      !['home', 'deck', 'both', 'custom'].includes(area) ||
       !(metres > 0 && metres <= S.Dynamics.maxDuration('walk') * S.HomeDay.strideMinute)
     )
       throw new RangeError('distance');
-    if (area !== 'home' && opening < balcony.min) throw new RangeError('balconyNarrow');
+    if ((area === 'deck' || area === 'both') && opening < balcony.min) throw new RangeError('balconyNarrow');
+    const circuit = area === 'custom' ? waypoints(points, opening) : null;
     const inside = [
       stations.window[0],
       stations.sink[0],
@@ -505,14 +523,15 @@
     let p = from,
       left = metres,
       index = 0;
+    if (circuit && dist(p, circuit[0]) < 1e-6) index++;
     while (left > 1e-9) {
       const out = area === 'deck' || (area === 'both' && !outside(p));
       const pool = out ? deck : inside;
       const score = (q) =>
         dist(p, q) + 1.52 * Math.min(pool.length + 2, index - (used.get(q) ?? -pool.length - 2));
-      const order = pool
-        .filter((q) => dist(p, q) > 1 && free(q, 0.32, opening))
-        .sort((a, b) => score(b) - score(a));
+      const order = circuit
+        ? [circuit[index % circuit.length]]
+        : pool.filter((q) => dist(p, q) > 1 && free(q, 0.32, opening)).sort((a, b) => score(b) - score(a));
       let path = null,
         target;
       for (const q of order) {
@@ -622,6 +641,15 @@
       return { p: point(current, pos), outdoor, indoor: pos - outdoor, pos, total, strokes };
     };
   }
+  function roomNames(p) {
+    const names = {
+      living: ['거실', 'Living room'],
+      kitchen: ['주방', 'Kitchen'],
+      bedroom: ['침실', 'Bedroom'],
+      bath: ['욕실', 'Bathroom'],
+    };
+    return outside(p) ? station('balcony')[2] : names[room(p)];
+  }
   function inset(show) {
     const left = extent[0],
       right = extent[2],
@@ -656,6 +684,7 @@
     walkLine,
     stroll,
     walkTrace,
+    waypointLimit,
     showDeck,
     glazing,
     dividers,
@@ -676,6 +705,7 @@
     move,
     route,
     room,
+    roomNames,
     reachable,
     nearest,
     directions,

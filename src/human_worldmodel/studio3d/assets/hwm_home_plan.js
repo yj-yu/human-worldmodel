@@ -287,7 +287,7 @@
       const full = M.showDeck(scene);
       const extra = full ? b - M.balcony.edge : 0;
       const k = area
-        ? Math.min(area.width / 10.6, area.height / 8.2)
+        ? Math.min(area.width / 10.6, area.height / (8.2 + extra))
         : Math.max(
             0.1,
             Math.min(width / 10.6, compact ? (height - 128) / (7.9 + extra) : height / (9.8 + extra)),
