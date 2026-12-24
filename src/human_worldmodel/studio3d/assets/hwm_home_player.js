@@ -72,11 +72,13 @@
     const dt = clamp(seconds, 0, 0.3),
       pace = S.HomeDay.speed;
     s.direction = null;
+    const outdoor = [];
     let m = 0,
       arrived = null;
     function move(dx, dz) {
       const pos = M.move(s.p, dx, dz, opening);
       const d = M.dist(s.p, pos);
+      M.outdoorSegment(outdoor, s.p, pos, m, d);
       m += d;
       if (d > 1e-6) s.heading = Math.atan2(pos[0] - s.p[0], s.p[1] - pos[1]);
       s.p = pos;
@@ -161,7 +163,7 @@
     s.stepAngle = m && s.guide ? s.guide.change : null;
     if (!s.path.length && !s.target) s.guide = null;
     s.bob = s.walking && !reduced ? S.HomeGait.bob(s.phase) * (s.guide?.strength ?? 1) : 0;
-    return { m, arrived };
+    return { m, arrived, ...(outdoor.length ? { outdoor } : {}) };
   }
   // Intersect a screen ray with the plane through the brass pull. Work
   // in metres, so an oblique view, page zoom and DPI need no tuning.

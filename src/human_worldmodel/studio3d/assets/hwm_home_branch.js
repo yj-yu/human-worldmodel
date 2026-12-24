@@ -14,7 +14,7 @@
     const { clip, at, scene } = frame;
     let day = clip.before;
     if (clip.kind === 'walk') {
-      day = H.walk(day, scene.guide.d);
+      day = H.walk(day, scene.guide.d, H.walkSlice(clip.outdoor, 0, scene.guide.d));
     } else if (clip.kind === 'action') {
       if (at === clip.day.at) day = clip.day;
       else if (at > day.at) day = H.until(day, clip.day.log.at(-1), at - day.at);

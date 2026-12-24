@@ -88,11 +88,11 @@
       ratio: 0,
     };
   }
-  function advance(prev, q, { ratio, limit }) {
+  function advance(prev, q, { ratio, limit }, minutes = 1) {
     if (!Number.isFinite(q) || q < 0) throw new RangeError('sweat');
     const { area } = prev,
       added = q * ratio * share;
-    const { depth, runoff, evaporated } = integrate(prev.depth, added / area, limit);
+    const { depth, runoff, evaporated } = integrate(prev.depth, added / area / minutes, limit, minutes);
     const loss = area * evaporated,
       drained = area * runoff;
     return {

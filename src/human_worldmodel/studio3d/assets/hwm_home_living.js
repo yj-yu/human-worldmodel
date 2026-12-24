@@ -166,23 +166,22 @@
   // the 75 m boundary can change both the clock and the preferred action.
   function route(position, job, trace = null) {
     let p = position;
-    const legs = [];
+    const legs = [],
+      outdoor = [];
     function move(to) {
       const path = job.id === 'balcony' ? M.route(p, to, 100) : M.route(p, to);
       if (!path) throw new RangeError('distance');
       if (trace) trace.push(path);
-      let metres = 0;
-      for (const q of path) {
-        metres += M.dist(p, q);
-        p = q;
-      }
-      legs.push(metres);
+      const leg = M.walkLine(p, path);
+      if (leg.outdoor) outdoor[legs.length] = leg.outdoor;
+      p = path.at(-1) ?? p;
+      legs.push(leg.metres);
     }
     if (job.id !== 'wait') {
       if (job.pickup) move(M.stations[job.pickup][0]);
       move(job.pickup ? S.HomeTray.approach : M.station(job.id)[0]);
     }
-    return { legs, position: p };
+    return { legs, position: p, ...(outdoor.length ? { outdoor } : {}) };
   }
   function visit(day, position, job) {
     const room = job.cadr === undefined ? day : S.HomeAirGoal.apply(day, job);

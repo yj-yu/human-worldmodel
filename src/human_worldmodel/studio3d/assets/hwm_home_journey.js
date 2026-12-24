@@ -64,7 +64,7 @@
     const paths = [];
     if (job.id === 'balcony' && day.opening < S.HomeMap.balcony.min) throw new RangeError('balconyNarrow');
     const path = S.HomeLiving.route(p, job, paths);
-    const arrival = path.legs.reduce((d, m) => H.walk(d, m), day);
+    const arrival = path.legs.reduce((d, m, i) => H.walk(d, m, path.outdoor?.[i]), day);
     if (job.stopAt) {
       const { input, remaining } = S.HomeResponse.resolveStop(
         arrival,
@@ -169,8 +169,9 @@
         if (guide) {
           turn(F.course(guide, 0));
           const cross = crossing(guide, day.pending);
-          const next = H.walk(day, path.legs[i]);
-          add('walk', F.duration(guide), { guide, cross, day: next });
+          const outdoor = path.outdoor?.[i];
+          const next = H.walk(day, path.legs[i], outdoor);
+          add('walk', F.duration(guide), { guide, cross, day: next, ...(outdoor ? { outdoor } : {}) });
           phase = F.sample(guide, 1).phase;
           heading = F.course(guide, guide.span);
           p = line.at(-1);

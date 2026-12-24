@@ -282,9 +282,63 @@
     check(minutes <= 240, 'duration');
     return record(day, 'wait', minutes, null);
   }
-  function walkMinute(day) {
+  function verifyWalk(bands, length) {
+    if (bands === undefined) return;
+    check(Array.isArray(bands) && bands.length > 0 && bands.length % 2 === 0, 'distance');
+    let end = -1;
+    for (let i = 0; i < bands.length; i += 2) {
+      const a = bands[i],
+        b = bands[i + 1];
+      check(
+        Number.isFinite(a) && Number.isFinite(b) && a >= 0 && a > end && b > a && b <= length,
+        'distance',
+      );
+      end = b;
+    }
+  }
+  function outdoorMetres(bands) {
+    let sum = 0;
+    if (bands) for (let i = 0; i < bands.length; i += 2) sum += bands[i + 1] - bands[i];
+    return sum;
+  }
+  // Clip a path to a branch point or to the part of the walk on
+  // either side of a 75 m clock tick. Keep the remainder in metres.
+  function walkSlice(bands, from, to) {
+    if (!bands) return;
+    const out = [];
+    for (let i = 0; i < bands.length; i += 2) {
+      const a = Math.max(from, bands[i]),
+        b = Math.min(to, bands[i + 1]);
+      if (b > a) out.push(a - from, b - from);
+    }
+    return out.length ? out : undefined;
+  }
+  // Convert committed distances to fractions of a simulated minute.
+  // An ordinary indoor minute keeps the original fast path.
+  function airSlices(row) {
+    const bands = row.outdoorWalk;
+    if (!bands) return null;
+    const list = [];
+    let at = 0;
+    for (let i = 0; i < bands.length; i += 2) {
+      const from = bands[i] / strideMinute,
+        to = bands[i + 1] / strideMinute;
+      // Distinct IEEE-754 distances can map to the same fraction.
+      if (to <= from) continue;
+      if (from > at) list.push({ from: at, to: from, outside: false });
+      list.push({ from, to, outside: true });
+      at = to;
+    }
+    if (at < 1) list.push({ from: at, to: 1, outside: false });
+    return list;
+  }
+  const outdoorsAtStart = (row) => row.id === 'balcony' || row.outdoorWalk?.[0] === 0;
+  function walkMinute(day, outdoorWalk) {
+    verifyWalk(outdoorWalk, strideMinute);
     const action = D.makeEvent('walk', day.at, { amount: speed * 3.6, duration: 1 });
-    return record(day, 'walk', 1, action);
+    const result = record(day, 'walk', 1, action);
+    if (outdoorWalk) result.log.at(-1).outdoorWalk = outdoorWalk.slice();
+    return result;
   }
   function use(day, point, id, input) {
     return finish(visit(day, point, id, input));
@@ -295,24 +349,40 @@
   // Count actual path length, excluding blocked motion and camera rotation.
   // Accumulate sub-minute fragments across the visit, never rounding a short
   // trip up to a full exercise event. The clock is turn-based, including rest.
-  function distance(day, length) {
+  function distance(day, length, outdoor) {
     check(Number.isFinite(length) && length >= 0 && length <= strideMinute, 'distance');
+    verifyWalk(outdoor, length);
     const pending = day.pending + length,
       metres = day.metres + length;
     const moved = { ...day, metres, pending };
+    if (outdoor) {
+      const bands = day.pendingOutdoor?.slice() || [];
+      for (let i = 0; i < outdoor.length; i += 2) {
+        const a = day.pending + outdoor[i],
+          b = day.pending + outdoor[i + 1];
+        if (b <= a) continue;
+        if (bands.length && a === bands.at(-1)) bands[bands.length - 1] = b;
+        else bands.push(a, b);
+      }
+      if (bands.length) moved.pendingOutdoor = bands;
+    }
     if (pending < strideMinute) return moved;
-    return { ...walkMinute(moved), pending: pending - strideMinute };
+    const bands = moved.pendingOutdoor;
+    const rest = walkSlice(bands, strideMinute, pending);
+    if (rest) moved.pendingOutdoor = rest;
+    else if (bands) delete moved.pendingOutdoor;
+    return { ...walkMinute(moved, walkSlice(bands, 0, strideMinute)), pending: pending - strideMinute };
   }
-  function walk(day, length) {
-    const next = distance(day, length);
+  function walk(day, length, outdoor) {
+    const next = distance(day, length, outdoor);
     return next.at === day.at ? next : finish(next);
   }
   // The planner reads the body only once, after travelling, acting and
   // (optionally) resting to a common horizon. Record each segment with
   // the same room, clock and serving rules used for manual actions.
-  function extend(day, { legs, position }, { id, input }) {
+  function extend(day, { legs, position, outdoor }, { id, input }) {
     let next = day;
-    for (const metres of legs) next = distance(next, metres);
+    for (const [i, metres] of legs.entries()) next = distance(next, metres, outdoor?.[i]);
     if (id === 'wait') next = rest(next, input.duration, position);
     else if (id === 'window') next = vent(next, input.opening);
     else next = visit(next, position, id, input);
@@ -353,6 +423,7 @@
     start,
     visits,
     pending,
+    pendingOutdoor,
     metres,
     temperature,
     humidity = normalHumidity,
@@ -388,7 +459,7 @@
       if (resumeAt !== undefined) ok(id === 'table' && action?.kind === 'meal' && Number.isInteger(resumeAt));
       day = vent(climate(day, room, rh, velocity), gap, limit, outdoor, cleanAir);
       if (id === 'walk') {
-        day = walkMinute(day);
+        day = walkMinute(day, point === null ? undefined : point);
         walks++;
       } else if (id === 'wait') day = rest(day, duration);
       else {
@@ -399,15 +470,17 @@
       ok(
         current.end - current.at === duration &&
           JSON.stringify(current.action) === JSON.stringify(action) &&
-          JSON.stringify(current.place) === JSON.stringify(point),
+          JSON.stringify(current.outdoorWalk ?? current.place) === JSON.stringify(point),
       );
     }
     ok(Number.isFinite(pending) && pending >= 0 && pending < strideMinute);
+    verifyWalk(pendingOutdoor, pending);
     ok(Number.isFinite(metres) && metres >= 0 && Math.abs(metres - walks * strideMinute - pending) < 1e-5);
     return finish({
       ...vent(climate(day, temperature, humidity, air), opening, maxAch, ambient, cadr),
       metres,
       pending,
+      ...(pendingOutdoor ? { pendingOutdoor } : {}),
     });
   }
   // At a visit's final boundary the next action may already have changed
@@ -422,7 +495,10 @@
         day.log[i];
       const room = vent(climate(result, temperature, humidity, air), opening, maxAch, ambient, cadr);
       result = record(room, id, end - at, action, place, day.log[i].resumeAt);
-      if (id === 'walk') result.metres += strideMinute;
+      if (id === 'walk') {
+        if (day.log[i].outdoorWalk) result.log.at(-1).outdoorWalk = day.log[i].outdoorWalk.slice();
+        result.metres += strideMinute;
+      }
     }
     return finish(result);
   }
@@ -479,6 +555,10 @@
     use,
     wait,
     walk,
+    walkSlice,
+    outdoorMetres,
+    airSlices,
+    outdoorsAtStart,
     prepare,
     stage,
     evaluate,

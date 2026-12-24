@@ -48273,6 +48273,63 @@ html[lang='ko'] .inspect-actions button {
   padding: 10px 12px;
   margin: 9px 0;
 }
+.hm-trail {
+  margin-block: 12px 20px;
+  padding-inline: 4px;
+  font-size: 13px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.hm-trail div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 8px;
+  color: #b9cbd3;
+}
+.hm-trail strong {
+  display: block;
+  font-weight: 650;
+  color: #f1f7fb;
+}
+.hm-trail b,
+.hm-trail i {
+  color: var(--hm-warm);
+  font-weight: 550;
+}
+.hm-trail-room b,
+.hm-trail span::before {
+  color: #80dfd4;
+}
+.hm-trail span {
+  position: relative;
+  display: block;
+  height: 6px;
+  margin: 4px 0 7px;
+  border-radius: 2px;
+  background: #40525c;
+  overflow: hidden;
+}
+.hm-trail span::before {
+  content: '';
+  width: var(--walk);
+}
+.hm-trail span::before,
+.hm-trail i {
+  position: absolute;
+  inset-block: 0;
+  background: currentColor;
+}
+.hm-trail i {
+  min-width: 1px;
+}
+.hm-trail small {
+  display: block;
+  margin: 4px 0 12px;
+  color: #afc0ca;
+  font-size: 12px;
+}
 #hm-root #hm-recipe button {
   display: flex;
   margin: 8px 0 0;

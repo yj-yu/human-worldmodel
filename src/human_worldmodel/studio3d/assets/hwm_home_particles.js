@@ -53,6 +53,75 @@
   // The outdoor station series is held over a labelled hour. The
   // trapezoidal integral is therefore exact for linearly varying flow.
   const openAir = (outdoor, v0, v1) => outdoor * 0.0005 * (v0 + v1);
+  // Integrate the room curve against a linear breathing rate over
+  // the actual indoor pieces. The outdoor boundary is constant for
+  // this minute. Only the visitor changes supply at each threshold.
+  function walkDose(row, r, indoor, outdoor, v0, v1) {
+    if (!row.outdoorWalk) {
+      const roomMass = step(r, indoor, outdoor, v0, v1).inspired;
+      return { roomAir: 0.5 * (v0 + v1), deckAir: 0, roomMass, deckMass: 0, deckTime: 0, inspired: roomMass };
+    }
+    const target = (outdoor * r.supply) / r.removal;
+    const k = r.removal / 60;
+    let roomMass = 0,
+      deckMass = 0,
+      roomAir = 0,
+      deckAir = 0,
+      deckTime = 0;
+    for (const { from, to, outside } of S.HomeDay.airSlices(row)) {
+      const a = v0 + (v1 - v0) * from,
+        b = v0 + (v1 - v0) * to;
+      const span = to - from;
+      const amount = span * 0.5 * (a + b);
+      if (outside) {
+        deckTime += span;
+        deckMass += (amount * outdoor) / 1000;
+        deckAir += amount;
+      } else {
+        // Series limits keep submillimetre doorway crossings stable.
+        const h = k * span;
+        const m = h < 1e-4 ? 1 - h / 2 + (h * h) / 6 : -Math.expm1(-h) / h;
+        const n = h < 1e-4 ? 0.5 - h / 3 + (h * h) / 8 : (m - Math.exp(-h)) / h;
+        const delta = (indoor - target) * Math.exp(-k * from);
+        const mean = target + delta * m,
+          moment = target * 0.5 + delta * n;
+        roomMass += (span * (a * (mean - moment) + b * moment)) / 1000;
+        roomAir += amount;
+      }
+    }
+    return { roomAir, deckAir, roomMass, deckMass, deckTime, inspired: roomMass + deckMass };
+  }
+  function walking(day, row) {
+    if (row?.id !== 'walk') return null;
+    const at = row.at,
+      v = day.run.data.ventilation;
+    const { indoor, outdoor } = read(day, at, row);
+    return walkDose(row, rates(row), indoor, outdoor, v[at], v[at + 1]);
+  }
+  const walkColumns = [
+    'walk_outdoor_m',
+    'walk_outdoor_s',
+    'walk_outdoor_air_l',
+    'walk_indoor_air_l',
+    'walk_outdoor_pm25_ug',
+    'walk_indoor_pm25_ug',
+    'pending_outdoor_m',
+  ];
+  function walkFields(day, t, row) {
+    const w = walking(day, row);
+    const values = w
+      ? [
+          S.HomeDay.outdoorMetres(row.outdoorWalk),
+          60 * w.deckTime,
+          w.deckAir,
+          w.roomAir,
+          w.deckMass,
+          w.roomMass,
+        ]
+      : Array(6).fill('');
+    values.push(t === day.at ? S.HomeDay.outdoorMetres(day.pendingOutdoor) : '');
+    return values.map((x) => (x === '' ? '' : x.toFixed(8)));
+  }
   // The room may precede the person. Retain the inputs of the earlier
   // interval, never an inhaled dose, a body state or a fitted trajectory.
   const invalid = () => {
@@ -130,7 +199,11 @@
           indoor: one.indoor,
           inspired:
             state.inspired +
-            (row.id === 'balcony' ? openAir(outdoor, ventilation[at], ventilation[at + 1]) : one.inspired),
+            (row.outdoorWalk
+              ? walkDose(row, r, state.indoor, outdoor, ventilation[at], ventilation[at + 1]).inspired
+              : row.id === 'balcony'
+                ? openAir(outdoor, ventilation[at], ventilation[at + 1])
+                : one.inspired),
           filtered: state.filtered + one.filtered,
         };
         values[at + 1] = state;
@@ -145,7 +218,7 @@
     const state = history(day)[at];
     const { ventilation, tidal } = day.run.data;
     const sample = boundary(room.ambient, day.start + at);
-    const inhaled = room.id === 'balcony' ? sample.outdoor : state.indoor;
+    const inhaled = S.HomeDay.outdoorsAtStart(room) ? sample.outdoor : state.indoor;
     return {
       ...state,
       ...sample,
@@ -232,6 +305,10 @@
     rates,
     step,
     openAir,
+    walkDose,
+    walking,
+    walkColumns,
+    walkFields,
     read,
     project,
     comparison,

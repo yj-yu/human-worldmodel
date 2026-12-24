@@ -18,17 +18,21 @@
   // One minute. Solve dC/dt = (ACH/60) (outside-C) + 1000 Q(t)/V.
   // Q varies linearly between the two oxygen samples. The limits at zero
   // flow also give the exact closed-box balance, useful for verification.
-  function step(ppm, first, last, ach) {
-    const k = ach / 60;
+  function step(ppm, first, last, ach, duration = 1) {
+    const k = (ach / 60) * duration;
     const removed = -Math.expm1(-k);
     const mean = k ? removed / k : 1;
     const ramp = k < 1e-5 ? 0.5 - k / 6 + (k * k) / 24 : (1 - mean) / k;
-    return ppm + (outside - ppm) * removed + ((first * mean + (last - first) * ramp) * 1000) / volume;
+    return (
+      ppm + (outside - ppm) * removed + ((first * mean + (last - first) * ramp) * 1000 * duration) / volume
+    );
   }
   function rate(day, at, room) {
     // One occupant. While outside, ventilation of the room continues
     // but the exhaled source is no longer in this control volume.
-    return room.id === 'balcony' ? 0 : source(day.run.data.oxygen[at], day.person.mass, room.temperature);
+    return S.HomeDay.outdoorsAtStart(room)
+      ? 0
+      : source(day.run.data.oxygen[at], day.person.mass, room.temperature);
   }
   // A new simulation run owns a new history. A setting changed at the
   // current boundary cannot change the air already accumulated there.
@@ -40,6 +44,25 @@
     ppm[day.entry.at] = start;
     for (const row of day.log) {
       const ach = exchange(row);
+      if (row.outdoorWalk) {
+        // The room continues ventilating through every partial interval.
+        // During the outdoor parts there is no indoor breathing source.
+        const q = (i) => source(run.data.oxygen[i], day.person.mass, row.temperature);
+        const first = q(row.at),
+          delta = q(row.end) - first;
+        let level = ppm[row.at];
+        for (const { from, to, outside } of S.HomeDay.airSlices(row)) {
+          level = step(
+            level,
+            outside ? 0 : first + delta * from,
+            outside ? 0 : first + delta * to,
+            ach,
+            to - from,
+          );
+        }
+        ppm[row.end] = level;
+        continue;
+      }
       let q = rate(day, row.at, row);
       for (let t = row.at; t < row.end; t++) {
         const next = rate(day, t + 1, row);

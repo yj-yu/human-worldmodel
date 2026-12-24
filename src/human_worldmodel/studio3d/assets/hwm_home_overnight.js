@@ -118,7 +118,10 @@
   }
   function arrival(day, position, job) {
     const path = G.route(position, job);
-    return { day: path.legs.reduce((d, m) => H.walk(d, m), day), position: path.position };
+    return {
+      day: path.legs.reduce((d, m, i) => H.walk(d, m, path.outdoor?.[i]), day),
+      position: path.position,
+    };
   }
   function pick(day, position, job, reason, extra = {}) {
     const at = arrival(day, position, job).day.at;

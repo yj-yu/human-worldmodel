@@ -28,11 +28,11 @@
   const scale = (room) => D.vaporTransport(35, room) / still;
   const drying = (fit, room) => (Math.log(20) / fit.t95) * scale(room);
 
-  function coefficients(fit, room) {
-    const k = drying(fit, room);
+  function coefficients(fit, room, minutes = 1) {
+    const k = drying(fit, room) * minutes;
     return {
       fit,
-      half: fit.tau ? Math.exp(-0.5 / fit.tau) : 0,
+      half: fit.tau ? Math.exp((-0.5 * minutes) / fit.tau) : 0,
       decay: Math.exp(-k),
       intake: k ? -Math.expm1(-k) / k : 1,
     };
@@ -48,9 +48,9 @@
       density: new Float64Array(areas.length),
     };
   }
-  function step(prev, q, { fit, half, decay, intake }) {
+  function step(prev, q, { fit, half, decay, intake }, rate = q) {
     if (!Number.isFinite(q) || q < 0) throw new RangeError('sweat');
-    const target = fit.tau === null ? 1 : Math.min(1, q / reference);
+    const target = fit.tau === null ? 1 : Math.min(1, rate / reference);
     const mid = target + (prev.drive - target) * half;
     const drive = target + (mid - target) * half;
     const density = new Float64Array(areas.length);

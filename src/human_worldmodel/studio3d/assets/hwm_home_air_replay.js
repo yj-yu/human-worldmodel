@@ -102,6 +102,56 @@
       budget,
     };
   }
+  // Keep the entire fixed grid alive while a walker steps outside.
+  // Integrate mobile probes only against the current supply. Each
+  // substep closes its mass budgets before we change source again.
+  function crossing(solver, state, row) {
+    const {
+      litres0,
+      litres1,
+      source,
+      outdoor,
+      first,
+      last,
+      face: { cell, weights },
+    } = row;
+    const parts = S.HomeDay.airSlices(row.room);
+    const fixed = state.inspired;
+    const mobile = { cell: 0, blend: 0, path: 0 };
+    const total = {};
+    let index = 0,
+      resume = null,
+      leftCell,
+      leftBlend;
+    return (deadline) => {
+      while (index < parts.length) {
+        const { from, to, outside } = parts[index];
+        const span = to - from;
+        const a = litres0 + (litres1 - litres0) * from,
+          b = litres0 + (litres1 - litres0) * to;
+        if (!resume) {
+          leftCell = fixed[cell];
+          leftBlend = R.sample(fixed, weights);
+          const q = (t) => (outside ? 0 : first + (last - first) * t);
+          resume = solver.begin(state, source, outdoor, q(from), q(to), a, b, span);
+        }
+        const one = resume(deadline);
+        if (!one) return null;
+        const air = outside ? P.openAir(outdoor, a, b) * span : null;
+        mobile.path += air ?? one.passed;
+        mobile.cell += air ?? fixed[cell] - leftCell;
+        mobile.blend += air ?? R.sample(fixed, weights) - leftBlend;
+        // 'near' is a time mean. Other fields are extensive.
+        for (const key in one) {
+          const increment = key === 'near' ? span * (outside ? outdoor : one.near) : one[key];
+          total[key] = (total[key] ?? 0) + increment;
+        }
+        resume = null;
+        if (++index < parts.length && deadline !== Infinity && performance.now() >= deadline) return null;
+      }
+      return { ...total, mobile };
+    };
+  }
   // Chunk the two trajectories. A long sleep should never block the
   // pointer until morning. Only the cursor, charts and CSV use snapshots.
   function create(track, diffusion = 0.012, reverse = false) {
@@ -145,15 +195,10 @@
       const fixed = state.inspired;
       const leftCell = fixed[cell],
         leftBlend = R.sample(fixed, weights);
-      const resume = use(row, compare).begin(
-        state,
-        row.source,
-        outdoor,
-        row.first,
-        row.last,
-        litres0,
-        litres1,
-      );
+      const solver = use(row, compare);
+      const resume = room.outdoorWalk
+        ? crossing(solver, state, row)
+        : solver.begin(state, row.source, outdoor, row.first, row.last, litres0, litres1);
       return (deadline) => {
         const budget = resume(deadline);
         if (!budget) return false;
@@ -164,20 +209,24 @@
         // Keep the stationary grid probes. Once the breathing point is
         // outside the box the mobile probes all see the same boundary.
         const air = row.id === 'balcony' ? P.openAir(outdoor, litres0, litres1) : null;
-        const cellStep = air ?? fixed[cell] - leftCell;
-        const blendStep = air ?? R.sample(fixed, weights) - leftBlend;
+        const pathStep = budget.mobile?.path ?? air ?? budget.passed;
+        const cellStep = budget.mobile?.cell ?? air ?? fixed[cell] - leftCell;
+        const blendStep = budget.mobile?.blend ?? air ?? R.sample(fixed, weights) - leftBlend;
         const rates = P.rates(compare ? { ...room, opening: override } : room);
         const box = P.step(rates, prior.indoor, outdoor, litres0, litres1);
+        const walk = room.outdoorWalk
+          ? P.walkDose(room, rates, prior.indoor, outdoor, litres0, litres1)
+          : null;
         history.push(
           snapshot(state, budget, {
-            path: prior.path + (air ?? budget.passed),
-            minute: air ?? budget.passed,
+            path: prior.path + pathStep,
+            minute: pathStep,
             cellStep,
             blendStep,
             cell: prior.cell + cellStep,
             blend: prior.blend + blendStep,
             litres: prior.litres + 0.5 * (litres0 + litres1),
-            box: prior.box + (air ?? box.inspired),
+            box: prior.box + (walk?.inspired ?? air ?? box.inspired),
             indoor: box.indoor,
           }),
         );

@@ -481,19 +481,64 @@
   function steps(list, d, l) {
     const { t } = l;
     return `<ol class="hm-log">${list
-      .map(({ id, input, at, end, visit, replay, pickup }) => {
+      .map(({ id, input, at, end, visit, replay, pickup, outdoorWalk }) => {
         if (visit)
           return `<li><time>${l.at(d.start, at)}</time><div><b>${place(id, t)}</b><small>${t('도착해서 직접 선택', 'Choose on arrival')}</small></div></li>`;
         if (input?.kind === 'window')
           return `<li><time>${l.at(d.start, at)}</time><div><b>${actionName(input, l)}</b><small>${t('창가까지 걸어가서 조절', 'Walk to the window and slide it')}</small></div></li>`;
         const kind = input?.kind || 'rest';
-        return `<li><time>${l.at(d.start, at)}</time><div><b>${pickup ? place(pickup, t) + ' → ' : ''}${M.station(id) ? place(id, t) : kind === 'walk' ? t('실내 이동', 'Indoor walk') : t('시간 보내기', 'Wait')} · ${end - at}${t('분', ' min')}</b><small>${input?.resumeAt === undefined ? '' : l.at(d.start, input.resumeAt) + ' · '}${id === 'desk' && kind === 'rest' ? t('타이핑 · 몸은 휴식으로 계산', 'Typing · modelled as rest') : actionName(input, l)}</small>${replay == null ? '' : action('replay-' + replay, t('다시 보기', 'Replay'), 'play', 'hm-repeat')}</div></li>`;
+        return `<li><time>${l.at(d.start, at)}</time><div><b>${pickup ? place(pickup, t) + ' → ' : ''}${M.station(id) ? place(id, t) : kind === 'walk' ? (outdoorWalk ? t('걸어서 이동', 'Walk') + ' · ' + t('실외 ', 'Outside ') + H.outdoorMetres(outdoorWalk).toFixed(1) + ' m' : t('실내 이동', 'Indoor walk')) : t('시간 보내기', 'Wait')} · ${end - at}${t('분', ' min')}</b><small>${input?.resumeAt === undefined ? '' : l.at(d.start, input.resumeAt) + ' · '}${id === 'desk' && kind === 'rest' ? t('타이핑 · 몸은 휴식으로 계산', 'Typing · modelled as rest') : actionName(input, l)}</small>${replay == null ? '' : action('replay-' + replay, t('다시 보기', 'Replay'), 'play', 'hm-repeat')}</div></li>`;
       })
       .join('')}</ol>`;
   }
   function sample(row, t) {
     if (!row || row.mgDl == null) return t('배출할 소변이 없습니다.', 'Empty bladder.');
     return `${row.ml.toFixed(1)} mL · ${t('포도당', 'glucose')} ${Number(row.mg.toPrecision(3))} mg<br>${row.mgDl.toFixed(2)} mg/dL · ${row.weightVolumePct.toFixed(5)}% w/v`;
+  }
+  function trail(d, l) {
+    const { t } = l;
+    const rows = d.log.filter((x) => x.id === 'walk');
+    const last = rows.findLast((x) => x.outdoorWalk);
+    if (!d.pendingOutdoor && !last) return '';
+    const pendingOutside = H.outdoorMetres(d.pendingOutdoor);
+    let metres = pendingOutside,
+      air = 0,
+      dust = 0,
+      roomAir = 0,
+      roomDust = 0;
+    for (const row of rows) {
+      const w = S.HomeParticles.walking(d, row);
+      metres += H.outdoorMetres(row.outdoorWalk);
+      air += w.deckAir;
+      dust += w.deckMass;
+      roomAir += w.roomAir;
+      roomDust += w.roomMass;
+    }
+    const pct = (x) => ((100 * x) / H.strideMinute).toFixed(6) + '%';
+    function strip(name, length, bands) {
+      const mark = [];
+      if (bands)
+        for (let i = 0; i < bands.length; i += 2) {
+          mark.push(`<i style="left:${pct(bands[i])};width:${pct(bands[i + 1] - bands[i])}"></i>`);
+        }
+      return `<div>${name} <b>${t('실외', 'Outside')} ${H.outdoorMetres(bands).toFixed(2)} m</b></div>
+       <span aria-hidden="true" style="--walk:${pct(length)}">${mark.join('')}</span>`;
+    }
+    const line = (side, litres, mass, room = false) =>
+      `<div class="${room ? 'hm-trail-room' : ''}">${side} <b>${litres.toFixed(2)} L   ·   ${mass.toFixed(4)} µg</b></div>`;
+    return `<section class="hm-trail" data-outdoor="${metres.toFixed(4)}">
+       <div><strong>${t('걸어서 이동한 구간', 'Walking route')}</strong><b>${t('실외 총', 'Total outside')} ${metres.toFixed(2)} m</b></div>
+       ${last ? strip(l.at(d.start, last.at) + ' – ' + l.at(d.start, last.end), H.strideMinute, last.outdoorWalk) : ''}
+       ${d.pending ? strip(t('누적 중', 'In progress') + ' · ' + d.pending.toFixed(1) + ' m', d.pending, d.pendingOutdoor) : ''}
+       <small>${t('75 m마다 보행 1분을 계산합니다. 누적 중인 구간은 다음 1분에 반영됩니다.', 'Each 75 m adds a minute. Distance in progress counts toward the next minute.')}</small>
+       ${
+         last
+           ? `<strong>${t('보행 중 들숨과 PM₂.₅', 'Breathed air and PM₂.₅')} · ${rows.length}${t('분 누적', ' min total')}</strong>
+       ${line(t('실내', 'Indoors'), roomAir, roomDust, true)}
+       ${line(t('실외', 'Outside'), air, dust)}`
+           : ''
+       }
+     </section>`;
   }
   function journal(d, l, outside = false) {
     const { t } = l;
@@ -514,6 +559,7 @@
       'steps',
     ];
     return `<div class="hm-stat">${t('이동 거리', 'Distance')} <b>${d.metres.toFixed(1)} m</b> · ${t('다음 보행 1분까지', 'Until next walking minute')} ${(H.strideMinute - d.pending).toFixed(1)} m</div>
+ ${trail(d, l)}
  ${leftovers(d, l)}
  ${sinkSummary(d, t)}
  <h4>${l.at(d.start, a)} → ${l.at(d.start, d.at)}</h4>

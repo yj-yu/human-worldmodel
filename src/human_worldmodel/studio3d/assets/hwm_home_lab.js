@@ -23,6 +23,7 @@
   }
   function csv(day, outside = false) {
     const keys = Object.keys(S.Dynamics.metrics);
+    const crossing = day.pendingOutdoor || day.log.some((r) => r.outdoorWalk);
     const hob = day.log.some((r) => r.action?.kind === 'cook');
     const resumed = day.log.some((r) => r.resumeAt !== undefined);
     const water = S.HomeFluid.trace(S.Pathway.ledger(day.run));
@@ -50,6 +51,7 @@
         'dishwashing_left_min',
         ...(hob ? S.HomeHob.columns : []),
         ...S.HomeParticles.columns,
+        ...(crossing ? S.HomeParticles.walkColumns : []),
       ].join(','),
     ];
     for (let t = 0; t <= day.at; t++) {
@@ -82,6 +84,7 @@
           load.minutes,
           ...(hob ? S.HomeHob.fields(day, t, e) : []),
           ...S.HomeParticles.fields(day, t, room),
+          ...(crossing ? S.HomeParticles.walkFields(day, t, e) : []),
         ].join(','),
       );
     }
@@ -1011,10 +1014,10 @@
     function still() {
       if (!busyNow()) status('');
     }
-    function walk(m) {
+    function walk(m, outdoor) {
       flow.gap();
       try {
-        const next = H.walk(day, m),
+        const next = H.walk(day, m, outdoor),
           advance = next.at !== day.at;
         if (advance) save();
         day = next;
@@ -1490,7 +1493,8 @@
       if (inside) {
         // A return is ordinary walking. Crossing the minute threshold
         // can cost an extra minute or exhaust the remaining day.
-        const back = H.walk(start, M.directions(player.p, 'window').metres);
+        const path = M.directions(player.p, 'window');
+        const back = H.walk(start, path.metres, path.outdoor);
         H.wait(back, minutes);
       }
       const input = { kind: 'rest', duration: minutes };

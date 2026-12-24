@@ -120,8 +120,8 @@ function roundTrip(opening) {
     assert.ok(P.go(p, job.id, null, null, opening));
     let at = null;
     for (let j = 0; j < 600 && !at; j++) {
-      const { m, arrived } = P.step(p, 0.023, {}, false, false, opening);
-      d = H.walk(d, m);
+      const { m, arrived, outdoor } = P.step(p, 0.023, {}, false, false, opening);
+      d = H.walk(d, m, outdoor);
       metres += m;
       assert.ok(M.free(p.p, M.radius, opening));
       if (opening === 65 && p.p[1] <= -3.12 && p.p[1] >= -4.49 && p.walking) {
@@ -154,6 +154,7 @@ function roundTrip(opening) {
   close(d.metres - start.metres, metres);
   close(tr.metres, metres);
   close(tr.day.pending, d.pending);
+  pairs(tr.day.pendingOutdoor, d.pendingOutdoor);
   for (let i = 0; i <= 220; i++) {
     const { scene } = J.sceneAt(tr, (tr.seconds * i) / 220);
     assert.ok(M.free(scene.p, M.radius, scene.opening));
@@ -455,6 +456,180 @@ async function prehistory() {
   assert.equal(time.setup.day.log.at(-1).id, 'balcony');
   close(Dust.read(time.setup.day).inspired, E.compare(entry, B.stand, 25).last.deck);
 }
+function distances() {
+  const z = B.threshold,
+    p = (a) => [B.stand[0], z + a];
+  // Split and merge chords at a door, including endpoints exactly on it.
+  const line = M.walkLine(p(1), [p(-1), p(-2), p(0), p(1), p(0), p(-1)]);
+  close(line.metres, 8);
+  pairs(line.outdoor, [1, 5, 7, 8]);
+  assert.deepEqual(M.walkLine(p(1), [p(0), p(1)]), { metres: 2 });
+  const jobs = ['window', 'balcony', 'sofa'].map((id) => ({ job: { id, visit: true } }));
+  const start = H.walk(H.vent(H.initial(), 100, 3, 60, 207), 68.75);
+  const tr = J.build(start, player, jobs);
+  assert.ok(!start.pendingOutdoor);
+  pairs(tr.day.log[0].outdoorWalk, [74.47886849940457, 75]);
+  pairs(tr.day.pendingOutdoor, [0, 1.6788684994045637]);
+  for (const dt of [1 / 144, 1 / 60, 0.017, 0.11]) {
+    const p = P.initial();
+    let d = start;
+    for (const { job } of jobs) {
+      assert.ok(P.go(p, job.id, null, null, 100));
+      let end;
+      for (let i = 0; i < 2400 && !end; i++) {
+        const { m, outdoor, arrived } = P.step(p, dt, {}, false, false, 100);
+        d = H.walk(d, m, outdoor);
+        end = arrived;
+      }
+      assert.equal(end, job.id);
+    }
+    pairs(d.log[0].outdoorWalk, tr.day.log[0].outdoorWalk);
+    pairs(d.pendingOutdoor, tr.day.pendingOutdoor);
+    close(Dust.read(d).inspired, Dust.read(tr.day).inspired, 1e-10);
+  }
+  for (const clip of tr.clips.filter((c) => c.outdoor)) {
+    for (const f of [0, 0.1, 0.32, 0.55, 0.82, 0.949, 1]) {
+      const frame = J.sampleClip(clip, f);
+      const { day } = S.HomeBranch.checkpoint(frame);
+      const partial = H.outdoorMetres(day.log[0]?.outdoorWalk) + H.outdoorMetres(day.pendingOutdoor);
+      const current = Math.max(0, Math.min(clip.outdoor[1], frame.scene.guide.d) - clip.outdoor[0]);
+      close(partial, current + (clip.outdoor[0] === 0 ? 1.1 : 0));
+    }
+  }
+  const save = A.dump({ ...room, day: tr.day, player });
+  assert.equal(A.dump(A.load(save)), save);
+  assert.equal(JSON.parse(save).format, 'hwm.home/10');
+  assert.deepEqual(H.through(tr.day, 0).log, tr.day.log);
+  const d = A.load(save).day;
+  close(Dust.read(d).inspired, Dust.read(tr.day).inspired);
+  close(W.read(d).water, W.read(tr.day).water);
+  close(Gas.read(d).ppm, Gas.read(tr.day).ppm);
+  const fromDay = H.walk(d, 75 - d.pending);
+  pairs(fromDay.log.at(-1).outdoorWalk, d.pendingOutdoor);
+  assert.equal(fromDay.pendingOutdoor, undefined);
+  pairs(d.pendingOutdoor, tr.day.pendingOutdoor);
+  for (const bands of [null, [], [-1, 1], [2, 2], [0, 2, 2, 3], [0, 3, 1, 2], [0, 76], [1, 2, 3], ['a', 1]]) {
+    for (const pending of [true, false]) {
+      const invalid = JSON.parse(save);
+      if (pending) invalid.pendingOutdoor = bands;
+      else invalid.visits[0][3] = bands;
+      if (!pending && bands === null) continue; // Indoor walk has no bands.
+      assert.throws(() => A.load(JSON.stringify(invalid)), /homeFile/);
+    }
+  }
+  assert.throws(() => H.walk(d, 1, [0, NaN]), /distance/);
+  return tr;
+}
+function pairs(a, b) {
+  assert.equal(a?.length, b?.length);
+  a?.forEach((x, i) => close(x, b[i], 1e-9));
+}
+function walkingBalance() {
+  const day = H.vent(H.initial(), 100, 3, 60, 207);
+  const run = (bands) => H.walk(day, 75, bands);
+  const plain = run(),
+    early = run([0, 30]),
+    late = run([45, 75]),
+    deck = run([0, 75]);
+  const repeated = run([1, 2, 4, 7, 13, 18, 63, 69, 74, 75]);
+  const tiny = run([1, 1.000001, 53, 53.00000004]);
+  const start = Dust.read(day);
+  const { ventilation: v, oxygen: o } = early.run.data;
+  const q = (i) => Gas.source(o[i], day.person.mass, day.temperature);
+  const r = Dust.rates(day);
+  const target = (start.outdoor * r.supply) / r.removal;
+  const k = Gas.exchange(day) / 60;
+  // Independent midpoint quadrature, 1 mm spacing. Turn the occupant's
+  // source off outdoors, but never interrupt ventilation or filtration.
+  for (const d of [plain, deck, early, late, repeated]) {
+    const row = d.log[0],
+      ranges = row.outdoorWalk ?? [];
+    let breathed = 0,
+      deckAir = 0,
+      emitted = 0;
+    const n = 75000;
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n,
+        at = 75 * t;
+      let away = false;
+      for (let j = 0; j < ranges.length; j += 2) if (at >= ranges[j] && at < ranges[j + 1]) away = true;
+      const dust = away ? start.outdoor : target + (start.indoor - target) * Math.exp((-r.removal * t) / 60);
+      const dv = (v[0] + (v[1] - v[0]) * t) / n;
+      breathed += (dv * dust) / 1000;
+      if (away) deckAir += dv;
+      else emitted += (((1 - t) * q(0) + t * q(1)) * Math.exp(-k * (1 - t))) / n;
+    }
+    const w = Dust.walking(d, row);
+    close(w.deckAir, deckAir, 1e-9);
+    close(w.deckAir + w.roomAir, 0.5 * (v[0] + v[1]), 1e-10);
+    close(w.deckMass + w.roomMass, breathed, 1e-9);
+    close(Dust.read(d).inspired, breathed, 1e-9);
+    close(Dust.read(d).filtered, Dust.read(plain).filtered, 1e-12);
+    close(Dust.read(d).indoor, Dust.read(plain).indoor, 1e-12);
+    close(
+      Gas.read(d).ppm,
+      Gas.outside + (Gas.start - Gas.outside) * Math.exp(-k) + (emitted * 1000) / Gas.volume,
+      1e-8,
+    );
+    close(W.read(d).error, 0, 1e-8);
+    close(W.read(d).sweat, W.read(plain).sweat, 1e-10);
+    close(Gas.read(d, 0).litres, ranges[0] === 0 ? 0 : q(0));
+    close(Dust.read(d, 0).rate, ((ranges[0] === 0 ? 60 : start.indoor) * v[0]) / 1000);
+    const fields = Dust.walkFields(d, 0, row).map(Number);
+    close(fields[2], deckAir);
+    close(fields[4] + fields[5], breathed);
+  }
+  close(Dust.read(tiny).inspired, Dust.read(plain).inspired, 1e-8);
+  close(W.read(deck).emitted, 0);
+  assert.ok(W.read(plain).emitted > W.read(early).emitted && W.read(early).emitted > W.read(late).emitted);
+  assert.ok(Gas.read(early).ppm > Gas.read(late).ppm);
+  assert.ok(Dust.read(early).inspired < Dust.read(late).inspired);
+  close(Dust.read(early).inspired, 0.303517895);
+  close(Dust.read(late).inspired, 0.416484064);
+  const none = H.vent(H.initial({ pm: { level: 0 } }), 100, 3, 0);
+  close(Dust.read(H.walk(none, 75, [0, 34, 60, 75])).inspired, 0);
+}
+function walkGrid(tr) {
+  const V = S.HomeAirReplay;
+  const full = V.create(tr),
+    steps = V.create(tr);
+  assert.equal(full.advance(), 1);
+  assert.equal(steps.advance(1, 0), 0);
+  for (let n = 0; n < 500 && steps.current() < 1; n++) steps.advance(1, 0);
+  assert.deepEqual(steps.actual, full.actual);
+  assert.deepEqual(steps.other, full.other);
+  close(full.actual[1].breath.box, Dust.read(tr.day).inspired, 1e-12);
+  const row = full.rows[0];
+  const f = row.room.outdoorWalk[0] / 75;
+  const v = row.litres0 + f * (row.litres1 - row.litres0);
+  const tail = (1 - f) * row.outdoor * (row.litres1 + v) * 0.0005;
+  for (const list of [full.actual, full.other]) {
+    const [first, last] = list,
+      b = last.budget;
+    close(b.emitted, 500 * f * (2 * row.first + f * (row.last - row.first)), 1e-9);
+    close((last.mean.co2 - first.mean.co2) * Gas.volume, b.emitted + b.gasIn - b.gasOut, 1e-7);
+    close((last.mean.pm - first.mean.pm) * Gas.volume, b.dustIn - b.dustOut - b.filtered - b.deposited, 1e-7);
+    for (const key of ['path', 'cell', 'blend']) assert.ok(last.breath[key] > tail);
+    assert.notEqual(last.breath.path, b.passed);
+  }
+  // Isolate the mobile boundary by forcing the entire minute outdoors.
+  // A fixed probe still sees the ventilated interior for the whole minute.
+  const band = [0, 75];
+  const prior = H.walk(H.vent(H.initial(), 100, 3, 60, 207), tr.start.pending, [0, tr.start.pending]);
+  const out = H.walk(prior, 75 - tr.start.pending, [0, 75 - tr.start.pending]);
+  pairs(out.log[0].outdoorWalk, band);
+  const only = V.create({ ...tr, start: prior, day: out });
+  only.advance();
+  for (const list of [only.actual, only.other]) {
+    const { budget, breath } = list[1];
+    close(budget.emitted, 0);
+    for (const key of ['path', 'cell', 'blend', 'box']) close(breath[key], Dust.read(out).inspired, 1e-10);
+    assert.ok(budget.filtered > 0 && budget.passed > 0);
+  }
+}
+
+walkGrid(distances());
+walkingBalance();
 motion();
 exposure();
 for (const opening of [65, 75, 100]) roundTrip(opening);

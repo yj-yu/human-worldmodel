@@ -343,16 +343,17 @@
       rate[i] = (rate[i] + exhaust[i] + wall[i] + (i === filter ? clean : 0)) / volume[i];
     }
     const limit = Math.max(...rate);
-    const steps = Math.max(1, Math.ceil((60 * limit) / 0.94));
-    const dt = 60 / steps,
-      h = Float64Array.from(volume, (v) => dt / v);
+    const full = Math.max(1, Math.ceil((60 * limit) / 0.94));
+    const fullH = Float64Array.from(volume, (v) => 60 / full / v);
     const dg = make(n),
       dp = make(n),
       predG = make(n),
       predP = make(n);
-    function begin(data, source, ambient, first, last, litres0 = 0, litres1 = litres0) {
+    function begin(data, source, ambient, first, last, litres0 = 0, litres1 = litres0, minutes = 1) {
       if (
         !(
+          minutes > 0 &&
+          minutes <= 1 &&
           Number.isInteger(source) &&
           source >= 0 &&
           source < n &&
@@ -360,10 +361,16 @@
         )
       )
         throw new RangeError('room driver');
+      // Re-start the stable Heun grid at each doorway crossing so
+      // each side uses its own one-sided breathing and source rates.
+      const steps = Math.ceil(full * minutes),
+        seconds = 60 * minutes;
+      const dt = seconds / steps;
+      const h = minutes === 1 ? fullH : Float64Array.from(volume, (v) => dt / v);
       const { co2, pm, inspired } = data;
       const before = inspired[source];
       const slope = (litres1 - litres0) / steps;
-      const norm = 0.001 / steps;
+      const norm = (0.001 * minutes) / steps;
       let filtered = 0,
         outG = 0,
         outP = 0,
@@ -441,10 +448,10 @@
         }
         cursor = steps;
         return {
-          emitted: mid(first, last) * 1000,
-          gasIn: sum(supply) * 60,
+          emitted: mid(first, last) * 1000 * minutes,
+          gasIn: sum(supply) * seconds,
           gasOut: outG * (dt / 2),
-          dustIn: sum(entry) * ambient * 60,
+          dustIn: sum(entry) * ambient * seconds,
           dustOut: outP * (dt / 2),
           deposited: surface * (dt / 2),
           filtered: filtered * (dt / 2),
@@ -454,7 +461,7 @@
       };
     }
     const advance = (...args) => begin(...args)();
-    return { field, steps, dt, limit, filter, diffusion, advance, begin };
+    return { field, steps: full, dt: 60 / full, limit, filter, diffusion, advance, begin };
   }
   S.HomeRoomFlow = Object.freeze({ mesh, wind, mean, state, transport, stencil, sample });
 })(globalThis);

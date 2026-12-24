@@ -80,6 +80,21 @@ In a live visit the simulation uses each minute's two endpoint ventilation rates
 
 Run `node tools/evidence/balcony_replay.cjs` from the repository root. The script reads the same bundled station series as the browser. [Full results](balcony_replay.json) include the range across starts.
 
+## When a walk crosses the doorway
+
+**A numerical check with synthetic inputs.** Start at 08:00 in the default home, with 8.873239 µg/m³ indoors. Fix the outdoor boundary at 60 µg/m³, window fully open at 3 ACH and clean air delivery at 207 m³/h. Move 30 m of a 75 m walk from the beginning to the end. Both walkers spend 24 seconds outside. Flow rises linearly from 7 to 16.9414 L/min. This exercise isolates the timing of a door crossing within the minute. It does not require a straight 30 m balcony.
+
+| Outside portion | Outside air (L) | Indoor air (L) | Outside PM₂.₅ (µg) | Indoor PM₂.₅ (µg) | Total (µg) | Final room CO₂ (ppm) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First 30 m | 3.5953 | 8.3754 | 0.21572 | 0.08780 | 0.30352 | 459.491 |
+| Last 30 m | 5.9813 | 5.9895 | 0.35888 | 0.05761 | 0.41648 | 459.039 |
+
+The respiratory flow increases during this walk. Moving the outdoor period later raises the mass inhaled from outside and reduces exhaled CO₂ retained inside. Indoor concentration of particles is unchanged between arms. In this model the inhaled amount is a passive measurement. It has no effect on room particle mass or physiology.
+
+For each interval from `a` to `b` in minute fractions use the time integral of `Q(t) C(t) / 1000`, with flow in L/min and concentration in µg/m³. Outdoors the hourly concentration is constant. Indoors use the exponential solution above evaluated at the actual offset from the start. Ventilation, deposition and filtration run continuously. Only indoor segments add exhaled CO₂ or water from breath, forehead and shirt to the room. Wet fabric and the forehead keep drying on both sides. The spatial model starts a fresh stable Heun step sequence at a crossing. It keeps a single representative room position per walking minute, so it cannot resolve motion between indoor cells within that minute.
+
+Run `node tests/home_balcony.cjs` to compare with 75,000 midpoint samples per minute in the well-mixed calculation, including repeated crossings. Tests bound discrepancies below 10⁻⁹ µg for the integrated mass and 10⁻⁸ ppm for CO₂. These tolerances concern the numerical calculation. Human exposure and lung deposition were not measured. The [diary](../atlas/HOME.md#crossing-the-sill-on-foot) describes how several short walks can share one minute's settings.
+
 ## Data credits and modifications
 
 - Minji Kim, Chang-Eui Park, Jihoon Seo, Seongwoo Jeon and Hyun Chan Sung (2026). [Hourly PM2.5 and PM2.5–10 concentration data from 25 air quality monitoring stations in Seoul, South Korea (2018–2023)](https://doi.org/10.17632/3nh4pb398r.2). Mendeley Data, v2, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Filtered, averaged, rounded and repackaged as described above.

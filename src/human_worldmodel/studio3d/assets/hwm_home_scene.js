@@ -1491,8 +1491,8 @@
           tilt: pressed('KeyF') - pressed('KeyR'),
         };
         const before = player.p;
-        const { m, arrived } = P.step(player, dt, controls, plan, reduced, callbacks.passage());
-        if (m && !callbacks.move(m)) {
+        const { m, arrived, outdoor } = P.step(player, dt, controls, plan, reduced, callbacks.passage());
+        if (m && !callbacks.move(m, outdoor)) {
           player.p = before;
           cancel();
           return;

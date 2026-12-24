@@ -152,6 +152,7 @@
     edge: -5.45,
     rail: -5.29,
     wall: -3.935,
+    threshold: -3.87,
     lane: -4.35,
     gateX: sash.origin + 0.34,
     stepZ: -3.39,
@@ -161,7 +162,31 @@
     boxes: Object.freeze(planterX.map((x) => Object.freeze([x - 0.412, -5.21, x + 0.412, -4.757]))),
   });
   const passage = (p) => p[1] < extent[1] + radius;
-  const outside = (p) => p[1] < -3.87;
+  const outside = (p) => p[1] < balcony.threshold;
+  // Half-open distance intervals measured along the actual polyline.
+  // A step that straddles the door can inhale on both sides.
+  function outdoorSegment(out, p, q, at, length) {
+    const a = outside(p),
+      b = outside(q);
+    if (!length || (!a && !b)) return;
+    const cut = a === b ? at : at + length * ((balcony.threshold - p[1]) / (q[1] - p[1]));
+    const from = a ? at : cut,
+      to = b ? at + length : cut;
+    if (to <= from) return;
+    if (out.length && out.at(-1) === from) out[out.length - 1] = to;
+    else out.push(from, to);
+  }
+  function walkLine(p, points) {
+    const outdoor = [];
+    let metres = 0;
+    for (const q of points) {
+      const d = dist(p, q);
+      outdoorSegment(outdoor, p, q, metres, d);
+      metres += d;
+      p = q;
+    }
+    return { metres, ...(outdoor.length ? { outdoor } : {}) };
+  }
   // Keep the room-only footprint in charts and the air-field editor.
   const showDeck = (scene) =>
     !scene.mapFrame && (scene.opening >= balcony.min || (scene.p && passage(scene.p)));
@@ -461,7 +486,7 @@
     if (!path) return null;
     const points = [p, ...path];
     return {
-      metres: path.reduce((sum, q, i) => sum + dist(points[i], q), 0),
+      ...walkLine(p, path),
       line: points.map(([x, z], i) => (i ? 'L' : 'M') + x + ' ' + z).join(''),
     };
   }
@@ -477,6 +502,8 @@
     passage,
     approachDoor,
     outside,
+    outdoorSegment,
+    walkLine,
     showDeck,
     glazing,
     dividers,

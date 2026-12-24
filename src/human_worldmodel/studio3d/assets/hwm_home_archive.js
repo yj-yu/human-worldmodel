@@ -13,6 +13,7 @@
     appliance = 'hwm.home/7',
     particles = 'hwm.home/8',
     seeded = 'hwm.home/9',
+    walked = 'hwm.home/10',
     limit = 256 * 1024;
   const check = (ok) => {
     if (!ok) throw new RangeError('homeFile');
@@ -30,6 +31,9 @@
     // and nutrients are always recomputed, never restored as a balance.
     const cooked = day.log.some((x) => x.id === 'hob');
     const returns = day.log.some((x) => x.resumeAt !== undefined);
+    // A walk has no single place. For that row only, the place slot
+    // holds pairs of distances where the path is beyond the doorway.
+    const crossing = !!day.pendingOutdoor || day.log.some((x) => x.outdoorWalk);
     const dust = S.HomeDay.hasParticles(day) || day.log.some(S.HomeDay.hasParticles);
     const ventilation = dust || returns || changed(day) || day.log.some(changed);
     const extended =
@@ -42,7 +46,7 @@
       x.id,
       x.end - x.at,
       x.temperature,
-      x.place,
+      x.outdoorWalk ?? x.place,
       x.action,
       ...(extended ? [x.humidity, x.air] : []),
       ...(ventilation ? [x.opening, x.maxAch] : []),
@@ -51,8 +55,9 @@
     ]);
     const raw =
       JSON.stringify({
-        format:
-          entry.pm !== undefined
+        format: crossing
+          ? walked
+          : entry.pm !== undefined
             ? seeded
             : dust
               ? particles
@@ -75,6 +80,7 @@
         visits,
         metres,
         pending,
+        ...(day.pendingOutdoor ? { pendingOutdoor: day.pendingOutdoor } : {}),
         temperature,
         ...(extended ? { humidity: day.humidity, air: day.air } : {}),
         ...(ventilation ? { opening: day.opening, maxAch: day.maxAch } : {}),
@@ -92,9 +98,18 @@
       check(typeof raw === 'string' && raw.length <= limit && new TextEncoder().encode(raw).length <= limit);
       const data = JSON.parse(raw);
       check(
-        [original, climate, outside, sunlight, windowed, resumed, appliance, particles, seeded].includes(
-          data?.format,
-        ) && ['auto', 'on', 'off'].includes(data.lights),
+        [
+          original,
+          climate,
+          outside,
+          sunlight,
+          windowed,
+          resumed,
+          appliance,
+          particles,
+          seeded,
+          walked,
+        ].includes(data?.format) && ['auto', 'on', 'off'].includes(data.lights),
       );
       const { p, yaw, pitch, heading, phase, follow, plan } = data.player;
       check(Array.isArray(p) && p.length === 2 && p.every(Number.isFinite));

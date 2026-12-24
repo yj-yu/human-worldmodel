@@ -462,11 +462,13 @@
           if (!closeup())
             say(
               'sample-height',
-              prior?.id === 'balcony'
-                ? t('발코니', 'Balcony')
-                : prior
-                  ? (method === 'path' ? prior.point : prior.face.point)[1].toFixed(2) + ' m'
-                  : '–',
+              prior?.room.outdoorWalk
+                ? t('문턱 이동', 'Doorway')
+                : prior?.id === 'balcony'
+                  ? t('발코니', 'Balcony')
+                  : prior
+                    ? (method === 'path' ? prior.point : prior.face.point)[1].toFixed(2) + ' m'
+                    : '–',
             );
           say('mean', t('호흡한 공기 ', 'Breathed ') + Math.round(b.litres) + ' L');
           say('station', t('고정 · ', 'Fixed · ') + label(site, t));
@@ -477,7 +479,15 @@
           say(
             'source',
             prior
-              ? (prior.id === 'balcony' ? t('실외 ', 'Outside ') : t('직전 1분 ', 'Last min ')) +
+              ? (prior.room.outdoorWalk
+                  ? t('실외 ', 'Outside ') +
+                    ((60 * S.HomeDay.outdoorMetres(prior.room.outdoorWalk)) / S.HomeDay.strideMinute).toFixed(
+                      1,
+                    ) +
+                    ' s · '
+                  : prior.id === 'balcony'
+                    ? t('실외 ', 'Outside ')
+                    : t('직전 1분 ', 'Last min ')) +
                   (0.5 * (prior.litres0 + prior.litres1)).toFixed(1) +
                   ' L · ' +
                   increment(b).toFixed(3) +
