@@ -12638,6 +12638,107 @@ def test_window_condensation_links_air_glass_and_body_without_advancing_the_day(
     assert clock() == start and not requests and not errors
 
 
+def test_window_wiping_replays_the_same_patch_and_holds_the_household_clock(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1140, "height": 810})
+    page.goto(base + "#world/wipe", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#hm-root[data-mode=flat][data-dew=true] #hm-dew[data-at="20"]')
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+
+    def text():
+        return page.inner_text("#hd-taken")
+
+    def depth(k):
+        return float(page.inner_text(f"#hd-{k}-amount"))
+
+    page.wait_for_selector("#hm-root[data-wiping=true]")
+    assert page.is_checked("#hd-same") and page.is_hidden("#hd-opening")
+    assert depth("a") == depth("b")
+    page.mouse.move(135, 320)
+    page.mouse.down()
+    page.mouse.move(315, 459, steps=4)
+    page.mouse.up()
+    page.wait_for_function("document.querySelector('#hd-taken').textContent.includes('1/1')")
+    first = text()
+    assert float(first.split()[1]) > 0
+    assert "0.000 g" in first.splitlines()[1]
+    assert depth("a") > depth("b")
+    page.click("#hd-back")
+    assert "0/1" in text() and depth("a") == depth("b")
+    page.click("#hd-next")
+    assert text() == first
+    page.click("#hd-next")
+    assert first.splitlines()[0] == text().splitlines()[0] and "0.000 g" not in text().splitlines()[1]
+    page.click("#hd-back")
+    page.click("#hd-room1")
+    page.click("#hd-sweep")
+    record = text()
+    assert float(record.split()[1]) > float(first.split()[1])
+    page.click("#hd-sweep")
+    assert text().split()[1] == record.split()[1]
+    page.click("#hd-undo")
+    assert text() == record
+    page.click("#hd-undo")
+    page.click("#hd-room0")
+    assert text() == first
+    with page.expect_download() as download:
+        page.click("#hd-save")
+    rows = list(csv.DictReader(io.StringIO(download.value.path().read_text(encoding="utf-8"))))
+    assert len(rows) == 82
+    assert all(float(r["towel_g"]) == 0 for r in rows[::2] + rows[:40])
+    assert float(rows[41]["towel_g"]) == pytest.approx(float(first.split()[1]), abs=0.00051)
+    assert float(rows[41]["living_wiped_area_m2"]) > 0
+    assert float(rows[41]["living_wiped_film_g"]) == 0
+    assert float(rows[43]["living_wiped_film_g"]) > 0
+    assert max(abs(float(r["residual_g"])) for r in rows) < 1e-6
+    page.uncheck("#hd-same")
+    assert page.is_visible("#hd-opening") and depth("b") < 3.27
+    page.check("#hd-same")
+    page.click("#hd-a")
+    assert page.get_attribute("#hm-root", "data-wiping") is None
+    page.click("#hd-b")
+    assert text() == first
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.locator("#hm-dew").evaluate("p=>p.scrollWidth<=p.clientWidth+1")
+    page.click("#hd-reset")
+    assert page.is_hidden("#hd-clean-tools") and depth("b") == pytest.approx(3.27, abs=0.01)
+    page.click("#hd-close")
+    assert page.evaluate("location.hash") == "#world/home"
+    page.set_viewport_size({"width": 1140, "height": 810})
+    page.fill("#hm-input", "실내 22도, 습도 70%, 실내 자전거 100W 12분 타고 창문 닦고 소파에서 20분 쉬기")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-root[data-wiping=true] #hm-dew[data-at="12"][data-mode=route]')
+    assert page.input_value("#hd-glass") == "13"
+    assert "1/1" in text() and "0.820 g" in text() and depth("a") > depth("b")
+    page.click("#hd-back")
+    assert "0/1" in text() and depth("a") == depth("b")
+    page.click("#hd-next")
+    page.click("#hd-next")
+    page.locator("#hd-glass").evaluate(
+        "node=>{node.value=11;node.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    reread = text()
+    assert "1/1" in reread and "0.000 g" not in reread
+    page.click("#hd-trial")
+    assert page.is_hidden("#hd-clean-tools")
+    page.click("#hd-route")
+    assert page.get_attribute("#hm-dew", "data-at") == "13"
+    assert text() == reread and page.input_value("#hd-glass") == "11"
+    page.click("#hd-end")
+    assert page.get_attribute("#hm-dew", "data-at") == "32"
+    page.click("#hd-close")
+    assert page.locator("#hm-root").evaluate(
+        "r=>[r.dataset.minute,r.dataset.shown,r.dataset.actions,r.dataset.busy]"
+    ) == ["0", "0", "0", "false"]
+    assert not requests and not errors
+
+
 def test_forehead_comparison_holds_the_real_clock_and_exports_both_sides(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

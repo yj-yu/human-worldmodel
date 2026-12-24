@@ -1278,6 +1278,7 @@
         sky,
         scene.opening,
         dew,
+        moving ? scene.wipeMask?.token : null,
         scene.airField?.stamp,
         scene.reach?.level,
         scene.cabinet,
@@ -1410,6 +1411,7 @@
         } else if (layer === lastLayer) {
           if (!scene.section?.hit) {
             if (scene.airField) scene.airField.drawn = !airFailed;
+            if (!moving && windows.repaint(scene.wipeMask, scene.weatherTime || 0)) frames++;
             return;
           }
           if (hold && anatomy && section && tapDepth()) {
@@ -1740,6 +1742,7 @@
       standingAt: (view, x, y) => S.HomeBalance.hit(view, x, y, occlusion),
       shirtAt,
       animateWeather: windows.animate,
+      glassProbe: windows.glassProbe,
       rig,
       software,
       info: () => ({

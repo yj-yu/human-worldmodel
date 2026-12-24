@@ -10,7 +10,7 @@
 
 The history lens reuses the logged room and exposure for each visit. A plan ending in `, window condensation` first goes through the regular household parser and route builder. Its source zone for each planned minute comes from the air replay's sampled path. Earlier logged minutes initialise air, glass and clothing before that path. The independent trial keeps the current person's metabolic history but starts a new moisture ledger at the current minute. It omits travel and food intake, and models only preparation, effort and recovery. All three modes share the existing four-zone solver.
 
-The A and B branches have separate air, glass and evaporative stores. B overrides only the living-room sash after the switch. Changing supply RH, the assumed common glass temperature or the inter-room mixing rate affects **both** runs. The sample stamped at the switch still represents the preceding minute. Both follow the same underlying activity, cardiac, ventilation, glucose and sweat-production series. The local vapour pressure affects evaporative fluxes. There is no feedback to core physiology, illness, meal uptake or urinary glucose.
+The A and B branches have separate air, glass and evaporative stores. By default B overrides the living-room sash after the switch. It can also match A's opening throughout and isolate water lifted by a cloth. Each wipe affects B at the selected minute. Changing supply RH, the assumed common glass temperature or the inter-room mixing rate affects **both** runs. Changing the opening affects exchange during the next minute. Wiping transfers water immediately at the displayed time. Both follow the same underlying activity, cardiac, ventilation, glucose and sweat-production series. The local vapour pressure affects evaporative fluxes. There is no feedback to core physiology, illness, meal uptake or urinary glucose.
 
 Each CSV row describes an endpoint. The pair of rows at elapsed zero includes any prior history, with no preceding visit or source zone in the selected interval. To recover a flow during the selected plan, subtract that branch's starting cumulative reading. `body_vapour_g` equals `respiratory_g + shirt_evaporated_g + forehead_evaporated_g`. It excludes the pot, liquid stores, sweat on other skin, drips and other moisture sources. Relative humidity differences use percentage points. The two traces and time jumps are recomputed for the selected observable. The dry jump finds the first wet-to-dry transition in B after switching, at minute resolution. A later event can wet that window again.
 
@@ -57,10 +57,23 @@ At every minute we check the following identity in grams.
 ```text
 initial air + humidity adjustment + outdoor input
 + pot + breath + evaporated shirt sweat + evaporated forehead sweat
-= air now + retained glass water + outdoor output + runoff from glass + bulk excess
+= air now + retained glass water + water on the cloth
++ outdoor output + runoff from glass + bulk excess
 ```
 
-Surface evaporation and condensation are internal transfers. Their cumulative difference equals retained film plus drained liquid.
+Surface evaporation and condensation are internal transfers. Their cumulative difference equals retained film plus drained liquid and water transferred to the cloth.
+
+## What the cloth removes
+
+[Open the experiment](https://yj-yu.github.io/human-worldmodel/#world/wipe) or use the wipe tool in B. Matching A's window isolates wiping from ventilation. Uncheck the match to vary both. A and B traverse the same route, including any explicit visits to the living window in a plan. The intervention takes place at the computed arrival minute. It has zero duration and carries no additional energy expenditure. A bare `wipe the window` enters the manual trial. Closing the experiment leaves the underlying diary unchanged.
+
+[The brush](../../src/human_worldmodel/studio3d/assets/hwm_home_wipe.js) sweeps a disk of radius 72 mm in local glass coordinates. It rasterises the union of the resulting capsules at 416 × 384 cell centres per window. Each cell has the gross rectangular area divided by 159,744. Frame and trim cannot be marked. For a manual 3D stroke the depth-tested window mask also clips the footprint to exposed glass. The schematic fallback uses its own pane bounds. The keyboard pass and text command use a fixed path in physical coordinates independent of the camera. A mark on the sliding sash moves with the sash. This model retains the original gross-area convention for the total condensation flux, including the full pane when open.
+
+The newest pass on a cell names its patch. At each pass a perfect cloth lifts the **current** local depth times newly touched area from every intersected patch, including rewet parts of earlier marks. Emptying the same place twice in the same minute adds no water the second time. The cumulative store is isolated, with no capacity limit, dripping, re-evaporation or redistribution. Up to 48 passes can be replayed in minute order, including a pass added during rewind. Each comparison mode owns its own interventions.
+
+During condensation each patch grows by the same depth increment with separate runoff at 80 µm. During evaporation only wet area participates. For a vapour mass deficit D, rate k equal to transfer speed divided by room volume and remaining wet area A, possible loss per unit wet area in time t is D(1 − exp(−kAt))/A. If the shallowest film h empties first, the solver advances by −log(1 − Ah/D)/(kA), returns Ah to air and repeats with the smaller wet area. The droplets shown in the renderer do not drive this solve.
+
+In the default closed-window comparison, one keyboard pass at minute 20 covers about 0.20634 m² and lifts 1.243 g. Free drawing changes the area. The export records the total on the cloth and the area and **present** water mass on the union of each window's marks. A second measurement of the same water on the glass would double-count it. No real wiping efficiency has been measured here.
 
 ## Numerical checks
 
@@ -91,3 +104,5 @@ python tools/atlas/check_home_dew.py
 ```
 
 On the development adapter, the four frames included 313,260 pixels safely inside the opening. None changed by more than one colour code when applying the internal film. Changing only the living room water left the kitchen region unchanged within the same tolerance. Rewinding matched every original byte. Bead size, scattering, trails and specular reflections illustrate liquid coverage. They have no role in the calculation.
+
+The probe also compares dry, wet, wiped and restored frames at six combinations of room, sky and opening. A ray test projects the ideal path independently of the liquid texture. With the living sash fully open, 1,420 of 3,349 interior test pixels were behind an obstruction on this adapter. Of the remaining 1,929, 1,857 changed by over four colour codes. All six scenes matched dry glass to one code inside the path and showed no spill beyond a 14 mm boundary margin. Undo restored the original bytes. The [numerical tests](../../tests/home_wipe.cjs) also checked 1,128 sample times under overlapping passes. The largest absolute balance residual was below 1.5 × 10⁻⁹ g. This tests conservation under the stated assumptions.

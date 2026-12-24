@@ -234,14 +234,14 @@
     }
     return command.text.trim();
   }
-  async function read(text, day, analyze) {
+  async function read(text, day, analyze, wipes = false) {
     // A subjective sensation has no measured threshold here. Do not
     // turn a conditional request into an unconditional visit.
     check(
       !/(?:고프|마려우|졸리|피곤하|배부르|목(?:이)?\s*마르)면|(?:배고플|목마를|졸릴|마려울)\s*때/iu.test(text),
       'homeFeeling',
     );
-    if (!L.matches(text)) return I.read(text, day, analyze);
+    if (!L.matches(text)) return I.read(text, day, analyze, false, false, wipes);
     const rule = L.read(text, R.checkGate);
     check(!rule.animate);
     // Reuse the whole-body guard on relative actions. No additional

@@ -192,6 +192,19 @@ vec4 drops(vec2 p,float cell,float seed,float px,float sec,float moving){
 // The inside surface is in metres. A fixed set of nucleation sites
 // grows with local water, independent of the outdoor weather clock.
 uniform vec3 uDew;
+uniform sampler2D uTowel;
+uniform bool uWiped;
+uniform vec4 uSheet[3];
+// The touched surface moves in the exact same local coordinates as
+// the beads. Pane occlusion and the outdoor weather remain independent.
+float coverage(vec2 p,bool north){
+ if(!uWiped)return 1.;
+ int i=north?(p.x>1.96?2:0):1;
+ vec4 box=uSheet[i];
+ vec2 q=(p-box.xy)/(box.zw-box.xy);
+ if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))return 1.;
+ return texture(uTowel,vec2(q.x,(q.y+float(i))/3.)).r;
+}
 uniform float uPixelScale;
 float fogNoise(vec2 p){
  vec2 i=floor(p), u=fract(p);
@@ -357,6 +370,7 @@ void main(){
     }
  }
  float film=north?(p.x>1.96?uDew.z:p.x<${S.HomeMap.dividers.kitchen}?uDew.y:uDew.x):uDew.y;
+ film*=coverage(p,north);
  if(film>.0001) {
    float footprint=clamp(length(d)/max(-d.z,.01)*distance*uPixelScale/uSize.y,.00004,.048);
    outside=condensation(outside,uv,p,film,footprint,north);
@@ -386,7 +400,7 @@ void main(){
         gl.texParameteri(gl.TEXTURE_2D, edge, gl.CLAMP_TO_EDGE);
       let w = 0,
         h = 0;
-      return (width, height) => {
+      const copy = (width, height) => {
         gl.activeTexture(gl.TEXTURE0 + unit);
         gl.bindTexture(gl.TEXTURE_2D, tx);
         if (w !== width || h !== height) {
@@ -398,6 +412,40 @@ void main(){
         }
         gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
       };
+      copy.tx = tx;
+      return copy;
+    }
+    // Share the depth-tested glass mask with the cloth. The gap, curtain,
+    // plants and trim must occlude both the pointer and the brush footprint.
+    // Resolve on first contact only. Repainting drops leaves this mask intact.
+    function glassProbe() {
+      if (!frame?.wet || !frame.list.length || !mask || gl.isContextLost()) return null;
+      if (frame.probe) return frame.probe;
+      const { w, h } = frame;
+      const bound = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
+      const fb = gl.createFramebuffer();
+      if (!fb) return null;
+      const bytes = new Uint8Array(w * h * 4);
+      try {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fb);
+        gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mask.tx, 0);
+        if (gl.checkFramebufferStatus(gl.READ_FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) return null;
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, bytes);
+      } finally {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, bound);
+        gl.deleteFramebuffer(fb);
+      }
+      const banks = new Uint8Array(w * h);
+      for (let k = 0, i = 0; k < banks.length; k++, i += 4)
+        banks[k] = bytes[i + 1] >= 128 ? 2 : bytes[i] - bytes[i + 2] >= 128 ? 1 : 0;
+      const sx = w / gl.canvas.clientWidth,
+        sy = h / gl.canvas.clientHeight;
+      frame.probe = (x, y, zone) => {
+        const col = Math.floor(x * sx),
+          row = h - 1 - Math.floor(y * sy);
+        return col >= 0 && col < w && row >= 0 && row < h && banks[col + w * row] === (zone === 1 ? 2 : 1);
+      };
+      return frame.probe;
     }
     function prepare(view, scene, day, w, h, moving, draw, dew) {
       cache = null;
@@ -413,6 +461,7 @@ void main(){
         h,
         wet: wet || !!dew,
         dew,
+        wipe: scene.wipeMask,
         precipitation: wet ? (scene.sky === 'snow' ? 1 : 0) : -1,
         moving,
         track: [origin, end, track, offset(scene.opening || 0)],
@@ -512,6 +561,46 @@ void main(){
       fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       return true;
     }
+    // Reuse the resolved backdrop and occlusion mask when only the
+    // pointer path changed. Texture 15 is free in this final colour pass.
+    let towel = null,
+      version = null;
+    function bindTowel(u, wipe) {
+      gl.uniform1i(u.uWiped, Number(!!wipe));
+      gl.uniform1i(u.uTowel, wipe ? 15 : 10);
+      if (!wipe) return;
+      if (!towel) {
+        towel = texture(15, true);
+        for (const edge of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+          gl.texParameteri(gl.TEXTURE_2D, edge, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, wipe.width, wipe.height, 0, gl.RED, gl.UNSIGNED_BYTE, null);
+      } else {
+        gl.activeTexture(gl.TEXTURE15);
+        gl.bindTexture(gl.TEXTURE_2D, towel);
+      }
+      if (version !== wipe.token) {
+        gl.texSubImage2D(
+          gl.TEXTURE_2D,
+          0,
+          0,
+          0,
+          wipe.width,
+          wipe.height,
+          gl.RED,
+          gl.UNSIGNED_BYTE,
+          wipe.pixels,
+        );
+        version = wipe.token;
+      }
+      gl.uniform4fv(u['uSheet[0]'], S.HomeWipe.planes.flat());
+    }
+    function repaint(wipe, seconds) {
+      if (!cache || cache.wipe?.token === wipe?.token) return false;
+      release();
+      cache.wipe = wipe;
+      compose(seconds);
+      return true;
+    }
     function compose(seconds) {
       const { p, u } = rain;
       const { view, w, h, day, dew, precipitation } = cache;
@@ -528,6 +617,7 @@ void main(){
       gl.uniform1f(u.uSnow, precipitation);
       gl.uniform1f(u.uPixelScale, 2 / view.projection[5]);
       gl.uniform3fv(u.uDew, dew || [0, 0, 0]);
+      bindTowel(u, cache.wipe);
       gl.bindVertexArray(null);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.DEPTH_TEST);
@@ -542,6 +632,8 @@ void main(){
         cache = null;
       },
       animate,
+      repaint,
+      glassProbe,
       info: () => ({ windows: frame?.list.length || 0, reflectedViews, showers, weatherMotion: !!cache }),
     };
   }

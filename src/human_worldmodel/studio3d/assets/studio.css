@@ -64867,3 +64867,124 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     min-height: 27px;
   }
 }
+
+/* Independently scrubbed cloth and window history. */
+#hm-root #hm-dew-window #hd-wipe {
+  padding-inline: 13px;
+  margin-left: 2px;
+  color: #ddfbfa;
+  border: 1px solid #91ddd84a;
+}
+#hm-root #hm-dew-window #hd-wipe[aria-pressed='true'] {
+  background: #acf1e2;
+  color: #102e30;
+}
+#hm-root[data-wiping='true'] #hm-surface {
+  cursor: crosshair;
+}
+#hm-dew-window #hd-ring {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px #183440aa,
+    inset 0 0 0 1.5px white,
+    0 0 18px #abeef655;
+  background: #96fcff15;
+}
+#hd-overlay #hd-cloth {
+  display: block;
+  color: #adf6e9;
+  margin-top: 3px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#hm-dew #hd-clean-tools {
+  display: grid;
+  gap: 5px;
+  padding: 9px 10px;
+  margin-bottom: 8px;
+  background: #0c202e85;
+  border: 1px solid #98dfd024;
+  border-radius: 14px;
+}
+#hd-clean-tools > div {
+  display: flex;
+  gap: 5px;
+}
+#hm-root #hd-clean-tools button {
+  flex: 1;
+  color: #d7edf5;
+  background: #98d6eb13;
+}
+#hm-root #hd-clean-tools #hd-sweep {
+  color: #b9ffed;
+  background: #58ccbe24;
+}
+#hd-clean-tools label {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  margin: 2px 0;
+  gap: 7px;
+}
+#hd-clean-tools input {
+  margin: 0;
+  accent-color: #87e5e2;
+  width: 16px;
+  height: 16px;
+}
+#hd-clean-tools small {
+  color: var(--hd-muted);
+  font-size: 11.5px;
+}
+#hm-dew #hd-clean-tools #hd-taken {
+  white-space: pre-line;
+  color: #98ece3;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+@media (max-width: 700px), (max-height: 500px) {
+  #hm-root #hm-dew-window #hd-wipe {
+    padding-inline: 10px;
+  }
+  #hm-dew #hd-clean-tools {
+    padding: 6px 8px;
+    gap: 3px;
+  }
+  #hd-overlay #hd-cloth {
+    font-size: 11px;
+  }
+}
+@media (max-width: 355px), (max-width: 700px) and (orientation: landscape) {
+  #hm-root #hm-dew-window nav button {
+    padding-inline: 6px;
+  }
+  #hm-root #hm-dew-window #hd-wipe {
+    padding-inline: 7px;
+  }
+}
+@media (max-height: 620px) and (max-width: 569px), (max-height: 370px) and (orientation: landscape) {
+  #hm-root #hm-dew-window #hd-overlay {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 1px 9px;
+    padding: 5px 9px;
+  }
+  #hm-dew-window #hd-overlay #hd-phase {
+    font-size: 13px;
+  }
+  #hm-dew-window #hd-overlay #hd-pressure {
+    grid-column: 1/-1;
+  }
+  #hm-dew-window #hd-overlay:has(#hd-cloth:not([hidden])) #hd-pressure {
+    display: none;
+  }
+  #hd-overlay #hd-cloth {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+}

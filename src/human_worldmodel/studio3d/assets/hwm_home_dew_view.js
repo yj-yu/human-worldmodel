@@ -61,8 +61,10 @@
             .map(([ko, en], i) => button('room' + i, t(ko, en)))
             .join('')}
           ${button('zoom', t('유리 확대 또는 복원', 'Zoom glass or reset'), icon('lens', 17), 'aria-pressed="false"')}
+          ${S.HomeWipeView.option(t, button)}
         </nav>
-        <div id="hd-overlay"><div id="hd-label"></div><b id="hd-phase"></b><small id="hd-pressure"></small></div>
+        ${S.HomeWipeView.cursor()}
+        <div id="hd-overlay"><div id="hd-label"></div><b id="hd-phase"></b><small id="hd-pressure"></small><small id="hd-cloth" hidden></small></div>
       </div>
       <aside id="hm-dew" class="hm-glass" hidden aria-label="${title}">
        <header>${icon('water', 19)}<strong>${title}</strong>
@@ -80,6 +82,7 @@
          <div id="hd-layers" role="group" aria-label="${t('비교할 양', 'Compare')}">
            ${button('pane', t('유리', 'Glass'))}${button('rh', t('습도', 'Humidity'))}${button('body', t('몸 → 공기', 'Body → air'))}
          </div>
+         ${S.HomeWipeView.tools(t, button)}
          <div id="hd-cards">${sides.map(card).join('')}</div>
          <div id="hd-person" hidden><b id="hd-breath"></b><span id="hd-vitals"></span><small id="hd-skin"></small></div>
          <div id="hd-axis"><span id="hd-quantity"></span><output id="hd-delta"></output></div>
@@ -129,8 +132,9 @@
        </details>
        <details id="hd-method">
         <summary>${t('가정과 한계', 'Assumptions and limits')}</summary>
+        <p>${t('닦기는 해당 시각에 B 유리의 물을 마른 천으로 옮기는 이상화한 실험입니다. 같은 자리를 닦으면 새로 남은 물만 옮깁니다. 천에서 다시 증발하거나 손이 움직이는 시간은 포함하지 않습니다.', 'Wiping moves liquid from glass B to a dry cloth at the chosen minute. Passing over the same area picks up only the water present. Cloth evaporation and wiping time are excluded.')}</p>
         <p>${t('몸 → 공기는 호흡으로 나온 수증기와 면 셔츠·이마에서 증발한 추가 땀을 합친 누적량입니다. 각 시각의 심박수·환기량·혈당은 두 조건이 공유하는 몸 상태입니다.', 'Body → air adds up respiratory vapour and extra sweat evaporating from a cotton shirt and forehead. Both branches share heart rate, breathing volume and glucose.')}</p>
-        <p>${t('A는 생활 기록 또는 선택한 실험을 따릅니다. B는 정한 시각부터 거실 창 개방률만 바꿉니다. 온도, 활동, 땀 분비는 같습니다. 습도가 달라지면 옷과 이마에서 증발하는 양도 바뀝니다.', 'A follows the diary or experiment. B changes only the living room opening from the chosen minute. Temperature, activity and sweat production stay fixed. Evaporation from the shirt and forehead follows local humidity.')}</p>
+        <p>${t('A는 생활 기록 또는 선택한 실험을 따릅니다. B는 거실 창 개방률을 바꾸거나 유리를 닦아 봅니다. 온도, 활동, 땀 분비는 같습니다. 습도가 달라지면 옷과 이마에서 증발하는 양도 바뀝니다.', 'A follows the diary or experiment. B can change the living window opening or wipe the glass. Temperature, activity and sweat production stay fixed. Evaporation from the shirt and forehead follows local humidity.')}</p>
         <p>${t('실내 습도를 바꾸면 공기 중 수분을 새 값으로 맞춥니다. 유리에 남은 물은 유지합니다. 한 방 안은 고르게 섞이고, 창을 닫아도 시간당 0.5회 환기됩니다. 유리 온도는 직접 정한 가정입니다.', 'A humidity change resets the air, preserving liquid on glass. Each zone is well mixed. The closed home exchanges air 0.5 times per hour. Glass temperature is an assumption.')}</p>
         <p>${t('이슬점보다 유리가 차면 물이 맺힐 수 있습니다. 유리가 따뜻해진 뒤에도 마를 시간이 필요합니다. 물방울 모양과 흐른 자국은 모의 표현입니다. 실제 주거·건강 판단에 쓰지 마세요.', 'Water can collect when glass is cooler than the dew point. A warmer surface takes time to dry. Drop shapes and trails are illustrative. Do not use for building or health decisions.')}</p>
        </details>
@@ -146,6 +150,7 @@
     };
     const pressed = (k, on) => $(k).setAttribute('aria-pressed', String(on));
     const on = (key, type, fn) => $(key).addEventListener(type, fn, { signal });
+    const saved = new Map();
     let home,
       mode,
       flat,
@@ -175,8 +180,22 @@
       $(id).title = text;
       $(id).setAttribute('aria-label', text);
     };
+    const wipe = S.HomeWipeView.create({
+      scope,
+      t,
+      $,
+      signal,
+      redraw,
+      refresh,
+      selectB: () => {
+        key = 'b';
+        layer = 'pane';
+      },
+      stop: () => play(false),
+    });
     function play(on) {
       playing = on;
+      if (point && pair && home) wipe.status(point, zone, key, flat, playing);
       pressed('play', on);
       elapsed = 0;
       $('play').innerHTML = S.WorldView.icon(on ? 'pause' : 'play', 14);
@@ -184,7 +203,7 @@
     }
     function settingsNow() {
       const values = Object.fromEntries(settings.map((k) => [k, $(k).valueAsNumber]));
-      return { ...values, mode, dish: $('dish').value, cover: $('cover').checked };
+      return { ...values, ...wipe.config(), mode, dish: $('dish').value, cover: $('cover').checked };
     }
     function labels() {
       for (const k of settings) {
@@ -214,6 +233,7 @@
         ['film', '유리에 남음', 'On all glass'],
         ['returned', '유리에서 증발', 'From glass'],
         ['drained', '유리에서 흘러내림', 'Glass runoff'],
+        ['wiped', '천으로 옮김', 'On towel'],
         ['bulk', '공기 포화 초과', 'Bulk excess'],
         ['sweat', '추가 땀 분비', 'Extra sweat'],
         ['cloth', '옷에 남음', 'In shirt'],
@@ -259,7 +279,8 @@
           peak = p.at;
         }
         const damp = wet(sample(p, 'b'));
-        if (previous && !damp && p.at > pair.switchAt && dry === null) dry = p.at;
+        if (previous && !damp && p.at > (pair.config.sameWindow ? pair.begin : pair.switchAt) && dry === null)
+          dry = p.at;
         previous = damp;
       }
       limit = layer === 'rh' ? 100 : Math.max(0.1, max * 1.05);
@@ -281,7 +302,14 @@
           .map((p, i) => (i ? 'L' : 'M') + x(p.at).toFixed(2) + ' ' + y(measure(p, k)).toFixed(2))
           .join('');
       $('graph').innerHTML = `<path d="M5 8H315M5 37.5H315M5 67H315" stroke="#f4fdff21" fill="none"/>
-      <path d="M${x(pair.switchAt)} 3V68" stroke="${tone.b}" stroke-dasharray="3 3" opacity=".65"/>
+      ${pair.config.sameWindow ? '' : `<path d="M${x(pair.switchAt)} 3V68" stroke="${tone.b}" stroke-dasharray="3 3" opacity=".65"/>`}
+      ${(pair.config.wipes?.actions ?? [])
+        .filter((e) => e.at >= pair.begin && e.at <= pair.end)
+        .map(
+          (e) =>
+            `<path d="M${x(e.at)} 2V68" stroke="#a6efe6" opacity=".32"/><circle cx="${x(e.at)}" cy="4" r="2.6" fill="#baf2f9"/>`,
+        )
+        .join('')}
       ${sides.map((k) => `<path d="${line(k)}" stroke-width="2.1" stroke="${tone[k]}" fill="none" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`).join('')}`;
     }
     function showTime(minute) {
@@ -290,13 +318,16 @@
       point = pair.read(at);
       const room = sample(point);
       const prev = at > pair.begin ? sample(pair.read(at - 1)) : null;
-      const state = wet(room)
-        ? prev && room.depth + 1e-5 < prev.depth
-          ? t('마르는 중', 'Drying')
-          : prev && room.depth > prev.depth + 1e-5
-            ? t('물 맺히는 중', 'Condensing')
-            : t('젖은 유리', 'Wet glass')
-        : t('마른 유리', 'Dry glass');
+      const justWiped = point[key].patches?.[zone]?.some((p) => p.at === at);
+      const state = justWiped
+        ? t('닦은 직후', 'Just wiped')
+        : wet(room)
+          ? prev && room.depth + 1e-5 < prev.depth
+            ? t('마르는 중', 'Drying')
+            : prev && room.depth > prev.depth + 1e-5
+              ? t('물 맺히는 중', 'Condensing')
+              : t('젖은 유리', 'Wet glass')
+          : t('마른 유리', 'Dry glass');
       panel.dataset.at = String(at);
       panel.dataset.branch = key;
       panel.dataset.room = W.names[zone];
@@ -378,6 +409,7 @@
           ' ' +
           (layer === 'rh' ? t('%p', 'pp') : unit()),
       );
+      wipe.status(point, zone, key, flat, playing);
       ledger();
       redraw();
     }
@@ -413,6 +445,7 @@
         .join(' · ');
     }
     function refresh(initial = false, rebuild = false) {
+      wipe.cancel();
       play(false);
       const c = settingsNow();
       let next;
@@ -452,6 +485,13 @@
     }
     function select(cfg) {
       mode = cfg.mode;
+      base = pair = point = null;
+      const savedMode = saved.get(mode);
+      const visits = cfg.track?.stops.filter((s) => s.step.job.wipe).map((s) => s.step.at) ?? [];
+      wipe.use(mode, visits, cfg.wipe);
+      key = savedMode?.key ?? (visits.length || cfg.wipe ? 'b' : 'a');
+      layer = savedMode?.layer ?? 'pane';
+      if (savedMode) cfg = savedMode.cfg;
       panel.dataset.mode = mode;
       for (const k of modes) pressed(k, k === mode);
       $('route').hidden = !route;
@@ -469,6 +509,8 @@
       for (const name of ['plan', 'air', 'balance', 'method']) $(name).open = false;
       panel.scrollTop = 0;
       refresh(true, true);
+      const time = savedMode?.at ?? visits[0];
+      if (pair && time != null) showTime(time);
     }
     function switchRoom(i) {
       zone = i;
@@ -496,6 +538,8 @@
     function hide() {
       if (panel.hidden) return;
       play(false);
+      wipe.reset();
+      saved.clear();
       panel.hidden = overlay.hidden = true;
       delete scope.dataset.dew;
       home = pair = point = base = trial = route = null;
@@ -505,6 +549,8 @@
     function update(day) {
       if (panel.hidden || day === home) return;
       home = day;
+      wipe.reset();
+      saved.clear();
       route = null;
       select({ mode: 'history' });
     }
@@ -512,10 +558,11 @@
       if (panel.hidden) return;
       if (modes.includes(k)) {
         if (k === mode || (!route && k === 'route')) return;
-        if (mode === 'trial') trial = settingsNow();
+        saved.set(mode, { cfg: settingsNow(), at, key, layer });
         select(k === 'trial' ? trial : k === 'route' ? route : { mode: 'history' });
       } else if (k.startsWith('room') && /^room[0-2]$/.test(k)) switchRoom(Number(k.at(-1)));
       else if (!pair) return;
+      else if (wipe.command(k)) return;
       else if (layers.includes(k)) {
         layer = k;
         graph();
@@ -597,8 +644,10 @@
         scene.sky = route.setup.sky ?? scene.sky;
         scene.lights = route.setup.lights ?? scene.lights;
       }
+      wipe.place(scene, rect);
       if (flat) {
-        scene.dewDiagram = (ctx) => diagram(ctx, rect);
+        scene.dewDiagram = (ctx) =>
+          S.HomeGlassPlan.draw(ctx, rect, zone, point, key, tone, wipe.armed, scene.wipeMask, minute);
         return;
       }
       scene.plan = false;
@@ -629,47 +678,6 @@
         pose.zoom;
       scene.windowShot = { eye, target, fov: 2 * Math.atan((span * h) / height) };
     }
-    function diagram(ctx, rect) {
-      const { x, y: top, width: w, height: h } = rect;
-      ctx.save();
-      ctx.fillStyle = '#162a39';
-      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-      ctx.translate(x, top);
-      const sky = ctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, '#284965');
-      sky.addColorStop(1, '#162939');
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, w, h);
-      const y = 47,
-        height = Math.max(40, h - 147),
-        width = Math.min(580, w - 34),
-        left = (w - width) / 2;
-      ctx.fillStyle = '#9abaca';
-      ctx.fillRect(left, y, width, height);
-      for (const k of sides) {
-        const r = sample(point, k);
-        const X = left + (k === 'a' ? 0 : width / 2),
-          center = X + width / 4;
-        const weight = 1 - Math.exp(-0.22 * r.depth);
-        ctx.fillStyle = 'rgba(19,44,62,' + (0.83 - 0.63 * weight) + ')';
-        ctx.fillRect(X + 2, y + 2, width / 2 - 4, height - 4);
-        for (let n = 0; n < 260 * weight; n++) {
-          const x = X + 6 + (width / 2 - 12) * ((n * 0.616141) % 1);
-          const v = y + 6 + (height - 12) * ((Math.sin(n * 31.59) + 1) / 2);
-          ctx.fillStyle = 'rgba(225,251,255,.44)';
-          ctx.beginPath();
-          ctx.ellipse(x, v, 0.8 + (n % 6) * 0.33, 1.45 + (n % 6) * 0.45, 0, 0, 2 * Math.PI);
-          ctx.fill();
-        }
-        ctx.fillStyle = '#102434e3';
-        ctx.fillRect(X + 4, y + height / 2 - 16, width / 2 - 8, 32);
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 14px system-ui';
-        ctx.fillStyle = tone[k];
-        ctx.fillText(k.toUpperCase() + ' · ' + depth(r) + ' µm', center, y + height / 2 + 5);
-      }
-      ctx.restore();
-    }
     return {
       show,
       hide,
@@ -677,6 +685,7 @@
       update,
       advance,
       place,
+      wipe,
       get active() {
         return !panel.hidden;
       },

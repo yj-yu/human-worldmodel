@@ -25,6 +25,13 @@
     if (!b) throw new RangeError('dewSyntax');
   }
   const integer = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
+  // Only an explicit, complete action goes into the reversible comparison.
+  // Do not promote arbitrary text about windows or wiping to an action.
+  function wiping(s) {
+    return /^(?:(?:거실\s*)?(?:유리창?|창(?:문|유리)?)(?:을|를)?\s*(?:한\s*번\s*)?(?:닦고|닦기|닦아(?:\s*(?:줘|주세요))?|닦는다)|wipe\s+(?:the\s+)?(?:living(?:\s+room)?\s+)?(?:window|glass)(?:\s+once)?)[.!? ]*$/iu.test(
+      s,
+    );
+  }
   // A suffix delegates the preceding free-form plan to the ordinary
   // household parser. No special-case interpretation of meals or motion.
   function request(raw) {
@@ -32,6 +39,7 @@
       .normalize('NFKC')
       .trim()
       .replace(/[.!? ]+$/u, '');
+    if (wiping(source)) return { mode: 'trial', wipe: true };
     const marker =
       /(?:^|[,;]\s*|\s+(?:그리고|and)\s+)(?:(?:거실\s*)?창(?:문|가|유리)?(?:의|에)?\s*)?(?:결로|(?:맺힌\s*)?물방울|맺힌\s*물|이슬점|(?:show\s+)?(?:window\s+)?(?:condensation|dew\s+point|moisture\s+on\s+(?:the\s+)?window))(?=$|\s|[을를이])(?:을|를|이)?(?:\s*(?:보기|보여\s*줘|확인|알려\s*줘))?(?:\s*(비교|실험|compare|study))?/iu.exec(
         source,
@@ -111,7 +119,8 @@
     const config = { glass, supply, mixing, fabric, zones };
     const switchAt = begin + Math.min(after, end - begin);
     const a = W.create(day, config);
-    const b = W.create(day, { ...config, switchAt, opening });
+    const wipes = spec.wipes;
+    const b = W.create(day, { ...config, switchAt, opening: spec.sameWindow ? null : opening, wipes });
     const values = [];
     let j = 0;
     for (let t = begin; t <= end; t++) {
@@ -145,6 +154,7 @@
     'condensed',
     'returned',
     'drained',
+    'wiped',
     'bulk',
     'error',
   ];
@@ -167,6 +177,7 @@
     'condensed',
     're_evaporated',
     'glass_runoff',
+    'towel',
     'bulk_excess',
     'residual',
   ];
@@ -192,6 +203,8 @@
         'ventilation_L_min',
         'glucose_mg_dL',
         'body_vapour_g',
+        'same_opening',
+        ...W.names.slice(0, 3).flatMap((room) => [room + '_wiped_area_m2', room + '_wiped_film_g']),
         ...massNames.map((name) => name + '_g'),
         ...W.names.flatMap((name) =>
           ['rh_pct', 'vapour_hPa', 'dew_C', 'air_g', 'glass_g', 'film_um'].map((k) => name + '_' + k),
@@ -219,6 +232,14 @@
             pair.config.fabric,
             ...['hr', 'ventilation', 'glucose'].map((name) => format(pair.day.run.data[name][point.at])),
             format(fromBody(s)),
+            pair.config.sameWindow ? 1 : 0,
+            ...W.names.slice(0, 3).flatMap((_, i) => {
+              const wiped = s.patches?.[i]?.filter((p) => p.id) ?? [];
+              return [
+                wiped.reduce((n, p) => n + p.area, 0),
+                wiped.reduce((n, p) => n + p.area * p.depth, 0),
+              ].map(format);
+            }),
             ...massKeys.map((name) => format(s[name])),
             ...s.rooms.flatMap((r) =>
               [r.humidity, r.pressure * 10, r.dew, r.mass, r.film, r.depth].map(format),
@@ -228,5 +249,5 @@
       }
     return new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
   }
-  S.HomeDew = Object.freeze({ defaults, request, trial, setup, paired, fromBody, csv });
+  S.HomeDew = Object.freeze({ defaults, request, wiping, trial, setup, paired, fromBody, csv });
 })(globalThis);

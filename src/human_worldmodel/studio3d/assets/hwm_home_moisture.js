@@ -80,6 +80,7 @@
       condensed: 0,
       returned: 0,
       drained: 0,
+      wiped: 0,
       bulk: 0,
       temperature: room.temperature,
       setting: room.humidity,
@@ -118,6 +119,7 @@
       s.inlet -
       s.outlet -
       s.drained -
+      s.wiped -
       s.bulk -
       sum(s.mass) -
       sum(s.film)
@@ -146,7 +148,12 @@
         last = dt;
       }
       for (let i = 0; i < 3; i++) {
-        const net = Math.max(-s.film[i], (s.mass[i] - threshold * volume[i]) * fractions[i]);
+        const excess = s.mass[i] - threshold * volume[i];
+        if (s.patches?.[i]) {
+          S.HomeWipe.exchange(s, i, excess, fractions[i], transfer / volume[i], dt * 0.5, filmLimit, area[i]);
+          continue;
+        }
+        const net = Math.max(-s.film[i], excess * fractions[i]);
         s.mass[i] -= net;
         const total = s.film[i] + net;
         s.film[i] = Math.min(area[i] * filmLimit, total);
@@ -234,6 +241,8 @@
       condensed: s.condensed,
       returned: s.returned,
       drained: s.drained,
+      wiped: s.wiped,
+      patches: s.patches ? S.HomeWipe.snapshot(s.patches) : null,
       bulk: s.bulk,
       error: balance(s),
       sweat: cloth.input,
@@ -261,7 +270,11 @@
       flow = null,
       boil = null,
       vent = opening(first, entry.at);
-    const samples = [snapshot(s, entry.at, where, cfg, body, vent)];
+    const capture = (at) => {
+      if (cfg.wipes) S.HomeWipe.lift(s, cfg.wipes.timeline.get(at), area);
+      return snapshot(s, at, where, cfg, body, vent);
+    };
+    const samples = [capture(entry.at)];
     function advance(room, t) {
       const gap = opening(room, t);
       if (previous !== room || gap !== vent) {
@@ -301,7 +314,7 @@
         flow(s, 60 - b, where, release);
         s.cooking += (b - a) * boil.rate;
       } else flow(s, 60, where, release);
-      samples.push(snapshot(s, t + 1, where, cfg, body, vent));
+      samples.push(capture(t + 1));
     }
     // During replay a run can be visible through a shorter prefix. Use
     // the visit that owns each minute and preserve completed samples.

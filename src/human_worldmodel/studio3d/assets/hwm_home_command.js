@@ -378,7 +378,8 @@
     if (dew) {
       if (!dew.text) return { dew };
       if (S.HomeDew.request(dew.text)) fail('dewSyntax');
-      const plan = await read(dew.text, record, analyze);
+      const nested = await read(dew.text, record, analyze);
+      const plan = nested.dew?.plan ?? nested;
       if (
         !plan.jobs?.some((job) => !job.visit && job.id !== 'window') ||
         plan.suggested ||
@@ -487,7 +488,19 @@
     const goal = S.HomeOvernight?.request(request?.text ?? direct);
     if (goal) return overnight(goal, request?.edit);
     const route = async (source, day) => {
-      const action = await S.HomeResponse.read(source, day, analyze);
+      const action = await S.HomeResponse.read(source, day, analyze, true);
+      if (action.jobs?.some((j) => j.wipe)) {
+        if (
+          food ||
+          air ||
+          trace ||
+          action.suggested ||
+          action.condition ||
+          !action.jobs.some((j) => !j.visit && j.id !== 'window')
+        )
+          fail('dewSyntax');
+        return { dew: { mode: 'route', plan: action } };
+      }
       if (food) {
         if (
           !action.condition &&
@@ -524,6 +537,7 @@
     if (!request.text) return { jobs: [], setup };
     const action = await route(request.text, setup.day);
     if (action.sky) fail('roomSyntax');
+    if (action.dew) return { dew: { ...action.dew, plan: { ...action.dew.plan, setup } } };
     return {
       jobs: action.id ? [{ id: action.id, visit: true }] : action.jobs,
       ...(action.condition ? { condition: action.condition } : {}),

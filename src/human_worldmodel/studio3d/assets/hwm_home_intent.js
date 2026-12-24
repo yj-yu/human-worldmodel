@@ -350,7 +350,7 @@
     if (minutes !== undefined && (minutes < 1 || minutes > choices[0].left)) error('homeLeftTime');
     return { id: 'table', input: H.resume(day, choices[0].at, minutes) };
   }
-  function clauses(source, windowMentioned) {
+  function clauses(source, windowMentioned, wipes) {
     // Join “an hour and a half” before splitting independent actions at “and”.
     const text = S.ScenarioPrompt.joinDurations(source);
     const slices = text
@@ -374,12 +374,13 @@
       .replace(/열어\s*(?:두고|놓고)\s*/gu, '열고 ')
       .replace(/(설거지(?:를)?\s*(?:\d+\s*분(?:간|\s*동안)?)?\s*)하고\s*나서\s*/gu, '$1하고 ')
       .replace(/(설거지(?:를)?\s*)(?:한\s*)?(?:후|뒤)(?:에)?\s*/gu, '$1하고 ')
+      .replace(/닦(?:고\s*나서|은\s*(?:후|뒤|다음)(?:에)?)\s*/gu, '닦고 ')
       .replace(/자고\s*(?:일어나서|나서)\s*/gu, '자고 ')
       .replace(/씻(?:고\s*나서|은\s*(?:후|뒤)(?:에)?)\s*/gu, '씻고 ')
       .replace(/(?:소변(?:을)?\s*본|쉬(?:를)?\s*한|배뇨한)\s*(?:후|뒤)(?:에)?\s*/gu, '소변 보고 ')
       .replace(/(?:타고|탄\s*(?:후|뒤)에?)\s*(?=(?:(?:다시|거실)\s*)?(?:창문|창|닫아|닫고|닫기|환기))/gu, '타고 ')
       .split(
-        /(?<=끓이고|열고|열어두고|열어놓고|닫고|환기하고|먹고|마시고|씻고|설거지(?:를)?\s*(?:\d+\s*분(?:간|\s*동안)?)?\s*하고|보고|배뇨하고|쉬(?:를\s*)?하고|한 다음|앉고|쉬고|자고(?!\s*싶어)|타고|휴식하고|작업하고|일하고|타이핑하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
+        /(?<=끓이고|닦고|열고|열어두고|열어놓고|닫고|환기하고|먹고|마시고|씻고|설거지(?:를)?\s*(?:\d+\s*분(?:간|\s*동안)?)?\s*하고|보고|배뇨하고|쉬(?:를\s*)?하고|한 다음|앉고|쉬고|자고(?!\s*싶어)|타고|휴식하고|작업하고|일하고|타이핑하고)\s*|(?:\s*[,，;]\s*|\s*그리고\s*|\s+(?:and(?: then)?|then)\s+)/iu,
       )
       .map((s) => s.trim())
       .filter(Boolean);
@@ -406,6 +407,12 @@
       if (leftover) {
         flush();
         parts.push({ leftover });
+        continue;
+      }
+      if (wipes && S.HomeDew?.wiping(s)) {
+        flush();
+        mentioned = true;
+        parts.push({ jobs: [{ id: 'window', visit: true, wipe: true }] });
         continue;
       }
       const jobs = opening(s, mentioned);
@@ -497,7 +504,7 @@
       return 'snow';
     return null;
   }
-  async function read(raw, day, analyze, windowMentioned = false, keepReferences = false) {
+  async function read(raw, day, analyze, windowMentioned = false, keepReferences = false, wipes = false) {
     const text = raw.normalize('NFKC').trim();
     if (!text) error('empty');
     if (text.length > S.ScenarioPrompt.MAX_LENGTH) error('long');
@@ -506,7 +513,7 @@
     const id = destination(text);
     if (id) return { id };
     const tail = ending(text);
-    const parts = clauses(tail ? tail.text : text, windowMentioned);
+    const parts = clauses(tail ? tail.text : text, windowMentioned, wipes);
     if (!parts.length || parts.length > 24) error('count');
     const jobs = [];
     let cursor = day,
@@ -547,6 +554,10 @@
       }
       for (const item of items) {
         if (jobs.length >= 24) error('count');
+        if (item.wipe) {
+          jobs.push(item);
+          continue;
+        }
         if (item.id === 'window') cursor = H.vent(cursor, item.input.opening);
         else if (item.id === 'wait') cursor = H.wait(cursor, item.input.duration);
         else cursor = H.use(cursor, M.stations[item.id][0], item.id, item.input);

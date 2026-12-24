@@ -2640,7 +2640,7 @@
     else if (options.overnight) reviewOvernight({}, null, !day.at && !day.events.length);
     else if (options.swallow) previewBite(true);
     else if (options.bite) previewBite();
-    else if (options.dew) scene.showDew('', { mode: 'trial' });
+    else if (options.dew || options.wipe) scene.showDew('', { mode: 'trial', wipe: options.wipe });
     else if (options.forehead) scene.showForehead('', { compare: true });
     else if (options.face && !scene.flat) scene.showFace();
     else if (options.face || options.pupil) scene.showPupil('');

@@ -446,7 +446,11 @@
       keyStudy?.reset();
       shirt.hide();
       if (portrait) {
-        if (['#world/face', '#world/pupil', '#world/forehead', '#world/dew'].includes(root.location?.hash)) {
+        if (
+          ['#world/face', '#world/pupil', '#world/forehead', '#world/dew', '#world/wipe'].includes(
+            root.location?.hash,
+          )
+        ) {
           try {
             root.history.replaceState(root.history.state, '', '#world/home');
           } catch {
@@ -1992,7 +1996,7 @@
         canvas,
         'wheel',
         (e) => {
-          if (!blocked() && !drag?.sash) {
+          if (!blocked() && !drag?.sash && !dew.wipe.painting) {
             e.preventDefault();
             adjust(Math.exp(-e.deltaY * 0.0014));
           }
@@ -2015,6 +2019,10 @@
         wake();
         canvas.setPointerCapture(e.pointerId);
         const [x, y] = point(e);
+        if (dew.active && dew.wipe.down(view, e.pointerId, x, y, renderer?.glassProbe)) {
+          e.preventDefault();
+          return;
+        }
         touch.set(e.pointerId, [x, y]);
         if (touch.size === 2) {
           gesture = M.dist(...touch.values());
@@ -2028,6 +2036,7 @@
         }
       });
       on(canvas, 'pointermove', (e) => {
+        if (dew.active && dew.wipe.move(view, e.pointerId, ...point(e))) return;
         if ($('cleaner')) return followDial(e);
         if (!touch.has(e.pointerId)) {
           if (
@@ -2084,6 +2093,7 @@
         redraw();
       }
       function end(e) {
+        if (dew.active && dew.wipe.end(e.pointerId, e.type === 'pointerup' && !blocked())) return;
         if (dial?.id === e.pointerId) return endDial(e);
         touch.delete(e.pointerId);
         if (!drag || drag.id !== e.pointerId) return;
