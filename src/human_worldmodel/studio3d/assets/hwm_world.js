@@ -2619,6 +2619,7 @@
       stage = Stage.stage(host, st, {
         covered: [
           '#world/home',
+          '#world/compose',
           '#world/night',
           '#world/bed',
           '#world/overnight',
@@ -2659,6 +2660,7 @@
     // an assay value, profile, free-text action or a model download.
     const publicViews = new Map([
       ['#world/home', ['apartment']],
+      ['#world/compose', ['apartment', { compose: true }]],
       ['#world/night', ['apartment', { night: true }]],
       ['#world/overnight', ['apartment', { overnight: true }]],
       ['#world/meal-time', ['apartment', { mealTime: true }]],

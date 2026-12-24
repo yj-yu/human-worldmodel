@@ -125,6 +125,7 @@
       animating = false,
       busy = false;
     let draft = null;
+    let composer = null;
     let uro = null;
     let cut = null,
       incoming = null,
@@ -135,6 +136,7 @@
     const busyNow = () => busy || animating || !!player.target || !!route.length;
     const panelTitle = (id) =>
       ({
+        compose: t('일정 만들기', 'Plan my day'),
         places: t('어디로 갈까요?', 'Where to?'),
         time: t('집 설정', 'Home settings'),
         device: t('공기청정기', 'Air purifier'),
@@ -519,7 +521,44 @@
       $('shelves').hidden = true;
       scene.redraw();
     }
+    function endComposer() {
+      if (!composer) return;
+      composer.dispose();
+      composer = null;
+      if (root.location.hash === '#world/compose') {
+        try {
+          root.history.replaceState(root.history.state, '', '#world/home');
+        } catch {
+          /* Local export. */
+        }
+      }
+    }
+    function compose() {
+      if (busyNow()) return;
+      show('compose', S.HomeComposerView.markup(t));
+      composer = S.HomeComposerView.create($('compose'), {
+        l,
+        record: { day, lights, sky },
+        player,
+        initial: $('input').value,
+        errorText,
+        largeMeal,
+        remember: (text) => {
+          $('input').value = text;
+        },
+        save: a.save,
+        confirm(text, forecast, inspect) {
+          if (!forecast) return read(text);
+          try {
+            previewJourney(inspect, forecast);
+          } catch (e) {
+            error(e);
+          }
+        },
+      });
+    }
     function close(focus = true) {
+      endComposer();
       uro?.dispose();
       uro = null;
       if (journey) endJourney();
@@ -565,6 +604,7 @@
       uro = S.HomeUroView.create(content, day, l, a.save, at);
     }
     function show(page, html) {
+      endComposer();
       uro?.dispose();
       uro = null;
       scene.cancel();
@@ -1520,7 +1560,7 @@
           /* Opaque local export. */
         }
       }
-      const button = scope.querySelector('[data-hm="task-tour"]');
+      const button = scope.querySelector(composer ? '[data-co="preview"]' : '[data-hm="task-tour"]');
       if (button) button.focus({ preventScroll: true });
       scene.redraw();
     }
@@ -1598,12 +1638,14 @@
       });
       scene.redraw();
     }
-    function previewJourney(inspect = false) {
+    function previewJourney(inspect = false, forecast = null) {
       overnight?.pause();
       const visits =
         open === 'tasks' ? proposedTasks?.forecast.selected?.steps : proposed.map((job) => ({ job }));
-      if ((!overnight?.track && !visits?.length) || journey || busyNow()) return;
-      const track = overnight?.track ?? S.HomeJourney.build(roomDraft?.day ?? day, player, visits);
+      const preview = forecast?.track ?? overnight?.track;
+      if ((!preview && !visits?.length) || journey || busyNow()) return;
+      const setup = forecast?.result.setup ?? roomDraft;
+      const track = preview ?? S.HomeJourney.build(setup?.day ?? day, player, visits);
       journey = S.HomeJourneyView.create({
         inspect,
         scope,
@@ -1615,8 +1657,8 @@
         save: (d) => a.save(csv(d), 'home-forecast.csv'),
         choice: { adopt: adoptBranch, save: a.save, analyze: a.analyze, errorText },
         weather: overnight?.weather ?? {
-          lights: roomDraft?.lights ?? lights,
-          sky: roomDraft?.sky ?? sky,
+          lights: setup?.lights ?? lights,
+          sky: setup?.sky ?? sky,
           sun,
         },
       });
@@ -2195,6 +2237,7 @@
             scene.hideSection();
             return inside.command(k);
           }
+          if (k === 'compose') return compose();
           if (k === 'breeze-open') return previewBreeze();
           if (k === 'back') return close();
           if (k === 'uro-visit' && open === 'uro') {
@@ -2521,7 +2564,8 @@
     status('');
     refresh();
     scene.wake();
-    if (options.mealTime)
+    if (options.compose) compose();
+    else if (options.mealTime)
       reviewOvernight(
         { ...S.HomeOvernight.timing(), urineTrace: options.urineTrace },
         null,
@@ -2559,6 +2603,7 @@
     }
     return {
       dispose() {
+        composer?.dispose();
         if (animating) scene.cancel();
         journey?.dispose();
         journey = null;

@@ -1,0 +1,156 @@
+'use strict';
+const assert = require('node:assert/strict');
+for (const part of [
+  'food_data foods dynamics session prompt home_map home_sun home_outdoor home_day home_air home_particles home_hob home_tray',
+  'response response_language home_intent home_response home_command home_compare home_living home_tasks',
+  'breath_data pedal_data pedal_model lung_model home_player home_footsteps home_mesh home_hob_render',
+  'home_pedal home_serving home_cup home_dishes home_wash home_breath home_typing home_clip home_journey home_reach',
+  'walkway_motion home_gait chair_motion home_chair home_uroflow home_bath home_branch time_use_data prior_duration_data',
+  'home_rhythm home_archive bed_motion home_bed home_overnight meal_model pathway specimen home_trace home_intake home_composer',
+])
+  for (const name of part.split(' ')) require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
+
+const S = globalThis.HWMStudio,
+  C = S.HomeComposer,
+  H = S.HomeDay;
+const ko = (k) => k,
+  en = (_, e) => e;
+const record = {
+  sky: 'clear',
+  lights: 'auto',
+  day: H.initial({
+    person: {
+      mass: 71.92,
+      height: 175,
+      hr: 57.31,
+      glucose: 88.9,
+      fitness: 44,
+      flow: 3.7,
+      renal: S.Dynamics.kidney(),
+    },
+  }),
+};
+const player = S.HomePlayer.initial();
+const draft = (text) => C.project(text, record, player);
+const near = (a, b) => assert(Math.abs(a - b) < 1e-7, a + ' != ' + b);
+function edit() {
+  const text = '초코파이 한 상자 먹고 한 시간 뒤 소변';
+  const [box, hour] = C.slots(text);
+  assert.deepEqual([box.value, hour.value], [12, 60]);
+  assert.equal(C.change(text, hour, 15), '초코파이 한 상자 먹고 15분 뒤 소변');
+  assert.equal(C.change(text, box, 1), '초코파이 1개 먹고 한 시간 뒤 소변');
+  assert.throws(() => C.change('다른 계획', box, 3), RangeError);
+  assert.throws(() => C.change(text, box, -1), RangeError);
+  assert.throws(() => C.change(text, hour, Infinity), RangeError);
+  const enText = 'Eat half a box of Choco Pies, wait an hour, pee';
+  const parts = C.slots(enText);
+  assert.deepEqual(
+    parts.map((s) => s.value),
+    [6, 60],
+  );
+  assert.equal(C.change(enText, parts[0], 1), 'Eat 1 Choco Pie, wait an hour, pee');
+  assert.equal(C.change(enText, parts[1], 1), 'Eat half a box of Choco Pies, wait 1 minute, pee');
+  const units = C.slots(
+    '실내온도 26도 창문 35% 열고 실내 자전거 110와트 75rpm 20분, 물 1,200mL, 사과 80g, 한 시간 반 휴식',
+  );
+  assert.deepEqual(
+    units.map((s) => s.kind),
+    ['degrees', 'percent', 'watts', 'rpm', 'minutes', 'ml', 'grams', 'minutes'],
+  );
+  assert.deepEqual(
+    units.map((s) => s.value),
+    [26, 35, 110, 75, 20, 1200, 80, 90],
+  );
+  assert.deepEqual(
+    C.slots(
+      '10시 30분에 도착, 2개월, 미세먼지 2021-12-07, open a window, half a glass, 2 weeks, ' +
+        '9'.repeat(390) +
+        'W',
+    ),
+    [],
+  );
+  return text;
+}
+async function vocabulary() {
+  for (const t of [ko, en]) {
+    for (const id of S.Foods.labels) {
+      const meal = await draft(C.phrase('food-' + id, t));
+      assert.equal(meal.result.jobs[0].id, 'table');
+      assert(meal.length > 0);
+    }
+    for (const [key] of C.actions) {
+      const q = await draft(C.append('', key, t));
+      assert(key === 'heat' ? q.result.setup : q.track, key);
+    }
+    const text = ['wind', 'ergometer', 'clock', 'heat'].reduce((s, k) => C.append(s, k, t), '');
+    assert(text.startsWith(C.phrase('heat', t)));
+    const forecast = await draft(text);
+    assert.equal(forecast.length, 30);
+    assert.equal(forecast.day.opening, 50);
+    const [rate] = C.values(C.align(forecast), 'ventilation');
+    assert(rate.peak > rate.first);
+    assert.equal(rate.series.length, 31);
+  }
+}
+async function compare(text) {
+  const a = await draft(text),
+    b = await draft(C.change(text, C.slots(text)[0], 1));
+  const pair = C.align(b, a);
+  assert.equal(a.length, 81);
+  assert.equal(b.length, 66);
+  assert.equal(a.samples[0].at, 80);
+  assert.equal(b.samples[0].at, 65);
+  near(a.samples[0].weightVolumePct, 0.00597533156);
+  near(b.samples[0].weightVolumePct, 0.00416371867);
+  assert.deepEqual(
+    pair.items.map((t) => t.rest),
+    [0, 15],
+  );
+  assert.equal(pair.length, 81);
+  const [left, right] = C.values(pair, 'glucose');
+  near(left.peak, 196.13076287);
+  near(right.peak, 106.97406122);
+  near(right.last, H.wait(b.day, 15).run.data.glucose[81]);
+  assert.equal(b.track.day.at, 66);
+  assert.deepEqual(
+    C.align(a, b).items.map((t) => t.rest),
+    [15, 0],
+  );
+  assert.throws(() => C.values(pair, 'unknown'), RangeError);
+  for (const [key] of C.metrics) {
+    const traces = C.values(pair, key);
+    for (const v of traces) assert(v.series.length === 82 && v.series.every(Number.isFinite));
+  }
+  const csv = C.csv(pair);
+  assert(!csv.includes('초코파이'));
+  const [header, ...rows] = csv
+    .trimEnd()
+    .split('\r\n')
+    .map((row) => row.split(','));
+  assert.equal(rows.length, 164);
+  assert(rows.every((row) => row.length === header.length));
+  const at = (k) => header.indexOf(k);
+  assert.equal(rows.filter((row) => row[at('added_rest')] === '1').length, 15);
+  const voids = rows.filter((row) => row[at('void_mL')] !== '');
+  assert.deepEqual(
+    voids.map((row) => +row[at('elapsed_min')]),
+    [80, 65],
+  );
+  near(+voids[0][at('urine_glucose_pct_w_v')], a.samples[0].weightVolumePct);
+  near(+rows.at(-1)[at('glucose_mg_dL')], right.last);
+  const second = await C.project('물 250mL 마시고 20분 뒤 소변', { ...record, day: a.day }, player);
+  assert.equal(second.samples.length, 1);
+  assert(second.samples[0].at > a.day.at);
+  assert.equal(C.values(C.align(second), 'glucose')[0].series.length, second.length + 1);
+}
+async function main() {
+  const before = JSON.stringify([record, player]);
+  const text = edit();
+  await compare(text);
+  await vocabulary();
+  assert.equal(JSON.stringify([record, player]), before);
+}
+main().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

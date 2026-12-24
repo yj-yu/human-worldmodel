@@ -194,6 +194,7 @@
  <div id="hm-guide"><kbd>WASD</kbd> ${t('이동', 'walk')} <kbd>${t('드래그', 'drag')}</kbd> ${t('둘러보기', 'look')} <kbd>E</kbd> ${t('사용', 'use')} <kbd>C</kbd> ${t('시점', 'camera')} ${btn('stance', t('서 있는 자세 (Q)', 'Quiet standing (Q)'), '<kbd>Q</kbd> ' + t('자세', 'sway'))} <em>${t('가구나 바닥을 눌러 이동', 'Tap furniture or floor to walk')}</em></div>
  <form class="hm-glass hm-dock" id="hm-dock">
  ${action('places', t('목적지', 'Places'), 'pin')}
+ ${btn('compose', t('일정 만들기', 'Plan my day'), icon('add', 17) + '<span>' + t('계획', 'Plan') + '</span>', 'hm-compose-start', 'aria-controls="hm-sheet"')}
  <input id="hm-input" aria-label="${t('행동이나 목적지 말하기', 'Action or destination')}" placeholder="${t('물 300mL 마시고 30분 뒤 소변', 'Water 300 mL, void in 30 min')}" autocomplete="off" maxlength="480"/>
  <button type="submit" id="hm-send" title="${t('동선 확인', 'Preview route')}" aria-label="${t('동선 확인', 'Preview route')}">${icon('send', 17)}</button>
  ${btn('wait', t('시간 보내기', 'Pass time'), icon('clock', 17) + `<span>${t('시간', 'Wait')}</span>`)}

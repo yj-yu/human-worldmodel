@@ -396,6 +396,72 @@ def test_window_breeze_replays_strips_and_only_hands_settings_back_for_review(st
     assert not requests and not errors
 
 
+def test_home_composer_keeps_the_clock_and_the_reference_during_preview(staged_page):
+    page, base, _, _ = staged_page
+    errors, requests = [], []
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/compose", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    pane = page.locator("#hm-root[data-mode=flat] #hm-compose")
+    pane.wait_for()
+    page.context.set_offline(True)
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+
+    def button(key):
+        return pane.locator(f'[data-co="{key}"]')
+
+    def value(key):
+        return float(pane.get_attribute("data-" + key))
+
+    def ready():
+        page.wait_for_selector('#hm-compose[data-state="ready"]')
+        assert pane.evaluate("e=>e.scrollWidth<=e.clientWidth")
+
+    page.fill("#hc-words", "초코파이 한 상자 먹고 한 시간 뒤 소변")
+    ready()
+    assert value("duration") == 81
+    assert value("void") == pytest.approx(0.00597533)
+    button("pin").click()
+    page.locator("#hc-slot-0").press("Home")
+    ready()
+    assert page.input_value("#hc-words") == "초코파이 1개 먹고 한 시간 뒤 소변"
+    assert value("duration") == 66 and value("horizon") == 81
+    assert value("value") == pytest.approx(99.86502)
+    assert value("reference") == pytest.approx(137.58761)
+    assert page.locator("#hc-warning").is_visible()
+    with page.expect_download() as item:
+        button("csv").click()
+    rows = list(csv.DictReader(io.StringIO(item.value.path().read_text(encoding="utf-8-sig"))))
+    assert len(rows) == 164
+    assert sum(int(q["added_rest"]) for q in rows) == 15
+    assert [q["elapsed_min"] for q in rows if q["void_mL"]] == ["80", "65"]
+    assert float(rows[-1]["glucose_mg_dL"]) == value("value")
+    button("key-bladder").click()
+    page.locator("#hc-seek").press("ArrowLeft")
+    assert value("elapsed") == 80
+    page.select_option("#hc-layer", "sample")
+    button("preview").click()
+    page.wait_for_selector("#hm-journey-trace")
+    page.locator('[data-hm="journey-back"]').click()
+    ready()
+    assert value("elapsed") == 80
+    assert value("reference") == float(rows[80]["bladder_mL"])
+    assert page.locator('#hm-root[data-actions="0"][data-minute="0"]').count() == 1
+    button("clear").click()
+    assert page.locator("#hc-result").is_hidden()
+    assert button("preview").is_hidden()
+    button("undo").click()
+    ready()
+    button("release").click()
+    assert value("horizon") == 66
+    assert button("csv").is_hidden()
+    button("review").click()
+    page.wait_for_selector('[data-hm="run"]')
+    assert page.evaluate("location.hash") == "#world/home"
+    assert not errors and not requests
+
+
 def test_inspired_air_keeps_the_route_when_the_fixed_sampler_moves(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 320, "height": 568})
