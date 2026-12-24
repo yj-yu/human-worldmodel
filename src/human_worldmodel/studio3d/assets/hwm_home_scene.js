@@ -1165,6 +1165,8 @@
       if (scope.dataset.idleMotion !== String(posing)) scope.dataset.idleMotion = String(posing);
       const time = preview ? preview.track(preview.fraction, scene.at) : walkingTime;
       scene.breezeTime = reduced ? 0 : time.elapsed;
+      scene.reduced = reduced;
+      scene.fastWalk = plan && player.target === 'walk' && !walkHold && callbacks.strollSpeed() >= 12;
       const body = S.HomeBreath.read(scene.data, scene.at, time);
       const idle = ticking && !preview && !walkHold && !player.walking;
       if (!preview && !player.walking && !posing && (!idle || reduced)) {
@@ -1369,6 +1371,8 @@
           if ($('organs').hidden) callbacks.inside();
         }
         if (animate && info.weatherMotion) weatherIdle();
+        scope.dataset.planUpdates = String(info.planHits);
+        scope.dataset.planDraw = info.planFraction.toFixed(4);
         scope.dataset.windows = String(info.windows);
         scope.dataset.streetWeather = String(!!info.streetWeather);
         scope.dataset.outside = scene.sky;

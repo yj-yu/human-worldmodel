@@ -1152,6 +1152,31 @@
         );
       } else gl.uniform4f(uniform, 0, 0, 0, 0);
     }
+    // The single-sample target survives presentation. At a fixed overhead
+    // camera, only the figure, contact patch and its cast shadow move
+    // between two steps. Include the *previous* footprint so uncovered
+    // pixels return to their original room materials on the next frame.
+    let planSnapshot = null,
+      planHits = 0,
+      planFraction = 1;
+    function reusePlan(key, view, width, height, data, center, ray, direct) {
+      const prior = planSnapshot;
+      planSnapshot = null;
+      planFraction = 1;
+      if (!key || !bodyBox) return false;
+      const box = S.HomeVisibility.planFootprint(view, width, height, center, ray, direct, bodyBox);
+      planSnapshot = { key, data, box };
+      if (prior?.key !== key || data !== prior.data) return false;
+      const region = S.HomeVisibility.planRegion(box, prior.box, width, height);
+      if (!region) return false;
+      const [x, y, w, h] = region;
+      if (w * h > 0.85 * width * height) return false;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(x, y, w, h);
+      planHits++;
+      planFraction = (w * h) / (width * height);
+      return true;
+    }
     function render(view, scene, moving = false, size = canvas) {
       const { plan, p, minute, lights, highlight } = scene;
       const fabric = scene.fabric ?? 'cotton';
@@ -1205,9 +1230,36 @@
       const faceView = stableFace ? [w, h, ...view.vp].join('|') : null;
       if (faceView && faceView === dialView && lastData === scene.data) moving = false;
       const holdDial = stableFace && !moving;
+      // At 12x or more the miniature can skip several seconds per frame.
+      // Sample distant leaves and curtains with the minute's sunlight on
+      // software WebGL. Normal-speed gusts still use the live cloth clock.
+      const breeze =
+        software && plan && moving && scene.fastWalk && !scene.reduced
+          ? { ...scene, breezeTime: (scene.at ?? 0) * 60 }
+          : scene;
+      const wind = flexible && S.HomeBreeze.sample(breeze);
+      const stillMap =
+        software &&
+        moving &&
+        plan &&
+        (!wind?.gain || scene.fastWalk || scene.reduced) &&
+        (scene.walking || scene.target || scene.pivot) &&
+        motion &&
+        gbuffer &&
+        ready &&
+        !loading &&
+        !scene.cabinet &&
+        !scene.airField &&
+        !scene.section &&
+        !scene.action &&
+        !scene.reach &&
+        !scene.wrist &&
+        !scene.portrait &&
+        !scene.strideStudy &&
+        !scene.sway;
       const factor = Math.min(
         root.devicePixelRatio || 1,
-        Math.sqrt((moving ? (software ? 125000 : 1572864) : 2250000) / (w * h)),
+        Math.sqrt((moving ? (software ? (stillMap ? 360000 : 125000) : 1572864) : 2250000) / (w * h)),
       );
       const width = Math.max(1, Math.round(w * factor)),
         height = Math.max(1, Math.round(h * factor));
@@ -1246,7 +1298,6 @@
             scene.section?.swallow,
           ].join('|')
         : null;
-      const wind = flexible && S.HomeBreeze.sample(scene);
       const stamp = [
         wind?.key,
         w,
@@ -1703,17 +1754,52 @@
       const offscreen = (quick || prepared) && motion?.(width, height);
       const deferred = !!(prepared && (!wide || offscreen));
       const edges = deferred && wide;
-      const depth = pass(
-        view,
-        deferred ? shader : quick ? fast : room,
-        width,
-        height,
-        plane,
-        undefined,
-        undefined,
-        deferred,
-        edges,
-      );
+      const key =
+        stillMap && offscreen && deferred
+          ? [
+              width,
+              height,
+              glossReady,
+              minute,
+              scene.at,
+              sunKey,
+              share,
+              climate,
+              sky,
+              scene.opening,
+              wind?.key,
+              dew,
+              scene.wipeMask?.token,
+              scene.leftover?.key,
+              scene.dishes?.map((p) => [p.at, p.food, p.left]),
+              S.HomeHobRender?.key(scene.pot),
+              screenToken,
+              capToken,
+              lastDial,
+              scene.weatherTime,
+              scene.curtains,
+              S.HomeMap.showDeck(scene),
+              highlight,
+              ...view.vp,
+            ].join('|')
+          : null;
+      const cropped = reusePlan(key, view, width, height, scene.data, center, ray, shadows && day[1] > 0.002);
+      let depth;
+      try {
+        depth = pass(
+          view,
+          deferred ? shader : quick ? fast : room,
+          width,
+          height,
+          plane,
+          undefined,
+          undefined,
+          deferred,
+          edges,
+        );
+      } finally {
+        if (cropped) gl.disable(gl.SCISSOR_TEST);
+      }
       // Visible panes and mirrors own other views of the arm. Leave the
       // original draw intact when even one reflection may change.
       if (holdDial && dialBlocks?.length && windows.info().windows === 0) dialView = faceView;
@@ -1780,6 +1866,8 @@
         triangles,
         quick,
         reusedRoom,
+        planHits,
+        planFraction,
         returns,
         contourReady: !!smoothCopy,
         coverageFrames,

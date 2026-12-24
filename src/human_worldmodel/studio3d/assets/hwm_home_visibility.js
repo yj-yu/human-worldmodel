@@ -222,6 +222,57 @@
     for (let i = 0; i < cones.length; i++) if (!outside(box, cones[i])) return true;
     return false;
   }
+  // Project the walking figure, the contact shadow and the full
+  // sweep of the directional shadow down to the floor slab.
+  function planFootprint(view, width, height, center, ray, direct, bodyBox) {
+    const m = view.vp;
+    let left = width,
+      right = 0,
+      bottom = height,
+      top = 0;
+    const grow = (x, y, z) => {
+      const w = m[3] * x + m[7] * y + m[11] * z + m[15];
+      if (w <= 0.04) {
+        left = bottom = 0;
+        right = width;
+        top = height;
+        return;
+      }
+      const a = width * 0.5 * (1 + (m[0] * x + m[4] * y + m[8] * z + m[12]) / w);
+      const b = height * 0.5 * (1 + (m[1] * x + m[5] * y + m[9] * z + m[13]) / w);
+      left = Math.min(left, a);
+      right = Math.max(right, a);
+      bottom = Math.min(bottom, b);
+      top = Math.max(top, b);
+    };
+    // Apply the same 1.2 m distance cutoff as footShadow. Include
+    // raised sills and a little of the floor slab below zero.
+    for (const dx of [-1.21, 1.21])
+      for (const dz of [-1.21, 1.21]) for (const y of [-0.32, 0.1]) grow(center[0] + dx, y, center[1] + dz);
+    for (const x of [bodyBox[0] - 0.035, bodyBox[3] + 0.035])
+      for (const y of [bodyBox[1] - 0.035, bodyBox[4] + 0.035])
+        for (const z of [bodyBox[2] - 0.035, bodyBox[5] + 0.035]) {
+          grow(x, y, z);
+          if (direct) {
+            // A room ray cannot travel more than 16 m. Bound near-
+            // horizontal projections before they pass behind the lens.
+            const d = Math.min(16, (y + 0.32) / Math.max(0.001, ray[1]));
+            grow(x - d * ray[0], y - d * ray[1], z - d * ray[2]);
+          }
+        }
+    return [left, bottom, right, top];
+  }
+  // Use whole 2x2 derivative quads with an extra edge margin for the
+  // shadow filter. Both the old and the new position need repainting.
+  function planRegion(box, prior, width, height) {
+    const lower = (i) => Math.max(0, 2 * Math.floor(Math.min(box[i], prior[i]) * 0.5) - 4);
+    const upper = (i, limit) => Math.min(limit, 2 * Math.ceil(Math.max(box[i], prior[i]) * 0.5) + 4);
+    const x = lower(0),
+      y = lower(1),
+      w = upper(2, width) - x,
+      h = upper(3, height) - y;
+    return w > 0 && h > 0 ? [x, y, w, h] : null;
+  }
   function create(patches, geometry) {
     let index = 0,
       base = 0;
@@ -308,6 +359,8 @@
   }
   S.HomeVisibility = Object.freeze({
     create,
+    planFootprint,
+    planRegion,
     bounds,
     planes,
     outside,

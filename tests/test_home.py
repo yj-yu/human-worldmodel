@@ -905,6 +905,53 @@ def test_start_later_than_waking_affects_pressure_and_sleep_history_only():
     )
 
 
+def test_overhead_walk_covers_both_footprints_and_cast_shadows():
+    run("""
+    for(const k of ["math","home_mesh","home_player","home_render","home_visibility"])
+      require("./hwm_"+k);
+    const {HomeRender:R,HomeMesh:Mesh,HomeVisibility:V}=HWMStudio;
+    for(const [w,h] of [[757,451],[347,601]])for(const deck of [false,true]){
+      const view=R.camera(w,h,{p:M.spawn,plan:true,zoom:deck?1:1.73,opening:deck?100:0});
+      let previous, samples=0,shadows=0;
+      for(let i=0;i<12;i++){
+        const center=[.1+3.7*Math.cos(.67*i),-.46+2.82*Math.sin(.67*i)];
+        const [x,z]=center,box=[x-.39,.001,z-.46,x+.38,1.81,z+.46];
+        const beam=Mesh.unit([.6,.23+Math.sin(i*.2),-1]);
+        const next=V.planFootprint(view,w,h,center,beam,true,box);
+        const rect=V.planRegion(next,previous??next,w,h);
+        if(rect){
+          const [a,b,c,d]=rect;
+          assert(a>=0&&b>=0&&c>0&&d>0&&a+c<=w&&b+d<=h);
+          assert.equal((a|b)&1,0);
+        }
+        const contains=(u,v)=>!!rect&&u>=rect[0]&&v>=rect[1]&&u<rect[0]+rect[2]&&v<rect[1]+rect[3];
+        for(const [a,b,c,d] of [previous??next,next]){
+          for(const u of [a,(a+c)/2,c])for(const v of [b,(b+d)/2,d])
+            if(u>=0&&v>=0&&u<w&&v<h)assert(contains(u,v));
+        }
+        const check=(point,shadow)=>{
+          const q=view.project(point);
+          if(!q||q[0]<0||q[0]>=w||q[1]<=0||q[1]>h)return;
+          assert(contains(q[0],h-q[1]));
+          samples++;
+          if(shadow)shadows++;
+        };
+        for(const dx of [-1.2,1.2])for(const dz of [-1.2,1.2])check([x+dx,0,z+dz],false);
+        for(const u of [x-.39,x+.38])for(const v of [z-.46,z+.46])
+          for(const b of [.001,.91,1.81]){
+            check([u,b,v],false);
+            for(const y of [0,.43,.82])if(y<b){
+              const k=(b-y)/beam[1];
+              check([u-k*beam[0],y,v-k*beam[2]],true);
+            }
+          }
+        previous=next;
+      }
+      assert(samples>50&&shadows>18);
+    }
+    """)
+
+
 def test_software_draw_lists_keep_doorways_and_match_profile_seams():
     run("""
     for(const k of ["math","home_mesh","home_player","home_room","home_render","home_visibility"])require("./hwm_"+k);
