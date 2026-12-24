@@ -61,3 +61,23 @@ Each error below is the maximum absolute difference from the exponential solutio
 | 0.036 | Upper | 75 | 0.01980 | 0.00252 | 0.000251 | 0.000125 | 0.000063 |
 
 The route error nearly halves with each halving of the step, consistent with first-order time integration. In the default case the 30-minute total is 7.87243 µg in the reference and 7.87273 µg in the browser. The largest fixed-point error in this sweep exceeds the display increment of 0.01 µg. Interpret the displayed decimals as a way of comparing simulations. Temporal agreement cannot bound errors due to mesh spacing, flux assumptions, breathing location or missing indoor sources.
+
+## Does the breathing coordinate matter?
+
+The route totals above use one **support-based** breathing zone for each minute. This baseline is still the location of the CO₂ source. Two further samplers follow a point at (0, −0.038, −0.140) m in the rendered head frame. They use the same pose as the apartment animation at the midpoint of the biological minute, including the non-linear action timeline. Walking uses the exact crossing of a minute of accumulated travel. A momentary animation is a proxy for that minute. It does not reconstruct continuous breathing or movement.
+
+- **Face cell** uses the single volume containing the posed point. Crossing a face can change the result discontinuously.
+- **Blended face** interpolates from up to eight cells. Within each half-cell, tensor weights blend its corners. At a shared corner, centre-distance weights are normalised over incident cells reachable through open faces at that corner. A wall keeps its two sides separate. At a doorway, air can reach the other side around the jamb. Outer boundaries extend the end cell value. Interpolation smooths a spatial approximation without increasing physical resolution.
+
+All three samplers use the same air field and ventilation. The respiratory mass is passive. For each alternative, subtract the two fixed integrals at the **current** location before adding that minute's contribution. The numerical check applies the chosen stencil to matrix-exponential increments and compares every endpoint with the JavaScript result. It shares the chosen poses and face geometry. Tests also transform the sampling point with the full mesh's head matrix, compare all 1,920 centres, probe each of 5,112 open faces and check partitions separately.
+
+| Diffusivity | Inlet | Support (µg) | Face cell (µg) | Blended face (µg) | Larger of the two max face time errors (µg) |
+| ---: | :--- | ---: | ---: | ---: | ---: |
+| 0.004 | Lower | 7.7568 | 7.8258 | 7.6723 | 0.000992 |
+| 0.004 | Upper | 8.0950 | 8.1256 | 8.0499 | 0.001830 |
+| 0.012 | Lower | 7.8727 | 7.9035 | 7.7890 | 0.000596 |
+| 0.012 | Upper | 7.9112 | 7.9251 | 7.8512 | 0.000673 |
+| 0.036 | Lower | 8.1011 | 8.1147 | 8.0391 | 0.000236 |
+| 0.036 | Upper | 8.0811 | 8.0896 | 8.0314 | 0.000253 |
+
+In the default replay, changing from face cell to blended face shifts the 30-minute total by about 0.1145 µg. The sampling convention has a larger effect here than reducing the numerical time step. This comparison cannot identify which convention better estimates real exposure.

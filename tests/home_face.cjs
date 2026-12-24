@@ -288,6 +288,11 @@ for (const job of actions) {
       }
     }
     near(headFrame[15], 1);
+    const point = A.airway(state);
+    for (let i = 0; i < 3; i++) {
+      const world = headFrame[12 + i] + A.nose.reduce((v, n, j) => v + n * headFrame[4 * j + i], 0);
+      near(point[i], world, 5e-7);
+    }
     for (const { points, eye } of irises(full)) {
       let x = 0;
       for (let i = 0; i < 3; i++) x += (points[i] - headFrame[12 + i]) * headFrame[i];

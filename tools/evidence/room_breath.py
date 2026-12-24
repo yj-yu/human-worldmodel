@@ -118,6 +118,16 @@ def compare(mesh, row):
     fixed = dm.cumsum(axis=0)
     path = increments.cumsum()
     pm, mass, route, step = (np.asarray(v) for v in zip(*row["trace"][1:], strict=True))
+    # Reuse the avatar geometry, but apply its stencil independently to
+    # each exact minute increment before accumulation.
+    probes = row["probes"]
+    face = np.array([[p["cell"], p["blend"]] for p in probes])
+    reference = []
+    for inc, probe in zip(dm, probes, strict=True):
+        weights = probe["weights"]
+        np.testing.assert_allclose(sum(w for _, w in weights), 1, atol=1e-12, rtol=0)
+        reference.append([inc[probe["anchor"]], sum(inc[i] * w for i, w in weights)])
+    pose_error = np.max(np.abs(face - np.cumsum(reference, axis=0)), axis=0)
     n = row["steps"]
     # Recreate the time discretisation independently, then halve and
     # quarter the step while retaining the same geometric grid.
@@ -133,6 +143,8 @@ def compare(mesh, row):
         "max_abs_pm_ug_m3": np.max(np.abs(pm - c[1:])),
         "max_abs_fixed_ug": np.max(np.abs(mass - fixed)),
         "max_abs_step_ug": np.max(np.abs(step - increments)),
+        "face_ug": face[-1].tolist(),
+        "max_abs_face_ug": pose_error.tolist(),
         "max_abs_route_ug": [np.max(np.abs(q - path)) for q in paths],
     }
 

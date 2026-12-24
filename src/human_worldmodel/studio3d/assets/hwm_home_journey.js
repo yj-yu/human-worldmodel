@@ -206,9 +206,14 @@
   function sceneAt(track, where) {
     const seconds = Math.max(0, Math.min(where, track.seconds));
     const clip = track.clips.find((v) => seconds < v.finish) ?? track.clips.at(-1);
+    const f = seconds === clip.finish ? 1 : unit((seconds - clip.start) / clip.duration);
+    return sampleClip(clip, f, seconds);
+  }
+  // Stay on the clip that supplied a minute even at a walk crossing
+  // exactly on its last frame. The next clip may already be a new pose.
+  function sampleClip(clip, f, seconds = clip.start + f * clip.duration) {
     const { day, kind, stop, carrying } = clip;
     const elapsed = seconds - clip.start;
-    const f = seconds === clip.finish ? 1 : unit(elapsed / clip.duration);
     const pose = {
       p: clip.p,
       heading: clip.heading,
@@ -323,5 +328,5 @@
       transit: total > 0 ? [mass.stomach[at] / total, mass.intestine[at] / total] : [0, 0],
     };
   }
-  S.HomeJourney = Object.freeze({ build, sceneAt, seek, section, title });
+  S.HomeJourney = Object.freeze({ build, sceneAt, sampleClip, seek, section, title });
 })(globalThis);

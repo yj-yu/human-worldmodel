@@ -198,9 +198,7 @@
   // for the rotations of the torso, neck and utensil in that order.
   function mealPose(dish, lean) {
     const { drink, spoon, reach } = dish;
-    // Extend the neck as the remaining volume shrinks and the mug
-    // tilts. Keep the high side of the rim clear of the nose.
-    const pitch = -0.23 + (drink ? 0.343 : 0.16) * reach + (drink ? 0.76 * Math.max(0, dish.tilt - 0.665) : 0);
+    const pitch = dishPitch(dish);
     const angle = pitch - lean;
     const [x, y, z] = S.HomeAvatar.lipTarget;
     const lips = [
@@ -396,6 +394,87 @@
     });
     return cloth.patches;
   }
+  // These transforms are used both when drawing a head and locating
+  // the air immediately in front of it. Never rebuild the avatar mesh
+  // to inspect a route. Keep dish contact and the head pitch identical.
+  function headTurn(group, head, { core, turn, bend, lean }, chair, pull, wash, watch, pitch) {
+    group(
+      ...(chair?.skull || core?.neck?.tip || [0, 0.684, -0.022]),
+      chair?.yaw ?? pull?.look ?? -turn * 0.83 - 0.19 * (chair?.relax || 0),
+      head,
+      chair?.roll ?? -bend * 0.79,
+      chair?.pitch ??
+        (chair
+          ? -0.0189 + 0.47 * (lean - 0.035) - 0.151 * (chair.relax || 0)
+          : pull
+            ? (lean - 0.035) * 0.74 - 0.0189
+            : wash
+              ? -0.326
+              : watch
+                ? -0.021 - watch.limb.t * 0.54
+                : (pitch ?? -lean * 0.54)),
+    );
+  }
+  function cookingOrWashing(action, pot) {
+    const kind = action?.kind,
+      t = action?.phase || 0;
+    const dishes = kind === 'dishes' ? S.HomeDishes.pose(t) : null;
+    const cooking = kind === 'cook' ? S.HomeHobRender?.pose(pot, t) : null;
+    const wash = kind === 'wash' ? S.HomeWash.pose(t) : dishes || cooking;
+
+    return { cooking, dishes, wash };
+  }
+  function dishPitch({ drink, reach, tilt }) {
+    // Extend the neck as the remaining volume shrinks and the mug
+    // tilts. Keep the high side of the rim clear of the nose.
+    return -0.23 + (drink ? 0.343 : 0.16) * reach + (drink ? 0.76 * Math.max(0, tilt - 0.665) : 0);
+  }
+  function bedRise(motion, coarse, t) {
+    return motion
+      ? S.HomeAvatar.shirt(coarse).height(motion.volume) * 0.00076
+      : 0.0045 * Math.sin(2 * pi * t);
+  }
+  function bedTurn(group, rise, draw) {
+    group(3.075, 0.848 + rise, -2.484, pi, draw, 0, pi / 2);
+  }
+  function bedHead(group, head, action) {
+    group(0, 0.657, -0.054, action.awake ? 0.061 : -0.13, head, -0.084, action.awake ? -0.16 : -0.105);
+  }
+  // Head-local coordinates, metres. A sampling point a few centimetres
+  // in front of the nose is a geometric convention, with no airway flux.
+  const nose = Object.freeze([0, -0.038, -0.14]);
+  function airway(scene) {
+    const { action, reach, wrist, motion, coarse, pot } = scene;
+    const { group, world } = S.HomeMesh.create();
+    let point;
+    const read = () => {
+      point = world(nose);
+    };
+    if (action?.kind === 'asleep' && !action.transfer) {
+      const rise = bedRise(motion, coarse, action.phase || 0);
+      bedTurn(group, rise, () => bedHead(group, read, action));
+    } else {
+      const placement = floorPose(scene);
+      const {
+        center: [x, z],
+        angle,
+        chair,
+      } = placement;
+      const dish = S.HomeKitchen.describe(action);
+      const { wash } = cookingOrWashing(action, pot);
+      const body = trunk(scene, placement, dish, wash);
+      group(x, 0, z, -angle, () =>
+        group(
+          ...body.torso,
+          body.turn,
+          () => headTurn(group, read, body, chair, reach, wash, wrist, dish ? dishPitch(dish) : null),
+          body.bend,
+          -body.lean,
+        ),
+      );
+    }
+    return point;
+  }
   function build({
     p,
     heading,
@@ -439,9 +518,7 @@
     function capsule(index, a, b, ra, rb) {
       if (occlusion) occlusion.set([...m.world(a), ra, ...m.world(b), rb], index * 8);
     }
-    const dishes = kind === 'dishes' ? S.HomeDishes.pose(t) : null;
-    const cooking = kind === 'cook' ? S.HomeHobRender?.pose(pot, t) : null;
-    const wash = kind === 'wash' ? S.HomeWash.pose(t) : dishes || cooking;
+    const { cooking, dishes, wash } = cookingOrWashing(action, pot);
     const dish = S.HomeKitchen.describe(action);
     const board = tray?.length && !action ? S.HomeTray.pose(phase, walking) : null;
     const reach = dish?.reach || 0;
@@ -547,48 +624,29 @@
       // The mattress, pillows and folded cover are fixed in HomeRoom.
       // Build the clothed shoulders and face above the left pillow, then
       // displace a single cloth surface over the torso, knees and feet.
-      const rise = motion
-        ? S.HomeAvatar.shirt(coarse).height(motion.volume) * 0.00076
-        : 0.0045 * Math.sin(2 * pi * t);
-      const x = 3.075;
+      const rise = bedRise(motion, coarse, t);
       if (plan)
-        group(
-          x,
-          0.848 + rise,
-          -2.484,
-          pi,
-          () => {
-            register();
-            capsule(0, [0, 0.086, 0], [0, 0.456, 0], 0.155, 0.159);
-            for (const k of [-1, 1]) {
-              capsule(k < 0 ? 2 : 3, [k * 0.1, 0.08, 0], [k * 0.09, -0.78, 0], 0.098, 0.073);
-              capsule(k < 0 ? 4 : 5, [k * 0.165, 0.42, 0], [k * 0.224, 0.28, 0], 0.088, 0.067);
-            }
-            // Covered limbs are culled underneath the moving fabric.
-            const start = m.patches.length;
-            ball(0, 0.431, 0.004, 0.213, 0.122, 0.138, shirt, T.linen, 26);
-            cover(start);
-            rod([0, 0.484, 0], [0, 0.646, -0.036], 0.06, skin, T.skin, 22, 0.051);
-            ball(0, 0.629, -0.032, 0.055, 0.062, 0.053, skin, T.skin, 18);
-            group(0, 0.546, 0, 0, () => arc(0, 0, 0, 0.084, 0.062, 0.013, trim, T.linen, 0, pi * 2, 22));
-            group(
-              0,
-              0.657,
-              -0.054,
-              action.awake ? 0.061 : -0.13,
-              head,
-              -0.084,
-              action.awake ? -0.16 : -0.105,
-            );
-            for (const side of [-1, 1]) {
-              const shoulder = [0.171 * side, 0.446, -0.008];
-              ball(...shoulder, 0.08, 0.082, 0.072, shirt, T.linen, 14);
-              limbs(shoulder, [0.224 * side, 0.303, 0.018], 0.074, 0.059, shirt);
-            }
-          },
-          0,
-          pi / 2,
-        );
+        bedTurn(group, rise, () => {
+          register();
+          capsule(0, [0, 0.086, 0], [0, 0.456, 0], 0.155, 0.159);
+          for (const k of [-1, 1]) {
+            capsule(k < 0 ? 2 : 3, [k * 0.1, 0.08, 0], [k * 0.09, -0.78, 0], 0.098, 0.073);
+            capsule(k < 0 ? 4 : 5, [k * 0.165, 0.42, 0], [k * 0.224, 0.28, 0], 0.088, 0.067);
+          }
+          // Covered limbs are culled underneath the moving fabric.
+          const start = m.patches.length;
+          ball(0, 0.431, 0.004, 0.213, 0.122, 0.138, shirt, T.linen, 26);
+          cover(start);
+          rod([0, 0.484, 0], [0, 0.646, -0.036], 0.06, skin, T.skin, 22, 0.051);
+          ball(0, 0.629, -0.032, 0.055, 0.062, 0.053, skin, T.skin, 18);
+          group(0, 0.546, 0, 0, () => arc(0, 0, 0, 0.084, 0.062, 0.013, trim, T.linen, 0, pi * 2, 22));
+          bedHead(group, head, action);
+          for (const side of [-1, 1]) {
+            const shoulder = [0.171 * side, 0.446, -0.008];
+            ball(...shoulder, 0.08, 0.082, 0.072, shirt, T.linen, 14);
+            limbs(shoulder, [0.224 * side, 0.303, 0.018], 0.074, 0.059, shirt);
+          }
+        });
       covers ??= [bedding(-0.006), bedding(0.027)];
       const start = m.patches.length;
       m.blend(covers[0], covers[1], Math.max(0, Math.min(1, (rise + 0.006) / 0.033)));
@@ -638,7 +696,8 @@
           for (const f of feet)
             group(0, f.floor - gait.root.pad, 0, 0, () => m.instance(balancePad(f.side), true));
         }
-        const { core, hips, lean, turn, bend, torso } = trunk({ action, reach: pull }, { gait }, dish, wash);
+        const body = trunk({ action, reach: pull }, { gait }, dish, wash);
+        const { core, hips, lean, turn, bend, torso } = body;
         const carry = dish ? mealPose(dish, lean) : null;
         if (plan) {
           if (carry) {
@@ -691,22 +750,7 @@
                   neck.pitch,
                 );
               } else S.HomeAvatar.neck(m, !detail);
-              group(
-                ...(chair?.skull || neck?.tip || [0, 0.684, -0.022]),
-                chair?.yaw ?? pull?.look ?? -turn * 0.83 - 0.19 * (chair?.relax || 0),
-                head,
-                chair?.roll ?? -bend * 0.79,
-                chair?.pitch ??
-                  (chair
-                    ? -0.0189 + 0.47 * (lean - 0.035) - 0.151 * (chair.relax || 0)
-                    : pull
-                      ? (lean - 0.035) * 0.74 - 0.0189
-                      : wash
-                        ? -0.326
-                        : watch
-                          ? -0.021 - watch.limb.t * 0.54
-                          : (carry?.pitch ?? -lean * 0.54)),
-              );
+              headTurn(group, head, body, chair, pull, wash, watch, carry?.pitch);
             },
             bend,
             -lean,
@@ -996,9 +1040,7 @@
       if (bedPose) {
         if (bedPose.shoes) S.HomeQuilt.shoes(m, coarse);
         if (plan || bedPose.fold > 0.35) figure();
-        const rise = motion
-          ? S.HomeAvatar.shirt(coarse).height(motion.volume) * 0.00076
-          : 0.0045 * Math.sin(2 * pi * t);
+        const rise = bedRise(motion, coarse, t);
         const start = m.patches.length;
         S.HomeQuilt.draw(m, bedPose.quilt, rise);
         cover(start);
@@ -1040,6 +1082,8 @@
     foot,
     floorPose,
     trunk,
+    airway,
+    nose,
     soles,
     mealPose,
     leanAtTap,

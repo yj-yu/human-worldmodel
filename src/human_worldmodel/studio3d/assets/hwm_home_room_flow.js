@@ -119,6 +119,75 @@
   }
   let grid;
   const mesh = () => (grid ??= geometry());
+  // Tensor interpolation on the nonuniform grid. Along each axis, split
+  // the containing cell at its centre. At each corner of that half-cell
+  // interpolate from the incident centres, restricted to the component
+  // linked by open faces at the corner. Thus opposite sides of a solid
+  // wall keep separate values while two open neighbours agree at the face.
+  function interpolation(t) {
+    const links = Array.from({ length: t.n }, () => []);
+    for (let l = 0; l < t.from.length; l++) {
+      const a = t.from[l],
+        b = t.to[l];
+      links[a].push(b);
+      links[b].push(a);
+    }
+    function split(grid, x, stride) {
+      const i = grid.index(x),
+        u = grid.centers[i],
+        sign = x < u ? -1 : 1,
+        j = i + sign;
+      if (j < 0 || j >= grid.n) return { fraction: 0 };
+      const f = grid.faces[Math.max(i, j)];
+      return {
+        fraction: clamp((x - u) / (f - u), 0, 1),
+        weight: (f - u) / (grid.centers[j] - u),
+        offset: sign * stride,
+      };
+    }
+    return (x, y, z) => {
+      if (![x, y, z].every(Number.isFinite)) throw new RangeError('probe location');
+      const cell = t.cell(x, y, z);
+      const axes = [split(t.X, x, 1), split(t.Y, y, t.X.n), split(t.Z, z, t.X.n * t.Y.n)];
+      const weights = new Map();
+      for (let mask = 0; mask < 8; mask++) {
+        let basis = 1;
+        for (let i = 0; i < 3; i++) {
+          const f = axes[i].fraction;
+          basis *= mask & (1 << i) ? f : 1 - f;
+        }
+        if (!basis) continue;
+        const corners = new Map([[cell, 1]]);
+        for (const [i, axis] of axes.entries()) {
+          if (!(mask & (1 << i))) continue;
+          for (const [id, w] of [...corners]) {
+            corners.set(id, (1 - axis.weight) * w);
+            corners.set(id + axis.offset, axis.weight * w);
+          }
+        }
+        let sum = 0;
+        const connected = new Set([cell]);
+        for (const here of connected) {
+          sum += corners.get(here);
+          for (const k of links[here]) if (corners.has(k)) connected.add(k);
+        }
+        for (const id of connected) {
+          const w = (basis * corners.get(id)) / sum;
+          weights.set(id, (weights.get(id) || 0) + w);
+        }
+      }
+      return [...weights];
+    };
+  }
+  let locate;
+  function stencil(x, y, z) {
+    return (locate ??= interpolation(mesh()))(x, y, z);
+  }
+  function sample(values, weights) {
+    let value = 0;
+    for (const [i, w] of weights) value += values[i] * w;
+    return value;
+  }
   // Split the clear aperture into a lower inlet and upper outlet of
   // equal flow, weighted by face area. Project the momentum preference
   // onto the graph of open faces to remove divergence at each cell.
@@ -354,5 +423,5 @@
     }
     return { field, steps, dt, limit, filter, diffusion, advance };
   }
-  S.HomeRoomFlow = Object.freeze({ mesh, wind, mean, state, transport });
+  S.HomeRoomFlow = Object.freeze({ mesh, wind, mean, state, transport, stencil, sample });
 })(globalThis);

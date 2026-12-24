@@ -1,12 +1,12 @@
 'use strict';
 const assert = require('node:assert/strict');
 for (const part of [
-  'food_data foods dynamics session prompt home_map home_sun home_outdoor home_day home_air home_particles home_hob home_tray',
+  'math food_data foods dynamics session prompt home_map home_sun home_outdoor home_day home_air home_particles home_hob',
   'response response_language home_intent home_response home_command home_compare home_living home_tasks',
-  'breath_data pedal_data pedal_model lung_model home_player home_footsteps home_mesh home_hob_render',
-  'home_pedal home_serving home_cup home_dishes home_wash home_breath home_typing home_clip home_journey home_reach',
-  'walkway_motion home_gait chair_motion home_chair home_uroflow home_bath home_branch time_use_data prior_duration_data',
-  'home_rhythm home_archive bed_motion home_bed home_overnight meal_model pathway specimen home_trace home_intake home_sneaker home_actor home_room_flow home_air_replay home_air_volume home_air_map',
+  'breath_data pedal_data pedal_model lung_model home_player home_mesh home_room home_cup home_serving home_noodles home_kitchen home_pantry home_tray',
+  'home_footsteps walkway_motion home_gait home_pedal chair_motion home_chair bed_motion home_bed home_quilt home_sneaker home_jaw home_avatar',
+  'home_reach home_wash home_dishes home_hob_render home_typing home_breath home_clip home_journey home_uroflow home_bath home_branch time_use_data prior_duration_data',
+  'home_rhythm home_archive home_overnight meal_model pathway specimen home_trace home_intake home_actor home_room_flow home_air_replay home_air_volume home_air_map',
 ])
   for (const name of part.split(' ')) require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 
@@ -129,6 +129,83 @@ for (const invalid of [-0.1, NaN, Infinity]) {
   assert.throws(() => isolated.advance(test, 0, 50, 0, 0, invalid, 0), RangeError);
   assert.throws(() => isolated.advance(test, 0, 50, 0, 0, 0, invalid), RangeError);
 }
+// Sub-cell probes should be exact at centres, continuous at every open
+// face and preserve a jump across a partition. The deliberately jagged
+// field catches abrupt changes of the neighbouring interpolation stencil.
+const coordinate = [T.x, T.y, T.z],
+  axes = [T.X, T.Y, T.Z];
+const noisy = Float64Array.from(T.x, (_, i) => Math.sin(i * 1.8));
+let gridJump = 0;
+for (let id = 0; id < T.n; id++) {
+  const s = R.stencil(T.x[id], T.y[id], T.z[id]);
+  near(R.sample(noisy, s), noisy[id]);
+}
+for (let e = 0; e < T.from.length; e++) {
+  const a = T.from[e],
+    d = T.dir[e];
+  const point = coordinate.map((v, i) => {
+    const grid = axes[i],
+      j = grid.index(v[a]);
+    return i === d ? grid.faces[j + 1] : v[a] + (e % 2 ? 0.31 : -0.31) * grid.widths[j];
+  });
+  const read = (dx) => {
+    const q = point.slice();
+    q[d] += dx;
+    const weights = R.stencil(...q);
+    assert(weights.length <= 8 && weights.every(([, w]) => w > 0 && w <= 1 + 1e-12));
+    near(sum(weights.map(([, w]) => w)), 1, 1e-12);
+    return R.sample(noisy, weights);
+  };
+  gridJump = Math.max(gridJump, Math.abs(read(1e-9) - read(-1e-9)));
+}
+assert(gridJump < 1e-7);
+const bedrooms = Float64Array.from(T.x, (x) => +(x > T.divider));
+for (const side of [-1, 1]) {
+  near(R.sample(bedrooms, R.stencil(T.divider + side * 1e-5, 1.6, -1.65)), +(side > 0));
+  near(
+    R.sample(
+      T.z.map((z) => +(z > 0.71)),
+      R.stencil(3.55, 1.07, 0.71 + side * 1e-5),
+    ),
+    +(side > 0),
+  );
+}
+const ramp = T.x.map((x, i) => x - 2 * T.y[i] + 3 * T.z[i]);
+for (const [x, y, z] of [
+  [-0.86, 1.135, -2.2],
+  [0.37, 1.17, 2.4],
+  [3.51, 1.35, 1.23],
+])
+  near(R.sample(ramp, R.stencil(x, y, z)), x - 2 * y + 3 * z);
+assert.throws(() => R.stencil(0, NaN, 0), RangeError);
+
+function checkHead(scene) {
+  const f = new Float32Array(16);
+  S.HomeActor.build({ ...scene, plan: true, coarse: true, headFrame: f });
+  near(f[15], 1);
+  const point = S.HomeActor.airway(scene);
+  for (let i = 0; i < 3; i++)
+    near(point[i], f[12 + i] + S.HomeActor.nose.reduce((p, v, j) => p + v * f[4 * j + i], 0), 5e-7);
+}
+function dailyPoses() {
+  const start = H.initial();
+  const task = S.HomeTasks.start(start, { minutes: 55, bike: 10, drink: 250, bladder: 120 });
+  const plan = J.build(start, player, S.HomeTasks.search(start, player.p, task).selected.steps);
+  const actual = V.create(plan);
+  actual.advance();
+  for (const clip of plan.clips) {
+    if (clip.kind === 'walk' && clip.carrying) checkHead(J.sampleClip(clip, 0.45).scene);
+    if (clip.kind !== 'action') continue;
+    const q = J.sampleClip(clip, 0.41);
+    checkHead(q.scene);
+    const { at } = clip,
+      entry = actual.rows[at];
+    if (!clip.cfg.kept) continue;
+    const expected = J.sceneAt(plan, J.seek(plan, at + 0.5)).scene;
+    S.HomeActor.airway(expected).forEach((v, i) => near(v, entry.face.point[i]));
+  }
+}
+
 async function breathedAir(win) {
   // Same synthetic profile as the public 3-day standalone export.
   const day = H.initial({
@@ -183,6 +260,27 @@ async function breathedAir(win) {
   near(+csv[23][32], a[11].breath.path);
   near(+csv[23][33], a[11].inspired[win.index]);
   near(+csv[24][35], s.other[11].breath.box);
+  near(a[11].breath.blend, 4.433613, 1e-6);
+  near(a[30].breath.cell, 7.903528, 1e-6);
+  near(a[30].breath.blend, 7.789042, 1e-6);
+  near(s.other[30].breath.blend, s.other[30].breath.path);
+  for (let i = 0; i < s.rows.length; i++) {
+    const { cell, weights } = s.rows[i].face;
+    const increment = a[i].inspired.map((v, j) => a[i + 1].inspired[j] - v);
+    near(a[i + 1].breath.cellStep, increment[cell], 1e-6);
+    near(a[i + 1].breath.blendStep, R.sample(increment, weights), 1e-6);
+  }
+  const posed = V.csv(s, win, 480, true, 'blend')
+    .trim()
+    .split('\n')
+    .map((row) => row.split(','));
+  assert(posed.every((row, i) => row.length === 45 && row.slice(0, 37).join(',') === csv[i].join(',')));
+  assert.equal(posed[1][37], 'blend');
+  assert.equal(posed[1][38], '');
+  near(+posed[21][39], s.rows[9].face.point[1]);
+  near(+posed[23][42], a[11].breath.cell);
+  near(+posed[61][44], a[30].breath.blend);
+  assert.throws(() => V.csv(s, win, 480, true, 'nowhere'), RangeError);
   const scale = S.HomeAirVolume.scale(s.rows, a[0], 'inspired');
   assert.equal(scale.high, 19);
   assert.equal(scale.f(9.5), 0.5);
@@ -231,6 +329,7 @@ async function main() {
   assert(actual.pm[win.index] > actual.pm[bed.index] + 12);
   assert(actual.co2[win.index] < other.co2[win.index] - 25);
   near(other.pm[win.index], other.pm[bed.index]);
+  dailyPoses();
   await breathedAir(win);
   const report = V.csv(sim, win, 480)
     .trim()
@@ -309,7 +408,8 @@ async function main() {
   near(night.actual[0].breath.path, 0);
   near(night.actual.at(-1).breath.box, P.read(long.day).inspired - P.read(long.start).inspired);
   assert.equal(+V.csv(night, win, 480, true).split('\n')[1].split(',')[0], 515);
-  console.log({ continuity, balance });
+  checkHead(J.sceneAt(long, J.seek(long, 55)).scene);
+  console.log({ continuity, balance, gridJump });
 }
 main().catch((e) => {
   console.error(e);

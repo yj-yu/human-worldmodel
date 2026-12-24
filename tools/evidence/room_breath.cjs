@@ -4,12 +4,12 @@
 'use strict';
 const assert = require('node:assert/strict');
 for (const part of [
-  'food_data foods dynamics session prompt home_map home_sun home_outdoor home_day home_air home_particles home_hob home_tray',
+  'math food_data foods dynamics session prompt home_map home_sun home_outdoor home_day home_air home_particles home_hob',
   'response response_language home_intent home_response home_command home_compare home_living home_tasks',
-  'breath_data pedal_data pedal_model lung_model home_player home_footsteps home_mesh home_hob_render',
-  'home_pedal home_serving home_cup home_dishes home_wash home_breath home_typing home_clip home_journey home_reach',
-  'walkway_motion home_gait chair_motion home_chair home_uroflow home_bath home_branch time_use_data prior_duration_data',
-  'home_rhythm home_archive bed_motion home_bed home_overnight meal_model pathway specimen home_trace home_intake home_sneaker home_actor home_room_flow home_air_replay home_air_volume',
+  'breath_data pedal_data pedal_model lung_model home_player home_mesh home_room home_cup home_serving home_noodles home_kitchen home_tray',
+  'home_footsteps walkway_motion home_gait home_pedal chair_motion home_chair bed_motion home_bed home_quilt home_sneaker home_jaw home_avatar',
+  'home_reach home_wash home_dishes home_hob_render home_typing home_breath home_clip home_journey home_uroflow home_bath home_branch time_use_data prior_duration_data',
+  'home_rhythm home_archive home_overnight meal_model pathway specimen home_trace home_intake home_actor home_room_flow home_air_replay home_air_volume home_air_map',
 ])
   for (const name of part.split(' '))
     require('../../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -99,14 +99,18 @@ async function main() {
       penetration: P.penetration,
       surface: P.surface,
     });
-  } else console.log('diffusion inlet route route_min route_max fixed fixed_min fixed_max closed one_room');
+  } else
+    console.log(
+      'diffusion inlet route route_min route_max fixed fixed_min fixed_max closed one_room face_cell face_blended',
+    );
   for (const d of [0.004, 0.012, 0.036])
     for (const reverse of [false, true]) {
       const s = V.create(route, d, reverse);
       s.advance();
       const summary = envelope(s, station);
       if (!full) {
-        console.log(d, reverse ? 'upper' : 'lower', ...summary.map((v) => v.toFixed(4)));
+        const { cell, blend } = s.actual.at(-1).breath;
+        console.log(d, reverse ? 'upper' : 'lower', ...[...summary, cell, blend].map((v) => v.toFixed(4)));
         continue;
       }
       const { F, inlet, outlet } = s.frame(0).field;
@@ -122,7 +126,11 @@ async function main() {
       );
       const { steps } = R.transport(s.rows[0].room, d, reverse);
       const trace = s.actual.map((a) => [a.pm, a.inspired, a.breath.path, a.breath.minute]);
-      dump({ d, reverse, steps, F, inlet, outlet, rows, trace, summary });
+      const probes = s.rows.map(({ face }, i) => {
+        const { cell, blend } = s.actual[i + 1].breath;
+        return { anchor: face.cell, weights: face.weights, cell, blend };
+      });
+      dump({ d, reverse, steps, F, inlet, outlet, rows, trace, summary, probes });
     }
 }
 main().catch((e) => {

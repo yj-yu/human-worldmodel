@@ -24,6 +24,8 @@ def test_room_breath_minute_samples_agree_with_augmented_exponential():
         assert row["max_abs_step_ug"] < 0.0007
         base, half, quarter = row["max_abs_route_ug"]
         assert base < 0.002
+        assert max(row["max_abs_face_ug"]) < 0.002
+        assert max(row["face_ug"]) < row["window_ref_ug"]
         assert 0.48 < half / base < 0.52
         assert 0.48 < quarter / half < 0.52
         assert row["route_ref_ug"] < row["window_ref_ug"]

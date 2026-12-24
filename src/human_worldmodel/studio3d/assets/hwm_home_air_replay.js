@@ -35,6 +35,16 @@
     const offset = cfg.id === 'bike' ? 0.28 : 0.12;
     return [x + offset * Math.sin(angle), seated ? 1.17 : 1.55, z - offset * Math.cos(angle)];
   }
+  function poseAt(clip, at) {
+    let f = clip.cross;
+    if (clip.kind === 'action') {
+      const mid = (at - clip.at + 0.5) / clip.cfg.kept;
+      f = (clip.clock.timeline?.seek(mid) ?? mid) / clip.clock.end;
+    }
+    const { scene } = S.HomeJourney.sampleClip(clip, f);
+    const point = S.HomeActor.airway(scene);
+    return { point, cell: R.mesh().cell(...point), weights: R.stencil(...point) };
+  }
   function schedule(track) {
     const { start, day, clips } = track;
     const { oxygen, ventilation } = day.run.data;
@@ -55,6 +65,7 @@
           at,
           id: row.id,
           point,
+          locate: () => poseAt(c, at),
           source: t.cell(...point),
           room: row,
           outdoor,
@@ -76,7 +87,17 @@
       pm: new Float32Array(pm),
       inspired: new Float32Array(inspired),
       mean: { co2: R.mean(co2), pm: R.mean(pm), inspired: R.mean(inspired) },
-      breath: breath ?? { path: 0, litres: 0, box: 0, indoor: pm[0], minute: 0 },
+      breath: breath ?? {
+        path: 0,
+        litres: 0,
+        box: 0,
+        indoor: pm[0],
+        minute: 0,
+        cell: 0,
+        blend: 0,
+        cellStep: 0,
+        blendStep: 0,
+      },
       budget,
     };
   }
@@ -114,6 +135,12 @@
         history = compare ? other : actual;
       const row = rows[history.length - 1];
       const { litres0, litres1, outdoor, room } = row;
+      // Resolve each position once, within the same time budget as
+      // transport. Reuse it for both arms. CO₂ stays at row.source.
+      const { cell, weights } = (row.face ??= row.locate());
+      const fixed = state.inspired;
+      const leftCell = fixed[cell],
+        leftBlend = R.sample(fixed, weights);
       const budget = use(row, compare).advance(
         state,
         row.source,
@@ -127,12 +154,18 @@
       // difference cumulative readings at two different positions. Keep
       // the well-mixed diary as an independent same-window comparison.
       const prior = history.at(-1).breath;
+      const cellStep = fixed[cell] - leftCell;
+      const blendStep = R.sample(fixed, weights) - leftBlend;
       const rates = P.rates(compare ? { ...room, opening: override } : room);
       const box = P.step(rates, prior.indoor, outdoor, litres0, litres1);
       history.push(
         snapshot(state, budget, {
           path: prior.path + budget.passed,
           minute: budget.passed,
+          cellStep,
+          blendStep,
+          cell: prior.cell + cellStep,
+          blend: prior.blend + blendStep,
           litres: prior.litres + 0.5 * (litres0 + litres1),
           box: prior.box + box.inspired,
           indoor: box.indoor,
@@ -198,7 +231,9 @@
       index = t.cell(x, y, z);
     return { index, x: t.x[index], y: t.y[index], z: t.z[index] };
   }
-  function csv(run, place, start, breathing = false) {
+  function csv(run, place, start, breathing = false, method = 'path') {
+    if (!['path', 'cell', 'blend'].includes(method)) throw new RangeError('sampling method');
+    const extra = breathing && method !== 'path';
     if (run.current() !== run.end) throw new RangeError('incomplete room forecast');
     const header =
       'absolute_minute,elapsed_min,sensor_x_m,sensor_y_m,sensor_z_m,case,co2_ppm,pm25_ug_m3,volume_mean_co2_ppm,volume_mean_pm25_ug_m3,' +
@@ -206,7 +241,10 @@
     const columns = breathing
       ? ',ventilation_start_L_min,ventilation_end_L_min,air_L_cumulative,occupied_cell_mean_pm25_ug_m3,path_pm25_ug_step,path_pm25_ug,fixed_probe_pm25_ug,mean_fixed_pm25_ug,one_room_pm25_ug,one_room_pm25_ug_m3'
       : '';
-    const rows = [header + columns];
+    const face = extra
+      ? ',sampler,face_x_m,face_y_m,face_z_m,face_cell_pm25_ug_step,face_cell_pm25_ug,face_blended_pm25_ug_step,face_blended_pm25_ug'
+      : '';
+    const rows = [header + columns + face];
     const label = (v) => (typeof v === 'number' ? Number(v.toFixed(8)) : v);
     for (let i = 0; i < run.actual.length; i++)
       for (const compare of [false, true]) {
@@ -260,6 +298,16 @@
                   item.breath.indoor,
                 ]
               : []),
+            ...(extra
+              ? [
+                  method,
+                  ...(q ? q.face.point : ['', '', '']),
+                  i ? item.breath.cellStep : '',
+                  item.breath.cell,
+                  i ? item.breath.blendStep : '',
+                  item.breath.blend,
+                ]
+              : []),
           ]
             .map(label)
             .join(','),
@@ -267,5 +315,5 @@
       }
     return rows.join('\n') + '\n';
   }
-  S.HomeAirReplay = Object.freeze({ sites, sensor, position, schedule, create, csv });
+  S.HomeAirReplay = Object.freeze({ sites, sensor, position, poseAt, schedule, create, csv });
 })(globalThis);
