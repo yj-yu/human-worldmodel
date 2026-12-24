@@ -689,6 +689,7 @@
         const { u, p } = capture;
         gl.useProgram(p);
         gl.uniform1i(u.uDetailed, Number(pass === detailed));
+        gl.uniformMatrix4fv(u.uHead, false, headFrame);
         gl.uniform1i(u.uMacro, Number(!!scene.portrait?.snack));
         gl.uniformMatrix4fv(u.uVP, false, view.vp);
         gl.uniform1f(u.uMap, scene.plan ? (S.HomeMap.showDeck(scene) ? 2 : 1) : 0);

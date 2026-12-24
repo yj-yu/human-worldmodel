@@ -29,7 +29,7 @@ layout(location=1) in vec3 aNormal;
 layout(location=2) in vec3 aColour;
 layout(location=3) in vec2 aSurface;
 layout(location=4) in vec2 aTex;
-uniform mat4 uVP;
+uniform mat4 uVP,uHead;
 uniform float uMap;
 out vec3 P,N,C;
 flat out int material,layer;
@@ -53,6 +53,18 @@ vec3 lightAt(vec3 p, vec3 n) {
 void main(){
  P=aPosition;N=aNormal;C=aColour;
  material=int(aSurface.x+.25);layer=int(aSurface.y+.25);chart=aTex;
+ // Share the normal field below the occiput before sampling
+ // directional lighting. The neck, cap and skin each have a distinct
+ // grid. Their depth ordering changes during a turn.
+ if(layer==4&&(material==24||(material==22&&chart.x<1.5)||
+               (material==20&&chart.x>11.8&&chart.x<13.2))){
+   vec3 q=1000.*((P-uHead[3].xyz)*mat3(uHead));
+   float bridge=smoothstep(9.,37.,q.z)*smoothstep(-108.,-78.,q.y)*(1.-smoothstep(-41.,-6.,q.y));
+   if(bridge>.001){
+     vec3 arc=normalize(vec3(q.x*1.38,-25.-.35*(q.y+60.),q.z+1.));
+     N=normalize(mix(N,mat3(uHead)*arc,bridge));
+   }
+ }
  roomLight=layer==4?lightAt(P,N):vec3(0.);
  // Preserve both material coordinates on the bending strips, including
  // in the G-buffer. These surfaces still sample the original bake.
@@ -1248,7 +1260,7 @@ void main(){
  int m=material;
  // Compare identical geometry under the same light. The split is in
  // viewport coordinates, with both films fixed in head coordinates.
- if(m==24)sweat=gl_FragCoord.x<uSweatLine*uResolution.x?uSweatA:uSweatB;
+ if(m==24&&((P-uHead[3].xyz)*mat3(uHead)).z<-.018)sweat=gl_FragCoord.x<uSweatLine*uResolution.x?uSweatA:uSweatB;
  // Negative during the reflected pass. Reject the wall behind the mirror.
  if(uWindow.z>0. && (layer==3 || dot(P.xz,uWindow.xy)+uWindow.z<.063))discard;
  // Standing on the balcony, a reflected ray starts on the street side.
@@ -1280,6 +1292,20 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  // Foliage normals represent exposure on a crown. Flipping them for
  // the viewer would move sunlight and snow as the camera turns.
  if(dot(n,v)<-.01 && m!=29 && !(m==15&&chart.x>=192.&&chart.x<224.))n=-n;
+ // Hair, skin and the neck overlap at the occiput. Use one frame
+ // there even as the coarse meshes exchange depth order in a turn.
+ float nape=0.;
+ vec3 backPoint=vec3(0.);
+ bool collar=m==20&&chart.x>11.8&&chart.x<13.2;
+ bool cap=m==22&&chart.x<1.5;
+ if(collar||m==24||cap){
+   backPoint=1000.*((P-uHead[3].xyz)*mat3(uHead));
+   vec3 q=backPoint;
+   float post=smoothstep(-9.,16.,q.z);
+   nape=post;
+   if(collar)nape*=smoothstep(.29,.53,chart.y);
+   if(cap)nape*=1.-smoothstep(-24.,20.,q.y);
+ }
  vec3 a=abs(n);
  vec2 uv=a.y>.64?P.xz:(a.x>a.z?P.zy:P.xy);
  vec3 l=texture(baked,chart).rgb;
@@ -1476,6 +1502,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
   }
   if(l.g>.002&&layer!=3)l.g*=shade();
  }else l.g=0.;
+ vec3 napeLight=l+vec3(.028,0.,0.);
  if(m==11||m==18){
 #ifdef DEFERRED
    albedo=(layer==4?C:roomLight)*(.951+tex*.086);
@@ -2097,6 +2124,37 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  }
  else {albedo*=.969+.031*tex+.028*broad;}
 #endif
+ // Project the clipped roots in millimetres around the head. A
+ // shared field survives both the live and full resolution tessellations.
+ if(nape>.001){
+   float a=atan(backPoint.x,max(.7,backPoint.z));
+   float r=abs(a), y=backPoint.y;
+   float rise=25.*smoothstep(.31,.94,r)+72.*smoothstep(.83,1.59,r);
+   float x=a*74.;
+   float line=-78.2+rise-2.8*sin(.117*x)*sin(.051*x-.5)+.77*sin(.691*x+.32);
+   float reach=y-line;
+   float flow=x+.058*y+1.21*sin(.075*x-.044*y)+.345*sin(.226*x+.051*y);
+   float mm=millimetresPerPixel();
+   float tuft=fibreNoise(vec2(flow*.21,y*.036),.29*mm)-.5;
+   float shaft=fibreNoise(vec2(flow*1.73,y*.119),1.85*mm)-.5;
+#ifdef QUICK
+   float tip=shaft;
+   float pore=tuft;
+#else
+   float tip=fibreNoise(vec2(flow*3.84,y*.631),3.97*mm)-.5;
+   float pore=fibreNoise(vec2(x,y)*1.84,1.91*mm)-.5;
+#endif
+   float fray=reach+tuft*7.9+shaft*7.61+tip*5.19;
+   float tone=smoothstep(-3.4,49.,fray);
+   float point=smoothstep(-6.,2.,fray)*(1.-smoothstep(13.,46.,reach));
+   float roots=sat(tone+point*(.091+.18*tuft+.227*shaft+.317*tip));
+   vec3 skin=vec3(.589,.382,.274)*(.977+.122*pore+.047*tuft);
+   skin*=1.-.092*exp(-.0042*(y+68.)*(y+68.));
+   vec3 clip=vec3(.226,.161,.123)*(.978+.44*shaft+.316*tuft+.231*tip);
+   albedo=mix(albedo,mix(skin,clip,roots),nape);
+   l=mix(l,napeLight,nape);
+   spec=mix(spec,.025+.013*roots,nape);
+ }
  vec3 reflection=reflect(-v,n);
  vec3 day=vec3(.959,1.,1.088)*uLight.x;
  if(uWeather>.5){
@@ -2291,10 +2349,10 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
      vec3 t=normalize(C*2.-1.+vec3(0.,.00001,0.));
      float h=dot(t,normalize(v+key))-.072;
      float spec=exp(-19.*h*h);
-     lin+=spec*(.029+.068*sat(dot(n,key)))*day*l.r+.013*lamp*l.b;
+     lin+=(1.-nape)*(spec*(.029+.068*sat(dot(n,key)))*day*l.r+.013*lamp*l.b);
    }else if(m==24){
      float spec=pow(sat(dot(n,normalize(v+key))),38.);
-     lin+=.101*spec*day*l.r;
+     lin+=(1.-nape)*.101*spec*day*l.r;
      if(sweat.x>.0){
        // At hand distance keep the same droplet centres in motion.
        // On a distant head only the integrated film is resolvable.
@@ -2324,7 +2382,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    float tint=clamp(.52*front+.48,0.,1.);
    float rim=pow(1.-sat(dot(n,v)),2.75);
    // A broad key and warm fill wrap around the face and knuckles.
-   float fill=skin?.32:.15;
+   float fill=mix(skin?.32:.15,.25,nape);
    float key=sat((front+fill)/(1.+fill));
    float back=sat((top+fill)/(1.+fill));
    float direct=1.35*l.r*uLight.x;
@@ -2332,6 +2390,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    float sky=direct/(.0001+direct+local);
    float contrast=mix(.61+.64*back,.51+.93*key,sky);
    lin*=contrast;
+   vec3 diffuseNape=lin;
    if(textile){
      // Soft cloth sheen on fibres nearly parallel to the eye.
      float edge=.1+1.77*rim;
@@ -2403,6 +2462,11 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
      }else{
         lin+=reflected*.047;
      }
+   }
+   // The same short follicles may land on the cap or the neck.
+   if(nape>.001){
+     vec3 wrapped=vec3(1.,.48,.275)*(.023+.047*rim)*(l.r*day+l.b*lamp);
+     lin=mix(lin,diffuseNape+wrapped,nape);
    }
 #endif
  }

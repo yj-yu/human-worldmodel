@@ -49,6 +49,23 @@ function seam({ points, nx, ny }) {
     for (let i = 0; i < 6; i++) near(points[a + i], points[a + i + 6 * nx], 1e-6);
   }
 }
+// Both wrapped ends meet at the nuchal groove. Verify the curve
+// through the collar, notch and occipital junction at all four LODs.
+for (const coarse of [false, true])
+  for (const distant of [false, true]) {
+    const m = G.create(undefined, coarse);
+    m.part(4, () => V.neck(m, distant));
+    const neck = m.patches.find((p) => p.region === 6);
+    seam(neck);
+    const z = (u, v) =>
+      neck.points[6 * ((neck.nx + 1) * Math.round(neck.ny * v) + Math.round(neck.nx * u)) + 2];
+    const top = z(0, 0.865),
+      notch = z(0, 0.625),
+      collar = z(0, 0.25);
+    assert(collar > notch + 0.01 && top > notch + 0.003);
+    for (let i = 0; i < neck.points.length; i += 6)
+      near(Math.hypot(...neck.points.slice(i + 3, i + 6)), 1, 1e-5);
+  }
 const triangles = (parts) => parts.reduce((n, p) => n + 2 * p.nx * p.ny, 0);
 const ears = (parts) => parts.filter((p) => p.m === G.Mat.skin && p.region === 8);
 const hair = (parts) => parts.filter((p) => p.m === G.Mat.hair);

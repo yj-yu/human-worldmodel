@@ -1926,7 +1926,14 @@
             // The submental triangle slopes from the throat toward the
             // mandible. Round the trapezius into the nape on the other side.
             const shelf = 23.5 * g(a / 0.93) * g((v - 0.678) / 0.151);
-            const nape = 7.42 * g((Math.abs(a) - Math.PI) / 0.977) * g((v - 0.46) / 0.34);
+            // The long paired extensors stand out on either side of
+            // the nuchal groove. Fall away below the occipital bone
+            // instead of meeting the back of the skull as a cylinder.
+            const back = Math.PI - Math.abs(a);
+            const nape =
+              g(back / 1.061) * (6.58 * g((v - 0.34) / 0.33) - 8.47 * g((v - 0.607) / 0.206)) +
+              2.32 * g((back - 0.388) / 0.24) * g((v - 0.499) / 0.29) -
+              1.73 * g(back / 0.175) * g((v - 0.437) / 0.286);
             const hollow = 1.74 * g((Math.abs(a) - band - 0.27) / 0.16) * g((v - 0.52) / 0.26);
             return [
               (w + muscle - hollow) * Math.sin(a),
