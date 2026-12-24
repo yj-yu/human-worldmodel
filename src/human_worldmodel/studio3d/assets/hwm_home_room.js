@@ -430,11 +430,8 @@
       box(0, -12.11, -14.77, 142, 0.12, 9.31, 0x707942);
       // Branch groups grow in different directions. Leave irregular
       // gaps between crowns and between the individual sprays of leaves.
-      for (let j = 0; j < 23; j++) {
-        const x = -65 + j * 5.88,
-          z = -12.46 - R() * 5.03,
-          tall = 9.74 + R() * 2.817,
-          base = -12.081;
+      function tree(j, x, z, tall) {
+        const base = -12.081;
         const bark = 0x5e483b;
         const tip = [x, base + tall - 0.73, z];
         rod([x, base, z], tip, 0.227, bark, T.city, 6, 0.067, false);
@@ -467,12 +464,52 @@
           mesh.patches.at(-1).city = skin(6);
         }
       }
+      for (let j = 0; j < 23; j++) tree(j, -65 + j * 5.88, -12.46 - R() * 5.03, 9.74 + R() * 2.817);
       // Warm pools on the lower road, far below the moving figure.
       for (let j = -5; j <= 5; j++) {
         const x = j * 11.38;
         box(x, street + 2.85, -20.56, 0.116, 5.7, 0.116, graphite);
         box(x, street + 5.72, -21.31, 0.163, 0.147, 1.53, graphite);
         box(x, street + 5.58, -22.04, 0.427, 0.13, 0.75, 0xffd487);
+        for (const p of mesh.patches.slice(-6)) p.city = skin(7);
+      }
+      // The west window looks down a second street, perpendicular to
+      // the balcony. The first terrace ends at z = -10.03 m. Keep the
+      // school roof below the ridge, with residential blocks behind.
+      building(-34.4, -0.5, 15.6, 10.8, 5, 3, pi / 2 - 0.038, true, ++serial);
+      building(-31.9, 19.65, 19.1, 9.8, 8, 1, pi / 2 + 0.072, true, ++serial);
+      for (const [x, n] of [
+        [-54, 4],
+        [-78, 5],
+        [-114, 6],
+        [-147, 7],
+      ]) {
+        for (let k = 0; k < n; k++) {
+          const width = 14 + 4.9 * R();
+          const z = -8.8 + width * 0.5 + 23.5 * k + 2.4 * R();
+          const height = k === 0 && n === 4 ? 7 : Math.floor(6 + (n - 1) * R());
+          const kind = k === 0 && n === 4 ? 1 : pick([1, 2, 3, 1, 2]);
+          building(
+            x + R() * 2.8,
+            z,
+            width,
+            10 + 2 * R(),
+            height,
+            kind,
+            pi / 2 + 0.26 * (R() - 0.5),
+            n === 4,
+            ++serial,
+          );
+        }
+      }
+      box(-14.74, -14.88, 18.97, 9.44, 5.52, 58, 0x8c8c79);
+      box(-14.74, -12.11, 18.97, 9.33, 0.12, 58, 0x748348);
+      for (let j = 0; j < 9; j++) tree(23 + j, -12.27 - 4.14 * R(), -7.17 + j * 6.28, 9.61 + 3.06 * R());
+      for (let j = 0; j < 5; j++) {
+        const z = j * 11.38;
+        box(-20.56, street + 2.85, z, 0.116, 5.7, 0.116, graphite);
+        box(-21.31, street + 5.72, z, 1.53, 0.147, 0.163, graphite);
+        box(-22.04, street + 5.58, z, 0.75, 0.13, 0.427, 0xffd487);
         for (const p of mesh.patches.slice(-6)) p.city = skin(7);
       }
     }

@@ -325,7 +325,14 @@
     if (!cache.has(day.run)) cache.set(day.run, history(day));
     return cache.get(day.run).read(at, day.log);
   }
+  function depths(day, at = day.at) {
+    if (!day.log?.length || !day.run) return null;
+    const s = read(day, at);
+    if (!s || s.film < 0.0001) return null;
+    return s.rooms.slice(0, 3).map((r) => r.depth);
+  }
   S.HomeMoisture = Object.freeze({
+    depths,
     names,
     area,
     volume,

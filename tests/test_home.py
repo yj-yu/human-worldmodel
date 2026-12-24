@@ -5548,6 +5548,10 @@ def test_skyline_uses_home_activity_targets_and_stays_out_of_the_baked_room():
     const panes=room.filter(p=>p.city);
     const kinds=new Set(panes.map(p=>p.city.kind));
     for(const k of [1,2,3,5,6,7])assert(kinds.has(k));
+    // Beyond the sink, the north terrace ends at z=-10.03 m.
+    const west=panes.filter(p=>p.points[0]<-12&&p.points[2]>-9.9);
+    for(const k of [1,2,3,6,7])assert(west.some(p=>p.city.kind===k),k);
+    assert(west.some(p=>p.city.kind===1&&p.points[2]<9&&p.points[0]<-32));
     for (const p of panes) {
       assert.equal(p.layer,3);
       assert(p.city.bays>0&&p.city.bays<32);

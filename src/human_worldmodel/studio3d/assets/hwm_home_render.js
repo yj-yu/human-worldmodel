@@ -1151,6 +1151,8 @@
       const fabric = scene.fabric ?? 'cotton';
       const wet = scene.shown && S.HomeGarment?.pattern(scene.shown, fabric);
       const film = scene.forehead ?? (scene.shown && S.HomeForehead?.read(scene.shown));
+      const dew =
+        !plan && !scene.cabinet && (scene.dewdrops ?? (scene.shown && S.HomeMoisture?.depths(scene.shown)));
       const waterScale = scene.portrait?.waterMap ? S.HomeGarment.fabrics[fabric].cap / 250 : 0;
       const sunTime = scene.sunMinute ?? minute;
       const sunlight = S.HomeSun.position(sunTime, scene.sun);
@@ -1275,6 +1277,7 @@
         pupil,
         sky,
         scene.opening,
+        dew,
         scene.airField?.stamp,
         scene.reach?.level,
         scene.cabinet,
@@ -1634,12 +1637,21 @@
         } else plane = 0;
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       }
-      windows.prepare(view, scene, day, width, height, moving, (lens, x, y, clip, bank) => {
-        pass(lens, moving ? fast : room, x, y, 0, clip, bank);
-      });
+      windows.prepare(
+        view,
+        scene,
+        day,
+        width,
+        height,
+        moving,
+        (lens, x, y, clip, bank) => {
+          pass(lens, moving ? fast : room, x, y, 0, clip, bank);
+        },
+        dew,
+      );
       quick = !!(software && moving);
       // Precipitation on visible glass has its own retained colour pass.
-      const wetGlass = (scene.sky === 'rain' || scene.sky === 'snow') && windows.info().windows;
+      const wetGlass = (dew || scene.sky === 'rain' || scene.sky === 'snow') && windows.info().windows;
       const focus = !!(
         (scene.portrait?.snack || scene.portrait?.autoFocus) &&
         !plan &&

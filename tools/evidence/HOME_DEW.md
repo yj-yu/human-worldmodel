@@ -69,3 +69,13 @@ node tests/home_moisture.cjs
 python tools/evidence/home_dew.py
 python -m pytest -q tests/test_home_moisture.py
 ```
+
+## Rendering check
+
+[Run the offline Chromium probe](../atlas/check_home_dew.py) with an installed Chromium and Playwright. It reads four actual RGBA frame sets with a completely open sash at an oblique angle. The probe checks a measured-in-model water film, a dry reference, a single wet zone and another dry frame. It tests a still and moving clear day, moving rain and still snow. Both the north and west windows use the scene depth mask. A liquid bead moves with its sheet of glass. The mask also excludes the opening when the outside weather has its own visible rain or snow.
+
+```sh
+python tools/atlas/check_home_dew.py
+```
+
+On the development adapter, the four frames included 313,260 pixels safely inside the opening. None changed by more than one colour code when applying the internal film. Changing only the living room water left the kitchen region unchanged within the same tolerance. Rewinding matched every original byte. Bead size, scattering, trails and specular reflections illustrate liquid coverage. They have no role in the calculation.

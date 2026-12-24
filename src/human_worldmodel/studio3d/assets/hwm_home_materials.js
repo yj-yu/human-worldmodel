@@ -1405,10 +1405,11 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
      albedo+=vec3(.084,.123,.041)*uLight.x*smoothstep(.17,.93,shade);
      if(uWeather>2.5) albedo=mix(albedo,vec3(.96,.977,1.)*light,crown*.82);
    }else if(style==5){
-     float road=1.-smoothstep(2.8,3.11,abs(P.z+23.24));
-     float marking=step(.79,fract(P.x*.219))*exp(-10.*abs(P.z+23.24));
+     vec2 lane=P.z> -20.3 ? P.zx : P.xz;
+     float road=1.-smoothstep(2.8,3.11,abs(lane.y+23.24));
+     float marking=step(.79,fract(lane.x*.219))*exp(-10.*abs(lane.y+23.24));
      albedo=mix(albedo,light*(vec3(.206,.219,.23)+vec3(.784,.65,.36)*marking),road);
-     vec2 lamp=vec2((fract(P.x/11.38+.5)-.5)*11.38,P.z+22.04);
+     vec2 lamp=vec2((fract(lane.x/11.38+.5)-.5)*11.38,lane.y+22.04);
      albedo+=night*.361*exp(-dot(lamp,lamp)*.103)*vec3(1.,.558,.249);
    }else if(style==7) albedo+=C*night;
    if(uWeather>2.5&&n.y>.65&&style!=6) albedo=vec3(.951,.979,1.)*(.216+.784*uLight.x);

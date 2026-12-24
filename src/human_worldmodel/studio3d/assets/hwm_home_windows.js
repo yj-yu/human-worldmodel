@@ -189,6 +189,115 @@ vec4 drops(vec2 p,float cell,float seed,float px,float sec,float moving){
  float coverage=min(1.,1.43/aa);
  return vec4(n*body,gain,body)*coverage;
 }
+// The inside surface is in metres. A fixed set of nucleation sites
+// grows with local water, independent of the outdoor weather clock.
+uniform vec3 uDew;
+uniform float uPixelScale;
+float fogNoise(vec2 p){
+ vec2 i=floor(p), u=fract(p);
+ u=u*u*(3.-2.*u);
+ return mix(mix(rand(i),rand(i+vec2(1,0)),u.x),
+            mix(rand(i+vec2(0,1)),rand(i+1.),u.x),u.y);
+}
+vec4 pearl(vec2 p,float cell,float seed,float px,float film){
+ vec2 q=p/cell;
+ vec2 id=floor(q)+seed, f=fract(q)-.5;
+ vec2 r=vec2(rand(id),rand(id+9.71));
+ f-=(r-.5)*.672;
+ float age=rand(id+42.378);
+ float size=rand(id+15.21);
+ float radius=.122*(.36+1.14*size*size)*pow(clamp((film-.65*age)/8.,0.,2.9),.3333);
+ radius=max(radius,.00001);
+ // A little weight at the foot of each bead, and a tight contact rim.
+ float elongation=1.+.35*size*size*smoothstep(.067,.186,radius);
+ f.y+=radius*(elongation-1.);
+ vec2 n=f/radius;
+ n.y/=elongation;
+ n.x*=clamp(1.+.097*n.y,.83,1.21);
+ float d=length(n);
+ float aa=clamp(px/(cell*radius),.07,3.);
+ float coverage=1.-smoothstep(max(0.,1.-aa*.51),1.+aa*.51,d);
+ coverage*=min(1.,2.12/aa)*smoothstep(0.,.03,radius);
+ return vec4(n/max(1.,d),coverage,min(1.,.33*aa));
+}
+vec3 rill(vec2 p,float film,float px){
+ float cell=.093;
+ float id=floor(p.x/cell);
+ float seed=rand(vec2(id,75.17));
+ float centre=.21+.56*rand(vec2(58.,id));
+ float start=1.05+1.28*rand(vec2(11.,id));
+ float travel=max(0.,film-5.-14.*seed)*(.027+.063*seed);
+ float tip=start-travel;
+ float dx=(fract(p.x/cell)-centre)*cell+
+    .0016*sin(p.y*39.+id)+.00066*sin(p.y*89.-id)+.00053*sin(p.y*133.+seed);
+ float span=smoothstep(tip-.006,tip+.002,p.y)*(1.-smoothstep(start-.06,start,p.y));
+ float gain=smoothstep(0.,.023,travel);
+ float wash=1.-smoothstep(.0011,.0057+px,abs(dx));
+ float line=(1.-smoothstep(.0001,.00054+px,abs(abs(dx)-.0031)))*min(1.,.002/px);
+ return vec3(span*gain*wash,span*gain*line,
+    gain*(1.-smoothstep(.0019,.0045+px,length(vec2(dx,.531*(p.y-tip))))));
+}
+float paneMask(vec2 uv,bool north){
+ vec3 m=texture(uVisible,uv).rgb;
+ return north?max(0.,m.x-m.z):m.y;
+}
+// Scatter across a small solid angle, rejecting taps that hit the open
+// sash, sill, frames, leaves or a person closer to the camera.
+vec3 diffusePane(vec2 uv,vec3 origin,float radius,bool north,float phase){
+ vec3 sum=origin;
+ float weight=1.;
+ vec2 d=vec2(cos(phase),sin(phase));
+ for(int j=0;j<12;j++){
+   vec2 p=uv+radius*d*sqrt((float(j)+.5)/12.)/uSize;
+   float w=paneMask(p,north);
+   sum+=w*texture(uBase,p).rgb;
+   weight+=w;
+   d=mat2(-.73737,.67549,-.67549,-.73737)*d;
+ }
+ return sum/weight;
+}
+vec3 condensation(vec3 base,vec2 uv,vec2 p,float film,float px,bool north){
+ vec2 extent=north?(p.x<1.96?vec2(-4.51,.082):vec2(2.36,1.18)):vec2(-.12,1.09);
+ float width=north?(p.x<1.96?1.515:1.155):.645;
+ float end=north?2.45:2.01;
+ float border=min(min(end-p.y,p.y-extent.y),(.5-abs(fract((p.x-extent.x)/width)-.5))*width);
+ float edge=1.-smoothstep(.014,.233,border);
+ float mottled=.58*fogNoise(p*6.)+.31*fogNoise(p*24.)+.11*fogNoise(p*67.);
+ float local=film*(.445+1.07*mottled+.516*edge);
+ float amount=1.-exp(-.193*local);
+ float grain=rand(floor(p*613.))-.5;
+ vec3 stream=rill(p,film,px);
+ float cover=amount*(1.-.86*stream.x);
+ float radius=clamp((.018+.047*cover)/uPixelScale*uSize.y,1.,42.);
+ vec3 haze=diffusePane(uv,base,radius,north,mottled*3.+grain*.097);
+ float grey=dot(haze,vec3(.26,.64,.1));
+ float light=.16+.8*uLight.x+.095*uLight.z;
+ vec3 cooler=mix(vec3(grey),haze,.45)*.61+vec3(.34,.377,.412)*light;
+ vec3 mist=mix(base,cooler,min(.99,cover*1.12));
+ mist+=cover*light*(.037*grain+.085*(mottled-.5));
+ // Three levels share the same local liquid supply. Pixel coverage
+ // softens sub-pixel beads, preserving the broad haze from across the room.
+ vec4 b=pearl(p,.026,36.7,px,local);
+ vec4 a=pearl(p+.008,.0117,3.08,px,local*.725);
+ if(a.z>b.z)b=a;
+ if(px<.002){
+    a=pearl(p-.003,.0048,7.17,px,local*.623);
+    if(a.z>b.z)b=a;
+ }
+ float opacity=b.z*(1.-stream.x);
+ vec2 n=b.xy;
+ vec2 bend=uv-n*vec2(.050,.066)/uPixelScale*vec2(uSize.y/uSize.x,1.);
+ vec3 lens=mix(base,texture(uBase,bend).rgb,paneMask(bend,north));
+ float aa=b.w;
+ float rim=smoothstep(.56,1.,length(n));
+ float glint=1.-smoothstep(.02,.25+.24*aa,length(n-vec2(-.25,.51)));
+ float caustic=1.-smoothstep(.07,.32+.22*aa,length((n+vec2(-.14,.59))*vec2(.49,1.)));
+ vec3 water=mix(mist,lens,.672-.315*aa)*(.97-.328*rim-.084*n.y);
+ water+=(glint*.72+caustic*.233)*light*vec3(1.,.988,.923);
+ mist=mix(mist,water,opacity);
+ mist+=(.145*stream.y+.19*stream.z)*light;
+ return mist;
+}
 void main(){
  vec2 uv=gl_FragCoord.xy/uSize;
  vec3 base=texture(uBase,uv).rgb;
@@ -204,7 +313,7 @@ void main(){
  float pixel=clamp(length(d)/max(-d.z,.01)*distance*1.21/uSize.y,.00015,.042);
  float time=uSeconds;
  float flakes=.0;
- for(int i=0;i<5;i++) {
+ if(uSnow>=0.) for(int i=0;i<5;i++) {
    float z=.21+float(i)*(.71+.37*float(i));
    flakes+=fall(p+stepRay*z,float(i),pixel*(1.+z/distance),time);
  }
@@ -216,7 +325,7 @@ void main(){
     float rail=panelX(vec2(p.x,-3.791));
     if(rail>=uTrack.x+uTrack.w && rail<=uTrack.y+uTrack.w)p.x=rail-uTrack.w;
  }
- if(uSnow<.5) {
+ if(uSnow==0.) {
     vec4 bead=drops(p,.079,2.,pixel,time,0.);
     bead+=drops(p,.039,7.5,pixel,time,0.)*.68;
     bead+=drops(p,.136,12.5,pixel,time,1.);
@@ -226,7 +335,7 @@ void main(){
     float onGlass=north?max(0.,edge.r-edge.b):edge.g;
     outside=mix(outside,bent,min(.92,bead.w*onGlass));
     outside+=bead.z*vec3(.88,.95,1.);
- }else{
+ }else if(uSnow>.5){
    // Soft frost gathers at the sill and the sash.
    vec2 extent=north?(p.x<1.96?vec2(-4.51,.082):vec2(2.36,1.18)):vec2(-.12,1.09);
    float width=north?(p.x<1.96?1.515:1.155):.645;
@@ -234,6 +343,23 @@ void main(){
    float grain=rand(floor(p*390.));
    float frost=1.-smoothstep(.027,.134,border+.045*grain+.016*sin(13.*p.x));
    outside=mix(outside,snow,.25*frost);
+ }
+ // The movable sheet sits in front of the fixed glass. Intersect
+ // its actual plane even when shut. Local coordinates stay stationary
+ // on the rail as the visitor looks sideways or slides the window.
+ if(north){
+    float sheet=eye.z-uTrack.z;
+    vec2 local=eye.xy+stepRay*sheet;
+    local.x-=uTrack.w;
+    if(local.x>=uTrack.x && local.x<=uTrack.y){
+       distance=sheet;
+       p=local;
+    }
+ }
+ float film=north?(p.x>1.96?uDew.z:p.x<${S.HomeMap.dividers.kitchen}?uDew.y:uDew.x):uDew.y;
+ if(film>.0001) {
+   float footprint=clamp(length(d)/max(-d.z,.01)*distance*uPixelScale/uSize.y,.00004,.048);
+   outside=condensation(outside,uv,p,film,footprint,north);
  }
  colour=vec4(mix(base,outside,alpha),1.);
 }
@@ -273,7 +399,7 @@ void main(){
         gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
       };
     }
-    function prepare(view, scene, day, w, h, moving, draw) {
+    function prepare(view, scene, day, w, h, moving, draw, dew) {
       cache = null;
       release();
       const list = scene.plan || scene.cabinet ? [] : visible(view);
@@ -285,8 +411,9 @@ void main(){
         day,
         w,
         h,
-        wet,
-        snow: scene.sky === 'snow',
+        wet: wet || !!dew,
+        dew,
+        precipitation: wet ? (scene.sky === 'snow' ? 1 : 0) : -1,
         moving,
         track: [origin, end, track, offset(scene.opening || 0)],
       };
@@ -387,7 +514,7 @@ void main(){
     }
     function compose(seconds) {
       const { p, u } = rain;
-      const { view, w, h, day, snow } = cache;
+      const { view, w, h, day, dew, precipitation } = cache;
       gl.disable(gl.DEPTH_TEST);
       gl.useProgram(p);
       gl.uniformMatrix4fv(u.uInv, false, view.inv);
@@ -398,7 +525,9 @@ void main(){
       gl.uniform1i(u.uVisible, 11);
       gl.uniform1f(u.uSeconds, seconds);
       gl.uniform4fv(u.uTrack, cache.track);
-      gl.uniform1f(u.uSnow, snow ? 1 : 0);
+      gl.uniform1f(u.uSnow, precipitation);
+      gl.uniform1f(u.uPixelScale, 2 / view.projection[5]);
+      gl.uniform3fv(u.uDew, dew || [0, 0, 0]);
       gl.bindVertexArray(null);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.DEPTH_TEST);

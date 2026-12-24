@@ -158,6 +158,12 @@ function crossings() {
 function coupling() {
   const day = trial();
   const raw = JSON.stringify(day);
+  assert.equal(W.depths(day, 0), null);
+  assert.equal(W.depths(H.initial()), null);
+  const muggy = H.wait(H.climate(H.initial(), 25, 82), 6);
+  const depth = W.depths(muggy);
+  assert.equal(depth.length, 3);
+  depth.forEach((d, i) => near(d, W.read(muggy).rooms[i].depth));
   const shut = W.create(day, { glass: 13, opening: 0 });
   const open = W.create(day, { glass: 13, opening: 100, switchAt: 8 });
   for (let t = day.entry.at; t <= day.at; t++) {
