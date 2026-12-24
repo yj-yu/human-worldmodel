@@ -21,7 +21,7 @@
   // never a position change from restoring a save or scrubbing a replay.
   function footfall(player, metres) {
     if (!(metres > 0)) return null;
-    const step = player.stepAngle ?? (tau * metres) / S.HomeActor.stride;
+    const step = player.stepAngle ?? (tau * metres) / (player.direction?.length ?? S.HomeActor.stride);
     for (const side of [-1, 1]) {
       const at = (side === 1 ? 0.25 : 0.75) * tau;
       const delta = (player.phase - at + tau + 1e-9) % tau;

@@ -132,24 +132,53 @@
     }
     return height;
   }
+  // The reference trial only describes forward walking. Manual side and
+  // backward steps use a shorter, synthetic path. Keep the shoulders
+  // facing the gaze. Length is metres travelled per full stride.
+  function direction(right, forward) {
+    const norm = Math.hypot(right, forward);
+    if (norm < 1e-7 || (forward > 0 && Math.abs(right) < 1e-6 * norm)) return null;
+    const x = right / norm,
+      z = forward / norm;
+    const length = 1 / Math.hypot(x / 0.46, z / (z > 0 ? stride : 0.89));
+    return { right: x, forward: z, length };
+  }
+  function placement(walk, side, u, sweep, desired) {
+    const { right, forward, length } = walk;
+    const lateral = right * length;
+    // Widen each track by half the lateral step. When the trailing
+    // foot closes, the two shoes still have the regular standing gap.
+    // In stance, the flat contact cancels the full root displacement.
+    const centre = mix(0.3, 0.332 / stride, Math.max(0, forward));
+    const z = u - centre - sweep;
+    return {
+      x: side * (0.084 + 0.25 * Math.abs(lateral)) - lateral * z,
+      z: length * forward * mix(z, desired / stride, Math.max(0, forward)),
+      turn: 0,
+    };
+  }
   function target(side, t, root, track) {
     const right = side > 0,
       tag = right ? 'R' : 'L';
     // Equal step lengths and half-cycle sound cues in HomePlayer. Sample
     // the left markers relative to their own measured contact time.
     const u = wrap(t + (right ? 0 : 0.5));
-    const f = right ? u : u + data.leftOn / 100;
-    const angle = (key) => read(tag + key, f) * deg;
     const contact = (right ? data.stance : data.leftStance) / 100;
+    const walk = track?.direction;
+    // Walking backward meets the floor toe-first. Reverse the order of
+    // support angles while keeping the same two landing phases.
+    const position = walk?.forward < 0 ? wrap(contact - u) : u;
+    const f = right ? position : position + data.leftOn / 100;
+    const angle = (key) => read(tag + key, f) * deg;
     const since = u - contact,
       until = 1 - u,
       swing = since > 0;
     const level = root.strength;
-    const raw = level * angle('foot'),
+    const raw = level * angle('foot') * Math.abs(walk?.forward ?? 1),
       pitch = raw * smooth(Math.abs(raw) / 0.026);
     // The markers describe the rigid foot, not the shoe's flexibility.
     // Hold the toe box flat until the last part of double support.
-    const tip = pitch < 0 ? pitch * smooth((u - 0.581) / 0.079) : pitch;
+    const tip = pitch < 0 ? pitch * smooth((position - 0.581) / 0.079) : pitch;
     const boot = shoe(pitch, tip);
     const hip = [
       root.x + side * 0.088 * Math.cos(root.yaw),
@@ -166,19 +195,28 @@
     const active = smooth(since / 0.065) * smooth(until / 0.0485);
     const desired = mix(u * stride - 0.332 - stride * sweep, marker, active);
     const progress = mix(sweep, clamp(u - 0.25 - marker / stride), active);
-    const pose = track?.guide ? S.HomeFootsteps.contact(track, side, u, progress) : null;
+    const pose = track?.guide
+      ? S.HomeFootsteps.contact(track, side, u, progress)
+      : walk
+        ? placement(walk, side, u, sweep, desired)
+        : null;
     const toeOut = -side * 0.055 + (pose?.turn || 0);
     const s = Math.sin(toeOut),
       c = Math.cos(toeOut);
     const x0 = pose?.x ?? 0.084 * side,
       flat = pose?.z ?? desired;
     const shift = (1 - active) * boot.shift;
-    const x = x0 + shift * s + 0.013 * level * side * smooth(edge / 0.074),
-      z = flat + shift * c;
+    const dx = shift * s + 0.013 * level * side * smooth(edge / 0.074),
+      dz = shift * c;
+    const [x, z] = track?.freeStep
+      ? S.HomeMap.fitShoe(track, x0 + dx, flat + dz, toeOut, side)
+      : [x0 + dx, flat + dz];
     let y = boot.height,
       weight = 1 - smooth((u - 0.479) / 0.09);
     if (swing) {
-      const lift = read(tag + 'rise', f) * (thigh + shin) * 1.064;
+      const measured = read(tag + 'rise', f) * (thigh + shin) * 1.064;
+      const lateral = 0.064 * Math.sin((Math.PI * since) / (1 - contact)) ** 2;
+      const lift = walk ? mix(lateral, measured, Math.abs(walk.forward)) : measured;
       y += level * Math.max(0.011, 0.097 + lift - y) * smooth(edge / 0.045);
       weight = smooth((u - 0.927) / 0.073);
     }
@@ -188,7 +226,11 @@
     let bodyLevel = floor;
     if (swing && track) {
       const at = (k) => {
-        const point = track.guide ? S.HomeFootsteps.contact(track, side, u, k) : null;
+        const point = track.guide
+          ? S.HomeFootsteps.contact(track, side, u, k)
+          : walk
+            ? placement(walk, side, u, k, (u - k) * stride - 0.332)
+            : null;
         return floorLevel(
           track,
           point?.x ?? side * 0.084,
@@ -217,7 +259,7 @@
     // The floor shader tracks the planted footprint or the height of
     // the swinging midsole. The shoe itself pivots from heel to toe.
     const lift = swing ? smooth(Math.min(since, until) / 0.032) * (y - floor + boot.below(0.043)[0]) : 0;
-    const anchor = swing ? [x - 0.043 * s, z - 0.043 * c, lift] : [x0 - 0.043 * s, flat - 0.043 * c, 0];
+    const anchor = swing ? [x - 0.043 * s, z - 0.043 * c, lift] : [x - dx - 0.043 * s, z - dz - 0.043 * c, 0];
     return {
       hip,
       ankle,
@@ -236,7 +278,9 @@
   }
   function frame(phase, track) {
     const t = cycle(phase);
-    const strength = track?.guide?.strength ?? 1;
+    const walk = track?.direction;
+    const forward = walk?.forward ?? 1;
+    const strength = track?.guide?.strength ?? 0.55 + Math.abs(forward) * (forward < 0 ? 0.18 : 0.45);
     const root = {
       strength,
       x: -read('lateral', t) * 0.001,
@@ -265,8 +309,9 @@
       const motion = pivot ? S.HomeFootsteps.pivotFoot(pivot, side) : null;
       const { turn, lift } = motion ?? { turn: 0, lift: 0 };
       const toeOut = turn - side * 0.055;
-      const x = side * 0.084 * Math.cos(turn),
+      let x = side * 0.084 * Math.cos(turn),
         z = -side * 0.084 * Math.sin(turn);
+      if (track?.freeStep) [x, z] = S.HomeMap.fitShoe(track, x, z, toeOut, side);
       const floor = floorLevel(track, x, z, toeOut, side, flatBoot, lift * 4) + (sway?.pad || 0);
       const hip = [side * 0.088 + (sway?.x || 0), 0, sway?.z || 0],
         ankle = [x, 0.097 + lift + floor, z];
@@ -301,5 +346,17 @@
     }
     return { feet, root, y };
   }
-  S.HomeGait = Object.freeze({ stride, frame, stand, floorLevel, shoe, bob, thigh, shin, pivot, articulate });
+  S.HomeGait = Object.freeze({
+    stride,
+    direction,
+    frame,
+    stand,
+    floorLevel,
+    shoe,
+    bob,
+    thigh,
+    shin,
+    pivot,
+    articulate,
+  });
 })(globalThis);

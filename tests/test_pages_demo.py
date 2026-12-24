@@ -11117,6 +11117,20 @@ def test_webgl_apartment_orbit_uses_the_same_player_and_stops_moving_offline(
     page.keyboard.press("c")
     view("first")
     assert position() == start
+    page.wait_for_selector("#hm-glance:visible")
+    # At 320 px, keep the glance out of the shirt and wrist shortcuts.
+    assert page.locator("#hm-glance").evaluate("""e=>{
+        const r=e.getBoundingClientRect()
+        return [4,r.width/2,r.width-4].every(x=>
+            e.contains(document.elementFromPoint(r.left+x,r.top+r.height/2)))
+    }""")
+    page.click("#hm-glance")
+    page.wait_for_selector("#hm-root[data-feet=true]")
+    assert position() == start
+    assert page.locator("#hm-guide").is_hidden()
+    page.keyboard.press("l")
+    page.wait_for_selector("#hm-root[data-feet=false]")
+    assert position() == start
     # An uncommitted preview is visible through the glass, but affects
     # neither the active setting nor the body's clock.
     page.locator('#hm-root [data-hm="time"]:visible').first.click()

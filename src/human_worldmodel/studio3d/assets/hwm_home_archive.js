@@ -99,7 +99,7 @@
       check(
         [yaw, pitch, heading, phase].every(Number.isFinite) && Math.abs(yaw) < 1e8 && Math.abs(heading) < 1e8,
       );
-      check(pitch >= -1.2 && pitch <= 0.97 && phase >= 0 && phase < Math.PI * 2);
+      check(pitch >= S.HomePlayer.lookDown && pitch <= 0.97 && phase >= 0 && phase < Math.PI * 2);
       check(typeof plan === 'boolean' && typeof follow === 'boolean');
       check(Array.isArray(data.entry.events) && data.entry.events.every((e) => typeof e.kind === 'string'));
       const player = { ...S.HomePlayer.initial(), p, yaw, pitch, heading, phase, follow, plan };

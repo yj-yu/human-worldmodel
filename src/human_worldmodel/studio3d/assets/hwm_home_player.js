@@ -4,6 +4,8 @@
   const S = root.HWMStudio,
     M = S.HomeMap;
   const clamp = (v, l, h) => Math.min(h, Math.max(l, v));
+  // Keep the up vector defined even when looking straight down at a step.
+  const lookDown = -1.46;
   function initial() {
     return {
       p: [...M.spawn],
@@ -15,6 +17,7 @@
       walking: false,
       path: [],
       stepAngle: null,
+      direction: null,
       guide: null,
       pivot: null,
       plan: false,
@@ -26,6 +29,7 @@
     s.pivot = null;
     s.guide = null;
     s.stepAngle = null;
+    s.direction = null;
     s.path = [];
     s.target = null;
     s.walking = false;
@@ -43,6 +47,7 @@
     const path = to && M.route(s.p, to);
     if (!path) return false;
     s.pivot = null;
+    s.direction = null;
     s.guide = S.HomeFootsteps.prepare(s.p, path, s.phase);
     s.path = path;
     s.target = id;
@@ -52,13 +57,14 @@
   function turn(s, dx, dy) {
     stop(s);
     s.yaw += dx;
-    s.pitch = clamp(s.pitch - dy, -1.2, 0.97);
+    s.pitch = clamp(s.pitch - dy, lookDown, 0.97);
     if (!s.follow || s.plan) s.heading = s.yaw;
   }
   function step(s, seconds, { right = 0, forward = 0, spin = 0, tilt = 0 } = {}, plan = false, reduced = false) {
     if (right || forward || spin || tilt) turn(s, spin * seconds * 1.87, tilt * seconds * 1.42);
     const dt = clamp(seconds, 0, 0.3),
       pace = S.HomeDay.speed;
+    s.direction = null;
     let m = 0,
       arrived = null;
     function move(dx, dz) {
@@ -126,14 +132,25 @@
       const yaw = plan ? 0 : s.yaw,
         c = Math.cos(yaw),
         t = Math.sin(yaw),
-        a = (pace * dt) / Math.max(1, Math.hypot(right, forward));
+        first = !plan && !s.follow,
+        requested = first ? S.HomeGait.direction(right, forward) : null,
+        speed = requested ? Math.min(pace, 1.21 * requested.length) : pace,
+        a = (speed * dt) / Math.max(1, Math.hypot(right, forward));
+      const [x, z] = s.p;
       move((right * c + forward * t) * a, (right * t - forward * c) * a);
+      if (first) {
+        // Slide along the actual wall or cabinet, not the requested line.
+        const dx = s.p[0] - x,
+          dz = s.p[1] - z;
+        s.direction = S.HomeGait.direction(dx * c + dz * t, dx * t - dz * c);
+        s.heading = s.yaw;
+      }
     }
     s.walking = m > 1e-6 && (!s.guide || s.path.length > 0);
     s.phase =
       m && s.guide
         ? S.HomeFootsteps.phase(s.guide)
-        : (s.phase + (m * 2 * Math.PI) / S.HomeActor.stride) % (2 * Math.PI);
+        : (s.phase + (m * 2 * Math.PI) / (s.direction?.length ?? S.HomeActor.stride)) % (2 * Math.PI);
     s.stepAngle = m && s.guide ? s.guide.change : null;
     if (!s.path.length && !s.target) s.guide = null;
     s.bob = s.walking && !reduced ? S.HomeGait.bob(s.phase) * (s.guide?.strength ?? 1) : 0;
@@ -236,6 +253,7 @@
   }
   S.HomePlayer = Object.freeze({
     initial,
+    lookDown,
     stop,
     aim,
     turn,

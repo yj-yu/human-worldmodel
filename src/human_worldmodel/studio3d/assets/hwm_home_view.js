@@ -130,6 +130,7 @@
  <div class="hm-timebox">${btn('time', t('시간과 환경', 'Time and climate'), `<i>${icon('clock', 19)}</i><strong id="hm-clock"></strong><span id="hm-room"></span><small id="hm-deg"></small>`, 'hm-glass hm-time')}
  ${btn('flow', t('대기 중 시간 재생', 'Run time at rest'), icon('play', 14), 'hm-glass', 'id="hm-flow" aria-pressed="false"')}
  ${S.HomeWatch.trigger(t, btn)}</div>
+ ${btn('glance', t('발밑 보기 (L)', 'Look down (L)'), icon('down', 17) + '<span id="hm-look">' + t('발밑', 'Feet') + '</span><kbd>L</kbd>', 'hm-glass', 'id="hm-glance" hidden aria-keyshortcuts="L"')}
  <div class="hm-tools hm-glass">
  ${btn('undo', t('직전 행동 되돌리기', 'Undo action'), icon('undo', 18))}
  ${btn('inspect', t('행동 확대 (Z)', 'Action close-up (Z)'), icon('search', 18) + '<span>' + t('확대', 'Close-up') + '</span>', '', 'id="hm-inspect" hidden aria-pressed="false"')}
@@ -783,7 +784,7 @@
          ],
          idleMode,
        ) +
-       `<p>${t('3인칭과 얼굴 보기에서 인물이 움직입니다. 창을 열면 눈높이 시점에서도 커튼과 잎이 흔들립니다. 동작 줄이기를 켜면 멈춥니다.', 'The figure moves in third-person and face views. With the window open, curtains and leaves also move in first person. Reduced motion keeps them still.')}</p>`
+       `<p>${t('3인칭, 얼굴, 발밑 보기에서 인물이 움직입니다. 창을 열면 눈높이 시점에서도 커튼과 잎이 흔들립니다. 동작 줄이기를 켜면 멈춥니다.', 'The figure moves in third person, face view and when looking down. With the window open, curtains and leaves also move in first person. Reduced motion keeps them still.')}</p>`
  }
  ${field('temp', t('실내 온도', 'Room temperature'), d.temperature, 20, 36, '°C', 0.5)}
  ${select(
@@ -822,7 +823,7 @@
   }
   function help({ t }, fallback) {
     return `<p>${t('물건을 눌러 다가가거나 바닥을 눌러 이동하세요. 목적지에서 먹고 마시거나 운동하고 쉴 수 있습니다.', 'Tap an object to approach it or tap a floor spot to walk. Eat, drink, exercise or rest when you arrive.')}</p>
- ${!fallback ? `<p>${t('C나 사람 아이콘으로 눈높이와 3인칭을 전환합니다. 드래그해 둘러보고, 두 손가락이나 휠로 확대합니다. V로 집 전체를 봅니다. 벽에 붙으면 카메라가 잠시 가까워집니다.', 'Press C or tap the person to switch between first person and following your character. Drag to look, pinch or scroll to zoom. V toggles the overview. The camera pulls in near walls.')}</p>` : `<p>${t('이 기기에서는 평면도로 이동합니다. 신체 계산과 행동은 같습니다.', 'Using the floor plan on this device. Actions and physiology are identical.')}</p>`}
+ ${!fallback ? `<p>${t('C나 사람 아이콘으로 눈높이와 3인칭을 전환합니다. 드래그해 둘러보고, 두 손가락이나 휠로 확대합니다. 눈높이에서 발밑이나 L을 누르면 내 발과 손이 보입니다. 정면이나 L로 돌아갑니다. F와 R로 시선 높이를 조절합니다. V로 집 전체를 봅니다. 벽에 붙으면 카메라가 잠시 가까워집니다.', 'Press C or tap the person to switch between first person and following your character. Drag to look, pinch or scroll to zoom. In first person, tap Feet or press L to see your own steps. Tap Ahead or press L to look up again. F and R tilt your gaze. V toggles the overview. The camera pulls in near walls.')}</p>` : `<p>${t('이 기기에서는 평면도로 이동합니다. 신체 계산과 행동은 같습니다.', 'Using the floor plan on this device. Actions and physiology are identical.')}</p>`}
  <p>${t('멈춘 상태에서 인물의 몸통을 누르거나 Q를 누르면 1분간의 서 있는 자세를 볼 수 있습니다. 그래프를 누르면 머리의 0.25초 이동과 예측을 확대합니다.', 'At rest, tap the character’s torso or press Q for one minute of simulated standing. Tap the chart to inspect head motion and forecasts over a quarter of a second.')}</p>
  ${!fallback ? '<p>' + t('X나 몸속 창의 겹쳐 보기로 인물에 장기를 표시합니다. 끌어서 회전하고 휠 또는 두 손가락으로 확대합니다. 단면 깊이를 올리면 보는 방향의 앞쪽부터 걷어냅니다. 행동을 멈춘 뒤 심폐에서 한 호흡을 누르세요. 그래프로 폐와 심장 움직임을 되짚고 1×로 속도를 바꿉니다. 자세와 모양은 설명용입니다.', 'Press X or choose Overlay in Organs. Drag to orbit and pinch or scroll to zoom. Increase Slice depth to peel away the nearest surfaces. While paused, select Chest and One breath. Scrub the curves or tap 1× to slow down. Alignment and shape are illustrative.') + '</p>' : ''}
  <p>${t('서 있을 때 인물의 몸통을 누르거나 Q를 누르면 미세한 움직임을 볼 수 있습니다. 머리, 어깨, 골반의 가상 궤적과 머리 위치 예측을 0.05초씩 살펴보세요. 하루 기록은 멈춰 있습니다.', 'Press Q while stationary or tap the torso in 3D. Step through simulated head, shoulder and hip motion in 0.05 s increments, with head position forecasts. The day stays paused.')}</p>

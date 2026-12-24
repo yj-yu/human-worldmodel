@@ -5,10 +5,28 @@
   const S = root.HWMStudio,
     M = S.HomeMesh,
     { Mat4, Ray, Vec3 } = S.Math;
+  // Limit the lens, not the walking path. Stop short of the wall even
+  // when the observer leans towards a corner between two cabinets.
+  function lean(p, yaw, reach) {
+    const point = (d) => [p[0] + Math.sin(yaw) * d, p[1] - Math.cos(yaw) * d];
+    if (S.HomeMap.clear(p, point(reach), 0.045)) return point(reach);
+    let lo = 0,
+      hi = reach;
+    for (let i = 0; i < 9; i++) {
+      const d = (lo + hi) * 0.5;
+      if (S.HomeMap.clear(p, point(d), 0.045)) lo = d;
+      else hi = d;
+    }
+    return point(lo);
+  }
   function camera(w, h, scene, rig = null, dt = Infinity) {
     const { p, yaw, pitch, plan = false, bob = 0, height = 1.54, zoom = 1 } = scene;
     const aspect = w / h;
-    let eye, target, fov;
+    let eye,
+      target,
+      fov,
+      ownBody = false,
+      feet = 0;
     const tracking =
       scene.windowShot ||
       (scene.cabinet
@@ -68,7 +86,8 @@
       // Ease to an eye point ahead of the shoulders when facing the
       // pull. Keep both ends in reach on a phone. The lens is entirely
       // independent of the arm and pane, even at the handover.
-      let tilt = pitch;
+      let tilt = pitch,
+        pull = 0;
       if (scene.opening != null) {
         const { sash, stations } = S.HomeMap;
         const smooth = (k) => {
@@ -82,6 +101,7 @@
           smooth((Math.cos(yaw) - 0.7) / 0.23) *
           smooth((Math.cos(pitch) - 0.68) / 0.22);
         if (weight > 0) {
+          pull = weight;
           eye[2] -= 0.226 * weight;
           eye[1] += 0.082 * weight;
           tilt -= 0.153 * weight;
@@ -91,6 +111,25 @@
           const wide = Math.min(2.51, 2 * Math.atan(span / depth));
           fov += weight * (wide / zoom - fov);
         }
+      }
+      // Move the lens ahead of the collar as the head bows. Keep the
+      // existing window composition and the hands of task-specific poses.
+      if (!scene.action && !scene.tray?.length && !scene.reach && !scene.cabinet) {
+        const t = Math.max(0, Math.min(1, (-pitch - 0.24) / 1.16));
+        const bend = 1 - (1 - t) ** 3;
+        if (bend && pull < 1) {
+          const [x, z] = lean(p, yaw, 0.267 * bend);
+          eye[0] += (x - p[0]) * (1 - pull);
+          eye[2] += (z - p[1]) * (1 - pull);
+          eye[1] -= 0.046 * bend * (1 - pull);
+        }
+        const aim = Math.max(0, Math.min(1, (-pitch - 0.89) / 0.57));
+        feet = aim * aim * (3 - 2 * aim);
+        // Keep the shoes above the control dock and leave room for
+        // both wrists at the narrower edge of a portrait display.
+        const wide = Math.min(1.84, 2 * Math.atan(0.536 / aspect)) / zoom;
+        fov += feet * Math.max(0, wide - fov);
+        ownBody = -tilt + fov * 0.5 > 0.94;
       }
       target = M.add(eye, [Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), -Math.cos(yaw) * Math.cos(tilt)]);
     }
@@ -117,6 +156,7 @@
       projection[8] += 1 - (2 * frame.x + frame.width) / w;
       projection[9] += (2 * frame.y + frame.height) / h - 1;
     }
+    if (feet) projection[9] -= feet * 0.28;
     if (tracking?.shift) {
       projection[8] += tracking.shift[0];
       projection[9] += tracking.shift[1];
@@ -136,7 +176,7 @@
       if (d[1] > -0.005) return null;
       return [o[0] - (o[1] * d[0]) / d[1], o[2] - (o[1] * d[2]) / d[1]];
     }
-    return { ...tracking, eye, vp, view, projection, inv, project, ground, ray };
+    return { ...tracking, eye, vp, view, projection, inv, project, ground, ray, ownBody };
   }
   // Both orthographic shadow maps share the same light axis. Keep the
   // avatar map small and independent of the room's static caster pass.
@@ -965,7 +1005,7 @@
       dialBlocks = null,
       dialReuse = 0,
       dialView = null;
-    let standbyFace;
+    let standbyFace, bodyBelowNeck;
     let section = null,
       anatomy = null,
       sectionFailed = false;
@@ -990,6 +1030,8 @@
         scene.sway?.profile,
         heading,
         walking,
+        scene.direction?.right,
+        scene.direction?.forward,
         scene.guide?.beat,
         scene.strideStudy?.id,
         scene.strideStudy?.f,
@@ -1025,6 +1067,7 @@
       section = scene.section ? {} : null;
       const body = S.HomeActor.build({ ...scene, occlusion, headFrame, shades, section });
       standbyFace = body.find((q) => q.standby);
+      bodyBelowNeck = M.ranges(body, (q) => !q.headOnly);
       if (pads?.pose(a?.id === 'sofa' ? body : null)) cushion.update(pads.geometry.vertices);
       if (section) {
         section.blocks = S.HomeSection.indices(body);
@@ -1109,7 +1152,8 @@
       // A first-person viewer of a mini lung has no visible torso. Leave the
       // finished room intact while the independent organ canvas animates.
       // Visible mirrors, the blanket and third-person views do follow it.
-      const visible = !scene.cabinet && (plan || view.body || pane || scene.action?.kind === 'asleep');
+      const visible =
+        !scene.cabinet && (plan || view.body || view.ownBody || pane || scene.action?.kind === 'asleep');
       const animateBody = visible && !(software && scene.resting && !scene.section && !scene.portrait);
       if ((software && loading) || (animateBody && scene.motion?.playing)) moving = true;
       // During a stationary close-up the OLED pixels can change much faster
@@ -1216,6 +1260,7 @@
         moving,
         plan,
         view.body,
+        view.ownBody,
         ...p,
         scene.heading,
         animateBody ? scene.motion?.lid : 0,
@@ -1228,6 +1273,8 @@
         scene.strideStudy?.f,
         scene.phase,
         scene.walking,
+        scene.direction?.right,
+        scene.direction?.forward,
         scene.guide?.beat,
         scene.pivot?.elapsed,
         scene.action?.kind,
@@ -1422,6 +1469,7 @@
             const V = S.HomeVisibility;
             if (!bodyBox || !V.outside(bodyBox, V.planes(lens.vp, frame))) actor.draw();
           } else if (plan || view.body) actor.draw();
+          else if (view.ownBody) actor.surface(bodyBelowNeck);
           else if (
             scene.action ||
             scene.tray ||

@@ -47913,6 +47913,44 @@ html[lang='ko'] .inspect-actions button {
   align-items: center;
   gap: 3px;
 }
+/* Keep the free gaze control below the tool strip. */
+#hm-root #hm-glance {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 11px);
+  min-height: 39px;
+  border-radius: 24px;
+  padding: 6px 12px;
+  gap: 7px;
+  color: var(--hm-warm);
+}
+#hm-glance kbd {
+  border: 1px solid #ffffff40;
+  border-radius: 5px;
+  padding: 1px 4px;
+  font-size: 11px;
+  color: var(--hm-quiet);
+}
+#hm-root[data-feet='true'] #hm-glance svg {
+  transform: rotate(180deg);
+}
+#hm-root[data-feet='true'] #hm-guide,
+#hm-root[data-busy='true'] #hm-glance,
+#hm-root:has(#hm-organs:not([hidden])) #hm-glance {
+  display: none;
+}
+@media (max-width: 850px) {
+  #hm-root #hm-glance {
+    top: 104px;
+    right: 48px;
+    min-height: 40px;
+  }
+}
+@media (pointer: coarse), (max-width: 850px) {
+  #hm-glance kbd {
+    display: none;
+  }
+}
 #hm-root .hm-mini {
   position: absolute;
   left: var(--hm-pad);

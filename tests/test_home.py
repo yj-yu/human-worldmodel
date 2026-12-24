@@ -526,6 +526,7 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
         a=>a.player.path=[[0,0]],
         a=>a.player.p=[1.9,1],
         a=>a.player.pitch=2,
+        a=>a.player.pitch=P.lookDown-.001,
         a=>a.player.follow=1,
         a=>a.lights="medium",
         a=>a.pending=2,
@@ -551,6 +552,11 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
     reject(text.replace('"temperature":22','"temperature":1e900'));
     reject(" ".repeat(L.limit+1));
     assert.equal(L.dump(L.load(text)),text);
+    const down=JSON.parse(text);
+    for(const pitch of [-1.2,P.lookDown]){
+      down.player.pitch=pitch;
+      assert.equal(L.load(JSON.stringify(down)).player.pitch,pitch);
+    }
     """)
 
 
@@ -575,6 +581,7 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
         "home_uroflow.cjs",
         "home_bath.cjs",
         "home_hands.cjs",
+        "home_eyes.cjs",
         "home_repose.cjs",
         "home_bed.cjs",
     ],

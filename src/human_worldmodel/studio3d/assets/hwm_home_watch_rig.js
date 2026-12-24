@@ -107,10 +107,12 @@
     const q = face.points;
     const point = Array.from(q.subarray(0, 3)),
       normal = Array.from(q.subarray(3, 6));
-    const centre = add(point, scale(normal, -0.019));
+    // Looking down from the wearer's eyes exposes the underside of
+    // the strap. Aim at the centre of that band instead of the dial.
+    const centre = add(point, scale(normal, view.ownBody ? -0.0398 : -0.019));
     const toEye = unit(sub(view.eye, centre));
     const cos = normal.reduce((sum, v, i) => sum + v * toEye[i], 0);
-    if (cos < -0.31) return false;
+    if (!view.ownBody && cos < -0.31) return false;
     const p = view.project(centre);
     if (!p) return false;
     const edge = view.project(add(centre, scale(unit(cross(toEye, view.up ?? [0, 1, 0])), 0.037)));

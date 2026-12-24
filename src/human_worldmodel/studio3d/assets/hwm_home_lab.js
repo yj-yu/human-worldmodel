@@ -2315,6 +2315,7 @@
             return scene.showFace();
           }
           if (k === 'until') return cut?.();
+          if (k === 'glance') return scene.look();
           if (k === 'view' || k === 'camera') return scene.toggle(k === 'camera');
           if (busyNow()) return;
           if (k === 'window-preset') {

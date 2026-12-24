@@ -177,6 +177,38 @@
       return true;
     });
   }
+  // A free step can lead the controller by more than its collision
+  // radius. Cover the swinging shoe with seven overlapping discs along
+  // the outsole. Retreat towards a stance inside the player disc,
+  // leaving the actual travelled metres and the route planner alone.
+  function fitShoe({ p, heading }, x, z, turn, side) {
+    const c = Math.cos(heading),
+      s = Math.sin(heading);
+    const dx = Math.sin(heading - turn),
+      dz = -Math.cos(heading - turn);
+    function fits(a, b) {
+      const u = p[0] + a * c - b * s,
+        v = p[1] + a * s + b * c;
+      for (let j = 6; j >= 0; j--) {
+        const q = 0.034 * j - 0.05;
+        if (!free([u + q * dx, v + q * dz], 0.077)) return false;
+      }
+      return true;
+    }
+    if (fits(x, z)) return [x, z];
+    // With ±.055 rad toe-out, both ends of this compact stance plus
+    // their radii fit inside .215 m at every yaw.
+    const ax = side * 0.081,
+      az = 0.06;
+    let lo = 0,
+      hi = 1;
+    for (let i = 0; i < 10; i++) {
+      const a = (lo + hi) / 2;
+      if (fits(ax + (x - ax) * a, az + (z - az) * a)) lo = a;
+      else hi = a;
+    }
+    return [ax + (x - ax) * lo, az + (z - az) * lo];
+  }
   // Sweep short pieces for framerate-independent input, sliding along walls.
   function move(at, dx, dz) {
     let [x, z] = at;
@@ -318,6 +350,8 @@
     radius,
     dist,
     free,
+    clear,
+    fitShoe,
     fromArchive,
     move,
     route,

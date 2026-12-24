@@ -205,18 +205,7 @@
     return [...focus, near > far ? near - ((near - far) * 0.97 * percent) / 100 : 1];
   }
   function indices(patches, accept = (p) => p.section) {
-    const blocks = [];
-    let at = 0;
-    for (const p of patches) {
-      const count = p.nx * p.ny * 6;
-      if (accept(p)) {
-        const last = blocks.at(-1);
-        if (last && last[0] + last[1] === at) last[1] += count;
-        else blocks.push([at, count]);
-      }
-      at += count;
-    }
-    return blocks;
+    return M.ranges(patches, accept);
   }
   function focus(s) {
     const mode = s.section.mode;

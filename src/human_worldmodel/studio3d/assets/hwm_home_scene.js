@@ -72,7 +72,9 @@
       if (
         anchored() ||
         (!$('organs').hidden && !$('breath').hidden) ||
-        (!flat && !renderer.software && (plan || view?.body || (view && R.mirrorPlane(view))))
+        (!flat &&
+          !renderer.software &&
+          (plan || view?.body || view?.ownBody || (view && R.mirrorPlane(view))))
       )
         redraw();
     }
@@ -122,7 +124,7 @@
         !night.active &&
         !section.active &&
         !shirt.active &&
-        (portrait || (!plan && (player.follow || rail?.value > 0))) &&
+        (portrait || (!plan && (player.follow || view?.ownBody || rail?.value > 0))) &&
         !blocked() &&
         !callbacks.busy() &&
         $('organs').hidden &&
@@ -343,7 +345,7 @@
         !(
           !flat &&
           !plan &&
-          view?.body &&
+          (view?.body || view?.ownBody) &&
           !player.walking &&
           !player.target &&
           !player.path.length &&
@@ -354,7 +356,7 @@
       )
         return null;
       if (renderer.wristAt(view, x, y)) return 'wrist';
-      return renderer.standingAt(view, x, y) ? 'stance' : null;
+      return view.body && renderer.standingAt(view, x, y) ? 'stance' : null;
     }
     function showFace() {
       if (flat) return;
@@ -697,6 +699,44 @@
       lens.setAttribute('aria-label', lens.title);
       scope.dataset.closeup = String(close);
     }
+    let bow = null;
+    function canLook() {
+      return (
+        !flat &&
+        !plan &&
+        !player.follow &&
+        !anchored() &&
+        !inspecting() &&
+        !preview &&
+        !player.target &&
+        !player.path.length &&
+        !callbacks.busy() &&
+        !callbacks.journey?.() &&
+        !rail?.start &&
+        scope.dataset.carrying === '0' &&
+        $('organs').hidden
+      );
+    }
+    function look() {
+      if (!canLook() || blocked()) return;
+      clearHint();
+      const from = player.pitch;
+      player.pitch = from < -1.22 ? P.initial().pitch : P.lookDown;
+      zoom = 1;
+      bow = reduced || renderer.software ? null : { from, to: player.pitch, start: performance.now() };
+      redraw();
+    }
+    function glance(scene) {
+      if (!bow) return;
+      if (bow.to !== player.pitch || !canLook() || reduced) {
+        bow = null;
+        return;
+      }
+      const t = clamp((performance.now() - bow.start) / 340, 0, 1);
+      scene.pitch = bow.from + (bow.to - bow.from) * t * t * (3 - 2 * t);
+      if (t < 1) redraw();
+      else bow = null;
+    }
     function updateLabels(w, h) {
       const close = inspecting();
       const active = anchored() || close || (!plan && player.follow);
@@ -733,6 +773,16 @@
         : t('캐릭터 따라가기 (C)', 'Follow character (C)');
       c.setAttribute('aria-label', c.title);
       setLabel('camera', active ? t('눈높이', 'First person') : t('3인칭', 'Follow'));
+      const glanceButton = $('glance');
+      glanceButton.hidden = !canLook();
+      const down = !glanceButton.hidden && player.pitch < -1.22;
+      scope.dataset.feet = String(down);
+      const title = down ? t('정면 보기 (L)', 'Look ahead (L)') : t('발밑 보기 (L)', 'Look down (L)');
+      if (glanceButton.title !== title) {
+        glanceButton.title = title;
+        glanceButton.setAttribute('aria-label', title);
+        setLabel('look', down ? t('정면', 'Ahead') : t('발밑', 'Feet'));
+      }
       const moving = !!(player.target || preview || player.path.length);
       // The overview already has a button at every station.
       const show = (anchored() || moving || plan ? '' : near) || '';
@@ -864,6 +914,7 @@
         discardPlan();
       const journey = callbacks.journey?.();
       if (journey) {
+        $('glance').hidden = true;
         endPose();
         // Render both candidates with the existing apartment, meshes,
         // light probes and organ atlas. Present each result in its own
@@ -921,6 +972,7 @@
       if (drag?.sash) scene.opening = drag.sash.value;
       if (slide(scene)) moving = true;
       scope.dataset.carrying = String(scene.tray?.length || 0);
+      glance(scene);
       scope.dataset.trayGrams = String(scene.trayPlate?.grams || 0);
       scope.dataset.sunMinute = String(scene.sunMinute ?? scene.minute);
       if (scene.tray?.length && !plan) {
@@ -1737,6 +1789,11 @@
         return;
       if (e.target.id === 'hm-shirt-pick' && e.code !== 'KeyG') return;
       if ((e.target.id === 'hm-structure' || e.target.id === 'hm-peel') && e.code !== 'KeyX') return;
+      if (e.code === 'KeyL' && canLook()) {
+        e.preventDefault();
+        if (!e.repeat) look();
+        return;
+      }
       if (e.code === 'KeyG') {
         e.preventDefault();
         if (!e.repeat) showShirt();
@@ -2103,6 +2160,7 @@
         pause(true);
       },
       wake,
+      look,
       toggle,
       restore,
       get idle() {

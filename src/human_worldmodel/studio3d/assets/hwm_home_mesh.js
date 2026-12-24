@@ -498,5 +498,34 @@
     }
     return { vertices, indices };
   }
-  S.HomeMesh = Object.freeze({ Mat, create, layout, arrays, basis, apply, unit, add, sub, cross, scale });
+  // Convert selected patches into contiguous draw ranges without
+  // copying vertices or rebuilding the index buffer for another camera.
+  function ranges(patches, accept) {
+    const blocks = [];
+    let at = 0;
+    for (const p of patches) {
+      const count = p.nx * p.ny * 6;
+      if (accept(p)) {
+        const last = blocks.at(-1);
+        if (last && last[0] + last[1] === at) last[1] += count;
+        else blocks.push([at, count]);
+      }
+      at += count;
+    }
+    return blocks;
+  }
+  S.HomeMesh = Object.freeze({
+    Mat,
+    create,
+    layout,
+    arrays,
+    ranges,
+    basis,
+    apply,
+    unit,
+    add,
+    sub,
+    cross,
+    scale,
+  });
 })(globalThis);

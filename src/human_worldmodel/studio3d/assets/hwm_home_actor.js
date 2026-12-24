@@ -83,7 +83,7 @@
   function foot(phase, side, walking) {
     return walking ? S.HomeGait.frame(phase).feet[side > 0 ? 1 : 0].ankle : [0.089 * side, 0.097, side * 0.026];
   }
-  function floorPose({ p, heading, phase, walking, action, guide, pivot, sway, reach, tray }) {
+  function floorPose({ p, heading, phase, walking, action, guide, direction, pivot, sway, reach, tray }) {
     if (action?.kind === 'asleep' && !action.transfer)
       return {
         center: [3.076, -2.48],
@@ -140,11 +140,19 @@
                 : heading;
     const c = Math.cos(angle),
       s = Math.sin(angle);
+    const freeStep =
+      !action &&
+      !guide &&
+      !pivot &&
+      !reach &&
+      !tray?.length &&
+      S.HomeMap?.free(p) &&
+      !S.HomeMap.free(p, 0.85);
     const gait = action
       ? (chair?.gait ?? null)
       : walking
-        ? S.HomeGait.frame(phase, { guide, p, heading })
-        : S.HomeGait.stand(pivot, { p, heading, sway: !reach && !tray?.length && sway });
+        ? S.HomeGait.frame(phase, { guide, p, heading, direction, freeStep })
+        : S.HomeGait.stand(pivot, { p, heading, freeStep, sway: !reach && !tray?.length && sway });
     const feet = bike ? S.HomePedal.pose(action) : gait?.feet;
     const legs = feet
       ? feet.map((f) => f.ankle)
@@ -488,6 +496,7 @@
     phase,
     walking,
     guide,
+    direction,
     pivot,
     sway,
     plan,
@@ -514,7 +523,7 @@
     const kind = action?.kind;
     const t = action?.phase || 0;
     const placement = action?.transfer
-      ? floorPose({ p, heading, phase, walking, action, guide, pivot, sway, reach: pull, tray })
+      ? floorPose({ p, heading, phase, walking, action, guide, direction, pivot, sway, reach: pull, tray })
       : null;
     const bedPose = placement?.chair;
     const typing = action?.typing ? S.HomeTyping.pose(action.typing, t) : null;
@@ -700,7 +709,7 @@
         gait,
         chair,
       } = placement ??
-      floorPose({ p, heading, phase, walking, action, guide, pivot, sway, reach: pull, tray });
+      floorPose({ p, heading, phase, walking, action, guide, direction, pivot, sway, reach: pull, tray });
       const theta = -angle;
       group(x, 0, z, theta, () => {
         if (gait?.root.pad) {
@@ -748,6 +757,7 @@
               sweatshirt();
               if (chair?.bed && chair.fold > 0.1) S.HomeBed.tuck(m.patches, start);
               cover(start);
+              const neckStart = m.patches.length;
               const neck = core?.neck;
               if (neck) {
                 // Pivot below the collar. The head follows the upper end
@@ -765,6 +775,9 @@
                 );
               } else S.HomeAvatar.neck(m, !detail);
               headTurn(group, head, body, chair, pull, wash, watch, carry?.pitch);
+              // Keep these triangles in both mirrors and the sun shadow.
+              // Only the character's own camera sits inside the head.
+              for (let i = neckStart; i < m.patches.length; i++) m.patches[i].headOnly = true;
             },
             bend,
             -lean,
@@ -824,7 +837,10 @@
             ? S.HomeMesh.add(torso, S.HomeMesh.apply([0.168 * side, 0.45, 0], axes))
             : [0.168 * side, hips + 0.45 * Math.cos(lean), -0.49 * Math.sin(lean)];
           const [, sy, sz] = shoulder;
-          const arm = step ? torso[0] + 0.231 * side : 0.213 * side;
+          // Give the fingers room when the leading leg opens sideways.
+          // Split the outward reach between the upper and lower arm.
+          const spread = walking && direction ? Math.abs(direction.right) * direction.length * 0.16 : 0;
+          const arm = step ? torso[0] + (0.231 + spread * 0.6) * side : 0.213 * side;
           const elbow = [arm, sy - 0.272, sz + 0.04];
           const wrist = [arm, sy - 0.506, sz - 0.072];
           const transfer = chair?.bed
@@ -875,7 +891,9 @@
               b = step ? -step.elbow : -0.449;
             const plane = Math.sqrt(0.28 ** 2 - (arm - shoulder[0]) ** 2);
             elbow.splice(0, 3, arm, sy - plane * Math.cos(a), sz + plane * Math.sin(a));
-            wrist.splice(0, 3, arm, elbow[1] - 0.261 * Math.cos(b), elbow[2] + 0.261 * Math.sin(b));
+            const dx = side * spread * 0.4,
+              radius = Math.sqrt(0.261 ** 2 - dx * dx);
+            wrist.splice(0, 3, arm + dx, elbow[1] - radius * Math.cos(b), elbow[2] + radius * Math.sin(b));
           }
           const grip = pull && S.HomeReach.arm(pull, shoulder, wrist, side);
           if (grip) {
