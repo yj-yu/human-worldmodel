@@ -1505,9 +1505,13 @@
       journey.dispose();
       journey = null;
       if (
-        ['#world/food-trace', '#world/motility', '#world/airflow', '#world/breeze'].includes(
-          root.location.hash,
-        )
+        [
+          '#world/food-trace',
+          '#world/motility',
+          '#world/airflow',
+          '#world/air-trace',
+          '#world/breeze',
+        ].includes(root.location.hash)
       ) {
         try {
           root.history.replaceState(root.history.state, '', '#world/home');
@@ -2531,18 +2535,22 @@
     else if (options.bed) previewBed();
     else if (options.breeze) previewBreeze(true);
     else if (options.night) scene.showNight('', { epoch: 310 });
-    else if (options.foodTrace || options.request || options.airflow) {
-      const text = options.airflow
-        ? t(
-            '서울 초미세먼지 2021-12-07, 창문 열고 실내 자전거 100W 10분 타고 소파에서 20분 쉬기, 공기 지도',
-            'Seoul PM2.5 2021-12-07, open the window and bike at 100W for 10 minutes then rest for 20 minutes on the sofa, air map',
-          )
-        : options.foodTrace
+    else if (options.foodTrace || options.request || options.airflow || options.airTrace) {
+      const text =
+        options.airflow || options.airTrace
           ? t(
-              '초코파이 한 상자 먹고 한 시간 뒤 소변, 한입 추적',
-              'Eat a box of Choco Pies then pee after an hour, trace a bite',
-            )
-          : options.request;
+              '서울 초미세먼지 2021-12-07, 창문 열고 실내 자전거 100W 10분 타고 소파에서 20분 쉬기, ',
+              'Seoul PM2.5 2021-12-07, open the window and bike at 100W for 10 minutes then rest for 20 minutes on the sofa, ',
+            ) +
+            (options.airTrace
+              ? t('들이마신 미세먼지 추적', 'trace inhaled PM2.5')
+              : t('공기 지도', 'air map'))
+          : options.foodTrace
+            ? t(
+                '초코파이 한 상자 먹고 한 시간 뒤 소변, 한입 추적',
+                'Eat a box of Choco Pies then pee after an hour, trace a bite',
+              )
+            : options.request;
       $('input').value = text;
       read(text, !!options.gastric);
     }

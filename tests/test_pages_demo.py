@@ -396,6 +396,65 @@ def test_window_breeze_replays_strips_and_only_hands_settings_back_for_review(st
     assert not requests and not errors
 
 
+def test_inspired_air_keeps_the_route_when_the_fixed_sampler_moves(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.emulate_media(reduced_motion="reduce")
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/air-trace", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat] #hm-journey-air[data-complete=true]")
+    page.context.set_offline(True)
+    page.on("request", requests.append)
+    pane = page.locator("#hm-journey-air")
+
+    def number(key):
+        return float(pane.get_attribute("data-" + key))
+
+    def select(key):
+        page.locator(f'[data-hm="journey-air-{key}"]').click()
+        page.wait_for_selector(f'#hm-journey-air[data-key="{key}"]')
+
+    assert pane.get_attribute("data-key") == "inspired"
+    assert pane.evaluate("e=>e.scrollWidth<=e.clientWidth")
+    assert number("at") == 11
+    assert number("litres") == pytest.approx(405.247, abs=0.001)
+    assert number("plan") == pytest.approx(4.48134, abs=0.00001)
+    assert number("alt") == pytest.approx(3.86998, abs=0.00001)
+    assert number("fixed") == pytest.approx(9.55908, abs=0.00001)
+    page.select_option("#haf-site", "bed")
+    page.wait_for_selector("#hm-journey-air[data-site=bed]")
+    assert number("plan") == pytest.approx(4.48134, abs=0.00001)
+    assert number("fixed") < 4
+    with page.expect_download() as item:
+        page.locator('[data-hm="journey-air-csv"]').click()
+    data = list(csv.DictReader(io.StringIO(item.value.path().read_text())))
+    assert len(data) == 62
+    assert data[0]["path_pm25_ug_step"] == ""
+    for name, attr in [
+        ("air_L_cumulative", "litres"),
+        ("path_pm25_ug_step", "passed"),
+        ("path_pm25_ug", "plan"),
+        ("fixed_probe_pm25_ug", "fixed"),
+        ("one_room_pm25_ug", "box"),
+    ]:
+        assert float(data[22][name]) == pytest.approx(number(attr))
+    assert float(data[23]["path_pm25_ug"]) == pytest.approx(number("alt"))
+    select("co2")
+    assert page.locator("#haf-reference").is_hidden()
+    select("inspired")
+    assert page.locator("#haf-reference").is_visible()
+    page.locator("#haf-time").press("Home")
+    page.wait_for_selector('#hm-journey-air[data-at="0"]')
+    assert number("plan") == number("fixed") == number("litres") == 0
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-journey-air", state="hidden")
+    page.click("[data-hm=journey-back]")
+    assert page.locator("#hm-root").get_attribute("data-actions") == "0"
+    assert not requests and not errors
+
+
 def test_room_flow_preview_moves_a_probe_and_never_commits_the_forecast(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 390, "height": 844})

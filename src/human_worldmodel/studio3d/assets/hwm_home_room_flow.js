@@ -234,7 +234,9 @@
     if (!Number.isFinite(ppm) || !Number.isFinite(pm) || ppm < 0 || pm < 0)
       throw new RangeError('room state');
     const { n } = mesh();
-    return { co2: make(n).fill(ppm), pm: make(n).fill(pm) };
+    // A fixed sampler in each cell sees the very same timed ventilation.
+    // This passive integral never removes particles from the room.
+    return { co2: make(n).fill(ppm), pm: make(n).fill(pm), inspired: make(n) };
   }
   // One pair of conservative donor-cell transports on the same
   // graph. Each interior transfer is computed once and applied with
@@ -277,17 +279,20 @@
       h = Float64Array.from(volume, (v) => dt / v);
     const dg = make(n),
       dp = make(n);
-    function advance(data, source, ambient, first, last) {
+    function advance(data, source, ambient, first, last, litres0 = 0, litres1 = litres0) {
       if (
         !(
           Number.isInteger(source) &&
           source >= 0 &&
           source < n &&
-          [ambient, first, last].every((v) => Number.isFinite(v) && v >= 0)
+          [ambient, first, last, litres0, litres1].every((v) => Number.isFinite(v) && v >= 0)
         )
       )
         throw new RangeError('room driver');
-      const { co2, pm } = data;
+      const { co2, pm, inspired } = data;
+      const before = inspired[source];
+      const slope = (litres1 - litres0) / steps;
+      const norm = 0.001 / steps;
       let filtered = 0,
         outG = 0,
         outP = 0,
@@ -322,9 +327,17 @@
           dp[j] += dust;
         }
         area += pm[source] + 0.5 * h[source] * dp[source];
+        // Within one numerical step use C(u)=C0+u·dC and V(u)=V0+u·dV,
+        // u in [0,1]. The product has a quadratic term. Integrate before
+        // converting L/min × µg/m³ into µg over this fraction of a minute.
+        const rate = litres0 + k * slope;
+        const weight = norm * (rate + 0.5 * slope);
+        const change = norm * (0.5 * rate + slope / 3);
         for (let i = 0; i < n; i++) {
           co2[i] += h[i] * dg[i];
-          pm[i] += h[i] * dp[i];
+          const diff = h[i] * dp[i];
+          inspired[i] += weight * pm[i] + change * diff;
+          pm[i] += diff;
         }
       }
       return {
@@ -336,6 +349,7 @@
         deposited: surface * dt,
         filtered: filtered * dt,
         near: area / steps,
+        passed: inspired[source] - before,
       };
     }
     return { field, steps, dt, limit, filter, diffusion, advance };

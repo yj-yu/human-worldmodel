@@ -26,10 +26,12 @@
       ${flat ? '' : b('mode', t('부피와 단면 전환', 'Toggle volume and slice'), t('입체', 'Volume'), 'aria-pressed="true"')}
       ${b('csv', t('이 위치의 계획과 비교안 CSV', 'Export both forecasts here'), 'CSV', 'disabled')}
     </div>
-    <div class="haf-tab" role="group" aria-label="${t('표시할 농도', 'Displayed concentration')}">
+    <div class="haf-tab" role="group" aria-label="${t('공기 지표', 'Air metric')}">
      ${b('pm', t('초미세먼지', 'Fine particles'), t('초미세먼지', 'PM₂.₅'))}
      ${b('co2', t('이산화탄소', 'Carbon dioxide'), 'CO₂')}
+     ${b('inspired', t('들이마신 공기 속 초미세먼지', 'PM₂.₅ in the air breathed'), t('호흡 경로', 'Breathed air'))}
     </div>
+    <div id="haf-breath-title" hidden>${t('들이마신 공기 속 초미세먼지 · 누적 µg', 'PM₂.₅ in air breathed · Cumulative µg')}</div>
     <div class="haf-probe">
       <select id="haf-site" aria-label="${t('측정 위치', 'Probe location')}">
        ${Object.keys(names)
@@ -52,10 +54,11 @@
         .join('')}
     </div>
     <div class="haf-line"><b id="haf-gap"></b><span id="haf-mean"></span></div>
+    <div id="haf-reference" class="haf-line" hidden><span id="haf-station"></span><b id="haf-fixed-mass"></b></div>
     <div id="haf-plot">
      <svg viewBox="0 0 310 88" preserveAspectRatio="none" aria-hidden="true">
       <g stroke="#bddbee24"><path d="M0 7H310M0 44H310M0 81H310"/></g>
-      <path id="haf-other"/><path id="haf-route"/><path id="haf-tick"/><circle id="haf-dot" r="3"/>
+      <path id="haf-other"/><path id="haf-route"/><path id="haf-fixed"/><path id="haf-tick"/><circle id="haf-dot" r="3"/>
      </svg>
      <input id="haf-time" type="range" step="1" aria-label="${t('공기 지도 시각', 'Room map time')}">
     </div>
@@ -79,6 +82,7 @@
      </select></label>
      <p>${t('유입 방향과 확산계수는 두 경우에 똑같이 적용하는 가정입니다. 1,920개 공간에서 계산합니다. 색은 칸 사이를 보간하고 숫자는 그 칸의 값입니다.', 'Both cases share these assumptions in 1,920 cells. Colour interpolates between cells. Numbers use the selected cell.')}</p>
      <p>${t('비교안은 처음부터 창문을 선택한 만큼 엽니다. 실내 초미세먼지는 외부 유입만, CO₂는 외기와 호흡을 반영합니다. 배출 위치의 농도는 들이마신 양으로 해석할 수 없습니다.', 'The alternative holds the selected opening from the start. PM₂.₅ comes from outdoors. CO₂ includes outdoor air and exhalation. A source cell cannot measure an inhaled dose.')}</p>
+     <p id="haf-explain" hidden>${t('초미세먼지 농도와 분당 환기량을 곱해 시간에 따라 더합니다. 이동 수치는 직전 1분의 호흡 위치를 사용합니다. 지도와 흰 점선은 같은 호흡을 한 위치에서 계속했다고 가정합니다. 집 전체를 한 공간으로 계산한 값도 표시합니다. 호흡기에 남은 양이나 건강 영향은 계산하지 않습니다.', 'PM₂.₅ concentration is integrated against minute ventilation. The route samples one breathing location per minute. The map and white dotted curve keep the same breathing at one fixed point. The single-room comparison mixes air throughout the home. Neither deposition in the lungs nor health effects are estimated.')}</p>
      <p id="haf-origin"></p>
     </details>
     <div id="haf-progress" role="status" hidden></div>
@@ -119,9 +123,11 @@
       const [x, z] = id === 'free' ? free : F.sites[id];
       return F.sensor(x, heights[height], z);
     };
-    const decimals = () => (key === 'pm' ? 1 : 0);
+    const breathing = () => key === 'inspired';
+    const reading = (snapshot, index) => (breathing() ? snapshot.breath.path : snapshot[key][index]);
+    const decimals = () => (breathing() ? 2 : key === 'pm' ? 1 : 0);
     const format = (x) => x.toFixed(decimals());
-    const unit = () => (key === 'pm' ? 'µg/m³' : 'ppm');
+    const unit = () => (breathing() ? 'µg' : key === 'pm' ? 'µg/m³' : 'ppm');
     function update() {
       last = null;
       redraw();
@@ -168,7 +174,7 @@
       btn('open').setAttribute('aria-expanded', 'true');
       if (initial) {
         key = initial;
-        seek(S.HomeJourney.seek(track, Math.min(day.at, start.at + 10)));
+        seek(S.HomeJourney.seek(track, Math.min(day.at, start.at + (breathing() ? 11 : 10))));
       }
       $('time').min = start.at;
       $('time').max = day.at;
@@ -202,9 +208,13 @@
       if (k === 'open') return pane.hidden ? open() : close(true);
       if (!run || pane.hidden) return;
       if (k === 'close') return close(true);
-      if (k === 'csv') return save(F.csv(run, probe(), start.start), 'room-air-' + site + '.csv');
+      if (k === 'csv')
+        return save(
+          F.csv(run, probe(), start.start, breathing()),
+          (breathing() ? 'air-breathed-' : 'room-air-') + site + '.csv',
+        );
       if (k === 'mode') volume = !volume;
-      else if (k === 'pm' || k === 'co2') key = k;
+      else if (k === 'pm' || k === 'co2' || k === 'inspired') key = k;
       else if (k === 'plan' || k === 'alt') compare = k === 'alt';
       else if (k.startsWith('set-')) {
         compare = true;
@@ -232,7 +242,13 @@
           (Math.abs(p.x - x) < p.width * 0.5 + 3 && Math.abs(p.y - y) < p.height * 0.5 + 3) ||
           Math.hypot(p.sx - x, p.sy - y) < 10,
       );
-      if (pin) site = pin.id;
+      if (pin?.body) {
+        const { x, y, z } = pin.body;
+        free = [x, z];
+        site = 'free';
+        height = mesh.Y.index(y);
+        $('height').value = height;
+      } else if (pin) site = pin.id;
       else {
         const hit = M.pick(camera, field, x, y),
           [a, b, c, d] = S.HomeMap.extent;
@@ -248,24 +264,28 @@
     function drawGraph(at, slot) {
       const count = run.current() - start.at,
         total = day.at - start.at;
-      const series = (values) => values.slice(0, count + 1).map((v) => v[key][slot]);
-      const id = [count, slot, key, run.override, generation].join();
+      const series = (values) => values.slice(0, count + 1).map((v) => reading(v, slot));
+      const id = [count, slot, key, run.override, generation, compare].join();
       if (id !== shape) {
         shape = id;
         const a = series(run.actual),
           b = series(run.other);
-        const lo = Math.min(...a, ...b),
-          hi = Math.max(...a, ...b);
-        const height = Math.max(hi - lo, key === 'pm' ? 1 : 20);
+        const fixed = breathing()
+          ? (compare ? run.other : run.actual).slice(0, count + 1).map((v) => v.inspired[slot])
+          : [];
+        const lo = Math.min(...a, ...b, ...fixed),
+          hi = Math.max(...a, ...b, ...fixed);
+        const height = Math.max(hi - lo, breathing() ? 0.01 : key === 'pm' ? 1 : 20);
         const y = (v) => (44 - (74 * (v - (lo + hi) / 2)) / height).toFixed(2);
         const graph = (values) =>
           'M' + values.map((v, i) => ((310 * i) / total).toFixed(2) + ',' + y(v)).join('L');
         attr('route', 'd', graph(a));
         attr('other', 'd', graph(b));
+        attr('fixed', 'd', fixed.length ? graph(fixed) : '');
         plotY = y;
       }
       const x = ((310 * (at - start.at)) / total).toFixed(2);
-      const value = (compare ? run.other : run.actual)[at - start.at][key][slot];
+      const value = reading((compare ? run.other : run.actual)[at - start.at], slot);
       attr('tick', 'd', 'M' + x + ' 0V88');
       attr('dot', 'cx', x);
       attr('dot', 'cy', plotY(value));
@@ -306,8 +326,8 @@
         last = c;
         const f = run.frame(at, compare),
           { actual, other, shown, row } = f;
-        const plan = actual[key][slot],
-          alt = other[key][slot],
+        const plan = reading(actual, slot),
+          alt = reading(other, slot),
           delta = alt - plan;
         const scale = V.scale(run.rows, run.actual[0], key);
         const viewTag = [generation, key, at, compare, run.override, height, volume].join(',');
@@ -318,6 +338,8 @@
         }
         pressed('pm', key === 'pm');
         pressed('co2', key === 'co2');
+        pressed('inspired', breathing());
+        for (const id of ['breath-title', 'reference', 'explain']) $(id).hidden = !breathing();
         pressed('mode', volume);
         if (!flat) btn('mode').textContent = volume ? t('입체', 'Volume') : t('단면', 'Slice');
         pressed('plan', !compare);
@@ -327,37 +349,42 @@
         $('site').value = site;
         say('metres', pick.y.toFixed(2) + ' m');
         attr('height', 'aria-valuetext', pick.y.toFixed(2) + ' m');
-        say('plan', t('계획 ', 'Plan ') + row.room.opening + '%');
-        say('alt', t('비교 ', 'Alt ') + run.override + '%');
+        say(
+          'plan',
+          breathing() ? t('이동 · 계획', 'Route · Plan') : t('계획 ', 'Plan ') + row.room.opening + '%',
+        );
+        say('alt', (breathing() ? t('이동 · 창 ', 'Route · ') : t('비교 ', 'Alt ')) + run.override + '%');
         say('plan-n', format(plan));
         say('alt-n', format(alt));
         const gap = Number(format(delta));
         say('gap', t('비교안 ', 'Alt ') + (gap > 0 ? '+' : '') + format(gap) + ' ' + unit());
-        say('mean', t('집 평균 ', 'Home mean ') + format(shown.mean[key]));
+        if (!breathing()) say('mean', t('집 평균 ', 'Home mean ') + format(shown.mean[key]));
         say('low', scale.low);
         say('mid', scale.mid);
         say('high', scale.high + (key === 'co2' ? '+' : '') + ' ' + unit());
-        const name =
-          typeof row.room.ambient === 'number'
-            ? t('실외 설정', 'Outdoor input')
-            : t('서울', 'Seoul') + ' ' + outdoorDate(row);
-        say(
-          'source',
-          key === 'pm'
-            ? name + ' · ' + row.outdoor.toFixed(2) + ' µg/m³'
-            : t('CO₂ 배출 추정 ', 'Modelled CO₂ source ') + row.first.toFixed(2) + ' L/min',
-        );
-        const ach = S.HomeAir.exchange({ ...row.room, opening: f.opening });
-        say(
-          'budget',
-          t('환기 ', 'Exchange ') +
-            ach.toFixed(2) +
-            t('회/시간', ' /h') +
-            ' · ' +
-            t('청정기 ', 'CADR ') +
-            row.room.cadr +
-            ' m³/h',
-        );
+        if (!breathing()) {
+          const name =
+            typeof row.room.ambient === 'number'
+              ? t('실외 설정', 'Outdoor input')
+              : t('서울', 'Seoul') + ' ' + outdoorDate(row);
+          say(
+            'source',
+            key === 'pm'
+              ? name + ' · ' + row.outdoor.toFixed(2) + ' µg/m³'
+              : t('CO₂ 배출 추정 ', 'Modelled CO₂ source ') + row.first.toFixed(2) + ' L/min',
+          );
+          const ach = S.HomeAir.exchange({ ...row.room, opening: f.opening });
+          say(
+            'budget',
+            t('환기 ', 'Exchange ') +
+              ach.toFixed(2) +
+              t('회/시간', ' /h') +
+              ' · ' +
+              t('청정기 ', 'CADR ') +
+              row.room.cadr +
+              ' m³/h',
+          );
+        }
         say(
           'origin',
           t(
@@ -367,6 +394,44 @@
             [pick.x, pick.y, pick.z].map((x) => x.toFixed(2)).join(', ') +
             ' m.',
         );
+        const prior = run.rows[at - start.at - 1];
+        if (!breathing())
+          say(
+            'info',
+            t(
+              '원하는 곳을 눌러 센서를 옮기세요. 실내 수치는 모형 추정값입니다.',
+              'Tap anywhere to move the probe. Indoor readings are simulated.',
+            ),
+          );
+        if (breathing()) {
+          const b = shown.breath;
+          const reading = shown.inspired[slot];
+          const fixedDelta = Number(format(reading - b.path));
+          say('mean', t('호흡한 공기 ', 'Breathed ') + Math.round(b.litres) + ' L');
+          say('station', t('고정 · ', 'Fixed · ') + label(site, t));
+          say(
+            'fixed-mass',
+            format(reading) + ' µg (' + (fixedDelta > 0 ? '+' : '') + format(fixedDelta) + ')',
+          );
+          say(
+            'source',
+            prior
+              ? t('직전 1분 ', 'Last min ') +
+                  (0.5 * (prior.litres0 + prior.litres1)).toFixed(1) +
+                  ' L · ' +
+                  b.minute.toFixed(3) +
+                  ' µg'
+              : t('시작 전 · 0 L', 'Start · 0 L'),
+          );
+          say('budget', t('집 전체를 한 공간으로 보면 ', 'Single-room model ') + format(b.box) + ' µg');
+          say(
+            'info',
+            t(
+              '지도와 흰 점선은 같은 호흡량으로 한곳에 머문 경우입니다. 괄호는 이동 경로와의 차이입니다. 폐에 쌓이는 양은 계산하지 않습니다.',
+              'Map and white dots use the same breathing at a fixed point. Parentheses show the difference from the route. Lung deposition is not modelled.',
+            ),
+          );
+        }
         drawGraph(at, slot);
         const ids = [site, ...['window', 'bed', 'bike', 'table', 'bath'].filter((k) => k !== site)];
         markers = ids.map((id) => {
@@ -379,6 +444,15 @@
             value: format(shown[key][place.index]),
           };
         });
+        if (breathing() && prior)
+          markers.splice(1, 0, {
+            id: 'body',
+            place: F.sensor(...prior.point),
+            body: true,
+            active: false,
+            label: t('이동', 'Route'),
+            value: format(shown.breath.path),
+          });
         Object.assign(pane.dataset, {
           at,
           site,
@@ -391,6 +465,10 @@
           plan,
           alt,
           mean: shown.mean[key],
+          fixed: shown.inspired[slot],
+          litres: shown.breath.litres,
+          box: shown.breath.box,
+          passed: shown.breath.minute,
           diffusion: run.diffusion,
           reverse: run.reverse,
           complete: run.current() === run.end,

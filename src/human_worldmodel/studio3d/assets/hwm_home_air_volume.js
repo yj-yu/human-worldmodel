@@ -26,6 +26,15 @@
         f: (v) => bound(Math.log1p(Math.max(0, v - 420) / 65) / Math.log(22)),
       };
     const peak = rows.reduce((m, r) => Math.max(m, r.outdoor), Math.max(5, start.mean.pm));
+    if (key === 'inspired') {
+      // One shared scale for both cases and all minutes. These values
+      // accumulate at a fixed sampler with identical breathing in every cell.
+      const air = rows.reduce((s, r) => s + (r.litres0 + r.litres1) * 0.0005, 0);
+      const limit = Math.max(0.01, air * peak);
+      const step = 10 ** (Math.floor(Math.log10(limit)) - 1);
+      const high = +(Math.ceil(limit / step) * step).toPrecision(5);
+      return { low: 0, mid: +(high * 0.5).toPrecision(5), high, f: (v) => bound(v / high) };
+    }
     const high = Math.ceil(peak / (peak > 50 ? 10 : 5)) * (peak > 50 ? 10 : 5);
     return { low: 0, mid: high * 0.5, high, f: (v) => bound(v / high) };
   }

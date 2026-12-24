@@ -307,6 +307,11 @@
   // A trailing request opens a read-only spatial comparison. Keep
   // the ordinary route parser in charge of every activity and setting.
   function roomRoute(s) {
+    const breath =
+      /(?:^|[,;·]\s*|\s+(?:그리고|and)\s+)(?:(?:들이마신\s*(?:공기\s*속\s*)?(?:초?미세먼지|먼지)|(?:초?미세먼지|PM2[.]5)\s*노출(?:량)?|호흡\s*경로)(?:를|을)?(?:\s*(?:추적(?:해\s*줘)?|보여\s*줘))?|(?:(?:show|trace)\s+)?(?:my\s+)?(?:inhaled\s+(?:PM2[.]5|particles|dust)|(?:PM2[.]5|particle)\s+exposure|air\s+breathed))[.!? ]*$/iu.exec(
+        s,
+      );
+    if (breath) return { text: s.slice(0, breath.index).trim() || '30분 쉬기', key: 'inspired' };
     const m =
       /(?:^|[,;·]\s*|\s+(?:그리고|and)\s+)((?:집\s*안\s*)?(?:공기\s*(?:흐름|분포|지도)|(?:초?미세먼지|이산화탄소|CO[₂2]|PM2[.]5)\s*(?:분포|지도))(?:를|을)?(?:\s*보여\s*줘)?|(?:show\s+)?(?:the\s+)?(?:air\s*flow|air\s+map|(?:CO[₂2]|PM2[.]5)\s+map))[.!? ]*$/iu.exec(
         s,

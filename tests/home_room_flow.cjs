@@ -106,6 +106,106 @@ near(R.mean(test.pm), P.step(P.rates(closed), 12, 50, 0, 0).indoor, 0.0001);
 assert.throws(() => R.transport(closed, -0.1), RangeError);
 assert.throws(() => small.advance(test, 0, -1, 0, 0), RangeError);
 
+// No internal mixing, closed aperture, one update. Integrate the two
+// linear ramps explicitly, including their covariance and the L to m³ factor.
+const isolated = R.transport(closed, 0);
+assert.equal(isolated.steps, 1);
+for (const [v0, v1] of [
+  [10, 60],
+  [60, 10],
+  [0, 0],
+  [12, 12],
+]) {
+  const data = R.state(420, 14);
+  const q = isolated.advance(data, 0, 50, 0, 0, v0, v1);
+  const dx = (50 * P.penetration * A.background - 14 * (A.background + P.surface)) / 60;
+  const expected = ((14 * (v0 + v1)) / 2 + dx * (v0 / 2 + (v1 - v0) / 3)) / 1000;
+  near(q.near, 14 + dx / 2, 1e-11);
+  near(q.passed, expected, 1e-11);
+  for (const m of data.inspired) near(m, expected, 1e-11);
+  near(data.pm[0], 14 + dx);
+}
+for (const invalid of [-0.1, NaN, Infinity]) {
+  assert.throws(() => isolated.advance(test, 0, 50, 0, 0, invalid, 0), RangeError);
+  assert.throws(() => isolated.advance(test, 0, 50, 0, 0, 0, invalid), RangeError);
+}
+async function breathedAir(win) {
+  // Same synthetic profile as the public 3-day standalone export.
+  const day = H.initial({
+    person: {
+      mass: 71.92,
+      height: 175,
+      hr: 57.31,
+      glucose: 88.9,
+      fitness: 44,
+      flow: 3.7,
+      renal: S.Dynamics.kidney(),
+    },
+  });
+  const route = await trackOf(
+    '서울 초미세먼지 2021-12-07, 창문 열고 실내 자전거 100W 10분 타고 소파에서 20분 쉬기',
+    day,
+  );
+  const s = V.create(route);
+  assert.throws(() => V.csv(s, win, 480, true), RangeError);
+  s.advance();
+  const a = s.actual;
+  for (const history of [a, s.other]) {
+    for (let i = 1; i < history.length; i++) {
+      const cell = s.rows[i - 1].source,
+        before = history[i - 1],
+        after = history[i];
+      near(after.breath.minute, after.inspired[cell] - before.inspired[cell], 2e-6);
+      near(after.breath.minute, after.breath.path - before.breath.path);
+      assert(after.inspired.every((x, j) => x >= before.inspired[j]));
+      near(after.breath.litres, s.other[i].breath.litres);
+    }
+  }
+  near(a[11].breath.litres, 405.24723893);
+  near(a[11].breath.path, 4.48133509);
+  near(a[11].inspired[win.index], 9.559075, 1e-6);
+  assert(a[11].breath.minute > a[10].breath.minute);
+  assert(a[11].breath.litres - a[10].breath.litres < a[10].breath.litres - a[9].breath.litres);
+  near(a[30].breath.path, 7.87273059);
+  near(s.other[30].breath.path, 5.5354514);
+  near(a[30].inspired[win.index], 13.692677, 1e-6);
+  near(a[30].breath.box, P.read(route.day).inspired - P.read(day).inspired);
+  const csv = V.csv(s, win, 480, true)
+    .trim()
+    .split('\n')
+    .map((row) => row.split(','));
+  assert(csv.every((row) => row.length === 37));
+  assert.equal(csv[1][27], '');
+  assert.equal(csv[1][31], '');
+  near(+csv[23][29], a[11].breath.litres);
+  near(+csv[23][30], a[11].budget.near);
+  near(+csv[23][31], a[11].breath.minute);
+  near(+csv[23][32], a[11].breath.path);
+  near(+csv[23][33], a[11].inspired[win.index]);
+  near(+csv[24][35], s.other[11].breath.box);
+  const scale = S.HomeAirVolume.scale(s.rows, a[0], 'inspired');
+  assert.equal(scale.high, 19);
+  assert.equal(scale.f(9.5), 0.5);
+  s.change(100);
+  s.advance();
+  assert.deepEqual(s.other.at(-1).inspired, a.at(-1).inspired);
+  assert.deepEqual(s.other.at(-1).breath, a.at(-1).breath);
+  for (const q of [
+    '들이마신 공기 속 초미세먼지 추적',
+    '미세먼지 노출',
+    '호흡 경로',
+    'trace inhaled PM2.5',
+    'particle exposure',
+  ]) {
+    const cmd = await read('소파에서 20분 쉬기, ' + q);
+    assert.equal(cmd.airMap, 'inspired');
+    assert.deepEqual(
+      cmd.jobs.map((j) => j.id),
+      ['sofa'],
+    );
+  }
+}
+
 async function main() {
   const start = H.initial();
   const track = await trackOf(
@@ -131,11 +231,13 @@ async function main() {
   assert(actual.pm[win.index] > actual.pm[bed.index] + 12);
   assert(actual.co2[win.index] < other.co2[win.index] - 25);
   near(other.pm[win.index], other.pm[bed.index]);
+  await breathedAir(win);
   const report = V.csv(sim, win, 480)
     .trim()
     .split('\n')
     .map((row) => row.split(','));
   assert.equal(report.length, 63);
+  assert.equal(report[0].length, 27);
   assert(report.every((row) => row.length === report[0].length));
   near(+report[21][6], actual.co2[win.index]);
   near(+report[21][7], actual.pm[win.index]);
@@ -203,6 +305,10 @@ async function main() {
   near(night.frame(35).shown.mean.co2, A.read(long.start).ppm);
   assert(night.rows[30].point[1] < 1);
   assert.equal(night.advance(), 95);
+  near(night.actual[0].breath.litres, 0);
+  near(night.actual[0].breath.path, 0);
+  near(night.actual.at(-1).breath.box, P.read(long.day).inspired - P.read(long.start).inspired);
+  assert.equal(+V.csv(night, win, 480, true).split('\n')[1].split(',')[0], 515);
   console.log({ continuity, balance });
 }
 main().catch((e) => {

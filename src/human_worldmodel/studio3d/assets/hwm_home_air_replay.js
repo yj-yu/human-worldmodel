@@ -37,7 +37,7 @@
   }
   function schedule(track) {
     const { start, day, clips } = track;
-    const { oxygen } = day.run.data;
+    const { oxygen, ventilation } = day.run.data;
     const t = R.mesh(),
       series = [];
     const timed = clips.filter((c) => c.kind === 'action' || (c.kind === 'walk' && Number.isFinite(c.cross)));
@@ -58,6 +58,8 @@
           source: t.cell(...point),
           room: row,
           outdoor,
+          litres0: ventilation[at],
+          litres1: ventilation[at + 1],
           first: rate(at),
           last: rate(at + 1),
         });
@@ -67,12 +69,14 @@
     return series;
   }
   const arm = (day) => R.state(A.read(day).ppm, P.read(day).indoor);
-  function snapshot(state, budget = null) {
-    const { co2, pm } = state;
+  function snapshot(state, budget = null, breath = null) {
+    const { co2, pm, inspired } = state;
     return {
       co2: new Float32Array(co2),
       pm: new Float32Array(pm),
-      mean: { co2: R.mean(co2), pm: R.mean(pm) },
+      inspired: new Float32Array(inspired),
+      mean: { co2: R.mean(co2), pm: R.mean(pm), inspired: R.mean(inspired) },
+      breath: breath ?? { path: 0, litres: 0, box: 0, indoor: pm[0], minute: 0 },
       budget,
     };
   }
@@ -90,8 +94,8 @@
       outdoor: P.boundary(day.ambient, day.start + day.at).outdoor,
     };
     const solver = new Map();
-    const primary = arm(start),
-      alternate = arm(start);
+    const primary = arm(start);
+    let alternate = arm(start);
     const actual = [snapshot(primary)],
       other = [snapshot(alternate)];
     let override = rows.some((r) => r.room.opening > 0) ? 0 : 100;
@@ -109,16 +113,40 @@
       const state = compare ? alternate : primary,
         history = compare ? other : actual;
       const row = rows[history.length - 1];
-      const budget = use(row, compare).advance(state, row.source, row.outdoor, row.first, row.last);
-      history.push(snapshot(state, budget));
+      const { litres0, litres1, outdoor, room } = row;
+      const budget = use(row, compare).advance(
+        state,
+        row.source,
+        outdoor,
+        row.first,
+        row.last,
+        litres0,
+        litres1,
+      );
+      // One increment at the occupied cell per completed minute. Never
+      // difference cumulative readings at two different positions. Keep
+      // the well-mixed diary as an independent same-window comparison.
+      const prior = history.at(-1).breath;
+      const rates = P.rates(compare ? { ...room, opening: override } : room);
+      const box = P.step(rates, prior.indoor, outdoor, litres0, litres1);
+      history.push(
+        snapshot(state, budget, {
+          path: prior.path + budget.passed,
+          minute: budget.passed,
+          litres: prior.litres + 0.5 * (litres0 + litres1),
+          box: prior.box + box.inspired,
+          indoor: box.indoor,
+        }),
+      );
     }
     function change(opening) {
       if (!Number.isInteger(opening) || opening < 0 || opening > 100) throw new RangeError('window');
       if (override === opening) return;
       override = opening;
       other.splice(1);
-      alternate.co2.fill(other[0].mean.co2);
-      alternate.pm.fill(other[0].mean.pm);
+      // Restart from the original doubles, avoiding round-off from
+      // back-projecting the displayed spatial mean into the grid.
+      alternate = arm(start);
     }
     function advance(until = day.at, budget = Infinity) {
       const end = Math.min(rows.length, until - start.at);
@@ -170,12 +198,15 @@
       index = t.cell(x, y, z);
     return { index, x: t.x[index], y: t.y[index], z: t.z[index] };
   }
-  function csv(run, place, start) {
+  function csv(run, place, start, breathing = false) {
     if (run.current() !== run.end) throw new RangeError('incomplete room forecast');
     const header =
       'absolute_minute,elapsed_min,sensor_x_m,sensor_y_m,sensor_z_m,case,co2_ppm,pm25_ug_m3,volume_mean_co2_ppm,volume_mean_pm25_ug_m3,' +
       'diffusivity_m2_s,preceding_activity,opening_pct,ach,cadr_m3_h,outdoor_pm25_ug_m3,source_x_m,source_y_m,source_z_m,co2_emitted_L,co2_in_L,co2_out_L,pm25_in_ug,pm25_out_ug,pm25_deposited_ug,pm25_filtered_ug,inlet';
-    const rows = [header];
+    const columns = breathing
+      ? ',ventilation_start_L_min,ventilation_end_L_min,air_L_cumulative,occupied_cell_mean_pm25_ug_m3,path_pm25_ug_step,path_pm25_ug,fixed_probe_pm25_ug,mean_fixed_pm25_ug,one_room_pm25_ug,one_room_pm25_ug_m3'
+      : '';
+    const rows = [header + columns];
     const label = (v) => (typeof v === 'number' ? Number(v.toFixed(8)) : v);
     for (let i = 0; i < run.actual.length; i++)
       for (const compare of [false, true]) {
@@ -215,6 +246,20 @@
             run.diffusion,
             ...after,
             run.reverse ? 'upper' : 'lower',
+            ...(breathing
+              ? [
+                  q?.litres0 ?? '',
+                  q?.litres1 ?? '',
+                  item.breath.litres,
+                  b?.near ?? '',
+                  i ? item.breath.minute : '',
+                  item.breath.path,
+                  item.inspired[place.index],
+                  item.mean.inspired,
+                  item.breath.box,
+                  item.breath.indoor,
+                ]
+              : []),
           ]
             .map(label)
             .join(','),

@@ -145,15 +145,27 @@
       const [sx, sy] = project([x, y, z]),
         [tx, ty] = project([x, 0.02, z]);
       if (sx < area.x || sx > area.x + area.width || sy < area.y || sy > area.y + area.height) continue;
-      const active = m.active;
-      const ink = 'rgb(' + V.tone(field.scale.f(field.values[index])).join(',') + ')';
+      const active = m.active || m.body;
+      const ink = m.body ? '#b85025' : 'rgb(' + V.tone(field.scale.f(field.values[index])).join(',') + ')';
       const font = (active ? 730 : 570) + ' ' + (compact ? 11 : 13) + 'px system-ui,sans-serif';
       ctx.font = font;
       const text = m.label + '  ' + m.value;
       const width = ctx.measureText(text).width + (compact ? 18 : 25),
         height = compact ? 23 : 29;
       const left = bounded(sx - width / 2, area.x + 2, area.x + area.width - width - 2);
-      const top = bounded(sy - height - (compact ? 9 : 18), area.y + 2, area.y + area.height - height - 2);
+      let top = bounded(sy - height - (compact ? 9 : 18), area.y + 2, area.y + area.height - height - 2);
+      // A stationary sampler can share the breathing cell. Locate the
+      // route badge on the other side without moving its anchor.
+      if (m.body && pins.length) {
+        const p = pins[0];
+        if (
+          Math.abs(p.x - left - width / 2) < (p.width + width) / 2 + 4 &&
+          Math.abs(p.y - top - height / 2) < height + 5
+        ) {
+          const below = p.y + p.height / 2 + 5;
+          top = below + height < area.y + area.height ? below : p.y - p.height / 2 - 5 - height;
+        }
+      }
       if (
         !active &&
         pins.some(
@@ -163,13 +175,22 @@
         )
       )
         continue;
-      pins.push({ id: m.id, x: left + width / 2, y: top + height / 2, width, height, sx, sy });
+      pins.push({
+        id: m.id,
+        x: left + width / 2,
+        y: top + height / 2,
+        width,
+        height,
+        sx,
+        sy,
+        body: m.body ? m.place : null,
+      });
       ctx.strokeStyle = '#efffffaa';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(tx, ty);
       ctx.lineTo(sx, sy);
-      ctx.lineTo(sx, top + height);
+      ctx.lineTo(sx, top > sy ? top : top + height);
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(sx, sy, active ? 5 : 3.3, 0, 2 * Math.PI);
@@ -189,7 +210,7 @@
       ctx.roundRect(left, top, width, height, compact ? 7 : 9);
       ctx.shadowBlur = 8;
       ctx.shadowColor = '#00000064';
-      ctx.fillStyle = active ? '#edfcff' : '#0c2131ef';
+      ctx.fillStyle = m.body ? '#ffe0ae' : active ? '#edfcff' : '#0c2131ef';
       ctx.fill();
       ctx.shadowBlur = 0;
       ctx.strokeStyle = active ? '#fff' : '#e0ffff6e';
