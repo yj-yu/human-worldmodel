@@ -12650,6 +12650,76 @@ def test_window_condensation_links_air_glass_and_body_without_advancing_the_day(
     assert clock() == start and not requests and not errors
 
 
+def test_meal_walks_align_with_the_last_bite_and_compare_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.goto(base + "#world/walk-timing", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    requests, errors = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+
+    def ready(values):
+        page.wait_for_selector(f'#hm-wt[data-state=ready][data-schedule="{values}"]')
+        assert page.locator("#hm-sheet").evaluate("e=>e.clientWidth>=e.scrollWidth")
+        assert page.get_attribute("#hm-root", "data-minute") == "0"
+
+    def move(key, value):
+        page.locator("#wt-" + key).evaluate(
+            "(e,v)=>{e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}", value
+        )
+
+    ready("0-30-10")
+    assert "25.0 g" in page.inner_text("#wt-summary")
+    page.click("#wt-pair")
+    panel = page.wait_for_selector('#hm-journey.hp[data-rendered="10"][data-layer="map"]')
+    assert panel.evaluate("e=>e.clientWidth>=innerWidth-4 && e.clientWidth>=e.scrollWidth")
+    assert page.get_attribute("#hp-A", "data-action") == "walk"
+    assert page.get_attribute("#hp-B", "data-action") == "wait"
+    gap = float(panel.get_attribute("data-delta"))
+    page.click('[data-hp="back"]')
+    ready("0-30-10")
+    with page.expect_download() as item:
+        page.click("#wt-csv")
+    rows = list(csv.DictReader(io.StringIO(item.value.path().read_text())))
+    assert len(rows) == 363
+    a, b, rest = rows[15:18]
+    assert [x["arm"] for x in (a, b, rest)] == ["A", "B", "rest"]
+    assert a["minute_after_last_bite"] == "5" and a["day_minute"] == "10"
+    assert float(b["glucose_mg_dL"]) - float(a["glucose_mg_dL"]) == pytest.approx(gap, abs=1e-5)
+    assert a["walk_distance_m"] == "375" and b["walk_distance_m"] == "0"
+    assert b["glucose_mg_dL"] == rest["glucose_mg_dL"]
+    page.set_viewport_size({"width": 360, "height": 740})
+    page.fill("#wt-text", "물 200mL 마시기")
+    page.wait_for_selector("#hm-wt[data-state=error]")
+    assert page.is_hidden("#wt-output")
+    page.fill("#wt-text", "흰쌀밥 210g 먹기")
+    ready("0-30-10")
+    assert "78.4 g" in page.inner_text("#wt-summary")
+    move("a", 22)
+    move("b", 60)
+    move("duration", 16)
+    ready("22-60-16")
+    page.select_option("#wt-metric", "urinePct")
+    move("minute", 25)
+    page.click("#wt-mode")
+    assert page.get_attribute("#wt-mode", "aria-pressed") == "false"
+    page.click("#wt-study summary")
+    assert "−8.52" in page.inner_text("#wt-research")
+    ready("22-60-16")
+    page.click("#wt-use-b")
+    page.wait_for_selector('[data-hm="run"]:visible')
+    assert "1200 m" in page.inner_text("#hm-sheet")
+    assert "09:10" in page.inner_text("#hm-sheet")
+    assert page.get_attribute("#hm-root", "data-minute") == "0"
+    assert not requests and not errors
+
+
 def test_timed_stroll_preserves_real_crossings_on_pause_preview_and_undo(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

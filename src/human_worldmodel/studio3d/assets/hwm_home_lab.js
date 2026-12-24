@@ -141,6 +141,7 @@
     const panelTitle = (id) =>
       ({
         compose: t('일정 만들기', 'Plan my day'),
+        timing: t('식후 산책 비교', 'Walk after a meal'),
         stroll: t('산책 경로', 'Plan a walk'),
         places: t('어디로 갈까요?', 'Where to?'),
         time: t('집 설정', 'Home settings'),
@@ -392,6 +393,10 @@
           '올바른 시각을 적어 주세요. 예) 저녁 8시 반, 20:30',
           'Enter a valid clock time, such as 8:30 pm or 20:30.',
         ),
+        walkMeal: t(
+          '음식과 양으로 한 끼만 입력하세요. 예시로 ‘초코파이 1개 먹기’를 쓸 수 있습니다.',
+          'Enter one meal with its quantity, such as “Eat 1 Choco Pie”.',
+        ),
         homeEvent: t(
           '식사, 물, 커피, 휴식, 잠자기, 자전거 출력, 배뇨, 손 씻기, 설거지를 입력하세요. 다른 조건은 전신에서 설정합니다.',
           'Enter food, water, coffee, rest, sleep, bike power, voiding, hand washing or washing dishes. Other conditions are available in Body.',
@@ -563,6 +568,42 @@
         }
       }
     }
+    function compareTimelines(aligned, metric, pointer, update) {
+      if (journey || busyNow()) return;
+      try {
+        journey = S.HomePairView.create({
+          scope,
+          aligned,
+          metric,
+          pointer,
+          update,
+          largeMeal,
+          l,
+          flat: scene.flat,
+          redraw: scene.redraw,
+          weather: { lights, sky, sun },
+          back: endJourney,
+        });
+        scene.redraw();
+      } catch (e) {
+        error(e);
+      }
+    }
+    function timing(initial = '') {
+      if (busyNow()) return;
+      show('timing', S.HomeWalkStudyView.markup(t));
+      S.HomeWalkStudyView.mount($('wt'), {
+        record: { day, lights, sky },
+        player,
+        l,
+        initial,
+        save: a.save,
+        compare: compareTimelines,
+        review: (jobs) => present({ jobs }),
+        largeMeal,
+        errorText,
+      });
+    }
     function compose() {
       if (busyNow()) return;
       show('compose', S.HomeComposerView.markup(t));
@@ -577,27 +618,7 @@
           $('input').value = text;
         },
         save: a.save,
-        compare(aligned, metric, pointer, update) {
-          if (journey || busyNow()) return;
-          try {
-            journey = S.HomePairView.create({
-              scope,
-              aligned,
-              metric,
-              pointer,
-              update,
-              largeMeal,
-              l,
-              flat: scene.flat,
-              redraw: scene.redraw,
-              weather: { lights, sky, sun },
-              back: endJourney,
-            });
-            scene.redraw();
-          } catch (e) {
-            error(e);
-          }
-        },
+        compare: compareTimelines,
         confirm(text, forecast, inspect) {
           if (!forecast) return read(text);
           try {
@@ -1650,10 +1671,14 @@
           : '';
         show(id, summary + B.journal(day, l, M.outside(player.p)));
       }
+      if (id === 'timing') return timing(open === 'plan' ? $('input').value.trim() : '');
       if (id === 'stroll') {
         show(
           id,
-          B.stroll(t) + B.action('run', t('걷기 시작', 'Start walking'), 'play', 'hm-go') + previewButton(),
+          B.stroll(t) +
+            B.action('run', t('걷기 시작', 'Start walking'), 'play', 'hm-go') +
+            previewButton() +
+            B.action('timing', t('식후 산책 비교', 'Walk after a meal'), 'meal', 'hm-secondary'),
         );
         scene.redraw();
         return planStroll();
@@ -1784,7 +1809,13 @@
         }
       }
       const button = scope.querySelector(
-        composer ? (paired ? '[data-co="pair"]' : '[data-co="preview"]') : '[data-hm="task-tour"]',
+        open === 'timing'
+          ? '#wt-pair'
+          : composer
+            ? paired
+              ? '[data-co="pair"]'
+              : '[data-co="preview"]'
+            : '[data-hm="task-tour"]',
       );
       if (button) button.focus({ preventScroll: true });
       scene.redraw();
@@ -2149,6 +2180,7 @@
  ${largeMeal(prospective, rows) ? `<p>${t('큰 섭취량은 검증 범위 밖입니다.', 'Large portions are outside validation.')}</p>` : ''}
  ${rows.length ? B.steps(rows, prospective, l) : ''}
  ${rows.length ? previewButton() : ''}
+ ${!result.setup && rows.length === 1 && rows[0].input?.kind === 'meal' && rows[0].input.resumeAt === undefined && $('input').value.trim() ? B.action('timing', t('식후 산책 비교', 'Walk after a meal'), 'walk', 'hm-secondary') : ''}
  ${rows.some((row) => !row.visit && row.id !== 'window') ? B.manual(t, true) : ''}
  ${B.action('run', result.setup ? (rows.length ? t('적용하고 움직이기', 'Apply and follow route') : t('설정 적용', 'Apply settings')) : t('이대로 움직이기', 'Follow route'), rows.length ? 'play' : 'sliders', 'hm-go')}`,
       );
@@ -2166,6 +2198,11 @@
     async function read(text, gastric = false) {
       if (busyNow()) return;
       close(false);
+      const match =
+        /^\s*(?:식후\s*(?:산책|걷기)\s*비교|(?:compare\s+)?(?:post[- ]meal\s+walks?|walks?\s+after\s+a\s+meal))(?:\s*[,，:]\s*|\s+|$)(.*)$/iu.exec(
+          text,
+        );
+      if (match) return timing(match[1]);
       scene.cancel();
       flow.gap();
       busy = true;
@@ -2855,7 +2892,8 @@
     status('');
     refresh();
     scene.wake();
-    if (options.stroll) menu('stroll');
+    if (options.timing) timing();
+    else if (options.stroll) menu('stroll');
     else if (options.balcony) {
       if (cached?.player) present({ jobs: S.HomeIntent.toBalcony(day) });
       else request('balcony');

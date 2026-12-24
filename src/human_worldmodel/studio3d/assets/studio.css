@@ -65463,3 +65463,272 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     min-width: 40px;
   }
 }
+
+/* Compare two routes and one resting baseline over the same two hours. */
+#hm-root:not([data-journey]) #hm-sheet:has(#hm-wt) {
+  width: min(430px, calc(100% - 2 * var(--hm-pad)));
+  font-variant-numeric: tabular-nums;
+}
+#hm-wt {
+  --wt-a: #ffca84;
+  --wt-b: #7ff0d1;
+  --wt-rest: #c7d2e2;
+  min-width: 0;
+}
+#hm-wt :is(.wt-meal, .wt-buttons, .wt-heading) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#hm-sheet #hm-wt .wt-food {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  flex: none;
+  color: #9dedcf;
+}
+#hm-root #hm-sheet #hm-wt :is(input, select) {
+  max-width: none;
+}
+#hm-sheet #hm-wt :is(input, select, button) {
+  font: inherit;
+  font-size: 13px;
+  color: #f2f8fa;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#hm-sheet #hm-wt select,
+#hm-sheet #wt-text {
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1px solid #ceeafa35;
+  background: #142934;
+  min-height: 36px;
+}
+#hm-root #hm-sheet #wt-food {
+  width: 76px;
+}
+#hm-sheet #hm-wt #wt-text {
+  width: 0;
+  flex: auto;
+  padding-inline: 11px;
+}
+#hm-sheet #hm-wt small {
+  display: block;
+  line-height: 1.4;
+  font-size: 11.5px;
+  color: #b7ccce;
+}
+#wt-summary {
+  margin: 7px 0 11px;
+}
+#hm-sheet #hm-wt[data-state='error'] #wt-summary {
+  color: #ffca84;
+}
+#hm-wt[data-state='reading'] #wt-output {
+  opacity: 0.47;
+  pointer-events: none;
+}
+#hm-wt .wt-a {
+  color: var(--wt-a);
+}
+#hm-wt .wt-b {
+  color: var(--wt-b);
+}
+#hm-wt .wt-rest {
+  color: var(--wt-rest);
+}
+#hm-wt .wt-time {
+  display: grid;
+  padding: 6px 11px;
+  border: 1px solid #bddfe426;
+  background: #020b142c;
+  border-radius: 14px;
+}
+#hm-sheet #hm-wt .wt-range {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  font-size: 13px;
+  margin: 0;
+  gap: 8px;
+}
+#hm-sheet #hm-wt .wt-range span {
+  min-width: 49px;
+}
+#hm-sheet #hm-wt .wt-range output {
+  font-size: 12px;
+  min-width: 94px;
+  text-align: right;
+}
+#hm-root #hm-sheet #hm-wt .wt-range input {
+  margin: 0;
+  padding: 0;
+  accent-color: currentColor;
+  width: 100%;
+  height: 34px;
+  background: none;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+#hm-wt .wt-heading {
+  margin: 12px 0 5px;
+}
+#hm-sheet #hm-wt #wt-metric {
+  flex: 1;
+  width: 0;
+  padding-inline: 5px;
+  min-height: 33px;
+}
+#hm-sheet #hm-wt #wt-mode {
+  padding: 5px 9px;
+  min-height: 33px;
+  min-width: 0;
+  font-size: 12px;
+  background: #76918c20;
+  border: 1px solid #bddfe443;
+}
+#hm-sheet #hm-wt #wt-mode[aria-pressed='true'] {
+  color: #a6ffe7;
+  border-color: #8ef1d6a3;
+  background: #6cedcf15;
+}
+#hm-sheet #hm-wt #wt-unit {
+  font-size: 11px;
+}
+#wt-plot {
+  position: relative;
+  margin: 3px 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+#wt-series {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: #c1d1d8;
+  font-size: 10px;
+  pointer-events: none;
+}
+#hm-sheet #hm-wt #wt-minute {
+  position: absolute;
+  left: calc(14.04% - 8px);
+  top: 0;
+  width: calc(83.04% + 16px);
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+#wt-plot:focus-within {
+  outline: 1px dashed #83e7d288;
+  border-radius: 8px;
+}
+#hm-wt .wt-readout {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  align-items: baseline;
+  text-align: right;
+  gap: 6px 2px;
+  font-size: 12.5px;
+  color: #d5dfe5;
+  padding: 10px 11px;
+  background: #ffffff08;
+  border-radius: 14px;
+}
+#hm-wt .wt-readout > :nth-child(4n + 1) {
+  text-align: left;
+  color: #bbcdd1;
+  font-size: 11.5px;
+}
+#hm-wt .wt-readout > strong {
+  font-size: 15px;
+}
+#hm-wt #wt-clock {
+  color: white;
+}
+#hm-wt #wt-foot {
+  margin: 9px 2px 11px;
+}
+#hm-sheet #hm-wt .wt-buttons button {
+  flex: 1;
+  min-height: 39px;
+  border-radius: 11px;
+  background: #d9f3ff0e;
+  border: 1px solid #d9f3ff35;
+}
+#hm-sheet #hm-wt #wt-pair {
+  background: var(--wt-a);
+  color: #062f31;
+  flex: 2;
+  font-weight: 700;
+}
+#hm-sheet #hm-wt #wt-study {
+  color: #cbd5db;
+  margin: 12px 0;
+  font-size: 12px;
+}
+#hm-wt #wt-study summary {
+  cursor: pointer;
+  color: #ffd394;
+}
+#hm-sheet #hm-wt #wt-study p {
+  font-size: 12px;
+  color: inherit;
+  line-height: 1.5;
+}
+#hm-wt #wt-study cite {
+  font: inherit;
+  overflow-wrap: anywhere;
+  color: var(--wt-a);
+}
+#hm-wt #wt-study table {
+  font-size: 12px;
+  border-collapse: collapse;
+  width: 100%;
+  text-align: right;
+}
+#wt-study :is(th, td) {
+  border-bottom: 1px solid #47606c;
+  padding: 5px 3px;
+  text-align: right;
+}
+#wt-study :is(th, td):first-child {
+  text-align: left;
+}
+#hm-sheet #hm-wt #wt-use-a {
+  color: var(--wt-a);
+}
+#hm-sheet #hm-wt #wt-use-b {
+  color: var(--wt-b);
+}
+#hm-wt:has(#wt-metric option[value='urinePct']:checked) .wt-readout :is(span, strong) {
+  font-size: 11.3px;
+}
+@media (max-width: 415px) {
+  #hm-wt .wt-readout {
+    font-size: 11px;
+    padding: 9px 5px;
+  }
+  #hm-wt .wt-readout > strong {
+    font-size: 13px;
+  }
+  #hm-wt .wt-readout > :nth-child(4n + 1) {
+    font-size: 10px;
+  }
+  #hm-sheet #hm-wt .wt-range output {
+    min-width: 80px;
+    font-size: 11px;
+  }
+  #hm-sheet #hm-wt .wt-range {
+    font-size: 12px;
+    gap: 6px;
+  }
+  #hm-wt:has(#wt-metric option[value='urinePct']:checked) .wt-readout :is(span, strong) {
+    font-size: 10px;
+  }
+}

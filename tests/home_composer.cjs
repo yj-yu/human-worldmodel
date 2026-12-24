@@ -6,7 +6,7 @@ for (const part of [
   'breath_data pedal_data pedal_model lung_model home_player home_footsteps home_mesh home_hob_render',
   'home_pedal home_serving home_cup home_dishes home_wash home_breath home_typing home_clip home_journey home_reach',
   'walkway_motion home_gait chair_motion home_chair home_uroflow home_bath home_branch time_use_data prior_duration_data',
-  'home_rhythm home_archive bed_motion home_bed home_overnight meal_model pathway specimen home_trace home_intake home_composer home_pair home_sweep',
+  'home_rhythm home_archive bed_motion home_bed home_overnight meal_model pathway specimen home_trace home_intake home_composer home_pair home_sweep home_walk_study',
 ])
   for (const name of part.split(' ')) require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 
@@ -449,10 +449,93 @@ async function explore() {
   assert.equal(G.read(one.cells[1], 'hr', 'peak').reason, 'invalid');
   assert(one.cells.at(-1).run);
 }
+async function afterMeal() {
+  const Q = S.HomeWalkStudy;
+  const source = await Q.meal('초코파이 한 개 먹기', record, player);
+  assert.equal(source.base.length, 5);
+  const u = Q.study(source, 0, 30, 10);
+  const [a, b, rest] = u.arms;
+  const glucose = Q.traces(u);
+  const t = source.base.day.at;
+  for (const [i, arm] of u.arms.entries()) {
+    assert.equal(arm.day.at, t + 120);
+    const dist = arm.day.metres - source.base.day.metres;
+    near(dist, i === 2 ? 0 : 750);
+    assert.equal(arm.day.log.filter((row) => row.id === 'walk').length, i === 2 ? 0 : 10);
+    const { series, difference, contrast, mean } = glucose[i];
+    assert.equal(series.length, 121);
+    assert.equal(series[0], glucose[2].series[0]);
+    const avg = series.slice(1).reduce((sum, v, j) => sum + (series[j] + v) / 240, 0);
+    near(mean, avg);
+    near(contrast, mean - glucose[2].mean);
+    for (let j = 0; j <= 120; j++) {
+      near(difference[j], series[j] - glucose[2].series[j]);
+      if (i === 2 || j <= arm.delay) near(difference[j], 0);
+    }
+  }
+  assert.notEqual(glucose[0].mean, glucose[1].mean);
+  const noChange = Q.study(source, 29, 29, 18);
+  assert.deepEqual(noChange.arms[0].day.log, noChange.arms[1].day.log);
+  const swap = Q.traces(Q.study(source, 30, 0, 10));
+  assert.deepEqual(swap, [glucose[1], glucose[0], glucose[2]]);
+  assert.equal(rest.day.events.length, 1);
+  assert.throws(() => Q.study(source, 91), /duration/);
+  assert.throws(() => Q.study(source, 0, 1, -1), /duration/);
+  assert.throws(() => Q.study(source, 0, 1, 1.5), /duration/);
+  assert.equal(Q.average([1, 2, 3]), null);
+  const gaps = Array(121).fill(10);
+  gaps[18] = null;
+  assert.equal(Q.average(gaps), null);
+  await assert.rejects(Q.meal('물 200mL 마시기', record, player), /walkMeal/);
+  await assert.rejects(Q.meal('초코파이 한 개 먹고 10분 걷기', record, player), /walkMeal/);
+  const aligned = Q.pair(u);
+  const paired = S.HomePair.make(aligned);
+  assert.equal(aligned.length, 125);
+  assert.deepEqual(
+    paired.lanes.map((l) => l.sample(t + 5).segment.step.job.id),
+    ['walk', 'wait'],
+  );
+  assert.deepEqual(
+    paired.lanes.map((l) => l.sample(t + 35).segment.step.job.id),
+    ['wait', 'walk'],
+  );
+  for (const [metric] of C.metrics) {
+    const full = C.values(aligned, metric);
+    const short = Q.traces(u, metric);
+    for (const i of [0, 1]) assert.deepEqual(full[i].series.slice(t), short[i].series);
+  }
+  const lines = Q.csv(u)
+    .trim()
+    .split('\r\n')
+    .map((row) => row.split(','));
+  const header = lines.shift();
+  assert.equal(lines.length, 363);
+  const value = (m, i, k) => Number(lines[m * 3 + i][header.indexOf(k)]);
+  for (const m of [0, 1, 10, 29, 30, 40, 119, 120]) {
+    for (const [i, row] of glucose.entries()) near(value(m, i, 'glucose_mg_dL'), row.series[m]);
+    near(value(m, 1, 'walk_distance_m'), Math.max(0, Math.min(10, m - 30)) * 75);
+    assert.equal(value(m, 1, 'walking_now'), Number(m >= 30 && m < 40));
+  }
+  for (const [i, plan] of [a, b].entries()) {
+    assert.deepEqual(plan.day.log, paired.lanes[i].plan.track.day.log);
+    near(value(120, i, 'walk_distance_m'), 750);
+  }
+  // Travel to the table can complete a minute before the shared meal.
+  const nearTick = { ...record, day: H.walk(record.day, 74) };
+  const later = await Q.meal('Eat 1 Choco Pie', nearTick, player);
+  const long = Q.study(later, 90, 0, 30);
+  assert.equal(later.base.length, 6);
+  const track = Q.pair(long).items[0].plan.track;
+  assert.equal(track.stops.at(-1).step.job.id, 'walk');
+  assert.equal(track.day.at, 126);
+  near(track.day.pending, later.base.day.pending);
+  near(track.day.metres - later.base.day.metres, 2250);
+}
 async function main() {
   const before = JSON.stringify([record, player]);
   const text = edit();
   await compare(text);
+  await afterMeal();
   await reservoir();
   await explore();
   await scenes();
