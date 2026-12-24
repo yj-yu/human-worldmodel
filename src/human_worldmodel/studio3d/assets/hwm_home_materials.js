@@ -918,7 +918,6 @@ float dishAmbient(vec3 p,vec3 n){
  }
  return max(.16,1.-.87*sum*n.y);
 }
-#ifndef QUICK
 uniform mat4 uVP;
 // A deferred fragment belongs to the full-screen triangle. Recover
 // the original camera depth for contact shadows and hair filtering.
@@ -929,6 +928,7 @@ float pixelDepth(){
  return 1./gl_FragCoord.w;
 #endif
 }
+#ifndef QUICK
 uniform highp sampler2D uNearField;
 uniform float uOcclude;
 float contactLight(vec2 location){
@@ -1061,7 +1061,6 @@ float plume(vec3 ray,float stop){
 // Millimetres covered by a pixel at this depth. The length of the
 // second VP row removes the camera rotation. Use an explicit mip on
 // hair, where neighbouring samples can be on entirely different locks.
-#ifndef QUICK
 float millimetresPerPixel(){
  float focal=length(vec3(uVP[0][1],uVP[1][1],uVP[2][1]));
  return 2000.*pixelDepth()/max(1.,focal*uResolution.y);
@@ -1069,7 +1068,111 @@ float millimetresPerPixel(){
 float fibreNoise(vec2 p,float mm){
  return textureLod(grain,p/256.,log2(max(1.,mm))).r;
 }
-#endif
+// Additional sweat on a forehead-sized patch. Normalised mean film depth,
+// spill intensity, cumulative runoff and cumulative secretion in µL.
+uniform vec4 uSweatA,uSweatB;
+uniform float uSweatLine;
+vec4 sweat;
+float browPatch(vec2 a,float front){
+ float arch=17.8+3.4*sin(.076*a.x)-.00136*a.x*a.x;
+ float low=smoothstep(arch-8.,arch+5.,a.y);
+ float high=1.-smoothstep(43.,59.,a.y+.0018*a.x*a.x);
+ return low*high*(1.-smoothstep(53.,69.,a.x))*smoothstep(.12,.59,front);
+}
+// Analytic spherical caps in the mesh's millimetre chart. Jitter stays
+// inside each cell. Fade subpixel water into the smooth film lobe.
+vec4 sweatCap(vec2 q,float radius,float px){
+ float r=max(.002,radius);
+ float d=length(q);
+ float cover=(1.-smoothstep(r-.57*px,r+.57*px,d))*sat(1.61*r/px);
+ return vec4(q/max(r,d),cover,sat(.41*px/r));
+}
+vec4 sweatBeads(vec2 xy,float px,float pitch,float amount,float dose){
+ vec2 axis=pitch<2.?vec2(.8,.6):vec2(.38462,-.92308);
+ mat2 turn=mat2(axis,-axis.y,axis.x);
+ vec2 uv=turn*xy/pitch;
+ vec2 cell=floor(uv);
+ float a=hash(cell+13.1),b=hash(cell.yx-2.73),c=hash(cell+47.7);
+ float size=.068+.161*c*c+.061*hash(cell.yx+11.6);
+ vec2 local=fract(uv)-.5-(.94-1.93*size)*(vec2(a,b)-.5);
+ float pulse=.84+.16*sin(43.*a+dose*(.009+.014*b));
+ float start=.86*hash(cell+vec2(23.7,-18.9));
+ float radius=pitch*size*pulse*smoothstep(start,start+.27,amount);
+ return sweatCap((local*turn)*pitch,radius,px);
+}
+vec3 sweatLight(vec3 base,vec3 n,vec3 v,vec3 source,vec3 lampDir,vec3 sky,vec3 lamp,vec3 sun){
+ vec3 front=n*mat3(uHead);
+ vec2 a=vec2(abs(chart.x),chart.y);
+ if(a.y< -55.||a.y>59.||front.z>-.12||a.x>69.)return base;
+ float border=browPatch(a,-front.z);
+ float px=max(.045,millimetresPerPixel())/max(.46,dot(n,v));
+ float detail=1.-smoothstep(.48,1.94,px);
+ vec2 xy=vec2(chart.x*(1.+.000036*chart.x*chart.x),chart.y);
+ float wet=sweat.x;
+ float amount=sqrt(wet);
+ float sheen=border*sat(1.63*amount);
+ vec4 bead=vec4(0.);
+ float streak=0.;
+ if(border>.001&&detail>.001){
+   // Break up the coalescing edges. A second, sparser population grows
+   // only after the dropwise regime, preserving the smaller droplets.
+   float t=fibreNoise(xy*.141,px*.141);
+   vec2 field=xy+vec2(2.1*t,3.5*fibreNoise(xy*.092,px*.092));
+   float scale=amount*(.61+.89*t);
+   bead=sweatBeads(field,px,1.57,.78*scale,sweat.w);
+   vec4 pool=sweatBeads(field+vec2(17.7,6.2),px,5.38,smoothstep(.21,1.33,scale),sweat.w*.31);
+   if(pool.z>bead.z)bead=pool;
+   bead.z*=border;
+   sheen*=.74+.45*t;
+ }
+ if(sweat.y>.001&&a.x>36.&&a.y<38.&&detail>.001){
+   // Gravity projected into the moving head frame. Skip downhill
+   // streaks on a reclined head. The volume clock stops on pause.
+   vec2 down=(vec3(0.,-1.,0.)*mat3(uHead)).xy;
+   float upright=smoothstep(.44,.91,-down.y);
+   float side=sign(chart.x);
+   float seed=side>0.? .746:.281;
+   float f=fract(seed+sweat.z*(.0047+seed*.0032));
+   float y=34.-a.y;
+   float x=a.x-(47.7+7.6*seed+.019*y+side*clamp(down.x,-.18,.18)*y+
+               1.37*sin(.142*y+seed*7.)+.43*sin(.38*y+1.8*seed));
+   float fade=upright*sweat.y*smoothstep(0.,12.,y)*(1.-smoothstep(71.,87.,y))*
+               smoothstep(37.,47.,a.x)*(1.-smoothstep(61.,68.,a.x));
+   float dy=81.*f-y;
+   float width=1.09*fade*(.8+.25*sin(.49*y));
+   streak=fade*(1.-smoothstep(.0,width+.61*px,abs(x)))*smoothstep(-.4,3.,dy)*(1.-smoothstep(4.,29.,dy));
+   vec4 drip=sweatCap(vec2(x*side,dy*.58),1.37*sqrt(fade),px);
+   drip.z*=fade;
+   if(drip.z>bead.z)bead=drip;
+ }
+ if(sheen+bead.z+streak<.0001)return base;
+ // A wet sheen still transmits the diffuse pigment under the surface.
+ vec3 key=normalize(v+source);
+ vec3 bulb=normalize(v+lampDir);
+ float gloss=sat(sheen*(.37+.63*amount)+streak);
+ vec3 shine=sky*pow(sat(dot(n,key)),92.)+lamp*pow(sat(dot(n,bulb)),77.);
+ base*=1.-.091*gloss;
+ base+=gloss*(shine*.392+.027*(sky+lamp));
+ float mask=bead.z*detail;
+ if(mask<.001)return base;
+ // Use an orthonormal tangent frame on the curved forehead. The
+ // highlight depends on the observer and actual room light directions.
+ vec3 right=normalize(cross(n,uHead[1].xyz));
+ vec3 up=cross(right,n);
+ vec2 s=bead.xy*.84;
+ vec3 cap=n*sqrt(max(.01,1.-dot(s,s)))+right*s.x+up*s.y;
+ vec3 ray=reflect(-v,cap);
+ float edge=dot(bead.xy,bead.xy);
+ float fres=pow(1.-sat(dot(cap,v)),4.);
+ float lod=bead.w;
+ float window=pow(sat(dot(ray,source)),mix(29.,6.,lod));
+ float light=pow(sat(dot(ray,lampDir)),mix(52.,8.,lod));
+ float disk=pow(sat(dot(ray,uBeam)),mix(132.,20.,lod));
+ float caustic=pow(sat(dot(n-s.x*right-s.y*up,key)*.81),6.);
+ vec3 refracted=base*(.971-.446*edge)+base*.583*caustic;
+ vec3 reflected=sky*(3.48*window+.071)+lamp*(3.12*light+.057)+sun*(3.9*disk);
+ return mix(base,refracted+reflected*(1.-.54*lod)+.48*fres*(sky+lamp),mask);
+}
 // Direction turns outward along the eyebrow. The undercoat also
 // serves as a stable low-frequency version on a distant head.
 float browAt(vec2 xy){
@@ -1131,6 +1234,9 @@ void main(){
  material=code/8;layer=code%8;
 #endif
  int m=material;
+ // Compare identical geometry under the same light. The split is in
+ // viewport coordinates, with both films fixed in head coordinates.
+ if(m==24)sweat=gl_FragCoord.x<uSweatLine*uResolution.x?uSweatA:uSweatB;
  // Negative during the reflected pass. Reject the wall behind the mirror.
  if(uWindow.z>0. && (layer==3 || dot(P.xz,uWindow.xy)+uWindow.z<.063))discard;
  if(uMirror<-.5&&P.x>=-uMirror-.001)discard;
@@ -2120,6 +2226,17 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    }else if(m==24){
      float spec=pow(sat(dot(n,normalize(v+key))),38.);
      lin+=.101*spec*day*l.r;
+     if(sweat.x>.0){
+       // At hand distance keep the same droplet centres in motion.
+       // On a distant head only the integrated film is resolvable.
+       if(millimetresPerPixel()<1.94){
+         vec3 fixture=normalize(vec3(.02,2.67,-1.28)-P);
+         lin=sweatLight(lin,n,v,key,fixture,day*l.r,lamp*l.b,sun*l.g);
+       }else{
+         float wet=browPatch(vec2(abs(chart.x),chart.y),-(n*mat3(uHead)).z)*sqrt(sweat.x);
+         lin=lin*(1.-.091*wet)+wet*(.392*spec*day*l.r+.027*(day*l.r+lamp*l.b));
+       }
+     }
    }
 #else
    bool lash=m==20&&chart.x>=20.&&chart.x<=23.;
@@ -2167,6 +2284,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
         if(m==24){
           vec3 skinFilm=day*l.r*pow(sat(dot(n,halfDay)),134.)+lamp*l.b*pow(sat(dot(n,halfLamp)),126.);
           lin+=vec3(1.,.944,.887)*skinFilm*spec*1.681;
+          if(sweat.x>.0)lin=sweatLight(lin,n,v,source,fixture,day*l.r,lamp*l.b,sun*l.g);
         }
         if(rinsed>.001) {
           float droplet=noiseAt(chart*vec2(86.,158.));

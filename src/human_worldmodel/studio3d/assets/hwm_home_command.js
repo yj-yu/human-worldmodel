@@ -374,6 +374,8 @@
     if (night) return { night };
     const wrist = S.HomeWatch?.request(s);
     if (wrist) return { wrist };
+    const forehead = S.HomeForeheadView?.request(s);
+    if (forehead) return { forehead };
     const pupil = S.HomePupil?.request(s);
     if (pupil) return { pupil };
     if (

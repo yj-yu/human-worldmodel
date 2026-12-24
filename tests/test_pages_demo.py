@@ -12513,6 +12513,83 @@ def test_home_wristwatch_preserves_the_day_and_exports_only_the_shown_window(sta
     assert not errors and not requests
 
 
+def test_forehead_comparison_holds_the_real_clock_and_exports_both_sides(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/forehead", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat][data-forehead=true] #hf-fan")
+    page.context.set_offline(True)
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+
+    def clock():
+        return page.locator("#hm-root").evaluate(
+            "r=>[r.dataset.minute,r.dataset.shown,r.dataset.actions,r.dataset.busy]"
+        )
+
+    def number(key):
+        return float(page.inner_text("#hf-value-" + key))
+
+    def compare():
+        assert page.is_hidden("#hf-zoom") and page.is_hidden("#hf-wipe")
+        assert page.is_hidden("#hm-wrist-start") and page.is_hidden("#hm-shirt-start")
+        assert number("room") > number("fan") > 0
+        assert page.locator("#hm-forehead").evaluate("p=>p.scrollWidth<=p.clientWidth+1")
+        assert clock() == start
+
+    start = clock()
+    compare()
+    page.click("#hf-fan")
+    page.wait_for_selector("#hm-forehead[data-branch=fan]")
+    page.click("#hf-split-time")
+    assert number("fan") == number("room")
+    page.press("#hf-seek", "ArrowRight")
+    compare()
+    page.press("#hf-seek", "Home")
+    assert number("room") == number("fan") == 0
+    page.click("#hf-history")
+    assert page.is_disabled("#hf-play") and page.is_hidden("#hf-fan")
+    page.click("#hf-close")
+    assert page.url.endswith("#world/home")
+    page.keyboard.press("j")
+    page.wait_for_selector("#hm-root[data-forehead=true]")
+    page.keyboard.press("Escape")
+    page.fill("#hm-input", "이마 땀 비교 100W 12분 20분 3m/s")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-forehead[data-compare=true][data-at="15"]')
+    compare()
+    page.click("#hf-notes summary")
+    page.select_option("#hf-model", "even")
+    uniform = number("room")
+    page.select_option("#hf-model", "site")
+    assert number("room") > uniform
+    page.click("#hf-balance summary")
+    assert float(page.inner_text("#hf-total").split()[0]) > 0
+    page.set_viewport_size({"width": 812, "height": 375})
+    compare()
+    with page.expect_download() as download:
+        page.click("#hf-save")
+    rows = list(csv.DictReader(io.StringIO(download.value.path().read_text(encoding="utf-8"))))
+    assert len(rows) == 66
+    assert {r["branch"] for r in rows} == {"room", "fan"}
+    for row in rows:
+        if int(row["minute"]) == 15:
+            assert float(row["retained_ml"]) * 1000 == pytest.approx(number(row["branch"]), abs=0.051)
+    page.click("#hf-tune summary")
+    page.press("#hf-work", "Home")
+    assert number("room") == number("fan") == 0
+    page.click("#hf-close")
+    page.fill("#hm-input", "compare forehead sweat 80W 10 min 6 min 2.5m/s")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-forehead[data-compare=true][data-at="13"]')
+    assert page.input_value("#hf-air") == "2.5"
+    page.keyboard.press("Escape")
+    assert clock() == start and not requests
+
+
 def test_home_pupil_comparison_preserves_the_day_and_defaults_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

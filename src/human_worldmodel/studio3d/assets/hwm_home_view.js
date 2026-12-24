@@ -150,6 +150,7 @@
  ${S.HomeShirt.markup(t, btn)}
  ${S.HomeBalance.markup(t, btn)}
  ${S.HomePupil.markup(t, btn)}
+ ${S.HomeForeheadView.markup(t, btn)}
  ${S.HomeInside.markup(t)}
  ${S.HomeSectionView.markup(t)}
  ${S.HomeChairLens.markup(t, btn)}
@@ -769,6 +770,7 @@
  ${action('bed-preview', t('수면 맥박과 침대 동작 미리 보기', 'Preview pulse and bed motion'), 'pulse', 'hm-secondary')}
  <p>${t('N을 누르거나 “수면 실험 2시간 35분 뒤 5분 깨우기”를 입력하세요. 128쌍을 다시 뽑아도 생활 기록은 그대로입니다.', 'Press N or enter “sleep lab wake after 155 min for 5 min”. Draw 128 pairs without changing the day.')} ${V.research(t, 'night')}</p>
  <p>${t('H 또는 시계 단추로 합성 맥파를 보세요. “손목시계 분당 114회 흔들림 120%”로도 열 수 있습니다.', 'Use H or the watch button to inspect a simulated wrist pulse. Try “wristwatch 114 rpm motion 120%”.')}</p>
+  <p>${t('J 또는 얼굴의 이마 땀 단추로 추가 발한과 증발을 보세요. “이마 땀 비교 100W 12분 20분 3m/s”는 12분 운동 뒤 20분 동안 풍속에 따른 차이를 보여 줍니다.', 'Press J or select Sweat in Face view. Try “compare forehead sweat 100W 12 min 20 min 3m/s” to vary airflow during 20 minutes of rest after a 12-minute ride.')}</p>
   <p>${t('G 또는 셔츠 단추로 면과 폴리에스터의 수분량을 비교하세요. “옷이 얼마나 젖었어?”나 “면 셔츠 수분 지도”라고 입력해도 됩니다.', 'Press G or use the shirt button to compare cotton and polyester. Try “how wet is my shirt?” or “cotton shirt moisture map”.')}</p>
  <p>${t('걸으면 이동 거리로 계산합니다. 메뉴와 입력창을 쓰거나 다른 창을 볼 때는 멈춥니다.', 'Steps count by distance. Menus, typing and switching windows pause this clock.')}</p>
  ${

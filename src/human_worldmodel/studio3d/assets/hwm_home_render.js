@@ -1133,10 +1133,22 @@
       cast(full, S.HomeActor.floorPose(full).center);
       return section?.rig ?? null;
     }
+    function skinWater(uniform, film) {
+      if (film && film.depth > 0.002) {
+        gl.uniform4f(
+          uniform,
+          film.depth / S.HomeForehead.depthLimit,
+          Math.min(1, (film.drained * 5) / film.area / S.HomeForehead.depthLimit),
+          film.runoff * 1000,
+          film.input * 1000,
+        );
+      } else gl.uniform4f(uniform, 0, 0, 0, 0);
+    }
     function render(view, scene, moving = false, size = canvas) {
       const { plan, p, minute, lights, highlight } = scene;
       const fabric = scene.fabric ?? 'cotton';
       const wet = scene.shown && S.HomeGarment?.pattern(scene.shown, fabric);
+      const film = scene.forehead ?? (scene.shown && S.HomeForehead?.read(scene.shown));
       const waterScale = scene.portrait?.waterMap ? S.HomeGarment.fabrics[fabric].cap / 250 : 0;
       const sunTime = scene.sunMinute ?? minute;
       const sunlight = S.HomeSun.position(sunTime, scene.sun);
@@ -1241,6 +1253,15 @@
         share,
         climate,
         wet,
+        film?.depth,
+        film?.input,
+        film?.drained,
+        film?.runoff,
+        scene.foreheadLine,
+        scene.foreheadB?.depth,
+        scene.foreheadB?.input,
+        scene.foreheadB?.drained,
+        scene.foreheadB?.runoff,
         waterScale,
         scene.portrait?.shirt,
         scene.portrait?.autoFocus,
@@ -1537,6 +1558,11 @@
         if (u['uDishes[0]']) gl.uniform4fv(u['uDishes[0]'], shades);
         if (u['uFabric[0]']) gl.uniform4fv(u['uFabric[0]'], wet || dryFabric);
         if (u.uClothScale) gl.uniform1f(u.uClothScale, waterScale);
+        if (u.uSweatLine) {
+          skinWater(u.uSweatA, film);
+          skinWater(u.uSweatB, scene.foreheadB);
+          gl.uniform1f(u.uSweatLine, scene.foreheadLine ?? 1);
+        }
         if (u.uShirtSelection) gl.uniform1i(u.uShirtSelection, 1 + (scene.portrait?.panel ?? -1));
         gl.uniform3fv(u.uOrigin, origin);
         gl.uniform3fv(u.uGridScale, gridScale);

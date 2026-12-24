@@ -283,9 +283,11 @@
         ? [0, 0.317, 0]
         : M.add(
             skull,
-            s.portrait.eye
-              ? [0.0313 * clamp((s.portrait.zoom - 1.08) / 0.72, 0, 1), -0.0015, -0.089]
-              : [0, -0.02, -0.052],
+            s.portrait.forehead
+              ? [0, 0.018, -0.086]
+              : s.portrait.eye
+                ? [0.0313 * clamp((s.portrait.zoom - 1.08) / 0.72, 0, 1), -0.0015, -0.089]
+                : [0, -0.02, -0.052],
           );
     const local = M.add(torso, M.apply(target, M.basis(turn, bend, -lean)));
     return { pivot: M.add([x, 0, z], M.apply(local, M.basis(-angle, 0, 0))), angle, bed: false };
@@ -304,6 +306,8 @@
         width: 0.508,
         radius: 0.998,
       };
+    if (s.portrait?.forehead)
+      return { bearing: 0.2, preferred: 0.09, span: 0.134, width: 0.179, radius: 0.54 };
     if (s.portrait?.eye) return { bearing: 0, preferred: 0, span: 0.071, width: 0.121, radius: 0.493 };
     if (s.portrait?.shirt) {
       return {

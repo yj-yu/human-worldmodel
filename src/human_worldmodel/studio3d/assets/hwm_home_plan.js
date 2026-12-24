@@ -239,6 +239,10 @@
         scene.breezeProfile(ctx, width, height, scene);
         return view;
       }
+      if (scene.foreheadDiagram) {
+        scene.foreheadDiagram(ctx);
+        return view;
+      }
       if (scene.eyeDiagram) {
         iris(ctx, width, height, scene.eyeDiagram);
         return view;

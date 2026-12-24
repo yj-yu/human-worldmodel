@@ -411,6 +411,16 @@ Each `home-shirt.csv` row describes one minute boundary and one fabric. `minute`
 
 The selection pass renders just one pixel into a separate colour and depth target when tapped. It reuses the latest camera and uploaded geometry, including any nearer room and actor surfaces. The same shader function identifies the selected panel and adds its diagonal highlight. With Playwright installed, `python tools/atlas/check_home_shirt.py --chromium /usr/bin/chromium` verifies all 15 groups, three unrelated surfaces and occlusion. It also checks that front and back picks agree in moving and still frames, that material and colour changes reach the canvas, and that seeking back restores the previous image.
 
+## A forehead volume on the moving face
+
+`HomeForehead.read` samples only elapsed minutes of the body run. `pair` stages a common activity and two possible recovery air speeds with `HomeDay`. The isolated branches leave the diary intact. `balance` reuses `HomeGarment.outside` as an envelope. The [exercise comparison, allocation fractions, closed-form transport and limits](../evidence/FOREHEAD.md) include scripts and image checks.
+
+- `#world/forehead` opens the airflow comparison. `J` opens the elapsed trace. `compare forehead sweat 100 W 12 min 20 min 3 m/s` means twelve minutes on the bike followed by twenty minutes at rest. The resulting two traces share the same covered minutes up to the end of work.
+- Both sets of uniform values travel through the same face mesh. The wipe tests horizontal pixel position against the visible viewport fraction. The skin chart, pore origins, hair, gaze, pose, sun and lens stay common. The volume state controls sheen, sparse coalescence and runoff. Gravity is projected into the current head frame. This is an illustration of retained volume. A visible drop has no individual volume prediction. In software WebGL, moving close-ups keep the droplet positions while distant heads use a cheaper sheen. The 2D fallback uses depth in micrometres.
+- The CSV uses mL for cumulative water, µL/min for interval rates and cm² for area. `shirt_intake_ml` sums every shirt destination. The main body trace already counts the extra loss. The face and garment never increase that total. The first exported minute of each branch has empty interval fields.
+
+Run `python tools/atlas/check_home_forehead.py --chromium /usr/bin/chromium` with Playwright installed. This compares two wipe positions against full A and B WebGL renders at three camera angles, includes the moving software path and checks the restored dry frame. It excludes a 16-pixel strip on each side of the filter boundary.
+
 ## From swallowed water to the void sample
 
 `HomeFluid.trace` derives one record per elapsed minute from `Dynamics.drinking` and the central audit. Plain water and reported food moisture share the original intake rules, including truncated offers. A coffee entry has no water quantity. The state satisfies these identities within 1e−6 mL before display rounding.

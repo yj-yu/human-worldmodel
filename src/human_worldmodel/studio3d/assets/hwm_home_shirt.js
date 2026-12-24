@@ -69,6 +69,7 @@
       </svg>
       <div><span id="hm-shirt-from"></span><span id="hm-shirt-high"></span><span id="hm-shirt-now"></span></div>
     </div>
+    ${btn('forehead', t('이마에 남은 땀', 'Forehead sweat'), icon('water', 14) + t('이마에 남은 땀', 'Forehead sweat') + icon('arrow', 14), '', 'id="hm-shirt-forehead" aria-controls="hm-forehead"')}
     <details id="hm-shirt-details"><summary>${t('15개 부위와 건조량', '15 regions and drying')}</summary>
      <p>${t('처음부터 각 소재를 입었다고 가정해 같은 시각을 비교합니다. 수치는 반팔 기준입니다.', 'Both shirts start dry at entry. Compare them at the same minute. Values cover a short sleeve cut.')}</p>
      <dl>${[

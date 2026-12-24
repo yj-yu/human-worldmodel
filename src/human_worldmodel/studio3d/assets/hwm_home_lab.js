@@ -350,6 +350,10 @@
           '손목시계의 진동수는 분당 40~210회, 흔들림은 0~200%로 입력하세요.',
           'Use 40–210 rpm and 0–200% motion for the wristwatch.',
         ),
+        forehead: t(
+          '“이마 땀 비교 100W 12분 20분 3m/s”처럼 운동과 회복을 순서대로 적으세요. 50~200W, 운동 0~60분, 회복 1~60분, 바람 0.1~4m/s입니다.',
+          'Try “compare forehead sweat 100W 12 min 20 min 3m/s”. Use 50–200 W, 0–60 min riding, 1–60 min resting and 0.1–4 m/s.',
+        ),
         eyeRange: t(
           '동공 비교에는 1~10,000 lx의 정수와 20~80세를 쓸 수 있습니다. “35세 동공 800럭스에서 80럭스”처럼 입력하세요.',
           'Try “pupils from 800 to 80 lux”. Use 1–10,000 whole lux and ages 20–80.',
@@ -456,6 +460,7 @@
       scope.dataset.washingLeft = String(dishes.reduce((sum, p) => sum + p.left, 0));
       inside.render(d);
       scene?.shirt.update(d);
+      scene?.forehead.update(d);
       $('vitals').innerHTML = B.vitals(d, l);
       $('clock').textContent = l.at(d.start, d.at);
       $('deg').textContent = d.temperature + '°C';
@@ -1997,6 +2002,11 @@
           scene.showWrist('', result.wrist);
           return;
         }
+        if (result.forehead) {
+          $('input').value = '';
+          scene.showForehead('', result.forehead);
+          return;
+        }
         if (result.pupil) {
           $('input').value = '';
           scene.showPupil('', result.pupil);
@@ -2304,6 +2314,10 @@
           }
           if (k.startsWith('night-')) return scene.showNight(k.slice(6));
           if (k === 'wrist' || k.startsWith('wrist-')) return scene.showWrist(k.slice(6));
+          if (k === 'forehead' || k.startsWith('forehead-')) {
+            if (!sheet.hidden) close();
+            return scene.showForehead(k.slice(9));
+          }
           if (k === 'eye' || k.startsWith('eye-')) return scene.showPupil(k.slice(4));
           if (k === 'stance' || k.startsWith('stance-')) return scene.showStance(k.slice(7));
           if (k === 'shirt' || k.startsWith('shirt-')) {
@@ -2602,6 +2616,7 @@
     else if (options.overnight) reviewOvernight({}, null, !day.at && !day.events.length);
     else if (options.swallow) previewBite(true);
     else if (options.bite) previewBite();
+    else if (options.forehead) scene.showForehead('', { compare: true });
     else if (options.face && !scene.flat) scene.showFace();
     else if (options.face || options.pupil) scene.showPupil('');
     else if (options.bed) previewBed();

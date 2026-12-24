@@ -186,3 +186,20 @@ def test_controlled_recovery_keeps_the_original_day_and_exports_both_branches():
       }
     })().catch(e=>{console.error(e);process.exitCode=1});
     """)
+
+
+def test_explicit_commands_do_not_consume_day_plans_or_unbounded_inputs():
+    script("""
+    require('./hwm_home_forehead_view');
+    const parse=HWMStudio.HomeForeheadView.request;
+    assert.deepEqual(parse('이마에 땀이 얼마나 남았어?'),{compare:false});
+    assert.deepEqual(parse('show my forehead sweat'),{compare:false});
+    const expected={compare:true,watts:100,work:15,rest:20,air:2.8,humidity:75,temperature:31};
+    assert.deepEqual(parse('이마 땀 비교, 31도, 75%, 자전거 100W 15분 타고 20분 쉬기 2.8 m/s'),expected);
+    assert.deepEqual(parse('compare forehead sweat 31°C 75% bike at 100 W for 15 min then rest 20 min at 2.8m/s'),expected);
+    for(const suffix of ['2m/s 3m/s','50W 51W','-0.2m/s','14분 15분 16분','18도','2.51m/s','150%','2분 0분','2분 10분 물 마시기']){
+      assert.throws(()=>parse('이마 땀 비교 '+suffix),RangeError);
+    }
+    assert.equal(parse('실내 자전거 100W 20분 타고 30분 쉬기'),undefined);
+    assert.equal(parse('면 셔츠 수분 지도'),undefined);
+    """)
