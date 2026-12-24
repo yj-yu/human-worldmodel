@@ -65301,6 +65301,51 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   }
 }
 
+#hm-footpath {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#hm-stroll-distance {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #87ffda;
+  font-size: 12px;
+  font-weight: 540;
+  text-align: left;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+#hm-stroll-distance > span:last-child {
+  color: #ffd18d;
+}
+#hm-stroll-distance b {
+  font-weight: 610;
+}
+#hm-root[data-stroll][data-paused='false'] #hm-during {
+  display: none;
+}
+@media (max-width: 410px) {
+  #hm-stroll-distance {
+    font-size: 11px;
+    gap: 5px;
+  }
+  #hm-root[data-stroll] #hm-motion {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 358px) {
+  #hm-stroll-distance {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #hm-stroll-distance b {
+    display: block;
+  }
+}
 /* Each bar follows elapsed walking distance, including repeat crossings. */
 #hm-root[data-stage='walking'][data-stroll] #hm-motion {
   grid-template-columns: minmax(0, 1fr) auto auto auto;
@@ -65312,6 +65357,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   gap: 3px;
 }
 #hm-root[data-stroll] #hm-motion #hm-going {
+  text-align: left;
   font-variant-numeric: tabular-nums;
 }
 #hm-stroll-bar {

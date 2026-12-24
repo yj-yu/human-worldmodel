@@ -135,7 +135,7 @@
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       if (full) {
-        const [l, t, r, bt] = M.inset(true),
+        const [l, t, r] = M.inset(true),
           k = canvas.width / (r - l);
         ctx.fillStyle = '#29333a';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -338,7 +338,7 @@
       surface.stamp(room, scene);
       ctx.drawImage(room, x, y, k * w, k * h);
       if (full) deck(ctx, scene, cx, cy, k);
-      if (scene.path.length) {
+      if (scene.path.length && scene.target !== 'walk') {
         ctx.save();
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';

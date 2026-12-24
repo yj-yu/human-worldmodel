@@ -165,5 +165,106 @@
     }
     return pins;
   }
-  S.HomeJourneyMap = Object.freeze({ layout, paint });
+  // The travelled line and the dotted preview have different rhythms so
+  // they are still distinct when the two air colours look alike.
+  function paintWalk(canvas, w, h, trace, view, flat) {
+    const d = Math.min(2, root.devicePixelRatio || 1, Math.sqrt(2800000 / (w * h)));
+    const width = Math.max(1, Math.round(w * d)),
+      height = Math.max(1, Math.round(h * d));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const c = canvas.getContext('2d');
+    c.setTransform(width / w, 0, 0, height / h, 0, 0);
+    c.clearRect(0, 0, w, h);
+    const project = ([x, z], y = 0.035) => view.project([x, y, z]);
+    const [x, z] = trace.p,
+      base = project(trace.p);
+    if (!base) return;
+    const [cx, cy] = base;
+    const scale = Math.abs(project([x + 1, z])[0] - cx);
+    const size = Math.min(1.32, Math.max(0.67, scale / 79));
+    const tint = (deck) => (deck ? '#ffc76d' : '#6affdd');
+    const dark = '#08232c',
+      guide = '#fffbec';
+    const ring = [];
+    for (let j = 0; j <= 48; j++) {
+      const t = (j * Math.PI) / 24;
+      ring.push(project([x + 0.39 * Math.cos(t), z + 0.39 * Math.sin(t)]));
+    }
+    const lines = trace.strokes
+      .map((s) => ({ ...s, a: project(s.p), b: project(s.q) }))
+      .filter((s) => s.a && s.b);
+    const colour = tint(S.HomeMap.outside(trace.p));
+    // Ahead is translucent. Paint completed strokes on top on the way back.
+    for (const future of [true, false])
+      for (const edge of [true, false]) {
+        for (const s of lines) {
+          if (s.future !== future) continue;
+          const { a, b } = s;
+          const fade = (v) => (future ? 0.93 - 0.12 * v : Math.max(0.025, 1 + v / 8));
+          const gradient = c.createLinearGradient(a[0], a[1], b[0], b[1]);
+          const ink = edge ? dark : tint(s.deck);
+          const stop = (v) =>
+            ink +
+            Math.round(255 * fade(v) * (edge ? 0.88 : 1))
+              .toString(16)
+              .padStart(2, '0');
+          gradient.addColorStop(0, stop(s.from));
+          gradient.addColorStop(1, stop(s.to));
+          c.lineDashOffset = future ? s.from * scale : 0;
+          line(
+            c,
+            [a, b],
+            size * (future ? (edge ? 6 : 3) : edge ? 7.5 : 4),
+            gradient,
+            future ? [3 * size, 8 * size] : [],
+          );
+        }
+      }
+    c.lineDashOffset = 0;
+    line(c, ring, 5.5 * size, dark);
+    line(c, ring, 3 * size, colour);
+    // A chevron about a metre ahead follows the next bend. Replace it
+    // with a diamond when the destination enters the last metre.
+    const last = trace.total - trace.pos;
+    const ahead = Math.min(1.08, last);
+    const s = lines.find((p) => p.future && p.to >= ahead - 1e-6);
+    if (s) {
+      const f = (ahead - s.from) / (s.to - s.from);
+      const [u, v] = project(s.p.map((a, i) => a + f * (s.q[i] - a)));
+      const angle = Math.atan2(s.b[1] - s.a[1], s.b[0] - s.a[0]);
+      c.save();
+      c.translate(u, v);
+      if (last > 1.08) c.rotate(angle);
+      c.scale(size, size);
+      const mark =
+        last > 1.08
+          ? [
+              [-4, -6],
+              [3, 0],
+              [-4, 6],
+            ]
+          : [
+              [0, -6],
+              [6, 0],
+              [0, 6],
+              [-6, 0],
+              [0, -6],
+            ];
+      line(c, mark, 7.5, dark);
+      line(c, mark, 3.5, guide);
+      c.restore();
+    }
+    // Keep the centre transparent, including the front of the torso on
+    // the tilted lens. Do not obscure the player's head or shoes.
+    c.save();
+    c.globalCompositeOperation = 'destination-out';
+    const head = flat ? base : project(trace.p, 1.75);
+    dot(c, cx, cy, Math.max(3, scale * (flat ? 0.32 : 0.235)), 'black');
+    if (!flat) line(c, [[cx, cy], head], Math.max(6, 0.47 * scale), 'black');
+    c.restore();
+  }
+  S.HomeJourneyMap = Object.freeze({ layout, paint, paintWalk });
 })(globalThis);

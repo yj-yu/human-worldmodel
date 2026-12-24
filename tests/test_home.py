@@ -911,7 +911,17 @@ def test_overhead_walk_covers_both_footprints_and_cast_shadows():
       require("./hwm_"+k);
     const {HomeRender:R,HomeMesh:Mesh,HomeVisibility:V}=HWMStudio;
     for(const [w,h] of [[757,451],[347,601]])for(const deck of [false,true]){
-      const view=R.camera(w,h,{p:M.spawn,plan:true,zoom:deck?1:1.73,opening:deck?100:0});
+      const view=R.camera(w,h,{p:M.spawn,plan:true,target:'walk',zoom:deck?1:1.73,opening:deck?100:0});
+      if(deck){
+        // The live track clears the cutaway sill and the headboard at the far wall.
+        const j=view.project([2,.04,M.balcony.lane])[1];
+        assert(j+3<view.project([2,1.02,-3.74])[1]);
+        assert(j+3<view.project([2,.65,M.balcony.wall])[1]);
+        for(const point of [[-4.9,0,3.75],[4.9,0,3.75],[4.39,1.805,M.balcony.lane]]){
+          const [u,v]=view.project(point);
+          assert(u>0&&u<w&&v>0&&v<h);
+        }
+      }
       let previous, samples=0,shadows=0;
       for(let i=0;i<12;i++){
         const center=[.1+3.7*Math.cos(.67*i),-.46+2.82*Math.sin(.67*i)];

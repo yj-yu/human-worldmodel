@@ -709,12 +709,30 @@
     // driven by measured strides at a fixed 4.5 km/h in all views.
     const rates = [1, 4, 12, 24];
     let rateIndex = 0;
-    function strollProgress(item) {
+    // One visual update per presented frame even at 24x. The walk
+    // integrator may have crossed several corners since the last one.
+    function strollProgress() {
+      const item = route[0];
+      if (!item?.trace) return null;
       const end = item.input.duration * H.strideMinute;
       const current = Math.min(end, Math.max(0, day.metres - item.begin));
-      const label = Math.floor(current + 1e-8) + ' / ' + end + ' m';
+      // Round the split in the same units as the displayed total.
+      const digits = end < 1000 ? 1 : 0;
+      const unit = 10 ** digits;
+      const travelled = Math.round(current * unit);
+      const label = (travelled / unit).toFixed(digits) + ' / ' + end + ' m';
       if ($('going').textContent !== label) $('going').textContent = label;
       $('stroll-fill').style.width = (100 * current) / end + '%';
+      const trace = item.trace(current);
+      if (trace) {
+        const outside = Math.min(travelled, Math.round(trace.outdoor * unit));
+        for (const k of ['indoor', 'outdoor']) {
+          const label = $('stroll-' + k),
+            val = ((k === 'outdoor' ? outside : travelled - outside) / unit).toFixed(digits) + ' m';
+          if (label.textContent !== val) label.textContent = val;
+        }
+      }
+      return trace;
     }
     function playbackRate(index) {
       rateIndex = index % rates.length;
@@ -754,7 +772,7 @@
       scope.dataset.paused = 'false';
       $('motion').hidden = !text;
       const stroll = stage === 'walking' && !!route[0]?.paths;
-      $('stroll-speed').hidden = $('stroll-bar').hidden = !stroll;
+      $('stroll-speed').hidden = $('stroll-bar').hidden = $('stroll-distance').hidden = !stroll;
       if (stroll) scope.dataset.stroll = route[0].input.area;
       else delete scope.dataset.stroll;
       $('going').textContent = text;
@@ -1070,7 +1088,6 @@
         const item = route[0];
         if (advance && !item?.paths) save();
         day = next;
-        if (item?.paths) strollProgress(item);
         if (advance || scope.dataset.balcony !== String(M.outside(player.p))) refresh();
         return true;
       } catch (e) {
@@ -1137,22 +1154,36 @@
             // Check clock and event limits before the first footfall.
             H.stage(day, plan, item);
             save();
-            Object.assign(item, { paths: plan.paths, index: 0, begin: day.metres, at: day.at });
+            Object.assign(item, {
+              paths: plan.paths,
+              trace: M.walkTrace(player.p, plan.paths),
+              index: 0,
+              begin: day.metres,
+              at: day.at,
+            });
           }
           if (item.index === item.paths.length) {
             if (day.at !== item.at + item.input.duration) throw new RangeError('distance');
+            // The final substep can finish between two presented frames.
+            strollProgress();
             route.shift();
             status('');
             refresh();
             if (route.length) return followRoute();
-            return report(B.actionName(item.input, l) + ' · ' + t('완료', 'Complete'));
+            return report(
+              t('산책 완료', 'Walk complete') +
+                t(' · 실내 ', ' · In ') +
+                $('stroll-indoor').textContent +
+                t(' · 실외 ', ' · Out ') +
+                $('stroll-outdoor').textContent,
+            );
           }
           if (!scene.go('walk', item.paths[item.index++])) throw new RangeError('distance');
           if (item.index === 1) {
             report('');
             status('0', 'walking');
             playbackRate(rateIndex);
-            strollProgress(item);
+            strollProgress();
             if (item.hold) scene.pause(true);
             refresh();
           }
@@ -2871,6 +2902,7 @@
         sound,
         move: walk,
         strollSpeed: () => rates[rateIndex],
+        strollProgress,
         interruptedWalk: () => {
           stop();
           error(new RangeError('distance'));

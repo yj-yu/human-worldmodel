@@ -802,6 +802,17 @@
       const active = anchored() || close || (!plan && player.follow);
       updateLens(close);
       const currentPose = preview?.cfg.pose || player;
+      const currentWalk =
+        player.target === 'walk' && !preview && !anchored() ? callbacks.strollProgress() : null;
+      const live = (flat || plan) && !!currentWalk;
+      const trail = $('footpath');
+      if (live) {
+        S.HomeJourneyMap.paintWalk(trail, w, h, currentWalk, view, !!flat);
+        trail.hidden = false;
+      } else if (!trail.hidden) {
+        trail.hidden = true;
+        trail.width = trail.height = 1;
+      }
       const [a, b] = currentPose.p;
       const path = [currentPose.p, ...player.path];
       $('route').setAttribute('d', path.map(([x, z], i) => (i ? 'L' : 'M') + x + ' ' + z).join(''));
@@ -896,7 +907,7 @@
                 ? [at[0], at[1] + 0.178, at[2]]
                 : at,
           );
-        let visible = !!pos && !preview && !anchored();
+        let visible = !!pos && !live && !preview && !anchored();
         if (!plan) {
           // A single unobtrusive marker in walking view. Keep it off the
           // far side of the bathroom and bedroom walls.

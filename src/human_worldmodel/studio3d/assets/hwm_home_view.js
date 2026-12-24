@@ -132,6 +132,7 @@
     return `<section id="hm-root" aria-label="${t('집에서 생활하기', 'Life at home')}">
  <canvas id="hm-surface" tabindex="0" aria-label="${help}"></canvas>
  <div id="hm-shelves" role="group" aria-label="${t('냉장고 선반', 'Fridge shelves')}" hidden>${shelfButtons(t)}</div>
+ <canvas id="hm-footpath" width="1" height="1" aria-hidden="true" hidden></canvas>
  <div id="hm-markers"></div>
  <div id="hm-sun-inset" aria-hidden="true" class="hm-glass"></div>
  <div id="hm-hint" aria-hidden="true" class="hm-glass" hidden></div>
@@ -168,7 +169,7 @@
  <div id="hm-motion" class="hm-glass" hidden>
  ${S.HomeChew.markup(t, btn)}
  ${S.HomeKeys.markup(t, btn)}
- <div class="hm-caption"><small id="hm-live-note" hidden></small><small id="hm-during"></small><span id="hm-going"></span><span id="hm-stroll-bar" hidden aria-hidden="true"><span id="hm-stroll-fill"></span></span>
+ <div class="hm-caption"><small id="hm-live-note" hidden></small><small id="hm-during"></small><span id="hm-stroll-distance" hidden><span>${t('실내', 'In')} <b id="hm-stroll-indoor"></b></span><span>${t('실외', 'Out')} <b id="hm-stroll-outdoor"></b></span></span><span id="hm-going"></span><span id="hm-stroll-bar" hidden aria-hidden="true"><span id="hm-stroll-fill"></span></span>
  ${S.HomeKeys.entry(t, btn)}
  ${btn('sw-open', t('삼킴 · 식도에서 위까지', 'Swallow · Esophagus to stomach'), t('삼킴', 'Swallow'), '', 'hidden aria-controls="hm-sw"')}
  ${btn('bp-toggle', t('수면 맥박 비교', 'Compare sleep pulse'), icon('pulse', 14) + '<span>' + t('맥박 비교', 'Pulse') + '</span>', '', 'id="hm-bp-toggle" hidden aria-controls="hm-bp" aria-expanded="false"')}

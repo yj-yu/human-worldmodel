@@ -40,14 +40,22 @@
     else rig?.reset();
     if (plan) {
       // A long lens keeps the miniature legible all the way to the far wall.
-      const length = 18;
-      eye = [0.1, length * 0.856, length * 0.517];
+      // Steepen only the live outdoor walk. The far lane is separated
+      // from the headboard by less than a metre. A shallow lens projects
+      // the shoes and the route arrow onto the front of that furniture.
+      const deck = S.HomeMap.showDeck(scene);
+      const lane = deck && scene.target === 'walk' && !scene.mapFrame;
+      const length = lane ? 28 : 18;
+      const angle = (73 * Math.PI) / 180;
+      eye = lane
+        ? [0.1, length * Math.sin(angle), length * Math.cos(angle)]
+        : [0.1, length * 0.856, length * 0.517];
       target = [0.1, 0.21, 0.14];
       fov = 2 * Math.atan(Math.max(4.23, 5.98 / aspect) / length / zoom);
-      if (S.HomeMap.showDeck(scene)) {
+      if (deck) {
         eye[2] -= 0.744;
         target[2] -= 0.744;
-        fov = 2 * Math.atan(Math.max(5.37, 6.45 / aspect) / length / zoom);
+        fov = 2 * Math.atan(Math.max(lane ? 5.9 : 5.37, (lane ? 5.89 : 6.45) / aspect) / length / zoom);
       }
       if (scene.mapFrame) {
         const area = scene.mapFrame;

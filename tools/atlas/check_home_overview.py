@@ -22,7 +22,7 @@ PROBE = """
     const d=H.vent(initial,opening), start=room.info();
     for(let i=0;i<(opening?frames.length:6);i++){
       const state={...S.HomePlayer.initial(),p:frames[i],heading:i*.6,yaw:.1,phase:i*1.478,
-        walking:true,fastWalk:true,sky,at:Math.max(0,minute-350),shown:d,minute,lights:'auto',temperature:22,humidity:50,
+        walking:true,target:'walk',fastWalk:true,sky,at:Math.max(0,minute-350),shown:d,minute,lights:'auto',temperature:22,humidity:50,
         air:1,opening,plan:true,follow:true,curtains:spread,breezeTime:i*.37,weatherTime:0};
       function draw(){
         state.data=data;

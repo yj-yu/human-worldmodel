@@ -673,7 +673,11 @@ async function stroll() {
       assert.equal(t.stops[0].ticks.length, 3);
       const r = M.stroll(origin, area, 150, opening);
       assert.deepEqual(t.stops.at(-1).p, r.position);
-      let d = start;
+      const trace = M.walkTrace(origin, r.paths);
+      close(trace(-1).pos, 0);
+      close(trace(180).pos, 150);
+      let d = start,
+        outdoor = 0;
       for (const path of r.paths) {
         assert.ok(P.go(p, 'walk', path, null, opening));
         let arrived = null;
@@ -682,6 +686,24 @@ async function stroll() {
           const frame = P.step(p, dt, {}, false, false, opening);
           assert.ok(M.free(p.p, M.radius, opening));
           d = H.walk(d, frame.m, frame.outdoor);
+          for (let k = 0; k < (frame.outdoor?.length ?? 0); k += 2)
+            outdoor += frame.outdoor[k + 1] - frame.outdoor[k];
+          const cursor = trace(d.metres - start.metres);
+          close(M.dist(cursor.p, p.p), 0);
+          close(cursor.outdoor, outdoor);
+          close(cursor.indoor + cursor.outdoor, cursor.pos);
+          let offset = -Math.min(8, cursor.pos);
+          let last;
+          for (const span of cursor.strokes) {
+            close(span.from, offset);
+            close(M.dist(span.p, span.q), span.to - span.from);
+            assert.equal(span.future, span.from >= 0);
+            assert.equal(span.deck, M.outside(span.p.map((v, k) => (v + span.q[k]) / 2)));
+            if (last) close(M.dist(last, span.p), 0);
+            last = span.q;
+            offset = span.to;
+          }
+          close(offset, Math.min(4.5, 150 - cursor.pos));
           arrived = frame.arrived;
         }
         assert.equal(arrived, 'walk');

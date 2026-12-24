@@ -163,13 +163,14 @@
   });
   const passage = (p) => p[1] < extent[1] + radius;
   const outside = (p) => p[1] < balcony.threshold;
+  const doorFraction = (p, q) => (balcony.threshold - p[1]) / (q[1] - p[1]);
   // Half-open distance intervals measured along the actual polyline.
   // A step that straddles the door can inhale on both sides.
   function outdoorSegment(out, p, q, at, length) {
     const a = outside(p),
       b = outside(q);
     if (!length || (!a && !b)) return;
-    const cut = a === b ? at : at + length * ((balcony.threshold - p[1]) / (q[1] - p[1]));
+    const cut = a === b ? at : at + length * doorFraction(p, q);
     const from = a ? at : cut,
       to = b ? at + length : cut;
     if (to <= from) return;
@@ -551,6 +552,76 @@
     }
     return { paths, legs, position: p, ...(outdoor.length ? { outdoor } : {}) };
   }
+  // Index the accepted route once. Gameplay advances it by metres, so
+  // a frame that crosses a bend or a doorway must keep the intermediate
+  // corners. Connecting sampled player positions would cut through walls.
+  function walkTrace(start, paths) {
+    const line = [];
+    let total = 0,
+      out = 0,
+      p = start;
+    function segment(q, onDeck) {
+      const length = dist(p, q);
+      if (length > 1e-10) {
+        line.push({ p, q, from: total, to: total + length, deck: onDeck, out });
+        total += length;
+        if (onDeck) out += length;
+      }
+      p = q;
+    }
+    for (const path of paths)
+      for (const q of path) {
+        const side = outside(p),
+          next = outside(q);
+        if (side !== next) {
+          const f = doorFraction(p, q);
+          segment([p[0] + f * (q[0] - p[0]), balcony.threshold], side);
+        }
+        segment(q, next);
+      }
+    function index(s) {
+      let a = 0,
+        b = line.length - 1;
+      while (a < b) {
+        const m = (a + b) >> 1;
+        if (line[m].to <= s) a = m + 1;
+        else b = m;
+      }
+      return a;
+    }
+    function point(l, s) {
+      const f = (s - l.from) / (l.to - l.from);
+      return [l.p[0] + (l.q[0] - l.p[0]) * f, l.p[1] + (l.q[1] - l.p[1]) * f];
+    }
+    return (metres) => {
+      if (!line.length) return null;
+      const pos = Math.max(0, Math.min(total, metres));
+      const current = line[index(pos)];
+      const outdoor = current.out + (current.deck ? pos - current.from : 0);
+      const tail = Math.max(0, pos - 8),
+        head = Math.min(total, pos + 4.5);
+      const strokes = [];
+      for (let i = index(tail); i < line.length && line[i].from < head; i++) {
+        const l = line[i],
+          a = Math.max(tail, l.from),
+          b = Math.min(head, l.to);
+        const clip = (left, right, future) => {
+          if (right - left > 1e-7)
+            strokes.push({
+              p: point(l, left),
+              q: point(l, right),
+              deck: l.deck,
+              from: left - pos,
+              to: right - pos,
+              future,
+            });
+        };
+        clip(a, Math.min(b, pos), false);
+        clip(Math.max(a, pos), b, true);
+      }
+      return { p: point(current, pos), outdoor, indoor: pos - outdoor, pos, total, strokes };
+    };
+  }
   function inset(show) {
     const left = extent[0],
       right = extent[2],
@@ -584,6 +655,7 @@
     outdoorSegment,
     walkLine,
     stroll,
+    walkTrace,
     showDeck,
     glazing,
     dividers,

@@ -12767,7 +12767,36 @@ def test_timed_stroll_preserves_real_crossings_on_pause_preview_and_undo(staged_
         assert page.inner_text("#hm-stroll-speed") == f"{speed}×"
     assert state() == window
     press("freeze")
+    page.wait_for_function(
+        """() => {
+          if (parseFloat(document.querySelector('#hm-stroll-outdoor').textContent) <= .3) return false;
+          document.querySelector('#hm-freeze').click();
+          return true;
+        }"""
+    )
+    page.wait_for_selector('#hm-root[data-paused="true"] #hm-footpath:visible')
+    assert page.locator("#hm-markers button:visible").count() == 0
+    assert page.locator("#hm-footpath").evaluate(
+        """el => {
+          const {width:w,height:h} = el;
+          const b=el.getContext('2d').getImageData(0,0,w,h).data;
+          return w>=360 && h>=740 && b.some((x,i) => i%4===3 && x>120);
+        }"""
+    )
+    assert page.locator("#hm-stroll-distance").evaluate("e=>e.scrollWidth<=e.clientWidth")
+    assert page.evaluate(
+        """() => {
+          const dm=k=>Math.round(10*parseFloat(document.querySelector('#hm-'+k).textContent));
+          return dm('stroll-outdoor')>0 && dm('stroll-indoor')>0
+            && dm('stroll-indoor')+dm('stroll-outdoor')===dm('going');
+        }"""
+    )
+    press("freeze")
     page.wait_for_selector('#hm-root[data-minute="2"][data-busy=false]', timeout=60000)
+    page.wait_for_selector("#hm-footpath", state="hidden")
+    assert page.text_content("#hm-stroll-indoor") == "78.6 m"
+    assert page.text_content("#hm-stroll-outdoor") == "71.4 m"
+    assert page.locator("#hm-markers button:visible").count() > 0
     press("journal")
     with page.expect_download() as record:
         press("save")
