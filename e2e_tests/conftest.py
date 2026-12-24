@@ -1655,7 +1655,10 @@ def inspect_studio_in_browser(
 
     driver_code = r"""
 import base64, json, sys
-from playwright.sync_api import sync_playwright
+from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
+from playwright.sync_api import Error as BrowserError, sync_playwright
 
 url = sys.argv[1]
 chrome_bin = sys.argv[2]
@@ -1689,7 +1692,27 @@ with sync_playwright() as p:
     page.on("pageerror", lambda err: page_errors.append(str(err)))
     page.on("request", lambda req: external_requests.append(req.url) if not is_allowed_url(req.url) else None)
 
-    page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+    # Check the ordinary file navigation wherever supported. For a managed
+    # browser blocking local navigation use the same standalone document
+    # harness as the dashboard tests. Never fall back on a live server error,
+    # missing export, script error or timeout.
+    origin = urlsplit(url)
+    delivery = origin.scheme
+    if origin.scheme == "file" and not (origin.netloc or origin.query or origin.fragment):
+        with page.expect_event("load", timeout=timeout_ms):
+            try:
+                page.goto(url, wait_until="load", timeout=timeout_ms)
+            except BrowserError as error:
+                if "net::ERR_BLOCKED_BY_ADMINISTRATOR" not in str(error):
+                    raise
+                delivery = "inline-export"
+        if delivery == "inline-export":
+            html = Path(url2pathname(origin.path)).read_text(encoding="utf-8")
+            page.goto("about:blank", wait_until="load", timeout=timeout_ms)
+            page.context.set_offline(True)
+            page.set_content(html, wait_until="load", timeout=timeout_ms)
+    else:
+        page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
     page.wait_for_function("window.__HWM_STUDIO_API__?.world?.diagnostics()?.frames > 0", timeout=timeout_ms)
     page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
 
@@ -1729,6 +1752,7 @@ with sync_playwright() as p:
     browser.close()
 
 print(json.dumps({
+    "delivery": delivery,
     "console_errors": console_errors,
     "page_errors": page_errors,
     "external_requests": external_requests,
