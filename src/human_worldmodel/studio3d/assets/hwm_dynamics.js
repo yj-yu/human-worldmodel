@@ -1047,6 +1047,11 @@
   function vaporTransport(surface, { temperature, humidity, air }) {
     return evaporativeCapacity(1, surface, (vapor(temperature) * humidity) / 100, convective(air));
   }
+  // Local potential on a patch of exposed skin in W/m². The whole-body
+  // estimate above includes clothing area and water-vapour resistance.
+  function bareVaporTransport(surface, { temperature, humidity, air }) {
+    return 16.5 * convective(air) * positive(vapor(surface) - (vapor(temperature) * humidity) / 100);
+  }
   function heatBalance({ area, metabolic, work = 0, dragWork = 0, temperature, humidity, air, seated = true }) {
     if (
       ![area, metabolic, work, dragWork, temperature, humidity, air].every(Number.isFinite) ||
@@ -1934,6 +1939,7 @@
     maxNights,
     heatBalance,
     vaporTransport,
+    bareVaporTransport,
     sweatTarget,
     sweatLimit,
     drinking,

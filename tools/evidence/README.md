@@ -393,6 +393,9 @@ As a cross-check, [White et al. (2016), Table 1](https://doi.org/10.3109/1556365
 
 ## Regional sweat and infrared skin measurements
 
+The [forehead comparison](FOREHEAD.md) tests a local-to-whole-body exercise ratio with an independent cycling cohort and describes the apartment's exposed-skin water budget.
+
+
 [Coull et al. (2021)](https://doi.org/10.1007/s00421-020-04503-5), [full text and supplements](https://pmc.ncbi.nlm.nih.gov/articles/PMC7815578/), © the authors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We transcribed aggregate tables and adapted the approximate measurement areas to the reference mesh. The original photographs, thermal images and participant records are not in the app.
 
 ```sh

@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 450건 · 논문 346건 · 데이터셋 71건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
+전체 451건 · 논문 347건 · 데이터셋 71건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -556,6 +556,7 @@
 | --- | --- | --- |
 | 2025 · 계산 근거 | Jerkovic · [Drying Performance of Fabrics on the Human Body.](https://doi.org/10.3390/ma18112655) · Materials (Basel) · [PMID 40508652](https://pubmed.ncbi.nlm.nih.gov/40508652/) · [PMC12155929](https://pmc.ncbi.nlm.nih.gov/articles/PMC12155929/) · `10.3390/ma18112655` | 가열 원통에서 젖은 직물 두께와 건조 시간의 관계를 셔츠가 마르는 속도에 적용했다. 운동 후 착용자의 측정치는 아니다. |
 | 2025 · 배경 | Strickland · [Degrees of uncertainty: conformal deep learning for non-invasive core body temperature prediction in extreme environments.](https://doi.org/10.1038/s44172-025-00548-6) · Commun Eng · [PMID 41266785](https://pubmed.ncbi.nlm.nih.gov/41266785/) · [PMC12727793](https://pmc.ncbi.nlm.nih.gov/articles/PMC12727793/) · `10.1038/s44172-025-00548-6` | 체온 예측값에 따라 보정 자료를 나눈 연구입니다. 심박 예측값을 구간별로 나누는 방법과 비교합니다. |
+| 2024 · 계산 근거 | Jaiswal · [Simultaneous imaging of multi-pore sweat dynamics and evaporation rate measurement using wind tunnel ventilated capsule with infrared window.](https://doi.org/10.1016/j.isci.2024.110304) · iScience · [PMID 39040057](https://pubmed.ncbi.nlm.nih.gov/39040057/) · [PMC11261446](https://pmc.ncbi.nlm.nih.gov/articles/PMC11261446/) · `10.1016/j.isci.2024.110304` | 이마의 물방울과 물막을 관찰한 예비 실험을 참고했습니다. 실제 가정에서의 증발량은 별도 검증이 필요합니다. |
 | 2024 · 비교 제외 | Jay · [Whole body sweat rate prediction: indoor treadmill and cycle ergometer exercise.](https://doi.org/10.1152/japplphysiol.00829.2023) · J Appl Physiol (1985) · [PMID 39205641](https://pubmed.ncbi.nlm.nih.gov/39205641/) · `10.1152/japplphysiol.00829.2023` | 별도의 실내 발한량 계산기는 공개되지 않아 구현에 쓰지 않았습니다. |
 | 2024 · 결과 비교 | Bartman · [Heat strain differences walking in hot-dry and warm-wet environments of equivalent wet bulb globe temperature.](https://doi.org/10.1080/23328940.2024.2384185) · Temperature (Austin) · [PMID 39583902](https://pubmed.ncbi.nlm.nih.gov/39583902/) · [PMC11583583](https://pmc.ncbi.nlm.nih.gov/articles/PMC11583583/) · `10.1080/23328940.2024.2384185` | 고온 건조·습윤 조건에서 체중 변화와 발한량 추정을 비교합니다. |
 | 2022 · 계산 근거 | Peel · [S1 File · Measurement of thermal sweating at rest and steady-state exercise in healthy adults: Inter-day reliability and relationships with components of partitional calorimetry.](https://doi.org/10.1371/journal.pone.0278652.s001) · PLoS One · `10.1371/journal.pone.0278652.s001` · [원 논문](https://doi.org/10.1371/journal.pone.0278652) | 열 교환량을 계산한 보충자료의 식을 대조합니다. |

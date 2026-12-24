@@ -364,6 +364,7 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
     "hwm_home_air_goal.js",
     "hwm_garment_data.js",
     "hwm_home_garment.js",
+    "hwm_home_forehead.js",
     "hwm_home_hob.js",
     "hwm_home_hob_view.js",
     "hwm_home_clock.js",
