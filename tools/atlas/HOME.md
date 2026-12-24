@@ -534,11 +534,19 @@ python tools/atlas/check_home_sun.py --angles
 
 ## Windows, weather and room light
 
-The living room, bedroom and kitchen windows use separate reflection cameras. `hwm_home_windows.js` clips each opening against the homogeneous view volume, even if the near plane cuts through a sash. Each reflection reuses the room and actor geometry and clips away the exterior. A grazing angle or a bright room at night increases the apparent reflection. Software rendering skips the extra reflections during movement.
+The living room, bedroom and kitchen windows use separate reflection cameras. `hwm_home_windows.js` clips each opening against the homogeneous view volume, even if the near plane cuts through a sash. Each indoor reflection reuses the room and actor geometry and clips away the exterior. A grazing angle or a bright room at night increases the apparent reflection. Software rendering skips the extra reflections during movement.
 
 The clock offers clear, cloudy, rain and snow. Overcast skies suppress direct light. In rain or snow a second pass resolves the lit room and marks the panes against its depth attachment. The weather shader intersects the view ray with the glass and five planes farther outside. Surface drops bend the view only within the visible pane. Wind, cloud cover, snow on the balcony and glass reflections are visual approximations. None of these effects change the temperature, relative humidity, air speed or indoor body model.
 
-On a stationary frame, only the precipitation pass updates. A visibility query stops it when walls or furniture cover the glass. A GPU fence limits queued work. Pausing an action, hiding the tab or enabling reduced motion at entry suspends the effect. A clear or cloudy frame draws on demand.
+On a stationary frame, only the precipitation pass updates. Indoors, a visibility query stops it when walls or furniture cover the glass. A GPU fence limits queued work. Pausing an action, hiding the tab or enabling reduced motion at entry suspends the effect. A clear or cloudy frame draws on demand.
+
+### Looking in from the balcony
+
+From the balcony the north camera reflects the street and the visitor. Its clipping plane reverses. Wall and window culling from an indoor eye must stay off for this virtual camera inside the building. The open slot has no accumulation or reflections. The sign of the ray intersection also reverses on the inner track, where beads follow the moving sheet.
+
+Near an open sash, five distant layers fade into a shared street volume with perspective-projected drops. The same particle ID has the same world position at the same weather time from both viewpoints. Each streak follows the projection of its velocity. No particles are placed in the sheltered lane. At rest the shader tests each fragment against the linear depth already captured by the contact pass. During motion it uses the current depth attachment. Glass visibility no longer gates precipitation outdoors. The camera does not have to see a window to see the storm. No readback, extra depth render or download is needed during play.
+
+Run `python tools/atlas/check_home_weather.py` in the Playwright environment. It renders rain, snow, a clear sky and both sides of the opening with network access disabled. It advances the cached effect by 330 ms and returns to the original instant, checking the opening, railing, reflection and pixel agreement. `python tools/atlas/check_home_dew.py` checks the room side and the wipe mask.
 
 ## Room air and the sliding window
 

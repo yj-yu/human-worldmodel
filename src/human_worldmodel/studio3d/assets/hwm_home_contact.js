@@ -205,11 +205,16 @@ void main(){
       frames++;
       return true;
     }
-    function bind(unit) {
+    function bind(unit, depth = false) {
       gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, c.tx);
+      gl.bindTexture(gl.TEXTURE_2D, depth ? a.tx : c.tx);
     }
-    return { render, bind, info: () => ({ frames, width: w, height: h, ok }) };
+    return {
+      render,
+      bind,
+      surface: (unit) => bind(unit, true),
+      info: () => ({ frames, width: w, height: h, ok }),
+    };
   }
   S.HomeContact = Object.freeze({ create });
 })(globalThis);

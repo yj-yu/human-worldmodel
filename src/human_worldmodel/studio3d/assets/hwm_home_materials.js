@@ -1241,6 +1241,8 @@ void main(){
  if(m==24)sweat=gl_FragCoord.x<uSweatLine*uResolution.x?uSweatA:uSweatB;
  // Negative during the reflected pass. Reject the wall behind the mirror.
  if(uWindow.z>0. && (layer==3 || dot(P.xz,uWindow.xy)+uWindow.z<.063))discard;
+ // Standing on the balcony, a reflected ray starts on the street side.
+ if(uWindow.z<0. && dot(P.xz,uWindow.xy)+uWindow.z<.025)discard;
  if(uMirror<-.5&&P.x>=-uMirror-.001)discard;
  if(m==10&&uMirror>.5&&abs(P.x-uMirror)<.002){
    vec2 uv=gl_FragCoord.xy/uResolution;

@@ -725,7 +725,7 @@
       snow: t('눈', 'Snow'),
     }[key];
   }
-  function weatherPanel(active, t) {
+  function weatherIcon(k) {
     const cloud = 'M8 16H6a4.5 4.5 0 0 1-.25-8.99A6.5 6.5 0 0 1 18.2 8.1 4 4 0 0 1 18 16h-2';
     const outline = {
       clear:
@@ -734,11 +734,15 @@
       rain: '<path d="' + cloud + 'H8m-1 3-1 2m6-2-1.4 3m6.4-3-1 2"/>',
       snow: '<path d="M12 1v22M8 3l4 3 4-3M8 21l4-3 4 3M2.5 6.5l19 11M3 11l3.8-2-.3-4M17.5 19l-.3-4 3.8-2M2.5 17.5l19-11M3 13l3.8 2-.3 4M17.5 5l-.3 4 3.8 2"/>',
     };
+    return `<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none">${outline[k]}</svg>`;
+  }
+  const nextSky = (sky) => M.skies[(M.skies.indexOf(sky) + 1) % M.skies.length];
+  function weatherPanel(active, t) {
     const options = M.skies
       .map(
         (k) => `<label>
       <input type="radio" name="hm-sky" value="${k}" ${k === active ? 'checked' : ''}>
-      <span><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none">${outline[k]}</svg>${weatherName(k, t)}</span>
+      <span>${weatherIcon(k)}${weatherName(k, t)}</span>
       </label>`,
       )
       .join('');
@@ -870,6 +874,8 @@
     markup,
     climateText,
     weatherName,
+    weatherIcon,
+    nextSky,
     roomPreview,
     loudness,
     balance,

@@ -109,7 +109,7 @@
       leftover = null;
     let curtains = cached?.curtains ?? 0;
     let lights = cached?.lights || 'auto',
-      sky = cached?.sky || 'clear',
+      sky = cached?.sky || (M.skies.includes(options.sky) ? options.sky : 'clear'),
       sun = cached?.sun ?? S.HomeSun.standard,
       sunDraft = null,
       deviceStudy = null,
@@ -1596,6 +1596,12 @@
       revision++;
       if (day.at === 1440) flow.stop();
     }
+    function changeWeather(next) {
+      applyRoom({ day, lights, sky: next });
+      refresh();
+      scene.wake();
+      return report(t('창밖 날씨', 'Weather outside') + ' · ' + B.weatherName(sky, t));
+    }
     function commitWindow(next) {
       if (busyNow()) return;
       applyRoom({ day: next, lights, sky, spread: $('drape')?.valueAsNumber ?? curtains });
@@ -2126,10 +2132,7 @@
         }
         if (result.sky) {
           $('input').value = '';
-          applyRoom({ day, lights, sky: result.sky });
-          refresh();
-          scene.wake();
-          return report(t('창밖 날씨', 'Weather outside') + ' · ' + B.weatherName(sky, t));
+          return changeWeather(result.sky);
         }
         if (result.id) {
           $('input').value = '';
@@ -2362,6 +2365,10 @@
         if (!b || b.disabled) return;
         const k = b.dataset.hm;
         try {
+          if (k === 'deck-weather') {
+            if (M.outside(player.p) && !busyNow()) changeWeather(B.nextSky(sky));
+            return;
+          }
           if (k === 'exposure-csv' && !$('exposure').reportValidity()) return;
           if (k === 'exposure-csv')
             return a.save(

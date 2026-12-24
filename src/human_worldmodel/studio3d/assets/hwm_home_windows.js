@@ -54,15 +54,19 @@
   // Keep blowing rain visible through the gap, without wetting the air.
   const tracks = `uniform vec4 uTrack; // fixed left, right, inner depth and travel
 float panelX(vec2 glassXZ){
- return uEye.x+(glassXZ.x-uEye.x)*(uTrack.z-uEye.z)/min(-.001,glassXZ.y-uEye.z);
+ float dz=glassXZ.y-uEye.z;
+ return abs(dz)<.0001?glassXZ.x:uEye.x+(glassXZ.x-uEye.x)*(uTrack.z-uEye.z)/dz;
 }
 `;
   function visible({ eye, vp }) {
     const list = [];
     for (const bank of banks) {
-      if (eye[bank.axis] <= bank.at + 0.02) continue;
+      const delta = eye[bank.axis] - bank.at;
+      // A visitor can stand on either side of the living-room glass.
+      // The west face has no walkable exterior.
+      if (Math.abs(delta) <= 0.02 || (delta < 0 && bank.axis !== 2)) continue;
       const region = S.HomeVisibility.aperture({ eye, vp }, bank);
-      if (region) list.push({ ...bank, region });
+      if (region) list.push({ ...bank, region, exterior: delta < 0 });
     }
     return list;
   }
@@ -101,7 +105,7 @@ out vec4 colour;
 void main(){
  bool north=uWall.x>.5;
  float rail=panelX(pos.xz);
- bool gap=north && uTrack.w>0. && pos.x>uTrack.x && pos.x<uTrack.y && rail<uTrack.x+uTrack.w;
+ bool gap=north && uTrack.w>0. && pos.x>uTrack.x && pos.x<uTrack.y && (rail<uTrack.x+uTrack.w || rail>uTrack.y+uTrack.w);
  if(uMask>.5){colour=north?vec4(1,0,gap?1:0,1):vec4(0,1,0,1);return;}
  if(gap)discard;
  vec3 dir=normalize(uEye-pos);
@@ -114,7 +118,8 @@ void main(){
  vec2 off=(uWall.x>.5?dir.xy:dir.zy)*vec2(.002,.003);
  inside=mix(inside,texture(uReflected,uv+off).rgb,.19);
  float night=(1.-uLight.x)*(.21+.79*uLight.z);
- float k=.068+.343*night+.49*fresnel;
+ bool reverse=north && uEye.z<uWall.y;
+ float k=(reverse?.037+.169*uLight.x:.068+.343*night)+.49*fresnel;
  if(north && uTrack.w>0. && pos.x>uTrack.y && rail<uTrack.y+uTrack.w)k=1.-(1.-k)*(1.-.77*k);
  vec3 tint=vec3(.56,.73,.815)*(.185+.84*uLight.x);
  colour=vec4(mix(tint,inside,.91*uEnabled),min(.82,k)*(.42+.58*uEnabled));
@@ -126,7 +131,7 @@ in vec3 ray;
 uniform vec3 uEye,uLight;
 uniform sampler2D uBase,uVisible;
 uniform vec2 uSize;
-uniform float uSeconds,uSnow;
+uniform float uSeconds,uSnow,uField;
 ${tracks}
 out vec4 colour;
 float rand(vec2 id){
@@ -320,16 +325,19 @@ void main(){
  bool north=mask.x>mask.y;
  vec3 d=north?ray:ray.zyx;
  vec3 eye=north?uEye:uEye.zyx;
- float distance=eye.z+(north?3.791:4.84);
- vec2 stepRay=d.xy/max(-d.z,.01);
+ float facing=north && eye.z< -3.791?-1.:1.;
+ float distance=facing*(eye.z+(north?3.791:4.84));
+ float cosine=max(-d.z*facing,.01);
+ vec2 stepRay=d.xy/cosine;
  vec2 p=eye.xy+stepRay*distance;
- float pixel=clamp(length(d)/max(-d.z,.01)*distance*1.21/uSize.y,.00015,.042);
+ float pixel=clamp(length(d)/cosine*distance*1.21/uSize.y,.00015,.042);
  float time=uSeconds;
  float flakes=.0;
- if(uSnow>=0.) for(int i=0;i<5;i++) {
+ if(uSnow>=0. && facing>0. && uField<1.) for(int i=0;i<5;i++) {
    float z=.21+float(i)*(.71+.37*float(i));
    flakes+=fall(p+stepRay*z,float(i),pixel*(1.+z/distance),time);
  }
+ flakes*=1.-uField;
  float daylight=uLight.x;
  vec3 snow=vec3(.936,.972,1.)*(.72+.28*daylight);
  vec3 outside=mix(base,snow,min(1.,flakes*mix(.75,.986,uSnow)));
@@ -361,7 +369,7 @@ void main(){
  // its actual plane even when shut. Local coordinates stay stationary
  // on the rail as the visitor looks sideways or slides the window.
  if(north){
-    float sheet=eye.z-uTrack.z;
+    float sheet=facing*(eye.z-uTrack.z);
     vec2 local=eye.xy+stepRay*sheet;
     local.x-=uTrack.w;
     if(local.x>=uTrack.x && local.x<=uTrack.y){
@@ -372,10 +380,90 @@ void main(){
  float film=north?(p.x>1.96?uDew.z:p.x<${S.HomeMap.dividers.kitchen}?uDew.y:uDew.x):uDew.y;
  film*=coverage(p,north);
  if(film>.0001) {
-   float footprint=clamp(length(d)/max(-d.z,.01)*distance*uPixelScale/uSize.y,.00004,.048);
+   float footprint=clamp(length(d)/cosine*distance*uPixelScale/uSize.y,.00004,.048);
    outside=condensation(outside,uv,p,film,footprint,north);
  }
  colour=vec4(mix(base,outside,alpha),1.);
+}
+`;
+  // In the open air, draw the same world-space drops from every lens.
+  // Pixel-sized capsules follow the projected velocity. The contact pass
+  // already holds the distance to the first opaque surface, including
+  // the moving person, the railing and the street trees.
+  const drift = `#version 300 es
+precision highp float;
+precision highp int;
+uniform mat4 uVP;
+uniform vec2 uSize;
+uniform float uZoom,uSeconds,uSnow;
+out vec2 sampleXY;
+flat out vec3 capsule;
+float random(uint x){
+ x^=x>>16;
+ x*=0x7feb352du;
+ x^=x>>15;
+ x*=0x846ca68bu;
+ return float(x^(x>>16))*(1./4294967296.);
+}
+void main(){
+ uint id=uint(gl_InstanceID)*7u;
+ float size=random(id+4u);
+ float phase=random(id+6u)*6.2831853;
+ float speed=mix(5.8,.91,uSnow)*(.68+.45*size+.14*random(id+5u));
+ // A 32 m wide street volume. No trajectories inside the apartment or
+ // under the covered balcony. Wrap above and below the occupied storey.
+ float age=uSeconds*speed;
+ float y=mod(random(id+1u)*16.-age,16.)-6.6;
+ float wind=.67+.31*random(id+3u);
+ float wave=phase+uSeconds*(1.3+.55*wind);
+ float x=mod(random(id)*32.+wind*uSeconds*.76,32.)-16.+uSnow*.22*sin(wave);
+ float z=-3.81-random(id+2u)*13.5;
+ float exposed=max(-5.43-z,abs(x-.11)-4.97);
+ if(exposed<0.){gl_Position=vec4(0.,0.,2.,1.);return;}
+ vec3 position=vec3(x,y,z);
+ vec4 clip=uVP*vec4(position,1.);
+ float viewDepth=clip.w;
+ if(viewDepth<.15||viewDepth>15.8){gl_Position=vec4(0.,0.,2.,1.);return;}
+ vec4 dv=uVP*vec4(wind*.76+uSnow*.32*cos(wave),-speed,0.,0.);
+ vec2 along=(dv.xy-clip.xy*dv.w/viewDepth)*(.5*uSize/viewDepth);
+ float v=length(along);
+ vec2 dir=v>.001?along/v:vec2(0.,1.);
+ float scale=uZoom/viewDepth;
+ float r=scale*mix(.00164,.0084,uSnow)*(.52+size*.97);
+ float len=min(72.,v*mix(.0087,.0038,uSnow));
+ float strength=mix(.74,.96,uSnow)*(.59+.41*size)*smoothstep(0.,.16,exposed);
+ strength*=smoothstep(.15,.49,viewDepth)*(1.-smoothstep(10.6,15.8,viewDepth));
+ float radius=max(.62,r);
+ capsule=vec3(radius,len,strength*min(1.,r/radius));
+ vec2 corner=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;
+ sampleXY=corner*(vec2(0.,len)+radius+1.);
+ vec2 pixel=sampleXY.x*vec2(-dir.y,dir.x)+sampleXY.y*dir;
+ clip.xy+=2.*pixel/uSize*viewDepth;
+ gl_Position=clip;
+}
+`;
+  const driftLight = `#version 300 es
+precision highp float;
+uniform highp sampler2D uSurface;
+uniform vec2 uSize;
+uniform vec3 uLight;
+uniform float uSnow,uStrength;
+uniform bool uRetained;
+in vec2 sampleXY;
+flat in vec3 capsule;
+out vec4 colour;
+void main(){
+ if(uRetained){
+   float depth=dot(texture(uSurface,gl_FragCoord.xy/uSize).ba,vec2(256.,1.)*(255./4096.));
+   if(depth<1./gl_FragCoord.w) discard;
+ }
+ vec2 offset=vec2(sampleXY.x,max(0.,abs(sampleXY.y)-capsule.y));
+ float d=length(offset);
+ float a=1.-smoothstep(max(.0,capsule.x-.72),capsule.x+.72,d);
+ vec3 light=mix(vec3(.785,.877,.988),vec3(.968,.987,1.),uSnow);
+ light*=.61+.39*uLight.x;
+ float soft=1.-.14*min(1.,d/capsule.x);
+ colour=vec4(light*soft,uStrength*capsule.z*a);
 }
 `;
   function create({ gl, program, texture, target, software }) {
@@ -453,7 +541,20 @@ void main(){
       const list = scene.plan || scene.cabinet ? [] : visible(view);
       const wet = scene.sky === 'rain' || scene.sky === 'snow';
       const { origin, end, track } = S.HomeMap.sash;
+      const atDoor = Math.min(view.eye[2], scene.p?.[1] ?? Infinity);
+      // Blend out the distant sheets as the camera approaches the open
+      // sash. Once outside, precipitation no longer needs a visible pane.
+      const field =
+        wet &&
+        (view.eye[2] < -3.75 || scene.opening >= S.HomeMap.balcony.min) &&
+        !scene.plan &&
+        !scene.cabinet &&
+        !scene.section &&
+        !scene.wipeMask
+          ? Math.min(1, Math.max(0, (-atDoor - 2.73) / 1.02))
+          : 0;
       frame = {
+        field,
         view,
         list,
         day,
@@ -511,8 +612,9 @@ void main(){
         }
       }
     }
-    function finish(seconds) {
-      if (!frame.list.length) return;
+    function finish(seconds, surface = null) {
+      if (!frame.list.length && !frame.field) return;
+      frame.surface = surface;
       gl.depthMask(false);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -533,13 +635,13 @@ void main(){
         gl.clear(gl.COLOR_BUFFER_BIT);
         // A view can face the window through an opaque partition.
         // Check coverage asynchronously before animating the next frame.
-        if (visibility && !frame.moving) gl.beginQuery(gl.ANY_SAMPLES_PASSED, visibility);
+        if (visibility && !frame.moving && !frame.field) gl.beginQuery(gl.ANY_SAMPLES_PASSED, visibility);
         drawPanes(true);
-        if (visibility && !frame.moving) gl.endQuery(gl.ANY_SAMPLES_PASSED);
+        if (visibility && !frame.moving && !frame.field) gl.endQuery(gl.ANY_SAMPLES_PASSED);
         mask(w, h);
         cache = frame;
         compose(seconds);
-        if (frame.moving) cache = null;
+        if (frame.moving || (frame.field && !surface)) cache = null;
       }
       gl.depthMask(true);
     }
@@ -547,6 +649,7 @@ void main(){
       if (!cache) return false;
       if (
         visibility &&
+        !cache.field &&
         gl.getQueryParameter(visibility, gl.QUERY_RESULT_AVAILABLE) &&
         !gl.getQueryParameter(visibility, gl.QUERY_RESULT)
       ) {
@@ -601,6 +704,31 @@ void main(){
       compose(seconds);
       return true;
     }
+    let storm = null;
+    function inAir(seconds) {
+      const { view, day, w, h, precipitation, field, surface } = cache;
+      if (!field) return;
+      storm ??= program(drift, driftLight);
+      const { p, u } = storm;
+      gl.useProgram(p);
+      gl.uniformMatrix4fv(u.uVP, false, view.vp);
+      gl.uniform2f(u.uSize, w, h);
+      gl.uniform3fv(u.uLight, day);
+      gl.uniform1f(u.uZoom, h * view.projection[5] * 0.5);
+      gl.uniform1f(u.uSnow, precipitation);
+      gl.uniform1f(u.uStrength, field);
+      gl.uniform1f(u.uSeconds, seconds);
+      // At rest, reuse the linear camera depth from the contact pass.
+      // While moving, the current depth attachment still belongs to this lens.
+      if (surface) surface(14);
+      else gl.enable(gl.DEPTH_TEST);
+      gl.uniform1i(u.uSurface, surface ? 14 : 10);
+      gl.uniform1i(u.uRetained, Number(!!surface));
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, precipitation ? 6100 : 8300);
+      gl.disable(gl.BLEND);
+    }
     function compose(seconds) {
       const { p, u } = rain;
       const { view, w, h, day, dew, precipitation } = cache;
@@ -615,11 +743,13 @@ void main(){
       gl.uniform1f(u.uSeconds, seconds);
       gl.uniform4fv(u.uTrack, cache.track);
       gl.uniform1f(u.uSnow, precipitation);
+      gl.uniform1f(u.uField, cache.field);
       gl.uniform1f(u.uPixelScale, 2 / view.projection[5]);
       gl.uniform3fv(u.uDew, dew || [0, 0, 0]);
       bindTowel(u, cache.wipe);
       gl.bindVertexArray(null);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      inAir(seconds);
       gl.enable(gl.DEPTH_TEST);
       showers++;
     }
@@ -634,7 +764,13 @@ void main(){
       animate,
       repaint,
       glassProbe,
-      info: () => ({ windows: frame?.list.length || 0, reflectedViews, showers, weatherMotion: !!cache }),
+      info: () => ({
+        streetWeather: !!frame?.field,
+        windows: frame?.list.length || 0,
+        reflectedViews,
+        showers,
+        weatherMotion: !!cache,
+      }),
     };
   }
   S.HomeWindows = Object.freeze({ visible, reflect, create, sash });

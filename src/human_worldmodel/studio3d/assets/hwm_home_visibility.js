@@ -260,7 +260,16 @@
     ) {
       const clip = planes(vp, frame);
       const [x, y, z] = eye;
-      const indoor = !plan && !mirror && x >= -4.8 && x <= 5 && z >= -3.75 && z <= 3.75 && y > 0 && y < 2.72;
+      const indoor =
+        !plan &&
+        !mirror &&
+        !bank?.exterior &&
+        x >= -4.8 &&
+        x <= 5 &&
+        z >= -3.75 &&
+        z <= 3.75 &&
+        y > 0 &&
+        y < 2.72;
       const cones = indoor ? windowCones(eye) : null;
       let n = 0;
       for (let i = 0; i < items.length; i++) {
@@ -272,7 +281,13 @@
         )
           continue;
         if (mirror && b[0] >= mirror) continue;
-        if (bank && (o.layer === 3 || b[bank.axis + 3] < bank.at + 0.063)) continue;
+        if (
+          bank &&
+          (bank.exterior
+            ? b[bank.axis] > bank.at - 0.025
+            : o.layer === 3 || b[bank.axis + 3] < bank.at + 0.063)
+        )
+          continue;
         if (quick && o.thin) continue;
         if (outside(b, clip)) continue;
         if (cones && o.layer === 3 && !throughWindow(b, cones)) continue;

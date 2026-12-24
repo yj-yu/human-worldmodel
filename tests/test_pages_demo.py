@@ -12656,7 +12656,7 @@ def test_balcony_tracks_the_actual_slider_and_walks_back_before_closing(staged_p
         release.clear()
     page.emulate_media(reduced_motion="reduce")
     page.set_viewport_size({"width": 390, "height": 700})
-    page.goto(base + "#world/balcony", wait_until="domcontentloaded")
+    page.goto(base + "#world/balcony-snow", wait_until="domcontentloaded")
     page.wait_for_selector("#opening", state="hidden")
     page.wait_for_selector("#hm-root[data-mode=flat]")
     page.context.set_offline(True)
@@ -12684,6 +12684,7 @@ def test_balcony_tracks_the_actual_slider_and_walks_back_before_closing(staged_p
         press("run")
 
     outside(100)
+    assert page.get_attribute("#hm-root", "data-sky") == "snow"
     press("time")
     page.click("#hm-window-panel > summary")
     page.click('#hm-settings [data-open="50"]')

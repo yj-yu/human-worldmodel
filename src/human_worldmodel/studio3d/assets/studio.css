@@ -51554,6 +51554,30 @@ html[lang='ko'] .inspect-actions button {
 #hm-root[data-balcony='true'] #hm-near [data-hm='exposure'] {
   color: var(--hm-accent);
 }
+#hm-near .hm-deck-air {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+#hm-root[data-balcony='true'] #hm-near .hm-deck-air [data-hm='deck-weather'] {
+  width: 43px;
+  padding-inline: 0;
+  justify-content: center;
+  flex: none;
+}
+#hm-near [data-hm='deck-weather'] svg {
+  width: 19px;
+  height: 19px;
+}
+@media (max-width: 720px) {
+  #hm-root[data-balcony='true'] #hm-near .hm-deck-air [data-hm='deck-weather'] {
+    width: 38px;
+  }
+  #hm-root[data-balcony='true'] #hm-near .hm-deck-air [data-hm='exposure'] {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+}
 #hm-root #hm-exposure {
   font-size: 13px;
   font-variant-numeric: tabular-nums;

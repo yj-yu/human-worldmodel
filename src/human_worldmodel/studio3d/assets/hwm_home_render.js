@@ -1595,8 +1595,10 @@
         gl.uniform1f(u.uMirror, plane);
         gl.uniform1f(u.uPupil, pupil);
         if (u.uHead) gl.uniformMatrix4fv(u.uHead, false, headFrame);
-        if (bank) gl.uniform3f(u.uWindow, +(bank.axis === 0), +(bank.axis === 2), -bank.at);
-        else gl.uniform3f(u.uWindow, 0, 0, 0);
+        if (bank) {
+          const side = bank.exterior ? -1 : 1;
+          gl.uniform3f(u.uWindow, side * +(bank.axis === 0), side * +(bank.axis === 2), -side * bank.at);
+        } else gl.uniform3f(u.uWindow, 0, 0, 0);
         gl.uniform1f(u.uReady, ready ? 1 : 0);
         gl.uniformMatrix4fv(u.uVP, false, lens.vp);
         gl.uniform2fv(u.uFeet, center);
@@ -1666,7 +1668,9 @@
       );
       quick = !!(software && moving);
       // Precipitation on visible glass has its own retained colour pass.
-      const wetGlass = (dew || scene.sky === 'rain' || scene.sky === 'snow') && windows.info().windows;
+      const wetGlass =
+        (dew || scene.sky === 'rain' || scene.sky === 'snow') &&
+        (windows.info().windows || windows.info().streetWeather);
       const focus = !!(
         (scene.portrait?.snack || scene.portrait?.autoFocus) &&
         !plan &&
@@ -1742,7 +1746,7 @@
         }
       }
       overlay(offscreen && !hold);
-      windows.finish(scene.weatherTime || 0);
+      windows.finish(scene.weatherTime || 0, !moving && depth && contact?.surface);
       if (focus && (deferred || depth)) displayFocus(view, width, height, offscreen, deferred, moving);
       else if (offscreen && !hold && !edges) displayMotion();
       frames++;

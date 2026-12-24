@@ -2229,6 +2229,18 @@ def test_window_reflections_align_in_both_axes_and_clip_even_when_all_corners_ar
     const living=view({}), kitchen=view({p:[-3.5,.46],yaw:-Math.PI/2});
     assert.equal(W.visible(living)[0].axis,2);
     assert.equal(W.visible(kitchen)[0].axis,0);
+    const deck={p:[-.96,-4.79],opening:100};
+    const exterior=view({...deck,yaw:Math.PI,pitch:-.085});
+    const north=W.visible(exterior).find(b=>b.axis===2);
+    assert.ok(north?.exterior);
+    assert.equal(W.visible(living)[0].exterior,false);
+    assert.deepEqual(W.visible(view({...deck,yaw:0})),[]);
+    const mirror=W.reflect(exterior,north);
+    assert(mirror.eye[2]>north.at);
+    const real=[-1.6,.84,-5.37],virtual=real.slice();
+    virtual[2]=2*north.at-real[2];
+    const a=V.transformMat4(real,mirror.vp),b=V.transformMat4(virtual,exterior.vp);
+    for(const k of [0,1,2])assert(Math.abs(a[k]-b[k])<.0001);
     const near=view({p:[-.86,-3.49],yaw:0,pitch:0,zoom:1.36});
     const [pane]=W.visible(near);
     for (const [i,n] of pane.region.entries()) assert(Math.abs(n-(i>1?1:0))<1e-6);

@@ -841,13 +841,28 @@
         if (outside)
           $('near').insertAdjacentHTML(
             'beforeend',
-            V.btn(
-              'exposure',
-              t('실내와 발코니의 미세먼지 비교', 'Compare indoor and balcony exposure'),
-              S.WorldView.icon('wind', 16) + t('들숨 비교', 'Compare air'),
-              'hm-glass',
-            ),
+            '<span class="hm-deck-air">' +
+              V.btn('deck-weather', t('날씨 변경', 'Change weather'), '', 'hm-glass') +
+              V.btn(
+                'exposure',
+                t('실내와 발코니의 미세먼지 비교', 'Compare indoor and balcony exposure'),
+                S.WorldView.icon('wind', 16) + t('들숨 비교', 'Compare air'),
+                'hm-glass',
+              ) +
+              '</span>',
           );
+      }
+      if (outside) {
+        const sky = scope.dataset.sky;
+        const control = $('near').querySelector('[data-hm="deck-weather"]');
+        if (control.dataset.sky !== sky) {
+          control.dataset.sky = sky;
+          const name =
+            V.weatherName(sky, t) + ' · ' + t('다음 날씨 ', 'Change to ') + V.weatherName(V.nextSky(sky), t);
+          control.title = name;
+          control.setAttribute('aria-label', name);
+          control.innerHTML = V.weatherIcon(sky);
+        }
       }
       $('near').hidden = !show;
       for (const [id, label] of Object.entries(labels)) {
@@ -1333,6 +1348,7 @@
         }
         if (animate && info.weatherMotion) weatherIdle();
         scope.dataset.windows = String(info.windows);
+        scope.dataset.streetWeather = String(!!info.streetWeather);
         scope.dataset.outside = scene.sky;
         scope.dataset.lit = String(info.ready);
         scope.dataset.gloss = String(info.glossy);
