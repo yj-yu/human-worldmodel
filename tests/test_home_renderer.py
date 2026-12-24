@@ -55,6 +55,7 @@ def test_home_renderer_matches_forward_and_restores_still():
     assert {"closed", "ajar", "open", "grasp", "handover", "reach"} <= results.keys()
     assert {"resume", "movingAgain"} <= results.keys()
     assert {"firm", "foam", "stillFoam"} <= results.keys()
+    assert {"settled", "rise"} <= results.keys()
     assert {"faster", "stillFaster"} <= results.keys()
     assert {"brightEye", "dimEye", "stillBrightEye", "stillDimEye"} <= results.keys()
     assert {"blocks", "lateBlocks", "stillBlocks", "stillLateBlocks"} <= results.keys()

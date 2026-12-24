@@ -44,6 +44,7 @@ MODULES = [
     "follow",
     "visibility",
     "windows",
+    "cushion",
     "render",
     "player",
 ]

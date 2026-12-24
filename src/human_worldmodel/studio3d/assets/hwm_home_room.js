@@ -41,6 +41,113 @@
     curtain(0.07, -3.58, 0.22);
     curtain(-2.98, -3.58, 0.23);
   }
+  // Rounded foam with a stuffed crown. Fit both the corner radius and
+  // the extra volume before baking the room. The middle two contact
+  // surfaces keep their chart coordinates when someone sits down.
+  function pad(mesh, center, dims, color, roll, back, middle) {
+    const axis = back ? 0 : 1,
+      sign = back ? -1 : 1;
+    const half = dims.map((q) => q * 0.5);
+    const radius = dims[axis] * (back ? 0.332 : 0.42);
+    const steps = dims.map((d, k) => (k === axis ? 12 : 2 * Math.ceil(d * (middle ? 28 : 16))));
+    const { unit } = S.HomeMesh;
+    const puff = ([x, y, z]) => {
+      const a = (back ? y : x) / half[back ? 1 : 0],
+        b = z / half[2];
+      const envelope = Math.max(0, 1 - a ** 4) * Math.max(0, 1 - b ** 4);
+      // Stretched linen, with a little extra fullness in the lumbar area.
+      const crease =
+        Math.exp(-(((Math.abs(a) - 0.785) / 0.08) ** 2)) + Math.exp(-(((Math.abs(b) - 0.81) / 0.07) ** 2));
+      // The short side turns down just before the piped edge. Tuck
+      // the crown there so the fabric clears the back of the knee.
+      const fold = back ? 0 : 0.0084 * Math.exp(-(((Math.abs(a) - 0.94) / 0.057) ** 2)) * (1 - b ** 6);
+      return envelope * ((back ? 0.112 - 0.007 * a : 0.031) - (back ? 0.008 : 0.005) * crease) - fold;
+    };
+    const shape = (q) => {
+      const core = q.map((s, k) => Math.sign(s) * Math.min(Math.abs(s), half[k] - radius));
+      const normal = unit(q.map((v, k) => v - core[k]));
+      const p = core.map((s, k) => s + normal[k] * radius);
+      if (q[axis] * sign <= 0) return [p, normal];
+      // Fade the crown to zero before reaching the welt on the skirt.
+      const gain = Math.min(1, Math.max(0, ((sign * p[axis]) / half[axis] - 0.24) / 0.48));
+      const f = gain * gain * (3 - 2 * gain);
+      const step = 0.0001;
+      const out = puff(p);
+      const gradient = p.map((v, k) => {
+        if (k === axis) return 0;
+        const shifted = p.slice();
+        shifted[k] += step;
+        const above = puff(shifted);
+        shifted[k] -= 2 * step;
+        return (sign * f * (above - puff(shifted))) / (2 * step);
+      });
+      const stretch = 1 + (out * 6 * gain * (1 - gain)) / (0.48 * half[axis]);
+      p[axis] += sign * f * out;
+      return [
+        p,
+        unit(normal.map((v, k) => (k === axis ? v / stretch : v - (gradient[k] * normal[axis]) / stretch))),
+      ];
+    };
+    mesh.group(
+      ...center,
+      0,
+      () => {
+        for (let k = 0; k < 3; k++)
+          for (const face of [-1, 1]) {
+            const a = (k + 1) % 3,
+              b = (k + 2) % 3;
+            mesh.patch(steps[a], steps[b], dims[a], dims[b], color, T.linen, (s, t) => {
+              const q = [0, 0, 0];
+              q[k] = face * half[k];
+              q[a] = (s - 0.5) * dims[a];
+              q[b] = (t - 0.5) * dims[b];
+              return shape(q);
+            });
+            if (middle && face === sign && axis === k)
+              mesh.patches.at(-1).cushion = { axis, sign, center, roll, dims };
+          }
+        // One continuous welt around the four radiused edges. Its tube
+        // sits partially inside the side panel, below the moving crown.
+        const a = (axis + 1) % 3,
+          b = (axis + 2) % 3;
+        const seam = [];
+        for (let corner = 0; corner < 4; corner++) {
+          const mid = ((corner + 0.5) * pi) / 2;
+          const x = Math.sign(Math.cos(mid)) * (half[a] - radius);
+          const y = Math.sign(Math.sin(mid)) * (half[b] - radius);
+          for (let i = 0; i <= 7; i++) {
+            const angle = ((corner + i / 7) * pi) / 2;
+            seam.push([x, y, Math.cos(angle), Math.sin(angle)]);
+          }
+        }
+        mesh.patch(
+          seam.length,
+          7,
+          2 * (dims[a] + dims[b]) - (8 - 2 * pi) * radius,
+          0.023,
+          back ? 0xb5a994 : 0xbeb099,
+          T.linen,
+          (u, v, i) => {
+            const [x, y, c, s] = seam[i % seam.length];
+            const ring = 2 * pi * v,
+              r = 0.0038,
+              radial = radius - 0.0005 + r * Math.cos(ring);
+            const p = [0, 0, 0],
+              n = [0, 0, 0];
+            p[a] = x + c * radial;
+            p[b] = y + s * radial;
+            p[axis] = sign * (half[axis] - radius) + r * Math.sin(ring);
+            n[a] = c * Math.cos(ring);
+            n[b] = s * Math.cos(ring);
+            n[axis] = Math.sin(ring);
+            return [p, n];
+          },
+        );
+      },
+      roll,
+    );
+  }
+
   function build({ outside = true } = {}) {
     const mesh = S.HomeMesh.create();
     const { random: R, group, part, box: B, ball: E, rod, post, arc, lathe: L, patch } = mesh;
@@ -570,8 +677,9 @@
       for (let j = 0; j < 3; j++) {
         const z = -1.185 - j * 0.635;
         const p = M.sofaPad;
-        cushion(p.center, p.level, z, p.width, p.height, p.depth, 0xe1d5c1, p.roll);
-        cushion(1.485, 0.785, z, 0.251, 0.636, 0.637, 0xe0d3be, -0.165);
+        const middle = j === 1;
+        pad(mesh, [p.center, p.level, z], [p.width, p.height, p.depth], 0xe1d5c1, p.roll, false, middle);
+        pad(mesh, [1.485, 0.785, z], [0.251, 0.636, 0.637], 0xe0d3be, -0.165, true, middle);
       }
       cushion(1.238, 0.736, -0.99, 0.2, 0.472, 0.421, clay, -0.32, 0.21, 0.12);
       cushion(1.238, 0.755, -2.62, 0.21, 0.503, 0.451, blue, -0.36, -0.094, -0.12);

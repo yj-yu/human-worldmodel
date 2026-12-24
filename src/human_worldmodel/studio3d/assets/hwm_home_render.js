@@ -310,17 +310,25 @@
     const spec = M.layout(patches, light.size, light.rate);
     // Assign light-map charts before separating the two loose sticks.
     // Display either the pair on the mat or the one in the hand.
-    // Stream only the strips which bend, never the large room VBO.
+    // Keep the deforming patches out of the large fixed room buffer.
     // Their original chart order still belongs to the diffuse bake.
     const cutlery = buffer(),
-      fixed = patches.filter((p) => !p.chopsticks && !(S.HomeBreeze && p.breeze)),
+      fixed = patches.filter(
+        (p) => !p.chopsticks && !(S.HomeBreeze && p.breeze) && !(S.HomeCushion && p.cushion),
+      ),
+      pads = S.HomeCushion?.create(
+        patches.filter((p) => p.cushion),
+        light.size,
+      ),
+      cushion = pads ? buffer() : null,
       flexible = S.HomeBreeze?.create(
         patches.filter((p) => p.breeze),
         light.size,
       ),
       strips = flexible ? buffer() : null;
     strips?.upload(flexible.geometry, gl.DYNAMIC_DRAW);
-    const stripCount = flexible ? flexible.geometry.indices.length / 3 : 0;
+    cushion?.upload(pads.geometry, gl.DYNAMIC_DRAW);
+    const looseCount = ((flexible?.geometry.indices.length || 0) + (pads?.geometry.indices.length || 0)) / 3;
     cutlery.upload(
       M.arrays(
         patches.filter((p) => p.chopsticks),
@@ -328,7 +336,7 @@
       ),
     );
     const geometry = M.arrays(fixed, light.size),
-      triangles = geometry.indices.length / 3 + stripCount;
+      triangles = geometry.indices.length / 3 + looseCount;
     staticBatch.upload(geometry);
     // On hardware a single immutable batch is cheaper than a CPU copy.
     const visibility = software ? S.HomeVisibility.create(fixed, geometry) : null;
@@ -861,7 +869,7 @@
       const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       if (!complete) return null;
-      const draw = (matrix, batch, indices, extra, detail) => {
+      const draw = (matrix, batch, indices, extra, detail, seat) => {
         gl.bindFramebuffer(gl.FRAMEBUFFER, output);
         gl.viewport(0, 0, size, size);
         gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -870,6 +878,7 @@
         batch.draw(indices);
         extra?.draw();
         detail?.draw();
+        seat?.draw();
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       };
       draw.attach = () => {
@@ -903,12 +912,14 @@
     function projectSun(key, roomVP, lightVP, cabinet, wind) {
       // Reserve the extra depth texture only in a sunlit moving scene.
       // Reuse texture unit 9 between glazing passes.
-      if (building && wind?.gain && stripMap === undefined) stripMap = shadowMap(9, stripSize);
-      const separate = !!(wind?.gain && stripMap);
-      const roomStamp = key + '@' + (position ?? '') + ':' + (separate ? 'wind' : (wind?.spread ?? 0));
-      if (separate && stripKey !== key + '@' + wind.key) {
-        stripMap(roomVP, strips);
-        stripKey = key + '@' + wind.key;
+      const load = pads?.key() || 0;
+      const flexibleKey = (wind?.key || '') + ':' + load;
+      if (building && (wind?.gain || load) && stripMap === undefined) stripMap = shadowMap(9, stripSize);
+      const separate = !!((wind?.gain || load) && stripMap);
+      const roomStamp = key + '@' + (position ?? '') + ':' + (separate ? 'moving' : flexibleKey);
+      if (separate && stripKey !== key + '@' + flexibleKey) {
+        stripMap(roomVP, strips || cushion, undefined, strips ? cushion : null);
+        stripKey = key + '@' + flexibleKey;
         stripMaps++;
       }
       if (building && roomStamp !== roomKey) {
@@ -920,6 +931,7 @@
           visibility ? geometry.indices : undefined,
           position == null ? null : slider,
           separate ? null : strips,
+          separate ? null : cushion,
         );
         roomKey = roomStamp;
         maps++;
@@ -1005,6 +1017,7 @@
       bodyKey = key;
       section = scene.section ? {} : null;
       const body = S.HomeActor.build({ ...scene, occlusion, headFrame, shades, section });
+      if (pads?.pose(a?.id === 'sofa' ? body : null)) cushion.update(pads.geometry.vertices);
       if (section) {
         section.blocks = S.HomeSection.indices(body);
         if (linked && section.matrix) {
@@ -1245,6 +1258,7 @@
       function foregroundSurfaces() {
         staticBatch.draw();
         strips?.draw();
+        cushion?.draw();
         if (!scene.action?.plate?.portions) cutlery.draw();
         if (position != null) slider.draw();
         if (scene.action?.kind !== 'ergometer') restCranks.draw();
@@ -1364,7 +1378,7 @@
       if (!scene.cabinet) cast(full, center);
       if (flexible?.pose(wind)) strips.update(flexible.geometry.vertices);
       if (day[1] > 0.002) projectSun(sunKey, roomVP, lightVP, scene.cabinet, wind);
-      const movingSun = day[1] > 0.002 && wind?.gain && stripMap;
+      const movingSun = day[1] > 0.002 && (wind?.gain || pads?.key()) && stripMap;
       function pass(lens, shape, x, y, plane, frame, bank, defer = false, edges = null) {
         gl.viewport(0, 0, x, y);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -1380,11 +1394,12 @@
           gl.uniform1i(u.grain, 0);
         }
         const indices = visibility?.choose(lens, plan, moving, Math.max(0, -plane), frame, bank);
-        submitted += indices ? indices.length / 3 + stripCount : triangles;
+        submitted += indices ? indices.length / 3 + looseCount : triangles;
         let props;
         function draw(reuse = false) {
           staticBatch.draw(reuse && indices?.length ? undefined : indices);
           strips?.draw();
+          cushion?.draw();
           if (!scene.action?.plate?.portions) cutlery.draw();
           if (position != null && !scene.cabinet && !plan) {
             const V = S.HomeVisibility;
@@ -1636,6 +1651,7 @@
         shadows,
         sunMaps: maps,
         stripMaps,
+        cushion: pads?.peaks(),
         sunSize: building ? depthSize : 0,
         probes,
         glossy: glossReady ? glossy.positions.length : 0,

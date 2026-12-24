@@ -236,13 +236,22 @@ globalThis.checkMotionRenderer = async () => {
     ['rain', { p: [-3.32, 0.002], yaw: -1.48, sky: 'rain' }],
     ['walk', { p: [-0.014, 0.256], yaw: -0.45, heading: -0.45, walking: true, follow: true, phase: 2.1 }],
     [
+      'settled',
+      {
+        station: 'sofa',
+        follow: true,
+        orbit: { zoom: 1, azimuth: 0, tilt: 0 },
+        action: { id: 'sofa', kind: 'rest', phase: 0.52, facing: Math.PI / 2 },
+      },
+    ],
+    [
       'rise',
       {
         station: 'sofa',
         studying: true,
         follow: true,
         orbit: { zoom: 1, azimuth: 0, tilt: 0 },
-        action: { id: 'sofa', kind: 'rest', phase: 0.673, facing: Math.PI / 2 },
+        action: { id: 'sofa', kind: 'rest', phase: S.HomeChair.phase(Math.PI / 2, 'rise', 0.47), facing: Math.PI / 2 },
       },
     ],
     ['mirror', { p: [1.63, 1.135], yaw: 0.86, heading: 0.86, pitch: 0.04 }],
@@ -308,6 +317,13 @@ globalThis.checkMotionRenderer = async () => {
       draw(item, cfg, moving, ['fridge', 'screen', 'sleep', 'stillPantry'].includes(name)),
     );
     checkPath(name, a, b);
+    if (name === 'settled' || name === 'rise') {
+      for (const { renderer } of both) {
+        const [seat, back] = renderer.info().cushion;
+        if (name === 'settled' ? seat < 0.02 || back < 0.04 : seat !== 0 || back !== 0)
+          throw Error('Unexpected sofa shape at ' + name);
+      }
+    }
     if (['panelOn', 'panelLater', 'outletOn'].includes(name)) {
       // Time, climate and pose are fixed. The visible panel or light ring
       // must still react to a dial turn and a changed preview result.

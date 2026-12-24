@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 for (const name of `math food_data foods dynamics session home_day home_map home_mesh home_room
 walkway_motion home_footsteps home_gait home_sneaker chair_motion home_chair home_cup home_serving
 home_noodles home_kitchen home_tray home_jaw home_avatar home_reach home_wash home_dishes home_actor
-home_player`.split(/\s+/))
+home_player home_cushion`.split(/\s+/))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 const { HomeChair: C, HomeActor: A, HomeMesh: M, HomeMap: room, HomePlayer: P } = globalThis.HWMStudio;
 const from = Math.PI / 2,
@@ -126,4 +126,79 @@ for (const coarse of [true, false]) {
   assert(a.forward[2] > 0.18 && b.forward[2] < -0.35);
   for (let i = 0; i <= 40; i++) pose(0.1 + (59.8 * i) / 40, coarse);
   assert.deepEqual(a, pose(1, coarse));
+}
+
+// Probe the final two moving charts and the actual triangles under the
+// clothing. A front-facing backrest is a height field along negative x.
+const patches = globalThis.HWMStudio.HomeRoom.build();
+M.layout(patches, 2048, 54);
+const moving = patches.filter((q) => q.cushion);
+assert.equal(moving.length, 2);
+const pads = globalThis.HWMStudio.HomeCushion.create(moving, 2048),
+  { vertices } = pads.geometry,
+  rest = vertices.slice();
+assert.equal(pads.pose(null), false);
+function clearance(body, held) {
+  pads.pose(body);
+  assert(!pads.pose(body));
+  let k = 0;
+  for (const {
+    nx,
+    ny,
+    cushion: { axis },
+  } of moving) {
+    const points = [];
+    const rear = axis === 0;
+    for (let j = 0; j <= ny; j++)
+      for (let i = 0; i <= nx; i++, k += 13) {
+        const x = vertices[k],
+          y = vertices[k + 1],
+          z = vertices[k + 2];
+        points.push(rear ? y : x, rear ? -x : y, z, 0, 0, 0);
+        assert(Math.abs(Math.hypot(vertices[k + 3], vertices[k + 4], vertices[k + 5]) - 1) < 1e-5);
+        // Retain the perimeter, indices into the light field and material.
+        for (let q = i * j * (nx - i) * (ny - j) ? 6 : 0; q < 13; q++)
+          assert.equal(vertices[k + q], rest[k + q]);
+      }
+    const gap = support([{ points, nx, ny }]);
+    let nearest = Infinity;
+    const T = M.Mat;
+    for (const { m, points: p } of body) {
+      if (!rear) {
+        if (m === T.denim) nearest = Math.min(nearest, gap({ points: p }));
+      } else if ([T.denim, T.sleeve, T.knit, T.linen].includes(m)) {
+        const projected = p.slice();
+        for (let i = 0; i < p.length; i += 6) {
+          projected[i] = p[i + 1];
+          projected[i + 1] = -p[i];
+        }
+        nearest = Math.min(nearest, gap({ points: projected }));
+      }
+    }
+    assert(nearest > -0.0004 && (!held || nearest < 0.0025), 'cushion clearance ' + nearest);
+  }
+  assert.equal(k, vertices.length);
+}
+function sit(time, coarse) {
+  const s = frame(10, time / 60);
+  return A.build({ ...s, coarse });
+}
+for (const coarse of [true, false]) {
+  for (const elapsed of [-0.48, -0.22, 0, 0.24, 0.47, 0.68, 60, 240, 425, 580]) {
+    const t = times.rest + elapsed;
+    clearance(sit(t, coarse), elapsed >= 0.68);
+  }
+  const [seat, back] = pads.peaks();
+  assert(seat > 0.023 && seat < 0.046 && back > 0.04 && back < 0.077);
+  const seated = vertices.slice();
+  assert(pads.key() > 0 && pads.pose(null));
+  assert.equal(pads.key(), 0);
+  assert.deepEqual(vertices, rest);
+  // Non-monotonic jumps between independent comparison panes.
+  pads.pose(sit(times.rest + 580, coarse));
+  assert.deepEqual(vertices, seated);
+  for (const dt of [0.47, 0.22, 0, -0.17, -0.5])
+    clearance(sit(600 - times.length + times.up - dt, coarse), false);
+  assert.equal(pads.key(), 0);
+  assert.deepEqual(vertices, rest);
 }
