@@ -368,6 +368,8 @@ The settled path keeps one RGB image of the lit apartment before the anatomy and
 
 ## Wristwatch and motion
 
+In third person, orbit to the left arm and tap the visible watch or strap while standing still. The hit area follows the rendered case and excludes the far side. The standby face shows the apartment minute and the rounded simulated heart rate. The hand and the watch follow separate axes at the wrist, so settling onto the sofa turns the dial up even when the fingers slope down toward the leg.
+
 When the avatar is free, press **H** or the watch beside the clock. The avatar raises the left forearm. Choose **Pose** to watch the arm from the side or **Wrist** to inspect the face. Drag to rotate, zoom for the bezel and fabric, then tap the face to cycle between the strongest optical peak, motion discount and learned choice. The floor plan provides the same instrument without the 3D arm. Try `손목시계 분당 114회 흔들림 120%` or `wristwatch 114 rpm motion 120%`. To compare this with stillness, choose the zero-motion control. Match the motion frequency to the body rate to see why a discount sometimes suppresses the desired pulse.
 
 After a ride, move the time slider back to the start of the day. It reads the body rate and breathing at the selected minute up to the current playback cursor. The dial and charts simulate eight seconds at this fixed state. Use Space to play or pause the signal. Motion strength (0–200% of pulse fundamental) and frequency (40–210 cycles/min) are experimental inputs. Changing them never changes the body, route or elapsed time. The gap on the card is signed estimate minus simulated heart rate. A gap above 10 bpm in either direction changes the display colour for comparison.

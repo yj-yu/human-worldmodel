@@ -40,6 +40,7 @@ MODULES = [
     "typing_skin",
     "actor",
     "screen",
+    "dial",
     "light",
     "follow",
     "visibility",

@@ -1195,6 +1195,174 @@
       arm.pitch,
     );
   }
+  // The same 23.5 mm woven strap, 45.8 mm case and 39 mm dial as the
+  // raised watch. This compact version travels with the lower arm. Local
+  // +x is towards the fingers, +z follows forearm pronation.
+  function dailyWatch(m, small) {
+    const { Mat: T, unit, sub } = S.HomeMesh;
+    const around = small ? 18 : 36;
+    // Continue the skin inside the knit cuff. Keep the millimetre
+    // coordinates of the zoomed wrist so its contact shade follows.
+    const wrist = [
+      [-56, 38.1, 35.4],
+      [-32, 35.6, 31.8],
+      [-16, 33.2, 26.6],
+      [0, 32.2, 25.2],
+      [14, 32.2, 24.9],
+      [27, 29.1, 25.6],
+    ];
+    m.patch(around, wrist.length - 1, 204, 83, skin, T.skin, (u, v, i, j) => {
+      const [x, w, h] = wrist[j],
+        a = tau * u,
+        c = Math.cos(a),
+        s = Math.sin(a);
+      const [dx, dw, dh] = sub(wrist[Math.min(wrist.length - 1, j + 1)], wrist[Math.max(0, j - 1)]);
+      return [[x, w * c, h * s], unit([-(dw * c * c + dh * s * s) / dx, c, (w / h) * s])];
+    });
+    const arm = m.patches.at(-1);
+    arm.region = 23;
+    arm.weft = wrist.map(([x]) => (x + 60) / 190);
+    const edge = [
+      [-11, 0.02],
+      [-11.72, 2.32],
+      [-10.72, 3.45],
+      [0, 3.61],
+      [10.7, 3.45],
+      [11.72, 2.32],
+      [11, 0.02],
+    ];
+    m.patch(around, edge.length - 1, 198, 51, 0x263b40, T.linen, (u, v, i, j) => {
+      const [x, r] = edge[j],
+        c = Math.cos(u * tau),
+        s = Math.sin(u * tau);
+      const [dx, dr] = sub(edge[Math.min(j + 1, edge.length - 1)], edge[Math.max(0, j - 1)]);
+      return [
+        [x, s * (33 - 0.037 * x + r), c * (25.7 - 0.083 * x + r)],
+        unit([-dr + 0.055 * dx, 0.8 * dx * s, dx * c]),
+      ];
+    });
+    m.patches.at(-1).region = 12;
+    const steps = small ? 24 : 44;
+    // Spring bars tuck beneath the woven loop. Keep these small fittings
+    // for a static close-up. During a meal the plate hand takes priority.
+    if (!small) {
+      for (const side of [-1, 1]) {
+        m.rod([-12.5, side * 23.2, 22.3], [12.5, side * 23.2, 22.3], 2.16, 0x627378, T.metal, 12);
+        for (const k of [-1, 1]) {
+          m.rod(
+            [k * 12.56, side * 14.6, 31.35],
+            [k * 12.56, side * 23.27, 22.2],
+            3.21,
+            0x535e62,
+            T.metal,
+            12,
+            2.46,
+          );
+          m.rod([k * 14.85, side * 23.25, 22.2], [k * 15.26, side * 23.25, 22.2], 1.31, 0x16232c, T.metal, 8);
+        }
+      }
+    }
+    m.group(
+      0,
+      0,
+      0,
+      0,
+      () => {
+        m.lathe(
+          0,
+          0,
+          0,
+          [
+            [0, 25],
+            [20.6, 25.9],
+            [22.5, 28.2],
+            [22.7, 34.1],
+          ],
+          0x242d32,
+          T.metal,
+          steps,
+        );
+        m.lathe(
+          0,
+          0,
+          0,
+          [
+            [22.7, 34.1],
+            [22.9, 36.7],
+            [22.1, 39.2],
+            [21.26, 39.93],
+          ],
+          0x778389,
+          T.metal,
+          steps,
+        );
+        m.lathe(
+          0,
+          0,
+          0,
+          [
+            [21.26, 39.93],
+            [19.5, 39.8],
+          ],
+          0x121e27,
+          T.paint,
+          steps,
+        );
+      },
+      0,
+      Math.PI / 2,
+    );
+    m.group(
+      0,
+      0,
+      0,
+      0,
+      () => {
+        m.lathe(
+          0,
+          0,
+          33,
+          [
+            [3, 21.7],
+            [3.36, 23.6],
+            [2.85, 24.4],
+          ],
+          0x606e75,
+          T.metal,
+          small ? 10 : 18,
+        );
+        m.lathe(
+          0,
+          0,
+          33,
+          [
+            [2.85, 24.4],
+            [0, 24.4],
+          ],
+          0xff742d,
+          T.paint,
+          small ? 10 : 18,
+        );
+      },
+      -Math.PI / 2,
+    );
+    m.patch(steps, 1, 123, 19.52, 0x10292d, T.display, (u, v) => {
+      return [
+        [19.52 * v * Math.cos(tau * u), -19.52 * v * Math.sin(tau * u), 39.8],
+        [0, 0, 1],
+      ];
+    });
+    m.patches.at(-1).standby = true;
+  }
+  function wear(m, elbow, wrist, roll, small) {
+    const { unit, sub, cross } = S.HomeMesh;
+    const lower = unit(sub(wrist, elbow));
+    const a = roll * Math.PI * 0.5;
+    const y = unit(cross([-Math.cos(a), Math.sin(a), 0], lower));
+    const axes = [lower, y, cross(lower, y)];
+    const parts = template('dailyWatch' + small, (s) => dailyWatch(s, small));
+    m.align(wrist, axes, () => m.group(-0.032, 0, 0, 0, () => m.instance(parts, true, false, 0.001)));
+  }
   function hand(m, wrist, k, mode = 'free', swing = 0, distant = false) {
     const bar = mode === 'bar',
       wash = mode === 'wash';
@@ -2268,6 +2436,7 @@
   S.HomeAvatar = Object.freeze({
     hand,
     supportHand,
+    wear,
     handle,
     head,
     fixation,

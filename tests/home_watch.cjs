@@ -3,8 +3,9 @@
 const assert = require('node:assert/strict');
 for (const mod of `math food_data foods dynamics session home_map home_sun home_day home_air home_hob
  home_mesh home_room home_serving home_typing home_typing_rig home_typing_skin home_avatar home_clip
+ home_pantry home_reach pedal_data pedal_model home_pedal
  home_cup home_kitchen home_jaw walkway_motion home_gait home_sneaker home_tray home_actor home_follow home_render
- home_screen home_player home_section home_optics home_watch_rig home_watch`.split(/\s+/))
+ home_screen home_dial home_player home_section home_optics home_watch_rig home_watch`.split(/\s+/))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
 const S = globalThis.HWMStudio,
   M = S.HomeMesh,
@@ -29,6 +30,38 @@ for (const task of [
 const before = S.HomePlayer.initial();
 for (const heading of [0, 0.713, -2.18, Math.PI]) {
   const s = { ...before, heading, follow: true, plan: false };
+  const resting = W.pose(s, 0);
+  for (const coarse of [false, true]) {
+    const body = S.HomeActor.build({ ...s, plan: true, coarse });
+    const faces = body.filter((q) => q.m === M.Mat.display);
+    assert.equal(faces.length, 1);
+    const face = faces[0];
+    assert.equal(face.standby, true);
+    // No jump in the case centre or direction when lifting the arm.
+    const xyz = face.points.subarray(0, 3),
+      normal = face.points.subarray(3, 6);
+    near(dist(xyz, resting.display), 0, 1e-6);
+    near(dist(normal, resting.world[2]), 0, 1e-6);
+    for (let u = 0; u <= face.nx; u++) {
+      const p = 6 * (face.nx + 1 + u);
+      near(dist(xyz, face.points.subarray(p, p + 3)), 0.01952, 1e-6);
+    }
+    assert.equal(body.filter((q) => q.region === 12).length, 1);
+    const camera = {
+      frame: () => ({
+        eye: M.add(resting.display, M.scale(resting.world[2], 0.95)),
+        target: resting.display,
+        fov: 1,
+        body: true,
+      }),
+    };
+    const lens = S.HomeRender.camera(820, 600, s, camera);
+    assert(W.standbyHit(lens, face, 410, 300));
+    assert(!W.standbyHit(lens, face, 410, 345));
+    const back = M.add(resting.display, M.scale(resting.world[2], -0.95));
+    assert(!W.standbyHit({ ...lens, eye: back }, face, 410, 300));
+    assert(!W.standbyHit(lens, null, 410, 300));
+  }
   let prev;
   for (let i = 0; i <= 60; i++) {
     const limb = W.pose(s, i / 60);
@@ -94,6 +127,88 @@ for (const [w, h, r, b] of [
     }
   }
 }
+// Check all skin vertices in the strap and the intersections of
+// skin triangle edges with three planes cutting across the band.
+// A long wrist cap can pass completely through a strap between rings.
+function underStrap(parts) {
+  const face = parts.find((q) => q.standby);
+  const f = face.points;
+  const at = 6 * (face.nx + 1);
+  const read = (i) => Array.from(f.subarray(i, i + 3));
+  const z = read(3),
+    x = M.unit(M.sub(read(at), read(0))),
+    y = M.cross(z, x);
+  const center = M.add(read(0), M.scale(z, -0.0398));
+  let peak = 0;
+  function check(u, v, w) {
+    if (Math.abs(u) > 10.45 || Math.hypot(v, w) > 58) return;
+    const r = Math.hypot(v / (36.3 - 0.037 * u), w / (29.0 - 0.083 * u));
+    peak = Math.max(peak, r);
+  }
+  for (const { m, nx, points: q } of parts) {
+    if (m !== M.Mat.skin) continue;
+    const project = (axis, i) =>
+      (axis[0] * (q[i] - center[0]) + axis[1] * (q[i + 1] - center[1]) + axis[2] * (q[i + 2] - center[2])) *
+      1000;
+    const step = (nx + 1) * 6;
+    for (let i = 0; i < q.length; i += 6) {
+      const a = project(x, i),
+        b = project(y, i),
+        c = project(z, i);
+      check(a, b, c);
+      for (const j of [i + 6, i + step, i + step - 6]) {
+        if (j >= q.length) continue;
+        if ((j === i + 6 && (i + 6) % step === 0) || (j === i + step - 6 && i % step === 0)) continue;
+        const t = project(x, j);
+        for (const u of [-10.4, 0, 10.4]) {
+          if ((a - u) * (t - u) >= 0) continue;
+          const w = (u - a) / (t - a);
+          check(u, b + w * (project(y, j) - b), c + w * (project(z, j) - c));
+        }
+      }
+    }
+  }
+  assert(peak > 0.78 && peak < 0.975, 'Skin intersects the band or leaves a gap: ' + peak);
+}
+
+for (const coarse of [false, true]) {
+  const visit = (action) => ({ action });
+  const note = S.HomeTyping.schedule('world');
+  for (const phase of [0.02, 0.45, 0.91]) {
+    for (const state of [
+      { tray: ['pie'] },
+      { reach: S.HomeReach.pose(100 * phase, 1) },
+      visit({ id: 'bike', kind: 'ergometer', phase }),
+      visit({ id: 'desk', kind: 'stress', phase, typing: note }),
+    ])
+      underStrap(S.HomeActor.build({ ...before, plan: true, ...state, coarse }));
+  }
+}
+
+// The room can step through midnight and back. The small face uses
+// the virtual reference pulse, without taking an optical sample.
+function labels(minute, bpm) {
+  const values = [];
+  const draw = () => {};
+  const ctx = {
+    save: draw,
+    restore: draw,
+    translate: draw,
+    rotate: draw,
+    createRadialGradient: () => ({ addColorStop: draw }),
+    fillRect: draw,
+    beginPath: draw,
+    moveTo: draw,
+    bezierCurveTo: draw,
+    fill: draw,
+    fillText: (x) => values.push(x),
+  };
+  S.HomeDial.standby({ getContext: () => ctx }, minute, bpm);
+  return values;
+}
+assert.deepEqual(labels(1441, 114), ['00:01', 'SIM', '114']);
+assert.deepEqual(labels(1439, 59), ['23:59', 'SIM', '59']);
+assert.deepEqual(labels(480, NaN), ['08:00', 'SIM']);
 const spec = { hr: 72, breaths: 15, artifact: 0, cadence: 114 };
 const clean = O.sample(spec),
   mixed = O.sample({ ...spec, artifact: 120 });

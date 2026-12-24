@@ -186,9 +186,11 @@
         if (pull) canvas.dataset.pull = 'true';
         const climate = id === 'climate';
         const purifier = id === 'purifier';
-        const stance = id === 'stance';
+        const stance = id === 'stance',
+          wrist = id === 'wrist';
         let detail = '';
-        if (stance) detail = 'Q';
+        if (wrist) detail = 'H';
+        else if (stance) detail = 'Q';
         else if (pull) detail = t('좌우로 밀기', 'Drag sideways');
         else if (purifier) {
           const { indoor, cadr } = callbacks.state().cleaner;
@@ -207,15 +209,20 @@
         }
         hovered = id;
         canvas.dataset.over = id;
-        const title = stance
-          ? t('서 있는 자세', 'Quiet standing')
-          : purifier
-            ? t('공기청정기', 'Air purifier')
-            : climate
-              ? t('실내 환경', 'Room settings')
-              : V.place(id, t);
+        const title = wrist
+          ? t('손목시계', 'Wristwatch')
+          : stance
+            ? t('서 있는 자세', 'Quiet standing')
+            : purifier
+              ? t('공기청정기', 'Air purifier')
+              : climate
+                ? t('실내 환경', 'Room settings')
+                : V.place(id, t);
         hint.innerHTML =
-          S.WorldView.icon(stance ? 'profile' : purifier ? 'wind' : climate ? 'sliders' : V.iconAt[id], 16) +
+          S.WorldView.icon(
+            wrist ? 'clock' : stance ? 'profile' : purifier ? 'wind' : climate ? 'sliders' : V.iconAt[id],
+            16,
+          ) +
           '<b>' +
           title +
           '</b><span>' +
@@ -331,19 +338,23 @@
       renderer?.rig.reset();
       wake();
     }
-    function standingAt(x, y) {
-      return (
-        !flat &&
-        !plan &&
-        view?.body &&
-        !player.walking &&
-        !player.target &&
-        !player.path.length &&
-        !callbacks.busy() &&
-        !preview &&
-        !anchored() &&
-        renderer.standingAt(view, x, y)
-      );
+    function bodyTarget(x, y) {
+      if (
+        !(
+          !flat &&
+          !plan &&
+          view?.body &&
+          !player.walking &&
+          !player.target &&
+          !player.path.length &&
+          !callbacks.busy() &&
+          !preview &&
+          !anchored()
+        )
+      )
+        return null;
+      if (renderer.wristAt(view, x, y)) return 'wrist';
+      return renderer.standingAt(view, x, y) ? 'stance' : null;
     }
     function showFace() {
       if (flat) return;
@@ -1912,9 +1923,7 @@
           ) {
             const [x, y] = point(e);
             describe(
-              standingAt(x, y)
-                ? 'stance'
-                : (flat ? P.floorPick(view.ground(x, y)) : P.pick(view, x, y, plan))?.id,
+              bodyTarget(x, y) ?? (flat ? P.floorPick(view.ground(x, y)) : P.pick(view, x, y, plan))?.id,
               x,
               y,
             );
@@ -1994,7 +2003,9 @@
         }
         if (!clicked || !view || preview || callbacks.busy() || blocked()) return;
         const [x, y] = point(e);
-        if (standingAt(x, y)) return showStance();
+        const hit = bodyTarget(x, y);
+        if (hit === 'wrist') return showWrist();
+        if (hit === 'stance') return showStance();
         const pick = flat ? P.floorPick(view.ground(x, y)) : P.pick(view, x, y, plan);
         if (pick?.id === 'purifier') callbacks.purifier();
         else if (pick?.id === 'climate') callbacks.climate();

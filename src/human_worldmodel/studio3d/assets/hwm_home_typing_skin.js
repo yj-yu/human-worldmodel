@@ -65,7 +65,9 @@
         const k = side * cross;
         const a = onEdge ? 0 : (top ? 1 : -1) * Math.sqrt(1 - cross * cross);
         const at = (j * (nx + 1) + i) * 6;
-        const width = 33 - 2 * smooth(q / 0.36);
+        // Nest the proximal rows inside the tapered watch arm. Return
+        // to the full palm before the wrist and all finger contacts.
+        const width = (33 - 2 * smooth(q / 0.36)) * (side < 0 ? 0.67 + 0.33 * smooth((dist + 18) / 18) : 1);
         const length = center + cross * side * (31 + 12.4 * smooth((q - 0.4) / 0.42));
         const thumb = Math.max(0, -k) * Math.sin(v * Math.PI);
         let x = side * (length - 4.3 * thumb) + sx;

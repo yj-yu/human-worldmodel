@@ -99,6 +99,25 @@
       !!edge && Math.hypot(x - p[0], y - p[1]) <= Math.max(22, Math.hypot(edge[0] - p[0], edge[1] - p[1]))
     );
   }
+  // Use the posed case, including torso sway. With the arm alongside
+  // the body the dial is often edge-on. The visible strap is tappable
+  // too, but the watch on the far side must not steal a torso click.
+  function standbyHit(view, face, x, y) {
+    if (!face) return false;
+    const q = face.points;
+    const point = Array.from(q.subarray(0, 3)),
+      normal = Array.from(q.subarray(3, 6));
+    const centre = add(point, scale(normal, -0.019));
+    const toEye = unit(sub(view.eye, centre));
+    const cos = normal.reduce((sum, v, i) => sum + v * toEye[i], 0);
+    if (cos < -0.31) return false;
+    const p = view.project(centre);
+    if (!p) return false;
+    const edge = view.project(add(centre, scale(unit(cross(toEye, view.up ?? [0, 1, 0])), 0.037)));
+    return (
+      !!edge && Math.hypot(x - p[0], y - p[1]) <= Math.max(17, Math.hypot(edge[0] - p[0], edge[1] - p[1]))
+    );
+  }
   const cache = new Map();
   // Local case coordinates are millimetres. X runs toward the knuckles.
   function surface(detail) {
@@ -306,5 +325,5 @@
     );
     m.align(limb.wrist, [scale(z, -1), scale(x, -1), y], () => S.HomeAvatar.hand(m, [0, 0, 0], -1, 'wrist'));
   }
-  S.HomeWatchRig = Object.freeze({ pose, camera, hit, draw });
+  S.HomeWatchRig = Object.freeze({ pose, camera, hit, draw, standbyHit });
 })(globalThis);

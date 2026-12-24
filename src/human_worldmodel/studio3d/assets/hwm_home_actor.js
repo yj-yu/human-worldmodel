@@ -925,7 +925,7 @@
             S.HomeWatchRig.draw(m, reading, coarse);
             continue;
           }
-          S.HomeAvatar.sleeve(m, shoulder, elbow, wrist, coarse);
+          S.HomeAvatar.sleeve(m, shoulder, elbow, side < 0 ? along(elbow, wrist, 0.724) : wrist, coarse);
           const sleeve = along(elbow, wrist, 0.81);
           // Offset the skin cap into the palm to avoid a coplanar cuff seam.
           if (side > 0 && dish?.frame) {
@@ -942,9 +942,11 @@
               -Math.atan2(y, Math.hypot(x, z)),
             );
           } else if (!typing && (grip || cycling || board || (side > 0 && dish))) {
-            // Relaxed hands now include the whole rounded wrist. Only
-            // prop-specific grips need the older bridge through the cuff.
-            rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
+            // The watch already includes the exposed forearm. Close
+            // the left grip locally so a long cuff tube cannot protrude
+            // through the band on the bike or the window pull.
+            if (side < 0) ball(...wrist, 0.0304, 0.0304, 0.0304, skin, T.skin, 14);
+            else rod(sleeve, along(elbow, wrist, 1.04), 0.035, skin, T.skin, 14, 0.031);
           }
           limb(armStart, side);
           if (typing) S.HomeTypingSkin.draw(m, typing.hands[slot], coarse, elbow);
@@ -983,10 +985,8 @@
               side < 0 && !!dish && !coarse,
             );
           if (side < 0) {
-            rod(along(elbow, wrist, 0.938), along(elbow, wrist, 1.038), 0.045, 0x282a2b, T.metal, 16, 0.042);
-            const button = along(elbow, wrist, 0.985);
-            ball(button[0] - 0.038, button[1], button[2], 0.011, 0.022, 0.021, 0x5a6267, T.metal, 14);
-            ball(button[0] - 0.044, button[1], button[2], 0.007, 0.018, 0.017, 0x213338, T.ceramic, 14);
+            const roll = transfer ? chair.reach : desk || sits ? 1 : cycling ? 0.68 : 0;
+            S.HomeAvatar.wear(m, elbow, wrist, roll, coarse || !!dish);
           }
         }
       });

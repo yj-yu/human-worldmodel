@@ -6,6 +6,39 @@ import json
 from home_browser import ASSETS, launch, room_page
 from playwright.sync_api import sync_playwright
 
+# Render the idle arm without entering the sensor panel. Deliberately
+# retain the scene object while changing an observation at the same minute.
+STANDBY = """()=>{
+ const S=HWMStudio, M=S.HomeMesh, room=testRoom, canvas=document.getElementById('out');
+ const gl=canvas.getContext('webgl2'), W=canvas.clientWidth, H=canvas.clientHeight;
+ const data=S.HomeDay.initial().run.data;
+ const s={...S.HomePlayer.initial(),follow:true,plan:false,zoom:1,at:0,
+     data,minute:480,sunMinute:480,lights:'auto',temperature:22,humidity:50,air:1,opening:0};
+ const limb=S.HomeWatchRig.pose(s,0),target=limb.display;
+ const eye=M.add(target,M.scale(limb.world[2],.28));
+ const camera={frame:()=>({target,eye,up:limb.world[1],body:true,fov:.35})};
+ const view=S.HomeRender.camera(W,H,s,camera);
+ function draw(minute,hr){
+  s.minute=minute;
+  data.hr[0]=hr;
+  room.render(view,s,false);
+  if(!room.wristAt(view,W/2,H/2)||room.wristAt(view,0,0))throw new Error('Bad wrist target');
+  const x=gl.drawingBufferWidth,y=gl.drawingBufferHeight;
+  const n=2*Math.floor(.125*y);
+  const pixels=new Uint8Array(n*n*4);
+  gl.readPixels((x-n)>>1,(y-n)>>1,n,n,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+  if(gl.getError()||gl.isContextLost())throw new Error('Standby render failed');
+  return pixels;
+ }
+ const a=draw(480,57), b=draw(480,139), c=draw(541,139), d=draw(480,57);
+ function changed(u,v){
+   let count=0;
+   for(let i=0;i<u.length;i+=4)if(Math.abs(u[i]-v[i])+Math.abs(u[i+1]-v[i+1])+Math.abs(u[i+2]-v[i+2])>12)count++;
+   return count;
+ }
+ return {pulse:changed(a,b),minute:changed(b,c),replay:changed(a,d)};
+}"""
+
 COMPARE = """()=>{
  const S=HWMStudio, room=window.testRoom, canvas=document.getElementById('out'), gl=canvas.getContext('webgl2');
  const W=canvas.clientWidth,H=canvas.clientHeight;
@@ -69,6 +102,10 @@ def main():
                 "window.testRoom=HWMStudio.HomeRender.create(document.getElementById('out'),()=>{});void 0"
             )
             tab.wait_for_function("testRoom.info().ready", timeout=71000)
+            standby = tab.evaluate(STANDBY)
+            print(json.dumps(standby))
+            if min(standby["pulse"], standby["minute"]) < 20 or standby["replay"]:
+                raise AssertionError("Standby updates or rewind did not match")
             result = tab.evaluate(COMPARE)
             print(json.dumps(result, indent=2))
             if [z["reuse"] for z in result] != [1, 1, 0]:

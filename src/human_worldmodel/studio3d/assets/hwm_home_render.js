@@ -477,9 +477,14 @@
     // An optical update leaves all room displays and key caps intact.
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 1024, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     let lastClimate, lastDial;
+    const daily = document.createElement('canvas');
+    daily.width = daily.height = 512;
     function updateWall(scene, spec, rememberDial = false) {
       const watch = scene.wrist;
-      const change = watch && watch.token !== lastDial;
+      const minute = Math.floor(scene.minute || 0);
+      const hr = Math.round(scene.data?.hr?.[scene.at]);
+      const token = watch ? watch.token : 'daily/' + minute + '/' + hr;
+      const change = token !== lastDial;
       if (lastClimate === spec && !change && !rememberDial) return;
       gl.activeTexture(gl.TEXTURE6);
       gl.bindTexture(gl.TEXTURE_2D, weather);
@@ -489,8 +494,9 @@
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, panel);
       }
       if (change) {
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, 512, 0, gl.RGBA, gl.UNSIGNED_BYTE, watch.dial);
-        lastDial = watch.token;
+        if (!watch) S.HomeDial.standby(daily, minute, hr);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 512, 0, gl.RGBA, gl.UNSIGNED_BYTE, watch?.dial ?? daily);
+        lastDial = token;
       }
       if (rememberDial) gl.texSubImage2D(gl.TEXTURE_2D, 0, 512, 512, gl.RGBA, gl.UNSIGNED_BYTE, watch.dial);
       gl.generateMipmap(gl.TEXTURE_2D);
@@ -959,6 +965,7 @@
       dialBlocks = null,
       dialReuse = 0,
       dialView = null;
+    let standbyFace;
     let section = null,
       anatomy = null,
       sectionFailed = false;
@@ -1017,6 +1024,7 @@
       bodyKey = key;
       section = scene.section ? {} : null;
       const body = S.HomeActor.build({ ...scene, occlusion, headFrame, shades, section });
+      standbyFace = body.find((q) => q.standby);
       if (pads?.pose(a?.id === 'sofa' ? body : null)) cushion.update(pads.geometry.vertices);
       if (section) {
         section.blocks = S.HomeSection.indices(body);
@@ -1182,6 +1190,7 @@
         ready,
         glossReady,
         minute,
+        scene.wrist ? null : Math.round(scene.data?.hr?.[scene.at]),
         scene.night?.pulse,
         scene.night?.flash,
         sunKey,
@@ -1639,6 +1648,7 @@
       render,
       retain,
       inspectPose,
+      wristAt: (view, x, y) => S.HomeWatchRig.standbyHit(view, standbyFace, x, y),
       standingAt: (view, x, y) => S.HomeBalance.hit(view, x, y, occlusion),
       shirtAt,
       animateWeather: windows.animate,

@@ -109,8 +109,13 @@ function hands(body, chair) {
     assert.equal(cuff.m, M.Mat.sleeve);
     assert(gap(cuff) > 0, 'sleeve crosses the trousers');
     if (count === 1) {
-      const watch = body.slice(index + hand.length, index + hand.length + 5);
-      assert.equal(watch.at(-1).m, M.Mat.ceramic);
+      const start = index + hand.length;
+      const end = body.findIndex((q) => q.standby);
+      assert(end > start);
+      const watch = body.slice(start, end + 1);
+      assert.equal(watch[0].region, 23);
+      assert.equal(watch[1].region, 12);
+      assert.equal(watch.at(-1).m, M.Mat.display);
       assert(
         watch.every((e) => gap(e) > 0),
         'watch crosses the trousers',

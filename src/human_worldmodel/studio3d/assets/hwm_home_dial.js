@@ -21,6 +21,49 @@
     g.lineWidth = weight;
     g.stroke();
   }
+  // Standby displays the last simulated minute. Only the raised view
+  // estimates a pulse from the synthetic optical channels.
+  function standby(target, minute, hr) {
+    const g = target.getContext('2d');
+    const m = ((minute % 1440) + 1440) % 1440;
+    const t = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    g.save();
+    const gradient = g.createRadialGradient(132, 37, 22, 216, 135, 389);
+    gradient.addColorStop(0, '#193442');
+    gradient.addColorStop(0.64, '#06121a');
+    gradient.addColorStop(1, '#02080f');
+    g.fillStyle = gradient;
+    g.fillRect(0, 0, 512, 512);
+    g.translate(256, 256);
+    for (let i = 0; i < 60; i++) {
+      const major = i % 5 === 0,
+        now = i === m % 60;
+      g.fillStyle = now ? warm : i < m % 60 ? mint : major ? '#728793' : '#273d48';
+      const w = now ? 13 : major ? 8 : 5;
+      g.fillRect(-w / 2, -239, w, now ? 33 : major ? 24 : 14);
+      g.rotate(tau / 60);
+    }
+    g.fillStyle = white;
+    g.font = '680 128px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.fillText(t, 0, 9, 407);
+    g.fillStyle = mint;
+    g.font = '680 55px system-ui, sans-serif';
+    g.fillText('SIM', 0, -111);
+    if (Number.isFinite(hr)) {
+      g.fillStyle = red;
+      g.beginPath();
+      g.moveTo(-84, 111);
+      g.bezierCurveTo(-150, 57, -101, 37, -84, 63);
+      g.bezierCurveTo(-68, 37, -18, 57, -84, 111);
+      g.fill();
+      g.fillStyle = white;
+      g.font = '640 78px system-ui, sans-serif';
+      g.textAlign = 'left';
+      g.fillText(String(hr), -30, 108, 150);
+    }
+    g.restore();
+  }
   function display(target, read, key, clock, phase, history) {
     const g = target.getContext('2d');
     g.save();
@@ -128,5 +171,5 @@
     }
     g.restore();
   }
-  S.HomeDial = Object.freeze({ display, chart });
+  S.HomeDial = Object.freeze({ display, chart, standby });
 })(globalThis);
