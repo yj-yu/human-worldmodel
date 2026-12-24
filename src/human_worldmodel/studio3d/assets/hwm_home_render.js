@@ -743,7 +743,7 @@
       }
       gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
     }
-    function restoreRoom(w, h, smooth = false) {
+    function restoreRoom(w, h, smooth = false, image = roomImage) {
       if (smooth && smoothCopy === undefined) {
         try {
           smoothCopy = program(src.background, src.contour);
@@ -756,12 +756,43 @@
       gl.viewport(0, 0, w, h);
       gl.disable(gl.DEPTH_TEST);
       gl.activeTexture(gl.TEXTURE0 + 14);
-      gl.bindTexture(gl.TEXTURE_2D, roomImage);
+      gl.bindTexture(gl.TEXTURE_2D, image);
       gl.useProgram(pass.p);
       gl.uniform1i(pass.u.uFrame, 14);
       gl.bindVertexArray(null);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.DEPTH_TEST);
+    }
+    // The editor pauses the apartment clock. A rehearsal can replace all
+    // its render targets, including the anatomy background. Keep a single
+    // independent resolved frame on the GPU until this editor closes.
+    let returns = 0;
+    function retain() {
+      if (!software || quick || !ready || gl.isContextLost()) return null;
+      const image = gl.createTexture();
+      if (!image) return null;
+      const { width: w, height: h } = canvas;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.activeTexture(gl.TEXTURE0 + 14);
+      gl.bindTexture(gl.TEXTURE_2D, image);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, w, h, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
+      gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
+      return {
+        show() {
+          if (gl.isContextLost()) return;
+          if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+          }
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          restoreRoom(w, h, false, image);
+          returns++;
+          quick = false;
+        },
+        dispose: () => gl.deleteTexture(image),
+      };
     }
     let previous = null,
       lastData = null,
@@ -1591,6 +1622,7 @@
     }
     return {
       render,
+      retain,
       inspectPose,
       standingAt: (view, x, y) => S.HomeBalance.hit(view, x, y, occlusion),
       shirtAt,
@@ -1612,6 +1644,7 @@
         triangles,
         quick,
         reusedRoom,
+        returns,
         contourReady: !!smoothCopy,
         coverageFrames,
         dialReuse,

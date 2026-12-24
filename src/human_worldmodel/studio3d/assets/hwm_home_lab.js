@@ -523,6 +523,7 @@
     }
     function endComposer() {
       if (!composer) return;
+      scene.discardPlan();
       composer.dispose();
       composer = null;
       if (root.location.hash === '#world/compose') {
@@ -2476,6 +2477,7 @@
       scope,
       player,
       {
+        editor: () => composer,
         journey: () => journey ?? overnight?.scene,
         curtains: () => curtains,
         save: (blob, name) => a.save(blob, name),

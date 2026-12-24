@@ -445,7 +445,14 @@
       }
       section.command(k);
     }
+    let stillPlan = null;
+    function discardPlan() {
+      stillPlan?.image.dispose();
+      stillPlan = null;
+      delete scope.dataset.planReturns;
+    }
     function fallback() {
+      discardPlan();
       hideSection();
       weatherStop();
       endPose();
@@ -834,6 +841,16 @@
         endPose();
         return;
       }
+      const editor = callbacks.editor?.();
+      if (
+        stillPlan &&
+        (editor !== stillPlan.editor ||
+          w !== stillPlan.w ||
+          h !== stillPlan.h ||
+          stillPlan.ratio !== root.devicePixelRatio ||
+          stillPlan.glossy !== renderer?.info().glossy)
+      )
+        discardPlan();
       const journey = callbacks.journey?.();
       if (journey) {
         endPose();
@@ -857,6 +874,13 @@
         if (!scope.dataset.mode) updateLabels(w, h);
         journey.overlay(w, h, view);
         if (journey.moving) redraw();
+        return;
+      }
+      if (stillPlan) {
+        view = stillPlan.view;
+        stillPlan.image.show();
+        scope.removeAttribute('data-quick');
+        scope.dataset.planReturns = String(renderer.info().returns);
         return;
       }
       const scene = {
@@ -1143,6 +1167,27 @@
         if (!animate) weatherLast = null;
         scene.weatherTime = animate ? weatherTick(performance.now()) : weatherTime;
         renderer.render(view, scene, movingView || view.settling);
+        if (
+          editor &&
+          renderer.software &&
+          !wet &&
+          !movingView &&
+          !view.settling &&
+          !scene.cabinet &&
+          !anchored()
+        ) {
+          const image = renderer.retain();
+          if (image)
+            stillPlan = {
+              image,
+              editor,
+              view,
+              w,
+              h,
+              ratio: root.devicePixelRatio,
+              glossy: renderer.info().glossy,
+            };
+        }
         if (scene.stance) balance.locate(scene, view);
         if (scene.cabinet) showShelves(view, scene.cabinet === 1);
         const info = renderer.info();
@@ -1980,6 +2025,7 @@
         cancelAnimationFrame(frame);
         clearTimeout(still);
         clearTimeout(finishInput);
+        discardPlan();
         renderer?.dispose();
       },
       { once: true },
@@ -1987,6 +2033,7 @@
     redraw();
     return {
       redraw,
+      discardPlan,
       rest,
       cancel,
       go,
