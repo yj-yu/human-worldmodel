@@ -384,9 +384,7 @@
     const visibility = software ? S.HomeVisibility.create(fixed, geometry) : null;
     let submitted = 0;
     texture(0, false);
-    const random = M.create(66821).random;
-    const tex = Uint8Array.from({ length: 65536 }, () => Math.floor(random() * 256));
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 256, 0, gl.RED, gl.UNSIGNED_BYTE, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, src.grainMap());
     gl.generateMipmap(gl.TEXTURE_2D);
     const field = texture(1, true);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);

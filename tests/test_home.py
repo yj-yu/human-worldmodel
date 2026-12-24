@@ -5575,6 +5575,83 @@ def test_skyline_uses_home_activity_targets_and_stays_out_of_the_baked_room():
     """)
 
 
+def test_street_branches_keep_cutout_uvs_reproducible_and_indoor_grain_unchanged():
+    run("""
+    for(const key of ["math","home_mesh","home_room","home_materials"])
+      require("./hwm_"+key);
+    const {HomeMesh:G,HomeRoom:R,HomeMaterials:A}=HWMStudio;
+    const tex=A.grainMap(),noise=G.create(66821).random;
+    assert.deepEqual(tex,A.grainMap());
+    assert.equal(tex.length,256*256*4);
+    const tiles=Array.from({length:4},()=>({solid:0,empty:0,stem:0,values:new Set()}));
+    for(let i=0;i<65536;i++){
+      const x=i%256,y=i>>8;
+      assert.equal(tex[4*i],Math.floor(noise()*256));
+      const a=tex[4*i+1],tone=tex[4*i+2],green=tex[4*i+3];
+      assert(tone<=a && green<=a);
+      const tile=tiles[(x>>7)+2*(y>>7)];
+      if(!a)tile.empty++;
+      if(a===255)tile.solid++;
+      if(a===255&&!green)tile.stem++;
+      if(a)tile.values.add(tone);
+      if([0,127].includes(x%128)||[0,127].includes(y%128))assert.equal(a,0);
+    }
+    for(const row of tiles) {
+      assert(row.solid>1200&&row.empty>5200);
+      assert(row.stem>4&&row.values.size>100);
+    }
+    const room=R.build(),sprays=room.filter(p=>p.city?.kind===6);
+    assert(sprays.length>1000 && room.some(p=>p.city?.kind===8));
+    const {vertices,indices}=G.arrays(sprays);
+    const varieties=new Set();
+    for(let i=0;i<vertices.length;i+=13){
+      const u=vertices[i+11]-200,v=vertices[i+12];
+      const normal=vertices.slice(i+3,i+6);
+      assert(Math.abs(Math.hypot(...normal)-1)<1e-5);
+      assert(u>=0&&u<=1&&v>=0&&v%32<=1);
+      assert.equal(vertices[i+10],3);
+      varieties.add(Math.floor(v/32));
+    }
+    assert.deepEqual([...varieties].sort(),[0,1,2,3]);
+    // Reject collapsed geometry and collinear hinges on the curved sprays.
+    const pos=k=>vertices.slice(indices[k]*13,indices[k]*13+3);
+    for(let i=0;i<indices.length;i+=3){
+      const a=pos(i);
+      assert(Math.hypot(...G.cross(G.sub(pos(i+1),a),G.sub(pos(i+2),a)))>1e-4);
+    }
+    """)
+
+
+def test_window_visibility_keeps_all_boundary_rays_and_straddling_bounds():
+    run("""
+    const V=HWMStudio.HomeVisibility;
+    let seen=0;
+    for(const x of [-4.79,-4.2,-.6,1.8,3.76,4.93])
+      for(const y of [.17,1.59,2.65])
+        for(const z of [-3.74,-2.41,.5,3.61]){
+          const eye=[x,y,z],cones=V.windowCones(eye);
+          for(const bank of M.glazing)
+            for(const [l,b,r,t] of bank.panes)
+              for(const across of [l,.5*(l+r),r])for(const up of [b,.5*(b+t),t]){
+                const point=bank.axis===0?[bank.at,up,across]:[across,up,bank.at];
+                for(const factor of [1,1.04,2.3,12.7,65]){
+                  const p=point.map((v,i)=>eye[i]+(v-eye[i])*factor);
+                  assert(V.throughWindow([...p,...p],cones),[eye,point,factor]);
+                  const extended=p.map((v,i)=>v+([3,.5,7][i]));
+                  assert(V.throughWindow([...p,...extended],cones));
+                  seen++;
+                }
+              }
+        }
+    assert.equal(seen,9720);
+    const cones=V.windowCones([0,1.66,0]);
+    assert(!V.throughWindow([-60,-13,37,-45,3,50],cones));
+    assert(!V.throughWindow([0,14,-15,1,17,-11],cones));
+    assert(V.throughWindow([2.01,1.1,-4,2.52,1.3,-3.96],cones));
+    assert(V.throughWindow([-10,1,-.4,-9.8,1.5,.35],cones));
+    """)
+
+
 def test_home_sun_settings_round_trip_only_for_valid_nondefault_views():
     run("""
     for(const name of ['player','archive'])require('./hwm_home_'+name);

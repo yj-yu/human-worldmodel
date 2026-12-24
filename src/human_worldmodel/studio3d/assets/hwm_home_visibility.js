@@ -180,6 +180,46 @@
     }
     return indices;
   }
+  // From inside this apartment every ray to the street crosses a north
+  // or west window. Test a whole patch against the four planes through
+  // the eye and the sides of each opening. The extra centimetre includes
+  // the difference between the virtual glazing and the physical sill.
+  function windowCones(eye) {
+    const cones = [];
+    for (const { axis, at, panes } of S.HomeMap.glazing) {
+      const across = 2 - axis,
+        range = eye[axis] - at;
+      for (const [l, b, r, t] of panes) {
+        const cone = [];
+        function edge(i, limit, sign) {
+          const slope = (limit - eye[i]) * sign;
+          const n = [0, 0, 0];
+          n[axis] = slope;
+          n[i] = range * sign;
+          const [a, b, c] = n;
+          cone.push({
+            a,
+            b,
+            c,
+            d: -(a * eye[0] + b * eye[1] + c * eye[2]),
+            x: a > 0 ? 3 : 0,
+            y: b > 0 ? 4 : 1,
+            z: c > 0 ? 5 : 2,
+          });
+        }
+        edge(across, l - 0.01, 1);
+        edge(across, r + 0.01, -1);
+        edge(1, b - 0.01, 1);
+        edge(1, t + 0.01, -1);
+        cones.push(cone);
+      }
+    }
+    return cones;
+  }
+  function throughWindow(box, cones) {
+    for (let i = 0; i < cones.length; i++) if (!outside(box, cones[i])) return true;
+    return false;
+  }
   function create(patches, geometry) {
     let index = 0,
       base = 0;
@@ -195,7 +235,7 @@
         const [x, y, z, a, d, c] = p.points;
         back = [a, d, c, -x * a - y * d - z * c];
       }
-      return { box: b, layer: p.layer, exact, fast, back };
+      return { box: b, layer: p.layer, exact, fast, back, thin: p.city?.thin };
     });
     const out = new Uint32Array(index);
     const walls = S.HomeMap.walls;
@@ -205,6 +245,7 @@
       const clip = planes(vp, frame);
       const [x, y, z] = eye;
       const indoor = !plan && !mirror && x >= -4.8 && x <= 5 && z >= -3.75 && z <= 3.75 && y > 0 && y < 2.72;
+      const cones = indoor ? windowCones(eye) : null;
       let n = 0;
       for (let i = 0; i < items.length; i++) {
         const o = items[i],
@@ -212,7 +253,9 @@
         if (plan && (o.layer === 2 || o.layer === 3 || (o.layer === 1 && b[1] > 0.651))) continue;
         if (mirror && b[0] >= mirror) continue;
         if (bank && (o.layer === 3 || b[bank.axis + 3] < bank.at + 0.063)) continue;
+        if (quick && o.thin) continue;
         if (outside(b, clip)) continue;
+        if (cones && o.layer === 3 && !throughWindow(b, cones)) continue;
         const a = o.back;
         if (quick && indoor && a && a[0] * x + a[1] * y + a[2] * z + a[3] < -0.0001) continue;
         if (quick && indoor && hidden(b, eye, walls)) continue;
@@ -224,5 +267,15 @@
     }
     return { choose };
   }
-  S.HomeVisibility = Object.freeze({ create, bounds, planes, outside, hidden, openings, aperture });
+  S.HomeVisibility = Object.freeze({
+    create,
+    bounds,
+    planes,
+    outside,
+    hidden,
+    openings,
+    aperture,
+    windowCones,
+    throughWindow,
+  });
 })(globalThis);

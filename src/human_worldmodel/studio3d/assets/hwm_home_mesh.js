@@ -461,7 +461,12 @@
             // Full floors and windows in the facade's local frame. City
             // styles occupy disjoint spans of at most 31 columns.
             const { kind, bays, floors, side, seed } = city;
-            vertices[p + 11] = 32 * kind + bays * (side ? j / ny : i / nx);
+            // A multisampled edge can interpolate outside the triangle.
+            // Keep cutout leaves clear of the neighbouring road material.
+            vertices[p + 11] =
+              kind === 6
+                ? 200.5 + (i / nx - 0.5) * sprayWidth(j / ny)
+                : 32 * kind + bays * (side ? j / ny : i / nx);
             vertices[p + 12] = 32 * seed + floors * (side ? i / nx : j / ny);
           } else if (layer === 4 && m === Mat.display) {
             // Interpolate texture coordinates in the display plane. A fan
@@ -514,7 +519,11 @@
     }
     return blocks;
   }
+  // Trim empty corners of the sprig texture. The chart and the geometry
+  // use the same cross section, so this never stretches a twig sideways.
+  const sprayWidth = (v) => (v === 0 ? 0.46 : v === 1 ? 0.62 : 1);
   S.HomeMesh = Object.freeze({
+    sprayWidth,
     Mat,
     create,
     layout,

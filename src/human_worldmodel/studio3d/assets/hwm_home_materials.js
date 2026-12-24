@@ -228,24 +228,23 @@ flat in int material,layer;
 in vec2 chart;
 in vec3 roomLight;
 `;
-  // The same coverage test is used before writing the deferred buffers
-  // and before forward shading. It is anchored to the branches in metres.
+  // Sample the mip level on the original spray in the geometry pass.
+  // Share filtered coverage between stills, reflections and motion.
   const crowns = `
-vec3 leafy(vec3 p, vec3 n){
- vec3 w=n*n;
- w/=max(.001,w.x+w.y+w.z);
- vec3 q=p+.19*n;
- vec3 low=vec3(textureLod(grain,q.yz*.013,0.).r,textureLod(grain,q.zx*.014,0.).r,
-               textureLod(grain,q.xy*.011,0.).r);
- vec3 mid=vec3(textureLod(grain,q.yz*.047,0.).r,textureLod(grain,q.zx*.049,0.).r,
-               textureLod(grain,q.xy*.052,0.).r);
- vec3 high=vec3(textureLod(grain,q.yz*.119,0.).r,textureLod(grain,q.zx*.121,0.).r,
-               textureLod(grain,q.xy*.132,0.).r);
- return vec3(dot(low,w),dot(mid,w),dot(high,w));
-}
-bool gapInCrown(vec3 p,vec3 n,vec3 field){
- float angle=abs(dot(normalize(vec3(0.,1.5,-3.48)-p),normalize(n)));
- return dot(field,vec3(.54,.22,.24))+.336*angle<.622;
+vec3 sprigAt(vec2 uv){
+ float variety=floor(uv.y*(1./32.)+.5);
+ vec2 local=vec2(uv.x-200.,uv.y-variety*32.);
+ vec2 tile=vec2(mod(variety,2.),floor(variety*.5));
+ // Use projected leaf area instead of the longest axis. In profile an
+ // anisotropic spray can cover a fraction of a pixel in just one axis.
+ vec2 a=dFdx(uv)*128., b=dFdy(uv)*128.;
+ float det=abs(a.x*b.y-a.y*b.x);
+ float lod=clamp(.5*log2(max(1.,det))-.35,0.,2.53);
+ vec3 data=textureLod(grain,.5*(tile+clamp(local,.008,.992)),lod).gba;
+ float slope=det/max(1.,dot(a,a)+dot(b,b));
+  vec2 edge=min(local,1.-local);
+ data*=smoothstep(.093,.235,slope)*smoothstep(0.,.042,min(edge.x,edge.y));
+ return vec3(data.r,data.gb/max(data.r,.01));
 }
 `;
   const capture = (fabric, food) => `#version 300 es
@@ -269,13 +268,16 @@ ${fabric}
 ${food}
 void main(){
 ${cutaway}
- if(material==15 && chart.x>=192. && chart.x<224. && gapInCrown(P,N,leafy(P,N)))discard;
  worldZ=vec4(P,gl_FragCoord.z);
  normalU=vec4(N,chart.x);
  // Keep fwidth and mip level selection on the original surface, before
  // the resolve step sees adjacent pixels belonging to other objects.
  // The ambient volume only supplies light on the moving figure (layer 4).
  vec3 payload=roomLight;
+ if(material==15 && chart.x>=192. && chart.x<224.){
+   payload=sprigAt(chart);
+   if(payload.r<.367)discard;
+ }
  float payloadV=chart.y;
  // Use neighbours on the intake surface. Resolving dFdx after capture
  // would span the room behind it around its silhouette and panel edges.
@@ -335,7 +337,7 @@ bool sameSurface(vec4 v){
  return int(v.a*255.+.5)==8*material+layer;
 }
 void main(){
- if(material==15 && chart.x>=192. && chart.x<224. && gapInCrown(P,N,leafy(P,N)))discard;
+ if(material==15 && chart.x>=192. && chart.x<224. && sprigAt(chart).r<.367)discard;
  ivec2 p=ivec2(gl_FragCoord.xy);
  vec4 centre=texelFetch(uWorldZ,p,0);
  vec3 delta=centre.xyz-P;
@@ -1261,7 +1263,9 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  float dist=length(P-uEye),dusk=sat(.96-uLight.y),spec=.03;
  // Smooth normals on the fully enclosed sleeve can graze the view
  // along the shoulder. Keep outward normals on that silhouette.
- if(dot(n,v)<-.01 && m!=29)n=-n;
+ // Foliage normals represent exposure on a crown. Flipping them for
+ // the viewer would move sunlight and snow as the camera turns.
+ if(dot(n,v)<-.01 && m!=29 && !(m==15&&chart.x>=192.&&chart.x<224.))n=-n;
  vec3 a=abs(n);
  vec2 uv=a.y>.64?P.xz:(a.x>a.z?P.zy:P.xy);
  vec3 l=texture(baked,chart).rgb;
@@ -1393,17 +1397,30 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
      float fringe=exp(-8.*max(.0,wall));
      albedo+=glow*lit*fringe*(1.-opening)*.062;
    }else if(style==6){
-     // Foliage clumps turn from deep blue green to yellow in the sun.
-     vec3 tint=leafy(P,N);
-#ifndef DEFERRED
-     if(gapInCrown(P,N,tint))discard;
+     // The shade of each leaf includes its fold, the local density of
+     // branches, light passed through the crown and warm edge sunlight.
+#ifdef DEFERRED
+     vec3 tint=roomLight;
+#else
+     vec3 tint=sprigAt(chart);
+     if(tint.r<.367)discard;
 #endif
-     float shade=dot(tint,vec3(.57,.33,.1));
-     float crown=smoothstep(-.42,.98,n.y+1.36*(shade-.5));
-     albedo*=.338+.777*crown+.54*(tint.y-.5)+.681*(tint.z-.5)+.457*(tint.x-.5);
-     albedo+=vec3(.236,.176,.043)*(.26+.74*crown)*uLight.y*max(.03,n.y+.18);
-     albedo+=vec3(.084,.123,.041)*uLight.x*smoothstep(.17,.93,shade);
-     if(uWeather>2.5) albedo=mix(albedo,vec3(.96,.977,1.)*light,crown*.82);
+     float young=smoothstep(.4,1.,tint.z);
+     float glow=smoothstep(.1,.99,tint.y);
+     float crown=smoothstep(-.75,.89,n.y+.55*(tint.y-.5));
+     float key=dot(n,uBeam);
+     float sun=uLight.y*smoothstep(-.38,.927,key)*(.45+.55*glow)*(.22+.78*crown);
+     float leaf=smoothstep(.09,.39,tint.z);
+     vec3 grass=C*mix(vec3(.727,.902,.698),vec3(1.326,1.104,.68),young);
+     vec3 dye=mix(vec3(.25,.218,.145),grass,leaf);
+     float occlusion=.642+.288*crown+.28*glow;
+     albedo=dye*occlusion*(ambient*weather*(.57+.723*glow)+direct*sun*.713);
+     albedo+=vec3(.109,.084,.018)*sun*crown*leaf;
+     if(uWeather>2.5) albedo=mix(albedo,vec3(.947,.97,1.)*light,smoothstep(.29,.87,crown)*.941);
+   }else if(style==8){
+     // Long grooves follow the grain rather than the illuminated edge.
+     float ridges=textureLod(grain,vec2(.12*P.x+.135*P.z,.009*P.y),.43).r;
+     albedo*=.55+.417*ridges+.234*sunlit;
    }else if(style==5){
      vec2 lane=P.z> -20.3 ? P.zx : P.xz;
      float road=1.-smoothstep(2.8,3.11,abs(lane.y+23.24));
@@ -2433,7 +2450,116 @@ void main(){
   }
   result=vec4(mix(sharp,sqrt(sum/w),smoothstep(.93,2.21,k)),1.);
 }`;
+  // Small leafy twigs share the otherwise unused channels of the existing
+  // noise texture. Coverage, value and chlorophyll are premultiplied before
+  // downsampling, so a distant branch never picks up the transparent border.
+  function grainMap() {
+    const N = 256,
+      tex = new Uint8Array(N * N * 4);
+    const noise = S.HomeMesh.create(66821).random;
+    for (let i = 0; i < tex.length; i += 4) tex[i] = Math.floor(noise() * 256);
+    const R = S.HomeMesh.create(247086).random;
+    const t = 256,
+      field = new Uint8Array(t * t * 2);
+    function stroke(x, y, a, b, half, bend, shade, leaf) {
+      const dx = a - x,
+        dy = b - y,
+        length = Math.hypot(dx, dy),
+        pad = half + Math.abs(bend) + 1;
+      const x0 = Math.max(2, Math.floor(Math.min(x, a) - pad)),
+        x1 = Math.min(t - 3, Math.ceil(Math.max(x, a) + pad)),
+        y0 = Math.max(2, Math.floor(Math.min(y, b) - pad)),
+        y1 = Math.min(t - 3, Math.ceil(Math.max(y, b) + pad));
+      for (let j = y0; j <= y1; j++)
+        for (let i = x0; i <= x1; i++) {
+          const u = ((i - x) * dx + (j - y) * dy) / (length * length);
+          if (u < 0 || u > 1) continue;
+          const arc = 4 * u * (1 - u);
+          const v = ((j - y) * dx - (i - x) * dy) / length - bend * arc;
+          const span = leaf ? half * arc * (1.35 - 0.7 * u) : half * (1 - 0.33 * u);
+          if (Math.abs(v) > span) continue;
+          const k = 2 * (j * t + i);
+          const tone = leaf
+            ? shade + 19 * (u - 0.5) + (v < 0 ? 12 : -11) + (Math.abs(v) < 0.58 ? 27 : 0)
+            : shade;
+          field[k] = Math.max(1, Math.min(255, tone));
+          field[k + 1] = leaf;
+        }
+    }
+    function sprig(x, y, theta, length, rank, tone) {
+      const a = x + length * Math.sin(theta),
+        b = y + length * Math.cos(theta);
+      stroke(x, y, a, b, 0.72 + 0.518 * rank, 0.3, 72 + 10 * rank, 0);
+      if (rank > 0) {
+        const count = rank === 3 ? 5 : rank === 2 ? 3 : 2;
+        for (let j = 0; j < count; j++) {
+          const f = (j + 0.69 + 0.27 * R()) / count;
+          const ang = theta + (j === count - 1 ? 0.3 - R() * 0.6 : (j % 2 ? -1 : 1) * (0.5 + 0.726 * R()));
+          sprig(
+            x + (a - x) * f,
+            y + (b - y) * f,
+            ang,
+            length * (0.55 + 0.102 * R()),
+            rank - 1,
+            tone + 28 * (R() - 0.41),
+          );
+        }
+      } else {
+        const n = 3 + Math.floor(R() * 3);
+        for (let k = 0; k < n; k++) {
+          const p = (k + 0.61) / n,
+            alpha = theta + (k % 2 ? 1 : -1) * (0.45 + 1.08 * R());
+          const u = x + p * (a - x),
+            v = y + p * (b - y),
+            l = 9 + 14 * R();
+          stroke(
+            u,
+            v,
+            u + l * Math.sin(alpha),
+            v + l * Math.cos(alpha),
+            l * (0.14 + 0.175 * R()),
+            (R() - 0.5) * 7.4,
+            tone + 78 * (R() - 0.52),
+            94 + R() * 158,
+          );
+        }
+      }
+    }
+    for (let tile = 0; tile < 4; tile++) {
+      field.fill(0);
+      // Stagger both sides of the leader, leaving a few open pockets.
+      for (const [theta, length, tone] of [
+        [-0.814, 61, 104],
+        [0.711, 64, 116],
+        [-0.207, 81, 143],
+        [0.257, 91, 160],
+      ]) {
+        sprig(128, 5, theta + 0.32 * (R() - 0.5), length * (0.93 + 0.1 * R()), 3, tone);
+      }
+      const ox = (tile % 2) * 128,
+        oy = (tile >> 1) * 128;
+      for (let y = 0; y < 128; y++)
+        for (let x = 0; x < 128; x++) {
+          const idx = (x * 2 + y * 2 * t) * 2,
+            i = ((y + oy) * N + x + ox) * 4;
+          let n = 0,
+            shade = 0,
+            green = 0;
+          for (let j = 0; j < 4; j++) {
+            const k = idx + ((j % 2) + (j >> 1) * t) * 2;
+            if (field[k]) n++;
+            shade += field[k];
+            green += field[k + 1];
+          }
+          tex[i + 1] = Math.round(n * 63.75);
+          tex[i + 2] = Math.round(shade * 0.25);
+          tex[i + 3] = Math.round(green * 0.25);
+        }
+    }
+    return tex;
+  }
   S.HomeMaterials = Object.freeze({
+    grainMap,
     focus,
     coverage,
     vs,

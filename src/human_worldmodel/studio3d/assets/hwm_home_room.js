@@ -428,14 +428,40 @@
       mesh.patches.at(-3).city = skin(5);
       box(0, -14.88, -14.77, 142, 5.52, 9.48, 0x8c8c79);
       box(0, -12.11, -14.77, 142, 0.12, 9.31, 0x707942);
-      // Branch groups grow in different directions. Leave irregular
-      // gaps between crowns and between the individual sprays of leaves.
+      // Build a stable network of tapered stems first. Grow curved sprays
+      // from their tips, with neighbouring leaves turning different ways.
+      // Their independent seed keeps all later buildings and pots in place.
       function tree(j, x, z, tall) {
-        const base = -12.081;
-        const bark = 0x5e483b;
-        const tip = [x, base + tall - 0.73, z];
-        rod([x, base, z], tip, 0.227, bark, T.city, 6, 0.067, false);
+        const base = -12.081,
+          bark = 0x524539;
         const crown = pick(leaf);
+        const random = S.HomeMesh.create(1387 + 81671 * j).random;
+        const near = Math.abs(x) < 24 && Math.abs(z) < 24;
+        const branch = (p, q, from, to, n) => {
+          rod(p, q, from, bark, T.city, n, to, false);
+          mesh.patches.at(-1).city = skin(8);
+        };
+        const leader = [[x, base, z]];
+        const levels = near ? 6 : 2;
+        const tiltA = 0.5 * j,
+          tiltB = 2.7 * j;
+        for (let i = 1; i <= levels; i++) {
+          const v = i / levels;
+          const p = [
+            x + v * (0.34 * Math.sin(tiltA) + 0.205 * Math.sin(tiltB + i * 1.54)),
+            base + v * (tall - 0.73),
+            z + v * (0.21 * Math.cos(tiltB) + 0.175 * Math.cos(tiltA + i * 1.93)),
+          ];
+          const radius = 0.214 - 0.151 * v;
+          branch(leader[i - 1], p, radius + 0.151 / levels, radius, 7);
+          leader.push(p);
+        }
+        // A side branch starts on the centre line of its own trunk section.
+        function stem(y) {
+          const u = Math.min(levels, Math.max(0, ((y - base) * levels) / (tall - 0.73)));
+          const i = Math.min(levels - 1, Math.floor(u));
+          return leader[i].map((n, k) => n + (leader[i + 1][k] - n) * (u - i));
+        }
         for (let l = 0; l < 13; l++) {
           const a = l * 2.39 + 0.77 * R(),
             r = l ? 0.52 + 1.97 * R() : 0;
@@ -443,25 +469,53 @@
           const w = 0.991 + 0.724 * R();
           const X = x + r * Math.sin(a),
             Z = z + r * Math.cos(a);
+          const hub = l ? [X, h - w * 0.6, Z] : leader.at(-1);
           if (l) {
-            const fork = [x, h - 2.47 - R() * 0.45, z];
-            rod(fork, [X, h, Z], 0.087, bark, T.city, 4, 0.031, false);
+            const root = stem(h - 2.63 - R() * 0.51);
+            const knuckle = [
+              x + 0.66 * (X - x) + (random() - 0.5) * 0.53,
+              root[1] + (hub[1] - root[1]) * 0.48,
+              z + 0.66 * (Z - z) + (random() - 0.5) * 0.53,
+            ];
+            if (near) {
+              branch(root, knuckle, 0.087, 0.047, 5);
+              branch(knuckle, hub, 0.049, 0.015, 4);
+            } else branch(root, hub, 0.083, 0.019, 4);
           }
-          const scaleY = 0.729 + 0.468 * R();
-          const phase = a + 4.86 * j;
-          // Ripples in the radius break up the silhouette at each fork.
-          patch(7, 4, 1, 1, l % 3 === 1 ? pick(leaf) : crown, T.city, (u, v) => {
-            const t = 2 * pi * u,
-              phi = (v - 0.5) * pi;
-            const N = [Math.cos(t) * Math.cos(phi), Math.sin(phi), Math.sin(t) * Math.cos(phi)];
-            const r =
-              w *
-              (1 +
-                0.182 * Math.cos(3 * t + phi + phase) * Math.cos(phi) +
-                0.097 * Math.sin(6 * phi + 2 * phase));
-            return [[X + r * N[0], h + r * scaleY * N[1], Z + r * N[2]], N];
-          });
-          mesh.patches.at(-1).city = skin(6);
+          const scaleY = 0.729 + 0.468 * R(),
+            col = l % 3 === 1 ? pick(leaf) : crown;
+          for (let k = 0; k < (near ? 9 : 5); k++) {
+            const yaw = a + 2.4 * k + random() * 0.46,
+              side = Math.cos(yaw),
+              forward = Math.sin(yaw);
+            const up = k === 0 ? 1.46 : k > 6 ? -0.1 + random() * 0.51 : 0.611 + random() * 0.932;
+            const reach = k === 0 ? 0.32 : 1.16 + random() * 0.563;
+            const twist = (random() - 0.5) * 1.27;
+            const lean = 0.84 + random() * 0.42;
+            const span = w * (1.38 + random() * 0.521);
+            const face = side * Math.sin(a) - forward * Math.cos(a);
+            patch(1, 2, 1, 1, col, T.city, (u, v) => {
+              const s = (u - 0.5) * span * S.HomeMesh.sprayWidth(v);
+              const curve = v * (1 - v);
+              const offset = (reach * v - 0.237 * curve) * w;
+              const turn = yaw + twist * (v - 0.27);
+              const dx = s * Math.cos(turn) + forward * offset;
+              const dz = -s * Math.sin(turn) + side * offset;
+              const y = (v * up * lean + curve * 1.31) * scaleY * w + twist * s * 0.57;
+              const normal = S.HomeMesh.unit([
+                dx + 0.393 * Math.sin(a),
+                y / w - 0.63 + 0.154 * face - 0.091 * r,
+                dz + 0.393 * Math.cos(a),
+              ]);
+              return [[hub[0] + dx, hub[1] + y, hub[2] + dz], normal];
+            });
+            // Keep the leader and alternating outer twigs in the moving
+            // software view. Other renderers always see the complete tree.
+            mesh.patches.at(-1).city = {
+              ...skin(6, 1, 1, false, Math.floor(random() * 4)),
+              thin: k === 2 || k === 4 || k === 5 || k === 8,
+            };
+          }
         }
       }
       for (let j = 0; j < 23; j++) tree(j, -65 + j * 5.88, -12.46 - R() * 5.03, 9.74 + R() * 2.817);
