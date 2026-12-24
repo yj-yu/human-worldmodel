@@ -588,7 +588,8 @@
     }
     // Convert the shared world point to head coordinates after the
     // pelvis, torso, neck and head have all been posed.
-    let focus = null;
+    let focus = null,
+      focusWeight = 1;
     function head() {
       const jaw = dish ? S.HomeJaw.pose(dish) : null;
       const eye = m.world([0, 0, 0]);
@@ -606,13 +607,16 @@
           axis[i] = 1;
           const p = S.HomeMesh.sub(m.world(axis), eye);
           if (headFrame) headFrame.set(p, 4 * i);
-          if (gaze) target[i] = p[0] * gaze[0] + p[1] * gaze[1] + p[2] * gaze[2];
+          if (gaze) {
+            const point = p[0] * gaze[0] + p[1] * gaze[1] + p[2] * gaze[2];
+            target[i] = target[i] * (1 - focusWeight) + point * focusWeight;
+          }
         }
       }
       if (motion?.look) {
         // Keep the point of regard close to a held object.
         const near = focus && !walking && kind !== 'ergometer' && action?.id !== 'desk';
-        const forward = Math.max(0.17, -target[2] - 0.083) * (near ? 0.22 : 1);
+        const forward = Math.max(0.17, -target[2] - 0.083) * (near ? 1 - 0.78 * focusWeight : 1);
         target[0] += motion.look[0] * forward;
         target[1] += motion.look[1] * forward;
       }
@@ -720,7 +724,10 @@
           else if (board) focus = m.world(along(board.base, [0, 1.35, -1.4], walking ? 0.76 : 0.25));
           else if (desk) focus = m.world(typing ? S.HomeTypingRig.aim(typing) : [0.018, 1.157, -0.524]);
           else if (cycling) focus = m.world([0, 1.339, -1.088]);
-          else if (walking) focus = m.world([0, 1.431, -3.2]);
+          else if (chair?.focus) {
+            focus = chair.focus;
+            focusWeight = chair.relax;
+          } else if (walking) focus = m.world([0, 1.431, -3.2]);
         }
         if (board) S.HomeTray.carry(m, tray, board, false, shades, trayPlate);
         const axes = core ? S.HomeMesh.basis(turn, bend, -lean) : null;
@@ -784,12 +791,14 @@
           capsule(2 + slot, hip, knee, 0.09, 0.068);
           capsule(10 + slot, knee, ankle, 0.066, 0.047);
           const waist = m.patches.length;
+          // Keep the same surface beneath the hands when switching
+          // between a moving view and a still on the sofa.
           S.HomeAvatar.trousers(
             m,
             hip,
             knee,
             ankle,
-            coarse,
+            coarse && !couch,
             axes
               ? {
                   torso,

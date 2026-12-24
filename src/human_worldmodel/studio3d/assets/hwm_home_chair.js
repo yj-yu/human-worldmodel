@@ -60,13 +60,16 @@
     return { fold, setback: distance / depth, lean };
   }
 
+  // Each transfer includes the short, unmeasured time to settle back
+  // or lean forward. Only compress minutes once the body is at rest.
+  const settle = 0.68;
   function timeline(from) {
     const initial = { heading: from };
     S.HomeFootsteps.face(initial, west, 0);
     const spin = initial.pivot ? initial.pivot.seconds * initial.pivot.count : 0;
     const down = spin,
       rest = down + seconds('lower'),
-      up = rest + 1.35,
+      up = rest + 2 * settle + 3.46,
       turn = up + seconds('rise');
     return { down, rest, up, turn, length: turn + spin };
   }
@@ -113,6 +116,35 @@
       fraction: clamp(fraction),
     };
   }
+  // A compact illustration of the hold, outside the two marker traces.
+  // Use fixed room targets. Eyes lead the head, then the shoulders and
+  // hands shift a little on the thighs. A seek is independent of history.
+  function repose(t, duration) {
+    const r = smooth(Math.min(t, duration - t) / settle);
+    const pose = sample('lower', 1, r);
+    const { root: body, y } = pose.gait;
+    const { sink, window } = S.HomeMap.stations;
+    const glance = (seconds) => smooth((seconds - 1.48) / 1.09) * (1 - smooth((seconds - 3.44) / 1.35));
+    const target = (seconds) => sink[1].map((a, i) => mix(a, window[1][i], glance(seconds)));
+    const [x, h, z] = target(t);
+    const dx = pose.center[0] - x,
+      dz = z - pose.center[1];
+    const turn = Math.atan2(dz, dx) * r;
+    const shift = (1 - 2 * glance(t - 0.27)) * r;
+    body.chest = 0.124 * shift;
+    body.bend = -0.045 * shift;
+    body.lean += (0.016 + 0.042 * Math.sin(t * 1.52 + 0.37) ** 2) * r;
+    const pitch = Math.atan2(h - y - 0.684, Math.hypot(dx, dz));
+    return {
+      ...pose,
+      stage: 'rest',
+      shift,
+      yaw: turn * 0.72 - body.chest,
+      pitch: mix(-0.0189 + 0.47 * (body.lean - 0.035), body.lean + 0.72 * pitch, r),
+      focus: target(t + 0.13),
+      look: turn * 0.72,
+    };
+  }
   function frame(action, heading = Math.PI / 2) {
     const from = action.facing ?? heading;
     const times = timeline(from),
@@ -136,7 +168,7 @@
       };
     }
     if (t < rest) return sample('lower', (t - down) / (rest - down));
-    if (t < up) return { ...sample('lower', 1, smooth(Math.min(t - rest, up - t) / 0.48)), stage: 'rest' };
+    if (t < up) return repose(t - rest, up - rest);
     return sample('rise', (t - up) / (turn - up));
   }
   function phase(from, direction, progress) {
@@ -152,7 +184,7 @@
     return {
       p: [pose.center[0] - head, pose.center[1]],
       height: pose.gait.y + 0.54314 + 0.53 * (Math.cos(lean) - Math.cos(0.035)),
-      yaw: pose.angle + 0.19 * (pose.relax || 0),
+      yaw: pose.angle - (pose.look ?? 0),
       pitch: mix(pitch, -0.214 - 0.085 * pose.fold - 0.36 * (lean - 0.035), tilt),
     };
   }
@@ -167,8 +199,13 @@
     const free = [x, shoulder[1] - upper * Math.cos(0.15), shoulder[2] + upper * Math.sin(0.15)];
     const rest = [x, free[1] - 0.261 * Math.cos(0.449), free[2] - 0.261 * Math.sin(0.449)];
     const up = unit([0, -knee[2], knee[1] - hip[1]]);
-    const palm = add(add(hip, scale(sub(knee, hip), 0.53)), scale(up, 0.118));
-    palm[0] += 0.016 * side;
+    // A few centimetres of asymmetric glide on the taper of the denim.
+    // Use the same wrist for inverse kinematics, contact and shadows.
+    const weight = pose.shift === undefined ? 0 : pose.relax;
+    const alongLeg = 0.53 - 0.031 * weight + 0.061 * side * (pose.shift || 0);
+    const height = mix(0.118, 0.108 + (0.53 - alongLeg) * 0.034, weight);
+    const palm = add(add(hip, scale(sub(knee, hip), alongLeg)), scale(up, height));
+    palm[0] += mix(0.016, 0.013, weight) * side;
     const arc = 4 * r * (1 - r);
     const wrist = palm.map((v, i) => mix(rest[i], v, r));
     wrist[0] += 0.068 * arc * side;
@@ -193,13 +230,14 @@
       add(scale(axis, along), scale(normal, Math.sqrt(Math.max(0, 0.28 ** 2 - along * along)))),
     );
     const hand = add(shoulder, scale(axis, d));
-    const pitch = Math.max(-0.35, Math.atan2(knee[1] - hip[1], -knee[2])) * r;
+    const pitch = Math.max(-0.35, Math.atan2(knee[1] - hip[1], -knee[2])) * r - 0.056 * weight;
+    const yaw = -0.156 * side * weight;
     const tip = add(hand, [
-      -0.022 * side,
+      (-0.022 + 0.022 * weight) * side,
       -0.144 + 0.135 * r + 0.138 * Math.sin(pitch),
       -0.018 - 0.12 * r * Math.cos(pitch),
     ]);
-    return { elbow, wrist: hand, tip, pitch };
+    return { elbow, wrist: hand, tip, pitch, yaw };
   }
 
   // Cushion profile under the thigh. The denim compresses against the
@@ -215,7 +253,8 @@
   // Hands, hips and feet move at real speed at the two ends of a rest.
   // Only the seated interval compresses the intervening virtual minutes.
   function clock(facing, minutes) {
-    return warp(timeline(facing), minutes);
+    const times = timeline(facing);
+    return warp({ ...times, rest: times.rest + settle, up: times.up - settle }, minutes);
   }
   function warp({ rest, up, length }, minutes) {
     const duration = minutes * 60;

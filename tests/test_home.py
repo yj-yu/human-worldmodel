@@ -574,6 +574,7 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
         "home_watch_history.cjs",
         "home_uroflow.cjs",
         "home_bath.cjs",
+        "home_repose.cjs",
         "home_bed.cjs",
     ],
 )

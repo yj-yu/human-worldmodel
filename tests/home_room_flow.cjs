@@ -239,11 +239,11 @@ async function breathedAir(win) {
     }
   }
   near(a[11].breath.litres, 405.24723893);
-  near(a[11].breath.path, 4.48133509);
+  near(a[11].breath.path, 4.45585097);
   near(a[11].inspired[win.index], 9.559075, 1e-6);
   assert(a[11].breath.minute > a[10].breath.minute);
   assert(a[11].breath.litres - a[10].breath.litres < a[10].breath.litres - a[9].breath.litres);
-  near(a[30].breath.path, 7.87273059);
+  near(a[30].breath.path, 7.84329960);
   near(s.other[30].breath.path, 5.5354514);
   near(a[30].inspired[win.index], 13.692677, 1e-6);
   near(a[30].breath.box, P.read(route.day).inspired - P.read(day).inspired);
@@ -260,9 +260,9 @@ async function breathedAir(win) {
   near(+csv[23][32], a[11].breath.path);
   near(+csv[23][33], a[11].inspired[win.index]);
   near(+csv[24][35], s.other[11].breath.box);
-  near(a[11].breath.blend, 4.433613, 1e-6);
-  near(a[30].breath.cell, 7.903528, 1e-6);
-  near(a[30].breath.blend, 7.789042, 1e-6);
+  near(a[11].breath.blend, 4.425014, 1e-6);
+  near(a[30].breath.cell, 7.843300, 1e-6);
+  near(a[30].breath.blend, 7.768126, 1e-6);
   near(s.other[30].breath.blend, s.other[30].breath.path);
   for (let i = 0; i < s.rows.length; i++) {
     const { cell, weights } = s.rows[i].face;
@@ -285,8 +285,8 @@ async function breathedAir(win) {
   const posedScene = J.sceneAt(route, J.seek(route, 11)).scene;
   const view = lens.observe(posedScene, s.frame(11), 'blend', s.override);
   const alternate = lens.observe(posedScene, s.frame(11, true), 'blend', s.override);
-  near(view.value, 20.002672, 1e-6);
-  near(view.ng, 24.00286, 1e-6);
+  near(view.value, 19.739754, 1e-6);
+  near(view.ng, 23.687362, 1e-6);
   near(alternate.value, view.values[1]);
   assert(alternate.ng < view.ng);
   for (const axis of Object.values(view.axes)) near(Math.hypot(...axis), 1);

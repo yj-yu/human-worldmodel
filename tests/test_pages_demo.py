@@ -565,12 +565,12 @@ def test_inspired_air_keeps_the_route_when_the_fixed_sampler_moves(staged_page):
     assert pane.evaluate("e=>e.scrollWidth<=e.clientWidth")
     assert number("at") == 11
     assert number("litres") == pytest.approx(405.247, abs=0.001)
-    assert number("plan") == pytest.approx(4.48134, abs=0.00001)
+    assert number("plan") == pytest.approx(4.45585, abs=0.00001)
     assert number("alt") == pytest.approx(3.86998, abs=0.00001)
     assert number("fixed") == pytest.approx(9.55908, abs=0.00001)
     page.select_option("#haf-site", "bed")
     page.wait_for_selector("#hm-journey-air[data-site=bed]")
-    assert number("plan") == pytest.approx(4.48134, abs=0.00001)
+    assert number("plan") == pytest.approx(4.45585, abs=0.00001)
     assert number("fixed") < 4
     with page.expect_download() as item:
         page.locator('[data-hm="journey-air-csv"]').click()
@@ -587,7 +587,7 @@ def test_inspired_air_keeps_the_route_when_the_fixed_sampler_moves(staged_page):
         assert float(data[22][name]) == pytest.approx(number(attr))
     assert float(data[23]["path_pm25_ug"]) == pytest.approx(number("alt"))
     fixed = number("fixed")
-    for method, expected in (("cell", 4.481335), ("blend", 4.433613)):
+    for method, expected in (("cell", 4.455851), ("blend", 4.425014)):
         page.select_option("#haf-method", method)
         page.wait_for_selector(f"#hm-journey-air[data-method={method}]")
         assert number("plan") == pytest.approx(expected, abs=1e-6)
@@ -601,8 +601,8 @@ def test_inspired_air_keeps_the_route_when_the_fixed_sampler_moves(staged_page):
     assert posed[0]["face_x_m"] == ""
     assert float(posed[22]["face_blended_pm25_ug"]) == pytest.approx(number("plan"))
     assert float(posed[22]["face_blended_pm25_ug_step"]) == pytest.approx(number("passed"))
-    assert float(posed[60]["face_cell_pm25_ug"]) == pytest.approx(7.903528)
-    assert float(posed[60]["face_blended_pm25_ug"]) == pytest.approx(7.789042)
+    assert float(posed[60]["face_cell_pm25_ug"]) == pytest.approx(7.843300)
+    assert float(posed[60]["face_blended_pm25_ug"]) == pytest.approx(7.768126)
     assert all(all(b[key] == v for key, v in a.items()) for a, b in zip(data, posed, strict=True))
     select("co2")
     assert page.locator("#haf-reference").is_hidden()

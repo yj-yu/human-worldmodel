@@ -2,7 +2,7 @@
 
 [Open the route](https://yj-yu.github.io/human-worldmodel/#world/air-trace) · [Korean guide](../../docs/68-home.md#들이마신-공기-속-초미세먼지) · [Sensor data and source credits](ROOM_AIR.md)
 
-In this **simulated** 30-minute morning the moving person breathes air containing **7.87 µg** of outdoor-origin PM₂.₅. Sampling the same airflow into the lungs at a point near the window gives **13.69 µg**. Holding the window closed throughout the original route gives **5.54 µg**. The order and magnitudes depend on the assumed apartment, activities and weather. No part of this calculation estimates retained lung mass, uptake into blood or risk.
+In this **simulated** 30-minute morning the moving person breathes air containing **7.84 µg** of outdoor-origin PM₂.₅. Sampling the same airflow into the lungs at a point near the window gives **13.69 µg**. Holding the window closed throughout the original route gives **5.54 µg**. The order and magnitudes depend on the assumed apartment, activities and weather. No part of this calculation estimates retained lung mass, uptake into blood or risk.
 
 ## Reproduce the comparison
 
@@ -22,7 +22,7 @@ mass increment in µg = [C (V + ΔV/2) + ΔC (V/2 + ΔV/3)] / (1000 N)
 
 The ΔC ΔV term matters when the two quantities change together. Each cell has its own running integral. For the **route**, accumulate increments at the occupied cell for each minute. Differencing two cumulative readings at different positions would count a change in history. The map and white line show independent **fixed** samplers using exactly the same ventilation, without removing particles. Their volume-weighted mean in the CSV differs from a **single room**, which solves the separate well-mixed equation analytically. All respiratory counters start at zero at the beginning of the preview, including when the day is already under way.
 
-The occupied cell uses the action midpoint and an approximate breathing zone from the body support position, or the crossing of each accumulated minute of walking. A displayed transition need not occupy its own biological minute. The orange point describes the preceding minute. For this route the last cycling minute accounts for 40.29 L and 0.480 µg, the first rest minute for 30.88 L and 0.637 µg. Mean concentrations at the sampled cells rise from 11.90 to 20.66 µg/m³. Total air volume at 08:30 is 556.60 L.
+The occupied cell uses the action midpoint and an approximate breathing zone from the body support position, or the crossing of each accumulated minute of walking. A displayed transition need not occupy its own biological minute. The orange point describes the preceding minute. For this route the last cycling minute accounts for 40.29 L and 0.480 µg, the first rest minute for 30.88 L and 0.612 µg. Mean concentrations at the sampled cells rise from 11.90 to 19.82 µg/m³. Total air volume at 08:30 is 556.60 L.
 
 ## Does the ordering survive nearby positions?
 
@@ -30,12 +30,12 @@ For each simulated minute, allow the route sample to move to any cell sharing an
 
 | Diffusivity (m²/s) | Inlet | Route | Route bounds | Fixed window | Fixed bounds | Closed route |
 | ---: | :--- | ---: | :--- | ---: | :--- | ---: |
-| 0.004 | Lower | 7.7568 | 7.5103–8.1539 | 15.2060 | 12.5519–17.3418 | 5.5357 |
-| 0.004 | Upper | 8.0950 | 7.7930–8.3640 | 17.2921 | 14.2957–17.9255 | 5.5357 |
-| 0.012 | Lower | 7.8727 | 7.6572–8.1094 | 13.6927 | 11.9412–15.7992 | 5.5355 |
-| 0.012 | Upper | 7.9112 | 7.6643–8.1597 | 15.5856 | 13.1976–17.0989 | 5.5355 |
-| 0.036 | Lower | 8.1011 | 7.9406–8.2682 | 11.9742 | 11.1069–13.2533 | 5.5354 |
-| 0.036 | Upper | 8.0811 | 7.9187–8.2521 | 13.0527 | 11.6919–14.9076 | 5.5354 |
+| 0.004 | Lower | 7.6883 | 7.4728–8.0577 | 15.2060 | 12.5519–17.3418 | 5.5357 |
+| 0.004 | Upper | 8.0613 | 7.7666–8.3222 | 17.2921 | 14.2957–17.9255 | 5.5357 |
+| 0.012 | Lower | 7.8433 | 7.6305–8.0667 | 13.6927 | 11.9412–15.7992 | 5.5355 |
+| 0.012 | Upper | 7.8977 | 7.6545–8.1408 | 15.5856 | 13.1976–17.0989 | 5.5355 |
+| 0.036 | Lower | 8.0883 | 7.9298–8.2524 | 11.9742 | 11.1069–13.2533 | 5.5354 |
+| 0.036 | Upper | 8.0732 | 7.9124–8.2412 | 13.0527 | 11.6919–14.9076 | 5.5354 |
 
 Even the largest perturbed route total is below the lowest perturbed window total for this input. Fixed-location discrepancies are larger than changes among the route totals. The well-mixed comparison yields 9.0695 µg across settings because that equation has no position or inlet direction. Cleaner outdoor air, changed exercise timing, another room layout or indoor production could give different rankings. Experiments with colocated, time-synchronised indoor, outdoor and wearable sensors would be needed to test predictive accuracy.
 
@@ -54,13 +54,13 @@ Each error below is the maximum absolute difference from the exponential solutio
 | Diffusivity | Inlet | Steps/min | PM₂.₅ (µg/m³) | Fixed (µg) | Route (µg) | Half step (µg) | Quarter step (µg) |
 | ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0.004 | Lower | 25 | 0.34674 | 0.01598 | 0.000982 | 0.000490 | 0.000245 |
-| 0.004 | Upper | 25 | 0.30602 | 0.01632 | 0.001924 | 0.000962 | 0.000481 |
+| 0.004 | Upper | 25 | 0.30602 | 0.01632 | 0.002022 | 0.001011 | 0.000505 |
 | 0.012 | Lower | 37 | 0.11392 | 0.00744 | 0.000579 | 0.000289 | 0.000144 |
-| 0.012 | Upper | 37 | 0.11393 | 0.00797 | 0.000673 | 0.000336 | 0.000168 |
-| 0.036 | Lower | 75 | 0.01869 | 0.00243 | 0.000234 | 0.000117 | 0.000059 |
+| 0.012 | Upper | 37 | 0.11393 | 0.00796 | 0.000673 | 0.000336 | 0.000168 |
+| 0.036 | Lower | 75 | 0.01869 | 0.00243 | 0.000235 | 0.000118 | 0.000059 |
 | 0.036 | Upper | 75 | 0.01980 | 0.00252 | 0.000251 | 0.000125 | 0.000063 |
 
-The route error nearly halves with each halving of the step, consistent with first-order time integration. In the default case the 30-minute total is 7.87243 µg in the reference and 7.87273 µg in the browser. The largest fixed-point error in this sweep exceeds the display increment of 0.01 µg. Interpret the displayed decimals as a way of comparing simulations. Temporal agreement cannot bound errors due to mesh spacing, flux assumptions, breathing location or missing indoor sources.
+The route error nearly halves with each halving of the step, consistent with first-order time integration. In the default case the 30-minute total is 7.84297 µg in the reference and 7.84330 µg in the browser. The largest fixed-point error in this sweep exceeds the display increment of 0.01 µg. Interpret the displayed decimals as a way of comparing simulations. Temporal agreement cannot bound errors due to mesh spacing, flux assumptions, breathing location or missing indoor sources.
 
 ## Does the breathing coordinate matter?
 
@@ -73,11 +73,11 @@ All three samplers use the same air field and ventilation. The respiratory mass 
 
 | Diffusivity | Inlet | Support (µg) | Face cell (µg) | Blended face (µg) | Larger of the two max face time errors (µg) |
 | ---: | :--- | ---: | ---: | ---: | ---: |
-| 0.004 | Lower | 7.7568 | 7.8258 | 7.6723 | 0.000992 |
-| 0.004 | Upper | 8.0950 | 8.1256 | 8.0499 | 0.001830 |
-| 0.012 | Lower | 7.8727 | 7.9035 | 7.7890 | 0.000596 |
-| 0.012 | Upper | 7.9112 | 7.9251 | 7.8512 | 0.000673 |
-| 0.036 | Lower | 8.1011 | 8.1147 | 8.0391 | 0.000236 |
-| 0.036 | Upper | 8.0811 | 8.0896 | 8.0314 | 0.000253 |
+| 0.004 | Lower | 7.6883 | 7.6883 | 7.6234 | 0.000992 |
+| 0.004 | Upper | 8.0613 | 8.0613 | 8.0285 | 0.002022 |
+| 0.012 | Lower | 7.8433 | 7.8433 | 7.7681 | 0.000596 |
+| 0.012 | Upper | 7.8977 | 7.8977 | 7.8419 | 0.000673 |
+| 0.036 | Lower | 8.0883 | 8.0883 | 8.0300 | 0.000236 |
+| 0.036 | Upper | 8.0732 | 8.0732 | 8.0257 | 0.000253 |
 
-In the default replay, changing from face cell to blended face shifts the 30-minute total by about 0.1145 µg. The sampling convention has a larger effect here than reducing the numerical time step. This comparison cannot identify which convention better estimates real exposure.
+With the current seated posture the two positions happen to lie in the same cells at all 30 midpoints. The coordinates still differ. In the default replay, changing from face cell to blended face shifts the 30-minute total by about 0.0752 µg. The sampling convention has a larger effect here than reducing the numerical time step. This comparison cannot identify which convention better estimates real exposure.
