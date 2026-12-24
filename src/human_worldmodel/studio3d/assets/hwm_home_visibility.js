@@ -63,9 +63,10 @@
       [l, t],
       [r, t],
       [r, b],
-    ].map(([across, y]) => {
+    ].map(([across, other]) => {
       const x = axis === 0 ? at : across,
-        z = axis === 0 ? across : at;
+        y = axis === 1 ? at : other,
+        z = axis === 0 ? across : axis === 1 ? other : at;
       return [0, 1, 2, 3].map((i) => m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i]);
     });
     for (const plane of [2, 0, 1]) {
@@ -91,6 +92,7 @@
   // of the glass. Subtract just its centre line, inset at both ends.
   // The extra visible slivers keep the test conservative at door jambs.
   function openings(eye, { axis, at, panes }, walls = S.HomeMap.walls) {
+    if (axis === 1) return panes;
     const depth = eye[axis],
       side = eye[2 - axis],
       span = at - depth;
@@ -283,9 +285,11 @@
         if (mirror && b[0] >= mirror) continue;
         if (
           bank &&
-          (bank.exterior
-            ? b[bank.axis] > bank.at - 0.025
-            : o.layer === 3 || b[bank.axis + 3] < bank.at + 0.063)
+          (bank.axis === 1
+            ? b[4] < 0.003
+            : bank.exterior
+              ? b[bank.axis] > bank.at - 0.025
+              : o.layer === 3 || b[bank.axis + 3] < bank.at + 0.063)
         )
           continue;
         if (quick && o.thin) continue;

@@ -1595,7 +1595,8 @@
         gl.uniform1f(u.uMirror, plane);
         gl.uniform1f(u.uPupil, pupil);
         if (u.uHead) gl.uniformMatrix4fv(u.uHead, false, headFrame);
-        if (bank) {
+        if (bank?.axis === 1) gl.uniform3f(u.uWindow, 1, 0, 0);
+        else if (bank) {
           const side = bank.exterior ? -1 : 1;
           gl.uniform3f(u.uWindow, side * +(bank.axis === 0), side * +(bank.axis === 2), -side * bank.at);
         } else gl.uniform3f(u.uWindow, 0, 0, 0);

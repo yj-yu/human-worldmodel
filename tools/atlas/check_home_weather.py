@@ -17,6 +17,9 @@ async () => {
  const cases=[
    ['street','snow',[-.96,1.56,-4.79],[-.94,1.24,-6.64]],
    ['street','rain',[-.96,1.56,-4.79],[-.94,1.24,-6.64]],
+   ['tile','rain',[-.965,1.51,-4.54],[-.96,.45,-4.575]],
+   ['tile','snow',[-.965,1.51,-4.54],[-.96,.45,-4.575]],
+   ['pot','rain',[-1.85,1.51,-4.21],[-2.85,.81,-5.06]],
    ['rail','snow',[-1.85,1.51,-4.21],[-2.85,.81,-5.06]],
    ['inside','rain',[-.96,1.48,-5.08],[-.74,1.23,-3.1]],
    ['inside','snow',[-.96,1.48,-5.08],[-.74,1.23,-3.1]],
@@ -44,7 +47,8 @@ async () => {
    }
    if (!info.streetWeather||!info.weatherMotion||info.showers!==before.showers+1)
      throw Error('missing weather '+JSON.stringify(info));
-   const interiors=place==='inside';
+   const interiors=place==='inside',floor=place==='tile';
+   if(!!info.wetFloor!==((floor||place==='pot')&&sky==='rain'))throw Error('unexpected floor pass '+place);
    const glass=room.glassProbe();
    if (interiors) {
      if(info.reflectedViews<=before.reflectedViews||!S.HomeWindows.visible(view).some(b=>b.exterior))
@@ -63,7 +67,7 @@ async () => {
    }
    const b=await next(1.67),again=await next(1.34);
    if(info.frames!==room.info().frames)throw Error('unexpected full scene render');
-   let changed=0,rewind=0,gap=0,leak=0,guard=0,bleed=0;
+   let changed=0,rewind=0,gap=0,leak=0,guard=0,bleed=0,wet=0,rings=0,dry=0,sheltered=0;
    const W=canvas.width,Ht=canvas.height;
    for(let k=0;k<a.length;k+=4){
      let d=0;
@@ -72,9 +76,31 @@ async () => {
        rewind=Math.max(rewind,Math.abs(a[i]-again[i]));
      }
      if(d>4)changed++;
-     if(!interiors&&place!=='rail')continue;
+     if(!interiors&&!floor&&place!=='rail'&&place!=='pot')continue;
      const u=(k/4%W+.5)*w/W,v=(1-(Math.floor(k/(W*4))+.5)/Ht)*h;
      const {origin:o,direction:r}=view.ray(u,v);
+     if(place==='pot'){
+       const t=(-4.8365-o[2])/r[2],x=o[0]+t*r[0],y=o[1]+t*r[1];
+       if(t>0&&Math.abs(x+3.23)<.28&&y>.092&&y<.315){
+         guard++;
+         if(d>2)bleed++;
+       }
+       continue;
+     }
+     if(floor){
+       if(r[1]<-.01){
+         const t=-o[1]/r[1],x=o[0]+t*r[0],z=o[2]+t*r[2];
+         if(x>-2.37&&x<.31&&z< -4.82&&z> -5.26){
+           wet++;
+           if(d>2)rings++;
+         }
+         if(x>-2.37&&x<.31&&z> -4.019&&z< -3.905){
+           dry++;
+           if(d>2)sheltered++;
+         }
+       }
+       continue;
+     }
      const z=interiors?-3.791:-5.35,t=(z-o[2])/r[2];
      const x=o[0]+t*r[0],y=o[1]+t*r[1];
      if(t<=0)continue;
@@ -87,9 +113,10 @@ async () => {
        if(d>2)bleed++;
      }
    }
-   const row={place,sky,width:W,height:Ht,changed,rewind,gap,leak,guard,bleed};
-   if(rewind>1||leak||(interiors?gap<300:changed<180)||
-      (place==='rail'&&(guard<100||bleed>guard*.01)))throw Error(JSON.stringify(row));
+   const row={place,sky,width:W,height:Ht,changed,rewind,gap,leak,guard,bleed,wet,rings,dry,sheltered};
+   if(floor&&(wet<500||dry<200||sheltered||(sky==='rain'?rings<20:rings>0)))throw Error(JSON.stringify(row));
+   if(rewind>1||leak||(interiors?gap<300:!floor&&changed<180)||
+      ((place==='rail'||place==='pot')&&(guard<100||bleed>guard*.01)))throw Error(JSON.stringify(row));
    results.push(row);
  }
  return results;

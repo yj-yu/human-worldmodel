@@ -2234,6 +2234,18 @@ def test_window_reflections_align_in_both_axes_and_clip_even_when_all_corners_ar
     const north=W.visible(exterior).find(b=>b.axis===2);
     assert.ok(north?.exterior);
     assert.equal(W.visible(living)[0].exterior,false);
+    // Wet tile uses the horizontal plane. A reflection and its virtual
+    // counterpart should line up even from an oblique viewpoint.
+    const horizontal={axis:1,at:.002,panes:[[-4.69,-5.282,4.91,-3.88]]};
+    const downward=view({...deck,pitch:-1.22});
+    const bounds=HWMStudio.HomeVisibility.aperture(downward,horizontal);
+    assert(bounds&&bounds[0]<.5&&bounds[2]>.5);
+    const water=W.reflect(downward,horizontal);
+    assert(water.eye[1]<0);
+    for (const [x,y,z] of [[-.86,.3,-5.1],[-1.26,.55,-5.14]]) {
+      const p=V.transformMat4([x,y,z],water.vp),q=V.transformMat4([x,.004-y,z],downward.vp);
+      for(const k of [0,1,2])assert(Math.abs(p[k]-q[k])<.0001);
+    }
     assert.deepEqual(W.visible(view({...deck,yaw:0})),[]);
     const mirror=W.reflect(exterior,north);
     assert(mirror.eye[2]>north.at);

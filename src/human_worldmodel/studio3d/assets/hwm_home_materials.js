@@ -1243,6 +1243,8 @@ void main(){
  if(uWindow.z>0. && (layer==3 || dot(P.xz,uWindow.xy)+uWindow.z<.063))discard;
  // Standing on the balcony, a reflected ray starts on the street side.
  if(uWindow.z<0. && dot(P.xz,uWindow.xy)+uWindow.z<.025)discard;
+ // Reflect only the world above the rain film, never the slab below it.
+ if(uWindow.z==0. && uWindow.x>.5 && P.y<.003)discard;
  if(uMirror<-.5&&P.x>=-uMirror-.001)discard;
  if(m==10&&uMirror>.5&&abs(P.x-uMirror)<.002){
    vec2 uv=gl_FragCoord.xy/uResolution;
@@ -1453,7 +1455,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  }
 #ifndef QUICK
  float contactAO=contactLight(gl_FragCoord.xy/uResolution);
- if(layer!=3)l.rb*=contactAO;
+ l.rb*=layer==3?mix(1.,contactAO,.874):contactAO;
  if(layer!=3&&uPantry<=.0)l.rb*=bodyAmbient(P,n)*dishAmbient(P,n);
 #endif
  if(uLight.y>.002){
@@ -2089,15 +2091,48 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
  vec3 day=vec3(.959,1.,1.088)*uLight.x;
  if(uWeather>.5){
    day*=uWeather>2.5?vec3(.936,1.,1.1):uWeather>1.5?vec3(.503,.642,.78):vec3(.782,.852,.905);
-   if(layer==3 && uWeather>1.5){
-     if(uWeather>2.5){
-       float cover=smoothstep(.29,.7,n.y+.42*(broad-.45));
-       albedo=mix(albedo,vec3(.928,.972,.99),cover);
-       l.r+=.33*cover;
-     }else{
-       albedo*=.82;
-       spec+=.28*smoothstep(.21,.83,n.y);
+ }
+ if(layer==3){
+   // A covered walkway stays drier by the wall. Snow can collect on
+   // exposed rims and leaves while the recesses retain their colour.
+   float outward=max(-P.z-3.83,abs(P.x-.12)-3.67);
+   float flakes=noiseAt(P.xz*29.+P.y*4.);
+   float blot=noiseAt(P.xz*6.73+P.y*2.351);
+   float blend=clamp((outward+.26*(blot-.52)+.086*(flakes-.5))/1.53,0.,1.);
+   float exposed=smoothstep(.16,.96,blend);
+   float up=smoothstep(.21,.91,n.y);
+   float top=up*(.32+.68*exposed);
+   if(m==5){
+     // Continuous porcelain grid on both sides of the centreline.
+     vec2 tile=(P.xz-vec2(.12,-3.83))/vec2(.382,.37);
+     float joint=border(tile,vec2(.006));
+     albedo=C*(.966+.052*hash(floor(tile))+.061*(flakes-.51)-.19*joint);
+     spec=.088;
+   }
+   if(uWeather>2.5){
+     float pack=top*smoothstep(.04,.59,blend+.34*(blot-.61));
+     if(m==14){
+       // Shadows under the flower heads, only the upper rosette catches a cap.
+       pack*=smoothstep(.54,.88,P.y+.16*(blot-.56)+.124*(flakes-.48))*
+              smoothstep(.12,.96,n.y-.416*abs(chart.x-.5));
+       pack*=.92;
      }
+     if(m==5){
+       // The windward edge is broken up at three spatial scales.
+       // A few grains of slush on the tile side soften the boundary.
+       float crystal=noiseAt(P.xz*273.31);
+       float drift=blend+.44*(blot-.53)+.28*(flakes-.48)+.26*(crystal-.5);
+       float flurry=smoothstep(.27,.88,drift)*smoothstep(.56,.91,crystal);
+       pack=.95*smoothstep(.479,.673,drift)+.142*flurry;
+       pack=clamp(pack,0.,.988)*up;
+       albedo*=1.-.17*smoothstep(.31,.61,blend);
+     }
+     float glint=.788+.087*blot+.075*flakes+.076*(tex-.32);
+     albedo=mix(albedo,vec3(.849,.926,.993)*glint,pack);
+     l.r+=.103*pack;
+   }else if(uWeather>1.5){
+     albedo*=1.-(.129+.163*up)*(.33+.67*exposed);
+     spec+=.24*top;
    }
  }
  vec3 lamp=vec3(1.,.696,.426)*uLight.z;

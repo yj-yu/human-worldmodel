@@ -548,6 +548,12 @@ Near an open sash, five distant layers fade into a shared street volume with per
 
 Run `python tools/atlas/check_home_weather.py` in the Playwright environment. It renders rain, snow, a clear sky and both sides of the opening with network access disabled. It advances the cached effect by 330 ms and returns to the original instant, checking the opening, railing, reflection and pixel agreement. `python tools/atlas/check_home_dew.py` checks the room side and the wipe mask.
 
+### Wet tile and snow on the balcony
+
+The rain film has its own horizontal camera 2 mm above the tiles. Its reflection includes the visitor, metal rails, foliage and sky, clipped to the visible region. The pass runs only when rain is selected and the camera sees the floor from the balcony. During software motion, skip that extra scene pass. At rest the retained texture is shared across frames. The glass mask distinguishes the blue floor from the red and blue opening. The current depth buffer keeps shoes, planters and railings in front of the wet layer.
+
+Tile coordinates drive the grout, patchy coverage and two families of damped travelling rings. The larger rings are more visible near the parapet. Snow also depends on exposure, surface slope and height within a planter. The pattern is deterministic. It has no units of water depth, does not accumulate with the body clock, and leaves room humidity unchanged. The weather probe checks wet and sheltered regions with the same lens in snow and rain. It tests a face of the planter independently of the railing.
+
 ## Room air and the sliding window
 
 `hwm_home_air.js` is a single well-mixed zone. The 9.8 × 7.5 m floor and a 2.72 m ceiling give 199.92 m³, without subtracting furniture or partitions. The initial concentration of 460 ppm, outdoor reference of 420 ppm, background 0.5 air changes per hour (ACH) and 3 ACH with the window wide open are modelling assumptions. A user can vary wide-open ACH from 1 to 10 in steps of 0.5. The exchange rate interpolates linearly with the fraction of the 1.04 m sash travel. No wind, thermal, humidity or pressure exchange is inferred from a weather preset or the local air-speed control.

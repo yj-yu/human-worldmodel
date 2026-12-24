@@ -89,7 +89,7 @@ out vec3 pos;
 void main(){
  vec2 uv=vec2(gl_VertexID%2,gl_VertexID/2);
  vec2 p=mix(uRect.xy,uRect.zw,uv);
- pos=uWall.x>.5?vec3(p,uWall.y):vec3(uWall.y,p.y,p.x);
+ pos=uWall.x==1.?vec3(p.x,uWall.y,p.y):uWall.x>.5?vec3(p,uWall.y):vec3(uWall.y,p.y,p.x);
  gl_Position=uVP*vec4(pos,1.);
 }
 `;
@@ -103,6 +103,7 @@ uniform float uMask,uEnabled;
 ${tracks}
 out vec4 colour;
 void main(){
+ if(uWall.x==1.){colour=vec4(0.,0.,1.,1.);return;}
  bool north=uWall.x>.5;
  float rail=panelX(pos.xz);
  bool gap=north && uTrack.w>0. && pos.x>uTrack.x && pos.x<uTrack.y && (rail<uTrack.x+uTrack.w || rail>uTrack.y+uTrack.w);
@@ -129,7 +130,8 @@ void main(){
 precision highp float;
 in vec3 ray;
 uniform vec3 uEye,uLight;
-uniform sampler2D uBase,uVisible;
+uniform sampler2D uBase,uVisible,uPool;
+uniform vec4 uPoolRect;
 uniform vec2 uSize;
 uniform float uSeconds,uSnow,uField;
 ${tracks}
@@ -316,10 +318,58 @@ vec3 condensation(vec3 base,vec2 uv,vec2 p,float film,float px,bool north){
  mist+=(.145*stream.y+.19*stream.z)*light;
  return mist;
 }
+// An impact grows into a damped ring train. Phase and centre stay in
+// tile coordinates while the lens moves. Taper each cell at its edges.
+vec3 impact(vec2 p,float time){
+ vec2 id=floor(p);
+ float t=time*.833+rand(id+7.12);
+ id+=floor(t)*vec2(-41.,25.);
+ float age=fract(t);
+ vec2 centre=(vec2(rand(id+1.91),rand(id+27.))-.5)*.34;
+ vec2 d=fract(p)-.5-centre;
+ float r=length(d);
+ float x=r-age*.537;
+ float wave=sin(x*124.)*exp(-x*x*220.)*smoothstep(.0,.04,age)*
+   (1.-smoothstep(.12,.79,age))*(1.-smoothstep(.263,.327,r));
+ return vec3(wave*d/max(.001,r),abs(wave));
+}
+float damp(vec2 at){
+ vec2 i=floor(at),a=fract(at);a=a*a*(3.-2.*a);
+ return mix(mix(rand(i),rand(i+vec2(1,0)),a.x),mix(rand(i+vec2(0,1)),rand(i+1.),a.x),a.y);
+}
+vec3 porcelain(vec3 base,vec2 uv){
+ vec3 v=normalize(ray);
+ vec2 p=uEye.xz+v.xz*((.002-uEye.y)/min(-.005,v.y));
+ vec2 tile=(p-vec2(.12,-3.83))/vec2(.382,.37);
+ float joint=min(abs(fract(tile.x+.5)-.5),abs(fract(tile.y+.5)-.5));
+ float height=max(-p.y-3.83,abs(p.x-.12)-3.67);
+ float pool=.58*damp(p*5.661)+.34*damp(p*16.48)+.08*damp(p*81.);
+ float wet=smoothstep(.423,1.31,height+.87*(pool-.5));
+ wet*=.42+.58*smoothstep(.241,.639,pool);
+ float glaze=wet*smoothstep(.001,.026,joint);
+ vec3 ripple=impact(p*3.18,uSeconds)+impact(p.yx*4.17,uSeconds*1.237).yxz;
+ vec2 drift=vec2(damp(p*126.),damp(p*93.653))-.5;
+ float graz=pow(1.-abs(v.y),4.);
+ vec2 shift=(drift*1.37+ripple.xy*4.42*glaze)/uSize;
+ vec2 radius=vec2(1.35,2.3)*(.94-.51*glaze)/uSize;
+ vec2 at=clamp(uv+shift,uPoolRect.xy,uPoolRect.zw);
+ vec3 ref=texture(uPool,at).rgb*.38;
+ ref+=(texture(uPool,at+radius).rgb+texture(uPool,at-radius).rgb+
+        texture(uPool,at+vec2(radius.x,-radius.y)).rgb+texture(uPool,at+vec2(-radius.x,radius.y)).rgb)*.155;
+ float coat=(.12+.71*graz)*(.11+.89*glaze);
+ vec3 image=mix(base*(1.-.126*glaze),ref,min(.64,coat+glaze*.25));
+ return image+.073*ripple.z*glaze*(.39+.61*uLight.x);
+}
 void main(){
  vec2 uv=gl_FragCoord.xy/uSize;
  vec3 base=texture(uBase,uv).rgb;
  vec3 mask=texture(uVisible,uv).rgb;
+ // Blue by itself marks the depth-tested horizontal reflector. An
+ // open slot in the sash is red plus blue and must never pick it up.
+ float slab=max(0.,mask.b-mask.r);
+ if(slab>.002&&uPoolRect.z>0.){
+   colour=vec4(mix(base,porcelain(base,uv),slab),1.);return;
+ }
  float alpha=max(mask.x,mask.y);
  if(alpha<.002){colour=vec4(base,1.);return;}
  bool north=mask.x>mask.y;
@@ -469,6 +519,30 @@ void main(){
   function create({ gl, program, texture, target, software }) {
     const panes = program(vertex, glass);
     const reflected = [target(8), target(9)];
+    let pool = null;
+    const floor = { axis: 1, at: 0.002, panes: [[-4.69, -5.282, 4.91, -3.88]] };
+    function wetFloor(view, w, h, moving, draw) {
+      const region = S.HomeVisibility.aperture(view, floor);
+      if (!region || (region[2] - region[0]) * (region[3] - region[1]) < 0.002 || (software && moving))
+        return;
+      const scale = Math.min(software ? 0.48 : 0.67, Math.sqrt((software ? 138240 : 331776) / (w * h)));
+      const x = Math.max(1, Math.round(w * scale)),
+        y = Math.max(1, Math.round(h * scale));
+      // Reserve the third target only when there is wet tile on screen.
+      // The contact texture can reuse its unit after the film composition.
+      pool ??= target(14);
+      if (!pool(x, y)) return;
+      const { scissor, frame: clip } = S.HomeRender.mirrorRect(region, x, y);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(...scissor);
+      draw(reflect(view, floor), x, y, clip, floor);
+      gl.disable(gl.SCISSOR_TEST);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      const [l, b, r, t] = region;
+      const ix = 1.71 / x,
+        iy = 1.71 / y;
+      return [l + ix, b + iy, Math.max(l + ix, r - ix), Math.max(b + iy, t - iy)];
+    }
     let rain = null,
       backdrop = null,
       mask = null,
@@ -567,6 +641,8 @@ void main(){
         moving,
         track: [origin, end, track, offset(scene.opening || 0)],
       };
+      if (field && scene.sky === 'rain' && view.eye[2] < -3.81)
+        frame.poolRect = wetFloor(view, w, h, moving, draw);
       // The small eye-level mirror and the north and west banks of windows
       // have separate targets. Never sample a texture still being rendered.
       for (const bank of list) {
@@ -599,6 +675,12 @@ void main(){
       gl.uniform3fv(u.uEye, view.eye);
       gl.uniform3fv(u.uLight, day);
       gl.uniform2f(u.uSize, w, h);
+      if (maskOnly && frame.poolRect) {
+        gl.uniform2f(u.uWall, 1, floor.at);
+        gl.uniform1i(u.uReflected, 8);
+        gl.uniform4fv(u.uRect, floor.panes[0]);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
       for (const bank of list) {
         gl.uniform2f(u.uWall, bank.axis, bank.at);
         // Unit 9 doubles as the moving curtain depth map during the
@@ -740,6 +822,9 @@ void main(){
       gl.uniform2f(u.uSize, w, h);
       gl.uniform1i(u.uBase, 10);
       gl.uniform1i(u.uVisible, 11);
+      if (cache.poolRect) pool.attach();
+      gl.uniform1i(u.uPool, cache.poolRect ? 14 : 10);
+      gl.uniform4fv(u.uPoolRect, cache.poolRect || [0, 0, 0, 0]);
       gl.uniform1f(u.uSeconds, seconds);
       gl.uniform4fv(u.uTrack, cache.track);
       gl.uniform1f(u.uSnow, precipitation);
@@ -765,6 +850,7 @@ void main(){
       repaint,
       glassProbe,
       info: () => ({
+        wetFloor: !!frame?.poolRect,
         streetWeather: !!frame?.field,
         windows: frame?.list.length || 0,
         reflectedViews,
