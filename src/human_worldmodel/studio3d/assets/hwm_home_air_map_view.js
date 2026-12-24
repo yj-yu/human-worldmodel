@@ -462,7 +462,11 @@
           if (!closeup())
             say(
               'sample-height',
-              prior ? (method === 'path' ? prior.point : prior.face.point)[1].toFixed(2) + ' m' : '–',
+              prior?.id === 'balcony'
+                ? t('발코니', 'Balcony')
+                : prior
+                  ? (method === 'path' ? prior.point : prior.face.point)[1].toFixed(2) + ' m'
+                  : '–',
             );
           say('mean', t('호흡한 공기 ', 'Breathed ') + Math.round(b.litres) + ' L');
           say('station', t('고정 · ', 'Fixed · ') + label(site, t));
@@ -473,7 +477,7 @@
           say(
             'source',
             prior
-              ? t('직전 1분 ', 'Last min ') +
+              ? (prior.id === 'balcony' ? t('실외 ', 'Outside ') : t('직전 1분 ', 'Last min ')) +
                   (0.5 * (prior.litres0 + prior.litres1)).toFixed(1) +
                   ' L · ' +
                   increment(b).toFixed(3) +
@@ -506,7 +510,8 @@
             value: format(shown[key][place.index]),
           };
         });
-        if (breathing() && prior)
+        // The outdoor boundary has no indoor grid cell.
+        if (breathing() && prior && prior.id !== 'balcony')
           markers.splice(1, 0, {
             id: 'body',
             place:

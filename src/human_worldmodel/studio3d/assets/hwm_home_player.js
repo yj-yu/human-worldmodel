@@ -36,14 +36,14 @@
     s.bob = 0;
   }
   function aim(s, id) {
-    const [x, y, z] = id === 'balcony' ? M.balcony.look : M.stations[id][1],
+    const [x, y, z] = M.station(id)[1],
       dx = x - s.p[0],
       dz = z - s.p[1];
     return [Math.atan2(dx, -dz), Math.atan2(y - 1.54, Math.hypot(dx, dz)) * 0.82];
   }
   function go(s, id, point, approach = null, opening = 0) {
     if (approach && !M.reachable(approach, id)) return false;
-    const to = approach || (id === 'balcony' ? M.balcony.stand : id ? M.stations[id][0] : point);
+    const to = approach || (id ? M.station(id)[0] : point);
     const path = to && M.route(s.p, to, opening);
     if (!path) return false;
     s.pivot = null;

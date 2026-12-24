@@ -180,7 +180,7 @@
     }
     if (job.id !== 'wait') {
       if (job.pickup) move(M.stations[job.pickup][0]);
-      move(job.pickup ? S.HomeTray.approach : job.id === 'balcony' ? M.balcony.stand : M.stations[job.id][0]);
+      move(job.pickup ? S.HomeTray.approach : M.station(job.id)[0]);
     }
     return { legs, position: p };
   }

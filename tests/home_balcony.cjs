@@ -7,6 +7,7 @@ for (const part of [
   'home_footsteps walkway_motion home_gait home_pedal chair_motion home_chair bed_motion home_bed home_quilt home_sneaker home_jaw home_avatar',
   'home_reach home_wash home_dishes home_hob_render home_typing home_breath home_clip home_journey home_uroflow home_bath home_branch time_use_data prior_duration_data',
   'home_rhythm home_archive home_overnight meal_model pathway specimen home_trace home_intake home_actor home_room_flow home_air_replay home_air_volume home_air_map home_air_portrait',
+  'home_exposure garment_data home_garment home_forehead home_moisture home_wipe home_dew home_clock',
 ])
   for (const name of part.split(' ')) require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 
@@ -200,9 +201,154 @@ async function requests() {
   assert.equal(closeUp.day.opening, 0);
   assert.deepEqual(closeUp.stops.at(-1).p, M.stations.window[0]);
 }
+const { HomeExposure: E, HomeParticles: Dust, HomeAir: Gas, HomeMoisture: W } = S;
+function exposure() {
+  const start = H.vent(H.initial({ start: 480 }), 100);
+  const spring = E.compare(start, B.stand, 20, '2018-05-19');
+  const winter = E.compare(start, B.stand, 20, '2021-12-07');
+  // One initial indoor condition in both cases. Lower ambient can put the
+  // balcony below the indoor integral for part of the day.
+  assert.ok(spring.last.deck < spring.last.room);
+  assert.ok(winter.last.deck > winter.last.room);
+  assert.equal(winter.samples[0].stations, 25);
+  close(winter.last.litres, 140);
+  close(winter.last.deck, (140 * 32.64) / 1000);
+  close(winter.last.empty, 420 + 40 * Math.exp(-1));
+  assert.ok(winter.last.occupied > winter.last.empty);
+  assert.equal(start.log.length, 0);
+  assert.equal(start.at, 0);
+  assert.notEqual(start.ambient, winter.start.ambient);
+  const air0 = H.vent(start, 65, 3, 180, 0);
+  for (const cadr of [0, 342, 600]) {
+    const d = H.vent(air0, 65, 3, 180, cadr);
+    const result = E.compare(d, B.stand, 58);
+    const { deck, room, last } = result;
+    const outside = Dust.read(deck),
+      indoor = Dust.read(room);
+    close(last.deck, last.litres * 0.18);
+    close(last.occupied, Gas.read(room).ppm);
+    close(outside.indoor, indoor.indoor);
+    close(outside.filtered, indoor.filtered);
+    assert.ok(d.opening === 65 && deck.log[0].id === 'balcony');
+    assert.equal(Gas.read(deck, 1).litres, 0);
+    close(Dust.read(deck, 1).rate, deck.run.data.ventilation[1] * 0.18);
+    close(Dust.read(deck, 1).perBreath, deck.run.data.tidal[1] * 0.18);
+    const back = H.wait(deck, 10, M.stations.window[0]);
+    assert.equal(back.log[1].id, 'wait');
+    assert.ok(Gas.read(back, 58).litres > 0);
+    const raw = A.dump({ day: back, player, lights: 'auto' });
+    const round = A.load(raw);
+    assert.equal(A.dump(round), raw);
+    close(Dust.read(round.day).inspired, Dust.read(back).inspired);
+    close(Gas.read(round.day).ppm, Gas.read(back).ppm);
+    const fake = JSON.parse(raw);
+    fake.visits[0][7] = 64;
+    assert.throws(() => A.load(JSON.stringify(fake)), /homeFile/);
+    const cut = H.until(d, deck.log[0], 10);
+    close(Dust.read(cut).inspired, result.samples[10].deck);
+    assert.equal(cut.log[0].id, 'balcony');
+    const saved = H.through(back, 0);
+    close(Gas.read(saved).ppm, last.empty);
+    assert.equal(saved.log[0].id, 'balcony');
+  }
+  const midnight = E.compare(H.vent(H.initial({ start: 1434 }), 90), B.stand, 18, '2021-12-07');
+  assert.equal(midnight.samples[6].date, '2021-12-08');
+  const air = S.HomeOutdoor['2021-12-07'].levels;
+  close(midnight.last.deck, (7 * (6 * air[23] + 12 * air[24])) / 1000);
+  const lines = E.csv(midnight)
+    .trim()
+    .split('\r\n')
+    .map((line) => line.split(','));
+  assert.equal(lines.length, 20);
+  for (const line of lines) assert.equal(line.length, lines[0].length);
+  close(Number(lines.at(-1)[12]), midnight.last.deck);
+  assert.ok(lines.at(-1)[1] === '1' && lines.at(-1)[3] === '2021-12-08');
+  // Free-running time coalesces consecutive minutes at one location.
+  const one = S.HomeClock.extend(start, null, B.stand);
+  const two = S.HomeClock.extend(one.end, one, B.stand);
+  assert.equal(two.end.log.length, 1);
+  assert.equal(two.end.log[0].id, 'balcony');
+  close(Dust.read(two.end).inspired, E.compare(start, B.stand, 2).last.deck);
+  for (const p of [
+    [-2, -3.9],
+    [1, -5],
+    [0, -6],
+  ])
+    assert.throws(() => E.compare(start, p, 5), /distance/);
+  assert.throws(() => E.compare(H.vent(start, 0), B.stand, 10), /distance/);
+  assert.throws(
+    () => H.use(start, B.stand, 'balcony', { kind: 'water', amount: 100, duration: 1 }),
+    /location/,
+  );
+}
+async function routeAir() {
+  for (const [query, minutes, aperture, locations] of [
+    ['발코니에서 10분 머물고 안으로 들어와서 창문 닫기', 10, 0, ['balcony']],
+    ['거실 창문 65% 열고 발코니에서 10분간 쉬고 소파에서 5분 쉬기', 15, 65, ['balcony', 'sofa']],
+    ['물 250ml 마시고 발코니로 나가서 20분 쉬고 소변', 22, 100, ['sink', 'balcony', 'toilet']],
+    ['rest for 20 min on the balcony then come back inside and close the window', 20, 0, ['balcony']],
+    [
+      'Seoul PM2.5 2021-12-07, drink 250 ml water then rest on the balcony for 20 min then void',
+      22,
+      100,
+      ['sink', 'balcony', 'toilet'],
+    ],
+  ]) {
+    const result = await read(query);
+    const tr = J.build(
+      result.setup?.day ?? H.initial(),
+      player,
+      result.jobs.map((job) => ({ job })),
+    );
+    assert.equal(tr.day.at, minutes);
+    assert.equal(tr.day.opening, aperture);
+    assert.deepEqual(
+      tr.day.log.map((r) => r.id),
+      locations,
+    );
+  }
+  await assert.rejects(read('open the window to 30% then rest for 15 min on the balcony'), /balconyNarrow/);
+  const start = H.initial({ start: 522 });
+  const result = await read(
+    '서울 초미세먼지 2021-12-07, 실내 자전거 100W 10분 타고 발코니에서 20분 쉬고 창문 닫고 소파에서 10분 쉬기',
+    start,
+  );
+  const tr = J.build(
+    result.setup.day,
+    player,
+    result.jobs.map((job) => ({ job })),
+  );
+  const r = S.HomeAirReplay.create(tr);
+  assert.equal(r.advance(tr.day.at), 40);
+  const before = W.read(tr.day, 10),
+    out = W.read(tr.day, 30),
+    after = W.read(tr.day, 40);
+  close(before.emitted, out.emitted);
+  assert.ok(before.cloth > out.cloth);
+  assert.ok(after.emitted > out.emitted);
+  assert.ok(after.shirt - out.shirt <= out.cloth + 1e-7);
+  let expected = 0;
+  const v = tr.day.run.data.ventilation,
+    levels = S.HomeOutdoor['2021-12-07'].levels;
+  for (let i = 10; i < 30; i++) {
+    const step = (v[i] + v[i + 1]) * 0.0005 * levels[Math.floor((tr.day.start + i) / 60)];
+    expected += step;
+    close(r.actual[i + 1].breath.blendStep, step);
+    close(r.other[i + 1].breath.cellStep, step);
+    close(r.actual[i + 1].breath.minute, step);
+    close(r.rows[i].first, 0);
+    close(r.rows[i].last, 0);
+    assert.ok(Math.abs(W.read(tr.day, i).error) < 1e-7);
+  }
+  close(Dust.read(tr.day, 30).inspired - Dust.read(tr.day, 10).inspired, expected);
+  close(r.actual.at(-1).breath.box, Dust.read(tr.day).inspired);
+}
 motion();
+exposure();
 for (const opening of [65, 75, 100]) roundTrip(opening);
-requests().catch((e) => {
-  console.error(e);
-  process.exitCode = 1;
-});
+requests()
+  .then(routeAir)
+  .catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });

@@ -26,7 +26,9 @@
     return ppm + (outside - ppm) * removed + ((first * mean + (last - first) * ramp) * 1000) / volume;
   }
   function rate(day, at, room) {
-    return source(day.run.data.oxygen[at], day.person.mass, room.temperature);
+    // One occupant. While outside, ventilation of the room continues
+    // but the exhaled source is no longer in this control volume.
+    return room.id === 'balcony' ? 0 : source(day.run.data.oxygen[at], day.person.mass, room.temperature);
   }
   // A new simulation run owns a new history. A setting changed at the
   // current boundary cannot change the air already accumulated there.

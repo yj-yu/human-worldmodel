@@ -27,7 +27,7 @@
       } else
         cursor = H.use(
           cursor,
-          M.stations[job.id][0],
+          M.station(job.id)[0],
           job.id,
           job.input.fromPot ? S.HomeHob.compareInput(jobs, i, skip) : job.input,
         );

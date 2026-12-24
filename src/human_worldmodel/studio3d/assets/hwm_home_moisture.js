@@ -274,6 +274,7 @@
       if (cfg.wipes) S.HomeWipe.lift(s, cfg.wipes.timeline.get(at), area);
       return snapshot(s, at, where, cfg, body, vent);
     };
+    let priorEvaporation = body.cloth.evaporated;
     const samples = [capture(entry.at)];
     function advance(room, t) {
       const gap = opening(room, t);
@@ -292,7 +293,10 @@
           throw new RangeError('moisture source');
         where = zone;
       }
-      const pressure = s.mass[where] / (volume[where] * factor(temperature));
+      const outside = room.id === 'balcony';
+      const pressure = outside
+        ? (room.humidity / 100) * D.vapor(temperature)
+        : s.mass[where] / (volume[where] * factor(temperature));
       // Fixed whole-body secretion. Feed local vapour pressure back into
       // drying and respiratory evaporation once per minute, before release.
       const local = { ...room, humidity: Math.min(100, (100 * pressure) / D.vapor(temperature)) };
@@ -300,10 +304,16 @@
       body.cloth = G.step(body.cloth, q, G.coefficients(fit, local));
       body.face = F.advance(body.face, q, F.conditions(local, 'site'));
       const breath = respiration(0.5 * (oxygen[t] + oxygen[t + 1]), day.person.mass, temperature, pressure);
-      const release = (breath + body.face.loss + (body.cloth.evaporated - s.shirt)) / 60;
-      s.breath += breath;
-      s.shirt = body.cloth.evaporated;
-      s.forehead = body.face.evaporated;
+      // The two garments/surfaces continue drying outdoors. Only indoor
+      // increments enter the room. Never re-inject past outdoor losses.
+      const shirt = body.cloth.evaporated - priorEvaporation;
+      priorEvaporation = body.cloth.evaporated;
+      const release = outside ? 0 : (breath + body.face.loss + shirt) / 60;
+      if (!outside) {
+        s.breath += breath;
+        s.shirt += shirt;
+        s.forehead += body.face.loss;
+      }
       if (boil) {
         const start = 60 * (t - room.at);
         const cut = (x) => Math.min(60, positive(x - start));

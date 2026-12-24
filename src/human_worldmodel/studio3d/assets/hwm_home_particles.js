@@ -50,6 +50,9 @@
       filtered: r.clean * average,
     };
   }
+  // The outdoor station series is held over a labelled hour. The
+  // trapezoidal integral is therefore exact for linearly varying flow.
+  const openAir = (outdoor, v0, v1) => outdoor * 0.0005 * (v0 + v1);
   // The day object may change its controls without advancing time.
   // Only completed, immutable visits contribute to this history.
   const histories = new WeakMap();
@@ -66,7 +69,9 @@
         const one = step(r, state.indoor, outdoor, ventilation[at], ventilation[at + 1]);
         state = {
           indoor: one.indoor,
-          inspired: state.inspired + one.inspired,
+          inspired:
+            state.inspired +
+            (row.id === 'balcony' ? openAir(outdoor, ventilation[at], ventilation[at + 1]) : one.inspired),
           filtered: state.filtered + one.filtered,
         };
         values[at + 1] = state;
@@ -80,12 +85,14 @@
     room ??= at === day.at ? day : day.log.find((row) => row.at <= at && at < row.end);
     const state = history(day)[at];
     const { ventilation, tidal } = day.run.data;
+    const sample = boundary(room.ambient, day.start + at);
+    const inhaled = room.id === 'balcony' ? sample.outdoor : state.indoor;
     return {
       ...state,
-      ...boundary(room.ambient, day.start + at),
+      ...sample,
       cadr: room.cadr,
-      perBreath: (state.indoor * tidal[at]) / 1000, // ng for one tidal breath in mL
-      rate: (state.indoor * ventilation[at]) / 1000,
+      perBreath: (inhaled * tidal[at]) / 1000, // ng for one tidal breath in mL
+      rate: (inhaled * ventilation[at]) / 1000,
     }; // µg/min at the boundary
   }
   function project(day, room = day, minutes = 30, ventilation = day.run.data.ventilation) {
@@ -162,6 +169,7 @@
     boundary,
     rates,
     step,
+    openAir,
     read,
     project,
     comparison,

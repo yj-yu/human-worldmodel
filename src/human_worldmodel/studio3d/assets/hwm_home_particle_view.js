@@ -222,8 +222,8 @@
       </tbody></table>`;
     return { cadr, ahead, indoor: primary.indoor };
   }
-  function stats(day, t) {
-    const row = B.read(day);
+  function stats(day, t, outside = false) {
+    const row = B.read(day, day.at, outside ? { ...day, id: 'balcony' } : day);
     const visits = day.log
       .map((v) => ({
         at: v.at,

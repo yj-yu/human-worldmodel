@@ -21,7 +21,7 @@
       return grams > 150 + 1e-9;
     });
   }
-  function csv(day) {
+  function csv(day, outside = false) {
     const keys = Object.keys(S.Dynamics.metrics);
     const hob = day.log.some((r) => r.action?.kind === 'cook');
     const resumed = day.log.some((r) => r.resumeAt !== undefined);
@@ -54,6 +54,7 @@
     ];
     for (let t = 0; t <= day.at; t++) {
       const e = day.log.find((x) => x.at <= t && t < x.end);
+      const room = e ?? (outside && t === day.at ? { ...day, id: 'balcony' } : undefined);
       const load = H.sinkLoad(day, t);
       const sample = day.run.samples.find((x) => x.at === t),
         start = e?.at === t ? e : null;
@@ -75,12 +76,12 @@
           ...keys.map((k) => H.value(day, k, t).toFixed(5)),
           sample?.weightVolumePct,
           ...S.HomeFluid.fields(water[t], sample),
-          ...S.HomeAir.fields(day, t, e),
+          ...S.HomeAir.fields(day, t, room),
           ...(resumed ? [start?.resumeAt] : []),
           load.count,
           load.minutes,
           ...(hob ? S.HomeHob.fields(day, t, e) : []),
-          ...S.HomeParticles.fields(day, t, e),
+          ...S.HomeParticles.fields(day, t, room),
         ].join(','),
       );
     }
@@ -142,6 +143,7 @@
         device: t('공기청정기', 'Air purifier'),
         help: t('집에서 생활하기', 'Life at home'),
         journal: t('몸 상태와 활동 기록', 'Body and activity'),
+        exposure: t('실내와 발코니 · PM₂.₅', 'Room & balcony · PM₂.₅'),
         uro: t('배뇨 과정', 'Void replay'),
         body: t('전신에서 이어 보기', 'Continue in body view'),
         wait: t('시간 보내기', 'Pass time'),
@@ -425,7 +427,7 @@
         !player.walking &&
         ($('organs').hidden || $('organs').dataset.side === 'now'),
       commit() {
-        const next = S.HomeClock.extend(day, chain);
+        const next = S.HomeClock.extend(day, chain, player.p);
         if (next.base === day) save();
         chain = next;
         day = next.end;
@@ -1070,7 +1072,7 @@
     function execute(id, input, hold = false, gate = null) {
       let trial;
       try {
-        trial = id === 'wait' ? H.wait(day, input.duration) : H.use(day, player.p, id, input);
+        trial = id === 'wait' ? H.wait(day, input.duration, player.p) : H.use(day, player.p, id, input);
       } catch (e) {
         route = [];
         living = null;
@@ -1134,6 +1136,7 @@
           status('');
           return choose();
         }
+        if (item.returnInside) return execute('wait', item.input);
         if (item.input?.kind === 'window') {
           pendingOpening = item.input.opening;
           busy = true;
@@ -1305,7 +1308,8 @@
       if (!form.checkValidity()) return;
       try {
         const v = inputValue();
-        const next = selected === 'wait' ? H.wait(day, v.duration) : H.use(day, player.p, selected, v);
+        const next =
+          selected === 'wait' ? H.wait(day, v.duration, player.p) : H.use(day, player.p, selected, v);
         if (v.kind === 'meal') {
           form.querySelector('button[type=submit]').disabled = false;
           if ($('serve')) $('serve').disabled = false;
@@ -1317,7 +1321,7 @@
         if (H.exposed(day) && future > at) {
           // The accepted input may itself fill the event budget.
           try {
-            rested = H.wait(next, future - at);
+            rested = H.wait(next, future - at, player.p);
           } catch (e) {
             if (e.message !== 'count') throw e;
             future = at;
@@ -1469,6 +1473,25 @@
       const answer = $('range-score');
       (answer || $('range-center')).focus({ preventScroll: true });
     }
+    function exposurePreview() {
+      return S.HomeExposure.update($, day, player.p, l);
+    }
+    function exposureRun(inside) {
+      const { start, minutes } = exposurePreview();
+      if (inside) {
+        // A return is ordinary walking. Crossing the minute threshold
+        // can cost an extra minute or exhaust the remaining day.
+        const back = H.walk(start, M.directions(player.p, 'window').metres);
+        H.wait(back, minutes);
+      }
+      const input = { kind: 'rest', duration: minutes };
+      applyRoom({ day: start, lights, sky });
+      close();
+      refresh();
+      if (!inside) return execute('balcony', input);
+      route = [{ id: 'window', returnInside: true, input }];
+      followRoute();
+    }
     function menu(id) {
       if (busyNow()) return;
       if (id === 'device') {
@@ -1480,6 +1503,12 @@
         return deviceAdjust();
       }
       if (id === 'help') return show(id, B.help(l, scene.flat));
+      if (id === 'exposure') {
+        if (!M.outside(player.p)) return request('balcony');
+        if (day.at >= 1440) throw new RangeError('time');
+        show(id, S.HomeExposure.markup(day, l));
+        return exposurePreview();
+      }
       if (id === 'journal') {
         const summary = hasLog()
           ? B.action(
@@ -1493,7 +1522,7 @@
               'hm-secondary',
             )
           : '';
-        show(id, summary + B.journal(day, l));
+        show(id, summary + B.journal(day, l, M.outside(player.p)));
       }
       if (id === 'places') locations();
       if (id === 'time') {
@@ -2192,6 +2221,17 @@
     scope.addEventListener(
       'input',
       (e) => {
+        if (e.target.closest('#hm-exposure')) {
+          try {
+            exposurePreview();
+            $('error').hidden = true;
+          } catch (ex) {
+            $('ep-chart').textContent = '';
+            $('ep-note').textContent = '';
+            error(ex);
+          }
+          return;
+        }
         if (e.target.closest('#hm-compare')) return;
         if (pulsePanel && e.target === $('bp-seek'))
           return scene.seek((60 * e.target.valueAsNumber) / Number($('seek').max));
@@ -2228,6 +2268,7 @@
       (e) => {
         e.preventDefault();
         try {
+          if (e.target.id === 'hm-exposure') return exposureRun(e.submitter?.value === 'room');
           if (e.target.id === 'hm-overnight') return startOvernight();
           if (e.target.id === 'hm-tasks') return startTasks();
           if (e.target.id === 'hm-living') return startGame();
@@ -2312,6 +2353,11 @@
         if (!b || b.disabled) return;
         const k = b.dataset.hm;
         try {
+          if (k === 'exposure-csv')
+            return a.save(
+              new Blob([S.HomeExposure.csv(exposurePreview())], { type: 'text/csv;charset=utf-8' }),
+              'balcony-pm25.csv',
+            );
           if (k === 'spell') return cards.changeHistory(b, l);
           if (k === 'section' || k.startsWith('section-')) return scene.section(k);
           if (k === 'inside' || k.startsWith('inside-')) {
@@ -2542,7 +2588,7 @@
             $('manual').checked = hold;
             return;
           }
-          if (k === 'save') return a.save(csv(day), 'home-simulation.csv');
+          if (k === 'save') return a.save(csv(day, M.outside(player.p)), 'home-simulation.csv');
           if (k === 'apply') return a.apply(day, B.keyMetric[day.log.at(-1)?.action?.kind] || 'glucose');
           if (k === 'leave') return a.close();
           if (k === 'run') {

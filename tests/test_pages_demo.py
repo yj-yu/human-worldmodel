@@ -12712,6 +12712,75 @@ def test_balcony_tracks_the_actual_slider_and_walks_back_before_closing(staged_p
     assert not errors and not requests
 
 
+def test_balcony_air_matches_position_in_both_branches_and_the_download(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.set_viewport_size({"width": 390, "height": 795})
+    page.goto(base + "#world/balcony", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+
+    def press(name):
+        page.locator(f'#hm-root [data-hm="{name}"]:visible').first.click()
+
+    def download(name):
+        with page.expect_download() as record:
+            press(name)
+        return list(csv.DictReader(io.StringIO(record.value.path().read_text())))
+
+    def read():
+        return page.locator("#hm-root").evaluate("e=>[e.dataset.minute,e.dataset.inspired,e.dataset.ppm]")
+
+    def compare():
+        page.wait_for_selector("#hm-root[data-balcony=true][data-busy=false]", timeout=45000)
+        press("places")
+        press("exposure")
+        page.wait_for_selector("#hm-exposure[data-room]")
+
+    compare()
+    start = read()
+    panel = page.locator("#hm-exposure")
+    page.select_option("#hm-ep-series", "2018-05-19")
+    assert panel.get_attribute("data-deck") == "0.439600"
+    assert panel.get_attribute("data-room") == "0.917108"
+    page.select_option("#hm-ep-series", "2021-12-07")
+    assert panel.get_attribute("data-deck") == "4.569600"
+    assert panel.get_attribute("data-litres") == "140.000"
+    for w, h in [(320, 568), (720, 360), (1390, 840), (390, 795)]:
+        page.set_viewport_size({"width": w, "height": h})
+        assert page.locator("#hm-sheet").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    rows = download("exposure-csv")
+    assert len(rows) == 21 and rows[0]["stations"] == "25"
+    assert float(rows[-1]["balcony_inspired_ug"]) == pytest.approx(4.5696)
+    assert read() == start
+    page.click('#hm-exposure [value="deck"]')
+    page.wait_for_selector('#hm-root[data-busy=false][data-minute="20"][data-balcony=true]')
+    _, inspired, ppm = read()
+    assert float(inspired) == pytest.approx(4.5696)
+    assert float(ppm) == pytest.approx(float(rows[-1]["room_empty_co2_ppm"]), abs=0.001)
+    press("journal")
+    log = download("save")
+    assert all(v["location"] == "balcony" for v in log[:-1])
+    assert all(float(v["co2_source_l_min"]) == 0 for v in log)
+    assert float(log[-1]["outdoor_origin_pm25_inspired_ug"]) == pytest.approx(4.5696)
+    press("back")
+    compare()
+    assert page.input_value("#hm-ep-series") == "2021-12-07"
+    rows = download("exposure-csv")
+    page.click('#hm-exposure [value="room"]')
+    page.wait_for_selector('#hm-root[data-busy=false][data-minute="40"][data-balcony=false]')
+    _, inspired, ppm = read()
+    assert float(inspired) == pytest.approx(4.5696 + float(rows[-1]["room_inspired_ug"]), abs=1e-6)
+    assert float(ppm) == pytest.approx(float(rows[-1]["room_occupied_co2_ppm"]), abs=0.001)
+    assert not errors and not requests
+
+
 def test_window_wiping_replays_the_same_patch_and_holds_the_household_clock(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

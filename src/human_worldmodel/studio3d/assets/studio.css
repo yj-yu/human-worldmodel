@@ -51481,6 +51481,152 @@ html[lang='ko'] .inspect-actions button {
   scroll-margin-block: 10px;
 }
 
+/* The same opening and the same ventilation in two places. */
+#hm-root[data-balcony='true'] #hm-near:has([data-hm='exposure']) {
+  display: flex;
+  gap: 7px;
+}
+#hm-root[data-balcony='true'] #hm-near [data-hm='exposure'] {
+  color: var(--hm-accent);
+}
+#hm-root #hm-exposure {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#hm-exposure :is(.he-head,.he-source,.he-line,.he-footer) {
+  display:flex;
+  justify-content:space-between;
+  gap:9px;
+  align-items:center;
+}
+#hm-exposure .he-source {
+  border-bottom:1px solid var(--hm-line);
+  padding-bottom:10px;
+  margin-bottom:10px;
+}
+#hm-sheet #hm-exposure label {
+  font-size:13px;
+  margin:0;
+}
+#hm-sheet #hm-exposure select {
+  max-width:56%;
+  width:auto;
+  font-size:13px;
+  min-height:34px;
+  padding-block:5px;
+}
+#hm-sheet #hm-exposure output {
+  color:var(--hm-accent);
+  font-weight:600;
+}
+#hm-root #hm-sheet #hm-exposure input[type='range'] {
+  display:block;
+  width:100%;
+  max-width:100%;
+  background:none;
+  border:none;
+  padding:0;
+  accent-color:var(--hm-accent);
+  height:28px;
+  cursor:grab;
+  margin:1px 0 8px;
+}
+#hm-exposure .he-plot {
+  border-radius:15px;
+  border:1px solid #a5dad32c;
+  background:linear-gradient(151deg,#1e373d,#162331 80%);
+  padding:13px;
+}
+#hm-exposure .he-head span {
+  color:#d4e2e3;
+  font-size:12px;
+}
+#hm-exposure :is(.he-values,.he-buttons) {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+#hm-exposure .he-values {
+  margin-top:13px;
+}
+#hm-exposure .he-values b {
+  display:block;
+  margin-top:3px;
+  font-size:clamp(18px,5.3vw,23px);
+  font-weight:580;
+  letter-spacing:-.03em;
+}
+#hm-exposure .he-values span::before {
+  content:'';
+  display:inline-block;
+  vertical-align:middle;
+  width:16px;
+  margin-right:6px;
+  border-top:2px solid;
+}
+#hm-exposure .he-values .he-deck span::before {
+  border-top-style:dashed;
+}
+#hm-exposure .he-deck {color:var(--hm-warm)}
+#hm-exposure .he-room {color:var(--hm-accent)}
+#hm-exposure .he-plot svg {
+  display:block;
+  margin:4px 0;
+  color:#cedde1;
+  width:100%;
+  height:auto;
+}
+#hm-exposure .he-table {
+  display:grid;
+  grid-template-columns:1fr max-content max-content;
+  align-items:center;
+  gap:6px 14px;
+  padding-top:9px;
+  border-top:1px solid #a5dad32c;
+  font-size:12px;
+}
+#hm-exposure .he-table b {
+  text-align:right;
+  color:var(--hm-warm);
+}
+#hm-exposure .he-table span + b { color:var(--hm-accent); }
+#hm-exposure .he-plot small {
+  display:block;
+  margin-top:8px;
+  color:#bdced3;
+  font-size:11px;
+}
+#hm-sheet #hm-exposure p {
+  margin:9px 0;
+  font-size:12px;
+  color:#c2d3d8;
+  line-height:1.55;
+}
+#hm-sheet #hm-exposure button {margin:0;}
+#hm-exposure .he-footer {margin-top:14px; align-items:start;}
+#hm-sheet #hm-exposure details {margin:0;flex:auto;}
+#hm-sheet #hm-exposure summary {padding-block:8px;font-size:12px;cursor:pointer;}
+#hm-sheet #hm-exposure [data-hm='exposure-csv'] {
+  width:auto;
+  flex:none;
+  min-height:34px;
+  font-size:12px;
+  padding:4px 10px;
+}
+@media (max-width:720px){
+  #hm-root[data-balcony='true'] #hm-near:has([data-hm='exposure']) {
+    flex-direction:column-reverse;
+    align-items:end;
+    max-width:54%;
+  }
+  #hm-root[data-balcony='true'] #hm-near button {
+    min-height:38px;
+    padding-inline:12px;
+    white-space:nowrap;
+    font-size:13px;
+  }
+}
+
 /* The room preview shows both clocks while the day is still unchanged. */
 #hm-room-preview {
   border-radius: 12px;

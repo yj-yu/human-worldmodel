@@ -233,10 +233,7 @@
     function describe(pane, sample, i) {
       const { segment, specimen, at } = sample;
       const step = segment?.step;
-      const where =
-        step && (step.job.id === 'balcony' || S.HomeMap.stations[step.job.id])
-          ? S.HomeView.place(step.job.id, t)
-          : '';
+      const where = step && S.HomeMap.station(step.job.id) ? S.HomeView.place(step.job.id, t) : '';
       const title = step
         ? J.title(step, t)
         : !segment

@@ -1,0 +1,110 @@
+{
+  "days": 33,
+  "hours": 792,
+  "duration": 20,
+  "ventilation": 7,
+  "initial": 8.873239,
+  "checks": 7128,
+  "errorBelow": 1e-9,
+  "summary": [
+    {
+      "opening": 100,
+      "cadr": 0,
+      "initial": "fresh",
+      "lowerOutside": 202,
+      "tie": 0,
+      "changed": 0,
+      "median": 0.592628,
+      "min": -0.546549,
+      "max": 2.354991
+    },
+    {
+      "opening": 100,
+      "cadr": 0,
+      "initial": "background",
+      "lowerOutside": 2,
+      "tie": 0,
+      "changed": 200,
+      "median": 0.590007,
+      "min": -0.073963,
+      "max": 1.616821
+    },
+    {
+      "opening": 100,
+      "cadr": 0,
+      "initial": "open",
+      "lowerOutside": 52,
+      "tie": 0,
+      "changed": 200,
+      "median": 0.188587,
+      "min": -0.400493,
+      "max": 0.699642
+    },
+    {
+      "opening": 65,
+      "cadr": 0,
+      "initial": "fresh",
+      "lowerOutside": 202,
+      "tie": 0,
+      "changed": 0,
+      "median": 0.667389,
+      "min": -0.619033,
+      "max": 2.657548
+    },
+    {
+      "opening": 65,
+      "cadr": 0,
+      "initial": "background",
+      "lowerOutside": 2,
+      "tie": 0,
+      "changed": 200,
+      "median": 0.664353,
+      "min": -0.084225,
+      "max": 1.822538
+    },
+    {
+      "opening": 65,
+      "cadr": 0,
+      "initial": "open",
+      "lowerOutside": 53,
+      "tie": 0,
+      "changed": 199,
+      "median": 0.209941,
+      "min": -0.457663,
+      "max": 0.785324
+    },
+    {
+      "opening": 100,
+      "cadr": 300,
+      "initial": "fresh",
+      "lowerOutside": 153,
+      "tie": 0,
+      "changed": 0,
+      "median": 0.820503,
+      "min": -0.395747,
+      "max": 2.702102
+    },
+    {
+      "opening": 100,
+      "cadr": 300,
+      "initial": "background",
+      "lowerOutside": 1,
+      "tie": 0,
+      "changed": 152,
+      "median": 0.816617,
+      "min": -0.007308,
+      "max": 2.05971
+    },
+    {
+      "opening": 100,
+      "cadr": 300,
+      "initial": "open",
+      "lowerOutside": 4,
+      "tie": 0,
+      "changed": 151,
+      "median": 0.483008,
+      "min": -0.03113,
+      "max": 1.295526
+    }
+  ]
+}

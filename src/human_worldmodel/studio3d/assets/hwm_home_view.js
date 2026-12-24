@@ -22,12 +22,7 @@
     cook: 'energy',
   };
   const keys = ['hr', 'glucose', 'gut', 'bladder'];
-  const place = (id, t) =>
-    id === 'inside'
-      ? t('거실로', 'Back inside')
-      : id === 'balcony'
-        ? t('발코니', 'Balcony')
-        : t(...M.stations[id][2]);
+  const place = (id, t) => (id === 'inside' ? t('거실로', 'Back inside') : t(...M.station(id)[2]));
   const iconAt = {
     window: 'wind',
     balcony: 'wind',
@@ -478,7 +473,7 @@
       </div></div>
       <div class="hm-map-info">
         <div id="hm-distance">${t('목적지 선택 · 거리', 'Preview distance')}</div>
-        ${btn('go-balcony', full ? t('발코니로 걷기', 'Walk to the balcony') : t('거실 창을 열고 발코니로 나가기', 'Open the living room window and step onto the balcony'), full ? place('balcony', t) : t('열고 발코니로', 'Open · Balcony'), 'hm-balcony')}
+        ${M.outside(player.p) ? btn('exposure', t('실내와 발코니의 미세먼지 비교', 'Compare indoor and balcony exposure'), t('들숨 비교', 'Compare air'), 'hm-balcony') : btn('go-balcony', full ? t('발코니로 걷기', 'Walk to the balcony') : t('거실 창을 열고 발코니로 나가기', 'Open the living room window and step onto the balcony'), full ? place('balcony', t) : t('열고 발코니로', 'Open · Balcony'), 'hm-balcony')}
       </div>
       <div class="hm-locations">${list.join('')}</div>
     </div>`;
@@ -492,7 +487,7 @@
         if (input?.kind === 'window')
           return `<li><time>${l.at(d.start, at)}</time><div><b>${actionName(input, l)}</b><small>${t('창가까지 걸어가서 조절', 'Walk to the window and slide it')}</small></div></li>`;
         const kind = input?.kind || 'rest';
-        return `<li><time>${l.at(d.start, at)}</time><div><b>${pickup ? place(pickup, t) + ' → ' : ''}${M.stations[id] ? place(id, t) : kind === 'walk' ? t('실내 이동', 'Indoor walk') : t('시간 보내기', 'Wait')} · ${end - at}${t('분', ' min')}</b><small>${input?.resumeAt === undefined ? '' : l.at(d.start, input.resumeAt) + ' · '}${id === 'desk' && kind === 'rest' ? t('타이핑 · 몸은 휴식으로 계산', 'Typing · modelled as rest') : actionName(input, l)}</small>${replay == null ? '' : action('replay-' + replay, t('다시 보기', 'Replay'), 'play', 'hm-repeat')}</div></li>`;
+        return `<li><time>${l.at(d.start, at)}</time><div><b>${pickup ? place(pickup, t) + ' → ' : ''}${M.station(id) ? place(id, t) : kind === 'walk' ? t('실내 이동', 'Indoor walk') : t('시간 보내기', 'Wait')} · ${end - at}${t('분', ' min')}</b><small>${input?.resumeAt === undefined ? '' : l.at(d.start, input.resumeAt) + ' · '}${id === 'desk' && kind === 'rest' ? t('타이핑 · 몸은 휴식으로 계산', 'Typing · modelled as rest') : actionName(input, l)}</small>${replay == null ? '' : action('replay-' + replay, t('다시 보기', 'Replay'), 'play', 'hm-repeat')}</div></li>`;
       })
       .join('')}</ol>`;
   }
@@ -500,7 +495,7 @@
     if (!row || row.mgDl == null) return t('배출할 소변이 없습니다.', 'Empty bladder.');
     return `${row.ml.toFixed(1)} mL · ${t('포도당', 'glucose')} ${Number(row.mg.toPrecision(3))} mg<br>${row.mgDl.toFixed(2)} mg/dL · ${row.weightVolumePct.toFixed(5)}% w/v`;
   }
-  function journal(d, l) {
+  function journal(d, l, outside = false) {
     const { t } = l;
     const a = d.log.at(-1)?.at ?? 0;
     const readings = [
@@ -541,7 +536,7 @@
  ${d.run.samples.length ? `<details class="hm-urine-evidence"><summary>${t('요당 수치를 어디까지 믿을 수 있나?', 'How reliable are the urine estimates?')}</summary>${V.urineEvidence(t)}</details>` : ''}
  ${d.log.some((x) => x.action?.kind === 'ergometer' || H.exposed(x)) ? '<p>' + t('발한 계산', 'Sweat model') + ' · ' + (d.person.thermalSweat ? t('열수지', 'Heat balance') : t('활동과 온도', 'Activity and temperature')) + '</p>' : ''}
  <div class="hm-stat">${t('실내 CO₂', 'Room CO₂')} <b>${S.HomeAirView.ppm(S.HomeAir.read(d).ppm)}</b> · ${t('거실 창', 'Window')} ${S.HomeAirView.pct(d.opening, t)}</div>
- ${S.HomeParticleView.stats(d, t)}
+ ${S.HomeParticleView.stats(d, t, outside)}
  ${S.HomeHobView?.status(d, t) ?? ''}
  <h4>${t('집에서 한 일', 'Home history')} · ${d.log.length}</h4>
  ${steps(

@@ -59,7 +59,8 @@
         const c = timed[j];
         if (!c || c.at > at || at !== start.at + series.length) throw new RangeError('route clock');
         const point = position(c, at);
-        const rate = (i) => A.source(oxygen[i], day.person.mass, row.temperature);
+        const rate = (i) =>
+          row.id === 'balcony' ? 0 : A.source(oxygen[i], day.person.mass, row.temperature);
         const { outdoor } = P.boundary(row.ambient, day.start + at);
         series.push({
           at,
@@ -160,20 +161,23 @@
         // difference cumulative readings at two different positions. Keep
         // the well-mixed diary as an independent same-window comparison.
         const prior = history.at(-1).breath;
-        const cellStep = fixed[cell] - leftCell;
-        const blendStep = R.sample(fixed, weights) - leftBlend;
+        // Keep the stationary grid probes. Once the breathing point is
+        // outside the box the mobile probes all see the same boundary.
+        const air = row.id === 'balcony' ? P.openAir(outdoor, litres0, litres1) : null;
+        const cellStep = air ?? fixed[cell] - leftCell;
+        const blendStep = air ?? R.sample(fixed, weights) - leftBlend;
         const rates = P.rates(compare ? { ...room, opening: override } : room);
         const box = P.step(rates, prior.indoor, outdoor, litres0, litres1);
         history.push(
           snapshot(state, budget, {
-            path: prior.path + budget.passed,
-            minute: budget.passed,
+            path: prior.path + (air ?? budget.passed),
+            minute: air ?? budget.passed,
             cellStep,
             blendStep,
             cell: prior.cell + cellStep,
             blend: prior.blend + blendStep,
             litres: prior.litres + 0.5 * (litres0 + litres1),
-            box: prior.box + box.inspired,
+            box: prior.box + (air ?? box.inspired),
             indoor: box.indoor,
           }),
         );
@@ -300,7 +304,7 @@
                   q?.litres0 ?? '',
                   q?.litres1 ?? '',
                   item.breath.litres,
-                  b?.near ?? '',
+                  q?.id === 'balcony' ? q.outdoor : (b?.near ?? ''),
                   i ? item.breath.minute : '',
                   item.breath.path,
                   item.inspired[place.index],

@@ -59,10 +59,10 @@
   // One growing wait per uninterrupted stretch, with the same events and
   // rounding as a manually entered wait. Any intervening change of day,
   // including a sub-minute walking fragment, starts a separate stretch.
-  function extend(day, batch = null) {
+  function extend(day, batch = null, place = null) {
     const base = batch?.end === day && batch.minutes < 240 ? batch.base : day;
     const minutes = day.at - base.at + 1;
-    return { base, minutes, end: S.HomeDay.wait(base, minutes) };
+    return { base, minutes, end: S.HomeDay.wait(base, minutes, place) };
   }
   function create(scope, signal, { available, commit, problem, t, rest }) {
     const button = scope.querySelector('#hm-flow');

@@ -166,10 +166,19 @@
   }
   function rest(raw) {
     const text = S.ScenarioPrompt.normalize(raw)
+      .replace(
+        /(?:거실\s*)?(?:발코니|베란다)(?:로\s*(?:걸어\s*)?나가서|에\s*나가서|에서|에)?/gu,
+        '발코니에서 ',
+      )
+      .replace(
+        /^(rest|wait|relax)\s+(?:on|at|in)\s+(?:the\s+)?balcony\s+((?:for\s+)?\d+\s*(?:min(?:ute)?s?|hours?|h))[.!? ]*$/iu,
+        '$1 $2 on the balcony',
+      )
+      .replace(/\s+(?:바람\s*(?:쐬기|쐬고|쐬자)|머물기|머물고)[.!? ]*$/u, ' 휴식')
       .replace(/^(?:거실\s*)?(?:쇼|소)파(?=에서|에|\s)/u, '소파')
       .replace(/^소파(?:에서|에)?\s*앉아(?:서)?\s*(?=\d+)/u, '소파에서 ')
-      .replace(/(\d+\s*(?:분|시간))간(?=\s*(?:소파|침대|책상|쉬|휴식|기다리|누워|앉))/u, '$1 동안')
-      .replace(/^(\d+\s*(?:분|시간))\s*(?:동안\s*)?((?:소파|침대|책상)(?:에서|에)?)\s*/u, '$2 $1 ')
+      .replace(/(\d+\s*(?:분|시간))간(?=\s*(?:소파|침대|책상|발코니|쉬|휴식|기다리|누워|앉))/u, '$1 동안')
+      .replace(/^(\d+\s*(?:분|시간))\s*(?:동안\s*)?((?:소파|침대|책상|발코니)(?:에서|에)?)\s*/u, '$2 $1 ')
       .replace(/앉아\s*(?:있다가|있다|있어|쉬고|쉬기|쉬어|있고|있자)[.!? ]*$/u, '휴식')
       .replace(/^sit(?:\s+down)?(?:\s+on\s+(?:the\s+)?(?:sofa|couch))?(?=\s|[.!?]|$)/iu, 'rest')
       .replace(/\bon\s+(?:the\s+)?couch[.!? ]*$/iu, 'on the sofa')
@@ -184,21 +193,21 @@
       // Keep a separate rest clause out of the preceding exercise's
       // duration, including noun-first Korean and duration-first English.
       .replace(
-        /^((?:(?:소파|침대|책상)(?:에서|에)?\s*)?)(?:휴식|쉬기|기다리기)\s*(\d+\s*(?:분|시간))(?:간|\s*동안)?(?:\s*(?:하기|하고|취하기|취하고))?[.!? ]*$/u,
+        /^((?:(?:소파|침대|책상|발코니)(?:에서|에)?\s*)?)(?:휴식|쉬기|기다리기)\s*(\d+\s*(?:분|시간))(?:간|\s*동안)?(?:\s*(?:하기|하고|취하기|취하고))?[.!? ]*$/u,
         '$1$2 휴식',
       )
       .replace(
-        /^(?:(?:take|have)\s+)?(?:a\s+)?(\d+\s*(?:min(?:ute)?s?|hours?|h))\s+(?:of\s+)?(?:rest|break|wait)(\s+(?:on|at|in)\s+(?:the\s+)?(?:sofa|bed|desk))?[.!? ]*$/iu,
+        /^(?:(?:take|have)\s+)?(?:a\s+)?(\d+\s*(?:min(?:ute)?s?|hours?|h))\s+(?:of\s+)?(?:rest|break|wait)(\s+(?:on|at|in)\s+(?:the\s+)?(?:sofa|bed|desk|balcony))?[.!? ]*$/iu,
         'rest $1$2',
       )
       .replace(/^(책상(?:에서|에)?\s*.*?)(?:작업하기|일하기|작업하고|일하고|작업|업무)[.!? ]*$/u, '$1휴식')
       .replace(/(쉬고|앉아|앉기|앉고|앉아\s*있기|잠깐\s*쉬기|잠시\s*휴식|휴식하고|휴식하기)[.!? ]*$/u, '휴식');
     const ko =
-      /^(?:(소파|침대|책상)(?:에서|에)?\s*)?(?:(\d+)\s*(분|시간)\s*(?:동안\s*)?)?(?:쉬기|쉬자|쉬어|쉬고\s*싶어|휴식|기다리기|기다려|누워\s*있기)[.!? ]*$/u.exec(
+      /^(?:(소파|침대|책상|발코니)(?:에서|에)?\s*)?(?:(\d+)\s*(분|시간)\s*(?:동안\s*)?)?(?:쉬기|쉬자|쉬어|쉬고\s*싶어|휴식|기다리기|기다려|누워\s*있기)[.!? ]*$/u.exec(
         text,
       );
     const en =
-      /^(?:rest|wait|relax)(?:\s+(?:for\s+)?(\d+)\s*(min(?:ute)?s?|hours?|h))?(?:\s+(?:on|at|in)\s+(?:the\s+)?(sofa|bed|desk))?[.!? ]*$/iu.exec(
+      /^(?:rest|wait|relax)(?:\s+(?:for\s+)?(\d+)\s*(min(?:ute)?s?|hours?|h))?(?:\s+(?:on|at|in)\s+(?:the\s+)?(sofa|bed|desk|balcony))?[.!? ]*$/iu.exec(
         text,
       );
     if (!ko && !en) return null;
@@ -364,7 +373,19 @@
   }
   function clauses(source, windowMentioned, wipes) {
     // Join “an hour and a half” before splitting independent actions at “and”.
-    const text = S.ScenarioPrompt.joinDurations(source);
+    const text = S.ScenarioPrompt.joinDurations(source)
+      .replace(
+        /((?:발코니|베란다)(?:로\s*나가서|에서|에)?\s*(?:(?:\d+|한|두)\s*(?:분|시간)\s*(?:간|동안)?\s*)?)(?:쉬었다가|쉬다가|머물다가|머물고|바람\s*쐬고)/gu,
+        '$1쉬고 ',
+      )
+      .replace(
+        /(?:다시\s*)?(?:(?:거실로|안으로)\s*)?(?:돌아와서|들어와서|돌아와|들어와)\s*(?=(?:거실\s*)?창문)/gu,
+        '',
+      )
+      .replace(
+        /\b(?:come|walk|go)\s+back\s+inside\s+(?:and(?: then)?|then)\s+(?=(?:close|shut)\s+(?:the\s+)?window)/giu,
+        '',
+      );
     const slices = text
       // Rising is the end of the same seated interval. Keep any next
       // action separate. An untimed sit-and-rise takes the minimum minute.
@@ -539,7 +560,14 @@
         if (keepReferences) job.reference = leftover;
         items = [job];
       } else if (windows) items = windows;
-      else if (pause) items = [pause];
+      else if (pause?.id === 'balcony') {
+        const approach = toBalcony(
+          cursor,
+          jobs.some((j) => j.id === 'window'),
+        );
+        approach[approach.length - 1] = pause;
+        items = approach;
+      } else if (pause) items = [pause];
       else {
         // In a reviewed home route the stand-alone noun after an explicit
         // rest means a void. Leave destination names and measurement queries alone.
@@ -573,7 +601,7 @@
         }
         if (item.id === 'window') cursor = H.vent(cursor, item.input.opening);
         else if (item.id === 'wait') cursor = H.wait(cursor, item.input.duration);
-        else cursor = H.use(cursor, M.stations[item.id][0], item.id, item.input);
+        else cursor = H.use(cursor, M.station(item.id)[0], item.id, item.input);
         jobs.push(item);
       }
     }

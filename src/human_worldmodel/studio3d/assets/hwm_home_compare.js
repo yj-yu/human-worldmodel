@@ -60,7 +60,7 @@
       else
         d = H.use(
           d,
-          S.HomeMap.stations[id][0],
+          S.HomeMap.station(id)[0],
           id,
           input.fromPot ? S.HomeHob.compareInput(queue, i, skip) : input,
         );

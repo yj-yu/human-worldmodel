@@ -302,8 +302,16 @@
     }
     return [x, z];
   }
-  function reachable(at, id) {
-    const s = Object.hasOwn(stations, id) && stations[id];
+  // The deck has a standing place but no indoor marker or appliance.
+  // All clients that can receive either kind of destination share it.
+  const deck = Object.freeze([balcony.stand, balcony.look, ['발코니', 'Balcony'], ['rest']]);
+  function station(id) {
+    if (id === 'balcony') return deck;
+    return Object.hasOwn(stations, id) ? stations[id] : undefined;
+  }
+  function reachable(at, id, opening = 0) {
+    if (id === 'balcony') return outside(at) && free(at, radius, opening);
+    const s = station(id);
     if (!s || !free(at)) return false;
     const within = (stand, [x, , z]) =>
       dist(at, stand) <= 1.01 && dist(at, [x, z]) < 1.52 && clear(at, stand, 0.033);
@@ -478,6 +486,7 @@
     cleaner,
     skies: Object.freeze(['clear', 'cloudy', 'rain', 'snow']),
     stations,
+    station,
     hob,
     radius,
     dist,

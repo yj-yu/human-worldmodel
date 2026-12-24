@@ -40,6 +40,38 @@ Only the outdoor boundary is drawn from this source. Playing a historical trace 
 
 For [the breathing view](../atlas/HOME.md#inspect-a-single-breath), the exposure unit is ng in inspired air per breath at the chosen minute. The archived data do not include any inhalation measurements. A separate numerical check integrates the displayed flow and verifies its agreement with concentration times tidal volume. It does not validate the respiratory or indoor assumptions.
 
+## How much does the air already in the room matter?
+
+**A sensitivity calculation for the [balcony](https://yj-yu.github.io/human-worldmodel/#world/balcony).** At 792 start times, the balcony had the lower simulated inhaled mass 202 times when every room started at the same concentration. Giving the same model a preceding day with background exchange reduced that count to 2. The room contains a memory of the outdoor series. Resetting it at every start can reverse the ordering.
+
+This exploratory calculation came **after** seeing the 08:00 examples from 19 May 2018 and 7 December 2021. The historical inputs are Seoul outdoor means. The apartment, window settings, breathing, indoor concentrations and differences are simulated. The 33 windows have sparse, overlapping dates, and adjacent hours share most of the preceding day. The counts cannot estimate a population frequency, an individual's dose or the benefit of leaving a building.
+
+### A matched 20 minutes
+
+For each of the 33 two-day sequences above, start on every whole hour of day two. Hold that hour's outdoor concentration fixed for the next 20 minutes. A simulated resting person breathes 7 L/min in both positions, 140 L total. During the comparison use the same aperture and filter in the two rooms. One occupant stands on the balcony, the other stays inside. Exhaled CO₂ and evaporated water enter the occupied room only. There is no feedback from the particles into breathing or health.
+
+| Window during comparison | CADR (m³/h) | How the room starts | Outside lower (of 792) | Order changed vs fresh | Median outside minus inside (µg) |
+|---:|---:|---|---:|---:|---:|
+| 100% | 0 | Fresh | 202 | 0 | +0.593 |
+| 100% | 0 | Background | 2 | 200 | +0.590 |
+| 100% | 0 | Open | 52 | 200 | +0.189 |
+| 65% | 0 | Fresh | 202 | 0 | +0.667 |
+| 65% | 0 | Background | 2 | 200 | +0.664 |
+| 65% | 0 | Open | 53 | 199 | +0.210 |
+| 100% | 300 | Fresh | 153 | 0 | +0.821 |
+| 100% | 300 | Background | 1 | 152 | +0.817 |
+| 100% | 300 | Open | 4 | 151 | +0.483 |
+
+Fresh starts at 8.873239 µg/m³, the default stationary point with 15 µg/m³ outside, 0.5 air changes per hour, penetration 0.84, surface loss 0.21/h and no cleaner. Background and Open begin at that concentration **24 hours before** each comparison. Propagate the preceding 24 hourly observations with the window closed (0.5/h) or fully open (3/h). No cleaner runs during that prior day. There were no exact ties. The median can barely move while 200 orderings change.
+
+### Independent numerical check
+
+For outdoor concentration `O`, window fraction `f`, volume `V = 199.92 m³`, and clean air delivery rate `Q` in m³/h, set `a = 0.5 + 2.5f`, `k = a + 0.21 + Q/V` and `U = O (a − 0.08)/k`. For initial indoor concentration `I` and duration `T` hours the indoor mean is `U + (I − U)(1 − exp(−kT))/(kT)`. Multiply by 0.140 m³ for the resting 20-minute mass. All 7,128 results from the minute integrator agree with this expression within 10⁻⁹ µg, and its final concentration within 10⁻⁹ µg/m³. This checks arithmetic under the shared assumptions. It cannot validate the building parameters.
+
+In a live visit the simulation uses each minute's two endpoint ventilation rates, integrates the linearly interpolated flow with the exponential indoor solution, and uses the hourly outdoor value across each minute on the balcony. The route map continues to evolve its indoor fields while an outdoor breathing point samples the external boundary. The actual return walk can advance the clock if accumulated distance reaches 75 m. Temperature, humidity and air speed are held equal at the two locations for this contrast. No personal sensor reading or medical interpretation is supplied.
+
+Run `node tools/evidence/balcony_replay.cjs` from the repository root. The script reads the same bundled station series as the browser. [Full results](balcony_replay.json) include the range across starts.
+
 ## Data credits and modifications
 
 - Minji Kim, Chang-Eui Park, Jihoon Seo, Seongwoo Jeon and Hyun Chan Sung (2026). [Hourly PM2.5 and PM2.5–10 concentration data from 25 air quality monitoring stations in Seoul, South Korea (2018–2023)](https://doi.org/10.17632/3nh4pb398r.2). Mendeley Data, v2, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Filtered, averaged, rounded and repackaged as described above.

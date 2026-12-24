@@ -826,8 +826,10 @@
       const moving = !!(player.target || preview || player.path.length);
       // The overview already has a button at every station.
       const show = (anchored() || moving || plan ? '' : near) || '';
-      if (show !== current) {
-        current = show;
+      const outside = M.outside(player.p) && show === 'inside';
+      const key = outside ? 'deck' : show;
+      if (key !== current) {
+        current = key;
         $('near').innerHTML = show
           ? V.btn(
               'use-' + show,
@@ -836,6 +838,16 @@
               'hm-glass',
             )
           : '';
+        if (outside)
+          $('near').insertAdjacentHTML(
+            'beforeend',
+            V.btn(
+              'exposure',
+              t('실내와 발코니의 미세먼지 비교', 'Compare indoor and balcony exposure'),
+              S.WorldView.icon('wind', 16) + t('들숨 비교', 'Compare air'),
+              'hm-glass',
+            ),
+          );
       }
       $('near').hidden = !show;
       for (const [id, label] of Object.entries(labels)) {
@@ -1239,11 +1251,7 @@
           }
         }
       }
-      if (player.target)
-        scene.highlight = [
-          ...(player.target === 'balcony' ? M.balcony.look : M.stations[player.target][1]),
-          0.63,
-        ];
+      if (player.target) scene.highlight = [...M.station(player.target)[1], 0.63];
       scope.dataset.mapped = String(floor.ready);
       const picker = $('locator');
       if (picker) floor.stamp(picker, scene);

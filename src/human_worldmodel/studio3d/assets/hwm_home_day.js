@@ -259,9 +259,9 @@
     return { ...day, run, events: run.events };
   }
   function visit(day, point, id, input) {
-    check(M.reachable(point, id), 'distance');
+    check(M.reachable(point, id, day.opening), 'distance');
     const { kind } = input;
-    check(M.stations[id][3].includes(kind), 'location');
+    check(M.station(id)[3].includes(kind), 'location');
     const action = kind === 'rest' ? null : D.makeEvent(kind, day.at, input);
     const dt = kind === 'rest' ? input.duration : action.duration || 1;
     if (kind === 'rest') check(dt <= 240, 'duration');
@@ -276,7 +276,8 @@
     if (appliance) next.log.at(-1).action = logged;
     return next;
   }
-  function rest(day, minutes) {
+  function rest(day, minutes, place = null) {
+    if (place && M.outside(place)) return visit(day, place, 'balcony', { kind: 'rest', duration: minutes });
     check(minutes <= 240, 'duration');
     return record(day, 'wait', minutes, null);
   }
@@ -287,8 +288,8 @@
   function use(day, point, id, input) {
     return finish(visit(day, point, id, input));
   }
-  function wait(day, minutes) {
-    return finish(rest(day, minutes));
+  function wait(day, minutes, place = null) {
+    return finish(rest(day, minutes, place));
   }
   // Count actual path length, excluding blocked motion and camera rotation.
   // Accumulate sub-minute fragments across the visit, never rounding a short
@@ -311,7 +312,7 @@
   function extend(day, { legs, position }, { id, input }) {
     let next = day;
     for (const metres of legs) next = distance(next, metres);
-    if (id === 'wait') next = rest(next, input.duration);
+    if (id === 'wait') next = rest(next, input.duration, position);
     else if (id === 'window') next = vent(next, input.opening);
     else next = visit(next, position, id, input);
     return next;
@@ -326,7 +327,7 @@
     const end = next.at;
     if (horizon !== null) {
       check(Number.isInteger(horizon) && end <= horizon, 'time');
-      if (end < horizon) next = rest(next, horizon - end);
+      if (end < horizon) next = rest(next, horizon - end, position);
       // Catch overlap and other schedule constraints before any body solve.
       D.check(next.events);
     }
@@ -390,7 +391,7 @@
         walks++;
       } else if (id === 'wait') day = rest(day, duration);
       else {
-        ok(checkPoint(point) && Object.hasOwn(M.stations, id));
+        ok(checkPoint(point) && M.station(id));
         day = visit(day, point, id, action ? { ...action, resumeAt } : { kind: 'rest', duration });
       }
       const current = day.log.at(-1);

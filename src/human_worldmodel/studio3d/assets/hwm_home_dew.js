@@ -83,7 +83,7 @@
     );
     let draft = H.vent(H.climate(day, temperature, humidity), 0);
     const put = (id, input) => {
-      draft = H.stage(draft, { position: S.HomeMap.stations[id][0], legs: [] }, { id, input });
+      draft = H.stage(draft, { position: S.HomeMap.station(id)[0], legs: [] }, { id, input });
     };
     if (dish !== 'none') {
       const pot = { dish, cover, watts: 1400, ...(dish === 'water' ? { fill: 750, simmer: 6 } : {}) };
