@@ -554,6 +554,8 @@ The rain film has its own horizontal camera 2 mm above the tiles. Its reflection
 
 Tile coordinates drive the grout, patchy coverage and two families of damped travelling rings. The larger rings are more visible near the parapet. Snow also depends on exposure, surface slope and height within a planter. The pattern is deterministic. It has no units of water depth, does not accumulate with the body clock, and leaves room humidity unchanged. The weather probe checks wet and sheltered regions with the same lens in snow and rain. It tests a face of the planter independently of the railing.
 
+Open, closed and partly open windows can put a single tile, raindrop or leaf beside a background many metres away. Choose the two coverage texture levels and filter the grout width on the original primitive. For deferred motion, carry those three samples through the light buffer of the static balcony. The finest snow crystals use camera depth directly. This keeps the moving forward and deferred paths aligned at the door and narrow rail. `tests/test_home_renderer.py` checks both paths and their return to still frames.
+
 ### Crossing the sill on foot
 
 A route uses the centre of the player's footprint. Clip each accepted world-space chord against `z < −3.87 m`, then merge touching intervals of distance. Blocked steps, camera motion and pivots contribute zero. The diary splits at 75 m, retains the unfinished tail and converts each completed group to one minute at 1.25 m/s. The timing preserves order within those 75 m. When a meal or a setting change intervenes the walk belongs to the later minute that completes it. Intervening activities keep their own clocks. See [a controlled example](../evidence/ROOM_AIR.md#when-a-walk-crosses-the-doorway).

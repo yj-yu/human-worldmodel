@@ -81,6 +81,15 @@ void main(){
  vec2 a=abs(fract(v+.5)-.5),f=min(fwidth(v),vec2(.16));
  return 1.-min(smoothstep(0.,gap.x+f.x,a.x),smoothstep(0.,gap.y+f.y,a.y));
 }
+// Keep the mip levels for precipitation and the width of the
+// exterior grout on the original tile, leaf or rail. Neighbours in
+// the later screen pass can be many metres away.
+vec3 terraceField(int m,vec3 p){
+ float flakes=noiseAt(p.xz*29.+p.y*4.);
+ float blot=noiseAt(p.xz*6.73+p.y*2.351);
+ vec2 tile=(p.xz-vec2(.12,-3.83))/vec2(.382,.37);
+ return vec3(flakes,blot,m==5?border(tile,vec2(.006)):0.);
+}
 // Filter wood grain and grout against the original triangle. Computing
 // derivatives on the deferred image can cross a depth discontinuity.
 vec2 board(int m,vec2 uv){
@@ -284,6 +293,7 @@ ${cutaway}
  if(material==0 && layer==0 && P.x< -4.26 && P.y<.434)payload.x=intakePixel(P);
  else if(material==12)payload=layer==4?dialAt(chart):displayAt(P);
  else if((material==11 || material==18)&&layer!=4)payload=pictureAt(material,P);
+ else if(layer==3 && material!=15)payload=terraceField(material,P);
  else if(uDetailed && (material==1 || material==2 || material==4 || material==5)){
    vec3 a=abs(normalize(N));
    vec2 uv=a.y>.64?P.xz:(a.x>a.z?P.zy:P.xy);
@@ -2096,8 +2106,12 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    // A covered walkway stays drier by the wall. Snow can collect on
    // exposed rims and leaves while the recesses retain their colour.
    float outward=max(-P.z-3.83,abs(P.x-.12)-3.67);
-   float flakes=noiseAt(P.xz*29.+P.y*4.);
-   float blot=noiseAt(P.xz*6.73+P.y*2.351);
+#ifdef DEFERRED
+   vec3 coating=roomLight;
+#else
+   vec3 coating=terraceField(m,P);
+#endif
+   float flakes=coating.x,blot=coating.y;
    float blend=clamp((outward+.26*(blot-.52)+.086*(flakes-.5))/1.53,0.,1.);
    float exposed=smoothstep(.16,.96,blend);
    float up=smoothstep(.21,.91,n.y);
@@ -2105,7 +2119,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
    if(m==5){
      // Continuous porcelain grid on both sides of the centreline.
      vec2 tile=(P.xz-vec2(.12,-3.83))/vec2(.382,.37);
-     float joint=border(tile,vec2(.006));
+     float joint=coating.z;
      albedo=C*(.966+.052*hash(floor(tile))+.061*(flakes-.51)-.19*joint);
      spec=.088;
    }
@@ -2120,7 +2134,7 @@ ${cutaway} vec3 n=normalize(N),v=normalize(uEye-P),albedo=C;
      if(m==5){
        // The windward edge is broken up at three spatial scales.
        // A few grains of slush on the tile side soften the boundary.
-       float crystal=noiseAt(P.xz*273.31);
+       float crystal=fibreNoise(P.xz*273.31,.27331*millimetresPerPixel());
        float drift=blend+.44*(blot-.53)+.28*(flakes-.48)+.26*(crystal-.5);
        float flurry=smoothstep(.27,.88,drift)*smoothstep(.56,.91,crystal);
        pack=.95*smoothstep(.479,.673,drift)+.142*flurry;
