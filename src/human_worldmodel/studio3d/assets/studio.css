@@ -66724,3 +66724,32 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   #ch-root .iq-spread { gap: 4px; }
   #ch-root #iq-resolution button { font-size: 11.5px; }
 }
+
+#ch-root:not([data-local='true']) #is-area { display: none; }
+#ch-root #is-wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#ch-root #is-area {
+  margin-top: 10px;
+  gap: 5px;
+}
+#ch-root #is-area span { font-size: 12px; }
+#ch-root #is-area b { color: var(--ch-a); font-weight: 600; }
+#ch-root #is-area button { font-size: 12px; padding: 4px 10px; min-height: 28px; }
+#ch-root[data-mode='1'][data-local='true'] #is-field { height: clamp(336px,53dvh,586px); }
+@media(max-width:816px) {
+  #ch-root[data-mode='1'][data-local='true'] #is-field { height: clamp(260px,81vw,420px); }
+}
+@media(max-width:416px) {
+  #ch-root #iq-tools:has([data-is='local']:not([hidden])) { gap: 5px; }
+  #ch-root #iq-tools:has([data-is='local']:not([hidden])) button {
+    font-size: 11.5px;
+    padding-inline: 4px;
+  }
+  #ch-root #iq-tools button svg { display: none; }
+}
+#ch-root:not([data-local='true']) #is-lamp { display: none; }

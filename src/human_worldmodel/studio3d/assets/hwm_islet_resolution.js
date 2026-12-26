@@ -14,7 +14,7 @@
   }
   function message(t) {
     return `<p id="ir-status" role="status" hidden></p>
-    <p id="ir-fine" hidden>${t('XY 간격 0.415 µm · 단면은 8비트 표시값, 3D와 혈관 경로는 기본 격자입니다.', '0.415 µm XY · 8-bit display. 3D and tracings use the base grid.')}</p>`;
+    <p id="ir-fine" hidden>${t('XY 0.415 µm · 8비트 단면과 국소 3D. 전체 3D와 혈관은 기본 격자입니다.', '0.415 µm XY · 8-bit sections and Local 3D. Overview and tracings use the base grid.')}</p>`;
   }
   function create(root, t, apply) {
     const el = (id) => root.querySelector('#ir-' + id);

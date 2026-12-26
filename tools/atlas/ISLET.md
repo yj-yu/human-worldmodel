@@ -66,6 +66,14 @@ The payload is gzip compressed. Each channel has 2,228,224 little-endian occupan
 
 The packaged-data tests independently rebuild every channel in flat ZYX order using the JavaScript reader and compare its digest to the one computed directly from the windowed OME array. The source check compares decompressed pack bytes so that changes of gzip implementation do not masquerade as image changes.
 
+## A native-spacing 3D window
+
+After loading **Fine · 1,024**, select **Local 3D**. The renderer extracts one 256 × 256 × 68 voxel box at the probe. Its dimensions are 106.274048 × 106.274048 × 68 µm. The box shifts inward at the edges to remain entirely within the field. The first native column or row is the corresponding probe index minus 128, clipped to [0, 768]. The wire frame describes the crop boundary. Straight cut faces are not anatomical surfaces. With a thin slab or peel active, the amber rectangle marks the center of the reference plane.
+
+Three native display channels enter the local 3D texture. The islet mask and tube coverage keep the values of the binned annotation that contains each native pixel center. Enlarging them adds no new traced vessels. Global positions, axial indices and ruler distances stay in the original coordinate frame. Returning to orthogonal sections restores the last point, including changes in optical depth. Leaving the crop releases the local textures.
+
+The WebGL pass uses 0.36 µm steps or smaller when settled. In surface mode it samples along the surface normal and toward a rotatable light to approximate contact shadows at the threshold. These effects convey depth. They change neither stain measurements nor which voxel maximizes the selection ray. Software rendering uses a weighted forward projection with the same crop and coordinate system. The rotation, signal, region and slab controls work in either renderer.
+
 ## Reproduction
 
 Install [the build requirements](requirements.txt). The optional source download uses the [versioned public manifest](https://api.pennsieve.io/discover/datasets/43/versions/5/metadata) and pinned file digests. Use an external folder with at least 1 GB of free space. Only the verified OME-TIFF, XML and workbook are needed. Raw images and tables stay outside the checkout. The derived grid and traces are under the source attribution above.

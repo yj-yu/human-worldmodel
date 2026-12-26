@@ -8473,6 +8473,60 @@ def test_blood_response_fits_locally_and_keeps_the_microscope_independent(staged
     assert not requests and not errors
 
 
+def test_webgl_islet_crop_light_changes_presentation_only(staged_page):
+    stub, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page = stub.context.browser.new_page(
+        viewport={"width": 390, "height": 844}, reduced_motion="reduce"
+    )
+    errors = []
+    page.on("pageerror", errors.append)
+    page.set_default_timeout(45000)
+    page.route(
+        "**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort()
+    )
+    try:
+        if not page.evaluate("""() => {
+             const c = document.createElement('canvas').getContext('webgl2');
+             return !!c && c.getParameter(c.MAX_3D_TEXTURE_SIZE) >= 392;
+        }"""):
+            pytest.skip("WebGL 2 volume textures are unavailable")
+        page.goto(base + "#world/islet-sections", wait_until="domcontentloaded")
+        page.wait_for_selector("#opening", state="hidden")
+        page.click('[data-ir="fine"]')
+        page.wait_for_selector('#iq-field[data-sampling="native"]')
+        page.context.set_offline(True)
+        page.click('[data-is="local"]')
+
+        def average(degrees):
+            image = page.wait_for_selector(
+                f'#is-field[data-sampling="native"][data-quality="full"][data-lighting="{degrees}"]'
+            )
+            assert image.get_attribute("data-renderer") == "volume", (
+                image.get_attribute("data-fallback")
+            )
+            return image.evaluate("""e=>{
+             const {width:w,height:h}=e, pixels=e.getContext("2d").getImageData(0,0,w,h).data;
+             let total=0;
+             for(let i=0;i<w*h;i++) total+=pixels[i*4]+pixels[i*4+1]+pixels[i*4+2];
+             return total/(w*h);
+            }""")
+
+        first = average(0)
+        mark = page.inner_text("#is-point")
+        page.press("#is-lighting", "End")
+        second = average(180)
+        assert mark == page.inner_text("#is-point") and "µm" in mark
+        assert min(first, second) > 50 and abs(first - second) > 0.02
+        page.click('[data-iq="sections"]')
+        page.wait_for_selector('#is-field[data-sampling="binned"]')
+        assert page.get_attribute("#iq-field", "data-cell") == "479,461,23"
+        assert not errors
+    finally:
+        page.close()
+
+
 def test_optional_microscopy_is_verified_before_use_and_never_required(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():
@@ -8544,6 +8598,18 @@ def test_optional_microscopy_is_verified_before_use_and_never_required(staged_pa
     page.click('[data-iq="reset"]')
     assert cell() == "479,461,23"
     assert page.get_attribute('[data-iq="pin"]', "aria-pressed") == "false"
+    page.click('[data-is="local"]')
+    page.wait_for_selector('#is-field[data-sampling="native"][data-renderer="projection"]')
+    assert page.is_hidden("#is-lamp")
+    assert page.is_visible("#is-wire")
+    page.click('[data-is="slice2"]')
+    page.press("#is-depth", "ArrowRight")
+    page.wait_for_selector('#is-field[data-slab="23-26"]')
+    page.click('[data-iq="sections"]')
+    page.wait_for_selector('#is-field[data-sampling="binned"]')
+    assert cell() == "479,461,24"
+    assert page.is_visible("#iq-field") and page.is_hidden("#is-wire")
+    assert len(seen) == 3
     assert page.evaluate("""() => [...document.querySelectorAll('.w-dialog-body,#ch-root,#iq-resolution')]
         .every(e=>e.scrollWidth<=e.clientWidth+1)""")
 

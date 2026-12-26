@@ -23,7 +23,8 @@
  uniform vec2 slab;
  uniform int region;
  uniform float gain,stepLength;
- uniform bool solid;
+ uniform bool solid,refined;
+ uniform vec2 lamp;
  uniform vec2 fine;
  // Apply the inverse of spatial binning after the physical ray transform.
  vec3 texcoord(vec3 x){
@@ -34,11 +35,16 @@
     return max(max(q.x,1.63*q.y),max(1.31*q.z,.67*q.w));
  }
  float signalAt(vec3 p){
+    if(refined && (p.z*extent.z<slab.x || p.z*extent.z>slab.y ||
+      any(lessThan(p.xy,vec2(0.))) || any(greaterThan(p.xy,vec2(1.))))) return 0.;
     vec3 s=texcoord(p);
-    return peak(vec4(textureLod(image3,s,0.).rgb,channels.w>0.?textureLod(tube3,s,0.).r:0.)*channels);
+    vec4 q=textureLod(image3,s,0.);
+    if(refined && region==2 && q.a<.5)return 0.;
+    return peak(vec4(q.rgb,channels.w>0.?textureLod(tube3,s,0.).r:0.)*channels);
  }
  vec3 surfaceLight(vec3 p,vec3 pigment,float t){
-    vec3 hx=vec3(.93/extent.x,0.,0.),hy=hx.yxz,hz=vec3(0.,0.,.93/extent.z);
+    float lateral=refined?.61:.93;
+    vec3 hx=vec3(lateral/extent.x,0.,0.),hy=hx.yxz,hz=vec3(0.,0.,.93/extent.z);
     vec3 normal=vec3(
       signalAt(p-hx)-signalAt(p+hx),
       signalAt(p-hy)-signalAt(p+hy),
@@ -47,7 +53,7 @@
     vec3 V=-ray;
     normal=normalize(normal+V*.016);
     if(dot(normal,V)<0.)normal=-normal;
-    vec3 L=normalize(.94*V-.83*normalize(axisX)-1.08*normalize(axisY));
+    vec3 L=normalize(.94*V+lamp.x*normalize(axisX)+lamp.y*normalize(axisY));
     vec3 H=normalize(V+L);
     float soft=clamp(.47+.53*dot(L,normal),0.,1.);
     float shine=pow(max(0.,dot(normal,H)),19.);
@@ -55,6 +61,21 @@
     float shade=signalAt(p+4.3*L/extent)+.5*signalAt(p+8.1*L/extent);
     float occ=clamp(1.06-.88*shade,.37,1.);
     float lightZ=mix(1.15,.34,smoothstep(-54.,86.,t));
+    if(refined){
+      // Sample towards the key and the local normal in micrometres.
+      // This is threshold lighting of the display field, not an assay.
+      float contact=signalAt(p+1.65*normal/extent);
+      float blockerDensity=signalAt(p+2.1*L/extent)+shade+.45*signalAt(p+14.9*L/extent);
+      float visibility=exp(-1.68*blockerDensity);
+      float bounce=.085+.13*max(0.,dot(normal,normalize(axisY)));
+      float ambient=bounce*exp(-1.45*contact);
+      float diffuse=.18+.98*soft*soft;
+      vec3 cool=vec3(.53,.79,1.);
+      vec3 fill=mix(cool,vec3(1.),.32);
+      vec3 lit=pigment*(fill*ambient+diffuse*(.23+1.1*visibility));
+      lit+=cool*(.43*shine*(.2+.8*visibility)+.10*rim);
+      return lit*lightZ;
+    }
     vec3 dye=pigment*(.18+1.14*soft*soft)+vec3(.47,.78,.9)*(.38*shine+.125*rim);
     return dye*lightZ*occ;
  }
@@ -76,7 +97,7 @@
   float ds=(right-left)/steps;
   vec3 dir=ray*ds/extent;
   vec3 probe=(center+ray*(left+ds*.5))/extent;
-  vec3 lightStep=normalize(-ray-0.52*normalize(axisY)-0.41*normalize(axisX))*2.75/extent;
+  vec3 lightStep=normalize(-ray+.49*(lamp.y*normalize(axisY)+lamp.x*normalize(axisX)))*2.75/extent;
   float trans=1.;float prev=0.;
   vec3 light=vec3(0.);
   vec3 edgeColor=vec3(.16,.59,.84);
@@ -128,7 +149,8 @@
   light=1.-exp(-1.84*light);
   color=vec4(base+pow(max(light,vec3(0.)),vec3(.79)),1.);
  }`;
-  function webgl(canvas) {
+  function webgl(canvas, crop) {
+    const shape = crop?.shape ?? D.size;
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });
     if (!gl) return null;
     const shaders = [],
@@ -141,7 +163,7 @@
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
     try {
-      if (gl.getParameter(gl.MAX_3D_TEXTURE_SIZE) < Math.max(...D.size)) throw new Error('No volume texture');
+      if (gl.getParameter(gl.MAX_3D_TEXTURE_SIZE) < Math.max(...shape)) throw new Error('No volume texture');
       for (const [type, src] of [
         [gl.VERTEX_SHADER, vertex],
         [gl.FRAGMENT_SHADER, fragment],
@@ -170,7 +192,7 @@
           gl.TEXTURE_3D,
           0,
           rgba ? gl.RGBA8 : gl.R8,
-          ...D.size,
+          ...shape,
           0,
           rgba ? gl.RGBA : gl.RED,
           gl.UNSIGNED_BYTE,
@@ -178,19 +200,16 @@
         );
         gl.uniform1i(loc(name), slot);
       }
-      const { rgba, vessel } = I.field();
+      const { rgba, vessel } = crop ?? I.field();
       texture('image3', 0, rgba, true);
       texture('tube3', 1, vessel, false);
-      gl.uniform3fv(loc('extent'), I.span);
-      gl.uniform2fv(
-        loc('fine'),
-        D.fine.map((x) => x / D.shape[0]),
-      );
+      gl.uniform3fv(loc('extent'), crop?.span ?? I.span);
+      gl.uniform2fv(loc('fine'), crop ? [0, 0] : D.fine.map((x) => x / D.shape[0]));
       if (gl.getError() !== gl.NO_ERROR) throw new Error('Texture allocation');
       function draw(f, v, rapid) {
         if (gl.isContextLost()) return false;
         gl.viewport(0, 0, canvas.width, canvas.height);
-        gl.uniform3fv(loc('focus'), f.focus);
+        gl.uniform3fv(loc('focus'), crop ? f.focus.map((x, i) => x - crop.origin[i]) : f.focus);
         gl.uniform3fv(
           loc('axisX'),
           f.right.map((x) => (x * f.width) / f.unit),
@@ -205,7 +224,14 @@
         gl.uniform1f(loc('gain'), v.exposure);
         gl.uniform1i(loc('region'), v.region);
         gl.uniform1i(loc('solid'), +v.solid);
-        gl.uniform1f(loc('stepLength'), rapid ? 1.95 : 0.78);
+        gl.uniform1i(loc('refined'), +(!!crop && !rapid));
+        const angle = ((v.lighting ?? 0) * Math.PI) / 180;
+        gl.uniform2f(
+          loc('lamp'),
+          -0.83 * Math.cos(angle) + 1.08 * Math.sin(angle),
+          -1.08 * Math.cos(angle) - 0.83 * Math.sin(angle),
+        );
+        gl.uniform1f(loc('stepLength'), crop ? (rapid ? 1.1 : 0.36) : rapid ? 1.95 : 0.78);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         return true;
       }
@@ -218,11 +244,13 @@
 
   // Sparse forward projection for software-only devices. The same physical
   // samples and plane cutoffs are used, with additive rather than ray optics.
-  function software(canvas) {
-    const { rgba, vessel } = I.field(),
-      [nx, ny, nz] = D.size;
+  function software(canvas, crop) {
+    const { rgba, vessel } = crop ?? I.field(),
+      [nx, ny, nz] = crop?.shape ?? D.size;
     const stride = nx * ny,
-      { centers, widths } = I;
+      xs = crop?.xs ?? I.centers,
+      ys = crop?.ys ?? I.centers,
+      widths = crop?.widths ?? I.widths;
     const ctx = canvas.getContext('2d', { alpha: false });
     let buf = null,
       pixels = null;
@@ -260,8 +288,8 @@
           if (v.region === 2 && mask < 128) continue;
           const col = i % nx,
             row = Math.floor((i % stride) / nx);
-          const x = centers[col] - focus[0],
-            y = centers[row] - focus[1];
+          const x = xs[col] - focus[0],
+            y = ys[row] - focus[1];
           const u = w * 0.5 - 0.5 + unit * (x * r[0] + y * r[1] + z * r[2]);
           const s = h * 0.5 - 0.5 + unit * (x * d[0] + y * d[1] + z * d[2]);
           const j = Math.floor(u),
@@ -309,14 +337,14 @@
       },
     };
   }
-  function create(canvas, cpu = false) {
+  function create(canvas, cpu = false, crop = null) {
     const ctx = canvas.getContext('2d', { alpha: false });
     let source = document.createElement('canvas'),
       engine = null,
       accelerated = false;
     if (!cpu) {
       try {
-        engine = webgl(source);
+        engine = webgl(source, crop);
         accelerated = !!engine;
       } catch (e) {
         canvas.dataset.fallback = String(e.message).slice(0, 110);
@@ -325,7 +353,7 @@
     function fallback() {
       engine?.dispose();
       source = document.createElement('canvas');
-      engine = software(source);
+      engine = software(source, crop);
       accelerated = false;
     }
     if (!engine) fallback();
@@ -343,12 +371,13 @@
       };
       dims(canvas, ratio);
       const target = accelerated ? (rapid ? 65000 : 560000) : rapid ? 70000 : 270000;
-      const scale = Math.min(ratio, Math.sqrt(target / (width * height)), accelerated ? 2 : 0.91 / view.unit);
+      const rasterLimit = (crop ? 1.95 : 0.91) / view.unit;
+      const scale = Math.min(ratio, Math.sqrt(target / (width * height)), accelerated ? 2 : rasterLimit);
       dims(source, scale);
       const draw = () => engine.draw(I.frame(source.width, source.height, v), v, rapid);
       if (!draw()) {
         fallback();
-        dims(source, Math.min(scale, 0.91 / view.unit));
+        dims(source, Math.min(scale, rasterLimit));
         draw();
       }
       const w = canvas.width,
@@ -362,6 +391,9 @@
         ctx.drawImage(source, 0, 0, w, h);
         ctx.restore();
       }
+      canvas.dataset.sampling = crop ? 'native' : 'binned';
+      canvas.dataset.quality = rapid ? 'preview' : 'full';
+      canvas.dataset.lighting = String(v.lighting || 0);
       canvas.dataset.renderer = accelerated ? 'volume' : 'projection';
       canvas.dataset.slab = view.near + '-' + view.far;
       return view;

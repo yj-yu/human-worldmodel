@@ -26,6 +26,7 @@
     return `<div class="is-stage">
   <div class="is-viewport">
     <canvas id="is-field" tabindex="0" aria-label="${t('이자섬 현미경. 방향키로 회전, +와 −로 확대와 축소, Enter로 중앙 선택, 0으로 초기화.', 'Islet microscopy. Arrows rotate, + and − zoom, Enter probes the center, 0 resets.')}"></canvas>
+    <canvas id="is-wire" aria-hidden="true" hidden></canvas>
     <div class="is-id"><b>${tag}</b><span>SPARC · 43</span></div>
     <div class="is-tools">
      ${btn('less', outward, '−')}${btn('more', inward, '+')}${tool('reset', t('시점과 레이어 초기화', 'Reset view and layers'), 'reset')}
@@ -38,6 +39,10 @@
   </div>
   <div class="is-summary"><span>${t('별도 조직 표본 · 예측과 무관', 'Separate tissue field · independent of forecasts')}</span><button data-ch="tab1" type="button">${t('레이어 탐색', 'Explore layers')} ${V.icon('more', 13)}</button></div>
   <div class="is-full-only">
+    <div id="is-area" class="ch-line">
+      <span><b>${t('원본 간격', 'Native spacing')}</b> · 106 × 106 × 68 µm</span>
+      ${btn('guides', t('영역 윤곽', 'Crop bounds'))}
+    </div>
     <div class="ch-line is-probe">
       <p id="is-point" aria-live="polite"></p>
       ${btn('target', t('선택 지점으로 이동', 'Center selected point'), V.icon('targets', 15) + t('초점', 'Focus'))}
@@ -46,6 +51,7 @@
     <details><summary>${t('출처와 표시 방법', 'Source and display method')}</summary>
      <p>${t('독립된 사람 췌장 표본의 68개 형광 단면입니다. 인슐린이나 혈류를 촬영한 자료가 아닙니다. 글루카곤 염색의 밝기는 혈중 농도를 뜻하지 않습니다.', '68 fluorescence planes of a separate human pancreas specimen. The stains measure neither insulin nor flow. Glucagon brightness cannot give plasma concentration.')}</p>
      <p>${t('포인터는 시선상의 가장 강한 표시 신호를 선택합니다. 원점은 앞면 왼쪽 위입니다. 표면은 밝기 기준과 조명으로 그렸습니다. 이자섬 윤곽은 11개 층의 주석 사이를 보간했습니다.', 'The probe selects the strongest displayed signal on the ray. Origin is the front top left. Shaded surfaces use brightness thresholds. Islet outlines interpolate annotations from 11 planes.')}</p>
+     <p>${t('세밀 단면을 열면 국소 3D로 선택 주변의 가로·세로 256픽셀을 관찰할 수 있습니다. 형광은 원본 픽셀 간격의 8비트 표시값입니다. 혈관 경로와 윤곽은 기존 주석 격자를 사용합니다.', 'After loading fine sections, choose Local 3D for a 256-pixel square at your point. Fluorescence uses 8-bit display values at the native spacing. Vessel paths and outlines keep the base annotation grid.')}</p>
      <p>Campbell-Thompson et al. · SPARC 43 v5 · 10.26275/fcrd-lbid · CC BY 4.0 · MBF Bioscience.<br>${t('표본 한 곳에서 공간 축소, 밝기 조정, 색 지정과 윤곽 보간을 수행했습니다.', 'One field with spatial binning, display windows, new colors and interpolated outlines.')}</p>
     </details>
   </div>
@@ -61,6 +67,7 @@
    ${slider('depth', section, 0, 67, 23, 1)}
    ${slider('zoom', t('배율', 'Zoom'), 0.45, 4, 1, 0.01)}
    ${slider('light', t('밝기', 'Brightness'), 0.3, 2.6, 1, 0.05)}
+   <div id="is-lamp">${slider('lighting', t('조명 회전', 'Rotate light'), -180, 180, 0, 5)}</div>
    <p id="is-key">${t('예측 곡선과는 다른 연구에서 관찰한 한 표본입니다. 색과 밝기는 표시용입니다.', 'A fixed specimen from a separate study. Colors and brightness are for display.')}</p>
  </aside>`;
   }
@@ -72,6 +79,10 @@
       n = names(t);
     let v = I.home(),
       renderer,
+      crop = null,
+      localPoint = null,
+      whole = null,
+      guides = true,
       view,
       selection = null,
       disposed = false,
@@ -82,6 +93,7 @@
       full = false;
     const sections = S.IsletSectionsLab.create(root, t, save, initialSections, (state, redraw) => {
       if (!state) {
+        setLocal(null);
         cancel();
         sections.show(full, v, selection);
         if (!sections.active()) sync();
@@ -95,6 +107,43 @@
       if (redraw) sync();
       else marker();
     });
+    function setLocal(data) {
+      cancel();
+      if (crop === data) return;
+      crop = data;
+      renderer?.dispose();
+      renderer = view = null;
+      points.clear();
+      canvas.classList.remove('is-drag');
+      root.dataset.local = String(!!crop);
+      find('local').setAttribute('aria-pressed', String(!!crop));
+      el('wire').hidden = !crop || !guides;
+      if (!crop) {
+        // Scrubbing clears the 3D pin. Return to that optical plane at
+        // the last probed X/Y, even if the original view used all planes.
+        if (!selection && localPoint) {
+          const site = [localPoint[0], localPoint[1], v.depth + 0.5];
+          selection = { site, kind: -1, plane: v.depth };
+        }
+        localPoint = null;
+        v = { ...whole, channels: v.channels.slice(), depth: selection?.plane ?? v.depth };
+        whole = null;
+        return;
+      }
+      whole = v;
+      localPoint = selection?.site ?? sections.current().probe.site;
+      v = S.IsletCrop.camera(crop, v.channels, selection?.plane ?? v.depth);
+      sections.local();
+      root.closest('.w-dialog-body').scrollTop = 0;
+    }
+    function local() {
+      const { grid, probe } = sections.current();
+      if (!grid.native || !probe) return;
+      const center = selection?.site ?? probe.site;
+      if (crop) setLocal(null);
+      setLocal(S.IsletCrop.build(grid, center));
+      sync();
+    }
     const profile = S.IsletProfile.create(root, t, (change) => {
       cancel();
       selection = null;
@@ -124,12 +173,15 @@
       v.zoom = clamp(0.45, 4, z);
     };
     function captions() {
-      profile.refresh(v);
+      if (!crop && root.dataset.mode === '3') profile.refresh(v);
+      sel('guides', guides);
       const label =
         v.slab === 0 ? t('전체 68장', '68 planes') : t('깊이 ', 'Depth ') + (v.depth + 1) + ' / 68';
       el('depth').value = v.depth;
       el('zoom').value = v.zoom;
       el('light').value = v.exposure;
+      el('lighting').value = v.lighting ?? 0;
+      el('lighting-value').textContent = el('lighting').value + '°';
       el('depth-value').textContent = v.depth + 1 + ' / 68';
       el('zoom-value').textContent = v.zoom.toFixed(2) + '×';
       el('light-value').textContent = Math.round(v.exposure * 100) + '%';
@@ -171,7 +223,7 @@
     }
     function draw(fast) {
       if (disposed || !live || !canvas.clientWidth) return;
-      if (!renderer) renderer = R.create(canvas);
+      if (!renderer) renderer = R.create(canvas, false, crop);
       const previewScale = full ? 1 : clamp(1, 1.9, (canvas.clientWidth / canvas.clientHeight) * 0.55);
       const shown = sections.active()
         ? { ...v, slab: 0, region: 0 }
@@ -180,6 +232,8 @@
           : { ...v, zoom: v.zoom * previewScale };
       view = renderer.render(shown, fast);
       if (!view) return;
+      if (crop && guides)
+        S.IsletCrop.outline(el('wire'), view, crop, v, sections.current().anchor, selection);
       if (sections.active()) el('hint').textContent = t('전체 깊이 · 3D', 'Full depth · 3D');
       else if (!full)
         el('hint').textContent = v.slab
@@ -192,6 +246,7 @@
       el('rule').style.width = length * view.unit + 'px';
       const cpu = canvas.dataset.renderer !== 'volume';
       el('type').hidden = cpu;
+      el('lamp').hidden = cpu || !crop;
       el('method').textContent = cpu ? t('CPU · 신호 투영', 'CPU · Projection') : 'WebGL 2';
       el('busy').hidden = true;
       marker();
@@ -232,14 +287,18 @@
       const wasScanning = !!scan;
       cancel();
       const i = +k.at(-1);
-      if (k === 'scan') {
+      if (k === 'local') return local();
+      if (k === 'guides') {
+        guides = !guides;
+        el('wire').hidden = !guides;
+      } else if (k === 'scan') {
         if (!wasScanning) {
           if (v.depth >= 67) v.depth = -1;
           step();
           return;
         }
       } else if (k === 'reset') {
-        v = I.home();
+        v = crop ? S.IsletCrop.camera(crop, I.home().channels, v.depth) : I.home();
         selection = null;
         if (sections.active()) sections.show(full, v, null);
       } else if (k === 'less') setZoom(v.zoom / 1.25);
@@ -266,12 +325,13 @@
       const key = e.target.closest('[data-is]')?.dataset.is;
       if (key) choose(key);
     });
-    for (const k of ['zoom', 'light', 'depth'])
+    for (const k of ['zoom', 'light', 'depth', 'lighting'])
       el(k).addEventListener('input', (e) => {
         cancel();
         const x = e.target.valueAsNumber;
         if (k === 'zoom') setZoom(x);
         if (k === 'light') v.exposure = x;
+        if (k === 'lighting') v.lighting = x;
         if (k === 'depth') {
           v.depth = x;
           if (!v.slab) v.slab = 2;
@@ -285,9 +345,14 @@
     };
     function pan(dx, dy) {
       if (!view) return;
-      v.focus = v.focus.map((q, j) =>
-        clamp(0, I.span[j], q - (dx * view.right[j] + dy * view.down[j]) / view.unit),
-      );
+      v.focus = v.focus.map((q, j) => {
+        const first = crop?.origin[j] ?? 0;
+        return clamp(
+          first,
+          first + (crop?.span[j] ?? I.span[j]),
+          q - (dx * view.right[j] + dy * view.down[j]) / view.unit,
+        );
+      });
     }
     function probe(x, y) {
       if (!view) return;
@@ -297,7 +362,13 @@
         if (picked) sections.place(picked.site);
         return;
       }
-      selection = I.pick(v, view, x, y);
+      selection = I.pick(v, view, x, y, crop);
+      if (selection && crop) {
+        localPoint = selection.site;
+        if (!v.slab) v.depth = selection.plane;
+      }
+      if (crop && guides)
+        S.IsletCrop.outline(el('wire'), view, crop, v, sections.current().anchor, selection);
       captions();
       marker();
       if (!selection)
@@ -382,12 +453,13 @@
     const resize = new ResizeObserver(refresh);
     resize.observe(canvas);
     function show(active, expanded) {
+      if (!expanded && crop) setLocal(null);
       const changed = live !== active || full !== expanded;
       live = active;
       full = expanded;
       if (!active || !expanded) cancel();
       if (!live) clearTimeout(settle);
-      sections.show(full, v, selection);
+      if (!crop) sections.show(full, v, selection);
       if (changed) sync();
     }
     function dispose() {

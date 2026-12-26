@@ -221,7 +221,7 @@ const assert = require('node:assert/strict');
 const {createHash,webcrypto} = require('node:crypto');
 if (!globalThis.crypto) globalThis.crypto=webcrypto;
 if (!globalThis.DecompressionStream) globalThis.DecompressionStream=require('node:stream/web').DecompressionStream;
-for(const k of ["islet_data","islet","islet_native_meta","islet_native","islet_sections"])require("./hwm_"+k);
+for(const k of ["islet_data","islet","islet_native_meta","islet_native","islet_sections","islet_crop"])require("./hwm_"+k);
 const {IsletNative:N,IsletNativeMeta:M,IsletSections:Q,IsletData:D}=HWMStudio;
 async function verify() {
   const bytes = require("node:fs").readFileSync(process.argv[1]);
@@ -246,6 +246,40 @@ async function verify() {
     planes.forEach((p,i)=>hashes[i].update(p));
   }
   assert.deepEqual(hashes.map(h=>h.digest('hex')),M.channels);
+  const C=HWMStudio.IsletCrop,I=HWMStudio.Islet;
+  assert.throws(()=>C.build(Q.grid,[201,200,27]),RangeError);
+  for (const center of [[0,0,0],[479,461,23],[1023,1023,67]]) {
+    const site=Q.position(center,g),patch=C.build(g,site);
+    const [x0,y0]=patch.start;
+    assert.deepEqual(patch.shape,[256,256,68]);
+    assert.equal(patch.span[0],106.274048);
+    assert(x0>=0&&x0+256<=1024&&y0>=0&&y0+256<=1024);
+    assert.deepEqual(patch.ij(site[0],site[1]),[center[0]-x0,center[1]-y0]);
+    for(let i=0;i<patch.vessel.length;i+=871) {
+      const x=i%256,y=(i>>>8)%256,z=i>>>16;
+      const cell=[x+x0,y+y0,z];
+      const signals=g.sample(cell);
+      const [a,b]=Q.locate(Q.position(cell,g));
+      const mask=I.field().rgba[4*((392*z+b)*392+a)+3];
+      assert.deepEqual([patch.rgba[4*i],patch.rgba[4*i+1],patch.rgba[4*i+2],patch.vessel[i]],signals);
+      assert.equal(patch.rgba[4*i+3],mask);
+      assert.deepEqual(patch.ij(patch.xs[x],patch.ys[y]),[x,y]);
+    }
+    const camera=C.camera(patch,[1,1,1,0],center[2]);
+    camera.yaw=camera.pitch=0;
+    const f=I.frame(661,415,camera);
+    const screen=f.point(site);
+    const found=I.pick(camera,f,screen[0],screen[1],patch);
+    const column=Array.from({length:68},(_,k)=>g.sample([center[0],center[1],k]));
+    const peak=column.map(row=>Math.max(...row.slice(0,3)));
+    const top=Math.max(...peak);
+    if(top){
+      assert.deepEqual(found.site.slice(0,2),site.slice(0,2));
+      assert.equal(found.plane,peak.indexOf(top));
+    }else assert.equal(found,null);
+    const outside=f.point([patch.origin[0]-1,site[1],site[2]]);
+    assert.equal(I.pick(camera,f,outside[0],outside[1],patch),null);
+  }
   const base=Q.grid.reader();
   for(let x=0;x<1024;x++) {
     const p=[x,1023-x,x%68],xyz=Q.position(p,g),cell=Q.locate(xyz);

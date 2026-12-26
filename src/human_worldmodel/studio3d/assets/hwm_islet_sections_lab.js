@@ -10,6 +10,7 @@
      <div class="ch-pills" role="group" aria-label="${t('표본 보기', 'Tissue view')}">
       ${btn('volume', t('3D 레이어', '3D layers'))}
       ${btn('sections', t('직교 단면', 'Orthogonal sections'))}
+      <button type="button" data-is="local" aria-pressed="false" hidden>${t('국소 3D', 'Local 3D')}</button>
      </div>
      ${btn('csv', t('지점 측정값 CSV', 'Probe readings CSV'), V.icon('data', 14) + ' CSV')}
     </div>`;
@@ -100,6 +101,7 @@
       const { site, cell, trace, samples, widths } = probe;
       surface.dataset.cell = cell.join(',');
       surface.dataset.sampling = probe.sampling;
+      root.querySelector('[data-is="local"]').hidden = !grid.native;
       surface.dataset.zoom = String(zoom);
       for (const k of [1, 2, 4, 8]) selected('zoom' + k, zoom === k);
       el('pitch').textContent = widths.map((x) => x.toFixed(2)).join(' × ') + ' µm';
@@ -301,6 +303,12 @@
       place,
       enable() {
         enabled = true;
+      },
+      current: () => state,
+      local() {
+        enabled = false;
+        show(false);
+        selected('volume', false);
       },
       active: () => active,
       dispose() {

@@ -124,7 +124,8 @@
       s = Math.sin(v.yaw),
       b = Math.cos(v.pitch),
       a = Math.sin(v.pitch);
-    const unit = Math.min(width / 300, height / 241) * v.zoom;
+    const unit =
+      (v.local ? Math.min(width / 162, height / 155) : Math.min(width / 300, height / 241)) * v.zoom;
     const right = [u, 0, -s],
       down = [-s * a, b, -u * a],
       front = [s * b, a, u * b];
@@ -142,28 +143,28 @@
   function nearest(i, j, k) {
     return (k * ny + j) * nx + i;
   }
-  function pick(v, view, x, y) {
-    const { rgba, vessel } = field(),
+  function pick(v, view, x, y, crop = null) {
+    const { rgba, vessel } = crop ?? field(),
       pos = view.ray(x, y);
     const { near, far, front } = view;
     let best = null,
       score = 0;
-    for (let t = -640; t < 640; t += 0.6) {
+    for (let t = -640; t < 640; t += crop ? 0.26 : 0.6) {
       const px = pos[0] + t * front[0],
         py = pos[1] + t * front[1],
         pz = pos[2] + t * front[2];
       if (px < 0 || px >= span[0] || py < 0 || py >= span[1] || pz < near || pz >= far) continue;
-      const col = Math.floor(coordinate(px)),
-        row = Math.floor(coordinate(py)),
-        plane = Math.floor(pz);
-      const idx = nearest(col, row, plane);
+      const [col, row] = crop ? crop.ij(px, py) : [Math.floor(coordinate(px)), Math.floor(coordinate(py))];
+      if (crop && (col < 0 || row < 0 || col >= crop.shape[0] || row >= crop.shape[1])) continue;
+      const plane = Math.floor(pz);
+      const idx = crop ? (plane * crop.shape[1] + row) * crop.shape[0] + col : nearest(col, row, plane);
       if (v.region === 2 && rgba[4 * idx + 3] < 128) continue;
       const samples = [rgba[4 * idx], rgba[4 * idx + 1], rgba[4 * idx + 2], vessel[idx]];
       const strengths = samples.map((q, j) => q * v.channels[j]);
       const s = Math.max(...strengths);
       if (s > score) {
         score = s;
-        const site = [centers[col], centers[row], plane + 0.5];
+        const site = [(crop?.xs ?? centers)[col], (crop?.ys ?? centers)[row], plane + 0.5];
         best = { site, samples, plane, kind: strengths.indexOf(s) };
       }
     }

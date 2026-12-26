@@ -234,6 +234,7 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
     "hwm_islet_native_meta.js",
     "hwm_islet_native.js",
     "hwm_islet_sections.js",
+    "hwm_islet_crop.js",
     "hwm_islet_sections_render.js",
     "hwm_islet_resolution.js",
     "hwm_islet_sections_lab.js",
