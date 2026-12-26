@@ -2,7 +2,7 @@
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
 // at most 38 cm apart, including both ends of every walkable edge.
 const assert = require('node:assert/strict');
-for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_district han_metro han_city han_bridges han_green han_signs han_pavilions han_garden han_lights han_motion han_shaders han_render'.split(
+for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_district han_metro han_shore han_city han_bridges han_green han_signs han_pavilions han_garden han_lights han_motion han_shaders han_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -89,6 +89,40 @@ for (const key of ['nodeul', 'seonyudo']) {
   const field = S.HanLights.ground(g, green, traffic);
   assert.equal(field.length, 4 * S.HanLights.size ** 2);
   assert.ok(field.includes(255));
+  // Source points remain along the crest and the same waterline drives
+  // the mesh and the alpha mask. Each outer band forms a simple loop.
+  const coast = S.HanShore.profile(g);
+  const { sections } = coast;
+  assert.ok(sections.length > 300 && coast.length > 1550);
+  for (const [x, z] of g.outline) {
+    assert.ok(sections.some((q) => q.p[0] === x && q.p[2] === z));
+  }
+  const orient = (a, b, c) => Math.sign((b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2]));
+  for (const band of ['sill', 'slope', 'lip', 'water', 'base']) {
+    const n = sections.length;
+    for (let i = 0; i < n; i++) {
+      const a = sections[i][band],
+        b = sections[(i + 1) % n][band];
+      assert.ok(a.every(Number.isFinite) && orient(a, b, sections[i].p) > 0);
+      for (let j = i + 2; j < n; j++) {
+        const c = sections[j][band],
+          d = sections[(j + 1) % n][band];
+        const crosses = orient(a, b, c) * orient(a, b, d) < 0 && orient(c, d, a) * orient(c, d, b) < 0;
+        assert.ok(!crosses, band + ' folds over at ' + i + '/' + j);
+      }
+    }
+  }
+  const size = S.HanLights.size;
+  function alpha([x, , z]) {
+    return field[4 * (Math.floor(z + size * 0.5) * size + Math.floor(x + size * 0.5)) + 3];
+  }
+  for (const { sill, slope, base, water, lip } of sections) {
+    near(water[1], 0);
+    assert.ok(sill[1] > slope[1] && slope[1] > lip[1] && lip[1] > 0 && base[1] < 0);
+    assert.ok(!P.inside([water[0], water[2]], g.outline));
+    assert.ok(alpha(water) >= 243);
+  }
+  assert.equal(alpha(g.center), 0);
   const lod = H.distant({ vertices: vs, indices: ii });
   assert.ok(lod.length > 0 && lod.length < ii.length * 0.82 && lod.every((i) => i < vs.length / 12));
   for (const { vertices, indices } of [

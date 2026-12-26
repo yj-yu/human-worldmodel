@@ -36,6 +36,12 @@ The separate [terrain builder](build_han_relief.py) checks SHA-256 on the N37 E1
 
 The bridge sidewalks are separately surveyed in OpenStreetMap. In the simulation the two carriageways follow those margins with a setback. This keeps long simplified roadway chords, traffic and kerbs from cutting across the avatar's path. Three short segments extending into the Hangang Bridge vehicle lanes are omitted. Stair approaches have a modelled level landing at junctions.
 
+### 물가와 경사면
+
+노들섬은 잔디마당 앞의 넓은 돌붙임 경사와 낮은 돌턱을, 선유도는 옛 정수장 부근의 높고 불규칙한 사면을 표현했다. 지도상의 섬 경계를 위쪽 선으로 삼는다. 아래쪽 돌과 갈대, 물빛, 반사, 교각 받침은 화면을 위한 모델이다. 등고선, 수심 측량, 현재 수위, 호안 공사나 통행 가능 여부를 나타내지 않는다.
+
+The [bank geometry](../../src/human_worldmodel/studio3d/assets/hwm_han_shore.js) preserves the original ring vertices at the crest, inserts sections at most 4.5 m apart and averages facing direction over 20 m. There are 377 sections on Nodeul and 433 at Seonyudo. Each has a sill, a stone slope, a ledge and a submerged toe. Intersecting the last interval with the model water plane yields the line used for rocks, planting and the 16 m distance band in the ground texture. This is a colour falloff. It does not encode depth. The CPU geometry tests check for folds in every band, the preserved crest, rim clearance and agreement between the waterline and that texture.
+
 ## 건물과 토지피복
 
 양쪽 강변과 역 주변에서는 기존 시내 지도를 먼저 그리고, 비어 있는 지역에는 [Overture Maps](https://docs.overturemaps.org/guides/buildings/)의 건물 윤곽을 단순화해 더한다. 같은 건물은 한 좌표에서 양쪽으로 투영한다. 화면에 들어오는 건물만 묶어서 그린다. [ESA WorldCover](https://esa-worldcover.org/en/data-access)는 강 건너 지면과 산의 색, 숲과 가로수의 밀도를 정하는 데 쓴다. 자료별 시점이 다르며 실제 건물의 형태·용도·높이·조망을 보장하지 않는다.

@@ -58,6 +58,44 @@
       H.along(pts, 6.45, (p) => deposit(p, 10.6, 77, 0), 1);
     }
     for (const n of g.names) deposit(n.anchor, 15, 114, 1);
+    // Store a 16 m distance band at the waterline in the spare alpha
+    // channel. Measuring from the toe instead of the crest keeps the
+    // shallow tint beside each rock even on the wide sloping sections.
+    function edge(p, q) {
+      const dx = q[0] - p[0],
+        dz = q[2] - p[2],
+        d = dx * dx + dz * dz;
+      if (d < 1e-8) return;
+      const x = p[0] + size * 0.5,
+        z = p[2] + size * 0.5,
+        r = 16;
+      const u = Math.max(0, Math.floor(x + Math.min(0, dx) - r));
+      const v = Math.max(0, Math.floor(z + Math.min(0, dz) - r));
+      const U = Math.min(size, Math.ceil(x + Math.max(0, dx) + r));
+      const V = Math.min(size, Math.ceil(z + Math.max(0, dz) + r));
+      for (let j = v; j < V; j++) {
+        const b = j + 0.5 - z;
+        for (let i = u; i < U; i++) {
+          const a = i + 0.5 - x,
+            t = Math.max(0, Math.min(1, (dx * a + dz * b) / d));
+          const d2 = (a - t * dx) ** 2 + (b - t * dz) ** 2;
+          if (d2 >= r * r) continue;
+          const k = (j * size + i) * 4 + 3;
+          image[k] = Math.max(image[k], Math.round(255 * (1 - Math.sqrt(d2) / r)));
+        }
+      }
+    }
+    const { sections } = S.HanShore.profile(g);
+    for (let i = 0; i < sections.length; i++)
+      edge(sections[i].water, sections[(i + 1) % sections.length].water);
+    for (const ring of g.banks) {
+      let prev = H.at(ring.at(-1), 0);
+      for (const point of ring) {
+        const p = H.at(point, 0);
+        edge(prev, p);
+        prev = p;
+      }
+    }
     return image;
   }
   S.HanLights = Object.freeze({ size, ground });

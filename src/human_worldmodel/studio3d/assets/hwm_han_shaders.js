@@ -102,6 +102,17 @@ vec3 river(vec3 v,vec2 uv){
  depth*=mix(vec3(.152,.242,.327),vec3(1.),uDay);
  depth=mix(depth,vec3(.22,.293,.35),.49*uWarm);
  vec3 c=mix(depth,reflected*vec3(.84,.91,.91),.26+.64*t1);
+ // A green-brown shelf and narrow wavelets fade into the deeper
+ // channel. Clamp the baked band at its physical 1536 m footprint.
+ vec2 land=p+add*.91;
+ float margin=1.-smoothstep(716.,767.,max(abs(land.x),abs(land.y)));
+ float nearBank=margin*texture(uLamps,land/1536.+.5).a;
+ float shelf=smoothstep(.024,.996,nearBank)*(.45+.25*tone+.12*add.x);
+ vec3 shallows=mix(vec3(.059,.139,.154),vec3(.347,.422,.305),uDay);
+ c=mix(c,shallows,shelf*(1.-.76*t1));
+ float wave=cos(nearBank*54.+add.y*3.+1.7*t);
+ float edge=smoothstep(.65,.967,nearBank)*smoothstep(.26,.79,add.y+wave*.77);
+ c+=vec3(.183,.213,.192)*edge*(.19+.81*uDay);
  vec3 h=normalize(uSun-v);
  float glitter=pow(max(0.,dot(h,n)),520.);
  float flash=pow(max(0.,dot(h,n)),125.);
@@ -396,9 +407,29 @@ void main(){
     if(A==16){
       vec2 block=U*vec2(.67,1.18);block.x+=.46*floor(block.y);
       col*=.97-.26*tile(block,.024)+.26*(hash(floor(block))-.5);
-      col*=.48+.52*smoothstep(.05,1.93,P.y);
+      float stain=texture(uNoise,U*vec2(.075,.017)).g;
+      float level=P.y+.31*breakup.b-.75*stain+.09*grainy;
+      col*=.48+.52*smoothstep(.08,2.23,level);
+      col*=1.-.19*stain+.064*variation;
+      col=mix(col,col*vec3(.63,.79,.4),.66*(1.-smoothstep(.1,3.29,level))*smoothstep(.21,.78,stain));
     }
     if(A==20)col*=.91+texture(uNoise,U*vec2(1.7,.074)).r*.22;
+ }else if(A==30||A==31){
+   float rock=texture(uNoise,P.xz*.39+P.y*vec2(.147,.212)).b-.5;
+   float moss=texture(uNoise,vec2(P.x+.7*P.z,P.y)*.14).g;
+   if(A==30){
+     float bed=(U.y+.83*rock+.119*U.x+.14*breakup.b)*.94;
+     float seamrock=seam(bed,.038)*(.62+.33*variation);
+     col*=1.+.233*rock+.19*grainy-.25*seamrock;
+     col=mix(col,col*vec3(.52,.71,.39),smoothstep(.33,.83,moss)*.92);
+   }else{
+     vec3 facet=cross(dFdx(P),dFdy(P));
+     n=normalize(.45*n+.86*facet/max(.000001,length(facet)));
+     col*=1.+.22*rock+.27*grainy;
+   }
+   float wet=1.-smoothstep(.057,.72,P.y-.214*rock+.18*grainy);
+   col*=1.-.32*wet;
+   shine=wet*specular(n,ray,52.)*.31;
  }else if(A==19){
    shine=.089+specular(n,ray,38.)*.6+grainy*.103;
    col*=.8+.4*breakup.g;

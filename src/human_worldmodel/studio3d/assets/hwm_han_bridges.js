@@ -261,7 +261,8 @@
       }
       for (const i of [0, 6, 12, i1, 65, 71]) {
         const [x, , z] = outer[i];
-        m.rod([x, 0.2, z], outer[i], 0.68, paint, M.steel, 8, 0.53);
+        m.rod([x, -0.64, z], [x, 1.08, z], 1.04, 0x908b81, M.riverwall, 10, 0.85, true);
+        m.rod([x, 0.94, z], outer[i], 0.68, paint, M.steel, 8, 0.53);
       }
     }
   }

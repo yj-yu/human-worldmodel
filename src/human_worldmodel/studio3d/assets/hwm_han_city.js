@@ -157,11 +157,7 @@
     const sheet = g.nodeul ? m.sheet : (...args) => S.HanGarden.surface(m, ...args);
     sheet(coast, y, g.nodeul ? 0x9ca95e : 0x8ba05a, M.grass);
     m.walls(coast, -0.35, y + 0.35, 0x83786c, M.riverwall);
-    const outer = ribbon(loop, 0, -(g.nodeul ? 3.3 : 5.3), -y - 0.4).map((s) => s[0]);
-    const inner = ribbon(loop, 0, 0, -0.5).map((s) => s[0]);
-    for (let i = 1; i < loop.length; i++) {
-      m.quad(inner[i - 1], inner[i], outer[i], outer[i - 1], 0x918671, M.riverwall);
-    }
+    S.HanShore.bank(m, g);
     m.strip(loop, 1.2, 0xbbb3a1, M.stone, 0.06, 0.26, 0.45);
     const fill = (ids, c, mat, height) => {
       for (const id of ids) sheet(g.way(id), y + height, c, mat);
