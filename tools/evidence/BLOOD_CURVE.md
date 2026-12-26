@@ -4,6 +4,8 @@
 
 **Combining three markers gave no clear overall advantage over fitting each separately.** In 91 people, joint forecasts at minute 30 lowered the average error in future levels from 0.29246 to 0.28605 and raised the error in subsequent changes from 0.23212 to 0.23871. A second study illustrates why those distinctions matter. Adding the early insulin ratio to a glucose forecast increased the average glucose error in the Norwegian study. A follow-up comparison in the source cohort ran in the opposite direction.
 
+For an evaluation of whether the ranges at multiple times jointly contain the observations, see [coverage of a complete forecast sequence](BLOOD_BANDS.md). The interval experiment refits its own models on separate training and calibration splits.
+
 ## People and observations
 
 [Ahmadi et al.](https://doi.org/10.2215/CJN.0000000000000566) studied people with and without chronic kidney disease under a standardized **75 g oral glucose challenge**. The [SUGAR v1 data](https://doi.org/10.6084/m9.figshare.24978102.v1) contain 99 unique participant rows. We required positive finite oral glucose, insulin and total GLP-1 at −10, −5, 0, 30, 60, 90 and 120 min. That left 91 participants, including 55 below 60 and 36 at or above 60 on `gfr_comb`. The split is a numerical subgroup check. The model never receives that value. Complete cases may differ from those with missing samples.
