@@ -127,7 +127,18 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     url = f"https://yj-yu.github.io/human-worldmodel/assets/atlas.jpg?v={version}"
     assert f'<meta property="og:image" content="{url}"' in html
     assert 'name="twitter:card" content="summary_large_image"' in html
-    expected = {poster}
+    field = demo / "assets" / embedded("studio.isletResource")
+    raw_field = field.read_bytes()
+    meta = json.loads(
+        read_studio_asset("hwm_islet_native_meta.js")
+        .split(".IsletNativeMeta = ", 1)[1]
+        .removesuffix(";\n")
+    )
+    assert field.name == "islet-" + meta["sha256"][:16] + ".pack"
+    assert hashlib.sha256(raw_field).hexdigest() == meta["sha256"]
+    assert len(raw_field) == meta["bytes"] < 11_000_000
+    assert len(gzip.decompress(raw_field)) == meta["expanded"]
+    expected = {poster, field}
     resources = {}
     for name, stem, size, packed in [*files, *pages]:
         raw = demo / "assets" / (stem + Path(name).suffix)
@@ -8460,6 +8471,81 @@ def test_blood_response_fits_locally_and_keeps_the_microscope_independent(staged
     assert "중앙값" in page.inner_text("#br-notice")
     assert page.inner_text("#w-events") == original
     assert not requests and not errors
+
+
+def test_optional_microscopy_is_verified_before_use_and_never_required(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    seen = []
+    delayed = []
+
+    def block(route):
+        delayed.append(route)
+
+    page.on(
+        "request", lambda r: seen.append(r.url) if r.url.endswith(".pack") else None
+    )
+    page.route("**/islet-*.pack", block)
+    page.goto(base + "#world/islet-sections", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#iq-field[data-sampling="binned"]')
+
+    def request():
+        with page.expect_request("**/islet-*.pack"):
+            page.click('[data-ir="fine"]')
+        page.wait_for_selector("#ir-status:visible")
+
+    def cell():
+        return page.get_attribute("#iq-field", "data-cell")
+
+    assert not seen
+    assert cell() == "183,174,23"
+    page.click('[data-iq="pin"]')
+    request()
+    assert len(delayed) == 1
+    page.click('[data-ir="fine"]')  # Cancel the interrupted transfer
+    assert cell() == "183,174,23" and page.is_hidden("#ir-status")
+    page.unroute("**/islet-*.pack", block)
+    # Right size with a wrong digest. It must never enter the decoder.
+    size = page.evaluate("HWMStudio.IsletNativeMeta.bytes")
+    page.route(
+        "**/islet-*.pack",
+        lambda route: route.fulfill(status=200, body=bytes(size)),
+        times=1,
+    )
+    request()
+    page.wait_for_function(
+        "document.querySelector('[data-ir=fine]').textContent.includes('1,024')"
+    )
+    assert cell() == "183,174,23" and page.is_visible("#ir-status")
+    assert page.inner_text("#iq-distance") == "4.8 µm"
+    page.click('[data-ir="fine"]')
+    page.wait_for_selector('#iq-field[data-sampling="native"]')
+    assert len(seen) == 3
+    assert cell() == "479,461,23"
+    assert page.inner_text("#iq-distance") == "4.9 µm"
+    assert page.inner_text("#iq-ruler") == "0.3 µm"
+    assert [page.inner_text(f"#iq-s{i}") for i in range(3)] == ["102", "128", "47"]
+    page.context.set_offline(True)
+    with page.expect_download() as saved:
+        page.click('[data-iq="csv"]')
+    rows = list(csv.DictReader(io.StringIO(saved.value.path().read_text())))
+    assert [r["sampling"] for r in rows] == ["binned", "native"]
+    assert [r["width_x_um"] for r in rows] == ["0.830266", "0.415133"]
+    page.click('[data-ir="base"]')
+    assert cell() == "183,174,23"
+    page.click('[data-ir="fine"]')
+    assert cell() == "479,461,23" and len(seen) == 3
+    page.press("#iq-X", "End")
+    page.press("#iq-Z", "End")
+    assert cell() == "1023,461,67"
+    assert page.inner_text("#iq-pos0") == "424.9 µm"
+    page.click('[data-iq="reset"]')
+    assert cell() == "479,461,23"
+    assert page.get_attribute('[data-iq="pin"]', "aria-pressed") == "false"
+    assert page.evaluate("""() => [...document.querySelectorAll('.w-dialog-body,#ch-root,#iq-resolution')]
+        .every(e=>e.scrollWidth<=e.clientWidth+1)""")
 
 
 def test_islet_sections_probe_preserves_forecast_and_ruler_offline(staged_page):

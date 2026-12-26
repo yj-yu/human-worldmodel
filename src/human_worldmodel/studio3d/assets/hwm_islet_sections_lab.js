@@ -24,10 +24,12 @@
     return `<div id="iq-scan">
      <div class="ch-line iq-spread">
        <h3>${t('세 방향 단면', 'Three views')}</h3>
-       <div class="ch-pills" role="group" aria-label="${t('단면 확대', 'Section zoom')}">${[1, 2, 4, 8].map((k) => btn('zoom' + k, k + '×')).join('')}</div>
+       ${S.IsletResolution.markup(t)}
+       <div class="ch-pills iq-zooms" role="group" aria-label="${t('단면 확대', 'Section zoom')}">${[1, 2, 4, 8].map((k) => btn('zoom' + k, k + '×')).join('')}</div>
        ${btn('center', t('지점을 가운데로', 'Recenter on probe'), V.icon('targets', 16))}
        ${btn('reset', t('단면 초기화', 'Reset sections'), V.icon('reset', 15))}
      </div>
+     ${S.IsletResolution.message(t)}
      <p id="iq-warning" role="status" hidden>${t('단면 번호 또는 레이어를 읽을 수 없어 기본 보기를 열었습니다. “이자섬 33번 단면 글루카곤만”과 같이 1~68번 중에서 고르세요.', 'Starting view shown. Use plane 1–68 and a single stain, for example “islet section 33 glucagon”.')}</p>
      <canvas id="iq-field" tabindex="0" aria-label="${t('직교 단면. 방향키로 좌우와 위아래, PageUp과 PageDown으로 깊이 이동. Enter로 기준점을 설정하거나 해제합니다.', 'Orthogonal sections. Use arrows for X and Y, Page Up and Page Down for Z, Enter to set or clear the anchor.')}"></canvas>
      <div class="iq-legend"><span>${t('단면을 누르거나 끌어 이동', 'Click or drag in a section')}</span>
@@ -85,12 +87,19 @@
       drag,
       raf = 0;
     const home = [183, 174, 23];
+    const resolution = S.IsletResolution.create(root, t, (grid) => {
+      drag = null;
+      state.grid = grid;
+      state.probe = Q.read(Q.locate(state.probe.site, grid), grid);
+      refresh();
+    });
     const um = (x) => x.toFixed(1) + ' µm';
     const same = (a, b) => a?.length === b.length && a.every((x, k) => x === b[k]);
     function update() {
       const { probe, anchor, channels, gain, showTrace, grid } = state;
       const { site, cell, trace, samples, widths } = probe;
       surface.dataset.cell = cell.join(',');
+      surface.dataset.sampling = probe.sampling;
       surface.dataset.zoom = String(zoom);
       for (const k of [1, 2, 4, 8]) selected('zoom' + k, zoom === k);
       el('pitch').textContent = widths.map((x) => x.toFixed(2)).join(' × ') + ' µm';
@@ -167,7 +176,10 @@
       selected('sections', enabled);
       selected('volume', !enabled);
       find('csv').hidden = !active;
-      if (!active) return;
+      if (!active) {
+        resolution.stop();
+        return;
+      }
       const cell = selection
         ? Q.locate(selection.site, state.grid)
         : state.probe?.cell.slice() || home.slice();
@@ -293,6 +305,7 @@
       active: () => active,
       dispose() {
         disposed = true;
+        resolution.stop();
         cancelAnimationFrame(raf);
         resize.disconnect();
       },

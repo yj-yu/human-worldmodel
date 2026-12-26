@@ -37,6 +37,24 @@ def publish(assets: Path, name: str, data: bytes) -> tuple[str, str, int, bool]:
     return name, stem, len(data), packed
 
 
+def publish_microscopy(assets: Path) -> str:
+    """The verified, already compressed field is only fetched on request."""
+    from human_worldmodel.studio3d.bundle import read_studio_asset
+
+    meta = json.loads(
+        read_studio_asset("hwm_islet_native_meta.js")
+        .split(".IsletNativeMeta = ", 1)[1]
+        .removesuffix(";\n")
+    )
+    payload = (HERE.parent / "atlas" / "islet_native.pack").read_bytes()
+    digest = hashlib.sha256(payload).hexdigest()
+    if digest != meta["sha256"] or len(payload) != meta["bytes"]:
+        raise ValueError("Optional islet field and manifest disagree")
+    name = f"islet-{digest[:16]}.pack"
+    (assets / name).write_bytes(payload)
+    return name
+
+
 def table_groups(scripts: list[tuple[str, bytes]], limit: int) -> dict[str, str]:
     """Pack generated tables independently so UI changes don't invalidate them."""
     names = {"hwm_atlas_details.js", "hwm_atlas_artwork.js", "hwm_home_light.js", "hwm_home_floor.js"}
@@ -324,6 +342,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     loader = (HERE / "load.js").read_text(encoding="utf-8").replace("/*@SCRIPTS@*/ []", serialize_embedded_json(manifest))
     loader = loader.replace("/*@MODULES@*/ []", serialize_embedded_json(modules))
     loader = loader.replace("/*@MESHES@*/ []", serialize_embedded_json(meshes))
+    loader = loader.replace("/*@ISLET@*/ null", serialize_embedded_json(publish_microscopy(assets)))
     if with_language or pack:
         loader = loader.replace("/*@LANGUAGE@*/ false", "true")
     html = html[:start] + '<script data-demo>\n' + loader + '\n</script>' + html[cursor:]

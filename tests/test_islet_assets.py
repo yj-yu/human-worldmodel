@@ -209,3 +209,53 @@ for(const enabled of [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]]) {
 }
 """
     subprocess.run([node, "-e", code], cwd=ASSETS, check=True, timeout=20)
+
+
+def test_native_pack_roundtrips_every_display_byte_and_checks_integrity():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node is optional")
+    pack = ASSETS.parents[3] / "tools/atlas/islet_native.pack"
+    code = r"""
+const assert = require('node:assert/strict');
+const {createHash,webcrypto} = require('node:crypto');
+if (!globalThis.crypto) globalThis.crypto=webcrypto;
+if (!globalThis.DecompressionStream) globalThis.DecompressionStream=require('node:stream/web').DecompressionStream;
+for(const k of ["islet_data","islet","islet_native_meta","islet_native","islet_sections"])require("./hwm_"+k);
+const {IsletNative:N,IsletNativeMeta:M,IsletSections:Q,IsletData:D}=HWMStudio;
+async function verify() {
+  const bytes = require("node:fs").readFileSync(process.argv[1]);
+  assert.equal(M.source,D.source);
+  assert.deepEqual(M.nonzero,[7460448,979363,1081614]);
+  await assert.rejects(N.verify(bytes.subarray(1)), /Pack size/);
+  bytes[22]^=1;
+  await assert.rejects(N.verify(bytes), /checksum/);
+  bytes[22]^=1;
+  const controller=new AbortController();
+  controller.abort();
+  await assert.rejects(N.verify(bytes,controller.signal),{name:"AbortError"});
+  const g=await N.verify(bytes);
+  const hit=g.reader();
+  const hashes=[0,1,2].map(()=>createHash("sha256"));
+  const planes=hashes.map(()=>new Uint8Array(1024*1024));
+  for(let z=0;z<68;z++){
+    for(let y=0,i=0;y<1024;y++)for(let x=0;x<1024;x++,i++){
+      const pix=hit(x,y,z);
+      planes[0][i]=pix;planes[1][i]=pix>>>8;planes[2][i]=pix>>>16;
+    }
+    planes.forEach((p,i)=>hashes[i].update(p));
+  }
+  assert.deepEqual(hashes.map(h=>h.digest('hex')),M.channels);
+  const base=Q.grid.reader();
+  for(let x=0;x<1024;x++) {
+    const p=[x,1023-x,x%68],xyz=Q.position(p,g),cell=Q.locate(xyz);
+    assert.deepEqual(Q.locate(xyz,g),p);
+    assert.equal(base(...cell)>>>24,hit(...p)>>>24);
+    const fine=Q.locate(Q.position(cell),g);
+    assert.equal(fine[0],Math.round(Q.position(cell)[0]/0.415133));
+    assert.deepEqual(Q.locate(Q.position(fine,g)),cell);
+  }
+}
+verify().catch(e=>{console.error(e);process.exit(1)});
+"""
+    subprocess.run([node, "-e", code, str(pack)], cwd=ASSETS, check=True, timeout=35)

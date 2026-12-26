@@ -66678,3 +66678,49 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   color: #ffd492;
   margin: 0 0 10px;
 }
+
+#ch-root #iq-resolution { gap: 2px; margin-right: 5px; }
+#ch-root #iq-resolution button { white-space: nowrap; padding-inline: 8px; font-size: 12px; }
+#ch-root #iq-resolution [data-ir='fine']:not([aria-pressed='true']) { color: #b0eae1; }
+#ch-root #ir-status,
+#ch-root #ir-fine {
+  color: #b2eadd;
+  margin: -3px 0 8px;
+}
+#ch-root #ir-status { color: #ffd495; }
+#ch-root #iq-scan:has(#ir-fine:not([hidden])) #iq-field {
+  width: min(100%, clamp(450px, calc(100dvh - 283px), 618px));
+}
+@media (min-width: 817px) and (max-width: 1036px), (max-width: 600px) {
+  #ch-root .iq-spread {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto auto auto;
+    gap: 6px;
+  }
+  #ch-root .iq-spread h3 { grid-column: 1; }
+  #ch-root .iq-spread #iq-resolution {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin: 0;
+  }
+  #ch-root #iq-resolution button {
+    min-height: 30px;
+    font-size: 12.5px;
+  }
+  #ch-root .iq-spread .iq-zooms {
+    grid-column: 2;
+    grid-row: 2;
+    margin-left: auto;
+  }
+  #ch-root .iq-spread h3 { grid-row: 2; }
+  #ch-root .iq-spread > button { grid-row: 2; }
+}
+@media (max-width: 410px) {
+  #ch-root #iq-resolution button { padding: 3px 5px; font-size: 12px; }
+  #ch-root .iq-spread h3 { font-size: 12px; }
+  #ch-root .iq-spread button { font-size: 12px; }
+}
+@media (max-width: 360px) {
+  #ch-root .iq-spread { gap: 4px; }
+  #ch-root #iq-resolution button { font-size: 11.5px; }
+}

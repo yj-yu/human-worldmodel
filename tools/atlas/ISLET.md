@@ -52,6 +52,20 @@ The CSV includes the source DOI, optional anchor and current point, bin widths, 
 
 [The source check](check_islet_sections.py) samples the default point, two opposite corners and 509 reproducible random sites. It reconstructs each stain value from the exact native rectangle and calculates distances on unrounded XML segments using unit vectors. The binned display bytes matched at all 512 sites. Maximum absolute distance discrepancy was 0.004735 µm, within the coordinate encoding bound of 0.005 × √3 µm. This checks the transformation of the same field, without testing the accuracy of the tracing itself.
 
+## Optional full sampling grid
+
+The **Fine · 1,024** button fetches one same-origin [display pack](https://yj-yu.github.io/human-worldmodel/assets/islet-5ca8c40541ca3638.pack) on the hosted demo. Local HTML exports open [the matching file](islet_native.pack) from disk. No upload occurs. It is independent of the general atlas and the language model. The compressed pack adds 10,167,821 bytes only on request. Its SHA-256 is checked before decompression. The base volume and planes keep working on a cancelled or failed transfer.
+
+Each of the three stains has 1,024 × 1,024 × 68 samples. XY spacing is 0.415133 µm. Z spacing is 1 µm. The same per-stain display function is evaluated directly at the **original** XY sites without averaging neighbouring pixels. This is still an 8-bit, windowed representation. The 16-bit acquisition is available from the original SPARC deposit. Neither this increase in sampling density nor the section zoom improves the microscope's optical resolution. The overview, vessel coverage and section coverage chart retain their original binned grids.
+
+The probe snaps to the center of the new bin containing its previous position. When a tile boundary is exact, choose the positive axis side. The reference anchor keeps its original physical coordinates. The CSV records the grid per row as `binned` or `native`. A change of the grid alone can therefore produce a small nonzero ruler reading. The nearest-centerline projection always uses the same XML segments.
+
+[Pack generator](build_islet_native.py) · [Metadata and checksums](../../src/human_worldmodel/studio3d/assets/hwm_islet_native_meta.js) · [Decoder](../../src/human_worldmodel/studio3d/assets/hwm_islet_native.js)
+
+The payload is gzip compressed. Each channel has 2,228,224 little-endian occupancy words in Z, tile Y, tile X order. Each bit of a word indicates a nonzero display sample in an 8 × 4 tile, row-major from the least significant bit. After each channel's masks come the occupied bytes in the same order. Native display counts are 7,460,448 for collagen IV, 979,363 for glucagon and 1,081,614 for actin. A small prefix index adds relative offsets in groups of 1,024 words. The uncompressed payload and index together occupy about 47.4 MiB, excluding the base field, rendering and transient buffers.
+
+The packaged-data tests independently rebuild every channel in flat ZYX order using the JavaScript reader and compare its digest to the one computed directly from the windowed OME array. The source check compares decompressed pack bytes so that changes of gzip implementation do not masquerade as image changes.
+
 ## Reproduction
 
 Install [the build requirements](requirements.txt). The optional source download uses the [versioned public manifest](https://api.pennsieve.io/discover/datasets/43/versions/5/metadata) and pinned file digests. Use an external folder with at least 1 GB of free space. Only the verified OME-TIFF, XML and workbook are needed. Raw images and tables stay outside the checkout. The derived grid and traces are under the source attribution above.
@@ -59,6 +73,7 @@ Install [the build requirements](requirements.txt). The optional source download
 ```sh
 field=$(mktemp -d)
 python tools/atlas/build_islet.py "$field" --download --check
+python tools/atlas/build_islet_native.py "$field" --check
 python tools/atlas/check_islet_sections.py "$field"  # also needs Node.js
 python -m pytest -q tests/test_islet_assets.py
 ```

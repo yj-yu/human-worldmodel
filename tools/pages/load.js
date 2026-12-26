@@ -15,6 +15,7 @@
   const frame = () => new Promise(requestAnimationFrame);
   const decoder = new TextDecoder('utf-8', { fatal: true });
   const studio = window.HWMStudio = window.HWMStudio || {};
+  studio.isletResource = /*@ISLET@*/ null;
   const scripts = new Map();
 
   // Load each script and the small base surface needed for breathing.

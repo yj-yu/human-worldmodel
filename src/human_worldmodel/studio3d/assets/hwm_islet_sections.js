@@ -26,7 +26,9 @@
     },
   };
   function locate(point, g = grid) {
-    return axes.map((k) => bound(Math.floor(g.edge(point[k], k)), g.size[k] - 1));
+    // A binned center is exactly on a native edge. Discard roundoff on
+    // that edge so switching grids is deterministic on both axes.
+    return axes.map((k) => bound(Math.floor(g.edge(point[k], k) + 1e-9), g.size[k] - 1));
   }
   const position = (cell, g = grid) => cell.map((i, k) => g.center(i, k));
   // Project onto finite, positive-length segments, not just the sampled
@@ -72,7 +74,14 @@
       throw new RangeError('Section index');
     const site = position(cell, g);
     const widths = cell.map((x, k) => g.width(x, k));
-    return { cell: cell.slice(), site, widths, samples: g.sample(cell), trace: nearest(site) };
+    return {
+      cell: cell.slice(),
+      site,
+      widths,
+      sampling: g.native ? 'native' : 'binned',
+      samples: g.sample(cell),
+      trace: nearest(site),
+    };
   }
   function length(a, b) {
     return Math.hypot(...a.map((x, k) => x - b[k]));
@@ -82,6 +91,7 @@
     const row = (label, item) => [
       D.source,
       label,
+      item.sampling,
       ...one(item.site),
       item.cell[2] + 1,
       ...one(item.widths),
@@ -97,6 +107,7 @@
       [
         'source_doi',
         'role',
+        'sampling',
         'x_um',
         'y_um',
         'z_um',
