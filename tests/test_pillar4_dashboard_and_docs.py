@@ -189,7 +189,18 @@ def open_dashboard(page, path):
             blocked = True
     if blocked:
         page.goto("about:blank", wait_until="load")
-        page.set_content(path.read_text(encoding="utf-8"), wait_until="load")
+        # The generated hybrid document can exceed 75 MB. Read exactly
+        # this one synthetic artifact on a blank page so it never needs
+        # a second, JSON-escaped copy in the Playwright transport.
+        page.set_content('<input type="file">', wait_until="load")
+        page.locator('input[type=file]').set_input_files(path)
+        page.evaluate('''async () => {
+            const html = await document.querySelector("input").files[0].text();
+            document.open();
+            document.write(html);
+            document.close();
+        }''')
+        page.wait_for_function("() => document.readyState === 'complete' && !!window.__HWM_DASHBOARD_API__")
 """
 
 
