@@ -48,6 +48,10 @@ For [Isaksen et al., DataverseNO v1.3](https://doi.org/10.18710/KRYLXN), use the
 
 [A follow-up with disjoint reference people](BLOOD_TRANSFER.md) tests whether a local intercept can explain some of the two-marker transfer error. With eight completed local tests the joint rule beat the local mean on squared log error in Norway. The advantage was absent in reverse and at both sampling sites in Bath. No additional outcome enters the original frozen result above.
 
+## What if a reading is missing?
+
+[Masking each target's own 30 minute measurement](BLOOD_MISSING.md) gave nearly the same four-marker error as predicting the training median. The results include all 16 input combinations and grouped resampling with the fits recomputed inside each split.
+
 ## Using a saved fit on new rows
 
 [Train or open a model](https://yj-yu.github.io/human-worldmodel/#world/blood-training). The exported `hwm-blood-response-v1` JSON has a four-value input center and scale, four shared log changes, four same-marker coefficients (`own`) and a 4×4 matrix (`weights`, inputs by outputs). The variable order is glucose, insulin, C-peptide and glucagon. Source rows, identifiers, input percentiles, held-out outcomes and error summaries are absent. Small-sample parameters can still disclose information. Keep private files local.
