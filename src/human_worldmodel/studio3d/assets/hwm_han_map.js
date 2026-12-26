@@ -1,0 +1,309 @@
+/* North-up park plan and perspective overlays share the same metric
+ * footways, world transforms, and route progress. No web tiles. */
+(function (S) {
+  'use strict';
+  const P = S.HanParks,
+    H = S.HanGeo,
+    R = S.HanRoute,
+    C = S.HanCamera;
+  function fit(canvas, w, h) {
+    const d = Math.min(2, devicePixelRatio || 1);
+    const width = Math.max(1, Math.round(w * d)),
+      height = Math.max(1, Math.round(h * d));
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const c = canvas.getContext('2d');
+    c.setTransform(width / w, 0, 0, height / h, 0, 0);
+    c.clearRect(0, 0, w, h);
+    return c;
+  }
+  function create(g) {
+    const nodeul = g.nodeul;
+    const layer = () => new Path2D();
+    const land = layer(),
+      coast = layer(),
+      wood = layer(),
+      paths = layer(),
+      bldg = layer(),
+      basin = layer(),
+      town = layer();
+    const roads = layer(),
+      main = layer(),
+      deck = layer(),
+      rail = layer(),
+      small = layer(),
+      signs = layer(),
+      trees = layer();
+    const widths = new Map();
+    function ring(path, pts, close = true) {
+      path.moveTo(...pts[0]);
+      for (let i = 1; i < pts.length; i++) path.lineTo(...pts[i]);
+      if (close) path.closePath();
+    }
+    const shape = (path, id) => ring(path, g.way(id));
+    for (const bank of g.banks) ring(land, bank);
+    ring(coast, g.outline);
+    for (const id of g.wood) shape(wood, id);
+    for (const id of g.lawns) shape(small, id);
+    for (const id of g.structures) shape(bldg, id);
+    for (const id of nodeul ? [880047957, 880047958] : [872068120]) shape(main, id);
+    if (nodeul) {
+      const a = H.frame(-148, -146, 0.444);
+      const to = ([u, v]) => {
+        const [x, , z] = a.point(u, v, 5);
+        return [x, z];
+      };
+      for (const [x, z, w, d] of [
+        [-47, -15, 11, 19],
+        [-20, -13, 34, 16],
+        [4, 6, 33, 17],
+        [60, -22, 18, 46],
+      ])
+        ring(
+          bldg,
+          [
+            [x, z],
+            [x + w, z],
+            [x + w, z + d],
+            [x, z + d],
+          ].map(to),
+        );
+      for (const points of S.HanBridges.rails()) ring(rail, points, false);
+    } else {
+      shape(deck, 304321897);
+      for (const id of [304321885, 304321893, 304321896, 304321898]) shape(basin, id);
+      const f = H.frame(...S.HanGarden.origin);
+      const to = ([u, v]) => {
+        const [x, , z] = f.point(u, v, 0);
+        return [x, z];
+      };
+      for (const [i, [x, z, a, b]] of S.HanGarden.pits.entries()) {
+        if (i > 1 && i < 5)
+          ring(
+            wood,
+            [
+              [x, z],
+              [a, z],
+              [a, b],
+              [x, b],
+            ].map(to),
+          );
+        if (i === 2)
+          for (let u = x + 4; u < a; u += 4.38)
+            for (let v = z + 3; v < b; v += 5.89) {
+              const [px, pz] = to([u, v]);
+              signs.moveTo(px + 1, pz);
+              signs.arc(px, pz, 1, 0, H.tau);
+            }
+      }
+    }
+    for (const [, , ...q] of g.data.city) ring(town, P.pairs(q, 1));
+    for (const [, w, ...q] of g.data.roads) {
+      if (!widths.has(Math.abs(w))) widths.set(Math.abs(w), layer());
+      ring(widths.get(Math.abs(w)), P.pairs(q, 1), false);
+    }
+    for (const t of g.tracks) {
+      const key = ['deck', 'stairs', 'timber', 'access', 'arch', 'lookout'].includes(t.kind) ? roads : paths;
+      ring(
+        key,
+        t.points.map((q) => [q[0], q[2]]),
+        false,
+      );
+    }
+    const rand = H.random(11);
+    for (const id of g.wood) {
+      const poly = g.way(id),
+        [x, z, a, b] = H.bounds(poly);
+      for (let u = x; u < a; u += 8)
+        for (let v = z; v < b; v += 8) {
+          const px = u + rand() * 8,
+            pz = v + rand() * 8,
+            r = 1.42 + rand() * 4.3;
+          if (P.inside([px, pz], poly)) {
+            trees.moveTo(px + r, pz);
+            trees.arc(px, pz, r, 0, H.tau);
+          }
+        }
+    }
+    function draw(c, view, night = false, mini = false) {
+      const { w, h, scale: s } = view;
+      const [x, z] = view.project([0, 0, 0]);
+      c.save();
+      c.fillStyle = night ? '#0b2937' : mini ? '#0c2938' : '#63b1cb';
+      c.fillRect(0, 0, w, h);
+      c.translate(x, z);
+      c.scale(s, s);
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      const fill = (path, light, dark = light) => {
+        c.fillStyle = night ? dark : light;
+        c.fill(path);
+      };
+      const stroke = (path, light, dark, n, pixels = 0) => {
+        c.strokeStyle = night ? dark : light;
+        c.lineWidth = Math.max(n, pixels / s);
+        c.stroke(path);
+      };
+      if (!mini) {
+        c.strokeStyle = night ? '#afd9d90d' : '#a3eced49';
+        c.lineWidth = 0.6 / s;
+        const spacing = s > 3 ? 20 : s > 0.75 ? 50 : s > 0.4 ? 100 : 200;
+        c.beginPath();
+        for (let i = Math.floor(-x / s / spacing); i * spacing < (w - x) / s; i++) {
+          c.moveTo(i * spacing, -z / s);
+          c.lineTo(i * spacing, (h - z) / s);
+        }
+        for (let i = Math.floor(-z / s / spacing); i * spacing < (h - z) / s; i++) {
+          c.moveTo(-x / s, i * spacing);
+          c.lineTo((w - x) / s, i * spacing);
+        }
+        c.stroke();
+      }
+      fill(land, '#c4d7bb', '#24434a');
+      if (!mini) {
+        stroke(land, '#e6e5c4', '#629089', 4);
+        fill(town, '#aec3b6', '#2d5054');
+        for (const [w, p] of widths) stroke(p, '#f3e8d4', '#526974', w);
+      }
+      stroke(rail, '#9baba6', '#405966', 12);
+      stroke(rail, '#ebf0de', '#94b2b6', 1.43);
+      c.save();
+      c.translate(3, 5);
+      fill(coast, '#195d6b52', '#07191f99');
+      c.restore();
+      stroke(coast, '#fcf8e2', '#adc0b0', 4, mini ? 1.4 : 3);
+      fill(coast, '#b2d89e', '#2f6661');
+      fill(small, '#c1de8c', '#47766a');
+      fill(wood, '#72b783', '#1e4a43');
+      if (!mini) {
+        fill(trees, '#41866057', '#437d693f');
+        stroke(basin, '#fff1d6', '#afc8b9', 1.62, 1);
+        fill(basin, '#65bec0', '#33788b');
+        fill(signs, '#387855', '#98c182');
+        stroke(bldg, '#947e6b', '#73999c', 1, 0.63);
+        fill(bldg, '#efcb9b', '#72888b');
+      }
+      fill(main, '#e2e3d9', '#566675');
+      stroke(main, '#eae6d8', '#93a2a6', 1.28, 1);
+      fill(deck, '#e2be8d', '#9c9275');
+      for (const p of [paths, roads]) {
+        stroke(p, mini ? '#698886' : '#948d7796', '#66918b', p === paths ? 4.86 : 6.65, mini ? 1.22 : 3.2);
+        stroke(
+          p,
+          p === paths ? '#f8f9ea' : '#fff6cd',
+          p === paths ? '#94b7b0' : '#ffdda8',
+          p === paths ? 3.78 : 5.14,
+          mini ? 0.62 : 1.55,
+        );
+      }
+      c.restore();
+    }
+    return { draw };
+  }
+  function ink(c, view, trial, pose, { mini = false, marker = true, line = true, done = false } = {}) {
+    const { path, at } = trial;
+    const width = mini ? 2.29 : view.map ? 4.42 : 3.12;
+    const first = view.project(path.first.p),
+      end = view.project(path.last.p);
+    function trace(again) {
+      c.beginPath();
+      let previous = null;
+      const point = (p) => {
+        const q = view.project(p);
+        if (q && previous) c.lineTo(q[0], q[1]);
+        else if (q) c.moveTo(q[0], q[1]);
+        previous = q;
+      };
+      point(path.first.p);
+      const seen = new Set();
+      for (const s of path.spans) {
+        if (again && s.at >= at) break;
+        if (seen.has(s.edge) && path.length > 3800) {
+          previous = null;
+          continue;
+        }
+        seen.add(s.edge);
+        if (!previous) point(R.point(s.edge, s.from).p);
+        point(again && s.end > at ? pose.p : R.point(s.edge, s.to).p);
+      }
+      c.setLineDash([]);
+      c.lineCap = c.lineJoin = 'round';
+      c.strokeStyle = again ? '#0b5a53' : '#071f2cbb';
+      c.lineWidth = width + (mini ? 1.18 : 2.64);
+      c.stroke();
+      c.strokeStyle = again ? '#48ffd1' : view.map ? '#fff7e1' : '#fdf4c9';
+      c.lineWidth = width;
+      c.stroke();
+      if (!again && !mini) {
+        c.setLineDash([2.33, 7.61]);
+        c.strokeStyle = view.map ? '#aa5024' : '#e78140';
+        c.lineWidth = width * 0.66;
+        c.stroke();
+        c.setLineDash([]);
+      }
+    }
+    function dot(p, r, k) {
+      if (!p) return;
+      c.beginPath();
+      c.arc(p[0], p[1], r, 0, 2 * Math.PI);
+      c.fillStyle = k;
+      c.fill();
+      c.lineWidth = mini ? 1.3 : 2;
+      c.strokeStyle = 'white';
+      c.stroke();
+    }
+    c.save();
+    if (line) {
+      trace(false);
+      if (at > 0) trace(true);
+      if (!mini) {
+        dot(end, 5.26, '#fe8c46');
+        if (at > 2) dot(first, 4.39, '#134f5a');
+      }
+    }
+    if (marker) {
+      const here = view.project(pose.p);
+      if (here) {
+        c.translate(here[0], here[1]);
+        c.rotate(pose.yaw - view.yaw);
+        if (!mini) {
+          c.fillStyle = '#0c272f44';
+          c.beginPath();
+          c.arc(0, 0, 17, 0, H.tau);
+          c.fill();
+        }
+        const r = mini ? 4.6 : 8;
+        c.beginPath();
+        c.moveTo(0, -r * 2.43);
+        c.lineTo(-r * 0.83, -r * 0.83);
+        c.lineTo(r * 0.83, -r * 0.83);
+        c.closePath();
+        c.fillStyle = '#ffffff';
+        c.fill();
+        dot([0, 0], r, done ? '#ee793a' : '#11776e');
+      }
+    }
+    c.restore();
+  }
+  function inset(canvas, g, plan, trial, pose, wide) {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    if (!w || !h) return;
+    const c = fit(canvas, w, h);
+    const camera = C.initial(g);
+    camera.zoom = wide ? 0.88 : 3.32;
+    camera.center = wide ? g.center : pose.p;
+    const view = C.optic(g, camera, pose, w, h, true);
+    plan.draw(c, view, true, true);
+    ink(c, view, trial, pose, { mini: true });
+  }
+  function scale(view) {
+    const d = 104 / view.scale;
+    const power = 10 ** Math.floor(Math.log10(d));
+    const step = ([10, 5, 2, 1].find((m) => m * power <= d) || 1) * power;
+    return { length: step * view.scale, metres: +step.toFixed(1) };
+  }
+  S.HanMap = Object.freeze({ create, ink, fit, scale, inset });
+})(globalThis.HWMStudio);

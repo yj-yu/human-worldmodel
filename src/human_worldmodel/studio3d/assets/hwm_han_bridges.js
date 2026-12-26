@@ -79,8 +79,8 @@
     }
     supports(m, points, width, span, 0x719190, 0.01);
   }
-  function railway(g, m, traffic) {
-    const runs = [
+  function rails() {
+    return [
       [
         [-1023, 27],
         [-276, -798],
@@ -100,7 +100,9 @@
         [-404, -590],
       ],
     ];
-    for (const [r, line] of runs.entries()) {
+  }
+  function railway(m, traffic) {
+    for (const [r, line] of rails().entries()) {
       const p = line.map((xz) => at(xz, 12.9));
       const w = r === 3 ? 7.9 : 10;
       const hue = [0xc6cfcb, 0x387866, 0x278475, 0x3f776c][r];
@@ -181,7 +183,7 @@
       }
       traffic.push({ points: p, kind: 'road', speed: west ? -12.4 : 13.4, width });
     }
-    if (g.nodeul) railway(g, m, traffic);
+    if (g.nodeul) railway(m, traffic);
     else {
       rail(m, shift(sidewalk, 1.5), 1, 0x788880, 4);
       m.strip(sidewalk, 3.25, 0xa49289, M.walk, 0.12, 0, 0.79);
@@ -267,5 +269,5 @@
     highway(g, m, traffic);
     if (!g.nodeul) white(g, m);
   }
-  S.HanBridges = Object.freeze({ draw, shift, supports });
+  S.HanBridges = Object.freeze({ draw, shift, supports, rails });
 })(globalThis.HWMStudio);

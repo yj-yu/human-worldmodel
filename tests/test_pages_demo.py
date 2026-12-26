@@ -260,6 +260,86 @@ def staged_page(demo):
             assert not errors
 
 
+def test_han_river_walks_share_the_apartment_clock_and_work_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.goto(base + "#world/nodeul", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#hm-han[data-park="nodeul"] [data-han="orbit"]:disabled')
+    page.context.set_offline(True)
+
+    def press(k):
+        page.locator(f'#hm-han [data-han="{k}"]:visible').click()
+
+    def state():
+        return page.locator("#hm-han").evaluate("e=>({...e.dataset})")
+
+    def download(k):
+        with page.expect_download() as saved:
+            press(k)
+        return list(csv.DictReader(io.StringIO(saved.value.path().read_text(encoding="utf-8-sig"))))
+
+    assert state()["mode"] == "map" and state()["length"] == "1804.400"
+    assert "© OpenStreetMap contributors" in page.inner_text("#han-foot")
+    press("credits")
+    assert "Copernicus" in page.inner_text("#han-card")
+    assert "www.openstreetmap.org/copyright" in page.inner_text("#han-card")
+    with page.expect_download() as saved:
+        press("database")
+    database = json.loads(saved.value.path().read_text())
+    assert "ODbL 1.0" in database["licence"] and database["nodeul"]["island"] == 270343281
+    page.keyboard.press("Escape")
+    press("route")
+    press("go-stage")
+    page.wait_for_selector('#hm-han[data-length="111.830"]')
+    press("end")
+    page.wait_for_selector('#hm-han[data-minute="1"]')
+    press("seonyudo")
+    assert page.url.endswith("#world/seonyudo")
+    assert state()["length"] == "1893.507"
+    press("nodeul")
+    assert state()["metres"] == "111.830"
+    press("seonyudo")
+    press("route")
+    press("go-pond")
+    press("route")
+    page.check("#han-append")
+    press("go-pavilion")
+    press("route")
+    press("undo")
+    press("route")
+    route = download("csv")
+    assert route[0]["sim_distance_m"] == "0.000" and route[-1]["sim_distance_m"] == "594.174"
+    assert all(37.53 < float(q["latitude_deg"]) < 37.56 for q in route)
+    assert all(126.88 < float(q["longitude_deg"]) < 126.91 for q in route)
+    press("end")
+    page.wait_for_selector('#hm-han[data-minute="7"]')
+    press("body")
+    walk = download("vital-csv")
+    assert len(walk) == 9
+    assert walk[-1]["model_minute"] == "7"
+    assert float(walk[-1]["walk_hr"]) > float(walk[-1]["indoor_rest_hr"])
+    assert float(walk[-1]["walk_inspiredPM"]) > float(walk[-1]["indoor_rest_inspiredPM"])
+    assert page.get_attribute("#hm-root", "data-minute") == "0"
+    press("dismiss")
+    press("record")
+    press("apply")
+    page.wait_for_selector('#hm-root[data-minute="7"][data-actions="7"]')
+    assert page.url.endswith("#world/home")
+    assert page.locator("#hm-han").count() == 0
+    page.locator('#hm-root [data-hm="undo"]:visible').first.click()
+    page.wait_for_selector('#hm-root[data-minute="0"]')
+    page.fill("#hm-input", "선유도공원에서 20분 걷기")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-han[data-park="seonyudo"][data-length="1500.000"]')
+    press("end")
+    page.wait_for_selector('#hm-han[data-minute="20"]')
+    press("home")
+    page.wait_for_selector("#hm-han", state="detached")
+    assert page.get_attribute("#hm-root", "data-minute") == "0"
+
+
 def test_overnight_alarm_replays_both_choices_but_only_runs_the_selected_path(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

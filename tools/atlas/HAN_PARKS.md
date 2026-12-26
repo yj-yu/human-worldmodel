@@ -38,9 +38,10 @@ python tools/atlas/build_han_relief.py /tmp/han-dem --check
 python -m pytest -q tests/test_han_parks.py
 node tests/han_parks.cjs
 node tests/han_scene.cjs
+node tests/han_walk.cjs
 ```
 
-The pinned query was independently repeated using a second cache. Both builds emitted the same file (SHA-256 `f86aff1cb3de1097ae664a2971519942f5fe845b439924d7391206b57d4ea018`). An all-pairs reference tests shortest paths between **fractional** positions on the graph. An independent sequence of 13.25 m increments checks the shared walking solver after an unfinished mixed indoor and outdoor minute.
+The pinned query was independently repeated using a second cache. Both builds emitted the same file (SHA-256 `c097ddde16855324500e992977a73526a462006258b3614183826645294f6afa`). An all-pairs reference tests shortest paths between **fractional** positions on the graph. An independent sequence of 13.25 m increments checks the shared walking solver after an unfinished mixed indoor and outdoor minute.
 
 ## Surface checks
 

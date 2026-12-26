@@ -87,7 +87,7 @@ DETAIL = {
     ],
 }
 NOTE = """// © OpenStreetMap contributors. Derivative database under ODbL 1.0.
-// https://www.openstreetmap.org/copyright · https://opendatacommons.org/licenses/odbl/1-0/
+// www.openstreetmap.org/copyright · opendatacommons.org/licenses/odbl/1-0/
 // Generated with tools/atlas/build_han_parks.py. See tools/atlas/HAN_PARKS.md.
 globalThis.HWMStudio.HanData = """
 

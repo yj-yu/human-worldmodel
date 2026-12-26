@@ -992,7 +992,7 @@
       return rail.start != null || (!!scene.reach && !scene.adjustWindow && !drag);
     }
     function draw(moving = false, dt = Infinity) {
-      if (signal.aborted || document.hidden) return;
+      if (signal.aborted || document.hidden || scope.dataset.park) return;
       paceView();
       const start = performance.now();
       clearTimeout(poseTimer);
@@ -1520,6 +1520,10 @@
     }
     function tick(now) {
       frame = 0;
+      if (scope.dataset.park) {
+        weatherStop();
+        return;
+      }
       if (signal.aborted || document.hidden) return;
       const dt = last ? Math.max(0, (now - last) / 1000) : 1 / 60;
       last = now;
@@ -1765,7 +1769,7 @@
       preview.fraction = preview.timeline ? preview.timeline.seek(t) : t;
       pause(true);
     }
-    const blocked = () => !$('sheet').hidden;
+    const blocked = () => !!scope.dataset.park || !$('sheet').hidden;
     const wake = () => {
       if (!blocked()) canvas.focus({ preventScroll: true });
     };

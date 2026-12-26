@@ -642,7 +642,43 @@
         },
       });
     }
+    let parkWalk = null;
+    function explorePark({ park, minutes }) {
+      if (busyNow() || parkWalk) return;
+      close(false);
+      scene.cancel();
+      open = 'park';
+      flow.suspend();
+      report('');
+      panelMode(true);
+      try {
+        parkWalk = S.HanView.create({
+          scope, day, l, park, minutes, save: a.save,
+          back: close,
+          record(next, place, distance) {
+            // A partial minute can change metres without changing day.at.
+            // Preserve it, the exact mixed-air intervals and a single undo point.
+            flow.stop();
+            chain = null;
+            save();
+            day = next;
+            revision++;
+            close();
+            refresh();
+            report(place + ' · ' + distance + t(' 산책을 기록했습니다.', ' walk added.'));
+          },
+        });
+      } catch (e) {
+        close();
+        throw e;
+      }
+    }
     function close(focus = true) {
+      if (parkWalk) {
+        parkWalk.dispose();
+        parkWalk = null;
+        scene.redraw();
+      }
       endComposer();
       uro?.dispose();
       uro = null;
@@ -2303,6 +2339,8 @@
     async function read(text, gastric = false) {
       if (busyNow()) return;
       close(false);
+      const park = S.HanRoute.request(text);
+      if (park) return explorePark(park);
       const windowRequest = S.HomeSectionView.request(text);
       if (windowRequest) return reveal(windowRequest);
       const assay = S.BloodPrompt.request(text);
@@ -2642,6 +2680,7 @@
           if (k === 'pancreas-study' && !busyNow())
             return a.blood({ pancreas: true, structure: $('section').dataset.part });
           if (k === 'blood-study' && !busyNow()) return a.blood({ blood: true });
+          if (k === 'park-nodeul' || k === 'park-seonyudo') return explorePark({ park: k.slice(5) });
           if (k === 'deck-weather') {
             if (M.outside(player.p) && !busyNow()) changeWeather(B.nextSky(sky));
             return;
@@ -3023,7 +3062,8 @@
     status('');
     refresh();
     scene.wake();
-    if (options.resumeSection) scene.resumeSection(cached?.section);
+    if (options.park) explorePark(options);
+    else if (options.resumeSection) scene.resumeSection(cached?.section);
     else if (options.sliceGroup) reveal(options);
     else if (options.windowPart) {
       reveal({
@@ -3083,6 +3123,8 @@
     return {
       dispose() {
         const section = scene.sectionView();
+        parkWalk?.dispose();
+        parkWalk = null;
         composer?.dispose();
         if (animating) scene.cancel();
         journey?.dispose();

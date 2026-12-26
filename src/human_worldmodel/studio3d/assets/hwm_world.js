@@ -1385,7 +1385,7 @@
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
-      const home = !useDemo && (S.HomeIntent.link(text) || S.HomeSectionView.request(text));
+      const home = !useDemo && (S.HanRoute.request(text) || S.HomeIntent.link(text) || S.HomeSectionView.request(text));
       if (home) {
         if (updateTimer) compute(false, true);
         message('');
@@ -2640,6 +2640,10 @@
           '#world/wipe',
           '#world/walk-timing',
           '#world/stroll',
+          '#world/nodeul',
+          '#world/han-river',
+          '#world/seonyudo',
+          '#world/seonyudo-park',
           '#world/walk-path',
           '#world/home-pancreas',
           '#world/home-duct',
@@ -2695,6 +2699,10 @@
       ['#world/wipe', ['apartment', { wipe: true }]],
       ['#world/walk-timing', ['apartment', { timing: true }]],
       ['#world/stroll', ['apartment', { stroll: true }]],
+      ['#world/nodeul', ['apartment', { park: 'nodeul' }]],
+      ['#world/han-river', ['apartment', { park: 'nodeul' }]],
+      ['#world/seonyudo', ['apartment', { park: 'seonyudo' }]],
+      ['#world/seonyudo-park', ['apartment', { park: 'seonyudo' }]],
       ['#world/walk-path', ['apartment', { stroll: 'custom' }]],
       ['#world/home-pancreas', ['apartment', { windowPart: 'FJ2629' }]],
       ['#world/home-slice', ['apartment', { windowPart: 'FJ2428', sliceAxis: 1 }]],

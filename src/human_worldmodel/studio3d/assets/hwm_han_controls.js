@@ -1,0 +1,180 @@
+/* Bilingual controls and route cards for the native apartment dialog. */
+(function (S) {
+  'use strict';
+  const V = S.WorldView;
+  const shapes = {
+    map: 'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2V5Zm6-2v16m6-14v16',
+    sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+    info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v6m0-10v.6',
+    tour: 'M6 18a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 0 1 4.8 0Zm16-12a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 0 1 4.8 0Zm-4.8 0H8a3 3 0 0 0 0 6h8a3 3 0 0 1 0 6H6',
+    eye: 'M2 12C8-1 16-1 22 12 16 25 8 25 2 12Zm13 0a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z',
+    mark: 'M12 22C8 17 4 13 4 9a8 8 0 0 1 16 0c0 4-4 8-8 13Zm3-13a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z',
+    play: 'M6 3l14 9L6 21V3z',
+    pause: 'M8 4v16m8-16v16',
+    skip: 'M4 5l11 7-11 7V5zm15 0v14',
+    export: 'M4 16v4h16v-4M12 3v12m-4-4 4 4 4-4',
+    full: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+    river: 'M3 8q4-5 9-1t9-1M3 13q4-5 9-1t9-1M3 18q4-5 9-1t9-1',
+  };
+  const icon = (k, n = 18) =>
+    shapes[k]
+      ? `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${k === 'pause' ? 3.4 : 1.78}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${shapes[k]}"/></svg>`
+      : V.icon(k, n);
+  const button = (action, label, html, extra = '') =>
+    `<button type="button" data-han="${action}" title="${label}" aria-label="${label}" ${extra}>${html || label}</button>`;
+  const ib = (k, label, s, n, attr) => button(k, label, icon(s, n), attr);
+  const dest = (key, t) =>
+    key === 'nodeul' ? t('노들섬', 'Nodeul Island') : t('선유도공원', 'Seonyudo Park');
+  const ms = (d) => {
+    const n = Math.round(d / S.HomeDay.speed);
+    return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+  };
+  const distance = (d, exact = false) =>
+    d >= 1000 && !exact ? (d / 1000).toFixed(2) + ' km' : d.toFixed(d < 100 || exact ? 1 : 0) + ' m';
+  const unit = (k) => (k === 'inspiredPM' ? 'µg' : V.unit(k));
+  function markup(t) {
+    const views = [
+      ['orbit', t('조감', 'Orbit'), 'cube'],
+      ['follow', t('따라가기', 'Follow'), 'walk'],
+      ['eye', t('1인칭', 'First person'), 'eye'],
+      ['map', t('지도', 'Map'), 'map'],
+    ];
+    return `<canvas id="han-gl" aria-hidden="true"></canvas>
+ <canvas id="han-plan" aria-hidden="true"></canvas>
+ <div id="han-shade"></div>
+ <div id="han-touch" tabindex="0" role="group" aria-label="${t('한강 산책 장면. 방향키로 시점 조절, W와 S로 경로 이동, 스페이스바로 재생합니다.', 'Han River scene. Arrow keys change the view. W and S seek the walk. Space plays or pauses.')}"></div>
+ <div id="han-names"></div>
+ <div id="han-top">
+   <div class="han-bar">
+   ${ib('home', t('집으로 돌아가기', 'Return home'), 'home', 19)}
+   <i></i>
+   ${['nodeul', 'seonyudo'].map((k) => button(k, dest(k, t))).join('')}
+   </div>
+   <div class="han-bar" id="han-lenses">${views.map(([k, label, s]) => button(k, label, icon(s, 17) + '<span>' + label + '</span>')).join('')}</div>
+   <div class="han-bar" id="han-tools">
+    ${button('light', t('빛과 시간대', 'Light and time of day'), icon('sun') + '<span id="han-time"></span>')}
+    ${ib('labels', t('장소 이름', 'Place labels'), 'mark')}
+    ${ib('clean', t('장면만 보기', 'Hide controls'), 'full')}
+    ${ib('about', t('조작과 출처', 'Controls and credits'), 'info')}
+   </div>
+ </div>
+ <div id="han-place">
+   <div class="han-eyebrow">${icon('river', 17)} SEOUL <b></b> HANGANG</div>
+   <h2 id="han-title"></h2>
+   <div id="han-subtitle"></div>
+   <div id="han-title-actions">
+     ${button('route', t('장소와 경로', 'Places & route'), icon('tour') + t('장소와 경로', 'Places & route'))}
+     ${button('visit', t('여기로 걷기', 'Walk here'), icon('walk') + t('여기로 걷기', 'Walk here'), 'hidden')}
+   </div>
+ </div>
+ <div id="han-nav">
+   ${button('north', t('북쪽으로 맞추기', 'Point north'), '<svg viewBox="0 0 40 40" width="39" height="39" aria-hidden="true"><g id="han-compass"><path fill="#ff885c" d="M20 8 25 21H15Z"/><path fill="#ecf8ff" d="M20 32 25 21H15Z"/><text x="20" y="7" text-anchor="middle" fill="white" font-size="7">N</text></g></svg>')}
+   <div class="han-bar">
+   ${ib('in', t('확대', 'Zoom in'), 'add', 20)}
+   ${ib('out', t('축소', 'Zoom out'), 'remove', 20)}
+   ${ib('reset', t('섬 전체 보기', 'Whole island'), 'focus', 19)}
+   ${ib('locate', t('내 위치', 'My position'), 'targets', 20)}
+   </div>
+ </div>
+ <div id="han-bottom">
+   <div id="han-cruise">
+    ${button('inset', t('지도와 3D 전환', 'Switch map and 3D'), '<canvas id="han-mini" aria-hidden="true"></canvas>' + icon('arrow', 16))}
+    <div id="han-timeline" class="han-bar">
+      <div id="han-summary">
+       <span id="han-name"></span>
+       <span id="han-length"></span>
+       <b id="han-progress"></b>
+      </div>
+      <div id="han-track">
+       ${ib('play', t('산책 재생', 'Play walk'), 'play', 18)}
+       <input id="han-seek" type="range" aria-label="${t('걸은 거리', 'Distance travelled')}" min="0" max="1000" step="1" value="0">
+       ${ib('end', t('끝으로 이동', 'Jump to end'), 'skip')}
+       ${button('speed', t('재생 속도', 'Playback speed'), '8×')}
+      </div>
+    </div>
+    <div id="han-vital" class="han-bar">
+     ${button('body', t('몸 상태 비교', 'Compare body state'), `<span>${icon('pulse', 19)}<strong id="han-hr"></strong> bpm</span><span>${icon('glucose', 16)}<strong id="han-sugar"></strong> mg/dL</span>`)}
+     ${button('record', t('여기까지 하루에 반영하기', 'Add distance so far to the day'), t('하루에 반영', 'Add to day'))}
+    </div>
+   </div>
+   <div id="han-foot">
+    <span id="han-scale"></span>
+    <span id="han-sim">${t('가상 산책 · 미리 보기', 'Simulated walk · Preview')}</span>
+    <span>${button('credits', t('지도와 지형 출처', 'Map and terrain credits'), '© OpenStreetMap contributors · Copernicus DEM')}</span>
+   </div>
+ </div>
+ <div id="han-pop" role="region" hidden>
+  <div id="han-pop-head"><h3></h3>${ib('dismiss', t('패널 닫기', 'Close panel'), 'close', 18)}</div>
+  <div id="han-card"></div>
+ </div>
+ <div id="han-busy" role="status" hidden><b></b>${t('섬을 그리는 중', 'Rendering island')}</div>
+ <div id="han-alert" role="status" aria-live="polite" hidden></div>
+ ${ib('restore', t('조작화면 표시', 'Show controls'), 'full', 19, 'hidden')}
+ `;
+  }
+
+  function route(g, trial, t) {
+    const select =
+      trial.mode === 'time' ? Math.max(1, Math.round(trial.path.length / S.HomeDay.strideMinute)) : 20;
+    return `<div class="han-options">
+   ${button('loop', t('섬 한 바퀴', 'Island loop'), icon('reset', 15) + t('한 바퀴', 'Loop'))}
+   ${ib('undo', t('경로 되돌리기', 'Undo route edit'), 'undo', 17, trial.edits ? '' : 'disabled')}
+   <form id="han-duration">
+     <input required type="number" min="1" max="180" value="${select}" id="han-minutes" aria-label="${t('산책 시간(분)', 'Minutes to walk')}">
+     <span>${t('분', 'min')}</span>
+     <button type="submit">${t('설정', 'Set')}</button>
+   </form>
+ </div>
+ <div class="han-explain">${t('장소 이름을 누르면 둘러봅니다. 화살표는 현재 위치에서 그곳까지 걷는 길을 만듭니다.', 'Pick a name to look around. The arrow routes you there from your current position.')}</div>
+ <label class="han-check"><input id="han-append" type="checkbox"> ${t('현재 경로 끝에 이어 붙이기', 'Append to end of current route')}</label>
+ <div class="han-list">${g.names
+   .map((n, i) => {
+     const label = t(n.ko, n.en);
+     return `<div>${button('place-' + n.code, label, '<small>' + String(i + 1).padStart(2, '0') + '</small>' + label)}
+  ${button('go-' + n.code, label + ' · ' + t('여기로 걷기', 'Walk here'), '<span data-leg="' + n.code + '"></span>' + icon('right', 15))}</div>`;
+   })
+   .join('')}</div>
+ <div class="han-explain">${t('지도의 길을 눌러서도 목적지를 정할 수 있습니다. 한 바퀴와 시간 설정은 새로 출발합니다.', 'Tap a path to choose a destination. Loop and duration start a new walk.')}</div>
+ ${button('csv', t('경로 CSV 저장', 'Save route CSV'), icon('export', 15) + t('경로 CSV', 'Route CSV'))}`;
+  }
+  function legs(host, g, trial, append) {
+    const from = append ? trial.path.last : trial.pose();
+    for (const p of g.names) {
+      const len = S.HanRoute.join(g, [from, p]).length;
+      const cell = host.querySelector('[data-leg="' + p.code + '"]');
+      cell.textContent = distance(len);
+      cell.parentElement.disabled = len < 0.01;
+    }
+  }
+  function body(trial, t, l, day) {
+    if (!trial.future)
+      return `<p>${t('오늘은 추가로 걸을 시간이 부족합니다.', 'There is no more walking time today.')}</p>`;
+    const minute = trial.minute(),
+      time = l.at(day.start, minute);
+    return `<div class="han-kicker">${t('미리 보기', 'PREVIEW')} · ${time} <span>+${minute - day.at} ${t('분', 'min')}</span></div>
+ <div class="han-compare"><div class="han-chart-title"><span>${t('모델 추정치', 'Estimates')}</span><span>${t('출발', 'Start')}</span><span>${t('실내 휴식', 'Rest inside')}</span><span>${t('산책', 'Walk')}</span></div>
+ ${S.HanWalk.metrics
+   .map(([k, ko, en, dp]) => {
+     const { walk, home, base } = trial.reading(k);
+     const show = (x) => (Number.isFinite(x) ? x.toFixed(dp) : '—');
+     return `<div><span>${t(ko, en)}<small>${unit(k)}</small></span><span>${show(base)}</span><span>${show(home)}</span><b>${show(walk)}</b></div>`;
+   })
+   .join('')}</div>
+ <p>${t('같은 출발 상태에서 실내에 머문 경우와 비교합니다. 75m마다 몸의 시간이 1분씩 흐릅니다.', 'Compared with staying indoors from the same start. The model advances a minute every 75 m.')}</p>
+ <p>${t('경사·계단과 집에서 공원까지 이동은 계산에서 제외합니다. 공기질은 집의 실외 설정을 따릅니다.', 'Grade, stairs and travel to the park are excluded. PM₂.₅ uses the home outdoor setting.')}</p>
+ ${button('vital-csv', t('전체 경로 변화량 CSV', 'Full course readings CSV'), icon('export', 16) + t('전체 경로 수치 CSV', 'Full course readings CSV'))}`;
+  }
+  function help(g, t) {
+    const docs = 'github.com/yj-yu/human-worldmodel/blob/main/';
+    // Keep citations readable and selectable in single-file exports and on Pages.
+    const a = (address, text) => `${text}<span class="han-address" dir="ltr">${address}</span>`;
+    return `<p>${t('드래그로 회전하고 휠이나 두 손가락으로 확대합니다. 우클릭 드래그나 두 손가락 이동은 화면을 옮깁니다.', 'Drag to orbit, scroll or pinch to zoom. Pan with a right drag or two fingers.')}</p>
+ <p>${t('화살표로 방향 조절, W와 S로 경로 앞뒤 이동, 스페이스바로 재생, Esc로 닫기. 일시정지 중에도 막대로 거리를 조절할 수 있습니다.', 'Arrows rotate, W and S advance or rewind. Space plays or pauses. Escape closes. You can also scrub the distance bar.')}</p>
+ <p>${t('걷기 속도는 4.5km/h입니다. 재생 속도와 조명은 보기만 바꿉니다. 하루에 반영하기 전까지 집의 시간과 수치는 유지됩니다.', 'Walking speed is 4.5 km/h. Playback speed and lighting only change the view. The day stays unchanged until you add the walk.')}</p>
+ <p>${t('공개 지도에 기반한 가상 공간입니다. 구조물 세부, 높이, 수위, 식생, 사람과 교통은 추정해 그렸습니다. 통제 구간과 공사 현황은 현장 안내를 확인하세요.', 'Virtual reconstruction from public mapping. Details, heights, water level, planting, people and traffic are illustrative. Check local notices for access.')}</p>
+ <div id="han-attribution"><small>${g.nodeul ? a('nodeul.org/floor-guide/', t('노들섬 공식 공간안내', 'Nodeul guide')) : a('english.seoul.go.kr/seonyudo-park/', t('서울시 선유도공원 소개', 'Seoul City park guide'))}</small>
+ <small>${a('www.openstreetmap.org/copyright', '© OpenStreetMap contributors')} ${a('opendatacommons.org/licenses/odbl/1-0/', 'ODbL 1.0')} ${button('database', t('지도 데이터 저장', 'Save map database'), icon('export', 15) + t('두 섬 지도 JSON', 'Both islands · JSON'))}</small><small>${a(docs + 'tools/atlas/HAN_PARKS.md', t('데이터와 제작 방법', 'Data & methods'))}</small>
+ <small>Distant terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</small></div>`;
+  }
+  S.HanControls = Object.freeze({ markup, route, legs, body, help, distance, ms, icon, button, dest });
+})(globalThis.HWMStudio);

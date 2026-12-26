@@ -490,7 +490,14 @@
         ${btn('stroll', t('경로와 시간을 정해 산책하기', 'Choose a route and duration'), t('산책', 'Walk'), 'hm-balcony hm-route-link')}
         ${M.outside(player.p) ? btn('exposure', t('실내와 발코니의 미세먼지 비교', 'Compare indoor and balcony exposure'), t('들숨 비교', 'Compare air'), 'hm-balcony') : btn('go-balcony', full ? t('발코니로 걷기', 'Walk to the balcony') : t('거실 창을 열고 발코니로 나가기', 'Open the living room window and step onto the balcony'), full ? place('balcony', t) : t('열고 발코니로', 'Open · Balcony'), 'hm-balcony')}
       </div>
+      ${parkLinks(t)}
       <div class="hm-locations">${list.join('')}</div>
+    </div>`;
+  }
+  function parkLinks(t) {
+    return `<div class="hm-park-links">
+      ${btn('park-nodeul', t('노들섬 산책', 'Walk on Nodeul Island'), icon('walk', 16) + t('노들섬', 'Nodeul Island'))}
+      ${btn('park-seonyudo', t('선유도공원 산책', 'Walk in Seonyudo Park'), icon('walk', 16) + t('선유도공원', 'Seonyudo Park'))}
     </div>`;
   }
   function stroll(t) {
@@ -526,6 +533,7 @@
         <output id="hm-course-value" for="hm-course-min"></output>
       </div>
       <div id="hm-course-note"></div>
+      ${parkLinks(t)}
       ${manual(t)}
     </section>`;
   }
