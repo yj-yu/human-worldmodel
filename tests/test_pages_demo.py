@@ -8377,6 +8377,105 @@ def test_open_blood_panel_from_home_and_return_to_the_same_private_day(staged_pa
     assert not errors
 
 
+def test_saved_blood_model_and_separate_scoring_need_no_source_rows(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/blood-training", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#ch-root[data-blood="public"]')
+    page.context.set_offline(True)
+    page.on(
+        "request",
+        lambda r: requests.append(r.url) if r.url.startswith("http") else None,
+    )
+
+    def click(name):
+        page.click(f'[data-br="{name}"]')
+
+    def save(key):
+        with page.expect_download() as download:
+            click(key)
+        return download.value.path().read_text()
+
+    def supply(key, data):
+        model = key == "model"
+        page.set_input_files(
+            f"#br-{key}-file",
+            {
+                "name": "model.json" if model else "study.csv",
+                "mimeType": "application/json" if model else "text/csv",
+                "buffer": data.encode(),
+            },
+        )
+
+    original = save("json")
+    template = save("template")
+    click("sample")
+    weights = save("json")
+    click("mode0")
+    click("center")
+    reading = page.inner_text("#br-value1")
+    page.keyboard.press("Escape")
+    page.wait_for_url("**#world")
+    page.evaluate("location.hash='world/blood-training'")
+    page.wait_for_selector('#ch-root[data-blood="public"]')
+    supply("model", weights)
+    page.wait_for_selector('#ch-root[data-blood="imported"]')
+    restored = save("json")
+    assert json.loads(restored)["weights"] == json.loads(weights)["weights"]
+    supply("model", json.dumps({**json.loads(weights), "penalty": 0.2}))
+    page.wait_for_selector("#br-fit-status.br-error")
+    assert restored == save("json")
+    click("mode1")
+    assert page.is_hidden("#br-pop") and not page.locator("#br-table table").count()
+    click("test-demo")
+    result = save("test-report")
+    score = list(csv.DictReader(io.StringIO(result)))
+    assert len(score) == 5 and int(score[0]["evaluated_n"]) == 36
+    assert float(score[0]["context_mae_log"]) == pytest.approx(0.16278257)
+    assert "test_" not in result
+    supply("eval", template + template.splitlines()[1])
+    page.wait_for_selector("#br-test-status.br-error")
+    assert save("test-report") == result
+    click("test-clear")
+    assert not page.locator("#br-table table").count()
+    supply("eval", template)
+    page.wait_for_selector("#br-table table")
+    assert "48" in page.inner_text("#br-table")
+    click("mode0")
+    click("center")
+    assert page.inner_text("#br-value1") == reading
+    assert not page.locator('#br-plot line[stroke-width="12"]').count()
+    report = list(csv.DictReader(io.StringIO(save("csv"))))
+    assert all(r["observed_over_predicted_p10"] == "" for r in report)
+    page.click("#br-read0")
+    page.fill("#br-edit0", "1.6399")
+    page.press("#br-edit0", "Enter")
+    report = save("csv")
+    first = next(csv.DictReader(io.StringIO(report)))
+    assert float(first["input_over_fasting"]) == pytest.approx(1.6399, abs=1e-12)
+    page.click("#br-read0")
+    page.fill("#br-edit0", "1.9")
+    page.press("#br-edit0", "Escape")
+    assert save("csv") == report
+    page.click("#br-read0")
+    page.fill("#br-edit0", "10000")
+    page.press("#br-edit0", "Enter")
+    assert page.is_visible("#br-notice.br-error")
+    assert save("csv") == report
+    click("mode2")
+    assert save("json") == restored
+    supply("model", original)
+    page.wait_for_selector('#ch-root[data-blood="public"]')
+    click("mode1")
+    assert page.locator("#br-pop option").count() == 4
+    assert page.is_hidden('[data-br="test-clear"]')
+    assert not errors and not requests
+
+
 def test_blood_transfer_uses_disjoint_references_and_keeps_local_fit(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

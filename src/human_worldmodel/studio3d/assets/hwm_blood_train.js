@@ -32,15 +32,15 @@
       return { x, y };
     });
   }
-  function sample() {
+  function sample(test = false) {
     // Constructed examples for exercising the import. No source records.
-    let seed = 37214;
+    let seed = test ? 81844 : 37214;
     function noise() {
       seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
       return seed / 2147483648 - 1;
     }
     const rows = [columns];
-    for (let i = 1; i <= 48; i++) {
+    for (let i = 1; i <= (test ? 36 : 48); i++) {
       const base = [92, 8, 2.9, 6].map((x) => x * Math.exp(noise() * 0.3));
       const early = [1.65, 7.8, 2.75, 0.78].map(
         (x, j) => Math.log(x) + noise() * [0.23, 0.75, 0.38, 0.41][j],
@@ -56,7 +56,7 @@
         ...early.map((x, j) => base[j] * Math.exp(x)),
         ...late.map((x, j) => base[j] * Math.exp(x + noise() * [0.15, 0.45, 0.22, 0.29][j])),
       ];
-      rows.push(['demo_' + i, ...levels.map((x) => x.toFixed(4))].join(','));
+      rows.push([(test ? 'test_' : 'demo_') + i, ...levels.map((x) => x.toFixed(4))].join(','));
     }
     return rows.join('\n') + '\n';
   }
@@ -85,18 +85,13 @@
       return xs[i] + (xs[Math.ceil(h)] - xs[i]) * (h - i);
     });
   }
-  function train(text, kind = 'local') {
-    const rows = parse(text);
-    const n = rows.length,
-      suffix = Array(n + 1);
-    for (let i = n - 1; i >= 0; i--) suffix[i] = merge(item(rows[i]), suffix[i + 1]);
-    const model = B.fit(suffix[0]);
-    let prefix = null;
+  function score(rows, modelAt) {
+    const n = rows.length;
     const mae = Array.from({ length: 5 }, () => Object.fromEntries(methods.map((k) => [k, 0])));
     const errors = ids.map(() => []);
     const better = { common: 0, carry: 0, own: 0 };
     for (let i = 0; i < n; i++) {
-      const fold = B.fit(merge(prefix, suffix[i + 1]));
+      const fold = modelAt(i);
       const { x, y } = rows[i],
         pred = B.predict(fold, x);
       const loss = {};
@@ -110,8 +105,24 @@
         }
       }
       for (const k of Object.keys(better)) if (loss.context < loss[k] - 1e-12) better[k]++;
-      prefix = merge(prefix, item(rows[i]));
     }
+    const vs = Object.fromEntries(
+      Object.entries(better).map(([k, v]) => [k, { better: v, change: mae[0].context - mae[0][k] }]),
+    );
+    return { mae, n, vs, errors };
+  }
+  function train(text, kind = 'local') {
+    const rows = parse(text);
+    const n = rows.length,
+      suffix = Array(n + 1);
+    for (let i = n - 1; i >= 0; i--) suffix[i] = merge(item(rows[i]), suffix[i + 1]);
+    const model = B.fit(suffix[0]);
+    let prefix = null;
+    const { mae, vs, errors } = score(rows, (i) => {
+      const fold = B.fit(merge(prefix, suffix[i + 1]));
+      prefix = merge(prefix, item(rows[i]));
+      return fold;
+    });
     const percentiles = [0.05, 0.25, 0.5, 0.75, 0.95];
     const perInput = ids.map((j) =>
       quantiles(
@@ -120,9 +131,6 @@
       ),
     );
     const cuts = percentiles.map((_, i) => perInput.map((r) => r[i]));
-    const vs = Object.fromEntries(
-      Object.entries(better).map(([k, v]) => [k, { better: v, change: mae[0].context - mae[0][k] }]),
-    );
     return {
       kind: kind === 'synthetic' ? 'synthetic' : 'local',
       model,
@@ -131,5 +139,49 @@
       scores: { primary: { mae, n, vs } },
     };
   }
-  S.BloodTrain = Object.freeze({ columns, train, parse, sample, limit, bytes });
+  // Supplied rows are scored with a frozen fit. Keep no identifiers or raw errors.
+  function assess(model, text, example = false) {
+    const rows = parse(text);
+    const { mae, n, vs } = score(rows, () => model);
+    const outside = rows.filter(({ x }) =>
+      ids.some((i) => Math.abs(x[i] - model.center[i]) > 3 * model.scale[i] + 1e-12),
+    ).length;
+    return { mae, n, vs, outside, example };
+  }
+  function report(pack, test) {
+    const rows = [
+      [
+        'model',
+        'trained_n',
+        'evaluation',
+        'evaluated_n',
+        'outlying_prefix_n',
+        'load_g',
+        'input_min',
+        'target_min',
+        'marker',
+        ...methods.map((m) => m + '_mae_log'),
+        'beat_common_n',
+        'beat_carry_n',
+        'beat_own_n',
+      ],
+    ];
+    for (const [i, m] of ['joint', ...D.markers].entries()) {
+      rows.push([
+        pack.kind,
+        pack.model.n,
+        test.example ? 'synthetic' : 'file',
+        test.n,
+        test.outside,
+        75,
+        30,
+        120,
+        m,
+        ...methods.map((k) => test.mae[i][k]),
+        ...['common', 'carry', 'own'].map((k) => (i === 0 ? test.vs[k].better : '')),
+      ]);
+    }
+    return rows.map((row) => row.join(',')).join('\n') + '\n';
+  }
+  S.BloodTrain = Object.freeze({ report, assess, columns, train, parse, sample, limit, bytes });
 })(globalThis.HWMStudio);

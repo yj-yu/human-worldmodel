@@ -12,8 +12,9 @@
   const colors = ['#7aead4', '#ffbe80', '#a2bdff', '#ffa5c3'];
   const num = (n) => (!Number.isFinite(n) ? '—' : n >= 100 || n < 0.01 ? n.toPrecision(3) : n.toFixed(2));
   const fold = (v) => num(Math.exp(v)) + '×';
+  const compact = (n, d) => (n >= 100 ? n.toPrecision(3) : n.toFixed(d));
   const sign = (n, d = 1) =>
-    (Math.abs(n) < 0.5 * Math.pow(0.1, d) ? '' : n > 0 ? '+' : '−') + Math.abs(n).toFixed(d);
+    (Math.abs(n) < 0.5 * Math.pow(0.1, d) ? '' : n > 0 ? '+' : '−') + compact(Math.abs(n), d);
   const btn = (key, body, label = '') =>
     `<button type="button" data-br="${key}"${label ? ' aria-label="' + label + '"' : ''}>${body}</button>`;
   function toolbar(t) {
@@ -30,16 +31,17 @@
     <div class="ch-line"><h3 id="br-in-label">${t('30분 관측', '30 min readings')}</h3>
      ${btn('reset', V.icon('reset', 13) + t('예시 복원', 'Reset example'))}
     </div>
-    <p>${t('각 지표의 공복 값을 1배로 둡니다.', 'Each reading is relative to its own fasting level.')}</p>
+    <p>${t('공복이 1배입니다. 숫자를 눌러 직접 입력하세요.', 'Fasting is 1×. Select a number to edit it.')}</p>
     <div class="br-slider-list">${labels
       .map(
-        (name, j) => `<label for="br-x${j}" style="--br-color:${colors[j]}">
-      <span>${name}</span><input type="range" min="0" max="1000" id="br-x${j}" data-br-index="${j}" step="1" aria-label="${name + ' ' + t('30분 공복 대비 배수', 'at 30 min relative to fasting')}">
-      <output for="br-x${j}" id="br-read${j}"></output>
-    </label>`,
+        (name, j) => `<div class="br-row" style="--br-color:${colors[j]}">
+      <label for="br-x${j}">${name}</label><input type="range" min="0" max="1000" id="br-x${j}" data-br-index="${j}" step="1" aria-label="${name + ' ' + t('30분 공복 대비 배수', 'at 30 min relative to fasting')}">
+      <button class="br-exact" type="button" id="br-read${j}"></button>
+      <input type="text" id="br-edit${j}" hidden inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="24" aria-describedby="br-notice" aria-label="${name + ' ' + t('30분 배수 직접 입력', 'enter exact 30 min multiple')}">
+    </div>`,
       )
       .join('')}</div>
-    <div class="ch-line br-fine"><span>${t('조절 범위 · 학습 자료의 5~95백분위', 'Sliders span training percentiles 5–95')}</span>${btn('center', t('평균으로', 'At mean'))}</div>
+    <div class="ch-line br-fine"><span id="br-range">${t('조절 범위 · 학습 자료의 5~95백분위', 'Sliders span training percentiles 5–95')}</span>${btn('center', t('평균으로', 'At mean'))}</div>
     <p id="br-notice" role="status"></p>
    </section>
    <div id="br-caption">
@@ -72,8 +74,19 @@
       </div>
     </section>
     <section id="br-validation" hidden>
-      <div class="ch-line br-line"><h3>${t('처음 보는 사람의 오차', 'Error on unseen people')}</h3>
+      <div class="ch-line br-line"><h3>${t('예측 오차 비교', 'Compare errors')}</h3>
       <select id="br-pop" aria-label="${t('검증 자료', 'Validation set')}"></select></div>
+      <div class="br-check">
+       <div>
+        ${btn('test-file', t('별도 CSV로 평가', 'Score another CSV'))}
+        ${btn('test-demo', t('합성 36명 평가', 'Score 36 examples'))}
+        ${btn('test-report', t('평가 CSV', 'Report CSV'))}
+        ${btn('test-clear', t('평가 지우기', 'Clear test'))}
+        <input id="br-eval-file" type="file" accept=".csv,text/csv" hidden>
+       </div>
+       <p>${t('학습과 같은 형식의 익명 CSV를 사용합니다. 서로 다른 사람이 담긴 파일을 고르세요. 학습 참여자와의 중복은 확인할 수 없습니다.', 'Use an anonymous CSV in training format. Choose different people. Overlap with the training cohort cannot be checked.')}</p>
+       <p id="br-test-status" role="status"></p>
+      </div>
       <div id="br-table"></div>
       <p class="br-bound">${t('정해진 양의 포도당을 마신 검사만 비교합니다. 혼합식, 운동, 요당이나 진단에 적용할 수 없습니다.', 'Comparisons apply only to the fixed oral load. They do not support mixed meals, exercise, urine estimates or diagnosis.')}</p>
     </section>
@@ -90,7 +103,11 @@
       <p id="br-fit-status" role="status"></p>
       <p>${t('3~3,000명 · 1 MiB 이하 · 식별 정보는 제외합니다. 원본을 전송하거나 저장하지 않습니다. 작은 표본의 계수에도 개인 정보가 남을 수 있습니다.', '3–3,000 people · 1 MiB max. Use anonymous codes. No raw file is sent or stored. Small-sample coefficients can still reveal private information.')}</p>
       <div class="br-weights">
-       <div class="ch-line"><h4>${t('보정 계수', 'Correction weights')}</h4>${btn('json', V.icon('data', 14) + t('모델 JSON', 'Model JSON'))}</div>
+       <div class="ch-line br-model"><h4>${t('보정 계수', 'Correction weights')}</h4>
+        ${btn('restore', t('JSON 열기', 'Open JSON'))}
+        ${btn('json', V.icon('data', 14) + t('모델 JSON', 'Save JSON'))}
+        <input type="file" id="br-model-file" accept=".json,application/json" hidden>
+       </div>
        <div id="br-matrix"></div>
        <p>${t('행은 30분 입력, 열은 120분 출력입니다. 30분 값의 공복 대비 로그 배수를 표준화한 뒤 계수를 곱합니다.', 'Rows are 30 min inputs and columns are 120 min outputs. Apply these weights to standardized log changes from fasting.')}</p>
       </div>
@@ -110,7 +127,8 @@
     const avg = Math.exp(q.common[j]),
       now = Math.exp(q.carry[j]),
       end = Math.exp(q.context[j]);
-    const [lo, hi] = p.errors[j].map((a) => Math.exp(q.context[j] + a));
+    const limits = S.BloodResponse.errorBand(p, q, j);
+    const [lo, hi] = limits ? limits.map((a) => Math.exp(q.context[j] + a)) : [end, end];
     const max = Math.max(1, avg, now, end, lo, hi);
     const top = 14;
     const y = (v) => base - (v / max) * (base - top);
@@ -151,8 +169,12 @@
     ${line(xs[1], yHead, right, m, '#8298ac', 1.4, 'stroke-dasharray="2 4"')}
     ${line(xs[1], yHead, right, last, color, 2.4, 'stroke-dasharray="6 4"')}
     ${dot(x0, 1, ink) + dot(xs[1], now, ink)}
-    ${line(right, y(hi), right, y(lo), color, 12, 'stroke-opacity=".25"')}
-    ${[lo, hi].map((u) => line(right - 7, y(u), right + 7, y(u), color, 1.6)).join('')}
+    ${
+      limits
+        ? line(right, y(hi), right, y(lo), color, 12, 'stroke-opacity=".25"') +
+          [lo, hi].map((u) => line(right - 7, y(u), right + 7, y(u), color, 1.6)).join('')
+        : ''
+    }
     <path d="M${right - 10} ${m}l5 -5 5 5 -5 5Z" stroke="#0b1a28" stroke-width="1" fill="#b4c8dc"/>
     <circle cx="${right}" cy="${last}" r="10" fill="${color}" opacity=".15"/>
     ${dot(right, end, color)}
@@ -170,7 +192,7 @@
         return `<div class="br-term">
       <span>${name}</span>
       <span class="br-track"><i style="width:${size}%;left:${v >= 0 ? 50 : 50 - size}%;background:${v >= 0 ? '#66dbc8' : '#f6b27c'}"></i></span>
-      <b>${Math.exp(v).toFixed(3)}×</b><span>${sign(value)}%</span></div>`;
+      <b>${compact(Math.exp(v), 3)}×</b><span>${sign(value)}%</span></div>`;
       })
       .join('');
   }
@@ -184,41 +206,56 @@
     low_to_high: t('여과율 60 미만 → 이상', 'Filtration <60 → ≥60'),
     high_to_low: t('여과율 60 이상 → 미만', 'Filtration ≥60 → <60'),
   });
-  function evidence(t, pack, key) {
-    const d = pack.scores[key];
+  function evidence(t, pack, key, test) {
+    const separate = key === 'test';
+    const d = separate ? test : pack.scores[key];
+    if (!d)
+      return `<p>${t('이 계수 파일에는 검증 기록이 없습니다. 별도 자료로 현재 계수를 평가할 수 있습니다.', 'The file contains no validation scores. You can evaluate these coefficients on a separate dataset.')}</p>`;
     const m = [t('평균', 'Mean'), t('30분 유지', 'Carry'), t('자체', 'Own'), t('보정', 'Adjusted')];
     const measures = [t('종합', 'Overall'), ...names(t)];
     const foreign = key === 'transfer',
-      published = pack.kind === 'public';
+      published = !separate && pack.kind === 'public';
     const headings = [t('검사', 'Marker'), ...m];
     const rows = d.mae.map((row, i) => {
       const best = Math.min(...methods.map((k) => row[k]));
       return [
         measures[i],
         ...methods.map((k) =>
-          row[k] === best ? '<strong>' + best.toFixed(3) + '</strong>' : row[k].toFixed(3),
+          row[k] === best ? '<strong>' + compact(best, 3) + '</strong>' : compact(row[k], 3),
         ),
       ];
     });
-    const notes = foreign
-      ? t(
-          '노르웨이 자료에는 비교할 두 지표만 있습니다. 미국 자료에서 두 입력으로 다시 학습했습니다. 이때는 30분 값을 유지한 쪽이 평균 오차가 더 작았습니다.',
-          'Two markers are comparable in Norway. With the model refitted on these two US inputs, holding the 30 min observation gave lower average error in Norway.',
+    const notes = separate
+      ? (test.example
+          ? t('새로 생성한 합성 예제입니다. ', 'Fresh synthetic examples. ')
+          : t('내 CSV를 현재 계수로 평가했습니다. ', 'Scored your CSV with fixed coefficients. ')) +
+        t(
+          '평가 자료로 다시 학습하지 않았습니다. 30분의 로그 배수 중 하나라도 학습 평균에서 표준편차 3배를 넘은 사람은 ' +
+            test.outside +
+            '명입니다.',
+          'No refitting. ' +
+            test.outside +
+            ' people had at least one 30 min log ratio more than three training SDs from the mean.',
         )
-      : !published
+      : foreign
         ? t(
-            '한 사람의 세 시점을 모두 제외해 다시 학습한 뒤 그 사람의 공복과 30분 관측만 사용했습니다.',
-            'Each forecast uses two early observations. All three draws for that person were excluded when fitting.',
+            '노르웨이 자료에는 비교할 두 지표만 있습니다. 미국 자료에서 두 입력으로 다시 학습했습니다. 이때는 30분 값을 유지한 쪽이 평균 오차가 더 작았습니다.',
+            'Two markers are comparable in Norway. With the model refitted on these two US inputs, holding the 30 min observation gave lower average error in Norway.',
           )
-        : key === 'primary'
+        : !published
           ? t(
-              '99명 중 네 지표가 모두 있는 93명을 한 명씩 제외해 검증했습니다. 네 지표를 함께 써도 각 지표만 썼을 때와 종합 오차는 비슷했습니다. 인슐린은 집단 평균보다 나빠졌습니다.',
-              '93 of 99 people had a complete panel. Leave-one-out error was similar with four inputs and each marker alone. Insulin error increased versus the common response.',
+              '한 사람의 세 시점을 모두 제외해 다시 학습한 뒤 그 사람의 공복과 30분 관측만 사용했습니다.',
+              'Each forecast uses two early observations. All three draws for that person were excluded when fitting.',
             )
-          : t(
-              '여과율 수치는 학습과 평가 집단을 나누는 데만 썼습니다. 각 개인의 입력에는 포함되지 않습니다.',
-              'Filtration estimates only split the training and test groups. They are absent from the predictors.',
-            );
+          : key === 'primary'
+            ? t(
+                '99명 중 네 지표가 모두 있는 93명을 한 명씩 제외해 검증했습니다. 네 지표를 함께 써도 각 지표만 썼을 때와 종합 오차는 비슷했습니다. 인슐린은 집단 평균보다 나빠졌습니다.',
+                '93 of 99 people had a complete panel. Leave-one-out error was similar with four inputs and each marker alone. Insulin error increased versus the common response.',
+              )
+            : t(
+                '여과율 수치는 학습과 평가 집단을 나누는 데만 썼습니다. 각 개인의 입력에는 포함되지 않습니다.',
+                'Filtration estimates only split the training and test groups. They are absent from the predictors.',
+              );
     return `<div class="br-numbers">
      <div><span>${t('평가 인원', 'People scored')}</span><b>${d.n}</b></div>
      <div><span>${t('평균보다 오차 감소', 'Beat the mean')}</span><b>${d.vs.common.better} / ${d.n}</b></div>

@@ -48,6 +48,16 @@ For [Isaksen et al., DataverseNO v1.3](https://doi.org/10.18710/KRYLXN), use the
 
 [A follow-up with disjoint reference people](BLOOD_TRANSFER.md) tests whether a local intercept can explain some of the two-marker transfer error. With eight completed local tests the joint rule beat the local mean on squared log error in Norway. The advantage was absent in reverse and at both sampling sites in Bath. No additional outcome enters the original frozen result above.
 
+## Using a saved fit on new rows
+
+[Train or open a model](https://yj-yu.github.io/human-worldmodel/#world/blood-training). The exported `hwm-blood-response-v1` JSON has a four-value input center and scale, four shared log changes, four same-marker coefficients (`own`) and a 4×4 matrix (`weights`, inputs by outputs). The variable order is glucose, insulin, C-peptide and glucagon. Source rows, identifiers, input percentiles, held-out outcomes and error summaries are absent. Small-sample parameters can still disclose information. Keep private files local.
+
+For each 30 min to fasting log ratio x, set z = (x − center) / scale, using zero for a scale at most 1e−12. The joint ratio estimate is exp(common + z @ weights). The separate comparator uses exp(common + z × own) with elementwise multiplication. The same four inputs yield the same calculations after reopening. Without training percentiles the sliders cover up to two training standard deviations on each side of the center, bounded by the accepted input domain. The example positions can therefore change. Select a numeric button to enter an exact in-range ratio, or compare both fits at the input center.
+
+[The reader](../../src/human_worldmodel/studio3d/assets/hwm_blood_portable.js) checks the schema, 32 KiB limit, coefficient dimensions, log-domain moment bounds, constant-input rows and ridge coefficient bounds. The bound uses the maximum of σ/(σ²+λ) across singular values σ for the standardized design divided by √n. These checks cannot authenticate a file or verify how it was trained. Published scores require an exact match with all built-in SUGAR coefficients and metadata used for inference. A local file displays no historical error band.
+
+Under **Validation**, score a second file in the training CSV format or use 36 synthetic examples from a different random seed. The app evaluates all four rules with the fit fixed. It counts people with any early log change beyond three training standard deviations, as a descriptive flag only. The aggregate report contains no input rows. A person must not appear in both files to claim out-of-sample performance. The app cannot check this across files. Changing the model discards this comparison. No result from the second file enters a forecast or the public calibration experiment.
+
 ## Reproduction
 
 Use Python 3.12, NumPy and openpyxl in an editable installation. The JavaScript comparison also needs Node.js. Keep the source workbooks and any individual predictions outside this repository. [SUGAR data license](https://api.datacite.org/dois/10.6084/m9.figshare.24978102.v1) is CC BY 4.0. The release here contains fitted coefficients, moments, summary quantiles, counts and aggregate error summaries.

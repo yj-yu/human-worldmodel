@@ -50,14 +50,31 @@
     return {
       format: 'hwm-blood-response-v1',
       protocol: '75 g OGTT only. Research use. Concentration ratios, not secretion rates.',
-      markers: D.markers,
+      markers: D.markers.slice(),
       source: isStudy ? D.source.sugar : pack.kind,
       credit: isStudy ? D.credit : undefined,
       equation:
         'x = ln(C30 / C0). z = (x - center) / scale, or 0 for scale <= 1e-12. C120 / C0 = exp(common + z @ weights). Rows are inputs.',
       penalty: D.penalty,
-      ...pack.model,
+      n: pack.model.n,
+      center: [...pack.model.center],
+      common: [...pack.model.common],
+      scale: [...pack.model.scale],
+      own: [...pack.model.own],
+      weights: pack.model.weights.map((r) => r.slice()),
     };
+  }
+  // Held-out predictions can be extreme if the fitting rows are almost
+  // constant. Never draw or export a nonrepresentable multiplicative band.
+  function errorBand(pack, q, j) {
+    const limits = pack.errors?.[j];
+    if (!limits) return null;
+    for (const v of limits) {
+      for (const w of [v, q.context[j] + v]) {
+        if (!Number.isFinite(Math.exp(w)) || Math.exp(w) === 0) return null;
+      }
+    }
+    return limits;
   }
   function csv(pack, x) {
     const q = predict(pack.model, x);
@@ -86,10 +103,21 @@
       key,
       Math.exp(x[j]),
       ...methods.map((k) => Math.exp(q[k][j])),
-      ...pack.errors[j].map(Math.exp),
+      ...(errorBand(pack, q, j)?.map(Math.exp) ?? ['', '']),
       ...q.terms.map((r) => r[j]),
     ]);
     return [headers, ...body].map((row) => row.join(',')).join('\n') + '\n';
   }
-  S.BloodResponse = Object.freeze({ ids, methods, sum, matrix, fit, predict, reference, weights, csv });
+  S.BloodResponse = Object.freeze({
+    ids,
+    methods,
+    sum,
+    matrix,
+    fit,
+    predict,
+    reference,
+    weights,
+    errorBand,
+    csv,
+  });
 })(globalThis.HWMStudio);

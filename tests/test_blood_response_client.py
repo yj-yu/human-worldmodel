@@ -162,3 +162,107 @@ def test_csv_covers_all_disjoint_sizes_without_exposing_people():
             float(row[k])
             for k in ["remaining_bias_squared", "residual_spread", "reference_cost"]
         ) == pytest.approx(float(row["mean_squared_log_error"]))
+
+
+def test_v1_round_trip_restores_only_coefficients_for_nonpublic_files():
+    node("""
+        require("./hwm_blood_portable");
+        const R=HWMStudio.BloodPortable, x=[0.12,2.54,1.14,-0.2];
+        const models=[T.train(T.sample()),T.train(T.sample(),"synthetic"),B.reference()];
+        for (const pack of models){
+            const original=B.weights(pack);
+            const restored=R.restore(JSON.stringify(original));
+            assert.deepEqual(restored.model,pack.model);
+            assert.deepEqual(B.predict(restored.model,x),B.predict(pack.model,x));
+            if(pack.kind==="public"){
+                assert.deepEqual(restored,pack);
+                continue;
+            }
+            assert.equal(restored.kind,"imported");
+            assert.equal(restored.errors,null);
+            assert.deepEqual(restored.scores,{});
+            for(const row of B.csv(restored,x).trim().split("\\n").slice(1))
+                assert.deepEqual(row.split(",").slice(11,13),["",""]);
+            const again=R.restore(JSON.stringify(B.weights(restored)));
+            assert.deepEqual(restored,again);
+            const held=T.assess(restored.model,T.sample(true),true);
+            assert.equal(held.n,36);
+            assert.deepEqual(restored.model,pack.model);
+            assert.equal(held.example,true);
+            assert.ok(!JSON.stringify(held).includes("test_"));
+            assert.ok(!JSON.stringify(restored).includes("demo_"));
+        }
+        const z=Array(12).fill(1).join(",");
+        const original=B.reference();
+        original.errors=original.errors.map(()=>[-1000,1000]);
+        assert.equal(B.errorBand(original,B.predict(original.model,x),0),null);
+        assert.ok(!B.csv(original,x).includes("Infinity"));
+        const constant=T.train([T.columns,"a,"+z,"b,"+z,"c,"+z].join("\\n"));
+        const fixed=R.restore(JSON.stringify(B.weights(constant)));
+        assert.deepEqual(fixed.model,constant.model);
+        assert.deepEqual(fixed.cuts[0],fixed.cuts[4]);
+        assert.equal(T.assess(fixed.model,T.sample(true)).outside,36);
+    """)
+
+
+def test_reject_invalid_unexpected_and_mislabeled_parameters():
+    node("""
+      require("./hwm_blood_portable");
+      const R=HWMStudio.BloodPortable, p=B.weights(T.train(T.sample()));
+      for (const bad of [null,"","{}","{", "0".repeat(R.bytes+1)])
+        assert.throws(()=>R.restore(bad), RangeError);
+      for(const edit of [
+        q=>q.format="v2", q=>q.protocol="foo", q=>q.equation=false,
+        q=>q.scale[0]=-1, q=>q.scale[0]=0, q=>q.common[0]="1",
+        q=>q.source="https://example.invalid",q=>q.source=HWMStudio.BloodData.source.sugar,
+        q=>q.penalty=0, q=>q.own[2]=99, q=>q.weights.pop(),q=>q.weights[1].push(0),
+        q=>q.weights[1][2]=1e9,q=>q.n=2,q=>q.n=32.6,q=>q.n=3001,q=>q.own=null,
+        q=>q.markers.reverse(),q=>q.center.splice(1,1),q=>q.center[2]=NaN,
+        q=>q.scale[0]=10,q=>q.credit="<img>",q=>q.scores={"primary":{}},
+        q=>q.errors=[],q=>q.text="private_id"
+      ]) {
+        const values=JSON.parse(JSON.stringify(p));
+        edit(values);
+        assert.throws(()=>R.restore(JSON.stringify(values)), RangeError);
+      }
+      assert.throws(()=>R.restore(JSON.stringify(p).replace('"n":48','"n":1e999')),RangeError);
+      const pub=B.weights(B.reference());
+      pub.center[1]+=0.001;
+      assert.throws(()=>R.restore(JSON.stringify(pub)),RangeError);
+    """)
+
+
+def test_external_scoring_matches_frozen_python_predictions():
+    np = pytest.importorskip("numpy")
+    from human_worldmodel.learning.blood_response import Response, changes
+
+    train, test, scores, report = json.loads(
+        node("""
+      const train=T.sample(),test=T.sample(true),fit=T.train(train);
+      const metric=T.assess(fit.model,test);
+      console.log(JSON.stringify([train,test,metric,T.report(fit,metric)]));
+    """)
+    )
+
+    def unpack(body):
+        return np.array(
+            [r[1:] for r in list(csv.reader(StringIO(body)))[1:]], dtype=float
+        ).reshape(-1, 3, 4)
+
+    model = Response.fit(unpack(train))
+    x, y = changes(unpack(test))
+    results = model.predict_log(x)
+    assert len(x) == scores["n"] == 36
+    rows = list(csv.DictReader(StringIO(report)))
+    assert len(rows) == 5 and "test_" not in report and "demo_" not in report
+    for key, prediction in results.items():
+        losses = np.abs(prediction - y)
+        expected = [losses.mean(), *losses.mean(axis=0)]
+        np.testing.assert_allclose(
+            [row[key] for row in scores["mae"]], expected, atol=1e-11
+        )
+        np.testing.assert_allclose(
+            [float(r[f"{key}_mae_log"]) for r in rows], expected, atol=1e-11
+        )
+    assert rows[0]["beat_common_n"] == str(scores["vs"]["common"]["better"])
+    assert rows[-1]["beat_common_n"] == ""
