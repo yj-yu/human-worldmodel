@@ -155,16 +155,16 @@
     // A physical stairwell is cut through the floor. Treads use the
     // same construction as outdoor flights and sit on a continuous stringer.
     const steps = g.byId.get('plant-stair');
-    S.HanCity.treads(m, steps.points, steps.width);
+    S.HanCity.treads(m, steps.points, steps.width, true);
     m.strip(steps.points, steps.width, 0x9d8b72, M.wood, 0.081, 0, 0.237);
-    const count = Math.ceil((floor - street) / 0.104);
+    const { n: count, top: stepHeight, depth } = S.HanSteps.flight(...steps.points, 0.12);
     for (let j = 1; j < count; j++) {
-      const x = 1.31 + (j * 5.6) / count;
-      const y = 16.02 - ((count - j - 0.5) * 3.62) / count + 0.135;
+      const x = 1.31 + j * depth;
+      const y = stepHeight(j);
       trim.box(
-        x + 0.013,
+        x + 0.028,
         3.44,
-        y - 0.032,
+        y - 0.034,
         0.04,
         0.036,
         1.836,

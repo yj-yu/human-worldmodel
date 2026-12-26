@@ -274,32 +274,62 @@
     trim(end);
     return arr.reverse();
   }
-  // Treads project 8–20 cm above the route polyline. The avatar still
-  // interpolates continuously along it, independent of frame rate and speed.
-  function treads(m, points, width) {
+  // The light edge on the lower side of each tread is flush with the
+  // walking surface. Keep the same surface at all levels of detail.
+  function treads(m, points, width, wood = false, landingWidth = width - 0.056) {
     for (let j = 1; j < points.length; j++) {
       const a = points[j - 1],
         b = points[j];
-      const h = Math.abs(a[1] - b[1]);
-      if (h < 0.06) continue;
-      const n = Math.ceil(h / 0.104);
-      const length = Math.hypot(a[0] - b[0], a[2] - b[2]);
-      const angle = Math.atan2(b[2] - a[2], b[0] - a[0]);
+      const flight = S.HanSteps.flight(a, b, wood ? 0.12 : undefined);
+      if (!flight) {
+        const span = Math.hypot(b[0] - a[0], b[2] - a[2]);
+        if (!wood && span > 0.06) {
+          const centre = S.HanParks.mix(a, b, 0.5);
+          centre[1] += 0.081;
+          m.box(
+            centre,
+            span - 0.002,
+            0.042,
+            landingWidth,
+            0xcabfae,
+            M.stone,
+            Math.atan2(b[2] - a[2], b[0] - a[0]),
+          );
+        }
+        continue;
+      }
+      const { n, depth, centre, top, unit } = flight;
+      const angle = Math.atan2(unit[2], unit[0]);
       for (let i = 0; i < n; i++) {
-        const q = S.HanParks.mix(a, b, (i + 0.5) / n);
-        // A low first riser leaves room at the inside corner of two
-        // consecutive flights. Their inner edges overlap at the turn.
-        const landing = a[1] < b[1] ? i === 0 : i === n - 1;
+        const p = centre(i),
+          y = top(i);
+        p[1] = y - 0.219;
+        const c = wood ? 0x9c7754 : i % 6 === 0 ? 0xc6bdad : 0xd6cbbb;
         m.box(
-          add(q, up, landing ? -0.111 : -0.084),
-          length / n + 0.002,
+          p,
+          depth + 0.001,
           0.219,
           width - 0.056,
-          0x958d7e,
-          M.stone,
+          wood ? 0x735337 : 0x958d7e,
+          wood ? M.millwork : M.stone,
           angle,
-          i % 6 === 0 ? 0xc6bdad : 0xd6cbbb,
+          c,
         );
+        if (wood) continue;
+        // Twin anti-slip strips stop short of the kerbs.
+        for (const d of [0.024, 0.047]) {
+          const s = add(p, unit, d - depth / 2);
+          s[1] = y + 0.0006;
+          m.box(
+            s,
+            0.011,
+            0.0014,
+            width - 0.174,
+            i === 0 || i === n - 1 ? 0xdcb360 : 0x877e73,
+            M.steel,
+            angle,
+          );
+        }
       }
     }
   }
@@ -322,7 +352,9 @@
         tree = kind === 'deck' || kind === 'timber',
         high = tree || kind === 'ramp';
       const y = steps ? 0.081 : 0.125;
-      if (steps) treads(m, p, w);
+      // At the Noryangjin junction the rising path reaches the side
+      // of the top landing. Leave its outer bevel flush with the ramp.
+      if (steps) treads(m, p, w, false, t.id === 630100248 ? 1.96 : undefined);
       const r = m.strip(
         p,
         w,

@@ -88,6 +88,7 @@
     heading,
     phase,
     walking,
+    support,
     action,
     guide,
     direction,
@@ -163,9 +164,10 @@
       !S.HomeMap.free(p, 0.85);
     const gait = action
       ? (chair?.gait ?? null)
-      : walking
-        ? S.HomeGait.frame(phase, { guide, p, heading, direction, freeStep, opening })
-        : S.HomeGait.stand(pivot, { p, heading, freeStep, opening, sway: !reach && !tray?.length && sway });
+      : (support ??
+        (walking
+          ? S.HomeGait.frame(phase, { guide, p, heading, direction, freeStep, opening })
+          : S.HomeGait.stand(pivot, { p, heading, freeStep, opening, sway: !reach && !tray?.length && sway })));
     const feet = bike ? S.HomePedal.pose(action) : gait?.feet;
     const legs = feet
       ? feet.map((f) => f.ankle)
@@ -509,6 +511,7 @@
     heading,
     phase,
     walking,
+    support = null,
     guide,
     direction,
     pivot,
@@ -741,6 +744,7 @@
         heading,
         phase,
         walking,
+        support,
         action,
         guide,
         direction,

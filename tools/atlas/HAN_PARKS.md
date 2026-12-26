@@ -212,7 +212,7 @@ approximates a slope. This does not validate stair gait or exercise estimates.
 The light menu can play the scene with the walker and body clock stationary.
 Water garden close-ups also have a direct playback button.
 
-Use **River views → Follow a visitor** for four starting views in each park.
+Use **River views → Follow a visitor** for six starting views in each park.
 The camera and renderer share the same seeded walkers and distance clock.
 A public link like `#world/nodeul/stroll-west/sunset` or
 `#world/seonyudo/stroll-garden/noon` opens a paused scene. The upper play
@@ -226,6 +226,27 @@ The tracking camera tests a ray against static park structures and reserves
 space for the actual controls on a phone. Nearby visitors or leaves may
 briefly pass through the frame. The seeded paths are an illustration,
 not a live feed or a record of anyone's movements.
+
+### Stairs at Nodeul Stand and Seonyugyo
+
+Choose `stroll-rise` or `stroll-down` on either island. At Nodeul, two
+additional visitors circulate from the lawn to the terrace and back on
+opposite sides of the stand. At Seonyudo, two of the existing visitors
+start on the Yanghwa and island sides of the footbridge. The visitor
+clock stretches travel time on the steep runs by a factor of 1.74.
+Route positions and camera targets use the same distance along the lane.
+
+The 13 sloping flights share one layout between geometry and movement.
+Step count, rise, depth and cadence are estimates from the modelled run
+and elevation change. The character and nearby visitors lift a shoe
+before crossing the next riser, keep the supporting foot still through
+weight transfer and reverse that sequence on descent. A two-segment
+leg solver fits the pelvis and knees to those targets. The stair motion
+is procedural. The level-ground C4 study cannot validate it. These
+visuals leave the distance clock, body readings and activity ledger
+unchanged. The scene test checks both directions for toe clearance,
+stance drift and leg lengths, with separate tests for camera clearance
+and the landings where paths meet.
 
 ### Multi-stop walks
 

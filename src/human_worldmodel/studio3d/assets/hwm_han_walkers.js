@@ -34,9 +34,8 @@
   }
   // Rotate pelvis and upper body around different axes, with the same
   // torso transform for both the shoulder pivots and jacket mesh.
-  function rig(phase) {
-    const frame = S.HomeGait.frame(phase),
-      { root, y, feet } = frame;
+  function rig(phase, frame = S.HomeGait.frame(phase)) {
+    const { root, y, feet } = frame;
     const chest = (h) => Math.min(1, Math.max(0, (h - y) / 0.425));
     function tilt([x, h, z], t) {
       const a = -root.yaw * (1 - t) - root.chest * t;
@@ -349,16 +348,17 @@
     m.quad(at(-1, -1), at(-1, 1), at(1, 1), at(1, -1), [0.62, 0, 0], M.contact, up, 1, 1);
     return m.finish();
   }
-  function shades(items, p, yaw, grade, i, blend) {
+  function shades(items, p, yaw, grade, i, blend, support = null) {
     const c = Math.cos(yaw),
       s = Math.sin(yaw);
     for (const {
       anchor: [right, z, h],
-    } of S.HomeGait.frame(((i + blend) * tau) / samples).feet) {
+      floor,
+    } of (support ?? S.HomeGait.frame(((i + blend) * tau) / samples)).feet) {
       const x = -z;
       items.push(
         p[0] + c * x - s * right,
-        p[1] + x * grade,
+        p[1] + x * grade + (support ? floor : 0),
         p[2] + s * x + c * right,
         yaw,
         0.12 + 0.88 * Math.exp(-34 * h),
@@ -429,7 +429,8 @@
         points.push(mix(mix(x, p, t), mix(p, z, t), t));
       }
     }
-    const track = S.HanTransit.track([...points, points[0]]);
+    points.push(points[0]);
+    const track = S.HanTransit.track(points);
     const { length } = track;
     const point = (d) => track.at(((d % length) + length) % length)[0];
     function at(d) {
@@ -437,7 +438,14 @@
         [x, y, z] = sub(point(d + 0.27), point(d - 0.27));
       return { p: add(p, up, 0.13), yaw: Math.atan2(z, x), grade: y / Math.hypot(x, z) };
     }
-    return { length, at };
+    return { length, at, ...S.HanSteps.timing(points, track.pos) };
+  }
+  function walker(path, start, speed, tint, style) {
+    function at(clock) {
+      const distance = path.travel(start, speed * clock);
+      return { ...path.at(distance), ...phaseAt(distance), style, tint };
+    }
+    return { at, start, speed, path };
   }
   function walkers(walk) {
     const tracks = [lane(walk), lane(walk, true)],
@@ -448,11 +456,7 @@
         start = ((i + 0.72 * rnd()) * path.length) / 46;
       const speed = 0.85 + 0.58 * rnd();
       const tint = rgb(colors[Math.floor(rnd() * colors.length)]);
-      function at(clock) {
-        const distance = start + speed * clock;
-        return { ...path.at(distance), ...phaseAt(distance), style: i % 4, tint };
-      }
-      return { at, start, speed, path };
+      return walker(path, start, speed, tint, i % 4);
     });
   }
 
@@ -463,6 +467,19 @@
     let list = cache.get(g);
     if (!list) {
       list = walkers(S.HanRoute.circuit(g));
+      if (g.nodeul) {
+        // The river circuit passes below the stand. A second closed
+        // lane crosses the terrace and returns along the other stair.
+        const stops = [
+          ['terrace-steps', 0],
+          'terrace',
+          ['stand-steps', 2, 1],
+          ['stand-steps', 0],
+          ['terrace-steps', 0],
+        ];
+        const path = lane(S.HanRoute.circuit(g, null, stops));
+        list.push(walker(path, 16.39, 1.04, rgb(0xb84f38), 2), walker(path, 63.18, 1.04, rgb(0x405991), 0));
+      }
       cache.set(g, list);
     }
     return list;
@@ -496,6 +513,24 @@
             2.34,
             '둘레길 벤치와 안내판',
             'Riverside benches and signs',
+          ],
+          [
+            'stroll-rise',
+            46,
+            '노들스탠드 오르기',
+            'Up Nodeul Stand',
+            2.59,
+            '잔디마당에서 테라스까지',
+            'From the lawn to the terrace',
+          ],
+          [
+            'stroll-down',
+            47,
+            '잔디마당 내려가기',
+            'Down to the lawn',
+            0.52,
+            '관람석 너머 한강과 여의도',
+            'Past the seating towards the river',
           ],
           [
             'stroll-east',
@@ -534,6 +569,24 @@
             2.38,
             '수련과 갈대 옆 나무 데크',
             'Boardwalk beside lilies and reeds',
+          ],
+          [
+            'stroll-rise',
+            0,
+            '선유교 오르기',
+            'Up to Seonyugyo',
+            2.54,
+            '양화한강공원 쪽 계단',
+            'From Yanghwa Hangang Park',
+          ],
+          [
+            'stroll-down',
+            8,
+            '섬 쪽 계단',
+            'Down to the island',
+            0.47,
+            '전망대를 지나 공원으로',
+            'Past the lookout into the park',
           ],
           [
             'stroll-park',

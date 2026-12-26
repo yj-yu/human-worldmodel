@@ -201,7 +201,7 @@ void main(){
   P=(uModel*vec4(P,1.)).xyz;
   N=mat3(uModel)*N;
   A=A==23?25:A==24||A==20?26:A==28||A==29?27:0;
- }else if(uKind==2||uKind==5||uKind==6){
+ }else if(uKind==2||uKind==5||uKind==6||uKind==7){
   if(uKind==6){
     // Identical interpolation for the colour and shadow cameras.
     P=mix(P,aNext,aDrive.x);

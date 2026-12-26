@@ -2,7 +2,7 @@
 // Rebuild the local arteries and stops from exactly the paths passed to
 // the renderer. No network, real-time transit feed or WebGL is required.
 const assert = require('node:assert/strict');
-for (const name of 'math walkway_motion home_gait han_data han_parks han_route han_geometry han_camera han_district han_city han_bridges han_transit han_signs han_yanghwa han_ichon han_naru han_visitors han_walkers han_vehicles han_motion'.split(
+for (const name of 'math walkway_motion home_gait han_data han_parks han_route han_geometry han_steps han_camera han_district han_city han_bridges han_transit han_signs han_yanghwa han_ichon han_naru han_visitors han_walkers han_vehicles han_motion'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');

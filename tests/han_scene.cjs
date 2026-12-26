@@ -2,7 +2,7 @@
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
 // every 38 cm or less at the centre, 36 cm either side, and at both ends.
 const assert = require('node:assert/strict');
-for (const mod of 'math walkway_motion home_gait home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_transit han_green han_signs han_pavilions han_wetland han_garden han_yanghwa han_ichon han_naru han_visitors han_walkers han_football han_stage han_lights han_vehicles han_motion han_shaders han_render'.split(
+for (const mod of 'math walkway_motion home_gait home_sun han_data han_parks han_route han_geometry han_steps han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_transit han_green han_signs han_pavilions han_wetland han_garden han_yanghwa han_ichon han_naru han_visitors han_walkers han_football han_stage han_lights han_vehicles han_motion han_shaders han_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -314,6 +314,69 @@ for (const key of ['nodeul', 'seonyudo']) {
       }
   }
 
+  // Test the toe curve as well as the planted heel on every stair.
+  // The horizontal and vertical travel of a loaded shoe should cancel.
+  const B = S.HanSteps,
+    G = S.HomeGait;
+  const flights = edges.filter(B.stairs);
+  const fit = B.visible(g);
+  assert.equal(flights.length, g.nodeul ? 7 : 6);
+  for (const edge of flights) {
+    const f = B.stairs(edge);
+    const { n, depth, rise, low } = f;
+    assert.ok(depth > 0.199 && rise > 0.09 && rise <= 0.134);
+    for (const ascending of [true, false]) {
+      let last;
+      const sign = ascending ? 1 : -1;
+      for (let k = 0; k <= 16 * n; k++) {
+        const q = k / 16,
+          u = ascending ? q : n - q;
+        const p = S.HanParks.mix(f.low, f.high, u / n);
+        const yaw = f.yaw + (ascending ? 0 : Math.PI);
+        const placement = B.placement({ p, edge, yaw }, true);
+        near(placement.q, q);
+        const { gait } = placement;
+        const h = low[1] + u * rise + 0.133;
+        assert.ok(gait.feet.some((foot) => !foot.swing));
+        for (const [i, foot] of gait.feet.entries()) {
+          const {
+            ankle: [, y, z],
+            hip,
+            knee,
+            tread,
+          } = foot;
+          near(P.gap(hip, knee), G.thigh);
+          near(P.gap(foot.ankle, knee), G.shin);
+          for (const [toe, lift] of [
+            [-0.052, 0],
+            [0.171, 0],
+            [0.184, 0.004],
+            [0.195, 0.011],
+            [0.201, 0.022],
+          ]) {
+            const station = u * depth + sign * (toe - z);
+            const floor = f.top(Math.floor(station / depth));
+            assert.ok(h + y - 0.097 + lift >= floor - 1e-6);
+          }
+          if (!foot.swing) {
+            near(h + y - 0.097, f.top(tread) + 0.002);
+            const prev = last?.feet[i];
+            if (prev && !prev.swing) {
+              near(z - prev.ankle[2], depth / 16);
+              near(y - prev.ankle[1], (-sign * rise) / 16);
+            }
+          }
+        }
+        last = gait;
+        if (k % 41 === 0) {
+          const idle = B.placement({ p, edge, yaw }, false).gait;
+          for (const foot of idle.feet) near(foot.ankle[1] + h - 0.097, f.top(foot.tread) + 0.002);
+          assert.ok(!fit(H.add(p, H.up, 2), yaw - Math.PI * 0.5));
+        }
+      }
+    }
+  }
+
   // Both directions stay on a continuous, measured lane, including the
   // turnaround across the circuit seam. There is no traffic in the ledger.
   const W = S.HanWalkers;
@@ -325,7 +388,7 @@ for (const key of ['nodeul', 'seonyudo']) {
   );
   for (const { path, start, speed, at } of passers.slice(0, 2)) {
     const q = at(44.19);
-    const phase = W.phaseAt(start + speed * 44.19);
+    const phase = W.phaseAt(path.travel(start, speed * 44.19));
     assert.equal(q.i, phase.i);
     near(q.blend, phase.blend);
     assert.ok(P.gap(path.at(0).p, path.at(path.length).p) < 1e-6);
@@ -564,20 +627,35 @@ for (const key of ['nodeul', 'seonyudo']) {
     }
   }
   const sight = C.obstacles(g, mainMesh, fineMesh);
-  // The eight entry points use exactly the same walkers as the render
+  // The twelve entry points use exactly the same walkers as the render
   // batches. Check the whole circuit, not only the initial share frame.
   const shots = W.strolls(g);
-  assert.equal(shots.length, 4);
+  assert.equal(shots.length, 6);
   for (const v of shots) {
     assert.ok(W.visitors(g).includes(v.visitor));
     assert.deepEqual(v.anchor, v.visitor.at(0).p);
+    if (v.key === 'stroll-rise' || v.key === 'stroll-down') {
+      const { start, speed, path } = v.visitor;
+      const { p, yaw } = v.visitor.at(0);
+      const support = fit(p, yaw);
+      assert.equal(support.ascending, v.key === 'stroll-rise');
+      const rig = W.rig(0, support.gait);
+      const body = S.HanVisitors.body('walk1', null, rig);
+      assert.ok(body.vertices.every(Number.isFinite));
+      assert.ok(path.travel(start, speed) - start < 0.8);
+      const lap = path.duration(start, path.length);
+      assert.ok(lap > path.length);
+      for (const d of [-2.5 * path.length, -0.3, 0, 13, 1.22 * path.length, 6 * path.length]) {
+        near(path.travel(start, path.duration(start, d)), start + d);
+      }
+    }
     const camera = { ...C.initial(g), ...v };
     for (const [w, h] of [
       [1260, 800],
       [390, 844],
     ]) {
       for (let d = 0; d < v.visitor.path.length; d += 0.617) {
-        const time = d / v.visitor.speed;
+        const time = v.visitor.path.duration(v.visitor.start, d) / v.visitor.speed;
         const { p } = v.visitor.at(time);
         const shot = W.follow(g, v.visitor, time, camera, w, h, [0, -0.03], sight);
         assert.ok(!shot.firstPerson && shot.eye.every(Number.isFinite));

@@ -105,12 +105,13 @@
       pitch: Math.atan2(delta[1], Math.hypot(delta[0], delta[2])),
     };
   }
-  function avatar(phase, walking, coarse) {
+  function avatar(phase, walking, coarse, support = null) {
     const patches = S.HomeActor.build({
       p: [0, 0],
       heading: 0,
       phase,
       walking,
+      support,
       yaw: 0,
       plan: true,
       opening: 0,
@@ -125,7 +126,7 @@
   }
   // Visitors and vehicles reuse one mesh per pose. Keep a sphere around
   // the full local mesh so a vehicle can enter the view at either end.
-  function movingBatch(mesh, upload, motor = false) {
+  function movingBatch(mesh, upload, motor = false, articulated = false) {
     const { vertices: v } = mesh;
     let radius = 0;
     for (let k = 0; k < v.length; k += 12)
@@ -135,9 +136,9 @@
       for (let k = 0; k < n.length; k += 6)
         radius = Math.max(radius, n[k] ** 2 + n[k + 1] ** 2 + n[k + 2] ** 2);
     }
-    radius = Math.sqrt(radius) + (mesh.next ? 0.21 : 0.01);
+    radius = articulated ? 2.5 : Math.sqrt(radius) + (mesh.next ? 0.21 : 0.01);
     const stride = motor || mesh.next ? 11 : 7;
-    const batch = upload(mesh, motor ? 5 : mesh.next ? 6 : 2),
+    const batch = upload(mesh, articulated ? 7 : motor ? 5 : mesh.next ? 6 : 2, articulated),
       items = [];
     let filtered = new Float32Array(0);
     function draw(u, vp) {
@@ -167,7 +168,7 @@
       batch.place(filtered.subarray(0, count));
       batch.draw(u);
     }
-    return { items, draw };
+    return { items, draw, update: batch.update };
   }
   function create(g, upload, traffic) {
     const batches = new Map(),
@@ -211,6 +212,8 @@
     let stamp = '',
       model = null;
     const visitors = S.HanWalkers.visitors(g);
+    const flight = S.HanSteps.visible(g),
+      fitted = [];
     function cue(code, phase) {
       for (const { schedule } of groups)
         if (schedule) {
@@ -290,6 +293,7 @@
           underBall.items.push(...add(ball.p, up, -S.HanFootball.radius), ball.yaw, 1, 1, 1);
         }
       }
+      let active = 0;
       steps.items.length = 0;
       if (setting !== 'quiet')
         for (const visitor of visitors) {
@@ -297,6 +301,23 @@
           const distance = P.gap(view.eye, p);
           if (distance > 610) continue;
           const kind = distance < 52 ? style : -1;
+          // Only nearby climbers need a unique pose. Keep buffers for the
+          // peak simultaneous count, independent of elapsed time or steps.
+          const support = kind >= 0 && flight(p, yaw);
+          if (support) {
+            const { p: point, yaw: heading, gait } = support;
+            const body = S.HanVisitors.body('walk' + style, null, S.HanWalkers.rig(0, gait));
+            let batch = fitted[active];
+            if (!batch) {
+              batch = movingBatch(body, upload, false, true);
+              fitted.push(batch);
+              batches.set('walk/stairs/' + active, batch);
+            } else batch.update(body);
+            active++;
+            batch.items.push(...point, heading, ...tint);
+            S.HanWalkers.shades(steps.items, point, heading, 0, 0, 0, gait);
+            continue;
+          }
           if (kind >= 0) S.HanWalkers.shades(steps.items, p, yaw, grade, i, blend);
           const name = 'walk/' + kind + '/' + i;
           if (!batches.has(name)) addBatch(name, S.HanWalkers.pair(i, kind));
@@ -306,12 +327,18 @@
       if (!pose || !S.HomeActor || P.gap(pose.p, view.eye) > 274) return;
       const coarse = moving || P.gap(pose.p, view.eye) > 38;
       const phase = walking ? Math.round((((pose.at || 0) / S.HomeActor.stride) % 1) * 48) : 0;
-      const key = [phase, !!walking, !!coarse].join('/');
+      const climb = S.HanSteps.placement(pose, walking);
+      const key = [
+        phase,
+        !!walking,
+        !!coarse,
+        climb ? pose.edge.index + '/' + climb.q + '/' + climb.ascending : '',
+      ].join('/');
       if (stamp !== key) {
         stamp = key;
-        actor.update(avatar((phase * tau) / 48, walking, coarse));
+        actor.update(avatar((phase * tau) / 48, walking, coarse, climb?.gait));
       }
-      model = Mat4.rotateY(Mat4.fromTranslation(add(pose.p, up, 0.133)), -pose.yaw);
+      model = Mat4.rotateY(Mat4.fromTranslation(add(pose.p, up, 0.133)), -(climb?.yaw ?? pose.yaw));
     }
     function draw(u, mirror, vp) {
       for (const [name, batch] of batches) if (!mirror || !name.startsWith('walk/')) batch.draw(u, vp);
