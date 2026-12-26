@@ -285,6 +285,84 @@ for (const key of ['nodeul', 'seonyudo']) {
     return count;
   };
   assert.ok(caps(lod) > 50 && caps(lod) === caps(ii));
+  // Independent clip-space reference. Every omitted triangle must have
+  // all three corners on the outside of at least one common plane.
+  // Reconstruct the actual shader corners of the foliage cards here,
+  // including crowns and camera-facing cards, rather than their pivots.
+  function outside(v, k, view) {
+    const i = k * 12,
+      { vp, eye } = view;
+    let x = v[i],
+      y = v[i + 1],
+      z = v[i + 2];
+    if (v[i + 9] === H.M.leaf) {
+      const angle = v[i + 5] < -4 ? Math.atan2(eye[2] - z + 0.00001, eye[0] - x + 0.00001) : v[i + 5];
+      const sn = Math.sin(angle),
+        cs = Math.cos(angle);
+      const u = ((v[i + 10] % 1) - 0.5) * v[i + 3],
+        h = v[i + 11] * v[i + 4];
+      if (v[i + 10] >= 7) {
+        const t = h - 0.53 * v[i + 4];
+        x += cs * u - sn * t;
+        z += sn * u + cs * t;
+      } else {
+        x += sn * u;
+        y += h;
+        z -= cs * u;
+      }
+    }
+    const w = x * vp[3] + y * vp[7] + z * vp[11] + vp[15];
+    let mask = 0;
+    for (let a = 0; a < 3; a++) {
+      const q = x * vp[a] + y * vp[a + 4] + z * vp[a + 8] + vp[a + 12];
+      if (q > w) mask |= 1 << (a * 2);
+      if (-q > w) mask |= 2 << (a * 2);
+    }
+    return mask;
+  }
+  function auditRanges(mesh, indices, offset, views) {
+    const bins = H.sectors(mesh.vertices, indices, offset);
+    let hidden = 0;
+    for (const [i, view] of views.entries()) {
+      const many = i % 2 === 0;
+      const limit = many ? 256 : 27;
+      const result = bins.visible(view.vp, many ? 42 : 180, limit);
+      const { offsets, counts, size, entries } = result;
+      assert.ok(size <= limit);
+      let cursor = 0,
+        sum = 0;
+      const omitted = (stop) => {
+        for (; cursor < stop; cursor += 3) {
+          const mask =
+            outside(mesh.vertices, indices[cursor], view) &
+            outside(mesh.vertices, indices[cursor + 1], view) &
+            outside(mesh.vertices, indices[cursor + 2], view);
+          if (!mask) assert.fail('Visible triangle omitted at ' + cursor + ' in view ' + i);
+        }
+      };
+      for (let j = 0; j < size; j++) {
+        const start = offsets[j] / 4 - offset;
+        assert.ok(start >= cursor && start % 3 === 0 && counts[j] % 3 === 0 && counts[j] > 0);
+        omitted(start);
+        sum += counts[j];
+        cursor += counts[j];
+      }
+      assert.ok(cursor <= indices.length);
+      omitted(indices.length);
+      assert.equal(sum, entries);
+      hidden += indices.length - sum;
+    }
+    assert.ok(hidden > 0);
+  }
+  const orbit = C.optic(g, C.initial(g), pose, 991, 616);
+  const onFoot = C.optic(g, { ...follow, mode: 'eye' }, R.pose(walk, walk.length * 0.4), 393, 851);
+  const sunView = { vp: C.shadow(g.center, [0.44, 0.74, 0.51], 108), eye: [799, 1400, 907] };
+  const views = [onFoot, C.mirror(onFoot), orbit, C.mirror(orbit), sunView];
+  auditRanges(mainMesh, ii, 0, views);
+  auditRanges(mainMesh, lod, ii.length, views);
+  auditRanges(fineMesh, fineMesh.indices, 0, views);
+  for (const mesh of [S.HanCity.context(g), S.HanCity.relief(g)]) auditRanges(mesh, mesh.indices, 0, views);
+
   assert.ok(lod.length > 0 && lod.length < ii.length * 0.82 && lod.every((i) => i < vs.length / 12));
   for (const { vertices, indices } of [
     { vertices: vs, indices: ii },
@@ -299,6 +377,29 @@ for (const key of ['nodeul', 'seonyudo']) {
     assert.ok(vertices.every(Number.isFinite));
     assert.ok(indices.every((i) => i < vertices.length / 12));
   }
+  // A vehicle may be mostly off screen with its front still visible.
+  // Camera and shadow passes have independent subsets of the same fleet.
+  const train = S.HanMotion.vehicle('train');
+  let sent = [],
+    draws = 0;
+  const mobile = S.HanMotion.movingBatch(train, () => ({
+    place(a) {
+      sent = Array.from(a);
+    },
+    draw() {
+      draws++;
+    },
+  }));
+  mobile.items.push(-9, 0, 0, 0, 1, 0, 0, 13, 0, 0, 0, 0, 1, 0, 100, 0, 0, 0, 0, 0, 1);
+  const crop = S.Math.Mat4.identity();
+  mobile.draw({}, crop);
+  assert.deepEqual(sent, mobile.items.slice(0, 7));
+  crop[12] = -13;
+  mobile.draw({}, crop);
+  assert.deepEqual(sent, mobile.items.slice(7, 14));
+  crop[12] = 101;
+  mobile.draw({}, crop);
+  assert.equal(draws, 2);
   for (const { rows, t } of S.HanMotion.fleet(g, traffic)) {
     assert.ok(rows.length && t.length > 600);
     for (const { center } of rows) {

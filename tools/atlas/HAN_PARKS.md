@@ -120,6 +120,14 @@ Choose **Colonnade** for the view over the parapet and **Ivy walk** for the lowe
 
 The web view adds synchronous reference shadows, a lower-cost mesh for reflections, and approximate footprints of the lights around each path. Cars, trains, visitors, dawn and night are simulated. The scene uses no published timetable or observations of actual visitors.
 
+## Drawing the visible area
+
+Both the full and lower-detail static meshes use ranges of consecutive indices. Each range retains a bounding box in metres, including space for the full sweep of any leaf cards. A camera, a reflected view and each sun map reject ranges independently against their six clip planes. Retained triangles stay in their original order. When WebGL multi-draw is unavailable, the renderer joins nearby ranges to cap individual draw calls. Vehicle and pedestrian instances have separate bounds for each pass. A train can still be visible after its centre leaves the picture.
+
+The CPU scene test independently expands the actual foliage corners and calculates a clip code per vertex. All three vertices of every omitted triangle must fail the same clip inequality. The test also exercises both index offsets, narrow views, multi-draw and individual draw calls.
+
+During development, Chromium with SwiftShader rendered a 991 × 616 CSS-pixel view at 08:00. The camera set comprised the two island overviews, two follow cameras, two first-person cameras and two Yeouido panoramas. Each view supplied one settled frame and five moving frames. Across those 48 frames, including reflections and shadows, the renderer submitted 6,620,089 triangles with range and instance rejection, down from 16,545,270. All 16 PNG comparisons at the same poses were byte-identical. These numbers describe the culling change relative to `2cf3d2c` under that workload. They measure submitted geometry. Frame times depend on the hardware, resolution and shader load.
+
 ## Distances and body state
 
 A sample route from the lawn via the Nodeul perimeter and back measures 1,804.4 m. The walk from the southern bank across Seonyugyo, through the park to its eastern entry and back measures 1,893.5 m. Neither is an official trail length. Both depend on the chosen stops, inclusive of the access legs.

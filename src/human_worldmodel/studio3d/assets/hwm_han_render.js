@@ -52,6 +52,7 @@
       stencil: false,
     });
     if (!gl) return null;
+    const multi = gl.getExtension('WEBGL_multi_draw');
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const software = /swiftshader|llvmpipe|software/i.test(
       ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
@@ -198,7 +199,9 @@
       }
       let size = 0,
         total = 0,
-        coarse = 0;
+        coarse = 0,
+        near = null,
+        far = null;
       function update(mesh) {
         size = mesh?.indices.length || 0;
         if (!size) return;
@@ -206,9 +209,16 @@
         gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
         const mode = dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW;
         gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, mode);
-        if (kind === 0 && size > 130000) {
+        if (kind === 0 && !dynamic && size > 130000) {
+          near = G.sectors(mesh.vertices, mesh.indices);
           const reduced = G.distant(mesh);
           coarse = reduced.length;
+          if (coarse === size) {
+            coarse = 0;
+            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, mode);
+            return;
+          }
+          far = G.sectors(mesh.vertices, reduced, size);
           gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, (size + coarse) * 4, mode);
           gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, mesh.indices);
           gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, size * 4, reduced);
@@ -219,16 +229,45 @@
         gl.bufferData(gl.ARRAY_BUFFER, matrix, gl.DYNAMIC_DRAW);
         total = matrix.length / 7;
       }
-      function draw(u, model = null, lod = false) {
+      function draw(u, model = null, lod = false, vp = null) {
         if (!size || (instanced && !total)) return;
         gl.uniform1i(u.uKind, kind);
         if (model) gl.uniformMatrix4fv(u.uModel, false, model);
         gl.bindVertexArray(vao);
         const simple = !!(lod && coarse);
-        if (instanced) gl.drawElementsInstanced(gl.TRIANGLES, size, gl.UNSIGNED_INT, 0, total);
-        else gl.drawElements(gl.TRIANGLES, simple ? coarse : size, gl.UNSIGNED_INT, simple ? size * 4 : 0);
-        calls++;
-        triangles += ((simple ? coarse : size) / 3) * (instanced ? total : 1);
+        if (instanced) {
+          gl.drawElementsInstanced(gl.TRIANGLES, size, gl.UNSIGNED_INT, 0, total);
+          calls++;
+          triangles += (size / 3) * total;
+          return;
+        }
+        const ranges = simple ? far : near;
+        const all = simple ? coarse : size;
+        const plan = vp && ranges?.visible(vp, multi ? 42 : 180, multi ? 256 : 27);
+        if (plan && plan.entries < all * 0.94) {
+          if (!plan.size) return;
+          if (multi && plan.size > 1) {
+            multi.multiDrawElementsWEBGL(
+              gl.TRIANGLES,
+              plan.counts,
+              0,
+              gl.UNSIGNED_INT,
+              plan.offsets,
+              0,
+              plan.size,
+            );
+            calls++;
+          } else {
+            for (let i = 0; i < plan.size; i++)
+              gl.drawElements(gl.TRIANGLES, plan.counts[i], gl.UNSIGNED_INT, plan.offsets[i]);
+            calls += plan.size;
+          }
+          triangles += plan.entries / 3;
+        } else {
+          gl.drawElements(gl.TRIANGLES, all, gl.UNSIGNED_INT, simple ? size * 4 : 0);
+          calls++;
+          triangles += all / 3;
+        }
       }
       update(mesh);
       return { update, place, draw };
@@ -308,14 +347,14 @@
         gl.useProgram(p);
         gl.uniformMatrix4fv(u.uVp, false, vp);
         gl.uniform3fv(u.uEye, eye);
-        if (buffer === cast) motion.draw(u, false);
+        if (buffer === cast) motion.draw(u, false, vp);
         else if (buffer === citySun) {
-          urban.draw(u, null, true);
+          urban.draw(u, null, true, vp);
           metropolis.draw(u, vp);
           distant?.draw(u, vp);
         } else {
-          for (const mesh of world) mesh.draw(u);
-          if (include) detail.draw(u);
+          for (const mesh of world) mesh.draw(u, null, false, vp);
+          if (include) detail.draw(u, null, false, vp);
         }
         gl.disable(gl.POLYGON_OFFSET_FILL);
         return vp;
@@ -360,13 +399,13 @@
         gl.uniformMatrix4fv(u.uActors, false, actorMatrix || seed);
         gl.uniformMatrix4fv(u.uDistrict, false, cityMatrix || seed);
         const draft = quick && software;
-        for (const mesh of world) mesh.draw(u, null, mirror || draft);
-        if (!mirror && front && !draft) detail.draw(u);
-        motion?.draw(u, mirror);
+        for (const mesh of world) mesh.draw(u, null, mirror || draft, view.vp);
+        if (!mirror && front && !draft) detail.draw(u, null, false, view.vp);
+        motion?.draw(u, mirror, view.vp);
         if (!mirror || !software) distant?.draw(u, view.vp, draft ? 0.004 : mirror ? 0.0027 : 0.00055);
-        urban.draw(u, null, mirror || draft);
+        urban.draw(u, null, mirror || draft, view.vp);
         metropolis.draw(u, view.vp, draft ? 0.0058 : mirror ? 0.0028 : 0);
-        if (!draft && (!mirror || !software)) normal.draw(u);
+        if (!draft && (!mirror || !software)) normal.draw(u, null, false, view.vp);
       }
       let mirrorStamp = '';
       function draw(view, options) {

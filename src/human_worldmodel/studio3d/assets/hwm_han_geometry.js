@@ -405,8 +405,129 @@
     }
     return spare.subarray(0, count);
   }
+  // Consecutive index ranges keep the original submission order, including
+  // coincident decals. The ranges share the static GPU index buffer.
+  function sectors(vertices, indices, offset = 0) {
+    const span = 48;
+    const rows = [];
+    let first = 0;
+    for (let k = 0; k < indices.length; ) {
+      let x = Infinity,
+        y = Infinity,
+        z = Infinity,
+        a = -Infinity,
+        b = -Infinity,
+        c = -Infinity;
+      const limit = Math.min(k + 3 * 256, indices.length);
+      for (; k < limit; k += 3) {
+        const v = indices[k] * 12;
+        const u = vertices[v],
+          t = vertices[v + 2];
+        if (
+          k >= first + 24 &&
+          (u > a + span ||
+            u < x - span ||
+            t > c + span ||
+            t < z - span ||
+            a - x > span * 1.15 ||
+            c - z > span * 1.15)
+        )
+          break;
+        for (let j = 0; j < 3; j++) {
+          const i = indices[k + j] * 12;
+          const u = vertices[i],
+            h = vertices[i + 1],
+            t = vertices[i + 2];
+          // Cards start as four coincident vertices. Include every
+          // possible rotation of a vertical card or horizontal crown.
+          let r = 0,
+            height = 0;
+          if (vertices[i + 9] === M.leaf) {
+            r = 0.5 * vertices[i + 3];
+            if (vertices[i + 10] >= 7) r += 0.54 * vertices[i + 4];
+            else height = vertices[i + 4];
+          }
+          x = Math.min(x, u - r);
+          a = Math.max(a, u + r);
+          y = Math.min(y, h);
+          b = Math.max(b, h + height);
+          z = Math.min(z, t - r);
+          c = Math.max(c, t + r);
+        }
+      }
+      rows.push(x, y, z, a, b, c, first + offset, k + offset);
+      first = k;
+    }
+    const box = new Float64Array(rows);
+    const offsets = new Int32Array(rows.length / 8),
+      counts = new Int32Array(offsets.length);
+    const plane = new Float64Array(24);
+    const result = { offsets, counts, size: 0, entries: 0 };
+    function visible(vp, gap = 0, maxDraws = Infinity) {
+      // Six homogeneous clip inequalities. For each plane, test the
+      // corner of a range closest to the interior of the frustum.
+      for (let j = 0; j < 3; j++)
+        for (let k = 0; k < 4; k++) {
+          const p = vp[k * 4 + 3],
+            n = vp[k * 4 + j];
+          plane[j * 8 + k] = p + n;
+          plane[j * 8 + 4 + k] = p - n;
+        }
+      let n = 0,
+        end = -1,
+        sum = 0;
+      sector: for (let i = 0; i < box.length; i += 8) {
+        for (let j = 0; j < 24; j += 4) {
+          const x = plane[j],
+            y = plane[j + 1],
+            z = plane[j + 2],
+            w = plane[j + 3];
+          if (
+            x * box[x < 0 ? i : i + 3] + y * box[y < 0 ? i + 1 : i + 4] + z * box[z < 0 ? i + 2 : i + 5] + w <
+            -0.001
+          )
+            continue sector;
+        }
+        const start = box[i + 6],
+          tail = box[i + 7];
+        if (n && start - end <= gap) {
+          counts[n - 1] += tail - end;
+          sum += tail - end;
+        } else {
+          offsets[n] = start * 4;
+          counts[n++] = tail - start;
+          sum += tail - start;
+        }
+        end = tail;
+      }
+      // Devices without multi-draw should not pay for hundreds of tiny
+      // submissions. Bridge short gaps, drawing some extra hidden geometry.
+      if (n > maxDraws && maxDraws >= 1) {
+        for (let threshold = 96; n > maxDraws; threshold *= 3) {
+          let keep = 1;
+          for (let j = 1; j < n; j++) {
+            const start = offsets[j] / 4,
+              end = offsets[keep - 1] / 4 + counts[keep - 1];
+            if (start - end <= threshold) {
+              counts[keep - 1] += start - end + counts[j];
+              sum += start - end;
+            } else {
+              offsets[keep] = offsets[j];
+              counts[keep++] = counts[j];
+            }
+          }
+          n = keep;
+        }
+      }
+      result.size = n;
+      result.entries = sum;
+      return result;
+    }
+    return { visible, regions: rows.length / 8 };
+  }
   S.HanGeo = Object.freeze({
     distant,
+    sectors,
     M,
     up,
     pi,

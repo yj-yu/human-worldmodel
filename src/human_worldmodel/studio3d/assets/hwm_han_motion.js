@@ -198,11 +198,51 @@
       patches.filter((q) => q.layer === 4).map((q) => (q.m === S.HomeMesh.Mat.hair ? { ...q, layer: 0 } : q)),
     );
   }
+  // Visitors and vehicles reuse one mesh per pose. Keep a sphere around
+  // the full local mesh so a vehicle can enter the view at either end.
+  function movingBatch(mesh, upload) {
+    const { vertices: v } = mesh;
+    let radius = 0;
+    for (let k = 0; k < v.length; k += 12)
+      radius = Math.max(radius, v[k] ** 2 + v[k + 1] ** 2 + v[k + 2] ** 2);
+    radius = Math.sqrt(radius) + 0.01;
+    const batch = upload(mesh, 2),
+      items = [];
+    let filtered = new Float32Array(0);
+    function draw(u, vp) {
+      if (!items.length) return;
+      if (filtered.length < items.length) filtered = new Float32Array(2 * items.length);
+      const norm = (k) => Math.hypot(vp[k], vp[k + 4], vp[k + 8]);
+      const fw = radius * norm(3);
+      const fx = radius * norm(0) + fw,
+        fy = radius * norm(1) + fw,
+        fz = radius * norm(2) + fw;
+      let count = 0;
+      for (let k = 0; k < items.length; k += 7) {
+        const x = items[k],
+          y = items[k + 1],
+          z = items[k + 2];
+        const w = x * vp[3] + y * vp[7] + z * vp[11] + vp[15];
+        if (
+          w < -fw ||
+          Math.abs(x * vp[0] + y * vp[4] + z * vp[8] + vp[12]) > w + fx ||
+          Math.abs(x * vp[1] + y * vp[5] + z * vp[9] + vp[13]) > w + fy ||
+          Math.abs(x * vp[2] + y * vp[6] + z * vp[10] + vp[14]) > w + fz
+        )
+          continue;
+        for (let i = 0; i < 7; i++) filtered[count++] = items[k + i];
+      }
+      if (!count) return;
+      batch.place(filtered.subarray(0, count));
+      batch.draw(u);
+    }
+    return { items, draw };
+  }
   function create(g, upload, traffic) {
     const batches = new Map(),
       groups = fleet(g, traffic);
     const walk = R.circuit(g);
-    const addBatch = (name, mesh) => batches.set(name, { batch: upload(mesh, 2), items: [] });
+    const addBatch = (name, mesh) => batches.set(name, movingBatch(mesh, upload));
     for (const name of ['car', 'bus', 'train']) addBatch(name, vehicle(name));
     for (let i = 0; i < 8; i++) addBatch(i, pedestrian((i * pi) / 4));
     const actor = upload(null, 1, true);
@@ -241,7 +281,6 @@
             ...tint,
           );
       }
-      for (const { batch, items } of batches.values()) batch.place(new Float32Array(items));
       model = null;
       if (!pose || !S.HomeActor || P.gap(pose.p, view.eye) > 274) return;
       const coarse = moving || P.gap(pose.p, view.eye) > 38;
@@ -253,11 +292,11 @@
       }
       model = Mat4.rotateY(Mat4.fromTranslation(add(pose.p, up, 0.133)), -pose.yaw);
     }
-    function draw(u, mirror) {
-      for (const [name, { batch }] of batches) if (!mirror || typeof name === 'string') batch.draw(u);
+    function draw(u, mirror, vp) {
+      for (const [name, batch] of batches) if (!mirror || typeof name === 'string') batch.draw(u, vp);
       if (model && !mirror) actor.draw(u, model);
     }
     return { update, draw };
   }
-  S.HanMotion = Object.freeze({ create, track, fleet, vehicle, pedestrian, avatar });
+  S.HanMotion = Object.freeze({ create, track, fleet, vehicle, pedestrian, avatar, movingBatch });
 })(globalThis.HWMStudio);
