@@ -3,6 +3,59 @@
  * second path without joining it unless their actual 3D nodes agree. */
 (function (S) {
   'use strict';
+  // Decode the distribution form once. Downstream map, walking and ODbL
+  // export code keep the same plain arrays and original integer precision.
+  function expand(db) {
+    if (db.format !== 'xy1') throw new RangeError('Unknown Han River data');
+    function rows(source, header) {
+      const bytes = atob(source),
+        out = [];
+      let pos = 0,
+        id = 0;
+      function number() {
+        // OSM ids can cross the signed 32-bit boundary after zigzag coding.
+        let n = 0,
+          place = 1;
+        for (let i = 0; i < 6 && pos < bytes.length; i++) {
+          const b = bytes.charCodeAt(pos++);
+          n += place * (b & 127);
+          if (b < 128) return n % 2 ? -(n + 1) / 2 : n / 2;
+          place *= 128;
+        }
+        throw new RangeError('Invalid Han River integer');
+      }
+      while (pos < bytes.length) {
+        const count = number(),
+          line = [];
+        if (count < 1 || count * 2 > bytes.length - pos - header)
+          throw new RangeError('Invalid Han River line');
+        if (header) {
+          id += number();
+          line.push(id);
+        }
+        if (header === 2) line.push(number());
+        let x = 0,
+          z = 0;
+        for (let j = 0; j < count; j++) {
+          x += number();
+          z += number();
+          line.push(x, z);
+        }
+        out.push(line);
+      }
+      return out;
+    }
+    for (const site of [db.nodeul, db.seonyudo]) {
+      for (const k of ['banks', 'far', 'islets']) site[k] = rows(site[k], 0);
+      for (const k of ['city', 'roads']) site[k] = rows(site[k], 2);
+      site.rails = rows(site.rails, 1);
+      const dist = site.district;
+      dist.jetties = rows(dist.jetties, 1);
+      for (const k of ['grounds', 'paths', 'skyline']) dist[k] = rows(dist[k], 2);
+    }
+    delete db.format;
+  }
+  if (S.HanData?.format) expand(S.HanData);
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const gap = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));

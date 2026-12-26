@@ -8,7 +8,7 @@
 
 ## Data and attribution
 
-[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [downloadable database](../../src/human_worldmodel/studio3d/assets/hwm_han_data.js) is a derivative database shared under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The coordinate arrays are in the JSON value assigned to `globalThis.HWMStudio.HanData`. The two exports are centred near 37.5166° N, 126.9594° E and 37.5433° N, 126.9006° E. Both are pinned to **2026-12-26 14:27:55 UTC**. Only geometry, selected geometric attributes, and public way identifiers enter the data asset. The application makes no tile requests and needs no site key or location permission.
+[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [downloadable database](../../src/human_worldmodel/studio3d/assets/hwm_han_data.js) is a derivative database shared under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). After decoding, `globalThis.HWMStudio.HanData` holds the coordinate arrays. The two exports are centred near 37.5166° N, 126.9594° E and 37.5433° N, 126.9006° E. Both are pinned to **2026-12-26 14:27:55 UTC**. Only geometry, selected geometric attributes, and public way identifiers enter the data asset. The application makes no tile requests and needs no site key or location permission.
 
 | Site | Island outline | Local ways | Buildings | Road lines | Ground rail lines | Bank paths | Grounds | Piers | Distant towers |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -92,7 +92,21 @@ node tests/han_scene.cjs
 node tests/han_walk.cjs
 ```
 
-The six pinned Overpass queries were independently repeated using a second cache. Both builds emitted the same file (SHA-256 `84c3bb4c6d3a4207bf2bbbe83ed25a361b497759675983ba4a1d2b9739d4485e`). An all-pairs reference tests shortest paths between **fractional** positions on the graph. An independent sequence of 13.25 m increments checks the shared walking solver after an unfinished mixed indoor and outdoor minute.
+The six pinned Overpass queries were independently repeated using a second cache. Both builds emitted the same uncompressed file (SHA-256 `84c3bb4c6d3a4207bf2bbbe83ed25a361b497759675983ba4a1d2b9739d4485e`). The `xy1` build below has SHA-256 `32a25b77875bca11c915624d2bca02f2eb9f558ea3e43885c4431a046ca14480`. An all-pairs reference tests shortest paths between **fractional** positions on the graph. An independent sequence of 13.25 m increments checks the shared walking solver after an unfinished mixed indoor and outdoor minute.
+
+### Distribution encoding
+
+The `xy1` representation keeps the individual `ways`, crossing records, origins and units as JSON. The large tables use one Base64 string each. Read signed integers as zigzag values in unsigned, little-endian groups of seven bits, with the high bit indicating continuation. Each row starts with the number of coordinate pairs. The optional header depends on the table.
+
+| Table | Header |
+|---|---|
+| `banks`, `far`, `islets` | none |
+| `rails`, `district.jetties` | change in way ID |
+| `city`, `roads`, `district.grounds`, `district.paths`, `district.skyline` | change in way ID and one original attribute |
+
+The way ID starts at zero for each table. Each row resets the coordinate pair to zero, then lists successive east and south deltas. No sorting, simplification or rounding takes place in this step. The Python decoder in [han_codec.py](han_codec.py) and the in-page decoder in [hwm_han_parks.js](../../src/human_worldmodel/studio3d/assets/hwm_han_parks.js) restore the same integer arrays. The **Both islands · JSON** download in the credits contains ordinary lists.
+
+This change reduced the original JavaScript extract from 753,195 bytes to 255,962 bytes. The geometry test compares the full decoded value in Python and JavaScript to the canonical digest of the old arrays. The building tool also reproduced all 38,156 distant records with the same hash.
 
 ## Surface checks
 

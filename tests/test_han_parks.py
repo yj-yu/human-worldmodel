@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import shutil
 import struct
@@ -10,6 +11,8 @@ import subprocess
 from pathlib import Path
 
 import pytest
+
+from tools.atlas import han_codec
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "src/human_worldmodel/studio3d/assets/hwm_han_data.js"
@@ -27,9 +30,7 @@ def test_accessible_park_extract_uses_local_metric_coordinates(
 ):
     raw = DATA.read_text(encoding="utf-8")
     assert "© OpenStreetMap contributors" in raw and "ODbL 1.0" in raw
-    payload = json.loads(
-        raw.split("globalThis.HWMStudio.HanData = ", 1)[1].strip().removesuffix(";")
-    )
+    payload = han_codec.unpack(read_layer("Data"))
     assert payload["stamp"] == "2026-12-26T14:27:55Z"
     g = payload[park]
     assert g["island"] == way and str(special) in g["ways"]
@@ -90,6 +91,51 @@ def read_layer(key):
         .strip()
         .removesuffix(";")
     )
+
+
+def test_han_wire_format_is_lossless_and_readable_in_the_browser():
+    packed = read_layer("Data")
+    assert packed["format"] == "xy1"
+    plain = han_codec.unpack(packed)
+    assert "format" not in plain
+    # Digest of canonicalized pre-encoding lists. Object key order and
+    # the way Python serializes numeric dictionary keys do not matter.
+    canonical = json.dumps(plain, sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(canonical).hexdigest() == (
+        "62f89e51b9e1d4019dc615b22286d4311bc6e4a6f81bcfda9d2cbffbd5704ca6"
+    )
+    assert han_codec.pack(plain) == packed
+    assert DATA.stat().st_size < 300_000 < len(canonical)
+    if shutil.which("node"):
+        export = subprocess.check_output(
+            [
+                "node",
+                "-e",
+                (
+                    "globalThis.HWMStudio={};"
+                    "require('./hwm_han_data.js');"
+                    "require('./hwm_han_parks.js');"
+                    "process.stdout.write(JSON.stringify(HWMStudio.HanData))"
+                ),
+            ],
+            cwd=DATA.parent,
+            timeout=30,
+        )
+        assert json.loads(export) == plain
+
+
+def test_han_wire_format_checks_truncated_lines_and_signed_offsets():
+    rows = [[4_500_000_000, -11, -32768, 127, 127, -35], [1, 599, 0, 0, 1, -1]]
+    coded = han_codec.encode(rows, 2)
+    assert han_codec.decode(coded, 2) == rows
+    with pytest.raises(ValueError, match="Truncated|coordinate"):
+        han_codec.decode(base64.b64encode(base64.b64decode(coded)[:-1]), 2)
+    with pytest.raises(ValueError, match="Oversize"):
+        han_codec.decode(base64.b64encode(b"\x80" * 6), 2)
+    with pytest.raises(ValueError, match="coordinate"):
+        han_codec.encode([[2, 3, 5]], 2)
+    with pytest.raises(ValueError, match="format"):
+        han_codec.unpack({"format": "unknown"})
 
 
 def test_overture_envelopes_have_reversible_site_and_source_flags():

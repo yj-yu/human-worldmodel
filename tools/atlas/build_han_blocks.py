@@ -22,6 +22,11 @@ import shapely as sh
 from pmtiles.reader import Reader
 from pmtiles.tile import zxy_to_tileid
 
+if __package__:
+    from . import han_codec
+else:
+    import han_codec
+
 ASSETS = Path(__file__).resolve().parents[2] / "src/human_worldmodel/studio3d/assets"
 OUT = ASSETS / "hwm_han_blocks.js"
 RELEASE = "2026-12-16.0"
@@ -289,6 +294,7 @@ def pack(data, rows):
 def build(cache):
     source = (ASSETS / "hwm_han_data.js").read_text(encoding="utf-8")
     data = json.loads(source.split("HanData = ", 1)[1].strip().removesuffix(";"))
+    data = han_codec.unpack(data)
     files = download(cache, data)
     blob = pack(data, footprints(files))
     payload = {

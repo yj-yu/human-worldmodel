@@ -18,6 +18,11 @@ from urllib.request import Request, urlopen
 import shapely as sh
 from shapely.geometry import LineString, MultiLineString, Polygon, box
 
+if __package__:
+    from . import han_codec
+else:
+    import han_codec
+
 ASSET = (
     Path(__file__).resolve().parents[2]
     / "src/human_worldmodel/studio3d/assets/hwm_han_data.js"
@@ -505,7 +510,10 @@ def main():
             len(section["roads"]),
             "road lines",
         )
-    source = NOTE + json.dumps(payload, separators=(",", ":"), sort_keys=True) + ";\n"
+    packed = han_codec.pack(payload)
+    if han_codec.unpack(packed) != payload:
+        raise ValueError("Park encoding failed its round trip")
+    source = NOTE + json.dumps(packed, separators=(",", ":"), sort_keys=True) + ";\n"
     print("SHA-256", hashlib.sha256(source.encode()).hexdigest())
     if args.check:
         if source != ASSET.read_text():
