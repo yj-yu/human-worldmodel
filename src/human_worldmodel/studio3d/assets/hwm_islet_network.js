@@ -110,6 +110,9 @@
     }
     function draw(motion = false) {
       if (!open || disposed) return;
+      // Invalidate the ready flag in the same turn as the camera
+      // change. A pending frame still contains the previous ID map.
+      field.dataset.paint = 'pending';
       fast = motion;
       clearTimeout(timer);
       if (fast) timer = setTimeout(() => draw(false), 170);
@@ -335,11 +338,18 @@
         separation: Math.max(2, Math.hypot(x - u, y - v)),
       };
     }
+    function pickAt(x, y, radius) {
+      if (pending) {
+        cancelAnimationFrame(pending);
+        render();
+      }
+      return paint.pick(x, y, radius);
+    }
     function hover(e) {
       hint.hidden = true;
       if (e.pointerType === 'touch' || e.buttons || !open) return;
       const [x, y] = position(e),
-        point = paint.pick(x, y, 3);
+        point = pickAt(x, y, 3);
       if (!point) return;
       hint.textContent = '№ ' + point.edge.path + ' · ' + um(point.d) + ' / ' + um(point.edge.length);
       hint.hidden = false;
@@ -356,7 +366,12 @@
       const c = state.camera,
         v = R.frame(field.clientWidth, field.clientHeight, c);
       if (touches.size === 2) gesture = { pinch: cluster(), c, v, moved: true };
-      else gesture = { id: e.pointerId, x, y, moved: false, c, pan: e.shiftKey, v };
+      else {
+        // Retain the hit under the press, even if a higher resolution
+        // redraw settles while the pointer is held over two tubes.
+        const pin = pickAt(x, y, e.pointerType === 'touch' ? 10 : 3);
+        gesture = { id: e.pointerId, x, y, moved: false, c, pan: e.shiftKey, v, pin };
+      }
     });
     field.addEventListener('pointermove', (e) => {
       if (!open || !gesture) return hover(e);
@@ -402,10 +417,9 @@
         return;
       }
       const click = !gesture.moved && e.type === 'pointerup';
+      const { pin } = gesture;
       gesture = null;
       if (!click) return draw();
-      const [x, y] = position(e);
-      const pin = paint.pick(x, y, e.pointerType === 'touch' ? 10 : 3);
       if (pin) placePin(state.editing, pin, true);
     }
     for (const kind of ['pointerup', 'pointercancel', 'lostpointercapture'])
@@ -463,6 +477,7 @@
       clearTimeout(timer);
       cancelAnimationFrame(pending);
       pending = 0;
+      delete field.dataset.paint;
       paint.clear();
     }
     return {

@@ -9643,7 +9643,12 @@ def test_islet_network_connects_selected_traces_without_new_requests(staged_page
     tap("reset")
     page.press("#ig-field", "=")
     page.wait_for_selector('#ig-field[data-paint="still"][data-zoom="1.250"]')
-    page.press("#ig-field", "ArrowLeft")
+    # The frame at the previous angle must lose its ready flag before
+    # the next animation frame can publish a different tube ID map.
+    assert image.evaluate("""n=>{
+        n.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}));
+        return n.dataset.paint;
+    }""") == "pending"
     page.wait_for_selector('#ig-field[data-paint="still"]')
     # Use the visible tube surface, independently of the guide and labels.
     x, y = image.evaluate("""n=>{

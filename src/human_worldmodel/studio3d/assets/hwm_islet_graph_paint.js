@@ -290,11 +290,11 @@
         R.raster(map, rasterView, state.trip, state.width, state.solo, 0.6 * ax);
         if (!fast) R.shade(map, ax);
         c.putImageData(new ImageData(map.pixels, nx, ny), 0, 0);
-        canvas.dataset.paint = fast ? 'moving' : 'still';
         canvas.dataset.zoom = state.camera.zoom.toFixed(3);
       }
       annotations(wire, view, state);
       profile(plot, state.trip, state.cursor);
+      canvas.dataset.paint = fast ? 'moving' : 'still';
     }
     return {
       draw,
