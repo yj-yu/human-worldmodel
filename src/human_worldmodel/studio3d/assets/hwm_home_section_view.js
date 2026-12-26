@@ -65,6 +65,7 @@
    ${btn('section-side', t('표시할 쪽 바꾸기', 'Switch side'), t('양쪽', 'Both sides'), '', 'hidden')}
    ${btn('section-detail', t('몸속 창', 'Details'), t('몸속 창', 'Details') + icon('more', 13))}
   </div>
+  ${btn('pancreas-study', t('췌장과 췌관 3D 열기', 'Open pancreas and duct in 3D'), icon('focus', 14) + t('췌장 3D · 단면 열기', 'Pancreas in 3D · Sections'), '', 'hidden')}
   <div id="hm-section-note"></div>
   </aside>`;
   }
@@ -132,6 +133,7 @@
         ? t(part.ko, part.name) + ' · ' + part.key
         : t('구조를 직접 누르거나 목록에서 고르세요', 'Tap a structure or choose from the list');
       panel.dataset.part = part?.key || '';
+      scope.querySelector('[data-hm="pancreas-study"]').hidden = part?.key !== 'FJ2629';
       button('solo').disabled = !id;
       press('solo', state.solo);
     }
@@ -430,6 +432,17 @@
       pick,
       command,
       show,
+      restore(saved) {
+        // In-memory view only, never supplied by the day import.
+        state.mode = saved.mode;
+        state.muscle = saved.muscle;
+        state.side = saved.side;
+        state.extended = saved.extended;
+        populate();
+        Object.assign(state, saved);
+        choose(saved.selected);
+        show(true);
+      },
       state,
       get active() {
         return !panel.hidden;

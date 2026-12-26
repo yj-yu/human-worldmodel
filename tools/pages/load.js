@@ -16,6 +16,13 @@
   const decoder = new TextDecoder('utf-8', { fatal: true });
   const studio = window.HWMStudio = window.HWMStudio || {};
   studio.isletResource = /*@ISLET@*/ null;
+  // This slice is already in the full atlas used for export. Fetch it only
+  // for the organ study, with the same origin and digest checks as a mesh.
+  const pancreasFile = /*@PANCREAS@*/ null;
+  studio.loadPancreas = () => {
+    if (!pancreasFile || !window.crypto?.subtle) throw Error('Cannot verify pancreas detail');
+    return source(pancreasFile, () => {});
+  };
   const scripts = new Map();
 
   // Load each script and the small base surface needed for breathing.

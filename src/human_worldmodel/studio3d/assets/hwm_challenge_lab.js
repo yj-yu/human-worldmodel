@@ -26,11 +26,17 @@
       },
       stage,
     );
+    const pancreas = S.PancreasLab.create(root, t, params, save, (key) => {
+      if (key === 'islet') {
+        stage.openSections();
+        tab(1);
+      } else tab(3);
+    });
     const download = root.querySelector('[data-w="challenge-csv"]');
     let rows = M.defaults(),
       use = M.masks(),
       cut = 2,
-      mode = params.blood ? 3 : params.evaluation ? 2 : params.scope ? 1 : 0;
+      mode = params.pancreas ? 4 : params.blood ? 3 : params.evaluation ? 2 : params.scope ? 1 : 0;
     let signal = 0,
       trial,
       graph,
@@ -159,8 +165,11 @@
       pause();
       mode = k;
       root.dataset.mode = String(mode);
+      dialog.querySelector('#w-title').textContent =
+        mode === 4 ? t('췌장과 주변 구조', 'Pancreas and neighbours') : V.title(t);
       select('tab', mode);
-      if (mode !== 3) stage.show(mode !== 2, mode === 1);
+      if (mode !== 3) stage.show(mode < 2, mode === 1);
+      pancreas.show(mode === 4);
       download.hidden = !!mode;
       el('load').hidden = mode !== 0;
       dialog.querySelector('.w-dialog-body').scrollTop = 0;
@@ -421,6 +430,7 @@
       dispose() {
         disposed = true;
         pause();
+        pancreas.dispose();
         blood.dispose();
         stage.dispose();
         watcher.disconnect();

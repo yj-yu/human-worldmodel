@@ -140,7 +140,9 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert len(gzip.decompress(raw_field)) == meta["expanded"]
     expected = {poster, field}
     resources = {}
-    for name, stem, size, packed in [*files, *pages]:
+    pancreas = embedded("const pancreasFile")
+    assert pancreas[0] == "hwm_pancreas.parts" and pancreas[2] == 156_526
+    for name, stem, size, packed in [*files, *pages, pancreas]:
         raw = demo / "assets" / (stem + Path(name).suffix)
         expected.add(raw)
         data = raw.read_bytes()
@@ -183,6 +185,19 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         for start in sorted(blocks):
             assert start == len(raw)
             raw.extend(blocks[start])
+        if m["key"] == "body":
+            index = json.loads(resources[name].split(b"const REF_INDEX=", 1)[1].split(b";\n", 1)[0])
+            ids = re.search(rb"const pancreaticIds\s*=\s*'([0-9 /]+)'", resources["hwm_pancreas.js"])
+            keys = {"FJ" + k for k in ids.group(1).decode().replace("/", " ").split()}
+            assert len(keys) == 24
+            offset = 0
+            study = bytearray()
+            for row in index:
+                if row[0] in keys:
+                    study.extend(raw[offset:offset + row[8]])
+                    keys.remove(row[0])
+                offset += row[8]
+            assert not keys and study == resources[pancreas[0]]
         encoded = base64.b64encode(raw)
         original = b'const ' + m["field"].encode() + b'="' + encoded + b'";'
         resources[name] = resources[name].replace(stub, original)
@@ -8321,6 +8336,163 @@ def test_two_meal_plot_edits_the_selected_assays_but_never_the_study(staged_page
     page.wait_for_selector("#ob-space[data-mesh]")
     page.keyboard.press("Escape")
     assert page.inner_text("#w-events") == events
+
+
+def test_pancreas_lazy_verified_study_probes_the_same_surface_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    calls = []
+
+    def broken(route):
+        # Valid gzip and exact byte count, wrong content. The fallback raw
+        # request must also be verified before any reference part is used.
+        url = route.request.url
+        calls.append(url)
+        data = bytes(156_526)
+        route.fulfill(body=gzip.compress(data) if url.endswith(".bin") else data)
+
+    def press(key):
+        page.locator(f'[data-pn="{key}"]:visible').click()
+
+    def export():
+        with page.expect_download() as handle:
+            press("csv")
+        return next(csv.DictReader(io.StringIO(handle.value.path().read_text())))
+
+    page.route("**/assets/hwm_pancreas-*", broken)
+    page.goto(base + "#world/glucose", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    old = page.inner_text("#ch-estimate")
+    assert not calls
+    page.click('[data-ch="tab4"]')
+    stage = page.locator("#pn-stage")
+    page.wait_for_selector('[data-pn="retry"]:visible')
+    assert any(url.endswith(".parts") for url in calls)
+    assert stage.get_attribute("data-renderer") == "cpu"
+    assert stage.get_attribute("data-resolution") == "overview"
+    assert export()["resolution"] == "overview"
+    page.select_option("#pn-part", "FJ3647")
+    press("solo")
+    page.unroute("**/assets/hwm_pancreas-*", broken)
+    press("retry")
+    page.wait_for_selector('#pn-stage[data-resolution="full"][data-fast="false"]')
+    assert stage.get_attribute("data-solo") == "FJ3647"
+    assert stage.get_attribute("data-part") == "FJ3647"
+    page.context.set_offline(True)
+    requests = []
+    page.on("request", requests.append)
+    press("reset")
+    press("mode0")
+    page.click("#pn-image")
+    row = export()
+    assert row["selected_key"] == "FJ2629" and row["resolution"] == "reference"
+    point, other = (
+        [float(row[prefix + k + "_mm"]) for k in "xyz"]
+        for prefix in ("point_", "nearest_duct_")
+    )
+    assert math.dist(point, other) == pytest.approx(float(row["distance_mm"]), abs=2e-6)
+    assert float(row["plane_x_mm"]) == point[0]
+    assert float(row["parenchyma_area_mm2"]) > 100
+    assert float(row["duct_area_mm2"]) > 0
+    page.press("#pn-image", "ArrowRight")
+    page.press("#pn-image", "Shift+ArrowRight")
+    assert stage.get_attribute("data-mode") == "window"
+    press("in")
+    assert export() == row
+    page.press("#pn-plane", "ArrowRight")
+    shifted = export()
+    assert shifted["plane_x_mm"] != row["plane_x_mm"]
+    assert shifted["point_x_mm"] == row["point_x_mm"]
+    assert shifted["distance_mm"] == row["distance_mm"]
+    press("locate")
+    assert export() == row
+    page.select_option("#pn-part", "FJ2630")
+    press("scale2")
+    page.click("#pn-plane")
+    assert stage.get_attribute("data-part") == "FJ2630"
+    assert float(export()["distance_mm"]) == 0
+    press("layer1")
+    assert not stage.get_attribute("data-part")
+    press("islet")
+    page.wait_for_selector("#iq-field[data-cell]")
+    page.click('[data-ch="tab4"]')
+    assert stage.get_attribute("data-scale") == "2"
+    press("blood")
+    page.wait_for_selector('#ch-root[data-mode="3"]')
+    page.click('[data-ch="tab0"]')
+    assert page.inner_text("#ch-estimate") == old
+    assert not requests
+
+
+def test_webgl_pancreas_and_home_return_to_the_same_cutaway(staged_page):
+    stub, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page = stub.context.browser.new_page(
+        viewport={"width": 1100, "height": 760}, reduced_motion="reduce"
+    )
+    errors = []
+    page.on("pageerror", errors.append)
+    page.set_default_timeout(55000)
+    page.route(
+        "**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort()
+    )
+
+    def home(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def state():
+        return page.locator("#hm-root").evaluate("""n=>{
+            const {x,z,minute,actions}=n.dataset, el=s=>n.querySelector(s);
+            return [x,z,minute,actions,el('#hm-vitals').textContent,el('#hm-peel').value,
+                el('#hm-structure').value,el('[data-hm=section-solo]').getAttribute('aria-pressed')];
+        }""")
+
+    def image(degrees):
+        page.locator("#pn-light").evaluate("""(e,value) => {
+            e.value=value; e.dispatchEvent(new Event('input'));
+        }""", degrees)
+        page.wait_for_function("""v=>document.querySelector('#pn-angle').textContent===v+'°'
+            && document.querySelector('#pn-stage').dataset.fast==='false'""", arg=degrees)
+        return page.locator("#pn-image").evaluate("""n=>{
+          const g=n.getContext('2d'), data=g.getImageData(0,0,n.width,n.height).data;
+          let light=0, warm=0;
+          for(let i=0;i<data.length;i+=64) {
+            light+=data[i]+data[i+1]+data[i+2];
+            if(data[i]>120 && data[i]>data[i+2]+34)warm++;
+          }
+          return [light,warm];
+        }""")
+
+    try:
+        if not page.evaluate("!!document.createElement('canvas').getContext('webgl2')"):
+            pytest.skip("WebGL 2 unavailable")
+        page.goto(base + "#world/home", wait_until="domcontentloaded")
+        page.wait_for_selector("#opening", state="hidden")
+        page.wait_for_selector("#hm-root[data-mode=follow]")
+        page.keyboard.press("x")
+        page.wait_for_selector("#hm-root[data-section=true]")
+        home("section-3")
+        page.select_option("#hm-structure", "870")
+        home("section-solo")
+        page.press("#hm-peel", "ArrowRight")
+        initial = state()
+        home("pancreas-study")
+        page.wait_for_selector('#pn-stage[data-renderer="webgl2"][data-resolution="full"]')
+        page.context.set_offline(True)
+        distance = page.inner_text("#pn-distance")
+        first, second = image(0), image(128)
+        assert min(first[1], second[1]) > 150 and first[0] != second[0]
+        assert page.inner_text("#pn-distance") == distance
+        page.click('[data-pn="islet"]')
+        page.wait_for_selector("#iq-field[data-cell]")
+        page.keyboard.press("Escape")
+        page.wait_for_selector('#hm-section[data-mode="3"][data-part="FJ2629"]')
+        assert state() == initial
+        assert not errors
+    finally:
+        page.close()
 
 
 def test_open_blood_panel_from_home_and_return_to_the_same_private_day(staged_page):

@@ -2716,6 +2716,8 @@
       ['#world/wrist-replication', ['wrist-forecast', { study: 'pulse', evidence: true }]],
       ['#world/wrist-evidence', ['wrist-forecast', { evidence: true }]],
       ['#world/wrist-slice', ['wrist-lab', { scene: 'slice' }]],
+      ['#world/pancreas', ['challenge-lab', { pancreas: true }]],
+      ['#world/pancreatic-duct', ['challenge-lab', { pancreas: true, duct: true }]],
       ['#world/islet', ['challenge-lab', { scope: true }]],
       ['#world/islet-sections', ['challenge-lab', { scope: true, sections: true }]],
       ['#world/islet-depth', ['challenge-lab', { blood: true, depth: true }]],

@@ -36,6 +36,10 @@
   function request(value) {
     if (typeof value !== 'string' || value.length > 800) return null;
     const text = clean(value);
+    if (/^(?:췌관(?:\s*(?:3d|단면|보여\s*줘))?|pancreatic duct)$/u.test(text))
+      return { pancreas: true, duct: true };
+    if (/^(?:췌장(?:\s*(?:3d|단면|실질|투시창|보여\s*줘))?|(?:3d )?pancreas(?: 3d| section)?)$/u.test(text))
+      return { pancreas: true };
     const head =
       /^(혈당\s*곡선|(?:경구\s*)?포도당\s*부하(?:\s*검사)?|(?:췌장\s*)?이자섬|랑게르한스섬|췌장\s*확대|ogtt|glucose\s+(?:curve|challenge)|(?:pancreatic\s+)?islets?)(?:[\s,:·]+|$)/u;
     const hit = text.match(head);

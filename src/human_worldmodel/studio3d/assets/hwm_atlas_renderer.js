@@ -6746,6 +6746,44 @@
   function decodeAtlas(moving = false, paged = false) {
     return decodeGeometry(REF_INDEX, moving ? MOTION_DATA : REF_DATA, 1, moving ? MOTION_PARTS : null, paged);
   }
+  // Small multi-organ studies can use exactly the reference triangles without
+  // allocating the entire digestive and vascular atlas. A compact hosted stream
+  // is the selected records concatenated in original manifest order. Each
+  // record is independently coded. Paired predictions need their parent and
+  // are deliberately not accepted here.
+  function studySurfaces(keys, packed = null) {
+    const wanted = new Set(keys);
+    if (!wanted.size || wanted.size !== keys.length) throw Error('Invalid study part list');
+    const records = [];
+    let sourceOffset = 0,
+      size = 0;
+    for (const [i, row] of REF_INDEX.entries()) {
+      if (wanted.has(row[0])) {
+        if (row[12] !== undefined) throw Error('Paired reference surface');
+        records.push({ row, id: i + 1, sourceOffset, dest: size });
+        size += row[8];
+      }
+      sourceOffset += row[8];
+    }
+    if (records.length !== keys.length) throw Error('Missing study surface');
+    if (packed !== null && (!(packed instanceof Uint8Array) || packed.length !== size))
+      throw Error('Study length mismatch');
+    return records.map(({ row, id, sourceOffset, dest }) => {
+      const length = row[8];
+      let bytes;
+      if (packed) bytes = packed.subarray(dest, dest + length);
+      else if (typeof REF_DATA === 'string') {
+        const start = Math.floor(sourceOffset / 3) * 4;
+        const end = Math.ceil((sourceOffset + length) / 3) * 4;
+        const skip = sourceOffset % 3;
+        bytes = decodeBytes(REF_DATA.slice(start, end)).subarray(skip, skip + length);
+      } else bytes = REF_DATA.read(sourceOffset, length);
+      const input = { byteLength: bytes.byteLength, read: (i, n) => bytes.subarray(i, i + n) };
+      const { groups, parts } = decodeGeometry([row], input, id);
+      const part = parts[0];
+      return { ...part, geometry: groups.get(part.group).geometry };
+    });
+  }
   // The overview LOD retains the same element IDs. It also has a fitted
   // breathing envelope, separate from the original dedicated lung study.
   function decodeWorld() {
@@ -7996,6 +8034,7 @@
     sectionTriangles,
     obliqueSection,
     decodeAtlas,
+    studySurfaces,
     decodeWorld,
     decodeArch,
     decodeGlomerulus,

@@ -2335,6 +2335,10 @@
       showShirt,
       shirtAction,
       section: cutaway,
+      sectionView: () => (section.active ? { ...section.state } : null),
+      resumeSection(saved) {
+        if (!flat && !failed && saved) section.restore(saved);
+      },
       hideSection,
       study: chair.start,
       inspectBite: () => chew.start(true),

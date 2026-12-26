@@ -39,6 +39,7 @@
       t('이자섬 3D', '3D islet'),
       t('외부 평가', 'Evidence'),
       t('혈액 반응', 'Blood response'),
+      t('췌장 3D', 'Pancreas'),
     ]);
     const methods = [
       t('두 검사 · 변화 포함', 'Both with change'),
@@ -48,10 +49,12 @@
     return `<section id="ch-root" data-mode="0">
    <div class="ch-bar">${tab}
     ${S.BloodView.toolbar(t)}
+    ${S.PancreasView.toolbar(t)}
     ${S.IsletSectionsLab.toolbar(t)}
     <span id="ch-load">${t('가상 검사 · 개인 진단 불가', 'Hypothetical test · research only')}</span>
     ${V.btn('challenge-csv', t('현재 예측 CSV', 'Current forecast CSV'), V.icon('data', 14) + ' CSV', 'ch-download')}
    </div>
+   ${S.PancreasView.markup(t)}
    <div class="ch-layout">
     <div id="ch-trajectory">
      <div class="ch-line ch-top">

@@ -153,7 +153,8 @@
       priorFocus = null;
     }
     function dismiss() {
-      if (active === 'challenge-lab' && dialog.classList.contains('ch-from-home')) return open('apartment');
+      if (active === 'challenge-lab' && dialog.classList.contains('ch-from-home'))
+        return open('apartment', { resumeSection: true });
       close();
     }
     dialog.addEventListener('cancel', (e) => {

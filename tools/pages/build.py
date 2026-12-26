@@ -201,6 +201,35 @@ def lung_pages(assets: Path, data: bytes, source: bytes) -> list[dict]:
     return [{**page("hwm_breath.lod", base), "primary": True}, page("hwm_lung.mesh", extra)]
 
 
+def publish_pancreas(assets: Path, data: bytes, source: bytes, html: str) -> tuple[str, str, int, bool]:
+    """Pack just the independent atlas records selected by the pancreas viewer.
+
+    The group definition lives in one place in the viewer. The standalone
+    document reads the same byte ranges directly from its complete atlas.
+    """
+    match = re.search(r"const pancreaticIds\s*=\s*'([0-9 /]+)'", html)
+    if not match:
+        raise ValueError("Missing pancreas study")
+    labels = ["FJ" + v for v in match.group(1).replace("/", " ").split()]
+    keys = set(labels)
+    if len(labels) != len(keys) or not {"FJ2629", "FJ2630"} <= keys:
+        raise ValueError("Invalid pancreas parts")
+    index = json.loads(source.split(b"const REF_INDEX=", 1)[1].split(b";\n", 1)[0])
+    offset = 0
+    parts = []
+    for row in index:
+        end = offset + row[8]
+        if row[0] in keys:
+            if len(row) > 12:
+                raise ValueError("Paired atlas part depends on a different surface")
+            parts.append(data[offset:end])
+            keys.remove(row[0])
+        offset = end
+    if keys or offset != len(data):
+        raise ValueError("Incomplete pancreas study")
+    return publish(assets, "hwm_pancreas.parts", b"".join(parts))
+
+
 def geometry_pages(assets: Path, key: str, data: bytes, source: bytes) -> list[dict]:
     if key == "lung":
         return lung_pages(assets, data, source)
@@ -304,6 +333,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     scripts = []
     cover = None
     meshes = []
+    pancreas = None
     for name in STUDIO_JS_ASSETS:
         tag = f'<script data-hwm-asset="{name}">'
         before = html.index(tag, cursor)
@@ -322,7 +352,11 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
             lead = f"const {field}=".encode("ascii")
             prefix, encoded = data.split(lead + b'"')
             value, suffix = encoded.split(b'";', 1)
-            pages = geometry_pages(assets, key, base64.b64decode(value, validate=True), prefix)
+            decoded = base64.b64decode(value, validate=True)
+            pages = geometry_pages(assets, key, decoded, prefix)
+            if key == "body":
+                pancreas = publish_pancreas(assets, decoded, prefix, html)
+            del decoded
             meshes.append({"script": script, "field": field, "key": key, "pages": pages})
             data = prefix + lead + f"studio.{key}Stream;".encode("ascii") + suffix
         scripts.append((name, data))
@@ -342,6 +376,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     loader = (HERE / "load.js").read_text(encoding="utf-8").replace("/*@SCRIPTS@*/ []", serialize_embedded_json(manifest))
     loader = loader.replace("/*@MODULES@*/ []", serialize_embedded_json(modules))
     loader = loader.replace("/*@MESHES@*/ []", serialize_embedded_json(meshes))
+    loader = loader.replace("/*@PANCREAS@*/ null", serialize_embedded_json(pancreas))
     loader = loader.replace("/*@ISLET@*/ null", serialize_embedded_json(publish_microscopy(assets)))
     if with_language or pack:
         loader = loader.replace("/*@LANGUAGE@*/ false", "true")
