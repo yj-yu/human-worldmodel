@@ -315,10 +315,15 @@
       );
       trace(upper, 'walk', 4.3);
       for (const i of [
-        73552127, 304310853, 304310854, 304310855, 304310856, 304321887, 304321888, 304321889, 304321891,
-        304321892, 338579984,
+        73552127, 304310853, 304310855, 304310856, 304321887, 304321888, 304321889, 304321891, 304321892,
+        338579984,
       ])
         trace(i, 'walk', 3);
+      // Split the existing chord exactly under the time-garden stop.
+      // This leaves the original way, its length and the circuit intact.
+      const rim = way(304310854).map(([x, z]) => [x, ground, z]);
+      rim.splice(3, 0, mix(rim[2], rim[3], 0.5));
+      path(304310854, 'walk', 3, rim);
       for (const i of [304321886, 304321890]) trace(i, 'timber', 2.8);
       const landing = 14;
       // Keep a level junction at both ends. The 51.8% rising run is
@@ -359,6 +364,35 @@
       const garden = seonyuFrame.point;
       const lower = (x, z) => garden(x, z, 6.325),
         atRim = (x, z) => garden(x, z, ground);
+      // Approximate the route below the old filter galleries, entering
+      // by the west stairs. The beams crossing it are not junctions.
+      const gardenLevel = (x, y = 6.54) => garden(x, 14.7, y);
+      const approach = path('garden-steps', 'stairs', 2.68, [
+        position(304310854, 3),
+        atRim(-115.58, 14.7),
+        gardenLevel(-111.23, 8.32),
+        gardenLevel(-109.41, 8.32),
+        gardenLevel(-105.06),
+        gardenLevel(-101.96),
+      ]);
+      const aisle = path('garden-walk', 'court', 2.16, [
+        gardenLevel(-101.96),
+        gardenLevel(-88.02),
+        gardenLevel(-73.74),
+        gardenLevel(-61.19),
+        gardenLevel(-41.73),
+      ]);
+      // Lowest face of a light attached beneath the filter gallery.
+      // Begin lowering the following camera while still on the landing.
+      const clearance = 9.114;
+      for (const edge of aisle.edges) edge.ceiling = clearance;
+      const lowerLanding = approach.edges.at(-1);
+      lowerLanding.ceiling = clearance;
+      lowerLanding.approach = true;
+      // The space between the low crossbeam and the facing stairs
+      // determines how far behind the walker a lens may trail.
+      for (const edge of [...approach.edges, ...aisle.edges]) edge.maxTrail = 6.1;
+      approach.edges[0].enter = true;
       path('ivy-entry', 'walk', 2.28, [position(main, 17), atRim(115, 12), atRim(111.42, 12)]);
       path('ivy-stair', 'stairs', 2.26, [
         atRim(111.42, 12),
@@ -380,7 +414,9 @@
       title('white', '선유교', 'Seonyugyo', 270322121, 36, 0.63, 118);
       title('view', '전망대', 'Observatory', 270320113, 1, -0.6, 82);
       title('stage', '원형소극장', 'Amphitheatre', 304321886, 0, 0.04, 59, [-163, 10, -73], 0.14);
-      title('time', '시간의 정원', 'Garden of Time', 304310854, 2, 1.52, 82, [-107, 11, -52], 0.5);
+      title('time', '시간의 정원', 'Garden of Time', 304310854, 3, 1.52, 82, gardenLevel(-106, 10.9));
+      title('bamboo', '대나무길', 'Bamboo walk', 'garden-walk', 2, 2.14, 19, gardenLevel(-73.74, 9.53));
+      title('brick', '정원 안쪽', 'Inner garden', 'garden-walk', 4, -1, 14, gardenLevel(-42.16, 8.36));
       title('pond', '수생식물원', 'Aquatic garden', 304310856, 2, -0.99, 68, [-40, 11, -28], 0.58);
       title('gallery', '이야기관', 'Story Hall', main, 15, -0.58, 73, [26, 15, 22]);
       title('shade', '녹색기둥의 정원', 'Colonnade', main, 16, -1.14, 60, [36, 10, 59], 0.54);

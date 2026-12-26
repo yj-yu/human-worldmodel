@@ -467,18 +467,39 @@ for (const key of ['nodeul', 'seonyudo']) {
     // The tanks cut actual holes through all of the grass layers.
     // Recover their removed area from the packed float mesh.
     const point = P.seonyuFrame.point;
-    const lens = point(108.64, 31.725, 8.16);
-    const camera = { ...C.initial(g), ...C.viewpoint(lens, point(89.52, 31.7, 8.31)) };
-    for (const [w, h] of [
+    const formats = [
       [1440, 818],
-      [392, 811],
+      [390, 844],
       [842, 388],
-    ]) {
-      const view = C.optic(g, camera, pose, w, h);
-      near(P.gap(lens, view.eye), 0, 1e-5);
-      assert.ok(sight(view.eye, view.look, view.distance) >= view.distance - 0.01);
-      near(view.project(camera.center)[0], w * 0.5, 0.008);
-      near(view.project(camera.center)[1], h * 0.5, 0.008);
+    ];
+    for (const code of ['shade', 'ivy', 'time', 'bamboo', 'brick']) {
+      const { eye: lens, target } = S.HanGarden.lens(code);
+      const camera = { ...C.initial(g), ...C.viewpoint(lens, target) };
+      for (const [w, h] of formats) {
+        const view = C.optic(g, camera, pose, w, h);
+        near(P.gap(lens, view.eye), 0, 1e-5);
+        assert.ok(sight(view.eye, view.look, view.distance) >= view.distance - 0.01);
+        near(view.project(camera.center)[0], w * 0.5, 0.008);
+        near(view.project(camera.center)[1], h * 0.5, 0.008);
+      }
+    }
+    assert.equal(S.HanGarden.lens('gate'), null);
+    // The gallery lights used to cut into a portrait camera on the way
+    // back up, causing a four metre jump between consecutive samples.
+    const stops = ['time', 'brick'].map((id) => g.names.find((n) => n.code === id));
+    for (const order of [stops, stops.slice().reverse()]) {
+      const path = R.join(g, order);
+      for (const [w, h] of formats) {
+        let previous;
+        for (let at = 0; at <= path.length; at += 0.14) {
+          const sample = R.pose(path, at);
+          const view = C.optic(g, follow, sample, w, h, false, [0, 0], sight);
+          assert.ok(!view.firstPerson);
+          if (sample.edge.way === 'garden-walk') assert.ok(view.eye[1] < 9.01);
+          if (previous) assert.ok(P.gap(previous, view.eye) < 0.35);
+          previous = view.eye;
+        }
+      }
     }
     const places = S.HanGarden.columnsAt;
     assert.equal(new Set(places.map((p) => p.join('/'))).size, 35);

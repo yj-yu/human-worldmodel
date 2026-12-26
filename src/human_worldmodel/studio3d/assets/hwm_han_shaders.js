@@ -275,6 +275,30 @@ flat in int A;
     leaf +
     `
 void main(){if(A==13&&sprig(U).a<.46)discard;}`;
+  // Metre-scale basket weave. Fade each joint independently as the
+  // bricks become narrower than a pixel. Use the same bond in motion.
+  const bond = `
+vec3 basket(vec3 c,vec2 uv){
+ vec2 q=uv/.216,w=fwidth(q);
+ float flip=mod(dot(floor(q),vec2(1.)),2.);
+ vec2 pair=mix(q,q.yx,flip);
+ pair.y*=2.;
+ vec2 span=mix(w,w.yx,flip)*vec2(1.,2.);
+ vec2 mortar=vec2(.012,.021);
+ vec2 side=abs(fract(pair+.5)-.5);
+ vec2 line=(1.-smoothstep(mortar,mortar+span+.001,side))*(1.-smoothstep(vec2(.13),vec2(.57),span));
+ float grain=hash(floor(pair)+flip*17.);
+ float gain=1.-smoothstep(.22,1.,max(w.x,w.y));
+ return c*(.981-.229*max(line.x,line.y)+gain*.246*(grain-.5))+
+     gain*vec3(.081,-.009,-.053)*(hash(floor(pair)+7.)-.5);
+}
+float joint(float v){
+ float k=v*3.15;
+ float a=fwidth(k);
+ float seam=abs(fract(k+.5)-.5);
+ return 1.+(.26-.57*smoothstep(.006,.024,seam))*(1.-smoothstep(.028,.04+a,seam))*(1.-smoothstep(.05,.35,a));
+}
+`;
   const surface =
     `#version 300 es
 precision highp float;
@@ -293,6 +317,7 @@ uniform vec4 uCrop;
 ` +
     leaf +
     atmosphere +
+    bond +
     `
 float shadowTap(sampler2DShadow map,vec3 coord,float texel){
  coord.z-=.000061;
@@ -450,6 +475,20 @@ void main(){
       col=mix(col,col*vec3(.63,.79,.4),.66*(1.-smoothstep(.1,3.29,level))*smoothstep(.21,.78,stain));
     }
     if(A==20)col*=.91+texture(uNoise,U*vec2(1.7,.074)).r*.22;
+ }else if(A==40){
+   float grime=texture(uNoise,U*.23).r;
+   col=basket(col,U)*(.896+.171*grime+.31*grainy+.22*variation);
+   col*=mix(vec3(.74,.81,.61),vec3(1.),smoothstep(.08,.37,grime));
+ }else if(A==41){
+   float fibre=texture(uNoise,U*vec2(3.8,.14)).a;
+   col*=joint(U.y)*(.87+.3*fibre+.13*variation+.13*grainy);
+   ao*=.58+.42*smoothstep(6.5,9.84,P.y);
+   shine=.078*specular(n,ray,17.);
+ }else if(A==42){
+   col*=(.78+.33*U.y+.139*seam(U.x+.5,.031)+.18*grainy)*(1.-.11*seam(U.x*4.+U.y,.066));
+   shine=.043*specular(n,ray,11.)+.046*U.y;
+ }else if(A==43){
+   col*=.61+.32*cos(U.x*112.)*(1.-smoothstep(.012,.047,fwidth(U.x)));
  }else if(A==36){
    vec2 q=U*.26;
    vec3 stone=texture(uStones,q+.012*breakup.rg).rgb;
@@ -562,6 +601,7 @@ void main(){
     imp*=.12+.88*shadowTap(uCast,pos,1./1024.);
  }
  float cosine=max(0.,dot(n,uSun));
+ if(A==42)cosine=.32+.68*abs(dot(n,uSun));
  if(isTree)cosine=.36+.61*cosine;
  if(A==26)cosine=.16+.8*cosine;
  float beam=imp*smoothstep(.003,.22,uSun.y);
@@ -591,6 +631,7 @@ void main(){
    }
    if(uKind==1)lighting+=vec3(.26,.21,.21)*dark;
  }
+ if(A==42)lighting+=vec3(.28,.32,.149)*uDay*smoothstep(7.4,11.26,P.y);
  vec3 lit=base*lighting*ao*visibility+direct()*(shine*beam);
  float lamp=1.-smoothstep(.075,.54,uDay);
  lit+=vec3(1.,.64,.27)*emission*lamp;
@@ -624,6 +665,7 @@ uniform highp sampler2D uSigns,uCover,uStones,uIvy;
 ` +
     leaf +
     atmosphere +
+    bond +
     `
 void main(){
  if(P.y<-.025)discard;
@@ -669,6 +711,10 @@ void main(){
    col*=.72+.37*texture(uNoise,U*vec2(.086,.022)).r-.112*seam;
  }
  else if(A==38)col*=texture(uIvy,U*vec2(.67,-.68)).rgb*vec3(3.43,2.47,4.1);
+ else if(A==40)col=basket(col,U);
+ else if(A==41)col*=joint(U.y);
+ else if(A==42)beam=.32+.68*abs(dot(n,uSun));
+ else if(A==43)col*=.61+.32*cos(U.x*112.)*(1.-smoothstep(.012,.047,fwidth(U.x)));
  else if(A==12||A==24)lamp=1.34;
  else if(A==25){
     float r=length((U-vec2(.49,.455))*vec2(3.185,1.));

@@ -24,7 +24,9 @@
     const layer = () => new Path2D();
     const terrace = layer(),
       court = layer(),
-      risers = layer();
+      risers = layer(),
+      canes = layer(),
+      galleries = layer();
     const land = layer(),
       coast = layer(),
       wood = layer(),
@@ -63,22 +65,24 @@
     for (const id of g.lawns) shape(small, id);
     for (const id of g.structures) shape(bldg, id);
     for (const id of nodeul ? [880047957, 880047958] : [872068120]) shape(main, id);
+    function rectangle(to, layer, x, z, u, v) {
+      ring(
+        layer,
+        [
+          [x, z],
+          [u, z],
+          [u, v],
+          [x, v],
+        ].map(to),
+      );
+    }
     if (nodeul) {
       const a = P.nodeulFrame;
       const to = ([u, v]) => {
         const [x, , z] = a.point(u, v, 5);
         return [x, z];
       };
-      const rect = (layer, x, z, u, v) =>
-        ring(
-          layer,
-          [
-            [x, z],
-            [u, z],
-            [u, v],
-            [x, v],
-          ].map(to),
-        );
+      const rect = (...args) => rectangle(to, ...args);
       for (const [x, z, u, v] of S.HanPavilions.plinth) rect(terrace, x, z, u, v);
       rect(court, -11.5, -2.5, 11.65, 21.4);
       rect(small, 19, 4.68, 42.5, 20.5);
@@ -103,7 +107,14 @@
         const [x, , z] = f.point(u, v, 0);
         return [x, z];
       };
-      for (const [i, [x, z, a, b]] of S.HanGarden.pits.entries()) {
+      const { lane, paving, portals, bambooBed, pits } = S.HanGarden;
+      for (const rect of paving) rectangle(to, terrace, ...rect);
+      for (const [u, w] of portals) rectangle(to, galleries, u - w / 2, pits[3][1], u + w / 2, pits[3][3]);
+      for (const side of [-1, 1]) {
+        const centre = lane + side * 3.6;
+        rectangle(to, canes, bambooBed[0], centre - 2.18, bambooBed[1], centre + 2.18);
+      }
+      for (const [i, [x, z, a, b]] of pits.entries()) {
         if (i > 1 && i < 5)
           ring(
             i === 2 ? court : wood,
@@ -230,6 +241,12 @@
         fill(trees, '#41866057', '#437d693f');
         stroke(basin, '#fff1d6', '#afc8b9', 1.62, 1);
         fill(basin, '#65bec0', '#33788b');
+        if (!nodeul && s > 1.34) {
+          fill(terrace, '#daba96', '#6a574b');
+          fill(canes, '#326848', '#659c70');
+          fill(galleries, '#ad9e88', '#819392');
+          stroke(galleries, '#f6e5cd', '#adc4c0', 0.18, 0.75);
+        }
         fill(signs, '#387855', '#98c182');
         stroke(bldg, '#947e6b', '#73999c', 1, 0.63);
         fill(bldg, '#efcb9b', '#72888b');

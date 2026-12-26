@@ -114,6 +114,21 @@ for (const [key, km] of [
     assert.ok(R.join(g, [a, b]).length > 350);
   } else {
     const mark = (id) => names.find((q) => q.code === id);
+    const tunnel = R.join(g, [mark('time'), mark('bamboo')]);
+    const basin = R.join(g, [mark('time'), mark('brick')]);
+    near(tunnel.length, 48.093, 0.001);
+    near(basin.length, 80.103, 0.001);
+    near(R.join(g, [mark('park'), mark('brick')]).length, 581.606, 0.001);
+    near(basin.first.p[1] - basin.last.p[1], 3.56);
+    near(R.join(g, [mark('brick'), mark('time')]).length, basin.length);
+    assert.deepEqual([...new Set(basin.spans.map((s) => s.edge.way))], ['garden-steps', 'garden-walk']);
+    assert.ok(!route.spans.some((s) => String(s.edge.way).startsWith('garden-')));
+    const approach = g.byId.get('garden-steps').points;
+    near(approach[2][1], approach[3][1]);
+    const rim = g.byId.get(304310854);
+    assert.equal(g.way(304310854).length + 1, rim.points.length);
+    near(P.gap(rim.points[2], rim.points[4]), rim.edges[2].length + rim.edges[3].length);
+    assert.equal(rim.nodes[3].edges.length, 3);
     const aisle = R.join(g, [mark('shade'), mark('ivy')]);
     near(aisle.length, 125.417, 0.001);
     near(R.join(g, [mark('park'), mark('ivy')]).length, 883.922, 0.001);

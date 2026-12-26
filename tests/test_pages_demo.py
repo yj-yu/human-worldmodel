@@ -304,6 +304,15 @@ def test_han_place_links_keep_the_private_walk_in_the_current_session(staged_pag
     assert url() == base + "#world/seonyudo/worldcup/night"
     tap("prev-view")
     assert page.url.endswith("#world/seonyudo/seongsan/night")
+    jump("seonyudo/bamboo/noon")
+    page.wait_for_selector('#hm-han[data-place=bamboo][data-light="780"]')
+    assert url() == base + "#world/seonyudo/bamboo/noon"
+    tap("route")
+    tap("go-brick")
+    tap("end")
+    page.wait_for_selector('#hm-han[data-metres="581.606"][data-minute="7"]')
+    tap("route")
+    tap("undo")
     tap("route")
     tap("go-ivy")
     tap("end")

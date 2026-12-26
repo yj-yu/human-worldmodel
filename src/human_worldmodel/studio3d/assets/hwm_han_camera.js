@@ -180,8 +180,20 @@
       const incline = clamp(frame.incline || 0, -0.63, 0.63) * Math.cos(camera.turn);
       if (mode === 'follow') {
         const target = [p[0], p[1] + 1.06, p[2]];
-        const reach = Math.min(18, camera.follow * Math.max(1, 0.82 / aspect));
+        let reach = Math.min(18, camera.follow * Math.max(1, 0.82 / aspect));
+        if (frame.edge?.maxTrail) {
+          const t = frame.edge.enter ? frame.u : 1;
+          reach += Math.min(0, frame.edge.maxTrail - reach) * t * t * (3 - 2 * t);
+        }
         let lift = clamp(camera.lift - (incline < 0 ? 0.84 : 0.57) * incline, -0.08, 1.36);
+        if (frame.edge?.ceiling) {
+          // Enter a covered walk smoothly. Keep the lens itself below the
+          // soffit even at the longer follow distance in a portrait view.
+          const free = frame.edge.ceiling - target[1] - 0.25;
+          const lower = Math.asin(clamp(free / reach, 0, 1));
+          const t = frame.edge.approach ? frame.u : 1;
+          lift += Math.min(0, lower - lift) * t * t * (3 - 2 * t);
+        }
         fov = 0.84;
         const behind = (angle) => {
           const dir = direction(heading, angle);

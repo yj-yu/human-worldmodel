@@ -223,6 +223,8 @@
             'water',
             'gallery',
             'ivy',
+            'bamboo',
+            'brick',
           ];
       for (const q of [...priority.map(choice), ...g.landmarks]) {
         const p = document.createElement(q.code ? 'button' : 'span');
@@ -638,13 +640,10 @@
         if (id === 'white') Object.assign(to, { pitch: 0.11, yaw: 1.78, distance: 187 });
         if (id === 'gate')
           Object.assign(to, { pitch: 0.091, yaw: -1.105, distance: 22, center: [135.43, 11.72, 96.73] });
-        if (id === 'ivy' || id === 'shade') {
-          const p = P.seonyuFrame.point;
-          const view =
-            id === 'ivy'
-              ? C.viewpoint(p(108.64, 31.725, 8.16), p(89.52, 31.7, 8.31))
-              : C.viewpoint(p(89.19, 53.1, 12.04), p(99.16, 32.69, 8.93));
-          Object.assign(to, view, { zoom: 11 });
+        const lens = S.HanGarden.lens(id);
+        if (lens) {
+          if (!flat) Object.assign(to, C.viewpoint(lens.eye, lens.target));
+          to.zoom = id === 'time' ? 6 : 11;
         }
         if (id === 'pavilion') Object.assign(to, { pitch: 0.19, yaw: 0.39, distance: 25 });
       }

@@ -23,6 +23,20 @@
     [-116, 3, -37, 26],
     [-85, -16, -37, -4],
   ];
+  // One plan drives both the close map and the brickwork below.
+  const lane = 14.7;
+  const portals = [
+    [-98.25, 2.73],
+    [-56.49, 0.74],
+    [-45.76, 2.73],
+  ];
+  const paving = [
+    [-115.98, lane - 2.15, -37.1, lane + 2.42],
+    [-62.3, lane - 6.6, -37.9, lane - 2.15],
+    [-60.2, lane + 2.42, -37.9, lane + 6.24],
+    [-115.94, lane + 2.42, -90.1, lane + 6.24],
+  ];
+  const bambooBed = [-88.26, -60.92];
   const pits = [pond, water, court, ...gardens, [-150.4, 18.9, -126, 43.3], [-151, 48.6, -127.4, 72.2]];
   // Split a convex polygon against four half-planes. Keep the outside
   // fragments at each step and only continue clipping the inside piece.
@@ -158,42 +172,243 @@
     }
   }
 
-  function time(m, op, green, rnd) {
-    const { p, box, slab } = op;
-    for (const rect of gardens) {
-      const [x, z, a, b] = rect,
-        base = 7.4,
-        depth = b - z;
-      walls(op, rect, base, 10.41);
-      slab(...rect, base, 0x957c59, M.soil);
-      for (let u = x + 3; u < a - 2; u += 7.3) {
-        box(u, (z + b) / 2, base, 0.47, 2.52, depth, bedrock, M.stone);
-        for (let i = 0; i < 6; i++) {
-          const dx = u + 1.44 + rnd() * 3.1;
-          if (dx > a - 0.75) continue;
-          const v = z + 1.5 + rnd() * (depth - 3);
-          if (i < 2) green.tree(p(dx, v, base), 4.89 + 5.5 * rnd(), i);
-          green.cover(p(dx, v, base), 2.7 + rnd(), 4, 4.5);
-        }
-        for (let v = z + 1.1; v < b; v += 1.85) {
-          green.cover(p(u - 0.08, v, 8.9), 1.66, 4, 2.4, 0xaaba75);
-          green.cover(p(u + 0.87, v, 9.6), 1.5, 6, 1.73, 0xe3e3dc);
-        }
-      }
-      for (const v of [z, b]) {
-        rail(m, [p(x, v, 10.31), p(a, v, 10.31)], 1, bronze, 2.2);
-        box((x + a) * 0.5, v, 11.23, a - x, 0.17, 0.19, 0x975632, M.wood);
-      }
-      for (const u of [x, a]) rail(m, [p(u, z, 10.33), p(u, b, 10.33)], 1, bronze, 2.2);
-      // Concrete frames and internal path above the planted cells.
-      const centre = (z + b) / 2;
-      box((x + a) * 0.5, centre, 9.94, a - x, 0.42, 2.2, 0x916a45, M.deck);
-      for (let u = x + 4.28; u < a; u += 7.3) {
-        for (const side of [-1, 1]) box(u, centre + 1.6 * side, base, 0.28, 5.44, 0.31, 0x928875);
-        box(u, centre, 12.72, 0.26, 0.26, 4.48, 0x847965);
+  // A hollow lane through the bamboo. Each culm has three tapered
+  // internode runs. Keep the stems and lower shoots outside the walk.
+  function grove(m, d, p, green) {
+    const rnd = random(4015);
+    const mid = lane,
+      y = 6.61;
+    function spray(mesh, q, a, r, light) {
+      const f = H.transform(q, a);
+      const tip = f(r, 0.45 * r, 0);
+      mesh.beam(q, tip, 0.009, 0.009, 0x65743c, M.wood, false);
+      for (let j = 0; j < 7; j++) {
+        const side = j % 2 ? 1 : -1;
+        // Fold long blades out of the shoot with a bowed centre line.
+        // Vertices at one third and two thirds carry the central rib UV.
+        const t = (j + 1) / 8,
+          k = 0.258 + rnd() * 0.246;
+        const stem = add(q, H.sub(tip, q), t);
+        const b = a + side * (0.31 + 0.77 * (1 - t) + rnd() * 0.35);
+        const leaf = H.transform(stem, b);
+        const lift = 0.23 + rnd() * 0.33,
+          tilt = (rnd() - 0.5) * 0.029;
+        const w = k * (0.032 + 0.023 * rnd());
+        const normal = H.unit([-0.41 * Math.cos(b), 0.68 + rnd() * 0.54, -0.41 * Math.sin(b)]);
+        const tone = H.rgb(light, 0.66 + 0.62 * rnd());
+        const bend = lift * k;
+        const start = mesh.vertex(stem, normal, tone, M.blade, 0.5, 0);
+        mesh.vertex(leaf(k * 0.32, 0.38 * bend + tilt, -w), normal, tone, M.blade, 0, 0.32);
+        mesh.vertex(leaf(k * 0.35, 0.38 * bend - tilt, w), normal, tone, M.blade, 1, 0.35);
+        mesh.vertex(leaf(k * 0.66, 0.44 * bend + 0.73 * tilt, -w * 0.8), normal, tone, M.blade, 0, 0.66);
+        mesh.vertex(leaf(k * 0.67, 0.44 * bend - 0.73 * tilt, w * 0.8), normal, tone, M.blade, 1, 0.67);
+        mesh.vertex(leaf(k, (lift - 0.49) * k, 0), normal, tone, M.blade, 0.5, 1);
+        mesh.tri(start, start + 1, start + 2);
+        mesh.tri(start + 2, start + 1, start + 3);
+        mesh.tri(start + 2, start + 3, start + 4);
+        mesh.tri(start + 4, start + 3, start + 5);
       }
     }
-    marker(m, p(-116, 27.58, 9.92), angle + pi / 2, 12);
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 175; i++) {
+        const u = bambooBed[0] + ((bambooBed[1] - bambooBed[0]) * (i + rnd())) / 175;
+        const depth = rnd() ** 1.62;
+        const v = mid + side * (1.39 + 3.2 * depth);
+        const h = 3.56 + 2.19 * rnd() + depth * 1.26;
+        const lean = side * (0.17 + rnd() * 0.75);
+        const color = H.mult(rnd() > 0.13 ? 0x708454 : 0xb9b37b, 0.74 + rnd() * 0.54);
+        const branch = rnd() > 0.5 ? 0x587d39 : 0x679448;
+        const r = 0.018 + rnd() * 0.039;
+        const a = p(u, v, y);
+        const b = p(u + 0.5 * rnd() - 0.25, v - side * (rnd() - 0.43) * 0.38, y + h * 0.55);
+        const c = p(u + 0.66 * rnd() - 0.33, v - lean * 0.81, y + h * 0.81);
+        const top = p(u + 1.08 * rnd() - 0.54, v - lean * 2.2, y + h);
+        m.rod(a, b, r, color, M.bamboo, 5, r * 0.83);
+        m.rod(b, c, r * 0.83, color, M.bamboo, 5, r * 0.58);
+        m.rod(c, top, r * 0.58, color, M.bamboo, 5, 0.014);
+        const inward = angle - side * pi * 0.5;
+        spray(m, c, inward + (rnd() - 0.5) * 2.1, 0.5 + rnd() * 0.51, branch);
+        spray(m, top, inward + (rnd() - 0.5) * 2.42, 0.67 + rnd() * 0.62, branch);
+        for (let j = 0; j < 4; j++) {
+          const root = j < 2 ? add(b, H.sub(c, b), rnd()) : add(c, H.sub(top, c), rnd());
+          spray(d, root, inward + (rnd() - 0.5) * 3.6, 0.55 + rnd() * 0.68, branch);
+        }
+        if (i % 2 === 0) {
+          const root = add(a, H.sub(b, a), 0.27 + rnd() * 0.59);
+          spray(d, root, angle + pi * rnd() * 2, 0.29 + 0.34 * rnd(), branch);
+        }
+        if (i % 4 === 0) {
+          green.cover(p(u, mid + side * (1.91 + 0.21 * rnd()), y), 0.72 + rnd() * 0.44, 4, 1.54, 0x91b288);
+          green.cover(p(u, mid + side * 4.48, y), 3.33 + 1.4 * rnd(), 4, 4.65, 0x9daf88);
+          green.cover(p(u, mid + side * 2.35, y + 3.11 + rnd()), 1.84, 4, 3.11, 0x92ad77);
+        }
+      }
+      for (const dv of [1.13, 1.32])
+        m.rod(
+          p(-88.64, mid + side * dv, y + 0.066),
+          p(-60.2, mid + side * dv, y + 0.066),
+          0.041,
+          0xa69869,
+          M.bamboo,
+        );
+    }
+  }
+  function time(m, d, op, green) {
+    const { p, box, slab } = op;
+    const rnd = random(54);
+    const [main, herbs] = gardens;
+    const [x, z, a, b] = main;
+    const y = 6.64,
+      rim = 10.36,
+      mid = lane;
+    const concrete = 0xaca088;
+    // Sunken filter gallery. Interrupt the west wall and perimeter
+    // guard at the top landing. Both stair flights have a solid cheek.
+    slab(...main, y - 0.153, 0x75593b, M.soil);
+    for (const [i, rect] of paving.entries())
+      slab(...rect, y, [0xbe9f80, 0xb69c7e, 0xbca084, 0xbea381][i], M.basket);
+    for (const u of [x, a]) {
+      const ends =
+        u === x
+          ? [
+              [z - 0.24, mid - 1.44],
+              [mid + 1.44, b + 0.24],
+            ]
+          : [[z - 0.24, b + 0.24]];
+      for (const [v, V] of ends) {
+        box(u, (v + V) * 0.5, y - 0.2, 0.48, rim - y + 0.2, V - v, concrete, M.concrete, stone);
+        rail(m, [p(u, v, rim), p(u, V, rim)], 1.03, iron, 2.1, 3);
+      }
+    }
+    for (const v of [z, b]) {
+      box((x + a) / 2, v, y - 0.18, a - x, rim - y + 0.18, 0.48, concrete, M.concrete, stone);
+      rail(m, [p(x, v, rim), p(a, v, rim)], 1.01, iron, 1.93, 3);
+    }
+    for (const side of [-1, 1]) {
+      const v = mid + side * 1.365;
+      // Exposed side of the stair stringer, following both pitches.
+      for (const [l, r, h, H] of [
+        [-116, -115.58, 10.1, 10.1],
+        [-115.58, -111.23, 10.1, 8.32],
+        [-111.23, -109.41, 8.32, 8.32],
+        [-109.41, -105.06, 8.32, 6.54],
+      ]) {
+        m.quad(p(l, v, y - 0.16), p(r, v, y - 0.16), p(r, v, H), p(l, v, h), bedrock, M.concrete);
+        m.beam(p(l, v, h), p(r, v, H), 0.18, 0.21, stone, M.concrete);
+      }
+    }
+    // The drain and old outlet slots run alongside the yellow brick.
+    const drain = mid - 1.04;
+    for (const [l, r] of [
+      [-104.8, -88.64],
+      [-60.2, -37.42],
+    ]) {
+      slab(l, drain - 0.104, r, drain + 0.104, y + 0.009, 0x666c65, M.grate);
+      for (const v of [drain - 0.11, drain + 0.11])
+        box((l + r) / 2, v, y, r - l, 0.019, 0.038, iron, M.steel);
+      for (let u = l; u < r - 0.3; u += 0.91) box(u, drain, y + 0.006, 0.018, 0.019, 0.2, 0x888478, M.steel);
+    }
+    // The end wall still carries paired blanked-off drain pipes.
+    for (const v of [mid - 2.1, mid + 2.1]) {
+      const q = p(-37.58, v, y + 1.04);
+      m.rod(p(-37, v, y + 1.04), q, 0.36, 0x764933, M.steel, 16);
+      d.rod(q, p(-37.7, v, y + 1.04), 0.47, 0x86563f, M.steel, 20, 0.47, true);
+      d.rod(p(-37.71, v, y + 1.04), p(-37.78, v, y + 1.04), 0.34, iron, M.steel, 18, 0.34, true);
+      for (let i = 0; i < 10; i++) {
+        const w = v + 0.401 * Math.cos((i * tau) / 10),
+          h = y + 1.04 + 0.401 * Math.sin((i * tau) / 10);
+        d.rod(p(-37.68, w, h), p(-37.75, w, h), 0.038, bronze, M.steel, 6, 0.038, true);
+      }
+    }
+    // Two overhead galleries and one remnant lintel on old piers.
+    for (const [u, width] of portals) {
+      const half = width * 0.5;
+      m.box(p(u, (z + b) / 2, 9.26), width, 1.04, b - z, 0x998b74, M.concrete, angle, stone, true);
+      for (const v of [6.6, mid - 2.43, mid + 2.51, 22.4]) {
+        for (const du of width > 1 ? [-0.92, 0.92] : [0]) {
+          const t = u + du;
+          box(t, v, y - 0.16, 0.59, 2.89, 0.55, concrete, M.concrete);
+          box(t, v, y - 0.18, 0.73, 0.31, 0.68, bedrock, M.concrete);
+          box(t, v, 9.02, 0.66, 0.24, 0.64, bedrock, M.concrete);
+          // Thin valances of climbing leaves down occasional piers.
+          if (rnd() < 0.43) continue;
+          for (let j = 0; j < 13; j++) {
+            const xx = t + (du > 0 ? 0.31 : -0.31) + Math.sin(j * 0.76) * 0.1;
+            const yy = y + 0.284 * j;
+            green.cover(p(xx, v + 0.22, yy), 0.48, 4, 0.55, 0x94b16d);
+            d.rod(p(xx, v + 0.19, yy), p(xx + 0.05, v + 0.21, yy + 0.31), 0.027, 0x605036, M.bark, 4, 0.021);
+          }
+        }
+      }
+      if (width > 1)
+        for (const sign of [-1, 1]) {
+          const X = u + sign * (half - 0.12);
+          rail(m, [p(X, z, 10.3), p(X, b, 10.3)], 1.03, iron, 2.34, 3);
+          box(X, (z + b) * 0.5, 11.3, 0.1, 0.07, b - z, 0x80583a, M.wood);
+          // Old slot in the wall and an underpass light at the centre.
+          for (const v of [10.42, 18.26])
+            box(u + sign * half, v, 9.57, 0.054, 0.185, 0.33, 0x3f3d33, M.steel);
+          box(X, mid, 9.13, 0.32, 0.13, 0.46, iron, M.steel);
+          box(X, mid, 9.114, 0.25, 0.021, 0.34, 0xffda93, M.bulb);
+        }
+      for (const t of [-1, 1])
+        for (const v of [z + 1.6, mid - 4.02, mid + 3.04, b - 2.51])
+          green.cover(p(u + half * t, v, 9.72), 0.61 + rnd(), 4, 0.96, 0x9fbd7b);
+    }
+    for (let u = -114; u < -39; u += 7.34) {
+      for (const side of [-1, 1]) {
+        const from = side === 1 ? 21.35 : 3;
+        const to = side === 1 ? 26 : 7.81;
+        const v = (from + to) / 2;
+        box(u, v, y - 0.15, 0.45, 2.55, to - from, bedrock, M.concrete);
+        green.tree(p(u + 2.18, v, y), 6.9 + 3.9 * rnd(), u < -60 ? 1 : 0, 0xcac48b, 4.52);
+        for (let k = 0; k < 4; k++) {
+          const z = from + 0.52 + rnd() * (to - from - 1);
+          const x = u + 0.79 + 5.7 * rnd();
+          if (x >= a - 0.4) continue;
+          green.cover(p(x, z, y - 0.12), 1.14 + 1.39 * rnd(), 4, 3.27, 0xcdcb9d);
+        }
+      }
+    }
+    for (const side of [-1, 1]) {
+      for (let u = -114.2; u < -38.4; u += 1.21) {
+        const near = u < -88.93 && side === -1;
+        const v = mid + side * (near ? 2.39 : 6.76);
+        green.cover(p(u, v, y - 0.09), 0.83 + rnd() * 0.95, 4, 1.91, 0xbbd19c);
+        if (u < -88.93 || u > -60.1)
+          green.cover(p(u, v - side * 0.62, y), 0.62 + rnd() * 0.66, 6, 1.31, 0xd9d2e7);
+        if (!near || u < -111 || rnd() > 0.25) continue;
+        green.tree(p(u, v - 0.81, y), 6.68, 1, 0xadcd8e, 3.46);
+      }
+      for (const u of [-96.18, -59.49, -51.53, -39.63]) {
+        const v = mid + side * 3.89;
+        if (u < -89 && side < 0) continue;
+        box(u, v, y, 1.51, 0.27, 1.66, 0xa09b81, M.concrete);
+        green.tree(p(u, v, y + 0.22), 5.72 + rnd() * 3.56, 1, 0xc4c695, 3.97);
+        green.cover(p(u, v, y + 0.26), 0.69, 4, 1.88, 0xa4be88);
+      }
+    }
+    bench(d, p(-49.17, mid - 4.25, y), angle, 2.91);
+    bench(d, p(-93.33, mid + 4.16, y), angle + pi, 2.83);
+    grove(m, d, p, green);
+    marker(m, p(-117.7, mid + 1.94, 9.92), angle + pi / 2, 12);
+    // Retain the smaller parallel basin as planted filter cells.
+    walls(op, herbs, 7.4, 10.41, M.concrete);
+    slab(...herbs, 7.4, 0x957c59, M.soil);
+    const [l, v, r, V] = herbs;
+    for (let u = l + 3; u < r - 2; u += 7.3) {
+      box(u, (v + V) / 2, 7.4, 0.47, 2.52, V - v, bedrock, M.concrete);
+      for (let k = 0; k < 7; k++) {
+        const dx = u + 0.94 + 3.31 * rnd();
+        if (dx > r - 0.75) continue;
+        const f = v + 1.5 + rnd() * (V - v - 3);
+        if (k < 2) green.tree(p(dx, f, 7.4), 4.89 + 5.5 * rnd(), k);
+        green.cover(p(dx, f, 7.4), 2.72 + rnd(), 4, 4.44);
+        green.cover(p(u - 0.08, v + 1.1 + k * 1.59, 8.9), 1.63, 4, 2.41, 0xaaba75);
+      }
+    }
+    for (const f of [v, V]) rail(m, [p(l, f, 10.41), p(r, f, 10.41)], 1, bronze, 2.2);
+    for (const u of [l, r]) rail(m, [p(u, v, 10.41), p(u, V, 10.41)], 1, bronze, 2.2);
   }
   // Cast-iron pipes emerge through the former pumping station wall.
   // Each flange has a ring of bolts. The return bends meet the grates.
@@ -738,7 +953,7 @@
       );
     });
     tanks(m, d, op, green, rnd);
-    time(m, op, green, rnd);
+    time(m, d, op, green);
     columns(m, d, op, green);
     round(m, op, green);
     platform(m, d, g, op, green);
@@ -756,5 +971,30 @@
       }
     }
   }
-  S.HanGarden = Object.freeze({ surface, draw, origin, pits, columnsAt, finishes });
+  // Resolve the same eye and target for wide and narrow screens.
+  const frames = {
+    ivy: [108.64, 31.725, 8.16, 89.52, 31.7, 8.31],
+    shade: [89.19, 53.1, 12.04, 99.16, 32.69, 8.93],
+    time: [-119, 14.686, 13.31, -102, 14.7, 9.24],
+    bamboo: [-85.29, 14.7, 8.297, -63, 14.75, 8.32],
+    brick: [-42, 15.28, 8.12, -59.24, 14.3, 8.4],
+  };
+  function lens(code) {
+    const pair = frames[code];
+    if (!Array.isArray(pair)) return null;
+    return { eye: frame.point(...pair.slice(0, 3)), target: frame.point(...pair.slice(3)) };
+  }
+  S.HanGarden = Object.freeze({
+    lens,
+    lane,
+    portals,
+    paving,
+    bambooBed,
+    surface,
+    draw,
+    origin,
+    pits,
+    columnsAt,
+    finishes,
+  });
 })(globalThis.HWMStudio);
