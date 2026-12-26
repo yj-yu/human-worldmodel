@@ -2262,9 +2262,39 @@
       present({ jobs: [{ id: 'table', input }] });
       $('manual').checked = true;
     }
+    function reveal({ windowPart, mode, opening }) {
+      if (scene.flat) {
+        if (S.Pancreas.keys.includes(windowPart)) {
+          // Complete the apartment's mount before replacing its viewer.
+          queueMicrotask(() => {
+            if (!signal.aborted) a.blood({ pancreas: true, structure: windowPart });
+          });
+        } else {
+          if ($('organs').hidden) inside.command('inside');
+          inside.command('inside-' + [0, 5, 2, 1, 3][mode]);
+          status(
+            t(
+              '이 기기에서는 해당 계통의 몸속 창을 표시합니다.',
+              'Showing this body system in the organ viewer on this device.',
+            ),
+          );
+        }
+        return;
+      }
+      if (!scene.sectionView()) scene.section();
+      scene.resumeSection({
+        ...S.HomeSectionView.neutral(),
+        mode,
+        selected: S.Body.anatomy().ranges.get(windowPart).id,
+        opening,
+        framed: windowPart === 'FJ2630',
+      });
+    }
     async function read(text, gastric = false) {
       if (busyNow()) return;
       close(false);
+      const windowRequest = S.HomeSectionView.request(text);
+      if (windowRequest) return reveal(windowRequest);
       const assay = S.BloodPrompt.request(text);
       if (assay) return a.blood(assay);
       const tissue = S.ChallengePrompt.request(text);
@@ -2984,6 +3014,7 @@
     refresh();
     scene.wake();
     if (options.resumeSection) scene.resumeSection(cached?.section);
+    else if (options.windowPart) reveal(S.HomeSectionView.windowFor(options.windowPart, options.opening));
     else if (options.timing) timing();
     else if (options.stroll) {
       menu('stroll');

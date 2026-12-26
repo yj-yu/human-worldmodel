@@ -783,11 +783,12 @@
       gl.enable(gl.DEPTH_TEST);
       focusedFrames++;
     }
-    function displayMotion() {
+    function displayMotion(smooth) {
+      const pass = copyPass(smooth);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.disable(gl.DEPTH_TEST);
-      gl.useProgram(copy.p);
-      gl.uniform1i(copy.u.uFrame, 5);
+      gl.useProgram(pass.p);
+      gl.uniform1i(pass.u.uFrame, 5);
       gl.bindVertexArray(null);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.DEPTH_TEST);
@@ -813,7 +814,7 @@
       }
       gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
     }
-    function restoreRoom(w, h, smooth = false, image = roomImage) {
+    function copyPass(smooth) {
       if (smooth && smoothCopy === undefined) {
         try {
           smoothCopy = program(src.background, src.contour);
@@ -822,7 +823,10 @@
         }
       }
       roomCopy ??= copy || program(src.background, src.copy);
-      const pass = (smooth && smoothCopy) || roomCopy;
+      return (smooth && smoothCopy) || roomCopy;
+    }
+    function restoreRoom(w, h, smooth = false, image = roomImage) {
+      const pass = copyPass(smooth);
       gl.viewport(0, 0, w, h);
       gl.disable(gl.DEPTH_TEST);
       gl.activeTexture(gl.TEXTURE0 + 14);
@@ -1291,6 +1295,8 @@
             scene.section?.selected,
             scene.section?.solo,
             scene.section?.peel,
+            scene.section?.opening,
+            scene.section?.refined,
             scene.section?.contrast,
             scene.section?.ribs,
             scene.section?.muscle,
@@ -1843,8 +1849,10 @@
       }
       overlay(offscreen && !hold);
       windows.finish(scene.weatherTime || 0, !moving && depth && contact?.surface);
+      // Limit stair steps while scrubbing the small software target. Do
+      // not filter its ID pass or the full-resolution settled atlas.
       if (focus && (deferred || depth)) displayFocus(view, width, height, offscreen, deferred, moving);
-      else if (offscreen && !hold && !edges) displayMotion();
+      else if (offscreen && !hold && !edges) displayMotion(!!scene.section);
       frames++;
     }
     return {

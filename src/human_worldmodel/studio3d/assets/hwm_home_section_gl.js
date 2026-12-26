@@ -329,10 +329,24 @@
      tint+=vec3(.089,.071,.055)*micro-.053*lace;
      height*=.75;sheen=1.04;
    }else if(uLayer==4){
-     float cells=1.-smoothstep(.013,.178,abs(sheet+.14*mottling));
-     height+=.28*cells;
-     tint=vec3(.918,.591,.312)+.18*(micro+mottling)+.13*(sheet+cells);
-     sheen=.59;
+     if(id==${S.Body.anatomy().ranges.get('FJ2630').id}.){
+       tint=vec3(.178,.785,.696)*(.97+.112*sheet+.089*micro);
+       height*=.27;
+       emission+=vec3(.042,.228,.201);
+       sheen=.86;
+     }else{
+       // Illustrative, fixed to the atlas surface. No microscopic marks
+       // here are sampled from the independent fluorescence specimen.
+       float groove=lobules(.153*p+vec3(.14,.23,-.15)*wave);
+       float seam=1.-smoothstep(.014,.172,groove);
+       float fold=smoothstep(.03,.39,groove);
+       height+=.264*fold-.094*seam+.101*sheet;
+       tint=vec3(.906,.544,.294)+vec3(.144,.171,.132)*(micro+mottling+.6*sheet);
+       tint+=vec3(.082,.093,.074)*fold;
+       tint=mix(tint,vec3(1.,.783,.515),.29*seam);
+       tint=mix(tint,vec3(.508,.168,.11),.32*lace);
+       sheen=.63;
+     }
    }else{
      bool stomach=uLayer==1&&id==${S.Body.anatomy().ranges.get('FJ2564').id}.;
      float streak=silk(.37*p.z+.77*p.x+(stomach?.55:.118)*p.y+wave*6.);
@@ -403,6 +417,15 @@
    return c+emission;
  }
  `;
+  // Identical UVs in the colour pass, the shifted ID probe and the
+  // clothing projection. Aperture width is independent of supersampling.
+  const aperture = `
+ uniform vec4 uWindow, uAxes;
+ vec2 gate(vec2 uv){
+   vec2 d=uv-uWindow.xy;
+   return vec2(dot(d,uAxes.xy),dot(d,uAxes.zw));
+ }
+ `;
   const paint = () => `#version 300 es
  precision highp float;
  in vec3 world, normal, dye, pos, native;
@@ -417,6 +440,8 @@
  uniform highp int uLayer, uMode;
  uniform bool uGhost, uPick, uSolo;
  uniform float uSelected;
+ uniform vec4 uRaster;
+ ${aperture}
  out vec4 colour;
  float hash(vec3 p) {
    vec3 q=fract(p*.1031);
@@ -440,6 +465,15 @@
    float relief=dot(world-uFocus.xyz,normalize(uEye-uFocus.xyz));
    float cut=uFocus.w-relief;
    if(cut<0.||(uSolo&&!uGhost&&id!=uSelected))discard;
+   bool gland=uLayer==4&&id==${S.Body.anatomy().ranges.get('FJ2629').id}.;
+   bool ductWindow=uWindow.w>0.&&uSelected==${S.Body.anatomy().ranges.get('FJ2630').id}.;
+   if(uGhost&&uLayer==4&&!gland)discard;
+   if(uWindow.w>0.){
+     vec2 q=gate((gl_FragCoord.xy+uRaster.zw)*uRaster.xy);
+     bool inside=dot(q,q)<1.;
+     if(uGhost&&gland&&!inside)discard;
+     if(!uGhost&&inside&&id!=uSelected&&(relief>uWindow.z||(ductWindow&&gland)))discard;
+   }
    if(uPick){
      colour=vec4(mod(id,256.)/255.,floor(id/256.)/255.,0.,1.);
      return;
@@ -498,11 +532,14 @@
    if(reverse&&uFocus.w<.4)c=mix(c,.36*tint,.53);
    c=mix(c,vec3(.64,1.,.919),.85*(1.-smoothstep(.0,.0027,cut)));
    if(uSelected>0.&&!uGhost&&!uSolo){
-     if(id==uSelected)c=mix(c,vec3(1.,.865,.362),.44)+vec3(.246,.164,.058)*rim;
-     else c=mix(c,vec3(.042,.096,.125),.43);
+     if(id==uSelected){
+       c=mix(c,vec3(1.,.865,.362),mix(.44,.09,uWindow.w))+vec3(.246,.164,.058)*rim;
+     }else c=mix(c,vec3(.042,.096,.125),mix(.43,.23,uWindow.w));
    }
    if(uGhost){
-     c=mix(vec3(.033,.114,.156),vec3(.37,.719,.794),(.05+.19*nv+.445*rim)*ao);
+     if(gland){
+       c=mix(vec3(.037,.082,.102),c,.27)+rim*vec3(.45,.315,.152);
+     }else c=mix(vec3(.033,.114,.156),vec3(.37,.719,.794),(.05+.19*nv+.445*rim)*ao);
      d=.076;
    }
    colour=vec4(c,d);
@@ -525,6 +562,7 @@
  uniform vec3 uEye;
  uniform highp sampler2D uImage;
  uniform vec2 uSize,uOffset;
+ ${aperture}
  uniform float uPixel;
  uniform float uContrast;
  uniform bool uProbe,uLinked;
@@ -575,6 +613,18 @@
    float present=smoothstep(.009,.061,surface.a);
    vec3 image=mix(base,lit,present);
    if(!uLinked)image+=vec3(.283,.817,.801)*.39*(1.-smoothstep(0.,.019,abs(end-.924)));
+   if(uWindow.w>0.){
+     // An antialiased boundary belongs on the visible garment, never in
+     // the anatomy ID or its depth. Leave room objects in front intact.
+     vec2 q=gate(uv);
+     float radius=length(q);
+     float edge=(radius-1.)/max(fwidth(radius),1e-5);
+     float bracket=1.-smoothstep(.09,.155,min(abs(q.x),abs(q.y)));
+     float lip=1.-smoothstep(.12+bracket,.94+bracket,abs(edge));
+     image*=1.-.37*exp2(-.058*edge*edge);
+     vec3 ink=mix(vec3(.38,.84,.82),vec3(.76,1.,.954),bracket);
+     image=mix(image,ink,lip*(.75+.21*bracket));
+   }
    image*=1.-.09*upper;
    colour=vec4(image,mask*mix(.82,.995,present)*uContrast);
  }
@@ -665,6 +715,7 @@
     let pixelID,
       singlePicks = 0;
     const buffers = [];
+    let fineBuffer;
     const { layers } = H.anatomy();
     const chunks = layers.map(H.motionRanges);
     let frozenKey = null,
@@ -782,7 +833,12 @@
       const { hit, solo, selected } = section;
       const plane = linked
         ? L.plane(section, view.eye)
-        : H.plane(matrix, view.eye, mode, peel, solo ? selected : 0);
+        : H.plane(matrix, view.eye, mode, peel, solo ? selected : 0, section.refined);
+      const gate = H.aperture(matrix, view, section, w, h);
+      function bindWindow(u) {
+        gl.uniform4fv(u.uWindow, gate?.frame ?? [0, 0, 0, 0]);
+        gl.uniform4fv(u.uAxes, gate?.axes ?? [0, 0, 0, 0]);
+      }
       const pixel = (h * view.projection[5] * 0.5) / view.distance;
       const { p, u } = paintMesh;
       const ox = probe ? px(w, hit.x) : 0,
@@ -796,6 +852,8 @@
       gl.uniformMatrix4fv(u.uModel, false, matrix);
       gl.uniform3fv(u.uEye, view.eye);
       gl.uniform4fv(u.uFocus, plane);
+      bindWindow(u);
+      gl.uniform4f(u.uRaster, 1 / x, 1 / y, probe ? px(x, hit.x) : 0, probe ? px(y, hit.y) : 0);
       gl.uniform2fv(u.uTransit, transit);
       gl.uniform1i(u.uIntake, +!!section.intake);
       const gastric = section.gastric ? gastricBuffer(section.gastric) : null;
@@ -824,9 +882,19 @@
             ? [[0], [1, 2, 9]]
             : H.sets[mode];
       let submitted = 0;
+      const refined = section.refined && H.detailed() ? H.anatomy(true).layers[4] : null;
       function pass(selected, muted, part = 0) {
         gl.uniform1i(u.uGhost, +muted);
         for (const i of selected) {
+          if (refined && i === 4) {
+            if (part) continue;
+            fineBuffer ??= upload(refined);
+            gl.bindVertexArray(fineBuffer);
+            gl.uniform1i(u.uLayer, i);
+            gl.drawElements(gl.TRIANGLES, refined.indices.length, gl.UNSIGNED_INT, 0);
+            submitted += refined.triangles;
+            continue;
+          }
           if (gastric && i === 1) {
             // Only the backdrop is static. Stream the selected wall
             // through the same posed depth, picking and garment masks.
@@ -881,6 +949,12 @@
           pass(ghost, true);
           gl.clear(gl.DEPTH_BUFFER_BIT);
         }
+        // Retain the gland as a faint non-pickable landmark behind the
+        // duct. It never occludes a real surface or enters a hit result.
+        if (gate && selected === S.Body.anatomy().ranges.get('FJ2630').id) {
+          pass([4], true);
+          gl.clear(gl.DEPTH_BUFFER_BIT);
+        }
       };
       const canReuse = !linked && software && moving && !hit && x * y <= 160000;
       const key = canReuse
@@ -894,6 +968,10 @@
             +section.ribs,
             +solo,
             selected,
+            section.opening,
+            +!!refined,
+            ...(gate?.frame ?? []),
+            ...(gate?.axes ?? []),
             peel,
             volume,
             ...transit,
@@ -940,6 +1018,7 @@
       gl.uniformMatrix4fv(q.uModel, false, matrix);
       gl.uniform3fv(q.uEye, view.eye);
       gl.uniform2f(q.uSize, w, h);
+      bindWindow(q);
       gl.uniform2f(q.uOffset, ox, oy);
       gl.uniform1i(q.uImage, unit);
       gl.uniform1f(q.uPixel, pixel);

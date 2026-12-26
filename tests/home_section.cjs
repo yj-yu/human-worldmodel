@@ -1,7 +1,7 @@
 'use strict';
 // Validate registration, UI identity and clocks without a GPU.
 const assert = require('node:assert/strict');
-for (const mod of `math atlas_data atlas_details skin_model world_data atlas_renderer body
+for (const mod of `math atlas_data atlas_details skin_model world_data atlas_renderer body pancreas
  food_data foods dynamics session meal_model pathway urinary_data urinary gastric pathway_mesh
  lv_data lv breath_data lung_model home_breath home_cycle home_inside home_map home_mesh home_room home_day home_sun home_air
  walkway_motion home_footsteps home_gait home_sneaker pedal_data pedal_model home_pedal chair_motion home_chair home_uroflow home_bath home_cup home_serving home_kitchen
@@ -31,7 +31,7 @@ const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 // Preserve anatomical left and anterior under the actor's convention.
 equal(Q.point(I, [0.03, 1, 0.06]), [-0.03, 1 - Q.anchor, -0.06]);
 const { layers, groups } = Q.anatomy();
-assert.equal(groups.flat().length, 621);
+assert.equal(groups.flat().length, 622);
 // Cut the real atlas geometry at 65 heights. Its private radial
 // coordinates may bend with FJ2563. The same buffer also serves the
 // pathway explorer and every other structure must stay unchanged.
@@ -67,10 +67,10 @@ assert.equal(groups.flat().length, 621);
   }
   assert(count > 1000);
 }
-assert.equal(new Set(groups.flat()).size, 621);
+assert.equal(new Set(groups.flat()).size, 622);
 assert.equal(
   layers.reduce((s, l) => s + l.indices.length / 3, 0),
-  335339,
+  336003,
 );
 // The optional software cache may replay only the two moving kinds.
 // Account for every index once, including the alternating ventricular
@@ -121,7 +121,7 @@ for (let mode = 0; mode < Q.sets.length; mode++) {
     assert(samples.every((x, i) => !i || x < samples[i - 1]));
   }
 }
-assert.equal(parts.size, 617); // Four upper cervical surfaces are outside the trunk.
+assert.equal(parts.size, 618); // Four upper cervical surfaces are outside the trunk.
 const has = (mode, key) => Q.catalog(mode).some(([, rows]) => rows.some((p) => p.key === key));
 assert(has(0, 'FJ2428') && has(2, 'FJ2428') && !has(3, 'FJ2428'));
 assert(has(1, 'lung-right-upper') && !has(2, 'lung-right-upper'));
@@ -131,6 +131,183 @@ assert(portal.length > 0);
 for (const { key } of portal) {
   assert(!has(1, key) && !has(4, key));
   assert.equal(has(0, key), has(2, key));
+}
+// The aperture must contain the actual projected vertices, not just a
+// label or an unposed box. Project through the independent world path.
+{
+  const {
+    Math: { Mat4, Vec3 },
+    PathwayMesh: PM,
+  } = globalThis.HWMStudio;
+  const id = (k) => B.anatomy().ranges.get(k).id;
+  assert(has(0, 'FJ2630') && has(3, 'FJ2630'));
+  assert.deepEqual(
+    groups[4].map((p) => p.key),
+    ['FJ2629', 'FJ2630'],
+  );
+  assert.deepEqual(
+    PM.build().bins[4].map((p) => p.key),
+    ['FJ2629'],
+  );
+  assert.deepEqual(UI.request('몸속 췌장 투시창'), { windowPart: 'FJ2629', mode: 3, opening: 100 });
+  assert.deepEqual(UI.request('몸속 췌관 투시창 80% 열어줘'), UI.request('REVEAL pancreatic duct 80%'));
+  assert.deepEqual(UI.request('reveal FJ3145 20%'), { windowPart: 'FJ3145', mode: 4, opening: 20 });
+  for (const text of [
+    '췌장 투시창',
+    '몸속 췌장 투시창 101%',
+    'reveal unknown',
+    'reveal pancreas 1.1x',
+    '몸속 췌관 투시창 열고 물 한 병 마시기',
+    '몸속 FJ2629 투시창 75g',
+    'reveal pancreas then walk',
+  ]) {
+    assert.equal(UI.request(text), null);
+  }
+  const matrix = Mat4.fromRotationY(1.15);
+  matrix[12] = -0.46;
+  matrix[13] = 0.84;
+  matrix[14] = 2.11;
+  const center = Q.point(matrix, [0, Q.anchor + 0.219, 0]);
+  function camera(theta, w, h) {
+    const axis = M.unit([Math.sin(theta), 0.18, Math.cos(theta)]);
+    const eye = M.add(center, M.scale(axis, 1.8));
+    const proj = Mat4.perspective(1.32, w / h, 0.02, 6);
+    proj[8] = 0.16;
+    proj[9] = -0.13;
+    return { eye, axis, vp: Mat4.multiply(proj, Mat4.lookAt(eye, center, [0, 1, 0])) };
+  }
+  const section = { mode: 3, selected: id('FJ2629'), opening: 100, air: 0.5, pump: 0.1, volume: 150 };
+  for (const overrides of [
+    { opening: 0 },
+    { selected: 0 },
+    { solo: true },
+    { gastric: true },
+    { swallow: true },
+    { mode: 5 },
+    { mode: 2 },
+  ]) {
+    assert.equal(Q.aperture(matrix, camera(0, 800, 600), { ...section, ...overrides }, 800, 600), null);
+  }
+  for (const mode of [0, 1, 2, 3, 4]) {
+    for (const [, rows] of Q.catalog(mode)) {
+      for (const part of rows) {
+        const input = { ...section, mode, selected: part.id };
+        const q = Q.aperture(matrix, camera(1, 800, 600), input, 800, 600);
+        assert(q && [...q.axes, ...q.frame].every(Number.isFinite), part.key);
+        assert(q.axes[0] * q.axes[3] - q.axes[1] * q.axes[2] > 0);
+      }
+    }
+  }
+  for (const [key, mode, i] of [
+    ['FJ2629', 3, 4],
+    ['FJ2630', 3, 4],
+    ['FJ2428', 1, 7],
+    ['lung-right-upper', 1, 8],
+    ['FJ3149', 4, 6],
+    ['FJ3147', 4, 5],
+    ['FJ2564', 0, 1],
+  ])
+    project(key, mode, i, false);
+  function project(key, mode, i, refined) {
+    const displayed = Q.anatomy(refined).layers;
+    for (const [theta, w, h, m] of [
+      [0, 390, 844, 0],
+      [1.4, 1280, 610, 0.57],
+      [3.5, 720, 835, 1],
+    ]) {
+      const view = camera(theta, w, h),
+        selected = id(key);
+      const input = { ...section, selected, mode, refined, pump: m, air: 1 - m, volume: 100 + 415 * m };
+      const mask = Q.aperture(matrix, view, input, w, h);
+      const { frame, axes: a } = mask;
+      const small = Q.aperture(matrix, view, { ...input, opening: 50 }, w, h);
+      equal(frame, small.frame);
+      equal(
+        small.axes,
+        a.map((v) => v * 2),
+      );
+      const full = Q.aperture(matrix, view, input, 2 * w, 2 * h);
+      equal(full.frame, frame);
+      equal(full.axes, a);
+      const layer = i === 6 ? PM.rig.deform(layers[i], PM.pose(input.volume, true)) : displayed[i];
+      const v = layer.vertices,
+        p = [];
+      let max = 0,
+        rear = Infinity;
+      for (let j = 0; j < v.length; j += 12) {
+        if (v[j + 10] % 4096 !== selected) continue;
+        B.pose(v[j], v[j + 1], v[j + 2], Math.floor(v[j + 10] / 4096), input.pump, input.air, p);
+        if (p[1] < Q.anchor + (i === 7 && mode === 1 ? 0.279 : -0.129) || p[1] > Q.anchor + 0.557) continue;
+        const loc = Q.point(matrix, p);
+        const ndc = Vec3.transformMat4(loc, view.vp);
+        const x = 0.5 * (1 + ndc[0]) - frame[0],
+          y = 0.5 * (1 + ndc[1]) - frame[1];
+        max = Math.max(max, Math.hypot(x * a[0] + y * a[1], x * a[2] + y * a[3]));
+        rear = Math.min(
+          rear,
+          M.sub(loc, center).reduce((v, d, i) => v + d * view.axis[i], 0),
+        );
+      }
+      assert(max > 0 && max < 0.94, key + ' ' + max);
+      near(frame[2], rear - 0.002);
+    }
+  }
+  // Switch resolutions after warming the offset cache. Both views use
+  // the same atlas IDs, but the two meshes have different vertex orders.
+  async function detail() {
+    assert(!Q.detailed());
+    assert.equal(Q.anatomy(true), Q.anatomy());
+    const [a, b] = await Promise.all([Q.refine(), Q.refine()]);
+    assert.equal(a, b);
+    assert.equal(Q.anatomy(true), a);
+    assert.equal(Q.anatomy().layers, layers);
+    assert.equal(a.groups, groups);
+    a.layers.forEach((l, i) => assert.equal(l === layers[i], i !== 4));
+    const pancreas = globalThis.HWMStudio.Pancreas;
+    const source = await pancreas.native();
+    const mesh = a.layers[4];
+    const [fixed, moving] = Q.motionRanges(mesh);
+    assert.deepEqual(moving, []);
+    assert.deepEqual(fixed, [[0, mesh.triangles * 3]]);
+    let start = 0,
+      face = 0;
+    for (const original of groups[4]) {
+      const p = source.byKey.get(original.key);
+      const tag = layers[4].vertices.findIndex((v, i) => i % 12 === 10 && v % 4096 === original.id);
+      assert(tag > 0);
+      for (let k = 0; k < p.n; k++) {
+        const j = (start + k) * 12;
+        for (let q = 0; q < 3; q++) {
+          near(mesh.vertices[j + q] * 1000, p.v[k * 8 + q] + pancreas.center[q], 0.0001);
+          near(mesh.vertices[j + q + 3], p.v[k * 8 + q + 3]);
+        }
+        equal(
+          [7, 9, 10].map((q) => mesh.vertices[j + q]),
+          [7, 9, 10].map((q) => layers[4].vertices[tag - 10 + q]),
+        );
+        const ao = p.v[k * 8 + 6];
+        near(mesh.vertices[j + 11], p.key === 'FJ2629' ? 0.52 + 0.48 * ao : ao);
+      }
+      for (const index of p.faces) assert.equal(mesh.indices[face++], start + index);
+      start += p.n;
+      const { lo, hi } = a.bounds[4].get(original.id);
+      const expected = Q.point(
+        I,
+        lo.map((x, i) => (x + hi[i]) / 2),
+      );
+      equal(Q.center(3, original.id, true), expected);
+    }
+    assert.equal(start, mesh.count);
+    assert.equal(face, 3 * mesh.triangles);
+    assert(mesh.triangles > layers[4].triangles);
+    for (const refined of [true, false, true]) {
+      for (const k of ['FJ2629', 'FJ2630']) project(k, 3, 4, refined);
+    }
+  }
+  detail().catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });
 }
 const rig = F.create(R.build());
 // Reconstruct the displayed mesh independently of the macro camera.

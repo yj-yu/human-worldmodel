@@ -8499,6 +8499,103 @@ def test_pancreas_lazy_verified_study_probes_the_same_surface_offline(staged_pag
     assert not requests
 
 
+def test_home_aperture_falls_back_to_the_same_duct_without_webgl(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/home-duct", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#pn-stage[data-part="FJ2630"][data-resolution="full"]')
+    assert not page.locator("#hm-root").count()
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-root[data-mode]")
+    page.fill("#hm-input", "몸속 췌장 투시창")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#pn-stage[data-part="FJ2629"]')
+
+
+def test_webgl_home_window_picks_the_exposed_part_and_preserves_the_day(staged_page):
+    stub, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page = stub.context.browser.new_page(
+        viewport={"width": 1440, "height": 900}, reduced_motion="reduce"
+    )
+    errors = []
+    page.on("pageerror", errors.append)
+    page.set_default_timeout(70000)
+
+    def still(key, size):
+        page.wait_for_selector(
+            f'#hm-root:not([data-quick]) #hm-section[data-part="{key}"][data-window="{size}"]'
+        )
+
+    def day():
+        return page.locator("#hm-root").evaluate("""n=>{
+            const {minute,x,z,actions}=n.dataset;
+            return [minute,x,z,actions,n.querySelector('#hm-vitals').textContent];
+        }""")
+
+    try:
+        if not page.evaluate("!!document.createElement('canvas').getContext('webgl2')"):
+            pytest.skip("WebGL 2 unavailable")
+        # Only this optional, content-addressed slice is unavailable.
+        url = "**/assets/hwm_pancreas-*"
+        page.route(url, lambda route: route.abort())
+        page.goto(base + "#world/home-pancreas", wait_until="domcontentloaded")
+        page.wait_for_selector("#opening", state="hidden")
+        page.wait_for_selector('#hm-section[data-resolution="fallback"]')
+        still("FJ2629", 100)
+        initial = day()
+        page.unroute(url)
+        quality = page.locator('[data-hm="section-native"]')
+        quality.click()
+        page.wait_for_selector('#hm-section[data-resolution="full"]')
+        quality.click()
+        page.wait_for_selector('#hm-section[data-resolution="overview"]')
+        quality.click()
+        page.wait_for_selector('#hm-section[data-resolution="full"]')
+        still("FJ2629", 100)
+        # The ray meets the visible pancreas in the aperture. Picking it
+        # again deselects it and closes the window. This same ray must
+        # now hit the stomach, which is anterior to the gland.
+        page.mouse.click(710, 377)
+        still("", 0)
+        page.mouse.click(710, 377)
+        still("FJ2564", 0)
+        page.fill("#hm-input", "몸속 췌관 투시창 80%")
+        page.press("#hm-input", "Enter")
+        still("FJ2630", 80)
+        focus = page.locator('[data-hm="section-frame"]')
+        assert focus.get_attribute("aria-pressed") == "true"
+        focus.click()
+        assert focus.get_attribute("aria-pressed") == "false"
+        page.press("#hm-aperture", "ArrowLeft")
+        assert page.inner_text("#hm-aperture-value") == "79%"
+        page.click('[data-hm="pancreas-study"]')
+        page.wait_for_selector('#pn-stage[data-part="FJ2630"][data-resolution="full"]')
+        page.keyboard.press("Escape")
+        still("FJ2630", 79)
+        assert quality.get_attribute("aria-pressed") == "true"
+        assert focus.get_attribute("aria-pressed") == "false"
+        page.context.set_offline(True)
+        page.click('[data-hm="section-solo"]')
+        assert page.is_hidden("#hm-aperture")
+        page.click('[data-hm="section-solo"]')
+        assert page.input_value("#hm-aperture") == "79"
+        page.click('[data-hm="section-window"]')
+        assert page.input_value("#hm-aperture") == "0"
+        page.set_viewport_size({"width": 320, "height": 568})
+        page.select_option("#hm-structure", "870")
+        still("FJ2629", 100)
+        assert page.locator("#hm-section").evaluate("n=>n.scrollWidth<=n.clientWidth")
+        assert day() == initial
+        assert page.get_attribute("#hm-root", "data-section-error") is None
+        assert not errors
+    finally:
+        page.close()
+
+
 def test_webgl_pancreas_and_home_return_to_the_same_cutaway(staged_page):
     stub, base, hold, _ = staged_page
     for release in hold.values():

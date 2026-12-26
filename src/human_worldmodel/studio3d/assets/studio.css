@@ -67023,10 +67023,27 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 }
 
 /* Pancreatic region. All distances and layers share one atlas frame. */
-#hm-root #hm-section [data-hm='pancreas-study'] {
-  width: 100%;
-  color: #ffe1b7;
+#hm-root #hm-section .hm-detail-links {
+  display: flex;
+  grid-column: 1/-1;
+  gap: 5px;
   margin-top: 7px;
+}
+#hm-root #hm-section [data-hm='section-native'] {
+  border: 1px solid #8ab8c438;
+  background: #162f3c;
+  color: #c9dae8;
+  padding-inline: 12px;
+}
+#hm-root #hm-section [data-hm='section-native'][aria-pressed='true'] {
+  color: #b3fff4;
+  border-color: #7bead991;
+  background: #14615e67;
+}
+#hm-root #hm-section [data-hm='pancreas-study'] {
+  min-width: 0;
+  flex: 1;
+  color: #ffe1b7;
   background: #52371dbd;
   border-color: #ffbf7c6b;
 }
@@ -67497,4 +67514,40 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   #br-combinations summary {padding: 10px 8px}
   #br-combinations[open] summary {margin-inline:-8px}
   #br-combinations[open] {padding-inline:8px}
+}
+
+/* Projected aperture on the visible shirt and trousers only. */
+#hm-root #hm-section #hm-aperture-row {
+  grid-template-columns: auto minmax(0,1fr) 34px auto;
+  margin-top: 2px;
+  padding-top: 1px;
+  border-top: 0;
+}
+#hm-root #hm-section :is([data-hm='section-window'],[data-hm='section-frame']) {
+  min-height: 28px;
+  background: #162f3c;
+  color: #c9dae8;
+  border: 1px solid #8ab8c438;
+}
+#hm-root #hm-section :is([data-hm='section-window'],[data-hm='section-frame'])[aria-pressed='true'] {
+  color: #b3fff4;
+  border-color: #7bead991;
+  background: #14615e67;
+}
+#hm-root #hm-aperture {
+  width: 100%;
+  min-width: 0;
+  height: 29px;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #78e6d3;
+}
+#hm-aperture-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  #hm-root #hm-section :is([data-hm='section-window'],[data-hm='section-frame']) {min-height:24px}
+  #hm-root #hm-aperture {height:24px}
 }

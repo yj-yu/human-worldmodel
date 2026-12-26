@@ -33,6 +33,10 @@
     muscle: true,
     side: 0,
     selected: 0,
+    opening: 0,
+    framed: false,
+    native: true,
+    refined: false,
     solo: false,
     azimuth: 0,
     tilt: 0,
@@ -41,6 +45,40 @@
     ribs: true,
     contrast: 1,
   });
+  // Resolve explicit viewing requests only. No action, medication, meal
+  // or dose silently becomes a change to a displayed part.
+  function windowFor(key, size = 100) {
+    const atlas = S.Body.anatomy();
+    const part = atlas.ranges.get(key);
+    if (!part) return null;
+    for (const mode of [3, 4, 1, 2, 0]) {
+      if (S.HomeSection.catalog(mode).some(([, rows]) => rows.includes(part)))
+        return { windowPart: key, mode, opening: size };
+    }
+    return null;
+  }
+  function request(text) {
+    if (typeof text !== 'string' || text.length > 144) return null;
+    const line = text.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
+    const match =
+      /^몸속 (.+?) 투시창(?: (\d{1,3})\s*%)?(?: 열어\s*줘)?[.!]?$/u.exec(line) ||
+      /^reveal (.+?)(?: (\d{1,3})\s*%)?[.!]?$/u.exec(line);
+    if (!match) return null;
+    const size = Number(match[2] ?? 100);
+    if (size > 100) return null;
+    const name = match[1];
+    const aliases = new Map([
+      ['췌장', 'FJ2629'],
+      ['pancreas', 'FJ2629'],
+      ['췌관', 'FJ2630'],
+      ['pancreatic duct', 'FJ2630'],
+    ]);
+    if (aliases.has(name)) return windowFor(aliases.get(name), size);
+    const rows = S.Body.anatomy().parts.filter((p) =>
+      [p.key, p.ko, p.name].some((n) => n?.toLowerCase() === name),
+    );
+    return rows.length === 1 ? windowFor(rows[0].key, size) : null;
+  }
   function markup(t) {
     const { btn } = S.HomeView,
       { icon } = S.WorldView;
@@ -59,13 +97,22 @@
   <label class="hm-section-peel"><span>${t('단면 깊이', 'Slice depth')}</span>
   <input type="range" id="hm-peel" min="0" max="100" value="0">
   <output for="hm-peel" id="hm-peel-value">0%</output></label>
+  <div class="hm-section-peel" id="hm-aperture-row" hidden>
+    ${btn('section-window', t('선택한 구조 앞의 조직 가리기', 'Hide tissue in front of this structure'), t('투시창', 'Reveal'), '', 'aria-pressed="false"')}
+    <input type="range" id="hm-aperture" min="0" max="100" step="1" value="0" aria-label="${t('투시창 크기', 'Window size')}">
+    <output id="hm-aperture-value" for="hm-aperture"></output>
+    ${btn('section-frame', t('선택한 구조 중심으로 확대', 'Frame the selected structure'), t('확대', 'Focus'), '', 'aria-pressed="false"')}
+  </div>
   <div class="hm-section-more">
    ${btn('section-ribs', t('뼈 윤곽', 'Bone guide'), '', '', 'aria-pressed="true"')}
    ${btn('section-faint', t('옅게 보기', 'Fade'), '', '', 'aria-pressed="false"')}
    ${btn('section-side', t('표시할 쪽 바꾸기', 'Switch side'), t('양쪽', 'Both sides'), '', 'hidden')}
    ${btn('section-detail', t('몸속 창', 'Details'), t('몸속 창', 'Details') + icon('more', 13))}
   </div>
-  ${btn('pancreas-study', t('췌장과 췌관 3D 열기', 'Open pancreas and duct in 3D'), icon('focus', 14) + t('췌장 3D · 단면 열기', 'Pancreas in 3D · Sections'), '', 'hidden')}
+  <div class="hm-detail-links" hidden>
+  ${btn('section-native', t('췌장과 췌관 원본 표면', 'Full pancreas and duct surfaces'), t('원본', 'Full'), '', 'hidden aria-pressed="false"')}
+  ${btn('pancreas-study', t('췌장과 췌관 3D 열기', 'Open pancreas and duct in 3D'), icon('focus', 14) + t('췌장 3D · 단면 열기', 'Pancreas in 3D · Sections'))}
+  </div>
   <div id="hm-section-note"></div>
   </aside>`;
   }
@@ -119,6 +166,64 @@
     let listMode = -1,
       serial = 0,
       pending = null;
+    const aperture = $('aperture');
+    function windowSize() {
+      const available = state.selected && state.mode < 5 && !state.solo;
+      $('aperture-row').hidden = !available;
+      press('frame', state.framed);
+      button('frame').textContent = state.framed ? t('복귀', 'Back') : t('확대', 'Focus');
+      aperture.value = state.opening;
+      const label = state.opening ? state.opening + '%' : t('닫힘', 'Off');
+      $('aperture-value').textContent = label;
+      aperture.setAttribute('aria-valuetext', label);
+      press('window', !!state.opening);
+      panel.dataset.window = String(available ? state.opening : 0);
+    }
+    // Preserve the user's resolution preference across the lab round-trip.
+    // A late download must never replace a new selection or a closed day.
+    const resolution = button('native');
+    let requestId = 0;
+    function quality(name) {
+      state.refined = name === 'full';
+      panel.dataset.resolution = name;
+      resolution.hidden = !name;
+      resolution.disabled = name === 'loading';
+      press('native', state.refined);
+      const label =
+        name === 'fallback'
+          ? t('다시 받기', 'Retry')
+          : name === 'loading'
+            ? t('받는 중…', 'Loading…')
+            : name === 'full'
+              ? t('원본', 'Full')
+              : t('간략', 'Basic');
+      resolution.textContent = label;
+      const title =
+        name === 'fallback'
+          ? t(
+              '원본을 열지 못해 간략 모델로 표시 중입니다. 다시 받기',
+              'Showing basic mesh. Retry full download',
+            )
+          : t('췌장과 췌관 원본 표면', 'Full pancreas and duct surfaces');
+      resolution.title = title;
+      resolution.setAttribute('aria-label', title);
+    }
+    function selectMesh(key) {
+      const token = ++requestId;
+      if (key !== 'FJ2629' && key !== 'FJ2630') return quality('');
+      if (!state.native) return quality('overview');
+      if (S.HomeSection.detailed()) return quality('full');
+      quality('loading');
+      function finish(name) {
+        if (signal.aborted || requestId !== token) return;
+        quality(name);
+        if (!panel.hidden) redraw();
+      }
+      S.HomeSection.refine().then(
+        () => finish('full'),
+        () => finish('fallback'),
+      );
+    }
     function choose(id) {
       pending = null;
       serial++;
@@ -126,14 +231,20 @@
         state.solo = false;
         state.zoom = 1;
       }
+      if (!id) {
+        state.opening = 0;
+        state.framed = false;
+      }
       state.selected = id;
+      windowSize();
       const part = id ? S.Body.anatomy().byId[id] : null;
       parts.value = String(id);
       parts.title = part
         ? t(part.ko, part.name) + ' · ' + part.key
         : t('구조를 직접 누르거나 목록에서 고르세요', 'Tap a structure or choose from the list');
       panel.dataset.part = part?.key || '';
-      scope.querySelector('[data-hm="pancreas-study"]').hidden = !S.Pancreas.keys.includes(part?.key);
+      panel.querySelector('.hm-detail-links').hidden = !S.Pancreas.keys.includes(part?.key);
+      selectMesh(part?.key);
       button('solo').disabled = !id;
       press('solo', state.solo);
     }
@@ -159,6 +270,7 @@
       'change',
       () => {
         choose(Number(parts.value));
+        if (state.selected && state.mode < 5 && !state.solo) state.opening = 100;
         state.peel = 0;
         update();
         redraw();
@@ -209,10 +321,20 @@
       panel.dataset.muscle = String(limb && state.muscle);
       panel.dataset.extended = String(state.mode === 5 && !covered && state.extended);
       press('faint', state.contrast < 1);
+      windowSize();
       slider.value = state.peel;
       $('peel-value').textContent = state.peel + '%';
       slider.setAttribute('aria-valuetext', state.peel + '%');
     };
+    aperture.addEventListener(
+      'input',
+      () => {
+        state.opening = aperture.valueAsNumber;
+        windowSize();
+        interactive();
+      },
+      { signal },
+    );
     slider.addEventListener(
       'input',
       () => {
@@ -249,6 +371,14 @@
         Object.assign(state, neutral());
         populate();
         choose(0);
+      } else if (k === 'section-native' && !resolution.hidden && !resolution.disabled) {
+        state.native = !state.refined;
+        selectMesh(panel.dataset.part);
+      } else if (k === 'section-frame' && state.selected && state.mode < 5 && !state.solo) {
+        state.framed = !state.framed;
+        state.zoom = 1;
+      } else if (k === 'section-window' && state.selected && state.mode < 5 && !state.solo) {
+        state.opening = state.opening ? 0 : 100;
       } else if (k === 'section-solo' && state.selected) {
         state.solo = !state.solo;
         state.zoom = state.solo ? 1.59 : 1;
@@ -449,5 +579,5 @@
       },
     };
   }
-  S.HomeSectionView = Object.freeze({ create, markup, readings, neutral });
+  S.HomeSectionView = Object.freeze({ create, markup, readings, neutral, request, windowFor });
 })(globalThis);

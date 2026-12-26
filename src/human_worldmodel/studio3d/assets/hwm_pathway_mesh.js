@@ -98,7 +98,7 @@
         offset = 12 * p.layerVertex;
       const row = detail.get(p.key);
       const n = row ? row.xyz.length / 3 : p.n;
-      const normals = row ? S.Math.computeSmoothNormals(row.xyz, row.faces) : null;
+      const normals = row ? (row.normals ?? S.Math.computeSmoothNormals(row.xyz, row.faces)) : null;
       const tint = palette(p);
       const branch =
         bucket(p) === 7 &&
@@ -321,8 +321,8 @@
     return path.map((p) => U.distal(p[0] * 1000, p[1] * 1000, p[2] * 1000, state, []).map((x) => x * 0.001));
   }
   // Reuse the same atlas coordinates for routes that enter above the diaphragm.
-  function surface(parts) {
-    return assemble(B.anatomy(), parts, new Map());
+  function surface(parts, detail = new Map()) {
+    return assemble(B.anatomy(), parts, detail);
   }
   S.PathwayMesh = Object.freeze({ build, comparisonLayers, rig, pose, signal, shifted, sections, surface });
 })(globalThis);

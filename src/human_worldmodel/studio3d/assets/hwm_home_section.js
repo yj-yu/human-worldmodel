@@ -15,13 +15,18 @@
   }
   // Disjoint surfaces are shared with the flow explorer. Extend those
   // meshes with the colon, lungs and pulmonary tree of the overview atlas.
-  let cache;
-  function anatomy() {
+  let cache, fine;
+  function anatomy(refined = false) {
+    if (refined && fine) return fine;
     if (cache) return cache;
     const P = S.PathwayMesh;
     const groups = P.build().bins.slice();
     const atlas = S.Body.anatomy();
     const layers = P.build().studyLayers.slice();
+    // Only the cutaway needs the duct. Do not add another insulin signal
+    // or change the part ownership in the metabolic pathway explorer.
+    groups[4] = [...groups[4], atlas.ranges.get('FJ2630')];
+    layers[4] = P.surface(groups[4]);
     const add = (test) => {
       const parts = atlas.parts.filter(test);
       groups.push(parts);
@@ -38,6 +43,37 @@
     add((p) => ['pulmonary veins', 'pulmonary arteries', 'bronchi'].includes(p.group));
     cache = { groups, layers, bounds: layers.map(indexLayer) };
     return cache;
+  }
+  // Borrow only the two registered surfaces from the optional pancreas
+  // study. PathwayMesh handles the same ID, pigment and AO conventions for
+  // both resolutions. The atlas and the pathway keep their original data.
+  async function refine() {
+    if (fine) return fine;
+    const P = S.Pancreas;
+    const { byKey } = await P.native();
+    if (fine) return fine;
+    const { groups, layers, bounds } = anatomy();
+    const detail = new Map();
+    for (const { key } of groups[4]) {
+      const { n, v, faces } = byKey.get(key);
+      const xyz = new Float64Array(n * 3),
+        normals = new Float32Array(n * 3),
+        light = new Float32Array(n);
+      for (let k = 0; k < n; k++) {
+        for (let a = 0; a < 3; a++) {
+          xyz[3 * k + a] = v[8 * k + a] + P.center[a];
+          normals[3 * k + a] = v[8 * k + a + 3];
+        }
+        light[k] = v[8 * k + 6];
+      }
+      detail.set(key, { xyz, normals, faces, light });
+    }
+    const mesh = S.PathwayMesh.surface(groups[4], detail);
+    const data = { groups, layers: layers.slice(), bounds: bounds.slice() };
+    data.layers[4] = mesh;
+    data.bounds[4] = indexLayer(mesh);
+    fine = data;
+    return fine;
   }
   // Reconstruct a centre for each horizontal slice of FJ2563 from the
   // actual triangle intersections. Vertex averages would bias the axis
@@ -161,9 +197,9 @@
     choices.set(mode, parts);
     return parts;
   }
-  function center(mode, id) {
+  function center(mode, id, refined = false) {
     if (!id) return null;
-    const { bounds } = anatomy();
+    const { bounds } = anatomy(refined);
     for (const i of sets[mode][1]) {
       const span = bounds[i].get(id);
       if (visible(mode, i, span)) return local(span.lo.map((v, j) => (v + span.hi[j]) / 2));
@@ -174,7 +210,7 @@
   // the current camera direction. Leave a thin far edge at full depth.
   // The slider is dimensionless and does not assert a measured depth.
   const midY = anchor + 0.219;
-  function plane(matrix, eye, mode, percent, only = 0) {
+  function plane(matrix, eye, mode, percent, only = 0, refined = false) {
     const focus = point(matrix, [0, midY, 0]);
     if (percent <= 0) return [...focus, 1];
     const normal = M.unit(M.sub(eye, focus));
@@ -184,7 +220,7 @@
       z = -component(8);
     let near = -Infinity,
       far = Infinity;
-    const { layers } = anatomy();
+    const { layers } = anatomy(refined);
     for (const i of sets[mode][1]) {
       const v = layers[i].vertices;
       const lo = anchor + (i === 7 && mode === 1 ? 0.279 : -0.129);
@@ -203,6 +239,123 @@
       }
     }
     return [...focus, near > far ? near - ((near - far) * 0.97 * percent) / 100 : 1];
+  }
+  // A camera-space opening removes only anatomy between the viewer and
+  // the back of a selected torso structure. Coordinates are bottom-up UVs
+  // like the atlas target. This is a viewing aid, not a physical section.
+  const offsets = new WeakMap();
+  function selectedOffsets(layer, id) {
+    if (!offsets.has(layer)) offsets.set(layer, new Map());
+    const table = offsets.get(layer);
+    let a = table.get(id);
+    if (!a) {
+      const v = layer.vertices;
+      const starts = [];
+      for (let j = 0; j < v.length; j += 12) if (v[j + 10] % 4096 === id) starts.push(j);
+      a = new Uint32Array(starts);
+      table.set(id, a);
+    }
+    return a;
+  }
+  function aperture(matrix, view, section, width, height) {
+    const { mode, selected, solo, opening, volume, pump, air } = section;
+    if (!selected || solo || !(opening > 0) || mode >= 5 || section.gastric || section.swallow) return null;
+    const { layers, bounds } = anatomy(section.refined);
+    const i = sets[mode][1].find((k) => visible(mode, k, bounds[k].get(selected)));
+    if (i === undefined) return null;
+    const starts = selectedOffsets(layers[i], selected);
+    // Use the same deformers as the rasterizers. Read only the selected
+    // structure and ignore hidden shell vertices in the bladder model.
+    const P = S.PathwayMesh;
+    const v =
+      i === 6 ? P.rig.deform(layers[i], P.pose(volume, omitPortal(mode))).vertices : layers[i].vertices;
+    const at = point(matrix, [0, midY, 0]);
+    const f = M.unit(M.sub(view.eye, at));
+    const vp = S.Math.Mat4.multiply(view.vp, matrix);
+    const lo = i === 7 && mode === 1 ? 0.279 : -0.129;
+    const hi = i === 7 && mode === 4 ? 0.28 : 0.557;
+    const points = new Float64Array(starts.length * 2);
+    const p = [];
+    const axis = (k) => matrix[k] * f[0] + matrix[k + 1] * f[1] + matrix[k + 2] * f[2];
+    const dx = axis(0),
+      dy = axis(4),
+      dz = axis(8);
+    let n = 0,
+      rear = Infinity;
+    for (const j of starts) {
+      S.Body.pose(v[j], v[j + 1], v[j + 2], Math.floor(v[j + 10] / 4096), pump, air, p);
+      const x = -p[0],
+        y = p[1] - anchor,
+        z = -p[2];
+      if (y < lo || y > hi) continue;
+      const w = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
+      if (!(w > 1e-6)) continue;
+      points[n++] = 0.5 * width * (1 + (vp[0] * x + vp[4] * y + vp[8] * z + vp[12]) / w);
+      points[n++] = 0.5 * height * (1 + (vp[1] * x + vp[5] * y + vp[9] * z + vp[13]) / w);
+      rear = Math.min(rear, x * dx + (y + anchor - midY) * dy + z * dz);
+    }
+    if (!n) return null;
+    return ellipse(points, n, width, height, rear, opening);
+  }
+  // Fit the axes to the screen projection, then expand to contain every
+  // projected vertex. Boundaries remain stable for nearly circular parts
+  // and usable for very narrow ducts, regardless of render resolution.
+  function ellipse(points, n, width, height, rear, opening) {
+    let mx = 0,
+      my = 0;
+    for (let k = 0; k < n; k += 2) {
+      mx += points[k];
+      my += points[k + 1];
+    }
+    mx *= 2 / n;
+    my *= 2 / n;
+    let xx = 0,
+      xy = 0,
+      yy = 0;
+    for (let k = 0; k < n; k += 2) {
+      const x = points[k] - mx,
+        y = points[k + 1] - my;
+      xx += x * x;
+      xy += x * y;
+      yy += y * y;
+    }
+    const angle = 0.5 * Math.atan2(2 * xy, xx - yy);
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    let left = Infinity,
+      right = -Infinity,
+      bottom = Infinity,
+      top = -Infinity;
+    for (let k = 0; k < n; k += 2) {
+      const x = points[k],
+        y = points[k + 1],
+        u = c * x + s * y,
+        v = c * y - s * x;
+      left = Math.min(left, u);
+      right = Math.max(right, u);
+      bottom = Math.min(bottom, v);
+      top = Math.max(top, v);
+    }
+    const u = 0.5 * (left + right),
+      v = 0.5 * (bottom + top);
+    const gutter = 0.015 * Math.min(width, height);
+    let a = 0.5 * (right - left) + gutter,
+      b = 0.5 * (top - bottom) + gutter;
+    let r2 = 1;
+    for (let k = 0; k < n; k += 2) {
+      const x = points[k],
+        y = points[k + 1];
+      const du = (c * x + s * y - u) / a,
+        dv = (c * y - s * x - v) / b;
+      r2 = Math.max(r2, du * du + dv * dv);
+    }
+    const size = 1.075 * Math.sqrt(r2) * clamp(opening, 1, 100) * 0.01;
+    a *= size;
+    b *= size;
+    return {
+      frame: [(c * u - s * v) / width, (s * u + c * v) / height, rear - 0.002, 1],
+      axes: [(c * width) / a, (s * height) / a, (-s * width) / b, (c * height) / b],
+    };
   }
   function indices(patches, accept = (p) => p.section) {
     return M.ranges(patches, accept);
@@ -243,7 +396,11 @@
         ? [0, 0.183, 0]
         : s.section.swallow
           ? [-0.021, 0.365, -0.028]
-          : (s.section.solo && center(mode, s.section.selected)) || [0, y, 0];
+          : ((s.section.solo || s.section.framed) && center(mode, s.section.selected, s.section.refined)) || [
+              0,
+              y,
+              0,
+            ];
     if (s.action?.kind === 'asleep' && !s.action.transfer)
       return { pivot: [x - aim[0], 0.85 - aim[2], z - aim[1]], angle: 0, bed: true };
     const { torso, turn, bend, lean } = S.HomeActor.trunk(s, posed);
@@ -349,6 +506,23 @@
         radius,
       };
     const preferred = low ? 0.34 : 0.142;
+    if (s.section.framed && selected && mode < 5 && !solo) {
+      const { bounds } = anatomy(s.section.refined);
+      const i = sets[mode][1].find((k) => visible(mode, k, bounds[k].get(selected)));
+      if (i !== undefined) {
+        // Fit the reference diagonal and an apron of nearby anatomy.
+        // The room camera still tests every ray against walls and props.
+        const { lo, hi } = bounds[i].get(selected);
+        const size = clamp(Math.hypot(...M.sub(hi, lo)) * 1.48, 0.133, 0.55);
+        return {
+          bearing: sink && mode === 4 ? Math.PI + 0.19 : 0.126,
+          preferred,
+          span: size,
+          width: size,
+          radius: Math.min(radius, 1.04),
+        };
+      }
+    }
     if (!rig || !S.HomeLimbs.active(s.section)) {
       if (mode === 4 && id === 'sofa') {
         // Sight between the resting forearms. In the oblique trunk view
@@ -467,7 +641,7 @@
     const extent = (Math.max(span / high, width / wide) * h) / zoom;
     const fov = clamp(
       2 * Math.atan(extent / (2 * best.distance)),
-      s.portrait?.eye || s.portrait?.snack ? 0.068 : 0.174,
+      s.portrait?.eye || s.portrait?.snack || s.section?.framed ? 0.068 : 0.174,
       1.883,
     );
     const shift = [(right - left) / w, (top - bottom) / h];
@@ -507,9 +681,12 @@
     point,
     local,
     anatomy,
+    refine,
+    detailed: () => !!fine,
     esophagus,
     sets,
     plane,
+    aperture,
     catalog,
     center,
     indices,

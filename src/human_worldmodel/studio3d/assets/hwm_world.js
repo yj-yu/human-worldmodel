@@ -1385,7 +1385,7 @@
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
-      const home = !useDemo && S.HomeIntent.link(text);
+      const home = !useDemo && (S.HomeIntent.link(text) || S.HomeSectionView.request(text));
       if (home) {
         if (updateTimer) compute(false, true);
         message('');
@@ -2641,6 +2641,8 @@
           '#world/walk-timing',
           '#world/stroll',
           '#world/walk-path',
+          '#world/home-pancreas',
+          '#world/home-duct',
           '#world/balcony',
           '#world/balcony-rain',
           '#world/balcony-snow',
@@ -2692,6 +2694,8 @@
       ['#world/walk-timing', ['apartment', { timing: true }]],
       ['#world/stroll', ['apartment', { stroll: true }]],
       ['#world/walk-path', ['apartment', { stroll: 'custom' }]],
+      ['#world/home-pancreas', ['apartment', { windowPart: 'FJ2629' }]],
+      ['#world/home-duct', ['apartment', { windowPart: 'FJ2630' }]],
       ['#world/balcony', ['apartment', { balcony: true }]],
       ['#world/balcony-rain', ['apartment', { balcony: true, sky: 'rain' }]],
       ['#world/balcony-snow', ['apartment', { balcony: true, sky: 'snow' }]],
