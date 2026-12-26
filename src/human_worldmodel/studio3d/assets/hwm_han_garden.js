@@ -8,9 +8,9 @@
   const { rail } = S.HanCity;
   const { marker, bench, lamp } = S.HanSigns;
   const { polygon } = S.HanParks;
-  const angle = 0.573,
-    origin = [-30, -25, angle];
-  const frame = H.frame(...origin);
+  const frame = S.HanParks.seonyuFrame;
+  const angle = frame.yaw,
+    origin = [frame.x, frame.z, angle];
   const bedrock = 0x998e79,
     stone = 0xbcb5a6,
     brick = 0x965335,
@@ -195,39 +195,247 @@
     }
     marker(m, p(-116, 27.58, 9.92), angle + pi / 2, 12);
   }
-  function columns(m, d, op, green, rnd) {
+  // Cast-iron pipes emerge through the former pumping station wall.
+  // Each flange has a ring of bolts. The return bends meet the grates.
+  function pipes(d, op, v, y) {
+    const { p } = op;
+    const end = p(89.04, v, y + 0.56);
+    const run = (a, b, r, c = 0x34332e, n = 14, cap = true) => d.rod(a, b, r, c, M.steel, n, r, cap);
+    run(p(88, v, y + 0.56), end, 0.328);
+    for (const u of [88.28, 88.65]) {
+      run(p(u, v, y + 0.56), p(u + 0.12, v, y + 0.56), 0.413, 0x493d32, 18);
+      for (let i = 0; i < 10; i++) {
+        const t = (i * tau) / 10,
+          dz = 0.373 * Math.sin(t),
+          dh = 0.56 + 0.373 * Math.cos(t);
+        run(p(u + 0.093, v + dz, y + dh), p(u + 0.166, v + dz, y + dh), 0.03, 0x75675a, 6);
+      }
+    }
+    const elbow = (t) => p(89.04 + 0.348 * Math.sin(t), v, y + 0.212 + 0.348 * Math.cos(t));
+    for (let j = 0; j < 5; j++) run(elbow((j * pi) / 10), elbow(((j + 1) * pi) / 10), 0.333);
+    run(elbow(pi / 2), p(89.388, v, y), 0.33);
+  }
+  function pumpingWall(m, d, op, y) {
+    const { box, slab, p, text } = op;
+    // Pale paving ends at the gravel. A narrow sill runs under the
+    // gallery windows. The main park walk is on top of this basement.
+    slab(88, 14.17, 91.12, 55.77, y + 0.013, 0xd8ceba, M.panel);
+    box(88.05, 25, y, 0.45, 3.74, 21.91, brick, M.brick);
+    box(88.21, 24.89, y + 1.14, 0.21, 2.41, 20.48, 0x466174, M.glazing);
+    for (let i = 0; i < 11; i++) {
+      const v = 14.68 + 2.04 * i;
+      box(88.34, v, y + 1.1, 0.112, 2.46, 0.059, iron, M.steel);
+    }
+    for (const v of [18.62, 23.65, 28.68]) {
+      box(89, v, y + 0.024, 1.6, 0.018, 1.54, iron, M.steel);
+      for (let i = -7; i <= 7; i++) box(89, v + 0.091 * i, y + 0.041, 1.61, 0.022, 0.039, 0x726e62, M.steel);
+      pipes(d, op, v, y + 0.036);
+    }
+    box(88.39, 25, 10.04, 0.63, 0.29, 22.57, 0x776b5b, M.concrete, stone);
+    box(88.31, 32.73, y + 0.048, 0.31, 2.57, 2.37, 0x48504e, M.glazing);
+    box(88.46, 32.73, y + 2.51, 0.28, 0.69, 2.92, 0x453d33, M.steel);
+    text(88.61, 32.73, y + 2.858, 5, 2.67, -pi / 2);
+    for (const side of [-1, 1])
+      box(88.5, 32.73 + 0.105 * side, y + 0.71, 0.06, 0.79, 0.052, 0xcdbeaa, M.steel);
+    // Footing of the old filter and a pair of low concrete benches.
+    box(89.76, 54.47, y, 3.14, 0.94, 2.94, bedrock, M.concrete, stone);
+    for (let i = 0; i < 2; i++) {
+      const u = 88.91 + i * 1.65;
+      m.disk(p(u, 54.44, y + 0.96), 0.61, 0x525552, M.steel, 22);
+      m.disk(p(u, 54.44, y + 0.97), 0.53, 0x80684f, M.steel, 22);
+      box(u, 52.44, y, 1.51, 0.37, 0.56, 0x696253, M.concrete, stone);
+      box(u, 52.44, y + 0.36, 1.57, 0.11, 0.6, stone);
+    }
+    for (const v of [25.83, 43.49]) {
+      const u = v < 35 ? 100.61 : 96.38;
+      box(u, v, y, 5.38, 0.39, 0.43, 0x8a806e, M.concrete);
+      for (const i of [-1, 0, 1]) box(u, v + i * 0.18, y + 0.386, 5.48, 0.064, 0.17, 0x62452e, M.deck);
+    }
+  }
+  function creeper(m, d, op, green, rnd, u, v, y, h) {
+    const { box, p } = op;
+    const c = H.mult(0x68803c, 0.84 + 0.33 * rnd());
+    // The load-bearing concrete core is visible through the vines.
+    box(u, v, y, 0.73, h, 0.73, 0xa69c88, M.concrete);
+    box(u, v, y + h, 0.87, 0.097, 0.87, stone, M.concrete);
+    const base = p(u, v, y);
+    m.disk(add(base, up, 0.006), 0.69, 0x6c5435, M.soil, 12);
+    const phase = tau * rnd();
+    const tip = (a, r, t) => p(u + Math.cos(a) * r, v + Math.sin(a) * r, y + h * t);
+    for (let i = 0; i < 6; i++) {
+      let a = phase + (i * tau) / 6,
+        b = tip(a, 0.34, 0);
+      for (let j = 1; j <= 5; j++) {
+        const t = j * 0.2;
+        a += rnd() * 0.88 - 0.38;
+        const e = tip(a, 0.46 + 0.072 * rnd(), t);
+        d.rod(b, e, 0.055 - 0.023 * t, 0x523925, M.bark, 4, 0.049 - 0.024 * t);
+        b = e;
+      }
+    }
+    // Vary both the height and width of every segment so sunlight
+    // reaches the surface in patches. Use the same shell for shadows.
+    let previous;
+    for (let j = 0; j <= 5; j++) {
+      const t = j * 0.2,
+        ring = [];
+      for (let i = 0; i < 9; i++) {
+        const a = (i * tau) / 9 + phase;
+        const pt = tip(a, 0.408 + 0.156 * rnd() + 0.079 * t, t + 0.049 * rnd());
+        ring.push(pt);
+        if (j < 5 && rnd() < 0.7)
+          green.cover(add(pt, up, -0.13), 0.26 + 0.37 * rnd(), 4, 0.37 + 0.33 * rnd(), 0x9eb969);
+      }
+      if (previous)
+        for (let i = 0; i < 9; i++) {
+          const k = (i + 1) % 9;
+          m.quad(
+            previous[k],
+            previous[i],
+            ring[i],
+            ring[k],
+            c,
+            M.ivy,
+            null,
+            0.41,
+            0.71,
+            i * 0.41 + phase,
+            j * 0.71 + phase,
+          );
+        }
+      previous = ring;
+    }
+    for (let j = 0; j < 5; j++)
+      green.cover(tip(j * 1.26, 0.373, 0.889), 0.46 + 0.39 * rnd(), 4, 0.67 + rnd() * 0.254, 0xaac66e);
+    m.disk(add(base, up, h + 0.11), 0.612, c, M.ivy, 10);
+    // A recessed uplight sits on the loose stone outside the root disk.
+    m.disk(p(u + 0.68, v + 0.58, y + 0.01), 0.143, iron, M.steel, 8);
+    m.disk(p(u + 0.68, v + 0.58, y + 0.018), 0.081, 0xe2cb99, M.bulb, 8);
+  }
+  // Repeat a tile without a seam by painting every object that crosses
+  // an edge on the opposite edge as well. Browser mipmaps keep the
+  // leaves and small stones quiet at grazing angles and in panoramas.
+  let cached;
+  function finishes() {
+    if (cached) return cached;
+    const n = 512,
+      rnd = random(59314);
+    function tile(background, count, margin, make) {
+      const el = document.createElement('canvas');
+      el.width = el.height = n;
+      const ctx = el.getContext('2d', { alpha: false });
+      ctx.fillStyle = background;
+      ctx.fillRect(0, 0, n, n);
+      for (let i = 0; i < count; i++) {
+        const x = rnd() * n,
+          v = rnd() * n,
+          paint = make(ctx, i / count);
+        const wrap = (a) => (a < margin ? [a, a + n] : a > n - margin ? [a, a - n] : [a]);
+        for (const u of wrap(x))
+          for (const z of wrap(v)) {
+            ctx.save();
+            ctx.translate(u, z);
+            paint();
+            ctx.restore();
+          }
+      }
+      return el;
+    }
+    const blade = new Path2D(
+      'M0 -12 Q-7 -21 -16 -14 L-12 -9 L-23 -6 L-18 -2 L-19 3 L-10 1 L-15 16 L-5 10 L-2 21 L0 26 L4 13 L6 10 L15 14 L10 1 L18 3 L18 -3 L22 -7 L12 -9 L15 -14 Q6 -20 0 -12 Z',
+    );
+    const veins = new Path2D(
+      'M0 -13 L0 22 M0 5 L-4 9 M0 11 L3 14 M0 -6 L-13 13 M0 -6 L12 11 M0 -7 L-18 -5 M0 -7 L16 -4 M0 -9 L12 -14 M0 -9 L-11 -14',
+    );
+    const ivy = tile('#263522', 890, 48, (c, t) => {
+      const a = (rnd() - 0.5) * 2.47,
+        r = 0.32 + 0.84 * Math.sqrt(rnd()),
+        w = 0.81 + 0.35 * rnd();
+      const hue = 76 + 37 * rnd(),
+        light = 15 + 11 * t + 15 * rnd(),
+        sat = 30 + 32 * rnd();
+      const leaf = (l) => 'hsl(' + hue + ',' + sat + '%,' + l + '%)';
+      return () => {
+        c.rotate(a);
+        c.scale(r * w, r);
+        c.save();
+        c.translate(0.5, 3.7);
+        c.fillStyle = 'rgba(15,19,12,.62)';
+        c.fill(blade);
+        c.restore();
+        const g = c.createLinearGradient(-17, -4, 16, 7);
+        g.addColorStop(0, leaf(light + 6));
+        g.addColorStop(0.47, leaf(light - 3));
+        g.addColorStop(0.5, leaf(light + 2));
+        g.addColorStop(1, leaf(light - 7));
+        c.fillStyle = g;
+        c.fill(blade);
+        c.strokeStyle = 'rgba(191,202,115,.42)';
+        c.lineWidth = 0.62;
+        c.stroke(veins);
+      };
+    });
+    const stones = tile('#85786a', 6400, 15, (c, t) => {
+      const w = 1.7 + 4.7 * rnd() * (1.31 - 0.43 * t),
+        h = w * (0.42 + 0.5 * rnd()),
+        a = rnd() * pi;
+      const hue = 13 + rnd() * 29,
+        sat = 3 + 27 * rnd(),
+        l = 44 + rnd() * 38;
+      const paint = (x) => 'hsl(' + hue + ',' + sat + '%,' + x + '%)';
+      const edge = new Path2D();
+      for (let i = 0; i < 10; i++) {
+        const phi = (i * tau) / 10,
+          k = 0.82 + 0.28 * rnd();
+        edge.lineTo(k * w * Math.cos(phi), k * h * Math.sin(phi));
+      }
+      edge.closePath();
+      return () => {
+        c.rotate(a);
+        c.lineWidth = 1.23;
+        c.strokeStyle = 'rgba(76,64,51,.62)';
+        c.stroke(edge);
+        const g = c.createRadialGradient(0, 0, 0.24, 0, 0, w);
+        g.addColorStop(0, paint(l + 6));
+        g.addColorStop(0.78, paint(l - 4));
+        g.addColorStop(1, paint(l - 14));
+        c.fillStyle = g;
+        c.fill(edge);
+      };
+    });
+    cached = { ivy, stones };
+    return cached;
+  }
+  const columnsAt = Array.from({ length: 35 }, (_, i) => [
+    92 + 4.38 * Math.floor(i / 7),
+    17 + 5.89 * (i % 7),
+  ]);
+  function columns(m, d, op, green) {
     const { p, box, slab } = op;
     const [x, z, a, b] = court;
-    const base = 6.45;
-    walls(op, court, base, 10.29);
-    slab(...court, base, 0xb2a281, M.gravel);
-    slab(x + 0.12, z + 1.2, x + 3.67, b - 2, base + 0.08, 0xcbc3ae, M.walk);
-    for (let i = 0; i < 5; i++)
-      for (let j = 0; j < 7; j++) {
-        const u = 92 + i * 4.38,
-          v = 17 + j * 5.89;
-        const h = 3.02 + rnd() * 0.33;
-        box(u, v, base, 0.74, h, 0.74, bedrock, M.stone, stone);
-        box(u, v, base + h, 0.9, 0.18, 0.9, stone);
-        for (let k = 0; k < 5; k++) {
-          const y = base + (k * h) / 5 - 0.04;
-          const size = 1.71 + rnd() * 0.41;
-          green.cover(p(u, v, y), 1.21, 4, size, 0xa5c271);
-          const phi = k * 2.4;
-          green.cover(p(u + 0.41 * Math.cos(phi), v + 0.41 * Math.sin(phi), y), 1.18, 4, 1.19, 0x94ac67);
-          for (const side of [-1, 1]) {
-            const a = p(u + 0.46 * side, v - 0.19, y);
-            const b = p(u + 0.42 * side, v + 0.47, y + 0.71);
-            d.rod(a, b, 0.061, 0x5e4028, M.bark, 4, 0.043);
-          }
-        }
-        green.cover(p(u, v, base + h - 0.38), 1.2, 4, 1.43, 0x96b974);
-        box(u, v, base + 0.024, 0.199, 0.2, 0.192, 0xfbd5a8, M.bulb);
-      }
-    for (const v of [z, b]) rail(m, [p(x, v, 10.27), p(a, v, 10.27)], 1.02, iron, 2.76, 3);
-    for (const u of [x, a]) rail(m, [p(u, z, 10.27), p(u, b, 10.27)], 1.02, iron, 2.76, 3);
-    for (const v of [21, 33, 46]) bench(d, p(89.7, v, base + 0.09), angle - pi / 2, 3.86, false);
+    const y = 6.45,
+      rnd = random(352);
+    // Leave the stair throat open on the side along the entrance walk.
+    for (const [u, v, w, h] of [
+      [x, 35, 0.48, 42.48],
+      [a, 35, 0.48, 42.48],
+      [99, z, 22, 0.48],
+      [100.5, b, 25, 0.48],
+    ]) {
+      box(u, v, y, w, 3.79, h, bedrock, M.concrete);
+      box(u, v, 10.19, w + 0.064, 0.125, h + 0.064, stone, M.concrete);
+    }
+    for (const u of [x, a]) rail(m, [p(u, z, 10.3), p(u, b, 10.3)], 1.02, iron, 2.36, 3);
+    for (const v of [z, b]) rail(m, [p(x, v, 10.3), p(v === z ? 110.23 : a, v, 10.3)], 1.02, iron, 2.34, 3);
+    // The entire court is one level, so the walker can use gravel and
+    // paving without needing a ribbon of asphalt through the columns.
+    slab(...court, y, 0xb8a68c, M.pebbles);
+    pumpingWall(m, d, op, y);
+    for (const [u, v] of columnsAt) creeper(m, d, op, green, rnd, u, v, y, 2.95 + 0.53 * rnd());
+    for (const v of [14.33, 55.67]) box(100.48, v, y, 24.42, 0.014, 0.22, 0x9e5940, M.brick);
+    box(112.63, 35, y, 0.21, 0.012, 41.45, 0x935a45, M.brick);
     marker(m, p(88.23, 12.91, 9.96), angle + pi, 13);
+    marker(m, p(109.35, 12.91, 9.92), angle + pi, 13);
   }
   // Two cylindrical tanks with retained concrete walls, a depressed
   // stage and a second, planted play court. The walk spans both tanks.
@@ -531,7 +739,7 @@
     });
     tanks(m, d, op, green, rnd);
     time(m, op, green, rnd);
-    columns(m, d, op, green, rnd);
+    columns(m, d, op, green);
     round(m, op, green);
     platform(m, d, g, op, green);
     pavilion(m, d, op);
@@ -548,5 +756,5 @@
       }
     }
   }
-  S.HanGarden = Object.freeze({ surface, draw, origin, pits });
+  S.HanGarden = Object.freeze({ surface, draw, origin, pits, columnsAt, finishes });
 })(globalThis.HWMStudio);

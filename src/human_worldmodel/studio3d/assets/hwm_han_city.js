@@ -261,7 +261,8 @@
     const colors = { rim: 0xc6bbab, square: 0xc6bda7, ramp: 0xb6ab9b, walk: g.nodeul ? 0xddcfb5 : 0xc8ab8b };
     for (const t of g.tracks) {
       const { kind, width: w, points: p } = t;
-      if (['arch', 'lookout', 'access', 'sidewalk'].includes(kind)) continue;
+      // A court uses a continuous floor across both sides of its path.
+      if (['arch', 'lookout', 'access', 'sidewalk', 'court'].includes(kind)) continue;
       const steps = kind === 'stairs',
         tree = kind === 'deck' || kind === 'timber',
         high = tree || kind === 'ramp';

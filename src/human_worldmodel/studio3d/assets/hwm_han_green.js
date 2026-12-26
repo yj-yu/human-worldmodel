@@ -342,7 +342,7 @@
           );
         }
         // A radial cap keeps the crown legible when looking straight down.
-        card(m, add(p, up, h * 0.66), w * 0.82, w * 0.85, 10 + a, shade, 7);
+        card(m, add(p, up, h * 0.66), w * 0.82, w * 0.85, a, shade, 7);
       }
       for (const { p, h, k, w, c } of clumps) {
         const theta = rand() * pi;

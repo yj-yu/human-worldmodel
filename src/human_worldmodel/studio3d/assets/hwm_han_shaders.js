@@ -203,7 +203,9 @@ void main(){
   }
   vec2 dir=aN.z<-4.?normalize((uEye-P).xz+vec2(.00001)):vec2(cos(aN.z),sin(aN.z));
   vec2 t=vec2(fract(U.x)-.5,U.y-.53);
-  if(aN.z>8.){
+  // Only the crown tile is horizontal. Branch azimuths can exceed
+  // a full turn, so the angle cannot encode the plane orientation.
+  if(U.x>=7.){
    P.xz+=mat2(dir,vec2(-dir.y,dir.x))*(t*aN.xy);
    N=vec3(0.,1.,0.);
    C*=smoothstep(.11,.51,abs(normalize(uEye-aPos).y))*.23+.77;
@@ -252,7 +254,7 @@ uniform mat4 uLight,uClose,uActors,uDistrict;
 uniform sampler2DShadow uShadow,uLocal,uCast,uBlocks;
 uniform int uMode,uMirror,uNear,uKind,uMobile;
 uniform vec3 uFoot;
-uniform highp sampler2D uSigns,uCover;
+uniform highp sampler2D uSigns,uCover,uStones,uIvy;
 uniform vec4 uCrop;
 ` +
     leaf +
@@ -414,6 +416,34 @@ void main(){
       col=mix(col,col*vec3(.63,.79,.4),.66*(1.-smoothstep(.1,3.29,level))*smoothstep(.21,.78,stain));
     }
     if(A==20)col*=.91+texture(uNoise,U*vec2(1.7,.074)).r*.22;
+ }else if(A==36){
+   vec2 q=U*.26;
+   vec3 stone=texture(uStones,q+.012*breakup.rg).rgb;
+   col=mix(col,stone,.84);
+   col*=1.05+.24*grainy+.23*variation;
+ }else if(A==37){
+   vec2 p=U/vec2(2.28,1.24);
+   float rinse=texture(uNoise,U*vec2(.092,.012)).r;
+   float pores=texture(uNoise,U*.71).b;
+   float dirt=sat(.46*breakup.g+.27*pores+.65*rinse-.174);
+   float streak=smoothstep(.098,.82,dirt);
+   float bore=1.-smoothstep(.012,.025,length(fract(p*2.+.25)-.5)*.79);
+   float form=tile(p,.004);
+   float near=1.-smoothstep(.031,.24,fwidth(p.y));
+   col*=1.02+.15*variation+.204*grainy+.39*(pores-.5)-.086*form-.38*bore*near;
+   col=mix(col,col*vec3(.5,.57,.33),.58*streak);
+   if(abs(n.y)<.25){
+     float splash=1.-smoothstep(0.,1.7,U.y+.57*(1.-dirt));
+     col*=1.-.31*splash-.18*streak*smoothstep(.59,.93,rinse);
+     ao*=.71+.29*smoothstep(.0,1.,U.y);
+   }
+ }else if(A==38){
+   vec3 leaf=texture(uIvy,U*vec2(.67,-.68)).rgb;
+   vec3 moss=texture(uIvy,U.yx*.467+.11).rgb;
+   col*=mix(leaf,moss,.31)*vec3(3.48,2.54,4.14);
+   col*=.98+.42*grainy+.35*(breakup.b-.5)+.33*variation;
+   ao*=.69+.32*smoothstep(6.32,9.68,P.y);
+   shine=.083*specular(n,ray,20.)*leaf.g;
  }else if(A==32||A==33||A==34||A==35){
    // Near architecture. Meter-scale seams fade into their mean
    // coverage when a panel or mullion fits inside a screen pixel.

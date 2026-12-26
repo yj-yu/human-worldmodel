@@ -110,6 +110,8 @@
         'uLamps',
         'uBlocks',
         'uCover',
+        'uStones',
+        'uIvy',
       ].entries()) {
         if (u[k]) gl.uniform1i(u[k], i);
       }
@@ -130,7 +132,7 @@
       return tex;
     }
     function pixels(unit, src, size = 256, height = size) {
-      texture(unit, unit === 0);
+      texture(unit, unit === 0 || unit === 10 || unit === 11);
       if (src instanceof Uint8Array)
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, src);
       else if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
@@ -277,6 +279,9 @@
       pixels(0, noise());
       pixels(1, greens?.atlas());
       pixels(2, S.HanSigns?.atlas(g));
+      const garden = g.nodeul ? null : S.HanGarden?.finishes();
+      pixels(10, garden?.stones);
+      pixels(11, garden?.ivy);
       pixels(7, S.HanLights.ground(g, greens, traffic), S.HanLights.size);
       const reflection = target(3, software ? 552 : 1280, software ? 330 : 800, false),
         sun = target(4, 2048),

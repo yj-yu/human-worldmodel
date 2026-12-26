@@ -9,6 +9,15 @@
     const scale = Math.cos(pitch);
     return [Math.sin(yaw) * scale, -Math.sin(pitch), -Math.cos(yaw) * scale];
   }
+  // Close landmarks are framed from a point inside a real corridor.
+  // Expanding the orbit radius on portrait screens would put the lens
+  // behind a wall. Use the wider vertical FOV at that same point.
+  function viewpoint(eye, center) {
+    const distance = S.HanParks.gap(eye, center);
+    const yaw = Math.atan2(center[0] - eye[0], eye[2] - center[2]);
+    const pitch = Math.asin((eye[1] - center[1]) / distance);
+    return { center, distance, yaw, pitch, indoor: 1 };
+  }
   function initial(g) {
     const [yaw, pitch, distance] = g.view;
     return {
@@ -157,7 +166,8 @@
       fov = 0.753;
     if (mode === 'orbit') {
       // Preserve the horizontal field across portrait and narrow windows.
-      distance = camera.distance * Math.max(0.78, Math.min(2.28, 1.39 / aspect));
+      const widthGain = Math.max(0.78, Math.min(2.28, 1.39 / aspect));
+      distance = camera.distance * (1 + (widthGain - 1) * (1 - (camera.indoor || 0)));
       if (aspect < 1) fov = 0.98;
       heading = yaw;
       look = direction(yaw, pitch);
@@ -285,5 +295,15 @@
     proj[14] = -1;
     return Mat.multiply(proj, view);
   }
-  S.HanCamera = Object.freeze({ initial, obstacles, optic, mirror, closest, shadow, direction, pi });
+  S.HanCamera = Object.freeze({
+    initial,
+    viewpoint,
+    obstacles,
+    optic,
+    mirror,
+    closest,
+    shadow,
+    direction,
+    pi,
+  });
 })(globalThis.HWMStudio);

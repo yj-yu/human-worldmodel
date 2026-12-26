@@ -70,6 +70,7 @@
       coord: ([u, v]) => [(u - x) * c + (v - z) * s, (v - z) * c - (u - x) * s],
     };
   }
+  const seonyuFrame = Object.freeze(frame(-30, -25, 0.573));
   const nodeulFrame = Object.freeze(frame(-148, -146, 0.444));
   function pairs(values, scale = 10) {
     const points = [];
@@ -352,6 +353,30 @@
       trace(270320112, 'walk', 3.5, 4.9);
       trace(657857607, 'sidewalk', 3, ground);
       path('entry', 'walk', 4.6, [position(main, 19), position(657857607, 16)]);
+      // The restored garden is below the mapped park paths. Keep its
+      // illustrative access on a single junction. There is no crossover
+      // where a visitor walks past the top of a retaining wall.
+      const garden = seonyuFrame.point;
+      const lower = (x, z) => garden(x, z, 6.325),
+        atRim = (x, z) => garden(x, z, ground);
+      path('ivy-entry', 'walk', 2.28, [position(main, 17), atRim(115, 12), atRim(111.42, 12)]);
+      path('ivy-stair', 'stairs', 2.26, [
+        atRim(111.42, 12),
+        atRim(111.42, 14.35),
+        garden(111.42, 19.73, 8.2125),
+        garden(111.42, 21.37, 8.2125),
+        lower(111.42, 26.75),
+        lower(111.42, 31.725),
+      ]);
+      path('ivy-aisle', 'court', 1.84, [
+        lower(111.42, 31.725),
+        lower(94.19, 31.725),
+        lower(94.19, 37.615),
+        lower(102.95, 37.615),
+        lower(102.95, 49.395),
+        lower(90.1, 49.395),
+        lower(90.1, 25.835),
+      ]);
       title('white', '선유교', 'Seonyugyo', 270322121, 36, 0.63, 118);
       title('view', '전망대', 'Observatory', 270320113, 1, -0.6, 82);
       title('stage', '원형소극장', 'Amphitheatre', 304321886, 0, 0.04, 59, [-163, 10, -73], 0.14);
@@ -359,6 +384,7 @@
       title('pond', '수생식물원', 'Aquatic garden', 304310856, 2, -0.99, 68, [-40, 11, -28], 0.58);
       title('gallery', '이야기관', 'Story Hall', main, 15, -0.58, 73, [26, 15, 22]);
       title('shade', '녹색기둥의 정원', 'Colonnade', main, 16, -1.14, 60, [36, 10, 59], 0.54);
+      title('ivy', '기둥 사이', 'Ivy walk', 'ivy-aisle', 6, 0.57, 15.6, garden(99, 32.4, 7.8));
       title('pavilion', '선유정', 'Seonyujeong', 338579984, 2, 0.32, 38, [84, 13, -43]);
       title('water', '수질정화원', 'Purification garden', upper, 16, 2.29, 77, [135, 11, 54]);
       title('gate', '양화대교 입구', 'Main gate', main, 19, -1.03, 17.5);
@@ -416,6 +442,7 @@
     create,
     frame,
     nodeulFrame,
+    seonyuFrame,
     coordinate,
     polygon,
     pairs,

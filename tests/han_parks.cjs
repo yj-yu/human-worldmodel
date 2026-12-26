@@ -113,6 +113,20 @@ for (const [key, km] of [
     const b = R.mark(g, [946008036, 5, 0.9]);
     assert.ok(R.join(g, [a, b]).length > 350);
   } else {
+    const mark = (id) => names.find((q) => q.code === id);
+    const aisle = R.join(g, [mark('shade'), mark('ivy')]);
+    near(aisle.length, 125.417, 0.001);
+    near(R.join(g, [mark('park'), mark('ivy')]).length, 883.922, 0.001);
+    near(aisle.last.p[1], 6.325);
+    assert.deepEqual(
+      [...new Set(aisle.spans.map((s) => s.edge.way))],
+      [38611959, 'ivy-entry', 'ivy-stair', 'ivy-aisle'],
+    );
+    const { points } = g.byId.get('ivy-stair');
+    near(points[2][1], points[3][1]);
+    near(points[0][1], g.ground);
+    near(points.at(-1)[1], aisle.last.p[1]);
+    assert.ok(!route.spans.some((s) => String(s.edge.way).startsWith('ivy-')));
     const [a, b] = [bridge.points[0], bridge.points.at(-1)];
     assert.ok(bridge.length > P.gap(a, b));
   }

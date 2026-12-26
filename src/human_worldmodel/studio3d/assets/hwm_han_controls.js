@@ -132,6 +132,7 @@
    </form>
  </div>
  <div class="han-explain">${t('장소 이름을 누르면 둘러봅니다. 화살표는 현재 위치에서 그곳까지 걷는 길을 만듭니다.', 'Pick a name to look around. The arrow routes you there from your current position.')}</div>
+ ${g.nodeul ? '' : '<div class="han-explain">' + t('정원 안쪽의 계단과 길은 사진을 참고해 구성한 가상 동선입니다.', 'Stairs and paths inside the gardens are estimates based on photographs.') + '</div>'}
  <label class="han-check"><input id="han-append" type="checkbox"> ${t('현재 경로 끝에 이어 붙이기', 'Append to end of current route')}</label>
  <div class="han-list">${g.names
    .map((n, i) => {
@@ -198,7 +199,7 @@
  <p>${t('화살표로 방향 조절, W와 S로 경로 앞뒤 이동, 스페이스바로 재생, Esc로 닫기. 일시정지 중에도 막대로 거리를 조절할 수 있습니다.', 'Arrows rotate, W and S advance or rewind. Space plays or pauses. Escape closes. You can also scrub the distance bar.')}</p>
  <p>${t('걷기 속도는 4.5km/h입니다. 재생 속도와 조명은 보기만 바꿉니다. 하루에 반영하기 전까지 집의 시간과 수치는 유지됩니다.', 'Walking speed is 4.5 km/h. Playback speed and lighting only change the view. The day stays unchanged until you add the walk.')}</p>
  <p>${t('공개 지도에 기반한 가상 공간입니다. 구조물 세부, 높이, 수위, 식생, 사람과 교통은 추정해 그렸습니다. 통제 구간과 공사 현황은 현장 안내를 확인하세요.', 'Virtual reconstruction from public mapping. Details, heights, water level, planting, people and traffic are illustrative. Check local notices for access.')}</p>
- <div id="han-attribution"><small>${g.nodeul ? a('nodeul.org/floor-guide/', t('노들섬 공식 공간안내', 'Nodeul guide')) : a('english.seoul.go.kr/seonyudo-park/', t('서울시 선유도공원 소개', 'Seoul City park guide'))}</small>
+ <div id="han-attribution"><small>${g.nodeul ? a('nodeul.org/floor-guide/', t('노들섬 공식 공간안내', 'Nodeul guide')) : a('english.seoul.go.kr/seonyudo-park-2/', t('서울시 선유도공원 소개', 'Seoul City park guide'))}</small>
  <small>${a('www.openstreetmap.org/copyright', '© OpenStreetMap contributors')} ${a('opendatacommons.org/licenses/odbl/1-0/', 'ODbL 1.0')} ${button('database', t('지도 데이터 저장', 'Save map database'), icon('export', 15) + t('두 섬 지도 JSON', 'Both islands · JSON'))}</small><small>${a(docs + 'tools/atlas/HAN_PARKS.md', t('데이터와 제작 방법', 'Data & methods'))}</small>
  <small>${a('docs.overturemaps.org/attribution', '© Overture Maps Foundation · 2026-12-16.0')}
  ${a('doi.org/10.5281/zenodo.8174931', 'Qian Shi et al. (2023) · East Asian building outlines · CC BY 4.0')}

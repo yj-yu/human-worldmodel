@@ -97,7 +97,7 @@
     } else {
       shape(deck, 304321897);
       for (const id of [304321885, 304321893, 304321896, 304321898]) shape(basin, id);
-      const f = H.frame(...S.HanGarden.origin);
+      const f = P.seonyuFrame;
       const to = ([u, v]) => {
         const [x, , z] = f.point(u, v, 0);
         return [x, z];
@@ -105,7 +105,7 @@
       for (const [i, [x, z, a, b]] of S.HanGarden.pits.entries()) {
         if (i > 1 && i < 5)
           ring(
-            wood,
+            i === 2 ? court : wood,
             [
               [x, z],
               [a, z],
@@ -114,12 +114,11 @@
             ].map(to),
           );
         if (i === 2)
-          for (let u = x + 4; u < a; u += 4.38)
-            for (let v = z + 3; v < b; v += 5.89) {
-              const [px, pz] = to([u, v]);
-              signs.moveTo(px + 1, pz);
-              signs.arc(px, pz, 1, 0, H.tau);
-            }
+          for (const [u, v] of S.HanGarden.columnsAt) {
+            const [px, pz] = to([u, v]);
+            signs.moveTo(px + 1, pz);
+            signs.arc(px, pz, 1, 0, H.tau);
+          }
       }
     }
     for (const { line, code } of riverside.fields)
@@ -212,11 +211,9 @@
       c.restore();
       stroke(coast, '#fcf8e2', '#adc0b0', 4, mini ? 1.4 : 3);
       fill(coast, '#b2d89e', '#2f6661');
-      if (nodeul) {
-        fill(terrace, '#e2dccc', '#516263');
-        fill(court, '#b9af9e', '#273c44');
-        if (!mini && view.scale > 1.34) stroke(risers, '#a59986', '#886e5b', 0.31, 0.56);
-      }
+      if (nodeul) fill(terrace, '#e2dccc', '#516263');
+      fill(court, '#b9af9e', '#273c44');
+      if (nodeul && !mini && view.scale > 1.34) stroke(risers, '#a59986', '#886e5b', 0.31, 0.56);
       fill(small, '#c1de8c', '#47766a');
       fill(wood, '#72b783', '#1e4a43');
       if (!mini) {

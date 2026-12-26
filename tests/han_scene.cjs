@@ -216,7 +216,7 @@ for (const key of ['nodeul', 'seonyudo']) {
   const sight = C.obstacles(g, mainMesh, fineMesh);
   const testWalk = g.nodeul
     ? ['yard', 'stage', 'court', 'skyway', 'wood']
-    : ['view', 'gate', 'pond', 'pavilion'];
+    : ['view', 'gate', 'ivy', 'pond', 'pavilion'];
   const walk = R.join(
     g,
     testWalk.map((code) => g.names.find((p) => p.code === code)),
@@ -274,6 +274,17 @@ for (const key of ['nodeul', 'seonyudo']) {
   }
   assert.equal(alpha(g.center), 0);
   const lod = H.distant({ vertices: vs, indices: ii });
+  // The horizontal cap of each tall crown stays in the coarse stream.
+  // A branch azimuth can exceed a full turn in either stream.
+  const caps = (indices) => {
+    let count = 0;
+    for (let i = 0; i < indices.length; i += 3) {
+      const n = indices[i] * 12;
+      if (vs[n + 9] === H.M.leaf && vs[n + 10] >= 7 && vs[n + 4] >= 2) count++;
+    }
+    return count;
+  };
+  assert.ok(caps(lod) > 50 && caps(lod) === caps(ii));
   assert.ok(lod.length > 0 && lod.length < ii.length * 0.82 && lod.every((i) => i < vs.length / 12));
   for (const { vertices, indices } of [
     { vertices: vs, indices: ii },
@@ -316,6 +327,28 @@ for (const key of ['nodeul', 'seonyudo']) {
   if (!g.nodeul) {
     // The tanks cut actual holes through all of the grass layers.
     // Recover their removed area from the packed float mesh.
+    const point = P.seonyuFrame.point;
+    const lens = point(108.64, 31.725, 8.16);
+    const camera = { ...C.initial(g), ...C.viewpoint(lens, point(89.52, 31.7, 8.31)) };
+    for (const [w, h] of [
+      [1440, 818],
+      [392, 811],
+      [842, 388],
+    ]) {
+      const view = C.optic(g, camera, pose, w, h);
+      near(P.gap(lens, view.eye), 0, 1e-5);
+      assert.ok(sight(view.eye, view.look, view.distance) >= view.distance - 0.01);
+      near(view.project(camera.center)[0], w * 0.5, 0.008);
+      near(view.project(camera.center)[1], h * 0.5, 0.008);
+    }
+    const places = S.HanGarden.columnsAt;
+    assert.equal(new Set(places.map((p) => p.join('/'))).size, 35);
+    for (const edge of g.byId.get('ivy-aisle').edges) {
+      for (const [x, z] of places) {
+        const d = P.edgePoint(point(x, z, 6.325), edge.a.p, edge.b.p);
+        assert.ok(d.d > 1.78);
+      }
+    }
     const cap = H.writer();
     S.HanGarden.surface(cap, g.outline, 9.89, 0x00ff00, H.M.grass);
     const { vertices, indices } = cap.finish();

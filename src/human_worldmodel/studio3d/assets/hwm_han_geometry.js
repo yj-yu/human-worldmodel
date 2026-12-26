@@ -39,6 +39,9 @@
     frost: 33,
     glazing: 34,
     paver: 35,
+    pebbles: 36,
+    concrete: 37,
+    ivy: 38,
   });
   const up = [0, 1, 0];
   const add = (a, b, t = 1) => [a[0] + b[0] * t, a[1] + b[1] * t, a[2] + b[2] * t];
@@ -384,7 +387,7 @@
       if (mat === M.leaf) {
         // Coarse interaction uses a cross-plane, the overhead cap
         // and the view-facing bank rows. Shrubs return at full resolution.
-        if (v[a + 5] >= 0 && v[a + 5] < 8 && Math.abs(Math.cos(v[a + 5])) < 0.76) continue;
+        if (v[a + 5] >= 0 && v[a + 10] < 7 && Math.abs(Math.cos(v[a + 5])) < 0.76) continue;
         if (v[a + 4] < 2) continue;
       } else if (mat !== M.sign && mat !== M.walk && mat !== M.deck && mat !== M.road && mat !== M.pond) {
         const x = v[b] - v[a],

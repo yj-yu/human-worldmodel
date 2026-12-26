@@ -3,7 +3,7 @@
 ## 지도와 범위
 
 - 노들섬은 한강대교 양쪽 차로, 보행자용 다리, 잔디마당, 공연장, 숲, 물가 둘레길을 서로 다른 높이로 연결한다. [노들섬 공식 공간 안내](https://nodeul.org/floor-guide/)와 [조성 사업 개요](https://nodeul.org/nodeul-global-intro/)를 참고했다. 기존 공간을 그렸다. 조성 예정인 하늘예술정원, 공사 가림막과 개별 통제 상황은 재현하지 않는다.
-- 선유도공원에서는 양화한강공원 쪽 선유교와 양화대교 쪽 입구, 전망대, 옛 정수장 수조, 수생식물원, 소극장, 이야기관을 구분했다. [서울시 공원 소개와 사진](https://english.seoul.go.kr/seonyudo-park/)은 구조와 식재를 해석하는 데 참고했다.
+- 선유도공원에서는 양화한강공원 쪽 선유교와 양화대교 쪽 입구, 전망대, 옛 정수장 수조, 수생식물원, 소극장, 이야기관을 구분했다. [서울시 공원 소개와 사진](https://english.seoul.go.kr/seonyudo-park-2/)은 구조와 식재를 해석하는 데 참고했다.
 - 지도의 두 좌표가 교차해도 높이가 다르면 걸어서 갈아탈 수 없다. 위치와 경로 확인용 가상 공간이다. 운영 시간이나 현장 접근 가능성은 공원 안내를 확인한다.
 
 ## Data and attribution
@@ -114,7 +114,9 @@ The CPU tests triangulate every mapped ring and compare summed triangle area wit
 
 The follow view traces the line between the avatar and the lens against nearby surfaces. It can draw closer, look over a low rail or temporarily show the eye view in confined spaces. Small fittings and foliage cards are filtered to limit jitter. A distance-weighted average of the signed turns and inclines controls the camera through stairs and reversals. This changes the view without changing the distance travelled, the walking speed or the physiological model.
 
-The entrance is informed by [Seonyudo Park in the Seoul city guide](https://english.seoul.go.kr/seonyudo-park/). The fence and bollards sit on the approach beyond the junction with the perimeter path.
+The entrance and colonnade are informed by [Seonyudo Park in the Seoul city guide](https://english.seoul.go.kr/seonyudo-park-2/). The fence and bollards sit on the approach beyond the junction with the perimeter path. The photographs are references only. The ivy leaves, gravel, concrete, glazing and pipework are generated locally.
+
+Choose **Colonnade** for the view over the parapet and **Ivy walk** for the lower level. Its route attaches to one vertex of way 38611959. Two flights share a landing and descend a modelled 3.775 m into a gravel court with 35 columns. The branch measures 125.417 m from the colonnade stop or 883.922 m from the Yanghwa start. The stair position, column spacing, paving, geometry of the lower facade and access are interpretations. Use local signs to check public access. The route is excluded from the island loop.
 
 The web view adds synchronous reference shadows, a lower-cost mesh for reflections, and approximate footprints of the lights around each path. Cars, trains, visitors, dawn and night are simulated. The scene uses no published timetable or observations of actual visitors.
 
