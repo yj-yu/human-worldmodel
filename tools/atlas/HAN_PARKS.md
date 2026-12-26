@@ -36,6 +36,34 @@ The separate [terrain builder](build_han_relief.py) checks SHA-256 on the N37 E1
 
 The bridge sidewalks are separately surveyed in OpenStreetMap. In the simulation the two carriageways follow those margins with a setback. This keeps long simplified roadway chords, traffic and kerbs from cutting across the avatar's path. Three short segments extending into the Hangang Bridge vehicle lanes are omitted. Stair approaches have a modelled level landing at junctions.
 
+## 건물과 토지피복
+
+양쪽 강변과 역 주변에서는 기존 시내 지도를 먼저 그리고, 비어 있는 지역에는 [Overture Maps](https://docs.overturemaps.org/guides/buildings/)의 건물 윤곽을 단순화해 더한다. 같은 건물은 한 좌표에서 양쪽으로 투영한다. 화면에 들어오는 건물만 묶어서 그린다. [ESA WorldCover](https://esa-worldcover.org/en/data-access)는 강 건너 지면과 산의 색, 숲과 가로수의 밀도를 정하는 데 쓴다. 자료별 시점이 다르며 실제 건물의 형태·용도·높이·조망을 보장하지 않는다.
+
+### Buildings
+
+[Overture Maps Foundation](https://overturemaps.org/), release 2026-12-16.0, accessed 2026-12-26. The separate [building database](../../src/human_worldmodel/studio3d/assets/hwm_han_blocks.js) is available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The same object is included in the map JSON download under `blocks`. [Attribution and licensing](https://docs.overturemaps.org/attribution/) for the two selected sources follows.
+
+- [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+- Qian Shi et al. (2023). [A first high-quality vector data of buildings in East Asian countries based on a comprehensive large-scale mapping framework](https://doi.org/10.5281/zenodo.8174931), Zenodo. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modified by filtering, projecting and simplifying the Overture distribution.
+
+| View | Additional envelopes | From Shi et al. | Height field | From levels | Unreported height |
+|---|---:|---:|---:|---:|---:|
+| Nodeul | 20,254 | 2,747 | 5,779 | 1,675 | 12,800 |
+| Seonyudo | 23,085 | 2,999 | 6,687 | 2,667 | 13,731 |
+
+The sites share 5,183 envelopes. The database holds 38,156 in total. These counts describe rendering input. They cannot be used as a census. A listed height can come from a community estimate. Where only levels are supplied we use 3 m per level. Otherwise a size-dependent illustrative value is used at draw time. No height is inferred from the viewer or the body model.
+
+[The builder](build_han_blocks.py) reads 102 tiles by byte range at zoom level 14 of the [pinned archive](https://tiles.overturemaps.org/2026-12-16.0/buildings.pmtiles). It verifies their concatenated SHA-256 before decoding, in Hilbert order. It excludes underground features, raised parts and complex geometries with courtyards. Duplicate IDs keep the largest available shape, which may still be clipped. It inverts Web Mercator and makes a minimum-area oriented rectangle, reduced towards the footprint area. This is a visual approximation. A distance filter favours larger or taller shapes out to 7.55 km. Quantized shapes must be covered by land and miss the local outlines, selected parks, railway and road buffers. Small gaps, omission of recent buildings and disagreements between releases remain possible.
+
+`rect8` is a base64 string of eight-byte records. Bytes 0–1 and 2–3 are little-endian unsigned integers. Their high bits select Nodeul and Seonyudo respectively. Subtract 16,384 from the lower 15 bits to get x east and z south in the shared frame. Recover degrees as `longitude = origin[1] + x / units[0]` and `latitude = origin[0] - z / units[1]`. Byte 4 is the long side and the lower seven bits of byte 5 the short side in metres. The high bit of byte 5 flags a height based on levels. The lower seven bits of byte 6 give the long-axis angle from east towards south in units of π/128. Its high bit marks the East Asian source. Byte 7 gives height in metres, or zero when missing.
+
+### Land cover
+
+© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.
+
+Zanaga et al. (2022). [ESA WorldCover 10 m 2021 v200](https://doi.org/10.5281/zenodo.7254221), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [The land cover builder](build_han_cover.py) checks the N36E126 source tile and aggregates an independent 3,072 × 2,304 pixel window. The [result](../../src/human_worldmodel/studio3d/assets/hwm_han_cover.js) starts at 126.800° E, 37.624° N. Each byte stores fractions of an 8 × 8 source block classified as tree cover (10, upper nibble) and built-up land (50, lower nibble), in fifteenths. North is at the top. These approximate fractions modulate the landscape shading. The tree fraction also modulates the density of groves and street trees. Individual tree positions, species and heights are procedural. The source cannot measure the amount of vegetation today.
+
 ## Reproduce
 
 Run with Python 3.12 and Shapely 2.2 in a separate environment. A cold cache issues six read-only queries to the public Overpass service. Reuse the cache to limit requests. Omit `--check` to write the asset.
@@ -44,13 +72,17 @@ Run with Python 3.12 and Shapely 2.2 in a separate environment. A cold cache iss
 python tools/atlas/build_han_parks.py /tmp/han-osm --check
 # Optional skyline rebuild needs NumPy and gdal_translate
 python tools/atlas/build_han_relief.py /tmp/han-dem --check
+# WorldCover uses NumPy and gdal_translate
+python tools/atlas/build_han_cover.py /tmp/han-cover --check
+# Overture uses NumPy, Shapely 2.2, pmtiles 3.7 and mapbox-vector-tile 2.2
+python tools/atlas/build_han_blocks.py /tmp/han-buildings --check
 python -m pytest -q tests/test_han_parks.py
 node tests/han_parks.cjs
 node tests/han_scene.cjs
 node tests/han_walk.cjs
 ```
 
-The pinned queries were independently repeated using a second cache. Both builds emitted the same file (SHA-256 `84c3bb4c6d3a4207bf2bbbe83ed25a361b497759675983ba4a1d2b9739d4485e`). An all-pairs reference tests shortest paths between **fractional** positions on the graph. An independent sequence of 13.25 m increments checks the shared walking solver after an unfinished mixed indoor and outdoor minute.
+The six pinned Overpass queries were independently repeated using a second cache. Both builds emitted the same file (SHA-256 `84c3bb4c6d3a4207bf2bbbe83ed25a361b497759675983ba4a1d2b9739d4485e`). An all-pairs reference tests shortest paths between **fractional** positions on the graph. An independent sequence of 13.25 m increments checks the shared walking solver after an unfinished mixed indoor and outdoor minute.
 
 ## Surface checks
 

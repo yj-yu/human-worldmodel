@@ -147,7 +147,12 @@
   function create(g) {
     const rand = random(g.nodeul ? 32628 : 4178);
     const colors = [0x87a980, 0x8baf96, 0x96ac87, 0xc9bb9a, 0x7c998c, 0xa0bd85, 0xbdb6a1, 0xd5ae84, 0xa5b197];
-    const distant = H.writer();
+    // Shared atlas quad. The bottom of the stroke lies a little above
+    // the texture edge, so sink each trunk into the bank by 3% of its height.
+    const distant = [];
+    function farTree(x, y, z, w, h, tint, tile) {
+      distant.push(x, y - 0.03 * h, z, tile, w, h, tint);
+    }
     const trees = [],
       clumps = [],
       barriers = [];
@@ -289,15 +294,30 @@
     }
     function grow(m, extras) {
       garden();
-      S.HanCity.shoreTrees(g, (x, y, z, h) => {
-        if (rightOfWay(x, z)) return;
-        const local = !g.nodeul && x < 0 && x > -566 && z > 0 && z < 290;
-        if (local) {
-          if (clear(x, z)) tree([x, y, z], h, rand() < 0.44 ? 2 : 0);
-          return;
-        }
-        card(distant, [x, y, z], h * 0.97, h, -7, mult(select(), 0.95), rand() < 0.5 ? 0 : 2);
-      });
+      S.HanCity.shoreTrees(
+        g,
+        (x, y, z, h) => {
+          if (rightOfWay(x, z)) return;
+          const local = !g.nodeul && x < 0 && x > -566 && z > 0 && z < 290;
+          if (local) {
+            if (clear(x, z)) tree([x, y, z], h, rand() < 0.44 ? 2 : 0);
+            return;
+          }
+          farTree(x, y, z, h * 0.97, h, mult(select(), 0.95), rand() < 0.5 ? 0 : 2);
+        },
+        (x, y, z, h, grove) => {
+          const tint = grove ? 0x658369 : 0x95ab81;
+          farTree(
+            x,
+            y,
+            z,
+            h * (grove ? 1.3 : 0.87),
+            h,
+            mult(tint, 0.8 + 0.37 * rand()),
+            grove && rand() < 0.44 ? 3 : 0,
+          );
+        },
+      );
       for (const { p, h, k, w, seed, shade } of trees) {
         const start = add(p, up, h * 0.205);
         const a = seed * tau;

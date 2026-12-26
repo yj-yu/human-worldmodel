@@ -109,6 +109,7 @@
         'uCast',
         'uLamps',
         'uBlocks',
+        'uCover',
       ].entries()) {
         if (u[k]) gl.uniform1i(u[k], i);
       }
@@ -128,10 +129,10 @@
         gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR);
       return tex;
     }
-    function pixels(unit, src, size = 256) {
+    function pixels(unit, src, size = 256, height = size) {
       texture(unit, unit === 0);
       if (src instanceof Uint8Array)
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, src);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, src);
       else if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
       else
         gl.texImage2D(
@@ -183,7 +184,7 @@
         gl.enableVertexAttribArray(i);
         gl.vertexAttribPointer(i, size, gl.FLOAT, false, bytes, [0, 12, 24, 36, kind === 1 ? 44 : 40][i]);
       }
-      const instanced = kind === 2;
+      const instanced = kind >= 2;
       const instances = instanced && use(gl.createBuffer(), 'deleteBuffer', bag);
       if (instanced) {
         gl.bindBuffer(gl.ARRAY_BUFFER, instances);
@@ -247,6 +248,9 @@
         depth = program(A.vertex, A.shadow);
       const normal = upload(S.HanCity.relief(g)),
         urban = upload(S.HanCity.context(g));
+      const metropolis = S.HanMetro.scene(g, upload);
+      const { pixels: mask, width: mw, height: mh, crop } = S.HanMetro.cover(g);
+      pixels(9, mask, mw, mh);
       const main = G.writer(),
         extras = G.writer(),
         traffic = [];
@@ -264,7 +268,7 @@
       }
       const base = upload(main.finish()),
         detail = upload(extras.finish());
-      const distant = greens ? upload(greens.distant.finish()) : null;
+      const distant = greens ? S.HanMetro.trees(greens.distant, upload) : null;
       const motion = S.HanMotion?.create(g, upload, traffic);
       const world = [base];
       pixels(0, noise());
@@ -299,7 +303,8 @@
         if (buffer === cast) motion.draw(u, false);
         else if (buffer === citySun) {
           urban.draw(u, null, true);
-          distant?.draw(u);
+          metropolis.draw(u, vp);
+          distant?.draw(u, vp);
         } else {
           for (const mesh of world) mesh.draw(u);
           if (include) detail.draw(u);
@@ -335,6 +340,7 @@
         gl.depthFunc(gl.LEQUAL);
         const u = env(land);
         gl.uniform1f(u.uMist, day.mist);
+        gl.uniform4fv(u.uCrop, crop);
         gl.uniform1i(u.uMode, day.sun[1] > 0.015 ? 1 : 0);
         gl.uniform1i(u.uNear, front && detailMatrix && !(software && quick) ? 1 : 0);
         gl.uniform3fv(u.uFoot, pose?.p || [9000, 0, 0]);
@@ -349,8 +355,9 @@
         for (const mesh of world) mesh.draw(u, null, mirror || draft);
         if (!mirror && front && !draft) detail.draw(u);
         motion?.draw(u, mirror);
-        if (!mirror || !software) distant?.draw(u);
+        if (!mirror || !software) distant?.draw(u, view.vp, draft ? 0.004 : mirror ? 0.0027 : 0.00055);
         urban.draw(u, null, mirror || draft);
+        metropolis.draw(u, view.vp, draft ? 0.0058 : mirror ? 0.0028 : 0);
         if (!draft && (!mirror || !software)) normal.draw(u);
       }
       let mirrorStamp = '';
@@ -413,6 +420,7 @@
           triangles,
           quick,
           software,
+          buildings: metropolis.count,
           features: Array.from(features),
           width: canvas.width,
           height: canvas.height,

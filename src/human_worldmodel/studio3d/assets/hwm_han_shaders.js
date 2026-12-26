@@ -159,7 +159,37 @@ void main(){
   N.xz=r*N.xz;
   P+=aPlacement.xyz;
   if(A==18)C*=aTint;
+ }else if(uKind==3){
+  // Geographic buildings share a unit box. Instance attributes encode
+  // east/height/south, azimuth and full width, height and depth.
+  vec2 k=vec2(cos(aPlacement.w),sin(aPlacement.w));
+  mat2 r=mat2(k,vec2(-k.y,k.x));
+  P*=aTint;P.xz=r*P.xz;P+=aPlacement.xyz;
+  float warmth=fract(dot(floor(aPlacement.xz),vec2(.04713,.0613)));
+  float tone=fract(dot(floor(aPlacement.zx),vec2(.01973,.0173)));
+  vec3 stone=mix(vec3(.657,.692,.724),vec3(.878,.853,.784),warmth);
+  if(aN.y>.5){
+    A=4;
+    C=mix(vec3(.491,.525,.512),vec3(.803,.78,.748),tone);
+    if(aTint.y<22.&&warmth>.66)C*=vec3(.667,1.08,.965);
+    U*=aTint.zx;
+  }else{
+    bool shortBlock=aTint.y<26.;
+    A=shortBlock?29:aTint.y>92.&&tone>.35?7:5;
+    C=shortBlock&&tone>.55?mix(vec3(.604,.379,.291),vec3(.78,.684,.604),warmth):stone;
+    C*=.9+.125*tone;
+    U*=vec2(abs(aN.x)>.5?aTint.z:aTint.x,aTint.y);
+  }
+  N.xz=r*N.xz;
  }else if(A==13){
+  vec2 size=aN.xy;
+  if(uKind==4){
+    P=aPlacement.xyz;
+    U.x+=aPlacement.w;
+    size=aTint.xy;
+    float rgb=aTint.z;
+    C=vec3(floor(rgb/65536.),mod(floor(rgb/256.),256.),mod(rgb,256.))/255.;
+  }
   vec2 dir=aN.z<-4.?normalize((uEye-P).xz+vec2(.00001)):vec2(cos(aN.z),sin(aN.z));
   vec2 t=vec2(fract(U.x)-.5,U.y-.53);
   if(aN.z>8.){
@@ -167,7 +197,7 @@ void main(){
    N=vec3(0.,1.,0.);
    C*=smoothstep(.11,.51,abs(normalize(uEye-aPos).y))*.23+.77;
   }else{
-   P+=vec3(dir.y*t.x*aN.x,aN.y*U.y,-dir.x*t.x*aN.x);
+   P+=vec3(dir.y*t.x*size.x,size.y*U.y,-dir.x*t.x*size.x);
    N=normalize(vec3(dir.x*.39+dir.y*t.x,t.y+.35,dir.y*.39-dir.x*t.x));
   }
  }
@@ -211,7 +241,8 @@ uniform mat4 uLight,uClose,uActors,uDistrict;
 uniform sampler2DShadow uShadow,uLocal,uCast,uBlocks;
 uniform int uMode,uMirror,uNear,uKind,uMobile;
 uniform vec3 uFoot;
-uniform highp sampler2D uSigns;
+uniform highp sampler2D uSigns,uCover;
+uniform vec4 uCrop;
 ` +
     leaf +
     atmosphere +
@@ -274,10 +305,18 @@ void main(){
  }else if(A==14){
    float shade=.44+.64*sat(dot(n,uSun));
    float rough=(texture(uNoise,P.xz*.0064).g-.5)+.51*(texture(uNoise,P.xz*.018).b-.5);
-   vec3 c=col*(.235+.765*uDay)*(shade+.117*rough);
-   c=mix(c,vec3(.247,.356,.27)*(.21+.79*uDay),.56*smoothstep(31.,120.,P.y));
+   vec2 uv=uCrop.xy+P.xz*uCrop.zw;
+   vec2 density=texture(uCover,uv).rg;
+   float tree=smoothstep(.02,.85,density.r);
+   float city=smoothstep(.09,.83,density.g);
+   float zone=1.-smoothstep(.44,.499,max(abs(uv.x-.5),abs(uv.y-.5)));
+   vec3 green=mix(vec3(.522,.537,.375),vec3(.131,.316,.158),tree);
+   vec3 built=mix(vec3(.345,.362,.374),vec3(.616,.604,.586),.5+rough);
+   vec3 local=mix(green,built,city);
+   vec3 c=mix(col,local,zone)*(.235+.765*uDay)*(shade+.24*rough);
+   c=mix(c,vec3(.247,.356,.27)*(.21+.79*uDay),.26*smoothstep(31.,120.,P.y));
    c=mix(c,vec3(.091,.15,.224),.13);
-   color=vec4(haze(c,ray,.75*d),1.);
+   color=vec4(haze(c,ray,.88*d),1.);
    return;
  }
  vec2 pt=abs(n.y)>.55?P.xz:U;
@@ -285,13 +324,19 @@ void main(){
  float variation=texture(uNoise,pt*.013).b-.5;
  float grainy=breakup.r-.5;
  if(A==28){
+   // R is the WorldCover tree fraction and G the built fraction.
+   // Use local detail to break up contours at the 8-pixel cell scale.
    vec2 local=mat2(.826,.563,-.563,.826)*P.xz;
-   float mass=texture(uNoise,local*.00162).g;
-   float paved=smoothstep(.35,.63,mass);
-   col=mix(vec3(.542,.617,.381),vec3(.618,.612,.581),paved);
-   col+=.139*variation+.145*grainy;
-   ao=.86+.17*mass;
-   emission=.21*smoothstep(.53,.61,breakup.r)*paved;
+   float mass=texture(uNoise,local*.0077).g;
+   vec2 mixCover=texture(uCover,uCrop.xy+(P.xz+14.*(breakup.xy-.5))*uCrop.zw).rg;
+   float grove=smoothstep(.02,.81,mixCover.r+.15*variation);
+   float paved=smoothstep(.09,.91,mixCover.g+.27*(mass-.5));
+   vec3 green=mix(vec3(.497,.589,.354),vec3(.176,.312,.177),grove);
+   vec3 city=mix(vec3(.388,.427,.423),vec3(.626,.615,.573),mass);
+   col=mix(green,city,paved);
+   col+=.086*variation+.088*grainy;
+   ao=.83+.18*mass;
+   emission=.191*smoothstep(.55,.67,breakup.r)*paved;
  }else if(A==1){
    float mulch=texture(uNoise,P.xz*.003).g;
    col*=.79+.265*mulch+.14*variation+.21*grainy;

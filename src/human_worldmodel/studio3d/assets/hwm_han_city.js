@@ -7,26 +7,8 @@
   const { clamp, inside, pairs, polygon } = S.HanParks;
   const bank = S.HanDistrict.bank;
   function relief(g) {
-    const data = S.HanRelief,
-      grid = atob(data.grid),
-      { width: w, height: h } = data;
-    const { origin, units } = g.data;
+    const { points: p, w, h } = S.HanMetro.surface(g);
     const m = H.writer();
-    const p = [];
-    for (let j = 0; j < h; j++)
-      for (let i = 0; i < w; i++) {
-        const x = (data.west + data.step * i - origin[1]) * units[0],
-          z = (origin[0] - data.north + data.step * j) * units[1];
-        const r = Math.max(Math.abs(x) / 2200, Math.abs(z) / 1730);
-        const height = grid.charCodeAt(j * w + i) * data.unit;
-        // The surface model includes tower blocks. Suppress low returns across
-        // the extended river plane so it never becomes a wall of concrete.
-        const t = clamp((r - 1.06) / 0.44);
-        const far = clamp((Math.hypot(x, z) - 5730) / 2380);
-        const relief = Math.max(0, height - 39) * (1 - far) + height * far;
-        const y = -4 + t * t * (3 - 2 * t) * (relief + far * 4);
-        p.push([x, y, z]);
-      }
     for (let j = 0; j < h; j++)
       for (let i = 0; i < w; i++) {
         const k = j * w + i;
@@ -296,9 +278,10 @@
       }
     }
   }
-  function shoreTrees(g, emit) {
+  function shoreTrees(g, emit, urban) {
     const random = H.random(173),
       clear = S.HanDistrict.planting(g, emit);
+    if (urban) S.HanMetro.greenery(g, clear, urban);
     for (const ring of g.banks) {
       if (ring.length < 16) continue;
       const edge = ring.concat([ring[0]]).map((q) => at(q, bank));

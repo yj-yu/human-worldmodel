@@ -151,6 +151,27 @@
     for (const [, w, ...points] of g.data.roads) avoid(pairs(points, 1), Math.abs(w) * 0.5 + 2.8);
     for (const { line, code } of fields) if (code >= 4) index(line, 0, (p) => inside(p, line));
     for (const pts of docks) index(pts, 0, (p) => inside(p, pts));
+    for (const [, ...coords] of g.data.rails) avoid(pairs(coords, 1), 3.92);
+    for (const [, , ...coords] of g.data.city) {
+      const pts = pairs(coords, 1);
+      index(pts, 0, (p) => inside(p, pts));
+    }
+    for (const { line } of data(g).towers) index(line, 0, (p) => inside(p, line));
+    const blocks = S.HanMetro.placements(g);
+    for (let k = 0; k < blocks.length; k += 7) {
+      const x = blocks[k],
+        z = blocks[k + 2],
+        a = blocks[k + 3],
+        w = blocks[k + 4] * 0.5 + 1.52,
+        d = blocks[k + 6] * 0.5 + 1.52;
+      const u = Math.cos(a),
+        v = Math.sin(a);
+      index(
+        [[x, z]],
+        Math.hypot(w, d),
+        ([i, j]) => Math.abs((i - x) * u + (j - z) * v) < w && Math.abs((j - z) * u - (i - x) * v) < d,
+      );
+    }
     const r = random(g.nodeul ? 3872 : 4077);
     for (const { line, code } of fields) {
       if (code > 3) continue;

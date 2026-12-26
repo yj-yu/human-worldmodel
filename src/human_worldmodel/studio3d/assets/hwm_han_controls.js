@@ -106,7 +106,7 @@
    <div id="han-foot">
     <span id="han-scale"></span>
     <span id="han-sim">${t('가상 산책 · 미리 보기', 'Simulated walk · Preview')}</span>
-    <span>${button('credits', t('지도와 지형 출처', 'Map and terrain credits'), '© OpenStreetMap contributors · Copernicus DEM')}</span>
+    <span>${button('credits', t('지도와 지형 출처', 'Map and terrain credits'), '© OpenStreetMap contributors · Overture Maps')}</span>
    </div>
  </div>
  <div id="han-pop" role="region" hidden>
@@ -200,6 +200,12 @@
  <p>${t('공개 지도에 기반한 가상 공간입니다. 구조물 세부, 높이, 수위, 식생, 사람과 교통은 추정해 그렸습니다. 통제 구간과 공사 현황은 현장 안내를 확인하세요.', 'Virtual reconstruction from public mapping. Details, heights, water level, planting, people and traffic are illustrative. Check local notices for access.')}</p>
  <div id="han-attribution"><small>${g.nodeul ? a('nodeul.org/floor-guide/', t('노들섬 공식 공간안내', 'Nodeul guide')) : a('english.seoul.go.kr/seonyudo-park/', t('서울시 선유도공원 소개', 'Seoul City park guide'))}</small>
  <small>${a('www.openstreetmap.org/copyright', '© OpenStreetMap contributors')} ${a('opendatacommons.org/licenses/odbl/1-0/', 'ODbL 1.0')} ${button('database', t('지도 데이터 저장', 'Save map database'), icon('export', 15) + t('두 섬 지도 JSON', 'Both islands · JSON'))}</small><small>${a(docs + 'tools/atlas/HAN_PARKS.md', t('데이터와 제작 방법', 'Data & methods'))}</small>
+ <small>${a('docs.overturemaps.org/attribution', '© Overture Maps Foundation · 2026-12-16.0')}
+ ${a('doi.org/10.5281/zenodo.8174931', 'Qian Shi et al. (2023) · East Asian building outlines · CC BY 4.0')}
+ ${t('외곽 건물은 축약한 윤곽입니다. 높이가 없으면 층수와 면적으로 추정합니다.', 'Distant buildings use simplified outlines. Missing heights are estimated from floor count or footprint.')}</small>
+ <small>© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium
+ ${a('doi.org/10.5281/zenodo.7254221', 'Zanaga et al. (2022) · 2021 v200 · ' + t('나무와 시가지 비율', 'Tree and urban fractions'))}
+ ${a('creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}</small>
  <small>Distant terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</small></div>`;
   }
   S.HanControls = Object.freeze({ markup, route, legs, body, help, views, distance, ms, icon, button, dest });

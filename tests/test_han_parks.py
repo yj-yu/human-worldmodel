@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import shutil
+import struct
 import subprocess
 from pathlib import Path
 
@@ -79,6 +81,60 @@ def test_accessible_park_extract_uses_local_metric_coordinates(
         )  # Hangang Bridge
     else:
         assert "872068120" in g["ways"]  # Yanghwa Bridge
+
+
+def read_layer(key):
+    source = DATA.with_name(f"hwm_han_{key.lower()}.js").read_text(encoding="utf-8")
+    return json.loads(
+        source.split(f"globalThis.HWMStudio.Han{key} = ", 1)[1]
+        .strip()
+        .removesuffix(";")
+    )
+
+
+def test_overture_envelopes_have_reversible_site_and_source_flags():
+    db = read_layer("Blocks")
+    assert db["release"] == "2026-12-16.0"
+    assert "OpenStreetMap" in db["credit"] and "8174931" in db["credit"]
+    assert db["format"] == "rect8" and db["licence"] == "ODbL 1.0"
+    blob = base64.b64decode(db["records"], validate=True)
+    assert len(blob) == 38156 * 8
+    seen = [0, 0, 0]
+    origins = [0, 0]
+    reported, levels = [0, 0], [0, 0]
+    for u, v, w, d, yaw, h in struct.iter_unpack("<HHBBBB", blob):
+        visible = [u >> 15, v >> 15]
+        assert any(visible) and 0 < (d & 127) <= w
+        x, z = (u & 32767) - 16384, (v & 32767) - 16384
+        assert 126.8 < db["origin"][1] + x / db["units"][0] < 127.056
+        assert 37.432 < db["origin"][0] - z / db["units"][1] < 37.624
+        if d & 128:
+            assert h > 0 and h % 3 == 0
+        for j, flag in enumerate(visible):
+            seen[j] += flag
+            origins[j] += flag * (yaw >> 7)
+            reported[j] += flag * int(h > 0 and not (d & 128))
+            levels[j] += flag * (d >> 7)
+        seen[2] += int(all(visible))
+    assert seen == [20254, 23085, 5183]
+    assert origins == [2747, 2999]
+    assert reported == [5779, 6687] and levels == [1675, 2667]
+
+
+def test_worldcover_grid_matches_seoul_landmarks_and_has_bounded_fractions():
+    field = read_layer("Cover")
+    pixels = base64.b64decode(field["grid"], validate=True)
+    assert len(pixels) == field["width"] * field["height"] == 384 * 288
+    assert all((p >> 4) + (p & 15) <= 15 for p in pixels)
+
+    def pixel(lat, lon):
+        row = int((field["north"] - lat) / field["step"])
+        col = int((lon - field["west"]) / field["step"])
+        return pixels[row * field["width"] + col]
+
+    assert pixel(37.5515, 126.9856) >> 4 >= 10  # Namsan
+    assert pixel(37.564, 126.982) & 15 >= 10  # Central business district
+    assert pixel(37.521, 126.958) == 0  # River
 
 
 @pytest.mark.parametrize("spec", ["han_parks.cjs", "han_scene.cjs", "han_walk.cjs"])

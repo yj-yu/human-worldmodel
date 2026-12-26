@@ -2,7 +2,7 @@
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
 // at most 38 cm apart, including both ends of every walkable edge.
 const assert = require('node:assert/strict');
-for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_district han_city han_bridges han_green han_signs han_pavilions han_garden han_lights han_motion han_shaders han_render'.split(
+for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_district han_metro han_city han_bridges han_green han_signs han_pavilions han_garden han_lights han_motion han_shaders han_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -94,7 +94,6 @@ for (const key of ['nodeul', 'seonyudo']) {
   for (const { vertices, indices } of [
     { vertices: vs, indices: ii },
     d.finish(),
-    green.distant.finish(),
     S.HanCity.relief(g),
     S.HanCity.context(g),
     ...['bus', 'car', 'train'].map(S.HanMotion.vehicle),
@@ -145,6 +144,79 @@ for (const key of ['nodeul', 'seonyudo']) {
     near(area + pits, Math.abs(H.area(g.outline)), 0.35);
   }
   const route = R.circuit(g);
+  const metro = S.HanMetro,
+    terrainGrid = metro.surface(g);
+  // The CPU building elevations and the submitted DSM share one triangulation.
+  const surface = S.HanCity.relief(g).vertices;
+  for (let i = 0; i < terrainGrid.points.length; i += 17) {
+    const [x, y, z] = terrainGrid.points[i];
+    near(surface[12 * i + 1], y, 0.0001);
+    if (i % terrainGrid.w !== terrainGrid.w - 1 && i + terrainGrid.w < terrainGrid.points.length)
+      near(terrainGrid.sample(x, z), y, 0.00001);
+  }
+  const world = metro.placements(g);
+  assert.ok(world.every(Number.isFinite));
+  assert.equal(world.length / 7, g.nodeul ? 20254 : 23085);
+  for (let i = 0; i < world.length; i += 7) {
+    const [x, y, z, a, w, h, d] = world.subarray(i, i + 7);
+    assert.ok(w >= d && d > 0 && h > 0 && a >= 0 && a < Math.PI);
+    assert.ok(y + h >= Math.max(4.58, terrainGrid.sample(x, z)) - 0.02);
+    assert.ok(Math.hypot(x, z) <= 7550.1);
+  }
+  assert.equal(green.distant.length % 7, 0);
+  for (let i = 0; i < green.distant.length; i += 7) {
+    const [x, y, z, tile, w, h, color] = green.distant.slice(i, i + 7);
+    assert.ok([x, y, z, w, h].every(Number.isFinite));
+    assert.ok(w > 0 && h > 0 && y > 0 && [0, 2, 3].includes(tile));
+    assert.ok(Number.isInteger(color) && color > 0 && color <= 0xffffff);
+  }
+  let canopies = 0;
+  const trees = metro.trees(green.distant, (mesh, kind) => {
+    assert.equal(kind, 4);
+    assert.ok(mesh.vertices.every(Number.isFinite));
+    assert.equal(mesh.vertices.length, 48);
+    assert.equal(mesh.indices.length, 6);
+    assert.ok(mesh.indices.every((i) => i < 4));
+    return {
+      place(rows) {
+        canopies = rows.length / 7;
+      },
+      draw() {},
+    };
+  });
+  assert.equal(trees.count, green.distant.length / 7);
+  assert.ok(trees.count > 20000);
+  const sample = metro.cover(g);
+  assert.equal(sample.pixels.length, 4 * sample.width * sample.height);
+  const uv = sample.crop;
+  const [lat, lon] = g.data.origin;
+  near((uv[0] + (126.9856 - lon) * g.data.units[0] * uv[2]) * sample.width, 278.4);
+  near((uv[1] + (lat - 37.5515) * g.data.units[1] * uv[3]) * sample.height, 108.75);
+  let drawn = -1;
+  const buildings = metro.scene(g, (mesh, kind) => {
+    assert.equal(kind, 3);
+    assert.equal(mesh.indices.length, 30);
+    return {
+      place(rows) {
+        drawn = rows.length / 7;
+      },
+      draw() {},
+    };
+  });
+  for (const v of S.HanDistrict.vistas(g)) {
+    const view = C.optic(g, { ...C.initial(g), ...v }, R.pose(route, 0), 1400, 900);
+    const visible = trees.draw({}, view.vp);
+    assert.ok(visible > 0 && visible < trees.count && visible === canopies);
+    const draft = trees.draw({}, view.vp, 0.004);
+    assert.ok(draft > 0 && draft <= visible);
+    assert.equal(visible, trees.draw({}, view.vp));
+    const count = buildings.draw({}, view.vp);
+    assert.ok(count > 0 && count < buildings.count && count === drawn);
+    const coarse = buildings.draw({}, view.vp, 0.0058);
+    assert.ok(coarse > 0 && coarse <= count);
+    assert.equal(count, buildings.draw({}, view.vp));
+  }
+
   for (const map of [false, true])
     for (const size of [
       [375, 812],

@@ -304,11 +304,15 @@ def test_han_river_walks_share_the_apartment_clock_and_work_offline(staged_page)
     assert "© OpenStreetMap contributors" in page.inner_text("#han-foot")
     press("credits")
     assert "Copernicus" in page.inner_text("#han-card")
+    assert "Overture Maps Foundation" in page.inner_text("#han-card")
+    assert "ESA WorldCover project 2021" in page.inner_text("#han-card")
     assert "www.openstreetmap.org/copyright" in page.inner_text("#han-card")
     with page.expect_download() as saved:
         press("database")
     database = json.loads(saved.value.path().read_text())
     assert "ODbL 1.0" in database["licence"] and database["nodeul"]["island"] == 270343281
+    assert database["blocks"]["format"] == "rect8"
+    assert "8174931" in database["blocks"]["credit"]
     page.keyboard.press("Escape")
     press("route")
     press("go-stage")
@@ -13937,7 +13941,13 @@ def test_home_map_previews_the_actual_distance_and_moves_only_on_selection(
         assert page.locator("#hm-sheet").evaluate(
             """s=>{
               if(s.scrollWidth>s.clientWidth+1||s.scrollHeight>s.clientHeight+1)return false;
-              const pins=[...s.querySelectorAll('.hm-pin'),s.querySelector('[data-hm=device]')];
+              const parks=Array.from(s.querySelectorAll('.hm-park-links button'));
+              const pins=[...s.querySelectorAll('.hm-pin'),s.querySelector('[data-hm=device]'),...parks];
+              const air=s.querySelector('#hm-place-air').getBoundingClientRect();
+              if (parks.length!==2||parks.some(b=>{
+                const r=b.getBoundingClientRect();
+                return r.top<air.bottom&&r.bottom>air.top&&r.right>air.left;
+              }))return false;
               return pins.every(b=>{
                 const r=b.getBoundingClientRect();
                 return r.width>=24&&r.height>=24&&
