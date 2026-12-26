@@ -1057,5 +1057,18 @@ void main(){
  vec3 fog=mix(vec3(.082,.135,.211),vec3(.80,.867,.892),uDay);
  color=vec4(mix(fog,sqrt(max(lit,vec3(0.))/(1.+.12*lit)),exp(-length(P-uEye)*uMist)),1.);
 }`;
-  S.HanShaders = Object.freeze({ skyVertex, sky, vertex, surface, shadow, motion, effects });
+  // Restore only opaque samples. The live sky, water, vehicles, people
+  // and transparent surfaces still draw every frame, with depth testing.
+  const restore = `#version 300 es
+precision highp float;
+uniform highp sampler2D uStreet,uDepth;
+out vec4 color;
+void main(){
+ ivec2 p=ivec2(gl_FragCoord.xy);
+ float z=texelFetch(uDepth,p,0).r;
+ if(z>=1.)discard;
+ color=texelFetch(uStreet,p,0);
+ gl_FragDepth=z;
+}`;
+  S.HanShaders = Object.freeze({ restore, skyVertex, sky, vertex, surface, shadow, motion, effects });
 })(globalThis.HWMStudio);

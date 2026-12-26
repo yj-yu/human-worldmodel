@@ -610,6 +610,22 @@ for (const key of ['nodeul', 'seonyudo']) {
   }
   const orbit = C.optic(g, C.initial(g), pose, 991, 616);
   const onFoot = C.optic(g, { ...follow, mode: 'eye' }, R.pose(walk, walk.length * 0.4), 393, 851);
+  // The ambient colour/depth buffer is safe only for stable
+  // scenery in software playback. Motion, water and people stay live.
+  const still = { ambient: true, moving: true, pose, setting: 'park' };
+  const keyed = S.HanRender.ambientKey;
+  const noon = [0.13, 0.92, 0.29];
+  const sceneKey = keyed(true, orbit, noon, still);
+  assert.ok(sceneKey);
+  assert.equal(keyed(false, orbit, noon, still), null);
+  for (const other of [{ walking: true }, { ambient: false }, { moving: false }, { setting: 'festival' }])
+    assert.equal(keyed(true, orbit, noon, { ...still, ...other }), null);
+  assert.equal(keyed(true, orbit, noon, { ...still, clock: 71, trafficTime: 19 }), sceneKey);
+  assert.notEqual(keyed(true, orbit, noon, { ...still, setting: 'quiet' }), sceneKey);
+  assert.notEqual(keyed(true, orbit, noon, { ...still, pose: { p: [8, 4, 3] } }), sceneKey);
+  assert.notEqual(keyed(true, orbit, [0.13, 0.918, 0.296], still), sceneKey);
+  assert.notEqual(keyed(true, onFoot, noon, still), sceneKey);
+  assert.notEqual(keyed(true, { ...orbit, vp: onFoot.vp }, noon, still), sceneKey);
   const sunView = { vp: C.shadow(g.center, [0.44, 0.74, 0.51], 108), eye: [799, 1400, 907] };
   const views = [onFoot, C.mirror(onFoot), orbit, C.mirror(orbit), sunView];
   auditRanges(mainMesh, ii, 0, views);

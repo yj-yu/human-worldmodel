@@ -42,6 +42,14 @@
       warm = S.Math.smoothstep(-0.16, 0.012, sun[1]) * (1 - S.Math.smoothstep(0.05, 0.43, sun[1]));
     return { sun, day, warm, mist: 0.000192 + 0.000117 * warm - 0.000057 * (1 - day) };
   }
+  // No time key for traffic here. It is drawn after the static pass.
+  // Everything that can change the opaque scene, including the local
+  // contact shadow at the walker, must participate in reuse.
+  function ambientKey(software, view, sun, options) {
+    const { moving, ambient, walking, setting = 'park', pose } = options;
+    if (!software || !moving || !ambient || walking || setting === 'festival') return null;
+    return [setting, view.distance, pose?.p, sun, view.eye, view.vp].join('/');
+  }
   function create(canvas, g) {
     const gl = canvas.getContext('webgl2', {
       alpha: false,
@@ -113,6 +121,8 @@
         'uCover',
         'uStones',
         'uIvy',
+        'uStreet',
+        'uDepth',
       ].entries()) {
         if (u[k]) gl.uniform1i(u[k], i);
       }
@@ -411,7 +421,58 @@
         gl.disable(gl.POLYGON_OFFSET_FILL);
         return vp;
       }
-      function scene(view, day, clock, pose, mirror) {
+      // A stationary camera on a CPU rasterizer spends most of its time
+      // redrawing identical city blocks and foliage. Keep a single colour
+      // and depth pair, only during ambient playback (at most 318k pixels).
+      // Stage lighting is time-dependent. Never reuse it across frames.
+      let street = null,
+        restored = false,
+        disabled = false;
+      function fixedFrame(width, height, stamp) {
+        if (disabled) return null;
+        if (!street) {
+          const pass = program(A.skyVertex, A.restore);
+          const fb = use(gl.createFramebuffer(), 'deleteFramebuffer');
+          const layer = (unit, point) => {
+            const tex = texture(unit);
+            for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+              gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+            gl.framebufferTexture2D(gl.FRAMEBUFFER, point, gl.TEXTURE_2D, tex, 0);
+            return tex;
+          };
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+          const color = layer(12, gl.COLOR_ATTACHMENT0),
+            depth = layer(13, gl.DEPTH_ATTACHMENT);
+          street = { fb, pass, color, depth, width: 0, height: 0, stamp: '' };
+        }
+        if (width !== street.width || height !== street.height) {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, street.fb);
+          bind(12, street.color);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          bind(13, street.depth);
+          gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.DEPTH_COMPONENT24,
+            width,
+            height,
+            0,
+            gl.DEPTH_COMPONENT,
+            gl.UNSIGNED_INT,
+            null,
+          );
+          disabled = gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE;
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          if (disabled) return null;
+          street.width = width;
+          street.height = height;
+          street.stamp = '';
+        }
+        restored = stamp === street.stamp;
+        street.stamp = stamp;
+        return street;
+      }
+      function scene(view, day, clock, pose, mirror, fixed = null) {
         const uEye = view.eye,
           draft = quick && software;
         function env(program) {
@@ -457,13 +518,27 @@
         // Keep full detail around the lens during a walk. The same
         // original index order is used for the full scene at rest.
         const focus = draft && !mirror && front ? [...view.eye, 45] : null;
-        for (const mesh of world) mesh.draw(u, null, mirror || draft, view.vp, focus);
-        if (!mirror && front) detail.draw(u, null, false, view.vp, focus);
-        motion?.draw(u, mirror, view.vp);
-        if (!mirror || !software) distant?.draw(u, view.vp, draft ? 0.004 : mirror ? 0.0027 : 0.00055);
-        urban.draw(u, null, mirror || draft, view.vp);
-        metropolis.draw(u, view.vp, draft ? 0.0058 : mirror ? 0.0028 : 0);
-        if (!draft && (!mirror || !software)) normal.draw(u, null, false, view.vp);
+        if (!fixed || !restored) {
+          if (fixed) {
+            switchTo(fixed);
+            gl.clear(gl.DEPTH_BUFFER_BIT);
+          }
+          for (const mesh of world) mesh.draw(u, null, mirror || draft, view.vp, focus);
+          if (!mirror && front) detail.draw(u, null, false, view.vp, focus);
+          if (!fixed) motion?.draw(u, mirror, view.vp);
+          if (!mirror || !software) distant?.draw(u, view.vp, draft ? 0.004 : mirror ? 0.0027 : 0.00055);
+          urban.draw(u, null, mirror || draft, view.vp);
+          metropolis.draw(u, view.vp, draft ? 0.0058 : mirror ? 0.0028 : 0);
+          if (!draft && (!mirror || !software)) normal.draw(u, null, false, view.vp);
+        }
+        if (fixed) {
+          switchTo(null);
+          gl.useProgram(fixed.pass.p);
+          gl.bindVertexArray(null);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          gl.useProgram(movingLand.p);
+          motion?.draw(u, false, view.vp);
+        }
         const visible = activity.glow && S.HanParks.gap(uEye, activity.anchor) < 238;
         if (!mirror && (panes || visible)) {
           const { u, p } = glow;
@@ -554,7 +629,10 @@
           bind(3, units[3]);
         }
         switchTo(null);
-        scene(view, day, clock, pose, false);
+        restored = false;
+        const key = ambientKey(software, view, day.sun, options);
+        const fixed = key ? fixedFrame(w, h, key) : null;
+        scene(view, day, clock, pose, false, fixed);
         frames++;
         gl.bindVertexArray(null);
       }
@@ -564,6 +642,7 @@
           calls,
           triangles,
           quick,
+          cached: restored,
           software,
           buildings: metropolis.count,
           people: activity?.people.length || 0,
@@ -579,5 +658,5 @@
       throw e;
     }
   }
-  S.HanRender = Object.freeze({ create, light, noise });
+  S.HanRender = Object.freeze({ create, light, noise, ambientKey });
 })(globalThis.HWMStudio);
