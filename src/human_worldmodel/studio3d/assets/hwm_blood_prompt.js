@@ -10,11 +10,18 @@
   ];
   function request(text) {
     if (typeof text !== 'string' || text.length > 480) return null;
-    const head = text
-      .normalize('NFKC')
-      .trim()
-      .toLowerCase()
-      .match(/^(?:혈액\s*반응|blood\s+response)(?:$|[\s,:·]+)(.*)$/u);
+    const normalized = text.normalize('NFKC').trim().toLowerCase();
+    const curve = normalized.match(
+      /^(?:혈액\s*(?:반응\s*)?곡선|blood\s+(?:response\s+)?curves?)(?:$|[\s,:·]+)(.*)$/u,
+    );
+    if (curve) {
+      const view = { blood: true, section: 4 };
+      const tail = curve[1].trim().replace(/[.!?]$/u, '');
+      if (!tail) return view;
+      const when = tail.match(/^(30|60|90)\s*(?:분(?:까지)?|min(?:utes?)?)$/u);
+      return when ? { ...view, curve: +when[1] } : { ...view, badCurve: true };
+    }
+    const head = normalized.match(/^(?:혈액\s*반응|blood\s+response)(?:$|[\s,:·]+)(.*)$/u);
     if (!head) return null;
     let rest = head[1].trim().replace(/[.!?]$/u, '');
     const invalid = { blood: true, bad: true };

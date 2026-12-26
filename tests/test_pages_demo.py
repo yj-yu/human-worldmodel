@@ -8709,6 +8709,12 @@ def test_open_blood_panel_from_home_and_return_to_the_same_private_day(staged_pa
     page.keyboard.press("Escape")
     page.wait_for_selector("#hm-root[data-mode=flat]")
     assert state() == recorded
+    submit("혈액 곡선 90분")
+    page.wait_for_selector('#br-curve[data-origin="90"]')
+    page.fill("#bc-in51", "70")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    assert state() == recorded
     submit("이자섬 33번 단면 글루카곤만 보여줘")
     page.wait_for_selector("#iq-field[data-cell='183,174,32']")
     assert page.is_disabled('[data-iq="signal1"]')
@@ -8830,6 +8836,99 @@ def test_saved_blood_model_and_separate_scoring_need_no_source_rows(staged_page)
     assert page.locator("#br-pop option").count() == 4
     assert page.is_hidden('[data-br="test-clear"]')
     assert not errors and not requests
+
+
+def test_blood_curves_separate_revealed_outcomes_and_update_in_place(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/blood-curve", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#br-curve[data-ready="true"]')
+    page.wait_for_selector("#bc-plot polyline")
+    page.context.set_offline(True)
+    observed = []
+    page.on("request", lambda r: observed.append(r.url) if r.url.startswith("http") else None)
+    before = page.inner_text("#w-events")
+
+    def tap(key):
+        page.click(f'[data-bc="{key}"]')
+
+    def rows():
+        with page.expect_download() as saved:
+            page.click('[data-br="csv"]')
+        return list(csv.DictReader(io.StringIO(saved.value.path().read_text())))
+
+    def levels():
+        return [page.inner_text(f"#bc-level{i}") for i in range(3)]
+
+    assert page.is_hidden(".is-stage")
+    assert page.is_hidden("#br-transfer")
+    assert levels() == ["141.1", "61.7", "14.9"]
+    assert page.inner_text("#bc-prev") == "153.6"
+    assert page.inner_text("#bc-comp") == "150.3"
+    assert page.input_value("#bc-in50") == ""
+    assert page.is_disabled('[data-bc="to60"]')
+    full = levels()
+    tap("at30")
+    assert page.inner_text("#bc-level0") == "153.6"
+    early = rows()
+    assert all(int(r["minute"]) <= 30 for r in early if r["role"] == "input")
+    assert all(r["role"] != "comparison_only" for r in early)
+    page.check("#bc-reveal")
+    page.fill("#bc-in41", "80")
+    page.fill("#bc-in60", "250")
+    assert page.inner_text("#bc-actual") == "250.0"
+    assert [r for r in rows() if r["role"] != "comparison_only"] == early
+    page.uncheck("#bc-reveal")
+    tap("at60")
+    assert page.input_value("#bc-in41") == "80"
+    assert levels() != full
+    assert page.inner_text("#bc-prev") == "153.6"
+    assert page.inner_text("#bc-comp") == "150.3"
+    assert page.inner_text("#bc-actual") == ""
+    page.click('#bc-plot rect[data-target="90"]')
+    assert page.get_attribute("#br-curve", "data-target") == "90"
+    tap("at90")
+    assert page.get_attribute("#br-curve", "data-target") == "120"
+    tap("look2")
+    assert page.get_attribute("#br-curve", "data-marker") == "total_glp1"
+    page.select_option("#bc-compare", "carry")
+    assert page.inner_text("#bc-comp") == "17.0"
+    page.check("#bc-band")
+    assert page.is_visible("#bc-bound")
+    page.fill("#bc-in01", "0")
+    assert page.is_visible("#bc-invalid")
+    assert page.is_disabled('[data-br="csv"]')
+    assert page.is_hidden("#bc-display")
+    page.select_option("#bc-baseline", "zero")
+    assert page.is_hidden("#bc-row0")
+    assert page.is_hidden("#bc-invalid")
+    assert page.is_enabled('[data-br="csv"]')
+    page.fill("#bc-in52", "76")
+    assert page.get_attribute("#bc-note", "data-warn") == "true"
+    page.press("#bc-slide", "Home")
+    assert page.input_value("#bc-in52") == "6.67"
+    assert page.get_attribute("#bc-note", "data-warn") == "false"
+    page.press("#bc-slide", "End")
+    assert page.input_value("#bc-in52") == "39.51"
+    assert page.get_attribute("#bc-note", "data-warn") == "false"
+    saved = rows()
+    assert not any(int(r["minute"]) < 0 for r in saved)
+    assert len([r for r in saved if r["role"] == "forecast"]) == 3 * 7
+    assert not observed
+    page.click('[data-br="mode3"]')
+    assert page.is_hidden("#br-curve")
+    assert page.is_visible("#br-transfer")
+    page.click('[data-br="mode4"]')
+    assert saved == rows()
+    page.set_viewport_size({"width": 320, "height": 650})
+    tap("reset")
+    assert levels() == full
+    assert page.locator("#ch-root").evaluate("n=>n.scrollWidth<=n.clientWidth")
+    assert page.is_hidden(".is-stage")
+    assert page.inner_text("#w-events") == before
 
 
 def test_blood_transfer_uses_disjoint_references_and_keeps_local_fit(staged_page):

@@ -228,15 +228,17 @@
       update();
     }
     const transfer = S.BloodTransferView.create(root, t, download);
+    const curve = S.BloodCurveLab.create(root, t, params, download);
     let showDepth = !!params.depth;
     function profile() {
-      const comparing = section === 3;
+      const comparing = section === 3 || section === 4;
       const open = !comparing && (showDepth || section !== 0);
       el('main').hidden = comparing;
       el('input').hidden = open || comparing;
       if (showing()) {
         stage.show(!comparing, false);
-        if (comparing) transfer.show();
+        if (section === 3) transfer.show();
+        if (section === 4) curve.show();
       }
       button('depth').hidden = section !== 0;
       button('depth').setAttribute('aria-pressed', String(showDepth));
@@ -246,18 +248,22 @@
     }
     function mode(n) {
       section = n;
-      for (const [i, key] of ['results', 'validation', 'train', 'transfer'].entries()) {
+      for (const [i, key] of ['results', 'validation', 'train', 'transfer', 'curve'].entries()) {
         el(key).hidden = i !== n;
         button('mode' + i).setAttribute('aria-pressed', String(i === n));
       }
       root.dataset.transfer = String(n === 3);
+      root.dataset.bloodCurve = String(n === 4);
+      button('csv').disabled = false;
       profile();
-      button('csv').hidden = n !== 0 && n !== 3;
+      button('csv').hidden = n !== 0 && n !== 3 && n !== 4;
       button('csv').setAttribute(
         'aria-label',
-        n === 3
-          ? t('집단별 보정 실험 CSV', 'Transfer errors CSV')
-          : t('120분 예측 CSV', '120 min forecast CSV'),
+        n === 4
+          ? t('혈액 곡선 CSV', 'Blood curve CSV')
+          : n === 3
+            ? t('집단별 보정 실험 CSV', 'Transfer errors CSV')
+            : t('120분 예측 CSV', '120 min forecast CSV'),
       );
       if (showing()) root.closest('.w-dialog-body').scrollTop = 0;
       renderPlot();
@@ -298,6 +304,7 @@
       } else if (key === 'test-report' && test) download(T.report(pack, test), 'blood-evaluation.csv');
       else if (key === 'template') download(T.sample(), 'synthetic-75g-panels.csv');
       else if (key === 'csv' && section === 3) transfer.exportCSV();
+      else if (key === 'csv' && section === 4) curve.exportCSV();
       else if (key === 'csv') download(B.csv(pack, readings()), 'blood-response-' + pack.kind + '.csv');
       else if (key === 'json')
         download(
@@ -464,6 +471,7 @@
         generation++;
         resize.disconnect();
         transfer.dispose();
+        curve.dispose();
       },
     };
   }

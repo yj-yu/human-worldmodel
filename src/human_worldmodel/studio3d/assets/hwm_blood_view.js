@@ -19,8 +19,8 @@
     `<button type="button" data-br="${key}"${label ? ' aria-label="' + label + '"' : ''}>${body}</button>`;
   function toolbar(t) {
     return `<div id="br-tools">
-    <div class="ch-pills" role="group" aria-label="${t('네 지표 실험', 'Four-marker study')}">
-     ${[t('반응 비교', 'Response'), t('검증', 'Validation'), t('학습', 'Train'), t('집단 보정', 'Transfer')].map((s, i) => btn('mode' + i, s)).join('')}
+    <div class="ch-pills" role="group" aria-label="${t('혈액 검사 실험', 'Blood test studies')}">
+     ${[t('반응 비교', 'Response'), t('검증', 'Validation'), t('학습', 'Train'), t('집단 보정', 'Transfer'), t('곡선', 'Curves')].map((s, i) => btn('mode' + i, s)).join('')}
     </div>
     ${btn('csv', V.icon('data', 14) + ' CSV', t('120분 예측 CSV', '120 min forecast CSV'))}
    </div>`;
@@ -75,6 +75,7 @@
    </div>
    ${S.IsletProfile.markup(t)}
    ${S.BloodTransferView.markup(t)}
+   ${S.BloodCurveView.markup(t)}
    <section id="br-main">
     <div class="br-source"><b id="br-source"></b><span>75 g OGTT · ${t('연구용 가상 입력', 'Hypothetical input · research only')}</span></div>
     <section id="br-results">

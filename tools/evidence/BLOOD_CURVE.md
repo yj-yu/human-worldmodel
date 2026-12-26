@@ -73,3 +73,34 @@ python -m pytest -q tests/test_blood_curve.py
 ```
 
 The [synthetic checks](../../tests/test_blood_curve.py) recover the fitted forecasts with independent augmented least squares. They also change only held-out future observations, rescale and permute assay units, compare resampling against literal duplicates and test constant channels. The output contains no individual results.
+
+## Why a new observation revises a forecast
+
+The offline [curve estimator](../../src/human_worldmodel/studio3d/assets/hwm_blood_curve.js) uses the 91-person fit. It predicts directly from a supplied prefix. The following accounting identity is a property of these nested joint regressions. It is a software check and an explanation of a fitted response, without any causal interpretation.
+
+Let X be standardized log inputs through the previous cutoff, Z the next panel of standardized log inputs, and y a later log concentration. Fit on identical people with identical centering, scaling and penalty. Write V for the coefficients on Z in the regression of y on [X, Z]. The first block of the normal equations gives
+
+```
+G       = XᵀX/n + 0.1 I
+G W_new = Xᵀ(y − mean(y))/n − (XᵀZ/n) V
+W_new   = W_old − W_Z V
+```
+
+Here W_old is the earlier slope for y and W_Z is the earlier slope for Z, both using X alone. For a new row the change in the predicted **log** concentration equals
+
+```
+new − old = (z − x W_Z) V
+          = sum_j (log observed_j − log previously predicted_j) V_j / sd_j
+```
+
+The previous forecast of the arriving panel is only a reference in this calculation. The model receives observed values. This equality can fail if the fits use different participants, penalties or feature definitions. At the first cutoff, the reference is the time-specific training geometric mean. The bars there sum standardized input terms by marker across fasting and 30 min. Exponentiate the **sum** of the signed log terms and multiply by the reference to recover the new concentration. Adding separate changes in mg/dL would not be equivalent.
+
+[Cross-language replay](blood_curve_browser.py) checked both baseline definitions, three cutoffs, seven methods and every future marker for the 91 histories. The 22,932 estimates agreed with the Python implementation to within 6 × 10⁻¹³ assay units in this run. The check recomputed the slopes by perturbing individual log inputs. It also checked 1,638 later revisions against the earlier forecasts. The largest absolute log remainder, including checks at the initial cutoff, was below 3 × 10⁻¹⁵. These checks use the fitted population for numerical parity. Error estimates in the tables above use leave-one-out predictions.
+
+The [browser data](blood_curve_assets.py) contain aggregate coefficients, percentiles, errors and log residual deciles. The displayed error range at a forecast f multiplies f by the exponentials of the 10th and 90th percentiles of held-out log(observation/prediction) for that target and cutoff. This is a scale illustration, with no guarantee of conditional coverage.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python tools/evidence/blood_curve_assets.py "$folder" --check
+OPENBLAS_NUM_THREADS=1 python tools/evidence/blood_curve_browser.py "$folder"
+python -m pytest -q tests/test_blood_curve_client.py
+```
