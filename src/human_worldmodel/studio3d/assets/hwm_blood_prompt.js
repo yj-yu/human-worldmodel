@@ -11,6 +11,16 @@
   function request(text) {
     if (typeof text !== 'string' || text.length > 480) return null;
     const normalized = text.normalize('NFKC').trim().toLowerCase();
+    const ranges = normalized.match(
+      /^(?:혈액\s*(?:곡선\s*)?(?:예측\s*)?(?:범위|구간)(?:\s*검증)?|blood\s+(?:curve\s+)?(?:bands?|coverage|intervals?))(?:$|[\s,:·]+)(.*)$/u,
+    );
+    if (ranges) {
+      const view = { blood: true, section: 4, bands: true, curve: 90 };
+      const s = ranges[1].trim().replace(/[.!?]$/u, '');
+      if (!s) return view;
+      const match = s.match(/^(30|60|90)\s*(?:분(?:까지)?|min(?:utes?)?)$/u);
+      return match ? { ...view, curve: Number(match[1]) } : { ...view, badCurve: true };
+    }
     const curve = normalized.match(
       /^(?:혈액\s*(?:반응\s*)?곡선|blood\s+(?:response\s+)?curves?)(?:$|[\s,:·]+)(.*)$/u,
     );

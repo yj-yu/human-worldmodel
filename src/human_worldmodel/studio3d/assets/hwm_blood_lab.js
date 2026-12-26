@@ -260,7 +260,7 @@
       button('csv').setAttribute(
         'aria-label',
         n === 4
-          ? t('혈액 곡선 CSV', 'Blood curve CSV')
+          ? curve.csvLabel()
           : n === 3
             ? t('집단별 보정 실험 CSV', 'Transfer errors CSV')
             : t('120분 예측 CSV', '120 min forecast CSV'),

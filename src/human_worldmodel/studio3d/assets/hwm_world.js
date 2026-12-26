@@ -2733,6 +2733,7 @@
       ['#world/blood-response', ['challenge-lab', { blood: true }]],
       ['#world/blood-partial', ['challenge-lab', { blood: true, entered: [Math.log(1.7), null, null, null] }]],
       ['#world/blood-transfer', ['challenge-lab', { blood: true, section: 3 }]],
+      ['#world/blood-bands', ['challenge-lab', { blood: true, section: 4, curve: 90, bands: true }]],
       ['#world/blood-curve', ['challenge-lab', { blood: true, section: 4 }]],
       ['#world/blood-training', ['challenge-lab', { blood: true, section: 2 }]],
       ['#world/glucose', ['challenge-lab']],

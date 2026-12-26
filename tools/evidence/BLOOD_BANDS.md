@@ -74,3 +74,15 @@ python -m pytest -q tests/test_blood_bands.py
 ```
 
 The second command independently uses augmented least squares, explicit sorted scores and endpoint comparisons after exponentiation. For both fasting definitions and every method, origin and coverage target in the first permutation, all 68,796 interval decisions agreed. The largest absolute difference in full log width was below 2 × 10⁻¹⁴ on this run. These numerical checks do not establish generalization.
+
+## Interactive split
+
+[Open the range explorer](https://yj-yu.github.io/human-worldmodel/#world/blood-bands) or use `blood bands 90 min`. It uses the planned first 60 training participants and last 31 calibration participants. For each calibration family use the 26th ordered score out of 31. The point estimates and slider limits in this view come from those 60 training participants. The adjacent descriptive curve view uses all 91. Its coefficients and error deciles remain separate. The summary rates always use the 60/30/1 replays, independently of the synthetic readings being edited.
+
+The [bundle](blood_bands_assets.py) carries fitted coefficients, log radii, input slider percentiles and evaluation aggregates. For the [JavaScript comparison](blood_bands_browser.py), run all available prefixes of all 91 histories locally and check earlier updates against truncated prefixes. All 22,932 centers and 137,592 limits agreed with Python to within 2 × 10⁻¹² assay units on this build. This comparison includes the training rows and only checks implementation agreement.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python tools/evidence/blood_bands_assets.py "$folder" --check
+OPENBLAS_NUM_THREADS=1 python tools/evidence/blood_bands_browser.py "$folder"
+python -m pytest -q tests/test_blood_curve_client.py
+```

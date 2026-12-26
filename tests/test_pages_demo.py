@@ -8714,6 +8714,12 @@ def test_open_blood_panel_from_home_and_return_to_the_same_private_day(staged_pa
     page.keyboard.press("Escape")
     page.wait_for_selector("#hm-root[data-mode=flat]")
     assert state() == recorded
+    submit("혈액 범위 60분")
+    page.wait_for_selector('#br-curve[data-origin="60"][data-bands="true"]')
+    page.click('[data-bx="visit"]')
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    assert state() == recorded
     submit("혈액 곡선 90분")
     page.wait_for_selector('#br-curve[data-origin="90"]')
     page.fill("#bc-in51", "70")
@@ -8847,6 +8853,98 @@ def test_saved_blood_model_and_separate_scoring_need_no_source_rows(staged_page)
     assert page.locator("#br-pop option").count() == 4
     assert page.is_hidden('[data-br="test-clear"]')
     assert not errors and not requests
+
+
+def test_blood_bands_distinguish_point_and_simultaneous_coverage_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/blood-bands", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#bx-view[data-scope="series"][data-pick="15"]')
+    page.wait_for_selector("#bx-plot g")
+    page.context.set_offline(True)
+    observed = []
+    page.on("request", lambda r: observed.append(r.url) if r.url.startswith("http") else None)
+
+    def tap(k):
+        page.click(f'[data-bc="{k}"]')
+
+    def rows(when):
+        with page.expect_download() as saved:
+            page.click('[data-br="csv"]')
+        assert saved.value.suggested_filename == f"blood-bands-{when}min.csv"
+        return list(csv.DictReader(io.StringIO(saved.value.path().read_text())))
+
+    assert page.is_hidden("#bc-display")
+    assert page.locator("#bx-plot g").count() == 6
+    assert "60" in page.inner_text("#bx-count") and "31" in page.inner_text("#bx-count")
+    assert [page.inner_text(f"#bx-rate-{k}") for k in ("point","visit","series")] == [
+        "20.8%", "68.0%", "81.0%"
+    ]
+    assert page.inner_text("#bx-estimate") == "128.6"
+    assert page.inner_text("#bx-range") == "84.0 – 197.1"
+    assert page.is_hidden("#bx-observation")
+    initial = rows(90)
+    assert len(initial) == 18 + 3 * 18
+    assert sum(r["selected"] == "1" for r in initial) == 18
+    assert all(r["role"] != "comparison_only" for r in initial)
+    page.check("#bc-reveal")
+    assert page.inner_text("#bx-value") == "137.0"
+    page.fill("#bc-in60", "720")
+    assert page.is_visible("#bx-off")
+    assert page.get_attribute("#bx-observation", "data-hit") == "false"
+    assert [r for r in rows(90) if r["role"] != "comparison_only"] == initial
+    page.click('[data-bx="point"]')
+    assert "80.5%" in page.inner_text("#bx-score")
+    assert page.inner_text("#bx-estimate") == "128.6"
+    assert page.inner_text("#bx-range") != "84.0 – 197.1"
+    page.click('[data-bx-pick="0"]')
+    assert page.inner_text("#bx-value") == "193.0"
+    forecast = page.inner_text("#bx-estimate")
+    page.select_option("#bx-select", "6")
+    assert page.inner_text("#bx-value") == "720.0"
+    page.uncheck("#bc-reveal")
+    assert page.is_hidden("#bx-observation") and page.is_hidden("#bx-off")
+    tap("at30")
+    assert page.locator("#bx-plot g").count() == 3
+    assert page.is_hidden("#bx-known")
+    page.select_option("#bx-select", "0")
+    assert page.inner_text("#bx-estimate") == forecast
+    early = rows(30)
+    assert len(early) == 12 + 3 * 9
+    assert all(int(r["time_min"]) <= 30 for r in early if r["role"] == "input")
+    assert [r["value"] for r in early if r["role"] == "forecast"] == [
+        r["value"] for r in initial if r["issued_min"] == "30"
+    ]
+    page.select_option("#bx-method", "own")
+    page.click('[data-bx-marker="1"]')
+    page.click('[data-bx="visit"]')
+    assert page.get_attribute("#bx-view", "data-pick") == "1"
+    assert "µU/mL" in page.inner_text("#bx-unit")
+    page.fill("#bc-in31", "0")
+    assert page.is_visible("#bx-error") and page.is_hidden("#bx-plot")
+    assert page.is_disabled('[data-br="csv"]')
+    page.fill("#bc-in31", "112")
+    page.select_option("#bc-baseline", "zero")
+    assert len(rows(30)) == 6 + 3 * 9
+    tap("standard")
+    assert page.is_hidden("#bx-view") and page.is_visible("#bc-plot")
+    assert page.input_value("#bc-in31") == "112"
+    tap("bands")
+    assert page.is_visible("#bx-plot") and page.input_value("#bx-method") == "own"
+    tap("reset")
+    assert page.input_value("#bx-method") == "joint"
+    assert page.get_attribute("#bx-view", "data-scope") == "series"
+    page.set_viewport_size({"width": 320, "height": 640})
+    page.wait_for_function("""() => {const n=document.querySelector('#bx-plot');
+        return Math.abs(n.clientWidth-n.viewBox.baseVal.width)<=1}""")
+    assert page.locator("#ch-root").evaluate("""n=>[n,n.parentElement,
+           n.querySelector('#br-curve'),n.querySelector('#bx-view')]
+           .every(e=>e.scrollWidth<=e.clientWidth+1)""")
+    assert not observed
+    page.context.set_offline(False)
 
 
 def test_blood_curves_separate_revealed_outcomes_and_update_in_place(staged_page):

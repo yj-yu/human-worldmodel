@@ -18,9 +18,13 @@
     return seen;
   }
   function estimate(raw, baseline = 'mean') {
+    return applyModel(raw, baseline, D.models);
+  }
+  // The band experiment uses separate proper-training coefficients.
+  function applyModel(raw, baseline, models) {
     const seen = observations(raw, baseline);
     const origin = D.times[raw.length - 1],
-      fit = D.models[baseline][origin];
+      fit = models[baseline][origin];
     const logs = seen.map((row) => row.map(Math.log)),
       base = logs[0];
     const all = logs.flat();
@@ -177,5 +181,5 @@
     }
     return rows.map((row) => row.join(',')).join('\r\n') + '\r\n';
   }
-  S.BloodCurve = Object.freeze({ methods, estimate, history, point, terms, csv });
+  S.BloodCurve = Object.freeze({ methods, estimate, applyModel, history, point, terms, csv });
 })(globalThis.HWMStudio);

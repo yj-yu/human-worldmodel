@@ -73,6 +73,7 @@
     </div>
    </section>
    <section class="bc-forecast">
+    ${S.BloodBandsView.markup(t, labels, choices)}
     <div class="bc-output">
      <div class="ch-line bc-heading"><h3>${t('예측 시점', 'Forecast for')}</h3>
       ${steps(t, 'to', t('예측할 시각', 'Target draw'), [60, 90, 120])}

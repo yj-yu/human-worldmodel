@@ -151,3 +151,96 @@ def test_curve_prompts_cannot_turn_a_food_or_arbitrary_measurement_into_an_ogtt(
     assert.equal(P.request("glucose curve after eating"),null);
     assert.deepEqual(P.request("혈액 반응 검증"),{blood:true,section:1});
     """)
+
+
+BANDS = """
+for(const k of ['blood_bands_data','blood_bands'])require('./hwm_'+k);
+const {BloodBandsData:X,BloodBands:B}=HWMStudio;
+"""
+
+
+def test_bands_share_the_same_aggregate_evaluation_and_separate_fits():
+    report = json.loads((ROOT / "tools/evidence/blood_bands_results.json").read_text())
+    data = json.loads(node(BANDS + "console.log(JSON.stringify(X));"))
+    assert data["n"] == report["people"] == 91
+    assert data["train"] == report["train"] == 60
+    assert data["cal"] == 31 and data["rank"] == 26
+    assert data["evaluationCal"] == report["calibrate"] == 30
+    assert data["permutations"] == report["permutations"] == 24
+    assert data["target"] == 0.8
+    for k in ("mean", "zero"):
+        assert data["results"][k] == report["baseline"][k]["methods"]
+        for record in data["models"][k].values():
+            assert set(record) == {"fits", "median", "radius"}
+            for fit in record["fits"].values():
+                assert set(fit) == {"center", "scale", "bias", "weights"}
+
+
+def test_band_schedule_preserves_every_issued_value_and_nests_by_scope():
+    node(
+        BANDS
+        + """
+const data=raw.slice(0,6);
+for(const m of C.methods)for(const baseline of ['mean','zero']){
+  const complete=B.forecast(data,baseline,m);
+  assert.equal(complete.points.length,18);
+  for(const k of [4,5,6]){
+    const a=B.forecast(raw.slice(0,k),baseline,m);
+    const b=B.forecast(raw.slice(0,k),baseline,m,raw.slice(k));
+    assert.equal(a.points.length,[9,15,18][k-4]);
+    for(const [i,p] of a.points.entries()){
+      const q=b.points[i];
+      assert.equal(q.value,p.value);
+      assert.equal(complete.points[i].value,p.value);
+      const {point,visit,series}=p.limits;
+      assert(series.lo>0&&series.lo<=visit.lo&&visit.lo<=point.lo&&point.lo<=p.value);
+      assert(p.value<=point.hi&&point.hi<=visit.hi&&visit.hi<=series.hi);
+      assert.equal(p.source,p.at<=a.latest?'input':'unseen');
+      for(const key of B.scopes){
+        const s=p.limits[key];
+        assert.equal(s.lo,q.limits[key].lo);
+        assert.equal(s.hi,complete.points[i].limits[key].hi);
+        close(Math.log(s.lo)+Math.log(s.hi),2*Math.log(p.value));
+        assert.equal(q.limits[key].hit,q.observation>=s.lo&&q.observation<=s.hi);
+        if(p.at>a.latest)assert.equal(s.hit,null);
+      }
+    }
+  }
+}
+assert.notEqual(C.estimate(data).predictions.joint[0][0],B.forecast(data).points[15].value);
+for(const bad of [null,raw,raw.slice(0,3)])assert.throws(()=>B.forecast(bad));
+assert.throws(()=>B.forecast(data,'zero','trick'));
+assert.throws(()=>B.forecast(data,'mean','own',[[1,NaN,1]]));
+assert.throws(()=>B.forecast(data,'mean','joint',raw.slice(4)));
+assert.throws(()=>B.csv(data,'mean','own','unknown'));
+"""
+    )
+
+
+def test_band_prompt_and_csv_separate_comparison_from_training():
+    payload = node(
+        BANDS
+        + """
+const defaults={blood:true,section:4,curve:90,bands:true};
+assert.deepEqual(P.request('혈액 범위'),defaults);
+assert.deepEqual(P.request('혈액 곡선 구간 검증 30분'),{...defaults,curve:30});
+assert.deepEqual(P.request('blood bands 60 min'),{...defaults,curve:60});
+assert.equal(P.request('혈액 구간 75분').badCurve,true);
+assert.equal(P.request('blood curve').bands,undefined);
+assert.equal(P.request('이자섬 30번'),null);
+process.stdout.write(B.csv(raw.slice(0,4),'mean','own','visit',raw.slice(4)));
+"""
+    )
+    rows = list(csv.DictReader(StringIO(payload)))
+    assert len(rows) == 12 + 27 + 9
+    assert all(None not in r and None not in r.values() for r in rows)
+    assert all(r["issued_min"] == "30" for r in rows if r["role"] == "forecast")
+    assert all(int(r["time_min"]) > 30 for r in rows if r["role"] == "comparison_only")
+    assert all(int(r["time_min"]) <= 30 for r in rows if r["role"] == "input")
+    assert sum(r["selected"] == "1" and r["scope"] == "visit" for r in rows) == 9
+    for row in rows:
+        if row["role"] == "forecast":
+            assert 0 < float(row["lower"]) <= float(row["value"]) <= float(row["upper"])
+            assert 0 < float(row["replay_all_18_coverage"]) <= 1
+        else:
+            assert row["selected"] == row["lower"] == row["upper"] == ""

@@ -41,7 +41,13 @@
       marker = 0,
       state,
       disposed = false;
-    let promptIssue = !!params.badCurve;
+    let promptIssue = !!params.badCurve,
+      showBands = !!params.bands;
+    const bx = (id) => view.querySelector('#bx-' + id);
+    const calibrated = S.BloodBandsView.create(view, t, update);
+    function csvLabel() {
+      return showBands ? t('혈액 범위 CSV', 'Blood interval CSV') : t('혈액 곡선 CSV', 'Blood curve CSV');
+    }
     const value = (s) => {
       const n = /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(s.trim()) ? Number(s) : NaN;
       return n >= 0.01 && n <= 10000 ? n : NaN;
@@ -52,7 +58,7 @@
     function shown(i) {
       return used(i) || (reveal.checked && i > last);
     }
-    const limits = (i, j) => D.cuts.map((table) => table[i][j]);
+    const limits = (i, j) => (showBands ? S.BloodBandsData : D).cuts.map((table) => table[i][j]);
     // Round slider endpoints inwards at the same precision as edits. Keep
     // the unrounded training quantiles for checking a manually entered value.
     function track(i, j) {
@@ -72,6 +78,15 @@
       slide.setAttribute('aria-valuetext', Number.isFinite(n) ? unit(n, j) : '—');
     }
     function arrange() {
+      view.dataset.bands = String(showBands);
+      bx('view').hidden = !showBands;
+      button('standard').setAttribute('aria-pressed', String(!showBands));
+      button('bands').setAttribute('aria-pressed', String(showBands));
+      const q = S.BloodBandsData;
+      bx('count').textContent = showBands
+        ? t('학습 ' + q.train + '명 · 보정 ' + q.cal + '명', 'Fit ' + q.train + ' · calibrate ' + q.cal)
+        : t('학습 ' + D.n + '명', 'Fit ' + D.n);
+      if (!view.hidden) csv.setAttribute('aria-label', csvLabel());
       for (const i of D.times.keys()) {
         el('row' + i).hidden = !shown(i);
         el('row' + i).dataset.kind = i > last ? 'test' : i === last ? 'last' : 'seen';
@@ -97,7 +112,7 @@
       focus(row, selected);
     }
     function redraw() {
-      if (disposed || view.hidden || !state || root.dataset.mode !== '3') return;
+      if (disposed || view.hidden || showBands || !state || root.dataset.mode !== '3') return;
       Q.plot(svg, t, state.h, marker, target, compare.value, band.checked, state.answers);
     }
     const watch = new ResizeObserver(redraw);
@@ -211,11 +226,14 @@
       if (!bad) {
         const raw = values.slice(0, last + 1);
         const answers = reveal.checked ? values.slice(last + 1) : [];
-        const h = C.history(raw, base.value);
+        const h = showBands ? null : C.history(raw, base.value);
         state = { h, raw, answers };
       }
-      for (const j of labels.keys()) el('b' + j).textContent = state ? fmt(state.h.current.seen[0][j]) : '—';
-      cards(state?.h);
+      for (const j of labels.keys())
+        el('b' + j).textContent = state
+          ? fmt(base.value === 'mean' ? (values[0][j] + values[1][j] + values[2][j]) / 3 : values[2][j])
+          : '—';
+      if (!showBands) cards(state?.h);
       el('invalid').hidden = !bad;
       el('invalid').textContent = bad
         ? t(
@@ -233,28 +251,40 @@
             '잘못된 칸을 확인하세요. 단위는 표 위에 있습니다.',
             'Check highlighted cells and the units above.',
           )
-        : promptIssue
+        : promptIssue && showBands
           ? t(
-              '“혈액 곡선 60분”처럼 입력하세요. 가상 예시를 엽니다.',
-              'Try “blood curve 60 min”. Showing an example.',
+              '시간을 30분, 60분, 90분 중에서 고르세요. 예시로 엽니다.',
+              'Try “blood bands 60 min”. Showing an example.',
             )
-          : outsiders
+          : promptIssue
             ? t(
-                `입력 ${outsiders}개가 학습 자료의 5~95백분위 밖입니다. 해석에 주의하세요.`,
-                `${outsiders} reading(s) outside training percentiles 5–95. Interpret with care.`,
+                '“혈액 곡선 60분”처럼 입력하세요. 가상 예시를 엽니다.',
+                'Try “blood curve 60 min”. Showing an example.',
               )
-            : t(
-                '숫자를 눌러 입력하거나 조절하세요. 슬라이더는 학습 자료의 5~95백분위입니다.',
-                'Edit any value. Slider limits are training percentiles 5–95.',
-              );
-      if (state) result();
+            : outsiders
+              ? t(
+                  `입력 ${outsiders}개가 학습 자료의 5~95백분위 밖입니다. 해석에 주의하세요.`,
+                  `${outsiders} reading(s) outside training percentiles 5–95. Interpret with care.`,
+                )
+              : t(
+                  '숫자를 눌러 입력하거나 조절하세요. 슬라이더는 학습 자료의 5~95백분위입니다.',
+                  'Edit any value. Slider limits are training percentiles 5–95.',
+                );
+      if (showBands) calibrated.render(state, base.value, marker, el('invalid').textContent);
+      else if (state) result();
     }
     view.addEventListener('click', (e) => {
       const key = e.target.closest('[data-bc]')?.dataset.bc;
       const when = e.target.closest('[data-target]')?.dataset.target;
+      const focusMarker = e.target.closest('[data-bx-marker]')?.dataset.bxMarker;
       if (when && e.target.closest('#bc-plot')) target = +when;
-      else if (!key) return;
+      else if (focusMarker != null) {
+        marker = selected = Number(focusMarker);
+        row = last;
+      } else if (!key) return;
+      else if (key === 'bands' || key === 'standard') showBands = key === 'bands';
       else if (key === 'reset') {
+        calibrated.reset();
         readings = example();
         last = row = 4;
         marker = selected = 0;
@@ -289,13 +319,17 @@
     for (const control of [base, compare, band, reveal]) control.addEventListener('change', update);
     return {
       show: update,
+      csvLabel,
       dispose() {
         disposed = true;
+        calibrated.dispose();
         watch.disconnect();
       },
       exportCSV() {
-        if (state && !view.hidden)
-          download(C.csv(state.raw, base.value, state.answers), 'blood-curve-' + stampNow() + 'min.csv');
+        if (!state || view.hidden) return;
+        if (showBands)
+          return download(calibrated.csv(state, base.value), 'blood-bands-' + stampNow() + 'min.csv');
+        download(C.csv(state.raw, base.value, state.answers), 'blood-curve-' + stampNow() + 'min.csv');
       },
     };
   }
