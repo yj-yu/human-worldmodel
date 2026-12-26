@@ -84,6 +84,26 @@ def test_table_packs_share_spare_space_and_survive_ui_edits(tmp_path):
     assert [(k, blobs[i][a:a + n]) for k, i, a, n in modules] == scripts
 
 
+def test_small_table_tail_can_share_a_code_pack_at_the_request_limit(tmp_path):
+    packs = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/pages/build.py"))["script_packs"]
+    unit = 256 * 1024
+    geometry = [(f"shape{i}.js", bytes(4 * unit)) for i in range(9)]
+    tables = [
+        ("large_data.js", b"a" * (6 * unit)),
+        ("medium_data.js", b"b" * (2 * unit)),
+        ("small_data.js", b"c" * unit),
+        ("tiny_data.js", b"d" * 2048),
+    ]
+    ui = [(f"ui{i}.js", b"e" * unit) for i in range(12)]
+    initial, _ = packs(tmp_path, geometry + tables + ui[:4])
+    scripts = geometry + tables + ui
+    files, order = packs(tmp_path, scripts)
+    assert files[:10] == initial[:10] and len(files) == 12
+    assert max(row[2] for row in files) == 8 * unit
+    blobs = [(tmp_path / (stem + ".js")).read_bytes() for _, stem, _, _ in files]
+    assert [(k, blobs[i][a:a + n]) for k, i, a, n in order] == scripts
+
+
 def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     html = (demo / "index.html").read_text(encoding="utf-8")
     assert '<html lang="ko" data-revision="a123456">' in html
@@ -300,6 +320,16 @@ def test_han_river_walks_share_the_apartment_clock_and_work_offline(staged_page)
     assert state()["length"] == "1893.507"
     press("nodeul")
     assert state()["metres"] == "111.830"
+    press("vistas")
+    press("look-yeouido")
+    page.wait_for_selector("#hm-han[data-vista=yeouido]")
+    press("next-view")
+    page.wait_for_selector("#hm-han[data-vista=rail]")
+    press("prev-view")
+    page.wait_for_selector("#hm-han[data-vista=yeouido]")
+    assert state()["metres"] == "111.830" and state()["minute"] == "1"
+    press("reset")
+    page.wait_for_selector("#hm-han:not([data-vista])")
     press("seonyudo")
     press("route")
     press("go-pond")

@@ -5,7 +5,7 @@
   const H = S.HanGeo,
     { M, add, up, at, random, unit, cross, sub, frame, along, ribbon } = H;
   const { clamp, inside, pairs, polygon } = S.HanParks;
-  const bank = 4.85;
+  const bank = S.HanDistrict.bank;
   function relief(g) {
     const data = S.HanRelief,
       grid = atob(data.grid),
@@ -19,8 +19,12 @@
           z = (origin[0] - data.north + data.step * j) * units[1];
         const r = Math.max(Math.abs(x) / 2200, Math.abs(z) / 1730);
         const height = grid.charCodeAt(j * w + i) * data.unit;
-        const t = clamp((r - 1.05) / 0.32);
-        const y = -4 + t * t * (3 - 2 * t) * (height + 1);
+        // The surface model includes tower blocks. Suppress low returns across
+        // the extended river plane so it never becomes a wall of concrete.
+        const t = clamp((r - 1.06) / 0.44);
+        const far = clamp((Math.hypot(x, z) - 5730) / 2380);
+        const relief = Math.max(0, height - 39) * (1 - far) + height * far;
+        const y = -4 + t * t * (3 - 2 * t) * (relief + far * 4);
         p.push([x, y, z]);
       }
     for (let j = 0; j < h; j++)
@@ -30,7 +34,7 @@
         const dz = sub(p[k + (j < h - 1 ? w : 0)], p[k - (j ? w : 0)]);
         const n = unit(cross(dz, dx)),
           tone = clamp((p[k][1] - 54) / 85);
-        const c = [0.555 - 0.28 * tone, 0.57 - 0.2 * tone, 0.56 - 0.3 * tone];
+        const c = [0.408 - 0.23 * tone, 0.47 - 0.19 * tone, 0.444 - 0.259 * tone];
         m.vertex(p[k], n, c, M.ridge);
         if (i && j) {
           m.tri(k - w - 1, k - 1, k);
@@ -86,17 +90,24 @@
   function context(g) {
     const m = H.writer(),
       rnd = random(g.nodeul ? 421 : 715);
+
+    for (const coords of g.data.far) m.sheet(pairs(coords, 1), bank - 0.27, 0x8f9886, M.urban);
     for (const ring of g.banks) {
-      m.sheet(ring, bank, 0x91a36a, M.grass);
+      m.sheet(ring, bank, 0x99a48a, M.urban);
       m.walls(ring, -0.7, bank + 0.7, 0xa39a83, M.riverwall);
       const edge = ring.concat([ring[0]]).map((q) => at(q, bank));
-      m.strip(edge, 7.2, 0xbcb2a0, M.walk, 0.055, -2.3);
-      m.strip(edge, 2.8, 0xa06e5c, M.walk, 0.1, -8.5);
+      m.strip(edge, 1.5, 0xc7bca5, M.stone, 0.055, -0.68);
+    }
+    S.HanDistrict.ground(m, g);
+    for (const [, ...coords] of g.data.rails) {
+      const q = pairs(coords, 1).map((p) => at(p, bank + 0.203));
+      m.strip(q, 3.2, 0x7d746e, M.track);
     }
     for (const [, w, ...coords] of g.data.roads) {
       const q = pairs(coords, 1).map((p) => at(p, w < 0 ? 10.75 : bank + 0.19));
       const width = Math.abs(w);
-      m.strip(q, width, 0x707376, M.road, 0, 0, w < 0 ? 1.7 : 0);
+      if (w > 0) m.strip(q, width + (width < 8 ? 2.46 : 4), 0xabaa9f, M.stone, -0.026);
+      m.strip(q, width, width < 8 ? 0x818181 : 0x6c7071, width < 8 ? M.stone : M.road, 0, 0, w < 0 ? 1.7 : 0);
       if (w < 0)
         along(
           q,
@@ -108,21 +119,34 @@
         );
     }
     const palette = [0xbfc4c6, 0xc5c1b4, 0xe2dac9, 0xd7d1ca, 0xd3c8b5, 0xe0ddd7, 0xc3c7bd, 0xd4cabd];
-    for (const [, value, ...coords] of g.data.city) {
+    for (const [id, value, ...coords] of g.data.city) {
       const pts = pairs(coords, 1);
-      const height = value ? Math.abs(value) : 5 + Math.round(rnd() * 4) * 3;
+      const area = Math.abs(H.area(pts));
+      const height = value
+        ? Math.abs(value)
+        : area < 143
+          ? 5 + (id % 3) * 3
+          : area > 510
+            ? 11 + (id % 4) * 3
+            : 8 + (id % 4) * 3;
       const tone = palette[Math.floor(rnd() * palette.length)];
-      const h = height > 90 ? 0x95aab9 : tone;
+      const modern = height >= 120 && id % 3 !== 0,
+        brick = height < 19 && id % 4 === 2;
+      const h = modern ? 0x9eafba : brick ? 0xbb8469 : tone;
+      const mat = modern ? M.glass : height >= 27 ? M.city : M.masonry;
       m.block(
         pts,
         bank,
         height,
         h,
-        M.city,
-        rnd() > 0.82 ? 0x84a69b : 0xaaa9a0,
+        mat,
+        rnd() > 0.7 ? 0x71a59a : id % 3 ? 0xaaa9a0 : 0x858787,
         M.roof,
-        Math.floor(rnd() * 190),
+        id % 127,
       );
+      if (height > 48 && id % 4 === 2) {
+        m.walls(pts, bank + height, 0.86, 0xe1dfd7, M.stone);
+      }
       if (height > 22) {
         const [a, b, c, d] = H.bounds(pts);
         m.box(
@@ -138,6 +162,7 @@
       }
     }
     tower(m, g);
+    S.HanDistrict.skyline(m, g);
     return m.finish();
   }
   // A shallow riprap toe and a separate coping cap preserve the mapped
@@ -272,7 +297,8 @@
     }
   }
   function shoreTrees(g, emit) {
-    const random = H.random(173);
+    const random = H.random(173),
+      clear = S.HanDistrict.planting(g, emit);
     for (const ring of g.banks) {
       if (ring.length < 16) continue;
       const edge = ring.concat([ring[0]]).map((q) => at(q, bank));
@@ -285,7 +311,7 @@
             if (Math.abs(p[0]) > 2190 || Math.abs(p[2]) > 1715 || random() < 0.18) return;
             const x = p[0] + (random() - 0.5) * 8,
               z = p[2] + (random() - 0.5) * 8;
-            if (inside([x, z], ring)) emit(x, bank, z, 6.4 + 10 * random());
+            if (inside([x, z], ring) && clear([x, z])) emit(x, bank, z, 6.4 + 10 * random());
           },
           row * 2,
         );

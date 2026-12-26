@@ -49,6 +49,29 @@ def test_accessible_park_extract_uses_local_metric_coordinates(
         for line in g[field]
         for x in line
     )
+    expected = {
+        "nodeul": (2120, 743, 109, 250, 107, 12, 242),
+        "seonyudo": (5669, 1154, 0, 326, 113, 5, 236),
+    }
+    district = g["district"]
+    assert (
+        tuple(len(g[f]) for f in ("city", "roads", "rails"))
+        + tuple(len(district[f]) for f in ("paths", "grounds", "jetties", "skyline"))
+        == expected[park]
+    )
+    assert all(
+        len(row) >= 6 and len(row) % 2 == 0 and all(isinstance(x, int) for x in row)
+        for field in ("paths", "grounds", "skyline")
+        for row in district[field]
+    )
+    assert max(abs(x) for line in g["far"] for x in line) == 7850
+    assert all(len(line) % 2 == 0 for line in district["crossings"].values())
+    assert {1, 5, 6, 7}.issubset({kind for _, kind, *_ in district["grounds"]})
+    assert {width < 0 for _, width, *_ in district["paths"]} == {True, False}
+    towers = {i: h for i, h, *_ in district["skyline"]}
+    assert not set(towers).intersection(i for i, *_ in g["city"])
+    # IFC and both Parc1 towers must have common mapped heights in both views.
+    assert [towers[i] for i in (621752528, 874639189, 874639190)] == [283, 322, 256]
     if park == "nodeul":
         assert "64989671" in g["ways"]  # 63 Building
         assert all(

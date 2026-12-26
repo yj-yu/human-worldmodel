@@ -37,6 +37,14 @@
       signs = layer(),
       trees = layer();
     const widths = new Map();
+    const riverside = S.HanDistrict.data(g);
+    const parks = layer(),
+      groves = layer(),
+      fields = layer(),
+      pool = layer(),
+      jetty = layer(),
+      trail = layer(),
+      bike = layer();
     function ring(path, pts, close = true) {
       path.moveTo(...pts[0]);
       for (let i = 1; i < pts.length; i++) path.lineTo(...pts[i]);
@@ -44,6 +52,8 @@
     }
     const shape = (path, id) => ring(path, g.way(id));
     for (const bank of g.banks) ring(land, bank);
+    for (const p of g.data.far) ring(land, P.pairs(p, 1));
+    for (const [, ...q] of g.data.rails) ring(rail, P.pairs(q, 1), false);
     ring(coast, g.outline);
     for (const id of g.wood) shape(wood, id);
     for (const id of g.lawns) shape(small, id);
@@ -99,7 +109,13 @@
             }
       }
     }
+    for (const { line, code } of riverside.fields)
+      ring(code === 9 ? pool : code >= 4 ? fields : code === 3 ? groves : parks, line);
+    for (const pts of riverside.docks) ring(jetty, pts);
+    for (const { line, code } of riverside.ways) ring(code < 0 ? bike : trail, line, false);
+    ring(rail, riverside.subway, false);
     for (const [, , ...q] of g.data.city) ring(town, P.pairs(q, 1));
+    for (const b of riverside.towers) ring(town, b.line);
     for (const [, w, ...q] of g.data.roads) {
       if (!widths.has(Math.abs(w))) widths.set(Math.abs(w), layer());
       ring(widths.get(Math.abs(w)), P.pairs(q, 1), false);
@@ -164,6 +180,14 @@
       fill(land, '#c4d7bb', '#24434a');
       if (!mini) {
         stroke(land, '#e6e5c4', '#629089', 4);
+        fill(parks, '#a9cc8e', '#345951');
+        fill(groves, '#8ab487', '#224c48');
+        fill(fields, '#8fc590', '#284d51');
+        stroke(fields, '#dfedca', '#669489', 0.94, 0.6);
+        fill(pool, '#76b6c4', '#517884');
+        fill(jetty, '#bca58b', '#687677');
+        stroke(trail, '#f5ebcf', '#60837d', 2.4, 0.78);
+        stroke(bike, '#d18e72', '#98685b', 3.26, 1);
         fill(town, '#aec3b6', '#2d5054');
         for (const [w, p] of widths) stroke(p, '#f3e8d4', '#526974', w);
       }
@@ -287,7 +311,24 @@
     }
     c.restore();
   }
-  function inset(canvas, g, plan, trial, pose, wide) {
+  // A viewpoint is not a route waypoint. Frame it with the walker in
+  // the inset and use a different symbol from the round destination dot.
+  function pinpoint(c, view, vista, mini = false) {
+    const [x, y] = view.project(vista.anchor);
+    c.save();
+    c.translate(x, y);
+    c.rotate(Math.PI * 0.25);
+    const r = mini ? 3.9 : 7.2;
+    c.shadowBlur = 5;
+    c.shadowColor = '#15343f';
+    c.fillStyle = '#ffc767';
+    c.fillRect(-r, -r, 2 * r, 2 * r);
+    c.strokeStyle = '#fffdec';
+    c.lineWidth = mini ? 1.4 : 2;
+    c.strokeRect(-r, -r, 2 * r, 2 * r);
+    c.restore();
+  }
+  function inset(canvas, g, plan, trial, pose, wide, vista) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
@@ -295,9 +336,32 @@
     const camera = C.initial(g);
     camera.zoom = wide ? 0.88 : 3.32;
     camera.center = wide ? g.center : pose.p;
+    if (vista) {
+      const p = pose.p,
+        q = vista.anchor;
+      camera.center = P.mix(p, q, 0.5);
+      const s = C.optic(g, camera, pose, w, h, true).scale / camera.zoom;
+      const zx = (w - 33) / (Math.abs(p[0] - q[0]) + 220);
+      const zy = (h - 33) / (Math.abs(p[2] - q[2]) + 160);
+      camera.zoom = Math.min(zx, zy) / s;
+    }
     const view = C.optic(g, camera, pose, w, h, true);
     plan.draw(c, view, true, true);
-    ink(c, view, trial, pose, { mini: true });
+    if (vista) {
+      const a = view.project(pose.p),
+        b = view.project(vista.anchor);
+      c.save();
+      c.strokeStyle = '#ffe2a9';
+      c.lineWidth = 1.49;
+      c.setLineDash([3, 2.8]);
+      c.beginPath();
+      c.moveTo(a[0], a[1]);
+      c.lineTo(b[0], b[1]);
+      c.stroke();
+      c.restore();
+      pinpoint(c, view, vista, true);
+    }
+    ink(c, view, trial, pose, { mini: true, line: !vista });
   }
   function scale(view) {
     const d = 104 / view.scale;
@@ -305,5 +369,5 @@
     const step = ([10, 5, 2, 1].find((m) => m * power <= d) || 1) * power;
     return { length: step * view.scale, metres: +step.toFixed(1) };
   }
-  S.HanMap = Object.freeze({ create, ink, fit, scale, inset });
+  S.HanMap = Object.freeze({ create, ink, fit, scale, inset, pinpoint });
 })(globalThis.HWMStudio);

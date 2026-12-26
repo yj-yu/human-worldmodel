@@ -152,7 +152,7 @@
   function fleet(g, traffic) {
     const rnd = random(g.nodeul ? 199 : 317),
       groups = [];
-    for (const { points, kind, width, speed } of traffic) {
+    for (const { points, kind, width, speed, tint } of traffic) {
       const rail = kind === 'train';
       const count = rail ? 1 : g.nodeul ? 4 : 3;
       for (let i = 0; i < count; i++) {
@@ -165,7 +165,7 @@
         for (let j = 0; j < n; j++) {
           const bus = !rail && ((i === 0 && speed < 0) || (i === count - 1 && speed > 0)) && j % 5 === 1;
           const color = rail
-            ? 0x3289b9
+            ? tint || 0x3289b9
             : bus
               ? j % 2
                 ? 0x126ac1
@@ -203,7 +203,7 @@
       groups = fleet(g, traffic);
     const walk = R.circuit(g);
     const addBatch = (name, mesh) => batches.set(name, { batch: upload(mesh, 2), items: [] });
-    for (const name of ['car', 'bus', ...(g.nodeul ? ['train'] : [])]) addBatch(name, vehicle(name));
+    for (const name of ['car', 'bus', 'train']) addBatch(name, vehicle(name));
     for (let i = 0; i < 8; i++) addBatch(i, pedestrian((i * pi) / 4));
     const actor = upload(null, 1, true);
     let stamp = '',

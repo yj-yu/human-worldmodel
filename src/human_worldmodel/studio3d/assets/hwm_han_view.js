@@ -55,6 +55,7 @@
       labels = true,
       clean = false;
     let nodes = [],
+      vistas = [],
       clock = 0,
       light = -1,
       speed = 8,
@@ -91,6 +92,7 @@
     }
     const label = (p) => t(p.ko, p.en);
     const choice = (id) => g.names.find((n) => n.code === id);
+    const lookout = () => vistas.find((n) => '@' + n.key === selected);
     const dayAt = () => day.start + trial.minute();
     const lightAt = () => (light < 0 ? dayAt() : clocks[light]);
     const minutesAt = () => l.at(day.start, trial.minute());
@@ -230,6 +232,7 @@
         append = false;
       }
       camera = C.initial(g);
+      vistas = S.HanDistrict.vistas(g);
       graph = M.create(g);
       panel.dataset.park = k;
       scope.dataset.park = k;
@@ -249,7 +252,8 @@
     function refresh(force = false) {
       const mode = displayMode(),
         map = mode === 'map';
-      const p = choice(selected);
+      const vista = lookout();
+      const p = choice(selected) || vista;
       const c = [g.key, selected, labels, clean, mode, playing, light, !!dead, trial.mode, trial.goal].join(
         '/',
       );
@@ -262,6 +266,7 @@
           btn(k).disabled = dead && k !== 'map';
         }
         btn('restore').hidden = !clean;
+        pressed('vistas', drawer === 'vistas');
         pressed('labels', labels);
         pressed('route', drawer === 'route');
         pressed('light', drawer === 'light');
@@ -274,7 +279,11 @@
         $('title').textContent = p ? label(p) : dest(g.key, t);
         const coords = (p ? P.coordinate(g, p.anchor) : g.data.origin).map((x) => x.toFixed(4));
         $('subtitle').textContent = coords[0] + '° N   ' + coords[1] + '° E';
-        btn('visit').hidden = !p;
+        btn('visit').hidden = !p || !!vista;
+        btn('vistas').hidden = !!p && !vista;
+        btn('prev-view').hidden = btn('next-view').hidden = !vista;
+        if (vista) panel.dataset.vista = vista.key;
+        else delete panel.dataset.vista;
         btn('speed').textContent = speed + '×';
         $('name').textContent =
           trial.mode === 'tour'
@@ -362,7 +371,14 @@
       view = C.optic(g, camera, pose, w, h, map, shift);
       refresh();
       const orbit = map || mode === 'orbit';
-      const c = M.fit(overlay, w, h);
+      // Keep the highlighted path on the plan and high, unselected overviews.
+      // Hide the whole layer in landmark views so an old composited route
+      // cannot persist even when there are no new pixels to paint.
+      const routeVisible = map || (orbit && !selected && view.distance > 166 && camera.pitch > 0.33);
+      const marker = orbit && !selected && (map || view.distance > 48) ? view.project(pose.p) : null;
+      const mark = marker && marker[0] > -10 && marker[0] < w + 10 && marker[1] > -14 && marker[1] < h + 24;
+      overlay.hidden = !map && (clean || !(routeVisible || mark));
+      const c = overlay.hidden ? null : M.fit(overlay, w, h);
       canvas.hidden = map;
       if (map) graph.draw(c, view, lightAt() % 1440 < 340 || lightAt() % 1440 >= 1190);
       else {
@@ -395,15 +411,13 @@
         }
       }
       if (!clean) {
-        const routeVisible = map || (orbit && view.distance > 138 && camera.pitch > 0.295);
-        const mark = orbit && (map || view.distance > 48 || !view.project(pose.p));
         if (routeVisible || mark)
           M.ink(c, view, trial, pose, {
             marker: mark,
             line: routeVisible,
             done: trial.at === trial.path.length,
           });
-        placeLabels(orbit, mark ? view.project(pose.p) : null);
+        placeLabels(orbit && !lookout() && (map || camera.pitch > 0.24), mark ? marker : null);
         const size = M.scale(view);
         const bar = $('scale');
         bar.hidden = !map;
@@ -412,7 +426,8 @@
           bar.style.width = size.length + 'px';
         }
         $('compass').setAttribute('transform', 'rotate(' + (-view.yaw * 180) / pi + ' 20 20)');
-        M.inset($('mini'), g, graph, trial, pose, orbit && !selected);
+        if (map && lookout()) M.pinpoint(c, view, lookout());
+        M.inset($('mini'), g, graph, trial, pose, orbit && !selected, lookout());
       }
       if (playing || manual || transition) queue();
       else if (quick && !pointers.size) finishSoon();
@@ -471,6 +486,12 @@
         wasFlat = flat;
       flat = next === 'map';
       transition = null;
+      if (lookout() && (flat || next === 'orbit')) {
+        observe(lookout());
+        if (flat) $('busy').hidden = true;
+        else if (!scene) openGL();
+        return;
+      }
       selected = '';
       if (flat) {
         if (before !== 'orbit') {
@@ -492,6 +513,21 @@
         if (!scene) openGL();
       }
       queue();
+    }
+    function observe(v) {
+      if (!v) return;
+      pause();
+      dismiss(false);
+      selected = '@' + v.key;
+      const center = flat ? v.anchor : v.center;
+      change({
+        ...C.initial(g),
+        center: center.slice(),
+        yaw: v.yaw,
+        distance: v.distance,
+        pitch: v.pitch,
+        zoom: v.key === 'yeouido' ? 0.69 : 1.38,
+      });
     }
     function focus(id) {
       const place = choice(id);
@@ -598,6 +634,7 @@
       const title = {
         body: t('몸 상태 비교', 'Body comparison'),
         route: t('장소와 경로', 'Places & route'),
+        vistas: t('한강 전망', 'River views'),
         record: t('산책 기록', 'Add this walk'),
         light: t('빛과 시간대', 'Light and time'),
         about: t('조작과 출처', 'Controls and credits'),
@@ -607,6 +644,9 @@
       pop.querySelector('h3').textContent = title;
       pop.setAttribute('aria-label', title);
       const actions = {
+        vistas: () => {
+          card.innerHTML = U.views(vistas, lookout(), t);
+        },
         route: () => {
           card.innerHTML = U.route(g, trial, t);
           $('append').checked = append;
@@ -693,6 +733,11 @@
         mode(k);
         return;
       }
+      if (k.startsWith('look-')) return observe(vistas.find((v) => v.key === k.slice(5)));
+      if (k === 'next-view' || k === 'prev-view') {
+        const i = vistas.indexOf(lookout());
+        return observe(vistas[(i + vistas.length + (k === 'next-view' ? 1 : -1)) % vistas.length]);
+      }
       if (k.startsWith('pin-')) return focus(k.slice(4));
       if (k.startsWith('place-')) return focus(k.slice(6));
       if (k.startsWith('go-')) return edit(choice(k.slice(3)), append);
@@ -726,8 +771,9 @@
         const data = JSON.stringify({ credit, licence, ...S.HanData });
         return save(new Blob([data], { type: 'application/json' }), 'seoul-islands-osm.json');
       }
-      if (k === 'route' || k === 'record' || k === 'light' || k === 'about' || k === 'body') return show(k);
-      if (k === 'visit' && selected) return edit(choice(selected), false);
+      if (k === 'vistas' || k === 'route' || k === 'record' || k === 'light' || k === 'about' || k === 'body')
+        return show(k);
+      if (k === 'visit' && choice(selected)) return edit(choice(selected), false);
       if (k === 'csv') return csv(R.csv(g, trial.path, day), 'walk');
       if (k === 'vital-csv') return csv(trial.report(), 'body');
       if (k === 'inset') return dead ? show('route') : mode(flat ? 'orbit' : 'map');
@@ -841,7 +887,7 @@
       if (pointers.size) return;
       if (!didDrag && e.type === 'pointerup' && !clean && view && e.button === 0) {
         const [x, y] = local(e);
-        const hit = C.closest(g, view, x, y, flat ? 29 : 16);
+        const hit = !overlay.hidden && C.closest(g, view, x, y, flat ? 29 : 16);
         if (hit && (flat || (camera.mode === 'orbit' && view.distance > 48))) edit(hit, e.shiftKey);
         else if (selected) {
           selected = '';

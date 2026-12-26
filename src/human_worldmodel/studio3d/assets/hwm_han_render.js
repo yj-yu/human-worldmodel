@@ -108,6 +108,7 @@
         'uLocal',
         'uCast',
         'uLamps',
+        'uBlocks',
       ].entries()) {
         if (u[k]) gl.uniform1i(u[k], i);
       }
@@ -238,7 +239,8 @@
       detailMatrix,
       front = false;
     let quick = false,
-      actorMatrix = null;
+      actorMatrix = null,
+      cityMatrix = null;
     try {
       const backdrop = program(A.skyVertex, A.sky),
         land = program(A.vertex, A.surface),
@@ -251,6 +253,7 @@
       S.HanCity.terrain(main, g);
       S.HanCity.paths(main, g);
       S.HanBridges.draw(main, g, traffic);
+      S.HanDistrict.structures(main, g, traffic);
       const greens = S.HanGreen?.create(g);
       S.HanPavilions?.draw(main, extras, g, greens);
       S.HanGarden?.draw(main, extras, g, greens);
@@ -271,7 +274,8 @@
       const reflection = target(3, software ? 552 : 1280, software ? 330 : 800, false),
         sun = target(4, 2048),
         close = target(5, 1536),
-        cast = target(6, 1024);
+        cast = target(6, 1024),
+        citySun = target(8, 1536);
       const error = gl.getError();
       if (error !== gl.NO_ERROR) throw new Error('Park GPU allocation ' + error);
       const seed = Mat4.identity();
@@ -293,7 +297,10 @@
         gl.uniformMatrix4fv(u.uVp, false, vp);
         gl.uniform3fv(u.uEye, eye);
         if (buffer === cast) motion.draw(u, false);
-        else {
+        else if (buffer === citySun) {
+          urban.draw(u, null, true);
+          distant?.draw(u);
+        } else {
           for (const mesh of world) mesh.draw(u);
           if (include) detail.draw(u);
         }
@@ -337,6 +344,7 @@
         gl.uniformMatrix4fv(u.uClose, false, detailMatrix || seed);
         gl.uniform1i(u.uMobile, actorMatrix ? 1 : 0);
         gl.uniformMatrix4fv(u.uActors, false, actorMatrix || seed);
+        gl.uniformMatrix4fv(u.uDistrict, false, cityMatrix || seed);
         const draft = quick && software;
         for (const mesh of world) mesh.draw(u, null, mirror || draft);
         if (!mirror && front && !draft) detail.draw(u);
@@ -369,6 +377,7 @@
           if (!landMatrix || previous !== lightKey) {
             previous = lightKey;
             landMatrix = shadow(sun, g.center, 650, day, false);
+            cityMatrix = shadow(citySun, g.center, 2640, day, false);
           }
           if (front && !(software && quick)) {
             const focus = [Math.round(view.center[0] / 25) * 25, 8, Math.round(view.center[2] / 25) * 25];

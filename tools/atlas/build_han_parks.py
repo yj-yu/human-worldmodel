@@ -110,10 +110,56 @@ def query(key: str) -> str:
  out geom;'''
 
 
-def raw(key: str, cache: Path) -> dict:
-    path = cache / f"{key}.json"
+def district_query(key: str) -> str:
+    """Footways and sports grounds on either bank, plus tall silhouettes."""
+    lat, lon = CENTRES[key]
+    frame = (
+        f"{lat - 0.0158:.5f},{lon - 0.0248:.5f},{lat + 0.0158:.5f},{lon + 0.0248:.5f}"
+    )
+    # Reuse the Yeouido skyline in both views. Discard feature names,
+    # addresses and all other nongeometric tags before publication.
+    skyline = "37.48500,126.85900,37.58000,127.01300"
+    horizon = (
+        f'way({skyline})["building"]["height"~"^[1-9][0-9][0-9]"];'
+        f'way({skyline})["building"]["building:levels"~"^[3-9][0-9]"];'
+        f'way({skyline})["building:part"]["height"~"^[1-9][0-9][0-9]"];'
+        if key == "nodeul"
+        else ""
+    )
+    return f'''[out:json][timeout:95][date:"{STAMP}"];
+ (
+ way({frame})["leisure"~"^(park|garden|pitch|playground|sports_centre|stadium|track|marina|swimming_pool)$"];
+ way({frame})["landuse"~"^(grass|forest|meadow|recreation_ground|railway)$"];
+ way({frame})["natural"~"^(scrub|grassland|sand|tree_row)$"];
+ way({frame})["highway"~"^(footway|pedestrian|cycleway|steps|path|track)$"];
+ way({frame})["man_made"~"^(pier|breakwater|quay|bridge|groyne)$"];
+ way({frame})["railway"~"^(station|platform)$"];
+ way({frame})["building"]["railway"];
+ {horizon}
+ );
+ out geom;'''
+
+
+def block_query(key: str) -> str:
+    """Local street grid and smaller buildings traditionally omitted in panoramas."""
+    lat, lon = CENTRES[key]
+    frame = (
+        f"{lat - 0.0158:.5f},{lon - 0.0248:.5f},{lat + 0.0158:.5f},{lon + 0.0248:.5f}"
+    )
+    return f'''[out:json][timeout:90][date:"{STAMP}"];
+ (
+ way({frame})["highway"~"^(primary_link|secondary_link|tertiary|tertiary_link|residential|unclassified|living_street|motorway_link)$"];
+ way({frame})["building"];
+ way({frame})["railway"~"^(rail|subway)$"]["tunnel"!~"."];
+ );
+ out geom;'''
+
+
+def raw(key: str, cache: Path, layer: str = "") -> dict:
+    path = cache / f"{key}{layer}.json"
+    request = {"": query, "-banks": district_query, "-blocks": block_query}[layer](key)
     if not path.exists():
-        params = urlencode({"data": query(key)})
+        params = urlencode({"data": request})
         req = Request(
             "https://overpass-api.de/api/interpreter?" + params,
             headers={
@@ -133,11 +179,11 @@ def raw(key: str, cache: Path) -> dict:
     if (
         doc["osm3s"]["timestamp_osm_base"] != STAMP
         and path.exists()
-        and (not companion.is_file() or companion.read_text() != query(key))
+        and (not companion.is_file() or companion.read_text() != request)
     ):
         raise ValueError("Use a clean cache for the pinned request")
     if not path.exists():
-        path.with_suffix(".ql").write_text(query(key))
+        path.with_suffix(".ql").write_text(request)
         path.write_bytes(payload)
     return doc
 
@@ -175,7 +221,7 @@ def height(tags):
     return 0
 
 
-def extract(key: str, doc: dict) -> dict:
+def extract(key: str, doc: dict, blocks: dict) -> dict:
     lat, lon = CENTRES[key]
     east, south = metres(lat)
 
@@ -184,7 +230,12 @@ def extract(key: str, doc: dict) -> dict:
             [((p["lon"] - lon) * east, (lat - p["lat"]) * south) for p in w["geometry"]]
         )
 
-    ways = {w["id"]: w for w in doc["elements"] if w["type"] == "way"}
+    ways = {
+        w["id"]: w
+        for source in [doc, blocks]
+        for w in source["elements"]
+        if w["type"] == "way"
+    }
     relations = {w["id"]: w for w in doc["elements"] if w["type"] == "relation"}
     island = ISLAND[key]
     shapes = {i: flat(line(ways[i])) for i in sorted({*DETAIL[key], island})}
@@ -205,6 +256,15 @@ def extract(key: str, doc: dict) -> dict:
     water = Polygon(outer).buffer(0)
     frame = box(-2200, -1730, 2200, 1730)
     land = frame.difference(water)
+    # Carry coastlines through and beyond the area tiled with individual
+    # buildings. Overlap the lower surface by a metre to close the seam.
+    edge = box(-7850, -7850, 7850, 7850).difference(water).difference(frame.buffer(-1))
+    far = list(quantized(edge, 6.1))
+    for m in river:
+        if m["role"] != "inner" or not line(m).is_ring or line(m).intersects(frame):
+            continue
+        if line(m).distance(focus) < 7300:
+            far.extend(quantized(Polygon(line(m)), 4))
     banks = [flat(g.exterior) for g in sh.get_parts(land) if g.area > 100]
     islands = [
         flat(line(m))
@@ -214,10 +274,21 @@ def extract(key: str, doc: dict) -> dict:
         and line(m).is_closed
         and line(m).intersects(frame)
     ]
-    # Coarse context includes only mapped footprints and motor routes.
+    # Coarse context includes mapped footprints, railways and motor routes.
     # Names, addresses, business details and OSM accounts are not embedded.
     city = []
     roads = []
+    railway = []
+    local = {
+        "residential": 5,
+        "tertiary": 8,
+        "unclassified": 5,
+        "living_street": 4,
+        "motorway_link": 7,
+        "primary_link": 6,
+        "tertiary_link": 5,
+        "secondary_link": 6,
+    }
     for i, w in sorted(ways.items()):
         if i in shapes:
             continue
@@ -233,7 +304,7 @@ def extract(key: str, doc: dict) -> dict:
             if not g.is_ring or not frame.covers(g):
                 continue
             poly = Polygon(g)
-            if poly.area < 95 or not land.covers(poly.centroid):
+            if poly.area < 85 or not land.covers(poly.centroid):
                 continue
             # City blocks and towers retain their locations, footprint
             # angles, outlines and explicit height where mapped.
@@ -245,8 +316,15 @@ def extract(key: str, doc: dict) -> dict:
             ):
                 continue
             city.append([i, height(t), *ring[:-2]])
+        elif t.get("railway") == "rail" and "tunnel" not in t and "bridge" not in t:
+            for part in sh.get_parts(line(w).intersection(land)):
+                if part.length < 33:
+                    continue
+                points = flat(part.simplify(1.45), scale=1)
+                if len(points) >= 4:
+                    railway.append([i, *points])
         elif (
-            kind in {"primary", "trunk", "secondary", "motorway", "trunk_link"}
+            kind in {"primary", "trunk", "secondary", "motorway", "trunk_link", *local}
             and "tunnel" not in t
         ):
             g = line(w).intersection(frame)
@@ -262,6 +340,7 @@ def extract(key: str, doc: dict) -> dict:
                     "primary": 12,
                     "motorway": 14,
                     "secondary": 9,
+                    **local,
                 }[kind]
                 roads.append(
                     [i, width if t.get("bridge") != "yes" else -width, *points]
@@ -273,9 +352,133 @@ def extract(key: str, doc: dict) -> dict:
         "ways": shapes,
         "banks": banks,
         "islets": islands,
+        "far": far,
+        "rails": railway,
         "city": city,
         "roads": roads,
     }
+
+
+def quantized(area: Polygon, tolerance: float):
+    """Keep integer metre rings simple, with no repeated or terminal vertex."""
+    area = sh.set_precision(area.simplify(tolerance), 1)
+    for poly in sh.get_parts(area):
+        if not isinstance(poly, Polygon) or not poly.is_valid or poly.area < 12:
+            continue
+        points = flat(poly.exterior, scale=1)[:-2]
+        if len(points) >= 6:
+            yield points
+
+
+def surrounding(key, section, doc, waterfront, horizon):
+    lat, lon = section["origin"]
+    east, south = section["units"]
+
+    def line(w):
+        return LineString(
+            [((p["lon"] - lon) * east, (lat - p["lat"]) * south) for p in w["geometry"]]
+        )
+
+    def shape(points):
+        return Polygon(
+            [(x * 0.1, z * 0.1) for x, z in zip(points[::2], points[1::2], strict=True)]
+        ).buffer(0)
+
+    ways = {w["id"]: w for w in doc["elements"] if w["type"] == "way"}
+    land = sh.union_all([shape(p) for p in section["banks"]])
+    island = shape(section["ways"][section["island"]])
+    frame = box(-2200, -1730, 2200, 1730)
+    shore = land.intersection(frame.difference(land).buffer(395))
+    sections = {}
+    paths, grounds, jetties = [], [], []
+    for w in sorted(waterfront["elements"], key=lambda o: o["id"]):
+        i = w["id"]
+        t = w.get("tags", {})
+        if w["type"] != "way" or "geometry" not in w or i in section["ways"]:
+            continue
+        g = line(w)
+        if "highway" in t:
+            if "tunnel" in t or "bridge" in t or t.get("access") in {"private", "no"}:
+                continue
+            tpe = t["highway"]
+            if tpe == "steps":
+                continue
+            cycle = tpe == "cycleway" or t.get("bicycle") == "designated"
+            width = 4 if cycle else 5 if tpe == "pedestrian" else 3
+            # Cropped context lines never add a branch to the routing graph.
+            for part in sh.get_parts(g.intersection(shore)):
+                if part.length < 9 or part.distance(island) < 3:
+                    continue
+                pts = flat(part.simplify(0.88), scale=1)
+                if len(pts) >= 4:
+                    paths.append([i, -width if cycle else width, *pts])
+            continue
+        if not g.is_ring:
+            continue
+        poly = Polygon(g)
+        if poly.area < 15 or not poly.is_valid or not poly.intersects(frame):
+            continue
+        if t.get("man_made") == "pier":
+            if frame.covers(poly) and not island.intersects(poly):
+                jetties.extend([i, *pts] for pts in quantized(poly, 0.55))
+            continue
+        kind = t.get("leisure")
+        name = {
+            "soccer": 5,
+            "futsal": 5,
+            "tennis": 6,
+            "basketball": 7,
+            "baseball": 8,
+        }.get(t.get("sport"), 4)
+        if kind in {"pitch", "track", "stadium"}:
+            code = name
+        elif kind == "swimming_pool":
+            code = 9
+        elif t.get("landuse") == "forest" or t.get("natural") == "scrub":
+            code = 3
+        elif t.get("landuse") in {"grass", "meadow"} or t.get("natural") == "grassland":
+            code = 2
+        elif kind in {"park", "garden", "playground", "sports_centre"}:
+            code = 1
+        else:
+            continue
+        if not poly.intersects(shore):
+            continue
+        for pts in quantized(poly.intersection(land), 1.55 if code < 4 else 0.48):
+            grounds.append([i, code, *pts])
+    sections.update(paths=paths, grounds=grounds, jetties=jetties)
+    # Secondary crossings can be seen obliquely from the island approaches.
+    ids = (
+        [65370644, 204683967]
+        if key == "nodeul"
+        else [261477607, 183520272, 153042830, 867638577]
+    )
+    sections["crossings"] = {i: flat(line(ways[i]).simplify(1.3), scale=1) for i in ids}
+    # The same Yeouido and Mokdong silhouettes are seen at two different
+    # bearings. Use a common source and suppress overlapping building parts.
+    city = {i for i, _h, *_ in section["city"]}
+    towers = []
+    for w in sorted(horizon["elements"], key=lambda obj: obj["id"]):
+        t = w["tags"]
+        if "building" not in t or t["building"] in {"no", "construction", "roof"}:
+            continue
+        high = height(t)
+        if abs(high) < 95 or w["id"] in city or key == "nodeul" and w["id"] == 64989671:
+            continue
+        ring = line(w)
+        if not ring.is_ring or not ring.is_simple:
+            continue
+        poly = Polygon(ring)
+        if (
+            poly.area < 120
+            or frame.covers(poly)
+            or math.hypot(poly.centroid.x, poly.centroid.y) > 7600
+        ):
+            continue
+        for pts in quantized(poly, 2.1):
+            towers.append([w["id"], high, *pts])
+    sections["skyline"] = towers
+    return sections
 
 
 def main():
@@ -285,8 +488,13 @@ def main():
     args = parser.parse_args()
     args.cache.mkdir(parents=True, exist_ok=True)
     payload = {"stamp": STAMP}
+    horizon = raw("nodeul", args.cache, "-banks")
     for key in CENTRES:
-        section = extract(key, raw(key, args.cache))
+        doc = raw(key, args.cache)
+        section = extract(key, doc, raw(key, args.cache, "-blocks"))
+        waterfront = horizon if key == "nodeul" else raw(key, args.cache, "-banks")
+        section["district"] = surrounding(key, section, doc, waterfront, horizon)
+        print({k: len(v) for k, v in section["district"].items()})
         payload[key] = section
         print(
             key,

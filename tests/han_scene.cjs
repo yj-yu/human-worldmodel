@@ -2,7 +2,7 @@
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
 // at most 38 cm apart, including both ends of every walkable edge.
 const assert = require('node:assert/strict');
-for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_city han_bridges han_green han_signs han_pavilions han_garden han_lights han_motion han_shaders han_render'.split(
+for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_district han_city han_bridges han_green han_signs han_pavilions han_garden han_lights han_motion han_shaders han_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -25,6 +25,7 @@ for (const key of ['nodeul', 'seonyudo']) {
   scene('land', () => S.HanCity.terrain(m, g));
   scene('path', () => S.HanCity.paths(m, g));
   scene('bridge', () => S.HanBridges.draw(m, g, traffic));
+  scene('district', () => S.HanDistrict.structures(m, g, traffic));
   scene('rooms', () => S.HanPavilions.draw(m, d, g, green));
   scene('garden', () => S.HanGarden.draw(m, d, g, green));
   scene('forest', () => green.grow(m, d));
@@ -114,10 +115,14 @@ for (const key of ['nodeul', 'seonyudo']) {
   for (const q of [
     g.outline,
     ...g.banks,
+    ...g.data.far.map((b) => P.pairs(b, 1)),
     ...g.wood.map(g.way),
     ...g.lawns.map(g.way),
     ...g.structures.map(g.way),
     ...g.data.city.map((b) => P.pairs(b.slice(2), 1)),
+    ...S.HanDistrict.data(g).fields.map((q) => q.line),
+    ...S.HanDistrict.data(g).towers.map((q) => q.line),
+    ...S.HanDistrict.data(g).docks,
   ]) {
     const p = P.polygon(q);
     const order = H.ears(p);

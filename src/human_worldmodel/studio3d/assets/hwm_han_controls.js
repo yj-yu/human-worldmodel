@@ -3,6 +3,9 @@
   'use strict';
   const V = S.WorldView;
   const shapes = {
+    horizon: 'M2 17h20M3 13l4-5 5 5 4-4 5 4M13 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+    prevView: 'M15 5l-7 7 7 7',
+    nextView: 'M9 5l7 7-7 7',
     map: 'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2V5Zm6-2v16m6-14v16',
     sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
     info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v6m0-10v.6',
@@ -64,6 +67,9 @@
    <div id="han-subtitle"></div>
    <div id="han-title-actions">
      ${button('route', t('장소와 경로', 'Places & route'), icon('tour') + t('장소와 경로', 'Places & route'))}
+     ${ib('prev-view', t('이전 전망', 'Previous view'), 'prevView', 15, 'hidden')}
+     ${button('vistas', t('한강 전망', 'River views'), icon('horizon', 17) + t('한강 전망', 'River views'))}
+     ${ib('next-view', t('다음 전망', 'Next view'), 'nextView', 15, 'hidden')}
      ${button('visit', t('여기로 걷기', 'Walk here'), icon('walk') + t('여기로 걷기', 'Walk here'), 'hidden')}
    </div>
  </div>
@@ -164,6 +170,26 @@
  <p>${t('경사·계단과 집에서 공원까지 이동은 계산에서 제외합니다. 공기질은 집의 실외 설정을 따릅니다.', 'Grade, stairs and travel to the park are excluded. PM₂.₅ uses the home outdoor setting.')}</p>
  ${button('vital-csv', t('전체 경로 변화량 CSV', 'Full course readings CSV'), icon('export', 16) + t('전체 경로 수치 CSV', 'Full course readings CSV'))}`;
   }
+  function views(list, current, t) {
+    return `<div class="han-vistas">${list
+      .map((v, i) =>
+        button(
+          'look-' + v.key,
+          t(v.ko, v.en),
+          '<span>' +
+            String(i + 1).padStart(2, '0') +
+            '</span><span><b>' +
+            t(v.ko, v.en) +
+            '</b><small>' +
+            t(v.note, v.detail) +
+            '</small></span>' +
+            icon('nextView', 16),
+          'aria-pressed="' + (current === v) + '"',
+        ),
+      )
+      .join('')}</div>
+  <p>${t('시점만 바뀝니다. 미리 보던 산책 거리와 몸 상태는 그대로입니다.', 'Only the camera moves. Your walk and body preview stay where you left them.')}</p>`;
+  }
   function help(g, t) {
     const docs = 'github.com/yj-yu/human-worldmodel/blob/main/';
     // Keep citations readable and selectable in single-file exports and on Pages.
@@ -176,5 +202,5 @@
  <small>${a('www.openstreetmap.org/copyright', '© OpenStreetMap contributors')} ${a('opendatacommons.org/licenses/odbl/1-0/', 'ODbL 1.0')} ${button('database', t('지도 데이터 저장', 'Save map database'), icon('export', 15) + t('두 섬 지도 JSON', 'Both islands · JSON'))}</small><small>${a(docs + 'tools/atlas/HAN_PARKS.md', t('데이터와 제작 방법', 'Data & methods'))}</small>
  <small>Distant terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</small></div>`;
   }
-  S.HanControls = Object.freeze({ markup, route, legs, body, help, distance, ms, icon, button, dest });
+  S.HanControls = Object.freeze({ markup, route, legs, body, help, views, distance, ms, icon, button, dest });
 })(globalThis.HWMStudio);

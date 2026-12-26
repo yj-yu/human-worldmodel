@@ -89,13 +89,29 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     never rely on implicit concatenation or JS character counts as byte offsets.
     """
     standalone = 1024 * 1024
-    tables = table_groups(scripts, 2 * standalone)
+    limit = 2 * standalone
+    tables = table_groups(scripts, limit)
     isolated = {name for name, data in scripts if name not in tables and len(data) >= standalone}
     # Leave the compact packs alone for small builds. If a larger studio
     # spills out of its initial request budget, grow in 256 KiB increments.
     # Keep an upper bound on bytes to retry even when that budget is full.
-    slots = max(1, 12 - len(isolated) - len(set(tables.values())))
+    slots = 12 - len(isolated) - len(set(tables.values()))
     small = sum(len(data) for name, data in scripts if name not in tables and name not in isolated)
+    # If a sparse last table pack would displace a full code pack, return
+    # that tail to the small-module pool. Never evict a large stable asset
+    # or raise the per-request limit to save a round trip.
+    if small > slots * limit and tables:
+        totals: dict[str, int] = {}
+        for name, data in scripts:
+            if name in tables:
+                group_name = tables[name]
+                totals[group_name] = totals.get(group_name, 0) + len(data)
+        tail = min(totals, key=totals.__getitem__)
+        if totals[tail] < standalone and small + totals[tail] <= (slots + 1) * limit:
+            tables = {name: group for name, group in tables.items() if group != tail}
+            slots += 1
+            small += totals[tail]
+    slots = max(1, slots)
     unit = 256 * 1024
     steps = (small + slots * unit - 1) // (slots * unit)
     pack_size = min(8, max(6, steps)) * unit

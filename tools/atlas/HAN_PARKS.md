@@ -10,12 +10,21 @@
 
 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [downloadable database](../../src/human_worldmodel/studio3d/assets/hwm_han_data.js) is a derivative database shared under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The coordinate arrays are in the JSON value assigned to `globalThis.HWMStudio.HanData`. The two exports are centred near 37.5166° N, 126.9594° E and 37.5433° N, 126.9006° E. Both are pinned to **2026-12-26 14:27:55 UTC**. Only geometry, selected geometric attributes, and public way identifiers enter the data asset. The application makes no tile requests and needs no site key or location permission.
 
-| Site | Island outline | Local ways | Surrounding buildings | Main road lines |
-|---|---|---:|---:|---:|
-| Nodeul | [270343281](https://www.openstreetmap.org/way/270343281) | 59 | 973 | 277 |
-| Seonyudo | [270316591](https://www.openstreetmap.org/way/270316591) | 59 | 1,394 | 439 |
+| Site | Island outline | Local ways | Buildings | Road lines | Ground rail lines | Bank paths | Grounds | Piers | Distant towers |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Nodeul | [270343281](https://www.openstreetmap.org/way/270343281) | 59 | 2,120 | 743 | 109 | 250 | 107 | 12 | 242 |
+| Seonyudo | [270316591](https://www.openstreetmap.org/way/270316591) | 59 | 5,669 | 1,154 | 0 | 326 | 113 | 5 | 236 |
 
-The [Han River outer ring](https://www.openstreetmap.org/relation/152336) is merged, repaired and subtracted from a 4.4 × 3.46 km frame. Nearby islands are retained as separate rings. Each origin uses local WGS84 east and south scales. `ways`, `banks` and `islets` contain alternating east and south offsets in decimetres. `city` and `roads` store the OSM way ID, then a height or width field, then offsets **in metres**. Positive building heights are mapped, negative ones are estimated at 3 m per mapped level, and zero marks an unknown height. Negative road widths flag raised spans. Distant outlines are simplified. These data do not constitute a complete building survey.
+Counts describe the records after filtering. The two windows overlap. A clipped line can produce several records. The ground rail column excludes subway bridges. The [Han River outer ring](https://www.openstreetmap.org/relation/152336) is merged, repaired and subtracted from a 4.4 × 3.46 km frame. The lower-resolution `far` rings carry the banks toward the horizon in a 15.7 × 15.7 km window. Nearby islands are retained as separate rings.
+
+Each origin uses local WGS84 east and south scales. `ways`, `banks` and `islets` contain alternating east and south offsets in decimetres. All other coordinate arrays use **metres**. `city` and `roads` store the OSM way ID, then a height or width field, then offsets. Negative road widths flag raised spans. `rails` starts with the way ID alone. The building filter keeps closed footprints of at least 85 m² with a centroid on land. Positive heights are mapped, negative ones are estimated at 3 m per mapped level. Zero marks an unknown height. At Nodeul 1,312 buildings lack height information, at Seonyudo 4,794. Their illustrative heights vary with footprint area and identifier. These extracts are incomplete.
+
+The `district` object contains additional detail for the 3D scene and the plan.
+
+- `paths` stores the way ID and signed nominal width. Negative widths indicate a cycleway or a designated cycling route. Only lines near the river remain. This context layer adds no walkable edges.
+- `grounds` stores the way ID and a class from 1 to 9 for park, grass, woody cover, generic sports ground, football, tennis, basketball, baseball or a swimming pool. Markings and goals are drawn on roughly rectangular fields. `jetties` starts with a way ID, then the footprint.
+- `crossings` maps way IDs to the approaches and spans of Dongjak Bridge, Wonhyo Bridge, Dangsan Railway Bridge and Seongsan Bridge. Train animation shares the offset track with its deck. Colours, pier spacing, trusses and heights are approximations.
+- `skyline` uses the same convention as `city` and a common regional sample of selected buildings. Qualifying outer footprints lie within 7.6 km of the scene origin and have a mapped or estimated height of at least 95 m. The two red Parc1 frames and the IFC silhouette stay at the same geographic coordinates as the viewer switches parks. There is a separate tapered model for the 63 Building at Nodeul.
 
 The path graph uses shared XYZ points. Heights above the river, widths, vegetation and building details are scene estimates. The bends of a bridge follow the plan, with vertical profiles created for this model. Three short connections compensate for gaps at the Nodeul plaza, the western stair and the Seonyudo entry. They carry descriptive IDs in the CSV. A signed link to the main road stops at the sidewalk. Routes and distances are for the simulation and cannot certify a street crossing, wheelchair access, a particular view or a current opening. No official drawings, web photographs or commercial map tiles ship with this model.
 
@@ -29,7 +38,7 @@ The bridge sidewalks are separately surveyed in OpenStreetMap. In the simulation
 
 ## Reproduce
 
-Run with Python 3.12 and Shapely 2.2 in a separate environment. A cold cache issues two read-only queries to the public Overpass service. Reuse the cache to limit requests. Omit `--check` to write the asset.
+Run with Python 3.12 and Shapely 2.2 in a separate environment. A cold cache issues six read-only queries to the public Overpass service. Reuse the cache to limit requests. Omit `--check` to write the asset.
 
 ```bash
 python tools/atlas/build_han_parks.py /tmp/han-osm --check
@@ -41,7 +50,7 @@ node tests/han_scene.cjs
 node tests/han_walk.cjs
 ```
 
-The pinned query was independently repeated using a second cache. Both builds emitted the same file (SHA-256 `c097ddde16855324500e992977a73526a462006258b3614183826645294f6afa`). An all-pairs reference tests shortest paths between **fractional** positions on the graph. An independent sequence of 13.25 m increments checks the shared walking solver after an unfinished mixed indoor and outdoor minute.
+The pinned queries were independently repeated using a second cache. Both builds emitted the same file (SHA-256 `84c3bb4c6d3a4207bf2bbbe83ed25a361b497759675983ba4a1d2b9739d4485e`). An all-pairs reference tests shortest paths between **fractional** positions on the graph. An independent sequence of 13.25 m increments checks the shared walking solver after an unfinished mixed indoor and outdoor minute.
 
 ## Surface checks
 

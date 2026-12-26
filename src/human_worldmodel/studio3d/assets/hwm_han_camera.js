@@ -136,14 +136,15 @@
     return best;
   }
   function shadow(eye, sun, extent) {
+    const radius = Math.max(1900, extent * 1.52);
     const view = Mat.lookAt(
-      V.scaleAndAdd(eye, sun, 1900),
+      V.scaleAndAdd(eye, sun, radius),
       eye,
       Math.abs(sun[1]) > 0.996 ? [0, 0, 1] : [0, 1, 0],
     );
     const proj = Mat.identity();
     proj[0] = proj[5] = 1 / extent;
-    proj[10] = -1 / 1900;
+    proj[10] = -1 / radius;
     proj[14] = -1;
     return Mat.multiply(proj, view);
   }

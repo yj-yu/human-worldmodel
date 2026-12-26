@@ -207,8 +207,8 @@ in vec3 P,N,C;
 centroid in vec2 U;
 flat in int A;
 out vec4 color;
-uniform mat4 uLight,uClose,uActors;
-uniform sampler2DShadow uShadow,uLocal,uCast;
+uniform mat4 uLight,uClose,uActors,uDistrict;
+uniform sampler2DShadow uShadow,uLocal,uCast,uBlocks;
 uniform int uMode,uMirror,uNear,uKind,uMobile;
 uniform vec3 uFoot;
 uniform highp sampler2D uSigns;
@@ -228,12 +228,27 @@ float shade(vec3 n){
    if(max(abs(l.x-.5),abs(l.y-.5))<.49)return shadowTap(uLocal,l,1./1536.);
  }
  vec3 q=(uLight*vec4(p+n*.27,1.)).xyz*.5+.5;
- return (max(abs(q.x-.5),abs(q.y-.5))>.496)?1.:shadowTap(uShadow,q,1./2048.);
+ float local=1.;
+ if(max(abs(q.x-.5),abs(q.y-.5))<.496)local=shadowTap(uShadow,q,1./2048.);
+ if(max(abs(P.x),abs(P.z))<290.||local<.02)return local;
+ vec3 outer=(uDistrict*vec4(P+n*1.15+uSun*1.43,1.)).xyz*.5+.5;
+ if(max(abs(outer.x-.5),abs(outer.y-.5))>.49)return local;
+ return min(local,.16+.84*texture(uBlocks,outer));
 }
 float seam(float x,float w){
  float d=abs(fract(x+.5)-.5);
  float a=fwidth(x);
  return (1.-smoothstep(w,w+a+.001,d))*(1.-smoothstep(.24,.69,a));
+}
+// Average a periodic marking over the screen pixel. Expanding the
+// paint's width with fwidth would turn the far lanes into a zebra stripe.
+float painted(float x,float coverage){
+  return floor(x)*coverage+min(fract(x),coverage);
+}
+float strokes(float x,float coverage){
+ float span=max(.0001,fwidth(x));
+ float q=x+.5*coverage;
+ return clamp((painted(q+.5*span,coverage)-painted(q-.5*span,coverage))/span,0.,1.);
 }
 float tile(vec2 p,float w){
  return max(seam(p.x,w),seam(p.y,w));
@@ -258,7 +273,9 @@ void main(){
    vec4 a=texture(uSigns,U);if(a.a<.1)discard;col*=a.rgb;emission=.28;
  }else if(A==14){
    float shade=.44+.64*sat(dot(n,uSun));
-   vec3 c=col*(.37+.63*uDay)*shade;
+   float rough=(texture(uNoise,P.xz*.0064).g-.5)+.51*(texture(uNoise,P.xz*.018).b-.5);
+   vec3 c=col*(.235+.765*uDay)*(shade+.117*rough);
+   c=mix(c,vec3(.247,.356,.27)*(.21+.79*uDay),.56*smoothstep(31.,120.,P.y));
    c=mix(c,vec3(.091,.15,.224),.13);
    color=vec4(haze(c,ray,.75*d),1.);
    return;
@@ -267,7 +284,15 @@ void main(){
  vec3 breakup=texture(uNoise,pt*.29).rgb;
  float variation=texture(uNoise,pt*.013).b-.5;
  float grainy=breakup.r-.5;
- if(A==1){
+ if(A==28){
+   vec2 local=mat2(.826,.563,-.563,.826)*P.xz;
+   float mass=texture(uNoise,local*.00162).g;
+   float paved=smoothstep(.35,.63,mass);
+   col=mix(vec3(.542,.617,.381),vec3(.618,.612,.581),paved);
+   col+=.139*variation+.145*grainy;
+   ao=.86+.17*mass;
+   emission=.21*smoothstep(.53,.61,breakup.r)*paved;
+ }else if(A==1){
    float mulch=texture(uNoise,P.xz*.003).g;
    col*=.79+.265*mulch+.14*variation+.21*grainy;
    col*=.92+.16*texture(uNoise,P.xz*.58).a;
@@ -282,22 +307,37 @@ void main(){
    col=mix(col,vec3(.39,.37,.325),.365*gap);
  }else if(A==3){
    col*=1.+.14*grainy+.07*variation;
-   float lane=seam((U.x-.6)/3.35,.012)*smoothstep(.23,.28,fract(U.y*.095))*(1.-smoothstep(.63,.66,fract(U.y*.095)));
-   col=mix(col,vec3(.89,.887,.85),.68*lane);
+   float line=strokes((U.x-.53)/3.35,.046);
+   float edge=1.-smoothstep(.41,.82,abs(U.x-.53));
+   float lane=line*max(edge,strokes(U.y*.095,.419));
+   col=mix(col,vec3(.925,.918,.886),.84*lane);
  }else if(A==4){
    col*=1.+.16*variation+.08*grainy-.11*seam(pt.x*.61,.015);
- }else if(A==5||A==17||A==7){
-   vec2 a=U/(A==17?vec2(.175,1.):A==7?vec2(1.75,3.5):vec2(2.68,3.16));
+ }else if(A==5||A==17||A==7||A==29){
+   vec2 a=U/(A==17?vec2(.175,1.):A==7?vec2(1.75,3.6):A==29?vec2(3.4,3.12):vec2(2.58,3.14));
    vec2 e=abs(fract(a)-.5),size=fwidth(a);
-   float glass=A==17?.90:A==7?.92:.73;
+   float glass=A==17?.94:A==7?.944:A==29?.557:.758;
    vec2 pane=1.-smoothstep(vec2(.5*glass-.025),.5*glass+.022+min(.14*size,vec2(.1)),e);
-   float q=mix(pane.x*pane.y,.42,smoothstep(.62,1.38,max(size.x,size.y)));
+   float q=mix(pane.x*pane.y,glass*glass,smoothstep(.32,1.12,max(size.x,size.y)));
    float light=hash(floor(a)+floor(P.zx*.016));
    vec3 reflected=mix(vec3(.19,.255,.30),vec3(.68,.81,.878),sat(.3+reflect(ray,n).y*.9+light*.32));
-   if(A==17)reflected=vec3(.84,.594,.246)*(.66+.42*light);
+   float altitude=sat(P.y/247.);
+   vec3 tint=mix(vec3(.167,.276,.335),vec3(.69,.79,.86),sat(.23+.62*altitude+.21*n.x-.145*n.z));
+   if(A==7)reflected=mix(reflected,tint,.7);
+   float skyline=smoothstep(.21,.84,texture(uNoise,P.xz*.00059+P.yy*.00032).b);
+   reflected*=.87+.168*skyline+.12*altitude;
+   if(A==17)reflected=mix(vec3(.586,.393,.191),vec3(.961,.778,.445),.21*light+.39*skyline+.4*altitude);
    if(abs(n.y)<.35){
+    if(A==5||A==29){
+      // Alternating service cores, balcony slabs and vertical spandrel bands.
+      float wall=smoothstep(.74,.78,fract(a.x*.177))*(1.-smoothstep(.946,.987,fract(a.x*.177)));
+      q*=1.-.84*wall;
+      col*=.94+.06*wall-.14*seam(a.y,.049);
+    }
     col=mix(col,reflected,q);
-    emission=smoothstep(.675,.71,light)*q*.82;
+    if(A==7||A==17)col*=1.-.12*seam(U.y/(A==7?3.6:1.),.042);
+    float block=hash(floor(P.xz*.018));
+    emission=(smoothstep(.71,.77,light)*(.42+.54*block)+.095*block)*q;
     shine=specular(n,ray,46.)*q+pow(1.-abs(dot(ray,n)),4.)*.18*q;
    }
  }else if(A==6||A==18){
@@ -356,7 +396,7 @@ void main(){
   vec2 ax=fg.xz+min(1.86,.56/max(.08,uSun.y))*uSun.xz;
   visibility*=1.-.44*exp(-6.*dot(fg.xz,fg.xz))-.14*exp(-3.*dot(ax,ax));
  }
- if(A==5||A==16)ao*=.74+.26*smoothstep(0.,18.,P.y);
+ if(A==5||A==16||A==7||A==29)ao*=.68+.32*smoothstep(0.,24.,P.y);
  if(A==1||A==2||A==21||A==8)ao*=.96;
  vec3 base=pow(max(col,vec3(0.)),vec3(2.13));
  vec3 skyBounce=vec3(.045,.032,.018)*uDay;
