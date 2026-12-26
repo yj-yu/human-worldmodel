@@ -63,6 +63,8 @@ These are absolute log errors averaged over the same three future times. In Norw
 
 We used the [Isaksen et al. archive](https://doi.org/10.18710/KRYLXN), the [existing unique-ID and completeness checks](CHALLENGE.md), and 18.0156 mg/dL per mmol/L glucose. A ratio cannot resolve assay or study differences. This is an exploratory reuse of both archives with no adjustment for secondary comparisons. Transport of the smaller rule gives no external validation for the full panel. Neither the results nor the residual deciles in the results file are calibrated clinical predictions. They cannot estimate a meal response, insulin secretion or urinary glucose.
 
+[A follow-up with local early measurements](BLOOD_SHIFT.md) separates a mean difference from variation across people. It found little advantage over glucose alone in Norway after adjustment. The reverse direction and the Bath sampling sites behaved differently.
+
 ## Reproduce
 
 Use the external source folder for [the two original challenge workbooks](CHALLENGE.md). Keep it outside the repository. Run in the analysis environment with NumPy and openpyxl. The first command recomputes the grouped refits and checks the aggregate file. Omit `--check` to regenerate it. The check allows 1e−10 relative or 1e−12 absolute floating-point error across numerical libraries. Labels and counts must agree exactly.
