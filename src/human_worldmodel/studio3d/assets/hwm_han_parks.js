@@ -92,6 +92,14 @@
         way(id).map(([x, z], i) => [x, typeof height === 'function' ? height(i) : height, z]),
       );
     }
+    // Reserve a level run where a sloping approach meets a second path.
+    // It stays on the source chord. Only the height profile changes.
+    function flat(a, b, metres, end = true) {
+      const n = Math.hypot(b[0] - a[0], b[2] - a[2]);
+      const v = mix(a, b, end ? 1 - metres / n : metres / n);
+      v[1] = end ? b[1] : a[1];
+      return v;
+    }
     function position(id, i) {
       return byId.get(id).nodes.at(i).p;
     }
@@ -117,15 +125,35 @@
       for (const i of [989393038, 989393039, 989393040, 989393041]) trace(i, 'walk', 2.6);
       trace(1279933079, 'timber', 2.2);
       trace(989393034, 'walk', 4.8);
-      trace(1370236428, 'ramp', 4.2, (i) => [ground, 6.35, 7.5, 9.5, 11.35, deck][i]);
-      trace(1370236427, 'ramp', 4.2, (i) => [deck, 8.4, 6.25, 5.92, ground][i]);
-      trace(989393035, 'square', 3.8, deck);
-      trace(1279933073, 'square', 4.5, deck);
+      const upRamp = way(1370236428).map(([x, z], i) => [x, [ground, 6.35, 7.5, 9.5, 11.35, deck][i], z]);
+      upRamp.splice(5, 0, flat(upRamp[4], upRamp[5], 2.07));
+      path(1370236428, 'ramp', 4.2, upRamp);
+      const downRamp = way(1370236427).map(([x, z], i) => [x, [deck, 8.4, 6.25, 5.92, ground][i], z]);
+      downRamp.splice(1, 0, flat(downRamp[0], downRamp[1], 2.13, false));
+      path(1370236427, 'ramp', 4.2, downRamp);
+      // Exclude stubs that extend past a sidewalk into the road.
+      path(
+        989393035,
+        'square',
+        3.8,
+        way(989393035)
+          .slice(1)
+          .map(([x, z]) => [x, deck, z]),
+      );
+      path(
+        1279933073,
+        'square',
+        4.5,
+        way(1279933073)
+          .slice(1, -1)
+          .map(([x, z]) => [x, deck, z]),
+      );
       for (const id of [946008036, 946008042]) trace(id, 'sidewalk', 3.2, deck);
       trace(816969706, 'deck', 6.2, high);
       trace(816969707, 'deck', 6.2, high);
       trace(1185468008, 'deck', 3.5, high);
-      trace(1185468007, 'stairs', 3.5, (i) => (i ? high : deck));
+      const [lo, hi] = way(1185468007).map(([x, z], i) => [x, i ? high : deck, z]);
+      path(1185468007, 'stairs', 3.5, [lo, flat(lo, hi, 2.3), hi]);
       trace(1185468009, 'square', 3.2, deck);
       // Approximate, explicitly marked links fill short gaps between mapped
       // nodes. They are separately identified in route exports.
@@ -133,13 +161,14 @@
         position(989393034, 0),
         [-190, ground, -147],
         [-179, 9.7, -154],
+        flat([-179, 9.7, -154], position(816969706, 0), 3.58),
         position(816969706, 0),
       ]);
-      path('plaza', 'square', 3.6, [position(1370236428, 5), [-60, deck, -173], position(946008036, 13)]);
+      path('plaza', 'square', 3.6, [position(1370236428, 6), [-60, deck, -173], position(946008036, 13)]);
       title('yard', '잔디마당', 'Nodeul Yard', 989393034, 1, 1.22, 80, [-211, 6, -176]);
       title('stage', '라이브하우스', 'Live House', 816969706, 0, 1.35, 61, [-127, 21, -170]);
       title('cross', '노들스퀘어', 'Nodeul Square', 816969707, 0, 2.01, 69, [-61, 20, -130], 0.46);
-      title('wood', '맹꽁이숲', 'Ecological forest', 1279933073, 9, 2.74, 77, [66, 16, -64]);
+      title('wood', '맹꽁이숲', 'Ecological forest', 1279933073, 8, 2.74, 77, [66, 16, -64]);
       title('east', '동쪽 수변', 'East waterfront', ring, 19, -0.94, 101);
       title('river', '노들섬 둘레길', 'Riverside walk', ring, 14, -1.14, 95, [-157, 6, -55], 0.45);
       title('sunset', '서쪽 노을길', 'West point', ring, 6, -1.23, 85);
@@ -179,7 +208,15 @@
         trace(i, 'walk', 3);
       for (const i of [304321886, 304321890]) trace(i, 'timber', 2.8);
       const landing = 14;
-      trace(270320115, 'stairs', 4.6, (i) => (i ? landing : ground));
+      // The bottom half climbs to a level landing on the lookout.
+      const [bottom, top] = way(270320115);
+      const treads = [bottom, mix(bottom, top, 0.518), top];
+      path(
+        270320115,
+        'stairs',
+        4.6,
+        treads.map(([x, z], i) => [x, i ? landing : ground, z]),
+      );
       trace(270320113, 'lookout', 5.5, landing);
       // The White Bridge has one continuous arched pedestrian span over
       // the channel and approaches on each bank. Sample its vertical arc.
@@ -195,8 +232,10 @@
           return [x, landing - 3.5 * t + 5.9 * Math.sin(t * Math.PI) ** 2, z];
         }),
       );
-      trace(909082910, 'access', 4, (i) => 10.5 - 4.6 * (i / 5));
-      trace(592121351, 'stairs', 3.5, (i) => [4.9, 4.9, 10.5][i]);
+      const ramp = way(909082910).map(([x, z], i) => [x, [10.5, 10.5, 9.61, 7.39, 6.15, 5.9][i], z]);
+      path(909082910, 'access', 4, ramp);
+      const [a, b, c] = way(592121351).map(([x, z], i) => [x, [4.9, 4.9, 10.5][i], z]);
+      path(592121351, 'stairs', 3.5, [a, b, flat(b, c, 2.15, false), flat(b, c, 2.56), c]);
       trace(270320112, 'walk', 3.5, 4.9);
       trace(657857607, 'sidewalk', 3, ground);
       path('entry', 'walk', 4.6, [position(main, 19), position(657857607, 16)]);
@@ -205,11 +244,11 @@
       title('stage', '원형소극장', 'Amphitheatre', 304321886, 0, 0.04, 59, [-163, 10, -73], 0.14);
       title('time', '시간의 정원', 'Garden of Time', 304310854, 2, 1.52, 82, [-107, 11, -52], 0.5);
       title('pond', '수생식물원', 'Aquatic garden', 304310856, 2, -0.99, 68, [-40, 11, -28], 0.58);
-      title('gallery', '이야기관', 'Story Hall', main, 15, 0.44, 66, [32, 22, 13]);
-      title('shade', '녹색기둥의 정원', 'Colonnade', main, 16, 2.95, 73, [55, 10, 68], 0.54);
-      title('pavilion', '선유정', 'Seonyujeong', 338579984, 2, 0.32, 69, [84, 17, -43]);
+      title('gallery', '이야기관', 'Story Hall', main, 15, -0.58, 73, [26, 15, 22]);
+      title('shade', '녹색기둥의 정원', 'Colonnade', main, 16, -1.14, 60, [36, 10, 59], 0.54);
+      title('pavilion', '선유정', 'Seonyujeong', 338579984, 2, 0.32, 38, [84, 13, -43]);
       title('water', '수질정화원', 'Purification garden', upper, 16, 2.29, 77, [135, 11, 54]);
-      title('gate', '양화대교 입구', 'Main gate', main, 19, -1.04, 79);
+      title('gate', '양화대교 입구', 'Main gate', main, 19, -1.03, 17.5);
       title('park', '양화한강공원', 'Yanghwa riverside', 592121351, 0, 0.6, 84);
       tour = [
         'park',

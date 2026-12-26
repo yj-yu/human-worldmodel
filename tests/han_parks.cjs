@@ -8,7 +8,7 @@ const { HanParks: P, HanRoute: R, HomeDay: H } = globalThis.HWMStudio;
 const near = (x, y, eps = 1e-7) => assert.ok(Math.abs(x - y) < eps, x + ' vs ' + y);
 for (const [key, km] of [
   ['nodeul', 1.8044],
-  ['seonyudo', 1.89268],
+  ['seonyudo', 1.893507],
 ]) {
   const g = P.create(key),
     { edges, knots, names, outline, tracks } = g;

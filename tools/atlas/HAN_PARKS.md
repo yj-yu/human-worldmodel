@@ -19,12 +19,22 @@ The [Han River outer ring](https://www.openstreetmap.org/relation/152336) is mer
 
 The path graph uses shared XYZ points. Heights above the river, widths, vegetation and building details are scene estimates. The bends of a bridge follow the plan, with vertical profiles created for this model. Three short connections compensate for gaps at the Nodeul plaza, the western stair and the Seonyudo entry. They carry descriptive IDs in the CSV. A signed link to the main road stops at the sidewalk. Routes and distances are for the simulation and cannot certify a street crossing, wheelchair access, a particular view or a current opening. No official drawings, web photographs or commercial map tiles ship with this model.
 
+## Relief and constructed details
+
+[Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) supplies the distant ridgeline. Distant terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+The separate [terrain builder](build_han_relief.py) checks SHA-256 on the N37 E126 and E127 source tiles from the [public AWS distribution](https://registry.opendata.aws/copernicus-dem/). It combines the mean and maximum within each 8 by 8 sample cell and rounds to 4 m. The coarse 214 by 172 sample grid feathers into the scene beyond the mapped banks. A surface model can include buildings and vegetation. We use it only for a distant profile. The level and shape of each footpath, arch, landing, garden tank and river wall are model assumptions. The geometry neither samples a live water level nor establishes a surveyed street elevation.
+
+The bridge sidewalks are separately surveyed in OpenStreetMap. In the simulation the two carriageways follow those margins with a setback. This keeps long simplified roadway chords, traffic and kerbs from cutting across the avatar's path. Three short segments extending into the Hangang Bridge vehicle lanes are omitted. Stair approaches have a modelled level landing at junctions.
+
 ## Reproduce
 
 Run with Python 3.12 and Shapely 2.2 in a separate environment. A cold cache issues two read-only queries to the public Overpass service. Reuse the cache to limit requests. Omit `--check` to write the asset.
 
 ```bash
 python tools/atlas/build_han_parks.py /tmp/han-osm --check
+# Optional skyline rebuild needs NumPy and gdal_translate
+python tools/atlas/build_han_relief.py /tmp/han-dem --check
 python -m pytest -q tests/test_han_parks.py
 node tests/han_parks.cjs
 ```
@@ -33,6 +43,6 @@ The pinned query was independently repeated using a second cache. Both builds em
 
 ## Distances and body state
 
-A sample route from the lawn via the Nodeul perimeter and back measures 1,804.4 m. The walk from the southern bank across Seonyugyo, through the park to its eastern entry and back measures 1,892.7 m. Neither is an official trail length. Both depend on the chosen stops, inclusive of the access legs.
+A sample route from the lawn via the Nodeul perimeter and back measures 1,804.4 m. The walk from the southern bank across Seonyugyo, through the park to its eastern entry and back measures 1,893.5 m. Neither is an official trail length. Both depend on the chosen stops, inclusive of the access legs.
 
 Walks use the same 1.25 m/s model and 75 m per completed minute as the apartment. Any distance left in the current minute carries over. Each complete minute references the outdoor segment in the shared log. The particle model uses the selected boundary setting, which may be a fixed concentration or the available historical Seoul average. There are no live sensors at the parks. Grade, stairs, shade and views do not modify metabolic rates. The projection assumes the current environment settings and excludes travel from home to the park.

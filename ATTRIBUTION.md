@@ -81,3 +81,5 @@ See also [README.md](README.md) and [08. 5-Scale Photorealistic 3D Multiscale St
 ## Seoul river walks
 
 The [two Seoul map extracts](src/human_worldmodel/studio3d/assets/hwm_han_data.js) are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The derived database is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Build notes](tools/atlas/HAN_PARKS.md) identify the original objects, coordinate conventions, transformations, credits and modelled details.
+
+[Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) supplies the distant ridgeline. Distant terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
