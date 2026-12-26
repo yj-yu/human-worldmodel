@@ -11,7 +11,7 @@ The Korean and English scenario grammar works without downloads. An optional mul
 
 ## Reproduction and trust boundary
 
-Building the Pages artifact with `python tools/pages/build.py OUTPUT --with-language` fetches pinned files and verifies the source digests, NPM integrity hashes and the final package digest. A pre-built pack can be supplied with `--pack PATH`. The plain offline build and tests do not fetch model assets.
+Building the Pages artifact with `python tools/pages/build.py OUTPUT --with-language` fetches pinned files and verifies the source digests, NPM integrity hashes and the final package digest. A pre-built pack can be supplied with `--pack PATH`. The plain offline build and tests do not fetch model assets. If GitHub cannot serve a license or notice after retries, the Pages builder tries the same revision on jsDelivr. Any digest mismatch fails the build. This fallback only applies to the three notices at build time.
 
 The pack consists of the two unmodified JS modules, WebAssembly, vocabulary, model and notices, concatenated in that order. Total 147,781,038 bytes. SHA-256 `50c169988826e03c68c3310e4ea8bb5a4bef72803484926a80678393cef43029`. The Pages site splits the pack into 32 MiB or smaller files. No request for it happens before the user chooses to download. The site uses its own origin only. A user may also load the exact portable file in a standalone studio. Other files are rejected before any import, including a cached pack that fails verification.
 

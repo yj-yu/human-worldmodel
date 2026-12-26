@@ -6,15 +6,15 @@ digest-verified files are included. This is run for Pages, never on app launch.
 
 from __future__ import annotations
 
-from base64 import b64decode
 import hashlib
 import io
-from pathlib import Path
 import subprocess
 import tarfile
+from base64 import b64decode
+from pathlib import Path
 
 MODEL = "https://huggingface.co/intfloat/multilingual-e5-small/resolve/614241f622f53c4eeff9890bdc4f31cfecc418b3/"
-ORT = "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.23.2/"
+ORT = "microsoft/onnxruntime", "v1.23.2"
 PACK_SHA256 = "50c169988826e03c68c3310e4ea8bb5a4bef72803484926a80678393cef43029"
 PART = 32 * 1024 * 1024
 
@@ -28,6 +28,16 @@ def download(url: str, sha256: str = "") -> bytes:
     if sha256 and hashlib.sha256(payload).hexdigest() != sha256:
         raise ValueError(f"Source digest mismatch for {url}")
     return payload
+
+
+def notice(repo: str, ref: str, name: str, sha256: str) -> bytes:
+    """Only public license files have a second source, with the same digest."""
+    try:
+        return download(f"https://raw.githubusercontent.com/{repo}/{ref}/{name}", sha256)
+    except subprocess.CalledProcessError:
+        # Transient transport failures may outlast curl's retries. A digest
+        # mismatch on either host is fatal and never selects a different file.
+        return download(f"https://cdn.jsdelivr.net/gh/{repo}@{ref}/{name}", sha256)
 
 
 def library(archive: str, integrity: str, *members: str) -> list[bytes]:
@@ -58,12 +68,12 @@ def assemble() -> bytes:
     notices = b"\n\n".join([
         b"Human Worldmodel | Optional local language pack 1",
         b"Multilingual E5 Small (MIT). Liang Wang et al. (2024). https://huggingface.co/intfloat/multilingual-e5-small",
-        download("https://raw.githubusercontent.com/microsoft/unilm/0e31c7c09737df491e7ff74ded19614b884c52b4/LICENSE",
-                 "904dc4d8749877f1dba1cda48200d2462dccbeb7c134d5e4ef6fa75e0198c8fe"),
+        notice("microsoft/unilm", "0e31c7c09737df491e7ff74ded19614b884c52b4", "LICENSE",
+               "904dc4d8749877f1dba1cda48200d2462dccbeb7c134d5e4ef6fa75e0198c8fe"),
         b"Hugging Face tokenizers.js 0.2.0. https://github.com/huggingface/tokenizers.js", apache,
         b"ONNX Runtime Web 1.23.2. https://github.com/microsoft/onnxruntime",
-        download(ORT + "LICENSE", "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"),
-        download(ORT + "ThirdPartyNotices.txt", "e9e90971a8e75a9a8ac0c6412e29c1202d079998389915aa485f46c816c3b4cc"),
+        notice(*ORT, "LICENSE", "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"),
+        notice(*ORT, "ThirdPartyNotices.txt", "e9e90971a8e75a9a8ac0c6412e29c1202d079998389915aa485f46c816c3b4cc"),
     ])
     vocabulary = download(MODEL + "tokenizer.json", "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39")
     weights = download(MODEL + "onnx/model_qint8_avx512_vnni.onnx",
