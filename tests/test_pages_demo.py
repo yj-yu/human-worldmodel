@@ -378,6 +378,62 @@ def test_han_nodeul_round_trip_and_two_bridge_sidewalks_on_phone(staged_page):
     page.wait_for_selector('#hm-root[data-minute="13"]')
 
 
+def test_han_itinerary_previews_stops_and_only_saves_when_applied(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 1110, "height": 794})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-input")
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hm-han [data-han="{key}"]:visible').click()
+
+    def enter(command):
+        page.fill("#hm-input", command)
+        page.press("#hm-input", "Enter")
+        page.wait_for_selector('#hm-han[data-drawer=route][data-checkpoints="3"] [data-han=orbit]:disabled')
+        assert page.eval_on_selector("#han-card", "e => e.scrollWidth <= e.clientWidth")
+
+    enter("노들섬에서 노들스탠드를 거쳐 한강대교까지 걸어가")
+    stops = page.inner_text("#han-stops")
+    assert all(label in stops for label in ("잔디마당", "노들스탠드", "한강대교", "bpm", "mg/dL"))
+    assert page.locator(".han-waypoint:visible").count() == 3
+    tap("arrive-1")
+    page.wait_for_selector('#hm-han[data-place=terrace][data-metres="94.938"][data-minute="1"]')
+    tap("share")
+    assert page.input_value("#han-url").endswith("#world/nodeul/terrace")
+    tap("dismiss")
+    tap("route")
+    tap("checkpoint-2")
+    page.wait_for_selector('#hm-han[data-minute="7"][data-metres="568.676"]')
+    tap("home")
+    page.wait_for_selector('#hm-root[data-minute="0"]')
+
+    page.set_viewport_size({"width": 360, "height": 740})
+    enter("선유도공원에서 매점 앞을 지나 양화선착장까지 산책")
+    tap("show-route")
+    page.wait_for_selector("#han-pop", state="hidden")
+    page.wait_for_selector("[data-han=arrive-1]")
+    tap("route")
+    page.fill("#han-find", "선유도공원 티하우스에서 서편 카페까지 왕복")
+    assert "3.67 km" in page.inner_text("#han-proposal")
+    assert page.eval_on_selector("#han-card", "e => e.scrollWidth <= e.clientWidth")
+    page.wait_for_selector('#hm-han[data-length="471.348"]')
+    tap("use-plan")
+    page.wait_for_selector('#hm-han[data-length="3667.968"]')
+    tap("undo")
+    page.wait_for_selector('#hm-han[data-length="471.348"]')
+    tap("route")
+    tap("checkpoint-2")
+    page.wait_for_selector('#hm-han[data-minute="6"][data-place=pier]')
+    tap("record")
+    tap("apply")
+    page.wait_for_selector('#hm-root[data-minute="6"]')
+
+
 def test_han_place_finder_keeps_indoor_views_separate_from_the_walk(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

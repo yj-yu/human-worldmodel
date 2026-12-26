@@ -416,6 +416,43 @@
     c.strokeRect(-r, -r, 2 * r, 2 * r);
     c.restore();
   }
+  // Frame the actual polyline including intermediate curves. Keep the
+  // overview in the available canvas when a list is docked on its left.
+  const extents = new WeakMap();
+  function bounds(path) {
+    let size = extents.get(path);
+    if (!size) {
+      let [x, , z] = path.first.p,
+        a = x,
+        b = z;
+      for (const s of path.spans) {
+        const [u, , v] = P.mix(s.edge.a.p, s.edge.b.p, s.to);
+        x = Math.min(x, u);
+        z = Math.min(z, v);
+        a = Math.max(a, u);
+        b = Math.max(b, v);
+      }
+      size = { center: [(a + x) * 0.5, 9, (b + z) * 0.5], width: a - x, height: b - z };
+      extents.set(path, size);
+    }
+    return size;
+  }
+  function overview(g, camera, path, w, h, left = 0, mini = false) {
+    const box = bounds(path);
+    const width = Math.max(w - left - (mini ? 22 : 128), w * 0.28);
+    const height = Math.max(h - (mini ? 22 : h < 530 ? 174 : 295), h * 0.33);
+    const px = Math.min(width / (box.width + 12), height / (box.height + 12));
+    const scale = Math.min(w / (g.nodeul ? 850 : 910), h / (g.nodeul ? 539 : 618));
+    camera.center = box.center.slice();
+    camera.zoom = Math.min(px / scale, mini ? 4.4 : 16);
+    // Account for the orbit camera's aspect correction and for the
+    // foreshortening on the near side of the tilted view.
+    const aspect = w / h,
+      fov = aspect < 1 ? 0.98 : 0.753;
+    const gain = P.clamp(1.39 / aspect, 0.78, 2.28);
+    const d = h / (2 * px * Math.tan(fov * 0.5)) + 0.21 * box.height + 18;
+    camera.distance = Math.max(184, d) / gain;
+  }
   function inset(canvas, g, plan, trial, pose, wide, vista, setting) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
@@ -424,6 +461,7 @@
     const camera = C.initial(g);
     camera.zoom = wide ? 0.88 : 3.32;
     camera.center = wide ? g.center : pose.p;
+    if (wide && trial.arrivals?.length && !vista) overview(g, camera, trial.path, w, h, 0, true);
     if (vista) {
       const p = pose.p,
         q = vista.anchor;
@@ -457,5 +495,5 @@
     const step = ([10, 5, 2, 1].find((m) => m * power <= d) || 1) * power;
     return { length: step * view.scale, metres: +step.toFixed(1) };
   }
-  S.HanMap = Object.freeze({ create, ink, fit, scale, inset, pinpoint });
+  S.HanMap = Object.freeze({ create, ink, fit, scale, inset, pinpoint, overview });
 })(globalThis.HWMStudio);

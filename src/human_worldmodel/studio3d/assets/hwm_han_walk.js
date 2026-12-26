@@ -25,10 +25,11 @@
       issue = '',
       mode = 'tour',
       goal = '',
-      short = false;
+      short = false,
+      arrivals = [];
     const cap = 180 * H.strideMinute;
     const max = Math.max(0, Math.min(cap, (1440 - day.at) * H.strideMinute - day.pending));
-    function use(wanted, position = 0, newMode = 'tour', name = '', stash = true) {
+    function use(wanted, position = 0, newMode = 'tour', name = '', stash = true, visits = []) {
       if (!wanted.length) return false;
       // An itinerary can still be inspected if there is no time to record.
       const q = R.clip(wanted, max || cap);
@@ -47,13 +48,14 @@
         }
       else warning = 'time';
       if (stash && path) {
-        history.push({ path, at, mode, goal, short });
+        history.push({ path, at, mode, goal, short, arrivals });
         if (history.length > 32) history.shift();
       }
       path = q;
       at = P.clamp(position, 0, q.length);
       mode = newMode;
       goal = name;
+      arrivals = visits;
       future = projected;
       rest = baseline;
       issue = warning;
@@ -70,7 +72,7 @@
     function undo() {
       if (!history.length) return false;
       const old = history.pop();
-      use(old.path, old.at, old.mode, old.goal, false);
+      use(old.path, old.at, old.mode, old.goal, false, old.arrivals);
       short = old.short;
       return true;
     }
@@ -78,13 +80,71 @@
       if (Number.isFinite(metres)) at = P.clamp(metres, 0, path.length);
       return at;
     }
+    // Assemble every leg before changing the trial. A multi-stop edit
+    // has a single undo entry. No jumps are allowed in a walked prefix.
+    function draft(plan, append = false) {
+      if (!Array.isArray(plan?.stops) || !plan.stops.length || plan.stops.length > 10) return null;
+      const n = append ? path.length : at;
+      if (n + 0.01 >= (max || cap)) return { issue: 'time' };
+      if (plan.start && typeof plan.start !== 'string') return null;
+      if (plan.start && n > 0.001) return { issue: 'origin' };
+      const first = plan.start ? R.mark(g, plan.start) : null;
+      if (plan.start && !first) return null;
+      const prefix = first ? R.measure([], first) : R.clip(path, n);
+      const from = prefix.last;
+      const points = plan.stops.map((code) => (typeof code === 'string' ? R.mark(g, code) : null));
+      if (points.some((q) => !q)) return null;
+      const known = g.names.find((q) => P.gap(q.p, from.p) < 0.042);
+      const origin = first?.code || known?.code || '';
+      const visits = arrivals.filter((v) => n > 0.001 && v.at <= n + 0.00001);
+      if (!visits.length && n > 0.001) {
+        const start = g.names.find((q) => P.gap(q.p, prefix.first.p) < 0.042);
+        visits.push({ at: 0, code: start?.code || '' });
+      }
+      if (!visits.length || Math.abs(visits.at(-1).at - n) > 0.001) visits.push({ at: n, code: origin });
+      if (plan.round) points.push({ ...from, code: origin });
+      const parts = prefix.spans.slice();
+      let cursor = from,
+        d = n;
+      for (const point of points) {
+        const leg = R.route(g, cursor, point);
+        for (const span of leg) {
+          parts.push(span);
+          d += span.length;
+        }
+        if (leg.length || visits.at(-1).code !== (point.code || ''))
+          visits.push({ at: d, code: point.code || '' });
+        cursor = point;
+      }
+      if (d < n + 0.01) return { issue: 'same' };
+      return { path: R.measure(parts, prefix.first), visits, cut: d > (max || cap) + 0.01 };
+    }
+    function itinerary(plan, append = false) {
+      const result = draft(plan, append);
+      if (!result || result.issue) return false;
+      return use(
+        result.path,
+        at,
+        'itinerary',
+        result.cut ? '' : result.visits.at(-1).code,
+        true,
+        result.visits,
+      );
+    }
     function go(point, append = false) {
+      if (point.code) {
+        if (!R.mark(g, point.code) || g.edges[point.edge?.index] !== point.edge) return false;
+        return itinerary({ stops: [point.code] }, append);
+      }
       const n = append ? path.length : at;
       if (n + 0.01 >= (max || cap)) return false;
       const prefix = R.clip(path, n);
       const spans = R.route(g, prefix.last, point);
       if (!spans.length) return false;
-      return use(R.measure([...prefix.spans, ...spans], prefix.first), at, 'custom', point.code || '');
+      const line = R.measure([...prefix.spans, ...spans], prefix.first);
+      const kept = arrivals.filter((v) => v.at <= n + 0.00001);
+      if (kept.length) kept.push({ at: line.length, code: '' });
+      return use(line, at, 'custom', '', true, kept);
     }
     function minute(m = at) {
       return future ? Math.min(R.minute(day, m), future.at) : day.at;
@@ -157,7 +217,12 @@
       get edits() {
         return history.length;
       },
+      get arrivals() {
+        return arrivals;
+      },
       max,
+      draft,
+      itinerary,
       go,
       tour,
       undo,

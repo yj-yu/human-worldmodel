@@ -126,6 +126,87 @@ for (const key of ['nodeul', 'seonyudo']) {
   assert.equal(t.report(), original);
   assert.equal(JSON.stringify(base), before);
 
+  // A sentence is a single edit. Check both the measured walk and
+  // every checkpoint against a real walk with the same partial minute.
+  {
+    const walk = W.make(g, base);
+    const sentence = g.nodeul
+      ? '노들섬에서 노들스탠드를 거쳐 한강대교까지 걸어가'
+      : '선유도공원에서 매점 앞을 지나 양화선착장까지 산책';
+    const plan = R.request(sentence).plan;
+    const original = walk.report();
+    const preview = walk.draft(plan);
+    assert.ok(!preview.issue && !preview.cut);
+    assert.equal(walk.report(), original);
+    assert.equal(walk.edits, 0);
+    assert.equal(walk.itinerary({ stops: [plan.stops[0], 'unknown'] }), false);
+    assert.equal(walk.itinerary({ stops: [] }), false);
+    assert.equal(walk.itinerary({ start: 'unknown', stops: plan.stops }), false);
+    assert.equal(walk.edits, 0);
+    assert.ok(walk.itinerary(plan));
+    near(walk.path.length, preview.path.length);
+    near(walk.path.length, g.nodeul ? 568.676 : 471.348, 0.001);
+    assert.equal(walk.edits, 1);
+    assert.equal(walk.goal, plan.stops[1]);
+    assert.deepEqual(
+      walk.arrivals.map((a) => a.code),
+      [g.nodeul ? 'yard' : 'park', ...plan.stops],
+    );
+    for (const { code, at } of walk.arrivals) {
+      walk.seek(at);
+      near(P.gap(walk.pose().p, destination(code).p), 0, 0.001);
+      if (!at) continue;
+      const saved = R.advance(base, at);
+      assert.deepEqual(walk.adopt(), saved);
+      assert.equal(walk.minute(), saved.at);
+      for (const k of ['hr', 'glucose']) near(walk.reading(k).walk, H.value(saved, k));
+    }
+    const first = walk.arrivals[1].at;
+    walk.seek(first);
+    const xyz = walk.pose().p;
+    const alternate = g.nodeul ? 'station' : 'white';
+    const other = { start: alternate, stops: plan.stops };
+    assert.equal(walk.draft(other).issue, 'origin');
+    assert.equal(walk.itinerary(other), false);
+    assert.equal(walk.edits, 1);
+    const checkpoints = walk.arrivals;
+    const extra = { stops: [alternate], round: true };
+    assert.ok(walk.itinerary(extra, true));
+    assert.deepEqual(walk.arrivals.slice(0, 3), checkpoints);
+    assert.equal(walk.arrivals[3].code, alternate);
+    assert.equal(walk.arrivals[4].code, plan.stops[1]);
+    near(walk.at, first);
+    near(P.gap(walk.pose().p, xyz), 0, 0.001);
+    assert.ok(walk.undo());
+    assert.deepEqual(walk.arrivals, checkpoints);
+    assert.ok(walk.itinerary(extra));
+    assert.deepEqual(
+      walk.arrivals.map((a) => a.code),
+      [checkpoints[0].code, plan.stops[0], alternate, plan.stops[0]],
+    );
+    near(P.gap(walk.path.last.p, xyz), 0, 0.001);
+    assert.ok(walk.undo());
+    assert.ok(walk.undo());
+    assert.equal(walk.report(), original);
+    assert.deepEqual(walk.arrivals, []);
+    assert.equal(walk.edits, 0);
+    // Reversed routes can have different crossing choices but must
+    // finish at the requested entrance and survive the daily time cap.
+    assert.ok(walk.itinerary({ ...other, round: true }));
+    near(P.gap(walk.path.first.p, destination(alternate).p), 0, 0.001);
+    near(P.gap(walk.path.last.p, destination(alternate).p), 0, 0.001);
+    const cut = W.make(g, H.walk(H.initial({ at: 1439 }), 41));
+    assert.ok(cut.draft(plan).cut);
+    assert.ok(cut.itinerary(plan));
+    assert.ok(cut.short);
+    near(cut.path.length, 34);
+    assert.equal(cut.goal, '');
+    assert.ok(cut.arrivals.at(-1).at > cut.path.length);
+    assert.equal(cut.draft(plan, true).issue, 'time');
+    assert.ok(cut.undo());
+    assert.equal(cut.short, true);
+    assert.equal(JSON.stringify(base), before);
+  }
   const late = W.make(g, H.walk(H.initial({ at: 1439 }), 41), 15);
   assert.ok(late.short);
   near(late.path.length, 34);

@@ -307,6 +307,72 @@ for (const text of [
   '선유도공원에서 조깅',
 ])
   assert.equal(R.request(text), null);
+// No network or generated instructions. Route edits need complete,
+// unambiguous labels for this park, independent of the UI locale.
+{
+  const g = P.create('nodeul'),
+    b = P.create('seonyudo');
+  const plan = { start: null, stops: ['terrace', 'bridge'], round: false };
+  assert.deepEqual(R.request('노들섬에서 노들스탠드를 거쳐 한강대교까지 걸어가'), {
+    park: 'nodeul',
+    minutes: null,
+    plan,
+  });
+  assert.deepEqual(R.itinerary(g, '노들스탠드 → 한강대교'), plan);
+  assert.deepEqual(R.itinerary(g, 'Stand -> 한강대교'), plan);
+  assert.deepEqual(R.itinerary(g, 'from Nodeul Yard via the stand to Hangang Bridge'), {
+    ...plan,
+    start: 'yard',
+  });
+  assert.deepEqual(
+    R.request('walk in Nodeul Island from Nodeul Yard to Hangang Bridge via Nodeul Stand').plan,
+    { ...plan, start: 'yard' },
+  );
+  assert.deepEqual(R.request('노들섬에서 03340 정류장을 지나 스카이 스위트까지', g).plan.stops, [
+    'bus',
+    'suite',
+  ]);
+  assert.deepEqual(R.request('선유도공원에서 매점 앞을 지나 양화선착장까지 산책').plan.stops, [
+    'store',
+    'pier',
+  ]);
+  assert.deepEqual(R.request('walk in Seonyudo Park via the kiosk to Yanghwa pier and back').plan, {
+    start: null,
+    stops: ['store', 'pier'],
+    round: true,
+  });
+  assert.deepEqual(R.request('선유도공원 티하우스에서 서편 카페까지 왕복', b).plan, {
+    start: 'tea',
+    stops: ['coffee'],
+    round: true,
+  });
+  assert.deepEqual(R.itinerary(b, '선유교에서 시간의 정원까지 걸어가자'), {
+    start: 'white',
+    stops: ['time'],
+    round: false,
+  });
+  assert.equal(R.request('선유도공원 매점 → 양화선착장', g), null);
+  for (const input of [
+    '노들스탠드',
+    '노들섬 정류장까지',
+    '03340 → 정류장',
+    'Stand ->',
+    '<script> to yard',
+    'stand → kiosk',
+    '→ stand',
+    'x'.repeat(300) + ' → yard',
+    Array(11).fill('yard').join(' → '),
+  ]) {
+    assert.equal(R.itinerary(g, input), null, input);
+  }
+  for (const input of [
+    '노들섬에서 축구장 들러 물 200ml',
+    '선유도 공원 카페로 걸어가',
+    '노들섬 7분 걷기 한강대교까지',
+    '노들섬에서 축구장을 거쳐 위도 37.5까지',
+  ])
+    assert.equal(R.request(input), null, input);
+}
 // Check a walk that starts after indoor steps and a partial outdoor
 // segment, including the modelled dose at the shared minute boundary.
 const day = H.walk(H.walk(H.initial(), 31), 28, [12, 28]),

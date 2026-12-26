@@ -151,6 +151,32 @@ The narrow cafés, screened street façades, round river-facing windows, tablewa
 
 The [tea window](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/window/sunset) and [tea house](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/tea/noon) use outdoor walking stops on the lower bank. The [coffee house](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/coffee/night) and [stop](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/bus/noon) use the western sidewalk. These camera views never advance the walking clock. With no lift transport modeled, the current route between the two café stops is 1,833.98 m via the island. This measures the available path graph and is not a real-world travel estimate.
 
+### Multi-stop walks
+
+A named walk begins in the home or world text input with the island name.
+Within **Places & route**, a search may also be a sequence of destinations
+such as `매점 → 양화선착장` or `from Nodeul Yard via Nodeul Stand to Hangang Bridge`.
+Commands use a local Korean and English grammar. All names must resolve to
+unique stops in the active park. Ambiguous café names, other actions and
+unrecognised parts cannot produce partial itineraries. The search list
+still accepts partial terms. A single command allows up to ten destinations.
+
+The route is calculated from the mapped paths between consecutive stops.
+The starting point can be changed before a walk. Otherwise edits keep the
+walked prefix or append to the previous destination. Round trips end at
+the start of the new leg. A preview has no side effects. Applying a group
+creates one undo entry. The time budget is three hours or the remainder
+of the simulated day. Stops outside a truncated walk stay disabled.
+
+Screen numbers, the list and the body readout all seek by cumulative path
+distance. The last two use the same elapsed model minute including any
+previously carried partial distance. Walking at 75 m/min can reach two
+nearby locations in the same model minute. The displayed pulse and glucose
+are simulated responses to activity, with no individual medical validation.
+Selecting a numbered stop changes the preview only. To commit, use
+**Add this walk** and confirm. Public view links exclude the text, route
+and health data.
+
 ### Bridge lanes and bus stops
 
 The carriageways follow the separately mapped sidewalks across the river. They continue on the road polylines in HanData towards Noryangjin, Ichon, Yangpyeong and Hapjeong. The city layer omits the same approach ways to avoid overlapping asphalt. Deck heights, eased grades, lane widths and vehicle dimensions are illustrative. The ways carry no pedestrian graph edges.

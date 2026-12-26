@@ -643,7 +643,7 @@
       });
     }
     let parkWalk = null;
-    function explorePark({ park, minutes, spot, light, setting }) {
+    function explorePark({ park, minutes, spot, light, setting, plan }) {
       if (busyNow() || parkWalk) return;
       close(false);
       scene.cancel();
@@ -653,7 +653,7 @@
       panelMode(true);
       try {
         parkWalk = S.HanView.create({
-          scope, day, l, park, minutes, spot, light, setting, save: a.save,
+          scope, day, l, park, minutes, spot, light, setting, plan, save: a.save,
           back: close,
           record(next, place, distance) {
             // A partial minute can change metres without changing day.at.

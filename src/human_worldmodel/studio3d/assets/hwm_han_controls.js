@@ -131,7 +131,65 @@
  `;
   }
 
-  function route(g, trial, t) {
+  // Use the same projection as the timeline. Selecting a checkpoint
+  // seeks the trial. Saving a day remains a separate action.
+  function checkpoints(g, trial, t, l, day) {
+    if (!trial.arrivals.length) return '';
+    const total = trial.path.length;
+    const line = trial.arrivals
+      .map(({ code, at }, i) => {
+        const place = S.HanRoute.mark(g, code);
+        const label = place ? t(place.ko, place.en) : !i ? t('출발점', 'Start') : t('지도 지점', 'Map point');
+        const past = at > total + 0.001;
+        const time = ms(at) + ' · ' + distance(at);
+        const pressed = !past && Math.abs(at - trial.at) < 0.01;
+        const value = (key, precision) => trial.reading(key, at).walk?.toFixed(precision) ?? '—';
+        const stamp = trial.future && !past ? l.at(day.start, trial.minute(at)) : '';
+        const info = past
+          ? t('시간 한도 이후', 'Beyond time limit')
+          : stamp
+            ? stamp + '  ·  ' + value('hr', 0) + ' bpm  ·  ' + value('glucose', 1) + ' mg/dL'
+            : '';
+        return button(
+          'checkpoint-' + i,
+          label + ' · ' + time + ' ' + info,
+          `<span>${String(i + 1).padStart(2, '0')}</span><b>${label}</b><em>${time}</em><small>${info}</small>`,
+          past ? 'disabled' : 'aria-pressed="' + pressed + '"',
+        );
+      })
+      .join('');
+    return `<section id="han-stops">
+      <div class="han-kicker">${t('나의 산책 경로', 'Your walk')}<span>${distance(total)} · ${ms(total)}</span></div>
+      <div>${line}</div>
+      <small>${t('지점을 누르면 그 위치와 몸 상태를 미리 봅니다. 수치는 분 단위 모델 추정치입니다.', 'Select a stop to preview your location and body readings. Estimates update by the minute.')}</small>
+      ${button('show-route', t('경로 전체 보기', 'View full route'), icon('tour', 16) + t('경로 전체 보기', 'View full route'))}
+    </section>`;
+  }
+  function proposal(g, result, t) {
+    if (!result) return '';
+    if (result.issue) {
+      const note =
+        result.issue === 'origin'
+          ? t(
+              '출발 지점을 바꾸려면 맨 처음으로 이동하고 이어 붙이기를 해제하세요.',
+              'Return to the start and turn off Append to change your starting point.',
+            )
+          : result.issue === 'same'
+            ? t('현재 위치와 같은 지점입니다.', 'Already at this stop.')
+            : t('남은 시간이 없습니다.', 'No walking time left.');
+      return `<small>${note}</small>`;
+    }
+    const names = result.visits.map(({ code }, i) => {
+      const point = S.HanRoute.mark(g, code);
+      return point ? t(point.ko, point.en) : t('지도 지점', 'Map point');
+    });
+    const d = result.path.length;
+    return `<div class="han-kicker">${t('경로 미리 보기', 'Route preview')}<span>${distance(d)} · ${ms(d)}</span></div>
+     <p>${names.join(' → ')}</p>
+     ${result.cut ? '<small>' + t('남은 시간만큼만 경로에 반영합니다.', 'The route will be limited to remaining time.') + '</small>' : ''}
+     ${button('use-plan', t('이 경로로 설정', 'Use this route'), icon('right', 15) + t('이 경로로 설정', 'Use this route'))}`;
+  }
+  function route(g, trial, t, l, day) {
     const select = trial.mode.endsWith('time')
       ? Math.max(1, Math.round(trial.path.length / S.HomeDay.strideMinute))
       : 20;
@@ -157,14 +215,18 @@
      <button type="submit">${t('설정', 'Set')}</button>
    </form>
  </div>
+ ${checkpoints(g, trial, t, l, day)}
  ${trip}
  <div class="han-explain">${t('장소 이름을 누르면 둘러봅니다. 화살표는 현재 위치에서 그곳까지 걷는 길을 만듭니다.', 'Pick a name to look around. The arrow routes you there from your current position.')}</div>
  <div class="han-explain">${g.nodeul ? t('맹꽁이숲은 서식지 보호를 위해 밖에서 바라봅니다. 노들나루공원 내부는 가상 동선입니다.', 'View the protected habitat from outside. Paths inside Nodeulnaru Park are approximate.') : t('정원 내부는 가상 동선입니다. 동편 카페는 아래 강변길, 서편은 다리 위 보도까지 걷습니다.', 'Inner garden paths are approximate. Walks end on the bank below the east café or the sidewalk at the west café.')}</div>
  <label class="han-check"><input id="han-append" type="checkbox"> ${t('현재 경로 끝에 이어 붙이기', 'Append to end of current route')}</label>
  <div class="han-find">
-   <input id="han-find" type="search" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search" aria-label="${t('장소 검색', 'Find a place')}" placeholder="${t('장소 검색 · 한글 또는 영어', 'Find a place · 한국어 or English')}" aria-controls="han-results">
+   <input id="han-find" type="search" autocomplete="off" spellcheck="false" maxlength="256" enterkeyhint="search" aria-label="${t('장소 검색', 'Find a place')}" placeholder="${t('장소 검색 · 한글 또는 영어', 'Find a place · 한국어 or English')}" aria-controls="han-results">
    <output id="han-count" for="han-find" aria-live="polite">${t(g.names.length + '곳', String(g.names.length))}</output>
  </div>
+  <div class="han-plan-hint">${t('여러 곳은 → 로 연결하세요', 'Separate places with →')}
+      ${button('route-example', t('경로 예시 입력', 'Insert route example'), t('예시', 'Example'))}</div>
+  <div id="han-proposal" aria-live="polite" hidden></div>
  <div id="han-results" class="han-list">${g.names
    .map((n, i) => {
      const label = t(n.ko, n.en);
@@ -240,5 +302,18 @@
  ${a('creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}</small>
  <small>Distant terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</small></div>`;
   }
-  S.HanControls = Object.freeze({ markup, route, legs, body, help, views, distance, ms, icon, button, dest });
+  S.HanControls = Object.freeze({
+    markup,
+    route,
+    proposal,
+    legs,
+    body,
+    help,
+    views,
+    distance,
+    ms,
+    icon,
+    button,
+    dest,
+  });
 })(globalThis.HWMStudio);

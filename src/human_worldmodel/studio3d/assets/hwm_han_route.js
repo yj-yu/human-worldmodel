@@ -274,7 +274,104 @@
       return pieces.every((q) => fields.some((name) => name.includes(q)));
     });
   }
-  function request(raw) {
+  // Destination commands require an exact, unique match. A short
+  // substring is useful for search but cannot authorize a route edit.
+  const routeNames = {
+    nodeul: {
+      yard: ['잔디광장', '노들섬 잔디마당', 'lawn', 'yard'],
+      terrace: ['스탠드', 'stand'],
+      stage: ['노들섬 라이브하우스'],
+      skyway: ['보행교', 'sky bridge', 'skyway'],
+      roof: ['루프탑', '옥상', 'rooftop'],
+      hall: ['숲홀', '다목적홀'],
+      wood: ['맹꽁이숲'],
+      river: ['둘레길'],
+      sunset: ['노을길'],
+      bridge: ['한강 다리', 'Han River Bridge'],
+      bus: ['03340', '노들섬 03340', '03340 정류장', 'bus stop 03340'],
+      northbus: ['03341', '노들섬 03341', '03341 정류장', 'bus stop 03341'],
+      ichon: ['이촌', 'Ichon'],
+      naru: ['노들나루', 'Nodeulnaru'],
+      station: ['노들역', '노들역 2번출구', 'Nodeul Station'],
+      pitch: ['축구장', 'football pitch'],
+      practice: ['패스 연습', 'passing drill'],
+      suite: ['Sky Suite hotel'],
+      water: ['음수대'],
+      southbank: ['강변계단'],
+      jeong: ['정자'],
+    },
+    seonyudo: {
+      white: ['무지개다리', 'footbridge', 'Seonyu Bridge'],
+      stage: ['소극장', 'amphitheater'],
+      time: ['시간정원', 'time garden'],
+      bamboo: ['대나무', 'bamboo path'],
+      gallery: ['선유도 이야기관'],
+      shade: ['녹색기둥', '초록기둥'],
+      ivy: ['담쟁이길'],
+      gate: ['정문', '공원 입구'],
+      park: ['양화공원', 'Yanghwa Hangang Park'],
+      store: ['매점', '편의점', 'park store', 'kiosk'],
+      pier: ['선착장', '양화선착장', 'Yanghwa pier', 'pier'],
+      willow: ['선유교 아래'],
+      meadow: ['잔디길', 'meadow'],
+      bank: ['강변길', '수변길'],
+      cafe: ['전망카페 아래쪽'],
+      tea: ['티하우스', '동편 카페', '찻집', 'tea house', 'east café'],
+      window: ['창가', '티하우스 창가', '강변 창가', 'tea window'],
+      coffee: ['커피하우스', '서편 카페', '서편 커피숍', 'coffee house', 'west café'],
+      parkbus: ['선유도 정류장', '선유도공원 정류장', 'park bus stop'],
+      bus: ['전망카페 정류장', 'café bus stop'],
+    },
+  };
+  function itinerary(g, raw) {
+    let s = String(raw).trim().normalize('NFKC').toLowerCase();
+    if (!s || s.length > 256 || /[^\p{L}\p{N}\s·,.!?→>\-]/u.test(s)) return null;
+    s = s
+      .replace(/[.!?]+$/u, '')
+      .trim()
+      .replace(/\s+/gu, ' ');
+    const back = /(?:왕복|(?:출발지로\s*)?돌아(?:와|오기|가자|가|오자)|\band\s+back|\bround\s+trip)$/u;
+    const verbs =
+      /(?:걸어(?:가(?:자|기|줘)?|보자|봐|줘|갈래)?|산책(?:하자|하기|해(?:줘)?)?|걷(?:기|자)|가(?:자|기|줘)|둘러(?:봐|보기)|걷고\s*싶어)$/u;
+    const before = s;
+    s = s.replace(verbs, '').trim();
+    const round = back.test(s);
+    s = s.replace(back, '').trim().replace(verbs, '').trim();
+    const towards = /(?:까지|쪽으로|으로|에|로)$/u;
+    s = s
+      .replace(towards, '')
+      .trim()
+      .replace(/^(?:walk|stroll|go)\s+/u, '');
+    const dest = before !== s || /^(?:to|via)\s+/u.test(s);
+    const from = /^from\s+(.+?)\s+(?:to|via)\s+/u.exec(s) || /^(.+?)(?:에서|부터)\s*/u.exec(s);
+    let origin = '';
+    if (from) {
+      origin = from[1];
+      s = s.slice(from[0].length);
+    }
+    s = s.replace(/^(?:to|via)\s+/u, '');
+    // English also permits "to C via A and B".
+    const via = /^(.+?)\s+via\s+(.+)$/u.exec(s);
+    if (via && !/\s+to\s+/u.test(via[2])) s = via[2] + ' → ' + via[1];
+    const pieces = s.split(
+      /\s*(?:(?:을|를|에)?\s*(?:거쳐서?|지나서?|들러서?|들렀다가|경유해?|다음에?|그리고)|->|→|>|,|\b(?:and\s+then|then|via|to|and)\b)\s*/u,
+    );
+    if (pieces.length > 10 || !pieces.length || (!from && !dest && pieces.length < 2)) return null;
+    const catalog = new Map();
+    for (const n of g.names) {
+      for (const label of [n.ko, n.en, ...(routeNames[g.key][n.code] || [])]) {
+        const key = term(label);
+        if (catalog.has(key) && catalog.get(key) !== n.code) catalog.set(key, null);
+        else catalog.set(key, n.code);
+      }
+    }
+    const resolve = (label) => catalog.get(term(label.trim().replace(/^the\s+/u, '')));
+    const stops = pieces.map(resolve),
+      start = from ? resolve(origin) : null;
+    if ((from && !start) || stops.some((q) => !q)) return null;
+    return { start, stops, round };
+  }
+  function request(raw, active = null) {
     let s = String(raw)
       .trim()
       .toLowerCase()
@@ -286,6 +383,7 @@
     const site = park.exec(s);
     if (!site) return null;
     const key = /^(?:노들|nodeul)/u.test(site[0]) ? 'nodeul' : 'seonyudo';
+    if (active && active.key !== key) return null;
     let minutes = null;
     s = s
       .slice(site[0].length)
@@ -301,8 +399,12 @@
       !/^(?:(?:둘레길|한\s*바퀴|산책로|공원|산책|걷기|걷자|걸어|걸어봐|둘러보기|구경|투어|방문|산책해|산책하기|walk|stroll|explore|tour|loop)\s*)*$/u.test(
         s,
       )
-    )
-      return null;
+    ) {
+      if (minutes !== null || s.length > 256) return null;
+      const plan = itinerary(active || S.HanParks.create(key), s);
+      if (!plan) return null;
+      return { park: key, minutes, plan };
+    }
     return { park: key, minutes };
   }
   // URL parameters are limited to public place, light and scene presets. A walk
@@ -338,6 +440,7 @@
     spotCode,
     link,
     request,
+    itinerary,
     search,
     nearest,
     point,

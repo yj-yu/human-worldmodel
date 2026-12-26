@@ -68232,6 +68232,11 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #hm-root #hm-han .han-name,#hm-han .han-far {position:absolute;transform:translate(-50%,-100%);user-select:none;}
 #hm-root #hm-han .han-name {padding:6px 11px;min-height:27px;font-size:12px;color:white;letter-spacing:-.01em;background:#071f2fce;border-radius:30px;pointer-events:auto;box-shadow:0 2px 10px #00162126,inset 0 0 0 1px #e8fbff36;}
 #hm-root #hm-han .han-name:hover {background:#11354b;box-shadow:0 0 0 1px var(--mint);}
+#hm-root #hm-han .han-waypoint {position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;pointer-events:auto;border:2px solid #fff9e9;box-shadow:0 2px 6px #07334273,0 0 0 1px #923c14;background:#aa4925;color:white;font-size:13px;line-height:1;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;font-weight:800;}
+#hm-root #hm-han .han-waypoint[data-reached=true] {background:#07605a;box-shadow:0 2px 6px #07334273,0 0 0 1px #074b46;}
+#hm-root #hm-han .han-waypoint:hover {background:#123c49;}
+#hm-han .han-waypoint:before {content:"";position:absolute;left:50%;top:50%;width:var(--lead);height:2px;background:#fff;box-shadow:0 0 0 1px #10343385;transform-origin:0 0;transform:rotate(var(--dir)) translate(14px,-1px);pointer-events:none;}
+#hm-han .han-waypoint:after {content:"";position:absolute;inset:-5px;}
 #hm-han .han-name:before,#hm-han .han-name:after {content:"";position:absolute;left:50%;top:100%;}
 #hm-han .han-name:before {height:18px;width:1px;background:#f8fffae3;}
 #hm-han .han-name:after {margin:15px 0 0 -3px;width:7px;height:7px;border-radius:50%;background:#b7ffde;box-shadow:0 0 0 2px #10343385;}
@@ -68309,6 +68314,21 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #hm-han #han-minutes {font:inherit;text-align:center;border:1px solid var(--line);background:#fff1;border-radius:7px;width:62px;color:inherit;height:35px;}
 #hm-han .han-check {color:#e2ecec;cursor:pointer;line-height:2;}
 #hm-han #han-append {width:16px;height:16px;accent-color:var(--mint);margin:0 3px;}
+#hm-han .han-plan-hint {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:3px 0 8px;color:var(--fog);font-size:12px;}
+#hm-root #hm-han [data-han=route-example] {padding-inline:7px;min-height:30px;font-size:12px;color:var(--mint);}
+#hm-han :is(#han-stops,#han-proposal) {padding:12px;margin:12px 0 18px;border:1px solid #96ebc33b;border-radius:14px;background:linear-gradient(140deg,#0e4a4e8c,#102f3970);}
+#hm-han :is(#han-stops,#han-proposal) .han-kicker {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;margin:0 0 8px;}
+#hm-han #han-stops>div:nth-child(2) {max-height:min(300px,39vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin:0 -5px;}
+#hm-root #hm-han #han-stops [data-han^=checkpoint-] {display:grid;width:100%;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;padding:9px 6px;gap:4px 7px;text-align:left;font-size:12px;white-space:normal;font-variant-numeric:tabular-nums;}
+#hm-han #han-stops button span {grid-row:1/3;text-align:center;color:var(--mint);border:1px solid #9fead26b;border-radius:50%;height:24px;width:24px;line-height:22px;font-size:11px;}
+#hm-root #hm-han #han-stops [aria-pressed=true] {background:#43d6be26;}
+#hm-han #han-stops [aria-pressed=true] span {background:var(--mint);color:#0b3642;}
+#hm-han #han-stops b {overflow-wrap:anywhere;}
+#hm-han #han-stops em {font-style:normal;font-size:11px;letter-spacing:0;color:var(--mint);text-align:right;}
+#hm-han #han-stops button small {grid-column:2/4;margin:0;text-align:left;line-height:1.35;white-space:normal;}
+#hm-han :is(#han-stops,#han-proposal)>small {display:block;margin:8px 0;color:var(--fog);}
+#hm-root #hm-han :is([data-han=show-route],[data-han=use-plan]) {width:100%;background:#b6f7df;color:#10312d;justify-content:center;font-weight:700;}
+#hm-root #hm-han :is([data-han=show-route],[data-han=use-plan]):hover {background:#dbfff1;}
 #hm-han .han-find {display:flex;align-items:center;gap:8px;padding:3px 9px 3px 12px;border:1px solid var(--line);border-radius:10px;background:#081e2b96;margin-top:10px;color:var(--fog);}
 #hm-han .han-find:focus-within {border-color:var(--mint);}
 #hm-han #han-find {width:0;min-width:0;flex:1;padding:0;height:35px;font-size:inherit;line-height:normal;color:white;background:none;border:0;outline:0;}

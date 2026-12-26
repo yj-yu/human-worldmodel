@@ -27,6 +27,7 @@
     l,
     park,
     minutes,
+    plan,
     spot,
     light: initialLight,
     setting: initialSetting,
@@ -144,6 +145,8 @@
       const vista = vistas.find((v) => R.spotCode(g, v) === spot);
       if (vista) observe(vista);
       else if (choice(spot)) focus(spot);
+      const planned = entry.plan && trial.itinerary(entry.plan);
+      if (planned) routeOverview();
       // A direct visit should open at the selected view without a fly-over.
       if (transition) {
         camera = transition.to;
@@ -154,6 +157,7 @@
       refresh(true);
       queue();
       touch.focus({ preventScroll: true });
+      if (planned) show('route');
     }
     const displayMode = () => (flat || !scene ? 'map' : camera.mode);
     const pressed = (key, value) => btn(key).setAttribute('aria-pressed', String(value));
@@ -175,7 +179,7 @@
       ambient = false;
       requested = false;
       flat = true;
-      camera = C.initial(g);
+      if (!camera.overview) camera = C.initial(g);
       transition = null;
       const active = lookout() || choice(selected);
       if (active) {
@@ -219,6 +223,7 @@
       a.hidden = false;
       a.replaceChildren();
       nodes = [];
+      arrivals = null;
       const priority = g.nodeul
         ? [
             'stage',
@@ -268,6 +273,72 @@
         nodes.push({ q, p, w: p.offsetWidth, h: p.offsetHeight });
       }
     }
+    // The route buttons live at walkable graph positions, which may
+    // differ from landmark anchors. Repeated visits are separate seeks.
+    let arrivals = null,
+      visits = [];
+    function arrangeStops(boxes, top, cut) {
+      if (arrivals !== trial.arrivals) {
+        for (const { pin } of visits) pin.remove();
+        arrivals = trial.arrivals;
+        visits = [];
+        for (const [i, v] of arrivals.entries()) {
+          if (v.at > trial.path.length + 0.001) break;
+          const pin = document.createElement('button');
+          const name = v.code ? label(choice(v.code)) : t('지도 지점', 'Map point');
+          const title = i + 1 + ' · ' + name + ' · ' + ms(v.at);
+          pin.type = 'button';
+          pin.className = 'han-waypoint';
+          pin.dataset.han = 'arrive-' + i;
+          pin.title = title;
+          pin.setAttribute('aria-label', title);
+          pin.textContent = i + 1;
+          $('names').append(pin);
+          visits.push({ pin, at: v.at, code: v.code, p: R.sample(trial.path, v.at).p });
+        }
+      }
+      if (!visits.length) return;
+      const used = new Set();
+      const left = drawer === 'route' && !pop.hidden ? pop.offsetLeft + pop.offsetWidth + 6 : 7;
+      for (const { pin, p, at, code } of visits) {
+        pin.hidden = true;
+        const screen = view.project(p);
+        if (!screen || selected || (!view.map && view.distance < 166)) continue;
+        const [x, y] = screen;
+        if (x < left || x > view.w || y < 0 || y > view.h) continue;
+        // Place a short leader around the walker, then try the other
+        // side or a second ring when visits land on the same footway.
+        for (let k = 0; k < 16; k++) {
+          const angle = (-0.5 + ((k % 4) * 2 + (k % 8 >= 4 ? 1 : 0)) * 0.25) * pi;
+          const d = k < 8 ? 39 : 64;
+          const cx = x + Math.cos(angle) * d,
+            cy = y + Math.sin(angle) * d;
+          const l = cx - 17,
+            r = cx + 17,
+            b = cy + 17,
+            u = cy - 17;
+          if (
+            l < left ||
+            r > view.w - 9 ||
+            u < top ||
+            b > cut ||
+            (r > view.w - 75 && b > view.h * 0.24 && u < view.h * 0.74) ||
+            boxes.some(([a, t, c, z]) => l < c && r > a && u < z && b > t)
+          )
+            continue;
+          pin.style.left = cx.toFixed(1) + 'px';
+          pin.style.top = cy.toFixed(1) + 'px';
+          pin.style.setProperty('--lead', d - 14 + 'px');
+          pin.style.setProperty('--dir', angle + pi + 'rad');
+          pin.dataset.reached = String(at <= trial.at + 0.001);
+          pin.hidden = false;
+          boxes.push([l, u, r, b]);
+          if (code) used.add(code);
+          break;
+        }
+      }
+      return used;
+    }
     function placeLabels(orbit, marker) {
       const a = $('names');
       a.hidden = !!(clean || !labels || !orbit || transition || view.h < 360);
@@ -286,11 +357,12 @@
       ];
       if (marker && marker[2] > 0)
         boxes.push([marker[0] - 15, marker[1] - 19, marker[0] + 15, marker[1] + 17]);
+      const used = arrangeStops(boxes, top, cut);
       const near = !view.map && view.distance < 97;
       for (const item of nodes) {
         const { q, p } = item;
         const screen = view.project(q.anchor || q.p);
-        if (!screen || near || selected === q.code || (small && !q.code)) {
+        if (!screen || near || used?.has(q.code) || selected === q.code || (small && !q.code)) {
           p.hidden = true;
           continue;
         }
@@ -473,6 +545,7 @@
       const current = trial.at;
       const len = trial.path.length;
       const pct = len ? clamp(current / len) : 0;
+      panel.dataset.checkpoints = String(trial.arrivals.length);
       panel.dataset.metres = current.toFixed(3);
       panel.dataset.length = len.toFixed(3);
       panel.dataset.play = String(playing);
@@ -541,6 +614,11 @@
         return;
       }
       const shift = [0, h < 530 ? -0.035 : w < 650 ? -0.028 : -0.032];
+      if (camera.overview && camera.mode === 'orbit') {
+        const left = drawer === 'route' && w >= 790 ? pop.offsetLeft + pop.offsetWidth + 28 : 0;
+        shift[0] = (left - (left ? 46 : 0)) / (2 * w);
+        M.overview(g, camera, trial.path, w, h, left);
+      }
       view = C.optic(g, camera, pose, w, h, map, shift, scene?.sight);
       refresh();
       const orbit = map || mode === 'orbit';
@@ -675,6 +753,7 @@
         notice(t('이 기기에서는 지도를 사용할 수 있습니다.', 'Use Map on this device.'));
         return;
       }
+      if (next !== 'orbit' && next !== 'map') camera.overview = false;
       const before = camera.mode,
         wasFlat = flat;
       flat = next === 'map';
@@ -786,6 +865,41 @@
       }
       change(to);
     }
+    function routeOverview() {
+      selected = '';
+      ambient = false;
+      transition = null;
+      camera = { ...C.initial(g), pitch: 1.24, yaw: 0, overview: true };
+      syncHash();
+    }
+    function planFromInput() {
+      const raw = $('find').value;
+      return R.itinerary(g, raw) || R.request(raw, g)?.plan;
+    }
+    function usePlan() {
+      const plan = planFromInput();
+      if (!plan || !trial.itinerary(plan, append)) return;
+      append = false;
+      dismiss(false);
+      routeOverview();
+      show('route');
+      queue();
+    }
+    function checkpoint(index) {
+      const v = trial.arrivals[index];
+      if (!v || v.at > trial.path.length + 0.001) return;
+      pause();
+      ambient = false;
+      trial.seek(v.at);
+      if (v.code) focus(v.code);
+      else {
+        selected = '';
+        dismiss(false);
+        change({ ...C.initial(g), center: trial.pose().p, distance: 94, zoom: 6.25, pitch: 0.76 });
+      }
+      refresh(true);
+      queue();
+    }
     function edit(point, last = false) {
       pause();
       if (!trial.go(point, last)) {
@@ -799,6 +913,8 @@
           b = point.p;
         change({
           ...camera,
+          narrow: null,
+          overview: false,
           indoor: 0,
           center: P.mix(a, b, 0.5),
           distance: clamp(2.1 * gap(a, b), 127, 1050),
@@ -811,6 +927,7 @@
       queue();
     }
     function zoom(factor, x, y) {
+      camera.overview = false;
       if (flat && view?.map) {
         const before = view.ground(x, y);
         camera.zoom = clamp(camera.zoom * factor, 0.32, 19);
@@ -833,6 +950,7 @@
       ];
     }
     function drag(dx, dy, pan = false, x = 0, y = 0) {
+      camera.overview = false;
       if (!view) return;
       if (flat || (pan && camera.mode === 'orbit')) {
         move(view.ground(x - dx, y - dy), view.ground(x, y));
@@ -856,6 +974,7 @@
       card.replaceChildren();
       if (focus && prev) (prev.isConnected ? prev : touch).focus({ preventScroll: true });
       if (g) refresh(true);
+      if (g && trial.arrivals.length) queue();
     }
     function linkPanel() {
       const place = choice(selected) || lookout();
@@ -920,7 +1039,7 @@
           card.innerHTML = U.views(vistas, lookout(), t);
         },
         route: () => {
-          card.innerHTML = U.route(g, trial, t);
+          card.innerHTML = U.route(g, trial, t, l, day);
           $('append').checked = append;
           U.legs(card, g, trial, append);
         },
@@ -988,6 +1107,7 @@
       pop.hidden = false;
       card.scrollTop = 0;
       refresh(true);
+      if (trial.arrivals.length) queue();
       pop.querySelector('button').focus({ preventScroll: true });
     }
     function newTour(n = null, shore = !!n && trial.mode.startsWith('shore')) {
@@ -1035,6 +1155,26 @@
         return observe(vistas[(i + vistas.length + (k === 'next-view' ? 1 : -1)) % vistas.length]);
       }
       if (k.startsWith('pin-')) return focus(k.slice(4));
+      if (k === 'route-example') {
+        const field = $('find');
+        field.value = g.nodeul
+          ? t('노들스탠드를 거쳐 한강대교까지', 'Nodeul Stand → Hangang Bridge')
+          : t('매점 앞을 지나 양화선착장까지', 'Kiosk → Yanghwa pier');
+        filterPlaces();
+        field.focus({ preventScroll: true });
+        $('proposal').scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      if (k === 'use-plan') return usePlan();
+      if (k === 'show-route') {
+        dismiss(false);
+        routeOverview();
+        refresh(true);
+        queue();
+        return;
+      }
+      if (k.startsWith('arrive-')) return checkpoint(Number(k.slice(7)));
+      if (k.startsWith('checkpoint-')) return checkpoint(Number(k.slice(11)));
       if (k.startsWith('place-')) return focus(k.slice(6));
       if (k.startsWith('go-')) return edit(choice(k.slice(3)), append);
       if (k === 'event' || k.startsWith('scene-') || k === 'venue') {
@@ -1142,7 +1282,8 @@
         if (trial.undo()) {
           selected = '';
           dismiss();
-          camera = C.initial(g);
+          if (trial.arrivals.length) routeOverview();
+          else camera = C.initial(g);
           queue();
         }
         return;
@@ -1193,6 +1334,7 @@
     on(panel, 'change', (e) => {
       if (e.target.id === 'han-append') {
         append = e.target.checked;
+        filterPlaces();
         U.legs(card, g, trial, append);
       }
     });
@@ -1272,13 +1414,20 @@
     );
 
     function filterPlaces() {
-      const hits = R.search(g, $('find').value);
+      const plan = planFromInput();
+      const preview = plan && trial.draft(plan, append);
+      const proposed = $('proposal');
+      proposed.hidden = !preview;
+      proposed.innerHTML = U.proposal(g, preview, t);
+      const hits = preview ? [] : R.search(g, $('find').value);
       const picked = new Set(hits);
       const rows = $('results').children;
       for (let i = 0; i < g.names.length; i++) rows[i].hidden = !picked.has(g.names[i]);
-      $('count').textContent = hits.length
-        ? t(hits.length + '곳', String(hits.length))
-        : t('결과 없음', 'No matches');
+      $('count').textContent = preview
+        ? t('경로', 'Route')
+        : hits.length
+          ? t(hits.length + '곳', String(hits.length))
+          : t('결과 없음', 'No matches');
       return hits;
     }
     function keydown(e) {
@@ -1295,6 +1444,7 @@
           e.preventDefault();
           e.stopImmediatePropagation();
           const hits = filterPlaces();
+          if (!$('proposal').hidden) return usePlan();
           if (hits.length === 1) focus(hits[0].code);
           else if (hits.length) btn('place-' + hits[0].code).focus();
           return;
@@ -1403,7 +1553,7 @@
       if (owned && root.location.hash === owned) replaceHash('#world/home');
     }
     try {
-      open({ park, minutes, spot, light: initialLight, setting: initialSetting });
+      open({ park, minutes, plan, spot, light: initialLight, setting: initialSetting });
     } catch (err) {
       dispose();
       throw err;
