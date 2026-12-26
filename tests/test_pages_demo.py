@@ -84,6 +84,24 @@ def test_table_packs_share_spare_space_and_survive_ui_edits(tmp_path):
     assert [(k, blobs[i][a:a + n]) for k, i, a, n in modules] == scripts
 
 
+def test_generated_relief_and_weights_share_static_table_cache_across_motion_edits(tmp_path):
+    packs = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/pages/build.py"))["script_packs"]
+    scripts = [
+        ("hwm_han_relief.js", b"e" * 49152),
+        ("hwm_han_walkers.js", b"old"),
+        ("sites_data.js", b"t" * 2_000_000),
+        ("hwm_reach_weights.js", b"r" * 43008),
+    ]
+    files, order = packs(tmp_path, scripts)
+    assert [slot for _, slot, _, _ in order] == [0, 1, 0, 0]
+    assert files[0][2] == 2_092_160
+    scripts[1] = ("hwm_han_walkers.js", b"new animation")
+    edited, rows = packs(tmp_path, scripts)
+    assert edited[0] == files[0] and edited[1] != files[1]
+    blobs = [(tmp_path / (stem + ".js")).read_bytes() for _, stem, _, _ in edited]
+    assert [(k, blobs[i][a:a + n]) for k, i, a, n in rows] == scripts
+
+
 def test_small_table_tail_can_share_a_code_pack_at_the_request_limit(tmp_path):
     packs = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/pages/build.py"))["script_packs"]
     unit = 256 * 1024

@@ -199,11 +199,21 @@
         gl.vertexAttribPointer(i, size, gl.FLOAT, false, bytes, [0, 12, 24, 36, kind === 1 ? 44 : 40][i]);
       }
       const instanced = kind >= 2;
-      const stride = kind === 5 ? 11 : 7;
+      const driven = kind === 5 || kind === 6;
+      const stride = driven ? 11 : 7;
+      if (kind === 6) {
+        const step = use(gl.createBuffer(), 'deleteBuffer', bag);
+        gl.bindBuffer(gl.ARRAY_BUFFER, step);
+        gl.bufferData(gl.ARRAY_BUFFER, mesh.next, gl.STATIC_DRAW);
+        for (const i of [8, 9]) {
+          gl.enableVertexAttribArray(i);
+          gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i === 8 ? 0 : 12);
+        }
+      }
       const instances = instanced && use(gl.createBuffer(), 'deleteBuffer', bag);
       if (instanced) {
         gl.bindBuffer(gl.ARRAY_BUFFER, instances);
-        for (const i of kind === 5 ? [5, 6, 7] : [5, 6]) {
+        for (const i of driven ? [5, 6, 7] : [5, 6]) {
           gl.enableVertexAttribArray(i);
           gl.vertexAttribDivisor(i, 1);
           gl.vertexAttribPointer(

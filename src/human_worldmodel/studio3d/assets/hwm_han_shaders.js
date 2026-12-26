@@ -185,6 +185,8 @@ layout(location=4) in vec2 aUv;
 layout(location=5) in vec4 aPlacement;
 layout(location=6) in vec3 aTint;
 layout(location=7) in vec4 aDrive;
+layout(location=8) in vec3 aNext;
+layout(location=9) in vec3 aNextNormal;
 uniform mat4 uVp,uModel;
 uniform vec3 uEye;
 uniform int uKind;
@@ -199,8 +201,17 @@ void main(){
   P=(uModel*vec4(P,1.)).xyz;
   N=mat3(uModel)*N;
   A=A==23?25:A==24||A==20?26:A==28||A==29?27:0;
- }else if(uKind==2||uKind==5){
+ }else if(uKind==2||uKind==5||uKind==6){
+  if(uKind==6){
+    // Identical interpolation for the colour and shadow cameras.
+    P=mix(P,aNext,aDrive.x);
+    N=normalize(mix(N,aNextNormal,aDrive.x));
+    float rise=aDrive.y*(1.-smoothstep(.135,.76,P.y));
+    P.y+=P.x*rise;
+    N=normalize(vec3(N.x-N.y*rise,N.yz));
+  }
   if(uKind==5){
+    if(A==50)C.r*=aTint.x;
     // Body pitch, axle roll, passenger door opening and brake intensity.
     // Both the shadow and colour passes receive the same rigid transforms.
     if(A==67){
@@ -248,7 +259,8 @@ void main(){
   }
   if(uKind==2&&(A==51 || A==52 || U.x< -10.)){
    // Vary the upper body without shifting the feet or the seat.
-   float build=fract(dot(aPlacement.xz,vec2(1.743,.387)));
+   // Keep the height constant as a player crosses the pitch.
+   float build=fract(dot(aTint,vec3(1.743,.387,1.191)));
    P.y*=1.+.12*(build-.5)*smoothstep(.12,.83,P.y);
   }
   vec2 k=vec2(cos(aPlacement.w),sin(aPlacement.w));

@@ -2,7 +2,7 @@
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
 // every 38 cm or less at the centre, 36 cm either side, and at both ends.
 const assert = require('node:assert/strict');
-for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_transit han_green han_signs han_pavilions han_wetland han_garden han_yanghwa han_ichon han_naru han_visitors han_football han_stage han_lights han_vehicles han_motion han_shaders han_render'.split(
+for (const mod of 'math walkway_motion home_gait home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_transit han_green han_signs han_pavilions han_wetland han_garden han_yanghwa han_ichon han_naru han_visitors han_walkers han_football han_stage han_lights han_vehicles han_motion han_shaders han_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -312,6 +312,79 @@ for (const key of ['nodeul', 'seonyudo']) {
         assert.ok(model.vertices.every(Number.isFinite));
         assert.ok(model.indices.every((i) => i < model.vertices.length / 12));
       }
+  }
+
+  // Both directions stay on a continuous, measured lane, including the
+  // turnaround across the circuit seam. There is no traffic in the ledger.
+  const W = S.HanWalkers;
+  const passers = W.walkers(R.circuit(g));
+  assert.equal(passers.length, 46);
+  assert.deepEqual(
+    passers.map((p) => p.at(13.51)),
+    W.walkers(R.circuit(g)).map((p) => p.at(13.51)),
+  );
+  for (const { path, start, speed, at } of passers.slice(0, 2)) {
+    const q = at(44.19);
+    const phase = W.phaseAt(start + speed * 44.19);
+    assert.equal(q.i, phase.i);
+    near(q.blend, phase.blend);
+    assert.ok(P.gap(path.at(0).p, path.at(path.length).p) < 1e-6);
+    let prev = path.at(-0.08);
+    for (let d = 0; d < path.length; d += 0.08) {
+      const step = path.at(d);
+      const moved = P.gap(prev.p, step.p);
+      assert.ok(moved > 0.05 && moved <= 0.08001);
+      assert.ok(Math.abs(step.grade) < 0.3);
+      assert.ok(Math.cos(prev.yaw - step.yaw) > 0.94);
+      prev = step;
+    }
+  }
+  if (g.nodeul) {
+    const advance = S.HomeGait.stride / W.samples;
+    for (const style of [-1, 0, 1, 2, 3]) {
+      const poses = Array.from({ length: W.samples }, (_, i) => W.pair(i, style));
+      let planted = 0;
+      for (const [i, { vertices: v, next: n, indices }] of poses.entries()) {
+        const next = poses[(i + 1) % W.samples];
+        assert.ok(n.every(Number.isFinite) && v.every(Number.isFinite));
+        assert.equal(n.length * 2, v.length);
+        assert.deepEqual(indices, next.indices);
+        assert.ok(indices.every((k) => k < v.length / 12));
+        let low = Infinity;
+        for (let k = 0; k < v.length; k += 12) {
+          const j = k / 2;
+          // The last-to-first blend must also match the next static buffer.
+          for (let t = 0; t < 6; t++) assert.equal(n[j + t], next.vertices[k + t]);
+          for (let t = 6; t < 10; t++) assert.equal(v[k + t], next.vertices[k + t]);
+          assert.ok(Math.hypot(n[j + 3] + v[k + 3], n[j + 4] + v[k + 4], n[j + 5] + v[k + 5]) > 1.8);
+          assert.ok(v[k + 1] >= -1e-6);
+          low = Math.min(low, (v[k + 1] + n[j + 1]) / 2);
+          if (style >= 0 && v[k + 1] === 0 && n[j + 1] === 0) {
+            // A tread edge flat in both frames cancels root travel.
+            near(n[j] - v[k], -advance);
+            near(n[j + 2], v[k + 2]);
+            planted++;
+          }
+        }
+        assert.ok(low < (style < 0 ? 0.007 : 0.0001));
+      }
+      if (style >= 0) assert.ok(planted > 80);
+    }
+    let stride, items;
+    const batch = S.HanMotion.movingBatch(W.pair(5, 2), (_, kind) => {
+      assert.equal(kind, 6);
+      return {
+        place: (q) => {
+          items = Array.from(q);
+          stride = q.length;
+        },
+        draw() {},
+      };
+    });
+    batch.items.push(0, 0, 0, 0, 1, 1, 1, 0.25, -0.125, 0, 0, 33, 0, 0, 0, 1, 1, 1, 0.625, 0, 0, 0);
+    batch.draw({}, S.Math.Mat4.identity());
+    assert.equal(stride, 11);
+    assert.deepEqual(items, batch.items.slice(0, 11));
   }
   let before = 0;
   const poses = new Set();

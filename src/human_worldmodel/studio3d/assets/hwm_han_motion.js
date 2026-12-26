@@ -42,40 +42,7 @@
       box([x, 1.93, 0], 0.092, 1.59, w + 0.015, silver, M.steel);
     return m.finish();
   }
-  function pedestrian(k) {
-    const m = H.writer(),
-      skin = 0xd69877,
-      shoe = 0x978d84;
-    const w = 0.029 * Math.cos(2 * k);
-    const waist = 0.92 + w;
-    m.rod([0, waist - 0.09, 0], [0.045, 1.422 + w, 0], 0.163, 0xffffff, M.paint, 7, 0.193, true);
-    m.rod([0.047, 1.41 + w, 0], [0.081, 1.71 + w, 0], 0.088, skin, 0, 7, 0.112);
-    m.rod([0.073, 1.59 + w, 0], [0.064, 1.746 + w, 0], 0.121, 0x43291c, 0, 8, 0.084, true);
-    for (const side of [-1, 1]) {
-      const t = k + (side === -1 ? pi : 0);
-      const co = Math.cos(t),
-        si = Math.sin(t);
-      const hip = [0, waist, side * 0.09],
-        knee = [0.17 * si + 0.095, 0.494 + 0.025 * co, side * 0.104];
-      const sole = [0.272 * si, 0.085 + 0.128 * Math.max(co, 0), side * 0.105];
-      m.rod(hip, knee, 0.103, dark, 0, 5, 0.076);
-      m.rod(knee, sole, 0.077, dark, 0, 5, 0.048);
-      m.box([sole[0] + 0.062, sole[1] - 0.076, sole[2]], 0.26, 0.098, 0.135, shoe);
-      const elbow = [-0.135 * si - 0.03, 1.105 + w, side * 0.227];
-      m.rod([0.036, 1.36 + w, side * 0.162], elbow, 0.078, 0xffffff, M.paint, 5, 0.055);
-      m.rod(
-        elbow,
-        [0.068 - 0.24 * si, 0.874 + w + 0.08 * si * si, side * 0.214],
-        0.058,
-        skin,
-        0,
-        5,
-        0.045,
-        true,
-      );
-    }
-    return m.finish();
-  }
+  const { pedestrian } = S.HanWalkers;
   const { track } = S.HanTransit;
   const wrap = (d, l) => ((d % l) + l) % l;
   function fleet(g, traffic) {
@@ -164,9 +131,14 @@
     let radius = 0;
     for (let k = 0; k < v.length; k += 12)
       radius = Math.max(radius, v[k] ** 2 + v[k + 1] ** 2 + v[k + 2] ** 2);
-    radius = Math.sqrt(radius) + 0.01;
-    const stride = motor ? 11 : 7;
-    const batch = upload(mesh, motor ? 5 : 2),
+    if (mesh.next) {
+      const n = mesh.next;
+      for (let k = 0; k < n.length; k += 6)
+        radius = Math.max(radius, n[k] ** 2 + n[k + 1] ** 2 + n[k + 2] ** 2);
+    }
+    radius = Math.sqrt(radius) + (mesh.next ? 0.21 : 0.01);
+    const stride = motor || mesh.next ? 11 : 7;
+    const batch = upload(mesh, motor ? 5 : mesh.next ? 6 : 2),
       items = [];
     let filtered = new Float32Array(0);
     function draw(u, vp) {
@@ -218,6 +190,7 @@
     }
     addBatch('train', vehicle('train'));
     let atFeet, underBall;
+    const steps = movingBatch(S.HanWalkers.contact(), upload, true);
     const parked = [];
     if (g.nodeul) {
       const frame = P.nodeulFrame;
@@ -236,17 +209,10 @@
         );
       }
     }
-    for (let i = 0; i < 8; i++) addBatch(i, pedestrian((i * pi) / 4));
     const actor = upload(null, 1, true);
     let stamp = '',
       model = null;
-    const rnd = random(722);
-    const colors = [0xf3ecda, 0xc66743, 0x828c91, 0x40674d, 0x465b8b, 0xba9884, 0x37516c, 0x30313b];
-    const visitors = Array.from({ length: 46 }, (_, i) => ({
-      start: ((i + 0.72 * rnd()) * walk.length) / 46,
-      speed: (0.85 + 0.58 * rnd()) * (i % 2 ? 1 : -1),
-      tint: rgb(colors[Math.floor(rnd() * colors.length)]),
-    }));
+    const visitors = S.HanWalkers.walkers(walk);
     function cue(code, phase) {
       for (const { schedule } of groups)
         if (schedule) {
@@ -317,22 +283,17 @@
           underBall.items.push(...add(ball.p, up, -S.HanFootball.radius), ball.yaw, 1, 1, 1);
         }
       }
+      steps.items.length = 0;
       if (setting !== 'quiet')
-        for (const { start, speed, tint } of visitors) {
-          const u = wrap(start + speed * clock, walk.length);
-          const { p, yaw, edge } = R.pose(walk, u, 1.06);
-          const direction = yaw + (speed < 0 ? pi : 0);
-          const side = Math.min(0.91, edge.width * 0.286);
-          const k = Math.floor((((u * 8) / 1.31) * (speed < 0 ? -1 : 1) + 120000) % 8);
-          batches
-            .get(k)
-            .items.push(
-              p[0] + side * Math.cos(direction),
-              p[1] + 0.13,
-              p[2] + side * Math.sin(direction),
-              direction - pi * 0.5,
-              ...tint,
-            );
+        for (const visitor of visitors) {
+          const { p, yaw, tint, style, i, blend, grade } = visitor.at(clock);
+          const distance = P.gap(view.eye, p);
+          if (distance > 610) continue;
+          const kind = distance < 52 ? style : -1;
+          if (kind >= 0) S.HanWalkers.shades(steps.items, p, yaw, grade, i, blend);
+          const name = 'walk/' + kind + '/' + i;
+          if (!batches.has(name)) addBatch(name, S.HanWalkers.pair(i, kind));
+          batches.get(name).items.push(...p, yaw, ...tint, blend, grade, 0, 0);
         }
       model = null;
       if (!pose || !S.HomeActor || P.gap(pose.p, view.eye) > 274) return;
@@ -346,11 +307,12 @@
       model = Mat4.rotateY(Mat4.fromTranslation(add(pose.p, up, 0.133)), -pose.yaw);
     }
     function draw(u, mirror, vp) {
-      for (const [name, batch] of batches) if (!mirror || typeof name === 'string') batch.draw(u, vp);
+      for (const [name, batch] of batches) if (!mirror || !name.startsWith('walk/')) batch.draw(u, vp);
       if (model && !mirror) actor.draw(u, model);
     }
     function contacts(u, vp) {
       for (const batch of trim.values()) batch.draw(u, vp);
+      steps.draw(u, vp);
       atFeet?.draw(u, vp);
       underBall?.draw(u, vp);
     }

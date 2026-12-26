@@ -482,7 +482,8 @@
           ['bridge', 'ichon', 'suite', 'urban', 'gardenview', 'atrium', 'south', 'coffee', 'tea'].includes(
             selected,
           );
-        btn('animate').hidden = map || (!ambient && !drill && !road && (!venue || !show));
+        const pool = !g.nodeul && ['lily', 'pond', 'water', 'filter', 'reed'].includes(selected);
+        btn('animate').hidden = map || (!ambient && !drill && !road && !pool && (!venue || !show));
         pressed('animate', ambient);
         pressed('share', drawer === 'share');
         panel.dataset.mode = mode;

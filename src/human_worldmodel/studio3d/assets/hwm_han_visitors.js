@@ -9,7 +9,7 @@
     0xeee6d3, 0x28393c, 0x966658, 0x425665, 0x526857, 0xf0eee9, 0x8f4939, 0x292834, 0xe5ae69, 0x556e93,
     0xe5dfdc, 0x889196, 0x91aba2, 0xcf9391, 0xafa3cb,
   ];
-  function body(pose, player = null) {
+  function body(pose, player = null, step = null) {
     const m = H.writer(),
       { rod, box } = m,
       arms = [];
@@ -29,18 +29,21 @@
       denim = sample % 3 === 0 ? 0x283540 : slim ? 0x3a4965 : 0x49474a,
       shoe = sample % 2 ? 0xe7e3d7 : 0xa49583;
     const thin = slim ? 0.91 : 1;
-    const hip = (low ? 0.12 : slim ? 0.865 : 0.924) - (player?.lower || 0);
-    const lean = player
-      ? player.lean
-      : crew
-        ? 0.181
-        : picnic
-          ? 0.106
-          : low && sample % 2 === 0
-            ? 0.09
-            : 0.013;
+    const hip = step ? step.frame.y : (low ? 0.12 : slim ? 0.865 : 0.924) - (player?.lower || 0);
+    const lean = step
+      ? 0.48 * step.frame.root.lean
+      : player
+        ? player.lean
+        : crew
+          ? 0.181
+          : picnic
+            ? 0.106
+            : low && sample % 2 === 0
+              ? 0.09
+              : 0.013;
     const collar = hip + (slim ? 0.472 : 0.501);
-    const cross = (a, b, r, c, t = r, k = 0, n = 6) => rod(a, b, r, c, k, n, t, true);
+    const cross = (a, b, r, c, t = r, k = 0, n = 6) =>
+      step ? step.segment(m, a, b, r, c, t, k, n) : rod(a, b, r, c, k, n, t, true);
     // Closed contours in the sagittal and transverse planes. Change
     // depth independently from width through pelvis, waist and shoulders.
     function shape(rings, c, mat = 0, n = 8) {
@@ -77,8 +80,14 @@
     }
     shape(
       [
-        [0, hip - 0.041, 0, 0.127, 0.177 * thin],
-        [lean * 0.31, hip + 0.107, 0, 0.111, 0.162 * thin],
+        [0, hip - 0.041, 0, step ? 0.143 : 0.127, (step ? 0.206 : 0.177) * thin],
+        ...(step
+          ? [
+              [0, hip - 0.011, 0, 0.142, 0.205 * thin],
+              [0, hip + 0.009, 0, 0.139, 0.201 * thin],
+            ]
+          : []),
+        [lean * 0.31, hip + 0.107, 0, step ? 0.118 : 0.111, (step ? 0.178 : 0.162) * thin],
         [lean * 0.66, collar - 0.189, 0, 0.119, 0.176 * thin],
         [lean, collar - 0.061, 0, 0.11, 0.202 * thin],
         [lean, collar + 0.011, 0, 0.079, 0.08],
@@ -95,6 +104,28 @@
       denim,
     );
     cross([lean, collar - 0.006, 0], [lean + 0.025, collar + 0.101, 0], 0.052, skin, 0.063);
+    if (step) {
+      const rim = sample === 1 ? 0.097 : 0.084;
+      shape(
+        [
+          [lean, collar - 0.024, 0, rim + 0.031, rim + 0.029],
+          [lean, collar + 0.011, 0, rim, rim],
+          [lean + 0.004, collar + 0.022, 0, 0.07, 0.073],
+        ],
+        0xd6d3c9,
+        M.paint,
+        12,
+      );
+      shape(
+        [
+          [lean + 0.009, collar + 0.014, 0, 0.069, 0.062],
+          [lean + 0.011, collar + 0.026, 0, 0.062, 0.059],
+        ],
+        skin,
+        0,
+        10,
+      );
+    }
     const cx = lean + 0.034,
       cy = collar + 0.154;
     shape(
@@ -141,7 +172,8 @@
       cross([cx, cy + 0.047, 0], [cx, cy + 0.061, 0], 0.134, 0x3d3835, 0.13, 0, 9);
       box([cx + 0.109, cy + 0.057, 0], 0.127, 0.019, 0.165, coat, M.paint);
     }
-    if (!watching) {
+    if (step) S.HanWalkers.face(m, cx, cy, sample, skin, hair, shape);
+    else if (!watching) {
       const shade = 0x332822;
       for (const side of [-1, 1]) {
         box([cx + 0.095, cy + 0.001, side * 0.031], 0.008, 0.009, 0.017, shade);
@@ -180,7 +212,7 @@
           0,
           3,
         );
-    } else if ((watching || picnic) && sample === 2) {
+    } else if ((watching || picnic || step) && sample === 2) {
       // Soft daypack and the two straps around the shoulders.
       shape(
         [
@@ -202,6 +234,7 @@
         cross(front, [lean + 0.047, hip + 0.124, side * 0.157], 0.019, 0x6a4c37, 0.016, 0, 4);
       }
     }
+    const upperEnd = m.count();
     // Each shin reaches its own support. A picnic pose folds both feet
     // back inside the blanket. The tank tiers are shallower than the Stand.
     const drop = pose.startsWith('seat-low') ? 0.384 : pose.startsWith('seat-bench') ? 0.474 : 0.599;
@@ -222,7 +255,8 @@
           : seated
             ? [0.467, 0.086 - drop, side * 0.132]
             : [-0.081 * side, 0.085, side * 0.139];
-      if (player) {
+      if (step) S.HanWalkers.leg(m, step.step(side), denim, shoe, thin, shape);
+      else if (player) {
         cross(pelvis, S.HanParks.mix(pelvis, knee, 0.68), 0.108 * thin, denim, 0.086 * thin, 0, 6);
         cross(S.HanParks.mix(pelvis, knee, 0.67), knee, 0.071 * thin, skin, 0.058 * thin);
         cross(knee, foot, 0.066 * thin, skin, 0.031 * thin);
@@ -276,9 +310,12 @@
           picnic ? side * 1.52 : side * 0.104,
         );
       }
-      const shoulder = [lean, collar - 0.054, side * 0.171 * thin];
+      let shoulder = [lean, collar - 0.054, side * 0.171 * thin];
       let elbow, hand;
-      if (side === elbowOut || (conductor && side > 0)) {
+      if (step) {
+        shoulder = step.point(shoulder);
+        [elbow, hand] = step.arm(shoulder, side);
+      } else if (side === elbowOut || (conductor && side > 0)) {
         elbow = [lean + 0.105, collar + 0.16, side * 0.287];
         hand = [lean + 0.078, collar + 0.466, side * (conductor ? 0.429 : 0.238)];
       } else if (player) {
@@ -298,6 +335,10 @@
       } else {
         elbow = [lean - 0.035, collar - 0.312, side * 0.207];
         hand = [lean + 0.139, collar - 0.527, side * 0.189];
+      }
+      if (step) {
+        S.HanWalkers.sleeve(m, shoulder, elbow, hand, side, sample, skin, thin, shape);
+        continue;
       }
       const arm = m.count();
       cross(
@@ -349,6 +390,7 @@
       }
     }
     const mesh = m.finish();
+    step?.fit(mesh, upperEnd);
     for (let k = 0; k < mesh.vertices.length; k += 12) {
       const v = mesh.vertices;
       if (v[k + 9] === 0 || v[k + 9] === M.paint) {

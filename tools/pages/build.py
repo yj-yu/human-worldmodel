@@ -57,7 +57,17 @@ def publish_microscopy(assets: Path) -> str:
 
 def table_groups(scripts: list[tuple[str, bytes]], limit: int) -> dict[str, str]:
     """Pack generated tables independently so UI changes don't invalidate them."""
-    names = {"hwm_atlas_details.js", "hwm_atlas_artwork.js", "hwm_home_light.js", "hwm_home_floor.js"}
+    # Generated arrays that predate or omit the _data suffix participate
+    # in the same stable packing as the other tables. For example the DEM
+    # and reach weights can occupy spare space without depending on UI code.
+    names = {
+        "hwm_atlas_details.js",
+        "hwm_atlas_artwork.js",
+        "hwm_home_light.js",
+        "hwm_home_floor.js",
+        "hwm_han_relief.js",
+        "hwm_reach_weights.js",
+    }
     tables = [
         (name, len(data))
         for name, data in scripts

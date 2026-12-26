@@ -195,6 +195,23 @@ landscape and nearby structures. The moving crowd and real water flow
 are outside this effect. The camera tests project the four corners of
 each tank through both views and check rejection from behind the rim.
 
+### Visitors on the footpaths
+
+Each park draws 46 fictional passers-by on two offset lanes. We round the turns,
+including the reversal across the start of the tour, then measure each lane
+independently. Model speeds and appearance are seeded. They are not observed
+counts, identified people, accessibility advice or a pedestrian flow model.
+
+The same [CC BY 4.0 overground motion](../evidence/OVERGROUND.md) used at home
+drives the hips, knees, shoe flexion, shoulders and elbows. The C4 markers
+were measured on level ground. A 1.32 m stride is an animation choice.
+Both colour and shadow passes interpolate neighbouring poses by distance.
+Close views add the flexed tread, fingers, collars, cuffs and bags. Far views
+use the same stride with a simpler silhouette. A lower-leg adjustment
+approximates a slope. This does not validate stair gait or exercise estimates.
+The light menu can play the scene with the walker and body clock stationary.
+Water garden close-ups also have a direct playback button.
+
 ### Multi-stop walks
 
 A named walk begins in the home or world text input with the island name.
