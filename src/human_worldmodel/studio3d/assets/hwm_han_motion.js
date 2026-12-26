@@ -274,7 +274,7 @@
       speed: (0.85 + 0.58 * rnd()) * (i % 2 ? 1 : -1),
       tint: rgb(colors[Math.floor(rnd() * colors.length)]),
     }));
-    function update(view, { pose, clock = 0, moving, walking = false }) {
+    function update(view, { pose, clock = 0, moving, walking = false, people = [], setting = 'park' }) {
       for (const { items } of batches.values()) items.length = 0;
       if (parked.length) batches.get('parked').items.push(...parked);
       for (const { t, rows, speed, loop } of groups) {
@@ -285,22 +285,35 @@
           batches.get(kind).items.push(...p, heading + (speed > 0 ? 0 : pi), ...color);
         }
       }
-      for (const { start, speed, tint } of visitors) {
-        const u = wrap(start + speed * clock, walk.length);
-        const { p, yaw, edge } = R.pose(walk, u, 1.06);
-        const direction = yaw + (speed < 0 ? pi : 0);
-        const side = Math.min(0.91, edge.width * 0.286);
-        const k = Math.floor((((u * 8) / 1.31) * (speed < 0 ? -1 : 1) + 120000) % 8);
-        batches
-          .get(k)
-          .items.push(
-            p[0] + side * Math.cos(direction),
-            p[1] + 0.13,
-            p[2] + side * Math.sin(direction),
-            direction - pi * 0.5,
-            ...tint,
-          );
+      // The main walker, traffic and parked cars are independent of
+      // the optional groups. Each spectator pose is uploaded at most once.
+      if (people.length && S.HanParks.gap(view.eye, g.center) < 890) {
+        for (const { pose, p, color, yaw, phase, animate } of people) {
+          const distance = P.gap(view.eye, p);
+          if (distance > 251 && (phase * 31) % 1 > 0.2) continue;
+          if (distance > 490) continue;
+          if (!batches.has(pose)) addBatch(pose, S.HanVisitors.body(pose));
+          const facing = animate ? yaw + 0.115 * Math.sin(clock * 1.6 + phase) : yaw;
+          batches.get(pose).items.push(...p, facing, ...color);
+        }
       }
+      if (setting !== 'quiet')
+        for (const { start, speed, tint } of visitors) {
+          const u = wrap(start + speed * clock, walk.length);
+          const { p, yaw, edge } = R.pose(walk, u, 1.06);
+          const direction = yaw + (speed < 0 ? pi : 0);
+          const side = Math.min(0.91, edge.width * 0.286);
+          const k = Math.floor((((u * 8) / 1.31) * (speed < 0 ? -1 : 1) + 120000) % 8);
+          batches
+            .get(k)
+            .items.push(
+              p[0] + side * Math.cos(direction),
+              p[1] + 0.13,
+              p[2] + side * Math.sin(direction),
+              direction - pi * 0.5,
+              ...tint,
+            );
+        }
       model = null;
       if (!pose || !S.HomeActor || P.gap(pose.p, view.eye) > 274) return;
       const coarse = moving || P.gap(pose.p, view.eye) > 38;

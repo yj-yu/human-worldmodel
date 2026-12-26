@@ -48,6 +48,14 @@
     blade: 42,
     grate: 43,
     slat: 44,
+    display: 45,
+    beacon: 46,
+    fabric: 47,
+    flare: 48,
+    beam: 49,
+    contact: 50,
+    person: 51,
+    jersey: 52,
   });
   const up = [0, 1, 0];
   const add = (a, b, t = 1) => [a[0] + b[0] * t, a[1] + b[1] * t, a[2] + b[2] * t];

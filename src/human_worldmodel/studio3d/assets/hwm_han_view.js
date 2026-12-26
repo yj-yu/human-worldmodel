@@ -21,7 +21,19 @@
       /* An opaque file export may keep the original hash. */
     }
   };
-  function create({ scope, day, l, park, minutes, spot, light: initialLight, save, back, record }) {
+  function create({
+    scope,
+    day,
+    l,
+    park,
+    minutes,
+    spot,
+    light: initialLight,
+    setting: initialSetting,
+    save,
+    back,
+    record,
+  }) {
     const { t } = l;
     const panel = document.createElement('div');
     panel.id = 'hm-han';
@@ -58,6 +70,8 @@
       vistas = [],
       clock = 0,
       light = -1,
+      setting = 'park',
+      ambient = false,
       speed = 8,
       playing = false,
       manual = 0;
@@ -99,7 +113,8 @@
 
     let owned = '',
       opening = false;
-    const hash = () => R.link(g, choice(selected), lookout(), light);
+    const theatre = () => (g.nodeul ? 'terrace' : 'stage');
+    const hash = () => R.link(g, choice(selected), lookout(), light, setting);
     function syncHash() {
       if (opening || signal.aborted) return;
       const next = hash();
@@ -122,6 +137,8 @@
       transition = null;
       if (g?.key !== entry.park) load(entry.park, entry.minutes);
       else camera = C.initial(g);
+      setting = entry.setting || 'park';
+      ambient = false;
       const spot = entry.spot;
       const vista = vistas.find((v) => R.spotCode(g, v) === spot);
       if (vista) observe(vista);
@@ -154,14 +171,20 @@
     function twoD() {
       disposeGL();
       dead = true;
+      ambient = false;
       requested = false;
       flat = true;
       camera = C.initial(g);
       transition = null;
       const active = lookout() || choice(selected);
       if (active) {
-        camera.center = active.anchor.slice();
-        camera.zoom = lookout() ? 1.38 : 3.2;
+        if (selected === theatre() && setting === 'festival') {
+          camera.center = S.HanStage.lens(g, true).target;
+          camera.zoom = g.nodeul ? 8.4 : 12;
+        } else {
+          camera.center = active.anchor.slice();
+          camera.zoom = lookout() ? 1.38 : 3.2;
+        }
       }
       $('busy').hidden = true;
       canvas.hidden = true;
@@ -300,6 +323,8 @@
       disposeGL();
       transition = null;
       selected = '';
+      setting = 'park';
+      ambient = false;
       if (swaps.has(k)) ({ g, trial, append } = swaps.get(k));
       else {
         g = P.create(k);
@@ -328,14 +353,46 @@
         map = mode === 'map';
       const vista = lookout();
       const p = choice(selected) || vista;
-      const c = [g.key, selected, labels, clean, mode, playing, light, !!dead, trial.mode, trial.goal].join(
-        '/',
-      );
+      const c = [
+        g.key,
+        selected,
+        labels,
+        clean,
+        mode,
+        playing,
+        light,
+        setting,
+        ambient,
+        !!dead,
+        trial.mode,
+        trial.goal,
+      ].join('/');
       if (force || c !== previous) {
         previous = c;
         syncHash();
         if (p && !vista) panel.dataset.place = p.code;
         else delete panel.dataset.place;
+        panel.dataset.setting = setting;
+        panel.dataset.ambient = String(ambient);
+        const show = setting === 'festival',
+          venue = selected === theatre();
+        const eventLabel = show
+          ? t('평소 풍경', 'Everyday park')
+          : t('가상 야간 공연', 'Virtual evening show');
+        mark(
+          'event',
+          eventLabel,
+          icon(show ? 'park' : 'stage', 17) +
+            '<span>' +
+            (show ? t('평소 풍경', 'Everyday') : t('가상 공연', 'Show')) +
+            '</span>',
+        );
+        btn('event').hidden = !!vista || (!!p && !venue);
+        pressed('event', show);
+        const hint = ambient ? t('풍경 일시정지', 'Pause scene') : t('풍경만 재생', 'Animate scene only');
+        mark('animate', hint, icon(ambient ? 'pause' : 'play', 15));
+        btn('animate').hidden = map || (!ambient && (!venue || !show));
+        pressed('animate', ambient);
         pressed('share', drawer === 'share');
         panel.dataset.mode = mode;
         panel.dataset.clean = String(clean);
@@ -354,10 +411,24 @@
           playing ? t('산책 일시정지', 'Pause walk') : t('산책 재생', 'Play walk'),
           icon(playing ? 'pause' : 'play', 18),
         );
-        $('title').textContent = p ? label(p) : dest(g.key, t);
+        $('title').textContent =
+          show && venue
+            ? g.nodeul
+              ? t('잔디마당 무대', 'Nodeul stage')
+              : t('원형소극장', 'Amphitheatre')
+            : p
+              ? label(p)
+              : dest(g.key, t);
         const coords = (p ? P.coordinate(g, p.anchor) : g.data.origin).map((x) => x.toFixed(4));
         $('subtitle').textContent = coords[0] + '° N   ' + coords[1] + '° E';
         btn('visit').hidden = !p || !!vista;
+        const walkLabel =
+          show && venue
+            ? g.nodeul
+              ? t('스탠드로 걷기', 'Walk to stand')
+              : t('극장으로 걷기', 'Walk to theatre')
+            : t('여기로 걷기', 'Walk here');
+        mark('visit', walkLabel, icon('walk') + walkLabel);
         btn('vistas').hidden = !!p && !vista;
         btn('prev-view').hidden = btn('next-view').hidden = !vista;
         if (vista) panel.dataset.vista = vista.key;
@@ -377,7 +448,9 @@
           ? t('둘러보기만 가능 · 오늘의 시간 한도', 'View only · Day limit')
           : trial.short
             ? t('남은 시간까지 미리 보기', 'Limited to time left')
-            : t('가상 산책 · 미리 보기', 'Simulated walk · Preview');
+            : show
+              ? t('가상 공연 · 산책 미리 보기', 'Virtual show · Walk preview')
+              : t('가상 산책 · 미리 보기', 'Simulated walk · Preview');
         btn('inset').title = map ? t('3D 장면으로', 'Show 3D scene') : t('지도 보기', 'Show map');
         if (dead) btn('inset').title = t('경로 보기', 'Show route');
       }
@@ -422,6 +495,8 @@
         clock += dt;
         if (d >= trial.path.length || (d <= 0 && manual < 0)) pause();
       }
+      const live = ambient && !reading && !flat && !!scene;
+      if (live) clock += dt;
       if (transition) {
         const { from, to, at } = transition;
         const t = clamp((now - at) / 558);
@@ -442,7 +517,10 @@
         map = mode === 'map';
       const pose = trial.pose();
       // Keep the CPU fallback from queuing multiple expensive frames in a single drag.
-      if (!map && slow && quick && now - lastDraw < 84) {
+      if (
+        !map &&
+        ((slow && quick && now - lastDraw < 84) || (live && !quick && now - lastDraw < (slow ? 126 : 40)))
+      ) {
         queue();
         return;
       }
@@ -459,19 +537,34 @@
       overlay.hidden = !map && (clean || !(routeVisible || mark));
       const c = overlay.hidden ? null : M.fit(overlay, w, h);
       canvas.hidden = map;
-      if (map) graph.draw(c, view, lightAt() % 1440 < 340 || lightAt() % 1440 >= 1190);
+      if (map) graph.draw(c, view, lightAt() % 1440 < 340 || lightAt() % 1440 >= 1190, false, setting);
       else {
         try {
           // Menus and labels are separate from the retained scene.
-          const stamp = [view.vp, w, h, mode, lightAt(), clock, pose.p, pose.yaw, !!reading, quick].join('|');
+          const stamp = [
+            view.vp,
+            w,
+            h,
+            mode,
+            lightAt(),
+            setting,
+            clock,
+            pose.p,
+            pose.yaw,
+            !!reading,
+            quick,
+            live,
+          ].join('|');
           if (painted !== stamp) {
             scene.draw(view, {
               time: lightAt() % 1440,
               clock,
+              setting,
               pose,
               eye: mode === 'eye',
               walking: !!reading,
-              moving: quick,
+              moving: quick || (live && slow),
+              ambient: live && !quick,
             });
             painted = stamp;
             lastDraw = now;
@@ -483,7 +576,7 @@
             panel.dataset.device = stats.software ? 'software' : 'gpu';
           }
           panel.dataset.frames = String(stats.frames);
-          panel.dataset.quality = quick ? 'motion' : 'detail';
+          panel.dataset.quality = quick || live ? 'motion' : 'detail';
         } catch {
           twoD();
           return;
@@ -506,9 +599,9 @@
         }
         $('compass').setAttribute('transform', 'rotate(' + (-view.yaw * 180) / pi + ' 20 20)');
         if (map && lookout()) M.pinpoint(c, view, lookout());
-        M.inset($('mini'), g, graph, trial, pose, orbit && !selected, lookout());
+        M.inset($('mini'), g, graph, trial, pose, orbit && !selected, lookout(), setting);
       }
-      if (playing || manual || transition) queue();
+      if (playing || manual || transition || live) queue();
       else if (quick && !pointers.size) finishSoon();
     }
     function queue() {
@@ -545,6 +638,7 @@
       if (drawer === 'record' || drawer === 'route' || drawer === 'light') dismiss(false);
       if (selected && !flat) mode('follow');
       selected = '';
+      ambient = false;
       playing = true;
       prev = 0;
       queue();
@@ -565,6 +659,7 @@
       const before = camera.mode,
         wasFlat = flat;
       flat = next === 'map';
+      if (flat) ambient = false;
       transition = null;
       if (lookout() && (flat || next === 'orbit')) {
         observe(lookout());
@@ -654,6 +749,12 @@
         }
         if (id === 'pavilion') Object.assign(to, { pitch: 0.19, yaw: 0.39, distance: 25 });
       }
+      if (id === theatre() && (!g.nodeul || setting === 'festival')) {
+        const { eye, target } = S.HanStage.lens(g, setting === 'festival');
+        if (flat) to.center = target.slice();
+        else Object.assign(to, C.viewpoint(eye, target));
+        to.zoom = g.nodeul ? 8.4 : 12;
+      }
       change(to);
     }
     function edit(point, last = false) {
@@ -736,7 +837,7 @@
       // Strip search parameters, authentication and the local file path.
       const url = /^https?:$/.test(current.protocol) ? current.origin + current.pathname + path : path;
       card.innerHTML = `<div class="han-kicker"></div>
-      <p>${t('장소의 기본 구도와 선택한 조명을 공유합니다. 보행 경로와 신체 수치는 링크에 들어가지 않습니다.', 'Shares the preset view and lighting. Your walk and body readings stay private.')}</p>
+      <p>${t('장소의 기본 구도와 선택한 시간대, 공원 풍경을 공유합니다. 보행 경로와 신체 수치는 링크에 들어가지 않습니다.', 'Shares the preset view, lighting and park activity. Your walk and body readings stay private.')}</p>
       <div class="han-url"><input type="text" id="han-url" aria-label="${t('장소 링크', 'View link')}" readonly>
       ${button('copy', t('링크 복사', 'Copy link'), icon('link') + t('복사', 'Copy'))}</div>
       <p id="han-copy-result" role="status"></p>`;
@@ -776,7 +877,7 @@
         route: t('장소와 경로', 'Places & route'),
         vistas: t('한강 전망', 'River views'),
         record: t('산책 기록', 'Add this walk'),
-        light: t('빛과 시간대', 'Light and time'),
+        light: t('공원 풍경과 시간대', 'Park and time'),
         share: t('장소 링크', 'Share view'),
         about: t('조작과 출처', 'Controls and credits'),
       }[which];
@@ -795,6 +896,22 @@
           U.legs(card, g, trial, append);
         },
         light: () => {
+          const settings = [
+            ['quiet', t('사람 없이', 'Empty')],
+            ['park', t('평소', 'Everyday')],
+            ['festival', t('가상 공연', 'Show')],
+          ];
+          const active = setting === 'festival';
+          const glimpse = g.nodeul
+            ? t('노들섬 잔디마당', 'Nodeul Yard')
+            : t('선유도 원형소극장', 'Seonyudo Amphitheatre');
+          const mood = `<div class="han-kicker">${t('공원 풍경', 'Activity')}</div>
+             <div class="han-settings">${settings.map(([key, label]) => button('scene-' + key, label, label, 'aria-pressed="' + (setting === key) + '"')).join('')}</div>
+             <small>${glimpse} · ${t('공연과 방문객은 가상 연출입니다.', 'The show and visitors are fictional.')}</small>
+             <div class="han-preview">${button('venue', t('장면 보기', 'View scene'), icon('eye', 16) + (active ? t('무대 보기', 'View stage') : t('관람석 보기', 'View seats')))}
+               ${button('ambient', t('풍경만 재생', 'Animate scene only'), icon(ambient ? 'pause' : 'play', 15) + (ambient ? t('풍경 정지', 'Pause scene') : t('풍경 재생', 'Animate')), dead ? 'disabled' : 'aria-pressed="' + ambient + '"')}</div>
+             <small>${t('풍경만 재생하면 걷는 거리와 몸의 시간은 그대로입니다.', 'Scene playback keeps the walk and the body clock on hold.')}</small>
+             <div class="han-kicker">${t('빛과 시간대', 'Lighting')}</div>`;
           const keys = [
             t('하루 시각', 'Day clock'),
             t('아침', 'Morning'),
@@ -803,6 +920,7 @@
             t('밤', 'Night'),
           ];
           card.innerHTML =
+            mood +
             '<div class="han-lights">' +
             keys
               .map((label, i) =>
@@ -883,6 +1001,46 @@
       if (k.startsWith('pin-')) return focus(k.slice(4));
       if (k.startsWith('place-')) return focus(k.slice(6));
       if (k.startsWith('go-')) return edit(choice(k.slice(3)), append);
+      if (k === 'event' || k.startsWith('scene-') || k === 'venue') {
+        const value =
+          k === 'event'
+            ? setting === 'festival'
+              ? 'park'
+              : 'festival'
+            : k === 'venue'
+              ? setting
+              : k.slice(6);
+        if (!['park', 'quiet', 'festival'].includes(value)) return;
+        const frameShow = value === 'festival' || setting === 'festival';
+        setting = value;
+        ambient = false;
+        if (k === 'event' && value === 'festival') light = 3;
+        if (k === 'venue' || frameShow) {
+          if (!dead) {
+            flat = false;
+            if (!scene) openGL();
+          }
+          focus(theatre());
+        } else {
+          pause();
+          dismiss();
+        }
+        refresh(true);
+        queue();
+        return;
+      }
+      if (k === 'ambient' || k === 'animate') {
+        if (dead) return;
+        pause();
+        ambient = !ambient;
+        if (flat) {
+          flat = false;
+          if (!scene) openGL();
+        }
+        dismiss();
+        queue();
+        return;
+      }
       if (k.startsWith('clock-')) {
         light = Number(k.slice(6)) - 1;
         dismiss();
@@ -1073,7 +1231,10 @@
         if (drawer) dismiss();
         else if (clean) cleanMode(false);
         else if (playing || manual) pause();
-        else if (selected) {
+        else if (ambient) {
+          ambient = false;
+          queue();
+        } else if (selected) {
           selected = '';
           change(C.initial(g));
         } else back();
@@ -1167,7 +1328,7 @@
       if (owned && root.location.hash === owned) replaceHash('#world/home');
     }
     try {
-      open({ park, minutes, spot, light: initialLight });
+      open({ park, minutes, spot, light: initialLight, setting: initialSetting });
     } catch (err) {
       dispose();
       throw err;

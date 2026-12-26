@@ -187,6 +187,7 @@ layout(location=6) in vec3 aTint;
 uniform mat4 uVp,uModel;
 uniform vec3 uEye;
 uniform int uKind;
+uniform highp float uClock;
 out vec3 P,N,C;
 centroid out vec2 U;
 flat out int A;
@@ -198,12 +199,39 @@ void main(){
   N=mat3(uModel)*N;
   A=A==23?25:A==24||A==20?26:A==28||A==29?27:0;
  }else if(uKind==2){
+  if(U.x < -10.){
+   // Rotate the whole chain (including anything in the hand)
+   // and its normals around a fixed shoulder in the local frame.
+   float key=-U.x-10.,part=floor(key);
+   float y=1.+fract(key),side=mod(part,2.)*2.-1.;
+   float z=side*.171*(y<1.32?.91:1.);
+   float phase=dot(aPlacement.xz,vec2(.591,1.729))+part;
+   float rhythm=sin(2.05*uClock+phase)+.38*sin(3.13*uClock-.51*phase);
+   float angle=part<2.?-.129*rhythm:part==3.?.216*rhythm-.082:part==2.?.134*rhythm:.211*rhythm;
+   vec2 w=vec2(cos(angle),sin(angle));
+   mat2 swing=mat2(w,vec2(-w.y,w.x));
+   if(part>=4.) {
+    vec2 joint=vec2(.181,z);
+    P.xz=joint+swing*(P.xz-joint);N.xz=swing*N.xz;
+   }else if(part==2.){
+    vec2 joint=vec2(.013,y);
+    P.xy=joint+swing*(P.xy-joint);N.xy=swing*N.xy;
+   }else{
+    vec2 joint=vec2(y,z);
+    P.yz=joint+swing*(P.yz-joint);N.yz=swing*N.yz;
+   }
+  }
+  if(A==51 || A==52 || U.x< -10.){
+   // Vary the upper body without shifting the feet or the seat.
+   float build=fract(dot(aPlacement.xz,vec2(1.743,.387)));
+   P.y*=1.+.12*(build-.5)*smoothstep(.12,.83,P.y);
+  }
   vec2 k=vec2(cos(aPlacement.w),sin(aPlacement.w));
   mat2 r=mat2(k,vec2(-k.y,k.x));
   P.xz=r*P.xz;
   N.xz=r*N.xz;
   P+=aPlacement.xyz;
-  if(A==18)C*=aTint;
+  if(A==18||A==52)C*=aTint;
  }else if(uKind==3){
   // Geographic buildings share a unit box. Instance attributes encode
   // east/height/south, azimuth and full width, height and depth.
@@ -299,6 +327,82 @@ float joint(float v){
  return 1.+(.26-.57*smoothstep(.006,.024,seam))*(1.-smoothstep(.028,.04+a,seam))*(1.-smoothstep(.05,.35,a));
 }
 `;
+  // The display draws an original animated river motif in panel UVs.
+  // The light pool depends on distance to the installation, and has
+  // no effect on illumination with the ordinary park selected.
+  const activity = `
+uniform vec4 uShow;
+vec3 spill(vec3 p){
+ if(uShow.w<.001)return vec3(0.);
+ vec3 q=(p-uShow.xyz)*uShow.w;
+ float r=dot(q,q);
+ if(r>2.2)return vec3(0.);
+ float fall=(1.-smoothstep(.0,2.2,r))/(.51+2.03*r);
+ float side=.5+.5*sin(4.2*q.z+3.7*q.x+.37*uClock);
+ return mix(vec3(.99,.389,.153),vec3(.174,.441,1.08),side)*fall;
+}
+// A grazing key on the shoulders and a cooler bounce from the canopy.
+vec3 dress(vec3 lit, vec3 n, vec3 p, float height, float dark){
+ vec3 toLight=normalize(vec3(-.56,.74,-.37));
+ if(uShow.w>.0 && distance(p,uShow.xyz)*uShow.w<2.6)
+   toLight=normalize(uShow.xyz-p+vec3(.001,4.,0.));
+ float facing=max(0.,dot(n,toLight));
+ float bounce=.7+.28*max(n.y,0.);
+ float bodyShade=mix(.53,1.,smoothstep(.0,.56,height));
+ float contrast=.54+facing*.67;
+ return lit*(bounce*bodyShade*mix(.77+.3*facing,contrast,dark));
+}
+vec3 screenLight(vec2 uv){
+ vec2 p=vec2(uv.x,(uv.y-.48)*1.3);
+ float t=.31*uClock;
+ float line=p.y-.151*sin(p.x*5.7+t)+.073*sin(p.x*9.7-t*1.07);
+ vec3 sky=mix(vec3(.024,.044,.151),vec3(.056,.281,.626),.5+.5*sin(5.6*p.x-1.5*p.y+t));
+ float crest=abs(line);
+ float width=max(.001,fwidth(line));
+ float silk=.5+.5*cos(line*93.+1.45*sin(13.5*p.x-t));
+ sky+=vec3(.09,.54,.991)*exp(-5.*crest)*(.22+.68*silk);
+ sky+=vec3(.84,.45,.183)*exp(-15.*abs(line-.079));
+ sky+=vec3(.27,.47,.464)*(1.-smoothstep(.002,.012+width,crest));
+ vec2 sun=vec2((p.x-.67)*2.31,p.y-.154);
+ sky=mix(sky,vec3(1.21,.61,.247),1.-smoothstep(.134,.144+width,length(sun)));
+ return sky;
+}
+vec3 cotton(vec3 color,vec2 uv){
+ vec2 col=abs(fract(uv*3.64)-.5);
+ vec2 sw=smoothstep(vec2(.116),vec2(.136),col);
+ float keep=1.-smoothstep(.083,.191,max(fwidth(uv.x),fwidth(uv.y)));
+ return mix(color,vec3(.953,.912,.826),(.55-.24*sw.x-.24*sw.y)*keep);
+}
+`;
+  // These fragments only contribute light where the opaque depth
+  // test leaves a clear view of the rig. No screen-space blur pass.
+  const effects = `#version 300 es
+precision highp float;
+precision highp int;
+in vec3 P,N,C;
+centroid in vec2 U;
+flat in int A;
+out vec4 color;
+uniform float uDay,uClock;
+uniform vec3 uEye;
+void main(){
+ vec2 v=2.*U-1.;
+ float gain;
+ if(A==50){
+   float r=dot(v,v);
+   color=vec4(.0,.0,.0,C.r*(1.-smoothstep(.0,1.,r))/(1.+2.8*r));
+   return;
+ }
+ if(A==48){
+   float r=dot(v,v);
+   gain=.19*exp(-4.1*r)+.58*exp(-24.*r);
+ }else{
+   float face=abs(dot(normalize(P-uEye),normalize(N)));
+   gain=.148*face*pow(1.-min(1.,abs(v.x)),1.1)*(1.-U.y)*(.94+.06*sin(1.7*uClock+P.z));
+ }
+ float falloff=1.-smoothstep(88.,207.,length(uEye-P));
+ color=vec4(C*gain*falloff*(1.-smoothstep(.07,.79,uDay)),0.);
+}`;
   const surface =
     `#version 300 es
 precision highp float;
@@ -318,6 +422,7 @@ uniform vec4 uCrop;
     leaf +
     atmosphere +
     bond +
+    activity +
     `
 float shadowTap(sampler2DShadow map,vec3 coord,float texel){
  coord.z-=.000061;
@@ -625,6 +730,7 @@ void main(){
  }
  if(A==5||A==16||A==7||A==29)ao*=.68+.32*smoothstep(0.,24.,P.y);
  if(A==1||A==2||A==21||A==8)ao*=.96;
+ if(A==47)col=cotton(col,U);
  vec3 base=pow(max(col,vec3(0.)),vec3(2.13));
  vec3 skyBounce=vec3(.045,.032,.018)*uDay;
  vec3 lighting=ambient+skyBounce+direct()*cosine*beam*(1.08+.27*uWarm);
@@ -641,12 +747,16 @@ void main(){
    }
    if(uKind==1)lighting+=vec3(.26,.21,.21)*dark;
  }
+ if(uShow.w>.0)lighting+=spill(P)*(.16+.89*dark);
+ if(A==51||A==52)lighting=dress(lighting,n,P,U.y,dark);
  if(A==42)lighting+=vec3(.28,.32,.149)*uDay*smoothstep(7.4,11.26,P.y);
  vec3 lit=base*lighting*ao*visibility+direct()*(shine*beam);
  float lamp=1.-smoothstep(.075,.54,uDay);
  lit+=vec3(1.,.64,.27)*emission*lamp;
  if(A==22)lit=mix(lit,vec3(.54,.97,1.83),lamp);
  if(A==39)lit+=flood(col,P.y)*lamp;
+ if(A==45)lit=screenLight(U);
+ if(A==46)lit+=col*col*(1.18+1.19*lamp);
  if(A==24)lit+=vec3(1.,.128,.019)*lamp*.43;
  vec3 c=finish(lit);
  c=haze(c,ray,d);
@@ -676,6 +786,7 @@ uniform highp sampler2D uSigns,uCover,uStones,uIvy;
     leaf +
     atmosphere +
     bond +
+    activity +
     `
 void main(){
  if(P.y<-.025)discard;
@@ -744,10 +855,15 @@ void main(){
    vec2 shade=foot.xz+min(1.2,.58/max(.11,uSun.y))*uSun.xz;
    illumination*=1.-.53*max(0.,1.-4.*dot(foot.xz,foot.xz))-.17*max(0.,1.-2.*dot(shade,shade));
  }
+ if(A==47)col=cotton(col,U);
+ if(uShow.w>.0)illumination+=spill(P)*(.16+.89*dark);
+ if(A==51||A==52)illumination=dress(illumination,n,P,U.y,dark);
  vec3 lit=col*col*illumination+vec3(1.,.64,.27)*lamp*dark;
  if(A==39)lit+=flood(col,P.y)*dark;
+ if(A==45)lit=screenLight(U);
+ if(A==46)lit+=col*col*(1.18+1.19*dark);
  vec3 fog=mix(vec3(.082,.135,.211),vec3(.80,.867,.892),uDay);
  color=vec4(mix(fog,sqrt(max(lit,vec3(0.))/(1.+.12*lit)),exp(-length(P-uEye)*uMist)),1.);
 }`;
-  S.HanShaders = Object.freeze({ skyVertex, sky, vertex, surface, shadow, motion });
+  S.HanShaders = Object.freeze({ skyVertex, sky, vertex, surface, shadow, motion, effects });
 })(globalThis.HWMStudio);

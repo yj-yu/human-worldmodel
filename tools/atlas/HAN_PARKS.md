@@ -10,6 +10,16 @@
 
 `#world/{nodeul|seonyudo}/{place}/{morning|noon|sunset|night}` opens a named destination or river view. Omit the last segment for light from the local simulation. Omit both optional segments for the island overview or use `all` as the place to set its light. The reserved `view-` prefix disambiguates `view-ichon` and `view-white` from the walking destinations `ichon` and `white`. Keep published codes stable when adding stops. Unknown valid slugs fall back to the island. The scene uses its default camera and shares no query string, local measurements or route history.
 
+An optional final `quiet` or `festival` selects a scene. The light can be omitted independently. For example, [the empty Stand](https://yj-yu.github.io/human-worldmodel/#world/nodeul/terrace/quiet) uses the local clock. Changing the setting keeps the computed path, progress and body results. Ambient animation starts only on request, never advances the simulated day and is omitted from links.
+
+### Seats and temporary installations
+
+In the everyday scene people sit on the modeled supports. The frame of each blanket is shared by the mat, cups, bag and occupants. The Nodeul rows, Seonyudo steps and benches supply their own seating coordinates. The quiet setting hides decorative visitors and temporary equipment. Traffic and the user's walker remain separate.
+
+The [Nodeul lawn](https://www.openstreetmap.org/way/989393021) faces the Stand on the [venue plan](https://nodeul.org/floor-guide/). The [outdoor show](https://yj-yu.github.io/human-worldmodel/#world/nodeul/terrace/night/festival) places a temporary canopy and three panels within that lawn. The [Seonyudo show](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/stage/night/festival) fits one side of the [old tank](https://www.openstreetmap.org/way/304321896) beneath the level of its [overhead walk](https://www.openstreetmap.org/way/304321886). The two sites have independent footprints on the plan. The layouts, people, lights and silent river animation are original illustrations. They carry no information about current programming, attendance, accessibility or capacity.
+
+The geometry test clips every solid triangle of either temporary installation against the full width of each nearby walk. It also checks the clearance of each spectator's seat or stance, seating heights in the tank and separation of neighboring visitors. Crowd counts are deterministic for rendering and have no role in the physiological model.
+
 ## Data and attribution
 
 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [downloadable database](../../src/human_worldmodel/studio3d/assets/hwm_han_data.js) is a derivative database shared under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). After decoding, `globalThis.HWMStudio.HanData` holds the coordinate arrays. The two exports are centred near 37.5166° N, 126.9594° E and 37.5433° N, 126.9006° E. Both are pinned to **2026-12-26 14:27:55 UTC**. Only geometry, selected geometric attributes, and public way identifiers enter the data asset. The application makes no tile requests and needs no site key or location permission.

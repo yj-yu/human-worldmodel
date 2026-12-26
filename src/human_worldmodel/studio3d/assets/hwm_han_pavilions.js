@@ -705,15 +705,6 @@
     }
     for (const v of [-38, -27])
       for (const u of [-51, -45, -39]) green.tree(p(u, v, y + 0.04), 4.93 + rand() * 1.48, 0);
-    for (let j = 0; j < 14; j++) {
-      const x = -89 + rand() * 20,
-        z = -26 + rand() * 46;
-      const [px, , pz] = p(x, z, y);
-      if (!green.clear(px, pz, 2)) continue;
-      if (rand() > 0.34) continue;
-      const color = [0x9f5944, 0x576e6a, 0xeee1cc, 0x998d77][j % 4];
-      fine(x, z, y + 0.076, 1.9, 0.05, 2.43, color, M.wood);
-    }
     // Plant beds and the lawn edge remain clear of the mapped service lane.
     for (let i = 0; i < 9; i++) {
       const x = -20 + 7.9 * i;

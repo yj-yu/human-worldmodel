@@ -252,25 +252,33 @@
       return null;
     return { park: key, minutes };
   }
-  // Only public place codes and lighting presets belong in a URL. A walk
+  // URL parameters are limited to public place, light and scene presets. A walk
   // can include health measurements and custom waypoints. Never serialize it.
   const skies = ['morning', 'noon', 'sunset', 'night'];
   function readLink(hash) {
     const match =
-      /^#world\/(nodeul|seonyudo)(?:\/([a-z0-9-]{1,32})(?:\/(morning|noon|sunset|night))?)?$/.exec(hash);
+      /^#world\/(nodeul|seonyudo)(?:\/([a-z0-9-]{1,32})(?:\/(morning|noon|sunset|night))?(?:\/(quiet|festival))?)?$/.exec(
+        hash,
+      );
     if (!match) return null;
-    return { park: match[1], spot: match[2] || '', light: skies.indexOf(match[3]) };
+    return {
+      park: match[1],
+      spot: match[2] || '',
+      light: skies.indexOf(match[3]),
+      setting: match[4] || 'park',
+    };
   }
   function spotCode(g, v) {
     // A camera stop may have the same name as a walking destination.
     return g.names.some((n) => n.code === v.key) ? 'view-' + v.key : v.key;
   }
-  function link(g, place, vista, light) {
+  function link(g, place, vista, light, setting = 'park') {
     const site = '#world/' + g.key;
     const slug = vista ? spotCode(g, vista) : place?.code;
     const sky = skies[light];
-    if (!slug && !sky) return site;
-    return site + '/' + (slug || 'all') + (sky ? '/' + sky : '');
+    const tail = setting === 'quiet' || setting === 'festival' ? '/' + setting : '';
+    if (!slug && !sky && !tail) return site;
+    return site + '/' + (slug || 'all') + (sky ? '/' + sky : '') + tail;
   }
   S.HanRoute = Object.freeze({
     readLink,

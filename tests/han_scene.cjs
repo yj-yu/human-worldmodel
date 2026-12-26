@@ -2,7 +2,7 @@
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
 // every 38 cm or less at the centre, 36 cm either side, and at both ends.
 const assert = require('node:assert/strict');
-for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_green han_signs han_pavilions han_garden han_lights han_motion han_shaders han_render'.split(
+for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_green han_signs han_pavilions han_garden han_visitors han_stage han_lights han_motion han_shaders han_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -54,7 +54,7 @@ for (const key of ['nodeul', 'seonyudo']) {
   // floor follows the same interpolated height as the route solver.
   const corridors = new Map();
   const hits = [];
-  function register(edge) {
+  function register(edge, half = 0.36) {
     const a = edge.a.p,
       b = edge.b.p;
     const length = Math.hypot(b[0] - a[0], b[2] - a[2]);
@@ -70,13 +70,13 @@ for (const key of ['nodeul', 'seonyudo']) {
     }
     const segment = { edge, length, local, stamp: -1 };
     for (
-      let x = Math.floor((Math.min(a[0], b[0]) - 0.36) / 4);
-      x <= Math.floor((Math.max(a[0], b[0]) + 0.36) / 4);
+      let x = Math.floor((Math.min(a[0], b[0]) - half) / 4);
+      x <= Math.floor((Math.max(a[0], b[0]) + half) / 4);
       x++
     )
       for (
-        let z = Math.floor((Math.min(a[2], b[2]) - 0.36) / 4);
-        z <= Math.floor((Math.max(a[2], b[2]) + 0.36) / 4);
+        let z = Math.floor((Math.min(a[2], b[2]) - half) / 4);
+        z <= Math.floor((Math.max(a[2], b[2]) + half) / 4);
         z++
       ) {
         const id = x * 65536 + z;
@@ -84,13 +84,13 @@ for (const key of ['nodeul', 'seonyudo']) {
         corridors.get(id).push(segment);
       }
   }
-  function insidePrism({ length, local }, v, i, j, k) {
+  function insidePrism({ length, local }, v, i, j, k, half = 0.36) {
     let ring = [local(v, i), local(v, j), local(v, k)];
     for (const [axis, bound, direction] of [
       [2, 0.21001, 1],
       [2, 2.03, -1],
-      [1, -0.36, 1],
-      [1, 0.36, -1],
+      [1, -half, 1],
+      [1, half, -1],
       [0, 0, 1],
       [0, length, -1],
     ]) {
@@ -175,6 +175,94 @@ for (const key of ['nodeul', 'seonyudo']) {
   assert.ok(samples.length > 30000);
   const bad = samples.filter((p) => p.base < 0.07 || p.base > 0.21);
   assert.deepEqual(bad.slice(0, 4), []);
+  // The optional setups have no right of way over even the outer edge
+  // of a path. Clip each solid triangle to the FULL mapped width here.
+  corridors.clear();
+  for (const edge of edges) register(edge, edge.width * 0.5);
+  const outline = S.HanStage.footprint(g);
+  assert.equal(outline.length, 4);
+  for (const pt of outline) {
+    assert.equal(pt.length, 2);
+    assert.ok(P.inside(pt, g.way(g.nodeul ? 989393021 : 304321896)));
+  }
+  let before = 0;
+  const poses = new Set();
+  for (const setting of ['quiet', 'park', 'festival']) {
+    const { mesh, light, anchor, people } = S.HanStage.create(g, setting);
+    assert.ok(anchor.every(Number.isFinite));
+    assert.equal(anchor[3] > 0, setting === 'festival');
+    if (setting === 'quiet') {
+      assert.equal(people.length + mesh.indices.length + light.indices.length, 0);
+      continue;
+    }
+    assert.ok(people.length > before);
+    before = people.length;
+    for (const [i, { p, yaw, pose }] of people.entries()) {
+      poses.add(pose);
+      assert.ok([...p, yaw].every(Number.isFinite));
+      for (const e of edges) {
+        const a = e.a.p,
+          b = e.b.p;
+        if (Math.abs(a[0] - p[0]) > e.length + e.width || Math.abs(a[2] - p[2]) > e.length + e.width)
+          continue;
+        assert.ok(P.edgePoint(p, a, b).d > e.width * 0.5 + 0.42, pose + ' blocks ' + e.way);
+      }
+      for (let j = 0; j < i; j++) assert.ok(P.gap(people[j].p, p) > 0.69, 'crowding at ' + pose);
+      if (pose.startsWith('seat-low')) {
+        const f = S.HanVisitors.tank(g),
+          r = Math.hypot(...f.coord([p[0], p[2]]));
+        assert.ok(S.HanGarden.tiers(5).some((row) => row.h === p[1] && r > row.r && r < row.r + 0.33));
+      }
+    }
+    for (const m of [mesh, light]) {
+      assert.ok(m.vertices.every(Number.isFinite));
+      assert.ok(m.indices.every((i) => i < m.vertices.length / 12));
+    }
+    const { vertices: v, indices: idx } = mesh;
+    for (let it = 0; it < idx.length; it += 3) {
+      const [i, j, k] = [idx[it], idx[it + 1], idx[it + 2]].map((n) => 12 * n);
+      const x = [v[i], v[j], v[k]],
+        z = [v[i + 2], v[j + 2], v[k + 2]];
+      if (g.nodeul) assert.ok(P.inside([x[0], z[0]], g.way(989393021)));
+      stamp++;
+      for (let a = Math.floor(Math.min(...x) / 4); a <= Math.floor(Math.max(...x) / 4); a++)
+        for (let b = Math.floor(Math.min(...z) / 4); b <= Math.floor(Math.max(...z) / 4); b++)
+          for (const segment of corridors.get(a * 65536 + b) || []) {
+            if (segment.stamp === stamp) continue;
+            segment.stamp = stamp;
+            assert.equal(
+              insidePrism(segment, v, i, j, k, segment.edge.width * 0.5),
+              null,
+              setting + ' crosses ' + segment.edge.way,
+            );
+          }
+    }
+  }
+  for (const pose of poses) {
+    const body = S.HanVisitors.body(pose);
+    assert.ok(body.vertices.every(Number.isFinite));
+    assert.ok(body.indices.length > 128 && body.indices.length < 2700);
+    assert.ok(body.indices.every((i) => i < body.vertices.length / 12));
+    // No triangle should stretch from a rotating prop back to a stationary piece.
+    const tags = new Set();
+    for (let i = 0; i < body.indices.length; i += 3) {
+      const tri = Array.from(body.indices.subarray(i, i + 3), (idx) => {
+        const u = body.vertices[idx * 12 + 10];
+        return u < -10 ? Math.floor(-u - 10) : -1;
+      });
+      assert.equal(new Set(tri).size, 1);
+      if (tri[0] >= 0) tags.add(tri[0]);
+    }
+    const expected =
+      pose === 'mixer'
+        ? [4, 5]
+        : pose === 'lead'
+          ? [2, 3]
+          : pose.startsWith('wave')
+            ? [Number(pose.at(-1)) % 2]
+            : [];
+    assert.deepEqual([...tags].sort(), expected);
+  }
   // A return along a single edge used to rotate the camera in one
   // frame. Check a real fractional turnaround in both directions.
   const straight = edges.find((e) => e.length > 11 && Math.abs(e.b.p[1] - e.a.p[1]) < 0.01);
@@ -730,6 +818,13 @@ for (const key of ['nodeul', 'seonyudo']) {
       assert.ok(!links.has(hash));
       links.add(hash);
       const route = R.readLink(hash);
+      for (const setting of ['park', 'quiet', 'festival']) {
+        const other = R.link(g, p, v, light, setting);
+        const spot = setting === 'park' ? route.spot : route.spot || 'all';
+        assert.deepEqual(R.readLink(other), { ...route, spot, setting });
+        assert.equal(other === hash, setting === 'park');
+        assert.equal(R.link(g, p, v, light, 'unknown'), hash);
+      }
       assert.equal(route.park, g.key);
       assert.equal(route.light, light);
       if (p) assert.equal(route.spot, p.code);
@@ -749,6 +844,8 @@ for (const key of ['nodeul', 'seonyudo']) {
     '#world/nodeul/court/23:01',
     '#world/seonyudo/ivy?minutes=10',
     '#world/nodeul/court/noon/start',
+    '#world/nodeul/terrace/night/festival/alice',
+    '#world/seonyudo/stage/night/people=50',
   ])
     assert.equal(R.readLink(bad), null);
 

@@ -22,7 +22,10 @@
   function create(g) {
     const nodeul = g.nodeul;
     const layer = () => new Path2D();
-    const terrace = layer(),
+    const venue = layer(),
+      drums = layer(),
+      floor = layer(),
+      terrace = layer(),
       court = layer(),
       risers = layer(),
       east = layer(),
@@ -64,6 +67,7 @@
     for (const pts of islands) ring(groves, pts);
     for (const [, ...q] of g.data.rails) ring(rail, P.pairs(q, 1), false);
     ring(coast, g.outline);
+    ring(venue, S.HanStage.footprint(g));
     for (const id of g.wood) shape(wood, id);
     for (const id of g.lawns) shape(small, id);
     for (const id of g.structures) shape(bldg, id);
@@ -110,7 +114,8 @@
       for (const points of S.HanBridges.rails()) ring(rail, points, false);
     } else {
       shape(deck, 304321897);
-      for (const id of [304321885, 304321893, 304321896, 304321898]) shape(basin, id);
+      for (const id of [304321885, 304321893]) shape(basin, id);
+      for (const id of [304321896, 304321898]) shape(drums, id);
       const f = P.seonyuFrame;
       const to = ([u, v]) => {
         const [x, , z] = f.point(u, v, 0);
@@ -124,6 +129,16 @@
         rectangle(to, canes, bambooBed[0], centre - 2.18, bambooBed[1], centre + 2.18);
       }
       for (const [i, [x, z, a, b]] of pits.entries()) {
+        if (i >= 5) {
+          const [px, pz] = to([(x + a) / 2, (z + b) / 2]);
+          const arc = (path, r) => {
+            path.moveTo(px + r, pz);
+            path.arc(px, pz, r, 0, H.tau);
+          };
+          const rows = S.HanGarden.tiers(i);
+          for (const row of rows) arc(risers, row.r);
+          arc(floor, i === 5 ? 5.49 : rows[0].r);
+        }
         if (i > 1 && i < 5)
           ring(
             i === 2 ? court : wood,
@@ -185,7 +200,7 @@
           }
         }
     }
-    function draw(c, view, night = false, mini = false) {
+    function draw(c, view, night = false, mini = false, setting = 'park') {
       const { w, h, scale: s } = view;
       const [x, z] = view.project([0, 0, 0]);
       c.save();
@@ -255,6 +270,14 @@
           fill(lot, '#acaaa3', '#3a484e');
           if (s > 1.34) fill(parked, '#e3e5d9', '#829ea3');
         }
+        if (!nodeul) {
+          fill(drums, '#cebc9d', '#76675c');
+          stroke(drums, '#fcf1d8', '#d0ccbb', 0.65, 0.53);
+          if (s > 1.34) {
+            stroke(risers, '#94735b', '#b99875', 0.15, 0.51);
+            fill(floor, '#e2ccb1', '#73543d');
+          }
+        }
         if (!nodeul && s > 1.34) {
           fill(terrace, '#daba96', '#6a574b');
           fill(canes, '#326848', '#659c70');
@@ -277,6 +300,10 @@
           p === paths ? 3.78 : 5.14,
           mini ? 0.62 : 1.55,
         );
+      }
+      if (setting === 'festival') {
+        fill(venue, '#ea9248', '#f9b868');
+        stroke(venue, '#903d25', '#ffdda2', 0.46, mini ? 1.7 : 1.4);
       }
       c.restore();
     }
@@ -384,7 +411,7 @@
     c.strokeRect(-r, -r, 2 * r, 2 * r);
     c.restore();
   }
-  function inset(canvas, g, plan, trial, pose, wide, vista) {
+  function inset(canvas, g, plan, trial, pose, wide, vista, setting) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
@@ -402,7 +429,7 @@
       camera.zoom = Math.min(zx, zy) / s;
     }
     const view = C.optic(g, camera, pose, w, h, true);
-    plan.draw(c, view, true, true);
+    plan.draw(c, view, true, true, setting);
     if (vista) {
       const a = view.project(pose.p),
         b = view.project(vista.anchor);

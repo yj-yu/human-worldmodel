@@ -280,6 +280,60 @@ def staged_page(demo):
             assert not errors
 
 
+def test_han_park_settings_keep_the_walk_and_body_clock_separate(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.goto(base + "?p=private#world/nodeul/terrace/night/festival", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-han[data-setting=festival][data-place=terrace] [data-han=orbit]:disabled")
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hm-han [data-han="{key}"]:visible').click()
+
+    def check_link(tail):
+        tap("share")
+        assert page.input_value("#han-url") == base + "#world/" + tail
+        tap("dismiss")
+
+    for width, height in [(320, 568), (568, 320), (740, 365), (390, 844)]:
+        page.set_viewport_size({"width": width, "height": height})
+        assert page.evaluate("""() => {
+            const box = key => document.querySelector('#han-' + key).getBoundingClientRect()
+            const a = box('title-actions'), nav = box('nav'), tools = box('tools')
+            const below = box('cruise').top
+            return a.left >= 0 && a.right <= innerWidth && a.bottom <= below &&
+              tools.right <= innerWidth && tools.bottom <= nav.top &&
+              nav.bottom <= below && (a.right < nav.left || a.bottom < nav.top)
+        }"""), (width, height)
+    check_link("nodeul/terrace/night/festival")
+    tap("event")
+    page.wait_for_selector('#hm-han[data-setting=park][data-light="1220"]')
+    tap("light")
+    assert page.is_disabled("#hm-han [data-han=ambient]")
+    tap("scene-quiet")
+    check_link("nodeul/terrace/night/quiet")
+    tap("light")
+    tap("clock-0")
+    check_link("nodeul/terrace/quiet")
+    tap("event")
+    tap("visit")
+    tap("end")
+    page.wait_for_selector('#hm-han[data-metres="94.938"][data-minute="1"]')
+    page.evaluate("location.hash='#world/seonyudo/stage/night/festival'")
+    page.wait_for_selector('#hm-han[data-place=stage][data-setting=festival][data-minute="0"]')
+    tap("light")
+    tap("scene-park")
+    tap("event")
+    check_link("seonyudo/stage/night/festival")
+    page.evaluate("location.hash='#world/nodeul/terrace/sunset/quiet'")
+    page.wait_for_selector('#hm-han[data-metres="94.938"][data-minute="1"][data-setting=quiet]')
+    tap("home")
+    page.wait_for_selector("#hm-han", state="detached")
+    assert page.get_attribute("#hm-root", "data-minute") == "0"
+
+
 def test_han_place_links_keep_the_private_walk_in_the_current_session(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

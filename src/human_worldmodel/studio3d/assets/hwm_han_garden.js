@@ -24,6 +24,8 @@
     [-85, -16, -37, -4],
   ];
   // One plan drives both the close map and the brickwork below.
+  // Keep each bench and its occupant within one bay between the trees.
+  const benches = [1, 4, 7, 9, 12, 15, 18, 20].map((i) => [89 + (i + 0.5) * 5.24, 4.61]);
   const lane = 14.7;
   const portals = [
     [-98.25, 2.73],
@@ -652,6 +654,17 @@
     marker(m, p(88.23, 12.91, 9.96), angle + pi, 13);
     marker(m, p(109.35, 12.91, 9.92), angle + pi, 13);
   }
+  // Both the seats and the park visitors use these exact radial steps.
+  function tiers(i) {
+    const base = i === 5 ? 7.25 : 8.1;
+    const count = i === 5 ? 7 : 3;
+    const r = (pits[i][2] - pits[i][0]) / 2;
+    return Array.from({ length: count }, (_, j) => ({
+      j,
+      r: r - (count - j) * (i === 5 ? 0.88 : 0.9),
+      h: base + ((j + 1) * (9.94 - base)) / count,
+    }));
+  }
   // Two cylindrical tanks with retained concrete walls, a depressed
   // stage and a second, planted play court. The walk spans both tanks.
   function round(m, op, green) {
@@ -664,16 +677,14 @@
       const base = i === 5 ? 7.25 : 8.1;
       slab(x, z, a, b, base, 0xa99174, i === 5 ? M.wood : M.gravel);
       const pt = (theta, t, y) => p(u + t * Math.cos(theta), v + t * Math.sin(theta), y);
+      const rows = tiers(i);
       for (let k = 0; k < 56; k++) {
         const t = (k * tau) / 56,
           end = ((k + 1) * tau) / 56;
-        const count = i === 5 ? 7 : 3;
         const ptSquare = (t) => pt(t, r / Math.max(Math.abs(Math.cos(t)), Math.abs(Math.sin(t))), 9.94);
         m.quad(ptSquare(t), ptSquare(end), pt(end, r, 9.94), pt(t, r, 9.94), 0x84954a, M.grass, up);
         m.quad(pt(t, r, base), pt(end, r, base), pt(end, r, 10.25), pt(t, r, 10.25), bedrock);
-        for (let j = 0; j < count; j++) {
-          const y = base + ((j + 1) * (9.94 - base)) / count;
-          const rad = r - (count - j) * (i === 5 ? 0.88 : 0.9);
+        for (const { j, h: y, r: rad } of rows) {
           m.quad(
             pt(t, rad, y),
             pt(end, rad, y),
@@ -688,9 +699,20 @@
       }
       if (i === 5) {
         m.disk(p(u, v, base + 0.12), 5.49, 0xab865c, M.wood, 32);
-        for (const side of [-1, 1])
-          for (let j = -2; j <= 2; j++)
-            m.box(p(u + side * 4, v + j * 1.73, base), 0.23, 1.12, 0.25, 0xc8894a, M.bulb);
+        // Recessed footlights leave the playing surface unobstructed.
+        for (let j = 0; j < 40; j++) {
+          const t = (tau * j) / 40;
+          m.rod(
+            pt(t, 5.22, base + 0.121),
+            pt(t, 5.22, base + 0.145),
+            0.084,
+            0xffcf8b,
+            M.bulb,
+            8,
+            0.079,
+            true,
+          );
+        }
       } else {
         for (let j = 0; j < 16; j++) {
           const t = j * 2.38;
@@ -897,9 +919,9 @@
         green.tree(a, 11.85 + 4.21 * rnd(), 2, 0x9ba87c, 4.41 + rnd());
       }
     }
-    for (let u = 96; u < 202; u += 14.6) {
-      bench(d, p(u, 5.53, 9.93), angle, 3.56);
-      lamp(m, p(u - 2.92, 5.52, 9.93));
+    for (const [u, v] of benches) {
+      bench(d, p(u, v, 9.93), angle, 3.56);
+      lamp(m, p(u - 2.34, v - 0.94, 9.93));
     }
   }
 
@@ -988,12 +1010,14 @@
     lens,
     lane,
     portals,
+    benches,
     paving,
     bambooBed,
     surface,
     draw,
     origin,
     pits,
+    tiers,
     columnsAt,
     finishes,
   });

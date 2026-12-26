@@ -3,6 +3,8 @@
   'use strict';
   const V = S.WorldView;
   const shapes = {
+    stage: 'M3 19h18M5 16V11a7 7 0 0 1 14 0v5M8 15v-2m4 2V9m4 6v-4',
+    park: 'M8 19h8M12 19v-6M6 15a4 4 0 0 1-2-7 5 5 0 0 1 8-3 5 5 0 0 1 8 3 4 4 0 0 1-2 7h-3M12 14l-3-3m3 2 3-4',
     link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L11.8 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.5',
     horizon: 'M2 17h20M3 13l4-5 5 5 4-4 5 4M13 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
     prevView: 'M15 5l-7 7 7 7',
@@ -56,7 +58,7 @@
    </div>
    <div class="han-bar" id="han-lenses">${views.map(([k, label, s]) => button(k, label, icon(s, 17) + '<span>' + label + '</span>')).join('')}</div>
    <div class="han-bar" id="han-tools">
-    ${button('light', t('빛과 시간대', 'Light and time of day'), icon('sun') + '<span id="han-time"></span>')}
+    ${button('light', t('공원 풍경과 시간대', 'Park activity and time of day'), icon('sun') + '<span id="han-time"></span>')}
     ${ib('labels', t('장소 이름', 'Place labels'), 'mark')}
     ${ib('clean', t('장면만 보기', 'Hide controls'), 'full')}
     ${ib('about', t('조작과 출처', 'Controls and credits'), 'info')}
@@ -73,6 +75,8 @@
      ${ib('next-view', t('다음 전망', 'Next view'), 'nextView', 15, 'hidden')}
      ${button('visit', t('여기로 걷기', 'Walk here'), icon('walk') + t('여기로 걷기', 'Walk here'), 'hidden')}
      ${ib('share', t('장소 링크', 'Share view'), 'link', 17)}
+     ${ib('event', t('가상 야간 공연', 'Virtual evening show'), 'stage', 18, 'hidden')}
+     ${ib('animate', t('풍경만 재생', 'Animate the scene'), 'play', 15, 'hidden')}
    </div>
  </div>
  <div id="han-nav">

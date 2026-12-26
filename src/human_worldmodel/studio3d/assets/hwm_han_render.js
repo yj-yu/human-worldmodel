@@ -326,6 +326,33 @@
       const distant = greens ? S.HanMetro.trees(greens.distant, upload) : null;
       const motion = S.HanMotion?.create(g, upload, traffic);
       const world = [base];
+      // Upload each activity only on first selection. Keep its light
+      // and visitors alongside the static mesh so toggling is atomic.
+      const activities = new Map();
+      let activity = null,
+        glow = null;
+      function layout(setting) {
+        if (activity && activity.setting === setting) return;
+        let cached = activities.get(setting);
+        if (!cached) {
+          const { mesh, light, people, anchor } = S.HanStage.create(g, setting);
+          if (light.indices.length && !glow) glow = program(A.vertex, A.effects);
+          cached = {
+            setting,
+            anchor,
+            people,
+            solid: mesh.indices.length ? upload(mesh) : null,
+            glow: light.indices.length ? upload(light) : null,
+          };
+          activities.set(setting, cached);
+        }
+        activity = cached;
+        world.length = 1;
+        if (activity.solid) world.push(activity.solid);
+        mirrorStamp = '';
+        nearby = '';
+        previous = '';
+      }
       pixels(0, noise());
       pixels(1, greens?.atlas());
       pixels(2, S.HanSigns?.atlas(g));
@@ -346,7 +373,7 @@
         gl.bindFramebuffer(gl.FRAMEBUFFER, buffer?.fb || null);
         gl.viewport(0, 0, buffer?.width || canvas.width, buffer?.height || canvas.height);
       }
-      function shadow(buffer, focus, size, day, include) {
+      function shadow(buffer, focus, size, day, include, clock = 0) {
         const eye = G.add(focus, day.sun, 1900);
         const vp = Cam.shadow(focus, day.sun, size);
         switchTo(buffer);
@@ -357,6 +384,7 @@
         gl.polygonOffset(1.4, 2);
         const { p, u } = depth;
         gl.useProgram(p);
+        gl.uniform1f(u.uClock, clock);
         gl.uniformMatrix4fv(u.uVp, false, vp);
         gl.uniform3fv(u.uEye, eye);
         if (buffer === cast) motion.draw(u, false, vp);
@@ -400,6 +428,8 @@
         gl.enable(gl.DEPTH_TEST);
         gl.depthFunc(gl.LEQUAL);
         const u = env(draft ? movingLand : land);
+        gl.uniform1f(u.uClock, clock);
+        gl.uniform4fv(u.uShow, activity.anchor);
         gl.uniform1f(u.uMist, day.mist);
         gl.uniform4fv(u.uCrop, crop);
         gl.uniform1i(u.uMode, day.sun[1] > 0.015 ? 1 : 0);
@@ -422,17 +452,41 @@
         urban.draw(u, null, mirror || draft, view.vp);
         metropolis.draw(u, view.vp, draft ? 0.0058 : mirror ? 0.0028 : 0);
         if (!draft && (!mirror || !software)) normal.draw(u, null, false, view.vp);
+        if (!mirror && activity.glow && S.HanParks.gap(uEye, activity.anchor) < 238) {
+          const { u, p } = glow;
+          gl.useProgram(p);
+          gl.uniform1f(u.uClock, clock);
+          gl.uniform1f(u.uDay, day.day);
+          gl.uniform3fv(u.uEye, uEye);
+          gl.uniformMatrix4fv(u.uVp, false, view.vp);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+          activity.glow.draw(u);
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+        }
       }
       let mirrorStamp = '';
       function draw(view, options) {
         const { time = 480, date, clock = 0, pose = null, eye = false, moving = false } = options;
+        layout(options.setting || 'park');
         const day = light(time, date);
         calls = triangles = 0;
         quick = !!moving;
         const ratio = Math.min(
-          moving ? (software ? 0.65 : 1.12) : 1.65,
+          moving ? (software ? (options.ambient ? 0.98 : 0.65) : 1.12) : 1.65,
           Math.sqrt(
-            (moving ? (software ? 123000 : 1500000) : software ? 1800000 : 3550000) / (view.w * view.h),
+            (moving
+              ? software
+                ? options.ambient
+                  ? 318000
+                  : 123000
+                : 1500000
+              : software
+                ? 1800000
+                : 3550000) /
+              (view.w * view.h),
           ),
         );
         const w = Math.max(1, Math.floor(view.w * ratio)),
@@ -458,10 +512,22 @@
             }
           }
         }
-        motion?.update(view, { ...options, pose: eye || view.firstPerson ? null : pose, software });
+        motion?.update(view, {
+          ...options,
+          people: activity.people,
+          pose: eye || view.firstPerson ? null : pose,
+          software,
+        });
         actorMatrix =
           motion && day.sun[1] > 0.015 && !(software && moving)
-            ? shadow(cast, view.center, Math.min(668, Math.max(17, (view.distance || 24) * 0.8)), day, false)
+            ? shadow(
+                cast,
+                view.center,
+                Math.min(668, Math.max(17, (view.distance || 24) * 0.8)),
+                day,
+                false,
+                clock,
+              )
             : null;
         const stamp = Array.from(view.vp, (v) => v.toFixed(5)).join('/') + lightKey;
         if (stamp !== mirrorStamp && !(quick && software && mirrorStamp)) {
@@ -485,6 +551,8 @@
           quick,
           software,
           buildings: metropolis.count,
+          people: activity?.people.length || 0,
+          setting: activity?.setting || 'park',
           features: Array.from(features),
           width: canvas.width,
           height: canvas.height,
