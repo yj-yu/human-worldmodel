@@ -132,7 +132,9 @@ def test_slice_picking_and_3d_picking_refer_to_the_same_surfaces():
 def test_pancreas_intents_do_not_consume_assays_or_household_actions():
     node("""
     const ask=S.ChallengePrompt.request;
-    for(const s of ['췌장 단면', '췌장 3D', 'Pancreas', 'pancreas section'])
+    for(const s of ['췌장 단면', '췌장 절단면', 'pancreas section'])
+      assert.deepEqual(ask(s),{pancreas:true,cutaway:true});
+    for(const s of ['췌장 3D', 'Pancreas'])
       assert.deepEqual(ask(s),{pancreas:true});
     for(const s of ['췌관 보여줘.', 'pancreatic duct'])
       assert.deepEqual(ask(s),{pancreas:true,duct:true});
@@ -140,4 +142,89 @@ def test_pancreas_intents_do_not_consume_assays_or_household_actions():
     assert.ok(ask('췌장 이자섬').scope);
     assert.equal(ask('췌장 보고 5분 걷기'),null);
     assert.equal(ask('pancreas 75 g'),null);
+    """)
+
+
+def test_cut_faces_preserve_volume_area_order_and_probe_direction():
+    node("""
+    need('pancreas_cut');
+    (async()=>{
+      const A=S.PancreasCut;
+      for(const data of [P.overview(),await P.native()]){
+        const [start,end]=C.span(data);
+        for(const key of ['FJ2629','FJ2630']){
+          const p=data.byKey.get(key);
+          const curve=A.profile(p,start,end);
+          for(let i=0;i<curve.area.length;i++){
+            const x=start+curve.step*i;
+            close(curve.area[i],C.cut(p,x).area,1e-6);
+          }
+        }
+        let covered=0;
+        for(let j=0;j<180;j++){
+          const x=-78+j+.2345983;
+          const section=C.section(data,x);
+          for(const row of section.result){
+            assert.notEqual(row.area,null);
+            if(!row.area)continue;
+            const p=row.part;
+            let volume=0;
+            for(const sign of [1,-1]){
+              const half=A.split(p,x,sign,row);
+              assert.equal(half.origin,p);
+              volume+=A.volume(half);
+              let area=0;
+              for(let i=half.capStart;i<half.m;i++){
+                const [a,b,c]=[0,1,2].map(j=>P.at(half,half.faces[3*i+j]));
+                close(a[0],x,1e-5);
+                const value=sign*((b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]))/2;
+                assert.ok(value>0);
+                area+=value;
+              }
+              close(area,row.area,.0002);
+            }
+            close(volume,A.volume(p),.003);
+            covered++;
+          }
+        }
+        assert.ok(covered>1000);
+        const view=P.initial(),section=C.section(data,3);
+        view.mode=3;view.pitch=0;
+        // Pick inside a duct cap, which overlaps the cut face of the gland.
+        for(const side of [-1,1]){
+          const half=A.clip(data,section,side);
+          const duct=half.byKey.get('FJ2630');
+          const i=3*Math.floor((duct.capStart+duct.m)/2);
+          const corners=Array.from(duct.faces.slice(i,i+3),j=>P.at(duct,j));
+          const point=[0,1,2].map(k=>corners.reduce((s,q)=>s+q[k]/3,0));
+          view.yaw=side*Math.PI/2;
+          const c=P.frame(view,510,390);
+          const hit=P.pick(half,view,c,...c.project(point));
+          assert.ok(hit.cap);
+          assert.equal(hit.part,data.byKey.get('FJ2630'));
+          equal(hit.point,point);
+          const f=C.planeFrame(section,510,390,null,1,false,-side);
+          equal(f.point(...f.project(point)),point);
+          const front=[3,point[1],point[2]+1];
+          assert.equal(Math.sign(f.project(front)[0]-f.project(point)[0]),
+                       Math.sign(c.project(front)[0]-c.project(point)[0]));
+        }
+      }
+    })();
+    """)
+
+
+def test_cut_fills_disconnected_loops_but_preserves_interior_holes():
+    node("""
+    need('pancreas_cut');
+    const rect=(y,z,w,h)=>[[0,y,z],[0,y+h,z],[0,y+h,z+w],[0,y,z+w],[0,y,z]];
+    const row={area:21,loops:[rect(0,0,5,5),rect(1,1,3,2).reverse(),rect(0,8,1,2)]};
+    let total=0;
+    S.PancreasCut.strips(row,(y0,y1,a,b,c,d)=>{
+      total+=(y1-y0)*(c-b+d-a)/2;
+      assert.ok(d<=5 || a>=8);
+      assert.ok(y1<=1 || y0>=3 || d<=1 || a>=4);
+    });
+    close(total,row.area);
+    S.PancreasCut.strips({...row,area:null},()=>assert.fail('open profile was filled'));
     """)

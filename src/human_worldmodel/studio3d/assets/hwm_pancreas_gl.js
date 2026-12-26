@@ -14,9 +14,12 @@
  out vec3 N;
  out float ao;
  out float depth;
+ flat out float cap;
+ uniform float bias;
  void main(){
    vec3 p=basis*point;
-   gl_Position=vec4(frame.xy + frame.zw*p.xy,-p.z/240.,1.);
+   cap=step(7.,attrs.y);
+   gl_Position=vec4(frame.xy + frame.zw*p.xy,-(p.z+cap*bias)/240.,1.);
    N=basis*normal;
    ao=attrs.x;
    depth=p.z;
@@ -26,6 +29,7 @@
  in vec3 N;
  in float ao;
  in float depth;
+ flat in float cap;
  uniform vec2 part;
  layout(location=0) out vec4 normalAO;
  layout(location=1) out vec4 surface;
@@ -33,7 +37,7 @@
    vec3 n=normalize(N+vec3(0.,0.,1.e-8));
    normalAO=vec4(n*.5+.5,ao);
    float z=floor((depth+240.)*(65535./480.)+.5);
-   surface=vec4(floor(z/256.),mod(z,256.),part)/255.;
+   surface=vec4(floor(z/256.),mod(z,256.),part.x+cap*8.,part.y)/255.;
  }`;
   const quad = `#version 300 es
  void main(){
@@ -112,7 +116,8 @@
    float dist=length(p-scope.xy)-scope.z;
    bool inside=dist<0.;
    vec4 tissue=tex(tissueZ,p),other=tex(organZ,p);
-   bool top=depth(tissue)>depth(other);
+   bool paired=tissue.b>8./255.&&other.b>8./255.;
+   bool top=paired ? other.b>12./255. : depth(tissue)>depth(other);
    bool glass=inside&&top&&other.b==0.;
    bool front=top&&(!inside||glass);
    vec4 record=front?tissue:other;
@@ -124,6 +129,8 @@
      return;
    }
    int id=int(round(record.b*255.));
+   bool cut=id>8;
+   if(cut)id-=8;
    vec4 data=front?tex(tissueNormal,p):tex(organNormal,p);
    vec3 n=normalize(data.xyz*2.-1.);
    if(n.z<0.) n=-n;
@@ -142,6 +149,16 @@
      float grain=noise(xyz*1.72);
      relief=(noise(xyz*.34)-.5)*.14+(grain-.5)*.052;
      color*=.883+.14*grain+.105*noise(xyz*.17);
+   }
+   if(cut){
+     float fine=noise(xyz*2.55);
+     if(id==1){
+       float cell=noise(xyz*.90+fine*.09);
+       color=mix(vec3(.87,.39,.18),vec3(1.,.825,.53),.14+.56*cell+.34*fine);
+     }else{
+       color=mix(color,vec3(1.,.79,.69),id>=5?.25:.06);
+     }
+     relief=(fine-.5)*.046;
    }
    if(quality==1&&abs(relief)>0.){
      vec2 slope=clamp(vec2(dFdx(relief),dFdy(relief))*scale,vec2(-.38),vec2(.38));
@@ -166,6 +183,17 @@
    lit*=pow(vec3(local),vec3(.82,1.,1.04));
    lit+=back*vec3(.28,.345,.451)*(.32+rim)*local;
    lit+=rim*vec3(.075,.135,.165)*baked;
+   if(cut){
+     lit=mix(lit,color,.44);
+     vec2 d=vec2(1.35,0.);
+     float edge=0.;
+     for(int i=0;i<4;i++){
+       vec4 b=front?tex(tissueZ,p+d):tex(organZ,p+d);
+       if(abs(record.b-b.b)>.001)edge+=.26;
+       d=vec2(-d.y,d.x);
+     }
+     lit+=vec3(.32,.255,.17)*edge;
+   }
    if(id==2)lit+=vec3(.092,.203,.193);
    if(record.a>.5)lit=mix(lit,vec3(1.,.895,.53),.12+rim*.6);
    if(glass){
@@ -318,6 +346,7 @@
           if (!P.visible(view, part) || (part.layer === 0) !== (j === 0)) continue;
           gl.bindVertexArray(vao);
           gl.uniform2f(loc(draw, 'part'), part.layer + 1, part.key === selected ? 255 : 0);
+          gl.uniform1f(loc(draw, 'bias'), P.rank[part.layer] * 0.001);
           gl.drawElements(gl.TRIANGLES, part.faces.length, gl.UNSIGNED_INT, 0);
         }
       }
@@ -336,7 +365,8 @@
       gl.uniform1i(loc(shade, 'quality'), fast ? 0 : 1);
       const angle = 2.26 - view.light;
       gl.uniform3f(loc(shade, 'key'), 0.814 * Math.cos(angle), 0.814 * Math.sin(angle), 0.581);
-      const rad = view.solo || view.mode === 0 ? -500 : view.mode === 2 ? w + h + 1e4 : c.radius;
+      const rad =
+        view.solo || view.mode === 0 || view.mode === 3 ? -500 : view.mode === 2 ? w + h + 1e4 : c.radius;
       gl.uniform3f(loc(shade, 'scope'), c.lens[0], h - c.lens[1], rad);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       ctx.drawImage(page, 0, 0);

@@ -37,7 +37,7 @@
     const angle = 2.26 - view.light,
       lx = 0.814 * Math.cos(angle),
       ly = 0.814 * Math.sin(angle);
-    const glass = layer === 0 && !view.solo && view.mode !== 0;
+    const glass = layer === 0 && !view.solo && (view.mode === 1 || view.mode === 2);
     const all = view.mode === 2,
       r2 = c.radius * c.radius;
     const [cx, cy] = c.lens;
@@ -46,6 +46,8 @@
       const a = f[i] * 8,
         b = f[i + 1] * 8,
         d = f[i + 2] * 8;
+      const cap = v[a + 7] > 7;
+      const priority = cap ? P.rank[layer] * 0.001 : 0;
       const ax = t[a] - 0.5,
         ay = t[a + 1] - 0.5,
         bx = t[b] - 0.5,
@@ -71,7 +73,7 @@
             q = (ux * (y - ay) - uy * (x - ax)) * inv,
             k = 1 - p - q;
           if (p < 0 || q < 0 || k < 0) continue;
-          const z = k * t[a + 2] + p * t[b + 2] + q * t[d + 2],
+          const z = k * t[a + 2] + p * t[b + 2] + q * t[d + 2] + priority,
             index = w * y + x;
           if (z <= depth[index]) continue;
           const dim = glass && (all || (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 < r2);
@@ -111,7 +113,8 @@
             h16 = h8 * h8,
             h32 = h16 * h16;
           const rim = (1 - nz) ** 2;
-          const shine = (h32 * h32 * 77 + h16 * 24) * (0.6 + 0.4 * ao) + 16 * rim;
+          const shine = cap ? 6 : (h32 * h32 * 77 + h16 * 24) * (0.6 + 0.4 * ao) + 16 * rim;
+          if (cap) diffuse = diffuse * 0.62 + 0.42;
           const focus = highlight ? 0.12 + 0.52 * rim : 0;
           const j = 4 * index;
           output[j] = dim
@@ -123,6 +126,10 @@
           output[j + 2] = dim
             ? 65 + 50 * diffuse
             : (1 - focus) * (B * diffuse + shine + rim * 21 + (layer === 1 ? 45 : 0)) + focus * 148;
+          if (cap && layer === 0) {
+            output[j + 1] += 29;
+            output[j + 2] += 41;
+          }
           output[j + 3] = 255;
         }
     }
@@ -146,7 +153,8 @@
         surface(p, c, view, projected, colors, depth, fast, selected);
       }
       for (const p of data.parts) if (p.layer !== 0) draw(p);
-      draw(data.byKey.get('FJ2629'));
+      const gland = data.byKey.get('FJ2629');
+      if (gland) draw(gland);
       const radius = Math.max(2, Math.round(c.scale * 1.2));
       const offsets = [radius, -radius, radius * w, -radius * w, 1 + w, -1 + w, 1 - w, -1 - w];
       for (let y = 0, i = 0; y < h; y++)

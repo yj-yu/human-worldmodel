@@ -102,7 +102,7 @@
   }
   // Fit the gland and duct where present. A remote probe or an empty
   // region still needs a useful frame (e.g. the tip of the spleen).
-  function planeFrame(cut, width, height, anchor = null, zoom = 1, all = false) {
+  function planeFrame(cut, width, height, anchor = null, zoom = 1, all = false, anterior = 1) {
     const core = cut.result.filter((r) => r.part.layer < 2 && r.loops.length);
     const rows = all || !core.length ? cut.result : core;
     let y0 = Infinity,
@@ -124,8 +124,8 @@
     const cz = anchor && zoom > 1 ? anchor[2] : (z0 + z1) / 2;
     return {
       scale,
-      project: (p) => [width / 2 + (p[2] - cz) * scale, height / 2 - (p[1] - cy) * scale],
-      point: (u, v) => [cut.x, cy - (v - height / 2) / scale, cz + (u - width / 2) / scale],
+      project: (p) => [width / 2 + (p[2] - cz) * scale * anterior, height / 2 - (p[1] - cy) * scale],
+      point: (u, v) => [cut.x, cy - (v - height / 2) / scale, cz + (anterior * (u - width / 2)) / scale],
     };
   }
   // A cut segment lies on a real triangle. Snap to the closest point

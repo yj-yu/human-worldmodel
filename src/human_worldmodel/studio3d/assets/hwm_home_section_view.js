@@ -133,7 +133,7 @@
         ? t(part.ko, part.name) + ' · ' + part.key
         : t('구조를 직접 누르거나 목록에서 고르세요', 'Tap a structure or choose from the list');
       panel.dataset.part = part?.key || '';
-      scope.querySelector('[data-hm="pancreas-study"]').hidden = part?.key !== 'FJ2629';
+      scope.querySelector('[data-hm="pancreas-study"]').hidden = !S.Pancreas.keys.includes(part?.key);
       button('solo').disabled = !id;
       press('solo', state.solo);
     }

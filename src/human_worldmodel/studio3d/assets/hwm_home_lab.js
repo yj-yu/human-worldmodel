@@ -2599,7 +2599,8 @@
         if (!b || b.disabled) return;
         const k = b.dataset.hm;
         try {
-          if (k === 'pancreas-study' && !busyNow()) return a.blood({ pancreas: true });
+          if (k === 'pancreas-study' && !busyNow())
+            return a.blood({ pancreas: true, structure: $('section').dataset.part });
           if (k === 'blood-study' && !busyNow()) return a.blood({ blood: true });
           if (k === 'deck-weather') {
             if (M.outside(player.p) && !busyNow()) changeWeather(B.nextSky(sky));

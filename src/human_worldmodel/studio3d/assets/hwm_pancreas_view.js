@@ -15,7 +15,7 @@
   const btn = (k, s, label = s) => `<button type="button" data-pn="${k}" aria-label="${label}">${s}</button>`;
   const icon = (k, name, label) => btn(k, V.icon(name, 15), label);
   function toolbar(t) {
-    const options = [t('표면', 'Surface'), t('투시창', 'Window'), t('안쪽', 'Inside')];
+    const options = [t('표면', 'Surface'), t('투시창', 'Window'), t('안쪽', 'Inside'), t('절단', 'Cut')];
     return `<div id="pn-tools">
     <div class="ch-pills" role="group" aria-label="${t('실질 표시', 'Parenchyma view')}">${options.map((s, i) => btn('mode' + i, s)).join('')}</div>
     ${btn('csv', V.icon('data', 14) + ' CSV', t('표면 거리와 단면 CSV', 'Surface distance and section CSV'))}
@@ -27,9 +27,22 @@
      <div id="pn-stage">
       <canvas id="pn-image" tabindex="0" role="img" aria-label="${t('3D 췌장 · 화살표로 회전, Shift와 화살표로 창 이동, 더하기와 빼기로 확대와 축소, Enter로 중앙 측정', '3D pancreas · arrows rotate, Shift and arrows move window, plus and minus zoom, Enter samples centre')}"></canvas>
       <canvas id="pn-marks" aria-hidden="true"></canvas>
+      <div id="pn-empty" hidden>${t('남은 쪽에 표시할 구조가 없습니다. 절단 위치나 층을 바꿔 보세요.', 'No visible surface on this side. Move the cut or change layers.')}</div>
       <div class="pn-badge"><b>${t('췌장', 'Pancreas')}</b><span id="pn-status" role="status"></span>${btn('retry', t('다시 시도', 'Retry'))}</div>
       <div class="pn-zoom">${icon('out', 'remove', t('축소', 'Zoom out'))}<output id="pn-power"></output>${icon('in', 'add', t('확대', 'Zoom in'))}${icon('reset', 'reset', t('시점 초기화', 'Reset view'))}</div>
+      <div class="pn-cut-tools" hidden>
+       ${btn('flip', t('반대쪽', 'Flip'), t('반대쪽 절단면 보기', 'Show the other cut face'))}
+       ${btn('align', t('단면 정면', 'Face on'))}
+      </div>
       <div class="pn-views">${btn('front', t('앞', 'Front'))}${btn('back', t('뒤', 'Back'))}${btn('above', t('위', 'Top'))}</div>
+     </div>
+     <div id="pn-strip" hidden>
+      <div><span id="pn-kept"></span><b id="pn-volume"></b></div>
+      <div class="pn-area-graph">
+       <canvas id="pn-profile" aria-hidden="true"></canvas>
+       <input type="range" id="pn-saw" step="0.1" aria-label="${t('실질 단면적 곡선 위 절단 위치 (mm)', 'Cut position on the parenchyma area curve (mm)')}">
+      </div>
+      <div class="pn-offset-box"><span>${t('절단 위치', 'Position')}</span><output for="pn-saw" id="pn-offset"></output></div>
      </div>
      <div id="pn-controls">
       <div class="pn-layers" role="group" aria-label="${t('장기와 혈관 표시', 'Organ and vessel layers')}">
@@ -142,12 +155,12 @@
       }
     }
   }
-  function plane(canvas, t, cut, sample, level, anchor) {
+  function plane(canvas, t, cut, sample, level, anchor, anterior) {
     const frame = pen(canvas);
     if (!frame) return null;
     const { g, w, h } = frame;
     const linked = sample && Math.abs(sample.point[0] - cut.x) < 1e-5;
-    const map = S.PancreasSlice.planeFrame(cut, w, h, anchor, level === 2 ? 3 : 1, level === 0);
+    const map = S.PancreasSlice.planeFrame(cut, w, h, anchor, level === 2 ? 3 : 1, level === 0, anterior);
     const { scale: s, project } = map;
     const origin = project([0, 0, 0]);
     const mm = s > 12 ? 1 : s > 5 ? 5 : 10;
@@ -173,9 +186,9 @@
     }
     g.fillStyle = '#b2c9d6';
     g.textAlign = 'left';
-    g.fillText(t('뒤', 'P'), 9, 16);
+    g.fillText(anterior > 0 ? t('뒤', 'P') : t('앞', 'A'), 9, 16);
     g.textAlign = 'right';
-    g.fillText(t('앞', 'A'), w - 9, 16);
+    g.fillText(anterior > 0 ? t('앞', 'A') : t('뒤', 'P'), w - 9, 16);
     ruler(g, s, 10, h - 10);
     return map;
   }
@@ -217,7 +230,7 @@
           g.stroke();
         }
     }
-    if (sample) {
+    if (sample && (view.mode !== 3 || (sample.point[0] - cut.x) * view.face <= 1e-5)) {
       const a = c.project(sample.point),
         b = c.project(sample.near.other);
       if (!view.solo && view.layers[1] && sample.near.distance > 0.01) {
@@ -236,5 +249,36 @@
     }
     ruler(g, c.scale, 17, h - 19);
   }
-  S.PancreasView = Object.freeze({ markup, toolbar, layers, colors, overlay, plane });
+  // A top-down graph of area against anatomic X, coloured on the retained
+  // half. Heights describe parenchyma only. The duct has a separate scale.
+  function profile(canvas, series, x, face, current) {
+    const frame = pen(canvas);
+    if (!frame) return;
+    const { g, w, h } = frame;
+    const { area, start, end, peak } = series;
+    const x0 = ((x - start) / (end - start)) * w,
+      base = h - 4;
+    const y = (a) => base - (h - 9) * Math.min(1, a / peak);
+    g.beginPath();
+    g.moveTo(0, base);
+    for (let i = 0; i < area.length; i++) g.lineTo((i * w) / (area.length - 1), y(area[i]));
+    g.lineTo(w, base);
+    g.fillStyle = '#23394b';
+    g.fill();
+    g.lineWidth = 1.3;
+    g.strokeStyle = '#5d788e';
+    g.stroke();
+    g.save();
+    g.clip();
+    const band = g.createLinearGradient(0, 0, 0, h);
+    band.addColorStop(0, '#ffc980');
+    band.addColorStop(1, '#b56f3f');
+    g.fillStyle = band;
+    if (face > 0) g.fillRect(0, 0, x0, h);
+    else g.fillRect(x0, 0, w - x0, h);
+    g.restore();
+    line(g, [x0, 1], [x0, base + 2], '#cafff7', 1.5);
+    dot(g, [x0, y(current)], '#80f4df', 4.6);
+  }
+  S.PancreasView = Object.freeze({ markup, toolbar, layers, colors, overlay, plane, profile });
 })(globalThis.HWMStudio);

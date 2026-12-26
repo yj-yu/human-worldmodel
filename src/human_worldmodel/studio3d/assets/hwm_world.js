@@ -2295,6 +2295,8 @@
       } else if (k === 'play') play(!st.playing);
       else if (k === 'impact' || k === 'peak')
         setTime(st.result.effects[st.metric][k === 'impact' ? 'impact' : 'max']);
+      else if (k === 'pancreas-study' && S.Pancreas.keys.includes(st.part?.key))
+        panels.open('challenge-lab', { pancreas: true, structure: st.part.key });
       else if (stage.command(k)) {
         layout();
         $('layers').innerHTML = Stage.layers(st);
@@ -2717,6 +2719,7 @@
       ['#world/wrist-evidence', ['wrist-forecast', { evidence: true }]],
       ['#world/wrist-slice', ['wrist-lab', { scene: 'slice' }]],
       ['#world/pancreas', ['challenge-lab', { pancreas: true }]],
+      ['#world/pancreas-cut', ['challenge-lab', { pancreas: true, cutaway: true }]],
       ['#world/pancreatic-duct', ['challenge-lab', { pancreas: true, duct: true }]],
       ['#world/islet', ['challenge-lab', { scope: true }]],
       ['#world/islet-sections', ['challenge-lab', { scope: true, sections: true }]],

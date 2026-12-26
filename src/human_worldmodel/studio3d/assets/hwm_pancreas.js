@@ -87,6 +87,7 @@
       focus: [-3, 6, 9],
       radius: 36,
       mode: 1,
+      face: 1,
       layers: groups.map(() => true),
       solo: null,
       light: 0,
@@ -179,6 +180,9 @@
   }
   // Match the orthographic drawing pass. Projected depth resolves overlaps.
   // In a viewing window the duct and neighbouring structures take priority.
+  // Coplanar cut faces can overlap. Resolve them in the same order as
+  // the section map while retaining the exact point for measurement.
+  const rank = [3, 6, 5, 4, 2, 1];
   function pick(data, view, camera, x, y) {
     const through = !view.solo && camera.through(x, y);
     const rx = (x - camera.h) / camera.scale,
@@ -215,9 +219,11 @@
           s = (uy * t[a] - ux * t[a + 1]) / det;
         if (r < 0 || s < 0 || r + s > 1) continue;
         const depth = t[a + 2] * (1 - r - s) + t[b + 2] * r + t[c + 2] * s;
-        if (!hit || depth > hit.depth) {
+        const cap = i / 3 >= part.capStart;
+        const order = cap ? rank[part.layer] : 0;
+        if (!hit || depth + order * 0.001 > hit.depth + hit.order * 0.001) {
           const point = axes.map((j) => camera.right[j] * rx + camera.up[j] * ry + camera.eye[j] * depth);
-          hit = { part, point, face: i / 3, depth };
+          hit = { part: part.origin || part, point, face: i / 3, depth, cap, order };
         }
       }
       if (mask) gland = hit;
@@ -228,6 +234,7 @@
   S.Pancreas = Object.freeze({
     keys,
     groups,
+    rank,
     center,
     at,
     clip,

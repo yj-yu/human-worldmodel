@@ -243,6 +243,7 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
     "hwm_pancreas_gl.js",
     "hwm_pancreas_cpu.js",
     "hwm_pancreas_slice.js",
+    "hwm_pancreas_cut.js",
     "hwm_pancreas_view.js",
     "hwm_pancreas_lab.js",
     "hwm_challenge_data.js",

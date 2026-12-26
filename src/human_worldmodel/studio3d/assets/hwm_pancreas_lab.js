@@ -35,20 +35,84 @@
       const value = cut.area(k);
       return value === null ? '—' : value.toFixed(k === 'FJ2629' ? 1 : 2) + ' mm²';
     }
+    // Keep the original atlas for distances. Only draw/pick on the half
+    // actually shown. Reuse the cut while changing camera or lighting.
+    let clipped = null;
+    function shown() {
+      if (view.mode !== 3) return data;
+      if (!clipped) clipped = S.PancreasCut.clip(data, cut, view.face);
+      return clipped;
+    }
+    function cutCamera(align = false) {
+      view.mode = 3;
+      view.yaw = view.face * (align ? Math.PI / 2 : 1.08);
+      view.pitch = align ? 0 : 0.175;
+      view.pan = [0, 0];
+      const ctr = C.planeFrame(cut, 320, 160, null, 1).point(160, 80);
+      const c = camera(),
+        [x, y] = c.project(ctr);
+      const bias = align ? 0 : view.face * 13;
+      view.pan = [(c.width / 2 - x) / c.scale + bias, (c.height / 2 - y) / c.scale];
+    }
+    function probe3D(x, y) {
+      const hit = P.pick(shown(), view, camera(), x, y);
+      if (hit?.cap) hit.point[0] = cut.x;
+      // Selecting the curved surface of a cut organ should not eat into
+      // the remaining half. The explicit To point command moves the cut.
+      select(hit, view.mode !== 3 || hit?.cap);
+    }
+    function slideTo(x) {
+      guide = view.mode !== 3;
+      set('guide', guide);
+      if (view.mode === 3) {
+        const c = camera(),
+          delta = x - cut.x;
+        pan(-delta * c.scale * c.right[0], delta * c.scale * c.up[0]);
+      }
+      slice(x);
+      explainProbe();
+      if (view.mode === 3) draw(true);
+    }
+    let geometry = null;
+    function readVolume() {
+      const A = S.PancreasCut;
+      const gland = data.byKey.get('FJ2629');
+      const full = A.volume(gland);
+      const kept = A.volume(shown().byKey.get('FJ2629'));
+      return { gland, full, kept, side: view.face > 0 ? 'right' : 'left' };
+    }
+    function redrawMeter() {
+      if (!active || !cut || view.mode !== 3) return;
+      const { gland, full, kept } = readVolume();
+      if (geometry?.gland !== gland) {
+        geometry = { gland, series: S.PancreasCut.profile(gland, ...C.span(data)) };
+      }
+      el('kept').textContent =
+        view.face > 0 ? t('오른쪽 실질', 'Right portion') : t('왼쪽 실질', 'Left portion');
+      const value = (kept / 1000).toFixed(1) + ' cm³ · ' + Math.round((100 * kept) / full) + '%';
+      el('volume').textContent = value;
+      el('saw').setAttribute(
+        'aria-valuetext',
+        el('offset').textContent + ' · ' + el('kept').textContent + ' ' + value,
+      );
+      V.profile(el('profile'), geometry.series, cut.x, view.face, cut.area('FJ2629'));
+    }
     function redrawPlane() {
       if (!active || !cut) return;
-      planeMap = V.plane(el('plane'), t, cut, sample, level, anchor);
+      const anterior = view.mode === 3 ? -view.face : 1;
+      el('plane').dataset.anterior = anterior > 0 ? 'right' : 'left';
+      planeMap = V.plane(el('plane'), t, cut, sample, level, anchor, anterior);
       V.overlay(marks, t, view, cut, sample, guide);
+      redrawMeter();
     }
     function slice(x) {
+      clipped = null;
       cut = C.section(data, x);
       anchor = sample && Math.abs(sample.point[0] - x) < 1e-5 ? sample.point : null;
-      el('probe-note').textContent = t(
-        '모든 층의 단면입니다. 윤곽선을 눌러 췌관까지의 최단 거리를 재세요.',
-        'Tap a contour on this all-layer section to measure the shortest distance to the duct.',
-      );
       const position = x + P.center[0];
-      slider.value = String(position);
+      el('saw').value = slider.value = String(position);
+      el('saw').setAttribute('aria-valuetext', position.toFixed(1) + ' mm');
+      el('offset').textContent = position.toFixed(1) + ' mm';
       slider.setAttribute('aria-valuetext', position.toFixed(1) + ' mm');
       el('level').textContent = 'X ' + position.toFixed(1) + ' mm';
       el('area').textContent = area('FJ2629');
@@ -67,8 +131,28 @@
       stage.dataset.plane = position.toFixed(3);
       redrawPlane();
     }
+    function explainProbe() {
+      const note = el('probe-note');
+      const removed = sample && view.mode === 3 && (sample.point[0] - cut.x) * view.face > 1e-5;
+      const text = removed
+        ? t(
+            '선택한 점은 잘라 낸 쪽에 있습니다. 선택점으로 돌아가면 다시 볼 수 있습니다.',
+            'The probe lies in the removed half. Choose To point to bring it back.',
+          )
+        : sample?.cap
+          ? t(
+              '절단면 위에서 고른 점부터 원래 췌관 표면까지의 3D 거리입니다.',
+              '3D distance from the cut-face probe to the original duct surface.',
+            )
+          : t(
+              '모든 층의 단면입니다. 윤곽선을 눌러 췌관까지의 최단 거리를 재세요.',
+              'Tap a contour on this all-layer section to measure the shortest distance to the duct.',
+            );
+      if (note.textContent !== text) note.textContent = text;
+    }
     function controls() {
-      for (let i = 0; i < 3; i++) set('mode' + i, view.mode === i);
+      explainProbe();
+      for (let i = 0; i < 4; i++) set('mode' + i, view.mode === i);
       for (let i = 0; i < P.groups.length; i++)
         set('layer' + i, view.solo ? P.groups[i].includes(view.solo) : view.layers[i]);
       for (let j = 0; j < 3; j++) set('scale' + j, j === level);
@@ -89,6 +173,19 @@
           ? t('원 안을 끌어 투시창 이동 · 밖은 회전', 'Drag inside to move the window, outside to rotate')
           : t('끌어 회전', 'Drag to rotate')) +
         t(' · 탭으로 측정 · 두 손가락으로 확대와 이동', ' · Tap to measure · Pinch and pan');
+      const cutting = view.mode === 3;
+      const orientation = cutting && view.face === 1 ? 'left' : 'right';
+      if (el('plane').dataset.anterior !== orientation) redrawPlane();
+      root.querySelector('.pn-cut-tools').hidden = !cutting;
+      root.querySelector('.pn-views').hidden = cutting;
+      el('radius').parentElement.hidden = cutting;
+      el('strip').hidden = !cutting;
+      redrawMeter();
+      if (cutting)
+        el('tip').textContent = t(
+          '실질 단면적 곡선을 끌어 절단 위치를 바꾸세요. 색이 채워진 쪽의 부피가 표시됩니다.',
+          'Drag the area curve to move the cut. Volume refers to the coloured side.',
+        );
       btn('retry').hidden = loading || data.detail;
       el('status').textContent = loading
         ? t('세밀하게 불러오는 중', 'Loading detail')
@@ -97,7 +194,9 @@
           : t('기본 메시', 'Overview');
       el('count').textContent = data.triangles.toLocaleString('en-US') + t('개 삼각형', ' triangles');
       stage.dataset.resolution = data.detail ? 'full' : 'overview';
-      stage.dataset.mode = ['surface', 'window', 'inside'][view.mode];
+      stage.dataset.mode = ['surface', 'window', 'inside', 'cut'][view.mode];
+      stage.dataset.face = cutting ? String(view.face) : '';
+      stage.dataset.kind = sample ? (sample.cap ? 'cut' : 'surface') : '';
       stage.dataset.solo = view.solo || '';
       stage.dataset.part = sample?.part.key || '';
     }
@@ -127,7 +226,9 @@
       }
       const c = P.frame(view, width, height);
       ctx ||= canvas.getContext('2d', { alpha: false });
-      const args = [ctx, data, view, c, motion, sample?.part.key];
+      const display = shown();
+      el('empty').hidden = view.mode !== 3 || display.parts.some((p) => P.visible(view, p));
+      const args = [ctx, display, view, c, motion, sample?.part.key];
       try {
         renderer.render(...args);
       } catch (err) {
@@ -155,11 +256,6 @@
       partMenu.title = partMenu.selectedOptions[0]?.text || '';
       el('distance').textContent = sample ? sample.near.distance.toFixed(2) + ' mm' : '—';
       if (!sample) view.solo = null;
-      if (sample && !link)
-        el('probe-note').textContent = t(
-          '윤곽선을 누르면 3D 측정점도 이동합니다. 거리는 췌관 표면까지의 최단 직선입니다.',
-          'Tap a contour to move the 3D probe. Distance is measured to the nearest duct surface.',
-        );
       if (link && sample) slice(sample.point[0]);
       else redrawPlane();
       controls();
@@ -209,8 +305,8 @@
         });
       }
       const [lo, hi] = C.span(data);
-      slider.min = String(lo + P.center[0]);
-      slider.max = String(hi + P.center[0]);
+      el('saw').min = slider.min = String(lo + P.center[0]);
+      el('saw').max = slider.max = String(hi + P.center[0]);
       const prev = cut?.x;
       if (old) {
         const part = data.byKey.get(old.part.key);
@@ -220,8 +316,19 @@
         select({ part, point: next }, follow);
       } else {
         slice(prev ?? -12);
-        if (initial) landmark(params.duct ? 'FJ2630' : 'FJ2629');
-        else select(null, false);
+        if (initial) {
+          const key = P.keys.includes(params.structure)
+            ? params.structure
+            : params.duct
+              ? 'FJ2630'
+              : 'FJ2629';
+          landmark(key);
+          if (params.cutaway) {
+            view.zoom = 1.55;
+            cutCamera();
+            controls();
+          }
+        } else select(null, false);
       }
     }
     async function refine() {
@@ -238,6 +345,7 @@
     function csv() {
       const point = sample ? globalPoint(sample.point) : ['', '', ''];
       const other = sample ? globalPoint(sample.near.other) : ['', '', ''];
+      const tissue = view.mode === 3 ? readVolume() : null;
       const row = [
         'BodyParts3D v4.0 DBCLS CC BY 4.0',
         data.detail ? 'reference' : 'overview',
@@ -248,9 +356,13 @@
         cut.x + P.center[0],
         cut.area('FJ2629') ?? '',
         cut.area('FJ2630') ?? '',
+        sample ? (sample.cap ? 'cut' : 'surface') : '',
+        tissue?.side ?? '',
+        tissue?.kept ?? '',
+        tissue?.full ?? '',
       ];
       const head =
-        'source,resolution,selected_key,point_x_mm,point_y_mm,point_z_mm,nearest_duct_x_mm,nearest_duct_y_mm,nearest_duct_z_mm,distance_mm,plane_x_mm,parenchyma_area_mm2,duct_area_mm2';
+        'source,resolution,selected_key,point_x_mm,point_y_mm,point_z_mm,nearest_duct_x_mm,nearest_duct_y_mm,nearest_duct_z_mm,distance_mm,plane_x_mm,parenchyma_area_mm2,duct_area_mm2,point_kind,retained_side,retained_mm3,parenchyma_mm3';
       const text = head + '\n' + row.map((v) => (typeof v === 'number' ? v.toFixed(6) : v)).join(',') + '\n';
       save(new Blob([text], { type: 'text/csv;charset=utf-8' }), 'pancreas-section.csv');
     }
@@ -281,6 +393,7 @@
     }
     function reset() {
       view = P.initial();
+      clipped = null;
       guide = false;
       if (sample) view.focus = sample.point.slice();
       controls();
@@ -300,10 +413,27 @@
         controls();
         return;
       }
-      if (key.startsWith('mode')) {
+      if (key === 'flip' || key === 'align') {
+        if (key === 'flip') {
+          view.face *= -1;
+          clipped = null;
+        }
+        cutCamera(key === 'align');
+      } else if (key.startsWith('mode')) {
+        const from = view.mode;
         view.mode = +key.at(-1);
-        view.solo = null;
-        view.layers[0] = true;
+        if (view.mode === 3) {
+          guide = false;
+          if (from !== 3) view.zoom = 1.55;
+          cutCamera();
+        } else {
+          view.solo = null;
+          view.layers[0] = true;
+          if (from === 3) {
+            const init = P.initial();
+            Object.assign(view, { yaw: init.yaw, pitch: init.pitch, zoom: 1, pan: [0, 0] });
+          }
+        }
       } else if (key.startsWith('layer')) {
         const i = +key.at(-1);
         if (view.solo) {
@@ -374,11 +504,8 @@
       e.stopPropagation();
     });
     partMenu.addEventListener('change', () => landmark(partMenu.value));
-    slider.addEventListener('input', () => {
-      guide = true;
-      set('guide', true);
-      slice(slider.valueAsNumber - P.center[0]);
-    });
+    for (const target of [slider, el('saw')])
+      target.addEventListener('input', () => slideTo(target.valueAsNumber - P.center[0]));
     for (const name of ['radius', 'light'])
       el(name).addEventListener('input', (e) => {
         const val = e.target.valueAsNumber;
@@ -440,7 +567,7 @@
         action = { x, y, kind: 'pan', moved: true };
       } else {
         action = null;
-        if (active && click) select(P.pick(data, view, camera(), ...xy(e)));
+        if (active && click) probe3D(...xy(e));
         if (active) draw();
       }
     }
@@ -464,8 +591,7 @@
         if (e.shiftKey) moveLens(dx * 9, dy * 9);
         else orbit(dx * 12, dy * 12);
       } else if (['+', '=', '-'].includes(e.key)) zoom(e.key === '-' ? 0.84 : 1.19);
-      else if (e.key === 'Enter')
-        select(P.pick(data, view, camera(), stage.clientWidth / 2, stage.clientHeight / 2));
+      else if (e.key === 'Enter') probe3D(stage.clientWidth / 2, stage.clientHeight / 2);
       else if (e.key === 'Home') reset();
       else return;
       e.preventDefault();
@@ -481,6 +607,7 @@
     });
     size.observe(stage);
     size.observe(el('plane'));
+    size.observe(el('profile'));
     function show(on) {
       active = on;
       if (on) {

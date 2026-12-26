@@ -8338,6 +8338,80 @@ def test_two_meal_plot_edits_the_selected_assays_but_never_the_study(staged_page
     assert page.inner_text("#w-events") == events
 
 
+def test_pancreas_cut_respects_the_atlas_axis_and_updates_both_halves(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/pancreas-cut", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#pn-stage[data-mode="cut"][data-resolution="full"]')
+    page.context.set_offline(True)
+
+    def press(key):
+        page.locator(f'[data-pn="{key}"]:visible').click()
+
+    def export():
+        with page.expect_download() as handle:
+            press("csv")
+        return next(csv.DictReader(io.StringIO(handle.value.path().read_text())))
+
+    stage = page.locator("#pn-stage")
+    plane = page.locator("#pn-plane")
+    assert plane.get_attribute("data-anterior") == "left"
+    all_right = export()
+    assert all_right["point_kind"] == "surface"
+    assert all_right["retained_side"] == "right"
+    assert float(all_right["parenchyma_mm3"]) == pytest.approx(65024.751168)
+    assert "74%" in page.inner_text("#pn-volume")
+    press("flip")
+    left = export()
+    assert left["retained_side"] == "left"
+    assert plane.get_attribute("data-anterior") == "right"
+    assert left["plane_x_mm"] == all_right["plane_x_mm"]
+    assert left["distance_mm"] == all_right["distance_mm"]
+    assert float(left["retained_mm3"]) + float(all_right["retained_mm3"]) == pytest.approx(
+        float(left["parenchyma_mm3"]), abs=0.001
+    )
+    press("align")
+    page.click("#pn-image")
+    picked = export()
+    assert picked["point_kind"] == "cut"
+    assert picked["point_x_mm"] == picked["plane_x_mm"]
+    page.press("#pn-saw", "Home")
+    assert "100%" in page.inner_text("#pn-volume")
+    assert page.input_value("#pn-x") == page.input_value("#pn-saw")
+    page.press("#pn-saw", "End")
+    assert float(export()["retained_mm3"]) == 0
+    press("locate")
+    assert export() == picked
+    page.set_viewport_size({"width": 320, "height": 690})
+    for key in ["#pn-card", "#pn-tools", "#pn-strip", "#pn-controls", "#ch-root"]:
+        assert page.locator(key).evaluate("n=>n.clientWidth>=n.scrollWidth-1")
+    press("reset")
+    assert stage.get_attribute("data-mode") == "window"
+    assert export()["retained_mm3"] == ""
+
+
+def test_whole_body_selection_enters_the_same_pancreas_part(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base, wait_until="domcontentloaded")
+    page.wait_for_selector("#w-surface canvas:visible")
+    page.wait_for_selector("#opening", state="hidden")
+    page.keyboard.press("s")
+    page.click('[data-w="section-to-1108"]')
+    for value, key in (("870", "FJ2629"), ("871", "FJ2630")):
+        page.select_option("#w-cross-part", value)
+        page.click('[data-w="pancreas-study"]')
+        page.wait_for_selector('#pn-stage[data-resolution="full"]')
+        assert page.input_value("#pn-part") == key
+        page.keyboard.press("Escape")
+        assert page.input_value("#w-cross-part") == value
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().section.plane") == [0, -1, 0, 1.108]
+
+
 def test_pancreas_lazy_verified_study_probes_the_same_surface_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

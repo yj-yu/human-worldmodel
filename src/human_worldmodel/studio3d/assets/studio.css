@@ -67243,3 +67243,101 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #ch-root #pn-probe-note { min-height: 3.2em; }
 #ch-root .pn-right { gap: 8px; }
 #ch-root #pn-tip { text-wrap: pretty; }
+
+#pn-stage .pn-cut-tools {
+  display: flex;
+  position: absolute;
+  bottom: 12px;
+  right: 13px;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #99c1d72c;
+  border-radius: 11px;
+  background: #07131de8;
+}
+#ch-root #pn-stage [data-pn='flip'] { color: var(--ch-a); }
+#pn-card #pn-offset { min-width: 68px; }
+#pn-card #pn-saw { accent-color: #ffdf97; }
+@media (max-width: 510px) {
+  #pn-stage .pn-cut-tools { bottom: 7px; right: 7px; }
+  #ch-root #pn-tools button { padding-inline: 8px; }
+}
+@media (max-width: 375px) {
+  #ch-root #pn-tools button { padding-inline: 6px; }
+  #ch-root #pn-tools svg { display: none; }
+}
+
+#hwm-world #w-part [data-w='pancreas-study'] { color: #ffe2b5; border-color: #795735; }
+@media (max-width: 600px) {
+  #hwm-world #w-part:has([data-w='pancreas-study']) { gap: 3px; padding-inline: 7px; }
+  #hwm-world #w-part:has([data-w='pancreas-study']) [data-w='detail'] span,
+  #hwm-world #w-part [data-w='pancreas-study'] svg { display: none; }
+}
+
+#pn-strip {
+  display: grid;
+  grid-template-columns: minmax(133px,auto) 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 9px var(--pad);
+  min-height: 65px;
+  border-bottom: 1px solid var(--ch-stroke);
+  font-size: 12px;
+  color: #b9cfdc;
+}
+#pn-strip :is(b,output) {
+  display: block;
+  margin-top: 2px;
+  color: #ffce92;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#pn-strip .pn-offset-box { text-align: right; }
+#pn-strip #pn-offset { color: var(--ch-a); }
+.pn-area-graph {
+  position: relative;
+  height: 49px;
+  border-radius: 5px;
+  background: repeating-linear-gradient(90deg,#203849 0 1px, transparent 1px 10%);
+}
+.pn-area-graph:focus-within { outline: 2px solid var(--ch-a); }
+.pn-area-graph :is(canvas,input) {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+#ch-root #pn-saw {
+  appearance: none;
+  opacity: 0;
+  margin: 0;
+  padding: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+#ch-root #pn-saw::-webkit-slider-thumb { appearance: none; width: 1px; height: 47px; }
+#ch-root #pn-saw::-moz-range-thumb { width: 1px; height: 47px; border: none; }
+#pn-card #pn-strip:not([hidden]) + #pn-controls .pn-sliders { grid-template-columns: 1fr; }
+@media (max-width: 510px) {
+  #pn-strip { padding-block: 6px 7px; gap: 8px; grid-template-columns: auto 1fr auto; }
+  #pn-strip :is(b,output) { font-size: 13px; }
+  #pn-card #pn-offset { min-width: 61px; }
+  #pn-strip span { font-size: 11.5px; }
+}
+@media (max-width: 375px) {
+  #pn-strip :is(b,output) { font-size: 12px; }
+}
+
+#pn-empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(82%, 310px);
+  color: #c0d8ea;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 14px;
+  pointer-events: none;
+}

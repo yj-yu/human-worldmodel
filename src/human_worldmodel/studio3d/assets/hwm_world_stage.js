@@ -412,6 +412,7 @@
       const heading = ko ? p.ko : p.name;
       $('part').innerHTML = `<div class="w-part-title"><strong></strong><small></small></div>
         ${tool('center-part', t('구조를 화면 중앙에 확대', 'Frame structure'), 'targets')}
+        ${S.Pancreas.keys.includes(p.key) ? btn('pancreas-study', t('췌장 3D에서 보기', 'View near the pancreas'), icon('lens', 15) + `<span>${t('췌장 3D', 'Pancreas')}</span>`, 'w-add') : ''}
         ${btn('detail', t('아틀라스에서 열기', 'View in atlas'), icon('cube', 16) + `<span>${t('상세', 'Atlas')}</span>`, 'w-add')}
         ${tool('deselect', t('선택 해제', 'Clear selection'), 'close')}`;
       $('part').querySelector('strong').textContent = heading;
