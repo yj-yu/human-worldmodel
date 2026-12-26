@@ -39,6 +39,8 @@
       paths = layer(),
       bldg = layer(),
       basin = layer(),
+      baffles = layer(),
+      wells = layer(),
       town = layer();
     const roads = layer(),
       main = layer(),
@@ -128,6 +130,11 @@
         return [x, z];
       };
       const { lane, paving, portals, bambooBed, pits } = S.HanGarden;
+      for (const pit of pits.slice(0, 2)) {
+        const { ribs, boxes } = S.HanWetland.cells(pit);
+        for (const [u, v, w, l] of ribs) rectangle(to, baffles, u - w / 2, v - l / 2, u + w / 2, v + l / 2);
+        for (const [u, v, s] of boxes) rectangle(to, wells, u - s / 2, v - s / 2, u + s / 2, v + s / 2);
+      }
       for (const rect of paving) rectangle(to, terrace, ...rect);
       for (const [u, w] of portals) rectangle(to, galleries, u - w / 2, pits[3][1], u + w / 2, pits[3][3]);
       for (const side of [-1, 1]) {
@@ -285,6 +292,12 @@
           }
         }
         if (!nodeul && s > 1.34) {
+          fill(baffles, '#b9c496', '#688b7b');
+          stroke(baffles, '#759b7e', '#779789', 0.065, 0.38);
+          if (s > 3.7) {
+            fill(wells, '#559b9f', '#215b65');
+            stroke(wells, '#e9daba', '#b09c80', 0.136, 0.61);
+          }
           fill(terrace, '#daba96', '#6a574b');
           fill(canes, '#326848', '#659c70');
           fill(galleries, '#ad9e88', '#819392');

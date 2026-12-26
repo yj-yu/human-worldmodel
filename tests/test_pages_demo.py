@@ -396,6 +396,41 @@ def test_han_nodeul_round_trip_and_two_bridge_sidewalks_on_phone(staged_page):
     page.wait_for_selector('#hm-root[data-minute="13"]')
 
 
+def test_han_wetland_walk_from_home_uses_the_deck_and_keeps_its_stops_off_the_link(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 337, "height": 718})
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-input")
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hm-han [data-han="{key}"]:visible').click()
+
+    page.fill("#hm-input", "선유도공원에서 수련을 거쳐 정화원 데크와 갈대 수로를 지나 자작나무길까지 산책")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-han[data-checkpoints="5"][data-length="979.873"][data-minute="0"]')
+    assert page.eval_on_selector("#han-card", "e => e.scrollWidth <= e.clientWidth")
+    stops = page.inner_text("#han-stops")
+    assert all(label in stops for label in ("수련 옆", "정화원 데크", "갈대 수로", "자작나무길"))
+    tap("checkpoint-1")
+    page.wait_for_selector('#hm-han[data-place=lily][data-metres="612.013"]')
+    tap("route")
+    tap("checkpoint-3")
+    page.wait_for_selector('#hm-han[data-place=reed][data-metres="952.945"][data-minute="12"]')
+    tap("share")
+    assert page.input_value("#han-url").endswith("#world/seonyudo/reed")
+    tap("dismiss")
+    tap("route")
+    tap("checkpoint-4")
+    page.wait_for_selector('#hm-han[data-place=birch][data-metres="979.873"][data-minute="13"]')
+    tap("route")
+    tap("undo")
+    page.wait_for_selector('#hm-han[data-minute="0"][data-metres="0.000"]')
+
+
 def test_han_itinerary_previews_stops_and_only_saves_when_applied(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

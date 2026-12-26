@@ -71,6 +71,7 @@
     };
   }
   const seonyuFrame = Object.freeze(frame(-30, -25, 0.573));
+  const filterDeck = Object.freeze({ north: -33.2, south: -13.64, corner: 176.48, h: 9.77 });
   // The Stand faces the open lawn. The route, plan and seat geometry
   // share both aisles and their landings in the Nodeul frame.
   const nodeulStand = Object.freeze({
@@ -559,7 +560,32 @@
           .slice(0, -1)
           .map(([x, z]) => [x, ground, z]),
       );
-      trace(upper, 'walk', 4.3);
+      // Split only the last, straight waterside chord. Both landings
+      // are on this mapped walk, so a through walk keeps its distance.
+      const east = way(upper).map(([x, z]) => [x, ground, z]);
+      const [startBank, endBank] = east.slice(-2);
+      const localZ = ([x, , z]) => seonyuFrame.coord([x, z])[1];
+      const landingAt = (v) =>
+        mix(startBank, endBank, (v - localZ(startBank)) / (localZ(endBank) - localZ(startBank)));
+      const { north, south, corner, h } = filterDeck;
+      const entry = landingAt(north),
+        exit = landingAt(south);
+      east.splice(-1, 0, entry, exit);
+      path(upper, 'walk', 4.3, east);
+      // A modelled side walk at water level. Service ledges in the
+      // other cells have no route edges. Both ends return to the rim.
+      const deckAt = (x, z, y = h) => seonyuFrame.point(x, z, y);
+      path('reed-deck', 'court', 2.34, [
+        entry,
+        deckAt(200.48, north, ground),
+        deckAt(194.56, north),
+        deckAt(187.18, north),
+        deckAt(corner, north),
+        deckAt(corner, south),
+        deckAt(194.56, south),
+        deckAt(200.48, south, ground),
+        exit,
+      ]);
       for (const i of [
         73552127, 304310853, 304310855, 304310856, 304321887, 304321888, 304321889, 304321891, 304321892,
         338579984,
@@ -673,11 +699,15 @@
       title('bamboo', '대나무길', 'Bamboo walk', 'garden-walk', 2, 2.14, 19, gardenLevel(-73.74, 9.53));
       title('brick', '정원 안쪽', 'Inner garden', 'garden-walk', 4, -1, 14, gardenLevel(-42.16, 8.36));
       title('pond', '수생식물원', 'Aquatic garden', 304310856, 2, -0.99, 68, [-40, 11, -28], 0.58);
+      title('lily', '수련 옆', 'Water lilies', 304310856, 2, -0.25, 13, garden(5.27, -5.94, 9.81), 0.174);
       title('gallery', '이야기관', 'Story Hall', main, 15, -0.58, 73, [26, 15, 22]);
       title('shade', '녹색기둥의 정원', 'Colonnade', main, 16, -1.14, 60, [36, 10, 59], 0.54);
       title('ivy', '기둥 사이', 'Ivy walk', 'ivy-aisle', 6, 0.57, 15.6, garden(99, 32.4, 7.8));
       title('pavilion', '선유정', 'Seonyujeong', 338579984, 2, 0.32, 38, [84, 13, -43]);
-      title('water', '수질정화원', 'Purification garden', upper, 16, 2.29, 77, [135, 11, 54]);
+      title('water', '수질정화원', 'Purification garden', upper, 18, 1.53, 64, garden(185, -25, 10));
+      title('filter', '정화원 데크', 'Filter walk', 'reed-deck', 3, 1.945, 21, garden(181, -34, 10.1));
+      title('reed', '갈대 수로', 'Reed channel', 'reed-deck', 5, -1.663, 19, garden(174, -18, 9.9));
+      title('birch', '자작나무길', 'Birch walk', upper, 19, 0.425, 27, garden(201, -25, 11.8));
       title('gate', '양화대교 입구', 'Main gate', main, 19, -1.03, 17.5);
       title('park', '양화한강공원', 'Yanghwa riverside', 592121351, 0, 0.6, 84);
       title('store', '매점 앞', 'Park store walk', 270320112, 0, -0.85, 31, [-387.03, 7, 81.84], 0.30645);
@@ -833,6 +863,7 @@
     nodeulFrame,
     nodeulStand,
     seonyuFrame,
+    filterDeck,
     coordinate,
     polygon,
     pairs,

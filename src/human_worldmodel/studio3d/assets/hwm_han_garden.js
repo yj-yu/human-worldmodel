@@ -16,8 +16,7 @@
     brick = 0x965335,
     bronze = 0x554839,
     iron = 0x4d5757;
-  const pond = [-31, -16, 13, 24],
-    water = [161, -47, 200, 2],
+  const { pond, water } = S.HanWetland,
     court = [88, 14, 113, 56];
   const gardens = [
     [-116, 3, -37, 26],
@@ -96,84 +95,6 @@
     for (const u of [x, a]) box(u, (z + b) * 0.5, y, 0.48, top - y, b - z + 0.48, bedrock, mat, stone);
     for (const v of [z, b]) box((x + a) * 0.5, v, y, a - x, top - y, 0.48, bedrock, mat, stone);
   }
-  function tanks(m, d, op, green, rnd) {
-    const { p, box, slab } = op;
-    for (const wet of [false, true]) {
-      const rect = wet ? water : pond,
-        [x, z, a, b] = rect;
-      const y = wet ? 9.26 : 9.42;
-      // Submerged remnants of the concrete filtration cells.
-      walls(op, rect, y - 0.09, wet ? 10.37 : 10.25);
-      slab(...rect, y, wet ? 0x547e67 : 0x50867e, M.pond);
-      const pattern = wet
-        ? [
-            [-37, 0],
-            [-28, 1],
-            [-18, 0],
-            [-8, 1],
-          ]
-        : [
-            [-11, 1],
-            [8, 0],
-            [17, 1],
-          ];
-      for (const [v, gap] of pattern) {
-        box((x + a) / 2 + (gap ? 2 : -2), v, y - 0.02, a - x - 4, 0.5, 0.39, bedrock, M.stone, stone);
-        const from = x + (gap ? 4 : 0);
-        for (let i = from; i < a - (gap ? 0 : 4); i += 2.8) {
-          if (rnd() > 0.22) green.cover(p(i, v + 0.54, y - 0.04), 0.72 + rnd(), 5, 2.5);
-        }
-      }
-      for (const u of wet ? [168, 181, 193] : [-26, -17, -4, 8])
-        box(u, (z + b) / 2, y - 0.13, 0.34, 0.55, b - z, bedrock);
-      const end = wet ? 9 : 4;
-      for (let i = 0; i < end; i++) {
-        const v = z + 1.4 + i * 4.8;
-        for (let j = 0; j < 14; j++)
-          green.cover(
-            p((i % 2 ? x + 2 : a - 2) + (rnd() - 0.5) * 2, v + rnd() * 2, y - 0.07),
-            0.55 + 0.95 * rnd(),
-            5,
-            1.23,
-          );
-      }
-      for (let i = 0; i < (wet ? 23 : 34); i++) {
-        const u = x + 2 + (a - x - 4) * rnd(),
-          v = z + 2 + (b - z - 4) * rnd();
-        if (!wet && Math.abs(v + 1) < 2.9) continue;
-        for (let j = 0; j < 18; j++) {
-          const c = p(u + (rnd() - 0.5) * 2.6, v + (rnd() - 0.5) * 2.6, y + 0.03 + rnd() * 0.057);
-          const r = 0.12 + 0.21 * rnd();
-          d.disk(c, r, j % 3 === 0 ? 0x86a34a : j % 3 === 1 ? 0x689146 : 0x557c42, M.grass, 9);
-          if (j === 0) {
-            d.rod(c, add(c, up, 0.19), 0.043, 0xf4e2d1, M.stone, 7, 0.16, true);
-            d.disk(add(c, up, 0.21), 0.07, 0xf9be52, M.stone, 6);
-          }
-        }
-      }
-      if (wet) {
-        for (const u of [161, 200]) rail(m, [p(u, z, 10.31), p(u, b, 10.31)], 0.97, bronze, 2.5);
-        rail(m, [p(x, b, 10.31), p(a, b, 10.31)], 0.97, bronze);
-        for (let k = 0; k <= 5; k++) {
-          const v = z + 1.12 + k * 9;
-          box(180, v, y + 0.05, 38, 0.69, 1.26, 0x927d60, M.wood);
-        }
-        marker(m, p(194, 4.4, 9.9), angle, 15);
-      } else {
-        // Raise a plank walkway just above the path at the original crossing.
-        box(-9, -1, 9.73, 45.62, 0.539, 3.8, 0x9e7555, M.wood);
-        for (const v of [-2.89, 0.89]) rail(m, [p(-31, v, 10.27), p(13, v, 10.27)], 1.07, bronze, 2.52, 3);
-        for (const u of [-31, 13])
-          for (const [lo, hi] of [
-            [-16, -3.23],
-            [1.33, 24],
-          ])
-            rail(m, [p(u, lo, 10.33), p(u, hi, 10.33)], 0.88, iron, 2.52);
-        marker(m, p(15, 1.84, 9.91), angle - pi / 2, 14);
-      }
-    }
-  }
-
   // A hollow lane through the bamboo. Each culm has three tapered
   // internode runs. Keep the stems and lower shoots outside the walk.
   function grove(m, d, p, green) {
@@ -974,7 +895,7 @@
         (u >= 162 && u <= 229 && v >= 8 && v <= 45)
       );
     });
-    tanks(m, d, op, green, rnd);
+    S.HanWetland.draw(m, d, op, g, green);
     time(m, d, op, green);
     columns(m, d, op, green);
     round(m, op, green);
@@ -1003,7 +924,7 @@
   };
   function lens(code) {
     const pair = frames[code];
-    if (!Array.isArray(pair)) return null;
+    if (!Array.isArray(pair)) return S.HanWetland.lens(code);
     return { eye: frame.point(...pair.slice(0, 3)), target: frame.point(...pair.slice(3)) };
   }
   S.HanGarden = Object.freeze({

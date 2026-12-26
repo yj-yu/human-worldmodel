@@ -254,6 +254,12 @@
     },
     seonyudo: {
       white: '무지개다리 footbridge',
+      pond: '수생 식물원 연못 수련 수조 aquatic pond',
+      lily: '수생식물원 꽃 수련 연못 water lily flower',
+      water: '정수장 정화 수조 water purification garden',
+      filter: '수질정화원 정수장 수조 목재 데크 filter boardwalk',
+      reed: '수질정화원 정화원 데크 갈대 부들 channel reeds',
+      birch: '자작나무 길 둑길 수질정화원 birches promenade',
       shade: '초록기둥',
       gallery: '선유도 이야기관',
       ivy: '담쟁이길',
@@ -316,6 +322,12 @@
       time: ['시간정원', 'time garden'],
       bamboo: ['대나무', 'bamboo path'],
       gallery: ['선유도 이야기관'],
+      pond: ['연못', '수생 식물원', 'aquatic plant garden', 'pond'],
+      lily: ['수련', '수련꽃', '수련 옆길', '수련 연못', 'water lily', 'lilies'],
+      water: ['수질 정화원', '정화원', 'water purification garden'],
+      filter: ['정화데크', '정화원 목재 데크', '수질정화원 데크', 'filter deck', 'boardwalk'],
+      reed: ['갈대', '갈대길', '갈대밭', '갈대 옆', 'reeds'],
+      birch: ['자작나무', '자작나무 길', 'birch path', 'birches'],
       shade: ['녹색기둥', '초록기둥'],
       ivy: ['담쟁이길'],
       gate: ['정문', '공원 입구'],
@@ -348,11 +360,8 @@
     const round = back.test(s);
     s = s.replace(back, '').trim().replace(verbs, '').trim();
     const towards = /(?:까지|쪽으로|으로|에|로)$/u;
-    s = s
-      .replace(towards, '')
-      .trim()
-      .replace(/^(?:walk|stroll|go)\s+/u, '');
-    const dest = before !== s || /^(?:to|via)\s+/u.test(s);
+    s = s.replace(/^(?:walk|stroll|go)\s+/u, '');
+    const dest = before !== s || towards.test(s) || /^(?:to|via)\s+/u.test(s);
     const from = /^from\s+(.+?)\s+(?:to|via)\s+/u.exec(s) || /^(.+?)(?:에서|부터)\s*/u.exec(s);
     let origin = '';
     if (from) {
@@ -364,7 +373,7 @@
     const via = /^(.+?)\s+via\s+(.+)$/u.exec(s);
     if (via && !/\s+to\s+/u.test(via[2])) s = via[2] + ' → ' + via[1];
     const pieces = s.split(
-      /\s*(?:(?:을|를|에)?\s*(?:거쳐서?|지나서?|들러서?|들렀다가|경유해?|다음에?|그리고)|->|→|>|,|\b(?:and\s+then|then|via|to|and)\b)\s*/u,
+      /\s*(?:(?:을|를|에)?\s*(?:거쳐서?|지나서?|들러서?|들렀다가|경유해?|다음에?|그리고)|(?:와|과)(?=\s)|->|→|>|,|\b(?:and\s+then|then|via|to|and)\b)\s*/u,
     );
     if (pieces.length > 10 || !pieces.length || (!from && !dest && pieces.length < 2)) return null;
     const catalog = new Map();
@@ -375,8 +384,14 @@
         else catalog.set(key, n.code);
       }
     }
-    const resolve = (label) => catalog.get(term(label.trim().replace(/^the\s+/u, '')));
-    const stops = pieces.map(resolve),
+    // Some names (갈대 수로) end in what can also be a directional
+    // particle. Prefer the complete name before peeling a suffix.
+    const resolve = (label, last = false) => {
+      const text = label.trim().replace(/^the\s+/u, '');
+      const key = term(text);
+      return catalog.get(last && !catalog.has(key) ? term(text.replace(towards, '')) : key);
+    };
+    const stops = pieces.map((piece, i) => resolve(piece, i === pieces.length - 1)),
       start = from ? resolve(origin) : null;
     if ((from && !start) || stops.some((q) => !q)) return null;
     return { start, stops, round };

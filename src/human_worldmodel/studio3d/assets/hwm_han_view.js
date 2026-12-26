@@ -846,7 +846,7 @@
           Object.assign(to, { pitch: 0.091, yaw: -1.105, distance: 22, center: [135.43, 11.72, 96.73] });
         const lens = S.HanGarden.lens(id) || S.HanYanghwa.lens(id);
         if (lens) {
-          if (!flat) Object.assign(to, C.viewpoint(lens.eye, lens.target));
+          if (!flat) Object.assign(to, C.viewpoint(lens.eye, lens.target, lens.portrait));
           // At the window there is room to back up just enough on
           // portrait screens to keep both cups on the sill in frame.
           if (id === 'window' && !flat) to.indoor = 0.732;

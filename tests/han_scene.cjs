@@ -2,7 +2,7 @@
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
 // every 38 cm or less at the centre, 36 cm either side, and at both ends.
 const assert = require('node:assert/strict');
-for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_transit han_green han_signs han_pavilions han_garden han_yanghwa han_ichon han_naru han_visitors han_football han_stage han_lights han_vehicles han_motion han_shaders han_render'.split(
+for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_transit han_green han_signs han_pavilions han_wetland han_garden han_yanghwa han_ichon han_naru han_visitors han_football han_stage han_lights han_vehicles han_motion han_shaders han_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -429,10 +429,40 @@ for (const key of ['nodeul', 'seonyudo']) {
   assert.ok(eye.firstPerson);
   near(eye.eye[1], 1.72);
   near(eye.eye[2], 0);
+  if (!g.nodeul) {
+    const { pond, water, cells, lens, pondY, waterY } = S.HanWetland;
+    assert.equal(S.HanGarden.pits[0], pond);
+    assert.equal(S.HanGarden.pits[1], water);
+    for (const [i, bounds] of [pond, water].entries()) {
+      const [x, z, a, b] = bounds;
+      const { ribs, boxes } = cells(bounds);
+      assert.ok(ribs.length >= 8 && boxes.length > 14);
+      for (const [u, v, s] of boxes)
+        assert.ok(u - s / 2 > x && u + s / 2 < a && v - s / 2 > z && v + s / 2 < b);
+      const center = P.seonyuFrame.point((x + a) / 2, (z + b) / 2, 0);
+      assert.ok(P.inside([center[0], center[2]], g.way(i ? 304321885 : 304321893)));
+    }
+    for (const code of ['water', 'filter', 'birch', 'reed', 'pond', 'lily']) {
+      const { eye, target } = lens(code);
+      assert.ok(eye[1] > (['lily', 'pond'].includes(code) ? pondY : waterY) + 0.62);
+      const guide = C.viewpoint(eye, target);
+      const info = g.names.find((n) => n.code === code);
+      assert.ok(info && P.gap(info.p, eye) < info.range / 2);
+      for (const [w, h] of [
+        [1520, 812],
+        [320, 728],
+      ]) {
+        const shot = C.optic(g, { ...C.initial(g), ...guide }, info, w, h);
+        const aim = shot.project(target);
+        near(aim[0], w / 2, 0.012);
+        near(aim[1], h / 2, 0.012);
+      }
+    }
+  }
   const sight = C.obstacles(g, mainMesh, fineMesh);
   const testWalk = g.nodeul
     ? ['yard', 'stage', 'court', 'skyway', 'wood']
-    : ['view', 'gate', 'ivy', 'pond', 'pavilion'];
+    : ['view', 'gate', 'water', 'filter', 'reed', 'birch', 'ivy', 'lily', 'pond', 'pavilion'];
   const walk = R.join(
     g,
     testWalk.map((code) => g.names.find((p) => p.code === code)),

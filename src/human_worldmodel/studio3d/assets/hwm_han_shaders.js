@@ -838,7 +838,18 @@ void main(){
       col*=1.-.19*stain+.064*variation;
       col=mix(col,col*vec3(.63,.79,.4),.66*(1.-smoothstep(.1,3.29,level))*smoothstep(.21,.78,stain));
     }
-    if(A==20)col*=.91+texture(uNoise,U*vec2(1.7,.074)).r*.22;
+    if(A==20){
+      col*=.91+texture(uNoise,U*vec2(1.7,.074)).r*.22;
+      if(C.b>.75){
+        // Dark lenticels interrupt the paper-like birch bark.
+        vec2 b=vec2(U.x+.29*P.z,U.y+.037*grainy+.102*P.x);
+        float marks=texture(uNoise,b*vec2(.208,.883)).r;
+        float scars=texture(uNoise,b*vec2(.066,.064)).g;
+        float fade=1.-smoothstep(.011,.075,fwidth(b.y));
+        col*=1.-.72*smoothstep(.77,.94,marks+.124*scars)*fade;
+        col*=.54+.46*smoothstep(.09,1.23,U.y+scars-.433);
+      }
+    }
  }else if(A==40){
    float grime=texture(uNoise,U*.23).r;
    col=basket(col,U)*(.896+.171*grime+.31*grainy+.22*variation);

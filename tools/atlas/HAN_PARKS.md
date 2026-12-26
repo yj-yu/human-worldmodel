@@ -151,6 +151,33 @@ The narrow cafés, screened street façades, round river-facing windows, tablewa
 
 The [tea window](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/window/sunset) and [tea house](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/tea/noon) use outdoor walking stops on the lower bank. The [coffee house](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/coffee/night) and [stop](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/bus/noon) use the western sidewalk. These camera views never advance the walking clock. With no lift transport modeled, the current route between the two café stops is 1,833.98 m via the island. This measures the available path graph and is not a real-world travel estimate.
 
+### Paths through the old waterworks
+
+The aquatic garden (OSM way 304321893) and purification garden (304321885)
+occupy different parts of Seonyudo. The [city guide](https://english.seoul.go.kr/seonyudo-park-2/)
+shows the [birch-lined bank and cable guard](https://english.seoul.go.kr/wp-content/uploads/2019/02/seonyudo_6.jpg)
+and [open square vats beside the baffles](https://english.seoul.go.kr/wp-content/uploads/2019/02/seonyudo_7.jpg).
+Images served as visual references only. The JS builds the objects and plants locally.
+No photos, tiles, device location or live access reports are requested on a walk.
+
+* The aquatic garden keeps the skew of way 304310856. A parked close view
+  beside the water lilies leaves the simulated walker on that deck.
+* The east rim splits the last straight segment of way 270320109 in two places.
+  Between these junctions, staying on the mapped walk takes 19.56 m.
+  Going via **Filter walk** and **Reed channel** takes 73.51 m on the
+  modelled lower boardwalk, including two 0.33 m changes in height.
+  A channel or a service plank never connects two route nodes.
+* The public names describe the two gardens. The shorter stops are
+  descriptive names for camera positions. Water levels, boardwalk alignment,
+  planting season, handrails, bay count and individual dimensions are
+  interpretations. For actual openings, works and closures follow park notices.
+
+The detailed map shares baffle and vat coordinates with the 3D model.
+The 1,893.507 m default walk keeps its distance. The optional command
+`수련 → 정화원 데크 → 갈대 수로 → 자작나무길` from the initial Yanghwa
+stop yields 979.873 m. At 1.25 m/s the trial covers 13 whole minutes and
+a remaining 4.873 m. Only applying the trial updates the day.
+
 ### Multi-stop walks
 
 A named walk begins in the home or world text input with the island name.

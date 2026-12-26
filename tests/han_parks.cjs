@@ -279,6 +279,39 @@ for (const [key, km] of [
     })) {
       near(R.join(g, [mark('park'), mark(id)]).length, length, 0.001);
     }
+    // The public through path remains available beside the lower walk.
+    const lowerDeck = g.byId.get('reed-deck'),
+      bankWalk = g.byId.get(270320109);
+    assert.equal(lowerDeck.nodes[0], bankWalk.nodes[18]);
+    assert.equal(lowerDeck.nodes.at(-1), bankWalk.nodes[19]);
+    near(bankWalk.length, 524.707, 0.001);
+    near(R.join(g, ['water', 'birch']).length, 19.56, 0.001);
+    const side = R.join(g, ['water', 'filter', 'reed', 'birch']);
+    near(side.length, 73.508, 0.001);
+    assert.ok(side.spans.every((s) => s.edge.way === lowerDeck.id));
+    assert.ok(!route.spans.some((s) => s.edge.way === lowerDeck.id));
+    near(lowerDeck.points[0][1] - lowerDeck.points[4][1], 0.33);
+    for (const e of lowerDeck.edges) assert.ok(Math.abs(e.a.p[1] - e.b.p[1]) / e.length < 0.057);
+    const trip = R.request('선유도공원에서 수련을 거쳐 정화원 데크와 갈대 수로를 지나 자작나무길까지 산책');
+    assert.deepEqual(trip.plan, { start: null, stops: ['lily', 'filter', 'reed', 'birch'], round: false });
+    near(R.join(g, ['park', ...trip.plan.stops]).length, 979.873, 0.001);
+    for (const prompt of [
+      '수질정화원에서 갈대 수로',
+      '수질정화원에서 갈대 수로로 걸어가',
+      'from purification garden to reed channel',
+    ]) {
+      assert.deepEqual(R.itinerary(g, prompt), { start: 'water', stops: ['reed'], round: false });
+    }
+    assert.deepEqual(R.itinerary(g, '수질정화원 → 정화원 데크 → 갈대 수로').stops, [
+      'water',
+      'filter',
+      'reed',
+    ]);
+    assert.deepEqual(
+      R.search(g, '수련 연못').map((n) => n.code),
+      ['pond', 'lily'],
+    );
+    assert.ok(!R.itinerary(g, '수질정화원에서 관리용 널판까지'));
     // The tea house observation point is below the bridge. Heading
     // to the west café takes the long way via the island.
     near(mark('tea').p[1], 4.9);

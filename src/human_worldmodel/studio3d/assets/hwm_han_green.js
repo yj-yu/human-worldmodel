@@ -209,8 +209,8 @@
       }
       return false;
     }
-    function tree(p, h, k = 0, shade = select(), w = 0) {
-      trees.push({ p, h, k, shade, w: w || h * (k === 2 ? 0.42 : 0.68 + rand() * 0.34), seed: rand() });
+    function tree(p, h, k = 0, shade = select(), w = 0, bark = null) {
+      trees.push({ p, h, k, shade, bark, w: w || h * (k === 2 ? 0.42 : 0.68 + rand() * 0.34), seed: rand() });
     }
     function cover(p, h, k = 4, w = h * (1.28 + rand() * 1.02), c = 0xd8dfb3) {
       clumps.push({ p, h, k, w, c });
@@ -347,10 +347,10 @@
       );
       S.HanHorizon.groves(g, farTree);
       trees.push(...riverside);
-      for (const { p, h, k, w, seed, shade } of trees) {
+      for (const { p, h, k, w, seed, shade, bark } of trees) {
         const start = add(p, up, h * 0.205);
         const a = seed * tau;
-        const trunk = k === 1 && rand() > 0.64 ? 0xb9b4a6 : rand() < 0.55 ? 0x625042 : 0x776453;
+        const trunk = bark ?? (k === 1 && rand() > 0.64 ? 0xb9b4a6 : rand() < 0.55 ? 0x625042 : 0x776453);
         const width = clamp(0.0189 * h, 0.091, 0.34);
         m.rod(p, add(p, up, h * 0.67), width, trunk, M.bark, 6, width * 0.43);
         const f = transform(p, a);
