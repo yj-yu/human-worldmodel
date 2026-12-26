@@ -238,6 +238,7 @@
         renderer.render(...args);
       }
       stage.dataset.renderer = renderer.gl ? 'webgl2' : 'cpu';
+      stage.dataset.light = String(Math.round((view.light * 180) / Math.PI));
       stage.dataset.fast = String(motion);
       V.overlay(marks, t, view, cut, sample, guide);
     }
@@ -246,7 +247,12 @@
       clearTimeout(timer);
       motion = fast;
       if (fast) timer = setTimeout(() => draw(false), 180);
-      if (!raf) raf = requestAnimationFrame(paint);
+      // Controls change before the next paint. Do not advertise the
+      // previous canvas as a settled frame for these settings.
+      if (!raf) {
+        delete stage.dataset.fast;
+        raf = requestAnimationFrame(paint);
+      }
     }
 
     function select(hit, link = true) {

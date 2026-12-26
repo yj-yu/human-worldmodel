@@ -8623,9 +8623,14 @@ def test_webgl_pancreas_and_home_return_to_the_same_cutaway(staged_page):
     def image(degrees):
         page.locator("#pn-light").evaluate("""(e,value) => {
             e.value=value; e.dispatchEvent(new Event('input'));
+            if (document.querySelector('#pn-stage').hasAttribute('data-fast'))
+                throw new Error('Previous frame still marked as ready');
         }""", degrees)
-        page.wait_for_function("""v=>document.querySelector('#pn-angle').textContent===v+'°'
-            && document.querySelector('#pn-stage').dataset.fast==='false'""", arg=degrees)
+        page.wait_for_function("""v=>{
+            const stage=document.querySelector('#pn-stage').dataset;
+            return document.querySelector('#pn-angle').textContent===v+'°'
+                && stage.light===String(v) && stage.fast==='false';
+        }""", arg=degrees)
         return page.locator("#pn-image").evaluate("""n=>{
           const g=n.getContext('2d'), data=g.getImageData(0,0,n.width,n.height).data;
           let light=0, warm=0;
