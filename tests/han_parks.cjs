@@ -29,7 +29,11 @@ for (const [key, km] of [
   if (g.nodeul) {
     assert.deepEqual(find('노들 역'), ['station']);
     assert.deepEqual(find('  SUBWAY'), ['station']);
-    assert.deepEqual(find('창가'), []);
+    assert.deepEqual(find('창가'), ['gardenview']);
+    assert.deepEqual(find('03338'), ['skybus']);
+    assert.deepEqual(find('스카이스위트 03339'), ['plantbus']);
+    assert.deepEqual(find('이촌 brunch'), ['urban']);
+    assert.deepEqual(R.itinerary(g, '03339 정류장을 거쳐 어반플랜트까지').stops, ['plantbus', 'urban']);
   } else {
     assert.deepEqual(find('창가'), ['window']);
     assert.deepEqual(find('서편 coffee'), ['coffee']);
@@ -108,6 +112,26 @@ for (const [key, km] of [
     }
     const routeBetween = (a, b) => R.join(g, [at(a), at(b)]);
     const ways = (path) => [...new Set(path.spans.map((s) => s.edge.way))];
+    // North bank paths reach the public lobby and the upper café
+    // through one door. Close in plan does not mean connected.
+    const windowPath = routeBetween('plantbus', 'gardenview');
+    near(windowPath.length, 29.255, 0.001);
+    near(routeBetween('yard', 'urban').length, 821.458, 0.001);
+    near(routeBetween('yard', 'atrium').length, 834.456, 0.001);
+    near(routeBetween('yard', 'gardenview').length, 848.693, 0.001);
+    assert.deepEqual(ways(windowPath), ['plant-entrance', 'plant-stair', 'plant-gallery']);
+    assert.equal(at('plantbus').p[1], 12.4);
+    near(at('gardenview').p[1], 16.02);
+    const landing = g.byId.get('plant-entrance');
+    const turn = landing.nodes[0];
+    assert.ok(turn.edges.filter((e) => e.way === 946008042).length === 2);
+    near(P.gap(turn.p, at('plantbus').p), 0);
+    const crossRoad = routeBetween('skybus', 'plantbus');
+    near(crossRoad.length, 1293.11, 0.001);
+    assert.ok(ways(crossRoad).includes(816969707));
+    assert.ok(ways(crossRoad).includes(946008042));
+    assert.ok(ways(crossRoad).includes(946008036));
+    assert.ok(ways(windowPath).every((w) => !ways(crossRoad).includes(w)));
     const yard = routeBetween('yard', 'court');
     near(yard.length, 193.703, 0.001);
     // Either side of the Stand gives an equally short route.

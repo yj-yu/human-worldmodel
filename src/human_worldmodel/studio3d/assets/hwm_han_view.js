@@ -471,13 +471,17 @@
         const hint = ambient ? t('풍경 일시정지', 'Pause scene') : t('풍경만 재생', 'Animate scene only');
         mark('animate', hint, icon(ambient ? 'pause' : 'play', 15));
         const drill = g.nodeul && ['pitch', 'practice'].includes(selected) && setting !== 'quiet';
-        const stop = ['bus', 'northbus', 'parkbus'].includes(selected);
+        const stop = S.HanTransit.isStop(selected);
         const phase = stop && !ambient && cue?.at === clock ? cue.phase : '';
         $('service').hidden = map || !stop;
         if (stop) panel.dataset.transit = phase || 'moving';
         else delete panel.dataset.transit;
         for (const k of ['approach', 'berth', 'leaving']) pressed('bus-' + k, phase === k);
-        const road = stop || ['bridge', 'ichon', 'suite', 'south', 'coffee', 'tea'].includes(selected);
+        const road =
+          stop ||
+          ['bridge', 'ichon', 'suite', 'urban', 'gardenview', 'atrium', 'south', 'coffee', 'tea'].includes(
+            selected,
+          );
         btn('animate').hidden = map || (!ambient && !drill && !road && (!venue || !show));
         pressed('animate', ambient);
         pressed('share', drawer === 'share');
@@ -832,8 +836,8 @@
           });
         const lens = S.HanPavilions.lens(id) || S.HanNaru.lens(id, g);
         if (lens) {
-          if (!flat) Object.assign(to, C.viewpoint(lens.eye, lens.target));
-          to.zoom = 7.4;
+          if (!flat) Object.assign(to, C.viewpoint(lens.eye, lens.target, lens.portrait));
+          to.zoom = id === 'urban' || id === 'gardenview' || id === 'atrium' ? 11 : 7.4;
         }
         if (id === 'bridge') Object.assign(to, { pitch: 0.187, yaw: 1.27, distance: 156 });
       } else {

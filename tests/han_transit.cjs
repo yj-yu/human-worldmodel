@@ -2,7 +2,7 @@
 // Rebuild the local arteries and stops from exactly the paths passed to
 // the renderer. No network, real-time transit feed or WebGL is required.
 const assert = require('node:assert/strict');
-for (const name of 'math han_data han_parks han_route han_geometry han_camera han_district han_city han_bridges han_transit han_signs han_yanghwa han_naru han_visitors han_vehicles han_motion'.split(
+for (const name of 'math han_data han_parks han_route han_geometry han_camera han_district han_city han_bridges han_transit han_signs han_yanghwa han_ichon han_naru han_visitors han_vehicles han_motion'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -12,7 +12,7 @@ const near = (x, y, e = 1e-5) => assert.ok(Math.abs(x - y) <= e, x + ' vs ' + y)
 const flat = ([x, , z]) => [x, z];
 const fixed = new Set();
 const routes = {
-  nodeul: { bus: 238.951, northbus: 381.102 },
+  nodeul: { bus: 238.951, northbus: 381.102, skybus: 654.342, plantbus: 819.438 },
   seonyudo: { bus: 1200.179, parkbus: 910.688 },
 };
 for (const key of ['nodeul', 'seonyudo']) {
@@ -160,5 +160,5 @@ for (const key of ['nodeul', 'seonyudo']) {
 }
 assert.deepEqual(
   [...fixed].sort(),
-  [5549259936, 5549718800, 3408347393, 11715052048, 357915387, 357915294].sort(),
+  [5549259936, 5549718800, 3408347393, 11715052048, 357915387, 357915294, 9796331098, 9796362773].sort(),
 );

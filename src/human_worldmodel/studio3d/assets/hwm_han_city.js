@@ -317,7 +317,7 @@
       // The last chord continues at grade across Forest Rooftop.
       const p = t.id === 816969707 ? t.points.slice(0, 2) : t.points;
       // A court uses a continuous floor across both sides of its path.
-      if (['arch', 'lookout', 'access', 'sidewalk', 'court', 'crossing'].includes(kind)) continue;
+      if (['arch', 'lookout', 'access', 'sidewalk', 'court', 'crossing', 'interior'].includes(kind)) continue;
       const steps = kind === 'stairs',
         tree = kind === 'deck' || kind === 'timber',
         high = tree || kind === 'ramp';
@@ -397,6 +397,7 @@
     rail,
     shorten,
     paths,
+    treads,
     shoreTrees,
   });
 })(globalThis.HWMStudio);

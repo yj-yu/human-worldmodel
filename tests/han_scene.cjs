@@ -2,7 +2,7 @@
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
 // every 38 cm or less at the centre, 36 cm either side, and at both ends.
 const assert = require('node:assert/strict');
-for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_transit han_green han_signs han_pavilions han_garden han_yanghwa han_naru han_visitors han_football han_stage han_lights han_vehicles han_motion han_shaders han_render'.split(
+for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_transit han_green han_signs han_pavilions han_garden han_yanghwa han_ichon han_naru han_visitors han_football han_stage han_lights han_vehicles han_motion han_shaders han_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -710,6 +710,59 @@ for (const key of ['nodeul', 'seonyudo']) {
         const end = P.mix(flight.points[1], flight.points[2], (row.i + 1) / rows);
         near(P.gap(end, P.nodeulFrame.point(row.x + row.run * 0.5, at, row.top)), 0);
       }
+    }
+    // A compact lobby with an open stairwell. Sample both directions
+    // on each form factor. Neither a lift nor a vertical teleport
+    // connects these two levels. Under the skylight, camera positions
+    // can fall back to a first-person lens for a tight corner.
+    for (const codes of [
+      ['plantbus', 'gardenview'],
+      ['gardenview', 'plantbus'],
+    ]) {
+      const route = R.join(
+        g,
+        codes.map((c) => R.mark(g, c)),
+      );
+      for (let metres = 0; metres < route.length; metres += 0.094) {
+        const q = R.pose(route, metres);
+        for (const [w, h] of [
+          [390, 844],
+          [1240, 741],
+        ]) {
+          const v = C.optic(g, follow, q, w, h, false, [0, 0], sight);
+          assert.ok(v.eye.every(Number.isFinite) && v.look.every(Number.isFinite));
+          if (!v.firstPerson) {
+            const behind = v.look.map((x) => -x);
+            const depth = sight(H.add(q.p, H.up, 1.06), behind, v.distance + 0.163);
+            assert.ok(depth >= v.distance + 0.15);
+          }
+        }
+      }
+    }
+    const outline = S.HanIchon.outline(g);
+    for (const id of ['urban', 'atrium', 'gardenview']) {
+      const { eye, target, portrait } = S.HanIchon.lens(id, g);
+      const cam = { ...C.initial(g), ...C.viewpoint(eye, target, portrait) };
+      for (const [w, h] of [
+        [320, 640],
+        [1210, 759],
+      ]) {
+        const v = C.optic(g, cam, pose, w, h);
+        const spot = R.mark(g, id);
+        near(P.gap(v.eye, w < 640 ? portrait.eye : eye), 0, 0.001);
+        assert.ok(P.gap(v.eye, H.add(spot.p, H.up, 1.65)) > 1);
+        if (id !== 'urban') {
+          assert.ok(P.inside([v.eye[0], v.eye[2]], outline));
+          assert.ok(v.eye[1] > 17 && v.eye[1] < 19);
+        }
+      }
+    }
+    const lobbyLens = S.HanIchon.lens('urban', g);
+    const framing = { ...C.initial(g), ...C.viewpoint(lobbyLens.eye, lobbyLens.target, lobbyLens.portrait) };
+    // Do not sweep the centre ray through a lamp during a resize.
+    for (let w = 310; w < 1420; w += 15) {
+      const v = C.optic(g, framing, pose, w, 802);
+      assert.ok(sight(v.eye, v.look, 12) > 11.99);
     }
     // The Stand and the east wing keep their views on portrait screens.
     for (const id of ['roof', 'hall', 'wood', 'terrace']) {

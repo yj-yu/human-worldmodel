@@ -51,6 +51,7 @@
     return rise(...axis.coord([x, z]));
   }
   function reserve(g, x, z) {
+    if (g.nodeul && S.HanIchon.reserve(g, x, z)) return true;
     return (
       g.nodeul &&
       x > -694 &&
@@ -984,6 +985,7 @@
     suite: [155.83, -533.58, 22.611, 125.37, -524.41, 16.257],
   };
   function lens(id, g) {
+    if (id === 'urban' || id === 'gardenview' || id === 'atrium') return S.HanIchon.lens(id, g);
     if (id === 'pitch') {
       const f = S.HanDistrict.rectangle(g.way(278144934));
       return { eye: f.point(17.6, -29, 14.917), target: f.point(14.236, -5, 13.176) };
@@ -1011,6 +1013,7 @@
     const net = H.writer();
     pitch(g, m, d, green, net);
     suite(g, m, d, green, net);
+    S.HanIchon.draw(g, m, d, green, net);
     planting(g, m, d, green);
     S.HanTransit.furnish(g, m, d, green, net);
     return net.finish();

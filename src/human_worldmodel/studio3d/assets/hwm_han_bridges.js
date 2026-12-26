@@ -244,9 +244,22 @@
         }
         for (const run of pieces)
           if (run.length > 1) {
-            const board = row.id === 657857607 && j === 0;
-            for (const path of board ? S.HanTransit.split(run, traffic[0].stops, -11, 10) : [run])
-              rail(m, path, 1.1, 0x526469, 3.6);
+            const west = row.id === 946008036;
+            const board = g.nodeul ? (west ? j === 1 : j === 0) : row.id === 657857607 && j === 0;
+            const landing = g.nodeul && !west && j === 1;
+            const stops = traffic[g.nodeul && !west ? 1 : 0].stops;
+            const bays = g.nodeul ? stops.filter((q) => q.p[2] < -164 && run[0][2] < -164) : stops;
+            const spans = board
+              ? S.HanTransit.split(run, bays, -11, 10)
+              : landing
+                ? S.HanTransit.split(
+                    run,
+                    bays.filter((q) => q.code === 'plantbus'),
+                    -2.63,
+                    9.25,
+                  )
+                : [run];
+            for (const path of spans) rail(m, path, 1.1, 0x526469, 3.6);
           }
       }
     }

@@ -451,6 +451,70 @@ vec3 screenLight(vec2 uv){
 // Warm indirect light from the counter and ceiling dies away towards
 // the port windows. The aperture repeats at the pitch of the stiles.
 float pool(vec2 p){return 1./(1.+dot(p,p));}
+// The sloping atrium and the two Yanghwa rooms have distinct
+// floors, rooflines and lighting. Derive grain and lamp distances
+// in the same local coordinate frame as the tables and stairwell.
+uniform vec4 uAtrium;
+// The ground-light grid has no vertical axis. Compensate for
+// overlapping sources from the lobby, boarding zone and café.
+float stackedLights(vec3 p){
+  if(uAtrium.z==0.)return 1.;
+  float x=length(p.xz-uAtrium.xy);
+  float k=smoothstep(11.,15.,p.y)*(1.-smoothstep(10.,19.,x));
+  return 1.-.624*k;
+}
+vec3 atriumLight(vec3 lit,vec3 col,vec3 p,vec3 n,vec3 toEye,int k){
+ vec2 v=p.xz-uAtrium.xy;
+ vec2 q=vec2(dot(v,uAtrium.zw),dot(v,vec2(-uAtrium.w,uAtrium.z)));
+ float h=p.y-16.14;
+ float ceiling=4.67+min(0.,q.x+1.22)*.192-h;
+ float up=sat(n.y);
+ float rim=min(min(q.y+1.03,9.29-q.y),min(q.x+6.56,9.22-q.x));
+ float sky=pool(vec2(.72*rim,.081*h));
+ vec2 lamps=vec2(mod(q.x+6.56,3.286)-1.643,min(abs(q.y-1.67),abs(q.y-6.67)));
+ float glow=pool(lamps*.943);
+ float under=pool(vec2((q.x-6.318)*1.66,(q.y-1.44)*1.54));
+ float occlusion=1.-.386*(1.-smoothstep(.037,.48,rim))*(1.-smoothstep(.06,.72,h));
+ vec3 tint=vec3(1.,.69,.409);
+ vec3 fill=.443*uDay*sky*vec3(.759,.903,1.);
+ vec3 warm=tint*(.125+.244*glow+.434*under);
+ vec3 c=lit*(.73+.14*uDay)+col*col*(fill+warm)*(.59+.66*up);
+ if(k==57||k==59||k==62){
+   vec2 u=q;
+   if(k!=59&&abs(q.x)>4.)u=u.yx;
+   float grain=mix(h,u.y,abs(n.y))*121.+2.17*sin(1.341*u.x+u.y*5.533)+sin(u.y*48.217)*1.707;
+   float sharp=1.-smoothstep(.39,2.28,fwidth(grain));
+   c*=1.+sharp*(.099*sin(grain)+.056*sin(.673*grain));
+   if(k==59){
+     vec2 board=vec2(u.y/.183,(u.x+2.11*hash(vec2(floor(u.y/.183),13.62)))/2.45);
+     vec2 end=abs(fract(board+.5)-.5);
+     vec2 w=fwidth(board)+.0002;
+     vec2 line=(1.-smoothstep(vec2(0.),w+vec2(.017,.002),end))*min(vec2(1.),vec2(.013,.001)/w);
+     c*=.864+.246*hash(floor(board));
+     c*=1.-.33*max(line.x,line.y);
+     float seat=1.-smoothstep(.35,1.38,abs(q.x+5.946));
+     float trough=1.-smoothstep(.034,.61,length(max(abs(q-vec2(-2.333,3.652))-vec2(.546,1.127),0.)));
+     float deck=1.-smoothstep(.032,.675,length(max(abs(q-vec2(4.03,3.44))-vec2(2.97,1.018),0.)));
+     occlusion*=1.-.471*seat-.59*trough-.426*deck;
+   }else if(k==62&&up>.5&&q.x<-5.34){
+     float plate=length(max(abs(q-vec2(-5.928,5.698))-vec2(.236,.256),0.));
+     float cups=min(min(length(q-vec2(-5.907,6.083)),length(q-vec2(-6.014,3.614))),
+                    min(length(q-vec2(-6.027,4.829)),length(q-vec2(-6.027,6.917))));
+     float shade=smoothstep(.025,.208,min(cups,plate+.034));
+     occlusion*=.379+.621*shade;
+   }
+ }else if(k==58){
+    c+=.19*col*sky*uDay;
+    occlusion*=1.-.26*(1.-smoothstep(.0,.18,min(rim,ceiling)));
+ }
+ if(k==60||k==61||k==62){
+    vec3 r=reflect(-normalize(toEye),n);
+    float l=pow(sat(1.-abs(dot(n,normalize(toEye)))),3.);
+    float highlights=pow(max(0.,r.y),15.)+pow(max(0.,-r.x*.88+r.z*.44),34.);
+    c+=(.033+.111*uDay)*vec3(.62,.75,1.)*l+(.092+.18*uDay)*vec3(1.,.814,.589)*highlights*(k==62?.44:1.);
+ }
+ return c*occlusion;
+}
 vec3 roomLight(vec3 lit,vec3 col,vec2 q,float y,vec3 n,vec3 toEye,int kind){
  float h=y-10.246;
  float off=mod(q.x+1.333,2.666)-1.333;
@@ -526,6 +590,7 @@ flat in int A;
 out vec4 color;
 uniform float uDay,uClock;
 uniform vec3 uEye;
+uniform vec4 uAtrium;
 void main(){
  vec2 v=2.*U-1.;
  float gain;
@@ -556,6 +621,12 @@ void main(){
    c+=.07*exp(-19.*abs(r.y-.101));
    c=mix(c,C,.27)*(.29+.71*uDay);
    float alpha=clamp(.16+.22*uDay+.46*fresnel,0.,.89);
+   if(uAtrium.z!=0.&&P.y>12.5&&C.r<.411&&length(P.xz-uAtrium.xy)<14.6){
+     // Outward-only blue solar glass. From a table inside the rays
+     // remain unobstructed. Transmit more of the room after dusk.
+     alpha=clamp(.123+.56*uDay+.25*fresnel,0.,.86);
+     c*=vec3(.249,.383,.487)+.24*fresnel;
+   }
    color=vec4(c*alpha,alpha);
    return;
  }
@@ -913,6 +984,7 @@ void main(){
  vec3 skyBounce=vec3(.045,.032,.018)*uDay;
  vec3 lighting=ambient+skyBounce+direct()*cosine*beam*(1.08+.27*uWarm);
  vec3 field=lamps(P.xz);
+ if(uDay<.91)field.rg*=stackedLights(P);
  if(P.y<11. && A!=13)ao*=1.-.56*field.b;
  float dark=1.-smoothstep(.15,.91,uDay);
  if(dark>.001){
@@ -939,7 +1011,10 @@ void main(){
  if(A==69)lit+=vec3(1.09,.024,.006)*col.r*col.r*(1.42+dark);
  if(A==70)lit+=col*col*(.61+3.28*dark);
  if(A==71)lit+=col*col*(1.33+dark);
- if(A>=57&&A<=62)lit=roomLight(lit,col,U,P.y,n,uEye-P,A);
+ if(A>=57&&A<=62){
+    if(uAtrium.z!=0.)lit=atriumLight(lit,col,P,n,uEye-P,A);
+    else lit=roomLight(lit,col,U,P.y,n,uEye-P,A);
+ }
  vec3 c=finish(lit);
  c=haze(c,ray,d);
  c+=.016*pow(sat(dot(ray,uSun)),8.)*uDay;
@@ -1037,7 +1112,7 @@ void main(){
  vec3 illumination=mix(vec3(.051,.088,.156),vec3(.374,.463,.58),uDay)*(.74+.33*max(0.,n.y));
  illumination+=direct()*(beam*smoothstep(.003,.22,uSun.y)*1.087)+vec3(.045,.032,.018)*uDay;
  float dark=1.-smoothstep(.12,.87,uDay);
- if(dark>.001)illumination+=dark*(lamps(P.xz).r*vec3(1.47,.713,.305)+vec3(.128,.094,.068));
+ if(dark>.001)illumination+=dark*(lamps(P.xz).r*stackedLights(P)*vec3(1.47,.713,.305)+vec3(.128,.094,.068));
  vec3 foot=P-uFoot;
  if(foot.y<.42){
    vec2 shade=foot.xz+min(1.2,.58/max(.11,uSun.y))*uSun.xz;
@@ -1053,7 +1128,10 @@ void main(){
  if(A==69)lit+=vec3(1.09,.024,.006)*col.r*col.r*(1.42+dark);
  if(A==70)lit+=col*col*(.61+3.28*dark);
  if(A==71)lit+=col*col*(1.33+dark);
- if(A>=57&&A<=62)lit=roomLight(lit,col,U,P.y,n,uEye-P,A);
+ if(A>=57&&A<=62){
+    if(uAtrium.z!=0.)lit=atriumLight(lit,col,P,n,uEye-P,A);
+    else lit=roomLight(lit,col,U,P.y,n,uEye-P,A);
+ }
  vec3 fog=mix(vec3(.082,.135,.211),vec3(.80,.867,.892),uDay);
  color=vec4(mix(fog,sqrt(max(lit,vec3(0.))/(1.+.12*lit)),exp(-length(P-uEye)*uMist)),1.);
 }`;

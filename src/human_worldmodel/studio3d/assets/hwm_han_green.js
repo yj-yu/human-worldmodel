@@ -149,8 +149,26 @@
     const colors = [0x87a980, 0x8baf96, 0x96ac87, 0xc9bb9a, 0x7c998c, 0xa0bd85, 0xbdb6a1, 0xd5ae84, 0xa5b197];
     // Shared atlas quad. The bottom of the stroke lies a little above
     // the texture edge, so sink each trunk into the bank by 3% of its height.
-    const distant = [];
+    const distant = [],
+      riverside = [];
+    const seeds = random(413338);
     function farTree(x, y, z, w, h, tint, tile) {
+      if (g.urban && S.HanIchon && h > 0) {
+        const height = S.HanIchon.canopy(g, x, z, h);
+        if (height < h - 0.01) {
+          // The near lawn needs a physical trunk, crown, ground
+          // shadow and reflection instead of a distant sprite.
+          riverside.push({
+            p: [x, y - 0.08, z],
+            h: height,
+            k: tile,
+            shade: tint,
+            w: (w * height) / h,
+            seed: seeds(),
+          });
+          return;
+        }
+      }
       distant.push(x, y - 0.03 * h, z, tile, w, h, tint);
     }
     const trees = [],
@@ -328,6 +346,7 @@
         },
       );
       S.HanHorizon.groves(g, farTree);
+      trees.push(...riverside);
       for (const { p, h, k, w, seed, shade } of trees) {
         const start = add(p, up, h * 0.205);
         const a = seed * tau;

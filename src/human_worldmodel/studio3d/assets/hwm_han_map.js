@@ -96,6 +96,7 @@
       for (const [x, z, u, v] of S.HanPavilions.plinth) rect(terrace, x, z, u, v);
       ring(east, S.HanCity.eastPlaza);
       rect(deck, ...S.HanPavilions.forestRoof);
+      ring(bldg, S.HanIchon.outline(g));
       shape(lot, 1279933074);
       for (const { x, z, occupied } of S.HanPavilions.eastParking) {
         if (occupied) rect(parked, x - 2.23, z - 0.91, x + 2.23, z + 0.91);

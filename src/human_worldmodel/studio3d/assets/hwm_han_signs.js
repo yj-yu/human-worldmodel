@@ -38,6 +38,10 @@
     ['양화대교전망카페', 'YANGHWA BRIDGE CAFÉ'],
     ['노들섬', '03340  ·  NODEUL ISLAND'],
     ['노들섬', '03341  ·  NODEUL ISLAND'],
+    ['한강대교스카이스위트', '03338   ·   SKY SUITE'],
+    ['한강대교스카이스위트', '03339   ·   SKY SUITE'],
+    ['어반플랜트', 'URBAN PLANT    ·    HANGANG'],
+    ['이촌한강공원', 'ICHON HANGANG PARK'],
   ];
   const rows = Math.ceil(signs.length / 2);
   let cached;

@@ -120,6 +120,12 @@
       at = mix(a, b, u);
     return { u, p: at, d: gap(p, at) };
   }
+  function frameOn(a, b, q) {
+    const {
+      p: [x, z],
+    } = edgePoint(q, [a[0], a[2]], [b[0], b[2]]);
+    return frame(x, z, Math.atan2(b[2] - a[2], b[0] - a[0]));
+  }
   function create(key) {
     if (!['nodeul', 'seonyudo'].includes(key)) throw new RangeError('park');
     const data = S.HanData[key],
@@ -200,6 +206,7 @@
       wood,
       lawns,
       structures,
+      urban = null,
       shoreTrip = null;
     if (nodeul) {
       // Low embankment loop, west paths and lawn, separate road level,
@@ -235,7 +242,41 @@
       drive.splice(10, 0, mix(drive[9], drive[10], 0.36));
       path(1279933073, 'square', 4.5, drive);
       path('forest-edge', 'square', 2.36, [drive[10], nodeulFrame.point(170.94, 2.53, deck)]);
-      for (const id of [946008036, 946008042]) trace(id, 'sidewalk', 3.2, deck);
+      trace(946008036, 'sidewalk', 3.2, deck);
+      // A spur from the existing sidewalk. Its first point is the
+      // perpendicular projection of the east bus stop, still on the
+      // original chord. No junction on the carriageway or path below.
+      const east = way(946008042).map(([x, z]) => [x, deck, z]);
+      const entryFrame = frameOn(east[16], east[17], [168.678, -519.554]);
+      const threshold = entryFrame.point(0, 0, deck);
+      east.splice(17, 0, threshold);
+      path(946008042, 'sidewalk', 3.2, east);
+      urban = entryFrame;
+      const upper = 16.02;
+      const lobby = (x, z) => entryFrame.point(x, z, deck);
+      const bar = (x, z) => entryFrame.point(x, z, upper);
+      const entrance = path('plant-entrance', 'court', 1.88, [
+        threshold,
+        lobby(0, 2.02),
+        lobby(0, 3.44),
+        lobby(1.31, 3.44),
+      ]);
+      const steps = path('plant-stair', 'interior', 1.92, [lobby(1.31, 3.44), bar(6.91, 3.44)]);
+      const gallery = path('plant-gallery', 'court', 1.86, [
+        bar(6.91, 3.44),
+        bar(8.03, 3.44),
+        bar(8.03, 5.92),
+        bar(-3.32, 5.92),
+        bar(-4.27, 4.91),
+        bar(-4.27, 3.41),
+      ]);
+      for (const row of [entrance, steps, gallery]) {
+        for (const e of row.edges) {
+          e.maxTrail = 1.96;
+          e.ceiling = row === entrance ? 15.54 : 19.38;
+        }
+      }
+      clearances.push({ a: lobby(-4.97, 0), b: lobby(8.89, 0), r: 3.34 });
       // West: the marked crossing under Nodeul-ro reaches the sidewalk on
       // the southern edge of Nodeulnaru. The bicycle lane below does not
       // become a footway where it passes through the bridge footprint.
@@ -424,6 +465,30 @@
       title('bridge', '한강대교', 'Hangang Bridge', 946008036, 4, 2.65, 116, [-199, 28, 150]);
       title('bus', '노들섬 정류장 · 03340', 'Nodeul Island · 03340', 946008036, 11, 2.066, 29);
       title('northbus', '노들섬 정류장 · 03341', 'Nodeul Island · 03341', 946008042, 6, -0.995, 29);
+      title(
+        'skybus',
+        '스카이스위트 정류장 · 03338',
+        'Sky Suite stop · 03338',
+        946008036,
+        18,
+        1.99,
+        32,
+        null,
+        0.013215,
+      );
+      title('plantbus', '스카이스위트 정류장 · 03339', 'Sky Suite stop · 03339', 946008042, 17, -1.2, 32);
+      title(
+        'urban',
+        '어반플랜트 한강대교점',
+        'Urban Plant Hangang Bridge',
+        'plant-entrance',
+        1,
+        -0.42,
+        42,
+        urban.point(1, 4.22, 17.5),
+      );
+      title('atrium', '어반플랜트 실내 정원', 'Urban Plant indoor garden', 'plant-gallery', 2, 0, 24);
+      title('gardenview', '노들섬 전망 창가', 'Nodeul Island window', 'plant-gallery', 5, 0.43, 29);
       title('ichon', '이촌 방향', 'Ichon approach', 946008042, 12, 0.47, 115);
       title('naru', '노들나루공원', 'Nodeulnaru Park', 946008034, 7, -1.44, 78, [-424, 14.2, 337]);
       title(
@@ -758,6 +823,7 @@
       structures,
       tour,
       shoreTrip,
+      urban,
       banks: [...data.banks, ...data.islets].map((q) => polygon(pairs(q))),
     };
   }

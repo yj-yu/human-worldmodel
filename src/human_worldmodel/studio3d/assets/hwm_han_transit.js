@@ -50,6 +50,8 @@
     nodeul: [
       [5549259936, -68.258, -114.561, '03340'],
       [5549718800, -31.198, -86.171, '03341'],
+      [9796331098, 125.192, -525.048, '03338'],
+      [9796362773, 168.678, -519.554, '03339'],
     ],
     seonyudo: [
       [3408347393, 19.142, 377.481, 'cafe'],
@@ -64,13 +66,14 @@
     return stops[g.key]
       .filter((_, i) => west === (i % 2 === 0))
       .map(([id, x, z, name]) => {
-        const distance = t.station([x, z]);
+        // The mapped west pole is at a bend under the Sky Suite.
+        // Move the boarding point 2 m north along that same sidewalk,
+        // placing both doors beside the straight section of the kerb.
+        const distance = t.station([x, z]) + (name === '03338' ? 2 : 0);
         const [p, yaw] = t.at(distance);
         const f = frame(p[0], p[2], yaw + (west ? Math.PI : 0));
         const code = g.nodeul
-          ? west
-            ? 'bus'
-            : 'northbus'
+          ? { '03340': 'bus', '03341': 'northbus', '03338': 'skybus', '03339': 'plantbus' }[name]
           : west
             ? name === 'gate'
               ? 'parkbus'
@@ -280,8 +283,9 @@
     const east = g.nodeul ? g.byId.get(946008042).points : g.way(657857576).map((q) => H.at(q, 10.1));
     return [...platform(g, true, west), ...platform(g, false, east)];
   }
+  const isStop = (code) => ['bus', 'northbus', 'parkbus', 'skybus', 'plantbus'].includes(code);
   function place(g, code) {
-    if (!['bus', 'northbus', 'parkbus'].includes(code)) return null;
+    if (!isStop(code)) return null;
     return platforms(g).find((stop) => stop.code === code);
   }
   function lens(g, code) {
@@ -320,7 +324,8 @@
         }
       }
       if (name === 'cafe') continue;
-      if (name === 'gate') {
+      const ichon = name === '03338' || name === '03339';
+      if (name === 'gate' || ichon) {
         // A small paired stop at the park entrance. The opposite pole is
         // visible across the median but does not enable crossing it.
         const z = -1.14;
@@ -335,7 +340,7 @@
             fine.box(dir * 0.097, z - 0.214, h + 0.066, 0.027, 0.075, 0.105, i % 2 ? sea : 0x3674a0);
           }
           box(0, z, floor + 2.29, 0.119, 0.61, 1.01, sea);
-          sign(dir * 0.087, z, 2.592, -dir * Math.PI * 0.5, 4, 1.003);
+          sign(dir * 0.087, z, 2.592, -dir * Math.PI * 0.5, ichon ? (west ? 34 : 35) : 4, 1.003);
         }
         green.fixtures.push([q, 6.6, 79]);
         continue;
@@ -429,6 +434,7 @@
     service,
     platforms,
     place,
+    isStop,
     lens,
     furnish,
   });

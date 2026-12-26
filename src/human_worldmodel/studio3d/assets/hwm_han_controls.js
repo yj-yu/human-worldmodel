@@ -218,7 +218,7 @@
  ${checkpoints(g, trial, t, l, day)}
  ${trip}
  <div class="han-explain">${t('장소 이름을 누르면 둘러봅니다. 화살표는 현재 위치에서 그곳까지 걷는 길을 만듭니다.', 'Pick a name to look around. The arrow routes you there from your current position.')}</div>
- <div class="han-explain">${g.nodeul ? t('맹꽁이숲은 서식지 보호를 위해 밖에서 바라봅니다. 노들나루공원 내부는 가상 동선입니다.', 'View the protected habitat from outside. Paths inside Nodeulnaru Park are approximate.') : t('정원 내부는 가상 동선입니다. 동편 카페는 아래 강변길, 서편은 다리 위 보도까지 걷습니다.', 'Inner garden paths are approximate. Walks end on the bank below the east café or the sidewalk at the west café.')}</div>
+ <div class="han-explain">${g.nodeul ? t('맹꽁이숲은 서식지 보호를 위해 밖에서 바라봅니다. 노들나루공원과 이촌 카페 내부는 가상 동선입니다.', 'View the protected habitat from outside. Paths inside Nodeulnaru Park and the Ichon café are approximate.') : t('정원 내부는 가상 동선입니다. 동편 카페는 아래 강변길, 서편은 다리 위 보도까지 걷습니다.', 'Inner garden paths are approximate. Walks end on the bank below the east café or the sidewalk at the west café.')}</div>
  <label class="han-check"><input id="han-append" type="checkbox"> ${t('현재 경로 끝에 이어 붙이기', 'Append to end of current route')}</label>
  <div class="han-find">
    <input id="han-find" type="search" autocomplete="off" spellcheck="false" maxlength="256" enterkeyhint="search" aria-label="${t('장소 검색', 'Find a place')}" placeholder="${t('장소 검색 · 한글 또는 영어', 'Find a place · 한국어 or English')}" aria-controls="han-results">

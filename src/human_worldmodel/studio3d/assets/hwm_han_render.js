@@ -312,6 +312,9 @@
       actorMatrix = null,
       cityMatrix = null;
     try {
+      const atrium = g.urban
+        ? [g.urban.x, g.urban.z, Math.cos(g.urban.yaw), Math.sin(g.urban.yaw)]
+        : [0, 0, 0, 0];
       const backdrop = program(A.skyVertex, A.sky),
         land = program(A.vertex, A.surface),
         depth = program(A.vertex, A.shadow);
@@ -503,6 +506,7 @@
         const u = env(draft ? movingLand : land);
         gl.uniform1f(u.uClock, clock);
         gl.uniform4fv(u.uShow, activity.anchor);
+        gl.uniform4fv(u.uAtrium, atrium);
         gl.uniform1f(u.uMist, day.mist);
         gl.uniform4fv(u.uCrop, crop);
         gl.uniform1i(u.uMode, day.sun[1] > 0.015 ? 1 : 0);
@@ -546,6 +550,7 @@
           gl.uniform1f(u.uClock, clock);
           gl.uniform1f(u.uDay, day.day);
           gl.uniform3fv(u.uEye, uEye);
+          gl.uniform4fv(u.uAtrium, atrium);
           gl.uniformMatrix4fv(u.uVp, false, view.vp);
           gl.enable(gl.BLEND);
           gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);

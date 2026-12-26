@@ -183,13 +183,52 @@ The carriageways follow the separately mapped sidewalks across the river. They c
 
 | Stop | Southbound | Northbound |
 | --- | --- | --- |
+| Hangang Bridge Sky Suite | [03338](https://www.openstreetmap.org/node/9796331098) | [03339](https://www.openstreetmap.org/node/9796362773) |
 | Nodeul Island | [03340](https://www.openstreetmap.org/node/5549259936) | [03341](https://www.openstreetmap.org/node/5549718800) |
 | Seonyudo Park | [West](https://www.openstreetmap.org/node/357915387) | [East](https://www.openstreetmap.org/node/357915294) |
 | Yanghwa Bridge observation cafés | [West](https://www.openstreetmap.org/node/3408347393) | [East](https://www.openstreetmap.org/node/11715052048) |
 
-Coordinates from the same OpenStreetMap extract are projected onto the corresponding pavement in **HanTransit**. The two Nodeul nodes record a bench, shelter and tactile paving. Structures, seating and livery are original approximations. The walking graph reaches both Nodeul stops and the west pair at Yanghwa. The other pair can be seen across the road. At Nodeul, **bus** and **northbus** are 238.951 m and 381.102 m from the yard. At Seonyudo, **parkbus** and **bus** are 910.688 m and 1,200.179 m from the park start. These are path lengths in the model.
+Coordinates from the same OpenStreetMap extract are projected onto the corresponding pavement in **HanTransit**. The two Nodeul nodes record a bench, shelter and tactile paving. Structures, seating and livery are original approximations. The walking graph reaches all four stops on Hangang Bridge and the west pair at Yanghwa. The other pair can be seen across the road. At Nodeul, **bus** and **northbus** are 238.951 m and 381.102 m from the yard. At Seonyudo, **parkbus** and **bus** are 910.688 m and 1,200.179 m from the park start. These are path lengths in the model.
 
 **Simulated service** uses half-cosine speed changes over 6.75 s of braking and 7.35 s of acceleration with a 7.3 s dwell. Following cars use the same integrated distance curve with a time lag and minimum queue spacing. Each preview jumps within this cycle. The vehicle clock is independent of the body clock. This is scenery, with no passenger transport, live timetable or traffic prediction. Choosing a bus scene does not count as walking. Only the walk to the pavement contributes to a day.
+
+### Ichon, the north end of Hangang Bridge
+
+The city's [observation guide](https://english.seoul.go.kr/service/amusement/hangang/observation-facilities/)
+and [opening notice](https://english.seoul.go.kr/enjoy-brunch-at-han-river-scenic-cafes-remodeled-and-now-open/)
+describe the indoor garden, the view of Nodeul and Ichon, and the hotel
+across the road. The street façade, rising soffit, inclined roof and
+window seats are informed by the Hangangdaegyo photographs. The entry,
+upper room, planted beds, parapets, appliances, lights and furnishings
+are original reconstructions. The real building plan was unavailable.
+No photographs, menus, logos or business hours are embedded.
+
+The eastern building uses the tangent at the projection of the
+[03339 stop](https://www.openstreetmap.org/node/9796362773) on
+[way 946008042](https://www.openstreetmap.org/way/946008042). The inserted
+knot is collinear with the original pavement. The street entry, interior
+stair and window walk are modelled in this frame. No turn crosses live
+lanes, no route uses the lift, and the low towpath stays separate.
+The turn at the western lift puts the projected 03338 pole just before a
+bend. The simulated boarding point is 2 m farther north along the same
+pavement to keep both doors parallel to the kerb.
+
+| Walk from Nodeul Yard | Model distance |
+| --- | ---: |
+| [03338](https://yj-yu.github.io/human-worldmodel/#world/nodeul/skybus/night) | 654.342 m |
+| [03339](https://yj-yu.github.io/human-worldmodel/#world/nodeul/plantbus/noon) | 819.438 m |
+| [Urban Plant entrance](https://yj-yu.github.io/human-worldmodel/#world/nodeul/urban/noon) | 821.458 m |
+| [Indoor garden](https://yj-yu.github.io/human-worldmodel/#world/nodeul/atrium/noon) | 834.456 m |
+| [Window](https://yj-yu.github.io/human-worldmodel/#world/nodeul/gardenview/sunset) | 848.693 m |
+
+The gallery rises 3.62 m above the sidewalk. The two bus stops are
+1,293.110 m apart on the current walk graph because the connection uses
+the elevated pedestrian crossing back on the island. These are simulated
+distances, not advice about current public access. The north-bank lawn
+uses smaller trees near the mapped cycle path and separate pedestrian
+path. Their sizes and the locations of benches and lamps are illustrative.
+The glass is shaded on its outer faces. The meal is a visual prop and
+does not add a food event to the body model.
 
 ### Across Hangang Bridge to Noryangjin
 
