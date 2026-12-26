@@ -39,6 +39,164 @@
     [61.4, 54, 68.4, 56.9],
     [78.4, -56, 80.3, 44],
   ];
+  const forestRoof = [140.49, -28.43, 162.95, 3.32];
+  // Two rows within the OSM street-side lot. Parked cars and paint
+  // share the exact same coordinates and orientation.
+  const eastParking = [];
+  for (const side of [-1, 1]) {
+    for (let bay = 0; bay < 10; bay++) {
+      eastParking.push({
+        x: 151.85 + side * 5.24,
+        z: -63.01 + bay * 2.72,
+        side,
+        bay,
+        occupied: (bay + (side > 0 ? 0 : 2)) % 4 !== 0,
+      });
+    }
+  }
+  // Winding timber boards visible from outside the protected habitat.
+  // Deliberately omit this schematic maintenance deck from the walk
+  // graph and from all wayfinding. Its bends are photographic estimates.
+  const boards = [
+    [
+      [174.55, 2.54],
+      [185.28, 2.54],
+      [190.18, -0.89],
+      [197.71, -0.89],
+      [201.4, 2.82],
+      [214.19, 2.82],
+    ],
+    [
+      [185.28, 2.54],
+      [185.28, 12.5],
+      [196.25, 18.23],
+    ],
+  ];
+  function forestEdge(m, d, green, op) {
+    const { p, box, coord, angle } = op;
+    const { forestLevel, eastPlaza } = S.HanCity;
+    const rnd = random(941);
+    const f = (u, v, h = 0) => p(u, v, forestLevel(u, v) + h);
+    const inside = (x, z) => S.HanParks.inside([x, z], eastPlaza);
+    green.avoid((x, z) => {
+      const [u, v] = coord([x, z]);
+      return inside(x, z) || (u >= 170 && u <= 216 && v >= -21 && v <= 24);
+    });
+    const line = (a, b) => [a, b].map(([x, z]) => [x, 12.401, z]);
+    // Guard the edge of the raised terrace on all three exposed sides.
+    const high = [[10, -159.3], ...eastPlaza.slice(2, 7), [-55, -22.6]];
+    for (let i = 1; i < high.length; i++) {
+      if (i === 4) continue; // the adjoining level woodland
+      const rail = line(high[i - 1], high[i]);
+      S.HanCity.rail(m, rail, 1.23, iron, 1.83, 4);
+      m.beam(...rail, 0.16, 0.14, cream, M.stone);
+      const q = rail.map((t) => add(t, up, 1.256));
+      m.beam(...q, 0.154, 0.088, 0x79583a, M.wood);
+    }
+    // A thinner inner rail and planting strip edge the public drive.
+    const guard = [
+      p(167.6, -63.9, 12.42),
+      p(173.54, -42.7, 12.42),
+      p(173.54, 35.8, 12.42),
+      p(157.5, 61.43, 12.42),
+    ];
+    S.HanCity.rail(m, guard, 1.04, metal, 2.26, 3);
+    for (let i = 1; i < guard.length; i++) {
+      m.beam(add(guard[i - 1], up, 1.063), add(guard[i], up, 1.063), 0.13, 0.078, 0x966d48, M.wood);
+    }
+    for (let v = -39; v < 35; v += 1.22) {
+      if (Math.abs(v - 2.54) < 2.34) continue;
+      green.cover(p(174.82, v, 12.37), 1.02 + rnd() * 0.68, 4, 2.46, 0xb4c492);
+      green.cover(p(172.47, v, 12.38), 0.69 + rnd() * 0.54, 5, 1.8, 0xd2c38e);
+      if (rnd() < 0.38) green.cover(p(171.73, v, 12.42), 0.81, 6, 1.69);
+    }
+    for (const v of [-33.8, -25.6, -14.88, -8.4, -3.5, 7.79, 12.5, 21.57, 29.78, 35.7]) {
+      const x = 172.23;
+      box(x, v, 12.414, 1.93, 0.33, 2.09, 0x837969, M.panel, 0x716142);
+      green.tree(p(x, v, 12.67), 5.99 + 2.24 * rnd(), 1, 0xc6cc8b, 4.78);
+      green.cover(p(x, v, 12.73), 0.71, 4, 2.91, 0xc7cb81);
+      for (const side of [-1, 1])
+        d.rod(p(x + 0.33, v + 0.68 * side, 12.78), p(x + 0.08, v, 14.58), 0.053, 0x8d7453, M.wood);
+    }
+    for (const v of [-6.11, 11, 22.9]) bench(d, p(171.32, v, 12.43), angle + pi / 2, 2.48);
+    // The rail above the upper bank is continuous. All timber is behind it.
+    for (const path of boards) {
+      const points = path.map(([u, v]) => f(u, v, 0.235));
+      const ribbon = m.strip(points, 1.91, 0x7d817d, M.deck, 0.038, 0, 0.126, 0x645b4c);
+      for (const side of [0, 1]) {
+        for (let j = 1; j < ribbon.length; j++) {
+          const a = ribbon[j - 1][side],
+            b = ribbon[j][side];
+          d.beam(a, b, 0.057, 0.079, 0x969b93, M.steel);
+        }
+        H.along(
+          ribbon.map((r) => r[side]),
+          1.79,
+          (q) => d.rod(add(q, up, -0.32), q, 0.067, iron, M.steel, 5),
+        );
+      }
+    }
+    function clear(u, v, r) {
+      for (const path of boards) {
+        for (let j = 1; j < path.length; j++) {
+          const q = S.HanParks.edgePoint([u, v], path[j - 1], path[j]);
+          if (q.d < r) return false;
+        }
+      }
+      return true;
+    }
+    // More open below the canopy near the boardwalk. Thin oblique
+    // trunks are solid so that stems and forks show through the leaves.
+    const bark = [0x726455, 0x544334, 0x6a5540, 0x948577];
+    for (let i = 0; i < 190; i++) {
+      const x = 177.37 + 38 * rnd(),
+        z = -21 + 45 * rnd();
+      if (!clear(x, z, 1.56)) continue;
+      const q = f(x, z, -0.025);
+      const length = 5.8 + 7.93 * rnd();
+      const r = 0.068 + rnd() * 0.153;
+      const tilt = (rnd() - 0.5) * 1.29;
+      const tint = bark[i % 4];
+      const a = add(q, [tilt, length * 0.45, 0.96 * (rnd() - 0.5)]);
+      const b = add(a, [tilt * 0.87, length * 0.42, 1.05 * (rnd() - 0.5)]);
+      m.rod(q, a, r, tint, M.bark, 6, r * 0.63);
+      m.rod(a, b, r * 0.63, tint, M.bark, 5, r * 0.31);
+      const leaf = H.mult(i % 4 === 0 ? 0xbbc784 : 0x99b883, 0.79 + 0.26 * rnd());
+      green.cover(b, 1.56 + 3.51 * rnd(), i % 3 === 0 ? 3 : 0, 4.79 + rnd() * 2.37, leaf);
+      for (let j = 0; j < 3; j++) {
+        const t = 2 * pi * (rnd() * 0.36 + j / 3);
+        const fork = add(a, [Math.cos(t) * 1.47, length * (0.117 + rnd() * 0.19), Math.sin(t) * 1.61]);
+        d.rod(a, fork, r * 0.41, tint, M.bark, 5, r * 0.096);
+        green.cover(fork, 1.62 + rnd() * 2.71, 4, 2.51 + rnd(), leaf);
+      }
+      if (i % 3 === 0) green.cover(q, 1.29, 4, 2.58, 0xc1cb7c);
+    }
+    for (let j = 0; j < 369; j++) {
+      const x = 177.22 + rnd() * 34,
+        v = (rnd() - 0.5) * 37;
+      if (clear(x, v, 1.64))
+        green.cover(f(x, v), 0.41 + rnd() * 0.85, j % 3 === 0 ? 5 : 4, 1.27 + rnd(), 0xbdc392);
+    }
+    for (let j = 0; j < 397; j++) {
+      const x = 177.13 + rnd() * 22,
+        v = -7 + 18 * rnd(),
+        a = rnd() * pi;
+      const dry = f(x, v, clear(x, v, 0.926) ? 0.04 : 0.286);
+      const r = 0.04 + rnd() * 0.11;
+      const blade = H.transform(dry, a);
+      d.quad(
+        blade(-r, 0, 0),
+        blade(0, 0.015, -r * 0.37),
+        blade(r, 0.039, 0),
+        blade(0, 0.017, r * 0.42),
+        j % 3 === 0 ? 0xbb9246 : 0x927345,
+        M.blade,
+        up,
+        1,
+        1,
+      );
+    }
+  }
   function nodeul(m, extras, g, green) {
     const { x: ox, z: oz, yaw } = S.HanParks.nodeulFrame;
     const { p, box, slab, text, coord } = operations(m, ox, oz, yaw);
@@ -374,10 +532,133 @@
       sign(m, f(0, 10.88, 3.302), yaw, 0, 4.13);
       m.box(add(q, up, 12.52), 6.32, 0.32, 6.65, slate, M.steel, yaw);
     }
-    box(148, -7, 12.32, 12.42, 5.87, 41.54, 0x97abaa, M.frost, 0x7f8274);
-    for (let j = -26; j < 14.5; j += 0.87) box(154.95, j, 12.47, 0.55, 6.45, 0.21, 0x8c664f, M.steel);
-    box(155.28, -6, 14.12, 0.4, 3.54, 15.5, metal, M.steel);
-    text(155.52, -6, 15.83, 3, 11.5, -pi * 0.5);
+    // The official third-floor plan shows the bridge opening onto
+    // Forest Rooftop. Its edge follows the hall below except for the
+    // overhang above the east doors and the west stair landing.
+    const roofFloor = upper + 0.116;
+    const [x0, z0, x1, z1] = forestRoof;
+    const cap = (x0 + x1) / 2;
+    m.box(p(cap, (z0 + z1) / 2, 18.994), x1 - x0, 0.483, z1 - z0, 0x8e928c, M.panel, yaw, 0xaba59c, true);
+    slab(...forestRoof, roofFloor, 0xa27952, M.deck);
+    box(139.12, 0.47, 19.122, 5.06, 0.36, 3.62, 0x85867e, M.panel);
+    slab(136.59, -1.34, x0, 2.28, roofFloor, 0xa27952, M.deck);
+    barrier(136.75, 2.13, x0, 2.13, roofFloor);
+    barrier(136.75, -1.33, 136.75, 2.13, roofFloor);
+    for (const v of [z0 + 0.12, z1 - 0.12]) barrier(x0, v, x1, v, roofFloor);
+    barrier(x1 - 0.13, z0, x1 - 0.13, z1, roofFloor);
+    for (const [a, b] of [
+      [z0, -26.95],
+      [-20.14, -1.48],
+      [2.13, z1],
+    ])
+      barrier(x0 + 0.11, a, x0 + 0.11, b, roofFloor);
+    for (const u of [x0 + 0.31, x1 - 0.36]) {
+      box(u, (z0 + z1) / 2, roofFloor, 0.36, 0.056, z1 - z0, 0x5f615f, M.grate);
+    }
+    // Paired edge beams transfer the overhang to a line of supports.
+    for (const u of [155.1, 161.46]) box(u, (z0 + z1) / 2, 18.69, 0.4, 0.36, z1 - z0, metal, M.steel);
+    for (const v of [-26.93, -18.45, -9.01, 0.13]) {
+      box(158.56, v, 18.56, 8.1, 0.47, 0.37, iron, M.steel);
+      m.rod(p(161.45, v, 12.416), p(161.45, v, 18.69), 0.236, 0xb1b3ac, M.panel, 10, 0.212);
+      box(161.45, v, 12.42, 0.62, 0.39, 0.62, slate, M.panel);
+      box(161.45, v, 18.38, 0.68, 0.22, 0.59, metal, M.steel);
+      fine(158.43, v + 0.23, 18.53, 4.82, 0.065, 0.085, 0xffdeaf, M.bulb);
+    }
+    for (const u of [146.83, 155.32]) {
+      planter(u, -26.98, 6.23, 1.48, roofFloor, true);
+      bench(extras, p(u, -25.61, roofFloor), yaw, 3.67);
+    }
+    for (const u of [146.91, 154.28]) {
+      planter(u, 2.06, 5.42, 1.26, roofFloor);
+    }
+    const rail = 161.99;
+    for (const z of [-18.1, -9.91]) {
+      box(rail, z, roofFloor, 0.62, 0.38, 6.04, 0x7c7566, M.panel);
+      fine(rail - 0.091, z, roofFloor + 0.386, 0.73, 0.089, 6.08, 0xa47346, M.wood);
+    }
+    // Two long beds frame a landing in the airflow above the road.
+    for (const z of [-17.45, -9.02]) {
+      planter(149.27, z, 6.43, 2.45, roofFloor, true);
+      for (const sign of [-1, 1])
+        bench(extras, p(149.27, z + sign * 1.81, roofFloor), yaw + (sign === 1 ? 0 : pi), 4.86, false);
+    }
+    for (const [u, v] of [
+      [144.75, -17.72],
+      [144.75, -7.82],
+      [158.28, -27.2],
+      [159.1, 2.03],
+    ]) {
+      lamp(m, p(u, v, roofFloor), 2.76);
+    }
+    // The east side of Forest Hall faces the protected woods.
+    // Dark mullions, full-height panes and inset entrance pairs.
+    const entry = -6.4;
+    const dark = 0x242d32;
+    const width = 39.6;
+    slab(154.17, -32.14, 172.42, 25.12, 12.419, 0xb8b2a5, M.paver);
+    box(154.23, entry, deck, 0.44, 6.04, width, 0x4a6169, M.glazing);
+    for (let i = 0; i < 10; i++) {
+      const z = entry + (i - 4.5) * 3.96;
+      const doors = i === 2 || i === 6 || i === 8;
+      if (!doors) {
+        fine(154.48, z, 12.5, 0.065, 4.22, 0.059, dark, M.steel);
+        if (i % 3 === 0)
+          for (let j = 0; j < 5; j++)
+            fine(
+              154.51 + 0.039 * (j % 2),
+              z - 1.49 + j * 0.176,
+              12.69,
+              0.089,
+              3.83,
+              0.185,
+              j % 2 ? 0xbcb3a3 : 0xe1dacf,
+              M.panel,
+            );
+      } else {
+        box(154.55, z, 12.42, 0.092, 3.14, 3.7, 0x30444d, M.glazing);
+        for (const offset of [-1.37, 0, 1.37])
+          fine(154.65, z + offset, 12.43, 0.089, 3.04, 0.078, dark, M.steel);
+        for (const sign of [-1, 1]) {
+          const f = z + sign * 0.168;
+          fine(154.79, f, 13.16, 0.084, 0.948, 0.035, 0xd3cabb, M.steel);
+          for (const y of [13.2, 14.06]) fine(154.729, f, y, 0.18, 0.034, 0.033, 0xc1b69c, M.steel);
+          fine(154.68, z + sign * 0.72, 13.75, 0.034, 0.044, 1.14, 0xe3c68f, M.steel);
+        }
+        box(154.71, z, 15.46, 0.42, 0.17, 3.81, dark, M.steel);
+        box(155.38, z, 15.68, 2.5, 0.17, 4.79, 0x555d5e, M.steel);
+        fine(156.45, z, 15.62, 0.074, 0.065, 4.04, 0xffe2ab, M.bulb);
+        slab(154.51, z - 1.73, 156.67, z + 1.73, 12.447, 0x534f48, M.panel);
+      }
+      for (let j = 0; j < 3; j++) fine(154.48, z - 1.32 + j * 1.32, 16.77, 0.074, 1.69, 0.043, dark, M.steel);
+    }
+    for (let j = 0; j <= 10; j++)
+      box(154.53, entry - width / 2 + j * 3.96, deck, 0.46, 6.07, 0.29, dark, M.steel);
+    for (const y of [12.43, 16.65, 18.39]) box(154.54, entry, y, 0.32, 0.155, width, dark, M.steel);
+    box(154.14, entry, 18.55, 1.82, 0.48, 40.82, 0x8b8c83, M.panel);
+    box(155.16, entry, 16.65, 0.31, 2.01, 9.23, metal, M.steel);
+    text(155.349, entry, 17.62, 3, 8.1, -pi * 0.5);
+    for (const z of [-20.15, -14.08, 1.65, 10.53, 18.21]) {
+      planter(158.49, z, 3.14, 2.33, 12.43);
+      bench(extras, p(160.62, z, 12.42), yaw - pi * 0.5, 2.71);
+      if (z > 5) green.tree(p(158.52, z, 12.78), 5.67, 0, 0x9fb787, 3.85);
+    }
+    for (const { x, z, side, bay } of eastParking) {
+      for (const offset of bay === 9 ? [-1.36, 1.36] : [-1.36])
+        slab(x - 2.56, z + offset - 0.048, x + 2.56, z + offset + 0.048, 12.439, 0xdbd7c9, M.paint);
+      const end = x + 2.48 * side;
+      slab(end - 0.05, z - 1.36, end + 0.05, z + 1.36, 12.439, 0xe6dfd4, M.paint);
+      for (const d of [-1, 1]) {
+        box(x + 1.78 * side, z + d * 0.81, 12.423, 0.235, 0.16, 0.52, dark, M.steel);
+        fine(x + 1.78 * side, z + d * 0.81, 12.563, 0.237, 0.027, 0.28, 0xecc462, M.steel);
+      }
+    }
+    for (const [u, v] of [
+      [158.2, -34.4],
+      [162.56, -45.3],
+      [163.4, 19.32],
+      [163.4, 36.24],
+    ])
+      lamp(m, p(u, v, 12.406), 4.18);
     // Large lettering faces the lawn. Paired benches, entrance bollards,
     // market canopies, shade planting, bus platforms and roof planters.
     box(-54, 11, y + 0.02, 0.61, 3.43, 17.9, 0x674938, M.wood);
@@ -482,6 +763,7 @@
       green.tree(p(u, -48.7, deck + 0.44), 5.8 + rand() * 2.5, 0, 0x98a34a);
       for (const a of [-1, 1]) green.cover(p(u + a, -48.29, deck + 0.4), 1.29, 4, 2.8);
     }
+    forestEdge(m, extras, green, operations(m, ox, oz, yaw));
     green.avoid((x, z) => {
       const [u, v] = coord([x, z]);
       return u > -56 && u < 170 && v > -61 && v < 64;
@@ -491,5 +773,12 @@
     if (g.nodeul) nodeul(m, detail, g, green);
     S.HanSigns.furnish(m, detail, g, green);
   }
-  S.HanPavilions = Object.freeze({ operations, draw, plinth });
+  function lens(code) {
+    const p = S.HanParks.nodeulFrame.point;
+    if (code === 'wood') return { eye: p(171.1, 2.54, 14.26), target: p(190, 2.3, 13.45) };
+    if (code === 'roof') return { eye: p(181.48, -62.35, 29), target: p(164.716, -26.2975, 19.947) };
+    if (code === 'hall') return { eye: p(166.37, 11.63, 14.4), target: p(155.82, -6.54, 15.31) };
+    return null;
+  }
+  S.HanPavilions = Object.freeze({ lens, operations, draw, plinth, eastParking, forestRoof });
 })(globalThis.HWMStudio);

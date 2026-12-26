@@ -25,6 +25,9 @@
     const terrace = layer(),
       court = layer(),
       risers = layer(),
+      east = layer(),
+      lot = layer(),
+      parked = layer(),
       canes = layer(),
       galleries = layer();
     const land = layer(),
@@ -84,6 +87,12 @@
       };
       const rect = (...args) => rectangle(to, ...args);
       for (const [x, z, u, v] of S.HanPavilions.plinth) rect(terrace, x, z, u, v);
+      ring(east, S.HanCity.eastPlaza);
+      rect(deck, ...S.HanPavilions.forestRoof);
+      shape(lot, 1279933074);
+      for (const { x, z, occupied } of S.HanPavilions.eastParking) {
+        if (occupied) rect(parked, x - 2.23, z - 0.91, x + 2.23, z + 0.91);
+      }
       rect(court, -11.5, -2.5, 11.65, 21.4);
       rect(small, 19, 4.68, 42.5, 20.5);
       rect(terrace, -40.5, 22.81, -19, 52.1);
@@ -241,6 +250,11 @@
         fill(trees, '#41866057', '#437d693f');
         stroke(basin, '#fff1d6', '#afc8b9', 1.62, 1);
         fill(basin, '#65bec0', '#33788b');
+        if (nodeul) {
+          fill(east, '#d9d2bf', '#4f6263');
+          fill(lot, '#acaaa3', '#3a484e');
+          if (s > 1.34) fill(parked, '#e3e5d9', '#829ea3');
+        }
         if (!nodeul && s > 1.34) {
           fill(terrace, '#daba96', '#6a574b');
           fill(canes, '#326848', '#659c70');

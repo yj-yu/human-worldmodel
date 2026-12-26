@@ -207,6 +207,8 @@
             'cross',
             'ichon',
             'skyway',
+            'roof',
+            'hall',
             'terrace',
             'court',
           ]
@@ -635,6 +637,11 @@
             yaw: 1.06,
             distance: 119,
           });
+        const lens = S.HanPavilions.lens(id);
+        if (lens) {
+          if (!flat) Object.assign(to, C.viewpoint(lens.eye, lens.target));
+          to.zoom = 7.4;
+        }
         if (id === 'bridge') Object.assign(to, { pitch: 0.187, yaw: 1.27, distance: 156 });
       } else {
         if (id === 'white') Object.assign(to, { pitch: 0.11, yaw: 1.78, distance: 187 });

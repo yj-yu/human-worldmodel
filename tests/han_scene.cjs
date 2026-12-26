@@ -463,6 +463,50 @@ for (const key of ['nodeul', 'seonyudo']) {
     for (let i = 0; i < order.length; i += 3) a += Math.abs(H.area(order.slice(i, i + 3).map((j) => p[j])));
     near(Math.abs(H.area(p)), a);
   }
+  if (g.nodeul) {
+    // The full terrace supports the eastern end of the sky bridge.
+    for (const id of ['roof', 'hall', 'wood']) {
+      const { eye, target } = S.HanPavilions.lens(id);
+      const camera = { ...C.initial(g), ...C.viewpoint(eye, target) };
+      const view = C.optic(g, camera, pose, 390, 844);
+      near(P.gap(eye, view.eye), 0, 1e-5);
+      near(sight(view.eye, view.look, view.distance), view.distance);
+    }
+    assert.equal(S.HanPavilions.lens('yard'), null);
+    const lot = g.way(1279933074);
+    for (const { x, z } of S.HanPavilions.eastParking) {
+      for (const u of [-2.26, 2.26])
+        for (const v of [-0.92, 0.92]) {
+          const [px, , pz] = P.nodeulFrame.point(x + u, z + v, 12.43);
+          assert.ok(P.inside([px, pz], lot));
+        }
+    }
+    near(S.HanCity.forestLevel(179, 2.54), 12.213);
+    near(S.HanCity.forestLevel(297, 66.7), 5.223);
+    // At the roof junction even a portrait lens should clear the
+    // overhead trusses and the narrow poles beside the service drive.
+    for (const itinerary of [
+      ['skyway', 'hall', 'wood'],
+      ['skyway', 'roof', 'wood'],
+    ]) {
+      const stops = itinerary.map((n) => g.names.find((p) => p.code === n));
+      for (const path of [R.join(g, stops), R.join(g, stops.slice().reverse())]) {
+        for (const [w, h] of [
+          [1080, 840],
+          [390, 844],
+        ]) {
+          let prev;
+          for (let k = 0; k <= path.length; k += 0.14) {
+            const p = R.pose(path, k);
+            const view = C.optic(g, follow, p, w, h, false, [0, 0], sight);
+            assert.ok(!view.firstPerson && view.distance > 2.2);
+            if (prev) assert.ok(P.gap(view.eye, prev) < 0.7);
+            prev = view.eye;
+          }
+        }
+      }
+    }
+  }
   if (!g.nodeul) {
     // The tanks cut actual holes through all of the grass layers.
     // Recover their removed area from the packed float mesh.

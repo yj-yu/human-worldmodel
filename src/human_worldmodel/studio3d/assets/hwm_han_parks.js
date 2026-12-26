@@ -112,6 +112,7 @@
       nodeul = key === 'nodeul';
     const lines = new Map(),
       knots = [],
+      clearances = [],
       lookup = new Map(),
       edges = [],
       tracks = [],
@@ -206,21 +207,32 @@
           .slice(1)
           .map(([x, z]) => [x, deck, z]),
       );
-      path(
-        1279933073,
-        'square',
-        4.5,
-        way(1279933073)
-          .slice(1, -1)
-          .map(([x, z]) => [x, deck, z]),
-      );
+      // Stop on the raised public forecourt. No route node or edge
+      // enters the timber galleries beyond the conservation fence.
+      const drive = way(1279933073)
+        .slice(1, -1)
+        .map(([x, z]) => [x, deck, z]);
+      drive.splice(10, 0, mix(drive[9], drive[10], 0.36));
+      path(1279933073, 'square', 4.5, drive);
+      path('forest-edge', 'square', 2.36, [drive[10], nodeulFrame.point(170.94, 2.53, deck)]);
       for (const id of [946008036, 946008042]) trace(id, 'sidewalk', 3.2, deck);
       trace(816969706, 'deck', 6.2, high);
       trace(816969707, 'deck', 6.2, high);
-      trace(1185468008, 'deck', 3.5, high);
+      trace(1185468008, 'court', 3.5, high);
       const [lo, hi] = way(1185468007).map(([x, z], i) => [x, i ? high : deck, z]);
       path(1185468007, 'stairs', 3.5, [lo, flat(lo, hi, 1.96, false), flat(lo, hi, 2.3), hi]);
       trace(1185468009, 'square', 3.2, deck);
+      // Limit the follow radius under a low truss and at the tight
+      // corners around the lift. These are camera constraints only.
+      const trail = (a, b, r) => clearances.push({ a, b, r });
+      trail(position('forest-edge', 0), position('forest-edge', 1), 3.89);
+      trail(position(816969707, 2), position(816969707, 2), 3.71);
+      trail(position(816969707, 0), position(816969707, 1), 5.67);
+      trail(position(816969707, 1), position(816969707, 1), 2.52);
+      trail(position(1185468008, 2), position(1185468008, 1), 5.88);
+      trail(position(1185468008, 1), position(1185468008, 0), 2.73);
+      trail(position(1185468007, 1), position(1185468007, 2), 5.94);
+      trail(position(1185468009, 0), position(1185468009, 1), 2.63);
       // Approximate, explicitly marked links fill short gaps between mapped
       // nodes. They are separately identified in route exports.
       path('book-steps', 'stairs', 4.5, [
@@ -238,6 +250,16 @@
       const plaza = (u, v) => site(u, v, deck);
       const yard = (u, v) => site(u, v, ground);
       const sky = (u, v) => site(u, v, high);
+      // Join both mapped endpoints on Forest Rooftop. The upper loop
+      // never snaps to the parallel road-level walk under the overhang.
+      path('forest-roof', 'court', 2.6, [
+        position(816969707, 2),
+        sky(159.72, -20.14),
+        sky(159.72, -4.1),
+        sky(157.36, 0.37),
+        sky(147.38, 0.37),
+        position(1185468008, 1),
+      ]);
       path('yard-apron', 'square', 3.2, [position(989393034, 0), yard(-48.7, 38), yard(-44, 38)]);
       path('terrace-steps', 'stairs', 3.4, [yard(-44, 38), yard(-40.5, 38), plaza(-19, 38), plaza(-15, 38)]);
       path('west-arcade', 'square', 3.55, [plaza(-15, 38), plaza(-15, 23), plaza(-15, 7), plaza(-15, -6)]);
@@ -281,7 +303,9 @@
       title('cross', '노들스퀘어', 'Nodeul Square', 'nodeul-square', 2, 1.27, 63, site(9, 4, 13));
       title('court', '아래뜰', 'Sunken court', 'courtyard', 2, 0.93, 36, site(1, 9, 7));
       title('skyway', '공중보행교', 'Pedestrian bridge', 816969707, 0, 2.01, 69, [-61, 20, -130], 0.46);
-      title('wood', '맹꽁이숲', 'Ecological forest', 1279933073, 8, 2.74, 77, [66, 16, -64]);
+      title('roof', '숲 루프탑', 'Forest Rooftop', 'forest-roof', 2, -1.23, 43, sky(155.13, -7.81));
+      title('hall', '다목적홀 숲', 'Forest Hall', 1279933073, 9, -1.33, 26, site(154, -6, 15.4));
+      title('wood', '맹꽁이숲 전망', 'Forest edge', 'forest-edge', 1, 2.09, 19, site(173.52, 2.55, 14));
       title('east', '동쪽 수변', 'East waterfront', ring, 19, -0.94, 101);
       title('river', '노들섬 둘레길', 'Riverside walk', ring, 14, -1.14, 95, [-157, 6, -55], 0.45);
       title('sunset', '서쪽 노을길', 'West point', ring, 6, -1.23, 85);
@@ -464,6 +488,7 @@
       edges,
       knots,
       tracks,
+      clearances,
       byId,
       names,
       landmarks,

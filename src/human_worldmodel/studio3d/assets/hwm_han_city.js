@@ -150,6 +150,46 @@
     S.HanDistrict.skyline(m, g);
     return m.finish();
   }
+  // Model the raised edge behind the rehearsal hall. Use the same
+  // height for the mesh, trunks and the non-navigable timber boards.
+  const eastPlaza = [
+    [-74, -61],
+    [-8, -168],
+    [23, -153],
+    [34, -132],
+    [34, -116],
+    [-6, -33],
+    [-42, -17],
+    [-63, -26],
+  ];
+  const grade = (t) => {
+    t = clamp(t);
+    return t * t * (3 - 2 * t);
+  };
+  function forestLevel(u, v) {
+    const west = grade((u - 153) / 22);
+    // The south bank narrows towards the helipad. End the slope
+    // several metres inland of the waterside loop along that reach.
+    const bank = 75 - Math.max(0, u - 190) * 0.126;
+    const edge = grade((bank - Math.abs(v)) / 31);
+    const east = grade((325 - u) / 122);
+    const rough = grade((u - 190) / 59);
+    const dip = 0.33 * Math.sin(0.13 * u + 0.09 * v) + 0.41 * Math.cos(0.17 * v - 0.031 * u);
+    return 5.223 + west * edge * east * (6.99 + rough * dip);
+  }
+  function woodland(m) {
+    const p = S.HanParks.nodeulFrame.point;
+    const at = (u, v) => p(u, v, forestLevel(u, v));
+    for (let u = 153; u < 325; u += 2.5)
+      for (let v = -75; v < 75; v += 2.5) {
+        const a = at(u, v),
+          b = at(u, v + 2.5),
+          c = at(u + 2.5, v + 2.5),
+          d = at(u + 2.5, v);
+        if (Math.max(a[1], b[1], c[1], d[1]) < 5.23) continue;
+        m.quad(a, b, c, d, 0x737c46, M.grass);
+      }
+  }
   // A shallow riprap toe and a separate coping cap preserve the mapped
   // outline. For surface heights use the authored park level, never the DSM.
   function terrain(m, g) {
@@ -168,19 +208,11 @@
     fill(g.wood, 0x687d42, M.grass, 0.023);
     fill(g.lawns, 0xa8ba61, M.grass, 0.03);
     if (g.nodeul) {
-      fill([1279933074, 1279933075], 0xa6a29b, M.road, 0.042);
-      // Lifted public plinth under the eastern forecourt.
-      const plaza = [
-        [-74, -61],
-        [-8, -168],
-        [23, -153],
-        [34, -132],
-        [34, -116],
-        [-6, -33],
-        [-42, -17],
-        [-63, -26],
-      ];
-      m.block(plaza, y, 12.23 - y, 0x997e64, M.brick, 0xb6ab98, M.walk);
+      fill([1279933075], 0xa6a29b, M.road, 0.042);
+      woodland(m);
+      m.block(eastPlaza, y, 12.398 - y, 0x997e64, M.brick, 0xb6ab98, M.walk);
+      // The eastern car park belongs on the road-level terrace.
+      fill([1279933074], 0x837f76, M.road, 12.423 - y);
       fill([989393033], 0xa5a68c, M.stone, 0.04);
       const a = [197, y + 0.075, 14];
       m.disk(a, 11, 0x878b79, M.stone, 32);
@@ -263,7 +295,9 @@
   function paths(m, g) {
     const colors = { rim: 0xc6bbab, square: 0xc6bda7, ramp: 0xb6ab9b, walk: g.nodeul ? 0xddcfb5 : 0xc8ab8b };
     for (const t of g.tracks) {
-      const { kind, width: w, points: p } = t;
+      const { kind, width: w } = t;
+      // The last chord continues at grade across Forest Rooftop.
+      const p = t.id === 816969707 ? t.points.slice(0, 2) : t.points;
       // A court uses a continuous floor across both sides of its path.
       if (['arch', 'lookout', 'access', 'sidewalk', 'court'].includes(kind)) continue;
       const steps = kind === 'stairs',
@@ -296,12 +330,6 @@
           const margin = t.id === 1279933079 ? 3.47 : t.id === 1185468007 ? 2.4 : 3.37;
           // The apron and book stairs split at an acute angle. Keep the
           // first handrail back until the two pedestrian widths clear.
-          if (t.id === 816969707 && j === 1) {
-            // Open the cross-deck railing at the turn onto the east stairs.
-            for (const arm of [side.slice(0, 2), side.slice(1)])
-              rail(m, shorten(arm, margin, margin), 1.08, 0x655445, 3.15, 3);
-            continue;
-          }
           // Set back the upper walkway rail to the inner stair jamb.
           const start = t.id === 'book-steps' ? 10.4 : t.id === 816969706 && j === 1 ? 5.26 : margin;
           const span = shorten(side, start, t.id === 'book-landing' ? 8.01 : margin);
@@ -341,5 +369,15 @@
       }
     }
   }
-  S.HanCity = Object.freeze({ relief, context, terrain, rail, shorten, paths, shoreTrees });
+  S.HanCity = Object.freeze({
+    eastPlaza,
+    forestLevel,
+    relief,
+    context,
+    terrain,
+    rail,
+    shorten,
+    paths,
+    shoreTrees,
+  });
 })(globalThis.HWMStudio);

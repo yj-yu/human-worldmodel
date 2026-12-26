@@ -94,7 +94,12 @@
         m.beam(P.mix(q[0], q[3], 0.48), P.mix(q[1], q[2], 0.47), 0.078, 0.081, dark, M.steel, false);
       }
       box([2.212, 0.364, 0], 0.092, 0.21, 0.79, dark, M.steel);
-      lamps(l * 0.5, 0.575, 0.16, 0.42);
+      if (kind !== 'parked') lamps(l * 0.5, 0.575, 0.16, 0.42);
+      else
+        for (const s of [-1, 1]) {
+          box([2.22, 0.57, s * 0.65], 0.08, 0.167, 0.4, 0xd9ddda, M.glass);
+          box([-2.22, 0.57, s * 0.65], 0.08, 0.17, 0.46, 0x8b3424, M.steel);
+        }
     }
     return m.finish();
   }
@@ -244,6 +249,20 @@
     const walk = R.circuit(g);
     const addBatch = (name, mesh) => batches.set(name, movingBatch(mesh, upload));
     for (const name of ['car', 'bus', 'train']) addBatch(name, vehicle(name));
+    const parked = [];
+    if (g.nodeul) {
+      const frame = P.nodeulFrame;
+      addBatch('parked', vehicle('parked'));
+      for (const [i, b] of S.HanPavilions.eastParking.entries()) {
+        if (!b.occupied) continue;
+        const backwards = (b.side === 1) !== (i % 3 === 1);
+        parked.push(
+          ...frame.point(b.x, b.z, 12.43),
+          frame.yaw + (backwards ? pi : 0),
+          ...rgb(paint[(i * 3) % paint.length]),
+        );
+      }
+    }
     for (let i = 0; i < 8; i++) addBatch(i, pedestrian((i * pi) / 4));
     const actor = upload(null, 1, true);
     let stamp = '',
@@ -257,6 +276,7 @@
     }));
     function update(view, { pose, clock = 0, moving, walking = false }) {
       for (const { items } of batches.values()) items.length = 0;
+      if (parked.length) batches.get('parked').items.push(...parked);
       for (const { t, rows, speed, loop } of groups) {
         for (const { center, kind, color } of rows) {
           const d = wrap(center + speed * clock, loop);

@@ -181,6 +181,13 @@
       if (mode === 'follow') {
         const target = [p[0], p[1] + 1.06, p[2]];
         let reach = Math.min(18, camera.follow * Math.max(1, 0.82 / aspect));
+        // Ease into confined areas before truss posts reach the sight
+        // ray. Three-dimensional distance separates the floors below.
+        for (const { a, b, r } of g.clearances || []) {
+          if (reach <= r) continue;
+          const d = S.HanParks.edgePoint(p, a, b).d;
+          reach = Math.min(reach, r + Math.max(0, d - 1.2) * 0.58);
+        }
         if (frame.edge?.maxTrail) {
           const t = frame.edge.enter ? frame.u : 1;
           reach += Math.min(0, frame.edge.maxTrail - reach) * t * t * (3 - 2 * t);

@@ -223,14 +223,14 @@
       }
       return true;
     }
-    function forest(ring, density, small = false) {
+    function forest(ring, density, small = false, level = null) {
       const [x, z, a, b] = H.bounds(ring);
       for (let v = z; v < b; v += density) {
         for (let u = x; u < a; u += density) {
           const r = u + rand() * density,
             s = v + rand() * density;
           if (!inside([r, s], ring) || !outsideAll(r, s) || !clear(r, s, 1)) continue;
-          const q = [r, g.ground, s];
+          const q = [r, level ? level(r, s) : g.ground, s];
           const size = (small ? 4.3 : 6) + rand() * (small ? 5 : 7.6);
           tree(q, size, rand() < 0.11 ? 3 : rand() < 0.19 ? 2 : rand() < 0.5 ? 0 : 1);
           if (rand() < 0.31) cover(q, 1.4 + 1.3 * rand());
@@ -238,7 +238,9 @@
       }
     }
     function garden() {
-      for (const id of g.wood) forest(g.way(id), g.nodeul ? 5.15 : 5.74);
+      const ridge = (x, z) => S.HanCity.forestLevel(...S.HanParks.nodeulFrame.coord([x, z]));
+      for (const id of g.wood)
+        forest(g.way(id), g.nodeul ? 5.15 : 5.74, false, id === 989393020 ? ridge : null);
       if (!g.nodeul) {
         forest(
           [

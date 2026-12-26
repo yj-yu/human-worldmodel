@@ -76,6 +76,9 @@ for (const [key, km] of [
       ['court', 5.2],
       ['cross', 12.4],
       ['skyway', 19.4],
+      ['roof', 19.4],
+      ['hall', 12.4],
+      ['wood', 12.4],
     ]) {
       const { p } = at(code);
       near(p[1], h);
@@ -108,6 +111,24 @@ for (const [key, km] of [
       816969707,
     ]);
     near(ascent.length, 222.558, 0.001);
+    near(routeBetween('yard', 'roof').length, 321.847, 0.001);
+    near(routeBetween('skyway', 'roof').length, 93.623, 0.001);
+    near(routeBetween('skyway', 'wood').length, 255.756, 0.001);
+    const edge = routeBetween('roof', 'wood');
+    near(edge.length, 197.358, 0.001);
+    assert.deepEqual(ways(edge), [
+      'forest-roof',
+      1185468008,
+      1185468007,
+      1185468009,
+      946008042,
+      1279933073,
+      'forest-edge',
+    ]);
+    const [px, , pz] = edge.last.p;
+    assert.ok(!P.inside([px, pz], g.way(989393020)));
+    assert.equal(g.byId.get('forest-edge').nodes.at(-1).edges.length, 1);
+    assert.equal(g.byId.get(1279933073).points.length, g.way(1279933073).length - 1);
     // A 2D intersection beneath the road bridge has no at-grade turn.
     const a = R.mark(g, [989393042, 14, 0.82]);
     const b = R.mark(g, [946008036, 5, 0.9]);
