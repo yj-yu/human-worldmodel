@@ -266,8 +266,11 @@
         greens.grow(main, extras);
         features.add('trees');
       }
-      const base = upload(main.finish()),
-        detail = upload(extras.finish());
+      const baseMesh = main.finish(),
+        trimMesh = extras.finish();
+      const sight = Cam.obstacles(g, baseMesh, trimMesh);
+      const base = upload(baseMesh),
+        detail = upload(trimMesh);
       const distant = greens ? S.HanMetro.trees(greens.distant, upload) : null;
       const motion = S.HanMotion?.create(g, upload, traffic);
       const world = [base];
@@ -395,7 +398,7 @@
             }
           }
         }
-        motion?.update(view, { ...options, pose: eye ? null : pose, software });
+        motion?.update(view, { ...options, pose: eye || view.firstPerson ? null : pose, software });
         actorMatrix =
           motion && day.sun[1] > 0.015 && !(software && moving)
             ? shadow(cast, view.center, Math.min(668, Math.max(17, (view.distance || 24) * 0.8)), day, false)
@@ -426,7 +429,7 @@
           height: canvas.height,
         };
       }
-      return { draw, dispose, info, gl };
+      return { draw, dispose, info, gl, sight };
     } catch (e) {
       dispose();
       throw e;

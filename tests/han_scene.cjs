@@ -49,6 +49,68 @@ for (const key of ['nodeul', 'seonyudo']) {
         samples.push(row);
       }
   }
+  // Sparse vertical rays can pass either side of a rail. Clip every
+  // solid triangle to each nearby inclined walking prism instead. Its
+  // floor follows the same interpolated height as the route solver.
+  const corridors = new Map();
+  const hits = [];
+  function register(edge) {
+    const a = edge.a.p,
+      b = edge.b.p;
+    const length = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    assert.ok(length > 0.001);
+    const cos = (b[0] - a[0]) / length,
+      sin = (b[2] - a[2]) / length;
+    const slope = (b[1] - a[1]) / length;
+    function local(v, i) {
+      const x = v[i] - a[0],
+        z = v[i + 2] - a[2],
+        u = x * cos + z * sin;
+      return [u, z * cos - x * sin, v[i + 1] - a[1] - slope * u];
+    }
+    const segment = { edge, length, local, stamp: -1 };
+    for (
+      let x = Math.floor((Math.min(a[0], b[0]) - 0.36) / 4);
+      x <= Math.floor((Math.max(a[0], b[0]) + 0.36) / 4);
+      x++
+    )
+      for (
+        let z = Math.floor((Math.min(a[2], b[2]) - 0.36) / 4);
+        z <= Math.floor((Math.max(a[2], b[2]) + 0.36) / 4);
+        z++
+      ) {
+        const id = x * 65536 + z;
+        if (!corridors.has(id)) corridors.set(id, []);
+        corridors.get(id).push(segment);
+      }
+  }
+  function insidePrism({ length, local }, v, i, j, k) {
+    let ring = [local(v, i), local(v, j), local(v, k)];
+    for (const [axis, bound, direction] of [
+      [2, 0.21001, 1],
+      [2, 2.03, -1],
+      [1, -0.36, 1],
+      [1, 0.36, -1],
+      [0, 0, 1],
+      [0, length, -1],
+    ]) {
+      const next = [];
+      let a = ring.at(-1),
+        da = (a[axis] - bound) * direction;
+      for (const b of ring) {
+        const db = (b[axis] - bound) * direction;
+        if (da < 0 !== db < 0) next.push(P.mix(a, b, da / (da - db)));
+        if (db >= 0) next.push(b);
+        a = b;
+        da = db;
+      }
+      if (!next.length) return null;
+      ring = next;
+    }
+    return ring[0];
+  }
+  for (const edge of edges) register(edge);
+  let stamp = 0;
   for (const mesh of [mainMesh, fineMesh]) {
     const { vertices: vs, indices: ii } = mesh;
     for (let k = 0; k < ii.length; k += 3) {
@@ -68,14 +130,32 @@ for (const key of ['nodeul', 'seonyudo']) {
         ex = e - a,
         ez = f - b,
         det = dx * ez - ex * dz;
-      if (Math.abs(det) < 1e-7) continue;
+      stamp++;
       const minX = Math.floor(Math.min(a, c, e) / 4),
         maxX = Math.floor(Math.max(a, c, e) / 4);
       const minZ = Math.floor(Math.min(b, d, f) / 4),
         maxZ = Math.floor(Math.max(b, d, f) / 4);
       for (let x = minX; x <= maxX; x++)
         for (let z = minZ; z <= maxZ; z++) {
-          const nearby = grid.get(x * 65536 + z);
+          const id = x * 65536 + z;
+          const corridorsHere = corridors.get(id);
+          if (corridorsHere)
+            for (const segment of corridorsHere) {
+              if (segment.stamp === stamp) continue;
+              segment.stamp = stamp;
+              const hit = insidePrism(segment, vs, i, j, t);
+              if (!hit) continue;
+              const e = segment.edge;
+              hits.push({
+                way: e.way,
+                source: (mesh === fineMesh ? 'detail' : sources.find((s) => s[0] > ii[k])[1]) + '/' + mat,
+                position: P.mix(e.a.p, e.b.p, hit[0] / segment.length),
+                side: hit[1],
+                height: hit[2],
+              });
+            }
+          if (Math.abs(det) < 1e-7) continue;
+          const nearby = grid.get(id);
           if (!nearby) continue;
           for (const p of nearby) {
             const u = ((p.x - a) * ez - (p.z - b) * ex) / det,
@@ -91,9 +171,71 @@ for (const key of ['nodeul', 'seonyudo']) {
         }
     }
   }
+  assert.deepEqual(hits.slice(0, 4), []);
   assert.ok(samples.length > 30000);
   const bad = samples.filter((p) => p.base < 0.07 || p.base > 0.21);
   assert.deepEqual(bad.slice(0, 4), []);
+  // A return along a single edge used to rotate the camera in one
+  // frame. Check a real fractional turnaround in both directions.
+  const straight = edges.find((e) => e.length > 11 && Math.abs(e.b.p[1] - e.a.p[1]) < 0.01);
+  const from = R.point(straight, 0.23),
+    to = R.point(straight, 0.78);
+  const ret = R.join(g, [from, to, from]);
+  const half = ret.length * 0.5;
+  let prev = R.pose(ret, half - 2.4),
+    turn = 0;
+  for (let j = -239; j <= 240; j++) {
+    const q = R.pose(ret, half + j * 0.01);
+    const delta = q.yaw - prev.yaw;
+    const angle = Math.atan2(Math.sin(delta), Math.cos(delta));
+    assert.ok(Math.abs(angle) < 0.016);
+    turn += angle;
+    prev = q;
+  }
+  near(Math.abs(turn), Math.PI);
+  near(P.gap(R.pose(ret, half).p, to.p), 0);
+
+  // An isolated vertical wall catches a back-facing ray, without
+  // changing the first-person lens, route or map projection.
+  const obstacle = H.writer();
+  obstacle.box([0, 0, 4.1], 22, 14, 0.2, 0x999999);
+  const wall = C.obstacles({ edges: [{ a: { p: [0, 0, -6] }, b: { p: [0, 0, 8] } }] }, obstacle.finish());
+  near(wall([0, 1, 0], [0, 0, 1], 7), 4);
+  near(wall([0, 1, 7], [0, 0, -1], 7), 2.8);
+  near(wall([0, 1, 0], [1, 0, 0], 7), 7);
+  const follow = { ...C.initial(g), mode: 'follow' },
+    pose = { p: [0, 0, 0], yaw: 0 };
+  const nearWall = C.optic(g, follow, pose, 1280, 720, false, [0, 0], wall);
+  assert.ok(nearWall.eye[2] < 3.9 && nearWall.eye[2] > 3.4 && !nearWall.firstPerson);
+  assert.ok(C.optic(g, follow, { ...pose, incline: -0.4 }, 1280, 720).look[1] < nearWall.look[1]);
+  assert.ok(C.optic(g, follow, { ...pose, incline: 0.4 }, 1280, 720).look[1] > nearWall.look[1]);
+  const eye = C.optic(g, { ...follow, mode: 'eye' }, pose, 1280, 720, false, [0, 0], wall);
+  assert.ok(eye.firstPerson);
+  near(eye.eye[1], 1.72);
+  near(eye.eye[2], 0);
+  const sight = C.obstacles(g, mainMesh, fineMesh);
+  const testWalk = g.nodeul
+    ? ['yard', 'stage', 'court', 'skyway', 'wood']
+    : ['view', 'gate', 'pond', 'pavilion'];
+  const walk = R.join(
+    g,
+    testWalk.map((code) => g.names.find((p) => p.code === code)),
+  );
+  let clipped = 0;
+  for (let m = 0; m < walk.length; m += 0.54) {
+    const p = R.pose(walk, m);
+    const view = C.optic(g, follow, p, 1200, 750, false, [0, 0], sight);
+    assert.ok(view.eye.every(Number.isFinite) && view.look.every(Number.isFinite));
+    if (view.firstPerson) continue;
+    const d = sight(
+      H.add(p.p, H.up, 1.06),
+      view.look.map((t) => -t),
+      view.distance + 0.19,
+    );
+    assert.ok(d >= view.distance + 0.17);
+    if (view.distance < follow.follow - 0.01) clipped++;
+  }
+  assert.ok(clipped > 0);
   const field = S.HanLights.ground(g, green, traffic);
   assert.equal(field.length, 4 * S.HanLights.size ** 2);
   assert.ok(field.includes(255));

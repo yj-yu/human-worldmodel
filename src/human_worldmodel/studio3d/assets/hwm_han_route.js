@@ -2,7 +2,7 @@
  * an edge, including at the exact start or end of an elevated crossing. */
 (function (S) {
   'use strict';
-  const { clamp, mix, gap, edgePoint, coordinate } = S.HanParks;
+  const { clamp, mix, edgePoint, coordinate } = S.HanParks;
   const point = (e, u) => ({ edge: e, u, p: mix(e.a.p, e.b.p, u) });
   function mark(g, key) {
     if (typeof key === 'string') return g.names.find((n) => n.code === key);
@@ -94,28 +94,56 @@
     for (let i = 1; i < stops.length; i++) parts.push(...route(g, stops[i - 1], stops[i]));
     return measure(parts, first);
   }
+  function indexAt(spans, at) {
+    let l = 0,
+      r = spans.length - 1;
+    while (l < r) {
+      const m = (l + r) >> 1;
+      if (spans[m].end <= at) l = m + 1;
+      else r = m;
+    }
+    return l;
+  }
   function sample(path, at) {
     if (!path.spans.length) return { ...path.first, at: 0, yaw: 0 };
     at = clamp(at, 0, path.length);
-    let l = 0,
-      r = path.spans.length - 1;
-    while (l < r) {
-      const m = (l + r) >> 1;
-      if (path.spans[m].end <= at) l = m + 1;
-      else r = m;
-    }
-    const q = path.spans[l];
+    const q = path.spans[indexAt(path.spans, at)];
     const u = q.from + (q.to - q.from) * clamp((at - q.at) / q.length);
     const [x, , z] = q.edge.a.p,
       [a, , b] = q.edge.b.p;
     const s = q.to > q.from ? 1 : -1;
     return { ...point(q.edge, u), at, yaw: Math.atan2(s * (a - x), s * (z - b)) };
   }
-  function pose(path, at, offset = 1.7) {
+  // Average unwrapped headings over the travelled distance. A chord
+  // degenerates at a hairpin or a return along the same stair. Integrating
+  // the signed turn instead keeps the camera continuous through 180°.
+  function pose(path, at, offset = 2.13) {
     const q = sample(path, at),
-      a = sample(path, at - offset).p,
-      b = sample(path, at + offset).p;
-    if (gap(a, b) > 0.08) q.yaw = Math.atan2(b[0] - a[0], a[2] - b[2]);
+      { spans } = path;
+    q.incline = 0;
+    if (!(offset > 0) || !spans.length) return q;
+    const start = q.at - offset,
+      end = q.at + offset;
+    let weight = 0,
+      angle = 0;
+    q.yaw = 0;
+    for (let i = indexAt(spans, start); i < spans.length; i++) {
+      const part = spans[i],
+        s = part.to > part.from ? 1 : -1;
+      const { a, b } = part.edge;
+      const x = b.p[0] - a.p[0],
+        y = b.p[1] - a.p[1],
+        z = b.p[2] - a.p[2];
+      const heading = Math.atan2(x * s, -z * s);
+      const turn = Math.atan2(Math.sin(heading - angle), Math.cos(heading - angle));
+      angle = weight ? angle + (Math.abs(turn) > Math.PI - 1e-6 ? Math.PI : turn) : heading;
+      const t = part.end >= end || i === spans.length - 1 ? 1 : (part.end - start) / (2 * offset);
+      const next = t * t * (3 - 2 * t);
+      q.yaw += (next - weight) * angle;
+      q.incline += (next - weight) * Math.atan2(y * s, Math.hypot(x, z));
+      if (t >= 1) break;
+      weight = next;
+    }
     return q;
   }
   function clip(path, distance) {

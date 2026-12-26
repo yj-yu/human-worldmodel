@@ -273,7 +273,7 @@
           const t = j * 2.38;
           const q = pt(t, 5.1 + (j % 3), base);
           green.cover(q, 1.78 + (j % 3) * 0.31);
-          if (j % 3 === 0) green.tree(q, 6, j % 2);
+          if (j % 3 === 0 && green.clear(q[0], q[2], 0.35)) green.tree(q, 6, j % 2);
         }
         m.disk(p(u, v, base + 0.1), 3.61, 0x7d9353, M.grass, 22);
       }
@@ -403,19 +403,69 @@
           );
         for (const v of [-40, -53]) box(u + s * 3.73, v, 9.83, 0.17, 4.5, 0.17, stone, M.steel);
       }
-    // Main entrance. Keep the middle of the pedestrian path clear.
+    // Keep the posts beyond the T-junction with the perimeter path.
+    // Follow the angle of the entrance rather than the filter basins.
     slab(194, 2.9, 227, 21, 9.976, 0xb99b79, M.walk);
-    box(203.1, 22.6, 9.82, 0.48, 3.3, 16.49, 0xc5bdb0);
-    text(203.41, 18.32, 11.58, 4, 6.27, -pi / 2, 0x4b3223);
-    for (const v of [13.1, 5.5]) {
-      const s = v > 10 ? 1 : -1;
-      box(203.6, v, 9.92, 0.27, 2.74, 0.41, iron, M.steel);
-      for (let i = 1; i < 17; i++) box(203.55, v + i * 0.16 * s, 9.95, 0.087, 2.51, 0.064, iron, M.steel);
-      for (const h of [10.26, 12.41]) box(203.54, v + 1.32 * s, h, 0.1, 0.11, 2.89, iron, M.steel);
-      for (let i = 0; i < 2; i++)
-        box(203.9, v - s * (0.97 + 1.46 * i), 9.9, 0.19, 1.28, 0.17, 0xa9a594, M.steel);
+    // The gates stand open beside the straight, tree-lined service road.
+    // Pale caps mark each bollard and a clipped hedge edges the sign.
+    const [gx, , gz] = p(206.63, 9.66, 10.1);
+    const gate = S.HanPavilions.operations(m, gx, gz, angle + 0.117);
+    gate.box(-0.47, 11.74, 9.82, 0.57, 3.48, 13.58, 0xc2bdb1, M.panel);
+    gate.box(-0.47, 11.74, 13.26, 0.61, 0.123, 13.66, 0xb8b6ae, M.stone);
+    gate.text(-0.162, 8.87, 11.98, 4, 6.14, -pi / 2, 0x4a2c20);
+    gate.box(-0.135, 13.93, 11.2, 0.077, 1.63, 2.69, 0x72837c, M.steel);
+    for (let i = 0; i < 3; i++) {
+      const k = 13.06 + i * 0.87;
+      gate.box(-0.079, k, 11.29, 0.031, 1.43, 0.795, [0xb3cddb, 0xe4c66b, 0x74a7a4][i], M.paint);
+      for (let j = 0; j <= i + 1; j++)
+        gate.box(-0.048, k, 11.51 + 0.138 * j, 0.038, 0.061, 0.51, 0x646459, M.paint);
     }
-    for (let v = 15.66; v < 31; v += 1.44) green.cover(p(203.84, v, 9.89), 1.13, 4, 2.22);
+    const stonePost = (u, v) => {
+      const a = gate.p(u, v, 9.97);
+      m.rod(a, add(a, up, 0.51), 0.253, 0xbebfba, M.stone, 10, 0.18, true);
+    };
+    for (let i = 0; i < 4; i++) stonePost(3.09, 5.4 + 2.51 * i);
+    for (const s of [-1, 1]) {
+      const v = 3.65 * s;
+      gate.box(0, v, 9.92, 0.32, 2.74, 0.29, iron, M.steel);
+      gate.box(0, v, 12.65, 0.38, 0.103, 0.36, bronze, M.steel);
+      for (let i = 1; i < 18; i++)
+        gate.box(-0.051, v + i * 0.165 * s, 10.08, 0.084, 2.33, 0.071, 0x3a4748, M.steel);
+      for (const h of [10.21, 11.39, 12.31])
+        gate.box(0.015, v + 1.41 * s, h, 0.105, 0.095, 2.87, 0x283534, M.steel);
+      for (let i = 0; i < 2; i++) {
+        const z = v - s * (1.09 + 1.55 * i);
+        gate.box(0.29, z, 9.99, 0.19, 1.18, 0.18, 0x90948f, M.steel);
+        gate.box(0.29, z, 11.13, 0.21, 0.133, 0.194, 0xffefce, M.bulb);
+      }
+    }
+    for (let v = 5.38; v < 18.32; v += 0.69) {
+      green.cover(gate.p(0.184, v, 9.9), 1.134, 4, 1.63, 0x9dba68);
+      green.cover(gate.p(0.636, v, 9.93), 0.79, 4, 1.38, 0x78944a);
+    }
+    // The small notice board stands opposite the monument.
+    gate.box(0.18, -5.43, 10.13, 0.137, 1.9, 1.49, 0x425448, M.steel);
+    gate.box(0.25, -5.43, 11.7, 0.141, 0.088, 1.16, 0xc6c7b7, M.steel);
+    for (const v of [-5.78, -5.09]) {
+      for (const c of [0x994030, 0xefeee3]) {
+        const a = gate.p(c === 0x994030 ? 0.24 : 0.27, v, 11.19);
+        d.rod(
+          a,
+          gate.p(c === 0x994030 ? 0.276 : 0.285, v, 11.19),
+          c === 0x994030 ? 0.246 : 0.188,
+          c,
+          M.paint,
+          12,
+          undefined,
+          true,
+        );
+      }
+      d.beam(gate.p(0.295, v - 0.149, 11.04), gate.p(0.295, v + 0.149, 11.34), 0.05, 0.04, 0x994030, M.paint);
+      gate.box(0.29, v, 10.78, 0.037, 0.046, 0.4, 0xe1dfd4, M.paint);
+    }
+    for (const v of [7.8, 12.31, 17.35]) {
+      green.tree(gate.p(-2.64, v, 9.89), 11.13 + v * 0.117, 1, 0x708b48, 7.62);
+    }
     for (let u = 89; u <= 200; u += 5.24) {
       for (const v of [4.98, 13.48]) {
         if (u > 160 && u < 191 && v > 8) continue;
@@ -476,7 +526,7 @@
         pits.some(([a, b, c, e]) => u > a - 1 && v > b - 1 && u < c + 1 && v < e + 1) ||
         (u >= -252 && u <= -221 && v >= -24 && v <= 91) ||
         (u >= 66 && u <= 94 && v >= -84 && v <= 26) ||
-        (u >= 162 && u <= 207 && v >= 10 && v <= 45)
+        (u >= 162 && u <= 229 && v >= 8 && v <= 45)
       );
     });
     tanks(m, d, op, green, rnd);

@@ -353,7 +353,7 @@
       );
       m.beam(station(k, -2.78, 3.21), station(l, -2.78, 3.21), 0.075, 0.058, 0xffe5b7, M.bulb);
     }
-    for (const d of [29, 87.3]) {
+    for (const d of [32.2, 87.3]) {
       for (const side of [-2.5, 2.5]) {
         const q = station(d, side, -0.28);
         m.rod([q[0], deck - 0.17, q[2]], q, 0.44, 0x97958e, M.steel, 10, 0.36);

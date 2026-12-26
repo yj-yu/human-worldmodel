@@ -175,7 +175,8 @@
       if (g.nodeul) {
         const k = west ? 6 : 5;
         hanging(m, p.slice(0, k + 1), width);
-        supports(m, p.slice(k), width, 37.8, 0x73857a, 0);
+        // Shorter east spans keep the north-bank trail between the piers.
+        supports(m, p.slice(k), width, west ? 37.8 : 36.4, 0x73857a, 0);
       } else {
         supports(m, p, width, 39.6, 0x407e76, 20);
         for (const side of [-1, 1])

@@ -24,7 +24,111 @@
       eyeTilt: 0.065,
     };
   }
-  function optic(g, camera, frame, w, h, map = false, offset = [0, 0]) {
+  // The follow camera should stop in front of an arcade, a retaining wall
+  // or the underside of a deck. Store just the triangles near the mapped
+  // walks, without retaining the full vertex buffers after GPU upload.
+  function obstacles(g, ...parts) {
+    const cell = (v) => Math.floor(v / 12);
+    const cells = new Map(),
+      wide = [];
+    const id = (x, z) => x * 65536 + z;
+    for (const { a, b } of g.edges) {
+      for (let x = cell(Math.min(a.p[0], b.p[0])) - 2; x <= cell(Math.max(a.p[0], b.p[0])) + 2; x++)
+        for (let z = cell(Math.min(a.p[2], b.p[2])) - 2; z <= cell(Math.max(a.p[2], b.p[2])) + 2; z++) {
+          const key = id(x, z);
+          if (!cells.has(key)) cells.set(key, []);
+        }
+    }
+    const list = [];
+    for (const { indices: t, vertices: v } of parts) {
+      for (let k = 0; k < t.length; k += 3) {
+        const a = t[k] * 12,
+          b = t[k + 1] * 12,
+          c = t[k + 2] * 12;
+        if (v[a + 9] === S.HanGeo.M.leaf) continue;
+        if (Math.max(v[a + 1], v[b + 1], v[c + 1]) < 0.95) continue;
+        const ax = v[a],
+          ay = v[a + 1],
+          az = v[a + 2];
+        const ux = v[b] - ax,
+          uy = v[b + 1] - ay,
+          uz = v[b + 2] - az;
+        const vx = v[c] - ax,
+          vy = v[c + 1] - ay,
+          vz = v[c + 2] - az;
+        // Ignore tiny fittings and joint caps that would jerk the view.
+        if ((uy * vz - uz * vy) ** 2 + (uz * vx - ux * vz) ** 2 + (ux * vy - uy * vx) ** 2 < 0.098) continue;
+        const l = cell(Math.min(ax, v[b], v[c])),
+          r = cell(Math.max(ax, v[b], v[c]));
+        const j = cell(Math.min(az, v[b + 2], v[c + 2])),
+          n = cell(Math.max(az, v[b + 2], v[c + 2]));
+        let used = false;
+        if ((r - l + 1) * (n - j + 1) > 48) {
+          wide.push(list.length);
+          used = true;
+        } else {
+          for (let x = l; x <= r; x++)
+            for (let z = j; z <= n; z++) {
+              const bin = cells.get(id(x, z));
+              if (!bin) continue;
+              bin.push(list.length);
+              used = true;
+            }
+        }
+        if (used) list.push(ax, ay, az, ux, uy, uz, vx, vy, vz);
+      }
+    }
+    for (const [key, bin] of cells) cells.set(key, new Uint32Array(bin));
+    return clipper(cells, wide, new Float32Array(list), id, cell);
+  }
+
+  function clipper(cells, wide, data, id, cell) {
+    // Two-sided ray/triangle tests between the avatar's shoulders and
+    // the lens. A small tolerance at triangle edges closes cracks.
+    return (origin, direction, distance) => {
+      const [x, y, z] = origin,
+        [dx, dy, dz] = direction;
+      const ax = cell(x),
+        az = cell(z),
+        bx = cell(x + dx * distance),
+        bz = cell(z + dz * distance);
+      let limit = distance;
+      function scan(rows) {
+        if (!rows) return;
+        for (let j = 0; j < rows.length; j++) {
+          const i = rows[j];
+          const ux = data[i + 3],
+            uy = data[i + 4],
+            uz = data[i + 5];
+          const vx = data[i + 6],
+            vy = data[i + 7],
+            vz = data[i + 8];
+          const px = dy * vz - dz * vy,
+            py = dz * vx - dx * vz,
+            pz = dx * vy - dy * vx;
+          const det = ux * px + uy * py + uz * pz;
+          if (Math.abs(det) < 1e-8) continue;
+          const tx = x - data[i],
+            ty = y - data[i + 1],
+            tz = z - data[i + 2];
+          const u = (tx * px + ty * py + tz * pz) / det;
+          if (u < -0.000001 || u > 1.000001) continue;
+          const qx = ty * uz - tz * uy,
+            qy = tz * ux - tx * uz,
+            qz = tx * uy - ty * ux;
+          const v = (dx * qx + dy * qy + dz * qz) / det;
+          if (v < -0.000001 || u + v > 1.000001) continue;
+          const d = (vx * qx + vy * qy + vz * qz) / det;
+          if (d > 0 && d < limit) limit = d;
+        }
+      }
+      scan(wide);
+      for (let i = Math.min(ax, bx); i <= Math.max(ax, bx); i++)
+        for (let j = Math.min(az, bz); j <= Math.max(az, bz); j++) scan(cells.get(id(i, j)));
+      return limit;
+    };
+  }
+  function optic(g, camera, frame, w, h, map = false, offset = [0, 0], sight = null) {
     const { mode, yaw, pitch, center } = camera;
     const aspect = w / h;
     const target = center.slice();
@@ -61,15 +165,47 @@
     } else {
       heading = frame.yaw + camera.turn;
       const p = frame.p;
-      if (mode === 'eye') {
-        fov = 1.12;
-        look = direction(heading, camera.eyeTilt);
-        eye = [p[0], p[1] + 1.72, p[2]];
-      } else {
+      // Look farther up a rising stair or down a descending one. Looking
+      // backwards reverses that correction, looking sideways cancels it.
+      const incline = clamp(frame.incline || 0, -0.63, 0.63) * Math.cos(camera.turn);
+      if (mode === 'follow') {
+        const target = [p[0], p[1] + 1.06, p[2]];
+        const reach = Math.min(18, camera.follow * Math.max(1, 0.82 / aspect));
+        let lift = clamp(camera.lift - (incline < 0 ? 0.84 : 0.57) * incline, -0.08, 1.36);
         fov = 0.84;
-        look = direction(heading, camera.lift);
-        distance = camera.follow * Math.max(1, 0.82 / aspect);
-        eye = V.scaleAndAdd([p[0], p[1] + 1.06, p[2]], look, -distance);
+        const behind = (angle) => {
+          const dir = direction(heading, angle);
+          const free = sight
+            ? sight(
+                target,
+                dir.map((v) => -v),
+                reach + 0.26,
+              ) - 0.26
+            : reach;
+          return { dir, free };
+        };
+        let best = behind(lift);
+        // Try a slightly higher line of sight before switching to a close
+        // shot. This keeps the lens above the stair and outside low rails.
+        if (best.free < 2.16) {
+          for (let j = 0; j < 3 && best.free < 2.16; j++) {
+            lift += 0.227;
+            if (lift > 1.22) break;
+            const raised = behind(lift);
+            if (raised.free > best.free + 0.12) best = raised;
+          }
+        }
+        if (best.free >= 1.34) {
+          distance = best.free;
+          fov = Math.max(fov, 2 * Math.atan(1.22 / distance));
+          look = best.dir;
+          eye = V.scaleAndAdd(target, look, -distance);
+        }
+      }
+      if (!eye) {
+        fov = 1.12;
+        look = direction(heading, clamp(camera.eyeTilt - 0.84 * incline, -1.36, 1.36));
+        eye = [p[0], p[1] + 1.72, p[2]];
       }
       for (let i = 0; i < 3; i++) target[i] = eye[i] + look[i];
     }
@@ -94,6 +230,7 @@
       w,
       h,
       eye,
+      firstPerson: !distance,
       look,
       near,
       vp,
@@ -148,5 +285,5 @@
     proj[14] = -1;
     return Mat.multiply(proj, view);
   }
-  S.HanCamera = Object.freeze({ initial, optic, mirror, closest, shadow, direction, pi });
+  S.HanCamera = Object.freeze({ initial, obstacles, optic, mirror, closest, shadow, direction, pi });
 })(globalThis.HWMStudio);

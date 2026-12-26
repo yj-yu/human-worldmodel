@@ -236,15 +236,18 @@
         b = points[j];
       const h = Math.abs(a[1] - b[1]);
       if (h < 0.06) continue;
-      const n = Math.ceil(h / 0.118);
+      const n = Math.ceil(h / 0.104);
       const length = Math.hypot(a[0] - b[0], a[2] - b[2]);
       const angle = Math.atan2(b[2] - a[2], b[0] - a[0]);
       for (let i = 0; i < n; i++) {
         const q = S.HanParks.mix(a, b, (i + 0.5) / n);
+        // A low first riser leaves room at the inside corner of two
+        // consecutive flights. Their inner edges overlap at the turn.
+        const landing = a[1] < b[1] ? i === 0 : i === n - 1;
         m.box(
-          add(q, up, -0.084),
+          add(q, up, landing ? -0.111 : -0.084),
           length / n + 0.002,
-          0.224,
+          0.219,
           width - 0.056,
           0x958d7e,
           M.stone,
@@ -295,11 +298,9 @@
               rail(m, shorten(arm, margin, margin), 1.08, 0x655445, 3.15, 3);
             continue;
           }
-          const span = shorten(
-            side,
-            t.id === 'book-steps' ? 10.4 : margin,
-            t.id === 'book-landing' ? 8.01 : margin,
-          );
+          // Set back the upper walkway rail to the inner stair jamb.
+          const start = t.id === 'book-steps' ? 10.4 : t.id === 816969706 && j === 1 ? 5.26 : margin;
+          const span = shorten(side, start, t.id === 'book-landing' ? 8.01 : margin);
           if (span.length > 1) rail(m, span, 1.08, 0x655445, 3.15, 3);
           if (kind === 'ramp')
             along(

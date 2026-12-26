@@ -381,7 +381,7 @@
         return;
       }
       const shift = [0, h < 530 ? -0.035 : w < 650 ? -0.028 : -0.032];
-      view = C.optic(g, camera, pose, w, h, map, shift);
+      view = C.optic(g, camera, pose, w, h, map, shift, scene?.sight);
       refresh();
       const orbit = map || mode === 'orbit';
       // Keep the highlighted path on the plan and high, unselected overviews.
@@ -573,7 +573,7 @@
       } else {
         if (id === 'white') Object.assign(to, { pitch: 0.11, yaw: 1.78, distance: 187 });
         if (id === 'gate')
-          Object.assign(to, { pitch: 0.118, yaw: -1.29, distance: 19, center: [132.3, 12, 95.9] });
+          Object.assign(to, { pitch: 0.091, yaw: -1.105, distance: 22, center: [135.43, 11.72, 96.73] });
         if (id === 'pavilion') Object.assign(to, { pitch: 0.19, yaw: 0.39, distance: 25 });
       }
       change(to);
