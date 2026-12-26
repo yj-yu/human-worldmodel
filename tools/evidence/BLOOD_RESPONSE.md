@@ -44,6 +44,10 @@ The first row learns ln(C120/C30) and adds x to recover y. This probes sensitivi
 
 For [Isaksen et al., DataverseNO v1.3](https://doi.org/10.18710/KRYLXN), use the previous [57-person first-visit panel](CHALLENGE.md). Refit using just glucose and insulin in SUGAR, without access to Norwegian statistics. The contextual fit improved on the common response in 39 of 57 people, but only 24 of 57 compared with carrying the last reading. Relative to carry, error changed by +0.0350 [−0.0295, +0.1026]. The point estimates favor different controls across cohorts. This is transfer across two previously studied datasets. A useful next test needs an independent four-marker cohort with documented assay scales and repeated fasting samples.
 
+## What a local reference changes
+
+[A follow-up with disjoint reference people](BLOOD_TRANSFER.md) tests whether a local intercept can explain some of the two-marker transfer error. With eight completed local tests the joint rule beat the local mean on squared log error in Norway. The advantage was absent in reverse and at both sampling sites in Bath. No additional outcome enters the original frozen result above.
+
 ## Reproduction
 
 Use Python 3.12, NumPy and openpyxl in an editable installation. The JavaScript comparison also needs Node.js. Keep the source workbooks and any individual predictions outside this repository. [SUGAR data license](https://api.datacite.org/dois/10.6084/m9.figshare.24978102.v1) is CC BY 4.0. The release here contains fitted coefficients, moments, summary quantiles, counts and aggregate error summaries.
