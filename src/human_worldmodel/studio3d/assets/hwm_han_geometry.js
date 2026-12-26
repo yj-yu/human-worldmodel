@@ -2,7 +2,7 @@
  * and section lengths use metres. No external 3D engine or map tiles. */
 (function (S) {
   'use strict';
-  const { gap, polygon, mix, clamp } = S.HanParks;
+  const { gap, polygon, mix, clamp, frame } = S.HanParks;
   const pi = Math.PI,
     tau = 2 * pi;
   const M = Object.freeze({
@@ -35,6 +35,10 @@
     masonry: 29,
     shale: 30,
     rock: 31,
+    panel: 32,
+    frost: 33,
+    glazing: 34,
+    paver: 35,
   });
   const up = [0, 1, 0];
   const add = (a, b, t = 1) => [a[0] + b[0] * t, a[1] + b[1] * t, a[2] + b[2] * t];
@@ -128,14 +132,6 @@
       b = Math.max(b, v);
     }
     return [x, z, a, b];
-  }
-  function frame(x, z, yaw) {
-    const c = Math.cos(yaw),
-      s = Math.sin(yaw);
-    return {
-      point: (u, v, h) => [x + c * u - s * v, h, z + s * u + c * v],
-      coord: ([u, v]) => [(u - x) * c + (v - z) * s, (v - z) * c - (u - x) * s],
-    };
   }
   const at = (a, h) => [a[0], h, a[1]];
   function writer() {

@@ -6,6 +6,18 @@
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const gap = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+  function frame(x, z, yaw) {
+    const c = Math.cos(yaw),
+      s = Math.sin(yaw);
+    return {
+      x,
+      z,
+      yaw,
+      point: (u, v, h) => [x + c * u - s * v, h, z + s * u + c * v],
+      coord: ([u, v]) => [(u - x) * c + (v - z) * s, (v - z) * c - (u - x) * s],
+    };
+  }
+  const nodeulFrame = Object.freeze(frame(-148, -146, 0.444));
   function pairs(values, scale = 10) {
     const points = [];
     for (let i = 0; i < values.length; i += 2) points.push([values[i] / scale, values[i + 1] / scale]);
@@ -153,7 +165,7 @@
       trace(816969707, 'deck', 6.2, high);
       trace(1185468008, 'deck', 3.5, high);
       const [lo, hi] = way(1185468007).map(([x, z], i) => [x, i ? high : deck, z]);
-      path(1185468007, 'stairs', 3.5, [lo, flat(lo, hi, 2.3), hi]);
+      path(1185468007, 'stairs', 3.5, [lo, flat(lo, hi, 1.96, false), flat(lo, hi, 2.3), hi]);
       trace(1185468009, 'square', 3.2, deck);
       // Approximate, explicitly marked links fill short gaps between mapped
       // nodes. They are separately identified in route exports.
@@ -165,9 +177,56 @@
         position(816969706, 0),
       ]);
       path('plaza', 'square', 3.6, [position(1370236428, 6), [-60, deck, -173], position(946008036, 13)]);
+      // The square and the sunken courtyard are on different floors.
+      // Every named link here is an authored passage, in the local
+      // frame shared by the architecture, map and physical path tests.
+      const { point: site } = nodeulFrame;
+      const plaza = (u, v) => site(u, v, deck);
+      const yard = (u, v) => site(u, v, ground);
+      const sky = (u, v) => site(u, v, high);
+      path('yard-apron', 'square', 3.2, [position(989393034, 0), yard(-48.7, 38), yard(-44, 38)]);
+      path('terrace-steps', 'stairs', 3.4, [yard(-44, 38), yard(-40.5, 38), plaza(-19, 38), plaza(-15, 38)]);
+      path('west-arcade', 'square', 3.55, [plaza(-15, 38), plaza(-15, 23), plaza(-15, 7), plaza(-15, -6)]);
+      path('book-landing', 'stairs', 3.5, [
+        plaza(-15, 7),
+        plaza(-23.7, 7),
+        plaza(-23.7, 3),
+        sky(-23.7, -9.8),
+        sky(-23.7, -13),
+        position(816969706, 0),
+      ]);
+      path('nodeul-square', 'square', 4, [
+        plaza(-15, -6),
+        plaza(-7.7, -6),
+        plaza(22, -6),
+        plaza(51, -6),
+        plaza(67, -6),
+      ]);
+      path('sunken-steps', 'stairs', 3.3, [
+        plaza(-7.7, -6),
+        plaza(-7.7, -2.5),
+        yard(-7.7, 15.8),
+        yard(-7.7, 19),
+      ]);
+      path('courtyard', 'walk', 2.8, [yard(-7.7, 19), yard(7.8, 19), yard(7.8, 9)]);
+      path('east-arcade', 'square', 3.7, [
+        plaza(67, -6),
+        plaza(67, 15),
+        plaza(70, 26),
+        position(989393035, 0),
+      ]);
+      path('north-apron', 'square', 3.7, [
+        plaza(67, -6),
+        plaza(67, -20),
+        plaza(67, -42),
+        position('plaza', 1),
+      ]);
       title('yard', '잔디마당', 'Nodeul Yard', 989393034, 1, 1.22, 80, [-211, 6, -176]);
-      title('stage', '라이브하우스', 'Live House', 816969706, 0, 1.35, 61, [-127, 21, -170]);
-      title('cross', '노들스퀘어', 'Nodeul Square', 816969707, 0, 2.01, 69, [-61, 20, -130], 0.46);
+      title('terrace', '잔디마당 계단', 'Lawn steps', 'terrace-steps', 3, 1.81, 54, site(-28, 33, 10));
+      title('stage', '라이브하우스', 'Live House', 816969706, 0, 1.16, 68, site(12, -30, 18));
+      title('cross', '노들스퀘어', 'Nodeul Square', 'nodeul-square', 2, 1.27, 63, site(9, 4, 13));
+      title('court', '아래뜰', 'Sunken court', 'courtyard', 2, 0.93, 36, site(1, 9, 7));
+      title('skyway', '공중보행교', 'Pedestrian bridge', 816969707, 0, 2.01, 69, [-61, 20, -130], 0.46);
       title('wood', '맹꽁이숲', 'Ecological forest', 1279933073, 8, 2.74, 77, [66, 16, -64]);
       title('east', '동쪽 수변', 'East waterfront', ring, 19, -0.94, 101);
       title('river', '노들섬 둘레길', 'Riverside walk', ring, 14, -1.14, 95, [-157, 6, -55], 0.45);
@@ -208,14 +267,15 @@
         trace(i, 'walk', 3);
       for (const i of [304321886, 304321890]) trace(i, 'timber', 2.8);
       const landing = 14;
-      // The bottom half climbs to a level landing on the lookout.
+      // Keep a level junction at both ends. The 51.8% rising run is
+      // unchanged as it moves away from the two paths at the foot.
       const [bottom, top] = way(270320115);
-      const treads = [bottom, mix(bottom, top, 0.518), top];
+      const treads = [bottom, mix(bottom, top, 0.028), mix(bottom, top, 0.546), top];
       path(
         270320115,
         'stairs',
         4.6,
-        treads.map(([x, z], i) => [x, i ? landing : ground, z]),
+        treads.map(([x, z], i) => [x, i > 1 ? landing : ground, z]),
       );
       trace(270320113, 'lookout', 5.5, landing);
       // The White Bridge has one continuous arched pedestrian span over
@@ -299,5 +359,17 @@
       banks: [...data.banks, ...data.islets].map((q) => polygon(pairs(q))),
     };
   }
-  S.HanParks = Object.freeze({ create, coordinate, polygon, pairs, inside, edgePoint, mix, gap, clamp });
+  S.HanParks = Object.freeze({
+    create,
+    frame,
+    nodeulFrame,
+    coordinate,
+    polygon,
+    pairs,
+    inside,
+    edgePoint,
+    mix,
+    gap,
+    clamp,
+  });
 })(globalThis.HWMStudio);

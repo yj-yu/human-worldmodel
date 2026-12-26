@@ -228,6 +228,32 @@
     trim(end);
     return arr.reverse();
   }
+  // Treads project 8–20 cm above the route polyline. The avatar still
+  // interpolates continuously along it, independent of frame rate and speed.
+  function treads(m, points, width) {
+    for (let j = 1; j < points.length; j++) {
+      const a = points[j - 1],
+        b = points[j];
+      const h = Math.abs(a[1] - b[1]);
+      if (h < 0.06) continue;
+      const n = Math.ceil(h / 0.118);
+      const length = Math.hypot(a[0] - b[0], a[2] - b[2]);
+      const angle = Math.atan2(b[2] - a[2], b[0] - a[0]);
+      for (let i = 0; i < n; i++) {
+        const q = S.HanParks.mix(a, b, (i + 0.5) / n);
+        m.box(
+          add(q, up, -0.084),
+          length / n + 0.002,
+          0.224,
+          width - 0.056,
+          0x958d7e,
+          M.stone,
+          angle,
+          i % 6 === 0 ? 0xc6bdad : 0xd6cbbb,
+        );
+      }
+    }
+  }
   function paths(m, g) {
     const colors = { rim: 0xc6bbab, square: 0xc6bda7, ramp: 0xb6ab9b, walk: g.nodeul ? 0xddcfb5 : 0xc8ab8b };
     for (const t of g.tracks) {
@@ -236,12 +262,13 @@
       const steps = kind === 'stairs',
         tree = kind === 'deck' || kind === 'timber',
         high = tree || kind === 'ramp';
-      const y = 0.125;
+      const y = steps ? 0.081 : 0.125;
+      if (steps) treads(m, p, w);
       const r = m.strip(
         p,
         w,
         tree ? 0xa57850 : colors[kind] || 0xc9b69f,
-        tree ? M.deck : steps ? M.track : M.walk,
+        tree ? M.deck : steps ? M.stone : M.walk,
         y,
         0,
         high || steps ? 0.41 : g.nodeul ? 0.13 : 0.35,
@@ -260,7 +287,19 @@
         const side = r.map((s) => s[j]);
         if (high || steps) {
           const margin = t.id === 1279933079 ? 3.47 : t.id === 1185468007 ? 2.4 : 3.37;
-          const span = shorten(side, margin, margin);
+          // The apron and book stairs split at an acute angle. Keep the
+          // first handrail back until the two pedestrian widths clear.
+          if (t.id === 816969707 && j === 1) {
+            // Open the cross-deck railing at the turn onto the east stairs.
+            for (const arm of [side.slice(0, 2), side.slice(1)])
+              rail(m, shorten(arm, margin, margin), 1.08, 0x655445, 3.15, 3);
+            continue;
+          }
+          const span = shorten(
+            side,
+            t.id === 'book-steps' ? 10.4 : margin,
+            t.id === 'book-landing' ? 8.01 : margin,
+          );
           if (span.length > 1) rail(m, span, 1.08, 0x655445, 3.15, 3);
           if (kind === 'ramp')
             along(

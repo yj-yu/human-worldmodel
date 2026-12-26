@@ -414,6 +414,43 @@ void main(){
       col=mix(col,col*vec3(.63,.79,.4),.66*(1.-smoothstep(.1,3.29,level))*smoothstep(.21,.78,stain));
     }
     if(A==20)col*=.91+texture(uNoise,U*vec2(1.7,.074)).r*.22;
+ }else if(A==32||A==33||A==34||A==35){
+   // Near architecture. Meter-scale seams fade into their mean
+   // coverage when a panel or mullion fits inside a screen pixel.
+   if(A==32){
+     float joint=tile(U/vec2(2.44,1.24),.0058);
+     float panel=hash(floor(U/vec2(2.44,1.24)));
+     col*=.972+.051*panel+.051*variation+.064*grainy-.128*joint;
+     col*=.84+.16*smoothstep(.0,.36,U.y);
+     shine=specular(n,ray,54.)*.085;
+   }else if(A==33){
+     vec3 bounce=reflect(ray,n);
+     float sky=sat(.45+.97*bounce.y);
+     float pattern=texture(uNoise,bounce.xz*.26+bounce.yy*.05).g-.5;
+     float strips=seam(U.x/.106,.095);
+     col=mix(col,vec3(.637,.785,.825),.31*sky);
+     col*=.95+.11*sky+.11*pattern-.101*strips-.095*tile(U/vec2(3.84,2.94),.006);
+     emission=.09+.61*step(.4,abs(n.x)+abs(n.z));
+     shine=specular(n,ray,32.)*.29;
+   }else if(A==34){
+     if(abs(n.y)<.66){
+       vec3 bounce=reflect(ray,n);
+       float stripe=hash(floor(vec2(U.x/1.34,U.y/3.83)));
+       float glass=1.-tile(U/vec2(1.34,3.83),.015);
+       float high=sat(.41+.74*bounce.y);
+       float skybox=texture(uNoise,vec2(atan(bounce.x,bounce.z)*.392,bounce.y*.084)).r;
+       vec3 field=mix(vec3(.226,.296,.298),vec3(.757,.864,.897),sat(high+.59*(skybox-.5)));
+       col=mix(vec3(.154,.186,.194),mix(C*.97,field,.42+.49*pow(1.-abs(dot(ray,n)),2.))*(.88+.21*stripe),glass);
+       col*=1.-.11*seam(U.y/1.22,.019);
+       shine=specular(n,ray,64.)*glass*.67;
+       emission=glass*(.055+.51*smoothstep(.23,.83,stripe));
+     }
+   }else{
+     vec2 part=U*vec2(2.6,4.4);
+     part.x+=.5*floor(part.y);
+     float block=hash(floor(part));
+     col*=.961+.063*block+.071*grainy+.089*variation-.14*tile(part,.013);
+   }
  }else if(A==30||A==31){
    float rock=texture(uNoise,P.xz*.39+P.y*vec2(.147,.212)).b-.5;
    float moss=texture(uNoise,vec2(P.x+.7*P.z,P.y)*.14).g;

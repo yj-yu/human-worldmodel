@@ -22,6 +22,9 @@
   function create(g) {
     const nodeul = g.nodeul;
     const layer = () => new Path2D();
+    const terrace = layer(),
+      court = layer(),
+      risers = layer();
     const land = layer(),
       coast = layer(),
       wood = layer(),
@@ -60,26 +63,36 @@
     for (const id of g.structures) shape(bldg, id);
     for (const id of nodeul ? [880047957, 880047958] : [872068120]) shape(main, id);
     if (nodeul) {
-      const a = H.frame(-148, -146, 0.444);
+      const a = P.nodeulFrame;
       const to = ([u, v]) => {
         const [x, , z] = a.point(u, v, 5);
         return [x, z];
       };
-      for (const [x, z, w, d] of [
-        [-47, -15, 11, 19],
-        [-20, -13, 34, 16],
-        [4, 6, 33, 17],
-        [60, -22, 18, 46],
-      ])
+      const rect = (layer, x, z, u, v) =>
         ring(
-          bldg,
+          layer,
           [
             [x, z],
-            [x + w, z],
-            [x + w, z + d],
-            [x, z + d],
+            [u, z],
+            [u, v],
+            [x, v],
           ].map(to),
         );
+      for (const [x, z, u, v] of S.HanPavilions.plinth) rect(terrace, x, z, u, v);
+      rect(court, -11.5, -2.5, 11.65, 21.4);
+      rect(small, 19, 4.68, 42.5, 20.5);
+      rect(terrace, -40.5, 22.81, -19, 52.1);
+      for (let j = 1; j <= 12; j++) {
+        const x = -40.5 + (21.5 * j) / 12;
+        ring(
+          risers,
+          [
+            [x, 22.81],
+            [x, 52.1],
+          ].map(to),
+          false,
+        );
+      }
       for (const points of S.HanBridges.rails()) ring(rail, points, false);
     } else {
       shape(deck, 304321897);
@@ -199,6 +212,11 @@
       c.restore();
       stroke(coast, '#fcf8e2', '#adc0b0', 4, mini ? 1.4 : 3);
       fill(coast, '#b2d89e', '#2f6661');
+      if (nodeul) {
+        fill(terrace, '#e2dccc', '#516263');
+        fill(court, '#b9af9e', '#273c44');
+        if (!mini && view.scale > 1.34) stroke(risers, '#a59986', '#886e5b', 0.31, 0.56);
+      }
       fill(small, '#c1de8c', '#47766a');
       fill(wood, '#72b783', '#1e4a43');
       if (!mini) {

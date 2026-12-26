@@ -1,6 +1,6 @@
 'use strict';
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
-// at most 38 cm apart, including both ends of every walkable edge.
+// every 38 cm or less at the centre, 36 cm either side, and at both ends.
 const assert = require('node:assert/strict');
 for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_district han_metro han_shore han_city han_bridges han_green han_signs han_pavilions han_garden han_lights han_motion han_shaders han_render'.split(
   ' ',
@@ -29,61 +29,69 @@ for (const key of ['nodeul', 'seonyudo']) {
   scene('rooms', () => S.HanPavilions.draw(m, d, g, green));
   scene('garden', () => S.HanGarden.draw(m, d, g, green));
   scene('forest', () => green.grow(m, d));
-  const { vertices: vs, indices: ii } = m.finish();
+  const mainMesh = m.finish(),
+    fineMesh = d.finish();
+  const { vertices: vs, indices: ii } = mainMesh;
   const samples = [],
     grid = new Map();
   const index = (x, z) => Math.floor(x / 4) * 65536 + Math.floor(z / 4);
   for (const edge of edges) {
-    for (let it = 0, n = Math.ceil(edge.length / 0.38); it <= n; it++) {
-      const p = P.mix(edge.a.p, edge.b.p, it / n),
-        id = index(p[0], p[2]);
-      const row = { x: p[0], h: p[1], z: p[2], way: edge.way, base: -100 };
-      if (!grid.has(id)) grid.set(id, []);
-      grid.get(id).push(row);
-      samples.push(row);
-    }
+    const a = edge.a.p,
+      b = edge.b.p;
+    const side = H.unit([a[2] - b[2], 0, b[0] - a[0]]);
+    for (const offset of [-0.36, 0, 0.36])
+      for (let it = 0, n = Math.ceil(edge.length / 0.38); it <= n; it++) {
+        const p = H.add(P.mix(a, b, it / n), side, offset),
+          id = index(p[0], p[2]);
+        const row = { x: p[0], h: p[1], z: p[2], way: edge.way, base: -100 };
+        if (!grid.has(id)) grid.set(id, []);
+        grid.get(id).push(row);
+        samples.push(row);
+      }
   }
-  for (let k = 0; k < ii.length; k += 3) {
-    const i = 12 * ii[k],
-      j = 12 * ii[k + 1],
-      t = 12 * ii[k + 2];
-    const mat = vs[i + 9];
-    if (mat === H.M.leaf) continue;
-    const a = vs[i],
-      b = vs[i + 2],
-      c = vs[j],
-      d = vs[j + 2],
-      e = vs[t],
-      f = vs[t + 2];
-    const dx = c - a,
-      dz = d - b,
-      ex = e - a,
-      ez = f - b,
-      det = dx * ez - ex * dz;
-    if (Math.abs(det) < 1e-7) continue;
-    const minX = Math.floor(Math.min(a, c, e) / 4),
-      maxX = Math.floor(Math.max(a, c, e) / 4);
-    const minZ = Math.floor(Math.min(b, d, f) / 4),
-      maxZ = Math.floor(Math.max(b, d, f) / 4);
-    for (let x = minX; x <= maxX; x++)
-      for (let z = minZ; z <= maxZ; z++) {
-        const nearby = grid.get(x * 65536 + z);
-        if (!nearby) continue;
-        for (const p of nearby) {
-          const u = ((p.x - a) * ez - (p.z - b) * ex) / det,
-            v = ((p.z - b) * dx - (p.x - a) * dz) / det;
-          if (u >= -0.0001 && v >= -0.0001 && u + v <= 1.0001) {
-            const top = vs[i + 1] * (1 - u - v) + vs[j + 1] * u + vs[t + 1] * v - p.h;
-            if (top <= 2.03 && top > p.base) {
-              p.base = top;
-              p.source = sources.find((s) => s[0] > ii[k])[1] + '/' + mat;
+  for (const mesh of [mainMesh, fineMesh]) {
+    const { vertices: vs, indices: ii } = mesh;
+    for (let k = 0; k < ii.length; k += 3) {
+      const i = 12 * ii[k],
+        j = 12 * ii[k + 1],
+        t = 12 * ii[k + 2];
+      const mat = vs[i + 9];
+      if (mat === H.M.leaf) continue;
+      const a = vs[i],
+        b = vs[i + 2],
+        c = vs[j],
+        d = vs[j + 2],
+        e = vs[t],
+        f = vs[t + 2];
+      const dx = c - a,
+        dz = d - b,
+        ex = e - a,
+        ez = f - b,
+        det = dx * ez - ex * dz;
+      if (Math.abs(det) < 1e-7) continue;
+      const minX = Math.floor(Math.min(a, c, e) / 4),
+        maxX = Math.floor(Math.max(a, c, e) / 4);
+      const minZ = Math.floor(Math.min(b, d, f) / 4),
+        maxZ = Math.floor(Math.max(b, d, f) / 4);
+      for (let x = minX; x <= maxX; x++)
+        for (let z = minZ; z <= maxZ; z++) {
+          const nearby = grid.get(x * 65536 + z);
+          if (!nearby) continue;
+          for (const p of nearby) {
+            const u = ((p.x - a) * ez - (p.z - b) * ex) / det,
+              v = ((p.z - b) * dx - (p.x - a) * dz) / det;
+            if (u >= -0.0001 && v >= -0.0001 && u + v <= 1.0001) {
+              const top = vs[i + 1] * (1 - u - v) + vs[j + 1] * u + vs[t + 1] * v - p.h;
+              if (top <= 2.03 && top > p.base) {
+                p.base = top;
+                p.source = (mesh === fineMesh ? 'detail' : sources.find((s) => s[0] > ii[k])[1]) + '/' + mat;
+              }
             }
           }
         }
-      }
+    }
   }
-
-  assert.ok(samples.length > 10000);
+  assert.ok(samples.length > 30000);
   const bad = samples.filter((p) => p.base < 0.07 || p.base > 0.21);
   assert.deepEqual(bad.slice(0, 4), []);
   const field = S.HanLights.ground(g, green, traffic);
@@ -127,7 +135,7 @@ for (const key of ['nodeul', 'seonyudo']) {
   assert.ok(lod.length > 0 && lod.length < ii.length * 0.82 && lod.every((i) => i < vs.length / 12));
   for (const { vertices, indices } of [
     { vertices: vs, indices: ii },
-    d.finish(),
+    fineMesh,
     S.HanCity.relief(g),
     S.HanCity.context(g),
     ...['bus', 'car', 'train'].map(S.HanMotion.vehicle),

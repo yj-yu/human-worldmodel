@@ -151,7 +151,20 @@
       a.replaceChildren();
       nodes = [];
       const priority = g.nodeul
-        ? ['stage', 'yard', 'wood', 'sunset', 'river', 'bridge', 'east', 'cross', 'ichon']
+        ? [
+            'stage',
+            'yard',
+            'wood',
+            'sunset',
+            'river',
+            'bridge',
+            'east',
+            'cross',
+            'ichon',
+            'skyway',
+            'terrace',
+            'court',
+          ]
         : ['white', 'pond', 'pavilion', 'shade', 'stage', 'gate', 'time', 'view', 'park', 'water', 'gallery'];
       for (const q of [...priority.map(choice), ...g.landmarks]) {
         const p = document.createElement(q.code ? 'button' : 'span');
@@ -542,9 +555,20 @@
       to.distance = place.range;
       to.pitch = 0.462;
       if (g.nodeul) {
-        if (id === 'stage' || id === 'cross') to.center = place.p.slice();
         if (id === 'yard')
-          Object.assign(to, { center: [-206, 7.8, -176], pitch: 0.264, yaw: 1.61, distance: 64 });
+          Object.assign(to, {
+            center: P.nodeulFrame.point(6, 9, 14),
+            pitch: 0.275,
+            yaw: 2.54,
+            distance: 162,
+          });
+        if (id === 'skyway')
+          Object.assign(to, {
+            center: P.nodeulFrame.point(88, -24, 20),
+            pitch: 0.18,
+            yaw: 1.06,
+            distance: 119,
+          });
         if (id === 'bridge') Object.assign(to, { pitch: 0.187, yaw: 1.27, distance: 156 });
       } else {
         if (id === 'white') Object.assign(to, { pitch: 0.11, yaw: 1.78, distance: 187 });

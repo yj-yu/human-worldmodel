@@ -70,6 +70,44 @@ for (const [key, km] of [
   const bridge = tracks.find((q) => q.kind === (g.nodeul ? 'deck' : 'arch'));
   assert.ok(bridge.points.some((p) => p[1] > g.ground + 5));
   if (g.nodeul) {
+    const at = (code) => names.find((n) => n.code === code);
+    for (const [code, h] of [
+      ['terrace', 12.4],
+      ['court', 5.2],
+      ['cross', 12.4],
+      ['skyway', 19.4],
+    ]) {
+      const { p } = at(code);
+      near(p[1], h);
+      const [x, z] = P.nodeulFrame.coord([p[0], p[2]]);
+      near(P.gap(P.nodeulFrame.point(x, z, h), p), 0);
+    }
+    const routeBetween = (a, b) => R.join(g, [at(a), at(b)]);
+    const ways = (path) => [...new Set(path.spans.map((s) => s.edge.way))];
+    const yard = routeBetween('yard', 'court');
+    near(yard.length, 191.682, 0.001);
+    assert.deepEqual(ways(yard), [
+      989393034,
+      'yard-apron',
+      'terrace-steps',
+      'west-arcade',
+      'nodeul-square',
+      'sunken-steps',
+      'courtyard',
+    ]);
+    assert.deepEqual(ways(routeBetween('stage', 'cross')), ['book-landing', 'west-arcade', 'nodeul-square']);
+    // Neither the court nor the skybridge is at the height of the square.
+    const ascent = routeBetween('court', 'skyway');
+    assert.deepEqual(ways(ascent), [
+      'courtyard',
+      'sunken-steps',
+      'nodeul-square',
+      'west-arcade',
+      'book-landing',
+      816969706,
+      816969707,
+    ]);
+    near(ascent.length, 222.558, 0.001);
     // A 2D intersection beneath the road bridge has no at-grade turn.
     const a = R.mark(g, [989393042, 14, 0.82]);
     const b = R.mark(g, [946008036, 5, 0.9]);
