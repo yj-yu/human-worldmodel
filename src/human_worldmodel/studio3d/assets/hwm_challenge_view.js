@@ -38,6 +38,7 @@
       t('예측 실험', 'Forecast'),
       t('이자섬 3D', '3D islet'),
       t('외부 평가', 'Evidence'),
+      t('혈액 반응', 'Blood response'),
     ]);
     const methods = [
       t('두 검사 · 변화 포함', 'Both with change'),
@@ -46,6 +47,7 @@
     ];
     return `<section id="ch-root" data-mode="0">
    <div class="ch-bar">${tab}
+    ${S.BloodView.toolbar(t)}
     <span id="ch-load">${t('가상 검사 · 개인 진단 불가', 'Hypothetical test · research only')}</span>
     ${V.btn('challenge-csv', t('현재 예측 CSV', 'Current forecast CSV'), V.icon('data', 14) + ' CSV', 'ch-download')}
    </div>
@@ -78,6 +80,7 @@
      <div id="ch-alert" role="status" hidden></div>
     </div>
     ${S.IsletStage.markup(t)}
+    ${S.BloodView.markup(t)}
     <aside id="ch-settings" class="ch-aside">
       <div id="ch-mini"><span id="ch-mini-value"></span>${button('back', V.icon('chart', 14) + t('그래프', 'Chart'), t('그래프로 돌아가기', 'Back to chart'))}</div>
       <div class="ch-line"><h3>${inputs}</h3>${button('reset', t('가상 예시 복원', 'Reset example'))}</div>

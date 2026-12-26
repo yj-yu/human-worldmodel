@@ -152,9 +152,13 @@
       if (priorFocus?.isConnected && st.active) priorFocus.focus({ preventScroll: true });
       priorFocus = null;
     }
+    function dismiss() {
+      if (active === 'challenge-lab' && dialog.classList.contains('ch-from-home')) return open('apartment');
+      close();
+    }
     dialog.addEventListener('cancel', (e) => {
       e.preventDefault();
-      close();
+      dismiss();
     });
     function nearestPoint(rows, tick) {
       return rows.reduce(
@@ -738,6 +742,7 @@
           save,
           close,
           errorText: a.errorText,
+          blood: (study) => open('challenge-lab', { ...study, fromHome: true }),
           saved: [home?.from, JSON.stringify(home?.day.person)].includes(JSON.stringify(D.personOf(st.person)))
             ? home
             : null,
@@ -794,7 +799,16 @@
         arg = null;
         show(k, S.ChallengeView.title(t), S.ChallengeView.markup(l), '', true);
         dialog.classList.add('ht-dialog', 'ch-dialog');
-        studyViewer = S.ChallengeLab.create(dialog, st, data || {});
+        if (data?.fromHome) {
+          dialog.classList.add('ch-from-home');
+          const label = t('집으로', 'Home');
+          const link = btn('home-return', label, icon('left', 15) + label, 'br-home');
+          const header = dialog.querySelector('.w-dialog-head');
+          header.querySelector('[data-w="lab-list"]')?.remove();
+          header.insertAdjacentHTML('afterbegin', link);
+          header.querySelector('[data-w="home-return"]').focus({ preventScroll: true });
+        }
+        studyViewer = S.ChallengeLab.create(dialog, st, data || {}, save);
       } else if (k === 'observer-lab') {
         arg = null;
         show(k, S.ObserverView.title(t), S.ObserverView.markup(l), '', true);
@@ -1044,7 +1058,7 @@
     }
 
     function command(k) {
-      if (k === 'dismiss') close();
+      if (k === 'dismiss' || k === 'home-return') dismiss();
       else if (active === 'liquid-lab' && k === 'liquid-csv')
         save(studyViewer.records(), 'simulated-liquid-order.csv');
       else if (active === 'absorption-lab' && k === 'va-csv')
@@ -1452,7 +1466,7 @@
       }
     }
     const walking = () => (active === 'breaks-lab' ? studyViewer?.info() : null);
-    return { open, close, command, refresh, packChange, file, input, error, walking };
+    return { open, close, dismiss, command, refresh, packChange, file, input, error, walking };
   }
   S.WorldPanels = Object.freeze({ create, csv, save });
 })(globalThis);

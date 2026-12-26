@@ -681,6 +681,7 @@
  ${d.run.samples.length ? `<details class="hm-urine-evidence"><summary>${t('요당 수치를 어디까지 믿을 수 있나?', 'How reliable are the urine estimates?')}</summary>${V.urineEvidence(t)}</details>` : ''}
  ${d.log.some((x) => x.action?.kind === 'ergometer' || H.exposed(x)) ? '<p>' + t('발한 계산', 'Sweat model') + ' · ' + (d.person.thermalSweat ? t('열수지', 'Heat balance') : t('활동과 온도', 'Activity and temperature')) + '</p>' : ''}
  <div class="hm-stat">${t('실내 CO₂', 'Room CO₂')} <b>${S.HomeAirView.ppm(S.HomeAir.read(d).ppm)}</b> · ${t('거실 창', 'Window')} ${S.HomeAirView.pct(d.opening, t)}</div>
+ ${action('blood-study', t('혈액 반응과 이자섬 · 별도 실험', 'Blood response & islet · separate study'), 'pulse', 'hm-secondary')}
  ${S.HomeParticleView.stats(d, t, outside)}
  ${S.HomeHobView?.status(d, t) ?? ''}
  <h4>${t('집에서 한 일', 'Home history')} · ${d.log.length}</h4>

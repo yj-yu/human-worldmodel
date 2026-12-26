@@ -114,6 +114,11 @@
     depth: 23,
   });
   const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  function planes(v) {
+    const near = v.slab ? Math.max(0, v.depth - (v.slab === 2 ? 1 : 0)) : 0;
+    const far = v.slab === 2 ? Math.min(nz, v.depth + 2) : nz;
+    return { near, far };
+  }
   function frame(width, height, v) {
     const u = Math.cos(v.yaw),
       s = Math.sin(v.yaw),
@@ -123,8 +128,7 @@
     const right = [u, 0, -s],
       down = [-s * a, b, -u * a],
       front = [s * b, a, u * b];
-    const near = v.slab ? Math.max(0, v.depth - (v.slab === 2 ? 1 : 0)) : 0;
-    const far = v.slab === 2 ? Math.min(nz, v.depth + 2) : nz;
+    const { near, far } = planes(v);
     const f = v.focus;
     function ray(x, y) {
       return f.map((q, j) => q + (right[j] * (x - width / 2) + down[j] * (y - height / 2)) / unit);
@@ -165,5 +169,17 @@
     }
     return best;
   }
-  S.Islet = Object.freeze({ expand, decode, field, frame, home, pick, span, coordinate, centers, widths });
+  S.Islet = Object.freeze({
+    expand,
+    decode,
+    field,
+    frame,
+    planes,
+    home,
+    pick,
+    span,
+    coordinate,
+    centers,
+    widths,
+  });
 })(globalThis.HWMStudio);

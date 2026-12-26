@@ -2265,6 +2265,8 @@
     async function read(text, gastric = false) {
       if (busyNow()) return;
       close(false);
+      const assay = S.BloodPrompt.request(text);
+      if (assay) return a.blood(assay);
       const match =
         /^\s*(?:식후\s*(?:산책|걷기)\s*비교|(?:compare\s+)?(?:post[- ]meal\s+walks?|walks?\s+after\s+a\s+meal))(?:\s*[,，:]\s*|\s+|$)(.*)$/iu.exec(
           text,
@@ -2595,6 +2597,7 @@
         if (!b || b.disabled) return;
         const k = b.dataset.hm;
         try {
+          if (k === 'blood-study' && !busyNow()) return a.blood({ blood: true });
           if (k === 'deck-weather') {
             if (M.outside(player.p) && !busyNow()) changeWeather(B.nextSky(sky));
             return;

@@ -32,6 +32,14 @@ WebGL 2 casts rays through two 3D textures. Fluorescence mode accumulates attenu
 
 A selected point is the strongest enabled display byte along a sampled ray, using nearest voxel centers. Overlaps can therefore select a deeper plane than the visible front surface. Coordinates are relative to the upper left front corner in µm. The scale bar follows the orthographic camera. The optional thin section selects three consecutive optical planes, two at the stack limits.
 
+## Displayed area by optical plane
+
+[Inspect the stack](https://yj-yu.github.io/human-worldmodel/#world/islet-depth). For each optical plane and stain, sum the physical areas of all bins whose **packed display byte** is nonzero and divide by the entire field area. A central bin covers four native pixels. A bin at the outer corner covers sixteen. Summing native pixel counts gives the same fraction as summing areas in square micrometres, verified independently for every plane and stain in [the asset tests](../../tests/test_islet_assets.py).
+
+The percentage uses the single plane marked by the cursor. The 3D viewport includes its immediate neighbours, clipped at the two stack boundaries. On plane 33 (one-based) the coverage is 14.47% collagen IV, 1.64% glucagon and 3.11% smooth muscle actin. Each sparkline spans all 68 planes and is normalized to its own peak. The denominator includes the entire field, even when zoomed or when the outline is highlighted. Subject, assay and acquisition are independent of [the blood-marker experiment](../evidence/BLOOD_RESPONSE.md).
+
+The display floor, within-bin averaging, optical attenuation, depth and label overlap all affect coverage. This summary cannot estimate a cell fraction or a secretion rate. The last planes have little central signal. The section control initially fits the perimeter and shows fluorescence there as well.
+
 ## Reproduction
 
 Install [the build requirements](requirements.txt). The optional source download uses the [versioned public manifest](https://api.pennsieve.io/discover/datasets/43/versions/5/metadata) and pinned file digests. Use an external folder with at least 1 GB of free space. Only the verified OME-TIFF, XML and workbook are needed. Raw images and tables stay outside the checkout. The derived grid and traces are under the source attribution above.

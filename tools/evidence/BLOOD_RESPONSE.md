@@ -46,14 +46,18 @@ For [Isaksen et al., DataverseNO v1.3](https://doi.org/10.18710/KRYLXN), use the
 
 ## Reproduction
 
-Use Python 3.12, NumPy and openpyxl in an editable installation. Keep the source workbooks and any individual predictions outside this repository. [SUGAR data license](https://api.datacite.org/dois/10.6084/m9.figshare.24978102.v1) is CC BY 4.0. The release here contains fitted coefficients, moments, summary quantiles, counts and aggregate error summaries.
+Use Python 3.12, NumPy and openpyxl in an editable installation. The JavaScript comparison also needs Node.js. Keep the source workbooks and any individual predictions outside this repository. [SUGAR data license](https://api.datacite.org/dois/10.6084/m9.figshare.24978102.v1) is CC BY 4.0. The release here contains fitted coefficients, moments, summary quantiles, counts and aggregate error summaries.
 
 ```sh
 lab=$(mktemp -d)
 export OPENBLAS_NUM_THREADS=1
 python tools/evidence/challenge_data.py "$lab" --download
 python tools/evidence/blood_response.py "$lab" --check
-python -m pytest -q tests/test_blood_response.py
+python tools/evidence/blood_assets.py --check
+python tools/evidence/blood_browser.py "$lab"
+python -m pytest -q tests/test_blood_response.py tests/test_blood_response_client.py
 ```
+
+The last script before pytest pipes anonymous measurements to the same local JavaScript code that reads the CSV in the browser. It verifies the model reconstructed from the published summary and the model fitted from the full panel. It also checks input percentiles, held-out error bands, joint and individual errors and the paired win counts against the Python report to absolute tolerance 1e-8.
 
 The fixed dose is a protocol boundary. These results do not support inference for mixed foods, walking, changes in treatment, urinary glucose or an arbitrary drink. Use the separate physiology model when changing a meal or activity schedule.

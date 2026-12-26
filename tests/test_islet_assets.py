@@ -89,6 +89,23 @@ require("./hwm_islet_data.js");
 require("./hwm_islet.js");
 const D=HWMStudio.IsletData,I=HWMStudio.Islet;
 const {rgba,vessel}=I.field();
+require("./hwm_islet_profile.js");
+const areas=HWMStudio.IsletProfile.coverage();
+// Independently count native pixels: bin sides are two pixels in the
+// center and four on either side. Each full plane covers 1024² pixels.
+const size=k=>k>=56&&k<328?2:4;
+for(let z=0,offset=0;z<68;++z){
+  const native=[0,0,0];
+  for(let row=0;row<392;++row)for(let col=0;col<392;++col,offset+=4){
+    const area=size(col)*size(row);
+    for(let c=0;c<3;c++)if(rgba[offset+c])native[c]+=area;
+  }
+  for(let c=0;c<3;c++)assert(Math.abs(100*native[c]/(1024*1024)-areas[c][z])<1e-8);
+}
+assert.equal(areas[1].indexOf(Math.max(...areas[1])),32);
+assert.deepEqual(I.planes({slab:2,depth:0}),{near:0,far:2});
+assert.deepEqual(I.planes({slab:2,depth:32}),{near:31,far:34});
+assert.deepEqual(I.planes({slab:2,depth:67}),{near:66,far:68});
 assert.equal(vessel.length,392*392*68);
 assert.equal(vessel.filter(x=>x>0).length,246942);
 assert.equal(I.decode().flat().length,3765);

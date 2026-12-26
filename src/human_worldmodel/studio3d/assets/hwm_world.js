@@ -1446,7 +1446,7 @@
           message('');
           return panels.open('prior-lab', prior);
         }
-        const challenge = S.ChallengePrompt.request(text);
+        const challenge = S.BloodPrompt.request(text) || S.ChallengePrompt.request(text);
         if (challenge) {
           message('');
           return panels.open('challenge-lab', challenge);
@@ -2330,7 +2330,7 @@
       if (e.target === $('dialog')) {
         const rect = e.target.getBoundingClientRect();
         if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom)
-          panels.close();
+          panels.dismiss();
       }
     });
     host.addEventListener('input', (e) => {
@@ -2717,6 +2717,9 @@
       ['#world/wrist-evidence', ['wrist-forecast', { evidence: true }]],
       ['#world/wrist-slice', ['wrist-lab', { scene: 'slice' }]],
       ['#world/islet', ['challenge-lab', { scope: true }]],
+      ['#world/islet-depth', ['challenge-lab', { blood: true, depth: true }]],
+      ['#world/blood-response', ['challenge-lab', { blood: true }]],
+      ['#world/blood-training', ['challenge-lab', { blood: true, section: 2 }]],
       ['#world/glucose', ['challenge-lab']],
       ['#world/glucose-evidence', ['challenge-lab', { evaluation: true }]],
       ['#world/visit-memory', ['prior-lab']],

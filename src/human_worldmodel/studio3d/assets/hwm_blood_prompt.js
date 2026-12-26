@@ -1,0 +1,39 @@
+/* This grammar requires explicit multiples of fasting. It does not silently
+ * convert a dose, a concentration or a food name to a challenge response. */
+(function (S) {
+  'use strict';
+  const patterns = [
+    /^(?:혈당|glucose)\s*/u,
+    /^(?:인슐린|insulin)\s*/u,
+    /^(?:c[-\s]?(?:펩타이드|peptide)|씨펩타이드)\s*/u,
+    /^(?:글루카곤|glucagon)\s*/u,
+  ];
+  function request(text) {
+    if (typeof text !== 'string' || text.length > 480) return null;
+    const head = text
+      .normalize('NFKC')
+      .trim()
+      .toLowerCase()
+      .match(/^(?:혈액\s*반응|blood\s+response)(?:$|[\s,:·]+)(.*)$/u);
+    if (!head) return null;
+    let rest = head[1].trim().replace(/[.!?]$/u, '');
+    const invalid = { blood: true, bad: true };
+    if (!rest) return { blood: true };
+    if (/^(?:검증|validation|evidence)$/u.test(rest)) return { blood: true, section: 1 };
+    if (/^(?:학습|train)$/u.test(rest)) return { blood: true, section: 2 };
+    rest = rest.replace(/^(?:공복\s*대비\s*)?(?:30\s*(?:분|min(?:utes?)?)\s*[:,]?\s*)?/u, '');
+    const entered = [null, null, null, null];
+    while (rest) {
+      const i = patterns.findIndex((re) => re.test(rest));
+      if (i === -1 || entered[i] !== null) return invalid;
+      rest = rest.replace(patterns[i], '');
+      const token = rest.match(/^(\d+(?:\.\d+)?)\s*(?:배|x|×)(?:$|[\s,·]+)/u);
+      if (!token || !Number.isFinite(+token[1]) || +token[1] <= 0) return invalid;
+      entered[i] = Math.log(+token[1]);
+      rest = rest.slice(token[0].length);
+    }
+    if (entered.every((v) => v === null)) return invalid;
+    return { blood: true, entered };
+  }
+  S.BloodPrompt = Object.freeze({ request });
+})(globalThis.HWMStudio);

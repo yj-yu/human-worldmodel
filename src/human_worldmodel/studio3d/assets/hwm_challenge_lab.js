@@ -3,7 +3,7 @@
   const M = S.Challenge,
     V = S.ChallengeView,
     A = S.ChallengeChart;
-  function create(dialog, st, params = {}) {
+  function create(dialog, st, params = {}, save) {
     const root = dialog.querySelector('#ch-root'),
       { t } = st.l;
     const el = (id) => root.querySelector('#ch-' + id);
@@ -15,11 +15,12 @@
     const labels = V.labels(t),
       canvas = el('graph');
     const stage = S.IsletStage.create(root, t);
+    const blood = S.BloodLab.create(root, t, params, save, () => tab(1), stage);
     const download = root.querySelector('[data-w="challenge-csv"]');
     let rows = M.defaults(),
       use = M.masks(),
       cut = 2,
-      mode = params.evaluation ? 2 : params.scope ? 1 : 0;
+      mode = params.blood ? 3 : params.evaluation ? 2 : params.scope ? 1 : 0;
     let signal = 0,
       trial,
       graph,
@@ -154,6 +155,7 @@
       el('load').hidden = mode !== 0;
       dialog.querySelector('.w-dialog-body').scrollTop = 0;
       if (!mode) update();
+      if (mode === 3) blood.display();
     }
     function details() {
       const official = model.key === 'full' && model.penalty === M.reference;
@@ -409,6 +411,7 @@
       dispose() {
         disposed = true;
         pause();
+        blood.dispose();
         stage.dispose();
         watcher.disconnect();
         cancelAnimationFrame(raf);

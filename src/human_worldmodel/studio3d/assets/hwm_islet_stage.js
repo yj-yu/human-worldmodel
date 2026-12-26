@@ -80,13 +80,38 @@
       raf = 0,
       settle = 0,
       full = false;
+    const profile = S.IsletProfile.create(root, t, (change) => {
+      cancel();
+      selection = null;
+      if (change.all) {
+        v = { ...I.home(), depth: v.depth };
+      } else if (change.depth !== undefined) {
+        // The coverage denominator includes the perimeter. Reveal it on
+        // entering a section, then preserve the user's zoom while scrubbing.
+        if (v.slab !== 2) {
+          v.zoom = 0.55;
+          v.focus = I.span.map((u) => u / 2);
+        }
+        v.region = 0;
+        v.solid = false;
+        v.exposure = 1.85;
+        v.depth = change.depth;
+        v.slab = 2;
+      } else {
+        v.channels =
+          change.channel === null ? [1, 1, 1, 0] : v.channels.map((_, j) => Number(change.channel === j));
+      }
+      sync();
+    });
     const clamp = (a, b, x) => Math.max(a, Math.min(b, x));
     const sel = (k, on) => find(k).setAttribute('aria-pressed', String(!!on));
     const setZoom = (z) => {
       v.zoom = clamp(0.45, 4, z);
     };
     function captions() {
-      const label = v.slab === 0 ? t('전체 68장', '68 planes') : t('깊이 ', 'Depth ') + (v.depth + 1) + ' / 68';
+      profile.refresh(v);
+      const label =
+        v.slab === 0 ? t('전체 68장', '68 planes') : t('깊이 ', 'Depth ') + (v.depth + 1) + ' / 68';
       el('depth').value = v.depth;
       el('zoom').value = v.zoom;
       el('light').value = v.exposure;
@@ -132,8 +157,11 @@
       const previewScale = full ? 1 : clamp(1, 1.9, (canvas.clientWidth / canvas.clientHeight) * 0.55);
       const shown = previewScale === 1 ? v : { ...v, zoom: v.zoom * previewScale };
       view = renderer.render(shown, fast);
-      if (!full) el('hint').textContent = t('68개 단면', '68 planes');
       if (!view) return;
+      if (!full)
+        el('hint').textContent = v.slab
+          ? t('단면 ', 'Planes ') + (view.near + 1) + '–' + view.far
+          : t('68개 단면', '68 planes');
       const length =
         [5, 10, 20, 50, 100, 200, 400].filter((q) => view.unit * q <= Math.min(112, view.width * 0.27)).at(-1) ||
         5;
@@ -341,7 +369,7 @@
       renderer?.dispose();
     }
     captions();
-    return { show, dispose };
+    return { show, dispose, refreshProfile: () => profile.refresh(v) };
   }
   S.IsletStage = Object.freeze({ create, markup });
 })(globalThis.HWMStudio);

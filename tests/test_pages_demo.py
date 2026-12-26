@@ -8,6 +8,7 @@ import gzip
 import hashlib
 import io
 import json
+import math
 import re
 import runpy
 import shutil
@@ -8309,6 +8310,150 @@ def test_two_meal_plot_edits_the_selected_assays_but_never_the_study(staged_page
     page.wait_for_selector("#ob-space[data-mesh]")
     page.keyboard.press("Escape")
     assert page.inner_text("#w-events") == events
+
+
+def test_open_blood_panel_from_home_and_return_to_the_same_private_day(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    errors = []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/home", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    page.context.set_offline(True)
+
+    def home(key):
+        page.locator(f'#hm-root [data-hm="{key}"]:visible').first.click()
+
+    def state():
+        return page.locator("#hm-root").evaluate("""root => {
+            const {x,z,minute,actions,balcony}=root.dataset;
+            return [x,z,minute,actions,balcony,root.querySelector('#hm-vitals').textContent]
+        }""")
+
+    def submit(text):
+        page.fill("#hm-input", text)
+        page.press("#hm-input", "Enter")
+
+    start = state()
+    submit("소파에서 7분 쉬기")
+    home("run")
+    page.wait_for_selector('#hm-root[data-minute="7"][data-busy="false"]')
+    recorded = state()
+    assert recorded != start
+    home("journal")
+    home("blood-study")
+    page.wait_for_selector('#ch-root[data-mode="3"]')
+    page.press("#br-x0", "End")
+    page.click('[data-w="home-return"]')
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    assert state() == recorded
+    submit("혈액 반응 30분 글루카곤 0.7배")
+    page.wait_for_selector('#ch-root[data-mode="3"]')
+    assert page.inner_text("#br-read3") == "0.70×"
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    assert state() == recorded
+    home("undo")
+    page.wait_for_selector('#hm-root[data-minute="0"]')
+    assert not errors
+
+
+def test_blood_response_fits_locally_and_keeps_the_microscope_independent(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/blood-response", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#ch-root[data-mode="3"][data-blood="public"]')
+    page.context.set_offline(True)
+    page.on(
+        "request",
+        lambda r: requests.append(r.url) if r.url.startswith("http") else None,
+    )
+    original = page.inner_text("#w-events")
+
+    def tap(key):
+        page.click(f'[data-br="{key}"]')
+
+    def download(key):
+        with page.expect_download() as csv_download:
+            tap(key)
+        return csv_download.value.path().read_text()
+
+    def upload(raw):
+        page.set_input_files(
+            "#br-file",
+            {"name": "study.csv", "mimeType": "text/csv", "buffer": raw.encode()},
+        )
+
+    assert page.inner_text("#br-value0") == "1.64×"
+    tap("center")
+    for j in range(4):
+        assert "0.0%" in page.inner_text(f"#br-change{j}")
+    page.press("#br-x1", "Home")
+    before = [page.inner_text(f"#br-value{j}") for j in range(4)]
+    tap("depth")
+    assert page.inner_text("#ip-pct1") == "1.19%"
+    page.locator("#ip-depth").evaluate(
+        "n=>{n.value=33;n.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    page.wait_for_selector('#is-field[data-slab="31-34"]')
+    assert page.inner_text("#ip-pct1") == "1.64%"
+    page.click('[data-ip="1"]')
+    assert page.get_attribute('[data-ip="1"]', "aria-pressed") == "true"
+    page.press("#ip-depth", "End")
+    page.wait_for_selector('#is-field[data-slab="66-68"]')
+    assert "67–68" in page.inner_text("#is-hint")
+    page.press("#ip-depth", "Home")
+    page.wait_for_selector('#is-field[data-slab="0-2"]')
+    assert "1–2" in page.inner_text("#is-hint")
+    assert before == [page.inner_text(f"#br-value{j}") for j in range(4)]
+    tap("depth")
+    rows = list(csv.DictReader(io.StringIO(download("csv"))))
+    assert len(rows) == 4 and all(
+        r["input_min"] == "30" and r["target_min"] == "120" for r in rows
+    )
+    for r in rows:
+        logs = [float(v) for k, v in r.items() if k.startswith("log_term_")]
+        assert float(r["context"]) == pytest.approx(
+            float(r["common"]) * math.exp(sum(logs))
+        )
+    tap("mode1")
+    page.select_option("#br-pop", "transfer")
+    assert "0.390" in page.inner_text("#br-table")
+    tap("mode2")
+    assert json.loads(download("json"))["n"] == 93
+    sample = download("template")
+    assert len(sample.splitlines()) == 49
+    upload(sample)
+    page.wait_for_selector('#ch-root[data-blood="local"]')
+    fit = download("json")
+    assert json.loads(fit)["n"] == 48 and "demo_" not in fit
+    upload(sample + sample.splitlines()[1])
+    page.wait_for_selector("#br-fit-status.br-error")
+    assert download("json") == fit
+    tap("mode1")
+    assert not page.is_visible("#br-pop")
+    tap("mode2")
+    tap("public")
+    tap("mode0")
+    assert page.inner_text("#br-value0") == "1.64×"
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.locator("#ch-root").evaluate("n=>n.scrollWidth<=n.clientWidth")
+    page.keyboard.press("Escape")
+    page.wait_for_url("**#world")
+    page.fill("#w-prompt", "혈액 반응 30분 혈당 1.7배 인슐린 8배")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector('#ch-root[data-mode="3"]')
+    assert page.inner_text("#br-read0") == "1.70×"
+    assert page.inner_text("#br-read1") == "8.00×"
+    assert "중앙값" in page.inner_text("#br-notice")
+    assert page.inner_text("#w-events") == original
+    assert not requests and not errors
 
 
 def test_glucose_cutoff_and_islet_layers_are_independent_offline(staged_page):
