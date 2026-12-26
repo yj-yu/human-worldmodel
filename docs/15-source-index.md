@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 451건 · 논문 347건 · 데이터셋 71건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 10건
+전체 454건 · 논문 348건 · 데이터셋 71건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -598,8 +598,11 @@
 | 2024 · 정정문 | [TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods.](https://doi.org/10.1136/bmj.q902) · BMJ · [PMID 38636956](https://pubmed.ncbi.nlm.nih.gov/38636956/) · [PMC11025451](https://pmc.ncbi.nlm.nih.gov/articles/PMC11025451/) · `10.1136/bmj.q902` · [원 논문](https://doi.org/10.1136/bmj-2023-078378) | 저자 소속을 수정했습니다. 본문과 PDF에 반영되었습니다. |
 | 2024 · 배경 | Pikulin · [Enhanced blood glucose levels prediction with a smartwatch.](https://doi.org/10.1371/journal.pone.0307136) · PLoS One · [PMID 39024327](https://pubmed.ncbi.nlm.nih.gov/39024327/) · [PMC11257318](https://pmc.ncbi.nlm.nih.gov/articles/PMC11257318/) · `10.1371/journal.pone.0307136` | Glucdict의 연속혈당계와 손목 심박 수집 방식, 보고된 참여자 12명을 확인합니다. |
 | 2023 · 배경 | Khadem · [Blood Glucose Level Time Series Forecasting: Nested Deep Ensemble Learning Lag Fusion.](https://doi.org/10.3390/bioengineering10040487) · Bioengineering (Basel) · [PMID 37106674](https://pubmed.ncbi.nlm.nih.gov/37106674/) · [PMC10135844](https://pmc.ncbi.nlm.nih.gov/articles/PMC10135844/) · `10.3390/bioengineering10040487` | 30·60·90·120분 기록으로 학습한 모델을 조합해 혈당을 예측한 연구입니다. |
+| 2022 · 계산 근거 | Diquigiovanni · [Conformal prediction bands for multivariate functional data](https://doi.org/10.1016/j.jmva.2021.104879) · Journal of Multivariate Analysis · `10.1016/j.jmva.2021.104879` | 여러 곡선을 함께 감싸는 구간을 혈액 예측에 적용합니다. 평가는 채혈 시각에 한정합니다. |
 | 2022 · 계산 근거 | Putter · [Landmarking 2.0: Bridging the gap between joint models and landmarking.](https://doi.org/10.1002/sim.9336) · Stat Med · [PMID 35098578](https://pubmed.ncbi.nlm.nih.gov/35098578/) · [PMC9304216](https://pmc.ncbi.nlm.nih.gov/articles/PMC9304216/) · `10.1002/sim.9336` | 특정 시점까지의 관측을 이용해 이후 사건의 확률을 새로 계산하는 방법의 배경이다. |
 | 2021 · 계산 근거 | Gibbs · [Adaptive Conformal Inference Under Distribution Shift](https://doi.org/10.48550/arxiv.2106.00170) · arXiv · `10.48550/arxiv.2106.00170` | 분포가 바뀔 때 예측 구간을 조정하는 방법입니다. 전신 차트 음영은 다른 방식입니다. |
+| 2021 · 계산 근거 | Diquigiovanni · [Conformal Prediction Bands for Multivariate Functional Data](https://doi.org/10.48550/arxiv.2106.01792) · arXiv · `10.48550/arxiv.2106.01792` · [원 논문](https://doi.org/10.1016/j.jmva.2021.104879) | 출판 논문의 공개 원고입니다. 식 3과 4에서 여러 지표의 오차를 크기에 맞춰 나누고 최댓값을 취하는 방법을 확인했습니다. |
+| 2021 · 계산 근거 | Angelopoulos · [A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification](https://doi.org/10.48550/arxiv.2107.07511) · arXiv · `10.48550/arxiv.2107.07511` | 정리 1의 분할 적합 예측을 참고해 혈액 예측 구간의 보정 순위를 정합니다. 사람 단위로 자료를 나눕니다. |
 | 2021 · 배경 | De Paoli · [Blood Glucose Level Forecasting on Type-1-Diabetes Subjects during Physical Activity: A Comparative Analysis of Different Learning Techniques.](https://doi.org/10.3390/bioengineering8060072) · Bioengineering (Basel) · [PMID 34073433](https://pubmed.ncbi.nlm.nih.gov/34073433/) · [PMC8229703](https://pmc.ncbi.nlm.nih.gov/articles/PMC8229703/) · `10.3390/bioengineering8060072` | 작은 운동 표본에서 전체와 활동 구간의 성능을 따로 살핀 온라인 학습 비교입니다. |
 | 2020 · 배경 | Foygel Barber · [The limits of distribution-free conditional predictive inference](https://doi.org/10.1093/imaiai/iaaa017) · Information and Inference: A Journal of the IMA · `10.1093/imaiai/iaaa017` | 모든 사람이나 상황에서 동일한 조건부 포함률을 보장하기 어려운 이유를 설명합니다. |
 | 2019 · 계산 근거 | Romano · [Conformalized Quantile Regression](https://doi.org/10.48550/arxiv.1905.03222) · arXiv · `10.48550/arxiv.1905.03222` | 하한과 상한 중 더 벗어난 거리를 이용한 분위수 구간 보정입니다. 반복 자료에 맞춰 가중치를 변경해 보장 조건이 다릅니다. |
