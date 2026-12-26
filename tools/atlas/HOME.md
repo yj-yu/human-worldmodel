@@ -400,6 +400,24 @@ Use the same command with `--forward` to exercise the fallback without float col
 
 The settled path keeps one RGB image of the lit apartment before the anatomy and windows. Both fresh and reused blends start with that resolved colour. A layer change replays the foreground depth, including the person and props, at the original sample count. A tap with no other change shifts the viewport to one pixel to read an atlas ID. A separate depth test confirms garment visibility against the last relief texture. Incompatible depth precision or sample count falls back to the ordinary pass. A change of pose, lighting, data, camera, size or scene invalidates reuse. Moving frames use the independent motion cache described above.
 
+## Body-fixed trunk sections
+
+Open [the ventricular wall](https://yj-yu.github.io/human-worldmodel/#world/home-slice) or type `slice pancreas axial`. The anterior, left and superior directions belong to the atlas. Coordinates in the exported file are millimetres in atlas space. Subtract 921 mm from Y to get the orthonormal trunk frame. At zero tilt the sagittal, axial and coronal normal axes are X, Y and Z respectively. The upward directions in the inset are Y, Z and Y. A positive tilt rotates the normal toward the corresponding upward direction. The plane satisfies `dot(point,normal) = signed_offset_mm`. A reversed side changes the sign of both the clip normal and the threshold. It leaves the section in place. The camera can still move to avoid room obstacles.
+
+`hwm_home_slice.js` intersects the active mesh after the same reference motion used for the heart and lungs and the volume-dependent deformation of the bladder and ureters. The detailed pancreas and duct can substitute their native meshes. Store one intersection per undirected source edge, with one shared vertex at an exact endpoint. Keep the trunk crop and the portal exclusions of the 3D view. Never join distinct open ends by spatial proximity. A missing or branched boundary has no reported area. For closed contours sort the active edges in horizontal strips, splitting again where segments cross within a strip. Alternate inside and outside to retain holes. The same trapezoids supply the 2D fill and the cap triangles for WebGL, including the ID pass. Selected material wins on coincident filled sections. In the room the projected image can extend across a sleeve in the fixed view. Hands, props and furniture still occlude it.
+
+The per-surface values repeat on each CSV segment. Read a single area and total length per surface. A blank area with an issue records an incomplete or branched intersection. The raw segment lengths can include repeated edges. Separate surfaces may overlap. Area is projected on the physical cutting plane, independent of camera magnification. A `bladder_shape_ml` different from `bladder_ml` signals the display limit. Grain and colour are rendered illustrations. These are measurements of a reference mesh with approximate motion, without registration to a person or quantitative tissue imaging.
+
+```sh
+node tests/home_slice.cjs
+python -m pytest -q tests/test_pages_demo.py -k home_fixed_plane
+# Optional cross-check in a separate environment with NumPy and Node available
+python -m pip install trimesh==5.2.6 shapely==2.2.0
+python tools/atlas/check_home_slice.py
+```
+
+The Node checks include an analytic cube, an exact vertex cut, holes, a folded contour, open and branched boundaries, the area of the Float32 triangles passed to WebGL and reconstruction from CSV coordinates. The independent script receives the same posed basic meshes, computes plane intersections with Trimesh and polygonizes linework with GEOS. For 12 surfaces, 3 axes, 5 tilts, 3 offsets and two poses on moving structures, 855 cuts gave 843 measured areas, 10 ambiguous contours and 2 empty cuts. Maximum absolute discrepancies were 1.57 × 10⁻¹¹ mm of outline and 3.69 × 10⁻⁷ mm² of area with the versions above. This validates geometry on those inputs. It gives no bound on anatomical or physiological error.
+
 ## Hold a breath on the actor
 
 **Overlay → Chest → One breath** uses the displayed minute. The scrubber spans `60 / breaths` seconds and `hr / breaths` beats. The red trace samples the same normalized CMR contraction curve as the surface shader. The upper trace is the fraction of the current tidal volume from `Lung.sample`. The two curves have independent vertical scales. Use the numeric readout to compare depth across efforts. The CMR trace has no ECG units.

@@ -8596,6 +8596,149 @@ def test_webgl_home_window_picks_the_exposed_part_and_preserves_the_day(staged_p
         page.close()
 
 
+def test_home_fixed_plane_uses_the_same_mesh_offline_in_plan_view(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    errors = []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/home-slice", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#hm-root[data-mode="flat"] #hm-slice-map[data-part="FJ2428"]')
+    page.context.set_offline(True)
+    section = page.locator("#hm-section")
+    n = page.locator("#hm-slice-map")
+    initial = n.get_attribute("data-area")
+    assert float(initial) > 1000
+    assert page.is_hidden('[data-sl="face"]')
+    assert page.is_hidden('[data-hm="section-5"]')
+    page.press("#hm-slice-map", "Shift+ArrowDown")
+    page.wait_for_selector('#hm-slice-map[data-offset="367"]')
+    assert n.get_attribute("data-area") != initial
+    page.click('[data-hm="section-reset"]')
+    page.wait_for_selector(f'#hm-slice-map[data-area="{initial}"]')
+    page.keyboard.press("x")
+    assert section.is_hidden()
+    page.keyboard.press("x")
+    assert section.is_visible()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.fill("#hm-input", "몸속 폐 가로 단면")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-slice-map[data-part=""][data-offset="398"]')
+    assert page.is_hidden("#hm-pad")
+    assert section.evaluate("n=>n.scrollWidth<=n.clientWidth")
+    rect = n.bounding_box()
+    page.mouse.click(rect["x"] + rect["width"] * 0.3, rect["y"] + rect["height"] * 0.5)
+    page.wait_for_selector('#hm-slice-map[data-part^="lung-right"]')
+    assert float(n.get_attribute("data-area")) > 0
+    page.fill("#hm-input", "slice kidney coronal")
+    page.press("#hm-input", "Enter")
+    page.wait_for_selector('#hm-section[data-mode="4"] #hm-slice-map[data-plane="coronal"]')
+    page.select_option("#hm-structure", "1952")
+    page.wait_for_selector('#hm-slice-map[data-part="FJ3149"]')
+    assert float(n.get_attribute("data-area")) > 0
+    assert page.get_attribute("#hm-root", "data-minute") == "0"
+    assert page.get_attribute("#hm-root", "data-actions") == "0"
+    assert not errors
+
+
+def test_webgl_home_fixed_plane_keeps_pose_area_and_day_in_sync(staged_page):
+    stub, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page = stub.context.browser.new_page(
+        viewport={"width": 1440, "height": 900}, reduced_motion="reduce"
+    )
+    errors = []
+    page.on("pageerror", errors.append)
+    page.set_default_timeout(70000)
+
+    def still(conditions):
+        return page.wait_for_selector(
+            "#hm-root:not([data-quick]) #hm-slice-map" + conditions
+        ).evaluate("e=>({...e.dataset})")
+
+    def day():
+        return page.locator("#hm-root").evaluate("""n=>{
+            const {minute,x,z,actions}=n.dataset;
+            return [minute,x,z,actions,n.querySelector('#hm-vitals').textContent];
+        }""")
+
+    def click(k):
+        page.click(f'#hm-section [data-sl="{k}"]')
+
+    try:
+        if not page.evaluate("!!document.createElement('canvas').getContext('webgl2')"):
+            pytest.skip("WebGL 2 unavailable")
+        page.goto(base + "#world/home-slice", wait_until="domcontentloaded")
+        page.wait_for_selector("#opening", state="hidden")
+        initial = still('[data-plane="axial"][data-part="FJ2428"]')
+        assert int(initial["triangles"]) > 1000
+        assert float(initial["area"]) > 1000
+        start = day()
+        page.context.set_offline(True)
+        # A click on the exposed 3D cut face resolves a lung. Switch
+        # back using the list and scrub a breath within the same minute.
+        page.mouse.click(628, 462)
+        picked = still('[data-part^="lung-right"]')
+        assert picked["offset"] == initial["offset"]
+        page.select_option("#hm-structure", "960")
+        assert still('[data-part="FJ2428"]')["area"] == initial["area"]
+        page.locator("#hm-cycle-track").evaluate("""e=>{
+            e.value=320; e.dispatchEvent(new Event('input'));
+        }""")
+        page.wait_for_selector('#hm-section[data-cycle="held"]')
+        held = still(f':not([data-area="{initial["area"]}"])')
+        assert held["offset"] == initial["offset"]
+        page.click('[data-hm="section-return"]')
+        still(f'[data-area="{initial["area"]}"]')
+        page.press("#hm-slice-map", "ArrowUp")
+        still(f'[data-offset="{int(initial["offset"]) + 1}"]')
+        click("center")
+        still(f'[data-offset="{initial["offset"]}"]')
+        page.fill("#hm-slice-angle", "30")
+        oblique = still('[data-tilt="30"]')
+        assert float(oblique["area"]) > 0
+        click("flip")
+        assert still('[data-removed="negative"]')["area"] == oblique["area"]
+        with page.expect_download() as saved:
+            click("csv")
+        assert saved.value.suggested_filename == "home-section-axial.csv"
+        rows = list(csv.DictReader(io.StringIO(saved.value.path().read_text())))
+        chosen = [r for r in rows if r["selected"] == "1"]
+        assert len(chosen) > 50
+        for row in chosen:
+            assert row["surface"] == "FJ2428" and row["removed_side"] == "negative"
+            assert float(row["even_odd_area_mm2"]) == pytest.approx(float(oblique["area"]))
+            y = float(row["y0_mm"]) - float(row["hip_y_mm"])
+            z = float(row["z0_mm"])
+            assert y * math.cos(math.pi / 6) + z / 2 == pytest.approx(
+                float(oblique["offset"]), abs=1e-6
+            )
+        page.fill("#hm-slice-angle", "0")
+        assert still('[data-tilt="0"]')["offset"] == initial["offset"]
+        click("sagittal")
+        still('[data-plane="sagittal"][data-removed="positive"]')
+        page.fill("#hm-input", "몸속 방광 정면 단면")
+        page.press("#hm-input", "Enter")
+        renal = still('[data-plane="coronal"][data-part="FJ3149"]')
+        assert float(renal["area"]) > 0
+        page.set_viewport_size({"width": 320, "height": 568})
+        click("fit")
+        assert page.locator("#hm-section").evaluate("""n=>{
+            const head=n.querySelector('.hm-section-head').getBoundingClientRect();
+            const more=n.querySelector('.hm-section-more').getBoundingClientRect();
+            return n.scrollWidth<=n.clientWidth && head.bottom<=more.top;
+        }""")
+        click("toggle")
+        assert page.is_hidden("#hm-slice-tools")
+        assert page.is_visible("#hm-peel")
+        assert day() == start
+        assert not errors
+    finally:
+        page.close()
+
+
 def test_webgl_pancreas_and_home_return_to_the_same_cutaway(staged_page):
     stub, base, hold, _ = staged_page
     for release in hold.values():

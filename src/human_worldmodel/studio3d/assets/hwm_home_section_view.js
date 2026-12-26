@@ -33,6 +33,7 @@
     muscle: true,
     side: 0,
     selected: 0,
+    slice: null,
     opening: 0,
     framed: false,
     native: true,
@@ -60,6 +61,43 @@
   function request(text) {
     if (typeof text !== 'string' || text.length > 144) return null;
     const line = text.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
+    const section =
+      /^(?:몸속|인체) (.+?) (가로|축상|정면|관상|옆면|시상)\s*단면(?: 열어\s*줘)?[.!]?$/u.exec(line) ||
+      /^slice (.+?) (axial|sagittal|coronal)[.!]?$/u.exec(line);
+    if (section) {
+      const name = section[1];
+      const axis = ['가로', '축상', 'axial'].includes(section[2])
+        ? 1
+        : ['정면', '관상', 'coronal'].includes(section[2])
+          ? 2
+          : 0;
+      // A multi-part organ opens unselected. Never report a lobe or
+      // segment as the area of the entire organ.
+      const group = new Map([
+        ['간', 3],
+        ['liver', 3],
+        ['폐', 8],
+        ['허파', 8],
+        ['lungs', 8],
+        ['lung', 8],
+        ['신장', 5],
+        ['콩팥', 5],
+        ['kidneys', 5],
+        ['kidney', 5],
+      ]);
+      if (group.has(name)) {
+        const layer = group.get(name);
+        return {
+          mode: layer === 3 ? 3 : layer === 8 ? 1 : 4,
+          opening: 0,
+          sliceAxis: axis,
+          sliceGroup: layer,
+        };
+      }
+      const alias = { 심장: 'fj2428', heart: 'fj2428', '오른쪽 콩팥': 'fj3147', '왼쪽 콩팥': 'fj3145' };
+      const found = request('reveal ' + (Object.hasOwn(alias, name) ? alias[name] : name));
+      return found ? { ...found, opening: 0, sliceAxis: axis } : null;
+    }
     const match =
       /^몸속 (.+?) 투시창(?: (\d{1,3})\s*%)?(?: 열어\s*줘)?[.!]?$/u.exec(line) ||
       /^reveal (.+?)(?: (\d{1,3})\s*%)?[.!]?$/u.exec(line);
@@ -94,9 +132,13 @@
    ${btn('section-cycle', t('한 호흡 재생', 'Play one breath'), icon('pulse', 14) + t('한 호흡', 'Breath'), '', 'hidden')}</div>
   <div id="hm-section-nums"></div>
   ${S.HomeCycle.markup(t)}
+  <div id="hm-section-cut">
   <label class="hm-section-peel"><span>${t('단면 깊이', 'Slice depth')}</span>
   <input type="range" id="hm-peel" min="0" max="100" value="0">
   <output for="hm-peel" id="hm-peel-value">0%</output></label>
+  ${btn('section-lock', t('몸에 고정한 단면 켜기와 끄기', 'Toggle a body-fixed plane'), t('고정 단면', 'Fixed plane'), '', 'data-sl="toggle" aria-pressed="false"')}
+  </div>
+  ${S.HomeSliceView.markup(t)}
   <div class="hm-section-peel" id="hm-aperture-row" hidden>
     ${btn('section-window', t('선택한 구조 앞의 조직 가리기', 'Hide tissue in front of this structure'), t('투시창', 'Reveal'), '', 'aria-pressed="false"')}
     <input type="range" id="hm-aperture" min="0" max="100" step="1" value="0" aria-label="${t('투시창 크기', 'Window size')}">
@@ -132,7 +174,7 @@
       return [pulse, breath[0], ['energy', '활동 에너지', 'Active energy', data.energy[at], 'kcal', 1]];
     return [pulse, breath[0], row.measures[1]];
   }
-  function create(scope, t, signal, redraw, interactive) {
+  function create(scope, t, signal, redraw, interactive, save) {
     const $ = (id) => scope.querySelector('#hm-' + id);
     const button = (k) => scope.querySelector('[data-hm="section-' + k + '"]');
     const panel = $('section'),
@@ -166,9 +208,19 @@
     let listMode = -1,
       serial = 0,
       pending = null;
+    const lockedPlane = S.HomeSliceView.create({
+      panel,
+      t,
+      signal,
+      state,
+      choose,
+      redraw,
+      interactive,
+      save,
+    });
     const aperture = $('aperture');
     function windowSize() {
-      const available = state.selected && state.mode < 5 && !state.solo;
+      const available = state.selected && state.mode < 5 && !state.solo && !state.slice;
       $('aperture-row').hidden = !available;
       press('frame', state.framed);
       button('frame').textContent = state.framed ? t('복귀', 'Back') : t('확대', 'Focus');
@@ -217,7 +269,10 @@
       function finish(name) {
         if (signal.aborted || requestId !== token) return;
         quality(name);
-        if (!panel.hidden) redraw();
+        if (!panel.hidden) {
+          lockedPlane.sync();
+          redraw();
+        }
       }
       S.HomeSection.refine().then(
         () => finish('full'),
@@ -247,6 +302,7 @@
       selectMesh(part?.key);
       button('solo').disabled = !id;
       press('solo', state.solo);
+      lockedPlane.sync();
     }
     let covered = false;
     const live = () => (covered ? { ...state, extended: false } : state);
@@ -270,7 +326,8 @@
       'change',
       () => {
         choose(Number(parts.value));
-        if (state.selected && state.mode < 5 && !state.solo) state.opening = 100;
+        if (state.selected && state.slice) S.HomeSliceView.center(state);
+        if (state.selected && state.mode < 5 && !state.solo && !state.slice) state.opening = 100;
         state.peel = 0;
         update();
         redraw();
@@ -322,6 +379,7 @@
       panel.dataset.extended = String(state.mode === 5 && !covered && state.extended);
       press('faint', state.contrast < 1);
       windowSize();
+      lockedPlane.sync();
       slider.value = state.peel;
       $('peel-value').textContent = state.peel + '%';
       slider.setAttribute('aria-valuetext', state.peel + '%');
@@ -344,11 +402,39 @@
       },
       { signal },
     );
+    let diagram = false;
+    function planView() {
+      diagram = true;
+      const name = t('몸통 단면', 'Trunk section');
+      const hint = name + ' (X)';
+      panel.setAttribute('aria-label', name);
+      panel.querySelector('.hm-section-head b').textContent = name;
+      opener.querySelector('span').textContent = name;
+      const from = $('section-from');
+      if (from) from.textContent = name;
+      for (const entry of [opener, from]) {
+        if (!entry) continue;
+        entry.setAttribute('aria-label', hint);
+        entry.title = hint;
+      }
+      for (const i of [5, 6, 7]) button(i).hidden = true;
+      if (!state.slice || state.mode > 4) {
+        Object.assign(state, neutral(), { mode: 1 });
+        listMode = -1;
+      }
+    }
+    function planSlice() {
+      if (!diagram || state.slice) return;
+      if (!state.selected && state.mode === 1) choose(S.Body.anatomy().ranges.get('FJ2428').id);
+      state.peel = state.opening = 0;
+      state.slice = S.HomeSliceView.start(state.mode, state.selected);
+    }
     function show(visible) {
       panel.hidden = !visible;
       if (!visible) {
         cycle.stop();
         source = ledger = previous = null;
+        lockedPlane.clear();
         pending = null;
         serial++;
         if (panel.contains(document.activeElement)) {
@@ -357,6 +443,7 @@
         }
       } else {
         populate();
+        planSlice();
         update();
       }
       opener.setAttribute('aria-pressed', String(visible));
@@ -365,12 +452,16 @@
     }
     function command(k) {
       if (k === 'section') return show(panel.hidden);
+      if (diagram && /^section-(?:[567]|lock|window|frame)$/.test(k)) return;
       if (cycle.command(k)) return;
-      if (k === 'section-reset') {
+      if (k === 'section-lock' && state.mode < 5) {
+        lockedPlane.toggle();
+      } else if (k === 'section-reset') {
         cycle.stop();
         Object.assign(state, neutral());
         populate();
         choose(0);
+        planSlice();
       } else if (k === 'section-native' && !resolution.hidden && !resolution.disabled) {
         state.native = !state.refined;
         selectMesh(panel.dataset.part);
@@ -400,11 +491,16 @@
       else if (k === 'section-faint') state.contrast = state.contrast < 1 ? 1 : 0.58;
       else if (/^section-[0-7]$/.test(k)) {
         state.mode = Number(k.at(-1));
+        if (state.mode >= 5) state.slice = null;
         if (covered && state.mode >= 6) state.mode = 5;
         state.side = 0;
         if ([3, 4, 6].includes(state.mode)) cycle.stop();
         populate();
         choose(0);
+        if (state.slice) {
+          state.slice = S.HomeSliceView.start(state.mode, 0, state.slice.axis);
+          S.HomeSliceView.aim(state);
+        }
         state.zoom = 1;
         state.peel = 0;
       } else return;
@@ -525,14 +621,16 @@
       }
       const hit = pending;
       pending = null;
-      return {
+      const current = {
         ...live(),
         hit,
         ...S.HomeSection.sample(run.data, at, motion, beats),
         volume,
         transit,
-        frame: frame(w, h),
       };
+      lockedPlane.snapshot(current, at);
+      current.frame = frame(w, h);
+      return current;
     }
     function inspect(shown, elapsed, motion, beats, locked, action, player) {
       const riding =
@@ -562,6 +660,7 @@
       pick,
       command,
       show,
+      planView,
       restore(saved) {
         // In-memory view only, never supplied by the day import.
         state.mode = saved.mode;
@@ -569,10 +668,11 @@
         state.side = saved.side;
         state.extended = saved.extended;
         populate();
-        Object.assign(state, saved);
+        Object.assign(state, saved, { slice: saved.slice ? { ...saved.slice } : null });
         choose(saved.selected);
         show(true);
       },
+      settings: () => ({ ...state, slice: state.slice ? { ...state.slice } : null }),
       state,
       get active() {
         return !panel.hidden;

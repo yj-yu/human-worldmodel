@@ -1091,6 +1091,9 @@
       if (pads?.pose(a?.id === 'sofa' ? body : null)) cushion.update(pads.geometry.vertices);
       if (section) {
         section.blocks = S.HomeSection.indices(body);
+        // A side-on body plane can be behind a sleeve. Keep the wrist,
+        // hands, carried items and furniture as ordinary occluders.
+        section.sleeves = S.HomeSection.indices(body, (p) => p.limb === 1 || p.limb === 2);
         if (linked && section.matrix) {
           section.rig = S.HomeLimbs.solve(occlusion, section.matrix, S.HomeActor.floorPose(scene).angle);
           if (section.rig) section.parts = S.HomeLimbs.receiver(body);

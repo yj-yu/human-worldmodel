@@ -433,7 +433,7 @@
  flat in float kind,id;
  uniform vec3 uEye;
  uniform mat4 uModel;
- uniform vec4 uFocus;
+ uniform vec4 uFocus, uSlice;
  uniform vec2 uTransit;
  uniform bool uIntake;
  uniform vec2 uAntrum;
@@ -463,7 +463,7 @@
    if(uLayer==7&&uMode==1&&pos.y<.279)discard;
    // Depth relative to the torso centre, in the viewing direction.
    float relief=dot(world-uFocus.xyz,normalize(uEye-uFocus.xyz));
-   float cut=uFocus.w-relief;
+   float cut=dot(uSlice.xyz,uSlice.xyz)>.5?uSlice.w-dot(pos,uSlice.xyz):uFocus.w-relief;
    if(cut<0.||(uSolo&&!uGhost&&id!=uSelected))discard;
    bool gland=uLayer==4&&id==${S.Body.anatomy().ranges.get('FJ2629').id}.;
    bool ductWindow=uWindow.w>0.&&uSelected==${S.Body.anatomy().ranges.get('FJ2630').id}.;
@@ -583,7 +583,11 @@
    float mask=uLinked?1.:1.-smoothstep(.82,1.08,end);
    // Include the roots of the limbs under the garment. Only extend into
    // the shoulder yoke or waistband on the chosen side of the figure.
-   if(uSupport!=0){
+   if(uSupport==9){
+     // Continue just the visible sections across a sleeve, without
+     // extending the trunk grid along the rest of the forearm.
+     mask=smoothstep(.02,.105,surface.a);
+   }else if(uSupport!=0){
      float lateral=uSide==0.?1.:uSide*local.x;
      // Keep the actual insertion visible a little farther than the
      // background grid. The far arm still disappears behind the torso.
@@ -612,7 +616,7 @@
    vec3 lit=surface.rgb*(1.-.72*ao/12.);
    float present=smoothstep(.009,.061,surface.a);
    vec3 image=mix(base,lit,present);
-   if(!uLinked)image+=vec3(.283,.817,.801)*.39*(1.-smoothstep(0.,.019,abs(end-.924)));
+   if(!uLinked&&uSupport!=9)image+=vec3(.283,.817,.801)*.39*(1.-smoothstep(0.,.019,abs(end-.924)));
    if(uWindow.w>0.){
      // An antialiased boundary belongs on the visible garment, never in
      // the anatomy ID or its depth. Leave room objects in front intact.
@@ -715,7 +719,7 @@
     let pixelID,
       singlePicks = 0;
     const buffers = [];
-    let fineBuffer;
+    let fineBuffer, drawSlice;
     const { layers } = H.anatomy();
     const chunks = layers.map(H.motionRanges);
     let frozenKey = null,
@@ -834,7 +838,8 @@
       const plane = linked
         ? L.plane(section, view.eye)
         : H.plane(matrix, view.eye, mode, peel, solo ? selected : 0, section.refined);
-      const gate = H.aperture(matrix, view, section, w, h);
+      const cutaway = section.cutaway;
+      const gate = cutaway ? null : H.aperture(matrix, view, section, w, h);
       function bindWindow(u) {
         gl.uniform4fv(u.uWindow, gate?.frame ?? [0, 0, 0, 0]);
         gl.uniform4fv(u.uAxes, gate?.axes ?? [0, 0, 0, 0]);
@@ -852,6 +857,7 @@
       gl.uniformMatrix4fv(u.uModel, false, matrix);
       gl.uniform3fv(u.uEye, view.eye);
       gl.uniform4fv(u.uFocus, plane);
+      gl.uniform4fv(u.uSlice, cutaway?.frame.clip ?? [0, 0, 0, 0]);
       bindWindow(u);
       gl.uniform4f(u.uRaster, 1 / x, 1 / y, probe ? px(x, hit.x) : 0, probe ? px(y, hit.y) : 0);
       gl.uniform2fv(u.uTransit, transit);
@@ -919,9 +925,15 @@
       }
       // LEQUAL keeps the last writer at a depth tie. Use the same order
       // for picking, normal frames and the restored software target.
-      function foreground() {
+      function foreground(pick = false) {
         pass(front, false, 0);
         pass(front, false, 1);
+        if (cutaway?.cap.length) {
+          drawSlice ??= S.HomeSliceGL.create(gl, program, release);
+          drawSlice(view, cutaway, matrix, plane, selected, pick);
+          submitted += cutaway.cap.length / 36;
+          gl.useProgram(p);
+        }
       }
       let part = 0;
       if (hit) {
@@ -933,7 +945,7 @@
         const buffer = new Uint8Array(4);
         const dithering = gl.isEnabled(gl.DITHER);
         gl.disable(gl.DITHER);
-        foreground();
+        foreground(true);
         gl.readPixels(ix, iy, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, buffer);
         part = buffer[0] + 256 * buffer[1];
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -956,7 +968,7 @@
           gl.clear(gl.DEPTH_BUFFER_BIT);
         }
       };
-      const canReuse = !linked && software && moving && !hit && x * y <= 160000;
+      const canReuse = !cutaway && !linked && software && moving && !hit && x * y <= 160000;
       const key = canReuse
         ? [
             x,
@@ -1033,6 +1045,11 @@
           gl.uniform1i(q.uSupport, 0);
         }
         actor.surface(blocks);
+        if (cutaway && geometry.sleeves?.length) {
+          gl.uniform1i(q.uSupport, 9);
+          actor.surface(geometry.sleeves);
+          gl.uniform1i(q.uSupport, 0);
+        }
       }
       if (hit) confirm(hit, part, probe ? 1 : w, probe ? 1 : h, q.uProbe, projectSurface);
       if (probe) {

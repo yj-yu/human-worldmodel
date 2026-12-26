@@ -566,6 +566,7 @@ def test_home_file_rejects_unknown_fields_collisions_false_clocks_and_measuremen
         "home_serving.cjs",
         "home_grasp.cjs",
         "home_section.cjs",
+        "home_slice.cjs",
         "home_face.cjs",
         "home_chew.cjs",
         "home_swallow.cjs",

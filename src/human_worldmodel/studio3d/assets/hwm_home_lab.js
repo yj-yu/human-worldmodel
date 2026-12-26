@@ -2262,8 +2262,8 @@
       present({ jobs: [{ id: 'table', input }] });
       $('manual').checked = true;
     }
-    function reveal({ windowPart, mode, opening }) {
-      if (scene.flat) {
+    function reveal({ windowPart, mode, opening, sliceAxis, sliceGroup }) {
+      if (scene.flat && sliceAxis == null) {
         if (S.Pancreas.keys.includes(windowPart)) {
           // Complete the apartment's mount before replacing its viewer.
           queueMicrotask(() => {
@@ -2282,13 +2282,19 @@
         return;
       }
       if (!scene.sectionView()) scene.section();
-      scene.resumeSection({
+      const overlay = {
         ...S.HomeSectionView.neutral(),
         mode,
-        selected: S.Body.anatomy().ranges.get(windowPart).id,
+        selected: sliceGroup ? 0 : S.Body.anatomy().ranges.get(windowPart).id,
         opening,
-        framed: windowPart === 'FJ2630',
-      });
+        framed: windowPart === 'FJ2630' && sliceAxis == null,
+      };
+      if (sliceAxis != null) {
+        overlay.opening = 0;
+        overlay.slice = S.HomeSliceView.start(mode, overlay.selected, sliceAxis, sliceGroup);
+        S.HomeSliceView.aim(overlay);
+      }
+      scene.resumeSection(overlay);
     }
     async function read(text, gastric = false) {
       if (busyNow()) return;
@@ -3014,8 +3020,13 @@
     refresh();
     scene.wake();
     if (options.resumeSection) scene.resumeSection(cached?.section);
-    else if (options.windowPart) reveal(S.HomeSectionView.windowFor(options.windowPart, options.opening));
-    else if (options.timing) timing();
+    else if (options.sliceGroup) reveal(options);
+    else if (options.windowPart) {
+      reveal({
+        ...S.HomeSectionView.windowFor(options.windowPart, options.opening),
+        sliceAxis: options.sliceAxis,
+      });
+    } else if (options.timing) timing();
     else if (options.stroll) {
       menu('stroll');
       if (options.stroll === 'custom') {

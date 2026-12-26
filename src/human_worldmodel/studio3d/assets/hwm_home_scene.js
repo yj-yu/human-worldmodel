@@ -245,7 +245,7 @@
       });
       on(b, 'pointerleave', clearHint);
     }
-    const section = S.HomeSectionView.create(scope, t, signal, redraw, interactive);
+    const section = S.HomeSectionView.create(scope, t, signal, redraw, interactive, callbacks.save);
     const shirt = S.HomeShirt.create(scope, t, signal, callbacks.save, redraw, shirtAction);
     let failed = false;
     let portrait = null,
@@ -468,7 +468,7 @@
       renderer?.rig.reset();
     }
     function cutaway(k = 'section') {
-      if (flat || failed) return;
+      if (failed && !flat) return;
       if (portrait || balance.active) hideSection();
       if (k === 'section-detail') {
         hideSection();
@@ -510,6 +510,7 @@
       renderer = null;
       plan = true;
       scope.dataset.flat = 'true';
+      section.planView();
       scope.removeAttribute('data-quick');
       scope.dataset.pantry = 'false';
       $('shelves').hidden = true;
@@ -2004,7 +2005,7 @@
         if (!e.repeat) callbacks.flow();
         return;
       }
-      if (e.code === 'KeyX' && !flat && !failed) {
+      if (e.code === 'KeyX' && (flat || !failed)) {
         e.preventDefault();
         if (!e.repeat) cutaway();
         return;
@@ -2249,7 +2250,7 @@
         }
         if (portrait || balance.active) return;
         if (section.active) {
-          if (clicked && view && !blocked()) {
+          if (!flat && clicked && view && !blocked()) {
             const [x, y] = point(e);
             section.pick(x / canvas.clientWidth, 1 - y / canvas.clientHeight);
           }
@@ -2335,9 +2336,9 @@
       showShirt,
       shirtAction,
       section: cutaway,
-      sectionView: () => (section.active ? { ...section.state } : null),
+      sectionView: () => (section.active ? section.settings() : null),
       resumeSection(saved) {
-        if (!flat && !failed && saved) section.restore(saved);
+        if (saved && (flat ? saved.slice && saved.mode < 5 : !failed)) section.restore(saved);
       },
       hideSection,
       study: chair.start,
