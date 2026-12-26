@@ -27,7 +27,7 @@ The geometry test clips every solid triangle of either temporary installation ag
 | Site | Island outline | Local ways | Buildings | Road lines | Ground rail lines | Bank paths | Grounds | Piers | Distant towers |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Nodeul | [270343281](https://www.openstreetmap.org/way/270343281) | 59 | 2,120 | 743 | 109 | 250 | 107 | 12 | 242 |
-| Seonyudo | [270316591](https://www.openstreetmap.org/way/270316591) | 59 | 5,669 | 1,154 | 0 | 326 | 113 | 5 | 236 |
+| Seonyudo | [270316591](https://www.openstreetmap.org/way/270316591) | 78 | 5,669 | 1,154 | 0 | 309 | 112 | 5 | 236 |
 
 Counts describe the records after filtering. The two windows overlap. A clipped line can produce several records. The ground rail column excludes subway bridges. The [Han River outer ring](https://www.openstreetmap.org/relation/152336) is merged, repaired and subtracted from a 4.4 × 3.46 km frame. The lower-resolution `far` rings carry the banks toward the horizon in a 15.7 × 15.7 km window. Nearby islands are retained as separate rings.
 
@@ -134,7 +134,13 @@ The `xy1` representation keeps the individual `ways`, crossing records, origins 
 
 The way ID starts at zero for each table. Each row resets the coordinate pair to zero, then lists successive east and south deltas. No sorting, simplification or rounding takes place in this step. The Python decoder in [han_codec.py](han_codec.py) and the in-page decoder in [hwm_han_parks.js](../../src/human_worldmodel/studio3d/assets/hwm_han_parks.js) restore the same integer arrays. The **Both islands · JSON** download in the credits contains ordinary lists.
 
-This change reduced the original JavaScript extract from 753,195 bytes to 255,962 bytes. The geometry test compares the full decoded value in Python and JavaScript to the canonical digest of the old arrays. The building tool also reproduced all 38,156 distant records with the same hash.
+This change originally reduced the JavaScript extract from 753,195 bytes to 255,962 bytes. The Yanghwa extension brings it to 258,106 bytes. The geometry test compares the full decoded value in Python and JavaScript to the canonical digest of the current arrays. The building tool also reproduced all 38,156 distant records with the same hash.
+
+### Yanghwa, the south bank of Seonyugyo
+
+The extract now retains the [park](https://www.openstreetmap.org/way/299177417), [boatyard](https://www.openstreetmap.org/way/828792406) and seventeen connected paths at 0.1 m coordinate precision. Those paths and the park leave the simplified backdrop to avoid duplicate surfaces. Precision describes storage, not positional accuracy. The shoreline follows the Han River polygon. Both the 2D plan and the WebGL scene use the same bridge lift positions on [the west side](https://www.openstreetmap.org/node/6161122287) and [the east side](https://www.openstreetmap.org/node/6161122310). A path under the bridge does not connect to a point overhead.
+
+The [store](https://www.openstreetmap.org/node/12473073313) and [café](https://www.openstreetmap.org/node/3456979496) use mapped point locations. The pavilions, glass, shelves, light fittings, moored craft, ramps, planting along [the lawn walk](https://www.openstreetmap.org/way/64973839), picnic furniture and heights are illustrative. The models imply no public access to the boatyard, interiors or lift shafts. The [pier view](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/pier/sunset) looks out from the bank.
 
 ## Surface checks
 
@@ -164,6 +170,6 @@ On a software WebGL device, dragging or playing the walk uses a shorter lighting
 
 ## Distances and body state
 
-A sample route from the lawn via the Nodeul perimeter and back measures 1,804.4 m. The walk from the southern bank across Seonyugyo, through the park to its eastern entry and back measures 1,893.5 m. Neither is an official trail length. Both depend on the chosen stops, inclusive of the access legs.
+A sample route from the lawn via the Nodeul perimeter and back measures 1,804.4 m. The walk from the southern bank across Seonyugyo, through the park to its eastern entry and back measures 1,893.5 m. The alternative Yanghwa riverbank circuit measures 2,120.568 m. All three lengths depend on the chosen stops, including access legs. They are simulation distances.
 
 Walks use the same 1.25 m/s model and 75 m per completed minute as the apartment. Any distance left in the current minute carries over. Each complete minute references the outdoor segment in the shared log. The particle model uses the selected boundary setting, which may be a fixed concentration or the available historical Seoul average. There are no live sensors at the parks. Grade, stairs, shade and views do not modify metabolic rates. The projection assumes the current environment settings and excludes travel from home to the park.

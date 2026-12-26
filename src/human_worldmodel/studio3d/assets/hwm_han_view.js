@@ -251,7 +251,10 @@
             'bamboo',
             'brick',
           ];
-      for (const q of [...priority.map(choice), ...g.landmarks]) {
+      // Include new bank destinations even when a pin isn't preferred
+      // above the island names at wide zoom.
+      const rest = g.names.filter((n) => !priority.includes(n.code));
+      for (const q of [...priority.map(choice), ...rest, ...g.landmarks]) {
         const p = document.createElement(q.code ? 'button' : 'span');
         if (q.code) {
           p.type = 'button';
@@ -434,8 +437,9 @@
         if (vista) panel.dataset.vista = vista.key;
         else delete panel.dataset.vista;
         btn('speed').textContent = speed + '×';
-        $('name').textContent =
-          trial.mode === 'tour'
+        $('name').textContent = trial.mode.startsWith('shore')
+          ? label(g.shoreTrip)
+          : trial.mode === 'tour'
             ? t('섬 한 바퀴', 'Island loop')
             : trial.mode === 'time'
               ? t('시간 산책', 'Timed walk')
@@ -742,10 +746,10 @@
         if (id === 'white') Object.assign(to, { pitch: 0.11, yaw: 1.78, distance: 187 });
         if (id === 'gate')
           Object.assign(to, { pitch: 0.091, yaw: -1.105, distance: 22, center: [135.43, 11.72, 96.73] });
-        const lens = S.HanGarden.lens(id);
+        const lens = S.HanGarden.lens(id) || S.HanYanghwa.lens(id);
         if (lens) {
           if (!flat) Object.assign(to, C.viewpoint(lens.eye, lens.target));
-          to.zoom = id === 'time' ? 6 : 11;
+          to.zoom = id === 'time' || id === 'pier' ? 6 : 11;
         }
         if (id === 'pavilion') Object.assign(to, { pitch: 0.19, yaw: 0.39, distance: 25 });
       }
@@ -961,13 +965,20 @@
       refresh(true);
       pop.querySelector('button').focus({ preventScroll: true });
     }
-    function newTour(n = null) {
-      trial.tour(n);
+    function newTour(n = null, shore = !!n && trial.mode.startsWith('shore')) {
+      trial.tour(n, true, shore);
       append = false;
       dismiss();
       selected = '';
       camera = C.initial(g);
-      notice(n ? n + t('분 산책', ' min walk') : t('한 바퀴로 돌아왔습니다.', 'Back on the loop.'));
+      if (shore) Object.assign(camera, g.shoreTrip.camera, { center: g.shoreTrip.camera.center.slice() });
+      notice(
+        n
+          ? n + t('분 산책', ' min walk')
+          : shore
+            ? label(g.shoreTrip) + ' · ' + distance(trial.path.length)
+            : t('한 바퀴로 돌아왔습니다.', 'Back on the loop.'),
+      );
       refresh(true);
       queue();
     }
@@ -1093,6 +1104,7 @@
       if (k === 'vital-csv') return csv(trial.report(), 'body');
       if (k === 'inset') return dead ? show('route') : mode(flat ? 'orbit' : 'map');
       if (k === 'loop') return newTour();
+      if (k === 'shore' && g.shoreTrip) return newTour(null, true);
       if (k === 'undo') {
         if (trial.undo()) {
           selected = '';

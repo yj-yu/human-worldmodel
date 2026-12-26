@@ -194,7 +194,13 @@
     function landmark(ko, en, p) {
       landmarks.push({ ko, en, p });
     }
-    let tour, center, view, wood, lawns, structures;
+    let tour,
+      center,
+      view,
+      wood,
+      lawns,
+      structures,
+      shoreTrip = null;
     if (nodeul) {
       // Low embankment loop, west paths and lawn, separate road level,
       // then the pedestrian deck. Traffic lanes are never walkable.
@@ -428,6 +434,15 @@
       const [a, b, c] = way(592121351).map(([x, z], i) => [x, [4.9, 4.9, 10.5][i], z]);
       path(592121351, 'stairs', 3.5, [a, b, flat(b, c, 2.15, false), flat(b, c, 2.56), c]);
       trace(270320112, 'walk', 3.5, 4.9);
+      // Mapped public footways in Yanghwa Hangang Park. Never infer a
+      // junction from an XY crossing with the raised highway or a cycleway.
+      for (const id of [
+        64973839, 338588820, 657857580, 592121335, 592121336, 592121341, 592121342, 592121343, 592121344,
+        592121345, 592121346, 592121347, 592121348, 592121352, 592121353, 592121354, 592121355,
+      ]) {
+        const width = id === 64973839 ? 3.9 : id === 592121335 ? 3.44 : id === 592121342 ? 2.28 : 2.77;
+        trace(id, 'bank', width, 4.9);
+      }
       trace(657857607, 'sidewalk', 3, ground);
       path('entry', 'walk', 4.6, [position(main, 19), position(657857607, 16)]);
       // The restored garden is below the mapped park paths. Keep its
@@ -497,6 +512,23 @@
       title('water', '수질정화원', 'Purification garden', upper, 16, 2.29, 77, [135, 11, 54]);
       title('gate', '양화대교 입구', 'Main gate', main, 19, -1.03, 17.5);
       title('park', '양화한강공원', 'Yanghwa riverside', 592121351, 0, 0.6, 84);
+      title('store', '매점 앞', 'Park store walk', 270320112, 0, -0.85, 31, [-387.03, 7, 81.84], 0.30645);
+      title('pier', '양화선착장 전망', 'Yanghwa pier view', 592121347, 15, -2.24, 65);
+      title('willow', '선유교 물가', 'Seonyugyo at the water', 592121354, 4, -2.21, 37);
+      title('meadow', '양화 잔디길', 'Yanghwa meadow', 64973839, 9, -2.36, 65);
+      title('bank', '양화 수변길', 'Yanghwa river walk', 592121344, 11, 1.57, 62);
+      title('south', '양화대교 남단', 'Yanghwa south end', 338588820, 1, 0.7, 58);
+      title(
+        'cafe',
+        '전망카페 아래',
+        'Below the café',
+        592121343,
+        0,
+        -2.27,
+        38,
+        [50.14, 12.59, 379.89],
+        0.780968,
+      );
       tour = [
         'park',
         'white',
@@ -513,6 +545,26 @@
         'view',
         'park',
       ];
+      // Via points live on real shared footways. Both circuits begin
+      // at the same stair so they can use the same partial walk ledger.
+      shoreTrip = {
+        ko: '양화 강변길',
+        en: 'Yanghwa loop',
+        tour: [
+          'park',
+          'store',
+          [592121335, 7],
+          'pier',
+          'willow',
+          'bank',
+          [592121344, 0],
+          'cafe',
+          'south',
+          'meadow',
+          'park',
+        ],
+        camera: { center: [-269, 6, 108], yaw: 0.852, pitch: 0.93, distance: 894, zoom: 0.79 },
+      };
       landmark('양화대교', 'Yanghwa Bridge', [309, 18, 0]);
       landmark('망원한강공원', 'Mangwon riverbank', [410, 20, -569]);
       center = [-82, 10, -14];
@@ -544,6 +596,7 @@
       lawns,
       structures,
       tour,
+      shoreTrip,
       banks: [...data.banks, ...data.islets].map((q) => polygon(pairs(q))),
     };
   }

@@ -20,7 +20,14 @@
     ['녹색기둥의 정원', 'GREEN COLONNADE'],
     ['수생식물원', 'AQUATIC GARDEN'],
     ['수질정화원', 'PURIFICATION GARDEN'],
+    ['양화한강공원', 'YANGHWA HANGANG PARK'],
+    ['양화선착장', 'YANGHWA PIER'],
+    ['전망카페', 'RIVER VIEW CAFÉ'],
+    ['공원 매점', 'PARK STORE'],
+    ['승강기', 'ELEVATOR'],
+    ['한강 수변길', 'RIVER WALK'],
   ];
+  const rows = Math.ceil(signs.length / 2);
   let cached;
   function atlas() {
     if (cached) return cached;
@@ -28,6 +35,7 @@
     el.width = 2048;
     el.height = 2048;
     const c = el.getContext('2d');
+    c.scale(1, 8 / rows);
     c.fillStyle = 'white';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
@@ -52,8 +60,20 @@
       q = f(x, -y, 0),
       r = f(-x, -y, 0);
     const u = (id % 2) * 0.5,
-      v = Math.floor(id / 2) * 0.125;
-    m.quad(a, b, q, r, c, M.sign, [-Math.sin(yaw), 0, Math.cos(yaw)], 0.499, 0.124, u + 0.0005, v + 0.0005);
+      v = Math.floor(id / 2) / rows;
+    m.quad(
+      a,
+      b,
+      q,
+      r,
+      c,
+      M.sign,
+      [-Math.sin(yaw), 0, Math.cos(yaw)],
+      0.499,
+      1 / rows - 0.001,
+      u + 0.0005,
+      v + 0.0005,
+    );
   }
   function bench(m, p, yaw, width = 1.94, back = true) {
     const f = transform(p, yaw),

@@ -126,8 +126,22 @@
   }
 
   function route(g, trial, t) {
-    const select =
-      trial.mode === 'time' ? Math.max(1, Math.round(trial.path.length / S.HomeDay.strideMinute)) : 20;
+    const select = trial.mode.endsWith('time')
+      ? Math.max(1, Math.round(trial.path.length / S.HomeDay.strideMinute))
+      : 20;
+    let trip = '';
+    if (g.shoreTrip) {
+      const name = t(g.shoreTrip.ko, g.shoreTrip.en),
+        meters = S.HanRoute.join(g, g.shoreTrip.tour).length;
+      const selected = trial.mode.startsWith('shore');
+      const summary = name + ' · ' + distance(meters) + ' · ' + ms(meters);
+      trip = button(
+        'shore',
+        summary,
+        icon('walk', 15) + name + '<small>' + distance(meters) + ' · ' + ms(meters) + '</small>',
+        'aria-pressed="' + selected + '"',
+      );
+    }
     return `<div class="han-options">
    ${button('loop', t('섬 한 바퀴', 'Island loop'), icon('reset', 15) + t('한 바퀴', 'Loop'))}
    ${ib('undo', t('경로 되돌리기', 'Undo route edit'), 'undo', 17, trial.edits ? '' : 'disabled')}
@@ -137,6 +151,7 @@
      <button type="submit">${t('설정', 'Set')}</button>
    </form>
  </div>
+ ${trip}
  <div class="han-explain">${t('장소 이름을 누르면 둘러봅니다. 화살표는 현재 위치에서 그곳까지 걷는 길을 만듭니다.', 'Pick a name to look around. The arrow routes you there from your current position.')}</div>
  <div class="han-explain">${g.nodeul ? t('맹꽁이숲은 서식지 보호를 위해 출입이 제한됩니다. 다목적홀 옆에서 바라봅니다.', 'Entry to the habitat is restricted. View the woods from beside Forest Hall.') : t('정원 안쪽의 계단과 길은 사진을 참고해 구성한 가상 동선입니다.', 'Stairs and paths inside the gardens are estimates based on photographs.')}</div>
  <label class="han-check"><input id="han-append" type="checkbox"> ${t('현재 경로 끝에 이어 붙이기', 'Append to end of current route')}</label>

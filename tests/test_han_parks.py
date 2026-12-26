@@ -54,7 +54,7 @@ def test_accessible_park_extract_uses_local_metric_coordinates(
     )
     expected = {
         "nodeul": (2120, 743, 109, 250, 107, 12, 242),
-        "seonyudo": (5669, 1154, 0, 326, 113, 5, 236),
+        "seonyudo": (5669, 1154, 0, 309, 112, 5, 236),
     }
     district = g["district"]
     assert (
@@ -102,7 +102,7 @@ def test_han_wire_format_is_lossless_and_readable_in_the_browser():
     # the way Python serializes numeric dictionary keys do not matter.
     canonical = json.dumps(plain, sort_keys=True, separators=(",", ":")).encode()
     assert hashlib.sha256(canonical).hexdigest() == (
-        "62f89e51b9e1d4019dc615b22286d4311bc6e4a6f81bcfda9d2cbffbd5704ca6"
+        "908ad54732f8524654a2a3bf3fcba63d0c46f3080534f5757e599ef0ffbb6b94"
     )
     assert han_codec.pack(plain) == packed
     assert DATA.stat().st_size < 300_000 < len(canonical)

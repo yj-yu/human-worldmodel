@@ -136,6 +136,48 @@ for (const [key, km] of [
     assert.ok(R.join(g, [a, b]).length > 350);
   } else {
     const mark = (id) => names.find((q) => q.code === id);
+    // Visits to the south bank share exact map nodes and remain below
+    // the highway. An elevator symbol is not a pedestrian crossing.
+    const strip = g.tracks.filter((t) => t.kind === 'bank');
+    assert.equal(strip.length, 17);
+    near(
+      strip.reduce((sum, t) => sum + t.length, 0),
+      3204.062,
+      0.001,
+    );
+    const site = g.way(299177417);
+    for (const { id, points } of strip) {
+      assert.deepEqual(
+        points.map(([x, , z]) => [x, z]),
+        g.way(id),
+      );
+      for (const [x, y, z] of points) {
+        near(y, 4.9);
+        assert.ok(P.inside([x, z], site));
+      }
+    }
+    const shared = g.byId.get(270320112).nodes[0];
+    assert.equal(shared, g.byId.get(64973839).nodes[4]);
+    const below = g.byId.get(338588820).nodes[0];
+    const above = g.byId.get(657857607).nodes.at(-1);
+    assert.ok(P.gap(below.p, above.p) < 6.2);
+    assert.ok(R.join(g, [R.mark(g, [338588820, 0]), R.mark(g, [657857607, 21, 1])]).length > 1700);
+    const walk = R.join(g, g.shoreTrip.tour);
+    near(walk.length, 2120.568, 0.001);
+    near(P.gap(walk.first.p, walk.last.p), 0);
+    assert.ok(walk.spans.every((s) => s.edge.kind === 'bank' || s.edge.way === 270320112));
+    assert.ok(!route.spans.some((s) => s.edge.kind === 'bank'));
+    for (const [id, length] of Object.entries({
+      store: 48.986,
+      pier: 471.348,
+      willow: 233.145,
+      bank: 457.04,
+      meadow: 318.098,
+      cafe: 616.553,
+      south: 564.751,
+    })) {
+      near(R.join(g, [mark('park'), mark(id)]).length, length, 0.001);
+    }
     const tunnel = R.join(g, [mark('time'), mark('bamboo')]);
     const basin = R.join(g, [mark('time'), mark('brick')]);
     near(tunnel.length, 48.093, 0.001);

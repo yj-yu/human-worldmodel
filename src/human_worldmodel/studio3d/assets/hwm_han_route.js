@@ -160,8 +160,8 @@
     }
     return measure(parts, path.first);
   }
-  function circuit(g, metres = null) {
-    const base = join(g, g.tour);
+  function circuit(g, metres = null, stops = g.tour) {
+    const base = join(g, stops);
     if (metres == null) return base;
     if (!(metres >= 0 && metres <= 86400)) throw new RangeError('distance');
     const parts = [];

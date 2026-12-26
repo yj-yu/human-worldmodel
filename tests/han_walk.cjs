@@ -16,6 +16,34 @@ for (const key of ['nodeul', 'seonyudo']) {
   const t = W.make(g, base);
   assert.equal(t.at, 0);
   assert.throws(() => t.adopt(), /distance/);
+  if (g.shoreTrip) {
+    const stay = W.make(g, base);
+    stay.seek(148.6);
+    const preview = stay.path;
+    stay.tour(null, true, true);
+    assert.equal(stay.mode, 'shore');
+    near(stay.path.length, R.join(g, g.shoreTrip.tour).length);
+    stay.seek(stay.path.length);
+    assert.deepEqual(stay.adopt(), R.advance(base, stay.path.length));
+    near(stay.minute(), base.at + Math.floor((base.pending + stay.at) / H.strideMinute));
+    assert.ok(stay.report().includes(stay.at.toFixed(3)));
+    stay.tour(35, true, true);
+    near(stay.path.length, H.strideMinute * 35);
+    assert.equal(stay.mode, 'shore-time');
+    assert.deepEqual(stay.future, R.advance(base, 35 * H.strideMinute));
+    assert.equal(
+      stay.path.spans.some((s) => s.edge.kind === 'arch'),
+      false,
+    );
+    assert.ok(stay.undo());
+    assert.equal(stay.mode, 'shore');
+    near(stay.at, stay.path.length);
+    assert.ok(stay.undo());
+    near(stay.at, 148.6);
+    near(stay.path.length, preview.length);
+    assert.equal(stay.mode, 'tour');
+    assert.equal(JSON.stringify(base), before);
+  }
   const loop = t.path.length;
   for (const v of [-1, 0, 1.5, 181, NaN, '30']) {
     assert.throws(() => t.tour(v), /duration/);

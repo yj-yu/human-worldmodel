@@ -374,8 +374,8 @@ vec3 cotton(vec3 color,vec2 uv){
  return mix(color,vec3(.953,.912,.826),(.55-.24*sw.x-.24*sw.y)*keep);
 }
 `;
-  // These fragments only contribute light where the opaque depth
-  // test leaves a clear view of the rig. No screen-space blur pass.
+  // Premultiplied glass, contact shadows and soft lights. Opaque
+  // geometry has already contributed its colour and depth.
   const effects = `#version 300 es
 precision highp float;
 precision highp int;
@@ -388,6 +388,24 @@ uniform vec3 uEye;
 void main(){
  vec2 v=2.*U-1.;
  float gain;
+ if(A==53){
+   // One outward face per window. Moving the lens changes both
+   // the reflection and the view through to the physical interior.
+   vec3 view=normalize(uEye-P),n=normalize(N);
+   float facing=dot(view,n);
+   if(facing<.001)discard;
+   float fresnel=pow(1.-facing,4.);
+   vec3 r=reflect(-view,n);
+   float azimuth=atan(r.x,r.z);
+   float ridge=.033+.016*sin(azimuth*11.)+.028*sin(azimuth*24.);
+   float field=smoothstep(ridge-.038,ridge+.018,r.y);
+   vec3 c=mix(vec3(.126,.223,.171),vec3(.77,.87,.99)-.25*max(0.,r.y),field);
+   c+=.07*exp(-19.*abs(r.y-.101));
+   c=mix(c,C,.27)*(.29+.71*uDay);
+   float alpha=clamp(.16+.22*uDay+.46*fresnel,0.,.89);
+   color=vec4(c*alpha,alpha);
+   return;
+ }
  if(A==50){
    float r=dot(v,v);
    color=vec4(.0,.0,.0,C.r*(1.-smoothstep(.0,1.,r))/(1.+2.8*r));

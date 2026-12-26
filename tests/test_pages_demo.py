@@ -280,6 +280,52 @@ def staged_page(demo):
             assert not errors
 
 
+def test_han_yanghwa_trip_stays_on_the_bank_and_uses_the_shared_clock(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/seonyudo/pier/sunset", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-han[data-place=pier] [data-han=orbit]:disabled")
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hm-han [data-han="{key}"]:visible').click()
+
+    tap("route")
+    assert "양화 강변길" in page.inner_text("#han-card")
+    assert page.eval_on_selector("#han-card", "e => e.scrollWidth <= e.clientWidth")
+    tap("shore")
+    page.wait_for_selector('#hm-han[data-length="2120.568"]')
+    assert "양화 강변길" in page.inner_text("#han-name")
+    tap("end")
+    page.wait_for_selector('#hm-han[data-minute="28"][data-metres="2120.568"]')
+    tap("route")
+    page.fill("#han-minutes", "35")
+    page.locator("#han-minutes").press("Enter")
+    page.wait_for_selector('#hm-han[data-metres="0.000"][data-length="2625.000"]')
+    assert "양화 강변길" in page.inner_text("#han-name")
+    tap("route")
+    tap("undo")
+    page.wait_for_selector('#hm-han[data-minute="28"][data-metres="2120.568"]')
+    tap("route")
+    tap("undo")
+    page.wait_for_selector('#hm-han[data-metres="0.000"][data-length="1893.507"]')
+    tap("route")
+    tap("place-store")
+    tap("visit")
+    tap("end")
+    page.wait_for_selector('#hm-han[data-minute="0"][data-metres="48.986"]')
+    tap("route")
+    tap("go-pier")
+    tap("end")
+    page.wait_for_selector('#hm-han[data-minute="6"][data-metres="471.348"]')
+    tap("record")
+    tap("apply")
+    page.wait_for_selector('#hm-root[data-minute="6"]')
+
+
 def test_han_park_settings_keep_the_walk_and_body_clock_separate(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

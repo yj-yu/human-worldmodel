@@ -313,6 +313,8 @@
       const greens = S.HanGreen?.create(g);
       S.HanPavilions?.draw(main, extras, g, greens);
       S.HanGarden?.draw(main, extras, g, greens);
+      const glass = S.HanYanghwa?.draw(main, extras, g, greens);
+      const panes = glass?.indices.length ? upload(glass) : null;
       const features = new Set();
       if (greens) {
         greens.grow(main, extras);
@@ -330,7 +332,7 @@
       // and visitors alongside the static mesh so toggling is atomic.
       const activities = new Map();
       let activity = null,
-        glow = null;
+        glow = panes ? program(A.vertex, A.effects) : null;
       function layout(setting) {
         if (activity && activity.setting === setting) return;
         let cached = activities.get(setting);
@@ -452,7 +454,8 @@
         urban.draw(u, null, mirror || draft, view.vp);
         metropolis.draw(u, view.vp, draft ? 0.0058 : mirror ? 0.0028 : 0);
         if (!draft && (!mirror || !software)) normal.draw(u, null, false, view.vp);
-        if (!mirror && activity.glow && S.HanParks.gap(uEye, activity.anchor) < 238) {
+        const visible = activity.glow && S.HanParks.gap(uEye, activity.anchor) < 238;
+        if (!mirror && (panes || visible)) {
           const { u, p } = glow;
           gl.useProgram(p);
           gl.uniform1f(u.uClock, clock);
@@ -462,7 +465,8 @@
           gl.enable(gl.BLEND);
           gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
           gl.depthMask(false);
-          activity.glow.draw(u);
+          if (panes) panes.draw(u, null, false, view.vp);
+          if (visible) activity.glow.draw(u);
           gl.depthMask(true);
           gl.disable(gl.BLEND);
         }

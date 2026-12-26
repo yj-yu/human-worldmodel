@@ -178,7 +178,9 @@
         // Shorter east spans keep the north-bank trail between the piers.
         supports(m, p.slice(k), width, west ? 37.8 : 36.4, 0x73857a, 0);
       } else {
-        supports(m, p, width, 39.6, 0x407e76, 20);
+        // The two bridge sidewalks start at different bearings. Let the
+        // south columns straddle the riverside walks on each bank path.
+        supports(m, p, width, 39.6, 0x407e76, west ? 13.8 : 9.6);
         for (const side of [-1, 1])
           m.strip(p, 1.4, 0x458171, M.steel, -0.59, side * (width / 2 - 0.45), 1.4, 0x388271);
       }

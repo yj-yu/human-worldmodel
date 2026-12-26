@@ -303,7 +303,7 @@
       S.HanCity.shoreTrees(
         g,
         (x, y, z, h) => {
-          if (rightOfWay(x, z)) return;
+          if (rightOfWay(x, z) || S.HanYanghwa?.reserve(g, x, z)) return;
           const local = !g.nodeul && x < 0 && x > -566 && z > 0 && z < 290;
           if (local) {
             if (clear(x, z)) tree([x, y, z], h, rand() < 0.44 ? 2 : 0);
@@ -312,6 +312,7 @@
           farTree(x, y, z, h * 0.97, h, mult(select(), 0.95), rand() < 0.5 ? 0 : 2);
         },
         (x, y, z, h, grove) => {
+          if (S.HanYanghwa?.reserve(g, x, z)) return;
           const tint = grove ? 0x658369 : 0x95ab81;
           farTree(
             x,
@@ -356,7 +357,7 @@
         for (let j = 0; j < 3; j++) card(m, p, w, h * (0.84 + 0.22 * rand()), theta + (pi * j) / 3, c, k);
       }
     }
-    return { grow, tree, cover, forest, avoid, clear, atlas, distant, trees, clumps };
+    return { grow, tree, cover, forest, avoid, clear, atlas, distant, trees, clumps, fixtures: [] };
   }
   S.HanGreen = Object.freeze({ atlas, create, card });
 })(globalThis.HWMStudio);

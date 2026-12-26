@@ -15,6 +15,7 @@
     const shapes = (rows) => rows.map(([id, code, ...rest]) => ({ id, code, line: pairs(rest, 1) }));
     const fields = shapes(district.grounds),
       ways = shapes(district.paths);
+    if (!g.nodeul) fields.push({ id: 299177417, code: 1, line: g.way(299177417) });
     const towers = shapes(district.skyline),
       docks = district.jetties.map(([, ...points]) => pairs(points, 1));
     const crossing = (id) => pairs(district.crossings[id], 1);
@@ -147,6 +148,12 @@
         index([a, b], w, (p) => P.edgePoint(p, a, b).d < w);
       }
     }
+    for (const { kind, points, width } of g.tracks)
+      if (kind === 'bank')
+        avoid(
+          points.map(([x, , z]) => [x, z]),
+          width * 0.5 + 2,
+        );
     for (const { line, code } of ways) avoid(line, Math.abs(code) * 0.5 + 1.8);
     for (const [, w, ...points] of g.data.roads) avoid(pairs(points, 1), Math.abs(w) * 0.5 + 2.8);
     for (const { line, code } of fields) if (code >= 4) index(line, 0, (p) => inside(p, line));

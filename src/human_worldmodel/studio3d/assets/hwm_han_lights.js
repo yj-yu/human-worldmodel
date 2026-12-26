@@ -29,7 +29,9 @@
       deposit(p, 1.42, 166, 2);
     }
     for (const { p } of green.clumps) deposit(p, 1.56, 86, 2);
+    for (const [point, radius, gain] of green.fixtures || []) deposit(point, radius, gain, 0);
     for (const t of g.tracks) {
+      if (t.kind === 'bank') continue;
       const elevated = ['arch', 'sidewalk', 'access', 'deck', 'lookout'].includes(t.kind);
       const side = H.ribbon(t.points, 0, -t.width * 0.46).map((r) => r[0]);
       H.along(side, 4, (p) => deposit(p, t.width * 1.82, 16, elevated ? 1 : 0));

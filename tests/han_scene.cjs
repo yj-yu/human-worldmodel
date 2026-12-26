@@ -2,7 +2,7 @@
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
 // every 38 cm or less at the centre, 36 cm either side, and at both ends.
 const assert = require('node:assert/strict');
-for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_green han_signs han_pavilions han_garden han_visitors han_stage han_lights han_motion han_shaders han_render'.split(
+for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_green han_signs han_pavilions han_garden han_yanghwa han_visitors han_stage han_lights han_motion han_shaders han_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -28,6 +28,20 @@ for (const key of ['nodeul', 'seonyudo']) {
   scene('district', () => S.HanDistrict.structures(m, g, traffic));
   scene('rooms', () => S.HanPavilions.draw(m, d, g, green));
   scene('garden', () => S.HanGarden.draw(m, d, g, green));
+  let glass;
+  scene('yanghwa', () => {
+    glass = S.HanYanghwa.draw(m, d, g, green);
+  });
+  if (g.nodeul) assert.equal(glass, undefined);
+  else {
+    const { vertices: v, indices: ix } = glass;
+    assert.ok(v.every(Number.isFinite) && ix.length >= 37 * 6);
+    assert.ok(ix.every((i) => i < v.length / 12));
+    for (let i = 0; i < v.length; i += 12) assert.equal(v[i + 9], H.M.pane);
+    const outlines = S.HanYanghwa.outlines(g);
+    assert.equal(outlines.length, 4);
+    for (const ring of outlines) assert.ok(ring.length >= 4 && ring.flat().every(Number.isFinite));
+  }
   scene('forest', () => green.grow(m, d));
   const mainMesh = m.finish(),
     fineMesh = d.finish();

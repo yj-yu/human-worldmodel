@@ -60,9 +60,11 @@
       short = wanted.length > q.length + 0.01;
       return true;
     }
-    function tour(n = null, remember = true) {
+    function tour(n = null, remember = true, shore = false) {
       if (n != null && (!Number.isInteger(n) || n < 1 || n > 180)) throw new RangeError('duration');
       const length = n == null ? null : n * H.strideMinute;
+      if (shore && g.shoreTrip)
+        return use(R.circuit(g, length, g.shoreTrip.tour), 0, n ? 'shore-time' : 'shore', '', remember);
       return use(R.circuit(g, length), 0, n ? 'time' : 'tour', '', remember);
     }
     function undo() {

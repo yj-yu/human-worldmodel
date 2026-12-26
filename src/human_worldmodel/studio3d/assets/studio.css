@@ -68508,6 +68508,9 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #hm-root #hm-han #han-card .han-vistas button {grid-template-columns:17px minmax(0,1fr) 14px;gap:8px;padding:10px;}
 }
 
+#hm-root #hm-han #han-card [data-han=shore] {width:100%;margin-top:8px;padding:8px 12px;gap:7px;border:1px solid #93cec145;color:var(--mint);}
+#hm-root #hm-han #han-card [data-han=shore] small {margin:0 0 0 auto;font-size:12px;color:inherit;white-space:nowrap;}
+#hm-root #hm-han #han-card [data-han=shore][aria-pressed=true] {color:#062d31;background:var(--mint);}
 /* The location picker keeps every pin and destination available at once. */
 @media (max-height: 660px) and (max-width: 523px) {
  #hm-root #hm-locations .hm-park-links {margin:5px 0;}

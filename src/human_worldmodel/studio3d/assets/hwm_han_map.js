@@ -114,6 +114,8 @@
       for (const points of S.HanBridges.rails()) ring(rail, points, false);
     } else {
       shape(deck, 304321897);
+      shape(jetty, 828792406);
+      for (const pts of S.HanYanghwa.outlines(g)) ring(bldg, pts);
       for (const id of [304321885, 304321893]) shape(basin, id);
       for (const id of [304321896, 304321898]) shape(drums, id);
       const f = P.seonyuFrame;

@@ -356,6 +356,9 @@
         if (j === 4 || next() < 0.22) continue;
         add('seat-bench' + (j % 3), f.point(u - 0.43, v, 10.404), f.yaw + pi * 0.5);
       }
+      for (const [j, [p, heading]] of (S.HanYanghwa?.seats() || []).entries()) {
+        add('seat-bench' + (j % 3), p, heading);
+      }
     }
     return { persons, add };
   }

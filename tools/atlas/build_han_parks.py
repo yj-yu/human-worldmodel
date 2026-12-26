@@ -89,6 +89,16 @@ DETAIL = {
         801833215,
         983164900,
         984848058,
+        # Yanghwa's park boundary, boatyard and connected pedestrian paths.
+        299177417,
+        828792406,
+        64973839,
+        338588820,
+        657857580,
+        592121335,
+        592121336,
+        *range(592121341, 592121349),
+        *range(592121352, 592121356),
     ],
 }
 NOTE = """// © OpenStreetMap contributors. Derivative database under ODbL 1.0.
