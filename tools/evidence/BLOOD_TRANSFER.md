@@ -1,6 +1,6 @@
 # What travels between glucose challenge studies?
 
-[Plan committed before recalibration](https://github.com/yj-yu/human-worldmodel/blob/a1d402f51b9c1fa2968aaacb755bf0efc0ac4f32/tools/evidence/BLOOD_TRANSFER_PLAN.md) · [Aggregate results](blood_transfer_results.json) · [Model](../../src/human_worldmodel/learning/blood_transfer.py) · [Evaluation](blood_transfer.py)
+[Interactive comparison](https://yj-yu.github.io/human-worldmodel/#world/blood-transfer) · [Plan committed before recalibration](https://github.com/yj-yu/human-worldmodel/blob/a1d402f51b9c1fa2968aaacb755bf0efc0ac4f32/tools/evidence/BLOOD_TRANSFER_PLAN.md) · [Aggregate results](blood_transfer_results.json) · [Model](../../src/human_worldmodel/learning/blood_transfer.py) · [Evaluation](blood_transfer.py)
 
 **On transfer from SUGAR to Norway, the model made a large systematic error in insulin.** For the 57 Norwegian participants, the geometric mean of predicted divided by observed two-hour levels was 1.625 for insulin and 1.124 for glucose. Calibrating against eight other Norwegian participants reduced the joint model's expected squared log error from 0.3517 to 0.2601. Even the **average alone** from the same eight people reached 0.2841. That comparison puts the smaller contribution of the early signals in perspective.
 
@@ -67,7 +67,8 @@ Use the [two original study downloads](BLOOD_RESPONSE.md#reproduction) and the [
 ```sh
 export OPENBLAS_NUM_THREADS=1
 python tools/evidence/blood_transfer.py "$lab" "$bath" --check
-python -m pytest -q tests/test_blood_transfer.py
+python tools/evidence/blood_transfer_assets.py --check
+python -m pytest -q tests/test_blood_transfer.py tests/test_blood_response_client.py
 ```
 
 The script verifies original file digests, all frozen transfer absolute errors, all leave-one-out squared errors, and every possible reference size and disjoint set in the small Bath panels for zero, half and full correction. The synthetic tests compare the formula against explicit forecasts, including changed endpoints and independent unit conversions.

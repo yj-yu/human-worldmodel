@@ -160,7 +160,7 @@
       mode = k;
       root.dataset.mode = String(mode);
       select('tab', mode);
-      stage.show(mode !== 2, mode === 1);
+      if (mode !== 3) stage.show(mode !== 2, mode === 1);
       download.hidden = !!mode;
       el('load').hidden = mode !== 0;
       dialog.querySelector('.w-dialog-body').scrollTop = 0;

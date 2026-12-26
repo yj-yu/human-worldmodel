@@ -99,3 +99,66 @@ def test_local_fit_checks_records_and_rejects_future_or_incomplete_prompts():
     assert.deepEqual(ko.entered,[1.7,8,2,.7].map(Math.log));
     assert.deepEqual(ko,en);
     """)
+
+
+def test_transfer_summary_can_recover_the_frozen_and_calibrated_study():
+    from tools.evidence import blood_transfer_assets
+
+    assert "https:" not in blood_transfer_assets.render()
+    assert blood_transfer_assets.render() == blood_transfer_assets.DEST.read_text(
+        encoding="utf-8"
+    )
+    raw = json.loads(
+        (a.HERE / "blood_transfer_results.json").read_text(encoding="utf-8")
+    )
+    result = json.loads(
+        node("""
+      require("./hwm_blood_transfer_data");
+      require("./hwm_blood_transfer");
+      const {TransferData:D,BloodTransfer:Q}=HWMStudio;
+      assert.equal(P.request("혈액 반응 집단 보정").section,3);
+      assert.equal(P.request("blood response transfer").section,3);
+      const out={};
+      for(const key of Q.keys){
+        const r=D.routes[key];
+        assert.deepEqual(Object.keys(r).sort(),["errors","n","train"]);
+        for(const k of [0,1.5,r.n])assert.throws(()=>Q.score(r,"context",k,1,0));
+        const values={};
+        for(const method of B.methods) {
+          values[method]=[0,0.5,1].map(a=>Q.markers.map((_,i)=>{
+            const s=Q.score(r,method,D.k,a,i);
+            assert.ok(s.systematic>=0 && s.residual>=0 && s.cost>=0);
+            if(a===1)assert.equal(s.systematic,0);
+            if(a===0)assert.equal(s.cost,0);
+            return s.total;
+          }));
+        }
+        out[key]=values;
+      }
+      console.log(JSON.stringify(out));
+    """)
+    )
+    assert result.keys() == raw["routes"].keys()
+    for route, rows in result.items():
+        expected = raw["routes"][route]["mse"]
+        for method, scores in rows.items():
+            for key, actual in zip(["frozen", "half", "local"], scores, strict=True):
+                assert actual == pytest.approx(expected[key][method], abs=3e-10)
+
+
+def test_csv_covers_all_disjoint_sizes_without_exposing_people():
+    body = node("""
+      require("./hwm_blood_transfer_data");
+      require("./hwm_blood_transfer");
+      process.stdout.write(HWMStudio.BloodTransfer.csv("sugar_to_isaksen",4,0.5));
+    """)
+    rows = list(csv.DictReader(StringIO(body)))
+    assert len(rows) == 56 * 3 * 4 * 2
+    assert {int(v["reference_n"]) for v in rows} == set(range(1, 57))
+    assert {v["reference_n"] for v in rows if v["selected"] == "1"} == {"4"}
+    assert {v["correction_fraction"] for v in rows} == {"0", "0.5"}
+    for row in rows:
+        assert sum(
+            float(row[k])
+            for k in ["remaining_bias_squared", "residual_spread", "reference_cost"]
+        ) == pytest.approx(float(row["mean_squared_log_error"]))

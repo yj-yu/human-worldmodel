@@ -19,7 +19,7 @@
   function toolbar(t) {
     return `<div id="br-tools">
     <div class="ch-pills" role="group" aria-label="${t('네 지표 실험', 'Four-marker study')}">
-     ${[t('반응 비교', 'Response'), t('검증', 'Validation'), t('학습', 'Train')].map((s, i) => btn('mode' + i, s)).join('')}
+     ${[t('반응 비교', 'Response'), t('검증', 'Validation'), t('학습', 'Train'), t('집단 보정', 'Transfer')].map((s, i) => btn('mode' + i, s)).join('')}
     </div>
     ${btn('csv', V.icon('data', 14) + ' CSV', t('120분 예측 CSV', '120 min forecast CSV'))}
    </div>`;
@@ -47,6 +47,7 @@
     <div>${btn('depth', t('단면별 보기', 'Depth'))}${btn('islet', t('이자섬 탐색', 'Explore tissue') + V.icon('more', 13))}</div>
    </div>
    ${S.IsletProfile.markup(t)}
+   ${S.BloodTransferView.markup(t)}
    <section id="br-main">
     <div class="br-source"><b id="br-source"></b><span>75 g OGTT · ${t('연구용 가상 입력', 'Hypothetical input · research only')}</span></div>
     <section id="br-results">

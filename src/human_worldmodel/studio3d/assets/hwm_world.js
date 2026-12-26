@@ -2720,6 +2720,7 @@
       ['#world/islet-sections', ['challenge-lab', { scope: true, sections: true }]],
       ['#world/islet-depth', ['challenge-lab', { blood: true, depth: true }]],
       ['#world/blood-response', ['challenge-lab', { blood: true }]],
+      ['#world/blood-transfer', ['challenge-lab', { blood: true, section: 3 }]],
       ['#world/blood-training', ['challenge-lab', { blood: true, section: 2 }]],
       ['#world/glucose', ['challenge-lab']],
       ['#world/glucose-evidence', ['challenge-lab', { evaluation: true }]],

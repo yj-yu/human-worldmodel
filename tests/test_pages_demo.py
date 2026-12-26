@@ -8377,6 +8377,71 @@ def test_open_blood_panel_from_home_and_return_to_the_same_private_day(staged_pa
     assert not errors
 
 
+def test_blood_transfer_uses_disjoint_references_and_keeps_local_fit(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    errors = []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/blood-transfer", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#bt-chart polyline")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def switch(name):
+        page.click(f'[data-br="{name}"]')
+
+    def control(name):
+        page.click(f'[data-bt="{name}"]')
+
+    def read():
+        return [page.inner_text("#bt-" + k) for k in ("before", "after", "other")]
+
+    assert read() == ["0.3517", "0.2601", "0.2841"]
+    assert page.is_hidden("#is-field")
+    assert page.locator("#bt-dots .bt-ready").count() == 8
+    control("marker1")
+    page.select_option("#bt-control", "carry")
+    assert read() == ["0.0679", "0.0621", "0.0589"]
+    control("fraction0")
+    assert read()[1] == "0.0601"
+    page.press("#bt-k", "End")
+    assert page.input_value("#bt-k") == "56"
+    page.select_option("#bt-route", "isaksen_to_bath_a")
+    assert page.input_value("#bt-k") == "9"
+    assert page.locator("#bt-dots i").count() == 10
+    control("reset")
+    page.select_option("#bt-route", "sugar_to_bath_v")
+    assert read() == ["0.5547", "0.2174", "0.2012"]
+    with page.expect_download() as response:
+        switch("csv")
+    rows = list(csv.DictReader(io.StringIO(response.value.path().read_text())))
+    assert len(rows) == 9 * 4 * 3 * 2
+    assert {row["route"] for row in rows} == {"sugar_to_bath_v"}
+
+    switch("mode2")
+    switch("sample")
+    switch("mode0")
+    page.press("#br-x0", "Home")
+    value = page.inner_text("#br-value0")
+    switch("depth")
+    page.press("#ip-depth", "ArrowDown")
+    depth = page.input_value("#ip-depth")
+    switch("mode3")
+    assert read()[1] == "0.2174"
+    page.set_viewport_size({"width": 320, "height": 690})
+    assert page.locator("#ch-root").evaluate("n=>n.scrollWidth<=n.clientWidth")
+    page.select_option("#bt-route", "isaksen_to_sugar")
+    assert read()[1] == "0.2690"
+    switch("mode0")
+    assert page.input_value("#ip-depth") == depth
+    assert page.inner_text("#br-value0") == value
+    assert page.get_attribute("#ch-root", "data-blood") == "synthetic"
+    assert page.inner_text("#w-events") == before
+    assert not errors
+
+
 def test_blood_response_fits_locally_and_keeps_the_microscope_independent(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

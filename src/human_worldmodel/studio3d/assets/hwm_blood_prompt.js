@@ -20,6 +20,7 @@
     const invalid = { blood: true, bad: true };
     if (!rest) return { blood: true };
     if (/^(?:검증|validation|evidence)$/u.test(rest)) return { blood: true, section: 1 };
+    if (/^(?:집단\s*보정|전이|transfer|calibration)$/u.test(rest)) return { blood: true, section: 3 };
     if (/^(?:학습|train)$/u.test(rest)) return { blood: true, section: 2 };
     rest = rest.replace(/^(?:공복\s*대비\s*)?(?:30\s*(?:분|min(?:utes?)?)\s*[:,]?\s*)?/u, '');
     const entered = [null, null, null, null];
