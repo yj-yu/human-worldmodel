@@ -72,6 +72,7 @@ TOPICS = {
         "Coffee",
         "tools/evidence/README.md#oral-coffee-and-time-to-peak",
     ),
+    "han": ("한강과 도시 지도", "Han River maps", "tools/atlas/HAN_PARKS.md"),
     "methods": ("계산 방법", "Methods", "docs/14-world-state.md"),
 }
 ROLES = {

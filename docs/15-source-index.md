@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 454건 · 논문 348건 · 데이터셋 71건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
+전체 456건 · 논문 348건 · 데이터셋 73건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -581,6 +581,15 @@
 | 2017 · 결과 비교 | Sadek · [A Randomized, Two-Way Crossover Study to Evaluate the Pharmacokinetics of Caffeine Delivered Using Caffeinated Chewing Gum Versus a Marketed Caffeinated Beverage in Healthy Adult Volunteers.](https://doi.org/10.1089/jcr.2017.0025) · J Caffeine Res · [PMID 29230348](https://pubmed.ncbi.nlm.nih.gov/29230348/) · [PMC5724581](https://pmc.ncbi.nlm.nih.gov/articles/PMC5724581/) · `10.1089/jcr.2017.0025` | 다른 음료로 측정한 최고 농도 도달 시간과 대조합니다. |
 | 2016 · 결과 비교 | White · [Pharmacokinetic analysis and comparison of caffeine administered rapidly or slowly in coffee chilled or hot versus chilled energy drink in healthy young adults.](https://doi.org/10.3109/15563650.2016.1146740) · Clin Toxicol (Phila) · [PMID 27100333](https://pubmed.ncbi.nlm.nih.gov/27100333/) · [PMC4898153](https://pmc.ncbi.nlm.nih.gov/articles/PMC4898153/) · `10.3109/15563650.2016.1146740` | 표 1의 커피 섭취 시간별 최고 농도와 도달 시각을 대조합니다. |
 | 2013 · 계수 설정 | Teekachunhatean · [Pharmacokinetics of Caffeine following a Single Administration of Coffee Enema versus Oral Coffee Consumption in Healthy Male Subjects.](https://doi.org/10.1155/2013/147238) · ISRN Pharmacol · [PMID 23533801](https://pubmed.ncbi.nlm.nih.gov/23533801/) · [PMC3603218](https://pmc.ncbi.nlm.nih.gov/articles/PMC3603218/) · `10.1155/2013/147238` | 그림 2의 평균 농도 곡선과 표 1로 빠른 흡수 설정을 비교했습니다. |
+
+### 한강과 도시 지도 · Han River maps
+
+[관련 방법 문서](../tools/atlas/HAN_PARKS.md)
+
+| 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
+| --- | --- | --- |
+| 2023 · 원자료 | Shi · [A first high-quality vector data of buildings in East Asian countries based on a comprehensive large-scale mapping framework](https://doi.org/10.5281/zenodo.8174931) · Zenodo · `10.5281/zenodo.8174931` | 노들섬과 선유도공원에서 보이는 먼 건물을 그릴 때 사용한 Overture Maps 건물 윤곽의 원자료 중 하나입니다. |
+| 2022 · 원자료 | Zanaga · [ESA WorldCover 10 m 2021 v200](https://doi.org/10.5281/zenodo.7254221) · Zenodo · `10.5281/zenodo.7254221` | 한강 주변에서 나무와 시가지가 차지하는 면적을 계산하는 데 쓴 2021년 토지피복 지도입니다. |
 
 ### 계산 방법 · Methods
 

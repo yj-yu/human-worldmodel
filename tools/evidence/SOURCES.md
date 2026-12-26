@@ -6,6 +6,14 @@ abstracts, personal measurements, affiliation details or licensed article
 figures are included. A bibliographic match establishes identity. It
 does not establish scientific validity or a treatment effect.
 
+## Seoul park maps added on 2026-12-26
+
+The two [Han River scenes](../atlas/HAN_PARKS.md) use ESA WorldCover and
+building outlines from Overture Maps, whose upstream sources include
+Shi et al. We checked each Zenodo release against DataCite. The records
+describe the land and buildings visible from both islands. They provide
+no evidence about physiology or the accuracy of an individual walk.
+
 ## Scope on 2026-12-23
 
 This is a repository audit, not a systematic review of every paper on

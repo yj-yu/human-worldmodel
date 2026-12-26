@@ -4564,6 +4564,10 @@ def test_source_finder_offline_links_corrections_without_recording_search_terms(
     assert page.input_value("#w-source-query") == "수면 혈당"
     assert count() >= 2
     assert "Hsu" in page.inner_text("#w-sources")
+    page.fill("#w-source-query", "선유도공원")
+    assert count() == 2
+    assert "WorldCover" in page.inner_text(".ws-results")
+    assert "Shi" in page.inner_text(".ws-results")
     page.fill("#w-source-query", "10.18710/KRYLXN")
     assert count() == 1
     page.locator('[data-w^="study-src-group-"]').first.click()

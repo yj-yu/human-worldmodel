@@ -49,6 +49,7 @@
     stance: '기립 중심 균형 흔들림 재현 postural sway balance',
     reach: '팔 동작 물 마시기 컵 잔 손목 식사 마심 팔꿈치 drinking cup movement reach',
     walk: '걸음 걸음수 평지 보행 cadence',
+    han: '한강 서울 노들섬 선유도 선유도공원 Seoul Nodeul Seonyudo',
     sleep: '잠 수면 뇌파 EEG',
     breath: '호흡 폐 환기량 ventilation lungs',
     heat: '더위 체온 발한 땀',
