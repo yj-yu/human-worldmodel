@@ -1,0 +1,115 @@
+'use strict';
+const assert = require('node:assert/strict');
+for (const k of 'food_data foods dynamics session home_map home_day home_outdoor home_air home_particles han_data han_parks han_route'.split(
+  ' ',
+))
+  require('../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js');
+const { HanParks: P, HanRoute: R, HomeDay: H } = globalThis.HWMStudio;
+const near = (x, y, eps = 1e-7) => assert.ok(Math.abs(x - y) < eps, x + ' vs ' + y);
+for (const [key, km] of [
+  ['nodeul', 1.8044],
+  ['seonyudo', 1.89268],
+]) {
+  const g = P.create(key),
+    { edges, knots, names, outline, tracks } = g;
+  const route = R.circuit(g);
+  near(route.length, km * 1000, 0.002);
+  near(P.gap(route.first.p, route.last.p), 0);
+  assert.ok(outline.length > 40 && names.length >= 9 && g.banks.length >= 2);
+  for (const p of outline) {
+    const c = P.coordinate(g, [p[0], 0, p[1]]);
+    assert.ok(c[0] > 37.5 && c[0] < 37.56 && c[1] > 126.88 && c[1] < 126.97);
+  }
+  // Independent all-pairs reference for every fractional landmark pair.
+  const d = knots.map((a) => knots.map((b) => (a === b ? 0 : Infinity)));
+  for (const e of edges) {
+    const length = P.gap(e.a.p, e.b.p);
+    near(length, e.length);
+    d[e.a.id][e.b.id] = d[e.b.id][e.a.id] = Math.min(length, d[e.b.id][e.a.id]);
+    if (['walk', 'rim', 'square'].includes(e.kind) && e.way !== 270320112)
+      for (let j = 0; j <= 10; j++) {
+        const [x, , z] = P.mix(e.a.p, e.b.p, j / 10);
+        assert.ok(P.inside([x, z], outline), e.way + ' turns off the island');
+      }
+  }
+  for (let k = 0; k < d.length; k++)
+    for (let i = 0; i < d.length; i++)
+      for (let j = 0; j < d.length; j++) d[i][j] = Math.min(d[i][j], d[i][k] + d[k][j]);
+  assert.ok(d[0].every(Number.isFinite));
+  for (const a of names)
+    for (const b of names) {
+      const path = R.join(g, [a, b]);
+      let length = a.edge === b.edge ? P.gap(a.p, b.p) : Infinity;
+      for (const i of [a.edge.a, a.edge.b])
+        for (const j of [b.edge.a, b.edge.b])
+          length = Math.min(length, P.gap(a.p, i.p) + d[i.id][j.id] + P.gap(j.p, b.p));
+      near(path.length, length);
+      near(P.gap(path.first.p, a.p), 0);
+      near(P.gap(path.last.p, b.p), 0);
+      let previous = a.p;
+      for (const s of path.spans) {
+        near(P.gap(previous, R.point(s.edge, s.from).p), 0);
+        previous = R.point(s.edge, s.to).p;
+      }
+      const pos = R.pose(path, path.length * 0.41);
+      assert.ok(Number.isFinite(pos.yaw));
+      near(P.gap(pos.p, R.clip(path, pos.at).last.p), 0);
+    }
+  for (const edge of edges) {
+    const a = R.point(edge, 0.16),
+      b = R.point(edge, 0.71);
+    near(R.join(g, [b, a]).length, 0.55 * edge.length);
+    near(R.nearest(g, a.p[0], a.p[2]).d, 0);
+  }
+  const repeated = R.circuit(g, 4321.5);
+  near(repeated.length, 4321.5);
+  near(P.gap(repeated.last.p, R.sample(route, 4321.5 % route.length).p), 0);
+  const lines = R.csv(g, route, H.initial()).trim().split('\r\n');
+  assert.equal(lines.length, route.spans.length + 2);
+  near(Number(lines.at(-1).split(',')[1]), route.length, 0.001);
+  const bridge = tracks.find((q) => q.kind === (g.nodeul ? 'deck' : 'arch'));
+  assert.ok(bridge.points.some((p) => p[1] > g.ground + 5));
+  if (g.nodeul) {
+    // A 2D intersection beneath the road bridge has no at-grade turn.
+    const a = R.mark(g, [989393042, 14, 0.82]);
+    const b = R.mark(g, [946008036, 5, 0.9]);
+    assert.ok(R.join(g, [a, b]).length > 350);
+  } else {
+    const [a, b] = [bridge.points[0], bridge.points.at(-1)];
+    assert.ok(bridge.length > P.gap(a, b));
+  }
+}
+for (const text of ['노들섬 산책', '노들섬 한 바퀴', 'walk around Nodeul Island', '노들섬에서 15분 걷기'])
+  assert.equal(R.request(text).park, 'nodeul');
+for (const text of ['선유도공원 한 바퀴', '선유도 공원 산책', 'Seonyudo Park', 'explore Seonyu-do'])
+  assert.equal(R.request(text).park, 'seonyudo');
+assert.equal(R.request('선유도공원에서 20분 걷기').minutes, 20);
+assert.equal(R.request('walk in Nodeul Island for 8 min').minutes, 8);
+for (const text of [
+  '노들섬에서 걷고 물 200ml',
+  '노들섬 200분 걷기',
+  '선유도에서 0분',
+  '1 minute walk',
+  '선유도공원에서 조깅',
+])
+  assert.equal(R.request(text), null);
+// Check a walk that starts after indoor steps and a partial outdoor
+// segment, including the modelled dose at the shared minute boundary.
+const day = H.walk(H.walk(H.initial(), 31), 28, [12, 28]),
+  before = JSON.stringify(day);
+const distance = R.circuit(P.create('nodeul')).length;
+const next = R.advance(day, distance);
+let step = day;
+for (let m = 0; m < distance; m += 13.25) {
+  const n = Math.min(13.25, distance - m);
+  step = H.walk(step, n, [0, n]);
+}
+assert.deepEqual(next.log[0].outdoorWalk, [43, 75]);
+assert.equal(next.at, R.minute(day, distance));
+near(step.pending, next.pending);
+near(next.metres, distance + 59);
+for (const metric of ['hr', 'oxygen', 'glucose', 'bladder', 'energy', 'steps', 'inspiredPM', 'roomCO2'])
+  near(H.value(next, metric), H.value(step, metric));
+assert.equal(JSON.stringify(day), before);
+assert.throws(() => R.advance(day, -2), /distance/);
+assert.throws(() => R.advance(day, 1441 * 75), /time/);

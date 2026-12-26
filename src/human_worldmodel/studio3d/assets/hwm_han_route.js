@@ -1,0 +1,243 @@
+/* Walks over the mapped footway graph. A location may lie anywhere along
+ * an edge, including at the exact start or end of an elevated crossing. */
+(function (S) {
+  'use strict';
+  const { clamp, mix, gap, edgePoint, coordinate } = S.HanParks;
+  const point = (e, u) => ({ edge: e, u, p: mix(e.a.p, e.b.p, u) });
+  function mark(g, key) {
+    if (typeof key === 'string') return g.names.find((n) => n.code === key);
+    if (Array.isArray(key)) {
+      const [way, k, u = 0] = key;
+      return point(g.byId.get(way).edges[k], u);
+    }
+    return key;
+  }
+  function nearest(g, x, z) {
+    let best = null;
+    for (const edge of g.edges) {
+      const { u, d } = edgePoint([x, z], [edge.a.p[0], edge.a.p[2]], [edge.b.p[0], edge.b.p[2]]);
+      if (!best || d < best.d) best = { ...point(edge, u), d };
+    }
+    return best;
+  }
+  function append(list, edge, from, to) {
+    const length = Math.abs(to - from) * edge.length;
+    if (length < 1e-8) return;
+    list.push({ edge, from, to, length });
+  }
+  function route(g, from, to) {
+    from = mark(g, from);
+    to = mark(g, to);
+    if (!from || !to || g.edges[from.edge?.index] !== from.edge || g.edges[to.edge?.index] !== to.edge)
+      throw new RangeError('park endpoint');
+    const a = from.edge,
+      b = to.edge;
+    const cost = new Float64Array(g.knots.length).fill(Infinity),
+      prev = new Array(g.knots.length);
+    const seen = new Uint8Array(g.knots.length);
+    cost[a.a.id] = from.u * a.length;
+    cost[a.b.id] = (1 - from.u) * a.length;
+    // Only ~175 junctions per site. Distances and ties are deterministic.
+    for (;;) {
+      let d = Infinity,
+        k = -1;
+      for (let i = 0; i < cost.length; i++)
+        if (!seen[i] && cost[i] < d) {
+          d = cost[i];
+          k = i;
+        }
+      if (k === -1) break;
+      seen[k] = 1;
+      if (seen[b.a.id] && seen[b.b.id]) break;
+      for (const e of g.knots[k].edges) {
+        const n = e.a.id === k ? e.b : e.a;
+        if (cost[n.id] > d + e.length) {
+          cost[n.id] = d + e.length;
+          prev[n.id] = e;
+        }
+      }
+    }
+    const left = cost[b.a.id] + to.u * b.length,
+      right = cost[b.b.id] + (1 - to.u) * b.length;
+    const list = [];
+    if (a === b && Math.abs(from.u - to.u) * a.length <= Math.min(left, right) + 1e-7) {
+      append(list, a, from.u, to.u);
+      return list;
+    }
+    if (!Number.isFinite(Math.min(left, right))) throw new RangeError('park disconnected');
+    let n = left <= right ? b.a : b.b;
+    append(list, b, n === b.a ? 0 : 1, to.u);
+    while (prev[n.id]) {
+      const edge = prev[n.id],
+        forward = edge.b === n;
+      append(list, edge, forward ? 0 : 1, forward ? 1 : 0);
+      n = forward ? edge.a : edge.b;
+    }
+    append(list, a, from.u, n === a.a ? 0 : 1);
+    return list.reverse();
+  }
+  function measure(parts, origin) {
+    let length = 0;
+    const spans = parts.map((p) => {
+      const span = { ...p, at: length, end: length + p.length };
+      length += p.length;
+      return span;
+    });
+    const first = spans.length ? point(spans[0].edge, spans[0].from) : origin;
+    const last = spans.length ? point(spans.at(-1).edge, spans.at(-1).to) : origin;
+    return { spans, length, first, last };
+  }
+  function join(g, stops) {
+    const first = mark(g, stops[0]);
+    if (!first) throw new RangeError('start');
+    const parts = [];
+    for (let i = 1; i < stops.length; i++) parts.push(...route(g, stops[i - 1], stops[i]));
+    return measure(parts, first);
+  }
+  function sample(path, at) {
+    if (!path.spans.length) return { ...path.first, at: 0, yaw: 0 };
+    at = clamp(at, 0, path.length);
+    let l = 0,
+      r = path.spans.length - 1;
+    while (l < r) {
+      const m = (l + r) >> 1;
+      if (path.spans[m].end <= at) l = m + 1;
+      else r = m;
+    }
+    const q = path.spans[l];
+    const u = q.from + (q.to - q.from) * clamp((at - q.at) / q.length);
+    const [x, , z] = q.edge.a.p,
+      [a, , b] = q.edge.b.p;
+    const s = q.to > q.from ? 1 : -1;
+    return { ...point(q.edge, u), at, yaw: Math.atan2(s * (a - x), s * (z - b)) };
+  }
+  function pose(path, at, offset = 1.7) {
+    const q = sample(path, at),
+      a = sample(path, at - offset).p,
+      b = sample(path, at + offset).p;
+    if (gap(a, b) > 0.08) q.yaw = Math.atan2(b[0] - a[0], a[2] - b[2]);
+    return q;
+  }
+  function clip(path, distance) {
+    if (distance >= path.length) return path;
+    const parts = [];
+    for (const q of path.spans) {
+      if (q.at >= distance) break;
+      append(
+        parts,
+        q.edge,
+        q.from,
+        q.end <= distance ? q.to : q.from + ((q.to - q.from) * (distance - q.at)) / q.length,
+      );
+    }
+    return measure(parts, path.first);
+  }
+  function circuit(g, metres = null) {
+    const base = join(g, g.tour);
+    if (metres == null) return base;
+    if (!(metres >= 0 && metres <= 86400)) throw new RangeError('distance');
+    const parts = [];
+    for (let m = 0; m < metres; m += base.length) parts.push(...base.spans);
+    return clip(measure(parts, base.first), metres);
+  }
+  // Match the shared walking ledger including an outstanding partial minute
+  // (inside the apartment or on the balcony). The solver runs once per route.
+  function advance(day, metres) {
+    if (!Number.isFinite(metres) || metres < 0) throw new RangeError('distance');
+    if (!metres) return day;
+    const H = S.HomeDay,
+      n = H.strideMinute;
+    const elapsed = Math.floor((day.pending + metres + 1e-8) / n);
+    if (day.at + elapsed > 1440) throw new RangeError('time');
+    const legs = [],
+      outdoor = [];
+    for (let i = 0; i < metres; i += n) {
+      const step = Math.min(n, metres - i);
+      legs.push(step);
+      outdoor.push([0, step]);
+    }
+    return H.project(day, { legs, outdoor }, { id: 'walk', input: { duration: elapsed } }).day;
+  }
+  function minute(day, d) {
+    return day.at + Math.floor((day.pending + d + 1e-8) / S.HomeDay.strideMinute);
+  }
+  function csv(g, path, from) {
+    const out = [
+      [
+        'park',
+        'sim_distance_m',
+        'elapsed_s',
+        'latitude_deg',
+        'longitude_deg',
+        'scene_elevation_m',
+        'way_or_model_link',
+        'surface',
+        'model_minute',
+      ],
+    ];
+    function row(q) {
+      const [lat, lon] = coordinate(g, q.p);
+      out.push([
+        g.key,
+        q.at.toFixed(3),
+        (q.at / S.HomeDay.speed).toFixed(3),
+        lat.toFixed(7),
+        lon.toFixed(7),
+        q.p[1].toFixed(3),
+        q.edge.way,
+        q.edge.kind,
+        minute(from, q.at),
+      ]);
+    }
+    row(sample(path, 0));
+    for (const s of path.spans) row({ ...point(s.edge, s.to), at: s.end });
+    return out.map((r) => r.join(',')).join('\r\n') + '\r\n';
+  }
+  function request(raw) {
+    let s = String(raw)
+      .trim()
+      .toLowerCase()
+      .replace(/[.!?]+$/, '')
+      .trim();
+    const park =
+      /^(?:노들(?:\s*섬)?|nodeul(?:\s*(?:island|seom))?|선유도(?:\s*공원)?|seonyu\s*-?\s*do(?:\s*park)?)/u;
+    s = s.replace(/^(?:walk|stroll|visit|explore)\s+(?:(?:around|in|on|at|to)\s+)?/, '');
+    const site = park.exec(s);
+    if (!site) return null;
+    const key = /^(?:노들|nodeul)/u.test(site[0]) ? 'nodeul' : 'seonyudo';
+    let minutes = null;
+    s = s
+      .slice(site[0].length)
+      .replace(/^\s*(?:에서|으로|까지|한 바퀴|에|을|를|로)?/u, '')
+      .trim();
+    const length = /(?:for\s*)?(\d{1,3})\s*(?:분간|분|minutes?|mins?)\s*/u.exec(s);
+    if (length) {
+      minutes = Number(length[1]);
+      if (!minutes || minutes > 180) return null;
+      s = (s.slice(0, length.index) + s.slice(length.index + length[0].length)).trim();
+    }
+    if (
+      !/^(?:(?:둘레길|한\s*바퀴|산책로|공원|산책|걷기|걷자|걸어|걸어봐|둘러보기|구경|투어|방문|산책해|산책하기|walk|stroll|explore|tour|loop)\s*)*$/u.test(
+        s,
+      )
+    )
+      return null;
+    return { park: key, minutes };
+  }
+  S.HanRoute = Object.freeze({
+    request,
+    nearest,
+    point,
+    mark,
+    route,
+    measure,
+    join,
+    sample,
+    pose,
+    clip,
+    circuit,
+    advance,
+    minute,
+    csv,
+  });
+})(globalThis.HWMStudio);

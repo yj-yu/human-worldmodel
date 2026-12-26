@@ -77,3 +77,7 @@ The HuBMAP Human Reference Atlas (CCF-HRA) 3D Reference Organ Set is cited here 
 4. **Zero-PHI & Local-First Policy**: The downloaded reference atlas pack resides exclusively in gitignored `data/atlas/bodyparts3d/` and contains zero personal health information (PHI). Any subject-specific MRI meshes loaded into `hwm studio` remain strictly local in browser memory or the subject's local-only `TwinStore` and are never committed to Git.
 
 See also [README.md](README.md) and [08. 5-Scale Photorealistic 3D Multiscale Studio Specification](docs/08-3d-multiscale-studio-spec.md).
+
+## Seoul river walks
+
+The [two Seoul map extracts](src/human_worldmodel/studio3d/assets/hwm_han_data.js) are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The derived database is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Build notes](tools/atlas/HAN_PARKS.md) identify the original objects, coordinate conventions, transformations, credits and modelled details.

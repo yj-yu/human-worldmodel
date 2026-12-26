@@ -1,0 +1,264 @@
+/* Offline Han River walks. X points east, Z south. All route vertices,
+ * widths and vertical offsets below are in metres. A bridge crosses a
+ * second path without joining it unless their actual 3D nodes agree. */
+(function (S) {
+  'use strict';
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const gap = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+  function pairs(values, scale = 10) {
+    const points = [];
+    for (let i = 0; i < values.length; i += 2) points.push([values[i] / scale, values[i + 1] / scale]);
+    return points;
+  }
+  function coordinate(site, p) {
+    const { origin, units } = site.data;
+    return [origin[0] - p[2] / units[1], origin[1] + p[0] / units[0]];
+  }
+  function polygon(g) {
+    return g.length && gap(g[0], g.at(-1)) < 0.001 ? g.slice(0, -1) : g;
+  }
+  function inside(point, ring) {
+    const [x, y] = point;
+    let hit = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [u, v] = ring[i],
+        [a, b] = ring[j];
+      if (v > y !== b > y && x < u + ((a - u) * (y - v)) / (b - v)) hit = !hit;
+    }
+    return hit;
+  }
+  function edgePoint(p, a, b) {
+    let sum = 0,
+      d = 0;
+    for (let i = 0; i < a.length; i++) {
+      const q = b[i] - a[i];
+      d += q * q;
+      sum += q * (p[i] - a[i]);
+    }
+    const u = clamp(sum / (d || 1)),
+      at = mix(a, b, u);
+    return { u, p: at, d: gap(p, at) };
+  }
+  function create(key) {
+    if (!['nodeul', 'seonyudo'].includes(key)) throw new RangeError('park');
+    const data = S.HanData[key],
+      nodeul = key === 'nodeul';
+    const lines = new Map(),
+      knots = [],
+      lookup = new Map(),
+      edges = [],
+      tracks = [],
+      names = [],
+      landmarks = [];
+    const ground = nodeul ? 5.2 : 10.1;
+    const way = (id) => {
+      if (!lines.has(id)) lines.set(id, pairs(data.ways[id]));
+      return lines.get(id);
+    };
+    const outline = polygon(way(data.island));
+    const byId = new Map();
+    function node(p) {
+      const k = p.map((v) => Math.round(1000 * v)).join('/');
+      if (!lookup.has(k)) {
+        lookup.set(k, knots.length);
+        knots.push({ id: knots.length, p, edges: [] });
+      }
+      return knots[lookup.get(k)];
+    }
+    function path(id, kind, width, points) {
+      const row = { id, kind, width, points, edges: [], nodes: points.map(node), length: 0 };
+      for (let i = 1; i < row.nodes.length; i++) {
+        const a = row.nodes[i - 1],
+          b = row.nodes[i],
+          length = gap(a.p, b.p);
+        if (length < 0.01) throw new RangeError('empty walkway');
+        const edge = { a, b, length, kind, width, way: id, index: edges.length, at: row.length };
+        edges.push(edge);
+        a.edges.push(edge);
+        b.edges.push(edge);
+        row.edges.push(edge);
+        row.length += length;
+      }
+      tracks.push(row);
+      byId.set(id, row);
+      return row;
+    }
+    function trace(id, kind = 'walk', width = 3.2, height = ground) {
+      return path(
+        id,
+        kind,
+        width,
+        way(id).map(([x, z], i) => [x, typeof height === 'function' ? height(i) : height, z]),
+      );
+    }
+    function position(id, i) {
+      return byId.get(id).nodes.at(i).p;
+    }
+    function title(code, ko, en, id, i, yaw, range, anchor, offset = 0) {
+      const track = byId.get(id);
+      const edge = track.edges[Math.min(i, track.edges.length - 1)];
+      const u = i === track.edges.length ? 1 : offset;
+      const p = mix(edge.a.p, edge.b.p, u);
+      names.push({ code, ko, en, edge, u, p, anchor: anchor || p, yaw, range });
+    }
+    function landmark(ko, en, p) {
+      landmarks.push({ ko, en, p });
+    }
+    let tour, center, view, wood, lawns, structures;
+    if (nodeul) {
+      // Low embankment loop, west paths and lawn, separate road level,
+      // then the pedestrian deck. Traffic lanes are never walkable.
+      const ring = 989393042,
+        deck = 12.4,
+        high = 19.4;
+      trace(ring, 'rim', 4.8);
+      trace(989393037, 'walk', 4.4);
+      for (const i of [989393038, 989393039, 989393040, 989393041]) trace(i, 'walk', 2.6);
+      trace(1279933079, 'timber', 2.2);
+      trace(989393034, 'walk', 4.8);
+      trace(1370236428, 'ramp', 4.2, (i) => [ground, 6.35, 7.5, 9.5, 11.35, deck][i]);
+      trace(1370236427, 'ramp', 4.2, (i) => [deck, 8.4, 6.25, 5.92, ground][i]);
+      trace(989393035, 'square', 3.8, deck);
+      trace(1279933073, 'square', 4.5, deck);
+      for (const id of [946008036, 946008042]) trace(id, 'sidewalk', 3.2, deck);
+      trace(816969706, 'deck', 6.2, high);
+      trace(816969707, 'deck', 6.2, high);
+      trace(1185468008, 'deck', 3.5, high);
+      trace(1185468007, 'stairs', 3.5, (i) => (i ? high : deck));
+      trace(1185468009, 'square', 3.2, deck);
+      // Approximate, explicitly marked links fill short gaps between mapped
+      // nodes. They are separately identified in route exports.
+      path('book-steps', 'stairs', 4.5, [
+        position(989393034, 0),
+        [-190, ground, -147],
+        [-179, 9.7, -154],
+        position(816969706, 0),
+      ]);
+      path('plaza', 'square', 3.6, [position(1370236428, 5), [-60, deck, -173], position(946008036, 13)]);
+      title('yard', '잔디마당', 'Nodeul Yard', 989393034, 1, 1.22, 80, [-211, 6, -176]);
+      title('stage', '라이브하우스', 'Live House', 816969706, 0, 1.35, 61, [-127, 21, -170]);
+      title('cross', '노들스퀘어', 'Nodeul Square', 816969707, 0, 2.01, 69, [-61, 20, -130], 0.46);
+      title('wood', '맹꽁이숲', 'Ecological forest', 1279933073, 9, 2.74, 77, [66, 16, -64]);
+      title('east', '동쪽 수변', 'East waterfront', ring, 19, -0.94, 101);
+      title('river', '노들섬 둘레길', 'Riverside walk', ring, 14, -1.14, 95, [-157, 6, -55], 0.45);
+      title('sunset', '서쪽 노을길', 'West point', ring, 6, -1.23, 85);
+      title('bridge', '한강대교', 'Hangang Bridge', 946008036, 4, 2.65, 116, [-199, 28, 150]);
+      title('ichon', '이촌 방향', 'Ichon approach', 946008042, 12, 0.47, 115);
+      tour = ['yard', 'sunset', 'river', 'east', [ring, 37], [ring, 0], 'yard'];
+      landmark('한강철교', 'Railway bridge', [-611, 26, -313]);
+      landmark('63빌딩', '63 Building', [-1694, 258, -360]);
+      landmark('이촌한강공원', 'Ichon Hangang Park', [350, 16, -497]);
+      landmark('노량진', 'Noryangjin', [-524, 31, 389]);
+      center = [-70, 7, -111];
+      view = [1.04, 0.6, 825];
+      wood = [989393020, 1279933076, 1279933077, 1279933078];
+      lawns = [
+        989393021, 989393022, 989393024, 989393025, 989393026, 989393027, 989393028, 989393029, 989393030,
+        989393043, 989393044, 989393045, 989393047,
+      ];
+      structures = [813097034, 813097036, 813097037];
+    } else {
+      const main = 38611959,
+        upper = 270320109;
+      // The mapped entry leads to the carriageway centreline. Trim the
+      // last chord to the sidewalk, keeping the road out of the walk.
+      path(
+        main,
+        'walk',
+        5.6,
+        way(main)
+          .slice(0, -1)
+          .map(([x, z]) => [x, ground, z]),
+      );
+      trace(upper, 'walk', 4.3);
+      for (const i of [
+        73552127, 304310853, 304310854, 304310855, 304310856, 304321887, 304321888, 304321889, 304321891,
+        304321892, 338579984,
+      ])
+        trace(i, 'walk', 3);
+      for (const i of [304321886, 304321890]) trace(i, 'timber', 2.8);
+      const landing = 14;
+      trace(270320115, 'stairs', 4.6, (i) => (i ? landing : ground));
+      trace(270320113, 'lookout', 5.5, landing);
+      // The White Bridge has one continuous arched pedestrian span over
+      // the channel and approaches on each bank. Sample its vertical arc.
+      const [start, end] = way(270322121);
+      const count = 72;
+      path(
+        270322121,
+        'arch',
+        4.6,
+        Array.from({ length: count + 1 }, (_, i) => {
+          const t = i / count,
+            [x, z] = mix(start, end, t);
+          return [x, landing - 3.5 * t + 5.9 * Math.sin(t * Math.PI) ** 2, z];
+        }),
+      );
+      trace(909082910, 'access', 4, (i) => 10.5 - 4.6 * (i / 5));
+      trace(592121351, 'stairs', 3.5, (i) => [4.9, 4.9, 10.5][i]);
+      trace(270320112, 'walk', 3.5, 4.9);
+      trace(657857607, 'sidewalk', 3, ground);
+      path('entry', 'walk', 4.6, [position(main, 19), position(657857607, 16)]);
+      title('white', '선유교', 'Seonyugyo', 270322121, 36, 0.63, 118);
+      title('view', '전망대', 'Observatory', 270320113, 1, -0.6, 82);
+      title('stage', '원형소극장', 'Amphitheatre', 304321886, 0, 0.04, 59, [-163, 10, -73], 0.14);
+      title('time', '시간의 정원', 'Garden of Time', 304310854, 2, 1.52, 82, [-107, 11, -52], 0.5);
+      title('pond', '수생식물원', 'Aquatic garden', 304310856, 2, -0.99, 68, [-40, 11, -28], 0.58);
+      title('gallery', '이야기관', 'Story Hall', main, 15, 0.44, 66, [32, 22, 13]);
+      title('shade', '녹색기둥의 정원', 'Colonnade', main, 16, 2.95, 73, [55, 10, 68], 0.54);
+      title('pavilion', '선유정', 'Seonyujeong', 338579984, 2, 0.32, 69, [84, 17, -43]);
+      title('water', '수질정화원', 'Purification garden', upper, 16, 2.29, 77, [135, 11, 54]);
+      title('gate', '양화대교 입구', 'Main gate', main, 19, -1.04, 79);
+      title('park', '양화한강공원', 'Yanghwa riverside', 592121351, 0, 0.6, 84);
+      tour = [
+        'park',
+        'white',
+        'view',
+        'stage',
+        'time',
+        'pond',
+        'gallery',
+        'shade',
+        'gate',
+        'water',
+        'pavilion',
+        [upper, 4],
+        'view',
+        'park',
+      ];
+      landmark('양화대교', 'Yanghwa Bridge', [309, 18, 0]);
+      landmark('망원한강공원', 'Mangwon riverbank', [410, 20, -569]);
+      center = [-82, 10, -14];
+      view = [0.97, 0.65, 850];
+      wood = [
+        892361574, 892361575, 892361579, 892361580, 892361581, 892361582, 892361583, 892361584, 892361585,
+        892361586,
+      ];
+      lawns = [];
+      structures = [304321884, 304321894, 338579979, 468231891, 892361576, 892361587];
+    }
+    return {
+      key,
+      nodeul,
+      data,
+      center,
+      view,
+      ground,
+      way,
+      outline,
+      edges,
+      knots,
+      tracks,
+      byId,
+      names,
+      landmarks,
+      wood,
+      lawns,
+      structures,
+      tour,
+      banks: [...data.banks, ...data.islets].map((q) => polygon(pairs(q))),
+    };
+  }
+  S.HanParks = Object.freeze({ create, coordinate, polygon, pairs, inside, edgePoint, mix, gap, clamp });
+})(globalThis.HWMStudio);
