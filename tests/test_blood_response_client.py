@@ -266,3 +266,148 @@ def test_external_scoring_matches_frozen_python_predictions():
         )
     assert rows[0]["beat_common_n"] == str(scores["vs"]["common"]["better"])
     assert rows[-1]["beat_common_n"] == ""
+
+
+def test_partial_inputs_choose_refits_and_remove_unmeasured_values_from_reports():
+    node("""
+    const text=T.sample(),p=T.train(text),m=B.reference(), x=[0.3,1,0.75,-0.1];
+    assert.deepEqual(P.request('혈액 반응 30분 혈당만 1.7배').entered,[Math.log(1.7),null,null,null]);
+    assert.deepEqual(P.request('blood response 30 min glucose only 1.7x').entered,[Math.log(1.7),null,null,null]);
+    assert(P.request('혈액 반응 혈당만 1.2배 인슐린 8배').bad);
+    assert(P.request('blood response glucose 1.3x, insulin only 4x').bad);
+    for (const a of [null,x.slice(1),x.concat(0),[,0,1,2],[0,NaN,0,0],[null,null,Infinity,0],[false,0,0,0]])
+      assert.throws(()=>B.observe(m,a),RangeError);
+    for(const mask of [-1,1.5,16,'1',true,null,Infinity])
+      assert.throws(()=>B.fit(HWMStudio.BloodData.stats,mask),RangeError);
+    for(const pack of [m,p]){
+      assert.deepEqual(B.observe(pack,x),B.predict(pack.model,x));
+      const common=B.observe(pack,[null,null,null,null]);
+      assert.deepEqual(common.context,common.common);
+      assert.deepEqual(common.own,Array(4).fill(null));
+      const q=B.observe(pack,[x[0],null,null,null]);
+      assert.equal(q.context[0],q.own[0]);
+      assert.notDeepEqual(B.predict(pack.model,[x[0],...pack.model.center.slice(1)]).context,q.context);
+      const saved=JSON.stringify(pack);
+      for(let mask=0;mask<16;mask++){
+        const readings=x.map((v,j)=>mask & (1<<j)?v:null);
+        const res=B.observe(pack,readings);
+        const csv=B.csv(pack,readings).trimEnd().split('\\n').slice(1);
+        assert.equal(res.mask,mask);
+        for(const j of B.ids){
+          const row=csv[j].split(',');
+          assert.equal(+row[17],mask);
+          assert.equal(+row[19],pack.subsets[mask].mae[j+1]);
+          assert.equal(+row[10],Math.exp(res.context[j]));
+          const band=mask===15 ? pack.errors[j] : pack.subsets[mask].errors[j];
+          assert.deepEqual(B.errorBand(pack,res,j),band);
+          assert.deepEqual(row.slice(11,13).map(Number),band.map(Math.exp));
+          if(readings[j]===null){
+            assert.equal(res.own[j],null);
+            for(const k of [6,8,9]) assert.equal(row[k],'');
+            for(const i of B.ids){
+              assert.equal(res.terms[j][i],0);
+              assert.equal(csv[i].split(',')[13+j],'');
+            }
+          }
+        }
+      }
+      assert.equal(JSON.stringify(pack),saved);
+    }
+    """)
+
+
+def test_v2_preserves_every_subset_and_validates_reduced_matrices():
+    node("""
+    require('./hwm_blood_portable');
+    const R=HWMStudio.BloodPortable,x=[Math.log(1.3),1.3,.24,.03];
+    const z=Array(12).fill(1).join(',');
+    const fixed=T.train([T.columns,'a,'+z,'b,'+z,'c,'+z].join('\\n'));
+    for(const pack of [B.reference(),T.train(T.sample()),T.train(T.sample(),'synthetic'),fixed]){
+      const body=JSON.stringify(R.exportModel(pack),null,2);
+      assert(body.length<R.bytes);
+      assert(!body.includes('demo_'));
+      for (const key of ['scores','errors','subsets','covX','cuts'])
+        assert(!(key in JSON.parse(body)));
+      const restored=R.restore(body);
+      assert.equal(restored.reduced.length,14);
+      for(let m=0;m<16;m++){
+        const q=x.map((v,j)=>m & (1<<j) ? v : null);
+        assert.deepEqual(B.observe(restored,q),B.observe(pack,q));
+        if(pack.kind!=='public')assert.equal(B.errorBand(restored,B.observe(restored,q),0),null);
+      }
+      if(pack.kind==='public')assert.deepEqual(restored,pack);
+      else {
+        assert(!restored.subsets);
+        const legacy=R.restore(JSON.stringify(B.weights(pack)));
+        assert(!legacy.reduced);
+        assert.throws(()=>B.observe(legacy,[0,null,0,0]),RangeError);
+        assert.equal(R.exportModel(legacy).format,'hwm-blood-response-v1');
+      }
+    }
+    for(const edit of [
+      v=>v.reduced.pop(),v=>v.reduced[3]=null,v=>v.reduced[2].push([]),
+      v=>v.reduced[1][0][0]=1,v=>v.reduced[1][1][1]+=0.01,
+      v=>v.reduced[1][1][0]=1e6,v=>v.reduced[9][3][3]=null,
+      v=>delete v.selection,v=>v.selection='mask',v=>v.subsets=[],
+      v=>delete v.reduced,v=>v.format='hwm-blood-response-v1',
+    ]){
+      const copy=R.exportModel(T.train(T.sample()));
+      edit(copy);
+      assert.throws(()=>R.restore(JSON.stringify(copy)),RangeError);
+    }
+    const changed=R.exportModel(B.reference());
+    changed.reduced[0][0][1]+=0.001;
+    assert.throws(()=>R.restore(JSON.stringify(changed)),RangeError);
+    const constant=R.exportModel(fixed);
+    constant.reduced[2][1][0]=0.01;
+    assert.throws(()=>R.restore(JSON.stringify(constant)),RangeError);
+    """)
+
+
+def test_held_out_and_frozen_subset_scores_and_quantiles_match_python():
+    np = pytest.importorskip("numpy")
+    from human_worldmodel.learning.blood_partial import PartialResponse
+    from human_worldmodel.learning.blood_response import changes
+
+    train, evaluation, summaries, scored, report = json.loads(
+        node("""
+        const a=T.sample(),b=T.sample(true),p=T.train(a),raw=JSON.stringify(p);
+        const test=T.assess(p.model,b,true,p.reduced);
+        assert.equal(JSON.stringify(p),raw);
+        console.log(JSON.stringify([a,b,p.subsets,test.subsets,T.combinations(p,test)]));
+        """)
+    )
+
+    def panel(body):
+        return np.array(
+            [r[1:] for r in list(csv.reader(StringIO(body)))[1:]], dtype=float
+        ).reshape(-1, 3, 4)
+
+    fit, test = panel(train), panel(evaluation)
+    rows = list(csv.DictReader(StringIO(report)))
+    assert len(rows) == 160 and "demo_" not in report and "test_" not in report
+    for label, scores, people in [
+        ("leave_one_out", summaries, fit),
+        ("synthetic", scored, test),
+    ]:
+        x, y = changes(people)
+        for mask, score in enumerate(scores):
+            errors = []
+            for i, sample in enumerate(x):
+                training = np.delete(fit, i, axis=0) if people is fit else fit
+                model = PartialResponse.fit(training, mask)
+                errors.append(y[i] - model.predict_log(sample[list(model.inputs)]))
+            mae = np.abs(errors)
+            np.testing.assert_allclose(
+                score["mae"], [mae.mean(), *mae.mean(axis=0)], atol=1e-11
+            )
+            np.testing.assert_allclose(
+                score["errors"], np.quantile(errors, [0.1, 0.9], axis=0).T, atol=1e-11
+            )
+            subset = [
+                r
+                for r in rows
+                if r["evaluation"] == label and int(r["observed_mask"]) == mask
+            ]
+            assert [float(r["mae_log"]) for r in subset] == pytest.approx(score["mae"])
+            assert all(int(r["evaluated_n"]) == len(people) for r in subset)

@@ -2725,6 +2725,7 @@
       ['#world/islet-sections', ['challenge-lab', { scope: true, sections: true }]],
       ['#world/islet-depth', ['challenge-lab', { blood: true, depth: true }]],
       ['#world/blood-response', ['challenge-lab', { blood: true }]],
+      ['#world/blood-partial', ['challenge-lab', { blood: true, entered: [Math.log(1.7), null, null, null] }]],
       ['#world/blood-transfer', ['challenge-lab', { blood: true, section: 3 }]],
       ['#world/blood-training', ['challenge-lab', { blood: true, section: 2 }]],
       ['#world/glucose', ['challenge-lab']],

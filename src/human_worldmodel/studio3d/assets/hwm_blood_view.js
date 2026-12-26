@@ -25,17 +25,42 @@
     ${btn('csv', V.icon('data', 14) + ' CSV', t('120분 예측 CSV', '120 min forecast CSV'))}
    </div>`;
   }
+  function combinations(t, labels) {
+    const dots = (m) =>
+      colors.map((color, i) => `<i style="--dot:${color}" data-active="${!!(m & (1 << i))}"></i>`).join('');
+    return `<details id="br-combinations">
+      <summary><span>${t('입력 조합별 오차', 'Error by input set')}</span><strong id="br-score"></strong></summary>
+      <div class="br-compare-head">
+        <select id="br-score-set" aria-label="${t('오차 비교 자료', 'Cohort for input comparison')}"></select>
+        ${btn('combinations', V.icon('data', 14) + ' CSV', t('모든 입력 조합 오차 CSV', 'Export all input errors'))}
+      </div>
+      <p>${t('평균 절대 로그오차 · 작을수록 좋습니다. 조합을 누르면 선택한 지표만 예측에 사용합니다.', 'Mean absolute log error. Lower is better. Choose a set to use only those readings.')}</p>
+      <div class="br-keys">${labels.map((name, i) => `<span style="--dot:${colors[i]}">${name}</span>`).join('')}</div>
+      <div class="br-subsets" role="group" aria-label="${t('지표별 오차와 30분 입력 조합', 'Marker error and 30 min input sets')}">
+      ${Array.from(
+        { length: 16 },
+        (_, m) => `<button type="button" data-br="mask${m}">
+      <span aria-hidden="true">${dots(m)}</span><b></b></button>`,
+      ).join('')}
+      </div>
+      <p id="br-picked" role="status"></p>
+      <p>${t('같은 사람들의 검사 일부를 가리고 비교한 값입니다. 실제 검사 누락이나 개인의 예측 오차는 다를 수 있습니다.', 'The same complete records are scored with selected inputs hidden. Actual missingness and individual errors can differ.')}</p>
+    </details>`;
+  }
   function markup(t) {
     const labels = names(t);
     return `<section id="br-input" aria-labelledby="br-in-label">
-    <div class="ch-line"><h3 id="br-in-label">${t('30분 관측', '30 min readings')}</h3>
-     ${btn('reset', V.icon('reset', 13) + t('예시 복원', 'Reset example'))}
+    <div class="ch-line"><h3 id="br-in-label">${t('30분 관측', '30 min readings')} <b id="br-count"></b></h3>
+      <div class="br-switches">${btn('switch', '')}
+     ${btn('reset', V.icon('reset', 13) + t('예시 복원', 'Reset'))}</div>
     </div>
-    <p>${t('공복이 1배입니다. 숫자를 눌러 직접 입력하세요.', 'Fasting is 1×. Select a number to edit it.')}</p>
+    <p id="br-guide"></p>
     <div class="br-slider-list">${labels
       .map(
         (name, j) => `<div class="br-row" style="--br-color:${colors[j]}">
-      <label for="br-x${j}">${name}</label><input type="range" min="0" max="1000" id="br-x${j}" data-br-index="${j}" step="1" aria-label="${name + ' ' + t('30분 공복 대비 배수', 'at 30 min relative to fasting')}">
+      <label for="br-use${j}"><input id="br-use${j}" type="checkbox" checked aria-label="${name + ' ' + t('30분 관측 사용', 'include 30 min reading')}">${name}</label>
+      <span class="br-omitted" hidden>${t('미관측', 'Missing')}</span>
+      <input type="range" min="0" max="1000" id="br-x${j}" data-br-index="${j}" step="1" aria-label="${name + ' ' + t('30분 공복 대비 배수', 'at 30 min relative to fasting')}">
       <button class="br-exact" type="button" id="br-read${j}"></button>
       <input type="text" id="br-edit${j}" hidden inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="24" aria-describedby="br-notice" aria-label="${name + ' ' + t('30분 배수 직접 입력', 'enter exact 30 min multiple')}">
     </div>`,
@@ -62,15 +87,16 @@
         )
         .join('')}</div>
       <div class="br-plotbox">
-       <div class="br-legend"><b id="br-name"></b><span>${t('입력', 'Input')}</span><span>${t('집단 평균', 'Common')}</span><span>${t('보정 예측', 'Adjusted')}</span></div>
+       <div class="br-legend"><b id="br-name"></b><span id="br-origin">${t('입력', 'Input')}</span><span>${t('집단 평균', 'Common')}</span><span>${t('보정 예측', 'Adjusted')}</span></div>
        <svg id="br-plot" role="img" preserveAspectRatio="none"></svg>
        <p id="br-band"></p>
       </div>
+      ${combinations(t, labels)}
       <div class="br-decomposition">
         <div class="ch-line"><h4>${t('입력별 보정 효과', 'Contribution of each reading')}</h4>
         <b id="br-formula"></b></div>
         <div id="br-terms"></div>
-        <p>${t('평균에 네 배수를 곱합니다. 입력의 통계적 기여이며, 호르몬을 조절한 결과로 해석할 수 없습니다.', 'Multiply the mean by all four factors. These describe the fitted calculation. They cannot show what would happen if a hormone were changed.')}</p>
+        <p>${t('집단 평균에 선택한 입력의 배수를 곱합니다. 계수는 통계적 연관성을 나타냅니다. 호르몬을 조절한 효과는 알 수 없습니다.', 'Multiply the group mean by the selected factors. These fitted associations cannot show the effect of changing a hormone.')}</p>
       </div>
     </section>
     <section id="br-validation" hidden>
@@ -87,6 +113,7 @@
        <p>${t('학습과 같은 형식의 익명 CSV를 사용합니다. 서로 다른 사람이 담긴 파일을 고르세요. 학습 참여자와의 중복은 확인할 수 없습니다.', 'Use an anonymous CSV in training format. Choose different people. Overlap with the training cohort cannot be checked.')}</p>
        <p id="br-test-status" role="status"></p>
       </div>
+      <p id="br-coverage"></p>
       <div id="br-table"></div>
       <p class="br-bound">${t('정해진 양의 포도당을 마신 검사만 비교합니다. 혼합식, 운동, 요당이나 진단에 적용할 수 없습니다.', 'Comparisons apply only to the fixed oral load. They do not support mixed meals, exercise, urine estimates or diagnosis.')}</p>
     </section>
@@ -103,13 +130,13 @@
       <p id="br-fit-status" role="status"></p>
       <p>${t('3~3,000명 · 1 MiB 이하 · 식별 정보는 제외합니다. 원본을 전송하거나 저장하지 않습니다. 작은 표본의 계수에도 개인 정보가 남을 수 있습니다.', '3–3,000 people · 1 MiB max. Use anonymous codes. No raw file is sent or stored. Small-sample coefficients can still reveal private information.')}</p>
       <div class="br-weights">
-       <div class="ch-line br-model"><h4>${t('보정 계수', 'Correction weights')}</h4>
+       <div class="ch-line br-model"><h4>${t('전체 입력 계수', 'Full model')}</h4>
         ${btn('restore', t('JSON 열기', 'Open JSON'))}
         ${btn('json', V.icon('data', 14) + t('모델 JSON', 'Save JSON'))}
         <input type="file" id="br-model-file" accept=".json,application/json" hidden>
        </div>
        <div id="br-matrix"></div>
-       <p>${t('행은 30분 입력, 열은 120분 출력입니다. 30분 값의 공복 대비 로그 배수를 표준화한 뒤 계수를 곱합니다.', 'Rows are 30 min inputs and columns are 120 min outputs. Apply these weights to standardized log changes from fasting.')}</p>
+       <p>${t('행은 30분 입력, 열은 120분 출력입니다. 공복 대비 로그 배수를 표준화해 사용합니다. 일부만 선택하면 그 조합으로 다시 학습한 계수가 적용됩니다.', 'Rows are 30 min inputs, columns are 120 min outputs. Inputs are standardized log ratios. Each subset uses its own fitted weights.')}</p>
       </div>
       <p class="br-bound">${t('CellGemma 논문에서 공통 반응과 차이를 나눠 학습하는 생각을 빌렸습니다. 이 모델은 네 혈액 지표로 학습한 릿지 회귀입니다. 세포의 발현이나 분비량을 추론하지 않습니다.', 'Inspired by CellGemma’s separation of common response from variation, this ridge regression uses four blood markers. It cannot infer gene expression or secretion.')}</p>
     </section>
@@ -125,7 +152,8 @@
       base = h - 26;
     const xs = [x0, x0 + (right - x0) * 0.25, right];
     const avg = Math.exp(q.common[j]),
-      now = Math.exp(q.carry[j]),
+      observed = q.carry[j] !== null,
+      now = observed ? Math.exp(q.carry[j]) : 0,
       end = Math.exp(q.context[j]);
     const limits = S.BloodResponse.errorBand(p, q, j);
     const [lo, hi] = limits ? limits.map((a) => Math.exp(q.context[j] + a)) : [end, end];
@@ -146,11 +174,14 @@
     const middle = max / 2;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     const yHead = y(now);
+    // Keep the missing mark above the baseline, apart from the grid and
+    // the 1× reference. The ratio is undefined at this draw.
+    const gapY = start < top + 40 ? base - 19 : top + 21;
     const title =
       names(t)[j] +
       ' · ' +
       t('공복 1배, 30분 ', 'Fasting 1×, 30 min ') +
-      fold(q.carry[j]) +
+      (observed ? fold(q.carry[j]) : t('미관측', 'missing')) +
       t(', 120분 평균 ', ', 120 min mean ') +
       fold(q.common[j]) +
       t(', 보정 ', ', adjusted ') +
@@ -160,15 +191,20 @@
     svg.innerHTML = `<defs><linearGradient id="br-glow" x1="0" x2="0" y1="0" y2="1">
     <stop stop-color="${color}" stop-opacity=".19"/><stop offset="1" stop-color="${color}" stop-opacity=".02"/>
     </linearGradient></defs>
-    <path d="M${x0} ${base} V${start} L${xs[1]} ${yHead} L${right} ${last} V${base}Z" fill="url(#br-glow)"/>
+    ${observed ? `<path d="M${x0} ${base} V${start} L${xs[1]} ${yHead} L${right} ${last} V${base}Z" fill="url(#br-glow)"/>` : ''}
     ${ticks.map((v) => line(x0, y(v), right, y(v), '#203649') + label(x0 - 8, y(v) + 4, Number(v.toPrecision(2)) + '×', '#91a8b9', 'end')).join('')}
     ${line(x0, start, right, start, '#465e72', 1, 'stroke-dasharray="3 4"')}
     ${label(x0 - 8, start + 4, '1×', '#d6e5ed', 'end')}
     ${xs.map((x, i) => line(x, top, x, base, '#21364a') + label(x, base + 18, [t('공복', 'Fasting'), t('30분', '30 min'), t('120분', '120 min')][i])).join('')}
-    ${line(x0, start, xs[1], yHead, ink, 2)}
-    ${line(xs[1], yHead, right, m, '#8298ac', 1.4, 'stroke-dasharray="2 4"')}
-    ${line(xs[1], yHead, right, last, color, 2.4, 'stroke-dasharray="6 4"')}
-    ${dot(x0, 1, ink) + dot(xs[1], now, ink)}
+    ${
+      observed
+        ? line(x0, start, xs[1], yHead, ink, 2) +
+          line(xs[1], yHead, right, m, '#8298ac', 1.4, 'stroke-dasharray="2 4"') +
+          line(xs[1], yHead, right, last, color, 2.4, 'stroke-dasharray="6 4"') +
+          dot(xs[1], now, ink)
+        : ''
+    }
+    ${dot(x0, 1, ink)}
     ${
       limits
         ? line(right, y(hi), right, y(lo), color, 12, 'stroke-opacity=".25"') +
@@ -178,7 +214,7 @@
     <path d="M${right - 10} ${m}l5 -5 5 5 -5 5Z" stroke="#0b1a28" stroke-width="1" fill="#b4c8dc"/>
     <circle cx="${right}" cy="${last}" r="10" fill="${color}" opacity=".15"/>
     ${dot(right, end, color)}
-    ${label(xs[1], yHead > top + 18 ? yHead - 10 : yHead + 21, fold(q.carry[j]), ink)}
+    ${observed ? label(xs[1], yHead > top + 18 ? yHead - 10 : yHead + 21, fold(q.carry[j]), ink) : `<rect x="${xs[1] - 28}" y="${gapY - 13}" rx="5" width="56" height="20" fill="#112b3c"/>` + label(xs[1], gapY + 1, t('미관측', 'Missing'), '#ccdfec')}
     ${label(right + 11, last + 4, fold(q.context[j]), color, 'start')}
    `;
   }
@@ -186,6 +222,8 @@
     const scale = Math.max(0.1, ...q.terms.map((r) => Math.abs(r[j])));
     return names(t)
       .map((name, i) => {
+        if (q.carry[i] === null)
+          return `<div class="br-term br-excluded"><span>${name}</span><span>${t('제외', 'Excluded')}</span></div>`;
         const v = q.terms[i][j];
         const value = 100 * Math.expm1(v);
         const size = (Math.abs(v) * 48) / scale;

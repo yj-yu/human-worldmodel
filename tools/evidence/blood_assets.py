@@ -12,6 +12,15 @@ DEST = HERE.parents[1] / "src/human_worldmodel/studio3d/assets/hwm_blood_data.js
 
 def stored():
     r = json.loads((HERE / "blood_response_results.json").read_bytes())
+    missing = json.loads((HERE / "blood_missing_results.json").read_bytes())
+    subsets = missing["primary"]["subsets"]
+    if (
+        any(missing[k] != r[k] for k in ("markers", "times", "penalty"))
+        or missing["sources"]["sugar"] != r["source"]["sugar"]
+        or r["primary"]["n"] != missing["primary"]["n"]
+        or [entry["mask"] for entry in subsets] != list(range(16))
+    ):
+        raise ValueError("Inconsistent partial response reference")
     moments = r["training"]
     source = moments["model"]
     if source["n"] != r["primary"]["n"] or source["anchor"] != 0:
@@ -48,6 +57,7 @@ def stored():
         },
         "cuts": moments["early_log_percentiles"],
         "errors": [r["primary"]["markers"][k]["error_band"] for k in r["markers"]],
+        "subsets": [{"mae": row["mae"], "errors": row["errors"]} for row in subsets],
         "scores": {
             key: score(row)
             for key, row in {

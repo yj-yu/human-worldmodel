@@ -85,15 +85,27 @@
       return xs[i] + (xs[Math.ceil(h)] - xs[i]) * (h - i);
     });
   }
-  function score(rows, modelAt) {
+  // Use the same held-out people for every subset. Each training fold
+  // supplies 14 separate fits, plus the constant and the complete model.
+  function summarize(errors) {
+    const perMarker = errors.map((v) => sum(v.map(Math.abs)) / v.length);
+    return { mae: [sum(perMarker) / 4, ...perMarker], errors: errors.map((e) => quantiles(e, [0.1, 0.9])) };
+  }
+  function score(rows, modelAt, partial) {
     const n = rows.length;
     const mae = Array.from({ length: 5 }, () => Object.fromEntries(methods.map((k) => [k, 0])));
     const errors = ids.map(() => []);
+    const byMask = partial ? Array.from({ length: 15 }, () => ids.map(() => [])) : [];
     const better = { common: 0, carry: 0, own: 0 };
     for (let i = 0; i < n; i++) {
-      const fold = modelAt(i);
+      const { model: fold, reduced } = modelAt(i);
       const { x, y } = rows[i],
         pred = B.predict(fold, x);
+      byMask.forEach((outputs, mask) => {
+        const prefix = ids.map((j) => (mask & (1 << j) ? x[j] : null));
+        const q = B.observe({ model: fold, reduced }, prefix);
+        for (const j of ids) outputs[j].push(y[j] - q.context[j]);
+      });
       const loss = {};
       for (const method of methods) {
         const diff = ids.map((j) => y[j] - pred[method][j]);
@@ -109,7 +121,9 @@
     const vs = Object.fromEntries(
       Object.entries(better).map(([k, v]) => [k, { better: v, change: mae[0].context - mae[0][k] }]),
     );
-    return { mae, n, vs, errors };
+    const complete = summarize(errors);
+    const subsets = partial ? [...byMask.map(summarize), complete] : undefined;
+    return { mae, n, vs, errors: complete.errors, subsets };
   }
   function train(text, kind = 'local') {
     const rows = parse(text);
@@ -118,11 +132,15 @@
     for (let i = n - 1; i >= 0; i--) suffix[i] = merge(item(rows[i]), suffix[i + 1]);
     const model = B.fit(suffix[0]);
     let prefix = null;
-    const { mae, vs, errors } = score(rows, (i) => {
-      const fold = B.fit(merge(prefix, suffix[i + 1]));
-      prefix = merge(prefix, item(rows[i]));
-      return fold;
-    });
+    const { mae, vs, errors, subsets } = score(
+      rows,
+      (i) => {
+        const stats = merge(prefix, suffix[i + 1]);
+        prefix = merge(prefix, item(rows[i]));
+        return { model: B.fit(stats), reduced: B.reductions(stats) };
+      },
+      true,
+    );
     const percentiles = [0.05, 0.25, 0.5, 0.75, 0.95];
     const perInput = ids.map((j) =>
       quantiles(
@@ -135,18 +153,20 @@
       kind: kind === 'synthetic' ? 'synthetic' : 'local',
       model,
       cuts,
-      errors: errors.map((e) => quantiles(e, [0.1, 0.9])),
+      errors,
+      reduced: B.reductions(suffix[0]),
+      subsets,
       scores: { primary: { mae, n, vs } },
     };
   }
   // Supplied rows are scored with a frozen fit. Keep no identifiers or raw errors.
-  function assess(model, text, example = false) {
+  function assess(model, text, example = false, reduced) {
     const rows = parse(text);
-    const { mae, n, vs } = score(rows, () => model);
+    const { mae, n, vs, subsets } = score(rows, () => ({ model, reduced }), Boolean(reduced));
     const outside = rows.filter(({ x }) =>
       ids.some((i) => Math.abs(x[i] - model.center[i]) > 3 * model.scale[i] + 1e-12),
     ).length;
-    return { mae, n, vs, outside, example };
+    return { mae, n, vs, outside, example, subsets };
   }
   function report(pack, test) {
     const rows = [
@@ -183,5 +203,36 @@
     }
     return rows.map((row) => row.join(',')).join('\n') + '\n';
   }
-  S.BloodTrain = Object.freeze({ report, assess, columns, train, parse, sample, limit, bytes });
+  // A separate export keeps full-panel comparisons backward compatible.
+  function combinations(pack, test) {
+    const rows = [
+      [
+        'model',
+        'trained_n',
+        'evaluation',
+        'evaluated_n',
+        'load_g',
+        'input_min',
+        'target_min',
+        'observed_mask',
+        'observed_markers',
+        'target',
+        'mae_log',
+      ],
+    ];
+    for (const [label, n, subsets] of [
+      ['leave_one_out', pack.model.n, pack.subsets],
+      [test?.example ? 'synthetic' : 'file', test?.n, test?.subsets],
+    ]) {
+      if (!subsets) continue;
+      subsets.forEach(({ mae }, mask) => {
+        const markers = D.markers.filter((_, i) => mask & (1 << i)).join('|');
+        ['joint', ...D.markers].forEach((target, i) => {
+          rows.push([pack.kind, pack.model.n, label, n, 75, 30, 120, mask, markers, target, mae[i]]);
+        });
+      });
+    }
+    return rows.map((row) => row.join(',')).join('\n') + '\n';
+  }
+  S.BloodTrain = Object.freeze({ combinations, report, assess, columns, train, parse, sample, limit, bytes });
 })(globalThis.HWMStudio);

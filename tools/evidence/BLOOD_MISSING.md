@@ -68,6 +68,12 @@ Repeat the omission separately for glucose and insulin in two-marker panels. Tra
 
 The sign of the gain depends on the source and comparator. Transferring SUGAR to Norway, the other marker improved over the median but had slightly higher error than the mean. Transferring to Bath, changing the source reversed the comparison against its median at both sites. The external studies cannot test the full four-marker question.
 
+## Browser comparison
+
+[Try the glucose-only fit](https://yj-yu.github.io/human-worldmodel/#world/blood-partial), choose an output, then expand **Error by input set**. Each mask selects a row of the exhaustive comparison above. The UI uses a single mask across every output. To reconstruct the primary cross-marker contrast, use masks 14, 13, 11 and 7 for the four respective targets. The empty mask uses the log mean. The constant log median and the median-fill controls are separate research comparisons. [Input order, file format and scoring](BLOOD_RESPONSE.md#using-a-saved-fit-on-new-rows).
+
+`blood_browser.py` checks both paths against this analysis. It compares all 16 fits at a fixed query, the 80 mean errors and 128 residual quantiles, from the shipped moments and from browser-side retraining on the complete study. Anonymous records stay in a local pipe.
+
 ## Scope and reproduction
 
 This is a deliberate masking experiment on complete cases, with previous analyses of these cohorts known in advance. Missing tests in practice may be associated with participant characteristics or clinical choices. The small cohort, shared denominators, fixed dose, sample handling and participant selection limit interpretation. Results do not validate a meal simulation, causal effect, diagnosis or treatment decision.
@@ -77,7 +83,8 @@ Use an editable installation with Python 3.12, NumPy and openpyxl. Keep the [two
 ```sh
 export OPENBLAS_NUM_THREADS=1
 python tools/evidence/blood_missing.py "$lab" "$bath" --check
-python -m pytest -q tests/test_blood_missing.py
+python tools/evidence/blood_browser.py "$lab"
+python -m pytest -q tests/test_blood_missing.py tests/test_blood_response_client.py
 ```
 
 Checks include the previous empty and full scores, independent augmented least squares, constant columns, the held-out endpoint, hidden-input invariance, exact weighted medians and comparison of weighted refits with literal duplicated training rows.

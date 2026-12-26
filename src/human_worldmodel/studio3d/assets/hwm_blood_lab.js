@@ -29,12 +29,63 @@
     }
     const resize = new ResizeObserver(renderPlot);
     resize.observe(el('plot'));
+    let mask = 15;
+    const readings = () => x.map((v, k) => (mask & (1 << k) ? v : null));
+    const missing = t('미관측', 'Missing');
+    const studySelect = el('score-set');
+    const chips = Array.from({ length: 16 }, (_, i) => button('mask' + i));
+    const describe = (m) => labels.filter((_, i) => m & (1 << i)).join(', ') || t('입력 없음', 'No readings');
+    function sources() {
+      studySelect.replaceChildren();
+      if (pack.subsets)
+        studySelect.add(new Option(t('한 명씩 제외', 'Leave one out') + ' · ' + pack.model.n, 'fit'));
+      if (test?.subsets) {
+        const title = test.example ? t('합성 평가', 'Synthetic test') : t('내 평가 파일', 'Evaluation CSV');
+        studySelect.add(new Option(title + ' · ' + test.n, 'test'));
+        studySelect.value = 'test';
+      }
+      const ready = studySelect.length > 0;
+      el('combinations').hidden = !ready;
+      if (!ready) el('combinations').open = false;
+      studySelect.disabled = studySelect.length < 2;
+      comparison();
+    }
+    function comparison() {
+      const group = studySelect.value;
+      const scores = group === 'test' ? test?.subsets : pack.subsets;
+      if (!scores || !group) return;
+      const row = scores[mask].mae;
+      const details = el('combinations');
+      details.dataset.cohort = group;
+      const caption = labels[j] + ' · ' + row[j + 1].toFixed(3);
+      el('score').textContent = (group === 'test' ? t('별도 평가 · ', 'Test · ') : '') + caption;
+      el('picked').textContent =
+        describe(mask) + ' → ' + caption + t(' · 종합 ', ' · Overall ') + row[0].toFixed(3);
+      chips.forEach((chip, m) => {
+        const error = scores[m].mae[j + 1].toFixed(3);
+        const title = describe(m) + ' → ' + labels[j] + ' · ' + error;
+        chip.setAttribute('aria-pressed', String(m === mask));
+        chip.setAttribute('aria-label', title);
+        chip.title = title;
+        chip.querySelector('b').textContent = error;
+      });
+    }
+    studySelect.addEventListener('change', comparison);
+    function selectMask(m) {
+      if (!pack.reduced) return;
+      mask = m;
+      note('notice', '');
+      update();
+    }
     function inspect() {
       const focus = el('results');
       focus.style.setProperty('--br-active', V.colors[j]);
+      focus.dataset.mask = mask;
+      comparison();
       focus.dataset.marker = S.BloodData.markers[j];
       for (const k of B.ids) button('pick' + k).setAttribute('aria-pressed', String(j === k));
       el('name').textContent = labels[j];
+      el('origin').textContent = q.carry[j] === null ? t('공복 기준', 'Reference') : t('입력', 'Input');
       const avg = V.fold(q.common[j]);
       const end = V.fold(q.context[j]);
       el('formula').textContent = avg + ' → ' + end;
@@ -48,21 +99,32 @@
       renderPlot();
     }
     function update() {
-      q = B.predict(pack.model, x);
+      q = B.observe(pack, readings());
+      const count = q.carry.filter((v) => v !== null).length;
+      el('count').textContent = count + ' / 4';
+      button('center').disabled = !mask;
+      button('switch').textContent = count === 4 ? t('모두 해제', 'Clear') : t('모두 사용', 'Use all');
       for (const k of B.ids) {
         const input = el('x' + k),
           [lo, hi] = range(k);
         const pos = hi - lo > 1e-10 ? (x[k] - lo) / (hi - lo) : 0.5;
-        input.disabled = hi - lo < 1e-10;
-        input.value = String(Math.round(pos * 1000));
-        input.setAttribute('aria-valuetext', V.fold(x[k]));
-        input.title = V.fold(lo) + ' – ' + V.fold(hi);
-        input.style.setProperty('--br-x', pos * 100 + '%');
+        const used = q.carry[k] !== null;
+        el('use' + k).checked = used;
+        input.hidden = !used;
+        input.parentNode.querySelector('.br-omitted').hidden = used;
+        input.disabled = !used || hi - lo < 1e-10;
+        input.value = used ? String(Math.round(pos * 1000)) : '0';
+        input.setAttribute('aria-valuetext', used ? V.fold(x[k]) : missing);
+        input.title = used ? V.fold(lo) + ' – ' + V.fold(hi) : missing;
+        input.style.setProperty('--br-x', used ? pos * 100 + '%' : '0%');
         const read = el('read' + k);
-        read.textContent = V.fold(x[k]);
+        read.textContent = used ? V.fold(x[k]) : '—';
         read.disabled = input.disabled;
         read.title = input.title;
-        read.setAttribute('aria-label', labels[k] + ' ' + V.fold(x[k]) + t(' 직접 입력', ' edit value'));
+        read.setAttribute(
+          'aria-label',
+          labels[k] + ' ' + (used ? V.fold(x[k]) + t(' 직접 입력', ' edit value') : missing),
+        );
         el('value' + k).textContent = V.fold(q.context[k]);
         const diff = V.sign(100 * Math.expm1(q.context[k] - q.common[k])) + '%';
         el('change' + k).textContent = t('평균 대비 ', 'vs mean ') + diff;
@@ -75,10 +137,18 @@
       button('test-clear').hidden = !test;
       button('test-report').hidden = !separate;
       el('test-status').hidden = !separate && !el('test-status').classList.contains('br-error');
+      el('coverage').textContent =
+        el('pop').value === 'transfer'
+          ? t('혈당과 인슐린 두 지표를 사용한 검증입니다.', 'This comparison uses glucose and insulin.')
+          : t(
+              '아래는 네 지표를 모두 쓴 결과입니다. 조합별 오차는 반응 비교에서 확인하세요.',
+              'Full-panel scores below. See Response for errors by input set.',
+            );
+      el('coverage').hidden = !el('pop').value || !pack.reduced;
       el('table').innerHTML = V.evidence(t, pack, el('pop').value, test);
     }
     function evaluate(body, example = false) {
-      const metrics = body ? T.assess(pack.model, body, example) : null;
+      const metrics = body ? T.assess(pack.model, body, example, pack.reduced) : null;
       test = metrics;
       const select = el('pop');
       select.querySelector('option[value="test"]')?.remove();
@@ -96,6 +166,7 @@
       }
       select.hidden = select.length <= 1 && !test;
       validation();
+      sources();
     }
     function note(id, text, bad = false) {
       el(id).textContent = text;
@@ -104,7 +175,19 @@
     }
     function load(study) {
       pack = study;
+      mask = 15;
+      el('guide').textContent = pack.reduced
+        ? t(
+            '선택한 검사만 씁니다. 공복은 1배입니다. 숫자를 눌러 바꾸세요.',
+            'Use checked readings only. Fasting is 1×. Tap a value to edit.',
+          )
+        : t(
+            '이전 JSON은 네 지표를 모두 사용합니다. 일부만 쓰려면 원본 CSV로 다시 학습하세요.',
+            'This older JSON needs all four readings. Refit from CSV to enable subsets.',
+          );
+      button('switch').hidden = !pack.reduced;
       for (const k of B.ids) {
+        el('use' + k).disabled = !pack.reduced;
         el('edit' + k).hidden = true;
         el('read' + k).hidden = false;
       }
@@ -188,13 +271,19 @@
       if (key.startsWith('pick')) {
         j = +key.at(-1);
         inspect();
-      } else if (key.startsWith('mode')) mode(+key.at(-1));
+      } else if (key.startsWith('mask')) selectMask(+key.slice(4));
+      else if (key === 'switch') selectMask(mask === 15 ? 0 : 15);
+      else if (key === 'combinations') download(T.combinations(pack, test), 'blood-input-errors.csv');
+      else if (key.startsWith('mode')) mode(+key.at(-1));
       else if (key === 'islet' || key === 'sections') explore(key === 'sections');
       else if (key === 'depth') {
         showDepth = !showDepth;
         profile();
       } else if (key === 'center' || key === 'reset') {
-        x = key === 'center' ? [...pack.model.center] : examples();
+        if (key === 'reset') {
+          mask = 15;
+          x = examples();
+        } else x = x.map((v, k) => (mask & (1 << k) ? pack.model.center[k] : v));
         note('notice', '');
         update();
       } else if (key === 'sample' || key === 'public') {
@@ -209,10 +298,10 @@
       } else if (key === 'test-report' && test) download(T.report(pack, test), 'blood-evaluation.csv');
       else if (key === 'template') download(T.sample(), 'synthetic-75g-panels.csv');
       else if (key === 'csv' && section === 3) transfer.exportCSV();
-      else if (key === 'csv') download(B.csv(pack, x), 'blood-response-' + pack.kind + '.csv');
+      else if (key === 'csv') download(B.csv(pack, readings()), 'blood-response-' + pack.kind + '.csv');
       else if (key === 'json')
         download(
-          JSON.stringify(B.weights(pack), null, 2) + '\n',
+          JSON.stringify(S.BloodPortable.exportModel(pack), null, 2) + '\n',
           'blood-fit-' + pack.kind + '.json',
           'application/json',
         );
@@ -222,6 +311,8 @@
     for (const k of B.ids) {
       const read = el('read' + k),
         box = el('edit' + k);
+      const use = el('use' + k);
+      use.addEventListener('change', () => selectMask(use.checked ? mask | (1 << k) : mask & ~(1 << k)));
       let start;
       read.addEventListener('click', () => {
         const [lo, hi] = range(k);
@@ -275,6 +366,7 @@
     el('input').addEventListener('input', (e) => {
       if (e.target.dataset.brIndex === undefined) return;
       const k = +e.target.dataset.brIndex;
+      if (!(mask & (1 << k))) return;
       const [lo, hi] = range(k);
       x[k] = lo + ((hi - lo) * e.target.valueAsNumber) / 1000;
       note('notice', '');
@@ -339,16 +431,18 @@
         true,
       );
     } else if (params.entered) {
-      const candidate = params.entered.map((v, i) => v ?? pack.cuts[2][i]);
-      if (candidate.every((v, i) => v >= range(i)[0] && v <= range(i)[1])) {
-        x = candidate;
+      if (params.entered.every((v, i) => v === null || (v >= range(i)[0] && v <= range(i)[1]))) {
+        // Keep inactive controls as editable examples only. No unreported
+        // reading enters the reduced model, chart, or exported observations.
+        mask = params.entered.reduce((m, v, i) => (v === null ? m : m | (1 << i)), 0);
+        x = params.entered.map((v, i) => v ?? x[i]);
         j = params.entered.findIndex((v) => v !== null);
         if (params.entered.includes(null))
           note(
             'notice',
             t(
-              '생략한 지표에는 각각의 중앙값을 썼습니다.',
-              'Unspecified readings use the median of each marker.',
+              '입력한 관측값만 사용했습니다. 다른 검사를 켜면 예시가 추가됩니다.',
+              'Only named readings are used. Enabling other markers adds example values.',
             ),
           );
         update();

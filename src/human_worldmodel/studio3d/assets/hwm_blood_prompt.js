@@ -24,16 +24,22 @@
     if (/^(?:학습|train)$/u.test(rest)) return { blood: true, section: 2 };
     rest = rest.replace(/^(?:공복\s*대비\s*)?(?:30\s*(?:분|min(?:utes?)?)\s*[:,]?\s*)?/u, '');
     const entered = [null, null, null, null];
+    let only = false;
     while (rest) {
       const i = patterns.findIndex((re) => re.test(rest));
       if (i === -1 || entered[i] !== null) return invalid;
       rest = rest.replace(patterns[i], '');
+      if (/^(?:만|only\b)/u.test(rest)) {
+        only = true;
+        rest = rest.replace(/^(?:만|only\b)\s*/u, '');
+      }
       const token = rest.match(/^(\d+(?:\.\d+)?)\s*(?:배|x|×)(?:$|[\s,·]+)/u);
       if (!token || !Number.isFinite(+token[1]) || +token[1] <= 0) return invalid;
       entered[i] = Math.log(+token[1]);
       rest = rest.slice(token[0].length);
     }
-    if (entered.every((v) => v === null)) return invalid;
+    const count = entered.filter((v) => v !== null).length;
+    if (!count || (only && count !== 1)) return invalid;
     return { blood: true, entered };
   }
   S.BloodPrompt = Object.freeze({ request });

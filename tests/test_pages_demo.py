@@ -8787,6 +8787,85 @@ def test_blood_transfer_uses_disjoint_references_and_keeps_local_fit(staged_page
     assert not errors
 
 
+def test_blood_partial_shows_only_selected_readings_and_matching_errors(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    errors, requests = [], []
+    page.on("pageerror", errors.append)
+    page.goto(base + "#world/blood-partial", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#br-results[data-mask="1"]')
+    page.context.set_offline(True)
+    page.on(
+        "request",
+        lambda r: requests.append(r.url) if r.url.startswith("http") else None,
+    )
+    original = page.inner_text("#w-events")
+
+    def tap(key):
+        page.click(f'[data-br="{key}"]')
+
+    def rows(key):
+        with page.expect_download() as saved:
+            tap(key)
+        return list(csv.DictReader(io.StringIO(saved.value.path().read_text())))
+
+    def selection(mask):
+        assert page.get_attribute("#br-results", "data-mask") == str(mask)
+        for i in range(4):
+            active = bool(mask & (1 << i))
+            assert page.is_checked(f"#br-use{i}") == active
+            assert page.is_visible(f"#br-x{i}") == active
+            assert (page.inner_text(f"#br-read{i}") != "—") == active
+        assert page.locator(".br-excluded").count() == 4 - mask.bit_count()
+
+    selection(1)
+    assert page.inner_text("#br-read0") == "1.70×"
+    tap("pick1")
+    assert "미관측" in page.get_attribute("#br-plot", "aria-label")
+    assert not page.locator('#br-plot [fill="url(#br-glow)"]').count()
+    forecast = rows("csv")
+    assert not forecast[1]["input_over_fasting"] and not forecast[1]["own"]
+    assert all(row["observed_markers"] == "glucose" for row in forecast)
+    page.click("#br-combinations summary")
+    assert page.locator(".br-subsets button").count() == 16
+    comparisons = rows("combinations")
+    assert len(comparisons) == 80
+    insulin = comparisons[7]
+    assert insulin["target"] == "insulin"
+    assert insulin["mae_log"] == forecast[1]["loo_context_mae_log"]
+    assert f"{float(insulin['mae_log']):.3f}" in page.inner_text("#br-score")
+    tap("mask0")
+    selection(0)
+    assert all(r["common"] == r["context"] for r in rows("csv"))
+    tap("mask8")
+    selection(8)
+    page.locator("#br-use1").press("Space")
+    selection(10)
+    assert page.locator('#br-plot [fill="url(#br-glow)"]').count() == 1
+    tap("center")
+    selection(10)
+    tap("reset")
+    selection(15)
+    tap("pick0")
+    page.click("#br-read0")
+    page.fill("#br-edit0", "1.7")
+    page.press("#br-edit0", "Enter")
+    tap("mode1")
+    tap("test-demo")
+    tap("mode0")
+    assert page.get_attribute("#br-combinations", "data-cohort") == "test"
+    assert len(rows("combinations")) == 160
+    page.select_option("#br-score-set", "fit")
+    tap("mask1")
+    assert forecast == rows("csv")
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert page.locator("#ch-root").evaluate("n=>n.scrollWidth<=n.clientWidth")
+    assert page.inner_text("#w-events") == original
+    assert not errors and not requests
+
+
 def test_blood_response_fits_locally_and_keeps_the_microscope_independent(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():
@@ -8878,7 +8957,10 @@ def test_blood_response_fits_locally_and_keeps_the_microscope_independent(staged
     page.wait_for_selector('#ch-root[data-mode="3"]')
     assert page.inner_text("#br-read0") == "1.70×"
     assert page.inner_text("#br-read1") == "8.00×"
-    assert "중앙값" in page.inner_text("#br-notice")
+    assert "입력한 관측값만 사용" in page.inner_text("#br-notice")
+    assert page.get_attribute("#br-results", "data-mask") == "3"
+    assert not page.is_checked("#br-use2")
+    assert page.inner_text("#br-read3") == "—"
     assert page.inner_text("#w-events") == original
     assert not requests and not errors
 
