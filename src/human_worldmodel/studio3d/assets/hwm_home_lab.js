@@ -2292,6 +2292,10 @@
       if (sliceAxis != null) {
         overlay.opening = 0;
         overlay.slice = S.HomeSliceView.start(mode, overlay.selected, sliceAxis, sliceGroup);
+        if (windowPart === 'FJ3149') {
+          overlay.slice.fit = true;
+          overlay.framed = true;
+        }
         S.HomeSliceView.aim(overlay);
       }
       scene.resumeSection(overlay);

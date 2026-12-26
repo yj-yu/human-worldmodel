@@ -26,7 +26,7 @@ DUMP = r"""
 for(const k of `math atlas_data atlas_details skin_model world_data atlas_renderer body pancreas
  food_data foods dynamics session meal_model pathway urinary_data urinary gastric pathway_mesh
  lv_data lv breath_data lung_model home_breath home_cycle home_inside home_map home_mesh
- home_section home_slice home_slice_view`.split(/\s+/))require('./hwm_'+k);
+ home_section home_lumen home_slice home_slice_view`.split(/\s+/))require('./hwm_'+k);
 const {Body,HomeSection:H,HomeSlice:R,HomeSliceView:T,PathwayMesh:V}=HWMStudio;
 const {layers,groups}=H.anatomy();
 const atlas=Body.anatomy();

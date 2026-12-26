@@ -11,7 +11,7 @@
  uniform vec4 uPlane;
  out vec3 native,world,normal;
  out vec2 edges;
- flat out float id,layer,kind;
+ flat out float id,layer,kind,fluid;
  flat out vec3 dye;
  void main(){
    id=mod(aInfo.y,4096.);
@@ -20,7 +20,7 @@
    float c=aInfo.x;
    dye=vec3(floor(c/65536.),floor(mod(c,65536.)/256.),mod(c,256.))/255.;
    native=aPos*1000.;
-   edges=aEdges.xy;
+   edges=aEdges.xy;fluid=aEdges.z;
    vec3 q=(aPos-vec3(0.,${S.HomeSection.anchor},0.))*vec3(-1.,1.,-1.);
    normal=transpose(inverse(mat3(uModel)))*uPlane.xyz;
    world=(uModel*vec4(q,1.)).xyz;
@@ -34,7 +34,7 @@
  uniform vec3 uEye;
  in vec3 native,world,normal;
  in vec2 edges;
- flat in float id,layer,kind;
+ flat in float id,layer,kind,fluid;
  flat in vec3 dye;
  out vec4 colour;
  float hash(vec3 p){
@@ -90,7 +90,21 @@
    vec3 tone=base*(scatter+.09*band)+gloss*vec3(1.,.8,.72);
    bool selected=id==uSelected;
    if(uSelected>0.&&!selected)tone*=.67;
-   tone=mix(tone,selected?vec3(1.,.842,.45):mix(vec3(.65,1.,.934),base,.31),.91*line);
+   if(fluid>.5){
+      // A single smooth interface, registered to the lumen. The colour
+      // identifies the compartment and does not encode concentration.
+      vec3 R=reflect(-V,N);
+      float windowLight=pow(max(0.,dot(R,normalize(vec3(-.31,.91,.18)))),6.);
+      float soft=grain(p*.023);
+      vec3 deep=vec3(.036,.363,.402),shallow=vec3(.221,.836,.741);
+      float path=exp2(-.087*edge);
+      tone=mix(deep,shallow,.2+.23*soft+.54*path);
+      tone+=vec3(.72,.89,.92)*(.21*windowLight+.12*band+.22*gloss);
+      if(uSelected>0.&&!selected)tone*=.67;
+      tone=mix(tone,vec3(.754,.994,.937),.91*line);
+   }else{
+      tone=mix(tone,selected?vec3(1.,.842,.45):mix(vec3(.65,1.,.934),base,.31),.91*line);
+   }
    float relief=dot(world-uModelFocus.xyz,normalize(uEye-uModelFocus.xyz));
    colour=vec4(tone,clamp(.52+1.56*relief,.16,.94));
  }`;

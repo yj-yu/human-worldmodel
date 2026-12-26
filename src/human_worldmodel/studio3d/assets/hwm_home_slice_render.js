@@ -4,17 +4,19 @@
   'use strict';
   const R = S.HomeSlice;
   const tint = (p) =>
-    p.kind === 7
-      ? '#dc625c'
-      : p.kind === 6
-        ? '#c17d87'
-        : p.index === 6
-          ? '#e5ab59'
-          : p.kind === 8
-            ? p.color >> 16 > ((p.color >> 0) & 255)
-              ? '#cc5d5b'
-              : '#619acc'
-            : '#' + Math.round(p.color).toString(16).padStart(6, '0');
+    p.fluid
+      ? '#2fc9c1'
+      : p.kind === 7
+        ? '#dc625c'
+        : p.kind === 6
+          ? '#c17d87'
+          : p.index === 6
+            ? '#e5ab59'
+            : p.kind === 8
+              ? p.color >> 16 > ((p.color >> 0) & 255)
+                ? '#cc5d5b'
+                : '#619acc'
+              : '#' + Math.round(p.color).toString(16).padStart(6, '0');
   function view(w, h, range) {
     const [[a, b], [c, d]] = range;
     const scale = Math.min((w - 40) / Math.max(24, b - a), (h - 34) / Math.max(24, d - c));
@@ -76,7 +78,7 @@
     c.translate(x, y);
     c.scale(scale, -scale);
     c.lineCap = 'round';
-    for (const p of diagram.shapes) {
+    for (const p of diagram.faces) {
       const active = p.id === state.selected;
       const color = tint(p);
       if (p.area !== null) {
@@ -101,7 +103,7 @@
         c.lineTo(b.x, b.y);
       }
       c.lineWidth = (active ? 1.9 : 1.02) / scale;
-      c.strokeStyle = active ? '#ffe6a7' : p.issue ? '#ff9ead' : color;
+      c.strokeStyle = p.fluid ? '#adfdf2' : active ? '#ffe6a7' : p.issue ? '#ff9ead' : color;
       c.stroke();
     }
     c.restore();
@@ -147,7 +149,7 @@
     return f;
   }
   function csv(state, diagram, at) {
-    const { frame: f, shapes } = diagram;
+    const { frame: f, faces } = diagram;
     const rows = [
       [
         'model_minute',
@@ -169,6 +171,7 @@
         'crossings',
         'even_odd_area_mm2',
         'outline_mm',
+        'region',
         'line',
         'x0_mm',
         'y0_mm',
@@ -179,7 +182,7 @@
       ],
     ];
     const shown = S.PathwayMesh.pose(state.volume).shown.toFixed(6);
-    for (const p of shapes) {
+    for (const p of faces) {
       const part = S.Body.anatomy().byId[p.id];
       const start = [
         at,
@@ -201,6 +204,7 @@
         p.crossings,
         p.area?.toFixed(8) ?? '',
         p.length.toFixed(8),
+        p.fluid ? 'urine' : 'outer',
       ];
       for (const [i, line] of p.lines.entries()) {
         rows.push([

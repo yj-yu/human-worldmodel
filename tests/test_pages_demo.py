@@ -8596,6 +8596,84 @@ def test_webgl_home_window_picks_the_exposed_part_and_preserves_the_day(staged_p
         page.close()
 
 
+def test_home_bladder_depth_reconciles_partitions_with_the_running_withdrawal(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    errors = []
+    page.on("pageerror", errors.append)
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/home-bladder", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#hm-root[data-mode="flat"] #hm-lumen[data-mass]')
+    page.context.set_offline(True)
+
+    def press(k):
+        page.locator(f'#hm-root [data-hm="{k}"]:visible').first.click()
+
+    def read():
+        return page.locator("#hm-lumen").evaluate("e=>({...e.dataset})")
+
+    original = read()
+    assert float(original["shown"]) + float(original["hidden"]) == pytest.approx(100)
+    page.fill("#hm-lm-scan", "-21")
+    page.wait_for_selector('#hm-lumen[data-offset="-21"]')
+    moved = read()
+    assert float(moved["shown"]) > float(original["shown"])
+    page.click('[data-sl="flip"]')
+    page.wait_for_selector('#hm-slice-map[data-removed="negative"]')
+    assert read()["shown"] == moved["hidden"]
+    assert read()["mass"] == original["mass"]
+    with page.expect_download() as saved:
+        page.click("#hm-lm-export")
+    rows = list(csv.DictReader(io.StringIO(saved.value.path().read_text())))
+    assert len(rows) > 40
+    selected = [r for r in rows if r["cut_selected"] == "1"]
+    assert len(selected) == 1 and selected[0]["shown_ml"] == moved["hidden"]
+    for row in rows:
+        assert row["surface"] == "FJ3149"
+        for key, pair in (
+            ("volume_ml", ("shown_ml", "hidden_ml")),
+            ("glucose_mg", ("shown_mg", "hidden_mg")),
+            ("outer_mm2", ("wall_mm2", "urine_mm2")),
+        ):
+            assert sum(float(row[k]) for k in pair) == pytest.approx(float(row[key]), abs=2e-8)
+
+    # A real preview in the synthetic apartment. The partition must follow
+    # the uncommitted volume and mass at this second, even within one minute.
+    page.keyboard.press("x")
+    page.fill("#hm-input", "초코파이 한 상자 먹고 한 시간 뒤 소변")
+    page.press("#hm-input", "Enter")
+    page.check("#hm-manual")
+    press("run")
+    page.wait_for_selector('#hm-root[data-paused=true][data-shown="0"]')
+    for at in (20, 80):
+        page.press("#hm-seek", "End")
+        press("freeze")
+        page.wait_for_selector(f'#hm-root[data-paused=true][data-shown="{at}"]')
+    page.keyboard.press("x")
+    page.wait_for_selector('#hm-section[data-part="FJ3149"] #hm-lumen[data-mass]')
+    start = read()
+    assert float(start["shown"]) + float(start["hidden"]) == pytest.approx(164)
+    page.locator("#hm-seek").evaluate(
+        "e=>{e.value=e.max/2;e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    page.wait_for_selector(f'#hm-lumen:not([data-mass="{start["mass"]}"])')
+    mid = read()
+    volume = float(mid["shown"]) + float(mid["hidden"])
+    assert 40 < volume < 164
+    assert float(mid["mass"]) / volume == pytest.approx(float(start["mass"]) / 164)
+    page.press("#hm-seek", "End")
+    page.wait_for_selector("#hm-lumen", state="hidden")
+    assert "40 mL" in page.inner_text("#hm-slice-msg")
+    page.press("#hm-seek", "Home")
+    page.wait_for_selector(f'#hm-lumen[data-mass="{start["mass"]}"]')
+    assert read() == start
+    assert page.get_attribute("#hm-root", "data-minute") == "80"
+    assert page.get_attribute("#hm-root", "data-actions") == "2"
+    assert not errors
+
+
 def test_home_fixed_plane_uses_the_same_mesh_offline_in_plan_view(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():
@@ -8692,8 +8770,14 @@ def test_webgl_home_fixed_plane_keeps_pose_area_and_day_in_sync(staged_page):
         assert held["offset"] == initial["offset"]
         page.click('[data-hm="section-return"]')
         still(f'[data-area="{initial["area"]}"]')
+        # A fixed camera, minute and pose must not freeze the GL
+        # cut face. Compare only the chest, excluding the 2D inspector.
+        chest = {"x": 574, "y": 412, "width": 288, "height": 138}
+        page.focus("#hm-slice-map")
+        before_cut = page.screenshot(clip=chest)
         page.press("#hm-slice-map", "ArrowUp")
         still(f'[data-offset="{int(initial["offset"]) + 1}"]')
+        assert page.screenshot(clip=chest) != before_cut
         click("center")
         still(f'[data-offset="{initial["offset"]}"]')
         page.fill("#hm-slice-angle", "30")
@@ -12310,7 +12394,11 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
     page.wait_for_selector("#hm-cycle[data-playing=false]")
     assert 0.409 <= float(cycle.get_attribute("data-phase")) < 1
     press("section-return")
-    page.wait_for_selector(f"#hm-cycle[data-phase='{at_rest}']")
+    # A restored clock can already report the original phase while
+    # the last low-resolution motion frame is still on the canvas.
+    page.wait_for_selector(
+        f"#hm-root:not([data-quick]) #hm-section[data-cycle=ready] #hm-cycle[data-phase='{at_rest}']"
+    )
     assert player() == [*before[:5], "follow"]
     # In the initial living-room view these points are safely inside
     # the ventricle and a lobe. A miss also exercises the clear path.

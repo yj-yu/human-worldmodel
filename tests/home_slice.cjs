@@ -4,7 +4,9 @@ const assert = require('node:assert/strict');
 for (const mod of `math atlas_data atlas_details skin_model world_data atlas_renderer body pancreas
  food_data foods dynamics session meal_model pathway urinary_data urinary gastric pathway_mesh
  lv_data lv breath_data lung_model home_breath home_cycle home_inside home_map home_mesh
- home_section home_slice home_slice_render home_slice_view home_section_view`.split(/\s+/)) {
+ home_section home_lumen home_slice home_lumen_view home_slice_render home_slice_view home_section_view`.split(
+  /\s+/,
+)) {
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
 }
 const {
@@ -209,7 +211,7 @@ for (const [key, mode, axis, tilt] of [
   assert.equal(cap.length % 36, 0);
   let total = 0;
   for (let i = 0; i < cap.length; i += 36) {
-    if (cap[i + 10] % 4096 !== id) continue;
+    if (cap[i + 10] % 4096 !== id || cap[i + 5]) continue;
     const [[x, y], [u, v], [j, k]] = [i, i + 12, i + 24].map((at) => {
       const point = trunk(cap.subarray(at, at + 3));
       close(dot(point, frame.n), frame.offset, 0.00008);
@@ -224,7 +226,9 @@ for (const [key, mode, axis, tilt] of [
     .map((r) => r.split(','));
   const names = rows.shift();
   for (const row of rows) assert.equal(row.length, names.length);
-  const selected = rows.filter((row) => row[names.indexOf('selected')] === '1');
+  const selected = rows.filter(
+    (row) => row[names.indexOf('selected')] === '1' && row[names.indexOf('region')] !== 'urine',
+  );
   assert.equal(selected.length, p.lines.length);
   let length = 0;
   for (const row of selected) {
@@ -276,3 +280,116 @@ calculator.clear();
 const outside = config(1003, 4, 1, { solo: true });
 outside.slice.offset = -106;
 assert.equal(calculator.cut(outside).cap.length, 0);
+
+// The outer area includes the fluid. Test both triangle sets independently.
+const { HomeLumen: L, Urinary: U, PathwayMesh: P, HomeLumenView: LV } = globalThis.HWMStudio;
+assert.equal(L.id(), 1952);
+const box = Array.from({ length: 8 }, (_, k) => [
+  k & 1 ? 10 : -10,
+  k & 2 ? 10 : -10,
+  k & 4 ? 10 : -10,
+]).flat();
+const faces = [
+  [0, 2, 3, 1],
+  [4, 5, 7, 6],
+  [0, 4, 6, 2],
+  [1, 3, 7, 5],
+  [0, 1, 5, 4],
+  [2, 6, 7, 3],
+].flatMap(([a, b, c, d]) => [a, b, c, a, c, d]);
+for (const axis of [0, 1, 2]) {
+  const curve = L.profile(box, faces, R.axes(axis, 0), 0);
+  close(curve.total, 8);
+  for (let z = -12; z <= 12; z++) {
+    const p = L.point(curve, z);
+    close(p.below, Math.max(0, Math.min(8, 0.4 * (z + 10))));
+    if (Math.abs(z) < 10) close(p.area, 400);
+  }
+  for (const tilt of [-45, -30, 30, 45]) {
+    const a = L.profile(box, faces, R.axes(axis, tilt), 0);
+    close(a.total, 8);
+    close(L.point(a, 0).area, 400 / Math.cos((tilt * Math.PI) / 180));
+    close(L.point(a, 0).below, 4);
+  }
+}
+const row = P.build().bladder;
+const dxyz = (i) => row.center.map((v, j) => row.xyz[3 * i + j] - v);
+for (let i = 0; i < row.faces.length; i += 3) {
+  const [a, b, c] = [0, 1, 2].map((j) => dxyz(row.faces[i + j]));
+  const signed =
+    a[0] * (b[1] * c[2] - b[2] * c[1]) +
+    a[1] * (b[2] * c[0] - b[0] * c[2]) +
+    a[2] * (b[0] * c[1] - b[1] * c[0]);
+  assert(signed > 0, 'A contracted face must stay within its radial wedge');
+}
+for (const volume of [40, 100, 240.2, 550]) {
+  const mass = volume * 0.0731;
+  for (const [axis, tilt] of [
+    [1, 0],
+    [0, 43],
+    [2, -29],
+  ]) {
+    const s = config(1952, 4, axis, { volume, solo: true });
+    s.slice.tilt = tilt;
+    T.center(s);
+    const f = R.pose(s),
+      curves = L.curves(volume, f);
+    close(curves.outer.total, volume + U.wall);
+    close(curves.fluid.total, volume);
+    const original = L.measure(volume, mass, f);
+    for (let z = curves.outer.first - 1; z <= curves.outer.last + 1; z++) {
+      let q = L.measure(volume, mass, { ...f, offset: z });
+      const flip = L.measure(volume, mass, { ...f, offset: z, reverse: true });
+      close(q.left + q.removed, volume);
+      close(q.left, flip.removed);
+      close(q.leftMass + q.removedMass, mass);
+      close(q.leftMass, flip.removedMass);
+      close(q.concentration, 7.31);
+      assert(q.left >= 0 && q.removed >= 0);
+      close(q.fluid + q.wall, L.point(curves.outer, z).area);
+      assert(q.left + 1e-10 >= L.point(curves.fluid, z - 1).below);
+      if (z % 9 !== 0 && z !== f.offset) continue;
+      s.slice.offset = z;
+      const slice = R.intersect(s);
+      const fluid = slice.faces.find((p) => p.fluid);
+      close(fluid?.area ?? 0, q.fluid, 0.0001);
+      close(slice.parts.get(1952)?.area ?? 0, q.fluid + q.wall, 0.06);
+      if (fluid) {
+        assert.equal(fluid.id, 1952);
+        assert.equal(slice.parts.size, 1);
+        const { cap } = R.vertices(slice);
+        let area = 0;
+        for (let i = 0; i < cap.length; i += 36)
+          if (cap[i + 5]) {
+            const [[x, y], [u, v], [a, b]] = [i, i + 12, i + 24].map((at) => {
+              const p = trunk(cap.subarray(at, at + 3));
+              return [dot(p, f.u), dot(p, f.v)];
+            });
+            area += Math.abs((u - x) * (b - y) - (v - y) * (a - x)) * 0.5;
+          }
+        close(area, fluid.area, 0.02);
+      }
+    }
+    const rows = LV.csv(f, original, 7)
+      .trim()
+      .split('\r\n')
+      .map((row) => row.split(','));
+    const titles = rows.shift();
+    assert.equal(rows.length, curves.outer.last - curves.outer.first + 1);
+    for (const row of rows) {
+      const field = (name) => +row[titles.indexOf(name)];
+      assert.equal(row.length, titles.length);
+      close(field('shown_ml') + field('hidden_ml'), volume, 2e-8);
+      close(field('shown_mg') + field('hidden_mg'), mass, 2e-8);
+    }
+  }
+}
+for (const v of [0, 39.999, 550.01, 1000]) {
+  const s = config(1952, 4, 1, { volume: v });
+  assert.equal(L.measure(v, 1, R.pose(s)), null);
+  assert(!R.intersect(s).faces.some((p) => p.fluid));
+}
+const unknown = L.measure(100, null, R.pose(config(1952, 4, 1)));
+assert.equal(unknown.leftMass, null);
+assert.equal(unknown.removedMass, null);
+assert.equal(unknown.concentration, null);

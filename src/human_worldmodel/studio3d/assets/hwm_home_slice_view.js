@@ -17,16 +17,18 @@
   <div>${btn('fit', t('확대', 'Focus'))}</div>
  </div>
  <div id="hm-slice-metrics">
-  <span><small>${t('모형 면적', 'Model area')}</small><b id="hm-slice-area"></b></span>
+  <span><small id="hm-slice-title">${t('모형 면적', 'Model area')}</small><b id="hm-slice-area"></b></span>
   <span><small>${t('윤곽 길이', 'Outline')}</small><b id="hm-slice-length"></b></span>
  </div>
  <label><span>${t('위치', 'Offset')}</span><input id="hm-slice-level" type="range" step="1"><output for="hm-slice-level" id="hm-slice-mm"></output></label>
  <label><span>${t('기울기', 'Tilt')}</span><input id="hm-slice-angle" type="range" min="-60" max="60" step="1" value="0"><output for="hm-slice-angle" id="hm-slice-deg"></output></label>
+ ${S.HomeLumenView.markup(t)}
  <div class="sl-row">${btn('center', t('중심으로', 'Center'))}${btn('face', t('단면 보기', 'Face cut'))}${btn('csv', 'CSV')}</div>
  <p id="hm-slice-msg"></p>
  <details><summary>${t('방향과 측정 기준', 'Axes and measurements')}</summary>
  <p>${t('인물 몸통의 기준점에서 절단면까지의 부호 있는 거리입니다. 가로는 머리, 정면은 앞, 옆면은 인물 왼쪽이 양수입니다. 위아래 표지는 기울이기 전 방향입니다.', 'Signed plane offset from a fixed trunk origin. Positive points toward the head for axial, front for coronal and subject left for sagittal. Labels refer to the axes before tilt.')}</p>
  <p>${t('윤곽을 눌러 고르세요. 닫힌 모형의 내부만 채우고 겹친 윤곽은 짝수·홀수 규칙으로 구분합니다. 잘린 단면의 무늬는 표현용입니다. 개인의 영상이나 실제 조직량을 나타내지 않습니다.', 'Tap a contour. Fill is restricted to closed sections, with even–odd nesting. Texture is illustrative. Measurements describe the mesh, not a personal scan or actual tissue mass.')}</p>
+ <p>${t('방광에서 황색은 벽, 청록은 소변입니다. 그래프는 위치별 단면적입니다. 밝은 쪽과 어두운 쪽은 절단면으로 나눈 두 부분의 부피와 추정 포도당량을 뜻합니다. 농도가 균일하다고 가정합니다. 화면에서 숨겨도 배출량은 변하지 않습니다.', 'In the bladder, amber is wall and teal is urine. The graph shows area by depth. The bright and shaded sides show the two volumes and estimated glucose masses assuming uniform concentration. Hiding a side leaves the amount voided unchanged.')}</p>
  </details>
  </div>`;
   }
@@ -85,7 +87,20 @@
       chart,
       scope,
       time = 0;
+    const lumen = S.HomeLumenView.create(
+      panel,
+      t,
+      signal,
+      (offset) => {
+        if (!state.slice) return;
+        state.slice.pivot = null;
+        state.slice.offset = offset;
+        advance(true);
+      },
+      save,
+    );
     function clear() {
+      lumen.clear();
       latest = chart = scope = null;
       calculator.clear();
     }
@@ -148,6 +163,7 @@
       if (!current.slice || current.mode >= 5) return;
       const cutaway = calculator.cut(current);
       current.cutaway = cutaway;
+      lumen.update(current, cutaway.frame, time);
       if (
         latest?.mesh === cutaway &&
         canvas.clientWidth === chart?.w &&
@@ -170,6 +186,8 @@
       const range = (focus && R.support(current, frame, id)) || scope;
       if (!range) return;
       chart = P.draw(canvas, current, mesh, range, t);
+      el('title').textContent =
+        id === S.HomeLumen.id() ? t('외곽 면적', 'Outer area') : t('모형 면적', 'Model area');
       el('area').textContent = number(part?.area ?? null, 'mm²');
       el('length').textContent = number(part?.length ?? null, 'mm');
       const shown = S.PathwayMesh.pose(current.volume).shown;

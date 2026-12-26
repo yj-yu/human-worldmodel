@@ -82,7 +82,16 @@
     for (const [i, parts] of H.catalog(mode)) {
       for (const part of parts) {
         if (only && part.id !== only) continue;
-        const box = (i === 6 ? urinaryBounds() : bounds[i]).get(part.id);
+        let box = (i === 6 ? urinaryBounds() : bounds[i]).get(part.id);
+        if (i === 6 && only === S.HomeLumen.id() && state.slice?.fit && Number.isFinite(state.volume)) {
+          // Explicit focus can follow the current shape, while the
+          // full-system view retains a fixed scale through a withdrawal.
+          const { center, size } = S.PathwayMesh.pose(state.volume);
+          box = {
+            lo: center.map((x, k) => (x - size[k] / 2) * 0.001),
+            hi: center.map((x, k) => (x + size[k] / 2) * 0.001),
+          };
+        }
         const span = projectBox(box, mode, i, frame);
         if (!span) continue;
         for (let a = 0; a < 3; a++) {
@@ -329,24 +338,29 @@
           : layers[i];
       cross(layer, i, mode, frame, parts, solo ? selected : 0, pump, air);
     }
-    return finalize(frame, parts, selected);
+    return finalize(frame, parts, selected, volume);
   }
-  function finalize(frame, parts, selected) {
+  function finalize(frame, parts, selected, volume) {
     const shapes = Array.from(parts.values(), (shape) => (shape.quads ? shape : fill(shape))).sort(
       (p, q) => (q.area ?? 0) - (p.area ?? 0) || p.id - q.id,
     );
     const last = parts.get(selected);
     if (last) shapes.push(shapes.splice(shapes.indexOf(last), 1)[0]);
-    return { frame, parts, shapes };
+    // A derived fluid face keeps the same anatomical ID as its wall.
+    // Do not count it twice when selecting parts or adding areas.
+    const bladder = parts.get(S.HomeLumen.id());
+    const inner = bladder && S.HomeLumen.cut(bladder, frame, volume);
+    const faces = inner ? shapes.flatMap((p) => (p === bladder ? [p, inner] : [p])) : shapes;
+    return { frame, parts, shapes, faces };
   }
   // A triangle stream on this very plane is sent through the same
   // projection, colour, ID and occlusion paths as the posed atlas.
-  function vertices({ frame, shapes }, previous) {
-    const n = shapes.reduce((total, p) => total + p.quads.length, 0) * 72;
+  function vertices({ frame, shapes, faces = shapes }, previous) {
+    const n = faces.reduce((total, p) => total + p.quads.length, 0) * 72;
     const out = previous?.length >= n ? previous : new Float32Array(Math.max(2048, Math.ceil(1.12 * n)));
     let at = 0;
     const { u, v, n: normal, offset } = frame;
-    for (const p of shapes) {
+    for (const p of faces) {
       const dye = p.color,
         code = 4096 * p.kind + p.id;
       function corner(x, y, left, right) {
@@ -355,7 +369,7 @@
         // Distances in mm to the edges of this interval, for the cut rim.
         out[at++] = left;
         out[at++] = right;
-        out[at++] = 0;
+        out[at++] = p.fluid ? 1 : 0;
         out[at++] = 0;
         out[at++] = 0;
         out[at++] = 0;
@@ -415,7 +429,7 @@
             : layers[i];
         cross(layer, i, mode, frame, parts, solo ? selected : 0, pump, air);
       }
-      const result = finalize(frame, parts, selected);
+      const result = finalize(frame, parts, selected, volume);
       const mesh = vertices(result, pool);
       pool = mesh.pool;
       key = dynamic;

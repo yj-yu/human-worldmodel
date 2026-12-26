@@ -626,6 +626,7 @@
         hit,
         ...S.HomeSection.sample(run.data, at, motion, beats),
         volume,
+        urineMass: shown.drain?.mass ?? ledger.renal.mass[at],
         transit,
       };
       lockedPlane.snapshot(current, at);

@@ -1298,6 +1298,9 @@
             scene.section?.selected,
             scene.section?.solo,
             scene.section?.peel,
+            // Camera, body clocks and garment can all stay unchanged
+            // while an anatomical plane moves through the same organ.
+            scene.section?.cutaway?.frame.clip,
             scene.section?.opening,
             scene.section?.refined,
             scene.section?.contrast,

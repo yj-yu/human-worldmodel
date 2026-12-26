@@ -6,7 +6,7 @@ for (const mod of `math atlas_data atlas_details skin_model world_data atlas_ren
  lv_data lv breath_data lung_model home_breath home_cycle home_inside home_map home_mesh home_room home_day home_sun home_air
  walkway_motion home_footsteps home_gait home_sneaker pedal_data pedal_model home_pedal chair_motion home_chair home_uroflow home_bath home_cup home_serving home_kitchen
  home_pantry home_tray home_jaw home_avatar home_hob home_clip pathway_scene home_reach home_wash home_dishes home_actor home_player
- home_follow home_render home_section home_section_view gait_rig home_limbs`.split(/\s+/))
+ home_follow home_render home_section home_lumen home_slice home_section_view gait_rig home_limbs`.split(/\s+/))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
 const S = globalThis.HWMStudio,
   {
@@ -63,6 +63,13 @@ for (const u of [0, 0.15, 0.44, 0.67, 1, 0.27, 0.351]) {
   const detail = S.HomeSectionView.readings(shown, ledger, 4);
   near(detail[0][3], volume);
   near(detail[1][3], drain.mass);
+  const plane = S.HomeSlice.pose({ slice: { axis: 1, tilt: 25, offset: -20 } });
+  const cut = S.HomeLumen.measure(volume, drain.mass, plane);
+  if (volume >= S.Urinary.low && volume <= S.Urinary.high) {
+    near(cut.left + cut.removed + drain.out, cfg.bath.sample.ml);
+    near(cut.leftMass + cut.removedMass + drain.glucose, cfg.bath.sample.mg);
+    near(cut.concentration, concentration);
+  } else assert.equal(cut, null);
   if (volume > 1e-9) near(concentration, cfg.bath.sample.mgDl);
   const props = S.PathwayStage.snapshot(ledger, ledger, row.at, { mode: 3, volume });
   near(props.pose.volume, volume);
