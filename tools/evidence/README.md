@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Do 30 min changes predict the departure from an average blood response?](BLOOD_RESPONSE.md) compares four circulating markers in 93 held-out-person forecasts after 75 g glucose. A reduced fit transfers to 57 people in a second cohort, where carrying forward the last measurement gives lower average error.
+
 [What does a bathroom moisture spike tell us about the living room?](ROOM_MOISTURE.md) compares four forecasts after 1,596 events in seven homes. Holding the current vapour pressure had the lowest mean absolute error.
 
 [Can a bedroom sensor help in a different home?](ROOM_TRANSFER.md) tests 84,795 half-hour forecasts across seven occupied homes. The added channel reduced RMSE slightly and increased mean absolute error.
