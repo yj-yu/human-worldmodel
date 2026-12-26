@@ -91,20 +91,49 @@
       raf = 0,
       settle = 0,
       full = false;
+    let traceCamera = null,
+      traceId = null;
+    function focusTrace(curve) {
+      if (!curve) {
+        traceId = null;
+        if (traceCamera && !crop) Object.assign(v, traceCamera);
+        traceCamera = null;
+        if (!crop) el('wire').hidden = true;
+        return;
+      }
+      if (traceId !== curve.line.path) {
+        traceCamera ??= { focus: v.focus.slice(), zoom: v.zoom };
+        traceId = curve.line.path;
+        Object.assign(v, S.IsletTraceRender.camera(curve.line));
+      }
+    }
     const sections = S.IsletSectionsLab.create(root, t, save, initialSections, (state, redraw) => {
       if (!state) {
         setLocal(null);
         cancel();
         sections.show(full, v, selection);
-        if (!sections.active()) sync();
+        if (!sections.active()) {
+          focusTrace(null);
+          sync();
+        }
         root.closest('.w-dialog-body').scrollTop = 0;
         return;
       }
-      const { probe, channels } = state;
-      selection = { site: probe.site, samples: probe.samples, kind: -1, plane: probe.cell[2] };
-      v.depth = selection.plane;
+      const { probe, channels, curve } = state;
+      const changed = traceId !== (curve?.line.path ?? null);
+      focusTrace(curve);
+      selection =
+        curve && !curve.samples
+          ? null
+          : {
+              site: curve?.site ?? probe.site,
+              samples: curve?.samples ?? probe.samples,
+              kind: -1,
+              plane: probe.cell[2],
+            };
+      v.depth = probe.cell[2];
       v.channels = channels.slice();
-      if (redraw) sync();
+      if (redraw || changed) sync();
       else marker();
     });
     function setLocal(data) {
@@ -140,6 +169,7 @@
       const { grid, probe } = sections.current();
       if (!grid.native || !probe) return;
       const center = selection?.site ?? probe.site;
+      focusTrace(null);
       if (crop) setLocal(null);
       setLocal(S.IsletCrop.build(grid, center));
       sync();
@@ -208,7 +238,13 @@
     function marker() {
       const p = selection && view ? view.point(selection.site) : null;
       const pin = el('pin');
-      pin.hidden = !p || p[0] < 0 || p[1] < 0 || p[0] > view.width || p[1] > view.height;
+      const { curve } = sections.current();
+      if (curve && view) {
+        el('wire').hidden = !curve.guides;
+        if (curve.guides) S.IsletTraceRender.outline(el('wire'), view, curve);
+      }
+      pin.hidden =
+        (curve?.guides ?? false) || !p || p[0] < 0 || p[1] < 0 || p[0] > view.width || p[1] > view.height;
       if (!pin.hidden) {
         pin.style.left = p[0] + 'px';
         pin.style.top = p[1] + 'px';
@@ -298,6 +334,7 @@
           return;
         }
       } else if (k === 'reset') {
+        traceId = null;
         v = crop ? S.IsletCrop.camera(crop, I.home().channels, v.depth) : I.home();
         selection = null;
         if (sections.active()) sections.show(full, v, null);
@@ -460,6 +497,7 @@
       if (!active || !expanded) cancel();
       if (!live) clearTimeout(settle);
       if (!crop) sections.show(full, v, selection);
+      if (!sections.active()) focusTrace(null);
       if (changed) sync();
     }
     function dispose() {

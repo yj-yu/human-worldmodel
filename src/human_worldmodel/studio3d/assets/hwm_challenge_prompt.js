@@ -13,6 +13,18 @@
   // A section is a location in one fixed field. Keep section numbers and
   // layer names separate from the assay's time and dose grammar.
   function tissue(rest) {
+    const curve =
+      /^(?:경로(?:\s*단면)?|trace(?:\s+sections?)?)(?:\s*#?\s*(\d{1,3})(?:번)?)?(?:\s+(\d{1,3})\s*%)?(?:\s+보여\s*줘)?$/u.exec(
+        rest,
+      );
+    if (curve) {
+      const path = Number(curve[1] ?? 232),
+        percent = Number(curve[2] ?? 25);
+      if (path < 1 || path > 285 || path === 145 || percent > 100)
+        return { invalid: true, invalidTrace: true };
+      return { trace: { path, percent } };
+    }
+    if (/^(?:경로|trace\b)/u.test(rest)) return { invalid: true, invalidTrace: true };
     const head = rest.match(
       /^(?:(?:직교\s*)?단면(?:\s*(\d+)\s*(?:번|층)?)?|(\d+)\s*(?:번|번째|층)\s*단면|(?:orthogonal\s+)?(?:plane|slice|sections?)(?:\s*#?(\d+))?)(?:$|[\s,:·]+)(.*)$/u,
     );

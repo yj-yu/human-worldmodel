@@ -8715,6 +8715,19 @@ def test_open_blood_panel_from_home_and_return_to_the_same_private_day(staged_pa
     page.click('[data-w="home-return"]')
     page.wait_for_selector("#hm-root[data-mode=flat]")
     assert state() == recorded
+    submit("이자섬 경로 232 25%")
+    page.wait_for_selector('#it-field[data-trace="232"][data-arc="24.165497"]')
+    page.press("#it-field", "End")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    assert state() == recorded
+    submit("islet trace 145")
+    page.wait_for_selector("#iq-warning")
+    assert "145" in page.inner_text("#iq-warning")
+    assert page.is_hidden("#it-field")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    assert state() == recorded
     home("undo")
     page.wait_for_selector('#hm-root[data-minute="0"]')
     assert not errors
@@ -9201,6 +9214,99 @@ def test_optional_microscopy_is_verified_before_use_and_never_required(staged_pa
     assert len(seen) == 3
     assert page.evaluate("""() => [...document.querySelectorAll('.w-dialog-body,#ch-root,#iq-resolution')]
         .every(e=>e.scrollWidth<=e.clientWidth+1)""")
+
+
+def test_islet_trace_oblique_planes_keep_coordinates_and_exclude_outside_values(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    seen = []
+    page.on("request", lambda r: seen.append(r.url) if r.url.endswith(".pack") else None)
+    page.goto(base + "#world/islet-trace", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    image = page.locator("#it-field")
+    page.wait_for_selector('#it-field[data-trace="232"][data-sampling="binned"]')
+
+    def tap(key, family="it"):
+        page.locator(f'[data-{family}="{key}"]:visible').first.click()
+
+    def rows():
+        with page.expect_download() as download:
+            tap("csv", "iq")
+        assert download.value.suggested_filename.startswith("islet-trace-")
+        return list(csv.DictReader(io.StringIO(download.value.path().read_text())))
+
+    def inside():
+        assert page.locator("#ch-root").evaluate("""n=>[n, n.parentElement,
+            n.querySelector('#it-info'), n.querySelector('#iq-scan'),
+            n.querySelector('#iq-tools')].every(e=>e.scrollWidth<=e.clientWidth+1)""")
+
+    assert not seen
+    assert page.locator("#it-line option").count() == 285
+    assert page.is_disabled('#it-line option[value="145"]')
+    assert page.inner_text("#it-length") == "96.7 µm"
+    assert page.inner_text("#it-chord") == "80.3 µm"
+    assert page.is_visible("#is-wire") and page.is_hidden("#iq-field")
+    inside()
+    first, *trace = rows()
+    assert first["row"] == "cursor" and first["orientation"] == "segment"
+    assert len(trace) == 195 and trace[0]["arc_um"] == "0.00000000"
+    assert trace[-1]["arc_um"] == first["length_um"]
+    assert float(first["arc_um"]) == pytest.approx(24.165497, abs=1e-6)
+    coords = ["arc_um", "x_um", "y_um", "z_um", "annotation_diameter_um"]
+    levels = ["interpolated_" + c + "_display" for c in ["collagen_iv", "glucagon", "actin"]]
+    tap("smooth")
+    page.press("#it-angle", "PageUp")
+    shifted = rows()[0]
+    assert shifted["orientation"] == "continuous" and shifted["axis_x"] != first["axis_x"]
+    assert all(first[k] == shifted[k] for k in coords + levels)
+    tap("guide")
+    assert page.is_hidden("#is-wire")
+    tap("signal1", "iq")
+    page.press("#iq-light", "End")
+    assert rows()[0] == shifted
+    tap("fine", "ir")
+    page.wait_for_selector('#it-field[data-sampling="native"]')
+    page.context.set_offline(True)
+    native = rows()[0]
+    assert all(native[k] == first[k] for k in coords)
+    assert any(native[k] != first[k] for k in levels)
+    assert native["sampling"] == "native"
+    image.scroll_into_view_if_needed()
+    box = image.bounding_box()
+    # Select a point off the axis and return to the same path distance.
+    page.mouse.click(box["x"] + box["width"] * 0.41, box["y"] + box["height"] * 0.32)
+    off = rows()[0]
+    assert off["arc_um"] == native["arc_um"] and abs(float(off["u_um"])) > 1
+    tap("origin")
+    assert rows()[0] == native
+    tap("next")
+    assert float(image.get_attribute("data-arc")) > float(first["arc_um"])
+    page.press("#it-field", "Shift+ArrowRight")
+    tap("sections", "iq")
+    assert page.is_visible("#iq-field") and page.is_hidden("#is-wire")
+    tap("curve", "iq")
+    page.select_option("#it-line", "257")
+    page.press("#it-field", "End")
+    assert page.is_visible("#it-outside")
+    missing = rows()[0]
+    assert missing["in_field"] == "0" and all(missing[k] == "" for k in levels)
+    assert page.is_disabled('[data-is="local"]')
+    assert page.inner_text("#iq-s0") == "—"
+    page.select_option("#it-line", "114")
+    assert page.is_hidden("#it-outside")
+    assert page.is_enabled('[data-is="local"]')
+    tap("guide")
+    page.set_viewport_size({"width": 320, "height": 568})
+    inside()
+    tap("local", "is")
+    page.wait_for_selector('#is-field[data-sampling="native"]')
+    tap("curve", "iq")
+    page.wait_for_selector('#it-field[data-trace="114"][data-sampling="native"]')
+    tap("base", "ir")
+    page.wait_for_selector('#it-field[data-sampling="binned"]')
+    inside()
+    assert len(seen) == 1
 
 
 def test_islet_sections_probe_preserves_forecast_and_ruler_offline(staged_page):

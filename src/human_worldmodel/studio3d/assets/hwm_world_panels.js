@@ -152,12 +152,22 @@
       if (priorFocus?.isConnected && st.active) priorFocus.focus({ preventScroll: true });
       priorFocus = null;
     }
+    const fromHome = () => active === 'challenge-lab' && dialog.classList.contains('ch-from-home');
     function dismiss() {
-      if (active === 'challenge-lab' && dialog.classList.contains('ch-from-home'))
-        return open('apartment', { resumeSection: true });
+      if (fromHome()) return open('apartment', { resumeSection: true });
       close();
     }
+    // A subview of the apartment shares its native dialog. After several
+    // returns Chromium can issue an uncancelable close request. Handle
+    // the keyboard navigation before it can hide the restored apartment.
+    dialog.addEventListener('keydown', (e) => {
+      if (!fromHome() || e.key !== 'Escape' || e.isComposing || e.defaultPrevented) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!e.repeat) dismiss();
+    });
     dialog.addEventListener('cancel', (e) => {
+      if (!e.cancelable) return close();
       e.preventDefault();
       dismiss();
     });

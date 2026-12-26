@@ -10,6 +10,7 @@
      <div class="ch-pills" role="group" aria-label="${t('표본 보기', 'Tissue view')}">
       ${btn('volume', t('3D 레이어', '3D layers'))}
       ${btn('sections', t('직교 단면', 'Orthogonal sections'))}
+      ${btn('curve', t('경로 단면', 'Trace sections'))}
       <button type="button" data-is="local" aria-pressed="false" hidden>${t('국소 3D', 'Local 3D')}</button>
      </div>
      ${btn('csv', t('지점 측정값 CSV', 'Probe readings CSV'), V.icon('data', 14) + ' CSV')}
@@ -24,7 +25,8 @@
     ];
     return `<div id="iq-scan">
      <div class="ch-line iq-spread">
-       <h3>${t('세 방향 단면', 'Three views')}</h3>
+       <h3 id="iq-heading">${t('세 방향 단면', 'Three views')}</h3>
+       ${S.IsletTraceView.buttons(t)}
        ${S.IsletResolution.markup(t)}
        <div class="ch-pills iq-zooms" role="group" aria-label="${t('단면 확대', 'Section zoom')}">${[1, 2, 4, 8].map((k) => btn('zoom' + k, k + '×')).join('')}</div>
        ${btn('center', t('지점을 가운데로', 'Recenter on probe'), V.icon('targets', 16))}
@@ -32,6 +34,7 @@
      </div>
      ${S.IsletResolution.message(t)}
      <p id="iq-warning" role="status" hidden>${t('단면 번호 또는 레이어를 읽을 수 없어 기본 보기를 열었습니다. “이자섬 33번 단면 글루카곤만”과 같이 1~68번 중에서 고르세요.', 'Starting view shown. Use plane 1–68 and a single stain, for example “islet section 33 glucagon”.')}</p>
+     ${S.IsletTraceView.viewer(t)}
      <canvas id="iq-field" tabindex="0" aria-label="${t('직교 단면. 방향키로 좌우와 위아래, PageUp과 PageDown으로 깊이 이동. Enter로 기준점을 설정하거나 해제합니다.', 'Orthogonal sections. Use arrows for X and Y, Page Up and Page Down for Z, Enter to set or clear the anchor.')}"></canvas>
      <div class="iq-legend"><span>${t('단면을 누르거나 끌어 이동', 'Click or drag in a section')}</span>
       <span>○ ${t('선택 지점', 'Probe')}</span>
@@ -40,7 +43,8 @@
      </div>
     </div>
     <div id="iq-info" class="ch-aside">
-      <div class="ch-line iq-row"><h3>${t('선택 지점', 'Probe')}</h3><span id="iq-pitch"></span></div>
+      ${S.IsletTraceView.controls(t)}
+      <div class="ch-line iq-row iq-probe"><h3>${t('선택 지점', 'Probe')}</h3><span id="iq-pitch"></span></div>
       <div class="iq-coords">${R.axes.map((key, i) => `<label for="iq-${key}"><b>${key}</b><input id="iq-${key}" type="range" min="0" step="1" data-iq-axis="${i}"><output for="iq-${key}" id="iq-pos${i}"></output></label>`).join('')}</div>
       <div class="iq-dist">
        <div>
@@ -57,6 +61,7 @@
       <div class="ch-line iq-row"><h4>${t('표시 신호', 'Display values')}</h4><span>0 – 255</span></div>
       <div class="iq-channels">${names.map((name, c) => `<button type="button" style="--iq-c:${R.colors[c]}" data-iq="signal${c}"><i></i><span>${name}</span><b id="iq-s${c}"></b></button>`).join('')}</div>
       <label class="iq-gain" for="iq-light">${t('단면 밝기', 'Section light')}<input id="iq-light" type="range" min="0.5" max="4" step="0.1"><output id="iq-gain" for="iq-light"></output></label>
+      ${S.IsletTraceView.notes(t)}
       <p id="iq-note">${t('고정 표본의 구조를 측정합니다. 중심선은 연구자가 표시한 경로입니다. 밝기로 혈중 농도나 혈류를 알 수 없습니다.', 'A fixed field with annotated vessel paths. Brightness gives no concentration or flow measurement.')}</p>
       <details><summary>${t('측정 방법과 출처', 'Method and source')}</summary>
        <p>${t('각 단면은 한 줄 또는 한 층입니다. 세 뷰 모두 가로와 세로의 물리적 축척이 같습니다. 좌표는 표본 앞면 왼쪽 위에서 잰 각 칸의 중심입니다. 단면의 밝기와 레이어는 표시만 바꿉니다.', 'Single rows or planes at the same physical scale. Bin centers are measured from the upper left front corner. Exposure and layer visibility change only the display.')}</p>
@@ -79,6 +84,8 @@
       gain: 1.8,
     };
     let enabled = !!initial,
+      curved = !!initial?.trace,
+      firstTrace = initial?.trace,
       active = false,
       disposed = false;
     let zoom = 2,
@@ -88,6 +95,10 @@
       drag,
       raf = 0;
     const home = [183, 174, 23];
+    const path = S.IsletTraceView.create(root, t, save, state, refresh, (k) => {
+      const button = find('signal' + k);
+      if (!button.disabled) button.click();
+    });
     const resolution = S.IsletResolution.create(root, t, (grid) => {
       drag = null;
       state.grid = grid;
@@ -97,11 +108,14 @@
     const um = (x) => x.toFixed(1) + ' µm';
     const same = (a, b) => a?.length === b.length && a.every((x, k) => x === b[k]);
     function update() {
+      if (curved) path.update();
       const { probe, anchor, channels, gain, showTrace, grid } = state;
       const { site, cell, trace, samples, widths } = probe;
       surface.dataset.cell = cell.join(',');
       surface.dataset.sampling = probe.sampling;
-      root.querySelector('[data-is="local"]').hidden = !grid.native;
+      const local = root.querySelector('[data-is="local"]');
+      local.hidden = !grid.native;
+      local.disabled = !!state.curve && !state.curve.samples;
       surface.dataset.zoom = String(zoom);
       for (const k of [1, 2, 4, 8]) selected('zoom' + k, zoom === k);
       el('pitch').textContent = widths.map((x) => x.toFixed(2)).join(' × ') + ' µm';
@@ -133,14 +147,18 @@
       channels.forEach((on, k) => {
         selected('signal' + k, on);
         find('signal' + k).disabled = !!(last && on);
-        el('s' + k).textContent = String(samples[k]);
+        el('s' + k).textContent = state.curve
+          ? (state.curve.samples?.[k].toFixed(k === 3 ? 0 : 1) ?? '—')
+          : String(samples[k]);
       });
       el('light').value = gain;
       el('gain').textContent = gain.toFixed(1) + '×';
     }
     function render() {
       raf = 0;
-      if (disposed || !active || !surface.clientWidth) return;
+      if (disposed || !active) return;
+      if (curved) return path.render();
+      if (!surface.clientWidth) return;
       if (!paint) paint = R.renderer(surface);
       layout = Q.layout(surface.clientWidth, focus, zoom);
       paint.draw(layout, state);
@@ -169,15 +187,30 @@
       refresh();
     }
     function place(site) {
+      if (curved) return path.place(site);
       move(Q.locate(site, state.grid), true);
     }
     function show(full, v, selection) {
       active = enabled && full;
       drag = null;
       root.dataset.sections = String(active);
-      selected('sections', enabled);
+      selected('sections', enabled && !curved);
+      selected('curve', enabled && curved);
       selected('volume', !enabled);
-      find('csv').hidden = !active;
+      root.dataset.curve = String(active && curved);
+      if (!active || !curved) {
+        path.close();
+        root.querySelector('[data-is="local"]').disabled = false;
+      }
+      const csv = find('csv');
+      csv.hidden = !active;
+      csv.title = curved
+        ? t('경로와 선택점 CSV', 'Trace and cursor CSV')
+        : t('지점 측정값 CSV', 'Probe readings CSV');
+      csv.setAttribute('aria-label', csv.title);
+      el('heading').textContent = curved
+        ? t('중심선 탐색', 'Follow a trace')
+        : t('세 방향 단면', 'Three views');
       if (!active) {
         resolution.stop();
         return;
@@ -192,19 +225,30 @@
         if (Number.isInteger(initial.channel))
           state.channels = state.channels.map((_, i) => Number(i === initial.channel));
         el('warning').hidden = !initial.invalid;
+        if (initial.invalidTrace)
+          el('warning').textContent = t(
+            '경로는 1~285번 중 길이가 0인 145번을 제외하고 선택하세요. 예시 입력은 “이자섬 경로 232 25%”입니다.',
+            'Choose trace 1–285 except 145, which has zero length. Try “islet trace 232 25%”.',
+          );
       }
       state.probe = Q.read(cell, state.grid);
+      if (curved) {
+        path.open(firstTrace);
+        firstTrace = null;
+      }
       focus = state.probe.site.slice();
       refresh(true);
     }
     function action(k) {
-      if (k === 'volume' || k === 'sections') {
-        enabled = k === 'sections';
+      if (k === 'volume' || k === 'sections' || k === 'curve') {
+        enabled = k !== 'volume';
+        curved = k === 'curve';
         notify(null, true);
         return;
       }
       if (!active) return;
       if (k === 'csv') {
+        if (curved) return path.csv();
         save(
           new Blob([Q.csv(state.probe, state.anchor)], { type: 'text/csv;charset=utf-8' }),
           'islet-probe.csv',
@@ -298,11 +342,13 @@
     });
     const resize = new ResizeObserver(draw);
     resize.observe(surface);
+    resize.observe(path.surface);
     return {
       show,
       place,
       enable() {
         enabled = true;
+        curved = false;
       },
       current: () => state,
       local() {

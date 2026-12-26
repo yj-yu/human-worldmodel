@@ -293,3 +293,10 @@ async function verify() {
 verify().catch(e=>{console.error(e);process.exit(1)});
 """
     subprocess.run([node, "-e", code, str(pack)], cwd=ASSETS, check=True, timeout=35)
+
+
+def test_trace_frames_keep_real_positions_at_corners_and_reverse_directions():
+    if not (node := shutil.which("node")):
+        pytest.skip("Node is optional")
+    script = Path(__file__).with_name("islet_trace.cjs")
+    subprocess.run([node, str(script)], check=True, timeout=40)

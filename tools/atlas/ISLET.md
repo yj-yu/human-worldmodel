@@ -74,6 +74,31 @@ Three native display channels enter the local 3D texture. The islet mask and tub
 
 The WebGL pass uses 0.36 µm steps or smaller when settled. In surface mode it samples along the surface normal and toward a rotatable light to approximate contact shadows at the threshold. These effects convey depth. They change neither stain measurements nor which voxel maximizes the selection ray. Software rendering uses a weighted forward projection with the same crop and coordinate system. The rotation, signal, region and slab controls work in either renderer.
 
+## Trace sections
+
+[Follow a trace](https://yj-yu.github.io/human-worldmodel/#world/islet-trace) or type `islet trace 232 25%`. The first number is the one-based XML edge. The percentage specifies arc distance in file order. No measurement gives a direction of flow. Of the 285 edges, 284 have a length and 145 is disabled. Repeated coordinates need no arc distance. The stepper visits only positive-length segments. The export preserves the original XML segment number, counting from one. Trace 232 has length 96.662 µm with 80.274 µm between endpoints.
+
+### Geometry
+
+For each segment, subtract endpoints and normalize the result to obtain the tangent **T**. Start **U** by projecting +X on its normal plane, using +Y when the absolute X component of **T** reaches 0.96. On each turn, transport **U** by the shortest rotation between tangents, then reproject and normalize. An exact reversal retains **U**. Set **V** = **T** × **U**. Rotate these axes together by the user's angle around **T**. The axis labels follow field coordinates (X right, Y down, Z deeper).
+
+- **Per segment** uses the current segment's normal plane. At a vertex choose the outgoing segment, except at the end.
+- **Continuous** turns the plane with the shortest rotation from the current tangent towards the preceding or following one. The rotation fraction ranges from zero at the midpoint to one half at the junction. The arc position, endpoints and linear interpolation of annotated diameter stay unchanged. Off-center points can change when the plane tilts or rotates.
+- A transverse pixel samples its physical offset **uU** + **vV** from the current center. The curved strip uses arc distance horizontally and signed **u** vertically with **v** = 0. The two strip axes have the same scale. Gold ticks flag turns over 60°. Sheets can overlap, fold back or skip tissue at curves. Apparent widths in the strip cannot be used as lumen measurements.
+- The top 3D panel projects the trace and plane as guides through the volume. They do not enter the stain textures or picking pass. Picking signal in the volume moves to the nearest annotated segment. Orthogonal sections use the cell containing the current sample.
+
+### Signal and export
+
+The reader brackets physical positions by voxel centers, including the transition between 4- and 2-pixel bins. The three stains use trilinear interpolation of windowed display bytes. Edge samples extend only to the edge of the field. The trace mask comes from the containing bin. Hatching and empty cells flag coordinates outside the field. The circle uses the annotation diameter, without the rasterizer's display margin. No fitted physiological state changes the field.
+
+The CSV records the cursor, then equally spaced centerline points including both ends at intervals of at most 0.5 µm. It includes the source DOI, grid, orientation, segment and fraction, arc distance, total length and chord, rotation, transverse offsets, XYZ, plane normal and basis, annotation diameter, validity and four display readings. Units are µm and degrees. Values do not depend on visibility or brightness controls.
+
+### Independent checks
+
+[check_islet_trace.py](check_islet_trace.py) compares all 3,450 positive segment midpoints and one additional off-axis location on each normal plane with the original XML and 16-bit TIFF. Of 6,900 sites, 6,835 were inside and 65 outside for each resolution. The maximum absolute difference in interpolated stain values was below 4 × 10⁻¹² display units for each grid. The maximum midpoint displacement after encoding was 0.004739 µm or less. Length and chord differences were below 10⁻⁹ µm. These are checks on numerical implementation, independent of biological accuracy.
+
+[Node tests](../../tests/islet_trace.cjs) check both sides of every turn, synthetic reversals, interpolation at grid transitions, 90° and 360° rotations, equal scales, missing data and export. The [hosted build tests](../../tests/test_pages_demo.py) cover the optional native resource, offline transitions and a 320 px viewport.
+
 ## Reproduction
 
 Install [the build requirements](requirements.txt). The optional source download uses the [versioned public manifest](https://api.pennsieve.io/discover/datasets/43/versions/5/metadata) and pinned file digests. Use an external folder with at least 1 GB of free space. Only the verified OME-TIFF, XML and workbook are needed. Raw images and tables stay outside the checkout. The derived grid and traces are under the source attribution above.
@@ -83,6 +108,7 @@ field=$(mktemp -d)
 python tools/atlas/build_islet.py "$field" --download --check
 python tools/atlas/build_islet_native.py "$field" --check
 python tools/atlas/check_islet_sections.py "$field"  # also needs Node.js
+python tools/atlas/check_islet_trace.py "$field"
 python -m pytest -q tests/test_islet_assets.py
 ```
 
