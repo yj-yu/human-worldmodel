@@ -175,7 +175,7 @@
         throw Error('River framebuffer');
       return { fb, width, height, tex };
     }
-    function upload(mesh, kind = 0, dynamic = false, bag = release) {
+    function upload(mesh, kind = 0, dynamic = false, bag = release, walkable = false) {
       const vao = use(gl.createVertexArray(), 'deleteVertexArray', bag);
       gl.bindVertexArray(vao);
       const vbo = use(gl.createBuffer(), 'deleteBuffer', bag);
@@ -201,7 +201,8 @@
         total = 0,
         coarse = 0,
         near = null,
-        far = null;
+        far = null,
+        local = null;
       function update(mesh) {
         size = mesh?.indices.length || 0;
         if (!size) return;
@@ -210,7 +211,7 @@
         const mode = dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW;
         gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, mode);
         if (kind === 0 && !dynamic && size > 130000) {
-          near = G.sectors(mesh.vertices, mesh.indices);
+          near = G.sectors(mesh.vertices, mesh.indices, 0, walkable ? 16 : 48);
           const reduced = G.distant(mesh);
           coarse = reduced.length;
           if (coarse === size) {
@@ -219,7 +220,12 @@
             return;
           }
           far = G.sectors(mesh.vertices, reduced, size);
-          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, (size + coarse) * 4, mode);
+          const extra = walkable && software ? G.distant(mesh, true) : null;
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, (size + coarse + (extra?.length || 0)) * 4, mode);
+          if (extra) {
+            local = G.sectors(mesh.vertices, extra, size + coarse, 12);
+            gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, (size + coarse) * 4, extra);
+          }
           gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, mesh.indices);
           gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, size * 4, reduced);
         } else gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, mode);
@@ -229,7 +235,7 @@
         gl.bufferData(gl.ARRAY_BUFFER, matrix, gl.DYNAMIC_DRAW);
         total = matrix.length / 7;
       }
-      function draw(u, model = null, lod = false, vp = null) {
+      function draw(u, model = null, lod = false, vp = null, focus = null) {
         if (!size || (instanced && !total)) return;
         gl.uniform1i(u.uKind, kind);
         if (model) gl.uniformMatrix4fv(u.uModel, false, model);
@@ -243,7 +249,11 @@
         }
         const ranges = simple ? far : near;
         const all = simple ? coarse : size;
-        const plan = vp && ranges?.visible(vp, multi ? 42 : 180, multi ? 256 : 27);
+        drawRanges(ranges, all, simple ? size : 0, vp, simple ? null : focus);
+        if (simple && focus && local) drawRanges(local, size - coarse, size + coarse, vp, focus);
+      }
+      function drawRanges(ranges, all, start, vp, focus) {
+        const plan = vp && ranges?.visible(vp, multi ? 42 : 180, multi ? 256 : 27, focus);
         if (plan && plan.entries < all * 0.94) {
           if (!plan.size) return;
           if (multi && plan.size > 1) {
@@ -264,7 +274,7 @@
           }
           triangles += plan.entries / 3;
         } else {
-          gl.drawElements(gl.TRIANGLES, all, gl.UNSIGNED_INT, simple ? size * 4 : 0);
+          gl.drawElements(gl.TRIANGLES, all, gl.UNSIGNED_INT, start * 4);
           calls++;
           triangles += all / 3;
         }
@@ -287,6 +297,7 @@
       const backdrop = program(A.skyVertex, A.sky),
         land = program(A.vertex, A.surface),
         depth = program(A.vertex, A.shadow);
+      const movingLand = software ? program(A.vertex, A.motion) : land;
       const normal = upload(S.HanCity.relief(g)),
         urban = upload(S.HanCity.context(g));
       const metropolis = S.HanMetro.scene(g, upload);
@@ -310,7 +321,7 @@
       const baseMesh = main.finish(),
         trimMesh = extras.finish();
       const sight = Cam.obstacles(g, baseMesh, trimMesh);
-      const base = upload(baseMesh),
+      const base = upload(baseMesh, 0, false, release, true),
         detail = upload(trimMesh);
       const distant = greens ? S.HanMetro.trees(greens.distant, upload) : null;
       const motion = S.HanMotion?.create(g, upload, traffic);
@@ -330,6 +341,7 @@
       const error = gl.getError();
       if (error !== gl.NO_ERROR) throw new Error('Park GPU allocation ' + error);
       const seed = Mat4.identity();
+      let lastReflection = seed;
       function switchTo(buffer) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, buffer?.fb || null);
         gl.viewport(0, 0, buffer?.width || canvas.width, buffer?.height || canvas.height);
@@ -360,7 +372,8 @@
         return vp;
       }
       function scene(view, day, clock, pose, mirror) {
-        const uEye = view.eye;
+        const uEye = view.eye,
+          draft = quick && software;
         function env(program) {
           const { p, u } = program;
           gl.useProgram(p);
@@ -376,7 +389,8 @@
         gl.disable(gl.DEPTH_TEST);
         const b = env(backdrop);
         gl.uniform1f(b.uClock, clock);
-        gl.uniform1i(b.uWaves, 1);
+        gl.uniform1i(b.uWaves, draft ? 2 : 1);
+        gl.uniformMatrix4fv(b.uLast, false, lastReflection);
         gl.uniform1f(b.uLevel, 0);
         gl.uniformMatrix4fv(b.uLight, false, landMatrix || seed);
         gl.uniform1i(b.uMode, day.sun[1] > 0.015 ? 1 : 0);
@@ -385,7 +399,7 @@
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.enable(gl.DEPTH_TEST);
         gl.depthFunc(gl.LEQUAL);
-        const u = env(land);
+        const u = env(draft ? movingLand : land);
         gl.uniform1f(u.uMist, day.mist);
         gl.uniform4fv(u.uCrop, crop);
         gl.uniform1i(u.uMode, day.sun[1] > 0.015 ? 1 : 0);
@@ -398,9 +412,11 @@
         gl.uniform1i(u.uMobile, actorMatrix ? 1 : 0);
         gl.uniformMatrix4fv(u.uActors, false, actorMatrix || seed);
         gl.uniformMatrix4fv(u.uDistrict, false, cityMatrix || seed);
-        const draft = quick && software;
-        for (const mesh of world) mesh.draw(u, null, mirror || draft, view.vp);
-        if (!mirror && front && !draft) detail.draw(u, null, false, view.vp);
+        // Keep full detail around the lens during a walk. The same
+        // original index order is used for the full scene at rest.
+        const focus = draft && !mirror && front ? [...view.eye, 45] : null;
+        for (const mesh of world) mesh.draw(u, null, mirror || draft, view.vp, focus);
+        if (!mirror && front) detail.draw(u, null, false, view.vp, focus);
         motion?.draw(u, mirror, view.vp);
         if (!mirror || !software) distant?.draw(u, view.vp, draft ? 0.004 : mirror ? 0.0027 : 0.00055);
         urban.draw(u, null, mirror || draft, view.vp);
@@ -450,6 +466,7 @@
         const stamp = Array.from(view.vp, (v) => v.toFixed(5)).join('/') + lightKey;
         if (stamp !== mirrorStamp && !(quick && software && mirrorStamp)) {
           mirrorStamp = stamp;
+          lastReflection = view.vp;
           bind(3, units[0]);
           switchTo(reflection);
           scene(Cam.mirror(view), day, clock, pose, true);

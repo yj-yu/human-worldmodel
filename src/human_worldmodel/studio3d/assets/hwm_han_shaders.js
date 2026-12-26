@@ -44,7 +44,7 @@ precision highp float;
 precision highp int;
 in vec2 pos;
 out vec4 color;
-uniform mat4 uInv;
+uniform mat4 uInv,uLast;
 uniform sampler2D uReflection;
 uniform highp sampler2DShadow uShadow;
 uniform mat4 uLight;
@@ -132,11 +132,37 @@ vec3 river(vec3 v,vec2 uv){
  c+=vec3(.043,.076,.081)*add.x*(.32+.68*uDay);
  return mix(c,horizon(v),smoothstep(3600.,24500.,dist));
 }
+// While dragging on a software renderer reuse the last reflected
+// scene at the water's world position, never at a stale screen UV.
+vec3 movingRiver(vec3 v){
+ float d=(uEye.y-uLevel)/max(.0005,-v.y);
+ vec2 p=uEye.xz+v.xz*d;
+ vec2 wave=cell(p*vec2(.009,.025)+vec2(uClock*.0016,uClock*.004));
+ vec4 projected=uLast*vec4(p.x,uLevel,p.y,1.);
+ vec2 uv=.5+.5*projected.xy/max(.001,projected.w);
+ float ok=step(.001,projected.w)*(1.-smoothstep(.447,.5,max(abs(uv.x-.5),abs(uv.y-.5))));
+ vec3 reflected=texture(uReflection,clamp(uv+wave*vec2(.014,.032),.001,.999)).rgb;
+ vec3 farColor=horizon(v);
+ float shelf=texture(uLamps,p/1536.+.5).a*step(max(abs(p.x),abs(p.y)),766.);
+ vec3 deep=mix(vec3(.132,.337,.358),vec3(.279,.394,.317),.64*shelf)+wave.x*.078;
+ deep*=mix(vec3(.152,.242,.327),vec3(1.),uDay);
+ float t=1.+v.y;
+ vec3 c=mix(deep,mix(farColor*.77,reflected,ok)*.88,.26+.63*t*t*t);
+ if(uMode>0){
+   vec3 sh=(uLight*vec4(p.x,uLevel,p.y,1.)).xyz*.5+.5;
+   float shadow=max(abs(sh.x-.5),abs(sh.y-.5))<.499?texture(uShadow,sh):1.;
+   vec3 rough=normalize(vec3(wave.x*.057,1.,wave.y*.085));
+   float sparkle=max(0.,dot(normalize(uSun-v),rough));
+   c*=1.-.28*(1.-shadow)*smoothstep(.04,.29,uSun.y);
+   c+=direct()*shadow*(1.09*pow(sparkle,440.)+.21*pow(sparkle,112.))*smoothstep(.01,.1,uSun.y);
+ }
+ return mix(c,farColor,smoothstep(3600.,24500.,d));
+}
 void main(){
  vec4 r=uInv*vec4(pos,.25,1.);
  vec3 dir=normalize(r.xyz/r.w-uEye);
  vec2 uv=pos*.5+.5;
- vec3 c=uMirror==0 && uWaves==1 && dir.y<-.0001?river(dir,uv):sky(dir);
+ vec3 c=uMirror==0 && uWaves>0 && dir.y<-.0001?(uWaves==2?movingRiver(dir):river(dir,uv)):sky(dir);
  c+=(grain(gl_FragCoord.xy)-.5)/255.;
  color=vec4(c,1.);
 }`;
@@ -568,5 +594,94 @@ void main(){
  c+=(grain(gl_FragCoord.xy)-.5)/255.;
  color=vec4(c,1.);
 }`;
-  S.HanShaders = Object.freeze({ skyVertex, sky, vertex, surface, shadow });
+  // Interactive fallback for a CPU WebGL implementation. It uses the
+  // same meshes, leaf alpha, labels, sun map and geographic cover. One
+  // shadow lookup replaces the multi-tap filters until motion ends.
+  const motion =
+    `#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2DShadow;
+in vec3 P,N,C;
+centroid in vec2 U;
+flat in int A;
+out vec4 color;
+uniform mat4 uLight;
+uniform sampler2DShadow uShadow;
+uniform int uMode;
+uniform vec3 uFoot;
+uniform vec4 uCrop;
+uniform highp sampler2D uSigns,uCover,uStones,uIvy;
+` +
+    leaf +
+    atmosphere +
+    `
+void main(){
+ if(P.y<-.025)discard;
+ vec3 col=C,n=normalize(N);
+ float beam=max(0.,dot(n,uSun));
+ float lamp=0.;
+ if(A==13){
+   if(U.x>=7.&&abs(P.y-uEye.y)<.56*length(P-uEye))discard;
+   vec4 leaf=sprig(U);
+   if(leaf.a<.45)discard;
+   col*=leaf.rgb*vec3(1.37,1.24,1.48)*(.84+.2*U.y);
+   beam=.36+.61*beam;
+ }else if(A==15){
+   vec4 decal=texture(uSigns,U);
+   if(decal.a<.1)discard;
+   col*=decal.rgb;lamp=.31;
+ }else if(A==28){
+   vec2 c=texture(uCover,uCrop.xy+P.xz*uCrop.zw).rg;
+   col=mix(mix(vec3(.49,.58,.36),vec3(.193,.337,.183),c.x),vec3(.46,.49,.49),c.y);
+ }else if(A==1){
+   col*=.82+.197*texture(uNoise,P.xz*.008).g;
+ }else if(A==3||A==8||A==21){
+   float z=A==3?U.x:A==8?U.x*6.35:U.y*6.35;
+   float d=abs(fract(z+.5)-.5);
+   float a=fwidth(z);
+   float line=(1.-smoothstep(.023,.026+a,d))*(1.-smoothstep(.24,.69,a));
+   if(A==3)col=mix(col,vec3(.65,.62,.5),line);
+   else col*=1.-.27*line;
+ }else if(A==5||A==7||A==29||A==34||A==33){
+   if(abs(n.y)<.65){
+      vec2 f=U*vec2(.593,.31);
+      vec2 a=abs(fract(f)-.5);
+      float window=1.-smoothstep(.22,.34,max(a.x,a.y));
+      float glass=(A==5||A==29)?.17+.59*window:.68+.22*window;
+      col=mix(col,vec3(.39,.535,.61),glass);
+      lamp=window*smoothstep(.64,.84,hash(floor(f)+floor(P.zx*.016)))*.76;
+   }
+ }else if(A==36)col=texture(uStones,U*.26).rgb;
+ else if(A==37){
+   vec2 tile=U/vec2(2.28,1.24);
+   vec2 top=abs(fract(tile+.5)-.5);
+   float seam=1.-smoothstep(.005,.023,min(top.x,top.y));
+   col*=.72+.37*texture(uNoise,U*vec2(.086,.022)).r-.112*seam;
+ }
+ else if(A==38)col*=texture(uIvy,U*vec2(.67,-.68)).rgb*vec3(3.43,2.47,4.1);
+ else if(A==12||A==24)lamp=1.34;
+ else if(A==25){
+    float r=length((U-vec2(.49,.455))*vec2(3.185,1.));
+    col=mix(vec3(.17,.096,.072),vec3(.81,.74,.68),smoothstep(.527,.614,r));
+ }else if(A==26)beam=.16+.8*beam;
+ if(uMode==1&&beam>.01){
+    vec3 p=(uLight*vec4(P+n*.37,1.)).xyz*.5+.5;
+    p.z-=.000064;
+    if(max(abs(p.x-.5),abs(p.y-.5))<.496)beam*=texture(uShadow,p);
+ }
+ vec3 illumination=mix(vec3(.051,.088,.156),vec3(.374,.463,.58),uDay)*(.74+.33*max(0.,n.y));
+ illumination+=direct()*(beam*smoothstep(.003,.22,uSun.y)*1.087)+vec3(.045,.032,.018)*uDay;
+ float dark=1.-smoothstep(.12,.87,uDay);
+ if(dark>.001)illumination+=dark*(lamps(P.xz).r*vec3(1.47,.713,.305)+vec3(.128,.094,.068));
+ vec3 foot=P-uFoot;
+ if(foot.y<.42){
+   vec2 shade=foot.xz+min(1.2,.58/max(.11,uSun.y))*uSun.xz;
+   illumination*=1.-.53*max(0.,1.-4.*dot(foot.xz,foot.xz))-.17*max(0.,1.-2.*dot(shade,shade));
+ }
+ vec3 lit=col*col*illumination+vec3(1.,.64,.27)*lamp*dark;
+ vec3 fog=mix(vec3(.082,.135,.211),vec3(.80,.867,.892),uDay);
+ color=vec4(mix(fog,sqrt(max(lit,vec3(0.))/(1.+.12*lit)),exp(-length(P-uEye)*uMist)),1.);
+}`;
+  S.HanShaders = Object.freeze({ skyVertex, sky, vertex, surface, shadow, motion });
 })(globalThis.HWMStudio);

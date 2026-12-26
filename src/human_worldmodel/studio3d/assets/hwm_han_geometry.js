@@ -375,7 +375,9 @@
   // An optional second index stream, with the same coordinates, for
   // mirrors, coarse shadows and software interaction. Keep structural
   // surfaces, signs, paths, and a single canopy for each tree.
-  function distant(mesh) {
+  // The two streams partition the source triangles. While walking, a
+  // software renderer can add the missing detail near the camera.
+  function distant(mesh, local = false) {
     const { vertices: v, indices: t } = mesh;
     const spare = new Uint32Array(t.length);
     let count = 0;
@@ -384,11 +386,11 @@
         b = t[i + 1] * 12,
         c = t[i + 2] * 12;
       const mat = v[a + 9];
+      let small = false;
       if (mat === M.leaf) {
         // Coarse interaction uses a cross-plane, the overhead cap
-        // and the view-facing bank rows. Shrubs return at full resolution.
-        if (v[a + 5] >= 0 && v[a + 10] < 7 && Math.abs(Math.cos(v[a + 5])) < 0.76) continue;
-        if (v[a + 4] < 2) continue;
+        // and the view-facing bank rows. Shrubs reappear up close.
+        small = v[a + 4] < 2 || (v[a + 5] >= 0 && v[a + 10] < 7 && Math.abs(Math.cos(v[a + 5])) < 0.76);
       } else if (mat !== M.sign && mat !== M.walk && mat !== M.deck && mat !== M.road && mat !== M.pond) {
         const x = v[b] - v[a],
           y = v[b + 1] - v[a + 1],
@@ -396,9 +398,10 @@
         const u = v[c] - v[a],
           w = v[c + 1] - v[a + 1],
           r = v[c + 2] - v[a + 2];
-        const twice = (y * r - z * w) ** 2 + (z * u - x * r) ** 2 + (x * w - y * u) ** 2;
-        if (twice < (mat === M.bark ? 0.022 : 3.5) && mat !== M.trail) continue;
+        const area = (y * r - z * w) ** 2 + (z * u - x * r) ** 2 + (x * w - y * u) ** 2;
+        small = area < (mat === M.bark ? 0.022 : 3.5) && mat !== M.trail;
       }
+      if (small !== local) continue;
       spare[count++] = t[i];
       spare[count++] = t[i + 1];
       spare[count++] = t[i + 2];
@@ -407,8 +410,7 @@
   }
   // Consecutive index ranges keep the original submission order, including
   // coincident decals. The ranges share the static GPU index buffer.
-  function sectors(vertices, indices, offset = 0) {
-    const span = 48;
+  function sectors(vertices, indices, offset = 0, span = 48) {
     const rows = [];
     let first = 0;
     for (let k = 0; k < indices.length; ) {
@@ -463,7 +465,7 @@
       counts = new Int32Array(offsets.length);
     const plane = new Float64Array(24);
     const result = { offsets, counts, size: 0, entries: 0 };
-    function visible(vp, gap = 0, maxDraws = Infinity) {
+    function visible(vp, gap = 0, maxDraws = Infinity, focus = null) {
       // Six homogeneous clip inequalities. For each plane, test the
       // corner of a range closest to the interior of the frustum.
       for (let j = 0; j < 3; j++)
@@ -477,6 +479,13 @@
         end = -1,
         sum = 0;
       sector: for (let i = 0; i < box.length; i += 8) {
+        if (focus) {
+          const [x, y, z, r] = focus;
+          const a = Math.max(0, box[i] - x, x - box[i + 3]),
+            b = Math.max(0, box[i + 1] - y, y - box[i + 4]),
+            c = Math.max(0, box[i + 2] - z, z - box[i + 5]);
+          if (a * a + b * b + c * c > r * r) continue;
+        }
         for (let j = 0; j < 24; j += 4) {
           const x = plane[j],
             y = plane[j + 1],

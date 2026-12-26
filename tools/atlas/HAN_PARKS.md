@@ -128,6 +128,8 @@ The CPU scene test independently expands the actual foliage corners and calculat
 
 During development, Chromium with SwiftShader rendered a 991 × 616 CSS-pixel view at 08:00. The camera set comprised the two island overviews, two follow cameras, two first-person cameras and two Yeouido panoramas. Each view supplied one settled frame and five moving frames. Across those 48 frames, including reflections and shadows, the renderer submitted 6,620,089 triangles with range and instance rejection, down from 16,545,270. All 16 PNG comparisons at the same poses were byte-identical. These numbers describe the culling change relative to `2cf3d2c` under that workload. They measure submitted geometry. Frame times depend on the hardware, resolution and shader load.
 
+On a software WebGL device, dragging or playing the walk uses a shorter lighting calculation. It samples fewer shadows, reprojects the last reflection at the river surface and restores nearby detail within 45 m of the lens. It draws the coarse mesh and nearby parts of its complement, so an ivy sleeve, a railing or a vine never needs to be submitted twice. Stopping restores the detailed materials and reflections. The CPU tests merge the two streams to reconstruct every original triangle and check the actual ranges selected inside the radius.
+
 ## Distances and body state
 
 A sample route from the lawn via the Nodeul perimeter and back measures 1,804.4 m. The walk from the southern bank across Seonyugyo, through the park to its eastern entry and back measures 1,893.5 m. Neither is an official trail length. Both depend on the chosen stops, inclusive of the access legs.

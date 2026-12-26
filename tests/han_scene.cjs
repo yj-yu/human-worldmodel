@@ -285,6 +285,44 @@ for (const key of ['nodeul', 'seonyudo']) {
     return count;
   };
   assert.ok(caps(lod) > 50 && caps(lod) === caps(ii));
+  // The local stream completes the coarse mesh without submitting
+  // duplicate triangles. Its offsets begin after both other streams.
+  const close = H.distant(mainMesh, true);
+  assert.equal(close.length + lod.length, ii.length);
+  let farIndex = 0,
+    localIndex = 0;
+  for (let k = 0; k < ii.length; k += 3) {
+    const far = ii[k] === lod[farIndex] && ii[k + 1] === lod[farIndex + 1] && ii[k + 2] === lod[farIndex + 2];
+    if (far) farIndex += 3;
+    else {
+      for (let j = 0; j < 3; j++) assert.equal(ii[k + j], close[localIndex + j]);
+      localIndex += 3;
+    }
+  }
+  assert.equal(farIndex, lod.length);
+  assert.equal(localIndex, close.length);
+  const offset = ii.length + lod.length;
+  const bins = H.sectors(vs, close, offset, 12);
+  const where = g.nodeul ? P.nodeulFrame.point(-7.7, 15.8, 6.4) : P.seonyuFrame.point(104.5, 31.725, 8.2);
+  // Use an orthographic box for an independent, axis-aligned lens test.
+  const vp = S.Math.Mat4.identity();
+  vp[0] = vp[5] = vp[10] = 1 / 4096;
+  const plan = bins.visible(vp, 42, 256, [...where, 45]);
+  assert.ok(plan.entries > 0 && plan.entries < close.length * 0.68);
+  const kept = new Uint8Array(close.length);
+  for (let i = 0; i < plan.size; i++) {
+    const k = plan.offsets[i] / 4 - offset;
+    kept.fill(1, k, k + plan.counts[i]);
+  }
+  let leaves = 0;
+  for (let k = 0; k < close.length; k++) {
+    const a = close[k] * 12;
+    const distance = Math.hypot(vs[a] - where[0], vs[a + 1] - where[1], vs[a + 2] - where[2]);
+    if (distance > 45) continue;
+    assert.equal(kept[k], 1);
+    if (vs[a + 9] === H.M.ivy) leaves++;
+  }
+  if (!g.nodeul) assert.ok(leaves > 5000);
   // Independent clip-space reference. Every omitted triangle must have
   // all three corners on the outside of at least one common plane.
   // Reconstruct the actual shader corners of the foliage cards here,
