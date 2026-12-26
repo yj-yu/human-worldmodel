@@ -11,6 +11,7 @@
       ${btn('volume', t('3D 레이어', '3D layers'))}
       ${btn('sections', t('직교 단면', 'Orthogonal sections'))}
       ${btn('curve', t('경로 단면', 'Trace sections'))}
+      ${btn('network', t('연결 3D', 'Network'))}
       <button type="button" data-is="local" aria-pressed="false" hidden>${t('국소 3D', 'Local 3D')}</button>
      </div>
      ${btn('csv', t('지점 측정값 CSV', 'Probe readings CSV'), V.icon('data', 14) + ' CSV')}
@@ -23,7 +24,7 @@
       t('평활근 액틴', 'Smooth muscle actin'),
       t('혈관 경로', 'Traced vessels'),
     ];
-    return `<div id="iq-scan">
+    return `${S.IsletNetwork.markup(t)}<div id="iq-scan">
      <div class="ch-line iq-spread">
        <h3 id="iq-heading">${t('세 방향 단면', 'Three views')}</h3>
        ${S.IsletTraceView.buttons(t)}
@@ -86,6 +87,8 @@
     let enabled = !!initial,
       curved = !!initial?.trace,
       firstTrace = initial?.trace,
+      networked = !!initial?.network,
+      firstNetwork = initial?.network,
       active = false,
       disposed = false;
     let zoom = 2,
@@ -99,6 +102,10 @@
       const button = find('signal' + k);
       if (!button.disabled) button.click();
     });
+    const network = S.IsletNetwork.create(root, t, save, state, refresh, (trace) => {
+      firstTrace = trace;
+      action('curve');
+    });
     const resolution = S.IsletResolution.create(root, t, (grid) => {
       drag = null;
       state.grid = grid;
@@ -108,6 +115,11 @@
     const um = (x) => x.toFixed(1) + ' µm';
     const same = (a, b) => a?.length === b.length && a.every((x, k) => x === b[k]);
     function update() {
+      if (networked) {
+        network.update();
+        root.querySelector('[data-is="local"]').hidden = true;
+        return;
+      }
       if (curved) path.update();
       const { probe, anchor, channels, gain, showTrace, grid } = state;
       const { site, cell, trace, samples, widths } = probe;
@@ -156,7 +168,7 @@
     }
     function render() {
       raf = 0;
-      if (disposed || !active) return;
+      if (disposed || !active || networked) return;
       if (curved) return path.render();
       if (!surface.clientWidth) return;
       if (!paint) paint = R.renderer(surface);
@@ -187,6 +199,7 @@
       refresh();
     }
     function place(site) {
+      if (networked) return network.place(site);
       if (curved) return path.place(site);
       move(Q.locate(site, state.grid), true);
     }
@@ -194,7 +207,10 @@
       active = enabled && full;
       drag = null;
       root.dataset.sections = String(active);
-      selected('sections', enabled && !curved);
+      root.dataset.network = String(active && networked);
+      selected('network', enabled && networked);
+      selected('sections', enabled && !curved && !networked);
+      if (!active || !networked) network.close();
       selected('curve', enabled && curved);
       selected('volume', !enabled);
       root.dataset.curve = String(active && curved);
@@ -204,9 +220,11 @@
       }
       const csv = find('csv');
       csv.hidden = !active;
-      csv.title = curved
-        ? t('경로와 선택점 CSV', 'Trace and cursor CSV')
-        : t('지점 측정값 CSV', 'Probe readings CSV');
+      csv.title = networked
+        ? t('연결한 경로 CSV', 'Network route CSV')
+        : curved
+          ? t('경로와 선택점 CSV', 'Trace and cursor CSV')
+          : t('지점 측정값 CSV', 'Probe readings CSV');
       csv.setAttribute('aria-label', csv.title);
       el('heading').textContent = curved
         ? t('중심선 탐색', 'Follow a trace')
@@ -232,6 +250,10 @@
           );
       }
       state.probe = Q.read(cell, state.grid);
+      if (networked) {
+        network.enter(firstNetwork);
+        firstNetwork = null;
+      }
       if (curved) {
         path.open(firstTrace);
         firstTrace = null;
@@ -240,7 +262,12 @@
       refresh(true);
     }
     function action(k) {
-      if (k === 'volume' || k === 'sections' || k === 'curve') {
+      if (k === 'volume' || k === 'sections' || k === 'curve' || k === 'network') {
+        if (k === 'network' && state.curve) {
+          const { line, f } = state.curve;
+          firstNetwork = { a: line.path, from: Math.min(100, (100 * f.d) / line.length), local: true };
+        }
+        networked = k === 'network';
         enabled = k !== 'volume';
         curved = k === 'curve';
         notify(null, true);
@@ -248,6 +275,7 @@
       }
       if (!active) return;
       if (k === 'csv') {
+        if (networked) return network.csv();
         if (curved) return path.csv();
         save(
           new Blob([Q.csv(state.probe, state.anchor)], { type: 'text/csv;charset=utf-8' }),
@@ -348,6 +376,7 @@
       place,
       enable() {
         enabled = true;
+        networked = false;
         curved = false;
       },
       current: () => state,
@@ -359,6 +388,7 @@
       active: () => active,
       dispose() {
         disposed = true;
+        network.dispose();
         resolution.stop();
         cancelAnimationFrame(raf);
         resize.disconnect();

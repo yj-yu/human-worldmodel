@@ -2727,6 +2727,7 @@
       ['#world/pancreatic-duct', ['challenge-lab', { pancreas: true, duct: true }]],
       ['#world/islet', ['challenge-lab', { scope: true }]],
       ['#world/islet-sections', ['challenge-lab', { scope: true, sections: true }]],
+      ['#world/islet-network', ['challenge-lab', { scope: true, sections: { network: true } }]],
       ['#world/islet-trace', ['challenge-lab', { scope: true, sections: { trace: { path: 232, percent: 25 } } }]],
       ['#world/islet-depth', ['challenge-lab', { blood: true, depth: true }]],
       ['#world/blood-response', ['challenge-lab', { blood: true }]],

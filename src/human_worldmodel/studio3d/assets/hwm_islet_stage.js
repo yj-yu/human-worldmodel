@@ -93,7 +93,16 @@
       full = false;
     let traceCamera = null,
       traceId = null;
-    function focusTrace(curve) {
+    function focusTrace(curve, network) {
+      if (network) {
+        if (traceId !== 'network') {
+          traceCamera ??= { focus: v.focus.slice(), zoom: v.zoom };
+          traceId = 'network';
+          v.focus = I.span.map((u) => u / 2);
+          v.zoom = 0.53;
+        }
+        return;
+      }
       if (!curve) {
         traceId = null;
         if (traceCamera && !crop) Object.assign(v, traceCamera);
@@ -119,14 +128,14 @@
         root.closest('.w-dialog-body').scrollTop = 0;
         return;
       }
-      const { probe, channels, curve } = state;
-      const changed = traceId !== (curve?.line.path ?? null);
-      focusTrace(curve);
+      const { probe, channels, curve, network } = state;
+      const changed = traceId !== (network ? 'network' : (curve?.line.path ?? null));
+      focusTrace(curve, network);
       selection =
         curve && !curve.samples
           ? null
           : {
-              site: curve?.site ?? probe.site,
+              site: network?.site ?? curve?.site ?? probe.site,
               samples: curve?.samples ?? probe.samples,
               kind: -1,
               plane: probe.cell[2],
@@ -238,13 +247,22 @@
     function marker() {
       const p = selection && view ? view.point(selection.site) : null;
       const pin = el('pin');
-      const { curve } = sections.current();
-      if (curve && view) {
+      const { curve, network } = sections.current();
+      if (network && view) {
+        el('wire').hidden = false;
+        S.IsletGraphPaint.preview(el('wire'), view, network);
+      } else if (curve && view) {
         el('wire').hidden = !curve.guides;
         if (curve.guides) S.IsletTraceRender.outline(el('wire'), view, curve);
       }
       pin.hidden =
-        (curve?.guides ?? false) || !p || p[0] < 0 || p[1] < 0 || p[0] > view.width || p[1] > view.height;
+        !!network ||
+        (curve?.guides ?? false) ||
+        !p ||
+        p[0] < 0 ||
+        p[1] < 0 ||
+        p[0] > view.width ||
+        p[1] > view.height;
       if (!pin.hidden) {
         pin.style.left = p[0] + 'px';
         pin.style.top = p[1] + 'px';

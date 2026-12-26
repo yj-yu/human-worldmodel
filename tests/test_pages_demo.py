@@ -8726,6 +8726,12 @@ def test_open_blood_panel_from_home_and_return_to_the_same_private_day(staged_pa
     page.click('[data-w="home-return"]')
     page.wait_for_selector("#hm-root[data-mode=flat]")
     assert state() == recorded
+    submit("이자섬 연결 50 100% 248 0%")
+    page.wait_for_selector('#ig-field[data-a="50"][data-b="248"][data-path="199"]')
+    page.press("#ig-at", "Home")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    assert state() == recorded
     submit("이자섬 경로 232 25%")
     page.wait_for_selector('#it-field[data-trace="232"][data-arc="24.165497"]')
     page.press("#it-field", "End")
@@ -9318,6 +9324,106 @@ def test_optional_microscopy_is_verified_before_use_and_never_required(staged_pa
     assert len(seen) == 3
     assert page.evaluate("""() => [...document.querySelectorAll('.w-dialog-body,#ch-root,#iq-resolution')]
         .every(e=>e.scrollWidth<=e.clientWidth+1)""")
+
+
+def test_islet_network_connects_selected_traces_without_new_requests(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    seen = []
+    page.on("request", lambda r: seen.append(r.url) if r.url.endswith(".pack") else None)
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + "#world/islet-network", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#ig-field[data-paint="still"]')
+    page.context.set_offline(True)
+    image = page.locator("#ig-field")
+
+    def tap(k):
+        page.click(f'[data-ig="{k}"]')
+
+    def state():
+        return image.evaluate("n=>({...n.dataset})")
+
+    def rows(ids):
+        with page.expect_download() as download:
+            page.click('[data-iq="csv"]')
+        assert download.value.suggested_filename == f"islet-network-{ids}.csv"
+        return list(csv.DictReader(io.StringIO(download.value.path().read_text())))
+
+    def fits():
+        assert page.locator("#ch-root").evaluate("""n=>[n,n.parentElement,
+            n.querySelector('#ig-main'), n.querySelector('#ig-info'),
+            n.querySelector('#iq-tools')].every(e=>e.scrollWidth<=e.clientWidth+1)""")
+
+    assert not seen
+    assert page.locator("#ig-trace-b option").count() == 284
+    assert page.locator("#ig-trace-a option[value='145']").count() == 0
+    assert page.is_visible("#is-wire") and page.is_hidden("#iq-field")
+    fits()
+    assert state()["gaps"] == "3"
+    assert page.inner_text("#ig-length") == "1356.5 µm"
+    assert page.inner_text("#ig-straight") == "94.7 µm"
+    assert page.inner_text("#ig-gap") == "0.90 µm"
+    assert page.locator("#ig-leg option").count() == 34
+    start = state()
+    data = rows("50-248")
+    assert len(data) == 486 and data[1]["trace"] == start["path"] == "199"
+    assert data[1]["trace_um"] == start["arc"] == "10.919785"
+    assert sum(float(row["gap_before_um"] or 0) for row in data) == pytest.approx(0.901588, abs=2e-6)
+
+    tap("slice")
+    page.wait_for_selector('#it-field[data-trace="199"][data-arc="10.919785"]')
+    assert page.is_hidden("#ig-field")
+    page.click('[data-iq="network"]')
+    assert state()["at"] == start["at"]
+    page.press("#ig-at", "End")
+    assert state()["path"] == "248" and state()["arc"] == "0.000000"
+    tap("swap")
+    assert state()["a"] == "248" and state()["at"] == "0.000000"
+    tap("next")
+    assert page.input_value("#ig-leg") == "1"
+    page.select_option("#ig-leg", "12")
+    keep = state()
+    tap("swap")
+    assert state()["path"] == keep["path"] and state()["arc"] == keep["arc"]
+    for key in ["chord", "junctions", "solo", "fit"]:
+        tap(key)
+    assert page.get_attribute('[data-ig="solo"]', "aria-pressed") == "true"
+    page.select_option("#ig-trace-a", "1")
+    assert state()["connected"] == "false" and "path" not in state()
+    assert page.is_hidden("#ig-at") and page.is_disabled('[data-ig="slice"]')
+    assert page.get_attribute('[data-ig="solo"]', "aria-pressed") == "false"
+    a, b = rows("1-248")
+    assert a["connected"] == "0" and b["route_traced_um"] == ""
+    tap("far")
+    assert state()["connected"] == "true" and page.is_visible("#ig-at")
+
+    tap("reset")
+    page.press("#ig-field", "=")
+    page.wait_for_selector('#ig-field[data-paint="still"][data-zoom="1.250"]')
+    page.press("#ig-field", "ArrowLeft")
+    page.wait_for_selector('#ig-field[data-paint="still"]')
+    # Use the visible tube surface, independently of the guide and labels.
+    x, y = image.evaluate("""n=>{
+        const {width:w,height:h}=n,ctx=n.getContext('2d');
+        const {data}=ctx.getImageData(0,0,w,h), rect=n.getBoundingClientRect();
+        for(let y=h>>2;y<h*0.75;y++)for(let x=w>>2;x<w*0.75;x++){
+          if([-2*w,-2,0,2,2*w].every(d=>data[4*(x+y*w+d)+3]>230))
+            return [rect.x+(x+.5)*rect.width/w,rect.y+(y+.5)*rect.height/h];
+        }
+    }""")
+    page.mouse.move(x, y)
+    page.wait_for_selector("#ig-hint")
+    path = page.inner_text("#ig-hint").split()[1]
+    page.mouse.click(x, y)
+    assert state()["b"] == path and state()["edit"] == "a"
+    tap("reset")
+    page.set_viewport_size({"width": 320, "height": 650})
+    fits()
+    assert page.is_visible("#ig-profile")
+    assert not seen
+    page.context.set_offline(False)
 
 
 def test_islet_trace_oblique_planes_keep_coordinates_and_exclude_outside_values(staged_page):

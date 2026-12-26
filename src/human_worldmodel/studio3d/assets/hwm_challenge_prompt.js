@@ -13,6 +13,24 @@
   // A section is a location in one fixed field. Keep section numbers and
   // layer names separate from the assay's time and dose grammar.
   function tissue(rest) {
+    const branch = rest.match(/^(?:연결(?:\s*경로)?|혈관망|network)(?:$|[\s,:·]+)(.*)$/u);
+    if (branch) {
+      if (!branch[1]) return { network: true };
+      const ends = branch[1]
+        .trim()
+        .match(
+          /^#?(\d{1,3})(?:번)?(?:\s+(\d{1,3})\s*%)?(?:\s*(?:부터|에서|→|->|to)\s*|\s+)#?(\d{1,3})(?:번)?(?:\s+(\d{1,3})\s*%)?(?:까지)?(?:\s+보여\s*줘)?$/u,
+        );
+      if (ends) {
+        const a = +ends[1],
+          b = +ends[3],
+          from = Number(ends[2] ?? 50),
+          to = Number(ends[4] ?? 50);
+        if ([a, b].every((i) => i >= 1 && i <= 285 && i !== 145) && from <= 100 && to <= 100)
+          return { network: { a, b, from, to } };
+      }
+      return { network: { invalid: true } };
+    }
     const curve =
       /^(?:경로(?:\s*단면)?|trace(?:\s+sections?)?)(?:\s*#?\s*(\d{1,3})(?:번)?)?(?:\s+(\d{1,3})\s*%)?(?:\s+보여\s*줘)?$/u.exec(
         rest,

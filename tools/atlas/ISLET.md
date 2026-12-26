@@ -99,6 +99,26 @@ The CSV records the cursor, then equally spaced centerline points including both
 
 [Node tests](../../tests/islet_trace.cjs) check both sides of every turn, synthetic reversals, interpolation at grid transitions, 90° and 360° rotations, equal scales, missing data and export. The [hosted build tests](../../tests/test_pages_demo.py) cover the optional native resource, offline transitions and a 320 px viewport.
 
+## The annotated network
+
+[Connect two points](https://yj-yu.github.io/human-worldmodel/#world/islet-network) or enter `islet network 50 100% to 248 0%`. Pin A and pin B can fall anywhere along two traces. Missing percentages default to 50%. Drag the diameter chart to move along the shortest recorded path. **Cross-section** opens the oblique image at that exact trace coordinate. The preview, microscopy and chart share the same physical position even when the two cameras are rotated independently. The graph belongs to this one fixed field. It supplies no patient-specific measurements or evidence of perfusion.
+
+### Topology and distance
+
+- [The extractor](islet_graph.py) reads each XML group in order and joins edges to the group's `edgelist` by ID. It checks the source digest, node references and endpoint offsets. [The browser](../../src/human_worldmodel/studio3d/assets/hwm_islet_graph.js) reuses the original trace coordinates. It excludes the zero-length self-loop at trace 145, keeping all other user-facing numbers intact.
+- Across 19 groups there are 284 positive-length traces and 276 graph vertices. The 143 named vertices use group-local IDs. Each of 133 unspecified ends (`-1`) is a private vertex. A contact in a projection or even an identical XYZ does not add a link. For example, the start of trace 235 and end of 278 coincide in space. Their shortest recorded path is 203.63 µm.
+- XML order defines the 0% and 100% ends. For geometric distance, each trace is traversable in either direction. Dijkstra's algorithm starts with the two distances from A to its trace ends. Compare the costs to B via both ends of its trace and, if applicable, the direct subarc. Canonical endpoint ordering resolves ties reproducibly when swapping A and B. No edge crosses between groups. The farthest-end control maximizes shortest distance over the reachable vertices.
+- Nine endpoint references differ in XYZ from their named node by up to 1.118 µm. We keep the original endpoints. At every transition, including the pins, we sum gaps directly between consecutive endpoints above 10⁻⁸ µm. These jumps are shown separately in pink and contribute zero traced length. No diameter samples span a gap. A shared node can have zero traced distance and a nonzero jump. At an interior transition the cursor takes the outgoing trace, and at either boundary it takes the pin itself. At zero total length the cursor stays on A.
+- From trace 50 at 100% to trace 248 at 0%, the 34 trace portions total 1,356.45 µm. The chord is 94.69 µm. The three jumps total 0.90 µm. This is the longest finite shortest distance between graph vertices. It does not establish a continuous physical vessel or describe blood flow.
+
+### Rendering and export
+
+[Each segment](../../src/human_worldmodel/studio3d/assets/hwm_islet_graph_render.js) sweeps a sphere whose radius varies linearly with recorded diameter. Orthographic projection uses a per-pixel upper envelope with end caps, a depth buffer and visible trace and arc buffers. A minimum screen radius keeps thin lines visible. Changing width (default 1.5×) changes the displayed pickable surface. It leaves measurements unchanged. The gold guide can show occluded segments. Selecting a surface uses the nearest visible hit under the pointer. Isolate clips geometry to selected subarcs. Colour, lighting and depth shading are illustrative.
+
+CSV begins with A. For connected pins it also includes the cursor and one row per vertex of each oriented trace portion, including cropped endpoints. B closes the file. Distances, coordinates, gaps and diameters are in µm. `trace_um` follows XML order and `route_um` follows the A to B traversal. Shared endpoints can occur twice. Use `role=traced` for the profile and include B when summing `gap_before_um`. `from_node` and `to_node` mark the span of each leg with `node:group:id`, `end:trace:side` (0 for start, 1 for end), or `inside`. Disconnected pairs export only A and B with straight distance and blank route metrics.
+
+[An independent check](check_islet_graph.py) constructs a Floyd–Warshall matrix from the verified XML and compares all 76,176 ordered vertex pairs including the diagonal. There are 50,360 reachable pairs. Another 853 point-pair probes include 314 disconnected cases. Maximum absolute discrepancy for distances, segment sums, gaps and chords was under 10⁻⁹ µm. [Offline tests](../../tests/test_islet_graph.py) also compare the rendered front depth to a dense independent sample of swept spheres, and check reversals, visibility, gap accounting, prompt parsing and cropped selection. These tolerances describe software agreement.
+
 ## Reproduction
 
 Install [the build requirements](requirements.txt). The optional source download uses the [versioned public manifest](https://api.pennsieve.io/discover/datasets/43/versions/5/metadata) and pinned file digests. Use an external folder with at least 1 GB of free space. Only the verified OME-TIFF, XML and workbook are needed. Raw images and tables stay outside the checkout. The derived grid and traces are under the source attribution above.
@@ -109,7 +129,9 @@ python tools/atlas/build_islet.py "$field" --download --check
 python tools/atlas/build_islet_native.py "$field" --check
 python tools/atlas/check_islet_sections.py "$field"  # also needs Node.js
 python tools/atlas/check_islet_trace.py "$field"
-python -m pytest -q tests/test_islet_assets.py
+python tools/atlas/islet_graph.py "$field" --check
+python tools/atlas/check_islet_graph.py "$field"
+python -m pytest -q tests/test_islet_assets.py tests/test_islet_graph.py
 ```
 
 Omit `--download` to work entirely from the cached sources. Omit `--check` to write the generated asset. The ordinary studio build and packaged-data tests require no raw sources.
