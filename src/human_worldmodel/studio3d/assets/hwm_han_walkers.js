@@ -455,7 +455,145 @@
       return { at, start, speed, path };
     });
   }
+
+  // The camera and the decorative passers-by use the very same tracks.
+  // A view stores an entry point, never a local time or the user's path.
+  const cache = new WeakMap();
+  function visitors(g) {
+    let list = cache.get(g);
+    if (!list) {
+      list = walkers(S.HanRoute.circuit(g));
+      cache.set(g, list);
+    }
+    return list;
+  }
+  function strolls(g) {
+    const choices = g.nodeul
+      ? [
+          [
+            'stroll',
+            2,
+            '잔디마당 옆길',
+            'Along Nodeul Yard',
+            2.56,
+            '잔디와 나무 사이로 이어지는 길',
+            'A path between lawn and trees',
+          ],
+          [
+            'stroll-west',
+            4,
+            '섬 서쪽 물가',
+            'West waterfront',
+            -2.76,
+            '한강과 건너편 아파트',
+            'Across the river to the skyline',
+          ],
+          [
+            'stroll-north',
+            5,
+            '북쪽 산책길',
+            'North river path',
+            2.34,
+            '둘레길 벤치와 안내판',
+            'Riverside benches and signs',
+          ],
+          [
+            'stroll-east',
+            19,
+            '동쪽 수변길',
+            'East waterfront',
+            -2.76,
+            '한강대교 아래로 이어지는 길',
+            'Along the bank towards Hangang Bridge',
+          ],
+        ]
+      : [
+          [
+            'stroll',
+            3,
+            '선유교 위',
+            'On Seonyugyo',
+            2.52,
+            '양화한강공원과 강 건너 풍경',
+            'Yanghwa Park and the opposite bank',
+          ],
+          [
+            'stroll-deck',
+            6,
+            '전망대 가는 길',
+            'To the lookout',
+            -2.56,
+            '선유교 너머 양화 쪽 전망',
+            'Looking back along the footbridge',
+          ],
+          [
+            'stroll-garden',
+            16,
+            '수생식물원 옆',
+            'Aquatic garden',
+            2.38,
+            '수련과 갈대 옆 나무 데크',
+            'Boardwalk beside lilies and reeds',
+          ],
+          [
+            'stroll-park',
+            21,
+            '정화원 옆길',
+            'Purification garden',
+            -2.51,
+            '자작나무 그늘이 드리운 산책로',
+            'Path in the shade of the birches',
+          ],
+        ];
+    return choices.map(([key, i, place, name, yaw, note, detail]) => {
+      const visitor = visitors(g)[i],
+        anchor = visitor.at(0).p;
+      return {
+        key,
+        visitor,
+        anchor,
+        center: anchor,
+        ko: place,
+        en: name,
+        note,
+        detail,
+        distance: 3.07,
+        pitch: 0.157,
+        yaw,
+      };
+    });
+  }
+
+  // Choose between the space below the title and the wider vertical
+  // opening to its right. Keep a shoulder margin at both sides.
+  function composition(w, h, left, right, top, header, bottom) {
+    const gap = 0.151 * h;
+    const overlap = left > w * 0.5 - gap;
+    const beside = overlap && right - left > 2 * gap;
+    const x = beside ? Math.max(w / 2, left + gap) : w / 2;
+    return { w, h, x, top: Math.max(top, overlap && !beside ? header : 0) + 9, bottom: bottom - 9 };
+  }
+  function follow(g, visitor, time, camera, w, h, shift, sight, bounds = null) {
+    const { p, grade, yaw } = visitor.at(time);
+    // Lower the aim a little to keep both trainers in frame. Follow
+    // already checks rails, walls and arcades before accepting a lens.
+    const subject = { p: add(p, up, -0.158), yaw: yaw + Math.PI * 0.5, incline: Math.atan(grade) };
+    if (bounds) {
+      const { top, bottom } = bounds;
+      shift = [bounds.x / w - 0.5, (top + bottom) / (2 * h) - 0.5];
+      // Leave enough vertical space at the default distance even
+      // if an obstacle has shortened the arm. Keep manual zoom.
+      subject.room = Math.max(0.19, (bottom - top) / h) * Math.max(1, 3.07 / camera.distance);
+    }
+    const rig = { ...camera, mode: 'follow', turn: camera.yaw, lift: camera.pitch, follow: camera.distance };
+    return S.HanCamera.optic(g, rig, subject, w, h, false, shift, sight);
+  }
+
   S.HanWalkers = Object.freeze({
+    visitors,
+    strolls,
+    follow,
+    composition,
     rig,
     samples,
     pair,

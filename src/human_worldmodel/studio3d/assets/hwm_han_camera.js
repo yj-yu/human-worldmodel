@@ -249,7 +249,8 @@
         }
         if (best.free >= 1.34) {
           distance = best.free;
-          fov = Math.max(fov, 2 * Math.atan(1.22 / distance));
+          const radius = frame.room ? Math.max(1.22, 1.044 / frame.room) : 1.22;
+          fov = Math.max(fov, 2 * Math.atan(radius / distance));
           look = best.dir;
           eye = V.scaleAndAdd(target, look, -distance);
         }

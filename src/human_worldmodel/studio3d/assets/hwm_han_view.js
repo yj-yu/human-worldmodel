@@ -70,6 +70,7 @@
     let nodes = [],
       vistas = [],
       clock = 0,
+      visitorStart = 0,
       cue = null,
       light = -1,
       setting = 'park',
@@ -109,6 +110,11 @@
     const label = (p) => t(p.ko, p.en);
     const choice = (id) => g.names.find((n) => n.code === id);
     const lookout = () => vistas.find((n) => '@' + n.key === selected);
+    const tracking = () => lookout()?.visitor;
+    const visitorTime = () => clock - visitorStart;
+    function markerAt(v) {
+      return v?.visitor ? { ...v, anchor: v.visitor.at(visitorTime()).p } : v;
+    }
     const dayAt = () => day.start + trial.minute();
     const lightAt = () => (light < 0 ? dayAt() : clocks[light]);
     const minutesAt = () => l.at(day.start, trial.minute());
@@ -181,7 +187,7 @@
       flat = true;
       if (!camera.overview) camera = C.initial(g);
       transition = null;
-      const active = lookout() || choice(selected);
+      const active = markerAt(lookout()) || choice(selected);
       if (active) {
         if (selected === theatre() && setting === 'festival') {
           camera.center = S.HanStage.lens(g, true).target;
@@ -409,7 +415,7 @@
         append = false;
       }
       camera = C.initial(g);
-      vistas = S.HanDistrict.vistas(g);
+      vistas = [...S.HanDistrict.vistas(g), ...S.HanWalkers.strolls(g)];
       graph = M.create(g);
       panel.dataset.park = k;
       scope.dataset.park = k;
@@ -448,6 +454,7 @@
       ].join('/');
       if (force || c !== previous) {
         previous = c;
+        shotBounds = null;
         syncHash();
         if (p && !vista) panel.dataset.place = p.code;
         else delete panel.dataset.place;
@@ -472,6 +479,20 @@
         mark('animate', hint, icon(ambient ? 'pause' : 'play', 15));
         const drill = g.nodeul && ['pitch', 'practice'].includes(selected) && setting !== 'quiet';
         const stop = S.HanTransit.isStop(selected);
+        for (const [b, prev] of [
+          ['prev-view', true],
+          ['next-view', false],
+        ]) {
+          const text = vista?.visitor
+            ? prev
+              ? t('이전 산책길', 'Previous path')
+              : t('다음 산책길', 'Next path')
+            : prev
+              ? t('이전 전망', 'Previous view')
+              : t('다음 전망', 'Next view');
+          btn(b).title = text;
+          btn(b).setAttribute('aria-label', text);
+        }
         const phase = stop && !ambient && cue?.at === clock ? cue.phase : '';
         $('service').hidden = map || !stop;
         if (stop) panel.dataset.transit = phase || 'moving';
@@ -483,7 +504,21 @@
             selected,
           );
         const pool = !g.nodeul && ['lily', 'pond', 'water', 'filter', 'reed'].includes(selected);
-        btn('animate').hidden = map || (!ambient && !drill && !road && !pool && (!venue || !show));
+        btn('animate').hidden =
+          map || (!ambient && !vista?.visitor && !drill && !road && !pool && (!venue || !show));
+        if (vista?.visitor)
+          mark(
+            'animate',
+            ambient
+              ? t('동행 일시정지', 'Pause tracking')
+              : setting === 'quiet'
+                ? t('산책로 보기', 'Preview path')
+                : t('산책객 동행 재생', 'Follow visitor'),
+            icon(ambient ? 'pause' : 'play', 15) +
+              '<span>' +
+              (ambient ? t('정지', 'Pause') : setting === 'quiet' ? t('재생', 'Play') : t('동행', 'Follow')) +
+              '</span>',
+          );
         pressed('animate', ambient);
         pressed('share', drawer === 'share');
         panel.dataset.mode = mode;
@@ -511,8 +546,13 @@
             : p
               ? label(p)
               : dest(g.key, t);
-        const coords = (p ? P.coordinate(g, p.anchor) : g.data.origin).map((x) => x.toFixed(4));
+        const coords = (p ? P.coordinate(g, markerAt(p).anchor) : g.data.origin).map((x) => x.toFixed(4));
         $('subtitle').textContent = coords[0] + '° N   ' + coords[1] + '° E';
+        if (vista?.visitor)
+          $('subtitle').textContent =
+            setting === 'quiet'
+              ? t('산책로 시점 · 사람 없이', 'Footpath · Empty')
+              : t('산책객 동행 · 가상 풍경', 'Follow a visitor · Simulated');
         btn('visit').hidden = !p || !!vista;
         const walkLabel =
           show && venue
@@ -523,6 +563,8 @@
         mark('visit', walkLabel, icon('walk') + walkLabel);
         btn('vistas').hidden = !!p && !vista;
         btn('prev-view').hidden = btn('next-view').hidden = !vista;
+        if (vista?.visitor) panel.dataset.tracking = 'visitor';
+        else delete panel.dataset.tracking;
         if (vista) panel.dataset.vista = vista.key;
         else delete panel.dataset.vista;
         btn('speed').textContent = speed + '×';
@@ -574,6 +616,26 @@
       }
     }
 
+    // The toolbar can wrap above the subject on narrow phones. Measure
+    // its real edge in panel coordinates, including the chosen language.
+    let shotBounds = null;
+    function visitorBounds(w, h) {
+      if (clean) return null;
+      if (shotBounds?.w === w && shotBounds.h === h) return shotBounds;
+      const rect = panel.getBoundingClientRect();
+      const controls = $('title-actions').getBoundingClientRect();
+      const place = $('title').getBoundingClientRect();
+      shotBounds = S.HanWalkers.composition(
+        w,
+        h,
+        Math.max(controls.right, place.right) - rect.left,
+        $('nav').getBoundingClientRect().left - rect.left,
+        $('lenses').getBoundingClientRect().bottom - rect.top,
+        controls.bottom - rect.top,
+        $('bottom').getBoundingClientRect().top - rect.top,
+      );
+      return shotBounds;
+    }
     function frame(now) {
       drawId = 0;
       if (signal.aborted || document.hidden || !g) return;
@@ -624,8 +686,24 @@
         shift[0] = (left - (left ? 46 : 0)) / (2 * w);
         M.overview(g, camera, trial.path, w, h, left);
       }
-      view = C.optic(g, camera, pose, w, h, map, shift, scene?.sight);
+      const visitor = tracking();
+      if (visitor) panel.dataset.visitorTime = visitorTime().toFixed(3);
+      else delete panel.dataset.visitorTime;
       refresh();
+      view =
+        visitor && !map
+          ? S.HanWalkers.follow(
+              g,
+              visitor,
+              visitorTime(),
+              camera,
+              w,
+              h,
+              shift,
+              scene?.sight,
+              visitorBounds(w, h),
+            )
+          : C.optic(g, camera, pose, w, h, map, shift, scene?.sight);
       const orbit = map || mode === 'orbit';
       // Keep the highlighted path on the plan and high, unselected overviews.
       // Hide the whole layer in landmark views so an old composited route
@@ -661,12 +739,13 @@
               time: lightAt() % 1440,
               clock,
               trafficTime,
+              visitorTime: visitorTime(),
               setting,
-              pose,
+              pose: visitor ? null : pose,
               eye: mode === 'eye',
               walking: !!reading,
               moving: quick || (live && slow),
-              ambient: live && !quick,
+              ambient: live && !quick && !visitor,
             });
             painted = stamp;
             lastDraw = now;
@@ -700,8 +779,9 @@
           bar.style.width = size.length + 'px';
         }
         $('compass').setAttribute('transform', 'rotate(' + (-view.yaw * 180) / pi + ' 20 20)');
-        if (map && lookout()) M.pinpoint(c, view, lookout());
-        M.inset($('mini'), g, graph, trial, pose, orbit && !selected, lookout(), setting);
+        const pin = markerAt(lookout());
+        if (map && pin) M.pinpoint(c, view, pin);
+        M.inset($('mini'), g, graph, trial, pose, orbit && !selected, pin, setting);
       }
       if (playing || manual || transition || live) queue();
       else if (quick && !pointers.size) finishSoon();
@@ -747,7 +827,7 @@
     }
     function change(to) {
       syncHash();
-      if (reduced || slow || flat || camera.mode !== 'orbit' || !scene) {
+      if (reduced || slow || flat || camera.mode !== 'orbit' || !scene || camera.tracking || to.tracking) {
         transition = null;
         camera = to;
       } else transition = { from: { ...camera }, to, at: performance.now() };
@@ -797,11 +877,16 @@
       if (!v) return;
       pause();
       dismiss(false);
+      if (v.visitor && selected !== '@' + v.key) {
+        visitorStart = clock;
+        ambient = false;
+      } else if (!v.visitor && tracking()) ambient = false;
       selected = '@' + v.key;
-      const center = flat ? v.anchor : v.center;
+      const center = flat ? markerAt(v).anchor : v.center;
       change({
         ...C.initial(g),
         center: center.slice(),
+        tracking: !!v.visitor,
         yaw: v.yaw,
         distance: v.distance,
         pitch: v.pitch,
@@ -941,7 +1026,8 @@
           view.h < 530 ? -0.035 : view.w < 650 ? -0.028 : -0.032,
         ]).ground(x, y);
         move(before, after);
-      } else if (camera.mode === 'orbit') camera.distance = clamp(camera.distance / factor, 6, 3290);
+      } else if (tracking()) camera.distance = clamp(camera.distance / factor, 1.61, 9);
+      else if (camera.mode === 'orbit') camera.distance = clamp(camera.distance / factor, 6, 3290);
       else if (camera.mode === 'follow') camera.follow = clamp(camera.follow / factor, 2.28, 11);
       motion();
     }
@@ -957,7 +1043,7 @@
     function drag(dx, dy, pan = false, x = 0, y = 0) {
       camera.overview = false;
       if (!view) return;
-      if (flat || (pan && camera.mode === 'orbit')) {
+      if (flat || (pan && camera.mode === 'orbit' && !tracking())) {
         move(view.ground(x - dx, y - dy), view.ground(x, y));
       } else if (camera.mode === 'orbit') {
         camera.yaw -= dx * 0.0064;
@@ -1063,6 +1149,7 @@
              <small>${glimpse} · ${t('공연과 방문객은 가상 연출입니다.', 'The show and visitors are fictional.')}</small>
              <div class="han-preview">${button('venue', t('장면 보기', 'View scene'), icon('eye', 16) + (active ? t('무대 보기', 'View stage') : t('관람석 보기', 'View seats')))}
                ${button('ambient', t('풍경만 재생', 'Animate scene only'), icon(ambient ? 'pause' : 'play', 15) + (ambient ? t('풍경 정지', 'Pause scene') : t('풍경 재생', 'Animate')), dead ? 'disabled' : 'aria-pressed="' + ambient + '"')}</div>
+             <div class="han-companion">${button('stroll', t('산책객 따라가기', 'Follow a visitor'), icon('walk', 16) + t('산책객 따라가기', 'Follow a visitor') + icon('nextView', 14), dead || setting === 'quiet' ? 'disabled' : '')}</div>
              <small>${t('풍경만 재생하면 걷는 거리와 몸의 시간은 그대로입니다.', 'Scene playback keeps the walk and the body clock on hold.')}</small>
              <div class="han-kicker">${t('빛과 시간대', 'Lighting')}</div>`;
           const keys = [
@@ -1154,10 +1241,17 @@
         mode(k);
         return;
       }
+      if (k === 'stroll' && !dead && setting !== 'quiet') {
+        flat = false;
+        if (!scene) openGL();
+        return observe(vistas.find((v) => v.key === 'stroll'));
+      }
       if (k.startsWith('look-')) return observe(vistas.find((v) => v.key === k.slice(5)));
       if (k === 'next-view' || k === 'prev-view') {
-        const i = vistas.indexOf(lookout());
-        return observe(vistas[(i + vistas.length + (k === 'next-view' ? 1 : -1)) % vistas.length]);
+        const v = lookout();
+        const group = vistas.filter((entry) => !!entry.visitor === !!v?.visitor);
+        const i = group.indexOf(v);
+        return observe(group[(i + group.length + (k === 'next-view' ? 1 : -1)) % group.length]);
       }
       if (k.startsWith('pin-')) return focus(k.slice(4));
       if (k === 'route-example') {
@@ -1311,6 +1405,7 @@
         return zoom(k === 'in' ? 1.36 : 1 / 1.36, view.w * 0.5, view.h * 0.5);
       if (k === 'north') {
         if (flat) return;
+        if (tracking()) return change({ ...camera, yaw: -tracking().at(visitorTime()).yaw - pi * 0.5 });
         if (camera.mode === 'orbit') change({ ...camera, yaw: 0 });
         else {
           camera.turn = -trial.pose().yaw;
@@ -1399,7 +1494,11 @@
         const [x, y] = local(e);
         const hit = !overlay.hidden && C.closest(g, view, x, y, flat ? 29 : 16);
         if (hit && (flat || (camera.mode === 'orbit' && view.distance > 48))) edit(hit, e.shiftKey);
-        else if (selected) {
+        else if (tracking() && !flat) {
+          pause();
+          ambient = !ambient;
+          queue();
+        } else if (selected) {
           selected = '';
           queue();
         } else if (camera.mode !== 'orbit') play();
@@ -1491,7 +1590,11 @@
       e.preventDefault();
       e.stopImmediatePropagation();
       if (e.code === 'Space') {
-        if (!e.repeat) play();
+        if (!e.repeat && tracking() && !flat) {
+          pause();
+          ambient = !ambient;
+          queue();
+        } else if (!e.repeat) play();
         return;
       }
       if (e.code === 'KeyW' || e.code === 'KeyS') {

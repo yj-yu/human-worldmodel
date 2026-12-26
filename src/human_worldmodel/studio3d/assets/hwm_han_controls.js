@@ -265,24 +265,46 @@
  ${button('vital-csv', t('전체 경로 변화량 CSV', 'Full course readings CSV'), icon('export', 16) + t('전체 경로 수치 CSV', 'Full course readings CSV'))}`;
   }
   function views(list, current, t) {
-    return `<div class="han-vistas">${list
-      .map((v, i) =>
-        button(
-          'look-' + v.key,
-          t(v.ko, v.en),
-          '<span>' +
-            String(i + 1).padStart(2, '0') +
-            '</span><span><b>' +
-            t(v.ko, v.en) +
-            '</b><small>' +
-            t(v.note, v.detail) +
-            '</small></span>' +
-            icon('nextView', 16),
-          'aria-pressed="' + (current === v) + '"',
-        ),
-      )
-      .join('')}</div>
-  <p>${t('시점만 바뀝니다. 미리 보던 산책 거리와 몸 상태는 그대로입니다.', 'Only the camera moves. Your walk and body preview stay where you left them.')}</p>`;
+    return (
+      [
+        [true, t('산책객 동행', 'Follow a visitor')],
+        [false, t('강과 다리', 'River & bridges')],
+      ]
+        .map(([follow, label]) => {
+          const options = list.filter((v) => !!v.visitor === follow);
+          if (!options.length) return '';
+          return (
+            '<div class="han-kicker">' +
+            label +
+            '</div><div class="han-vistas">' +
+            options
+              .map((v, i) =>
+                button(
+                  'look-' + v.key,
+                  t(v.ko, v.en),
+                  '<span>' +
+                    String(i + 1).padStart(2, '0') +
+                    '</span><span><b>' +
+                    t(v.ko, v.en) +
+                    '</b><small>' +
+                    t(v.note, v.detail) +
+                    '</small></span>' +
+                    icon('nextView', 16),
+                  'aria-pressed="' + (current === v) + '"',
+                ),
+              )
+              .join('') +
+            '</div>'
+          );
+        })
+        .join('') +
+      '<p>' +
+      t(
+        '동행 시점에서 위쪽 재생 버튼을 누르면 카메라가 산책객을 따라갑니다. 내 산책 거리와 몸의 시간은 그대로입니다.',
+        'Press the top play button to follow a visitor. Your walking distance and body clock stay still.',
+      ) +
+      '</p>'
+    );
   }
   function help(g, t) {
     const docs = 'github.com/yj-yu/human-worldmodel/blob/main/';

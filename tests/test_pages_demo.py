@@ -617,6 +617,57 @@ def test_han_park_settings_keep_the_walk_and_body_clock_separate(staged_page):
     assert page.get_attribute("#hm-root", "data-minute") == "0"
 
 
+def test_han_companion_links_keep_a_walk_private_and_the_flat_map_usable(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "?private=walk#world/nodeul/stroll/noon", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-han[data-vista=stroll][data-mode=map] [data-han=orbit]:disabled")
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hm-han [data-han="{key}"]:visible').click()
+
+    def check(place, site="nodeul", sky="noon", metres="0.000"):
+        page.wait_for_selector(
+            f'#hm-han[data-vista="{place}"][data-tracking=visitor][data-metres="{metres}"][data-ambient=false]'
+        )
+        assert not page.is_visible("#hm-han [data-han=animate]")
+        tap("share")
+        assert page.input_value("#han-url") == base + f"#world/{site}/{place}/{sky}"
+        tap("dismiss")
+
+    check("stroll")
+    tap("prev-view")
+    check("stroll-east")
+    tap("next-view")
+    check("stroll")
+    tap("reset")
+    tap("end")
+    page.wait_for_selector('#hm-han[data-minute="24"]')
+    tap("vistas")
+    assert page.locator("#han-card [data-han^=look-stroll]").count() == 4
+    assert page.eval_on_selector("#han-card", "e => e.scrollWidth <= e.clientWidth")
+    tap("look-stroll-west")
+    check("stroll-west", metres="1804.400")
+    tap("next-view")
+    check("stroll-north", metres="1804.400")
+    page.evaluate("location.hash='#world/seonyudo/stroll-garden/morning'")
+    check("stroll-garden", "seonyudo", "morning")
+    tap("light")
+    assert page.is_disabled("#hm-han [data-han=stroll]")
+    tap("dismiss")
+    tap("prev-view")
+    check("stroll-deck", "seonyudo", "morning")
+    tap("nodeul")
+    page.wait_for_selector('#hm-han[data-minute="24"][data-metres="1804.400"]')
+    tap("home")
+    page.wait_for_selector("#hm-han", state="detached")
+    assert page.get_attribute("#hm-root", "data-minute") == "0"
+
+
 def test_han_place_links_keep_the_private_walk_in_the_current_session(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

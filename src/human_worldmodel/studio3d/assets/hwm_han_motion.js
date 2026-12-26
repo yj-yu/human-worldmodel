@@ -5,8 +5,7 @@
   'use strict';
   const H = S.HanGeo,
     { M, pi, tau, up, add, rgb, random, ribbon } = H;
-  const P = S.HanParks,
-    R = S.HanRoute;
+  const P = S.HanParks;
   const { Mat4 } = S.Math;
   const dark = 0x253039,
     glass = 0x485968,
@@ -173,7 +172,6 @@
   function create(g, upload, traffic) {
     const batches = new Map(),
       groups = fleet(g, traffic);
-    const walk = R.circuit(g);
     const groupsOnField = S.HanFootball?.practice(g) || [];
     const fieldCenter = g.names.find((p) => p.code === 'pitch')?.anchor;
     const addBatch = (name, mesh) => batches.set(name, movingBatch(mesh, upload));
@@ -212,7 +210,7 @@
     const actor = upload(null, 1, true);
     let stamp = '',
       model = null;
-    const visitors = S.HanWalkers.walkers(walk);
+    const visitors = S.HanWalkers.visitors(g);
     function cue(code, phase) {
       for (const { schedule } of groups)
         if (schedule) {
@@ -223,7 +221,16 @@
     }
     function update(
       view,
-      { pose, clock = 0, trafficTime = clock, moving, walking = false, people = [], setting = 'park' },
+      {
+        pose,
+        clock = 0,
+        trafficTime = clock,
+        visitorTime = clock,
+        moving,
+        walking = false,
+        people = [],
+        setting = 'park',
+      },
     ) {
       for (const { items } of batches.values()) items.length = 0;
       if (parked.length) batches.get('parked').items.push(...parked);
@@ -286,7 +293,7 @@
       steps.items.length = 0;
       if (setting !== 'quiet')
         for (const visitor of visitors) {
-          const { p, yaw, tint, style, i, blend, grade } = visitor.at(clock);
+          const { p, yaw, tint, style, i, blend, grade } = visitor.at(visitorTime);
           const distance = P.gap(view.eye, p);
           if (distance > 610) continue;
           const kind = distance < 52 ? style : -1;

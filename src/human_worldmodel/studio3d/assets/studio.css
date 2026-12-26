@@ -68351,7 +68351,13 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #hm-han .han-preview {grid-template-columns:1fr 1fr;}
 #hm-root #hm-han #han-card :is(.han-settings,.han-preview) button {padding:8px 5px;font-size:12px;white-space:normal;line-height:1.35;color:var(--paper);}
 #hm-root #hm-han #han-card :is(.han-settings,.han-preview) button[aria-pressed=true] {box-shadow:inset 0 0 0 1px var(--mint);color:var(--mint);}
-#hm-han #han-card .han-preview+small {margin-bottom:19px;}
+#hm-han #han-card :is(.han-companion,.han-vistas) + :is(small,.han-kicker) {margin:9px 0 16px;}
+#hm-root #hm-han #han-card .han-companion button {width:100%;gap:8px;font-size:13px;color:var(--mint);box-shadow:inset 0 0 0 1px #a2ecde45;}
+#hm-root #hm-han[data-tracking] #han-title-actions [data-han=animate] {background:var(--mint);color:#122d37;}
+@media (max-width:422px) {
+ #hm-root #hm-han[data-tracking] #han-title-actions [data-han=vistas] svg {display:none;}
+ #hm-root #hm-han[data-tracking] #han-title-actions button {font-size:11px;min-width:27px;padding-inline:4px;}
+}
 #hm-han .han-kicker+.han-lights {margin-top:8px;}
 @media(max-width:715px){
  #hm-root #hm-han #han-title-actions {gap:2px;max-width:calc(100vw - 27px);}

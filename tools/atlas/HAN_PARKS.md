@@ -212,6 +212,21 @@ approximates a slope. This does not validate stair gait or exercise estimates.
 The light menu can play the scene with the walker and body clock stationary.
 Water garden close-ups also have a direct playback button.
 
+Use **River views → Follow a visitor** for four starting views in each park.
+The camera and renderer share the same seeded walkers and distance clock.
+A public link like `#world/nodeul/stroll-west/sunset` or
+`#world/seonyudo/stroll-garden/noon` opens a paused scene. The upper play
+control, a tap on the scene or Space on the scene advances the scenery.
+The lower control resumes the user's route. Neither following a visitor
+nor switching back to the map commits any activity to the shared day.
+The map shows the visitor's current position. Links store the selected
+entry, lighting preset and park activity, with no playback time.
+
+The tracking camera tests a ray against static park structures and reserves
+space for the actual controls on a phone. Nearby visitors or leaves may
+briefly pass through the frame. The seeded paths are an illustration,
+not a live feed or a record of anyone's movements.
+
 ### Multi-stop walks
 
 A named walk begins in the home or world text input with the island name.

@@ -564,6 +564,60 @@ for (const key of ['nodeul', 'seonyudo']) {
     }
   }
   const sight = C.obstacles(g, mainMesh, fineMesh);
+  // The eight entry points use exactly the same walkers as the render
+  // batches. Check the whole circuit, not only the initial share frame.
+  const shots = W.strolls(g);
+  assert.equal(shots.length, 4);
+  for (const v of shots) {
+    assert.ok(W.visitors(g).includes(v.visitor));
+    assert.deepEqual(v.anchor, v.visitor.at(0).p);
+    const camera = { ...C.initial(g), ...v };
+    for (const [w, h] of [
+      [1260, 800],
+      [390, 844],
+    ]) {
+      for (let d = 0; d < v.visitor.path.length; d += 0.617) {
+        const time = d / v.visitor.speed;
+        const { p } = v.visitor.at(time);
+        const shot = W.follow(g, v.visitor, time, camera, w, h, [0, -0.03], sight);
+        assert.ok(!shot.firstPerson && shot.eye.every(Number.isFinite));
+        const depth = sight(
+          H.add(p, H.up, 0.902),
+          shot.look.map((x) => -x),
+          shot.distance + 0.19,
+        );
+        assert.ok(depth >= shot.distance + 0.17);
+        for (const y of [0, 1.79]) {
+          const [x, h0, z] = shot.project(H.add(p, H.up, y));
+          assert.ok(z > 0 && x > 0 && x < w && h0 > 0 && h0 < h);
+        }
+      }
+    }
+  }
+  // Real toolbar, navigation and activity bounds in both orientations.
+  for (const [w, h, left, right, top, header, bottom] of [
+    [320, 568, 276, 275, 94, 179, 412],
+    [390, 844, 276, 335, 94, 179, 688],
+    [568, 320, 342, 521, 45, 118, 229],
+    [667, 375, 342, 611, 45, 118, 282],
+    [875, 736, 396, 809, 63, 244, 624],
+    [1280, 773, 415, 1217, 64, 259, 659],
+  ]) {
+    const bounds = W.composition(w, h, left, right, top, header, bottom);
+    for (const v of shots) {
+      for (const t of [0, 1.61, 4.97, 12.183]) {
+        const frame = W.follow(g, v.visitor, t, { ...C.initial(g), ...v }, w, h, [0, 0], sight, bounds);
+        const q = v.visitor.at(t);
+        const head = frame.project(H.add(q.p, H.up, 1.79)),
+          feet = frame.project(q.p);
+        near(head[0], bounds.x, 0.01);
+        assert.ok(head[1] >= bounds.top && feet[1] <= bounds.bottom);
+        assert.ok(head[1] > header || head[0] > left);
+        assert.ok(feet[0] < right);
+        if (w === 568) assert.ok(feet[1] - head[1] > 112);
+      }
+    }
+  }
   const testWalk = g.nodeul
     ? ['yard', 'stage', 'court', 'skyway', 'wood']
     : ['view', 'gate', 'water', 'filter', 'reed', 'birch', 'ivy', 'lily', 'pond', 'pavilion'];
@@ -1141,7 +1195,11 @@ for (const key of ['nodeul', 'seonyudo']) {
   assert.equal(new Set(stops.map((v) => v.key)).size, 8);
   // Shareable views carry only allowlisted landmark and light codes.
   // A walkway and its overview can have the same name.
-  const destinations = [...g.names.map((p) => [p, null]), ...stops.map((v) => [null, v]), [null, null]];
+  const destinations = [
+    ...g.names.map((p) => [p, null]),
+    ...[...stops, ...shots].map((v) => [null, v]),
+    [null, null],
+  ];
   const links = new Set();
   for (const [p, v] of destinations) {
     for (const light of [-1, 0, 1, 2, 3]) {
@@ -1161,7 +1219,7 @@ for (const key of ['nodeul', 'seonyudo']) {
       if (p) assert.equal(route.spot, p.code);
       else if (v)
         assert.equal(
-          stops.find((o) => R.spotCode(g, o) === route.spot),
+          [...stops, ...shots].find((o) => R.spotCode(g, o) === route.spot),
           v,
         );
       else assert.equal(route.spot, light < 0 ? '' : 'all');
