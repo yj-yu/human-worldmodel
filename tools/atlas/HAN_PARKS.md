@@ -6,6 +6,10 @@
 - 선유도공원에서는 양화한강공원 쪽 선유교와 양화대교 쪽 입구, 전망대, 옛 정수장 수조, 수생식물원, 소극장, 이야기관을 구분했다. [서울시 공원 소개와 사진](https://english.seoul.go.kr/seonyudo-park-2/)은 구조와 식재를 해석하는 데 참고했다.
 - 지도의 두 좌표가 교차해도 높이가 다르면 걸어서 갈아탈 수 없다. 위치와 경로 확인용 가상 공간이다. 운영 시간이나 현장 접근 가능성은 공원 안내를 확인한다.
 
+## Place links
+
+`#world/{nodeul|seonyudo}/{place}/{morning|noon|sunset|night}` opens a named destination or river view. Omit the last segment for light from the local simulation. Omit both optional segments for the island overview or use `all` as the place to set its light. The reserved `view-` prefix disambiguates `view-ichon` and `view-white` from the walking destinations `ichon` and `white`. Keep published codes stable when adding stops. Unknown valid slugs fall back to the island. The scene uses its default camera and shares no query string, local measurements or route history.
+
 ## Data and attribution
 
 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The [downloadable database](../../src/human_worldmodel/studio3d/assets/hwm_han_data.js) is a derivative database shared under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). After decoding, `globalThis.HWMStudio.HanData` holds the coordinate arrays. The two exports are centred near 37.5166° N, 126.9594° E and 37.5433° N, 126.9006° E. Both are pinned to **2026-12-26 14:27:55 UTC**. Only geometry, selected geometric attributes, and public way identifiers enter the data asset. The application makes no tile requests and needs no site key or location permission.

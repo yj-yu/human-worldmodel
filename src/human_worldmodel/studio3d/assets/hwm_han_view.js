@@ -14,14 +14,14 @@
   const controls = ['orbit', 'eye', 'follow', 'map'];
   const clocks = [480, 780, 1121, 1220];
   const pi = Math.PI;
-  const replaceHash = (name) => {
+  const replaceHash = (hash) => {
     try {
-      root.history.replaceState(root.history.state, '', '#world/' + name);
+      root.history.replaceState(root.history.state, '', hash);
     } catch {
       /* An opaque file export may keep the original hash. */
     }
   };
-  function create({ scope, day, l, park, minutes, save, back, record }) {
+  function create({ scope, day, l, park, minutes, spot, light: initialLight, save, back, record }) {
     const { t } = l;
     const panel = document.createElement('div');
     panel.id = 'hm-han';
@@ -97,6 +97,46 @@
     const lightAt = () => (light < 0 ? dayAt() : clocks[light]);
     const minutesAt = () => l.at(day.start, trial.minute());
 
+    let owned = '',
+      opening = false;
+    const hash = () => R.link(g, choice(selected), lookout(), light);
+    function syncHash() {
+      if (opening || signal.aborted) return;
+      const next = hash();
+      if (owned === next) return;
+      // Respect navigation to another application panel while we close.
+      if (owned && root.location.hash !== owned) return;
+      if (root.location.hash !== next) replaceHash(next);
+      owned = next;
+    }
+    function open(entry) {
+      opening = true;
+      owned = '';
+      pause();
+      dismiss(false);
+      clean = false;
+      flat = dead;
+      requested = !dead;
+      selected = '';
+      light = entry.light ?? -1;
+      transition = null;
+      if (g?.key !== entry.park) load(entry.park, entry.minutes);
+      else camera = C.initial(g);
+      const spot = entry.spot;
+      const vista = vistas.find((v) => R.spotCode(g, v) === spot);
+      if (vista) observe(vista);
+      else if (choice(spot)) focus(spot);
+      // A direct visit should open at the selected view without a fly-over.
+      if (transition) {
+        camera = transition.to;
+        transition = null;
+      }
+      if (!flat && !scene) openGL();
+      opening = false;
+      refresh(true);
+      queue();
+      touch.focus({ preventScroll: true });
+    }
     const displayMode = () => (flat || !scene ? 'map' : camera.mode);
     const pressed = (key, value) => btn(key).setAttribute('aria-pressed', String(value));
     const mark = (key, caption, inner) => {
@@ -118,6 +158,11 @@
       flat = true;
       camera = C.initial(g);
       transition = null;
+      const active = lookout() || choice(selected);
+      if (active) {
+        camera.center = active.anchor.slice();
+        camera.zoom = lookout() ? 1.38 : 3.2;
+      }
       $('busy').hidden = true;
       canvas.hidden = true;
       notice(t('이 기기에서 평면 지도로 산책할 수 있습니다.', 'This device can use the park map.'), 5100);
@@ -262,7 +307,6 @@
       graph = M.create(g);
       panel.dataset.park = k;
       scope.dataset.park = k;
-      if (root.location.hash !== '#world/' + k) replaceHash(k);
       for (const name of names) pressed(name, k === name);
       previous = lastTurn = '';
       rendered = false;
@@ -285,6 +329,10 @@
       );
       if (force || c !== previous) {
         previous = c;
+        syncHash();
+        if (p && !vista) panel.dataset.place = p.code;
+        else delete panel.dataset.place;
+        pressed('share', drawer === 'share');
         panel.dataset.mode = mode;
         panel.dataset.clean = String(clean);
         for (const k of controls) {
@@ -498,6 +546,7 @@
       queue();
     }
     function change(to) {
+      syncHash();
       if (reduced || slow || flat || camera.mode !== 'orbit' || !scene) {
         transition = null;
         camera = to;
@@ -672,6 +721,43 @@
       if (focus && prev) (prev.isConnected ? prev : touch).focus({ preventScroll: true });
       if (g) refresh(true);
     }
+    function linkPanel() {
+      const place = choice(selected) || lookout();
+      const site = dest(g.key, t);
+      const title = place ? site + ' · ' + label(place) : site;
+      const current = new URL(root.location.href);
+      const path = hash();
+      // Strip search parameters, authentication and the local file path.
+      const url = /^https?:$/.test(current.protocol) ? current.origin + current.pathname + path : path;
+      card.innerHTML = `<div class="han-kicker"></div>
+      <p>${t('장소의 기본 구도와 선택한 조명을 공유합니다. 보행 경로와 신체 수치는 링크에 들어가지 않습니다.', 'Shares the preset view and lighting. Your walk and body readings stay private.')}</p>
+      <div class="han-url"><input type="text" id="han-url" aria-label="${t('장소 링크', 'View link')}" readonly>
+      ${button('copy', t('링크 복사', 'Copy link'), icon('link') + t('복사', 'Copy'))}</div>
+      <p id="han-copy-result" role="status"></p>`;
+      card.querySelector('.han-kicker').textContent = title;
+      const input = $('url');
+      input.value = url;
+      input.onclick = () => input.select();
+      if (url === path)
+        $('copy-result').textContent = t(
+          '로컬 파일에서는 주소 뒤에 붙일 부분만 복사합니다.',
+          'Local files share only the part after the page address.',
+        );
+    }
+    async function copyLink() {
+      const input = $('url'),
+        result = $('copy-result');
+      if (!input || !result) return;
+      try {
+        await root.navigator.clipboard.writeText(input.value);
+        result.textContent = t('링크를 복사했습니다.', 'Link copied.');
+      } catch {
+        if (!input.isConnected) return;
+        input.focus({ preventScroll: true });
+        input.select();
+        result.textContent = t('선택된 주소를 복사하세요.', 'Copy the selected address.');
+      }
+    }
     function show(which) {
       if (drawer === which) {
         dismiss();
@@ -685,6 +771,7 @@
         vistas: t('한강 전망', 'River views'),
         record: t('산책 기록', 'Add this walk'),
         light: t('빛과 시간대', 'Light and time'),
+        share: t('장소 링크', 'Share view'),
         about: t('조작과 출처', 'Controls and credits'),
       }[which];
       drawer = which;
@@ -692,6 +779,7 @@
       pop.querySelector('h3').textContent = title;
       pop.setAttribute('aria-label', title);
       const actions = {
+        share: linkPanel,
         vistas: () => {
           card.innerHTML = U.views(vistas, lookout(), t);
         },
@@ -825,7 +913,16 @@
         });
         return save(new Blob([data], { type: 'application/json' }), 'seoul-islands-osm.json');
       }
-      if (k === 'vistas' || k === 'route' || k === 'record' || k === 'light' || k === 'about' || k === 'body')
+      if (k === 'copy') return copyLink();
+      if (
+        k === 'share' ||
+        k === 'vistas' ||
+        k === 'route' ||
+        k === 'record' ||
+        k === 'light' ||
+        k === 'about' ||
+        k === 'body'
+      )
         return show(k);
       if (k === 'visit' && choice(selected)) return edit(choice(selected), false);
       if (k === 'csv') return csv(R.csv(g, trial.path, day), 'walk');
@@ -1061,15 +1158,15 @@
       swaps.clear();
       panel.remove();
       delete scope.dataset.park;
-      if (g && root.location.hash === '#world/' + g.key) replaceHash('home');
+      if (owned && root.location.hash === owned) replaceHash('#world/home');
     }
     try {
-      load(park, minutes);
+      open({ park, minutes, spot, light: initialLight });
     } catch (err) {
       dispose();
       throw err;
     }
-    return { dispose };
+    return { dispose, open };
   }
   S.HanView = Object.freeze({ create });
 })(globalThis);

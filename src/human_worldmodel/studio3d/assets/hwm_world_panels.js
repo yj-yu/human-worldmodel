@@ -747,6 +747,7 @@
         studyViewer = S.SurfaceMap.create(dialog, l);
       } else if (k === 'apartment') {
         arg = null;
+        if (data?.park && active === k && studyViewer?.openParkLink?.(data)) return;
         show(k, t('집에서 생활하기', 'Life at home'), S.HomeView.markup(l), '', true);
         dialog.classList.add('hm-dialog');
         studyViewer = S.HomeLab.create(dialog, st, data || {}, {

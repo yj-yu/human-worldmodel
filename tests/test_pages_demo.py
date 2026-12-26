@@ -280,6 +280,56 @@ def staged_page(demo):
             assert not errors
 
 
+def test_han_place_links_keep_the_private_walk_in_the_current_session(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.goto(base + "?source=private#world/seonyudo/worldcup/night", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#hm-han[data-vista=worldcup][data-light="1220"] [data-han=orbit]:disabled')
+    page.context.set_offline(True)
+
+    def tap(action):
+        page.locator(f'#hm-han [data-han="{action}"]:visible').click()
+
+    def jump(path):
+        page.evaluate("path => location.hash = path", "#world/" + path)
+
+    def url():
+        tap("share")
+        value = page.input_value("#han-url")
+        page.keyboard.press("Escape")
+        return value
+
+    assert url() == base + "#world/seonyudo/worldcup/night"
+    tap("prev-view")
+    assert page.url.endswith("#world/seonyudo/seongsan/night")
+    tap("route")
+    tap("go-ivy")
+    tap("end")
+    page.wait_for_selector('#hm-han[data-metres="883.922"][data-minute="11"]')
+    jump("nodeul/court/morning")
+    page.wait_for_selector('#hm-han[data-place=court][data-light="480"][data-minute="0"]')
+    assert url() == base + "#world/nodeul/court/morning"
+    jump("nodeul/view-ichon")
+    page.wait_for_selector("#hm-han[data-vista=ichon]")
+    jump("nodeul/ichon")
+    page.wait_for_selector("#hm-han[data-place=ichon]:not([data-vista])")
+    jump("seonyudo/ivy/sunset")
+    page.wait_for_selector('#hm-han[data-place=ivy][data-minute="11"][data-metres="883.922"]')
+    assert url() == base + "#world/seonyudo/ivy/sunset"
+    tap("light")
+    tap("clock-0")
+    assert url() == base + "#world/seonyudo/ivy"
+    jump("seonyudo/missing-stop")
+    page.wait_for_function("location.hash === '#world/seonyudo'")
+    assert page.locator("#hm-han[data-place]").count() == 0
+    tap("home")
+    page.wait_for_selector("#hm-han", state="detached")
+    assert page.url.endswith("#world/home")
+    assert page.get_attribute("#hm-root", "data-minute") == "0"
+
+
 def test_han_river_walks_share_the_apartment_clock_and_work_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

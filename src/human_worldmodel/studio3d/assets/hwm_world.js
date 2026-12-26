@@ -2619,7 +2619,7 @@
       });
       panels.packChange(pack.info());
       stage = Stage.stage(host, st, {
-        covered: [
+        covered: !!S.HanRoute.readLink(location.hash) || [
           '#world/home',
           '#world/compose',
           '#world/night',
@@ -2640,9 +2640,7 @@
           '#world/wipe',
           '#world/walk-timing',
           '#world/stroll',
-          '#world/nodeul',
           '#world/han-river',
-          '#world/seonyudo',
           '#world/seonyudo-park',
           '#world/walk-path',
           '#world/home-pancreas',
@@ -2699,9 +2697,7 @@
       ['#world/wipe', ['apartment', { wipe: true }]],
       ['#world/walk-timing', ['apartment', { timing: true }]],
       ['#world/stroll', ['apartment', { stroll: true }]],
-      ['#world/nodeul', ['apartment', { park: 'nodeul' }]],
       ['#world/han-river', ['apartment', { park: 'nodeul' }]],
-      ['#world/seonyudo', ['apartment', { park: 'seonyudo' }]],
       ['#world/seonyudo-park', ['apartment', { park: 'seonyudo' }]],
       ['#world/walk-path', ['apartment', { stroll: 'custom' }]],
       ['#world/home-pancreas', ['apartment', { windowPart: 'FJ2629' }]],
@@ -2763,9 +2759,13 @@
       ['#world/specimen', ['pathway-lab', { trace: true }]],
       ['#world/language', ['model']],
     ]);
+    function publicDestination(hash) {
+      const place = S.HanRoute.readLink(hash);
+      return place ? ['apartment', place] : publicViews.get(hash);
+    }
     let linkedView = false;
     function exitView() {
-      if (!linkedView || !st.active || !publicViews.has(location.hash)) return;
+      if (!linkedView || !st.active || !publicDestination(location.hash)) return;
       linkedView = false;
       homeHash();
     }
@@ -2778,7 +2778,7 @@
       }
     }
     function route() {
-      const destination = publicViews.get(location.hash);
+      const destination = publicDestination(location.hash);
       const layers = location.hash === '#world/layers';
       const need = layers || !!destination || location.hash === '#world' || (!location.hash && config.defaultView);
       if (need !== st.active) {

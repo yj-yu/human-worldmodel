@@ -3,6 +3,7 @@
   'use strict';
   const V = S.WorldView;
   const shapes = {
+    link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L11.8 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.5',
     horizon: 'M2 17h20M3 13l4-5 5 5 4-4 5 4M13 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
     prevView: 'M15 5l-7 7 7 7',
     nextView: 'M9 5l7 7-7 7',
@@ -71,6 +72,7 @@
      ${button('vistas', t('한강 전망', 'River views'), icon('horizon', 17) + t('한강 전망', 'River views'))}
      ${ib('next-view', t('다음 전망', 'Next view'), 'nextView', 15, 'hidden')}
      ${button('visit', t('여기로 걷기', 'Walk here'), icon('walk') + t('여기로 걷기', 'Walk here'), 'hidden')}
+     ${ib('share', t('장소 링크', 'Share view'), 'link', 17)}
    </div>
  </div>
  <div id="han-nav">

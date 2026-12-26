@@ -637,6 +637,38 @@ for (const key of ['nodeul', 'seonyudo']) {
   }
   const stops = S.HanDistrict.vistas(g);
   assert.equal(new Set(stops.map((v) => v.key)).size, 8);
+  // Shareable views carry only allowlisted landmark and light codes.
+  // A walkway and its overview can have the same name.
+  const destinations = [...g.names.map((p) => [p, null]), ...stops.map((v) => [null, v]), [null, null]];
+  const links = new Set();
+  for (const [p, v] of destinations) {
+    for (const light of [-1, 0, 1, 2, 3]) {
+      const hash = R.link(g, p, v, light);
+      assert.ok(!links.has(hash));
+      links.add(hash);
+      const route = R.readLink(hash);
+      assert.equal(route.park, g.key);
+      assert.equal(route.light, light);
+      if (p) assert.equal(route.spot, p.code);
+      else if (v)
+        assert.equal(
+          stops.find((o) => R.spotCode(g, o) === route.spot),
+          v,
+        );
+      else assert.equal(route.spot, light < 0 ? '' : 'all');
+    }
+  }
+  for (const bad of [
+    '#world',
+    '#world/unlisted/yard',
+    '#world/nodeul/../../visit',
+    '#world/seonyudo/%3Cscript%3E',
+    '#world/nodeul/court/23:01',
+    '#world/seonyudo/ivy?minutes=10',
+    '#world/nodeul/court/noon/start',
+  ])
+    assert.equal(R.readLink(bad), null);
+
   for (const v of stops) {
     if (!spans.has(v.key)) continue;
     const [x, , z] = v.anchor;

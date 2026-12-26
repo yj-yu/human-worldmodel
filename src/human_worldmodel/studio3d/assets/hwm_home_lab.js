@@ -643,7 +643,7 @@
       });
     }
     let parkWalk = null;
-    function explorePark({ park, minutes }) {
+    function explorePark({ park, minutes, spot, light }) {
       if (busyNow() || parkWalk) return;
       close(false);
       scene.cancel();
@@ -653,7 +653,7 @@
       panelMode(true);
       try {
         parkWalk = S.HanView.create({
-          scope, day, l, park, minutes, save: a.save,
+          scope, day, l, park, minutes, spot, light, save: a.save,
           back: close,
           record(next, place, distance) {
             // A partial minute can change metres without changing day.at.
@@ -3121,6 +3121,11 @@
       read(text, !!options.gastric);
     }
     return {
+      openParkLink(entry) {
+        if (!parkWalk) return false;
+        parkWalk.open(entry);
+        return true;
+      },
       dispose() {
         const section = scene.sectionView();
         parkWalk?.dispose();
