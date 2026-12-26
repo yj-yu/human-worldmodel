@@ -459,6 +459,16 @@ void main(){
    }
  }else if(A==6||A==18){
    shine=specular(n,ray,28.)*.46;col*=1.+.084*variation;
+ }else if(A==44){
+   // Solid seat boards have physical gaps. Run fibres down the length,
+   // leaving the exposed end grain slightly darker.
+   vec2 fibre=U*vec2(.014,.48);
+   fibre.y+=.012*sin(U.x*6.2+U.y*11.);
+   float grainLine=texture(uNoise,fibre).r;
+   float planed=texture(uNoise,fibre*vec2(1.4,3.6)).a;
+   col*=.87+.22*grainLine+.11*planed;
+   col*=.86+.14*smoothstep(0.,.017+fwidth(U.y),U.y);
+   shine=.034*specular(n,ray,21.);
  }else if(A==8||A==21||A==23){
    vec2 p=A==8?U.yx:U;
    col*=1.+.25*(texture(uNoise,p*vec2(.366,.017)).r-.5)+.12*grainy-.36*seam(p.y*(A==23?3.:6.35),.022);

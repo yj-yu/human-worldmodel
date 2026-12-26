@@ -239,8 +239,12 @@
     }
     function garden() {
       const ridge = (x, z) => S.HanCity.forestLevel(...S.HanParks.nodeulFrame.coord([x, z]));
-      for (const id of g.wood)
-        forest(g.way(id), g.nodeul ? 5.15 : 5.74, false, id === 989393020 ? ridge : null);
+      // Low, spaced crowns behind Nodeul Yard let the river and the
+      // Yeouido skyline show through from the upper rows of the Stand.
+      for (const id of g.wood) {
+        const west = g.nodeul && id !== 989393020;
+        forest(g.way(id), west ? 7.28 : g.nodeul ? 5.15 : 5.74, west, id === 989393020 ? ridge : null);
+      }
       if (!g.nodeul) {
         forest(
           [

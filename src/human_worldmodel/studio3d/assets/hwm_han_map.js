@@ -95,14 +95,14 @@
       }
       rect(court, -11.5, -2.5, 11.65, 21.4);
       rect(small, 19, 4.68, 42.5, 20.5);
-      rect(terrace, -40.5, 22.81, -19, 52.1);
-      for (let j = 1; j <= 12; j++) {
-        const x = -40.5 + (21.5 * j) / 12;
+      const { front, back, blocks } = P.nodeulStand;
+      for (const [a, b] of blocks) rect(terrace, front, a, back, b);
+      for (const { a, b, x, run } of S.HanPavilions.seatRows(g.ground)) {
         ring(
           risers,
           [
-            [x, 22.81],
-            [x, 52.1],
+            [x - run / 2, a],
+            [x - run / 2, b],
           ].map(to),
           false,
         );

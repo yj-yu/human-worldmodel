@@ -464,8 +464,23 @@ for (const key of ['nodeul', 'seonyudo']) {
     near(Math.abs(H.area(p)), a);
   }
   if (g.nodeul) {
-    // The full terrace supports the eastern end of the sky bridge.
-    for (const id of ['roof', 'hall', 'wood']) {
+    const { front, back, blocks, rows, aisles, width } = P.nodeulStand;
+    const seatRows = S.HanPavilions.seatRows(g.ground);
+    assert.equal(seatRows.length, blocks.length * rows);
+    for (const [index, id] of ['stand-steps', 'terrace-steps'].entries()) {
+      const flight = g.byId.get(id);
+      const at = aisles[index];
+      near(width, flight.width);
+      assert.ok(blocks.every(([a, b]) => b <= at - width / 2 || a >= at + width / 2));
+      near(P.gap(P.nodeulFrame.point(front, at, g.ground), flight.points[1]), 0);
+      near(P.gap(P.nodeulFrame.point(back, at, 12.4), flight.points[2]), 0);
+      for (const row of seatRows) {
+        const end = P.mix(flight.points[1], flight.points[2], (row.i + 1) / rows);
+        near(P.gap(end, P.nodeulFrame.point(row.x + row.run * 0.5, at, row.top)), 0);
+      }
+    }
+    // The Stand and the east wing keep their views on portrait screens.
+    for (const id of ['roof', 'hall', 'wood', 'terrace']) {
       const { eye, target } = S.HanPavilions.lens(id);
       const camera = { ...C.initial(g), ...C.viewpoint(eye, target) };
       const view = C.optic(g, camera, pose, 390, 844);
@@ -488,6 +503,9 @@ for (const key of ['nodeul', 'seonyudo']) {
     for (const itinerary of [
       ['skyway', 'hall', 'wood'],
       ['skyway', 'roof', 'wood'],
+      ['yard', 'terrace', 'court'],
+      ['yard', 'stage'],
+      ['yard', 'court'],
     ]) {
       const stops = itinerary.map((n) => g.names.find((p) => p.code === n));
       for (const path of [R.join(g, stops), R.join(g, stops.slice().reverse())]) {

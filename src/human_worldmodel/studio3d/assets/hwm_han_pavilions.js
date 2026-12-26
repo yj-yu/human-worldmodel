@@ -27,8 +27,11 @@
   }
 
   // Match the unroofed parts of the level plaza in plan and 3D.
+  const stand = S.HanParks.nodeulStand;
   const plinth = [
     [-26, -19, -11.5, 21.4],
+    [stand.back, stand.blocks[0][0], -26, stand.blocks.at(-1)[1]],
+    [-26, 21.4, -19, stand.blocks.at(-1)[1]],
     [-11.5, -19, 11.65, -2.5],
     [11.65, -19, 61.4, 27.5],
     [-19, 21.4, 11.65, 27.5],
@@ -197,6 +200,20 @@
       );
     }
   }
+  function seatRows(ground) {
+    const { front, back, blocks, rows } = stand;
+    const run = (back - front) / rows;
+    return blocks.flatMap(([a, b]) =>
+      Array.from({ length: rows }, (_, i) => ({
+        a,
+        b,
+        run,
+        i,
+        x: front + run * (i + 0.5),
+        top: ground + ((12.4 - ground) * (i + 1)) / rows,
+      })),
+    );
+  }
   function nodeul(m, extras, g, green) {
     const { x: ox, z: oz, yaw } = S.HanParks.nodeulFrame;
     const { p, box, slab, text, coord } = operations(m, ox, oz, yaw);
@@ -324,7 +341,7 @@
     barrier(-21.31, -27.84, 1.15, -27.84, 19.47);
     box(-23.9, -22.07, 18.94, 5.61, 4.06, 5.48, slate, M.panel, 0x9c9a94);
     for (const u of [-25.1, -23.65]) fine(u, -19.28, 21.3, 0.44, 0.63, 0.08, iron, M.steel);
-    gallery(-26.51, -2.4, y + 0.13, 11.16, 5.28, pi * 0.5, 2);
+    gallery(-26.51, -11.6, y + 0.13, 11.16, 5.28, pi * 0.5, 2);
     // A two-storey line of gallery fronts and the roof walk facing north.
     box(31.36, 36.59, 12.39, 59.42, 4.79, 17.19, 0xdad5cc, M.panel, 0xc8c0af);
     gallery(30.92, 27.97, 12.43, 58.1, 4.61, pi);
@@ -339,8 +356,8 @@
     gallery(-9.72, -18.64, 12.5, 31.95, 5.24, 0, -1, true);
     gallery(14.48, -13.73, 12.47, 14.54, 5.12, 0, 1, true);
     gallery(35.66, -17.43, 12.47, 23.48, 5.37);
-    gallery(-26.17, 11.82, 5.32, 14.2, 5.18, pi * 0.5);
-    gallery(-19.19, 29.26, 5.32, 12.68, 5.29, pi * 0.5);
+    gallery(-36.47, 33.52, 5.32, 10.1, 3.45);
+    gallery(-19.19, 41.35, 5.32, 12.68, 5.29, pi * 0.5);
     gallery(1.52, 36.37, 12.47, 15.11, 4.67, pi * 0.5);
     for (let i = 0; i < 6; i++) {
       const x = 3.9 + 5.3 * i;
@@ -350,8 +367,8 @@
     }
     // The inclined concrete spine bears the original gallery steps and
     // hides the exposed underside of the landings from the riverside.
-    for (const id of ['book-steps', 'book-landing']) {
-      const t = g.byId.get(id);
+    {
+      const t = g.byId.get('book-landing');
       for (let k = 1; k < t.points.length; k++) {
         const a = t.points[k - 1],
           b = t.points[k];
@@ -361,7 +378,7 @@
           const v = (t.width * 0.5 - 0.09) * side;
           const A = add(add(a, dir, v), up, -0.127),
             B = add(add(b, dir, v), up, -0.127);
-          const low = id === 'book-steps' ? y - 0.2 : deck - 0.27;
+          const low = deck - 0.27;
           m.quad(
             A,
             B,
@@ -400,37 +417,56 @@
     }
     box(-17.51, 14.32, 15.94, 0.15, 0.14, 7.69, chalk, M.steel);
 
-    // The broad west stair looks across the field. The central aisle and
-    // stair to the inner court are routes, the bench rows remain separate.
-    for (let i = 0; i < 12; i++) {
-      const run = 21.5 / 12,
-        x = -40.5 + run * (i + 0.5),
-        top = y + 0.6 * (i + 1);
-      for (const [a, b] of [
-        [22.81, 36.17],
-        [39.83, 52.1],
-      ]) {
-        box(
-          x,
-          (a + b) / 2,
-          y + 0.017,
-          run + 0.006,
-          top - y - 0.017,
-          b - a,
-          i % 3 === 2 ? 0xc6c0b3 : 0xd6cebd,
-          M.panel,
-        );
-        if (i % 2 === 0 || i === 11) {
-          for (let u = 0; u < 3; u++) {
-            box(x - 0.54 + 0.176 * u, (a + b) / 2, top + 0.04, 0.167, 0.124, b - a - 0.38, 0xbd8650, M.wood);
-          }
-          for (const v of [a + 0.37, (a + b) / 2, b - 0.37])
-            fine(x - 0.36, v, top, 0.56, 0.048, 0.103, iron, M.steel);
+    // Nodeul Stand. Two walkable flights divide the stepped seating.
+    // The staggered plank joints stop at the handrails on both sides.
+    for (const { a, b, run, x, top, i } of seatRows(y)) {
+      const z = (a + b) * 0.5,
+        length = b - a;
+      box(
+        x,
+        z,
+        y + 0.017,
+        run + 0.004,
+        top - y - 0.017,
+        length,
+        i % 3 === 2 ? 0xbeb8af : 0xd0c8bb,
+        M.panel,
+        0xdfd9d2,
+      );
+      box(x - run * 0.5 + 0.23, z, top + 0.039, 0.413, 0.093, length - 0.45, 0x8d5936, M.slat, 0xb77d47);
+      for (let k = 0; k < 3; k++) {
+        const u = x - run * 0.5 + 0.094 + 0.14 * k;
+        for (let start = a + 0.21; start < b - 0.26; ) {
+          const end = Math.min(start + (start === a + 0.21 ? 1.43 + 0.73 * ((k + i) % 3) : 2.91), b - 0.21);
+          fine(
+            u,
+            (start + end) * 0.5,
+            top + 0.13,
+            0.134,
+            0.038,
+            end - start - 0.014,
+            [0xab6940, 0xb57741, 0xc58c56, 0xaa6b43][(k + i) % 4],
+            M.slat,
+          );
+          start = end;
         }
       }
+      for (const v of [a + 0.37, z, b - 0.37])
+        fine(x - run * 0.5 + 0.232, v, top, 0.439, 0.041, 0.103, iron, M.steel);
+      // Warm points just below the planks mark each aisle at night.
+      if (i % 2 === 1)
+        for (const v of [a + 0.19, b - 0.19]) {
+          fine(x - run * 0.5 - 0.014, v, top - 0.199, 0.041, 0.109, 0.254, metal, M.steel);
+          fine(x - run * 0.5 - 0.036, v, top - 0.192, 0.019, 0.054, 0.213, 0xffe3b8, M.bulb);
+        }
     }
-    for (const v of [22.76, 52.14])
-      S.HanCity.rail(m, [p(-40.6, v, y + 0.56), p(-19.1, v, deck + 0.57)], 1.05, iron, 2.1, 2);
+    const { front, back, blocks } = stand;
+    for (const v of [blocks[0][0], blocks.at(-1)[1]]) {
+      S.HanCity.rail(m, [p(front, v, y + 0.46), p(back, v, deck + 0.43)], 1.05, iron, 1.95, 3);
+      barrier(back, v, -26, v, deck + 0.04);
+    }
+    barrier(-26, blocks[0][0], -26, -18.86, deck + 0.04);
+    barrier(-26, blocks.at(-1)[1], -19.09, blocks.at(-1)[1], deck + 0.04);
     // An open light well. The railing leaves a gate to the descending
     // stair, and no roof crosses that stair or the pedestrian route below.
     for (const side of [-11.45, 11.6]) barrier(side, -2.47, side, 21.28, deck + 0.02);
@@ -659,13 +695,13 @@
       [163.4, 36.24],
     ])
       lamp(m, p(u, v, 12.406), 4.18);
-    // Large lettering faces the lawn. Paired benches, entrance bollards,
-    // market canopies, shade planting, bus platforms and roof planters.
-    box(-54, 11, y + 0.02, 0.61, 3.43, 17.9, 0x674938, M.wood);
-    text(-54.4, 11, y + 1.82, 0, 12.97, pi * 0.5, 0xfff4db);
-    for (let z = -16; z < 31; z += 6.42) {
-      bench(extras, p(-52.5, z, y + 0.06), yaw + pi * 0.5, 3.45);
-      if (z < 2 || z > 20) green.tree(p(-51.5, z, y + 0.04), 6 + rand() * 2, 0);
+    // A timber sign at the side of the approach leaves an uninterrupted
+    // view from the seats to the lawn and the river beyond it.
+    box(-40.83, -12.4, y + 0.06, 15.43, 2.67, 0.45, 0x674938, M.wood);
+    text(-40.83, -12.15, y + 1.47, 0, 10.45, 0, 0xfff4db);
+    for (let x = -49; x < -27; x += 4.86) {
+      bench(extras, p(x, 36.28, y + 0.06), yaw, 3.45);
+      green.tree(p(x, 38.53, y + 0.061), 5.6 + rand() * 2.1, 0);
     }
     for (const v of [-38, -27])
       for (const u of [-51, -45, -39]) green.tree(p(u, v, y + 0.04), 4.93 + rand() * 1.48, 0);
@@ -691,10 +727,10 @@
     ])
       green.tree(p(x, z, y), 5.2 + rand() * 1.6, 1);
     for (const [x, z] of [
-      [-43.4, -14],
-      [-43, -7],
-      [-45, 5],
-      [-44, 12],
+      [-50.3, -13.6],
+      [-52, -10.2],
+      [-25, 36.1],
+      [-22.8, 48],
     ]) {
       green.tree(p(x, z, y + 0.08), 5.26 + rand() * 1.84, 0);
       green.cover(p(x, z, y + 0.05), 0.75 + rand() * 0.6, 6, 3.72);
@@ -720,8 +756,8 @@
       [-33.4, -25.7, 7.82, 0x98a744],
       [-39.1, -36.9, 8.46, 0xabc576],
       [-31.1, -17.64, 6.6, 0xc48d40],
-      [-35.7, -5, 8.37, 0x92a84d],
-      [-36, 3.73, 6.91, 0xa4b366],
+      [-35.7, -8.75, 6.37, 0x92a84d],
+      [-29, 43.73, 6.91, 0xa4b366],
       [-40.9, 46.4, 6.35, 0x8da354],
       [-47.8, 44.71, 6.93, 0x9dba6b],
     ]) {
@@ -775,10 +811,11 @@
   }
   function lens(code) {
     const p = S.HanParks.nodeulFrame.point;
+    if (code === 'terrace') return { eye: p(-33.48, 10.76, 12.98), target: p(-91, 16.68, 6.48) };
     if (code === 'wood') return { eye: p(171.1, 2.54, 14.26), target: p(190, 2.3, 13.45) };
     if (code === 'roof') return { eye: p(181.48, -62.35, 29), target: p(164.716, -26.2975, 19.947) };
     if (code === 'hall') return { eye: p(166.37, 11.63, 14.4), target: p(155.82, -6.54, 15.31) };
     return null;
   }
-  S.HanPavilions = Object.freeze({ lens, operations, draw, plinth, eastParking, forestRoof });
+  S.HanPavilions = Object.freeze({ lens, operations, draw, seatRows, plinth, eastParking, forestRoof });
 })(globalThis.HWMStudio);

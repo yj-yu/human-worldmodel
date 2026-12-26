@@ -88,16 +88,17 @@ for (const [key, km] of [
     const routeBetween = (a, b) => R.join(g, [at(a), at(b)]);
     const ways = (path) => [...new Set(path.spans.map((s) => s.edge.way))];
     const yard = routeBetween('yard', 'court');
-    near(yard.length, 191.682, 0.001);
-    assert.deepEqual(ways(yard), [
-      989393034,
-      'yard-apron',
-      'terrace-steps',
-      'west-arcade',
-      'nodeul-square',
-      'sunken-steps',
-      'courtyard',
-    ]);
+    near(yard.length, 193.703, 0.001);
+    // Either side of the Stand gives an equally short route.
+    for (const aisle of ['stand-steps', 'terrace-steps']) {
+      const via = R.join(g, [at('yard'), R.point(g.byId.get(aisle).edges[1], 0.5), at('court')]);
+      near(via.length, yard.length);
+      const path = ways(via);
+      assert.deepEqual(path.slice(0, 3), [989393034, 'yard-apron', aisle]);
+      assert.deepEqual(path.slice(-4), ['west-arcade', 'nodeul-square', 'sunken-steps', 'courtyard']);
+    }
+    assert.ok(!g.byId.has('book-steps'));
+    near(routeBetween('yard', 'stage').length, 138.136, 0.001);
     assert.deepEqual(ways(routeBetween('stage', 'cross')), ['book-landing', 'west-arcade', 'nodeul-square']);
     // Neither the court nor the skybridge is at the height of the square.
     const ascent = routeBetween('court', 'skyway');
@@ -111,7 +112,7 @@ for (const [key, km] of [
       816969707,
     ]);
     near(ascent.length, 222.558, 0.001);
-    near(routeBetween('yard', 'roof').length, 321.847, 0.001);
+    near(routeBetween('yard', 'roof').length, 348.154, 0.001);
     near(routeBetween('skyway', 'roof').length, 93.623, 0.001);
     near(routeBetween('skyway', 'wood').length, 255.756, 0.001);
     const edge = routeBetween('roof', 'wood');

@@ -71,6 +71,20 @@
     };
   }
   const seonyuFrame = Object.freeze(frame(-30, -25, 0.573));
+  // The Stand faces the open lawn. The route, plan and seat geometry
+  // share both aisles and their landings in the Nodeul frame.
+  const nodeulStand = Object.freeze({
+    front: -51.8,
+    back: -30.2,
+    rows: 16,
+    aisles: [7, 22.1],
+    width: 3.4,
+    blocks: [
+      [-4.65, 5.28],
+      [8.72, 20.38],
+      [23.82, 33.32],
+    ],
+  });
   const nodeulFrame = Object.freeze(frame(-148, -146, 0.444));
   function pairs(values, scale = 10) {
     const points = [];
@@ -235,13 +249,6 @@
       trail(position(1185468009, 0), position(1185468009, 1), 2.63);
       // Approximate, explicitly marked links fill short gaps between mapped
       // nodes. They are separately identified in route exports.
-      path('book-steps', 'stairs', 4.5, [
-        position(989393034, 0),
-        [-190, ground, -147],
-        [-179, 9.7, -154],
-        flat([-179, 9.7, -154], position(816969706, 0), 3.58),
-        position(816969706, 0),
-      ]);
       path('plaza', 'square', 3.6, [position(1370236428, 6), [-60, deck, -173], position(946008036, 13)]);
       // The square and the sunken courtyard are on different floors.
       // Every named link here is an authored passage, in the local
@@ -260,9 +267,39 @@
         sky(147.38, 0.37),
         position(1185468008, 1),
       ]);
-      path('yard-apron', 'square', 3.2, [position(989393034, 0), yard(-48.7, 38), yard(-44, 38)]);
-      path('terrace-steps', 'stairs', 3.4, [yard(-44, 38), yard(-40.5, 38), plaza(-19, 38), plaza(-15, 38)]);
-      path('west-arcade', 'square', 3.55, [plaza(-15, 38), plaza(-15, 23), plaza(-15, 7), plaza(-15, -6)]);
+      const { front, back, aisles, width } = nodeulStand;
+      const [north, south] = aisles;
+      // The aisle treads climb the same 7.2 m as the full-width rows.
+      // Join the two ends of the mapped lawn path at grade along the
+      // apron. There is no diagonal shortcut through the seats.
+      path('yard-apron', 'square', 3.2, [
+        position(989393034, 0),
+        yard(-55.2, 37),
+        yard(-55.2, south),
+        yard(-55.2, north),
+        yard(-55.2, -43),
+        position(989393034, -1),
+      ]);
+      path('terrace-steps', 'stairs', width, [
+        yard(-55.2, south),
+        yard(front, south),
+        plaza(back, south),
+        plaza(-26.5, south),
+      ]);
+      path('stand-steps', 'stairs', width, [
+        yard(-55.2, north),
+        yard(front, north),
+        plaza(back, north),
+        plaza(-26.5, north),
+      ]);
+      path('stand-landing', 'square', 2.9, [plaza(-26.5, north), plaza(-23.7, 7)]);
+      path('stand-walk', 'square', 3.3, [plaza(-26.5, south), plaza(-26.5, north)]);
+      path('west-arcade', 'square', 3.55, [
+        plaza(-26.5, south),
+        plaza(-15, south),
+        plaza(-15, 7),
+        plaza(-15, -6),
+      ]);
       path('book-landing', 'stairs', 3.5, [
         plaza(-15, 7),
         plaza(-23.7, 7),
@@ -297,8 +334,19 @@
         plaza(67, -42),
         position('plaza', 1),
       ]);
+      // Ease the camera into the turn at the lawn, the two landings
+      // and the gallery. A long portrait follow radius would otherwise
+      // jump across the stair rails and the inside of the sunken court.
+      trail(position('yard-apron', 0), position('yard-apron', 3), 5.67);
+      trail(position('book-landing', 1), position('book-landing', 3), 5.46);
+      trail(position('book-landing', 3), position('book-landing', -1), 5.6);
+      trail(position('west-arcade', 1), position('west-arcade', -1), 5.91);
+      trail(position('west-arcade', 2), position('west-arcade', 2), 4.42);
+      trail(position('nodeul-square', 0), position('nodeul-square', 1), 4.95);
+      trail(position('sunken-steps', 1), position('sunken-steps', 2), 3.21);
+      trail(position('courtyard', 0), position('courtyard', 1), 3.05);
       title('yard', '잔디마당', 'Nodeul Yard', 989393034, 1, 1.22, 80, [-211, 6, -176]);
-      title('terrace', '잔디마당 계단', 'Lawn steps', 'terrace-steps', 3, 1.81, 54, site(-28, 33, 10));
+      title('terrace', '노들스탠드', 'Nodeul Stand', 'terrace-steps', 3, 1.81, 54, site(-33.4, 15.1, 11.72));
       title('stage', '라이브하우스', 'Live House', 816969706, 0, 1.16, 68, site(12, -30, 18));
       title('cross', '노들스퀘어', 'Nodeul Square', 'nodeul-square', 2, 1.27, 63, site(9, 4, 13));
       title('court', '아래뜰', 'Sunken court', 'courtyard', 2, 0.93, 36, site(1, 9, 7));
@@ -503,6 +551,7 @@
     create,
     frame,
     nodeulFrame,
+    nodeulStand,
     seonyuFrame,
     coordinate,
     polygon,

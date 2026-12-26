@@ -328,11 +328,12 @@
         const side = r.map((s) => s[j]);
         if (high || steps) {
           const margin = t.id === 1279933079 ? 3.47 : t.id === 1185468007 ? 2.4 : 3.37;
-          // The apron and book stairs split at an acute angle. Keep the
-          // first handrail back until the two pedestrian widths clear.
           // Set back the upper walkway rail to the inner stair jamb.
-          const start = t.id === 'book-steps' ? 10.4 : t.id === 816969706 && j === 1 ? 5.26 : margin;
-          const span = shorten(side, start, t.id === 'book-landing' ? 8.01 : margin);
+          const start = t.id === 816969706 && j === 1 ? 5.26 : margin;
+          // Keep the cross aisle open on the book landing. Only the
+          // flight up from the plaza needs a rail at the T junction.
+          const span =
+            t.id === 'book-landing' ? shorten(side.slice(2), 0, 8.01) : shorten(side, start, margin);
           if (span.length > 1) rail(m, span, 1.08, 0x655445, 3.15, 3);
           if (kind === 'ramp')
             along(
