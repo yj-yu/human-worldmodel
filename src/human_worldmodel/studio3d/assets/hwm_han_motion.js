@@ -247,8 +247,11 @@
     const batches = new Map(),
       groups = fleet(g, traffic);
     const walk = R.circuit(g);
+    const groupsOnField = S.HanFootball?.practice(g) || [];
+    const fieldCenter = g.names.find((p) => p.code === 'pitch')?.anchor;
     const addBatch = (name, mesh) => batches.set(name, movingBatch(mesh, upload));
     for (const name of ['car', 'bus', 'train']) addBatch(name, vehicle(name));
+    let atFeet, underBall;
     const parked = [];
     if (g.nodeul) {
       const frame = P.nodeulFrame;
@@ -297,6 +300,26 @@
           batches.get(pose).items.push(...p, facing, ...color);
         }
       }
+      if (atFeet) atFeet.items.length = underBall.items.length = 0;
+      if (groupsOnField.length && setting !== 'quiet' && P.gap(view.eye, fieldCenter) < 288) {
+        if (!atFeet) {
+          atFeet = movingBatch(S.HanFootball.shade(false), upload);
+          underBall = movingBatch(S.HanFootball.shade(true), upload);
+        }
+        for (const [i, group] of groupsOnField.entries()) {
+          const { players, ball } = group.sample(clock + group.wait + i * 1.47);
+          for (const { p, yaw, key, style, tint } of players) {
+            const name = 'player/' + style + '/' + key;
+            if (!batches.has(name))
+              addBatch(name, S.HanVisitors.body('player' + style, S.HanFootball.rig(key, style)));
+            batches.get(name).items.push(...p, yaw, ...tint);
+            atFeet.items.push(...p, yaw, 1, 1, 1);
+          }
+          if (!batches.has('ball')) addBatch('ball', S.HanFootball.ball());
+          batches.get('ball').items.push(...ball.p, ball.yaw, ball.roll, 0, 0);
+          underBall.items.push(...add(ball.p, up, -S.HanFootball.radius), ball.yaw, 1, 1, 1);
+        }
+      }
       if (setting !== 'quiet')
         for (const { start, speed, tint } of visitors) {
           const u = wrap(start + speed * clock, walk.length);
@@ -329,7 +352,11 @@
       for (const [name, batch] of batches) if (!mirror || typeof name === 'string') batch.draw(u, vp);
       if (model && !mirror) actor.draw(u, model);
     }
-    return { update, draw };
+    function contacts(u, vp) {
+      atFeet?.draw(u, vp);
+      underBall?.draw(u, vp);
+    }
+    return { update, draw, contacts };
   }
   S.HanMotion = Object.freeze({ create, track, fleet, vehicle, pedestrian, avatar, movingBatch });
 })(globalThis.HWMStudio);

@@ -202,8 +202,12 @@ def obstacles(g):
         polygon(coords)
         for _, _, *coords in g["city"] + district["skyline"] + district["grounds"]
     ]
-    if "64989671" in g["ways"]:
-        avoid.append(sh.Polygon(np.array(g["ways"]["64989671"]).reshape(-1, 2) * 0.1))
+    # Moving a park or a building from the simplified backdrop to
+    # the walkable scene must not open a gap in the exclusion mask.
+    for way in (64989671, 278144934, 285364014, 285364015, 285364016,
+                1037319493, 299177417):
+        if str(way) in g["ways"]:
+            avoid.append(polygon(np.array(g["ways"][str(way)]) * 0.1))
     for _, width, *coords in g["roads"] + district["paths"]:
         avoid.append(
             sh.buffer(

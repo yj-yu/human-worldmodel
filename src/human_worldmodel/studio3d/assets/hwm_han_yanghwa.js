@@ -17,14 +17,7 @@
     const [, , , a, b] = g.way(828792406);
     return frame(...a, Math.atan2(b[1] - a[1], b[0] - a[0]));
   }
-  function tools(m, local) {
-    const { point: p, yaw } = local;
-    const box = (x, z, y, w, h, d, c, mat = M.steel) => m.box(p(x, z, y), w, h, d, c, mat, yaw, c, true);
-    const rod = (a, b, r = 0.035, c = ivory, k = M.steel, t = r) =>
-      m.rod(p(...a), p(...b), r, c, k, 6, t, true);
-    const bar = (a, b, w, h, c = ivory, k = M.steel) => m.beam(p(...a), p(...b), w, h, c, k);
-    return { p, box, rod, bar };
-  }
+  const tools = H.framed;
   // V-section topsides and a flared bow. The narrow waterline and cabin
   // use the same station offsets so small boats can share a mooring plan.
   function launch(m, d, f, c, scale = 1) {

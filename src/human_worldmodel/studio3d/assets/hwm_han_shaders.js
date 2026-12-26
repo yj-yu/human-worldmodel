@@ -199,6 +199,11 @@ void main(){
   N=mat3(uModel)*N;
   A=A==23?25:A==24||A==20?26:A==28||A==29?27:0;
  }else if(uKind==2){
+  if(A==56){
+    float spin=aTint.x;
+    mat2 roll=mat2(cos(spin),sin(spin),-sin(spin),cos(spin));
+    P.xy=roll*P.xy;N.xy=roll*N.xy;
+  }
   if(U.x < -10.){
    // Rotate the whole chain (including anything in the hand)
    // and its normals around a fixed shoulder in the local frame.
@@ -331,6 +336,36 @@ float joint(float v){
   // The light pool depends on distance to the installation, and has
   // no effect on illumination with the ordinary park selected.
   const activity = `
+// Signed distance to the painted lines in metres. Integrate across
+// the pixel footprint in both the moving and still surface passes. No
+// separate coplanar strips to fight the turf at grazing angles.
+float marking(float d,float width){
+ float w=max(.003,fwidth(d)), a=d-.5*w, b=d+.5*w;
+ return clamp((min(b,width)-max(a,-width))/w,0.,1.);
+}
+float perimeter(vec2 p,vec2 size){
+ vec2 q=abs(p)-size;
+ return max(q.x,q.y);
+}
+vec3 footballTurf(vec2 uv,vec3 c){
+ vec2 q=abs(uv),s=vec2(37.97,25.50),goal=s-q;
+ float pitch=perimeter(uv,s);
+ float a=marking(pitch,.074);
+ float details=marking(uv.x,.071);
+ details=max(details,marking(length(uv)-7.5,.071));
+ details=max(details,marking(perimeter(vec2(goal.x,q.y),vec2(14.,16.1)),.069));
+ details=max(details,marking(perimeter(vec2(goal.x,q.y),vec2(4.86,8.614)),.069));
+ float area=length(vec2(goal.x-9.78,q.y));
+ details=max(details,marking(area-7.5,.067)*smoothstep(13.97,14.1,goal.x));
+ details=max(details,marking(length(goal)-1.035,.069));
+ details=max(details,marking(min(area,length(q)),.189));
+ float band=uv.x/11.70, aa=max(.001,fwidth(band));
+ float stripe=1.-smoothstep(.25-min(.25,aa*.5),.25+min(.25,aa*.5),abs(fract(band-.25)-.5));
+ c*=mix(.94,1.04,mix(stripe,.5,smoothstep(.34,.95,aa)));
+ c*=.918+.16*texture(uNoise,uv*.287).g;
+ float coverage=max(a,details*(1.-smoothstep(-.015,.09,pitch)));
+ return mix(c,vec3(.965,.956,.894),coverage);
+}
 uniform vec4 uShow;
 vec3 spill(vec3 p){
  if(uShow.w<.001)return vec3(0.);
@@ -388,6 +423,18 @@ uniform vec3 uEye;
 void main(){
  vec2 v=2.*U-1.;
  float gain;
+ if(A==54){
+   // Screen-space coverage for a knotted goal net. As the threads
+   // become subpixel, converge to their mean opacity to avoid moiré.
+   vec2 cells=U/.132;
+   vec2 d=abs(fract(cells+.5)-.5),w=max(fwidth(cells),vec2(.001));
+   vec2 fine=clamp((.029+.5*w-d)/w,0.,1.);
+   fine=mix(fine,vec2(.058),smoothstep(.23,.89,w));
+   float coverage=1.-(1.-fine.x)*(1.-fine.y);
+   float a=.73*coverage;
+   color=vec4(C*a*(.5+.5*uDay),a);
+   return;
+ }
  if(A==53){
    // One outward face per window. Moving the lens changes both
    // the reflection and the view through to the physical interior.
@@ -537,6 +584,8 @@ void main(){
    col*=.79+.265*mulch+.14*variation+.21*grainy;
    col*=.92+.16*texture(uNoise,P.xz*.58).a;
    col.gb+=vec2(.052,.037)*(breakup.g-.50);
+ }else if(A==55){
+   col=footballTurf(U,col);
  }else if(A==2||A==9){
    vec2 b=pt*(A==2?vec2(2.4,4.8):vec2(4.,10.));
    b.x+=.5*mod(floor(b.y),2.);
@@ -826,6 +875,8 @@ void main(){
    col=mix(mix(vec3(.49,.58,.36),vec3(.193,.337,.183),c.x),vec3(.46,.49,.49),c.y);
  }else if(A==1){
    col*=.82+.197*texture(uNoise,P.xz*.008).g;
+ }else if(A==55){
+   col=footballTurf(U,col);
  }else if(A==3||A==8||A==21){
    float z=A==3?U.x:A==8?U.x*6.35:U.y*6.35;
    float d=abs(fract(z+.5)-.5);

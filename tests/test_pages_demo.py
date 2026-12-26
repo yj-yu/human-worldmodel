@@ -326,6 +326,46 @@ def test_han_yanghwa_trip_stays_on_the_bank_and_uses_the_shared_clock(staged_pag
     page.wait_for_selector('#hm-root[data-minute="6"]')
 
 
+def test_han_nodeul_round_trip_and_two_bridge_sidewalks_on_phone(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/nodeul/practice/noon", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-han[data-place=practice] [data-han=orbit]:disabled")
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hm-han [data-han="{key}"]:visible').click()
+
+    tap("route")
+    assert "노들나루 왕복" in page.inner_text("#han-card")
+    assert page.eval_on_selector("#han-card", "e => e.scrollWidth <= e.clientWidth")
+    tap("shore")
+    page.wait_for_selector('#hm-han[data-length="2223.844"]')
+    tap("end")
+    page.wait_for_selector('#hm-han[data-minute="29"][data-metres="2223.844"]')
+    tap("route")
+    tap("undo")
+    page.wait_for_selector('#hm-han[data-minute="0"][data-metres="0.000"]')
+    tap("route")
+    tap("place-station")
+    tap("visit")
+    tap("end")
+    page.wait_for_selector('#hm-han[data-minute="11"][data-metres="860.804"]')
+    tap("route")
+    tap("undo")
+    page.wait_for_selector('#hm-han[data-minute="0"][data-metres="0.000"]')
+    tap("route")
+    tap("go-jeong")
+    tap("end")
+    page.wait_for_selector('#hm-han[data-minute="13"][data-metres="984.211"]')
+    tap("record")
+    tap("apply")
+    page.wait_for_selector('#hm-root[data-minute="13"]')
+
+
 def test_han_park_settings_keep_the_walk_and_body_clock_separate(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

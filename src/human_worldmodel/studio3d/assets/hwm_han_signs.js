@@ -26,6 +26,13 @@
     ['공원 매점', 'PARK STORE'],
     ['승강기', 'ELEVATOR'],
     ['한강 수변길', 'RIVER WALK'],
+    ['노들나루공원', 'NODEULNARU PARK'],
+    ['9   노들역   2', '918   NODEUL   ·   EXIT 2'],
+    ['용양봉저정', 'YONGYANGBONGJEOJEONG'],
+    ['인조잔디구장', 'FOOTBALL FIELD'],
+    ['음수대', 'DRINKING FOUNTAIN'],
+    ['한강 가는 길', 'TO THE HAN RIVER'],
+    ['스카이 스위트', 'SKY SUITE'],
   ];
   const rows = Math.ceil(signs.length / 2);
   let cached;

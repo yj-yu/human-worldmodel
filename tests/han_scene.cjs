@@ -2,7 +2,7 @@
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
 // every 38 cm or less at the centre, 36 cm either side, and at both ends.
 const assert = require('node:assert/strict');
-for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_green han_signs han_pavilions han_garden han_yanghwa han_visitors han_stage han_lights han_motion han_shaders han_render'.split(
+for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_green han_signs han_pavilions han_garden han_yanghwa han_naru han_visitors han_football han_stage han_lights han_motion han_shaders han_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -28,6 +28,18 @@ for (const key of ['nodeul', 'seonyudo']) {
   scene('district', () => S.HanDistrict.structures(m, g, traffic));
   scene('rooms', () => S.HanPavilions.draw(m, d, g, green));
   scene('garden', () => S.HanGarden.draw(m, d, g, green));
+  let nets;
+  scene('naru', () => {
+    nets = S.HanNaru.draw(m, d, g, green);
+  });
+  if (g.nodeul) {
+    const { indices: idx, vertices: v } = nets;
+    assert.ok(idx.length >= 32 * 6 && idx.every((i) => i < v.length / 12));
+    assert.ok(v.every(Number.isFinite));
+    const materials = new Set();
+    for (let i = 0; i < v.length; i += 12) materials.add(v[i + 9]);
+    assert.deepEqual(materials, new Set([H.M.net, H.M.pane]));
+  } else assert.equal(nets, undefined);
   let glass;
   scene('yanghwa', () => {
     glass = S.HanYanghwa.draw(m, d, g, green);
@@ -125,7 +137,14 @@ for (const key of ['nodeul', 'seonyudo']) {
   }
   for (const edge of edges) register(edge);
   let stamp = 0;
-  for (const mesh of [mainMesh, fineMesh]) {
+  // Urban context used to be outside the hit check even at the two
+  // bridge approaches. Keep it in the same collision pass, including
+  // tall structures with ground floors well below the deck.
+  const context = S.HanCity.context(g);
+  const floor = Math.min(...g.knots.map((n) => n.p[1]));
+  const sourceAt = (mesh, i) =>
+    mesh === context ? 'context' : mesh === fineMesh ? 'detail' : sources.find((s) => s[0] > i)[1];
+  for (const mesh of [mainMesh, fineMesh, context]) {
     const { vertices: vs, indices: ii } = mesh;
     for (let k = 0; k < ii.length; k += 3) {
       const i = 12 * ii[k],
@@ -133,6 +152,7 @@ for (const key of ['nodeul', 'seonyudo']) {
         t = 12 * ii[k + 2];
       const mat = vs[i + 9];
       if (mat === H.M.leaf) continue;
+      if (mesh === context && Math.max(vs[i + 1], vs[j + 1], vs[t + 1]) < floor) continue;
       const a = vs[i],
         b = vs[i + 2],
         c = vs[j],
@@ -162,7 +182,7 @@ for (const key of ['nodeul', 'seonyudo']) {
               const e = segment.edge;
               hits.push({
                 way: e.way,
-                source: (mesh === fineMesh ? 'detail' : sources.find((s) => s[0] > ii[k])[1]) + '/' + mat,
+                source: sourceAt(mesh, ii[k]) + '/' + mat,
                 position: P.mix(e.a.p, e.b.p, hit[0] / segment.length),
                 side: hit[1],
                 height: hit[2],
@@ -178,7 +198,7 @@ for (const key of ['nodeul', 'seonyudo']) {
               const top = vs[i + 1] * (1 - u - v) + vs[j + 1] * u + vs[t + 1] * v - p.h;
               if (top <= 2.03 && top > p.base) {
                 p.base = top;
-                p.source = (mesh === fineMesh ? 'detail' : sources.find((s) => s[0] > ii[k])[1]) + '/' + mat;
+                p.source = sourceAt(mesh, ii[k]) + '/' + mat;
               }
             }
           }
@@ -198,6 +218,71 @@ for (const key of ['nodeul', 'seonyudo']) {
   for (const pt of outline) {
     assert.equal(pt.length, 2);
     assert.ok(P.inside(pt, g.way(g.nodeul ? 989393021 : 304321896)));
+  }
+  // Practice belongs to the scene clock. Check samples in mixed
+  // order so a hidden animation integrator cannot creep into the day.
+  const training = S.HanFootball.practice(g);
+  assert.equal(training.length, g.nodeul ? 2 : 0);
+  if (g.nodeul) {
+    const field = S.HanDistrict.rectangle(g.way(278144934));
+    const radius = S.HanFootball.radius,
+      surface = S.HanNaru.turf;
+    const ball = S.HanFootball.ball();
+    assert.equal(ball.indices.length, 180 * 3);
+    assert.ok(ball.indices.every((i) => i < ball.vertices.length / 12));
+    for (let j = 0; j < ball.vertices.length; j += 12)
+      near(Math.hypot(...ball.vertices.subarray(j, j + 3)), radius);
+    const states = new Set();
+    for (const trial of training) {
+      const { wait, duration, period, length, sample } = trial;
+      const original = sample(0.95);
+      near(P.gap(sample(-0.88).ball.p, sample(period - 0.88).ball.p), 0);
+      for (let n = 0; n <= 5; n++) {
+        const release = n * (wait + duration) + wait;
+        const { players, ball } = sample(release);
+        assert.equal(players.length, 5);
+        const kicker = players[n % 5];
+        assert.equal(kicker.key, 21);
+        const stance = H.frame(kicker.p[0], kicker.p[2], kicker.yaw);
+        // Tangency at the actual front of the raised boot, not the hip.
+        near(P.gap(stance.point(0.119 + 0.17, 0.119, surface + 0.058), ball.p), radius, 0.006);
+        near(P.gap(ball.p, sample(release - 1e-4).ball.p), 0);
+        near(P.gap(ball.p, sample(release + duration).ball.p), length);
+        near(P.gap(ball.p, sample(release + duration / 2).ball.p), length * 0.53375);
+      }
+      let last;
+      for (let frame = 0; frame < period * 90; frame++) {
+        const { ball, players } = sample(frame / 90);
+        near(ball.p[1], surface + radius);
+        if (last) assert.ok(P.gap(last, ball.p) < 15 / 90);
+        last = ball.p;
+        for (const [idx, { p, key }] of players.entries()) {
+          assert.ok(Number.isInteger(key) && key >= 0 && key < 30);
+          states.add(key);
+          near(p[1], surface);
+          const [x, z] = field.coord([p[0], p[2]]);
+          assert.ok(Math.abs(x) < 37.97 && Math.abs(z) < 25.5);
+          for (let i = 0; i < idx; i++) assert.ok(P.gap(p, players[i].p) > 2);
+        }
+      }
+      assert.deepEqual(sample(0.95), original);
+    }
+    assert.equal(states.size, 30);
+    for (let key = 0; key < 30; key++)
+      for (let slim = 0; slim < 2; slim++) {
+        const rig = S.HanFootball.rig(key, slim);
+        const hip = (slim ? 0.865 : 0.924) - rig.lower;
+        for (const s of [-1, 1]) {
+          const pelvis = [0, hip, s * 0.087],
+            { foot, knee } = rig.legs(pelvis, s);
+          near(P.gap(knee, foot), slim ? 0.409 : 0.435);
+          near(P.gap(knee, pelvis), slim ? 0.409 : 0.435);
+          assert.ok(foot[1] >= 0.085);
+        }
+        const model = S.HanVisitors.body('player' + slim, rig);
+        assert.ok(model.vertices.every(Number.isFinite));
+        assert.ok(model.indices.every((i) => i < model.vertices.length / 12));
+      }
   }
   let before = 0;
   const poses = new Set();
@@ -501,14 +586,14 @@ for (const key of ['nodeul', 'seonyudo']) {
   auditRanges(mainMesh, ii, 0, views);
   auditRanges(mainMesh, lod, ii.length, views);
   auditRanges(fineMesh, fineMesh.indices, 0, views);
-  for (const mesh of [S.HanCity.context(g), S.HanCity.relief(g)]) auditRanges(mesh, mesh.indices, 0, views);
+  for (const mesh of [context, S.HanCity.relief(g)]) auditRanges(mesh, mesh.indices, 0, views);
 
   assert.ok(lod.length > 0 && lod.length < ii.length * 0.82 && lod.every((i) => i < vs.length / 12));
   for (const { vertices, indices } of [
     { vertices: vs, indices: ii },
     fineMesh,
     S.HanCity.relief(g),
-    S.HanCity.context(g),
+    context,
     ...['bus', 'car', 'train'].map(S.HanMotion.vehicle),
     S.HanMotion.pedestrian(2),
   ]) {

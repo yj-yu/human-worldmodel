@@ -9,7 +9,7 @@
     0xeee6d3, 0x28393c, 0x966658, 0x425665, 0x526857, 0xf0eee9, 0x8f4939, 0x292834, 0xe5ae69, 0x556e93,
     0xe5dfdc, 0x889196, 0x91aba2, 0xcf9391, 0xafa3cb,
   ];
-  function body(pose) {
+  function body(pose, player = null) {
     const m = H.writer(),
       { rod, box } = m,
       arms = [];
@@ -29,8 +29,16 @@
       denim = sample % 3 === 0 ? 0x283540 : slim ? 0x3a4965 : 0x49474a,
       shoe = sample % 2 ? 0xe7e3d7 : 0xa49583;
     const thin = slim ? 0.91 : 1;
-    const hip = low ? 0.12 : slim ? 0.865 : 0.924;
-    const lean = crew ? 0.181 : picnic ? 0.106 : low && sample % 2 === 0 ? 0.09 : 0.013;
+    const hip = (low ? 0.12 : slim ? 0.865 : 0.924) - (player?.lower || 0);
+    const lean = player
+      ? player.lean
+      : crew
+        ? 0.181
+        : picnic
+          ? 0.106
+          : low && sample % 2 === 0
+            ? 0.09
+            : 0.013;
     const collar = hip + (slim ? 0.472 : 0.501);
     const cross = (a, b, r, c, t = r, k = 0, n = 6) => rod(a, b, r, c, k, n, t, true);
     // Closed contours in the sagittal and transverse planes. Change
@@ -199,32 +207,85 @@
     const drop = pose.startsWith('seat-low') ? 0.384 : pose.startsWith('seat-bench') ? 0.474 : 0.599;
     for (const side of [-1, 1]) {
       const pelvis = [0, hip, side * 0.087];
-      const knee = picnic
-        ? [0.23, 0.197, 0.318 * side]
-        : seated
-          ? [0.391, 0.478 - drop, side * 0.115]
-          : [0.042 * side, 0.464, 0.112 * side];
-      const foot = picnic
-        ? [0.405, 0.085, 0.074 * side]
-        : seated
-          ? [0.467, 0.086 - drop, side * 0.132]
-          : [-0.081 * side, 0.085, side * 0.139];
-      cross(pelvis, knee, 0.101 * thin, denim, 0.078 * thin, 0, 5);
-      cross(knee, foot, 0.079 * thin, denim, 0.048 * thin, 0, 5);
-      box(
-        [foot[0] + 0.051, foot[1] - 0.078, foot[2]],
-        0.224,
-        0.087,
-        0.119,
-        shoe,
-        0,
-        picnic ? side * 1.52 : side * 0.104,
-      );
+      const leg = player?.legs(pelvis, side);
+      const knee = leg
+        ? leg.knee
+        : picnic
+          ? [0.23, 0.197, 0.318 * side]
+          : seated
+            ? [0.391, 0.478 - drop, side * 0.115]
+            : [0.042 * side, 0.464, 0.112 * side];
+      const foot = leg
+        ? leg.foot
+        : picnic
+          ? [0.405, 0.085, 0.074 * side]
+          : seated
+            ? [0.467, 0.086 - drop, side * 0.132]
+            : [-0.081 * side, 0.085, side * 0.139];
+      if (player) {
+        cross(pelvis, S.HanParks.mix(pelvis, knee, 0.68), 0.108 * thin, denim, 0.086 * thin, 0, 6);
+        cross(S.HanParks.mix(pelvis, knee, 0.67), knee, 0.071 * thin, skin, 0.058 * thin);
+        cross(knee, foot, 0.066 * thin, skin, 0.031 * thin);
+        cross(S.HanParks.mix(knee, foot, 0.16), foot, 0.07 * thin, coat, 0.039 * thin, M.paint);
+        cross(S.HanParks.mix(knee, foot, 0.147), S.HanParks.mix(knee, foot, 0.191), 0.071 * thin, 0xeedec1);
+        // Rounded patella and calf meet both moving segments even
+        // when the knee is folded back during the kick.
+        const [x, y, z] = knee;
+        shape(
+          [
+            [x, y - 0.066, z, 0.027, 0.03],
+            [x, y - 0.025, z, 0.065 * thin, 0.06 * thin],
+            [x + 0.004, y + 0.016, z, 0.068 * thin, 0.063 * thin],
+            [x, y + 0.065, z, 0.029, 0.03],
+          ],
+          skin,
+          0,
+          7,
+        );
+        const [a, b, f] = foot;
+        // The last ring on the instep overlaps the ankle. The toe is
+        // 17 cm in front of the ankle, level with the ball at contact.
+        const sole = [
+          [a + 0.048, b - 0.081, f, 0.12, 0.054],
+          [a + 0.048, b - 0.063, f, 0.127, 0.06],
+        ];
+        shape(sole, 0x1f2834);
+        shape(
+          [
+            sole[1],
+            [a + 0.048, b - 0.027, f, 0.122, 0.062],
+            [a + 0.024, b - 0.003, f, 0.083, 0.056],
+            [a - 0.003, b + 0.024, f, 0.055, 0.049],
+          ],
+          slim ? 0xffb940 : 0xf8e8cd,
+        );
+        for (const i of [0, 0.027, 0.054]) {
+          const high = b + 0.026 - i * 0.447;
+          cross([a + i, high, f - 0.034], [a + i, high, f + 0.034], 0.0047, 0x443b34, 0.0047, 0, 4);
+        }
+      } else {
+        cross(pelvis, knee, 0.101 * thin, denim, 0.078 * thin, 0, 5);
+        cross(knee, foot, 0.079 * thin, denim, 0.048 * thin, 0, 5);
+        box(
+          [foot[0] + 0.051, foot[1] - 0.078, foot[2]],
+          0.224,
+          0.087,
+          0.119,
+          shoe,
+          0,
+          picnic ? side * 1.52 : side * 0.104,
+        );
+      }
       const shoulder = [lean, collar - 0.054, side * 0.171 * thin];
       let elbow, hand;
       if (side === elbowOut || (conductor && side > 0)) {
         elbow = [lean + 0.105, collar + 0.16, side * 0.287];
         hand = [lean + 0.078, collar + 0.466, side * (conductor ? 0.429 : 0.238)];
+      } else if (player) {
+        const a = player.swing * side;
+        const raised = player.kick ? 0.207 : 0.076;
+        elbow = [lean - 0.064 - 0.496 * a, collar - 0.298 + raised * 0.31, side * (0.218 + raised)];
+        hand = [elbow[0] + 0.242 - 0.173 * a, elbow[1] - 0.084 - a * 0.331, elbow[2] - 0.04 * side];
       } else if (crew || conductor) {
         elbow = [lean + 0.043, collar - 0.299, side * 0.235];
         hand = [lean + 0.334, collar - (crew ? 0.375 : 0.096), side * 0.12];
@@ -236,7 +297,20 @@
         hand = [lean + 0.139, collar - 0.527, side * 0.189];
       }
       const arm = m.count();
-      cross(shoulder, elbow, 0.073 * thin, coat, 0.058 * thin, M.paint, 5);
+      cross(
+        shoulder,
+        player ? S.HanParks.mix(shoulder, elbow, 0.604) : elbow,
+        0.073 * thin,
+        coat,
+        0.058 * thin,
+        M.paint,
+        5,
+      );
+      if (player) {
+        const wrist = S.HanParks.mix(shoulder, elbow, 0.632);
+        cross(S.HanParks.mix(shoulder, elbow, 0.538), wrist, 0.071 * thin, 0xefebd9, 0.068 * thin);
+        cross(S.HanParks.mix(shoulder, elbow, 0.633), elbow, 0.06 * thin, skin, 0.054 * thin);
+      }
       if (crew || sample === 3 || conductor) {
         cross(elbow, H.add(elbow, H.sub(hand, elbow), 0.79), 0.062 * thin, coat, 0.049 * thin, M.paint, 6);
       }

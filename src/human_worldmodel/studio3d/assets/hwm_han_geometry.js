@@ -57,6 +57,9 @@
     person: 51,
     jersey: 52,
     pane: 53,
+    net: 54,
+    turf: 55,
+    ball: 56,
   });
   const up = [0, 1, 0];
   const add = (a, b, t = 1) => [a[0] + b[0] * t, a[1] + b[1] * t, a[2] + b[2] * t];
@@ -549,7 +552,18 @@
     }
     return { visible, regions: rows.length / 8 };
   }
+  // Axis-aligned primitives in the same east/south/height frame as
+  // the mapped plan. Local spans use metres. World vectors use x/y/z.
+  function framed(m, local) {
+    const { point: p, yaw } = local;
+    const box = (x, z, y, w, h, d, c, mat = M.steel) => m.box(p(x, z, y), w, h, d, c, mat, yaw, c, true);
+    const rod = (a, b, r = 0.035, c = 0xece9dd, k = M.steel, t = r) =>
+      m.rod(p(...a), p(...b), r, c, k, 6, t, true);
+    const bar = (a, b, w, h, c = 0xece9dd, k = M.steel) => m.beam(p(...a), p(...b), w, h, c, k);
+    return { p, box, rod, bar };
+  }
   S.HanGeo = Object.freeze({
+    framed,
     distant,
     sectors,
     M,

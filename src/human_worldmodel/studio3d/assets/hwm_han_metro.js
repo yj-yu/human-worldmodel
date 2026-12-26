@@ -103,7 +103,7 @@
         d = raw.charCodeAt(k + 5) & 127;
       const yaw = ((raw.charCodeAt(k + 6) & 127) * Math.PI) / 128;
       const height = raw.charCodeAt(k + 7) || dimensions(w, d, u, v);
-      const ground = Math.max(4.58, sample(x, z));
+      const ground = Math.max(4.58 + (g.nodeul ? S.HanNaru?.lift(x, z) || 0 : 0), sample(x, z));
       const base = ground > 5 ? Math.min(24, 0.35 * w) : 0;
       values[n++] = x;
       values[n++] = ground - base - 0.26;

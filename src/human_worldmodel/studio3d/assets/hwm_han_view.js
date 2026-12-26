@@ -394,7 +394,8 @@
         pressed('event', show);
         const hint = ambient ? t('풍경 일시정지', 'Pause scene') : t('풍경만 재생', 'Animate scene only');
         mark('animate', hint, icon(ambient ? 'pause' : 'play', 15));
-        btn('animate').hidden = map || (!ambient && (!venue || !show));
+        const drill = g.nodeul && ['pitch', 'practice'].includes(selected) && setting !== 'quiet';
+        btn('animate').hidden = map || (!ambient && !drill && (!venue || !show));
         pressed('animate', ambient);
         pressed('share', drawer === 'share');
         panel.dataset.mode = mode;
@@ -736,7 +737,7 @@
             yaw: 1.06,
             distance: 119,
           });
-        const lens = S.HanPavilions.lens(id);
+        const lens = S.HanPavilions.lens(id) || S.HanNaru.lens(id, g);
         if (lens) {
           if (!flat) Object.assign(to, C.viewpoint(lens.eye, lens.target));
           to.zoom = 7.4;

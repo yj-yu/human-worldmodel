@@ -200,6 +200,16 @@
         const pieces = g.nodeul
           ? [path.filter((q) => q[2] > -42), path.filter((q) => q[2] < -164)]
           : [path.slice(0, 16), path.slice(17)];
+        // The west bridge railing returns against the lift enclosure.
+        // Keep the surface through the Sky Suite lobby entrance open.
+        if (row.id === 946008036 && j === 0) {
+          const span = pieces.pop(),
+            index = span.length - 2;
+          pieces.push(
+            S.HanCity.shorten(span.slice(0, index + 1), 0, 3.478),
+            S.HanCity.shorten(span.slice(index), 3.478, 0),
+          );
+        }
         for (const run of pieces) if (run.length > 1) rail(m, run, 1.1, 0x526469, 3.6);
       }
     }

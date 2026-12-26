@@ -84,6 +84,9 @@
       );
     }
     if (nodeul) {
+      shape(parks, 285364014);
+      shape(fields, 278144934);
+      for (const id of [285364015, 285364016, 1037319493]) shape(bldg, id);
       const a = P.nodeulFrame;
       const to = ([u, v]) => {
         const [x, , z] = a.point(u, v, 5);

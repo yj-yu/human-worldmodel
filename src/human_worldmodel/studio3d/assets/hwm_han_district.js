@@ -104,9 +104,10 @@
       m.sheet(line, y, sport[code], code < 4 || code === 5 || code === 8 ? M.grass : M.paint);
       if (code >= 5) pitch(m, line, code, y + 0.037);
     }
-    for (const { line, code } of ways) {
+    for (const { line, code, id } of ways) {
       const cycle = code < 0;
-      const points = line.map((q) => at(q, bank + 0.131));
+      const flat = line.map((q) => at(q, bank + 0.131));
+      const points = g.nodeul && S.HanNaru ? S.HanNaru.road(id, flat) : flat;
       m.strip(
         points,
         Math.abs(code),

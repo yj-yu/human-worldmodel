@@ -236,6 +236,64 @@
       path(1279933073, 'square', 4.5, drive);
       path('forest-edge', 'square', 2.36, [drive[10], nodeulFrame.point(170.94, 2.53, deck)]);
       for (const id of [946008036, 946008042]) trace(id, 'sidewalk', 3.2, deck);
+      // West: the marked crossing under Nodeul-ro reaches the sidewalk on
+      // the southern edge of Nodeulnaru. The bicycle lane below does not
+      // become a footway where it passes through the bridge footprint.
+      const foot = 4.9;
+      trace(537813369, 'bank', 2, (i) => [foot, 10.82][i] ?? deck);
+      const stepBase = way(630100248)[0],
+        lower = [stepBase[0], foot, stepBase[1]],
+        head = position(537813369, 2);
+      path(630100248, 'stairs', 2.71, [lower, flat(lower, head, 2.42), head]);
+      trace(538351845, 'crossing', 3.86, deck);
+      const rimWalk = way(946008034).map(([x, z]) => [x, deck, z]);
+      // Split the existing chord just beside Exit 2.
+      rimWalk.splice(4, 0, mix(rimWalk[3], rimWalk[4], 0.418));
+      path(946008034, 'bank', 2, rimWalk);
+      const park = (x, z) => [x, deck, z];
+      // Paths inside the park are modelled. Both ends meet the mapped
+      // sidewalk, avoiding the pitch and former waterworks footprints.
+      path('naru-lawn', 'park', 3.6, [
+        rimWalk[7],
+        park(-397, 365.41),
+        park(-418, 352.03),
+        park(-434, 343.83),
+        park(-441.35, 330.6),
+        park(-443.1, 324.8),
+        park(-452, 311),
+        park(-466, 303),
+        park(-475.8, 307.2),
+        park(-488, 331),
+        park(-482.3, 349),
+        park(-466.7, 370.4),
+        park(-462.7, 394.26),
+        rimWalk[4],
+      ]);
+      path('naru-field', 'park', 3.1, [
+        position('naru-lawn', 7),
+        park(-494, 287.6),
+        park(-513, 273.54),
+        park(-519.4, 265.74),
+        park(-548, 255.04),
+        park(-569, 247.78),
+        park(-578.04, 250.8),
+        park(-591.12, 288.52),
+        park(-607.8, 332.44),
+        park(-603.08, 340.76),
+        park(-579, 351.26),
+        park(-566.2, 364.77),
+        park(-568.55, 385.28),
+        park(-579.94, 400.6),
+        rimWalk[1],
+      ]);
+      // East sidewalk, across the median islands to Yongyangbongjeojeong.
+      trace(531884543, 'bank', 2.96, deck);
+      for (const id of [1370196397, 537813370, 1370166334, 1370166335, 1370186391])
+        trace(id, 'crossing', 3.86, deck);
+      const pavilion = way(946008045)
+        .slice(0, 8)
+        .map(([x, z]) => [x, deck, z]);
+      path(946008045, 'bank', 2, pavilion);
       trace(816969706, 'deck', 6.2, high);
       trace(816969707, 'deck', 6.2, high);
       trace(1185468008, 'court', 3.5, high);
@@ -365,6 +423,49 @@
       title('sunset', '서쪽 노을길', 'West point', ring, 6, -1.23, 85);
       title('bridge', '한강대교', 'Hangang Bridge', 946008036, 4, 2.65, 116, [-199, 28, 150]);
       title('ichon', '이촌 방향', 'Ichon approach', 946008042, 12, 0.47, 115);
+      title('naru', '노들나루공원', 'Nodeulnaru Park', 946008034, 7, -1.44, 78, [-424, 14.2, 337]);
+      title(
+        'station',
+        '노들역 2번 출구',
+        'Nodeul Station · Exit 2',
+        946008034,
+        4,
+        2.92,
+        39,
+        [-474, 14.1, 408],
+      );
+      title('pitch', '노들나루 축구장', 'Nodeulnaru pitch', 'naru-field', 7, 1.29, 109, [-555, 13, 304]);
+      title(
+        'practice',
+        '패스 연습 확대',
+        'Passing drill · close view',
+        'naru-field',
+        10,
+        -0.84,
+        31,
+        [-568, 13.2, 305.4],
+      );
+      title('suite', '스카이 스위트', 'Sky Suite', 946008036, 18, 1.16, 31, [127.5, 15.63, -525]);
+      title('water', '공원 음수대', 'Drinking fountain', 'naru-lawn', 4, -0.72, 27, [-445.42, 13.11, 328.47]);
+      title('southbank', '노량진 강변계단', 'Noryangjin river steps', 630100248, 0, -1.57, 43);
+      title('jeong', '용양봉저정', 'Yongyangbongjeojeong', 946008045, 6, -0.29, 43, [-317.1, 15.64, 414.2]);
+      shoreTrip = {
+        ko: '노들나루 왕복',
+        camera: { center: [-331, 11, 116], yaw: 1.04, pitch: 1.017, distance: 913, zoom: 0.73 },
+        en: 'Nodeulnaru round trip',
+        tour: [
+          'yard',
+          'bridge',
+          'naru',
+          'water',
+          'pitch',
+          [946008034, 1],
+          'station',
+          'naru',
+          'bridge',
+          'yard',
+        ],
+      };
       tour = ['yard', 'sunset', 'river', 'east', [ring, 37], [ring, 0], 'yard'];
       landmark('한강철교', 'Railway bridge', [-611, 26, -313]);
       landmark('63빌딩', '63 Building', [-1694, 258, -360]);

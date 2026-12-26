@@ -82,6 +82,8 @@
       const edge = ring.concat([ring[0]]).map((q) => at(q, bank));
       m.strip(edge, 1.5, 0xc7bca5, M.stone, 0.055, -0.68);
     }
+    const naru = g.nodeul ? S.HanNaru : null;
+    naru?.terrace(m);
     S.HanDistrict.ground(m, g);
     for (const [, ...coords] of g.data.rails) {
       const q = pairs(coords, 1).map((p) => at(p, bank + 0.203));
@@ -89,7 +91,11 @@
     }
     for (const [id, w, ...coords] of g.data.roads) {
       if (S.HanHorizon.replaced(g, id)) continue;
-      const q = pairs(coords, 1).map((p) => at(p, w < 0 ? 10.75 : bank + 0.19));
+      // The marked crossing at the north end of Yanghwa Bridge is at
+      // sidewalk grade, on the same layer as the ref. 77 on-ramp.
+      const height = w > 0 ? bank + 0.19 : id === 1029208354 ? 10.1 : 10.75;
+      const line = pairs(coords, 1).map((p) => at(p, height));
+      const q = naru ? naru.road(id, line) : line;
       const width = Math.abs(w);
       if (w > 0) m.strip(q, width + (width < 8 ? 2.46 : 4), 0xabaa9f, M.stone, -0.026);
       m.strip(q, width, width < 8 ? 0x818181 : 0x6c7071, width < 8 ? M.stone : M.road, 0, 0, w < 0 ? 1.7 : 0);
@@ -98,7 +104,8 @@
           q,
           34,
           (p, yaw) => {
-            m.box([p[0], -0.3, p[2]], 2.4, 9.6, width * 0.45, 0xb8b5a8, 0, yaw);
+            if (naru) naru.support(id, p, yaw, width, m);
+            else m.box([p[0], -0.3, p[2]], 2.4, 9.6, width * 0.45, 0xb8b5a8, 0, yaw);
           },
           15,
         );
@@ -106,6 +113,10 @@
     const palette = [0xbfc4c6, 0xc5c1b4, 0xe2dac9, 0xd7d1ca, 0xd3c8b5, 0xe0ddd7, 0xc3c7bd, 0xd4cabd];
     for (const [id, value, ...coords] of g.data.city) {
       const pts = pairs(coords, 1);
+      // The three-storey former café straddles the upper sidewalk
+      // beside the lift. Its lower storeys cannot fill that footway.
+      if (g.nodeul && id === 1103628060) continue;
+      const base = bank + (naru?.lift(...pts[0]) || 0);
       const area = Math.abs(H.area(pts));
       const height = value
         ? Math.abs(value)
@@ -121,7 +132,7 @@
       const mat = modern ? M.glass : height >= 27 ? M.city : M.masonry;
       m.block(
         pts,
-        bank,
+        base,
         height,
         h,
         mat,
@@ -130,12 +141,12 @@
         id % 127,
       );
       if (height > 48 && id % 4 === 2) {
-        m.walls(pts, bank + height, 0.86, 0xe1dfd7, M.stone);
+        m.walls(pts, base + height, 0.86, 0xe1dfd7, M.stone);
       }
       if (height > 22) {
         const [a, b, c, d] = H.bounds(pts);
         m.box(
-          [(a + c) / 2, height + bank, (b + d) / 2],
+          [(a + c) / 2, height + base, (b + d) / 2],
           Math.min(9, (c - a) * 0.37),
           3.1,
           Math.min(8, (d - b) * 0.33),
@@ -293,13 +304,20 @@
     }
   }
   function paths(m, g) {
-    const colors = { rim: 0xc6bbab, square: 0xc6bda7, ramp: 0xb6ab9b, walk: g.nodeul ? 0xddcfb5 : 0xc8ab8b };
+    const colors = {
+      park: 0xcdad87,
+      bank: 0xcab69a,
+      rim: 0xc6bbab,
+      square: 0xc6bda7,
+      ramp: 0xb6ab9b,
+      walk: g.nodeul ? 0xddcfb5 : 0xc8ab8b,
+    };
     for (const t of g.tracks) {
       const { kind, width: w } = t;
       // The last chord continues at grade across Forest Rooftop.
       const p = t.id === 816969707 ? t.points.slice(0, 2) : t.points;
       // A court uses a continuous floor across both sides of its path.
-      if (['arch', 'lookout', 'access', 'sidewalk', 'court'].includes(kind)) continue;
+      if (['arch', 'lookout', 'access', 'sidewalk', 'court', 'crossing'].includes(kind)) continue;
       const steps = kind === 'stairs',
         tree = kind === 'deck' || kind === 'timber',
         high = tree || kind === 'ramp';
@@ -312,7 +330,7 @@
         tree ? M.deck : steps ? M.stone : M.walk,
         y,
         0,
-        high || steps ? 0.41 : g.nodeul ? 0.13 : 0.35,
+        high || steps ? 0.41 : ['bank', 'park'].includes(kind) ? 0.359 : g.nodeul ? 0.13 : 0.35,
         0xa39a8b,
       );
       if (p[0] !== p.at(-1))

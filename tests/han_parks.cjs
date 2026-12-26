@@ -130,6 +130,58 @@ for (const [key, km] of [
     assert.ok(!P.inside([px, pz], g.way(989393020)));
     assert.equal(g.byId.get('forest-edge').nodes.at(-1).edges.length, 1);
     assert.equal(g.byId.get(1279933073).points.length, g.way(1279933073).length - 1);
+    // Both approaches leave the island by a real sidewalk and a
+    // mapped crossing. Passing under the viaduct never changes level.
+    const west = routeBetween('yard', 'station');
+    const east = routeBetween('yard', 'jeong');
+    assert.deepEqual(ways(west).slice(-4), [946008036, 537813369, 538351845, 946008034]);
+    assert.deepEqual(
+      ways(east).slice(-8),
+      [946008042, 531884543, 1370196397, 537813370, 1370166334, 1370166335, 1370186391, 946008045],
+    );
+    for (const id of [538351845, 1370196397, 537813370, 1370166334, 1370166335, 1370186391]) {
+      const path = g.byId.get(id);
+      assert.equal(path.kind, 'crossing');
+      assert.deepEqual(
+        path.points.map(([x, , z]) => [x, z]),
+        g.way(id),
+      );
+      for (const p of path.points) near(p[1], 12.4);
+    }
+    for (const [id, length] of Object.entries({
+      naru: 767.981,
+      station: 860.804,
+      water: 847.133,
+      pitch: 1053.629,
+      practice: 1087.399,
+      southbank: 686.446,
+      jeong: 984.211,
+      suite: 653.209,
+    }))
+      near(routeBetween('yard', id).length, length, 0.001);
+    const flight = g.byId.get(630100248);
+    near(flight.points[0][1], 4.9);
+    near(flight.points.at(-1)[1], 12.4);
+    assert.equal(flight.nodes.at(-1), g.byId.get(537813369).nodes[2]);
+    const trip = R.join(g, g.shoreTrip.tour);
+    near(trip.length, 2223.844, 0.001);
+    near(P.gap(trip.first.p, trip.last.p), 0);
+    assert.ok(ways(trip).includes('naru-field'));
+    assert.ok(!ways(trip).includes(630100248));
+    assert.ok(!ways(route).includes(537813369));
+    for (const id of [532697905, 532697908, 538875770]) assert.ok(!g.byId.has(id));
+    // The park's internal walk is synthetic. Its edges all stay
+    // outside the pitch and the former waterworks buildings.
+    for (const id of ['naru-lawn', 'naru-field']) {
+      for (const e of g.byId.get(id).edges) {
+        for (let i = 0; i <= 20; i++) {
+          const [x, y, z] = R.point(e, i / 20).p;
+          near(y, 12.4);
+          for (const building of [285364015, 285364016, 278144934])
+            assert.ok(!P.inside([x, z], g.way(building)));
+        }
+      }
+    }
     // A 2D intersection beneath the road bridge has no at-grade turn.
     const a = R.mark(g, [989393042, 14, 0.82]);
     const b = R.mark(g, [946008036, 5, 0.9]);

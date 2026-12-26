@@ -313,7 +313,9 @@
       const greens = S.HanGreen?.create(g);
       S.HanPavilions?.draw(main, extras, g, greens);
       S.HanGarden?.draw(main, extras, g, greens);
-      const glass = S.HanYanghwa?.draw(main, extras, g, greens);
+      const glass = g.nodeul
+        ? S.HanNaru?.draw(main, extras, g, greens)
+        : S.HanYanghwa?.draw(main, extras, g, greens);
       const panes = glass?.indices.length ? upload(glass) : null;
       const features = new Set();
       if (greens) {
@@ -466,6 +468,7 @@
           gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
           gl.depthMask(false);
           if (panes) panes.draw(u, null, false, view.vp);
+          motion?.contacts(u, view.vp);
           if (visible) activity.glow.draw(u);
           gl.depthMask(true);
           gl.disable(gl.BLEND);

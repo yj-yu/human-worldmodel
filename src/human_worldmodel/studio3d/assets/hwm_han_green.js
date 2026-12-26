@@ -303,7 +303,8 @@
       S.HanCity.shoreTrees(
         g,
         (x, y, z, h) => {
-          if (rightOfWay(x, z) || S.HanYanghwa?.reserve(g, x, z)) return;
+          if (rightOfWay(x, z) || S.HanYanghwa?.reserve(g, x, z) || S.HanNaru?.reserve(g, x, z)) return;
+          if (g.nodeul) y += S.HanNaru?.lift(x, z) || 0;
           const local = !g.nodeul && x < 0 && x > -566 && z > 0 && z < 290;
           if (local) {
             if (clear(x, z)) tree([x, y, z], h, rand() < 0.44 ? 2 : 0);
@@ -312,7 +313,8 @@
           farTree(x, y, z, h * 0.97, h, mult(select(), 0.95), rand() < 0.5 ? 0 : 2);
         },
         (x, y, z, h, grove) => {
-          if (S.HanYanghwa?.reserve(g, x, z)) return;
+          if (S.HanYanghwa?.reserve(g, x, z) || S.HanNaru?.reserve(g, x, z)) return;
+          if (g.nodeul) y += S.HanNaru?.lift(x, z) || 0;
           const tint = grove ? 0x658369 : 0x95ab81;
           farTree(
             x,
