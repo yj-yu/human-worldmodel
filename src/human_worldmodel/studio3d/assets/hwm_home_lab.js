@@ -669,8 +669,8 @@
       panelMode(false);
       sheet.hidden = true;
       incoming = null;
+      endCourse();
       content.replaceChildren();
-      readPins = null;
       $('error').hidden = true;
       if (open === 'time' || open === 'window' || open === 'device' || roomDraft) {
         deviceStudy = deviceFrame = null;
@@ -690,6 +690,7 @@
       uro = S.HomeUroView.create(content, day, l, a.save, at);
     }
     function show(page, html) {
+      endCourse();
       endComposer();
       uro?.dispose();
       uro = null;
@@ -1543,7 +1544,11 @@
       }
       preview();
     }
-    let readPins = null;
+    let course = null;
+    function endCourse() {
+      course?.dispose();
+      course = null;
+    }
     function planStroll() {
       const area = $('stroll').querySelector('input[name="hm-course"]:checked').value;
       const duration = $('course-min').valueAsNumber;
@@ -1558,8 +1563,8 @@
       preview.disabled = run.disabled = true;
       $('error').hidden = true;
       try {
-        const points = readPins(area === 'custom');
-        $('course-line').replaceChildren();
+        const points = course.selection(area === 'custom');
+        course.path(null);
         $('course-steps').replaceChildren();
         $('course-home').textContent = $('course-deck').textContent = '—';
         $('course-note').textContent = '';
@@ -1587,7 +1592,7 @@
           input: { kind: 'walk', duration, amount: H.speed * 3.6, area, ...(points ? { points } : {}) },
         };
         const { outside, strip } = B.courseSteps(walk, length);
-        $('course-line').innerHTML = B.courseLine(p, walk, approach);
+        course.path({ start: p, walk, approach });
         $('course-steps').innerHTML = strip;
         $('course-home').textContent = (length - outside).toFixed(1) + ' m';
         $('course-deck').textContent = outside.toFixed(1) + ' m';
@@ -1737,11 +1742,11 @@
           id,
           B.stroll(t) +
             B.action('run', t('걷기 시작', 'Start walking'), 'play', 'hm-go') +
-            previewButton() +
+            B.action('task-tour', t('몸 상태 미리 보기', 'Preview body'), 'film', 'hm-secondary hm-live') +
             B.action('course-compose', t('동선을 계획에 넣기', 'Add walk to plan'), 'edit', 'hm-secondary') +
             B.action('timing', t('식후 산책 비교', 'Walk after a meal'), 'meal', 'hm-secondary'),
         );
-        readPins = B.courseEditor($('stroll'), t, planStroll);
+        course = S.HomeCourse.create(scope, t, planStroll, scene.redraw);
         scene.redraw();
         return planStroll();
       }
@@ -2875,6 +2880,7 @@
       player,
       {
         editor: () => composer,
+        course: () => (course?.large ? course : null),
         journey: () => journey ?? overnight?.scene,
         curtains: () => curtains,
         save: (blob, name) => a.save(blob, name),
@@ -2976,6 +2982,7 @@
       if (options.stroll === 'custom') {
         $('stroll').querySelector('input[value="custom"]').checked = true;
         planStroll();
+        course.mode(true);
       }
     } else if (options.balcony) {
       if (cached?.player) present({ jobs: S.HomeIntent.toBalcony(day) });

@@ -12720,14 +12720,83 @@ def test_meal_walks_align_with_the_last_bite_and_compare_offline(staged_page):
     assert not requests and not errors
 
 
+def test_full_walk_map_moves_waypoints_without_mutating_the_day(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    errors = []
+    page.on("pageerror", errors.append)
+    page.set_viewport_size({"width": 1280, "height": 820})
+    page.goto(base + "#world/walk-path", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    board = page.locator("#hm-root[data-drawing] > #hm-course-space[data-ready] #hm-course-board")
+    board.wait_for()
+    page.context.set_offline(True)
+    root = page.locator("#hm-root")
+
+    def position():
+        return [root.get_attribute("data-" + k) for k in ("minute", "x", "z", "actions", "balcony")]
+
+    def split():
+        return [page.inner_text("#hm-course-" + k) for k in ("home", "deck")]
+
+    def floor(x, z):
+        # Project metres independently for the orthographic camera.
+        r = board.bounding_box()
+        k = min(r["width"] / 10.6, r["height"] / 9.9)
+        return {"x": r["width"] / 2 + (x - 0.1) * k, "y": r["height"] / 2 + (z + 0.85) * k}
+
+    def drag(x, z):
+        box = page.locator('#hm-course-pins [data-pin="3"]').bounding_box()
+        dest, r = floor(x, z), board.bounding_box()
+        page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        page.mouse.down()
+        page.mouse.move(r["x"] + dest["x"], r["y"] + dest["y"], steps=4)
+        page.mouse.up()
+
+    original = position()
+    for p in [(-3.62, 1.67), (-1.50, -0.53), (2.36, -4.35), (1.11, 1.55)]:
+        board.click(position=floor(*p))
+    distances = split()
+    assert sum(float(d.split()[0]) for d in distances) == pytest.approx(150)
+    drag(0.99, -4.66)  # planter
+    assert page.get_attribute("#hm-course-help", "data-invalid") == "true"
+    assert split() == distances
+    drag(-1.74, -4.35)
+    assert float(split()[1].split()[0]) < float(distances[1].split()[0])
+    page.click("#hm-course-expand")
+    page.wait_for_selector("#hm-stroll #hm-course-space")
+    page.click("#hm-pin-undo")
+    assert split() == distances
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.click("#hm-course-expand")
+    board.wait_for()
+    page.click("#hm-pin-clear")
+    assert page.locator('#hm-sheet [data-hm="run"]').is_disabled()
+    page.click("#hm-pin-undo")
+    assert split() == distances
+    assert page.locator("#hm-sheet").evaluate("n => n.scrollWidth <= n.clientWidth")
+    page.click('#hm-sheet [data-hm="task-tour"]')
+    page.wait_for_selector('#hm-journey[data-deck="true"]')
+    page.click('[data-hm="journey-back"]')
+    board.wait_for()
+    assert split() == distances
+    assert position() == original
+    page.click('#hm-sheet [data-hm="back"]')
+    assert page.locator("#hm-course-space, #hm-root[data-drawing]").count() == 0
+    assert position() == original
+    assert not errors
+
+
 def test_custom_walk_edits_the_actual_floor_and_keeps_the_draft_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():
         release.clear()
     page.emulate_media(reduced_motion="reduce")
     page.set_viewport_size({"width": 360, "height": 740})
-    page.goto(base + "#world/walk-path", wait_until="domcontentloaded")
+    page.goto(base + "#world/stroll", wait_until="domcontentloaded")
     page.wait_for_selector("#opening", state="hidden")
+    page.locator('#hm-stroll label:has(input[value="custom"])').click()
     board = page.locator("#hm-root[data-mode=flat] #hm-course-board")
     board.wait_for()
     page.context.set_offline(True)

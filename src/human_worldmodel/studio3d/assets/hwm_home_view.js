@@ -499,7 +499,7 @@
       <div class="hm-courses" role="radiogroup" aria-label="${t('산책 경로', 'Walking route')}">
         ${['home', 'deck', 'both', 'custom'].map((area) => `<label><input type="radio" name="hm-course" value="${area}" ${area === 'home' ? 'checked' : ''}><span>${area === 'custom' ? t('직접 지정', 'Custom') : area === 'deck' ? t('발코니', 'Balcony') : area === 'both' ? t('왕복', 'In & out') : t('집 안', 'Indoors')}</span></label>`).join('')}
       </div>
-      <div class="hm-tile">
+      <div id="hm-course-space" class="hm-tile">
         <canvas id="hm-locator" data-deck="true" width="784" height="600" aria-hidden="true"></canvas>
         <svg viewBox="${x} ${y} ${right - x} ${bottom - y}" aria-hidden="true" id="hm-course-line"></svg>
         <svg viewBox="${x} ${y} ${right - x} ${bottom - y}" aria-hidden="true" id="hm-course-pins"></svg>
@@ -509,8 +509,9 @@
       <div id="hm-course-tools" hidden>
         <div>
           <strong id="hm-course-count"></strong>
-          <button type="button" id="hm-pin-undo">${icon('undo', 14)} ${t('하나 지우기', 'Undo')}</button>
-          <button type="button" id="hm-pin-clear">${t('처음부터', 'Clear')}</button>
+          <button type="button" id="hm-pin-undo">${icon('undo', 14)} ${t('이전', 'Undo')}</button>
+          <button type="button" id="hm-pin-clear">${t('초기화', 'Clear')}</button>
+          <button type="button" id="hm-course-expand" aria-controls="hm-course-space"></button>
         </div>
         <p id="hm-course-help" role="status"></p>
       </div>
@@ -528,125 +529,11 @@
       ${manual(t)}
     </section>`;
   }
-  // Keep draft pins with the planner. A preview receives its own copy,
-  // and the editable route remains in place on return from the preview.
-  function courseEditor(panel, t, change) {
-    const get = (id) => panel.querySelector('#hm-' + id);
-    const board = get('course-board'),
-      pins = get('course-pins'),
-      help = get('course-help');
-    const points = [];
-    const [x0, z0, x1, z1] = M.inset(true);
-    let cursor = M.spawn.slice(),
-      aim = false,
-      invalid = false;
-    function floor(p) {
-      return M.free(p, M.radius, 100);
-    }
-    function cue(problem = '') {
-      const n = points.length;
-      get('course-count').textContent = t('경유지 ', 'Pins ') + n + ' / ' + M.waypointLimit;
-      get('pin-undo').disabled = get('pin-clear').disabled = n === 0;
-      const hint =
-        n < 2
-          ? n === 0
-            ? t('지도의 빈 바닥을 두 곳 이상 누르세요.', 'Tap two or more clear spots on the floor.')
-            : t('두 번째 지점을 누르면 경로가 보입니다.', 'Tap a second point to see the route.')
-          : t('표시한 순서대로 반복해서 걷습니다.', 'Walk the points in order, then repeat.');
-      help.textContent = problem || hint;
-      help.dataset.invalid = String(!!problem);
-      pins.innerHTML =
-        points
-          .map(
-            ([x, z], i) =>
-              `<g transform="translate(${x} ${z})">
-        <circle r=".345" stroke="#102631" stroke-width=".115" fill="${M.outside([x, z]) ? '#ffd082' : '#90ffdf'}"/>
-        <text x="0" y=".135" font-size=".41" font-weight="800" text-anchor="middle" fill="#102631">${i + 1}</text>
-        </g>`,
-          )
-          .join('') +
-        (aim || invalid
-          ? `<g transform="translate(${cursor[0]} ${cursor[1]})" stroke-linecap="round" fill="none">
-          <path d="M-.27 0h.54M0 -.27v.54" stroke="#11242f" stroke-width=".18"/>
-          <path d="M-.27 0h.54M0 -.27v.54" stroke="${floor(cursor) && !invalid ? '#f7fffd' : '#ff8870'}" stroke-width=".091"/>
-        </g>`
-          : '');
-    }
-    function add(q) {
-      q = q.map((v) => Math.round(v * 1000) / 1000);
-      cursor = q;
-      invalid = true;
-      if (points.length === M.waypointLimit)
-        return cue(
-          t(
-            '여덟 곳까지 정할 수 있습니다. 먼저 하나를 지우세요.',
-            'Eight pins fit. Remove one before adding another.',
-          ),
-        );
-      if (!floor(q))
-        return cue(
-          t(
-            '가구, 벽, 난간을 피해 빈 바닥을 누르세요.',
-            'Pick clear floor away from furniture, walls and the railing.',
-          ),
-        );
-      if (points.some((p) => M.dist(q, p) < 0.65))
-        return cue(
-          t(
-            '다른 점과 65 cm 이상 띄워 주세요. 마지막 점은 처음과 자동으로 이어집니다.',
-            'Leave 65 cm between pins. The last one connects back to the first.',
-          ),
-        );
-      points.push(q);
-      invalid = aim = false;
-      change();
-    }
-    board.addEventListener('click', (e) => {
-      if (!e.detail) return add(cursor);
-      // SVG and the rendered canvas can be scaled independently on mobile.
-      const matrix = pins.getScreenCTM();
-      if (!matrix) return;
-      const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
-      add([q.x, q.y]);
-    });
-    board.addEventListener('keydown', (e) => {
-      const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-      if (!Object.hasOwn(delta, e.key)) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const d = delta[e.key],
-        step = e.shiftKey ? 0.05 : 0.25;
-      cursor = [
-        Math.max(x0, Math.min(x1, cursor[0] + d[0] * step)),
-        Math.max(z0, Math.min(z1, cursor[1] + d[1] * step)),
-      ];
-      aim = true;
-      invalid = false;
-      cue();
-      help.textContent =
-        (floor(cursor)
-          ? placeName(cursor, t) + t(' · Enter로 추가', ' · Enter to add')
-          : t('막힌 위치', 'Blocked')) +
-        ' · ' +
-        cursor.map((v) => v.toFixed(2)).join(', ') +
-        ' m';
-    });
-    for (const clear of [true, false])
-      get(clear ? 'pin-clear' : 'pin-undo').addEventListener('click', () => {
-        points.splice(clear ? 0 : -1);
-        invalid = aim = false;
-        change();
-      });
-    return (active) => {
-      get('course-key').hidden = active;
-      board.hidden = pins.hidden = get('course-tools').hidden = !active;
-      if (!active) return null;
-      cue();
-      return points.map((p) => p.slice());
-    };
-  }
-  function courseLine(start, walk, approach) {
-    const format = (p) => p.map((v) => v.toFixed(3)).join(' ');
+  function courseLine(start, walk, approach, project = (p) => p) {
+    const format = (p) =>
+      project(p)
+        .map((v) => v.toFixed(3))
+        .join(' ');
     // A longer walk retraces portions of the same floor. Draw each
     // stretch once for an even line and keep the *order* on the strip.
     const edges = new Map();
@@ -658,8 +545,9 @@
         p = q;
       }
     }
-    const [x, y] = walk.position;
-    const t = M.balcony.threshold;
+    const [x, y] = project(walk.position);
+    const t = project([0, M.balcony.threshold])[1];
+    const origin = project(start);
     return `<defs><linearGradient id="hm-course-dye" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${t - 0.01}" y2="${t + 0.01}">
       <stop stop-color="#ffd080"/><stop offset="1" stop-color="#83ffdc"/>
       </linearGradient></defs>
@@ -668,7 +556,7 @@
         <path d="${[...edges.values()].join('')}" stroke="#112735" stroke-width=".19"/>
         <path d="${[...edges.values()].join('')}" stroke="url(#hm-course-dye)" stroke-width=".095"/>
       </g>
-      <circle cx="${start[0]}" cy="${start[1]}" r=".21" stroke="#92ffe2" stroke-width=".1" fill="#064846"/>
+      <circle cx="${origin[0]}" cy="${origin[1]}" r=".21" stroke="#92ffe2" stroke-width=".1" fill="#064846"/>
       <path d="M${x} ${y - 0.29}l.29 .29-.29 .29-.29-.29z" stroke="#112735" stroke-width=".065" fill="#fff"/>
     `;
   }
@@ -1142,7 +1030,6 @@
     place,
     walkName,
     stroll,
-    courseEditor,
     courseLine,
     courseSteps,
     placeName,

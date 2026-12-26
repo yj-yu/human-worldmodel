@@ -1054,6 +1054,39 @@
         if (journey.moving) redraw();
         return;
       }
+      const course = callbacks.course?.();
+      if (course) {
+        endPose();
+        clearTimeout(rainTimer);
+        const box = course.frame();
+        if (!box.width || !box.height) return;
+        const editing = {
+          ...player,
+          ...callbacks.state(),
+          fabric: shirt.fabric,
+          plan: true,
+          mapFrame: box,
+          mapDeck: true,
+          zoom: 1,
+          path: [],
+          walking: false,
+          curtains: callbacks.curtains?.(),
+          weatherTime: 0,
+          breezeTime: 0,
+        };
+        if (flat) view = flat.draw(editing);
+        else {
+          view = R.camera(w, h, editing, renderer.rig);
+          renderer.render(view, editing, false);
+          const info = renderer.info();
+          scope.dataset.lit = String(info.ready);
+          scope.dataset.gloss = String(info.glossy);
+          scope.toggleAttribute('data-quick', info.quick);
+        }
+        if (!scope.dataset.mode) updateLabels(w, h);
+        course.align(view, box);
+        return;
+      }
       if (stillPlan) {
         view = stillPlan.view;
         stillPlan.image.show();
