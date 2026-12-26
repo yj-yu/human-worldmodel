@@ -2,7 +2,7 @@
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
 // every 38 cm or less at the centre, 36 cm either side, and at both ends.
 const assert = require('node:assert/strict');
-for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_green han_signs han_pavilions han_garden han_yanghwa han_naru han_visitors han_football han_stage han_lights han_motion han_shaders han_render'.split(
+for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_transit han_green han_signs han_pavilions han_garden han_yanghwa han_naru han_visitors han_football han_stage han_lights han_vehicles han_motion han_shaders han_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');

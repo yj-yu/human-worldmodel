@@ -12,11 +12,21 @@
   // Close landmarks are framed from a point inside a real corridor.
   // Expanding the orbit radius on portrait screens would put the lens
   // behind a wall. Use the wider vertical FOV at that same point.
-  function viewpoint(eye, center) {
+  function viewpoint(eye, center, portrait) {
     const distance = S.HanParks.gap(eye, center);
     const yaw = Math.atan2(center[0] - eye[0], eye[2] - center[2]);
     const pitch = Math.asin((eye[1] - center[1]) / distance);
-    return { center, distance, yaw, pitch, indoor: 1 };
+    const view = { center, distance, yaw, pitch, indoor: 1 };
+    if (portrait) {
+      const narrow = viewpoint(portrait.eye, portrait.target);
+      view.narrow = {
+        yaw: Math.atan2(Math.sin(narrow.yaw - yaw), Math.cos(narrow.yaw - yaw)),
+        pitch: narrow.pitch - pitch,
+        scale: narrow.distance / distance,
+        delta: V.sub(narrow.center, center),
+      };
+    }
+    return view;
   }
   function initial(g) {
     const [yaw, pitch, distance] = g.view;
@@ -138,8 +148,21 @@
     };
   }
   function optic(g, camera, frame, w, h, map = false, offset = [0, 0], sight = null) {
-    const { mode, yaw, pitch, center } = camera;
     const aspect = w / h;
+    // Shift the viewpoint along the pavement on a phone. A simple
+    // dolly backwards would enter the café. Keep user pan and zoom.
+    if (!map && camera.mode === 'orbit' && camera.narrow && aspect < 1.13) {
+      const a = clamp((1.13 - aspect) / 0.61),
+        p = camera.narrow;
+      camera = {
+        ...camera,
+        center: camera.center.map((x, i) => x + a * p.delta[i]),
+        distance: camera.distance * (1 + a * (p.scale - 1)),
+        yaw: camera.yaw + a * p.yaw,
+        pitch: camera.pitch + a * p.pitch,
+      };
+    }
+    const { mode, yaw, pitch, center } = camera;
     const target = center.slice();
     if (map) {
       const scale = Math.min(w / (g.nodeul ? 850 : 910), h / (g.nodeul ? 539 : 618)) * camera.zoom;

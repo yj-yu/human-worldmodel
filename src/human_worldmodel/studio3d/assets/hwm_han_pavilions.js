@@ -730,16 +730,6 @@
       for (const v of [-15.86, -11.94])
         m.rod(p(u, v, deck - 0.16), p(u, v, upper - 0.23), 0.243, iron, M.steel, 8);
     }
-    // Piers and approach beds around the two bridge-side bus stops.
-    for (const id of [946008036, 946008042]) {
-      const t = g.byId.get(id);
-      const c = t.points[id === 946008036 ? 11 : 6];
-      const f = transform(c, yaw + 0.07);
-      const s = id === 946008036 ? -1 : 1;
-      m.box(f(s * 1.94, 0, 0), 1.2, 2.29, 7.97, 0x586e71, M.glass, yaw);
-      m.box(f(s * 1.7, 2.4, 0), 2.57, 0.28, 9.44, 0x634f3d, M.steel, yaw);
-      m.box(f(s * 1.7, 2.29, 0), 2.76, 0.16, 9.92, 0xddbf89, M.bulb, yaw);
-    }
     // Slender tree pits break up the west forecourt. A timber brace
     // on each side of a young tree holds it above its groundcover.
     for (const [u, v, height, c] of [

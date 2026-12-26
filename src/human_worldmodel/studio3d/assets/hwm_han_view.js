@@ -69,6 +69,7 @@
     let nodes = [],
       vistas = [],
       clock = 0,
+      cue = null,
       light = -1,
       setting = 'park',
       ambient = false,
@@ -328,6 +329,7 @@
       selected = '';
       setting = 'park';
       ambient = false;
+      cue = null;
       if (swaps.has(k)) ({ g, trial, append } = swaps.get(k));
       else {
         g = P.create(k);
@@ -359,6 +361,8 @@
       const c = [
         g.key,
         selected,
+        cue?.phase,
+        cue?.at,
         labels,
         clean,
         mode,
@@ -395,7 +399,14 @@
         const hint = ambient ? t('풍경 일시정지', 'Pause scene') : t('풍경만 재생', 'Animate scene only');
         mark('animate', hint, icon(ambient ? 'pause' : 'play', 15));
         const drill = g.nodeul && ['pitch', 'practice'].includes(selected) && setting !== 'quiet';
-        btn('animate').hidden = map || (!ambient && !drill && (!venue || !show));
+        const stop = ['bus', 'northbus', 'parkbus'].includes(selected);
+        const phase = stop && !ambient && cue?.at === clock ? cue.phase : '';
+        $('service').hidden = map || !stop;
+        if (stop) panel.dataset.transit = phase || 'moving';
+        else delete panel.dataset.transit;
+        for (const k of ['approach', 'berth', 'leaving']) pressed('bus-' + k, phase === k);
+        const road = stop || ['bridge', 'ichon', 'suite', 'south', 'coffee', 'tea'].includes(selected);
+        btn('animate').hidden = map || (!ambient && !drill && !road && (!venue || !show));
         pressed('animate', ambient);
         pressed('share', drawer === 'share');
         panel.dataset.mode = mode;
@@ -546,8 +557,10 @@
       else {
         try {
           // Menus and labels are separate from the retained scene.
+          const trafficTime = cue ? scene.cue(cue.code, cue.phase) + clock - cue.at : clock;
           const stamp = [
             view.vp,
+            trafficTime,
             w,
             h,
             mode,
@@ -564,6 +577,7 @@
             scene.draw(view, {
               time: lightAt() % 1440,
               clock,
+              trafficTime,
               setting,
               pose,
               eye: mode === 'eye',
@@ -756,6 +770,13 @@
           to.zoom = id === 'time' || id === 'pier' ? 6 : 11;
         }
         if (id === 'pavilion') Object.assign(to, { pitch: 0.19, yaw: 0.39, distance: 25 });
+      }
+      const platform = S.HanTransit.lens(g, id);
+      if (platform) {
+        ambient = false;
+        cue = { code: id, phase: 'berth', at: clock };
+        if (!flat) Object.assign(to, C.viewpoint(platform.eye, platform.target, platform.portrait));
+        to.zoom = 9;
       }
       if (id === theatre() && (!g.nodeul || setting === 'festival')) {
         const { eye, target } = S.HanStage.lens(g, setting === 'festival');
@@ -1040,6 +1061,14 @@
           pause();
           dismiss();
         }
+        refresh(true);
+        queue();
+        return;
+      }
+      if (k.startsWith('bus-') && !$('service').hidden) {
+        pause();
+        ambient = false;
+        cue = { code: selected, phase: k.slice(4), at: clock };
         refresh(true);
         queue();
         return;

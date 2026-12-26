@@ -24,25 +24,47 @@
       phase,
     );
   }
-  function road(m, p, width, dark, lamps = true) {
-    m.strip(p, width, 0x595b60, M.road, 0, 0, 1.46, dark);
-    for (const j of [-1, 1]) {
-      m.strip(p, 0.39, 0xb2ada3, M.stone, 0.63, j * (width / 2 - 0.21), 0.63);
-      m.strip(p, 0.168, j === 1 ? 0xf0c473 : 0xece9d8, M.paint, 0.05, j * (width / 2 - 0.8));
-    }
-    if (lamps)
+  function road(m, { points, start, end, core }, width, dark, west, stops) {
+    const median = west ? 1 : -1;
+    m.strip(points, width, 0x53575b, width > 14 ? M.express4 : M.express3, 0, 0, 1.46, dark);
+    // Only the lengths of viaduct beyond the original abutments
+    // need new piers. Do not shift the spans over the towpaths.
+    for (const run of [start, end]) {
+      if (run === start && width > 14) continue;
       along(
-        shift(p, width * 0.5 - 0.22),
-        38,
-        (p, yaw) => {
-          const f = frame(p[0], p[2], yaw);
-          const base = p[1];
-          m.rod(p, f.point(0, 0, base + 8.4), 0.168, 0x6c7373, M.steel, 5, 0.097);
-          m.beam(f.point(0, 0, base + 8.4), f.point(0, -2.7, base + 9.1), 0.115, 0.13, 0x777c7b);
-          m.box(f.point(0, -2.9, base + 8.91), 0.59, 0.21, 1.25, 0xffdf9e, M.bulb, yaw);
+        run,
+        34,
+        ([x, y, z], yaw) => {
+          if (y < 7.03) return;
+          m.box([x, -0.3, z], 2.4, y - 1.28, width * 0.44, 0xb8b5a8, M.stone, yaw);
+          m.box([x, y - 2.39, z], 3.2, 0.97, width * 0.76, 0xafb1a6, M.concrete, yaw);
         },
-        4,
+        17,
       );
+    }
+    for (const j of [-1, 1]) {
+      const curb = j !== median;
+      // Extend asphalt into the boarding bay and leave a taper on each
+      // end. The outer wheels take this line before the doors arrive.
+      if (curb) m.strip(core, 0.86, 0x55595e, M.stone, -0.011, j * (width / 2 + 0.385), 0.18);
+      const segments = curb ? S.HanTransit.split(core, stops, -35, 35) : [core];
+      for (const path of segments) {
+        m.strip(path, 0.39, 0xb2ada3, M.stone, 0.63, j * (width / 2 - 0.21), 0.63);
+        m.strip(path, 0.143, curb ? 0xeee9dc : 0xf0bc4a, M.paint, 0.017, j * (width / 2 - 0.79));
+      }
+    }
+    along(
+      shift(core, median * (width * 0.5 - 0.22)),
+      38,
+      (p, yaw) => {
+        const f = frame(p[0], p[2], yaw);
+        const base = p[1];
+        m.rod(p, f.point(0, 0, base + 8.4), 0.168, 0x6c7373, M.steel, 6, 0.097);
+        m.beam(f.point(0, 0, base + 8.4), f.point(0, median * -2.7, base + 9.1), 0.115, 0.13, 0x777c7b);
+        m.box(f.point(0, median * -2.9, base + 8.91), 0.59, 0.21, 1.25, 0xffdf9e, M.bulb, yaw);
+      },
+      4,
+    );
   }
   function hanging(m, points, width) {
     // Six arch bays on the Noryangjin side of Hangang Bridge.
@@ -171,7 +193,9 @@
           ? g.byId.get(657857607).points.slice().reverse()
           : sidewalk;
       const p = shift(margin, west ? setback : -setback);
-      road(m, p, width, g.nodeul ? 0x6a8980 : 0x348578);
+      const stops = S.HanTransit.platform(g, west, margin);
+      const shape = S.HanTransit.approach(g, west, p);
+      road(m, shape, width, g.nodeul ? 0x6a8980 : 0x348578, west, stops);
       if (g.nodeul) {
         const k = west ? 6 : 5;
         hanging(m, p.slice(0, k + 1), width);
@@ -184,7 +208,14 @@
         for (const side of [-1, 1])
           m.strip(p, 1.4, 0x458171, M.steel, -0.59, side * (width / 2 - 0.45), 1.4, 0x388271);
       }
-      traffic.push({ points: p, kind: 'road', speed: west ? -12.4 : 13.4, width });
+      traffic.push({
+        points: shape.points,
+        core: shape.core,
+        kind: 'road',
+        speed: west ? -12.4 : 13.4,
+        width,
+        stops,
+      });
     }
     if (g.nodeul) railway(m, traffic);
     else {
@@ -211,7 +242,12 @@
             S.HanCity.shorten(span.slice(index), 3.478, 0),
           );
         }
-        for (const run of pieces) if (run.length > 1) rail(m, run, 1.1, 0x526469, 3.6);
+        for (const run of pieces)
+          if (run.length > 1) {
+            const board = row.id === 657857607 && j === 0;
+            for (const path of board ? S.HanTransit.split(run, traffic[0].stops, -11, 10) : [run])
+              rail(m, path, 1.1, 0x526469, 3.6);
+          }
       }
     }
   }

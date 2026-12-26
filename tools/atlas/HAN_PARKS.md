@@ -118,6 +118,7 @@ python -m pytest -q tests/test_han_parks.py
 node tests/han_parks.cjs
 node tests/han_scene.cjs
 node tests/han_walk.cjs
+node tests/han_transit.cjs
 ```
 
 The six pinned Overpass queries were independently repeated using a second cache. Both builds emitted the same uncompressed file (SHA-256 `84c3bb4c6d3a4207bf2bbbe83ed25a361b497759675983ba4a1d2b9739d4485e`). The `xy1` build below has SHA-256 `c56c595753824397feb84c77aa0ce670061cabbf50e54df49b9bf183ea07b882`. An all-pairs reference tests shortest paths between **fractional** positions on the graph. An independent sequence of 13.25 m increments checks the shared walking solver after an unfinished mixed indoor and outdoor minute.
@@ -149,6 +150,20 @@ The [city's opening notice](https://english.seoul.go.kr/enjoy-brunch-at-han-rive
 The narrow cafés, screened street façades, round river-facing windows, tableware, seating, light distribution and views are original interpretations of the guide photographs. They do not specify measured dimensions or exact sight lines. The east and west rooms use separate local frames so the floor, cupboards and counters share continuous wood grain. Double-sided glazing sits inside real openings in the walls. There are no photo textures from the reference pages.
 
 The [tea window](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/window/sunset) and [tea house](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/tea/noon) use outdoor walking stops on the lower bank. The [coffee house](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/coffee/night) and [stop](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/bus/noon) use the western sidewalk. These camera views never advance the walking clock. With no lift transport modeled, the current route between the two café stops is 1,833.98 m via the island. This measures the available path graph and is not a real-world travel estimate.
+
+### Bridge lanes and bus stops
+
+The carriageways follow the separately mapped sidewalks across the river. They continue on the road polylines in HanData towards Noryangjin, Ichon, Yangpyeong and Hapjeong. The city layer omits the same approach ways to avoid overlapping asphalt. Deck heights, eased grades, lane widths and vehicle dimensions are illustrative. The ways carry no pedestrian graph edges.
+
+| Stop | Southbound | Northbound |
+| --- | --- | --- |
+| Nodeul Island | [03340](https://www.openstreetmap.org/node/5549259936) | [03341](https://www.openstreetmap.org/node/5549718800) |
+| Seonyudo Park | [West](https://www.openstreetmap.org/node/357915387) | [East](https://www.openstreetmap.org/node/357915294) |
+| Yanghwa Bridge observation cafés | [West](https://www.openstreetmap.org/node/3408347393) | [East](https://www.openstreetmap.org/node/11715052048) |
+
+Coordinates from the same OpenStreetMap extract are projected onto the corresponding pavement in **HanTransit**. The two Nodeul nodes record a bench, shelter and tactile paving. Structures, seating and livery are original approximations. The walking graph reaches both Nodeul stops and the west pair at Yanghwa. The other pair can be seen across the road. At Nodeul, **bus** and **northbus** are 238.951 m and 381.102 m from the yard. At Seonyudo, **parkbus** and **bus** are 910.688 m and 1,200.179 m from the park start. These are path lengths in the model.
+
+**Simulated service** uses half-cosine speed changes over 6.75 s of braking and 7.35 s of acceleration with a 7.3 s dwell. Following cars use the same integrated distance curve with a time lag and minimum queue spacing. Each preview jumps within this cycle. The vehicle clock is independent of the body clock. This is scenery, with no passenger transport, live timetable or traffic prediction. Choosing a bus scene does not count as walking. Only the walk to the pavement contributes to a day.
 
 ### Across Hangang Bridge to Noryangjin
 

@@ -422,6 +422,8 @@
       title('river', '노들섬 둘레길', 'Riverside walk', ring, 14, -1.14, 95, [-157, 6, -55], 0.45);
       title('sunset', '서쪽 노을길', 'West point', ring, 6, -1.23, 85);
       title('bridge', '한강대교', 'Hangang Bridge', 946008036, 4, 2.65, 116, [-199, 28, 150]);
+      title('bus', '노들섬 정류장 · 03340', 'Nodeul Island · 03340', 946008036, 11, 2.066, 29);
+      title('northbus', '노들섬 정류장 · 03341', 'Nodeul Island · 03341', 946008042, 6, -0.995, 29);
       title('ichon', '이촌 방향', 'Ichon approach', 946008042, 12, 0.47, 115);
       title('naru', '노들나루공원', 'Nodeulnaru Park', 946008034, 7, -1.44, 78, [-424, 14.2, 337]);
       title(
@@ -665,6 +667,17 @@
         31,
         [9.1744, 11.72, 366.947],
         0.365245,
+      );
+      title(
+        'parkbus',
+        '선유도공원 정류장',
+        'Seonyudo Park bus stop',
+        657857607,
+        16,
+        2.166,
+        31,
+        undefined,
+        0.1763773492,
       );
       title(
         'bus',

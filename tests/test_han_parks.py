@@ -208,7 +208,7 @@ def test_worldcover_grid_matches_seoul_landmarks_and_has_bounded_fractions():
     assert pixel(37.521, 126.958) == 0  # River
 
 
-@pytest.mark.parametrize("spec", ["han_parks.cjs", "han_scene.cjs", "han_walk.cjs"])
+@pytest.mark.parametrize("spec", ["han_parks.cjs", "han_scene.cjs", "han_walk.cjs", "han_transit.cjs"])
 def test_seoul_footways_landmarks_and_physiology(spec):
     if not shutil.which("node"):
         pytest.skip("Node runs the same offline walking engine as the Studio")

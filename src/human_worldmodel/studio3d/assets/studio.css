@@ -68251,6 +68251,14 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #hm-han #han-title {margin:6px 0;color:white;font-family:inherit;font-size:clamp(34px,3.65vw,67px);line-height:1.18;font-weight:730;letter-spacing:-.043em;}
 #hm-han #han-subtitle {color:#f1fdff;font-size:12px;letter-spacing:.055em;word-spacing:2px;font-weight:520;}
 #hm-han #han-title-actions {pointer-events:auto;margin-top:17px;padding:3px;width:fit-content;display:flex;gap:5px;border-radius:14px;}
+#hm-han #han-service {width:fit-content;pointer-events:auto;align-items:center;gap:3px;padding:3px 4px 3px 12px;border-radius:14px;margin-top:6px;}
+#hm-han #han-service:not([hidden]) {display:flex;}
+#hm-han #han-service span {font-weight:620;color:var(--mint);font-size:12px;margin-right:6px;}
+#hm-root #hm-han #han-service button {min-height:32px;padding:0 11px;font-size:12px;}
+@media(max-width:620px),(max-height:580px){
+ #hm-han #han-service {margin-top:4px;border-radius:11px;}
+ #hm-root #hm-han #han-service button {padding:0 8px;min-height:30px;}
+}
 #hm-root #hm-han [data-han=visit] {color:var(--mint);}
 #han-nav {top:48%;right:var(--g);display:grid;justify-items:center;gap:13px;transform:translateY(-50%);}
 #hm-root #hm-han [data-han=north] {width:46px;height:46px;padding:2px;border-radius:50%;}

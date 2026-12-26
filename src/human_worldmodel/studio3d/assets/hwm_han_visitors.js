@@ -158,7 +158,7 @@
       cross([cx + 0.092, cy - 0.024, 0], [cx + 0.112, cy - 0.024, 0], 0.021, skin, 0.012, 0, 5);
       box([cx + 0.101, cy - 0.047, 0], 0.009, 0.005, 0.036, 0x8e5449);
     }
-    if (!crew && !conductor && sample === 0) {
+    if (!crew && !conductor && sample === 0 && pose !== 'seat-driver') {
       // A folded hood and drawstrings share the coat's instance tint.
       shape(
         [
@@ -286,6 +286,9 @@
         const raised = player.kick ? 0.207 : 0.076;
         elbow = [lean - 0.064 - 0.496 * a, collar - 0.298 + raised * 0.31, side * (0.218 + raised)];
         hand = [elbow[0] + 0.242 - 0.173 * a, elbow[1] - 0.084 - a * 0.331, elbow[2] - 0.04 * side];
+      } else if (pose === 'seat-driver') {
+        elbow = [0.276, 0.368, side * 0.231];
+        hand = [0.543, 0.405, side * 0.164];
       } else if (crew || conductor) {
         elbow = [lean + 0.043, collar - 0.299, side * 0.235];
         hand = [lean + 0.334, collar - (crew ? 0.375 : 0.096), side * 0.12];

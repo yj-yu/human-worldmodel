@@ -39,7 +39,11 @@
     }
     for (const t of traffic) {
       if (t.kind !== 'road') continue;
-      const side = H.ribbon(t.points, 0, t.width * 0.5 - 0.21).map((r) => r[0]);
+      const side = H.ribbon(
+        t.core || t.points,
+        0,
+        (t.core && t.speed > 0 ? -1 : 1) * (t.width * 0.5 - 0.21),
+      ).map((r) => r[0]);
       H.along(side, 38, (p) => deposit(p, 26, 170, 0), 4);
       H.along(t.points, 6, (p) => deposit(p, 11, 19, 1), 6);
     }

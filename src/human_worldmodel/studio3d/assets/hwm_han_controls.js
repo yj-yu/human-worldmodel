@@ -78,6 +78,12 @@
      ${ib('event', t('가상 야간 공연', 'Virtual evening show'), 'stage', 18, 'hidden')}
      ${ib('animate', t('풍경만 재생', 'Animate the scene'), 'play', 15, 'hidden')}
    </div>
+   <div id="han-service" class="han-bar" role="group" aria-label="${t('가상 버스 장면', 'Simulated bus scene')}" hidden>
+     <span>${t('가상 운행', 'Simulation')}</span>
+     ${button('bus-approach', t('정류장 진입 장면', 'Bus approaching the stop'), t('진입', 'Arrive'))}
+     ${button('bus-berth', t('승하차 정차 장면', 'Bus at the stop'), t('정차', 'Doors'))}
+     ${button('bus-leaving', t('정류장 출발 장면', 'Bus leaving the stop'), t('출발', 'Depart'))}
+   </div>
  </div>
  <div id="han-nav">
    ${button('north', t('북쪽으로 맞추기', 'Point north'), '<svg viewBox="0 0 40 40" width="39" height="39" aria-hidden="true"><g id="han-compass"><path fill="#ff885c" d="M20 8 25 21H15Z"/><path fill="#ecf8ff" d="M20 32 25 21H15Z"/><text x="20" y="7" text-anchor="middle" fill="white" font-size="7">N</text></g></svg>')}

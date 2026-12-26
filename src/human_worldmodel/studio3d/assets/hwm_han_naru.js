@@ -1012,6 +1012,7 @@
     pitch(g, m, d, green, net);
     suite(g, m, d, green, net);
     planting(g, m, d, green);
+    S.HanTransit.furnish(g, m, d, green, net);
     return net.finish();
   }
   S.HanNaru = Object.freeze({ draw, lens, lift, reserve, terrace, road, support, turf });

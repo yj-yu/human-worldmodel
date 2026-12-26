@@ -188,13 +188,21 @@
         gl.vertexAttribPointer(i, size, gl.FLOAT, false, bytes, [0, 12, 24, 36, kind === 1 ? 44 : 40][i]);
       }
       const instanced = kind >= 2;
+      const stride = kind === 5 ? 11 : 7;
       const instances = instanced && use(gl.createBuffer(), 'deleteBuffer', bag);
       if (instanced) {
         gl.bindBuffer(gl.ARRAY_BUFFER, instances);
-        for (const i of [5, 6]) {
+        for (const i of kind === 5 ? [5, 6, 7] : [5, 6]) {
           gl.enableVertexAttribArray(i);
           gl.vertexAttribDivisor(i, 1);
-          gl.vertexAttribPointer(i, i === 5 ? 4 : 3, gl.FLOAT, false, 28, i === 5 ? 0 : 16);
+          gl.vertexAttribPointer(
+            i,
+            i === 6 ? 3 : 4,
+            gl.FLOAT,
+            false,
+            stride * 4,
+            i === 5 ? 0 : i === 6 ? 16 : 28,
+          );
         }
       }
       let size = 0,
@@ -233,7 +241,7 @@
       function place(matrix) {
         gl.bindBuffer(gl.ARRAY_BUFFER, instances);
         gl.bufferData(gl.ARRAY_BUFFER, matrix, gl.DYNAMIC_DRAW);
-        total = matrix.length / 7;
+        total = matrix.length / stride;
       }
       function draw(u, model = null, lod = false, vp = null, focus = null) {
         if (!size || (instanced && !total)) return;
@@ -565,7 +573,7 @@
           height: canvas.height,
         };
       }
-      return { draw, dispose, info, gl, sight };
+      return { draw, dispose, info, gl, sight, cue: motion?.cue };
     } catch (e) {
       dispose();
       throw e;

@@ -66,6 +66,15 @@
     ceramic: 60,
     bar: 61,
     worktop: 62,
+    autoPaint: 63,
+    autoGlass: 64,
+    express3: 65,
+    express4: 66,
+    wheel: 67,
+    door: 68,
+    rearLight: 69,
+    headlamp: 70,
+    destination: 71,
   });
   const up = [0, 1, 0];
   const add = (a, b, t = 1) => [a[0] + b[0] * t, a[1] + b[1] * t, a[2] + b[2] * t];

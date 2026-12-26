@@ -1078,7 +1078,6 @@
       tea: [tea, -10.38, 1.604, 1.564, 0.276, 1.629, 1.324],
       window: [tea, -5.596, 1.585, 1.213, -5.329, 3.556, 1.278],
       coffee: [coffee, -6.784, 1.728, 1.427, 3.656, 1.226, 1.37],
-      bus: [coffee, -2.255, -3.15, 1.562, 8.29, -3.421, 1.65],
     }[code];
     if (Array.isArray(inside)) {
       const [f, u, v, y, a, b, c] = inside;
@@ -1105,6 +1104,7 @@
     green.fixtures.push([kiosk.point(0, 6, 5), 13, 118]);
     const pier = yard(g);
     for (const u of [18.5, 33, 48.5, 65, 79.5]) green.fixtures.push([pier.point(u, 18, 1), 16.9, 121]);
+    S.HanTransit.furnish(g, m, d, green, glass);
     return glass.finish();
   }
   S.HanYanghwa = Object.freeze({ draw, lens, reserve, seats, outlines, frontage });

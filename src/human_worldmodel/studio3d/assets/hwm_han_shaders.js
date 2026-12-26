@@ -184,6 +184,7 @@ layout(location=3) in float aMat;
 layout(location=4) in vec2 aUv;
 layout(location=5) in vec4 aPlacement;
 layout(location=6) in vec3 aTint;
+layout(location=7) in vec4 aDrive;
 uniform mat4 uVp,uModel;
 uniform vec3 uEye;
 uniform int uKind;
@@ -198,7 +199,26 @@ void main(){
   P=(uModel*vec4(P,1.)).xyz;
   N=mat3(uModel)*N;
   A=A==23?25:A==24||A==20?26:A==28||A==29?27:0;
- }else if(uKind==2){
+ }else if(uKind==2||uKind==5){
+  if(uKind==5){
+    // Body pitch, axle roll, passenger door opening and brake intensity.
+    // Both the shadow and colour passes receive the same rigid transforms.
+    if(A==67){
+      vec2 w=vec2(cos(aDrive.y),sin(aDrive.y));
+      mat2 roll=mat2(w,vec2(-w.y,w.x));
+      P.xy=U+roll*(P.xy-U);N.xy=roll*N.xy;
+      A=C.r>.31?6:0;
+    }else if(A==68){
+      P.x+=aDrive.z*U.x;
+      P.z+=.076*smoothstep(.0,.24,aDrive.z);
+      A=int(U.y+.5);U=vec2(0.);
+    }else if(A==69){
+      C*=.53+.47*aDrive.w;
+    }
+    vec2 slope=vec2(cos(aDrive.x),sin(aDrive.x));
+    mat2 bank=mat2(slope,vec2(-slope.y,slope.x));
+    P.xy=bank*P.xy;N.xy=bank*N.xy;
+  }
   if(A==56){
     float spin=aTint.x;
     mat2 roll=mat2(cos(spin),sin(spin),-sin(spin),cos(spin));
@@ -226,7 +246,7 @@ void main(){
     P.yz=joint+swing*(P.yz-joint);N.yz=swing*N.yz;
    }
   }
-  if(A==51 || A==52 || U.x< -10.){
+  if(uKind==2&&(A==51 || A==52 || U.x< -10.)){
    // Vary the upper body without shifting the feet or the seat.
    float build=fract(dot(aPlacement.xz,vec2(1.743,.387)));
    P.y*=1.+.12*(build-.5)*smoothstep(.12,.83,P.y);
@@ -236,7 +256,7 @@ void main(){
   P.xz=r*P.xz;
   N.xz=r*N.xz;
   P+=aPlacement.xyz;
-  if(A==18||A==52)C*=aTint;
+  if(A==18||A==52||A==63)C*=aTint;
  }else if(uKind==3){
   // Geographic buildings share a unit box. Instance attributes encode
   // east/height/south, azimuth and full width, height and depth.
@@ -342,6 +362,31 @@ float joint(float v){
 float marking(float d,float width){
  float w=max(.003,fwidth(d)), a=d-.5*w, b=d+.5*w;
  return clamp((min(b,width)-max(a,-width))/w,0.,1.);
+}
+// Curved clear coats reflect the river horizon, with a narrow
+// highlight on glass and a broader one on the metallic base.
+vec3 coachwork(vec3 pos,vec3 n,vec3 c,bool glass){
+ vec3 v=normalize(pos-uEye);
+ vec3 r=reflect(v,n);
+ float a=atan(r.x,r.z);
+ float ridge=.036+.023*sin(10.*a)+.016*sin(29.*a+.017*pos.z);
+ float sky=smoothstep(ridge-.074,ridge+.065,r.y);
+ vec3 env=mix(vec3(.153,.184,.187),vec3(.866,.946,1.)-vec3(.61,.4,.21)*max(0.,r.y),sky);
+ env+=.16*exp(-16.*abs(r.y-.148));
+ float rim=pow(1.-abs(dot(n,v)),3.);
+ return mix(c,env,glass?.35+.42*rim:.083+.28*rim);
+}
+// Distance along the deck and across it use the same lane pitch as
+// the instance paths, including the 79 cm setback on both sides.
+vec3 motorway(vec2 uv,vec3 c,float lanes){
+ float pitch=lanes>3.5?3.355:3.5166667;
+ float x=(uv.x-.79)/pitch;
+ float band=1.-smoothstep(lanes*.5-.95,lanes*.5-.36,abs(x-lanes*.5));
+ float mark=marking((fract(x+.5)-.5)*pitch,.073);
+ float dash=marking((fract(uv.y*.1)-.5)*10.,1.84);
+ float wear=abs(abs(fract(x)-.5)*pitch-.731);
+ float rubber=1.-smoothstep(.07,.38,wear+fwidth(x)*.56);
+ return mix(c*(1.-.107*rubber),vec3(.904,.906,.871),mark*band*dash);
 }
 float perimeter(vec2 p,vec2 size){
  vec2 q=abs(p)-size;
@@ -603,7 +648,7 @@ void main(){
    vec4 c=sprig(U);if(c.a<.45)discard;
    col*=c.rgb*vec3(1.37,1.24,1.48);
    ao=.71+.36*U.y;
- }else if(A==15){
+ }else if(A==15||A==71){
    vec4 a=texture(uSigns,U);if(a.a<.1)discard;col*=a.rgb;emission=.28;
  }else if(A==14){
    float shade=.44+.64*sat(dot(n,uSun));
@@ -655,6 +700,8 @@ void main(){
    col*=1.+.12*wall*(1.-smoothstep(.25,.64,fwidth(b.x)))+.12*grainy+.20*variation;
    col*=.94+.12*texture(uNoise,pt*.269).a;
    col=mix(col,vec3(.39,.37,.325),.365*gap);
+ }else if(A==65||A==66){
+   col=motorway(U,col,A==66?4.:3.)*(1.+.18*grainy+.092*variation);
  }else if(A==3){
    col*=1.+.14*grainy+.07*variation;
    float line=strokes((U.x-.53)/3.35,.046);
@@ -690,6 +737,9 @@ void main(){
     emission=(smoothstep(.71,.77,light)*(.42+.54*block)+.095*block)*q;
     shine=specular(n,ray,46.)*q+pow(1.-abs(dot(ray,n)),4.)*.18*q;
    }
+ }else if(A==63||A==64){
+   col=coachwork(P,n,col,A==64);
+   shine=specular(n,ray,A==64?127.:79.)*.79;
  }else if(A==6||A==18){
    shine=specular(n,ray,28.)*.46;col*=1.+.084*variation;
  }else if(A==44){
@@ -869,7 +919,7 @@ void main(){
    float reach=1.-smoothstep(16.,29.,P.y);
    lighting+=(vec3(1.48,.712,.299)*field.r+vec3(.37,.64,.91)*field.g)*reach*dark;
    if(A==2||A==21||A==23)lighting+=vec3(.104,.068,.045)*dark;
-   if(A==3)lighting+=vec3(.18,.122,.093)*dark;
+   if(A==3||A==65||A==66)lighting+=vec3(.18,.122,.093)*dark;
    if(A==3&&max(abs(P.x),abs(P.z))>455.){
       lighting+=vec3(.41,.22,.105)*dark*pow(abs(sin(U.y*.097)),6.);
    }
@@ -886,6 +936,9 @@ void main(){
  if(A==45)lit=screenLight(U);
  if(A==46)lit+=col*col*(1.18+1.19*lamp);
  if(A==24)lit+=vec3(1.,.128,.019)*lamp*.43;
+ if(A==69)lit+=vec3(1.09,.024,.006)*col.r*col.r*(1.42+dark);
+ if(A==70)lit+=col*col*(.61+3.28*dark);
+ if(A==71)lit+=col*col*(1.33+dark);
  if(A>=57&&A<=62)lit=roomLight(lit,col,U,P.y,n,uEye-P,A);
  vec3 c=finish(lit);
  c=haze(c,ray,d);
@@ -928,7 +981,9 @@ void main(){
    if(leaf.a<.45)discard;
    col*=leaf.rgb*vec3(1.37,1.24,1.48)*(.84+.2*U.y);
    beam=.36+.61*beam;
- }else if(A==15){
+ }else if(A==63||A==64){
+   col=coachwork(P,n,col,A==64);
+ }else if(A==15||A==71){
    vec4 decal=texture(uSigns,U);
    if(decal.a<.1)discard;
    col*=decal.rgb;lamp=.31;
@@ -939,6 +994,8 @@ void main(){
    col*=.82+.197*texture(uNoise,P.xz*.008).g;
  }else if(A==55){
    col=footballTurf(U,col);
+ }else if(A==65||A==66){
+   col=motorway(U,col,A==66?4.:3.);
  }else if(A==3||A==8||A==21){
    float z=A==3?U.x:A==8?U.x*6.35:U.y*6.35;
    float d=abs(fract(z+.5)-.5);
@@ -993,6 +1050,9 @@ void main(){
  if(A==39)lit+=flood(col,P.y)*dark;
  if(A==45)lit=screenLight(U);
  if(A==46)lit+=col*col*(1.18+1.19*dark);
+ if(A==69)lit+=vec3(1.09,.024,.006)*col.r*col.r*(1.42+dark);
+ if(A==70)lit+=col*col*(.61+3.28*dark);
+ if(A==71)lit+=col*col*(1.33+dark);
  if(A>=57&&A<=62)lit=roomLight(lit,col,U,P.y,n,uEye-P,A);
  vec3 fog=mix(vec3(.082,.135,.211),vec3(.80,.867,.892),uDay);
  color=vec4(mix(fog,sqrt(max(lit,vec3(0.))/(1.+.12*lit)),exp(-length(P-uEye)*uMist)),1.);

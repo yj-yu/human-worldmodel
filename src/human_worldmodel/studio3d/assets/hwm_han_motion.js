@@ -16,91 +16,30 @@
     0xf8f5ec, 0x949da6, 0xcad5e1, 0x444647, 0x273140, 0x584139, 0xe88a38, 0xe9e7e6, 0xf4f0e9, 0x2e4053,
   ];
   function vehicle(kind) {
+    if (kind !== 'train') return S.HanVehicles.build(kind, false, false).body;
     const m = H.writer(),
       { box, rod } = m;
-    const bus = kind === 'bus',
-      train = kind === 'train';
-    const l = train ? 18.9 : bus ? 10.78 : 4.44,
-      w = train ? 2.95 : bus ? 2.45 : 1.81;
-    const r = train ? 0.41 : bus ? 0.475 : 0.312;
-    const lamps = (x, h, b, t) => {
-      for (const s of [-1, 1]) {
-        box([x, h, s * w * 0.36], 0.095, b, t, 0xffe8b4, M.bulb);
-        box([-x, h, s * w * 0.36], 0.1, b, t, 0xf0593a, M.glow);
-      }
-    };
-    const axle = train ? l * 0.411 : bus ? l * 0.302 : l * 0.311;
+    const l = 18.9,
+      w = 2.95,
+      r = 0.41;
     box([0, 0.12, 0], l * 0.94, 0.16, w * 0.84, 0x252726);
-    for (const s of [-1, 1])
+    for (const s of [-1, 1]) {
       for (const a of [-1, 1]) {
-        const x = a * axle;
+        const x = a * l * 0.411;
         rod([x, r, s * w * 0.32], [x, r, s * w * 0.51], r, 0x282630, 0, 9, r, true);
         rod([x, r, s * w * 0.512], [x, r, s * w * 0.519], r * 0.6, 0x98978f, M.steel, 8, r * 0.58, true);
       }
-    if (bus || train) {
-      const y = train ? 1.93 : 1.32,
-        z = train ? 3.52 : 2.79;
-      box(
-        [0, train ? 0.72 : 0.41, 0],
-        l,
-        y - (train ? 0.72 : 0.41),
-        w,
-        train ? 0xaeb4b7 : 0xffffff,
-        train ? M.steel : M.paint,
-      );
-      box([0, y, 0], l - 0.03, z - y, w - 0.018, glass, M.steel);
-      box([0, z, 0], l, z * 0.085, w, white, M.steel);
-      box([0, z * 1.08, 0], l * 0.49, 0.27, w * 0.71, silver, M.steel);
-      if (train) {
-        box([0, 1.42, 0], l + 0.03, 0.3, w + 0.04, 0xffffff, M.paint);
-        for (const x of [-6, -2, 2, 6]) box([x, 1.23, 0], 1.23, 2.27, w + 0.052, 0x617385, M.glass);
-      } else {
-        box([l * 0.5, y + 0.9, 0], 0.11, 0.26, w * 0.85, 0x16262b, M.steel);
-        box([l * 0.5 + 0.06, y + 0.94, 0], 0.055, 0.16, 0.83, 0xecab46, M.bulb);
-        box([-1.07, 0.39, w * 0.5], 1.12, 2.31, 0.06, dark, M.glass);
-      }
-      for (let x = -l * 0.48; x < l * 0.49; x += 1.5)
-        box([x, y, 0], 0.092, z - y, w + 0.015, silver, M.steel);
-      lamps(l / 2, 0.76, 0.22, 0.4);
-    } else {
-      box([0, 0.314, 0], l, 0.5, w, 0xffffff, M.paint);
-      box([0.02, 0.801, 0], l * 0.93, 0.135, w * 0.96, 0xffffff, M.paint);
-      function top(z, a = 0.903) {
-        return [
-          [-1.68, a, z],
-          [-0.99, 1.43, z * 0.81],
-          [0.595, 1.43, z * 0.81],
-          [1.26, a, z],
-        ];
-      }
-      const a = top(-w * 0.47),
-        b = top(w * 0.47);
-      m.quad(...a, glass, M.steel);
-      m.quad(...b.reverse(), glass, M.steel);
-      b.reverse();
-      for (let i = 0; i < 3; i++)
-        m.quad(
-          a[i],
-          b[i],
-          b[i + 1],
-          a[i + 1],
-          i === 1 ? 0xffffff : glass,
-          i === 1 ? M.paint : M.steel,
-          i === 1 ? up : null,
-        );
-      for (const q of [a, b]) {
-        m.beam(q[0], q[1], 0.084, 0.065, 0xffffff, M.paint, false);
-        m.beam(q[2], q[3], 0.083, 0.066, 0xffffff, M.paint, false);
-        m.beam(P.mix(q[0], q[3], 0.48), P.mix(q[1], q[2], 0.47), 0.078, 0.081, dark, M.steel, false);
-      }
-      box([2.212, 0.364, 0], 0.092, 0.21, 0.79, dark, M.steel);
-      if (kind !== 'parked') lamps(l * 0.5, 0.575, 0.16, 0.42);
-      else
-        for (const s of [-1, 1]) {
-          box([2.22, 0.57, s * 0.65], 0.08, 0.167, 0.4, 0xd9ddda, M.glass);
-          box([-2.22, 0.57, s * 0.65], 0.08, 0.17, 0.46, 0x8b3424, M.steel);
-        }
+      box([l / 2, 0.76, s * w * 0.36], 0.095, 0.22, 0.4, 0xffe8b4, M.bulb);
+      box([-l / 2, 0.76, s * w * 0.36], 0.1, 0.22, 0.4, 0xf0593a, M.glow);
     }
+    box([0, 0.72, 0], l, 1.21, w, 0xaeb4b7, M.steel);
+    box([0, 1.93, 0], l - 0.03, 1.59, w - 0.018, glass, M.steel);
+    box([0, 3.52, 0], l, 0.3, w, white, M.steel);
+    box([0, 3.8, 0], l * 0.49, 0.27, w * 0.71, silver, M.steel);
+    box([0, 1.42, 0], l + 0.03, 0.3, w + 0.04, 0xffffff, M.paint);
+    for (const x of [-6, -2, 2, 6]) box([x, 1.23, 0], 1.23, 2.27, w + 0.052, 0x617385, M.glass);
+    for (let x = -l * 0.48; x < l * 0.49; x += 1.5)
+      box([x, 1.93, 0], 0.092, 1.59, w + 0.015, silver, M.steel);
     return m.finish();
   }
   function pedestrian(k) {
@@ -137,54 +76,69 @@
     }
     return m.finish();
   }
-  function track(points) {
-    const pos = [0];
-    for (let j = 1; j < points.length; j++) pos.push(pos.at(-1) + P.gap(points[j - 1], points[j]));
-    const length = pos.at(-1);
-    return {
-      length,
-      at(t) {
-        let j = 1;
-        while (j < pos.length - 1 && pos[j] < t) j++;
-        const a = points[j - 1],
-          b = points[j],
-          p = P.mix(a, b, (t - pos[j - 1]) / (pos[j] - pos[j - 1]));
-        return [p, Math.atan2(b[2] - a[2], b[0] - a[0])];
-      },
-    };
-  }
+  const { track } = S.HanTransit;
   const wrap = (d, l) => ((d % l) + l) % l;
   function fleet(g, traffic) {
     const rnd = random(g.nodeul ? 199 : 317),
       groups = [];
-    for (const { points, kind, width, speed, tint, lanes } of traffic) {
+    const passenger = () => ({
+      kind: rnd() < 0.29 ? 'suv' : 'car',
+      color: rgb(paint[Math.floor(rnd() * paint.length)]),
+    });
+    const cityBus = (j) => ({ kind: 'bus', color: rgb(j % 2 ? 0x4eac42 : 0x0f68bc) });
+    for (const road of traffic) {
+      const { points, kind, speed, tint, lanes, stops } = road;
       const rail = kind === 'train';
       const count = rail ? 1 : (lanes ?? (g.nodeul ? 4 : 3));
       for (let i = 0; i < count; i++) {
-        const dx = rail ? 1.97 : ((i + 0.5) / count - 0.5) * (width - 1.58);
-        const t = track(ribbon(points, 0, dx, rail ? 0.16 : 0.008).map((q) => q[0]));
-        const rows = [];
+        const t = rail
+          ? track(ribbon(points, 0, 1.97, 0.16).map((q) => q[0]))
+          : S.HanTransit.lane(road, i, count);
+        const outer = !rail && i === (speed < 0 ? 0 : count - 1);
+        const rows = [],
+          rate = speed * (1 - 0.07 * i);
+        if (stops && outer) {
+          const schedule = S.HanTransit.service(t, stops, rate);
+          for (let j = 0; j < schedule.n; j++)
+            for (let k = 0; k < 6; k++)
+              rows.push({
+                ...(k ? passenger() : cityBus(j)),
+                center: schedule.sample(0, j, k).d,
+                index: j,
+                rank: k,
+              });
+          groups.push({ t, rows, speed: rate, loop: t.length, schedule });
+          continue;
+        }
         const step = rail ? 19.54 : 43 + 16 * rnd();
         const n = rail ? 8 : Math.floor(t.length / step);
         const lead = rail ? t.length * 0.61 : step * rnd();
         for (let j = 0; j < n; j++) {
-          const bus = !rail && ((i === 0 && speed < 0) || (i === count - 1 && speed > 0)) && j % 5 === 1;
-          const color = rail
-            ? tint || 0x3289b9
-            : bus
-              ? j % 2
-                ? 0x126ac1
-                : 0x55a836
-              : paint[Math.floor(rnd() * paint.length)];
+          const unit = rail
+            ? { kind, color: rgb(tint || 0x3289b9) }
+            : outer && !stops && j % 5 === 1
+              ? cityBus(j)
+              : passenger();
           const center = rail ? lead - j * step : lead + j * step + rnd() * 0.46 * step;
-          rows.push({ center, kind: rail ? kind : bus ? 'bus' : 'car', color: rgb(color) });
+          rows.push({ ...unit, center });
         }
-        groups.push({ t, rows, speed: speed * (1 - 0.07 * i), loop: t.length * (rail ? 1.84 : 1) });
+        groups.push({ t, rows, speed: rate, loop: t.length * (rail ? 1.84 : 1) });
       }
     }
     return groups;
   }
-
+  // Average the heading and pitch over the two axle contacts rather
+  // than snapping the entire body to the chord under its midpoint.
+  function placement(t, d, direction, half) {
+    const a = t.at(d - direction * half)[0],
+      b = t.at(d + direction * half)[0];
+    const delta = H.sub(b, a);
+    return {
+      p: P.mix(a, b, 0.5),
+      yaw: Math.atan2(delta[2], delta[0]),
+      pitch: Math.atan2(delta[1], Math.hypot(delta[0], delta[2])),
+    };
+  }
   function avatar(phase, walking, coarse) {
     const patches = S.HomeActor.build({
       p: [0, 0],
@@ -205,13 +159,14 @@
   }
   // Visitors and vehicles reuse one mesh per pose. Keep a sphere around
   // the full local mesh so a vehicle can enter the view at either end.
-  function movingBatch(mesh, upload) {
+  function movingBatch(mesh, upload, motor = false) {
     const { vertices: v } = mesh;
     let radius = 0;
     for (let k = 0; k < v.length; k += 12)
       radius = Math.max(radius, v[k] ** 2 + v[k + 1] ** 2 + v[k + 2] ** 2);
     radius = Math.sqrt(radius) + 0.01;
-    const batch = upload(mesh, 2),
+    const stride = motor ? 11 : 7;
+    const batch = upload(mesh, motor ? 5 : 2),
       items = [];
     let filtered = new Float32Array(0);
     function draw(u, vp) {
@@ -223,7 +178,7 @@
         fy = radius * norm(1) + fw,
         fz = radius * norm(2) + fw;
       let count = 0;
-      for (let k = 0; k < items.length; k += 7) {
+      for (let k = 0; k < items.length; k += stride) {
         const x = items[k],
           y = items[k + 1],
           z = items[k + 2];
@@ -235,7 +190,7 @@
           Math.abs(x * vp[2] + y * vp[6] + z * vp[10] + vp[14]) > w + fz
         )
           continue;
-        for (let i = 0; i < 7; i++) filtered[count++] = items[k + i];
+        for (let i = 0; i < stride; i++) filtered[count++] = items[k + i];
       }
       if (!count) return;
       batch.place(filtered.subarray(0, count));
@@ -250,12 +205,23 @@
     const groupsOnField = S.HanFootball?.practice(g) || [];
     const fieldCenter = g.names.find((p) => p.code === 'pitch')?.anchor;
     const addBatch = (name, mesh) => batches.set(name, movingBatch(mesh, upload));
-    for (const name of ['car', 'bus', 'train']) addBatch(name, vehicle(name));
+    const V = S.HanVehicles;
+    const trim = new Map();
+    function motor(kind, far) {
+      const key = kind + (far ? '/far' : '');
+      if (!batches.has(key)) {
+        const { body, glass } = V.build(kind, g.nodeul, far);
+        batches.set(key, movingBatch(body, upload, true));
+        if (glass) trim.set(key, movingBatch(glass, upload, true));
+      }
+      return batches.get(key).items;
+    }
+    addBatch('train', vehicle('train'));
     let atFeet, underBall;
     const parked = [];
     if (g.nodeul) {
       const frame = P.nodeulFrame;
-      addBatch('parked', vehicle('parked'));
+      motor('parked', false);
       for (const [i, b] of S.HanPavilions.eastParking.entries()) {
         if (!b.occupied) continue;
         const backwards = (b.side === 1) !== (i % 3 === 1);
@@ -263,6 +229,10 @@
           ...frame.point(b.x, b.z, 12.43),
           frame.yaw + (backwards ? pi : 0),
           ...rgb(paint[(i * 3) % paint.length]),
+          0,
+          i * 0.71,
+          0,
+          0,
         );
       }
     }
@@ -277,16 +247,43 @@
       speed: (0.85 + 0.58 * rnd()) * (i % 2 ? 1 : -1),
       tint: rgb(colors[Math.floor(rnd() * colors.length)]),
     }));
-    function update(view, { pose, clock = 0, moving, walking = false, people = [], setting = 'park' }) {
+    function cue(code, phase) {
+      for (const { schedule } of groups)
+        if (schedule) {
+          const t = schedule.preview(code, phase);
+          if (t !== null) return t;
+        }
+      return 0;
+    }
+    function update(
+      view,
+      { pose, clock = 0, trafficTime = clock, moving, walking = false, people = [], setting = 'park' },
+    ) {
       for (const { items } of batches.values()) items.length = 0;
       if (parked.length) batches.get('parked').items.push(...parked);
-      for (const { t, rows, speed, loop } of groups) {
-        for (const { center, kind, color } of rows) {
-          const d = wrap(center + speed * clock, loop);
+      for (const group of groups) {
+        const { t, rows, speed, loop, schedule } = group;
+        const sign = speed > 0 ? 1 : -1;
+        for (const { center, kind, color, index, rank } of rows) {
+          const visit = schedule?.sample(trafficTime, index, rank);
+          const d = visit ? visit.d : wrap(center + speed * trafficTime, loop);
           if (d >= t.length) continue;
-          const [p, heading] = t.at(d);
-          batches.get(kind).items.push(...p, heading + (speed > 0 ? 0 : pi), ...color);
+          if (kind === 'train') {
+            const [p, yaw] = t.at(d);
+            batches.get(kind).items.push(...p, yaw + (sign < 0 ? pi : 0), ...color);
+            continue;
+          }
+          const { half, r } = V.spec[kind];
+          const { p, yaw, pitch } = placement(t, d, sign, half);
+          const far = P.gap(p, view.eye) > (kind === 'bus' ? 154 : 103);
+          const distance = visit ? visit.travel : d * sign;
+          const brake = visit ? Math.min(1, 2 * (1 - visit.speed / Math.abs(speed))) : 0;
+          motor(kind, far).push(...p, yaw, ...color, pitch, -(distance / r) % tau, visit?.door || 0, brake);
         }
+      }
+      for (const [name, batch] of trim) {
+        batch.items.length = 0;
+        batch.items.push(...batches.get(name).items);
       }
       // The main walker, traffic and parked cars are independent of
       // the optional groups. Each spectator pose is uploaded at most once.
@@ -353,10 +350,11 @@
       if (model && !mirror) actor.draw(u, model);
     }
     function contacts(u, vp) {
+      for (const batch of trim.values()) batch.draw(u, vp);
       atFeet?.draw(u, vp);
       underBall?.draw(u, vp);
     }
-    return { update, draw, contacts };
+    return { update, draw, contacts, cue };
   }
-  S.HanMotion = Object.freeze({ create, track, fleet, vehicle, pedestrian, avatar, movingBatch });
+  S.HanMotion = Object.freeze({ create, track, fleet, placement, vehicle, pedestrian, avatar, movingBatch });
 })(globalThis.HWMStudio);

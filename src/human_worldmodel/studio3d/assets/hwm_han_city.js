@@ -90,7 +90,7 @@
       m.strip(q, 3.2, 0x7d746e, M.track);
     }
     for (const [id, w, ...coords] of g.data.roads) {
-      if (S.HanHorizon.replaced(g, id)) continue;
+      if (S.HanHorizon.replaced(g, id) || S.HanTransit.replaces(g, id)) continue;
       // The marked crossing at the north end of Yanghwa Bridge is at
       // sidewalk grade, on the same layer as the ref. 77 on-ramp.
       const height = w > 0 ? bank + 0.19 : id === 1029208354 ? 10.1 : 10.75;
