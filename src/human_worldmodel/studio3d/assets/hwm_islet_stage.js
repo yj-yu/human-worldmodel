@@ -64,7 +64,7 @@
    <p id="is-key">${t('예측 곡선과는 다른 연구에서 관찰한 한 표본입니다. 색과 밝기는 표시용입니다.', 'A fixed specimen from a separate study. Colors and brightness are for display.')}</p>
  </aside>`;
   }
-  function create(root, t) {
+  function create(root, t, save, initialSections) {
     const el = (id) => root.querySelector('#is-' + id);
     const find = (k) => root.querySelector('[data-is="' + k + '"]');
     const canvas = el('field'),
@@ -80,6 +80,21 @@
       raf = 0,
       settle = 0,
       full = false;
+    const sections = S.IsletSectionsLab.create(root, t, save, initialSections, (state, redraw) => {
+      if (!state) {
+        cancel();
+        sections.show(full, v, selection);
+        if (!sections.active()) sync();
+        root.closest('.w-dialog-body').scrollTop = 0;
+        return;
+      }
+      const { probe, channels } = state;
+      selection = { site: probe.site, samples: probe.samples, kind: -1, plane: probe.cell[2] };
+      v.depth = selection.plane;
+      v.channels = channels.slice();
+      if (redraw) sync();
+      else marker();
+    });
     const profile = S.IsletProfile.create(root, t, (change) => {
       cancel();
       selection = null;
@@ -147,7 +162,10 @@
         pin.style.top = p[1] + 'px';
       }
       el('point').textContent = selection
-        ? n[selection.kind] + '  ·  ' + selection.site.map((x) => x.toFixed(1)).join(' / ') + ' µm'
+        ? (n[selection.kind] ?? t('단면 지점', 'Section point')) +
+          '  ·  ' +
+          selection.site.map((x) => x.toFixed(1)).join(' / ') +
+          ' µm'
         : t('신호를 선택해 위치를 읽으세요.', 'Select signal to read x, y and z.');
       find('target').disabled = !selection;
     }
@@ -155,10 +173,15 @@
       if (disposed || !live || !canvas.clientWidth) return;
       if (!renderer) renderer = R.create(canvas);
       const previewScale = full ? 1 : clamp(1, 1.9, (canvas.clientWidth / canvas.clientHeight) * 0.55);
-      const shown = previewScale === 1 ? v : { ...v, zoom: v.zoom * previewScale };
+      const shown = sections.active()
+        ? { ...v, slab: 0, region: 0 }
+        : previewScale === 1
+          ? v
+          : { ...v, zoom: v.zoom * previewScale };
       view = renderer.render(shown, fast);
       if (!view) return;
-      if (!full)
+      if (sections.active()) el('hint').textContent = t('전체 깊이 · 3D', 'Full depth · 3D');
+      else if (!full)
         el('hint').textContent = v.slab
           ? t('단면 ', 'Planes ') + (view.near + 1) + '–' + view.far
           : t('68개 단면', '68 planes');
@@ -218,6 +241,7 @@
       } else if (k === 'reset') {
         v = I.home();
         selection = null;
+        if (sections.active()) sections.show(full, v, null);
       } else if (k === 'less') setZoom(v.zoom / 1.25);
       else if (k === 'more') setZoom(v.zoom * 1.25);
       else if (k === 'target' && selection) {
@@ -268,6 +292,11 @@
     function probe(x, y) {
       if (!view) return;
       cancel();
+      if (sections.active()) {
+        const picked = I.pick({ ...v, region: 0 }, view, x, y);
+        if (picked) sections.place(picked.site);
+        return;
+      }
       selection = I.pick(v, view, x, y);
       captions();
       marker();
@@ -358,6 +387,7 @@
       full = expanded;
       if (!active || !expanded) cancel();
       if (!live) clearTimeout(settle);
+      sections.show(full, v, selection);
       if (changed) sync();
     }
     function dispose() {
@@ -366,10 +396,11 @@
       clearTimeout(settle);
       cancelAnimationFrame(raf);
       resize.disconnect();
+      sections.dispose();
       renderer?.dispose();
     }
     captions();
-    return { show, dispose, refreshProfile: () => profile.refresh(v) };
+    return { show, dispose, openSections: sections.enable, refreshProfile: () => profile.refresh(v) };
   }
   S.IsletStage = Object.freeze({ create, markup });
 })(globalThis.HWMStudio);

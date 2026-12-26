@@ -106,6 +106,13 @@ def test_language_rejects_mixed_meals_and_unknown_scales():
     assert.equal(P.request('초코파이 3개 먹고 20분 걷기'),null);
     assert(P.request('혈당 곡선 실측 평가').evaluation);
     assert(P.request('islet').scope&&P.request('이자섬').scope);
+    const probe=s=>P.request(s).sections;
+    assert.deepEqual(probe('이자섬 33번 단면 글루카곤만 보여줘'),{plane:33,channel:1});
+    assert.deepEqual(probe('islet section 33 glucagon'),{plane:33,channel:1});
+    assert.deepEqual(probe('이자섬 직교 단면 68 혈관'),{plane:68,channel:3});
+    assert.deepEqual(probe('islet plane 1'),{plane:1,channel:null});
+    assert(probe('islet plane 0').invalid&&probe('이자섬 단면 69').invalid);
+    assert(probe('islet section 12 insulin').invalid);
     const a=ask('혈당 곡선 공복 혈당이 95, 30분 후 혈당 158 인슐린 88, 한 시간 뒤 인슐린 56');
     assert.equal(a.cut,2);
     assert.deepEqual(C.prefix(a.rows,a.use,a.cut),[[95,9],[158,88],[null,56]]);

@@ -141,3 +141,71 @@ for(const depth of [0,23,67]){
 }
 """
     subprocess.run([node, "-e", code], cwd=ASSETS, check=True, timeout=25)
+
+
+def test_orthogonal_planes_share_units_and_project_finite_segments():
+    if not (node := shutil.which("node")):
+        pytest.skip("Node is optional")
+    code = r"""
+const assert = require('node:assert/strict');
+for (const k of ['islet_data','islet','islet_sections','islet_sections_render']) {
+  require('./hwm_'+k);
+}
+const {Islet:I,IsletSections:Q,IsletSectionsRender:R}=HWMStudio;
+const close=(a,b)=>assert(Math.abs(a-b)<1e-8, a+' vs '+b);
+const paths=[[[0,0,0],[0,0,0]],[[0,0,0],[6,8,0]]];
+const mid=Q.nearest([3,4,2],paths);
+assert.equal(mid.path,2);
+close(mid.distance,2);close(mid.t,.5);
+assert.deepEqual(mid.point,[3,4,0]);
+close(Q.nearest([9,12,0],paths).distance,5);
+close(Q.nearest([-3,-4,0],paths).t,0);
+const origin=Q.read([183,174,23]);
+assert.deepEqual(origin.samples,[98,128,41,0]);
+assert.equal(origin.trace.path,232);
+close(origin.trace.distance,4.7546882791);
+assert.throws(()=>Q.read([392,174,0]),RangeError);
+assert.throws(()=>Q.read([0,0,-1]),RangeError);
+const full=Q.grid.reader();
+for(const col of [0,55,56,114,327,328,391]){
+ for(const row of [0,57,333,391]){
+  for(const z of [0,23,67]){
+   const cell=[col,row,z];
+   const site=Q.position(cell);
+   assert.deepEqual(Q.locate(site),cell);
+   const signal=full(...cell);
+   assert.deepEqual([0,8,16,24].map(n=>(signal>>>n)&255),Q.grid.sample(cell));
+   for(const zoom of [1,2,4,8]){
+    const f=Q.layout(col%2?293:621,site,zoom);
+    assert(!f.at(f.size-1,f.size-1));
+    for(const p of f.panes){
+     const [x,y]=p.project(site);
+     assert.equal(f.at(x,y),p);
+     assert.deepEqual(f.pick(p,x,y,cell),cell);
+     close(p.w/f.lengths[p.u],p.h/f.lengths[p.v]);
+    }
+   }
+  }
+ }
+}
+// In an odd-sized tile centered on a given point the central texel
+// must agree in all three sections, even after toggling a channel.
+const center=Q.read([185,172,28]); // away from all three clipped edges
+const f=Q.layout(642,center.site,8);
+for(const enabled of [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]]) {
+ const lut=R.colorTable(enabled,1.7);
+ const colors=f.panes.map(p=>{
+    const tile={width:27,height:27,data:new Uint8ClampedArray(27*27*4)};
+    R.paint(tile,p,f,center.cell,Q.grid,lut);
+    return Array.from(tile.data.slice(364*4,365*4));
+ });
+ assert.deepEqual(colors[0],colors[1]);assert.deepEqual(colors[0],colors[2]);
+ const [r,g,b,a]=colors[0];
+ assert.equal(a,255);
+ if(enabled[0])assert(g>r&&b>r);
+ if(enabled[1])assert(r>g&&g>b);
+ if(enabled[2])assert(r>b&&b>g);
+ if(enabled[3])assert.deepEqual(colors[0],[3,9,15,255]);
+}
+"""
+    subprocess.run([node, "-e", code], cwd=ASSETS, check=True, timeout=20)

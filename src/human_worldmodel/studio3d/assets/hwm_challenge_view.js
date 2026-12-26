@@ -48,6 +48,7 @@
     return `<section id="ch-root" data-mode="0">
    <div class="ch-bar">${tab}
     ${S.BloodView.toolbar(t)}
+    ${S.IsletSectionsLab.toolbar(t)}
     <span id="ch-load">${t('가상 검사 · 개인 진단 불가', 'Hypothetical test · research only')}</span>
     ${V.btn('challenge-csv', t('현재 예측 CSV', 'Current forecast CSV'), V.icon('data', 14) + ' CSV', 'ch-download')}
    </div>
@@ -80,6 +81,7 @@
      <div id="ch-alert" role="status" hidden></div>
     </div>
     ${S.IsletStage.markup(t)}
+    ${S.IsletSectionsLab.markup(t)}
     ${S.BloodView.markup(t)}
     <aside id="ch-settings" class="ch-aside">
       <div id="ch-mini"><span id="ch-mini-value"></span>${button('back', V.icon('chart', 14) + t('그래프', 'Chart'), t('그래프로 돌아가기', 'Back to chart'))}</div>

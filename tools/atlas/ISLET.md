@@ -40,6 +40,18 @@ The percentage uses the single plane marked by the cursor. The 3D viewport inclu
 
 The display floor, within-bin averaging, optical attenuation, depth and label overlap all affect coverage. This summary cannot estimate a cell fraction or a secretion rate. The last planes have little central signal. The section control initially fits the perimeter and shows fluorescence there as well.
 
+## Linked orthogonal sections
+
+[Open the linked probe](https://yj-yu.github.io/human-worldmodel/#world/islet-sections). The front XY, right ZY and bottom XZ panels each show a single grid slice at the same physical scale. The 3D locator beside them is a separate full-depth projection. Each orthogonal view maps its physical coordinates back to a bin, respecting the pitch transition at both edges of the central field. The center of the selected bin determines the shared crosshair and the export. A drag changes two coordinates and leaves the third fixed. Independent zoom and gain controls change only the section display.
+
+With the default 24th optical plane, the initial probe is at (198.848707, 191.376313, 23.5) µm. Its displayed stain values are 98, 128 and 41 before gain or visibility. Violet diamonds indicate a projection of the nearest point on an annotated centerline. The amber rings show the optional ruler anchor. Either can lie beyond a displayed slice. The orthogonal viewer reports the Euclidean distance in **three dimensions**. A projected line alone is insufficient to measure it.
+
+For each pair of consecutive, distinct vertices a and b, take the dot product of p − a and b − a, divide by the squared segment length and clip the result t to [0, 1]. Minimize the distance from p to a + t(b − a) across 3,450 positive-length segments. The default nearest point lies 4.755 µm away on trace 232, segment 3. IDs are one-based in XML order, with segment numbers counting consecutive pairs including repeated vertices. These are distances to the **annotations**. The closest vessel wall, blood flow or completeness of the tracing cannot be inferred.
+
+The CSV includes the source DOI, optional anchor and current point, bin widths, one-based optical plane, displayed stain bytes, trace and segment indices, fraction along the chosen segment, nearest xyz and the two 3D distances. Spatial units are µm. Decimal places preserve coordinates for reconstruction. They express no claim about localization uncertainty. Changing exposure, visible layers or camera leaves the readings unchanged.
+
+[The source check](check_islet_sections.py) samples the default point, two opposite corners and 509 reproducible random sites. It reconstructs each stain value from the exact native rectangle and calculates distances on unrounded XML segments using unit vectors. The binned display bytes matched at all 512 sites. Maximum absolute distance discrepancy was 0.004735 µm, within the coordinate encoding bound of 0.005 × √3 µm. This checks the transformation of the same field, without testing the accuracy of the tracing itself.
+
 ## Reproduction
 
 Install [the build requirements](requirements.txt). The optional source download uses the [versioned public manifest](https://api.pennsieve.io/discover/datasets/43/versions/5/metadata) and pinned file digests. Use an external folder with at least 1 GB of free space. Only the verified OME-TIFF, XML and workbook are needed. Raw images and tables stay outside the checkout. The derived grid and traces are under the source attribution above.
@@ -47,6 +59,7 @@ Install [the build requirements](requirements.txt). The optional source download
 ```sh
 field=$(mktemp -d)
 python tools/atlas/build_islet.py "$field" --download --check
+python tools/atlas/check_islet_sections.py "$field"  # also needs Node.js
 python -m pytest -q tests/test_islet_assets.py
 ```
 

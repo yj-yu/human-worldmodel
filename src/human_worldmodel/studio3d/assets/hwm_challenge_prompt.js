@@ -10,6 +10,29 @@
       .trim()
       .replace(/[.!?]$/u, '')
       .trim();
+  // A section is a location in one fixed field. Keep section numbers and
+  // layer names separate from the assay's time and dose grammar.
+  function tissue(rest) {
+    const head = rest.match(
+      /^(?:(?:직교\s*)?단면(?:\s*(\d+)\s*(?:번|층)?)?|(\d+)\s*(?:번|번째|층)\s*단면|(?:orthogonal\s+)?(?:plane|slice|sections?)(?:\s*#?(\d+))?)(?:$|[\s,:·]+)(.*)$/u,
+    );
+    if (!head) return null;
+    const num = head[1] ?? head[2] ?? head[3];
+    const plane = num === undefined ? null : Number(num);
+    const layer = head[4]
+      .replace(/\s*(?:보여\s*줘|보여\s*주세요|보기|표시|only)$/u, '')
+      .replace(/\s*(?:만|을|를)$/u, '')
+      .trim();
+    const match = [
+      /^(?:콜라겐|collagen)\s*(?:iv|4)?$/u,
+      /^(?:글루카곤|glucagon)$/u,
+      /^(?:(?:평활근\s*)?액틴|(?:smooth\s+muscle\s+)?actin)$/u,
+      /^(?:혈관(?:\s*(?:경로|중심선))?|(?:traced\s+)?vessels?)$/u,
+    ];
+    const channel = layer ? match.findIndex((re) => re.test(layer)) : null;
+    if (channel === -1 || (plane !== null && (plane < 1 || plane > 68))) return { invalid: true };
+    return { plane, channel };
+  }
   function request(value) {
     if (typeof value !== 'string' || value.length > 800) return null;
     const text = clean(value);
@@ -19,7 +42,10 @@
     if (!hit) return null;
     const rest = text.slice(hit[0].length);
     if (/^(?:결과|실측(?:\s*평가)?|evaluation|evidence|results)$/u.test(rest)) return { evaluation: true };
-    return { scope: /섬|확대|islet/u.test(hit[1]), input: rest };
+    const scope = /섬|확대|islet/u.test(hit[1]);
+    const sections = scope && tissue(rest);
+    if (sections) return { scope: true, sections };
+    return { scope, input: rest };
   }
   function parse(value) {
     if (typeof value !== 'string' || !value.trim() || value.length > 800) return { error: 'syntax' };

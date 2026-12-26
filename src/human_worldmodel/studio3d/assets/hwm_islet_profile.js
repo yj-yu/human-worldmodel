@@ -38,7 +38,8 @@
     return `<section id="ip-card" hidden>
      <div class="ch-line">
        <h4>${t('단면의 형광 면적', 'Fluorescent area by plane')}</h4>
-       <button type="button" id="ip-reset">${t('전체 보기', 'Show all')}</button>
+       <div class="ip-actions"><button type="button" id="ip-reset">${t('전체 보기', 'Show all')}</button>
+       <button type="button" data-br="sections">${t('직교 단면', 'Cross-sections')}</button></div>
      </div>
      <div class="ip-signals">${names
        .map(

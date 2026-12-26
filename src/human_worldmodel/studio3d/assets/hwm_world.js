@@ -2717,6 +2717,7 @@
       ['#world/wrist-evidence', ['wrist-forecast', { evidence: true }]],
       ['#world/wrist-slice', ['wrist-lab', { scene: 'slice' }]],
       ['#world/islet', ['challenge-lab', { scope: true }]],
+      ['#world/islet-sections', ['challenge-lab', { scope: true, sections: true }]],
       ['#world/islet-depth', ['challenge-lab', { blood: true, depth: true }]],
       ['#world/blood-response', ['challenge-lab', { blood: true }]],
       ['#world/blood-training', ['challenge-lab', { blood: true, section: 2 }]],

@@ -14,8 +14,18 @@
       check = (k, j) => el('on-' + k + '-' + j);
     const labels = V.labels(t),
       canvas = el('graph');
-    const stage = S.IsletStage.create(root, t);
-    const blood = S.BloodLab.create(root, t, params, save, () => tab(1), stage);
+    const stage = S.IsletStage.create(root, t, save, params.sections);
+    const blood = S.BloodLab.create(
+      root,
+      t,
+      params,
+      save,
+      (sections) => {
+        if (sections) stage.openSections();
+        tab(1);
+      },
+      stage,
+    );
     const download = root.querySelector('[data-w="challenge-csv"]');
     let rows = M.defaults(),
       use = M.masks(),

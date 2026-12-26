@@ -130,7 +130,7 @@
         j = +key.at(-1);
         inspect();
       } else if (key.startsWith('mode')) mode(+key.at(-1));
-      else if (key === 'islet') explore();
+      else if (key === 'islet' || key === 'sections') explore(key === 'sections');
       else if (key === 'depth') {
         showDepth = !showDepth;
         profile();

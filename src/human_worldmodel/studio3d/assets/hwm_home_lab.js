@@ -2267,6 +2267,8 @@
       close(false);
       const assay = S.BloodPrompt.request(text);
       if (assay) return a.blood(assay);
+      const tissue = S.ChallengePrompt.request(text);
+      if (tissue?.sections) return a.blood(tissue);
       const match =
         /^\s*(?:식후\s*(?:산책|걷기)\s*비교|(?:compare\s+)?(?:post[- ]meal\s+walks?|walks?\s+after\s+a\s+meal))(?:\s*[,，:]\s*|\s+|$)(.*)$/iu.exec(
           text,

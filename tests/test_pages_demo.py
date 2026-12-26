@@ -8355,6 +8355,12 @@ def test_open_blood_panel_from_home_and_return_to_the_same_private_day(staged_pa
     page.keyboard.press("Escape")
     page.wait_for_selector("#hm-root[data-mode=flat]")
     assert state() == recorded
+    submit("이자섬 33번 단면 글루카곤만 보여줘")
+    page.wait_for_selector("#iq-field[data-cell='183,174,32']")
+    assert page.is_disabled('[data-iq="signal1"]')
+    page.click('[data-w="home-return"]')
+    page.wait_for_selector("#hm-root[data-mode=flat]")
+    assert state() == recorded
     home("undo")
     page.wait_for_selector('#hm-root[data-minute="0"]')
     assert not errors
@@ -8454,6 +8460,88 @@ def test_blood_response_fits_locally_and_keeps_the_microscope_independent(staged
     assert "중앙값" in page.inner_text("#br-notice")
     assert page.inner_text("#w-events") == original
     assert not requests and not errors
+
+
+def test_islet_sections_probe_preserves_forecast_and_ruler_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/islet-sections", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#iq-field[data-cell='183,174,23']")
+    page.context.set_offline(True)
+
+    def tap(key, scope="iq"):
+        page.locator(f'[data-{scope}="{key}"]:visible').first.click()
+
+    def cell():
+        return tuple(map(int, page.get_attribute("#iq-field", "data-cell").split(",")))
+
+    assert page.inner_text("#iq-distance") == "4.8 µm"
+    assert [page.inner_text(f"#iq-s{i}") for i in range(4)] == ["98", "128", "41", "0"]
+    tap("pin")
+    page.press("#iq-field", "Shift+ArrowRight")
+    page.press("#iq-field", "PageDown")
+    assert cell() == (193, 174, 24)
+    assert page.inner_text("#iq-ruler") == "8.4 µm"
+    tap("zoom4")
+    with page.expect_download() as saved:
+        tap("csv")
+    probes = list(csv.DictReader(io.StringIO(saved.value.path().read_text())))
+    assert [p["role"] for p in probes] == ["anchor", "probe"]
+    assert [p["plane_1based"] for p in probes] == ["24", "25"]
+    assert float(probes[1]["distance_to_anchor_um"]) == pytest.approx(
+        8.362665, abs=0.001
+    )
+    assert probes[0]["display_glucagon_u8"] == "128"
+    assert probes[0]["trace_1based"] == "232"
+
+    tap("reset")
+    tap("signal0")
+    tap("signal2")
+    assert page.is_disabled('[data-iq="signal1"]')
+    assert page.inner_text("#iq-s0") == "98"
+    assert page.inner_text("#iq-distance") == "4.8 µm"
+    # Compare two directions at an unchanged X and Y. Click the side
+    # and bottom views away from the crosshair to select new depths.
+    # The layer controls are below the image on a phone.
+    image = page.locator("#iq-field")
+    image.scroll_into_view_if_needed()
+    box = image.bounding_box()
+
+    def pick(x, y):
+        page.mouse.click(box["x"] + x * box["width"], box["y"] + y * box["height"])
+        return cell()
+
+    x, y, z = pick(0.875, 0.32)
+    assert x == 183 and y < 174 and z > 23
+    xx, yy, zz = pick(0.4, 0.95)
+    assert xx > 183 and yy == y and zz > z
+    assert pick(0.94, 0.94) == (xx, yy, zz)
+    tap("pin")
+    tap("volume")
+    assert page.input_value("#is-depth") == str(zz)
+    assert page.get_attribute('[data-is="solo1"]', "aria-pressed") == "true"
+    tap("sections")
+    assert cell() == (xx, yy, zz) and page.inner_text("#iq-ruler") == "0.0 µm"
+    tap("tab3", "ch")
+    values = page.inner_text("#br-results")
+    tap("depth", "br")
+    page.locator("#ip-depth").evaluate(
+        "e=>{e.value=68;e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    tap("sections", "br")
+    assert cell()[2] == 67
+    page.press("#iq-field", "PageDown")
+    assert cell()[2] == 67
+    page.set_viewport_size({"width": 320, "height": 650})
+    tap("zoom8")
+    assert page.evaluate("""() => [...document.querySelectorAll('.w-dialog-body,#ch-root,#iq-tools')]
+        .every(e=>e.scrollWidth<=e.clientWidth+1)""")
+    tap("tab3", "ch")
+    assert page.inner_text("#br-results") == values
+    page.keyboard.press("Escape")
+    page.wait_for_url("**#world")
 
 
 def test_glucose_cutoff_and_islet_layers_are_independent_offline(staged_page):
