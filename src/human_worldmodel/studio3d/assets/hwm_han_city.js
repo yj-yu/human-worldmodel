@@ -73,8 +73,10 @@
     const m = H.writer(),
       rnd = random(g.nodeul ? 421 : 715);
 
-    for (const coords of g.data.far) m.sheet(pairs(coords, 1), bank - 0.27, 0x8f9886, M.urban);
-    for (const ring of g.banks) {
+    const { banks, far } = S.HanHorizon.land(g);
+    for (const ring of far) m.sheet(ring, bank - 0.27, 0x8f9886, M.urban);
+    S.HanHorizon.wetlands(m, g);
+    for (const ring of banks) {
       m.sheet(ring, bank, 0x99a48a, M.urban);
       m.walls(ring, -0.7, bank + 0.7, 0xa39a83, M.riverwall);
       const edge = ring.concat([ring[0]]).map((q) => at(q, bank));
@@ -85,7 +87,8 @@
       const q = pairs(coords, 1).map((p) => at(p, bank + 0.203));
       m.strip(q, 3.2, 0x7d746e, M.track);
     }
-    for (const [, w, ...coords] of g.data.roads) {
+    for (const [id, w, ...coords] of g.data.roads) {
+      if (S.HanHorizon.replaced(g, id)) continue;
       const q = pairs(coords, 1).map((p) => at(p, w < 0 ? 10.75 : bank + 0.19));
       const width = Math.abs(w);
       if (w > 0) m.strip(q, width + (width < 8 ? 2.46 : 4), 0xabaa9f, M.stone, -0.026);
@@ -319,7 +322,7 @@
     const random = H.random(173),
       clear = S.HanDistrict.planting(g, emit);
     if (urban) S.HanMetro.greenery(g, clear, urban);
-    for (const ring of g.banks) {
+    for (const ring of S.HanHorizon.land(g).banks) {
       if (ring.length < 16) continue;
       const edge = ring.concat([ring[0]]).map((q) => at(q, bank));
       for (let row = 0; row < 4; row++) {

@@ -318,6 +318,7 @@
           );
         },
       );
+      S.HanHorizon.groves(g, farTree);
       for (const { p, h, k, w, seed, shade } of trees) {
         const start = add(p, up, h * 0.205);
         const a = seed * tau;

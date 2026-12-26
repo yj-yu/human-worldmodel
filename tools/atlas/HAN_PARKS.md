@@ -23,7 +23,7 @@ The `district` object contains additional detail for the 3D scene and the plan.
 
 - `paths` stores the way ID and signed nominal width. Negative widths indicate a cycleway or a designated cycling route. Only lines near the river remain. This context layer adds no walkable edges.
 - `grounds` stores the way ID and a class from 1 to 9 for park, grass, woody cover, generic sports ground, football, tennis, basketball, baseball or a swimming pool. Markings and goals are drawn on roughly rectangular fields. `jetties` starts with a way ID, then the footprint.
-- `crossings` maps way IDs to the approaches and spans of Dongjak Bridge, Wonhyo Bridge, Dangsan Railway Bridge and Seongsan Bridge. Train animation shares the offset track with its deck. Colours, pier spacing, trusses and heights are approximations.
+- `crossings` maps way IDs to the approaches and spans of Dongjak Bridge, Wonhyo Bridge, Dangsan Railway Bridge and World Cup Bridge. Train animation shares the offset track with its deck. Colours, pier spacing, trusses and heights are approximations.
 - `skyline` uses the same convention as `city` and a common regional sample of selected buildings. Qualifying outer footprints lie within 7.6 km of the scene origin and have a mapped or estimated height of at least 95 m. The two red Parc1 frames and the IFC silhouette stay at the same geographic coordinates as the viewer switches parks. There is a separate tapered model for the 63 Building at Nodeul.
 
 The path graph uses shared XYZ points. Heights above the river, widths, vegetation and building details are scene estimates. The bends of a bridge follow the plan, with vertical profiles created for this model. The Nodeul plaza, stairs and landings and the Seonyudo entry include authored connections with descriptive IDs in the CSV. The [Nodeul floor guide](https://nodeul.org/floor-guide/) and views of the original venue on [Nodeul Island](https://nodeul.org/) informed the seating, courtyard, storefronts and bridge. The geometry represents the site before redevelopment. These details are interpretive, including the heights, doors, glazing and signs.
@@ -31,6 +31,15 @@ The path graph uses shared XYZ points. Heights above the river, widths, vegetati
 The lawn and open court share a model height of 5.2 m above the water. The central stair crosses the seating to 12.4 m. A separate stair in the open court returns to the lower level. A stair near the book gallery reaches the 19.4 m upper deck and the truss walkway over the traffic lanes. Waypoints share one local frame with the models. A walk from the lawn to the sunken court covers 191.7 m, including both flights. The visible treads sit on a continuous graded route so that changing playback speed cannot skip a riser in the distance calculation.
 
 A signed link to the main road stops at the sidewalk. Routes and distances are for the simulation and cannot certify a street crossing, wheelchair access, a particular view or a current opening. No official drawings, web photographs or commercial map tiles ship with this model.
+
+## River crossings and Bamseom
+
+The [bridge extract](../../src/human_worldmodel/studio3d/assets/hwm_han_spans.js) is © OpenStreetMap contributors under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The in-app database download includes it under `spans`. The [builder](build_han_spans.py) reuses the Nodeul snapshot and makes two further historical Overpass requests. It takes the widest continuous chord of each mapped surface at intervals of about 21 m, suppresses short ramp flares and simplifies the centreline within 0.63 m. The 14 records include separate upper and lower decks for Banpo and Jamsu. The distant Hangang road and rail envelopes each combine multiple outlines. The local walkable decks retain their own paths.
+
+- `axis` records east and south offsets in decimetres from Nodeul. Both parks reproject these to their own metre scales. `width` is the median chord in metres. `channel` is the interval in metres along the axis inside the outer banks, ignoring islands. The 88 m extension on the north end of the World Cup outline is a modelled approach.
+- [Seongsan Bridge](https://www.openstreetmap.org/way/972539091) follows [Seobuganseon-ro](https://www.openstreetmap.org/way/333733073). [World Cup Bridge](https://www.openstreetmap.org/relation/19843816) follows [Gonghang-daero](https://www.openstreetmap.org/way/867638577). The latter's tower leans south at 78° from horizontal with [eleven stays each side](https://www.joongang.co.kr/article/25002448). The [reported 100 m tower and 225 m main span](https://ko.wikipedia.org/wiki/월드컵대교) inform its proportions. These positions, cross sections, lighting and vehicle flows are illustrative. The simulation does not have engineering plans, live traffic or river stage measurements.
+- The two `bamseom` rings ([west](https://www.openstreetmap.org/way/270302160) and [east](https://www.openstreetmap.org/way/270302161)) use a common 1.14 m simplification. The [150 m tied arch](https://ko.wikipedia.org/wiki/서강대교) crosses the western islet. Both directions share the same seeded canopy, with lower vegetation at the river edge and beneath the deck. No walking path is added to the protected islets.
+- Eight camera stops on each side include the new bridge views. They share coordinates with the plan and do not change recorded distance, route, daily time or the current avatar position.
 
 ## Relief and constructed details
 
@@ -76,10 +85,11 @@ Zanaga et al. (2022). [ESA WorldCover 10 m 2021 v200](https://doi.org/10.5281/ze
 
 ## Reproduce
 
-Run with Python 3.12 and Shapely 2.2 in a separate environment. A cold cache issues six read-only queries to the public Overpass service. Reuse the cache to limit requests. Omit `--check` to write the asset.
+Run with Python 3.12 and Shapely 2.2 in a separate environment. A cold cache issues six read-only queries for the parks and two for the bridge layer. Reuse the cache to limit requests. Omit `--check` to write the asset.
 
 ```bash
 python tools/atlas/build_han_parks.py /tmp/han-osm --check
+python tools/atlas/build_han_spans.py /tmp/han-osm --check
 # Optional skyline rebuild needs NumPy and gdal_translate
 python tools/atlas/build_han_relief.py /tmp/han-dem --check
 # WorldCover uses NumPy and gdal_translate

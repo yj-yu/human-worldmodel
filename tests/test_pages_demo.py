@@ -313,6 +313,8 @@ def test_han_river_walks_share_the_apartment_clock_and_work_offline(staged_page)
     assert "ODbL 1.0" in database["licence"] and database["nodeul"]["island"] == 270343281
     assert database["blocks"]["format"] == "rect8"
     assert "8174931" in database["blocks"]["credit"]
+    assert database["spans"]["bridges"]["worldcup"]["id"] == 19843816
+    assert database["spans"]["bridges"]["seongsan"]["id"] == 972539091
     page.keyboard.press("Escape")
     press("route")
     press("go-court")
@@ -344,6 +346,13 @@ def test_han_river_walks_share_the_apartment_clock_and_work_offline(staged_page)
     press("reset")
     page.wait_for_selector("#hm-han:not([data-vista])")
     press("seonyudo")
+    press("vistas")
+    press("look-seongsan")
+    page.wait_for_selector("#hm-han[data-vista=seongsan]")
+    press("next-view")
+    page.wait_for_selector("#hm-han[data-vista=worldcup]")
+    assert state()["metres"] == "0.000" and state()["minute"] == "0"
+    press("reset")
     press("route")
     press("go-ivy")
     press("end")

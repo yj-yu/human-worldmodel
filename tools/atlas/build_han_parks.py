@@ -163,6 +163,11 @@ def block_query(key: str) -> str:
 def raw(key: str, cache: Path, layer: str = "") -> dict:
     path = cache / f"{key}{layer}.json"
     request = {"": query, "-banks": district_query, "-blocks": block_query}[layer](key)
+    return cached_query(path, request)
+
+
+def cached_query(path: Path, request: str) -> dict:
+    """Share the pinned Overpass request and companion-file checks across layers."""
     if not path.exists():
         params = urlencode({"data": request})
         req = Request(

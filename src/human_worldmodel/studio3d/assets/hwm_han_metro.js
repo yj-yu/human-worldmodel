@@ -127,7 +127,7 @@
     const sample = surface(g).sample;
     const r = H.random(g.nodeul ? 42681 : 3169);
     const { inside, pairs } = S.HanParks;
-    const land = [...data.banks.map((q) => pairs(q)), ...data.far.map((q) => pairs(q, 1))].map((pts) => ({
+    const land = [...data.banks.map((q) => pairs(q)), ...S.HanHorizon.land(g).far].map((pts) => ({
       pts,
       b: H.bounds(pts),
     }));

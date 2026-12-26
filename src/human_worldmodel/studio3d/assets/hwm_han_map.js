@@ -54,8 +54,9 @@
       if (close) path.closePath();
     }
     const shape = (path, id) => ring(path, g.way(id));
-    for (const bank of g.banks) ring(land, bank);
-    for (const p of g.data.far) ring(land, P.pairs(p, 1));
+    const { banks, far, islands } = S.HanHorizon.land(g);
+    for (const bank of [...banks, ...far, ...islands]) ring(land, bank);
+    for (const pts of islands) ring(groves, pts);
     for (const [, ...q] of g.data.rails) ring(rail, P.pairs(q, 1), false);
     ring(coast, g.outline);
     for (const id of g.wood) shape(wood, id);
@@ -128,7 +129,16 @@
     ring(rail, riverside.subway, false);
     for (const [, , ...q] of g.data.city) ring(town, P.pairs(q, 1));
     for (const b of riverside.towers) ring(town, b.line);
-    for (const [, w, ...q] of g.data.roads) {
+    for (const { w, points } of S.HanHorizon.data(g).values()) {
+      if (!widths.has(w)) widths.set(w, layer());
+      ring(
+        widths.get(w),
+        points.map(([x, , z]) => [x, z]),
+        false,
+      );
+    }
+    for (const [id, w, ...q] of g.data.roads) {
+      if (S.HanHorizon.replaced(g, id)) continue;
       if (!widths.has(Math.abs(w))) widths.set(Math.abs(w), layer());
       ring(widths.get(Math.abs(w)), P.pairs(q, 1), false);
     }

@@ -816,7 +816,13 @@
       if (k === 'database') {
         const credit = '© OpenStreetMap contributors · www.openstreetmap.org/copyright';
         const licence = 'ODbL 1.0 · opendatacommons.org/licenses/odbl/1-0/';
-        const data = JSON.stringify({ credit, licence, ...S.HanData, blocks: S.HanBlocks });
+        const data = JSON.stringify({
+          credit,
+          licence,
+          ...S.HanData,
+          spans: S.HanSpans,
+          blocks: S.HanBlocks,
+        });
         return save(new Blob([data], { type: 'application/json' }), 'seoul-islands-osm.json');
       }
       if (k === 'vistas' || k === 'route' || k === 'record' || k === 'light' || k === 'about' || k === 'body')

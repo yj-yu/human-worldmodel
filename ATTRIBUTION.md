@@ -80,7 +80,7 @@ See also [README.md](README.md) and [08. 5-Scale Photorealistic 3D Multiscale St
 
 ## Seoul river walks
 
-The [two Seoul map extracts](src/human_worldmodel/studio3d/assets/hwm_han_data.js) are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The derived database is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Build notes](tools/atlas/HAN_PARKS.md) identify the original objects, coordinate conventions, transformations, credits and modelled details.
+The [two Seoul map extracts](src/human_worldmodel/studio3d/assets/hwm_han_data.js) and [bridge and islet outlines](src/human_worldmodel/studio3d/assets/hwm_han_spans.js) are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The derived database is available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Build notes](tools/atlas/HAN_PARKS.md) identify the original objects, coordinate conventions, transformations, credits and modelled details.
 
 [Distant building envelopes](src/human_worldmodel/studio3d/assets/hwm_han_blocks.js) are a derivative database shared under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Overture Maps Foundation](https://docs.overturemaps.org/attribution/), release 2026-12-16.0, accessed 2026-12-26. Filtered, projected and simplified from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and Qian Shi et al. (2023), [A first high-quality vector data of buildings in East Asian countries based on a comprehensive large-scale mapping framework](https://doi.org/10.5281/zenodo.8174931), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 

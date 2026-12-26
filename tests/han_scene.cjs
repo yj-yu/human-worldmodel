@@ -2,7 +2,7 @@
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
 // every 38 cm or less at the centre, 36 cm either side, and at both ends.
 const assert = require('node:assert/strict');
-for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_district han_metro han_shore han_city han_bridges han_green han_signs han_pavilions han_garden han_lights han_motion han_shaders han_render'.split(
+for (const mod of 'math home_sun han_data han_parks han_route han_geometry han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_green han_signs han_pavilions han_garden han_lights han_motion han_shaders han_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -559,7 +559,90 @@ for (const key of ['nodeul', 'seonyudo']) {
       draw() {},
     };
   });
-  for (const v of S.HanDistrict.vistas(g)) {
+  // Keep the two western bridges on the right carriageways, independent
+  // of the order in which OSM roads were clipped and serialized.
+  const horizon = S.HanHorizon;
+  const spans = horizon.data(g);
+  const offDeck = (b, x, z) =>
+    Math.min(
+      ...b.points
+        .slice(1)
+        .map(([u, , v], j) => P.edgePoint([x, z], [b.points[j][0], b.points[j][2]], [u, v]).d),
+    );
+  for (const b of spans.values()) {
+    assert.ok(b.start > 0 && b.start < b.end && b.end < b.len);
+    assert.ok(b.w >= 10 && b.w < 90 && b.len > 930);
+    assert.ok(b.points[0][2] > b.points.at(-1)[2]);
+    near(P.gap(b.p(0), b.points[0]), 0);
+    near(P.gap(b.p(b.len), b.points.at(-1)), 0);
+    for (const d of [b.start, b.end, b.len / 2]) {
+      const [x, , z] = b.p(d);
+      near(offDeck(b, x, z), 0);
+    }
+  }
+  const { islands, banks, far } = horizon.land(g);
+  assert.equal(banks.length + far.length + islands.length, g.banks.length + g.data.far.length);
+  assert.equal(islands.length, 2);
+  for (const ring of islands) {
+    assert.ok(Math.abs(H.area(ring)) > 118000);
+    assert.equal(H.ears(ring).length, (ring.length - 2) * 3);
+  }
+  let planted = 0;
+  const arch = spans.get('seogang');
+  const [x, , z] = arch.p(915);
+  assert.ok(islands.some((pts) => P.inside([x, z], pts)));
+  horizon.groves(g, (x, y, z, w, h) => {
+    assert.ok(islands.some((pts) => P.inside([x, z], pts)));
+    if (offDeck(arch, x, z) < arch.w / 2 + 4) assert.ok(y + h < arch.h - 2);
+    planted++;
+  });
+  assert.ok(planted > 3000 && planted < 4300);
+  if (!g.nodeul) {
+    const red = spans.get('seongsan'),
+      cup = spans.get('worldcup');
+    for (const [id, here, other] of [
+      [333733073, red, cup],
+      [867638577, cup, red],
+      [153042830, cup, red],
+    ]) {
+      const [, w, ...line] = g.data.roads.find(([i]) => i === id);
+      assert.ok(w < 0 && horizon.replaced(g, id));
+      let used = 0,
+        ok = 0;
+      H.along(
+        P.pairs(line, 1).map((q) => H.at(q, 0)),
+        5,
+        ([x, , z]) => {
+          used++;
+          if (offDeck(here, x, z) <= here.w / 2) ok++;
+          assert.ok(offDeck(other, x, z) > 535);
+        },
+      );
+      assert.ok(used > 200 && ok / used > (id === 867638577 ? 0.96 : 0.999));
+    }
+    const { d, axis, top, stays } = horizon.tower(cup);
+    assert.equal(stays.length, 22);
+    near((Math.atan2(top - cup.h, d - axis(top)) * 180) / Math.PI, 78);
+    assert.ok(cup.p(axis(top))[2] > cup.p(d)[2]);
+    assert.equal(stays.filter(([, p]) => p[2] > cup.p(d)[2]).length, 11);
+    for (const [a, b] of stays) {
+      assert.ok(a[1] > b[1] && a[1] < top);
+      near(offDeck(cup, b[0], b[2]), 0);
+    }
+  } else {
+    const high = spans.get('banpo'),
+      low = spans.get('jamsu');
+    assert.ok(high.h - low.h > 10 && high.w > low.w);
+    H.along(low.points, 15, ([x, , z]) => assert.ok(offDeck(high, x, z) < 2.2));
+  }
+  const stops = S.HanDistrict.vistas(g);
+  assert.equal(new Set(stops.map((v) => v.key)).size, 8);
+  for (const v of stops) {
+    if (!spans.has(v.key)) continue;
+    const [x, , z] = v.anchor;
+    assert.ok(offDeck(spans.get(v.key), x, z) < 1.6);
+  }
+  for (const v of stops) {
     const view = C.optic(g, { ...C.initial(g), ...v }, R.pose(route, 0), 1400, 900);
     const visible = trees.draw({}, view.vp);
     assert.ok(visible > 0 && visible < trees.count && visible === canopies);

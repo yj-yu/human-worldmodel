@@ -138,6 +138,31 @@ def test_han_wire_format_checks_truncated_lines_and_signed_offsets():
         han_codec.unpack({"format": "unknown"})
 
 
+def test_han_bridge_database_preserves_separate_crossings():
+    db = read_layer("Spans")
+    assert db["stamp"] == "2026-12-26T14:27:55Z"
+    assert db["origin"] == [37.5166, 126.9594]
+    bridges = db["bridges"]
+    assert len(bridges) == len({row["id"] for row in bridges.values()}) == 14
+    assert bridges["worldcup"]["id"] == 19843816
+    assert bridges["seongsan"]["id"] == 972539091
+    assert bridges["banpo"]["id"] == 1085504592
+    assert bridges["jamsu"]["id"] == 1091571021
+    assert set(db["bamseom"]) == {"270302160", "270302161"}
+    for ring in db["bamseom"].values():
+        assert len(ring) >= 80 and ring[:2] == ring[-2:]
+    for entry in bridges.values():
+        start, end = entry["channel"]
+        assert start > 0 and 600 < end - start < 1300
+        axis = entry["axis"]
+        assert len(axis) % 2 == 0 and len(axis) >= 4
+        assert all(isinstance(v, int) for v in axis)
+    path = DATA.with_name("hwm_han_spans.js")
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == (
+        "64f5f6de607da4f65b8ee653c523fbc91ce66b417164de9d2bdca8ed9944d5f7"
+    )
+
+
 def test_overture_envelopes_have_reversible_site_and_source_flags():
     db = read_layer("Blocks")
     assert db["release"] == "2026-12-16.0"

@@ -14,6 +14,14 @@ uniform highp float uDay,uWarm,uMist,uClock;
 uniform highp sampler2D uNoise,uLamps;
 vec3 lamps(vec2 p){return texture(uLamps,p/1536.+.5).rgb;}
 float sat(float v){return clamp(v,0.,1.);}
+// Floodlights on the outer bridges. Lower concrete warms near the
+// cap beams. The taller steelwork picks up a cooler wash above it.
+vec3 flood(vec3 albedo,float y) {
+ float t=smoothstep(2.,15.,y);
+ vec3 lo=mix(vec3(.09,.06,.04),vec3(1.58,1.03,.48),t*t);
+ vec3 hi=mix(vec3(.63,.73,.87),vec3(.27,.37,.58),smoothstep(29.,96.,y));
+ return albedo*albedo*mix(lo,hi,smoothstep(14.,27.,y));
+}
 float grain(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 float hash(vec2 p){
  vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
@@ -587,6 +595,7 @@ void main(){
  float lamp=1.-smoothstep(.075,.54,uDay);
  lit+=vec3(1.,.64,.27)*emission*lamp;
  if(A==22)lit=mix(lit,vec3(.54,.97,1.83),lamp);
+ if(A==39)lit+=flood(col,P.y)*lamp;
  if(A==24)lit+=vec3(1.,.128,.019)*lamp*.43;
  vec3 c=finish(lit);
  c=haze(c,ray,d);
@@ -680,6 +689,7 @@ void main(){
    illumination*=1.-.53*max(0.,1.-4.*dot(foot.xz,foot.xz))-.17*max(0.,1.-2.*dot(shade,shade));
  }
  vec3 lit=col*col*illumination+vec3(1.,.64,.27)*lamp*dark;
+ if(A==39)lit+=flood(col,P.y)*dark;
  vec3 fog=mix(vec3(.082,.135,.211),vec3(.80,.867,.892),uDay);
  color=vec4(mix(fog,sqrt(max(lit,vec3(0.))/(1.+.12*lit)),exp(-length(P-uEye)*uMist)),1.);
 }`;

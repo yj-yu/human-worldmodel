@@ -152,9 +152,9 @@
   function fleet(g, traffic) {
     const rnd = random(g.nodeul ? 199 : 317),
       groups = [];
-    for (const { points, kind, width, speed, tint } of traffic) {
+    for (const { points, kind, width, speed, tint, lanes } of traffic) {
       const rail = kind === 'train';
-      const count = rail ? 1 : g.nodeul ? 4 : 3;
+      const count = rail ? 1 : (lanes ?? (g.nodeul ? 4 : 3));
       for (let i = 0; i < count; i++) {
         const dx = rail ? 1.97 : ((i + 0.5) / count - 0.5) * (width - 1.58);
         const t = track(ribbon(points, 0, dx, rail ? 0.16 : 0.008).map((q) => q[0]));

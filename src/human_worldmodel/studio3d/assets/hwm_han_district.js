@@ -277,13 +277,8 @@
       frameSpans(m, span(deck, 240, 1219), 6, 13, 14, shade, 15.8);
       const won = crossing(204683967).map((q) => at(q, 10.72));
       for (const i of [-1, 1]) m.strip(won, 0.32, 0xe7dbb6, M.steel, 0.63, 5.66 * i, 0.68, 0xb59d80);
-    } else {
-      // The Seongsan arch trusses read against the skyline to the west.
-      const p = crossing(867638577).map((q) => at(q, 10.75));
-      const center = span(p, 322, 1197, -8.6);
-      m.strip(center, 31, 0x717171, M.road, 0.03, 0, 1.8, 0xb45539);
-      frameSpans(m, center, 8, 31, 10.8, 0xc6593d, 11.8, 8);
     }
+    S.HanHorizon.draw(m, g, traffic);
   }
   // A camera stop is deliberately not a destination in the walking graph.
   // Each entry fixes a sight line and a named anchor on the map.
@@ -362,6 +357,30 @@
             0.234,
             547,
           ],
+          [
+            'banpo',
+            '반포대교',
+            'Banpo Bridge',
+            '잠수교가 지나가는 복층 교량',
+            'The lower Jamsu crossing under Banpo',
+            [3233, 16, 104],
+            [3230, 21, 109],
+            1.78,
+            0.097,
+            462,
+          ],
+          [
+            'seogang',
+            '서강대교',
+            'Seogang Bridge',
+            '밤섬 · 여의도에서 신정동까지',
+            'Bamseom from the east',
+            [-2876, 43, -2580],
+            [-2876, 31, -2580],
+            -1.087,
+            0.135,
+            364,
+          ],
         ]
       : [
           [
@@ -430,11 +449,35 @@
             'Seongsan Bridge',
             '한강 하류 · 붉은 트러스',
             'Downstream · Red trusses',
-            [-1415, 18, -1290],
-            [-1408, 28, -1251],
-            -0.77,
-            0.119,
-            624,
+            [-841, 19, -960],
+            [-837, 26, -967],
+            -1.045,
+            0.102,
+            498,
+          ],
+          [
+            'worldcup',
+            '월드컵대교',
+            'World Cup Bridge',
+            '남쪽으로 기운 주탑과 케이블',
+            'South-leaning pylon and stays',
+            [-1403, 38, -1316],
+            [-1385, 42, -1343],
+            -1.072,
+            0.083,
+            406,
+          ],
+          [
+            'seogang',
+            '서강대교',
+            'Seogang Bridge',
+            '밤섬 위로 교차하는 붉은 아치',
+            'Tied arches over Bamseom',
+            [2322, 43, 383],
+            [2322, 31, 383],
+            1.957,
+            0.157,
+            318,
           ],
         ];
     return items.map(([key, ko, en, note, detail, anchor, center, yaw, pitch, distance]) => ({
