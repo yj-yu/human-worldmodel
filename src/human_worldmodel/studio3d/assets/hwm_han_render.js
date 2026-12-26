@@ -1,0 +1,419 @@
+/* Two-level sun shadow atlas, planar river reflection and retained
+ * static meshes. The day solver never depends on frame rate or GL. */
+(function (S) {
+  'use strict';
+  const { Mat4 } = S.Math;
+  const Cam = S.HanCamera,
+    G = S.HanGeo,
+    A = S.HanShaders;
+  function noise() {
+    const n = 256,
+      rand = G.random(313),
+      a = new Uint8Array(n * n * 4);
+    for (const [band, res] of [
+      [0, 32],
+      [1, 16],
+      [2, 8],
+    ]) {
+      const map = Float32Array.from({ length: res * res }, () => rand());
+      const get = (i, j) => map[(i % res) + (j % res) * res];
+      for (let z = 0; z < n; z++)
+        for (let x = 0; x < n; x++) {
+          const r = (x * res) / n,
+            s = (z * res) / n,
+            i = r | 0,
+            j = s | 0;
+          let u = r - i,
+            v = s - j;
+          u = u * u * (3 - 2 * u);
+          v = v * v * (3 - 2 * v);
+          const val =
+            (1 - v) * ((1 - u) * get(i, j) + u * get(i + 1, j)) +
+            v * ((1 - u) * get(i, j + 1) + u * get(i + 1, j + 1));
+          a[(z * n + x) * 4 + band] = Math.round(255 * val);
+          a[(z * n + x) * 4 + 3] = Math.floor(rand() * 256);
+        }
+    }
+    return a;
+  }
+  function light(time, date) {
+    const sun = S.HomeSun.position(time, { date: date || S.HomeSun.standard.date, facing: 0 }).ray;
+    const day = S.Math.smoothstep(-0.118, 0.22, sun[1]),
+      warm = S.Math.smoothstep(-0.16, 0.012, sun[1]) * (1 - S.Math.smoothstep(0.05, 0.43, sun[1]));
+    return { sun, day, warm, mist: 0.000192 + 0.000117 * warm - 0.000057 * (1 - day) };
+  }
+  function create(canvas, g) {
+    const gl = canvas.getContext('webgl2', {
+      alpha: false,
+      antialias: false,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true,
+      depth: true,
+      stencil: false,
+    });
+    if (!gl) return null;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const software = /swiftshader|llvmpipe|software/i.test(
+      ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),
+    );
+    const release = [],
+      partials = [],
+      units = [];
+    const use = (obj, method, bag = release) => {
+      if (!obj) throw new Error('Insufficient graphics resources');
+      bag.push(() => gl[method](obj));
+      return obj;
+    };
+    function drop(bag) {
+      while (bag.length) bag.pop()();
+    }
+    function dispose() {
+      drop(partials);
+      drop(release);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.bindVertexArray(null);
+      gl.useProgram(null);
+    }
+    function program(vs, fs) {
+      const p = use(gl.createProgram(), 'deleteProgram');
+      for (const [type, src] of [
+        [gl.VERTEX_SHADER, vs],
+        [gl.FRAGMENT_SHADER, fs],
+      ]) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, src);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          const message = gl.getShaderInfoLog(shader);
+          gl.deleteShader(shader);
+          throw Error(message);
+        }
+        gl.attachShader(p, shader);
+        gl.deleteShader(shader);
+      }
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+      const u = {};
+      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+        const { name } = gl.getActiveUniform(p, i);
+        u[name] = gl.getUniformLocation(p, name);
+      }
+      gl.useProgram(p);
+      for (const [i, k] of [
+        'uNoise',
+        'uLeaves',
+        'uSigns',
+        'uReflection',
+        'uShadow',
+        'uLocal',
+        'uCast',
+        'uLamps',
+      ].entries()) {
+        if (u[k]) gl.uniform1i(u[k], i);
+      }
+      return { p, u };
+    }
+    function bind(i, texture) {
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+    }
+    function texture(i, repeat = false) {
+      const tex = use(gl.createTexture(), 'deleteTexture');
+      units[i] = tex;
+      bind(i, tex);
+      for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+        gl.texParameteri(gl.TEXTURE_2D, p, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+      for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+        gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR);
+      return tex;
+    }
+    function pixels(unit, src, size = 256) {
+      texture(unit, unit === 0);
+      if (src instanceof Uint8Array)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      else if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+      else
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA,
+          1,
+          1,
+          0,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          new Uint8Array([255, 255, 255, 255]),
+        );
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.generateMipmap(gl.TEXTURE_2D);
+    }
+    function target(i, width, height = width, shadow = true) {
+      const tex = texture(i);
+      const fb = use(gl.createFramebuffer(), 'deleteFramebuffer');
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      if (shadow) {
+        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, width, height);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, tex, 0);
+        gl.drawBuffers([gl.NONE]);
+        gl.readBuffer(gl.NONE);
+      } else {
+        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, width, height);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        const z = use(gl.createRenderbuffer(), 'deleteRenderbuffer');
+        gl.bindRenderbuffer(gl.RENDERBUFFER, z);
+        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, width, height);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, z);
+      }
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+        throw Error('River framebuffer');
+      return { fb, width, height, tex };
+    }
+    function upload(mesh, kind = 0, dynamic = false, bag = release) {
+      const vao = use(gl.createVertexArray(), 'deleteVertexArray', bag);
+      gl.bindVertexArray(vao);
+      const vbo = use(gl.createBuffer(), 'deleteBuffer', bag);
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      const ebo = use(gl.createBuffer(), 'deleteBuffer', bag);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ebo);
+      const bytes = kind === 1 ? 52 : 48;
+      for (const [i, size] of [3, 3, 3, 1, 2].entries()) {
+        gl.enableVertexAttribArray(i);
+        gl.vertexAttribPointer(i, size, gl.FLOAT, false, bytes, [0, 12, 24, 36, kind === 1 ? 44 : 40][i]);
+      }
+      const instanced = kind === 2;
+      const instances = instanced && use(gl.createBuffer(), 'deleteBuffer', bag);
+      if (instanced) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, instances);
+        for (const i of [5, 6]) {
+          gl.enableVertexAttribArray(i);
+          gl.vertexAttribDivisor(i, 1);
+          gl.vertexAttribPointer(i, i === 5 ? 4 : 3, gl.FLOAT, false, 28, i === 5 ? 0 : 16);
+        }
+      }
+      let size = 0,
+        total = 0,
+        coarse = 0;
+      function update(mesh) {
+        size = mesh?.indices.length || 0;
+        if (!size) return;
+        gl.bindVertexArray(vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+        const mode = dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW;
+        gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, mode);
+        if (kind === 0 && size > 130000) {
+          const reduced = G.distant(mesh);
+          coarse = reduced.length;
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, (size + coarse) * 4, mode);
+          gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, mesh.indices);
+          gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, size * 4, reduced);
+        } else gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, mode);
+      }
+      function place(matrix) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, instances);
+        gl.bufferData(gl.ARRAY_BUFFER, matrix, gl.DYNAMIC_DRAW);
+        total = matrix.length / 7;
+      }
+      function draw(u, model = null, lod = false) {
+        if (!size || (instanced && !total)) return;
+        gl.uniform1i(u.uKind, kind);
+        if (model) gl.uniformMatrix4fv(u.uModel, false, model);
+        gl.bindVertexArray(vao);
+        const simple = !!(lod && coarse);
+        if (instanced) gl.drawElementsInstanced(gl.TRIANGLES, size, gl.UNSIGNED_INT, 0, total);
+        else gl.drawElements(gl.TRIANGLES, simple ? coarse : size, gl.UNSIGNED_INT, simple ? size * 4 : 0);
+        calls++;
+        triangles += ((simple ? coarse : size) / 3) * (instanced ? total : 1);
+      }
+      update(mesh);
+      return { update, place, draw };
+    }
+    let calls = 0,
+      triangles = 0,
+      frames = 0,
+      previous = '',
+      nearby = '',
+      landMatrix,
+      detailMatrix,
+      front = false;
+    let quick = false,
+      actorMatrix = null;
+    try {
+      const backdrop = program(A.skyVertex, A.sky),
+        land = program(A.vertex, A.surface),
+        depth = program(A.vertex, A.shadow);
+      const normal = upload(S.HanCity.relief(g)),
+        urban = upload(S.HanCity.context(g));
+      const main = G.writer(),
+        extras = G.writer(),
+        traffic = [];
+      S.HanCity.terrain(main, g);
+      S.HanCity.paths(main, g);
+      S.HanBridges.draw(main, g, traffic);
+      const greens = S.HanGreen?.create(g);
+      S.HanPavilions?.draw(main, extras, g, greens);
+      S.HanGarden?.draw(main, extras, g, greens);
+      const features = new Set();
+      if (greens) {
+        greens.grow(main, extras);
+        features.add('trees');
+      }
+      const base = upload(main.finish()),
+        detail = upload(extras.finish());
+      const distant = greens ? upload(greens.distant.finish()) : null;
+      const motion = S.HanMotion?.create(g, upload, traffic);
+      const world = [base];
+      pixels(0, noise());
+      pixels(1, greens?.atlas());
+      pixels(2, S.HanSigns?.atlas(g));
+      pixels(7, S.HanLights.ground(g, greens, traffic), S.HanLights.size);
+      const reflection = target(3, software ? 552 : 1280, software ? 330 : 800, false),
+        sun = target(4, 2048),
+        close = target(5, 1536),
+        cast = target(6, 1024);
+      const error = gl.getError();
+      if (error !== gl.NO_ERROR) throw new Error('Park GPU allocation ' + error);
+      const seed = Mat4.identity();
+      function switchTo(buffer) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, buffer?.fb || null);
+        gl.viewport(0, 0, buffer?.width || canvas.width, buffer?.height || canvas.height);
+      }
+      function shadow(buffer, focus, size, day, include) {
+        const eye = G.add(focus, day.sun, 1900);
+        const vp = Cam.shadow(focus, day.sun, size);
+        switchTo(buffer);
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(true);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.POLYGON_OFFSET_FILL);
+        gl.polygonOffset(1.4, 2);
+        const { p, u } = depth;
+        gl.useProgram(p);
+        gl.uniformMatrix4fv(u.uVp, false, vp);
+        gl.uniform3fv(u.uEye, eye);
+        if (buffer === cast) motion.draw(u, false);
+        else {
+          for (const mesh of world) mesh.draw(u);
+          if (include) detail.draw(u);
+        }
+        gl.disable(gl.POLYGON_OFFSET_FILL);
+        return vp;
+      }
+      function scene(view, day, clock, pose, mirror) {
+        const uEye = view.eye;
+        function env(program) {
+          const { p, u } = program;
+          gl.useProgram(p);
+          gl.uniform3fv(u.uEye, uEye);
+          gl.uniform3fv(u.uSun, day.sun);
+          gl.uniform1f(u.uDay, day.day);
+          gl.uniform1f(u.uWarm, day.warm);
+          gl.uniform1i(u.uMirror, mirror ? 1 : 0);
+          return u;
+        }
+        gl.depthMask(true);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.disable(gl.DEPTH_TEST);
+        const b = env(backdrop);
+        gl.uniform1f(b.uClock, clock);
+        gl.uniform1i(b.uWaves, 1);
+        gl.uniform1f(b.uLevel, 0);
+        gl.uniformMatrix4fv(b.uLight, false, landMatrix || seed);
+        gl.uniform1i(b.uMode, day.sun[1] > 0.015 ? 1 : 0);
+        gl.uniformMatrix4fv(b.uInv, false, view.inv);
+        gl.bindVertexArray(null);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthFunc(gl.LEQUAL);
+        const u = env(land);
+        gl.uniform1f(u.uMist, day.mist);
+        gl.uniform1i(u.uMode, day.sun[1] > 0.015 ? 1 : 0);
+        gl.uniform1i(u.uNear, front && detailMatrix && !(software && quick) ? 1 : 0);
+        gl.uniform3fv(u.uFoot, pose?.p || [9000, 0, 0]);
+        gl.uniformMatrix4fv(u.uVp, false, view.vp);
+        gl.uniformMatrix4fv(u.uModel, false, seed);
+        gl.uniformMatrix4fv(u.uLight, false, landMatrix || seed);
+        gl.uniformMatrix4fv(u.uClose, false, detailMatrix || seed);
+        gl.uniform1i(u.uMobile, actorMatrix ? 1 : 0);
+        gl.uniformMatrix4fv(u.uActors, false, actorMatrix || seed);
+        const draft = quick && software;
+        for (const mesh of world) mesh.draw(u, null, mirror || draft);
+        if (!mirror && front && !draft) detail.draw(u);
+        motion?.draw(u, mirror);
+        if (!mirror || !software) distant?.draw(u);
+        urban.draw(u, null, mirror || draft);
+        if (!draft && (!mirror || !software)) normal.draw(u);
+      }
+      let mirrorStamp = '';
+      function draw(view, options) {
+        const { time = 480, date, clock = 0, pose = null, eye = false, moving = false } = options;
+        const day = light(time, date);
+        calls = triangles = 0;
+        quick = !!moving;
+        const ratio = Math.min(
+          moving ? (software ? 0.65 : 1.12) : 1.65,
+          Math.sqrt(
+            (moving ? (software ? 123000 : 1500000) : software ? 1800000 : 3550000) / (view.w * view.h),
+          ),
+        );
+        const w = Math.max(1, Math.floor(view.w * ratio)),
+          h = Math.max(1, Math.floor(view.h * ratio));
+        if (w !== canvas.width || h !== canvas.height) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        front = !view.distance || view.distance < 188;
+        const lightKey = [date, Math.floor(time)].join('/');
+        if (day.sun[1] > 0.015) {
+          if (!landMatrix || previous !== lightKey) {
+            previous = lightKey;
+            landMatrix = shadow(sun, g.center, 650, day, false);
+          }
+          if (front && !(software && quick)) {
+            const focus = [Math.round(view.center[0] / 25) * 25, 8, Math.round(view.center[2] / 25) * 25];
+            const key = lightKey + '/' + focus.join('/');
+            if (key !== nearby) {
+              detailMatrix = shadow(close, focus, 98, day, true);
+              nearby = key;
+            }
+          }
+        }
+        motion?.update(view, { ...options, pose: eye ? null : pose, software });
+        actorMatrix =
+          motion && day.sun[1] > 0.015 && !(software && moving)
+            ? shadow(cast, view.center, Math.min(668, Math.max(17, (view.distance || 24) * 0.8)), day, false)
+            : null;
+        const stamp = Array.from(view.vp, (v) => v.toFixed(5)).join('/') + lightKey;
+        if (stamp !== mirrorStamp && !(quick && software && mirrorStamp)) {
+          mirrorStamp = stamp;
+          bind(3, units[0]);
+          switchTo(reflection);
+          scene(Cam.mirror(view), day, clock, pose, true);
+          bind(3, units[3]);
+        }
+        switchTo(null);
+        scene(view, day, clock, pose, false);
+        frames++;
+        gl.bindVertexArray(null);
+      }
+      function info() {
+        return {
+          frames,
+          calls,
+          triangles,
+          quick,
+          software,
+          features: Array.from(features),
+          width: canvas.width,
+          height: canvas.height,
+        };
+      }
+      return { draw, dispose, info, gl };
+    } catch (e) {
+      dispose();
+      throw e;
+    }
+  }
+  S.HanRender = Object.freeze({ create, light, noise });
+})(globalThis.HWMStudio);

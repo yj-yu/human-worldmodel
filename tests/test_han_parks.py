@@ -58,9 +58,10 @@ def test_accessible_park_extract_uses_local_metric_coordinates(
         assert "872068120" in g["ways"]  # Yanghwa Bridge
 
 
-def test_seoul_footways_landmarks_and_physiology():
+@pytest.mark.parametrize("spec", ["han_parks.cjs", "han_scene.cjs"])
+def test_seoul_footways_landmarks_and_physiology(spec):
     if not shutil.which("node"):
         pytest.skip("Node runs the same offline walking engine as the Studio")
     subprocess.run(
-        ["node", str(Path(__file__).with_name("han_parks.cjs"))], check=True, timeout=45
+        ["node", str(Path(__file__).with_name(spec))], check=True, timeout=45
     )

@@ -37,9 +37,16 @@ python tools/atlas/build_han_parks.py /tmp/han-osm --check
 python tools/atlas/build_han_relief.py /tmp/han-dem --check
 python -m pytest -q tests/test_han_parks.py
 node tests/han_parks.cjs
+node tests/han_scene.cjs
 ```
 
 The pinned query was independently repeated using a second cache. Both builds emitted the same file (SHA-256 `f86aff1cb3de1097ae664a2971519942f5fe845b439924d7391206b57d4ea018`). An all-pairs reference tests shortest paths between **fractional** positions on the graph. An independent sequence of 13.25 m increments checks the shared walking solver after an unfinished mixed indoor and outdoor minute.
+
+## Surface checks
+
+The CPU tests triangulate every mapped ring and compare summed triangle area with the shoelace formula. A second test subtracts the seven vessel footprints in the former waterworks from the island cap and checks the actual packed mesh area. Along every footway a vertical ray sampled at most 38 cm apart checks the highest solid surface intersecting the two-metre walking space. The centre of the path must be supported within 7 to 21 cm above the reference edge, including the bridge approaches. Foliage is excluded from this check. It is a geometric regression check and does not establish accessibility or clinical gait accuracy.
+
+The web view adds synchronous reference shadows, a lower-cost mesh for reflections, and approximate footprints of the lights around each path. Cars, trains, visitors, dawn and night are simulated. The scene uses no published timetable or observations of actual visitors.
 
 ## Distances and body state
 

@@ -1,0 +1,296 @@
+/* Riverbanks, the surrounding streets and the distant surface of Seoul.
+ * Only the distant relief uses the regional, downsampled DSM. */
+(function (S) {
+  'use strict';
+  const H = S.HanGeo,
+    { M, add, up, at, random, unit, cross, sub, frame, along, ribbon } = H;
+  const { clamp, inside, pairs, polygon } = S.HanParks;
+  const bank = 4.85;
+  function relief(g) {
+    const data = S.HanRelief,
+      grid = atob(data.grid),
+      { width: w, height: h } = data;
+    const { origin, units } = g.data;
+    const m = H.writer();
+    const p = [];
+    for (let j = 0; j < h; j++)
+      for (let i = 0; i < w; i++) {
+        const x = (data.west + data.step * i - origin[1]) * units[0],
+          z = (origin[0] - data.north + data.step * j) * units[1];
+        const r = Math.max(Math.abs(x) / 2200, Math.abs(z) / 1730);
+        const height = grid.charCodeAt(j * w + i) * data.unit;
+        const t = clamp((r - 1.05) / 0.32);
+        const y = -4 + t * t * (3 - 2 * t) * (height + 1);
+        p.push([x, y, z]);
+      }
+    for (let j = 0; j < h; j++)
+      for (let i = 0; i < w; i++) {
+        const k = j * w + i;
+        const dx = sub(p[k + (i < w - 1 ? 1 : 0)], p[k - (i ? 1 : 0)]);
+        const dz = sub(p[k + (j < h - 1 ? w : 0)], p[k - (j ? w : 0)]);
+        const n = unit(cross(dz, dx)),
+          tone = clamp((p[k][1] - 54) / 85);
+        const c = [0.555 - 0.28 * tone, 0.57 - 0.2 * tone, 0.56 - 0.3 * tone];
+        m.vertex(p[k], n, c, M.ridge);
+        if (i && j) {
+          m.tri(k - w - 1, k - 1, k);
+          m.tri(k, k - w, k - w - 1);
+        }
+      }
+    return m.finish();
+  }
+  function tower(m, g) {
+    const [lat, lon] = g.data.origin,
+      [east, south] = g.data.units;
+    // N Seoul Tower, approximate skyline proxy on Namsan.
+    const x = (126.98823 - lon) * east,
+      z = (lat - 37.55117) * south;
+    m.rod([x, 116, z], [x, 377, z], 12.7, 0xdacbc1, 0, 10, 6);
+    m.rod([x, 365, z], [x, 385, z], 17, 0x77858c, M.glass, 14, 19, true);
+    m.rod([x, 385, z], [x, 397, z], 17, 0xe2dbcf, 0, 12);
+    m.rod([x, 397, z], [x, 464, z], 4, 0xa74938, 0, 8, 1.8);
+    m.rod([x, 464, z], [x, 469, z], 2.2, 0xff6640, M.bulb, 6);
+    if (!g.nodeul) return;
+    const plot = frame(-1693, -361, -0.67);
+    const p = plot.point;
+    // The landmark's broad gold curtain wall tapers above the podium.
+    m.block(g.way(64989671), bank, 17, 0x9b8566, M.city);
+    let before;
+    for (let i = 0; i <= 16; i++) {
+      const a = i / 16,
+        y = bank + 17 + a * 232;
+      const u = 30 - 4 * a,
+        v = 12 + 13 * (1 - a) ** 3;
+      const next = [p(-u, -v, y), p(u, -v, y), p(u, v, y), p(-u, v, y)];
+      if (i)
+        for (let k = 0; k < 4; k++) {
+          const j = (k + 1) % 4;
+          m.quad(
+            before[j],
+            before[k],
+            next[k],
+            next[j],
+            k % 2 ? 0xc19552 : 0xe3b965,
+            M.spire,
+            null,
+            8,
+            4,
+            0,
+            i * 4,
+          );
+        }
+      before = next;
+    }
+    m.box(p(0, 0, bank + 249), 51, 2, 24, 0xcaae72, M.roof, -0.67);
+  }
+  function context(g) {
+    const m = H.writer(),
+      rnd = random(g.nodeul ? 421 : 715);
+    for (const ring of g.banks) {
+      m.sheet(ring, bank, 0x91a36a, M.grass);
+      m.walls(ring, -0.7, bank + 0.7, 0xa39a83, M.riverwall);
+      const edge = ring.concat([ring[0]]).map((q) => at(q, bank));
+      m.strip(edge, 7.2, 0xbcb2a0, M.walk, 0.055, -2.3);
+      m.strip(edge, 2.8, 0xa06e5c, M.walk, 0.1, -8.5);
+    }
+    for (const [, w, ...coords] of g.data.roads) {
+      const q = pairs(coords, 1).map((p) => at(p, w < 0 ? 10.75 : bank + 0.19));
+      const width = Math.abs(w);
+      m.strip(q, width, 0x707376, M.road, 0, 0, w < 0 ? 1.7 : 0);
+      if (w < 0)
+        along(
+          q,
+          34,
+          (p, yaw) => {
+            m.box([p[0], -0.3, p[2]], 2.4, 9.6, width * 0.45, 0xb8b5a8, 0, yaw);
+          },
+          15,
+        );
+    }
+    const palette = [0xbfc4c6, 0xc5c1b4, 0xe2dac9, 0xd7d1ca, 0xd3c8b5, 0xe0ddd7, 0xc3c7bd, 0xd4cabd];
+    for (const [, value, ...coords] of g.data.city) {
+      const pts = pairs(coords, 1);
+      const height = value ? Math.abs(value) : 5 + Math.round(rnd() * 4) * 3;
+      const tone = palette[Math.floor(rnd() * palette.length)];
+      const h = height > 90 ? 0x95aab9 : tone;
+      m.block(
+        pts,
+        bank,
+        height,
+        h,
+        M.city,
+        rnd() > 0.82 ? 0x84a69b : 0xaaa9a0,
+        M.roof,
+        Math.floor(rnd() * 190),
+      );
+      if (height > 22) {
+        const [a, b, c, d] = H.bounds(pts);
+        m.box(
+          [(a + c) / 2, height + bank, (b + d) / 2],
+          Math.min(9, (c - a) * 0.37),
+          3.1,
+          Math.min(8, (d - b) * 0.33),
+          0xb0aba0,
+          0,
+          0,
+          0x96948c,
+        );
+      }
+    }
+    tower(m, g);
+    return m.finish();
+  }
+  // A shallow riprap toe and a separate coping cap preserve the mapped
+  // outline. For surface heights use the authored park level, never the DSM.
+  function terrain(m, g) {
+    const { outline } = g,
+      y = g.ground - (g.nodeul ? 0 : 0.21);
+    const coast = H.area(outline) > 0 ? outline : outline.slice().reverse();
+    const loop = [...coast, coast[0]].map((q) => at(q, y));
+    const sheet = g.nodeul ? m.sheet : (...args) => S.HanGarden.surface(m, ...args);
+    sheet(coast, y, g.nodeul ? 0x9ca95e : 0x8ba05a, M.grass);
+    m.walls(coast, -0.35, y + 0.35, 0x83786c, M.riverwall);
+    const outer = ribbon(loop, 0, -(g.nodeul ? 3.3 : 5.3), -y - 0.4).map((s) => s[0]);
+    const inner = ribbon(loop, 0, 0, -0.5).map((s) => s[0]);
+    for (let i = 1; i < loop.length; i++) {
+      m.quad(inner[i - 1], inner[i], outer[i], outer[i - 1], 0x918671, M.riverwall);
+    }
+    m.strip(loop, 1.2, 0xbbb3a1, M.stone, 0.06, 0.26, 0.45);
+    const fill = (ids, c, mat, height) => {
+      for (const id of ids) sheet(g.way(id), y + height, c, mat);
+    };
+    fill(g.wood, 0x687d42, M.grass, 0.023);
+    fill(g.lawns, 0xa8ba61, M.grass, 0.03);
+    if (g.nodeul) {
+      fill([1279933074, 1279933075], 0xa6a29b, M.road, 0.042);
+      // Lifted public plinth under the eastern forecourt.
+      const plaza = [
+        [-74, -61],
+        [-8, -168],
+        [23, -153],
+        [34, -132],
+        [34, -116],
+        [-6, -33],
+        [-42, -17],
+        [-63, -26],
+      ];
+      m.block(plaza, y, 12.23 - y, 0x997e64, M.brick, 0xb6ab98, M.walk);
+      fill([989393033], 0xa5a68c, M.stone, 0.04);
+      const a = [197, y + 0.075, 14];
+      m.disk(a, 11, 0x878b79, M.stone, 32);
+      for (const x of [-3, 3]) m.box(add(a, [x, 0.04, 0]), 1.7, 0.05, 10, 0xe4ded1, M.paint);
+      m.box(add(a, up, 0.04), 7, 0.06, 1.6, 0xede1b2, M.paint);
+    } else {
+      fill([892361577, 892361578], 0x89817a, M.road, 0.042);
+      const wharf = polygon(g.way(892591669));
+      m.block(wharf, 0.7, 1.2, 0x8b999b, 0, 0xb5a994, M.wood);
+      m.block(g.way(892361588), 1.9, 4.1, 0x708390, M.glass, 0xc7beb3);
+    }
+  }
+  function rail(m, points, h = 1.04, shade = 0x6d655b, step = 2.85, rails = 2) {
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1],
+        b = points[i];
+      for (let j = 1; j <= rails; j++) {
+        const high = (h * j) / rails;
+        m.beam(
+          add(a, up, high),
+          add(b, up, high),
+          j === rails ? 0.092 : 0.045,
+          j === rails ? 0.071 : 0.048,
+          shade,
+          M.steel,
+          false,
+        );
+      }
+    }
+    along(points, step, (p) => m.box(p, 0.074, h, 0.074, shade, M.steel), 0);
+  }
+  // Keep handrails outside of junctions even at right-angle turns.
+  function shorten(points, start = 0, end = 0) {
+    const arr = points.slice();
+    function trim(d) {
+      while (d > 0 && arr.length > 1) {
+        const len = S.HanParks.gap(arr[0], arr[1]);
+        if (d < len) {
+          arr[0] = S.HanParks.mix(arr[0], arr[1], d / len);
+          return;
+        }
+        d -= len;
+        arr.shift();
+      }
+    }
+    trim(start);
+    arr.reverse();
+    trim(end);
+    return arr.reverse();
+  }
+  function paths(m, g) {
+    const colors = { rim: 0xc6bbab, square: 0xc6bda7, ramp: 0xb6ab9b, walk: g.nodeul ? 0xddcfb5 : 0xc8ab8b };
+    for (const t of g.tracks) {
+      const { kind, width: w, points: p } = t;
+      if (['arch', 'lookout', 'access', 'sidewalk'].includes(kind)) continue;
+      const steps = kind === 'stairs',
+        tree = kind === 'deck' || kind === 'timber',
+        high = tree || kind === 'ramp';
+      const y = 0.125;
+      const r = m.strip(
+        p,
+        w,
+        tree ? 0xa57850 : colors[kind] || 0xc9b69f,
+        tree ? M.deck : steps ? M.track : M.walk,
+        y,
+        0,
+        high || steps ? 0.41 : g.nodeul ? 0.13 : 0.35,
+        0xa39a8b,
+      );
+      if (p[0] !== p.at(-1))
+        for (const i of [0, p.length - 1])
+          m.disk(
+            add(p[i], up, y - 0.005),
+            w * 0.5,
+            tree ? 0xa57850 : colors[kind] || 0xc9b69f,
+            tree ? M.wood : M.walk,
+            12,
+          );
+      for (const j of [0, 1]) {
+        const side = r.map((s) => s[j]);
+        if (high || steps) {
+          const margin = t.id === 1279933079 ? 3.47 : t.id === 1185468007 ? 2.4 : 3.37;
+          const span = shorten(side, margin, margin);
+          if (span.length > 1) rail(m, span, 1.08, 0x655445, 3.15, 3);
+          if (kind === 'ramp')
+            along(
+              side,
+              7,
+              (p) =>
+                m.box([p[0], g.ground, p[2]], 0.44, Math.max(0.02, p[1] - g.ground - 0.24), 0.44, 0xa49480),
+              2,
+            );
+        } else m.strip(side, 0.15, 0xafa294, M.stone, 0.02);
+      }
+    }
+  }
+  function shoreTrees(g, emit) {
+    const random = H.random(173);
+    for (const ring of g.banks) {
+      if (ring.length < 16) continue;
+      const edge = ring.concat([ring[0]]).map((q) => at(q, bank));
+      for (let row = 0; row < 4; row++) {
+        const line = ribbon(edge, 0, -14 - 14 * row).map((s) => s[0]);
+        along(
+          line,
+          10.1 + row,
+          (p) => {
+            if (Math.abs(p[0]) > 2190 || Math.abs(p[2]) > 1715 || random() < 0.18) return;
+            const x = p[0] + (random() - 0.5) * 8,
+              z = p[2] + (random() - 0.5) * 8;
+            if (inside([x, z], ring)) emit(x, bank, z, 6.4 + 10 * random());
+          },
+          row * 2,
+        );
+      }
+    }
+  }
+  S.HanCity = Object.freeze({ relief, context, terrain, rail, shorten, paths, shoreTrees });
+})(globalThis.HWMStudio);
