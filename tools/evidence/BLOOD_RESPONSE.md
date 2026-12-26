@@ -52,6 +52,10 @@ For [Isaksen et al., DataverseNO v1.3](https://doi.org/10.18710/KRYLXN), use the
 
 [Masking each target's own 30 minute measurement](BLOOD_MISSING.md) gave nearly the same four-marker error as predicting the training median. The results include all 16 input combinations and grouped resampling with the fits recomputed inside each split.
 
+## Do the forecasts capture the shape after minute 30?
+
+[A separate three-marker comparison](BLOOD_CURVE.md) uses repeated fasting draws and predicts future concentrations of glucose, insulin and total GLP-1 after 30, 60 and 90 minutes. The joint fit improved glucose levels on internal splits, with no clear aggregate advantage across markers. An external two-time glucose check found higher error after adding the early insulin ratio.
+
 ## Using a saved fit on new rows
 
 [Train or open a model](https://yj-yu.github.io/human-worldmodel/#world/blood-training). The new `hwm-blood-response-v2` JSON has a four-value input center and scale, four shared log changes, four same-marker coefficients (`own`) and a 4×4 matrix (`weights`, inputs by outputs). The variable order is glucose, insulin, C-peptide and glucagon. Source rows, identifiers, input percentiles, held-out outcomes and error summaries are absent. Small-sample parameters can still disclose information. Keep private files local.
