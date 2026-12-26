@@ -178,6 +178,23 @@ The 1,893.507 m default walk keeps its distance. The optional command
 stop yields 979.873 m. At 1.25 m/s the trial covers 13 whole minutes and
 a remaining 4.873 m. Only applying the trial updates the day.
 
+### Reflections at three levels
+
+The river stays at the local height datum. The two tanks use separate
+planes, 9.42 m and 9.26 m in this model. These are graphical levels.
+The camera reflection maps height `y` to `2 * level - y`. The mirrored
+pass clips geometry just below the surface and uses the same sun and
+local geometry as the main view. Only a visible tank within 41 m of the
+camera can request the extra texture. Both tanks share one lazy target.
+
+Two triangles redraw visible water over the opaque scene, after depth
+restoration on the software renderer. The depth test keeps petals,
+walkways and people in front of their reflections. Small crossing waves
+distort the sample as the scene clock advances. Static reflections cover
+landscape and nearby structures. The moving crowd and real water flow
+are outside this effect. The camera tests project the four corners of
+each tank through both views and check rejection from behind the rim.
+
 ### Multi-stop walks
 
 A named walk begins in the home or world text input with the island name.

@@ -442,10 +442,22 @@ for (const key of ['nodeul', 'seonyudo']) {
       const center = P.seonyuFrame.point((x + a) / 2, (z + b) / 2, 0);
       assert.ok(P.inside([center[0], center[2]], g.way(i ? 304321885 : 304321893)));
     }
+    const f = P.seonyuFrame.point;
+    function tank(eye, target) {
+      const cam = { ...C.initial(g), ...C.viewpoint(f(...eye), f(...target)) };
+      return S.HanWetland.nearby(C.optic(g, cam, g.names[0], 1100, 610));
+    }
+    // The complete footprint can surround a view even when not one
+    // of the four corners is on screen. Cull the reverse direction.
+    assert.equal(tank([0, 0, 11], [0, 1, 9.43]).pool.id, 'pond');
+    assert.equal(tank([204, -23, 11], [230, -23, 9.5]), null);
+    assert.equal(tank([198, -26, 9], [178, -23, 9.3]), null);
+    assert.equal(tank([200, -33, 125], [180, -22, 9.42]), null);
+    assert.equal(tank([90, 36, 8], [79, 12, 7.7]), null);
     for (const code of ['water', 'filter', 'birch', 'reed', 'pond', 'lily']) {
-      const { eye, target } = lens(code);
+      const { eye, target, portrait } = lens(code);
       assert.ok(eye[1] > (['lily', 'pond'].includes(code) ? pondY : waterY) + 0.62);
-      const guide = C.viewpoint(eye, target);
+      const guide = C.viewpoint(eye, target, portrait);
       const info = g.names.find((n) => n.code === code);
       assert.ok(info && P.gap(info.p, eye) < info.range / 2);
       for (const [w, h] of [
@@ -453,7 +465,26 @@ for (const key of ['nodeul', 'seonyudo']) {
         [320, 728],
       ]) {
         const shot = C.optic(g, { ...C.initial(g), ...guide }, info, w, h);
-        const aim = shot.project(target);
+        const sheet = S.HanWetland.nearby(shot);
+        assert.equal(sheet.pool.id, ['pond', 'lily'].includes(code) ? 'pond' : 'water');
+        near(sheet.gain, 1);
+        const { pool } = sheet;
+        const reflection = C.mirror(shot, pool.y);
+        near(shot.eye[1] + reflection.eye[1], 2 * pool.y);
+        const plane = S.HanWetland.sheet(pool);
+        assert.equal(plane.vertices.length, 4 * 12);
+        assert.equal(plane.indices.length, 6);
+        // At each actual corner reflection and main view must project
+        // to the same point even on a rotated, above-river plane.
+        const project = S.Math.Vec3.transformMat4;
+        for (const [i, q] of pool.corners.entries()) {
+          const a = project(q, shot.vp),
+            b = project(q, reflection.vp);
+          near(P.gap(a, b), 0, 0.00013);
+          near(P.gap(plane.vertices.subarray(i * 12, i * 12 + 3), q), 0, 0.000014);
+          assert.equal(plane.vertices[i * 12 + 9], H.M.pond);
+        }
+        const aim = shot.project(w < h && portrait ? portrait.target : target);
         near(aim[0], w / 2, 0.012);
         near(aim[1], h / 2, 0.012);
       }

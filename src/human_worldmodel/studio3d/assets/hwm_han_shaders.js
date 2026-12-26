@@ -645,6 +645,71 @@ void main(){
  float falloff=1.-smoothstep(88.,207.,length(uEye-P));
  color=vec4(C*gain*falloff*(1.-smoothstep(.07,.79,uDay)),0.);
 }`;
+  // A live second draw of just two triangles over the retained far
+  // water. A fixed camera may reuse colour and depth, but never the
+  // ripples. Opaque pads, decks and people already own their depth.
+  const basin =
+    `#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2DShadow;
+in vec3 P,C;
+centroid in vec2 U;
+out vec4 color;
+uniform highp sampler2D uPool;
+uniform sampler2DShadow uLocal,uShadow;
+uniform mat4 uLast,uClose,uLight;
+uniform int uNear;
+uniform float uGain;
+` +
+    atmosphere +
+    `
+void main(){
+ vec2 p=P.xz;
+ float t=uClock;
+ vec3 ray=P-uEye;
+ float d=length(ray); ray/=max(.001,d);
+ // Short cross-wind waves on deep, still water, with a fine
+ // capillary component that vanishes before it can alias.
+ float far=smoothstep(.31,1.2,max(fwidth(p.x),fwidth(p.y)));
+ vec2 swell=texture(uNoise,p*vec2(.025,.063)+vec2(.0016,-.0045)*t).rg-.5;
+ vec2 small=texture(uNoise,vec2(p.y-.3*p.x,p.x+.3*p.y)*vec2(.092,.17)+vec2(.0035,.013)*t).gr-.5;
+ float ripple=.19*sin(.88*t+2.81*p.x-5.71*p.y)+.072*sin(1.51*t+1.33*p.x+12.9*p.y);
+ vec2 wave=.71*swell+(.51*small+vec2(.46*ripple,ripple))*(1.-far);
+ vec3 n=normalize(vec3(.039*wave.x,1.,.062*wave.y));
+ float face=sat(-dot(n,ray));
+ float fresnel=.0204+.9796*pow(1.-face,5.);
+ // Reproject during movement, discarding out-of-frame samples
+ // rather than stretching a single border texel across the tank.
+ vec4 last=uLast*vec4(P,1.);
+ vec2 uv=last.xy/max(.0001,last.w)*.5+.5;
+ vec2 jitter=wave*vec2(.012,.024)*(.66+.34*smoothstep(.3,3.,d));
+ vec2 edge=min(uv,1.-uv);
+ float inset=smoothstep(.0,.033,min(edge.x,edge.y))*step(.0,last.w);
+ vec3 reflected=texture(uPool,clamp(uv+jitter*inset,.001,.999)).rgb;
+ vec3 sky=horizon(ray)*(.38+.62*uDay);
+ reflected=mix(sky,reflected,inset);
+ float light=1.;
+ if(uNear==1){
+   vec3 q=(uClose*vec4(P+vec3(0.,.039,0.),1.)).xyz*.5+.5;
+   if(max(abs(q.x-.5),abs(q.y-.5))<.486)light=texture(uLocal,q-vec3(0.,0.,.000027));
+ }else if(uNear==2){
+   vec3 q=(uLight*vec4(P+vec3(0.,.18,0.),1.)).xyz*.5+.5;
+   light=texture(uShadow,q-vec3(0.,0.,.000074));
+ }
+ float detritus=texture(uNoise,p*.029+swell*.004).g;
+ vec3 depth=mix(vec3(.095,.219,.181),C*vec3(.89,.845,.76),detritus*.73);
+ depth*=mix(vec3(.15,.22,.29),vec3(1.),uDay);
+ depth*=mix(.57,1.,light);
+ depth=mix(depth,vec3(.225,.238,.19),.38*uWarm);
+ vec3 c=mix(depth,reflected*vec3(.91,.96,.974),.18+.75*fresnel);
+ float glint=pow(sat(dot(reflect(ray,n),uSun)),391.);
+ c+=direct()*(.72*glint*light*uDay);
+ c+=vec3(.35,.17,.079)*lamps(p).x*(1.-uDay);
+ c=haze(c,ray,d);
+ c+=(grain(gl_FragCoord.xy)-.5)/255.;
+ color=vec4(c,uGain);
+}`;
   const surface =
     `#version 300 es
 precision highp float;
@@ -657,6 +722,7 @@ out vec4 color;
 uniform mat4 uLight,uClose,uActors,uDistrict;
 uniform sampler2DShadow uShadow,uLocal,uCast,uBlocks;
 uniform int uMode,uMirror,uNear,uKind,uMobile;
+uniform float uClipY;
 uniform vec3 uFoot;
 uniform highp sampler2D uSigns,uCover,uStones,uIvy;
 uniform vec4 uCrop;
@@ -707,7 +773,7 @@ float specular(vec3 n,vec3 d,float e){
  return pow(max(0.,dot(normalize(uSun-d),n)),e);
 }
 void main(){
- if(P.y<-.025)discard;
+ if(P.y<uClipY)discard;
  vec3 n=normalize(N);
  vec3 ray=P-uEye;
  float d=length(ray);ray/=max(.001,d);
@@ -859,6 +925,26 @@ void main(){
    col*=joint(U.y)*(.87+.3*fibre+.13*variation+.13*grainy);
    ao*=.58+.42*smoothstep(6.5,9.84,P.y);
    shine=.078*specular(n,ray,17.);
+ }else if(A==72){
+    // The pad UV is a disk centred on its petiole. Bend fine
+    // secondary veins slightly as they branch toward the rim.
+    vec2 q=2.*U-1.;
+    float r=length(q);
+    float s=atan(q.y,q.x+.00004)*2.546479;
+    float close=1.-smoothstep(.014,.1,fwidth(r));
+    float radial=abs(fract(s+.054*sin(6.*r)+.5)-.5);
+    float split=abs(fract(7.5*r-.88*radial+.036*grainy)-.5);
+    float mainVein=1.-smoothstep(.009,.027+fwidth(s),radial*r);
+    float sideVeins=(1.-smoothstep(.0,.092,split))*smoothstep(.145,.62,r);
+    float lip=smoothstep(.925,.99,r);
+    float detail=.124*mainVein+.068*sideVeins+.114*lip-.15*radial;
+    col*=.91+.12*r+close*(detail+.093*grainy+.094*variation);
+    n=normalize(n+vec3(q.x,.0,q.y)*(.045*radial+.096*lip));
+    shine=.196*specular(n,ray,49.)+.104*pow(1.-sat(-dot(ray,n)),3.);
+ }else if(A==73){
+    float ribs=.5+.5*sin(39.*U.y+2.7*U.x);
+    col*=.89+.16*U.x+.061*ribs;
+    shine=.08*specular(n,ray,21.);
  }else if(A==42){
    col*=(.78+.33*U.y+.139*seam(U.x+.5,.031)+.18*grainy)*(1.-.11*seam(U.x*4.+U.y,.066));
    shine=.043*specular(n,ray,11.)+.046*U.y;
@@ -976,6 +1062,7 @@ void main(){
     imp*=.12+.88*shadowTap(uCast,pos,1./1024.);
  }
  float cosine=max(0.,dot(n,uSun));
+ if(A==73)cosine=.36+.64*abs(dot(n,uSun));
  if(A==42)cosine=.32+.68*abs(dot(n,uSun));
  if(isTree)cosine=.36+.61*cosine;
  if(A==26)cosine=.16+.8*cosine;
@@ -1010,6 +1097,7 @@ void main(){
  }
  if(uShow.w>.0)lighting+=spill(P)*(.16+.89*dark);
  if(A==51||A==52)lighting=dress(lighting,n,P,U.y,dark);
+ if(A==73)lighting+=vec3(.259,.164,.119)*uDay;
  if(A==42)lighting+=vec3(.28,.32,.149)*uDay*smoothstep(7.4,11.26,P.y);
  vec3 lit=base*lighting*ao*visibility+direct()*(shine*beam);
  float lamp=1.-smoothstep(.075,.54,uDay);
@@ -1047,6 +1135,7 @@ out vec4 color;
 uniform mat4 uLight;
 uniform sampler2DShadow uShadow;
 uniform int uMode;
+uniform float uClipY;
 uniform vec3 uFoot;
 uniform vec4 uCrop;
 uniform highp sampler2D uSigns,uCover,uStones,uIvy;
@@ -1057,7 +1146,7 @@ uniform highp sampler2D uSigns,uCover,uStones,uIvy;
     activity +
     `
 void main(){
- if(P.y<-.025)discard;
+ if(P.y<uClipY)discard;
  vec3 col=C,n=normalize(N);
  float beam=max(0.,dot(n,uSun));
  float lamp=0.;
@@ -1108,7 +1197,7 @@ void main(){
  else if(A==38)col*=texture(uIvy,U*vec2(.67,-.68)).rgb*vec3(3.43,2.47,4.1);
  else if(A==40)col=basket(col,U);
  else if(A==41)col*=joint(U.y);
- else if(A==42)beam=.32+.68*abs(dot(n,uSun));
+ else if(A==42||A==73)beam=.32+.68*abs(dot(n,uSun));
  else if(A==43)col*=.61+.32*cos(U.x*112.)*(1.-smoothstep(.012,.047,fwidth(U.x)));
  else if(A==12||A==24)lamp=1.34;
  else if(A==25){
@@ -1159,5 +1248,5 @@ void main(){
  color=texelFetch(uStreet,p,0);
  gl_FragDepth=z;
 }`;
-  S.HanShaders = Object.freeze({ restore, skyVertex, sky, vertex, surface, shadow, motion, effects });
+  S.HanShaders = Object.freeze({ restore, skyVertex, sky, vertex, surface, shadow, motion, effects, basin });
 })(globalThis.HWMStudio);

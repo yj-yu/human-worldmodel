@@ -194,23 +194,16 @@
   function pad(m, q, angle, r, shade) {
     const color = rgb(shade),
       f = H.transform(q, angle);
-    const center = m.vertex(q, up, rgb(shade, 0.67), M.blade, 0.5, 0.22);
-    const n = r > 0.19 ? 15 : 10;
+    const center = m.vertex(q, up, rgb(shade, 0.67), M.pad, 0.5, 0.5);
+    const n = r > 0.19 ? 23 : 14;
     let k;
     for (let i = 0; i <= n; i++) {
       const a = 0.25 + ((tau - 0.5) * i) / n;
       const x = Math.cos(a),
         z = Math.sin(a);
-      const curl = 0.082 + 0.073 * Math.cos(a * 3);
+      const curl = 0.055 + 0.047 * Math.cos(a * 3);
       const pt = f((x - 0.095) * r, r * curl, z * r * 0.94);
-      const j = m.vertex(
-        pt,
-        H.unit([-0.07 * x, 1, -0.07 * z]),
-        color,
-        M.blade,
-        0.5 + 0.5 * x,
-        0.5 + 0.48 * z,
-      );
+      const j = m.vertex(pt, H.unit([-0.092 * x, 1, -0.092 * z]), color, M.pad, 0.5 + 0.5 * x, 0.5 + 0.5 * z);
       if (i) m.tri(center, j, k);
       k = j;
     }
@@ -232,7 +225,7 @@
         const edge = rgb(tint, 0.99),
           spine = rgb(j ? 0xffe2cf : tint, 0.89);
         const normal = (t) => H.unit([-Math.cos(a) * t, 1, -Math.sin(a) * t]);
-        m.vertex(f(0.018 * r, 0, 0), up, rgb(0xee9f42), M.paint, 0, 0);
+        m.vertex(f(0.018 * r, 0, 0), up, rgb(0xee9f42), M.petal, 0, 0.5);
         for (const [i, t, w, y] of [
           [0, 0.43, 0.22, 0.17],
           [1, 0.764, 0.176, 0.56],
@@ -244,13 +237,13 @@
               f(t * scale, (y + (side ? 0.111 : 0)) * h, side * w * scale),
               n,
               c,
-              M.paint,
+              M.petal,
               t,
               0.5 + 0.5 * side,
             );
           }
         }
-        m.vertex(f(scale, h, 0), normal(j ? 1.74 : 0.44), rgb(0xfff5ee), M.paint, 1, 0.5);
+        m.vertex(f(scale, h, 0), normal(j ? 1.74 : 0.44), rgb(0xfff5ee), M.petal, 1, 0.5);
         for (let i = 1; i <= 2; i++) {
           m.tri(k, k + i + 1, k + i);
           m.tri(k + i, k + i + 1, k + i + 3);
@@ -339,11 +332,16 @@
           dist = r * Math.sqrt(rnd());
         const l = u + Math.cos(t) * dist,
           z = v + Math.sin(t) * dist * 0.818;
-        if (!open(l, z, 0.272) || lilies.some(([a, b]) => (a - l) ** 2 + (b - z) ** 2 < 0.059)) continue;
-        lilies.push([l, z]);
-        const q = p(l, z, y + 0.013 + rnd() * 0.028);
+        const radius = 0.103 + 0.169 * rnd();
+        if (
+          !open(l, z, radius) ||
+          lilies.some(([a, b, s]) => (a - l) ** 2 + (b - z) ** 2 < (0.84 * (s + radius)) ** 2)
+        )
+          continue;
+        lilies.push([l, z, radius]);
+        const q = p(l, z, y + 0.006 + rnd() * 0.016);
         const c = [0x608832, 0x87a94d, 0x42834a, 0x789247, 0x43815b][j % 5];
-        pad(m, q, t + j, 0.103 + rnd() * 0.169, c);
+        pad(m, q, t + j, radius, c);
         if (j % 9 === 1 && (wet || l < 4.4 || l > 7.64 || z < -6.61 || z > -3.78))
           bloom(
             d,
@@ -430,11 +428,61 @@
     }
   }
 
+  // A separate level for each inland pool. Reject whole quads in clip
+  // space, including views just outside the pool looking the other way.
+  // A screen-space corner test alone would drop a close view whose
+  // shoreline lies entirely outside the frame.
+  const pools = [
+    [pond, pondY, 0x477d70, 'pond'],
+    [water, waterY, 0x4f7860, 'water'],
+  ].map(([rect, y, color, id]) => {
+    const [l, t, r, b] = rect;
+    const corners = [p(l, t, y), p(r, t, y), p(r, b, y), p(l, b, y)];
+    return { rect, y, color, id, corners, center: p((l + r) * 0.5, (t + b) * 0.5, y) };
+  });
+  function sheet(pool) {
+    const m = H.writer();
+    const {
+      corners,
+      color,
+      rect: [x, z, a, b],
+    } = pool;
+    m.quad(...corners, color, M.pond, up, a - x, b - z);
+    return m.finish();
+  }
+  function visible(pool, vp) {
+    let outside = 63;
+    for (const [x, y, z] of pool.corners) {
+      const at = (i) => vp[i] * x + vp[i + 4] * y + vp[i + 8] * z + vp[i + 12];
+      const u = at(0),
+        v = at(1),
+        d = at(2),
+        w = at(3);
+      outside &=
+        (u < -w ? 1 : 0) |
+        (u > w ? 2 : 0) |
+        (v < -w ? 4 : 0) |
+        (v > w ? 8 : 0) |
+        (d < -w ? 16 : 0) |
+        (d > w ? 32 : 0);
+      if (!outside) return true;
+    }
+    return false;
+  }
+  function nearby(view) {
+    const [x, h, z] = view.eye,
+      [u, v] = frame.coord([x, z]);
+    for (const pool of pools) {
+      if (h - pool.y < 0.02) continue;
+      const [l, t, r, b] = pool.rect;
+      const distance = Math.hypot(Math.max(l - u, 0, u - r), Math.max(t - v, 0, v - b), h - pool.y);
+      if (distance >= 41 || !visible(pool, view.vp)) continue;
+      return { pool, gain: Math.min(1, (41 - distance) / 17) };
+    }
+    return null;
+  }
   function draw(m, d, op, g, green) {
-    for (const [rect, y, color] of [
-      [pond, pondY, 0x477d70],
-      [water, waterY, 0x4f7860],
-    ]) {
+    for (const { rect, y, color } of pools) {
       op.slab(...rect, y, color, M.pond);
       boundary(m, d, op, rect, y);
       remnants(op, rect, y);
@@ -456,7 +504,9 @@
   function lens(code) {
     const pair = frames[code];
     if (!Array.isArray(pair)) return null;
-    return { eye: p(...pair.slice(0, 3)), target: p(...pair.slice(3)) };
+    const shot = { eye: p(...pair.slice(0, 3)), target: p(...pair.slice(3)) };
+    if (code === 'lily') shot.portrait = { eye: p(5.616, -3.062, 10.217), target: p(5.864, -4.522, 9.618) };
+    return shot;
   }
-  S.HanWetland = Object.freeze({ pond, water, pondY, waterY, cells, draw, lens });
+  S.HanWetland = Object.freeze({ pond, water, pondY, waterY, cells, sheet, nearby, draw, lens });
 })(globalThis.HWMStudio);

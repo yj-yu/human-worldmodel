@@ -295,11 +295,12 @@
       scale: h / (2 * Math.tan(fov * 0.5) * (distance || 12)),
     };
   }
-  function mirror(view) {
+  function mirror(view, level = 0) {
     const r = Mat.identity();
     r[5] = -1;
+    r[13] = 2 * level;
     const vp = Mat.multiply(view.vp, r),
-      eye = [view.eye[0], -view.eye[1], view.eye[2]];
+      eye = [view.eye[0], 2 * level - view.eye[1], view.eye[2]];
     return { ...view, vp, inv: Mat.invert(vp), eye };
   }
   function closest(g, view, x, y, limit = Infinity) {

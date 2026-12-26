@@ -123,6 +123,7 @@
         'uIvy',
         'uStreet',
         'uDepth',
+        'uPool',
       ].entries()) {
         if (u[k]) gl.uniform1i(u[k], i);
       }
@@ -475,7 +476,76 @@
         street.stamp = stamp;
         return street;
       }
-      function scene(view, day, clock, pose, mirror, fixed = null) {
+      // Inland tanks live several metres above the river. Pool resources
+      // are lazy and a single target serves both levels, since the two
+      // local neighbourhoods do not overlap. Static reflected geometry
+      // uses the same crop, shadows and sun as the primary view.
+      let poolPass = null,
+        wet = null;
+      function preparePool(view, day, clock, stamp, lightKey, reproject) {
+        wet = g.nodeul || !S.HanWetland ? null : S.HanWetland.nearby(view);
+        if (!wet) return;
+        const { pool } = wet;
+        if (!poolPass) {
+          poolPass = {
+            program: program(A.vertex, A.basin),
+            buffer: target(14, software ? 540 : 1120, software ? 352 : 774, false),
+            planes: new Map(),
+            stamp: null,
+          };
+        }
+        const r = poolPass;
+        if (!r.planes.has(pool)) r.planes.set(pool, upload(S.HanWetland.sheet(pool)));
+        const changed = r.pool !== pool;
+        // In a software drag reuse the previous capture briefly. Redraw
+        // when changing tank, leaving the last view, or coming to rest.
+        if (!changed && r.stamp === stamp) return;
+        if (
+          !changed &&
+          reproject &&
+          r.eye &&
+          S.HanParks.gap(r.eye, view.eye) < 4.5 &&
+          S.HanParks.gap(r.look, view.look) < 0.26 &&
+          r.light === lightKey
+        )
+          return;
+        r.pool = pool;
+        r.stamp = stamp;
+        r.eye = view.eye;
+        r.look = view.look;
+        r.last = view.vp;
+        r.light = lightKey;
+        switchTo(r.buffer);
+        scene(Cam.mirror(view, pool.y), day, clock, null, true, null, pool);
+      }
+      function glints(view, day, clock) {
+        const { p, u } = poolPass.program;
+        gl.useProgram(p);
+        gl.uniformMatrix4fv(u.uVp, false, view.vp);
+        gl.uniformMatrix4fv(u.uLast, false, poolPass.last);
+        gl.uniformMatrix4fv(u.uClose, false, detailMatrix || seed);
+        // While dragging on software, the close shadow texture may
+        // belong to a different light or a different patch of ground.
+        gl.uniformMatrix4fv(u.uLight, false, landMatrix || seed);
+        gl.uniform1i(
+          u.uNear,
+          day.sun[1] <= 0.015 ? 0 : front && detailMatrix && !(software && quick) ? 1 : 2,
+        );
+        gl.uniform3fv(u.uEye, view.eye);
+        gl.uniform3fv(u.uSun, day.sun);
+        gl.uniform1f(u.uDay, day.day);
+        gl.uniform1f(u.uMist, day.mist);
+        gl.uniform1f(u.uWarm, day.warm);
+        gl.uniform1f(u.uClock, clock);
+        gl.uniform1f(u.uGain, wet.gain);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        poolPass.planes.get(wet.pool).draw(u);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      }
+      function scene(view, day, clock, pose, mirror, fixed = null, pool = null) {
         const uEye = view.eye,
           draft = quick && software;
         function env(program) {
@@ -503,22 +573,31 @@
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.enable(gl.DEPTH_TEST);
         gl.depthFunc(gl.LEQUAL);
-        const u = env(draft ? movingLand : land);
+        const u = env(draft && !pool ? movingLand : land);
+        gl.uniform1f(u.uClipY, pool ? pool.y + 0.001 : -0.025);
         gl.uniform1f(u.uClock, clock);
         gl.uniform4fv(u.uShow, activity.anchor);
         gl.uniform4fv(u.uAtrium, atrium);
         gl.uniform1f(u.uMist, day.mist);
         gl.uniform4fv(u.uCrop, crop);
         gl.uniform1i(u.uMode, day.sun[1] > 0.015 ? 1 : 0);
-        gl.uniform1i(u.uNear, front && detailMatrix && !(software && quick) ? 1 : 0);
+        gl.uniform1i(u.uNear, !pool && front && detailMatrix && !(software && quick) ? 1 : 0);
         gl.uniform3fv(u.uFoot, pose?.p || [9000, 0, 0]);
         gl.uniformMatrix4fv(u.uVp, false, view.vp);
         gl.uniformMatrix4fv(u.uModel, false, seed);
         gl.uniformMatrix4fv(u.uLight, false, landMatrix || seed);
         gl.uniformMatrix4fv(u.uClose, false, detailMatrix || seed);
-        gl.uniform1i(u.uMobile, actorMatrix ? 1 : 0);
+        gl.uniform1i(u.uMobile, !pool && actorMatrix ? 1 : 0);
         gl.uniformMatrix4fv(u.uActors, false, actorMatrix || seed);
         gl.uniformMatrix4fv(u.uDistrict, false, cityMatrix || seed);
+        if (pool) {
+          // Limit reflections to the fixed landscape around this tank.
+          // Moving people would leave silhouettes when the texture is reused.
+          const area = [...pool.center, 71];
+          base.draw(u, null, false, view.vp, area);
+          detail.draw(u, null, false, view.vp, area);
+          return;
+        }
         // Keep full detail around the lens during a walk. The same
         // original index order is used for the full scene at rest.
         const focus = draft && !mirror && front ? [...view.eye, 45] : null;
@@ -543,6 +622,7 @@
           gl.useProgram(movingLand.p);
           motion?.draw(u, false, view.vp);
         }
+        if (!mirror && wet) glints(view, day, clock);
         const visible = activity.glow && S.HanParks.gap(uEye, activity.anchor) < 238;
         if (!mirror && (panes || visible)) {
           const { u, p } = glow;
@@ -633,6 +713,7 @@
           scene(Cam.mirror(view), day, clock, pose, true);
           bind(3, units[3]);
         }
+        preparePool(view, day, clock, stamp, lightKey, software && quick && !options.ambient);
         switchTo(null);
         restored = false;
         const key = ambientKey(software, view, day.sun, options);
@@ -648,6 +729,7 @@
           triangles,
           quick,
           cached: restored,
+          pool: wet?.pool.id || null,
           software,
           buildings: metropolis.count,
           people: activity?.people.length || 0,
