@@ -183,20 +183,45 @@
     marker(d, p(49.3, 56.05, 4.9), yaw, 17);
   }
 
-  const cafe = frame(50.14, 379.89, -1.018);
+  // The east venue sits at the mapped tea house. The west venue is
+  // fitted to the opposite sidewalk beside its bus stop. Both face along
+  // the pedestrian route, with local +v from the roadway to the river.
+  const tea = frame(50.14, 379.89, -1.00924);
+  const coffee = frame(9.1744, 366.947, 2.074);
+  const span = 14.76,
+    front = -1.617,
+    back = 4.152,
+    floor = 10.246,
+    soffit = 13.306;
+  const cafe = (west) => (west ? coffee : tea);
+  // Split only the outer handrail where the sidewalk abuts a café wall.
+  // The opposite railing against the carriageway stays continuous.
+  function frontage(points, west) {
+    const f = cafe(west);
+    const u = ([x, , z]) => f.coord([x, z])[0];
+    const sides = [[], []];
+    for (let i = 0; i < points.length; i++) {
+      const b = points[i],
+        x = u(b);
+      if (i) {
+        const a = points[i - 1],
+          prev = u(a);
+        for (const s of [-1, 1]) {
+          const at = s * (span - 0.12);
+          if (prev < at && x >= at) sides[s === -1 ? 0 : 1].push(P.mix(a, b, (at - prev) / (x - prev)));
+        }
+      }
+      if (x < -span + 0.12) sides[0].push(b);
+      if (x > span - 0.12) sides[1].push(b);
+    }
+    return sides;
+  }
   const kiosk = frame(-387.03, 81.84, -0.846);
   const lifts = (g) =>
     [
       [g.way(657857607).at(-1), g.way(657857607).at(-2), -1],
       [g.way(657857576)[0], g.way(657857576)[1], 1],
     ].map(([a, b, side]) => ({ side, f: frame(...a, Math.atan2(b[1] - a[1], b[0] - a[0])) }));
-  function ellipse(radius) {
-    return Array.from({ length: 36 }, (_, k) => {
-      const t = (tau * k) / 36,
-        [x, , z] = cafe.point(8.03 * radius * Math.sin(t), 2.31 + 4.68 * radius * Math.cos(t), 0);
-      return [x, z];
-    });
-  }
 
   function outlines(g) {
     const rect = (f, u, v, w, d) =>
@@ -210,11 +235,12 @@
         return [x, z];
       });
     const shafts = lifts(g).map(({ side, f }) => rect(f, -2.91, 0.45 * side, 3.96, 4.26));
-    return [rect(kiosk, 0, 0.08, 12.04, 5.74), ellipse(1), ...shafts];
+    const rooms = [tea, coffee].map((f) => rect(f, 0, (front + back) / 2, span * 2, back - front));
+    return [rect(kiosk, 0, 0.08, 12.04, 5.74), ...rooms, ...shafts];
   }
   // Upper and lower doors are at different levels. Neither a road
   // surface nor a line projected through the shaft is a walking route.
-  function southBridge(g, m, d, glass) {
+  function southBridge(g, m, d, glass, green) {
     for (const { side, f } of lifts(g)) {
       const [x, , v] = f.point(-0.78, 0, 0);
       const corner = frame(x, v, f.yaw);
@@ -243,80 +269,499 @@
       box(-1.936, z + 2.209 * side, 11.07, 3.47, 1.02, 0.088, 0x266059);
       sign(d, p(-1.936, z + 2.264 * side, 11.56), f.yaw + (side > 0 ? 0 : pi), 9, 3.12);
     }
-    // A cantilevered tea room overlooking the path from bridge level.
-    // Leave the entire cross-shore walk clear beneath the slab.
-    const { p, box } = tools(m, cafe),
-      fine = tools(d, cafe);
-    for (const x of [-0.76, 3.47]) {
-      box(x, 2.87, 4.79, 0.966, 4.59, 1.39, 0xa3a59a, M.concrete);
-      fine.bar([x, 2.87, 7.07], [x, 6.11, 9.54], 0.423, 0.492, 0x548679);
-    }
-    for (const [y, h, r, color, mat] of [
-      [9.26, 0.949, 1.23, 0x426659, M.steel],
-      [10.208, 0.19, 1.24, ivory, M.panel],
-      [10.393, 0.36, 1, 0x836b57, M.wood],
-      [14.064, 0.53, 1.114, ivory, M.panel],
-      [14.6, 0.13, 1.12, teal, M.steel],
-    ]) {
-      m.block(ellipse(r), y, h, color, mat, color, mat);
-    }
-    // Tables are tucked just inside the curved glass. A second, thin
-    // pane pass lets the mullions, worktop and lights occlude one another.
-    glass.walls(ellipse(1), 10.76, 3.25, 0x678ca0, M.pane);
-    m.block(ellipse(0.997), 10.397, 0.36, 0x886d53, M.wood, 0xb78959, M.wood);
-    m.block(ellipse(0.998), 13.76, 0.35, 0x5d564b, M.panel, 0x614531, M.wood);
-    box(0, 1.19, 10.76, 6.37, 0.98, 1.46, 0x915f3c, M.wood);
-    box(0, 1.19, 11.74, 6.45, 0.075, 1.51, 0xf2deb5, M.panel);
-    box(0, 1.94, 11.59, 6.299, 0.04, 0.034, amber, M.beacon);
-    for (const x of [-1.73, -0.91, 0.747, 1.521]) {
-      fine.box(x, 1.232, 11.804, 0.553, 0.51, 0.495, 0x585653);
-      fine.box(x, 1.491, 12.14, 0.497, 0.094, 0.06, amber, M.beacon);
-    }
-    for (let k = 0; k < 11; k++) {
-      const t = (tau * k) / 11,
-        x = 6.21 * Math.sin(t),
-        z = 2.34 + 3.23 * Math.cos(t);
-      const pt = (a, b, y) =>
-        p(
-          x + 0.71 * a * Math.cos(t) + 0.34 * b * Math.sin(t),
-          z - 0.71 * a * Math.sin(t) + 0.34 * b * Math.cos(t),
-          y,
+    for (const west of [false, true]) bridgeRoom(west, m, d, glass, green);
+  }
+  const zinc = 0x343d44,
+    ash = 0x5b5954,
+    wood = 0xb78255,
+    sandstone = 0xd9cbb9;
+
+  // A wall with a real aperture. The radial grid hits each corner of
+  // the rectangle and joins the annular reveal without a depth mask.
+  // Each pane has two faces with a small rebate behind the trim.
+  function opening(m, glass, { point: p, yaw }, x, z, y, w, h, r, depth, side, small = false) {
+    const n = small ? 16 : 40;
+    const lip = small ? 0.017 : 0.068;
+    const out = (side * depth) / 2;
+    const q = (i, dist, b = 0) => {
+      const angle = (tau * i) / n,
+        c = Math.cos(angle),
+        s = Math.sin(angle);
+      const scale = 1 / Math.max(Math.abs(c), Math.abs(s));
+      const u = dist === null ? w * 0.5 * scale : dist,
+        v = dist === null ? h * 0.5 * scale : dist;
+      return p(x + c * u, z + b, y + s * v);
+    };
+    const norm = [-Math.sin(yaw) * side, 0, Math.cos(yaw) * side];
+    const inv = norm.map((c) => -c);
+    for (let i = 0; i < n; i++) {
+      const j = i + 1;
+      for (const sign of [-1, 1]) {
+        const at = out * sign,
+          N = sign > 0 ? norm : inv;
+        const c = small ? ash : sign > 0 ? zinc : sandstone;
+        m.quad(
+          q(i, null, at),
+          q(j, null, at),
+          q(j, r + lip, at),
+          q(i, r + lip, at),
+          c,
+          sign < 0 && !small ? M.lining : M.paint,
+          N,
         );
-      fine.rod([x, z, 10.76], [x, z, 11.456], 0.057, rail);
-      m.rod(p(x, z, 11.436), p(x, z, 11.514), 0.456, 0xbc8752, M.wood, 10, 0.456, true);
-      fine.rod([x, z, 13.764], [x, z, 13.14], 0.012, black);
-      m.rod(p(x, z, 13.096), p(x, z, 12.906), 0.108, 0xd7aa66, M.steel, 10, 0.256, true);
-      m.rod(p(x, z, 12.894), p(x, z, 12.773), 0.151, 0xffd084, M.beacon, 9, 0.091, true);
-      for (const side of [-1, 1]) {
-        d.rod(pt(side, 0, 10.76), pt(side, 0, 11.23), 0.055, rail, M.steel, 5);
-        d.rod(
-          pt(side, 0, 11.16),
-          pt(side, 0, 11.28),
-          0.258,
-          k % 2 ? 0x915a3e : 0x487372,
-          M.panel,
-          9,
-          0.252,
-          true,
+        m.quad(
+          q(i, r + lip, at),
+          q(j, r + lip, at),
+          q(j, r, at * 1.076),
+          q(i, r, at * 1.076),
+          black,
+          M.steel,
+          N,
         );
-        d.beam(pt(side * 1.26, 0, 11.22), pt(side * 1.31, 0, 11.65), 0.392, 0.076, 0xbc8655, M.wood);
       }
-      if (k % 2) fine.rod([x, z, 11.52], [x, z, 11.716], 0.077, ivory, M.panel, 0.097);
+      m.quad(
+        q(i, r, -out * 1.076),
+        q(j, r, -out * 1.076),
+        q(j, r, out * 1.076),
+        q(i, r, out * 1.076),
+        0x404447,
+        M.steel,
+      );
     }
-    for (const q of ellipse(1.008)) d.rod(H.at(q, 10.38), H.at(q, 14.135), 0.063, ivory, M.steel, 6);
-    const fence = ellipse(1.19)
-      .slice(26)
-      .concat(ellipse(1.19).slice(0, 11))
-      .map((q) => H.at(q, 10.4));
-    S.HanCity.rail(d, fence, 1.117, 0x91aaa1, 1.91, 3);
-    box(0, 7.551, 12.69, 6.46, 1.493, 0.124, 0x404646);
-    sign(d, p(0, 7.644, 13.439), cafe.yaw, 18, 5.15);
-    box(-8.297, 2.17, 12.28, 0.11, 1.233, 4.77, 0x354b45);
-    sign(d, p(-8.384, 2.17, 12.896), cafe.yaw + pi * 0.5, 18, 4.58);
-    for (const x of [-3.96, 0, 3.96]) {
-      fine.box(x, 1.58, 14.68, 2.48, 0.29, 1.38, 0x69756f, M.steel);
-      for (let k = -4; k <= 4; k++) fine.box(x + k * 0.23, 1.58, 14.964, 0.105, 0.02, 1.184, rail);
+    for (const s of [-1, 1]) {
+      const corner = (u, v) => p(x + r * u, z + side * s * 0.006, y + r * v);
+      glass.quad(
+        corner(-1, -1),
+        corner(1, -1),
+        corner(1, 1),
+        corner(-1, 1),
+        0x8fb4c8,
+        M.pane,
+        s === 1 ? norm : inv,
+      );
     }
+  }
+  function envelope(m, d, glass, f) {
+    const { box, bar } = tools(m, f),
+      fine = tools(d, f);
+    const mid = (front + back) / 2,
+      width = back - front;
+    // Diagonal outriggers pick up both rims. The four lower paths stay
+    // in the clear. No supports are placed in the transverse walk.
+    const offset = f === coffee ? 3.033 : 1.471;
+    for (const x of f === coffee ? [-12.49, -4.381, 6.72, 13.274] : [-9.514, 0.68, 10.473]) {
+      box(x, offset, 4.78, 1.816, 0.53, 2.44, 0x979888, M.concrete);
+      box(x, offset, 5.3, 1.239, 4.589, 1.803, 0xafa89c, M.concrete);
+      for (const s of [-1, 1]) {
+        bar([x, offset, 6.87], [x, mid + s * (width / 2 - 0.232), 9.581], 0.461, 0.517, teal);
+      }
+    }
+    for (let i = -5; i <= 5; i++) {
+      const u = i * 2.812;
+      box(u, mid, 9.39, 0.249, 0.356, width + 0.97, teal);
+      box(u, mid, 9.374, 0.401, 0.086, width + 0.973, 0x557970);
+    }
+    box(0, mid, 9.698, span * 2 + 0.42, 0.43, width + 1.146, 0x698681, M.steel);
+    box(0, mid, 10.124, span * 2 + 0.36, 0.122, width + 1.112, wood, M.deck);
+    box(0, mid, 10.109, span * 2 - 0.13, 0.138, width - 0.202, 0xba926d, M.parquet);
+    for (const s of [-1, 1]) {
+      box(0, mid + s * (width * 0.5 + 0.47), 9.894, span * 2 + 0.39, 0.305, 0.217, zinc);
+      box(0, mid + s * (width * 0.5 + 0.47), 10.134, span * 2 + 0.39, 0.041, 0.224, 0xc7d2be);
+      box(0, 1.47 + s * 2.73, 9.165, span * 2 + 0.18, 0.571, 0.278, 0x35675e);
+      box(0, 1.47 + s * 2.73, 9.088, span * 2 + 0.23, 0.134, 0.468, 0x416c63);
+      box(s * (span - 0.046), mid, floor, 0.112, soffit - floor, width, zinc, M.panel);
+      box(s * (span - 0.139), mid, floor, 0.106, soffit - floor, width - 0.168, 0xbca98d, M.millwork);
+    }
+    // Broad timber ceiling and low standing seam roof.
+    box(0, mid, soffit, span * 2 + 0.527, 0.232, width + 0.681, zinc);
+    box(0, mid, soffit - 0.067, span * 2 - 0.214, 0.082, width - 0.196, 0xc1a585, M.millwork);
+    box(0, mid, soffit + 0.231, span * 2 + 0.44, 0.154, width + 0.585, 0x676b6b, M.panel);
+    for (let i = -14; i <= 14; i++)
+      fine.box(i * 1.015, mid, soffit + 0.384, 0.063, 0.059, width + 0.509, rail);
+    for (let i = -5; i <= 5; i++)
+      for (const t of [0, 1]) {
+        const z = 0.217 + t * 2.396;
+        fine.box(i * 2.549, z, soffit - 0.128, 0.287, 0.068, 0.29, zinc);
+        fine.box(i * 2.549, z, soffit - 0.138, 0.214, 0.017, 0.196, 0xffebbb, M.beacon);
+      }
+    for (let i = -5; i <= 5; i++)
+      opening(m, glass, f, i * 2.666, back, (floor + soffit) * 0.5, 2.666, soffit - floor, 0.815, 0.253, 1);
+    // Posts beside the windows are set just in from the timber lining.
+    for (let i = -5; i < 6; i++) {
+      fine.box((i + 0.5) * 2.666, back - 0.11, floor, 0.067, soffit - floor, 0.163, 0xd4bd9f, M.millwork);
+    }
+    for (const y of [floor, soffit - 0.126])
+      box(0, back - 0.131, y, span * 2 - 0.351, 0.126, 0.13, 0xae9074, M.millwork);
+  }
+  function frontWall(f, west, m, d, glass) {
+    const { p, box } = tools(m, f),
+      fine = tools(d, f);
+    // The ends of the café are different. A full-height window runs
+    // along the tables. The grille hides the back of the drink counter.
+    const from = -span + 0.098,
+      to = -0.878;
+    const at = (u, y) => p(u, front, y);
+    const norm = [Math.sin(f.yaw), 0, -Math.cos(f.yaw)];
+    glass.quad(
+      at(from, floor + 0.096),
+      at(to, floor + 0.096),
+      at(to, soffit - 0.19),
+      at(from, soffit - 0.19),
+      0x92b4bb,
+      M.pane,
+      norm,
+    );
+    for (let i = 0; i <= 6; i++) {
+      const x = from + ((to - from) * i) / 6;
+      box(x, front, floor, 0.119, soffit - floor, 0.176, black);
+    }
+    for (const h of [floor, soffit - 0.203]) box((from + to) / 2, front, h, to - from, 0.211, 0.208, zinc);
+    const service = 0.884;
+    box((span + service) * 0.5, front + 0.013, floor, span - service, 0.156, 0.194, zinc);
+    box((span + service) * 0.5, front + 0.028, floor + 0.135, span - service, 2.906, 0.156, ash, M.panel);
+    box((span + service) * 0.5, front + 0.149, soffit - 0.189, span - service, 0.194, 0.39, black);
+    for (let j = 0; j < 8; j++) {
+      const x = service + ((span - service) * j) / 7;
+      box(x, front - 0.044, floor, 0.184, soffit - floor, 0.264, zinc);
+    }
+    for (let j = 0; j < 46; j++)
+      fine.box(
+        (span + service) * 0.5,
+        front - 0.079,
+        floor + 0.173 + 0.0615 * j,
+        span - service,
+        0.019,
+        0.059,
+        0x3e4343,
+      );
+    // Small round windows on both leaves. Warm pulls, a shallow
+    // projecting visor, and the signage facing the bridge walk.
+    for (const s of [-1, 1]) {
+      const x = s * 0.397;
+      for (let j = 0; j < 3; j++)
+        opening(d, glass, f, x, front, 10.979 + 0.541 * j, 0.782, 0.541, 0.127, 0.112, -1, true);
+      box(x, front, floor, 0.782, 0.462, 0.113, ash, M.panel);
+      box(x, front, 12.331, 0.782, 0.438, 0.113, ash, M.panel);
+      box(s * 0.835, front, floor, 0.105, 2.727, 0.162, zinc);
+      fine.rod([s * 0.109, front - 0.184, 11.072], [s * 0.109, front - 0.184, 11.747], 0.029, 0xe3b465);
+      for (const y of [11.119, 11.704])
+        fine.rod([s * 0.109, front - 0.082, y], [s * 0.109, front - 0.184, y], 0.017, rail);
+    }
+    box(0, front, 12.761, 1.701, 0.581, 0.173, black);
+    box(0, front - 0.632, 12.806, 2.414, 0.281, 1.464, black);
+    box(0, front - 0.775, 12.789, 0.525, 0.028, 0.096, 0xffebc0, M.beacon);
+    sign(d, p(0, front - 1.371, 12.951), f.yaw + pi, west ? 30 : 29, 1.124, ivory, 0.245);
+    const x = -6.46;
+    box(x, front - 0.104, 13.009, 4.461, 0.911, 0.214, zinc);
+    sign(d, p(x, front - 0.224, 13.456), f.yaw + pi, west ? 30 : 29, 3.271);
+    for (const s of [1, -1]) {
+      box(span * s, 1.276, 11.43, 0.197, 0.964, 3.972, black);
+      sign(d, p((span + 0.113) * s, 1.276, 11.934), f.yaw - s * pi * 0.5, west ? 30 : 29, 3.208);
+    }
+  }
+  function counter(f, west, m, d) {
+    const { box } = tools(m, f),
+      fine = tools(d, f);
+    const counter = west ? 0x807768 : 0xccb68e;
+    box(7.87, 0.559, floor, 12.482, 0.922, 1.043, counter, M.millwork);
+    box(7.87, 0.559, floor + 0.916, 12.67, 0.086, 1.117, west ? 0xbbada4 : ivory, M.panel);
+    box(7.87, 0.559, floor + 0.979, 12.72, 0.029, 1.189, 0xddd4bf);
+    box(7.87, 0.972, floor + 0.811, 12.7, 0.063, 0.256, 0xffddb3, M.beacon);
+    box(7.87, -1.24, floor, 12.6, soffit - floor, 0.319, counter, M.millwork);
+    for (let j = 0; j <= 11; j++)
+      fine.box(1.753 + 1.116 * j, 1.088, floor, 0.042, 0.859, 0.046, wood, M.millwork);
+    for (const y of [11.147, 11.752, 12.331, 12.929]) {
+      box(7.814, -0.934, y, 12.369, 0.062, 0.505, counter, M.millwork);
+      fine.box(7.814, -0.923, y - 0.029, 11.982, 0.031, 0.193, 0xffddb5, M.beacon);
+    }
+    for (let j = 0; j < 7; j++) box(1.659 + 2.058 * j, -0.96, 11.183, 0.086, 1.834, 0.449, wood, M.millwork);
+    // Two open shelves display teaware or coffee canisters.
+    const stoneware = [0xe0d5c7, 0x4b4543, 0x647866, 0x322f2c, 0x969990];
+    for (let row = 0; row < 3; row++) {
+      for (let i = 0; i < 23; i++) {
+        const k = 1.896 + i * 0.516;
+        const tint = stoneware[(i * 3 + row) % 5];
+        const u = west ? 0.131 : 0.086,
+          h = west ? 0.268 : 0.089 + (i % 3) * 0.016;
+        const z = -0.837,
+          y = [11.207, 11.813, 12.392][row];
+        fine.rod([k, z, y], [k, z, y + h], u, tint, M.ceramic, west ? u : u + 0.041);
+        fine.rod(
+          [k, z, y + h - 0.006],
+          [k, z, y + h + 0.012],
+          west ? u + 0.014 : u + 0.031,
+          west ? wood : black,
+          M.bar,
+        );
+      }
+    }
+    for (const [x, c] of [
+      [2.544, rail],
+      [5.6, black],
+      [11.529, rail],
+    ]) {
+      const y = 11.254;
+      if (west) {
+        box(x, 0.614, y, 1.68, 0.134, 0.786, black, M.bar);
+        box(x, 0.242, y + 0.084, 1.626, 0.541, 0.26, c);
+        box(x, 0.58, y + 0.462, 1.71, 0.208, 0.79, black, M.bar);
+        fine.box(x, 0.975, y + 0.49, 1.602, 0.088, 0.019, 0xdab988);
+        for (const q of [-0.53, 0, 0.53]) {
+          fine.rod([x + q, 0.806, y + 0.411], [x + q, 0.806, y + 0.528], 0.082, rail);
+          fine.rod([x + q, 0.891, y + 0.431], [x + q, 1.069, y + 0.416], 0.036, black, M.bar);
+          fine.rod([x + q, 0.761, y + 0.131], [x + q, 0.761, y + 0.261], 0.069, ivory, M.paint, 0.089);
+        }
+      } else {
+        box(x, 0.533, y, 1.977, 0.029, 0.599, ash, M.millwork);
+        for (let i = -1; i <= 1; i++) service(f, d, x + i * 0.627, 0.541, y + 0.029, i !== 0);
+      }
+    }
+    for (let j = 0; j < 5; j++) {
+      const x = 2.109 + 2.793 * j;
+      fine.rod([x, 0.413, 12.298], [x, 0.413, 13.287], 0.014, black, M.bar);
+      fine.rod([x, 0.413, 12.229], [x, 0.413, 12.453], 0.237, west ? rail : wood, M.steel, 0.089);
+      fine.box(x, 0.413, 12.212, 0.18, 0.021, 0.176, 0xffdc98, M.beacon);
+    }
+  }
+  // A small parabolic tea bowl or a straight cup, with a dark drink,
+  // an inset foot and a shallow saucer. Dimensions in metres.
+  function service(f, d, x, z, y, tea) {
+    const p = f.point;
+    const r = tea ? 0.079 : 0.054;
+    const h = tea ? 0.074 : 0.103;
+    const band = (z0, z1, r0, r1, c) =>
+      d.rod(p(x, z, y + z0), p(x, z, y + z1), r0, c, M.ceramic, 14, r1, true);
+    const tone = tea ? 0x6c725b : 0xf7eee1;
+    band(0, 0.016, r * 1.29, r * 1.508, 0xc8b092);
+    band(0.016, 0.031, r * 0.628, r * 0.619, tone);
+    band(0.031, h, r * 0.584, r, tone);
+    band(h, h + 0.008, r, r, tone);
+    band(h + 0.008, h + 0.009, r - 0.009, r - 0.009, tea ? 0x726135 : 0x492619);
+    if (!tea)
+      for (let i = 0; i < 6; i++) {
+        const point = (j) =>
+          p(x + r + 0.036 * Math.sin((j * pi) / 6), z, y + 0.071 + 0.024 * Math.cos((j * pi) / 6));
+        d.rod(point(i), point(i + 1), 0.006, tone, M.ceramic, 5);
+      }
+  }
+  function stools(f, west, m, d) {
+    const { p, box } = tools(m, f),
+      fine = tools(d, f);
+    for (let j = -5; j <= 5; j++) {
+      const u = j * 2.666,
+        near = j <= 0;
+      const edge = 3.489;
+      if (near) {
+        // Continuous timber sill, with the grain across the view.
+        box(u, edge, 11.041, 2.656, 0.086, 0.923, 0xba8b61, M.worktop);
+        for (const s of [-1, 1]) {
+          fine.box(u + s * 1.053, edge, floor, 0.113, 0.824, 0.873, wood, M.millwork);
+        }
+        service(f, d, u - 0.36, edge - 0.021, 11.127, !west);
+        service(f, d, u + 0.514, edge + 0.068, 11.127, west);
+      }
+      // Round tables with three splayed stool legs. Alternate two
+      // settings to keep the walkway along the counter free.
+      const v = near ? 0.377 : 3.214;
+      if (near) {
+        m.rod(p(u, v, 10.934), p(u, v, 11.005), 0.463, 0xb17c55, M.millwork, 18, 0.463, true);
+        m.disk(p(u, v, 11.007), 0.462, 0xc19164, M.worktop, 18);
+        fine.rod([u, v, floor], [u, v, 10.953], 0.076, black);
+        fine.rod([u, v, floor], [u, v, 10.295], 0.302, black);
+        service(f, d, u + 0.084, v - 0.086, 11.007, !west);
+      } else {
+        box(u, 3.612, 11.032, 2.658, 0.083, 0.778, 0xb48258, M.worktop);
+        fine.box(u + 0.945, 3.631, floor, 0.084, 0.827, 0.734, wood, M.millwork);
+        service(f, d, u + 0.194, 3.598, 11.115, !west);
+      }
+      const seat = (x, z) => {
+        const y = floor + 0.474;
+        m.rod(p(x, z, y), p(x, z, y + 0.059), 0.206, wood, M.millwork, 14, 0.212, true);
+        m.disk(p(x, z, y + 0.061), 0.211, west ? 0xaf7650 : 0xc49a75, M.millwork, 14);
+        for (let i = 0; i < 3; i++) {
+          const t = (i * tau) / 3;
+          const leg = (theta, r, h) => [x + r * Math.cos(theta), z + r * Math.sin(theta), h];
+          fine.rod(leg(t, 0.189, floor), leg(t, 0.117, y), 0.026, wood, M.millwork, 0.033);
+          fine.rod(leg(t, 0.163, 10.424), leg(t + tau / 3, 0.163, 10.424), 0.013, wood, M.millwork);
+        }
+      };
+      if (near) for (const s of [-1, 1]) seat(u + s * 0.739, v + s * 0.137);
+      if (!near || j % 2 === 0) seat(u + 0.286, 2.697);
+    }
+  }
+  // Ceramics on the tea house window ledge. The spout, bail, lid,
+  // foot and pouring lip are separate from the tapered body.
+  function teaSet(f, d, glass) {
+    const x = -5.332,
+      z = 3.547,
+      y = 11.127;
+    const { p, box } = tools(d, f);
+    const celadon = 0x769587,
+      slip = 0x405e50,
+      honey = 0x895528;
+    function piece(x, z, profile) {
+      for (let j = 1; j < profile.length; j++) {
+        const [a, r] = profile[j - 1],
+          [b, s, c] = profile[j];
+        d.rod(p(x, z, y + a), p(x, z, y + b), r, c, M.ceramic, 23, s, true);
+      }
+    }
+    function contact(x, z, w, l, height = y + 0.003) {
+      const q = (u, v) => p(x + w * u, z + l * v, height);
+      glass.quad(q(-1, -1), q(-1, 1), q(1, 1), q(1, -1), [0.716, 0, 0], M.contact, up, 1, 1);
+    }
+    const at = x + 0.022;
+    box(at, z, y + 0.001, 0.46, 0.016, 0.331, 0x5c3e29, M.millwork);
+    for (const s of [-1, 1]) box(at + s * 0.223, z, y + 0.014, 0.017, 0.018, 0.327, honey, M.millwork);
+    piece(at, z, [
+      [0.015, 0.067],
+      [0.036, 0.082, slip],
+      [0.052, 0.106, celadon],
+      [0.068, 0.119, celadon],
+      [0.092, 0.125, celadon],
+      [0.109, 0.124, celadon],
+      [0.129, 0.117, celadon],
+      [0.142, 0.108, celadon],
+      [0.164, 0.078, celadon],
+      [0.174, 0.086, slip],
+      [0.193, 0.047, celadon],
+      [0.194, 0.014, celadon],
+      [0.208, 0.026, honey],
+      [0.221, 0.022, honey],
+    ]);
+    const curve = (u, v, h) => p(at + u, z + v, y + h);
+    d.rod(curve(0.084, 0, 0.073), curve(0.165, 0, 0.113), 0.051, celadon, M.ceramic, 12, 0.033);
+    d.rod(curve(0.15, 0, 0.096), curve(0.208, 0, 0.176), 0.033, celadon, M.ceramic, 12, 0.024, true);
+    d.rod(curve(0.207, 0, 0.175), curve(0.211, 0, 0.18), 0.017, slip, M.ceramic, 12, 0.017, true);
+    const handle = (i) =>
+      curve(-0.072 - 0.121 * Math.sin((i * pi) / 16), 0, 0.102 + 0.059 * Math.cos((i * pi) / 16));
+    for (let i = 0; i < 16; i++) d.rod(handle(i), handle(i + 1), 0.0135, slip, M.ceramic, 8);
+    contact(at, z, 0.433, 0.254);
+    contact(at, z, 0.214, 0.181, y + 0.018);
+    contact(x - 0.36, 3.468, 0.189, 0.184);
+    contact(x + 0.514, 3.557, 0.169, 0.16);
+    const vase = x + 0.937;
+    piece(vase, 3.741, [
+      [0, 0.072],
+      [0.042, 0.087, 0x7b6254],
+      [0.177, 0.078, 0xae9382],
+      [0.246, 0.038, 0xa38c79],
+      [0.266, 0.042, 0xbca885],
+    ]);
+    contact(vase, 3.741, 0.142, 0.139);
+    const rng = random(733);
+    for (let j = 0; j < 8; j++) {
+      const a = 2.521 * j,
+        dx = Math.cos(a),
+        dz = Math.sin(a),
+        height = 0.41 + rng() * 0.314;
+      const point = (u, v = 0, h = 0) =>
+        p(vase + dx * u * u * 0.23 + dz * v, 3.741 + dz * u * u * 0.21 - dx * v, y + 0.249 + height * u + h);
+      for (let k = 1; k <= 7; k++) {
+        const u = k / 7;
+        d.rod(point(u - 1 / 7), point(u), 0.003, 0x6c693f, M.paint, 4);
+        if (k === 1) continue;
+        const s = k % 2 ? 1 : -1;
+        d.quad(
+          point(u),
+          point(u + 0.107, 0.057 * s, 0.017),
+          point(u + 0.13, 0.109 * s, 0.028),
+          point(u - 0.008, 0.059 * s, 0.011),
+          rng() < 0.5 ? 0x849763 : 0x637749,
+          M.paint,
+          up,
+        );
+      }
+    }
+  }
+  function alcove(f, west, m, d) {
+    const { p, box } = tools(m, f),
+      fine = tools(d, f);
+    const x = -(span - 0.315),
+      z = 1.173;
+    box(x, z, 11.323, 0.174, 1.476, 2.846, 0x594537, M.millwork);
+    box(x + 0.08, z, 11.402, 0.091, 1.312, 2.674, 0xe9dfbf, M.lining);
+    box(x + 0.119, z, 11.551, 0.057, 1.035, 2.446, zinc);
+    sign(d, p(x + 0.159, z, 12.058), f.yaw - pi * 0.5, west ? 30 : 29, 2.19);
+    const rng = random(75943);
+    for (const s of [1, -1]) {
+      const u = x + 1.239,
+        v = z + s * 1.876;
+      m.rod(p(u, v, floor), p(u, v, floor + 0.456), 0.212, 0x75685c, M.ceramic, 14, 0.296, true);
+      m.rod(p(u, v, floor + 0.445), p(u, v, floor + 0.461), 0.263, 0x4e3e30, M.bar, 14, 0.263, true);
+      for (let t = 0; t < 29; t++) {
+        const a = t * 2.4,
+          dx = Math.cos(a),
+          dz = Math.sin(a),
+          reach = 0.354 + 0.29 * rng(),
+          h = 0.366 + 0.944 * rng();
+        const bend = (j, w) =>
+          p(u + dx * reach * j + dz * w, v + dz * reach * j - dx * w, floor + 0.46 + h * Math.sin(1.879 * j));
+        const c = [0x829754, 0x65824c, 0x52734c, 0x687c43][t % 4];
+        fine.rod(
+          [u, v, floor + 0.428],
+          [u + dx * reach * 0.417, v + dz * reach * 0.417, floor + 0.46 + 0.702 * h],
+          0.008,
+          c,
+          M.paint,
+        );
+        for (let j = 0; j < 3; j++) {
+          const a = 0.418 + j * 0.194,
+            b = a + 0.194,
+            r = (i) => 0.087 * Math.sin((pi * (i + 0.1)) / 3.2);
+          d.quad(bend(a, -r(j)), bend(b, -r(j + 1)), bend(b, r(j + 1)), bend(a, r(j)), c, M.paint, up);
+        }
+      }
+    }
+  }
+  // Bus stop furniture is on the pedestrian side of the guardrail,
+  // projected to the pavement from each transit stop.
+  function busStop(f, west, m, d, green) {
+    const { p, box, rod } = tools(m, f),
+      fine = tools(d, f);
+    const x = west ? 4.436 : -10.56,
+      z = west ? -4.631 : -4.898;
+    rod([x, z, 10.117], [x, z, 13.608], 0.067, rail);
+    box(x, z, 10.198, 0.313, 0.264, 0.313, zinc);
+    box(x, z, 11.094, 0.082, 1.744, 0.833, 0x255650);
+    const tint = 0x167760;
+    m.rod(p(x - 0.053, z, 13.188), p(x + 0.053, z, 13.188), 0.412, tint, M.paint, 20, 0.412, true);
+    for (const s of [-1, 1]) {
+      const at = x + s * 0.056,
+        face = x + s * 0.081;
+      fine.box(at, z, 11.178, 0.046, 1.323, 0.681, ivory);
+      fine.box(at, z, 12.617, 0.047, 0.372, 0.957, 0x2d4d54);
+      fine.box(at, z, 10.919, 0.047, 0.327, 0.824, 0x345791);
+      sign(d, p(face, z, 12.783), f.yaw - s * pi * 0.5, 31, 0.903);
+      for (let j = 0; j < 9; j++) {
+        const u = 11.239 + j * 0.135;
+        fine.box(face, z, u, 0.018, 0.019, 0.552, rail);
+        fine.box(face, z - 0.233, u + 0.046, 0.017, 0.048, 0.081, j % 3 ? teal : 0x345791);
+      }
+      // White bus silhouette with paired headlamps.
+      fine.box(at, z, 13.053, 0.043, 0.316, 0.426, 0xf6f3dc);
+      fine.box(face, z, 13.151, 0.019, 0.143, 0.332, tint);
+      for (const k of [-1, 1]) {
+        fine.box(face, z + k * 0.126, 13.074, 0.019, 0.043, 0.047, tint);
+        fine.box(at, z + k * 0.123, 12.988, 0.043, 0.091, 0.076, ivory);
+      }
+    }
+    green.fixtures.push([p(x, z, 10.22), 9.72, 109]);
+  }
+  function bridgeRoom(west, m, d, glass, green) {
+    const f = cafe(west),
+      start = m.count(),
+      details = d.count();
+    envelope(m, d, glass, f);
+    frontWall(f, west, m, d, glass);
+    counter(f, west, m, d);
+    stools(f, west, m, d);
+    if (!west) teaSet(f, d, glass);
+    alcove(f, west, m, d);
+    m.planarUV(start, f, M.millwork, M.worktop);
+    d.planarUV(details, f, M.millwork, M.worktop);
+    busStop(f, west, m, d, green);
+    for (const u of [-10, -3, 4, 11]) green.fixtures.push([f.point(u, 1.746, floor), 6.965, 118]);
   }
   function store(m, d, glass) {
     const { p, box } = tools(m, kiosk),
@@ -627,6 +1072,18 @@
     cafe: [72.54, 372.2, 14.02, 51, 382, 12.3],
   };
   function lens(code) {
+    // The interior cameras preview a view from the venue. The walk
+    // still ends on the public pavement or trail named in the drawer.
+    const inside = {
+      tea: [tea, -10.38, 1.604, 1.564, 0.276, 1.629, 1.324],
+      window: [tea, -5.596, 1.585, 1.213, -5.329, 3.556, 1.278],
+      coffee: [coffee, -6.784, 1.728, 1.427, 3.656, 1.226, 1.37],
+      bus: [coffee, -2.255, -3.15, 1.562, 8.29, -3.421, 1.65],
+    }[code];
+    if (Array.isArray(inside)) {
+      const [f, u, v, y, a, b, c] = inside;
+      return { eye: f.point(u, v, y + floor), target: f.point(a, b, c + floor) };
+    }
     const v = vistas[code];
     if (!Array.isArray(v)) return null;
     const [a, b, c, x, z, h] = v;
@@ -640,15 +1097,15 @@
     if (g.nodeul) return;
     boatyard(g, m, d);
     const glass = H.writer();
-    southBridge(g, m, d, glass);
+    southBridge(g, m, d, glass, green);
     store(m, d, glass);
     shoreline(g, m, d, green);
     grounds(g, m, d, green);
     meadow(g, m, d, green);
-    green.fixtures.push([kiosk.point(0, 6, 5), 13, 118], [cafe.point(0, 5, 13), 15, 76]);
+    green.fixtures.push([kiosk.point(0, 6, 5), 13, 118]);
     const pier = yard(g);
     for (const u of [18.5, 33, 48.5, 65, 79.5]) green.fixtures.push([pier.point(u, 18, 1), 16.9, 121]);
     return glass.finish();
   }
-  S.HanYanghwa = Object.freeze({ draw, lens, reserve, seats, outlines });
+  S.HanYanghwa = Object.freeze({ draw, lens, reserve, seats, outlines, frontage });
 })(globalThis.HWMStudio);

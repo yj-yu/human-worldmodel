@@ -60,6 +60,12 @@
     net: 54,
     turf: 55,
     ball: 56,
+    millwork: 57,
+    lining: 58,
+    parquet: 59,
+    ceramic: 60,
+    bar: 61,
+    worktop: 62,
   });
   const up = [0, 1, 0];
   const add = (a, b, t = 1) => [a[0] + b[0] * t, a[1] + b[1] * t, a[2] + b[2] * t];
@@ -331,6 +337,16 @@
       }
       return sides;
     }
+    // Project selected surfaces onto one local x/z frame. UV seams at
+    // triangle or furniture boundaries would split the interior light.
+    function planarUV(first, local, low, high) {
+      for (let i = first * 12; i < count * 12; i += 12) {
+        if (vert[i + 9] < low || vert[i + 9] > high) continue;
+        const [u, v] = local.coord([vert[i], vert[i + 2]]);
+        vert[i + 10] = u;
+        vert[i + 11] = v;
+      }
+    }
     function finish() {
       const result = { vertices: vert.slice(0, count * 12), indices: index.slice(0, entries) };
       vert = null;
@@ -339,6 +355,7 @@
     }
     return {
       vertex,
+      planarUV,
       tri,
       quad,
       sheet,

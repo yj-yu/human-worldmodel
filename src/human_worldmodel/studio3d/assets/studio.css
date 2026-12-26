@@ -68301,6 +68301,14 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #hm-han #han-minutes {font:inherit;text-align:center;border:1px solid var(--line);background:#fff1;border-radius:7px;width:62px;color:inherit;height:35px;}
 #hm-han .han-check {color:#e2ecec;cursor:pointer;line-height:2;}
 #hm-han #han-append {width:16px;height:16px;accent-color:var(--mint);margin:0 3px;}
+#hm-han .han-find {display:flex;align-items:center;gap:8px;padding:3px 9px 3px 12px;border:1px solid var(--line);border-radius:10px;background:#081e2b96;margin-top:10px;color:var(--fog);}
+#hm-han .han-find:focus-within {border-color:var(--mint);}
+#hm-han #han-find {width:0;min-width:0;flex:1;padding:0;height:35px;font-size:inherit;line-height:normal;color:white;background:none;border:0;outline:0;}
+#hm-han #han-find::placeholder {color:#bad1da;opacity:1;}
+#hm-han #han-count {display:block;white-space:nowrap;color:var(--mint);font-size:11px;}
+#hm-han #han-results>div[hidden] {display:none;}
+#hm-root #hm-han #han-card #han-results button:first-child {white-space:normal;line-height:1.32;min-width:0;}
+@media (max-width:640px) {#hm-han #han-find {font-size:16px;} #hm-han #han-find::placeholder {font-size:12px;}}
 #hm-han .han-list {margin:9px 0;}
 #hm-han .han-list>div {justify-content:space-between;border-top:1px solid #ffffff1a;}
 #hm-root #hm-han #han-card .han-list button {background:none;padding:6px 4px;min-height:39px;}

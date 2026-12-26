@@ -630,6 +630,53 @@
         [50.14, 12.59, 379.89],
         0.780968,
       );
+      // Indoor views have nearby outdoor walking stops. Tea house
+      // visitors stay on the lower bank, the coffee stop is on the
+      // west sidewalk, and neither adds an elevator shortcut.
+      title(
+        'tea',
+        '동편 티하우스',
+        'East tea house',
+        592121342,
+        12,
+        -0.89,
+        32,
+        [50.14, 11.68, 379.89],
+        0.508,
+      );
+      title(
+        'window',
+        '티하우스 강변 창가',
+        'Tea house window',
+        592121342,
+        12,
+        -0.89,
+        29,
+        [50.396, 11.54, 386.262],
+        0.08,
+      );
+      title(
+        'coffee',
+        '서편 커피하우스',
+        'West coffee house',
+        657857607,
+        21,
+        -1.078,
+        31,
+        [9.1744, 11.72, 366.947],
+        0.365245,
+      );
+      title(
+        'bus',
+        '양화대교전망카페 정류장',
+        'Bridge café bus stop',
+        657857607,
+        21,
+        -1.078,
+        31,
+        [10.944, 11.63, 373.066],
+        0.47142,
+      );
       tour = [
         'park',
         'white',

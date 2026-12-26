@@ -221,6 +221,56 @@
     for (const s of path.spans) row({ ...point(s.edge, s.to), at: s.end });
     return out.map((r) => r.join(',')).join('\r\n') + '\r\n';
   }
+  // Match either language regardless of the UI language. Korean
+  // spacing and accents in cafe names shouldn't change the result.
+  function term(s) {
+    return String(s)
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/gu, '')
+      .normalize('NFC')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]/gu, '');
+  }
+  const aliases = {
+    nodeul: {
+      yard: '노들섬 잔디광장',
+      terrace: '스탠드 계단 관람석 공연장 concert',
+      roof: '옥상 rooftop',
+      hall: '숲홀',
+      station: '지하철 9호선 918 line9 subway',
+      practice: '축구공 football soccer',
+      pitch: '축구장 soccer',
+      jeong: '정자 노량진',
+      suite: '호텔 sky suite hotel',
+      wood: '숲길',
+      bridge: '한강 다리',
+    },
+    seonyudo: {
+      white: '무지개다리 footbridge',
+      shade: '초록기둥',
+      gallery: '선유도 이야기관',
+      ivy: '담쟁이길',
+      brick: '시간의 정원 아래',
+      stage: '공연장 concert',
+      tea: '카페 차 찻집 café 동편 양화대교',
+      window: '카페 창가 찻잔 café',
+      coffee: '카페 커피숍 café 서편 양화대교',
+      cafe: '티하우스 아래 east tea house',
+      bus: '버스 버스정류장',
+      pier: '선착장 배 보트',
+      gate: '정문',
+      store: '편의점 kiosk',
+    },
+  };
+  function search(g, query) {
+    if (!query.trim()) return g.names;
+    const pieces = query.trim().split(/\s+/u).map(term).filter(Boolean);
+    if (!pieces.length) return [];
+    return g.names.filter((p) => {
+      const fields = [p.ko, p.en, p.code, aliases[g.key]?.[p.code] || ''].map(term);
+      return pieces.every((q) => fields.some((name) => name.includes(q)));
+    });
+  }
   function request(raw) {
     let s = String(raw)
       .trim()
@@ -285,6 +335,7 @@
     spotCode,
     link,
     request,
+    search,
     nearest,
     point,
     mark,

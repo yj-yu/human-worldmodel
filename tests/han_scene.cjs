@@ -49,9 +49,38 @@ for (const key of ['nodeul', 'seonyudo']) {
     const { vertices: v, indices: ix } = glass;
     assert.ok(v.every(Number.isFinite) && ix.length >= 37 * 6);
     assert.ok(ix.every((i) => i < v.length / 12));
-    for (let i = 0; i < v.length; i += 12) assert.equal(v[i + 9], H.M.pane);
+    const materials = new Set();
+    for (let i = 0; i < v.length; i += 12) materials.add(v[i + 9]);
+    assert.deepEqual(materials, new Set([H.M.pane, H.M.contact]));
     const outlines = S.HanYanghwa.outlines(g);
-    assert.equal(outlines.length, 4);
+    assert.equal(outlines.length, 5);
+    // Each bank has eleven full-size port windows plus six small
+    // door lights, with a second face on the room side.
+    const outer = [];
+    for (let i = 0; i < v.length; i += 48) {
+      if (v[i + 9] !== H.M.pane || v[i + 1] < 10.2) continue;
+      const n = [v[i + 3], v[i + 4], v[i + 5]];
+      near(Math.hypot(...n), 1, 0.001);
+      if (Math.abs(v[i + 1] - v[i + 25]) > 1.55 && Math.abs(v[i + 1] - v[i + 25]) < 1.72) outer.push(n);
+    }
+    assert.equal(outer.length, 44);
+    for (let i = 0; i < outer.length; i += 2)
+      near(
+        outer[i].reduce((s, v, j) => s + v * outer[i + 1][j], 0),
+        -1,
+        0.001,
+      );
+    for (const [id, west] of [
+      [657857607, true],
+      [657857576, false],
+    ]) {
+      const edge = g.way(id).map((q) => H.at(q, 10.1));
+      const outer = H.ribbon(edge, 0, 1.5).map((p) => p[0]);
+      const [a, b] = S.HanYanghwa.frontage(outer, west);
+      assert.equal(a[0], outer[0]);
+      assert.equal(b.at(-1), outer.at(-1));
+      near(H.length(outer) - H.length(a) - H.length(b), 29.28, 0.003);
+    }
     for (const ring of outlines) assert.ok(ring.length >= 4 && ring.flat().every(Number.isFinite));
   }
   scene('forest', () => green.grow(m, d));

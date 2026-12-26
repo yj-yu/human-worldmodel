@@ -750,6 +750,9 @@
         const lens = S.HanGarden.lens(id) || S.HanYanghwa.lens(id);
         if (lens) {
           if (!flat) Object.assign(to, C.viewpoint(lens.eye, lens.target));
+          // At the window there is room to back up just enough on
+          // portrait screens to keep both cups on the sill in frame.
+          if (id === 'window' && !flat) to.indoor = 0.732;
           to.zoom = id === 'time' || id === 'pier' ? 6 : 11;
         }
         if (id === 'pavilion') Object.assign(to, { pitch: 0.19, yaw: 0.39, distance: 25 });
@@ -1155,6 +1158,9 @@
       e.stopPropagation();
       newTour($('minutes').valueAsNumber);
     });
+    on(panel, 'input', (e) => {
+      if (e.target.id === 'han-find') filterPlaces();
+    });
     on(panel, 'change', (e) => {
       if (e.target.id === 'han-append') {
         append = e.target.checked;
@@ -1236,8 +1242,35 @@
       { passive: false },
     );
 
+    function filterPlaces() {
+      const hits = R.search(g, $('find').value);
+      const picked = new Set(hits);
+      const rows = $('results').children;
+      for (let i = 0; i < g.names.length; i++) rows[i].hidden = !picked.has(g.names[i]);
+      $('count').textContent = hits.length
+        ? t(hits.length + '곳', String(hits.length))
+        : t('결과 없음', 'No matches');
+      return hits;
+    }
     function keydown(e) {
       if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return;
+      if (drawer === 'route' && e.target.id === 'han-find') {
+        if (e.key === 'Escape' && e.target.value) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          e.target.value = '';
+          filterPlaces();
+          return;
+        }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          const hits = filterPlaces();
+          if (hits.length === 1) focus(hits[0].code);
+          else if (hits.length) btn('place-' + hits[0].code).focus();
+          return;
+        }
+      }
       if (e.key === 'Escape') {
         e.stopImmediatePropagation();
         e.preventDefault();

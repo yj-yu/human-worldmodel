@@ -402,6 +402,67 @@ vec3 screenLight(vec2 uv){
  sky=mix(sky,vec3(1.21,.61,.247),1.-smoothstep(.134,.144+width,length(sun)));
  return sky;
 }
+// Interior materials use the room's local floor coordinates in metres.
+// Warm indirect light from the counter and ceiling dies away towards
+// the port windows. The aperture repeats at the pitch of the stiles.
+float pool(vec2 p){return 1./(1.+dot(p,p));}
+vec3 roomLight(vec3 lit,vec3 col,vec2 q,float y,vec3 n,vec3 toEye,int kind){
+ float h=y-10.246;
+ float off=mod(q.x+1.333,2.666)-1.333;
+ float hole=length(vec2(off,h-1.530));
+ float edge=min(min(q.y+1.617,4.152-q.y),14.76-abs(q.x));
+ float ceiling=3.06-h;
+ float up=sat(n.y),side=1.-abs(n.y);
+ float wall=1.-smoothstep(.12,.82,edge);
+ vec2 spot=vec2(mod(q.x+1.2745,2.549)-1.2745,min(abs(q.y-.217),abs(q.y-2.613)));
+ float sunbeam=pool(vec2(hole,4.152-q.y))*.84;
+ float bulbs=pool(spot*.83);
+ float barLight=smoothstep(.41,1.84,q.x)*pool(vec2((q.y-.42)*1.07,(h-1.31)*1.41));
+ vec3 warm=vec3(1.,.72,.443)*(.143+.242*bulbs+.602*barLight);
+ vec3 fill=vec3(.642,.755,.89)*uDay*(.178+.41*sunbeam);
+ vec3 bounce=col*col*(warm+fill)*(.76+.39*up);
+ vec3 c=lit*mix(.71,.39,1.-uDay)+bounce;
+ float ao=(1.-.47*wall*(1.-smoothstep(0.,.33,h)))*
+          (.544+.456*smoothstep(.005,.26,min(h,ceiling)+.06*up));
+ // Direct and indirect grain. Furniture has no plank joints.
+ if(kind==57||kind==59||kind==62){
+    float v=side*h+(1.-side)*q.y;
+    float grain=v*114.+2.9*sin(q.x*1.913+v*4.73)+1.082*sin(v*46.+q.x*.771);
+    float texel=max(.001,fwidth(grain));
+    float wave=sin(grain)+.48*sin(grain*2.88+3.5*sin(q.x*.6));
+    c*=1.+.057*wave*(1.-smoothstep(.49,3.9,texel));
+    if(kind==59){
+      float slat=q.y/.167;
+      float end=(q.x+2.63*hash(vec2(floor(slat),91.6)))/2.115;
+      float joint=marking(fract(slat)-.5,.006)+marking(fract(end)-.5,.0008);
+      c*=1.-.28*sat(joint)+.115*(hash(floor(vec2(slat+.5,end+.5)))-.5);
+      ao*=.495+.505*smoothstep(.07,.91,edge);
+      float counter=smoothstep(1.25,1.723,q.x)*(1.-smoothstep(.96,1.614,q.y));
+      ao*=1.-counter*.67;
+      float nearTable=pool(vec2(off,q.y-.377)*3.8)*step(q.x,1.);
+      float nearStool=pool(vec2(abs(off)-.739,q.y-.377)*6.)*step(q.x,1.);
+      float nearBench=pool(vec2(off-.286,q.y-2.697)*5.1);
+      ao*=1.-.65*nearTable-.46*nearStool-.48*nearBench;
+      ao*=1.-.51*smoothstep(2.68,3.59,q.y);
+    }else if(kind==62&&up>.6){
+      float vessel=min(length(vec2(off+.36,q.y-3.469)),length(vec2(off-.514,q.y-3.557)));
+      if(q.x>1.334)vessel=length(vec2(off-.194,q.y-3.598));
+      if(q.y<2.)vessel=length(vec2(off-.084,q.y-.291));
+      ao*=.45+.55*smoothstep(.009,.171,vessel);
+    }
+ }else if(kind==58){
+    ao*=.681+.319*smoothstep(.82,.989,hole);
+    c+=col*vec3(.20,.183,.149)*sunbeam;
+ }
+ if(kind==60||kind==61){
+   vec3 r=reflect(-normalize(toEye),n);
+   float band=pow(max(0.,r.y),11.);
+   c+=vec3(.298,.231,.165)*band+
+       vec3(.052,.073,.092)*uDay*pow(sat(1.-abs(dot(n,normalize(toEye)))),3.);
+   c*=.931+.139*up;
+ }
+ return c*ao;
+}
 vec3 cotton(vec3 color,vec2 uv){
  vec2 col=abs(fract(uv*3.64)-.5);
  vec2 sw=smoothstep(vec2(.116),vec2(.136),col);
@@ -825,6 +886,7 @@ void main(){
  if(A==45)lit=screenLight(U);
  if(A==46)lit+=col*col*(1.18+1.19*lamp);
  if(A==24)lit+=vec3(1.,.128,.019)*lamp*.43;
+ if(A>=57&&A<=62)lit=roomLight(lit,col,U,P.y,n,uEye-P,A);
  vec3 c=finish(lit);
  c=haze(c,ray,d);
  c+=.016*pow(sat(dot(ray,uSun)),8.)*uDay;
@@ -931,6 +993,7 @@ void main(){
  if(A==39)lit+=flood(col,P.y)*dark;
  if(A==45)lit=screenLight(U);
  if(A==46)lit+=col*col*(1.18+1.19*dark);
+ if(A>=57&&A<=62)lit=roomLight(lit,col,U,P.y,n,uEye-P,A);
  vec3 fog=mix(vec3(.082,.135,.211),vec3(.80,.867,.892),uDay);
  color=vec4(mix(fog,sqrt(max(lit,vec3(0.))/(1.+.12*lit)),exp(-length(P-uEye)*uMist)),1.);
 }`;

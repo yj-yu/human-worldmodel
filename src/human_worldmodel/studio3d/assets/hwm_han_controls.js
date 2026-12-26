@@ -153,9 +153,13 @@
  </div>
  ${trip}
  <div class="han-explain">${t('장소 이름을 누르면 둘러봅니다. 화살표는 현재 위치에서 그곳까지 걷는 길을 만듭니다.', 'Pick a name to look around. The arrow routes you there from your current position.')}</div>
- <div class="han-explain">${g.nodeul ? t('맹꽁이숲은 서식지 보호를 위해 밖에서 바라봅니다. 노들나루공원 내부는 가상 동선입니다.', 'View the protected habitat from outside. Paths inside Nodeulnaru Park are approximate.') : t('정원 안쪽의 계단과 길은 사진을 참고해 구성한 가상 동선입니다.', 'Stairs and paths inside the gardens are estimates based on photographs.')}</div>
+ <div class="han-explain">${g.nodeul ? t('맹꽁이숲은 서식지 보호를 위해 밖에서 바라봅니다. 노들나루공원 내부는 가상 동선입니다.', 'View the protected habitat from outside. Paths inside Nodeulnaru Park are approximate.') : t('정원 내부는 가상 동선입니다. 동편 카페는 아래 강변길, 서편은 다리 위 보도까지 걷습니다.', 'Inner garden paths are approximate. Walks end on the bank below the east café or the sidewalk at the west café.')}</div>
  <label class="han-check"><input id="han-append" type="checkbox"> ${t('현재 경로 끝에 이어 붙이기', 'Append to end of current route')}</label>
- <div class="han-list">${g.names
+ <div class="han-find">
+   <input id="han-find" type="search" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search" aria-label="${t('장소 검색', 'Find a place')}" placeholder="${t('장소 검색 · 한글 또는 영어', 'Find a place · 한국어 or English')}" aria-controls="han-results">
+   <output id="han-count" for="han-find" aria-live="polite">${t(g.names.length + '곳', String(g.names.length))}</output>
+ </div>
+ <div id="han-results" class="han-list">${g.names
    .map((n, i) => {
      const label = t(n.ko, n.en);
      return `<div>${button('place-' + n.code, label, '<small>' + String(i + 1).padStart(2, '0') + '</small>' + label)}

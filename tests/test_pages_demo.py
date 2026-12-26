@@ -366,6 +366,64 @@ def test_han_nodeul_round_trip_and_two_bridge_sidewalks_on_phone(staged_page):
     page.wait_for_selector('#hm-root[data-minute="13"]')
 
 
+def test_han_place_finder_keeps_indoor_views_separate_from_the_walk(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "#world/seonyudo/tea/morning", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-han[data-place=tea] [data-han=orbit]:disabled")
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hm-han [data-han="{key}"]:visible').click()
+
+    tap("route")
+    search = page.locator("#han-find")
+    rows = page.locator("#han-results > div:visible")
+    total = rows.count()
+    search.fill("no match <script>")
+    assert rows.count() == 0
+    search.press("Enter")
+    assert page.inner_text("#han-count") == "결과 없음"
+    search.press("Escape")
+    assert rows.count() == total
+    search.fill("cafe")
+    assert 1 < rows.count() < total
+    assert page.eval_on_selector("#han-card", "e => e.scrollWidth <= e.clientWidth")
+    search.fill("창가")
+    assert rows.count() == 1
+    search.press("Enter")
+    page.wait_for_selector('#hm-han[data-place="window"][data-metres="0.000"]')
+    tap("share")
+    assert page.input_value("#han-url").endswith("#world/seonyudo/window/morning")
+    tap("dismiss")
+    tap("route")
+    assert search.input_value() == ""
+    search.fill("서편 coffee")
+    search.press("Enter")
+    page.wait_for_selector('#hm-han[data-place="coffee"][data-minute="0"]')
+    tap("visit")
+    tap("end")
+    page.wait_for_selector('#hm-han[data-minute="15"][data-metres="1195.740"]')
+    tap("body")
+    readings = page.inner_text("#han-card")
+    tap("dismiss")
+    tap("route")
+    search.fill("동편 카페")
+    tap("go-tea")
+    # The already walked 1,195.740 m remain in the route.
+    page.wait_for_selector('#hm-han[data-length="3029.724"][data-metres="1195.740"]')
+    tap("end")
+    page.wait_for_selector('#hm-han[data-minute="40"]')
+    tap("route")
+    tap("undo")
+    page.wait_for_selector('#hm-han[data-minute="15"][data-metres="1195.740"]')
+    tap("body")
+    assert page.inner_text("#han-card") == readings
+
+
 def test_han_park_settings_keep_the_walk_and_body_clock_separate(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

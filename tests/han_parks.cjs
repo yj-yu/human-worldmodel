@@ -15,6 +15,27 @@ for (const [key, km] of [
   const route = R.circuit(g);
   near(route.length, km * 1000, 0.002);
   near(P.gap(route.first.p, route.last.p), 0);
+  const find = (term) => R.search(g, term).map((p) => p.code);
+  assert.deepEqual(
+    find('  '),
+    names.map((n) => n.code),
+  );
+  assert.deepEqual(find('[]'), []);
+  assert.deepEqual(find('not a place'), []);
+  for (const n of names) {
+    assert.ok(R.search(g, n.ko).includes(n));
+    assert.ok(R.search(g, n.en).includes(n));
+  }
+  if (g.nodeul) {
+    assert.deepEqual(find('노들 역'), ['station']);
+    assert.deepEqual(find('  SUBWAY'), ['station']);
+    assert.deepEqual(find('창가'), []);
+  } else {
+    assert.deepEqual(find('창가'), ['window']);
+    assert.deepEqual(find('서편 coffee'), ['coffee']);
+    assert.deepEqual(find('CaFÉ'), find('cafe'));
+    assert.deepEqual(find('카페 동편'), ['tea']);
+  }
   assert.ok(outline.length > 40 && names.length >= 9 && g.banks.length >= 2);
   for (const p of outline) {
     const c = P.coordinate(g, [p[0], 0, p[1]]);
@@ -226,10 +247,20 @@ for (const [key, km] of [
       bank: 457.04,
       meadow: 318.098,
       cafe: 616.553,
+      tea: 638.244,
+      window: 629.459,
+      coffee: 1195.74,
+      bus: 1200.179,
       south: 564.751,
     })) {
       near(R.join(g, [mark('park'), mark(id)]).length, length, 0.001);
     }
+    // The tea house observation point is below the bridge. Heading
+    // to the west café takes the long way via the island.
+    near(mark('tea').p[1], 4.9);
+    near(mark('coffee').p[1], 10.1);
+    near(R.join(g, [mark('tea'), mark('coffee')]).length, 1833.984, 0.001);
+    near(R.join(g, [mark('gate'), mark('bus')]).length, 341.788, 0.001);
     const tunnel = R.join(g, [mark('time'), mark('bamboo')]);
     const basin = R.join(g, [mark('time'), mark('brick')]);
     near(tunnel.length, 48.093, 0.001);

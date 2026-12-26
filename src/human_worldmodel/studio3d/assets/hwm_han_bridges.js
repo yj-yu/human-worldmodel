@@ -188,7 +188,7 @@
     }
     if (g.nodeul) railway(m, traffic);
     else {
-      rail(m, shift(sidewalk, 1.5), 1, 0x788880, 4);
+      for (const edge of S.HanYanghwa.frontage(shift(sidewalk, 1.5), false)) rail(m, edge, 1, 0x788880, 4);
       m.strip(sidewalk, 3.25, 0xa49289, M.walk, 0.12, 0, 0.79);
     }
     for (const row of g.tracks.filter((t) => t.kind === 'sidewalk')) {
@@ -200,6 +200,7 @@
         const pieces = g.nodeul
           ? [path.filter((q) => q[2] > -42), path.filter((q) => q[2] < -164)]
           : [path.slice(0, 16), path.slice(17)];
+        if (row.id === 657857607 && j === 1) pieces.push(...S.HanYanghwa.frontage(pieces.pop(), true));
         // The west bridge railing returns against the lift enclosure.
         // Keep the surface through the Sky Suite lobby entrance open.
         if (row.id === 946008036 && j === 0) {

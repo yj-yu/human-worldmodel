@@ -33,6 +33,9 @@
     ['음수대', 'DRINKING FOUNTAIN'],
     ['한강 가는 길', 'TO THE HAN RIVER'],
     ['스카이 스위트', 'SKY SUITE'],
+    ['티하우스 · 동편', 'TEA HOUSE · EAST'],
+    ['커피하우스 · 서편', 'COFFEE HOUSE · WEST'],
+    ['양화대교전망카페', 'YANGHWA BRIDGE CAFÉ'],
   ];
   const rows = Math.ceil(signs.length / 2);
   let cached;
