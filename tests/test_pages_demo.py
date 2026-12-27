@@ -13011,9 +13011,9 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
         f"#hm-root:not([data-quick]) #hm-section[data-cycle=ready] #hm-cycle[data-phase='{at_rest}']"
     )
     assert player() == [*before[:5], "follow"]
-    # In the initial living-room view these points are safely inside
-    # the ventricle and a lobe. A miss also exercises the clear path.
-    page.mouse.click(749, 403)
+    # Pick the open patch of ventricular wall away from the fine
+    # anterior coronary branches. A miss also exercises the clear path.
+    page.mouse.click(727, 404)
     page.wait_for_selector('#hm-section[data-part="FJ2428"]')
     assert page.locator("#hm-structure").input_value() == "960"
     press("section-solo")
