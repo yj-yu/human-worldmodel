@@ -69285,8 +69285,19 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #wpl-dock button[aria-pressed=true]{color:#99f1df;background:#163d40;border-color:#427e78}
 #wpl-guide{display:flex;min-height:16px;justify-content:space-between;align-items:center;font-size:11px;color:#c2d7e5}
 #wpl-dock #wpl-part{display:block;font-size:11px;color:#ffddaa;text-overflow:ellipsis;overflow:hidden;max-width:100%;padding:1px 6px}
-#wpl-legend{display:flex;gap:4px;align-items:center}
-#wpl-legend:before{content:"";width:12px;height:5px;border-block:2px solid #ffa3a4;border-bottom-color:#78e8d7}
+#wpl-dock #wpl-side small{display:none;font-size:inherit}
+#wpl-dock #wpl-side:disabled{color:#9ab0c0;background:transparent}
+@container (max-width:430px) or (max-height:330px){
+ #wpl-dock #wpl-side svg{display:none}
+ #wpl-dock .wpl-row:first-child{gap:2px}
+ #wpl-dock .wpl-row:first-child button{padding-inline:0;font-size:11px}
+}
+@container (max-width:350px) or (max-height:257px){
+ #wpl-dock #wpl-side{flex:.57}
+ #wpl-dock #wpl-side span{display:none}
+ #wpl-dock #wpl-side small{display:inline}
+ #wpl-dock .wpl-row:first-child button{font-size:10px}
+}
 #wpl-strip{position:relative;height:32px;border-radius:5px;background:#152939}
 #wpl-strip:focus-within{outline:2px solid #93e3d3;outline-offset:1px}
 #wpl-strip svg,#wpl-strip #wpl-phase{position:absolute;inset:0;margin:0;padding:0;width:100%;height:100%}
@@ -69343,13 +69354,11 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #w-pulse .wpl-card,#w-pulse .wpl-card small{font-size:10px}
  #wpl-dock button{font-size:10px;gap:2px}
  #wpl-guide,#wpl-dock #wpl-part{font-size:10px}
- #wpl-legend:before{display:none}
  #wpl-side svg{display:none}
  #wh-dock .wh-controls button{font-size:10px}
 }
 @container (max-height:240px){
  #w-pulse .wpl-card small:last-child{display:none}
- #wpl-guide #wpl-legend{display:none}
 }
 #wpl-dock #wpl-tip{
  flex:none;gap:4px;border:0;border-radius:4px;padding:1px 4px;
@@ -69371,13 +69380,13 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #wpl-dock:has(#wpl-settings:not([hidden])) :is(#wpl-strip,#wpl-guide,#wpl-part){display:none}
 }
 @container (max-height:146px){
- #w-pulse .wpl-card #wpl-rate,#wpl-guide #wpl-legend{display:none}
+ #w-pulse .wpl-card #wpl-rate{display:none}
 }
 
 @container (max-width:395px) and (max-height:212px) {
  #wpl-dock button{padding-inline:0;min-width:0;font-size:10px;gap:0}
  #wpl-dock .wpl-row{gap:2px}
- #wpl-dock #wpl-side{flex:1}
+ #wpl-dock #wpl-side{flex:.65}
  #wpl-dock .wpl-actions button{flex:1}
  #wpl-dock .wpl-actions button svg{display:none}
  #wpl-dock .wpl-actions [data-w=pulse-settings]:has(>#wpl-scale:empty) svg{display:block}
@@ -69387,4 +69396,170 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #w-pulse .wpl-card{gap:0;padding:3px}
  #w-pulse .wpl-card b{font-size:11px}
  #wpl-dock #wpl-play svg{display:none}
+}
+
+/* Blood flow by region, sharing the pulse projection and clock. */
+#wpl-guide #wpl-map{
+ display:flex;align-items:center;justify-content:start;flex:none;gap:5px;
+ background:#15393d;color:#91f5df;border:0;font-size:inherit;line-height:1.28;padding:2px 5px
+}
+#wpl-map::before{
+ content:"";width:14px;height:7px;border-radius:2px;
+ background:linear-gradient(90deg,#8ccaf8 30%,#ff9bbc 30% 58%,#79e6c7 58%)
+}
+#wpf-origin[data-high=true]{color:#ffc996}
+#wpl-guide #wpl-map[data-fixed=true],#wpl-guide #wpl-map[data-high=true]{color:#ffddac;background:#3c3126}
+#wpl-guide #wpl-map:hover{background:#21505a}
+@container (max-height:257px) and (max-width:490px){
+ #wpl-dock .wpl-row:first-child{gap:1px}
+ #wpl-dock .wpl-row:first-child button{font-size:clamp(9px,2.9cqw,10px);letter-spacing:-.14px}
+ #wpl-dock .wpl-row:first-child button:last-child{flex:.8}
+ #wpl-dock .wpl-row:first-child button[data-w=pulse-site-4]{flex:.8}
+ #wpl-guide #wpl-map::before{display:none}
+ #wpl-dock #wpl-side{flex:.55}
+}
+#w-perfusion{
+ position:absolute;inset:0;z-index:2;pointer-events:none;container-type:size;
+ font-variant-numeric:tabular-nums;font-size:12px;color:#d6eaf8;
+ --wpf-space:47px
+}
+#w-perfusion [hidden]{display:none!important}
+#hwm-world #w-perfusion button{pointer-events:auto;margin:0;white-space:nowrap}
+#hwm-world #w-perfusion button:focus-visible{outline:2px solid #aaf4e5;outline-offset:0}
+#wpf-pins{
+ position:absolute;inset:var(--wpf-space) 0 calc(var(--pf-dock,120px) + 1px);
+ display:grid;grid-template-columns:repeat(2,clamp(107px,20cqw,125px));
+ gap:6px;justify-content:space-between;align-items:center;grid-template-rows:repeat(3,1fr)
+}
+#wpf-pins button{
+ display:grid;align-items:center;grid-template-columns:1fr auto;gap:4px;line-height:1.23;
+ text-align:start;min-width:0;background:#0d2030ee;border-radius:11px;
+ border:1px solid #38546a;padding:11px 10px;color:var(--tissue)
+}
+#wpf-pins button::before{
+ content:"L/min";font-size:10px;color:#b1c5d5;grid-area:1/2;justify-self:end
+}
+#wpf-pins button span{font-size:12px;grid-area:1/1/2/3}
+#wpf-pins button strong{font-size:21px;font-weight:650}
+#wpf-pins button small{font-size:11px;color:#c1d8e9;text-align:end}
+#wpf-pins button:hover,#wpf-pins button[aria-pressed=true]{
+ border-color:var(--tissue);background:color-mix(in srgb,var(--tissue) 11%,#0d2030 89%);
+ box-shadow:0 0 18px #08253947
+}
+#wpf-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#wpf-lines path{stroke:var(--tissue);stroke-opacity:.64;fill:none}
+#wpf-lines circle{fill:var(--tissue);stroke:#123043;stroke-width:1.35}
+#wpf-dock{
+ position:absolute;left:50%;bottom:0;width:min(99%,414px);transform:translateX(-50%);
+ display:grid;gap:8px;padding:8px 12px;pointer-events:auto;border-radius:12px;
+ background:#0c1f2ff5;border:1px solid #415b70;box-shadow:0 5px 20px #00132741
+}
+#wpf-heading,#wpf-diff{
+ display:flex;align-items:center;justify-content:space-between;line-height:1.3;
+ font-size:12px;gap:6px;white-space:nowrap
+}
+#wpf-heading button{
+ color:#ffb3b0;background:transparent;border:0;padding:0;
+ font-size:inherit;display:inline-flex;gap:4px;align-items:center
+}
+#wpf-heading button:hover{color:#ffdfd7}
+#wpf-heading button b{font-size:16px}
+#wpf-origin{color:#aec5d8}
+#wpf-bar{display:flex;overflow:hidden;border-radius:5px;height:9px}
+#wpf-bar i{display:block;background:var(--tissue);opacity:.68;box-shadow:1px 0 0 #0c1f2f inset}
+#wpf-bar .wpf-current{opacity:1}
+#wpf-diff strong{color:var(--tissue)}
+#wpf-diff span{color:#c2d4e2;white-space:pre}
+#wpf-diff b{font-weight:400}
+#wpf-diff b.wpf-current{color:var(--tissue);font-weight:600}
+#wpf-heading .wpf-key{font-size:11px;color:#acc3d6}
+@container (max-width:445px) or (max-height:455px){
+ #wpf-heading .wpf-key{display:none}
+}
+#wpf-dock #wpf-part{
+ overflow:hidden;text-overflow:ellipsis;min-width:0;color:#ffddaa;background:transparent;border:0;
+ padding:0 5px;text-align:start;line-height:1.3;font-size:12px
+}
+#wpf-actions{display:flex;align-items:center;gap:4px}
+#wpf-actions button{
+ flex:1;min-width:0;border:1px solid #374e61;border-radius:6px;
+ font-size:12px;display:inline-flex;align-items:center;gap:5px;justify-content:center;
+ padding:5px 3px;background:#14293b;color:#c6daeb;line-height:1.3
+}
+#wpf-actions button[data-w=perfusion-focus]{flex:.75}
+#wpf-actions button[data-w=pulse-open-current]{color:#ffa8b0}
+#wpf-actions button:hover{border-color:#7795ad;background:#20374d}
+#wpf-actions button[aria-pressed=true]{color:#9ef4df;background:#183e41;border-color:#437f7b}
+@container (max-width:610px){
+ #wpf-pins button::before{display:none}
+}
+@container (max-width:495px) or (max-height:455px){
+ #wpf-dock{gap:5px;padding:6px 8px;width:min(100%,360px)}
+ #wpf-heading,#wpf-actions button,#wpf-diff,#wpf-dock #wpf-part{font-size:11px}
+ #wpf-pins{grid-template-columns:repeat(2,clamp(78px,22cqw,98px))}
+ #wpf-pins button{gap:2px;padding:7px 5px;grid-template-columns:1fr auto}
+ #wpf-pins button span{font-size:11px}
+ #wpf-pins button strong{font-size:15px}
+ #wpf-pins button small{font-size:10px}
+ #wpf-pins button::before{display:none}
+ #wpf-bar{height:7px}
+ #wpf-heading button b{font-size:14px}
+}
+@container (max-width:365px) or (max-height:335px){
+ #wpf-pins button{padding:5px 4px;gap:1px}
+ #wpf-pins button span,#wpf-heading,#wpf-diff,#wpf-actions button,#wpf-dock #wpf-part{font-size:10px}
+ #wpf-pins button strong{font-size:13px}
+ #wpf-pins button small{font-size:10px}
+ #wpf-dock{gap:4px;padding:4px 6px}
+ #wpf-actions button{padding:3px 1px}
+ #wpf-heading button b{font-size:13px}
+ #wpf-heading button svg{display:none}
+ #wpf-actions button svg{display:none}
+ #wpl-dock #wpl-side{flex:.65}
+ #wpl-dock .wpl-row button{padding-inline:0}
+ #wpl-guide #wpl-map{padding:2px 3px}
+}
+@container (max-height:319px){
+ #wpf-pins{--wpf-space:34px;gap:2px}
+}
+@container (max-height:261px){
+ #wpf-dock{
+  --alongside:1;right:0;left:auto;width:clamp(218px,66%,345px);transform:none;
+  border-radius:7px;gap:3px;padding:3px 4px
+ }
+ #wpf-pins{
+  left:auto;right:0;width:clamp(218px,66%,345px);grid-template-columns:repeat(3,1fr);
+  grid-template-rows:repeat(2,1fr);bottom:75px;gap:2px
+ }
+ #wpf-pins button{padding:2px 3px;border-radius:5px;gap:1px}
+ #wpf-pins button strong{font-size:12px}
+ #wpf-pins button span,#wpf-pins button small{font-size:10px}
+ #wpf-bar{height:5px}
+ #wpf-diff span{white-space:normal}
+ #wpf-diff strong{display:none}
+ #wpf-diff{justify-content:center}
+ #wpf-dock #wpf-part{max-width:205px}
+ #wpf-heading button span{display:none}
+ #wpf-heading button b{font-size:11px}
+ #wpf-actions button{padding:2px 1px}
+}
+@container (max-height:180px){
+ #wpf-pins{bottom:58px}
+ #wpf-diff,#wpf-dock #wpf-part{display:none}
+}
+@container (max-height:159px){
+ #wpf-pins{--wpf-space:18px;bottom:52px}
+ #wpf-pins button small{display:none}
+ #wpf-pins button{grid-template-columns:1fr;text-align:center}
+ #wpf-pins button span{grid-area:1/1}
+ #wpf-pins button strong{font-size:11px}
+ #wpf-pins button{padding:1px;gap:0}
+ #wpf-dock{gap:2px}
+}
+@container (max-height:131px){
+ #wpf-pins{bottom:47px}
+ #wpf-pins button{display:flex;align-items:center;justify-content:center;gap:2px}
+ #wpf-pins button span{overflow:hidden;text-overflow:ellipsis;max-width:43px}
+ #wpf-bar{display:none}
+ #wpf-dock{padding:1px 3px 2px}
 }

@@ -527,7 +527,9 @@
       host.dataset.digest = String(digestion.active());
       regions();
       $('preset-name').textContent = pulseMode()
-        ? t('맥파', 'Pulse')
+        ? S.PerfusionView.active(st)
+          ? t('혈류 분배', 'Distribution')
+          : t('맥파', 'Pulse')
         : st.heartMode
           ? t('심장', 'Heart')
           : st.section
@@ -1403,20 +1405,21 @@
       return true;
     }
     function command(k) {
-      const artery = k.match(/^pulse-open-(current|5|8|15|22|36|38|48|54)$/);
+      const artery = k.match(/^pulse-open-(map[0-5]?|current|5|8|15|22|36|38|44|50|48|54|29|45|51)$/);
       if (artery || (k.startsWith('heart-') && S.BodyHeart.modes.includes(k.slice(6)))) {
         if (st.pair) command('pair');
         if (st.multi) command('multi');
         if (st.stride) command('stride-stop');
         if (st.reach) command('reach-stop');
         if (st.sequence) command('sequence-stop');
+        const route = artery ? pulse.route(artery[1]) : null;
         if (!st.heartMode || pulseMode()) preset('chest');
         fitted = null;
         lastTap = null;
         if (artery) {
           st.deltaBeforePulse = st.delta;
           st.delta = false;
-          pulse.open(artery[1] === 'current' ? undefined : Number(artery[1]));
+          pulse.open(route);
         } else heart.open(k.slice(6));
         return true;
       }
@@ -1716,7 +1719,8 @@
         digest: digestion.info(),
         chest: breath.info(),
         heart: heart.info(),
-        pulse: pulse.info(),
+        pulse: S.PerfusionView.active(st) ? null : pulse.info(),
+        perfusion: S.PerfusionView.active(st) ? pulse.info() : null,
         systems: st.multi ? st.systems.slice() : null,
         organs: organs.info(),
         stride: stride.info(),

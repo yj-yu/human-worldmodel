@@ -2,6 +2,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[전신에서 혈류 분배 보기](https://yj-yu.github.io/human-worldmodel/#world/perfusion)**에서 **양다리**를 선택하고 **운동 반영**과 **저항 고정**을 비교하세요. `20분 걷고 1분 뒤에 다리 혈류 보여줘`로 회복을 따라갈 수 있습니다. [사이클 연구 세 편의 집단 평균과 보행에 적용한 가정](docs/79-body-flow.md)
+
 **[대동맥에서 손목과 발목까지 한 박자 따라가기](https://yj-yu.github.io/human-worldmodel/#world/pulse)**에서 **도달**과 **정점**을 눌러 압력 변화가 전해지는 시각과 가장 높아지는 시각을 비교하세요. `20분 걷고 10분 뒤 발목 맥파 보여줘`로 운동 후의 심박수와 1회 박출량을 반영할 수 있습니다. [55개 동맥 구간의 계산과 한계](docs/78-arterial-pulse.md)를 정리했습니다.
 
 **[한 박자 안에서 보는 심장의 네 방](https://yj-yu.github.io/human-worldmodel/#world/heart)**에서 **이완 끝**과 **수축 끝**을 번갈아 누르세요. 심방과 심실의 단면적을 비교하고 판막, 내강, 관상혈관을 살펴볼 수 있습니다. [모의 용적과 참조 형상의 차이](docs/77-beating-heart.md)

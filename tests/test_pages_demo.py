@@ -273,7 +273,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
             ids = re.search(rb"const pulseIds\s*=\s*'([0-9 ]+)'", arterial)
             assert ids
             keys = {"FJ" + v for v in ids.group(1).decode().split()}
-            assert len(keys) == 32
+            assert len(keys) == 33
             native = bytearray()
             offset = 0
             for row in index:
@@ -282,7 +282,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
                     keys.remove(row[0])
                 offset += row[8]
             packed = re.search(rb"const pulseRecords = '([A-Za-z0-9+/=]+)';", arterial)
-            assert packed and not keys and len(native) == 693402
+            assert packed and not keys and len(native) == 694400
             assert base64.b64decode(packed.group(1), validate=True) == native
             resources[module] = arterial.replace(packed.group(0), b"const pulseRecords = '';")
         encoded = base64.b64encode(raw)
@@ -2912,6 +2912,107 @@ def test_whole_body_digest_and_void_follow_the_same_meal_offline(staged_page):
     click("section-off")
     click("digest-edit")
     assert page.locator('.w-event .w-fields').first.is_visible()
+    assert not any(event.is_set() for event in started.values())
+
+
+def test_whole_body_perfusion_partitions_flow_and_preserves_probe_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1360, "height": 860})
+    page.goto(base + "#world/perfusion", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hwm-world[data-heart=true] #wpf-dock:visible")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def regional():
+        return page.evaluate(diag + ".perfusion")
+
+    def click(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    def same_instant(before, after):
+        for key in ("minute", "phase", "breath", "stroke", "hr"):
+            assert before[key] == pytest.approx(after[key])
+
+    def reachable():
+        page.wait_for_function("""() => {
+          const nav = document.querySelector("#w-regions").getBoundingClientRect();
+          const dock = document.querySelector("#wpf-dock");
+          const buttons = [...document.querySelectorAll("#w-perfusion button")].filter(b => b.offsetWidth);
+          return buttons.length === 11 && dock.clientWidth >= dock.scrollWidth && buttons.every(b => {
+            const r = b.getBoundingClientRect();
+            return r.left >= 0 && r.right <= innerWidth && r.bottom <= nav.top &&
+              b.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+          });
+        }""")
+
+    current = regional()
+    assert current["minute"] == 45 and current["selected"] == 5 and current["enabled"]
+    assert current["activity"] == "gait" and not current["recovering"]
+    assert sum(r["litres"] for r in current["regions"]) == pytest.approx(current["output"])
+    assert sum(r["share"] for r in current["regions"]) == pytest.approx(1)
+    assert current["after"] > current["before"] > 0
+    assert current["after"] == pytest.approx(current["regions"][5]["litres"])
+    assert page.get_attribute("#wpf-origin", "data-high") == "false"
+    reachable()
+    click("perfusion-fixed")
+    fixed = regional()
+    same_instant(current, fixed)
+    assert not fixed["enabled"] and fixed["output"] == current["output"]
+    assert fixed["after"] == pytest.approx(current["after"])
+    assert fixed["regions"][5]["litres"] == pytest.approx(current["before"])
+    click("pulse-open-current")
+    assert page.url == base + "#world/pulse" and regional() is None
+    leg = page.evaluate(diag + ".pulse")
+    same_instant(fixed, leg)
+    assert leg["id"] == 44 and leg["key"] == "FJ3466" and not leg["regional"]
+    assert leg["mean"] * 0.12 == pytest.approx(fixed["before"])
+    assert page.get_attribute("#wpl-map", "data-fixed") == "true"
+    click("pulse-arrive")
+    arrival = page.evaluate(diag + ".pulse")
+    click("pulse-open-map")
+    assert page.url == base + "#world/perfusion"
+    same_instant(regional(), arrival)
+    click("perfusion-auto")
+    click("pulse-open-current")
+    changed = page.evaluate(diag + ".pulse")
+    same_instant(arrival, changed)
+    assert changed["arrival"] == pytest.approx(arrival["arrival"])
+    assert changed["regional"] and changed["mean"] * 0.12 == pytest.approx(current["after"])
+    click("pulse-open-map")
+    click("perfusion-pick-3")
+    click("perfusion-focus")
+    assert regional()["focus"] and regional()["selected"] == 3
+    click("pulse-open-current")
+    assert page.evaluate(diag + ".pulse.id") == 36
+    click("pulse-site-6")
+    assert page.evaluate(diag + ".pulse.key") == "FJ1846" and page.is_disabled("#wpl-side")
+    click("pulse-open-map")
+    assert regional()["selected"] == 2
+    for w, h in [(390, 844), (320, 586), (844, 390), (568, 320)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function("w => innerWidth === w", arg=w)
+        reachable()
+        click("perfusion-pick-4")
+        assert regional()["selected"] == 4
+    page.set_viewport_size({"width": 1360, "height": 860})
+    click("perfusion-heart")
+    assert regional() is None and page.url == base + "#world/heart"
+    same_instant(page.evaluate(diag + ".heart"), arrival)
+    page.fill("#w-prompt", "20분 걷고 1분 뒤에 다리 혈류 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(diag + ".perfusion?.selected === 5")
+    recovery = regional()
+    assert recovery["minute"] == 21 and recovery["recovering"]
+    assert recovery["before"] < recovery["after"] < current["after"]
+    page.fill("#w-prompt", "신장 혈류 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(diag + ".perfusion?.selected === 3")
+    same_instant(regional(), recovery)
+    click("region-state")
+    assert regional() is None and page.url == base + "#world"
     assert not any(event.is_set() for event in started.values())
 
 

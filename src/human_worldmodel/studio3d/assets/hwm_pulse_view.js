@@ -4,19 +4,28 @@
 (function (S) {
   'use strict';
   const { btn, icon } = S.WorldView;
-  const active = (st) => st.heartMode === 'pulse';
+  const active = (st) => st.heartMode === 'pulse' || S.PerfusionView.active(st);
   const sites = [
     [15, 5],
     [22, 8],
     [36, 38],
     [48, 54],
+    [44, 50],
+    [45, 51],
+    [29, 29],
   ];
   const controls = [
     ['목', 'Neck'],
     ['손목', 'Wrist'],
     ['신장', 'Renal'],
     ['발목', 'Ankle'],
+    ['다리', 'Leg'],
+    ['골반', 'Pelvis'],
+    ['복부', 'Gut'],
   ];
+  // Every regional card leads to a representative artery. The leg
+  // region has two probes. Keep the ankle if it was already selected.
+  const regions = [0, 1, 3, 5, 5, 4, 2];
   const fraction = (x) => x - Math.floor(x);
   function curve(run, site) {
     const n = 192;
@@ -41,10 +50,11 @@
   function initial() {
     return { ...S.Body.initialView(), yaw: -0.08 };
   }
-  function camera(v, w, h, dock, focus, span = w) {
+  function camera(v, w, h, dock, focus, span = w, extentX = 0.38, extentY = 0.32) {
     const available = Math.max(20, h - top(h) - dock - 3);
     const scale =
-      v.zoom * (focus ? Math.min(span / 0.38, available / 0.32) : Math.min(span / 0.74, available / 1.79));
+      v.zoom *
+      (focus ? Math.min(span / extentX, available / extentY) : Math.min(span / 0.74, available / 1.79));
     const cam = { ...v, x: 0, y: 0, zoom: scale / Math.min(w / 0.795, h / 1.825) };
     const [x, y] = S.Body.frame(cam, w, h).project(focus ?? [0, 0.857, 0]);
     cam.x = v.x + (span / 2 - x) / scale;
@@ -72,7 +82,7 @@
        <button id="wpl-side" data-w="pulse-side" type="button"></button>
        ${controls.map(([ko, en], i) => btn('pulse-site-' + i, t(ko, en))).join('')}
       </div>
-      <div id="wpl-guide"><span id="wpl-legend">${t('상대 맥파', 'Pulse shape')}</span><button id="wpl-tip" type="button" data-w="pulse-peak"></button><span id="wpl-time"></span></div>
+      <div id="wpl-guide"><button id="wpl-map" data-w="pulse-open-map" type="button">${t('혈류 분배', 'Regions')}</button><button id="wpl-tip" type="button" data-w="pulse-peak"></button><span id="wpl-time"></span></div>
       <button type="button" id="wpl-part" data-w="pulse-clear" hidden></button>
       <div id="wpl-strip">
        <svg viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true">
@@ -132,15 +142,30 @@
       st.pan = false;
       clear();
     }
-    function open(id = sites[index][Number(right)]) {
+    const distribution = S.PerfusionView.create(host, st, fit);
+    const regional = () => S.PerfusionView.active(st);
+    function route(value) {
+      if (value === 'map' && st.heartMode === 'pulse') return 'map' + regions[index];
+      if (value !== 'current') return value.startsWith('map') ? value : Number(value);
+      if (regional() && regions[index] !== distribution.selected())
+        return sites[distribution.selected() === 5 ? 4 : regions.indexOf(distribution.selected())][
+          Number(right)
+        ];
+      return sites[index][Number(right)];
+    }
+    function open(id) {
       st.heartMode = 'pulse';
       st.slowPulse ??= true;
       st.labels = true;
       st.tall = false;
       focus = settings = false;
+      if (typeof id === 'string' && id.startsWith('map')) {
+        distribution.open(id.length === 4 ? Number(id[3]) : undefined);
+        return;
+      }
       index = sites.findIndex((pair) => pair.includes(id));
       if (index < 0) throw RangeError('Unknown pulse site');
-      right = sites[index][1] === id;
+      if (sites[index][0] !== sites[index][1]) right = sites[index][1] === id;
       fit();
     }
     function point(phase) {
@@ -161,6 +186,7 @@
     }
     function command(k) {
       if (!active(st)) return false;
+      if (regional()) return distribution.command(k);
       if (k === 'pulse-slow') st.slowPulse = !st.slowPulse;
       else if (k === 'pulse-play') st.motion = !st.motion;
       else if (k === 'pulse-arrive') point(Math.min(1, (run.hr * state.arrival) / 60000));
@@ -174,7 +200,7 @@
       else if (k === 'pulse-clear') clear();
       else if (k === 'pulse-default') speed = 100;
       else if (k === 'pulse-settings') settings = !settings;
-      else if (k === 'pulse-side' || /^pulse-site-[0-3]$/.test(k)) {
+      else if (k === 'pulse-side' || /^pulse-site-[0-6]$/.test(k)) {
         if (k === 'pulse-side') right = !right;
         else index = Number(k.at(-1));
         clear();
@@ -198,9 +224,18 @@
       ui.rate.textContent = Math.round(q.hr) + ' bpm';
       ui.probe.title = t('이론 전파 시간 · 순간 유량', 'Theoretical travel time · instantaneous flow');
       ui.aim.innerHTML = icon('targets', 13) + (focus ? t('전신 보기', 'Full body') : t('확대', 'Focus'));
-      ui.side.textContent = right ? t('오른쪽', 'Right') : t('왼쪽', 'Left');
-      ui.side.title = t('좌우 바꾸기', 'Switch sides');
-      ui.side.innerHTML = icon('swap', 12) + ui.side.textContent;
+      const paired = sites[index][0] !== sites[index][1];
+      const side = paired ? (right ? t('오른쪽', 'Right') : t('왼쪽', 'Left')) : t('단일', 'Single');
+      ui.side.disabled = !paired;
+      ui.side.title = paired ? t('좌우 바꾸기', 'Switch sides') : t('단일 복강동맥', 'Single celiac artery');
+      ui.side.setAttribute('aria-label', side + ' · ' + ui.side.title);
+      ui.side.innerHTML =
+        (paired ? icon('swap', 12) : '') +
+        '<span>' +
+        side +
+        '</span><small>' +
+        (paired ? (right ? t('우', 'R') : t('좌', 'L')) : '—') +
+        '</small>';
       ui.settings.hidden = !settings;
       ui.guide.hidden = !!st.part;
       ui.part.hidden = !st.part;
@@ -218,8 +253,18 @@
       );
       ui.play.innerHTML =
         icon(st.motion ? 'pause' : 'play', 13) + (st.motion ? t('정지', 'Pause') : t('재생', 'Play'));
-      ui.legend.title = t(
-        '분홍색은 대동맥, 청록색은 선택한 혈관의 주기 내 상대 압력',
+      ui.map.dataset.fixed = String(!distribution.enabled());
+      ui.map.dataset.high = String(q.output > S.PerfusionData.maxOutput);
+      ui.map.textContent =
+        q.output > S.PerfusionData.maxOutput
+          ? t('범위 초과', 'High flow')
+          : distribution.enabled()
+            ? t('혈류 분배', 'Regions')
+            : t('저항 고정', 'Fixed');
+      ui.map.title = t('같은 시각의 부위별 평균 혈류량 보기', 'Open regional mean flows at this instant');
+      ui.map.setAttribute('aria-label', ui.map.textContent + ' · ' + ui.map.title);
+      ui.strip.title = t(
+        '분홍색은 대동맥, 청록색은 선택한 동맥입니다. 두 파형의 세로축을 각각 맞췄습니다.',
         'Pink aorta and teal probe, each scaled to its own pressure range',
       );
       ui.tip.textContent = t('정점 ', 'Peak ') + Math.round(peak) + ' ms';
@@ -227,10 +272,14 @@
         '청록색 점 · 선택한 혈관의 상대 압력이 가장 높은 순간으로 이동',
         'Teal dot · go to maximum pressure in the selected artery',
       );
-      ui.phase.title = t(
-        '흰색 점선은 이론 도달, 실선은 현재 시점',
-        'Dashed line for theoretical arrival, white cursor for current time',
-      );
+      ui.phase.setAttribute('aria-description', ui.strip.title);
+      ui.phase.title =
+        ui.strip.title +
+        ' · ' +
+        t(
+          '흰색 점선은 이론 도달, 실선은 현재 시점',
+          'Dashed line for theoretical arrival, white cursor for current time',
+        );
       press('play', st.motion);
       press('slow', st.slowPulse);
       press('branches', branches);
@@ -242,19 +291,38 @@
       ui.root.hidden = ui.probe.hidden = !st.labels;
     }
     function tick() {
+      if (!regional()) distribution.hide();
       if (!active(st)) {
         state = null;
         root.hidden = true;
         return;
       }
-      root.hidden = false;
+      root.hidden = regional();
       const q = sample(),
         id = sites[index][Number(right)];
-      run = S.PulseWave.solve(q.hr, q.stroke, speed / 100);
+      const current = S.Perfusion.calculate(
+        st.result.current,
+        st.minute,
+        speed / 100,
+        distribution.enabled(),
+      );
+      run = current.run;
+      const d = current.drive;
+      if (regional()) {
+        const map = distribution.tick(q, run, d);
+        state = map.state;
+        dock = map.dock;
+        side = inset = map.side;
+        signature = '';
+        return;
+      }
       const stamp = [
         id,
         q.hr,
         q.stroke,
+        d.legShare,
+        d.restFraction,
+        d.enabled,
         speed,
         focus,
         emphasis,
@@ -299,6 +367,8 @@
         arrival: m.ms,
         flow: m.flow,
         mean: m.mean,
+        regional: d.enabled,
+        legShare: S.Perfusion.distribution(run)[5].share,
         pressureChange: m.delta,
         peak,
         id,
@@ -319,6 +389,7 @@
     }
     function annotate(f) {
       if (!state) return;
+      if (regional()) return distribution.annotate(f, dock, side);
       const { project, width: w, height: h } = f,
         topY = top(h),
         usable = h - dock - topY;
@@ -365,10 +436,15 @@
       slider,
       annotate,
       fit,
-      options: () => (state ? { run, emphasis, branches } : null),
+      route,
+      options: () =>
+        state ? { run, emphasis, branches, tissues: regional() ? distribution.volume() : null } : null,
       centerX: (w) => (w - inset) / 2,
       centerY: (h) => centerY(h, dock),
-      camera: (w, h) => camera(st.view, w, h, dock, focus ? site.point : null, w - inset),
+      camera: (w, h) => {
+        const [target, sx, sy] = regional() ? (distribution.target() ?? []) : [focus ? site.point : null];
+        return camera(st.view, w, h, dock, target, w - inset, sx, sy);
+      },
       info: () => (state ? { ...state } : null),
     };
   }

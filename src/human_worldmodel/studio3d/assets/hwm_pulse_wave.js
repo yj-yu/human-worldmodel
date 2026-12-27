@@ -77,7 +77,7 @@
       total = end + 1;
       rows.push(row);
     }
-    return { speed, rows, cells, total };
+    return { speed, rows, cells, total, legG: 0, legShare: 0 };
   }
   // Each harmonic of the linear momentum/continuity equations propagates
   // through a uniform interval via exp([[0,Z],[Y,0]]). Midpoint steps model
@@ -123,7 +123,8 @@
       else {
         const l = imp[rows[a].first],
           r = imp[rows[b].first];
-        imp[end] = div(mul(l, r), sum(l, r));
+        const z = div(mul(l, r), sum(l, r));
+        imp[end] = model.legG && (i === 44 || i === 50) ? div(z, sum([1, 0], mul(z, [model.legG, 0]))) : z;
       }
       for (let j = end - 1; j >= first; j--) {
         const [D, B, C] = matrix(cells[j], w);
@@ -143,6 +144,61 @@
       }
     }
     return { p, q };
+  }
+  // One lumped exercising muscle bed in parallel with each distal
+  // external iliac bifurcation. Both legs have the same geometry here.
+  // At unit DC inflow, symmetry leaves one unknown extra runoff per side.
+  // The rest of the network is linear in this runoff. Interpolate the
+  // runoff AND junction pressure, then compute their ratio (conductance).
+  function legDC(model, g) {
+    const state = mode({ ...model, legG: g }, 0, [1, 0]);
+    const [l, r] = [44, 50].map((i) => model.rows[i].end);
+    if (Math.abs(state.p[l][0] - state.p[r][0]) > 1e-10) throw Error('Asymmetric leg boundary');
+    return { pressure: state.p[l][0], root: state.p[0][0], share: state.q[l][0] + state.q[r][0] };
+  }
+  let resting;
+  function fixedShare() {
+    return (resting ??= legDC(tree(), 0).share);
+  }
+  // If local recruitment alone undershoots the no-leg-work mean
+  // pressure gradient, add just enough distal resistance to maintain
+  // that gradient. For a unit root flow, adding the same pressure
+  // increment upstream of each load preserves both flows and losses.
+  const lowerLeg = new Set([47, 48, 49, 53, 54, 55]);
+  function compensate(active, reference, restFraction) {
+    if (!restFraction) return active;
+    const state = mode(active, 0, [1, 0]);
+    const lift = reference * restFraction - state.p[0][0];
+    if (lift <= 0) return active;
+    const rows = active.rows.map((r) => {
+      if (!r?.load || lowerLeg.has(r.id)) return r;
+      const z = r.load;
+      const resistance = z.resistance + lift / state.q[r.end][0];
+      const r1 = Math.min(z.impedance, resistance);
+      return { ...r, load: { ...z, resistance, r1, r2: resistance - r1 } };
+    });
+    // Keep the original two distal leg trees. Their raised pressure
+    // supplies some of the target flow. Re-solve the parallel bed.
+    const j = rows[44].end,
+      p = state.p[j][0],
+      q = state.q[j][0];
+    const legG = active.legG + q / (p + lift) - q / p;
+    if (legG < -1e-10) throw Error('Infeasible perfusion target');
+    return { ...active, rows, legG: Math.max(0, legG), lift };
+  }
+  function recruit(model, legShare = 0, restFraction = 0) {
+    if (!Number.isFinite(legShare) || legShare < 0 || legShare > 1) throw RangeError('Leg share');
+    if (!Number.isFinite(restFraction) || restFraction < 0 || restFraction > 1 || model.legG || model.lift)
+      throw RangeError('Perfusion reference');
+    if (legShare === 0) return model;
+    const off = legDC(model, 0),
+      testG = 4,
+      on = legDC(model, testG);
+    // Ratios outside the physical range would require negative resistance.
+    if (legShare < off.share - 1e-12 || legShare > on.share) throw RangeError('Unsupported leg share');
+    const t = Math.max(0, (legShare - off.share) / (on.share - off.share));
+    const legG = (t * testG * on.pressure) / lerp(off.pressure, on.pressure, t);
+    return compensate({ ...model, legG, legShare, restFraction }, off.root, restFraction);
   }
   // Fourier coefficients of the volume ejected in each bin. Integrating
   // the common measured-shape LV curve keeps DC equal to one stroke. End at
@@ -175,7 +231,10 @@
     return spectrum;
   }
   function response(model, hr, stroke) {
-    if (![hr, stroke].every((x) => Number.isFinite(x) && x > 0) || hr > 300 || stroke > 500)
+    // Numerical guard only. Simultaneous extremes in the editable
+    // profile can exceed 500 mL. Preserve HR × SV and flag high output
+    // in the viewer instead of silently changing the inlet volume.
+    if (![hr, stroke].every((x) => Number.isFinite(x) && x > 0) || hr > 300 || stroke > 4000)
       throw RangeError('Arterial beat');
     const { rows, total } = model;
     const mean = (stroke * hr) / 60;
@@ -246,11 +305,32 @@
     }
     return { model, hr, stroke, mean, width, p, q, field, sample, at };
   }
+  function meanFractions(model) {
+    const { q } = mode(model, 0, [1, 0]);
+    return model.rows.map((r) => (r ? q[r.first][0] : 0));
+  }
   let current;
-  function solve(hr, stroke, speed = 1) {
-    if (current?.hr === hr && current.stroke === stroke && current.model.speed === speed) return current;
-    current = response(tree(speed), hr, stroke);
+  function solve(hr, stroke, speed = 1, legShare = 0, restFraction = 0) {
+    if (
+      current?.hr === hr &&
+      current.stroke === stroke &&
+      current.model.speed === speed &&
+      current.model.legShare === legShare &&
+      (current.model.restFraction ?? 0) === restFraction
+    )
+      return current;
+    current = response(recruit(tree(speed), legShare, restFraction), hr, stroke);
     return current;
   }
-  S.PulseWave = Object.freeze({ tree, transit, matrix, loadAt, response, solve });
+  S.PulseWave = Object.freeze({
+    tree,
+    transit,
+    matrix,
+    loadAt,
+    response,
+    solve,
+    recruit,
+    fixedShare,
+    meanFractions,
+  });
 })(globalThis.HWMStudio);

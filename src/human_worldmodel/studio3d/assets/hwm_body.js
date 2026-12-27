@@ -681,6 +681,10 @@
     uniform int uPart;
     uniform int uSite;
     uniform vec4 uArch;
+    uniform bool uPerfusion;
+    // One four-bit landmark code per original anatomy id.
+    uniform highp uvec4 uTissues[128];
+    uniform vec4 uPerfusionColor[6];
     uniform bool uArterialOnly;
     uniform vec4 uProbe;
     uniform vec3 uDye;
@@ -795,6 +799,19 @@
         }
         if(opacity[3]>0.&&y>1.575)opacity[2]*=.55;
         if(y<.86)opacity[4]*=smoothstep(.76,.86,y);
+      }
+      if(uPerfusion){
+        for(int i=1;i<=4;i++){
+          if(i==2||tex[i].a<=0.)continue;
+          int id=int(round(tag[i].x*255.))+int(round(tag[i].y*255.))*256;
+          highp uint bits=uTissues[id>>5][(id>>3)&3];
+          int tissue=int((bits >> uint((id&7)*4))&15u);
+          if(tissue==0)continue;
+          vec4 dye=uPerfusionColor[tissue-1];
+          float light=dot(tex[i].rgb,vec3(.27,.60,.13));
+          tex[i].rgb=.16*tex[i].rgb+dye.rgb*(.14+1.08*light);
+          opacity[i]=dye.a;
+        }
       }
       // A subtle forward bias keeps vessels legible at subpixel thickness.
       depth[7]+=.0004;
@@ -1394,6 +1411,11 @@
         gl.uniform1i(mix.uSite, s.spot?.target || 0);
         gl.uniform1i(mix.uArterialOnly, s.arterialOnly ? 1 : 0);
         gl.uniform4fv(mix.uArch, s.arch || [0, 0, 0, 0]);
+        gl.uniform1i(mix.uPerfusion, s.tissues ? 1 : 0);
+        if (s.tissues) {
+          gl.uniform4uiv(mix.uTissues, s.tissues.words);
+          gl.uniform4fv(mix.uPerfusionColor, s.tissues.rgba);
+        }
         if (s.spot) {
           gl.uniform4f(mix.uProbe, ...s.spot.position, s.spot.radius);
           gl.uniform3fv(mix.uDye, s.spot.color);
@@ -1689,7 +1711,8 @@
           opacity[i] = 0;
           continue;
         }
-        opacity[i] = s.levels[i];
+        const tissue = s.tissues?.codes[buffers[i].ids[t]];
+        opacity[i] = tissue ? s.tissues.rgba[tissue * 4 - 1] : s.levels[i];
         let j = count++;
         while (j > first && buffers[order[j - 1]].depth[t] < buffers[i].depth[t]) {
           order[j] = order[j - 1];
@@ -1792,6 +1815,15 @@
           r = r * k + edge * 28;
           g = g * k + edge * 77;
           b = b * k + edge * 94;
+        }
+        const tissue = s.tissues?.codes[buffer.ids[t]];
+        if (tissue) {
+          const palette = s.tissues.rgba,
+            k = (tissue - 1) * 4;
+          const light = 35.7 + 1.08 * (0.27 * r + 0.6 * g + 0.13 * b);
+          r = 0.16 * r + light * palette[k];
+          g = 0.16 * g + light * palette[k + 1];
+          b = 0.16 * b + light * palette[k + 2];
         }
         if (i === 7 && s.arch) {
           const code = v[q + 3],
@@ -2073,10 +2105,11 @@
       }
       if (s.arteries) {
         const { run, emphasis, branches } = s.arteries;
+        s.tissues ??= s.arteries.tissues;
         s.arteries = S.PulseMesh.mesh().frame({ run, phase: s.beat, emphasis, branches }, projection.scale);
         s.reveal = false;
         s.pose = null;
-        s.levels = S.PulseMesh.levels;
+        s.levels = s.tissues?.levels ?? S.PulseMesh.levels;
         s.diaphragmOnly = false;
         s.air = 0;
         // Register to the atlas at rest for the fixed arterial paths.

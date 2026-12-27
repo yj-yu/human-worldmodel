@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -123,6 +124,12 @@ def test_native_heart_volume_fit_and_orientation() -> None:
 
 def test_whole_body_pulse_conserves_flow_and_matches_arterial_stations() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_pulse.cjs"))], check=True, timeout=45)
+
+
+def test_whole_body_perfusion_balances_regional_cuts_and_exercise_loads() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_perfusion.cjs"))], check=True, timeout=45)
+    root = Path(__file__).resolve().parents[1]
+    subprocess.run([sys.executable, str(root / "tools/evidence/leg_flow.py"), "--check"], check=True)
 
 
 def test_whole_body_views_keep_observations_separate_from_actions() -> None:

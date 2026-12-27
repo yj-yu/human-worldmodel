@@ -1380,6 +1380,10 @@
       walkTarget = person.walkGlucose && meals.length ? new Float64Array(n) : null;
     let walkingMinutes = 0;
     const active = (seq, t) => seq.find((e) => t >= e.at && t < e.at + e.duration);
+    // Track the locomotor contributions to oxygen reserve separately
+    // for regional flow. They share the whole-body rise/recovery clock.
+    // Additional demand from housework or lifting stays outside these two.
+    const locomotion = { gait: new Float64Array(n + 1), pedal: new Float64Array(n + 1), gain };
     let uptake = 0,
       walkingBreaths = 0,
       cycleBreaths = 0,
@@ -1503,7 +1507,12 @@
       const aim = Math.min(hrMax, (effort?.pulseTarget ?? hr) + drive + sleepShift);
       pulse = approach(pulse, aim, (aim > pulse ? 0.65 : 2.1) * (v.kinetics ?? 1));
       const prev = uptake;
-      uptake = approach(prev, target, (target > prev ? 0.75 : 1.2) * (v.kinetics ?? 1));
+      const tau = (target > prev ? 0.75 : 1.2) * (v.kinetics ?? 1);
+      uptake = approach(prev, target, tau);
+      const gait = effort?.kind === 'walk' || effort?.kind === 'run';
+      const pedal = effort?.kind === 'cycle' || effort?.kind === 'ergometer';
+      locomotion.gait[t + 1] = approach(locomotion.gait[t], gait ? target : 0, tau);
+      locomotion.pedal[t + 1] = approach(locomotion.pedal[t], pedal ? target : 0, tau);
       extra += (((prev + uptake) * 0.5 * capacity * mass) / 1000) * 4.9;
       load[t] = muscleLoad(t + 0.5, bouts);
       reactivity[t] = 0.32 * stimulus * (v.reactivity ?? 1);
@@ -1540,6 +1549,7 @@
     Object.assign(data, sugars);
     return {
       data,
+      locomotion,
       samples: renal.samples,
       flags: Array.from(flags),
       n,

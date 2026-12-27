@@ -748,6 +748,26 @@
       ['pulse-open-22'],
       '맥파|맥파전파|동맥맥파|손목맥파|왼손목맥파|왼쪽손목맥파|심장에서손목까지|pulse wave|wrist pulse|left wrist pulse|arterial pulse',
     ],
+    [
+      'chest',
+      ['pulse-open-map'],
+      '혈류분배|혈류분포|혈류량|부위별혈류|전신혈류|장기별혈류|blood flow distribution|regional blood flow|blood flow',
+    ],
+    ['chest', ['pulse-open-map0'], '머리혈류|머리와목혈류|head blood flow'],
+    ['chest', ['pulse-open-map1'], '팔혈류|양팔혈류|arm blood flow'],
+    [
+      'chest',
+      ['pulse-open-map2'],
+      '복부혈류|복부장기혈류|흉벽복부혈류|몸통혈류|abdominal blood flow|trunk blood flow',
+    ],
+    ['chest', ['pulse-open-map3'], '신장혈류|콩팥혈류|renal blood flow|kidney blood flow'],
+    ['chest', ['pulse-open-map4'], '골반혈류|pelvic blood flow'],
+    ['chest', ['pulse-open-map5'], '다리혈류|양다리혈류|하지혈류|다리혈류량|leg blood flow'],
+    ['chest', ['pulse-open-29'], '복부맥파|복강동맥맥파|celiac pulse|abdominal pulse'],
+    ['chest', ['pulse-open-45'], '골반맥파|왼쪽골반맥파|왼골반맥파|pelvic pulse|left pelvic pulse'],
+    ['chest', ['pulse-open-51'], '오른쪽골반맥파|오른골반맥파|right pelvic pulse'],
+    ['chest', ['pulse-open-44'], '다리맥파|왼쪽다리맥파|왼다리맥파|leg pulse|left leg pulse'],
+    ['chest', ['pulse-open-50'], '오른쪽다리맥파|오른다리맥파|right leg pulse'],
     ['chest', ['pulse-open-8'], '오른손목맥파|오른쪽손목맥파|right wrist pulse'],
     [
       'chest',
@@ -2378,7 +2398,8 @@
     }
     function command(k, node) {
       if (k === 'heart-clear') return command('deselect');
-      if (k === 'chest-inside' || k === 'pulse-heart') return command('heart-four');
+      if (k === 'chest-inside' || k === 'pulse-heart' || k === 'perfusion-heart')
+        return command('heart-four');
       if (k === 'chest-pulse' || k === 'heart-pulse') return command('pulse-open-current');
       if (k === 'tract-slice') {
         if (!st.section) tab('layers');
@@ -2946,6 +2967,7 @@
                 '#world/chest',
                 '#world/heart',
                 '#world/pulse',
+                '#world/perfusion',
                 '#world/digest',
               ].includes(location.hash))
           )
@@ -3064,15 +3086,17 @@
       homeHash();
     }
     function homeHash() {
-      const next = S.PulseView.active(st)
-        ? '#world/pulse'
-        : st.heartMode
-          ? '#world/heart'
-          : st.multi
-            ? '#world/layers'
-            : ['tract', 'chest', 'digest'].includes(st.preset)
-              ? '#world/' + st.preset
-              : '#world';
+      const next = S.PerfusionView.active(st)
+        ? '#world/perfusion'
+        : S.PulseView.active(st)
+          ? '#world/pulse'
+          : st.heartMode
+            ? '#world/heart'
+            : st.multi
+              ? '#world/layers'
+              : ['tract', 'chest', 'digest'].includes(st.preset)
+                ? '#world/' + st.preset
+                : '#world';
       try {
         root.history.replaceState(root.history.state, '', next);
       } catch {
@@ -3088,6 +3112,7 @@
         '#world/chest',
         '#world/heart',
         '#world/pulse',
+        '#world/perfusion',
         '#world/digest',
       ].includes(location.hash)
         ? location.hash.slice(7)
@@ -3123,8 +3148,10 @@
       if (system) {
         linkedView = false;
         if ($('dialog').open) panels.close();
-        if (system === 'pulse') {
-          if (!S.PulseView.active(st)) command('pulse-open-current');
+        if (system === 'perfusion') {
+          if (!S.PerfusionView.active(st)) command('pulse-open-map');
+        } else if (system === 'pulse') {
+          if (st.heartMode !== 'pulse') command('pulse-open-current');
         } else if (system === 'heart') {
           if (!st.heartMode || S.PulseView.active(st)) command('heart-four');
         } else if (st.preset !== system || st.multi || st.heartMode) command('preset-' + system);

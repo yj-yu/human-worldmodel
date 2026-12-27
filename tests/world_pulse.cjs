@@ -141,7 +141,7 @@ const alternative = P.tree(),
   load = alternative.rows[17].load;
 load.r1 = load.r2 = load.resistance / 2;
 const other = P.response(alternative, 63, 83);
-for (const id of [1, 5, 8, 15, 22, 36, 38, 48, 54]) {
+for (const id of [1, 5, 8, 15, 22, 29, 36, 38, 44, 45, 48, 50, 51, 54]) {
   const u = id === 1 ? 0 : 1;
   let high = -Infinity,
     low = Infinity,
@@ -150,7 +150,10 @@ for (const id of [1, 5, 8, 15, 22, 36, 38, 48, 54]) {
     const a = reference.at(id, u, i / 256),
       b = fine.at(id, u, i / 256);
     near(a.delta, b.delta, 0.01);
-    near(a.flow, b.flow, 0.003);
+    // The additional celiac probe carries the combined inflow to
+    // three terminal branches. Refining the grid changes its peak
+    // sample by up to 0.00422 mL/s at the reference settings.
+    near(a.flow, b.flow, id === 29 ? 0.005 : 0.003);
     high = Math.max(high, a.delta);
     low = Math.min(low, a.delta);
     max = Math.max(max, Math.abs(a.delta - other.at(id, u, i / 256).delta));
@@ -161,11 +164,11 @@ for (const id of [1, 5, 8, 15, 22, 36, 38, 48, 54]) {
 // Surface stations and pulse strength come from the same model. With
 // the visibility aid off there must be no displacement of the atlas.
 const mesh = S.PulseMesh.mesh();
-assert.equal(mesh.byKey.size, 32);
-assert.equal(mesh.locations.size, 9);
-assert.equal(mesh.arterial, 76249);
-assert.equal(mesh.isolated.triangles, 152370);
-assert.equal(new Set(mesh.row).size, 37);
+assert.equal(mesh.byKey.size, 33);
+assert.equal(mesh.locations.size, 14);
+assert.equal(mesh.arterial, 76370);
+assert.equal(mesh.isolated.triangles, 152608);
+assert.equal(new Set(mesh.row).size, 38);
 const { vertices: v } = mesh.isolated,
   frame = (phase, emphasis = false, branches = false, run = reference) =>
     mesh.frame({ run, phase, emphasis, branches }, 300);
@@ -177,6 +180,11 @@ const samples = [
   [5, 31.897],
   [22, 107.156],
   [8, 102.343],
+  [29, 55.25],
+  [44, 112.084],
+  [50, 112.084],
+  [45, 100.542],
+  [51, 100.542],
   [36, 68.992],
   [38, 72.38],
   [48, 179.008],
@@ -203,7 +211,7 @@ for (let j = 0; j < mesh.arterial; j++) {
   main.add(v[12 * j + 10] & 4095);
   if (j % 19 === 0) near(mesh.arrival[j], reference.at(id, u, 0).ms, 0.00002);
 }
-assert.equal(main.size, 32);
+assert.equal(main.size, 33);
 for (const i of mesh.full.indices.subarray(mesh.isolated.indices.length)) {
   const kind = v[12 * i + 10];
   assert.equal(kind >> 12, 27);
