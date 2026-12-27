@@ -195,6 +195,24 @@ landscape and nearby structures. The moving crowd and real water flow
 are outside this effect. The camera tests project the four corners of
 each tank through both views and check rejection from behind the rim.
 
+### Close grass and woodland
+
+The level beds come from the grass triangles in each island mesh. A
+56 cm grid follows the upper bed where sheets overlap. We exclude nearby
+paving, pool floors and other surfaces, leave the edges clear and skip
+the picnic blankets while they are in use. The grid does not change path
+lengths, terrain or camera clearance. It describes an illustration, not
+an inventory of species, planting density or maintenance.
+
+A seeded, repeating texture of curved leaves covers each bed. Within
+21 m, a single instanced draw adds tapered blades that move with the
+scene clock. The tips disappear into the texture at the edge of the
+visible range. Tree bases use the park soil level, including the 21 cm
+difference between Seonyudo's base sheet and its path datum. The scene
+test checks each walking corridor against the grid, inspects the trunk
+bases and verifies that returning to the same lens reuses the buffer
+and gives the same plants.
+
 ### Visitors on the footpaths
 
 Each park draws 46 fictional passers-by on two offset lanes. We round the turns,

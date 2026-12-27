@@ -2,7 +2,7 @@
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
 // every 38 cm or less at the centre, 36 cm either side, and at both ends.
 const assert = require('node:assert/strict');
-for (const mod of 'math walkway_motion home_gait home_sun han_data han_parks han_route han_geometry han_steps han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_transit han_green han_signs han_pavilions han_wetland han_garden han_yanghwa han_ichon han_naru han_visitors han_walkers han_football han_stage han_lights han_vehicles han_motion han_shaders han_render'.split(
+for (const mod of 'math walkway_motion home_gait home_sun han_data han_parks han_route han_geometry han_steps han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_transit han_green han_meadow han_signs han_pavilions han_wetland han_garden han_yanghwa han_ichon han_naru han_visitors han_walkers han_football han_stage han_lights han_vehicles han_motion han_shaders han_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -103,6 +103,63 @@ for (const key of ['nodeul', 'seonyudo']) {
         grid.get(id).push(row);
         samples.push(row);
       }
+  }
+  {
+    // Grass follows the authored beds, not a rectangle around the lens.
+    const field = S.HanMeadow;
+    const beds = field.field(g, mainMesh);
+    assert.equal(field.thatch().length, 4 * field.size ** 2);
+    assert.deepEqual(field.thatch(), field.thatch());
+    if (!g.nodeul) {
+      const roots = green.trees.filter((t) => t.p[1] === S.HanCity.soil(g));
+      assert.ok(roots.length > 1300);
+      for (const { p } of roots) {
+        const under = beds.bed(Math.round(p[0] / field.cell), Math.round(p[2] / field.cell));
+        if (under) assert.ok(p[1] < under.y + 0.001);
+      }
+    }
+    const blades = field.tuft();
+    assert.ok(blades.indices.length > 300 && blades.vertices.every(Number.isFinite));
+    for (let i = 0; i < blades.vertices.length; i += 12) {
+      assert.equal(blades.vertices[i + 9], H.M.grassBlade);
+      assert.ok(blades.vertices[i + 1] < 0.079);
+    }
+    for (const { x, z, h } of samples) {
+      const q = beds.bed(Math.round(x / field.cell), Math.round(z / field.cell));
+      if (q) assert.ok(Math.abs(q.y - h) > 0.081);
+    }
+    let buffers = 0,
+      draws = 0,
+      plants;
+    const patch = field.create(g, mainMesh, (mesh, kind) => {
+      assert.equal(kind, 8);
+      assert.ok(mesh.indices.length);
+      buffers++;
+      return {
+        place(a) {
+          plants = Array.from(a);
+        },
+        draw() {
+          draws++;
+        },
+      };
+    });
+    const eye = g.nodeul ? [-231, 6, -172] : [-212, 11, -120];
+    const camera = { ...C.initial(g), ...C.viewpoint(eye, H.add(eye, [1, -0.3, 0.3])) };
+    const shot = C.optic(g, camera, {}, 827, 491, false, [0, 0]);
+    patch.draw({}, shot);
+    assert.ok(plants.length > 200 && plants.length % 7 === 0);
+    const first = plants;
+    for (let i = 0; i < plants.length; i += 7) {
+      const [x, y, z] = plants.slice(i, i + 3);
+      assert.ok(P.gap(shot.eye, [x, y, z]) <= field.radius + 0.001);
+      near(beds.bed(Math.round(x / field.cell), Math.round(z / field.cell)).y, y);
+    }
+    patch.draw({}, shot);
+    assert.deepEqual(plants, first);
+    patch.draw({}, { ...shot, eye: H.add(shot.eye, H.up, 38) });
+    assert.equal(buffers, 1);
+    assert.equal(draws, 2);
   }
   // Sparse vertical rays can pass either side of a rail. Clip every
   // solid triangle to each nearby inclined walking prism instead. Its
@@ -453,6 +510,8 @@ for (const key of ['nodeul', 'seonyudo']) {
   const poses = new Set();
   for (const setting of ['quiet', 'park', 'festival']) {
     const { mesh, light, anchor, people } = S.HanStage.create(g, setting);
+    const mats = S.HanMeadow.clearings(g, mesh);
+    assert.equal(mats.length, g.nodeul && setting === 'park' ? 38 : 0);
     assert.ok(anchor.every(Number.isFinite));
     assert.equal(anchor[3] > 0, setting === 'festival');
     if (setting === 'quiet') {

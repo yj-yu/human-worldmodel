@@ -269,6 +269,18 @@ void main(){
   N.xz=r*N.xz;
   P+=aPlacement.xyz;
   if(A==18||A==52||A==63)C*=aTint;
+ }else if(uKind==8){
+   // Preserve a common root across colour passes. Let distant blades
+   // sink into the ground instead of switching off at a tile boundary.
+   vec2 k=vec2(cos(aPlacement.w),sin(aPlacement.w));
+   mat2 r=mat2(k,vec2(-k.y,k.x));
+   P.xz=r*P.xz;N.xz=r*N.xz;
+   float wind=.86*sin(dot(aPlacement.xz,vec2(.79,.44))+1.78*uClock)+.36*sin(dot(aPlacement.xz,vec2(.17,-.82))+2.93*uClock);
+   float fade=1.-smoothstep(7.,21.,distance(uEye,aPlacement.xyz));
+   P.xz+=vec2(.012,.007)*U.y*wind;
+   P.y=mix(-.009,P.y,fade);
+   P+=aPlacement.xyz;
+   C*=aTint*mix(.73,1.124,U.y);
  }else if(uKind==3){
   // Geographic buildings share a unit box. Instance attributes encode
   // east/height/south, azimuth and full width, height and depth.
@@ -343,6 +355,19 @@ void main(){if(A==13&&sprig(U).a<.46)discard;}`;
   // Metre-scale basket weave. Fade each joint independently as the
   // bricks become narrower than a pixel. Use the same bond in motion.
   const bond = `
+// The same world-space fibres and worn patches survive a switch to
+// motion rendering. Keep blades in a cooler green with dry tips.
+uniform highp sampler2D uThatch;
+vec3 lawn(vec2 q,vec3 base){
+  vec2 p=mat2(.903,.43,-.43,.903)*q;
+  vec3 bed=texture(uNoise,p*.0173).rgb-.5;
+  vec3 tuft=texture(uNoise,(p+.74*bed.gb)*.147).rgb-.5;
+  vec3 fleck=texture(uThatch,p*.390625+.145*bed.xy).rgb-vec3(.461,.480,.443);
+  float yellow=smoothstep(.11,.67,bed.r+.56*bed.g+.43*tuft.b);
+  vec3 v=base*mix(vec3(.80,.893,.87),vec3(.985,.926,.965),yellow);
+  v*=.978+.168*bed.b+.12*bed.g+.185*tuft.r+.18*tuft.g;
+  return v*(1.+.89*fleck);
+}
 vec3 basket(vec3 c,vec2 uv){
  vec2 q=uv/.216,w=fwidth(q);
  float flip=mod(dot(floor(q),vec2(1.)),2.);
@@ -835,10 +860,9 @@ void main(){
    ao=.83+.18*mass;
    emission=.191*smoothstep(.55,.67,breakup.r)*paved;
  }else if(A==1){
-   float mulch=texture(uNoise,P.xz*.003).g;
-   col*=.79+.265*mulch+.14*variation+.21*grainy;
-   col*=.92+.16*texture(uNoise,P.xz*.58).a;
-   col.gb+=vec2(.052,.037)*(breakup.g-.50);
+   col=lawn(P.xz,col);
+ }else if(A==74){
+   ao=.81+.22*U.y;
  }else if(A==55){
    col=footballTurf(U,col);
  }else if(A==2||A==9){
@@ -906,6 +930,12 @@ void main(){
    col*=1.+.25*(texture(uNoise,p*vec2(.366,.017)).r-.5)+.12*grainy-.36*seam(p.y*(A==23?3.:6.35),.022);
  }else if(A==10||A==11||A==16||A==20){
     float sparkle=texture(uNoise,pt*2.6).g-.5;
+    if(A==20){
+      vec2 bark=U*vec2(3.07,.17);
+      bark.x+=.125*(texture(uNoise,U*.067).g-.5);
+      vec3 grooves=texture(uNoise,bark).rgb-.5;
+      col*=.84+.34*grooves.g+.29*grooves.r+.21*grooves.b+.11*texture(uNoise,bark*2.).a;
+    }
     col*=1.+.45*grainy+.38*variation+.28*sparkle;
     if(A==16){
       vec2 block=U*vec2(.67,1.18);block.x+=.46*floor(block.y);
@@ -917,7 +947,6 @@ void main(){
       col=mix(col,col*vec3(.63,.79,.4),.66*(1.-smoothstep(.1,3.29,level))*smoothstep(.21,.78,stain));
     }
     if(A==20){
-      col*=.91+texture(uNoise,U*vec2(1.7,.074)).r*.22;
       if(C.b>.75){
         // Dark lenticels interrupt the paper-like birch bark.
         vec2 b=vec2(U.x+.29*P.z,U.y+.037*grainy+.102*P.x);
@@ -1075,6 +1104,7 @@ void main(){
  }
  float cosine=max(0.,dot(n,uSun));
  if(A==73)cosine=.36+.64*abs(dot(n,uSun));
+ if(A==74)cosine=.31+.68*abs(dot(n,uSun));
  if(A==42)cosine=.32+.68*abs(dot(n,uSun));
  if(isTree)cosine=.36+.61*cosine;
  if(A==26)cosine=.16+.8*cosine;
@@ -1178,7 +1208,9 @@ void main(){
    vec2 c=texture(uCover,uCrop.xy+P.xz*uCrop.zw).rg;
    col=mix(mix(vec3(.49,.58,.36),vec3(.193,.337,.183),c.x),vec3(.46,.49,.49),c.y);
  }else if(A==1){
-   col*=.82+.197*texture(uNoise,P.xz*.008).g;
+   col=lawn(P.xz,col);
+ }else if(A==74){
+   beam=.31+.68*abs(dot(n,uSun));
  }else if(A==55){
    col=footballTurf(U,col);
  }else if(A==65||A==66){

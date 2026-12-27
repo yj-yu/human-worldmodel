@@ -124,6 +124,7 @@
         'uStreet',
         'uDepth',
         'uPool',
+        'uThatch',
       ].entries()) {
         if (u[k]) gl.uniform1i(u[k], i);
       }
@@ -144,7 +145,7 @@
       return tex;
     }
     function pixels(unit, src, size = 256, height = size) {
-      texture(unit, unit === 0 || unit === 10 || unit === 11);
+      texture(unit, unit === 0 || unit === 10 || unit === 11 || unit === 15);
       if (src instanceof Uint8Array)
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, src);
       else if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
@@ -357,6 +358,7 @@
       const baseMesh = main.finish(),
         trimMesh = extras.finish();
       const sight = Cam.obstacles(g, baseMesh, trimMesh);
+      const meadow = S.HanMeadow.create(g, baseMesh, upload);
       const base = upload(baseMesh, 0, false, release, true),
         detail = upload(trimMesh);
       const distant = greens ? S.HanMetro.trees(greens.distant, upload) : null;
@@ -377,6 +379,7 @@
             setting,
             anchor,
             people,
+            cover: S.HanMeadow.clearings(g, mesh),
             solid: mesh.indices.length ? upload(mesh) : null,
             glow: light.indices.length ? upload(light) : null,
           };
@@ -390,6 +393,7 @@
         previous = '';
       }
       pixels(0, noise());
+      pixels(15, S.HanMeadow.thatch(), S.HanMeadow.size);
       pixels(1, greens?.atlas());
       pixels(2, S.HanSigns?.atlas(g));
       const garden = g.nodeul ? null : S.HanGarden?.finishes();
@@ -617,7 +621,10 @@
             gl.clear(gl.DEPTH_BUFFER_BIT);
           }
           for (const mesh of world) mesh.draw(u, null, mirror || draft, view.vp, focus);
-          if (!mirror && front) detail.draw(u, null, false, view.vp, focus);
+          if (!mirror && front) {
+            detail.draw(u, null, false, view.vp, focus);
+            meadow?.draw(u, view, activity.cover);
+          }
           if (!fixed) motion?.draw(u, mirror, view.vp);
           if (!mirror || !software) distant?.draw(u, view.vp, draft ? 0.004 : mirror ? 0.0027 : 0.00055);
           urban.draw(u, null, mirror || draft, view.vp);

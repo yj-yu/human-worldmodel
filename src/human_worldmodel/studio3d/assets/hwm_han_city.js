@@ -203,9 +203,12 @@
   }
   // A shallow riprap toe and a separate coping cap preserve the mapped
   // outline. For surface heights use the authored park level, never the DSM.
+  function soil(g) {
+    return g.ground - (g.nodeul ? 0 : 0.21);
+  }
   function terrain(m, g) {
     const { outline } = g,
-      y = g.ground - (g.nodeul ? 0 : 0.21);
+      y = soil(g);
     const coast = H.area(outline) > 0 ? outline : outline.slice().reverse();
     const loop = [...coast, coast[0]].map((q) => at(q, y));
     const sheet = g.nodeul ? m.sheet : (...args) => S.HanGarden.surface(m, ...args);
@@ -216,7 +219,9 @@
     const fill = (ids, c, mat, height) => {
       for (const id of ids) sheet(g.way(id), y + height, c, mat);
     };
-    fill(g.wood, 0x687d42, M.grass, 0.023);
+    // Canopy shade comes from the tree-light map. Keep its planting
+    // boundary close to the lawn colour at eye height.
+    fill(g.wood, g.nodeul ? 0x97a55a : 0x879d58, M.grass, 0.023);
     fill(g.lawns, 0xa8ba61, M.grass, 0.03);
     if (g.nodeul) {
       fill([1279933075], 0xa6a29b, M.road, 0.042);
@@ -423,6 +428,7 @@
   S.HanCity = Object.freeze({
     eastPlaza,
     forestLevel,
+    soil,
     relief,
     context,
     terrain,

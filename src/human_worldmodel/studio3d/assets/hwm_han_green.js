@@ -144,7 +144,43 @@
     m.tri(a, a + 1, a + 2);
     m.tri(a, a + 2, a + 3);
   }
+  // Flare the trunk where it meets the soil. Bark grooves follow the
+  // circumference even when the upper stem tapers or leans.
+  function stem(m, p, h, r, color, angle) {
+    const count = 8;
+    const rings = [
+      [-0.075, 1.82, 0.55],
+      [0.095, 1.31, 0.84],
+      [Math.min(0.69, h * 0.18), 0.965, 1],
+      [h * 0.67, 0.43, 0.94],
+    ];
+    for (const [k, [lift, scale, tone]] of rings.entries()) {
+      for (let i = 0; i <= count; i++) {
+        const a = angle + (tau * i) / count;
+        const rib = 1 + 0.16 * Math.cos(3 * a + angle) - 0.11 * Math.sin(4 * a);
+        const x = Math.cos(a),
+          z = Math.sin(a);
+        const radius = r * scale * (k < 2 ? rib : 1);
+        const q = [p[0] + x * radius, p[1] + lift, p[2] + z * radius];
+        const normal = H.unit([x, k === 0 ? 0.69 : k === 1 ? 0.31 : 0.02, z]);
+        const at = m.vertex(
+          q,
+          normal,
+          rgb(color, tone * (1.33 - 0.33 * rib)),
+          M.bark,
+          (tau * i * r) / count,
+          lift,
+        );
+        if (!k || !i) continue;
+        const j = at - count - 1;
+        m.tri(j - 1, at - 1, j);
+        m.tri(at - 1, at, j);
+      }
+    }
+  }
   function create(g) {
+    const soil = S.HanCity.soil(g);
+    const plant = (p) => (p[1] === g.ground ? [p[0], soil, p[2]] : p);
     const rand = random(g.nodeul ? 32628 : 4178);
     const colors = [0x87a980, 0x8baf96, 0x96ac87, 0xc9bb9a, 0x7c998c, 0xa0bd85, 0xbdb6a1, 0xd5ae84, 0xa5b197];
     // Shared atlas quad. The bottom of the stroke lies a little above
@@ -210,10 +246,18 @@
       return false;
     }
     function tree(p, h, k = 0, shade = select(), w = 0, bark = null) {
-      trees.push({ p, h, k, shade, bark, w: w || h * (k === 2 ? 0.42 : 0.68 + rand() * 0.34), seed: rand() });
+      trees.push({
+        p: plant(p),
+        h,
+        k,
+        shade,
+        bark,
+        w: w || h * (k === 2 ? 0.42 : 0.68 + rand() * 0.34),
+        seed: rand(),
+      });
     }
     function cover(p, h, k = 4, w = h * (1.28 + rand() * 1.02), c = 0xd8dfb3) {
-      clumps.push({ p, h, k, w, c });
+      clumps.push({ p: plant(p), h, k, w, c });
     }
     function outsideAll(x, z) {
       return barriers.every((fn) => !fn(x, z));
@@ -352,12 +396,13 @@
         const a = seed * tau;
         const trunk = bark ?? (k === 1 && rand() > 0.64 ? 0xb9b4a6 : rand() < 0.55 ? 0x625042 : 0x776453);
         const width = clamp(0.0189 * h, 0.091, 0.34);
-        m.rod(p, add(p, up, h * 0.67), width, trunk, M.bark, 6, width * 0.43);
+        if (Math.abs(p[1] - soil) < 0.1 && h > 1.82) stem(m, p, h, width, trunk, a);
+        else m.rod(p, add(p, up, h * 0.67), width, trunk, M.bark, 6, width * 0.43);
         const f = transform(p, a);
         for (let j = 0; j < 3; j++) {
           const t = a + (pi * j) / 3;
-          const q = add(start, [Math.cos(t) * w * 0.08, 0, Math.sin(t) * w * 0.08]);
-          card(m, q, w * (0.89 + rand() * 0.16), h * (0.74 + rand() * 0.11), t, shade, k);
+          // Anchor all three branch bases inside the physical trunk.
+          card(m, start, w * (0.89 + rand() * 0.16), h * (0.74 + rand() * 0.11), t, shade, k);
           const b = f(Math.sin(2 * t) * w * 0.24, h * (0.49 + 0.19 * rand()), Math.cos(2 * t) * w * 0.24);
           extras.rod(add(p, up, h * (0.17 + j * 0.083)), b, width * 0.58, trunk, M.bark, 5, width * 0.19);
           card(
