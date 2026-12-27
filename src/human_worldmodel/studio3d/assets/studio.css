@@ -70704,3 +70704,163 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #w-thermal #wht-traces button:is(:focus-visible,:hover){background:#183648;border-color:currentColor}
 #wht-traces small{font-size:11px;color:#bcd0de}
 #wht-traces b{font-weight:550;font-size:14px}
+
+/* Regional sweating and the magnified eccrine gland */
+#w-thermal[data-sweat=true] #wht-space::before{left:41%}
+#wht-section{position:absolute;right:0;width:59%;bottom:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:2px;container-type:inline-size}
+#wht-micro{position:relative;isolation:isolate;overflow:hidden}
+#wht-skin{display:block;position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(ellipse at 50% 49%,#5370903a,transparent 71%);pointer-events:auto;touch-action:none;cursor:grab;outline-offset:-2px}
+#wht-skin:focus-visible{outline:2px solid #89e2de}
+#wht-skin[data-turn]{cursor:grabbing}
+#wht-leaders{position:absolute;inset:0;pointer-events:none;opacity:.84}
+#wht-leaders path{stroke-width:1.05}
+#wht-micro button{position:absolute;padding:2px 7px;min-height:24px;font-size:11px;background:#0c2033dd;color:#aee9e3}
+#wht-microtitle{position:absolute;left:7px;bottom:6px;color:#c1d4e3;font-size:11px}
+#wht-bar{position:absolute;bottom:10px;right:10px;display:flex;align-items:end;justify-content:center;border:solid #d8e6ec;border-width:0 1px 1px;height:5px;padding-bottom:3px;white-space:nowrap;font-size:10px;color:#f4fcff;text-shadow:0 1px 4px #041626}
+#wht-tissue{display:flex;justify-content:center;gap:4px;align-items:center}
+#w-thermal[data-sweat=true] #wht-scale{right:auto;left:calc(20.5% + 54px);transform:translateX(-50%);gap:4px}
+#w-thermal[data-sweat=true] #wht-scale i{width:clamp(47px,10cqw,105px)}
+#w-thermal[data-sweat=true] #wht-k0 b{color:#88efdb}
+#w-thermal[data-sweat=true] #wht-k1 b{color:#bae6ed}
+#w-thermal [data-w=ht-g-patch]{color:#97e8e3;border-color:#437570}
+@container(max-width:645px){
+ #w-thermal[data-sweat=true] #wht-tools{left:calc(20.5% - 51px)}
+ #w-thermal[data-sweat=true] #wht-scale{left:5px;top:49px;bottom:auto;font-size:9px}
+ #w-thermal[data-sweat=true] #wht-scale i{width:43px}
+ #w-thermal[data-sweat=true] #wht-note{font-size:10px}
+ #wht-top>strong{display:none}
+}
+@container(max-width:459px){
+ #wht-top{inset-inline:4px}
+ #w-thermal #wht-modes{gap:3px}
+ #wht-top .w-research-link{font-size:10px}
+ #w-thermal[data-sweat=true] #wht-note{font-size:10px}
+ #w-thermal[data-sweat=true] #wht-hint{line-height:1.26}
+ #w-thermal[data-sweat=true] #wht-k2 b{font-size:11px}
+}
+@container(max-width:350px){
+ #w-thermal #wht-modes{gap:2px}
+ #w-thermal #wht-modes button{font-size:10px;padding-inline:3px}
+ #wht-top a.w-research-link{font-size:0;gap:0}
+ #wht-top a.w-research-link svg{display:block;width:16px;height:20px}
+}
+@container(max-width:243px){
+ #wht-section #wht-tissue button{min-height:26px;padding-inline:4px;font-size:10px}
+ #wht-section #wht-micro button{padding-inline:3px;font-size:10px;min-height:22px}
+ #wht-section #wht-tissue{gap:2px}
+}
+@container(max-width:178px){
+ #wht-section #wht-tissue button{padding-inline:3px;font-size:9px}
+ #wht-section #wht-micro button{font-size:9px}
+}
+#w-thermal[data-sweat=true] #wht-alert{z-index:3;pointer-events:none}
+#w-thermal[data-compact=true][data-sweat=true] #wht-scale{display:none}
+#wht-patchView{position:absolute;inset:41px 0 2px;display:grid;grid-template-columns:44% minmax(0,1fr);gap:4px}
+#wht-papers{position:relative;overflow:hidden;container-type:inline-size;font-size:12px}
+#wht-sheets{position:absolute;inset:0;overflow:hidden}
+#wht-absorb,#wht-iodine{position:absolute;background:#0c2132e8;border:1px solid #3c615e;display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 5px;max-width:80%;border-radius:9px;color:#80ecd8;padding:6px 9px;line-height:1.12}
+#wht-absorb{top:7px;left:5px}
+#wht-iodine{bottom:9px;right:4px;color:#ffb078;border-color:#6e5749}
+#wht-papers strong{font-size:19px;font-weight:600}
+#wht-papers small{font-size:11px;color:#d7e6ec;flex:1 0 100%}
+#wht-papers span{font-size:11px}
+#wht-turn{position:absolute;bottom:10px;left:6px}
+#wht-lab{
+ align-self:stretch;min-height:0;overflow:auto;pointer-events:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ background:linear-gradient(160deg,#112c40,#0b1a2b 74%);border:1px solid #365468;border-radius:13px;
+ padding:clamp(7px,1.6cqw,17px);container-type:inline-size;
+}
+#wht-lab strong{font-size:16px;font-weight:600;color:#e3f3fa}
+#wht-lab small{font-size:11px;font-weight:400;color:#aec9dc;display:block}
+.wht-labrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+#wht-lab .wht-picker{margin:10px 0 13px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#wht-lab :is(p,span){font-size:11px;color:#bfd4e3;line-height:1.42}
+#wht-lab p{margin:7px 0}
+#wht-lab>small{color:#91b2c7}
+.wht-dots{display:flex;align-items:center;gap:6px}
+.wht-dots i{color:#7eeed6;font-size:11px;font-style:normal}
+.wht-dots i:nth-child(2){color:#ffb078}
+.wht-dots i:nth-child(3){color:#bfccff}
+.wht-dots i:before{content:"";display:inline-block;background:currentColor;width:6px;height:6px;margin-inline-end:4px}
+.wht-dots i:nth-child(3):before{transform:rotate(45deg)}
+#wht-patchPlot{display:block;margin-top:8px}
+#wht-patchIndex,#wht-patchStats,#wht-future{display:grid;gap:4px}
+#wht-patchIndex{grid-template-columns:repeat(4,minmax(0,1fr))}
+#wht-patchStats{grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0}
+#wht-patchStats>div,#wht-future>div,#wht-modelScore{background:#172f42;color:#bcdbed;padding:6px;border-radius:7px;min-width:0}
+#wht-patchStats strong{font-size:14px;display:block}
+#wht-stat0 strong{color:#88e8d4}
+#wht-stat1 strong{color:#cbceff}
+#w-thermal #wht-lab input{width:100%;height:28px;appearance:auto;accent-color:#77ead4;cursor:pointer;margin:2px 0}
+#wht-future{grid-template-columns:1fr 1fr;margin:11px 0;font-size:11px}
+#wht-future strong{display:inline-block;margin:4px 1px;color:#7eeed6;font-size:19px}
+#wht-modelScore{margin:12px 0}
+#wht-modelScore strong{display:block;color:#ffd398;font-size:18px;margin:5px 0}
+#wht-modelScore strong small{display:inline}
+@container(max-width:600px){
+ #wht-patchView{grid-template-columns:37% minmax(0,1fr);gap:3px}
+}
+@container(max-width:427px){
+ #wht-patchView{grid-template-columns:33% minmax(0,1fr)}
+}
+@container(max-width:308px){
+ #wht-lab strong{font-size:14px}
+ #wht-lab #wht-patchStats{grid-template-columns:1fr 1fr}
+ #wht-lab #wht-patchStats strong{font-size:12px}
+ #wht-lab :is(p,small,span){font-size:10px}
+ #wht-lab .wht-picker{margin-block:7px}
+ #wht-lab button{font-size:10px;padding-inline:3px}
+ #wht-lab #wht-future strong{font-size:15px}
+}
+@container(max-width:254px){
+ #wht-papers :is(#wht-absorb,#wht-iodine){max-width:none;inset-inline:4px;font-size:10px;text-align:center;padding:5px}
+ #wht-papers #wht-iodine{bottom:46px}
+ #wht-papers small,#wht-papers span{font-size:10px}
+ #wht-papers strong{font-size:14px}
+ #wht-papers #wht-turn{left:50%;transform:translateX(-50%)}
+}
+@container(max-height:303px){
+ #wht-patchView{top:33px;grid-template-columns:40% minmax(0,1fr)}
+ #wht-absorb,#wht-iodine{padding:3px 6px}
+ #wht-absorb{top:0}
+ #wht-iodine{bottom:0}
+ #wht-papers strong{font-size:13px}
+}
+@container(max-width:645px){
+ #w-thermal[data-sweat=true] #wht-scale{transform:none;gap:3px;font-size:9px}
+}
+#w-thermal #wht-top :is(#wht-basepaper,#wht-paper) .w-research-link{display:inline-flex;align-items:center;white-space:nowrap}
+#w-thermal[data-sweat=true][data-compact=true] #wht-cards{grid-template-columns:1fr auto 1fr;gap:3px}
+#w-thermal[data-sweat=true][data-compact=true] #wht-last{display:block;grid-column:3}
+#w-thermal[data-sweat=true][data-compact=true] #wht-readout{flex-wrap:wrap}
+#w-thermal[data-sweat=true] #wht-tools{white-space:nowrap}
+#w-thermal[data-sweat=true] #wht-microtitle{padding:2px 5px;border-radius:4px;background:#112638bf}
+#w-thermal[data-sweat=true] #wht-micro{border-radius:14px}
+#w-thermal[data-sweat=true] #wht-totals>div{padding-inline:2px}
+@container(max-height:424px) and (min-height:369px){
+ #w-thermal[data-sweat=true] #wht-totals{display:grid}
+ #w-thermal[data-sweat=true] #wht-totals small{font-size:9px}
+ #w-thermal[data-sweat=true] #wht-totals b{font-size:10px}
+}
+@container(max-width:438px){
+ #w-thermal[data-sweat=true] #wht-readout{flex-wrap:wrap;justify-content:center}
+ #w-thermal[data-sweat=true] #wht-note{margin-inline:0}
+ #w-thermal[data-sweat=true] #wht-readout button svg{display:none}
+ #w-thermal[data-sweat=true] #wht-tools{gap:2px;left:calc(20.5% - 46px)}
+ #w-thermal[data-sweat=true] #wht-tools button{min-width:29px}
+}
+#wht-lab #wht-offsetError{font-size:17px;font-weight:600;color:#ffd398}
+#wht-lab #wht-calibrate .wht-picker{margin:7px 0}
+#wht-lab #wht-future{margin-top:7px}
+#wht-lab .wht-labrow>strong{margin-right:2px}
+@container(max-width:535px){
+ #w-thermal[data-sweat=true]:not([data-compact=true]) #wht-scale{top:calc(50% - 26px);left:1px;flex-direction:column-reverse;width:25px;height:auto;padding:2px;gap:2px}
+ #w-thermal[data-sweat=true] #wht-scale i{transform:rotate(-90deg);margin-block:17px;width:35px;height:4px}
+}
+#w-thermal[data-sweat=true][data-compact=true] #wht-target select{max-width:min(18cqw,84px)}
+#w-thermal[data-sweat=true][data-compact=true] #wht-micro button{min-height:18px;font-size:9px;padding:1px 3px}
+@container(max-width:495px) and (max-height:303px){
+ #w-thermal[data-sweat=true][data-compact=true] #wht-target select{max-width:13cqw}
+ #w-thermal[data-sweat=true][data-compact=true] .wht-reading span{font-size:9px}
+ #w-thermal[data-sweat=true][data-compact=true] #wht-caption{font-size:8px}
+}

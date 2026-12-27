@@ -7,7 +7,7 @@
   const N = S.ThermalNetwork;
   const sum = (values) => values.reduce((a, b) => a + b, 0);
   const repeat = (x) => Array(17).fill(x);
-  const modes = ['layers', 'vessels', 'exchange', 'fan', 'records'];
+  const modes = ['layers', 'vessels', 'exchange', 'sweat', 'fan', 'records'];
   const channels = [null, 3, 0, null, null, 1, 2, null, 1, 2, null, null, null, null, null, null, null];
   const fixtures = ['1 Cool', '2 Cool', '1 Warm', '2 Warm', 'fan'];
 

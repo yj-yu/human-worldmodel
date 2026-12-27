@@ -2,6 +2,8 @@
 
 [3D 체온 열기](https://yj-yu.github.io/human-worldmodel/#world/thermal) · [바람 실험](https://yj-yu.github.io/human-worldmodel/#world/thermal/fan) · [실측 비교](https://yj-yu.github.io/human-worldmodel/#world/thermal/records) · [연구 초안](https://yj-yu.github.io/human-worldmodel/research/thermal.html) · [재현 방법](../tools/evidence/REGIONAL_HEAT.md)
 
+[땀샘 단면과 패치 실험](84-sweat.md)에서는 발한 요구량과 증발 한도를 같은 단위로 비교한다.
+
 ## 전신에서 한 곳을 따라가기
 
 1. [전신](https://yj-yu.github.io/human-worldmodel/#world) 아래의 **체온**을 누르거나 `피부 온도 보여줘`를 실행한다. 현재 시각과 일정이 유지된다. 예시에서는 식후 산책 중이다.

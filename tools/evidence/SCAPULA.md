@@ -64,3 +64,7 @@ python -m tools.evidence.scapula "$work/sweat.xlsx" --write
 python -m tools.evidence.thermal_reference
 pytest -q tests/test_scapula.py tests/test_regional_heat.py
 ```
+
+## Additional-person illustration
+
+The [interactive comparison](https://yj-yu.github.io/human-worldmodel/#world/thermal/patch) displays estimates for a hypothetical tenth person. Fit on the nine T1 exercise triplets only. The input shifts both upper-stage means by its difference from the T1 low-stage mean. An optional secondary estimator multiplies this difference by 1.0466274 or 1.4497510 before adding it. Neither option changes stored study observations or the virtual subject's day. Predictions for the slider can extrapolate. The reported held-out errors still use separate eight-person fits. See [the analysis code](scapula.py) and [the user guide](../../docs/84-sweat.md).

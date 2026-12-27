@@ -31,6 +31,7 @@
     ['피부·심부', 'Layers'],
     ['혈관', 'Vessels'],
     ['열 교환', 'Flux'],
+    ['땀샘', 'Sweat'],
     ['바람', 'Fan'],
     ['실측', 'Data'],
   ];
@@ -46,6 +47,10 @@
     exchange: [
       ['피부 혈류', 'Skin flow'],
       ['열 방출', 'Heat loss'],
+    ],
+    sweat: [
+      ['발한 요구량', 'Sweat drive'],
+      ['증발 한도', 'Capacity'],
     ],
     fan: [
       ['일정대로', 'As scheduled'],
@@ -83,9 +88,11 @@
       <div id="wht-top">
         <strong>${icon('heat', 17)}${t('체온', 'Body heat')}</strong>
         <div id="wht-modes">${H.modes.map((k, i) => key('mode-' + k, ...tabs[i])).join('')}</div>
-        <div>${research(t, 'thermal')}${key('wide', '화면 확장', 'Expand view', icon('arrow', 14))}</div>
+        <div><span id="wht-basepaper">${research(t, 'thermal')}</span><span id="wht-paper" hidden>${research(t, 'scapula')}</span>${key('wide', '화면 확장', 'Expand view', icon('arrow', 14))}</div>
       </div>
+      ${S.PatchStudy.markup(t)}
       <div id="wht-space">
+        ${S.SweatView.markup(t)}
         <svg id="wht-guide" aria-hidden="true" width="100%" height="100%">
           <path id="wht-air" stroke="#aadaff" stroke-width="1.5" fill="none" stroke-linecap="round"/>
           <path id="wht-linkA" stroke="${left}" class="wht-lead" fill="none"/>
@@ -150,6 +157,8 @@
             ${key('prev', '이전 구간', 'Previous interval', '‹')}${key('next', '다음 구간', 'Next interval', '›')}
           </div>
           <span id="wht-note"></span>
+          ${key('g-peak', '선택 부위 발한 요구량의 최고점으로 이동', 'Jump to peak demand at selected site', t('최고점', 'Peak'))}
+          ${key('g-patch', '패치와 요오드 종이 실험', 'Sweat patch and iodine study', t('패치 실험', 'Patch study'))}
           ${key('climate', '기온·습도·풍속 일정', 'Edit room conditions', icon('heat', 14) + t('환경', 'Room'))}
           ${key('collar', '목 보온 전환', 'Toggle collar')}
           ${key('configure', '열 모델 설정', 'Thermal settings', icon('sliders', 14) + t('설정', 'Edit'))}
@@ -206,6 +215,7 @@
       if (el.textContent !== s) el.textContent = s;
     };
     const on = (k, v) => buttons[k].setAttribute('aria-pressed', String(v));
+    const gland = S.SweatView.create(ui, buttons, t, st);
     const initial = () => ({ ...B.initialView(), yaw: -0.18, pitch: -0.022 });
     const minutes = t('분', ' min');
     let mode = 'layers',
@@ -243,8 +253,10 @@
       choices = {},
       fan = {},
       target = 1;
+    let lab = false;
+    const sweating = () => mode === 'sweat';
     const studies = () => mode === 'records';
-    const dual = () => active(st) && !reserved;
+    const dual = () => active(st) && !sweating() && !reserved;
     const bodyAt = (x) => dual() && x < root.clientWidth / 2;
     const resetOrbit = () => {
       orbit = initial();
@@ -272,6 +284,7 @@
       st.studyMode = 'thermal';
       st.thermalRoute = '';
       mode = 'layers';
+      lab = false;
       site = 2;
       focus = config = posterior = weather = delta = false;
       target = 1;
@@ -287,13 +300,20 @@
       fit();
     }
     function close() {
+      gland.clean();
+      lab = false;
       st.motion = originalMotion;
       st.thermalRoute = '';
       added = windowAt = day = wind = run = record = frame = context = track = pose = probe = null;
       st.part = null;
     }
     function changeMode(next) {
-      if (mode === next) return;
+      const patch = next === 'patch';
+      if (patch) next = 'sweat';
+      if (mode === next && lab === patch) return;
+      const resume = (lab || patch) && sweating() && next === 'sweat';
+      if (sweating() && mode !== next) gland.clean();
+      lab = patch;
       mode = next;
       weather = delta = false;
       windowAt = null;
@@ -306,13 +326,23 @@
         block = 3;
         hypothesis = 'local';
         site = 1;
+      } else if (sweating()) {
+        if (!resume) site = 3;
       } else if (mode === 'fan') {
         site = target < 0 ? 1 : target;
         fan.at = Math.max(0, st.minute - 5);
       }
-      posterior = site === 3 || site === 1;
+      posterior = lab || site === 3 || site === 1;
       track = studies() ? null : S.WorldStride.sample(st.result.current, st.minute);
-      st.thermalRoute = mode === 'fan' ? '/fan' : studies() ? '/records' : '';
+      st.thermalRoute = lab
+        ? '/patch'
+        : sweating()
+          ? '/sweat'
+          : mode === 'fan'
+            ? '/fan'
+            : studies()
+              ? '/records'
+              : '';
       fit();
       actions.layersChanged();
     }
@@ -339,6 +369,7 @@
     }
     function slider(el) {
       if (!active(st)) return false;
+      if (lab) return gland.study.slider(el);
       if (el === ui.seek) {
         st.motion = false;
         if (studies()) block = el.valueAsNumber;
@@ -385,9 +416,33 @@
     }
     function command(k) {
       if (!active(st)) return false;
+      if (lab && k === 'motion') return true;
       if (k === 'motion') k = 'ht-play';
       if (!k.startsWith('ht-')) return false;
       k = k.slice(3);
+      if (k === 'mode-patch' || k === 'g-patch') {
+        changeMode('patch');
+        return true;
+      }
+      if (k === 'lab-reset') {
+        posterior = true;
+        fit();
+        return true;
+      }
+      if (k === 'g-peak') {
+        const index = gland.peak();
+        if (index) actions.setTime(index);
+        return true;
+      }
+      if (k.startsWith('lab-')) {
+        if (k === 'lab-close') changeMode('sweat');
+        else gland.study.command(k.slice(4));
+        return true;
+      }
+      if (k.startsWith('g-')) {
+        gland.handle(k.slice(2));
+        return true;
+      }
       if (k.startsWith('ref-')) {
         const i = others[Number(k.slice(4)) % 3];
         if (i != null) choose(i);
@@ -417,7 +472,7 @@
         choices.collar = !choices.collar;
         day = null;
       } else if (k === 'play') {
-        if (track) {
+        if (track || (sweating() && !lab)) {
           actions.play(false);
           st.motion = !st.motion;
         }
@@ -427,7 +482,9 @@
       } else if (k === 'prev' || k === 'next') {
         block = Math.max(0, Math.min(record.series.length - 1, block + (k === 'prev' ? -1 : 1)));
       } else if (k === 'back') {
-        if (weather || config) config = weather = false;
+        if (lab) changeMode('sweat');
+        else if (weather || config) config = weather = false;
+        else if (sweating() && gland.back()) return true;
         else if (focus || st.view.zoom !== 1 || orbit.zoom !== 1) {
           focus = false;
           fit();
@@ -437,6 +494,7 @@
       return true;
     }
     function advance(dt) {
+      if (sweating() && !lab) gland.advance(dt);
       if (track) phase = S.WorldStride.advance(phase, track, dt * 0.45);
       return false;
     }
@@ -445,6 +503,10 @@
         day = null;
         run = st.result.current;
         signature = '';
+      }
+      if (lab) {
+        probe = { values: [null, null] };
+        return;
       }
       if (studies()) {
         record = H.measured(trial, hypothesis);
@@ -462,7 +524,7 @@
         if (!wind || wind.id !== id)
           wind = { ...H.trace(run, { ...choices, fan: { ...fan, region: region() } }), id };
       }
-      probe = H.pair(day, wind, mode, st.minute, delta);
+      probe = sweating() ? gland.inspect(day, st.minute, site) : H.pair(day, wind, mode, st.minute, delta);
     }
 
     ui.seek.addEventListener('pointerdown', (e) => {
@@ -496,7 +558,7 @@
           range[0].push(r.low[site]);
           range[1].push(r.high[site]);
         } else {
-          const p = H.pair(day, wind, mode, i, delta);
+          const p = sweating() ? { values: gland.values(i) } : H.pair(day, wind, mode, i, delta);
           for (let j = 0; j < 2; j++) series[j].push(p.values[j]?.[site]);
         }
       }
@@ -564,6 +626,8 @@
         breeze = mode === 'fan',
         exchange = mode === 'exchange';
       H.modes.forEach((k) => on('mode-' + k, k === mode));
+      gland.toggle(sweating(), lab);
+      if (lab) return;
       for (const [i, o] of [...ui.site.options].entries()) {
         o.disabled = !valid(i) || (study && (i === 8 || i === 9));
         o.hidden = o.disabled;
@@ -580,7 +644,8 @@
       ui.sex.value = choices.sex;
       ui.fat.value = String(choices.fat);
       buttons.configure.hidden = buttons.collar.hidden = study;
-      buttons.change.hidden = study || breeze || exchange;
+      buttons.change.hidden = study || breeze || exchange || sweating();
+      if (sweating()) buttons.collar.hidden = !config;
       buttons.climate.hidden = study || breeze;
       on('change', delta);
       on('climate', weather || appended());
@@ -602,10 +667,17 @@
       on('rotate', posterior);
       ui.scope.value = String(target);
       buttons.pulse.disabled = st.minute + 5 > run.n;
-      buttons.play.hidden = !track;
+      buttons.play.hidden = !track && !sweating();
       on('play', st.motion);
       buttons.play.innerHTML = icon(st.motion ? 'pause' : 'play', 14);
       title(buttons.play, st.motion ? t('동작 정지', 'Pause movement') : t('동작 재생', 'Play movement'));
+      if (sweating())
+        title(
+          buttons.play,
+          st.motion
+            ? t('흐름 정지', 'Pause flow')
+            : t('분비관의 흐름과 동작 재생', 'Play duct flow and movement'),
+        );
       ui.config.hidden = !config;
       ui.series.hidden = config || weather;
       ui.weather.hidden = !weather;
@@ -629,7 +701,7 @@
         const v = data[i],
           scale = M.scales[mode][i];
         set(card.children[0], t(...captions[mode][i]));
-        const number = study || delta ? sign(v, 2) : show(v, exchange ? 0 : 2);
+        const number = study || delta ? sign(v, 2) : show(v, sweating() ? 3 : exchange ? 0 : 2);
         set(card.children[1], number);
         set(card.children[2], scale.unit);
       }
@@ -772,6 +844,7 @@
                     )),
         );
       }
+      if (sweating()) gland.describe(read, probe, name(site));
       ui.hint.hidden = config || weather;
       readings();
       if (!config && !weather) graph();
@@ -786,6 +859,7 @@
       if (run !== st.result.current) signature = '';
       const id = [
         mode,
+        lab,
         site,
         st.minute,
         trial,
@@ -811,8 +885,8 @@
         compute();
         const riding = track?.group.riding,
           running = track?.group.running;
-        track = studies() ? null : S.WorldStride.sample(run, st.minute);
-        if (!track) st.motion = false;
+        track = studies() || lab ? null : S.WorldStride.sample(run, st.minute);
+        if (!track && (!sweating() || lab)) st.motion = false;
         if (
           !focus &&
           !posterior &&
@@ -838,16 +912,30 @@
       const split = root.clientHeight < 304;
       root.dataset.side = side ? 'right' : 'left';
       root.dataset.compact = String(split);
-      buttons.side.hidden = !split;
+      buttons.side.hidden = !split || sweating();
       const height = ui.dock.offsetHeight;
       head = ui.top.offsetHeight + 10;
       foot = split ? 4 : height + 10;
       reserved = split ? ui.dock.offsetWidth + 9 : 0;
       ui.space.style.inset = head + 'px ' + reserved + 'px ' + foot + 'px 0';
+      if (lab) {
+        ui.patchView.style.top = head + 'px';
+        reserved = gland.study.width();
+        foot = 8;
+      } else if (sweating()) {
+        const top = ui.cards.offsetHeight + 6;
+        ui.section.style.top = top + 'px';
+        reserved += ui.section.offsetWidth;
+        gland.draw();
+      }
       const build = (i) => M.material(mode, i, probe.values[i], site, pose, delta);
-      frame = [build(0), build(1)];
+      frame = sweating() ? [build(0)] : [build(0), build(1)];
+      if (lab) {
+        frame[0].levels = [0.83, 0.83, 0.42, 0.5, 0, 0, 0, 0];
+        delete frame[0].regional;
+      }
       if (light) {
-        for (const f of frame) if (f.regional.tissue === 1) f.levels = [1, 0, 0, 0.7, 0, 0, 0, 0];
+        for (const f of frame) if (f.regional?.tissue === 1) f.levels = [1, 0, 0, 0.7, 0, 0, 0, 0];
         if (mode === 'layers') frame[1].levels = [0.1, 0.92, 0.42, 0, 0.96, 0, 0, 0];
       }
     }
@@ -856,19 +944,30 @@
     const centerY = (h) => (h + head - foot + 17) / 2;
     function aim(view, w, h) {
       const narrow = w - reserved < 205;
-      const pos = focus ? marker() : [0, track?.group.riding ? 0.815 : 0.855, 0];
+      const entire = lab && h - head > (w - reserved) * 2.27;
+      const pos = lab
+        ? entire
+          ? [0, 0.953, 0]
+          : [0, 1.22, -0.09]
+        : focus
+          ? marker()
+          : [0, track?.group.riding ? 0.815 : 0.855, 0];
       const basis = B.frame({ ...view, x: 0, y: 0, zoom: 1 }, 0.795, 1.825);
       const [x, y] = basis.project(pos);
-      const span = focus
-        ? [0.34, 0.45]
-        : track?.group.riding
-          ? [1.41, 2.03]
-          : track?.group.running
-            ? [1.44, 1.96]
-            : track
-              ? [1.11, 1.89]
-              : [0.782, 1.79];
-      const banner = ui.cards.offsetHeight + (narrow ? 4 : 2);
+      const span = lab
+        ? entire
+          ? [0.645, 2.43]
+          : [0.62, 1.11]
+        : focus
+          ? [0.34, 0.45]
+          : track?.group.riding
+            ? [1.41, 2.03]
+            : track?.group.running
+              ? [1.44, 1.96]
+              : track
+                ? [1.11, 1.89]
+                : [0.782, 1.79];
+      const banner = lab ? 12 : ui.cards.offsetHeight + (narrow ? 4 : 2);
       const k =
         view.zoom * Math.min((w - reserved) / span[0], Math.max(38, h - head - foot - banner - 27) / span[1]);
       return {
@@ -889,6 +988,10 @@
     // without moving the observation point or changing the airflow target.
     function readings() {
       const selected = [];
+      if (sweating()) {
+        others = [];
+        return;
+      }
       const consider = (candidates) => {
         for (const k of candidates) {
           if (k === site || !valid(k) || !probe.values.every((p) => Number.isFinite(p?.[k]))) continue;
@@ -970,6 +1073,10 @@
       }
     }
     function annotate(current) {
+      if (lab) {
+        gland.study.annotate(current);
+        return;
+      }
       const width = current.width,
         px = marker(),
         guide = ui.guide;
@@ -1041,6 +1148,7 @@
         choices,
         dual: dual(),
         playing: st.motion,
+        sweat: sweating() ? gland.info() : null,
         phase,
         posterior,
         region: region(),
@@ -1079,7 +1187,7 @@
       reference: () => context?.view,
       options: () => (active(st) ? frame[dual() ? 1 : side] : {}),
       pick: (p) => {
-        if (p?.region != null) choose(p.region, false);
+        if (!lab && p?.region != null) choose(p.region, false);
       },
     };
   }

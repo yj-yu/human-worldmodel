@@ -88,12 +88,13 @@
     return { demand: demand / 5, effective: effective / 5 };
   }
   // Interactive estimate for an additional person. Training uses only
-  // the three trial-one exercise means. The study comparison separately
+  // trial-one exercise means and optional slopes. The study separately
   // refits these means with the evaluated participant held out.
-  function estimate(rate, first = S.ScapulaData.visits.patch[0]) {
+  function estimate(rate, first = S.ScapulaData.visits.patch[0], slopes = [1, 1]) {
     if (!Number.isFinite(rate) || rate < 0 || first.length !== 4 || !first.every(Number.isFinite))
       return null;
-    return [2, 3].map((i) => Math.max(0, first[i] + rate - first[1]));
+    if (slopes.length !== 2 || !slopes.every((x) => Number.isFinite(x) && x >= 0)) return null;
+    return [2, 3].map((i) => Math.max(0, first[i] + (rate - first[1]) * slopes[i - 2]));
   }
   S.SweatBudget = Object.freeze({ minute, timeline, windowMean, estimate });
 })(globalThis.HWMStudio);

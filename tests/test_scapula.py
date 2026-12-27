@@ -35,6 +35,10 @@ def test_nonnegative_prediction_constant_training_and_missing_person():
     p = s.forecast(vals)
     np.testing.assert_array_equal(p["personal"][2], [0, 0])
     np.testing.assert_array_equal(p["slope"][2], [1, 1])
+    np.testing.assert_array_equal(s.sensitivity(np.full((3, 3), 0.1)), [0, 0])
+    np.testing.assert_allclose(
+        s.sensitivity(np.array([[1, 2, 6], [2, 4, 4], [3, 6, 2]])), [2, 0]
+    )
     with pytest.raises(ValueError):
         s.forecast(np.full((5, 3), np.nan))
     with pytest.raises(ValueError):
@@ -74,6 +78,7 @@ def test_exercise_only_calibration_and_separate_body_loss():
                 model["mae"] - c["models"]["population"]["mae"], abs=2e-7
             )
             assert model["better"] + model["worse"] <= c["n"]
+    assert report["new_person"]["t1_slopes"] == pytest.approx([1.0466274, 1.449751])
     assert comp["models"]["personal"]["better"] == 8
     assert comp["models"]["personal"]["mae"] == pytest.approx(0.4090909)
     assert report["mass"]["models"]["personal"]["difference"] == pytest.approx(
@@ -151,3 +156,31 @@ def test_sweat_water_equivalents_and_rolling_patch():
         check=True,
         timeout=20,
     )
+
+
+def test_bilingual_paper_tracks_both_visit_sets_and_replay_clocks():
+    from tools.evidence import scapula_paper as draft
+
+    data = draft.load()
+    doc = draft.PAPER.read_text(encoding="utf-8")
+    assert doc == draft.render()
+    assert "default-src 'none'" in doc and "<script" not in doc and "noindex" in doc
+    for lang in ("ko", "en"):
+        part = doc.split(f'<article lang="{lang}">')[1].split("</article>")[0]
+        assert part.count("<section>") == 4 and part.count("<table>") == 3
+        assert "../#world/thermal/patch" in part and "../#world/thermal/sweat" in part
+        assert (
+            "554fab9/tools/evidence/SCAPULA_PROTOCOL.md" in part
+            and data["source"] in part
+        )
+        for sample in ("paired", "all_patches", "mass"):
+            places = 1 if sample == "mass" else 3
+            for x in data[sample]["interval"]:
+                assert draft.num(x, places) in part
+            for key in ("population", "personal"):
+                assert draft.num(data[sample]["models"][key]["mae"], places) in part
+        for k, model in data["replay"]["pause"]["loss"].items():
+            if k.startswith("female"):
+                continue
+            for timing in ("blocks", "elapsed"):
+                assert draft.num(model[timing]["mae"], 1) in part

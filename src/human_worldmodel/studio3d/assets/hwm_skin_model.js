@@ -113,7 +113,7 @@
     subcutis: [0, -0.00073, 0.000088],
   };
 
-  function buildSkinModel(startId, coarse = false) {
+  function buildSkinModel(startId, coarse = false, single = false) {
     const { sin, cos, PI, sqrt, max, abs } = Math,
       turn = 2 * PI;
     const byKey = new Map();
@@ -175,7 +175,7 @@
       };
       // Keep the material tied to local features while rotating or peeling
       // the model. Each shape stores four coordinates per detailed vertex.
-      if (!coarse) geometry.fibers = new Float32Array(coords);
+      if (single || !coarse) geometry.fibers = new Float32Array(coords);
       const sections = solids.map(({ first, last, start, m }) => ({
         id,
         key,
@@ -207,7 +207,7 @@
     function vertex(p, light = 1, a = 0, b = 0, c = 0, d = 0) {
       pts.push(...p);
       shades.push(light);
-      if (!coarse) coords.push(a, b, c, d);
+      if (single || !coarse) coords.push(a, b, c, d);
     }
     function strip(n, m, fn, flip = false, wrap = false) {
       const index = pts.length / 3,
@@ -341,8 +341,8 @@
     // Coordinates in this separate illustration are in millimeters. Use
     // the same undulating boundary for both sides of each interface.
     const front = 0.4,
-      rear = -1.38,
-      w = 2.44;
+      rear = single ? -0.285 : -1.38,
+      w = single ? 0.8 : 2.44;
     const pit = (x, z, rx, rz) => Math.exp(-((x / rx) ** 2 + (z / rz) ** 2));
     const pores = [
       [-1.19, 0.416, 0.091, 0.066],
@@ -381,9 +381,11 @@
         nu = Math.min(112, Math.round(nu * 0.43));
         nv = max(6, Math.round(nv * 0.36));
       }
-      const sx = (u) => (2 * u - 1) * w,
+      const sx = (u) => (single ? 2 * u * w : (2 * u - 1) * w),
         sz = (v) => face + (rear - face) * v;
       function side(x, z, v, h = 1, wall = 0) {
+        // Recess the cut plane to expose the distal duct and pore.
+        if (single && face === front) z -= 0.074 * pit(x - 0.486, z - front, 0.088, 0.17);
         const bottom = low(x, z),
           length = high(x, z) - bottom;
         vertex([x, bottom + length * v, z], h, v, (1 - v) * length, v * length, wall);
@@ -393,10 +395,155 @@
       const levels = coarse ? 3 : 10;
       strip(nu, levels, (u, v) => side(sx(u), face, v, 0.89 + 0.11 * sin(v * PI)));
       strip(nu, levels, (u, v) => side(sx(u), rear, v, 0.91), true);
-      for (const dir of [-1, 1]) strip(nv, levels, (u, v) => side(dir * w, sz(u), v, 0.94), dir < 0);
+      for (const dir of [-1, 1])
+        strip(nv, levels, (u, v) => side(dir * w + (single ? w : 0), sz(u), v, 0.94), dir < 0);
       finish();
       return { cols: nu + 1, rows: nv + 1 };
     }
+    // A small cut face around the same primary gland. Coordinates here are
+    // millimetres. The two viewing resolutions share a single surface and
+    // centreline. This schematic has no site-specific density information.
+    function glandBlock() {
+      const base = (x, z) => -0.743 + 0.023 * sin(x * 6 + z);
+      begin();
+      slab(top, seam, front, 132, 28);
+      end('epidermis');
+      begin();
+      slab(seam, lower, front, 132, 28);
+      end('dermis');
+      begin();
+      slab(lower, base, front - 0.081, 74, 20);
+      for (let row = 0; row < 2; row++) {
+        for (let x = 0.05 + row * 0.044; x < 1.57; x += 0.114 + 0.046 * rnd()) {
+          const r = 0.071 + 0.024 * rnd(),
+            y = lower(x, 0.367) - row * 0.105 - 0.053 + 0.024 * rnd();
+          ellipsoid([x, y, 0.374 + 0.04 * rnd()], [r, 0.098, r], 0.07, 0.93, 15, 11, 3);
+        }
+      }
+      end('subcutis');
+
+      // Split the arterial and venous limbs below the avascular epidermis.
+      // End both limbs on the same crest, without crossing the basal ridge.
+      const tips = [];
+      for (let i = 2; i < 156; i++) {
+        const x = i * 0.01;
+        const y = seam(x, front);
+        if (y >= seam(x - 0.01, front) && y > seam(x + 0.01, front) && (x < 0.469 || x > 0.565))
+          tips.push([x, y - 0.063, 0.429]);
+      }
+      for (const sign of [-1, 1]) {
+        const root = (x) => [x, -0.405 + 0.035 * sin(x * 8 - 1) + sign * 0.031, 0.454 + sign * 0.028];
+        const upper = (x) => [
+          x,
+          0.633 + 0.051 * cos(x * 5) - 0.032 * sin(x * 9) + 0.009 * sin(29 * x + sign) + 0.021 * sign,
+          0.422 + 0.012 * sign,
+        ];
+        begin();
+        tube((t) => root(1.6 * t), 0.025, 105, 16, 1);
+        tube((t) => upper(1.6 * t), 0.011, 92, 12, 1);
+        for (const x of [0.211, 1.381]) {
+          const offset = sign * 0.033;
+          const mid = x + offset;
+          tube(
+            spline([
+              root(mid),
+              [mid - 0.031, -0.251, 0.446],
+              [mid + 0.083, -0.081, 0.442],
+              [mid + 0.082, 0.14 + offset, 0.431],
+              [mid - 0.02, 0.23, 0.471],
+              [mid - 0.069, 0.413, 0.436],
+              upper(mid + 0.029),
+            ]),
+            (t) => 0.0155 - 0.006 * t,
+            56,
+            13,
+            1,
+          );
+        }
+        for (const tip of tips) {
+          const [x, y, z] = tip,
+            d = 0.021 * sign;
+          tube(
+            spline([
+              upper(x + d),
+              [
+                x + 0.008 + 0.049 * sin(x * 13) + d,
+                0.784 + 0.039 * sin(x * 9 + sign * 0.42),
+                z + 0.019 * cos(5 * x),
+              ],
+              [x + d + 0.028 * cos(9 * x), y - 0.115 + 0.014 * sign, z],
+              [x + d, y - 0.018, z],
+              [x + d * 0.61, y - 0.003, z],
+              tip,
+            ]),
+            (t) => 0.008 - 0.0035 * t,
+            30,
+            9,
+            2,
+          );
+        }
+        const d = sign * 0.032;
+        tube(
+          spline([
+            root(0.627 + d),
+            [0.568 + d, -0.283, 0.465],
+            [0.554 + d, -0.134, 0.517],
+            [0.614 + d, 0.047, 0.554],
+            [0.67 + d, 0.185, 0.56],
+            [0.807, 0.27 + d, 0.547],
+            [0.981, 0.312 + d, 0.521],
+            [1.182 + d, 0.24, 0.509],
+            [1.258 + d, 0.083, 0.531],
+            [1.24 + d, -0.19, 0.544],
+            [1.087 + d, -0.264, 0.54],
+            root(1.042 + d),
+          ]),
+          (t) => 0.012 - 0.006 * sin(PI * t),
+          95,
+          12,
+          2,
+        );
+        end(sign < 0 ? 'arteriole' : 'venule');
+      }
+      // Fine neural branch beside the coil. No neural signal is inferred.
+      begin();
+      tube(
+        spline([
+          [0.04, -0.63, 0.455],
+          [0.116, -0.478, 0.526],
+          [0.373, -0.271, 0.542],
+          [0.435, -0.107, 0.52],
+          [0.515, 0.086, 0.501],
+          [0.611, 0.193, 0.498],
+          [0.716, 0.176, 0.495],
+        ]),
+        (t) => 0.011 - 0.005 * t,
+        51,
+        11,
+        1,
+      );
+      for (let i = 0; i < 4; i++) {
+        const y = i * 0.048;
+        tube(
+          spline([
+            [0.434, -0.107, 0.52],
+            [0.45 + y, -0.14 + y, 0.523],
+            [0.56 + y, -0.172 + 0.418 * y, 0.495 + y * 0.31],
+            [0.686 + y, -0.226 + y, 0.479 + y * 0.4],
+          ]),
+          (t) => 0.006 - 0.003 * t,
+          34,
+          8,
+          1,
+        );
+      }
+      end('ending');
+      begin();
+      eccrine(false);
+      end('sweat');
+      return byKey;
+    }
+    if (single) return glandBlock();
     begin();
     const sheet = slab(top, seam, front, 412, 52);
     end('epidermis');
@@ -673,100 +820,100 @@
     }
     end('pili');
     begin();
-    // Control points in micrometres for a blind-ended secretory coil.
-    // Uniform cubic B-splines keep successive turns smooth, with enough
-    // clearance for the full diameter of the tubule. This is a diagram.
-    const coil = [
-      [838, -42, 585],
-      [824, -54, 520],
-      [788, -87, 477],
-      [756, -144, 482],
-      [758, -201, 520],
-      [796, -244, 563],
-      [856, -266, 603],
-      [926, -264, 635],
-      [988, -231, 656],
-      [1018, -167, 654],
-      [1011, -108, 620],
-      [998, -84, 559],
-      [1013, -102, 497],
-      [1053, -146, 467],
-      [1114, -172, 475],
-      [1169, -150, 510],
-      [1195, -95, 553],
-      [1191, -29, 594],
-      [1160, 32, 633],
-      [1108, 74, 669],
-      [1043, 80, 694],
-      [984, 57, 682],
-      [957, 51, 625],
-      [962, 61, 562],
-      [961, 92, 506],
-      [921, 137, 491],
-      [866, 148, 525],
-      [816, 128, 569],
-      [773, 84, 611],
-      [749, 24, 648],
-      [754, -41, 680],
-      [798, -91, 697],
-      [860, -105, 676],
-      [899, -96, 622],
-      [910, -85, 557],
-      [892, -90, 494],
-      [854, -133, 465],
-      [847, -197, 478],
-      [885, -247, 509],
-      [945, -273, 546],
-      [1013, -271, 584],
-      [1071, -241, 621],
-      [1101, -185, 654],
-      [1095, -120, 666],
-      [1078, -66, 636],
-      [1076, -55, 573],
-      [1081, -62, 510],
-      [1114, -28, 469],
-      [1153, 23, 485],
-      [1166, 73, 529],
-      [1145, 119, 580],
-      [1096, 151, 628],
-      [1032, 159, 669],
-      [965, 142, 702],
-      [915, 92, 716],
-      [899, 27, 695],
-      [909, -13, 642],
-      [915, -11, 575],
-      [894, 23, 521],
-      [844, 63, 499],
-      [779, 69, 515],
-      [735, 28, 551],
-      [725, -37, 587],
-      [745, -105, 619],
-      [789, -161, 645],
-      [852, -189, 663],
-      [916, -177, 652],
-      [949, -159, 601],
-      [957, -152, 538],
-      [956, -175, 480],
-      [976, -232, 466],
-      [1030, -264, 480],
-      [1086, -250, 515],
-      [1132, -213, 558],
-      [1165, -160, 602],
-      [1177, -98, 644],
-      [1154, -41, 680],
-      [1096, -8, 692],
-      [1037, -2, 663],
-      [1006, -12, 606],
-      [1007, -10, 540],
-      [1048, 15, 497],
-      [1085, 66, 505],
-      [1068, 122, 539],
-      [1016, 164, 567],
-      [947, 192, 576],
-      [884, 217, 546],
-      [846, 269, 506],
-    ].map((p) => p.map((x) => x * 0.001));
     function eccrine(second) {
+      // Control points in micrometres for a blind-ended secretory coil.
+      // Uniform cubic B-splines keep successive turns smooth, with enough
+      // clearance for the full diameter of the tubule. This is a diagram.
+      const coil = [
+        [838, -42, 585],
+        [824, -54, 520],
+        [788, -87, 477],
+        [756, -144, 482],
+        [758, -201, 520],
+        [796, -244, 563],
+        [856, -266, 603],
+        [926, -264, 635],
+        [988, -231, 656],
+        [1018, -167, 654],
+        [1011, -108, 620],
+        [998, -84, 559],
+        [1013, -102, 497],
+        [1053, -146, 467],
+        [1114, -172, 475],
+        [1169, -150, 510],
+        [1195, -95, 553],
+        [1191, -29, 594],
+        [1160, 32, 633],
+        [1108, 74, 669],
+        [1043, 80, 694],
+        [984, 57, 682],
+        [957, 51, 625],
+        [962, 61, 562],
+        [961, 92, 506],
+        [921, 137, 491],
+        [866, 148, 525],
+        [816, 128, 569],
+        [773, 84, 611],
+        [749, 24, 648],
+        [754, -41, 680],
+        [798, -91, 697],
+        [860, -105, 676],
+        [899, -96, 622],
+        [910, -85, 557],
+        [892, -90, 494],
+        [854, -133, 465],
+        [847, -197, 478],
+        [885, -247, 509],
+        [945, -273, 546],
+        [1013, -271, 584],
+        [1071, -241, 621],
+        [1101, -185, 654],
+        [1095, -120, 666],
+        [1078, -66, 636],
+        [1076, -55, 573],
+        [1081, -62, 510],
+        [1114, -28, 469],
+        [1153, 23, 485],
+        [1166, 73, 529],
+        [1145, 119, 580],
+        [1096, 151, 628],
+        [1032, 159, 669],
+        [965, 142, 702],
+        [915, 92, 716],
+        [899, 27, 695],
+        [909, -13, 642],
+        [915, -11, 575],
+        [894, 23, 521],
+        [844, 63, 499],
+        [779, 69, 515],
+        [735, 28, 551],
+        [725, -37, 587],
+        [745, -105, 619],
+        [789, -161, 645],
+        [852, -189, 663],
+        [916, -177, 652],
+        [949, -159, 601],
+        [957, -152, 538],
+        [956, -175, 480],
+        [976, -232, 466],
+        [1030, -264, 480],
+        [1086, -250, 515],
+        [1132, -213, 558],
+        [1165, -160, 602],
+        [1177, -98, 644],
+        [1154, -41, 680],
+        [1096, -8, 692],
+        [1037, -2, 663],
+        [1006, -12, 606],
+        [1007, -10, 540],
+        [1048, 15, 497],
+        [1085, 66, 505],
+        [1068, 122, 539],
+        [1016, 164, 567],
+        [947, 192, 576],
+        [884, 217, 546],
+        [846, 269, 506],
+      ].map((p) => p.map((x) => x * 0.001));
       const scale = second ? 0.793 : 1;
       const path = second
         ? coil.map(([x, y, z]) => [
@@ -1248,5 +1395,8 @@
     return byKey;
   }
 
-  studio.Skin = Object.freeze({ buildSkinModel });
+  studio.Skin = Object.freeze({
+    buildSkinModel,
+    buildEccrineBlock: (coarse = false) => buildSkinModel(0, coarse, true),
+  });
 })(typeof window !== 'undefined' ? window : globalThis);

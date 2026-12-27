@@ -161,7 +161,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "pupil.html", reports / "outdoor.html", reports / "wrist.html",
         reports / "flow.html", reports / "night.html", reports / "turn.html",
         reports / "nocturnal.html", reports / "daytime.html", reports / "achilles.html",
-        reports / "hand.html", reports / "oxygen.html", reports / "thermal.html", reports / "index.html",
+        reports / "hand.html", reports / "oxygen.html", reports / "thermal.html",
+        reports / "scapula.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -3223,6 +3224,110 @@ def test_whole_body_heat_uses_the_day_and_keeps_its_study_clock_separate_offline
     click("region-chest")
     assert read()["thermal"] is None and read()["minute"] == 30
     assert not read()["shaderErrors"]
+    assert not requests and not any(event.is_set() for event in started.values())
+
+
+def test_whole_body_sweat_tracks_skin_and_separates_patch_calibration_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1360, "height": 860})
+    page.goto(base + "#world/thermal/sweat", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wht-skin:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+
+    def heat():
+        return page.evaluate(api + ".thermal")
+
+    def tap(key):
+        page.locator(f'#w-thermal [data-w="ht-{key}"]:visible').click()
+
+    def sample():
+        return heat()["sweat"]
+
+    def patch():
+        return sample()["patch"]
+
+    first = page.text_content("#w-events")
+    assert heat()["mode"] == "sweat" and heat()["site"] == 3
+    assert sample()["demand"] == 0 and sample()["total"]["reference"] > 0
+    assert page.locator('#w-thermal a[href="./research/scapula.html"]').is_visible()
+    tap("g-peak")
+    assert heat()["minute"] == 61 and sample()["demand"] > 0
+    page.fill("#wht-seek", "45")
+    tap("climate")
+    for key, value in [("degrees", "33"), ("rh", "70"), ("velocity", "0.2"), ("duration", "15")]:
+        page.fill("#wht-" + key, value)
+    tap("apply")
+    assert heat()["appended"] and heat()["minute"] == 60
+    demand, limit = heat()["values"]
+    assert demand == pytest.approx(0.357245, abs=1e-5)
+    assert demand > limit > 0 and sample()["effective"] == pytest.approx(limit)
+    total = sample()["total"]
+    assert total["liquid"] > total["sweat"]
+    tap("play")
+    page.wait_for_function(api + ".thermal.sweat.time > 0")
+    tap("play")
+    assert sample()["total"] == total and heat()["minute"] == 60
+    tap("g-detail1")
+    page.focus("#wht-skin")
+    yaw = sample()["yaw"]
+    page.press("#wht-skin", "ArrowLeft")
+    assert sample()["yaw"] < yaw and heat()["minute"] == 60
+    tap("g-layer2")
+    tap("g-detail3")
+    assert sample()["layer"] == 2 and sample()["detail"] == 3
+    page.select_option("#wht-site", "12")
+    assert 0 < sample()["effective"] == sample()["demand"] < heat()["values"][1]
+    assert sample()["total"] == total
+    tap("g-patch")
+    assert page.url == base + "#world/thermal/patch"
+    assert patch()["people"] == 9 and patch()["stage"] == 3
+    assert patch()["mean"] == pytest.approx(2.2343434)
+    assert patch()["spots"] == pytest.approx(6948.22222)
+    assert heat()["values"] == [None, None]
+    for i in (0, 1):
+        assert len(page.get_attribute("#wht-perimeter" + str(i), "d")) > 100
+    tap("lab-stage1")
+    assert patch()["mean"] == pytest.approx(1.0464646)
+    tap("lab-fit")
+    page.fill("#wht-low", "1.85")
+    assert patch()["estimates"] == pytest.approx([2.3671717, 2.8843434])
+    tap("lab-slope")
+    assert patch()["learned"] and patch()["estimates"][1] > 3.2
+    assert heat()["minute"] == 60 and heat().get("budget") is None
+    page.set_viewport_size({"width": 390, "height": 844})
+    tap("lab-close")
+    assert page.url == base + "#world/thermal/sweat"
+    assert heat()["site"] == 12 and sample()["total"] == total and sample()["layer"] == 2
+    tap("g-reset")
+    assert sample()["layer"] == 0 and sample()["detail"] == 0
+    tap("climate")
+    assert page.text_content("#w-events") == first and heat()["minute"] == 45
+    for w, h in [(320, 586), (441, 308), (390, 844), (980, 720), (1360, 860)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function("""() => {
+            const frame = document.querySelector('#wht-skin');
+            const dock = document.querySelector('#wht-dock');
+            const controls = [...document.querySelectorAll('#w-thermal :is(button,a,select,input)')]
+                .filter(e => e.offsetWidth);
+            return frame.clientWidth > 100 && frame.clientHeight > 40 &&
+                dock.scrollWidth <= dock.clientWidth + 1 && controls.length > 15 &&
+                controls.every(e => {
+                    const b = e.getBoundingClientRect();
+                    return b.left >= 0 && b.right <= innerWidth &&
+                        e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
+                });
+        }""")
+    page.fill("#wht-seek", "0")
+    assert heat()["blocked"] == "start" and sample()["total"] is None
+    tap("mode-layers")
+    assert page.evaluate(api + ".columns") == 2
+    assert not page.evaluate(api + ".shaderErrors")
     assert not requests and not any(event.is_set() for event in started.values())
 
 

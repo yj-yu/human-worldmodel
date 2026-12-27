@@ -96,6 +96,14 @@ def data(path):
     return cases, out["patch"][all_patches, :, 1:], inputs
 
 
+def sensitivity(train):
+    """Nonnegative slopes for two higher loads using only paired T1 columns."""
+    if np.ptp(train[:, 0]) == 0:
+        return np.zeros(2)
+    z = train - train.mean(axis=0)
+    return np.maximum(0, z[:, 0] @ z[:, 1:] / (z[:, 0] @ z[:, 0]))
+
+
 def forecast(first):
     """Leave one person out. This interface accepts only the first visits."""
     x = np.asarray(first, dtype=float)
@@ -107,11 +115,7 @@ def forecast(first):
         train = x[np.arange(len(x)) != i]
         mean = train.mean(axis=0)
         pop.append(mean)
-        z = train - mean
-        denom = z[:, 0] @ z[:, 0]
-        slopes.append(
-            np.maximum(0, z[:, 0] @ z[:, 1:] / denom) if denom > 0 else np.zeros(2)
-        )
+        slopes.append(sensitivity(train))
     base = np.array(pop)
     offset = x[:, 0:1] - base[:, 0:1]
     return {
@@ -295,6 +299,10 @@ def analyze(path):
             "sha256": SHA,
             "plan": "554fab9",
             "group": groups,
+            "new_person": {
+                "t1_slopes": sensitivity(cases["patch"][:, 0, 1:]),
+                "n": len(cases["patch"]),
+            },
             "paired": learning(cases["patch"][:, :, 1:], True),
             "all_patches": learning(complete, True),
             "mass": learning(cases["loss"][:, :, 1:], True),
@@ -319,6 +327,14 @@ def display(report):
         "personal": models["personal"]["mae"],
         "difference": models["personal"]["difference"],
         "better": models["personal"]["better"],
+        "slopes": report["new_person"]["t1_slopes"],
+        "secondary": {
+            "error": models["slope"]["mae"],
+            "better": models["slope"]["better"],
+        },
+        "mass": [
+            report["mass"]["models"][k]["mae"] for k in ("population", "personal")
+        ],
         "interval": comp["interval"],
     }
 

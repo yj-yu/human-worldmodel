@@ -8,7 +8,7 @@
     [0, 1.633, 0.09],
     [0, 1.459, 0.06],
     [0.058, 1.29, 0.145],
-    [-0.075, 1.25, -0.127],
+    [0.079, 1.268, -0.127],
     [-0.059, 0.908, 0.129],
     [0.205, 1.251, 0.051],
     [0.232, 1.006, 0.061],
@@ -177,7 +177,14 @@
   const change = { min: -3, max: 3, colors: diverge, unit: '°C' };
   const vessel = { min: 32, max: 38, colors: thermal, unit: '°C' };
   const wind = { min: 26, max: 37, colors: thermal, unit: '°C' };
+  const sweat = {
+    min: 0,
+    max: 1.2,
+    colors: ['5267ba', '389ada', '43dacb', '8ee990', 'ffda73', 'fa8b4a', 'fa516f'],
+    unit: '',
+  };
   const scales = {
+    sweat: [sweat, sweat],
     layers: [temperature, temperature],
     fan: [wind, wind],
     records: [change, change],
