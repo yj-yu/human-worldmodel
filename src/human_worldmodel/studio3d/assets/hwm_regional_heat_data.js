@@ -1,6 +1,6 @@
 /* Skin and room records, Vellei et al., CC BY 4.0, grouped and re-referenced.
- * https://doi.org/10.6084/m9.figshare.21543279.v3
- * https://doi.org/10.6084/m9.figshare.21878520.v1
+ * DOI 10.6084/m9.figshare.21543279.v3
+ * DOI 10.6084/m9.figshare.21878520.v1
  * Five-minute endpoints, see tools/evidence/regional_heat.py.
  * Sensor order chest, upper arm, forearm, then neck where present.
  * Air columns are temperature, mean radiant temperature, RH and speed.

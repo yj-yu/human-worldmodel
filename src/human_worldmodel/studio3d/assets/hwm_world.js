@@ -477,6 +477,7 @@
       ${['steps', 'stepRate'].includes(k) ? btn('run-lab', t('달리기 관절과 힘 (Q)', 'Running mechanics (Q)'), icon('run', 16) + '<span>' + t('달리기 예측', 'Running') + '</span><b>' + t('관절 · 반력', 'Angles · forces') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate'].includes(k) ? btn('evidence', t('평지 걷기 실측과 오차', 'Level walking data and errors'), '<span>' + t('걸음 수 실측과 오차', 'Step data & errors') + '</span><b>CADENCE</b>' + icon('more', 14), 'w-bp-note') : ''}
       ${k === 'sbp' ? btn('evidence', pressureNote, '<span>' + pressureNote + '</span><b>MAE 13.2 mmHg</b>' + icon('more', 14), 'w-bp-note') : ''}
+      ${!big && ['evap', 'ceiling', 'sweat', 'sweatRate'].includes(k) && !S.ThermalView.active(st) ? btn('ht-open', t('17개 부위 체온 보기', 'See all 17 regions'), icon('heat', 15) + t('체온 3D', 'Body heat in 3D'), 'w-inline') : ''}
       ${['evap', 'ceiling', 'sweat', 'sweatRate'].includes(k) ? (big ? '<div data-thermal="full"></div>' : btn('heat-chart', t('열 균형 보기', 'Show heat balance'), '<div data-thermal="summary"></div>', 'w-thermal')) : ''}`;
   }
   function metricRow(k, st) {
@@ -728,6 +729,31 @@
   // Keep the rest verbatim for the same unit, timing and safety checks as Run.
   const bodyViews = [
     ['state', [], '전신|몸전체|전신상태|whole body|full body|body'],
+    [
+      'state',
+      ['ht-open'],
+      '체온|전신체온|피부온도|피부와심부|심부온도|체열|열지도|체온분포|피부열지도|열화상|body temperature|skin temperature|heat map|thermal map|body heat|core temperature',
+    ],
+    [
+      'state',
+      ['ht-open', 'ht-mode-fan'],
+      '목선풍기|선풍기효과|목뒤로바람|목에바람|목냉각|neck fan|neck cooling|fan effect',
+    ],
+    [
+      'state',
+      ['ht-open', 'ht-mode-vessels'],
+      '혈액온도|정맥온도|동맥온도|blood temperature|arterial temperature|venous temperature',
+    ],
+    [
+      'state',
+      ['ht-open', 'ht-mode-exchange'],
+      '열방출|열교환|피부혈류|열손실|heat loss|skin blood flow|heat exchange',
+    ],
+    [
+      'state',
+      ['ht-open', 'ht-mode-records'],
+      '피부온도실측|피부온도실험|체온실험|measured skin temperature|fan study',
+    ],
     [
       'state',
       ['oxy-open'],
@@ -1131,7 +1157,7 @@
       st.studyMode &&
       compact.matches &&
       root.matchMedia(
-        S.HandView.active(st) || S.MuscleOxygenView.active(st)
+        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st)
           ? '(max-width:940px)'
           : '(min-height:541px) and (max-height:732px)',
       ).matches;
@@ -2180,6 +2206,26 @@
       clearTimeout(updateTimer);
       updateTimer = setTimeout(() => compute(false, true), 70);
     }
+    function addHeat(changes) {
+      let event;
+      try {
+        event = D.makeEvent('heat', st.minute, changes);
+        D.check([...st.events, event]);
+      } catch (err) {
+        toast(errorText(err.message, st.l));
+        return null;
+      }
+      play(false);
+      remember();
+      st.example = null;
+      st.editing = -1;
+      st.events = [...st.events, event];
+      st.assumed = [...st.assumed, []];
+      st.minute = event.at + event.duration;
+      st.metric = 'evap';
+      compute();
+      return { snapshot: st.history.at(-1), events: st.events };
+    }
     function addCycling(index) {
       const trial = S.MuscleOxygen.ramp(st, st.minute, index);
       if (trial.error) {
@@ -2586,6 +2632,8 @@
       }
     }
     function command(k, node) {
+      if (k === 'region-thermal' || k === 'detail-thermal') return command('ht-open');
+      if (k === 'ht-wide') return command('expand');
       if (k === 'region-oxygen' || k === 'detail-oxygen') return command('oxy-open');
       if (k === 'oxy-wide') return command('expand');
       if (k === 'region-hand' || k === 'detail-hand') return command('hand-open');
@@ -2772,7 +2820,8 @@
       else if (k === 'pancreas-study' && S.Pancreas.keys.includes(st.part?.key))
         panels.open('challenge-lab', { pancreas: true, structure: st.part.key });
       else if (stage.command(k)) {
-        if (k === 'oxy-open' && st.metric !== 'oxygen') metric('oxygen', false);
+        if (k === 'ht-open' && st.metric !== 'evap') metric('evap', false);
+        else if (k === 'oxy-open' && st.metric !== 'oxygen') metric('oxygen', false);
         else if ((k === 'achilles-open' || k === 'pace-open') && st.metric !== 'stepRate')
           metric('stepRate', false);
         else if (S.PulseView.active(st) && k.startsWith('pulse-open-') && st.metric !== 'flow')
@@ -2909,6 +2958,11 @@
           command('multi');
           action('multi').focus({ preventScroll: true });
         }
+        return;
+      }
+      if (e.key === 'Escape' && S.ThermalView.active(st)) {
+        command('ht-back');
+        $('surface').focus({ preventScroll: true });
         return;
       }
       if (e.key === 'Escape' && S.MuscleOxygenView.active(st)) {
@@ -3179,6 +3233,7 @@
         command,
         play,
         setTime,
+        addHeat,
         addCycling,
         undo,
         layersChanged: () => {
@@ -3195,6 +3250,9 @@
                 '#world/pulse',
                 '#world/perfusion',
                 '#world/oxygen',
+                '#world/thermal',
+                '#world/thermal/fan',
+                '#world/thermal/records',
                 '#world/achilles',
                 '#world/achilles/speeds',
                 '#world/digest',
@@ -3315,27 +3373,29 @@
       homeHash();
     }
     function homeHash() {
-      const next = S.MuscleOxygenView.active(st)
-        ? '#world/oxygen'
-        : S.HandView.active(st)
-          ? '#world/hand' +
-            (st.handAction === 'B5' ? '' : '/' + st.handAction.toLowerCase()) +
-            (st.handBody ? '/body' : '')
-          : S.StancePairView.active(st)
-            ? '#world/achilles/speeds'
-            : S.AchillesView.active(st)
-              ? '#world/achilles'
-              : S.PerfusionView.active(st)
-                ? '#world/perfusion'
-                : S.PulseView.active(st)
-                  ? '#world/pulse'
-                  : st.studyMode
-                    ? '#world/heart'
-                    : st.multi
-                      ? '#world/layers'
-                      : ['tract', 'chest', 'digest'].includes(st.preset)
-                        ? '#world/' + st.preset
-                        : '#world';
+      const next = S.ThermalView.active(st)
+        ? '#world/thermal' + (st.thermalRoute || '')
+        : S.MuscleOxygenView.active(st)
+          ? '#world/oxygen'
+          : S.HandView.active(st)
+            ? '#world/hand' +
+              (st.handAction === 'B5' ? '' : '/' + st.handAction.toLowerCase()) +
+              (st.handBody ? '/body' : '')
+            : S.StancePairView.active(st)
+              ? '#world/achilles/speeds'
+              : S.AchillesView.active(st)
+                ? '#world/achilles'
+                : S.PerfusionView.active(st)
+                  ? '#world/perfusion'
+                  : S.PulseView.active(st)
+                    ? '#world/pulse'
+                    : st.studyMode
+                      ? '#world/heart'
+                      : st.multi
+                        ? '#world/layers'
+                        : ['tract', 'chest', 'digest'].includes(st.preset)
+                          ? '#world/' + st.preset
+                          : '#world';
       try {
         root.history.replaceState(root.history.state, '', next);
       } catch {
@@ -3357,6 +3417,9 @@
               '#world/pulse',
               '#world/perfusion',
               '#world/oxygen',
+              '#world/thermal',
+              '#world/thermal/fan',
+              '#world/thermal/records',
               '#world/achilles',
               '#world/achilles/speeds',
               '#world/digest',
@@ -3398,6 +3461,10 @@
           if (!S.HandView.active(st)) command('hand-open');
           if (st.handAction !== gesture) command('hand-act-' + gesture);
           if (!!st.handBody !== withBody) command('hand-body');
+        } else if (system === 'thermal' || system.startsWith('thermal/')) {
+          const mode = system.split('/')[1] || 'layers';
+          if (!S.ThermalView.active(st)) command('ht-open');
+          command('ht-mode-' + mode);
         } else if (system === 'oxygen') {
           if (!S.MuscleOxygenView.active(st)) command('oxy-open');
         } else if (system === 'achilles/speeds') {

@@ -1,6 +1,7 @@
 """Regional heat scoring and data contracts. No source workbooks or simulator required."""
 
 import json
+import re
 import subprocess
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -10,6 +11,7 @@ import numpy as np
 import pytest
 
 from tools.evidence import regional_heat as h
+from tools.evidence import regional_heat_paper as draft
 
 
 def test_temperature_windows_are_time_aligned_and_never_filled():
@@ -130,3 +132,50 @@ def test_thermal_node_reference_and_conservation():
         check=True,
         timeout=30,
     )
+
+
+def test_thermal_regions_follow_articulation_activity_and_local_forcing():
+    subprocess.run(
+        ["node", str(Path(__file__).with_name("world_regional_heat.cjs"))],
+        check=True,
+        timeout=60,
+    )
+
+
+def test_thermal_paper_reproduces_the_session_errors_and_sensor_traces():
+    study, series = draft.load()
+    doc = draft.PAPER.read_text(encoding="utf-8")
+    assert doc == draft.render()
+    assert "default-src 'none'" in doc and "<script" not in doc
+    assert "noindex" in doc
+    for lang in ("ko", "en"):
+        part = doc.split(f'<article lang="{lang}">')[1].split("</article>")[0]
+        assert part.count("<section>") == 4
+        assert "../#world/thermal/records" in part
+        assert "8518956/tools/evidence/REGIONAL_HEAT_PROTOCOL.md" in part
+        for key in ("fan", "room"):
+            s = study[key]
+            assert s["doi"] in part
+            for model in s["changes"].values():
+                assert draft.num(model["mae"], 3) in part
+        assert draft.num(study["exploratory_neck"]["open"]["mae"], 3) in part
+        assert part.count('data-season="Cool"') == 10
+        assert part.count('data-season="Warm"') == 8
+        lines = re.findall(
+            r'<polyline data-session="([^"]+)" data-curve="(\w+)"[^>]*points="([^"]+)"',
+            part,
+        )
+        assert len(lines) == 8
+        for condition, key, points in lines:
+            xy = np.array(
+                [[float(s) for s in point.split(",")] for point in points.split()]
+            )
+            values = np.asarray(series[condition][key])
+            y = values if key == "collar" else values[:, -1]
+            low, high = (-2.3, 0.5) if condition == "fan" else (-3, 2.5)
+            np.testing.assert_allclose(
+                xy[:, 0], np.linspace(31, 318, y.size), atol=0.0051
+            )
+            np.testing.assert_allclose(
+                xy[:, 1], 177 - (y - low) * 145 / (high - low), atol=0.0051
+            )

@@ -113,6 +113,12 @@
         t('근육', 'Muscle'),
         t('자전거 운동 중의 근육 산소와 혈중 젖산', 'Muscle oxygen and blood lactate while cycling'),
       ],
+      [
+        'thermal',
+        'heat',
+        t('체온', 'Heat'),
+        t('피부와 심부 온도, 바람과 열 교환', 'Skin and deep temperatures, air and heat exchange'),
+      ],
     ];
     return `<div id="w-regions" role="group" aria-label="${t('같은 시각에 신체 구조 바꾸기', 'Explore the body at this time')}">
       ${links.map(([key, symbol, short, label]) => btn('region-' + key, label, icon(symbol, 17) + '<span>' + short + '</span>', 'w-region')).join('')}
@@ -646,6 +652,7 @@
             ${S.StancePairView.markup(t)}
             ${S.HandView.markup(t)}
             ${S.MuscleOxygenView.markup(t)}
+            ${S.ThermalView.markup(t)}
             ${S.LayerViews.guides()}
             ${S.ActionInset.markup(t)}
             ${S.PairOrgans.markup(t)}
@@ -1131,6 +1138,7 @@
   function research(t, topic = '') {
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
+      thermal: ['thermal.html', t('연구와 한계', 'Study')],
       oxygen: ['oxygen.html', t('연구와 한계', 'Study')],
       hand: ['hand.html', t('연구와 한계', 'Study')],
       achilles: ['achilles.html', t('연구와 한계', 'Study')],

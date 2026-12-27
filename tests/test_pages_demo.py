@@ -142,7 +142,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     sources = {name: files[slot][0] for name, slot, *_ in modules}
     for name in ("gait_data", "walkway_motion", "achilles_data", "achilles_speeds", "achilles_mesh"):
         assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
-    for name in ("hand_data", "hand_mesh", "muscle_oxygen_data", "muscle_oxygen_mesh"):
+    for name in ("hand_data", "hand_mesh", "muscle_oxygen_data", "muscle_oxygen_mesh", "arch_mesh"):
         assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
     assert sources["hwm_hand_view.js"] != "hwm_body_geometry.js"
     assert sources["hwm_stance_pair_view.js"] != "hwm_body_geometry.js"
@@ -161,7 +161,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "pupil.html", reports / "outdoor.html", reports / "wrist.html",
         reports / "flow.html", reports / "night.html", reports / "turn.html",
         reports / "nocturnal.html", reports / "daytime.html", reports / "achilles.html",
-        reports / "hand.html", reports / "oxygen.html", reports / "index.html",
+        reports / "hand.html", reports / "oxygen.html", reports / "thermal.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -2809,7 +2809,7 @@ def test_whole_body_regions_observe_the_same_day_and_resolve_view_requests_offli
     def check_controls():
         assert page.evaluate("""() => {
           const nav = document.getElementById('w-regions');
-          return nav.clientWidth >= nav.scrollWidth && nav.children.length === 7 &&
+          return nav.clientWidth >= nav.scrollWidth && nav.children.length === 8 &&
             [...nav.children].every(b => {
               const r = b.getBoundingClientRect();
               return r.left >= 0 && r.right <= innerWidth && r.height >= 26 &&
@@ -3094,6 +3094,136 @@ def test_whole_body_hand_glove_peel_replay_and_edits_offline(staged_page):
     assert page.evaluate(diag + ".minute") == 21
     assert requests == []
     assert not any(event.is_set() for event in started.values())
+
+
+def test_whole_body_heat_uses_the_day_and_keeps_its_study_clock_separate_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1360, "height": 860})
+    page.goto(base + "#world/thermal", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#w-thermal[data-compact=false] #wht-site:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+
+    def read():
+        return page.evaluate(api)
+
+    def thermal():
+        return read()["thermal"]
+
+    def click(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    original = page.text_content("#w-events")
+    first = thermal()
+    assert first["site"] == 2 and first["mode"] == "layers" and read()["columns"] == 2
+    assert first["values"] == pytest.approx([32.11249, 36.71688], abs=1e-4)
+    assert page.locator('#w-thermal a[href="./research/thermal.html"]').is_visible()
+    assert page.locator('#w-regions [aria-pressed=true]').get_attribute("data-w") == "region-thermal"
+    # Pick an unlabelled mesh point from the left leg under a projected guide.
+    marker = page.locator("#wht-line2 circle").bounding_box()
+    page.mouse.click(marker["x"] + marker["width"] / 2, marker["y"] + marker["height"] / 2)
+    assert thermal()["site"] == 12
+    click("ht-ref-0")
+    assert thermal()["site"] == 1
+    page.select_option("#wht-site", "2")
+    assert first["values"] == thermal()["values"]
+    click("ht-play")
+    page.wait_for_function(api + ".thermal.phase !== 12")
+    click("ht-play")
+    assert thermal()["anchor"] != first["anchor"] and read()["minute"] == 45
+    assert first["values"] == thermal()["values"]
+    box = page.locator("#w-surface").bounding_box()
+    for side in (1, 0):
+        x = box["x"] + box["width"] * (0.25 + side / 2)
+        y = box["y"] + box["height"] * 0.37
+        yaw = thermal()["yaw"]
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x - 32, y + 7)
+        page.mouse.up()
+        assert (thermal()["yaw"] != yaw) == (side == 0)
+    click("ht-mode-vessels")
+    click("ht-change")
+    assert thermal()["delta"]
+    page.fill("#wht-seek", "0")
+    assert thermal()["values"] == [0, 0]
+    click("ht-mode-exchange")
+    assert thermal()["blocked"] == "start"
+    page.fill("#wht-seek", "45")
+    assert thermal()["values"][0] > 0 and not thermal()["blocked"]
+    click("ht-mode-fan")
+    assert page.url == base + "#world/thermal/fan"
+    assert thermal()["site"] == 1 and thermal()["values"][0]-thermal()["values"][1] > 1
+    page.select_option("#wht-site", "2")
+    assert thermal()["region"] == 1
+    chest = thermal()["values"]
+    page.select_option("#wht-scope", "-1")
+    assert thermal()["region"] == -1 and thermal()["values"][1] < chest[1]
+    assert thermal()["values"][0] == chest[0]
+    click("ht-pulse")
+    assert read()["minute"] == 50 and thermal()["fans"]["at"] == 45
+    click("ht-mode-records")
+    assert page.url == base + "#world/thermal/records"
+    assert thermal()["values"] == [-1.4923, -0.2719]
+    page.select_option("#wht-hypothesis", "collar")
+    assert thermal()["values"] == [-1.4923, -1.7276]
+    click("ht-next")
+    assert thermal()["study"]["minute"] == 50
+    page.select_option("#wht-room", "1 Cool")
+    assert thermal()["site"] == 2 and thermal()["study"]["n"] == 20
+    page.fill("#wht-seek", "18")
+    assert thermal()["study"]["minute"] == 120 and read()["minute"] == 50
+    assert page.text_content("#w-events") == original
+    click("ht-mode-layers")
+    page.fill("#wht-seek", "45")
+    click("ht-configure")
+    page.select_option("#wht-sex", "female")
+    page.select_option("#wht-fat", "25")
+    assert thermal()["values"] != first["values"]
+    click("ht-climate")
+    page.fill("#wht-degrees", "29.5")
+    page.fill("#wht-duration", "18")
+    for w, h in [(320, 586), (390, 844), (441, 308), (568, 320), (980, 720), (1360, 860)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function(api + f".columns === {1 if h <= 320 else 2}")
+        page.wait_for_function("""() => {
+            const el=[...document.querySelectorAll('#w-thermal :is(input,button,a,select)')]
+              .filter(e=>e.offsetWidth);
+            const nav=document.querySelector('#w-regions').getBoundingClientRect();
+            const d=document.querySelector('#wht-dock');
+            return el.length>=12 && d.scrollWidth<=d.clientWidth+1 && el.every(e=>{
+              const r=e.getBoundingClientRect();
+              return r.left>=0 && r.right<=innerWidth && r.bottom<=nav.top &&
+                [.25,.5,.75].every(t=>e.contains(document.elementFromPoint(r.x+r.width/2,r.top+r.height*t)));
+            });
+        }""")
+        if h <= 320:
+            click("ht-side")
+            assert page.locator("#wht-last").is_visible()
+            click("ht-side")
+    click("ht-apply")
+    assert read()["minute"] == 63 and thermal()["appended"]
+    assert thermal()["budget"]["room"]["temperature"] == 29.5
+    click("ht-climate")
+    assert not thermal()["appended"] and read()["minute"] == 45
+    assert page.text_content("#w-events") == original
+    click("region-state")
+    assert read()["thermal"] is None
+    page.fill("#w-prompt", "기온 32도 습도 60% 30분, 피부 온도 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(api + ".thermal?.minute === 30")
+    room = thermal()["budget"]["room"]
+    assert room["humidity"] == 60 and room["temperature"] == 32
+    assert page.url == base + "#world/thermal"
+    click("region-chest")
+    assert read()["thermal"] is None and read()["minute"] == 30
+    assert not read()["shaderErrors"]
+    assert not requests and not any(event.is_set() for event in started.values())
 
 
 def test_whole_body_muscle_oxygen_keeps_crank_measurement_and_day_separate_offline(staged_page):

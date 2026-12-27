@@ -2,6 +2,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[17개 부위의 피부·심부·혈액 온도](https://yj-yu.github.io/human-worldmodel/#world/thermal)**에서 `기온 32도 습도 60% 30분, 피부 온도 보여줘`를 실행해 보세요. [바람](https://yj-yu.github.io/human-worldmodel/#world/thermal/fan)에서는 목에 바람을 쐬면서 다른 부위의 변화를 비교할 수 있습니다. [조작법과 가정](docs/83-regional-heat.md) · [실험의 관측값과 모델 오차](https://yj-yu.github.io/human-worldmodel/research/thermal.html)
+
 **[실내 자전거와 다리 근육의 산소](https://yj-yu.github.io/human-worldmodel/#world/oxygen)**에서 페달을 돌리며 전신과 다리의 근육·혈관·뼈를 함께 보세요. `실내 자전거 150W 90rpm 12분, 종아리 산소 보여줘`로 모의 일정과 가까운 부하에서 훈련자들의 네 부위 측정값을 비교할 수 있습니다. [일정에 운동 추가하기](docs/82-muscle-oxygen.md) · [혈중 젖산 예측 연구와 한계](https://yj-yu.github.io/human-worldmodel/research/oxygen.html)
 
 **[전신과 오른손을 함께 움직이기](https://yj-yu.github.io/human-worldmodel/#world/hand/b2/body)**에서 어깨와 팔꿈치를 움직이며 손가락을 하나씩 굽혀 보세요. `전신에서 오른손으로 브이 해줘`를 입력해도 됩니다. [손 동작 40개](https://yj-yu.github.io/human-worldmodel/#world/hand) 중 [손목 펴기](https://yj-yu.github.io/human-worldmodel/#world/hand/b14)에서 두 보정본을 바꿔 볼 수 있습니다. 성인 63명의 장갑 신호 평균과 직접 조절한 자세를 구분해 표시합니다. [조작법과 한계](docs/81-hand.md) · [손목 신호와 손가락 예측 연구](https://yj-yu.github.io/human-worldmodel/research/hand.html)
@@ -16,7 +18,7 @@
 
 **[한 박자 안에서 보는 심장의 네 방](https://yj-yu.github.io/human-worldmodel/#world/heart)**에서 **이완 끝**과 **수축 끝**을 번갈아 누르세요. 심방과 심실의 단면적을 비교하고 판막, 내강, 관상혈관을 살펴볼 수 있습니다. [모의 용적과 참조 형상의 차이](docs/77-beating-heart.md)
 
-**[한 일정에서 전신 · 심폐 · 소화 · 비뇨 · 종아리 살펴보기](docs/76-body-views.md)**로 현재 시각을 유지하며 장기를 바꿀 수 있습니다. [신체 상태](https://yj-yu.github.io/human-worldmodel/#world)에 `위 내벽 보여줘` 또는 `20분 걷고 10분 뒤 심장 보여줘`를 입력하고 **실행**을 누르세요.
+**[한 일정에서 전신 · 심폐 · 소화 · 비뇨 · 종아리 · 손 · 근육 · 체온 살펴보기](docs/76-body-views.md)**로 현재 시각을 유지하며 장기를 바꿀 수 있습니다. [신체 상태](https://yj-yu.github.io/human-worldmodel/#world)에 `위 내벽 보여줘` 또는 `20분 걷고 10분 뒤 심장 보여줘`를 입력하고 **실행**을 누르세요.
 
 **[전신에서 소화와 흡수 따라가기](https://yj-yu.github.io/human-worldmodel/#world/digest)**에서 식사량을 바꾸고 탄수화물이 위와 소장에 얼마나 남았는지 보세요. **위 수축 → 내벽**에서 위 전정부의 단면적을 비교하고 **최대 수축**을 눌러 보세요. **췌관**으로 췌장 안쪽을 열거나 **방광**에서 같은 시각의 요당을 확인할 수 있습니다. [표시값과 연구 근거](docs/75-digestion.md)
 
@@ -223,7 +225,7 @@
 
 [두 번째 연구](docs/19-sensor-forecast.md)에서는 43명의 270끼로 식후 반응을 학습했습니다. 다른 기관의 58명, 652끼에 시험했을 때 영양 성분을 더 알려주면 두 시점의 평균 절대오차가 0.78 mg/dL 늘었습니다. 기존 생리식에 최근 관측을 반영하는 방법이 이 자료에서 가장 오차가 작았습니다.
 
-[연구 초안 23편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
+[연구 초안 24편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
 
 [혈당을 더 잘 맞추면 인슐린도 맞을까?](https://yj-yu.github.io/human-worldmodel/research/daytime.html)에서는 식사 시각 효과를 학습했을 때 혈당과 인슐린 오차가 왜 다른 방향으로 움직였는지 살펴봅니다. [두 시간 식사 조건의 계산 검토](tools/evidence/DAYTIME_SHAPE.md)와 [데모](https://yj-yu.github.io/human-worldmodel/#world/meal-time)도 함께 볼 수 있습니다.
 

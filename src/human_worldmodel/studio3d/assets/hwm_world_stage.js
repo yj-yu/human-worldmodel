@@ -215,6 +215,7 @@
           ['achilles', '아킬레스건', 'Achilles'],
           ['hand', '손과 팔', 'Hand & arm'],
           ['oxygen', '근육 산소', 'Muscle oxygen'],
+          ['thermal', '피부와 체온', 'Body heat'],
         ]
           .map(([k, ko, en]) => btn('detail-' + k, t(ko, en), '', 'w-chip'))
           .join('')}
@@ -283,20 +284,24 @@
     const handMode = () => S.HandView.active(st);
     const oxygen = S.MuscleOxygenView.create(host, st, actions);
     const oxygenMode = () => S.MuscleOxygenView.active(st);
-    const adjacent = () => (oxygenMode() ? oxygen : hand);
-    const limbMode = () => calfMode() || handMode() || oxygenMode();
+    const thermal = S.ThermalView.create(host, st, actions);
+    const thermalMode = () => S.ThermalView.active(st);
+    const adjacent = () => (thermalMode() ? thermal : oxygenMode() ? oxygen : hand);
+    const limbMode = () => calfMode() || handMode() || oxygenMode() || thermalMode();
     const study = () =>
-      oxygenMode()
-        ? oxygen
-        : handMode()
-          ? hand
-          : speedMode()
-            ? speeds
-            : calfMode()
-              ? ankle
-              : pulseMode()
-                ? pulse
-                : heart;
+      thermalMode()
+        ? thermal
+        : oxygenMode()
+          ? oxygen
+          : handMode()
+            ? hand
+            : speedMode()
+              ? speeds
+              : calfMode()
+                ? ankle
+                : pulseMode()
+                  ? pulse
+                  : heart;
     function chestLayers() {
       const on = chest();
       return { diaphragmOnly: on, airwayOnly: on && !!st.airwayOnly };
@@ -524,13 +529,15 @@
       const current =
         st.multi || st.section || st.pair || st.organs || st.lens || st.stride || st.sequence || st.reach
           ? null
-          : oxygenMode()
-            ? 'oxygen'
-            : handMode()
-              ? 'hand'
-              : calfMode()
-                ? 'achilles'
-                : st.preset;
+          : thermalMode()
+            ? 'thermal'
+            : oxygenMode()
+              ? 'oxygen'
+              : handMode()
+                ? 'hand'
+                : calfMode()
+                  ? 'achilles'
+                  : st.preset;
       if (current === lastRegion) return;
       lastRegion = current;
       nav.hidden = current === null;
@@ -566,26 +573,29 @@
       host.dataset.paces = String(speedMode());
       host.dataset.hand = String(handMode());
       host.dataset.oxygen = String(oxygenMode());
+      host.dataset.thermal = String(thermalMode());
       button('pace-open').hidden = !S.AchillesView.active(st);
       button('difference').disabled = pulseMode() || limbMode();
       button('motion').hidden = limbMode();
       host.dataset.digest = String(digestion.active());
       regions();
-      $('preset-name').textContent = oxygenMode()
-        ? t('근육 산소', 'Muscle O₂')
-        : handMode()
-          ? t('손', 'Hand')
-          : calfMode()
-            ? t('종아리', 'Calf')
-            : pulseMode()
-              ? S.PerfusionView.active(st)
-                ? t('혈류 분배', 'Distribution')
-                : t('맥파', 'Pulse')
-              : st.studyMode
-                ? t('심장', 'Heart')
-                : st.section
-                  ? sectionLabel(t, st.section.axis)
-                  : name(st.preset === 'skeleton' ? 'bone' : st.preset);
+      $('preset-name').textContent = thermalMode()
+        ? t('체온', 'Body heat')
+        : oxygenMode()
+          ? t('근육 산소', 'Muscle O₂')
+          : handMode()
+            ? t('손', 'Hand')
+            : calfMode()
+              ? t('종아리', 'Calf')
+              : pulseMode()
+                ? S.PerfusionView.active(st)
+                  ? t('혈류 분배', 'Distribution')
+                  : t('맥파', 'Pulse')
+                : st.studyMode
+                  ? t('심장', 'Heart')
+                  : st.section
+                    ? sectionLabel(t, st.section.axis)
+                    : name(st.preset === 'skeleton' ? 'bone' : st.preset);
       set('pair', st.pair);
       set('difference', st.delta);
       button('labels').disabled = st.pair || !!st.section;
@@ -762,6 +772,7 @@
       speeds.tick();
       hand.tick();
       oxygen.tick((st.motion || coarse) && body.info().software);
+      thermal.tick((st.motion || coarse) && body.info().software);
       const effects = signals();
       stride.update();
       const hadReach = !!st.reach;
@@ -788,7 +799,7 @@
         );
       const quick =
         coarse ||
-        (st.motion && (speedMode() || handMode() || oxygenMode()) && body.info().software) ||
+        (st.motion && (speedMode() || handMode() || oxygenMode() || thermalMode()) && body.info().software) ||
         stride.moving() ||
         reach.moving() ||
         sequence.moving();
@@ -909,7 +920,7 @@
               : limbMode() || stride.moving() || reaching || following
                 ? 34
                 : 220
-            : st.stride || st.reach || following || oxygenMode()
+            : st.stride || st.reach || following || oxygenMode() || thermalMode()
               ? 16
               : 34)
       ) {
@@ -1135,6 +1146,11 @@
       return choosePart(p);
     }
     function choosePart(p) {
+      if (thermalMode()) {
+        thermal.pick(p);
+        render();
+        return p;
+      }
       if (oxygenMode()) oxygen.pick(p);
       st.part = p;
       st.focus = p?.layer ?? -1;
@@ -1397,6 +1413,7 @@
         status();
       }
       if (
+        thermal.slider(input) ||
         oxygen.slider(input) ||
         hand.slider(input) ||
         speeds.slider(input) ||
@@ -1500,6 +1517,7 @@
       const artery = k.match(/^pulse-open-(map[0-5]?|current|5|8|15|22|36|38|44|50|48|54|29|45|51)$/);
       const openingHand = k === 'hand-open';
       const openingOxygen = k === 'oxy-open';
+      const openingThermal = k === 'ht-open';
       const openingPair = k === 'pace-open';
       const openingCalf = k === 'achilles-open' || openingPair;
       if (S.AchillesView.active(st) && k === 'achilles-body') {
@@ -1510,6 +1528,7 @@
         return true;
       }
       if (
+        openingThermal ||
         openingOxygen ||
         openingHand ||
         openingCalf ||
@@ -1524,7 +1543,7 @@
         if (st.reach) command('reach-stop');
         if (st.sequence) command('sequence-stop');
         const route = artery ? pulse.route(artery[1]) : null;
-        const openingLimb = openingCalf || openingHand || openingOxygen;
+        const openingLimb = openingCalf || openingHand || openingOxygen || openingThermal;
         if (!st.studyMode || pulseMode() || limbMode() || openingLimb)
           preset(openingLimb ? 'state' : 'chest');
         fitted = null;
@@ -1532,7 +1551,8 @@
         if (artery || openingLimb) {
           st.deltaBeforeStudy = st.delta;
           st.delta = false;
-          if (openingOxygen) oxygen.open(fromGait);
+          if (openingThermal) thermal.open(fromGait);
+          else if (openingOxygen) oxygen.open(fromGait);
           else if (openingHand) hand.open();
           else if (openingPair) speeds.open(fromCalf);
           else if (openingCalf) ankle.open(fromGait, fromCalf);
@@ -1541,6 +1561,7 @@
         return true;
       }
       if (
+        thermal.command(k) ||
         oxygen.command(k) ||
         hand.command(k) ||
         speeds.command(k) ||
@@ -1848,6 +1869,7 @@
         speeds: speeds.info(),
         hand: hand.info(),
         oxygen: oxygen.info(),
+        thermal: thermal.info(),
         pulse: S.PerfusionView.active(st) ? null : pulse.info(),
         perfusion: S.PerfusionView.active(st) ? pulse.info() : null,
         systems: st.multi ? st.systems.slice() : null,

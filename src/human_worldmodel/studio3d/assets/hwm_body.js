@@ -366,6 +366,8 @@
     in float viewDepth;
     uniform mat3 uRot;
     uniform float uAntrum;
+    uniform bool uRegional;
+    ${S.ThermalMesh?.tag ?? ''}
     flat in float part;
     flat in float kind;
     layout(location=0) out vec4 albedo;
@@ -653,6 +655,10 @@
       float z=floor(clamp(.5+.50*viewDepth,.00393,1.)*65535.);
       albedo=vec4(max(lit,vec3(.018,.025,.032)),floor(z/256.)/255.);
       metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,kind==8.?fibre.x:kind==1.?edge:kind==5.?fibre.z/255.:kind>=18.&&kind<=20.?1./255.:((kind==9.||kind==10.)?1.:0.),mod(z,256.)/255.);
+      // In the thermal view, retain the site at the original material
+      // point. A camera change or a flexed joint cannot move it to another
+      // segment. ID 4095 is reserved for props such as the pedal crank.
+      ${S.ThermalMesh ? 'if(uRegional && part!=4095.)metadata.rg=thermalRegion(local);' : ''}
       // A regional study can reuse the skin-only picking attachment for
       // height in the reference mesh. Articulation never changes local.
       ${registerHeight ? 'metadata.rg=vec2(abs(local.x)<.194 ? clamp(local.y,0.,1.) : 1.,kind==1.?0.:1.);' : ''}
@@ -692,6 +698,9 @@
     uniform int uSite;
     uniform vec4 uArch;
     uniform bool uPerfusion;
+    uniform int uHeat;
+    uniform bool uHeatBlend;
+    uniform vec4 uHeatColor[17];
     // One four-bit landmark code per original anatomy id.
     uniform highp uvec4 uTissues[128];
     uniform vec4 uPerfusionColor[6];
@@ -911,6 +920,19 @@
             c=mix(c,vec3(.88,.98,1.),.92*band);
           }
         }
+        if(uHeat!=0) {
+          int site=clamp(int(round(tag[i].x*255.))-2,0,16);
+          vec4 heat=uHeatColor[site];
+          int code=int(round(tag[i].y*255.));
+          if(uHeatBlend && code>0)heat=mix(heat,uHeatColor[min(16,code/15)],float(code%15)/28.);
+          float light=dot(c,vec3(.27,.60,.13));
+          float lift=.21+min(1.,light*1.65)+heat.a*.045;
+          vec3 tint=heat.rgb*lift+.075*c;
+          if(uHeat>=3)tint=i==7?heat.rgb*(.72+1.42*light)+.08*c:mix(.77*c,vec3(.11,.22,.29),.48);
+          if(uHeat==2 && i==2)tint=mix(tint,c,.64);
+          if(uHeat==2 && i==7)tint=c;
+          c=tint;
+        }
         if(i==0&&prop)c=tex[0].rgb;
         if(w>weight){weight=w;foremost=i;}
         lit+=c*w;
@@ -918,6 +940,7 @@
       }
       if(pick){
         result=foremost<0?vec4(0.):vec4(tag[foremost].xy,float(foremost)/255.,1.);
+        if(uHeat!=0)result.g=0.;
         return;
       }
       float alpha=clamp(coverage,0.,1.);
@@ -1204,6 +1227,8 @@
       w = 0,
       h = 0,
       last = '',
+      cachedPose = null,
+      vesselPane = 0,
       pulse = -1,
       storage = null,
       wall = '',
@@ -1323,11 +1348,19 @@
           s.arteries?.layer.triangles,
           s.limb?.layer.triangles,
           s.limb?.revision,
+          !!s.regional,
         )
         .join('/');
       // Synchronized views share a camera, pose and union of the systems.
       // Redraw a moving mesh once per frame, then composite each view.
-      const all = (animated && (s.sharedMask == null || !slot)) || key !== last;
+      // The thermal view retains the same immutable articulated pose when
+      // the user changes a reading. Other modes can mutate a pose in place.
+      const all =
+        key !== last || (animated && (s.regional ? s.pose !== cachedPose : s.sharedMask == null || !slot));
+      cachedPose = s.regional ? s.pose : null;
+      const field = s.regional?.tissue >= 3 ? s.regional.tissue : 0;
+      const switchVessels = vesselPane !== field;
+      vesselPane = field;
       // Animated limb positions can extend beyond the reference box.
       if (all) crop = animated || s.limb ? [0, 0, w, h] : screenBounds(f);
       const tract = layers[4]?.tract;
@@ -1336,7 +1369,7 @@
       const changed = (tract && (storage !== s.bladder || isolated !== s.tractOnly)) || waveKey !== wall;
       const arterialChange =
         s.arteries && (heartBatch !== s.arteries.layer.indices || heartPhase !== s.arteries.revision);
-      if (all || s.pump !== pulse || s.air !== air || changed || arterialChange) {
+      if (all || s.pump !== pulse || s.air !== air || changed || arterialChange || switchVessels) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);
         gl.viewport(0, 0, w, h);
         gl.enable(gl.DEPTH_TEST);
@@ -1348,6 +1381,7 @@
         gl.uniform4f(mesh.uExpansion, s.chest?.x ?? 1, s.chest?.y ?? 1, s.chest?.z ?? 1, s.chest?.t ?? 0);
         gl.uniform4fv(mesh.uPlane, s.plane);
         gl.uniform1f(mesh.uProximal, s.hand?.proximal ?? 0);
+        if (mesh.uRegional) gl.uniform1i(mesh.uRegional, +!!s.regional);
         if (mesh.uAntrum) gl.uniform1f(mesh.uAntrum, s.wave?.x ?? 0);
         if (animated) rig.uniforms(gl, mesh, s.pose);
         for (let i = 0; i < layers.length; i++) {
@@ -1356,7 +1390,7 @@
             !(i === 4 && changed) &&
             !(i === 6 && s.pump !== pulse) &&
             !(i === 5 && s.air !== air) &&
-            !(i === 7 && arterialChange)
+            !(i === 7 && (arterialChange || switchVessels))
           )
             continue;
           for (let j = 0; j < 2; j++)
@@ -1404,8 +1438,15 @@
             }
             if (pass === 0 && s.pose?.gesture) bindArm(s.pose);
             else gl.bindVertexArray(vaos[pass]);
-            gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, first * 4);
-            draws++;
+            if (i === 7 && field) {
+              for (const [idx, n] of S.ThermalMesh.vessels(layers[i], field).spans) {
+                gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, idx * 4);
+                draws++;
+              }
+            } else {
+              gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, first * 4);
+              draws++;
+            }
             if (i === 4 && tract && !animated && !s.gutMode) {
               const section = tract.section(s.bladder, s.plane);
               if (section) {
@@ -1451,6 +1492,11 @@
         gl.uniform1i(mix.uSite, s.spot?.target || 0);
         gl.uniform1i(mix.uArterialOnly, s.arterialOnly ? 1 : 0);
         gl.uniform4fv(mix.uArch, s.arch || [0, 0, 0, 0]);
+        gl.uniform1i(mix.uHeat, s.regional?.tissue ?? 0);
+        if (s.regional) {
+          gl.uniform1i(mix.uHeatBlend, +s.regional.blend);
+          gl.uniform4fv(mix.uHeatColor, s.regional.palette);
+        }
         gl.uniform1i(mix.uPerfusion, s.tissues ? 1 : 0);
         if (s.tissues) {
           gl.uniform4uiv(mix.uTissues, s.tissues.words);
@@ -1658,7 +1704,7 @@
     }
   }
 
-  function rasterize(layer, p, w, h, { depth, ids, rgba }, clear = true, site = null) {
+  function rasterize(layer, p, w, h, { depth, ids, rgba }, clear = true, site = null, regional = false) {
     if (clear) ids.fill(0);
     const faces = layer.indices,
       v = layer.vertices;
@@ -1728,7 +1774,13 @@
           if (dist < 0) continue;
           const edge = dist < 0.005 ? 1 - smooth(0.0003, 0.0003 + 1.45 * feather, dist) : 0;
           depth[t] = d;
-          ids[t] = v[ia + 10] & 4095;
+          ids[t] = regional
+            ? S.ThermalMesh.tagged(
+                e * v[ia] + f * v[ib] + g * v[ic],
+                e * v[ia + 1] + f * v[ib + 1] + g * v[ic + 1],
+                e * v[ia + 2] + f * v[ib + 2] + g * v[ic + 2],
+              )
+            : v[ia + 10] & 4095;
           const q = t * 4;
           for (let l = 0; l < 4; l++) {
             const value = e * p[a + 3 + l] + f * p[b + 3 + l] + g * p[c + 3 + l];
@@ -1862,7 +1914,7 @@
           weight = (1 - a) * opacity[i];
         if (weight < 0.001) continue;
         if (weight > best) {
-          selection[t] = buffer.ids[t];
+          selection[t] = s.regional ? buffer.ids[t] & 255 : buffer.ids[t];
           best = weight;
         }
         let r = v[q],
@@ -1972,6 +2024,31 @@
           g = (g * (1 - opacity) + color[1] * tint) * (1 - band) + 250 * band;
           b = (b * (1 - opacity) + color[2] * tint) * (1 - band) + 255 * band;
         }
+        if (s.regional && !prop) {
+          const { tissue: layer, palette, blend } = s.regional;
+          const k = 4 * ((buffer.ids[t] & 255) - 2),
+            code = blend ? buffer.ids[t] >> 8 : 0;
+          const q = 4 * Math.floor(code / 15),
+            w = (code % 15) / 28;
+          const luma = 0.27 * r + 0.6 * g + 0.13 * b;
+          const light =
+            layer >= 3
+              ? 0.72 * 255 + 1.42 * luma
+              : 0.21 * 255 +
+                Math.min(255, luma * 1.65) +
+                0.045 * 255 * ((1 - w) * palette[k + 3] + w * palette[q + 3]);
+          if (layer >= 3 && i !== 7) {
+            r = 0.4004 * r + 13;
+            g = 0.4004 * g + 27;
+            b = 0.4004 * b + 35;
+          } else if (layer !== 2 || i !== 7) {
+            const mix = layer === 2 && i === 2 ? 0.36 : 1,
+              base = 1 - 0.925 * mix;
+            r = ((1 - w) * palette[k] + w * palette[q]) * light * mix + base * r;
+            g = ((1 - w) * palette[k + 1] + w * palette[q + 1]) * light * mix + base * g;
+            b = ((1 - w) * palette[k + 2] + w * palette[q + 2]) * light * mix + base * b;
+          }
+        }
         if (prop && i === 0) {
           r = v[q];
           g = v[q + 1];
@@ -1996,6 +2073,8 @@
       selection,
       image,
       stamp = '',
+      cachedPose = null,
+      vesselPane = 0,
       pump = -1,
       storage = null,
       isolated = false,
@@ -2035,13 +2114,19 @@
           s.arteries?.layer.triangles,
           s.limb?.layer.triangles,
           s.limb?.revision,
+          !!s.regional,
           s.wave?.index,
           s.wave?.angle,
           s.gastricOpen,
           s.gastricOpen ? s.wave?.mark : null,
         )
         .join('/');
-      const freshPose = animated && (s.sharedMask == null || !slot);
+      const freshPose =
+        animated && (s.regional ? stamp !== key || s.pose !== cachedPose : s.sharedMask == null || !slot);
+      cachedPose = s.regional ? s.pose : null;
+      const field = s.regional?.tissue >= 3 ? s.regional.tissue : 0;
+      const switchVessels = vesselPane !== field;
+      vesselPane = field;
       for (let i = 0; i < layers.length; i++) {
         const shell = i === 3 && s.gutMode === 'duct';
         const row =
@@ -2060,6 +2145,7 @@
           !changed &&
           !freshPose &&
           stamp === key &&
+          !(i === 7 && switchVessels) &&
           !(i === 7 && s.arteries && circulation !== s.arteries.revision) &&
           !(i === 6 && pump !== s.pump) &&
           !(i === 5 && air !== s.air)
@@ -2095,13 +2181,14 @@
             scratch[j] = Math.abs(bind[k]) < 0.194 ? Math.min(1, bind[k + 1]) : 1;
         }
         rasterize(
-          source,
+          i === 7 && field ? S.ThermalMesh.subset(source, field) : source,
           scratch,
           w,
           h,
           buffers[i],
           true,
           i === 4 && !animated && s.gastricOpen ? s.wave?.x : null,
+          !!s.regional,
         );
         if (i === 6 && s.heart?.cap?.count) {
           const cap = s.heart.cap;
@@ -2308,6 +2395,20 @@
             const other = { ...s, ...snapshot.reference };
             breathe(other);
             const left = other.camera ? frame(other.camera, w, h) : f;
+            // With matched thermal cameras only the composited field
+            // differs. One full-depth pass suffices for both palettes.
+            if (
+              s.regional &&
+              other.regional &&
+              s.pose === other.pose &&
+              left.x === f.x &&
+              left.y === f.y &&
+              left.sx === f.sx &&
+              left.sy === f.sy &&
+              left.m.every((v, i) => v === f.m[i])
+            ) {
+              s.sharedMask = other.sharedMask = visibleLayers(s.levels) | visibleLayers(other.levels);
+            }
             drawCalls += active.draw(left, other, 0, columns) ?? 1;
           }
           drawCalls += active.draw(f, s, columns - 1, columns) ?? 1;
@@ -2334,6 +2435,7 @@
       const col = Math.floor(x / projection.width);
       const px = Math.floor((w * (x - col * projection.width)) / projection.width);
       const id = active.pick(px, Math.floor((h * y) / projection.height), col);
+      if (request?.[1].regional) return id >= 2 && id < 19 ? { region: id - 2 } : null;
       if (overlay) return id ? { region: id - 2 } : null;
       return request?.[1].heart ? (S.CardiacMotion.model().byId.get(id) ?? null) : byId[id] || null;
     }
