@@ -253,6 +253,21 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
             assert packed and not keys and len(native) == 234668
             assert base64.b64decode(packed.group(1), validate=True) == native
             resources[module] = digest.replace(packed.group(0), b"const digestiveRecords = '';")
+            module = "hwm_cardiac_data.js"
+            cardiac = resources[module]
+            groups = {"heart", "chamber", "valves", "coronary", "cardiac vein"}
+            offset = 0
+            native = bytearray()
+            selected = set()
+            for row in index:
+                if row[3] in groups:
+                    selected.add(row[0])
+                    native.extend(raw[offset:offset + row[8]])
+                offset += row[8]
+            packed = re.search(rb"const cardiacRecords = '([A-Za-z0-9+/=]+)';", cardiac)
+            assert packed and len(selected) == 84 and len(native) == 1_289_257
+            assert base64.b64decode(packed.group(1), validate=True) == native
+            resources[module] = cardiac.replace(packed.group(0), b"const cardiacRecords = '';")
         encoded = base64.b64encode(raw)
         original = b'const ' + m["field"].encode() + b'="' + encoded + b'";'
         resources[name] = resources[name].replace(stub, original)
@@ -2880,6 +2895,99 @@ def test_whole_body_digest_and_void_follow_the_same_meal_offline(staged_page):
     click("section-off")
     click("digest-edit")
     assert page.locator('.w-event .w-fields').first.is_visible()
+    assert not any(event.is_set() for event in started.values())
+
+
+def test_whole_body_heart_sections_measure_the_same_beat_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1360, "height": 860})
+    page.goto(base + "#world/heart", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hwm-world[data-heart=true] #wh-dock:visible")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def click(key):
+        page.locator(f'[data-w="{key}"]:visible').first.click()
+
+    def heart():
+        return page.evaluate(diag + ".heart")
+
+    def check_controls():
+        assert page.evaluate("""() => {
+          const dock = document.getElementById("wh-dock");
+          const f = document.getElementById("w-frame").getBoundingClientRect();
+          const nav = document.getElementById("w-regions").getBoundingClientRect();
+          const buttons = [...dock.querySelectorAll("button, input")].filter(x => x.offsetWidth);
+          return buttons.length >= 10 && dock.clientWidth >= dock.scrollWidth &&
+            dock.getBoundingClientRect().top - f.top > 125 &&
+            buttons.every(b => {
+              const r = b.getBoundingClientRect();
+              return r.x >= 0 && r.right <= innerWidth && r.bottom <= nav.top &&
+                b.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+            });
+        }""")
+
+    check_controls()
+    first = heart()
+    assert first["mode"] == "four" and first["minute"] == 45 and not first["playing"]
+    assert first["phase"] == first["pump"] == first["depth"] == 0
+    assert first["areas"] == pytest.approx([24.2363, 20.8517, 12.8167, 13.2444], abs=0.001)
+    assert page.locator(".wh-tag:visible").count() == 4
+    assert float(page.inner_text("#wh-ml")) == pytest.approx(first["full"], abs=0.051)
+    canvas = page.locator("#w-surface canvas:visible")
+    rect = canvas.bounding_box()
+    page.mouse.click(rect["x"] + rect["width"] / 2, rect["y"] + rect["height"] * 0.42)
+    assert heart()["part"] == "FJ2428" and "FJ2428" in page.inner_text("#wh-part")
+    page.click("#wh-part")
+    assert heart()["part"] is None
+    click("heart-es")
+    last = heart()
+    assert last["pump"] == pytest.approx(1) and last["phase"] == pytest.approx(0.325)
+    assert first["ventricle"] - last["ventricle"] == pytest.approx(first["stroke"])
+    assert last["ventricle"] == pytest.approx(first["full"] * last["ratio"], abs=0.001)
+    assert first["areas"][0] > last["areas"][0] and last["areas"][2] > first["areas"][2]
+    page.fill("#wh-depth", "8")
+    cut = heart()
+    assert cut["areas"] != last["areas"] and cut["cast"] == last["cast"] and cut["depth"] == 8
+    page.fill("#wh-phase", "666")
+    moved = heart()
+    assert moved["phase"] == pytest.approx(0.666) and not moved["playing"]
+    assert moved["minute"] == first["minute"]
+    assert moved["ventricle"] == pytest.approx(first["full"] * moved["ratio"], abs=0.001)
+    click("heart-short")
+    click("heart-ed")
+    assert heart()["areas"] == pytest.approx([16.878, 21.898, 0, 0], abs=0.001)
+    assert heart()["breath"] == pytest.approx(first["breath"])
+    for key in ("valves", "surface", "casts"):
+        click("heart-" + key)
+        assert heart()["mode"] == key and heart()["areas"] is None
+        assert page.locator("#wh-depth").is_hidden()
+    click("heart-slow")
+    click("heart-play")
+    page.wait_for_function(diag + ".heart.phase > 0")
+    click("heart-play")
+    saved = heart()
+    assert saved["slow"] and not saved["playing"] and saved["minute"] == first["minute"]
+    click("region-chest")
+    chest = page.evaluate(diag + ".chest")
+    assert chest["beat"] == saved["phase"] and chest["phase"] == saved["breath"]
+    assert heart() is None and page.url == base + "#world/chest"
+    click("chest-inside")
+    assert page.url == base + "#world/heart"
+    for w, h in [(390, 844), (320, 586)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function("document.querySelector('#w-frame').offsetWidth < 390")
+        check_controls()
+    click("tab-entry")
+    page.fill("#w-prompt", "20분 걷고 10분 뒤 심장 판막 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(diag + ".heart?.mode === 'valves'")
+    assert heart()["minute"] == 30
+    click("region-state")
+    assert heart() is None and page.url == base + "#world"
     assert not any(event.is_set() for event in started.values())
 
 

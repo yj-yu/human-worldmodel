@@ -101,9 +101,9 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     standalone = 1024 * 1024
     limit = 2 * standalone
     # The whole-body overview already occupies a dedicated asset. Keep
-    # its native digestive records with it. Neither module depends on UI
-    # code and both belong to the first frame, including offline mode.
-    body = {"hwm_world_data.js", "hwm_digestive_data.js"}
+    # its native heart and digestive records with it, independent
+    # of UI changes. Decode the details only when a user opens them.
+    body = {"hwm_world_data.js", "hwm_digestive_data.js", "hwm_cardiac_data.js"}
     paired = {name for name, _ in scripts} >= body
     tables = table_groups(
         [(n, data) for n, data in scripts if not paired or n not in body], limit
@@ -257,6 +257,16 @@ def atlas_records(data: bytes, source: bytes, labels: list[str]) -> bytes:
     return b"".join(parts)
 
 
+def cardiac_records(data: bytes, source: bytes) -> bytes:
+    """Copy the original walls, chambers, valves and coronary network for offline use."""
+    index = json.loads(source.split(b"const REF_INDEX=", 1)[1].split(b";\n", 1)[0])
+    groups = {"heart", "chamber", "valves", "coronary", "cardiac vein"}
+    keys = [row[0] for row in index if row[3] in groups]
+    if len(keys) != 84 or not {"FJ2422", "FJ2423", "FJ2424", "FJ2425"} <= set(keys):
+        raise ValueError("Incomplete cardiac selection")
+    return base64.b64encode(atlas_records(data, source, keys))
+
+
 def digestive_records(data: bytes, source: bytes, html: str) -> bytes:
     """Include portal vessels, pancreatic duct and parenchyma in the initial body."""
     match = re.search(r"const digestiveIds\s*=\s*'([0-9 ]+)'", html)
@@ -388,6 +398,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     cover = None
     meshes = []
     pancreas = None
+    cardiac = None
     digestive = None
     for name in STUDIO_JS_ASSETS:
         tag = f'<script data-hwm-asset="{name}">'
@@ -412,9 +423,15 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
             if key == "body":
                 pancreas = publish_pancreas(assets, decoded, prefix, html)
                 digestive = digestive_records(decoded, prefix, html)
+                cardiac = cardiac_records(decoded, prefix)
             del decoded
             meshes.append({"script": script, "field": field, "key": key, "pages": pages})
             data = prefix + lead + f"studio.{key}Stream;".encode("ascii") + suffix
+        if name == "hwm_cardiac_data.js":
+            marker = b"const cardiacRecords = '';"
+            if not cardiac or data.count(marker) != 1:
+                raise ValueError("Expected one cardiac record slot after the atlas")
+            data = data.replace(marker, b"const cardiacRecords = '" + cardiac + b"';")
         if name == "hwm_digestive_data.js":
             marker = b"const digestiveRecords = '';"
             if not digestive or data.count(marker) != 1:

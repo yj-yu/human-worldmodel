@@ -80,7 +80,7 @@
        <span class="wc-link">${icon('pulse', 14)}<span id="wc-focus"></span></span>
      </button>
      <div id="wc-card">
-       <div class="wc-line"><strong id="wc-side"></strong><span id="wc-flow"></span><span id="wc-time"></span></div>
+       <div class="wc-line"><strong id="wc-side"></strong><span id="wc-flow"></span>${btn('chest-inside', t('심장 네 방 단면 보기', 'Open four-chamber view'), icon('pulse', 13) + t('심장 단면', 'Inside heart'), 'wc-inside')}<span id="wc-time"></span></div>
        <div id="wc-strip">
          <svg viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true">
           <path id="wc-lv-curve" fill="none"/><path id="wc-lung-curve" fill="none"/>
@@ -114,7 +114,7 @@
         root.hidden = true;
         return;
       }
-      root.hidden = !!st.lens || !st.labels;
+      root.hidden = !!st.heartMode || !!st.lens || !st.labels;
       if (root.hidden) {
         state = null;
         return;

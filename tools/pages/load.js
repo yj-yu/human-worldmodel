@@ -228,6 +228,9 @@
           restored = restored.replace(mesh.stub, 'const ' + mesh.field + '="' + inline(mesh.stream.bytes) + '";');
         }
       }
+      if (name === 'hwm_cardiac_data.js') {
+        restored = restored.replace(/const cardiacRecords = '[A-Za-z0-9+/=]+';/, "const cardiacRecords = '';");
+      }
       if (name === 'hwm_digestive_data.js') {
         // The offline copy has the complete source atlas again.
         restored = restored.replace(/const digestiveRecords = '[A-Za-z0-9+/=]+';/, "const digestiveRecords = '';");

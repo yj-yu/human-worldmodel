@@ -730,6 +730,19 @@
     ['state', [], '전신|몸전체|전신상태|whole body|full body|body'],
     ['chest', [], '심폐|흉곽|폐|호흡과심장|lungs|chest|heart and lungs'],
     ['chest', ['chest-heart'], '심장|heart'],
+    [
+      'chest',
+      ['heart-four'],
+      '심장단면|심장네방|심장내부|심장안|심장속|심장안쪽|사방단면|심장사방단면|heart section|heart cross section|four chambers|four chamber view|inside the heart',
+    ],
+    ['chest', ['heart-short'], '심장단축|심장단축면|심실단축면|심장단축단면|short axis|short axis view'],
+    ['chest', ['heart-valves'], '심장판막|판막|심장판막과유두근|heart valves|valves'],
+    ['chest', ['heart-casts'], '심장내강|심방과심실|heart chambers|chamber casts'],
+    [
+      'chest',
+      ['heart-surface'],
+      '심장표면|관상동맥|관상혈관|heart surface|coronary vessels|coronary arteries',
+    ],
     ['chest', ['chest-airway'], '기도|기관지|airways|airway|bronchi'],
     ['chest', ['chest-in'], '들숨끝|들숨최대|end inspiration|end of inhalation'],
     ['chest', ['chest-out'], '날숨끝|end expiration|end of exhalation'],
@@ -907,6 +920,8 @@
       message('');
       compute();
     }
+    const compactHeart = () =>
+      st.heartMode && compact.matches && root.matchMedia('(min-height:541px) and (max-height:732px)').matches;
     function layout() {
       const mobile = compact.matches;
       host.dataset.mobile = String(mobile);
@@ -2342,13 +2357,16 @@
       }
     }
     function command(k, node) {
+      if (k === 'heart-clear') return command('deselect');
+      if (k === 'chest-inside') return command('heart-four');
       if (k === 'tract-slice') {
         if (!st.section) tab('layers');
         return command(st.section ? 'section-off' : 'section-1');
       }
       if (/^region-(state|chest|digest|tract)$/.test(k)) {
         const key = k.slice(7);
-        if (st.preset !== key || st.section || st.part || key === 'state') command('preset-' + key);
+        if (st.preset !== key || st.heartMode || st.section || st.part || key === 'state')
+          command('preset-' + key);
         return;
       }
       if (k === 'digest-bladder') return command('preset-tract');
@@ -2478,11 +2496,12 @@
         compute();
       } else if (k === 'views') {
         if (st.expanded) st.expanded = false;
-        st.tall = false;
+        st.tall = !!compactHeart();
         tab(st.tab === 'layers' ? 'entry' : 'layers');
       } else if (k.startsWith('tab-')) {
         const next = k.slice(4);
-        if (compact.matches) st.tall = next === st.tab && !st.tall;
+        if (compact.matches)
+          st.tall = compactHeart() ? next !== st.tab || !st.tall : next === st.tab && !st.tall;
         tab(next);
       } else if (k === 'fold') {
         st.tall = !st.tall;
@@ -2512,7 +2531,14 @@
       else if (k === 'pancreas-study' && S.Pancreas.keys.includes(st.part?.key))
         panels.open('challenge-lab', { pancreas: true, structure: st.part.key });
       else if (stage.command(k)) {
-        if (k === 'preset-tract' && st.metric !== 'bladder') metric('bladder', false);
+        if (
+          st.heartMode &&
+          k.startsWith('heart-') &&
+          S.BodyHeart.modes.includes(k.slice(6)) &&
+          st.metric !== 'hr'
+        )
+          metric('hr', false);
+        else if (k === 'preset-tract' && st.metric !== 'bladder') metric('bladder', false);
         else if (k === 'preset-chest' && st.metric !== 'ventilation') metric('ventilation', false);
         else if (k === 'preset-digest' && !['glucose', 'gut', 'insulin'].includes(st.metric))
           metric('glucose', false);
@@ -2890,9 +2916,14 @@
           if (
             st.active &&
             (!location.hash ||
-              ['#world', '#world/layers', '#world/tract', '#world/chest', '#world/digest'].includes(
-                location.hash,
-              ))
+              [
+                '#world',
+                '#world/layers',
+                '#world/tract',
+                '#world/chest',
+                '#world/heart',
+                '#world/digest',
+              ].includes(location.hash))
           )
             homeHash();
         },
@@ -3009,11 +3040,13 @@
       homeHash();
     }
     function homeHash() {
-      const next = st.multi
-        ? '#world/layers'
-        : ['tract', 'chest', 'digest'].includes(st.preset)
-          ? '#world/' + st.preset
-          : '#world';
+      const next = st.heartMode
+        ? '#world/heart'
+        : st.multi
+          ? '#world/layers'
+          : ['tract', 'chest', 'digest'].includes(st.preset)
+            ? '#world/' + st.preset
+            : '#world';
       try {
         root.history.replaceState(root.history.state, '', next);
       } catch {
@@ -3024,7 +3057,7 @@
     function route() {
       const destination = publicDestination(location.hash);
       const layers = location.hash === '#world/layers';
-      const system = ['#world/tract', '#world/chest', '#world/digest'].includes(location.hash)
+      const system = ['#world/tract', '#world/chest', '#world/heart', '#world/digest'].includes(location.hash)
         ? location.hash.slice(7)
         : null;
       const need =
@@ -3058,7 +3091,9 @@
       if (system) {
         linkedView = false;
         if ($('dialog').open) panels.close();
-        if (st.preset !== system || st.multi) command('preset-' + system);
+        if (system === 'heart') {
+          if (!st.heartMode) command('heart-four');
+        } else if (st.preset !== system || st.multi || st.heartMode) command('preset-' + system);
       } else if (layers) {
         linkedView = false;
         if ($('dialog').open) panels.close();

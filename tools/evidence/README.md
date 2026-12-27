@@ -967,3 +967,21 @@ do
 done
 python tools/evidence/gastric_wave.py "$work" --check
 ```
+
+## Native cardiac sections
+
+[Whole-body heart view](../../docs/77-beating-heart.md) and [numerical tests](../../tests/world_heart.cjs).
+
+The 84 cardiac records are derived from [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/), The Database Center for Life Science, version 4.0, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The derivation applies a shared displacement field to the original tessellations. The Atlas, the example CMR cycle and the group estimates in the articles are separate sources.
+
+The [left ventricular section](#left-ventricular-geometry-and-cyclic-volume) above documents extraction of the normalized volume curve and the shortening and rotation targets from Yan et al. and Hofrichter et al. Added here are four means from [Schnell et al. 2017, Table 2](https://doi.org/10.1186/s12968-017-0416-9), *Atrial volume and function during exercise in health and disease*, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [non-athletes, rest column](https://pmc.ncbi.nlm.nih.gov/articles/PMC5735907/#Tab2), n = 15. Ratios of the mean atrial and ventricular stroke volume indices give 21.8 / 51.9 on the left and 26.9 / 50.6 on the right. We use these dimensionless ratios for relative reservoir expansion. The study did not estimate these ratios for this anatomy, provide the phase of the atlas or validate this animation. No exercise response is fitted to the atrial data.
+
+The rest-state cast of the left ventricle defines the reference volume. The target volume loss in both ventricles is its product with the example ejection fraction and the normalized contraction fraction `u`. Each atrium gains the corresponding fraction of that loss, with deliberately simplified timing. The 19 wall, papillary muscle and leaflet integrals have independent constant volume targets. The longitudinal target uses projected centroids of the extreme 8% of left ventricular cavity vertices at each end of the first principal direction. The two angle estimates use Gaussian weights centred at 0.24 and 0.76 of the same axis with width 0.10.
+
+The [fitter](../atlas/build_cardiac.py) follows eight incremental steps in current coordinates, then fits a cubic trajectory and corrects residuals at Chebyshev nodes. The three material fields U, V, W share an 18 × 18 × 18 quadratic B-spline lattice at 9 mm spacing. The displacement is `u U + 4u(1 − u) V + 4u(1 − u)(2u − 1) W`. The three sets of coefficients are stored as signed 16-bit integers using scales of 1,800, 12,000 and 17,000 units per mm. The raw field occupies 104,976 bytes. Browser initialization evaluates the material weights once, on demand.
+
+Two checks use Bernstein coefficients of the decoded field. A positive lower bound on the symmetric part of the spatial Jacobian is sufficient for strict monotonicity on the interior lattice domain. Separately the projection of every moving triangular area vector onto its initial direction has degree at most six in `u`. The minimum relative Bernstein coefficient across all 560,976 triangles is positive. These are numerical bounds evaluated in double precision. They do not exclude intersections between independently segmented tissues or demonstrate correct leaflet contact.
+
+At 41 equally spaced contraction fractions, absolute target residuals stay below 0.001 mL for the chamber and tissue volumes, 0.001 mm for longitudinal distance and 0.001° for rotation. A second implementation checks sampled orientations and volumes in the runtime precision. The renderer rebuilds the plane caps by sweeping projected contours. Tests independently sum oriented edge intersections for the four casts at two plane orientations, five offsets and three contraction levels, with a 0.0002 cm² tolerance. These tolerances address numerical reproduction only.
+
+The whole-body simulated stroke volume sets the scale of the **displayed** LV curve. The four cast volumes and areas remain in anatomical reference units. This avoids presenting the reference geometry or its tissue masses as individualized measurements. The model makes no inference about valve opening, local myocardial strain, flow, pressure or disease.

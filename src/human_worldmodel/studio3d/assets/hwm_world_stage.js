@@ -53,6 +53,8 @@
       solo: null,
       motion: null,
       beat: 0,
+      heartMode: null,
+      heartDepth: 0,
       breath: 0.38,
       digestMode: 'route',
       gastricStudy: 4,
@@ -258,6 +260,7 @@
     const digestion = S.DigestionView.create(host, st, actions);
     const chest = () => st.preset === 'chest' && !st.multi;
     const breath = S.ChestView.create(host, st, actions);
+    const heart = S.HeartView.create(host, st, actions);
     function chestLayers() {
       const on = chest();
       return { diaphragmOnly: on, airwayOnly: on && !!st.airwayOnly };
@@ -475,6 +478,7 @@
     let lastMulti = st.multi,
       lastTract = tract(),
       lastDigest = digestion.active(),
+      lastHeart = !!st.heartMode,
       lastChest = chest();
     // A stride or reach can also finish on a clock tick without a
     // command. Update the rail only when the active view changes.
@@ -498,12 +502,14 @@
         lastMulti !== st.multi ||
         lastTract !== tract() ||
         lastChest !== chest() ||
+        lastHeart !== !!st.heartMode ||
         lastDigest !== digestion.active()
       ) {
         lastMulti = st.multi;
         lastTract = tract();
         lastDigest = digestion.active();
         lastChest = chest();
+        lastHeart = !!st.heartMode;
         actions.layersChanged();
       }
       multi.update();
@@ -512,11 +518,14 @@
       host.dataset.section = String(!!st.section);
       host.dataset.tract = String(tract());
       host.dataset.chest = String(chest());
+      host.dataset.heart = String(!!st.heartMode);
       host.dataset.digest = String(digestion.active());
       regions();
-      $('preset-name').textContent = st.section
-        ? sectionLabel(t, st.section.axis)
-        : name(st.preset === 'skeleton' ? 'bone' : st.preset);
+      $('preset-name').textContent = st.heartMode
+        ? t('심장', 'Heart')
+        : st.section
+          ? sectionLabel(t, st.section.axis)
+          : name(st.preset === 'skeleton' ? 'bone' : st.preset);
       set('pair', st.pair);
       set('difference', st.delta);
       button('labels').disabled = st.pair || !!st.section;
@@ -548,8 +557,8 @@
     }
     function selected() {
       const p = st.part;
-      $('part').hidden = !p;
-      if (!p) return;
+      $('part').hidden = !p || !!st.heartMode;
+      if (!p || st.heartMode) return;
       const heading = ko ? p.ko : p.name;
       $('part').innerHTML = `<div class="w-part-title"><strong></strong><small></small></div>
         ${tool('center-part', t('구조를 화면 중앙에 확대', 'Frame structure'), 'targets')}
@@ -686,6 +695,7 @@
       digestion.tick();
       keepDigest();
       breath.tick(fitted?.key === 'FJ2428');
+      heart.tick();
       const effects = signals();
       stride.update();
       const hadReach = !!st.reach;
@@ -712,7 +722,7 @@
         );
       const quick = coarse || stride.moving() || reach.moving() || sequence.moving();
       const poses = [referencePose, walkPose];
-      let camera = st.view;
+      let camera = st.heartMode ? heart.camera(panelWidth(), el.clientHeight) : st.view;
       if (st.multi && st.stride && walkPose && !st.sequence && !st.reach && !fitted) {
         // Allow for forward foot travel and handlebars in a narrow pane.
         const span = walkPose.riding ? 1.58 : walkPose.running ? 1.51 : 1.16;
@@ -732,6 +742,7 @@
           {
             levels: st.levels,
             ...chestLayers(),
+            heart: heart.options(),
             ...digestion.options(),
             bladder: volume(),
             tractOnly: tract(),
@@ -768,6 +779,7 @@
         projection = B.frame(st.view, panelWidth(), el.clientHeight);
       }
       if (st.organs) organs.render(poses, quick);
+      if (st.heartMode) heart.annotate(projection);
       ground.update(projection, poses, quick || st.playing);
       if (st.multi) multi.position(projection, center(st.part));
       flow.aim(projection, center, body.find);
@@ -855,6 +867,7 @@
       if (end) startMotion();
     }
     function reset() {
+      if (st.heartMode) preset('state');
       sequence.recenter();
       reach.stop();
       closeSection();
@@ -963,20 +976,28 @@
     }
     function zoom(factor, x, y) {
       if (st.organs) return organs.zoom(factor, x, y);
+      const cy = st.heartMode ? heart.centerY(el.clientHeight) : el.clientHeight / 2;
       x ??= panelWidth() / 2;
-      y ??= el.clientHeight / 2;
+      y ??= cy;
       if (!projection) return;
       const v = st.view,
         k = clip(v.zoom * factor, 0.65, 18) / v.zoom;
       const width = panelWidth();
       if ((st.pair || st.multi) && x >= width) x %= width;
       v.x += ((x - width / 2) / projection.scale) * (1 / k - 1);
-      v.y -= ((y - el.clientHeight / 2) / projection.scale) * (1 / k - 1);
+      v.y -= ((y - cy) / projection.scale) * (1 / k - 1);
       v.zoom *= k;
       fitted = null;
     }
     function centerPart(p) {
       if (!p || !projection) return;
+      if (st.heartMode) {
+        const pos = S.CardiacMotion.model().point(p.bounds.center, B.wave(st.beat));
+        const [x, y] = projection.project(pos);
+        zoom(1.6, x, y);
+        move(true);
+        return;
+      }
       if (p.group === 'skin') {
         if (st.section) {
           aimSection(true);
@@ -1022,7 +1043,7 @@
     function choosePart(p) {
       st.part = p;
       st.focus = p?.layer ?? -1;
-      if (p) {
+      if (p && !st.heartMode) {
         const metric = signalKeys(st)[p.layer];
         if (metric) actions.metric(metric, false);
       }
@@ -1096,6 +1117,10 @@
       if (lastTap && performance.now() - lastTap.at < 420 && distance(lastTap.pos, pos) < 22) {
         if (st.organs) {
           organs.detail(...pos);
+          move(true);
+        } else if (st.heartMode) {
+          if (st.view.zoom > 1.9) st.view = S.HeartView.initial(st.heartMode);
+          else zoom(2.6, ...pos);
           move(true);
         } else if (st.section && st.view.zoom > 5) {
           aimSection(true);
@@ -1219,6 +1244,10 @@
       } else st.view = view;
     }
     function preset(k) {
+      if (st.heartMode) {
+        st.heartMode = null;
+        st.view = S.Footing.home();
+      }
       st.organs = false;
       closeSection();
       st.lens = null;
@@ -1259,7 +1288,11 @@
       if (st.multi && !st.systems.includes('custom')) st.systems[2] = 'custom';
     }
     function slider(input) {
-      if (digestion.slider(input)) {
+      if (st.heartMode && (input.id === 'w-cut' || input.hasAttribute('data-opacity'))) {
+        preset('chest');
+        status();
+      }
+      if (heart.slider(input) || digestion.slider(input)) {
         set('motion', false);
         render();
         return true;
@@ -1352,6 +1385,25 @@
       return true;
     }
     function command(k) {
+      if (k.startsWith('heart-') && S.BodyHeart.modes.includes(k.slice(6))) {
+        if (st.pair) command('pair');
+        if (st.multi) command('multi');
+        if (st.stride) command('stride-stop');
+        if (st.reach) command('reach-stop');
+        if (st.sequence) command('sequence-stop');
+        if (!st.heartMode) preset('chest');
+        fitted = null;
+        lastTap = null;
+        heart.open(k.slice(6));
+        return true;
+      }
+      if (heart.command(k)) return true;
+      if (
+        st.heartMode &&
+        (/^(toggle|solo|inspect|section|chest|reach-begin|digest)-/.test(k) ||
+          ['blend', 'sequence', 'stride', 'pair', 'multi', 'lens'].includes(k))
+      )
+        preset('chest');
       if (k === 'digest-open' && digestion.active() && st.digestMode === 'wall' && !st.section) {
         st.gastricOpen = !st.gastricOpen;
         digestiveMode('wall');
@@ -1640,6 +1692,7 @@
         tract: flow.info(),
         digest: digestion.info(),
         chest: breath.info(),
+        heart: heart.info(),
         systems: st.multi ? st.systems.slice() : null,
         organs: organs.info(),
         stride: stride.info(),

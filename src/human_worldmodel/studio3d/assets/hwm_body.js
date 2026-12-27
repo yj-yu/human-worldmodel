@@ -336,7 +336,7 @@
       if(kind==6.)n/=uExpansion.xyz;
       ${motionGLSL}
       ${rig ? 'articulate(p,n,base,kind);' : ''}
-      signedDistance=dot(uPlane, vec4(p,1.));
+      signedDistance=kind==23.?1.:dot(uPlane, vec4(p,1.));
       fibre=aFiber;
       normal=uRot*n;
       local=aPos;
@@ -541,6 +541,7 @@
         spec=.22;power=41.;scatter=.2;
       }
       ${digestion?.wallMaterial ?? ''}
+      ${digestion ? (S.BodyHeart?.material ?? '') : ''}
       // Surface gradient of a height field in metres. Only the lighting
       // normal changes. The positions, selection IDs and depths stay exact.
       vec3 u=cross(dy,N), v=cross(N,dx);
@@ -1076,6 +1077,35 @@
       }
       gl.drawArrays(gl.TRIANGLES, 0, section.count);
     }
+    // The detail reuses the heart depth layer and the common cap
+    // buffer. Topology is constant for a mode, points change on a beat.
+    let heartVao, heartVertex, heartIndex, heartBatch, heartPhase;
+    function drawHeart(frame) {
+      const layer = frame.layer;
+      if (!heartVao) {
+        heartVao = gl.createVertexArray();
+        heartVertex = gl.createBuffer();
+        heartIndex = gl.createBuffer();
+        buffers.push(heartVertex, heartIndex);
+        gl.bindVertexArray(heartVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, heartVertex);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, heartIndex);
+        attributes();
+      }
+      gl.bindVertexArray(heartVao);
+      if (heartBatch !== layer) {
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, layer.indices, gl.STATIC_DRAW);
+        heartBatch = layer;
+        heartPhase = -1;
+      }
+      if (heartPhase !== frame.pump) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, heartVertex);
+        gl.bufferData(gl.ARRAY_BUFFER, layer.vertices, gl.DYNAMIC_DRAW);
+        heartPhase = frame.pump;
+      }
+      gl.drawElements(gl.TRIANGLES, layer.indices.length, gl.UNSIGNED_INT, 0);
+      if (frame.cap?.count) drawSection(frame.cap);
+    }
     // The cutaway has its own topology, allocated only on first use.
     // Camera, breath, site and comparison changes reuse its index buffer.
     function drawLining(wave) {
@@ -1225,7 +1255,17 @@
       const mask = s.sharedMask ?? visibleLayers(s.levels);
       const animated = !!(rig && s.pose);
       const key = f.m
-        .concat(transform, mask, s.plane, animated, s.chest?.shown, s.diaphragmOnly, s.airwayOnly, s.gutMode)
+        .concat(
+          transform,
+          mask,
+          s.plane,
+          animated,
+          s.chest?.shown,
+          s.diaphragmOnly,
+          s.airwayOnly,
+          s.gutMode,
+          s.heart?.mode,
+        )
         .join('/');
       // Synchronized views share a camera, pose and union of the systems.
       // Redraw a moving mesh once per frame, then composite each view.
@@ -1258,6 +1298,11 @@
             throw Error('Insufficient graphics memory');
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           if (mask & (1 << i)) {
+            if (i === 6 && s.heart) {
+              drawHeart(s.heart);
+              draws += s.heart.cap?.count ? 2 : 1;
+              continue;
+            }
             // In the duct view the independent depth attachment ordinarily
             // used for nerves carries the translucent pancreatic exterior.
             // Reuse the original surface and IDs, with no duplicate mesh.
@@ -1350,6 +1395,7 @@
     function dispose() {
       if (sectionVao) gl.deleteVertexArray(sectionVao);
       if (windowVao) gl.deleteVertexArray(windowVao);
+      if (heartVao) gl.deleteVertexArray(heartVao);
       for (const v of vaos) gl.deleteVertexArray(v);
       for (const vao of props.values()) gl.deleteVertexArray(vao);
       for (const b of buffers) gl.deleteBuffer(b);
@@ -1427,7 +1473,7 @@
         a = previous * tmp[3] - c * tmp[4];
         c = previous * tmp[4] + c * tmp[3];
       }
-      out[j + 7] = plane[0] * x + plane[1] * y + plane[2] * z + plane[3];
+      out[j + 7] = kind === 23 ? 1 : plane[0] * x + plane[1] * y + plane[2] * z + plane[3];
       y -= center;
       out[j] = f.width * 0.5 + f.scale * (m[0] * x + m[6] * z + f.x) - 0.5;
       out[j + 1] = f.height * 0.5 - f.scale * (m[1] * x + m[4] * y + m[7] * z + f.y) - 0.5;
@@ -1492,6 +1538,16 @@
           green += 36 - 19 * pz;
           blue += 27 - 18 * pz;
         }
+      }
+      if (kind === 21) {
+        const thread = Math.sin(v[i + 8]);
+        red += thread * 9 + 12 * back;
+        green += thread * 4;
+        blue += thread * 3;
+      } else if (kind === 23 && v[i + 6]) {
+        red = red * 0.73 + 66;
+        green = green * 0.66 + 46;
+        blue = blue * 0.67 + 39;
       }
       out[j + 3] = red;
       out[j + 4] = green;
@@ -1873,6 +1929,7 @@
           s.diaphragmOnly,
           s.airwayOnly,
           s.gutMode,
+          s.heart?.mode,
           s.wave?.index,
           s.wave?.angle,
           s.gastricOpen,
@@ -1883,9 +1940,11 @@
       for (let i = 0; i < layers.length; i++) {
         const shell = i === 3 && s.gutMode === 'duct';
         const row =
-          i === 4 && !animated && s.gastricOpen && s.wave
-            ? S.BodyDigestive.build().cutaway(s.wave)
-            : layers[shell ? 4 : i];
+          i === 6 && s.heart
+            ? s.heart.layer
+            : i === 4 && !animated && s.gastricOpen && s.wave
+              ? S.BodyDigestive.build().cutaway(s.wave)
+              : layers[shell ? 4 : i];
         const tract = row.tract;
         const changed = tract && (storage !== s.bladder || isolated !== s.tractOnly);
         if (
@@ -1933,6 +1992,12 @@
           true,
           i === 4 && !animated && s.gastricOpen ? s.wave?.x : null,
         );
+        if (i === 6 && s.heart?.cap?.count) {
+          const cap = s.heart.cap;
+          if (scratch.length < cap.count * 8) scratch = new Float32Array(cap.count * 8);
+          projectVertices(cap, scratch, f, 0, 0, [0, 0, 0, 1]);
+          rasterize(cap, scratch, w, h, buffers[i], false);
+        }
         if (tract && !animated && !s.gutMode) {
           const section = tract.section(s.bladder, s.plane);
           if (section) {
@@ -1981,6 +2046,14 @@
     function breathe(s) {
       s.pump = wave(s.beat);
       s.air = expiration(s.breath, s.tidal);
+      if (s.heart) {
+        s.heart = S.BodyHeart.scene(s.heart.mode, s.pump, s.heart.depth);
+        s.levels = S.BodyHeart.levels;
+        s.plane = s.heart.clip;
+        s.reveal = false;
+        s.pose = null;
+        return;
+      }
       if (options.thorax) s.chest = s.tidal > 0 ? S.Thorax.frame(s.breath, s.tidal) : S.Thorax.expansion(0);
     }
     const layers = overlay ? allLayers.slice(0, 1) : options.studyLayers || bodyLayers(allLayers);
@@ -2128,7 +2201,7 @@
       const px = Math.floor((w * (x - col * projection.width)) / projection.width);
       const id = active.pick(px, Math.floor((h * y) / projection.height), col);
       if (overlay) return id ? { region: id - 2 } : null;
-      return byId[id] || null;
+      return request?.[1].heart ? (S.CardiacMotion.model().byId.get(id) ?? null) : byId[id] || null;
     }
     function dispose() {
       request = null;
