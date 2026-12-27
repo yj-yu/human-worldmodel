@@ -40,6 +40,16 @@
       <small id="wt-name"></small><span><b id="wt-volume"></b> mL</span>
       <em id="wt-glucose"></em><em id="wt-fraction"></em><em id="wt-limit" hidden></em>
     </button>
+    <div id="wt-slice-card">
+    <button type="button" id="wt-slice" data-w="tract-slice">${icon('group', 14)}<span></span></button>
+    <div id="wt-areas" hidden>
+      <span id="wt-section-info"></span>
+      <div id="wt-section-value">
+        <span>${t('방광벽', 'Wall')} <b id="wt-area-wall"></b></span>
+        <span>${t('소변', 'Urine')} <b id="wt-area-fluid"></b></span>
+        <span>${t('보이는 쪽', 'Kept side')} <b id="wt-held"></b></span>
+      </div>
+    </div></div>
     <div id="wt-jumps" hidden></div>
     <div id="wt-event" hidden>
       <div class="wt-split">${btn('tract-before', t('배뇨 전', 'Before'), '', 'wt-side')}
@@ -78,6 +88,30 @@
       const part = sample && choice ? choice.pct : 100;
       current = read(run, m, part / 100);
       root.hidden = !!st.lens || !st.labels;
+      const { section: s } = st;
+      const cut = s ? S.BodyTract.split(current.volume, current.mass, s) : null;
+      current.section = cut;
+      const target = el('slice');
+      const details = el('areas');
+      details.hidden = !s;
+      const show = s ? t('단면 닫기', 'Close cut') : t('방광 단면', 'Bladder cut');
+      target.setAttribute('aria-label', show);
+      target.setAttribute('aria-pressed', String(!!s));
+      target.lastElementChild.textContent = show;
+      if (s) {
+        const active = cut && cut.wall + cut.fluid > 0;
+        el('section-value').hidden = !active;
+        el('section-info').hidden = !!active;
+        if (active) {
+          el('area-wall').textContent = nr(cut.wall) + ' mm²';
+          el('area-fluid').textContent = nr(cut.fluid) + ' mm²';
+          el('held').textContent = nr(cut.left) + ' mL';
+        } else {
+          el('section-info').textContent = cut
+            ? t('방광 바깥 단면', 'Outside bladder')
+            : t('내부 단면 생략', 'No fluid section');
+        }
+      }
       const { formed, incoming, volume, output, bladder, bounded, shell } = current;
       const stampNow = [m, volume, formed, incoming, bladder, part, output, sample?.mgDl, !!sample].join('/');
       if (stampNow !== stamp) {

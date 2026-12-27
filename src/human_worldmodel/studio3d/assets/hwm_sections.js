@@ -321,6 +321,15 @@
         g.lineWidth = (highlight ? 2.1 : i === 0 ? 1.35 : i === 7 ? 0.91 : 0.83) / k;
         g.stroke(closed);
         g.stroke(open);
+        if (s.fluid) {
+          const lumen = paths(s.fluid).closed;
+          g.fillStyle = '#38beb3';
+          g.globalAlpha = highlight ? 0.88 : 0.64 * Math.sqrt(v);
+          g.fill(lumen, 'evenodd');
+          g.strokeStyle = '#a5fff0';
+          g.lineWidth = 1.05 / k;
+          g.stroke(lumen);
+        }
       }
       for (const s of shapes) if (s.part.id !== selected) draw(s, false);
       for (const s of shapes) if (s.part.id === selected) draw(s, true);

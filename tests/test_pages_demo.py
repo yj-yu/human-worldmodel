@@ -2725,12 +2725,32 @@ def test_whole_body_tract_holds_inventory_through_void_and_plane_offline(staged_
     click("deselect")
     page.set_viewport_size({"width": 390, "height": 844})
     click("home")
-    click("views")
-    click("section-1")
+    click("tract-slice")
     click("tract-before")
     assert page.evaluate(diag + ".section.plane") == [0, -1, 0, 0.896]
-    assert inventory() == full
-    page.press("#w-surface", "Escape")
+    axial = inventory()
+    cut = axial.pop("section")
+    assert axial == {k: v for k, v in full.items() if k != "section"}
+    assert cut["fluid"] > cut["wall"] > 0
+    assert page.inner_text("#wt-held") == f"{cut['left']:.1f} mL"
+    click("section-flip")
+    other = inventory()["section"]
+    assert other["left"] + cut["left"] == pytest.approx(full["volume"])
+    assert other["leftMass"] + cut["leftMass"] == pytest.approx(full["mass"])
+    assert other["wall"] == pytest.approx(cut["wall"])
+    page.fill("#w-section-depth", "925")
+    assert inventory()["section"]["fluid"] > 0
+    click("section-to-1106")
+    assert inventory()["section"]["fluid"] == 0
+    assert page.locator("#wt-section-info").is_visible()
+    click("section-0")
+    assert page.evaluate(diag + ".section.mm") == 0
+    assert inventory()["section"]["wall"] > 0
+    click("tract-after")
+    assert inventory()["section"] is None
+    assert not page.locator("#wt-held").is_visible()
+    click("tract-slice")
+    assert page.evaluate(diag + ".section") is None
     click("preset-state")
     assert inventory() is None and page.url == base + "#world"
     assert not any(event.is_set() for event in started.values())

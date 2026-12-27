@@ -2,8 +2,7 @@
 // read-only operation. No part of the renal ledger is updated here.
 (function (S) {
   'use strict';
-  const U = S.Urinary,
-    P = S.PathwayMesh;
+  const U = S.Urinary;
   const id = () => S.Body.anatomy().ranges.get('FJ3149').id;
   const inRange = (v) => Number.isFinite(v) && v >= U.low && v <= U.high;
   // Oriented triangle section integrals. Between consecutive vertices the
@@ -110,8 +109,8 @@
   let lastShell, lastProfile;
   function shell(volume) {
     if (lastShell?.volume === volume) return lastShell;
-    const row = P.build().bladder,
-      pose = P.pose(volume),
+    const row = U.reference(),
+      pose = U.shape(row, volume),
       { faces } = row;
     const outer = U.shell(row, pose),
       fluid = U.shell(row, pose, true);
@@ -125,7 +124,13 @@
       vertices[j + 9] = 0x60d9d3;
       vertices[j + 10] = key;
     }
-    return (lastShell = { volume, outer, fluid, faces, layer: { vertices, indices: faces } });
+    return (lastShell = {
+      volume,
+      outer,
+      fluid,
+      faces,
+      layer: { count: fluid.length / 3, vertices, indices: faces },
+    });
   }
   function curves(volume, f) {
     if (!inRange(volume)) return null;
@@ -170,5 +175,5 @@
       removedMass: estimate(removed),
     };
   }
-  S.HomeLumen = Object.freeze({ id, profile, point, curves, cut, measure, inRange });
+  S.HomeLumen = Object.freeze({ id, profile, point, curves, cut, measure, inRange, shell });
 })(globalThis.HWMStudio);

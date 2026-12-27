@@ -2195,6 +2195,10 @@
       }
     }
     function command(k, node) {
+      if (k === 'tract-slice') {
+        if (!st.section) tab('layers');
+        return command(st.section ? 'section-off' : 'section-1');
+      }
       if (k === 'body-tract') {
         if (st.pair) command('pair');
         return command(st.preset === 'tract' ? 'preset-state' : 'preset-tract');

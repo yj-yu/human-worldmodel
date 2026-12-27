@@ -77,6 +77,7 @@
     let posed, system;
     let latest;
     const tract = {
+      section,
       offset: v.byteLength,
       limit,
       vertices: (volume) => at(volume).layer.vertices,
@@ -102,13 +103,79 @@
     rows[4] = attach(rows[4]);
     return rows;
   }
+  // Section offsets in the body originate at the feet. The registered
+  // section integrator measures along the same axes from hip height.
+  function frame(axis, d, reverse = false) {
+    const raw = (d - (axis === 1 ? S.HomeSection.anchor : 0)) * 1000;
+    const offset = Math.abs(raw - Math.round(raw)) < 1e-9 ? Math.round(raw) : raw;
+    return { ...S.HomeSlice.axes(axis), axis, tilt: 0, offset, reverse };
+  }
+  function split(volume, mass, { axis, at, flip }) {
+    if (!S.HomeLumen.inRange(volume)) return null;
+    const q = S.HomeLumen.measure(volume, mass, frame(axis, at * 0.001, !!flip));
+    if (!q) return null;
+    const { wall, fluid, left, removed, leftMass, removedMass } = q;
+    return { wall, fluid, left, removed, leftMass, removedMass };
+  }
+  const cuts = [];
+  function section(volume, plane) {
+    if (!(plane[0] || plane[1] || plane[2]) || !S.HomeLumen.inRange(volume)) return null;
+    const axis = plane[0] ? 0 : plane[1] ? 1 : 2;
+    if (plane.slice(0, 3).some((x, j) => j !== axis && x !== 0)) return null;
+    const d = -plane[3] / plane[axis];
+    const old = cuts.find((e) => e.volume === volume && e.axis === axis && e.d === d);
+    if (old) return old.layer;
+    const item = { volume, axis, d, layer: null };
+    cuts.unshift(item);
+    if (cuts.length > 2) cuts.pop();
+    const R = S.HomeSlice,
+      f = frame(axis, d);
+    const parts = new Map(),
+      id = S.HomeLumen.id();
+    R.cross(build().at(volume).layer, 6, 4, f, parts, id);
+    const part = parts.get(id);
+    if (!part || !R.fill(part).area) return null;
+    // Tessellate the actual annulus, so that the wall and the liquid
+    // occupy disjoint regions at exactly the same depth. No Z bias.
+    const inner = S.HomeLumen.cut(part, f, volume);
+    const wall = inner ? R.fill({ ...part, lines: part.lines.concat(inner.lines) }) : part;
+    if (!wall.area || Math.abs(wall.area + (inner?.area ?? 0) - part.area) > 0.002) return null;
+    wall.kind = 16;
+    wall.color = 0xea9477;
+    if (inner) inner.kind = 17;
+    const { cap } = R.vertices({ frame: f, shapes: inner ? [wall, inner] : [wall] });
+    for (let j = 0; j < cap.length; j += 12) {
+      // Keep the distances to each contour (mm) for the lumen edge.
+      cap[j + 6] = cap[j + 3];
+      cap[j + 7] = cap[j + 4];
+      cap.set(f.n, j + 3);
+      cap[j + 11] = 1;
+    }
+    const count = cap.length / 12;
+    const indices = Uint32Array.from({ length: count }, (_, i) => i);
+    return (item.layer = {
+      vertices: cap,
+      indices,
+      count,
+      triangles: count / 3,
+      wall: wall.area,
+      fluid: inner?.area ?? 0,
+    });
+  }
   function cross(contours, p, axis, d, volume) {
     const data = build(),
       part = data.ranges.get(p.key);
     const shape = contours(data.at(volume).layer, part, axis, d);
     // Preserve identity for callers that bind the cross-section picker to
     // the original atlas rows.
-    return shape ? { ...shape, part: p } : null;
+    if (!shape) return null;
+    let fluid;
+    if (p.key === bladder && S.HomeLumen?.inRange(volume)) {
+      const layer = S.HomeLumen.shell(volume).layer;
+      const contour = contours(layer, { ...p, layerStart: 0, m: layer.indices.length / 3 }, axis, d);
+      if (contour?.curves.every((c) => c.closed)) fluid = contour;
+    }
+    return { ...shape, part: p, fluid };
   }
-  S.BodyTract = Object.freeze({ bladder, contains, shape, center, layers, cross, build });
+  S.BodyTract = Object.freeze({ bladder, contains, shape, center, layers, cross, build, section, split });
 })(globalThis.HWMStudio);

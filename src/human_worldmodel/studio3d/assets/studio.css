@@ -68709,3 +68709,51 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 @container (max-height:340px) {
  #w-tract .wt-bladder{top:46px}
 }
+
+/* On-body slice controls and section measurements. */
+#wt-slice-card {
+  position:absolute;
+  left:1%;
+  top:max(42%,calc(22% + 92px));
+  width:clamp(112px,21cqw,149px);
+  border:1px solid #376064;
+  background:#0d1e2cef;
+  border-radius:11px;
+  color:#bfe4e0;
+  overflow:hidden;
+}
+#w-tract[data-busy=true] #wt-slice-card{top:max(49px,14%)}
+#w-tract #wt-slice{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  gap:6px;
+  background:#183c40;
+  color:#aeeadf;
+  font-size:12px;
+  padding:8px 5px;
+}
+#w-tract #wt-slice:hover,#w-tract #wt-slice:focus-visible{background:#226161}
+#wt-areas{font-size:11px;padding:6px 8px;line-height:1.32}
+#wt-section-value{display:grid;gap:5px}
+#wt-section-value span{display:flex;justify-content:space-between;gap:1px;flex-wrap:wrap}
+#wt-section-value b{font-weight:550;color:#f0f7fe}
+#wt-section-value span:first-child{color:#ffb698}
+#wt-section-value span:nth-child(2){color:#6befdb}
+@container (max-width:530px){
+ #wt-slice-card{left:0;width:min(28cqw,108px)}
+ #w-tract #wt-slice{gap:3px;font-size:11px}
+ #wt-areas{font-size:10px;padding:4px 6px}
+ #wt-section-value{gap:4px}
+ #wt-section-value span{flex-direction:column}
+}
+@container (max-height:340px) {
+ #wt-slice-card{top:96px}
+ #w-tract #wt-slice{padding:4px;font-size:10px}
+ #wt-areas{display:none}
+}
+@container (max-height:225px) {
+ #wt-slice-card{top:46px}
+ #w-tract[data-picked=true] #wt-slice-card{display:none}
+}

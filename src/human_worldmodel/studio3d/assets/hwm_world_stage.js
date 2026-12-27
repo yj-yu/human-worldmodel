@@ -82,14 +82,21 @@
     plane[s.axis] = -side;
     return plane;
   }
-  function sectionControls({ l: { t }, section: s }) {
+  function sectionControls({ l: { t }, section: s, preset }) {
     const axes = [1, 0, 2].map((i) =>
       btn('section-' + i, sectionLabel(t, i), '', 'w-chip', `aria-pressed="${i === s?.axis}"`),
     );
     const head = `<div class="w-row w-head" id="w-section-title"><h2>${t('3D 단면', '3D section')}</h2>${s ? btn('section-off', t('단면 닫기 (S)', 'Exit section (S)'), icon('close', 14) + t('닫기', 'Close'), 'w-text-button') : ''}</div>
       <div class="w-section-axes">${axes.join('')}</div>`;
     if (!s) return head;
-    const { min, max } = sections[s.axis];
+    const focus = preset === 'tract';
+    const { min, max } = focus
+      ? [
+          { min: -110, max: 110 },
+          { min: 780, max: 1180 },
+          { min: -65, max: 110 },
+        ][s.axis]
+      : sections[s.axis];
     const [lo, hi] = t(
       [
         ['오른쪽', '왼쪽'],
@@ -102,8 +109,26 @@
         ['Back', 'Front'],
       ],
     )[s.axis];
-    const stops =
-      s.axis === 1
+    const stops = focus
+      ? [
+          [
+            [-59, '우측 콩팥', 'Right'],
+            [0, '방광', 'Bladder'],
+            [62, '좌측 콩팥', 'Left'],
+          ],
+          [
+            [1106, '콩팥', 'Kidneys'],
+            [1008, '요관', 'Ureters'],
+            [896, '방광', 'Bladder'],
+            [829, '요도', 'Urethra'],
+          ],
+          [
+            [-13, '뒤쪽', 'Back'],
+            [3, '방광', 'Bladder'],
+            [28, '앞쪽', 'Front'],
+          ],
+        ][s.axis]
+      : s.axis === 1
         ? [
             [1618, '머리', 'Head'],
             [1298, '가슴', 'Chest'],

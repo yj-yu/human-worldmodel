@@ -2,7 +2,7 @@
 // Exercise the exact triangle stream used by the body and magnifier.
 // Nothing here requires a clinical record, a network or a GPU.
 const assert = require('node:assert/strict');
-for (const file of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig'.split(
+for (const file of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig home_section home_lumen home_slice'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + file + '.js');
@@ -101,9 +101,78 @@ assert.throws(() => V.read(run, 0, 1.1), RangeError);
 assert.throws(() => T.shape(-1), RangeError);
 // Exercise the actual software projection. Swapping the panes must
 // invalidate the old depth / pick image even when the camera is fixed.
+// The section shader receives two disjoint meshes, both pickable as
+// FJ3149. Compare rendered triangle areas with separate integrals on
+// the full 3D shells. Reversing the camera swaps the two partitions.
+for (const v of [40, 73.8, 164, 256.722, 526, 550]) {
+  for (const [axis, at] of [
+    [0, 0],
+    [0, -17],
+    [1, 896],
+    [2, 0],
+    [1, 904],
+    [2, -8],
+    [1, 865],
+    [1, 921],
+    [1, 941],
+    [2, 36],
+  ]) {
+    const a = T.split(v, 9.8, { axis, at, flip: false });
+    const b = T.split(v, 9.8, { axis, at, flip: true });
+    near(a.left + b.left, v);
+    near(a.leftMass + b.leftMass, 9.8);
+    near(a.left, b.removed);
+    near(a.wall, b.wall);
+    near(a.fluid, b.fluid);
+    const plane = [0, 0, 0, at * 0.001];
+    plane[axis] = -1;
+    const cap = T.section(v, plane);
+    assert.equal(
+      T.section(
+        v,
+        plane.map((x) => -x),
+      ),
+      cap,
+    );
+    if (!cap) {
+      near(a.fluid + a.wall, 0);
+      continue;
+    }
+    const areas = [0, 0];
+    const x = cap.vertices;
+    assert.equal(x.length % 36, 0);
+    const u = (axis + 1) % 3,
+      w = (axis + 2) % 3;
+    for (let j = 0; j < x.length; j += 36) {
+      const kind = Math.floor(x[j + 10] / 4096) - 16;
+      assert.ok(kind === 0 || kind === 1);
+      for (let k = j; k < j + 36; k += 12) {
+        near(x[k + axis] * 1000, at, 0.0001);
+        assert.equal(x[k + 10], bladder.id + 4096 * (16 + kind));
+      }
+      const diff = (i, l) => x[j + i + l] - x[j + i];
+      areas[kind] += 5e5 * Math.abs(diff(u, 12) * diff(w, 24) - diff(u, 24) * diff(w, 12));
+    }
+    near(areas[0], a.wall, 0.014);
+    near(areas[1], a.fluid, 0.014);
+    near(cap.wall, a.wall, 0.01);
+    near(cap.fluid, a.fluid, 0.01);
+  }
+}
+assert.equal(T.section(330, [0, 0, 0, 1]), null);
+assert.ok(part(at(896, 164)).fluid.curves.every((c) => c.closed));
+for (const v of [0, 39.99, 550.01, 999]) {
+  assert.equal(T.section(v, [0, -1, 0, 0.896]), null);
+  assert.equal(T.split(v, 0, { axis: 1, at: 896 }), null);
+  assert.ok(!part(at(896, v)).fluid);
+}
+
+let shot;
 const ctx = {
   createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
-  putImageData() {},
+  putImageData(image) {
+    shot = image;
+  },
 };
 function canvas() {
   return {
@@ -142,4 +211,23 @@ for (const fill of [40, 440, 40]) {
   const frame = body.draw(camera, { ...lens, systems, bladder: fill });
   for (let i = 0; i < 3; i++) assert.equal(isBladder(frame, i), fill === 440);
 }
+// The cap must be visible in the actual software fallback and share
+// the wall's identity. It disappears at the empty-shape limit.
+const top = { ...camera, y: 0, zoom: 6, pitch: -Math.PI / 2 };
+function checkCap(v) {
+  const frame = body.draw(top, {
+    ...lens,
+    levels: [0, 0, 0, 0, 1, 0, 0, 0],
+    bladder: v,
+    plane: [0, -1, 0, 0.896],
+  });
+  const [x, y] = frame.project([0, 0.896, 0]);
+  assert.equal(body.pick(x, y)?.key, bladder.key);
+  const i =
+    4 *
+    (Math.floor((y * shot.height) / frame.height) * shot.width + Math.floor((x * shot.width) / frame.width));
+  const [red, green] = shot.data.slice(i, i + 2);
+  assert.equal(green > red, v >= 40 && v <= 550);
+}
+for (const v of [164, 0, 264, 40, 0]) checkCap(v);
 body.dispose();

@@ -574,12 +574,30 @@
       }
       if(kind==8.)lit=mix(lit,color, .22);
       if(kind==7.)lit+=vec3(.021,.002,.003);
-      // Both sides of the surface remain pickable. Highlight only the
-      // intersection with the plane, without inventing a solid cap.
       float feather=clamp(fwidth(signedDistance),.00005,.003);
-      if(signedDistance<0.) discard;
-      float rim=1.-smoothstep(.0003,.0003+1.45*feather,signedDistance);
-      lit=mix(lit,mix(vec3(.64,.98,.96),base,.32),rim*.88);
+      // Kind 16 and 17 come only from closed, volume-constrained
+      // section meshes. The teal fluid is a key colour, independent of
+      // the glucose reading. Distances are measured in millimetres.
+      if(kind==16.||kind==17.){
+        float inset=min(fibre.x,fibre.y);
+        float boundary=1.-smoothstep(.05,.8+footprint*360.,inset);
+        if(kind==17.){
+          float body=smoothstep(0.,14.,inset);
+          vec3 aqua=mix(vec3(.054,.36,.37),vec3(.098,.64,.61),body*.88+.12*textureValue);
+          float spec=pow(shine,22.)*.23+pow(shine,116.)*.35;
+          lit=aqua*(.86+.18*N.z+.032*micro)+vec3(.21,.46,.49)*spec;
+          lit=mix(lit,vec3(.63,.98,.92),boundary*.89);
+        }else{
+          vec3 tissue=mix(vec3(.71,.265,.214),vec3(1.,.705,.49),.25+.58*micro+.16*textureValue);
+          float fibreLine=.048*cos(inset*12.+2.7*textureValue)*closeUp;
+          lit=tissue*(.81+.2*N.z+fibreLine)+.10*pow(shine,16.);
+          lit=mix(lit,vec3(1.,.82,.65),boundary*.62);
+        }
+      }else{
+        if(signedDistance<0.)discard;
+        float rim=1.-smoothstep(.0003,.0003+1.45*feather,signedDistance);
+        lit=mix(lit,mix(vec3(.64,.98,.96),base,.32),rim*.88);
+      }
       float z=floor(clamp(.5+.50*viewDepth,.00393,1.)*65535.);
       albedo=vec4(max(lit,vec3(.018,.025,.032)),floor(z/256.)/255.);
       metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,kind==8.?fibre.x:kind==1.?edge:((kind==9.||kind==10.)?1.:0.),mod(z,256.)/255.);
@@ -966,12 +984,35 @@
         if (stream) tractBuffer = b;
         gl.bufferData(target, data, stream ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
       }
+      attributes();
+      gl.bindVertexArray(null);
+      return vao;
+    }
+    function attributes() {
       for (let i = 0; i < 4; i++) {
         gl.enableVertexAttribArray(i);
         gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 48, 12 * i);
       }
-      gl.bindVertexArray(null);
-      return vao;
+    }
+    // Only the static atlas can be cut. A single dynamic buffer holds
+    // the most recent section even after scrubbing or changing columns.
+    let sectionVao, sectionBuffer, lastSection;
+    function drawSection(section) {
+      if (!sectionVao) {
+        sectionVao = gl.createVertexArray();
+        sectionBuffer = gl.createBuffer();
+        buffers.push(sectionBuffer);
+        gl.bindVertexArray(sectionVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, sectionBuffer);
+        attributes();
+      }
+      gl.bindVertexArray(sectionVao);
+      if (lastSection !== section) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, sectionBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, section.vertices, gl.DYNAMIC_DRAW);
+        lastSection = section;
+      }
+      gl.drawArrays(gl.TRIANGLES, 0, section.count);
     }
     const vaos = layers.map(upload);
     const props = new Map();
@@ -1147,6 +1188,13 @@
             gl.bindVertexArray(vaos[i]);
             gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
             draws++;
+            if (i === 4 && tract && !animated) {
+              const section = tract.section(s.bladder, s.plane);
+              if (section) {
+                drawSection(section);
+                draws++;
+              }
+            }
           }
           if (i === 0 && animated && s.pose.props) {
             const layer = s.pose.props;
@@ -1194,6 +1242,7 @@
       return draws;
     }
     function dispose() {
+      if (sectionVao) gl.deleteVertexArray(sectionVao);
       for (const v of vaos) gl.deleteVertexArray(v);
       for (const vao of props.values()) gl.deleteVertexArray(vao);
       for (const b of buffers) gl.deleteBuffer(b);
@@ -1298,6 +1347,12 @@
         red = 31 * gain + edge * 61 + highlight;
         green = 84 * gain + edge * 160 + rim;
         blue = 109 * gain + edge * 175 + rim;
+      } else if (kind === 16 || kind === 17) {
+        const boundary = 1 - smooth(0.1, 2.3, Math.min(v[i + 6], v[i + 7]));
+        const fluid = kind === 17;
+        red = fluid ? 27 + 69 * boundary : 220 + 35 * boundary;
+        green = fluid ? 151 + 63 * boundary : 118 + 53 * boundary;
+        blue = fluid ? 147 + 58 * boundary : 87 + 47 * boundary;
       }
       out[j + 3] = red;
       out[j + 4] = green;
@@ -1665,6 +1720,14 @@
             scratch[j] = Math.abs(bind[k]) < 0.194 ? Math.min(1, bind[k + 1]) : 1;
         }
         rasterize(source, scratch, w, h, buffers[i]);
+        if (tract && !animated) {
+          const section = tract.section(s.bladder, s.plane);
+          if (section) {
+            if (scratch.length < section.count * 8) scratch = new Float32Array(section.count * 8);
+            projectVertices(section, scratch, f, 0, 0, [0, 0, 0, 1]);
+            rasterize(section, scratch, w, h, buffers[i], false);
+          }
+        }
       }
       if (freshPose && s.pose.props) {
         const item = rig.deform(s.pose.props, s.pose);
