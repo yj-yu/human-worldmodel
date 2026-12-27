@@ -192,6 +192,7 @@
       const widthGain = Math.max(0.78, Math.min(2.28, 1.39 / aspect));
       distance = camera.distance * (1 + (widthGain - 1) * (1 - (camera.indoor || 0)));
       if (aspect < 1) fov = 0.98;
+      if (camera.aperture) fov = camera.aperture;
       heading = yaw;
       look = direction(yaw, pitch);
       eye = V.scaleAndAdd(target, look, -distance);

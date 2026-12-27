@@ -418,6 +418,35 @@
   function pinpoint(c, view, vista, mini = false) {
     const [x, y] = view.project(vista.anchor);
     c.save();
+    if (vista.visitor?.vessel) {
+      c.setLineDash(mini ? [3, 2] : [7, 4]);
+      c.beginPath();
+      for (const point of vista.visitor.channel) {
+        const [a, b] = view.project(point);
+        c.lineTo(a, b);
+      }
+      c.closePath();
+      c.strokeStyle = '#ffdc95';
+      c.lineWidth = mini ? 1.29 : 2.4;
+      c.stroke();
+      c.setLineDash([]);
+      c.translate(x, y);
+      c.rotate(vista.heading);
+      const r = mini ? 4.36 : 8.2;
+      c.beginPath();
+      c.moveTo(1.72 * r, 0);
+      c.lineTo(-r, -0.87 * r);
+      c.lineTo(-0.65 * r, 0);
+      c.lineTo(-r, 0.87 * r);
+      c.closePath();
+      c.lineWidth = mini ? 1.3 : 1.8;
+      c.fillStyle = '#ffac3d';
+      c.fill();
+      c.strokeStyle = '#fff9dd';
+      c.stroke();
+      c.restore();
+      return;
+    }
     c.translate(x, y);
     c.rotate(Math.PI * 0.25);
     const r = mini ? 3.9 : 7.2;
@@ -488,17 +517,19 @@
     const view = C.optic(g, camera, pose, w, h, true);
     plan.draw(c, view, true, true, setting);
     if (vista) {
-      const a = view.project(pose.p),
-        b = view.project(vista.anchor);
-      c.save();
-      c.strokeStyle = '#ffe2a9';
-      c.lineWidth = 1.49;
-      c.setLineDash([3, 2.8]);
-      c.beginPath();
-      c.moveTo(a[0], a[1]);
-      c.lineTo(b[0], b[1]);
-      c.stroke();
-      c.restore();
+      if (!vista.visitor?.vessel) {
+        const a = view.project(pose.p),
+          b = view.project(vista.anchor);
+        c.save();
+        c.strokeStyle = '#ffe2a9';
+        c.lineWidth = 1.49;
+        c.setLineDash([3, 2.8]);
+        c.beginPath();
+        c.moveTo(a[0], a[1]);
+        c.lineTo(b[0], b[1]);
+        c.stroke();
+        c.restore();
+      }
       pinpoint(c, view, vista, true);
     }
     ink(c, view, trial, pose, { mini: true, line: !vista });

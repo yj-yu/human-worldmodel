@@ -128,6 +128,7 @@
       ].entries()) {
         if (u[k]) gl.uniform1i(u[k], i);
       }
+      if (u.uCraft) gl.uniform1i(u.uCraft, 15);
       return { p, u };
     }
     function bind(i, texture) {
@@ -405,6 +406,14 @@
         close = target(5, 1536),
         cast = target(6, 1024),
         citySun = target(8, 1536);
+      // Keep a moving reflection out of the cached land texture. The
+      // background sampler and grass texture share unit 15 in disjoint
+      // programs, within the WebGL 2 minimum on handheld devices.
+      const turf = units[15];
+      const craft = target(15, software ? 448 : 896, software ? 274 : 544, false);
+      units[15] = turf;
+      bind(15, turf);
+      let afloat = null;
       const error = gl.getError();
       if (error !== gl.NO_ERROR) throw new Error('Park GPU allocation ' + error);
       const seed = Mat4.identity();
@@ -559,7 +568,7 @@
         gl.depthMask(true);
         gl.disable(gl.BLEND);
       }
-      function scene(view, day, clock, pose, mirror, fixed = null, pool = null) {
+      function scene(view, day, clock, pose, mirror, fixed = null, pool = null, boat = null) {
         const uEye = view.eye,
           draft = quick && software;
         function env(program) {
@@ -574,17 +583,29 @@
         }
         gl.depthMask(true);
         gl.clear(gl.DEPTH_BUFFER_BIT);
-        gl.disable(gl.DEPTH_TEST);
-        const b = env(backdrop);
-        gl.uniform1f(b.uClock, clock);
-        gl.uniform1i(b.uWaves, draft ? 2 : 1);
-        gl.uniformMatrix4fv(b.uLast, false, lastReflection);
-        gl.uniform1f(b.uLevel, 0);
-        gl.uniformMatrix4fv(b.uLight, false, landMatrix || seed);
-        gl.uniform1i(b.uMode, day.sun[1] > 0.015 ? 1 : 0);
-        gl.uniformMatrix4fv(b.uInv, false, view.inv);
-        gl.bindVertexArray(null);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (boat) {
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+        } else {
+          gl.disable(gl.DEPTH_TEST);
+          const b = env(backdrop);
+          const hull = !mirror && afloat;
+          gl.uniform1f(b.uCruise, hull ? hull.time : -1);
+          if (hull) {
+            bind(15, craft.tex);
+            gl.uniform2fv(b['uTrail[0]'], hull.path);
+          }
+          gl.uniform1f(b.uClock, clock);
+          gl.uniform1i(b.uWaves, draft ? 2 : 1);
+          gl.uniformMatrix4fv(b.uLast, false, lastReflection);
+          gl.uniform1f(b.uLevel, 0);
+          gl.uniformMatrix4fv(b.uLight, false, landMatrix || seed);
+          gl.uniform1i(b.uMode, day.sun[1] > 0.015 ? 1 : 0);
+          gl.uniformMatrix4fv(b.uInv, false, view.inv);
+          gl.bindVertexArray(null);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          if (hull) bind(15, turf);
+        }
         gl.enable(gl.DEPTH_TEST);
         gl.depthFunc(gl.LEQUAL);
         const u = env(draft && !pool ? movingLand : land);
@@ -604,6 +625,10 @@
         gl.uniform1i(u.uMobile, !pool && actorMatrix ? 1 : 0);
         gl.uniformMatrix4fv(u.uActors, false, actorMatrix || seed);
         gl.uniformMatrix4fv(u.uDistrict, false, cityMatrix || seed);
+        if (boat) {
+          boat.mesh.draw(u, view.vp);
+          return;
+        }
         if (pool) {
           // Limit reflections to the fixed landscape around this tank.
           // Moving people would leave silhouettes when the texture is reused.
@@ -731,6 +756,25 @@
           bind(3, units[3]);
         }
         preparePool(view, day, clock, stamp, lightKey, software && quick && !options.ambient);
+        afloat = null;
+        const ship = motion?.boat();
+        if (ship) {
+          const span = G.sub(ship.p, view.eye);
+          const projected = view.project(ship.p);
+          const range = Math.hypot(...span);
+          if (
+            range < 118 ||
+            (projected &&
+              projected[0] >= -view.w * 0.43 &&
+              projected[0] < view.w * 1.43 &&
+              projected[1] >= -view.h * 0.44 &&
+              projected[1] < view.h * 1.44)
+          ) {
+            afloat = ship;
+            switchTo(craft);
+            scene(Cam.mirror(view), day, clock, null, true, null, null, ship);
+          }
+        }
         switchTo(null);
         restored = false;
         const key = ambientKey(software, view, day.sun, options);

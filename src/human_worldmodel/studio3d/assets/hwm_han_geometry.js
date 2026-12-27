@@ -78,6 +78,7 @@
     pad: 72,
     petal: 73,
     grassBlade: 74,
+    salon: 75,
   });
   const up = [0, 1, 0];
   const add = (a, b, t = 1) => [a[0] + b[0] * t, a[1] + b[1] * t, a[2] + b[2] * t];

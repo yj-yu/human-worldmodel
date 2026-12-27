@@ -4,6 +4,7 @@
   const V = S.WorldView;
   const shapes = {
     stage: 'M3 19h18M5 16V11a7 7 0 0 1 14 0v5M8 15v-2m4 2V9m4 6v-4',
+    ship: 'M2 20q2 3 5 0 2 3 5 0 3 3 5 0 3 3 5 0M6 17l-3-7 9-3 9 3-3 7M6 9V4h12v5M12 8v9M10 4V2h4v2',
     park: 'M8 19h8M12 19v-6M6 15a4 4 0 0 1-2-7 5 5 0 0 1 8-3 5 5 0 0 1 8 3 4 4 0 0 1-2 7h-3M12 14l-3-3m3 2 3-4',
     link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L11.8 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.5',
     horizon: 'M2 17h20M3 13l4-5 5 5 4-4 5 4M13 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
@@ -77,6 +78,12 @@
      ${ib('share', t('장소 링크', 'Share view'), 'link', 17)}
      ${ib('event', t('가상 야간 공연', 'Virtual evening show'), 'stage', 18, 'hidden')}
      ${ib('animate', t('풍경만 재생', 'Animate the scene'), 'play', 15, 'hidden')}
+   </div>
+   <div id="han-channel" class="han-bar" role="group" aria-label="${t('가상 유람선', 'Virtual cruise')}" hidden>
+     ${icon('ship', 17)}
+     <input id="han-sail" type="range" min="0" max="1" step="1" value="0" aria-label="${t('항로에서 위치 이동', 'Position along the cruise')}">
+     <span id="han-nautical"></span>
+     ${button('pace', t('유람선 재생 속도', 'Cruise playback speed'), '1×')}
    </div>
    <div id="han-service" class="han-bar" role="group" aria-label="${t('가상 버스 장면', 'Simulated bus scene')}" hidden>
      <span>${t('가상 운행', 'Simulation')}</span>
@@ -264,14 +271,16 @@
  <p>${t('경사·계단과 집에서 공원까지 이동은 계산에서 제외합니다. 공기질은 집의 실외 설정을 따릅니다.', 'Grade, stairs and travel to the park are excluded. PM₂.₅ uses the home outdoor setting.')}</p>
  ${button('vital-csv', t('전체 경로 변화량 CSV', 'Full course readings CSV'), icon('export', 16) + t('전체 경로 수치 CSV', 'Full course readings CSV'))}`;
   }
+  const viewGroup = (v) => (v?.visitor?.vessel ? 'boat' : v?.visitor ? 'visitor' : 'view');
   function views(list, current, t) {
     return (
       [
-        [true, t('산책객 동행', 'Follow a visitor')],
-        [false, t('강과 다리', 'River & bridges')],
+        ['boat', t('한강 유람선 · 가상 운항', 'River cruise · Simulation')],
+        ['visitor', t('산책객 동행', 'Follow a visitor')],
+        ['view', t('강과 다리', 'River & bridges')],
       ]
-        .map(([follow, label]) => {
-          const options = list.filter((v) => !!v.visitor === follow);
+        .map(([group, label]) => {
+          const options = list.filter((v) => viewGroup(v) === group);
           if (!options.length) return '';
           return (
             '<div class="han-kicker">' +
@@ -300,8 +309,8 @@
         .join('') +
       '<p>' +
       t(
-        '동행 시점에서 위쪽 재생 버튼을 누르면 카메라가 산책객을 따라갑니다. 내 산책 거리와 몸의 시간은 그대로입니다.',
-        'Press the top play button to follow a visitor. Your walking distance and body clock stay still.',
+        '위쪽 재생 버튼으로 배를 타거나 산책객을 따라가세요. 내 산책 거리와 몸의 시간은 그대로입니다.',
+        'Use the upper play button to cruise or follow a visitor. Your walking distance and body clock stay still.',
       ) +
       '</p>'
     );
@@ -331,6 +340,7 @@
     legs,
     body,
     help,
+    viewGroup,
     views,
     distance,
     ms,

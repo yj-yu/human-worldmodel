@@ -92,6 +92,47 @@ vec3 sky(vec3 v){
 vec2 cell(vec2 q){
  return texture(uNoise,q).rg-.5;
 }
+
+// Centres at known distances behind the bow, including both turns.
+// Project onto the closest leg. Wake geometry stays in river metres.
+uniform highp sampler2D uCraft;
+uniform highp vec2 uTrail[6];
+uniform highp float uCruise;
+vec3 swell(vec2 p,vec2 chop){
+  if(uCruise<0.||any(greaterThan(abs(p-uTrail[0]),vec2(102.))))return vec3(0.);
+  float along=0.,best=30000.;
+  for(int i=0;i<5;i++){
+    vec2 d=uTrail[i+1]-uTrail[i];
+    vec2 q=p-uTrail[i];
+    float f=clamp(dot(q,d)/dot(d,d),i==0?-.5:0.,i==4?1.5:1.);
+    q-=f*d;
+    float ds=dot(q,q);
+    if(ds<best){along=18.*(float(i)+f);best=ds;}
+  }
+  if(along< -4.||along>90.||best>860.)return vec3(0.);
+  float x=along,z=sqrt(best);
+  float wash=1.-smoothstep(51.,90.,x);
+  float ripple=.41*chop.x+.37*chop.y;
+  float foam=texture(uNoise,p*.098+vec2(.054,.072)*uCruise).r;
+  float shadow=(1.-smoothstep(3.,6.2,z))*(1.-smoothstep(30.,39.,x))*smoothstep(-2.,6.,x);
+  float bow=(1.-smoothstep(.12,1.45,abs(z-.6-.416*x+ripple)))*smoothstep(-1.,3.,x)*(1.-smoothstep(6.,18.,x));
+  float wake=z-.312*x-1.+ripple;
+  float wedge=1.-smoothstep(.43,3.7,abs(wake));
+  float streak=cos(2.17*wake+.74*sin(.54*x)+1.9*uCruise+1.55*chop.y);
+  float waves=wedge*(.49+.51*streak)*smoothstep(4.,18.,x);
+  float prop=(1.-smoothstep(1.59,4.91+.122*max(0.,x-34.),abs(z-1.65+ripple)))*smoothstep(31.,37.,x);
+  float bubbles=sat(.79*foam+.41+.51*ripple);
+  return vec3(shadow,wash*sat((.89*bow+.55*waves+.84*prop)*bubbles),wash*(.56*bow+.64*waves+.51*prop));
+}
+vec3 hull(vec3 sky,vec2 q){
+  if(uCruise<0.)return sky;
+  vec4 craft=texture(uCraft,q);
+  return mix(sky,craft.rgb,craft.a);
+}
+vec3 foam(vec3 c,vec3 wake){
+  vec3 white=mix(vec3(.135,.255,.314),vec3(.86,.94,.91),uDay);
+  return mix(c*(1.-.48*wake.x),white,.73*wake.y);
+}
 vec3 river(vec3 v,vec2 uv){
  float dist=(uEye.y-uLevel)/max(.0005,-v.y);
  vec2 p=uEye.xz+v.xz*dist;
@@ -100,11 +141,13 @@ vec3 river(vec3 v,vec2 uv){
  vec2 uv2=mat2(.86,.5,-.5,.86)*p;
  add+=cell(uv2*vec2(.026,.073)+vec2(-t*.005,.019*t))*.79;
  add+=cell(p*vec2(.075,.21)+vec2(.041*t,.076*t))*.67;
+ vec3 wake=swell(p,add);
+ add+=wake.z*vec2(.43*sin(t*2.61+p.x),.51*cos(t*2.12+p.y));
  vec3 n=normalize(vec3(add.x*.044,1.,add.y*.066));
  float t1=pow(1.-sat(-dot(v,n)),3.);
  float r=smoothstep(4.,680.,dist);
  vec2 q=clamp(uv+add*vec2(.008,.028)*mix(.61,1.,r),.001,.999);
- vec3 reflected=texture(uReflection,q).rgb;
+ vec3 reflected=hull(texture(uReflection,q).rgb,q);
  float tone=texture(uNoise,p*.0008).b;
  vec3 depth=mix(vec3(.115,.279,.264),vec3(.205,.405,.414),.52*tone+.17);
  depth*=mix(vec3(.152,.242,.327),vec3(1.),uDay);
@@ -138,7 +181,7 @@ vec3 river(vec3 v,vec2 uv){
    c+=.27*max(reflected-vec3(.08,.10,.15),vec3(0.))*(1.-uDay);
  }
  c+=vec3(.043,.076,.081)*add.x*(.32+.68*uDay);
- return mix(c,horizon(v),smoothstep(3600.,24500.,dist));
+ return mix(foam(c,wake),horizon(v),smoothstep(3600.,24500.,dist));
 }
 // While dragging on a software renderer reuse the last reflected
 // scene at the water's world position, never at a stale screen UV.
@@ -155,7 +198,8 @@ vec3 movingRiver(vec3 v){
  vec3 deep=mix(vec3(.132,.337,.358),vec3(.279,.394,.317),.64*shelf)+wave.x*.078;
  deep*=mix(vec3(.152,.242,.327),vec3(1.),uDay);
  float t=1.+v.y;
- vec3 c=mix(deep,mix(farColor*.77,reflected,ok)*.88,.26+.63*t*t*t);
+ vec3 light=hull(mix(farColor*.77,reflected,ok),pos*.5+.5+wave*vec2(.007,.025));
+ vec3 c=mix(deep,light*.88,.26+.63*t*t*t);
  if(uMode>0){
    vec3 sh=(uLight*vec4(p.x,uLevel,p.y,1.)).xyz*.5+.5;
    float shadow=max(abs(sh.x-.5),abs(sh.y-.5))<.499?texture(uShadow,sh):1.;
@@ -164,7 +208,7 @@ vec3 movingRiver(vec3 v){
    c*=1.-.28*(1.-shadow)*smoothstep(.04,.29,uSun.y);
    c+=direct()*shadow*(1.09*pow(sparkle,440.)+.21*pow(sparkle,112.))*smoothstep(.01,.1,uSun.y);
  }
- return mix(c,farColor,smoothstep(3600.,24500.,d));
+ return mix(foam(c,swell(p,wave)),farColor,smoothstep(3600.,24500.,d));
 }
 void main(){
  vec4 r=uInv*vec4(pos,.25,1.);
@@ -235,7 +279,9 @@ void main(){
     mat2 roll=mat2(cos(spin),sin(spin),-sin(spin),cos(spin));
     P.xy=roll*P.xy;N.xy=roll*N.xy;
   }
-  if(U.x < -10.){
+  if(uKind==2 && U.x < -10.){
+   // Only character batches encode joints here. Hull deck UVs can
+   // extend to negative metre coordinates beyond the stern.
    // Rotate the whole chain (including anything in the hand)
    // and its normals around a fixed shoulder in the local frame.
    float key=-U.x-10.,part=floor(key);
@@ -910,6 +956,15 @@ void main(){
     emission=(smoothstep(.71,.77,light)*(.42+.54*block)+.095*block)*q;
     shine=specular(n,ray,46.)*q+pow(1.-abs(dot(ray,n)),4.)*.18*q;
    }
+ }else if(A==75){
+   vec3 v=reflect(ray,n);
+   float glint=.5+.5*sin(v.x*7.+v.z*5.);
+   col=mix(col*.338,vec3(.589,.798,.906),sat(.43+.59*v.y+.12*glint));
+   col*=.72+.19*smoothstep(.007,.71,U.y);
+   float light=.3+.42*(1.-smoothstep(.09,.26,abs(U.y-.819)));
+   col=mix(vec3(.996,.69,.396),col,smoothstep(.18,.79,uDay));
+   emission=light;
+   shine=.31*specular(n,ray,76.);
  }else if(A==63||A==64){
    col=coachwork(P,n,col,A==64);
    shine=specular(n,ray,A==64?127.:79.)*.79;
@@ -1200,6 +1255,9 @@ void main(){
    beam=.36+.61*beam;
  }else if(A==63||A==64){
    col=coachwork(P,n,col,A==64);
+ }else if(A==75){
+   col=mix(vec3(.99,.74,.45),col*vec3(.69,.82,.91),uDay);
+   lamp=.42;
  }else if(A==15||A==71){
    vec4 decal=texture(uSigns,U);
    if(decal.a<.1)discard;

@@ -71,6 +71,8 @@
       vistas = [],
       clock = 0,
       visitorStart = 0,
+      vesselTime = 0,
+      pace = 1,
       cue = null,
       light = -1,
       setting = 'park',
@@ -111,9 +113,11 @@
     const choice = (id) => g.names.find((n) => n.code === id);
     const lookout = () => vistas.find((n) => '@' + n.key === selected);
     const tracking = () => lookout()?.visitor;
-    const visitorTime = () => clock - visitorStart;
+    const visitorTime = () => (tracking()?.vessel ? vesselTime : clock - visitorStart);
     function markerAt(v) {
-      return v?.visitor ? { ...v, anchor: v.visitor.at(visitorTime()).p } : v;
+      if (!v?.visitor) return v;
+      const { p, yaw } = v.visitor.at(visitorTime());
+      return { ...v, anchor: p, heading: yaw };
     }
     const dayAt = () => day.start + trial.minute();
     const lightAt = () => (light < 0 ? dayAt() : clocks[light]);
@@ -408,6 +412,8 @@
       setting = 'park';
       ambient = false;
       cue = null;
+      vesselTime = 0;
+      pace = 1;
       if (swaps.has(k)) ({ g, trial, append } = swaps.get(k));
       else {
         g = P.create(k);
@@ -415,7 +421,7 @@
         append = false;
       }
       camera = C.initial(g);
-      vistas = [...S.HanDistrict.vistas(g), ...S.HanWalkers.strolls(g)];
+      vistas = [...S.HanDistrict.vistas(g), ...S.HanWalkers.strolls(g), ...S.HanCruise.vistas(g)];
       graph = M.create(g);
       panel.dataset.park = k;
       scope.dataset.park = k;
@@ -483,18 +489,24 @@
           ['prev-view', true],
           ['next-view', false],
         ]) {
-          const text = vista?.visitor
+          const text = vista?.visitor?.vessel
             ? prev
-              ? t('이전 산책길', 'Previous path')
-              : t('다음 산책길', 'Next path')
-            : prev
-              ? t('이전 전망', 'Previous view')
-              : t('다음 전망', 'Next view');
+              ? t('이전 유람선 시점', 'Previous cruise view')
+              : t('다음 유람선 시점', 'Next cruise view')
+            : vista?.visitor
+              ? prev
+                ? t('이전 산책길', 'Previous path')
+                : t('다음 산책길', 'Next path')
+              : prev
+                ? t('이전 전망', 'Previous view')
+                : t('다음 전망', 'Next view');
           btn(b).title = text;
           btn(b).setAttribute('aria-label', text);
         }
         const phase = stop && !ambient && cue?.at === clock ? cue.phase : '';
         $('service').hidden = map || !stop;
+        $('channel').hidden = !vista?.visitor?.vessel;
+        btn('pace').hidden = map;
         if (stop) panel.dataset.transit = phase || 'moving';
         else delete panel.dataset.transit;
         for (const k of ['approach', 'berth', 'leaving']) pressed('bus-' + k, phase === k);
@@ -506,7 +518,16 @@
         const pool = !g.nodeul && ['lily', 'pond', 'water', 'filter', 'reed'].includes(selected);
         btn('animate').hidden =
           map || (!ambient && !vista?.visitor && !drill && !road && !pool && (!venue || !show));
-        if (vista?.visitor)
+        if (vista?.visitor?.vessel)
+          mark(
+            'animate',
+            ambient ? t('유람선 일시정지', 'Pause cruise') : t('유람선 재생', 'Play cruise'),
+            icon(ambient ? 'pause' : 'play', 15) +
+              '<span>' +
+              (ambient ? t('정지', 'Pause') : t('재생', 'Play')) +
+              '</span>',
+          );
+        else if (vista?.visitor)
           mark(
             'animate',
             ambient
@@ -548,7 +569,9 @@
               : dest(g.key, t);
         const coords = (p ? P.coordinate(g, markerAt(p).anchor) : g.data.origin).map((x) => x.toFixed(4));
         $('subtitle').textContent = coords[0] + '° N   ' + coords[1] + '° E';
-        if (vista?.visitor)
+        if (vista?.visitor?.vessel)
+          $('subtitle').textContent = t('한강 유람선 · 가상 운항', 'River cruise · Simulation');
+        else if (vista?.visitor)
           $('subtitle').textContent =
             setting === 'quiet'
               ? t('산책로 시점 · 사람 없이', 'Footpath · Empty')
@@ -563,7 +586,7 @@
         mark('visit', walkLabel, icon('walk') + walkLabel);
         btn('vistas').hidden = !!p && !vista;
         btn('prev-view').hidden = btn('next-view').hidden = !vista;
-        if (vista?.visitor) panel.dataset.tracking = 'visitor';
+        if (vista?.visitor) panel.dataset.tracking = U.viewGroup(vista);
         else delete panel.dataset.tracking;
         if (vista) panel.dataset.vista = vista.key;
         else delete panel.dataset.vista;
@@ -588,6 +611,19 @@
               : t('가상 산책 · 미리 보기', 'Simulated walk · Preview');
         btn('inset').title = map ? t('3D 장면으로', 'Show 3D scene') : t('지도 보기', 'Show map');
         if (dead) btn('inset').title = t('경로 보기', 'Show route');
+      }
+      if (vista?.visitor?.vessel) {
+        const { reach } = S.HanCruise.course(g);
+        const metres = (vesselTime * S.HanCruise.speed) % reach;
+        const sail = $('sail');
+        const max = Math.floor(reach);
+        sail.max = max;
+        sail.value = Math.min(max, Math.round(metres));
+        sail.style.setProperty('--done', ((metres / reach) * 100).toFixed(2) + '%');
+        const number = distance(metres);
+        sail.setAttribute('aria-valuetext', number + ' / ' + distance(reach));
+        $('nautical').textContent = number;
+        btn('pace').textContent = pace + '×';
       }
       const current = trial.at;
       const len = trial.path.length;
@@ -631,7 +667,7 @@
         Math.max(controls.right, place.right) - rect.left,
         $('nav').getBoundingClientRect().left - rect.left,
         $('lenses').getBoundingClientRect().bottom - rect.top,
-        controls.bottom - rect.top,
+        (tracking()?.vessel ? $('channel').getBoundingClientRect().bottom : controls.bottom) - rect.top,
         $('bottom').getBoundingClientRect().top - rect.top,
       );
       return shotBounds;
@@ -653,6 +689,7 @@
       }
       const live = ambient && !reading && !flat && !!scene;
       if (live) clock += dt;
+      if (live || reading) vesselTime += dt * (tracking()?.vessel ? pace : 1);
       if (transition) {
         const { from, to, at } = transition;
         const t = clamp((now - at) / 558);
@@ -692,7 +729,7 @@
       refresh();
       view =
         visitor && !map
-          ? S.HanWalkers.follow(
+          ? (visitor.vessel ? S.HanCruise.follow : S.HanWalkers.follow)(
               g,
               visitor,
               visitorTime(),
@@ -722,6 +759,7 @@
           const stamp = [
             view.vp,
             trafficTime,
+            vesselTime,
             w,
             h,
             mode,
@@ -739,7 +777,8 @@
               time: lightAt() % 1440,
               clock,
               trafficTime,
-              visitorTime: visitorTime(),
+              visitorTime: clock - visitorStart,
+              vesselTime,
               setting,
               pose: visitor ? null : pose,
               eye: mode === 'eye',
@@ -877,7 +916,8 @@
       if (!v) return;
       pause();
       dismiss(false);
-      if (v.visitor && selected !== '@' + v.key) {
+      const onBoard = v.visitor?.vessel && tracking()?.vessel;
+      if (v.visitor && selected !== '@' + v.key && !onBoard) {
         visitorStart = clock;
         ambient = false;
       } else if (!v.visitor && tracking()) ambient = false;
@@ -1026,7 +1066,12 @@
           view.h < 530 ? -0.035 : view.w < 650 ? -0.028 : -0.032,
         ]).ground(x, y);
         move(before, after);
-      } else if (tracking()) camera.distance = clamp(camera.distance / factor, 1.61, 9);
+      } else if (tracking()?.vessel)
+        camera.distance =
+          tracking().vessel === 'cruise'
+            ? clamp(camera.distance / factor, 26, 95)
+            : clamp(camera.distance / factor, 0.54, 1.39);
+      else if (tracking()) camera.distance = clamp(camera.distance / factor, 1.61, 9);
       else if (camera.mode === 'orbit') camera.distance = clamp(camera.distance / factor, 6, 3290);
       else if (camera.mode === 'follow') camera.follow = clamp(camera.follow / factor, 2.28, 11);
       motion();
@@ -1047,7 +1092,10 @@
         move(view.ground(x - dx, y - dy), view.ground(x, y));
       } else if (camera.mode === 'orbit') {
         camera.yaw -= dx * 0.0064;
-        camera.pitch = clamp(camera.pitch + dy * 0.004, camera.indoor ? -0.34 : 0.045, 1.535);
+        const deck = tracking()?.vessel && tracking().vessel !== 'cruise';
+        camera.pitch = deck
+          ? clamp(camera.pitch + dy * 0.004, -0.69, 0.84)
+          : clamp(camera.pitch + dy * 0.004, camera.indoor ? -0.34 : 0.045, 1.535);
       } else {
         camera.turn += dx * 0.005;
         if (camera.mode === 'eye') camera.eyeTilt = clamp(camera.eyeTilt + dy * 0.004, -1.22, 1.23);
@@ -1149,6 +1197,7 @@
              <small>${glimpse} · ${t('공연과 방문객은 가상 연출입니다.', 'The show and visitors are fictional.')}</small>
              <div class="han-preview">${button('venue', t('장면 보기', 'View scene'), icon('eye', 16) + (active ? t('무대 보기', 'View stage') : t('관람석 보기', 'View seats')))}
                ${button('ambient', t('풍경만 재생', 'Animate scene only'), icon(ambient ? 'pause' : 'play', 15) + (ambient ? t('풍경 정지', 'Pause scene') : t('풍경 재생', 'Animate')), dead ? 'disabled' : 'aria-pressed="' + ambient + '"')}</div>
+             <div class="han-companion">${button('cruise', t('유람선 타기', 'Board cruise'), icon('ship', 16) + t('유람선 타기', 'Board cruise') + icon('nextView', 14), dead ? 'disabled' : '')}</div>
              <div class="han-companion">${button('stroll', t('산책객 따라가기', 'Follow a visitor'), icon('walk', 16) + t('산책객 따라가기', 'Follow a visitor') + icon('nextView', 14), dead || setting === 'quiet' ? 'disabled' : '')}</div>
              <small>${t('풍경만 재생하면 걷는 거리와 몸의 시간은 그대로입니다.', 'Scene playback keeps the walk and the body clock on hold.')}</small>
              <div class="han-kicker">${t('빛과 시간대', 'Lighting')}</div>`;
@@ -1241,15 +1290,19 @@
         mode(k);
         return;
       }
-      if (k === 'stroll' && !dead && setting !== 'quiet') {
+      if (k === 'pace') {
+        pace = pace === 1 ? 4 : pace === 4 ? 8 : 1;
+        return queue();
+      }
+      if (!dead && (k === 'cruise' || (k === 'stroll' && setting !== 'quiet'))) {
         flat = false;
         if (!scene) openGL();
-        return observe(vistas.find((v) => v.key === 'stroll'));
+        return observe(vistas.find((v) => v.key === k));
       }
       if (k.startsWith('look-')) return observe(vistas.find((v) => v.key === k.slice(5)));
       if (k === 'next-view' || k === 'prev-view') {
         const v = lookout();
-        const group = vistas.filter((entry) => !!entry.visitor === !!v?.visitor);
+        const group = vistas.filter((entry) => U.viewGroup(entry) === U.viewGroup(v));
         const i = group.indexOf(v);
         return observe(group[(i + group.length + (k === 'next-view' ? 1 : -1)) % group.length]);
       }
@@ -1405,7 +1458,11 @@
         return zoom(k === 'in' ? 1.36 : 1 / 1.36, view.w * 0.5, view.h * 0.5);
       if (k === 'north') {
         if (flat) return;
-        if (tracking()) return change({ ...camera, yaw: -tracking().at(visitorTime()).yaw - pi * 0.5 });
+        if (tracking())
+          return change({
+            ...camera,
+            yaw: -tracking().at(visitorTime()).yaw - pi * (tracking().vessel === 'wake' ? 1.5 : 0.5),
+          });
         if (camera.mode === 'orbit') change({ ...camera, yaw: 0 });
         else {
           camera.turn = -trial.pose().yaw;
@@ -1437,6 +1494,14 @@
         filterPlaces();
         U.legs(card, g, trial, append);
       }
+    });
+    on($('sail'), 'input', (e) => {
+      if (!tracking()?.vessel) return;
+      pause();
+      ambient = false;
+      vesselTime = e.target.valueAsNumber / S.HanCruise.speed;
+      if (flat) camera.center = markerAt(lookout()).anchor;
+      motion();
     });
     on($('seek'), 'input', (e) => {
       pause();
@@ -1493,7 +1558,8 @@
       if (!didDrag && e.type === 'pointerup' && !clean && view && e.button === 0) {
         const [x, y] = local(e);
         const hit = !overlay.hidden && C.closest(g, view, x, y, flat ? 29 : 16);
-        if (hit && (flat || (camera.mode === 'orbit' && view.distance > 48))) edit(hit, e.shiftKey);
+        if (hit && (flat || (!tracking() && camera.mode === 'orbit' && view.distance > 48)))
+          edit(hit, e.shiftKey);
         else if (tracking() && !flat) {
           pause();
           ambient = !ambient;

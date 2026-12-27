@@ -2,7 +2,7 @@
 // CPU-only checks of the meshes actually passed to WebGL. Ray-test
 // every 38 cm or less at the centre, 36 cm either side, and at both ends.
 const assert = require('node:assert/strict');
-for (const mod of 'math walkway_motion home_gait home_sun han_data han_parks han_route han_geometry han_steps han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_transit han_green han_meadow han_signs han_pavilions han_wetland han_garden han_yanghwa han_ichon han_naru han_visitors han_walkers han_football han_stage han_lights han_vehicles han_motion han_shaders han_render'.split(
+for (const mod of 'math walkway_motion home_gait home_sun han_data han_parks han_route han_geometry han_steps han_camera han_relief han_blocks han_cover han_spans han_horizon han_district han_metro han_shore han_city han_bridges han_transit han_green han_meadow han_signs han_pavilions han_wetland han_garden han_yanghwa han_ichon han_naru han_visitors han_walkers han_football han_stage han_lights han_vehicles han_cruise han_motion han_shaders han_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -24,8 +24,16 @@ for (const key of ['nodeul', 'seonyudo']) {
   }
   scene('land', () => S.HanCity.terrain(m, g));
   scene('path', () => S.HanCity.paths(m, g));
+  const piers = [];
+  const drawBox = m.box;
+  m.box = (p, w, h, d, ...args) => {
+    if (p[1] < 0.5 && Math.abs(p[0]) < 1300 && Math.abs(p[2]) < 1400)
+      piers.push({ x: p[0], z: p[2], r: Math.hypot(w, d) * 0.5 });
+    drawBox(p, w, h, d, ...args);
+  };
   scene('bridge', () => S.HanBridges.draw(m, g, traffic));
   scene('district', () => S.HanDistrict.structures(m, g, traffic));
+  m.box = drawBox;
   scene('rooms', () => S.HanPavilions.draw(m, d, g, green));
   scene('garden', () => S.HanGarden.draw(m, d, g, green));
   let nets;
@@ -685,6 +693,124 @@ for (const key of ['nodeul', 'seonyudo']) {
       }
     }
   }
+  // Use the same deck and bridge geometry for the channel clearance check.
+  // Index the water corridor too, outside the walker's 24 m search margin.
+  {
+    const V = S.HanCruise;
+    const { reach, point } = V.course(g);
+    const shots = V.vistas(g);
+    const channel = shots[0].visitor.channel;
+    const water = { edges: channel.map((p, i) => ({ a: { p }, b: { p: channel.at(i - 1) } })) };
+    const hit = C.obstacles(water, mainMesh);
+    const layer = S.HanHorizon.land(g);
+    const banks = [g.outline, ...layer.banks, ...layer.islands, ...layer.far].map((line) => ({
+      line,
+      bb: H.bounds(line),
+    }));
+    const boat = V.ship();
+    const lod = V.ship(false);
+    assert.ok(boat.indices.length > 21000 && lod.indices.length < boat.indices.length * 0.4);
+    for (let i = 0; i < boat.vertices.length; i += 12) {
+      assert.ok(Math.abs(boat.vertices[i]) < 18.45);
+      assert.ok(Math.abs(boat.vertices[i + 2]) < 4.1);
+      assert.ok(boat.vertices[i + 1] < 6.82);
+    }
+    assert.deepEqual(
+      shots.map((v) => v.key),
+      ['cruise', 'bow', 'wake'],
+    );
+    assert.ok(reach > 2300 && reach < 3300);
+    near(P.gap(point(-1).p, point(reach - 1).p), 0);
+    near(P.gap(point(0.001).p, point(reach - 0.001).p), 0.002);
+    for (let d = 0; d < reach; d += 1) {
+      const { p, yaw } = point(d);
+      const line = P.frame(p[0], p[2], yaw);
+      // Ray-test from the water at five offsets to catch low deck beams.
+      for (const z of [-4, -2, 0, 2, 4]) near(hit(line.point(0, z, 0.18), H.up, 7.5), 7.5);
+      if (d % 4) continue;
+      const xz = [p[0], p[2]];
+      for (const {
+        line,
+        bb: [x, z, a, b],
+      } of banks) {
+        if (p[0] < x - 34 || p[0] > a + 34 || p[2] < z - 34 || p[2] > b + 34) continue;
+        assert.ok(!P.inside(xz, line));
+        for (let i = 0; i < line.length; i++) assert.ok(P.edgePoint(xz, line[i], line.at(i - 1)).d > 34);
+      }
+      const time = d / V.speed;
+      const { p: q, d: station } = V.sample(g, time);
+      const trail = V.wake(g, station);
+      assert.equal(trail.length, 12);
+      for (let i = 0; i < 6; i++) {
+        const { p } = point(station + 17 - 18 * i);
+        near(trail[i * 2], p[0], 0.0001);
+        near(trail[i * 2 + 1], p[2], 0.0001);
+      }
+      for (const [w, h] of [
+        [1440, 900],
+        [360, 812],
+      ]) {
+        for (const v of shots) {
+          assert.deepEqual(q, v.visitor.at(time).p);
+          const frame = V.follow(g, v.visitor, time, { ...C.initial(g), ...v }, w, h, [0, -0.03]);
+          assert.ok(frame.eye.every(Number.isFinite));
+          if (v.key === 'cruise') {
+            near(
+              hit(
+                frame.center,
+                frame.look.map((x) => -x),
+                frame.distance + 0.19,
+              ),
+              frame.distance + 0.19,
+            );
+            const [x, y] = frame.project(frame.center);
+            near(x, w * 0.5, 0.08);
+            near(y, h * 0.47, 0.08);
+          } else {
+            near(P.gap(frame.eye, q), v.key === 'bow' ? 12.59 : 14.78, 0.15);
+            assert.ok(frame.eye[1] > (v.key === 'bow' ? 2.9 : 5.18));
+            assert.ok(frame.eye[1] < (v.key === 'bow' ? 3.19 : 5.61));
+          }
+        }
+      }
+    }
+    for (const v of shots) {
+      const camera = { ...C.initial(g), ...v };
+      const bounds = { w: 320, h: 568, x: 160, top: 234, bottom: 403 };
+      for (const metres of [0, 161, 301, 690, 1050, 1715, 2123]) {
+        const t = metres / V.speed;
+        const shot = V.follow(g, v.visitor, t, camera, 320, 568, [0, -0.028], null, bounds);
+        const { p, yaw, pitch } = v.visitor.at(t);
+        const deck = P.frame(p[0], p[2], yaw);
+        const height = (x, y, z = 0) => shot.project(deck.point(x, z, p[1] + y + x * pitch))[1];
+        if (v.key === 'cruise') {
+          assert.ok(height(7.36, 6.804) > bounds.top);
+          assert.ok(height(17, 0) < bounds.bottom);
+        } else {
+          const stern = v.key === 'wake';
+          const horizon = height(stern ? -1000 : 1000, 0);
+          const rail = height(stern ? -14.76 : 18.07, stern ? 4.77 : 2.39);
+          assert.ok(horizon > bounds.top && rail > horizon && rail < bounds.bottom);
+        }
+      }
+    }
+    // Conservative bounding circles for the piers, measured against
+    // the full 37 x 8.2 m swept box every 20 cm including both U turns.
+    assert.ok(piers.length);
+    for (let d = 0; d < reach; d += 0.2) {
+      const {
+        p: [x, , z],
+        yaw,
+      } = point(d);
+      const { coord } = P.frame(x, z, yaw);
+      for (const pier of piers) {
+        if (Math.abs(pier.x - x) > 60 || Math.abs(pier.z - z) > 60) continue;
+        const [u, v] = coord([pier.x, pier.z]);
+        const span = Math.hypot(Math.max(0, Math.abs(u) - 18.5), Math.max(0, Math.abs(v) - 4.1));
+        assert.ok(span > pier.r + 2.6);
+      }
+    }
+  }
   const sight = C.obstacles(g, mainMesh, fineMesh);
   // The twelve entry points use exactly the same walkers as the render
   // batches. Check the whole circuit, not only the initial share frame.
@@ -966,6 +1092,8 @@ for (const key of ['nodeul', 'seonyudo']) {
     context,
     ...['bus', 'car', 'train'].map(S.HanMotion.vehicle),
     S.HanMotion.pedestrian(2),
+    S.HanCruise.ship(true),
+    S.HanCruise.ship(false),
   ]) {
     assert.ok(vertices.length && indices.length);
     assert.equal((vertices.length % 12) + (indices.length % 3), 0);

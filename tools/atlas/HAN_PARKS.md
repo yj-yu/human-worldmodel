@@ -213,6 +213,37 @@ test checks each walking corridor against the grid, inspects the trunk
 bases and verifies that returning to the same lens reuses the buffer
 and gives the same plants.
 
+### Simulated cruises on the main river
+
+[Nodeul](https://yj-yu.github.io/human-worldmodel/#world/nodeul/cruise/noon)
+and [Seonyudo](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/bow/sunset)
+have a two-deck sightseeing boat. The river traffic in [Seoul's Seonyudo
+Park gallery](https://english.seoul.go.kr/seonyudo-park-2/) informed the
+scale and silhouette. The hull, wheelhouse, furniture, passengers and
+lights are original illustrations. Both courses are fictional. They do
+not establish navigation, water levels, operating services or pier access.
+
+The boat normally advances with park animation at 4.83 model m/s.
+Open River views and choose River cruise, At the bow or Stern deck.
+The upper play button, a tap on the view or Space starts the cruise.
+Switching cameras keeps the position and playback state. Use the upper
+slider to stop at any metre, or select 1×, 4× or 8× playback. The map
+shows the same line and heading offline, even without WebGL. The
+walking controls below the scene still operate the private trip. Sailing
+does not add walking distance, load the avatar or advance a body clock.
+A link shares the view and sky. It omits the cursor and trip record.
+
+`hwm_han_cruise.js` parameterises each closed course by arc length.
+The channel follows two parallel runs and tangent semicircles, about
+2.42 km at Nodeul and 3.24 km at Seonyudo. The camera settles along the
+boat's axis under the bridges. The hull, navigation arrow, bow wave and
+propeller wash use the same station. A small, separate reflection pass
+lets the boat move without rendering the city a second time at every
+tick. `tests/han_scene.cjs` measures the swept hull envelope against the
+rendered piers at 20 cm intervals. It also checks the land polygons,
+samples bridge height across the beam and traces camera rays on both
+circuits for desktop and portrait screens.
+
 ### Visitors on the footpaths
 
 Each park draws 46 fictional passers-by on two offset lanes. We round the turns,

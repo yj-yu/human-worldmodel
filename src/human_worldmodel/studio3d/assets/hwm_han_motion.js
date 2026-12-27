@@ -209,6 +209,8 @@
       }
     }
     const actor = upload(null, 1, true);
+    const boats = [];
+    let vessel = null;
     let stamp = '',
       model = null;
     const visitors = S.HanWalkers.visitors(g);
@@ -229,6 +231,7 @@
         clock = 0,
         trafficTime = clock,
         visitorTime = clock,
+        vesselTime = clock,
         moving,
         walking = false,
         people = [],
@@ -236,6 +239,17 @@
       },
     ) {
       for (const { items } of batches.values()) items.length = 0;
+      const { p: mooring, yaw: course, pitch, d: station } = S.HanCruise.sample(g, vesselTime);
+      const gap = P.gap(mooring, view.eye);
+      vessel = null;
+      if (gap < 2250) {
+        const coarse = gap > 318;
+        if (!boats[+coarse]) boats[+coarse] = movingBatch(S.HanCruise.ship(!coarse), upload, true);
+        const mesh = boats[+coarse];
+        mesh.items.length = 0;
+        mesh.items.push(...mooring, course, 1, 1, 1, pitch, 0, 0, 0);
+        vessel = { mesh, p: mooring, path: S.HanCruise.wake(g, station), time: vesselTime };
+      }
       if (parked.length) batches.get('parked').items.push(...parked);
       for (const group of groups) {
         const { t, rows, speed, loop, schedule } = group;
@@ -342,6 +356,7 @@
     }
     function draw(u, mirror, vp) {
       for (const [name, batch] of batches) if (!mirror || !name.startsWith('walk/')) batch.draw(u, vp);
+      if (!mirror) vessel?.mesh.draw(u, vp);
       if (model && !mirror) actor.draw(u, model);
     }
     function contacts(u, vp) {
@@ -350,7 +365,7 @@
       atFeet?.draw(u, vp);
       underBall?.draw(u, vp);
     }
-    return { update, draw, contacts, cue };
+    return { update, draw, contacts, cue, boat: () => vessel };
   }
   S.HanMotion = Object.freeze({ create, track, fleet, placement, vehicle, pedestrian, avatar, movingBatch });
 })(globalThis.HWMStudio);

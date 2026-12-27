@@ -617,6 +617,59 @@ def test_han_park_settings_keep_the_walk_and_body_clock_separate(staged_page):
     assert page.get_attribute("#hm-root", "data-minute") == "0"
 
 
+def test_han_cruise_map_scrubs_both_channels_without_recording_a_walk(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "?private=walk#world/nodeul/cruise/noon", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-han[data-mode=map] [data-han=orbit]:disabled")
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hm-han [data-han="{key}"]:visible').click()
+
+    def check(park, place, sky, metres):
+        page.wait_for_selector(
+            f'#hm-han[data-park="{park}"][data-vista="{place}"][data-tracking=boat]'
+            '[data-ambient=false][data-metres="0.000"][data-minute="0"] #han-sail'
+        )
+        assert not page.is_visible("#hm-han [data-han=pace]")
+        assert not page.is_visible("#hm-han [data-han=animate]")
+        assert page.eval_on_selector(
+            "#han-channel", "e => e.getBoundingClientRect().right <= innerWidth"
+        )
+        assert page.input_value("#han-sail") == str(metres)
+        tap("share")
+        assert page.input_value("#han-url") == base + f"#world/{park}/{place}/{sky}"
+        tap("dismiss")
+
+    check("nodeul", "cruise", "noon", 0)
+    assert page.get_attribute("#han-sail", "max") == "2415"
+    page.press("#han-sail", "End")
+    page.wait_for_function("() => +document.querySelector('#hm-han').dataset.visitorTime > 490")
+    tap("next-view")
+    check("nodeul", "bow", "noon", 2415)
+    tap("next-view")
+    check("nodeul", "wake", "noon", 2415)
+    tap("next-view")
+    check("nodeul", "cruise", "noon", 2415)
+    page.evaluate("location.hash='#world/seonyudo/bow/sunset'")
+    check("seonyudo", "bow", "sunset", 0)
+    assert page.get_attribute("#han-sail", "max") == "3239"
+    page.press("#han-sail", "ArrowRight")
+    page.wait_for_function("() => +document.querySelector('#hm-han').dataset.visitorTime > 0")
+    tap("prev-view")
+    check("seonyudo", "cruise", "sunset", 1)
+    tap("vistas")
+    tap("look-wake")
+    check("seonyudo", "wake", "sunset", 1)
+    tap("home")
+    page.wait_for_selector("#hm-han", state="detached")
+    assert page.get_attribute("#hm-root", "data-minute") == "0"
+
+
 def test_han_companion_links_keep_a_walk_private_and_the_flat_map_usable(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():
