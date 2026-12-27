@@ -68757,3 +68757,120 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #wt-slice-card{top:46px}
  #w-tract[data-picked=true] #wt-slice-card{display:none}
 }
+
+/* One breath, with independent volume scales on a shared clock. */
+#w-chest {
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+  container-type:size;
+}
+#hwm-world[data-chest=true] .w-guide{visibility:hidden}
+#hwm-world[data-chest=true] .w-frame::before{display:none}
+#w-chest button, #wc-card{pointer-events:auto}
+#w-chest .wc-read, #wc-card{
+  border:1px solid #37586a;
+  background:#0b1d2df0;
+  border-radius:12px;
+  box-shadow:0 6px 24px #04152036;
+}
+#w-chest .wc-read{
+  --ink:#8ee9db;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  position:absolute;
+  width:clamp(112px,19cqw,145px);
+  top:22%;
+  gap:4px;
+  padding:11px 13px;
+  font-size:12px;
+  color:var(--ink);
+  line-height:1.22;
+  text-align:start;
+}
+#hwm-world #wc-air{left:1%}
+#hwm-world #wc-blood{right:1%;--ink:#ff9b9f}
+#w-chest .wc-read:enabled:is(:hover,:focus-visible){border-color:var(--ink);background:#142c3e}
+#w-chest .wc-read b{font-size:21px;font-weight:640;letter-spacing:-.02em}
+#w-chest .wc-read small{font-size:11px;color:#c6d9e7}
+#w-chest .wc-link{display:flex;align-items:center;gap:5px;padding-top:5px;margin-top:4px;border-top:1px solid #30475a;width:100%;color:var(--ink)}
+#wc-card{
+  display:grid;
+  gap:4px;
+  padding:7px 10px;
+  width:min(93%,350px);
+  left:50%;
+  bottom:1.9%;
+  position:absolute;
+  transform:translateX(-50%);
+  color:#dbe9f5;
+  font-size:12px;
+}
+#w-chest[data-selected=true] #wc-card{bottom:64px}
+#w-chest .wc-line,#w-chest .wc-actions{display:flex;align-items:center;gap:7px}
+#wc-side{color:#81e2d2}
+#wc-time{margin-left:auto;color:#adc5d5}
+#wc-strip{position:relative;min-height:34px;border-radius:5px;background:linear-gradient(90deg,#245f602d 41%,#1827339e 41%)}
+#wc-strip svg,#w-chest #wc-phase{position:absolute;inset:0;width:100%;height:100%}
+#wc-strip svg{overflow:visible;pointer-events:none}
+#wc-strip path{stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#wc-lv-curve{stroke:#f58d99}
+#wc-lung-curve{stroke:#73deca}
+#wc-mark{stroke:#fff;stroke-width:1}
+#w-chest #wc-phase{opacity:0;margin:0;cursor:ew-resize;padding:0}
+#wc-strip:focus-within{outline:2px solid #94eedf;outline-offset:1px}
+#w-chest .wc-actions{gap:5px;justify-content:space-between}
+#w-chest .wc-actions button{
+  font-size:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  color:#c2d8e6;
+  padding:5px;
+  background:#142839;
+  border:1px solid #385062;
+  border-radius:7px;
+  flex:1;
+  line-height:1.35;
+  white-space:nowrap;
+}
+#w-chest .wc-actions button:is([aria-pressed=true],:hover,:focus-visible){color:#a2f4e3;border-color:#487d78;background:#153d3d}
+#w-chest .wc-actions button.wc-speed{flex:.52}
+#wc-limit{font-size:11px;color:#ffd49f}
+#w-chest .wc-tag{color:#a8bfcd}
+@container (max-width:660px){
+ #w-chest .wc-tag{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@container (max-width:550px) {
+ #w-chest .wc-read{width:min(24cqw,106px);gap:3px;padding:8px 6px;top:17%;font-size:11px}
+ #w-chest .wc-read b{font-size:16px}
+ #w-chest .wc-read small{font-size:10px}
+ #hwm-world #wc-air{left:0}
+ #hwm-world #wc-blood{right:0}
+ #w-chest .wc-link{font-size:10px;gap:3px}
+ #wc-card{padding:5px 7px;gap:3px;bottom:1%;font-size:11px}
+ #wc-strip{min-height:28px}
+ #w-chest .wc-actions button{font-size:11px;padding:4px}
+}
+@container (max-height:340px){
+ #w-chest .wc-read{padding:4px 5px;top:47px;font-size:10px;gap:1px;width:24cqw;max-width:105px}
+ #w-chest .wc-read b{font-size:13px}
+ #w-chest .wc-read small{font-size:10px}
+ #w-chest .wc-link{margin-top:1px;padding-top:3px}
+ #wc-strip{min-height:20px}
+ #wc-card{padding:3px 6px;bottom:1px;gap:2px;font-size:10px;width:min(86%,295px)}
+ #w-chest .wc-actions button{font-size:10px;padding:2px}
+ #w-chest[data-selected=true] #wc-card{bottom:58px}
+ #w-chest[data-selected=true] .wc-line{display:none}
+}
+@container (max-height:240px){
+ #w-chest .wc-read small{display:none}
+ #w-chest[data-selected=true] .wc-read{display:none}
+ #w-chest[data-selected=true] #wc-card{width:78%}
+ #wc-strip{min-height:16px}
+}

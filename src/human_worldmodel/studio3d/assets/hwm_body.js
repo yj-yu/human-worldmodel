@@ -15,6 +15,7 @@
     circulation: [0.2, 0.05, 0.18, 0.09, 0.1, 0.12, 1, 1],
     skeleton: [0.16, 0, 1, 0, 0, 0, 0, 0],
     muscle: [0.08, 1, 0.78, 0.12, 0.18, 0.22, 0.25, 0.25],
+    chest: [0.13, 0.94, 0.23, 0.035, 0.045, 0.84, 1, 0.13],
     tract: [0.112, 0.032, 0.136, 0.028, 1, 0.04, 0.042, 0.064],
   };
   const center = 0.86;
@@ -305,6 +306,9 @@
     layout(location=1) in vec3 aNorm;
     layout(location=2) in vec3 aFiber;
     layout(location=3) in vec3 aInfo;
+    layout(location=6) in vec3 aRegistration;
+    layout(location=7) in vec3 aExcursion;
+    uniform vec4 uExpansion;
     uniform mat3 uRot;
     uniform vec4 uFrame;  // pan X,Y and clip-per-metre
     uniform vec2 uMotion;
@@ -327,6 +331,8 @@
       light=aInfo.z;
       vec3 p=aPos;
       vec3 n=aNorm;
+      p+=aRegistration+uExpansion.w*aExcursion;
+      if(kind==6.)n/=uExpansion.xyz;
       ${motionGLSL}
       ${rig ? 'articulate(p,n,base,kind);' : ''}
       signedDistance=dot(uPlane, vec4(p,1.));
@@ -970,7 +976,7 @@
     let shaded;
     const buffers = [];
     let tractBuffer;
-    function upload({ vertices, indices, tract }) {
+    function upload({ vertices, indices, tract, vent }) {
       const vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
       for (const [target, data] of [
@@ -985,6 +991,16 @@
         gl.bufferData(target, data, stream ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
       }
       attributes();
+      if (vent) {
+        const field = gl.createBuffer();
+        buffers.push(field);
+        gl.bindBuffer(gl.ARRAY_BUFFER, field);
+        gl.bufferData(gl.ARRAY_BUFFER, vent.offsets, gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(6);
+        gl.vertexAttribPointer(6, 3, gl.FLOAT, false, 24, 0);
+        gl.enableVertexAttribArray(7);
+        gl.vertexAttribPointer(7, 3, gl.FLOAT, false, 24, 12);
+      }
       gl.bindVertexArray(null);
       return vao;
     }
@@ -1147,7 +1163,9 @@
       const transform = [f.x, f.y, f.sx, f.sy];
       const mask = s.sharedMask ?? visibleLayers(s.levels);
       const animated = !!(rig && s.pose);
-      const key = f.m.concat(transform, mask, s.plane, animated).join('/');
+      const key = f.m
+        .concat(transform, mask, s.plane, animated, s.chest?.shown, s.diaphragmOnly, s.airwayOnly)
+        .join('/');
       // Synchronized views share a camera, pose and union of the systems.
       // Redraw a moving mesh once per frame, then composite each view.
       const all = (animated && (s.sharedMask == null || !slot)) || key !== last;
@@ -1163,7 +1181,8 @@
         gl.useProgram(mesh.program);
         gl.uniformMatrix3fv(mesh.uRot, false, f.m);
         gl.uniform4fv(mesh.uFrame, transform);
-        gl.uniform2f(mesh.uMotion, s.pump, s.air);
+        gl.uniform2f(mesh.uMotion, s.pump, s.chest ? 0 : s.air);
+        gl.uniform4f(mesh.uExpansion, s.chest?.x ?? 1, s.chest?.y ?? 1, s.chest?.z ?? 1, s.chest?.t ?? 0);
         gl.uniform4fv(mesh.uPlane, s.plane);
         if (animated) rig.uniforms(gl, mesh, s.pose);
         for (let i = 0; i < layers.length; i++) {
@@ -1176,6 +1195,7 @@
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           if (mask & (1 << i)) {
             let count = layers[i].indices.length;
+            if (layers[i].vent && S.Thorax.only(s, i)) count = layers[i].vent.limit;
             if (i === 4 && tract) {
               if (s.tractOnly) count = tract.limit;
               // Replace the small vertex range before articulation. The
@@ -1683,7 +1703,9 @@
       }
       const mask = s.sharedMask ?? visibleLayers(s.levels);
       const animated = !!(rig && s.pose);
-      const key = f.m.concat(f.x, f.y, f.scale, mask, s.plane, animated).join('/');
+      const key = f.m
+        .concat(f.x, f.y, f.scale, mask, s.plane, animated, s.chest?.shown, s.diaphragmOnly, s.airwayOnly)
+        .join('/');
       const freshPose = animated && (s.sharedMask == null || !slot);
       for (let i = 0; i < layers.length; i++) {
         const tract = layers[i].tract;
@@ -1700,8 +1722,10 @@
           if (stamp !== key || (i === 0 && animated)) buffers[i].ids.fill(0);
           continue;
         }
-        const source = tract ? tract.project(s.bladder, s.tractOnly) : layers[i];
-        const layer = animated ? rig.deform(source, s.pose, s.pump, s.air) : source;
+        let source = tract ? tract.project(s.bladder, s.tractOnly) : layers[i];
+        if (layers[i].vent) source = layers[i].vent.project(source, s.chest, S.Thorax.only(s, i));
+        const legacyAir = s.chest ? 0 : s.air;
+        const layer = animated ? rig.deform(source, s.pose, s.pump, legacyAir) : source;
         // A local shell warp does not articulate the myocardium. Apply
         // its native contraction once, as in the WebGL vertex program.
         projectVertices(
@@ -1709,7 +1733,7 @@
           scratch,
           f,
           animated && !rig.nativeHeart ? 0 : s.pump,
-          animated ? 0 : s.air,
+          animated ? 0 : legacyAir,
           s.plane,
         );
         if (overlay?.registerHeight) {
@@ -1760,7 +1784,15 @@
     // Regional studies need only the exterior. Their pixel IDs refer to
     // published sampling regions, separate from the atlas part namespace.
     const overlay = options.skinOverlay;
-    const bodyLayers = (rows) => (options.tract ? S.BodyTract.layers(rows) : rows);
+    function bodyLayers(rows) {
+      const base = options.tract ? S.BodyTract.layers(rows) : rows;
+      return options.thorax ? S.Thorax.layers(base) : base;
+    }
+    function breathe(s) {
+      s.pump = wave(s.beat);
+      s.air = expiration(s.breath, s.tidal);
+      if (options.thorax) s.chest = s.tidal > 0 ? S.Thorax.frame(s.breath, s.tidal) : S.Thorax.expansion(0);
+    }
     const layers = overlay ? allLayers.slice(0, 1) : options.studyLayers || bodyLayers(allLayers);
     const triangleCount = layers.reduce((n, layer) => n + layer.triangles, 0),
       shaderErrors = [];
@@ -1865,8 +1897,7 @@
         breath: 0.38,
         ...snapshot,
       };
-      s.pump = wave(s.beat);
-      s.air = expiration(s.breath, s.tidal);
+      breathe(s);
       try {
         const f = frame(view, w, h);
         drawCalls = 0;
@@ -1878,8 +1909,7 @@
         } else {
           if (snapshot.reference) {
             const other = { ...s, ...snapshot.reference };
-            other.pump = wave(other.beat);
-            other.air = expiration(other.breath, other.tidal);
+            breathe(other);
             const left = other.camera ? frame(other.camera, w, h) : f;
             drawCalls += active.draw(left, other, 0, columns) ?? 1;
           }

@@ -2676,6 +2676,72 @@ def test_whole_body_before_optional_downloads_with_mobile_layers_and_atlas_retur
     assert page.url == base + "#world"
 
 
+def test_whole_body_chest_shares_one_breath_and_keeps_time_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/chest", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hwm-world[data-chest=true] #wc-card:visible")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def click(key):
+        page.locator(f'[data-w="{key}"]:visible').first.click()
+
+    def lungs():
+        return page.evaluate(diag + ".chest")
+
+    assert not lungs()["playing"]
+    click("chest-out")
+    first = lungs()
+    assert first["minute"] == 45 and first["inspired"] == 0
+    assert first["rate"] > 14 and first["depth"] > 500
+    click("chest-in")
+    top = lungs()
+    assert top["phase"] == top["peak"] == 0.41
+    assert top["inspired"] == pytest.approx(top["depth"])
+    assert top["beat"] == pytest.approx((first["beat"] + top["elapsed"] * top["hr"] / 60) % 1)
+    assert top["ventilation"] == pytest.approx(top["depth"] * top["rate"] / 1000)
+    assert top["output"] == pytest.approx(top["stroke"] * top["hr"] / 1000)
+    page.fill("#wc-phase", "800")
+    falling = lungs()
+    assert falling["airflow"] < 0 and not falling["rising"]
+    assert falling["origin"] == pytest.approx(first["origin"])
+    assert falling["minute"] == first["minute"]
+    click("chest-airway")
+    assert lungs()["airwayOnly"]
+    click("chest-heart")
+    click("chest-heart")
+    assert lungs()["airwayOnly"]
+    click("chest-slow")
+    assert lungs()["slow"] and not lungs()["playing"]
+    click("chest-play")
+    page.wait_for_function(diag + ".chest.phase !== 0.8")
+    click("chest-play")
+    assert not lungs()["playing"] and lungs()["minute"] == first["minute"]
+    click("chest-airway")
+    page.set_viewport_size({"width": 320, "height": 586})
+    click("chest-out")
+    assert lungs()["inspired"] == 0 and not lungs()["airwayOnly"]
+    page.set_viewport_size({"width": 390, "height": 844})
+    click("views")
+    click("section-1")
+    assert page.evaluate(diag + ".section.mm") == 1298
+    click("chest-in")
+    assert lungs()["inspired"] == pytest.approx(first["depth"])
+    click("section-off")
+    click("pair")
+    assert page.evaluate(diag + ".columns") == 2 and lungs() is None
+    click("pair")
+    click("preset-tract")
+    assert page.url == base + "#world/tract" and lungs() is None
+    assert page.evaluate(diag + ".tract.volume") > 0
+    click("preset-state")
+    assert page.url == base + "#world"
+    assert not any(event.is_set() for event in started.values())
+
+
 def test_whole_body_tract_holds_inventory_through_void_and_plane_offline(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():

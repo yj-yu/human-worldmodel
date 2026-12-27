@@ -160,6 +160,7 @@
     surface: pair('표면', 'Surface'),
     deep: pair('장기', 'Organs'),
     circulation: pair('순환', 'Circulation'),
+    chest: pair('호흡·심장', 'Chest'),
     tract: pair('비뇨기', 'Urinary tract'),
     bone: pair('골격', 'Skeleton'),
     muscle: pair('근육', 'Muscle'),
@@ -607,6 +608,7 @@
             <svg id="w-leaders" aria-hidden="true"></svg>
             <div id="w-pins"></div>
             ${S.TractView.markup(t)}
+            ${S.ChestView.markup(t)}
             ${S.LayerViews.guides()}
             ${S.ActionInset.markup(t)}
             ${S.PairOrgans.markup(t)}

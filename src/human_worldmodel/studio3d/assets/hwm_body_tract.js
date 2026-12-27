@@ -162,10 +162,23 @@
       fluid: inner?.area ?? 0,
     });
   }
-  function cross(contours, p, axis, d, volume) {
+  function cross(contours, p, axis, d, volume, chest) {
     const data = build(),
       part = data.ranges.get(p.key);
-    const shape = contours(data.at(volume).layer, part, axis, d);
+    const source = data.at(volume).layer;
+    let moved;
+    if (chest && p.key !== bladder && p.key !== 'FJ3148') {
+      const rest = data.tissue.vertices,
+        now = source.vertices;
+      const delta = new Float32Array(6);
+      moved = new Float32Array(source.count * 3);
+      for (let i = part.layerVertex; i < part.layerVertex + part.n; i++) {
+        const j = 12 * i;
+        S.Thorax.field(p, rest[j], rest[j + 1], rest[j + 2], delta);
+        for (let k = 0; k < 3; k++) moved[3 * i + k] = now[j + k] + delta[k] + chest.t * delta[k + 3];
+      }
+    }
+    const shape = contours(source, part, axis, d, moved);
     // Preserve identity for callers that bind the cross-section picker to
     // the original atlas rows.
     if (!shape) return null;

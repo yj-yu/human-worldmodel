@@ -224,6 +224,12 @@
     let selectedLeft = false;
     const tract = () => st.preset === 'tract' && !st.multi;
     const flow = S.TractView.create(host, st, actions);
+    const chest = () => st.preset === 'chest' && !st.multi;
+    const breath = S.ChestView.create(host, st, actions);
+    function chestLayers() {
+      const on = chest();
+      return { diaphragmOnly: on, airwayOnly: on && !!st.airwayOnly };
+    }
     function volume(left = false) {
       const run = left ? st.result.base : st.result.current;
       const end = run.data.bladder[st.minute];
@@ -237,10 +243,22 @@
     }
     function center(p, pose = walkPose, left = false) {
       if (!p?.bounds) return null;
+      if (
+        p.key &&
+        p.key !== S.BodyTract.bladder &&
+        p.bounds.center[1] >= 0.94 &&
+        p.bounds.center[1] <= 1.54
+      ) {
+        const run = left ? st.result.base : st.result.current;
+        const c = S.Thorax.frame(left ? st.referenceBreath : st.breath, run.data.tidal[st.minute]);
+        const moved = S.Thorax.center(p, c);
+        return pose ? rig.anchor({ ...p, bounds: { ...p.bounds, center: moved } }, pose) : moved;
+      }
       return S.BodyTract.center(p, volume(left), pose, rig);
     }
     const body = B.create(el, {
       tract: true,
+      thorax: true,
       rig,
       fallback: () => actions.toast(t('기본 3D 보기로 전환했습니다.', 'Switched to software 3D.')),
     });
@@ -324,6 +342,7 @@
       if (!loupe) {
         loupe = B.create($('loupe'), {
           tract: true,
+          thorax: true,
           rig,
           pixels: 255000,
           software: body.info().backend === 'Canvas 2D',
@@ -383,6 +402,7 @@
         B.detailView(st.view, w, h, w * l.x, h * l.y, d, l.power),
         {
           levels: lensLayers[l.index],
+          ...chestLayers(),
           bladder: volume(),
           tractOnly: tract(),
           pose: walkPose,
@@ -418,12 +438,14 @@
       renderLens(signals(), false);
     }
     let lastMulti = st.multi,
-      lastTract = tract();
+      lastTract = tract(),
+      lastChest = chest();
     function status() {
       if (st.pair || st.organs || st.section || st.lens) st.multi = false;
-      if (lastMulti !== st.multi || lastTract !== tract()) {
+      if (lastMulti !== st.multi || lastTract !== tract() || lastChest !== chest()) {
         lastMulti = st.multi;
         lastTract = tract();
+        lastChest = chest();
         actions.layersChanged();
       }
       multi.update();
@@ -431,6 +453,7 @@
       organs.update();
       host.dataset.section = String(!!st.section);
       host.dataset.tract = String(tract());
+      host.dataset.chest = String(chest());
       $('preset-name').textContent = st.section
         ? sectionLabel(t, st.section.axis)
         : name(st.preset === 'skeleton' ? 'bone' : st.preset);
@@ -524,6 +547,7 @@
       const invisible =
         !!st.section ||
         tract() ||
+        chest() ||
         st.multi ||
         !!st.reach ||
         sequence.inset.active() ||
@@ -595,6 +619,7 @@
     function render() {
       if (covered || !st.active || disposed || !el.clientWidth || !el.clientHeight) return;
       flow.tick();
+      breath.tick(fitted?.key === 'FJ2428');
       const effects = signals();
       stride.update();
       const hadReach = !!st.reach;
@@ -639,6 +664,7 @@
           mini?.cameras[1] ?? camera,
           {
             levels: st.levels,
+            ...chestLayers(),
             bladder: volume(),
             tractOnly: tract(),
             systems: st.multi ? multi.panes() : null,
@@ -697,14 +723,15 @@
       const reaching = reach.moving();
       reach.tick(delta);
       if (st.motion) {
+        const seconds = chest() && st.slowBreath ? delta * 0.25 : delta;
         if (st.pair) {
           const { data } = st.result.base;
-          st.referenceBeat = (st.referenceBeat + (delta * data.hr[st.minute]) / 60) % 1;
-          st.referenceBreath = (st.referenceBreath + (delta * data.breaths[st.minute]) / 60) % 1;
+          st.referenceBeat = (st.referenceBeat + (seconds * data.hr[st.minute]) / 60) % 1;
+          st.referenceBreath = (st.referenceBreath + (seconds * data.breaths[st.minute]) / 60) % 1;
         }
         const { data } = st.result.current;
-        st.beat = (st.beat + (delta * data.hr[st.minute]) / 60) % 1;
-        st.breath = (st.breath + (delta * data.breaths[st.minute]) / 60) % 1;
+        st.beat = (st.beat + (seconds * data.hr[st.minute]) / 60) % 1;
+        st.breath = (st.breath + (seconds * data.breaths[st.minute]) / 60) % 1;
       }
       if (
         (following && !sequence.moving()) ||
@@ -1045,7 +1072,11 @@
         fitted = null;
         return;
       }
-      if (k === 'tract') {
+      if (k === 'chest') {
+        st.view = { ...B.initialView(), yaw: -0.11, pitch: 0, y: -0.362, zoom: 3.01 };
+        st.pan = false;
+        st.airwayOnly = false;
+      } else if (k === 'tract') {
         st.view = { ...B.initialView(), yaw: -0.095, y: -0.126, zoom: 3.45 };
         st.pan = false;
       } else if (['deep', 'circulation'].includes(k) && st.view.zoom < 1.1 && k === 'deep') {
@@ -1066,6 +1097,12 @@
       if (st.multi && !st.systems.includes('custom')) st.systems[2] = 'custom';
     }
     function slider(input) {
+      if (input.id === 'wc-phase') {
+        breath.set(input.valueAsNumber / 1000);
+        set('motion', false);
+        render();
+        return true;
+      }
       if (input.id === 'wt-progress') {
         flow.choose(input.valueAsNumber);
         render();
@@ -1148,6 +1185,26 @@
       return true;
     }
     function command(k) {
+      if (k === 'chest-out' || k === 'chest-in') {
+        breath.set(k === 'chest-in' ? 0.41 : 0);
+        return true;
+      }
+      if (k === 'chest-slow' || k === 'chest-play') {
+        if (k === 'chest-play') st.motion = !st.motion;
+        else st.slowBreath = !st.slowBreath;
+        return true;
+      }
+      if (k === 'chest-airway' || k === 'chest-heart') {
+        st.part = null;
+        st.focus = -1;
+        if (k === 'chest-airway') st.airwayOnly = !st.airwayOnly;
+        else if (fitted?.key === 'FJ2428') {
+          const airway = st.airwayOnly;
+          preset('chest');
+          st.airwayOnly = airway;
+        } else centerPart(body.find('FJ2428'));
+        return true;
+      }
       if (k === 'tract-before' || k === 'tract-after') {
         flow.choose(k === 'tract-before' ? 0 : 100);
         return true;
@@ -1388,6 +1445,7 @@
         ...body.info(),
         paired: st.pair,
         tract: flow.info(),
+        chest: breath.info(),
         systems: st.multi ? st.systems.slice() : null,
         organs: organs.info(),
         stride: stride.info(),

@@ -178,7 +178,8 @@
       } else {
         const [base, mcp, pip, dip] = digit(-Math.abs(x), y);
         if (y >= 0.5 * (mcp[1] + pip[1])) assign(base, hand, smooth(mcp[1] - 0.013, mcp[1] + 0.012, y));
-        else if (y >= 0.5 * (pip[1] + dip[1])) assign(base + 1, base, smooth(pip[1] - 0.007, pip[1] + 0.009, y));
+        else if (y >= 0.5 * (pip[1] + dip[1]))
+          assign(base + 1, base, smooth(pip[1] - 0.007, pip[1] + 0.009, y));
         else assign(base + 2, base + 1, smooth(dip[1] - 0.007, dip[1] + 0.007, y));
       }
     }
@@ -229,7 +230,8 @@
     return w;
   }
   function binding(layer, pose) {
-    return pose?.riding ? riderBind(layer) : bind(layer, pose?.running);
+    const reference = layer.bindSource ?? layer;
+    return pose?.riding ? riderBind(reference) : bind(reference, pose?.running);
   }
   // A circular horizontal free surface intersects the tilted cylindrical
   // wall in an ellipse. Set height in local coordinates before skinning.

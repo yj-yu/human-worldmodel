@@ -99,9 +99,12 @@
       tidal,
       bladder,
       tractOnly = false,
+      chestLayers = null,
     ) {
+      const c = chestLayers && tidal > 0 ? S.Thorax.frame(breath, tidal) : null;
+      const shift = new Float32Array(6);
       const pump = B.wave(beat),
-        air = B.expiration(breath, tidal);
+        air = c ? 0 : B.expiration(breath, tidal);
       const collection = [];
       for (let i = 0; i < workers.length; i++) {
         if (!levels[i]) continue;
@@ -113,23 +116,28 @@
           at,
           i === 6 ? pump : i === 5 ? air : organ ? bladder : 0,
           organ && tractOnly,
+          c?.shown,
+          chestLayers?.airwayOnly,
+          chestLayers?.diaphragmOnly,
         ].join('/');
         if (stamp !== worker.stamp) {
           worker.stamp = stamp;
           worker.shapes = [];
           const d = at / 1000;
           for (const p of worker.list) {
+            if (chestLayers && !S.Thorax.visible(p, chestLayers)) continue;
             // The moving dome can rise beyond the reference bounding box.
             if (organ) {
               if (S.BodyTract.contains(p)) {
-                const shape = S.BodyTract.cross(contours, p, axis, d, bladder);
+                const shape = S.BodyTract.cross(contours, p, axis, d, bladder, c);
                 if (shape) worker.shapes.push(shape);
                 continue;
               }
               if (tractOnly) continue;
             }
             const type = p.finish.type;
-            const moving = (type === 6 && air !== 0) || (type === 7 && pump !== 0);
+            const thoracic = c && p.bounds.max[1] >= 0.94 && p.bounds.min[1] <= 1.53;
+            const moving = thoracic || (type === 6 && air !== 0) || (type === 7 && pump !== 0);
             if (!moving && (d < p.bounds.min[axis] || d > p.bounds.max[axis])) continue;
             let points = null;
             if (moving) {
@@ -137,7 +145,16 @@
               const src = layer.vertices;
               for (let r = p.layerVertex, end = r + p.n; r < end; r++) {
                 const j = r * 12;
-                B.pose(src[j], src[j + 1], src[j + 2], type, pump, air, tmp);
+                let x = src[j],
+                  y = src[j + 1],
+                  z = src[j + 2];
+                if (thoracic) {
+                  S.Thorax.field(p, x, y, z, shift);
+                  x = Math.fround(x + shift[0] + c.t * shift[3]);
+                  y = Math.fround(y + shift[1] + c.t * shift[4]);
+                  z = Math.fround(z + shift[2] + c.t * shift[5]);
+                }
+                B.pose(x, y, z, type, pump, air, tmp);
                 points[3 * r] = tmp[0];
                 points[3 * r + 1] = tmp[1];
                 points[3 * r + 2] = tmp[2];
@@ -493,7 +510,9 @@
       const { axis, at, flip } = st.section;
       const tractOnly = st.preset === 'tract';
       const bladder = volume ?? st.result.current.data.bladder[st.minute];
-      const key = [axis, at, ...st.levels, tractOnly].join('/');
+      const diaphragmOnly = st.preset === 'chest';
+      const airwayOnly = diaphragmOnly && !!st.airwayOnly;
+      const key = [axis, at, ...st.levels, tractOnly, diaphragmOnly, airwayOnly].join('/');
       const tidal = st.result.current.data.tidal[st.minute];
       const mark = [
         key,
@@ -509,7 +528,10 @@
       if (mark === lastRender && next === canvas) return;
       lastRender = mark;
       if (next !== canvas) attach(next);
-      shapes = slice(st.section, st.levels, st.beat, st.breath, tidal, bladder, tractOnly);
+      shapes = slice(st.section, st.levels, st.beat, st.breath, tidal, bladder, tractOnly, {
+        diaphragmOnly,
+        airwayOnly,
+      });
       if (!view || key !== activeKey) {
         hover = null;
         if (!view || !view.manual || !activeKey.startsWith(axis + '/')) fit();
