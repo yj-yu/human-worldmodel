@@ -106,6 +106,7 @@
         t('종아리', 'Calf'),
         t('한 걸음의 아킬레스건과 종아리', 'Achilles tendon and calf during stance'),
       ],
+      ['hand', 'hand', t('손', 'Hand'), t('손가락과 손목 움직임', 'Finger and wrist motion')],
     ];
     return `<div id="w-regions" role="group" aria-label="${t('같은 시각에 신체 구조 바꾸기', 'Explore the body at this time')}">
       ${links.map(([key, symbol, short, label]) => btn('region-' + key, label, icon(symbol, 17) + '<span>' + short + '</span>', 'w-region')).join('')}
@@ -637,6 +638,7 @@
             ${S.PerfusionView.markup(t)}
             ${S.AchillesView.markup(t)}
             ${S.StancePairView.markup(t)}
+            ${S.HandView.markup(t)}
             ${S.LayerViews.guides()}
             ${S.ActionInset.markup(t)}
             ${S.PairOrgans.markup(t)}
@@ -1122,6 +1124,7 @@
   function research(t, topic = '') {
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
+      hand: ['hand.html', t('연구와 한계', 'Study')],
       achilles: ['achilles.html', t('연구와 한계', 'Study')],
       renal: ['renal.html', t('요당 배설률 분석 · 영문', 'Urinary glucose analysis')],
       turn: ['turn.html', t('침대 동작 연구', 'Bed movement study')],

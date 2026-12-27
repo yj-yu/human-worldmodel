@@ -830,12 +830,103 @@
     ['digest', ['digest-pancreas'], '췌장|pancreas'],
     ['digest', ['digest-duct'], '췌관|췌장관|이자관|pancreatic duct'],
     ['tract', [], '비뇨|비뇨계|비뇨기|비뇨기계|요로|urinary tract|urinary system'],
+    ['state', ['hand-open'], '손|손동작|손가락|오른손|오른손동작|hand|right hand|hand movement|fingers'],
+    ['state', ['hand-open', 'hand-mode-bone'], '손뼈|손가락뼈|손목뼈|hand bones|finger bones'],
+    [
+      'state',
+      ['hand-open', 'hand-mode-blood'],
+      '손혈관|손의혈관|손등혈관|손가락혈관|hand vessels|hand blood vessels',
+    ],
+    ['state', ['hand-open', 'hand-mode-deep'], '손근육|손가락근육|손힘줄|hand muscles|hand tendons'],
+    ['state', ['hand-open', 'hand-mode-skin'], '손피부|손바닥|palm|hand skin'],
+    [
+      'state',
+      ['hand-open', 'hand-act-A1'],
+      '검지굽히기|검지구부리기|검지굽혀|검지구부려|집게손가락굽혀|bend the index finger|bend my index finger|index flexion',
+    ],
+    [
+      'state',
+      ['hand-open', 'hand-act-A3'],
+      '중지굽히기|중지굽혀|중지구부려|bend the middle finger|middle flexion',
+    ],
+    [
+      'state',
+      ['hand-open', 'hand-act-A5'],
+      '약지굽히기|약지굽혀|약지구부려|bend the ring finger|ring flexion',
+    ],
+    [
+      'state',
+      ['hand-open', 'hand-act-A7'],
+      '새끼손가락굽히기|새끼손가락굽혀|새끼손가락구부려|bend the little finger',
+    ],
+    ['state', ['hand-open', 'hand-act-A13'], '엄지굽히기|엄지굽혀|엄지구부려|bend the thumb|thumb flexion'],
+    ['state', ['hand-open', 'hand-act-B1'], '엄지척|엄지척해|엄지올려|thumbs up|give a thumbs up'],
+    [
+      'state',
+      ['hand-open', 'hand-act-B2'],
+      '브이|브이해|브이사인|v sign|peace sign|make a peace sign|make a v sign',
+    ],
+    [
+      'state',
+      ['hand-open', 'hand-act-B5'],
+      '손펴기|손펼치기|손펴|손펼쳐|손활짝펴|손가락펴|손가락벌려|open the hand|open my hand|spread fingers|spread my fingers|spread the fingers|open hand',
+    ],
+    [
+      'state',
+      ['hand-open', 'hand-act-B6'],
+      '주먹|주먹쥐기|주먹쥔손|주먹쥐어|주먹쥐|주먹쥔모습|주먹쥐는동작|fist|make a fist|clench the fist|closed fist|clench my fist',
+    ],
+    [
+      'state',
+      ['hand-open', 'hand-act-B7'],
+      '손가락질|검지로가리켜|point|point with the index finger|pointing',
+    ],
+    [
+      'state',
+      ['hand-open', 'hand-act-B13'],
+      '손목|손목굽히기|손목굽혀|손목구부려|wrist|wrist flexion|flex the wrist|bend the wrist',
+    ],
+    [
+      'state',
+      ['hand-open', 'hand-act-B14'],
+      '손목펴기|손목펴|손목젖혀|wrist extension|extend the wrist|extend my wrist',
+    ],
+    [
+      'state',
+      ['hand-open', 'hand-act-C1'],
+      '물병잡기|물병잡는손|물병잡아|물병쥐어|물병쥐기|bottle grip|grasp a bottle|hold a bottle|grab a bottle',
+    ],
+    [
+      'state',
+      ['hand-open', 'hand-act-C9'],
+      '펜잡기|펜쥐기|펜잡아|펜쥐어|펜잡는손|연필잡는손|글씨쓰는손|writing grip|hold a pen|pen grip',
+    ],
+    ['state', ['hand-open', 'hand-act-C10'], '공잡기|공잡는손|공잡아|공쥐어|hold a ball|grab a ball'],
+    ['state', ['hand-open', 'hand-act-C15'], '손끝집기|손끝으로집기|손끝으로집어|집기동작|pinch|tip pinch'],
     ['tract', ['tract-kidney'], '신장|콩팥|kidney|kidneys'],
     ['tract', ['tract-bladder'], '방광|bladder'],
     ['tract', ['tract-slice'], '방광단면|방광내부|bladder section|bladder cross section|inside the bladder'],
     ['tract', ['tract-before', 'tract-bladder'], '배뇨전방광|소변보기전방광|bladder before voiding'],
     ['tract', ['tract-after', 'tract-bladder'], '배뇨후방광|소변본후방광|bladder after voiding'],
   ];
+  // Hand movements are view requests. Only exact action phrases reach
+  // these views. Never turn their direct objects into a food or dose.
+  function handClause(clause) {
+    const phrase = clause
+      .replace(/ /g, '')
+      .replace(/^(?:오른손으로|오른손으로는|오른손)(?=.+)/, '')
+      .replace(/^(엄지|검지|중지|약지|새끼손가락|손|손목|손가락|펜|물병|공|주먹)[을를]/, '$1')
+      .replace(/(?:보여)?(?:주세요|줄래|줘)$/, '');
+    const view =
+      bodyNames.get(phrase) ?? bodyNames.get(clause.replace(/^please /, '').replace(/ please$/, ''));
+    return view?.steps[0] === 'hand-open' ? view : null;
+  }
+  const handLink = (hash) => {
+    if (hash === '#world/hand') return 'B5';
+    const m = hash.match(/^#world\/hand\/([abc]\d{1,2})$/);
+    const key = m?.[1].toUpperCase();
+    return key && Object.hasOwn(S.HandSignals.gestures, key) ? key : null;
+  };
   const bodyNames = new Map();
   for (const [key, steps, names] of bodyViews) {
     const view = Object.freeze({ key, steps: Object.freeze(steps) });
@@ -864,7 +955,7 @@
         /^(?:보행속도별|걷는속도별)?아킬레스건(?:의)?(?:힘|속도|하중)?(?:을|를)?비교해(?:줘|주세요)$/.test(
           clause.replace(/ /g, ''),
         ) || /^(?:please )?compare (?:the )?achilles (?:forces?|loads?)(?: at two speeds)?$/.test(clause);
-      const view = bodyNames.get(compare ? '아킬레스건힘비교' : (ko?.[1] ?? en?.[1]));
+      const view = bodyNames.get(compare ? '아킬레스건힘비교' : (ko?.[1] ?? en?.[1])) ?? handClause(clause);
       if (!view) continue;
       if (!start) return { text: '', view };
       const before = line.slice(0, start);
@@ -998,7 +1089,11 @@
       compute();
     }
     const compactHeart = () =>
-      st.studyMode && compact.matches && root.matchMedia('(min-height:541px) and (max-height:732px)').matches;
+      st.studyMode &&
+      compact.matches &&
+      root.matchMedia(
+        S.HandView.active(st) ? '(max-width:940px)' : '(min-height:541px) and (max-height:732px)',
+      ).matches;
     function layout() {
       const mobile = compact.matches;
       host.dataset.mobile = String(mobile);
@@ -2434,6 +2529,8 @@
       }
     }
     function command(k, node) {
+      if (k === 'region-hand' || k === 'detail-hand') return command('hand-open');
+      if (k === 'hand-wide') return command('expand');
       if (k === 'pace-wide') return command('expand');
       if (k === 'pace-single') return command('achilles-open');
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
@@ -2754,6 +2851,11 @@
         }
         return;
       }
+      if (e.key === 'Escape' && S.HandView.active(st)) {
+        command('hand-back');
+        $('surface').focus({ preventScroll: true });
+        return;
+      }
       if (e.key === 'Escape' && S.StancePairView.active(st)) {
         command('pace-back');
         $('surface').focus({ preventScroll: true });
@@ -3015,6 +3117,7 @@
           if (
             st.active &&
             (!location.hash ||
+              handLink(location.hash) ||
               [
                 '#world',
                 '#world/layers',
@@ -3143,21 +3246,23 @@
       homeHash();
     }
     function homeHash() {
-      const next = S.StancePairView.active(st)
-        ? '#world/achilles/speeds'
-        : S.AchillesView.active(st)
-          ? '#world/achilles'
-          : S.PerfusionView.active(st)
-            ? '#world/perfusion'
-            : S.PulseView.active(st)
-              ? '#world/pulse'
-              : st.studyMode
-                ? '#world/heart'
-                : st.multi
-                  ? '#world/layers'
-                  : ['tract', 'chest', 'digest'].includes(st.preset)
-                    ? '#world/' + st.preset
-                    : '#world';
+      const next = S.HandView.active(st)
+        ? '#world/hand' + (st.handAction === 'B5' ? '' : '/' + st.handAction.toLowerCase())
+        : S.StancePairView.active(st)
+          ? '#world/achilles/speeds'
+          : S.AchillesView.active(st)
+            ? '#world/achilles'
+            : S.PerfusionView.active(st)
+              ? '#world/perfusion'
+              : S.PulseView.active(st)
+                ? '#world/pulse'
+                : st.studyMode
+                  ? '#world/heart'
+                  : st.multi
+                    ? '#world/layers'
+                    : ['tract', 'chest', 'digest'].includes(st.preset)
+                      ? '#world/' + st.preset
+                      : '#world';
       try {
         root.history.replaceState(root.history.state, '', next);
       } catch {
@@ -3168,18 +3273,21 @@
     function route() {
       const destination = publicDestination(location.hash);
       const layers = location.hash === '#world/layers';
-      const system = [
-        '#world/tract',
-        '#world/chest',
-        '#world/heart',
-        '#world/pulse',
-        '#world/perfusion',
-        '#world/achilles',
-        '#world/achilles/speeds',
-        '#world/digest',
-      ].includes(location.hash)
-        ? location.hash.slice(7)
-        : null;
+      const gesture = handLink(location.hash);
+      const system = gesture
+        ? 'hand'
+        : [
+              '#world/tract',
+              '#world/chest',
+              '#world/heart',
+              '#world/pulse',
+              '#world/perfusion',
+              '#world/achilles',
+              '#world/achilles/speeds',
+              '#world/digest',
+            ].includes(location.hash)
+          ? location.hash.slice(7)
+          : null;
       const need =
         layers ||
         !!system ||
@@ -3211,7 +3319,10 @@
       if (system) {
         linkedView = false;
         if ($('dialog').open) panels.close();
-        if (system === 'achilles/speeds') {
+        if (gesture) {
+          if (!S.HandView.active(st)) command('hand-open');
+          if (st.handAction !== gesture) command('hand-act-' + gesture);
+        } else if (system === 'achilles/speeds') {
           if (!S.StancePairView.active(st)) command('pace-open');
         } else if (system === 'achilles') {
           if (!S.AchillesView.active(st)) command('achilles-open');

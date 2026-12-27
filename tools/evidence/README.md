@@ -1036,3 +1036,9 @@ Walking poses share a normalized stance clock with a separate bilateral ultrasou
 [Protocol](ACHILLES_SPEED_PROTOCOL.md) · [Methods and results](ACHILLES_SPEED.md) · [Printable KO and EN draft](https://yj-yu.github.io/human-worldmodel/research/achilles.html)
 
 Pairing another 14 walkers across 2.5 and 5 km/h gave lower mean forecast error with a source peak and lower error still with the entire source profile. The two speeds share each person's force–elongation calibration. The reverse adjustment and speed interpolation did not meet all criteria. Run `python tools/evidence/achilles_paper.py --check` to check the draft against both aggregate reports.
+
+## Hand motion and signed calibration
+
+[Finger forecast plan](FINGER_GOAL_PROTOCOL.md) · [Forecast results](FINGER_GOAL.md) · [Cross-action audit plan](WRIST_CHANNEL_PROTOCOL.md) · [Calibration check](WRIST_CHANNEL.md) · [Printable KO and EN draft](https://yj-yu.github.io/human-worldmodel/research/hand.html) · [Korean viewer guide](../../docs/81-hand.md)
+
+For the primary 505 ms forecast, the cued model beat its otherwise matched comparator but missed both simple baselines. Only population curves are replayed. An exploratory check of paired releases then found that a scaled square of offset-only wrist pitch reproduced the recalibrated column on all 4,129,488 frames of 36 additional actions. The direction of movement cannot be inferred from that column alone. This result is specific to the released files.

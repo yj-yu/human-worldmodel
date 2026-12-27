@@ -142,6 +142,9 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     sources = {name: files[slot][0] for name, slot, *_ in modules}
     for name in ("gait_data", "walkway_motion", "achilles_data", "achilles_speeds", "achilles_mesh"):
         assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
+    for name in ("hand_data", "hand_mesh"):
+        assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
+    assert sources["hwm_hand_view.js"] != "hwm_body_geometry.js"
     assert sources["hwm_stance_pair_view.js"] != "hwm_body_geometry.js"
     assert [(m["key"], m["field"]) for m in meshes] == [
         ("body", "REF_DATA"), ("lung", "LUNG_DATA"), ("renal", "RENAL_DATA"),
@@ -157,7 +160,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "destination.html", reports / "duration.html", reports / "standing.html",
         reports / "pupil.html", reports / "outdoor.html", reports / "wrist.html",
         reports / "flow.html", reports / "night.html", reports / "turn.html",
-        reports / "nocturnal.html", reports / "daytime.html", reports / "achilles.html", reports / "index.html",
+        reports / "nocturnal.html", reports / "daytime.html", reports / "achilles.html",
+        reports / "hand.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -306,6 +310,23 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
             assert packed and not keys and len(native) == 633705
             assert base64.b64decode(packed.group(1), validate=True) == native
             resources[module] = calf.replace(packed.group(0), b"const achillesRecords = '';")
+            module = "hwm_hand_mesh.js"
+            hand = resources[module]
+            ids = re.search(rb"const handIds\s*=\s*'([0-9 ]+)'", hand)
+            assert ids
+            keys = {"FJ" + v for v in ids.group(1).decode().split()}
+            assert len(keys) == 106 and "FJ1469" not in keys
+            native = bytearray()
+            offset = 0
+            for row in index:
+                if row[0] in keys:
+                    native.extend(raw[offset:offset + row[8]])
+                    keys.remove(row[0])
+                offset += row[8]
+            packed = re.search(rb"const handRecords = '([A-Za-z0-9+/=]+)';", hand)
+            assert packed and not keys and len(native) == 956827
+            assert base64.b64decode(packed.group(1), validate=True) == native
+            resources[module] = hand.replace(packed.group(0), b"const handRecords = '';")
         encoded = base64.b64encode(raw)
         original = b'const ' + m["field"].encode() + b'="' + encoded + b'";'
         resources[name] = resources[name].replace(stub, original)
@@ -2770,7 +2791,7 @@ def test_whole_body_regions_observe_the_same_day_and_resolve_view_requests_offli
     def check_controls():
         assert page.evaluate("""() => {
           const nav = document.getElementById('w-regions');
-          return nav.clientWidth >= nav.scrollWidth && nav.children.length === 5 &&
+          return nav.clientWidth >= nav.scrollWidth && nav.children.length === 6 &&
             [...nav.children].every(b => {
               const r = b.getBoundingClientRect();
               return r.left >= 0 && r.right <= innerWidth && r.height >= 26 &&
@@ -2933,6 +2954,103 @@ def test_whole_body_digest_and_void_follow_the_same_meal_offline(staged_page):
     click("section-off")
     click("digest-edit")
     assert page.locator('.w-event .w-fields').first.is_visible()
+    assert not any(event.is_set() for event in started.values())
+
+
+def test_whole_body_hand_glove_peel_replay_and_edits_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1360, "height": 860})
+    page.goto(base + "#world/hand/b14", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hwm-world[data-hand=true] #wfg-dock:visible")
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+
+    def data():
+        return page.evaluate(diag + ".hand")
+
+    def click(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    def reachable():
+        page.wait_for_function("""() => {
+          const nav = document.querySelector("#w-regions").getBoundingClientRect();
+          const dock = document.querySelector("#wfg-dock");
+          const controls = [...document.querySelectorAll("#w-hand :is(button,input,select,a)")]
+            .filter(b => b.offsetWidth);
+          return controls.length >= 18 && dock.clientWidth >= dock.scrollWidth && controls.every(b => {
+            const r = b.getBoundingClientRect();
+            return r.left >= 0 && r.right <= innerWidth && r.bottom <= nav.top &&
+              [0.25, 0.5, 0.75].every(y => b.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height*y)));
+          });
+        }""")
+
+    assert page.locator('#w-hand a[href="./research/hand.html"]').is_visible()
+    original = page.text_content("#w-events")
+    assert data()["key"] == "B14" and data()["target"] < -60
+    assert page.url == base + "#world/hand/b14"
+    assert page.locator("#wfg-action option").count() == 40
+    assert data()["accepted"] is False
+    assert data()["trace"] == 22
+    click("hand-recal")
+    assert data()["trace"] == 20 and data()["target"] > 15
+    for w, h in [(320, 586), (390, 844), (568, 320), (844, 390), (940, 680), (976, 726), (1360, 860)]:
+        page.set_viewport_size({"width": w, "height": h})
+        reachable()
+    click("hand-offset")
+    page.select_option("#wfg-action", "B6")
+    assert data()["target"] == pytest.approx(69.84)
+    assert page.url == base + "#world/hand/b6"
+    before = data()["source"]
+    for mode in ("skin", "deep", "blood", "bone", "cut"):
+        click("hand-mode-" + mode)
+        assert data()["mode"] == mode and data()["triangles"] > 60000
+        assert data()["source"] == before
+    page.fill("#wfg-skin", "68")
+    page.fill("#wfg-number", "15")
+    assert data()["target"] == 15 and data()["source"] == before
+    page.select_option("#wfg-finger", "2")
+    click("hand-joint-0")
+    page.fill("#wfg-angle", "42")
+    assert data()["edits"] == {"5": 15, "7": 42}
+    page.fill("#wfg-position", "488")
+    click("hand-play")
+    page.wait_for_function(diag + ".hand.time === " + diag + ".hand.end")
+    assert not data()["playing"] and data()["target"] == 42
+    click("hand-reset")
+    assert not data()["edits"] and data()["target"] == pytest.approx(data()["source"])
+    click("hand-peak")
+    click("hand-zoom")
+    assert data()["focal"]
+    page.keyboard.press("Escape")
+    assert not data()["focal"]
+    page.select_option("#wfg-action", "C9")
+    assert data()["end"] == pytest.approx(395 / 39.6)
+    assert data()["time"] < 6
+    click("region-state")
+    assert data() is None
+    assert page.evaluate(diag + ".minute") == 45
+    click("region-hand")
+    assert data()["key"] == "B5" and page.url == base + "#world/hand"
+    page.fill("#w-prompt", "오른손으로 브이 해줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(diag + ".hand?.key === 'B2'")
+    assert page.text_content("#w-events") == original
+    click("region-achilles")
+    assert data() is None and page.evaluate(diag + ".achilles")
+    click("region-hand")
+    page.fill("#w-prompt", "20분 걷고 1분 뒤에 주먹 쥐어줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(diag + ".hand?.key === 'B6'")
+    assert page.evaluate(diag + ".minute") == 21
+    click("region-state")
+    assert page.url == base + "#world" and data() is None
+    assert page.evaluate(diag + ".minute") == 21
+    assert requests == []
     assert not any(event.is_set() for event in started.values())
 
 

@@ -336,13 +336,17 @@
       if(kind==6.)n/=uExpansion.xyz;
       ${motionGLSL}
       ${rig ? 'articulate(p,n,base,kind);' : ''}
-      signedDistance=kind==23.?1.:dot(uPlane, vec4(p,1.));
+      signedDistance=kind==23.?1.:kind==30.?aFiber.x+uPlane.w:dot(uPlane, vec4(p,1.));
       fibre=aFiber;
       normal=uRot*n;
       local=aPos;
       vec3 q=uRot*(p-vec3(0.,.86,0.));
       viewDepth=q.z;
-      gl_Position=vec4((q.xy+uFrame.xy)*uFrame.zw,-q.z,1.);
+      // The atlas' digital vessels can protrude slightly through the
+      // exterior. Give intact hand skin a small depth preference only
+      // during the peel, leaving all physical coordinates unchanged.
+      float bias=kind==30.&&uPlane.w<.4?.003:0.;
+      gl_Position=vec4((q.xy+uFrame.xy)*uFrame.zw,-q.z-bias,1.);
     }
 `;
   const fs = (registerHeight, digestion) =>
@@ -544,6 +548,7 @@
       ${digestion ? (S.BodyHeart?.material ?? '') : ''}
       ${digestion ? (S.PulseMesh?.material ?? '') : ''}
       ${digestion ? (S.AchillesMesh?.material ?? '') : ''}
+      ${digestion ? (S.HandMesh?.material ?? '') : ''}
       // Surface gradient of a height field in metres. Only the lighting
       // normal changes. The positions, selection IDs and depths stay exact.
       vec3 u=cross(dy,N), v=cross(N,dx);
@@ -1287,15 +1292,15 @@
           s.gutMode,
           s.heart?.mode,
           s.arteries?.layer.triangles,
-          s.achilles?.layer.triangles,
-          s.achilles?.revision,
+          s.limb?.layer.triangles,
+          s.limb?.revision,
         )
         .join('/');
       // Synchronized views share a camera, pose and union of the systems.
       // Redraw a moving mesh once per frame, then composite each view.
       const all = (animated && (s.sharedMask == null || !slot)) || key !== last;
       // Animated limb positions can extend beyond the reference box.
-      if (all) crop = animated || s.achilles ? [0, 0, w, h] : screenBounds(f);
+      if (all) crop = animated || s.limb ? [0, 0, w, h] : screenBounds(f);
       const tract = layers[4]?.tract;
       const open = !animated && s.gastricOpen && s.wave;
       const waveKey = s.wave ? [s.wave.index, s.wave.angle, open ? s.wave.mark : ''].join('/') : '';
@@ -1330,8 +1335,8 @@
             throw Error('Insufficient graphics memory');
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           if (mask & (1 << i)) {
-            if ((i === 1 && s.achilles) || (i === 6 && s.heart) || (i === 7 && s.arteries)) {
-              drawDynamic(s.heart ?? s.arteries ?? s.achilles);
+            if ((i === 1 && s.limb) || (i === 6 && s.heart) || (i === 7 && s.arteries)) {
+              drawDynamic(s.heart ?? s.arteries ?? s.limb);
               draws += s.heart?.cap?.count ? 2 : 1;
               continue;
             }
@@ -1510,11 +1515,16 @@
         a = previous * tmp[3] - c * tmp[4];
         c = previous * tmp[4] + c * tmp[3];
       }
-      out[j + 7] = kind === 23 ? 1 : plane[0] * x + plane[1] * y + plane[2] * z + plane[3];
+      out[j + 7] =
+        kind === 23
+          ? 1
+          : kind === 30
+            ? v[i + 6] + plane[3]
+            : plane[0] * x + plane[1] * y + plane[2] * z + plane[3];
       y -= center;
       out[j] = f.width * 0.5 + f.scale * (m[0] * x + m[6] * z + f.x) - 0.5;
       out[j + 1] = f.height * 0.5 - f.scale * (m[1] * x + m[4] * y + m[7] * z + f.y) - 0.5;
-      out[j + 2] = m[2] * x + m[5] * y + m[8] * z;
+      out[j + 2] = m[2] * x + m[5] * y + m[8] * z + (kind === 30 && plane[3] < 0.4 ? 0.003 : 0);
       const nz = m[2] * a + m[5] * b + m[8] * c;
       const sign = nz < 0 ? -1 : 1;
       const nx = (m[0] * a + m[6] * c) * sign,
@@ -1990,8 +2000,8 @@
           s.gutMode,
           s.heart?.mode,
           s.arteries?.layer.triangles,
-          s.achilles?.layer.triangles,
-          s.achilles?.revision,
+          s.limb?.layer.triangles,
+          s.limb?.revision,
           s.wave?.index,
           s.wave?.angle,
           s.gastricOpen,
@@ -2002,8 +2012,8 @@
       for (let i = 0; i < layers.length; i++) {
         const shell = i === 3 && s.gutMode === 'duct';
         const row =
-          i === 1 && s.achilles
-            ? s.achilles.layer
+          i === 1 && s.limb
+            ? s.limb.layer
             : i === 7 && s.arteries
               ? s.arteries.layer
               : i === 6 && s.heart
@@ -2114,7 +2124,9 @@
     function breathe(s) {
       s.pump = wave(s.beat);
       s.air = expiration(s.breath, s.tidal);
-      if (s.achilles) {
+      s.limb = s.hand ?? s.achilles;
+      if (s.limb) {
+        if (s.hand) s.plane = s.hand.plane;
         s.levels = [0, 1, 0, 0, 0, 0, 0, 0];
         s.reveal = false;
         s.pose = null;

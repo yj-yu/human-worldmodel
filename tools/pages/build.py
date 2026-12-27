@@ -106,9 +106,9 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     # Decode the details only when a user opens them.
     body = {
         "hwm_world_data.js", "hwm_digestive_data.js", "hwm_cardiac_data.js",
-        "hwm_pulse_mesh.js", "hwm_achilles_mesh.js",
+        "hwm_pulse_mesh.js", "hwm_achilles_mesh.js", "hwm_hand_mesh.js",
         "hwm_gait_data.js", "hwm_walkway_motion.js",
-        "hwm_achilles_data.js", "hwm_achilles_speeds.js",
+        "hwm_achilles_data.js", "hwm_achilles_speeds.js", "hwm_hand_data.js",
     }
     paired = {name for name, _ in scripts} >= body
     tables = table_groups(
@@ -284,6 +284,18 @@ def pulse_records(data: bytes, source: bytes, html: str) -> bytes:
     return base64.b64encode(atlas_records(data, source, labels))
 
 
+def hand_records(data: bytes, source: bytes, html: str) -> bytes:
+    """Copy the right hand and forearm for motion offline. Skin uses the body crop."""
+    match = re.search(r"const handIds\s*=\s*'([0-9 ]+)'", html)
+    if not match:
+        raise ValueError("Missing hand records")
+    labels = ["FJ" + v for v in match.group(1).split()]
+    tips = {"FJ3193", "FJ3194", "FJ3196", "FJ3197", "FJ3198"}
+    if len(labels) != 106 or len(set(labels)) != 106 or not tips <= set(labels):
+        raise ValueError("Incomplete hand selection")
+    return base64.b64encode(atlas_records(data, source, labels))
+
+
 def achilles_records(data: bytes, source: bytes, html: str) -> bytes:
     """Make the right calf and foot available while the full atlas is offline."""
     match = re.search(r"const achillesIds\s*=\s*'([0-9 ]+)'", html)
@@ -454,6 +466,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
                     "hwm_cardiac_data.js": (b"cardiac", cardiac_records(decoded, prefix)),
                     "hwm_pulse_mesh.js": (b"pulse", pulse_records(decoded, prefix, html)),
                     "hwm_achilles_mesh.js": (b"achilles", achilles_records(decoded, prefix, html)),
+                    "hwm_hand_mesh.js": (b"hand", hand_records(decoded, prefix, html)),
                 }
             del decoded
             meshes.append({"script": script, "field": field, "key": key, "pages": pages})
@@ -501,7 +514,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
                  "intake.html", "arrival.html", "rhythm.html", "passage.html",
                  "destination.html", "duration.html", "standing.html", "pupil.html",
                  "outdoor.html", "wrist.html", "flow.html", "night.html", "turn.html",
-                 "nocturnal.html", "daytime.html", "achilles.html", "index.html"):
+                 "nocturnal.html", "daytime.html", "achilles.html", "hand.html", "index.html"):
         paper = HERE.parents[1] / "docs" / "research" / name
         (reports / name).write_bytes(paper.read_bytes())
     print(f"Built {revision} with {len(modules)} Studio modules in {len(manifest)} files")

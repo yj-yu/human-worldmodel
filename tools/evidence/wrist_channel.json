@@ -1,0 +1,681 @@
+{
+  "tolerance_degrees": 1e-06,
+  "counts": {
+    "training_trials": 1472,
+    "training_frames": 291456,
+    "people": 63,
+    "test_trials": 13409,
+    "test_frames": 4129488
+  },
+  "test_families": {
+    "A": {
+      "trials": 2977,
+      "frames": 589446,
+      "pitch_pass_frames": 589446,
+      "pitch_negative_before": 361183,
+      "pitch_negative_after": 0
+    },
+    "B": {
+      "trials": 2985,
+      "frames": 591030,
+      "pitch_pass_frames": 591030,
+      "pitch_negative_before": 375274,
+      "pitch_negative_after": 0
+    },
+    "C": {
+      "trials": 7447,
+      "frames": 2949012,
+      "pitch_pass_frames": 2949012,
+      "pitch_negative_before": 1798344,
+      "pitch_negative_after": 0
+    }
+  },
+  "channels": [
+    {
+      "channel": 1,
+      "name": "thumb CMC",
+      "negative_offset": 818831,
+      "positive_offset": 3310657,
+      "negative_recalibrated": 1331667,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 202.25874,
+        "mean_error": 25.55991,
+        "within_tolerance_frames": 0,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "absolute": {
+        "max_error": 408.21785,
+        "mean_error": 44.222494,
+        "within_tolerance_frames": 0,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "square": {
+        "max_error": 1209.8768,
+        "mean_error": 46.353999,
+        "within_tolerance_frames": 0,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 2,
+      "name": "thumb MCP",
+      "negative_offset": 3098179,
+      "positive_offset": 1031309,
+      "negative_recalibrated": 3098179,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 8.2991392e-12,
+        "mean_error": 8.4213179e-14,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      },
+      "absolute": {
+        "max_error": 64.727999,
+        "mean_error": 1.1963199,
+        "within_tolerance_frames": 1335324,
+        "within_tolerance_people": 2,
+        "distinct_scales": 53
+      },
+      "square": {
+        "max_error": 510.02367,
+        "mean_error": 1.8939195,
+        "within_tolerance_frames": 589455,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 3,
+      "name": "thumb IP",
+      "negative_offset": 1284948,
+      "positive_offset": 2844540,
+      "negative_recalibrated": 1284948,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 4.0643044e-12,
+        "mean_error": 1.1109026e-13,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      },
+      "absolute": {
+        "max_error": 86.812954,
+        "mean_error": 1.9349867,
+        "within_tolerance_frames": 1225090,
+        "within_tolerance_people": 1,
+        "distinct_scales": 46
+      },
+      "square": {
+        "max_error": 416.59438,
+        "mean_error": 4.4336979,
+        "within_tolerance_frames": 72351,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 4,
+      "name": "thumb abduction",
+      "negative_offset": 2154466,
+      "positive_offset": 1975022,
+      "negative_recalibrated": 1120053,
+      "people_both_to_nonnegative": 1,
+      "linear": {
+        "max_error": 62.715961,
+        "mean_error": 5.0341212,
+        "within_tolerance_frames": 0,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "absolute": {
+        "max_error": 39.138968,
+        "mean_error": 5.4675727,
+        "within_tolerance_frames": 4,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "square": {
+        "max_error": 79.422005,
+        "mean_error": 6.2436156,
+        "within_tolerance_frames": 0,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 5,
+      "name": "index MCP",
+      "negative_offset": 534995,
+      "positive_offset": 3592942,
+      "negative_recalibrated": 534995,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 5.4001248e-12,
+        "mean_error": 3.8070507e-13,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      },
+      "absolute": {
+        "max_error": 75.586288,
+        "mean_error": 1.8770906,
+        "within_tolerance_frames": 971316,
+        "within_tolerance_people": 0,
+        "distinct_scales": 49
+      },
+      "square": {
+        "max_error": 186.79703,
+        "mean_error": 8.9253771,
+        "within_tolerance_frames": 16663,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 6,
+      "name": "index PIP",
+      "negative_offset": 813507,
+      "positive_offset": 3315981,
+      "negative_recalibrated": 813507,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 1.2732926e-11,
+        "mean_error": 3.4673e-13,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      },
+      "absolute": {
+        "max_error": 221.04704,
+        "mean_error": 6.6511119,
+        "within_tolerance_frames": 422541,
+        "within_tolerance_people": 0,
+        "distinct_scales": 58
+      },
+      "square": {
+        "max_error": 2050.854,
+        "mean_error": 51.376478,
+        "within_tolerance_frames": 27352,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 7,
+      "name": "index DIP",
+      "negative_offset": 830125,
+      "positive_offset": 3293274,
+      "negative_recalibrated": 830125,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 1.064393e-11,
+        "mean_error": 1.0021127e-13,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      },
+      "absolute": {
+        "max_error": 130.63764,
+        "mean_error": 1.3914347,
+        "within_tolerance_frames": 2205420,
+        "within_tolerance_people": 28,
+        "distinct_scales": 33
+      },
+      "square": {
+        "max_error": 2.113401e+19,
+        "mean_error": 1.3662701e+16,
+        "within_tolerance_frames": 1414310,
+        "within_tolerance_people": 0,
+        "distinct_scales": 59
+      }
+    },
+    {
+      "channel": 8,
+      "name": "middle MCP",
+      "negative_offset": 1422555,
+      "positive_offset": 2706933,
+      "negative_recalibrated": 1422555,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 1.5901946e-11,
+        "mean_error": 4.7871238e-13,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      },
+      "absolute": {
+        "max_error": 100.64259,
+        "mean_error": 1.5414379,
+        "within_tolerance_frames": 349110,
+        "within_tolerance_people": 1,
+        "distinct_scales": 63
+      },
+      "square": {
+        "max_error": 354.82695,
+        "mean_error": 7.2257004,
+        "within_tolerance_frames": 313441,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 9,
+      "name": "middle PIP",
+      "negative_offset": 797209,
+      "positive_offset": 3328780,
+      "negative_recalibrated": 797209,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 2.1657343e-11,
+        "mean_error": 5.703289e-13,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      },
+      "absolute": {
+        "max_error": 210.71499,
+        "mean_error": 12.156161,
+        "within_tolerance_frames": 306120,
+        "within_tolerance_people": 0,
+        "distinct_scales": 60
+      },
+      "square": {
+        "max_error": 2044.4718,
+        "mean_error": 84.306112,
+        "within_tolerance_frames": 54658,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 10,
+      "name": "middle DIP",
+      "negative_offset": 1505911,
+      "positive_offset": 2612613,
+      "negative_recalibrated": 1505911,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 1.0274448e-11,
+        "mean_error": 2.365117e-13,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      },
+      "absolute": {
+        "max_error": 228.97784,
+        "mean_error": 5.7418999,
+        "within_tolerance_frames": 488807,
+        "within_tolerance_people": 0,
+        "distinct_scales": 57
+      },
+      "square": {
+        "max_error": 3479.9426,
+        "mean_error": 29.448807,
+        "within_tolerance_frames": 48498,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 11,
+      "name": "middle-index spread",
+      "negative_offset": 1068114,
+      "positive_offset": 3061374,
+      "negative_recalibrated": 3737181,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 161.99535,
+        "mean_error": 10.967723,
+        "within_tolerance_frames": 1,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "absolute": {
+        "max_error": 297.27462,
+        "mean_error": 10.632509,
+        "within_tolerance_frames": 1,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "square": {
+        "max_error": 6089.6449,
+        "mean_error": 35.071006,
+        "within_tolerance_frames": 1,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 12,
+      "name": "ring MCP",
+      "negative_offset": 868434,
+      "positive_offset": 3261054,
+      "negative_recalibrated": 868434,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 3.6806114e-12,
+        "mean_error": 2.2791311e-13,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      },
+      "absolute": {
+        "max_error": 96.123071,
+        "mean_error": 1.9248431,
+        "within_tolerance_frames": 522444,
+        "within_tolerance_people": 0,
+        "distinct_scales": 57
+      },
+      "square": {
+        "max_error": 257.55813,
+        "mean_error": 6.6902837,
+        "within_tolerance_frames": 19833,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 13,
+      "name": "ring PIP",
+      "negative_offset": 817136,
+      "positive_offset": 3311196,
+      "negative_recalibrated": 817136,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 8.5549345e-12,
+        "mean_error": 4.4227974e-13,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      },
+      "absolute": {
+        "max_error": 192.87087,
+        "mean_error": 14.272131,
+        "within_tolerance_frames": 246012,
+        "within_tolerance_people": 0,
+        "distinct_scales": 61
+      },
+      "square": {
+        "max_error": 5450.0127,
+        "mean_error": 88.803163,
+        "within_tolerance_frames": 146395,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 14,
+      "name": "ring DIP",
+      "negative_offset": 2654962,
+      "positive_offset": 1474526,
+      "negative_recalibrated": 2654962,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 4.0643044e-12,
+        "mean_error": 6.6229204e-14,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      },
+      "absolute": {
+        "max_error": 157.26568,
+        "mean_error": 1.6066026,
+        "within_tolerance_frames": 2859675,
+        "within_tolerance_people": 4,
+        "distinct_scales": 22
+      },
+      "square": {
+        "max_error": 5.5626239e+16,
+        "mean_error": 13257179000000.0,
+        "within_tolerance_frames": 841386,
+        "within_tolerance_people": 0,
+        "distinct_scales": 54
+      }
+    },
+    {
+      "channel": 15,
+      "name": "ring-middle spread",
+      "negative_offset": 823629,
+      "positive_offset": 3305837,
+      "negative_recalibrated": 3437780,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 59.145092,
+        "mean_error": 1.680639,
+        "within_tolerance_frames": 0,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "absolute": {
+        "max_error": 115.5975,
+        "mean_error": 5.1440951,
+        "within_tolerance_frames": 0,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "square": {
+        "max_error": 622.37556,
+        "mean_error": 8.1059648,
+        "within_tolerance_frames": 3,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 16,
+      "name": "little MCP",
+      "negative_offset": 1435465,
+      "positive_offset": 2693958,
+      "negative_recalibrated": 1435465,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 5.1443294e-12,
+        "mean_error": 1.3312703e-13,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      },
+      "absolute": {
+        "max_error": 93.03965,
+        "mean_error": 1.2847904,
+        "within_tolerance_frames": 383412,
+        "within_tolerance_people": 1,
+        "distinct_scales": 63
+      },
+      "square": {
+        "max_error": 382.33923,
+        "mean_error": 6.3969117,
+        "within_tolerance_frames": 329734,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 17,
+      "name": "little PIP",
+      "negative_offset": 838237,
+      "positive_offset": 3289867,
+      "negative_recalibrated": 838237,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 2.8961722e-11,
+        "mean_error": 5.8531486e-13,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 3
+      },
+      "absolute": {
+        "max_error": 389.38628,
+        "mean_error": 25.955715,
+        "within_tolerance_frames": 152083,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "square": {
+        "max_error": 4641.8003,
+        "mean_error": 159.44883,
+        "within_tolerance_frames": 64547,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 18,
+      "name": "little DIP",
+      "negative_offset": 2725866,
+      "positive_offset": 1403622,
+      "negative_recalibrated": 2725866,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 8.5549345e-12,
+        "mean_error": 1.0571131e-13,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      },
+      "absolute": {
+        "max_error": 170.85378,
+        "mean_error": 3.835363,
+        "within_tolerance_frames": 2225557,
+        "within_tolerance_people": 1,
+        "distinct_scales": 33
+      },
+      "square": {
+        "max_error": 13931.027,
+        "mean_error": 53.434761,
+        "within_tolerance_frames": 648284,
+        "within_tolerance_people": 0,
+        "distinct_scales": 58
+      }
+    },
+    {
+      "channel": 19,
+      "name": "little-ring spread",
+      "negative_offset": 670109,
+      "positive_offset": 3458551,
+      "negative_recalibrated": 3469667,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 31.177016,
+        "mean_error": 0.94514077,
+        "within_tolerance_frames": 1,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "absolute": {
+        "max_error": 95.820678,
+        "mean_error": 3.1714969,
+        "within_tolerance_frames": 0,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "square": {
+        "max_error": 264.83527,
+        "mean_error": 4.5986405,
+        "within_tolerance_frames": 0,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 20,
+      "name": "palm arch",
+      "negative_offset": 1827908,
+      "positive_offset": 2301580,
+      "negative_recalibrated": 1827908,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 2.6219027e-12,
+        "mean_error": 1.4250117e-13,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      },
+      "absolute": {
+        "max_error": 100.10144,
+        "mean_error": 5.6990577,
+        "within_tolerance_frames": 66162,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "square": {
+        "max_error": 159.43523,
+        "mean_error": 7.9026078,
+        "within_tolerance_frames": 4190,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    },
+    {
+      "channel": 21,
+      "name": "wrist pitch",
+      "negative_offset": 2534801,
+      "positive_offset": 1587947,
+      "negative_recalibrated": 0,
+      "people_both_to_nonnegative": 63,
+      "linear": {
+        "max_error": 38.819837,
+        "mean_error": 1.6468259,
+        "within_tolerance_frames": 69443,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "absolute": {
+        "max_error": 34.054911,
+        "mean_error": 1.6992224,
+        "within_tolerance_frames": 69443,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "square": {
+        "max_error": 1.0516032e-12,
+        "mean_error": 1.068504e-14,
+        "within_tolerance_frames": 4129488,
+        "within_tolerance_people": 63,
+        "distinct_scales": 2
+      }
+    },
+    {
+      "channel": 22,
+      "name": "wrist yaw",
+      "negative_offset": 2198449,
+      "positive_offset": 1925652,
+      "negative_recalibrated": 2146383,
+      "people_both_to_nonnegative": 0,
+      "linear": {
+        "max_error": 16.013478,
+        "mean_error": 1.3905257,
+        "within_tolerance_frames": 822,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "absolute": {
+        "max_error": 99.92357,
+        "mean_error": 4.7834437,
+        "within_tolerance_frames": 822,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      },
+      "square": {
+        "max_error": 126.64747,
+        "mean_error": 5.4966397,
+        "within_tolerance_frames": 822,
+        "within_tolerance_people": 0,
+        "distinct_scales": 63
+      }
+    }
+  ],
+  "quality": {
+    "recalibrated_files": 14885,
+    "duplicates": 3,
+    "invalid_recalibrated": 0,
+    "no_offset_match": 1,
+    "invalid_offset": 0,
+    "incomplete_people": 0
+  }
+}
