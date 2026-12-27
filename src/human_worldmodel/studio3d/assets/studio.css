@@ -68644,7 +68644,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #wt-progress{flex:1;min-width:20px;width:20px;cursor:pointer;accent-color:#f7c683;margin:0}
 #w-tract .wt-side{padding:5px 8px;border-radius:7px;border:1px solid transparent;background:transparent;color:#c4d4e3;font-size:12px}
 #w-tract .wt-side[aria-pressed=true]{border-color:#976939;background:#3e3029;color:#ffdbab}
-#wt-summary{color:#e7ddd0}
+#wt-withdrawal{color:#e7ddd0}
 #w-tract[data-busy=true] #wt-jumps,
 #w-tract[data-busy=true] .wt-kidney{display:none}
 #w-tract[data-busy=true] .wt-bladder{top:14%}
@@ -68669,10 +68669,10 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #w-tract .wt-bladder{top:38%}
  #w-tract .wt-pin em:not(#wt-limit){display:none}
  #wt-event{padding:3px 6px;font-size:10px;gap:1px;bottom:0}
- #wt-summary{line-height:1.1}
+ #wt-withdrawal{line-height:1.1}
  #w-tract .wt-side{padding:3px 4px;font-size:11px}
 }
-#w-tract #wt-summary{font:inherit;line-height:1.25;white-space:nowrap}
+#w-tract #wt-withdrawal{font:inherit;line-height:1.25;white-space:nowrap}
 #w-tract[data-picked=true] #wt-event{bottom:64px}
 #w-tract .wt-bladder small{line-height:1.16}
 #w-tract[data-picked=true] .wt-bladder{top:max(48px,12%)}
@@ -68684,7 +68684,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #w-tract .wt-pin small{font-size:10px}
  #w-tract .wt-pin span{white-space:nowrap}
  #w-tract[data-picked=true] #wt-event{bottom:58px}
- #w-tract[data-picked=true] #wt-summary{display:none}
+ #w-tract[data-picked=true] #wt-withdrawal{display:none}
  #w-tract .wt-jump{font-size:10px;padding:5px}
 }
 @container (max-height:225px){
@@ -68692,7 +68692,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #w-tract[data-picked=true] .wt-bladder{display:none}
  #w-tract #wt-event{max-width:81%;padding:2px 4px}
  #w-tract .wt-side{font-size:10px;line-height:1.1}
- #w-tract #wt-summary{font-size:10px}
+ #w-tract #wt-withdrawal{font-size:10px}
  #w-tract #wt-jumps{bottom:0}
 }
 

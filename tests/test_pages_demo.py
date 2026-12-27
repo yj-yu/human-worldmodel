@@ -2766,6 +2766,7 @@ def test_whole_body_tract_holds_inventory_through_void_and_plane_offline(staged_
     assert end["minute"] == 80 and end["volume"] == 0
     assert end["bladder"] is None and end["mass"] == 0 and end["shell"] == 40
     assert "40 mL" in page.inner_text("#wt-limit")
+    assert "mL" in page.inner_text("#wt-withdrawal")
     assert "mg/dL" in page.inner_text("#wt-sample")
     assert "% w/v" in page.inner_text("#wt-sample")
     click("tract-before")
@@ -15161,6 +15162,7 @@ def test_meal_walks_align_with_the_last_bite_and_compare_offline(staged_page):
         )
 
     ready("0-30-10")
+    assert page.locator("#wt-summary").count() == 1
     assert "25.0 g" in page.inner_text("#wt-summary")
     page.click("#wt-pair")
     panel = page.wait_for_selector('#hm-journey.hp[data-rendered="10"][data-layer="map"]')

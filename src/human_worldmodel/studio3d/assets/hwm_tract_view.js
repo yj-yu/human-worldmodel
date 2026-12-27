@@ -55,7 +55,7 @@
       <div class="wt-split">${btn('tract-before', t('배뇨 전', 'Before'), '', 'wt-side')}
        <input id="wt-progress" type="range" min="0" max="100" aria-label="${label}" value="100">
        ${btn('tract-after', t('배뇨 후', 'After'), '', 'wt-side')}</div>
-       <output id="wt-summary" for="wt-progress"></output>
+       <output id="wt-withdrawal" for="wt-progress"></output>
        <span id="wt-sample"></span>
     </div>
    </section>`;
@@ -146,7 +146,7 @@
             nr(volume) +
             ' mL ' +
             t('남음', 'left');
-          el('summary').textContent = desc;
+          el('withdrawal').textContent = desc;
           el('sample').textContent =
             output > 0 && sample.mgDl !== null
               ? t('배출액 포도당 ', 'Voided glucose ') + mgDl(sample.mgDl) + ' · ' + wv(sample.mgDl)
