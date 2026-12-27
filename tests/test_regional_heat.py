@@ -1,7 +1,9 @@
 """Regional heat scoring and data contracts. No source workbooks or simulator required."""
 
 import json
+import subprocess
 from datetime import datetime, timedelta
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -120,3 +122,11 @@ def test_published_air_skin_and_collar_changes_are_aggregated_separately():
     means.append(np.array(f["collar"])[pulses].mean())
     np.testing.assert_allclose(means, check["mean_change_during_pulses"], atol=0.00006)
     assert check["better_vs_local"] == 12
+
+
+def test_thermal_node_reference_and_conservation():
+    subprocess.run(
+        ["node", str(Path(__file__).with_name("world_thermal_network.cjs"))],
+        check=True,
+        timeout=30,
+    )
