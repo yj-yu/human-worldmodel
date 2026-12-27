@@ -69001,3 +69001,60 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #w-digest .wg-side .w-diet-limit{font-size:9px}
  #w-tract .wt-pin .w-diet-limit{font-size:9px;line-height:1.1}
 }
+
+/* Opening the gastric wall exposes three material sections. */
+#w-digest #wg-slice {
+  --ink:#92e7d3;
+  right:1%;
+  align-items:center;
+  top:18%;
+  gap:6px;
+  box-sizing:border-box;
+}
+#w-digest .wg-side[hidden],#w-digest #wg-open[hidden]{display:none}
+#wg-slice .wg-caption{color:#d9eef2;white-space:nowrap}
+#wg-occlusion{font-size:11px;color:#b8cfdb}
+#wg-sites{display:flex;width:100%;gap:3px}
+#wg-slice button{
+  border-radius:6px;
+  flex:1;
+  min-width:0;
+  padding:4px 0;
+  border:1px solid #345066;
+  background:#152d40;
+  color:#c8e4ed;
+  font-size:12px;
+}
+#wg-peak{width:100%}
+#wg-slice button:is(:hover,:focus-visible,[aria-pressed=true]){
+  color:#affbea;
+  background:#144344;
+  border-color:#528c86;
+}
+#wg-outline{width:min(100%,90px);aspect-ratio:1}
+#wg-dock #wg-open {color:#89f2dc;min-width:51px;border-color:#34695f}
+@container (max-width:550px){
+  #wg-wave .wg-long{display:none}
+  #wg-wave select{max-width:42%}
+  #wg-dock #wg-open{min-width:38px}
+  #w-digest #wg-slice{gap:4px;right:0;top:15%;padding:7px 4px}
+  #wg-slice button,#wg-occlusion{font-size:10px}
+  #wg-outline{width:min(100%,66px)}
+}
+@container (max-height:428px){
+ #w-digest #wg-slice{gap:3px;top:48px;padding:5px}
+ #wg-slice button{padding:3px 0}
+ #wg-outline{width:52px}
+ #wg-slice .wg-caption{font-size:10px}
+}
+@container (max-height:356px){
+  #wg-outline{display:none}
+  #w-digest #wg-slice{top:45px;padding:3px 4px;gap:2px}
+  #wg-slice button{font-size:10px;padding:2px 0}
+  #wg-slice .wg-caption{font-size:9px}
+  #wg-occlusion{font-size:10px}
+  #wg-wave .wg-long{display:none}
+}
+@container (max-height:270px){
+  #wg-slice .wg-caption,#wg-occlusion{display:none}
+}

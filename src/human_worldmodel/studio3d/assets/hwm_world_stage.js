@@ -57,6 +57,8 @@
       digestMode: 'route',
       gastricStudy: 4,
       gastricPhase: 0,
+      gastricOpen: false,
+      gastricSite: 1,
       zoomed: false,
     };
   }
@@ -1133,7 +1135,7 @@
       const w = panelWidth(),
         h = el.clientHeight;
       const cards = st.labels && !st.pair;
-      const view = S.DigestionView.camera(st.digestMode, w, h, cards);
+      const view = S.DigestionView.camera(st.digestMode, w, h, cards, S.DigestionView.opened(st));
       framed = { ...view, w, h, cards };
       return view;
     }
@@ -1169,6 +1171,7 @@
     }
     function digestiveMode(mode) {
       st.digestMode = mode;
+      if (mode !== 'wall') st.gastricOpen = false;
       st.levels = B.presets.digest.slice();
       st.part = null;
       st.focus = -1;
@@ -1179,7 +1182,17 @@
         route = mode === 'route';
       st.levels[4] = portal ? 0.33 : 1;
       if (mode === 'duct') st.levels[3] = 0.22;
-      st.levels[7] = route ? 0.34 : wall ? 0.53 : mode === 'pancreas' ? 0.54 : mode === 'duct' ? 0.45 : 1;
+      st.levels[7] = route
+        ? 0.34
+        : wall
+          ? st.gastricOpen
+            ? 0.12
+            : 0.53
+          : mode === 'pancreas'
+            ? 0.54
+            : mode === 'duct'
+              ? 0.45
+              : 1;
       if (st.reach || st.sequence) return;
       const view = fitDigest();
       if (st.section) {
@@ -1321,6 +1334,23 @@
       return true;
     }
     function command(k) {
+      if (k === 'digest-open' && digestion.active() && st.digestMode === 'wall' && !st.section) {
+        st.gastricOpen = !st.gastricOpen;
+        digestiveMode('wall');
+        return true;
+      }
+      if (S.DigestionView.opened(st)) {
+        if (/^digest-site-[123]$/.test(k)) {
+          st.gastricSite = Number(k.at(-1)) - 1;
+          return true;
+        }
+        if (k === 'digest-peak') {
+          actions.play(false);
+          st.motion = false;
+          st.gastricPhase = S.DigestionView.gauge(S.DigestionView.signal(st)).peak;
+          return true;
+        }
+      }
       if (k === 'digest-play') {
         st.motion = !st.motion;
         return true;

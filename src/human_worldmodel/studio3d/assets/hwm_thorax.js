@@ -229,6 +229,7 @@
     field,
     center,
     layers,
+    softTissue: (layer) => attach(layer, 4),
     only,
     visible,
     diaphragm,

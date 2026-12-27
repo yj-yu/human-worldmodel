@@ -2727,6 +2727,42 @@ def test_whole_body_digest_and_void_follow_the_same_meal_offline(staged_page):
     page.wait_for_function(info + ".digest.wave.phase !== 0.51")
     click("digest-play")
     assert not gut()["wave"]["playing"]
+    click("digest-open")
+    wall = gut()
+    assert wall["section"]["site"] == 2
+    assert wall["section"]["x"] == pytest.approx(4.2)
+    assert not wall["wave"]["playing"] and wall["wave"]["index"] == 7
+    assert wall["minute"] == first["minute"] and wall["absorbed"] == first["absorbed"]
+    outline = page.locator("#wg-live").get_attribute("d")
+    assert outline.count("M") > 50 and "NaN" not in outline
+    assert not page.locator("#wg-islet").is_visible()
+    for site in (1, 2, 3):
+        click(f"digest-site-{site}")
+        click("digest-peak")
+        peak = gut()
+        trace = peak["section"]
+        assert trace["site"] == site and 0 < trace["cm2"] < trace["ref"]
+        assert peak["wave"]["phase"] == trace["peak"] and not peak["wave"]["playing"]
+        assert float(page.inner_text("#wg-area")) == pytest.approx(trace["cm2"], abs=0.0051)
+        assert trace["reduction"] == pytest.approx(1 - trace["cm2"] / trace["ref"])
+        assert peak["minute"] == 45 and peak["glucose"] == first["glucose"]
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.fill("#wg-cycle", "25")
+    assert page.locator("#wg-live").get_attribute("d") != outline
+    assert page.evaluate("""() => {
+        const button = document.querySelector('#wg-open').getBoundingClientRect();
+        const panel = document.querySelector('#wg-slice').getBoundingClientRect();
+        return panel.bottom < button.top;
+    }""")
+    click("views")
+    click("section-1")
+    assert gut()["section"] is None and page.is_hidden("#wg-open")
+    click("section-off")
+    assert gut()["section"]["site"] == 3
+    click("views")
+    click("digest-open")
+    assert gut()["section"] is None and page.is_visible("#wg-islet")
+    page.set_viewport_size({"width": 1280, "height": 800})
     for name in ("portal", "pancreas", "duct", "route"):
         click("digest-" + name)
         assert gut()["mode"] == name and gut()["wave"] is None

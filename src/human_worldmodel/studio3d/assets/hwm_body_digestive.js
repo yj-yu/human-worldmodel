@@ -65,6 +65,59 @@
     }
     return xyz;
   }
+  // Build the cut only on demand. The counter-facing inner wall and the
+  // bevel share the same interpolation at every clipped edge. 2.2 mm is
+  // a display offset outside the measured lumen (GastricRenderer), so
+  // closing the window restores the exact reference surface.
+  function lining(state, parts) {
+    const mesh = S.GastricRenderer.topology(state, 'wall', 0, false, Infinity);
+    const { vertices: src, indices } = mesh;
+    const vertices = new Float32Array(src.length),
+      count = src.length / 12;
+    const rgb = [0, 0xee8573, 0xea7958, 0xffbc89, 0xe58b72, 0xe78d69];
+    // Store a reference position for the breathing field. Both ends of
+    // the lip move with the same point on the unsplit lumen at rest.
+    const scale = Math.SQRT1_2;
+    function write(v, i, x, y, z) {
+      v[i] = x * 0.001;
+      v[i + 1] = (1175 + (y + z) * scale) * 0.001;
+      v[i + 2] = (50 + (z - y) * scale) * 0.001;
+    }
+    for (let j = 0; j < src.length; j += 12) {
+      const a = src[j + 6],
+        b = src[j + 7],
+        c = src[j + 8];
+      const type = src[j + 9];
+      const key = state.meshes[src[j + 10] - 1].key;
+      const kind = type === 2 ? 18 : type === 3 ? 19 : type === 1 ? 20 : 5;
+      write(vertices, j, a, b, c);
+      if (type <= 3) {
+        vertices[j + 6] = a;
+        vertices[j + 7] = b;
+        vertices[j + 8] = type === 3 ? src[j + 11] : c;
+      } else if (type === 5) vertices[j + 8] = 2;
+      vertices[j + 9] = rgb[type];
+      vertices[j + 10] = kind * 4096 + parts.get(key).id;
+      vertices[j + 11] = type === 2 ? 0.93 : 1;
+    }
+    const layer = S.Thorax.softTissue({ vertices, indices, count, triangles: indices.length / 3 });
+    let index, angle;
+    layer.revision = 0;
+    return function update(signal) {
+      if (index === signal.index && angle === signal.angle) return layer;
+      index = signal.index;
+      angle = signal.angle;
+      S.GastricRenderer.update(state, mesh);
+      for (let j = 0; j < src.length; j += 12) {
+        write(vertices, j, src[j], src[j + 1], src[j + 2]);
+        vertices[j + 3] = src[j + 3];
+        vertices[j + 4] = (src[j + 4] + src[j + 5]) * scale;
+        vertices[j + 5] = (src[j + 5] - src[j + 4]) * scale;
+      }
+      layer.revision++;
+      return layer;
+    };
+  }
   let records;
   function build() {
     if (records) return records;
@@ -104,13 +157,25 @@
     for (let j = 8; j < rest.length; j += 12) rest[j] = 1;
     const wall = { ...original, vertices: rest.slice() };
     const xyz = new Float64Array(3 * wall.count);
+    let frameIndex, frameAngle, open;
+    function frame(signal) {
+      if (frameIndex === signal.index && frameAngle === signal.angle) return;
+      frameIndex = signal.index;
+      frameAngle = signal.angle;
+      S.Gastric.update(state, state.geo.base, frameAngle, signal.motion);
+    }
+    function cutaway(signal) {
+      frame(signal);
+      open ??= lining(state, parts);
+      return open(signal);
+    }
     let index, angle;
     function surface(signal) {
       if (!signal) return original;
       if (index === signal.index && angle === signal.angle) return wall;
       index = signal.index;
       angle = signal.angle;
-      S.Gastric.update(state, state.geo.base, angle, signal.motion);
+      frame(signal);
       unroll(state.meshes[0].positions, xyz);
       const normals = S.Math.computeSmoothNormals(xyz, wall.indices);
       const v = wall.vertices;
@@ -122,7 +187,7 @@
       }
       return wall;
     }
-    return (records = { rows, surface, volume: state.geo.base });
+    return (records = { rows, surface, cutaway, volume: state.geo.base });
   }
 
   const cache = new WeakMap();
@@ -231,5 +296,82 @@
     const shape = contours(src, part, axis, d, c ? points : null);
     return shape ? { ...shape, part: p } : null;
   }
-  S.BodyDigestive = Object.freeze({ stomach, pancreas, duct, small, portal, build, layers, visible, cross });
+  // Material coordinates in mm stay attached to the wall as it shortens.
+  // These rugae and tiny vessels perturb the lighting only. Raising the
+  // measured lumen itself would invalidate its section and volume readouts.
+  const wallMaterial = String.raw`
+    if(kind==18.||kind==19.||kind==20.){
+      vec3 p=fibre;
+      float field=rough(.079*p), ridge=rough(.20*p+2.45*field);
+      float mm=max(length(dFdx(p)),length(dFdy(p)));
+      float grooves=1.-smoothstep(.82,3.1,mm);
+      float detail=1.-smoothstep(.2,1.3,mm);
+      float pores=(rough(p*1.24)-.5)*detail;
+      float tissue=rough(p*.36+.9*ridge);
+      float blood=rough(p*vec3(.058,.039,.083)+.21*field+.12*ridge+.06*tissue);
+      float width=max(.003,.84*fwidth(blood));
+      float veins=(1.-smoothstep(.005,.012+width,abs(blood-.53)))*smoothstep(.12,.75,field);
+      if(kind==18.){
+        // Broad oblique folds turn into shorter waves near the pylorus.
+        float radius=length(vec2(.86*(p.x-14.),p.y-3.));
+        float bend=radius-.23*p.z+1.65*sin(p.z*.28+field*3.1)+4.4*field+2.3*ridge;
+        float branch=rough(.032*p+.36*field+.11*ridge);
+        float ripple=sin(.16*p.x+.21*p.y+.10*p.z+3.9*ridge);
+        // Vary spacing and break the parallel ridges toward the fundus.
+        float skew=smoothstep(-7.,49.,p.x);
+        bend+=(branch-.47)*(3.1+7.2*skew)+.85*ripple;
+        float fold=.5-.5*cos(.91*bend);
+        float peak=smoothstep(.025+.11*tissue,.78+.14*ridge,fold);
+        float muscle=.5+.5*sin(2.*bend+7.*ridge+3.*field);
+        float bevel=mix(.5,peak,grooves);
+        float strength=(.32+.68*smoothstep(-17.,18.,p.x))*(.70+.55*branch);
+        relief=.001*(strength*(1.46*bevel+.32*muscle*grooves)+.24*ridge+.12*tissue+.05*pores);
+        color=mix(vec3(.50,.109,.080),vec3(1.,.51,.358),
+                  .76*bevel+.14*muscle*grooves+.18*field);
+        color+=vec3(.06,.086,.088)*(tissue-.5)+vec3(.032,.13,.105)*(branch-.42);
+        color=mix(color,vec3(.45,.064,.059),.21*veins*detail);
+        grain=.042*pores;
+        spec=.22+.28*fold*grooves;power=56.;scatter=.20;
+        // Indirect warm light at the back of the opened stomach.
+        ao=.71+.22*smoothstep(-40.,6.,p.z)+.07*field;
+        glint=(.035+.06*bevel)*pow(shine,16.);
+      }else if(kind==19.){
+        // The lip carries depth (mm) in the third coordinate.
+        float seam=smoothstep(.55,.78,p.z)-smoothstep(.90,1.21,p.z);
+        color=mix(vec3(1.,.87,.63),vec3(.95,.41,.28),.16+.61*seam+.43*smoothstep(.83,2.2,p.z));
+        relief=.000075*(ridge+pores);
+        spec=.14;power=24.;grain=.08*pores;scatter=.21;
+      }else{
+        color=vec3(.93,.5,.45)+vec3(.12,.23,.18)*(field-.56)+.11*(ridge-.45)+.06*(tissue-.5);
+        color=mix(color,vec3(.57,.05,.096),.58*veins*grooves);
+        relief=.00020*(tissue-.5)+.00006*pores;
+        spec=.44;power=83.;scatter=.20;grain=.049*pores;
+      }
+    }
+  `;
+  const wallMark = String.raw`
+    if(kind==18.||kind==19.||kind==20.){
+      float dx=abs(fibre.x-uAntrum);
+      float aa=clamp(fwidth(fibre.x),.08,2.);
+      float band=1.-smoothstep(.24,.30+.95*aa,dx);
+      float glow=1.-smoothstep(.42,1.45+aa,dx);
+      float mark=1.-smoothstep(-.7,0.,fibre.y);
+      lit+=vec3(.065,.019,.01)*smoothstep(.3,1.,light);
+      lit=mix(lit,vec3(.09,.72,.71),.28*glow*mark);
+      lit=mix(lit,vec3(.64,1.,.93),.95*band*mark);
+    }
+  `;
+  S.BodyDigestive = Object.freeze({
+    wallMaterial,
+    wallMark,
+    stomach,
+    pancreas,
+    duct,
+    small,
+    portal,
+    build,
+    layers,
+    visible,
+    cross,
+  });
 })(globalThis.HWMStudio);

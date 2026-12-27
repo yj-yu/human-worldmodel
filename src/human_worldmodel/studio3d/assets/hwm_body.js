@@ -345,7 +345,7 @@
       gl_Position=vec4((q.xy+uFrame.xy)*uFrame.zw,-q.z,1.);
     }
 `;
-  const fs = (registerHeight) =>
+  const fs = (registerHeight, digestion) =>
     '#version 300 es\n' +
     String.raw`
     precision highp float;
@@ -357,6 +357,7 @@
     in float light;
     in float viewDepth;
     uniform mat3 uRot;
+    uniform float uAntrum;
     flat in float part;
     flat in float kind;
     layout(location=0) out vec4 albedo;
@@ -539,12 +540,13 @@
         grain=.092*(textureValue-.5)+.076*(fleck-.5);
         spec=.22;power=41.;scatter=.2;
       }
+      ${digestion?.wallMaterial ?? ''}
       // Surface gradient of a height field in metres. Only the lighting
       // normal changes. The positions, selection IDs and depths stay exact.
       vec3 u=cross(dy,N), v=cross(N,dx);
       float det=dot(dx,u);
       vec3 grad=(dFdx(relief)*u+dFdy(relief)*v)*sign(det)/max(1e-12,abs(det));
-      N=normalize(N-grad/max(1.,length(grad)*3.8));
+      N=normalize(N-grad/max(1.,length(grad)*(kind==18.?1.34:3.8)));
       shine=clamp(dot(N,H),0.,1.);
       flank=max(0.,dot(N,R));
       float diffuse=clamp(dot(K,N)*.74+.29,0.,1.);
@@ -611,6 +613,7 @@
       if(kind==8.)lit=mix(lit,color, .22);
       if(kind==7.)lit+=vec3(.021,.002,.003);
       if(kind==5.&&fibre.z==4.)lit+=vec3(.25,.20,.081);
+      ${digestion?.wallMark ?? ''}
       float feather=clamp(fwidth(signedDistance),.00005,.003);
       // Kind 16 and 17 come only from closed, volume-constrained
       // section meshes. The teal fluid is a key colour, independent of
@@ -637,7 +640,7 @@
       }
       float z=floor(clamp(.5+.50*viewDepth,.00393,1.)*65535.);
       albedo=vec4(max(lit,vec3(.018,.025,.032)),floor(z/256.)/255.);
-      metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,kind==8.?fibre.x:kind==1.?edge:kind==5.?fibre.z/255.:((kind==9.||kind==10.)?1.:0.),mod(z,256.)/255.);
+      metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,kind==8.?fibre.x:kind==1.?edge:kind==5.?fibre.z/255.:kind>=18.&&kind<=20.?1./255.:((kind==9.||kind==10.)?1.:0.),mod(z,256.)/255.);
       // A regional study can reuse the skin-only picking attachment for
       // height in the reference mesh. Articulation never changes local.
       ${registerHeight ? 'metadata.rg=vec2(abs(local.x)<.194 ? clamp(local.y,0.,1.) : 1.,kind==1.?0.:1.);' : ''}
@@ -977,7 +980,7 @@
     // The home view stays on the static shader until the first walk.
     // Compile just the requested variant. Both use the same geometry,
     // ID attachments, camera, compositing and hit testing.
-    const fragment = fs(overlay?.registerHeight);
+    const fragment = fs(overlay?.registerHeight, layers[4]?.gut ? S.BodyDigestive : null);
     let stationary, walking;
     let attachBase,
       attachRun,
@@ -1015,8 +1018,8 @@
     const compositeTarget = gl.createFramebuffer();
     let shaded;
     const buffers = [];
-    let tractBuffer;
-    function upload({ vertices, indices, tract, vent, gut }) {
+    let tractBuffer, windowBuffer, windowVao, windowRevision;
+    function upload({ vertices, indices, tract, vent, gut, lining }) {
       const vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
       for (const [target, data] of [
@@ -1026,8 +1029,11 @@
         const b = gl.createBuffer();
         buffers.push(b);
         gl.bindBuffer(target, b);
-        const stream = (tract || gut?.wallStart != null) && target === gl.ARRAY_BUFFER;
-        if (stream) tractBuffer = b;
+        const stream = (tract || gut?.wallStart != null || lining) && target === gl.ARRAY_BUFFER;
+        if (stream) {
+          if (lining) windowBuffer = b;
+          else tractBuffer = b;
+        }
         gl.bufferData(target, data, stream ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
       }
       attributes();
@@ -1069,6 +1075,20 @@
         lastSection = section;
       }
       gl.drawArrays(gl.TRIANGLES, 0, section.count);
+    }
+    // The cutaway has its own topology, allocated only on first use.
+    // Camera, breath, site and comparison changes reuse its index buffer.
+    function drawLining(wave) {
+      const layer = S.BodyDigestive.build().cutaway(wave);
+      if (!windowVao) {
+        windowVao = upload({ ...layer, lining: true });
+      } else if (windowRevision !== layer.revision) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, windowBuffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, layer.vertices);
+      }
+      windowRevision = layer.revision;
+      gl.bindVertexArray(windowVao);
+      gl.drawElements(gl.TRIANGLES, layer.indices.length, gl.UNSIGNED_INT, 0);
     }
     const vaos = layers.map(upload);
     const props = new Map();
@@ -1213,7 +1233,8 @@
       // Animated limb positions can extend beyond the reference box.
       if (all) crop = animated ? [0, 0, w, h] : screenBounds(f);
       const tract = layers[4]?.tract;
-      const waveKey = s.wave ? [s.wave.index, s.wave.angle].join('/') : '';
+      const open = !animated && s.gastricOpen && s.wave;
+      const waveKey = s.wave ? [s.wave.index, s.wave.angle, open ? s.wave.mark : ''].join('/') : '';
       const changed = (tract && (storage !== s.bladder || isolated !== s.tractOnly)) || waveKey !== wall;
       if (all || s.pump !== pulse || s.air !== air || changed) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);
@@ -1226,6 +1247,7 @@
         gl.uniform2f(mesh.uMotion, s.pump, s.chest ? 0 : s.air);
         gl.uniform4f(mesh.uExpansion, s.chest?.x ?? 1, s.chest?.y ?? 1, s.chest?.z ?? 1, s.chest?.t ?? 0);
         gl.uniform4fv(mesh.uPlane, s.plane);
+        if (mesh.uAntrum) gl.uniform1f(mesh.uAntrum, s.wave?.x ?? 0);
         if (animated) rig.uniforms(gl, mesh, s.pose);
         for (let i = 0; i < layers.length; i++) {
           if (!all && !(i === 4 && changed) && !(i === 6 && s.pump !== pulse) && !(i === 5 && s.air !== air))
@@ -1251,6 +1273,12 @@
                 gl.bindBuffer(gl.ARRAY_BUFFER, tractBuffer);
                 gl.bufferSubData(gl.ARRAY_BUFFER, tract.offset, tract.vertices(s.bladder));
               }
+            }
+            if (i === 4 && open) {
+              drawLining(s.wave);
+              wall = waveKey;
+              draws++;
+              continue;
             }
             const { gut } = layers[pass];
             let first = 0;
@@ -1321,6 +1349,7 @@
     }
     function dispose() {
       if (sectionVao) gl.deleteVertexArray(sectionVao);
+      if (windowVao) gl.deleteVertexArray(windowVao);
       for (const v of vaos) gl.deleteVertexArray(v);
       for (const vao of props.values()) gl.deleteVertexArray(vao);
       for (const b of buffers) gl.deleteBuffer(b);
@@ -1437,6 +1466,33 @@
         green = fluid ? 151 + 63 * boundary : 118 + 53 * boundary;
         blue = fluid ? 147 + 58 * boundary : 87 + 47 * boundary;
       }
+      if (kind >= 18 && kind <= 20) {
+        const px = v[i + 6],
+          py = v[i + 7],
+          pz = v[i + 8];
+        if (kind === 18) {
+          const t =
+            Math.hypot(0.86 * (px - 14), py - 3) -
+            0.23 * pz +
+            1.65 * Math.sin(0.28 * pz + Math.sin(0.13 * px) + 1);
+          const ripple = Math.sin(0.13 * px + 0.21 * py + 0.18 * pz);
+          const fold =
+            0.5 -
+            0.5 *
+              Math.cos(
+                0.91 * t +
+                  0.95 * Math.cos(0.21 * px + 0.12 * py) +
+                  ripple +
+                  0.69 * Math.sin(0.2 * px - 0.12 * pz + ripple),
+              );
+          red = red * (0.62 + 0.49 * fold) + 16;
+          green = green * (0.44 + 0.58 * fold);
+          blue = blue * (0.43 + 0.67 * fold);
+        } else if (kind === 19) {
+          green += 36 - 19 * pz;
+          blue += 27 - 18 * pz;
+        }
+      }
       out[j + 3] = red;
       out[j + 4] = green;
       out[j + 5] = blue;
@@ -1447,13 +1503,15 @@
             ? edge
             : kind === 5
               ? v[i + 8] / 255
-              : kind === 9 || kind === 10
-                ? 1
-                : 0;
+              : kind >= 18 && kind <= 20
+                ? 1 / 255
+                : kind === 9 || kind === 10
+                  ? 1
+                  : 0;
     }
   }
 
-  function rasterize(layer, p, w, h, { depth, ids, rgba }, clear = true) {
+  function rasterize(layer, p, w, h, { depth, ids, rgba }, clear = true, site = null) {
     if (clear) ids.fill(0);
     const faces = layer.indices,
       v = layer.vertices;
@@ -1494,6 +1552,23 @@
             0.003,
           )
         : 0;
+      // Interpolate the signed distance at each fragment. Tinting only
+      // nearby vertices leaves gaps on either side of long edges.
+      const ia = faces[k] * 12,
+        ib = faces[k + 1] * 12,
+        ic = faces[k + 2] * 12;
+      const measure = site != null && v[ia + 10] >> 12 >= 18;
+      let ha, hb, hc, aa;
+      if (measure) {
+        ha = v[ia + 6] - site;
+        hb = v[ib + 6] - site;
+        hc = v[ic + 6] - site;
+        aa = clip(
+          Math.abs(dv * (hb - ha) + dw * (hc - ha)) + Math.abs((dx * (hc - ha) - sx * (hb - ha)) / det),
+          0.08,
+          2,
+        );
+      }
       for (let j = top; j <= bottom; j++) {
         let f = (left - x) * dv - ((j - y) * sx) / det,
           g = (left - x) * dw + ((j - y) * dx) / det;
@@ -1506,11 +1581,17 @@
           if (dist < 0) continue;
           const edge = dist < 0.005 ? 1 - smooth(0.0003, 0.0003 + 1.45 * feather, dist) : 0;
           depth[t] = d;
-          ids[t] = v[faces[k] * 12 + 10] & 4095;
+          ids[t] = v[ia + 10] & 4095;
           const q = t * 4;
           for (let l = 0; l < 4; l++) {
             const value = e * p[a + 3 + l] + f * p[b + 3 + l] + g * p[c + 3 + l];
             rgba[q + l] = l === 3 ? 255 * value : value + edge * 0.71 * ((l === 0 ? 161 : 241) - value);
+          }
+          if (measure && e * v[ia + 7] + f * v[ib + 7] + g * v[ic + 7] < 0) {
+            const mark = 1 - smooth(0.24, 0.3 + 0.95 * aa, Math.abs(e * ha + f * hb + g * hc));
+            rgba[q] += (151 - rgba[q]) * mark;
+            rgba[q + 1] += (255 - rgba[q + 1]) * mark;
+            rgba[q + 2] += (235 - rgba[q + 2]) * mark;
           }
         }
       }
@@ -1794,12 +1875,17 @@
           s.gutMode,
           s.wave?.index,
           s.wave?.angle,
+          s.gastricOpen,
+          s.gastricOpen ? s.wave?.mark : null,
         )
         .join('/');
       const freshPose = animated && (s.sharedMask == null || !slot);
       for (let i = 0; i < layers.length; i++) {
         const shell = i === 3 && s.gutMode === 'duct';
-        const row = layers[shell ? 4 : i];
+        const row =
+          i === 4 && !animated && s.gastricOpen && s.wave
+            ? S.BodyDigestive.build().cutaway(s.wave)
+            : layers[shell ? 4 : i];
         const tract = row.tract;
         const changed = tract && (storage !== s.bladder || isolated !== s.tractOnly);
         if (
@@ -1822,6 +1908,7 @@
         const layer = animated ? rig.deform(source, s.pose, s.pump, legacyAir) : source;
         // A local shell warp does not articulate the myocardium. Apply
         // its native contraction once, as in the WebGL vertex program.
+        if (scratch.length < layer.count * 8) scratch = new Float32Array(layer.count * 8);
         projectVertices(
           layer,
           scratch,
@@ -1837,7 +1924,15 @@
           for (let k = 0, j = 6; k < bind.length; k += 12, j += 8)
             scratch[j] = Math.abs(bind[k]) < 0.194 ? Math.min(1, bind[k + 1]) : 1;
         }
-        rasterize(source, scratch, w, h, buffers[i]);
+        rasterize(
+          source,
+          scratch,
+          w,
+          h,
+          buffers[i],
+          true,
+          i === 4 && !animated && s.gastricOpen ? s.wave?.x : null,
+        );
         if (tract && !animated && !s.gutMode) {
           const section = tract.section(s.bladder, s.plane);
           if (section) {

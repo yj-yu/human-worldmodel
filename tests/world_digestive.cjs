@@ -1,7 +1,7 @@
 'use strict';
 // Check the actual full-body indices and the mass ledger independently of the HUD.
 const assert = require('node:assert/strict');
-for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive digestion_view'.split(
+for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive digestion_view gastric_fill gastric_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -81,6 +81,24 @@ for (let i = 0; i < 10; i++) {
   for (let j = 0; j <= 8; j++) {
     const { vertices: v, indices: f, count: n } = registered.surface(wave(i, j / 8));
     const mm = Float64Array.from({ length: n * 3 }, (_, k) => 1000 * v[12 * ((k / 3) | 0) + (k % 3)]);
+    // Recover the three local planes from the actual packed GPU stream.
+    // The profile uses an independent, sparse subset of the closed faces.
+    const local = mm.slice();
+    for (let k = 0; k < mm.length; k += 3) {
+      const y = mm[k + 1] - 1175,
+        z = mm[k + 2] - 50;
+      local[k + 1] = (y - z) * Math.SQRT1_2;
+      local[k + 2] = (y + z) * Math.SQRT1_2;
+    }
+    for (let mark = 0; mark < 3; mark++) {
+      const g = V.gauge(S.HomeGastric.signal(i, j / 8, mark));
+      const section = S.Gastric.slice({ positions: local, faces: f }, g.x, true);
+      near(section.cm2, g.cm2, 0.00002);
+      near(Math.max(0, 1 - section.cm2 / g.ref), g.reduction, 0.00001);
+      assert.equal(g.site, mark + 1);
+      assert.ok(g.lines.length > 50 && g.lines.flat().every(Number.isFinite));
+      assert.ok(g.peak >= 0 && g.peak < 1);
+    }
     if (j === 0) start = mm;
     if (j === 4) assert.notDeepEqual(mm, start);
     if (j === 8) assert.deepEqual(mm, start);
@@ -88,6 +106,56 @@ for (let i = 0; i < 10; i++) {
     for (let k = 0; k < v.length; k += 12 * 23) near(Math.hypot(v[k + 3], v[k + 4], v[k + 5]), 1, 1e-5);
   }
 }
+// Outer and reverse-wound inner surfaces meet at the material cut. Every
+// point on either edge of the bevel is a point on its corresponding skin,
+// before and after registering the current breath.
+const windowState = { preset: 'digest', digestMode: 'wall', gastricOpen: true };
+assert.ok(V.opened(windowState));
+for (const k of ['section', 'multi', 'stride', 'sequence', 'reach'])
+  assert.ok(!V.opened({ ...windowState, [k]: true }));
+const open = registered.cutaway(wave(4, 0));
+assert.equal(open.triangles, 42236);
+const lip = [],
+  points = new Map();
+const address = (v, k) => [v[k + 6], v[k + 7]].join('/');
+for (let j = 0; j < open.vertices.length; j += 12) {
+  const v = open.vertices,
+    kind = v[j + 10] >> 12;
+  const part = material(v, j / 12);
+  if (kind === 5) {
+    assert.ok(['FJ2563', 'FJ2573'].includes(part.key));
+    continue;
+  }
+  assert.equal(part.key, R.stomach);
+  if (kind === 19) lip.push(j);
+  else {
+    assert.ok(kind === 18 || kind === 20);
+    if (Math.abs(v[j + 8]) < 1e-6) points.set(address(v, j) + '/' + kind, j);
+  }
+}
+const { indices, vertices, revision } = open;
+assert.ok(lip.length > 2000);
+registered.cutaway(wave(4, 0));
+assert.equal(open.revision, revision);
+for (const index of [4, 7]) {
+  for (const phase of [0, 0.245, 0.5, 0.755, 1]) {
+    const row = registered.cutaway(wave(index, phase));
+    assert.equal(row.indices, indices);
+    assert.equal(row.vertices, vertices);
+    for (const ml of [0, 975, 2350]) {
+      const r = row.vent.project(row, T.expansion(ml), false).vertices;
+      for (const j of lip) {
+        const k = points.get(address(r, j) + '/' + (r[j + 8] === 0 ? 18 : 20));
+        assert.ok(k >= 0);
+        assert.equal(r[j], r[k]);
+        assert.equal(r[j + 1], r[k + 1]);
+        assert.equal(r[j + 2], r[k + 2]);
+      }
+    }
+  }
+}
+assert.ok(open.revision > revision);
+
 const slice = S.Sections.slicer();
 function curves(f, mode = 'wall') {
   const rows = slice({ axis: 0, at: 4 }, B.presets.digest, 0, 0.38, 600, 145, false, {
