@@ -2,6 +2,8 @@
 const assert = require('node:assert/strict');
 globalThis.HWMStudio = {};
 require('../src/human_worldmodel/studio3d/assets/hwm_thermal_network.js');
+require('../src/human_worldmodel/studio3d/assets/hwm_sweat_budget.js');
+const budget = HWMStudio.SweatBudget.minute;
 const T = HWMStudio.ThermalNetwork,
   reference = require('./thermal_reference.json');
 function near(x, y, limit = 1e-8) {
@@ -33,9 +35,17 @@ for (const { person, neutral, bmr, trials } of reference) {
       readings++;
       peak = Math.max(peak, Math.abs(v - x.nodes[i]));
     });
+    const w = budget(x, m.area);
+    assert.ok(w);
+    near(w.reference / 60, q.gramsPerSecond, 0.000005001);
+    near(w.skin, 0.94 * w.sweat + w.diffusion);
+    near(w.sweat + w.diffusion + w.breath, w.reference);
+    near(w.liquid, 10 * sum(w.demand.map((v, i) => v * m.area[i])));
+    q.effective.forEach((a, i) => near(a, (w.effective[i] * m.area[i] * 10 * 2418) / 60, 0.005001));
     near(q.cardiac, x.cardiac, 0.050001);
-    for (const key of ['generation', 'respiration']) near(q[key], x[key], 0.005001);
-    for (const key of ['skinFlow', 'evaporation']) q[key].forEach((v, i) => near(v, x[key][i], 0.005001));
+    for (const key of ['generation', 'respiration', 'respiratoryVapor']) near(q[key], x[key], 0.005001);
+    for (const key of ['skinFlow', 'evaporation', 'sweatCapacity'])
+      q[key].forEach((v, i) => near(v, x[key][i], 0.005001));
   }
   assert.deepEqual(m.initial.nodes, start);
 }
@@ -70,5 +80,7 @@ for (let t = 0; t < 35; t++) {
   for (let i = 5; i < 8; i++) near(x.skin[i], x.skin[i + 3]);
 }
 assert.ok(x.skin[1] < y.skin[1] - 1);
-assert.equal(T.create().step({ tdb: 40, rh: 100 }).condensation, true);
+const wet = T.create().step({ tdb: 40, rh: 100 });
+assert.equal(wet.condensation, true);
+assert.equal(budget(wet, m.area), null);
 console.log(readings, 'node temperatures, peak residual', peak, '°C');

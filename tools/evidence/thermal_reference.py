@@ -31,6 +31,10 @@ def sample(m, steps=0, seconds=60, **inputs):
         "respiration": float(r.q_res),
         "skinFlow": [float(x) for x in vars(r.bf_skin).values()],
         "evaporation": [float(x) for x in vars(r.e_skin).values()],
+        "sweatCapacity": [float(x) for x in vars(r.e_max).values()],
+        "effective": [float(x) for x in vars(r.e_sweat).values()],
+        "respiratoryVapor": float(r.q_res_latent),
+        "gramsPerSecond": float(r.weight_loss_by_evap_and_res),
     }
 
 

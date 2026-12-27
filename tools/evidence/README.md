@@ -310,6 +310,8 @@ curl --fail --location --output "$work/korea.xml" 'https://pmc-oa-opendata.s3.am
 
 ## Exercise in a hot chamber
 
+For a five-minute scapular patch and the effect of two ten-minute cycling breaks, see the [paired-trial reanalysis](SCAPULA.md). The original comparisons below join the four measured periods consecutively.
+
 Protocol recorded before scoring. We inspected design, ranges, missingness and unit labels, including the aggregate range of the response. This is a published-data comparison, with no blinded endpoint. It involves no fitting to this cohort.
 
 - Use [Peel et al. 2022](https://doi.org/10.1371/journal.pone.0278652), [S1 Data](https://doi.org/10.1371/journal.pone.0278652.s003), © 2022 Peel et al., [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The heat targets 200, 250 and 300 W/m² refer to **metabolic heat production per body area**. Use recorded mechanical work Wk in watts for the cycle model. The two visits are repeats.

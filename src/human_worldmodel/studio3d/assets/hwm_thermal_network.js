@@ -422,6 +422,8 @@
       A.set(tissue);
       const next = vector(N),
         evaporation = vector(),
+        sweatDemand = vector(),
+        sweatCapacity = vector(),
         wet = vector(),
         skinFlow = vector();
       const heat = vector(),
@@ -455,6 +457,10 @@
         const demand = sweat[i] * sweatDrive * (age < 60 ? 1 : sweatAge[i]) * 2 ** (err[i] / 10);
         wet[i] = Math.min(1, 0.06 + (0.94 * demand) / maximum);
         evaporation[i] = wet[i] * maximum;
+        // Keep the drive *before* the wetness cap and the maximum vapor
+        // flux. Neither is a direct observation of secreted liquid.
+        sweatDemand[i] = demand;
+        sweatCapacity[i] = capacityW;
         A[s * N + s] += dry[i];
         next[s] += dry[i] * to[i] - evaporation[i];
 
@@ -543,6 +549,9 @@
         wet,
         heat,
         evaporation,
+        sweatDemand,
+        sweatCapacity,
+        respiratoryVapor: generation * 0.0173 * (5.87 - (saturation(ta[0]) * humidity[0]) / 100),
         sensible,
         loss,
         shivering: shiver * sum(tremor),
