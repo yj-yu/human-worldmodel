@@ -139,6 +139,10 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert len(set(STUDIO_JS_ASSETS)) == len(STUDIO_JS_ASSETS)
     assert [name for name, *_ in modules] == list(STUDIO_JS_ASSETS)
     assert len(files) <= 12 and len(files) < len(modules) / 4
+    sources = {name: files[slot][0] for name, slot, *_ in modules}
+    for name in ("gait_data", "walkway_motion", "achilles_data", "achilles_speeds", "achilles_mesh"):
+        assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
+    assert sources["hwm_stance_pair_view.js"] != "hwm_body_geometry.js"
     assert [(m["key"], m["field"]) for m in meshes] == [
         ("body", "REF_DATA"), ("lung", "LUNG_DATA"), ("renal", "RENAL_DATA"),
     ]
@@ -153,7 +157,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "destination.html", reports / "duration.html", reports / "standing.html",
         reports / "pupil.html", reports / "outdoor.html", reports / "wrist.html",
         reports / "flow.html", reports / "night.html", reports / "turn.html",
-        reports / "nocturnal.html", reports / "daytime.html", reports / "index.html",
+        reports / "nocturnal.html", reports / "daytime.html", reports / "achilles.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -2930,6 +2934,114 @@ def test_whole_body_digest_and_void_follow_the_same_meal_offline(staged_page):
     click("digest-edit")
     assert page.locator('.w-event .w-fields').first.is_visible()
     assert not any(event.is_set() for event in started.values())
+
+
+def test_whole_body_achilles_speeds_compare_equal_phase_and_elapsed_time_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1360, "height": 860})
+    page.goto(base + "#world/achilles/speeds", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hwm-world[data-paces=true] #wsp-dock:visible")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def data():
+        return page.evaluate(diag + ".speeds")
+
+    def click(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    def reachable():
+        page.wait_for_function("""() => {
+          const nav = document.querySelector("#w-regions").getBoundingClientRect();
+          const dock = document.querySelector("#wsp-dock");
+          const controls = [...document.querySelectorAll("#w-paces :is(button,input,a)")]
+            .filter(b => b.offsetWidth);
+          return controls.length >= 21 && dock.clientWidth >= dock.scrollWidth && controls.every(b => {
+            const r = b.getBoundingClientRect();
+            return r.left >= 0 && r.right <= innerWidth && r.bottom <= nav.top &&
+              [0.25, 0.5, 0.75].every(y => b.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height*y)));
+          });
+        }""")
+
+    assert page.locator('#w-paces a[href="./research/achilles.html"]').is_visible()
+    original = page.text_content("#w-events")
+    assert page.evaluate(diag + ".achilles") is None
+    assert data()["phase"] == 72
+    assert data()["prior"] is None
+    slow, normal = data()["records"]
+    assert slow["phase"] == normal["phase"]
+    assert slow["ms"] > normal["ms"]
+    assert normal["force"] == pytest.approx(2086.061, abs=0.001)
+    click("pace-time")
+    assert data()["records"][1]["ended"]
+    assert page.text_content("#wsp-value1") == "—"
+    assert not page.locator("#wsp-dot1").is_visible()
+    page.fill("#wsp-phase", "50")
+    slow, normal = data()["records"]
+    assert slow["ms"] == pytest.approx(normal["ms"]) and slow["phase"] < normal["phase"]
+    click("pace-end")
+    assert not data()["records"][1]["ended"] and data()["records"][1]["phase"] == 100
+    click("pace-end")
+    assert data()["records"][1]["ended"] and data()["phase"] == 100
+    click("pace-start")
+    assert [q["length"] for q in data()["records"]] == [0, 0]
+    click("pace-normalized")
+    for mode, triangles in [("deep", 247258), ("chain", 74730), ("bone", 178880), ("calf", 285272)]:
+        click("pace-mode-" + mode)
+        assert data()["mode"] == mode and all(p["triangles"] == triangles for p in data()["poses"])
+    for key, peak, phase in [("energy", 8.47118, 72), ("length", 9.73375, 73), ("strain", 4.26584, 73)]:
+        click("pace-value-" + key)
+        click("pace-peak-1")
+        assert data()["channel"] == key and data()["phase"] == phase
+        assert data()["records"][1][key] == pytest.approx(peak, abs=1e-5)
+    click("pace-zoom")
+    click("pace-prior")
+    click("pace-peak-0")
+    page.press("#wsp-peak", "End")
+    high = data()
+    assert high["prior"] == 3590 and high["phase"] == 74 and high["focal"]
+    assert high["records"][1]["estimate"] > high["records"][1]["force"]
+    page.press("#wsp-peak", "Home")
+    low = data()
+    assert low["prior"] == 609 and low["records"][1]["estimate"] < low["records"][1]["force"]
+    assert high["poses"] == low["poses"]
+    assert high["records"][0] == low["records"][0] and low["records"][0]["estimate"] is None
+    for i, pose in enumerate(low["poses"]):
+        assert abs(pose["span"] - low["records"][i]["distance"]) < 0.00004
+    for w, h in [(390, 844), (320, 586), (844, 390), (568, 320), (1360, 860)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function("w => innerWidth === w", arg=w)
+        reachable()
+        if w == 568:
+            click("pace-wide")
+            reachable()
+            click("pace-wide")
+    page.press("#wsp-peak", "Escape")
+    assert data()["prior"] is None and data()["focal"]
+    click("pace-single")
+    assert data() is None and page.url == base + "#world/achilles"
+    single = page.evaluate(diag + ".achilles")
+    assert single["focal"] and single["phase"] == 74 and single["prior"] is None
+    click("pace-open")
+    assert data()["phase"] == 74 and data()["focal"]
+    page.fill("#wsp-phase", "96")
+    click("pace-play")
+    page.wait_for_function(diag + ".speeds?.phase === 100")
+    assert not data()["playing"]
+    click("region-state")
+    assert data() is None
+    assert page.evaluate(diag + ".minute") == 45 and page.text_content("#w-events") == original
+    page.fill("#w-prompt", "20분 걷고 1분 뒤에 아킬레스건 탄성 에너지 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(diag + ".speeds?.channel === 'energy'")
+    assert page.evaluate(diag + ".minute") == 21
+    assert not any(event.is_set() for event in started.values())
+    assert not requests
 
 
 def test_whole_body_achilles_stance_connects_to_the_same_stride_offline(staged_page):

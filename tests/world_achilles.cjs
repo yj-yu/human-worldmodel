@@ -1,7 +1,7 @@
 'use strict';
 // Deterministic right stance in the full and public atlas builds.
 const assert = require('node:assert/strict');
-for (const k of 'math atlas_data atlas_details skin_model atlas_renderer world_data body gait_data walkway_motion gait_rig achilles_data achilles achilles_mesh'.split(
+for (const k of 'math atlas_data atlas_details skin_model atlas_renderer world_data body gait_data walkway_motion gait_rig achilles_data achilles achilles_mesh achilles_speeds stance_pair'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js');
@@ -114,43 +114,49 @@ for (let key of ['FJ1397', 'FJ1394', 'FJ1405', 'FJ1437']) {
 }
 const buf = new Float64Array(pool);
 assert.equal(buf.length / 6, 69682);
-for (let g of [...S.GaitData.speeds, ...S.WalkwayMotion.speeds]) {
+// Check the exact pose and length constraints of both studies, including
+// the held shorter stance after toe-off on an absolute-time axis.
+const series = [...S.GaitData.speeds, ...S.WalkwayMotion.speeds].map((g) => (phase) => [m.frame(g, phase)]);
+for (const elapsed of [false, true]) series.push((phase) => m.pair(S.StancePair.read(phase, elapsed)));
+for (const sample of series) {
   let min = 1,
     err = 0,
     det = 1,
     checked = 0;
 
   for (let r = 0; r <= steps; r++) {
-    const f = m.frame(g, (r * 100) / steps),
-      d = f.layer.vertices;
-    near(f.gait, (g.motion.stance * r) / steps);
-    if (r % 10 === 0) {
-      for (let j = 3; j < d.length; j += 12) {
-        const length = d[j] * d[j] + d[j + 1] * d[j + 1] + d[j + 2] * d[j + 2];
-        assert.ok(Number.isFinite(length));
-        if (j >= 12 * h.first && j < 12 * (h.first + h.n)) near(length, 1, 0.00001);
-        assert.equal(d[j + 3], v[j + 3]);
+    for (const f of sample((r * 100) / steps)) {
+      const d = f.layer.vertices;
+      near(f.gait, (f.group.motion.stance * f.phase) / 100);
+      if (r % 10 === 0) {
+        for (let j = 3; j < d.length; j += 12) {
+          const length = d[j] * d[j] + d[j + 1] * d[j + 1] + d[j + 2] * d[j + 2];
+          assert.ok(Number.isFinite(length));
+          if (j >= 12 * h.first && j < 12 * (h.first + h.n)) near(length, 1, 0.00001);
+          assert.equal(d[j + 3], v[j + 3]);
+        }
+      }
+      err = Math.max(err, Math.abs(f.span - f.data.distance));
+      det = Math.min(det, f.anchors.minDet);
+      for (let p = 0; p < buf.length; p += 6) {
+        const i = buf[p],
+          j = buf[p + 1],
+          k = buf[p + 2];
+        const u = d[j] - d[i],
+          a = d[j + 1] - d[i + 1],
+          w = d[j + 2] - d[i + 2],
+          x = d[k] - d[i],
+          y = d[k + 1] - d[i + 1],
+          z = d[k + 2] - d[i + 2];
+        const proj =
+          (a * z - w * y) * buf[p + 3] + (w * x - u * z) * buf[p + 4] + (u * y - a * x) * buf[p + 5];
+        if (!(proj > 0)) throw Error('inversion ' + p + ' at ' + r);
+        if (proj < min) min = proj;
+        checked++;
       }
     }
-    err = Math.max(err, Math.abs(f.span - f.data.distance));
-    det = Math.min(det, f.anchors.minDet);
-    for (let p = 0; p < buf.length; p += 6) {
-      const i = buf[p],
-        j = buf[p + 1],
-        k = buf[p + 2];
-      const u = d[j] - d[i],
-        a = d[j + 1] - d[i + 1],
-        w = d[j + 2] - d[i + 2],
-        x = d[k] - d[i],
-        y = d[k + 1] - d[i + 1],
-        z = d[k + 2] - d[i + 2];
-      const proj = (a * z - w * y) * buf[p + 3] + (w * x - u * z) * buf[p + 4] + (u * y - a * x) * buf[p + 5];
-      if (!(proj > 0)) throw Error('inversion ' + p + ' at ' + r);
-      if (proj < min) min = proj;
-      checked++;
-    }
   }
-  assert.equal(checked, (steps + 1) * 69682);
+  assert.equal(checked, (steps + 1) * 69682 * sample(100).length);
   assert.ok(min > 0.18 && err < 0.00004 && det > 0.33);
 }
 const replay = m.frame(f0.group, 64);

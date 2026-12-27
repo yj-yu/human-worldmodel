@@ -1113,9 +1113,10 @@
         attributes();
       }
       gl.bindVertexArray(heartVao);
-      if (heartBatch !== layer) {
+      // Paired speeds use different vertex banks but identical indices.
+      if (heartBatch !== layer.indices) {
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, layer.indices, gl.STATIC_DRAW);
-        heartBatch = layer;
+        heartBatch = layer.indices;
         heartPhase = -1;
       }
       if (heartPhase !== revision) {
@@ -1300,7 +1301,7 @@
       const waveKey = s.wave ? [s.wave.index, s.wave.angle, open ? s.wave.mark : ''].join('/') : '';
       const changed = (tract && (storage !== s.bladder || isolated !== s.tractOnly)) || waveKey !== wall;
       const arterialChange =
-        s.arteries && (heartBatch !== s.arteries.layer || heartPhase !== s.arteries.revision);
+        s.arteries && (heartBatch !== s.arteries.layer.indices || heartPhase !== s.arteries.revision);
       if (all || s.pump !== pulse || s.air !== air || changed || arterialChange) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);
         gl.viewport(0, 0, w, h);

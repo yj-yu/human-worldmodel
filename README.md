@@ -2,6 +2,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[같은 사람의 두 보행 속도 비교](https://yj-yu.github.io/human-worldmodel/#world/achilles/speeds)**에서 **입각기**와 **경과 시간**을 번갈아 누르세요. 보통 걸음은 느린 걸음의 힘이 가장 커지기 전에 발이 떨어집니다. [같은 14명의 집단 평균과 힘 추정의 한계](https://yj-yu.github.io/human-worldmodel/research/achilles.html)
+
 **[걸을 때 아킬레스건과 종아리 보기](https://yj-yu.github.io/human-worldmodel/#world/achilles)**에서 근전도, 힘, 길이 변화의 최대 시점을 비교하세요. 보행 중이라면 같은 자세로 전신과 오른쪽 발목을 오갈 수 있습니다. [14명의 연구 자료와 12주 뒤 힘 추정의 한계](docs/80-achilles.md)
 
 **[전신에서 혈류 분배 보기](https://yj-yu.github.io/human-worldmodel/#world/perfusion)**에서 **양다리**를 선택하고 **운동 반영**과 **저항 고정**을 비교하세요. `20분 걷고 1분 뒤에 다리 혈류 보여줘`로 회복을 따라갈 수 있습니다. [사이클 연구 세 편의 집단 평균과 보행에 적용한 가정](docs/79-body-flow.md)
@@ -217,7 +219,7 @@
 
 [두 번째 연구](docs/19-sensor-forecast.md)에서는 43명의 270끼로 식후 반응을 학습했습니다. 다른 기관의 58명, 652끼에 시험했을 때 영양 성분을 더 알려주면 두 시점의 평균 절대오차가 0.78 mg/dL 늘었습니다. 기존 생리식에 최근 관측을 반영하는 방법이 이 자료에서 가장 오차가 작았습니다.
 
-[연구 초안 20편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
+[연구 초안 21편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
 
 [혈당을 더 잘 맞추면 인슐린도 맞을까?](https://yj-yu.github.io/human-worldmodel/research/daytime.html)에서는 식사 시각 효과를 학습했을 때 혈당과 인슐린 오차가 왜 다른 방향으로 움직였는지 살펴봅니다. [두 시간 식사 조건의 계산 검토](tools/evidence/DAYTIME_SHAPE.md)와 [데모](https://yj-yu.github.io/human-worldmodel/#world/meal-time)도 함께 볼 수 있습니다.
 

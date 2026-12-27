@@ -136,7 +136,7 @@
     }
     const source = { vertices, indices, count, triangles: indices.length / 3 };
     const weights = R.bind(source);
-    const dest = new Float32Array(vertices);
+    const original = new Float32Array(vertices);
     const layers = Object.fromEntries(
       modes.map((mode) => {
         let v = indices;
@@ -149,20 +149,26 @@
             i += r.end - r.offset;
           }
         }
-        return [mode, { vertices: dest, indices: v, count, triangles: v.length / 3 }];
+        return [mode, { vertices: original, indices: v, count, triangles: v.length / 3 }];
       }),
     );
     const heel = ranges.get('FJ1405').first + 44;
     const junction = ranges.get('FJ1405').first + 1622;
     const free = distance(point(vertices, heel), point(vertices, junction));
     if (Math.abs(free - 0.191345) > 0.000004) throw Error('Achilles mesh landmarks');
-    let revision = 0,
-      cache = null;
+    let revision = 0;
+    const banks = [{ layers }];
+    function second() {
+      // A second pose needs its own vertices. Both poses and every
+      // material preset use the same unmodified face lists and weights.
+      const buffer = new Float32Array(vertices.length);
+      return { layers: Object.fromEntries(modes.map((k) => [k, { ...layers[k], vertices: buffer }])) };
+    }
     // Blend the foot, shank and thigh transforms continuously. Registration
     // vanishes at the calcaneus and proximal attachments. Apply the same
     // displacement to the three muscle surfaces and the tendon. Preserve
     // surface normals with the cofactor of the full spatial derivative.
-    function adjust(pose, goal, emg) {
+    function adjust(dest, pose, goal, emg) {
       const leg = R.skeleton.first(-1);
       const thigh = basis(pose, leg),
         shank = basis(pose, leg + 1),
@@ -172,7 +178,7 @@
       const length = distance(A, B);
       const extra = goal - length;
       const [dx, dy, dz] = B.map((x, k) => (extra * (x - A[k])) / length);
-      const active = clamp(emg / 65);
+      const active = clamp((emg ?? 0) / 65);
       const tint = packed([0.73 + 0.27 * active, 0.22 + 0.38 * active, 0.2 + 0.04 * active]);
       const v = vertices;
       let minDet = Infinity;
@@ -226,22 +232,32 @@
           dest[i + 3] = rx * scale;
           dest[i + 4] = ry * scale;
           dest[i + 5] = rz * scale;
-          if (key === 'FJ1397') dest[i + 9] = tint;
+          if (key === 'FJ1397' && emg != null) dest[i + 9] = tint;
         }
       }
       if (!(minDet > 0.25)) throw Error('Calf registration outside scope');
       return { heel: point(dest, heel), junction: point(dest, junction), minDet, correction: extra * 1e3 };
     }
-    function frame(group, phase, mode = 'calf') {
+    function compose(group, data, mode, index) {
       if (!modes.includes(mode)) throw RangeError('Calf layer');
-      if (!cache || cache.phase !== phase || cache.group !== group) {
-        const data = S.Achilles.read(phase);
+      const { phase } = data;
+      const bank = (banks[index] ??= second()),
+        layer = bank.layers[mode],
+        dest = layer.vertices;
+      let { cache } = bank;
+      if (
+        !cache ||
+        cache.phase !== phase ||
+        cache.group !== group ||
+        cache.distance !== data.distance ||
+        cache.emg !== data.emg
+      ) {
         const gait = (phase * group.motion.stance) / 100;
         const pose = R.frame(group, gait);
         pose.activity = false;
         const v = R.deform(source, pose, 0, 0, weights).vertices;
         dest.set(v);
-        const anchors = adjust(pose, data.distance * 0.001, data.emg);
+        const anchors = adjust(dest, pose, data.distance * 0.001, data.emg);
         const span = distance(anchors.heel, anchors.junction) * 1000;
         const landmarks = {};
         // Report the centroid of the upper half of the medial head and
@@ -257,20 +273,26 @@
           }
           landmarks[key] = p.map((x) => x / used);
         }
-        cache = {
+        cache = bank.cache = {
+          distance: data.distance,
+          emg: data.emg,
           phase,
           gait,
           group,
           pose,
-          data,
           anchors: { ...anchors, ...landmarks },
           span,
           revision: ++revision,
         };
       }
-      return { ...cache, layer: layers[mode] };
+      return { ...cache, data, layer };
     }
-    return { frame, source, ranges, layers, heel, junction, weights };
+    function frame(group, phase, mode = 'calf') {
+      return compose(group, S.Achilles.read(phase), mode, 0);
+    }
+    const pair = (state, mode = 'calf') =>
+      S.StancePair.poseGroups().map((group, i) => compose(group, state.records[i], mode, i));
+    return { frame, pair, source, ranges, layers, heel, junction, weights };
   }
   // Small-scale appearance only. Store rest-space coordinates in the
   // three material channels so the fibre pattern stays on the tissue.

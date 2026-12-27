@@ -1030,3 +1030,9 @@ python -m pytest -q tests/test_pages_demo.py -k 'whole_body_pulse or whole_body_
 [Protocol](ACHILLES_PROTOCOL.md) · [Study, sensitivity checks and reproduction](ACHILLES.md) · [Korean viewer guide](../../docs/80-achilles.md)
 
 Walking poses share a normalized stance clock with a separate bilateral ultrasound, EMG and inverse-dynamics reference. The 12-week force comparison holds out one person at a time. See the study note for repeated traces and the unresolved discrepancy between workbook peak summaries and Table 1.
+
+## Achilles force between speeds
+
+[Protocol](ACHILLES_SPEED_PROTOCOL.md) · [Methods and results](ACHILLES_SPEED.md) · [Printable KO and EN draft](https://yj-yu.github.io/human-worldmodel/research/achilles.html)
+
+Pairing another 14 walkers across 2.5 and 5 km/h gave lower mean forecast error with a source peak and lower error still with the entire source profile. The two speeds share each person's force–elongation calibration. The reverse adjustment and speed interpolation did not meet all criteria. Run `python tools/evidence/achilles_paper.py --check` to check the draft against both aggregate reports.

@@ -733,6 +733,18 @@
       ['achilles-open'],
       '아킬레스건|오른쪽아킬레스건|종아리|종아리근육|종아리힘줄|achilles|achilles tendon|right achilles tendon|calf muscles|calf',
     ],
+    [
+      'state',
+      ['pace-open'],
+      '걷는속도별아킬레스건|보행속도별아킬레스건|아킬레스건속도비교|아킬레스건힘비교|걸음속도비교|두속도의아킬레스건|achilles speed comparison|achilles forces at two speeds|walking speed comparison',
+    ],
+    ['state', ['pace-open', 'pace-time'], '아킬레스건접지시간|걸음속도별접지시간|achilles contact time'],
+    [
+      'state',
+      ['pace-open', 'pace-value-energy'],
+      '아킬레스건에너지|아킬레스건탄성에너지|achilles energy|achilles elastic energy',
+    ],
+    ['state', ['pace-open', 'pace-value-strain'], '아킬레스건변형률|achilles strain'],
     ['state', ['achilles-open', 'achilles-mode-deep'], '가자미근|넙치근|soleus'],
     [
       'state',
@@ -848,7 +860,11 @@
       const en = clause.match(
         /^(?:please )?(?:show(?: me)?|open|view|zoom (?:in )?on|go back to) (?:the )?([a-z ]+?)(?: on the body)?(?: please)?$/u,
       );
-      const view = bodyNames.get(ko?.[1] ?? en?.[1]);
+      const compare =
+        /^(?:보행속도별|걷는속도별)?아킬레스건(?:의)?(?:힘|속도|하중)?(?:을|를)?비교해(?:줘|주세요)$/.test(
+          clause.replace(/ /g, ''),
+        ) || /^(?:please )?compare (?:the )?achilles (?:forces?|loads?)(?: at two speeds)?$/.test(clause);
+      const view = bodyNames.get(compare ? '아킬레스건힘비교' : (ko?.[1] ?? en?.[1]));
       if (!view) continue;
       if (!start) return { text: '', view };
       const before = line.slice(0, start);
@@ -2418,6 +2434,8 @@
       }
     }
     function command(k, node) {
+      if (k === 'pace-wide') return command('expand');
+      if (k === 'pace-single') return command('achilles-open');
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-pulse') return command('pulse-open-current');
@@ -2598,7 +2616,8 @@
       else if (k === 'pancreas-study' && S.Pancreas.keys.includes(st.part?.key))
         panels.open('challenge-lab', { pancreas: true, structure: st.part.key });
       else if (stage.command(k)) {
-        if (k === 'achilles-open' && st.metric !== 'stepRate') metric('stepRate', false);
+        if ((k === 'achilles-open' || k === 'pace-open') && st.metric !== 'stepRate')
+          metric('stepRate', false);
         else if (S.PulseView.active(st) && k.startsWith('pulse-open-') && st.metric !== 'flow')
           metric('flow', false);
         else if (
@@ -2733,6 +2752,11 @@
           command('multi');
           action('multi').focus({ preventScroll: true });
         }
+        return;
+      }
+      if (e.key === 'Escape' && S.StancePairView.active(st)) {
+        command('pace-back');
+        $('surface').focus({ preventScroll: true });
         return;
       }
       if (e.key === 'Escape' && S.AchillesView.active(st)) {
@@ -3000,6 +3024,7 @@
                 '#world/pulse',
                 '#world/perfusion',
                 '#world/achilles',
+                '#world/achilles/speeds',
                 '#world/digest',
               ].includes(location.hash))
           )
@@ -3118,19 +3143,21 @@
       homeHash();
     }
     function homeHash() {
-      const next = S.AchillesView.active(st)
-        ? '#world/achilles'
-        : S.PerfusionView.active(st)
-          ? '#world/perfusion'
-          : S.PulseView.active(st)
-            ? '#world/pulse'
-            : st.studyMode
-              ? '#world/heart'
-              : st.multi
-                ? '#world/layers'
-                : ['tract', 'chest', 'digest'].includes(st.preset)
-                  ? '#world/' + st.preset
-                  : '#world';
+      const next = S.StancePairView.active(st)
+        ? '#world/achilles/speeds'
+        : S.AchillesView.active(st)
+          ? '#world/achilles'
+          : S.PerfusionView.active(st)
+            ? '#world/perfusion'
+            : S.PulseView.active(st)
+              ? '#world/pulse'
+              : st.studyMode
+                ? '#world/heart'
+                : st.multi
+                  ? '#world/layers'
+                  : ['tract', 'chest', 'digest'].includes(st.preset)
+                    ? '#world/' + st.preset
+                    : '#world';
       try {
         root.history.replaceState(root.history.state, '', next);
       } catch {
@@ -3148,6 +3175,7 @@
         '#world/pulse',
         '#world/perfusion',
         '#world/achilles',
+        '#world/achilles/speeds',
         '#world/digest',
       ].includes(location.hash)
         ? location.hash.slice(7)
@@ -3183,7 +3211,9 @@
       if (system) {
         linkedView = false;
         if ($('dialog').open) panels.close();
-        if (system === 'achilles') {
+        if (system === 'achilles/speeds') {
+          if (!S.StancePairView.active(st)) command('pace-open');
+        } else if (system === 'achilles') {
           if (!S.AchillesView.active(st)) command('achilles-open');
         } else if (system === 'perfusion') {
           if (!S.PerfusionView.active(st)) command('pulse-open-map');

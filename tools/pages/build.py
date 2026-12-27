@@ -101,11 +101,14 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     standalone = 1024 * 1024
     limit = 2 * standalone
     # The whole-body overview already occupies a dedicated asset. Keep
-    # the high-resolution regional records there as well, independent
-    # of UI changes. Decode the details only when a user opens them.
+    # the regional surfaces, their measured stance curves and walking
+    # poses together. A UI-only edit must not invalidate these tables.
+    # Decode the details only when a user opens them.
     body = {
         "hwm_world_data.js", "hwm_digestive_data.js", "hwm_cardiac_data.js",
         "hwm_pulse_mesh.js", "hwm_achilles_mesh.js",
+        "hwm_gait_data.js", "hwm_walkway_motion.js",
+        "hwm_achilles_data.js", "hwm_achilles_speeds.js",
     }
     paired = {name for name, _ in scripts} >= body
     tables = table_groups(
@@ -498,7 +501,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
                  "intake.html", "arrival.html", "rhythm.html", "passage.html",
                  "destination.html", "duration.html", "standing.html", "pupil.html",
                  "outdoor.html", "wrist.html", "flow.html", "night.html", "turn.html",
-                 "nocturnal.html", "daytime.html", "index.html"):
+                 "nocturnal.html", "daytime.html", "achilles.html", "index.html"):
         paper = HERE.parents[1] / "docs" / "research" / name
         (reports / name).write_bytes(paper.read_bytes())
     print(f"Built {revision} with {len(modules)} Studio modules in {len(manifest)} files")

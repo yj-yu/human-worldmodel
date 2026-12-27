@@ -1,0 +1,293 @@
+{
+  "n": 14,
+  "slow_to_normal": {
+    "methods": {
+      "target_template": {
+        "curve": 426.61155469,
+        "peak": 614.4188636,
+        "time_pp": 3.64285714,
+        "improved": 0
+      },
+      "half": {
+        "curve": 346.22456995,
+        "peak": 426.33432509,
+        "time_pp": 3.64285714,
+        "improved": 9
+      },
+      "full": {
+        "curve": 305.95822167,
+        "peak": 407.91791406,
+        "time_pp": 3.64285714,
+        "improved": 8
+      },
+      "carry": {
+        "curve": 249.3687407,
+        "peak": 376.29689267,
+        "time_pp": 5.0,
+        "improved": 11
+      },
+      "change": {
+        "curve": 270.10705815,
+        "peak": 414.1090792,
+        "time_pp": 4.57142857,
+        "improved": 9
+      },
+      "ridge": {
+        "curve": 322.45741362,
+        "peak": 420.09881703,
+        "time_pp": 3.14285714,
+        "improved": 9
+      }
+    },
+    "reduction": 0.18843133,
+    "delta": -80.38698474,
+    "lower": -160.95624141,
+    "upper": -14.70094756,
+    "accepted": true,
+    "peak_shift": 215.16153489,
+    "increases": 8,
+    "decreases": 6
+  },
+  "normal_to_slow": {
+    "methods": {
+      "target_template": {
+        "curve": 418.64206385,
+        "peak": 499.78035214,
+        "time_pp": 4.64285714,
+        "improved": 0
+      },
+      "half": {
+        "curve": 358.9737407,
+        "peak": 409.02972331,
+        "time_pp": 4.64285714,
+        "improved": 9
+      },
+      "full": {
+        "curve": 317.52998803,
+        "peak": 389.10373509,
+        "time_pp": 4.64285714,
+        "improved": 9
+      },
+      "carry": {
+        "curve": 249.3687407,
+        "peak": 376.29689267,
+        "time_pp": 5.0,
+        "improved": 11
+      },
+      "change": {
+        "curve": 270.10705815,
+        "peak": 387.12507817,
+        "time_pp": 6.35714286,
+        "improved": 10
+      },
+      "ridge": {
+        "curve": 342.68752922,
+        "peak": 408.00999944,
+        "time_pp": 5.92857143,
+        "improved": 8
+      }
+    },
+    "reduction": 0.14252826,
+    "delta": -59.66832315,
+    "lower": -140.61118952,
+    "upper": 8.70339553,
+    "accepted": false,
+    "peak_shift": -215.16153489,
+    "increases": 6,
+    "decreases": 8
+  },
+  "permutation": {
+    "p": 0.0005,
+    "median_reduction": -0.08161336,
+    "range_95": [
+      -0.21191409,
+      0.09054907
+    ]
+  },
+  "strain_pct": {
+    "methods": {
+      "target_template": {
+        "curve": 1.06272011,
+        "peak": 0.96776287,
+        "time_pp": 3.35714286,
+        "improved": 0
+      },
+      "half": {
+        "curve": 0.93070311,
+        "peak": 0.67265851,
+        "time_pp": 3.35714286,
+        "improved": 10
+      },
+      "full": {
+        "curve": 0.87782019,
+        "peak": 0.61026198,
+        "time_pp": 3.35714286,
+        "improved": 8
+      },
+      "carry": {
+        "curve": 0.72451018,
+        "peak": 0.57110255,
+        "time_pp": 5.0,
+        "improved": 10
+      },
+      "change": {
+        "curve": 0.74347103,
+        "peak": 0.64398902,
+        "time_pp": 5.0,
+        "improved": 8
+      },
+      "ridge": {
+        "curve": 0.83625816,
+        "peak": 0.64224135,
+        "time_pp": 3.5,
+        "improved": 9
+      }
+    },
+    "reduction": 0.12422556,
+    "delta": -0.132017,
+    "lower": -0.23583264,
+    "upper": -0.03690863,
+    "accepted": true,
+    "peak_shift": 0.27628638,
+    "increases": 8,
+    "decreases": 6
+  },
+  "interpolation": {
+    "methods": {
+      "direct": {
+        "curve": 426.61155469,
+        "peak": 614.4188636,
+        "time_pp": 3.64285714,
+        "improved": 0
+      },
+      "slow": {
+        "curve": 435.88054207,
+        "peak": 639.08807014,
+        "time_pp": 3.64285714,
+        "improved": 5
+      },
+      "transition": {
+        "curve": 470.89298769,
+        "peak": 789.79261302,
+        "time_pp": 3.28571429,
+        "improved": 4
+      },
+      "mixture": {
+        "curve": 443.52150093,
+        "peak": 710.3227292,
+        "time_pp": 3.42857143,
+        "improved": 5
+      }
+    },
+    "fraction": 0.53191489,
+    "accepted": false
+  },
+  "quality": {
+    "exact_repeats": 0,
+    "near_repeats": 0,
+    "largest_rest_length_difference_mm": 0.0
+  },
+  "native": [
+    {
+      "available": 14,
+      "finite": 14,
+      "peak_N": 1929.9702214,
+      "peak_strain_pct": 4.07346068,
+      "peak_energy_magnitude_J": 7.43817817,
+      "stance_ms": 863.11111111,
+      "samples_at_250Hz_ms": 888.28571429
+    },
+    {
+      "available": 15,
+      "finite": 15,
+      "peak_N": 2174.44255313,
+      "peak_strain_pct": 4.38527059,
+      "peak_energy_magnitude_J": 9.01185839,
+      "stance_ms": 601.0962963,
+      "samples_at_250Hz_ms": 610.93333333
+    },
+    {
+      "available": 15,
+      "finite": 15,
+      "peak_N": 1621.98329035,
+      "peak_strain_pct": 3.62964391,
+      "peak_energy_magnitude_J": 5.73125841,
+      "stance_ms": 477.83703704,
+      "samples_at_250Hz_ms": 487.73333333
+    }
+  ],
+  "post_hoc_delete_one": {
+    "forward": {
+      "minimum_reduction": 0.133447,
+      "maximum_reduction": 0.22822312,
+      "meet_thresholds": 12
+    },
+    "reverse": {
+      "minimum_reduction": 0.08115777,
+      "maximum_reduction": 0.1785977,
+      "meet_thresholds": 1
+    }
+  },
+  "paired": [
+    {
+      "speed": 2.5,
+      "duration": 863.11111,
+      "cycle": 1353.36508,
+      "rest": 204.72402,
+      "contact": 203.91302,
+      "peaks": {
+        "force": {
+          "peak_of_mean": 1826.37328372,
+          "mean_of_peaks": 1928.10066835,
+          "phase_of_mean": 74
+        },
+        "strain": {
+          "peak_of_mean": 3.91091413,
+          "mean_of_peaks": 4.07076631,
+          "phase_of_mean": 74
+        },
+        "length": {
+          "peak_of_mean": 8.72451074,
+          "mean_of_peaks": 9.03876984,
+          "phase_of_mean": 74
+        },
+        "energy": {
+          "peak_of_mean": 6.73289815,
+          "mean_of_peaks": 7.42701525,
+          "phase_of_mean": 74
+        }
+      },
+      "energy_check_rmse_J": 0.0761864
+    },
+    {
+      "speed": 5.0,
+      "duration": 598.47619,
+      "cycle": 1010.15873,
+      "rest": 204.72402,
+      "contact": 203.65821,
+      "peaks": {
+        "force": {
+          "peak_of_mean": 2086.06114625,
+          "mean_of_peaks": 2143.26220325,
+          "phase_of_mean": 72
+        },
+        "strain": {
+          "peak_of_mean": 4.2658354,
+          "mean_of_peaks": 4.34705268,
+          "phase_of_mean": 73
+        },
+        "length": {
+          "peak_of_mean": 9.73374917,
+          "mean_of_peaks": 9.89648695,
+          "phase_of_mean": 73
+        },
+        "energy": {
+          "peak_of_mean": 8.47117598,
+          "mean_of_peaks": 8.81956832,
+          "phase_of_mean": 72
+        }
+      },
+      "energy_check_rmse_J": 0.11060782
+    }
+  ]
+}

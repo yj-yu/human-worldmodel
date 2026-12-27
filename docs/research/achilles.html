@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>걸음 속도와 아킬레스건의 힘 · Walking speed and Achilles force</title>
+<style>
+:root{font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif;--ink:#163344;--muted:#4a6572;--rule:#c9dadc;--green:#006960;--rust:#af4819;--wash:#ebf5f3;background:#e6eeef;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--green);text-decoration-thickness:.07em;text-underline-offset:.17em}
+a:hover{color:var(--rust)}
+body>input{position:absolute;left:0;width:1px;height:1px;opacity:0}
+#kr:checked~article[lang=en],#en:checked~article[lang=ko]{display:none}
+nav,article{max-width:850px;margin:auto}
+nav,.folio,footer,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{padding:20px 4px}
+nav label{border-radius:6px;cursor:pointer;font-weight:600;padding:5px 12px}
+nav a{margin-right:auto;font-weight:600}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{background:var(--green);color:#fff}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en],a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+article[lang=ko]{word-break:keep-all;overflow-wrap:anywhere}
+section{background:#fff;border-radius:4px;margin:0 auto 28px;padding:38px clamp(22px,5vw,65px) 32px;box-shadow:0 6px 22px #193e4a0b}
+.folio,footer{font-size:.78rem;font-weight:600;color:var(--green)}
+.folio{padding-bottom:10px;border-bottom:2px solid var(--green);letter-spacing:.04em}
+footer{padding-top:10px;border-top:1px solid var(--rule);margin-top:1.5rem;color:var(--muted)}
+.folio span:last-child,footer span:last-child{white-space:nowrap}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,4.35vw,2.28rem);letter-spacing:-.04em;line-height:1.22;margin:1.1rem 0 .78rem;text-wrap:balance}
+h2{margin:1.45rem 0 .34rem;letter-spacing:-.02em;line-height:1.3;font-size:1.35rem}
+p{margin-top:.52rem}
+.lead{font-size:1.11rem;line-height:1.56;color:#274b5a}
+.formula,.note{margin:.85rem 0;background:var(--wash);padding:.62rem 1rem;border-left:3px solid var(--green)}
+.formula b{font:600 1.09rem/1.5 Georgia,serif;color:var(--green)}
+.formula p,.note p{margin:0}
+.legend{justify-content:center;font-weight:600;color:var(--green);font-size:.87rem;margin:.8rem auto 0;gap:2rem}
+.legend span:before{content:"";display:inline-block;width:23px;margin-right:6px;vertical-align:middle;border-top:3px solid}
+.legend span+span{color:var(--rust)}
+.legend span+span:before{border-top-style:dashed}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .axis{font-weight:600}
+.grid{stroke:var(--rule);stroke-width:1}
+.origin{stroke:var(--ink);stroke-width:1.2}
+.slow{color:var(--green)}
+.usual{color:var(--rust)}
+circle{fill:currentColor;stroke:white;stroke-width:1}
+.ci,.trace,.end{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.end{stroke-width:1.25}
+.trace.usual{stroke-dasharray:6 3}
+.forest{width:min(100%,620px);margin:.55rem auto 0}
+.forest text{font-size:15px}
+figcaption,.sources{font-size:.85rem;color:var(--muted);line-height:1.46}
+figcaption{margin-top:.34rem}
+table{margin:1rem 0 .5rem;width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.4;font-variant-numeric:tabular-nums}
+caption{font-weight:600;text-align:left;margin-bottom:.5rem}
+td,th{text-align:right;padding:.36rem .4rem;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+tbody th{font-weight:400}
+thead{color:var(--green);background:var(--wash)}
+td{white-space:nowrap}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:1rem;font-size:.91rem;font-weight:600;margin-top:1.15rem}
+.sources p{margin:.22em 0}
+@media screen and (max-width:870px){nav{padding-inline:17px}section{box-shadow:none}}
+@media screen and (max-width:625px){
+ :root{font-size:16px}
+ section{padding:22px 16px}
+ .plots{grid-template-columns:1fr;margin:auto;max-width:368px}
+ h1{font-size:1.64rem}
+ .forest text{font-size:18px}
+ nav{font-size:.85rem;gap:4px}
+ nav label{padding-inline:6px}
+ table{font-size:clamp(11px,3.1vw,14px)}
+ th,td{padding:.38rem .16rem}
+ caption{font-size:.88rem}
+ .actions{gap:.6rem}
+ .folio,footer{font-size:.74rem}
+}
+@page{size:A4;margin:15mm 17mm}
+@media print {
+ :root{font-size:10.8pt;line-height:1.43;background:#fff;print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{min-height:262mm;border-radius:0;padding:0;margin:0;box-shadow:none;display:flex;flex-direction:column;break-after:page}
+ section:last-child{break-after:auto}
+ h1{font-size:22pt;margin:.85rem 0 .55rem}
+ h2{font-size:14pt;margin-top:1rem}
+ section:first-child p{line-height:1.53}
+ .lead{font-size:11.4pt;line-height:1.43}
+ .formula,.note{margin:.6rem 0}
+ .forest{max-width:550px}
+ .sources{margin-bottom:1rem}
+ .legend{margin:.4rem 0 0}
+ footer{margin-top:auto}
+ .actions{margin-bottom:1rem}
+}
+</style></head>
+<body>
+<input type="radio" id="kr" name="edition" checked>
+<input type="radio" id="en" name="edition">
+<nav><a href="./">← HWM Research</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<article lang="ko"><section>
+<div class="folio"><span>HWM &nbsp; / &nbsp; 21 &nbsp; · &nbsp; 보행과 아킬레스건</span><span>1 / 3</span></div>
+<h1>걷는 속도가 두 배가 되면 아킬레스건의 힘은 어떻게 달라질까?</h1><div class="lead"><p>성인 14명의 느린 보행에서 최대 힘 하나를 알면, 같은 사람이 두 배 속도로 걸을 때 아킬레스건 힘 곡선의 평균 절대오차가 18.8% 줄었다. 느린 보행의 곡선 전체를 그대로 쓰면 오차가 더 작았다.</p></div><h2>두 걸음의 시간을 어떻게 맞출까?</h2><figure><div class="legend"><span>2.5 km/h</span><span>5.0 km/h</span></div>
+<div class="plots"><svg role="img" aria-label="두 속도에서 추정한 아킬레스건 힘의 평균 · 입각기 비율" viewBox="0 0 308 187">
+<text x="14" y="15">N</text><path class="grid" d="M42 131.0h248"/><text x="36" y="135.0" text-anchor="end">0</text><path class="grid" d="M42 80.0h248"/><text x="36" y="84.0" text-anchor="end">1,000</text><path class="grid" d="M42 29.0h248"/><text x="36" y="33.0" text-anchor="end">2,000</text><text x="42.0" y="154" text-anchor="middle">0</text><text x="104.0" y="154" text-anchor="middle">25</text><text x="166.0" y="154" text-anchor="middle">50</text><text x="228.0" y="154" text-anchor="middle">75</text><text x="290.0" y="154" text-anchor="middle">100</text><path class="slow trace" d="M42.00 125.50L44.48 128.55L46.96 130.34L49.44 130.83L51.92 130.97L54.40 131.00L56.88 130.95L59.36 130.59L61.84 129.66L64.32 127.85L66.80 125.58L69.28 123.66L71.76 122.31L74.24 121.52L76.72 120.98L79.20 120.47L81.68 119.84L84.16 119.07L86.64 118.21L89.12 117.20L91.60 116.07L94.08 114.78L96.56 113.57L99.04 112.33L101.52 111.14L104.00 110.31L106.48 109.44L108.96 108.52L111.44 107.34L113.92 105.87L116.40 104.17L118.88 102.28L121.36 100.44L123.84 98.71L126.32 97.08L128.80 95.52L131.28 94.05L133.76 92.67L136.24 91.36L138.72 89.95L141.20 88.49L143.68 87.03L146.16 85.31L148.64 83.67L151.12 82.15L153.60 80.74L156.08 79.42L158.56 78.06L161.04 76.50L163.52 74.71L166.00 72.83L168.48 70.74L170.96 68.54L173.44 66.33L175.92 64.20L178.40 62.22L180.88 60.39L183.36 58.66L185.84 56.90L188.32 55.25L190.80 53.56L193.28 51.83L195.76 50.05L198.24 48.22L200.72 46.53L203.20 44.92L205.68 43.48L208.16 42.18L210.64 41.07L213.12 40.23L215.60 39.55L218.08 38.96L220.56 38.43L223.04 38.02L225.52 37.85L228.00 38.09L230.48 38.69L232.96 39.71L235.44 41.15L237.92 42.74L240.40 44.66L242.88 46.76L245.36 49.32L247.84 52.37L250.32 55.60L252.80 59.45L255.28 63.90L257.76 68.62L260.24 73.79L262.72 79.32L265.20 85.21L267.68 91.41L270.16 97.89L272.64 104.68L275.12 111.12L277.60 116.86L280.08 121.77L282.56 125.40L285.04 127.78L287.52 128.95L290.00 129.41"/><path class="usual trace" d="M42.00 125.38L44.48 127.01L46.96 128.23L49.44 128.88L51.92 129.11L54.40 129.12L56.88 128.97L59.36 128.52L61.84 127.79L64.32 126.85L66.80 125.83L69.28 124.80L71.76 123.76L74.24 122.49L76.72 121.23L79.20 120.11L81.68 119.08L84.16 118.12L86.64 117.03L89.12 115.93L91.60 114.71L94.08 113.45L96.56 112.10L99.04 110.54L101.52 108.94L104.00 107.25L106.48 105.44L108.96 103.87L111.44 102.46L113.92 101.08L116.40 99.85L118.88 98.75L121.36 97.69L123.84 96.58L126.32 95.33L128.80 93.88L131.28 92.26L133.76 90.46L136.24 88.44L138.72 86.30L141.20 84.17L143.68 82.04L146.16 79.93L148.64 77.89L151.12 75.94L153.60 74.20L156.08 72.41L158.56 70.58L161.04 68.62L163.52 66.51L166.00 64.28L168.48 61.82L170.96 59.12L173.44 56.28L175.92 53.45L178.40 50.73L180.88 48.21L183.36 45.81L185.84 43.61L188.32 41.50L190.80 39.44L193.28 37.48L195.76 35.75L198.24 34.15L200.72 32.57L203.20 31.06L205.68 29.61L208.16 28.23L210.64 27.15L213.12 26.08L215.60 25.30L218.08 24.82L220.56 24.61L223.04 24.64L225.52 25.01L228.00 25.71L230.48 26.81L232.96 28.33L235.44 30.35L237.92 32.88L240.40 35.78L242.88 39.22L245.36 43.28L247.84 47.83L250.32 53.07L252.80 58.89L255.28 65.36L257.76 72.46L260.24 80.08L262.72 88.21L265.20 96.57L267.68 104.44L270.16 111.37L272.64 117.54L275.12 122.38L277.60 125.30L280.08 127.01L282.56 128.10L285.04 128.86L287.52 129.40L290.00 129.82"/><circle class="slow" cx="225.52" cy="37.85" r="3.7"/><circle class="usual" cx="220.56" cy="24.61" r="3.7"/>
+<text class="axis" x="164" y="179" text-anchor="middle">입각기 비율 (%)</text>
+</svg><svg role="img" aria-label="두 속도에서 추정한 아킬레스건 힘의 평균 · 접지 후 경과 시간" viewBox="0 0 308 187">
+<text x="14" y="15">N</text><path class="grid" d="M42 131.0h248"/><text x="36" y="135.0" text-anchor="end">0</text><path class="grid" d="M42 80.0h248"/><text x="36" y="84.0" text-anchor="end">1,000</text><path class="grid" d="M42 29.0h248"/><text x="36" y="33.0" text-anchor="end">2,000</text><text x="42.0" y="154" text-anchor="middle">0</text><text x="124.66666666666667" y="154" text-anchor="middle">300</text><text x="207.33333333333334" y="154" text-anchor="middle">600</text><text x="290.0" y="154" text-anchor="middle">900</text><path class="slow end" d="M279.84 117.41V137"/><path class="usual end" d="M206.91 117.82V137"/><path class="slow trace" d="M42.00 125.50L44.38 128.55L46.76 130.34L49.14 130.83L51.51 130.97L53.89 131.00L56.27 130.95L58.65 130.59L61.03 129.66L63.41 127.85L65.78 125.58L68.16 123.66L70.54 122.31L72.92 121.52L75.30 120.98L77.68 120.47L80.05 119.84L82.43 119.07L84.81 118.21L87.19 117.20L89.57 116.07L91.95 114.78L94.32 113.57L96.70 112.33L99.08 111.14L101.46 110.31L103.84 109.44L106.22 108.52L108.59 107.34L110.97 105.87L113.35 104.17L115.73 102.28L118.11 100.44L120.49 98.71L122.86 97.08L125.24 95.52L127.62 94.05L130.00 92.67L132.38 91.36L134.76 89.95L137.13 88.49L139.51 87.03L141.89 85.31L144.27 83.67L146.65 82.15L149.03 80.74L151.40 79.42L153.78 78.06L156.16 76.50L158.54 74.71L160.92 72.83L163.30 70.74L165.67 68.54L168.05 66.33L170.43 64.20L172.81 62.22L175.19 60.39L177.57 58.66L179.94 56.90L182.32 55.25L184.70 53.56L187.08 51.83L189.46 50.05L191.84 48.22L194.21 46.53L196.59 44.92L198.97 43.48L201.35 42.18L203.73 41.07L206.11 40.23L208.48 39.55L210.86 38.96L213.24 38.43L215.62 38.02L218.00 37.85L220.38 38.09L222.75 38.69L225.13 39.71L227.51 41.15L229.89 42.74L232.27 44.66L234.65 46.76L237.02 49.32L239.40 52.37L241.78 55.60L244.16 59.45L246.54 63.90L248.92 68.62L251.29 73.79L253.67 79.32L256.05 85.21L258.43 91.41L260.81 97.89L263.19 104.68L265.56 111.12L267.94 116.86L270.32 121.77L272.70 125.40L275.08 127.78L277.46 128.95L279.84 129.41"/><path class="usual trace" d="M42.00 125.38L43.65 127.01L45.30 128.23L46.95 128.88L48.60 129.11L50.25 129.12L51.89 128.97L53.54 128.52L55.19 127.79L56.84 126.85L58.49 125.83L60.14 124.80L61.79 123.76L63.44 122.49L65.09 121.23L66.74 120.11L68.39 119.08L70.04 118.12L71.68 117.03L73.33 115.93L74.98 114.71L76.63 113.45L78.28 112.10L79.93 110.54L81.58 108.94L83.23 107.25L84.88 105.44L86.53 103.87L88.18 102.46L89.82 101.08L91.47 99.85L93.12 98.75L94.77 97.69L96.42 96.58L98.07 95.33L99.72 93.88L101.37 92.26L103.02 90.46L104.67 88.44L106.32 86.30L107.97 84.17L109.61 82.04L111.26 79.93L112.91 77.89L114.56 75.94L116.21 74.20L117.86 72.41L119.51 70.58L121.16 68.62L122.81 66.51L124.46 64.28L126.11 61.82L127.75 59.12L129.40 56.28L131.05 53.45L132.70 50.73L134.35 48.21L136.00 45.81L137.65 43.61L139.30 41.50L140.95 39.44L142.60 37.48L144.25 35.75L145.90 34.15L147.54 32.57L149.19 31.06L150.84 29.61L152.49 28.23L154.14 27.15L155.79 26.08L157.44 25.30L159.09 24.82L160.74 24.61L162.39 24.64L164.04 25.01L165.69 25.71L167.33 26.81L168.98 28.33L170.63 30.35L172.28 32.88L173.93 35.78L175.58 39.22L177.23 43.28L178.88 47.83L180.53 53.07L182.18 58.89L183.83 65.36L185.47 72.46L187.12 80.08L188.77 88.21L190.42 96.57L192.07 104.44L193.72 111.37L195.37 117.54L197.02 122.38L198.67 125.30L200.32 127.01L201.97 128.10L203.62 128.86L205.26 129.40L206.91 129.82"/><circle class="slow" cx="218.00" cy="37.85" r="3.7"/><circle class="usual" cx="160.74" cy="24.61" r="3.7"/>
+<text class="axis" x="164" y="179" text-anchor="middle">접지 후 경과 시간 (ms)</text>
+</svg></div>
+<figcaption>그림 1. 같은 14명의 평균. 점은 평균 곡선의 최댓값이다. 왼쪽은 각자의 접지 구간을 0–100%로 맞췄다. 오른쪽은 그 평균을 각 속도의 평균 접지 시간으로 환산했다. 발이 떨어진 뒤에는 선을 잇지 않았다.</figcaption></figure><table><caption>표 1. 평균 접지 시간과 평균 곡선의 최대치 · 입각기 내 위치</caption><thead><tr><th scope="col">지표</th><th scope="col">2.5 km/h</th><th scope="col">5.0 km/h</th></tr></thead><tbody><tr><th scope="row">한 발이 지면에 닿은 시간</th><td>863 ms</td><td>598 ms</td></tr>
+<tr><th scope="row">힘</th><td>1,826 N · 74%</td><td>2,086 N · 72%</td></tr>
+<tr><th scope="row">접지 후 길이 변화</th><td>8.72 mm · 74%</td><td>9.73 mm · 73%</td></tr>
+<tr><th scope="row">안정 시 길이 대비 변형률</th><td>3.91 % · 74%</td><td>4.27 % · 73%</td></tr>
+<tr><th scope="row">저장된 탄성 에너지</th><td>6.73 J · 74%</td><td>8.47 J · 72%</td></tr>
+</tbody></table><p>사람마다 힘의 최댓값을 구한 뒤 평균하면 1,928 N에서 2,143 N으로 늘었다. 8명은 증가했고 6명은 감소했다. 각자의 최대 시점이 달라 표 1의 집단 곡선보다 높다.</p><p>평균 힘이 최대인 때는 발이 지면에 닿은 직후부터 각각 약 639 ms와 431 ms다. 느린 걸음에서 힘이 가장 클 때 보통 걸음의 발은 이미 지면을 떠났다. 두 그래프는 같은 자료에서 얻었다.</p><p>힘과 탄성 에너지는 모형으로 추정했다. 그림 1과 표 1은 아래의 연구 B에서 얻었으며, 3D 자세는 별도 보행 자료에서 가져왔다.</p><div class="actions"><a href="../#world/achilles/speeds">두 속도 3D 비교 ↗</a>
+<a href="../#world/achilles">근전도와 한 걸음 ↗</a></div>
+<footer><span>AI 보조 재분석 · 투고 및 동료 심사 전</span><span>KO · v1</span></footer>
+</section><section>
+<div class="folio"><span>HWM &nbsp; / &nbsp; 21 &nbsp; · &nbsp; 보행과 아킬레스건</span><span>2 / 3</span></div>
+<h1>한 값과 한 곡선의 차이</h1><p>서로 다른 두 연구에서 매번 한 사람의 모든 다리와 조건을 빼고 13명으로 기준을 만들었다. 제외한 사람에게서는 출발 조건의 값만 받았다. A는 같은 속도로 걸은 12주 뒤, B는 같은 실험의 다른 보행 속도를 예측했다. 두 집단의 자료와 점수는 따로 계산했다.</p><div class="formula"><b>f(t) = b(t) × (1 + x/m) / 2</b>
+<p>x는 제외한 사람의 최대 힘, m은 나머지 13명의 개인별 최대 힘 평균이다. 기준 b(t)는 A에서 훈련 전 평균, B에서 목표 속도의 평균이다. 사전에 정한 보정은 진폭만 바꾼다.</p></div><table><caption>표 2. 평균 절대오차. 힘은 N, 시점은 입각기 비율의 %p</caption><thead><tr><th scope="col">방법</th><th scope="col">A 곡선</th><th scope="col">B 곡선</th><th scope="col">B 최대</th><th scope="col">B 시점</th></tr></thead><tbody><tr><th scope="row">집단 평균</th><td>236.51</td><td>426.61</td><td>614.42</td><td>3.64</td></tr>
+<tr><th scope="row">절반 보정</th><td>186.23</td><td>346.22</td><td>426.33</td><td>3.64</td></tr>
+<tr><th scope="row">비율 그대로</th><td>190.48</td><td>305.96</td><td>407.92</td><td>3.64</td></tr>
+<tr><th scope="row">이전 곡선</th><td>172.49</td><td>249.37</td><td>376.30</td><td>5.00</td></tr>
+<tr><th scope="row">릿지 회귀</th><td>198.71</td><td>322.46</td><td>420.10</td><td>3.14</td></tr>
+</tbody></table><p>각 곡선의 오차를 입각기 전체에 걸쳐 평균한 뒤 사람별로 같은 비중을 줬다. 절반 보정은 A에서 13명, B에서 9명의 곡선 오차를 줄였다. B에서 개인 곡선을 쓰면 최대 시점 오차는 5.00%p로 커졌다.</p><h2>평균 오차는 얼마나 달라졌나?</h2><figure><div class="forest"><svg viewBox="0 0 590 146" role="img" aria-label="한 값 보정과 집단 평균의 오차 차이"><path class="grid" d="M199.5 8v100"/><text x="199.5" y="131" text-anchor="middle">−150</text><path class="grid" d="M272.5 8v100"/><text x="272.5" y="131" text-anchor="middle">−100</text><path class="grid" d="M345.5 8v100"/><text x="345.5" y="131" text-anchor="middle">−50</text><path class="origin" d="M418.5 8v100"/><text x="418.5" y="131" text-anchor="middle">0</text><text x="453" y="131">N</text><text x="8" y="28">A · 12주 뒤</text><path class="slow ci" d="M308.9 23H385.3"/><circle class="slow" cx="345.1" cy="23" r="5"/><text x="583" y="28" text-anchor="end">−50.29 N</text><text x="8" y="62">B · 2.5 → 5.0</text><path class="slow ci" d="M183.5 57H397.0"/><circle class="slow" cx="301.1" cy="57" r="5"/><text x="583" y="62" text-anchor="end">−80.39 N</text><text x="8" y="96">B · 5.0 → 2.5</text><path class="usual ci" d="M213.2 91H431.2"/><circle class="usual" cx="331.4" cy="91" r="5"/><text x="583" y="96" text-anchor="end">−59.67 N</text></svg></div>
+<figcaption>그림 2. 절반 보정에서 집단 평균의 곡선 오차를 뺀 차이. 음수이면 오차가 줄었다. 사람 단위로 10,000회 재표집한 평균의 2.5–97.5 백분위다.</figcaption></figure><p>A의 변화율은 −21.3% (−75.07 … −22.76 N), B의 2.5 → 5.0은 −18.8% (−160.96 … −14.70 N)였다. 반대 방향의 구간은 −140.61 … 8.70 N으로 0을 포함했다. 각 사람의 예측을 고정한 구간이라 훈련 집합 간 중첩과 재학습의 불확실성은 담지 못한다.</p>
+<footer><span>AI 보조 재분석 · 투고 및 동료 심사 전</span><span>KO · v1</span></footer>
+</section><section>
+<div class="folio"><span>HWM &nbsp; / &nbsp; 21 &nbsp; · &nbsp; 보행과 아킬레스건</span><span>3 / 3</span></div>
+<h1>무엇이 예측을 가능하게 했을까?</h1><h2>A · 같은 사람의 12주 뒤</h2><p>Waugh와 Scott의 성인 14명은 양쪽 다리에 다른 훈련을 했다. 여덟 번의 입각기를 평균한 S1에서 양측을 먼저 합쳐 평균했다. 보행 속도는 평균 1.1 m/s였다. 관절 모멘트와 모멘트팔로 힘을 추정한 100점 곡선이다. 대조군이 없어 훈련의 효과를 분리할 수 없다.</p><p>자료에 정확히 겹치는 힘 곡선 두 쌍이 있었다. 두 사람을 빼고 다시 분석한 오차 감소율은 20.8%였다. 추적 시점의 다리별 최대 힘 평균은 S1의 2,131.1 N과 논문 표의 2,012.7 N 사이에 설명되지 않은 차이가 남는다.</p><h2>B · 같은 실험에서 속도를 바꾸면</h2><p>Kharazi 등은 15명을 조사했다. 느린 걸음 자료가 있는 14명의 9회 평균 입각기를 101점으로 맞췄다. 변형률의 기준은 발바닥 쪽으로 20° 굽혀 이완한 길이다. 속도마다 같은 개인별 이차식으로 늘어난 길이에서 힘을 계산했기에 공통 보정 자체가 예측에 기여했을 수 있다.</p><p>개인 간 짝을 9,999회 섞은 검정은 p = 0.0005였다. 보정과 생물학의 기여를 가릴 수 없다. 변형률만 사용한 오차도 1.063에서 0.931%p로 줄었다. 한 명씩 완전히 뺀 사후 재분석 14회 중 12회에서 공개 기준을 통과했다.</p><p>공개 기준은 곡선 오차가 10% 이상 줄고, 차이의 상한이 0 미만이고, 최대 힘 오차가 커지지 않는 세 조건이다. 계획은 각 점수 계산 전에 저장했다. 외부 등록은 하지 않았다.</p><p>저장 에너지는 자료의 부호를 뒤집었다. 변한 길이에 대해 힘을 적분한 값과 에너지 변화의 제곱평균제곱근오차는 0.08 J와 0.11 J였다. 두 값은 같은 힘 추정에 의존하므로 이 검사는 단위와 부호를 확인하는 데만 썼다.</p><h2>왜 연속 속도를 제공하지 않을까?</h2><p>2.5와 7.2 km/h의 평균 곡선을 섞어 5 km/h를 예측하면 오차가 443.5 N으로, 2.5만 썼을 때의 435.9 N보다 컸다. 세 번째 속도의 파일과 설명도 서로 달랐다. 속도를 연속으로 바꾸는 기능과 역방향 보정은 보류했다.</p><div class="note"><p>개인의 부상 위험이나 훈련 강도를 결정할 수 없다. 다음 검증에는 별도 기관의 재측정 자료와 개인별 곡선 전체를 쓰는 비교법이 필요하다.</p></div><div class="sources">
+<p><b>자료와 재현</b> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 평균·보간·재분석</p>
+<p>A · <a href="https://doi.org/10.1371/journal.pone.0255221">Waugh &amp; Scott, PLOS ONE (2021) · S1</a>
+ · <a href="https://github.com/yj-yu/human-worldmodel/blob/52eb64ae57bd27dc369c494423adedd77bf9694a/tools/evidence/ACHILLES_PROTOCOL.md">계획</a>
+ · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/ACHILLES.md">분석</a></p>
+<p>B · <a href="https://doi.org/10.3390/biology12060872">Kharazi et al., Biology (2023)</a>
+ · <a href="https://doi.org/10.6084/m9.figshare.21075907.v4">Figshare v4</a>
+ · <a href="https://github.com/yj-yu/human-worldmodel/blob/4abcb093b86bc145885796e8a76048470b5f8bbe/tools/evidence/ACHILLES_SPEED_PROTOCOL.md">계획</a>
+ · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/ACHILLES_SPEED.md">분석</a></p>
+</div>
+<footer><span>AI 보조 재분석 · 투고 및 동료 심사 전</span><span>KO · v1</span></footer>
+</section></article>
+<article lang="en"><section>
+<div class="folio"><span>HWM &nbsp; / &nbsp; 21 &nbsp; · &nbsp; Walking and the Achilles tendon</span><span>1 / 3</span></div>
+<h1>What can one slow walk tell us about tendon force at a faster pace?</h1><div class="lead"><p>A single peak from a slow walk reduced mean absolute error in the force profile at twice the speed by 18.8% in 14 adults. Keeping the entire slow profile gave a lower error still.</p></div><h2>Two ways to align a step</h2><figure><div class="legend"><span>2.5 km/h</span><span>5.0 km/h</span></div>
+<div class="plots"><svg role="img" aria-label="Mean estimated force at two speeds · Stance phase" viewBox="0 0 308 187">
+<text x="14" y="15">N</text><path class="grid" d="M42 131.0h248"/><text x="36" y="135.0" text-anchor="end">0</text><path class="grid" d="M42 80.0h248"/><text x="36" y="84.0" text-anchor="end">1,000</text><path class="grid" d="M42 29.0h248"/><text x="36" y="33.0" text-anchor="end">2,000</text><text x="42.0" y="154" text-anchor="middle">0</text><text x="104.0" y="154" text-anchor="middle">25</text><text x="166.0" y="154" text-anchor="middle">50</text><text x="228.0" y="154" text-anchor="middle">75</text><text x="290.0" y="154" text-anchor="middle">100</text><path class="slow trace" d="M42.00 125.50L44.48 128.55L46.96 130.34L49.44 130.83L51.92 130.97L54.40 131.00L56.88 130.95L59.36 130.59L61.84 129.66L64.32 127.85L66.80 125.58L69.28 123.66L71.76 122.31L74.24 121.52L76.72 120.98L79.20 120.47L81.68 119.84L84.16 119.07L86.64 118.21L89.12 117.20L91.60 116.07L94.08 114.78L96.56 113.57L99.04 112.33L101.52 111.14L104.00 110.31L106.48 109.44L108.96 108.52L111.44 107.34L113.92 105.87L116.40 104.17L118.88 102.28L121.36 100.44L123.84 98.71L126.32 97.08L128.80 95.52L131.28 94.05L133.76 92.67L136.24 91.36L138.72 89.95L141.20 88.49L143.68 87.03L146.16 85.31L148.64 83.67L151.12 82.15L153.60 80.74L156.08 79.42L158.56 78.06L161.04 76.50L163.52 74.71L166.00 72.83L168.48 70.74L170.96 68.54L173.44 66.33L175.92 64.20L178.40 62.22L180.88 60.39L183.36 58.66L185.84 56.90L188.32 55.25L190.80 53.56L193.28 51.83L195.76 50.05L198.24 48.22L200.72 46.53L203.20 44.92L205.68 43.48L208.16 42.18L210.64 41.07L213.12 40.23L215.60 39.55L218.08 38.96L220.56 38.43L223.04 38.02L225.52 37.85L228.00 38.09L230.48 38.69L232.96 39.71L235.44 41.15L237.92 42.74L240.40 44.66L242.88 46.76L245.36 49.32L247.84 52.37L250.32 55.60L252.80 59.45L255.28 63.90L257.76 68.62L260.24 73.79L262.72 79.32L265.20 85.21L267.68 91.41L270.16 97.89L272.64 104.68L275.12 111.12L277.60 116.86L280.08 121.77L282.56 125.40L285.04 127.78L287.52 128.95L290.00 129.41"/><path class="usual trace" d="M42.00 125.38L44.48 127.01L46.96 128.23L49.44 128.88L51.92 129.11L54.40 129.12L56.88 128.97L59.36 128.52L61.84 127.79L64.32 126.85L66.80 125.83L69.28 124.80L71.76 123.76L74.24 122.49L76.72 121.23L79.20 120.11L81.68 119.08L84.16 118.12L86.64 117.03L89.12 115.93L91.60 114.71L94.08 113.45L96.56 112.10L99.04 110.54L101.52 108.94L104.00 107.25L106.48 105.44L108.96 103.87L111.44 102.46L113.92 101.08L116.40 99.85L118.88 98.75L121.36 97.69L123.84 96.58L126.32 95.33L128.80 93.88L131.28 92.26L133.76 90.46L136.24 88.44L138.72 86.30L141.20 84.17L143.68 82.04L146.16 79.93L148.64 77.89L151.12 75.94L153.60 74.20L156.08 72.41L158.56 70.58L161.04 68.62L163.52 66.51L166.00 64.28L168.48 61.82L170.96 59.12L173.44 56.28L175.92 53.45L178.40 50.73L180.88 48.21L183.36 45.81L185.84 43.61L188.32 41.50L190.80 39.44L193.28 37.48L195.76 35.75L198.24 34.15L200.72 32.57L203.20 31.06L205.68 29.61L208.16 28.23L210.64 27.15L213.12 26.08L215.60 25.30L218.08 24.82L220.56 24.61L223.04 24.64L225.52 25.01L228.00 25.71L230.48 26.81L232.96 28.33L235.44 30.35L237.92 32.88L240.40 35.78L242.88 39.22L245.36 43.28L247.84 47.83L250.32 53.07L252.80 58.89L255.28 65.36L257.76 72.46L260.24 80.08L262.72 88.21L265.20 96.57L267.68 104.44L270.16 111.37L272.64 117.54L275.12 122.38L277.60 125.30L280.08 127.01L282.56 128.10L285.04 128.86L287.52 129.40L290.00 129.82"/><circle class="slow" cx="225.52" cy="37.85" r="3.7"/><circle class="usual" cx="220.56" cy="24.61" r="3.7"/>
+<text class="axis" x="164" y="179" text-anchor="middle">Stance phase (%)</text>
+</svg><svg role="img" aria-label="Mean estimated force at two speeds · Elapsed from contact" viewBox="0 0 308 187">
+<text x="14" y="15">N</text><path class="grid" d="M42 131.0h248"/><text x="36" y="135.0" text-anchor="end">0</text><path class="grid" d="M42 80.0h248"/><text x="36" y="84.0" text-anchor="end">1,000</text><path class="grid" d="M42 29.0h248"/><text x="36" y="33.0" text-anchor="end">2,000</text><text x="42.0" y="154" text-anchor="middle">0</text><text x="124.66666666666667" y="154" text-anchor="middle">300</text><text x="207.33333333333334" y="154" text-anchor="middle">600</text><text x="290.0" y="154" text-anchor="middle">900</text><path class="slow end" d="M279.84 117.41V137"/><path class="usual end" d="M206.91 117.82V137"/><path class="slow trace" d="M42.00 125.50L44.38 128.55L46.76 130.34L49.14 130.83L51.51 130.97L53.89 131.00L56.27 130.95L58.65 130.59L61.03 129.66L63.41 127.85L65.78 125.58L68.16 123.66L70.54 122.31L72.92 121.52L75.30 120.98L77.68 120.47L80.05 119.84L82.43 119.07L84.81 118.21L87.19 117.20L89.57 116.07L91.95 114.78L94.32 113.57L96.70 112.33L99.08 111.14L101.46 110.31L103.84 109.44L106.22 108.52L108.59 107.34L110.97 105.87L113.35 104.17L115.73 102.28L118.11 100.44L120.49 98.71L122.86 97.08L125.24 95.52L127.62 94.05L130.00 92.67L132.38 91.36L134.76 89.95L137.13 88.49L139.51 87.03L141.89 85.31L144.27 83.67L146.65 82.15L149.03 80.74L151.40 79.42L153.78 78.06L156.16 76.50L158.54 74.71L160.92 72.83L163.30 70.74L165.67 68.54L168.05 66.33L170.43 64.20L172.81 62.22L175.19 60.39L177.57 58.66L179.94 56.90L182.32 55.25L184.70 53.56L187.08 51.83L189.46 50.05L191.84 48.22L194.21 46.53L196.59 44.92L198.97 43.48L201.35 42.18L203.73 41.07L206.11 40.23L208.48 39.55L210.86 38.96L213.24 38.43L215.62 38.02L218.00 37.85L220.38 38.09L222.75 38.69L225.13 39.71L227.51 41.15L229.89 42.74L232.27 44.66L234.65 46.76L237.02 49.32L239.40 52.37L241.78 55.60L244.16 59.45L246.54 63.90L248.92 68.62L251.29 73.79L253.67 79.32L256.05 85.21L258.43 91.41L260.81 97.89L263.19 104.68L265.56 111.12L267.94 116.86L270.32 121.77L272.70 125.40L275.08 127.78L277.46 128.95L279.84 129.41"/><path class="usual trace" d="M42.00 125.38L43.65 127.01L45.30 128.23L46.95 128.88L48.60 129.11L50.25 129.12L51.89 128.97L53.54 128.52L55.19 127.79L56.84 126.85L58.49 125.83L60.14 124.80L61.79 123.76L63.44 122.49L65.09 121.23L66.74 120.11L68.39 119.08L70.04 118.12L71.68 117.03L73.33 115.93L74.98 114.71L76.63 113.45L78.28 112.10L79.93 110.54L81.58 108.94L83.23 107.25L84.88 105.44L86.53 103.87L88.18 102.46L89.82 101.08L91.47 99.85L93.12 98.75L94.77 97.69L96.42 96.58L98.07 95.33L99.72 93.88L101.37 92.26L103.02 90.46L104.67 88.44L106.32 86.30L107.97 84.17L109.61 82.04L111.26 79.93L112.91 77.89L114.56 75.94L116.21 74.20L117.86 72.41L119.51 70.58L121.16 68.62L122.81 66.51L124.46 64.28L126.11 61.82L127.75 59.12L129.40 56.28L131.05 53.45L132.70 50.73L134.35 48.21L136.00 45.81L137.65 43.61L139.30 41.50L140.95 39.44L142.60 37.48L144.25 35.75L145.90 34.15L147.54 32.57L149.19 31.06L150.84 29.61L152.49 28.23L154.14 27.15L155.79 26.08L157.44 25.30L159.09 24.82L160.74 24.61L162.39 24.64L164.04 25.01L165.69 25.71L167.33 26.81L168.98 28.33L170.63 30.35L172.28 32.88L173.93 35.78L175.58 39.22L177.23 43.28L178.88 47.83L180.53 53.07L182.18 58.89L183.83 65.36L185.47 72.46L187.12 80.08L188.77 88.21L190.42 96.57L192.07 104.44L193.72 111.37L195.37 117.54L197.02 122.38L198.67 125.30L200.32 127.01L201.97 128.10L203.62 128.86L205.26 129.40L206.91 129.82"/><circle class="slow" cx="218.00" cy="37.85" r="3.7"/><circle class="usual" cx="160.74" cy="24.61" r="3.7"/>
+<text class="axis" x="164" y="179" text-anchor="middle">Elapsed from contact (ms)</text>
+</svg></div>
+<figcaption>Figure 1. Means for the same 14 people. Dots mark maxima. Left, each stance spans 0–100%. Right, group means on a time scale using each speed’s mean stance duration. Lines stop at toe-off.</figcaption></figure><table><caption>Table 1. Contact time and maxima of mean profiles · phase at maximum</caption><thead><tr><th scope="col">Signal</th><th scope="col">2.5 km/h</th><th scope="col">5.0 km/h</th></tr></thead><tbody><tr><th scope="row">Contact time</th><td>863 ms</td><td>598 ms</td></tr>
+<tr><th scope="row">Force</th><td>1,826 N · 74%</td><td>2,086 N · 72%</td></tr>
+<tr><th scope="row">Length change from contact</th><td>8.72 mm · 74%</td><td>9.73 mm · 73%</td></tr>
+<tr><th scope="row">Strain relative to rest</th><td>3.91 % · 74%</td><td>4.27 % · 73%</td></tr>
+<tr><th scope="row">Stored energy</th><td>6.73 J · 74%</td><td>8.47 J · 72%</td></tr>
+</tbody></table><p>Averaging individual maxima instead gives 1,928 and 2,143 N. Peaks rose for 8 people and fell for 6. The group curve peaks lower because people reach their maxima at different times.</p><p>The two plots use the same measurements. The mean force peaks about 639 and 431 ms after contact. By the slow walk’s peak, the foot at the ordinary speed has already left the ground on this time scale.</p><p>Force and energy are model estimates. Figure 1 and Table 1 use study B below. The 3D poses come from separate gait datasets.</p><div class="actions"><a href="../#world/achilles/speeds">Compare speeds in 3D ↗</a>
+<a href="../#world/achilles">Single stance and EMG ↗</a></div>
+<footer><span>AI-assisted reanalysis · Unsubmitted, no peer review</span><span>EN · v1</span></footer>
+</section><section>
+<div class="folio"><span>HWM &nbsp; / &nbsp; 21 &nbsp; · &nbsp; Walking and the Achilles tendon</span><span>2 / 3</span></div>
+<h1>One number or a whole curve?</h1><p>We excluded all limbs and conditions of one person at a time, trained on 13 others and supplied only that person’s source measurement. A predicts a return at the same speed 12 weeks later. B predicts a different speed within the same session. We analysed the studies separately.</p><div class="formula"><b>f(t) = b(t) × (1 + x/m) / 2</b>
+<p>x is the held-out peak at source and m is the mean source peak in training. Template b(t) is the training group’s baseline in A and its target-speed mean in B. This locked rule changes amplitude alone.</p></div><table><caption>Table 2. Mean absolute errors in N, peak time in stance percentage points</caption><thead><tr><th scope="col">Method</th><th scope="col">A curve</th><th scope="col">B curve</th><th scope="col">B peak</th><th scope="col">B time</th></tr></thead><tbody><tr><th scope="row">Template</th><td>236.51</td><td>426.61</td><td>614.42</td><td>3.64</td></tr>
+<tr><th scope="row">Half adjustment</th><td>186.23</td><td>346.22</td><td>426.33</td><td>3.64</td></tr>
+<tr><th scope="row">Full scaling</th><td>190.48</td><td>305.96</td><td>407.92</td><td>3.64</td></tr>
+<tr><th scope="row">Source curve</th><td>172.49</td><td>249.37</td><td>376.30</td><td>5.00</td></tr>
+<tr><th scope="row">Ridge</th><td>198.71</td><td>322.46</td><td>420.10</td><td>3.14</td></tr>
+</tbody></table><p>We averaged absolute errors over stance, then equally over people. The half adjustment improved curve error for 13 people in A and 9 in B. In B, carrying the individual curve increased peak timing error to 5.00 percentage points.</p><h2>How far did mean errors shift?</h2><figure><div class="forest"><svg viewBox="0 0 590 146" role="img" aria-label="Curve error difference, half adjustment minus template"><path class="grid" d="M199.5 8v100"/><text x="199.5" y="131" text-anchor="middle">−150</text><path class="grid" d="M272.5 8v100"/><text x="272.5" y="131" text-anchor="middle">−100</text><path class="grid" d="M345.5 8v100"/><text x="345.5" y="131" text-anchor="middle">−50</text><path class="origin" d="M418.5 8v100"/><text x="418.5" y="131" text-anchor="middle">0</text><text x="453" y="131">N</text><text x="8" y="28">A · 12 weeks</text><path class="slow ci" d="M308.9 23H385.3"/><circle class="slow" cx="345.1" cy="23" r="5"/><text x="583" y="28" text-anchor="end">−50.29 N</text><text x="8" y="62">B · 2.5 → 5.0</text><path class="slow ci" d="M183.5 57H397.0"/><circle class="slow" cx="301.1" cy="57" r="5"/><text x="583" y="62" text-anchor="end">−80.39 N</text><text x="8" y="96">B · 5.0 → 2.5</text><path class="usual ci" d="M213.2 91H431.2"/><circle class="usual" cx="331.4" cy="91" r="5"/><text x="583" y="96" text-anchor="end">−59.67 N</text></svg></div>
+<figcaption>Figure 2. Mean curve MAE for the half adjustment minus template MAE. Negative favours adjustment. Lines span the 2.5th to 97.5th percentiles of 10,000 paired resamples of people.</figcaption></figure><p>Error declined by 21.3% in A (−75.07 … −22.76 N) and 18.8% for B at 2.5 → 5.0 (−160.96 … −14.70 N). The reverse interval crossed zero (−140.61 … 8.70 N). Fixed predictions leave uncertainty from overlapping training sets and refitting unaccounted for.</p>
+<footer><span>AI-assisted reanalysis · Unsubmitted, no peer review</span><span>EN · v1</span></footer>
+</section><section>
+<div class="folio"><span>HWM &nbsp; / &nbsp; 21 &nbsp; · &nbsp; Walking and the Achilles tendon</span><span>3 / 3</span></div>
+<h1>What makes the signal predictable?</h1><h2>A · A second visit after 12 weeks</h2><p>Waugh and Scott studied 14 adults with different training for each leg. We averaged limbs in S1, which reports 100 samples across eight averaged stances at a mean speed of 1.1 m/s. Force came from joint moment and moment arm. No untreated group isolates a training effect.</p><p>Two pairs of identical force curves occurred within participants. Excluding both people and refitting gave a 20.8% reduction. The discrepancy in mean limb maxima at follow-up remains unresolved (S1, 2,131.1 N versus the published 2,012.7 N).</p><h2>B · Two speeds share a calibration</h2><p>Kharazi et al. studied 15 adults. We aligned the nine-stance averages of the 14 with slow walks to 101 samples. Strain uses relaxed length at 20° plantarflexion. Both speeds use each participant’s same quadratic force–elongation calibration, a possible source of predictability.</p><p>Shuffling pairings 9,999 times gave p = 0.0005 under exchangeability. This cannot separate calibration from biology. For strain alone, MAE fell from 1.063 to 0.931 percentage points. In a post hoc analysis, dropping one person and refitting met release criteria in 12 of 14 runs.</p><p>The release rule required a curve MAE reduction of at least 10%, an upper percentile below zero and no increase in peak MAE. We committed each plan before scoring. Neither was registered externally.</p><p>We reversed the energy sign for storage. Root mean square errors against integrated force over changes in length were 0.08 and 0.11 J. Both quantities use the same underlying force estimate, so this checks units and sign only.</p><h2>Why offer only two speeds?</h2><p>Mixing means at 2.5 and 7.2 km/h to predict 5 km/h gave 443.5 N MAE, worse than using 2.5 alone (435.9 N). The third file and its description also disagree on speed. We withheld continuous speed control and reverse adjustment.</p><div class="note"><p>These results cannot guide injury-risk or exercise decisions. An independent lab should repeat measurements and compare against the entire prior profile.</p></div><div class="sources">
+<p><b>Data and reproducibility</b> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Averaged, resampled and reanalysed</p>
+<p>A · <a href="https://doi.org/10.1371/journal.pone.0255221">Waugh &amp; Scott, PLOS ONE (2021) · S1</a>
+ · <a href="https://github.com/yj-yu/human-worldmodel/blob/52eb64ae57bd27dc369c494423adedd77bf9694a/tools/evidence/ACHILLES_PROTOCOL.md">Plan</a>
+ · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/ACHILLES.md">Analysis</a></p>
+<p>B · <a href="https://doi.org/10.3390/biology12060872">Kharazi et al., Biology (2023)</a>
+ · <a href="https://doi.org/10.6084/m9.figshare.21075907.v4">Figshare v4</a>
+ · <a href="https://github.com/yj-yu/human-worldmodel/blob/4abcb093b86bc145885796e8a76048470b5f8bbe/tools/evidence/ACHILLES_SPEED_PROTOCOL.md">Plan</a>
+ · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/ACHILLES_SPEED.md">Analysis</a></p>
+</div>
+<footer><span>AI-assisted reanalysis · Unsubmitted, no peer review</span><span>EN · v1</span></footer>
+</section></article>
+</body></html>

@@ -274,8 +274,10 @@
     const pulse = S.PulseView.create(host, st, actions);
     const pulseMode = () => S.PulseView.active(st);
     const ankle = S.AchillesView.create(host, st, actions);
-    const calfMode = () => S.AchillesView.active(st);
-    const study = () => (calfMode() ? ankle : pulseMode() ? pulse : heart);
+    const speeds = S.StancePairView.create(host, st, actions);
+    const speedMode = () => S.StancePairView.active(st);
+    const calfMode = () => S.AchillesView.active(st) || speedMode();
+    const study = () => (speedMode() ? speeds : calfMode() ? ankle : pulseMode() ? pulse : heart);
     function chestLayers() {
       const on = chest();
       return { diaphragmOnly: on, airwayOnly: on && !!st.airwayOnly };
@@ -538,6 +540,8 @@
       host.dataset.heart = String(!!st.studyMode);
       host.dataset.pulse = String(pulseMode());
       host.dataset.achilles = String(calfMode());
+      host.dataset.paces = String(speedMode());
+      button('pace-open').hidden = !S.AchillesView.active(st);
       button('difference').disabled = pulseMode() || calfMode();
       button('motion').hidden = calfMode();
       host.dataset.digest = String(digestion.active());
@@ -726,6 +730,7 @@
       heart.tick();
       pulse.tick();
       ankle.tick();
+      speeds.tick();
       const effects = signals();
       stride.update();
       const hadReach = !!st.reach;
@@ -750,7 +755,12 @@
         framePoint(
           center(fitted, selectedLeft && st.pair ? referencePose : walkPose, selectedLeft && st.pair),
         );
-      const quick = coarse || stride.moving() || reach.moving() || sequence.moving();
+      const quick =
+        coarse ||
+        (st.motion && speedMode() && body.info().software) ||
+        stride.moving() ||
+        reach.moving() ||
+        sequence.moving();
       const poses = [referencePose, walkPose];
       let camera = st.studyMode ? study().camera(panelWidth(), el.clientHeight) : st.view;
       if (st.multi && st.stride && walkPose && !st.sequence && !st.reach && !fitted) {
@@ -774,7 +784,7 @@
             ...chestLayers(),
             heart: heart.options(),
             arteries: pulse.options(),
-            achilles: ankle.options(),
+            achilles: speedMode() ? speeds.options() : ankle.options(),
             ...digestion.options(),
             bladder: volume(),
             tractOnly: tract(),
@@ -785,18 +795,20 @@
             delta: st.delta,
             focus: st.focus,
             part: st.part?.id || 0,
-            reference: st.pair
-              ? {
-                  pose: referencePose,
-                  ...digestion.options(true),
-                  bladder: volume(true),
-                  camera: mini?.cameras[0],
-                  beat: st.referenceBeat,
-                  breath: st.referenceBreath,
-                  tidal: st.result.base.data.tidal[st.minute],
-                  effects: [0, 0, 0, 0, 0, 0, 0, 0],
-                }
-              : null,
+            reference: speedMode()
+              ? speeds.reference()
+              : st.pair
+                ? {
+                    pose: referencePose,
+                    ...digestion.options(true),
+                    bladder: volume(true),
+                    camera: mini?.cameras[0],
+                    beat: st.referenceBeat,
+                    breath: st.referenceBreath,
+                    tidal: st.result.base.data.tidal[st.minute],
+                    effects: [0, 0, 0, 0, 0, 0, 0, 0],
+                  }
+                : null,
             cut: st.cut,
             reveal: st.reveal && !st.section,
             plane: sectionPlane(st.section),
@@ -835,7 +847,7 @@
       stride.tick(delta);
       const reaching = reach.moving();
       reach.tick(delta);
-      const toeOff = st.motion && calfMode() && ankle.advance(delta);
+      const toeOff = st.motion && calfMode() && study().advance(delta);
       if (st.motion && !calfMode()) {
         const seconds = pulseMode()
           ? delta * (st.slowPulse ? 0.125 : 1)
@@ -917,7 +929,7 @@
       st.focus = -1;
       sync();
     }
-    const panelWidth = () => el.clientWidth / (st.pair ? 2 : st.multi ? 3 : 1);
+    const panelWidth = () => el.clientWidth / (st.pair || speedMode() ? 2 : st.multi ? 3 : 1);
     function framePoint(target) {
       const w = panelWidth(),
         h = el.clientHeight;
@@ -1015,14 +1027,14 @@
     function zoom(factor, x, y) {
       if (st.organs) return organs.zoom(factor, x, y);
       const cy = st.studyMode ? study().centerY(el.clientHeight) : el.clientHeight / 2;
-      const cx = pulseMode() || calfMode() ? study().centerX(panelWidth()) : panelWidth() / 2;
+      const cx = pulseMode() || calfMode() ? study().centerX(panelWidth(), x) : panelWidth() / 2;
       x ??= cx;
       y ??= cy;
       if (!projection) return;
       const v = st.view,
         k = clip(v.zoom * factor, 0.65, 18) / v.zoom;
       const width = panelWidth();
-      if ((st.pair || st.multi) && x >= width) x %= width;
+      if ((st.pair || st.multi || speedMode()) && x >= width) x %= width;
       v.x += ((x - cx) / projection.scale) * (1 / k - 1);
       v.y -= ((y - cy) / projection.scale) * (1 / k - 1);
       v.zoom *= k;
@@ -1032,7 +1044,7 @@
       if (!p || !projection) return;
       if (st.studyMode) {
         const pos = calfMode()
-          ? ankle.center(p)
+          ? study().center(p)
           : pulseMode()
             ? p.bounds.center
             : S.CardiacMotion.model().point(p.bounds.center, B.wave(st.beat));
@@ -1162,7 +1174,7 @@
           organs.detail(...pos);
           move(true);
         } else if (st.studyMode) {
-          if (calfMode() && st.view.zoom > 1.9) ankle.fit();
+          if (calfMode() && st.view.zoom > 1.9) study().fit();
           else if (st.view.zoom > 1.9)
             st.view = pulseMode() ? S.PulseView.initial() : S.HeartView.initial(st.studyMode);
           else zoom(2.6, ...pos);
@@ -1291,7 +1303,7 @@
     function preset(k) {
       if (st.studyMode) {
         if (pulseMode() || calfMode()) st.delta = st.deltaBeforeStudy ?? false;
-        if (calfMode()) ankle.close();
+        if (calfMode()) study().close();
         st.studyMode = null;
         st.view = S.Footing.home();
       }
@@ -1339,7 +1351,13 @@
         preset(calfMode() ? 'state' : 'chest');
         status();
       }
-      if (ankle.slider(input) || pulse.slider(input) || heart.slider(input) || digestion.slider(input)) {
+      if (
+        speeds.slider(input) ||
+        ankle.slider(input) ||
+        pulse.slider(input) ||
+        heart.slider(input) ||
+        digestion.slider(input)
+      ) {
         set('motion', false);
         render();
         return true;
@@ -1433,8 +1451,9 @@
     }
     function command(k) {
       const artery = k.match(/^pulse-open-(map[0-5]?|current|5|8|15|22|36|38|44|50|48|54|29|45|51)$/);
-      const openingCalf = k === 'achilles-open';
-      if (calfMode() && k === 'achilles-body') {
+      const openingPair = k === 'pace-open';
+      const openingCalf = k === 'achilles-open' || openingPair;
+      if (S.AchillesView.active(st) && k === 'achilles-body') {
         const gait = ankle.gait();
         preset('state');
         if (gait != null && stride.change()) stride.seek(gait);
@@ -1443,6 +1462,7 @@
       }
       if (openingCalf || artery || (k.startsWith('heart-') && S.BodyHeart.modes.includes(k.slice(6)))) {
         const fromGait = st.stride?.phase;
+        const fromCalf = openingCalf && calfMode() ? study().info() : null;
         if (st.pair) command('pair');
         if (st.multi) command('multi');
         if (st.stride) command('stride-stop');
@@ -1456,12 +1476,13 @@
         if (artery || openingCalf) {
           st.deltaBeforeStudy = st.delta;
           st.delta = false;
-          if (openingCalf) ankle.open(fromGait);
+          if (openingPair) speeds.open(fromCalf);
+          else if (openingCalf) ankle.open(fromGait, fromCalf);
           else pulse.open(route);
         } else heart.open(k.slice(6));
         return true;
       }
-      if (ankle.command(k) || pulse.command(k) || heart.command(k)) return true;
+      if (speeds.command(k) || ankle.command(k) || pulse.command(k) || heart.command(k)) return true;
       if (
         st.studyMode &&
         (/^(toggle|solo|inspect|section|chest|reach-begin|digest)-/.test(k) ||
@@ -1758,6 +1779,7 @@
         chest: breath.info(),
         heart: heart.info(),
         achilles: ankle.info(),
+        speeds: speeds.info(),
         pulse: S.PerfusionView.active(st) ? null : pulse.info(),
         perfusion: S.PerfusionView.active(st) ? pulse.info() : null,
         systems: st.multi ? st.systems.slice() : null,

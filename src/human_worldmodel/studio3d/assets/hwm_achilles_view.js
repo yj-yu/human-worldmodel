@@ -149,7 +149,7 @@
       st.pan = false;
       clear();
     }
-    function open(gaitPhase) {
+    function open(gaitPhase, fromCalf = null) {
       actions.play(false);
       wasMoving = st.motion;
       st.studyMode = 'achilles';
@@ -157,17 +157,17 @@
       st.labels = true;
       st.tall = false;
       motion = walk();
-      mode = 'calf';
+      mode = fromCalf?.mode ?? 'calf';
       channel = 'force';
       prior = null;
-      focal = false;
+      focal = !!fromCalf?.focal;
       // Unmeasured swing is not synthesized. The next stance starts at zero.
       phase =
         motion && Number.isFinite(gaitPhase)
           ? gaitPhase <= motion.group.motion.stance
             ? (100 * gaitPhase) / motion.group.motion.stance
             : 0
-          : Z.peaks.force;
+          : (fromCalf?.phase ?? Z.peaks.force);
       fit();
       sig = '';
     }

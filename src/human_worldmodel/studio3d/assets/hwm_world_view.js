@@ -610,6 +610,7 @@
             ${S.LayerViews.toggle(t)}
             </div>
             <div class="w-switch">
+              ${btn('pace-open', t('두 속도의 아킬레스건 비교', 'Compare Achilles at two speeds'), icon('pair', 15) + t('속도 비교', 'Speeds'), '', 'hidden')}
               ${btn('natural', t('해부색', 'Anatomy'))}${btn('difference', t('변화량', 'Changes'))}
               ${btn('pair', t('기준과 현재 조건 나란히 보기 (C)', 'Compare both bodies side by side (C)'), icon('pair', 16) + '<span>' + t('비교', 'Compare') + '</span>')}
             </div>
@@ -635,6 +636,7 @@
             ${S.PulseView.markup(t)}
             ${S.PerfusionView.markup(t)}
             ${S.AchillesView.markup(t)}
+            ${S.StancePairView.markup(t)}
             ${S.LayerViews.guides()}
             ${S.ActionInset.markup(t)}
             ${S.PairOrgans.markup(t)}
@@ -1120,6 +1122,7 @@
   function research(t, topic = '') {
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
+      achilles: ['achilles.html', t('연구와 한계', 'Study')],
       renal: ['renal.html', t('요당 배설률 분석 · 영문', 'Urinary glucose analysis')],
       turn: ['turn.html', t('침대 동작 연구', 'Bed movement study')],
       daytime: ['daytime.html', t('식사 시각과 혈당·인슐린 연구', 'Meal timing, glucose and insulin')],
