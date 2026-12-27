@@ -386,7 +386,7 @@ def main():
         REPORT, json.dumps(study, indent=2, allow_nan=False) + "\n", args.write
     )
     js = """/* Cycling, aggregate quartiles. Sendra-Perez et al., 2023, CC BY 4.0.
- * https://doi.org/10.17632/dhyns2xhpy.1 • tools/evidence/muscle_oxygen.py
+ * DOI 10.17632/dhyns2xhpy.1 • tools/evidence/muscle_oxygen.py
  * Each summary contains Q1, median, Q3 and number of participants.
  */
 globalThis.HWMStudio.MuscleOxygenData="""

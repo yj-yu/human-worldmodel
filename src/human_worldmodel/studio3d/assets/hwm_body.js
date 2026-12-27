@@ -1109,7 +1109,7 @@
     }
     // Cardiac sections, arteries and calf share one dynamic batch.
     // They are mutually exclusive, with fixed topology in each view.
-    let heartVao, heartVertex, heartIndex, heartBatch, heartPhase;
+    let heartVao, heartVertex, heartIndex, heartBatch, heartPhase, legWeights;
     function drawDynamic(frame) {
       const layer = frame.layer;
       const revision = frame.revision ?? frame.pump;
@@ -1124,6 +1124,12 @@
         attributes();
       }
       gl.bindVertexArray(heartVao);
+      // One set of joint weights across all cycling layers. The crank
+      // updates bone uniforms without sending the surfaces every frame.
+      if (layer.weights && legWeights !== layer.weights) {
+        rig.attributes(gl, layer, buffers);
+        legWeights = layer.weights;
+      }
       // Paired speeds use different vertex banks but identical indices.
       if (heartBatch !== layer.indices) {
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, layer.indices, gl.STATIC_DRAW);
@@ -2152,12 +2158,12 @@
     function breathe(s) {
       s.pump = wave(s.beat);
       s.air = expiration(s.breath, s.tidal);
-      s.limb = s.hand ?? s.achilles;
+      s.limb = s.hand ?? s.achilles ?? s.pedaling;
       if (s.limb) {
         if (s.hand) s.plane = s.hand.plane;
         s.levels = [0, 1, 0, 0, 0, 0, 0, 0];
         s.reveal = false;
-        s.pose = null;
+        s.pose = s.pedaling?.pose ?? null;
         s.pump = s.air = 0;
         return;
       }

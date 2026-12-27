@@ -102,9 +102,12 @@
   function transform(m, v) {
     return [0, 1, 2].map((k) => m[k] * v[0] + m[k + 3] * v[1] + m[k + 6] * v[2] + m[k + 9]);
   }
-  function build() {
+  function native() {
     const bytes = achillesRecords ? Uint8Array.from(atob(achillesRecords), (c) => c.charCodeAt(0)) : null;
-    const parts = S.AtlasRenderer.studySurfaces(keys, bytes).map((p) => refine(p));
+    return S.AtlasRenderer.studySurfaces(keys, bytes);
+  }
+  function build() {
+    const parts = native().map((p) => refine(p));
     const { byId } = S.Body.anatomy();
     const count = parts.reduce((n, p) => n + p.n, 0);
     const vertices = new Float32Array(12 * count);
@@ -342,5 +345,5 @@
       }
     `;
   let mesh;
-  S.AchillesMesh = Object.freeze({ modes, material, mesh: () => (mesh ??= build()) });
+  S.AchillesMesh = Object.freeze({ modes, material, native, mesh: () => (mesh ??= build()) });
 })(globalThis.HWMStudio);

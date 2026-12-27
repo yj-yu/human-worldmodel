@@ -2,6 +2,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[실내 자전거와 다리 근육의 산소](https://yj-yu.github.io/human-worldmodel/#world/oxygen)**에서 페달을 돌리며 전신과 다리의 근육·혈관·뼈를 함께 보세요. `실내 자전거 150W 90rpm 12분, 종아리 산소 보여줘`로 모의 일정과 가까운 부하에서 훈련자들의 네 부위 측정값을 비교할 수 있습니다. [일정에 운동 추가하기](docs/82-muscle-oxygen.md) · [혈중 젖산 예측 연구와 한계](https://yj-yu.github.io/human-worldmodel/research/oxygen.html)
+
 **[전신과 오른손을 함께 움직이기](https://yj-yu.github.io/human-worldmodel/#world/hand/b2/body)**에서 어깨와 팔꿈치를 움직이며 손가락을 하나씩 굽혀 보세요. `전신에서 오른손으로 브이 해줘`를 입력해도 됩니다. [손 동작 40개](https://yj-yu.github.io/human-worldmodel/#world/hand) 중 [손목 펴기](https://yj-yu.github.io/human-worldmodel/#world/hand/b14)에서 두 보정본을 바꿔 볼 수 있습니다. 성인 63명의 장갑 신호 평균과 직접 조절한 자세를 구분해 표시합니다. [조작법과 한계](docs/81-hand.md) · [손목 신호와 손가락 예측 연구](https://yj-yu.github.io/human-worldmodel/research/hand.html)
 
 **[같은 사람의 두 보행 속도 비교](https://yj-yu.github.io/human-worldmodel/#world/achilles/speeds)**에서 **입각기**와 **경과 시간**을 번갈아 누르세요. 보통 걸음은 느린 걸음의 힘이 가장 커지기 전에 발이 떨어집니다. [같은 14명의 집단 평균과 힘 추정의 한계](https://yj-yu.github.io/human-worldmodel/research/achilles.html)
@@ -221,7 +223,7 @@
 
 [두 번째 연구](docs/19-sensor-forecast.md)에서는 43명의 270끼로 식후 반응을 학습했습니다. 다른 기관의 58명, 652끼에 시험했을 때 영양 성분을 더 알려주면 두 시점의 평균 절대오차가 0.78 mg/dL 늘었습니다. 기존 생리식에 최근 관측을 반영하는 방법이 이 자료에서 가장 오차가 작았습니다.
 
-[연구 초안 22편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
+[연구 초안 23편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
 
 [혈당을 더 잘 맞추면 인슐린도 맞을까?](https://yj-yu.github.io/human-worldmodel/research/daytime.html)에서는 식사 시각 효과를 학습했을 때 혈당과 인슐린 오차가 왜 다른 방향으로 움직였는지 살펴봅니다. [두 시간 식사 조건의 계산 검토](tools/evidence/DAYTIME_SHAPE.md)와 [데모](https://yj-yu.github.io/human-worldmodel/#world/meal-time)도 함께 볼 수 있습니다.
 

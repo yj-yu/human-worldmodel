@@ -1038,6 +1038,9 @@
       target = { ...layer, vertices: v.slice(), tuples: new Uint32Array(weights.buffer) };
       skinned.set(weights, target);
     }
+    // An isolated layer may select a new subset of the same weighted surface.
+    target.indices = layer.indices;
+    target.triangles = layer.triangles;
     const { vertices: out, tuples } = target,
       bones = pose.bones;
     const colors = Array.from(pose.signal, (x) => rgb(...tint(x)));
@@ -1136,6 +1139,7 @@
     compile,
     displayStride,
     anchor,
+    attach,
     at,
     loop,
     point,

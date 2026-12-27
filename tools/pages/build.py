@@ -107,6 +107,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     body = {
         "hwm_world_data.js", "hwm_digestive_data.js", "hwm_cardiac_data.js",
         "hwm_pulse_mesh.js", "hwm_achilles_mesh.js", "hwm_hand_mesh.js",
+        "hwm_muscle_oxygen_mesh.js", "hwm_muscle_oxygen_data.js",
         "hwm_gait_data.js", "hwm_walkway_motion.js",
         "hwm_achilles_data.js", "hwm_achilles_speeds.js", "hwm_hand_data.js",
     }
@@ -281,6 +282,22 @@ def pulse_records(data: bytes, source: bytes, html: str) -> bytes:
     labels = ["FJ" + v for v in match.group(1).split()]
     if len(labels) != 33 or not {"FJ1846", "FJ3413", "FJ3411", "FJ3427", "FJ2242", "FJ2087"} <= set(labels):
         raise ValueError("Incomplete arterial selection")
+    return base64.b64encode(atlas_records(data, source, labels))
+
+
+def cycling_records(data: bytes, source: bytes, html: str) -> bytes:
+    """Add proximal and vascular records. Reuse the calf module's 67 records."""
+    match = re.search(r"const cyclingIds\s*=\s*'([0-9 ]+)'", html)
+    lower = re.search(r"const achillesIds\s*=\s*'([0-9 ]+)'", html)
+    if not match or not lower:
+        raise ValueError("Missing right leg records")
+    labels = ["FJ" + v for v in match[1].split()]
+    if (
+        len(labels) != 82 or not {"FJ1442", "FJ1395", "FJ2170", "FJ3152"} <= set(labels)
+        or not {"1397", "1439"} <= set(lower[1].split())
+        or set(match[1].split()) & set(lower[1].split())
+    ):
+        raise ValueError("Incomplete cycling selection")
     return base64.b64encode(atlas_records(data, source, labels))
 
 
@@ -467,6 +484,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
                     "hwm_pulse_mesh.js": (b"pulse", pulse_records(decoded, prefix, html)),
                     "hwm_achilles_mesh.js": (b"achilles", achilles_records(decoded, prefix, html)),
                     "hwm_hand_mesh.js": (b"hand", hand_records(decoded, prefix, html)),
+                    "hwm_muscle_oxygen_mesh.js": (b"cycling", cycling_records(decoded, prefix, html)),
                 }
             del decoded
             meshes.append({"script": script, "field": field, "key": key, "pages": pages})
@@ -514,7 +532,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
                  "intake.html", "arrival.html", "rhythm.html", "passage.html",
                  "destination.html", "duration.html", "standing.html", "pupil.html",
                  "outdoor.html", "wrist.html", "flow.html", "night.html", "turn.html",
-                 "nocturnal.html", "daytime.html", "achilles.html", "hand.html", "index.html"):
+                 "nocturnal.html", "daytime.html", "achilles.html", "hand.html", "oxygen.html", "index.html"):
         paper = HERE.parents[1] / "docs" / "research" / name
         (reports / name).write_bytes(paper.read_bytes())
     print(f"Built {revision} with {len(modules)} Studio modules in {len(manifest)} files")

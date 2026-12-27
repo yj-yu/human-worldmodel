@@ -1,12 +1,16 @@
 """Public, aggregate checks. Synthetic rows exercise every refit path."""
 
 import json
+import re
+import subprocess
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from tools.evidence import muscle_oxygen as model
+from tools.evidence import muscle_oxygen_paper as draft
 
 
 def test_repeat_warmup_and_later_stage_are_excluded():
@@ -118,3 +122,41 @@ def test_only_quartiles_and_counts_reach_the_body():
     assert report["eligible"] == sum(r["lactate"][-1] for r in all_stages[2:])
     assert report["primary"]["four-mean_bootstrap"]["omitted"] == 0
     assert report["primary"]["mae"]["recent"] < report["primary"]["mae"]["both"]
+
+
+def test_report_follows_the_packed_medians_and_paired_interval():
+    study, series = draft.load()
+    doc = draft.PAPER.read_text(encoding="utf-8")
+    assert doc == draft.render()
+    assert "default-src 'none'" in doc and "<script" not in doc
+    assert "noindex" in doc
+    primary = study["primary"]
+    for lang in ("ko", "en"):
+        part = doc.split(f'<article lang="{lang}">')[1].split("</article>")[0]
+        assert part.count("<section>") == 4
+        assert "../#world/oxygen" in part and model.DOI in part
+        assert "2499427/tools/evidence/MUSCLE_OXYGEN_PROTOCOL.md" in part
+        for metric in ("mean", "four", "recent", "both"):
+            assert draft.num(primary["mae"][metric], 3) in part
+        for endpoint in primary["four-mean_bootstrap"]["percentiles95"]:
+            assert draft.num(endpoint, 3) in part
+        lines = re.findall(r'<polyline data-site="(\w+)"[^>]*points="([^"]+)"', part)
+        assert sorted(k for k, _ in lines) == sorted(model.SITES)
+        for key, points in lines:
+            i = series["sites"].index(key)
+            values = [row["sites"][i]["delta"][1] for row in series["cohorts"][0]]
+            xy = np.array(
+                [[float(s) for s in point.split(",")] for point in points.split()]
+            )
+            np.testing.assert_array_equal(xy[:, 0], 38 + 46 * np.arange(7))
+            np.testing.assert_allclose(
+                xy[:, 1], 65 - 2.76 * np.array(values), atol=0.0051
+            )
+
+
+def test_cycling_body_measurements_and_schedule_agree():
+    subprocess.run(
+        ["node", str(Path(__file__).with_name("world_muscle_oxygen.cjs"))],
+        check=True,
+        timeout=75,
+    )

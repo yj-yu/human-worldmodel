@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>네 근육의 산소 신호와 혈중 젖산 · Muscle oxygen and blood lactate</title>
+<style>
+:root{font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif;--ink:#163344;--muted:#4a6572;--rule:#c9dadc;--green:#006960;--rust:#af4819;--wash:#ebf5f3;background:#e6eeef;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--green);text-decoration-thickness:.07em;text-underline-offset:.17em}
+a:hover{color:var(--rust)}
+body>input{position:absolute;left:0;width:1px;height:1px;opacity:0}
+#kr:checked~article[lang=en],#en:checked~article[lang=ko]{display:none}
+nav,article{max-width:850px;margin:auto}
+nav,.folio,footer,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{padding:20px 4px}
+nav label{border-radius:6px;cursor:pointer;font-weight:600;padding:5px 12px}
+nav a{margin-right:auto;font-weight:600}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{background:var(--green);color:#fff}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en],a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+article[lang=ko]{word-break:keep-all;overflow-wrap:anywhere}
+section{background:#fff;border-radius:4px;margin:0 auto 28px;padding:38px clamp(22px,5vw,65px) 32px;box-shadow:0 6px 22px #193e4a0b}
+.folio,footer{font-size:.78rem;font-weight:600;color:var(--green)}
+.folio{padding-bottom:10px;border-bottom:2px solid var(--green);letter-spacing:.04em}
+footer{padding-top:10px;border-top:1px solid var(--rule);margin-top:1.5rem;color:var(--muted)}
+.folio span:last-child,footer span:last-child{white-space:nowrap}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,4.35vw,2.28rem);letter-spacing:-.04em;line-height:1.22;margin:1.1rem 0 .78rem;text-wrap:balance}
+h2{margin:1.45rem 0 .34rem;letter-spacing:-.02em;line-height:1.3;font-size:1.35rem}
+p{margin-top:.52rem}
+.lead{font-size:1.11rem;line-height:1.56;color:#274b5a}
+.formula,.note{margin:.85rem 0;background:var(--wash);padding:.62rem 1rem;border-left:3px solid var(--green)}
+.formula b{font:600 1.09rem/1.5 Georgia,serif;color:var(--green)}
+.formula p,.note p{margin:0}
+.legend{justify-content:center;font-weight:600;color:var(--green);font-size:.87rem;margin:.8rem auto 0;gap:2rem}
+.legend span:before{content:"";display:inline-block;width:23px;margin-right:6px;vertical-align:middle;border-top:3px solid}
+.legend span+span{color:var(--rust)}
+.legend span+span:before{border-top-style:dashed}
+.plots{margin-top:.75rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .axis{font-weight:600}
+.grid{stroke:var(--rule);stroke-width:1}
+.origin{stroke:var(--ink);stroke-width:1.2}
+.slow{color:var(--green)}
+.usual{color:var(--rust)}
+circle{fill:currentColor;stroke:white;stroke-width:1}
+.ci,.trace,.end{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.end{stroke-width:1.25}
+.trace.usual{stroke-dasharray:6 3}
+.forest{width:min(100%,620px);margin:.55rem auto 0}
+.forest text{font-size:15px}
+figcaption,.sources{font-size:.85rem;color:var(--muted);line-height:1.46}
+figcaption{margin-top:.34rem}
+table{margin:1rem 0 .5rem;width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.4;font-variant-numeric:tabular-nums}
+caption{font-weight:600;text-align:left;margin-bottom:.5rem}
+td,th{text-align:right;padding:.36rem .4rem;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+tbody th{font-weight:400}
+thead{color:var(--green);background:var(--wash)}
+td{white-space:nowrap}
+section:nth-child(3) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:1rem;font-size:.91rem;font-weight:600;margin-top:1.15rem}
+.sources p{margin:.22em 0}
+@media screen and (max-width:870px){nav{padding-inline:17px}section{box-shadow:none}}
+@media screen and (max-width:625px){
+ :root{font-size:16px}
+ section{padding:22px 16px}
+ .plots{grid-template-columns:1fr;margin:auto;max-width:368px}
+ h1{font-size:1.64rem}
+ .forest text{font-size:18px}
+ nav{font-size:.85rem;gap:4px}
+ nav label{padding-inline:6px}
+ table{font-size:clamp(11px,3.1vw,14px)}
+ th,td{padding:.38rem .16rem}
+ caption{font-size:.88rem}
+ .actions{gap:.6rem}
+ .folio,footer{font-size:.74rem}
+}
+@page{size:A4;margin:15mm 17mm}
+@media print {
+ :root{font-size:11.65pt;line-height:1.43;background:#fff;print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{min-height:262mm;border-radius:0;padding:0;margin:0;box-shadow:none;display:flex;flex-direction:column;break-after:page}
+ section:last-child{break-after:auto}
+ h1{font-size:22pt;margin:.85rem 0 .55rem}
+ h2{font-size:14pt;margin-top:1rem}
+ section:first-child p{line-height:1.53}
+ .lead{font-size:12.45pt;line-height:1.43}
+ .formula,.note{margin:.6rem 0}
+ .forest{max-width:550px}
+ .sources{margin:1rem 0}
+ .legend{margin:.4rem 0 0}
+ footer{margin-top:auto}
+ .actions{margin-bottom:1rem}
+}
+</style></head>
+<body>
+<input type="radio" id="kr" name="edition" checked>
+<input type="radio" id="en" name="edition">
+<nav><a href="./">← HWM Research</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<article lang="ko"><section>
+<div class="folio"><span>연구 초안 23 · 동료 심사 전</span><span>관찰과 예측</span></div>
+<h1>다리 근육의 산소 신호로 다음 단계의 혈중 젖산을 예측할 수 있을까?</h1><p class="lead">자전거 부하가 1에서 2.5 W/kg으로 높아지자 26명 중 16명은 같은 다리의 허벅지 바깥에서 근육 산소포화도(SmO₂)가 내려가고 종아리 안쪽에서는 올라갔다.</p><h2>같은 사람, 다른 부위</h2><p class="">사이클·철인 3종 선수 26명의 공개 자료에서 각자 준비운동 때의 값을 뺐다. 2.5 W/kg에서 가쪽넓은근(VL)의 변화 중앙값은 −16.12%p, 장딴지근 안쪽갈래(GM)는 +6.38%p였다. 앞정강근(TA)은 −3.58%p, 넙다리두갈래근 긴갈래(BF)는 +3.30%p였다.</p><figure><div class="plots"><svg role="img" aria-label="허벅지 바깥과 종아리 안쪽" viewBox="0 0 334 209"><title>허벅지 바깥과 종아리 안쪽</title><text class="axis" x="33" y="15">허벅지 바깥과 종아리 안쪽</text><path class="grid" d="M34 37.400000000000006H317"/><text x="28" y="41.400000000000006" text-anchor="end">10</text><path class="origin" d="M34 65.0H317"/><text x="28" y="69.0" text-anchor="end">0</text><path class="grid" d="M34 92.6H317"/><text x="28" y="96.6" text-anchor="end">−10</text><path class="grid" d="M34 120.19999999999999H317"/><text x="28" y="124.19999999999999" text-anchor="end">−20</text><path class="grid" d="M34 147.8H317"/><text x="28" y="151.8" text-anchor="end">−30</text><path class="grid" d="M34 175.39999999999998H317"/><text x="28" y="179.39999999999998" text-anchor="end">−40</text><text x="38" y="198" text-anchor="middle">1.0</text><text x="84" y="198" text-anchor="middle">1.5</text><text x="130" y="198" text-anchor="middle">2.0</text><text x="176" y="198" text-anchor="middle">2.5</text><text x="222" y="198" text-anchor="middle">3.0</text><text x="268" y="198" text-anchor="middle">3.5</text><text x="314" y="198" text-anchor="middle">4.0</text><path class="trace slow" d="M227 11h14"/><text x="246" y="15">VL</text><polyline data-site="VL" class="trace slow" points="38,65.00 84,74.11 130,86.80 176,109.48 222,135.10 268,156.59 314,175.18"/><circle class="slow" cx="38" cy="65.00" r="3.3"/><circle class="slow" cx="84" cy="74.11" r="3.3"/><circle class="slow" cx="130" cy="86.80" r="3.3"/><circle class="slow" cx="176" cy="109.48" r="3.3"/><circle class="slow" cx="222" cy="135.10" r="3.3"/><circle class="slow" cx="268" cy="156.59" r="3.3"/><circle class="slow" cx="314" cy="175.18" r="3.3"/><path class="trace usual" d="M277 11h14"/><text x="296" y="15">GM</text><polyline data-site="GM" class="trace usual" points="38,65.00 84,57.69 130,49.31 176,47.38 222,65.18 268,80.64 314,100.88"/><circle class="usual" cx="38" cy="65.00" r="3.3"/><circle class="usual" cx="84" cy="57.69" r="3.3"/><circle class="usual" cx="130" cy="49.31" r="3.3"/><circle class="usual" cx="176" cy="47.38" r="3.3"/><circle class="usual" cx="222" cy="65.18" r="3.3"/><circle class="usual" cx="268" cy="80.64" r="3.3"/><circle class="usual" cx="314" cy="100.88" r="3.3"/></svg><svg role="img" aria-label="정강이 앞과 허벅지 뒤" viewBox="0 0 334 209"><title>정강이 앞과 허벅지 뒤</title><text class="axis" x="33" y="15">정강이 앞과 허벅지 뒤</text><path class="grid" d="M34 37.400000000000006H317"/><text x="28" y="41.400000000000006" text-anchor="end">10</text><path class="origin" d="M34 65.0H317"/><text x="28" y="69.0" text-anchor="end">0</text><path class="grid" d="M34 92.6H317"/><text x="28" y="96.6" text-anchor="end">−10</text><path class="grid" d="M34 120.19999999999999H317"/><text x="28" y="124.19999999999999" text-anchor="end">−20</text><path class="grid" d="M34 147.8H317"/><text x="28" y="151.8" text-anchor="end">−30</text><path class="grid" d="M34 175.39999999999998H317"/><text x="28" y="179.39999999999998" text-anchor="end">−40</text><text x="38" y="198" text-anchor="middle">1.0</text><text x="84" y="198" text-anchor="middle">1.5</text><text x="130" y="198" text-anchor="middle">2.0</text><text x="176" y="198" text-anchor="middle">2.5</text><text x="222" y="198" text-anchor="middle">3.0</text><text x="268" y="198" text-anchor="middle">3.5</text><text x="314" y="198" text-anchor="middle">4.0</text><path class="trace slow" d="M227 11h14"/><text x="246" y="15">TA</text><polyline data-site="TA" class="trace slow" points="38,65.00 84,65.78 130,72.08 176,74.89 222,86.99 268,108.84 314,123.70"/><circle class="slow" cx="38" cy="65.00" r="3.3"/><circle class="slow" cx="84" cy="65.78" r="3.3"/><circle class="slow" cx="130" cy="72.08" r="3.3"/><circle class="slow" cx="176" cy="74.89" r="3.3"/><circle class="slow" cx="222" cy="86.99" r="3.3"/><circle class="slow" cx="268" cy="108.84" r="3.3"/><circle class="slow" cx="314" cy="123.70" r="3.3"/><path class="trace usual" d="M277 11h14"/><text x="296" y="15">BF</text><polyline data-site="BF" class="trace usual" points="38,65.00 84,59.66 130,51.94 176,55.89 222,64.54 268,80.87 314,107.50"/><circle class="usual" cx="38" cy="65.00" r="3.3"/><circle class="usual" cx="84" cy="59.66" r="3.3"/><circle class="usual" cx="130" cy="51.94" r="3.3"/><circle class="usual" cx="176" cy="55.89" r="3.3"/><circle class="usual" cx="222" cy="64.54" r="3.3"/><circle class="usual" cx="268" cy="80.87" r="3.3"/><circle class="usual" cx="314" cy="107.50" r="3.3"/></svg></div><figcaption>그림 1. 가로축은 부하(W/kg), 세로축은 준비운동 대비 변화(%p)다. 점은 각 단계의 중앙값이다. 부하가 커지면 관측 인원이 줄어든다.</figcaption></figure><h2>다른 사람의 다음 혈중 젖산 예측</h2><p class="">네 부위의 신호를 이용해 다음 단계의 귓불 혈중 젖산을 예측했다. 한 사람씩 제외하며 학습한 117개 전환에서, 부하별 평균을 썼을 때보다 평균 절대오차가 0.079 mmol/L 작았다. 13명은 나아졌고 13명은 악화됐다.</p><div class="note"><p class="">오차 차이의 95% 부트스트랩 구간은 −0.340 ~ +0.371 mmol/L였다. 이 결과만으로 개인의 혈중 젖산을 추정하기는 어렵다.</p></div><div class="actions"><a href="../#world/oxygen">인체에서 네 부위 비교하기 ↗</a></div>
+<footer><span>Human Worldmodel · SmO₂</span><span>1 / 4</span></footer>
+</section><section>
+<div class="folio"><span>연구 초안 23 · 동료 심사 전</span><span>관측 집단</span></div>
+<h1>누가 마지막 단계에 남았나</h1><p class="">선수 26명(남성 15명, 여성 11명)의 목표 회전수는 분당 90±10회였다. 1 W/kg부터 3분마다 0.5 W/kg씩 부하를 높였다. 우세측 다리 네 곳은 근적외선 분광법으로 2초마다, 귓불 혈중 젖산은 단계 끝 30초 안에 측정했다.</p><p class="">각 단계에서 혈액 표본이 있는 사람 전체와, 일곱 단계의 혈액 표본과 근육 신호 28개 구간을 모두 갖춘 15명을 따로 요약했다.</p><table><caption>표 1. 단계별 중앙값과 같은 15명의 중앙값</caption><thead><tr><th scope="col">W/kg</th><th scope="col">n</th><th scope="col">젖산 전체</th><th scope="col">젖산 15</th><th scope="col">VL 15</th><th scope="col">GM 15</th></tr></thead><tbody><tr><th scope="row">1.0</th><td>26</td><td>1.55</td><td>1.60</td><td>0.0</td><td>0.0</td></tr>
+<tr><th scope="row">1.5</th><td>26</td><td>1.40</td><td>1.40</td><td>−3.8</td><td>1.7</td></tr>
+<tr><th scope="row">2.0</th><td>26</td><td>1.60</td><td>1.50</td><td>−10.2</td><td>4.1</td></tr>
+<tr><th scope="row">2.5</th><td>26</td><td>2.05</td><td>1.80</td><td>−16.1</td><td>5.1</td></tr>
+<tr><th scope="row">3.0</th><td>25</td><td>3.10</td><td>2.70</td><td>−23.6</td><td>3.1</td></tr>
+<tr><th scope="row">3.5</th><td>24</td><td>5.60</td><td>3.90</td><td>−32.2</td><td>−2.7</td></tr>
+<tr><th scope="row">4.0</th><td>16</td><td>6.80</td><td>6.60</td><td>−41.1</td><td>−15.4</td></tr>
+</tbody></table><p class="sources">n은 해당 단계의 채혈 인원이다. 젖산은 mmol/L, VL과 GM은 준비운동 대비 변화(%p)다. 4 W/kg에서 BF 신호는 15명에게만 있다.</p><h2>같은 강도에서도 달라지는 중앙값</h2><p class="">3.5 W/kg의 혈중 젖산 중앙값은 24명에서 5.60 mmol/L였지만 같은 15명으로 좁히면 3.90 mmol/L였다. 끝까지 남은 사람만 고르면 낮은 부하의 분포도 달라진다. 고정 집단은 그림 비교에만 사용했다.</p><h2>개인별 차이를 먼저 구했다</h2><p class="">2.5 W/kg에서 각 사람의 GM 변화에서 VL 변화를 뺐다. 이 차이의 중앙값은 +21.2%p, 중간 절반은 +10.775에서 +30.075%p였다. 이 비교는 부위별 곡선을 본 뒤 선택한 탐색 결과다.</p><div class="note"><p class="">3D 화면의 30초 보기에서는 구간마다 최소 12개 관측값을 요구한다. 같은 15명을 선택해도 신호가 부족한 구간에서는 표시되는 인원이 더 적을 수 있다. 혈액값은 단계마다 한 번만 제시한다.</p></div>
+<footer><span>Human Worldmodel · SmO₂</span><span>2 / 4</span></footer>
+</section><section>
+<div class="folio"><span>연구 초안 23 · 동료 심사 전</span><span>사람 단위 검증</span></div>
+<h1>채혈 전에 알 수 있는 것</h1><p class="">1.5~3.5 W/kg의 각 단계가 끝났을 때 다음 단계에 채취한 혈액의 젖산을 예측했다. 다음 표본이 있는 전환만 평가했다. 한 사람의 전 구간을 빼고 다른 사람들로 학습한 뒤, 제외한 사람의 절대오차를 먼저 평균했다. 마지막에 26명에게 같은 가중치를 줬다.</p><table><caption>표 2. 사람별 평균 절대오차의 평균 (mmol/L)</caption><thead><tr><th scope="col">입력과 방법</th><th scope="col">MAE</th></tr></thead><tbody><tr><th scope="row">부하별 훈련 평균</th><td>1.719</td></tr>
+<tr><th scope="row">부하와 네 부위</th><td>1.641</td></tr>
+<tr><th scope="row">부하별 훈련 중앙값</th><td>1.669</td></tr>
+<tr><th scope="row">부하와 VL</th><td>1.716</td></tr>
+<tr><th scope="row">부하와 네 부위 평균</th><td>1.805</td></tr>
+<tr><th scope="row">직전 혈액값 유지</th><td>1.604</td></tr>
+<tr><th scope="row">직전 값에 평균 증가량 더하기</th><td>1.025</td></tr>
+<tr><th scope="row">부하와 직전 혈액값 및 변화량</th><td>0.727</td></tr>
+<tr><th scope="row">위 혈액 모형에 네 부위 추가</th><td>0.772</td></tr>
+</tbody></table><figure><svg class="forest" role="img" aria-label="네 부위 사용 시 오차 변화" viewBox="0 0 570 79"><title>네 부위 사용 시 오차 변화</title><path class="grid" d="M41.00 23v31"/><text x="41.00" y="72" text-anchor="middle">−0.4</text><path class="grid" d="M163.00 23v31"/><text x="163.00" y="72" text-anchor="middle">−0.2</text><path class="origin" d="M285.00 23v31"/><text x="285.00" y="72" text-anchor="middle">0.0</text><path class="grid" d="M407.00 23v31"/><text x="407.00" y="72" text-anchor="middle">0.2</text><path class="grid" d="M529.00 23v31"/><text x="529.00" y="72" text-anchor="middle">0.4</text><text x="30" y="16">오차 감소</text><text x="540" text-anchor="end" y="16">오차 증가</text><path class="ci slow" d="M77.58 39H511.31M77.58 31v16M511.31 31v16"/><circle class="slow" cx="237.01" cy="39" r="6"/></svg><figcaption>그림 2. 네 부위 모형에서 부하별 평균 모형을 뺀 오차 차이는 −0.079 mmol/L였다. 사람 단위로 10,000회 복원 추출한 뒤 매번 다시 학습했다. 같은 사람의 복제본은 모두 함께 제외했다. 95% 백분위 구간은 −0.340 ~ +0.371이다.</figcaption></figure><h2>최근 혈액값을 알고 있다면</h2><p class="">직전 혈액값과 그 변화량을 넣으면 오차는 0.727 mmol/L였다. 여기에 네 부위를 모두 더했을 때 오차가 0.772으로 커졌다. 9명에서만 오차가 줄었다.</p><p class="">측정 구간을 단계 시작 후 48초 이상 108초 미만으로 앞당긴 민감도 분석에서는 네 부위와 부하별 평균의 오차 차이가 −0.135 mmol/L였다. 두 구간과 비교 모형은 점수 계산 전에 정했다.</p>
+<footer><span>Human Worldmodel · SmO₂</span><span>3 / 4</span></footer>
+</section><section>
+<div class="folio"><span>연구 초안 23 · 동료 심사 전</span><span>재현과 한계</span></div>
+<h1>낮은 강도에서 커진 오차</h1><p class="">네 부위를 넣자 3과 3.5 W/kg에서 오차가 줄었고 2와 2.5 W/kg에서는 커졌다. 운동을 중단할 사람이나 다른 순서의 부하에서도 이 결과가 유지될지는 알 수 없다.</p><table><caption>표 3. 다음 단계 부하별 절대오차 평균 (mmol/L)</caption><thead><tr><th scope="col">W/kg</th><th scope="col">n</th><th scope="col">부하</th><th scope="col">네 부위</th><th scope="col">최근 혈액</th></tr></thead><tbody><tr><th scope="row">2.0</th><td>26</td><td>0.451</td><td>0.712</td><td>0.349</td></tr>
+<tr><th scope="row">2.5</th><td>26</td><td>0.913</td><td>1.055</td><td>0.528</td></tr>
+<tr><th scope="row">3.0</th><td>25</td><td>1.554</td><td>1.279</td><td>0.771</td></tr>
+<tr><th scope="row">3.5</th><td>24</td><td>3.232</td><td>2.708</td><td>1.326</td></tr>
+<tr><th scope="row">4.0</th><td>16</td><td>2.844</td><td>2.843</td><td>0.489</td></tr>
+</tbody></table><h2>신호 처리와 학습</h2><p class="">원신호 69,321건과 운동 중 채혈 185건을 확인했다. 센서마다 2단계 첫 시각을 맞추고 단계 번호와 시각을 함께 검사했다. 각 단계에서 108초 이상 168초 미만에 24건 이상이면 0을 포함해 평균했다. 부위마다 준비운동 및 직전 단계 대비 변화량을 구했다.</p><p class="">훈련 자료로 다음 부하별 평균을 뺀 뒤 각 입력을 RMS(제곱 평균의 제곱근)로 나눴다. 잔차 제곱합에 회귀계수 제곱합의 20배를 더해 최소화하고, 해당 부하의 훈련 평균을 더했다.</p><h2>3D에서 읽을 수 있는 범위</h2><p class="">광학 신호에는 산소 공급과 소비, 피하 조직, 센서 위치가 함께 작용한다. 90 rpm에서 2초는 페달 세 바퀴다. 회전 각도별 신호나 젖산의 발생 부위는 알 수 없다. 다른 양측 자료에서 25명의 신호가 겹쳐 독립 검증에서 제외했다. 부하와 경과 시간도 함께 늘었다. 다음에는 다른 집단에서 두 요인을 분리해 검증해야 한다.</p><div class="sources"><p>Sendra-Perez, Priego-Quesada &amp; Encarnación-Martínez (2023). <a href="https://doi.org/10.17632/dhyns2xhpy.1">자료 v1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://doi.org/10.1088/1361-6579/ad1457">측정 연구</a> · <a href="https://doi.org/10.1007/s00421-024-05593-1">측정 방법</a> · <a href="https://doi.org/10.17632/xp5s77y7zj.2">중복 확인</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/2499427/tools/evidence/MUSCLE_OXYGEN_PROTOCOL.md">분석 계획</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/MUSCLE_OXYGEN.md">재현 절차</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/26e6200/tools/evidence/muscle_oxygen.json">모든 결과</a> · <a href="../#world/oxygen">3D 보기 ↗</a></p></div>
+<footer><span>Human Worldmodel · SmO₂</span><span>4 / 4</span></footer>
+</section></article>
+<article lang="en"><section>
+<div class="folio"><span>Research draft 23 · Before peer review</span><span>Observation</span></div>
+<h1>Can local muscle oxygen anticipate the next blood lactate sample?</h1><p class="lead">As cycling power rose from 1 to 2.5 W/kg, muscle oxygen saturation (SmO₂) fell over the outer thigh and rose over the inner calf of the same leg in 16 of 26 riders.</p><h2>One rider, different sites</h2><p class="">We subtracted each trained adult’s own warm-up value. At 2.5 W/kg the median changes were −16.12 percentage points over vastus lateralis (VL) and +6.38 over medial gastrocnemius (GM). Tibialis anterior (TA) fell by 3.58 points and the long head of biceps femoris (BF) rose by 3.30.</p><figure><div class="plots"><svg role="img" aria-label="Outer thigh and inner calf" viewBox="0 0 334 209"><title>Outer thigh and inner calf</title><text class="axis" x="33" y="15">Outer thigh and inner calf</text><path class="grid" d="M34 37.400000000000006H317"/><text x="28" y="41.400000000000006" text-anchor="end">10</text><path class="origin" d="M34 65.0H317"/><text x="28" y="69.0" text-anchor="end">0</text><path class="grid" d="M34 92.6H317"/><text x="28" y="96.6" text-anchor="end">−10</text><path class="grid" d="M34 120.19999999999999H317"/><text x="28" y="124.19999999999999" text-anchor="end">−20</text><path class="grid" d="M34 147.8H317"/><text x="28" y="151.8" text-anchor="end">−30</text><path class="grid" d="M34 175.39999999999998H317"/><text x="28" y="179.39999999999998" text-anchor="end">−40</text><text x="38" y="198" text-anchor="middle">1.0</text><text x="84" y="198" text-anchor="middle">1.5</text><text x="130" y="198" text-anchor="middle">2.0</text><text x="176" y="198" text-anchor="middle">2.5</text><text x="222" y="198" text-anchor="middle">3.0</text><text x="268" y="198" text-anchor="middle">3.5</text><text x="314" y="198" text-anchor="middle">4.0</text><path class="trace slow" d="M227 11h14"/><text x="246" y="15">VL</text><polyline data-site="VL" class="trace slow" points="38,65.00 84,74.11 130,86.80 176,109.48 222,135.10 268,156.59 314,175.18"/><circle class="slow" cx="38" cy="65.00" r="3.3"/><circle class="slow" cx="84" cy="74.11" r="3.3"/><circle class="slow" cx="130" cy="86.80" r="3.3"/><circle class="slow" cx="176" cy="109.48" r="3.3"/><circle class="slow" cx="222" cy="135.10" r="3.3"/><circle class="slow" cx="268" cy="156.59" r="3.3"/><circle class="slow" cx="314" cy="175.18" r="3.3"/><path class="trace usual" d="M277 11h14"/><text x="296" y="15">GM</text><polyline data-site="GM" class="trace usual" points="38,65.00 84,57.69 130,49.31 176,47.38 222,65.18 268,80.64 314,100.88"/><circle class="usual" cx="38" cy="65.00" r="3.3"/><circle class="usual" cx="84" cy="57.69" r="3.3"/><circle class="usual" cx="130" cy="49.31" r="3.3"/><circle class="usual" cx="176" cy="47.38" r="3.3"/><circle class="usual" cx="222" cy="65.18" r="3.3"/><circle class="usual" cx="268" cy="80.64" r="3.3"/><circle class="usual" cx="314" cy="100.88" r="3.3"/></svg><svg role="img" aria-label="Shin and back of thigh" viewBox="0 0 334 209"><title>Shin and back of thigh</title><text class="axis" x="33" y="15">Shin and back of thigh</text><path class="grid" d="M34 37.400000000000006H317"/><text x="28" y="41.400000000000006" text-anchor="end">10</text><path class="origin" d="M34 65.0H317"/><text x="28" y="69.0" text-anchor="end">0</text><path class="grid" d="M34 92.6H317"/><text x="28" y="96.6" text-anchor="end">−10</text><path class="grid" d="M34 120.19999999999999H317"/><text x="28" y="124.19999999999999" text-anchor="end">−20</text><path class="grid" d="M34 147.8H317"/><text x="28" y="151.8" text-anchor="end">−30</text><path class="grid" d="M34 175.39999999999998H317"/><text x="28" y="179.39999999999998" text-anchor="end">−40</text><text x="38" y="198" text-anchor="middle">1.0</text><text x="84" y="198" text-anchor="middle">1.5</text><text x="130" y="198" text-anchor="middle">2.0</text><text x="176" y="198" text-anchor="middle">2.5</text><text x="222" y="198" text-anchor="middle">3.0</text><text x="268" y="198" text-anchor="middle">3.5</text><text x="314" y="198" text-anchor="middle">4.0</text><path class="trace slow" d="M227 11h14"/><text x="246" y="15">TA</text><polyline data-site="TA" class="trace slow" points="38,65.00 84,65.78 130,72.08 176,74.89 222,86.99 268,108.84 314,123.70"/><circle class="slow" cx="38" cy="65.00" r="3.3"/><circle class="slow" cx="84" cy="65.78" r="3.3"/><circle class="slow" cx="130" cy="72.08" r="3.3"/><circle class="slow" cx="176" cy="74.89" r="3.3"/><circle class="slow" cx="222" cy="86.99" r="3.3"/><circle class="slow" cx="268" cy="108.84" r="3.3"/><circle class="slow" cx="314" cy="123.70" r="3.3"/><path class="trace usual" d="M277 11h14"/><text x="296" y="15">BF</text><polyline data-site="BF" class="trace usual" points="38,65.00 84,59.66 130,51.94 176,55.89 222,64.54 268,80.87 314,107.50"/><circle class="usual" cx="38" cy="65.00" r="3.3"/><circle class="usual" cx="84" cy="59.66" r="3.3"/><circle class="usual" cx="130" cy="51.94" r="3.3"/><circle class="usual" cx="176" cy="55.89" r="3.3"/><circle class="usual" cx="222" cy="64.54" r="3.3"/><circle class="usual" cx="268" cy="80.87" r="3.3"/><circle class="usual" cx="314" cy="107.50" r="3.3"/></svg></div><figcaption>Figure 1. Median within-person change (percentage points) by load (W/kg). Fewer people contribute at higher loads. Lines connect measured stages.</figcaption></figure><h2>A new rider’s next blood sample</h2><p class="">We tested four sensors on 117 transitions, holding out each person in turn. Compared with training means at each power, the model reduced mean absolute error by 0.079 mmol/L. Error fell for 13 people and rose for 13.</p><div class="note"><p class="">The 95% bootstrap interval for the error difference was −0.340 to +0.371 mmol/L. Support for predicting an individual’s lactate from these signals remains limited.</p></div><div class="actions"><a href="../#world/oxygen">Compare the sites in 3D ↗</a></div>
+<footer><span>Human Worldmodel · SmO₂</span><span>1 / 4</span></footer>
+</section><section>
+<div class="folio"><span>Research draft 23 · Before peer review</span><span>Cohorts</span></div>
+<h1>Who reached the last stage?</h1><p class="">The 26 cyclists and triathletes (15 men, 11 women) aimed for 90 ± 10 rpm. Power started at 1 W/kg and increased by 0.5 W/kg every three minutes. Near-infrared spectroscopy sampled four sites on the dominant leg every two seconds. Earlobe blood was sampled in the closing 30 seconds of each stage.</p><p class="">We compared all riders with blood data at each stage to the same 15 with blood at all seven stages and usable signals in all 28 late muscle windows.</p><table><caption>Table 1. Stage medians and the same 15 riders</caption><thead><tr><th scope="col">W/kg</th><th scope="col">n</th><th scope="col">Lac all</th><th scope="col">Lac 15</th><th scope="col">VL 15</th><th scope="col">GM 15</th></tr></thead><tbody><tr><th scope="row">1.0</th><td>26</td><td>1.55</td><td>1.60</td><td>0.0</td><td>0.0</td></tr>
+<tr><th scope="row">1.5</th><td>26</td><td>1.40</td><td>1.40</td><td>−3.8</td><td>1.7</td></tr>
+<tr><th scope="row">2.0</th><td>26</td><td>1.60</td><td>1.50</td><td>−10.2</td><td>4.1</td></tr>
+<tr><th scope="row">2.5</th><td>26</td><td>2.05</td><td>1.80</td><td>−16.1</td><td>5.1</td></tr>
+<tr><th scope="row">3.0</th><td>25</td><td>3.10</td><td>2.70</td><td>−23.6</td><td>3.1</td></tr>
+<tr><th scope="row">3.5</th><td>24</td><td>5.60</td><td>3.90</td><td>−32.2</td><td>−2.7</td></tr>
+<tr><th scope="row">4.0</th><td>16</td><td>6.80</td><td>6.60</td><td>−41.1</td><td>−15.4</td></tr>
+</tbody></table><p class="sources">n counts blood samples at each stage. Lac is blood lactate in mmol/L. VL and GM are changes in percentage points. At 4 W/kg, 15 riders have a usable BF signal.</p><h2>Different medians at the same power</h2><p class="">At 3.5 W/kg the blood median was 5.60 mmol/L in 24 riders and 3.90 in the fixed group. Restricting to completers also changes earlier distributions. The fixed group is for display only.</p><h2>Pairing before pooling</h2><p class="">At 2.5 W/kg we subtracted each rider’s VL change from their GM change. The median paired contrast was +21.2 points (middle half +10.775 to +30.075). We selected this descriptive comparison after inspecting the curves.</p><div class="note"><p class="">The 3D view also offers 30-second windows. Each requires at least 12 readings. Even among the same 15 riders, a short window can have fewer observations. Blood values remain at stage resolution.</p></div>
+<footer><span>Human Worldmodel · SmO₂</span><span>2 / 4</span></footer>
+</section><section>
+<div class="folio"><span>Research draft 23 · Before peer review</span><span>Validation</span></div>
+<h1>What the previous stage tells us</h1><p class="">At the end of each stage from 1.5 to 3.5 W/kg we predicted lactate at the next stage, conditional on a recorded sample. Each test fold excluded one person across all stages. We averaged absolute errors within person, then gave the 26 people equal weight.</p><table><caption>Table 2. Participant-mean absolute error (mmol/L)</caption><thead><tr><th scope="col">Inputs and method</th><th scope="col">MAE</th></tr></thead><tbody><tr><th scope="row">Training mean by load</th><td>1.719</td></tr>
+<tr><th scope="row">Load and four separate sites</th><td>1.641</td></tr>
+<tr><th scope="row">Training median by load</th><td>1.669</td></tr>
+<tr><th scope="row">Load and VL</th><td>1.716</td></tr>
+<tr><th scope="row">Load and four-site average</th><td>1.805</td></tr>
+<tr><th scope="row">Carry forward last blood sample</th><td>1.604</td></tr>
+<tr><th scope="row">Last sample plus mean increment at this load</th><td>1.025</td></tr>
+<tr><th scope="row">Load with recent blood level and change</th><td>0.727</td></tr>
+<tr><th scope="row">Add four sites to the preceding blood model</th><td>0.772</td></tr>
+</tbody></table><figure><svg class="forest" role="img" aria-label="Error change with four sites" viewBox="0 0 570 79"><title>Error change with four sites</title><path class="grid" d="M41.00 23v31"/><text x="41.00" y="72" text-anchor="middle">−0.4</text><path class="grid" d="M163.00 23v31"/><text x="163.00" y="72" text-anchor="middle">−0.2</text><path class="origin" d="M285.00 23v31"/><text x="285.00" y="72" text-anchor="middle">0.0</text><path class="grid" d="M407.00 23v31"/><text x="407.00" y="72" text-anchor="middle">0.2</text><path class="grid" d="M529.00 23v31"/><text x="529.00" y="72" text-anchor="middle">0.4</text><text x="30" y="16">Lower error</text><text x="540" text-anchor="end" y="16">Higher error</text><path class="ci slow" d="M77.58 39H511.31M77.58 31v16M511.31 31v16"/><circle class="slow" cx="237.01" cy="39" r="6"/></svg><figcaption>Figure 2. Four sites minus the power mean gave −0.079 mmol/L. We refit on 10,000 bootstrap samples of people, holding out all copies of a test rider together. The 95% percentile interval was −0.340 to +0.371.</figcaption></figure><h2>When blood values are available</h2><p class="">Recent blood level and change gave an error of 0.727 mmol/L. Adding all four optical sites raised error to 0.772. Only 9 riders improved.</p><p class="">Moving the optical windows to [48, 108) seconds yielded −0.135 mmol/L versus the power mean. We specified both windows and the comparisons before scoring.</p>
+<footer><span>Human Worldmodel · SmO₂</span><span>3 / 4</span></footer>
+</section><section>
+<div class="folio"><span>Research draft 23 · Before peer review</span><span>Replication</span></div>
+<h1>Larger errors at lower loads</h1><p class="">Four sites helped at 3 and 3.5 W/kg and hurt at 2 and 2.5 W/kg. This design cannot predict who stops or how the signals would change under a different order of loads.</p><table><caption>Table 3. Mean absolute error by next load (mmol/L)</caption><thead><tr><th scope="col">W/kg</th><th scope="col">n</th><th scope="col">Power</th><th scope="col">Four</th><th scope="col">Blood</th></tr></thead><tbody><tr><th scope="row">2.0</th><td>26</td><td>0.451</td><td>0.712</td><td>0.349</td></tr>
+<tr><th scope="row">2.5</th><td>26</td><td>0.913</td><td>1.055</td><td>0.528</td></tr>
+<tr><th scope="row">3.0</th><td>25</td><td>1.554</td><td>1.279</td><td>0.771</td></tr>
+<tr><th scope="row">3.5</th><td>24</td><td>3.232</td><td>2.708</td><td>1.326</td></tr>
+<tr><th scope="row">4.0</th><td>16</td><td>2.844</td><td>2.843</td><td>0.489</td></tr>
+</tbody></table><h2>Signals and estimation</h2><p class="">We checked 69,321 raw optical readings and 185 exercise blood samples. We aligned each sensor to its first stage-two reading and checked labels against time. We averaged at least 24 samples in [108, 168) seconds, keeping zeros. Each site supplied changes from warm-up and the preceding stage.</p><p class="">We centered outcomes and features by target power in training. We scaled features by training root mean square and minimized residual sum of squares plus 20 times the sum of squared slopes. We then restored each target’s training mean.</p><h2>Reading the body view</h2><p class="">Oxygen delivery, use, tissue depth and sensor placement all affect the signal. Two seconds span three turns at 90 rpm. Crank-specific responses and sites of lactate production remain unresolved. We found overlapping traces for 25 riders in a bilateral release. An independent cohort should separate power from elapsed time, which increased together here.</p><div class="sources"><p>Sendra-Perez, Priego-Quesada &amp; Encarnación-Martínez (2023). <a href="https://doi.org/10.17632/dhyns2xhpy.1">Data v1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://doi.org/10.1088/1361-6579/ad1457">Study</a> · <a href="https://doi.org/10.1007/s00421-024-05593-1">Methods</a> · <a href="https://doi.org/10.17632/xp5s77y7zj.2">Overlap</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/2499427/tools/evidence/MUSCLE_OXYGEN_PROTOCOL.md">Analysis plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/MUSCLE_OXYGEN.md">Replication</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/26e6200/tools/evidence/muscle_oxygen.json">Results</a> · <a href="../#world/oxygen">3D view ↗</a></p></div>
+<footer><span>Human Worldmodel · SmO₂</span><span>4 / 4</span></footer>
+</section></article>
+</body></html>

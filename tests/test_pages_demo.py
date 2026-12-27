@@ -142,7 +142,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     sources = {name: files[slot][0] for name, slot, *_ in modules}
     for name in ("gait_data", "walkway_motion", "achilles_data", "achilles_speeds", "achilles_mesh"):
         assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
-    for name in ("hand_data", "hand_mesh"):
+    for name in ("hand_data", "hand_mesh", "muscle_oxygen_data", "muscle_oxygen_mesh"):
         assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
     assert sources["hwm_hand_view.js"] != "hwm_body_geometry.js"
     assert sources["hwm_stance_pair_view.js"] != "hwm_body_geometry.js"
@@ -161,7 +161,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "pupil.html", reports / "outdoor.html", reports / "wrist.html",
         reports / "flow.html", reports / "night.html", reports / "turn.html",
         reports / "nocturnal.html", reports / "daytime.html", reports / "achilles.html",
-        reports / "hand.html", reports / "index.html",
+        reports / "hand.html", reports / "oxygen.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -310,6 +310,24 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
             assert packed and not keys and len(native) == 633705
             assert base64.b64decode(packed.group(1), validate=True) == native
             resources[module] = calf.replace(packed.group(0), b"const achillesRecords = '';")
+            module = "hwm_muscle_oxygen_mesh.js"
+            leg = resources[module]
+            ids = re.search(rb"const cyclingIds\s*=\s*'([0-9 ]+)'", leg)
+            assert ids
+            keys = {"FJ" + v for v in ids.group(1).decode().split()}
+            assert len(keys) == 82 and {"FJ1395", "FJ1442"} <= keys
+            assert not keys.intersection({"FJ1397", "FJ1439"})
+            native = bytearray()
+            offset = 0
+            for row in index:
+                if row[0] in keys:
+                    native.extend(raw[offset:offset + row[8]])
+                    keys.remove(row[0])
+                offset += row[8]
+            packed = re.search(rb"const cyclingRecords = '([A-Za-z0-9+/=]+)';", leg)
+            assert packed and not keys and native
+            assert base64.b64decode(packed.group(1), validate=True) == native
+            resources[module] = leg.replace(packed.group(0), b"const cyclingRecords = '';")
             module = "hwm_hand_mesh.js"
             hand = resources[module]
             ids = re.search(rb"const handIds\s*=\s*'([0-9 ]+)'", hand)
@@ -2791,7 +2809,7 @@ def test_whole_body_regions_observe_the_same_day_and_resolve_view_requests_offli
     def check_controls():
         assert page.evaluate("""() => {
           const nav = document.getElementById('w-regions');
-          return nav.clientWidth >= nav.scrollWidth && nav.children.length === 6 &&
+          return nav.clientWidth >= nav.scrollWidth && nav.children.length === 7 &&
             [...nav.children].every(b => {
               const r = b.getBoundingClientRect();
               return r.left >= 0 && r.right <= innerWidth && r.height >= 26 &&
@@ -2802,6 +2820,30 @@ def test_whole_body_regions_observe_the_same_day_and_resolve_view_requests_offli
     for w, h in [(320, 586), (390, 844), (844, 390), (980, 720), (1120, 774), (1360, 860)]:
         page.set_viewport_size({"width": w, "height": h})
         check_controls()
+    # Constrain the actual stage, whose width also varies with the side panels.
+    # Inspect the outer controls too, including the full camera bar in state mode.
+    assert page.evaluate("""() => {
+        const stage=document.querySelector('#hwm-world .w-stage');
+        const original=stage.getAttribute('style'), w=stage.getBoundingClientRect().width;
+        try {
+            for (const width of [305,370,490,570,580,605,625,665,723,734,795,805,890,970]) {
+                stage.style.width=width+'px';
+                const r=stage.getBoundingClientRect();
+                for(const id of ['w-regions','w-camera']){
+                    const area=document.getElementById(id),box=area.getBoundingClientRect();
+                    if(box.left<r.left||box.right>r.right)return false;
+                    for(const el of area.querySelectorAll('button')) {
+                        if(el.offsetWidth && ![...el.children].some(child=>child.getBoundingClientRect().width>1))
+                            return false;
+                    }
+                }
+            }
+            return w>0;
+        } finally {
+            if(original===null)stage.removeAttribute('style');
+            else stage.setAttribute('style',original);
+        }
+    }""")
     original = page.text_content("#w-events")
     for key in ("chest", "digest", "tract", "state"):
         click("region-" + key)
@@ -3052,6 +3094,119 @@ def test_whole_body_hand_glove_peel_replay_and_edits_offline(staged_page):
     assert page.evaluate(diag + ".minute") == 21
     assert requests == []
     assert not any(event.is_set() for event in started.values())
+
+
+def test_whole_body_muscle_oxygen_keeps_crank_measurement_and_day_separate_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1360, "height": 860})
+    page.goto(base + "#world/oxygen", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#w-oxygen[data-dual=true] #wmo-load:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+
+    def read():
+        return page.evaluate(api)
+
+    def oxygen():
+        return read()["oxygen"]
+
+    def click(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    original = page.text_content("#w-events")
+    first = oxygen()
+    assert first["count"] == 149 and first["index"] == 3 and first["site"] == 0
+    assert [d[1] for d in first["delta"]] == [-16.117, 3.3, 6.383, -3.583]
+    assert read()["columns"] == 2
+    assert page.locator('#w-oxygen a[href="./research/oxygen.html"]').is_visible()
+    assert page.locator('#w-regions [aria-pressed=true]').get_attribute("data-w") == "region-oxygen"
+    # Independent orbits, common pose.
+    box = page.locator("#w-surface").bounding_box()
+    for side in (1, 0):
+        x = box["x"] + box["width"] * (0.25 + side / 2)
+        y = box["y"] + box["height"] * 0.37
+        yaw = oxygen()["yaw"]
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x - 32, y + 7)
+        page.mouse.up()
+        assert (oxygen()["yaw"] != yaw) == (side == 0)
+    page.fill("#wmo-crank", "66.7")
+    crank = oxygen()
+    assert crank["phase"] == 66.7 and crank["angle"] != first["angle"]
+    assert crank["anchors"] != first["anchors"] and crank["revision"] == first["revision"]
+    click("oxy-play")
+    page.wait_for_function(api + ".oxygen.phase !== 66.7")
+    click("oxy-play")
+    paused = oxygen()
+    assert not paused["playing"] and paused["delta"] == first["delta"]
+    for mode in ("blood", "bone", "muscle", "sites"):
+        click("oxy-mode-" + mode)
+        assert oxygen()["mode"] == mode and oxygen()["anchors"] == paused["anchors"]
+    click("oxy-site-2")
+    click("oxy-focus")
+    assert oxygen()["focus"] and oxygen()["site"] == 2
+    click("oxy-trace")
+    page.fill("#wmo-seek", "1")
+    assert oxygen()["bin"] == 1 and oxygen()["lactate"] == first["lactate"]
+    assert oxygen()["delta"] != first["delta"]
+    click("oxy-trace")
+    page.fill("#wmo-load", "3.5")
+    assert oxygen()["lactate"][1] == 5.6
+    click("oxy-fixed")
+    assert oxygen()["lactate"][1] == 3.9
+    assert page.locator('[data-w="oxy-append"]').is_disabled()
+    page.fill("#wmo-load", "2.5")
+    assert page.text_content("#w-events") == original and read()["minute"] == 45
+    click("oxy-append")
+    assert oxygen()["appended"] and read()["minute"] == 72
+    assert oxygen()["work"]["watts"] == pytest.approx(179.8)
+    page.fill("#wmo-seek", "1")
+    assert read()["minute"] == 66 and oxygen()["work"]["index"] == 1
+    click("oxy-trace")
+    page.fill("#wmo-seek", "4")
+    assert read()["minute"] == 66 and oxygen()["bin"] == 4
+    for w, h in [(320, 586), (390, 844), (441, 308), (568, 320), (980, 720), (1360, 860)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function(api + f".columns === {1 if h <= 320 else 2}")
+        page.wait_for_function("""() => {
+            const elements=[...document.querySelectorAll('#w-oxygen :is(input,button,a)')]
+               .filter(e=>e.offsetWidth);
+            const nav=document.querySelector('#w-regions').getBoundingClientRect();
+            return elements.length>=20 && document.getElementById('wmo-space').clientHeight>95 &&
+              elements.every(el=>{
+                const r=el.getBoundingClientRect();
+                return r.left>=0 && r.right<=innerWidth && r.bottom<=nav.top &&
+                  [.25,.5,.75].every(t=>el.contains(document.elementFromPoint(r.x+r.width/2,r.top+r.height*t)));
+              });
+        }""")
+        if h <= 320:
+            click("oxy-context")
+            assert oxygen()["avatar"] and oxygen()["phase"] == paused["phase"]
+            click("oxy-context")
+            assert not oxygen()["avatar"]
+    click("oxy-append")
+    assert not oxygen()["appended"] and read()["minute"] == 45
+    assert page.text_content("#w-events") == original
+    click("region-state")
+    assert read()["oxygen"] is None
+    page.fill("#w-prompt", "실내 자전거 150W 90rpm 12분, 종아리 산소 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(api + ".oxygen?.locked")
+    assert read()["minute"] == 12 and oxygen()["site"] == 2
+    assert oxygen()["work"]["watts"] == 150 and oxygen()["work"]["rpm"] == 90
+    assert oxygen()["power"] == 2 and not oxygen()["appended"]
+    click("region-hand")
+    assert read()["oxygen"] is None and read()["hand"] and read()["minute"] == 12
+    click("region-oxygen")
+    assert oxygen()["work"]["watts"] == 150 and page.url == base + "#world/oxygen"
+    assert not read()["shaderErrors"]
+    assert not requests and not any(event.is_set() for event in started.values())
 
 
 def test_whole_body_hand_two_orbits_share_the_same_articulation_offline(staged_page):

@@ -730,6 +730,28 @@
     ['state', [], '전신|몸전체|전신상태|whole body|full body|body'],
     [
       'state',
+      ['oxy-open'],
+      '근육산소|근육산소포화도|다리근육산소|사이클근육산소|자전거근육산소|자전거젖산|운동중근육산소|운동중젖산|혈중젖산|젖산|muscle oxygen|muscle oxygenation|cycling muscles|blood lactate|leg oxygen',
+    ],
+    [
+      'state',
+      ['oxy-open', 'oxy-site-0'],
+      '허벅지근육산소|허벅지산소|허벅지바깥쪽산소|외측광근산소|가쪽넓은근|vastus lateralis|thigh oxygen',
+    ],
+    [
+      'state',
+      ['oxy-open', 'oxy-site-1'],
+      '넙다리두갈래근|대퇴이두근산소|허벅지뒤쪽산소|biceps femoris|hamstring oxygen',
+    ],
+    [
+      'state',
+      ['oxy-open', 'oxy-site-2'],
+      '장딴지근산소|종아리근육산소|종아리산소|종아리안쪽산소|비복근산소|calf oxygen|medial gastrocnemius',
+    ],
+    ['state', ['oxy-open', 'oxy-site-3'], '앞정강근|정강이산소|전경골근산소|shin oxygen|tibialis anterior'],
+    ['state', ['oxy-open', 'oxy-mode-blood'], '다리혈관|사이클다리혈관|leg vessels|leg blood vessels'],
+    [
+      'state',
       ['achilles-open'],
       '아킬레스건|오른쪽아킬레스건|종아리|종아리근육|종아리힘줄|achilles|achilles tendon|right achilles tendon|calf muscles|calf',
     ],
@@ -958,7 +980,7 @@
       const ko = clause
         .replace(/ /g, '')
         .match(
-          /^(?:전신에서|몸에서)?([가-힣]+?)(?:을|를|으로|로)?(?:보여(?:줘|주세요|줄래)|보기|열어(?:줘|주세요)|확대(?:해(?:줘|주세요))?|돌아가(?:기|줘)?)$/u,
+          /^(?:전신에서|몸에서)?([가-힣]+?)(?:을|를|으로|로)?(?:보여(?:줘|주세요|줄래)|보기|볼래|열어(?:줘|주세요)|확대(?:해(?:줘|주세요))?|돌아가(?:기|줘)?)$/u,
         );
       const en = clause.match(
         /^(?:please )?(?:show(?: me)?|open|view|zoom (?:in )?on|go back to) (?:the )?([a-z ]+?)(?: on the body)?(?: please)?$/u,
@@ -1109,7 +1131,9 @@
       st.studyMode &&
       compact.matches &&
       root.matchMedia(
-        S.HandView.active(st) ? '(max-width:940px)' : '(min-height:541px) and (max-height:732px)',
+        S.HandView.active(st) || S.MuscleOxygenView.active(st)
+          ? '(max-width:940px)'
+          : '(min-height:541px) and (max-height:732px)',
       ).matches;
     function layout() {
       const mobile = compact.matches;
@@ -2156,6 +2180,22 @@
       clearTimeout(updateTimer);
       updateTimer = setTimeout(() => compute(false, true), 70);
     }
+    function addCycling(index) {
+      const trial = S.MuscleOxygen.ramp(st, st.minute, index);
+      if (trial.error) {
+        toast(errorText(trial.error, st.l));
+        return null;
+      }
+      remember();
+      st.example = null;
+      st.editing = -1;
+      st.events = [...st.events, ...trial.steps];
+      st.assumed = [...st.assumed, ...trial.steps.map(() => [])];
+      st.minute = trial.end;
+      st.metric = 'oxygen';
+      compute();
+      return { start: trial.start, index, snapshot: st.history.at(-1), events: st.events };
+    }
     function add(kind) {
       const spec = D.events[kind];
       if (!spec) return;
@@ -2546,6 +2586,8 @@
       }
     }
     function command(k, node) {
+      if (k === 'region-oxygen' || k === 'detail-oxygen') return command('oxy-open');
+      if (k === 'oxy-wide') return command('expand');
       if (k === 'region-hand' || k === 'detail-hand') return command('hand-open');
       if (k === 'hand-wide') return command('expand');
       if (k === 'pace-wide') return command('expand');
@@ -2730,7 +2772,8 @@
       else if (k === 'pancreas-study' && S.Pancreas.keys.includes(st.part?.key))
         panels.open('challenge-lab', { pancreas: true, structure: st.part.key });
       else if (stage.command(k)) {
-        if ((k === 'achilles-open' || k === 'pace-open') && st.metric !== 'stepRate')
+        if (k === 'oxy-open' && st.metric !== 'oxygen') metric('oxygen', false);
+        else if ((k === 'achilles-open' || k === 'pace-open') && st.metric !== 'stepRate')
           metric('stepRate', false);
         else if (S.PulseView.active(st) && k.startsWith('pulse-open-') && st.metric !== 'flow')
           metric('flow', false);
@@ -2866,6 +2909,11 @@
           command('multi');
           action('multi').focus({ preventScroll: true });
         }
+        return;
+      }
+      if (e.key === 'Escape' && S.MuscleOxygenView.active(st)) {
+        command('oxy-back');
+        $('surface').focus({ preventScroll: true });
         return;
       }
       if (e.key === 'Escape' && S.HandView.active(st)) {
@@ -3130,6 +3178,9 @@
         layer,
         command,
         play,
+        setTime,
+        addCycling,
+        undo,
         layersChanged: () => {
           if (
             st.active &&
@@ -3143,6 +3194,7 @@
                 '#world/heart',
                 '#world/pulse',
                 '#world/perfusion',
+                '#world/oxygen',
                 '#world/achilles',
                 '#world/achilles/speeds',
                 '#world/digest',
@@ -3263,25 +3315,27 @@
       homeHash();
     }
     function homeHash() {
-      const next = S.HandView.active(st)
-        ? '#world/hand' +
-          (st.handAction === 'B5' ? '' : '/' + st.handAction.toLowerCase()) +
-          (st.handBody ? '/body' : '')
-        : S.StancePairView.active(st)
-          ? '#world/achilles/speeds'
-          : S.AchillesView.active(st)
-            ? '#world/achilles'
-            : S.PerfusionView.active(st)
-              ? '#world/perfusion'
-              : S.PulseView.active(st)
-                ? '#world/pulse'
-                : st.studyMode
-                  ? '#world/heart'
-                  : st.multi
-                    ? '#world/layers'
-                    : ['tract', 'chest', 'digest'].includes(st.preset)
-                      ? '#world/' + st.preset
-                      : '#world';
+      const next = S.MuscleOxygenView.active(st)
+        ? '#world/oxygen'
+        : S.HandView.active(st)
+          ? '#world/hand' +
+            (st.handAction === 'B5' ? '' : '/' + st.handAction.toLowerCase()) +
+            (st.handBody ? '/body' : '')
+          : S.StancePairView.active(st)
+            ? '#world/achilles/speeds'
+            : S.AchillesView.active(st)
+              ? '#world/achilles'
+              : S.PerfusionView.active(st)
+                ? '#world/perfusion'
+                : S.PulseView.active(st)
+                  ? '#world/pulse'
+                  : st.studyMode
+                    ? '#world/heart'
+                    : st.multi
+                      ? '#world/layers'
+                      : ['tract', 'chest', 'digest'].includes(st.preset)
+                        ? '#world/' + st.preset
+                        : '#world';
       try {
         root.history.replaceState(root.history.state, '', next);
       } catch {
@@ -3302,6 +3356,7 @@
               '#world/heart',
               '#world/pulse',
               '#world/perfusion',
+              '#world/oxygen',
               '#world/achilles',
               '#world/achilles/speeds',
               '#world/digest',
@@ -3343,6 +3398,8 @@
           if (!S.HandView.active(st)) command('hand-open');
           if (st.handAction !== gesture) command('hand-act-' + gesture);
           if (!!st.handBody !== withBody) command('hand-body');
+        } else if (system === 'oxygen') {
+          if (!S.MuscleOxygenView.active(st)) command('oxy-open');
         } else if (system === 'achilles/speeds') {
           if (!S.StancePairView.active(st)) command('pace-open');
         } else if (system === 'achilles') {
