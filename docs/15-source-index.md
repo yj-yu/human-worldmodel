@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 461건 · 논문 353건 · 데이터셋 73건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
+전체 463건 · 논문 354건 · 데이터셋 74건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -418,7 +418,9 @@
 | 2025 · 계산 근거 | Vancanneyt · [Automatic detection of human gait events: a simple but versatile 3D algorithm.](https://doi.org/10.1186/s12984-025-01544-9) · J Neuroeng Rehabil · [PMID 40361153](https://pubmed.ncbi.nlm.nih.gov/40361153/) · [PMC12077026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12077026/) · `10.1186/s12984-025-01544-9` | 발 표지가 제한된 상황에서 쓰는 보행 접촉 판정법의 근거입니다. |
 | 2025 · 배경 | Zampier · [Accuracy and Inter-Subject Variability of Gait Event Detection Methods Based on Optical and Inertial Motion Capture.](https://doi.org/10.3390/s25247652) · Sensors (Basel) · [PMID 41471647](https://pubmed.ncbi.nlm.nih.gov/41471647/) · [PMC12736683](https://pmc.ncbi.nlm.nih.gov/articles/PMC12736683/) · `10.3390/s25247652` | 접지 사건을 추정할 때 사람에 따른 오차를 살핍니다. |
 | 2024 · 배경 | Ferber · [A Biomechanical Dataset of 1,798 Healthy and Injured Subjects During Treadmill Walking and Running.](https://doi.org/10.1038/s41597-024-04011-7) · Sci Data · [PMID 39543120](https://pubmed.ncbi.nlm.nih.gov/39543120/) · [PMC11564798](https://pmc.ncbi.nlm.nih.gov/articles/PMC11564798/) · `10.1038/s41597-024-04011-7` | 건강하거나 부상이 있는 1,798명의 걷기와 달리기 자료입니다. 별도 기관에서 관절각을 평가할 후보입니다. |
+| 2023 · 원자료 | Kharazi · [Contractile work and biarticular mechanisms of the triceps surae muscles facilitate net ankle mechanical work at high walking speeds](https://doi.org/10.6084/m9.figshare.21075907.v4) · figshare · `10.6084/m9.figshare.21075907.v4` | 시속 2.5와 5 km 보행에서 같은 14명의 입각기 곡선을 짝지었습니다. |
 | 2023 · 원자료 | Fukuchi · [A public data set of running biomechanics and the effects of running speed on lower extremity kinematics and kinetics](https://doi.org/10.6084/m9.figshare.4543435.v5) · figshare · `10.6084/m9.figshare.4543435.v5` | 달리기의 관절각, 접지, 분당 걸음 수를 학습하고 평가하는 공개 자료입니다. 논문의 28명 외에 후속 파일이 있습니다. |
+| 2023 · 원자료 | Kharazi · [Contractile Work of the Soleus and Biarticular Mechanisms of the Gastrocnemii Muscles Increase the Net Ankle Mechanical Work at High Walking Speeds.](https://doi.org/10.3390/biology12060872) · Biology (Basel) · [PMID 37372156](https://pubmed.ncbi.nlm.nih.gov/37372156/) · [PMC10295290](https://pmc.ncbi.nlm.nih.gov/articles/PMC10295290/) · `10.3390/biology12060872` | 보행 속도에 따라 힘줄의 변위와 탄성 에너지를 비교했습니다. 힘은 개인별 힘과 연장량의 관계에서 추정합니다. |
 | 2021 · 배경 | Akl · [Muscle Co-Activation around the Knee during Different Walking Speeds in Healthy Females.](https://doi.org/10.3390/s21030677) · Sensors (Basel) · [PMID 33498231](https://pubmed.ncbi.nlm.nih.gov/33498231/) · [PMC7863926](https://pmc.ncbi.nlm.nih.gov/articles/PMC7863926/) · `10.3390/s21030677` | 보행 속도와 무릎 근육의 동시 활성에 관한 배경 자료입니다. |
 | 2021 · 원자료 | Waugh · [Substantial Achilles adaptation following strength training has no impact on tendon function during walking.](https://doi.org/10.1371/journal.pone.0255221) · PLoS One · [PMID 34324575](https://pubmed.ncbi.nlm.nih.gov/34324575/) · [PMC8320898](https://pmc.ncbi.nlm.nih.gov/articles/PMC8320898/) · `10.1371/journal.pone.0255221` | 14명 양측의 보행 지지기 자료입니다. 초음파 기반 아킬레스건 변위와 근전도, 역동역학으로 추정한 힘을 구분합니다. |
 | 2020 · 원자료 | Moissenet · [A multimodal dataset of human gait at different walking speeds established on injury-free adult participants](https://doi.org/10.6084/m9.figshare.7734767.v8) · figshare · `10.6084/m9.figshare.7734767.v8` | 보행로의 C3D 기록에서 다섯 속도의 주기와 자세를 구했습니다. |
