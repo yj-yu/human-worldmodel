@@ -178,6 +178,43 @@
       }
     }
   }
+  // Remote groves also include the bank approaches below the bridges.
+  // The surveyed bridge polygon diverges from the drawn deck at either
+  // landing. Use the same station lines as the two road meshes, including
+  // the footways. Low planting still fits under the spans.
+  function crownLimit(g) {
+    const sides = [];
+    for (const { p, width } of S.HanBridges.carriageways(g)) {
+      const r = width * 0.5 + (g.nodeul ? 4 : 3.95);
+      const line = p.map(([x, , z]) => [x, z]);
+      for (let i = 1; i < line.length; i++) {
+        const a = line[i - 1],
+          b = line[i];
+        sides.push({
+          a,
+          b,
+          r,
+          minX: Math.min(a[0], b[0]) - r,
+          minZ: Math.min(a[1], b[1]) - r,
+          maxX: Math.max(a[0], b[0]) + r,
+          maxZ: Math.max(a[1], b[1]) + r,
+        });
+      }
+    }
+    const ceiling = g.nodeul ? 10 : 8;
+    return (x, y, z, w, h) => {
+      if (y + h < ceiling) return w;
+      for (const edge of sides) {
+        const reach = 0.53 * w + 0.28;
+        if (x < edge.minX - reach || x > edge.maxX + reach || z < edge.minZ - reach || z > edge.maxZ + reach)
+          continue;
+        const room = P.edgePoint([x, z], edge.a, edge.b).d - edge.r;
+        w = Math.min(w, (room - 0.28) / 0.53);
+        if (w <= 0) break;
+      }
+      return w;
+    };
+  }
   function create(g) {
     const soil = S.HanCity.soil(g);
     const plant = (p) => (p[1] === g.ground ? [p[0], soil, p[2]] : p);
@@ -189,6 +226,7 @@
       riverside = [];
     const seeds = random(413338);
     function farTree(x, y, z, w, h, tint, tile) {
+      if (fitCrown(x, y, z, w, h) < w || roadbed(x, z)) return;
       if (g.urban && S.HanIchon && h > 0) {
         const height = S.HanIchon.canopy(g, x, z, h);
         if (height < h - 0.01) {
@@ -212,6 +250,7 @@
       barriers = [];
     const select = () => colors[Math.floor(rand() * colors.length)];
     const decks = (g.nodeul ? [880047957, 880047958] : [872068120]).map(g.way);
+    const fitCrown = crownLimit(g);
     const roadbed = (x, z) => decks.some((poly) => inside([x, z], poly));
     const roads = [];
     for (const [, width, ...coords] of g.data.roads) {
@@ -246,7 +285,7 @@
       return false;
     }
     function tree(p, h, k = 0, shade = select(), w = 0, bark = null) {
-      trees.push({
+      const tree = {
         p: plant(p),
         h,
         k,
@@ -254,7 +293,9 @@
         bark,
         w: w || h * (k === 2 ? 0.42 : 0.68 + rand() * 0.34),
         seed: rand(),
-      });
+      };
+      tree.w = fitCrown(...tree.p, tree.w, h);
+      if (tree.w >= h * 0.26) trees.push(tree);
     }
     function cover(p, h, k = 4, w = h * (1.28 + rand() * 1.02), c = 0xd8dfb3) {
       clumps.push({ p: plant(p), h, k, w, c });

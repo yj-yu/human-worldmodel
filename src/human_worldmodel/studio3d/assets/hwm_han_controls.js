@@ -271,12 +271,14 @@
  <p>${t('경사·계단과 집에서 공원까지 이동은 계산에서 제외합니다. 공기질은 집의 실외 설정을 따릅니다.', 'Grade, stairs and travel to the park are excluded. PM₂.₅ uses the home outdoor setting.')}</p>
  ${button('vital-csv', t('전체 경로 변화량 CSV', 'Full course readings CSV'), icon('export', 16) + t('전체 경로 수치 CSV', 'Full course readings CSV'))}`;
   }
-  const viewGroup = (v) => (v?.visitor?.vessel ? 'boat' : v?.visitor ? 'visitor' : 'view');
+  const viewGroup = (v) =>
+    v?.visitor?.vessel ? 'boat' : v?.visitor ? 'visitor' : v?.bridge ? 'bridge' : 'view';
   function views(list, current, t) {
     return (
       [
         ['boat', t('한강 유람선 · 가상 운항', 'River cruise · Simulation')],
         ['visitor', t('산책객 동행', 'Follow a visitor')],
+        ['bridge', t('다리 가까이', 'Bridge details')],
         ['view', t('강과 다리', 'River & bridges')],
       ]
         .map(([group, label]) => {

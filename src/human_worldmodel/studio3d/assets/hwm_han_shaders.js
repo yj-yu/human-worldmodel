@@ -956,6 +956,39 @@ void main(){
     emission=(smoothstep(.71,.77,light)*(.42+.54*block)+.095*block)*q;
     shine=specular(n,ray,46.)*q+pow(1.-abs(dot(ray,n)),4.)*.18*q;
    }
+ }else if(A==76){
+   // Rolled flanges and the vertical lap joints have rows of heads.
+   vec2 edge=abs(fract(U/vec2(2.34,1.11)+.5)-.5)*vec2(2.34,1.11);
+   float line=1.-smoothstep(.01,.04,min(edge.x,edge.y));
+   vec2 cell=fract(U*vec2(8.54,8.1)+.5)-.5;
+   float pins=1.-smoothstep(.08,.152,min(edge.x,edge.y));
+   float head=length(cell);
+   float near=1.-smoothstep(.009,.092,max(fwidth(U.x),fwidth(U.y)));
+   float seam=1.-smoothstep(.076,.11,edge.x);
+   float light=mix(-.23,.31,smoothstep(-.11,.14,-cell.y));
+   float rivet=(light-.11)*(1.-smoothstep(.13,.26,head));
+   col*=1.+variation*.108-.11*seam+near*(-.205*line+pins*rivet);
+   shine=.38*specular(n,ray,31.);
+ }else if(A==77){
+   // Lime wash and sediment at the waterline, seams and runoff above.
+   vec2 u=vec2(P.x+.73*P.z,P.y);
+   float bleed=texture(uNoise,u*vec2(.022,.0022)).g;
+   float stain=texture(uNoise,P.xz*.011).r;
+   float wet=1.-smoothstep(.09,.68,P.y-.19*stain);
+   float tide=1.-smoothstep(.025,.09,abs(P.y-.79-.073*bleed));
+   float course=abs(fract((P.y-.06)*.636)-.5);
+   float seam=(1.-smoothstep(.002,.009,course))*(1.-smoothstep(.006,.061,fwidth(P.y)));
+   col*=.903+.128*stain+.089*bleed-.14*seam-.042*grainy;
+   col=mix(col,vec3(.27,.282,.192),.58*wet+.18*tide);
+ }else if(A==78){
+   // Local quartz flakes with a finer mica grain. The coarser cloudy
+   // component stays continuous at the joints between blocks.
+   float q=texture(uNoise,U*.744).a;
+   float trace=texture(uNoise,vec2(P.x-.757*P.z,P.y)*.076).r;
+   float chips=smoothstep(.71,.86,q);
+   float mica=texture(uNoise,U*1.373).b;
+   col*=.968+.094*grainy+.117*(trace-.5)-.232*chips+.355*(mica-.5);
+   shine=.14*specular(n,ray,24.);
  }else if(A==75){
    vec3 v=reflect(ray,n);
    float glint=.5+.5*sin(v.x*7.+v.z*5.);
@@ -1199,6 +1232,7 @@ void main(){
  vec3 lit=base*lighting*ao*visibility+direct()*(shine*beam);
  float lamp=1.-smoothstep(.075,.54,uDay);
  lit+=vec3(1.,.64,.27)*emission*lamp;
+ if(A==76)lit+=col*vec3(.49,.43,.34)*lamp*(.23+.49*smoothstep(11.,22.,P.y));
  if(A==22)lit=mix(lit,vec3(.54,.97,1.83),lamp);
  if(A==39)lit+=flood(col,P.y)*lamp;
  if(A==45)lit=screenLight(U);

@@ -421,7 +421,12 @@
         append = false;
       }
       camera = C.initial(g);
-      vistas = [...S.HanDistrict.vistas(g), ...S.HanWalkers.strolls(g), ...S.HanCruise.vistas(g)];
+      vistas = [
+        ...S.HanDistrict.vistas(g),
+        ...S.HanBridges.vistas(g),
+        ...S.HanWalkers.strolls(g),
+        ...S.HanCruise.vistas(g),
+      ];
       graph = M.create(g);
       panel.dataset.park = k;
       scope.dataset.park = k;
@@ -517,7 +522,8 @@
           );
         const pool = !g.nodeul && ['lily', 'pond', 'water', 'filter', 'reed'].includes(selected);
         btn('animate').hidden =
-          map || (!ambient && !vista?.visitor && !drill && !road && !pool && (!venue || !show));
+          map ||
+          (!ambient && !vista?.visitor && !vista?.bridge && !drill && !road && !pool && (!venue || !show));
         if (vista?.visitor?.vessel)
           mark(
             'animate',
@@ -538,6 +544,15 @@
             icon(ambient ? 'pause' : 'play', 15) +
               '<span>' +
               (ambient ? t('정지', 'Pause') : setting === 'quiet' ? t('재생', 'Play') : t('동행', 'Follow')) +
+              '</span>',
+          );
+        else if (vista?.bridge)
+          mark(
+            'animate',
+            hint,
+            icon(ambient ? 'pause' : 'play', 15) +
+              '<span>' +
+              (ambient ? t('정지', 'Pause') : t('재생', 'Play')) +
               '</span>',
           );
         pressed('animate', ambient);
@@ -929,6 +944,8 @@
         tracking: !!v.visitor,
         yaw: v.yaw,
         distance: v.distance,
+        indoor: v.indoor || 0,
+        narrow: v.narrow,
         pitch: v.pitch,
         zoom: v.key === 'yeouido' ? 0.69 : 1.38,
       });
@@ -1656,7 +1673,7 @@
       e.preventDefault();
       e.stopImmediatePropagation();
       if (e.code === 'Space') {
-        if (!e.repeat && tracking() && !flat) {
+        if (!e.repeat && (tracking() || lookout()?.bridge) && !flat) {
           pause();
           ambient = !ambient;
           queue();

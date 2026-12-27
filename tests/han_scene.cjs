@@ -28,10 +28,44 @@ for (const key of ['nodeul', 'seonyudo']) {
   const drawBox = m.box;
   m.box = (p, w, h, d, ...args) => {
     if (p[1] < 0.5 && Math.abs(p[0]) < 1300 && Math.abs(p[2]) < 1400)
-      piers.push({ x: p[0], z: p[2], r: Math.hypot(w, d) * 0.5 });
+      piers.push({ x: p[0], z: p[2], w, d, r: Math.hypot(w, d) * 0.5 });
     drawBox(p, w, h, d, ...args);
   };
   scene('bridge', () => S.HanBridges.draw(m, g, traffic));
+  // Inspect the emitted footings. One pier hidden by a white arch is
+  // enough to obstruct the 112 m navigation opening.
+  {
+    const carriageways = traffic.filter((t) => t.kind === 'road');
+    assert.equal(carriageways.length, 2);
+    const wide = piers.filter((p) => p.w === 6.8);
+    assert.equal(wide.length, g.nodeul ? 0 : 4);
+    const point = (p) => [p.x, p.z];
+    if (g.nodeul) {
+      const banks = carriageways.map((r, i) => {
+        const span = S.HanBridges.hangangSpan(g, r.core, i === 0);
+        const track = S.HanTransit.track(span.line);
+        assert.ok(track.length / 6 > 63 && track.length / 6 < 64);
+        const sockets = Array.from({ length: 7 }, (_, n) => track.at((track.length * n) / 6)[0]);
+        for (const [x, , z] of sockets)
+          assert.ok(piers.some((p) => p.w === 6.23 && Math.hypot(p.x - x, p.z - z) < 0.05));
+        return sockets;
+      });
+      const axis = H.unit(H.sub(banks[0][6], banks[0][0]));
+      for (const [i, a] of banks[0].entries()) {
+        const d = H.sub(banks[1][i], a);
+        assert.ok(Math.abs(axis[0] * d[0] + axis[2] * d[2]) < 2.25);
+      }
+    } else
+      for (let i = 0; i < 4; i += 2) {
+        const a = point(wide[i]),
+          b = point(wide[i + 1]);
+        near(P.gap(a, b) - wide[i].w, 112, 0.05);
+        for (const p of piers) {
+          const { u, d } = P.edgePoint(point(p), a, b);
+          if (u > 0.04 && u < 0.96) assert.ok(d > 7.5);
+        }
+      }
+  }
   scene('district', () => S.HanDistrict.structures(m, g, traffic));
   m.box = drawBox;
   scene('rooms', () => S.HanPavilions.draw(m, d, g, green));
@@ -1340,9 +1374,31 @@ for (const key of ['nodeul', 'seonyudo']) {
     assert.ok(y + h >= Math.max(4.58, terrainGrid.sample(x, z)) - 0.02);
     assert.ok(Math.hypot(x, z) <= 7550.1);
   }
+  const deckRoads = traffic
+    .filter((t) => t.kind === 'road' && t.core)
+    .map((r) => ({
+      line: r.core.map(([x, , z]) => [x, z]),
+      radius: r.width / 2 + (g.nodeul ? 4 : 3.93),
+    }));
+  assert.equal(deckRoads.length, 2);
+  function clearDecks(x, y, z, w, h) {
+    if (y + h < (g.nodeul ? 10 : 8) || Math.abs(x) > 820 || Math.abs(z) > 700) return;
+    for (const { line, radius } of deckRoads) {
+      for (let i = 1; i < line.length; i++) {
+        const a = line[i - 1],
+          b = line[i],
+          padding = radius + w * 0.5;
+        if (x < Math.min(a[0], b[0]) - padding || x > Math.max(a[0], b[0]) + padding) continue;
+        if (z < Math.min(a[1], b[1]) - padding || z > Math.max(a[1], b[1]) + padding) continue;
+        assert.ok(P.edgePoint([x, z], a, b).d >= padding);
+      }
+    }
+  }
+  for (const { p, w, h } of green.trees) clearDecks(...p, w, h);
   assert.equal(green.distant.length % 7, 0);
   for (let i = 0; i < green.distant.length; i += 7) {
     const [x, y, z, tile, w, h, color] = green.distant.slice(i, i + 7);
+    clearDecks(x, y, z, w, h);
     assert.ok([x, y, z, w, h].every(Number.isFinite));
     assert.ok(w > 0 && h > 0 && y > 0 && [0, 2, 3].includes(tile));
     assert.ok(Number.isInteger(color) && color > 0 && color <= 0xffffff);
@@ -1469,13 +1525,31 @@ for (const key of ['nodeul', 'seonyudo']) {
   }
   const stops = S.HanDistrict.vistas(g);
   assert.equal(new Set(stops.map((v) => v.key)).size, 8);
+  const details = S.HanBridges.vistas(g);
+  assert.deepEqual(
+    details.map((v) => v.key),
+    g.nodeul ? ['arch', 'stone', 'pier'] : ['arch', 'girder', 'lane'],
+  );
+  for (const v of details) {
+    assert.ok(v.bridge && v.en && v.ko && v.narrow && !v.visitor);
+    for (const [w, h] of [
+      [1366, 768],
+      [840, 960],
+      [320, 568],
+      [390, 844],
+    ]) {
+      const view = C.optic(g, { ...C.initial(g), ...v }, g.names[0], w, h);
+      const [x, y] = view.project(view.center);
+      near(x, w / 2, 0.016);
+      near(y, h / 2, 0.016);
+      assert.ok(view.eye[1] > 2.5 && view.distance > 4);
+      assert.ok(sight(view.eye, view.look, Math.min(2, view.distance)) >= 1.998);
+    }
+  }
+  const vistas = [...stops, ...shots, ...details, ...S.HanCruise.vistas(g)];
   // Shareable views carry only allowlisted landmark and light codes.
   // A walkway and its overview can have the same name.
-  const destinations = [
-    ...g.names.map((p) => [p, null]),
-    ...[...stops, ...shots].map((v) => [null, v]),
-    [null, null],
-  ];
+  const destinations = [...g.names.map((p) => [p, null]), ...vistas.map((v) => [null, v]), [null, null]];
   const links = new Set();
   for (const [p, v] of destinations) {
     for (const light of [-1, 0, 1, 2, 3]) {
@@ -1495,7 +1569,7 @@ for (const key of ['nodeul', 'seonyudo']) {
       if (p) assert.equal(route.spot, p.code);
       else if (v)
         assert.equal(
-          [...stops, ...shots].find((o) => R.spotCode(g, o) === route.spot),
+          vistas.find((o) => R.spotCode(g, o) === route.spot),
           v,
         );
       else assert.equal(route.spot, light < 0 ? '' : 'all');

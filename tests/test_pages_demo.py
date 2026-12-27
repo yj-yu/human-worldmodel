@@ -617,6 +617,47 @@ def test_han_park_settings_keep_the_walk_and_body_clock_separate(staged_page):
     assert page.get_attribute("#hm-root", "data-minute") == "0"
 
 
+def test_han_arch_views_switch_within_each_bridge_and_keep_distances(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.goto(base + "?private=walk#world/nodeul/arch/noon", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hm-han[data-mode=map] [data-han=orbit]:disabled")
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hm-han [data-han="{key}"]:visible').click()
+
+    def check(park, place, light):
+        page.wait_for_selector(
+            f'#hm-han[data-park="{park}"][data-vista="{place}"][data-mode=map]'
+            '[data-ambient=false][data-metres="0.000"][data-minute="0"]'
+        )
+        assert not page.is_visible("#hm-han [data-han=animate]")
+        assert not page.is_visible("#han-channel")
+        assert not page.get_attribute("#hm-han", "data-tracking")
+        tap("share")
+        assert page.input_value("#han-url") == base + f"#world/{park}/{place}/{light}"
+        tap("dismiss")
+
+    check("nodeul", "arch", "noon")
+    for view in ("stone", "pier", "arch"):
+        tap("next-view")
+        check("nodeul", view, "noon")
+    page.evaluate("location.hash='#world/seonyudo/arch/sunset'")
+    check("seonyudo", "arch", "sunset")
+    tap("prev-view")
+    check("seonyudo", "lane", "sunset")
+    tap("vistas")
+    tap("look-girder")
+    check("seonyudo", "girder", "sunset")
+    tap("home")
+    page.wait_for_selector("#hm-han", state="detached")
+    assert page.get_attribute("#hm-root", "data-minute") == "0"
+
+
 def test_han_cruise_map_scrubs_both_channels_without_recording_a_walk(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

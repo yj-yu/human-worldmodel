@@ -42,6 +42,8 @@
     ['한강대교스카이스위트', '03339   ·   SKY SUITE'],
     ['어반플랜트', 'URBAN PLANT    ·    HANGANG'],
     ['이촌한강공원', 'ICHON HANGANG PARK'],
+    ['한강대교', null],
+    ['양화대교', 'YANGHWA BRIDGE'],
   ];
   const rows = Math.ceil(signs.length / 2);
   let cached;
@@ -59,6 +61,16 @@
       const x = (i % 2) * 1024 + 512,
         y = Math.floor(i / 2) * 256;
       const [ko, en] = signs[i];
+      if (!en) {
+        // Use the long dimension of the texture cell for vertical lettering.
+        c.save();
+        c.translate(x, y + 128);
+        c.rotate(-Math.PI / 2);
+        c.font = '700 185px "Noto Serif CJK KR", serif';
+        for (let j = 0; j < ko.length; j++) c.fillText(ko[j], 0, 231 * (j - (ko.length - 1) * 0.5), 210);
+        c.restore();
+        continue;
+      }
       c.font = '700 132px "Noto Sans CJK KR", sans-serif';
       c.fillText(ko, x, y + 88, 917);
       c.font = '600 55px sans-serif';
@@ -78,10 +90,7 @@
     const u = (id % 2) * 0.5,
       v = Math.floor(id / 2) / rows;
     m.quad(
-      a,
-      b,
-      q,
-      r,
+      ...(signs[id][1] ? [a, b, q, r] : [b, q, r, a]),
       c,
       M.sign,
       [-Math.sin(yaw), 0, Math.cos(yaw)],

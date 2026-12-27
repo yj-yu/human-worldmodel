@@ -341,6 +341,12 @@ Selecting a numbered stop changes the preview only. To commit, use
 **Add this walk** and confirm. Public view links exclude the text, route
 and health data.
 
+### Bridge details
+
+The three **Bridge details** views at each island share the simulation clock with traffic. The upper play control leaves the walk paused. The two sets of camera positions support landscape and portrait. Their links contain a location and lighting preset.
+
+Hangang Bridge uses the ends of [way 880047957](https://www.openstreetmap.org/way/880047957) projected onto both carriageways to align six arch bays. The [south entrance](https://commons.wikimedia.org/wiki/File:Han_River,_Seoul_(49531227633)_(2).jpg) informed the granite posts, steel seams and name plates. Yanghwa Bridge has a pair of open spans on the north channel. The [2012 account](https://v.daum.net/v/20121014194004426) describes replacing intermediate piers to widen the opening to 112 m. The rendered footings are about 112 m apart edge to edge. [The east view](https://commons.wikimedia.org/wiki/File:Bridges_over_the_river_Han_(South_Korea).jpeg) and [floor beams](https://commons.wikimedia.org/wiki/File:Yanghwa_Bridge2.jpg) informed the original geometry. Rise, cross members, surface colours, navigation lights and pier stations are estimates. The models cannot establish engineering dimensions or navigation clearances.
+
 ### Bridge lanes and bus stops
 
 The carriageways follow the separately mapped sidewalks across the river. They continue on the road polylines in HanData towards Noryangjin, Ichon, Yangpyeong and Hapjeong. The city layer omits the same approach ways to avoid overlapping asphalt. Deck heights, eased grades, lane widths and vehicle dimensions are illustrative. The ways carry no pedestrian graph edges.
