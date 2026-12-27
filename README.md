@@ -2,7 +2,7 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
-**[손 움직임 40가지](https://yj-yu.github.io/human-worldmodel/#world/hand)**에서 피부를 걷어내고 손가락 관절을 하나씩 굽혀 보세요. `주먹 쥐어줘`라고 입력하거나 [손목 펴기](https://yj-yu.github.io/human-worldmodel/#world/hand/b14)에서 두 보정본을 바꿔 볼 수 있습니다. 성인 63명의 장갑 신호 평균과 직접 조절한 자세를 구분해 표시합니다. [조작법과 한계](docs/81-hand.md) · [손목 신호와 손가락 예측 연구](https://yj-yu.github.io/human-worldmodel/research/hand.html)
+**[전신과 오른손을 함께 움직이기](https://yj-yu.github.io/human-worldmodel/#world/hand/b2/body)**에서 어깨와 팔꿈치를 움직이며 손가락을 하나씩 굽혀 보세요. `전신에서 오른손으로 브이 해줘`를 입력해도 됩니다. [손 동작 40개](https://yj-yu.github.io/human-worldmodel/#world/hand) 중 [손목 펴기](https://yj-yu.github.io/human-worldmodel/#world/hand/b14)에서 두 보정본을 바꿔 볼 수 있습니다. 성인 63명의 장갑 신호 평균과 직접 조절한 자세를 구분해 표시합니다. [조작법과 한계](docs/81-hand.md) · [손목 신호와 손가락 예측 연구](https://yj-yu.github.io/human-worldmodel/research/hand.html)
 
 **[같은 사람의 두 보행 속도 비교](https://yj-yu.github.io/human-worldmodel/#world/achilles/speeds)**에서 **입각기**와 **경과 시간**을 번갈아 누르세요. 보통 걸음은 느린 걸음의 힘이 가장 커지기 전에 발이 떨어집니다. [같은 14명의 집단 평균과 힘 추정의 한계](https://yj-yu.github.io/human-worldmodel/research/achilles.html)
 

@@ -914,14 +914,17 @@
   function handClause(clause) {
     const phrase = clause
       .replace(/ /g, '')
-      .replace(/^(?:오른손으로|오른손으로는|오른손)(?=.+)/, '')
+      .replace(/^(?:오른손으로는|오른손으로|오른손)(?=.+)/, '')
       .replace(/^(엄지|검지|중지|약지|새끼손가락|손|손목|손가락|펜|물병|공|주먹)[을를]/, '$1')
       .replace(/(?:보여)?(?:주세요|줄래|줘)$/, '');
     const view =
-      bodyNames.get(phrase) ?? bodyNames.get(clause.replace(/^please /, '').replace(/ please$/, ''));
+      bodyNames.get(phrase) ??
+      bodyNames.get(clause.replace(/^please /, '').replace(/ please$/, '')) ??
+      bodyNames.get(clause.replace(/^(?:please )?show(?: me)? (?:a |the )?/, '').replace(/ please$/, ''));
     return view?.steps[0] === 'hand-open' ? view : null;
   }
   const handLink = (hash) => {
+    if (hash.endsWith('/body')) hash = hash.slice(0, -5);
     if (hash === '#world/hand') return 'B5';
     const m = hash.match(/^#world\/hand\/([abc]\d{1,2})$/);
     const key = m?.[1].toUpperCase();
@@ -933,6 +936,15 @@
     for (const name of names.split('|')) bodyNames.set(name, view);
   }
   const knownViews = new Set(bodyNames.values());
+  // Keep the allowed commands finite. A request for body context adds
+  // the same switch to any recognised hand movement.
+  const handContext = new Map();
+  for (const view of [...knownViews])
+    if (view.steps[0] === 'hand-open') {
+      const full = Object.freeze({ key: view.key, steps: Object.freeze([...view.steps, 'hand-body']) });
+      handContext.set(view, full);
+      knownViews.add(full);
+    }
   function bodyRequest(input) {
     if (typeof input !== 'string' || input.length > (S.ScenarioPrompt?.MAX_LENGTH ?? 480)) return null;
     const line = input
@@ -955,7 +967,12 @@
         /^(?:보행속도별|걷는속도별)?아킬레스건(?:의)?(?:힘|속도|하중)?(?:을|를)?비교해(?:줘|주세요)$/.test(
           clause.replace(/ /g, ''),
         ) || /^(?:please )?compare (?:the )?achilles (?:forces?|loads?)(?: at two speeds)?$/.test(clause);
-      const view = bodyNames.get(compare ? '아킬레스건힘비교' : (ko?.[1] ?? en?.[1])) ?? handClause(clause);
+      const clean = clause
+        .replace(/^(?:전신|몸)(?:에서|으로|과 ?함께|과 ?같이)\s*/u, '')
+        .replace(/ on the body(?: please)?$/, '');
+      const together = clean !== clause;
+      const named = bodyNames.get(compare ? '아킬레스건힘비교' : (ko?.[1] ?? en?.[1])) ?? handClause(clean);
+      const view = together && handContext.has(named) ? handContext.get(named) : named;
       if (!view) continue;
       if (!start) return { text: '', view };
       const before = line.slice(0, start);
@@ -3247,7 +3264,9 @@
     }
     function homeHash() {
       const next = S.HandView.active(st)
-        ? '#world/hand' + (st.handAction === 'B5' ? '' : '/' + st.handAction.toLowerCase())
+        ? '#world/hand' +
+          (st.handAction === 'B5' ? '' : '/' + st.handAction.toLowerCase()) +
+          (st.handBody ? '/body' : '')
         : S.StancePairView.active(st)
           ? '#world/achilles/speeds'
           : S.AchillesView.active(st)
@@ -3273,7 +3292,8 @@
     function route() {
       const destination = publicDestination(location.hash);
       const layers = location.hash === '#world/layers';
-      const gesture = handLink(location.hash);
+      const gesture = handLink(location.hash),
+        withBody = location.hash.endsWith('/body');
       const system = gesture
         ? 'hand'
         : [
@@ -3322,6 +3342,7 @@
         if (gesture) {
           if (!S.HandView.active(st)) command('hand-open');
           if (st.handAction !== gesture) command('hand-act-' + gesture);
+          if (!!st.handBody !== withBody) command('hand-body');
         } else if (system === 'achilles/speeds') {
           if (!S.StancePairView.active(st)) command('pace-open');
         } else if (system === 'achilles') {

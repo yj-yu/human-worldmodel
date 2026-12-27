@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body gait_data walkway_motion gait_rig reach_props reach_bind hand_data hand_signals hand_mesh'.split(
+for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body gait_data walkway_motion gait_rig reach_props reach_bind hand_data hand_signals hand_mesh hand_body'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -149,3 +149,120 @@ const a = view(open),
   before = a.layer.vertices.slice();
 view(fist);
 assert.deepEqual(view(open).layer.vertices, before);
+
+// The gesture does not include shoulder or elbow measurements.
+// Moving those controls must be a rigid change of basis for the hand.
+const A = S.HandBody,
+  T = S.ReachBinding;
+const { point, qmul, turn, sidePoint, add } = R.skeleton;
+const upper = sub(sidePoint('elbow', -1), sidePoint('shoulder', -1));
+const forearm = sub(H.wrist, sidePoint('elbow', -1));
+const armCases = [
+  A.initial,
+  ...[12, 80].flatMap((lift) => [5, 120].flatMap((bend) => [0, 85].map((roll) => ({ lift, bend, roll })))),
+];
+const rotation = (pose, j) => Array.from(pose.bones.slice(8 * j, 8 * j + 4));
+for (const key of Object.keys(D.gestures)) {
+  const g = G.load(key),
+    a = g.target(g.sample(g.peak)),
+    local = H.pose(a);
+  for (const params of armCases) {
+    const p = A.frame(a, params),
+      { arm } = p;
+    assert.ok(p.bones.every(Number.isFinite));
+    const ab = sub(arm.elbow, arm.shoulder),
+      bc = sub(arm.wrist, arm.elbow);
+    near(norm(ab), norm(upper));
+    near(norm(bc), norm(forearm));
+    near((Math.acos(-unit(ab)[1]) * 180) / Math.PI, params.lift);
+    near((Math.acos(dot(unit(ab), unit(bc))) * 180) / Math.PI, params.bend);
+    for (const id of [8, 17])
+      near(norm(sub(point(p.bones.slice(id * 8, id * 8 + 8), H.wrist), arm.wrist)), 0, 4e-7);
+    const [x, y, z, w] = rotation(local, 8);
+    const map = qmul(rotation(p, 8), [-x, -y, -z, w]);
+    near(local.gap, p.gap);
+    for (const [d, chain] of p.joints.entries()) {
+      for (const [j, pivot] of chain.entries()) {
+        const expected = add(arm.wrist, turn(map, sub(local.joints[d][j], local.joints[5][0])));
+        near(norm(sub(pivot, expected)), 0, 2e-7);
+      }
+    }
+    // A standing cursor, projected into a half-width phone viewport.
+    const box = A.scene(p, 'cut', 44, S.Body.initialView(), false, 162, 528, 32, 184, 0);
+    for (const v of [[0, 1.69, 0], [0, 0, 0], ...p.joints.flat()]) {
+      const [x, y] = box.projection.project(v);
+      assert.ok(x > 0 && x < 162 && y > 32 && y < 528 - 184, key + ' ' + x + ',' + y);
+    }
+  }
+}
+assert.throws(() => A.frame([], { lift: NaN }), RangeError);
+const full = S.Body.anatomy(),
+  bones = full.layers[2],
+  weightsFull = T.bind(bones);
+const checked = new Set();
+for (let i = 0; i < bones.count; i++) {
+  const key = full.byId[bones.vertices[i * 12 + 10] & 4095]?.key,
+    part = m.ranges.get(key);
+  if (part?.type !== 3) continue;
+  assert.equal(weightsFull[8 * i], m.weights[part.first * 8], key);
+  assert.equal(weightsFull[8 * i + 4], 255, key);
+  checked.add(key);
+}
+assert.equal(checked.size, 29);
+
+const handOpen = open.target(open.sample(open.peak));
+const handClosed = fist.target(fist.sample(fist.peak));
+// A regression bound on additional edge length, not a material property.
+// Check the playback LOD too, where the first part ID is a different ear.
+function edgeStrain(layer, out) {
+  const { indices: f, vertices: v } = layer;
+  function length(a, i, j) {
+    const x = a[i] - a[j],
+      y = a[i + 1] - a[j + 1],
+      z = a[i + 2] - a[j + 2];
+    return Math.sqrt(x * x + y * y + z * z);
+  }
+  let max = 0;
+  for (let k = 0; k < f.length; k++) {
+    const i = f[k] * 12,
+      j = f[k % 3 === 2 ? k - 2 : k + 1] * 12;
+    if (v[i] > -0.04 || v[i + 1] < 0.94 || v[i + 1] > 1.52) continue;
+    max = Math.max(max, length(out, i, j) - length(v, i, j));
+  }
+  return max;
+}
+for (const preview of [false, true]) {
+  const atlas = S.Body.anatomy(preview),
+    skin = atlas.layers[0],
+    rest = skin.vertices.slice();
+  assert.ok(A.exterior(skin));
+  assert.ok(atlas.layers.slice(1).every((l) => !A.exterior(l)));
+  const weights = T.bind(skin),
+    saved = weights.slice();
+  const p = A.frame(handOpen),
+    q = A.frame(handClosed),
+    a = A.surface(skin, p);
+  const posed = a.vertices.slice();
+  assert.equal(A.surface(skin, q), a);
+  assert.deepEqual(a.vertices, posed);
+  assert.notEqual(a.vertices, skin.vertices);
+  const before = T.deform(skin, p).vertices.slice();
+  // Neither the opposite arm nor the right thigh can borrow the right
+  // shoulder's rotation, even on a skin bound for sitting and walking.
+  for (let j = 0; j < before.length; j += 12) {
+    if (rest[j] > -0.04 || rest[j + 1] < 0.675)
+      near(norm(sub(before.slice(j, j + 3), rest.slice(j, j + 3))), 0, 1e-6);
+  }
+  assert.notDeepEqual(T.deform(skin, q).vertices, before);
+  for (const params of armCases) {
+    const pose = A.frame(handOpen, params);
+    const out = T.deform(skin, pose).vertices;
+    assert.ok(out.every(Number.isFinite));
+    const max = edgeStrain(skin, out);
+    assert.ok(max < (preview ? 0.046 : 0.037), 'skin LOD ' + preview + ' stretch ' + max);
+  }
+  const recovered = T.deform(skin, p);
+  assert.deepEqual(recovered.vertices, before);
+  assert.deepEqual(skin.vertices, rest);
+  assert.deepEqual(T.bind(skin), saved);
+}

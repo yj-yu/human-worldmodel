@@ -145,6 +145,7 @@
   function exterior() {
     const { layers, parts } = S.Body.anatomy();
     const { vertices: v, indices: f } = layers[0];
+    const arms = R.skinArms(layers[0]);
     const p = parts.find((q) => q.key === 'FJ2810'),
       map = new Map(),
       lookup = new Map();
@@ -175,7 +176,7 @@
       return -edge.n - 1;
     }
     function inHand(i) {
-      return v[i] < -0.184 && v[i + 1] > 0.68 && v[i + 1] < 1.03 && (v[i + 10] & 4095) === p.id;
+      return arms[i / 12] && v[i] < 0 && v[i + 1] > 0.68 && v[i + 1] < 1.155 && (v[i + 10] & 4095) === p.id;
     }
     for (let j = 0; j < f.length; j += 3) {
       if (!inHand(12 * f[j]) || !inHand(12 * f[j + 1]) || !inHand(12 * f[j + 2])) continue;
@@ -569,7 +570,11 @@
         transformed = { ...current, layer: { ...layers[mode], vertices: out }, revision: ++revision };
         previous = id;
       }
-      return { ...transformed, plane: [0, 0, 0, mode === 'cut' ? 0.203 + cut * 0.00136 : 1] };
+      return {
+        ...transformed,
+        proximal: 1.071,
+        plane: [0, 0, 0, mode === 'cut' ? 0.203 + cut * 0.00136 : 1],
+      };
     }
     return { source, weights, ranges, layers, frame };
   }
@@ -681,5 +686,13 @@
  }
 `;
   let mesh;
-  S.HandMesh = Object.freeze({ modes, material, chains, wrist, pose, mesh: () => (mesh ??= build()) });
+  S.HandMesh = Object.freeze({
+    modes,
+    material,
+    chains,
+    wrist,
+    pose,
+    skinNormals,
+    mesh: () => (mesh ??= build()),
+  });
 })(globalThis.HWMStudio);

@@ -248,6 +248,10 @@
     gl.uniform3f(program.uDrink, pose.level || 0, pose.sx || 0, pose.sz || 0);
   }
   function deform(layer, pose, pump, air) {
+    if (pose.gesture && S.HandBody.exterior(layer)) {
+      const skin = S.HandBody.surface(layer, pose);
+      return R.deform(skin, pose, pump, air, skin.weights);
+    }
     const out = R.deform(layer, pose, pump, air, binding(layer, pose));
     if (layer.liquid) {
       const q = pose.bones.subarray(P.held * 8, P.held * 8 + 8);

@@ -794,7 +794,6 @@
             ...chestLayers(),
             heart: heart.options(),
             arteries: pulse.options(),
-            hand: hand.options(),
             achilles: speedMode() ? speeds.options() : ankle.options(),
             ...digestion.options(),
             bladder: volume(),
@@ -806,26 +805,29 @@
             delta: st.delta,
             focus: st.focus,
             part: st.part?.id || 0,
-            reference: speedMode()
-              ? speeds.reference()
-              : st.pair
-                ? {
-                    pose: referencePose,
-                    ...digestion.options(true),
-                    bladder: volume(true),
-                    camera: mini?.cameras[0],
-                    beat: st.referenceBeat,
-                    breath: st.referenceBreath,
-                    tidal: st.result.base.data.tidal[st.minute],
-                    effects: [0, 0, 0, 0, 0, 0, 0, 0],
-                  }
-                : null,
+            reference: hand.dual()
+              ? hand.reference()
+              : speedMode()
+                ? speeds.reference()
+                : st.pair
+                  ? {
+                      pose: referencePose,
+                      ...digestion.options(true),
+                      bladder: volume(true),
+                      camera: mini?.cameras[0],
+                      beat: st.referenceBeat,
+                      breath: st.referenceBreath,
+                      tidal: st.result.base.data.tidal[st.minute],
+                      effects: [0, 0, 0, 0, 0, 0, 0, 0],
+                    }
+                  : null,
             cut: st.cut,
             reveal: st.reveal && !st.section,
             plane: sectionPlane(st.section),
             beat: st.beat,
             breath: st.breath,
             tidal: st.result.current.data.tidal[st.minute],
+            ...hand.options(),
           },
           quick,
         );
@@ -940,7 +942,7 @@
       st.focus = -1;
       sync();
     }
-    const panelWidth = () => el.clientWidth / (st.pair || speedMode() ? 2 : st.multi ? 3 : 1);
+    const panelWidth = () => el.clientWidth / (st.pair || speedMode() || hand.dual() ? 2 : st.multi ? 3 : 1);
     function framePoint(target) {
       const w = panelWidth(),
         h = el.clientHeight;
@@ -1039,15 +1041,17 @@
       if (st.organs) return organs.zoom(factor, x, y);
       const cy = st.studyMode ? study().centerY(el.clientHeight) : el.clientHeight / 2;
       const cx = pulseMode() || limbMode() ? study().centerX(panelWidth(), x) : panelWidth() / 2;
-      x ??= cx;
+      x ??= cx + (hand.dual() ? panelWidth() : 0);
       y ??= cy;
       if (!projection) return;
-      const v = st.view,
+      const bodyViewport = hand.bodyAt(x);
+      const basis = bodyViewport ? hand.projection() : projection;
+      const v = bodyViewport ? hand.orbit() : st.view,
         k = clip(v.zoom * factor, 0.65, 18) / v.zoom;
       const width = panelWidth();
-      if ((st.pair || st.multi || speedMode()) && x >= width) x %= width;
-      v.x += ((x - cx) / projection.scale) * (1 / k - 1);
-      v.y -= ((y - cy) / projection.scale) * (1 / k - 1);
+      if ((st.pair || st.multi || speedMode() || hand.dual()) && x >= width) x %= width;
+      v.x += ((x - cx) / basis.scale) * (1 / k - 1);
+      v.y -= ((y - cy) / basis.scale) * (1 / k - 1);
       v.zoom *= k;
       fitted = null;
     }
@@ -1060,7 +1064,7 @@
             ? p.bounds.center
             : S.CardiacMotion.model().point(p.bounds.center, B.wave(st.beat));
         const [x, y] = projection.project(pos);
-        zoom(1.6, x, y);
+        zoom(1.6, x + (hand.dual() ? panelWidth() : 0), y);
         move(true);
         return;
       }
@@ -1117,9 +1121,9 @@
       render();
       return p;
     }
-    function turn(dx, dy) {
+    function turn(dx, dy, at) {
       if (st.organs) return organs.turn(dx, dy);
-      const v = st.view;
+      const v = hand.bodyAt(at) ? hand.orbit() : st.view;
       v.yaw = (v.yaw + dx) % (Math.PI * 2);
       v.pitch = clip(v.pitch + dy, -1.38, 1.38);
       if (fitted)
@@ -1127,12 +1131,15 @@
           center(fitted, selectedLeft && st.pair ? referencePose : walkPose, selectedLeft && st.pair),
         );
     }
-    function pan(dx, dy) {
+    function pan(dx, dy, at) {
       if (st.organs) return organs.pan(dx, dy);
       fitted = null;
       if (!projection) return;
-      st.view.x = clip(st.view.x + dx / projection.scale, -1.15, 1.15);
-      st.view.y = clip(st.view.y - dy / projection.scale, -1.15, 1.15);
+      const left = hand.bodyAt(at),
+        v = left ? hand.orbit() : st.view;
+      const scale = (left ? hand.projection() : projection).scale;
+      v.x = clip(v.x + dx / scale, -1.15, 1.15);
+      v.y = clip(v.y - dy / scale, -1.15, 1.15);
     }
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     el.addEventListener('pointerdown', (e) => {
@@ -1163,9 +1170,9 @@
         if (!other) return;
         const ratio = Math.max(5, distance(other, pos)) / Math.max(5, distance(other, prev));
         zoom(ratio, (other[0] + prev[0]) / 2, (other[1] + prev[1]) / 2);
-        pan(dx / 2, dy / 2);
-      } else if (st.pan || e.shiftKey || e.buttons & 6) pan(dx, dy);
-      else turn(-dx * 0.012, -dy * 0.009);
+        pan(dx / 2, dy / 2, start[0]);
+      } else if (st.pan || e.shiftKey || e.buttons & 6) pan(dx, dy, start[0]);
+      else turn(-dx * 0.012, -dy * 0.009, start[0]);
       pointers.set(e.pointerId, pos);
       move();
     });
@@ -1185,7 +1192,9 @@
           organs.detail(...pos);
           move(true);
         } else if (st.studyMode) {
-          if (limbMode() && st.view.zoom > 1.9) study().fit();
+          if (hand.bodyAt(pos[0]) && hand.orbit().zoom > 1.9) hand.resetOrbit();
+          else if (hand.bodyAt(pos[0])) zoom(2.6, ...pos);
+          else if (limbMode() && st.view.zoom > 1.9) study().fit();
           else if (st.view.zoom > 1.9)
             st.view = pulseMode() ? S.PulseView.initial() : S.HeartView.initial(st.studyMode);
           else zoom(2.6, ...pos);

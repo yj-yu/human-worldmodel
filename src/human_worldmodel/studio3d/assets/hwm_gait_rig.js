@@ -1146,6 +1146,7 @@
     vertex: shader(jointCount),
     shader,
     // Common bind-space primitives for the seated upper-limb rig.
+    skinArms,
     skeleton: Object.freeze({
       sidePoint,
       spine,

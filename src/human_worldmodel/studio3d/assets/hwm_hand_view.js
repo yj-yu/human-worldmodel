@@ -4,6 +4,7 @@
   'use strict';
   const G = S.HandSignals,
     H = S.HandMesh,
+    A = S.HandBody,
     D = S.HandData;
   const { btn, icon, research } = S.WorldView;
   const active = (st) => st.studyMode === 'hand';
@@ -14,6 +15,11 @@
     ['deep', '근육', 'Muscle'],
     ['blood', '혈관', 'Vessels'],
     ['bone', '뼈', 'Bone'],
+  ];
+  const armFields = [
+    ['lift', '어깨', 'Lift', '어깨 벌림', 'Shoulder abduction'],
+    ['bend', '팔꿈치', 'Elbow', '팔꿈치 굽힘', 'Elbow flexion'],
+    ['roll', '회전', 'Roll', '아래팔 안쪽 회전', 'Forearm pronation'],
   ];
   function markup(t) {
     const tag = (k, kr, en, html = '', attrs = '') => btn('hand-' + k, t(kr, en), html, '', attrs);
@@ -33,7 +39,7 @@
       .join('');
     return `<section id="w-hand" aria-label="${title}" hidden>
  <div id="wfg-top">
- <div id="wfg-group"><strong>${t('오른손', 'Right hand')}</strong><small>${t('63명 평균', '63 adults')}</small></div>
+ <div id="wfg-group">${tag('body', '전신 자세와 손 함께 보기', 'Show the body alongside the hand', icon('human', 15) + t('전신과 함께', 'With body'))}<small>${t('오른손', 'Right hand')}</small></div>
  <div id="wfg-act">
  ${tag('prev', '이전 동작', 'Previous gesture', icon('left', 13))}
  <select id="wfg-action" aria-label="${title}">${selector}</select>
@@ -42,7 +48,7 @@
  <div>${research(t, 'hand')}${tag('wide', '화면 확장', 'Expand view', icon('arrow', 13))}</div>
  </div>
  <div id="wfg-stage">
- <svg id="wfg-overlay" aria-hidden="true"><path id="wfg-chain"/><path id="wfg-leader"/><circle id="wfg-dot" r="4"/></svg>
+ <svg id="wfg-overlay" aria-hidden="true"><circle id="wfg-pin" r="7"/><path id="wfg-chain"/><path id="wfg-leader"/><circle id="wfg-dot" r="4"/></svg>
  <div id="wfg-signal">
  <span id="wfg-site"></span><b id="wfg-mean"></b>
  <small id="wfg-source"></small>
@@ -56,6 +62,11 @@
  <div id="wfg-label"></div>
  </div>
  <div id="wfg-dock">
+ <div id="wfg-arm" hidden>
+ ${tag('upper', '상체 확대', 'Upper body', t('상체', 'Upper'))}
+ ${armFields.map(([k, ko, en, kr, us]) => `<label title="${t(kr, us)}"><span>${t(ko, en)}</span><input id="wfg-${k}" type="range" min="${A.limits[k][0]}" max="${A.limits[k][1]}" value="${A.initial[k]}" aria-label="${t(kr, us)}"><output id="wfg-${k}value" for="wfg-${k}"></output></label>`).join('')}
+ ${tag('arm-reset', '팔 자세 초기화', 'Reset arm pose', icon('reset', 14))}
+ </div>
  <div id="wfg-layers">
  ${modes.map(([key, kr, en]) => tag('mode-' + key, kr, en)).join('')}
  <label id="wfg-peel">${icon('group', 13)}<input id="wfg-skin" type="range" aria-label="${t('피부 경계', 'Peel boundary')}" min="0" max="100" value="44"></label>
@@ -108,6 +119,23 @@
       back = false,
       edits = {},
       calibrated = false;
+    let arm = { ...A.initial },
+      orbit = S.Body.initialView(),
+      upper = false,
+      context = null,
+      whole = null;
+    const together = () => active(st) && !!st.handBody;
+    const dual = () => together() && !reserved;
+    const bodyAt = (x) => together() && (reserved > 0 || x < root.clientWidth / 2);
+    function changeBody(on) {
+      st.handBody = on;
+      clear();
+      actions.layersChanged();
+    }
+    function resetArm() {
+      arm = { ...A.initial };
+      for (const [k] of armFields) ui[k].value = arm[k];
+    }
     let state = null,
       wasMoving = false,
       row = null,
@@ -161,6 +189,10 @@
       st.labels = true;
       st.tall = false;
       back = false;
+      st.handBody = false;
+      upper = false;
+      orbit = S.Body.initialView();
+      resetArm();
       mode = 'cut';
       signature = '';
       ui.skin.value = '44';
@@ -171,9 +203,16 @@
       clear();
       model = state = row = angles = null;
       st.handAction = null;
+      st.handBody = false;
+      context = whole = null;
     }
     function slider(input) {
       if (!active(st) || !model) return false;
+      for (const [k] of armFields)
+        if (input === ui[k]) {
+          arm[k] = input.valueAsNumber;
+          return true;
+        }
       if (input === ui.action) select(input.value);
       else if (input === ui.finger) {
         digit = Number(input.value);
@@ -206,17 +245,27 @@
           focal = false;
           fit();
         } else if (Object.keys(edits).length) edits = {};
+        else if (together()) changeBody(false);
         else actions.command('preset-state');
+      } else if (k === 'body') changeBody(!together());
+      else if (k === 'upper') {
+        upper = !upper;
+        orbit = S.Body.initialView();
+      } else if (k === 'arm-reset') {
+        resetArm();
+        orbit = S.Body.initialView();
       } else if (k === 'play') {
         actions.play(false);
         if (!st.motion && pos >= model.end) pos = 0;
         st.motion = !st.motion;
       } else if (k === 'zoom') {
+        if (together() && reserved) changeBody(false);
         focal = !focal;
         st.view.x = st.view.y = 0;
         st.view.zoom = 1;
         clear();
       } else if (k === 'turn') {
+        if (together() && reserved) changeBody(false);
         back = Math.cos(st.view.yaw) > 0;
         fit();
       } else if (k.startsWith('mode-') && H.modes.includes(k.slice(5))) {
@@ -292,6 +341,11 @@
         if (key.startsWith('act-')) press(key, key.slice(4) === model.key);
       for (const [key] of modes) press('mode-' + key, mode === key);
       press('zoom', focal);
+      press('body', together());
+      press('upper', upper);
+      ui.arm.hidden = !together();
+      ui.quick.hidden = together();
+      root.dataset.together = String(together());
       press('turn', back);
       const [lo, hi] = G.limits[ch()];
       for (const input of [ui.angle, ui.number]) {
@@ -323,6 +377,11 @@
         '63명 · ' + model.count + '회　' + hint,
         '63 adults · ' + model.count + ' trials　' + hint,
       );
+      if (together())
+        ui.note.textContent = t(
+          '장갑 평균 63명 · 팔 자세는 예시입니다.',
+          '63 adults · Illustrative arm pose.',
+        );
       ui.note.title = t(
         '평균과 중간 50%는 반복을 먼저 평균한 사람별 값입니다. 3D 자세에만 각도 제한이 있습니다. 접촉과 힘은 계산하지 않습니다.',
         'Means and quartiles across people after averaging repeats. Only the pose is constrained. No contact or force model.',
@@ -332,7 +391,7 @@
     function tick() {
       if (!active(st)) {
         root.hidden = true;
-        state = null;
+        state = context = whole = null;
         return;
       }
       if (!model) open();
@@ -355,11 +414,17 @@
         focal,
         back,
         manual,
+        together(),
+        upper,
       ].join('/');
       if (signature !== stamp) {
         signature = stamp;
         header();
       }
+      if (together()) {
+        for (const [k] of armFields) set(ui[k + 'value'], arm[k] + '°');
+        whole = A.frame(angles, arm);
+      } else whole = context = null;
       ui.angle.value = angle.toFixed(1);
       if (document.activeElement !== ui.number) ui.number.value = angle.toFixed(1);
       ui.degree.classList.toggle('wfg-edited', edits[j] != null);
@@ -394,11 +459,16 @@
       reserved = split ? ui.dock.offsetWidth + 6 : 0;
       foot = split ? 0 : ui.dock.offsetHeight + 7;
       ui.stage.style.right = reserved + 'px';
+      root.dataset.dual = String(dual());
     }
     let reserved = 0;
     const centerX = (w) => (w - reserved) / 2;
     const centerY = (h) => (h + head - foot) / 2;
     function camera(w, h) {
+      if (together()) {
+        context = A.scene(whole, mode, ui.skin.valueAsNumber, orbit, upper, w, h, head, foot, reserved);
+        if (!dual()) return context.view.camera;
+      }
       const v = st.view,
         room = Math.max(36, h - head - foot);
       // Frame the projected skeleton and leave room for the finger pads.
@@ -411,7 +481,7 @@
         b = Math.max(...x),
         c = Math.min(...y),
         d = Math.max(...y);
-      const span = w >= 565 && h > 415 ? w * 0.55 : (w - reserved) * 0.87;
+      const span = !dual() && w >= 565 && h > 415 ? w * 0.55 : (w - reserved) * 0.87;
       const scale =
         v.zoom *
         Math.min(
@@ -430,17 +500,29 @@
       ui.stage.style.bottom = foot + 'px';
       const pt = (point) => {
         const [x, y] = project(point);
-        return [x, y - head];
+        return [x + (dual() ? width : 0), y - head];
       };
-      const [x, y] = pt(anchor());
-      const labels = st.labels && width >= 302 && height - head - foot >= 91;
+      const [x, y] = pt(context && !dual() ? whole.joints[digit][digit === 5 ? 0 : joint] : anchor());
+      const labels =
+        st.labels && (dual() ? 2 * width : width) >= (together() ? 155 : 302) && height - head - foot >= 91;
       ui.signal.hidden = !labels;
       ui.overlay.style.display = labels ? '' : 'none';
       if (!labels) return;
-      const edge = ui.signal.offsetLeft + ui.signal.offsetWidth,
+      ui.pin.style.display = dual() ? '' : 'none';
+      if (dual()) {
+        const [a, b] = context.projection.project(whole.joints[digit][digit === 5 ? 0 : joint]);
+        ui.pin.setAttribute('cx', a);
+        ui.pin.setAttribute('cy', b - head);
+      }
+      const edge = ui.signal.offsetLeft + ui.signal.offsetWidth * (dual() ? 0.5 : 1),
         cy = ui.signal.offsetTop + ui.signal.offsetHeight / 2;
       path(ui.leader, 'M' + edge + ' ' + cy + 'h10L' + x + ' ' + y);
-      path(ui.chain, digit === 5 ? '' : 'M' + state.joints[digit].map((q) => pt(q).join(' ')).join('L'));
+      path(
+        ui.chain,
+        digit === 5
+          ? ''
+          : 'M' + (context && !dual() ? whole : state).joints[digit].map((q) => pt(q).join(' ')).join('L'),
+      );
       ui.dot.setAttribute('cx', x);
       ui.dot.setAttribute('cy', y);
     }
@@ -480,6 +562,9 @@
             gap: state.gap,
             revision: state.revision,
             triangles: state.layer.triangles,
+            arm: context
+              ? { ...whole.arm, upper, dual: dual(), gap: whole.gap, zoom: orbit.zoom, yaw: orbit.yaw }
+              : null,
             accepted: D.accepted,
           }
         : null;
@@ -496,7 +581,15 @@
       annotate,
       center,
       info,
-      options: () => state,
+      dual,
+      bodyAt,
+      orbit: () => orbit,
+      projection: () => context?.projection,
+      resetOrbit: () => {
+        orbit = S.Body.initialView();
+      },
+      options: () => (together() && !dual() ? context.view : { hand: state }),
+      reference: () => (dual() ? context.view : null),
       centerX,
       centerY,
     };

@@ -314,6 +314,7 @@
     uniform vec4 uFrame;  // pan X,Y and clip-per-metre
     uniform vec2 uMotion;
     uniform vec4 uPlane;
+    uniform float uProximal;
     out float signedDistance;
     out vec3 local;
     out vec3 normal;
@@ -337,6 +338,9 @@
       ${motionGLSL}
       ${rig ? 'articulate(p,n,base,kind);' : ''}
       signedDistance=kind==23.?1.:kind==30.?aFiber.x+uPlane.w:dot(uPlane, vec4(p,1.));
+      // All five hand layers store the scan's original height in aFiber.y.
+      // End them at one plane even when wrist flexion rotates the fingers.
+      if(uProximal>0.)signedDistance=min(signedDistance,uProximal-aFiber.y);
       fibre=aFiber;
       normal=uRot*n;
       local=aPos;
@@ -1044,7 +1048,8 @@
     let shaded;
     const buffers = [];
     let tractBuffer, windowBuffer, windowVao, windowRevision;
-    function upload({ vertices, indices, tract, vent, gut, lining }) {
+    let armBuffer, armVao, armRevision;
+    function upload({ vertices, indices, tract, vent, gut, lining, armPatch }) {
       const vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
       for (const [target, data] of [
@@ -1054,9 +1059,10 @@
         const b = gl.createBuffer();
         buffers.push(b);
         gl.bindBuffer(target, b);
-        const stream = (tract || gut?.wallStart != null || lining) && target === gl.ARRAY_BUFFER;
+        const stream = (tract || gut?.wallStart != null || lining || armPatch) && target === gl.ARRAY_BUFFER;
         if (stream) {
-          if (lining) windowBuffer = b;
+          if (armPatch) armBuffer = b;
+          else if (lining) windowBuffer = b;
           else tractBuffer = b;
         }
         gl.bufferData(target, data, stream ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
@@ -1145,6 +1151,23 @@
       windowRevision = layer.revision;
       gl.bindVertexArray(windowVao);
       gl.drawElements(gl.TRIANGLES, layer.indices.length, gl.UNSIGNED_INT, 0);
+    }
+    // The posed shoulder has one private skin VAO. Replaying fingers
+    // updates the dual quaternions while the arm buffer stays resident.
+    function bindArm(pose) {
+      const layer = S.HandBody.surface(layers[0], pose);
+      if (!armVao) {
+        armVao = upload(layer);
+        gl.bindVertexArray(armVao);
+        rig.attributes(gl, layer, buffers);
+      } else {
+        gl.bindVertexArray(armVao);
+        if (armRevision !== layer.revision) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, armBuffer);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, layer.vertices);
+        }
+      }
+      armRevision = layer.revision;
     }
     const vaos = layers.map(upload);
     const props = new Map();
@@ -1318,6 +1341,7 @@
         gl.uniform2f(mesh.uMotion, s.pump, s.chest ? 0 : s.air);
         gl.uniform4f(mesh.uExpansion, s.chest?.x ?? 1, s.chest?.y ?? 1, s.chest?.z ?? 1, s.chest?.t ?? 0);
         gl.uniform4fv(mesh.uPlane, s.plane);
+        gl.uniform1f(mesh.uProximal, s.hand?.proximal ?? 0);
         if (mesh.uAntrum) gl.uniform1f(mesh.uAntrum, s.wave?.x ?? 0);
         if (animated) rig.uniforms(gl, mesh, s.pose);
         for (let i = 0; i < layers.length; i++) {
@@ -1372,7 +1396,8 @@
               gl.bufferSubData(gl.ARRAY_BUFFER, 4 * gut.wallStart, gut.surface(s.wave).vertices);
               wall = waveKey;
             }
-            gl.bindVertexArray(vaos[pass]);
+            if (pass === 0 && s.pose?.gesture) bindArm(s.pose);
+            else gl.bindVertexArray(vaos[pass]);
             gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, first * 4);
             draws++;
             if (i === 4 && tract && !animated && !s.gutMode) {
@@ -1438,6 +1463,7 @@
       if (sectionVao) gl.deleteVertexArray(sectionVao);
       if (windowVao) gl.deleteVertexArray(windowVao);
       if (heartVao) gl.deleteVertexArray(heartVao);
+      if (armVao) gl.deleteVertexArray(armVao);
       for (const v of vaos) gl.deleteVertexArray(v);
       for (const vao of props.values()) gl.deleteVertexArray(vao);
       for (const b of buffers) gl.deleteBuffer(b);
@@ -1494,7 +1520,7 @@
     out[3] = co;
     out[4] = si;
   }
-  function projectVertices(layer, out, f, pump, air, plane) {
+  function projectVertices(layer, out, f, pump, air, plane, proximal = 0) {
     const tmp = new Float64Array(5);
     const v = layer.vertices,
       m = f.m;
@@ -1521,6 +1547,7 @@
           : kind === 30
             ? v[i + 6] + plane[3]
             : plane[0] * x + plane[1] * y + plane[2] * z + plane[3];
+      if (proximal) out[j + 7] = Math.min(out[j + 7], proximal - v[i + 7]);
       y -= center;
       out[j] = f.width * 0.5 + f.scale * (m[0] * x + m[6] * z + f.x) - 0.5;
       out[j + 1] = f.height * 0.5 - f.scale * (m[1] * x + m[4] * y + m[7] * z + f.y) - 0.5;
@@ -2052,6 +2079,7 @@
           animated && !rig.nativeHeart ? 0 : s.pump,
           animated ? 0 : legacyAir,
           s.plane,
+          s.hand?.proximal,
         );
         if (overlay?.registerHeight) {
           const bind = layers[i].vertices;

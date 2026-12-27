@@ -3054,6 +3054,106 @@ def test_whole_body_hand_glove_peel_replay_and_edits_offline(staged_page):
     assert not any(event.is_set() for event in started.values())
 
 
+def test_whole_body_hand_two_orbits_share_the_same_articulation_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1360, "height": 860})
+    page.goto(base + "#world/hand/b2/body", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#w-hand[data-dual=true] #wfg-arm:visible")
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+    original = page.text_content("#w-events")
+
+    def read():
+        return page.evaluate(diag)
+
+    def hand():
+        target = read()["hand"]
+        if target["arm"]:
+            assert target["gap"] == pytest.approx(target["arm"]["gap"], abs=1e-5)
+        return target
+
+    def press(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    assert hand()["key"] == "B2" and hand()["arm"]["dual"]
+    assert read()["columns"] == 2
+    assert page.url == base + "#world/hand/b2/body"
+    original_gap = hand()["gap"]
+    before = hand()["arm"]
+    press("hand-upper")
+    page.fill("#wfg-lift", "75")
+    page.fill("#wfg-bend", "97")
+    page.fill("#wfg-roll", "51")
+    arm = hand()["arm"]
+    assert arm["upper"] and arm["wrist"] != before["wrist"]
+    assert (arm["lift"], arm["bend"], arm["roll"]) == (75, 97, 51)
+    assert hand()["gap"] == original_gap
+    # Drag each viewport. Only the orbit on that side may change.
+    box = page.locator("#w-surface").bounding_box()
+    for side in (1, 0):
+        x, y = box["x"] + box["width"] * (0.25 + side / 2), box["y"] + box["height"] * 0.38
+        previous = hand()["arm"]["yaw"]
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x - 30, y + 10)
+        page.mouse.up()
+        assert (hand()["arm"]["yaw"] != previous) == (side == 0)
+    press("hand-arm-reset")
+    assert hand()["arm"] == {**before, "upper": True}
+    page.select_option("#wfg-action", "B6")
+    assert page.url == base + "#world/hand/b6/body"
+    press("hand-mode-bone")
+    source = hand()["source"]
+    page.fill("#wfg-number", "29")
+    assert hand()["target"] == 29 and hand()["source"] == source
+    page.fill("#wfg-position", "468")
+    press("hand-play")
+    page.wait_for_function(diag + ".hand.time === " + diag + ".hand.end")
+    assert hand()["target"] == 29 and not hand()["playing"]
+    press("hand-body")
+    assert read()["columns"] == 1 and not hand()["arm"]
+    assert hand()["target"] == 29 and page.url == base + "#world/hand/b6"
+    press("hand-body")
+    assert hand()["target"] == 29 and hand()["arm"]["upper"]
+    page.select_option("#wfg-action", "B14")
+    assert hand()["target"] < -60 and not hand()["edits"]
+    press("hand-recal")
+    assert hand()["target"] > 15
+    for w, h in [(320, 586), (390, 844), (568, 320), (940, 680), (1360, 860)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function(
+            """() => {
+            const inputs=[...document.querySelectorAll('#w-hand :is(input,button,a,select)')]
+                .filter(el=>el.offsetWidth);
+            const nav=document.querySelector('#w-regions').getBoundingClientRect();
+            return inputs.length>=28 && inputs.every(el=>{
+                const r=el.getBoundingClientRect();
+                return r.left>=0 && r.right<=innerWidth && r.bottom<=nav.top &&
+                    [0.25,0.5,0.75].every(t=>el.contains(
+                        document.elementFromPoint(r.left+r.width/2,r.top+r.height*t)));
+            });
+            }"""
+        )
+        page.wait_for_function(diag + f".columns === {1 if h == 320 else 2}")
+        assert hand()["target"] > 15 and hand()["arm"]["upper"]
+    press("region-state")
+    assert read()["hand"] is None and read()["minute"] == 45
+    assert original == page.text_content("#w-events")
+    page.fill("#w-prompt", "전신에서 오른손으로 브이 해줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(diag + ".hand?.arm?.dual")
+    assert hand()["key"] == "B2" and read()["minute"] == 45
+    assert original == page.text_content("#w-events")
+    page.keyboard.press("Escape")
+    assert hand()["arm"] is None and page.url == base + "#world/hand/b2"
+    assert not requests and not any(event.is_set() for event in started.values())
+
+
 def test_whole_body_achilles_speeds_compare_equal_phase_and_elapsed_time_offline(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():
