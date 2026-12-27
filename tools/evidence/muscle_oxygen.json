@@ -1,0 +1,263 @@
+{
+  "data": "10.17632/dhyns2xhpy.1",
+  "sha256": "531564ff51b1691bd2f91a81b35fb92affdaf593ba3da304cbd6dfaf34e6363b",
+  "nirs_rows": 69321,
+  "blood_stages": 185,
+  "eligible": 117,
+  "primary": {
+    "participants": 26,
+    "transitions": 117,
+    "mae": {
+      "mean": 1.719436,
+      "median": 1.668622,
+      "increment": 1.025176,
+      "vl": 1.715797,
+      "pooled": 1.805269,
+      "four": 1.640767,
+      "recent": 0.727136,
+      "both": 0.771928,
+      "hold": 1.604231
+    },
+    "pairs": {
+      "four-mean": {
+        "delta_mae": -0.078669,
+        "improved": 13,
+        "worse": 13
+      },
+      "four-median": {
+        "delta_mae": -0.027855,
+        "improved": 12,
+        "worse": 14
+      },
+      "four-vl": {
+        "delta_mae": -0.07503,
+        "improved": 14,
+        "worse": 12
+      },
+      "four-pooled": {
+        "delta_mae": -0.164502,
+        "improved": 18,
+        "worse": 8
+      },
+      "both-recent": {
+        "delta_mae": 0.044792,
+        "improved": 9,
+        "worse": 17
+      }
+    },
+    "by_target_w_kg": [
+      {
+        "power": 2.0,
+        "participants": 26,
+        "mae": {
+          "mean": 0.451385,
+          "median": 0.403846,
+          "increment": 0.338462,
+          "vl": 0.47021,
+          "pooled": 0.587998,
+          "four": 0.711646,
+          "recent": 0.349277,
+          "both": 0.379942,
+          "hold": 0.369231
+        }
+      },
+      {
+        "power": 2.5,
+        "participants": 26,
+        "mae": {
+          "mean": 0.912615,
+          "median": 0.965385,
+          "increment": 0.575692,
+          "vl": 0.969109,
+          "pooled": 1.060772,
+          "four": 1.05547,
+          "recent": 0.527945,
+          "both": 0.560798,
+          "hold": 0.719231
+        }
+      },
+      {
+        "power": 3.0,
+        "participants": 25,
+        "mae": {
+          "mean": 1.554333,
+          "median": 1.378,
+          "increment": 0.931667,
+          "vl": 1.515857,
+          "pooled": 1.554459,
+          "four": 1.279392,
+          "recent": 0.771375,
+          "both": 0.824875,
+          "hold": 1.432
+        }
+      },
+      {
+        "power": 3.5,
+        "participants": 24,
+        "mae": {
+          "mean": 3.231884,
+          "median": 2.945833,
+          "increment": 1.949275,
+          "vl": 3.207308,
+          "pooled": 3.21947,
+          "four": 2.707693,
+          "recent": 1.326218,
+          "both": 1.339691,
+          "hold": 2.833333
+        }
+      },
+      {
+        "power": 4.0,
+        "participants": 16,
+        "mae": {
+          "mean": 2.844167,
+          "median": 2.84375,
+          "increment": 1.433333,
+          "vl": 2.711383,
+          "pooled": 3.079121,
+          "four": 2.842598,
+          "recent": 0.488588,
+          "both": 0.588173,
+          "hold": 2.98125
+        }
+      }
+    ],
+    "four-mean_bootstrap": {
+      "draws": 10000,
+      "seed": 261803,
+      "omitted": 0,
+      "percentiles95": [
+        -0.340025,
+        0.370999
+      ]
+    }
+  },
+  "earlier": {
+    "participants": 26,
+    "transitions": 117,
+    "mae": {
+      "mean": 1.719436,
+      "median": 1.668622,
+      "increment": 1.025176,
+      "vl": 1.752681,
+      "pooled": 1.781071,
+      "four": 1.583971,
+      "recent": 0.727136,
+      "both": 0.778076,
+      "hold": 1.604231
+    },
+    "pairs": {
+      "four-mean": {
+        "delta_mae": -0.135464,
+        "improved": 17,
+        "worse": 9
+      },
+      "four-median": {
+        "delta_mae": -0.08465,
+        "improved": 15,
+        "worse": 11
+      },
+      "four-vl": {
+        "delta_mae": -0.16871,
+        "improved": 17,
+        "worse": 9
+      },
+      "four-pooled": {
+        "delta_mae": -0.197099,
+        "improved": 17,
+        "worse": 9
+      },
+      "both-recent": {
+        "delta_mae": 0.05094,
+        "improved": 12,
+        "worse": 14
+      }
+    },
+    "by_target_w_kg": [
+      {
+        "power": 2.0,
+        "participants": 26,
+        "mae": {
+          "mean": 0.451385,
+          "median": 0.403846,
+          "increment": 0.338462,
+          "vl": 0.471955,
+          "pooled": 0.539164,
+          "four": 0.653786,
+          "recent": 0.349277,
+          "both": 0.35953,
+          "hold": 0.369231
+        }
+      },
+      {
+        "power": 2.5,
+        "participants": 26,
+        "mae": {
+          "mean": 0.912615,
+          "median": 0.965385,
+          "increment": 0.575692,
+          "vl": 0.981323,
+          "pooled": 1.00198,
+          "four": 1.023603,
+          "recent": 0.527945,
+          "both": 0.560983,
+          "hold": 0.719231
+        }
+      },
+      {
+        "power": 3.0,
+        "participants": 25,
+        "mae": {
+          "mean": 1.554333,
+          "median": 1.378,
+          "increment": 0.931667,
+          "vl": 1.564781,
+          "pooled": 1.513576,
+          "four": 1.131893,
+          "recent": 0.771375,
+          "both": 0.817561,
+          "hold": 1.432
+        }
+      },
+      {
+        "power": 3.5,
+        "participants": 24,
+        "mae": {
+          "mean": 3.231884,
+          "median": 2.945833,
+          "increment": 1.949275,
+          "vl": 3.292369,
+          "pooled": 3.237704,
+          "four": 2.703338,
+          "recent": 1.326218,
+          "both": 1.381435,
+          "hold": 2.833333
+        }
+      },
+      {
+        "power": 4.0,
+        "participants": 16,
+        "mae": {
+          "mean": 2.844167,
+          "median": 2.84375,
+          "increment": 1.433333,
+          "vl": 2.765875,
+          "pooled": 3.093524,
+          "four": 2.802445,
+          "recent": 0.488588,
+          "both": 0.620276,
+          "hold": 2.98125
+        }
+      }
+    ]
+  },
+  "exploratory_2.5_w_kg": {
+    "calf_minus_thigh": [
+      10.775,
+      21.2,
+      30.075,
+      26
+    ],
+    "thigh_negative_calf_positive": 16
+  }
+}
