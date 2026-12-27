@@ -94,7 +94,7 @@
         return only ? system : posed;
       },
     };
-    const bound = { ...all, tract };
+    const bound = { ...all, tract, gut: layer.gut };
     bank.set(layer, bound);
     return bound;
   }

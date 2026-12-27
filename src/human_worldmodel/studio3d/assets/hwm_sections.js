@@ -103,6 +103,8 @@
     ) {
       const c = chestLayers && tidal > 0 ? S.Thorax.frame(breath, tidal) : null;
       const shift = new Float32Array(6);
+      const digestive = chestLayers?.digestive && S.BodyDigestive;
+      const wave = chestLayers?.wave;
       const pump = B.wave(beat),
         air = c ? 0 : B.expiration(breath, tidal);
       const collection = [];
@@ -119,6 +121,10 @@
           c?.shown,
           chestLayers?.airwayOnly,
           chestLayers?.diaphragmOnly,
+          !!digestive,
+          chestLayers?.gutMode,
+          wave?.index,
+          wave?.angle,
         ].join('/');
         if (stamp !== worker.stamp) {
           worker.stamp = stamp;
@@ -126,6 +132,7 @@
           const d = at / 1000;
           for (const p of worker.list) {
             if (chestLayers && !S.Thorax.visible(p, chestLayers)) continue;
+            if (digestive && !digestive.visible(p, chestLayers.gutMode)) continue;
             // The moving dome can rise beyond the reference bounding box.
             if (organ) {
               if (S.BodyTract.contains(p)) {
@@ -134,6 +141,13 @@
                 continue;
               }
               if (tractOnly) continue;
+            }
+            if (digestive && (i === 4 || i === 7)) {
+              const shape = digestive.cross(contours, p, axis, d, wave, c);
+              if (shape !== undefined) {
+                if (shape) worker.shapes.push(shape);
+                continue;
+              }
             }
             const type = p.finish.type;
             const thoracic = c && p.bounds.max[1] >= 0.94 && p.bounds.min[1] <= 1.53;
@@ -512,13 +526,17 @@
       const bladder = volume ?? st.result.current.data.bladder[st.minute];
       const diaphragmOnly = st.preset === 'chest';
       const airwayOnly = diaphragmOnly && !!st.airwayOnly;
-      const key = [axis, at, ...st.levels, tractOnly, diaphragmOnly, airwayOnly].join('/');
+      const gutMode = st.preset === 'digest' ? st.digestMode : null;
+      const wave = S.DigestionView.signal(st);
+      const key = [axis, at, ...st.levels, tractOnly, diaphragmOnly, airwayOnly, gutMode].join('/');
       const tidal = st.result.current.data.tidal[st.minute];
       const mark = [
         key,
         flip,
         st.beat,
         st.breath,
+        wave?.index,
+        wave?.angle,
         tidal,
         bladder,
         st.part?.id,
@@ -531,6 +549,9 @@
       shapes = slice(st.section, st.levels, st.beat, st.breath, tidal, bladder, tractOnly, {
         diaphragmOnly,
         airwayOnly,
+        digestive: true,
+        gutMode,
+        wave,
       });
       if (!view || key !== activeKey) {
         hover = null;

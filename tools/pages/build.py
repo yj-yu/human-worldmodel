@@ -100,7 +100,16 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     """
     standalone = 1024 * 1024
     limit = 2 * standalone
-    tables = table_groups(scripts, limit)
+    # The whole-body overview already occupies a dedicated asset. Keep
+    # its native digestive records with it. Neither module depends on UI
+    # code and both belong to the first frame, including offline mode.
+    body = {"hwm_world_data.js", "hwm_digestive_data.js"}
+    paired = {name for name, _ in scripts} >= body
+    tables = table_groups(
+        [(n, data) for n, data in scripts if not paired or n not in body], limit
+    )
+    if paired:
+        tables.update(dict.fromkeys(body, "hwm_body_geometry.js"))
     isolated = {name for name, data in scripts if name not in tables and len(data) >= standalone}
     # Leave the compact packs alone for small builds. If a larger studio
     # spills out of its initial request budget, grow in 256 KiB increments.
@@ -227,19 +236,11 @@ def lung_pages(assets: Path, data: bytes, source: bytes) -> list[dict]:
     return [{**page("hwm_breath.lod", base), "primary": True}, page("hwm_lung.mesh", extra)]
 
 
-def publish_pancreas(assets: Path, data: bytes, source: bytes, html: str) -> tuple[str, str, int, bool]:
-    """Pack just the independent atlas records selected by the pancreas viewer.
-
-    The group definition lives in one place in the viewer. The standalone
-    document reads the same byte ranges directly from its complete atlas.
-    """
-    match = re.search(r"const pancreaticIds\s*=\s*'([0-9 /]+)'", html)
-    if not match:
-        raise ValueError("Missing pancreas study")
-    labels = ["FJ" + v for v in match.group(1).replace("/", " ").split()]
+def atlas_records(data: bytes, source: bytes, labels: list[str]) -> bytes:
+    """Select whole independently decodable records in manifest order."""
     keys = set(labels)
-    if len(labels) != len(keys) or not {"FJ2629", "FJ2630"} <= keys:
-        raise ValueError("Invalid pancreas parts")
+    if not keys or len(keys) != len(labels):
+        raise ValueError("Invalid atlas selection")
     index = json.loads(source.split(b"const REF_INDEX=", 1)[1].split(b";\n", 1)[0])
     offset = 0
     parts = []
@@ -252,8 +253,35 @@ def publish_pancreas(assets: Path, data: bytes, source: bytes, html: str) -> tup
             keys.remove(row[0])
         offset = end
     if keys or offset != len(data):
-        raise ValueError("Incomplete pancreas study")
-    return publish(assets, "hwm_pancreas.parts", b"".join(parts))
+        raise ValueError("Incomplete atlas selection")
+    return b"".join(parts)
+
+
+def digestive_records(data: bytes, source: bytes, html: str) -> bytes:
+    """Include portal vessels, pancreatic duct and parenchyma in the initial body."""
+    match = re.search(r"const digestiveIds\s*=\s*'([0-9 ]+)'", html)
+    if not match:
+        raise ValueError("Missing digestive records")
+    labels = ["FJ" + v for v in match.group(1).split()]
+    if not {"FJ2629", "FJ2630", "FJ1853", "FJ3647"} <= set(labels):
+        raise ValueError("Incomplete digestive selection")
+    return base64.b64encode(atlas_records(data, source, labels))
+
+
+def publish_pancreas(assets: Path, data: bytes, source: bytes, html: str) -> tuple[str, str, int, bool]:
+    """Pack just the independent atlas records selected by the pancreas viewer.
+
+    The group definition lives in one place in the viewer. The standalone
+    document reads the same byte ranges directly from its complete atlas.
+    """
+    match = re.search(r"const pancreaticIds\s*=\s*'([0-9 /]+)'", html)
+    if not match:
+        raise ValueError("Missing pancreas study")
+    labels = ["FJ" + v for v in match.group(1).replace("/", " ").split()]
+    keys = set(labels)
+    if not {"FJ2629", "FJ2630"} <= keys:
+        raise ValueError("Invalid pancreas parts")
+    return publish(assets, "hwm_pancreas.parts", atlas_records(data, source, labels))
 
 
 def geometry_pages(assets: Path, key: str, data: bytes, source: bytes) -> list[dict]:
@@ -360,6 +388,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     cover = None
     meshes = []
     pancreas = None
+    digestive = None
     for name in STUDIO_JS_ASSETS:
         tag = f'<script data-hwm-asset="{name}">'
         before = html.index(tag, cursor)
@@ -382,9 +411,15 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
             pages = geometry_pages(assets, key, decoded, prefix)
             if key == "body":
                 pancreas = publish_pancreas(assets, decoded, prefix, html)
+                digestive = digestive_records(decoded, prefix, html)
             del decoded
             meshes.append({"script": script, "field": field, "key": key, "pages": pages})
             data = prefix + lead + f"studio.{key}Stream;".encode("ascii") + suffix
+        if name == "hwm_digestive_data.js":
+            marker = b"const digestiveRecords = '';"
+            if not digestive or data.count(marker) != 1:
+                raise ValueError("Expected one digestive record slot after the atlas")
+            data = data.replace(marker, b"const digestiveRecords = '" + digestive + b"';")
         scripts.append((name, data))
     manifest, modules = script_packs(assets, scripts)
     if len(meshes) != len(GEOMETRY):

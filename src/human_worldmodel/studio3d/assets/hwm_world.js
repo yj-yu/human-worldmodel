@@ -454,6 +454,7 @@
       </div>
       ${big ? '' : S.WorldOutlook.markup(l)}
       ${['hr', 'flow', 'stroke', 'ventilation', 'breaths', 'tidal', 'oxygen', 'o2Pulse'].includes(k) ? btn('body-chest', st.preset === 'chest' ? t('전신 복원', 'Reset view') : t('전신 심장과 호흡', 'Heart & breathing'), icon('lungs', 16) + '<span>' + t('호흡·심장', 'Chest') + '</span><b>' + (st.preset === 'chest' ? t('전신 복원', 'Reset view') : t('한 호흡 보기', 'One breath')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
+      ${['glucose', 'insulin', 'gut'].includes(k) ? btn('body-digest', st.preset === 'digest' ? t('전신 복원', 'Reset view') : t('전신에서 소화와 흡수 보기', 'Digestion in the body'), icon('meal', 16) + '<span>' + (st.preset === 'digest' ? t('전신', 'Body') : t('소화·흡수', 'Digestion')) + '</span>', 'w-text-button') : ''}
       ${['bladder', 'voided', 'glucoseLoss', 'diuresis', 'retained', 'water'].includes(k) ? btn('body-tract', st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('전신 비뇨기 보기', 'Urinary tract in body'), icon('group', 16) + '<span>' + t('전신 비뇨기', 'Urinary tract') + '</span><b>' + (st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('용량과 배뇨', 'Filling & voiding')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('pathway-lab', t('포도당의 이동 (F)', 'Glucose pathways (F)'), icon('pulse', 16) + '<span>' + t('포도당 경로', 'Glucose pathways') + '</span><b>' + t('식사 → 요당', 'Meal → urine') + '</b>' + icon('more', 14), 'w-lv-open w-path-open') : ''}
       ${['water', 'retained', 'diuresis', 'sweat'].includes(k) ? btn('water-lab', t('신장과 방광 (R)', 'Kidneys and bladder (R)'), icon('water', 16) + '<span>' + t('신장과 방광', 'Urinary tract') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -2200,7 +2201,16 @@
         if (!st.section) tab('layers');
         return command(st.section ? 'section-off' : 'section-1');
       }
-      if (k === 'body-tract' || k === 'body-chest') {
+      if (k === 'digest-bladder') return command('preset-tract');
+      if (k === 'digest-edit') {
+        play(false);
+        tab('entry');
+        const i = S.DigestionView.latest(st.events, st.minute);
+        if (i < 0) return add('meal');
+        if (st.editing === i) st.editing = -1;
+        return edit(i);
+      }
+      if (k === 'body-tract' || k === 'body-chest' || k === 'body-digest') {
         if (st.pair) command('pair');
         const which = k.slice(5);
         return command(st.preset === which ? 'preset-state' : 'preset-' + which);
@@ -2354,6 +2364,8 @@
       else if (stage.command(k)) {
         if (k === 'preset-tract' && st.metric !== 'bladder') metric('bladder', false);
         else if (k === 'preset-chest' && st.metric !== 'ventilation') metric('ventilation', false);
+        else if (k === 'preset-digest' && !['glucose', 'gut', 'insulin'].includes(st.metric))
+          metric('glucose', false);
         else if (k.startsWith('preset-')) results();
         layout();
         $('layers').innerHTML = Stage.layers(st);
@@ -2728,7 +2740,9 @@
           if (
             st.active &&
             (!location.hash ||
-              ['#world', '#world/layers', '#world/tract', '#world/chest'].includes(location.hash))
+              ['#world', '#world/layers', '#world/tract', '#world/chest', '#world/digest'].includes(
+                location.hash,
+              ))
           )
             homeHash();
         },
@@ -2847,7 +2861,7 @@
     function homeHash() {
       const next = st.multi
         ? '#world/layers'
-        : ['tract', 'chest'].includes(st.preset)
+        : ['tract', 'chest', 'digest'].includes(st.preset)
           ? '#world/' + st.preset
           : '#world';
       try {
@@ -2860,7 +2874,9 @@
     function route() {
       const destination = publicDestination(location.hash);
       const layers = location.hash === '#world/layers';
-      const system = ['#world/tract', '#world/chest'].includes(location.hash) ? location.hash.slice(7) : null;
+      const system = ['#world/tract', '#world/chest', '#world/digest'].includes(location.hash)
+        ? location.hash.slice(7)
+        : null;
       const need =
         layers ||
         !!system ||
@@ -2903,7 +2919,11 @@
       } else if (linkedView) {
         linkedView = false;
         panels.close();
-      } else if (st.active && location.hash === '#world' && ['tract', 'chest'].includes(st.preset)) {
+      } else if (
+        st.active &&
+        location.hash === '#world' &&
+        ['tract', 'chest', 'digest'].includes(st.preset)
+      ) {
         command('preset-state');
       }
     }

@@ -15,6 +15,7 @@
     circulation: [0.2, 0.05, 0.18, 0.09, 0.1, 0.12, 1, 1],
     skeleton: [0.16, 0, 1, 0, 0, 0, 0, 0],
     muscle: [0.08, 1, 0.78, 0.12, 0.18, 0.22, 0.25, 0.25],
+    digest: [0.092, 0.045, 0.12, 0.03, 1, 0.056, 0.09, 0.3],
     chest: [0.13, 0.94, 0.23, 0.035, 0.045, 0.84, 1, 0.13],
     tract: [0.112, 0.032, 0.136, 0.028, 1, 0.04, 0.042, 0.064],
   };
@@ -455,6 +456,35 @@
           spec=.38+.17*coat;power=82.;scatter=.19;
         }
         glint=.113*pow(shine,16.)*(.6+.7*film)+.08*edge*micro;
+        if(fibre.z==4.){
+          color=mix(color,vec3(.99,.90,.54),.70); spec=.55; scatter=.57;
+        }else if(fibre.z==3.){
+          // Soft lobules and thin pale septa breaking up a broad
+          // highlight on the pancreas. Visual detail only.
+          float lobe=rough(local*290.+band+.6*film);
+          float seam=1.-smoothstep(.016,.075+.125*(1.-fine),abs(lobe-.47));
+          float speck=rough(local*1430.+2.1*lobe);
+          float ridge=smoothstep(.25,.54,lobe)*smoothstep(.1,.51,film);
+          color*=mix(vec3(.81,.66,.59),vec3(1.06,1.05,.93),.45*film+.55*ridge);
+          color=mix(color,vec3(.99,.88,.66),(.22*seam+.14*speck)*fine);
+          grain+=.11*(lobe-.48)+.18*(speck-.47)*closeUp;
+          relief+=.00026*(lobe-.47)*fine-.000065*seam*fine+.000054*(speck-.5)*closeUp;
+          scatter=.27;
+          spec=.25+.13*speck;
+          power=64.;
+        }else if(fibre.z==1.||fibre.z==2.){
+          // Fine vasculature-like coloration in the serosa. It does not
+          // represent named vessels and disappears at a distance.
+          vec3 coord=local*54.+.28*textureValue+.045*film;
+          float web=rough(coord*1.31+vec3(4.,2.,1.));
+          float net=rough(coord*2.7+.35*web);
+          float filament=1.-smoothstep(.003,.037,abs(web-.49));
+          filament+=.51*(1.-smoothstep(.003,.05,abs(net-.47)))*smoothstep(.16,.65,band);
+          float veil=.38*filament*fine*smoothstep(.2,.56,micro);
+          color=mix(color,vec3(.62,.16,.17),veil);
+          relief+=.000066*veil;
+          glint+=.06*pow(shine,32.)*film;
+        }
       }else if(kind==6.){
         float lobe=rough(local*224.+textureValue);
         color=mix(color,vec3(.45,.18,.24),.37*smoothstep(.45,.80,lobe));
@@ -580,6 +610,7 @@
       }
       if(kind==8.)lit=mix(lit,color, .22);
       if(kind==7.)lit+=vec3(.021,.002,.003);
+      if(kind==5.&&fibre.z==4.)lit+=vec3(.25,.20,.081);
       float feather=clamp(fwidth(signedDistance),.00005,.003);
       // Kind 16 and 17 come only from closed, volume-constrained
       // section meshes. The teal fluid is a key colour, independent of
@@ -606,7 +637,7 @@
       }
       float z=floor(clamp(.5+.50*viewDepth,.00393,1.)*65535.);
       albedo=vec4(max(lit,vec3(.018,.025,.032)),floor(z/256.)/255.);
-      metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,kind==8.?fibre.x:kind==1.?edge:((kind==9.||kind==10.)?1.:0.),mod(z,256.)/255.);
+      metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,kind==8.?fibre.x:kind==1.?edge:kind==5.?fibre.z/255.:((kind==9.||kind==10.)?1.:0.),mod(z,256.)/255.);
       // A regional study can reuse the skin-only picking attachment for
       // height in the reference mesh. Articulation never changes local.
       ${registerHeight ? 'metadata.rg=vec2(abs(local.x)<.194 ? clamp(local.y,0.,1.) : 1.,kind==1.?0.:1.);' : ''}
@@ -632,6 +663,7 @@
     uniform mat3 uRot;
     uniform float uLevels[8];
     uniform float uEffects[8];
+    uniform vec4 uMeal;
     uniform float uCut;
     uniform bool uReveal;
     uniform bool uWalking;
@@ -776,6 +808,14 @@
         }
         vec3 c=tex[i].rgb;
         float signal = (i==7 && uArterialOnly && tag[i].b<.5) ? 0. : uEffects[i];
+        if(uMeal.x> -1.5){
+          if(i==4){
+            int organ=int(round(tag[4].b*255.));
+            signal=organ==1?uMeal.x:organ==2?uMeal.y:organ==3?uMeal.z:0.;
+          } else if(i==7){
+            signal=tag[i].b>.5?0.:uMeal.w;
+          }
+        }
         if(i==7&&uArch.x>0.){
           // Study view. Code 0 is an off-path branch. Signal bands follow
           // geodesic distance along the reconstructed vessel centre line.
@@ -976,7 +1016,7 @@
     let shaded;
     const buffers = [];
     let tractBuffer;
-    function upload({ vertices, indices, tract, vent }) {
+    function upload({ vertices, indices, tract, vent, gut }) {
       const vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
       for (const [target, data] of [
@@ -986,7 +1026,7 @@
         const b = gl.createBuffer();
         buffers.push(b);
         gl.bindBuffer(target, b);
-        const stream = tract && target === gl.ARRAY_BUFFER;
+        const stream = (tract || gut?.wallStart != null) && target === gl.ARRAY_BUFFER;
         if (stream) tractBuffer = b;
         gl.bufferData(target, data, stream ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
       }
@@ -1061,6 +1101,7 @@
       last = '',
       pulse = -1,
       storage = null,
+      wall = '',
       isolated = false,
       air = -1;
     // All columns reuse the geometry attachments. Keep the exact camera
@@ -1164,7 +1205,7 @@
       const mask = s.sharedMask ?? visibleLayers(s.levels);
       const animated = !!(rig && s.pose);
       const key = f.m
-        .concat(transform, mask, s.plane, animated, s.chest?.shown, s.diaphragmOnly, s.airwayOnly)
+        .concat(transform, mask, s.plane, animated, s.chest?.shown, s.diaphragmOnly, s.airwayOnly, s.gutMode)
         .join('/');
       // Synchronized views share a camera, pose and union of the systems.
       // Redraw a moving mesh once per frame, then composite each view.
@@ -1172,7 +1213,8 @@
       // Animated limb positions can extend beyond the reference box.
       if (all) crop = animated ? [0, 0, w, h] : screenBounds(f);
       const tract = layers[4]?.tract;
-      const changed = tract && (storage !== s.bladder || isolated !== s.tractOnly);
+      const waveKey = s.wave ? [s.wave.index, s.wave.angle].join('/') : '';
+      const changed = (tract && (storage !== s.bladder || isolated !== s.tractOnly)) || waveKey !== wall;
       if (all || s.pump !== pulse || s.air !== air || changed) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);
         gl.viewport(0, 0, w, h);
@@ -1194,7 +1236,12 @@
             throw Error('Insufficient graphics memory');
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           if (mask & (1 << i)) {
-            let count = layers[i].indices.length;
+            // In the duct view the independent depth attachment ordinarily
+            // used for nerves carries the translucent pancreatic exterior.
+            // Reuse the original surface and IDs, with no duplicate mesh.
+            const shell = i === 3 && s.gutMode === 'duct';
+            const pass = shell ? 4 : i;
+            let count = layers[pass].indices.length;
             if (layers[i].vent && S.Thorax.only(s, i)) count = layers[i].vent.limit;
             if (i === 4 && tract) {
               if (s.tractOnly) count = tract.limit;
@@ -1205,10 +1252,20 @@
                 gl.bufferSubData(gl.ARRAY_BUFFER, tract.offset, tract.vertices(s.bladder));
               }
             }
-            gl.bindVertexArray(vaos[i]);
-            gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+            const { gut } = layers[pass];
+            let first = 0;
+            if (gut && s.gutMode) {
+              [first, count] = gut.range(shell ? 'shell' : s.gutMode, layers[pass].tract?.limit || 0);
+            }
+            if (gut && i === 4 && wall !== waveKey) {
+              gl.bindBuffer(gl.ARRAY_BUFFER, tractBuffer);
+              gl.bufferSubData(gl.ARRAY_BUFFER, 4 * gut.wallStart, gut.surface(s.wave).vertices);
+              wall = waveKey;
+            }
+            gl.bindVertexArray(vaos[pass]);
+            gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, first * 4);
             draws++;
-            if (i === 4 && tract && !animated) {
+            if (i === 4 && tract && !animated && !s.gutMode) {
               const section = tract.section(s.bladder, s.plane);
               if (section) {
                 drawSection(section);
@@ -1241,6 +1298,7 @@
       else {
         gl.uniform1fv(mix.uLevels, s.levels);
         gl.uniform1fv(mix.uEffects, s.effects);
+        gl.uniform4fv(mix.uMeal, s.meal || [-2, 0, 0, 0]);
         gl.uniform1f(mix.uCut, s.cut);
         gl.uniform1i(mix.uReveal, +s.reveal);
         gl.uniform1i(mix.uWalking, +animated);
@@ -1363,6 +1421,11 @@
       let red = (rgb >> 16) * (gain + 0.12 * back + 0.13 * (1 - key)) + highlight + 0.34 * rim;
       let green = ((rgb >> 8) & 255) * (gain * 0.95 + 0.2 * back) + highlight * 0.92 + 0.84 * rim;
       let blue = (rgb & 255) * (gain * 0.91 + 0.28 * back) + highlight * 0.82 + rim;
+      if (kind === 5 && v[i + 8] === 4) {
+        red += 64;
+        green += 51;
+        blue += 21;
+      }
       if (kind === 1) {
         red = 31 * gain + edge * 61 + highlight;
         green = 84 * gain + edge * 160 + rim;
@@ -1377,7 +1440,16 @@
       out[j + 3] = red;
       out[j + 4] = green;
       out[j + 5] = blue;
-      out[j + 6] = kind === 8 ? v[i + 6] : kind === 1 ? edge : kind === 9 || kind === 10 ? 1 : 0;
+      out[j + 6] =
+        kind === 8
+          ? v[i + 6]
+          : kind === 1
+            ? edge
+            : kind === 5
+              ? v[i + 8] / 255
+              : kind === 9 || kind === 10
+                ? 1
+                : 0;
     }
   }
 
@@ -1609,8 +1681,13 @@
           g += 14 * (1 - s.air);
           b += 16 * (1 - s.air);
         }
-        const lum = r * 0.27 + g * 0.6 + b * 0.13,
-          signal = i === 7 && s.arterialOnly && v[q + 3] < 128 ? 0 : s.effects[i];
+        const lum = r * 0.27 + g * 0.6 + b * 0.13;
+        let signal = i === 7 && s.arterialOnly && v[q + 3] < 128 ? 0 : s.effects[i];
+        if (s.meal) {
+          const role = v[q + 3];
+          if (i === 4) signal = role >= 1 && role <= 3 ? s.meal[role - 1] : 0;
+          else if (i === 7) signal = role > 127 ? 0 : s.meal[3];
+        }
         const er = signal > 0 ? 1 : 0.05,
           eg = signal > 0 ? 0.32 : 0.75,
           eb = signal > 0 ? 0.12 : 1;
@@ -1704,11 +1781,26 @@
       const mask = s.sharedMask ?? visibleLayers(s.levels);
       const animated = !!(rig && s.pose);
       const key = f.m
-        .concat(f.x, f.y, f.scale, mask, s.plane, animated, s.chest?.shown, s.diaphragmOnly, s.airwayOnly)
+        .concat(
+          f.x,
+          f.y,
+          f.scale,
+          mask,
+          s.plane,
+          animated,
+          s.chest?.shown,
+          s.diaphragmOnly,
+          s.airwayOnly,
+          s.gutMode,
+          s.wave?.index,
+          s.wave?.angle,
+        )
         .join('/');
       const freshPose = animated && (s.sharedMask == null || !slot);
       for (let i = 0; i < layers.length; i++) {
-        const tract = layers[i].tract;
+        const shell = i === 3 && s.gutMode === 'duct';
+        const row = layers[shell ? 4 : i];
+        const tract = row.tract;
         const changed = tract && (storage !== s.bladder || isolated !== s.tractOnly);
         if (
           !changed &&
@@ -1722,8 +1814,10 @@
           if (stamp !== key || (i === 0 && animated)) buffers[i].ids.fill(0);
           continue;
         }
-        let source = tract ? tract.project(s.bladder, s.tractOnly) : layers[i];
-        if (layers[i].vent) source = layers[i].vent.project(source, s.chest, S.Thorax.only(s, i));
+        let source = tract ? tract.project(s.bladder, s.tractOnly) : row;
+        if (row.gut && s.gutMode)
+          source = row.gut.project(source, shell ? 'shell' : s.gutMode, s.wave, tract?.limit || 0);
+        if (row.vent) source = row.vent.project(source, s.chest, S.Thorax.only(s, i));
         const legacyAir = s.chest ? 0 : s.air;
         const layer = animated ? rig.deform(source, s.pose, s.pump, legacyAir) : source;
         // A local shell warp does not articulate the myocardium. Apply
@@ -1744,7 +1838,7 @@
             scratch[j] = Math.abs(bind[k]) < 0.194 ? Math.min(1, bind[k + 1]) : 1;
         }
         rasterize(source, scratch, w, h, buffers[i]);
-        if (tract && !animated) {
+        if (tract && !animated && !s.gutMode) {
           const section = tract.section(s.bladder, s.plane);
           if (section) {
             if (scratch.length < section.count * 8) scratch = new Float32Array(section.count * 8);
@@ -1785,7 +1879,8 @@
     // published sampling regions, separate from the atlas part namespace.
     const overlay = options.skinOverlay;
     function bodyLayers(rows) {
-      const base = options.tract ? S.BodyTract.layers(rows) : rows;
+      const anatomy = options.digestive ? S.BodyDigestive.layers(rows) : rows;
+      const base = options.tract ? S.BodyTract.layers(anatomy) : anatomy;
       return options.thorax ? S.Thorax.layers(base) : base;
     }
     function breathe(s) {

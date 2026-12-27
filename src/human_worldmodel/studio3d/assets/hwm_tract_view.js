@@ -6,13 +6,27 @@
   const { btn, icon, clock } = S.WorldView;
   const nr = (x) => x.toFixed(1).replace(/\.0$/, '');
   const ledgers = new WeakMap();
-  function read(run, t, fraction = 1) {
-    if (!Number.isInteger(t) || t < 0 || t > run.n) throw RangeError('minute');
+  function metabolism(run) {
     let ledger = ledgers.get(run);
     if (!ledger) {
       ledger = S.Dynamics.metabolism(run);
       ledgers.set(run, ledger);
     }
+    return ledger;
+  }
+  function beyondMeals(run, t) {
+    // Match the engine's single-meal extrapolation guard. During an
+    // ongoing meal, count only what the simulated adult has actually eaten.
+    return metabolism(run).rows.some(
+      (r) => r.event.amount > 160 && r.consumed[t] * r.event.amount > 160 * r.available + 1e-8,
+    );
+  }
+  function caution(t, id) {
+    return `<span id="${id}" class="w-diet-limit" title="${t('한 끼 탄수화물 160 g 초과 · 혈당과 요당은 실험 범위 밖의 추정치입니다.', 'Over 160 g of carbohydrate in one meal. Blood and urine glucose are extrapolations.')} " hidden>${t('실험 범위 초과', 'Beyond study')}</span>`;
+  }
+  function read(run, t, fraction = 1) {
+    if (!Number.isInteger(t) || t < 0 || t > run.n) throw RangeError('minute');
+    const ledger = metabolism(run);
     const { renal: r } = ledger;
     const state = S.PairOrgans.during(ledger, t, fraction);
     return {
@@ -34,7 +48,7 @@
     return `<section id="w-tract" hidden aria-label="${t('비뇨기 상태', 'Urinary state')}">
     <svg aria-hidden="true"><g><path/><circle r="3"/></g><g><path/><circle r="3"/></g></svg>
     <button type="button" class="wt-pin wt-kidney" data-w="tract-kidney" title="${t('콩팥 확대', 'Frame kidney')}">
-      <small>${t('양쪽 소변 생성', 'Both kidneys')}</small><span><b id="wt-rate"></b> mL/min</span><em id="wt-arrival"></em>
+      <small>${t('양쪽 소변 생성', 'Both kidneys')}</small><span><b id="wt-rate"></b> mL/min</span><em id="wt-arrival"></em>${caution(t, 'wt-caution')}
     </button>
     <button type="button" class="wt-pin wt-bladder" data-w="tract-bladder" title="${t('방광 확대', 'Frame bladder')}">
       <small id="wt-name"></small><span><b id="wt-volume"></b> mL</span>
@@ -87,6 +101,7 @@
       sample = run.samples.find((s) => s.at === m);
       const part = sample && choice ? choice.pct : 100;
       current = read(run, m, part / 100);
+      el('caution').hidden = !beyondMeals(run, m);
       root.hidden = !!st.lens || !st.labels;
       const { section: s } = st;
       const cut = s ? S.BodyTract.split(current.volume, current.mass, s) : null;
@@ -240,5 +255,5 @@
   function wv(x) {
     return (x > 0 && x < 0.01 ? '<0.00001' : (x / 1000).toFixed(5)) + '% w/v';
   }
-  S.TractView = Object.freeze({ read, markup, create });
+  S.TractView = Object.freeze({ read, metabolism, beyondMeals, caution, markup, create });
 })(globalThis.HWMStudio);

@@ -68874,3 +68874,130 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #w-chest[data-selected=true] #wc-card{width:78%}
  #wc-strip{min-height:16px}
 }
+/* Digestive anatomy shares the active minute and meal editor. */
+#hwm-world[data-digest=true] .w-guide{visibility:hidden}
+#hwm-world[data-digest=true] .w-frame::before{display:none}
+#w-digest {
+  position:absolute;
+  inset:0;
+  z-index:2;
+  container-type:size;
+  pointer-events:none;
+  font-variant-numeric:tabular-nums;
+  font-size:12px;
+}
+#w-digest .wg-side,#wg-dock {
+  border:1px solid #39586a;
+  border-radius:12px;
+  background:#0a1d2df2;
+  box-shadow:0 6px 24px #04152036;
+  position:absolute;
+  pointer-events:auto;
+}
+#w-digest .wg-side{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  top:22%;
+  gap:5px;
+  padding:11px;
+  text-align:start;
+  line-height:1.24;
+  font-size:12px;
+  color:var(--ink);
+  width:clamp(110px,19cqw,138px);
+}
+#wg-blood{--ink:#ffbd83;left:1%}
+#wg-islet{--ink:#97dbc9;right:1%}
+#w-digest .wg-side b{font-size:20px;font-weight:640;letter-spacing:-.02em}
+#w-digest .wg-extra{color:#95acbd;font-size:11px;padding-top:3px}
+#w-digest .wg-side small{color:#e5eff6;font-size:12px}
+#w-digest .wg-side:is(:hover,:focus-visible,[aria-pressed=true]){border-color:var(--ink);background:#122c3f}
+#w-digest .wg-go{display:flex;gap:6px;align-items:center;border-top:1px solid #30485a;width:100%;padding-top:6px;margin-top:4px}
+#wg-dock{
+  box-sizing:border-box;
+  width:min(390px,78%);
+  bottom:1.8%;
+  left:50%;
+  transform:translateX(-50%);
+  padding:8px 11px;
+  color:#d4e4ec;
+}
+#w-digest[data-selected=true] #wg-dock{bottom:64px}
+#w-digest .wg-line,#wg-legend,#wg-strip,#wg-actions{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#wg-dock select,#wg-dock button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  border-radius:7px;
+  border:1px solid #385267;
+  color:#c9ddeb;
+  background:#152a3b;
+  font:inherit;
+  padding:4px 7px;
+  min-height:26px;
+  line-height:1.25;
+}
+#wg-dock #wg-edit{color:#93e9d7;background:transparent;border-color:transparent}
+#wg-dock #wg-edit:hover,#wg-dock :is(button,select):is(:hover,:focus-visible,[aria-pressed=true]){
+  border-color:#48857c;
+  color:#a5f7e8;
+  background:#133b3b;
+}
+#wg-total{font-size:14px;color:#f1f7fb;margin-left:3px}
+#wg-strip{height:5px;background:#293b4c;gap:0;border-radius:4px;overflow:hidden;margin:5px 0 6px}
+#w-digest [data-pool=stomach]{color:#ffad7f}
+#w-digest [data-pool=intestine]{color:#f7d78c}
+#w-digest [data-pool=absorbed]{color:#75dac6}
+#wg-strip i{height:100%;background:currentColor}
+#wg-legend>div{display:flex;align-items:baseline;gap:4px}
+#wg-legend b{font-size:13px;font-weight:640}
+#wg-actions{margin-top:8px}
+#wg-actions .wg-tab{flex:1}
+#wg-motion{margin-top:6px;gap:7px}
+#wg-wave select{width:auto;max-width:47%;color:#9feede}
+#wg-dock #wg-cycle{min-width:30px;margin:0;flex:1;accent-color:#7fe4cc}
+#wg-time{min-width:89px;text-align:end}
+@container (max-width:550px) {
+  #w-digest .wg-side{width:min(24cqw,108px);padding:8px 6px;gap:3px;top:18%;font-size:11px}
+  #w-digest .wg-side b{font-size:15px}
+  #w-digest .wg-side small,#w-digest .wg-extra,#w-digest .wg-go{font-size:10px}
+  #w-digest .wg-go{gap:4px}
+  #wg-blood{left:0}
+  #wg-islet{right:0}
+  #wg-dock{width:min(88%,360px);font-size:11px;padding:6px 8px;bottom:1%}
+  #wg-legend b,#wg-total{font-size:12px}
+  #wg-dock button,#wg-dock select{padding:3px}
+  #wg-actions{margin-top:6px}
+}
+@container (max-width:350px){
+  #wg-legend{font-size:10px}
+  #wg-legend>div{gap:2px}
+  #wg-legend b{font-size:11px}
+  #wg-dock{width:94%;font-size:10px}
+  #wg-time{min-width:76px}
+}
+@container (max-height:350px){
+  #w-digest .wg-side{top:45px;padding:4px 5px;font-size:10px;gap:2px;width:24cqw;max-width:105px}
+  #w-digest .wg-side b{font-size:13px}
+  #w-digest .wg-go{margin:1px 0 0;padding-top:3px}
+  #w-digest .wg-extra,#w-digest .wg-side small{display:none}
+  #wg-dock{padding:3px 6px;font-size:10px;width:min(93%,330px);bottom:1px}
+  #wg-dock select,#wg-dock button{min-height:22px;padding:2px 3px}
+  #wg-strip{height:3px;margin:2px 0}
+  #wg-legend b,#wg-total{font-size:11px}
+  #wg-actions,#wg-motion{margin-top:3px;gap:4px}
+  #w-digest[data-selected=true] #wg-dock{bottom:58px}
+  #w-digest[data-selected=true] :is(.wg-side,#wg-inventory,#wg-wave){display:none}
+}
+#w-tract .wt-pin .w-diet-limit,#w-digest .wg-side .w-diet-limit{
+  color:#ffd29a;font-size:11px;line-height:1.35;font-weight:600;
+}
+@container(max-width:550px){
+ #w-tract .wt-pin .w-diet-limit,#w-digest .wg-side .w-diet-limit{font-size:10px;white-space:normal}
+}
+@container(max-height:350px){
+ #w-digest .wg-side .w-diet-limit{font-size:9px}
+ #w-tract .wt-pin .w-diet-limit{font-size:9px;line-height:1.1}
+}

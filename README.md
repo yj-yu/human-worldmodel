@@ -2,6 +2,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[전신에서 소화와 흡수 따라가기](https://yj-yu.github.io/human-worldmodel/#world/digest)**에서 식사량을 바꾸고 탄수화물이 위와 소장에 얼마나 남았는지 보세요. **위 수축**에서 MRI 연구를 바탕으로 만든 한 주기를 움직이거나, **췌관**으로 췌장 안쪽을 열고 **방광**에서 같은 시각의 요당을 확인할 수 있습니다. [표시값과 연구 근거](docs/75-digestion.md)
+
 **[한 호흡 속 심장과 폐](https://yj-yu.github.io/human-worldmodel/#world/chest)**에서 **날숨 끝**과 **들숨 끝**을 번갈아 누르세요. 두 곡선 위를 움직이면 같은 시간에 폐가 얼마나 팽창하고 좌심실이 얼마나 수축하는지 볼 수 있습니다. [계산과 검증](docs/74-chest.md)
 
 **[전신에서 비뇨기 살펴보기](https://yj-yu.github.io/human-worldmodel/#world/tract)**에서 `초코파이 한 상자 먹고 1시간 뒤에 소변`을 실행해 보세요. **배뇨 전**을 누르고 진행 막대를 움직이면 방광이 줄어드는 동안 잔량과 배출액의 포도당 농도를 나란히 볼 수 있습니다. [단위와 모델의 한계](docs/73-body-tract.md)를 확인하세요.

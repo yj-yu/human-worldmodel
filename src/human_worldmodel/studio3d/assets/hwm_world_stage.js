@@ -54,6 +54,9 @@
       motion: null,
       beat: 0,
       breath: 0.38,
+      digestMode: 'route',
+      gastricStudy: 4,
+      gastricPhase: 0,
       zoomed: false,
     };
   }
@@ -90,13 +93,20 @@
       <div class="w-section-axes">${axes.join('')}</div>`;
     if (!s) return head;
     const focus = preset === 'tract';
-    const { min, max } = focus
+    const digest = preset === 'digest';
+    const { min, max } = digest
       ? [
-          { min: -110, max: 110 },
-          { min: 780, max: 1180 },
-          { min: -65, max: 110 },
+          { min: -150, max: 150 },
+          { min: 880, max: 1340 },
+          { min: -80, max: 125 },
         ][s.axis]
-      : sections[s.axis];
+      : focus
+        ? [
+            { min: -110, max: 110 },
+            { min: 780, max: 1180 },
+            { min: -65, max: 110 },
+          ][s.axis]
+        : sections[s.axis];
     const [lo, hi] = t(
       [
         ['오른쪽', '왼쪽'],
@@ -109,43 +119,62 @@
         ['Back', 'Front'],
       ],
     )[s.axis];
-    const stops = focus
+    const stops = digest
       ? [
           [
-            [-59, '우측 콩팥', 'Right'],
-            [0, '방광', 'Bladder'],
-            [62, '좌측 콩팥', 'Left'],
+            [-46, '우측', 'Right'],
+            [4, '유문부', 'Antrum'],
+            [50, '좌측', 'Left'],
           ],
           [
-            [1106, '콩팥', 'Kidneys'],
-            [1008, '요관', 'Ureters'],
-            [896, '방광', 'Bladder'],
-            [829, '요도', 'Urethra'],
+            [1218, '간', 'Liver'],
+            [1175, '위', 'Stomach'],
+            [1120, '췌장', 'Pancreas'],
+            [1010, '소장', 'Bowel'],
           ],
           [
-            [-13, '뒤쪽', 'Back'],
-            [3, '방광', 'Bladder'],
-            [28, '앞쪽', 'Front'],
+            [5, '뒤쪽', 'Back'],
+            [33, '췌장', 'Pancreas'],
+            [58, '위', 'Stomach'],
           ],
         ][s.axis]
-      : s.axis === 1
+      : focus
         ? [
-            [1618, '머리', 'Head'],
-            [1298, '가슴', 'Chest'],
-            [1108, '복부', 'Belly'],
-            [882, '골반', 'Pelvis'],
-          ]
-        : s.axis === 0
+            [
+              [-59, '우측 콩팥', 'Right'],
+              [0, '방광', 'Bladder'],
+              [62, '좌측 콩팥', 'Left'],
+            ],
+            [
+              [1106, '콩팥', 'Kidneys'],
+              [1008, '요관', 'Ureters'],
+              [896, '방광', 'Bladder'],
+              [829, '요도', 'Urethra'],
+            ],
+            [
+              [-13, '뒤쪽', 'Back'],
+              [3, '방광', 'Bladder'],
+              [28, '앞쪽', 'Front'],
+            ],
+          ][s.axis]
+        : s.axis === 1
           ? [
-              [-88, '우측', 'Right'],
-              [0, '중앙', 'Midline'],
-              [88, '좌측', 'Left'],
+              [1618, '머리', 'Head'],
+              [1298, '가슴', 'Chest'],
+              [1108, '복부', 'Belly'],
+              [882, '골반', 'Pelvis'],
             ]
-          : [
-              [-54, '후방', 'Back'],
-              [0, '중앙', 'Center'],
-              [59, '전방', 'Front'],
-            ];
+          : s.axis === 0
+            ? [
+                [-88, '우측', 'Right'],
+                [0, '중앙', 'Midline'],
+                [88, '좌측', 'Left'],
+              ]
+            : [
+                [-54, '후방', 'Back'],
+                [0, '중앙', 'Center'],
+                [59, '전방', 'Front'],
+              ];
     return (
       head +
       `<div class="w-section-box">
@@ -224,6 +253,7 @@
     let selectedLeft = false;
     const tract = () => st.preset === 'tract' && !st.multi;
     const flow = S.TractView.create(host, st, actions);
+    const digestion = S.DigestionView.create(host, st, actions);
     const chest = () => st.preset === 'chest' && !st.multi;
     const breath = S.ChestView.create(host, st, actions);
     function chestLayers() {
@@ -258,6 +288,7 @@
     }
     const body = B.create(el, {
       tract: true,
+      digestive: true,
       thorax: true,
       rig,
       fallback: () => actions.toast(t('기본 3D 보기로 전환했습니다.', 'Switched to software 3D.')),
@@ -342,6 +373,7 @@
       if (!loupe) {
         loupe = B.create($('loupe'), {
           tract: true,
+          digestive: true,
           thorax: true,
           rig,
           pixels: 255000,
@@ -403,6 +435,7 @@
         {
           levels: lensLayers[l.index],
           ...chestLayers(),
+          ...digestion.options(),
           bladder: volume(),
           tractOnly: tract(),
           pose: walkPose,
@@ -439,12 +472,19 @@
     }
     let lastMulti = st.multi,
       lastTract = tract(),
+      lastDigest = digestion.active(),
       lastChest = chest();
     function status() {
       if (st.pair || st.organs || st.section || st.lens) st.multi = false;
-      if (lastMulti !== st.multi || lastTract !== tract() || lastChest !== chest()) {
+      if (
+        lastMulti !== st.multi ||
+        lastTract !== tract() ||
+        lastChest !== chest() ||
+        lastDigest !== digestion.active()
+      ) {
         lastMulti = st.multi;
         lastTract = tract();
+        lastDigest = digestion.active();
         lastChest = chest();
         actions.layersChanged();
       }
@@ -454,6 +494,7 @@
       host.dataset.section = String(!!st.section);
       host.dataset.tract = String(tract());
       host.dataset.chest = String(chest());
+      host.dataset.digest = String(digestion.active());
       $('preset-name').textContent = st.section
         ? sectionLabel(t, st.section.axis)
         : name(st.preset === 'skeleton' ? 'bone' : st.preset);
@@ -548,6 +589,7 @@
         !!st.section ||
         tract() ||
         chest() ||
+        digestion.active() ||
         st.multi ||
         !!st.reach ||
         sequence.inset.active() ||
@@ -612,13 +654,18 @@
 
     function signals() {
       const { current, base } = st.result;
-      return signalKeys(st).map((k) =>
+      const effects = signalKeys(st).map((k) =>
         k ? clip((current.data[k][st.minute] - base.data[k][st.minute]) / scales[k], -1, 1) : 0,
       );
+      // In the duct view layer 3 carries only the translucent pancreatic shell.
+      if (digestion.active() && st.digestMode === 'duct') effects[3] = 0;
+      return effects;
     }
     function render() {
       if (covered || !st.active || disposed || !el.clientWidth || !el.clientHeight) return;
       flow.tick();
+      digestion.tick();
+      keepDigest();
       breath.tick(fitted?.key === 'FJ2428');
       const effects = signals();
       stride.update();
@@ -665,6 +712,7 @@
           {
             levels: st.levels,
             ...chestLayers(),
+            ...digestion.options(),
             bladder: volume(),
             tractOnly: tract(),
             systems: st.multi ? multi.panes() : null,
@@ -677,6 +725,7 @@
             reference: st.pair
               ? {
                   pose: referencePose,
+                  ...digestion.options(true),
                   bladder: volume(true),
                   camera: mini?.cameras[0],
                   beat: st.referenceBeat,
@@ -724,6 +773,7 @@
       reach.tick(delta);
       if (st.motion) {
         const seconds = chest() && st.slowBreath ? delta * 0.25 : delta;
+        digestion.advance(seconds);
         if (st.pair) {
           const { data } = st.result.base;
           st.referenceBeat = (st.referenceBeat + (seconds * data.hr[st.minute]) / 60) % 1;
@@ -823,14 +873,28 @@
       const s = st.section;
       if (!s) return;
       const { axis, at, flip } = s;
-      const target = tract() ? [0, 0.987, 0.007] : [0, axis === 0 ? 1.256 : 1.238, axis === 1 ? 0.02 : 0];
+      const target = digestion.active()
+        ? [0, 1.107, 0.038]
+        : tract()
+          ? [0, 0.987, 0.007]
+          : [0, axis === 0 ? 1.256 : 1.238, axis === 1 ? 0.02 : 0];
       target[axis] = at / 1000;
       if (align) {
         const { yaw, pitch, zoom } = sections[axis];
         Object.assign(st.view, {
           yaw: yaw + (flip && axis !== 1 ? Math.PI : 0),
           pitch: flip && axis === 1 ? -pitch : pitch,
-          zoom: tract() ? (axis === 1 ? 6.44 : 3.64) : axis === 1 && at > 1490 ? 4.85 : zoom,
+          zoom: digestion.active()
+            ? axis === 1
+              ? 5.65
+              : 3.45
+            : tract()
+              ? axis === 1
+                ? 6.44
+                : 3.64
+              : axis === 1 && at > 1490
+                ? 4.85
+                : zoom,
         });
         st.pan = false;
       }
@@ -860,7 +924,14 @@
         const s = st.section;
         st.section = {
           axis,
-          at: s?.axis === axis ? s.at : tract() ? [0, 896, 0][axis] : sections[axis].start,
+          at:
+            s?.axis === axis
+              ? s.at
+              : digestion.active()
+                ? [4, st.digestMode === 'route' ? 1175 : 1120, 45][axis]
+                : tract()
+                  ? [0, 896, 0][axis]
+                  : sections[axis].start,
           flip: s?.axis === axis && s.flip,
           original: s?.original ?? { ...st.view },
           pan: s?.pan ?? st.pan,
@@ -1057,6 +1128,65 @@
     el.addEventListener('keyup', (e) => {
       if (st.lens && e.key.startsWith('Arrow')) finishLens();
     });
+    let framed;
+    function fitDigest() {
+      const w = panelWidth(),
+        h = el.clientHeight;
+      const cards = st.labels && !st.pair;
+      const view = S.DigestionView.camera(st.digestMode, w, h, cards);
+      framed = { ...view, w, h, cards };
+      return view;
+    }
+    function keepDigest() {
+      if (
+        !framed ||
+        !digestion.active() ||
+        st.section ||
+        st.multi ||
+        st.reach ||
+        st.sequence ||
+        st.stride ||
+        st.lens
+      )
+        return;
+      const v = st.view;
+      if (
+        v.x !== framed.x ||
+        v.y !== framed.y ||
+        v.zoom !== framed.zoom ||
+        v.yaw !== framed.yaw ||
+        v.pitch !== framed.pitch
+      ) {
+        framed = null;
+        return;
+      }
+      if (
+        panelWidth() !== framed.w ||
+        el.clientHeight !== framed.h ||
+        framed.cards !== (st.labels && !st.pair)
+      )
+        st.view = fitDigest();
+    }
+    function digestiveMode(mode) {
+      st.digestMode = mode;
+      st.levels = B.presets.digest.slice();
+      st.part = null;
+      st.focus = -1;
+      st.pan = false;
+      fitted = null;
+      const portal = mode === 'portal',
+        wall = mode === 'wall',
+        route = mode === 'route';
+      st.levels[4] = portal ? 0.33 : 1;
+      if (mode === 'duct') st.levels[3] = 0.22;
+      st.levels[7] = route ? 0.34 : wall ? 0.53 : mode === 'pancreas' ? 0.54 : mode === 'duct' ? 0.45 : 1;
+      if (st.reach || st.sequence) return;
+      const view = fitDigest();
+      if (st.section) {
+        st.section.original = view;
+        aimSection(false);
+      } else st.view = view;
+    }
     function preset(k) {
       st.organs = false;
       closeSection();
@@ -1065,8 +1195,9 @@
       st.reveal = k === 'state';
       st.cut = 0;
       st.preset = k;
-      st.part = null;
       st.solo = null;
+      if (k === 'digest') return digestiveMode('route');
+      st.part = null;
       st.focus = -1;
       if (st.reach || st.sequence) {
         fitted = null;
@@ -1097,6 +1228,11 @@
       if (st.multi && !st.systems.includes('custom')) st.systems[2] = 'custom';
     }
     function slider(input) {
+      if (digestion.slider(input)) {
+        set('motion', false);
+        render();
+        return true;
+      }
       if (input.id === 'wc-phase') {
         breath.set(input.valueAsNumber / 1000);
         set('motion', false);
@@ -1185,6 +1321,15 @@
       return true;
     }
     function command(k) {
+      if (k === 'digest-play') {
+        st.motion = !st.motion;
+        return true;
+      }
+      if (/^digest-(route|wall|portal|pancreas|duct)$/.test(k)) {
+        const mode = k.slice(7);
+        digestiveMode(mode === st.digestMode ? 'route' : mode);
+        return true;
+      }
       if (k === 'chest-out' || k === 'chest-in') {
         breath.set(k === 'chest-in' ? 0.41 : 0);
         return true;
@@ -1445,6 +1590,7 @@
         ...body.info(),
         paired: st.pair,
         tract: flow.info(),
+        digest: digestion.info(),
         chest: breath.info(),
         systems: st.multi ? st.systems.slice() : null,
         organs: organs.info(),

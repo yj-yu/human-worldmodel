@@ -236,6 +236,23 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
                     keys.remove(row[0])
                 offset += row[8]
             assert not keys and study == resources[pancreas[0]]
+            module = "hwm_digestive_data.js"
+            digest = resources[module]
+            ids = re.search(rb"const digestiveIds\s*=\s*'([0-9 ]+)'", digest)
+            assert ids
+            keys = {"FJ" + k for k in ids.group(1).decode().split()}
+            assert len(keys) == 26 and "FJ3082" not in keys
+            offset = 0
+            native = bytearray()
+            for row in index:
+                if row[0] in keys:
+                    native.extend(raw[offset:offset + row[8]])
+                    keys.remove(row[0])
+                offset += row[8]
+            packed = re.search(rb"const digestiveRecords = '([A-Za-z0-9+/=]+)';", digest)
+            assert packed and not keys and len(native) == 234668
+            assert base64.b64decode(packed.group(1), validate=True) == native
+            resources[module] = digest.replace(packed.group(0), b"const digestiveRecords = '';")
         encoded = base64.b64encode(raw)
         original = b'const ' + m["field"].encode() + b'="' + encoded + b'";'
         resources[name] = resources[name].replace(stub, original)
@@ -2674,6 +2691,72 @@ def test_whole_body_before_optional_downloads_with_mobile_layers_and_atlas_retur
     page.wait_for_selector("#hwm-world:visible")
     assert "70 g" in page.text_content("#w-events")
     assert page.url == base + "#world"
+
+
+def test_whole_body_digest_and_void_follow_the_same_meal_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/digest", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hwm-world[data-digest=true] #wg-total:visible")
+    page.context.set_offline(True)
+    info = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def click(key):
+        page.locator(f'[data-w="{key}"]:visible').first.click()
+
+    def gut():
+        return page.evaluate(info + ".digest")
+
+    first = gut()
+    assert first["minute"] == 45 and first["mode"] == "route"
+    assert first["consumed"] == pytest.approx(60)
+    assert first["stomach"] + first["intestine"] + first["absorbed"] == pytest.approx(60)
+    pool = sum(float(s.split()[0]) for s in page.locator("#wg-legend b").all_text_contents())
+    assert pool == pytest.approx(60)
+    assert not page.locator("#wg-caution").is_visible()
+    click("digest-wall")
+    page.select_option("#wg-study", "7")
+    page.fill("#wg-cycle", "510")
+    moving = gut()
+    assert moving["wave"]["phase"] == 0.51 and moving["wave"]["index"] == 7
+    assert moving["wave"]["period"] == pytest.approx(60 / 3.05)
+    assert moving["minute"] == 45 and moving["stomach"] == first["stomach"]
+    click("digest-play")
+    page.wait_for_function(info + ".digest.wave.phase !== 0.51")
+    click("digest-play")
+    assert not gut()["wave"]["playing"]
+    for name in ("portal", "pancreas", "duct", "route"):
+        click("digest-" + name)
+        assert gut()["mode"] == name and gut()["wave"] is None
+    assert gut() == first
+    page.fill("#w-prompt", "초코파이 한 상자 먹고 1시간 뒤에 소변")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#wg-caution:visible")
+    pie = gut()
+    assert pie["minute"] == 80 and pie["consumed"] == pytest.approx(300)
+    assert pie["stomach"] == pytest.approx(164.255, abs=0.001)
+    assert pie["bladder"] == 0 and pie["voided"] > 0
+    assert pie["absorbed"] > pie["systemic"] > 0
+    assert page.locator("#wg-blood #wg-reached").text_content() == "84.2 g"
+    assert page.locator("#wg-islet #wg-trend").text_content().endswith(" µU/mL")
+    page.set_viewport_size({"width": 320, "height": 586})
+    click("digest-bladder")
+    assert page.url == base + "#world/tract" and gut() is None
+    assert page.evaluate(info + ".tract.output") == pytest.approx(pie["voided"])
+    page.set_viewport_size({"width": 390, "height": 844})
+    click("views")
+    click("preset-digest")
+    assert gut() == pie
+    click("section-1")
+    assert page.evaluate(info + ".section.mm") == 1175
+    click("section-to-1120")
+    assert page.locator('#w-cross-part option[value="870"]').count() == 1
+    click("section-off")
+    click("digest-edit")
+    assert page.locator('.w-event .w-fields').first.is_visible()
+    assert not any(event.is_set() for event in started.values())
 
 
 def test_whole_body_chest_shares_one_breath_and_keeps_time_offline(staged_page):

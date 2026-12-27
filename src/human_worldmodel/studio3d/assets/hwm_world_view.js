@@ -160,6 +160,7 @@
     surface: pair('표면', 'Surface'),
     deep: pair('장기', 'Organs'),
     circulation: pair('순환', 'Circulation'),
+    digest: pair('소화·흡수', 'Digestion'),
     chest: pair('호흡·심장', 'Chest'),
     tract: pair('비뇨기', 'Urinary tract'),
     bone: pair('골격', 'Skeleton'),
@@ -607,6 +608,7 @@
             <div id="w-surface" role="application" tabindex="0" aria-label="${t('3D 전신. 드래그 또는 방향키로 회전, 더블클릭으로 확대, 0으로 초기화', '3D body. Drag or use arrows to rotate, double-click to zoom, press 0 to reset')}"></div>
             <svg id="w-leaders" aria-hidden="true"></svg>
             <div id="w-pins"></div>
+            ${S.DigestionView.markup(t)}
             ${S.TractView.markup(t)}
             ${S.ChestView.markup(t)}
             ${S.LayerViews.guides()}
