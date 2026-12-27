@@ -1,0 +1,15 @@
+# Can a signed wrist signal be recovered from the recalibrated release?
+
+## Prior information
+
+This is an internal, exploratory follow-up to [finger motion prediction](FINGER_GOAL.md). During that project we inspected all recalibrated trials and both releases of the four wrist exercises (B13–B16). The paper and archive describe offset-calibrated and post-processed versions. We saw that recalibrated wrist pitch (one-based channel 21) was nonnegative at all 291,456 paired frames of those four movements. To numerical precision, for each person the recalibrated value looked proportional to the square of the signed offset-only value. We saw two scales. A simple quadratic of this form did poorly for yaw. That observation led to this plan.
+
+The following check is across **actions**, within the same people, instrument and release. It is neither independent cohort replication nor a prospective clinical validation. We have seen example rows and the recalibrated summaries previously. Before this check we have not fitted or evaluated the paired mapping on the 36 non-wrist actions. We do not have the transformation's original executable or independent joint angles. We will not infer authors' intent or an underlying coding fault from these records.
+
+## Frozen cross-action audit
+
+- Use the same [archive](https://doi.org/10.6084/m9.figshare.23502060.v1), digest, trial lengths, recalibrated duplicates and complete participants as in the main analysis. Pair by participant, action, trial and block. Audit unpaired and invalid rows. Read numeric glove signals only.
+- For each person, fit three scalar, zero-intercept maps y = c f(x) using all frames of B13–B16 together. Here x is the offset-only and y is the recalibrated angle. Evaluate f(x) = x, |x| and x². Use the least-squares coefficient. Apply the fitted maps unchanged to **every paired frame** of all other actions.
+- Primary check is maximum absolute residual for the squared map in channel 21. Require at most 0.000001° on every test frame to describe the within-person relation as numerically quadratic. Report people and frames meeting the threshold, counts by task family and negative counts on each side. Report the number of participants with both negative and positive x in test data and no negative y. Count distinct fitted scales rounded to 8 decimals. Give aggregate results only. Describe sign loss as a property of this single mapping. Other sensors or a task label may carry directional information.
+- Report the same summary for channel 22 (yaw) as a negative control. Also examine each of the remaining 20 channels with exactly the same fit and residual threshold to check whether other angles are affected. Inspect all results regardless of outcome. This sweep is exploratory and makes no significance claims.
+- Do not modify, replace or reinterpret the outcome of the primary finger forecast. Recalibrated and offset-only streams are different representations of the same acquisition. A numerical identity says nothing by itself about which one is closer to physical motion. A goniometer or calibrated optical measurement with signed movements would be needed for that.
