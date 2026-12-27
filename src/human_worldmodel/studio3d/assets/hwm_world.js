@@ -728,6 +728,27 @@
   // Keep the rest verbatim for the same unit, timing and safety checks as Run.
   const bodyViews = [
     ['state', [], '전신|몸전체|전신상태|whole body|full body|body'],
+    [
+      'state',
+      ['achilles-open'],
+      '아킬레스건|오른쪽아킬레스건|종아리|종아리근육|종아리힘줄|achilles|achilles tendon|right achilles tendon|calf muscles|calf',
+    ],
+    ['state', ['achilles-open', 'achilles-mode-deep'], '가자미근|넙치근|soleus'],
+    [
+      'state',
+      ['achilles-open', 'achilles-peak-emg'],
+      '장딴지근|비복근|종아리근전도|비복근근전도|장딴지근근전도|gastrocnemius|calf emg|peak calf emg',
+    ],
+    [
+      'state',
+      ['achilles-open', 'achilles-peak-force'],
+      '아킬레스건힘|아킬레스건최대힘|아킬레스건최대장력|achilles force|peak achilles force',
+    ],
+    [
+      'state',
+      ['achilles-open', 'achilles-peak-length'],
+      '아킬레스건길이|아킬레스건최대길이|아킬레스건변위|achilles length|peak achilles length',
+    ],
     ['chest', [], '심폐|흉곽|폐|호흡과심장|lungs|chest|heart and lungs'],
     ['chest', ['chest-heart'], '심장|heart'],
     [
@@ -961,7 +982,7 @@
       compute();
     }
     const compactHeart = () =>
-      st.heartMode && compact.matches && root.matchMedia('(min-height:541px) and (max-height:732px)').matches;
+      st.studyMode && compact.matches && root.matchMedia('(min-height:541px) and (max-height:732px)').matches;
     function layout() {
       const mobile = compact.matches;
       host.dataset.mobile = String(mobile);
@@ -2397,6 +2418,10 @@
       }
     }
     function command(k, node) {
+      if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
+      if (k === 'detail-heart') return command('heart-four');
+      if (k === 'detail-pulse') return command('pulse-open-current');
+      if (k === 'detail-flow') return command('pulse-open-map');
       if (k === 'heart-clear') return command('deselect');
       if (k === 'chest-inside' || k === 'pulse-heart' || k === 'perfusion-heart')
         return command('heart-four');
@@ -2407,7 +2432,7 @@
       }
       if (/^region-(state|chest|digest|tract)$/.test(k)) {
         const key = k.slice(7);
-        if (st.preset !== key || st.heartMode || st.section || st.part || key === 'state')
+        if (st.preset !== key || st.studyMode || st.section || st.part || key === 'state')
           command('preset-' + key);
         return;
       }
@@ -2573,10 +2598,11 @@
       else if (k === 'pancreas-study' && S.Pancreas.keys.includes(st.part?.key))
         panels.open('challenge-lab', { pancreas: true, structure: st.part.key });
       else if (stage.command(k)) {
-        if (S.PulseView.active(st) && k.startsWith('pulse-open-') && st.metric !== 'flow')
+        if (k === 'achilles-open' && st.metric !== 'stepRate') metric('stepRate', false);
+        else if (S.PulseView.active(st) && k.startsWith('pulse-open-') && st.metric !== 'flow')
           metric('flow', false);
         else if (
-          st.heartMode &&
+          st.studyMode &&
           k.startsWith('heart-') &&
           S.BodyHeart.modes.includes(k.slice(6)) &&
           st.metric !== 'hr'
@@ -2707,6 +2733,11 @@
           command('multi');
           action('multi').focus({ preventScroll: true });
         }
+        return;
+      }
+      if (e.key === 'Escape' && S.AchillesView.active(st)) {
+        command('achilles-back');
+        $('surface').focus({ preventScroll: true });
         return;
       }
       if (e.key === 'Escape' && e.target.id === 'w-section-depth') {
@@ -2968,6 +2999,7 @@
                 '#world/heart',
                 '#world/pulse',
                 '#world/perfusion',
+                '#world/achilles',
                 '#world/digest',
               ].includes(location.hash))
           )
@@ -3086,17 +3118,19 @@
       homeHash();
     }
     function homeHash() {
-      const next = S.PerfusionView.active(st)
-        ? '#world/perfusion'
-        : S.PulseView.active(st)
-          ? '#world/pulse'
-          : st.heartMode
-            ? '#world/heart'
-            : st.multi
-              ? '#world/layers'
-              : ['tract', 'chest', 'digest'].includes(st.preset)
-                ? '#world/' + st.preset
-                : '#world';
+      const next = S.AchillesView.active(st)
+        ? '#world/achilles'
+        : S.PerfusionView.active(st)
+          ? '#world/perfusion'
+          : S.PulseView.active(st)
+            ? '#world/pulse'
+            : st.studyMode
+              ? '#world/heart'
+              : st.multi
+                ? '#world/layers'
+                : ['tract', 'chest', 'digest'].includes(st.preset)
+                  ? '#world/' + st.preset
+                  : '#world';
       try {
         root.history.replaceState(root.history.state, '', next);
       } catch {
@@ -3113,6 +3147,7 @@
         '#world/heart',
         '#world/pulse',
         '#world/perfusion',
+        '#world/achilles',
         '#world/digest',
       ].includes(location.hash)
         ? location.hash.slice(7)
@@ -3148,13 +3183,15 @@
       if (system) {
         linkedView = false;
         if ($('dialog').open) panels.close();
-        if (system === 'perfusion') {
+        if (system === 'achilles') {
+          if (!S.AchillesView.active(st)) command('achilles-open');
+        } else if (system === 'perfusion') {
           if (!S.PerfusionView.active(st)) command('pulse-open-map');
         } else if (system === 'pulse') {
-          if (st.heartMode !== 'pulse') command('pulse-open-current');
+          if (st.studyMode !== 'pulse') command('pulse-open-current');
         } else if (system === 'heart') {
-          if (!st.heartMode || S.PulseView.active(st)) command('heart-four');
-        } else if (st.preset !== system || st.multi || st.heartMode) command('preset-' + system);
+          if (!S.BodyHeart.modes.includes(st.studyMode)) command('heart-four');
+        } else if (st.preset !== system || st.multi || st.studyMode) command('preset-' + system);
       } else if (layers) {
         linkedView = false;
         if ($('dialog').open) panels.close();

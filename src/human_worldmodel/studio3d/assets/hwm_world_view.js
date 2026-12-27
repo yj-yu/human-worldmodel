@@ -100,6 +100,12 @@
       ['chest', 'lungs', t('심폐', 'Chest'), t('호흡과 심장', 'Breath and heartbeat')],
       ['digest', 'stomach', t('소화', 'Digestion'), t('소화와 흡수', 'Digestion and absorption')],
       ['tract', 'void', t('비뇨', 'Urinary'), t('비뇨기', 'Urinary tract')],
+      [
+        'achilles',
+        'walk',
+        t('종아리', 'Calf'),
+        t('한 걸음의 아킬레스건과 종아리', 'Achilles tendon and calf during stance'),
+      ],
     ];
     return `<div id="w-regions" role="group" aria-label="${t('같은 시각에 신체 구조 바꾸기', 'Explore the body at this time')}">
       ${links.map(([key, symbol, short, label]) => btn('region-' + key, label, icon(symbol, 17) + '<span>' + short + '</span>', 'w-region')).join('')}
@@ -628,6 +634,7 @@
             ${S.HeartView.markup(t)}
             ${S.PulseView.markup(t)}
             ${S.PerfusionView.markup(t)}
+            ${S.AchillesView.markup(t)}
             ${S.LayerViews.guides()}
             ${S.ActionInset.markup(t)}
             ${S.PairOrgans.markup(t)}

@@ -69563,3 +69563,207 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #wpf-bar{display:none}
  #wpf-dock{padding:1px 3px 2px}
 }
+
+/* Right calf study. The study panel follows the projected leg above the shared controls. */
+.w-detail-links{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}
+#hwm-world[data-achilles=true] :is(#w-stride,.w-guide,[data-w=difference],[data-w=natural]){display:none}
+#hwm-world[data-achilles=true] .w-frame::before{display:none}
+#hwm-world[data-achilles=true] #w-frame{
+ background:radial-gradient(ellipse 40% 73% at 50% 37%,#24415b4d,#0c253800)
+}
+#w-achilles{
+ position:absolute;inset:0;z-index:2;pointer-events:none;container-type:size;
+ font-variant-numeric:tabular-nums;font-size:12px;color:#d6eaf8;
+ --at-length:#76ebd2;--at-force:#ffcf89;--at-emg:#ff9f96
+}
+#w-achilles [hidden]{display:none!important}
+#w-achilles [data-at=length]{--at:var(--at-length)}
+#w-achilles [data-at=emg]{--at:var(--at-emg)}
+#w-achilles [data-at=force]{--at:var(--at-force)}
+#w-achilles button{pointer-events:auto;white-space:nowrap}
+#w-achilles :is(button,input):focus-visible,#wat-plot:focus-within{outline:2px solid #97d6ff;outline-offset:0}
+#wat-stage{position:absolute;inset:0;overflow:hidden}
+#wat-caption{
+ position:absolute;inset:4px 4px auto;display:grid;justify-items:center;gap:3px;
+ font-size:12px;line-height:1.3;text-shadow:0 1px 3px #05111f
+}
+#wat-caption span{
+ color:#b6cada;max-width:100%;text-align:center;padding:3px 8px;
+ background:#071928bc;border-radius:6px
+}
+#wat-caption #wat-selection{color:white;background:#183449ed}
+#wat-leads{position:absolute;inset:0;width:100%;height:100%;fill:none;--at:var(--at-length)}
+#wat-leads path{
+ vector-effect:non-scaling-stroke;fill:none;stroke:var(--at);stroke-width:1;opacity:.78;
+ filter:drop-shadow(0 1px 2px #071220)
+}
+#wat-leads #wat-ruler{stroke-width:2.25;opacity:.96;stroke-dasharray:5 3}
+#wat-leads circle{stroke:#071f2d;stroke-width:1.25;fill:var(--at)}
+#wat-stage .wat-mark{
+ position:absolute;display:block;margin:0;min-width:112px;padding:8px 11px;text-align:left;
+ background:#0b1d2bef;border:1px solid #314c5d;box-shadow:0 6px 22px #05162424;border-radius:11px;line-height:1.36;
+ color:var(--at);font-size:12px;transform:translateY(-50%)
+}
+#wat-stage .wat-mark:is(:hover,[aria-pressed=true]){border-color:var(--at);background:#12283aef}
+#wat-stage .wat-mark span{display:block;font-weight:550;margin-bottom:2px;color:#d5e4f0}
+#wat-stage .wat-mark strong{font-weight:650;font-size:clamp(16px,3.5cqw,22px);letter-spacing:-.025em}
+#wat-stage .wat-mark em{font-size:11px;font-style:normal}
+#wat-stage .wat-mark small{display:block;color:#a4bcd0;font-size:11px}
+#wat-stage [data-at=emg].wat-mark{left:9%;top:27%}
+#wat-stage [data-at=force].wat-mark{left:9%;top:75%}
+#wat-stage [data-at=length].wat-mark{right:9%;top:53%}
+#wat-dock{
+ pointer-events:auto;position:absolute;left:50%;transform:translateX(-50%);bottom:0;
+ width:min(98%,562px);display:grid;gap:5px;padding:8px;
+ background:#091a29f5;border:1px solid #334f64;border-radius:13px;
+ box-shadow:0 6px 30px #06111e38;line-height:1.24;white-space:nowrap
+}
+#wat-dock button{
+ display:flex;justify-content:center;align-items:center;gap:4px;
+ background:#142d41;border:1px solid #2c465b;border-radius:7px;
+ color:#c3d9e9;font-size:12px;line-height:1.2;padding:6px 8px;margin:0;min-width:0
+}
+#wat-dock button:hover{background:#1f3e56}
+#wat-dock button[aria-pressed=true]{background:#1a4047;color:#8aefdb;border-color:#36847c}
+#wat-dock :is(.wat-layers,.wat-time,.wat-numbers,#wat-adjust){display:flex;align-items:center;gap:4px;min-width:0}
+#wat-dock .wat-layers button{flex:1 0 auto}
+#wat-dock .wat-layers [data-w=achilles-body]{margin-left:5px;color:#a5daff;border-color:#31628a}
+#wat-dock .wat-numbers{gap:7px}
+#wat-dock .wat-numbers button{padding:4px 7px}
+#wat-dock button[data-w=achilles-channel]{
+ border-color:transparent;background:transparent;padding-inline:0;color:var(--at)
+}
+#wat-dock [data-w=achilles-channel] svg{transform:rotate(-90deg)}
+#wat-dock button[data-w=achilles-prior]{margin-left:auto;color:#b7cbff;background:#182a44;border-color:#354971}
+#wat-dock button[data-w=achilles-prior][aria-pressed=true]{background:#284374;color:#fff}
+#wat-summary{color:#f2f7fb;font-weight:560}
+#wat-range{color:#93aec2;font-size:11px}
+#wat-adjust{color:#bbcfff;padding:1px 4px;font-size:12px}
+#wat-adjust input{--tone:#b3ccff;display:block;flex:1;min-width:35px;margin:0 5px;height:21px;accent-color:#abc2ff}
+#wat-plot{
+ position:relative;height:38px;cursor:ew-resize;margin:0 7px;
+ background:linear-gradient(90deg,#1a2d3d 1px,transparent 1px);background-size:25% 100%
+}
+#wat-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#wat-plot svg path{vector-effect:non-scaling-stroke}
+#wat-point{
+ position:absolute;width:9px;height:9px;transform:translate(-50%,-50%);background:var(--at);
+ border-radius:50%;border:1.5px solid #071925;box-shadow:0 0 0 1.5px #faffff
+}
+#wat-plot #wat-phase{
+ position:absolute;left:-8px;top:0;width:calc(100% + 16px);height:100%;
+ opacity:0;margin:0;min-height:0;padding:0;cursor:ew-resize
+}
+#wat-dock .wat-time{justify-content:space-between}
+#wat-dock .wat-time button{flex:1}
+#wat-dock .wat-time output{color:#f0f8ff;flex:1.5;text-align:center;font-weight:600}
+#wat-dock .wat-time button[data-w=achilles-play]{background:#83ebd2;border-color:#83ebd2;color:#08202b}
+#wat-dock .wat-time button[data-w=achilles-max]{color:var(--at)}
+@container (max-width:855px){
+ #hwm-world #w-regions button{padding-inline:5px}
+}
+@container (min-width:724px) and (max-width:813px){
+ #hwm-world[lang=en] #w-regions svg{display:none}
+}
+@container (max-width:418px){
+ #hwm-world #w-regions svg{display:none}
+}
+@container (max-width:589px) or (max-height:415px){
+ #wat-stage .wat-mark{min-width:80px;padding:5px 7px;font-size:11px;border-radius:8px}
+ #wat-stage .wat-mark em{font-size:10px}
+ #wat-stage .wat-mark small{font-size:10px}
+ #wat-stage [data-at=emg].wat-mark,#wat-stage [data-at=force].wat-mark{left:2%}
+ #wat-stage [data-at=length].wat-mark{right:2%}
+ #wat-dock{gap:3px;padding:5px 6px}
+ #wat-dock .wat-numbers{gap:5px}
+ #wat-dock .wat-numbers button,#wat-dock button{padding:5px 3px}
+ #wat-dock .wat-layers button{padding:5px 4px}
+ #wat-dock .wat-layers [data-w=achilles-body]{margin-left:0}
+ #wat-dock .wat-layers svg+span{display:none}
+ #wat-caption{font-size:11px}
+ #wat-plot{height:30px}
+ #wat-range{display:none}
+}
+@container (max-width:384px) or (max-height:347px){
+ #wat-stage .wat-mark{min-width:68px;padding:4px 5px}
+ #wat-stage .wat-mark small{display:none}
+ #wat-dock{width:100%;padding:4px}
+ #wat-dock .wat-layers button,#wat-dock .wat-numbers button,#wat-dock button{font-size:11px;padding:5px 3px;gap:2px}
+ #wat-dock .wat-numbers{gap:3px}
+ #wat-dock,.wat-time output,#wat-adjust{font-size:11px}
+ #wat-caption{font-size:10px}
+ #wat-stage [data-at=emg].wat-mark{top:max(34%,70px)}
+ #wat-stage [data-at=force].wat-mark{top:77%}
+ #wat-dock .wat-layers{gap:2px}
+}
+@container (max-height:279px){
+ #wat-dock{
+  --alongside:1;left:auto;right:0;width:clamp(219px,64%,342px);
+  transform:none;gap:2px;border-radius:7px;padding:3px 4px
+ }
+ #wat-caption span{padding:0 1px;white-space:normal}
+ #wat-stage .wat-mark{display:none}
+ #wat-plot{height:27px}
+ #wat-dock button,#wat-dock .wat-layers button,#wat-dock .wat-numbers button{padding:4px 2px}
+ #wat-dock .wat-time button[data-w=achilles-play] span,#wat-dock .wat-numbers svg{display:none}
+ #wat-dock button[data-w=achilles-play]{flex:.55}
+ #wat-dock .wat-time{gap:2px}
+ #wat-dock .wat-time output{flex:1.25}
+ #wat-adjust{padding-inline:0;font-size:10px}
+ #wat-adjust input{flex:1;min-width:24px;margin:0}
+}
+@container (max-height:150px){
+ #wat-dock{padding:2px 3px;gap:2px}
+ #wat-dock button,#wat-dock .wat-layers button,#wat-dock .wat-numbers button{padding:2px 1px;font-size:10px}
+ #wat-plot{height:20px}
+ #wat-dock:has(#wat-adjust:not([hidden])) #wat-plot{height:13px}
+ #wat-adjust #wat-peak{height:15px;min-height:0}
+ #wat-caption{font-size:9px;line-height:1.05;top:0}
+ #wat-dock .wat-time output,#wat-summary{font-size:10px}
+}
+
+#hwm-world #w-stride [data-w=achilles-open]{color:#ffd09c;border:1px solid #69523a;background:#352f28}
+@container (max-width:540px){
+ #hwm-world[data-achilles=true] .w-layer-actions button[data-w=multi],
+ #hwm-world[data-achilles=true] #w-preset-name,
+ #hwm-world[data-achilles=true] .w-switch button span{display:none}
+ #hwm-world #w-stride:has([data-w=achilles-open]:not([hidden])) .w-stride-study span{display:none}
+ #hwm-world #w-stride:has([data-w=achilles-open]:not([hidden])) .w-stride-study svg{display:inline}
+ #hwm-world #w-stride:has([data-w=achilles-open]:not([hidden])) button{padding-inline:5px}
+}
+@container (max-width:450px){
+ #wat-caption{padding-inline:47px;font-size:10px}
+}
+@media (max-height:540px){
+ #hwm-world[data-achilles=true] .w-stage-top{display:none}
+}
+@container (max-height:279px){
+ #wat-caption{padding-inline:0}
+}
+@container (max-height:125px){
+ #wat-dock:has(#wat-adjust:not([hidden])){gap:1px;padding-block:1px}
+ #wat-dock:has(#wat-adjust:not([hidden])) button{padding-block:1px}
+}
+
+@container (max-height:385px){
+ #wat-stage [data-at=emg].wat-mark{top:max(30%,70px)}
+}
+@container (max-height:314px){
+ #wat-stage .wat-mark{padding:3px}
+ #wat-stage [data-at=emg].wat-mark{top:62px}
+ #wat-stage [data-at=force].wat-mark{top:calc(100% - 22px)}
+ #wat-stage .wat-mark span{font-size:10px;line-height:1;margin:0 0 1px}
+ #wat-stage .wat-mark{line-height:1.08}
+ #wat-stage .wat-mark strong{font-size:14px}
+}
+@container (max-width:340px){
+ #wat-stage #wat-caption span{padding-inline:0}
+}
+
+@media (max-width:400px) and (min-height:541px){
+ #hwm-world[data-achilles=true][lang=en] #w-frame.w-frame{top:2px}
+}
+@container (max-height:279px) and (max-width:372px){
+ #wat-dock button,#wat-dock .wat-layers button,#wat-dock .wat-numbers button{padding-inline:1px;font-size:10px}
+ #wat-dock .wat-time output,#wat-summary{font-size:10px}
+}

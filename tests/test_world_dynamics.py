@@ -132,6 +132,51 @@ def test_whole_body_perfusion_balances_regional_cuts_and_exercise_loads() -> Non
     subprocess.run([sys.executable, str(root / "tools/evidence/leg_flow.py"), "--check"], check=True)
 
 
+def test_whole_body_achilles_reference_and_moving_surfaces() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_achilles.cjs"))], check=True, timeout=60)
+
+
+def test_achilles_force_transfer_uses_whole_people_and_earlier_peaks() -> None:
+    import numpy as np
+
+    from tools.evidence import achilles as a
+
+    # The person with one missing follow-up limb must not enter training
+    # or validation, even though their baseline and other limb are present.
+    time = np.linspace(-0.1, 1, 100)
+    peaks = np.array([200, 300, 400, 500, 9000])
+    curves = time * peaks[:, None]
+    force = np.stack((curves - 21, curves + 21))
+    measurements = np.stack((force, force))
+    measurements[1, 0, -1, 40] = np.nan
+    trial = a.evaluate(measurements)
+    assert trial["people"] == 4 and trial["excluded"] == 1
+    residuals = []
+    for i in range(4):
+        expected = time * np.delete(peaks[:4], i).mean()
+        residuals.append(np.abs(expected - curves[i]).mean())
+    mae = np.mean(residuals)
+    assert trial["methods"]["baseline"]["curve_N"] == pytest.approx(mae)
+    assert trial["methods"]["half"]["curve_N"] == pytest.approx(mae / 2)
+    assert trial["methods"]["full"]["curve_N"] == pytest.approx(0)
+    assert trial["accepted"]
+    assert trial["methods"]["half"]["improved"] == 4
+    train = measurements[:, :, 1:4].mean(axis=1)
+    estimate = a.predict(train, curves[0])
+    assert estimate[0, 0] < 0 and estimate[1, 0] < 0
+    train[1] *= 100
+    np.testing.assert_array_equal(a.predict(train, curves[0])[:4], estimate[:4])
+    complete = measurements[:, :, :4]
+    tables = [complete] * 5
+    report = json.loads(a.reference(tables, True).split(" = ")[-1].strip(";\n"))
+    assert report["prior"] == {"min": 200, "max": 500, "mean": 350}
+    assert report["length"]["mean"][0] == 0
+    assert report["force"]["q1"][0] == pytest.approx(-42.5)
+    assert '"prior":null' in a.reference(tables, False)
+    with pytest.raises(ValueError, match="Insufficient"):
+        a.evaluate(complete[:, :, :2])
+
+
 def test_whole_body_views_keep_observations_separate_from_actions() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_body_views.cjs"))], check=True, timeout=30)
 

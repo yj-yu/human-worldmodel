@@ -53,7 +53,7 @@
       solo: null,
       motion: null,
       beat: 0,
-      heartMode: null,
+      studyMode: null,
       heartDepth: 0,
       breath: 0.38,
       digestMode: 'route',
@@ -207,6 +207,16 @@
     return `<div class="w-row w-head"><h2>${t('보는 방식', 'View presets')}</h2>${btn('preset-state', t('처음으로', 'Reset'), icon('reset', 14) + t('초기화', 'Reset'), 'w-text-button')}</div>
       ${st.multi ? `<p class="w-note">${t('세 화면의 카메라와 시간은 같습니다. 불투명도를 바꾸면 내 조합 화면이 갱신됩니다. 값과 색은 전신 변화를 나타냅니다.', 'The three views share one camera and clock. Opacity edits update My layers. Values and colors refer to whole-body changes.')}</p>` : ''}
       <div class="w-presets">${Object.keys(B.presets).map(preset).join('')}</div>
+      <div class="w-detail-links">
+        ${[
+          ['heart', '심장 내부', 'Heart'],
+          ['pulse', '맥파', 'Pulse'],
+          ['flow', '혈류 분배', 'Blood flow'],
+          ['achilles', '아킬레스건', 'Achilles'],
+        ]
+          .map(([k, ko, en]) => btn('detail-' + k, t(ko, en), '', 'w-chip'))
+          .join('')}
+      </div>
       <div class="w-ground-toggle">
         ${btn('ground', t('바닥과 발 디딤 표시', 'Show ground and foot contact'), icon('walk', 15) + t('바닥과 접지', 'Ground'), 'w-chip', `aria-pressed="${st.ground !== false}"`)}
         ${btn('trail', t('발목·페달·음식의 이동 궤적', 'Ankle, pedal and food paths'), icon('film', 15) + t('동작 궤적', 'Motion trails'), 'w-chip', `aria-pressed="${st.trail !== false}"`)}
@@ -263,7 +273,9 @@
     const heart = S.HeartView.create(host, st, actions);
     const pulse = S.PulseView.create(host, st, actions);
     const pulseMode = () => S.PulseView.active(st);
-    const study = () => (pulseMode() ? pulse : heart);
+    const ankle = S.AchillesView.create(host, st, actions);
+    const calfMode = () => S.AchillesView.active(st);
+    const study = () => (calfMode() ? ankle : pulseMode() ? pulse : heart);
     function chestLayers() {
       const on = chest();
       return { diaphragmOnly: on, airwayOnly: on && !!st.airwayOnly };
@@ -481,7 +493,7 @@
     let lastMulti = st.multi,
       lastTract = tract(),
       lastDigest = digestion.active(),
-      lastHeart = st.heartMode,
+      lastHeart = st.studyMode,
       lastChest = chest();
     // A stride or reach can also finish on a clock tick without a
     // command. Update the rail only when the active view changes.
@@ -491,7 +503,9 @@
       const current =
         st.multi || st.section || st.pair || st.organs || st.lens || st.stride || st.sequence || st.reach
           ? null
-          : st.preset;
+          : calfMode()
+            ? 'achilles'
+            : st.preset;
       if (current === lastRegion) return;
       lastRegion = current;
       nav.hidden = current === null;
@@ -505,14 +519,14 @@
         lastMulti !== st.multi ||
         lastTract !== tract() ||
         lastChest !== chest() ||
-        lastHeart !== st.heartMode ||
+        lastHeart !== st.studyMode ||
         lastDigest !== digestion.active()
       ) {
         lastMulti = st.multi;
         lastTract = tract();
         lastDigest = digestion.active();
         lastChest = chest();
-        lastHeart = st.heartMode;
+        lastHeart = st.studyMode;
         actions.layersChanged();
       }
       multi.update();
@@ -521,20 +535,24 @@
       host.dataset.section = String(!!st.section);
       host.dataset.tract = String(tract());
       host.dataset.chest = String(chest());
-      host.dataset.heart = String(!!st.heartMode);
+      host.dataset.heart = String(!!st.studyMode);
       host.dataset.pulse = String(pulseMode());
-      button('difference').disabled = pulseMode();
+      host.dataset.achilles = String(calfMode());
+      button('difference').disabled = pulseMode() || calfMode();
+      button('motion').hidden = calfMode();
       host.dataset.digest = String(digestion.active());
       regions();
-      $('preset-name').textContent = pulseMode()
-        ? S.PerfusionView.active(st)
-          ? t('혈류 분배', 'Distribution')
-          : t('맥파', 'Pulse')
-        : st.heartMode
-          ? t('심장', 'Heart')
-          : st.section
-            ? sectionLabel(t, st.section.axis)
-            : name(st.preset === 'skeleton' ? 'bone' : st.preset);
+      $('preset-name').textContent = calfMode()
+        ? t('종아리', 'Calf')
+        : pulseMode()
+          ? S.PerfusionView.active(st)
+            ? t('혈류 분배', 'Distribution')
+            : t('맥파', 'Pulse')
+          : st.studyMode
+            ? t('심장', 'Heart')
+            : st.section
+              ? sectionLabel(t, st.section.axis)
+              : name(st.preset === 'skeleton' ? 'bone' : st.preset);
       set('pair', st.pair);
       set('difference', st.delta);
       button('labels').disabled = st.pair || !!st.section;
@@ -566,8 +584,8 @@
     }
     function selected() {
       const p = st.part;
-      $('part').hidden = !p || !!st.heartMode;
-      if (!p || st.heartMode) return;
+      $('part').hidden = !p || !!st.studyMode;
+      if (!p || st.studyMode) return;
       const heading = ko ? p.ko : p.name;
       $('part').innerHTML = `<div class="w-part-title"><strong></strong><small></small></div>
         ${tool('center-part', t('구조를 화면 중앙에 확대', 'Frame structure'), 'targets')}
@@ -623,6 +641,7 @@
       if (!projection) return;
       const { width: w, height: h, project } = projection;
       const invisible =
+        calfMode() ||
         !!st.section ||
         tract() ||
         chest() ||
@@ -706,6 +725,7 @@
       breath.tick(fitted?.key === 'FJ2428');
       heart.tick();
       pulse.tick();
+      ankle.tick();
       const effects = signals();
       stride.update();
       const hadReach = !!st.reach;
@@ -732,7 +752,7 @@
         );
       const quick = coarse || stride.moving() || reach.moving() || sequence.moving();
       const poses = [referencePose, walkPose];
-      let camera = st.heartMode ? study().camera(panelWidth(), el.clientHeight) : st.view;
+      let camera = st.studyMode ? study().camera(panelWidth(), el.clientHeight) : st.view;
       if (st.multi && st.stride && walkPose && !st.sequence && !st.reach && !fitted) {
         // Allow for forward foot travel and handlebars in a narrow pane.
         const span = walkPose.riding ? 1.58 : walkPose.running ? 1.51 : 1.16;
@@ -754,6 +774,7 @@
             ...chestLayers(),
             heart: heart.options(),
             arteries: pulse.options(),
+            achilles: ankle.options(),
             ...digestion.options(),
             bladder: volume(),
             tractOnly: tract(),
@@ -790,7 +811,7 @@
         projection = B.frame(st.view, panelWidth(), el.clientHeight);
       }
       if (st.organs) organs.render(poses, quick);
-      if (st.heartMode) study().annotate(projection);
+      if (st.studyMode) study().annotate(projection);
       ground.update(projection, poses, quick || st.playing);
       if (st.multi) multi.position(projection, center(st.part));
       flow.aim(projection, center, body.find);
@@ -814,7 +835,8 @@
       stride.tick(delta);
       const reaching = reach.moving();
       reach.tick(delta);
-      if (st.motion) {
+      const toeOff = st.motion && calfMode() && ankle.advance(delta);
+      if (st.motion && !calfMode()) {
         const seconds = pulseMode()
           ? delta * (st.slowPulse ? 0.125 : 1)
           : chest() && st.slowBreath
@@ -831,11 +853,12 @@
         st.breath = (st.breath + (seconds * data.breaths[st.minute]) / 60) % 1;
       }
       if (
+        toeOff ||
         (following && !sequence.moving()) ||
         (reaching && !reach.moving()) ||
         now - drawn >
           (body.info().software
-            ? stride.moving() || reaching || following
+            ? calfMode() || stride.moving() || reaching || following
               ? 34
               : 220
             : st.stride || st.reach || following
@@ -882,7 +905,7 @@
       if (end) startMotion();
     }
     function reset() {
-      if (st.heartMode) preset('state');
+      if (st.studyMode) preset('state');
       sequence.recenter();
       reach.stop();
       closeSection();
@@ -991,8 +1014,8 @@
     }
     function zoom(factor, x, y) {
       if (st.organs) return organs.zoom(factor, x, y);
-      const cy = st.heartMode ? study().centerY(el.clientHeight) : el.clientHeight / 2;
-      const cx = pulseMode() ? pulse.centerX(panelWidth()) : panelWidth() / 2;
+      const cy = st.studyMode ? study().centerY(el.clientHeight) : el.clientHeight / 2;
+      const cx = pulseMode() || calfMode() ? study().centerX(panelWidth()) : panelWidth() / 2;
       x ??= cx;
       y ??= cy;
       if (!projection) return;
@@ -1007,10 +1030,12 @@
     }
     function centerPart(p) {
       if (!p || !projection) return;
-      if (st.heartMode) {
-        const pos = pulseMode()
-          ? p.bounds.center
-          : S.CardiacMotion.model().point(p.bounds.center, B.wave(st.beat));
+      if (st.studyMode) {
+        const pos = calfMode()
+          ? ankle.center(p)
+          : pulseMode()
+            ? p.bounds.center
+            : S.CardiacMotion.model().point(p.bounds.center, B.wave(st.beat));
         const [x, y] = projection.project(pos);
         zoom(1.6, x, y);
         move(true);
@@ -1061,7 +1086,7 @@
     function choosePart(p) {
       st.part = p;
       st.focus = p?.layer ?? -1;
-      if (p && !st.heartMode) {
+      if (p && !st.studyMode) {
         const metric = signalKeys(st)[p.layer];
         if (metric) actions.metric(metric, false);
       }
@@ -1136,9 +1161,10 @@
         if (st.organs) {
           organs.detail(...pos);
           move(true);
-        } else if (st.heartMode) {
-          if (st.view.zoom > 1.9)
-            st.view = pulseMode() ? S.PulseView.initial() : S.HeartView.initial(st.heartMode);
+        } else if (st.studyMode) {
+          if (calfMode() && st.view.zoom > 1.9) ankle.fit();
+          else if (st.view.zoom > 1.9)
+            st.view = pulseMode() ? S.PulseView.initial() : S.HeartView.initial(st.studyMode);
           else zoom(2.6, ...pos);
           move(true);
         } else if (st.section && st.view.zoom > 5) {
@@ -1263,9 +1289,10 @@
       } else st.view = view;
     }
     function preset(k) {
-      if (st.heartMode) {
-        if (pulseMode()) st.delta = st.deltaBeforePulse ?? false;
-        st.heartMode = null;
+      if (st.studyMode) {
+        if (pulseMode() || calfMode()) st.delta = st.deltaBeforeStudy ?? false;
+        if (calfMode()) ankle.close();
+        st.studyMode = null;
         st.view = S.Footing.home();
       }
       st.organs = false;
@@ -1308,11 +1335,11 @@
       if (st.multi && !st.systems.includes('custom')) st.systems[2] = 'custom';
     }
     function slider(input) {
-      if (st.heartMode && (input.id === 'w-cut' || input.hasAttribute('data-opacity'))) {
-        preset('chest');
+      if (st.studyMode && (input.id === 'w-cut' || input.hasAttribute('data-opacity'))) {
+        preset(calfMode() ? 'state' : 'chest');
         status();
       }
-      if (pulse.slider(input) || heart.slider(input) || digestion.slider(input)) {
+      if (ankle.slider(input) || pulse.slider(input) || heart.slider(input) || digestion.slider(input)) {
         set('motion', false);
         render();
         return true;
@@ -1406,30 +1433,41 @@
     }
     function command(k) {
       const artery = k.match(/^pulse-open-(map[0-5]?|current|5|8|15|22|36|38|44|50|48|54|29|45|51)$/);
-      if (artery || (k.startsWith('heart-') && S.BodyHeart.modes.includes(k.slice(6)))) {
+      const openingCalf = k === 'achilles-open';
+      if (calfMode() && k === 'achilles-body') {
+        const gait = ankle.gait();
+        preset('state');
+        if (gait != null && stride.change()) stride.seek(gait);
+        el.focus({ preventScroll: true });
+        return true;
+      }
+      if (openingCalf || artery || (k.startsWith('heart-') && S.BodyHeart.modes.includes(k.slice(6)))) {
+        const fromGait = st.stride?.phase;
         if (st.pair) command('pair');
         if (st.multi) command('multi');
         if (st.stride) command('stride-stop');
         if (st.reach) command('reach-stop');
         if (st.sequence) command('sequence-stop');
         const route = artery ? pulse.route(artery[1]) : null;
-        if (!st.heartMode || pulseMode()) preset('chest');
+        if (!st.studyMode || pulseMode() || calfMode() || openingCalf)
+          preset(openingCalf ? 'state' : 'chest');
         fitted = null;
         lastTap = null;
-        if (artery) {
-          st.deltaBeforePulse = st.delta;
+        if (artery || openingCalf) {
+          st.deltaBeforeStudy = st.delta;
           st.delta = false;
-          pulse.open(route);
+          if (openingCalf) ankle.open(fromGait);
+          else pulse.open(route);
         } else heart.open(k.slice(6));
         return true;
       }
-      if (pulse.command(k) || heart.command(k)) return true;
+      if (ankle.command(k) || pulse.command(k) || heart.command(k)) return true;
       if (
-        st.heartMode &&
+        st.studyMode &&
         (/^(toggle|solo|inspect|section|chest|reach-begin|digest)-/.test(k) ||
           ['blend', 'sequence', 'stride', 'pair', 'multi', 'lens'].includes(k))
       )
-        preset('chest');
+        preset(calfMode() ? 'state' : 'chest');
       if (k === 'digest-open' && digestion.active() && st.digestMode === 'wall' && !st.section) {
         st.gastricOpen = !st.gastricOpen;
         digestiveMode('wall');
@@ -1719,6 +1757,7 @@
         digest: digestion.info(),
         chest: breath.info(),
         heart: heart.info(),
+        achilles: ankle.info(),
         pulse: S.PerfusionView.active(st) ? null : pulse.info(),
         perfusion: S.PerfusionView.active(st) ? pulse.info() : null,
         systems: st.multi ? st.systems.slice() : null,

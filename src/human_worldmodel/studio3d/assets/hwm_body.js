@@ -543,6 +543,7 @@
       ${digestion?.wallMaterial ?? ''}
       ${digestion ? (S.BodyHeart?.material ?? '') : ''}
       ${digestion ? (S.PulseMesh?.material ?? '') : ''}
+      ${digestion ? (S.AchillesMesh?.material ?? '') : ''}
       // Surface gradient of a height field in metres. Only the lighting
       // normal changes. The positions, selection IDs and depths stay exact.
       vec3 u=cross(dy,N), v=cross(N,dx);
@@ -1095,7 +1096,7 @@
       }
       gl.drawArrays(gl.TRIANGLES, 0, section.count);
     }
-    // Cardiac sections and arterial waves share one dynamic batch.
+    // Cardiac sections, arteries and calf share one dynamic batch.
     // They are mutually exclusive, with fixed topology in each view.
     let heartVao, heartVertex, heartIndex, heartBatch, heartPhase;
     function drawDynamic(frame) {
@@ -1285,13 +1286,15 @@
           s.gutMode,
           s.heart?.mode,
           s.arteries?.layer.triangles,
+          s.achilles?.layer.triangles,
+          s.achilles?.revision,
         )
         .join('/');
       // Synchronized views share a camera, pose and union of the systems.
       // Redraw a moving mesh once per frame, then composite each view.
       const all = (animated && (s.sharedMask == null || !slot)) || key !== last;
       // Animated limb positions can extend beyond the reference box.
-      if (all) crop = animated ? [0, 0, w, h] : screenBounds(f);
+      if (all) crop = animated || s.achilles ? [0, 0, w, h] : screenBounds(f);
       const tract = layers[4]?.tract;
       const open = !animated && s.gastricOpen && s.wave;
       const waveKey = s.wave ? [s.wave.index, s.wave.angle, open ? s.wave.mark : ''].join('/') : '';
@@ -1326,8 +1329,8 @@
             throw Error('Insufficient graphics memory');
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           if (mask & (1 << i)) {
-            if ((i === 6 && s.heart) || (i === 7 && s.arteries)) {
-              drawDynamic(s.heart ?? s.arteries);
+            if ((i === 1 && s.achilles) || (i === 6 && s.heart) || (i === 7 && s.arteries)) {
+              drawDynamic(s.heart ?? s.arteries ?? s.achilles);
               draws += s.heart?.cap?.count ? 2 : 1;
               continue;
             }
@@ -1529,6 +1532,17 @@
       let red = (rgb >> 16) * (gain + 0.12 * back + 0.13 * (1 - key)) + highlight + 0.34 * rim;
       let green = ((rgb >> 8) & 255) * (gain * 0.95 + 0.2 * back) + highlight * 0.92 + 0.84 * rim;
       let blue = (rgb & 255) * (gain * 0.91 + 0.28 * back) + highlight * 0.82 + rim;
+      if (kind === 28 || kind === 29) {
+        const grain = 0.035 * Math.sin(1301 * v[i + 6] + 136 * v[i + 7] + 673 * v[i + 8]) + 1;
+        red *= grain;
+        green *= grain;
+        blue *= grain;
+        if (kind === 28) {
+          red += 0.45 * highlight;
+          green += 0.38 * highlight;
+          blue += 0.35 * highlight;
+        }
+      }
       if (kind === 5 && v[i + 8] === 4) {
         red += 64;
         green += 51;
@@ -1975,6 +1989,8 @@
           s.gutMode,
           s.heart?.mode,
           s.arteries?.layer.triangles,
+          s.achilles?.layer.triangles,
+          s.achilles?.revision,
           s.wave?.index,
           s.wave?.angle,
           s.gastricOpen,
@@ -1985,13 +2001,15 @@
       for (let i = 0; i < layers.length; i++) {
         const shell = i === 3 && s.gutMode === 'duct';
         const row =
-          i === 7 && s.arteries
-            ? s.arteries.layer
-            : i === 6 && s.heart
-              ? s.heart.layer
-              : i === 4 && !animated && s.gastricOpen && s.wave
-                ? S.BodyDigestive.build().cutaway(s.wave)
-                : layers[shell ? 4 : i];
+          i === 1 && s.achilles
+            ? s.achilles.layer
+            : i === 7 && s.arteries
+              ? s.arteries.layer
+              : i === 6 && s.heart
+                ? s.heart.layer
+                : i === 4 && !animated && s.gastricOpen && s.wave
+                  ? S.BodyDigestive.build().cutaway(s.wave)
+                  : layers[shell ? 4 : i];
         const tract = row.tract;
         const changed = tract && (storage !== s.bladder || isolated !== s.tractOnly);
         if (
@@ -2095,6 +2113,13 @@
     function breathe(s) {
       s.pump = wave(s.beat);
       s.air = expiration(s.breath, s.tidal);
+      if (s.achilles) {
+        s.levels = [0, 1, 0, 0, 0, 0, 0, 0];
+        s.reveal = false;
+        s.pose = null;
+        s.pump = s.air = 0;
+        return;
+      }
       if (s.heart) {
         s.heart = S.BodyHeart.scene(s.heart.mode, s.pump, s.heart.depth);
         s.levels = S.BodyHeart.levels;

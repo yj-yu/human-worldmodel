@@ -1024,3 +1024,9 @@ node tests/world_pulse.cjs
 node tests/world_perfusion.cjs
 python -m pytest -q tests/test_pages_demo.py -k 'whole_body_pulse or whole_body_perfusion'
 ```
+
+## Right stance and Achilles load
+
+[Protocol](ACHILLES_PROTOCOL.md) · [Study, sensitivity checks and reproduction](ACHILLES.md) · [Korean viewer guide](../../docs/80-achilles.md)
+
+Walking poses share a normalized stance clock with a separate bilateral ultrasound, EMG and inverse-dynamics reference. The 12-week force comparison holds out one person at a time. See the study note for repeated traces and the unresolved discrepancy between workbook peak summaries and Table 1.

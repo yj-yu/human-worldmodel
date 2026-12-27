@@ -115,7 +115,7 @@
         root.hidden = true;
         return;
       }
-      root.hidden = !!st.heartMode || !!st.lens || !st.labels;
+      root.hidden = !!st.studyMode || !!st.lens || !st.labels;
       if (root.hidden) {
         state = null;
         return;

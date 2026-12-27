@@ -4,7 +4,7 @@
 (function (S) {
   'use strict';
   const { btn, icon } = S.WorldView;
-  const active = (st) => st.heartMode === 'pulse' || S.PerfusionView.active(st);
+  const active = (st) => st.studyMode === 'pulse' || S.PerfusionView.active(st);
   const sites = [
     [15, 5],
     [22, 8],
@@ -145,7 +145,7 @@
     const distribution = S.PerfusionView.create(host, st, fit);
     const regional = () => S.PerfusionView.active(st);
     function route(value) {
-      if (value === 'map' && st.heartMode === 'pulse') return 'map' + regions[index];
+      if (value === 'map' && st.studyMode === 'pulse') return 'map' + regions[index];
       if (value !== 'current') return value.startsWith('map') ? value : Number(value);
       if (regional() && regions[index] !== distribution.selected())
         return sites[distribution.selected() === 5 ? 4 : regions.indexOf(distribution.selected())][
@@ -154,7 +154,7 @@
       return sites[index][Number(right)];
     }
     function open(id) {
-      st.heartMode = 'pulse';
+      st.studyMode = 'pulse';
       st.slowPulse ??= true;
       st.labels = true;
       st.tall = false;

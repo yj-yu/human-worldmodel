@@ -285,6 +285,23 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
             assert packed and not keys and len(native) == 694400
             assert base64.b64decode(packed.group(1), validate=True) == native
             resources[module] = arterial.replace(packed.group(0), b"const pulseRecords = '';")
+            module = "hwm_achilles_mesh.js"
+            calf = resources[module]
+            ids = re.search(rb"const achillesIds\s*=\s*'([0-9 ]+)'", calf)
+            assert ids
+            keys = {"FJ" + v for v in ids.group(1).decode().split()}
+            assert len(keys) == 67
+            native = bytearray()
+            offset = 0
+            for row in index:
+                if row[0] in keys:
+                    native.extend(raw[offset:offset + row[8]])
+                    keys.remove(row[0])
+                offset += row[8]
+            packed = re.search(rb"const achillesRecords = '([A-Za-z0-9+/=]+)';", calf)
+            assert packed and not keys and len(native) == 633705
+            assert base64.b64decode(packed.group(1), validate=True) == native
+            resources[module] = calf.replace(packed.group(0), b"const achillesRecords = '';")
         encoded = base64.b64encode(raw)
         original = b'const ' + m["field"].encode() + b'="' + encoded + b'";'
         resources[name] = resources[name].replace(stub, original)
@@ -2749,7 +2766,7 @@ def test_whole_body_regions_observe_the_same_day_and_resolve_view_requests_offli
     def check_controls():
         assert page.evaluate("""() => {
           const nav = document.getElementById('w-regions');
-          return nav.clientWidth >= nav.scrollWidth && nav.children.length === 4 &&
+          return nav.clientWidth >= nav.scrollWidth && nav.children.length === 5 &&
             [...nav.children].every(b => {
               const r = b.getBoundingClientRect();
               return r.left >= 0 && r.right <= innerWidth && r.height >= 26 &&
@@ -2912,6 +2929,110 @@ def test_whole_body_digest_and_void_follow_the_same_meal_offline(staged_page):
     click("section-off")
     click("digest-edit")
     assert page.locator('.w-event .w-fields').first.is_visible()
+    assert not any(event.is_set() for event in started.values())
+
+
+def test_whole_body_achilles_stance_connects_to_the_same_stride_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1360, "height": 860})
+    page.goto(base + "#world/achilles", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hwm-world[data-achilles=true] #wat-dock:visible")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def calf():
+        return page.evaluate(diag + ".achilles")
+
+    def click(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+
+    def reachable():
+        page.wait_for_function("""() => {
+          const nav = document.querySelector("#w-regions").getBoundingClientRect();
+          const dock = document.querySelector("#wat-dock");
+          const controls = [...document.querySelectorAll("#w-achilles button,#w-achilles input")]
+            .filter(b => b.offsetWidth);
+          return controls.length >= 14 && dock.clientWidth >= dock.scrollWidth && controls.every(b => {
+            const r = b.getBoundingClientRect();
+            return r.left >= 0 && r.right <= innerWidth && r.bottom <= nav.top &&
+              [0.25, 0.5, 0.75].every(y => b.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height*y)));
+          });
+        }""")
+
+    original = page.text_content("#w-events")
+    current = calf()
+    assert current["linked"] and current["channel"] == "force"
+    assert current["force"] == pytest.approx(1931.571)
+    assert current["span"] == pytest.approx(current["distance"])
+    assert current["estimate"] is None and current["prior"] is None
+    assert current["speed"] == pytest.approx(5.602)
+    assert current["studySpeed"] == pytest.approx(3.96)
+    assert page.evaluate(diag + ".minute") == 45
+    for mode, triangles in [("deep", 247258), ("chain", 74730), ("bone", 178880), ("calf", 285272)]:
+        click("achilles-mode-" + mode)
+        layer = calf()
+        assert layer["mode"] == mode and layer["triangles"] == triangles
+        assert layer["revision"] == current["revision"]
+    click("achilles-focus")
+    assert calf()["focal"]
+    click("achilles-peak-length")
+    assert calf()["length"] == pytest.approx(9.3327)
+    click("achilles-peak-emg")
+    assert calf()["phase"] == pytest.approx(6200 / 99)
+    click("achilles-prior")
+    page.press("#wat-peak", "End")
+    upper = calf()
+    assert upper["estimate"] > upper["force"] and upper["prior"] == 2767
+    page.press("#wat-peak", "Home")
+    lower = calf()
+    assert lower["estimate"] < lower["force"] and lower["prior"] == 1235
+    for k in ("force", "length", "span", "phase", "gait", "emg", "revision"):
+        assert upper[k] == lower[k]
+    for w, h in [(390, 844), (320, 586), (844, 390), (568, 320), (1360, 860)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function("w => innerWidth === w", arg=w)
+        reachable()
+    page.press("#wat-peak", "Escape")
+    assert calf()["estimate"] is None and calf()["focal"]
+    click("achilles-start")
+    assert calf()["length"] == 0 and calf()["force"] < 0 and calf()["span"] == pytest.approx(191.3)
+    page.fill("#wat-phase", "95")
+    click("achilles-play")
+    page.wait_for_function(diag + ".achilles?.phase === 100")
+    assert not calf()["playing"] and calf()["gait"] == pytest.approx(calf()["stance"])
+    click("achilles-play")
+    page.wait_for_function(diag + ".achilles?.playing")
+    click("achilles-play")
+    page.fill("#wat-phase", "66.6")
+    gait = calf()["gait"]
+    click("achilles-body")
+    stride = page.evaluate(diag + ".stride")
+    assert calf() is None and page.url == base + "#world"
+    assert not stride["playing"] and stride["current"]["phase"] == pytest.approx(gait)
+    click("achilles-open")
+    assert calf()["phase"] == pytest.approx(66.6) and calf()["gait"] == pytest.approx(gait)
+    assert page.text_content("#w-events") == original
+    assert page.evaluate(diag + ".minute") == 45
+    page.evaluate("location.hash = '#world/heart'")
+    page.wait_for_function(diag + ".heart?.mode === 'four'")
+    assert calf() is None
+    click("region-achilles")
+    assert page.url == base + "#world/achilles"
+    page.fill("#w-prompt", "가자미근 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(diag + ".achilles?.mode === 'deep'")
+    page.fill("#w-prompt", "20분 걷고 1분 뒤에 아킬레스건 길이 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(diag + ".achilles?.channel === 'length'")
+    assert page.evaluate(diag + ".minute") == 21 and not calf()["linked"]
+    assert calf()["speed"] == pytest.approx(4.158)
+    click("achilles-body")
+    assert page.evaluate(diag + ".stride") is None and calf() is None
+    assert page.evaluate(diag + ".minute") == 21
     assert not any(event.is_set() for event in started.values())
 
 

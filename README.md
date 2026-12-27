@@ -2,13 +2,15 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[걸을 때 아킬레스건과 종아리 보기](https://yj-yu.github.io/human-worldmodel/#world/achilles)**에서 근전도, 힘, 길이 변화의 최대 시점을 비교하세요. 보행 중이라면 같은 자세로 전신과 오른쪽 발목을 오갈 수 있습니다. [14명의 연구 자료와 12주 뒤 힘 추정의 한계](docs/80-achilles.md)
+
 **[전신에서 혈류 분배 보기](https://yj-yu.github.io/human-worldmodel/#world/perfusion)**에서 **양다리**를 선택하고 **운동 반영**과 **저항 고정**을 비교하세요. `20분 걷고 1분 뒤에 다리 혈류 보여줘`로 회복을 따라갈 수 있습니다. [사이클 연구 세 편의 집단 평균과 보행에 적용한 가정](docs/79-body-flow.md)
 
 **[대동맥에서 손목과 발목까지 한 박자 따라가기](https://yj-yu.github.io/human-worldmodel/#world/pulse)**에서 **도달**과 **정점**을 눌러 압력 변화가 전해지는 시각과 가장 높아지는 시각을 비교하세요. `20분 걷고 10분 뒤 발목 맥파 보여줘`로 운동 후의 심박수와 1회 박출량을 반영할 수 있습니다. [55개 동맥 구간의 계산과 한계](docs/78-arterial-pulse.md)를 정리했습니다.
 
 **[한 박자 안에서 보는 심장의 네 방](https://yj-yu.github.io/human-worldmodel/#world/heart)**에서 **이완 끝**과 **수축 끝**을 번갈아 누르세요. 심방과 심실의 단면적을 비교하고 판막, 내강, 관상혈관을 살펴볼 수 있습니다. [모의 용적과 참조 형상의 차이](docs/77-beating-heart.md)
 
-**[한 일정에서 전신 · 심폐 · 소화 · 비뇨 살펴보기](docs/76-body-views.md)**로 현재 시각을 유지하며 장기를 바꿀 수 있습니다. [신체 상태](https://yj-yu.github.io/human-worldmodel/#world)에 `위 내벽 보여줘` 또는 `20분 걷고 10분 뒤 심장 보여줘`를 입력하고 **실행**을 누르세요.
+**[한 일정에서 전신 · 심폐 · 소화 · 비뇨 · 종아리 살펴보기](docs/76-body-views.md)**로 현재 시각을 유지하며 장기를 바꿀 수 있습니다. [신체 상태](https://yj-yu.github.io/human-worldmodel/#world)에 `위 내벽 보여줘` 또는 `20분 걷고 10분 뒤 심장 보여줘`를 입력하고 **실행**을 누르세요.
 
 **[전신에서 소화와 흡수 따라가기](https://yj-yu.github.io/human-worldmodel/#world/digest)**에서 식사량을 바꾸고 탄수화물이 위와 소장에 얼마나 남았는지 보세요. **위 수축 → 내벽**에서 위 전정부의 단면적을 비교하고 **최대 수축**을 눌러 보세요. **췌관**으로 췌장 안쪽을 열거나 **방광**에서 같은 시각의 요당을 확인할 수 있습니다. [표시값과 연구 근거](docs/75-digestion.md)
 

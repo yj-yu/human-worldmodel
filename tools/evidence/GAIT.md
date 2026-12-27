@@ -1,5 +1,7 @@
 # Gait lab — a stride on a treadmill
 
+See [Achilles tendon during level walking](ACHILLES.md) for the separate ultrasound and force reference aligned to the right stance interval.
+
 ## Analysis plan and scope
 
 This page follows the cadence and late-bout oxygen work in

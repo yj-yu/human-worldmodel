@@ -101,9 +101,12 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     standalone = 1024 * 1024
     limit = 2 * standalone
     # The whole-body overview already occupies a dedicated asset. Keep
-    # its native cardiac, arterial and digestive records with it, independent
+    # the high-resolution regional records there as well, independent
     # of UI changes. Decode the details only when a user opens them.
-    body = {"hwm_world_data.js", "hwm_digestive_data.js", "hwm_cardiac_data.js", "hwm_pulse_mesh.js"}
+    body = {
+        "hwm_world_data.js", "hwm_digestive_data.js", "hwm_cardiac_data.js",
+        "hwm_pulse_mesh.js", "hwm_achilles_mesh.js",
+    }
     paired = {name for name, _ in scripts} >= body
     tables = table_groups(
         [(n, data) for n, data in scripts if not paired or n not in body], limit
@@ -278,6 +281,17 @@ def pulse_records(data: bytes, source: bytes, html: str) -> bytes:
     return base64.b64encode(atlas_records(data, source, labels))
 
 
+def achilles_records(data: bytes, source: bytes, html: str) -> bytes:
+    """Make the right calf and foot available while the full atlas is offline."""
+    match = re.search(r"const achillesIds\s*=\s*'([0-9 ]+)'", html)
+    if not match:
+        raise ValueError("Missing Achilles records")
+    labels = ["FJ" + v for v in match.group(1).split()]
+    if len(labels) != 67 or not {"FJ1394", "FJ1397", "FJ1405", "FJ1437", "FJ3360"} <= set(labels):
+        raise ValueError("Incomplete calf selection")
+    return base64.b64encode(atlas_records(data, source, labels))
+
+
 def digestive_records(data: bytes, source: bytes, html: str) -> bytes:
     """Include portal vessels, pancreatic duct and parenchyma in the initial body."""
     match = re.search(r"const digestiveIds\s*=\s*'([0-9 ]+)'", html)
@@ -436,6 +450,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
                     "hwm_digestive_data.js": (b"digestive", digestive_records(decoded, prefix, html)),
                     "hwm_cardiac_data.js": (b"cardiac", cardiac_records(decoded, prefix)),
                     "hwm_pulse_mesh.js": (b"pulse", pulse_records(decoded, prefix, html)),
+                    "hwm_achilles_mesh.js": (b"achilles", achilles_records(decoded, prefix, html)),
                 }
             del decoded
             meshes.append({"script": script, "field": field, "key": key, "pages": pages})

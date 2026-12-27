@@ -228,6 +228,9 @@
           restored = restored.replace(mesh.stub, 'const ' + mesh.field + '="' + inline(mesh.stream.bytes) + '";');
         }
       }
+      if (name === 'hwm_achilles_mesh.js') {
+        restored = restored.replace(/const achillesRecords = '[A-Za-z0-9+/=]+';/, "const achillesRecords = '';");
+      }
       if (name === 'hwm_pulse_mesh.js') {
         restored = restored.replace(/const pulseRecords = '[A-Za-z0-9+/=]+';/, "const pulseRecords = '';");
       }

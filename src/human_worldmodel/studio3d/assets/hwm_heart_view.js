@@ -106,7 +106,7 @@
     function open(mode) {
       if (!modes.includes(mode)) throw RangeError('Heart view');
       st.tall = false;
-      st.heartMode = mode;
+      st.studyMode = mode;
       st.heartDepth = 0;
       st.view = initial(mode);
       st.part = null;
@@ -115,7 +115,7 @@
       st.labels = true;
     }
     function options() {
-      return modes.includes(st.heartMode) ? { mode: st.heartMode, depth: st.heartDepth } : null;
+      return modes.includes(st.studyMode) ? { mode: st.studyMode, depth: st.heartDepth } : null;
     }
     function point(x) {
       const q = seek(sample(), st.beat, x);
@@ -125,9 +125,9 @@
       st.breath = q.breath;
     }
     function slider(el) {
-      if (!modes.includes(st.heartMode)) return false;
+      if (!modes.includes(st.studyMode)) return false;
       if (el.id === 'wh-phase') point(el.valueAsNumber / 1000);
-      else if (el.id === 'wh-depth' && isCut(st.heartMode)) {
+      else if (el.id === 'wh-depth' && isCut(st.studyMode)) {
         st.heartDepth = el.valueAsNumber;
         st.part = null;
         st.focus = -1;
@@ -137,7 +137,7 @@
       return true;
     }
     function command(k) {
-      if (!modes.includes(st.heartMode)) return false;
+      if (!modes.includes(st.studyMode)) return false;
       if (k === 'heart-play') st.motion = !st.motion;
       else if (k === 'heart-slow') st.slowBreath = !st.slowBreath;
       else if (k === 'heart-ed' || k === 'heart-es') point(k === 'heart-ed' ? 0 : S.Ventricle.peak);
@@ -145,7 +145,7 @@
       return true;
     }
     function update(q) {
-      const k = st.heartMode;
+      const k = st.studyMode;
       const part = st.part;
       ui.cut.hidden = !isCut(k) || !!part;
       ui.note.hidden = !!part;
@@ -176,7 +176,7 @@
       ui.depth.setAttribute('aria-valuetext', ui.mm.textContent);
     }
     function tick() {
-      if (!modes.includes(st.heartMode)) {
+      if (!modes.includes(st.studyMode)) {
         state = null;
         root.hidden = true;
         return;
@@ -184,7 +184,7 @@
       root.hidden = false;
       const q = sample(),
         beat = st.beat;
-      const frame = S.BodyHeart.scene(st.heartMode, S.Ventricle.wave(beat), st.heartDepth);
+      const frame = S.BodyHeart.scene(st.studyMode, S.Ventricle.wave(beat), st.heartDepth);
       const key = [q.hr, q.stroke, frame.mode, frame.depth, st.part?.id, st.motion, st.slowBreath].join('/');
       if (stamp !== key) {
         stamp = key;
@@ -283,7 +283,7 @@
       command,
       annotate,
       centerY: (h) => centerY(h, dock),
-      camera: (w, h) => camera(st.view, w, h, st.heartMode, dock),
+      camera: (w, h) => camera(st.view, w, h, st.studyMode, dock),
       info: () =>
         state ? { ...state, areas: state.areas?.slice() ?? null, cast: state.cast.slice() } : null,
     };

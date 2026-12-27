@@ -55,6 +55,7 @@
      <div id="w-stride-options" hidden>
        <label><input id="w-stride-position" type="range" min="0" max="100" step=".1" value="3" aria-label="${t('오른발 보행 주기 위치', 'Right gait cycle position')}"><span id="w-stride-pct"></span></label>
        ${btn('stride-study', t('보행 연구와 근전도 (G)', 'Study and EMG (G)'), icon('walk', 15) + '<span></span>', 'w-stride-study')}
+       ${btn('achilles-open', t('이 순간의 오른쪽 아킬레스건 보기', 'View the right Achilles at this phase'), t('종아리', 'Calf'))}
        ${tool('stride-stop', t('기본 자세로 복귀', 'Restore standing pose'), 'close')}
      </div>
    </div>`;
@@ -66,6 +67,7 @@
     const button = el.querySelector('[data-w="stride"]');
     const link = el.querySelector('[data-w="stride-study"]');
     const panel = el.querySelector('#w-stride-options');
+    const calf = el.querySelector('[data-w="achilles-open"]');
     const input = el.querySelector('input');
     const progress = el.querySelector('#w-stride-pct');
     let current, reference, runKey;
@@ -105,7 +107,8 @@
       if ((!current && !reference) || st.section) return false;
       if (state) state.playing = !state.playing;
       else {
-        const adjusted = !st.part && !st.lens && st.view.zoom === 1 && st.view.yaw === S.Body.initialView().yaw;
+        const adjusted =
+          !st.part && !st.lens && st.view.zoom === 1 && st.view.yaw === S.Body.initialView().yaw;
         state = st.stride = { phase: 3, referencePhase: 3, playing: true, adjusted };
         if (adjusted) aim();
       }
@@ -157,6 +160,7 @@
         speed,
         referenceOnly,
         st.pair,
+        st.multi,
         reference?.cadence,
       ].join('/');
       if (key !== stamp) {
@@ -194,6 +198,7 @@
             ? `<span>${left}${Math.round(cadence)}${group.riding ? ' rpm' : t('보/분', ' spm')}</span>`
             : `<span>${action}</span>`);
         panel.hidden = !on;
+        calf.hidden = !current || !!group.riding || !!group.running || st.pair || st.multi;
         input.ariaLabel = group.riding
           ? t('왼쪽 페달의 회전 위치', 'Left pedal position')
           : t('오른발 보행 주기 위치', 'Right gait cycle position');

@@ -28,7 +28,7 @@
     [-0.058, 0.865, -0.07],
     [0.074, 0.623, 0.024],
   ];
-  const active = (st) => st.heartMode === 'perfusion';
+  const active = (st) => st.studyMode === 'perfusion';
   function markup(t) {
     const ink = (i) => 'style="--tissue:' + S.Perfusion.colors[i] + '"';
     const title = t('부위별 평균 혈류 · 색은 영역 구분', 'Regional mean flow · colors identify regions');
@@ -79,7 +79,7 @@
     function open(index) {
       if (index !== undefined) selected = index;
       focus = false;
-      st.heartMode = 'perfusion';
+      st.studyMode = 'perfusion';
       aim();
     }
     function command(k) {
