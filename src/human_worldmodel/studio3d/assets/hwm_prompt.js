@@ -733,7 +733,7 @@
   }
   // A time that introduces another event is a delay. At the end of a
   // question about a metric it can instead specify when to read the trace.
-  function readout(text, tokens, values) {
+  function readout(text, tokens, values, inspectBody) {
     const last = tokens.at(-1);
     if (!last || last.kind === 'sleep') return null;
     // A trailing rest/readout after eating is measured from completion.
@@ -745,7 +745,9 @@
       /^\s*(?:(?:이?후|뒤)(?:에)?\s*(?:쉬(?:기|고|다|어|었(?:다가|어)?)?|휴식|(?:몸의?\s*)?상태|어떻게\s*(?:돼|되나|될까))|later\s+(?:rest|at rest))\s*[.!?]*$/u.test(
         text.slice(tailDelay.j),
       );
-    if (!restAfterIntake && !focusWords.some(([, pattern]) => pattern.test(text))) return null;
+    // The body camera is an observation too. A final delay belongs
+    // to this readout even if no numeric metric was named.
+    if (!inspectBody && !restAfterIntake && !focusWords.some(([, pattern]) => pattern.test(text))) return null;
     const asksMetric = (s) => focusWords.some(([, pattern]) => pattern.test(s));
     // A reading after a completed clause has its own clock. In
     // "물을 마시고 9시에 소변량", moving the drink to 9 changes both
@@ -754,7 +756,7 @@
     if (
       wall &&
       /(?:고|후에?|뒤에?|다음에?|[;,]|\bthen)\s*$/.test(text.slice(0, wall.i)) &&
-      asksMetric(text.slice(wall.j))
+      (inspectBody || asksMetric(text.slice(wall.j)))
     ) {
       if (values.some((v) => v !== wall && (v.type === 'clock' || v.type === 'delay') && v.i > wall.i))
         throw new RangeError('time');
@@ -1832,7 +1834,7 @@
       const uncovered = text.split('');
       for (const q of values) for (let i = q.i; i < q.j; i++) uncovered[i] = ' ';
       if (/\d/.test(uncovered.join('').replace(/vo2/g, ''))) return fail('quantity');
-      const target = readout(text, tokens, values);
+      const target = readout(text, tokens, values, options.inspectBody);
       bind(text, tokens, values);
       const first = tokens.find((a) => a.kind !== 'sleep');
       if (after === 0 && first?.fields.clock != null && first.fields.clock < start) start = first.fields.clock;
@@ -1990,6 +1992,10 @@
             (target.origin ? events[tokens.indexOf(target.origin)].at : last.at + (last.duration || 0)) +
             target.extra;
         if (plan.inspect > 1440) return fail('time');
+      }
+      if (options.inspectBody && plan.inspect == null && !plan.view) {
+        const last = events.at(-1);
+        plan.inspect = last.at + (last.duration || 0);
       }
       return plan;
     } catch (error) {

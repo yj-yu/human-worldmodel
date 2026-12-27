@@ -2693,6 +2693,94 @@ def test_whole_body_before_optional_downloads_with_mobile_layers_and_atlas_retur
     assert page.url == base + "#world"
 
 
+def test_whole_body_regions_observe_the_same_day_and_resolve_view_requests_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#w-regions:visible")
+    page.context.set_offline(True)
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def click(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    def say(line):
+        if not page.locator("#w-prompt").is_visible():
+            click("tab-entry")
+        page.fill("#w-prompt", line)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_function("!document.querySelector('#w-prompt').value")
+        return page.evaluate(api)
+
+    def check_controls():
+        assert page.evaluate("""() => {
+          const nav = document.getElementById('w-regions');
+          return nav.clientWidth >= nav.scrollWidth && nav.children.length === 4 &&
+            [...nav.children].every(b => {
+              const r = b.getBoundingClientRect();
+              return r.left >= 0 && r.right <= innerWidth && r.height >= 26 &&
+                b.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+            });
+        }""")
+
+    for w, h in [(320, 586), (390, 844), (844, 390), (980, 720), (1120, 774), (1360, 860)]:
+        page.set_viewport_size({"width": w, "height": h})
+        check_controls()
+    original = page.text_content("#w-events")
+    for key in ("chest", "digest", "tract", "state"):
+        click("region-" + key)
+        assert page.evaluate(api + ".minute") == 45
+        assert page.url == base + "#world" + ("" if key == "state" else "/" + key)
+        assert page.locator("#w-regions [aria-pressed=true]").get_attribute("data-w") == "region-" + key
+        check_controls()
+    click("difference")
+    click("stride")
+    page.fill("#w-position", "75")
+    page.wait_for_selector("#w-regions:visible")
+    assert page.evaluate(api + ".stride") is None
+    page.fill("#w-position", "45")
+    click("region-chest")
+    assert page.locator(".w-guide i").is_visible()
+    click("views")
+    page.fill('[data-opacity="0"]', "21")
+    assert page.url == base + "#world"
+    assert not page.locator("#w-regions [aria-pressed=true]").count()
+    click("region-state")
+    click("difference")
+    click("views")
+    initial = say("위 내벽 보여줘")["digest"]
+    assert initial["section"]["site"] == 2
+    assert say("위 내벽을 보여줘")["digest"] == initial
+    assert say("10분 뒤에 심장 보여줘")["minute"] == 55
+    assert say("오전 9시 20분에 췌관 보여줘")["digest"]["mode"] == "duct"
+    assert page.text_content("#w-events") == original
+    page.fill("#w-prompt", "25시에 방광 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#w-message:visible")
+    assert page.evaluate(api + ".minute") == 80
+    assert page.text_content("#w-events") == original
+    pie = say("초코파이 한 상자 먹고 1시간 뒤에 소변, 위 내벽 보여줘")["digest"]
+    assert pie["minute"] == 80 and pie["consumed"] == pytest.approx(300) and pie["section"]
+    after = page.text_content("#w-events")
+    full = say("배뇨 전 방광 보여줘")["tract"]
+    assert full["volume"] == pytest.approx(full["before"]) and full["mass"] > 0
+    cut = say("방광 단면 보여줘")
+    assert cut["section"] and cut["tract"]["volume"] == full["volume"]
+    assert not page.is_visible("#w-regions")
+    assert say("show me the pancreatic duct")["digest"]["mode"] == "duct"
+    assert page.text_content("#w-events") == after
+    assert say("20분 걷고 10분 뒤 심장 보여줘")["minute"] == 30
+    absolute = say("물 400mL 마시고 9시에 방광 단면 보기")
+    relative = say("물 400mL 마시고 1시간 뒤에 방광 단면 보여줘")
+    assert absolute["minute"] == relative["minute"] == 60
+    assert absolute["tract"] == relative["tract"]
+    assert say("전신으로 돌아가")["minute"] == 60
+    check_controls()
+    assert not any(event.is_set() for event in started.values())
+
+
 def test_whole_body_digest_and_void_follow_the_same_meal_offline(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():

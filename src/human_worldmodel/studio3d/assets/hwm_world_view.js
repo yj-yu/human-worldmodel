@@ -70,6 +70,7 @@
     dishes: 'M2 13h20c-2 5-5 6-10 6s-8-1-10-6ZM7 21h10M4 10l2-3 6 1 1 2M17 3v6M14 6h6M9 3v2M8 4h2',
     wash: 'M2 10h3V8q0-3 3-3h4V3H9h6-3v2h4q5 0 5 5v1h-4v-1q0-1-1-1h-6q-2 0-2 2v2H2Zm17 4q-5 7 0 7t0-7ZM2 17l4 2h5M3 20l4 2h5',
     lift: 'M2 9v6m3-9v12m14-12v12m3-9v6M5 12h14',
+    human: 'M10 4a2 2 0 1 0 4 0 2 2 0 1 0-4 0M5 8l5-1h4l5 1 1 6m-16 0 1-6m4 2v4l-1 8m7-12v4l1 8m-4-7v7',
     lungs:
       'M12 2v8m-5 3 5-4 5 4M9 6C6 5 2 13 2 18q0 4 5 2l2-1q1-1 1-4V7zM15 6c3-1 7 7 7 12q0 4-5 2l-2-1q-1-1-1-4V7z',
     water: 'M12 2Q5 11 5 15a7 7 0 0 0 14 0q0-4-7-13z',
@@ -91,6 +92,19 @@
   const btn = (action, label, html = '', cls = '', attr = '') =>
     `<button type="button" data-w="${action}" title="${label}" aria-label="${label}" class="${cls}" ${attr}>${html || label}</button>`;
   const tool = (key, label, symbol = key, cls = '') => btn(key, label, icon(symbol), 'w-icon ' + cls);
+  // Changing only the view must not replace a schedule, restart the
+  // timeline or require loading any optional study bundle.
+  function regions(t) {
+    const links = [
+      ['state', 'human', t('전신', 'Body'), t('전신 상태', 'Full body')],
+      ['chest', 'lungs', t('심폐', 'Chest'), t('호흡과 심장', 'Breath and heartbeat')],
+      ['digest', 'stomach', t('소화', 'Digestion'), t('소화와 흡수', 'Digestion and absorption')],
+      ['tract', 'void', t('비뇨', 'Urinary'), t('비뇨기', 'Urinary tract')],
+    ];
+    return `<div id="w-regions" role="group" aria-label="${t('같은 시각에 신체 구조 바꾸기', 'Explore the body at this time')}">
+      ${links.map(([key, symbol, short, label]) => btn('region-' + key, label, icon(symbol, 17) + '<span>' + short + '</span>', 'w-region')).join('')}
+    </div>`;
+  }
   const pair = (ko, en) => [ko, en];
   const names = {
     hr: pair('심박수', 'Heart rate'),
@@ -619,6 +633,7 @@
           </div>
           <div class="w-stage-bottom">
             <div class="w-guide"></div>
+            ${regions(t)}
             <div class="w-camera" id="w-camera">
               ${tool('home', t('전신으로 돌아가기 (0)', 'Fit body (0)'), 'focus')}
               ${tool('zoom-in', t('확대 (+)', 'Zoom in (+)'), 'add')}

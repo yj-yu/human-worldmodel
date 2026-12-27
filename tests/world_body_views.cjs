@@ -1,0 +1,108 @@
+'use strict';
+const assert = require('node:assert/strict');
+for (const name of 'math food_data foods dynamics world_view prompt world'.split(' '))
+  require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
+const { World: W, ScenarioPrompt: P } = globalThis.HWMStudio;
+const camera = W.bodyRequest;
+const at = (text, start = 480, now = 45) => W.bodyMinute(camera(text).text, start, now);
+for (const [utterance, key, steps] of [
+  ['전신으로 돌아가', 'state', []],
+  ['전신에서 소화와 흡수 보기', 'digest', []],
+  ['심장을 확대해 줘', 'chest', ['chest-heart']],
+  ['기도를 보여주세요', 'chest', ['chest-airway']],
+  ['들숨 끝 보여 줘!', 'chest', ['chest-in']],
+  ['위 내벽을 보여줘', 'digest', ['digest-wall', 'digest-open']],
+  ['위벽 열어줘', 'digest', ['digest-wall', 'digest-open']],
+  ['간문맥 보기', 'digest', ['digest-portal']],
+  ['췌장 보여줘', 'digest', ['digest-pancreas']],
+  ['Please show me the pancreatic duct.', 'digest', ['digest-duct']],
+  ['배뇨 전 방광을 보여 줘', 'tract', ['tract-before', 'tract-bladder']],
+  ['Zoom in on the kidney', 'tract', ['tract-kidney']],
+  ['Show the bladder after voiding', 'tract', ['tract-after', 'tract-bladder']],
+  ['비뇨기 보기', 'tract', []],
+  ['방광 단면 보여줄래?', 'tract', ['tract-slice']],
+]) {
+  const result = camera(utterance);
+  assert.deepEqual(result, { text: '', view: { key, steps } }, utterance);
+  assert.ok(Object.isFrozen(result.view) && Object.isFrozen(result.view.steps));
+  assert.equal(at(utterance), 45);
+}
+// These belong to other parsers, or contain qualifiers that must never be dropped.
+for (const text of [
+  '물 400mL 마시고 방광이 200mL 차면 소변',
+  '초코파이 한 상자 먹고 한 시간 뒤 소변',
+  '위장 운동',
+  '위염 보여줘',
+  '심장이 아픈데 보여줘',
+  '심장에 통증이 있을 때 심장 보여줘',
+  '췌장 질환 보여줘',
+  '집에서 위 내벽 보여줘',
+  '위 내벽 20분 보여줘',
+  '방광이 200mL면 보여줘',
+  'show lungs with COPD',
+  'show the stomach lining 20 min',
+  'bladder pain show bladder',
+  'walk 12 min and show lungs in 3D 3 min later',
+  'show my lungs',
+  'study the heart',
+  'show the pancreatic duct and delete events',
+  '위 내벽 보여줘 그리고 15분 달리기',
+  'a'.repeat(P.MAX_LENGTH) + ', 위 내벽 보여줘',
+  '',
+  null,
+])
+  assert.equal(camera(text), null, text);
+assert.equal(at('10분 뒤에 심장 확대해줘'), 55);
+assert.equal(at('오전 9시 20분에 위 내벽 보여줘'), 80);
+assert.equal(at('1시간 반 뒤에 소화관 보기'), 135);
+assert.equal(at('20 minutes later, show the pancreatic duct'), 65);
+assert.equal(at('15분 전 방광 보기'), 30);
+assert.equal(at('at 12:30 am, show me the heart', 23 * 60, 0), 90);
+assert.equal(at('1분 전 방광 보기', 480, 0), -1);
+assert.throws(() => at('25시에 심폐 보기'), RangeError);
+for (const [text, minute, events] of [
+  [
+    '초코파이 한 상자 먹고 한 시간 뒤에 소변, 위 내벽 보여줘',
+    80,
+    [
+      ['meal', 0],
+      ['void', 80],
+    ],
+  ],
+  ['초코파이 한 상자 먹고 한 시간 뒤 위 내벽 보여줘', 80, [['meal', 0]]],
+  ['물 400mL 마시고 1시간 뒤에 방광 단면 보여줘', 60, [['water', 0]]],
+  ['물 400mL 마시고 9시에 방광 단면 보기', 60, [['water', 0]]],
+  ['20분 걷고 10분 뒤 심장 보여줘', 30, [['walk', 0]]],
+  ['20분 걷고 심폐 보기', 20, [['walk', 0]]],
+  ['walk 15 min, then show the lungs', 15, [['walk', 0]]],
+  ['drink 250 ml of water, 20 min later, show bladder', 20, [['water', 0]]],
+]) {
+  const request = camera(text);
+  assert.equal(at(text), null);
+  const plan = P.parse(request.text, { start: 480, inspectBody: true });
+  assert.ok(plan.ok, text + ' ' + plan.error);
+  assert.equal(plan.inspect, minute, text);
+  assert.deepEqual(
+    plan.events.map((e) => [e.kind, e.at]),
+    events,
+    text,
+  );
+  assert.equal(plan.view, undefined);
+  assert.ok(!JSON.stringify(plan).includes(request.text));
+}
+const appended = P.parse(camera('walk 15 min and show the heart').text, {
+  start: 480,
+  after: 71,
+  inspectBody: true,
+});
+assert.equal(appended.events[0].at, 71);
+assert.equal(appended.inspect, 86);
+for (const text of [
+  '물 400000mL 마시고 방광 보기',
+  '물 300mL 마시고 25시간 뒤에 방광 보기',
+  'walk -600 min, show heart',
+]) {
+  const request = camera(text);
+  assert.equal(W.bodyMinute(request.text, 480, 45), null);
+  assert.equal(P.parse(request.text, { start: 480, inspectBody: true }).ok, false, text);
+}

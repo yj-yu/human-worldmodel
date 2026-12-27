@@ -69058,3 +69058,97 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 @container (max-height:270px){
   #wg-slice .wg-caption,#wg-occlusion{display:none}
 }
+
+/* Anatomical views and the camera have separate controls. Reserve exactly
+   the space used by the buttons when a narrow stage needs a second row. */
+#w-regions{
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  padding:3px;
+  border:1px solid #304b5f;
+  border-radius:10px;
+  box-shadow:0 6px 19px #0002;
+  background:#0a1a29eb;
+  pointer-events:auto;
+  gap:2px;
+}
+#w-regions[hidden]{display:none}
+#hwm-world #w-regions button{
+  display:inline-flex;
+  gap:5px;
+  align-items:center;
+  justify-content:center;
+  background:transparent;
+  color:#acc5d4;
+  border:1px solid transparent;
+  font-size:12px;
+  line-height:1.2;
+  min-height:32px;
+  padding:3px 8px;
+  white-space:nowrap;
+  border-radius:7px;
+}
+#hwm-world #w-regions button:hover{background:#123042;color:#cbe6f0}
+#hwm-world #w-regions button[aria-pressed=true]{background:#123b3f;color:#93f4dd;border-color:#275c59}
+#hwm-world #w-regions button:focus-visible{outline:2px solid #84e4ce;outline-offset:0}
+#hwm-world:is([data-digest=true],[data-tract=true],[data-chest=true])[data-stride=false] #w-stride{display:none}
+@media (min-height:541px){
+ #hwm-world .w-stage:has(#w-regions:not([hidden])):has(.w-guide i){--w-key:21px}
+ #hwm-world .w-stage-bottom:has(#w-regions:not([hidden])) .w-guide:has(i){
+   visibility:visible;
+   display:flex;
+   white-space:nowrap;
+   position:absolute;
+   bottom:calc(100% + 3px);
+   justify-self:center;
+ }
+ @container (min-width:570px){
+   #hwm-world .w-stage:has(#w-regions:not([hidden])):has(.w-guide i) #w-frame.w-frame{bottom:79px}
+ }
+}
+@container (min-width:570px){
+ .w-stage-bottom:has(#w-regions:not([hidden])){
+   display:grid;
+   grid-template-columns:auto auto;
+   justify-content:center;
+   column-gap:8px;
+ }
+ .w-stage-bottom:has(#w-regions:not([hidden])) .w-guide{
+   grid-column:1/-1;
+   justify-self:center;
+ }
+}
+@container (min-width:570px) and (max-width:723px){
+ #hwm-world #w-regions button{padding-inline:6px;font-size:11px;min-width:32px}
+ #hwm-world #w-regions svg{display:none}
+ #hwm-world[lang=en] #w-regions svg{display:block}
+ #hwm-world[lang=en] #w-regions span{display:none}
+}
+@container (max-width:569.99px){
+ .w-stage-bottom:has(#w-regions:not([hidden])){gap:4px}
+ #hwm-world .w-stage:has(#w-regions:not([hidden])) #w-stride{bottom:calc(103px + var(--w-key,0px))}
+ #hwm-world .w-stage-bottom:has(#w-regions:not([hidden])) .w-guide:not(:has(i)){display:none}
+ #w-regions{width:min(100%,352px);padding:2px}
+ #hwm-world #w-regions button{flex:1;padding-inline:3px;min-height:28px;font-size:12px;gap:4px}
+ #hwm-world .w-stage:has(#w-regions:not([hidden])) #w-frame.w-frame{bottom:calc(97px + var(--w-key,0px))}
+ #hwm-world .w-stage:has(#w-regions:not([hidden])) #w-part{bottom:calc(96px + var(--w-key,0px))}
+ @media (max-width:940px){
+   #hwm-world .w-stage:has(#w-regions:not([hidden])) #w-stride{bottom:calc(91px + var(--w-key,0px))}
+   #hwm-world .w-stage:has(#w-regions:not([hidden])) #w-frame.w-frame{bottom:calc(86px + var(--w-key,0px))}
+   #hwm-world .w-stage:has(#w-regions:not([hidden])) #w-part{bottom:calc(87px + var(--w-key,0px))}
+ }
+ @media (max-height:540px){
+   #hwm-world .w-stage:has(#w-regions:not([hidden])) #w-stride{bottom:75px}
+   #hwm-world .w-stage:has(#w-regions:not([hidden])) #w-frame.w-frame{bottom:73px}
+   #hwm-world .w-stage:has(#w-regions:not([hidden])) #w-part{bottom:71px}
+ }
+}
+@container (max-width:367px){
+ #hwm-world #w-regions button{font-size:11px;gap:3px}
+ #hwm-world[lang=en] #w-regions button{font-size:11px}
+ #hwm-world[lang=en] #w-regions svg{display:none}
+}
+@media (min-height:541px) and (max-width:569px){
+ #hwm-world:has(#w-regions:not([hidden])){--sheet:clamp(128px,calc(26dvh - 28px),184px)}
+}

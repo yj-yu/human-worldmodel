@@ -723,6 +723,91 @@
       ${pinned ? `<div class="w-row">${btn('swap', t('현재와 기준 맞바꾸기', 'Swap scenarios'), icon('swap', 15) + t('맞바꾸기', 'Swap'), 'w-inline')}${btn('unpin', t('고정 해제', 'Unpin'), '', 'w-inline')}</div>` : ''}`;
   }
 
+  // A view request has no numerical parameters and cannot create an event.
+  // Only recognize the whole utterance or its final, explicitly linked clause.
+  // Keep the rest verbatim for the same unit, timing and safety checks as Run.
+  const bodyViews = [
+    ['state', [], '전신|몸전체|전신상태|whole body|full body|body'],
+    ['chest', [], '심폐|흉곽|폐|호흡과심장|lungs|chest|heart and lungs'],
+    ['chest', ['chest-heart'], '심장|heart'],
+    ['chest', ['chest-airway'], '기도|기관지|airways|airway|bronchi'],
+    ['chest', ['chest-in'], '들숨끝|들숨최대|end inspiration|end of inhalation'],
+    ['chest', ['chest-out'], '날숨끝|end expiration|end of exhalation'],
+    ['digest', [], '소화|소화기|소화관|소화와흡수|위와소장|digestion|digestive tract|gut'],
+    ['digest', ['digest-wall'], '위|위장|위수축|stomach|stomach contractions'],
+    [
+      'digest',
+      ['digest-wall', 'digest-open'],
+      '위내벽|위벽|위단면|위안쪽|위점막|위속|stomach lining|inside the stomach|stomach section|stomach wall',
+    ],
+    ['digest', ['digest-portal'], '간문맥|문맥|portal vein'],
+    ['digest', ['digest-pancreas'], '췌장|pancreas'],
+    ['digest', ['digest-duct'], '췌관|췌장관|이자관|pancreatic duct'],
+    ['tract', [], '비뇨|비뇨계|비뇨기|비뇨기계|요로|urinary tract|urinary system'],
+    ['tract', ['tract-kidney'], '신장|콩팥|kidney|kidneys'],
+    ['tract', ['tract-bladder'], '방광|bladder'],
+    ['tract', ['tract-slice'], '방광단면|방광내부|bladder section|bladder cross section|inside the bladder'],
+    ['tract', ['tract-before', 'tract-bladder'], '배뇨전방광|소변보기전방광|bladder before voiding'],
+    ['tract', ['tract-after', 'tract-bladder'], '배뇨후방광|소변본후방광|bladder after voiding'],
+  ];
+  const bodyNames = new Map();
+  for (const [key, steps, names] of bodyViews) {
+    const view = Object.freeze({ key, steps: Object.freeze(steps) });
+    for (const name of names.split('|')) bodyNames.set(name, view);
+  }
+  const knownViews = new Set(bodyNames.values());
+  function bodyRequest(input) {
+    if (typeof input !== 'string' || input.length > (S.ScenarioPrompt?.MAX_LENGTH ?? 480)) return null;
+    const line = input
+      .trim()
+      .replace(/[.!?。！？]+$/u, '')
+      .trimEnd();
+    for (const m of line.matchAll(/(?:^|[\s,，.。;!?])(?=\S)/gu)) {
+      const start = m.index + m[0].length;
+      if (line.length - start > 78) continue;
+      const clause = line.slice(start).toLowerCase().replace(/\s+/gu, ' ');
+      const ko = clause
+        .replace(/ /g, '')
+        .match(
+          /^(?:전신에서|몸에서)?([가-힣]+?)(?:을|를|으로|로)?(?:보여(?:줘|주세요|줄래)|보기|열어(?:줘|주세요)|확대(?:해(?:줘|주세요))?|돌아가(?:기|줘)?)$/u,
+        );
+      const en = clause.match(
+        /^(?:please )?(?:show(?: me)?|open|view|zoom (?:in )?on|go back to) (?:the )?([a-z ]+?)(?: on the body)?(?: please)?$/u,
+      );
+      const view = bodyNames.get(ko?.[1] ?? en?.[1]);
+      if (!view) continue;
+      if (!start) return { text: '', view };
+      const before = line.slice(0, start);
+      const split = before.match(
+        /(?:[,，.。;!?\n]\s*(?:(?:그리고|그다음|그 다음|(?:and )?then|and)\s+)?|\s+(?:그리고|그다음|그 다음|(?:and )?then|and)\s+)$/iu,
+      );
+      if (
+        !split &&
+        !/(?:먹고|마시고|걷고|뛰고|하고|자고|쉬고|뒤에?|후에?|시(?:\s*\d+분)?에|\d{1,2}:\d\d에?|\d+분\s*전에?|\blater|\bearlier|\b[ap]m)\s+$/u.test(
+          before,
+        )
+      )
+        continue;
+      const text = (split ? before.slice(0, split.index) : before).trim();
+      if (text) return { text, view };
+    }
+    return null;
+  }
+  // A time by itself moves the cursor within the current run. It never
+  // becomes a new scenario or inherits a partly parsed quantity.
+  function bodyMinute(text, start, minute) {
+    if (!text) return minute;
+    const P = S.ScenarioPrompt;
+    const line = P.normalize(text).replace(/^at\s+/, '');
+    const stamp = P.leadingTime(line);
+    if (stamp && /^(?:에)?$/.test(line.slice(stamp.length).trim())) return (stamp.at - start + 1440) % 1440;
+    const [duration] = P.durations(line);
+    if (!duration || duration.start !== 0) return null;
+    const tail = line.slice(duration.end).trim();
+    if (/^(?:(?:뒤|이?후)에?|later)$/.test(tail)) return minute + duration.value;
+    if (/^(?:전(?:에)?|earlier)$/.test(tail)) return minute - duration.value;
+    return null;
+  }
   function create(shell, config) {
     const st = initial(config.payload);
     const host = document.createElement('div');
@@ -1335,6 +1420,31 @@
       const first = fields[0];
       return first ? first.at + Math.floor(first.duration / 2) : null;
     }
+    function showBody(view) {
+      // Resolve only names in the closed list. A plan suggested by a local
+      // model cannot supply commands to the stage.
+      if (!knownViews.has(view)) return;
+      if (updateTimer) compute(false, true);
+      play(false);
+      toast('');
+      if (st.sequence) command('sequence-stop');
+      if (st.reach) command('reach-stop');
+      if (st.stride) command('stride-stop');
+      if (st.pair) command('pair');
+      st.labels = true;
+      command('preset-' + view.key);
+      for (const k of view.steps) command(k);
+      if (
+        view.steps.some((k) => k === 'tract-before' || k === 'tract-after') &&
+        !st.result.current.samples.some((s) => s.at === st.minute)
+      )
+        message(
+          t(
+            '이 시각에는 배뇨 기록이 없어 현재 방광을 표시합니다.',
+            'No void at this minute. Showing the current bladder.',
+          ),
+        );
+    }
     function applyPlan(plan, example = null) {
       remember();
       message('');
@@ -1362,6 +1472,7 @@
       else if (breeze != null) setTime(breeze);
       query(host, '.w-left').scrollTop = 0;
       if (compact.matches) tab('results');
+      if (plan.bodyView && !plan.view) return showBody(plan.bodyView);
       if (plan.view === 'sequence') return command('sequence');
       if (plan.view === 'sensor-lab' || plan.view === 'wrist-lab') return panels.open(plan.view, plan.panel);
       if (plan.view === 'reach') {
@@ -1412,6 +1523,29 @@
         message('');
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
+      }
+      const body = useDemo ? null : bodyRequest(text);
+      if (body) {
+        let at;
+        try {
+          at = bodyMinute(body.text, st.start, st.minute);
+        } catch {
+          return message(errorText('time', st.l));
+        }
+        if (at != null) {
+          if (updateTimer) compute(false, true);
+          if (!Number.isInteger(at) || at < 0 || at > st.result.current.n)
+            return message(
+              t(
+                '현재 일정 범위 안에서 분 단위 시각을 선택하세요.',
+                'Choose a whole minute within this timeline.',
+              ),
+            );
+          $('prompt').value = '';
+          message('');
+          if (at !== st.minute) setTime(at);
+          return showBody(body.view);
+        }
       }
       const home =
         !useDemo && (S.HanRoute.request(text) || S.HomeIntent.link(text) || S.HomeSectionView.request(text));
@@ -1516,10 +1650,21 @@
       action('animate').disabled = action('apply').disabled = true;
       try {
         const options = { start: st.start, height: st.person.height, after: append ? endOf(st.events) : 0 };
-        const line = wrist ? wrist.text : text;
+        if (body) options.inspectBody = true;
+        const line = wrist ? wrist.text : (body?.text ?? text);
         const plan = useDemo ? S.ScenarioPrompt.parse(text, options) : await pack.analyze(line, options);
         if (!st.active || token !== revision || (!useDemo && text !== $('prompt').value)) return;
         if (!plan.ok) return message(errorText(plan.error, st.l));
+        if (body) {
+          if (animate || wrist || plan.view || plan.keep)
+            return message(
+              t(
+                '동작이나 실험을 먼저 열고 신체 보기는 따로 요청하세요.',
+                'Open the animation or lab first, then request a body view separately.',
+              ),
+            );
+          plan.bodyView = body.view;
+        }
         if (wrist) {
           if (plan.keep || !plan.events?.length)
             return message(
@@ -2200,6 +2345,11 @@
       if (k === 'tract-slice') {
         if (!st.section) tab('layers');
         return command(st.section ? 'section-off' : 'section-1');
+      }
+      if (/^region-(state|chest|digest|tract)$/.test(k)) {
+        const key = k.slice(7);
+        if (st.preset !== key || st.section || st.part || key === 'state') command('preset-' + key);
+        return;
       }
       if (k === 'digest-bladder') return command('preset-tract');
       if (k === 'digest-edit') {
@@ -2975,5 +3125,5 @@
           : null,
     };
   }
-  S.World = Object.freeze({ create });
+  S.World = Object.freeze({ create, bodyRequest, bodyMinute });
 })(globalThis);

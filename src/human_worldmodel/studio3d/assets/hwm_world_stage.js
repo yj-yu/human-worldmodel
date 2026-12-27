@@ -476,6 +476,22 @@
       lastTract = tract(),
       lastDigest = digestion.active(),
       lastChest = chest();
+    // A stride or reach can also finish on a clock tick without a
+    // command. Update the rail only when the active view changes.
+    const nav = $('regions');
+    let lastRegion;
+    function regions() {
+      const current =
+        st.multi || st.section || st.pair || st.organs || st.lens || st.stride || st.sequence || st.reach
+          ? null
+          : st.preset;
+      if (current === lastRegion) return;
+      lastRegion = current;
+      nav.hidden = current === null;
+      if (!nav.hidden)
+        for (const button of nav.children)
+          button.setAttribute('aria-pressed', String(button.dataset.w === 'region-' + current));
+    }
     function status() {
       if (st.pair || st.organs || st.section || st.lens) st.multi = false;
       if (
@@ -497,6 +513,7 @@
       host.dataset.tract = String(tract());
       host.dataset.chest = String(chest());
       host.dataset.digest = String(digestion.active());
+      regions();
       $('preset-name').textContent = st.section
         ? sectionLabel(t, st.section.axis)
         : name(st.preset === 'skeleton' ? 'bone' : st.preset);
@@ -678,6 +695,7 @@
         stride.update();
       }
       sequence.update();
+      regions();
       walkPose = st.sequence ? sequence.pose() : reach.pose() || rig.walk(stride.pose());
       referencePose = st.pair
         ? st.sequence
@@ -1323,7 +1341,7 @@
         toggle.setAttribute('aria-pressed', String(st.levels[i] > 0));
         toggle.querySelector('svg').outerHTML = icon(st.levels[i] ? 'show' : 'hide', 17);
         if (!st.section) $('preset-name').textContent = name('custom');
-        if (lastTract) status();
+        if (lastTract || lastDigest || lastChest) status();
         for (const b of $('layers').querySelectorAll('.w-presets button,.w-only'))
           b.setAttribute('aria-pressed', 'false');
         makePins();
