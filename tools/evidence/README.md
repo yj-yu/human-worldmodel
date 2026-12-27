@@ -985,3 +985,41 @@ Two checks use Bernstein coefficients of the decoded field. A positive lower bou
 At 41 equally spaced contraction fractions, absolute target residuals stay below 0.001 mL for the chamber and tissue volumes, 0.001 mm for longitudinal distance and 0.001° for rotation. A second implementation checks sampled orientations and volumes in the runtime precision. The renderer rebuilds the plane caps by sweeping projected contours. Tests independently sum oriented edge intersections for the four casts at two plane orientations, five offsets and three contraction levels, with a 0.0002 cm² tolerance. These tolerances address numerical reproduction only.
 
 The whole-body simulated stroke volume sets the scale of the **displayed** LV curve. The four cast volumes and areas remain in anatomical reference units. This avoids presenting the reference geometry or its tissue masses as individualized measurements. The model makes no inference about valve opening, local myocardial strain, flow, pressure or disease.
+
+## Arterial pulse transmission
+
+[Full-body pulse view](../../docs/78-arterial-pulse.md) · [parameter extractor](arterial_tree.py) · [solver](../../src/human_worldmodel/studio3d/assets/hwm_pulse_wave.js) · [checks](../../tests/world_pulse.cjs)
+
+[Willemet, Chowienczyk and Alastruey (2015)](https://doi.org/10.1152/ajpheart.00175.2015), [Table A1, Figure 1 and Appendix](https://pmc.ncbi.nlm.nih.gov/articles/PMC4537944/), © American Physiological Society, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The extractor keeps the one-based vessel order, adds explicit parent indices, splits inlet and outlet values, and leaves out the stiffness column. All 55 baseline segments are **virtual**. The implementation below linearizes propagation and supplies a different inflow. Results here are not a reproduction of the paper's nonlinear virtual population.
+
+### What propagates
+
+For one fixed simulated minute, let `Q` denote signed volumetric flow and `P` pressure relative to a fixed outflow. Each segment has a linearly varying reference diameter and wave speed between the table endpoints. Split it into at least two intervals, limiting length to 15 mm and diameter change per interval to 2.5% of the smaller endpoint diameter. Using the midpoint reference area `A`, local speed `c`, density `ρ = 1050 kg/m³` and viscosity `μ = 0.002 Pa s`, the coefficients per metre are
+
+```text
+R = 22 π μ / A²           L = ρ / A            C = A / (ρ c²)
+∂P/∂x = −R Q − L ∂Q/∂t                       ∂Q/∂x = −C ∂P/∂t
+```
+
+These follow from the appendix momentum and continuity equations with convection omitted and the pressure–area slope evaluated at the reference area. The speed control multiplies all local speeds, affecting compliance, impedance and arrival. For each temporal harmonic, integrate one uniform interval of length `h` backwards by the matrix exponential `exp(h [[0, R + iωL], [iωC, 0]])`. Compute impedances toward the root, then flows back toward the periphery. The 27 bifurcations use equal pressure and conserve flow. The 28 terminals have impedance `R1 + R2 / (1 + iω R2 Cp)`. Set `R1 = min(ρc/A, Rt)` at the outlet and `R2 = Rt − R1` for tabulated total resistance `Rt` and terminal compliance `Cp`. A constant outflow offset cancels when showing pressure relative to each local cycle mean.
+
+At the reference speed segment 17, the left external carotid, has a characteristic impedance above its tabulated total resistance. We preserve total resistance and let that termination become purely resistive. As a sensitivity check, replacing its split with two equal resistors while keeping the same total changes the left radial and left posterior tibial pressure deviations by at most 0.0146 and 0.0187 mmHg, respectively, for the reference calculation below. Both differences are under 0.02% of each local peak-to-peak range. This numerical comparison cannot validate the termination in a person.
+
+### Pump and display
+
+Integrate the shared [ventricular curve](../../docs/77-beating-heart.md) in 1,024 equal bins from maximum volume to the first minimum at phase 0.325. Weight bin centres by ejected volume and retain 32 harmonics with the taper `(sin(πn/33)/(πn/33))²`. The DC flow is `stroke_mL × bpm / 60`. The periodic reconstruction smooths rapid changes on both sides of the nominal start. At 63 beats/min and 83 mL per beat, sampling 4,096 phases gives 0.00082 mL of negative inlet flow per cycle from truncation. Do not interpret it as valve leakage.
+
+The theoretical first-arrival clock integrates `dx/c(x)` from the root. Its white visual band spans ±13.3 ms. The trace marker indicates the pressure maximum, estimated from a periodic 192-point trace with local quadratic interpolation. Neither quantity is an ECG-to-PPG interval. The model solves a new periodic state each minute without baroreflex feedback, pressure-dependent stiffness or a transient from the preceding minute. No arterial pressure from this solver feeds into the day model or any clinical score.
+
+[BodyParts3D v4.0](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/), The Database Center for Life Science, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), supplies 32 native vessel records with 76,249 vertices and 152,370 triangles. The [surface mapping](../../src/human_worldmodel/studio3d/assets/hwm_pulse_mesh.js) assigns monotone local coordinates and landmarks to 37 of 55 segments. The remaining 18 contribute to loading. Muted background vessels carry no pulse signal. The visibility option offsets narrow vessels along their normals by at most 5 mm. Turning it off restores original vertex coordinates.
+
+### Numerical checks
+
+Use the rate and stroke from Fig. A1 (63 beats/min and 83 mL) with our ventricular waveform. The 773 spatial sample points include separate branch endpoints. With a 1.875 mm interval limit there are 4,511 points. Across 256 phases at the root and eight paired peripheral sites, the largest differences between the two solutions are below 0.010 mmHg for pressure deviation and 0.003 mL/s for flow. These are discretization checks. They do not quantify error against human measurements.
+
+```sh
+curl -fsSL https://pmc-oa-opendata.s3.amazonaws.com/PMC4537944.1/PMC4537944.1.xml -o PMC4537944.1.xml
+python tools/evidence/arterial_tree.py PMC4537944.1.xml --check
+node tests/world_pulse.cjs
+python -m pytest -q tests/test_pages_demo.py -k whole_body_pulse
+```

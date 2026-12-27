@@ -101,9 +101,9 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     standalone = 1024 * 1024
     limit = 2 * standalone
     # The whole-body overview already occupies a dedicated asset. Keep
-    # its native heart and digestive records with it, independent
+    # its native cardiac, arterial and digestive records with it, independent
     # of UI changes. Decode the details only when a user opens them.
-    body = {"hwm_world_data.js", "hwm_digestive_data.js", "hwm_cardiac_data.js"}
+    body = {"hwm_world_data.js", "hwm_digestive_data.js", "hwm_cardiac_data.js", "hwm_pulse_mesh.js"}
     paired = {name for name, _ in scripts} >= body
     tables = table_groups(
         [(n, data) for n, data in scripts if not paired or n not in body], limit
@@ -267,6 +267,17 @@ def cardiac_records(data: bytes, source: bytes) -> bytes:
     return base64.b64encode(atlas_records(data, source, keys))
 
 
+def pulse_records(data: bytes, source: bytes, html: str) -> bytes:
+    """Keep the native mapped artery surfaces available in the first render."""
+    match = re.search(r"const pulseIds\s*=\s*'([0-9 ]+)'", html)
+    if not match:
+        raise ValueError("Missing arterial records")
+    labels = ["FJ" + v for v in match.group(1).split()]
+    if len(labels) != 32 or not {"FJ3413", "FJ3411", "FJ3427", "FJ2242", "FJ2087"} <= set(labels):
+        raise ValueError("Incomplete arterial selection")
+    return base64.b64encode(atlas_records(data, source, labels))
+
+
 def digestive_records(data: bytes, source: bytes, html: str) -> bytes:
     """Include portal vessels, pancreatic duct and parenchyma in the initial body."""
     match = re.search(r"const digestiveIds\s*=\s*'([0-9 ]+)'", html)
@@ -398,8 +409,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     cover = None
     meshes = []
     pancreas = None
-    cardiac = None
-    digestive = None
+    regional: dict[str, tuple[bytes, bytes]] = {}
     for name in STUDIO_JS_ASSETS:
         tag = f'<script data-hwm-asset="{name}">'
         before = html.index(tag, cursor)
@@ -422,22 +432,24 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
             pages = geometry_pages(assets, key, decoded, prefix)
             if key == "body":
                 pancreas = publish_pancreas(assets, decoded, prefix, html)
-                digestive = digestive_records(decoded, prefix, html)
-                cardiac = cardiac_records(decoded, prefix)
+                regional = {
+                    "hwm_digestive_data.js": (b"digestive", digestive_records(decoded, prefix, html)),
+                    "hwm_cardiac_data.js": (b"cardiac", cardiac_records(decoded, prefix)),
+                    "hwm_pulse_mesh.js": (b"pulse", pulse_records(decoded, prefix, html)),
+                }
             del decoded
             meshes.append({"script": script, "field": field, "key": key, "pages": pages})
             data = prefix + lead + f"studio.{key}Stream;".encode("ascii") + suffix
-        if name == "hwm_cardiac_data.js":
-            marker = b"const cardiacRecords = '';"
-            if not cardiac or data.count(marker) != 1:
-                raise ValueError("Expected one cardiac record slot after the atlas")
-            data = data.replace(marker, b"const cardiacRecords = '" + cardiac + b"';")
-        if name == "hwm_digestive_data.js":
-            marker = b"const digestiveRecords = '';"
-            if not digestive or data.count(marker) != 1:
-                raise ValueError("Expected one digestive record slot after the atlas")
-            data = data.replace(marker, b"const digestiveRecords = '" + digestive + b"';")
+        if name in regional:
+            region, records = regional.pop(name)
+            field_start = b"const " + region + b"Records = '"
+            marker = field_start + b"';"
+            if not records or data.count(marker) != 1:
+                raise ValueError(f"Expected one native record slot in {name}")
+            data = data.replace(marker, field_start + records + b"';")
         scripts.append((name, data))
+    if regional:
+        raise ValueError("Missing regional anatomy script after atlas data")
     manifest, modules = script_packs(assets, scripts)
     if len(meshes) != len(GEOMETRY):
         raise ValueError("Missing reference geometry")

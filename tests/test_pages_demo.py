@@ -268,6 +268,23 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
             assert packed and len(selected) == 84 and len(native) == 1_289_257
             assert base64.b64decode(packed.group(1), validate=True) == native
             resources[module] = cardiac.replace(packed.group(0), b"const cardiacRecords = '';")
+            module = "hwm_pulse_mesh.js"
+            arterial = resources[module]
+            ids = re.search(rb"const pulseIds\s*=\s*'([0-9 ]+)'", arterial)
+            assert ids
+            keys = {"FJ" + v for v in ids.group(1).decode().split()}
+            assert len(keys) == 32
+            native = bytearray()
+            offset = 0
+            for row in index:
+                if row[0] in keys:
+                    native.extend(raw[offset:offset + row[8]])
+                    keys.remove(row[0])
+                offset += row[8]
+            packed = re.search(rb"const pulseRecords = '([A-Za-z0-9+/=]+)';", arterial)
+            assert packed and not keys and len(native) == 693402
+            assert base64.b64decode(packed.group(1), validate=True) == native
+            resources[module] = arterial.replace(packed.group(0), b"const pulseRecords = '';")
         encoded = base64.b64encode(raw)
         original = b'const ' + m["field"].encode() + b'="' + encoded + b'";'
         resources[name] = resources[name].replace(stub, original)
@@ -2895,6 +2912,106 @@ def test_whole_body_digest_and_void_follow_the_same_meal_offline(staged_page):
     click("section-off")
     click("digest-edit")
     assert page.locator('.w-event .w-fields').first.is_visible()
+    assert not any(event.is_set() for event in started.values())
+
+
+def test_whole_body_pulse_tracks_one_beat_and_mapped_arteries_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1360, "height": 860})
+    page.goto(base + "#world/pulse", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hwm-world[data-heart=true] #wpl-dock:visible")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def pulse():
+        return page.evaluate(diag + ".pulse")
+
+    def click(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    def controls():
+        page.wait_for_function("""() => {
+          const dock = document.getElementById("wpl-dock");
+          const nav = document.getElementById("w-regions").getBoundingClientRect();
+          const buttons = [...document.querySelectorAll("#w-pulse button,#w-pulse input")]
+            .filter(b => b.offsetWidth);
+          return buttons.length >= 12 && dock.clientWidth >= dock.scrollWidth &&
+            buttons.every(b => {
+              const r = b.getBoundingClientRect();
+              return r.x >= 0 && r.right <= innerWidth && r.bottom <= nav.top &&
+                b.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));
+            });
+        }""")
+
+    first = pulse()
+    assert first["minute"] == 45 and first["id"] == 22 and first["key"] == "FJ2242"
+    assert first["slow"] and not first["playing"] and first["emphasis"]
+    assert first["arrival"] == pytest.approx(107.156, abs=0.001)
+    assert first["output"] == pytest.approx(first["stroke"] * first["hr"] / 1000)
+    controls()
+    click("pulse-arrive")
+    arrival = pulse()
+    assert arrival["elapsed"] == pytest.approx(first["arrival"])
+    click("pulse-peak")
+    peak = pulse()
+    assert peak["elapsed"] == pytest.approx(first["peak"])
+    assert peak["pressureChange"] > arrival["pressureChange"]
+    assert peak["phase"] > arrival["phase"] > first["phase"]
+    click("pulse-focus")
+    assert pulse()["focus"]
+    click("pulse-side")
+    assert pulse()["id"] == 8 and pulse()["arrival"] < first["arrival"]
+    click("pulse-site-3")
+    click("pulse-settings")
+    page.fill("#wpl-speed", "75")
+    click("pulse-boost")
+    click("pulse-branches")
+    controls()
+    click("pulse-settings")
+    click("pulse-arrive")
+    ankle = pulse()
+    assert ankle["id"] == 54 and ankle["arrival"] == pytest.approx(179.00776 / 0.75, abs=0.001)
+    assert ankle["elapsed"] == pytest.approx(ankle["arrival"])
+    assert ankle["scale"] == 0.75 and ankle["branches"] and not ankle["emphasis"]
+    assert page.inner_text("#wpl-scale") == "0.75×" and page.is_visible("#wpl-scale")
+    click("pulse-heart")
+    heart = page.evaluate(diag + ".heart")
+    assert pulse() is None and page.url == base + "#world/heart"
+    for key in ("minute", "phase", "breath", "hr", "stroke"):
+        assert heart[key] == pytest.approx(ankle[key])
+    click("heart-es")
+    click("heart-pulse")
+    assert page.url == base + "#world/pulse"
+    assert pulse()["id"] == ankle["id"] and pulse()["scale"] == ankle["scale"]
+    assert pulse()["phase"] == pytest.approx(0.325)
+    click("pulse-settings")
+    click("pulse-default")
+    assert pulse()["scale"] == 1
+    click("pulse-settings")
+    page.fill("#wpl-phase", "435")
+    assert pulse()["phase"] == pytest.approx(0.435)
+    click("pulse-zero")
+    click("pulse-play")
+    page.wait_for_function(diag + ".pulse.phase > 0")
+    click("pulse-play")
+    assert pulse()["minute"] == 45 and not pulse()["playing"]
+    for w, h in [(844, 390), (390, 844), (320, 586)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function("w => innerWidth === w", arg=w)
+        controls()
+        click("pulse-settings")
+        controls()
+        click("pulse-settings")
+    click("tab-entry")
+    page.fill("#w-prompt", "20분 걷고 10분 뒤 발목 맥파 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(diag + ".pulse?.id === 48")
+    assert pulse()["minute"] == 30
+    click("region-state")
+    assert pulse() is None and page.url == base + "#world"
     assert not any(event.is_set() for event in started.values())
 
 

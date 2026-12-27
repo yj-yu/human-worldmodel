@@ -121,6 +121,10 @@ def test_native_heart_volume_fit_and_orientation() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_heart.cjs"))], check=True, timeout=45)
 
 
+def test_whole_body_pulse_conserves_flow_and_matches_arterial_stations() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_pulse.cjs"))], check=True, timeout=45)
+
+
 def test_whole_body_views_keep_observations_separate_from_actions() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_body_views.cjs"))], check=True, timeout=30)
 

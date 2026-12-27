@@ -542,6 +542,7 @@
       }
       ${digestion?.wallMaterial ?? ''}
       ${digestion ? (S.BodyHeart?.material ?? '') : ''}
+      ${digestion ? (S.PulseMesh?.material ?? '') : ''}
       // Surface gradient of a height field in metres. Only the lighting
       // normal changes. The positions, selection IDs and depths stay exact.
       vec3 u=cross(dy,N), v=cross(N,dx);
@@ -1077,11 +1078,12 @@
       }
       gl.drawArrays(gl.TRIANGLES, 0, section.count);
     }
-    // The detail reuses the heart depth layer and the common cap
-    // buffer. Topology is constant for a mode, points change on a beat.
+    // Cardiac sections and arterial waves share one dynamic batch.
+    // They are mutually exclusive, with fixed topology in each view.
     let heartVao, heartVertex, heartIndex, heartBatch, heartPhase;
-    function drawHeart(frame) {
+    function drawDynamic(frame) {
       const layer = frame.layer;
+      const revision = frame.revision ?? frame.pump;
       if (!heartVao) {
         heartVao = gl.createVertexArray();
         heartVertex = gl.createBuffer();
@@ -1098,10 +1100,10 @@
         heartBatch = layer;
         heartPhase = -1;
       }
-      if (heartPhase !== frame.pump) {
+      if (heartPhase !== revision) {
         gl.bindBuffer(gl.ARRAY_BUFFER, heartVertex);
         gl.bufferData(gl.ARRAY_BUFFER, layer.vertices, gl.DYNAMIC_DRAW);
-        heartPhase = frame.pump;
+        heartPhase = revision;
       }
       gl.drawElements(gl.TRIANGLES, layer.indices.length, gl.UNSIGNED_INT, 0);
       if (frame.cap?.count) drawSection(frame.cap);
@@ -1265,6 +1267,7 @@
           s.airwayOnly,
           s.gutMode,
           s.heart?.mode,
+          s.arteries?.layer.triangles,
         )
         .join('/');
       // Synchronized views share a camera, pose and union of the systems.
@@ -1276,7 +1279,9 @@
       const open = !animated && s.gastricOpen && s.wave;
       const waveKey = s.wave ? [s.wave.index, s.wave.angle, open ? s.wave.mark : ''].join('/') : '';
       const changed = (tract && (storage !== s.bladder || isolated !== s.tractOnly)) || waveKey !== wall;
-      if (all || s.pump !== pulse || s.air !== air || changed) {
+      const arterialChange =
+        s.arteries && (heartBatch !== s.arteries.layer || heartPhase !== s.arteries.revision);
+      if (all || s.pump !== pulse || s.air !== air || changed || arterialChange) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);
         gl.viewport(0, 0, w, h);
         gl.enable(gl.DEPTH_TEST);
@@ -1290,7 +1295,13 @@
         if (mesh.uAntrum) gl.uniform1f(mesh.uAntrum, s.wave?.x ?? 0);
         if (animated) rig.uniforms(gl, mesh, s.pose);
         for (let i = 0; i < layers.length; i++) {
-          if (!all && !(i === 4 && changed) && !(i === 6 && s.pump !== pulse) && !(i === 5 && s.air !== air))
+          if (
+            !all &&
+            !(i === 4 && changed) &&
+            !(i === 6 && s.pump !== pulse) &&
+            !(i === 5 && s.air !== air) &&
+            !(i === 7 && arterialChange)
+          )
             continue;
           for (let j = 0; j < 2; j++)
             gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + j, textures[j], 0, i);
@@ -1298,9 +1309,9 @@
             throw Error('Insufficient graphics memory');
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           if (mask & (1 << i)) {
-            if (i === 6 && s.heart) {
-              drawHeart(s.heart);
-              draws += s.heart.cap?.count ? 2 : 1;
+            if ((i === 6 && s.heart) || (i === 7 && s.arteries)) {
+              drawDynamic(s.heart ?? s.arteries);
+              draws += s.heart?.cap?.count ? 2 : 1;
               continue;
             }
             // In the duct view the independent depth attachment ordinarily
@@ -1898,7 +1909,8 @@
       pump = -1,
       storage = null,
       isolated = false,
-      air = -1;
+      air = -1,
+      circulation = -1;
     function draw(f, s, slot = 0, columns = 1) {
       const w = f.width,
         h = f.height,
@@ -1930,6 +1942,7 @@
           s.airwayOnly,
           s.gutMode,
           s.heart?.mode,
+          s.arteries?.layer.triangles,
           s.wave?.index,
           s.wave?.angle,
           s.gastricOpen,
@@ -1940,17 +1953,20 @@
       for (let i = 0; i < layers.length; i++) {
         const shell = i === 3 && s.gutMode === 'duct';
         const row =
-          i === 6 && s.heart
-            ? s.heart.layer
-            : i === 4 && !animated && s.gastricOpen && s.wave
-              ? S.BodyDigestive.build().cutaway(s.wave)
-              : layers[shell ? 4 : i];
+          i === 7 && s.arteries
+            ? s.arteries.layer
+            : i === 6 && s.heart
+              ? s.heart.layer
+              : i === 4 && !animated && s.gastricOpen && s.wave
+                ? S.BodyDigestive.build().cutaway(s.wave)
+                : layers[shell ? 4 : i];
         const tract = row.tract;
         const changed = tract && (storage !== s.bladder || isolated !== s.tractOnly);
         if (
           !changed &&
           !freshPose &&
           stamp === key &&
+          !(i === 7 && s.arteries && circulation !== s.arteries.revision) &&
           !(i === 6 && pump !== s.pump) &&
           !(i === 5 && air !== s.air)
         )
@@ -2014,6 +2030,7 @@
         rasterize(item, scratch, w, h, buffers[0], false);
       }
       stamp = key;
+      circulation = s.arteries?.revision ?? -1;
       pump = s.pump;
       isolated = s.tractOnly;
       storage = mask & 16 ? s.bladder : null;
@@ -2052,6 +2069,18 @@
         s.plane = s.heart.clip;
         s.reveal = false;
         s.pose = null;
+        return;
+      }
+      if (s.arteries) {
+        const { run, emphasis, branches } = s.arteries;
+        s.arteries = S.PulseMesh.mesh().frame({ run, phase: s.beat, emphasis, branches }, projection.scale);
+        s.reveal = false;
+        s.pose = null;
+        s.levels = S.PulseMesh.levels;
+        s.diaphragmOnly = false;
+        s.air = 0;
+        // Register to the atlas at rest for the fixed arterial paths.
+        if (options.thorax) s.chest = S.Thorax.expansion(0);
         return;
       }
       if (options.thorax) s.chest = s.tidal > 0 ? S.Thorax.frame(s.breath, s.tidal) : S.Thorax.expansion(0);

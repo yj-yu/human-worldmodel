@@ -743,6 +743,26 @@
       ['heart-surface'],
       '심장표면|관상동맥|관상혈관|heart surface|coronary vessels|coronary arteries',
     ],
+    [
+      'chest',
+      ['pulse-open-22'],
+      '맥파|맥파전파|동맥맥파|손목맥파|왼손목맥파|왼쪽손목맥파|심장에서손목까지|pulse wave|wrist pulse|left wrist pulse|arterial pulse',
+    ],
+    ['chest', ['pulse-open-8'], '오른손목맥파|오른쪽손목맥파|right wrist pulse'],
+    [
+      'chest',
+      ['pulse-open-15'],
+      '목맥파|목동맥맥파|왼쪽목맥파|왼쪽목동맥맥파|carotid pulse|left carotid pulse',
+    ],
+    ['chest', ['pulse-open-5'], '오른쪽목맥파|오른쪽목동맥맥파|right carotid pulse'],
+    ['chest', ['pulse-open-36'], '신장맥파|신동맥맥파|왼쪽신장맥파|renal pulse|left renal pulse'],
+    ['chest', ['pulse-open-38'], '오른쪽신장맥파|right renal pulse'],
+    [
+      'chest',
+      ['pulse-open-48'],
+      '발목맥파|왼발목맥파|왼쪽발목맥파|심장에서발목까지|ankle pulse|left ankle pulse',
+    ],
+    ['chest', ['pulse-open-54'], '오른발목맥파|오른쪽발목맥파|right ankle pulse'],
     ['chest', ['chest-airway'], '기도|기관지|airways|airway|bronchi'],
     ['chest', ['chest-in'], '들숨끝|들숨최대|end inspiration|end of inhalation'],
     ['chest', ['chest-out'], '날숨끝|end expiration|end of exhalation'],
@@ -2358,7 +2378,8 @@
     }
     function command(k, node) {
       if (k === 'heart-clear') return command('deselect');
-      if (k === 'chest-inside') return command('heart-four');
+      if (k === 'chest-inside' || k === 'pulse-heart') return command('heart-four');
+      if (k === 'chest-pulse' || k === 'heart-pulse') return command('pulse-open-current');
       if (k === 'tract-slice') {
         if (!st.section) tab('layers');
         return command(st.section ? 'section-off' : 'section-1');
@@ -2531,7 +2552,9 @@
       else if (k === 'pancreas-study' && S.Pancreas.keys.includes(st.part?.key))
         panels.open('challenge-lab', { pancreas: true, structure: st.part.key });
       else if (stage.command(k)) {
-        if (
+        if (S.PulseView.active(st) && k.startsWith('pulse-open-') && st.metric !== 'flow')
+          metric('flow', false);
+        else if (
           st.heartMode &&
           k.startsWith('heart-') &&
           S.BodyHeart.modes.includes(k.slice(6)) &&
@@ -2922,6 +2945,7 @@
                 '#world/tract',
                 '#world/chest',
                 '#world/heart',
+                '#world/pulse',
                 '#world/digest',
               ].includes(location.hash))
           )
@@ -3040,13 +3064,15 @@
       homeHash();
     }
     function homeHash() {
-      const next = st.heartMode
-        ? '#world/heart'
-        : st.multi
-          ? '#world/layers'
-          : ['tract', 'chest', 'digest'].includes(st.preset)
-            ? '#world/' + st.preset
-            : '#world';
+      const next = S.PulseView.active(st)
+        ? '#world/pulse'
+        : st.heartMode
+          ? '#world/heart'
+          : st.multi
+            ? '#world/layers'
+            : ['tract', 'chest', 'digest'].includes(st.preset)
+              ? '#world/' + st.preset
+              : '#world';
       try {
         root.history.replaceState(root.history.state, '', next);
       } catch {
@@ -3057,7 +3083,13 @@
     function route() {
       const destination = publicDestination(location.hash);
       const layers = location.hash === '#world/layers';
-      const system = ['#world/tract', '#world/chest', '#world/heart', '#world/digest'].includes(location.hash)
+      const system = [
+        '#world/tract',
+        '#world/chest',
+        '#world/heart',
+        '#world/pulse',
+        '#world/digest',
+      ].includes(location.hash)
         ? location.hash.slice(7)
         : null;
       const need =
@@ -3091,8 +3123,10 @@
       if (system) {
         linkedView = false;
         if ($('dialog').open) panels.close();
-        if (system === 'heart') {
-          if (!st.heartMode) command('heart-four');
+        if (system === 'pulse') {
+          if (!S.PulseView.active(st)) command('pulse-open-current');
+        } else if (system === 'heart') {
+          if (!st.heartMode || S.PulseView.active(st)) command('heart-four');
         } else if (st.preset !== system || st.multi || st.heartMode) command('preset-' + system);
       } else if (layers) {
         linkedView = false;

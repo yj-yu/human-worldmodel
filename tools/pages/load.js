@@ -228,6 +228,9 @@
           restored = restored.replace(mesh.stub, 'const ' + mesh.field + '="' + inline(mesh.stream.bytes) + '";');
         }
       }
+      if (name === 'hwm_pulse_mesh.js') {
+        restored = restored.replace(/const pulseRecords = '[A-Za-z0-9+/=]+';/, "const pulseRecords = '';");
+      }
       if (name === 'hwm_cardiac_data.js') {
         restored = restored.replace(/const cardiacRecords = '[A-Za-z0-9+/=]+';/, "const cardiacRecords = '';");
       }

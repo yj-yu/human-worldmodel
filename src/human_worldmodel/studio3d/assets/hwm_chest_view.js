@@ -93,6 +93,7 @@
          ${btn('chest-slow', t('느리게 재생', 'Slow motion'), '¼×', 'wc-speed')}
          ${btn('chest-out', t('날숨 끝', 'End expiration'), t('날숨 끝', 'Exhaled'), 'wc-point')}
          ${btn('chest-in', t('들숨 끝', 'End inspiration'), t('들숨 끝', 'Inhaled'), 'wc-point')}
+         ${btn('chest-pulse', t('맥파 전파 보기', 'See pulse travel'), t('맥파', 'Pulse'), 'wc-point wc-pulse')}
        </div>
        <span id="wc-limit" hidden></span>
      </div>

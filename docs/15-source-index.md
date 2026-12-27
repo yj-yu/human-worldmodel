@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 456건 · 논문 348건 · 데이터셋 73건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
+전체 457건 · 논문 349건 · 데이터셋 73건 · 소프트웨어 1건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -112,6 +112,7 @@
 | 2016 · 배경 | Jarchi · [Description of a Database Containing Wrist PPG Signals Recorded during Physical Exercise with Both Accelerometer and Gyroscope Measures of Motion](https://doi.org/10.3390/data2010001) · Data · `10.3390/data2010001` | 운동 실험에 사용한 손목 광센서와 가슴 심전도의 동기화 방법과 시간 오차를 설명한다. |
 | 2016 · 원자료 | Furberg · [Crowd-Sourced Fitbit Datasets 03.12.2016-05.12.2016](https://doi.org/10.5281/zenodo.53894) · Zenodo · `10.5281/zenodo.53894` | 기기가 섞인 Fitbit 조사 자료입니다. 2016년 공개본의 심박과 걸음 수를 재배포한 두 기간을 별도로 분석합니다. 내보내기 ID가 중복됩니다. |
 | 2016 · 결과 비교 | Spartano · [Submaximal Exercise Systolic Blood Pressure and Heart Rate at 20 Years of Follow-up: Correlates in the Framingham Heart Study.](https://doi.org/10.1161/jaha.115.002821) · J Am Heart Assoc · [PMID 27233297](https://pubmed.ncbi.nlm.nih.gov/27233297/) · [PMC4937245](https://pmc.ncbi.nlm.nih.gov/articles/PMC4937245/) · `10.1161/jaha.115.002821` | 프레이밍햄 연구의 두 번째 운동 단계 수축기혈압과 대조합니다. |
+| 2015 · 계산 근거 | Willemet · [A database of virtual healthy subjects to assess the accuracy of foot-to-foot pulse wave velocities for estimation of aortic stiffness.](https://doi.org/10.1152/ajpheart.00175.2015) · Am J Physiol Heart Circ Physiol · [PMID 26055792](https://pubmed.ncbi.nlm.nih.gov/26055792/) · [PMC4537944](https://pmc.ncbi.nlm.nih.gov/articles/PMC4537944/) · `10.1152/ajpheart.00175.2015` | 가상 동맥 55구간의 길이, 지름, 파속과 말단 부하를 표 A1에서 읽어 선형 맥파 모형에 씁니다. |
 | 2015 · 배경 | Dasanayake · [Early Detection of Physical Activity for People With Type 1 Diabetes Mellitus.](https://doi.org/10.1177/1932296815592409) · J Diabetes Sci Technol · [PMID 26134831](https://pubmed.ncbi.nlm.nih.gov/26134831/) · [PMC4667311](https://pmc.ncbi.nlm.nih.gov/articles/PMC4667311/) · `10.1177/1932296815592409` | 운동이 시작된 뒤 웨어러블 신호로 감지한 지연을 측정합니다. 미리 운동 시점을 맞히는 시험과 구분합니다. |
 | 2015 · 결과 비교 | Bargiotas · [Estimation of aortic pulse wave transit time in cardiovascular magnetic resonance using complex wavelet cross-spectrum analysis.](https://doi.org/10.1186/s12968-015-0164-7) · J Cardiovasc Magn Reson · [PMID 26219835](https://pubmed.ncbi.nlm.nih.gov/26219835/) · [PMC4518708](https://pmc.ncbi.nlm.nih.gov/articles/PMC4518708/) · `10.1186/s12968-015-0164-7` | MRI 표 1·2와 그림 4를 대동맥 맥파 전달시간과 대조합니다. |
 | 2012 · 원자료 | Reiss · [Introducing a New Benchmarked Dataset for Activity Monitoring](https://doi.org/10.1109/iswc.2012.13) · 2012 16th International Symposium on Wearable Computers · `10.1109/iswc.2012.13` | PAMAP2에서 활동별 센서 기록을 수집한 방법입니다. |

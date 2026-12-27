@@ -86,6 +86,7 @@
           ${btn('heart-slow', t('느리게 재생', 'Slow motion'), '¼×')}
           ${btn('heart-ed', t('이완기 말', 'End diastole'), t('이완 끝', 'End diastole'))}
           ${btn('heart-es', t('수축기 말', 'End systole'), t('수축 끝', 'End systole'))}
+          ${btn('heart-pulse', t('맥파 전파 보기', 'See pulse travel'), t('맥파', 'Pulse'), 'wh-pulse')}
         </div>
       </div>
     </section>`;
@@ -114,7 +115,7 @@
       st.labels = true;
     }
     function options() {
-      return st.heartMode ? { mode: st.heartMode, depth: st.heartDepth } : null;
+      return modes.includes(st.heartMode) ? { mode: st.heartMode, depth: st.heartDepth } : null;
     }
     function point(x) {
       const q = seek(sample(), st.beat, x);
@@ -124,7 +125,7 @@
       st.breath = q.breath;
     }
     function slider(el) {
-      if (!st.heartMode) return false;
+      if (!modes.includes(st.heartMode)) return false;
       if (el.id === 'wh-phase') point(el.valueAsNumber / 1000);
       else if (el.id === 'wh-depth' && isCut(st.heartMode)) {
         st.heartDepth = el.valueAsNumber;
@@ -136,7 +137,7 @@
       return true;
     }
     function command(k) {
-      if (!st.heartMode) return false;
+      if (!modes.includes(st.heartMode)) return false;
       if (k === 'heart-play') st.motion = !st.motion;
       else if (k === 'heart-slow') st.slowBreath = !st.slowBreath;
       else if (k === 'heart-ed' || k === 'heart-es') point(k === 'heart-ed' ? 0 : S.Ventricle.peak);
@@ -175,7 +176,7 @@
       ui.depth.setAttribute('aria-valuetext', ui.mm.textContent);
     }
     function tick() {
-      if (!st.heartMode) {
+      if (!modes.includes(st.heartMode)) {
         state = null;
         root.hidden = true;
         return;

@@ -626,6 +626,7 @@
             ${S.TractView.markup(t)}
             ${S.ChestView.markup(t)}
             ${S.HeartView.markup(t)}
+            ${S.PulseView.markup(t)}
             ${S.LayerViews.guides()}
             ${S.ActionInset.markup(t)}
             ${S.PairOrgans.markup(t)}

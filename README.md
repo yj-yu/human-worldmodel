@@ -2,6 +2,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[대동맥에서 손목과 발목까지 한 박자 따라가기](https://yj-yu.github.io/human-worldmodel/#world/pulse)**에서 **도달**과 **정점**을 눌러 압력 변화가 전해지는 시각과 가장 높아지는 시각을 비교하세요. `20분 걷고 10분 뒤 발목 맥파 보여줘`로 운동 후의 심박수와 1회 박출량을 반영할 수 있습니다. [55개 동맥 구간의 계산과 한계](docs/78-arterial-pulse.md)를 정리했습니다.
+
 **[한 박자 안에서 보는 심장의 네 방](https://yj-yu.github.io/human-worldmodel/#world/heart)**에서 **이완 끝**과 **수축 끝**을 번갈아 누르세요. 심방과 심실의 단면적을 비교하고 판막, 내강, 관상혈관을 살펴볼 수 있습니다. [모의 용적과 참조 형상의 차이](docs/77-beating-heart.md)
 
 **[한 일정에서 전신 · 심폐 · 소화 · 비뇨 살펴보기](docs/76-body-views.md)**로 현재 시각을 유지하며 장기를 바꿀 수 있습니다. [신체 상태](https://yj-yu.github.io/human-worldmodel/#world)에 `위 내벽 보여줘` 또는 `20분 걷고 10분 뒤 심장 보여줘`를 입력하고 **실행**을 누르세요.
