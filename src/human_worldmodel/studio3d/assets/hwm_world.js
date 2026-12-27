@@ -146,7 +146,10 @@
         'Enter grams for a pure carbohydrate drink. Use 1–120 min intake and 1–4 kcal/min gastric limit.',
       ),
       eating: t('식사 시간은 0–120분 사이 정수로 입력하세요.', 'Enter a whole eating time of 0–120 min.'),
-      waterTime: t('물을 마시는 시간은 0–240분 사이의 정수로 입력하세요.', 'Use 0–240 whole minutes for water.'),
+      waterTime: t(
+        '물을 마시는 시간은 0–240분 사이의 정수로 입력하세요.',
+        'Use 0–240 whole minutes for water.',
+      ),
       sip: t('마시는 시간은 0–120분 사이의 정수로 입력하세요.', 'Enter a whole drinking time of 0–120 min.'),
       rpm: t('실내 자전거 회전수는 50–110 rpm입니다.', 'Use 50–110 rpm on the cycle ergometer.'),
       wattsRequired: t(
@@ -287,7 +290,10 @@
         '잠자는 동안 수면 압력만 수면에 맞춰 계산합니다. 다른 수치는 휴식 상태를 가정합니다.',
         'Only sleep pressure responds to scheduled sleep. Other signals assume rest.',
       ),
-      sleep: t('수면 시간이 극단적이어서 추정 오차가 큽니다.', 'Unusual sleep duration increases uncertainty.'),
+      sleep: t(
+        '수면 시간이 극단적이어서 추정 오차가 큽니다.',
+        'Unusual sleep duration increases uncertainty.',
+      ),
       glucose: t(
         '혈당이 모형을 검토한 구간을 벗어납니다. 고혈당 실험에서 포도당 배설량은 관측 중앙값의 약 2배로 계산됐습니다.',
         'Glucose exceeds the model’s scope. At high glucose the estimated excretion rate was about twice a clamp study median.',
@@ -388,7 +394,8 @@
       st.pinned.every((e, i) =>
         ['kind', 'at', 'grade', 'amount', 'duration'].every((k) => e[k] === st.events[i][k]),
       );
-    const bike = st.shortRun && st.pinned?.length === 1 && st.pinned[0].kind === 'ergometer' && !st.pinned[0].rpm;
+    const bike =
+      st.shortRun && st.pinned?.length === 1 && st.pinned[0].kind === 'ergometer' && !st.pinned[0].rpm;
     const powerOnly =
       bike &&
       st.events[0]?.kind === 'ergometer' &&
@@ -417,9 +424,17 @@
     const showSample =
       !big &&
       (current.samples.length || base.samples.length) &&
-      ['voided', 'bladder', 'glucoseLoss', 'glucose', 'diuresis', 'water', 'retained', 'gut', 'insulin'].includes(
-        k,
-      );
+      [
+        'voided',
+        'bladder',
+        'glucoseLoss',
+        'glucose',
+        'diuresis',
+        'water',
+        'retained',
+        'gut',
+        'insulin',
+      ].includes(k);
     return `${showSample ? '<div id="w-specimen"></div>' : ''}<div class="w-mainmetric" style="--tone:${palette[k]}">
       <div class="w-row">
         ${big ? '<strong style="color:var(--tone)">' + name(k) + '</strong>' : '<button type="button" class="w-chosen" data-w="metric-menu">' + name(k) + icon('down', 14) + '</button>'}
@@ -438,6 +453,7 @@
       </div>
       </div>
       ${big ? '' : S.WorldOutlook.markup(l)}
+      ${['bladder', 'voided', 'glucoseLoss', 'diuresis', 'retained', 'water'].includes(k) ? btn('body-tract', st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('전신 비뇨기 보기', 'Urinary tract in body'), icon('group', 16) + '<span>' + t('전신 비뇨기', 'Urinary tract') + '</span><b>' + (st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('용량과 배뇨', 'Filling & voiding')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('pathway-lab', t('포도당의 이동 (F)', 'Glucose pathways (F)'), icon('pulse', 16) + '<span>' + t('포도당 경로', 'Glucose pathways') + '</span><b>' + t('식사 → 요당', 'Meal → urine') + '</b>' + icon('more', 14), 'w-lv-open w-path-open') : ''}
       ${['water', 'retained', 'diuresis', 'sweat'].includes(k) ? btn('water-lab', t('신장과 방광 (R)', 'Kidneys and bladder (R)'), icon('water', 16) + '<span>' + t('신장과 방광', 'Urinary tract') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'pressure' ? btn('sleep-lab', t('수면과 뇌파 (N)', 'Sleep and EEG (N)'), icon('sleep', 16) + '<span>' + t('수면과 뇌파', 'Sleep and EEG') + '</span><b>' + t('두피 전극', 'Scalp EEG') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -901,7 +917,9 @@
       if (paired) {
         const k = st.metric,
           { before, after, delta: d } = paired;
-        $('pair-current').textContent = st.referencePerson ? t('설정 B', 'Profile B') : t('현재 조건', 'Scenario');
+        $('pair-current').textContent = st.referencePerson
+          ? t('설정 B', 'Profile B')
+          : t('현재 조건', 'Scenario');
         $('pair-ref').textContent = st.referencePerson
           ? t('설정 A', 'Profile A')
           : st.pinned?.length
@@ -937,7 +955,8 @@
       for (const n of host.querySelectorAll('.w-event[data-item]')) {
         const e = events[Number(n.dataset.item)];
         const active =
-          !!e && (motion && D.events[e.kind].exercise ? motion === e : m >= e.at && m < e.at + (e.duration || 1));
+          !!e &&
+          (motion && D.events[e.kind].exercise ? motion === e : m >= e.at && m < e.at + (e.duration || 1));
         n.classList.toggle('w-occurs', active);
         const control = n.querySelector('[data-w^="stride-event-"]');
         if (control) control.setAttribute('aria-current', motion === e ? 'step' : 'false');
@@ -1037,7 +1056,8 @@
     function safety() {
       const prototype = config.payload?.subject?.has_store;
       // Undo and scenario imports reconstruct nested profiles by value.
-      const changed = JSON.stringify(D.personOf(st.person)) !== JSON.stringify(D.personOf(st.defaults.person));
+      const changed =
+        JSON.stringify(D.personOf(st.person)) !== JSON.stringify(D.personOf(st.defaults.person));
       const kind = changed
         ? t('직접 설정', 'Edited profile')
         : prototype
@@ -1200,7 +1220,8 @@
           : sweatChoice
             ? D.personOf({ ...st.person, thermalSweat: true })
             : st.person,
-        shortRun: trialMinute != null ? waterSpan == null && trialMinute === 5 : !meal && !chamber && !drinking,
+        shortRun:
+          trialMinute != null ? waterSpan == null && trialMinute === 5 : !meal && !chamber && !drinking,
         horizon: waterSpan ?? (gastricStart == null ? 0 : Math.ceil(trialMinute / 60) * 60),
         example: null,
         editing: -1,
@@ -1291,7 +1312,12 @@
       const defaults = S.Footing.home();
       // Keep a deliberate camera selection. A first head-on shot hides
       // the direction of travel along the anatomical z axis.
-      if (!st.section && !st.reach && !st.lens && Object.keys(defaults).every((k) => st.view[k] === defaults[k]))
+      if (
+        !st.section &&
+        !st.reach &&
+        !st.lens &&
+        Object.keys(defaults).every((k) => st.view[k] === defaults[k])
+      )
         st.view.yaw = -1.09;
     }
     function windMoment() {
@@ -1385,7 +1411,8 @@
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
-      const home = !useDemo && (S.HanRoute.request(text) || S.HomeIntent.link(text) || S.HomeSectionView.request(text));
+      const home =
+        !useDemo && (S.HanRoute.request(text) || S.HomeIntent.link(text) || S.HomeSectionView.request(text));
       if (home) {
         if (updateTimer) compute(false, true);
         message('');
@@ -1605,7 +1632,9 @@
         // window may be recomputed as the mass of the meal changes.
         const guessed = st.assumed[i] || [];
         const duration = guessed.includes('duration') ? undefined : old.duration;
-        next = reset ? D.makeEvent('meal', old.at) : D.makeEvent('meal', old.at, F.meal(items, duration, old.gi));
+        next = reset
+          ? D.makeEvent('meal', old.at)
+          : D.makeEvent('meal', old.at, F.meal(items, duration, old.gi));
         D.check(st.events.map((e, j) => (i === j ? next : e)));
       } catch (err) {
         invalid.hidden = false;
@@ -1759,8 +1788,10 @@
               : 35;
       if (!seen || key === 'at' || (!eating && key === 'duration' && elapsed > next.duration))
         st.minute = next.at + focusAt;
-      query(entry, 'time').textContent = next.kind === 'sleep' ? t('전날', 'Prior') : st.l.at(st.start, next.at);
-      if ($('next-day')) $('next-day').textContent = st.start + next.at >= 1440 ? t('다음 날', 'Next day') : '';
+      query(entry, 'time').textContent =
+        next.kind === 'sleep' ? t('전날', 'Prior') : st.l.at(st.start, next.at);
+      if ($('next-day'))
+        $('next-day').textContent = st.start + next.at >= 1440 ? t('다음 날', 'Next day') : '';
       query(entry, '.w-event-text').textContent = st.l.eventLine(next);
       if (['walk', 'run'].includes(next.kind)) {
         const goal = $('step-goal')?.value;
@@ -1793,7 +1824,11 @@
       st.metric = topics[kind];
       st.minute =
         next.at +
-        (next.duration ? Math.ceil(next.duration / 2) : next.kind === 'sleep' || next.kind === 'void' ? 0 : 50);
+        (next.duration
+          ? Math.ceil(next.duration / 2)
+          : next.kind === 'sleep' || next.kind === 'void'
+            ? 0
+            : 50);
       st.editing = -1;
       compute();
       edit(events.length - 1);
@@ -1960,7 +1995,10 @@
         events: clone(preview.after.events),
         assumed: clone(preview.assumptions),
         shortRun: false,
-        horizon: Math.min(1440, Math.ceil(Math.max(preview.after.n, forecast ? forecast.at + 120 : 0) / 60) * 60),
+        horizon: Math.min(
+          1440,
+          Math.ceil(Math.max(preview.after.n, forecast ? forecast.at + 120 : 0) / 60) * 60,
+        ),
         example: null,
         minute: tick,
         metric: key,
@@ -2040,7 +2078,10 @@
         if (compact.matches) tab('results');
         toast(
           compare
-            ? t('같은 일정으로 신장 설정 A와 B를 비교합니다.', 'Comparing kidney profiles on the same schedule.')
+            ? t(
+                '같은 일정으로 신장 설정 A와 B를 비교합니다.',
+                'Comparing kidney profiles on the same schedule.',
+              )
             : t(
                 '모의 상태에 반영했습니다. 실행 취소로 되돌릴 수 있습니다.',
                 'Simulation updated. Use Undo to revert.',
@@ -2066,7 +2107,9 @@
       compute();
       if (paired) {
         tab(compact.matches ? 'results' : 'entry');
-        toast(t('같은 일정으로 설정 A와 B를 비교합니다.', 'Comparing profiles A and B with the same events.'));
+        toast(
+          t('같은 일정으로 설정 A와 B를 비교합니다.', 'Comparing profiles A and B with the same events.'),
+        );
       }
     }
     function referenceChange(k) {
@@ -2152,6 +2195,10 @@
       }
     }
     function command(k, node) {
+      if (k === 'body-tract') {
+        if (st.pair) command('pair');
+        return command(st.preset === 'tract' ? 'preset-state' : 'preset-tract');
+      }
       if (updateTimer) compute(false, true);
       if (k === 'pair-organs' || k.startsWith('sample-')) toast('');
       if (k.startsWith('look-')) return outlook.command(k);
@@ -2285,6 +2332,7 @@
         compute();
       } else if (['pin', 'unpin', 'swap'].includes(k)) referenceChange(k);
       else if (k.startsWith('metric-') && metrics.includes(k.slice(7))) metric(k.slice(7));
+      else if (k.startsWith('tract-jump-')) setTime(Number(k.slice(11)));
       else if (k.startsWith('event-time-')) setTime(st.events[+k.slice(11)].at);
       else if (k === 'previous' || k === 'next')
         setTime(st.minute + (k === 'previous' ? -1 : 1) * (st.shortRun ? 1 : 10));
@@ -2298,6 +2346,8 @@
       else if (k === 'pancreas-study' && S.Pancreas.keys.includes(st.part?.key))
         panels.open('challenge-lab', { pancreas: true, structure: st.part.key });
       else if (stage.command(k)) {
+        if (k === 'preset-tract' && st.metric !== 'bladder') metric('bladder', false);
+        else if (k.startsWith('preset-')) results();
         layout();
         $('layers').innerHTML = Stage.layers(st);
         stage.sync();
@@ -2331,7 +2381,12 @@
       }
       if (e.target === $('dialog')) {
         const rect = e.target.getBoundingClientRect();
-        if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom)
+        if (
+          e.clientX < rect.left ||
+          e.clientX > rect.right ||
+          e.clientY < rect.top ||
+          e.clientY > rect.bottom
+        )
           panels.dismiss();
       }
     });
@@ -2619,41 +2674,43 @@
       });
       panels.packChange(pack.info());
       stage = Stage.stage(host, st, {
-        covered: !!S.HanRoute.readLink(location.hash) || [
-          '#world/home',
-          '#world/compose',
-          '#world/night',
-          '#world/bed',
-          '#world/overnight',
-          '#world/bite',
-          '#world/swallow',
-          '#world/food-trace',
-          '#world/motility',
-          '#world/airflow',
-          '#world/air-trace',
-          '#world/face-air',
-          '#world/breeze',
-          '#world/face',
-          '#world/pupil',
-          '#world/forehead',
-          '#world/dew',
-          '#world/wipe',
-          '#world/walk-timing',
-          '#world/stroll',
-          '#world/han-river',
-          '#world/seonyudo-park',
-          '#world/walk-path',
-          '#world/home-pancreas',
-          '#world/home-duct',
-          '#world/home-slice',
-          '#world/home-bladder',
-          '#world/balcony',
-          '#world/balcony-rain',
-          '#world/balcony-snow',
-          '#world/dinner',
-          '#world/meal-time',
-          '#world/urine-trace',
-        ].includes(location.hash),
+        covered:
+          !!S.HanRoute.readLink(location.hash) ||
+          [
+            '#world/home',
+            '#world/compose',
+            '#world/night',
+            '#world/bed',
+            '#world/overnight',
+            '#world/bite',
+            '#world/swallow',
+            '#world/food-trace',
+            '#world/motility',
+            '#world/airflow',
+            '#world/air-trace',
+            '#world/face-air',
+            '#world/breeze',
+            '#world/face',
+            '#world/pupil',
+            '#world/forehead',
+            '#world/dew',
+            '#world/wipe',
+            '#world/walk-timing',
+            '#world/stroll',
+            '#world/han-river',
+            '#world/seonyudo-park',
+            '#world/walk-path',
+            '#world/home-pancreas',
+            '#world/home-duct',
+            '#world/home-slice',
+            '#world/home-bladder',
+            '#world/balcony',
+            '#world/balcony-rain',
+            '#world/balcony-snow',
+            '#world/dinner',
+            '#world/meal-time',
+            '#world/urine-trace',
+          ].includes(location.hash),
         toast,
         values,
         metric,
@@ -2661,7 +2718,11 @@
         command,
         play,
         layersChanged: () => {
-          if (st.active && (!location.hash || ['#world', '#world/layers'].includes(location.hash))) homeHash();
+          if (
+            st.active &&
+            (!location.hash || ['#world', '#world/layers', '#world/tract'].includes(location.hash))
+          )
+            homeHash();
         },
       });
       environment = S.Environment.create(host, st, {
@@ -2736,10 +2797,16 @@
       ['#world/islet', ['challenge-lab', { scope: true }]],
       ['#world/islet-sections', ['challenge-lab', { scope: true, sections: true }]],
       ['#world/islet-network', ['challenge-lab', { scope: true, sections: { network: true } }]],
-      ['#world/islet-trace', ['challenge-lab', { scope: true, sections: { trace: { path: 232, percent: 25 } } }]],
+      [
+        '#world/islet-trace',
+        ['challenge-lab', { scope: true, sections: { trace: { path: 232, percent: 25 } } }],
+      ],
       ['#world/islet-depth', ['challenge-lab', { blood: true, depth: true }]],
       ['#world/blood-response', ['challenge-lab', { blood: true }]],
-      ['#world/blood-partial', ['challenge-lab', { blood: true, entered: [Math.log(1.7), null, null, null] }]],
+      [
+        '#world/blood-partial',
+        ['challenge-lab', { blood: true, entered: [Math.log(1.7), null, null, null] }],
+      ],
       ['#world/blood-transfer', ['challenge-lab', { blood: true, section: 3 }]],
       ['#world/blood-bands', ['challenge-lab', { blood: true, section: 4, curve: 90, bands: true }]],
       ['#world/blood-curve', ['challenge-lab', { blood: true, section: 4 }]],
@@ -2770,17 +2837,24 @@
       homeHash();
     }
     function homeHash() {
+      const next = st.multi ? '#world/layers' : st.preset === 'tract' ? '#world/tract' : '#world';
       try {
-        root.history.replaceState(root.history.state, '', st.multi ? '#world/layers' : '#world');
+        root.history.replaceState(root.history.state, '', next);
       } catch {
         // A local HTML export may have an opaque origin.
-        location.replace(st.multi ? '#world/layers' : '#world');
+        location.replace(next);
       }
     }
     function route() {
       const destination = publicDestination(location.hash);
       const layers = location.hash === '#world/layers';
-      const need = layers || !!destination || location.hash === '#world' || (!location.hash && config.defaultView);
+      const tract = location.hash === '#world/tract';
+      const need =
+        layers ||
+        tract ||
+        !!destination ||
+        location.hash === '#world' ||
+        (!location.hash && config.defaultView);
       if (need !== st.active) {
         st.active = need;
         host.hidden = !need;
@@ -2803,7 +2877,11 @@
           toast('');
         }
       }
-      if (layers) {
+      if (tract) {
+        linkedView = false;
+        if ($('dialog').open) panels.close();
+        if (st.preset !== 'tract' || st.multi) command('preset-tract');
+      } else if (layers) {
         linkedView = false;
         if ($('dialog').open) panels.close();
         if (!st.multi) command('multi');
@@ -2813,6 +2891,8 @@
       } else if (linkedView) {
         linkedView = false;
         panels.close();
+      } else if (st.active && location.hash === '#world' && st.preset === 'tract') {
+        command('preset-state');
       }
     }
     const entry = document.getElementById('open-world');

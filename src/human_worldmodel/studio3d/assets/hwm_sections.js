@@ -23,7 +23,11 @@
         b = j * stride;
       const fraction = (d - vertex[a + axis]) / (vertex[b + axis] - vertex[a + axis]);
       const key =
-        fraction === 0 ? i * radix + i : fraction === 1 ? j * radix + j : Math.min(i, j) * radix + Math.max(i, j);
+        fraction === 0
+          ? i * radix + i
+          : fraction === 1
+            ? j * radix + j
+            : Math.min(i, j) * radix + Math.max(i, j);
       let point = vertices.get(key);
       if (!point) {
         point = {
@@ -87,7 +91,15 @@
     const workers = data.layers.map(() => ({ list: [], points: null, stamp: null, shapes: [] }));
     for (const p of data.parts) workers[p.layer].list.push(p);
     const tmp = new Float64Array(5);
-    return function slice({ axis, at }, levels = B.presets.state, beat = 0, breath = 0.38, tidal) {
+    return function slice(
+      { axis, at },
+      levels = B.presets.state,
+      beat = 0,
+      breath = 0.38,
+      tidal,
+      bladder,
+      tractOnly = false,
+    ) {
       const pump = B.wave(beat),
         air = B.expiration(breath, tidal);
       const collection = [];
@@ -95,12 +107,27 @@
         if (!levels[i]) continue;
         const layer = data.layers[i],
           worker = workers[i];
-        const stamp = [axis, at, i === 6 ? pump : i === 5 ? air : 0].join('/');
+        const organ = i === 4 && bladder != null;
+        const stamp = [
+          axis,
+          at,
+          i === 6 ? pump : i === 5 ? air : organ ? bladder : 0,
+          organ && tractOnly,
+        ].join('/');
         if (stamp !== worker.stamp) {
           worker.stamp = stamp;
           worker.shapes = [];
           const d = at / 1000;
           for (const p of worker.list) {
+            // The moving dome can rise beyond the reference bounding box.
+            if (organ) {
+              if (S.BodyTract.contains(p)) {
+                const shape = S.BodyTract.cross(contours, p, axis, d, bladder);
+                if (shape) worker.shapes.push(shape);
+                continue;
+              }
+              if (tractOnly) continue;
+            }
             const type = p.finish.type;
             const moving = (type === 6 && air !== 0) || (type === 7 && pump !== 0);
             if (!moving && (d < p.bounds.min[axis] || d > p.bounds.max[axis])) continue;
@@ -444,7 +471,7 @@
           if (tap) choose(hit(e));
         });
     }
-    function render() {
+    function render(volume) {
       if (!st.section) {
         activeKey = lastRender = '';
         canvas = select = view = null;
@@ -455,15 +482,25 @@
       const next = host.querySelector('#w-cross');
       if (!next?.clientWidth) return;
       const { axis, at, flip } = st.section;
-      const key = [axis, at, ...st.levels].join('/');
+      const tractOnly = st.preset === 'tract';
+      const bladder = volume ?? st.result.current.data.bladder[st.minute];
+      const key = [axis, at, ...st.levels, tractOnly].join('/');
       const tidal = st.result.current.data.tidal[st.minute];
-      const mark = [key, flip, st.beat, st.breath, tidal, st.part?.id, next.clientWidth, next.clientHeight].join(
-        '/',
-      );
+      const mark = [
+        key,
+        flip,
+        st.beat,
+        st.breath,
+        tidal,
+        bladder,
+        st.part?.id,
+        next.clientWidth,
+        next.clientHeight,
+      ].join('/');
       if (mark === lastRender && next === canvas) return;
       lastRender = mark;
       if (next !== canvas) attach(next);
-      shapes = slice(st.section, st.levels, st.beat, st.breath, tidal);
+      shapes = slice(st.section, st.levels, st.beat, st.breath, tidal, bladder, tractOnly);
       if (!view || key !== activeKey) {
         hover = null;
         if (!view || !view.manual || !activeKey.startsWith(axis + '/')) fit();

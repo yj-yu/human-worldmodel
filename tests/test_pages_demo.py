@@ -2676,6 +2676,66 @@ def test_whole_body_before_optional_downloads_with_mobile_layers_and_atlas_retur
     assert page.url == base + "#world"
 
 
+def test_whole_body_tract_holds_inventory_through_void_and_plane_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/tract", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hwm-world[data-tract=true] #wt-volume:visible")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def click(key):
+        page.locator(f'[data-w="{key}"]:visible').first.click()
+
+    def inventory():
+        return page.evaluate(diag + ".tract")
+
+    assert inventory()["minute"] == 45
+    page.fill("#w-prompt", "초코파이 한 상자 먹고 1시간 뒤에 소변")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#wt-progress:visible")
+    end = inventory()
+    assert end["minute"] == 80 and end["volume"] == 0
+    assert end["bladder"] is None and end["mass"] == 0 and end["shell"] == 40
+    assert "40 mL" in page.inner_text("#wt-limit")
+    assert "mg/dL" in page.inner_text("#wt-sample")
+    assert "% w/v" in page.inner_text("#wt-sample")
+    click("tract-before")
+    full = inventory()
+    assert full["volume"] == end["output"] > 40
+    assert full["mass"] == pytest.approx(end["glucose"])
+    assert full["percent"] == pytest.approx(full["bladder"] / 1000)
+    assert page.inner_text("#wt-fraction") == f"{full['percent']:.5f}% w/v"
+    assert not page.locator("#wt-limit").is_visible()
+    page.fill("#wt-progress", "55")
+    middle = inventory()
+    assert middle["minute"] == 80 and middle["output"] == pytest.approx(full["volume"] * 0.55)
+    assert middle["mass"] + middle["glucose"] == pytest.approx(full["mass"])
+    assert middle["bladder"] == pytest.approx(full["bladder"])
+    click("tract-bladder")
+    page.set_viewport_size({"width": 320, "height": 586})
+    page.locator("#w-surface").click()
+    assert "FJ3149" in page.inner_text("#w-part")
+    assert page.evaluate("""() => document.querySelector('#wt-event').getBoundingClientRect().bottom
+        <= document.querySelector('#w-part').getBoundingClientRect().top + 1""")
+    click("tract-after")
+    assert inventory() == end
+    click("deselect")
+    page.set_viewport_size({"width": 390, "height": 844})
+    click("home")
+    click("views")
+    click("section-1")
+    click("tract-before")
+    assert page.evaluate(diag + ".section.plane") == [0, -1, 0, 0.896]
+    assert inventory() == full
+    page.press("#w-surface", "Escape")
+    click("preset-state")
+    assert inventory() is None and page.url == base + "#world"
+    assert not any(event.is_set() for event in started.values())
+
+
 def test_lens_reprojects_selects_and_restores_without_loading_atlas(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():

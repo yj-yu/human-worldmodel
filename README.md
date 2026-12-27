@@ -2,7 +2,7 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
-**[노들섬 둘러보기](https://yj-yu.github.io/human-worldmodel/#world/nodeul)** · **[선유도공원 걷기](https://yj-yu.github.io/human-worldmodel/#world/seonyudo)** · [노들섬 아래뜰의 아침](https://yj-yu.github.io/human-worldmodel/#world/nodeul/court/morning) · [월드컵대교 야경](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/worldcup/night) · [경로와 몸 상태 비교하기](docs/68-home.md#노들섬과-선유도공원-걷기) · [지도와 지형 출처](tools/atlas/HAN_PARKS.md)
+**[전신에서 비뇨기 살펴보기](https://yj-yu.github.io/human-worldmodel/#world/tract)**에서 `초코파이 한 상자 먹고 1시간 뒤에 소변`을 실행해 보세요. **배뇨 전**을 누르고 진행 막대를 움직이면 방광이 줄어드는 동안 잔량과 배출액의 포도당 농도를 나란히 볼 수 있습니다. [단위와 모델의 한계](docs/73-body-tract.md)를 확인하세요.
 
 **[집에서 생활하기](https://yj-yu.github.io/human-worldmodel/#world/home)** · [직접 산책 경로 그리기](https://yj-yu.github.io/human-worldmodel/#world/walk-path) · [발코니로 걷기](https://yj-yu.github.io/human-worldmodel/#world/balcony) · [비 오는 날](https://yj-yu.github.io/human-worldmodel/#world/balcony-rain) · [눈 오는 날](https://yj-yu.github.io/human-worldmodel/#world/balcony-snow) · [들숨 비교](docs/68-home.md#실내와-발코니에서-들이마신-미세먼지) · [집안 목표](docs/68-home.md#집안-목표) · [스스로 생활](docs/68-home.md#스스로-생활하기) · [이동](docs/68-home.md#조작) · [집 지도](docs/68-home.md#지도로-목적지-고르기) · [서 있는 자세](docs/71-standing.md) · [앉기와 일어서기](docs/68-home.md#소파에서-앉고-일어서기) · [침대에서 눕고 일어나기](docs/68-home.md#침대에서-눕고-일어나기) · [몸 상태로 시간 정하기](docs/68-home.md#몸-상태로-시간-정하기) · [세면대에서 손 씻기](docs/68-home.md#세면대에서-손-씻기) · [문장으로 집 설정하기](docs/68-home.md#문장으로-집-설정하기) · [햇빛과 야경](docs/68-home.md#햇빛과-창-방향-바꾸기) · [비 오는 저녁으로 바꾸기](docs/68-home.md#창밖-날씨와-유리-반사) · [생활 소리 켜기](docs/68-home.md#발소리와-빗소리-듣기) · [식사와 휴식 2시간 비교](docs/68-home.md#행동-하나를-휴식으로-바꿔-보기)
 
@@ -15,6 +15,8 @@
 **[식사 시각과 요당](https://yj-yu.github.io/human-worldmodel/#world/meal-time)**에서 **08:00**과 **22:10**을 번갈아 누르세요. 식사와 휴식이 같을 때 인슐린 작용의 시각 보정 하나가 모의 요당을 얼마나 바꾸는지 볼 수 있습니다. [조작법과 예시](docs/68-home.md#식사-시각과-요당-비교) · [기존 연구 9개 묶음 및 이후 4편 검토](tools/evidence/DAYTIME_EXTERNAL.md)
 
 **[저녁부터 아침까지](https://yj-yu.github.io/human-worldmodel/#world/dinner)**에서 초코파이 한 상자와 한 개를 같은 시간에 걸쳐 먹는 두 경로를 비교합니다. **소화 → 위 → 식후 1시간 → 비뇨 → 요당 농도 → 깸 23:55** 순으로 살펴보세요. 음식, 섭취량과 깨울 기준을 바꾸면 몸의 변화와 다음 동작을 다시 계산합니다. 휴대폰에서는 **조절**을 누르세요. [계산 예시와 한계](docs/68-home.md#저녁부터-아침까지)
+
+**[노들섬 둘러보기](https://yj-yu.github.io/human-worldmodel/#world/nodeul)** · **[선유도공원 걷기](https://yj-yu.github.io/human-worldmodel/#world/seonyudo)** · [노들섬 아래뜰의 아침](https://yj-yu.github.io/human-worldmodel/#world/nodeul/court/morning) · [월드컵대교 야경](https://yj-yu.github.io/human-worldmodel/#world/seonyudo/worldcup/night) · [경로와 몸 상태 비교하기](docs/68-home.md#노들섬과-선유도공원-걷기) · [지도와 지형 출처](tools/atlas/HAN_PARKS.md)
 
 **[밤중 화장실과 기상 알람](https://yj-yu.github.io/human-worldmodel/#world/overnight)**에서 물 400mL를 마신 경로와 생략한 경로를 같은 시각에 비교하세요. **깸 00:01 → 비뇨 → 재생**으로 장면을 확인하거나 집에서 “밤 10시 30분, 물 400mL 마시고 방광이 350mL 차면 깨서 화장실 갔다가 아침 7시까지 다시 자”라고 입력할 수 있습니다. [조작법과 가정](docs/68-home.md#밤중-화장실과-기상-알람)
 

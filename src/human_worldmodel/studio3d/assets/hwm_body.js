@@ -15,6 +15,7 @@
     circulation: [0.2, 0.05, 0.18, 0.09, 0.1, 0.12, 1, 1],
     skeleton: [0.16, 0, 1, 0, 0, 0, 0, 0],
     muscle: [0.08, 1, 0.78, 0.12, 0.18, 0.22, 0.25, 0.25],
+    tract: [0.112, 0.032, 0.136, 0.028, 1, 0.04, 0.042, 0.064],
   };
   const center = 0.86;
   const clip = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
@@ -270,7 +271,9 @@
   function expiration(cycle, tidal) {
     const t = cycle - Math.floor(cycle);
     const phase =
-      t < 0.41 ? 0.5 + 0.5 * Math.cos((Math.PI * t) / 0.41) : 0.5 - 0.5 * Math.cos((Math.PI * (t - 0.41)) / 0.59);
+      t < 0.41
+        ? 0.5 + 0.5 * Math.cos((Math.PI * t) / 0.41)
+        : 0.5 - 0.5 * Math.cos((Math.PI * (t - 0.41)) / 0.59);
     // The full-body lobes have clearance only over [0, 1]. Encode depth
     // monotonically within that envelope. This motion is not volumetry.
     return tidal == null ? phase : 1 - (1 - phase) * Math.sqrt(clip(tidal / 2500, 0, 1));
@@ -948,7 +951,8 @@
     const compositeTarget = gl.createFramebuffer();
     let shaded;
     const buffers = [];
-    function upload({ vertices, indices }) {
+    let tractBuffer;
+    function upload({ vertices, indices, tract }) {
       const vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
       for (const [target, data] of [
@@ -958,7 +962,9 @@
         const b = gl.createBuffer();
         buffers.push(b);
         gl.bindBuffer(target, b);
-        gl.bufferData(target, data, gl.STATIC_DRAW);
+        const stream = tract && target === gl.ARRAY_BUFFER;
+        if (stream) tractBuffer = b;
+        gl.bufferData(target, data, stream ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
       }
       for (let i = 0; i < 4; i++) {
         gl.enableVertexAttribArray(i);
@@ -997,6 +1003,8 @@
       h = 0,
       last = '',
       pulse = -1,
+      storage = null,
+      isolated = false,
       air = -1;
     // All columns reuse the geometry attachments. Keep the exact camera
     // of each column as well as its pose for re-picking after a draw.
@@ -1104,7 +1112,9 @@
       const all = (animated && (s.sharedMask == null || !slot)) || key !== last;
       // Animated limb positions can extend beyond the reference box.
       if (all) crop = animated ? [0, 0, w, h] : screenBounds(f);
-      if (all || s.pump !== pulse || s.air !== air) {
+      const tract = layers[4]?.tract;
+      const changed = tract && (storage !== s.bladder || isolated !== s.tractOnly);
+      if (all || s.pump !== pulse || s.air !== air || changed) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);
         gl.viewport(0, 0, w, h);
         gl.enable(gl.DEPTH_TEST);
@@ -1116,15 +1126,26 @@
         gl.uniform4fv(mesh.uPlane, s.plane);
         if (animated) rig.uniforms(gl, mesh, s.pose);
         for (let i = 0; i < layers.length; i++) {
-          if (!all && !(i === 6 && s.pump !== pulse) && !(i === 5 && s.air !== air)) continue;
+          if (!all && !(i === 4 && changed) && !(i === 6 && s.pump !== pulse) && !(i === 5 && s.air !== air))
+            continue;
           for (let j = 0; j < 2; j++)
             gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + j, textures[j], 0, i);
           if (!last && i === 0 && gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
             throw Error('Insufficient graphics memory');
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           if (mask & (1 << i)) {
+            let count = layers[i].indices.length;
+            if (i === 4 && tract) {
+              if (s.tractOnly) count = tract.limit;
+              // Replace the small vertex range before articulation. The
+              // torso, indices, per-joint attributes and IDs stay bound.
+              if (storage !== s.bladder) {
+                gl.bindBuffer(gl.ARRAY_BUFFER, tractBuffer);
+                gl.bufferSubData(gl.ARRAY_BUFFER, tract.offset, tract.vertices(s.bladder));
+              }
+            }
             gl.bindVertexArray(vaos[i]);
-            gl.drawElements(gl.TRIANGLES, layers[i].indices.length, gl.UNSIGNED_INT, 0);
+            gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
             draws++;
           }
           if (i === 0 && animated && s.pose.props) {
@@ -1136,6 +1157,8 @@
         }
         last = key;
         pulse = s.pump;
+        isolated = s.tractOnly;
+        storage = mask & 16 ? s.bladder : null;
         air = s.air;
         gl.bindVertexArray(null);
         gl.disable(gl.DEPTH_TEST);
@@ -1180,7 +1203,8 @@
       for (const m of [stationary, walking, mix, resolve]) if (m) gl.deleteProgram(m.program);
     }
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const software = ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+    const software =
+      ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
     return {
       draw,
       dispose,
@@ -1399,7 +1423,8 @@
       let edge = skin.ids[t] ? skin.rgba[q + 3] / 255 : 0;
       if (skin.ids[t] && (!skin.ids[t - 1] || !skin.ids[t + 1] || !skin.ids[t - w] || !skin.ids[t + w]))
         edge = 0.94;
-      const taper = (1 - smooth(0.022, 0.068, Math.abs(bx))) * (1 - smooth(0.045, 0.095, Math.abs(y - 0.739)));
+      const taper =
+        (1 - smooth(0.022, 0.068, Math.abs(bx))) * (1 - smooth(0.045, 0.095, Math.abs(y - 0.739)));
       edge *= 1 - 0.85 * taper;
       if (y > 1.57 && y < 1.62 && skin.ids[t]) {
         const orbit = Math.hypot((Math.abs(bx + 0.0006) - 0.0304) / 0.02, (y - 1.5959) / 0.013);
@@ -1416,12 +1441,20 @@
           smooth(0.661, 0.795, y) * (1 - smooth(0.805, 0.88, y)) * (1 - smooth(0.048, 0.11, Math.abs(x)));
         const cavity = Math.max(
           1 - smooth(0.72, 1.07, Math.sqrt((x / 0.164) ** 2 + ((y - 1.142) / 0.346) ** 2)),
-          opacity[4] || opacity[5] || opacity[6] ? smooth(0.84, 1, y) * (1 - smooth(1.42, 1.49, y)) * 0.91 : 0,
+          opacity[4] || opacity[5] || opacity[6]
+            ? smooth(0.84, 1, y) * (1 - smooth(1.42, 1.49, y)) * 0.91
+            : 0,
         );
         opacity[0] = Math.min(
           1,
           opacity[0] *
-            (0.46 + 1.38 * face + 0.14 * neck + 0.48 * pelvis + 0.1 * (1 - side) + edge * 0.68 - 0.22 * cavity),
+            (0.46 +
+              1.38 * face +
+              0.14 * neck +
+              0.48 * pelvis +
+              0.1 * (1 - side) +
+              edge * 0.68 -
+              0.22 * cavity),
         );
         if (buffers[3].rgba[q + 3] < 128) opacity[3] *= 1 - 0.92 * face;
         opacity[4] *= (1 - 0.93 * face) * smooth(0.76, 0.86, y);
@@ -1481,7 +1514,8 @@
             const k = t < 0.5 ? 0 : 1,
               width = Math.abs(t - k);
             const u = smooth(0.008, 0.017, width);
-            const ring = (222 + 0.65 * l) * (1 - u) + u * s.arch[k + 2] * 176 * Math.exp(-176 * width * width);
+            const ring =
+              (222 + 0.65 * l) * (1 - u) + u * s.arch[k + 2] * 176 * Math.exp(-176 * width * width);
             r = (lit * (r + 138 * glow) + lead) * u + (k ? 1 : 0.17) * ring;
             g = (lit * (g + 77 * glow) + 0.97 * lead) * u + (k ? 0.66 : 0.98) * ring;
             b = (lit * (b + 31 * glow) + 0.77 * lead) * u + (k ? 0.26 : 0.85) * ring;
@@ -1573,6 +1607,8 @@
       image,
       stamp = '',
       pump = -1,
+      storage = null,
+      isolated = false,
       air = -1;
     function draw(f, s, slot = 0, columns = 1) {
       const w = f.width,
@@ -1595,12 +1631,22 @@
       const key = f.m.concat(f.x, f.y, f.scale, mask, s.plane, animated).join('/');
       const freshPose = animated && (s.sharedMask == null || !slot);
       for (let i = 0; i < layers.length; i++) {
-        if (!freshPose && stamp === key && !(i === 6 && pump !== s.pump) && !(i === 5 && air !== s.air)) continue;
+        const tract = layers[i].tract;
+        const changed = tract && (storage !== s.bladder || isolated !== s.tractOnly);
+        if (
+          !changed &&
+          !freshPose &&
+          stamp === key &&
+          !(i === 6 && pump !== s.pump) &&
+          !(i === 5 && air !== s.air)
+        )
+          continue;
         if (!(mask & (1 << i))) {
           if (stamp !== key || (i === 0 && animated)) buffers[i].ids.fill(0);
           continue;
         }
-        const layer = animated ? rig.deform(layers[i], s.pose, s.pump, s.air) : layers[i];
+        const source = tract ? tract.project(s.bladder, s.tractOnly) : layers[i];
+        const layer = animated ? rig.deform(source, s.pose, s.pump, s.air) : source;
         // A local shell warp does not articulate the myocardium. Apply
         // its native contraction once, as in the WebGL vertex program.
         projectVertices(
@@ -1618,7 +1664,7 @@
           for (let k = 0, j = 6; k < bind.length; k += 12, j += 8)
             scratch[j] = Math.abs(bind[k]) < 0.194 ? Math.min(1, bind[k + 1]) : 1;
         }
-        rasterize(layers[i], scratch, w, h, buffers[i]);
+        rasterize(source, scratch, w, h, buffers[i]);
       }
       if (freshPose && s.pose.props) {
         const item = rig.deform(s.pose.props, s.pose);
@@ -1628,6 +1674,8 @@
       }
       stamp = key;
       pump = s.pump;
+      isolated = s.tractOnly;
+      storage = mask & 16 ? s.bladder : null;
       air = s.air;
       if (overlay) overlay.paint(f, s, buffers[0], image, selection[slot]);
       else compositeImage(f, s, buffers, image, selection[slot]);
@@ -1649,7 +1697,8 @@
     // Regional studies need only the exterior. Their pixel IDs refer to
     // published sampling regions, separate from the atlas part namespace.
     const overlay = options.skinOverlay;
-    const layers = overlay ? allLayers.slice(0, 1) : options.studyLayers || allLayers;
+    const bodyLayers = (rows) => (options.tract ? S.BodyTract.layers(rows) : rows);
+    const layers = overlay ? allLayers.slice(0, 1) : options.studyLayers || bodyLayers(allLayers);
     const triangleCount = layers.reduce((n, layer) => n + layer.triangles, 0),
       shaderErrors = [];
     let lost = false;
@@ -1717,7 +1766,7 @@
         small = canvas.cloneNode(false);
         preview = softwareRenderer(
           small,
-          overlay || options.studyLayers ? layers : anatomy(true).layers,
+          overlay || options.studyLayers ? layers : bodyLayers(anatomy(true).layers),
           overlay,
           options.rig,
         );
@@ -1784,7 +1833,13 @@
       return projection;
     }
     function pick(x, y) {
-      if (!projection || x < 0 || y < 0 || x >= projection.width * projection.columns || y >= projection.height)
+      if (
+        !projection ||
+        x < 0 ||
+        y < 0 ||
+        x >= projection.width * projection.columns ||
+        y >= projection.height
+      )
         return null;
       const col = Math.floor(x / projection.width);
       const px = Math.floor((w * (x - col * projection.width)) / projection.width);

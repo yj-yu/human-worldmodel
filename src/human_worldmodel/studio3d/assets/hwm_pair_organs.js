@@ -47,7 +47,13 @@
     transit: [0, 0.989, -0.009, 0.298, 0.19],
     bladder: [-0.001, 0.914, 0.004, 0.157, 0.15],
   };
-  const pins = { insulin: 'FJ2629', intestine: 'FJ2573', kidney: 'FJ3147', systemic: 'FJ3647', transit: 'FJ3146' };
+  const pins = {
+    insulin: 'FJ2629',
+    intestine: 'FJ2573',
+    kidney: 'FJ3147',
+    systemic: 'FJ3647',
+    transit: 'FJ3146',
+  };
   function scaleBar(ctx, projection, right) {
     const { width: w, height: h, scale } = projection;
     if (h < 145 || w < 115) return;
@@ -92,7 +98,8 @@
         state.center[2] / 1000,
       ]);
     const outer = edge.map((line) => line.map((p) => point(p, 1)));
-    const inner = state.shown === state.volume ? edge.map((line) => line.map((p) => point(p, state.inner))) : null;
+    const inner =
+      state.shown === state.volume ? edge.map((line) => line.map((p) => point(p, state.inner))) : null;
     if (inner) {
       ctx.beginPath();
       for (let j = 0; j < outer.length; j++) {
@@ -200,7 +207,9 @@
   function compare(ledgers, m, key, before, fraction = before ? 0 : 1) {
     const first = Math.max(0, m - 60);
     const values = ledgers.map((l) =>
-      Array.from({ length: m - first + 1 }, (_, j) => read(l, first + j, key, first + j === m ? fraction : 1)),
+      Array.from({ length: m - first + 1 }, (_, j) =>
+        read(l, first + j, key, first + j === m ? fraction : 1),
+      ),
     );
     const full = values.flat().filter(Number.isFinite);
     const lo = full.length ? Math.min(...full) : 0,
@@ -228,7 +237,9 @@
       return S.ActionInset.follow(st.sequence.frame.current.row, st.result.current.events, st.minute);
     const { events } = st.result.current,
       m = st.minute;
-    const exercise = events.some((e) => S.Dynamics.events[e.kind].exercise && m >= e.at && m < e.at + e.duration);
+    const exercise = events.some(
+      (e) => S.Dynamics.events[e.kind].exercise && m >= e.at && m < e.at + e.duration,
+    );
     return S.ActionInset.follow({ exercise }, events, m);
   }
   function miniatures(w, h, sides, poses) {
@@ -495,11 +506,15 @@
             ? t('배출 ', 'Void ') + Math.round(fraction * 100) + '%'
             : t('배뇨 직후', 'Post-void');
         text(flip.querySelector('span'), now);
-        title(flip, now + ' · ' + (fraction < 1 ? t('직후 보기', 'Show after') : t('직전 보기', 'Show before')));
+        title(
+          flip,
+          now + ' · ' + (fraction < 1 ? t('직후 보기', 'Show after') : t('직전 보기', 'Show before')),
+        );
       }
       identify.hidden = !selected && !cut;
       if (cut) text(identify, t('방광 관상 단면', 'Bladder section'));
-      else if (selected) text(identify, (ko && selected.ko ? selected.ko : selected.name) + ' · ' + selected.key);
+      else if (selected)
+        text(identify, (ko && selected.ko ? selected.ko : selected.name) + ' · ' + selected.key);
       lanes.forEach((node, i) => {
         const s = values.sides[i],
           inv = endState[i];
@@ -513,7 +528,10 @@
         title(node, info.join(' · '));
         text(node.querySelector('small'), names[i]);
         text(node.querySelector('b'), number(s.value));
-        text(node.querySelector('em'), empty ? t('빈 방광', 'Empty') + (clipped ? ' · ' : '') + extra : extra);
+        text(
+          node.querySelector('em'),
+          empty ? t('빈 방광', 'Empty') + (clipped ? ' · ' : '') + extra : extra,
+        );
         node.querySelector('path').setAttribute('d', s.d);
         const dot = node.querySelector('circle');
         dot.style.display = empty ? 'none' : '';
@@ -527,7 +545,10 @@
       const signed = Number(number(values.delta, true).replace('−', '-'));
       meta.dataset.direction = signed > 0 ? 'up' : signed < 0 ? 'down' : 'flat';
       text(meta.querySelector('span'), times);
-      title(meta, names[1] + ' − ' + names[0] + ' · ' + name + ' · ' + number(values.delta, true) + ' ' + units);
+      title(
+        meta,
+        names[1] + ' − ' + names[0] + ' · ' + name + ' · ' + number(values.delta, true) + ' ' + units,
+      );
     }
 
     // The smaller bodies flank the study surfaces. During an organ-only
@@ -542,6 +563,7 @@
         stage.clientWidth,
         stage.clientHeight,
         st.minute,
+        fraction,
         st.delta,
         ...st.levels,
         st.cut,
@@ -618,7 +640,9 @@
         software: body.info().backend === 'Canvas 2D',
       });
       const phase = (v) => (mode === 2 ? Math.round(v * (body.info().software ? 10 : 32)) : 0);
-      const id = [stamp, w, h, phase(st.beat), phase(st.referenceBeat), quick, ...Object.values(view)].join('/');
+      const id = [stamp, w, h, phase(st.beat), phase(st.referenceBeat), quick, ...Object.values(view)].join(
+        '/',
+      );
       if (geometry !== id) {
         const camera = A.camera(view, w, h, mode, false, focused ? boxes[fields[key][5]] : null);
         const scenes = [scene(0, m), scene(1, m)];
@@ -753,6 +777,7 @@
       command,
       prepare,
       needsBodies,
+      volume: (left) => endState?.[left ? 0 : 1]?.volume,
       render,
       pan,
       turn,

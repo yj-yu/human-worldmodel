@@ -99,6 +99,9 @@
   // interpolate between adjacent transforms. The upper extremities hang
   // beside the trunk in this scan, just outside the iliac crest.
   function rigid(part) {
+    // The bladder and outlet travel with the pelvic frame. A mobile
+    // dome must never borrow the thigh's rotation during a stride.
+    if (part.key === 'FJ3149' || part.key === 'FJ3148') return 0;
     if (part.layer !== 2) return -1;
     const name = part.name.toLowerCase(),
       [x, y] = part.bounds.center;
@@ -230,6 +233,7 @@
   const standard = new WeakMap(),
     sprint = new WeakMap();
   function bind(layer, running = false) {
+    if (layer.bindSource) return bind(layer.bindSource, running);
     const bound = running ? sprint : standard;
     if (bound.has(layer)) return bound.get(layer);
     const { byId } = S.Body.anatomy(),
@@ -522,7 +526,9 @@
     }
   }
   function smoothSamples(v) {
-    return v.map((_, i) => [1, 4, 6, 4, 1].reduce((sum, k, j) => sum + k * v[loop(i - 2 + j, v.length)], 0) / 16);
+    return v.map(
+      (_, i) => [1, 4, 6, 4, 1].reduce((sum, k, j) => sum + k * v[loop(i - 2 + j, v.length)], 0) / 16,
+    );
   }
   const limbDirection = (pitch, lateral) => unit([Math.tan(lateral * deg), -1, Math.tan(pitch * deg)]);
   // During the recovery phase the heel may rise above the knee.
@@ -684,7 +690,9 @@
     const dx = leg.goal[0] - leg.h[0],
       dz = leg.goal[2] - leg.h[2] - z;
     return (
-      leg.floor + Math.sqrt(Math.max(0, dot(sub(leg.p, leg.h), sub(leg.p, leg.h)) - dx * dx - dz * dz)) - leg.h[1]
+      leg.floor +
+      Math.sqrt(Math.max(0, dot(sub(leg.p, leg.h), sub(leg.p, leg.h)) - dx * dx - dz * dz)) -
+      leg.h[1]
     );
   }
   function balance(f) {
@@ -899,7 +907,12 @@
     );
     const travel = displayStride(group) / 100;
     for (let side = 0; side < 2; side++)
-      rollFoot(track, side, side ? (group.motion.leftStance ?? group.motion.stance) : group.motion.stance, travel);
+      rollFoot(
+        track,
+        side,
+        side ? (group.motion.leftStance ?? group.motion.stance) : group.motion.stance,
+        travel,
+      );
     const frames = settle(track, walkway);
     motions.set(group, frames);
     return frames;

@@ -105,7 +105,7 @@
         (p.group.startsWith('hepatic') ||
           p.group === 'portal' ||
           ['FJ3644', 'FJ3647', 'FJ3443', 'FJ3421'].includes(p.key));
-      const code = branch ? 4 : p.key === 'FJ3149' ? 2 : p.group === 'urinary' ? 3 : 1;
+      const code = branch ? 4 : p.key === 'FJ3149' ? 2 : p.group === 'urinary' && p.key !== 'FJ3148' ? 3 : 1;
       if (code !== 1) spans.push({ code, start: head, end: head + n });
       for (let i = 0; i < n; i++) {
         const j = 12 * (i + head);
@@ -238,7 +238,7 @@
   function build() {
     if (cache) return cache;
     const data = B.anatomy(),
-      bladder = U.template(3);
+      bladder = U.reference();
     const detail = new Map([...U.anatomy(), bladder, ...stomachRows()].map((r) => [r.part.key, r]));
     const bins = Array.from({ length: 8 }, () => []);
     for (const p of data.parts) bins[bucket(p)]?.push(p);

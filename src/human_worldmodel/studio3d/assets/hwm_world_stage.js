@@ -18,7 +18,16 @@
     [0.06, 0, 0.04, 0, 0, 0.17, 1, 0.3],
     [0.07, 0, 0.07, 0, 0, 0, 0.45, 1],
   ];
-  const landmarks = ['FJ2811', 'FJ1433M', 'FJ2428', 'FJ1833', 'FJ2564', 'lung-right-upper', 'FJ2428', 'FJ2428'];
+  const landmarks = [
+    'FJ2811',
+    'FJ1433M',
+    'FJ2428',
+    'FJ1833',
+    'FJ2564',
+    'lung-right-upper',
+    'FJ2428',
+    'FJ2428',
+  ];
   function initial() {
     return {
       view: S.Footing.home(),
@@ -188,11 +197,25 @@
     let walkPose = null,
       referencePose = null;
     let selectedLeft = false;
-    function center(p, pose = walkPose) {
+    const tract = () => st.preset === 'tract' && !st.multi;
+    const flow = S.TractView.create(host, st, actions);
+    function volume(left = false) {
+      const run = left ? st.result.base : st.result.current;
+      const end = run.data.bladder[st.minute];
+      if (st.organs) return organs.volume(left) ?? end;
+      if (left) return end;
+      if (st.sequence && sequence.inset.beforeVoid()) {
+        const sample = run.samples.find((s) => s.at === st.minute);
+        if (sample) return sample.ml + sample.remaining;
+      }
+      return flow.volume() ?? end;
+    }
+    function center(p, pose = walkPose, left = false) {
       if (!p?.bounds) return null;
-      return pose && p.key ? rig.anchor(p, pose) : p.bounds.center;
+      return S.BodyTract.center(p, volume(left), pose, rig);
     }
     const body = B.create(el, {
+      tract: true,
       rig,
       fallback: () => actions.toast(t('기본 3D 보기로 전환했습니다.', 'Switched to software 3D.')),
     });
@@ -206,7 +229,7 @@
         return;
       }
       if (!cross) cross = S.Sections.create(host, st, choosePart);
-      cross.render();
+      cross.render(volume());
     }
     const pointers = new Map();
     let projection,
@@ -274,7 +297,12 @@
       );
       if (!l) return;
       if (!loupe) {
-        loupe = B.create($('loupe'), { rig, pixels: 255000, software: body.info().backend === 'Canvas 2D' });
+        loupe = B.create($('loupe'), {
+          tract: true,
+          rig,
+          pixels: 255000,
+          software: body.info().backend === 'Canvas 2D',
+        });
       }
       $('lens-layer').value = l.index;
       button('lens-power').textContent = l.power + '×';
@@ -330,6 +358,8 @@
         B.detailView(st.view, w, h, w * l.x, h * l.y, d, l.power),
         {
           levels: lensLayers[l.index],
+          bladder: volume(),
+          tractOnly: tract(),
           pose: walkPose,
           effects,
           arterialOnly: st.metric === 'sbp',
@@ -362,17 +392,20 @@
       lensFrame = 0;
       renderLens(signals(), false);
     }
-    let lastMulti = st.multi;
+    let lastMulti = st.multi,
+      lastTract = tract();
     function status() {
       if (st.pair || st.organs || st.section || st.lens) st.multi = false;
-      if (lastMulti !== st.multi) {
+      if (lastMulti !== st.multi || lastTract !== tract()) {
         lastMulti = st.multi;
+        lastTract = tract();
         actions.layersChanged();
       }
       multi.update();
       lensStatus();
       organs.update();
       host.dataset.section = String(!!st.section);
+      host.dataset.tract = String(tract());
       $('preset-name').textContent = st.section
         ? sectionLabel(t, st.section.axis)
         : name(st.preset === 'skeleton' ? 'bone' : st.preset);
@@ -465,6 +498,7 @@
       const { width: w, height: h, project } = projection;
       const invisible =
         !!st.section ||
+        tract() ||
         st.multi ||
         !!st.reach ||
         sequence.inset.active() ||
@@ -535,6 +569,7 @@
     }
     function render() {
       if (covered || !st.active || disposed || !el.clientWidth || !el.clientHeight) return;
+      flow.tick();
       const effects = signals();
       stride.update();
       const hadReach = !!st.reach;
@@ -550,8 +585,14 @@
           ? sequence.pose(true)
           : reach.pose(true) || rig.walk(stride.pose(true))
         : null;
-      if (fitted?.key && (st.stride || st.reach || st.sequence) && !st.section)
-        framePoint(center(fitted, selectedLeft && st.pair ? referencePose : walkPose));
+      if (
+        fitted?.key &&
+        (st.stride || st.reach || st.sequence || fitted.key === S.BodyTract.bladder) &&
+        !st.section
+      )
+        framePoint(
+          center(fitted, selectedLeft && st.pair ? referencePose : walkPose, selectedLeft && st.pair),
+        );
       const quick = coarse || stride.moving() || reach.moving() || sequence.moving();
       const poses = [referencePose, walkPose];
       let camera = st.view;
@@ -573,6 +614,8 @@
           mini?.cameras[1] ?? camera,
           {
             levels: st.levels,
+            bladder: volume(),
+            tractOnly: tract(),
             systems: st.multi ? multi.panes() : null,
             pose: walkPose,
             effects,
@@ -583,6 +626,7 @@
             reference: st.pair
               ? {
                   pose: referencePose,
+                  bladder: volume(true),
                   camera: mini?.cameras[0],
                   beat: st.referenceBeat,
                   breath: st.referenceBreath,
@@ -606,6 +650,7 @@
       if (st.organs) organs.render(poses, quick);
       ground.update(projection, poses, quick || st.playing);
       if (st.multi) multi.position(projection, center(st.part));
+      flow.aim(projection, center, body.find);
       sequence.annotate(projection, body, walkPose);
       airflow.update(projection, walkPose, referencePose);
       renderLens(effects, quick || draggingLens);
@@ -661,7 +706,15 @@
     function startMotion() {
       if (covered) return;
       airflow.resume();
-      if (animating() && !st.suspended && !dialog.open && !frameId && st.active && !document.hidden && !disposed) {
+      if (
+        animating() &&
+        !st.suspended &&
+        !dialog.open &&
+        !frameId &&
+        st.active &&
+        !document.hidden &&
+        !disposed
+      ) {
         last = 0;
         frameId = requestAnimationFrame(tick);
       }
@@ -708,7 +761,8 @@
         h = el.clientHeight;
       if (!w || !h) return;
       const zoom =
-        Math.min(w / (upper ? 0.873 : 1.08), h / (upper ? 0.9 : 1.455)) / B.frame(B.initialView(), w, h).scale;
+        Math.min(w / (upper ? 0.873 : 1.08), h / (upper ? 0.9 : 1.455)) /
+        B.frame(B.initialView(), w, h).scale;
       st.view = { ...B.initialView(), yaw: upper ? 1.12 : -0.8, pitch: upper ? -0.145 : -0.137, zoom };
       framePoint(upper ? [0, 0.953, 0.058] : [0, 0.66, 0.085]);
       fitted = null;
@@ -717,14 +771,14 @@
       const s = st.section;
       if (!s) return;
       const { axis, at, flip } = s;
-      const target = [0, axis === 0 ? 1.256 : 1.238, axis === 1 ? 0.02 : 0];
+      const target = tract() ? [0, 0.987, 0.007] : [0, axis === 0 ? 1.256 : 1.238, axis === 1 ? 0.02 : 0];
       target[axis] = at / 1000;
       if (align) {
         const { yaw, pitch, zoom } = sections[axis];
         Object.assign(st.view, {
           yaw: yaw + (flip && axis !== 1 ? Math.PI : 0),
           pitch: flip && axis === 1 ? -pitch : pitch,
-          zoom: axis === 1 && at > 1490 ? 4.85 : zoom,
+          zoom: tract() ? (axis === 1 ? 6.44 : 3.64) : axis === 1 && at > 1490 ? 4.85 : zoom,
         });
         st.pan = false;
       }
@@ -754,7 +808,7 @@
         const s = st.section;
         st.section = {
           axis,
-          at: s?.axis === axis ? s.at : sections[axis].start,
+          at: s?.axis === axis ? s.at : tract() ? [0, 896, 0][axis] : sections[axis].start,
           flip: s?.axis === axis && s.flip,
           original: s?.original ?? { ...st.view },
           pan: s?.pan ?? st.pan,
@@ -790,7 +844,7 @@
       }
       const v = st.view;
       const point = B.frame(v, panelWidth(), el.clientHeight);
-      framePoint(center(p, selectedLeft && st.pair ? referencePose : walkPose));
+      framePoint(center(p, selectedLeft && st.pair ? referencePose : walkPose, selectedLeft && st.pair));
       v.zoom = clip(
         (((0.55 * Math.min(panelWidth(), el.clientHeight)) / point.scale) * v.zoom) / p.bounds.maxExtent,
         1.35,
@@ -838,7 +892,10 @@
       const v = st.view;
       v.yaw = (v.yaw + dx) % (Math.PI * 2);
       v.pitch = clip(v.pitch + dy, -1.38, 1.38);
-      if (fitted) framePoint(center(fitted, selectedLeft && st.pair ? referencePose : walkPose));
+      if (fitted)
+        framePoint(
+          center(fitted, selectedLeft && st.pair ? referencePose : walkPose, selectedLeft && st.pair),
+        );
     }
     function pan(dx, dy) {
       if (st.organs) return organs.pan(dx, dy);
@@ -912,7 +969,8 @@
         lastTap = { pos, at: performance.now() };
       }
     }
-    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(type, release);
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      el.addEventListener(type, release);
     el.addEventListener(
       'wheel',
       (e) => {
@@ -948,6 +1006,7 @@
       if (st.lens && e.key.startsWith('Arrow')) finishLens();
     });
     function preset(k) {
+      st.organs = false;
       closeSection();
       st.lens = null;
       st.levels = B.presets[k].slice();
@@ -961,7 +1020,10 @@
         fitted = null;
         return;
       }
-      if (['deep', 'circulation'].includes(k) && st.view.zoom < 1.1 && k === 'deep') {
+      if (k === 'tract') {
+        st.view = { ...B.initialView(), yaw: -0.095, y: -0.126, zoom: 3.45 };
+        st.pan = false;
+      } else if (['deep', 'circulation'].includes(k) && st.view.zoom < 1.1 && k === 'deep') {
         st.view = { ...B.initialView(), zoom: 1.89, y: -0.369 };
       } else if (fitted || k === 'state' || st.view.zoom > 1.65) {
         st.view = S.Footing.home();
@@ -979,6 +1041,11 @@
       if (st.multi && !st.systems.includes('custom')) st.systems[2] = 'custom';
     }
     function slider(input) {
+      if (input.id === 'wt-progress') {
+        flow.choose(input.valueAsNumber);
+        render();
+        return true;
+      }
       if (multi.change(input)) {
         lastTap = null;
         render();
@@ -1045,6 +1112,7 @@
         toggle.setAttribute('aria-pressed', String(st.levels[i] > 0));
         toggle.querySelector('svg').outerHTML = icon(st.levels[i] ? 'show' : 'hide', 17);
         if (!st.section) $('preset-name').textContent = name('custom');
+        if (lastTract) status();
         for (const b of $('layers').querySelectorAll('.w-presets button,.w-only'))
           b.setAttribute('aria-pressed', 'false');
         makePins();
@@ -1055,6 +1123,18 @@
       return true;
     }
     function command(k) {
+      if (k === 'tract-before' || k === 'tract-after') {
+        flow.choose(k === 'tract-before' ? 0 : 100);
+        return true;
+      }
+      if (k === 'tract-kidney' || k === 'tract-bladder') {
+        const part = body.find(k === 'tract-bladder' ? 'FJ3149' : 'FJ3147');
+        st.part = null;
+        st.focus = -1;
+        if (fitted === part) preset('tract');
+        else centerPart(part);
+        return true;
+      }
       if (k === 'multi') {
         closeSection();
         st.lens = null;
@@ -1261,7 +1341,11 @@
     }
     const resize = new ResizeObserver(() => {
       // The initial observation normally follows an already sized sync().
-      if (st.active && !disposed && (projection?.width !== panelWidth() || projection?.height !== el.clientHeight))
+      if (
+        st.active &&
+        !disposed &&
+        (projection?.width !== panelWidth() || projection?.height !== el.clientHeight)
+      )
         render();
     });
     resize.observe(el);
@@ -1278,6 +1362,7 @@
       info: () => ({
         ...body.info(),
         paired: st.pair,
+        tract: flow.info(),
         systems: st.multi ? st.systems.slice() : null,
         organs: organs.info(),
         stride: stride.info(),
@@ -1285,7 +1370,12 @@
         reach: reach.info(),
         sequence: sequence.info(),
         section: st.section
-          ? { axis: st.section.axis, mm: st.section.at, flip: st.section.flip, plane: sectionPlane(st.section) }
+          ? {
+              axis: st.section.axis,
+              mm: st.section.at,
+              flip: st.section.flip,
+              plane: sectionPlane(st.section),
+            }
           : null,
         lens: st.lens && loupe ? { ...loupe.info(), ...st.lens } : null,
       }),

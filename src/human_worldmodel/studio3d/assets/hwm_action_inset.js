@@ -62,7 +62,10 @@
       hi = Math.max(...y),
       mid = (lo + hi) / 2;
     const range = Math.max(hi - lo, key === 'oxygen' ? 6 : key === 'bladder' ? 60 : 18);
-    const pairs = Array.from(y, (v, j) => [104 - ((m - start - j) * 100) / 30, 14 - (20 * (v - mid)) / range]);
+    const pairs = Array.from(y, (v, j) => [
+      104 - ((m - start - j) * 100) / 30,
+      14 - (20 * (v - mid)) / range,
+    ]);
     return {
       start,
       x: pairs.at(-1)[0],
@@ -144,7 +147,10 @@
       if (root.dataset.compact !== String(compact)) root.dataset.compact = String(compact);
       if (right.hidden === showReadings) right.hidden = !showReadings;
       if (card.style.width !== width + 'px') card.style.width = width + 'px';
-      const size = Math.min(Math.round(width * 0.991), Math.max(58, h - (h < 233 ? 118 : compact ? 148 : 199)));
+      const size = Math.min(
+        Math.round(width * 0.991),
+        Math.max(58, h - (h < 233 ? 118 : compact ? 148 : 199)),
+      );
       if (mesh.parentElement.style.height !== size + 'px') mesh.parentElement.style.height = size + 'px';
       if (review && review.sample !== r.sample) review = null;
       mode = selected || follow(r, track.current.run.events, frame.minute);
@@ -153,7 +159,9 @@
     }
     function metrics(node, run, m, key) {
       const label =
-          key === 'bladder' && run.samples.some((s) => s.at === m) ? t('배뇨 후 잔량', 'After void') : name(key),
+          key === 'bladder' && run.samples.some((s) => s.at === m)
+            ? t('배뇨 후 잔량', 'After void')
+            : name(key),
         value = V.value(key, run.data[key][m], key === 'bladder' ? 0 : 1);
       const history = trace(run.data, m, key);
       const stamp = at(run.start, history.start) + ' – ' + at(run.start, m);
@@ -210,7 +218,8 @@
         swap.title = limit;
       }
       card.dataset.clipped = String(clamp);
-      open.querySelector('strong').dataset.shell = t('외형 ', 'Shell ') + (volume < 40 ? '40' : '550') + ' mL';
+      open.querySelector('strong').dataset.shell =
+        t('외형 ', 'Shell ') + (volume < 40 ? '40' : '550') + ' mL';
       for (let i = 0; i < choice.length; i++) {
         choice[i].setAttribute('aria-pressed', String(i === selected));
         choice[i].dataset.current = String(i === mode);
@@ -239,9 +248,13 @@
         height = mesh.clientHeight;
       if (!width || !height) return;
       const volume = before ? ledger.renal.beforeVolume[m] : ledger.renal.volume[m];
-      const stamp = [mode, width, height, mode === 3 ? volume : 0, mode === 2 ? Math.round(st.beat * 15) : 0].join(
-        '/',
-      );
+      const stamp = [
+        mode,
+        width,
+        height,
+        mode === 3 ? volume : 0,
+        mode === 2 ? Math.round(st.beat * 15) : 0,
+      ].join('/');
       const opt = { ledger, t: m, mode, key: keys[mode], before, delta: false };
       if (stamp !== geometry) {
         renderer ??= S.Body.create(mesh, {
@@ -316,6 +329,7 @@
       select,
       info,
       active: () => !root.hidden,
+      beforeVoid: () => !root.hidden && before,
       key: () => keys[mode],
       metric: (i) => channels[i],
       dispose() {

@@ -35,7 +35,8 @@
     group: 'm3 7 9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',
     pair: 'M3 4h7v16H3zM14 4h7v16h-7z',
     sliders: 'M4 6h3m4 0h9M4 12h8m4 0h4M4 18h3m4 0h9M7 4h4v4H7zM12 10h4v4h-4zM7 16h4v4H7z',
-    targets: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M1 12h5m12 0h5M12 1v5m0 12v5M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+    targets:
+      'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M1 12h5m12 0h5M12 1v5m0 12v5M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
     show: 'M2 12q10-15 20 0-10 15-20 0ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
     hide: 'M3 3l18 18M7 7q-3 1-5 5 6 9 14 6m4-4 2-2Q17 4 11 5',
     portrait: 'M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M8 9v1m8-1v1M8 14q4 5 8 0',
@@ -159,6 +160,7 @@
     surface: pair('표면', 'Surface'),
     deep: pair('장기', 'Organs'),
     circulation: pair('순환', 'Circulation'),
+    tract: pair('비뇨기', 'Urinary tract'),
     bone: pair('골격', 'Skeleton'),
     muscle: pair('근육', 'Muscle'),
     custom: pair('사용자 설정', 'Custom'),
@@ -427,7 +429,11 @@
   function pairedValues(key, before, after, digits = key === 'steps' ? 0 : Math.max(1, D.metrics[key][1])) {
     const a = Number(before.toFixed(digits)),
       b = Number(after.toFixed(digits));
-    return { before: value(key, a, digits), after: value(key, b, digits), delta: difference(key, b - a, digits) };
+    return {
+      before: value(key, a, digits),
+      after: value(key, b, digits),
+      delta: difference(key, b - a, digits),
+    };
   }
   const unit = (key) => D.metrics[key][0];
   function strings(ko) {
@@ -436,7 +442,8 @@
     const eventName = (k) => (k === 'water' ? t('물', 'Water') : name(k));
     const eUnit = (k) => (k === 'sleep' ? t('시간', 'h') : D.events[k].unit);
     const info = (key) => t(...notes[key]);
-    const at = (start, n) => clock(start + n) + (start + n >= 1440 ? ' +' + Math.floor((start + n) / 1440) : '');
+    const at = (start, n) =>
+      clock(start + n) + (start + n >= 1440 ? ' +' + Math.floor((start + n) / 1440) : '');
     const portionValue = (e, v) => (e.offer ? Number(v.toPrecision(5)) : v);
     const eventLine = (e) =>
       e.kind === 'asleep'
@@ -456,7 +463,9 @@
           (e.offer
             ? ' · ' + t('섭취 ', 'Taken ') + Number(((100 * e.duration) / e.offer.duration).toFixed(1)) + '%'
             : '') +
-          (e.earlier ? ' · ' + t('최근 ' + (e.earlier.length + 1) + '일', e.earlier.length + 1 + ' nights') : '') +
+          (e.earlier
+            ? ' · ' + t('최근 ' + (e.earlier.length + 1) + '일', e.earlier.length + 1 + ' nights')
+            : '') +
           (e.awake ? ' · ' + t('기상 후 ' + e.awake + '분', e.awake + ' min since waking') : '') +
           (e.rpm ? ' · ' + e.rpm + ' rpm' : '') +
           (e.kind === 'heat'
@@ -487,8 +496,16 @@
         ),
         'walk',
       ],
-      [t('러닝과 수분', 'Run & water'), t('30분 달리고 물 500mL', 'run for 30 min and drink 500 mL water'), 'run'],
-      [t('짧은 수면', 'Short sleep'), t('5시간 수면, 카페인 120mg', 'sleep 5 hours, 120 mg caffeine'), 'sleep'],
+      [
+        t('러닝과 수분', 'Run & water'),
+        t('30분 달리고 물 500mL', 'run for 30 min and drink 500 mL water'),
+        'run',
+      ],
+      [
+        t('짧은 수면', 'Short sleep'),
+        t('5시간 수면, 카페인 120mg', 'sleep 5 hours, 120 mg caffeine'),
+        'sleep',
+      ],
       [
         t('더운 날 라이딩', 'Hot ride'),
         t('32도에서 40분 자전거, 물 500mL', 'cycle for 40 min in 32 °C, drink 500 mL water'),
@@ -589,6 +606,7 @@
             <div id="w-surface" role="application" tabindex="0" aria-label="${t('3D 전신. 드래그 또는 방향키로 회전, 더블클릭으로 확대, 0으로 초기화', '3D body. Drag or use arrows to rotate, double-click to zoom, press 0 to reset')}"></div>
             <svg id="w-leaders" aria-hidden="true"></svg>
             <div id="w-pins"></div>
+            ${S.TractView.markup(t)}
             ${S.LayerViews.guides()}
             ${S.ActionInset.markup(t)}
             ${S.PairOrgans.markup(t)}
@@ -699,7 +717,9 @@
         if (vals[j] < vals[lo]) lo = j;
       }
       for (const k of [Math.min(lo, hi), Math.max(lo, hi)])
-        pts.push(+((k / run.n) * 62).toFixed(2) + ',' + (22 - ((vals[k] - low) / (high - low)) * 20).toFixed(2));
+        pts.push(
+          +((k / run.n) * 62).toFixed(2) + ',' + (22 - ((vals[k] - low) / (high - low)) * 20).toFixed(2),
+        );
     }
     return `<svg class="w-spark" aria-hidden="true" viewBox="0 0 62 24"><polyline fill="none" points="${pts.join(' ')}" stroke-width="1.65" stroke="currentColor" stroke-linejoin="round"/></svg>`;
   }
@@ -810,7 +830,12 @@
         after = D.cycleOffset(to);
       if (before !== after || JSON.stringify(from.cycleReading) !== JSON.stringify(to.cycleReading))
         different.push(
-          t('자전거 호흡 보정', 'Cycling breaths') + ' ' + before.toFixed(1) + ' → ' + after.toFixed(1) + ' /min',
+          t('자전거 호흡 보정', 'Cycling breaths') +
+            ' ' +
+            before.toFixed(1) +
+            ' → ' +
+            after.toFixed(1) +
+            ' /min',
         );
     }
     return different.join(' · ') || t('두 설정이 같습니다.', 'Identical profile inputs.');
@@ -950,11 +975,18 @@
     const { n } = result.current;
     const mode = st.plotMode || 'auto';
     let range = st.plot;
-    if (!range || range.key !== key || range.mode !== mode || range.result !== result || range.points !== points) {
+    if (
+      !range ||
+      range.key !== key ||
+      range.mode !== mode ||
+      range.result !== result ||
+      range.points !== points
+    ) {
       range = { key, mode, points, result, fit: mode === 'auto' ? fitMinutes(result, key, points) : null };
       st.plot = range;
     }
-    if (st.scrubbingChart && range.bounds && now >= range.bounds[0] && now <= range.bounds[1]) return range.bounds;
+    if (st.scrubbingChart && range.bounds && now >= range.bounds[0] && now <= range.bounds[1])
+      return range.bounds;
     if (range.fit) {
       // Expand to include a cursor moved from elsewhere (the global scrubber,
       // a time-specific prompt, or playback). Returning to the signal refits.

@@ -146,6 +146,8 @@
     const center = min.map((x, i) => 0.5 * (max[i] + x));
     return { ...row, xyz: positions, original, center, min, max };
   }
+  let shared;
+  const reference = () => (shared ??= template(3));
   // An affine family on the same connected template. Axial stretch is
   // larger at the dome. Exponents sum to 1 so the determinant is exact.
   function shape(row, volume) {
@@ -305,6 +307,7 @@
     measure,
     anatomy,
     template,
+    reference,
     shape,
     shell,
     distal,

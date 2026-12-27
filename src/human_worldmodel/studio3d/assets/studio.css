@@ -68573,3 +68573,139 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #hm-root #hm-locations .hm-park-links button {font-size:11.5px;}
  #hm-root #hm-locations .hm-park-links svg {display:none;}
 }
+
+/* Whole-body urinary state. Keep the central anatomy available to the
+   camera even while both readouts and a void scrubber are visible. */
+#w-tract {
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+  container-type:size;
+}
+#w-tract button, #wt-event {pointer-events:auto}
+#w-tract svg:not(.w-icon-svg){overflow:visible}
+#w-tract>svg{position:absolute;inset:0;width:100%;height:100%;color:#80d9d1}
+#w-tract>svg g+g{color:#f0be7a}
+#w-tract>svg path{stroke:currentColor;stroke-width:1;fill:none;opacity:.75}
+#w-tract>svg circle{fill:currentColor;stroke:#192537;stroke-width:1}
+#w-tract .wt-pin, #wt-event, #w-tract .wt-jump {
+  display:flex;
+  align-items:center;
+  background:#0d1e2cef;
+  border:1px solid #365063;
+  border-radius:11px;
+  box-shadow:0 7px 21px #03162338;
+  color:#e6f1fc;
+  gap:4px;
+}
+#w-tract .wt-pin {
+  position:absolute;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:start;
+  padding:10px 12px;
+  width:clamp(112px,21cqw,149px);
+  font-size:11px;
+  line-height:1.25;
+  --wt:#8de3da;
+}
+#w-tract .wt-pin:hover,#w-tract .wt-pin:focus-visible{border-color:var(--wt);background:#163245}
+#w-tract .wt-kidney{top:22%;left:1%}
+#w-tract .wt-bladder{top:53%;right:1%;--wt:#ffd399}
+#w-tract .wt-pin b{font-size:21px;font-weight:650;letter-spacing:-.02em}
+#w-tract .wt-pin span{color:var(--wt)}
+#w-tract .wt-pin small{font-size:12px;font-weight:560}
+#w-tract .wt-pin em{color:#bdd2de;font-size:11px;font-style:normal}
+#w-tract #wt-limit{color:#ffd399;font-weight:600}
+#wt-event, #wt-jumps{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  bottom:3%;
+  left:50%;
+  transform:translateX(-50%);
+}
+#wt-jumps{width:max-content;max-width:100%}
+#w-tract .wt-jump{font-size:12px;padding:7px 9px;white-space:nowrap;color:#aee6de}
+#w-tract .wt-jump:hover{border-color:#7dcec7}
+#w-tract .wt-prev svg{transform:rotate(180deg)}
+#wt-event{
+  width:min(94%,370px);
+  flex-direction:column;
+  padding:7px 8px;
+  font-size:12px;
+}
+#wt-event .wt-split{width:100%;display:flex;gap:7px;align-items:center}
+#wt-progress{flex:1;min-width:20px;width:20px;cursor:pointer;accent-color:#f7c683;margin:0}
+#w-tract .wt-side{padding:5px 8px;border-radius:7px;border:1px solid transparent;background:transparent;color:#c4d4e3;font-size:12px}
+#w-tract .wt-side[aria-pressed=true]{border-color:#976939;background:#3e3029;color:#ffdbab}
+#wt-summary{color:#e7ddd0}
+#w-tract[data-busy=true] #wt-jumps,
+#w-tract[data-busy=true] .wt-kidney{display:none}
+#w-tract[data-busy=true] .wt-bladder{top:14%}
+#w-tract[data-busy=true] #wt-event{bottom:10%}
+#hwm-world[data-tract=true] .w-guide{visibility:hidden}
+#hwm-world[data-tract=true] .w-frame::before{display:none}
+@container (max-width:530px){
+ #w-tract .wt-pin{width:min(28cqw,108px);padding:7px 6px;gap:2px;font-size:10px}
+ #w-tract .wt-pin small{font-size:11px}
+ #w-tract .wt-pin b{font-size:16px}
+ #w-tract .wt-pin em{font-size:10px}
+ #w-tract .wt-kidney{top:18%;left:0}
+ #w-tract .wt-bladder{top:54%;right:0}
+ #w-tract .wt-jump{font-size:11px;padding:7px 6px}
+ #wt-event,#wt-jumps{bottom:1%}
+ #wt-event{padding:4px 7px;width:min(96%,306px);gap:3px;font-size:11px}
+}
+@container (max-height:340px){
+ #w-tract .wt-pin{padding:5px;gap:1px}
+ #w-tract .wt-kidney{top:20%}
+ #w-tract .wt-pin b{font-size:14px}
+ #w-tract .wt-bladder{top:38%}
+ #w-tract .wt-pin em:not(#wt-limit){display:none}
+ #wt-event{padding:3px 6px;font-size:10px;gap:1px;bottom:0}
+ #wt-summary{line-height:1.1}
+ #w-tract .wt-side{padding:3px 4px;font-size:11px}
+}
+#w-tract #wt-summary{font:inherit;line-height:1.25;white-space:nowrap}
+#w-tract[data-picked=true] #wt-event{bottom:64px}
+#w-tract .wt-bladder small{line-height:1.16}
+#w-tract[data-picked=true] .wt-bladder{top:max(48px,12%)}
+#w-tract[data-busy=true]:not([data-picked=true]) #wt-event{bottom:2%}
+@container (max-height:341px){
+ #w-tract .wt-kidney{top:46px}
+ #w-tract .wt-bladder,#w-tract[data-busy=true] .wt-bladder{top:46px;gap:1px}
+ #w-tract .wt-pin{font-size:9px}
+ #w-tract .wt-pin small{font-size:10px}
+ #w-tract .wt-pin span{white-space:nowrap}
+ #w-tract[data-picked=true] #wt-event{bottom:58px}
+ #w-tract[data-picked=true] #wt-summary{display:none}
+ #w-tract .wt-jump{font-size:10px;padding:5px}
+}
+@container (max-height:225px){
+ #w-tract .wt-kidney{display:none}
+ #w-tract[data-picked=true] .wt-bladder{display:none}
+ #w-tract #wt-event{max-width:81%;padding:2px 4px}
+ #w-tract .wt-side{font-size:10px;line-height:1.1}
+ #w-tract #wt-summary{font-size:10px}
+ #w-tract #wt-jumps{bottom:0}
+}
+
+#w-tract #wt-sample{color:#a6d2ca;font-size:11px;line-height:1.25;white-space:nowrap}
+#w-tract #wt-fraction{color:#ffdaab}
+#w-tract .wt-pin em{overflow-wrap:anywhere}
+@container (max-width:530px) {
+ #w-tract #wt-sample{font-size:10px}
+ #w-tract .wt-bladder{top:49%}
+}
+@container (max-height:370px) {
+ #w-tract #wt-sample{display:none}
+}
+@container (max-height:340px) {
+ #w-tract .wt-bladder{top:46px}
+}
