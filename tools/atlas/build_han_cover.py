@@ -7,7 +7,6 @@ the colouring of the outer model and the density of its planted trees.
 from __future__ import annotations
 
 import argparse
-import base64
 import hashlib
 import json
 import subprocess
@@ -16,6 +15,11 @@ from tempfile import TemporaryDirectory
 from urllib.request import Request, urlopen
 
 import numpy as np
+
+if __package__:
+    from . import han_raster
+else:
+    import han_raster
 
 OUT = (
     Path(__file__).resolve().parents[2]
@@ -91,7 +95,9 @@ def build(cache):
         "step": BLOCK / 12000,
         "width": W // BLOCK,
         "height": H // BLOCK,
-        "grid": base64.b64encode(packed.tobytes()).decode("ascii"),
+        "encoding": "rans12",
+        "count": packed.size,
+        "stream": han_raster.encode(packed.tobytes(), 1),
     }
     return (
         f"// {CREDIT}\n"

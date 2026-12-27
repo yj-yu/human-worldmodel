@@ -1365,6 +1365,17 @@ for (const key of ['nodeul', 'seonyudo']) {
   assert.ok(trees.count > 20000);
   const sample = metro.cover(g);
   assert.equal(sample.pixels.length, 4 * sample.width * sample.height);
+  // Recover every original aggregate from the actual RGBA texture.
+  const treesAndBuildings = Buffer.alloc(sample.width * sample.height);
+  for (let i = 0; i < treesAndBuildings.length; i++) {
+    const at = i * 4;
+    treesAndBuildings[i] = 16 * (sample.pixels[at] / 17) + sample.pixels[at + 1] / 17;
+  }
+  assert.equal(
+    require('node:crypto').createHash('sha256').update(treesAndBuildings).digest('hex'),
+    '9516446efd343b834e56b9cc6dd7016fa167cd9c51f1826a095440730c6da7ef',
+  );
+
   const uv = sample.crop;
   const [lat, lon] = g.data.origin;
   near((uv[0] + (126.9856 - lon) * g.data.units[0] * uv[2]) * sample.width, 278.4);

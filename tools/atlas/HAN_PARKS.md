@@ -93,7 +93,7 @@ The sites share 5,183 envelopes. The database holds 38,156 in total. These count
 
 [The builder](build_han_blocks.py) reads 102 tiles by byte range at zoom level 14 of the [pinned archive](https://tiles.overturemaps.org/2026-12-16.0/buildings.pmtiles). It verifies their concatenated SHA-256 before decoding, in Hilbert order. It excludes underground features, raised parts and complex geometries with courtyards. Duplicate IDs keep the largest available shape, which may still be clipped. It inverts Web Mercator and makes a minimum-area oriented rectangle, reduced towards the footprint area. This is a visual approximation. A distance filter favours larger or taller shapes out to 7.55 km. Quantized shapes must be covered by land and miss the local outlines, selected parks, railway and road buffers. Small gaps, omission of recent buildings and disagreements between releases remain possible.
 
-`rect8` is a base64 string of eight-byte records. Bytes 0–1 and 2–3 are little-endian unsigned integers. Their high bits select Nodeul and Seonyudo respectively. Subtract 16,384 from the lower 15 bits to get x east and z south in the shared frame. Recover degrees as `longitude = origin[1] + x / units[0]` and `latitude = origin[0] - z / units[1]`. Byte 4 is the long side and the lower seven bits of byte 5 the short side in metres. The high bit of byte 5 flags a height based on levels. The lower seven bits of byte 6 give the long-axis angle from east towards south in units of π/128. Its high bit marks the East Asian source. Byte 7 gives height in metres, or zero when missing.
+The map's database download includes `blocks.records` as before. This `rect8` field is a Base64 string of eight-byte records. Bytes 0–1 and 2–3 are little-endian unsigned integers. Their high bits select Nodeul and Seonyudo respectively. Subtract 16,384 from the lower 15 bits to get x east and z south in the shared frame. Recover degrees as `longitude = origin[1] + x / units[0]` and `latitude = origin[0] - z / units[1]`. Byte 4 is the long side and the lower seven bits of byte 5 the short side in metres. The high bit of byte 5 flags a height based on levels. The lower seven bits of byte 6 give the long-axis angle from east towards south in units of π/128. Its high bit marks the East Asian source. Byte 7 gives height in metres, or zero when missing.
 
 ### Land cover
 
@@ -124,6 +124,24 @@ node tests/han_transit.cjs
 The six pinned Overpass queries were independently repeated using a second cache. Both builds emitted the same uncompressed file (SHA-256 `84c3bb4c6d3a4207bf2bbbe83ed25a361b497759675983ba4a1d2b9739d4485e`). The `xy1` build below has SHA-256 `c56c595753824397feb84c77aa0ce670061cabbf50e54df49b9bf183ea07b882`. An all-pairs reference tests shortest paths between **fractional** positions on the graph. An independent sequence of 13.25 m increments checks the shared walking solver after an unfinished mixed indoor and outdoor minute.
 
 ### Distribution encoding
+
+The building and WorldCover modules use `rans12` for transport. The
+[Python codec](han_raster.py) and the [browser reader](../../src/human_worldmodel/studio3d/assets/hwm_han_metro.js)
+recover the same bytes. Pass `layer["stream"]`, `layer["count"]` and
+a stride of 8 (buildings) or 1 (cover) to `han_raster.decode`. The last
+field of the downloaded ODbL building table is the original `records`
+string, so external tools can continue to use the published layout.
+
+The encoder first differences the unsigned 16-bit building southings,
+keeping the high bit and wrapping at 65,536. It uses one byte-oriented
+range asymmetric numeral system (rANS) state, with a histogram of 4,096
+slots per byte column. The stream contains the 32-bit initial state,
+256 unsigned 16-bit counts per column (all little-endian), then refill
+bytes. Decode rows in order, from the first column to the last.
+The reader checks the header, row count, final state and exhaustion of
+the bytes. Tests compare the original building records and every land
+cover byte by digest, including the JavaScript export and GPU input.
+
 
 The `xy1` representation keeps the individual `ways`, crossing records, origins and units as JSON. The large tables use one Base64 string each. Read signed integers as zigzag values in unsigned, little-endian groups of seven bits, with the high bit indicating continuation. Each row starts with the number of coordinate pairs. The optional header depends on the table.
 

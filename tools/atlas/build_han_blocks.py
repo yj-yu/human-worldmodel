@@ -7,7 +7,6 @@ See HAN_PARKS.md for attribution and precision. The viewer stays offline.
 from __future__ import annotations
 
 import argparse
-import base64
 import functools
 import gzip
 import hashlib
@@ -23,9 +22,10 @@ from pmtiles.reader import Reader
 from pmtiles.tile import zxy_to_tileid
 
 if __package__:
-    from . import han_codec
+    from . import han_codec, han_raster
 else:
     import han_codec
+    import han_raster
 
 ASSETS = Path(__file__).resolve().parents[2] / "src/human_worldmodel/studio3d/assets"
 OUT = ASSETS / "hwm_han_blocks.js"
@@ -292,7 +292,7 @@ def pack(data, rows):
             "floor counts",
         )
     print("unique", len(packed), "shared", int((n & s).sum()))
-    return base64.b64encode(packed[order].tobytes()).decode("ascii")
+    return packed[order].tobytes()
 
 
 def build(cache):
@@ -308,7 +308,9 @@ def build(cache):
         "licence": "ODbL 1.0",
         "release": RELEASE,
         "format": "rect8",
-        "records": blob,
+        "encoding": "rans12",
+        "count": len(blob) // 8,
+        "stream": han_raster.encode(blob, 8),
     }
     return (
         f"// {CREDIT}. Derivative database under ODbL 1.0.\n"

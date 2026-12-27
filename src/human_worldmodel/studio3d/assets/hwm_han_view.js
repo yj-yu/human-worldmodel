@@ -1409,7 +1409,7 @@
           licence,
           ...S.HanData,
           spans: S.HanSpans,
-          blocks: S.HanBlocks,
+          blocks: S.HanMetro.exportBlocks(),
         });
         return save(new Blob([data], { type: 'application/json' }), 'seoul-islands-osm.json');
       }

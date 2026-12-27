@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.atlas import han_codec
+from tools.atlas import han_codec, han_raster
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "src/human_worldmodel/studio3d/assets/hwm_han_data.js"
@@ -163,12 +163,46 @@ def test_han_bridge_database_preserves_separate_crossings():
     )
 
 
+def scene_bytes(layer, stride, digest):
+    assert layer["encoding"] == "rans12"
+    stream = layer["stream"]
+    raw = han_raster.decode(stream, layer["count"], stride)
+    # Hash the actual pre-compression raster and records, including all flags.
+    assert hashlib.sha256(raw).hexdigest() == digest
+    assert han_raster.encode(raw, stride) == stream
+    assert len(stream) < len(raw)
+    return raw
+
+
+def test_han_scenery_coder_preserves_all_symbols_and_rejects_incomplete_data():
+    for stride, data in [
+        (1, b"\x00" * 2048),
+        (1, bytes(range(256))),
+        (1, bytes(range(255)) + b"\x0a" * 31_000),
+        (8, bytes(range(256)) + bytes(reversed(range(256)))),
+        (8, b"\x01\x80\xff\xff\x08\x06\x7f\x00" + bytes(8)),
+    ]:
+        count = len(data) // stride
+        packed = han_raster.encode(data, stride)
+        assert han_raster.decode(packed, count, stride) == data
+        wire = base64.b64decode(packed)
+        for bad in (b"", wire[:-1], wire + bytes(1), wire[:4] + b"\xff\xff" + wire[6:]):
+            with pytest.raises(ValueError, match="scenery"):
+                han_raster.decode(base64.b64encode(bad), count, stride)
+    with pytest.raises(ValueError, match="scenery"):
+        han_raster.encode(b"short", 8)
+    with pytest.raises(ValueError, match="scenery"):
+        han_raster.decode(packed, 100_000_000, 8)
+
+
 def test_overture_envelopes_have_reversible_site_and_source_flags():
     db = read_layer("Blocks")
     assert db["release"] == "2026-12-16.0"
     assert "OpenStreetMap" in db["credit"] and "8174931" in db["credit"]
     assert db["format"] == "rect8" and db["licence"] == "ODbL 1.0"
-    blob = base64.b64decode(db["records"], validate=True)
+    blob = scene_bytes(
+        db, 8, "0e10ff832d154fa6ef38397d5a30e5781ae347b0d02e3cb0bde14392e74a5f8c"
+    )
     assert len(blob) == 38156 * 8
     seen = [0, 0, 0]
     origins = [0, 0]
@@ -194,7 +228,9 @@ def test_overture_envelopes_have_reversible_site_and_source_flags():
 
 def test_worldcover_grid_matches_seoul_landmarks_and_has_bounded_fractions():
     field = read_layer("Cover")
-    pixels = base64.b64decode(field["grid"], validate=True)
+    pixels = scene_bytes(
+        field, 1, "9516446efd343b834e56b9cc6dd7016fa167cd9c51f1826a095440730c6da7ef"
+    )
     assert len(pixels) == field["width"] * field["height"] == 384 * 288
     assert all((p >> 4) + (p & 15) <= 15 for p in pixels)
 

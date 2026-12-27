@@ -833,6 +833,11 @@ def test_han_river_walks_share_the_apartment_clock_and_work_offline(staged_page)
     database = json.loads(saved.value.path().read_text())
     assert "ODbL 1.0" in database["licence"] and database["nodeul"]["island"] == 270343281
     assert database["blocks"]["format"] == "rect8"
+    records = base64.b64decode(database["blocks"]["records"], validate=True)
+    assert hashlib.sha256(records).hexdigest() == (
+        "0e10ff832d154fa6ef38397d5a30e5781ae347b0d02e3cb0bde14392e74a5f8c"
+    )
+    assert "stream" not in database["blocks"]
     assert "8174931" in database["blocks"]["credit"]
     assert database["spans"]["bridges"]["worldcup"]["id"] == 19843816
     assert database["spans"]["bridges"]["seongsan"]["id"] == 972539091
