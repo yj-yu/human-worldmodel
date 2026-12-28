@@ -2251,18 +2251,33 @@
           b = (b * (1 - opacity) + color[2] * tint) * (1 - band) + 255 * band;
         }
         if (s.response?.oral && !prop) {
-          const {signals,codes}=s.response,
-            k=4*codes[buffer.ids[t]],
-            part=Math.sqrt(Math.min(1,Math.max(0,signals[k]))),
-            selected=signals[k+1],
-            blend=signals[k+2]*(.72+.18*selected),
-            dim=1-.36*signals[k+3]*(1-selected),
-            gray=.27*r+.6*g+.13*b,
-            lum=(25.5+1.16*gray)*blend,
-            quiet=1-.85*blend;
-          r=dim*(quiet*(.54*gray+5)+lum*(.19+.81*part));
-          g=dim*(quiet*(.77*gray+12)+lum*(.61+.01*part));
-          b=dim*(quiet*(.91*gray+20)+lum*(.85-.74*part));
+          const { signals, codes } = s.response,
+            ids = buffer.ids,
+            id = ids[t],
+            k = 4 * codes[id],
+            part = Math.sqrt(Math.min(1, Math.max(0, signals[k]))),
+            selected = signals[k + 1],
+            blend = signals[k + 2] * (0.72 + 0.18 * selected),
+            dim = 1 - 0.36 * signals[k + 3] * (1 - selected),
+            gray = 0.27 * r + 0.6 * g + 0.13 * b,
+            lum = (25.5 + 1.16 * gray) * blend,
+            quiet = 1 - 0.85 * blend,
+            dr = 0.19 + 0.81 * part,
+            dg = 0.61 + 0.01 * part,
+            db = 0.85 - 0.74 * part;
+          r = dim * (quiet * (0.54 * gray + 5.1) + lum * dr);
+          g = dim * (quiet * (0.77 * gray + 12.495) + lum * dg);
+          b = dim * (quiet * (0.91 * gray + 19.89) + lum * db);
+          if (selected) {
+            // As in the atlas shader, use the neighbouring part IDs
+            // within this depth layer. Never wrap to the opposite edge.
+            const edge = (t % w && ids[t - 1] !== id) || (t % w < w - 1 && ids[t + 1] !== id) ||
+              (t >= w && ids[t - w] !== id) || (t < ids.length - w && ids[t + w] !== id);
+            const rim = 255 * (0.045 + 0.052 * part + (edge ? 0.52 : 0));
+            r += rim * (0.45 + (dr - 0.45) * part);
+            g += rim * (0.77 + (dg - 0.77) * part);
+            b += rim * (0.88 + (db - 0.88) * part);
+          }
         } else if (s.response && !prop) {
           const signals = s.response.signals,
             k = 4 * s.response.codes[buffer.ids[t]],
@@ -2331,12 +2346,15 @@
     }
     finish?.resolve(image, selection);
   }
-  // Keep diagnostic palettes, cut planes and study-specific surfaces
-  // out of the material pass. Check both panes before selecting a backend.
+  // The moving meal marker shares atlas surfaces and part IDs. Its
+  // digestive route uses an index subset, so it can use the same depth
+  // pass. Keep other diagnostic palettes and custom organ shaders separate.
   function plainAtlas(s) {
+    const tracer = s.liveMotion && (s.response?.oral || !s.response);
     return !s.depthRay && !s.regional && !s.tissues && !s.arch && !s.arteries && !s.spot &&
-      !s.response && !s.delta && !s.meal && !s.heart && !s.pedaling && !s.hand && !s.achilles &&
-      !s.limb && (!s.pose || s.liveMotion) && !s.voidFrame && !s.gastricOpen && !s.gutMode && !s.aperture &&
+      (!s.response || tracer) && !s.delta && !s.meal && !s.heart && !s.pedaling && !s.hand && !s.achilles &&
+      !s.limb && (!s.pose || s.liveMotion) && !s.voidFrame && !s.gastricOpen && !s.aperture &&
+      (!s.gutMode || (tracer && s.gutMode === 'route' && !s.wave)) &&
       !s.window3d && (!s.plane || (!s.plane[0] && !s.plane[1] && !s.plane[2] && s.plane[3] > 0));
   }
   function softwareRenderer(canvas, layers, overlay, rig) {

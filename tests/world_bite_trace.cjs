@@ -187,3 +187,113 @@ close(partial.released * 7, partial.stored * 3);
 close(partial.released, partial.current[5].tag);
 close(partial.urine.ml, part.b.source.renal.beforeVolume[80] * 0.3);
 close(Tr.at(part.b, 210).voided, partial.released + Tr.at(part.b, 210).released);
+
+// Exercise both complete ID buffers on the paired, seated atlas. No
+// timing threshold is appropriate here. Profiling lives in benchmark_body.
+{
+  const surface = S.Body,
+    rig = S.ReachRig,
+    seat = S.SitMotion.transfer('rise', 0);
+  let panes = [];
+  const ctx = {
+    createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+    putImageData: ({ data }, x) => {
+      panes[Number(x > 0)] = data.slice();
+    },
+  };
+  function canvas() {
+    return {
+      style: {},
+      setAttribute() {},
+      remove() {},
+      getContext: (n) => (n === '2d' ? ctx : null),
+      cloneNode: canvas,
+    };
+  }
+  const host = {
+    clientWidth: 346,
+    clientHeight: 320,
+    ownerDocument: { createElement: canvas },
+    appendChild() {},
+  };
+  const create = (studio) =>
+    surface.create(host, {
+      software: true,
+      studio,
+      rig,
+      digestive: true,
+      thorax: true,
+      tract: true,
+      pixels: 116000,
+    });
+  const plain = create(false),
+    refined = create(true);
+  const picks = (view) => {
+    const { w, h, columns } = view.info();
+    assert.equal(columns, 2);
+    return Uint16Array.from(
+      { length: w * h },
+      (_, i) =>
+        view.pick(
+          (((i % w) + 0.5) * host.clientWidth) / w,
+          ((Math.floor(i / w) + 0.5) * host.clientHeight) / h,
+        )?.id || 0,
+    );
+  };
+  function show(view, site, minute, depth, natural = false) {
+    const camera = { ...surface.initialView(), yaw: site === 5 ? 0.19 : -0.22, pitch: 0.04 };
+    const pane = (book) => {
+      const ml = book.source.renal.beforeVolume[minute];
+      const target =
+        site === 5
+          ? S.BodyTract.center(view.find(S.BodyTract.bladder), ml, seat, rig)
+          : S.GaitRig.point(seat.bones.subarray(0, 8), [0, 1.079, 0]);
+      const [x, y] = surface.frame(camera, 0.795, 1.825).project(target);
+      const opt = S.OralMap.options(book.days[minute], site, depth, seat, natural);
+      return {
+        ...opt,
+        liveMotion: true,
+        bladder: ml,
+        camera: { ...camera, x: 0.3975 - x, y: y - 0.9125, zoom: site === 5 ? 5.1 : 1.83 },
+      };
+    };
+    const l = pane(p.a),
+      r = pane(p.b);
+    view.draw(r.camera, { ...r, reference: l });
+    return panes.slice();
+  }
+  for (const [site, t, depth] of [
+    [0, 50, 1],
+    [1, 73, 2],
+    [5, 80, 2],
+  ]) {
+    const original = show(plain, site, t, depth),
+      expected = picks(plain);
+    const shaded = show(refined, site, t, depth);
+    assert.deepEqual(picks(refined), expected);
+    for (let i = 0; i < 2; i++) {
+      const difference = shaded[i].reduce((n, v, k) => n + (Math.abs(v - original[i][k]) >= 4), 0);
+      assert.ok(difference > 150, String(difference));
+    }
+    if (site === 5) {
+      const count = refined.find(S.BodyTract.bladder).id;
+      const left = refined.pick(86.5, 160),
+        right = refined.pick(259.5, 160);
+      assert.equal(left.id, count);
+      assert.equal(right.id, count);
+      const { w } = refined.info();
+      let n = 0,
+        m = 0;
+      expected.forEach((v, i) => {
+        if (v === count) i % w < w / 2 ? n++ : m++;
+      });
+      assert.ok(n > 0 && m > n);
+    }
+    const natural = show(refined, site, t, depth, true);
+    assert.deepEqual(picks(refined), expected);
+    assert.notDeepEqual(natural, shaded);
+    assert.deepEqual(show(refined, site, t, depth), shaded);
+  }
+  plain.dispose();
+  refined.dispose();
+}
