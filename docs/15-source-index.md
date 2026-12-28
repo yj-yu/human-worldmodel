@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 478건 · 논문 362건 · 책의 장 1건 · 데이터셋 79건 · 소프트웨어 2건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
+전체 480건 · 논문 362건 · 책의 장 1건 · 데이터셋 81건 · 소프트웨어 2건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -163,6 +163,8 @@
 | --- | --- | --- |
 | 2026 · 원자료 | Molina Arias · [Treadmill walking at prescribed strides per breath: kinematics, respiration, and gas exchange](https://doi.org/10.58032/agh/d5wlm0) · AGH University of Krakow · `10.58032/agh/d5wlm0` | 크라쿠프의 보행 자료로 환기량과 산소 소비를 비교하고 가슴 벨트와 3차원 움직임에서 들숨과 날숨의 방향을 예측했습니다. |
 | 2026 · 원자료 | Barrau · [Functional patterns of healthy human respiratory dynamics by 3D MR spirometry.](https://doi.org/10.1007/s00330-025-11838-0) · Eur Radiol · [PMID 40779164](https://pubmed.ncbi.nlm.nih.gov/40779164/) · [PMC12953252](https://pmc.ncbi.nlm.nih.gov/articles/PMC12953252/) · `10.1007/s00330-025-11838-0` | MRI의 호흡 중 폐 용적 변화를 3D 호흡 모형과 비교합니다. |
+| 2025 · 계수 설정 | Biancardi · [Breath-by-breath cardiometabolic data during lateral walking](https://doi.org/10.60895/redata/gxgohs) · Repositorio de datos abiertos de investigación de Uruguay · `10.60895/redata/gxgohs` | 측면 걷기 자료의 참가자 번호 24개로 분 단위 폐의 산소 섭취와 이산화탄소 배출 관계를 학습했다. |
+| 2025 · 결과 비교 | Torres · [Breath-by-breath cardiometabolic data during walking and tango walk at self-selected speed](https://doi.org/10.60895/redata/mzjkha) · Repositorio de datos abiertos de investigación de Uruguay · `10.60895/redata/mzjkha` | 보행과 탱고 자료 17개 기록에서 호흡 모형을 다시 학습하지 않고 적용했다. 급격한 변화와 전체 결과를 함께 비교했다. |
 | 2025 · 결과 비교 | Lee · [Ventilatory Responses to Progressive Treadmill Speeds in Women: A Comparative Analysis of Nasal, Oral, and Oronasal Breathing Conditions.](https://doi.org/10.3390/ijerph22050718) · Int J Environ Res Public Health · [PMID 40427834](https://pubmed.ncbi.nlm.nih.gov/40427834/) · [PMC12111123](https://pmc.ncbi.nlm.nih.gov/articles/PMC12111123/) · `10.3390/ijerph22050718` | 표 3의 단계별 운동에서 여성 10명의 환기 반응과 비교합니다. |
 | 2025 · 결과 비교 | Chiba · [Kyphotic Posture Reduces Respiratory Efficiency During Walking and Running.](https://doi.org/10.7759/cureus.93367) · Cureus · [PMID 41164020](https://pubmed.ncbi.nlm.nih.gov/41164020/) · [PMC12558834](https://pmc.ncbi.nlm.nih.gov/articles/PMC12558834/) · `10.7759/cureus.93367` | 중립 자세의 젊은 남성 10명에게서 휴식과 걷기 중 호흡수를 대조합니다. |
 | 2024 · 결과 비교 | Engeroff · [FFP2 induced breathing resistance does not affect metabolism and well-being during brisk walking and stair climbing - a randomized controlled trial.](https://doi.org/10.1186/s12995-024-00428-3) · J Occup Med Toxicol · [PMID 39075603](https://pubmed.ncbi.nlm.nih.gov/39075603/) · [PMC11285407](https://pmc.ncbi.nlm.nih.gov/articles/PMC11285407/) · `10.1186/s12995-024-00428-3` | 표 2·3의 마스크를 쓰지 않은 조건에서 호흡수 변화를 확인합니다. |

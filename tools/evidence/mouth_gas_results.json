@@ -1,0 +1,883 @@
+{
+  "plan": "289e495b006aa425600cd4202635f090133b869d",
+  "source": {
+    "lateral": {
+      "doi": "10.60895/redata/gxgohs",
+      "file": 2307,
+      "files": 51,
+      "codes": 24,
+      "sha256": "8eaf2e099535c82f58ee183f20b347c290fda9680e4bf2cea7c62ddd244d2919"
+    },
+    "walk": {
+      "doi": "10.60895/redata/mzjkha",
+      "file": 2273,
+      "files": 17,
+      "codes": 17,
+      "sha256": "ca5d15bd52d377b058a162e7dd3fdcd23d30791370c934d7b531a05c337774b9"
+    }
+  },
+  "dry_fraction": 0.826238365,
+  "main": {
+    "parameters": {
+      "ratio": 1.004238405,
+      "lag": [
+        0.868638809,
+        0.145284695
+      ],
+      "prior_c": 0.999943986,
+      "forecast": [
+        0.489177858,
+        0.51791169
+      ]
+    },
+    "held_out": {
+      "counts": {
+        "files": 51,
+        "codes": 24,
+        "rows": 44711,
+        "tied": 4,
+        "restarts": 0,
+        "starts": 51,
+        "before": 0,
+        "gap": 61,
+        "missing_flux": 0,
+        "missing_expired": 0,
+        "usable": 44595,
+        "bins": 1982,
+        "few": 37,
+        "short": 53,
+        "complete": 1892,
+        "isolated": 88,
+        "pairs": 1804,
+        "paired_codes": 24,
+        "paired_files": 51
+      },
+      "all": {
+        "pairs": 1804,
+        "files": 51,
+        "codes": 24,
+        "errors": {
+          "fixed": {
+            "mae": 117.069613381,
+            "bias": -111.805973078,
+            "rmse": 168.329124948
+          },
+          "ratio": {
+            "mae": 71.736454386,
+            "bias": 6.143872203,
+            "rmse": 104.349586406
+          },
+          "lag": {
+            "mae": 67.443217558,
+            "bias": 9.563774801,
+            "rmse": 99.145821369
+          },
+          "carry": {
+            "mae": 148.832206207,
+            "bias": -29.243183372,
+            "rmse": 225.637900143
+          },
+          "prior_c": {
+            "mae": 148.882294426,
+            "bias": -29.262197092,
+            "rmse": 225.664809609
+          },
+          "forecast": {
+            "mae": 147.686443669,
+            "bias": -21.093680529,
+            "rmse": 221.688596085
+          }
+        },
+        "lag_minus_ratio": {
+          "mean": -4.293236828,
+          "improved": 17,
+          "ties": 0,
+          "omit_one": [
+            -4.703880982,
+            -3.592415453
+          ],
+          "resampled95": [
+            -6.780731195,
+            -1.996086081
+          ]
+        },
+        "forecast_minus_carry": {
+          "mean": -1.145762537,
+          "improved": 15,
+          "ties": 0,
+          "omit_one": [
+            -2.149894825,
+            -0.228301034
+          ],
+          "resampled95": [
+            -4.81931783,
+            2.741579526
+          ]
+        }
+      },
+      "rise": {
+        "pairs": 450,
+        "files": 50,
+        "codes": 24,
+        "errors": {
+          "ratio": {
+            "mae": 76.894520005,
+            "bias": 43.890755407,
+            "rmse": 101.489607797
+          },
+          "lag": {
+            "mae": 67.578518265,
+            "bias": 8.303810439,
+            "rmse": 93.734089776
+          }
+        },
+        "lag_minus_ratio": {
+          "mean": -9.316001739,
+          "improved": 16,
+          "ties": 0,
+          "omit_one": [
+            -11.436312731,
+            -7.96389694
+          ],
+          "resampled95": [
+            -18.001797502,
+            0.159766889
+          ]
+        }
+      },
+      "fall": {
+        "pairs": 362,
+        "files": 49,
+        "codes": 24,
+        "errors": {
+          "ratio": {
+            "mae": 68.582483191,
+            "bias": -42.535318134,
+            "rmse": 94.994363759
+          },
+          "lag": {
+            "mae": 55.847333317,
+            "bias": 7.399285163,
+            "rmse": 76.729465906
+          }
+        },
+        "lag_minus_ratio": {
+          "mean": -12.735149874,
+          "improved": 15,
+          "ties": 0,
+          "omit_one": [
+            -16.116712784,
+            -9.03076468
+          ],
+          "resampled95": [
+            -30.185011382,
+            4.222417421
+          ]
+        }
+      },
+      "middle": {
+        "pairs": 992,
+        "files": 51,
+        "codes": 24,
+        "errors": {
+          "ratio": {
+            "mae": 71.910553675,
+            "bias": 1.995635737,
+            "rmse": 112.885247902
+          },
+          "lag": {
+            "mae": 71.849517551,
+            "bias": 9.060528218,
+            "rmse": 111.791745395
+          }
+        },
+        "lag_minus_ratio": {
+          "mean": -0.061036123,
+          "improved": 10,
+          "ties": 0,
+          "omit_one": [
+            -0.381112434,
+            0.375917255
+          ],
+          "resampled95": [
+            -2.336289398,
+            2.063624492
+          ]
+        }
+      }
+    },
+    "transfer": {
+      "counts": {
+        "files": 17,
+        "codes": 17,
+        "rows": 8170,
+        "tied": 1,
+        "restarts": 2,
+        "starts": 19,
+        "before": 0,
+        "gap": 50,
+        "missing_flux": 0,
+        "missing_expired": 0,
+        "usable": 8100,
+        "bins": 464,
+        "few": 40,
+        "short": 27,
+        "complete": 397,
+        "isolated": 48,
+        "pairs": 349,
+        "paired_codes": 17,
+        "paired_files": 17
+      },
+      "all": {
+        "pairs": 349,
+        "files": 17,
+        "codes": 17,
+        "errors": {
+          "fixed": {
+            "mae": 43.236232138,
+            "bias": -32.188428113,
+            "rmse": 69.955808417
+          },
+          "ratio": {
+            "mae": 51.056837963,
+            "bias": 36.577965636,
+            "rmse": 71.813399464
+          },
+          "lag": {
+            "mae": 51.182779406,
+            "bias": 37.484918391,
+            "rmse": 70.409425672
+          },
+          "carry": {
+            "mae": 64.295038697,
+            "bias": -23.540221874,
+            "rmse": 103.322280465
+          },
+          "prior_c": {
+            "mae": 64.298379905,
+            "bias": -23.561933892,
+            "rmse": 103.326556379
+          },
+          "forecast": {
+            "mae": 66.87451213,
+            "bias": -3.793364672,
+            "rmse": 101.508131377
+          }
+        },
+        "lag_minus_ratio": {
+          "mean": 0.125941443,
+          "improved": 6,
+          "ties": 0,
+          "omit_one": [
+            -0.139033303,
+            0.505256167
+          ],
+          "resampled95": [
+            -1.138289605,
+            1.329817475
+          ]
+        },
+        "forecast_minus_carry": {
+          "mean": 2.579473433,
+          "improved": 6,
+          "ties": 0,
+          "omit_one": [
+            1.395080929,
+            3.28511657
+          ],
+          "resampled95": [
+            -0.456246985,
+            6.040161365
+          ]
+        }
+      },
+      "rise": {
+        "pairs": 77,
+        "files": 17,
+        "codes": 17,
+        "errors": {
+          "ratio": {
+            "mae": 67.349410109,
+            "bias": 61.394452239,
+            "rmse": 92.900786026
+          },
+          "lag": {
+            "mae": 56.187232906,
+            "bias": 41.5246294,
+            "rmse": 78.548995599
+          }
+        },
+        "lag_minus_ratio": {
+          "mean": -11.162177203,
+          "improved": 14,
+          "ties": 0,
+          "omit_one": [
+            -13.75825125,
+            -9.681595709
+          ],
+          "resampled95": [
+            -17.426426725,
+            -3.895422931
+          ]
+        }
+      },
+      "fall": {
+        "pairs": 35,
+        "files": 16,
+        "codes": 16,
+        "errors": {
+          "ratio": {
+            "mae": 20.999284602,
+            "bias": -0.286342485,
+            "rmse": 27.245529701
+          },
+          "lag": {
+            "mae": 27.95870852,
+            "bias": 20.588393458,
+            "rmse": 32.836640438
+          }
+        },
+        "lag_minus_ratio": {
+          "mean": 6.959423918,
+          "improved": 3,
+          "ties": 0,
+          "omit_one": [
+            5.469523414,
+            9.047297528
+          ],
+          "resampled95": [
+            -0.275042973,
+            13.932735096
+          ]
+        }
+      },
+      "middle": {
+        "pairs": 237,
+        "files": 17,
+        "codes": 17,
+        "errors": {
+          "ratio": {
+            "mae": 50.626020596,
+            "bias": 33.608732204,
+            "rmse": 69.570965499
+          },
+          "lag": {
+            "mae": 53.178140367,
+            "bias": 38.621274412,
+            "rmse": 72.279158722
+          }
+        },
+        "lag_minus_ratio": {
+          "mean": 2.552119771,
+          "improved": 5,
+          "ties": 0,
+          "omit_one": [
+            2.178907964,
+            3.005960199
+          ],
+          "resampled95": [
+            0.866513958,
+            4.141834325
+          ]
+        }
+      }
+    },
+    "use_lag": false
+  },
+  "offset30": {
+    "parameters": {
+      "ratio": 1.004715125,
+      "lag": [
+        0.877584064,
+        0.135913596
+      ],
+      "prior_c": 1.000102836,
+      "forecast": [
+        0.476168711,
+        0.530262804
+      ]
+    },
+    "held_out": {
+      "counts": {
+        "files": 51,
+        "codes": 24,
+        "rows": 44711,
+        "tied": 4,
+        "restarts": 0,
+        "starts": 51,
+        "before": 362,
+        "gap": 61,
+        "missing_flux": 0,
+        "missing_expired": 0,
+        "usable": 44233,
+        "bins": 1958,
+        "few": 38,
+        "short": 70,
+        "complete": 1850,
+        "isolated": 105,
+        "pairs": 1745,
+        "paired_codes": 24,
+        "paired_files": 51
+      },
+      "all": {
+        "pairs": 1745,
+        "files": 51,
+        "codes": 24,
+        "errors": {
+          "fixed": {
+            "mae": 118.913821019,
+            "bias": -114.028957598,
+            "rmse": 169.93172066
+          },
+          "ratio": {
+            "mae": 72.180764099,
+            "bias": 6.025420657,
+            "rmse": 104.388602789
+          },
+          "lag": {
+            "mae": 68.646853953,
+            "bias": 9.234278114,
+            "rmse": 99.923763527
+          },
+          "carry": {
+            "mae": 149.724906735,
+            "bias": -29.113257669,
+            "rmse": 227.838621477
+          },
+          "prior_c": {
+            "mae": 149.74720241,
+            "bias": -29.048900048,
+            "rmse": 227.892201628
+          },
+          "forecast": {
+            "mae": 148.176754414,
+            "bias": -21.360496581,
+            "rmse": 224.287032678
+          }
+        },
+        "lag_minus_ratio": {
+          "mean": -3.533910146,
+          "improved": 16,
+          "ties": 0,
+          "omit_one": [
+            -3.918142859,
+            -2.935087088
+          ],
+          "resampled95": [
+            -5.839205449,
+            -1.390476669
+          ]
+        },
+        "forecast_minus_carry": {
+          "mean": -1.548152321,
+          "improved": 15,
+          "ties": 0,
+          "omit_one": [
+            -2.362944336,
+            -0.868884537
+          ],
+          "resampled95": [
+            -4.550170943,
+            1.648907302
+          ]
+        }
+      }
+    },
+    "transfer": {
+      "counts": {
+        "files": 17,
+        "codes": 17,
+        "rows": 8170,
+        "tied": 1,
+        "restarts": 2,
+        "starts": 19,
+        "before": 113,
+        "gap": 49,
+        "missing_flux": 0,
+        "missing_expired": 0,
+        "usable": 7988,
+        "bins": 458,
+        "few": 42,
+        "short": 29,
+        "complete": 387,
+        "isolated": 43,
+        "pairs": 344,
+        "paired_codes": 17,
+        "paired_files": 17
+      },
+      "all": {
+        "pairs": 344,
+        "files": 17,
+        "codes": 17,
+        "errors": {
+          "fixed": {
+            "mae": 42.77632164,
+            "bias": -31.367854038,
+            "rmse": 67.645469165
+          },
+          "ratio": {
+            "mae": 51.498554731,
+            "bias": 37.91530756,
+            "rmse": 72.141390875
+          },
+          "lag": {
+            "mae": 51.636100513,
+            "bias": 38.29092554,
+            "rmse": 70.766636466
+          },
+          "carry": {
+            "mae": 67.349678252,
+            "bias": -26.39855267,
+            "rmse": 109.002125837
+          },
+          "prior_c": {
+            "mae": 67.345728999,
+            "bias": -26.358898294,
+            "rmse": 108.994327641
+          },
+          "forecast": {
+            "mae": 70.66605789,
+            "bias": -6.762558594,
+            "rmse": 107.697024532
+          }
+        },
+        "lag_minus_ratio": {
+          "mean": 0.137545782,
+          "improved": 7,
+          "ties": 0,
+          "omit_one": [
+            -0.11538716,
+            0.41707811
+          ],
+          "resampled95": [
+            -0.816298454,
+            1.045399597
+          ]
+        },
+        "forecast_minus_carry": {
+          "mean": 3.316379638,
+          "improved": 6,
+          "ties": 0,
+          "omit_one": [
+            2.501856471,
+            3.904261672
+          ],
+          "resampled95": [
+            0.380635334,
+            6.321847811
+          ]
+        }
+      }
+    }
+  },
+  "equal": {
+    "parameters": {
+      "ratio": 1.00451139,
+      "lag": [
+        0.865176703,
+        0.148885068
+      ],
+      "prior_c": 1.000595162,
+      "forecast": [
+        0.486279947,
+        0.521611914
+      ]
+    },
+    "held_out": {
+      "counts": {
+        "files": 51,
+        "codes": 24,
+        "rows": 44711,
+        "tied": 4,
+        "restarts": 0,
+        "starts": 51,
+        "before": 0,
+        "gap": 61,
+        "missing_flux": 0,
+        "missing_expired": 0,
+        "usable": 44595,
+        "bins": 1982,
+        "few": 37,
+        "short": 53,
+        "complete": 1892,
+        "isolated": 88,
+        "pairs": 1804,
+        "paired_codes": 24,
+        "paired_files": 51
+      },
+      "all": {
+        "pairs": 1804,
+        "files": 51,
+        "codes": 24,
+        "errors": {
+          "fixed": {
+            "mae": 117.753032294,
+            "bias": -112.123643602,
+            "rmse": 170.077779636
+          },
+          "ratio": {
+            "mae": 72.778124581,
+            "bias": 6.98637885,
+            "rmse": 105.72335699
+          },
+          "lag": {
+            "mae": 68.373997719,
+            "bias": 10.332311632,
+            "rmse": 100.48836944
+          },
+          "carry": {
+            "mae": 146.495039325,
+            "bias": -28.885273267,
+            "rmse": 222.280299233
+          },
+          "prior_c": {
+            "mae": 146.488545904,
+            "bias": -28.416001437,
+            "rmse": 222.307136297
+          },
+          "forecast": {
+            "mae": 145.041635907,
+            "bias": -19.75394152,
+            "rmse": 218.216229998
+          }
+        },
+        "lag_minus_ratio": {
+          "mean": -4.404126862,
+          "improved": 17,
+          "ties": 0,
+          "omit_one": [
+            -4.832974928,
+            -3.680179674
+          ],
+          "resampled95": [
+            -6.924836359,
+            -2.102961064
+          ]
+        },
+        "forecast_minus_carry": {
+          "mean": -1.453403418,
+          "improved": 14,
+          "ties": 0,
+          "omit_one": [
+            -2.309950186,
+            -0.535318998
+          ],
+          "resampled95": [
+            -5.024104228,
+            2.216258983
+          ]
+        }
+      }
+    },
+    "transfer": {
+      "counts": {
+        "files": 17,
+        "codes": 17,
+        "rows": 8170,
+        "tied": 1,
+        "restarts": 2,
+        "starts": 19,
+        "before": 0,
+        "gap": 50,
+        "missing_flux": 0,
+        "missing_expired": 0,
+        "usable": 8100,
+        "bins": 464,
+        "few": 40,
+        "short": 27,
+        "complete": 397,
+        "isolated": 48,
+        "pairs": 349,
+        "paired_codes": 17,
+        "paired_files": 17
+      },
+      "all": {
+        "pairs": 349,
+        "files": 17,
+        "codes": 17,
+        "errors": {
+          "fixed": {
+            "mae": 42.473828996,
+            "bias": -30.757415625,
+            "rmse": 69.534266483
+          },
+          "ratio": {
+            "mae": 51.636364815,
+            "bias": 37.787488196,
+            "rmse": 72.602096948
+          },
+          "lag": {
+            "mae": 51.688482315,
+            "bias": 38.527944709,
+            "rmse": 70.998257362
+          },
+          "carry": {
+            "mae": 62.427209595,
+            "bias": -23.534018212,
+            "rmse": 101.993257028
+          },
+          "prior_c": {
+            "mae": 62.388458384,
+            "bias": -23.305295422,
+            "rmse": 101.947065889
+          },
+          "forecast": {
+            "mae": 65.445299667,
+            "bias": -3.074425573,
+            "rmse": 99.81743185
+          }
+        },
+        "lag_minus_ratio": {
+          "mean": 0.0521175,
+          "improved": 7,
+          "ties": 0,
+          "omit_one": [
+            -0.236333027,
+            0.434922261
+          ],
+          "resampled95": [
+            -1.221260811,
+            1.273017592
+          ]
+        },
+        "forecast_minus_carry": {
+          "mean": 3.018090073,
+          "improved": 6,
+          "ties": 0,
+          "omit_one": [
+            1.972349097,
+            3.748382797
+          ],
+          "resampled95": [
+            0.073694285,
+            6.237162646
+          ]
+        }
+      }
+    }
+  },
+  "expired": {
+    "parameters": {
+      "ratio": 1.004238405,
+      "lag": [
+        0.868638809,
+        0.145284695
+      ],
+      "prior_c": 0.999943986,
+      "forecast": [
+        0.489177858,
+        0.51791169
+      ]
+    },
+    "held_out": {
+      "counts": {
+        "files": 51,
+        "codes": 24,
+        "rows": 44711,
+        "tied": 4,
+        "restarts": 0,
+        "starts": 51,
+        "before": 0,
+        "gap": 61,
+        "missing_flux": 0,
+        "missing_expired": 0,
+        "usable": 44595,
+        "bins": 1982,
+        "few": 37,
+        "short": 53,
+        "complete": 1892,
+        "isolated": 88,
+        "pairs": 1804,
+        "paired_codes": 24,
+        "paired_files": 51
+      },
+      "fractions_pp": {
+        "observed_c": {
+          "invalid": 0,
+          "pairs": 1804,
+          "codes": 24,
+          "o2": {
+            "mae": 0.028250745,
+            "bias": 0.024268786,
+            "rmse": 0.039237497
+          },
+          "co2": {
+            "mae": 0.027730656,
+            "bias": -0.023575716,
+            "rmse": 0.038420709
+          }
+        },
+        "lag_c": {
+          "invalid": 0,
+          "pairs": 1804,
+          "codes": 24,
+          "o2": {
+            "mae": 0.071612696,
+            "bias": 0.001002288,
+            "rmse": 0.088151831
+          },
+          "co2": {
+            "mae": 0.358196362,
+            "bias": 0.08754321,
+            "rmse": 0.441654875
+          }
+        }
+      }
+    },
+    "transfer": {
+      "counts": {
+        "files": 17,
+        "codes": 17,
+        "rows": 8170,
+        "tied": 1,
+        "restarts": 2,
+        "starts": 19,
+        "before": 0,
+        "gap": 50,
+        "missing_flux": 0,
+        "missing_expired": 0,
+        "usable": 8100,
+        "bins": 464,
+        "few": 40,
+        "short": 27,
+        "complete": 397,
+        "isolated": 48,
+        "pairs": 349,
+        "paired_codes": 17,
+        "paired_files": 17
+      },
+      "fractions_pp": {
+        "observed_c": {
+          "invalid": 0,
+          "pairs": 349,
+          "codes": 17,
+          "o2": {
+            "mae": 0.042164907,
+            "bias": 0.042164907,
+            "rmse": 0.045737989
+          },
+          "co2": {
+            "mae": 0.039418021,
+            "bias": -0.039418021,
+            "rmse": 0.043009947
+          }
+        },
+        "lag_c": {
+          "invalid": 0,
+          "pairs": 349,
+          "codes": 17,
+          "o2": {
+            "mae": 0.066492478,
+            "bias": -0.025035533,
+            "rmse": 0.081956857
+          },
+          "co2": {
+            "mae": 0.386214604,
+            "bias": 0.281525888,
+            "rmse": 0.457716181
+          }
+        }
+      }
+    }
+  }
+}
