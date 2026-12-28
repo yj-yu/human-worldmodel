@@ -71682,3 +71682,54 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   #wga-controls [data-w=ga-play]{width:40px}
  }
 }
+
+/* Pulmonary turnover shares the gas stage with the breath clock. */
+#wga-micro{display:flex;align-items:center;gap:5px}
+#wga-micro [data-w=ga-track]{border-color:#518980}
+#wga-micro [data-w=ga-track] svg{color:#7cf1dd}
+#w-gas[data-mode=transit] #wga-tip{color:#95ffea;font-weight:600}
+#w-gasBoard #wga-transitBrief{margin-top:7px;font-size:12px}
+#wga-q{font-weight:500;color:#c8d7e6}
+#wga-tau{color:#91e7d7}
+#wga-passage[data-preview=true] #wga-q::before{content:'• ';color:#ffc177}
+#wga-blood{margin:8px 0 0}
+#wga-blood details{margin:9px 0}
+#wga-blood .wga-row{margin-top:4px}
+#wga-blood #wga-avo{color:var(--gas-o)}
+#wga-blood #wga-vac{color:var(--gas-c)}
+#wga-blood #wga-edge{font-size:11px;color:#f1cc8e;margin:4px 0 11px}
+#wga-relation{margin:8px 0 10px;background:#0b1925;border:1px solid #264050;border-radius:9px;padding:7px}
+#wga-relation svg{display:block;max-height:127px}
+#wga-relation .axis{stroke:#4f6274}
+#wga-relation text{fill:#acbdcc;font:10px system-ui}
+#wga-fit{stroke:#92ebd8}
+#wga-observed{stroke:#eda862}
+#wga-refs{fill:#ffd09e}
+#wga-here{fill:#8effed}
+#wga-relation span{font-size:11px;color:#ffca8b}
+#wga-relation span+span{color:#91f3db}
+#wga-relation span::before{content:'●';padding-right:5px}
+@container (max-width:530px){
+ #wga-micro [data-w=ga-dots]{width:32px;font-size:0;gap:0}
+}
+@container (max-width:389px){
+ #wga-micro [data-w=ga-track] svg{display:none}
+ #wga-micro{gap:3px}
+ #wga-legend{gap:6px}
+}
+@container (max-width:332px){
+ #wga-micro [data-w=ga-track]{font-size:10px;padding-inline:4px}
+ #wga-legend{font-size:10px;padding-inline:4px;gap:5px}
+ #wga-legend span::before{width:6px;height:6px;margin-right:3px}
+}
+@container (max-width:287px){
+ #wga-legend{display:none}
+}
+
+#wga-ring{position:absolute;inset:0;z-index:1;pointer-events:none}
+#wga-ring circle{stroke:#93ffeb;fill:none;stroke-width:2.1;stroke-linecap:round;filter:drop-shadow(0 1px 2px #091426)}
+
+@container(min-width:300px) and (max-width:351px){
+ #w-gas[data-mode=transit] #wga-controls [data-w=ga-start]{display:flex}
+ #w-gas[data-mode=transit] #wga-volume small{display:none}
+}

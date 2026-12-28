@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 487건 · 논문 368건 · 책의 장 1건 · 데이터셋 82건 · 소프트웨어 2건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
+전체 488건 · 논문 369건 · 책의 장 1건 · 데이터셋 82건 · 소프트웨어 2건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -173,6 +173,7 @@
 | 2021 · 결과 비교 | Philip · [Physiological demands of singing for lung health compared with treadmill walking.](https://doi.org/10.1136/bmjresp-2021-000959) · BMJ Open Respir Res · [PMID 34045239](https://pubmed.ncbi.nlm.nih.gov/34045239/) · [PMC8162088](https://pmc.ncbi.nlm.nih.gov/articles/PMC8162088/) · `10.1136/bmjresp-2021-000959` | 표 2의 휴식과 운동 중 호흡수를 비교합니다. |
 | 2021 · 배경 | Harbour · [Enhanced Breathing Pattern Detection during Running Using Wearable Sensors.](https://doi.org/10.3390/s21165606) · Sensors (Basel) · [PMID 34451048](https://pubmed.ncbi.nlm.nih.gov/34451048/) · [PMC8402371](https://pmc.ncbi.nlm.nih.gov/articles/PMC8402371/) · `10.3390/s21165606` | 달리기 중 착용형 센서로 호흡의 시작과 길이를 추정하는 방법과 오차를 확인했습니다. |
 | 2020 · 결과 비교 | Biancardi · [Cardiopulmonary excercise breath-by-breath data during locomotion in 6 healthy young subjects](https://doi.org/10.17632/vmwrtj29kr.1) · Mendeley · `10.17632/vmwrtj29kr.1` | 성인 6명의 트레드밀 운동 자료. 측면 걷기에서 학습한 계수와 첫 1분의 관측을 이용하는 계산법을 다시 맞추지 않고 비교한다. |
+| 2017 · 배경 | Bouwsema · [Are there sex differences in the capillary blood volume and diffusing capacity response to exercise?](https://doi.org/10.1152/japplphysiol.00389.2016) · J Appl Physiol (1985) · [PMID 27932673](https://pubmed.ncbi.nlm.nih.gov/27932673/) · [PMC5401957](https://pmc.ncbi.nlm.nih.gov/articles/PMC5401957/) · `10.1152/japplphysiol.00389.2016` | 32명의 자전거 운동 연구에서 표 1·2와 그림 1로 폐 모세혈관 혈액량과 심박출량의 다섯 구간을 근사했습니다. 그림 5와 평균 통과 시간을 비교했습니다. |
 | 2017 · 배경 | McCamley · [Measuring Coupling of Rhythmical Time Series Using Cross Sample Entropy and Cross Recurrence Quantification Analysis.](https://doi.org/10.1155/2017/7960467) · Comput Math Methods Med · [PMID 29201135](https://pubmed.ncbi.nlm.nih.gov/29201135/) · [PMC5671691](https://pmc.ncbi.nlm.nih.gov/articles/PMC5671691/) · `10.1155/2017/7960467` | 보행 속도와 집단별로 두 주기의 관계를 측정하는 방법이 어떻게 달라지는지 확인했습니다. |
 | 2014 · 배경 | Heyde · [Respiratory inductance plethysmography-a rationale for validity during exercise.](https://doi.org/10.1249/mss.0000000000000130) · Med Sci Sports Exerc · [PMID 24042313](https://pubmed.ncbi.nlm.nih.gov/24042313/) · `10.1249/mss.0000000000000130` | 운동 중 유량계와 비교한 호흡 벨트의 일회 호흡량 추정 조건을 초록에서 확인했습니다. |
 | 2014 · 계수 설정 | Loe · [Cardio-respiratory reference data in 4631 healthy men and women 20-90 years: the HUNT 3 fitness study.](https://doi.org/10.1371/journal.pone.0113884) · PLoS One · [PMID 25426954](https://pubmed.ncbi.nlm.nih.gov/25426954/) · [PMC4245230](https://pmc.ncbi.nlm.nih.gov/articles/PMC4245230/) · `10.1371/journal.pone.0113884` | HUNT 3 표 2에서 분당 환기량과 산소 섭취량의 관계를 정했습니다. |

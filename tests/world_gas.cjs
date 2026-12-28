@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const name of 'dynamics breath_data lung_model gas_data gas_model'.split(' '))
+for (const name of 'dynamics breath_data lung_model gas_data gas_transit gas_model'.split(' '))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 const { Dynamics: D, Gas: G, GasData: training } = globalThis.HWMStudio;
 const near = (x, y, eps = 1e-8) => assert.ok(Math.abs(x - y) < eps, x + ' vs ' + y);
@@ -136,3 +136,79 @@ console.log(
   rows,
   'whole body gas balances, four methods, phase integrals and forecast information verified.',
 );
+
+// The transit calculation uses the effective pulmonary blood volume over
+// cardiac output. Its duration is independent of the respiratory clock.
+const T = globalThis.HWMStudio.GasTransit;
+const refs = [
+  [7.15, 82.65, 0.715],
+  [11, 89, 0.5],
+  [14, 98.5, 0.43],
+  [16.95, 113.5, 0.4],
+  [19.9, 125.5, 0.38],
+];
+for (const [q, vc, fig5] of refs) {
+  near(T.reference(q), vc);
+  const bed = T.frame(q, 100, 70, null);
+  near(bed.seconds, fig5, 0.022);
+  assert.equal(bed.edge, '');
+}
+near(T.reference(6), 82.65);
+near(T.reference(12.5), 93.75);
+near(T.reference(24), 125.5);
+assert.equal(T.frame(6, 100, 71, null).edge, 'low');
+assert.equal(T.frame(24, 100, 71, null).edge, 'high');
+let prev = Infinity;
+for (let tick = 1; tick < 600; tick++) {
+  const b = T.frame(tick / 10, 100, 97, { u: 812, c: 691 });
+  assert.ok(b.seconds < prev);
+  prev = b.seconds;
+  const p = T.at(b, 0.317);
+  near(p.blood, b.rate * p.seconds);
+  near(p.beats * b.stroke, p.blood);
+  near(p.uptake, (p.seconds * 812) / 60);
+  near(p.output, (p.seconds * 691) / 60);
+  near(b.o2 * 10 * b.q, 812);
+  near(b.co2 * 10 * b.q, 691);
+  near(T.at(b, 1).blood, b.vc);
+}
+for (const k of [0, -0.2, NaN, Infinity]) assert.throws(() => T.reference(k), RangeError);
+for (const k of [-1, 2, NaN, Infinity]) assert.throws(() => T.at(now.bed, k), RangeError);
+for (const [key, v] of [
+  ['pool', 69],
+  ['pool', 131],
+  ['perfusion', 49],
+  ['perfusion', 161],
+])
+  assert.throws(() => G.frame(run, 45, { [key]: v }), RangeError);
+const changedRate = G.frame(run, 45, { frequency: 75 });
+assert.deepEqual(changedRate.bed, now.bed);
+const halfFlow = G.frame(run, 45, { perfusion: 50 });
+near(halfFlow.bed.q, now.minuteFlow / 2);
+near(halfFlow.bed.o2, now.bed.o2 * 2);
+near(halfFlow.bed.co2, now.bed.co2 * 2);
+assert.deepEqual(halfFlow.flow, now.flow);
+const bigPool = G.frame(run, 45, { pool: 126 });
+near(bigPool.bed.seconds, now.bed.seconds * 1.26);
+near(bigPool.bed.o2, now.bed.o2);
+assert.deepEqual(bigPool.flow, now.flow);
+assert.equal(impossible.bed.o2, null);
+assert.equal(T.at(impossible.bed, 1).output, null);
+assert.equal(T.at(impossible.bed, 1).blood, impossible.bed.vc);
+for (const row of [impossible, bigPool, halfFlow, now]) {
+  const t = T.csv(row)
+    .trim()
+    .split('\r\n')
+    .map((s) => s.split(','));
+  const fields = t.shift();
+  assert.equal(t.length, 101);
+  assert(t.every((a) => a.length === fields.length));
+  const end = Object.fromEntries(fields.map((k, i) => [k, t.at(-1)[i]]));
+  near(+end.blood_ml, row.bed.vc);
+  near(+end.elapsed_s, row.bed.seconds);
+  if (row.flow) near(+end.oxygen_uptake_ml, (row.u * row.bed.seconds) / 60);
+  else assert.equal(end.oxygen_uptake_ml, '');
+  assert.equal(end.reference_edge, row.bed.edge);
+}
+assert.equal(JSON.stringify(run.data), before);
+console.log('Transit, gas flux, and pulse volumes close at 599 flows and five reference stages.');

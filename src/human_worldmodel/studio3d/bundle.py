@@ -421,6 +421,7 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
     "hwm_body_response_mesh.js",
     "hwm_body_response_view.js",
     "hwm_gas_data.js",
+    "hwm_gas_transit.js",
     "hwm_gas_model.js",
     "hwm_gas_mesh.js",
     "hwm_gas_render.js",

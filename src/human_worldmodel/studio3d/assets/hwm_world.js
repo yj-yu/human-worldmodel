@@ -969,6 +969,7 @@
     ['state', ['hand-open', 'hand-act-C15'], '손끝집기|손끝으로집기|손끝으로집어|집기동작|pinch|tip pinch'],
     ['tract', ['tract-kidney'], '신장|콩팥|kidney|kidneys'],
     ['state', ['ga-open'], '기체교환|폐기체교환|가스교환|모세혈관|폐모세혈관|산소교환|숨한번|한번의호흡|gas exchange|lung gas exchange|capillary|capillaries|one breath'],
+    ['state', ['ga-open', 'ga-transit'], '혈류추적|혈류통과|폐혈류|폐모세혈관통과|모세혈관통과|모세혈관통과시간|적혈구추적|적혈구따라가기|pulmonary transit|capillary transit|blood transit|track a red cell|track blood flow|lung blood flow'],
     ['state', ['ga-open', 'ga-sac'], '폐포|폐포관|폐포단면|폐포구조|alveoli|alveolus|alveolar duct'],
     ['state', ['ga-open', 'ga-cell'], '적혈구|적혈구모양|red blood cell|red blood cells|erythrocyte|erythrocytes'],
     ['state', ['ga-open', 'ga-cell', 'ga-profile'], '적혈구두께|적혈구단면|적혈구의두께|red cell thickness|red blood cell thickness|red cell section'],
@@ -2910,6 +2911,8 @@
         else if (k === 'preset-digest' && !['glucose', 'gut', 'insulin'].includes(st.metric))
           metric('glucose', false);
         else if (k.startsWith('preset-')) results();
+        if (compact.matches && !st.expanded && ['ga-open','ga-transit','ga-track','ga-pass'].includes(k))
+          tab('results');
         layout();
         $('layers').innerHTML = Stage.layers(st);
         stage.sync();

@@ -399,14 +399,19 @@
 
   // These are slow-motion direction cues. The number of markers is not a
   // count of molecules. In particular it is not an oxygen saturation.
-  function instances(scene, phase, valid = true) {
+  // One whole-bed turnover advances two visible spacings. This lets the
+  // tracked cell enter from the left and leave to the right at every zoom.
+  // The passage is a time cue, not a measured local speed in µm/s.
+  const spacing = 10.4;
+  const marker = (phase) => spacing * (phase * 2 - 1);
+  function instances(scene, phase, valid = true, track = false) {
     const draws = [{ mesh: scene.main, pose: base }];
     if (!scene.cell) return draws;
-    const spacing = 10.4;
     for (let j = -5; j < 5; j++) {
       const x = spacing * (j + wrap(phase * 2));
       if (abs(x) > length * 0.5 - 4.6) continue;
-      draws.push({ mesh: scene.cell, pose: { ...transit(x), scale: 1 } });
+      const marked = track && Math.abs(x - marker(phase)) < 1e-6;
+      draws.push({ mesh: scene.cell, pose: { ...transit(x), scale: 1, marked } });
     }
     if (valid)
       for (const inward of [true, false]) {
@@ -438,6 +443,7 @@
     breathing,
     channel,
     transit,
+    marker,
     scene,
     instances,
   });

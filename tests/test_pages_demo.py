@@ -3555,6 +3555,73 @@ def test_whole_body_gas_tracks_one_cycle_and_keeps_scale_changes_local(staged_pa
     assert not requests and not any(event.is_set() for event in started.values())
 
 
+def test_whole_body_gas_transit_links_flow_timing_and_blood_totals_without_changing_breath(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(base + "#world/gas/transit", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wga-scene canvas:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics().gas"
+    page.wait_for_function(api + "?.mode === 'transit'")
+    page.wait_for_selector('#hwm-world[data-tab="results"]')
+    page.context.set_offline(True)
+
+    def gas():
+        return page.evaluate(api)
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    start = gas()
+    assert start["row"]["bed"]["seconds"] == pytest.approx(0.7088, abs=1e-4)
+    assert start["speed"] == 0.25 and not start["playing"]
+    day = page.text_content("#w-events")
+    tap("tab-results")
+    tap("ga-start")
+    before = gas()
+    assert before["transit"]["phase"] == 0
+    x0 = float(page.get_attribute("#wga-ring circle", "cx"))
+    tap("ga-play")
+    page.wait_for_function(api + ".transit.phase===1 && !" + api + ".playing")
+    end = gas()
+    assert float(page.get_attribute("#wga-ring circle", "cx")) > x0
+    seconds = end["transit"]["seconds"]
+    assert end["transit"]["blood"] == pytest.approx(end["row"]["bed"]["vc"])
+    assert end["transit"]["uptake"] == pytest.approx(seconds * end["row"]["u"] / 60)
+    assert end["state"]["phase"] == pytest.approx(
+        (before["state"]["phase"] + seconds / end["row"]["breath"]["seconds"]) % 1
+    )
+    tap("ga-peak")
+    half = gas()
+    assert half["transit"]["phase"] == 0.5
+    page.fill("#wga-set-perfusion", "145")
+    page.fill("#wga-set-pool", "78")
+    trial = gas()
+    assert trial["state"] == half["state"] and half["row"]["flow"] == trial["row"]["flow"]
+    assert trial["row"]["bed"]["o2"] == pytest.approx(half["row"]["bed"]["o2"] / 1.45)
+    assert trial["transit"]["seconds"] < half["transit"]["seconds"]
+    assert not trial["row"]["bed"]["edge"]
+    tap("locale")
+    assert gas()["transit"] == trial["transit"] and gas()["row"] == trial["row"]
+    with page.expect_download() as got:
+        tap("ga-transitCSV")
+    with got.value.path().open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 101 and all(r["source"] == "simulation" for r in rows)
+    assert float(rows[50]["blood_ml"]) == pytest.approx(trial["transit"]["blood"])
+    assert float(rows[50]["co2_output_ml"]) == pytest.approx(trial["transit"]["output"])
+    tap("ga-undo")
+    assert gas()["row"] == start["row"]
+    tap("ga-track")
+    assert gas()["mode"] == "vessel" and gas()["transit"] == half["transit"]
+    tap("locale")
+    assert day == page.text_content("#w-events")
+    tap("ga-close")
+    assert not gas() and not any(event.is_set() for event in started.values())
+
+
 def test_whole_body_void_replay_keeps_the_same_mixture_across_clocks_and_languages(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():

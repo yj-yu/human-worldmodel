@@ -93,6 +93,7 @@ in vec3 point;
 in vec2 uv;
 flat in int kind;
 uniform float tint;
+uniform bool marked;
 out vec4 color;
 ${noise}
 // Perfused tracery is a material pattern on the walls. It is independent
@@ -185,7 +186,14 @@ void main(){
  vec3 scatter=back*vec3(.4,.132,.057)+edge*vec3(.34,.157,.09)+bottom*vec3(.16,.057,.054);
  vec3 coat=gloss*(vec3(1.,.88,.81)*(.54*spec+.41*hot)+
     vec3(.46,.72,.97)*(.19*strip+.39*soft)+edge*vec3(.27,.271,.23));
- color=vec4((diffuse+scatter+coat)*cavity,1.);
+ vec3 lit=(diffuse+scatter+coat)*cavity;
+ // The timed cell carries a thin luminous outline. Use the actual surface
+ // normal and depth buffer so the near wall can still occlude the mark.
+ if(marked){
+   float border=pow(1.-clamp(abs(normalize(dir).z),0.,1.),2.2);
+   lit+=vec3(.13,.96,.85)*border+vec3(.15,.045,.025);
+ }
+ color=vec4(lit,1.);
 }`;
   const quad = `#version 300 es
 out vec2 uv;
@@ -337,6 +345,7 @@ void main(){
         gl.uniform3fv(mat.translate, pose.center);
         gl.uniform1f(mat.radius, pose.scale);
         gl.uniform1f(mat.tint, pose.tint);
+        gl.uniform1i(mat.marked, pose.marked ? 1 : 0);
         gl.uniformMatrix3fv(mat.pose, false, [...pose.right, ...pose.up, ...pose.front]);
         gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_INT, 0);
       }
@@ -465,6 +474,12 @@ void main(){
         q[m + 3] = color[0] * brightness * (type === 0 ? 0.58 + 0.42 * tint : 1) + hot + rim * 115;
         q[m + 4] = color[1] * brightness * (type === 0 ? 0.4 + 0.55 * tint : 1) + hot * 0.91 + rim * 75;
         q[m + 5] = color[2] * brightness + hot * 0.88 + rim * 73;
+        if (pose.marked) {
+          const border = (1 - clamp(nz, 0, 1)) ** 2.2;
+          q[m + 3] += 38 + 33 * border;
+          q[m + 4] += 11 + 245 * border;
+          q[m + 5] += 6 + 217 * border;
+        }
         q[m + 6] = q[m + 7] = 1;
       }
       S.Body.rasterize(data, q, w, h, frame, false);
@@ -582,7 +597,7 @@ void main(){
       const mode = view.profile ? 'profile' : view.mode;
       const key = mode + Number(softwareOnly);
       const scene = (scenes[key] ??= M.scene(mode, softwareOnly));
-      const draws = M.instances(scene, clock.phase, clock.valid);
+      const draws = M.instances(scene, clock.transit ?? clock.phase, clock.valid, clock.track);
       triangles = draws.reduce((n, q) => n + q.mesh.indices.length / 3, 0);
       engine.draw(cam, draws, clock.inflation);
       return camera(w, h, view);

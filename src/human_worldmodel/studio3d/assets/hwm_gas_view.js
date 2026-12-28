@@ -6,7 +6,8 @@
   const { icon, btn } = S.WorldView;
   const G = S.Gas,
     R = S.GasRender,
-    M = S.GasMesh;
+    M = S.GasMesh,
+    T = S.GasTransit;
   const { clamp } = S.Math;
   const names = {
     chest: ['가슴', 'Chest'],
@@ -15,8 +16,8 @@
     cell: ['적혈구', 'Red cell'],
   };
   const modes = Object.keys(names);
-  const routes = ['#world/gas', ...modes.map((k) => '#world/gas/' + k)];
-  const link = (st) => (st.gasMode === 'vessel' ? routes[0] : routes[modes.indexOf(st.gasMode) + 1]);
+  const routes = ['#world/gas', ...modes.map((k) => '#world/gas/' + k), '#world/gas/transit'];
+  const link = (st) => (st.gasMode === 'vessel' ? routes[0] : '#world/gas/' + st.gasMode);
   const active = (st) => st.studyMode === 'gas';
   const methods = {
     fixed: ['기본 비율 0.85', 'Fixed ratio 0.85'],
@@ -29,6 +30,8 @@
     frequency: ['분당 호흡수', 'Breathing rate'],
     uptake: ['산소 섭취량', 'Oxygen uptake'],
     ratio: ['호흡교환율', 'Exchange ratio'],
+    perfusion: ['심박출량', 'Cardiac output'],
+    pool: ['폐 모세혈관 혈액량', 'Capillary blood volume'],
   };
   const button = (k, title, html = '', cls = '') => btn('ga-' + k, title, html, cls);
   const tool = (k, title, key) => button(k, title, icon(key, 15), 'wga-tool');
@@ -50,12 +53,14 @@
    <div id="wga-field">
      <div id="wga-scene"></div>
      <svg id="wga-lines" width="100%" height="100%" aria-hidden="true"><path/><path/><path/></svg>
+     <svg id="wga-ring" width="100%" height="100%" aria-hidden="true" hidden><circle pathLength="100" stroke-dasharray="11 14" stroke-dashoffset="-7"/></svg>
      <div id="wga-legend">
        <span class="wga-o">${t('O₂ → 혈액', 'O₂ → blood')}</span>
        <span class="wga-c">${t('CO₂ → 폐포', 'CO₂ → alveolus')}</span>
      </div>
      <div id="wga-tip"></div>
      <div id="wga-micro">
+       ${button('track', t('한 번의 평균 통과 시간 동안 추적', 'Track one mean transit'), icon('pulse', 14) + '<span></span>')}
        ${button('profile', t('두께 측정 위치', 'Thickness landmarks'), icon('rotate', 14) + '<span></span>')}
        ${button('dots', t('교환 방향 입자', 'Direction markers'), icon('show', 14) + t('입자', 'Markers'))}
      </div>
@@ -72,7 +77,7 @@
       <svg viewBox="0 0 600 60" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true">
         <defs><linearGradient id="wga-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#74efd5" stop-opacity=".38"/><stop offset="100%" stop-color="#74efd5" stop-opacity=".025"/></linearGradient></defs>
         <path id="wga-area" fill="url(#wga-fill)"/><path id="wga-curve" fill="none" stroke="#82f1d8" stroke-width="1.6"/>
-        <path d="M0 56H600M246 0V60" fill="none" stroke="#608296" stroke-dasharray="4 4"/>
+        <path id="wga-mid" d="M0 56H600M246 0V60" fill="none" stroke="#608296" stroke-dasharray="4 4"/>
         <path id="wga-cursor" d="M0 0V60" stroke="#f0fffa" stroke-width="1.3"/>
       </svg>
       <input type="range" min="0" max="1000" step="1" id="wga-seek" aria-label="${t('한 호흡 안의 시간', 'Time within one breath')}">
@@ -83,7 +88,7 @@
       ${tool('end', t('날숨 끝', 'End expiration'), 'forward')}
       ${button('speed', t('호흡 재생 속도', 'Breath playback speed'), '1×')}
       ${button('peak', t('들숨 끝', 'End inhalation'))}
-      <span id="wga-volume"><small>${t('폐 팽창 ', 'Expansion ')}</small><span id="wga-ml"></span></span>
+      <span id="wga-volume"><small id="wga-subtitle">${t('폐 팽창 ', 'Expansion ')}</small><span id="wga-ml"></span></span>
       ${tool('cycle', t('호흡 중 기체 이동량 CSV', 'Breath exchange CSV'), 'chart')}
     </div>
    </div>
@@ -92,7 +97,16 @@
   function boardMarkup(t) {
     const evidence = S.GasData.transfer.mae;
     const q = (key, ko, en) => `<div class="wga-row"><span>${t(ko, en)}</span><b id="wga-${key}"></b></div>`;
-    return `<header class="wga-row"><strong>${t('한 번 숨쉴 때', 'Per breath')}</strong>
+    const sliders = (list) =>
+      list
+        .map(
+          (k) => `<div class="wga-control">
+      <label for="wga-set-${k}">${t(...controls[k])}<b id="wga-value-${k}"></b></label>
+      <input type="range" id="wga-set-${k}" min="${G.limits[k][0]}" max="${G.limits[k][1]}" step="${k === 'ratio' ? 0.01 : 1}">
+     </div>`,
+        )
+        .join('');
+    return `<header class="wga-row"><strong id="wga-title">${t('한 번 숨쉴 때', 'Per breath')}</strong>
     <time id="wga-at"></time>${button('csv', t('분 단위 기체 흐름 CSV', 'Minute gas exchange CSV'), 'CSV')}</header>
    <article>
     <div class="wga-summary">
@@ -102,7 +116,43 @@
     <div class="wga-row"><span id="wga-cycleTime"></span><span id="wga-rer"></span></div>
    </article>
    <p id="wga-warn" role="status" hidden></p>
-   <div class="wga-group">
+   <div id="wga-passage" class="wga-group">
+    <div class="wga-row"><strong>${t('폐 모세혈관 통과', 'Pulmonary transit')}</strong>
+      ${button('pass', t('호흡과 혈류 전환', 'Switch between breath and blood flow'), '<span></span>' + icon('forward', 12))}
+    </div>
+    <div class="wga-row" id="wga-transitBrief"><b id="wga-tau"></b><span id="wga-q"></span></div>
+    <section id="wga-blood">
+      ${sliders(['perfusion', 'pool'])}
+      <div id="wga-relation">
+       <svg viewBox="0 0 286 96" width="100%" role="img" aria-label="${t('심박출량에 따른 평균 통과 시간과 현재 값', 'Mean transit time versus cardiac output with current value')}">
+        <path d="M28 8V72H282" class="axis" fill="none"/>
+        <path id="wga-observed" stroke-width="2.4" fill="none"/>
+        <g id="wga-refs"></g>
+        <path id="wga-fit" stroke-dasharray="4 3" stroke-width="1.65" fill="none"/>
+        <path id="wga-point" stroke-dasharray="2 3" stroke="#8db6cd" fill="none"/>
+        <circle id="wga-here" r="4.3" stroke="#102838" stroke-width="1.5"/>
+        <text x="24" y="13" text-anchor="end" id="wga-fast"></text>
+        <text x="24" y="72" text-anchor="end">0 s</text>
+        <text x="28" y="88">0</text><text x="154" y="88" text-anchor="middle">L/min</text>
+        <text x="280" y="88" text-anchor="end" id="wga-flowMax"></text>
+       </svg>
+       <div class="wga-row"><span>${t('기준 5점', '5 anchors')}</span><span>${t('현재 모형', 'Preview')}</span></div>
+      </div>
+      <p id="wga-edge" hidden></p>
+      <div class="wga-row"><strong>${t('필요한 혈중 함량 차이', 'Required blood gas differences')}</strong><span>mL/dL</span></div>
+      ${q('avo', 'O₂ · 동맥 − 혼합정맥', 'O₂ · arterial − mixed venous')}
+      ${q('vac', 'CO₂ · 혼합정맥 − 동맥', 'CO₂ · mixed venous − arterial')}
+      <p>${t('기체 저장량이 일정할 때 필요한 차이입니다. 혈중 농도나 포화도를 예측하지 않습니다.', 'Steady differences required to carry the chosen fluxes. No blood concentrations or saturation are predicted.')}</p>
+      <details><summary>${t('시간과 모형의 범위', 'Time and scope')}</summary>
+        <p>${t('폐 모세혈관 전체 혈액량을 초당 혈류량으로 나눈 평균 시간입니다. 자전거 운동을 한 성인 32명의 단계별 평균으로 혈액량을 근사했습니다.', 'Time equals the entire pulmonary capillary blood volume divided by flow per second. Volume is interpolated from stage means for 32 adults cycling.')}</p>
+        <p>${t('총량은 폐 전체에서 이동하는 양입니다. 표시한 적혈구의 이동 거리는 시간을 보여 주기 위한 예시입니다. 경로별 속도나 세포의 산소량은 알 수 없습니다.', 'Totals cover the lung as a whole. The marked cell illustrates elapsed time. Its distance cannot tell us a local velocity or a cell’s oxygen content.')}</p>
+        <p>${t('유량과 혈액량은 이 화면과 CSV에서만 바뀝니다. 큰 변화는 몸에서 불가능한 결과를 낼 수 있습니다.', 'Flow and volume edits affect this preview and CSV only. Extreme changes can be physiologically impossible.')}</p>
+      </details>
+      <div class="wga-row">${button('undo', t('혈류 설정만 복원', 'Reset blood flow only'), icon('undo', 13) + t('혈류 복원', 'Reset flow'))}
+        ${button('transitCSV', t('통과 중 이동량 CSV', 'Transit amounts CSV'), t('혈류 CSV', 'Transit CSV'))}</div>
+    </section>
+   </div>
+   <div id="wga-dry" class="wga-group">
      <div class="wga-row"><strong>${t('기체 구성', 'Dry gas fractions')}</strong><span>${t('입에서 · 건조', 'At the mouth')}</span></div>
      <div class="wga-table"><span></span><b class="wga-o">O₂</b><b class="wga-c">CO₂</b>
        <span>${t('들숨', 'Inspired')}</span><span>20.93%</span><span>0.04%</span>
@@ -113,14 +163,7 @@
    <div class="wga-group">
     <div class="wga-row"><strong>${t('이 화면에서 조절', 'Local preview')}</strong>${button('restore', t('기본 조건 복원', 'Restore defaults'), icon('undo', 13) + t('복원', 'Reset'))}</div>
     <select id="wga-method" aria-label="${t('이산화탄소 계산법', 'Carbon dioxide method')}">${G.methods.map((k) => `<option value="${k}">${t(...methods[k])}</option>`).join('')}</select>
-    ${['ratio', 'uptake', 'ventilation', 'frequency']
-      .map(
-        (k) => `<div class="wga-control">
-      <label for="wga-set-${k}">${t(...controls[k])}<b id="wga-value-${k}"></b></label>
-      <input type="range" id="wga-set-${k}" min="${G.limits[k][0]}" max="${G.limits[k][1]}" step="${k === 'ratio' ? 0.01 : 1}">
-     </div>`,
-      )
-      .join('')}
+    ${sliders(['ratio', 'uptake', 'ventilation', 'frequency'])}
      <p id="wga-context"></p>
    </div>
    <div class="wga-group">
@@ -191,9 +234,104 @@
     let settings = { ...G.defaults, ...prior?.settings },
       profile = prior?.profile ?? false,
       speed = prior?.speed ?? 1,
+      passage = prior?.passage ?? 0.38,
+      transitSpeed = prior?.transitSpeed ?? 0.25,
       markers = prior?.markers ?? true,
       original = prior?.original ?? false;
-    if (active(st)) for (const mode of modes) pressed(keys[mode], mode === st.gasMode);
+    const tracking = () => st.gasMode === 'transit';
+    const place = () => (tracking() ? 'vessel' : st.gasMode);
+    function title(button, text) {
+      button.title = text;
+      button.setAttribute('aria-label', text);
+    }
+    function transitChart(bed) {
+      const lo = Math.min(3, bed.q);
+      const xmax = Math.max(22, Math.ceil(bed.q + 1));
+      const ymax =
+        Math.ceil(
+          2 * Math.max(bed.seconds, (0.06 * T.reference(lo) * Math.max(1, settings.pool / 100)) / lo),
+        ) / 2;
+      const x = (q) => 28 + (252 * q) / xmax;
+      const y = (tau) => 72 - (62 * tau) / ymax;
+      const line = (first, last, k) =>
+        Array.from({ length: 101 }, (_, i) => {
+          const q = first + ((last - first) * i) / 100;
+          return `${i ? 'L' : 'M'}${fmt(x(q), 2)} ${fmt(y((0.06 * T.reference(q) * k) / q), 2)}`;
+        }).join('');
+      const anchors = T.anchors;
+      ui.observed.setAttribute('d', line(anchors[0].q, anchors.at(-1).q, 1));
+      ui.refs.innerHTML = anchors
+        .map((a) => `<circle cx="${x(a.q)}" cy="${y((0.06 * a.vc) / a.q)}" r="2.85"/>`)
+        .join('');
+      ui.fit.setAttribute('d', line(lo, xmax, settings.pool / 100));
+      const px = x(bed.q),
+        py = y(bed.seconds);
+      ui.point.setAttribute('d', `M28 ${py}H${px}V72`);
+      ui.here.setAttribute('cx', px);
+      ui.here.setAttribute('cy', py);
+      put(ui.fast, fmt(ymax) + ' s');
+      put(ui.flowMax, xmax + '');
+    }
+    function describeBed(q) {
+      const tr = tracking(),
+        bed = q.bed;
+      put(
+        ui.title,
+        tr ? t('평균 통과 시간 동안', 'During one mean transit') : t('한 번 숨쉴 때', 'Per breath'),
+      );
+      put(ui.tau, fmt(bed.seconds, 2) + t('초', ' s') + ' · ' + fmt(bed.beats, 2) + t('박', ' beats'));
+      put(ui.q, fmt(bed.q, 2) + ' L/min');
+      put(ui.avo, fmt(bed.o2, 2));
+      put(ui.vac, fmt(bed.co2, 2));
+      const custom = settings.perfusion !== 100 || settings.pool !== 100;
+      keys.undo.disabled = !custom;
+      ui.blood.hidden = !tr;
+      ui.dry.hidden = tr;
+      ui.passage.dataset.preview = String(custom);
+      put(keys.pass.querySelector('span'), tr ? t('호흡 보기', 'Breath') : t('혈류 추적', 'Track flow'));
+      put(keys.track.querySelector('span'), tr ? t('호흡', 'Breath') : t('혈류 추적', 'Transit'));
+      title(
+        keys.track,
+        tr ? t('호흡 보기', 'View one breath') : t('평균 통과 시간 동안 추적', 'Track one mean transit'),
+      );
+      pressed(keys.track, tr);
+      ui.edge.hidden = !bed.edge;
+      put(
+        ui.edge,
+        bed.edge
+          ? t(
+              '심박출량이 연구 평균 범위(7.15~19.90 L/min) 밖이라 기준 혈액량을 ',
+              'Outside the study means of 7.15–19.90 L/min. Reference volume held at ',
+            ) +
+              fmt(bed.base, 2) +
+              t(' mL로 고정했습니다.', ' mL.')
+          : '',
+      );
+      if (tr) transitChart(bed);
+      put(ui.subtitle, tr ? t('혈액 ', 'Blood ') : t('폐 팽창 ', 'Expansion '));
+      put(keys.peak, tr ? t('절반', 'Half') : t('들숨 끝', 'End inhale'));
+      title(keys.peak, tr ? t('통과 시간의 절반', 'Half the transit time') : t('들숨 끝', 'End inhalation'));
+      title(keys.start, tr ? t('통과 시작', 'Start transit') : t('들숨 시작', 'Start breath'));
+      title(keys.end, tr ? t('통과 끝', 'End transit') : t('날숨 끝', 'End expiration'));
+      title(
+        keys.speed,
+        tr ? t('혈류 재생 속도', 'Transit playback speed') : t('호흡 재생 속도', 'Breath playback speed'),
+      );
+      title(
+        keys.cycle,
+        tr
+          ? t('통과 중 이동량 CSV', 'Transit amounts CSV')
+          : t('호흡 중 기체 이동량 CSV', 'Breath exchange CSV'),
+      );
+      ui.seek.setAttribute(
+        'aria-label',
+        tr
+          ? t('혈류 통과 시간', 'Time within one transit')
+          : t('한 호흡 안의 시간', 'Time within one breath'),
+      );
+      ui.mid.setAttribute('d', tr ? 'M0 56H600M300 0V60' : 'M0 56H600M246 0V60');
+    }
+    if (active(st)) for (const mode of modes) pressed(keys[mode], mode === place());
     let head = 0,
       foot = 0,
       frameCount = 0,
@@ -203,15 +341,26 @@
     function describe() {
       const q = row,
         g = q.flow;
+      const tr = tracking(),
+        totals = tr ? T.at(q.bed, 1) : g;
+      describeBed(q);
       put(ui.at, at(run.start, q.t));
-      put(ui.uptake, fmt(g?.uptake, 2));
-      put(ui.output, fmt(g?.output, 2));
+      put(ui.uptake, fmt(totals?.uptake, 2));
+      put(ui.output, fmt(totals?.output, 2));
       put(ui.uo, fmt(q.u) + ' mL/min');
       put(ui.uc, fmt(q.c) + ' mL/min');
       put(ui.feO, g ? fmt(g.feO2, 2) + '%' : '—');
       put(ui.feC, g ? fmt(g.feCO2, 2) + '%' : '—');
-      put(ui.cycleTime, fmt(q.breath.seconds, 2) + t('초 / 회', ' s / breath'));
-      put(ui.rer, t('호흡교환율 ', 'RER ') + fmt(q.exchange, 3));
+      put(
+        ui.cycleTime,
+        tr
+          ? fmt(q.bed.seconds, 2) + t('초 · 폐 전체', ' s · whole lung')
+          : fmt(q.breath.seconds, 2) + t('초 / 회', ' s / breath'),
+      );
+      put(
+        ui.rer,
+        tr ? t('혈액 ', 'Blood ') + fmt(q.bed.vc) + ' mL' : t('호흡교환율 ', 'RER ') + fmt(q.exchange, 3),
+      );
       const warning = !g
         ? t(
             '이 조건에서는 흡기 산소가 부족해 기체 비율을 계산할 수 없습니다. 환기량을 높이거나 산소 섭취량을 낮춰 보세요.',
@@ -253,6 +402,8 @@
         frequency: fmt(q.rr) + t(' 회/분', ' /min'),
         ventilation: fmt(q.ve, 2) + ' L/min',
         ratio: fmt(settings.ratio, 2),
+        perfusion: fmt(q.bed.q, 2) + ' L/min',
+        pool: fmt(q.bed.vc, 1) + ' mL',
       };
       for (const [k, value] of Object.entries(amounts)) {
         const ctrl = ui['set-' + k],
@@ -273,11 +424,12 @@
           : t('100%는 선택한 시각의 전신 모의값입니다.', '100% uses whole-body values at this minute.'),
       );
       keys.restore.disabled = !preview();
-      keys.balance.disabled = keys.cycle.disabled = !g;
+      keys.balance.disabled = !g;
+      keys.cycle.disabled = !tr && !g;
       keys.dots.disabled = !g;
       const d = Array.from(
         { length: 101 },
-        (_, i) => `${i ? 'L' : 'M'}${i * 6} ${fmt(55 - 50 * G.at(q, i / 100).fraction, 2)}`,
+        (_, i) => `${i ? 'L' : 'M'}${i * 6} ${fmt(55 - 50 * (tr ? i / 100 : G.at(q, i / 100).fraction), 2)}`,
       ).join('');
       ui.curve.setAttribute('d', d);
       ui.area.setAttribute('d', d + 'L600 56H0Z');
@@ -293,15 +445,19 @@
     function readout() {
       const d = state,
         b = d.balance;
-      const phase = d.rising ? t('들숨', 'Inhale') : t('날숨', 'Exhale');
-      const time = fmt(d.seconds, 2) + ' / ' + fmt(row.breath.seconds, 2) + t('초', ' s');
+      const tr = tracking(),
+        cursor = tr ? T.at(row.bed, passage) : d,
+        total = tr ? cursor : b;
+      const phase = tr ? t('혈류', 'Flow') : d.rising ? t('들숨', 'Inhale') : t('날숨', 'Exhale');
+      const time =
+        fmt(cursor.seconds, 2) + ' / ' + fmt(tr ? row.bed.seconds : row.breath.seconds, 2) + t('초', ' s');
       put(ui.stage, phase);
       put(ui.time, time);
-      put(ui.o, fmt(b?.uptake, 2));
-      put(ui.c, fmt(b?.output, 2));
-      put(ui.ml, fmt(d.volume, 0) + ' mL');
-      ui.cursor.setAttribute('transform', 'translate(' + d.phase * 600 + ' 0)');
-      ui.seek.value = Math.round(d.phase * 1000);
+      put(ui.o, fmt(total?.uptake, 2));
+      put(ui.c, fmt(total?.output, 2));
+      put(ui.ml, (tr ? fmt(cursor.blood) : fmt(d.volume, 0)) + ' mL');
+      ui.cursor.setAttribute('transform', 'translate(' + cursor.phase * 600 + ' 0)');
+      ui.seek.value = Math.round(cursor.phase * 1000);
       ui.seek.setAttribute('aria-valuetext', phase + ' · ' + time);
       for (const [k, val] of Object.entries({
         inO: b?.inO,
@@ -317,16 +473,22 @@
       pressed(keys.dots, markers && !!b);
       pressed(keys.profile, profile);
       put(keys.profile.querySelector('span'), profile ? t('입체', 'Oblique') : t('두께', 'Profile'));
-      put(keys.speed, speed + '×');
+      put(keys.speed, (tr ? transitSpeed : speed) + '×');
       if (lastPlay !== st.motion) {
         lastPlay = st.motion;
         keys.play.innerHTML = icon(st.motion ? 'pause' : 'play', 15);
-        keys.play.title = st.motion ? t('호흡 정지', 'Pause breath') : t('호흡 재생', 'Play breath');
+        keys.play.title = tr
+          ? st.motion
+            ? t('혈류 정지', 'Pause transit')
+            : t('한 번 통과', 'Play one transit')
+          : st.motion
+            ? t('호흡 정지', 'Pause breath')
+            : t('호흡 재생', 'Play breath');
         keys.play.setAttribute('aria-label', keys.play.title);
       }
     }
     function fit() {
-      const mode = st.gasMode;
+      const mode = place();
       st.view = { ...S.Body.initialView(), ...(mode === 'chest' ? { yaw: -0.12 } : R.initial(mode)) };
       if (profile && mode === 'cell')
         Object.assign(st.view, { pitch: 1.27, yaw: 0, zoom: 1.11, profile: true });
@@ -336,10 +498,17 @@
       lastScene = '';
     }
     function go(mode) {
+      const tr = mode === 'transit';
+      if (tr) {
+        actions.play(false);
+        st.motion = false;
+      }
       profile = false;
       st.gasMode = mode;
+      lastPlay = undefined;
       fit();
-      for (const key of modes) pressed(keys[key], key === mode);
+      for (const key of modes) pressed(keys[key], key === place());
+      if (row) describe();
       actions.layersChanged();
     }
     const centerY = (h) => (h + head - foot) / 2;
@@ -386,12 +555,14 @@
       line(2, [-d.peak, 0, -d.thick / 2], [-d.peak, 0, d.thick / 2]);
     }
     function overlay() {
-      const mode = st.gasMode;
+      const mode = place();
+      keys.track.hidden = mode !== 'vessel';
       keys.profile.hidden = mode !== 'cell';
       keys.dots.hidden = mode !== 'vessel';
-      ui.legend.hidden = mode !== 'vessel' || !markers || !row.flow || !st.labels;
+      ui.legend.hidden = mode !== 'vessel' || tracking() || !markers || !row.flow || !st.labels;
       ui.lines.toggleAttribute('hidden', !profile || !st.labels);
-      ui.tip.hidden = !st.labels || !row.flow || mode === 'vessel';
+      ui.ring.toggleAttribute('hidden', !tracking() || !st.labels);
+      ui.tip.hidden = !st.labels || (!tracking() && (!row.flow || mode === 'vessel'));
       ui.bar.hidden = !micro();
       const tip =
         mode === 'cell'
@@ -401,27 +572,29 @@
           : mode === 'sac'
             ? t('폐포관 안쪽 · 17개 폐포', 'Duct interior · 17 alveoli')
             : t('폐 5개 엽 · 횡격막', 'Five lobes · diaphragm');
-      put(ui.tip, tip);
+      put(ui.tip, tracking() ? t('통과 ', 'Transit ') + Math.round(passage * 100) + '%' : tip);
       put(
         ui.bottom.firstElementChild,
-        !row.flow
-          ? t('기체량 계산 불가', 'Infeasible mixture')
-          : row.outside.length
-            ? t('보행 자료 범위 밖 · 모의값', 'Outside walking range · simulation')
-            : mode === 'chest'
-              ? t('모의 호흡 · 폐를 누르면 폐포로', 'Simulated breath · Tap a lung to see alveoli')
-              : mode === 'vessel'
-                ? t('혈관 절개 · 세포 이동은 예시', 'Cutaway · Illustrative transit')
-                : profile
-                  ? t('적혈구 절반 단면', 'Half-cell section')
-                  : t('문헌 기반 모형', 'Illustrative geometry'),
+        tracking()
+          ? t('추적 표시 · 이동 거리는 예시', 'Tracked cell · Illustrative distance')
+          : !row.flow
+            ? t('기체량 계산 불가', 'Infeasible mixture')
+            : row.outside.length
+              ? t('보행 자료 범위 밖 · 모의값', 'Outside walking range · simulation')
+              : mode === 'chest'
+                ? t('모의 호흡 · 폐를 누르면 폐포로', 'Simulated breath · Tap a lung to see alveoli')
+                : mode === 'vessel'
+                  ? t('혈관 절개 · 세포 이동은 예시', 'Cutaway · Illustrative transit')
+                  : profile
+                    ? t('적혈구 절반 단면', 'Half-cell section')
+                    : t('문헌 기반 모형', 'Illustrative geometry'),
       );
     }
     function tick(coarse) {
       const visible = active(st);
       root.hidden = board.hidden = !visible;
       if (!visible) return;
-      st.gasPlayback = { settings, profile, speed, markers, original };
+      st.gasPlayback = { settings, profile, speed, transitSpeed, passage, markers, original };
       update();
       readout();
       const mode = st.gasMode;
@@ -445,14 +618,20 @@
         st.view.zoom,
         st.view.pitch,
         st.view.yaw,
-        mode === 'cell' ? 0 : mode === 'sac' ? state.fraction : state.phase,
+        mode === 'cell' ? 0 : mode === 'sac' ? state.fraction : passage,
         markers,
         !!row.flow,
       ].join('/');
       if (signature !== lastScene) {
         view = film.draw(
           st.view,
-          { phase: state.phase, inflation: state.fraction, valid: markers && !!row.flow },
+          {
+            phase: state.phase,
+            transit: passage,
+            track: tracking(),
+            inflation: state.fraction,
+            valid: markers && !!row.flow,
+          },
           moving,
         );
         if (!view) return;
@@ -464,27 +643,56 @@
         put(ui.bar, Number(unit.toPrecision(3)) + ' µm');
         ui.bar.style.width = unit * view.scale + 'px';
         if (profile) landmarks();
+        if (tracking()) {
+          const node = ui.ring.firstElementChild;
+          const [x, y] = view.project(M.channel(M.marker(passage)));
+          node.setAttribute('cx', x);
+          node.setAttribute('cy', y);
+          node.setAttribute('r', Math.max(9, 4.32 * view.scale + 2));
+        }
       }
+    }
+    function move(seconds, phase, track) {
+      // A sweep on either clock moves heart, breath and blood by the same
+      // elapsed time. The other clocks wrap without resetting the cells.
+      const wrap = (x) => x - Math.floor(x);
+      st.beat = wrap(st.beat + (seconds * row.pulse) / 60);
+      if (track) {
+        if (seconds) st.breath = wrap(st.breath + seconds / row.breath.seconds);
+        passage = phase;
+      } else {
+        if (seconds) passage = wrap(passage + seconds / row.bed.seconds);
+        st.breath = phase;
+      }
+    }
+    function position() {
+      return tracking() ? passage : st.breath;
     }
     function seek(phase) {
       actions.play(false);
       st.motion = false;
-      const delta = phase - st.breath;
-      st.beat = (st.beat + (delta * row.pulse) / row.rr) % 1;
-      if (st.beat < 0) st.beat += 1;
-      st.breath = phase;
+      const duration = tracking() ? row.bed.seconds : row.breath.seconds;
+      move((phase - position()) * duration, phase, tracking());
     }
     function advance(dt) {
       if (!row) return false;
-      const elapsed = dt * speed;
-      st.breath = (st.breath + elapsed / row.breath.seconds) % 1;
-      st.beat = (st.beat + (elapsed * row.pulse) / 60) % 1;
+      if (tracking()) {
+        const end = Math.min(1, passage + (dt * transitSpeed) / row.bed.seconds);
+        move((end - passage) * row.bed.seconds, end, true);
+        if (end === 1) {
+          st.motion = false;
+          return true; // request a final high resolution frame
+        }
+      } else {
+        const elapsed = dt * speed;
+        move(elapsed, (st.breath + elapsed / row.breath.seconds) % 1, false);
+      }
       return false;
     }
-    function save(cycle) {
-      const data = G.csv(run, st.minute, settings, cycle);
+    function save(cycle, transit) {
+      const data = transit ? T.csv(row) : G.csv(run, st.minute, settings, cycle);
       const a = document.createElement('a');
-      a.download = (cycle ? 'gas-breath-' : 'gas-minutes-') + st.minute + '.csv';
+      a.download = (transit ? 'gas-transit-' : cycle ? 'gas-breath-' : 'gas-minutes-') + st.minute + '.csv';
       a.href = URL.createObjectURL(new Blob([data], { type: 'text/csv;charset=utf-8' }));
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
@@ -493,7 +701,7 @@
       if (!active(st)) return false;
       if (el === ui.seek) seek(el.valueAsNumber / 1000);
       else if (el === ui.method || el.id.startsWith('wga-set-')) {
-        seek(st.breath);
+        seek(position());
         if (el === ui.method) settings.method = el.value;
         else settings[el.id.slice(8)] = el.valueAsNumber;
         row = null;
@@ -506,7 +714,8 @@
       if (key === 'home') key = 'ga-home';
       if (!key.startsWith('ga-')) return false;
       const k = key.slice(3);
-      if (modes.includes(k)) go(k);
+      if (modes.includes(k) || k === 'transit') go(k);
+      else if (k === 'track' || k === 'pass') go(tracking() ? 'vessel' : 'transit');
       else if (k === 'home') fit();
       else if (k === 'profile' && st.gasMode === 'cell') {
         profile = !profile;
@@ -514,19 +723,27 @@
       } else if (k === 'dots') markers = !markers;
       else if (k === 'play') {
         actions.play(false);
-        if (st.breath === 1) seek(0);
+        if (position() === 1) seek(0);
         st.motion = !st.motion;
       } else if (k === 'start') seek(0);
-      else if (k === 'peak') seek(row.breath.inspiratory);
+      else if (k === 'peak') seek(tracking() ? 0.5 : row.breath.inspiratory);
       else if (k === 'end') seek(1);
-      else if (k === 'speed') speed = speed === 1 ? 0.25 : speed * 2;
-      else if (k === 'restore') {
+      else if (k === 'speed') {
+        if (tracking()) transitSpeed = transitSpeed === 1 ? 0.25 : transitSpeed * 2;
+        else speed = speed === 1 ? 0.25 : speed * 2;
+      } else if (k === 'undo') {
+        seek(position());
+        settings = { ...settings, perfusion: 100, pool: 100 };
+        row = null;
+      } else if (k === 'restore') {
         settings = { ...G.defaults };
         row = null;
-      } else if (k === 'csv' || k === 'balance' || k === 'cycle') save(k !== 'csv');
+      } else if (['csv', 'balance', 'cycle', 'transitCSV'].includes(k))
+        save(k !== 'csv', k === 'transitCSV' || (k === 'cycle' && tracking()));
       else if (k === 'close') actions.command('preset-state');
       else if (k === 'back') {
         if (profile || st.view.zoom !== 1) go(st.gasMode);
+        else if (tracking()) go('vessel');
         else if (st.gasMode === 'chest') actions.command('preset-state');
         else go(modes[modes.indexOf(st.gasMode) - 1]);
       } else return false;
@@ -543,6 +760,8 @@
       settings = { ...G.defaults };
       markers = true;
       speed = 1;
+      transitSpeed = 0.25;
+      passage = 0.38;
       profile = false;
       run = row = state = view = null;
       go('vessel');
@@ -563,7 +782,8 @@
         profile,
         playing: st.motion,
         markers,
-        speed,
+        speed: tracking() ? transitSpeed : speed,
+        transit: T.at(row.bed, passage),
         minute: row.t,
         settings: { ...settings },
         preview: preview(),

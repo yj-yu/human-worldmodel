@@ -2,6 +2,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[폐 모세혈관에서 혈류 추적](https://yj-yu.github.io/human-worldmodel/#world/gas/transit)**을 열거나 `30분 걷고 혈류 추적 보여줘`를 입력하세요. 적혈구 한 개를 따라가며 심박출량과 모세혈관 혈액량을 조절할 수 있습니다. 통과 시간 동안 폐 전체가 교환한 기체량을 확인하세요. [계산 기준과 한계](tools/evidence/PULMONARY_TRANSIT.md)
+
 **[한 번의 호흡을 3D로 보기](https://yj-yu.github.io/human-worldmodel/#world/gas)**에서 `30분 걷고 기체 교환 보여줘`를 실행하세요. 가슴에서 폐포와 모세혈관을 거쳐 [적혈구](https://yj-yu.github.io/human-worldmodel/#world/gas/cell)까지 확대하고 **두께**를 누르면 중앙과 양쪽 가장자리를 비교할 수 있습니다. 환기량을 바꾸면 호기 성분과 한 호흡의 기체 이동량을 다시 계산합니다. [계산과 한계](docs/88-gas.md) · [공개 보행 기록 검증](tools/evidence/GAS_EXCHANGE.md)
 
 **[방광 단면 열기](https://yj-yu.github.io/human-worldmodel/#world/void)**에서 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 과정 보여줘`를 실행해 보세요. 저장 과정과 초 단위 배출을 오가며 남은 양과 포도당 농도를 확인하고 배출 비율을 바꿀 수 있습니다. 이 입력은 실험 범위 밖의 가상 예시입니다. [형상·수치·두 시간축](docs/87-void.md) · [배뇨 시간 연구 초안](https://yj-yu.github.io/human-worldmodel/research/void.html)

@@ -13,12 +13,16 @@
     uptake: 100,
     ventilation: 100,
     frequency: 100,
+    perfusion: 100,
+    pool: 100,
   });
   const limits = Object.freeze({
     ratio: [0.6, 1.4],
     uptake: [50, 160],
     ventilation: [40, 180],
     frequency: [50, 160],
+    perfusion: [50, 160],
+    pool: [70, 130],
   });
   const methods = ['fixed', 'ratio', 'lag', 'manual'];
 
@@ -106,6 +110,7 @@
       exchange: c / u,
       pulse: d.hr[t],
       minuteFlow: d.flow[t],
+      bed: S.GasTransit.frame(d.flow[t] * (o.perfusion / 100), o.pool, d.hr[t], flow ? { u, c } : null),
       breath: S.Lung.breath(rr, tidal),
       // One forecast computed from simulated values known at the cursor.
       // An invalid mixture can still be inspected as numerical inputs, but
@@ -171,13 +176,24 @@
   function csv(run, t, options, cycle = false) {
     const o = settings(options);
     const lines = [];
-    const inputs = 'uptake_pct,ventilation_pct,frequency_pct,manual_ratio,outside_training_p01_p99';
+    const inputs =
+      'uptake_pct,ventilation_pct,frequency_pct,manual_ratio,outside_training_p01_p99,' +
+      'flow_pct,pool_pct,whole_body_l_min,flow_l_min,capillary_ml,turnover_s,required_av_o2_ml_dl,required_va_co2_ml_dl,reference_edge';
     const extra = (r) => [
       o.uptake,
       o.ventilation,
       o.frequency,
       o.method === 'manual' ? o.ratio : null,
       r.outside.join('|'),
+      o.perfusion,
+      o.pool,
+      r.minuteFlow,
+      r.bed.q,
+      r.bed.vc,
+      r.bed.seconds,
+      r.bed.o2,
+      r.bed.co2,
+      r.bed.edge,
     ];
     if (cycle) {
       const row = frame(run, t, o);

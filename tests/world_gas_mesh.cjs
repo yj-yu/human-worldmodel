@@ -192,6 +192,21 @@ for (const low of [true, false]) {
       }
     }
   }
+  // Tracking selects a real disc using its unwrapped coordinate. Crossing
+  // half a cycle changes the instance index but not the selected path.
+  let prior = null;
+  for (let i = 0; i <= 200; i++) {
+    const phase = i / 200;
+    const marked = M.instances(vessel, phase, true, true).filter((x) => x.pose.marked);
+    assert.equal(marked.length, 1);
+    assert.equal(marked[0].mesh, vessel.cell);
+    const point = marked[0].pose.center;
+    const expected = M.channel(M.marker(phase));
+    assert(Math.hypot(...point.map((v, k) => v - expected[k])) < 1e-8);
+    if (prior) assert(Math.hypot(...point.map((v, k) => v - prior[k])) < 0.15);
+    prior = point;
+  }
+  assert(!M.instances(vessel, 0.42).some((x) => x.pose.marked));
   const data = (t) => M.instances(vessel, t).map((p) => [p.mesh.values[0], ...p.pose.center, p.pose.scale]);
   const start = data(0).flat(),
     stop = data(1).flat();
