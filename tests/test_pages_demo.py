@@ -169,7 +169,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "nocturnal.html", reports / "daytime.html", reports / "achilles.html",
         reports / "hand.html", reports / "oxygen.html", reports / "thermal.html",
         reports / "scapula.html", reports / "void.html", reports / "gas.html",
-        reports / "clamp.html", reports / "tracer.html", reports / "recovery.html", reports / "index.html",
+        reports / "clamp.html", reports / "tracer.html", reports / "recovery.html",
+        reports / "pressure.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -3728,6 +3729,7 @@ def test_world_sole_tracks_a_foot_in_stance_without_replacing_the_day(staged_pag
         )
 
     assert foot()["side"] == "R" and foot()["percent"] == pytest.approx(50)
+    assert page.locator('#wfs-board a[href="./research/pressure.html"]').is_visible()
     assert foot()["value"]["forward"] == pytest.approx(91.219)
     assert foot()["reference"]["people"] == 41 and foot()["reference"]["contacts"] == 106
     assert page.locator("#wfs-map canvas").evaluate("el=>el.width===960 && el.height===408")

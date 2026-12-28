@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>속도와 발의 압력중심 궤적 · Pressure paths across walking speeds</title>
+<style>
+:root{font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif;--ink:#163344;--muted:#4a6572;--rule:#c9dadc;--green:#006960;--rust:#af4819;--wash:#ebf5f3;background:#e6eeef;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--green);text-decoration-thickness:.07em;text-underline-offset:.17em}
+a:hover{color:var(--rust)}
+body>input{position:absolute;left:0;width:1px;height:1px;opacity:0}
+#kr:checked~article[lang=en],#en:checked~article[lang=ko]{display:none}
+nav,article{max-width:850px;margin:auto}
+nav,.folio,footer,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{padding:20px 4px}
+nav label{border-radius:6px;cursor:pointer;font-weight:600;padding:5px 12px}
+nav a{margin-right:auto;font-weight:600}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{background:var(--green);color:#fff}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en],a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+article[lang=ko]{word-break:keep-all;overflow-wrap:anywhere}
+section{background:#fff;border-radius:4px;margin:0 auto 28px;padding:38px clamp(22px,5vw,65px) 32px;box-shadow:0 6px 22px #193e4a0b}
+.folio,footer{font-size:.78rem;font-weight:600;color:var(--green)}
+.folio{padding-bottom:10px;border-bottom:2px solid var(--green);letter-spacing:.04em}
+footer{padding-top:10px;border-top:1px solid var(--rule);margin-top:1.5rem;color:var(--muted)}
+.folio span:last-child,footer span:last-child{white-space:nowrap}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,4.35vw,2.28rem);letter-spacing:-.04em;line-height:1.22;margin:1.1rem 0 .78rem;text-wrap:balance}
+h2{margin:1.45rem 0 .34rem;letter-spacing:-.02em;line-height:1.3;font-size:1.35rem}
+p{margin-top:.52rem}
+.lead{font-size:1.11rem;line-height:1.56;color:#274b5a}
+.formula,.note{margin:.85rem 0;background:var(--wash);padding:.62rem 1rem;border-left:3px solid var(--green)}
+.formula b{font:600 1.09rem/1.5 Georgia,serif;color:var(--green)}
+.formula p,.note p{margin:0}
+.legend{justify-content:center;font-weight:600;color:var(--green);font-size:.87rem;margin:.8rem auto 0;gap:2rem}
+.legend span:before{content:"";display:inline-block;width:23px;margin-right:6px;vertical-align:middle;border-top:3px solid}
+.legend span+span{color:var(--rust)}
+.legend span+span:before{border-top-style:dashed}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .axis{font-weight:600}
+.grid{stroke:var(--rule);stroke-width:1}
+.origin{stroke:var(--ink);stroke-width:1.2}
+.slow{color:var(--green)}
+.usual{color:var(--rust)}
+circle{fill:currentColor;stroke:white;stroke-width:1}
+.ci,.trace,.end{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.end{stroke-width:1.25}
+.trace.usual{stroke-dasharray:6 3}
+.forest{width:min(100%,620px);margin:.55rem auto 0}
+.forest text{font-size:15px}
+figcaption,.sources{font-size:.85rem;color:var(--muted);line-height:1.46}
+figcaption{margin-top:.34rem}
+table{margin:1rem 0 .5rem;width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.4;font-variant-numeric:tabular-nums}
+caption{font-weight:600;text-align:left;margin-bottom:.5rem}
+td,th{text-align:right;padding:.36rem .4rem;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+tbody th{font-weight:400}
+thead{color:var(--green);background:var(--wash)}
+td{white-space:nowrap}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:1rem;font-size:.91rem;font-weight:600;margin-top:1.15rem}
+.sources p{margin:.22em 0}
+@media screen and (max-width:870px){nav{padding-inline:17px}section{box-shadow:none}}
+@media screen and (max-width:625px){
+ :root{font-size:16px}
+ section{padding:22px 16px}
+ .plots{grid-template-columns:1fr;margin:auto;max-width:368px}
+ h1{font-size:1.64rem}
+ .forest text{font-size:18px}
+ nav{font-size:.85rem;gap:4px}
+ nav label{padding-inline:6px}
+ table{font-size:clamp(11px,3.1vw,14px)}
+ th,td{padding:.38rem .16rem}
+ caption{font-size:.88rem}
+ .actions{gap:.6rem}
+ .folio,footer{font-size:.74rem}
+}
+@page{size:A4;margin:15mm 17mm}
+@media print {
+ :root{font-size:12pt;line-height:1.43;background:#fff;print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{min-height:262mm;border-radius:0;padding:0;margin:0;box-shadow:none;display:flex;flex-direction:column;break-after:page}
+ section:last-child{break-after:auto}
+ h1{font-size:22pt;margin:.85rem 0 .55rem}
+ h2{font-size:14pt;margin-top:1rem}
+ section:first-child p{line-height:1.53}
+ .lead{font-size:12.8pt;line-height:1.43}
+ .formula,.note{margin:.6rem 0}
+ .forest{max-width:550px}
+ .sources{margin-bottom:1rem}
+ .legend{margin:.4rem 0 0}
+ footer{margin-top:auto}
+ .actions{margin-bottom:1rem}
+}
+
+    .explorer{margin:.85rem 0 .4rem;position:relative}
+    .explorer input{position:absolute;top:0;width:1px;height:1px;opacity:0}
+    .choices{display:flex;gap:.35rem;flex-wrap:wrap;margin:.35rem 0;font-size:.86rem}
+    .choices label{padding:.36rem .66rem;border-radius:5px;cursor:pointer;border:1px solid var(--rule)}
+    .choices label:hover{border-color:var(--green)}
+    .panel{display:none}
+    section:nth-child(2) tbody tr:nth-child(2) *{font-weight:400;color:var(--ink)}
+    .panel tbody tr:last-child *,section:nth-child(6)>table tbody tr:last-child *,section:nth-child(3) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+    .sources,.formula{overflow-wrap:anywhere}
+    .sources p{margin:.35rem 0}
+    .caption{font-size:.86rem;line-height:1.47;color:var(--muted)}
+    .actions{gap:.64rem}
+    @media(max-width:625px){
+      .forest text{font-size:16.4px}
+      .formula{padding:.5rem}
+      .formula b{font-size:1rem}
+      .choices label{padding:.43rem .42rem}
+      .choices+.choices{font-size:.76rem}
+      section:nth-child(6)>table{font-size:clamp(10px,2.88vw,14px)}
+      section:nth-child(6)>table th,section:nth-child(6)>table td{padding-inline:.08rem}
+      .legend{gap:1rem}
+    }
+    @media print{
+      .choices,.explorer input{display:none}
+      figure{break-inside:avoid}
+      .panel{display:none!important}
+      .panel.R.c1{display:block!important}
+      section{display:block;position:relative;padding:0 0 11mm}
+      footer{position:absolute;bottom:0;left:0;right:0}
+      table{font-size:.9rem;margin:.66rem 0 .33rem}
+      .explorer{margin-top:.28rem}
+      .actions{margin:.9rem 0 0}
+      .sources{margin-bottom:.4rem}
+      .sources p{margin:.32rem 0}
+      .formula b{font-size:1.03rem}
+      .note{margin:.56rem 0 0}
+    }
+#ko-side-R:checked~.choices label[for="ko-side-R"]{background:var(--green);color:white}
+#ko-side-R:focus-visible~.choices label[for="ko-side-R"]{outline:3px solid var(--rust);outline-offset:2px}
+#ko-side-L:checked~.choices label[for="ko-side-L"]{background:var(--green);color:white}
+#ko-side-L:focus-visible~.choices label[for="ko-side-L"]{outline:3px solid var(--rust);outline-offset:2px}
+#ko-count-1:checked~.choices label[for="ko-count-1"]{background:var(--green);color:white}
+#ko-count-1:focus-visible~.choices label[for="ko-count-1"]{outline:3px solid var(--rust);outline-offset:2px}
+#ko-count-2:checked~.choices label[for="ko-count-2"]{background:var(--green);color:white}
+#ko-count-2:focus-visible~.choices label[for="ko-count-2"]{outline:3px solid var(--rust);outline-offset:2px}
+#ko-count-3:checked~.choices label[for="ko-count-3"]{background:var(--green);color:white}
+#ko-count-3:focus-visible~.choices label[for="ko-count-3"]{outline:3px solid var(--rust);outline-offset:2px}
+#ko-count-5:checked~.choices label[for="ko-count-5"]{background:var(--green);color:white}
+#ko-count-5:focus-visible~.choices label[for="ko-count-5"]{outline:3px solid var(--rust);outline-offset:2px}
+#ko-count-8:checked~.choices label[for="ko-count-8"]{background:var(--green);color:white}
+#ko-count-8:focus-visible~.choices label[for="ko-count-8"]{outline:3px solid var(--rust);outline-offset:2px}
+#ko-side-R:checked~#ko-count-1:checked~.panel.R.c1{display:block}
+#ko-side-R:checked~#ko-count-2:checked~.panel.R.c2{display:block}
+#ko-side-R:checked~#ko-count-3:checked~.panel.R.c3{display:block}
+#ko-side-R:checked~#ko-count-5:checked~.panel.R.c5{display:block}
+#ko-side-R:checked~#ko-count-8:checked~.panel.R.c8{display:block}
+#ko-side-L:checked~#ko-count-1:checked~.panel.L.c1{display:block}
+#ko-side-L:checked~#ko-count-2:checked~.panel.L.c2{display:block}
+#ko-side-L:checked~#ko-count-3:checked~.panel.L.c3{display:block}
+#ko-side-L:checked~#ko-count-5:checked~.panel.L.c5{display:block}
+#ko-side-L:checked~#ko-count-8:checked~.panel.L.c8{display:block}
+#en-side-R:checked~.choices label[for="en-side-R"]{background:var(--green);color:white}
+#en-side-R:focus-visible~.choices label[for="en-side-R"]{outline:3px solid var(--rust);outline-offset:2px}
+#en-side-L:checked~.choices label[for="en-side-L"]{background:var(--green);color:white}
+#en-side-L:focus-visible~.choices label[for="en-side-L"]{outline:3px solid var(--rust);outline-offset:2px}
+#en-count-1:checked~.choices label[for="en-count-1"]{background:var(--green);color:white}
+#en-count-1:focus-visible~.choices label[for="en-count-1"]{outline:3px solid var(--rust);outline-offset:2px}
+#en-count-2:checked~.choices label[for="en-count-2"]{background:var(--green);color:white}
+#en-count-2:focus-visible~.choices label[for="en-count-2"]{outline:3px solid var(--rust);outline-offset:2px}
+#en-count-3:checked~.choices label[for="en-count-3"]{background:var(--green);color:white}
+#en-count-3:focus-visible~.choices label[for="en-count-3"]{outline:3px solid var(--rust);outline-offset:2px}
+#en-count-5:checked~.choices label[for="en-count-5"]{background:var(--green);color:white}
+#en-count-5:focus-visible~.choices label[for="en-count-5"]{outline:3px solid var(--rust);outline-offset:2px}
+#en-count-8:checked~.choices label[for="en-count-8"]{background:var(--green);color:white}
+#en-count-8:focus-visible~.choices label[for="en-count-8"]{outline:3px solid var(--rust);outline-offset:2px}
+#en-side-R:checked~#en-count-1:checked~.panel.R.c1{display:block}
+#en-side-R:checked~#en-count-2:checked~.panel.R.c2{display:block}
+#en-side-R:checked~#en-count-3:checked~.panel.R.c3{display:block}
+#en-side-R:checked~#en-count-5:checked~.panel.R.c5{display:block}
+#en-side-R:checked~#en-count-8:checked~.panel.R.c8{display:block}
+#en-side-L:checked~#en-count-1:checked~.panel.L.c1{display:block}
+#en-side-L:checked~#en-count-2:checked~.panel.L.c2{display:block}
+#en-side-L:checked~#en-count-3:checked~.panel.L.c3{display:block}
+#en-side-L:checked~#en-count-5:checked~.panel.L.c5{display:block}
+#en-side-L:checked~#en-count-8:checked~.panel.L.c8{display:block}
+</style></head>
+<body>
+<input type="radio" id="kr" name="edition" checked>
+<input type="radio" id="en" name="edition">
+<nav><a href="./">← HWM Research</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<article lang="ko"><section>
+<div class="folio"><span>연구 초안 31 · 동료 심사 전</span><span>핵심 결과</span></div>
+<h1>평소 걸음으로 다른 속도의 압력중심 경로를 예측할 수 있을까?</h1>
+<p class="lead">같은 날 걸은 두 속도의 기록을 짝지었다. 룩셈부르크에서 구한 식에 브라질 참여자의 평소 걸음을 넣자 빠른 걸음의 오차가 줄었다. 한편 평소 궤적을 그대로 써도 오른발 평균 오차는 더 작았다.</p>
+<h2>속도가 빨라지면 어디가 달라지나</h2>
+<figure><div class="legend"><span>평소</span><span>빠르게</span></div><div class="plots"><svg role="img" aria-label="전방 · 기준 길이의 %" viewBox="0 0 348 201"><text class="axis" x="2" y="14">전방 · 기준 길이의 %</text><path class="origin" fill="none" d="M39 155.00H328"/><text x="31" y="155.00" dy="4" text-anchor="end">0</text><path class="grid" fill="none" d="M39 124.25H328"/><text x="31" y="124.25" dy="4" text-anchor="end">30</text><path class="grid" fill="none" d="M39 93.50H328"/><text x="31" y="93.50" dy="4" text-anchor="end">60</text><path class="grid" fill="none" d="M39 62.75H328"/><text x="31" y="62.75" dy="4" text-anchor="end">90</text><path class="grid" fill="none" d="M39 32.00H328"/><text x="31" y="32.00" dy="4" text-anchor="end">120</text><text x="39.00" y="173" text-anchor="middle">10</text><text x="111.25" y="173" text-anchor="middle">30</text><text x="183.50" y="173" text-anchor="middle">50</text><text x="255.75" y="173" text-anchor="middle">70</text><text x="328.00" y="173" text-anchor="middle">90</text><path class="trace slow" d="M39.00 125.61L42.61 123.02L46.23 120.56L49.84 118.33L53.45 116.38L57.06 114.74L60.67 113.37L64.29 112.22L67.90 111.26L71.51 110.41L75.12 109.63L78.74 108.90L82.35 108.17L85.96 107.42L89.58 106.63L93.19 105.80L96.80 104.91L100.41 103.94L104.03 102.91L107.64 101.79L111.25 100.59L114.86 99.32L118.47 97.98L122.09 96.58L125.70 95.11L129.31 93.60L132.93 92.04L136.54 90.45L140.15 88.84L143.76 87.20L147.38 85.57L150.99 83.94L154.60 82.32L158.21 80.72L161.82 79.15L165.44 77.62L169.05 76.12L172.66 74.66L176.28 73.24L179.89 71.86L183.50 70.52L187.11 69.21L190.72 67.92L194.34 66.67L197.95 65.43L201.56 64.22L205.18 63.03L208.79 61.87L212.40 60.73L216.01 59.62L219.62 58.54L223.24 57.49L226.85 56.48L230.46 55.50L234.07 54.57L237.69 53.68L241.30 52.83L244.91 52.04L248.53 51.29L252.14 50.60L255.75 49.96L259.36 49.37L262.98 48.83L266.59 48.33L270.20 47.87L273.81 47.45L277.43 47.05L281.04 46.69L284.65 46.34L288.26 46.03L291.88 45.73L295.49 45.46L299.10 45.20L302.71 44.96L306.32 44.73L309.94 44.52L313.55 44.31L317.16 44.11L320.77 43.91L324.39 43.71L328.00 43.50"/><circle class="slow" cx="183.50" cy="70.52" r="3.3"/><path class="trace usual" d="M39.00 127.70L42.61 125.19L46.23 122.66L49.84 120.22L53.45 117.96L57.06 115.93L60.67 114.17L64.29 112.64L67.90 111.34L71.51 110.20L75.12 109.18L78.74 108.24L82.35 107.33L85.96 106.41L89.58 105.47L93.19 104.47L96.80 103.42L100.41 102.29L104.03 101.09L107.64 99.79L111.25 98.41L114.86 96.93L118.47 95.36L122.09 93.69L125.70 91.93L129.31 90.08L132.93 88.16L136.54 86.18L140.15 84.14L143.76 82.07L147.38 79.99L150.99 77.90L154.60 75.84L158.21 73.80L161.82 71.82L165.44 69.90L169.05 68.05L172.66 66.28L176.28 64.59L179.89 63.00L183.50 61.50L187.11 60.09L190.72 58.78L194.34 57.56L197.95 56.43L201.56 55.39L205.18 54.43L208.79 53.55L212.40 52.75L216.01 52.01L219.62 51.33L223.24 50.69L226.85 50.11L230.46 49.57L234.07 49.06L237.69 48.59L241.30 48.16L244.91 47.76L248.53 47.38L252.14 47.03L255.75 46.69L259.36 46.38L262.98 46.07L266.59 45.77L270.20 45.48L273.81 45.19L277.43 44.91L281.04 44.64L284.65 44.37L288.26 44.12L291.88 43.88L295.49 43.67L299.10 43.48L302.71 43.32L306.32 43.17L309.94 43.05L313.55 42.94L317.16 42.84L320.77 42.73L324.39 42.62L328.00 42.48"/><circle class="usual" cx="183.50" cy="61.50" r="3.3"/><text x="184" y="194" text-anchor="middle">발을 디딘 시간 (%)</text></svg><svg role="img" aria-label="안쪽 · 기준 길이의 %" viewBox="0 0 348 201"><text class="axis" x="2" y="14">안쪽 · 기준 길이의 %</text><path class="grid" fill="none" d="M39 155.00H328"/><text x="31" y="155.00" dy="4" text-anchor="end">−6</text><path class="grid" fill="none" d="M39 130.40H328"/><text x="31" y="130.40" dy="4" text-anchor="end">−4</text><path class="grid" fill="none" d="M39 105.80H328"/><text x="31" y="105.80" dy="4" text-anchor="end">−2</text><path class="origin" fill="none" d="M39 81.20H328"/><text x="31" y="81.20" dy="4" text-anchor="end">0</text><path class="grid" fill="none" d="M39 56.60H328"/><text x="31" y="56.60" dy="4" text-anchor="end">2</text><path class="grid" fill="none" d="M39 32.00H328"/><text x="31" y="32.00" dy="4" text-anchor="end">4</text><text x="39.00" y="173" text-anchor="middle">10</text><text x="111.25" y="173" text-anchor="middle">30</text><text x="183.50" y="173" text-anchor="middle">50</text><text x="255.75" y="173" text-anchor="middle">70</text><text x="328.00" y="173" text-anchor="middle">90</text><path class="trace slow" d="M39.00 86.53L42.61 93.34L46.23 99.22L49.84 103.86L53.45 107.18L57.06 109.29L60.67 110.44L64.29 110.89L67.90 110.97L71.51 110.86L75.12 110.72L78.74 110.67L82.35 110.74L85.96 110.98L89.58 111.37L93.19 111.93L96.80 112.64L100.41 113.49L104.03 114.45L107.64 115.53L111.25 116.67L114.86 117.89L118.47 119.13L122.09 120.40L125.70 121.65L129.31 122.91L132.93 124.15L136.54 125.38L140.15 126.61L143.76 127.80L147.38 128.96L150.99 130.07L154.60 131.10L158.21 132.05L161.82 132.90L165.44 133.65L169.05 134.29L172.66 134.83L176.28 135.25L179.89 135.55L183.50 135.76L187.11 135.86L190.72 135.86L194.34 135.74L197.95 135.50L201.56 135.16L205.18 134.70L208.79 134.13L212.40 133.46L216.01 132.69L219.62 131.81L223.24 130.86L226.85 129.81L230.46 128.67L234.07 127.42L237.69 126.07L241.30 124.57L244.91 122.93L248.53 121.11L252.14 119.13L255.75 116.98L259.36 114.69L262.98 112.29L266.59 109.82L270.20 107.31L273.81 104.80L277.43 102.33L281.04 99.93L284.65 97.61L288.26 95.36L291.88 93.17L295.49 90.99L299.10 88.78L302.71 86.43L306.32 83.91L309.94 81.10L313.55 77.97L317.16 74.44L320.77 70.44L324.39 65.96L328.00 60.95"/><circle class="slow" cx="183.50" cy="135.76" r="3.3"/><path class="trace usual" d="M39.00 76.69L42.61 82.17L46.23 87.19L49.84 91.45L53.45 94.83L57.06 97.36L60.67 99.16L64.29 100.40L67.90 101.30L71.51 101.99L75.12 102.58L78.74 103.17L82.35 103.81L85.96 104.55L89.58 105.38L93.19 106.35L96.80 107.47L100.41 108.75L104.03 110.19L107.64 111.80L111.25 113.59L114.86 115.52L118.47 117.60L122.09 119.79L125.70 122.06L129.31 124.39L132.93 126.71L136.54 128.96L140.15 131.11L143.76 133.09L147.38 134.85L150.99 136.37L154.60 137.61L158.21 138.58L161.82 139.26L165.44 139.67L169.05 139.82L172.66 139.72L176.28 139.42L179.89 138.89L183.50 138.19L187.11 137.30L190.72 136.24L194.34 135.02L197.95 133.63L201.56 132.06L205.18 130.33L208.79 128.40L212.40 126.27L216.01 123.95L219.62 121.43L223.24 118.74L226.85 115.90L230.46 112.93L234.07 109.90L237.69 106.80L241.30 103.67L244.91 100.55L248.53 97.45L252.14 94.37L255.75 91.32L259.36 88.32L262.98 85.36L266.59 82.44L270.20 79.58L273.81 76.76L277.43 74.00L281.04 71.32L284.65 68.69L288.26 66.12L291.88 63.60L295.49 61.08L299.10 58.57L302.71 56.01L306.32 53.38L309.94 50.66L313.55 47.82L317.16 44.80L320.77 41.58L324.39 38.09L328.00 34.28"/><circle class="usual" cx="183.50" cy="138.19" r="3.3"/><text x="184" y="194" text-anchor="middle">발을 디딘 시간 (%)</text></svg></div><figcaption>그림 1. 룩셈부르크 오른발 집단 평균. 평소 43명, 빠르게 41명으로 두 집단은 일부 겹친다. 접지 중간의 전방 위치는 82.42% → 91.22%였다. 음의 안쪽 값은 바깥쪽이다.</figcaption></figure>
+<h2>오른발을 기준으로 한 세 가지 검증</h2>
+<p class="">① 룩셈부르크에서 매번 한 명을 빼고 학습했다. 빠른 걸음 평균에 그 사람의 평소 편차를 일부 더하자 오차가 7.69 → 5.53로 28.1% 줄었다.</p>
+<p class="">② 식을 고정해 브라질 42명에 적용했다. 오차는 9.67 → 6.89로 28.8% 줄었다. 평소 궤적을 그대로 쓰면 6.65였다.</p>
+<p class="">③ 더 느린 걸음을 별도로 평가했다. 평소 보행의 기록 횟수에 따라 가중치를 바꾸면 학습한 고정식보다 평균 제곱오차가 작았다. 편차의 절반만 더하는 규칙이 더 낮았다.</p>
+<div class="actions"><a href="../#world/motion/foot/right">3D에서 접지 보기 ↗</a><a href="../#world/motion/foot/left">왼발 보기 ↗</a></div>
+<footer><span>Human Worldmodel · Pressure paths</span><span>1 / 8</span></footer></section>
+<section>
+<div class="folio"><span>연구 초안 31 · 동료 심사 전</span><span>자료와 방법</span></div>
+<h2>맨발로 걸은 두 연구의 기록</h2>
+<p class="">룩셈부르크(LU)의 공개 연구는 무증상 성인 50명을, 브라질(BR)은 젊은 성인 24명과 나이 든 성인 18명을 포함한다 [1, 2]. 두 곳 모두 같은 방문 안에서 속도를 바꿨다. 양발과 과제 사이에 같은 사람이 반복해서 등장한다.</p>
+<table><caption>표 1. 짝을 이룬 사람 수와 통과 횟수(평소 / 목표)</caption><thead><tr><th scope="col">자료와 목표</th><th scope="col">오른발</th><th scope="col">왼발</th></tr></thead><tbody><tr><th scope="row">LU · 빠름</th><td>37명 · 120 / 97</td><td>34명 · 101 / 94</td></tr>
+<tr><th scope="row">BR · 빠름</th><td>42명 · 429 / 442</td><td>42명 · 417 / 423</td></tr>
+<tr><th scope="row">LU · 느림</th><td>34명 · 120 / 102</td><td>30명 · 96 / 83</td></tr>
+<tr><th scope="row">BR · 느림</th><td>37명 · 402 / 369</td><td>34명 · 370 / 315</td></tr>
+</tbody></table>
+<p class="">평소 속도는 스스로 정했다. LU의 빠른 조건은 C5, 느린 조건은 메트로놈에 맞춘 C3(0.8–1.2 m/s)다. BR의 목표는 평소보다 30% 빠르게 또는 느리게였다. 한 번 통과할 때 한 발이 여러 번 닿을 수 있다. 같은 발의 유효 접지를 통과별로 평균하고, 사람별로 통과에 같은 무게를 줬다.</p>
+<p class="caption">판정 범위와 탈락 사유는 부록 자료에 공개했다. BR 오른발의 실제 평균 속도는 빠른 과제에서 4.51 → 5.68 km/h, 느린 과제에서 4.56 → 3.22 km/h였다.</p>
+<h2>한 발의 기준 좌표</h2>
+<p class="">LU는 힘판의 수직력과 모멘트로 국소 좌표 (−Mᵧ/Fz, Mₓ/Fz)를 구해 실험실 좌표로 옮겼다. BR은 제공된 힘판 위치를 썼다. 뒤꿈치에서 첫째와 다섯째 발허리뼈 머리의 중점까지를 100으로 둔다. 발가락은 그보다 앞이라 100을 넘을 수 있다.</p>
+<p class="">접지 20–40%에 평균한 표지점으로 전방과 안쪽 축을 고정했다. 접지 10–90% 사이 81개 시점에서 수직력이 모두 50 N 이상이어야 한다. 양쪽 접지 경계를 알고 계산하므로 남은 접지 시간을 예측하지 않는다.</p>
+<h2>예측에 들어가는 정보</h2>
+<div class="formula"><b>ŷ(t) = ȳ(t) + a [x(t) − x̄(t)]</b></div>
+<p class="">x는 한 사람의 평소 궤적이다. 위에 선이 있는 값은 학습 집단의 평소(x̄)와 목표(ȳ) 궤적이다. 두 축과 모든 시점의 제곱거리를 합해 최소화하는 계수 a 하나를 발마다 0과 1 사이에서 구했다. a가 1이어도 두 집단 평균의 차이가 남아 그대로 복사한 결과와 다르다.</p>
+<footer><span>Human Worldmodel · Pressure paths</span><span>2 / 8</span></footer></section>
+<section>
+<div class="folio"><span>연구 초안 31 · 동료 심사 전</span><span>빠른 걸음</span></div>
+<h2>다른 사람과 다른 실험실에서의 오차</h2>
+<p class="">LU에서는 평가받는 사람을 매번 제외하고 평균과 계수를 다시 구했다. BR 평가에는 LU 전체 짝으로 얻은 오른발 0.663, 왼발 0.554과 평균을 고정했다. BR의 속도나 위상에 맞춰 보정하지 않았다.</p>
+<table><caption>표 2. 사람별 거리 오차(RMS)의 평균 · 기준 길이의 %p</caption><thead><tr><th scope="col">규칙</th><th scope="col">LU · R</th><th scope="col">LU · L</th><th scope="col">BR · R</th><th scope="col">BR · L</th></tr></thead><tbody><tr><th scope="row">목표 평균</th><td>7.69</td><td>7.57</td><td>9.67</td><td>12.35</td></tr>
+<tr><th scope="row">학습식</th><td>5.53</td><td>5.91</td><td>6.89</td><td>10.06</td></tr>
+<tr><th scope="row">절반</th><td>5.59</td><td>5.85</td><td>7.26</td><td>10.18</td></tr>
+<tr><th scope="row">전부</th><td>6.23</td><td>6.84</td><td>7.02</td><td>10.30</td></tr>
+<tr><th scope="row">그대로</th><td>7.34</td><td>8.40</td><td>6.65</td><td>10.40</td></tr>
+<tr><th scope="row">평균 위치만</th><td>6.82</td><td>6.90</td><td>8.45</td><td>11.08</td></tr>
+<tr><th scope="row">변화만</th><td>6.72</td><td>6.67</td><td>8.48</td><td>11.70</td></tr>
+<tr><th scope="row">분리 학습</th><td>5.54</td><td>5.91</td><td>6.90</td><td>10.09</td></tr>
+</tbody></table>
+<p class="caption">시점마다 두 축의 오차를 각각 제곱한 뒤 더했다. 이 값의 시간 평균에 제곱근을 취한 다음 참여자끼리 평균했다. ‘그대로’는 속도 차이를 무시하고 평소 궤적을 그대로 예측값으로 쓴다.</p>
+<figure><svg class="forest" role="img" aria-label="학습식과 평균의 오차 차이와 95% 구간" viewBox="0 0 576 155"><path class="grid" fill="none" d="M147 3V125"/><text x="147" y="145" text-anchor="middle">−4</text><path class="grid" fill="none" d="M207 3V125"/><text x="207" y="145" text-anchor="middle">−3</text><path class="grid" fill="none" d="M267 3V125"/><text x="267" y="145" text-anchor="middle">−2</text><path class="grid" fill="none" d="M327 3V125"/><text x="327" y="145" text-anchor="middle">−1</text><path class="origin" fill="none" d="M387 3V125"/><text x="387" y="145" text-anchor="middle">0</text><text x="0" y="23">룩셈부르크 · R</text><g class="slow"><path class="ci" d="M190.80594000000002 18H316.73436"/><path class="end" d="M190.80594000000002 13v10M316.73436 13v10"/><circle cx="257.47338" cy="18" r="5"/></g><text x="406" y="23">−2.16 [−3.27, −1.17]</text><text x="0" y="53">룩셈부르크 · L</text><g class="slow"><path class="ci" d="M238.11113999999998 48H334.6485"/><path class="end" d="M238.11113999999998 43v10M334.6485 43v10"/><circle cx="286.96860000000004" cy="48" r="5"/></g><text x="406" y="53">−1.67 [−2.48, −0.87]</text><text x="0" y="83">브라질 · R</text><g class="usual"><path class="ci" d="M170.77386 78H268.22052"/><path class="end" d="M170.77386 73v10M268.22052 73v10"/><circle cx="219.89622" cy="78" r="5"/></g><text x="406" y="83">−2.79 [−3.60, −1.98]</text><text x="0" y="113">브라질 · L</text><g class="usual"><path class="ci" d="M189.16379999999998 108H322.75577999999996"/><path class="end" d="M189.16379999999998 103v10M322.75577999999996 103v10"/><circle cx="249.52476000000001" cy="108" r="5"/></g><text x="406" y="113">−2.29 [−3.30, −1.07]</text></svg><figcaption>그림 2. 학습식 − 목표 평균. 음수일수록 학습식에 유리하다. 사람 단위의 짝 부트스트랩 95% 구간이다. LU에서는 2,000회 재학습했고 BR에서는 식을 고정해 10,000회 재표집했다.</figcaption></figure>
+<h2>평균 위치를 빼고 나면</h2>
+<p class="">평소 편차를 시간 평균과 나머지 변화로 나눴다. LU 오른발 학습식에서 제곱오차 감소량의 54.8%가 시간 평균에 해당했다. 변화 성분만 넣어 다시 학습해도 오차가 7.69에서 6.72로 줄었다.</p>
+<p class="">표지점 방향과 기준 길이도 궤적 모양에 영향을 준다. 같은 날의 짝을 잘 맞혔다는 사실만으로 시간이 지나도 유지되는 운동 특성이라고 결론낼 수 없다.</p>
+<footer><span>Human Worldmodel · Pressure paths</span><span>3 / 8</span></footer></section>
+<section>
+<div class="folio"><span>연구 초안 31 · 동료 심사 전</span><span>사후 점검</span></div>
+<h2>유난히 큰 오차는 어디서 왔나</h2>
+<p class="">브라질의 왼발 학습식 오차는 10.06였지만, 모든 사람을 평균한 뒤 제곱근을 취하면 23.01였다. 접지 20–40%에서 전방 중앙값이 −50~200 밖이거나 안쪽 중앙값의 절댓값이 60을 넘는 접지를 점검했다.</p>
+<p class="">2,404건 중 5건이 벗어났다. 같은 시각에 반대편 발을 기준으로 잡으면 모두 범위 안이었다. 발 배정과 시각, 표지점 중 어느 것이 원인인지 알 수 없어 좌우를 바꾸지 않았다.</p>
+<table><caption>표 3. 빠른 걸음의 평균 거리 오차 · 브라질 42명</caption><thead><tr><th scope="col">처리</th><th scope="col">우 학습</th><th scope="col">우 그대로</th><th scope="col">좌 학습</th><th scope="col">좌 그대로</th></tr></thead><tbody><tr><th scope="row">원안</th><td>6.89</td><td>6.65</td><td>10.06</td><td>10.40</td></tr>
+<tr><th scope="row">표시한 접지 제외</th><td>5.85</td><td>5.59</td><td>6.52</td><td>6.52</td></tr>
+<tr><th scope="row">중앙값</th><td>5.23</td><td>5.07</td><td>7.85</td><td>8.27</td></tr>
+</tbody></table>
+<p class="caption">학습식 − 그대로의 95% 구간은 원안에서 오른발 0.24 [−0.61, 1.04], 왼발 −0.34 [−1.60, 0.89]였다. 각 시점에 여러 통과의 중앙값을 쓰면 입력과 평가 대상이 함께 바뀐다.</p>
+<h2>평소 기록을 더 모으면</h2>
+<figure><div class="legend"><span>학습식</span><span>그대로</span></div><div class="plots"><svg role="img" aria-label="오른발 · n = 37" viewBox="0 0 348 201"><text class="axis" x="2" y="14">오른발 · n = 37</text><path class="grid" fill="none" d="M39 155.00H328"/><text x="31" y="155.00" dy="4" text-anchor="end">5</text><path class="grid" fill="none" d="M39 124.25H328"/><text x="31" y="124.25" dy="4" text-anchor="end">6</text><path class="grid" fill="none" d="M39 93.50H328"/><text x="31" y="93.50" dy="4" text-anchor="end">7</text><path class="grid" fill="none" d="M39 62.75H328"/><text x="31" y="62.75" dy="4" text-anchor="end">8</text><path class="grid" fill="none" d="M39 32.00H328"/><text x="31" y="32.00" dy="4" text-anchor="end">9</text><text x="39.00" y="173" text-anchor="middle">1</text><text x="80.29" y="173" text-anchor="middle">2</text><text x="121.57" y="173" text-anchor="middle">3</text><text x="204.14" y="173" text-anchor="middle">5</text><text x="328.00" y="173" text-anchor="middle">8</text><path class="trace slow" d="M39.00 91.28L80.29 107.94L121.57 115.50L204.14 122.78L328.00 127.52"/><circle class="slow" cx="39.00" cy="91.28" r="3.3"/><circle class="slow" cx="80.29" cy="107.94" r="3.3"/><circle class="slow" cx="121.57" cy="115.50" r="3.3"/><circle class="slow" cx="204.14" cy="122.78" r="3.3"/><circle class="slow" cx="328.00" cy="127.52" r="3.3"/><path class="trace usual" d="M39.00 63.94L80.29 96.45L121.57 110.66L204.14 124.34L328.00 134.07"/><circle class="usual" cx="39.00" cy="63.94" r="3.3"/><circle class="usual" cx="80.29" cy="96.45" r="3.3"/><circle class="usual" cx="121.57" cy="110.66" r="3.3"/><circle class="usual" cx="204.14" cy="124.34" r="3.3"/><circle class="usual" cx="328.00" cy="134.07" r="3.3"/><text x="184" y="194" text-anchor="middle">평소 통과 횟수</text></svg><svg role="img" aria-label="왼발 · n = 34" viewBox="0 0 348 201"><text class="axis" x="2" y="14">왼발 · n = 34</text><path class="grid" fill="none" d="M39 155.00H328"/><text x="31" y="155.00" dy="4" text-anchor="end">5</text><path class="grid" fill="none" d="M39 124.25H328"/><text x="31" y="124.25" dy="4" text-anchor="end">6</text><path class="grid" fill="none" d="M39 93.50H328"/><text x="31" y="93.50" dy="4" text-anchor="end">7</text><path class="grid" fill="none" d="M39 62.75H328"/><text x="31" y="62.75" dy="4" text-anchor="end">8</text><path class="grid" fill="none" d="M39 32.00H328"/><text x="31" y="32.00" dy="4" text-anchor="end">9</text><text x="39.00" y="173" text-anchor="middle">1</text><text x="80.29" y="173" text-anchor="middle">2</text><text x="121.57" y="173" text-anchor="middle">3</text><text x="204.14" y="173" text-anchor="middle">5</text><text x="328.00" y="173" text-anchor="middle">8</text><path class="trace slow" d="M39.00 75.54L80.29 86.92L121.57 92.11L204.14 96.62L328.00 99.73"/><circle class="slow" cx="39.00" cy="75.54" r="3.3"/><circle class="slow" cx="80.29" cy="86.92" r="3.3"/><circle class="slow" cx="121.57" cy="92.11" r="3.3"/><circle class="slow" cx="204.14" cy="96.62" r="3.3"/><circle class="slow" cx="328.00" cy="99.73" r="3.3"/><path class="trace usual" d="M39.00 52.11L80.29 83.38L121.57 97.35L204.14 109.31L328.00 117.25"/><circle class="usual" cx="39.00" cy="52.11" r="3.3"/><circle class="usual" cx="80.29" cy="83.38" r="3.3"/><circle class="usual" cx="121.57" cy="97.35" r="3.3"/><circle class="usual" cx="204.14" cy="109.31" r="3.3"/><circle class="usual" cx="328.00" cy="117.25" r="3.3"/><text x="184" y="194" text-anchor="middle">평소 통과 횟수</text></svg></div><figcaption>그림 3. 세로축은 평균 거리 오차다. 평소 8회 이상인 사람만 남기고 각자 무작위로 순서를 1,000번 섞어 앞에서 k회씩 뽑았다. 빠른 목표는 매번 그 사람의 모든 유효 기록으로 고정했다.</figcaption></figure>
+<p class="">평소 기록이 많아지면 그대로 쓰는 쪽이 따라잡았다. 이 교차점은 일부 참여자의 기존 기록에 국한된다. 한 번만 걸은 입력과 한 번만 걸은 목표를 비교하는 경우와도 다르다.</p>
+<footer><span>Human Worldmodel · Pressure paths</span><span>4 / 8</span></footer></section>
+<section>
+<div class="folio"><span>연구 초안 31 · 동료 심사 전</span><span>느린 걸음의 설계</span></div>
+<h2>평소 기록 횟수에 따라 얼마나 반영할까?</h2>
+<p class="">빠른 걸음 분석 뒤 새로 정한 계획이다. 브라질의 평소 걸음과 참여자 정보는 이미 봤다. 느린 궤적과 오차를 계산하기 전에 LU의 두 식을 고정했다. 이번에는 양쪽 자료에 앞의 위치 점검을 적용해 범위를 벗어난 접지를 제외했다.</p>
+<table><caption>표 4. 룩셈부르크의 분산과 공분산 · 속도는 km/h</caption><thead><tr><th scope="col">발</th><th scope="col">B</th><th scope="col">W</th><th scope="col">C</th><th scope="col">V</th><th scope="col">평소 → 느림</th></tr></thead><tbody><tr><th scope="row">R</th><td>79.22</td><td>36.48</td><td>66.92</td><td>66.35</td><td>4.20 → 3.54</td></tr>
+<tr><th scope="row">L</th><td>70.10</td><td>36.90</td><td>52.43</td><td>54.72</td><td>4.21 → 3.59</td></tr>
+</tbody></table>
+<p class="">B는 평소 개인 평균 간의 분산, W는 개인별 자유도로 가중한 평소 기록 내 분산, C는 평소와 느린 개인 평균 간의 공분산이다. 두 좌표의 곱을 합하고 81개 시점에 대해 평균한 내적을 썼다. m은 학습 참여자의 평소 통과 횟수다.</p>
+<div class="formula"><b>V = max(0, B − W · mean(1/m))</b><br><b>a = C/B　 ·　 a(k) = C/(V + W/k)</b></div>
+<p class="">가중치는 [0, 1]로 자른다. V는 평소 개인 평균에 들어간 표집 변동을 뺀 추정치다. 횟수별 식은 서로 독립적이고 분산이 공통인 가산 오차와 기록 횟수에 따른 선택 효과가 없다는 가정에 의존한다.</p>
+<table><caption>표 5. 고정 가중치와 k회 평균에 적용하는 가중치</caption><thead><tr><th scope="col">발</th><th scope="col">고정</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">5</th><th scope="col">8</th></tr></thead><tbody><tr><th scope="row">R</th><td>0.845</td><td>0.651</td><td>0.791</td><td>0.852</td><td>0.909</td><td>0.944</td></tr>
+<tr><th scope="row">L</th><td>0.748</td><td>0.572</td><td>0.717</td><td>0.782</td><td>0.844</td><td>0.884</td></tr>
+</tbody></table>
+<h2>같은 기록에서 k회를 고를 때</h2>
+<div class="formula"><b>R(k) = D + a² (1/k − 1/M) s²</b></div>
+<p class="">한 사람의 평소 M회 전체 평균에 해당 계수를 적용한 제곱오차가 D, 통과별 표본분산이 s²이다. 중복 없이 균등하게 고른 k회의 평균은 전체 평균에 대해 불편이므로 교차항이 사라진다. 횟수별 식은 D와 a가 모두 k에 따라 달라진다.</p>
+<p class="caption">기록 사이에 상관이 있어도 이 유한 집합에서의 기댓값은 정확하다. 이후에 연속으로 k회 걸었을 때의 오차를 보장하지 않는다.</p>
+<footer><span>Human Worldmodel · Pressure paths</span><span>5 / 8</span></footer></section>
+<section>
+<div class="folio"><span>연구 초안 31 · 동료 심사 전</span><span>느린 걸음의 결과</span></div>
+<h2>횟수와 발을 바꿔 오차 비교하기</h2>
+<p class="">BR에서 평소 기록이 8회 이상인 사람을 발별로 고정하고, 각 사람의 느린 통과 전체를 평균해 목표로 썼다. 주 비교는 오른발의 다섯 가지 k에 같은 비중을 둔 횟수별 식과 고정식의 차이다.</p>
+<div class="explorer"><input type="radio" name="ko-side" id="ko-side-R" checked><input type="radio" name="ko-side" id="ko-side-L" ><input type="radio" name="ko-count" id="ko-count-1" checked><input type="radio" name="ko-count" id="ko-count-2" ><input type="radio" name="ko-count" id="ko-count-3" ><input type="radio" name="ko-count" id="ko-count-5" ><input type="radio" name="ko-count" id="ko-count-8" ><div class="choices"><label for="ko-side-R">오른발</label><label for="ko-side-L">왼발</label></div><div class="choices"><label for="ko-count-1">1회</label><label for="ko-count-2">2회</label><label for="ko-count-3">3회</label><label for="ko-count-5">5회</label><label for="ko-count-8">8회</label></div><div class="panel R c1"><table><caption>오른발 · k = 1 · n = 37</caption><thead><tr><th scope="col">규칙</th><th scope="col">D</th><th scope="col">표집항</th><th scope="col">기대 오차²</th><th scope="col">개인별 √</th></tr></thead><tbody><tr><th scope="row">집단 평균</th><td>146.85</td><td>0.00</td><td>146.85</td><td>10.31</td></tr>
+<tr><th scope="row">그대로</th><td>117.24</td><td>132.63</td><td>249.87</td><td>11.45</td></tr>
+<tr><th scope="row">절반</th><td>105.67</td><td>33.16</td><td>138.82</td><td>8.83</td></tr>
+<tr><th scope="row">전부</th><td>105.33</td><td>132.63</td><td>237.96</td><td>10.57</td></tr>
+<tr><th scope="row">고정식</th><td>101.06</td><td>94.63</td><td>195.69</td><td>9.71</td></tr>
+<tr><th scope="row">횟수별</th><td>101.26</td><td>56.17</td><td>157.44</td><td>9.01</td></tr>
+</tbody></table><p class="caption">횟수별 − 고정식 · −38.26 [−74.02, −13.74]</p></div><div class="panel R c2"><table><caption>오른발 · k = 2 · n = 37</caption><thead><tr><th scope="col">규칙</th><th scope="col">D</th><th scope="col">표집항</th><th scope="col">기대 오차²</th><th scope="col">개인별 √</th></tr></thead><tbody><tr><th scope="row">집단 평균</th><td>146.85</td><td>0.00</td><td>146.85</td><td>10.31</td></tr>
+<tr><th scope="row">그대로</th><td>117.24</td><td>59.69</td><td>176.93</td><td>10.51</td></tr>
+<tr><th scope="row">절반</th><td>105.67</td><td>14.92</td><td>120.59</td><td>8.47</td></tr>
+<tr><th scope="row">전부</th><td>105.33</td><td>59.69</td><td>165.02</td><td>9.47</td></tr>
+<tr><th scope="row">고정식</th><td>101.06</td><td>42.59</td><td>143.65</td><td>8.83</td></tr>
+<tr><th scope="row">횟수별</th><td>100.50</td><td>37.36</td><td>137.86</td><td>8.67</td></tr>
+</tbody></table><p class="caption">횟수별 − 고정식 · −5.79 [−11.18, −1.93]</p></div><div class="panel R c3"><table><caption>오른발 · k = 3 · n = 37</caption><thead><tr><th scope="col">규칙</th><th scope="col">D</th><th scope="col">표집항</th><th scope="col">기대 오차²</th><th scope="col">개인별 √</th></tr></thead><tbody><tr><th scope="row">집단 평균</th><td>146.85</td><td>0.00</td><td>146.85</td><td>10.31</td></tr>
+<tr><th scope="row">그대로</th><td>117.24</td><td>35.38</td><td>152.61</td><td>10.08</td></tr>
+<tr><th scope="row">절반</th><td>105.67</td><td>8.84</td><td>114.51</td><td>8.31</td></tr>
+<tr><th scope="row">전부</th><td>105.33</td><td>35.38</td><td>140.71</td><td>8.93</td></tr>
+<tr><th scope="row">고정식</th><td>101.06</td><td>25.24</td><td>126.30</td><td>8.40</td></tr>
+<tr><th scope="row">횟수별</th><td>101.18</td><td>25.71</td><td>126.89</td><td>8.42</td></tr>
+</tbody></table><p class="caption">횟수별 − 고정식 · 0.58 [0.17, 1.12]</p></div><div class="panel R c5"><table><caption>오른발 · k = 5 · n = 37</caption><thead><tr><th scope="col">규칙</th><th scope="col">D</th><th scope="col">표집항</th><th scope="col">기대 오차²</th><th scope="col">개인별 √</th></tr></thead><tbody><tr><th scope="row">집단 평균</th><td>146.85</td><td>0.00</td><td>146.85</td><td>10.31</td></tr>
+<tr><th scope="row">그대로</th><td>117.24</td><td>15.93</td><td>133.16</td><td>9.69</td></tr>
+<tr><th scope="row">절반</th><td>105.67</td><td>3.98</td><td>109.65</td><td>8.17</td></tr>
+<tr><th scope="row">전부</th><td>105.33</td><td>15.93</td><td>121.26</td><td>8.48</td></tr>
+<tr><th scope="row">고정식</th><td>101.06</td><td>11.37</td><td>112.43</td><td>8.07</td></tr>
+<tr><th scope="row">횟수별</th><td>102.34</td><td>13.15</td><td>115.50</td><td>8.21</td></tr>
+</tbody></table><p class="caption">횟수별 − 고정식 · 3.07 [0.53, 6.03]</p></div><div class="panel R c8"><table><caption>오른발 · k = 8 · n = 37</caption><thead><tr><th scope="col">규칙</th><th scope="col">D</th><th scope="col">표집항</th><th scope="col">기대 오차²</th><th scope="col">개인별 √</th></tr></thead><tbody><tr><th scope="row">집단 평균</th><td>146.85</td><td>0.00</td><td>146.85</td><td>10.31</td></tr>
+<tr><th scope="row">그대로</th><td>117.24</td><td>4.99</td><td>122.22</td><td>9.42</td></tr>
+<tr><th scope="row">절반</th><td>105.67</td><td>1.25</td><td>106.91</td><td>8.06</td></tr>
+<tr><th scope="row">전부</th><td>105.33</td><td>4.99</td><td>110.32</td><td>8.17</td></tr>
+<tr><th scope="row">고정식</th><td>101.06</td><td>3.56</td><td>104.62</td><td>7.83</td></tr>
+<tr><th scope="row">횟수별</th><td>103.33</td><td>4.44</td><td>107.77</td><td>8.02</td></tr>
+</tbody></table><p class="caption">횟수별 − 고정식 · 3.15 [−0.15, 6.64]</p></div><div class="panel L c1"><table><caption>왼발 · k = 1 · n = 34</caption><thead><tr><th scope="col">규칙</th><th scope="col">D</th><th scope="col">표집항</th><th scope="col">기대 오차²</th><th scope="col">개인별 √</th></tr></thead><tbody><tr><th scope="row">집단 평균</th><td>138.47</td><td>0.00</td><td>138.47</td><td>11.13</td></tr>
+<tr><th scope="row">그대로</th><td>74.50</td><td>53.01</td><td>127.50</td><td>9.43</td></tr>
+<tr><th scope="row">절반</th><td>82.81</td><td>13.25</td><td>96.06</td><td>8.85</td></tr>
+<tr><th scope="row">전부</th><td>69.57</td><td>53.01</td><td>122.57</td><td>9.05</td></tr>
+<tr><th scope="row">고정식</th><td>70.94</td><td>29.66</td><td>100.60</td><td>8.58</td></tr>
+<tr><th scope="row">횟수별</th><td>78.28</td><td>17.36</td><td>95.63</td><td>8.70</td></tr>
+</tbody></table><p class="caption">횟수별 − 고정식 · −4.96 [−16.42, 3.55]</p></div><div class="panel L c2"><table><caption>왼발 · k = 2 · n = 34</caption><thead><tr><th scope="col">규칙</th><th scope="col">D</th><th scope="col">표집항</th><th scope="col">기대 오차²</th><th scope="col">개인별 √</th></tr></thead><tbody><tr><th scope="row">집단 평균</th><td>138.47</td><td>0.00</td><td>138.47</td><td>11.13</td></tr>
+<tr><th scope="row">그대로</th><td>74.50</td><td>23.58</td><td>98.07</td><td>8.60</td></tr>
+<tr><th scope="row">절반</th><td>82.81</td><td>5.89</td><td>88.71</td><td>8.60</td></tr>
+<tr><th scope="row">전부</th><td>69.57</td><td>23.58</td><td>93.15</td><td>8.17</td></tr>
+<tr><th scope="row">고정식</th><td>70.94</td><td>13.19</td><td>84.13</td><td>8.06</td></tr>
+<tr><th scope="row">횟수별</th><td>71.87</td><td>12.11</td><td>83.97</td><td>8.09</td></tr>
+</tbody></table><p class="caption">횟수별 − 고정식 · −0.16 [−1.50, 0.93]</p></div><div class="panel L c3"><table><caption>왼발 · k = 3 · n = 34</caption><thead><tr><th scope="col">규칙</th><th scope="col">D</th><th scope="col">표집항</th><th scope="col">기대 오차²</th><th scope="col">개인별 √</th></tr></thead><tbody><tr><th scope="row">집단 평균</th><td>138.47</td><td>0.00</td><td>138.47</td><td>11.13</td></tr>
+<tr><th scope="row">그대로</th><td>74.50</td><td>13.77</td><td>88.26</td><td>8.26</td></tr>
+<tr><th scope="row">절반</th><td>82.81</td><td>3.44</td><td>86.25</td><td>8.50</td></tr>
+<tr><th scope="row">전부</th><td>69.57</td><td>13.77</td><td>83.34</td><td>7.81</td></tr>
+<tr><th scope="row">고정식</th><td>70.94</td><td>7.70</td><td>78.64</td><td>7.84</td></tr>
+<tr><th scope="row">횟수별</th><td>70.12</td><td>8.43</td><td>78.55</td><td>7.80</td></tr>
+</tbody></table><p class="caption">횟수별 − 고정식 · −0.10 [−1.12, 1.16]</p></div><div class="panel L c5"><table><caption>왼발 · k = 5 · n = 34</caption><thead><tr><th scope="col">규칙</th><th scope="col">D</th><th scope="col">표집항</th><th scope="col">기대 오차²</th><th scope="col">개인별 √</th></tr></thead><tbody><tr><th scope="row">집단 평균</th><td>138.47</td><td>0.00</td><td>138.47</td><td>11.13</td></tr>
+<tr><th scope="row">그대로</th><td>74.50</td><td>5.92</td><td>80.42</td><td>7.97</td></tr>
+<tr><th scope="row">절반</th><td>82.81</td><td>1.48</td><td>84.29</td><td>8.41</td></tr>
+<tr><th scope="row">전부</th><td>69.57</td><td>5.92</td><td>75.49</td><td>7.50</td></tr>
+<tr><th scope="row">고정식</th><td>70.94</td><td>3.31</td><td>74.25</td><td>7.66</td></tr>
+<tr><th scope="row">횟수별</th><td>69.14</td><td>4.22</td><td>73.36</td><td>7.52</td></tr>
+</tbody></table><p class="caption">횟수별 − 고정식 · −0.89 [−3.43, 2.25]</p></div><div class="panel L c8"><table><caption>왼발 · k = 8 · n = 34</caption><thead><tr><th scope="col">규칙</th><th scope="col">D</th><th scope="col">표집항</th><th scope="col">기대 오차²</th><th scope="col">개인별 √</th></tr></thead><tbody><tr><th scope="row">집단 평균</th><td>138.47</td><td>0.00</td><td>138.47</td><td>11.13</td></tr>
+<tr><th scope="row">그대로</th><td>74.50</td><td>1.51</td><td>76.00</td><td>7.80</td></tr>
+<tr><th scope="row">절반</th><td>82.81</td><td>0.38</td><td>83.19</td><td>8.36</td></tr>
+<tr><th scope="row">전부</th><td>69.57</td><td>1.51</td><td>71.07</td><td>7.32</td></tr>
+<tr><th scope="row">고정식</th><td>70.94</td><td>0.84</td><td>71.78</td><td>7.55</td></tr>
+<tr><th scope="row">횟수별</th><td>68.86</td><td>1.18</td><td>70.04</td><td>7.34</td></tr>
+</tbody></table><p class="caption">횟수별 − 고정식 · −1.74 [−5.10, 2.49]</p></div></div>
+<p class="caption">표 6. D와 표집항의 합이 기대 제곱오차(%p²)다. 마지막 열은 각자 제곱근을 먼저 취한 평균(%p)으로 1,000회 순서를 섞어 추정했다. 차이는 제곱오차와 사람 단위 95% 구간이다.</p>
+<table><caption>표 7. 모든 횟수의 기대 제곱오차 · 작을수록 유리</caption><thead><tr><th scope="col">k</th><th scope="col">우 고정</th><th scope="col">우 횟수별</th><th scope="col">우 절반</th><th scope="col">좌 고정</th><th scope="col">좌 횟수별</th><th scope="col">좌 절반</th></tr></thead><tbody><tr><th scope="row">1</th><td>195.69</td><td>157.44</td><td>138.82</td><td>100.60</td><td>95.63</td><td>96.06</td></tr>
+<tr><th scope="row">2</th><td>143.65</td><td>137.86</td><td>120.59</td><td>84.13</td><td>83.97</td><td>88.71</td></tr>
+<tr><th scope="row">3</th><td>126.30</td><td>126.89</td><td>114.51</td><td>78.64</td><td>78.55</td><td>86.25</td></tr>
+<tr><th scope="row">5</th><td>112.43</td><td>115.50</td><td>109.65</td><td>74.25</td><td>73.36</td><td>84.29</td></tr>
+<tr><th scope="row">8</th><td>104.62</td><td>107.77</td><td>106.91</td><td>71.78</td><td>70.04</td><td>83.19</td></tr>
+<tr><th scope="row">평균</th><td>136.54</td><td>129.09</td><td>118.10</td><td>81.88</td><td>80.31</td><td>87.70</td></tr>
+</tbody></table>
+<p class="">오른발은 37명 중 32명에서 횟수별 식이 고정식보다 나았다. 평균 차이는 −7.45 [−14.60, −2.66]로 5.46% 줄었다. 왼발은 30/34명, −1.57 [−3.21, −0.46]였다.</p>
+<p class="note">오른발의 이득은 1회와 2회에 집중됐다. 8회에서는 고정식이 앞섰고, 다섯 횟수의 평균은 절반 규칙이 가장 낮았다. 왼발에서는 절반 규칙의 평균이 더 높았다.</p>
+<footer><span>Human Worldmodel · Pressure paths</span><span>6 / 8</span></footer></section>
+<section>
+<div class="folio"><span>연구 초안 31 · 동료 심사 전</span><span>해석과 한계</span></div>
+<h2>무엇을 최소화하려는가?</h2>
+<p class="lead">평소 걸음 한 번으로 느린 오른발 궤적을 예측할 때, 집단 평균과 횟수별 식의 제곱오차는 각각 146.85, 157.44였다. 개인별로 먼저 제곱근을 취하면 10.31, 9.01로 순서가 바뀐다.</p>
+<p class="">제곱오차에는 유난히 큰 편차가 더 강하게 반영된다. 느린 걸음의 횟수별 규칙은 1회에서 8회로 갈수록 개인 편차를 더 많이 옮긴다. 오른발의 경우 기록이 적을 때 편차를 덜 옮기는 이득이 커서 다섯 횟수의 평균이 내려갔다.</p>
+<h2>접지 선정과 불확실성</h2>
+<p class="">위치 점검을 빼면 느린 오른발의 평균 규칙 제곱오차가 146.85에서 190.42로 변했다. 횟수별 식과 고정식의 차이는 오른발 −7.29 [−14.25, −2.44], 왼발 −9.80 [−27.14, −0.60]였다.</p>
+<p class="">느린 걸음은 참여자 10,000회 재표집에서 같은 사람의 규칙과 횟수를 묶어 두고 학습식은 고정했다. 양발과 여러 횟수의 부차 구간에는 다중 비교 보정을 하지 않았다. 두 실험실의 보행 지시, 장비와 표지점 배치도 달랐다.</p>
+<h2>짝을 무작위로 바꾸면</h2>
+<p class="">빠른 걸음에서 평소 걸음의 주인을 무작위로 바꿔 비교했다. 어느 발에서도 평균 대비 학습식의 개선 폭이 원래 짝과 같거나 더 컸던 경우가 LU 2,000회와 BR 10,000회 중 한 번도 없었다. 체격, 속도, 표지점 위치도 사람을 구별하는 단서일 수 있다.</p>
+<h2>측정 기술과 다음 실험</h2>
+<p class="">기존 연구는 보행 속도와 압력중심의 관계 [3], 보행로와 힘판의 일치도 [4], 센서 깔창으로 같은 순간의 궤적을 추정하는 방법 [5]을 다뤘다. 반복 수와 날짜에 따른 발바닥 압력 분포 연구 [6, 7]의 표본 기준을 한 발의 합력 위치에 그대로 적용하기는 어렵다.</p>
+<p class="note">다음에는 방문일과 표지점 부착을 분리하고 기록 횟수와 손실 함수를 미리 정해야 한다. 그대로 복사하기와 절반 규칙을 모두 남겨 두고, 새로운 실험실에서 속도를 지시하는 방식까지 맞춘 검증이 필요하다.</p>
+<footer><span>Human Worldmodel · Pressure paths</span><span>7 / 8</span></footer></section>
+<section>
+<div class="folio"><span>연구 초안 31 · 동료 심사 전</span><span>재현과 출처</span></div>
+<h2>재현 순서</h2>
+<p class="">아래 링크에 분석 계획, 사후 점검의 근거, 학습 결과를 기록한 버전을 남겼다. 외부 등록이나 출판을 거친 연구는 아니다. 빠른 걸음 결과를 확인한 뒤 느린 걸음의 계획을 정했다.</p>
+<p class="sources"><a href="https://github.com/yj-yu/human-worldmodel/blob/745ce3d6e41c0bdc873052c3709f42100b66746a/tools/evidence/SOLE_PATH_PROTOCOL.md">LU 745ce3d6</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/7729a51d0b80cb4884b156fa1996f22f7b4a2ffb/tools/evidence/SOLE_TRANSFER_PROTOCOL.md">BR 7729a51d</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3fc6674aee23178cc196c3f909e7da0494eb8ac3/tools/evidence/SOLE_TRANSFER.md">사후 점검 3fc6674a</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/84fba33c9772faf2c6bb859220b53f7eef501968/tools/evidence/SOLE_REPEAT_PROTOCOL.md">느린 걸음 84fba33c</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/0c32179eae6d8af513c374b8c14c584c4a2c614c/tools/evidence/sole_repeat_model.json">고정한 식 0c32179e</a></p>
+<p class="">느린 걸음의 미배정 힘판 기호가 두 종류여서 평가 전에 둘 다 결측으로 처리했다. 먼저 얻은 결과가 바이트 단위로 일치하는지 확인했다. 원자료와 학습 결과는 해시로 확인한다.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/899358df254dfcc2b472cd1585f0199bef9d2dfd/tools/evidence/SOLE_PATH.md">원자료와 학습</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/899358df254dfcc2b472cd1585f0199bef9d2dfd/tools/evidence/SOLE_TRANSFER.md">외부 검증과 점검</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/899358df254dfcc2b472cd1585f0199bef9d2dfd/tools/evidence/SOLE_REPEAT.md">횟수별 검증</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/899358df254dfcc2b472cd1585f0199bef9d2dfd/tests/test_sole_repeat.py">부분집합 전수 검사</a></div>
+<p class="caption">Python 3.12 · NumPy 2.5.5 · SciPy 1.18.1 · ezc3d 1.7.3.</p>
+<h2>원 연구의 동의와 자료 이용</h2>
+<p class="">두 원 논문은 참여 동의와 윤리 심의를 보고한다. 룩셈부르크는 Rehazenter, 브라질은 UFABC(CAAE 53063315.7.0000.5594)에서 심의했다. 이 분석은 공개 기록에서 기준 좌표와 시간축을 변환해 집계했다. 새로 참여자를 모집하지 않았다.</p>
+<p class="sources"><a href="https://doi.org/10.6084/m9.figshare.7734767.v8">[1] Figshare v8</a> · <a href="https://doi.org/10.6084/m9.figshare.5722711.v6">[2] Figshare v6</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<h2>연구와 관련 문헌</h2>
+<div class="sources"><p>[1] Schreiber &amp; Moissenet (2019) · <a href="https://doi.org/10.1038/s41597-019-0124-4">속도별 지면 보행</a> · 10.1038/s41597-019-0124-4</p><p>[2] Fukuchi, Fukuchi &amp; Duarte (2018) · <a href="https://doi.org/10.7717/peerj.4640">젊은 성인과 고령자의 보행</a> · 10.7717/peerj.4640</p><p>[3] Chiu, Wu &amp; Chang · <a href="https://doi.org/10.1016/j.gaitpost.2012.05.030">압력중심의 진행</a> · 10.1016/j.gaitpost.2012.05.030</p><p>[4] Lynall et al. · <a href="https://doi.org/10.1016/j.gaitpost.2016.12.023">보행 중 압력중심의 측정 일치도</a> · 10.1016/j.gaitpost.2016.12.023</p><p>[5] Duong et al. · <a href="https://doi.org/10.1109/tnsre.2023.3338519">다중 센서 깔창</a> · 10.1109/tnsre.2023.3338519</p><p>[6] McClymont et al. · <a href="https://doi.org/10.7717/peerj.11660">개인 내 표본 수</a> · 10.7717/peerj.11660</p><p>[7] Gurney et al. · <a href="https://doi.org/10.1016/j.gaitpost.2007.07.002">날짜가 다른 측정의 신뢰도</a> · 10.1016/j.gaitpost.2007.07.002</p></div>
+<p class="note">압력중심 한 점에서 발바닥 조직별 압력이나 부상 위험을 복원할 수 없다. 3D 화면의 기본 경로는 집단 참조값이다.</p>
+<footer><span>Human Worldmodel · Pressure paths</span><span>8 / 8</span></footer></section></article>
+<article lang="en"><section>
+<div class="folio"><span>Research draft 31 · Before peer review</span><span>Findings</span></div>
+<h1>Can a comfortable walk predict the pressure path at a different pace?</h1>
+<p class="lead">We paired two walks from the same visit. Adding each Brazilian participant’s comfortable walk to a model trained in Luxembourg reduced error at a fast pace. On the right, copying the comfortable path gave a still lower mean error.</p>
+<h2>What changes with pace?</h2>
+<figure><div class="legend"><span>Comfortable</span><span>Fast</span></div><div class="plots"><svg role="img" aria-label="Forward · % span" viewBox="0 0 348 201"><text class="axis" x="2" y="14">Forward · % span</text><path class="origin" fill="none" d="M39 155.00H328"/><text x="31" y="155.00" dy="4" text-anchor="end">0</text><path class="grid" fill="none" d="M39 124.25H328"/><text x="31" y="124.25" dy="4" text-anchor="end">30</text><path class="grid" fill="none" d="M39 93.50H328"/><text x="31" y="93.50" dy="4" text-anchor="end">60</text><path class="grid" fill="none" d="M39 62.75H328"/><text x="31" y="62.75" dy="4" text-anchor="end">90</text><path class="grid" fill="none" d="M39 32.00H328"/><text x="31" y="32.00" dy="4" text-anchor="end">120</text><text x="39.00" y="173" text-anchor="middle">10</text><text x="111.25" y="173" text-anchor="middle">30</text><text x="183.50" y="173" text-anchor="middle">50</text><text x="255.75" y="173" text-anchor="middle">70</text><text x="328.00" y="173" text-anchor="middle">90</text><path class="trace slow" d="M39.00 125.61L42.61 123.02L46.23 120.56L49.84 118.33L53.45 116.38L57.06 114.74L60.67 113.37L64.29 112.22L67.90 111.26L71.51 110.41L75.12 109.63L78.74 108.90L82.35 108.17L85.96 107.42L89.58 106.63L93.19 105.80L96.80 104.91L100.41 103.94L104.03 102.91L107.64 101.79L111.25 100.59L114.86 99.32L118.47 97.98L122.09 96.58L125.70 95.11L129.31 93.60L132.93 92.04L136.54 90.45L140.15 88.84L143.76 87.20L147.38 85.57L150.99 83.94L154.60 82.32L158.21 80.72L161.82 79.15L165.44 77.62L169.05 76.12L172.66 74.66L176.28 73.24L179.89 71.86L183.50 70.52L187.11 69.21L190.72 67.92L194.34 66.67L197.95 65.43L201.56 64.22L205.18 63.03L208.79 61.87L212.40 60.73L216.01 59.62L219.62 58.54L223.24 57.49L226.85 56.48L230.46 55.50L234.07 54.57L237.69 53.68L241.30 52.83L244.91 52.04L248.53 51.29L252.14 50.60L255.75 49.96L259.36 49.37L262.98 48.83L266.59 48.33L270.20 47.87L273.81 47.45L277.43 47.05L281.04 46.69L284.65 46.34L288.26 46.03L291.88 45.73L295.49 45.46L299.10 45.20L302.71 44.96L306.32 44.73L309.94 44.52L313.55 44.31L317.16 44.11L320.77 43.91L324.39 43.71L328.00 43.50"/><circle class="slow" cx="183.50" cy="70.52" r="3.3"/><path class="trace usual" d="M39.00 127.70L42.61 125.19L46.23 122.66L49.84 120.22L53.45 117.96L57.06 115.93L60.67 114.17L64.29 112.64L67.90 111.34L71.51 110.20L75.12 109.18L78.74 108.24L82.35 107.33L85.96 106.41L89.58 105.47L93.19 104.47L96.80 103.42L100.41 102.29L104.03 101.09L107.64 99.79L111.25 98.41L114.86 96.93L118.47 95.36L122.09 93.69L125.70 91.93L129.31 90.08L132.93 88.16L136.54 86.18L140.15 84.14L143.76 82.07L147.38 79.99L150.99 77.90L154.60 75.84L158.21 73.80L161.82 71.82L165.44 69.90L169.05 68.05L172.66 66.28L176.28 64.59L179.89 63.00L183.50 61.50L187.11 60.09L190.72 58.78L194.34 57.56L197.95 56.43L201.56 55.39L205.18 54.43L208.79 53.55L212.40 52.75L216.01 52.01L219.62 51.33L223.24 50.69L226.85 50.11L230.46 49.57L234.07 49.06L237.69 48.59L241.30 48.16L244.91 47.76L248.53 47.38L252.14 47.03L255.75 46.69L259.36 46.38L262.98 46.07L266.59 45.77L270.20 45.48L273.81 45.19L277.43 44.91L281.04 44.64L284.65 44.37L288.26 44.12L291.88 43.88L295.49 43.67L299.10 43.48L302.71 43.32L306.32 43.17L309.94 43.05L313.55 42.94L317.16 42.84L320.77 42.73L324.39 42.62L328.00 42.48"/><circle class="usual" cx="183.50" cy="61.50" r="3.3"/><text x="184" y="194" text-anchor="middle">Stance (%)</text></svg><svg role="img" aria-label="Medial · % span" viewBox="0 0 348 201"><text class="axis" x="2" y="14">Medial · % span</text><path class="grid" fill="none" d="M39 155.00H328"/><text x="31" y="155.00" dy="4" text-anchor="end">−6</text><path class="grid" fill="none" d="M39 130.40H328"/><text x="31" y="130.40" dy="4" text-anchor="end">−4</text><path class="grid" fill="none" d="M39 105.80H328"/><text x="31" y="105.80" dy="4" text-anchor="end">−2</text><path class="origin" fill="none" d="M39 81.20H328"/><text x="31" y="81.20" dy="4" text-anchor="end">0</text><path class="grid" fill="none" d="M39 56.60H328"/><text x="31" y="56.60" dy="4" text-anchor="end">2</text><path class="grid" fill="none" d="M39 32.00H328"/><text x="31" y="32.00" dy="4" text-anchor="end">4</text><text x="39.00" y="173" text-anchor="middle">10</text><text x="111.25" y="173" text-anchor="middle">30</text><text x="183.50" y="173" text-anchor="middle">50</text><text x="255.75" y="173" text-anchor="middle">70</text><text x="328.00" y="173" text-anchor="middle">90</text><path class="trace slow" d="M39.00 86.53L42.61 93.34L46.23 99.22L49.84 103.86L53.45 107.18L57.06 109.29L60.67 110.44L64.29 110.89L67.90 110.97L71.51 110.86L75.12 110.72L78.74 110.67L82.35 110.74L85.96 110.98L89.58 111.37L93.19 111.93L96.80 112.64L100.41 113.49L104.03 114.45L107.64 115.53L111.25 116.67L114.86 117.89L118.47 119.13L122.09 120.40L125.70 121.65L129.31 122.91L132.93 124.15L136.54 125.38L140.15 126.61L143.76 127.80L147.38 128.96L150.99 130.07L154.60 131.10L158.21 132.05L161.82 132.90L165.44 133.65L169.05 134.29L172.66 134.83L176.28 135.25L179.89 135.55L183.50 135.76L187.11 135.86L190.72 135.86L194.34 135.74L197.95 135.50L201.56 135.16L205.18 134.70L208.79 134.13L212.40 133.46L216.01 132.69L219.62 131.81L223.24 130.86L226.85 129.81L230.46 128.67L234.07 127.42L237.69 126.07L241.30 124.57L244.91 122.93L248.53 121.11L252.14 119.13L255.75 116.98L259.36 114.69L262.98 112.29L266.59 109.82L270.20 107.31L273.81 104.80L277.43 102.33L281.04 99.93L284.65 97.61L288.26 95.36L291.88 93.17L295.49 90.99L299.10 88.78L302.71 86.43L306.32 83.91L309.94 81.10L313.55 77.97L317.16 74.44L320.77 70.44L324.39 65.96L328.00 60.95"/><circle class="slow" cx="183.50" cy="135.76" r="3.3"/><path class="trace usual" d="M39.00 76.69L42.61 82.17L46.23 87.19L49.84 91.45L53.45 94.83L57.06 97.36L60.67 99.16L64.29 100.40L67.90 101.30L71.51 101.99L75.12 102.58L78.74 103.17L82.35 103.81L85.96 104.55L89.58 105.38L93.19 106.35L96.80 107.47L100.41 108.75L104.03 110.19L107.64 111.80L111.25 113.59L114.86 115.52L118.47 117.60L122.09 119.79L125.70 122.06L129.31 124.39L132.93 126.71L136.54 128.96L140.15 131.11L143.76 133.09L147.38 134.85L150.99 136.37L154.60 137.61L158.21 138.58L161.82 139.26L165.44 139.67L169.05 139.82L172.66 139.72L176.28 139.42L179.89 138.89L183.50 138.19L187.11 137.30L190.72 136.24L194.34 135.02L197.95 133.63L201.56 132.06L205.18 130.33L208.79 128.40L212.40 126.27L216.01 123.95L219.62 121.43L223.24 118.74L226.85 115.90L230.46 112.93L234.07 109.90L237.69 106.80L241.30 103.67L244.91 100.55L248.53 97.45L252.14 94.37L255.75 91.32L259.36 88.32L262.98 85.36L266.59 82.44L270.20 79.58L273.81 76.76L277.43 74.00L281.04 71.32L284.65 68.69L288.26 66.12L291.88 63.60L295.49 61.08L299.10 58.57L302.71 56.01L306.32 53.38L309.94 50.66L313.55 47.82L317.16 44.80L320.77 41.58L324.39 38.09L328.00 34.28"/><circle class="usual" cx="183.50" cy="138.19" r="3.3"/><text x="184" y="194" text-anchor="middle">Stance (%)</text></svg></div><figcaption>Figure 1. Right-foot means in Luxembourg. The groups overlap (43 comfortable, 41 fast). At midstance the forward position was 82.42% → 91.22%. Negative medial values point outward.</figcaption></figure>
+<h2>Three tests on the primary right side</h2>
+<p class="">1. Leaving each person out of training in Luxembourg, adding a fraction of their comfortable deviation cut fast-path error by 28.1% (7.69 → 5.53).</p>
+<p class="">2. With no recalibration in 42 Brazilian walkers, error fell by 28.8% (9.67 → 6.89). Copying the comfortable walk scored 6.65.</p>
+<p class="">3. For slower walks, adapting the weight to the number of passes beat the fitted constant on expected squared error. A fixed half weight did better still.</p>
+<div class="actions"><a href="../#world/motion/foot/right">Explore stance in 3D ↗</a><a href="../#world/motion/foot/left">Left foot ↗</a></div>
+<footer><span>Human Worldmodel · Pressure paths</span><span>1 / 8</span></footer></section>
+<section>
+<div class="folio"><span>Research draft 31 · Before peer review</span><span>Design</span></div>
+<h2>Two barefoot overground studies</h2>
+<p class="">The Luxembourg release (LU) enrolled 50 asymptomatic adults. Brazil (BR) included 24 younger and 18 older adults [1, 2]. Each site recorded several speeds within a visit. Feet and tasks share people.</p>
+<table><caption>Table 1. Paired people and passes (comfortable / target)</caption><thead><tr><th scope="col">Site and target</th><th scope="col">Right</th><th scope="col">Left</th></tr></thead><tbody><tr><th scope="row">LU · Fast</th><td>n = 37 · 120 / 97</td><td>n = 34 · 101 / 94</td></tr>
+<tr><th scope="row">BR · Fast</th><td>n = 42 · 429 / 442</td><td>n = 42 · 417 / 423</td></tr>
+<tr><th scope="row">LU · Slow</th><td>n = 34 · 120 / 102</td><td>n = 30 · 96 / 83</td></tr>
+<tr><th scope="row">BR · Slow</th><td>n = 37 · 402 / 369</td><td>n = 34 · 370 / 315</td></tr>
+</tbody></table>
+<p class="">Comfortable pace was self-selected. LU used fast C5 and metronome-paced C3 (0.8–1.2 m/s). BR targeted 30% above or below usual. Multiple contacts can occur per pass. We averaged eligible contacts within foot and pass, then weighted passes equally within person.</p>
+<p class="caption">The linked analysis files give screening thresholds and counts. Observed BR right-foot mean speeds were 4.51 → 5.68 km/h for the fast task and 4.56 → 3.22 km/h for the slow task.</p>
+<h2>A fixed frame under each foot</h2>
+<p class="">We transformed local plate coordinates (−Mᵧ/Fz, Mₓ/Fz) into the lab frame for LU and used the supplied plate positions for BR. The heel to the midpoint of the first and fifth metatarsal heads spans 100 units. Values can exceed 100 toward the toes.</p>
+<p class="">Marker averages over 20–40% of stance fix forward and medial axes. All 81 samples from 10 to 90% of stance required at least 50 N vertically. Both contact boundaries are known. Time to toe-off is outside the prediction task.</p>
+<h2>Model inputs</h2>
+<div class="formula"><b>ŷ(t) = ȳ(t) + a [x(t) − x̄(t)]</b></div>
+<p class="">Here x is one person’s comfortable path. The bars give training means at comfortable (x̄) and target (ȳ) paces. We minimized summed squared distance across axes and phases with one weight a per foot in [0, 1]. Even at a = 1 the difference in training means shifts the input.</p>
+<footer><span>Human Worldmodel · Pressure paths</span><span>2 / 8</span></footer></section>
+<section>
+<div class="folio"><span>Research draft 31 · Before peer review</span><span>Fast walks</span></div>
+<h2>Holding out people and a laboratory</h2>
+<p class="">In LU each walker was held out when estimating means and weights. For BR we froze the means and weights from all LU pairs (0.663 right, 0.554 left). There was no BR calibration for pace or phase.</p>
+<table><caption>Table 2. Mean individual root mean square distance · span points</caption><thead><tr><th scope="col">Rule</th><th scope="col">LU · R</th><th scope="col">LU · L</th><th scope="col">BR · R</th><th scope="col">BR · L</th></tr></thead><tbody><tr><th scope="row">Target mean</th><td>7.69</td><td>7.57</td><td>9.67</td><td>12.35</td></tr>
+<tr><th scope="row">Fitted</th><td>5.53</td><td>5.91</td><td>6.89</td><td>10.06</td></tr>
+<tr><th scope="row">Half</th><td>5.59</td><td>5.85</td><td>7.26</td><td>10.18</td></tr>
+<tr><th scope="row">Full</th><td>6.23</td><td>6.84</td><td>7.02</td><td>10.30</td></tr>
+<tr><th scope="row">Copy</th><td>7.34</td><td>8.40</td><td>6.65</td><td>10.40</td></tr>
+<tr><th scope="row">Offset only</th><td>6.82</td><td>6.90</td><td>8.45</td><td>11.08</td></tr>
+<tr><th scope="row">Shape only</th><td>6.72</td><td>6.67</td><td>8.48</td><td>11.70</td></tr>
+<tr><th scope="row">Separate</th><td>5.54</td><td>5.91</td><td>6.90</td><td>10.09</td></tr>
+</tbody></table>
+<p class="caption">At each phase we summed squared errors over the two axes. We averaged over phase, took the square root, then averaged across people. Copy uses the comfortable path with no change for speed.</p>
+<figure><svg class="forest" role="img" aria-label="Fitted minus mean error with 95% intervals" viewBox="0 0 576 155"><path class="grid" fill="none" d="M147 3V125"/><text x="147" y="145" text-anchor="middle">−4</text><path class="grid" fill="none" d="M207 3V125"/><text x="207" y="145" text-anchor="middle">−3</text><path class="grid" fill="none" d="M267 3V125"/><text x="267" y="145" text-anchor="middle">−2</text><path class="grid" fill="none" d="M327 3V125"/><text x="327" y="145" text-anchor="middle">−1</text><path class="origin" fill="none" d="M387 3V125"/><text x="387" y="145" text-anchor="middle">0</text><text x="0" y="23">Luxembourg · R</text><g class="slow"><path class="ci" d="M190.80594000000002 18H316.73436"/><path class="end" d="M190.80594000000002 13v10M316.73436 13v10"/><circle cx="257.47338" cy="18" r="5"/></g><text x="406" y="23">−2.16 [−3.27, −1.17]</text><text x="0" y="53">Luxembourg · L</text><g class="slow"><path class="ci" d="M238.11113999999998 48H334.6485"/><path class="end" d="M238.11113999999998 43v10M334.6485 43v10"/><circle cx="286.96860000000004" cy="48" r="5"/></g><text x="406" y="53">−1.67 [−2.48, −0.87]</text><text x="0" y="83">Brazil · R</text><g class="usual"><path class="ci" d="M170.77386 78H268.22052"/><path class="end" d="M170.77386 73v10M268.22052 73v10"/><circle cx="219.89622" cy="78" r="5"/></g><text x="406" y="83">−2.79 [−3.60, −1.98]</text><text x="0" y="113">Brazil · L</text><g class="usual"><path class="ci" d="M189.16379999999998 108H322.75577999999996"/><path class="end" d="M189.16379999999998 103v10M322.75577999999996 103v10"/><circle cx="249.52476000000001" cy="108" r="5"/></g><text x="406" y="113">−2.29 [−3.30, −1.07]</text></svg><figcaption>Figure 2. Fitted minus target mean. Negative favours fitting. Paired participant bootstrap 95% intervals use 2,000 refits in LU and 10,000 draws conditional on the model in BR.</figcaption></figure>
+<h2>Removing the mean position</h2>
+<p class="">Splitting comfortable deviations into a constant offset and a varying shape, 54.8% of the drop in LU right squared error came from the offset component of the fitted errors. Refitting with shape alone reduced root error from 7.69 to 6.72.</p>
+<p class="">Marker rotation and span affect even the centred shape. A useful same-day pairing need not reflect a persistent motor characteristic.</p>
+<footer><span>Human Worldmodel · Pressure paths</span><span>3 / 8</span></footer></section>
+<section>
+<div class="folio"><span>Research draft 31 · Before peer review</span><span>Post hoc audit</span></div>
+<h2>Investigating large errors</h2>
+<p class="">Left fitted error in BR was 10.06. Taking the root after pooling people gave 23.01. We flagged contacts with a median forward coordinate outside −50 to 200 or absolute median medial coordinate above 60 over 20–40% stance.</p>
+<p class="">5 of 2,404 fell outside. At the same times all passed using the opposite foot’s markers. Assignment, timing and markers remain possible explanations. We retained the assigned sides.</p>
+<table><caption>Table 3. Fast-path error in 42 Brazilian walkers</caption><thead><tr><th scope="col">Analysis</th><th scope="col">R fit</th><th scope="col">R copy</th><th scope="col">L fit</th><th scope="col">L copy</th></tr></thead><tbody><tr><th scope="row">Original</th><td>6.89</td><td>6.65</td><td>10.06</td><td>10.40</td></tr>
+<tr><th scope="row">Omit flagged</th><td>5.85</td><td>5.59</td><td>6.52</td><td>6.52</td></tr>
+<tr><th scope="row">Median</th><td>5.23</td><td>5.07</td><td>7.85</td><td>8.27</td></tr>
+</tbody></table>
+<p class="caption">Post hoc fitted minus copy differences with 95% intervals were 0.24 [−0.61, 1.04] right and −0.34 [−1.60, 0.89] left on the original sample. Medians across passes change both input and target.</p>
+<h2>Adding comfortable passes</h2>
+<figure><div class="legend"><span>Fitted</span><span>Copy</span></div><div class="plots"><svg role="img" aria-label="Right · n = 37" viewBox="0 0 348 201"><text class="axis" x="2" y="14">Right · n = 37</text><path class="grid" fill="none" d="M39 155.00H328"/><text x="31" y="155.00" dy="4" text-anchor="end">5</text><path class="grid" fill="none" d="M39 124.25H328"/><text x="31" y="124.25" dy="4" text-anchor="end">6</text><path class="grid" fill="none" d="M39 93.50H328"/><text x="31" y="93.50" dy="4" text-anchor="end">7</text><path class="grid" fill="none" d="M39 62.75H328"/><text x="31" y="62.75" dy="4" text-anchor="end">8</text><path class="grid" fill="none" d="M39 32.00H328"/><text x="31" y="32.00" dy="4" text-anchor="end">9</text><text x="39.00" y="173" text-anchor="middle">1</text><text x="80.29" y="173" text-anchor="middle">2</text><text x="121.57" y="173" text-anchor="middle">3</text><text x="204.14" y="173" text-anchor="middle">5</text><text x="328.00" y="173" text-anchor="middle">8</text><path class="trace slow" d="M39.00 91.28L80.29 107.94L121.57 115.50L204.14 122.78L328.00 127.52"/><circle class="slow" cx="39.00" cy="91.28" r="3.3"/><circle class="slow" cx="80.29" cy="107.94" r="3.3"/><circle class="slow" cx="121.57" cy="115.50" r="3.3"/><circle class="slow" cx="204.14" cy="122.78" r="3.3"/><circle class="slow" cx="328.00" cy="127.52" r="3.3"/><path class="trace usual" d="M39.00 63.94L80.29 96.45L121.57 110.66L204.14 124.34L328.00 134.07"/><circle class="usual" cx="39.00" cy="63.94" r="3.3"/><circle class="usual" cx="80.29" cy="96.45" r="3.3"/><circle class="usual" cx="121.57" cy="110.66" r="3.3"/><circle class="usual" cx="204.14" cy="124.34" r="3.3"/><circle class="usual" cx="328.00" cy="134.07" r="3.3"/><text x="184" y="194" text-anchor="middle">Comfortable passes</text></svg><svg role="img" aria-label="Left · n = 34" viewBox="0 0 348 201"><text class="axis" x="2" y="14">Left · n = 34</text><path class="grid" fill="none" d="M39 155.00H328"/><text x="31" y="155.00" dy="4" text-anchor="end">5</text><path class="grid" fill="none" d="M39 124.25H328"/><text x="31" y="124.25" dy="4" text-anchor="end">6</text><path class="grid" fill="none" d="M39 93.50H328"/><text x="31" y="93.50" dy="4" text-anchor="end">7</text><path class="grid" fill="none" d="M39 62.75H328"/><text x="31" y="62.75" dy="4" text-anchor="end">8</text><path class="grid" fill="none" d="M39 32.00H328"/><text x="31" y="32.00" dy="4" text-anchor="end">9</text><text x="39.00" y="173" text-anchor="middle">1</text><text x="80.29" y="173" text-anchor="middle">2</text><text x="121.57" y="173" text-anchor="middle">3</text><text x="204.14" y="173" text-anchor="middle">5</text><text x="328.00" y="173" text-anchor="middle">8</text><path class="trace slow" d="M39.00 75.54L80.29 86.92L121.57 92.11L204.14 96.62L328.00 99.73"/><circle class="slow" cx="39.00" cy="75.54" r="3.3"/><circle class="slow" cx="80.29" cy="86.92" r="3.3"/><circle class="slow" cx="121.57" cy="92.11" r="3.3"/><circle class="slow" cx="204.14" cy="96.62" r="3.3"/><circle class="slow" cx="328.00" cy="99.73" r="3.3"/><path class="trace usual" d="M39.00 52.11L80.29 83.38L121.57 97.35L204.14 109.31L328.00 117.25"/><circle class="usual" cx="39.00" cy="52.11" r="3.3"/><circle class="usual" cx="80.29" cy="83.38" r="3.3"/><circle class="usual" cx="121.57" cy="97.35" r="3.3"/><circle class="usual" cx="204.14" cy="109.31" r="3.3"/><circle class="usual" cx="328.00" cy="117.25" r="3.3"/><text x="184" y="194" text-anchor="middle">Comfortable passes</text></svg></div><figcaption>Figure 3. Mean root error among walkers with at least eight comfortable passes. We used nested prefixes of 1,000 permutations per person and kept the fast target at each person’s all-pass average.</figcaption></figure>
+<p class="">Copy caught up as the input grew. This crossing depends on a subset of recorded walks. It differs from testing a single comfortable input against a single fast target.</p>
+<footer><span>Human Worldmodel · Pressure paths</span><span>4 / 8</span></footer></section>
+<section>
+<div class="folio"><span>Research draft 31 · Before peer review</span><span>Slower target</span></div>
+<h2>How much should a longer series count?</h2>
+<p class="">We planned this follow-up after the fast-walk analysis. We had seen BR comfortable walks and metadata. Both LU models were frozen before we calculated BR slow paths or losses. The preceding geometry screen now applied at both sites.</p>
+<table><caption>Table 4. Variance and covariance in Luxembourg</caption><thead><tr><th scope="col">Foot</th><th scope="col">B</th><th scope="col">W</th><th scope="col">C</th><th scope="col">V</th><th scope="col">Pace · km/h</th></tr></thead><tbody><tr><th scope="row">R</th><td>79.22</td><td>36.48</td><td>66.92</td><td>66.35</td><td>4.20 → 3.54</td></tr>
+<tr><th scope="row">L</th><td>70.10</td><td>36.90</td><td>52.43</td><td>54.72</td><td>4.21 → 3.59</td></tr>
+</tbody></table>
+<p class="">B is the between-person variance of comfortable means, W the pooled within-person variance weighted by degrees of freedom, C the between-pace covariance of means. The inner product sums over both axes and averages over 81 instants. Each training person contributes m comfortable passes.</p>
+<div class="formula"><b>V = max(0, B − W · mean(1/m))</b><br><b>a = C/B　 ·　 a(k) = C/(V + W/k)</b></div>
+<p class="">Weights are clipped to [0, 1]. V subtracts estimated sampling noise from B. The count rule assumes independent additive errors with common variance and noninformative repeat counts.</p>
+<table><caption>Table 5. Fixed and count-specific weights for k passes</caption><thead><tr><th scope="col">Foot</th><th scope="col">Fixed</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">5</th><th scope="col">8</th></tr></thead><tbody><tr><th scope="row">R</th><td>0.845</td><td>0.651</td><td>0.791</td><td>0.852</td><td>0.909</td><td>0.944</td></tr>
+<tr><th scope="row">L</th><td>0.748</td><td>0.572</td><td>0.717</td><td>0.782</td><td>0.844</td><td>0.884</td></tr>
+</tbody></table>
+<h2>Drawing k passes from the same records</h2>
+<div class="formula"><b>R(k) = D + a² (1/k − 1/M) s²</b></div>
+<p class="">For each person D is squared loss at the full comfortable mean using the chosen weight, and s² is sample variance across M passes. A uniform k-subset without replacement gives an unbiased estimate of the recorded mean, so the cross term vanishes. Both D and a can vary with k.</p>
+<p class="caption">The expectation is exact on this finite set even with correlated passes. Future consecutive walks need separate validation.</p>
+<footer><span>Human Worldmodel · Pressure paths</span><span>5 / 8</span></footer></section>
+<section>
+<div class="folio"><span>Research draft 31 · Before peer review</span><span>Slow-walk results</span></div>
+<h2>Comparing errors by foot and count</h2>
+<p class="">In BR we fixed the sample per foot at eight or more comfortable passes and targeted each person’s average over all slower passes. The primary contrast gives equal weight to five counts on the right.</p>
+<div class="explorer"><input type="radio" name="en-side" id="en-side-R" checked><input type="radio" name="en-side" id="en-side-L" ><input type="radio" name="en-count" id="en-count-1" checked><input type="radio" name="en-count" id="en-count-2" ><input type="radio" name="en-count" id="en-count-3" ><input type="radio" name="en-count" id="en-count-5" ><input type="radio" name="en-count" id="en-count-8" ><div class="choices"><label for="en-side-R">Right</label><label for="en-side-L">Left</label></div><div class="choices"><label for="en-count-1">1 pass</label><label for="en-count-2">2 passes</label><label for="en-count-3">3 passes</label><label for="en-count-5">5 passes</label><label for="en-count-8">8 passes</label></div><div class="panel R c1"><table><caption>Right · k = 1 · n = 37</caption><thead><tr><th scope="col">Rule</th><th scope="col">D</th><th scope="col">Sample</th><th scope="col">E[loss]</th><th scope="col">Mean √</th></tr></thead><tbody><tr><th scope="row">Mean</th><td>146.85</td><td>0.00</td><td>146.85</td><td>10.31</td></tr>
+<tr><th scope="row">Copy</th><td>117.24</td><td>132.63</td><td>249.87</td><td>11.45</td></tr>
+<tr><th scope="row">Half</th><td>105.67</td><td>33.16</td><td>138.82</td><td>8.83</td></tr>
+<tr><th scope="row">Full</th><td>105.33</td><td>132.63</td><td>237.96</td><td>10.57</td></tr>
+<tr><th scope="row">Fixed</th><td>101.06</td><td>94.63</td><td>195.69</td><td>9.71</td></tr>
+<tr><th scope="row">By count</th><td>101.26</td><td>56.17</td><td>157.44</td><td>9.01</td></tr>
+</tbody></table><p class="caption">By count − fixed · −38.26 [−74.02, −13.74]</p></div><div class="panel R c2"><table><caption>Right · k = 2 · n = 37</caption><thead><tr><th scope="col">Rule</th><th scope="col">D</th><th scope="col">Sample</th><th scope="col">E[loss]</th><th scope="col">Mean √</th></tr></thead><tbody><tr><th scope="row">Mean</th><td>146.85</td><td>0.00</td><td>146.85</td><td>10.31</td></tr>
+<tr><th scope="row">Copy</th><td>117.24</td><td>59.69</td><td>176.93</td><td>10.51</td></tr>
+<tr><th scope="row">Half</th><td>105.67</td><td>14.92</td><td>120.59</td><td>8.47</td></tr>
+<tr><th scope="row">Full</th><td>105.33</td><td>59.69</td><td>165.02</td><td>9.47</td></tr>
+<tr><th scope="row">Fixed</th><td>101.06</td><td>42.59</td><td>143.65</td><td>8.83</td></tr>
+<tr><th scope="row">By count</th><td>100.50</td><td>37.36</td><td>137.86</td><td>8.67</td></tr>
+</tbody></table><p class="caption">By count − fixed · −5.79 [−11.18, −1.93]</p></div><div class="panel R c3"><table><caption>Right · k = 3 · n = 37</caption><thead><tr><th scope="col">Rule</th><th scope="col">D</th><th scope="col">Sample</th><th scope="col">E[loss]</th><th scope="col">Mean √</th></tr></thead><tbody><tr><th scope="row">Mean</th><td>146.85</td><td>0.00</td><td>146.85</td><td>10.31</td></tr>
+<tr><th scope="row">Copy</th><td>117.24</td><td>35.38</td><td>152.61</td><td>10.08</td></tr>
+<tr><th scope="row">Half</th><td>105.67</td><td>8.84</td><td>114.51</td><td>8.31</td></tr>
+<tr><th scope="row">Full</th><td>105.33</td><td>35.38</td><td>140.71</td><td>8.93</td></tr>
+<tr><th scope="row">Fixed</th><td>101.06</td><td>25.24</td><td>126.30</td><td>8.40</td></tr>
+<tr><th scope="row">By count</th><td>101.18</td><td>25.71</td><td>126.89</td><td>8.42</td></tr>
+</tbody></table><p class="caption">By count − fixed · 0.58 [0.17, 1.12]</p></div><div class="panel R c5"><table><caption>Right · k = 5 · n = 37</caption><thead><tr><th scope="col">Rule</th><th scope="col">D</th><th scope="col">Sample</th><th scope="col">E[loss]</th><th scope="col">Mean √</th></tr></thead><tbody><tr><th scope="row">Mean</th><td>146.85</td><td>0.00</td><td>146.85</td><td>10.31</td></tr>
+<tr><th scope="row">Copy</th><td>117.24</td><td>15.93</td><td>133.16</td><td>9.69</td></tr>
+<tr><th scope="row">Half</th><td>105.67</td><td>3.98</td><td>109.65</td><td>8.17</td></tr>
+<tr><th scope="row">Full</th><td>105.33</td><td>15.93</td><td>121.26</td><td>8.48</td></tr>
+<tr><th scope="row">Fixed</th><td>101.06</td><td>11.37</td><td>112.43</td><td>8.07</td></tr>
+<tr><th scope="row">By count</th><td>102.34</td><td>13.15</td><td>115.50</td><td>8.21</td></tr>
+</tbody></table><p class="caption">By count − fixed · 3.07 [0.53, 6.03]</p></div><div class="panel R c8"><table><caption>Right · k = 8 · n = 37</caption><thead><tr><th scope="col">Rule</th><th scope="col">D</th><th scope="col">Sample</th><th scope="col">E[loss]</th><th scope="col">Mean √</th></tr></thead><tbody><tr><th scope="row">Mean</th><td>146.85</td><td>0.00</td><td>146.85</td><td>10.31</td></tr>
+<tr><th scope="row">Copy</th><td>117.24</td><td>4.99</td><td>122.22</td><td>9.42</td></tr>
+<tr><th scope="row">Half</th><td>105.67</td><td>1.25</td><td>106.91</td><td>8.06</td></tr>
+<tr><th scope="row">Full</th><td>105.33</td><td>4.99</td><td>110.32</td><td>8.17</td></tr>
+<tr><th scope="row">Fixed</th><td>101.06</td><td>3.56</td><td>104.62</td><td>7.83</td></tr>
+<tr><th scope="row">By count</th><td>103.33</td><td>4.44</td><td>107.77</td><td>8.02</td></tr>
+</tbody></table><p class="caption">By count − fixed · 3.15 [−0.15, 6.64]</p></div><div class="panel L c1"><table><caption>Left · k = 1 · n = 34</caption><thead><tr><th scope="col">Rule</th><th scope="col">D</th><th scope="col">Sample</th><th scope="col">E[loss]</th><th scope="col">Mean √</th></tr></thead><tbody><tr><th scope="row">Mean</th><td>138.47</td><td>0.00</td><td>138.47</td><td>11.13</td></tr>
+<tr><th scope="row">Copy</th><td>74.50</td><td>53.01</td><td>127.50</td><td>9.43</td></tr>
+<tr><th scope="row">Half</th><td>82.81</td><td>13.25</td><td>96.06</td><td>8.85</td></tr>
+<tr><th scope="row">Full</th><td>69.57</td><td>53.01</td><td>122.57</td><td>9.05</td></tr>
+<tr><th scope="row">Fixed</th><td>70.94</td><td>29.66</td><td>100.60</td><td>8.58</td></tr>
+<tr><th scope="row">By count</th><td>78.28</td><td>17.36</td><td>95.63</td><td>8.70</td></tr>
+</tbody></table><p class="caption">By count − fixed · −4.96 [−16.42, 3.55]</p></div><div class="panel L c2"><table><caption>Left · k = 2 · n = 34</caption><thead><tr><th scope="col">Rule</th><th scope="col">D</th><th scope="col">Sample</th><th scope="col">E[loss]</th><th scope="col">Mean √</th></tr></thead><tbody><tr><th scope="row">Mean</th><td>138.47</td><td>0.00</td><td>138.47</td><td>11.13</td></tr>
+<tr><th scope="row">Copy</th><td>74.50</td><td>23.58</td><td>98.07</td><td>8.60</td></tr>
+<tr><th scope="row">Half</th><td>82.81</td><td>5.89</td><td>88.71</td><td>8.60</td></tr>
+<tr><th scope="row">Full</th><td>69.57</td><td>23.58</td><td>93.15</td><td>8.17</td></tr>
+<tr><th scope="row">Fixed</th><td>70.94</td><td>13.19</td><td>84.13</td><td>8.06</td></tr>
+<tr><th scope="row">By count</th><td>71.87</td><td>12.11</td><td>83.97</td><td>8.09</td></tr>
+</tbody></table><p class="caption">By count − fixed · −0.16 [−1.50, 0.93]</p></div><div class="panel L c3"><table><caption>Left · k = 3 · n = 34</caption><thead><tr><th scope="col">Rule</th><th scope="col">D</th><th scope="col">Sample</th><th scope="col">E[loss]</th><th scope="col">Mean √</th></tr></thead><tbody><tr><th scope="row">Mean</th><td>138.47</td><td>0.00</td><td>138.47</td><td>11.13</td></tr>
+<tr><th scope="row">Copy</th><td>74.50</td><td>13.77</td><td>88.26</td><td>8.26</td></tr>
+<tr><th scope="row">Half</th><td>82.81</td><td>3.44</td><td>86.25</td><td>8.50</td></tr>
+<tr><th scope="row">Full</th><td>69.57</td><td>13.77</td><td>83.34</td><td>7.81</td></tr>
+<tr><th scope="row">Fixed</th><td>70.94</td><td>7.70</td><td>78.64</td><td>7.84</td></tr>
+<tr><th scope="row">By count</th><td>70.12</td><td>8.43</td><td>78.55</td><td>7.80</td></tr>
+</tbody></table><p class="caption">By count − fixed · −0.10 [−1.12, 1.16]</p></div><div class="panel L c5"><table><caption>Left · k = 5 · n = 34</caption><thead><tr><th scope="col">Rule</th><th scope="col">D</th><th scope="col">Sample</th><th scope="col">E[loss]</th><th scope="col">Mean √</th></tr></thead><tbody><tr><th scope="row">Mean</th><td>138.47</td><td>0.00</td><td>138.47</td><td>11.13</td></tr>
+<tr><th scope="row">Copy</th><td>74.50</td><td>5.92</td><td>80.42</td><td>7.97</td></tr>
+<tr><th scope="row">Half</th><td>82.81</td><td>1.48</td><td>84.29</td><td>8.41</td></tr>
+<tr><th scope="row">Full</th><td>69.57</td><td>5.92</td><td>75.49</td><td>7.50</td></tr>
+<tr><th scope="row">Fixed</th><td>70.94</td><td>3.31</td><td>74.25</td><td>7.66</td></tr>
+<tr><th scope="row">By count</th><td>69.14</td><td>4.22</td><td>73.36</td><td>7.52</td></tr>
+</tbody></table><p class="caption">By count − fixed · −0.89 [−3.43, 2.25]</p></div><div class="panel L c8"><table><caption>Left · k = 8 · n = 34</caption><thead><tr><th scope="col">Rule</th><th scope="col">D</th><th scope="col">Sample</th><th scope="col">E[loss]</th><th scope="col">Mean √</th></tr></thead><tbody><tr><th scope="row">Mean</th><td>138.47</td><td>0.00</td><td>138.47</td><td>11.13</td></tr>
+<tr><th scope="row">Copy</th><td>74.50</td><td>1.51</td><td>76.00</td><td>7.80</td></tr>
+<tr><th scope="row">Half</th><td>82.81</td><td>0.38</td><td>83.19</td><td>8.36</td></tr>
+<tr><th scope="row">Full</th><td>69.57</td><td>1.51</td><td>71.07</td><td>7.32</td></tr>
+<tr><th scope="row">Fixed</th><td>70.94</td><td>0.84</td><td>71.78</td><td>7.55</td></tr>
+<tr><th scope="row">By count</th><td>68.86</td><td>1.18</td><td>70.04</td><td>7.34</td></tr>
+</tbody></table><p class="caption">By count − fixed · −1.74 [−5.10, 2.49]</p></div></div>
+<p class="caption">Table 6. D plus the sampling term gives expected squared error (span points²). The last column averages individual root errors (points) over 1,000 permutations. Differences and 95% participant intervals use squared error.</p>
+<table><caption>Table 7. Expected squared errors at all counts · lower is better</caption><thead><tr><th scope="col">k</th><th scope="col">R fixed</th><th scope="col">R count</th><th scope="col">R half</th><th scope="col">L fixed</th><th scope="col">L count</th><th scope="col">L half</th></tr></thead><tbody><tr><th scope="row">1</th><td>195.69</td><td>157.44</td><td>138.82</td><td>100.60</td><td>95.63</td><td>96.06</td></tr>
+<tr><th scope="row">2</th><td>143.65</td><td>137.86</td><td>120.59</td><td>84.13</td><td>83.97</td><td>88.71</td></tr>
+<tr><th scope="row">3</th><td>126.30</td><td>126.89</td><td>114.51</td><td>78.64</td><td>78.55</td><td>86.25</td></tr>
+<tr><th scope="row">5</th><td>112.43</td><td>115.50</td><td>109.65</td><td>74.25</td><td>73.36</td><td>84.29</td></tr>
+<tr><th scope="row">8</th><td>104.62</td><td>107.77</td><td>106.91</td><td>71.78</td><td>70.04</td><td>83.19</td></tr>
+<tr><th scope="row">Avg</th><td>136.54</td><td>129.09</td><td>118.10</td><td>81.88</td><td>80.31</td><td>87.70</td></tr>
+</tbody></table>
+<p class="">The count rule improved on the fixed fit in 32/37 right feet. The mean difference was −7.45 [−14.60, −2.66], a 5.46% reduction. On the left it was −1.57 [−3.21, −0.46] with 30/34 improved.</p>
+<p class="note">Right-foot gains came from one and two passes. The fixed fit led at eight. Half had the lowest average on the right and a higher average than either fit on the left.</p>
+<footer><span>Human Worldmodel · Pressure paths</span><span>6 / 8</span></footer></section>
+<section>
+<div class="folio"><span>Research draft 31 · Before peer review</span><span>Interpretation</span></div>
+<h2>Which error should matter?</h2>
+<p class="lead">With one comfortable pass, the slower right-foot squared error was 146.85 for the population mean and 157.44 for the count rule. Averaging individual roots instead gives 10.31 and 9.01, reversing the ranking.</p>
+<p class="">Squaring gives large deviations greater weight. The slower count rule transfers more of the personal deviation with eight passes than with one. On the right, downweighting noisy short series accounted for the average advantage over the fixed fit.</p>
+<h2>Selection and uncertainty</h2>
+<p class="">Without the position screen, slow right mean-rule squared error rose from 146.85 to 190.42. Count minus fixed differences became −7.29 [−14.25, −2.44] right and −9.80 [−27.14, −0.60] left.</p>
+<p class="">For slow walks we resampled participants 10,000 times with methods and counts paired and training fixed. Secondary intervals across feet and counts are unadjusted for multiplicity. Speed instructions, equipment and marker protocols differ between labs.</p>
+<h2>Permuting the pairings</h2>
+<p class="">After shuffling comfortable paths between people, none of 2,000 LU or 10,000 BR permutations on either foot matched the original gain over the fast mean. Exchangeability is uncertain. Body size, pace and shared marker placement could also identify a pairing.</p>
+<h2>Measurement and the next experiment</h2>
+<p class="">Prior work addresses pace and pressure progression [3], walkway agreement with plates [4] and concurrent estimation from insoles [5]. Sample sizes for plantar pressure distributions across steps or days [6, 7] need not transfer to the location of one resultant force.</p>
+<p class="note">A next test should separate visits, replace markers, align speed instructions across sites and specify the sampling budget and loss in advance. Both copying and half transfer should remain controls.</p>
+<footer><span>Human Worldmodel · Pressure paths</span><span>7 / 8</span></footer></section>
+<section>
+<div class="folio"><span>Research draft 31 · Before peer review</span><span>Provenance</span></div>
+<h2>Reproduction</h2>
+<p class="">The links identify dated repository versions of the plans, audit rationale and fitted model. This is an unsubmitted exploratory draft with no external registration. The slower plan followed the fast results.</p>
+<p class="sources"><a href="https://github.com/yj-yu/human-worldmodel/blob/745ce3d6e41c0bdc873052c3709f42100b66746a/tools/evidence/SOLE_PATH_PROTOCOL.md">LU 745ce3d6</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/7729a51d0b80cb4884b156fa1996f22f7b4a2ffb/tools/evidence/SOLE_TRANSFER_PROTOCOL.md">BR 7729a51d</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3fc6674aee23178cc196c3f909e7da0494eb8ac3/tools/evidence/SOLE_TRANSFER.md">Audit 3fc6674a</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/84fba33c9772faf2c6bb859220b53f7eef501968/tools/evidence/SOLE_REPEAT_PROTOCOL.md">Slower 84fba33c</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/0c32179eae6d8af513c374b8c14c584c4a2c614c/tools/evidence/sole_repeat_model.json">Frozen weights 0c32179e</a></p>
+<p class="">Before slow scoring we handled both spellings of an unassigned plate as missing and reproduced earlier outputs byte for byte. Digests check both the source files and frozen models.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/899358df254dfcc2b472cd1585f0199bef9d2dfd/tools/evidence/SOLE_PATH.md">Training</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/899358df254dfcc2b472cd1585f0199bef9d2dfd/tools/evidence/SOLE_TRANSFER.md">Transfer and audit</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/899358df254dfcc2b472cd1585f0199bef9d2dfd/tools/evidence/SOLE_REPEAT.md">Repeat analysis</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/899358df254dfcc2b472cd1585f0199bef9d2dfd/tests/test_sole_repeat.py">Subset tests</a></div>
+<p class="caption">Python 3.12 · NumPy 2.5.5 · SciPy 1.18.1 · ezc3d 1.7.3.</p>
+<h2>Consent and reuse</h2>
+<p class="">Both publications report consent and ethics review, at Rehazenter and UFABC (CAAE 53063315.7.0000.5594), respectively. We transformed coordinates and time bases and aggregated public records. There was no new recruitment.</p>
+<p class="sources"><a href="https://doi.org/10.6084/m9.figshare.7734767.v8">[1] Figshare v8</a> · <a href="https://doi.org/10.6084/m9.figshare.5722711.v6">[2] Figshare v6</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+<h2>Sources and related work</h2>
+<div class="sources"><p>[1] Schreiber &amp; Moissenet (2019) · <a href="https://doi.org/10.1038/s41597-019-0124-4">Overground walking at different speeds</a> · 10.1038/s41597-019-0124-4</p><p>[2] Fukuchi, Fukuchi &amp; Duarte (2018) · <a href="https://doi.org/10.7717/peerj.4640">Walking in younger and older adults</a> · 10.7717/peerj.4640</p><p>[3] Chiu, Wu &amp; Chang · <a href="https://doi.org/10.1016/j.gaitpost.2012.05.030">Pressure progression and gait speed</a> · 10.1016/j.gaitpost.2012.05.030</p><p>[4] Lynall et al. · <a href="https://doi.org/10.1016/j.gaitpost.2016.12.023">Agreement of walking pressure measures</a> · 10.1016/j.gaitpost.2016.12.023</p><p>[5] Duong et al. · <a href="https://doi.org/10.1109/tnsre.2023.3338519">Concurrent trajectory estimates from insoles</a> · 10.1109/tnsre.2023.3338519</p><p>[6] McClymont et al. · <a href="https://doi.org/10.7717/peerj.11660">Within-person sample size</a> · 10.7717/peerj.11660</p><p>[7] Gurney et al. · <a href="https://doi.org/10.1016/j.gaitpost.2007.07.002">Between-day plantar pressure reliability</a> · 10.1016/j.gaitpost.2007.07.002</p></div>
+<p class="note">One centre of pressure cannot recover tissue pressures or injury risk. The default 3D path is a group reference.</p>
+<footer><span>Human Worldmodel · Pressure paths</span><span>8 / 8</span></footer></section></article>
+</body></html>

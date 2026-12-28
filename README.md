@@ -6,7 +6,7 @@
 
 **[실시간 전신](https://yj-yu.github.io/human-worldmodel/#world/motion)** · `시속 5km로 5분 걷고 실시간 전신 보여줘`를 입력하고 근육과 골격을 번갈아 보세요. 발을 멈춘 뒤 심장과 폐가 어떤 속도로 느려지는지 같은 몸에서 [초 단위로 확인합니다](docs/95-live-motion.md).
 
-**[발바닥에서 힘이 모이는 곳](https://yj-yu.github.io/human-worldmodel/#world/motion/foot/right)** · `시속 5km로 5분 걷고 오른발 압력중심을 보여줘`를 입력하세요. 발바닥과 발등에서 뼈를 돌려 보고 [힘판 자료의 다섯 가지 지표](docs/97-sole-pressure.md)를 걸음에 맞춰 확인할 수 있습니다.
+**[발바닥에서 힘이 모이는 곳](https://yj-yu.github.io/human-worldmodel/#world/motion/foot/right)** · `시속 5km로 5분 걷고 오른발 압력중심을 보여줘`를 입력하세요. 발바닥과 발등에서 뼈를 돌려 보고 [힘판 자료의 다섯 가지 지표](docs/97-sole-pressure.md)를 걸음에 맞춰 확인하세요. [두 실험실의 보행 기록으로 검증한 예측 오차](https://yj-yu.github.io/human-worldmodel/research/pressure.html)를 좌우 발과 횟수별로 비교할 수 있습니다.
 
 **[걷는 동안 근육 하나 따라가기](https://yj-yu.github.io/human-worldmodel/#world/motion/FJ1437)** · `시속 5km로 5분 걷고 오른쪽 가자미근을 추적해줘`를 입력하세요. 같은 발걸음에서 [근전도와 무릎 굽힘](docs/96-muscle-follow.md)을 보고 주변 근육을 숨기거나 골격·혈관으로 바꿀 수 있습니다.
 

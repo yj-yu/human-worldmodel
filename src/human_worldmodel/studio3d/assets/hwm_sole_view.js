@@ -64,6 +64,7 @@
         '점은 바닥에서 힘이 모이는 위치입니다. 화살표는 바닥이 발을 미는 힘입니다. 주황색 길이 16cm가 체중만큼의 힘을 뜻합니다.',
         'The dot locates the resultant on the floor. The arrow points in the direction the floor pushes the foot. A 16 cm arrow represents one body weight on this model.',
       )}</p>
+      ${S.WorldView.research(t, 'pressure')}
       <details><summary>${t('눈금과 힘판 자료 읽기', 'Scale and plate records')}</summary>
        <p>${t(
          '위와 아래에서 볼 때는 발목 위를 잘라 냅니다. 발바닥 보기에서 발가락은 오른쪽을 향합니다. 뒤꿈치를 0%, 첫째와 다섯째 발허리뼈 머리의 중간을 100%로 둡니다. 앞쪽 위치는 발가락으로 가면 100%를 넘습니다. 안팎 위치도 같은 거리로 나눕니다. 양수는 안쪽입니다.',
