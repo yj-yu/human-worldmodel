@@ -2,7 +2,7 @@
 
 [원래 일정과 나란히 보기](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day) · [두 몸의 오른쪽 콩팥](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/layers/FJ3147) · [식후 교차시험과 보행 검증](101-meal-breaks.md)
 
-[두 몸의 방광을 초 단위로 비교하기](103-motion-tract.md)
+[두 몸의 방광을 초 단위로 비교하기](103-motion-tract.md) · [물과 걷기를 함께 바꾸기](104-water-day.md)
 
 ## 문장 하나로 시작하기
 

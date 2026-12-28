@@ -3956,6 +3956,97 @@ def test_world_pairs_the_bladder_at_the_same_minute_and_exports_frozen_void_fram
     assert not [u for u in seen if not u.startswith(f"blob:{base}")]
 
 
+def test_world_compares_water_dilution_and_closes_the_water_budget_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1472, "height": 942})
+    url = base + "#world/motion/compare/day"
+    page.goto(url, wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wwd-card:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    clock = api + ".liveMotion"
+    args = clock + ".comparison.breaks"
+    assert page.evaluate(args + ".day")
+    assert not page.locator('#wcmp-board rect[width="NaN"]').count()
+    seen = []
+    page.on("request", lambda req: seen.append(req.url))
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    tap("mv-duo-day-mode-water")
+    tap("water-day-example")
+    assert "물 400mL" in page.input_value("#w-prompt")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(args + ".drink?.at===20")
+    assert page.evaluate(args + ".count") == 0
+    assert page.evaluate(clock + ".seconds") == 4740
+    assert page.input_value("#wmv-break-sample") == "80"
+    assert page.inner_text("#wwd-a") == "5.98"
+    assert page.inner_text("#wwd-b") == "3.56"
+    assert "−2.41" in page.inner_text("#wwa-terms")
+    assert "111.1" in page.inner_text("#wwa-voided")
+    assert "400.0" in page.inner_text("#wwa-intake")
+    tap("mv-duo-day-drink")
+    assert page.evaluate(clock + ".seconds") == 1200
+    assert page.inner_text("#wwa-intake") == "0.0 mL"
+    tap("mv-duo-day-before")
+    assert page.evaluate(clock + ".seconds") == 4740
+    assert page.inner_text("#wwa-intake") == "+400.0 mL"
+    with page.expect_download() as download:
+        tap("mv-duo-day-water-csv")
+    with download.value.path().open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 3 * 361
+    assert all(row["source"] == "simulation" for row in rows)
+    at80 = rows[3 * 80 + 2]
+    assert at80["condition"] == "B-A"
+    assert float(at80["voided_ml"]) == pytest.approx(111.11943606)
+    cols = ("gut", "retained", "sweat", "transit", "stored", "voided")
+    assert sum(float(at80[c + "_ml"]) for c in cols) == pytest.approx(400)
+    page.locator(".wwa-evidence summary").click()
+    assert page.locator(".wwa-evidence tbody tr").count() == 3
+    tap("water-studies")
+    page.wait_for_selector("#w-dialog:visible")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#w-dialog", state="hidden")
+    page.locator("#wwd-card [data-w=mv-drain-begin]").click()
+    page.wait_for_selector("#wmv-drain:visible")
+    page.locator("#wmv-drain").evaluate(
+        "(e)=>{e.value='18';e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    page.wait_for_function(clock + ".urinary.elapsed===18")
+    remaining = page.evaluate(clock + ".urinary.rows.map(r=>r.left)")
+    assert remaining[0] == 0 and 8 < remaining[1] < 9
+    tap("mv-drain-end")
+    tap("mv-duo-day-mode-both")
+    assert page.evaluate(args + ".count") == 11
+    assert page.inner_text("#wwd-b") == "3.26"
+    amount = page.locator("#wmv-break-num-water")
+    amount.fill("550")
+    amount.press("Enter")
+    assert page.evaluate(args + ".drink.amount") == 550
+    minute = page.locator("#wmv-break-num-drinkAt")
+    minute.fill("80")
+    minute.press("Enter")
+    assert page.evaluate(args + ".blocked") == "void"
+    assert page.evaluate(args + ".drink") is None
+    assert "5.29" in page.inner_text("#wwd-b")
+    page.set_viewport_size({"width": 320, "height": 740})
+    for selector in (".wwa-mobile", ".wwa-mobile .wwa-row >> nth=0", "#wwa-ledger", "#wwd-card"):
+        assert page.locator(selector).evaluate("e=>e.scrollWidth<=e.clientWidth+1 && e.clientWidth>0")
+    minute = page.locator("#wmv-break-mini-drinkAt")
+    minute.fill("20")
+    minute.press("Enter")
+    assert page.evaluate(args + ".drink.at") == 20
+    tap("mv-duo-day-mode-walk")
+    assert page.evaluate(args + ".drink") is None
+    assert not [u for u in seen if not u.startswith(f"blob:{base}")]
+
+
 def test_world_meal_breaks_keeps_trial_and_counterfactual_separate_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

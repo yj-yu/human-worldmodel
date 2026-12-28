@@ -1,13 +1,78 @@
-/* Compare an edited day to that same day with walking breaks.
+/* Compare the same day with a drink, walking breaks or both.
  * The clock, original events and renal assumptions are shared. The reference
  * crossover experiment and its blood draws never enter this calculation. */
 (function (S) {
   'use strict';
   const D = S.Dynamics;
   const M = S.MealBreaks;
-  const defaults = Object.freeze({ interval: 30, duration: 2, speed: 4, grade: 0 });
+  const defaults = Object.freeze({
+    interval: 30,
+    duration: 2,
+    speed: 4,
+    grade: 0,
+    mode: 'walk',
+    water: 400,
+    drinkAt: 0,
+  });
   const fields = { interval: [30, 120, 1], duration: [1, 15, 1], speed: [2, 6.5, 0.1], grade: [0, 15, 0.5] };
+  // The prefix still goes to ScenarioPrompt. Only the final comparison clause
+  // may add water to B. An unqualified earlier drink stays in both schedules.
   function request(input) {
+    if (typeof input !== 'string' || input.length > 480) return null;
+    const line = input
+      .trim()
+      .replace(/[.!?。！？]+$/u, '')
+      .trimEnd();
+    if (!/(비교|compare)/i.test(line)) return null;
+    const ko = /[가-힣]/u.test(line);
+    const clause = ko
+      ? /(?:^|[,，]\s*|\s+)(?:(?:내|현재|이)\s*(?:일정|하루)(?:에|에서)?\s*|여기에\s*)?(?:(?:일정\s*)?시작\s*(\d{1,4})\s*분\s*(?:후|뒤)(?:에)?\s*)?물\s*(\d{1,4}(?:\.\d{1,3})?)\s*(mL|L|밀리리터|리터)(?:를|을)?\s*/giu
+      : /(?:^|[,，]\s*|\s+)compare\s+(?:(?:my day|my schedule|this day)\s+)?with\s+(\d{1,4}(?:\.\d{1,3})?)\s*(mL|L|milliliters?|liters?)\s+(?:of\s+)?(?:extra\s+)?water\b(?:\s+at\s+minute\s+(\d{1,4}))?\s*/giu;
+    for (const m of line.matchAll(clause)) {
+      const tail = line.slice(m.index + m[0].length);
+      let walks = null;
+      if (ko) {
+        const combined = tail.match(/^(?:추가(?:하고|해서)|더\s*마시고)\s*[,，]?\s*(\d+.*비교.*)$/u);
+        if (combined) walks = walking('내 일정에 ' + combined[1]);
+        else if (
+          !/^(?:(?:더\s*)?마(?:셨을|신|실|시는)\s*(?:경우|때)(?:와|랑|를)?|추가(?:해서|하고|하면|한\s*경우(?:와)?)?)\s*비교(?:해(?:줘|주세요)?)?$/u.test(
+            tail,
+          )
+        )
+          continue;
+        if (combined && !walks) return null;
+      } else if (tail) {
+        const combined = tail.match(/^and\s+(.+)$/i);
+        if (!combined || !(walks = walking('compare my day with ' + combined[1]))) return null;
+      }
+      const amount = Number(ko ? m[2] : m[1]) * (/^(?:L|리터|liters?)$/i.test(ko ? m[3] : m[2]) ? 1000 : 1);
+      const drinkAt = Number((ko ? m[1] : m[3]) ?? 0);
+      const water = Math.round(amount);
+      if (!validDrink(water, drinkAt) || Math.abs(water - amount) > 1e-8) return null;
+      return {
+        text: line
+          .slice(0, m.index)
+          .trim()
+          .replace(/[,，]$/u, '')
+          .trimEnd(),
+        options: { ...walks?.options, mode: walks ? 'both' : 'water', water, drinkAt },
+        signal: walks?.signal ?? 'bladder',
+      };
+    }
+    return walking(input);
+  }
+  function validDrink(water, drinkAt) {
+    const spec = D.events.water;
+    return (
+      Number.isInteger(water) &&
+      water >= spec.min &&
+      water <= spec.max &&
+      Number.isInteger(drinkAt) &&
+      drinkAt >= 0 &&
+      drinkAt < 1440
+    );
+  }
+  function walking(input) {
     if (typeof input !== 'string' || input.length > 480) return null;
     const line = input
       .trim()
@@ -69,7 +134,7 @@
       !Number.isInteger(anchor) ||
       anchor < 0 ||
       anchor >= run.n ||
-      Object.keys(changes).some((k) => k !== 'anchor' && !Object.hasOwn(fields, k))
+      Object.keys(changes).some((k) => k !== 'anchor' && !Object.hasOwn(defaults, k))
     )
       throw RangeError('anchor');
     for (const [k, [min, max, step]] of Object.entries(fields)) {
@@ -77,28 +142,51 @@
       if (!Number.isFinite(n) || n < min || n > max || Math.abs(n / step - Math.round(n / step)) > 1e-8)
         throw RangeError(k);
     }
+    const { mode, water, drinkAt } = options;
+    if (!['walk', 'water', 'both'].includes(mode) || !validDrink(water, drinkAt)) throw RangeError('drink');
     const walks = [],
       skipped = [];
-    for (let at = anchor + interval; at + duration <= run.n; at += interval) {
+    let drink = null,
+      blocked = null;
+    if (mode !== 'walk') {
       const clash = run.events.find(
+        (e) =>
+          (D.events[e.kind].exercise || ['asleep', 'void'].includes(e.kind)) &&
+          e.at <= drinkAt &&
+          drinkAt < e.at + (e.duration || 1),
+      );
+      blocked =
+        drinkAt >= run.n ? 'late' : (clash?.kind ?? (run.events.length >= D.maxEvents ? 'limit' : null));
+      if (!blocked) drink = D.makeEvent('water', drinkAt, { amount: water });
+    }
+    const events = drink ? [...run.events, drink] : run.events;
+    for (let at = anchor + interval; mode !== 'water' && at + duration <= run.n; at += interval) {
+      const clash = events.find(
         (e) =>
           (D.events[e.kind].exercise || ['asleep', 'void', 'meal', 'water', 'coffee'].includes(e.kind)) &&
           at < e.at + (e.duration || 1) &&
           e.at < at + duration,
       );
-      if (clash || run.events.length + walks.length >= D.maxEvents) {
+      if (clash || events.length + walks.length >= D.maxEvents) {
         skipped.push({ at, kind: clash?.kind ?? 'limit' });
         continue;
       }
       walks.push(D.makeEvent('walk', at, { duration, amount: speed, grade }));
     }
-    return { day: true, options, meals, walks, skipped };
+    return { day: true, options, meals, walks, skipped, drink, blocked };
+  }
+  // A scheduled void is applied at the boundary. Inspect the final whole
+  // minute before that boundary when a water comparison opens.
+  function checkpoint(run, drink) {
+    if (!drink) return null;
+    const sample = run.samples.find((e) => e.at > drink.at);
+    return { minute: sample ? sample.at - 1 : Math.min(run.n, drink.at + 60), voidAt: sample?.at ?? null };
   }
   function trial(a, changes) {
     const spec = schedule(a, changes);
     const b = D.plan(
       a.person,
-      [...a.events, ...spec.walks].sort((p, q) => p.at - q.at),
+      [...a.events, ...(spec.drink ? [spec.drink] : []), ...spec.walks].sort((p, q) => p.at - q.at),
       a.n,
       a.start,
     );
@@ -183,6 +271,81 @@
       max: Math.max(...finite, -Infinity),
     };
   }
+  // Bookkeeping at the end of each minute. Subtracting A from B cancels
+  // common background production, starting transit and initial bladder stock.
+  const streams = new WeakMap();
+  function account(day, t) {
+    if (!Number.isInteger(t) || t < 0 || t > day.n) throw RangeError('minute');
+    const r = cached(day).audit.renal;
+    if (!streams.has(day)) {
+      const intake = D.drinking(day.events, day.n).intake;
+      const out = new Float64Array(day.n + 1);
+      let sum = 0;
+      for (let i = 0; i <= day.n; i++) out[i] = sum += r.voided[i];
+      streams.set(day, { intake, out });
+    }
+    const { intake, out } = streams.get(day);
+    const sweat = day.data.sweat[t],
+      absorbed = day.data.water[t] + sweat;
+    return {
+      intake: intake[t],
+      gut: intake[t] - absorbed,
+      absorbed,
+      sweat,
+      retained: day.data.retained[t],
+      produced: day.data.diuresis[t],
+      transit: r.transitVolume[t],
+      stored: r.volume[t],
+      voided: out[t],
+    };
+  }
+  function balance(pair, t) {
+    const a = account(pair.a, t),
+      b = account(pair.b, t);
+    const delta = Object.fromEntries(Object.keys(a).map((k) => [k, b[k] - a[k]]));
+    const residual =
+      delta.intake - (delta.gut + delta.sweat + delta.retained + delta.transit + delta.stored + delta.voided);
+    return { a, b, delta, residual };
+  }
+  // C=100*M/V. Average both substitution orders so reversing A and B
+  // reverses the signs of both contributions. These are identities, not causes.
+  function terms({ a, b }) {
+    if (!(a.ml > 0 && b.ml > 0)) return null;
+    return {
+      mass: 50 * (b.mg - a.mg) * (1 / b.ml + 1 / a.ml),
+      volume: 50 * (b.mg + a.mg) * (1 / b.ml - 1 / a.ml),
+      total: b.mgDl - a.mgDl,
+    };
+  }
+  function condition(pair) {
+    if (pair.drink) return pair.walks.length ? 'added_water_and_walks' : 'added_water';
+    return pair.walks.length ? 'added_walks' : 'unchanged';
+  }
+  function waterCsv(pair) {
+    const cols = Object.keys(account(pair.a, 0));
+    const lines = [
+      ['source', 'minute', 'condition', 'added_water_ml', 'drink_min', ...cols.map((k) => k + '_ml')].join(
+        ',',
+      ),
+    ];
+    for (const minute of pair.grid) {
+      const r = balance(pair, minute);
+      for (const k of ['a', 'b', 'delta']) {
+        const label = k === 'delta' ? 'B-A' : k === 'a' ? 'original' : condition(pair);
+        lines.push(
+          [
+            'simulation',
+            minute,
+            label,
+            k === 'a' ? 0 : (pair.drink?.amount ?? 0),
+            k === 'a' ? '' : pair.drink?.at,
+            ...cols.map((c) => r[k][c]),
+          ].join(','),
+        );
+      }
+    }
+    return lines.join('\n') + '\n';
+  }
   function csv(pair) {
     const cols = [
       'source',
@@ -198,6 +361,7 @@
       'label_min_mg',
       'label_max_mg',
       'added_walks_before_void',
+      ...(pair.drink ? ['added_water_ml', 'drink_min', 'mass_term_mg_dl', 'volume_term_mg_dl'] : []),
     ];
     const lines = [cols.join(',')];
     for (const [i, s] of pair.samples.entries()) {
@@ -209,7 +373,7 @@
           [
             'simulation',
             at,
-            k === 'a' ? 'original' : 'added_walks',
+            k === 'a' ? 'original' : condition(pair),
             percent,
             ml,
             mg,
@@ -220,6 +384,11 @@
             value?.low,
             value?.high,
             k === 'a' ? 0 : pair.walks.filter((e) => e.at < at).length,
+            ...(pair.drink
+              ? k === 'a'
+                ? [0, '', '', '']
+                : [pair.drink.amount, pair.drink.at, terms(s)?.mass, terms(s)?.volume]
+              : []),
           ].join(','),
         );
       }
@@ -236,6 +405,11 @@
     trace,
     marked,
     storage,
+    condition,
+    checkpoint,
+    balance,
+    terms,
+    waterCsv,
     concentrations,
     csv,
   });

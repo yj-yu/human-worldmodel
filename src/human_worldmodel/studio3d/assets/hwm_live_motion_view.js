@@ -853,8 +853,12 @@
       const first = !now?.breaks || !!now.breaks.day !== day;
       if (first) speed = 1;
       if (day && when == null) {
-        const firstWalk = S.WalkDay.schedule(st.result.current, options).walks[0];
-        when = firstWalk ? firstWalk.at * 60 + (firstWalk.duration === 1 ? 30 : 75) : st.minute * 60;
+        const scenario = S.WalkDay.schedule(st.result.current, options);
+        const firstWalk = scenario.walks[0];
+        const at = S.WalkDay.checkpoint(st.result.current, scenario.drink);
+        when = firstWalk
+          ? firstWalk.at * 60 + (firstWalk.duration === 1 ? 30 : 75)
+          : 60 * (at?.minute ?? st.minute);
       }
       init(null, when ?? 60 * (options.interval ?? 30) + (options.duration === 1 ? 30 : 75), {
         breaks: { options, day },
@@ -869,9 +873,15 @@
     function changeBreaks(el) {
       const current = duo.snapshot();
       if (!current?.breaks || !el.id.startsWith('wmv-break-')) return false;
-      const k = el.id.slice('wmv-break-'.length).replace(/^(?:num|side)-/, '');
+      const k = el.id.slice('wmv-break-'.length).replace(/^(?:num|side|mini)-/, '');
       if (el.type === 'number' && (!Number.isFinite(el.valueAsNumber) || !el.validity.valid)) {
         el.value = host.querySelector('#wmv-break-' + k).value;
+        return true;
+      }
+      if (current.breaks.day && (k === 'water' || k === 'drinkAt')) {
+        const options = current.breaks.options;
+        if (el.valueAsNumber !== options[k])
+          enterBreaks({ ...options, [k]: el.valueAsNumber }, seconds, current.key, true);
         return true;
       }
       if (current.breaks.day && (k === 'anchor' || k === 'anchor-mini')) {
@@ -1100,7 +1110,14 @@
         sceneKey = '';
         if (k === 'split-clear' || k === 'split-focus') actions.layersChanged();
       } else if (k === 'duo-day-open') enterBreaks(detail?.options, undefined, detail?.signal, true);
-      else if (k === 'duo-breaks-open') enterBreaks(detail?.options, undefined, detail?.signal);
+      else if (duo.model()?.trial?.day && /^duo-day-mode-(?:water|both|walk)$/.test(k)) {
+        const mode = k.slice('duo-day-mode-'.length);
+        const current = duo.snapshot();
+        if (mode !== current.breaks.options.mode) {
+          const key = mode === 'water' && current.key === 'glucose' ? 'bladder' : current.key;
+          enterBreaks({ ...current.breaks.options, mode }, seconds, key, true);
+        }
+      } else if (k === 'duo-breaks-open') enterBreaks(detail?.options, undefined, detail?.signal);
       else if (k === 'duo-break-reset' && duo.model()?.trial) {
         const day = !!duo.model().trial.day;
         enterBreaks({}, day ? undefined : 1875, duo.snapshot().key, day);

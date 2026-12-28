@@ -142,7 +142,8 @@
       const head =
         'day_seconds,minute_bin,signal,unit,original,alternative,alternative_minus_original,' +
         (trial?.day
-          ? 'source,original_kind,alternative_kind,interval_min,walks,duration_min,kmh,grade_pct,anchor_min,skipped_walks,added_walk_active,scheduled_void'
+          ? 'source,original_kind,alternative_kind,interval_min,walks,duration_min,kmh,grade_pct,anchor_min,skipped_walks,added_walk_active,scheduled_void' +
+            (trial.drink ? ',added_water_ml,drink_min' : '')
           : trial
             ? 'source,original_kind,alternative_kind,interval_min,walks,duration_min,kmh,grade_pct,carbohydrate_g,breakfast_fraction,planned_draw'
             : 'bout_start_min,bout_duration_min,grade_pct,original_kind,original_kmh,alternative_kind,alternative_kmh');
@@ -150,7 +151,7 @@
         ? [
             'simulation',
             'schedule',
-            'added_walks',
+            S.WalkDay.condition(trial),
             trial.options.interval,
             trial.walks.length,
             trial.options.duration,
@@ -197,6 +198,7 @@
                 ? [
                     Number(trial.walks.some((e) => e.at * 60 <= sec && sec < (e.at + e.duration) * 60)),
                     Number(trial.samples.some((s) => s.at * 60 === sec)),
+                    ...(trial.drink ? [trial.drink.amount, trial.drink.at] : []),
                   ]
                 : trial
                   ? [Number(S.MealBreaks.draws.includes(sec / 60))]

@@ -2,6 +2,8 @@
 
 [두 몸의 요로](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/tract) · [방광 단면](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/bladder) · [한 몸의 요로](https://yj-yu.github.io/human-worldmodel/#world/motion/tract)
 
+[물을 추가해 소변량이 달라지는 두 몸 비교](104-water-day.md)
+
 ## 실험해 보기
 
 1. [내 일정](102-walk-day.md) 화면에서 **초코파이 예문 넣기**를 누른 뒤 실행한다. 직접 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 30분마다 2분씩 걷는 경우와 비교해줘`를 입력해도 된다.

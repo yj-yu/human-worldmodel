@@ -74077,3 +74077,46 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #hwm-world #wdr-info #wdr-out-a{color:#94f3df}
 #hwm-world #wdr-info #wdr-out-b{color:#ffbe80}
 #wdr-info #wdr-plot [hidden]{display:none}
+
+/* Shared timeline, alternative water intake and walking schedule. */
+#hwm-world .wwa-select{display:flex;gap:5px;margin:9px 0}
+#hwm-world :is(#wmb-board,#wmb-dock) .wwa-select button{font:inherit;font-size:12px;min-width:0;flex:1 1 0;width:auto;padding:6px 3px;line-height:1.2;border:1px solid #375367;background:#122635;color:#d5e7f0;border-radius:7px;white-space:normal}
+#hwm-world :is(#wmb-board,#wmb-dock) .wwa-select button[aria-pressed=true]{color:#082b34;background:#9eeae1;border-color:#9eeae1;font-weight:600}
+#hwm-world .wwa-select button:focus-visible{outline:2px solid #ffeeae;outline-offset:2px}
+#hwm-world .wwa-options[data-mode=walk] .wwa-amounts,
+#hwm-world:has(#w-move[data-walk-day=true]) #wmb-dock:has(.wwa-options[data-mode=water]) :is(.wmb-param,#wmb-plan,#wwd-skipped,label[for=wmv-break-anchor],#wmv-break-anchor,#wwd-dock p:last-child),
+#hwm-world:has(#w-move[data-walk-day=true]) #wmb-board:has(.wwa-options[data-mode=water]) :is(.wmb-actions,#wmb-adjust),
+#hwm-world #w-moveBoard[data-walk-day=true]:has(.wwa-options[data-mode=water]) #wmv-break-bout{display:none!important}
+#hwm-world #wmb-board .wwa-amounts,#hwm-world #wmb-dock .wwa-amounts{padding:9px;border:1px solid #2d5366;background:#0d2131;border-radius:9px;margin-bottom:8px}
+#hwm-world .wwa-row{display:grid;grid-template-columns:minmax(0,1fr) clamp(67px,24%,86px) 32px;align-items:center;gap:2px 5px;margin:0 0 5px}
+#hwm-world .wwa-row label{display:block;color:#deedf6;font-size:12px;line-height:1.35;min-width:0;word-break:keep-all;margin:0}
+#hwm-world .wwa-row input[type=number]{grid-column:2;cursor:text;width:100%;min-width:0;height:26px;box-sizing:border-box;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;border:1px solid #3b6272;color:#b2efff;background:#0b1924;text-align:right;padding:3px 4px;border-radius:6px}
+#hwm-world .wwa-row small{color:#bbd1df;font-size:12px}
+#hwm-world .wwa-row input[type=range]{display:block;grid-column:1/-1;width:100%;min-width:0;height:18px;margin:0;accent-color:#87d3f7}
+#hwm-world .wwa-when{font-size:12px;color:#99ddff;line-height:1.5}
+#hwm-world .wwa-when[data-blocked=true]{color:#ffd69d}
+#hwm-world .wwa-terms{margin:8px 0 5px;background:#132a3c;border-radius:7px;padding:4px 8px 8px}
+#hwm-world .wwa-terms .wwd-meta{font-size:12px;color:#cfe4f0;line-height:1.25}
+#wwa-terms{font-size:12px;font-variant-numeric:tabular-nums;color:#b1f0ed;margin-top:4px}
+#hwm-world #wwa-ledger{border:1px solid #2c4a5c;border-radius:7px;padding:8px;margin:7px 0;font-size:12px;font-variant-numeric:tabular-nums}
+#hwm-world #wwa-ledger summary{cursor:pointer;color:#afe4fa;font-size:13px}
+#wwa-stack{height:11px;border-radius:4px;overflow:hidden;display:flex;position:relative;margin:8px 0 10px;background:#173542}
+#wwa-stack[hidden]{display:none}
+#wwa-stack::after{position:absolute;background:#fff;top:0;bottom:0;width:1px;left:var(--zero);content:''}
+#wwa-stack i{background:var(--part)}
+#wwa-stack i[data-negative=true]{order:-1;background:repeating-linear-gradient(-45deg,#182c3e 0 2px,var(--part) 2px 4px)}
+.wwa-parts div{display:flex;align-items:center;justify-content:space-between;gap:4px;line-height:1.78;color:#cde1ee}
+.wwa-parts div span::before{display:inline-block;content:'';width:8px;height:8px;border-radius:2px;background:var(--part);margin-right:6px}
+.wwa-parts{border-bottom:1px solid #294454;padding-bottom:4px}
+#hwm-world #wwa-ledger button{width:100%;min-height:26px;color:#bbeffd;background:#152f40;border:1px solid #385969;border-radius:6px;font-size:12px}
+@media(min-width:1051px){#hwm-world .wwa-mobile{display:none!important}}
+
+#hwm-world .wmb-quick:not([data-drink=true]) :is([data-w=mv-duo-day-drink],[data-w=mv-duo-day-before]),
+#hwm-world .wmb-quick[data-drink=true] :is([data-w=mv-duo-break-rise],[data-w=mv-duo-break-walk]){display:none!important}
+#hwm-world :is(#wmb-dock,#wmb-board) .wwa-options [data-w=water-day-example]{display:block;width:100%;height:auto;min-height:28px;margin:7px 0 1px;color:#abedff;border:1px solid #2d5366;background:#132f40;font-size:12px;line-height:1.4;padding:4px;border-radius:6px}
+#hwm-world .wwa-flag{font-size:12px;line-height:1.45;color:#ffce96}
+#hwm-world #wwa-ledger .wwa-evidence summary{font-size:12px}
+#hwm-world #wwa-ledger .wwa-evidence button{white-space:normal;padding:6px}
+#hwm-world #wwa-ledger .wwa-evidence table{width:100%;font-size:12px;line-height:1.65}
+#hwm-world #wwa-ledger .wwa-evidence :is(td,th){font-weight:normal;text-align:right}
+#hwm-world #wwa-ledger .wwa-evidence th:first-child{text-align:left;color:#adbfcb}

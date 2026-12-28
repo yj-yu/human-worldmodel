@@ -186,3 +186,136 @@ for (const k of ['a', 'b']) {
   assert(shares[0] + shares[1] <= mixed[k].samples[0].mg + 1e-8);
 }
 assert.deepEqual(a, untouched);
+
+// Keep drinks in the common prefix. Only an explicit comparison adds a drink to B.
+const waterRequest = W.request(
+  '초코파이 한 상자 먹고 한 시간 뒤에 소변, 시작 20분 후 물 400mL 추가해서 비교해줘',
+);
+const drinkOpts = { mode: 'water', water: 400, drinkAt: 20 };
+assert.deepEqual(waterRequest, { text: sentence, options: drinkOpts, signal: 'bladder' });
+assert.deepEqual(W.request('내 일정에 시작 20분 뒤 물 0.4리터를 더 마신 경우와 비교해줘').options, drinkOpts);
+assert.deepEqual(W.request('compare my schedule with 0.4 L of water at minute 20').options, drinkOpts);
+const bothOpts = { ...drinkOpts, mode: 'both', duration: 2, interval: 30 };
+assert.deepEqual(
+  W.request('내 일정에 시작 20분 뒤 물 400mL 추가하고 30분마다 2분씩 걷는 경우와 비교해줘').options,
+  bothOpts,
+);
+assert.deepEqual(
+  W.request('compare my day with 400 mL of water at minute 20 and 2 minutes of walking every 30 minutes')
+    .options,
+  bothOpts,
+);
+assert.equal(
+  W.request('물 400mL 마시고 60분 뒤 소변, 30분마다 2분씩 걷기 비교해줘').text,
+  '물 400mL 마시고 60분 뒤 소변',
+);
+for (const text of [
+  '내 일정에 물 400mL 마시기',
+  '내 일정에 물 2L 추가해서 비교해줘',
+  '물 0mL 더 마신 경우와 비교해줘',
+  'compare my day with 1.501 L of water',
+  'compare my day with 400mL water at minute 1440',
+  'compare my day with 400ml water and something else',
+  'compare my day with 30.2ml water',
+])
+  assert.equal(W.request(text), null);
+for (const opt of [
+  { mode: 'unknown' },
+  { water: 9 },
+  { water: 1501 },
+  { water: 53.9 },
+  { drinkAt: -1 },
+  { drinkAt: 1.1 },
+  { drinkAt: 1440 },
+])
+  assert.throws(() => W.schedule(a, opt), RangeError);
+const water = W.trial(a, drinkOpts),
+  both = W.trial(a, bothOpts);
+assert.equal(water.walks.length, 0);
+assert.equal(both.walks.length, 11);
+assert.deepEqual(water.drink, e('water', 20, { amount: 400 }));
+assert.deepEqual(
+  water.b.events.filter((x) => x.kind !== 'water'),
+  a.events,
+);
+assert.deepEqual(W.checkpoint(a, water.drink), { minute: 79, voidAt: 80 });
+assert.deepEqual(W.checkpoint(a, { at: 355 }), { minute: 360, voidAt: null });
+assert.equal(W.condition(water), 'added_water');
+assert.equal(W.condition(both), 'added_water_and_walks');
+assert.equal(W.condition(pair), 'added_walks');
+assert.equal(W.schedule(a, { ...drinkOpts, drinkAt: 80 }).blocked, 'void');
+assert.equal(W.schedule(a, { ...drinkOpts, drinkAt: 360 }).blocked, 'late');
+assert.equal(W.schedule(full.a, drinkOpts).blocked, 'limit');
+assert.equal(
+  W.schedule(D.plan(person, [e('asleep', 12, { duration: 30 })], 60), drinkOpts).blocked,
+  'asleep',
+);
+assert.equal(W.schedule(D.plan(person, [e('walk', 20)], 50), drinkOpts).blocked, 'walk');
+const clash = W.schedule(a, { ...bothOpts, drinkAt: 30 });
+assert.deepEqual(clash.skipped, [{ kind: 'water', at: 30 }]);
+assert.deepEqual(clash.walks, pair.walks.slice(1));
+for (const [test, ml, mg] of [
+  [water, 275.1194360618, 9.79954375824],
+  [both, 266.2226421693, 8.66925048503],
+]) {
+  const sample = W.read(test, 80);
+  near(sample.b.ml, ml);
+  near(sample.b.mg, mg);
+  const terms = W.terms(sample);
+  near(terms.total, terms.volume + terms.mass);
+  near(terms.total, (100 * mg) / ml - sample.a.mgDl);
+  if (test === water) near(terms.mass, 0);
+  const csv = W.csv(test)
+    .trim()
+    .split('\n')
+    .map((r) => r.split(','));
+  assert(csv.every((r) => r.length === 17));
+  assert.equal(csv[2][2], W.condition(test));
+  near(+csv[2][13], 400);
+  near(+csv[2][14], 20);
+  near(+csv[2][15] + +csv[2][16], terms.total);
+}
+assert.equal(W.terms(W.read(opening, 0)), null);
+const extremes = (delay) =>
+  W.trial(
+    D.plan(
+      { ...person, renal: { delay, initial: 0 } },
+      [
+        e('water', 3, { amount: 200, duration: 13 }),
+        e('void', 20, { amount: 15 }),
+        e('water', 50, { amount: 80 }),
+        e('void', 91, { amount: 65 }),
+        e('void', 119),
+      ],
+      120,
+      1400,
+    ),
+    { ...bothOpts, drinkAt: 5, water: 1500 },
+  );
+for (const test of [water, both, pair, opening, extremes(0), extremes(15)]) {
+  const rows = W.waterCsv(test).trim().split('\n');
+  assert.equal(rows.length, 1 + test.grid.length * 3);
+  for (const t of test.grid) {
+    const state = W.balance(test, t);
+    const d = state.delta;
+    near(state.residual, 0, 1e-7);
+    near(d.intake, test.drink && test.drink.at < t ? test.drink.amount : 0);
+    near(d.intake, d.gut + d.absorbed);
+    near(d.absorbed, d.sweat + d.produced + d.retained);
+    near(d.produced, d.transit + d.stored + d.voided);
+    const cols = rows[3 * (t + 1)].split(',');
+    assert.equal(cols.length, 14);
+    assert.deepEqual(cols.slice(0, 3), ['simulation', String(t), 'B-A']);
+    near(+cols.at(-1), d.voided);
+    const s = W.read(test, t),
+      parts = W.terms(s);
+    if (parts) {
+      const inverse = W.terms({ a: s.b, b: s.a });
+      near(parts.volume + parts.mass, s.b.mgDl - s.a.mgDl, 1e-7);
+      near(parts.mass, -inverse.mass);
+      near(parts.volume, -inverse.volume);
+    } else assert.equal(s.a.ml * s.b.ml, 0);
+  }
+  assert.throws(() => W.balance(test, -1), RangeError);
+}
+assert.deepEqual(a, untouched);

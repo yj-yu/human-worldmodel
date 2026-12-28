@@ -35,6 +35,7 @@
     const params = Object.entries(inputs(t));
     return `<div id="wmb-dock">
       <div class="wmb-heading"><b>${t('걷기 조건', 'Walking breaks')}</b>${btn('reset', t('걷기 조건 복원', 'Restore settings'), t('초기화', 'Reset'))}</div>
+      ${S.WalkDayView.settings(t)}
       <p id="wmb-plan"></p>
       ${params.slice(0, 4).map(input).join('')}
       ${S.WalkDayView.dock(t)}
@@ -48,7 +49,7 @@
     </div>`;
   }
   function quick(t) {
-    return `<span class="wmb-quick">${btn('rise', t('일어서는 순간', 'Stand up'), t('기립', 'Rise'))}${btn('walk', t('걷는 도중', 'Mid-walk'), t('걷기', 'Walk'))}${btn('end', t('일정 끝', 'End of schedule'), t('끝', 'End'))}</span>`;
+    return `<span class="wmb-quick">${S.WorldView.btn('mv-duo-day-drink', t('물을 추가한 시각', 'Go to drink'), t('물', 'Drink'))}${S.WorldView.btn('mv-duo-day-before', t('물 추가 후 배뇨 직전', 'Before the next void'), t('배뇨 전', 'Pre-void'))}${btn('rise', t('일어서는 순간', 'Stand up'), t('기립', 'Rise'))}${btn('walk', t('걷는 도중', 'Mid-walk'), t('걷기', 'Walk'))}${btn('end', t('일정 끝', 'End of schedule'), t('끝', 'End'))}</span>`;
   }
   function header(t) {
     return `<section class="wmb" id="wmb-header">
@@ -63,6 +64,7 @@
   }
   function board(t) {
     return `<div class="wmb" id="wmb-board">
+    ${S.WalkDayView.settings(t, true)}
     <div class="wmb-actions">${btn('before', t('걷기 직전', 'Before'))}${btn('during', t('걷는 중', 'Walk'))}${btn('after', t('다시 앉기', 'Sit down'))}${btn('skip', t('다음 구간', 'Next'))}</div>
     <p id="wmb-hint"></p>
     ${S.WalkDayView.panel(t)}
@@ -120,6 +122,9 @@
       return (
         meals +
         bars +
+        (trial.drink
+          ? `<path d="M${x(trial.drink.at * 60)} 3v100" stroke="#68ccff" stroke-width="1.8"/>`
+          : '') +
         trial.samples
           .map(
             (s) =>
@@ -155,11 +160,16 @@
     const trial = model.trial;
     const { options: o, walks } = trial;
     const day = !!trial.day;
+    const onlyWater = day && o.mode === 'water';
     const custom = !day && Object.entries(M.defaults).some(([k, v]) => o[k] !== v);
     const flag = host.querySelector('#wmv-break-title');
     flag.textContent = day ? t('내 일정', 'My day') : t('식후 6시간', 'Meals · 6h');
     q('header').querySelector('b').textContent = day
-      ? t('걷기 추가', 'Added walks')
+      ? o.mode === 'walk'
+        ? t('걷기 추가', 'Added walks')
+        : o.mode === 'water'
+          ? t('물 추가', 'Water')
+          : t('물과 걷기', 'Both')
       : t('식후 6시간', 'After breakfast');
     q('board').querySelector('.wmb-output b').textContent = day
       ? t('일정 총면적 변화', 'Area over day')
@@ -172,25 +182,47 @@
     ))
       el.disabled = !walks.length;
     host.querySelector('[data-w="mv-duo-day-void"]').disabled = !trial.samples?.length;
+    const quick = host.querySelector('.wmb-quick');
+    quick.dataset.drink = String(!!trial.drink && onlyWater);
+    if (onlyWater && trial.drink) {
+      const next = quick.querySelector('[data-w=mv-duo-day-before]');
+      const edge = S.WalkDay.checkpoint(trial.a, trial.drink);
+      next.textContent =
+        edge.voidAt !== null ? t('배뇨 전', 'Pre-void') : '+' + (edge.minute - trial.drink.at) + t('분', 'm');
+      next.title =
+        t('이 시각으로 이동 ', 'Go to ') + S.LiveMotionPlot.time(trial.a, 60 * edge.minute).slice(0, 5);
+      next.setAttribute('aria-label', next.title);
+    }
+    if (q('dock'))
+      q('dock').querySelector('.wmb-heading b').textContent = day
+        ? t('B에만 추가', 'Add to B only')
+        : t('걷기 조건', 'Walking breaks');
     if (day) S.WalkDayView.render(host, t, trial);
-    q('count').textContent = t(
-      '걷기 ' + walks.length + '회 · 총 ' + walks.length * o.duration + '분',
-      walks.length + ' walks · ' + walks.length * o.duration + ' min',
-    );
+    q('count').textContent = onlyWater
+      ? trial.drink
+        ? trial.drink.amount + ' mL'
+        : t('추가 안 됨', 'Skipped')
+      : t(
+          '걷기 ' + walks.length + '회 · 총 ' + walks.length * o.duration + '분',
+          walks.length + ' walks · ' + walks.length * o.duration + ' min',
+        );
     q('sub').textContent =
-      t('모의값 · ', 'Model · ') +
-      o.speed +
-      ' km/h · ' +
-      o.grade +
-      '% · ' +
+      (day && trial.drink
+        ? t('물 ', 'Water ') + trial.drink.amount + ' mL · +' + trial.drink.at + t('분', ' min') + ' · '
+        : t('모의값 · ', 'Model · ')) +
+      (onlyWater ? '' : o.speed + ' km/h · ' + o.grade + '% · ') +
       (day ? trial.a.n + t('분', ' min') : t('탄수화물 ', 'carbs ') + o.carbs + ' g');
     q('hint').textContent = day
-      ? !walks.length
-        ? t('이 조건에서 추가할 자리가 없습니다.', 'No time slots for these walks.')
-        : t(
-            '주황 띠는 추가 걷기, 보라색 선은 배뇨 시각입니다.',
-            'Amber bands mark added walks. Purple lines mark voids.',
-          )
+      ? trial.drink
+        ? t('하늘색은 물 추가, 보라색은 배뇨 시각입니다.', 'Blue marks added water. Purple marks voids.')
+        : trial.blocked
+          ? t('선택한 시각에 물을 추가할 수 없습니다.', 'Cannot add water at this time.')
+          : !walks.length
+            ? t('이 조건에서 추가할 자리가 없습니다.', 'No time slots for these walks.')
+            : t(
+                '주황 띠는 추가 걷기, 보라색 선은 배뇨 시각입니다.',
+                'Amber bands mark added walks. Purple lines mark voids.',
+              )
       : t(
           '주황 띠는 걷기, 위쪽 눈금은 채혈 예정 시각입니다.',
           'Amber bands mark walks. Top ticks indicate planned blood draws.',
@@ -230,10 +262,12 @@
         : '');
     q('warning').textContent = host.querySelector('#wcmp-warning').textContent;
     if (day && q('dock'))
-      q('plan').textContent = t(
-        'B에만 ' + o.interval + '분마다 ' + o.duration + '분 추가 · ' + walks.length + '회',
-        'B adds ' + o.duration + ' min every ' + o.interval + ' min · ' + walks.length + ' walks',
-      );
+      q('plan').textContent = onlyWater
+        ? ''
+        : t(
+            'B에만 ' + o.interval + '분마다 ' + o.duration + '분 추가 · ' + walks.length + '회',
+            'B adds ' + o.duration + ' min every ' + o.interval + ' min · ' + walks.length + ' walks',
+          );
     if (!day && q('dock')) {
       q('first-g').textContent = (o.carbs * o.share).toFixed(1) + ' g';
       q('second-g').textContent = (o.carbs * (1 - o.share)).toFixed(1) + ' g';
@@ -311,6 +345,8 @@
       ...(trial.day
         ? {
             day: true,
+            drink: trial.drink ? { ...trial.drink } : null,
+            blocked: trial.blocked,
             skipped: trial.skipped.map((e) => ({ ...e })),
             samples: trial.samples.map((s) => s.at),
           }

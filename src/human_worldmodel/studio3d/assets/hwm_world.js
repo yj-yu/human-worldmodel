@@ -2950,16 +2950,19 @@
         mount();
         $('prompt').value = prompt;
         $('append').checked = append;
-      } else if (k === 'walk-day-example') {
+      } else if (k === 'walk-day-example' || k === 'water-day-example') {
         play(false);
         st.tall = !!compact.matches;
         tab('entry');
         const prompt = $('prompt');
-        if (!prompt.value.trim()) {
-          prompt.value = t(
-            '초코파이 한 상자 먹고 한 시간 뒤에 소변, 30분마다 2분씩 걷는 경우와 비교해줘',
-            'eat a box of choco pies and pee one hour later, compare with 2 minutes of walking every 30 minutes',
-          );
+        const examples = [
+          t('초코파이 한 상자 먹고 한 시간 뒤에 소변, 30분마다 2분씩 걷는 경우와 비교해줘',
+            'eat a box of choco pies and pee one hour later, compare with 2 minutes of walking every 30 minutes'),
+          t('초코파이 한 상자 먹고 한 시간 뒤에 소변, 시작 20분 후 물 400mL 추가해서 비교해줘',
+            'eat a box of choco pies and pee one hour later, compare with 400 mL of water at minute 20'),
+        ];
+        if (!prompt.value.trim() || examples.includes(prompt.value.trim())) {
+          prompt.value = examples[Number(k === 'water-day-example')];
           $('append').checked = false;
         }
         prompt.focus();
