@@ -665,6 +665,7 @@
             ${S.ActionInset.markup(t)}
             ${S.PairOrgans.markup(t)}
             <div id="w-axis" aria-hidden="true"></div>
+            ${S.BodySparks.menu(t)}
             <div id="w-lens" hidden aria-hidden="true"><div id="w-loupe"></div><i></i></div>
           </div>
           <div class="w-stage-bottom">

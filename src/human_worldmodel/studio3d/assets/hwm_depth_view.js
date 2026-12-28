@@ -238,7 +238,7 @@
       }
     });
 
-    function open(picked = null, resume = false, sight = null) {
+    function open(picked = null, resume = false, sight = null, reading = null) {
       actions.play(false);
       const bookmark = resume ? st.depthBookmark : null;
       st.depthBookmark = null;
@@ -261,6 +261,9 @@
         }
         st.depth = {
           original,
+          context: Object.hasOwn(S.Dynamics.metrics, reading)
+            ? { key, signal: reading === 'bladder' ? 'stored' : reading }
+            : null,
           sight: sight ? { xyz: sight.xyz, yaw: sight.yaw, pitch: sight.pitch } : null,
           address: picked === key ? key : '',
           pending: key,

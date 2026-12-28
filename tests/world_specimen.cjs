@@ -265,3 +265,43 @@ for (const sample of [
   assert.equal(items[1][columns.indexOf('formation_end_min')], '');
   assert.equal(items[0][columns.indexOf('selection')], sample.scheduled ? 'simulated_void' : 'bladder_contents');
 }
+
+// Check the compact specimen balance in the world viewer against the
+// independent per-minute ledger. Include voids at the opening instant,
+// earlier than the delay, after partial emptying and after a full day.
+for (const delay of [0, 1, 3, 7, 15]) {
+  for (const renal of [
+    {},
+    { concentration: 143.7, initial: 175, background: 0.3 },
+    { initial: 0, trace: 0 },
+  ]) {
+    const run = D.plan({ renal: D.kidney({ ...renal, delay }) }, [...list, e('void', 1439)], 1440);
+    const { renal: r } = D.metabolism(run);
+    let mg = 0,
+      ml = 0;
+    for (const s of run.samples) {
+      const b = S.balance(run, s.at);
+      near(b.opening.mg, r.initialMass);
+      near(b.inflight.mg, r.transitMass[0]);
+      near(b.inflight.ml, r.transitVolume[0]);
+      near(b.transit.mg, r.transitMass[s.at]);
+      near(b.transit.ml, r.transitVolume[s.at]);
+      near(b.earlier.mg, mg);
+      near(b.earlier.ml, ml);
+      near(b.formed.mg, run.data.glucoseLoss[s.at]);
+      near(
+        b.formed.ml,
+        r.formed.slice(0, s.at + 1).reduce((p, q) => p + q),
+      );
+      near(b.released.mg, s.mg);
+      near(b.residual.mg, r.mass[s.at]);
+      near(b.error.ml, 0);
+      near(b.error.mg, 0);
+      mg += s.mg;
+      ml += s.ml;
+    }
+    assert.throws(() => S.balance(run, 39), RangeError);
+  }
+}
+const unconfigured = D.plan({}, [e('void', 40)]);
+near(S.balance(unconfigured, 40).error.mg, 0);

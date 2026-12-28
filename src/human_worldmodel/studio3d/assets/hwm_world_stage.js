@@ -50,6 +50,7 @@
       lens: null,
       section: null,
       labels: true,
+      readout: 'overview',
       solo: null,
       motion: null,
       beat: 0,
@@ -616,6 +617,9 @@
       button('difference').disabled = pulseMode() || limbMode();
       button('motion').hidden = limbMode();
       host.dataset.digest = String(digestion.active());
+      host.dataset.overview = String(!st.studyMode && !st.pair && !st.multi && !st.section &&
+        !st.stride && !st.sequence && !st.reach && !st.lens && !st.organs &&
+        !chest() && !tract() && !digestion.active());
       regions();
       $('preset-name').textContent = depthMode() ? t('깊이 탐색', 'Body depth') : oralMode() ? t('식사 표식', 'Meal tracer') : tubuleMode() ? t('근위세뇨관', 'Proximal tubule') : gasMode() ? t('기체 교환', 'Gas exchange') : voidMode() ? t('배뇨 과정', 'Voiding') : responseMode() ? t('몸의 반응', 'Body response') : thermalMode()
         ? t('체온', 'Body heat')
@@ -691,27 +695,26 @@
       if (st.metric === 'sbp') pts[3] = [7, 'FJ2219', 1, -0.095];
       else if (metricLayer[st.metric] === 7) pts[3] = [7, 'FJ3427', 1, -0.1];
       if (metricLayer[st.metric] === 0) pts[3] = [0, null, 1, 0.02];
-      const coords = pts.filter(([i]) => st.levels[i] > 0.035);
-      const signature = coords.map(([i, part]) => keys[i] + part).join('|');
+      const coords = S.BodySparks.markers(st, pts, keys);
+      const signature = coords.map((row) => row.join(',')).join('|');
       if (signature === pinsKey) return;
       pinsKey = signature;
       const pins = $('pins'),
         leaders = $('leaders');
       pins.innerHTML = '';
       leaders.innerHTML = '';
-      for (const [i, p, side, offset] of coords) {
-        const k = keys[i],
-          tone = palette[k];
+      for (const [k, p, side, offset] of coords) {
+        const tone = palette[k];
         const label = name(k);
         pins.insertAdjacentHTML(
           'beforeend',
-          btn(
-            'metric-' + k,
-            label,
-            `<small>${label}</small><span><b data-w-read="${k}"></b> <em>${unit(k)}</em></span><span class="w-diff" data-change="${k}"></span>`,
-            'w-pin ' + (side ? 'w-east' : 'w-west'),
-            `style="--tone:${tone}" data-anchor="${p || ''}" data-offset="${offset}" data-side="${side}"`,
-          ),
+          `<div class="w-marker ${side ? 'w-east' : 'w-west'}" style="--tone:${tone}" data-anchor="${p || ''}" data-offset="${offset}" data-side="${side}">
+            ${btn('metric-' + k, label,
+            `<small>${S.BodySparks.label(k,st.l)}</small><span><b data-w-read="${k}"></b> <em>${unit(k)}</em></span><span class="w-diff" data-change="${k}"></span>`,
+            'w-pin')}
+            ${S.BodySparks.html(k,st)}
+            ${S.BodySparks.detail(k,p,st)}
+          </div>`,
         );
         leaders.insertAdjacentHTML(
           'beforeend',
@@ -741,6 +744,8 @@
         w < 273;
       $('leaders').hidden = invisible;
       $('pins').hidden = invisible;
+      $('readings').hidden = invisible || host.dataset.overview !== 'true' || st.preset !== 'state' || !!st.part;
+      if ($('readout').value !== st.readout) $('readout').value = st.readout;
       // hidden is not reflected for SVG in some browsers.
       $('leaders').style.display = invisible ? 'none' : 'block';
       const phi = (st.view.yaw * 180) / Math.PI;
@@ -760,6 +765,7 @@
         const pin = pins[j],
           group = lines[j],
           side = Number(pin.dataset.side);
+        S.BodySparks.show(pin,st);
         const xyz =
           center(body.find(pin.dataset.anchor)) ||
           (walkPose
@@ -1498,6 +1504,10 @@
       if (st.multi && !st.systems.includes('custom')) st.systems[2] = 'custom';
     }
     function slider(input) {
+      if (input.id === 'w-readout') {
+        actions.command('readout-' + input.value);
+        return true;
+      }
       if (st.studyMode && (input.id === 'w-cut' || input.hasAttribute('data-opacity'))) {
         preset(limbMode() ? 'state' : 'chest');
         status();
@@ -1609,7 +1619,16 @@
       render();
       return true;
     }
-    function command(k) {
+    function command(k, reading) {
+      if (k.startsWith('readout-')) {
+        const name = k.slice(8);
+        if (!Object.hasOwn(S.BodySparks.groups, name)) return false;
+        st.readout = name;
+        st.labels = true;
+        const metric = S.BodySparks.groups[name].metric;
+        if (metric && metric !== st.metric) actions.metric(metric, false);
+        return true;
+      }
       const artery = k.match(/^pulse-open-(map[0-5]?|current|5|8|15|22|36|38|44|50|48|54|29|45|51)$/);
       const openingHand = k === 'hand-open';
       const openingOxygen = k === 'oxy-open';
@@ -1670,7 +1689,7 @@
           else if (openingGas) gas.open();
           else if (openingVoid) voidView.open();
           else if (openingDepth) {
-            depthView.open(targetDepth, k === 'dp-return', sight);
+            depthView.open(targetDepth, k === 'dp-return', sight, reading);
             pickedRay = null;
           }
           else if (openingOral) oral.open(fromGait);

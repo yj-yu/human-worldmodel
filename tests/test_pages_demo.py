@@ -3443,6 +3443,91 @@ def test_whole_body_response_replays_inputs_at_one_clock_and_keeps_the_void_samp
     assert not requests and not any(event.is_set() for event in started.values())
 
 
+def test_world_readings_scrub_one_day_and_reconcile_void_pools_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#w-readout:visible")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def readings():
+        return page.locator("#w-pins [data-w-spark]").evaluate_all(
+            "arr=>Object.fromEntries(arr.map(e=>[e.dataset.wSpark,e.valueAsNumber]))"
+        )
+
+    def open_detail(key, site, channel):
+        page.locator(f'#w-pins a[data-reading="{key}"]').click()
+        page.wait_for_function(api + ".depth?.key === " + repr(site))
+        assert page.url == base + "#world/depth/" + site
+        view = page.evaluate(api + ".depth")
+        assert view["live"]["key"] == channel
+        assert view["minute"] == 80 and page.text_content("#w-events") == entered
+        return view["live"]
+
+    def clear_head():
+        return page.evaluate("""() => {
+          const f=document.querySelector('#w-surface').getBoundingClientRect()
+          const x=f.left+f.width/2
+          const half=Math.min(f.width/.795,f.height/1.825)*.10
+          return [...document.querySelectorAll('.w-stage-top button')].every(e=>{
+            const b=e.getBoundingClientRect()
+            return !b.width || b.right<=x-half || b.left>=x+half
+          })
+        }""")
+
+    def close():
+        page.locator("[data-w=dp-close]:visible").first.click()
+        page.wait_for_selector("#w-readout:visible")
+        assert page.evaluate(api + ".minute") == 80
+
+    assert readings() == {"hr": 45, "breaths": 45, "glucose": 45, "oxygen": 45}
+    assert clear_head() and page.locator("#w-readout option").count() == 9
+    pulse = page.locator('#w-pins [data-w-spark="hr"]')
+    pulse.press("ArrowRight")
+    assert set(readings().values()) == {46}
+    assert "08:46" in pulse.get_attribute("aria-valuetext")
+    page.locator('#w-pins [data-w-spark="glucose"]').click()
+    assert abs(page.evaluate(api + ".minute") - 180) <= 3
+    assert len(set(readings().values())) == 1
+    pulse.press("Home")
+    assert set(readings().values()) == {0}
+    page.fill("#w-prompt", "초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(api + ".minute===80")
+    entered = page.text_content("#w-events")
+    assert readings() == {"bladder": 80, "glucoseLoss": 80, "diuresis": 80, "voided": 80}
+    page.locator(".w-void-balance summary").click()
+    assert page.inner_text('[data-budget=formed] td:last-child') == "5.894"
+    assert page.inner_text('[data-budget=released] td:last-child') == "9.800"
+    assert page.inner_text('[data-budget=transit] td:last-child') == "0.255"
+    sample = open_detail("voided", "FJ3149", "voided")
+    assert sample["current"] == pytest.approx(164) and sample["prior"] == 0
+    assert sample["scope"] == "voids_total"
+    page.locator("[data-w=dp-pre]:visible").first.click()
+    assert page.evaluate(api + ".depth.live.current") == 0
+    close()
+    renal = open_detail("glucoseLoss", "FJ3145", "glucoseLoss")
+    assert renal["scope"] == "kidneys_total" and renal["current"] == pytest.approx(5.8940106126)
+    close()
+    page.select_option("#w-readout", "metabolism")
+    assert readings() == {"glucose": 80, "insulin": 80, "gut": 80, "glucoseLoss": 80}
+    assert open_detail("insulin", "FJ2629", "insulin")["scope"] == "whole_body"
+    close()
+    assert page.input_value("#w-readout") == "metabolism"
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_function("document.querySelector('#w-surface').offsetWidth<=390")
+    assert clear_head()
+    page.select_option("#w-readout", "urine")
+    assert open_detail("bladder", "FJ3149", "stored")["current"] == 0
+    assert not requests
+
+
 def test_world_depth_uses_live_surfaces_without_losing_the_day(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

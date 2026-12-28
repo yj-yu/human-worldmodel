@@ -376,6 +376,7 @@
         ${field(t('요당 농도', 'Concentration'), mgDl, 'mg/dL')}</div>
       <span>${t('배뇨 전', 'Before')} ${fmt(sample.ml + sample.remaining)} mL<strong>${weightVolumePct === null ? t('검체 없음', 'No sample') : fmt(weightVolumePct) + '% w/v'}</strong></span>
     </button>
+    ${S.BodySparks.balance(st,sample.at)}
     <button type="button" class="w-trace-launch" data-w="sample-trace-${sample.at}" aria-haspopup="dialog">
       ${icon('lens', 15)} ${t('검체 추적 · 사구체 3D', 'Trace sample · 3D glomerulus')} ${icon('right', 14)}</button>`;
   }
@@ -970,6 +971,15 @@
     ['state', ['hand-open', 'hand-act-C10'], '공잡기|공잡는손|공잡아|공쥐어|hold a ball|grab a ball'],
     ['state', ['hand-open', 'hand-act-C15'], '손끝집기|손끝으로집기|손끝으로집어|집기동작|pinch|tip pinch'],
     ['tract', ['tract-kidney'], '신장|콩팥|kidney|kidneys'],
+    ['state', ['readout-overview'], '요약지표|전신지표|몸지표|body readings|body overview|overview readings'],
+    ['state', ['readout-metabolism'], '식후지표|식후대사|대사지표|혈당지표|소화지표|meal readings|meal signals|metabolic readings'],
+    ['state', ['readout-urine'], '배뇨지표|소변지표|비뇨지표|요당지표|콩팥지표|urinary readings|urinary signals|kidney readings'],
+    ['state', ['readout-heart'], '심장지표|혈액순환지표|혈류지표|순환지표|heart readings|cardiac signals|circulation readings'],
+    ['state', ['readout-breathing'], '호흡지표|폐지표|호흡수지표|breathing signals|breathing readings|lung readings'],
+    ['state', ['readout-activity'], '활동지표|운동지표|보행지표|걷기지표|exercise readings|activity readings'],
+    ['state', ['readout-water'], '수분지표|수분균형지표|수분수지|hydration readings|water balance readings'],
+    ['state', ['readout-cooling'], '발한지표|땀지표|열지표|냉각지표|sweat readings|cooling readings'],
+    ['state', ['readout-sleep'], '수면지표|커피지표|카페인지표|sleep readings|sleep signals'],
     ['state', ['dp-open'], '깊이|깊이탐색|몸속깊이|심장깊이|전신깊이|가슴깊이|깊이별구조|body depth|depth view|heart depth|depth explorer'],
     ['state', ['dp-site-FJ3147'], '콩팥깊이|신장깊이|오른쪽콩팥깊이|오른쪽신장깊이|우측콩팥깊이|kidney depth|right kidney depth'],
     ['state', ['dp-site-FJ3149'], '방광깊이|bladder depth'],
@@ -2919,7 +2929,7 @@
         setTime(st.result.effects[st.metric][k === 'impact' ? 'impact' : 'max']);
       else if (k === 'pancreas-study' && S.Pancreas.keys.includes(st.part?.key))
         panels.open('challenge-lab', { pancreas: true, structure: st.part.key });
-      else if (stage.command(k)) {
+      else if (stage.command(k, node?.dataset?.reading)) {
         if (k === 'ht-open' && st.metric !== 'evap') metric('evap', false);
         else if ((k === 'tu-open' || k === 'ol-open') && st.metric !== 'glucose') metric('glucose', false);
         else if (k === 'ga-open' && st.metric !== 'ventilation') metric('ventilation', false);
@@ -2961,6 +2971,13 @@
       } else panels.open(k);
     }
     host.addEventListener('click', (e) => {
+      const link = e.target.closest('a.w-read-depth');
+      if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+        e.preventDefault();
+        command('dp-site-' + link.dataset.structure, link);
+        $('surface').focus({ preventScroll: true });
+        return;
+      }
       const b = e.target.closest('button[data-w]');
       if (b && !b.disabled) command(b.dataset.w, b);
       const plot = e.target.closest('#w-studies .w-study-chart');
@@ -2986,7 +3003,7 @@
     });
     host.addEventListener('input', (e) => {
       const el = e.target;
-      if (el.matches('.w-scrub')) {
+      if (el.matches('.w-scrub, [data-w-spark]')) {
         // Preserve the input node, focus, and its pointer-to-time mapping
         // until the user finishes scrubbing a zoomed-in plot.
         st.scrubbingChart = !!el.closest('[data-key-plot]');
@@ -3115,7 +3132,7 @@
       }
       // Keep keyboard control after dragging the phase scrubber. Arrow
       // keys still belong to the native range input.
-      if (st.sequence && (e.target.id === 'w-sequence-position' || e.target.matches?.('.w-scrub'))) {
+      if (st.sequence && (e.target.id === 'w-sequence-position' || e.target.matches?.('.w-scrub, [data-w-spark]'))) {
         // Home at zero and End at the limit need not produce an input event.
         // Freeze playback even on the first frame of a newly started gesture.
         if (e.target.id === 'w-sequence-position' && ['Home', 'End'].includes(e.key)) play(false);

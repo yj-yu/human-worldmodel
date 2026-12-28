@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const name of 'math food_data foods dynamics world_view prompt world'.split(' '))
+for (const name of 'math food_data foods dynamics world_view body_sparks prompt world'.split(' '))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 const { World: W, ScenarioPrompt: P } = globalThis.HWMStudio;
 const camera = W.bodyRequest;
@@ -124,6 +124,15 @@ for (const [utterance, key, steps] of [
   ['Zoom in on the kidney', 'tract', ['tract-kidney']],
   ['식사 표식 보여줘', 'state', ['ol-open']],
   ['요당의 출처', 'state', ['ol-open']],
+  ['요약 지표 보여줘', 'state', ['readout-overview']],
+  ['식후 대사 보여줘', 'state', ['readout-metabolism']],
+  ['Show urinary readings', 'state', ['readout-urine']],
+  ['Show circulation readings', 'state', ['readout-heart']],
+  ['호흡 지표 보여줘', 'state', ['readout-breathing']],
+  ['운동 지표 보여줘', 'state', ['readout-activity']],
+  ['수분 지표 보여줘', 'state', ['readout-water']],
+  ['발한 지표 보여줘', 'state', ['readout-cooling']],
+  ['Show sleep readings', 'state', ['readout-sleep']],
   ['심장 깊이 보여줘', 'state', ['dp-open']],
   ['Show me the depth view', 'state', ['dp-open']],
   ['콩팥 깊이 보여줘', 'state', ['dp-site-FJ3147']],
@@ -265,4 +274,62 @@ for (const text of [
   const request = camera(text);
   assert.equal(W.bodyMinute(request.text, 480, 45), null);
   assert.equal(P.parse(request.text, { start: 480, inspectBody: true }).ok, false, text);
+}
+
+// On-body charts keep the pointwise extrema of BOTH schedules. The
+// cursor uses elapsed minutes, even across a midnight or a flat line.
+{
+  const { BodySparks: C, Dynamics: D, WorldView: V } = globalThis.HWMStudio;
+  for (const n of [1, 2, 207, 208, 209, 360, 788, 1439, 1440]) {
+    const current = Float64Array.from({ length: n + 1 }, (_, t) => Math.sin(t * 0.03)),
+      before = Float64Array.from({ length: n + 1 }, (_, t) => Math.cos(t * 0.07) * 2);
+    const j = Math.floor(n / 3);
+    current[j] = 117;
+    before[j + 1] = -75;
+    for (const row of [current, before]) {
+      const points = C.retained(row);
+      assert.ok(points.includes(j + (row === before ? 1 : 0)));
+      assert.equal(points[0], 0);
+      assert.equal(points.at(-1), n);
+      assert.ok(points.length <= 417);
+      assert.ok(points.every((t, i) => !i || t > points[i - 1]));
+      if (n > 208)
+        for (let c = 0; c < 104; c++) {
+          const a = Math.floor((c * n) / 104),
+            b = Math.floor(((c + 1) * n) / 104);
+          const kept = points.filter((t) => t >= a && t < b).map((t) => row[t]);
+          assert.equal(Math.min(...kept), Math.min(...row.slice(a, b)));
+          assert.equal(Math.max(...kept), Math.max(...row.slice(a, b)));
+        }
+    }
+    const profile = C.traces(current, before, 1);
+    assert.equal(profile.x(0), 0);
+    assert.equal(profile.x(n), 1);
+    assert.equal(profile.x(j), j / n);
+    assert.equal(profile.y(-75), 1);
+    assert.equal(profile.y(117), 0);
+    assert.ok(!/NaN|Infinity/.test(profile.now + profile.base));
+  }
+  assert.equal(C.traces([3, 3], [3, 3], 2).y(3), 0.5);
+  assert.throws(() => C.traces([1], [1, 2], 0), RangeError);
+  assert.throws(() => C.traces([1, NaN], [1, 2], 0), RangeError);
+  const all = new Set();
+  for (const [mode, config] of Object.entries(C.groups)) {
+    if (!config.items) continue;
+    const rows = C.markers({ readout: mode, preset: 'state' });
+    assert.equal(rows.length, 4);
+    const keys = rows.map((r) => r[0]);
+    assert.ok(keys.includes(config.metric));
+    assert.equal(new Set(keys).size, 4);
+    for (const key of keys) {
+      all.add(key);
+      assert.ok(V.palette[key] && D.metrics[key], key);
+      for (const ko of [true, false]) {
+        const l = V.strings(ko);
+        assert.ok(C.label(key, l));
+        assert.ok(C.html(key, { l }).includes(l.name(key)));
+      }
+    }
+  }
+  assert.deepEqual([...all].sort(), Object.keys(D.metrics).sort());
 }

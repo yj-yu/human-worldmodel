@@ -32,19 +32,26 @@
   function description(key, l) {
     const custom = definitions[key],
       { name, t } = l;
-    const id = urinary.has(key)
-      ? 'bladder'
-      : kidney.has(key)
-        ? 'both_kidneys_1min'
-        : ['hr', 'stroke', 'flow'].includes(key)
-          ? 'heart'
-          : ['ventilation', 'tidal', 'breaths'].includes(key)
-            ? 'both_lungs'
-            : key === 'gut'
-              ? 'gut'
-              : 'whole_body';
+    const id =
+      key === 'glucoseLoss' || key === 'diuresis'
+        ? 'kidneys_total'
+        : key === 'voided'
+          ? 'voids_total'
+          : urinary.has(key)
+            ? 'bladder'
+            : kidney.has(key)
+              ? 'both_kidneys_1min'
+              : ['hr', 'stroke', 'flow'].includes(key)
+                ? 'heart'
+                : ['ventilation', 'tidal', 'breaths'].includes(key)
+                  ? 'both_lungs'
+                  : key === 'gut'
+                    ? 'gut'
+                    : 'whole_body';
     const scope = {
       bladder: t('방광 안', 'In the bladder'),
+      kidneys_total: t('두 콩팥 · 누적', 'Both kidneys · total'),
+      voids_total: t('누적 배뇨', 'All voids'),
       both_kidneys_1min: t('두 콩팥 · 직전 1분', 'Both kidneys · last minute'),
       heart: t('심장', 'Heart'),
       both_lungs: t('양쪽 폐', 'Both lungs'),
@@ -67,6 +74,10 @@
     function value(key, t, pre = false) {
       if (t < 0 || t > run.n || !Number.isInteger(t)) return null;
       if (key === 'stored') return volume(t, pre);
+      if (key === 'voided') {
+        const event = pre && samples.get(t);
+        return run.data.voided[t] - (event ? event.ml : 0);
+      }
       if (kidney.has(key)) return t === 0 ? null : renal()[key][t];
       if (urinary.has(key)) {
         const event = pre && samples.get(t);
@@ -96,7 +107,7 @@
           }
         };
         for (let t = 0; t <= run.n; t++) {
-          if (urinary.has(key) && samples.has(t)) add(t, true);
+          if ((urinary.has(key) || key === 'voided') && samples.has(t)) add(t, true);
           add(t, false);
         }
         cache.set(key, { points, low, high, peak });
@@ -116,7 +127,7 @@
     function read(key, t, pre, beat, breath, mark) {
       const at = point(t, pre, beat, breath);
       const event = samples.get(t);
-      const pair = !!event && urinary.has(key) && !mark;
+      const pair = !!event && (urinary.has(key) || key === 'voided') && !mark;
       const start = kidney.has(key) && t > 0 ? 1 : 0;
       const ref = mark
         ? point(mark.t, mark.pre, mark.beat, mark.breath)

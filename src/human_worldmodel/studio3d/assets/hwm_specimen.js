@@ -315,5 +315,29 @@
         .join('\r\n') + '\r\n'
     );
   }
-  S.Specimen = Object.freeze({ build, location, inFlight, tagged, transport, portion, csv });
+  // Material upstream at minute zero can arrive after the clock starts.
+  // Compute what is still travelling from two cumulative values, without
+  // replaying the whole scenario each time the user crosses a void.
+  function balance(run,at) {
+    const sample=run.samples.find(s=>s.at===at);
+    if(!sample)throw RangeError('Expected a void at the selected minute');
+    const {initial,delay,background,concentration}=S.Dynamics.kidney(run.person.renal);
+    const rest=S.Dynamics.filtrationAt(run.person.glucose,run.person.renal).excreted;
+    const initialDensity=concentration==null?rest/background:concentration/100;
+    const start=Math.max(0,at-delay);
+    const {diuresis,glucoseLoss}=run.data;
+    const before=run.samples.filter(s=>s.at<at);
+    const opening=portion(initial,initialDensity*initial);
+    const inflight=portion(delay*background,delay*rest);
+    const formed=portion(at*background+diuresis[at],glucoseLoss[at]);
+    const transit=portion(delay*background+(diuresis[at]-diuresis[start]),
+      Math.max(0,delay-at)*rest+(glucoseLoss[at]-glucoseLoss[start]));
+    const earlier=portion(before.reduce((n,s)=>n+s.ml,0),before.reduce((n,s)=>n+s.mg,0));
+    const residual=portion(sample.remaining,sample.residual);
+    const released=portion(sample.ml,sample.mg);
+    const total=k=>opening[k]+inflight[k]+formed[k]-transit[k]-earlier[k]-residual[k];
+    return {at,opening,inflight,formed,transit,earlier,residual,released,
+      error:{mg:total('mg')-released.mg,ml:total('ml')-released.ml}};
+  }
+  S.Specimen = Object.freeze({ balance, build, location, inFlight, tagged, transport, portion, csv });
 })(globalThis.HWMStudio);

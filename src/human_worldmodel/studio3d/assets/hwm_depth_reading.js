@@ -132,11 +132,13 @@
     }
     function sync(part, ray) {
       const d = st.depth;
-      const options = Signals.channels(part),
-        group = options.join('/');
+      const options = Signals.channels(part);
+      const transfer = d.context?.key === part.key ? d.context.signal : null;
+      if (transfer && !options.includes(transfer)) options.push(transfer);
+      const group = options.join('/');
       if (group !== items) {
         items = group;
-        if (d.group !== group || !options.includes(d.signal)) d.signal = options[0];
+        if (d.group !== group || !options.includes(d.signal)) d.signal = transfer ?? options[0];
         d.group = group;
         ui.channel.replaceChildren(
           ...options.map((key) => new Option(Signals.description(key, st.l).name, key)),
@@ -231,6 +233,8 @@
           '시작 직전의 1분은 시뮬레이션하지 않습니다.',
           'There is no interval before the first minute.',
         );
+      if (key === 'glucoseLoss' || key === 'diuresis' || key === 'voided')
+        note = st.l.info(key) + (note ? ' ' + note : '');
       if (d.held && !note)
         note = t(
           '고정한 시각과 위상을 현재 일정에서 비교합니다.',
