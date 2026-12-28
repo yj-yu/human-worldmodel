@@ -129,6 +129,8 @@ for (const [utterance, key, steps] of [
   ['문맥 가지 보여줘', 'state', ['hv-open', 'hv-vessels']],
   ['간소엽 문맥 보기', 'state', ['hv-open', 'hv-vessels']],
   ['간 대사 지표 보여줘', 'state', ['readout-hepatic']],
+  ['간 연속 확대', 'state', ['hv-open', 'hv-lens']],
+  ['show me liver zoom', 'state', ['hv-open', 'hv-lens']],
   ['간 글리코겐 저장량 보기', 'state', ['hv-open', 'hv-glycogen']],
   ['글리코겐 사슬', 'state', ['hv-open', 'hv-glycogen', 'hv-branch']],
   ['show me glycogen chains', 'state', ['hv-open', 'hv-glycogen', 'hv-branch']],

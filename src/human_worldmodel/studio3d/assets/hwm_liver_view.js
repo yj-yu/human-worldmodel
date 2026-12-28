@@ -8,6 +8,8 @@
     LiverMesh: M,
     LiverScope: Q,
     LiverRender: R,
+    LiverLens: E,
+    LiverZoom: Z,
     GlycogenPanel: G,
     Math: { clamp },
   } = S;
@@ -20,6 +22,7 @@
     cell: ['간세포', 'Cell'],
     glycogen: ['글리코겐 과립', 'Glycogen granule'],
     chain: ['포도당 사슬', 'Glucose chains'],
+    lens: ['연속 확대', 'Continuous zoom'],
   };
   const panels = {
     map: ['단백질', 'Proteins'],
@@ -31,6 +34,7 @@
   const prefix = '#world/liver';
   const routes = [
     ...L.routes,
+    prefix + '/zoom',
     prefix + '/meal',
     prefix + '/position',
     prefix + '/body',
@@ -41,6 +45,7 @@
   function link(st) {
     const c = st.liverPlayback;
     const mode = st.liverMode || 'lobule';
+    if (mode === 'lens') return prefix + '/zoom';
     if (mode === 'glycogen') return prefix + '/glycogen' + (c?.glycogen?.branch ? '/chain' : '');
     if (mode === 'cell' && c?.tab === 'glycogen') return prefix + '/cell/glycogen';
     if (mode === 'lobule' && c?.tab && c.tab !== 'map') return prefix + '/' + c.tab;
@@ -67,11 +72,12 @@
     return data.panel.map((name, i) => `<option value="${i}">${name}</option>`).join('');
   }
   function markup(t) {
+    const lens = Z.markup(t, button, icon);
     const short = ['간소엽', '혈관', '굴모세혈관', '간세포', '과립'];
     return `<section id="w-liver" hidden aria-label="${t('간의 미세구조', 'Liver microanatomy')}">
      <div id="whv-top">
-       <strong>${icon('lens', 19)}${t('간 확대경', 'Liver')}</strong>
-       <div role="group" aria-label="${t('확대 단계', 'Scale')}">${modes.map((k, i) => button(k, t(...names[k]), '<i>0' + (i + 1) + '</i>' + t(short[i], k === 'glycogen' ? 'Granule' : names[k][1]))).join('')}</div>
+       ${lens.entry}${lens.choices}
+       <div id="whv-scales" role="group" aria-label="${t('확대 단계', 'Scale')}">${modes.map((k, i) => button(k, t(...names[k]), '<i>0' + (i + 1) + '</i>' + t(short[i], k === 'glycogen' ? 'Granule' : names[k][1]))).join('')}</div>
        ${tool('home', t('시점 초기화', 'Reset camera'), 'focus')}
        ${tool('png', t('고해상도 단면 이미지 저장', 'Save high-resolution section'), 'film')}
        ${tool('close', t('전신으로 돌아가기', 'Return to the body'), 'close')}
@@ -80,6 +86,7 @@
        <div id="whv-scene"></div>
        <canvas id="whv-marks" aria-hidden="true"></canvas>
        <div id="whv-strip" role="group" aria-label="${t('보이는 층', 'Visible layers')}">
+         ${lens.sweep}
          ${button('blood', t('혈관과 혈류', 'Vessels and blood'), '<i></i>' + t('혈관', 'Blood'))}
          ${button('bile', t('담관과 담세관', 'Bile ducts and canaliculi'), '<i></i>' + t('담즙', 'Bile'))}
          ${button('section', t('단면 열기', 'Open cutaway'), t('단면', 'Cut'))}
@@ -93,6 +100,7 @@
        <div id="whv-caption"><span></span><strong></strong></div>
        <div id="whv-base">
          <div id="whv-bar"></div>
+         ${lens.rail}
          <div id="whv-direction"></div>
          ${button('next', t('다음 확대 단계', 'Next scale'), '<span></span>' + icon('right', 13))}
        </div>
@@ -197,6 +205,11 @@
      <p>${t('흡수량의 80%가 전신에 도달한다고 가정합니다. 나머지 20% 중 얼마가 간에 저장됐는지는 이 모형으로 알 수 없습니다.', 'The model sends 80% of absorbed carbohydrate into circulation. The share of the remaining 20% stored in the liver is unknown.')}</p>
      <div class="whv-row whv-jumps">${btn('ol-open', t('식사 표식', 'Meal tracer'))}${btn('tu-open', t('세뇨관', 'Renal tubule'))}${btn('vo-open', t('배뇨', 'Voiding'))}</div>
    </div>
+   <div id="whv-zoomHint" hidden>
+     <strong id="whv-zoomSite"></strong>
+     <p>${t('간소엽에서 세포를 누르세요. 안으로를 누르거나 시야 폭을 밀어 같은 위치를 따라갑니다.', 'Choose a cell in the lobule. Press Inward or drag the field width to follow it.')}</p>
+     <p>${t('같은 세포 단면을 선택한 위치에 놓은 모식도입니다. 사슬에 접근하면 주변 입자를 벌립니다. 금색은 간 전체의 추정 농도 변화를 표시합니다.', 'This schematic places the same cell cutaway at your chosen site. Nearby particles move apart as you approach the chains. Gold shows the estimated liver-wide change.')}</p>
+   </div>
    ${G.markup(t, button)}
    <div id="whv-evidence"></div>
    <div id="whv-cellStudy">${research(t, 'liver')}</div>
@@ -212,6 +225,8 @@
       ['Ludvik · 1995', '10.1172/jci117913'],
       ['Petersen · 2001', '10.1053/meta.2001.22561'],
       ['Taylor · 1996', '10.1172/jci118379'],
+      ['Deng · 2016', '10.1371/journal.pone.0150540'],
+      ['Rousset · 2023', '10.1371/journal.pcbi.1010694'],
     ]
       .map(([title, doi]) => `<div><b>${title}</b><br>DOI ${doi}</div>`)
       .join('')}</div>
@@ -265,11 +280,14 @@
       overview = () => Q.isMap(mode());
     const time = (m) => at(run.start, m);
     const panel = G.create(t, u, buttons, time, actions);
-    const nano = () => mode() === 'glycogen';
+    const lens = () => mode() === 'lens';
+    const optical = Z.create(st, t, u, buttons, icon, put, tip, pressed);
+    const nano = () => mode() === 'glycogen' || lens();
     const stored = () => c.tab === 'glycogen';
-    const displayMode = () => (nano() && c.glycogen.branch ? 'chain' : mode());
+    const displayMode = () => (mode() === 'glycogen' && c.glycogen.branch ? 'chain' : mode());
     const nextMode = () => (nano() ? 'cell' : modes[(modes.indexOf(mode()) + 1) % modes.length]);
-    const scaleName = (unit) => String(Number(unit.toPrecision(3))) + (nano() ? ' nm' : ' µm');
+    const scaleName = (unit) =>
+      lens() ? Z.length(unit) : String(Number(unit.toPrecision(3))) + (nano() ? ' nm' : ' µm');
     let drawStorage = false;
     const invalidate = () => {
       lastScene = lastLabel = lastText = '';
@@ -497,8 +515,8 @@
       root.dataset.storage = String(storageTab);
       buttons.blood.hidden = vessels || molecular;
       buttons.bile.hidden = buttons.traces.hidden = molecular;
-      buttons.branch.hidden = !molecular;
-      buttons.spread.hidden = !molecular || c.glycogen.branch;
+      buttons.branch.hidden = !molecular || lens();
+      buttons.spread.hidden = !molecular || lens() || c.glycogen.branch;
       u.speed.hidden = molecular;
       u.protein.hidden = storageTab;
       buttons.toPeak.hidden = !storageTab;
@@ -513,6 +531,10 @@
       );
       const playing = molecular ? st.playing && st.minute < run.n : st.motion;
       buttons.section.hidden = wide;
+      optical.config(c, lens());
+      u.zoomHint.hidden = !lens();
+      if (lens())
+        put(u.zoomSite, t('연속 확대 · 간세포 #', 'Continuous zoom · cell #') + (E.site(st.view) + 1));
       buttons.distance.hidden = !plain;
       for (const [k, v] of Object.entries({
         blood: c.vessels,
@@ -595,6 +617,7 @@
     // The same view, clock and primitive list drive GL, CPU and PNG output.
     function fit() {
       st.view = { ...S.Body.initialView(), ...R.initial(displayMode()) };
+      if (lens()) optical.fit(c);
       if (displayMode() === 'glycogen' && c.glycogen.spread) st.view.zoom = 1 / 1.32;
       st.pan = false;
       st.focus = -1;
@@ -602,7 +625,7 @@
       invalidate();
     }
     function go(k) {
-      if (!modes.includes(k)) return;
+      if (!modes.includes(k) && k !== 'lens') return;
       if (k !== mode()) {
         c.section = true;
         c.measure = false;
@@ -614,7 +637,11 @@
       }
       st.motion = false;
       st.liverMode = k;
-      if (k === 'glycogen') {
+      if (k === 'lens') {
+        c.tab = 'glycogen';
+        c.marker = -1;
+        c.section = true;
+      } else if (k === 'glycogen') {
         c.tab = 'glycogen';
         c.marker = -1;
         c.section = c.glycogen.branch;
@@ -636,6 +663,7 @@
     }
     function zoom(factor, x, y) {
       if (!cam) return;
+      if (lens()) return optical.zoom(factor);
       const v = st.view,
         k = clamp(v.zoom * factor, 0.54, overview() ? 5.8 : 4.5) / v.zoom;
       const cx = cam.w * 0.5,
@@ -652,8 +680,17 @@
       else if (site !== c.sites[0]) c.sites.push(site);
     }
     function locate(x, y) {
-      if (!cam || !overview()) return;
+      if (!cam || (!overview() && !lens())) return;
       const p = Q.nearest(cam, x, y - head);
+      if (lens()) {
+        if (p !== null) {
+          st.motion = false;
+          chooseZone(M.surface()[p].zone, p);
+          st.view.site = p;
+          st.view.x = st.view.y = 0;
+        }
+        return;
+      }
       if (p === null) {
         if (!c.measure) {
           c.sites = [];
@@ -684,9 +721,9 @@
     function route(key) {
       if (!routes.includes('#world/' + key)) return false;
       const [, name, protein] = key.split('/');
-      const k = modes.includes(name) ? name : 'lobule';
+      const k = name === 'zoom' ? 'lens' : modes.includes(name) ? name : 'lobule';
       const tab =
-        name === 'glycogen' || protein === 'glycogen'
+        name === 'glycogen' || protein === 'glycogen' || name === 'zoom'
           ? 'glycogen'
           : name === 'meal' || name === 'position'
             ? name
@@ -715,6 +752,7 @@
       };
     }
     function advance(dt) {
+      if (lens()) return optical.advance(dt);
       if (Number.isFinite(dt) && dt > 0) c.time += dt / c.speed;
       return false;
     }
@@ -787,6 +825,7 @@
         v.yaw,
         v.pitch,
         v.zoom,
+        v.site,
         v.x,
         v.y,
         ...Object.values(staticState),
@@ -797,12 +836,17 @@
         const margin = min(63, h * 0.22);
         const fitted = R.camera(w, max(h - margin, 1), v).scale;
         const k = R.camera(w, h, v).scale;
-        display = { ...v, zoom: (v.zoom * fitted) / k, y: v.y - min(3, margin * 0.06) / fitted };
+        display = {
+          ...v,
+          ...(lens() ? { fit: fitted / k } : { zoom: (v.zoom * fitted) / k }),
+          y: v.y - min(3, margin * 0.06) / fitted,
+        };
         cam = film.draw(display, clock(), preview);
         if (!cam) return;
         frameCount++;
         lastScene = scene;
       }
+      if (lens()) optical.sync(cam);
       if (labels !== lastLabel) {
         const { unit, width } = Q.scale(cam);
         put(u.bar, scaleName(unit));
@@ -817,7 +861,8 @@
     }
     function slider(el) {
       if (!active(st)) return false;
-      if (el === u.seek) actions.setTime(el.valueAsNumber);
+      if (el === u.zoom && lens()) optical.set(el.valueAsNumber / 100);
+      else if (el === u.seek) actions.setTime(el.valueAsNumber);
       else if (el === u.speed) c.speed = Number(el.value);
       else if (el === u.protein || el === u.gene) chooseProtein(Number(el.value));
       else if (el === u.ref) c.ref = el.value;
@@ -865,7 +910,7 @@
       ctx.translate(0, top);
       Q.annotate(ctx, cam, c, t, { pad: 3, bottom: 3, marks: st.labels });
       ctx.restore();
-      const lab = names[displayMode()];
+      const lab = lens() ? [optical.name(), optical.name()] : names[displayMode()];
       ctx.font = '600 ' + (narrow ? 12 : 14) + 'px system-ui,sans-serif';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#f9dab4';
@@ -898,26 +943,30 @@
       ctx.font = '500 10.5px system-ui,sans-serif';
       ctx.fillStyle = '#c3d0df';
       ctx.textAlign = 'right';
-      const legend = nano()
-        ? c.glycogen.branch
-          ? t('β 입자 약 20 nm', 'β particle ~20 nm')
-          : c.glycogen.spread
-            ? t('분리 모식도', 'Separated particles')
-            : t('α 입자 약 100 nm', 'α particle ~100 nm')
-        : overview()
-          ? t('간소엽 반지름 595 µm', 'Lobule radius 595 µm')
-          : t('굴모세혈관 내경 8.8 µm', 'Sinusoid diameter 8.8 µm');
+      const legend = lens()
+        ? t('시야 폭 ', 'Field width ') + Z.length(cam.w / cam.scale)
+        : nano()
+          ? c.glycogen.branch
+            ? t('β 입자 약 20 nm', 'β particle ~20 nm')
+            : c.glycogen.spread
+              ? t('분리 모식도', 'Separated particles')
+              : t('α 입자 약 100 nm', 'α particle ~100 nm')
+          : overview()
+            ? t('간소엽 반지름 595 µm', 'Lobule radius 595 µm')
+            : t('굴모세혈관 내경 8.8 µm', 'Sinusoid diameter 8.8 µm');
       ctx.fillText(legend, cam.w - 12, y, cam.w - bar.width - 34);
       ctx.fillText(
-        nano()
-          ? c.glycogen.branch
-            ? 'Rousset et al. 2023'
-            : 'Deng et al. 2016'
-          : c.marker >= 0
-            ? 'Weiss et al. 2026'
-            : overview()
-              ? 'Fabyan et al. 2026'
-              : 'Puhl et al. 2003',
+        lens()
+          ? t('간세포 #', 'Cell #') + (E.site(st.view) + 1) + t(' · 모식도', ' · schematic')
+          : nano()
+            ? c.glycogen.branch
+              ? 'Rousset et al. 2023'
+              : 'Deng et al. 2016'
+            : c.marker >= 0
+              ? 'Weiss et al. 2026'
+              : overview()
+                ? 'Fabyan et al. 2026'
+                : 'Puhl et al. 2003',
         cam.w - 12,
         y + 14,
         cam.w - bar.width - 35,
@@ -937,7 +986,15 @@
       if (k === 'tab-meal-inline') k = 'tab-meal';
       if (k === 'toPeak') k = 'highest';
       if (k === 'undo') k = 'return';
-      if (modes.includes(k)) {
+      if (k === 'lens') {
+        if (lens()) go('lobule');
+        else {
+          const start = mode() === 'cell' ? 1 : nano() ? (c.glycogen.branch ? 4 : 3) : 0;
+          go('lens');
+          optical.set(E.stops[start]);
+        }
+      } else if (lens() && optical.control(k)) return true;
+      else if (modes.includes(k)) {
         if (k === 'glycogen') c.glycogen.branch = false;
         go(k);
       } else if (k === 'next') go(nextMode());
@@ -956,7 +1013,12 @@
         fit();
       } else if (k === 'close') actions.command('preset-state');
       else if (k === 'back') {
-        if (c.measure || c.sites.length) {
+        if (lens()) {
+          const previous = E.stops.filter((z) => z < optical.here() - 0.005).at(-1);
+          st.motion = false;
+          if (previous == null) go('lobule');
+          else optical.set(previous);
+        } else if (c.measure || c.sites.length) {
           c.sites = [];
           c.measure = c.focus = false;
         } else if (nano() && c.glycogen.branch) {
@@ -1046,6 +1108,14 @@
       return {
         mode: mode(),
         display: displayMode(),
+        lens: lens()
+          ? {
+              site: E.site(st.view),
+              level: optical.here(),
+              widthNm: cam ? cam.w / cam.scale : null,
+              step: E.index(optical.here()),
+            }
+          : null,
         glycogen: storage ? { ...storage.read(st.minute), ...c.glycogen, peak: storage.peak } : null,
         ...clock(),
         tab: c.tab,

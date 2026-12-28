@@ -14,10 +14,14 @@
     sharp = [],
     cacheStatic = false,
     focusDepth = {},
+    framing,
+    spheres = false,
   }) {
     const initial = (mode) => ({ mode, yaw: views[mode][4], pitch: views[mode][5], zoom: 1 });
-    function camera(w, h, { mode, yaw, pitch, zoom, x = 0, y = 0 }) {
-      const [center, span, minimum, z] = views[mode];
+    function camera(w, h, view) {
+      const { mode, yaw, pitch, zoom, x = 0, y = 0 } = view;
+      const frame = framing?.(view);
+      const [center, span, minimum, z] = frame || views[mode];
       // Preserve a readable cut in the very shallow landscape phone pane.
       const wide = mode === 'vessel' ? clamp(w / h / 2.5, 1, 1.48) : 1;
       const scale = min((wide * h) / span, w / minimum) * zoom;
@@ -33,7 +37,8 @@
         const d = V.sub(pos, aim);
         return [w * 0.5 + scale * V.dot(d, right), h * 0.5 - scale * V.dot(d, up), V.dot(d, front)];
       }
-      return { w, h, aim, right, up, front, scale, z, span, mode, project };
+      const cam = { w, h, aim, right, up, front, scale, z, span, mode, project };
+      return frame ? { ...cam, span: span / zoom, focus: frame[4], view: { ...view } } : cam;
     }
     const vertex = `#version 300 es
 precision highp float;
@@ -188,7 +193,8 @@ void main(){
           }
           fixed.push(d);
           const p = d.pose;
-          key.push(d.mesh, p.scale, p.tint, p.marked, ...p.center, ...p.right, ...p.up, ...p.front);
+          if (p.omit) key.push(...p.omit);
+          key.push(d.mesh, p.scale, p.tint, p.marked, p.clipAt, ...p.center, ...p.right, ...p.up, ...p.front);
         }
         const hit = previous?.length === key.length && key.every((v, i) => v === previous[i]);
         previous = key;
@@ -202,6 +208,7 @@ void main(){
         color = gl.createTexture(),
         depth = gl.createTexture();
       const group = partition();
+      const particles = spheres ? S.MicroSpheres.graphics(gl, shader(noise, true)) : null;
       const backdrop = cacheStatic ? gl.createFramebuffer() : null;
       const baseColor = cacheStatic ? gl.createTexture() : null,
         baseDepth = cacheStatic ? gl.createTexture() : null;
@@ -283,13 +290,19 @@ void main(){
         gl.uniform1f(mat.inflate, mode === 'sac' ? motion : 0);
         gl.uniformMatrix3fv(mat.view, false, [r[0], u[0], f[0], r[1], u[1], f[1], r[2], u[2], f[2]]);
         function submit({ mesh, pose }) {
+          if (!mesh.indices.length) return;
           upload(mesh);
           gl.uniform3fv(mat.translate, pose.center);
           gl.uniform1f(mat.radius, pose.scale);
+          if (mat.clipAt) gl.uniform1f(mat.clipAt, pose.clipAt ?? 1e9);
           gl.uniform1f(mat.tint, pose.tint);
           gl.uniform1i(mat.marked, pose.marked ? 1 : 0);
           gl.uniformMatrix3fv(mat.pose, false, [...pose.right, ...pose.up, ...pose.front]);
-          gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_INT, 0);
+          if (pose.omit) {
+            const [a, b] = pose.omit;
+            gl.drawElements(gl.TRIANGLES, a, gl.UNSIGNED_INT, 0);
+            gl.drawElements(gl.TRIANGLES, mesh.indices.length - b, gl.UNSIGNED_INT, 4 * b);
+          } else gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_INT, 0);
         }
         const mask = gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT;
         if (cacheStatic) {
@@ -297,6 +310,8 @@ void main(){
             gl.bindFramebuffer(gl.FRAMEBUFFER, backdrop);
             gl.clear(mask);
             for (const d of fixed) submit(d);
+            particles?.render(cam, fixed);
+            gl.useProgram(mat.program);
           }
           gl.bindFramebuffer(gl.READ_FRAMEBUFFER, backdrop);
           gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fbo);
@@ -306,6 +321,7 @@ void main(){
           gl.clear(mask);
         }
         for (const d of moving) submit(d);
+        particles?.render(cam, moving);
         gl.bindVertexArray(plane);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         gl.disable(gl.DEPTH_TEST);
@@ -317,7 +333,7 @@ void main(){
         gl.bindTexture(gl.TEXTURE_2D, depth);
         gl.uniform1i(post.depth, 1);
         gl.uniform2f(post.pixel, 1 / w, 1 / h);
-        gl.uniform1f(post.focus, focusDepth[mode] ?? (mode === 'vessel' ? 1 : 0));
+        gl.uniform1f(post.focus, cam.focus ?? focusDepth[mode] ?? (mode === 'vessel' ? 1 : 0));
         gl.uniform1f(post.extent, z);
         gl.uniform1f(post.resolution, scale);
         gl.uniform1f(post.span, span);
@@ -329,6 +345,7 @@ void main(){
       function dispose() {
         for (const vao of meshes.values()) gl.deleteVertexArray(vao);
         for (const b of buffers) gl.deleteBuffer(b);
+        particles?.dispose();
         gl.deleteVertexArray(plane);
         gl.deleteTexture(color);
         gl.deleteTexture(depth);
@@ -371,6 +388,8 @@ void main(){
         return cache.get(mesh);
       }
       function submit({ mesh, pose }, cam, motion) {
+        if (spheres && mesh.spheres) S.MicroSpheres.rasterize(mesh.spheres, pose, cam, frame, color);
+        if (!mesh.indices.length) return;
         const { w, h, aim, scale, mode } = cam;
         const { right: r, up: u, front: f, tint, center, scale: size } = pose;
         const { positions: p, values: attrs, normals: ns } = mesh;
@@ -433,9 +452,14 @@ void main(){
             q[m + 4] += 11 + 245 * border;
             q[m + 5] += 6 + 217 * border;
           }
-          q[m + 6] = q[m + 7] = 1;
+          q[m + 6] = 1;
+          q[m + 7] = pose.clipAt == null ? 1 : pose.clipAt - z;
         }
-        S.Body.rasterize(data, q, w, h, frame, false);
+        if (pose.omit) {
+          const [a, b] = pose.omit;
+          for (const indices of [data.indices.subarray(0, a), data.indices.subarray(b)])
+            S.Body.rasterize({ ...data, indices }, q, w, h, frame, false);
+        } else S.Body.rasterize(data, q, w, h, frame, false);
       }
       function draw(cam, draws, inflation) {
         const { w, h, scale, span, mode } = cam,
@@ -508,7 +532,8 @@ void main(){
         engine,
         softwareOnly = false,
         dead = false,
-        triangles = 0;
+        triangles = 0,
+        particles = 0;
       let error = '';
       function attach(cpu) {
         const node = document.createElement('canvas');
@@ -578,12 +603,19 @@ void main(){
         }
         const draws = layers(scenes, view, clock, softwareOnly);
         triangles = draws.reduce((n, q) => n + q.mesh.indices.length / 3, 0);
+        if (spheres)
+          particles = draws.reduce((n, q) => n + (q.mesh.spheres?.length || 0) / S.MicroSpheres.stride, 0);
         engine.draw(cam, draws, clock.inflation ?? 0, moving);
         return camera(w, h, view);
       }
       return {
         draw,
-        info: () => ({ backend: host.dataset.backend || '', triangles, error }),
+        info: () => ({
+          backend: host.dataset.backend || '',
+          triangles,
+          ...(spheres ? { particles } : {}),
+          error,
+        }),
         dispose() {
           dead = true;
           engine?.dispose();

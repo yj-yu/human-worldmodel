@@ -337,10 +337,15 @@
   function plates(low) {
     const cells = surface(),
       bands = each(5, () => M.builder());
-    for (const { center, zone, scale, seed, nucleus } of cells) {
-      parenchyma(bands[zone], center, [scale, scale * 0.933, 10.9], seed, low, nucleus, true);
-    }
-    return { meshes: bands.map((b) => b.finish()), cells };
+    // Each cell owns a contiguous triangle range. The continuous lens can
+    // replace just one shell with a cutaway without rebuilding the lobule.
+    const spans = cells.map(({ center, zone, scale, seed, nucleus }) => {
+      const band = bands[zone],
+        first = band.indexCount();
+      parenchyma(band, center, [scale, scale * 0.933, 10.9], seed, low, nucleus, true);
+      return [first, band.indexCount()];
+    });
+    return { meshes: bands.map((b) => b.finish()), cells, spans };
   }
   // Rings have an increasing number of paths toward the periphery.
   // Shared junction coordinates keep every labelled branch connected. A

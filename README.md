@@ -4,6 +4,8 @@
 
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
+**[간소엽부터 포도당 사슬까지 연속 확대](https://yj-yu.github.io/human-worldmodel/#world/liver/zoom)** · 간세포를 누르고 **안으로**를 선택하세요. [시야 폭](docs/115-liver-zoom.md)을 조절해 몸의 시각을 유지하면서 같은 세포의 단면과 글리코겐 입자의 가지를 살펴볼 수 있습니다.
+
 **[식후 간 대사 지표](https://yj-yu.github.io/human-worldmodel/#world/liver/body)** · 간 옆 수치를 누르면 [글리코겐 과립](https://yj-yu.github.io/human-worldmodel/#world/liver/glycogen)을 돌려 보고 [포도당 사슬](https://yj-yu.github.io/human-worldmodel/#world/liver/glycogen/chain)까지 확대할 수 있습니다. 반응 시간과 크기를 조절하고 [두 식사 연구와 비교](docs/114-glycogen.md)하세요.
 
 **[간소엽에서 간세포까지](https://yj-yu.github.io/human-worldmodel/#world/liver)** · 혈관망을 따라 [굴모세혈관](https://yj-yu.github.io/human-worldmodel/#world/liver/sinusoid)을 열거나 [간세포 단면](https://yj-yu.github.io/human-worldmodel/#world/liver/cell)을 돌려 본다. 대조 조직 14명의 [단백질 분포](https://yj-yu.github.io/human-worldmodel/#world/liver/glul)와 현재 식사의 [유입량](https://yj-yu.github.io/human-worldmodel/#world/liver/meal)을 따로 확인한다. [조작과 해석](docs/113-liver.md) · [간세포 위치 연구 초안](https://yj-yu.github.io/human-worldmodel/research/liver.html)

@@ -12,7 +12,11 @@
   function builder() {
     const p = [],
       values = [],
-      idx = [];
+      idx = [],
+      spheres = [];
+    function sphere(kind, center, radius, tone = 1) {
+      spheres.push(...center, radius, kind, tone);
+    }
     // Winding runs along u, then v. Welded poles are single vertices.
     function patch(nx, ny, sample, wrap = false, poles = 0, reverse = false) {
       let row;
@@ -44,11 +48,12 @@
       return {
         positions,
         indices,
+        ...(spheres.length ? { spheres: new Float32Array(spheres) } : {}),
         values: new Float32Array(values),
         normals: computeSmoothNormals(positions, indices),
       };
     }
-    return { patch, finish };
+    return { patch, sphere, finish, indexCount: () => idx.length };
   }
 
   // Difference samples are clamped at the two endpoints. Use a transported

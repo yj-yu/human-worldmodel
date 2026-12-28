@@ -72,15 +72,20 @@
     }
     return table[Math.max(0, Math.min(32, Math.round(u * 24)))];
   }
-  const fragment = (noise) => `#version 300 es
+  const fragment = (noise, sphere = false) => `#version 300 es
 precision highp float;
 precision highp int;
-in vec3 dir;
+${
+  sphere
+    ? S.MicroSpheres.inputs
+    : `in vec3 dir;
 in vec3 point;
-in vec2 uv;
+in vec2 uv;`
+}
 flat in int kind;
 uniform float tint;
 uniform bool marked;
+uniform float clipAt;
 out vec4 color;
 ${noise}
 vec3 pigment(){
@@ -95,6 +100,8 @@ vec3 pigment(){
  return vec3(.5);
 }
 void main(){
+ ${sphere ? S.MicroSpheres.surface : ''}
+ if(point.z>clipAt)discard;
  vec3 n=normalize(dir);
  if(n.z<0.)n=-n;
  vec3 base=pigment()*uv.x;
@@ -150,6 +157,7 @@ void main(){
  color=vec4(light,1.);
 }`;
   const views = {
+    lens: [[0, 0, 0], 1275000, 1370000, 1870000, 0.12, -0.14],
     lobule: [[0, 0, -39], 1275, 1370, 1870, 0.18, -0.46],
     vessels: [[0, 0, -38], 1275, 1370, 1870, -0.25, -0.32],
     sinusoid: [[0, 0, 0], 94, 151, 208, 0.07, -0.17],
@@ -159,6 +167,7 @@ void main(){
     chain: [[0, 0, 0], 24, 29, 54, 0.16, 0.06],
   };
   function layers(store, view, c, low) {
+    if (view.mode === 'lens') return S.LiverLens.layers(store, view, c, low);
     if (view.mode === 'glycogen' || view.mode === 'chain') return S.GlycogenMesh.layers(store, view, c, low);
     if (view.mode === 'sinusoid' || view.mode === 'cell') return S.LiverDetail.layers(store, view, c, low);
     return M.overview(store, view, c, low);
@@ -169,6 +178,8 @@ void main(){
     fragment,
     color,
     cacheStatic: true,
+    spheres: true,
+    framing: (v) => (v.mode === 'lens' ? S.LiverLens.frame(v, views.lens) : null),
     focusDepth: { glycogen: 23, chain: 3.7 },
   });
   S.LiverRender = Object.freeze({ ...renderer, spatial, layers, palette });

@@ -461,13 +461,16 @@
       [-7.62, 1.17, 0.56],
       [2.41, 6.02, 0.64],
     ];
-    for (const [x, y, scale] of rosettes) {
+    const focusPatch = [];
+    for (const [g, [x, y, scale]] of rosettes.entries()) {
+      if (g === 1) focusPatch.push(b.indexCount());
       for (let i = 0; i < (low ? 22 : 64); i++) {
         const a = rand() * tau,
           r = scale * sqrt(rand());
         const p = point(x + r * cos(a), y + r * sin(a), 0.19 + 0.23 * rand() + 0.26 * (scale - r));
         M.ball(b, K.glycogen, p, 0.069 + 0.103 * rand(), low ? 5 : 7, low ? 3 : 5, 0.86 + 0.29 * rand());
       }
+      if (g === 1) focusPatch.push(b.indexCount());
     }
     for (let i = 0; i < (low ? 230 : 615); i++) {
       const a = tau * rand(),
@@ -478,7 +481,7 @@
       const r = 0.062 + 0.146 * rand();
       M.ball(b, i % 4 ? K.thread : K.lipid, p, [r, r * 0.94, r * 0.7], 6, 4, 0.64 + 0.43 * rand());
     }
-    return b.finish();
+    return { ...b.finish(), focusPatch };
   }
 
   function cell(low = false) {

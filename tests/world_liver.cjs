@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 globalThis.HWMStudio = { WorldView: {} };
-for (const k of 'math body micro_mesh micro_render food_data foods dynamics tract_view liver_data liver liver_mesh liver_detail glycogen_mesh liver_render liver_scope'.split(
+for (const k of 'math body micro_mesh micro_spheres micro_render food_data foods dynamics tract_view liver_data liver liver_mesh liver_detail glycogen_mesh liver_lens liver_render liver_scope'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js');
@@ -124,6 +124,74 @@ for (const section of [false, true]) {
   const centre = V.scaleAndAdd(labels[0][0], molecularCam.front, -9);
   assert(subunits.some((q) => (!section || !q.near) && distance(centre, V.scale(q.p, 1.38)) < 5e-6));
 }
+// Sphere intersections and triangle surfaces share one depth buffer. Test
+// front/back clipping and an intervening tissue fragment at an exact pixel.
+const P = S.MicroSpheres;
+const testCam = {
+  ...R.camera(31, 31, R.initial('chain')),
+  aim: [0, 0, 0],
+  scale: 1,
+  right: [1, 0, 0],
+  up: [0, 1, 0],
+  front: [0, 0, 1],
+  z: 100,
+};
+const frame = {
+  depth: new Float32Array(31 * 31),
+  rgba: new Uint8ClampedArray(31 * 31 * 4),
+  ids: new Uint16Array(31 * 31),
+};
+const mid = 15 * 31 + 15;
+function sphere(z, kind, clipAt) {
+  const beads = new Float32Array([0, 0, z, 5, kind, 1]);
+  P.rasterize(beads, { ...S.MicroMesh.identity, clipAt }, testCam, frame, () => [95, 56, 92]);
+}
+sphere(2, 42);
+near(frame.depth[mid], 7);
+near(frame.depth[mid + 3], 6);
+assert(frame.ids[mid + 5] && !frame.ids[mid + 6]);
+sphere(-2, 41);
+assert.equal(frame.ids[mid], 43);
+frame.ids.fill(0);
+sphere(2, 42, 2);
+near(frame.depth[mid], -3);
+near(frame.depth[mid + 3], -2);
+frame.ids.fill(0);
+sphere(2, 41, -4);
+assert(!frame.ids.some(Boolean));
+
+const E = S.LiverLens;
+const baseView = R.initial('lens');
+const wide = R.camera(930, 684, { ...baseView, mode: 'lobule' });
+for (const [site, row] of M.surface().entries()) {
+  const cam = R.camera(930, 684, { ...baseView, site });
+  const [x, y] = cam.project(E.cell);
+  const [xx, yy] = wide.project(row.point);
+  near(x, xx, 0.0001);
+  near(y, yy, 0.0001);
+  if (site % 317 === 0) assert.equal(Q.nearest(cam, x, y), site);
+}
+assert(E.patch().length > 130);
+for (const [i, row] of E.patch().entries()) {
+  for (const other of E.patch().slice(i + 1))
+    assert(distance(row.p, other.p) >= 55 * (row.size + other.size));
+}
+assert(sugar.chains().some(({ sites, path, front }) => !front && sites.some((k) => path[k] === E.fork())));
+let horizontal = Infinity;
+for (let n = 0; n <= 1730; n++) {
+  const v = { ...baseView, zoom: 2 ** (n / 100) };
+  const cam = R.camera(930, 684, v);
+  const width = cam.w / cam.scale;
+  assert(Number.isFinite(width) && width < horizontal);
+  horizontal = width;
+  const { width: px, unit } = Q.scale(cam);
+  near(px, unit * cam.scale);
+  near(cam.span * cam.scale, 684);
+  if (n === 534) near(distance(cam.aim, E.cell), 0);
+  if (n === 913) near(distance(cam.aim, [0, 0, 0]), 0);
+  if (n === 1559) near(distance(cam.aim, E.front()), 0);
+  if (n === 1730) near(distance(cam.aim, V.add(E.front(), E.fork())), 0);
+}
 const initial = {
   marker: -1,
   zone: 2,
@@ -172,6 +240,37 @@ for (const low of [true, false]) {
         check(mesh);
         draws.add(mesh);
       }
+    }
+  }
+  const spots = new Set();
+  for (const z of [0, 3.3, 5.34, 7.17, 8.37, 9.13, 13.34, 14.48, 15.59, 17.3]) {
+    const view = { ...baseView, zoom: 2 ** z, site: 100 + (low ? 51 : 0) };
+    const draws = R.layers(store, view, { ...initial, glycoTone: 0.6 }, low);
+    for (const d of draws) {
+      if (d.pose.omit) {
+        const [i, j] = d.pose.omit;
+        assert(i >= 0 && i % 3 === 0 && j % 3 === 0 && i < j && j <= d.mesh.indices.length);
+      }
+      basis(d.pose);
+      if (spots.has(d.mesh)) continue;
+      spots.add(d.mesh);
+      const { indices, spheres } = d.mesh;
+      if (indices.length) check(d.mesh);
+      else assert(spheres?.length > 0);
+      if (!spheres) continue;
+      assert.equal(spheres.length % P.stride, 0);
+      assert(spheres.every(Number.isFinite));
+      for (let k = 0; k < spheres.length; k += P.stride)
+        assert(spheres[k + 3] > 0 && domains.has(spheres[k + 4]) && spheres[k + 5] > 0);
+    }
+    if (z === 15.59) {
+      const total = [store.chain.front, store.chain.back].reduce(
+        (n, m) => n + m.spheres.length / P.stride,
+        0,
+      );
+      assert.equal(total, 2894);
+      assert(draws.some((d) => d.mesh === store.chain.back && d.pose.center === E.front()));
+      assert(!draws.some((d) => d.mesh === store.chain.front));
     }
   }
   const closed = build('glycogen', { section: false });

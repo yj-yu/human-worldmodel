@@ -180,7 +180,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_urinary_data.js"] == "hwm_body_geometry.js"
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
-    for name in ("hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js", "hwm_villus_geometry.js"):
+    for name in ("hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js",
+                 "hwm_liver_lens.js", "hwm_villus_geometry.js"):
         assert sources[name] == "hwm_micro_geometry.js"
     for name in ("hwm_swallow_mesh.js", "hwm_bolus_mesh.js", "hwm_mouth_mesh.js"):
         assert sources[name] == "hwm_body_geometry.js"
@@ -5737,6 +5738,77 @@ def test_glycogen_study_and_tunable_response_leave_a_single_body_clock(staged_pa
     tap("read")
     page.wait_for_selector("#whv-delta:visible")
     assert page.text_content("#whv-delta") == "+30.6"
+    assert not requests
+
+
+def test_liver_zoom_tracks_a_selected_cell_across_physical_scales_at_fixed_body_time(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 918})
+    page.goto(base + "#world/liver/zoom", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#whv-zoom:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics().liver"
+    page.wait_for_function(api + "?.mode === 'lens'")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def state():
+        return page.evaluate(api)
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="hv-{key}"]:visible').first.click()
+
+    first = state()
+    assert first["lens"]["widthNm"] > 1_000_000
+    rect = page.locator("#whv-field").bounding_box()
+    page.mouse.click(rect["x"] + rect["width"] * 0.6, rect["y"] + rect["height"] * 0.44)
+    page.wait_for_function(api + ".sites.length === 1")
+    selected = state()["lens"]["site"]
+    assert selected != first["lens"]["site"]
+    assert str(selected + 1) in page.inner_text("#whv-zoomSite")
+    spans = [first["lens"]["widthNm"]]
+    for step in range(1, 5):
+        tap(f"target{step}")
+        reading = state()
+        assert reading["lens"]["site"] == selected
+        assert reading["lens"]["step"] == step
+        assert reading["minute"] == first["minute"] and reading["flux"] == first["flux"]
+        assert reading["glycogen"]["delta"] == first["glycogen"]["delta"]
+        assert reading["lens"]["widthNm"] < spans[-1]
+        spans.append(reading["lens"]["widthNm"])
+    assert spans[-1] < 60 and "nm" in page.inner_text("#whv-bar")
+    assert reading["render"]["particles"] > 1800
+    tap("section")
+    assert not state()["section"]
+    tap("section")
+    page.fill("#whv-zoom", "1680")
+    tap("sweep")
+    page.wait_for_function(api + ".lens.level > 17.29 && !" + api + ".playing")
+    assert state()["lens"]["site"] == selected
+    assert state()["minute"] == first["minute"]
+    page.press("#whv-zoom", "ArrowLeft")
+    assert state()["lens"]["level"] == pytest.approx(17.29)
+    with page.expect_download() as download:
+        tap("png")
+    assert download.value.path().read_bytes().startswith(b"\x89PNG")
+    tap("lens")
+    assert page.url.endswith("#world/liver")
+    page.fill("#w-prompt", "초코파이 한 상자 먹고 한 시간 뒤에 소변, 간 연속 확대")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(api + "?.lens && " + api + ".minute === 80")
+    assert page.url.endswith("#world/liver/zoom")
+    assert state()["glycogen"]["delta"] == pytest.approx(30.60409098)
+    page.set_viewport_size({"width": 320, "height": 654})
+    tap("target3")
+    assert state()["lens"]["step"] == 3
+    assert page.is_visible("#whv-rail")
+    tap("lens")
+    tap("cell")
+    tap("lens")
+    assert state()["lens"]["step"] == 1 and state()["minute"] == 80
     assert not requests
 
 

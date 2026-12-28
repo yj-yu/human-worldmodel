@@ -1035,6 +1035,7 @@
     ['state', ['hv-open','hv-vessels'], '간혈류|간혈관|간소엽혈관|간의혈관|문맥가지|간소엽문맥|hepatic vessels|portal triad|portal branch|liver blood flow'],
     ['state', ['hv-open','hv-sinusoid'], '간굴모세혈관|굴모세혈관|간굴혈관|간미세혈관|간유동혈|sinusoid|liver sinusoid|hepatic sinusoid'],
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
+    ['state', ['hv-open','hv-lens'], '간연속확대|간을연속확대|간소엽연속확대|간세포연속확대|간연속줌|간확대탐색|liver zoom|continuous liver zoom|zoom through the liver'],
     ['state', ['hv-open','hv-glycogen'], '글리코겐|글리코젠|간글리코겐|간의글리코겐|간글리코젠|간세포글리코겐|간저장량|간당저장|글리코겐저장량|간글리코겐변화|간글리코겐저장량|간에저장된당|글리코겐변화|글리코겐과립|glycogen|liver glycogen|hepatic glycogen|glycogen granules|glycogen storage'],
     ['state', ['hv-open','hv-glycogen','hv-branch'], '글리코겐사슬|글리코겐가지|글리코젠사슬|포도당사슬|glycogen chain|glycogen chains|glycogen branches|glucose chain|glucose chains|glycogen branching'],
     ['state', ['hv-open','hv-tab-meal'], '식후간유입|식후유입|간의포도당|간포도당|간대사|간흡수|liver glucose|liver metabolism|meal flux'],

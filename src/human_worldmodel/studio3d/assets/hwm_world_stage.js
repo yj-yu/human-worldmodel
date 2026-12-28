@@ -1577,7 +1577,7 @@
         set('motion', false);
         // A pointer can emit dozens of slider events between two detailed
         // frames. Use the normal orbit preview and settle on the last time.
-        if (liveMode() && live.inspecting() && input.type === 'range' && input.matches(':active')) move();
+        if (((liveMode() && live.inspecting()) || (liverMode() && input.id === 'whv-zoom')) && input.type === 'range' && input.matches(':active')) move();
         else render();
         return true;
       }

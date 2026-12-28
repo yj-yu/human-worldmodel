@@ -14,6 +14,23 @@
     bile = '#97efc6';
   const isMap = (mode) => mode === 'lobule' || mode === 'vessels';
   function nearest(cam, x, y) {
+    if (cam.mode === 'lens') {
+      if (S.LiverLens.level(cam.view) >= 3.75) return null;
+      const anchor = S.LiverLens.registration(cam.view);
+      return nearest(
+        {
+          ...cam,
+          mode: 'lobule',
+          scale: cam.scale * 1000,
+          project: (p) => {
+            const [a, b, d] = cam.project(V.scaleAndAdd(anchor, p, 1000));
+            return [a, b, d / 1000];
+          },
+        },
+        x,
+        y,
+      );
+    }
     if (!isMap(cam.mode) || cam.front[2] < 0.21) return null;
     let choice = null,
       best = Infinity;
@@ -41,10 +58,45 @@
     const unit = base * (limit >= 5 * base ? 5 : limit >= 2 * base ? 2 : 1);
     return { unit, width: unit * cam.scale };
   }
+  // Move anatomical labels through the same transforms as the surfaces.
+  function lensLabels(cam, c, t, add) {
+    const E = S.LiverLens;
+    const z = E.level(cam.view);
+    const index = E.site(cam.view);
+    const mapped = (p) => V.scaleAndAdd(E.registration(cam.view), p, 1000);
+    const local = (p) => V.scaleAndAdd(E.cell, p, 1000);
+    if (cam.front[2] < 0.18 && z < 15.1) return;
+    if (z < 3.82) {
+      add(E.cell, t('간세포 #', 'Cell #') + (index + 1), accent, 1);
+      add(mapped([0, 0, 25]), t('중심정맥', 'Central vein'), blue, -1);
+      if (z < 0.95) add(mapped(M.triad(2)[0]), t('문맥 가지', 'Portal vein'), blue, -1);
+    } else if (z < 7.73) {
+      add([0, 0, 0], t('글리코겐 과립군', 'Glycogen cluster'), accent, 1);
+      add(local([-1.46, 0.43, 2.91]), t('핵', 'Nucleus'), '#e5c7eb', -1);
+      add(local([4.94, 3.01, 0.75]), t('미토콘드리아', 'Mitochondrion'), blood, 1);
+      add(local([-5.45, -3.19, 0.52]), t('거친면소포체', 'Rough ER'), '#e1ceff', -1);
+      if (z < 5.65) add(local([0.25, 9.47, 0.01]), t('담세관', 'Canaliculus'), bile, 1);
+    } else if (z < 13.84) {
+      add([0, 0, 0], t('α 입자 · 약 100 nm', 'α particle · ~100 nm'), accent, -1);
+      if (z > 11.7)
+        add(V.scaleAndAdd(E.front(), cam.front, 9), t('β 입자 · 약 20 nm', 'β particle · ~20 nm'), accent, 1);
+    } else if (z < 14.88) {
+      add(E.front(), t('β 입자 단면', 'β cutaway'), accent, 1);
+    } else if (z > 16.12) {
+      add(V.add(E.front(), E.fork()), t('α-1,6 분기점', 'α-1,6 branch'), '#ff9f8a', 1);
+    } else {
+      const translate = (p) => V.add(E.front(), p);
+      const lens = { ...cam, mode: 'chain', project: (p) => cam.project(translate(p)) };
+      S.GlycogenMesh.labels(lens, { section: c.section && z >= 15.58 }, t, (p, ...args) =>
+        add(translate(p), ...args),
+      );
+    }
+  }
   function labels(cam, c, t) {
     const names = [];
     const add = (p, word, color, side = 0) => names.push({ p, word, color, side });
-    if (isMap(cam.mode)) {
+    if (cam.mode === 'lens') lensLabels(cam, c, t, add);
+    else if (isMap(cam.mode)) {
       add([0, 0, 25], t('중심정맥', 'Central vein'), blue, -1);
       const triads = M.portals.map((_, i) => M.triad(i));
       // Locate the clearest portal fields in screen coordinates.

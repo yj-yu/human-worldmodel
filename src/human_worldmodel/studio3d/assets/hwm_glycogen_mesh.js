@@ -108,11 +108,11 @@
       const k = contact(plus(center, p), neighbors);
       const tone = k * brightness * (0.84 + 0.26 * rand());
       const bead = r * (0.069 + 0.061 * rand());
-      M.ball(b, j % 5 === 0 ? K.linkTip : K.residue, p, bead, low ? 5 : 7, low ? 3 : 5, tone);
+      b.sphere(j % 5 === 0 ? K.linkTip : K.residue, p, bead, tone);
       if (!low && j % 2 === 0) {
         const a = plus(p, side, 1.52 * bead);
         const q = plus(plus(a, axis, -0.73 * bead), V.cross(side, axis), bead * 0.72);
-        M.ball(b, K.residue, a, bead * 0.83, 6, 4, tone * 0.96);
+        b.sphere(K.residue, a, bead * 0.83, tone * 0.96);
         M.line(b, K.glucan, [p, lerp(p, a, 0.47), a, q], bead * 0.49, 5, tone, false);
       }
     }
@@ -252,7 +252,7 @@
       for (let j = 0; j < (low ? 104 : 207); j++) {
         const axis = sphere(2 * rand() - 1, tau * rand());
         const p = plus(pos, axis, 1.53 + 0.46 * rand());
-        M.ball(b, K.glycogenin, p, 0.21 + rand() * 0.42, low ? 6 : 9, low ? 4 : 6, 0.84 + 0.31 * rand());
+        b.sphere(K.glycogenin, p, 0.21 + rand() * 0.42, 0.84 + 0.31 * rand());
       }
     }
     const front = M.builder(),
@@ -267,7 +267,7 @@
           tone = 0.75 + level * 0.066 + 0.12 * rand();
         const size = branch ? 0.337 : tip ? 0.302 : 0.254;
         const kind = branch ? K.fork : tip ? K.linkTip : K.residue;
-        M.ball(target, kind, p, size, low ? 5 : 8, low ? 3 : 6, tone);
+        target.sphere(kind, p, size, tone);
       }
     }
     return { core: b.finish(), rear: backdrop(low, true), front: front.finish(), back: back.finish() };
@@ -329,5 +329,5 @@
         add(near(centers, [0.29, 0.62]), t('α 입자 · 약 100 nm', 'α particle · ~100 nm'), '#ffe5ae', -1);
     }
   }
-  S.GlycogenMesh = Object.freeze({ layers, labels, rosette, chains });
+  S.GlycogenMesh = Object.freeze({ layers, labels, rosette, chains, backdrop });
 })(globalThis.HWMStudio);
