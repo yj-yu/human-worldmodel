@@ -454,7 +454,7 @@
       </div>
       </div>
       ${big ? '' : S.WorldOutlook.markup(l)}
-      ${!big && ['hr', 'oxygen', 'breaths', 'stepRate', 'steps', 'o2Pulse', 'ventilation', 'tidal'].includes(k) ? S.WalkReturnView.trigger(t) : ''}
+      ${!big && ['hr', 'oxygen', 'breaths', 'stepRate', 'steps', 'o2Pulse', 'ventilation', 'tidal'].includes(k) ? S.LiveMotionView.trigger(t) + S.WalkReturnView.trigger(t) : ''}
       ${['hr', 'flow', 'stroke', 'ventilation', 'breaths', 'tidal', 'oxygen', 'o2Pulse'].includes(k) ? btn('body-chest', st.preset === 'chest' ? t('전신 복원', 'Reset view') : t('전신 심장과 호흡', 'Heart & breathing'), icon('lungs', 16) + '<span>' + t('호흡·심장', 'Chest') + '</span><b>' + (st.preset === 'chest' ? t('전신 복원', 'Reset view') : t('한 호흡 보기', 'One breath')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('body-digest', st.preset === 'digest' ? t('전신 복원', 'Reset view') : t('전신에서 소화와 흡수 보기', 'Digestion in the body'), icon('meal', 16) + '<span>' + (st.preset === 'digest' ? t('전신', 'Body') : t('소화·흡수', 'Digestion')) + '</span>', 'w-text-button') : ''}
       ${['bladder', 'voided', 'glucoseLoss', 'diuresis', 'retained', 'water'].includes(k) ? btn('body-tract', st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('전신 비뇨기 보기', 'Urinary tract in body'), icon('group', 16) + '<span>' + t('전신 비뇨기', 'Urinary tract') + '</span><b>' + (st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('용량과 배뇨', 'Filling & voiding')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -697,12 +697,17 @@
     const recovery = (e, i) => {
       if (!D.events[e.kind].exercise || !e.duration) return '';
       const label = t('운동 후 회복', 'Recovery');
-      return btn(
+      const live = btn(
+        'mv-event-' + i, at(start, e.at) + ' · ' + eventName(e.kind) + ' · ' + t('초 단위로 재생', 'Play in seconds'),
+        icon('walk', 14) + '<span>' + t('실시간 전신', 'Body in motion') + '</span>' + icon('right', 13),
+        'wrt-event-open wmv-start',
+      );
+      return '<div class="wmv-events">' + live + btn(
         'rt-event-' + i,
         at(start, e.at) + ' · ' + eventName(e.kind) + ' · ' + label,
         icon('pulse', 14) + '<span>' + label + '</span><small>' + t('3분', '3 min') + '</small>' + icon('right', 13),
         'wrt-event-open',
-      );
+      ) + '</div>';
     };
     if (!events.length)
       return `<div class="w-blank">${icon('clock', 24)}<b>${t('휴식 상태', 'Resting')}</b><p>${t('위에 상황을 쓰거나 조건을 하나씩 추가해 보세요.', 'Describe a scenario above or add individual events.')}</p></div>`;
@@ -992,6 +997,7 @@
     ['state', ['readout-water'], '수분지표|수분균형지표|수분수지|hydration readings|water balance readings'],
     ['state', ['readout-cooling'], '발한지표|땀지표|열지표|냉각지표|sweat readings|cooling readings'],
     ['state', ['readout-sleep'], '수면지표|커피지표|카페인지표|sleep readings|sleep signals'],
+    ['state', ['mv-open'], '실시간전신|실시간움직임|실시간동작|전신동작|보행동작|운동동작|전신움직임|초단위재생|초단위동작|초단위전신|걷는모습|달리는모습|body in motion|live body|body motion|live motion|walk in real time|real time motion|real-time motion'],
     ['state', ['rt-open'], '회복|운동후회복|심폐회복|회복비교|운동후회복비교|심박회복|심박수회복|회복곡선|recovery|recovery curves|exercise recovery|post exercise recovery|heart rate recovery|compare recovery'],
     ['state', ['dp-open'], '깊이|깊이탐색|몸속깊이|심장깊이|전신깊이|가슴깊이|깊이별구조|body depth|depth view|heart depth|depth explorer'],
     ['state', ['dp-site-FJ3147'], '콩팥깊이|신장깊이|오른쪽콩팥깊이|오른쪽신장깊이|우측콩팥깊이|kidney depth|right kidney depth'],
@@ -1098,7 +1104,7 @@
       const together = clean !== clause;
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const direct = bodyNames.get(clean.replace(/ /g, '')) ?? bodyNames.get(clean);
-      const bare = ['ga-open', 'tu-open', 'ol-open', 'rt-open'].includes(direct?.steps[0]) ? direct : null;
+      const bare = ['ga-open', 'tu-open', 'ol-open', 'rt-open', 'mv-open'].includes(direct?.steps[0]) ? direct : null;
       const named = bodyNames.get(name) ?? bare ?? handClause(clean);
       const view = together && handContext.has(named) ? handContext.get(named) : named;
       if (!view) continue;
@@ -1109,7 +1115,7 @@
       );
       if (
         !split &&
-        !/(?:먹고|마시고|걷고|뛰고|하고|자고|쉬고|뒤에?|후에?|시(?:\s*\d+분)?에|\d{1,2}:\d\d에?|\d+분\s*전에?|\blater|\bearlier|\b[ap]m)\s+$/u.test(
+        !/(?:먹고|마시고|걷고|뛰고|달리고|하고|자고|쉬고|뒤에?|후에?|시(?:\s*\d+분)?에|\d{1,2}:\d\d에?|\d+분\s*전에?|\blater|\bearlier|\b[ap]m)\s+$/u.test(
           before,
         )
       )
@@ -1237,7 +1243,7 @@
       st.studyMode &&
       compact.matches &&
       root.matchMedia(
-        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st) || S.DepthView.active(st) || S.OralView.active(st) || S.BodyResponseView.active(st) || S.WalkReturnView.active(st) || S.VoidView.active(st) || S.GasView.active(st) || S.TubuleView.active(st)
+        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st) || S.DepthView.active(st) || S.OralView.active(st) || S.BodyResponseView.active(st) || S.LiveMotionView.active(st) || S.WalkReturnView.active(st) || S.VoidView.active(st) || S.GasView.active(st) || S.TubuleView.active(st)
           ? '(max-width:940px)'
           : '(min-height:541px) and (max-height:732px)',
       ).matches;
@@ -1407,6 +1413,7 @@
     function setTime(m, fromPlay = false) {
       if (!fromPlay) play(false);
       st.minute = clip(Math.round(m), 0, st.result.current.n);
+      stage?.liveAt(st.minute);
       stage?.sequence.seek(st.minute);
       values();
       stage?.render();
@@ -1427,6 +1434,7 @@
     function play(flag) {
       clearTimeout(playTimer);
       const ctl = action('play');
+      delete ctl.dataset.moving;
       const label = flag ? t('시간 정지', 'Pause timeline') : t('시간 재생', 'Play timeline');
       ctl.title = label;
       ctl.setAttribute('aria-label', label);
@@ -2750,6 +2758,7 @@
       }
     }
     function command(k, node) {
+      if (S.LiveMotionView.active(st) && (k === 'play' || k === 'speed')) k = 'mv-' + k;
       if (k === 'region-thermal' || k === 'detail-thermal') return command('ht-open');
       if (k === 'ht-wide') return command('expand');
       if (k === 'region-oxygen' || k === 'detail-oxygen') return command('oxy-open');
@@ -2966,7 +2975,7 @@
         else if (k === 'preset-digest' && !['glucose', 'gut', 'insulin'].includes(st.metric))
           metric('glucose', false);
         else if (k.startsWith('preset-')) results();
-        if (compact.matches && !st.expanded && (k.startsWith('rt-event-') || k.startsWith('dp-site-') || ['rt-open','dp-open','dp-here','dp-return','ol-open','tu-open','ga-open','ga-transit','ga-track','ga-pass'].includes(k)))
+        if (compact.matches && !st.expanded && (k.startsWith('mv-event-') || k.startsWith('rt-event-') || k.startsWith('dp-site-') || ['mv-open','rt-open','dp-open','dp-here','dp-return','ol-open','tu-open','ga-open','ga-transit','ga-track','ga-pass'].includes(k)))
           tab('results');
         layout();
         $('layers').innerHTML = Stage.layers(st);
@@ -3100,6 +3109,10 @@
           command('multi');
           action('multi').focus({ preventScroll: true });
         }
+        return;
+      }
+      if (e.key === 'Escape' && S.LiveMotionView.active(st)) {
+        command('mv-back');
         return;
       }
       if (e.key === 'Escape' && S.WalkReturnView.active(st)) {
@@ -3261,11 +3274,12 @@
       }
       if (e.key === ' ' && !e.target.closest?.('button')) {
         e.preventDefault();
-        play(!st.playing);
+        command('play');
       }
     }
     function mount() {
       const thermal = stage?.thermalState();
+      const live = stage?.liveState();
       const recovery = stage?.recoveryState();
       if (stage) {
         play(false);
@@ -3421,7 +3435,7 @@
                 '#world/perfusion',
                 '#world/oxygen',
                 '#world/response', '#world/label',
-                '#world/void', '#world/recovery',
+                '#world/void', '#world/recovery', '#world/motion',
                 ...S.GasView.routes, ...S.TubuleView.routes,
                 '#world/thermal',
                 '#world/thermal/fan',
@@ -3445,6 +3459,7 @@
         papers: () => panels.open('evidence', { topic: 'sources', query: t('풍동', 'wind tunnel') }),
       });
       if (thermal) stage.restoreThermal(thermal);
+      if (live) stage.restoreLive(live);
       if (recovery) stage.restoreRecovery(recovery);
       compute();
     }
@@ -3551,7 +3566,7 @@
       homeHash();
     }
     function homeHash() {
-      const next = S.DepthView.active(st) ? S.DepthView.link(st) : S.OralView.active(st) ? '#world/label' : S.TubuleView.active(st) ? S.TubuleView.link(st) : S.GasView.active(st) ? S.GasView.link(st) : S.WalkReturnView.active(st) ? '#world/recovery' : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
+      const next = S.DepthView.active(st) ? S.DepthView.link(st) : S.OralView.active(st) ? '#world/label' : S.TubuleView.active(st) ? S.TubuleView.link(st) : S.GasView.active(st) ? S.GasView.link(st) : S.LiveMotionView.active(st) ? '#world/motion' : S.WalkReturnView.active(st) ? '#world/recovery' : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
         ? '#world/thermal' + (st.thermalRoute || '')
         : S.MuscleOxygenView.active(st)
           ? '#world/oxygen'
@@ -3596,7 +3611,7 @@
               '#world/perfusion',
               '#world/oxygen',
               '#world/response', '#world/label',
-              '#world/void', '#world/recovery',
+              '#world/void', '#world/recovery', '#world/motion',
               ...S.GasView.routes, ...S.TubuleView.routes,
               '#world/thermal',
               '#world/thermal/fan',
@@ -3653,6 +3668,8 @@
           const mode = system.split('/')[1] || 'vessel';
           if (!S.GasView.active(st)) command('ga-open');
           if (mode !== st.gasMode) command('ga-' + mode);
+        } else if (system === 'motion') {
+          if (!S.LiveMotionView.active(st)) command('mv-open');
         } else if (system === 'recovery') {
           if (!S.WalkReturnView.active(st)) command('rt-open');
         } else if (system === 'void') {
@@ -3708,7 +3725,7 @@
     root.addEventListener('hashchange', route, true);
     root.addEventListener('keydown', key);
     compact.addEventListener('change', () => {
-      if (st.active && compact.matches && S.WalkReturnView.active(st) && !st.expanded) tab('results');
+      if (st.active && compact.matches && (S.LiveMotionView.active(st) || S.WalkReturnView.active(st)) && !st.expanded) tab('results');
       else if (st.active) layout();
     });
     document.addEventListener('visibilitychange', () => {

@@ -1,6 +1,6 @@
 # 운동을 멈추면 심박수와 산소 섭취량은 어떻게 돌아올까
 
-[두 회복 곡선 열기](https://yj-yu.github.io/human-worldmodel/#world/recovery) · [한영 연구 초안](research/recovery.html) · [모형과 원자료](../tools/evidence/WALK_RETURN.md) · [다음 학습 설계](35-training-plan.md)
+[실시간 전신](95-live-motion.md) · [두 회복 곡선 열기](https://yj-yu.github.io/human-worldmodel/#world/recovery) · [한영 연구 초안](research/recovery.html) · [모형과 원자료](../tools/evidence/WALK_RETURN.md) · [다음 학습 설계](35-training-plan.md)
 
 ## 같은 몸, 같은 운동에서 출발하기
 

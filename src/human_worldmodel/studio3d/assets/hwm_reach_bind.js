@@ -270,14 +270,15 @@
   }
   // An easy curl on both sides. The palm turns inward about the
   // wrist. The remaining pronation is already in the forearm pose.
-  function closeHands(bones, bar = null) {
+  function closeHands(bones, bar = null, curl = 1) {
     const { qx, qy, qz, qmul, point, transform, sidePoint } = R.skeleton;
     for (const s of [-1, 1]) {
       const hand = s < 0 ? palm : 24;
       const map = (i) => (s < 0 ? i : opposite(i));
       function place(i, parent, pivot, rot) {
         const base = bones.subarray(8 * parent, 8 * parent + 8);
-        bones.set(transform(qmul(base, rot), pivot, point(base, pivot)), 8 * i);
+        const q = curl === 1 ? rot : R.blend([0, 0, 0, 1], rot, curl);
+        bones.set(transform(qmul(base, q), pivot, point(base, pivot)), 8 * i);
       }
       if (!bar) place(hand, s < 0 ? 8 : 14, sidePoint('wrist', s), qmul(qy(-s * 0.69), qx(0.04)));
       function flex(i, parent, pivot, change) {
@@ -318,7 +319,7 @@
       const j = i >= 42 ? 14 : i === 40 ? 7 : i === 41 ? 13 : i >= 38 ? 1 : i >= 36 ? 0 : i === 24 ? 14 : 8;
       bones.set(pose.bones.subarray(j * 8, j * 8 + 8), i * 8);
     }
-    if (pose.running) closeHands(bones);
+    if (pose.running || pose.curl) closeHands(bones, null, pose.curl ?? 1);
     return { ...pose, bones };
   }
   S.ReachBinding = Object.freeze({

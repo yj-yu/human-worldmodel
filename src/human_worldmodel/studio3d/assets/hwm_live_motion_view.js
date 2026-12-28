@@ -1,0 +1,607 @@
+/* A second-resolved, reversible view of the current day. No separate
+ * recovery model, fabricated measurements or writable profile here. */
+(function (S) {
+  'use strict';
+  const B = S.Body,
+    M = S.LiveMotion,
+    P = S.LiveMotionPlot,
+    V = S.WorldView;
+  const active = (st) => st.studyMode === 'liveMotion';
+  const button = (key, label, html = label, cls = '') => V.btn('mv-' + key, label, html, cls);
+  const ic = (key, size = 16) => V.icon(key, size);
+  const keys = ['hr', 'breaths', 'oxygen', 'cadence'];
+  const rates = [0.25, 1, 4, 15, 60];
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const numerical = (row, meta, k) => row[k].toFixed(meta[k][2]);
+  function trigger(t) {
+    return button(
+      'open',
+      t('동작과 심폐를 초 단위로 재생', 'Play movement and cardiorespiratory changes in seconds'),
+      ic('walk') +
+        '<span>' +
+        t('실시간 전신', 'Body in motion') +
+        '</span><b>' +
+        t('걸음 · 심박 · 호흡', 'Steps · HR · breaths') +
+        '</b>' +
+        ic('more', 14),
+      'w-lv-open wmv-launch',
+    );
+  }
+  function markup(t) {
+    const m = P.metrics(t);
+    const jump = [
+      [-6, '−6s'],
+      [0, t('종료', 'Stop')],
+      [30, '+30s'],
+      [60, '+60s'],
+      [120, '+2m'],
+    ];
+    const seek = t('초 단위로 시각 이동', 'Seek in seconds');
+    return `<section id="w-move" hidden aria-label="${t('실시간 전신', 'Body in motion')}">
+     <div class="wmv-top">
+      <b>${ic('walk')}<span>${t('실시간 전신', 'Body in motion')}</span></b>
+      <select id="wmv-bout" aria-label="${t('운동 구간 선택', 'Select exercise')}"></select>
+      ${button('fit', t('시점 초기화 (0)', 'Reset camera (0)'), ic('reset'))}
+      ${button('wide', t('화면 확장 또는 복귀', 'Toggle expanded view'), ic('focus'))}
+      ${button('back', t('현재 분에서 닫기', 'Close at this minute'), ic('close'))}
+     </div>
+     <div id="wmv-layers">${Object.entries(P.layers(t))
+       .map(([k, v]) => button('layer-' + k, v))
+       .join('')}</div>
+     <div id="wmv-field">
+       <svg id="wmv-lines" aria-hidden="true">${keys.map((k) => `<g style="color:${m[k][3]}"><path/><circle r="3.5"/></g>`).join('')}</svg>
+       ${keys
+         .map(
+           (k) => `<div class="wmv-cell wmv-${k}" style="--tone:${m[k][3]}">
+          ${button('metric-' + k, m[k][0] + ' · ' + m[k][1], `<span>${m[k][0]}</span><strong id="wmv-${k}"></strong><small>${m[k][1]}</small>`)}
+       </div>`,
+         )
+         .join('')}
+       <div id="wmv-feet"><span>${t('오른발', 'Right')}</span><span>${t('왼발', 'Left')}</span></div>
+     </div>
+     <div id="wmv-controls">
+       <div class="wmv-time"><strong id="wmv-time"></strong><b id="wmv-phase"></b><span id="wmv-delta"></span></div>
+       <div class="wmv-play">
+        ${button('play', t('재생 또는 멈춤', 'Play or pause'), ic('play'))}
+        <input id="wmv-second" type="range" min="0" max="1" step=".1" aria-label="${seek}">
+        ${button('speed', t('재생 속도', 'Playback rate'), '1×')}
+       </div>
+       <div id="wmv-jump">${button('start', t('시작', 'Start'))}${jump.map(([s, label]) => button('at-' + s, t('종료 기준 ', 'From stop ') + label, label)).join('')}</div>
+     </div>
+   </section>`;
+  }
+  function boardHTML(t, m) {
+    const ledgers = [
+      ['beats', t('박동', 'Beats')],
+      ['breathCount', t('호흡', 'Breaths')],
+      ['oxygenL', t('산소 섭취', 'Oxygen used')],
+      ['airL', t('환기', 'Air moved')],
+      ['steps', t('걸음', 'Steps')],
+    ];
+    return `<div class="wmv-row"><b>${t('현재 상태', 'Current state')}</b><small>${t('모의값', 'Simulated')}</small></div>
+   <div id="wmv-title" class="wmv-row">
+    <select id="wmv-signal" aria-label="${t('그래프에 표시할 지표', 'Quantity to plot')}">${Object.entries(m)
+      .map(([k, v]) => `<option value="${k}">${v[0]}</option>`)
+      .join('')}</select>
+    <div><strong id="wmv-value"></strong> <small id="wmv-unit"></small></div>
+   </div>
+   <div class="wmv-axis"><div id="wmv-chart"></div><input id="wmv-graph" type="range" step=".1" aria-label="${t('곡선에서 시각 선택', 'Seek on the curve')}"></div>
+   <div class="wmv-row wmv-legend"><span>${t('운동 구간', 'Exercise')}</span><span id="wmv-extrema"></span></div>
+   <div id="wmv-mini">${['flow', 'stroke', 'ventilation', 'tidal'].map((k) => button('metric-' + k, m[k][0], `<span>${m[k][0]}</span><b id="wmv-${k}"></b> <small>${m[k][1]}</small>`)).join('')}</div>
+   <div id="wmv-activity">
+    <div class="wmv-row"><b>${t('표면 근전도', 'Surface EMG')}</b><small id="wmv-speedRef"></small></div>
+    <div id="wmv-bars"></div>
+    <p id="wmv-emg-note"></p>
+   </div>
+   <div class="wmv-row"><b>${t('최근 6초', 'Last 6 seconds')}</b><small>${t('계산된 주기', 'Model cycles')}</small></div>
+   <div class="wmv-strip">
+    <div>${t('박동<br>호흡<br>걸음', 'Beats<br>Breaths<br>Steps')}</div>
+    <svg id="wmv-ticks" viewBox="0 0 300 33" preserveAspectRatio="none" aria-hidden="true">
+     <path stroke="#ff8a96"/><path stroke="#78e4cd"/><path stroke="#f1bc77"/>
+    </svg>
+   </div>
+   <div class="wmv-row"><b id="wmv-period"></b><small id="wmv-from"></small></div>
+   <dl class="wmv-totals">${ledgers.map(([k, v]) => `<div><dt>${v}</dt><dd id="wmv-total-${k}"></dd></div>`).join('')}</dl>
+   <p id="wmv-caution"></p>
+   ${button('compare', t('같은 운동의 회복식 비교', 'Compare recovery rules'), ic('pulse') + ' ' + t('같은 운동의 회복식 비교', 'Compare recovery rules'))}
+   <details><summary>${t('계산 방법과 범위', 'Methods and scope')}</summary>
+    <p>${t('하루 모형이 매 분 정하는 목표와 시간 상수를 이용해 그 사이의 심박수와 산소 섭취량을 계산합니다. 호흡은 운동 강도와 걸음, 실내 자전거 보정, 더위, 긴장의 영향을 함께 받습니다. 운동 종류 변경으로 자전거 보정이 초기화되면 그 1분은 직선으로 잇습니다.', 'The day model supplies targets and time constants each minute. Breathing combines effort, walking, a cycling correction, heat and stress. When another effort resets the cycling correction, its value changes linearly over that minute.')}</p>
+    <p>${t('박동과 호흡의 누적은 속도를 적분한 값입니다. 눈금은 심전도나 호흡 측정값이 아닙니다. 시계는 1배속이 기준이며 화면이 느리면 시간이 늦어질 수 있습니다.', 'Beat and breath totals integrate rates. The marks are model cycles, not an ECG or recorded breaths. At 1× the clock aims for real time. It can slow down on busy devices.')}</p>
+    <p>${t('평지 보행과 달리기는 공개 평균 자세에 맞춥니다. 속도 전환, 출발과 정지는 관절과 발바닥 위치를 맞춘 합성 동작입니다. 걸음 수는 양발을 합친 추정치로, 발 접촉 표시는 기준 자세에서 정합니다.', 'Level gait uses public group profiles. Starts, stops and pace changes use joint and sole constraints. Step count estimates both feet together. Contact labels use the reference pose.')}</p>
+    <p>${t('운동 후 회복 비교는 두 시작값만 사용하는 별도 실험입니다. 이 화면은 뒤이은 운동과 환경까지 포함한 현재 일정을 따릅니다. 개인의 측정값이나 건강 평가로 해석할 수 없습니다.', 'The separate recovery comparison holds two anchors fixed. Here the day continues through later activities and environmental changes. These values are not personal measurements or a health assessment.')}</p>
+   </details>`;
+  }
+
+  function create(host, st, actions) {
+    const { t, at, eventName } = st.l,
+      m = P.metrics(t);
+    const root = host.querySelector('#w-move'),
+      board = host.querySelector('#w-moveBoard');
+    const ui = (k) => host.querySelector('#wmv-' + k);
+    const ctl = (k) => host.querySelector('[data-w="mv-' + k + '"]');
+    function label(el, val) {
+      if (el.textContent !== val) el.textContent = val;
+    }
+    const tag = (k, v) => label(ui(k), v);
+    const press = (el, value) => {
+      if (el.getAttribute('aria-pressed') !== String(value)) el.setAttribute('aria-pressed', String(value));
+    };
+    let original,
+      run = null,
+      session = null,
+      index = null,
+      range = null,
+      row = null,
+      seconds = 0,
+      speed = 1,
+      layer = 'state',
+      signal = 'hr';
+    let cursor,
+      strip,
+      pending,
+      head = 0,
+      foot = 0,
+      sceneKey = '',
+      lastBars = '',
+      bars = [],
+      lastButton;
+    function drawPlot() {
+      const measure = m[signal];
+      root.dataset.layer = layer;
+      ui('signal').value = signal;
+      ui('title').style.setProperty('--line', measure[3]);
+      tag('unit', measure[1]);
+      cursor = P.plot(ui('chart'), session, range, signal, measure, run);
+      for (const [k] of Object.entries(m)) {
+        const el = ctl('metric-' + k);
+        if (el) press(el, k === signal);
+      }
+      const limits = [session.clock.frame(range.from)[signal], session.clock.frame(range.to)[signal]];
+      tag(
+        'extrema',
+        t('시작 → 끝  ', 'Start → end  ') + limits.map((v) => v.toFixed(measure[2])).join(' → '),
+      );
+      for (const k of Object.keys(P.layers(t))) press(ctl('layer-' + k), k === layer);
+      sceneKey = '';
+    }
+    function select(next, when = null) {
+      index = next;
+      range = session.windowFor(index);
+      const { from, to, bout, zero } = range;
+      ui('bout').value = bout ? String(bout.index) : 'all';
+      ctl('compare').hidden = !bout;
+      ui('jump').hidden = !bout;
+      for (const k of ['second', 'graph']) {
+        ui(k).min = String(from);
+        ui(k).max = String(to);
+      }
+      for (const offset of [-6, 0, 30, 60, 120]) {
+        ctl('at-' + offset).disabled = zero + offset < from || zero + offset > to;
+      }
+      seconds = clamp(when ?? (bout ? zero - 6 : 60 * st.minute), from, to);
+      strip = P.strip(ui('ticks'), session, from, to);
+      drawPlot();
+      updateMinute();
+    }
+    function updateMinute() {
+      const minute = Math.floor(seconds / 60);
+      if (st.minute !== minute) {
+        st.minute = minute;
+        actions.values();
+      }
+    }
+    function init(preferred, saved) {
+      run = st.result.current;
+      session = M.compile(run);
+      const selectEl = ui('bout');
+      selectEl.replaceChildren();
+      for (const b of session.bouts) {
+        const e = run.events[b.index];
+        const pace = ['walk', 'run'].includes(e.kind) ? ' · ' + e.amount + ' km/h' : '';
+        const title = eventName(b.kind) + pace + ' · ' + at(run.start, b.start) + '–' + at(run.start, b.end);
+        selectEl.add(new Option(title, String(b.index)));
+      }
+      selectEl.add(new Option(t('하루 전체', 'Entire day'), 'all'));
+      const next =
+        preferred === null || session.bouts.some((e) => e.index === preferred)
+          ? preferred
+          : session.nearest(st.minute * 60);
+      select(next, saved);
+      lastBars = '';
+      lastButton = null;
+    }
+    function open(event) {
+      actions.play(false);
+      original = st.motion;
+      st.motion = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      st.studyMode = 'liveMotion';
+      st.tall = false;
+      st.labels = true;
+      speed = 1;
+      layer = 'state';
+      signal = 'hr';
+      board.innerHTML = boardHTML(t, m);
+      fit();
+      init(event);
+    }
+    function snapshot() {
+      if (!active(st) || !run) return null;
+      return { original, seconds, speed, layer, signal, index };
+    }
+    function restore(saved) {
+      pending = saved;
+      ({ original, speed, layer, signal } = saved);
+      st.motion = false;
+      board.innerHTML = boardHTML(t, m);
+    }
+    function close() {
+      if (active(st)) {
+        st.motion = original;
+        actions.play(false);
+      }
+      root.hidden = board.hidden = true;
+      board.replaceChildren();
+      ui('bout').replaceChildren();
+      bars = [];
+      run = session = row = pending = range = cursor = strip = null;
+    }
+    function setDay(minute) {
+      if (!active(st) || !range) return;
+      st.motion = false;
+      const next = 60 * minute;
+      if (next < range.from || next > range.to) select(null, next);
+      seconds = next;
+      sceneKey = '';
+    }
+    function seek(next) {
+      st.motion = false;
+      seconds = clamp(next, range.from, range.to);
+      updateMinute();
+    }
+    function advance(dt) {
+      if (!range) return false;
+      seconds = Math.min(range.to, seconds + dt * speed);
+      updateMinute();
+      if (seconds >= range.to) st.motion = false;
+      return true;
+    }
+    function contact() {
+      const cells = ui('feet');
+      cells.hidden = !row.pose || layer === 'chest';
+      if (!cells.hidden)
+        row.pose.markers.forEach((foot, i) => {
+          const el = cells.children[i];
+          const state = foot.stance ? '1' : '0';
+          if (el.dataset.on !== state) {
+            el.dataset.on = state;
+            const name = i === 0 ? t('오른발', 'Right') : t('왼발', 'Left');
+            label(el, name + ' · ' + (foot.stance ? t('착지', 'Stance') : t('공중', 'Swing')));
+          }
+        });
+    }
+    function muscle() {
+      ui('activity').hidden = layer !== 'muscle';
+      if (layer !== 'muscle') return;
+      const g = row.item?.group,
+        code = row.channels.map((c) => c.index).join(',') + '/' + g?.speed;
+      if (code !== lastBars) {
+        lastBars = code;
+        bars = [];
+        ui('bars').replaceChildren();
+        tag('speedRef', row.channels.length ? g.speed + ' km/h · n=' + g.emg.n : '');
+        tag(
+          'emg-note',
+          !row.channels.length
+            ? t(
+                '이 구간의 근전도 자료가 없어 기본 근육색으로 표시합니다.',
+                'No EMG profile for this interval. Anatomical colours are retained.',
+              )
+            : (g.emg.sites
+                ? t('지면 보행 · 오른쪽만. ', 'Overground · right only. ')
+                : t('트레드밀 보행 · 양쪽. ', 'Treadmill · bilateral. ')) +
+                t(
+                  '가까운 속도에서 부위별 95백분위 전압을 100%로 둔 그룹 파형입니다. 100%를 넘을 수 있으며 힘이나 개인의 측정값을 뜻하지 않습니다.',
+                  'Group profile at the closest pace, scaled by each site’s 95th percentile voltage. It can exceed 100%. This does not measure force or your own activity.',
+                ),
+        );
+        for (const { key } of row.channels) {
+          const part = B.anatomy().ranges.get(key);
+          const el = document.createElement('div');
+          el.innerHTML = '<span></span><i><i></i></i><small></small>';
+          el.firstElementChild.textContent = t(part.ko, part.name);
+          ui('bars').appendChild(el);
+          bars.push([el.querySelector('i i'), el.lastElementChild]);
+        }
+      }
+      row.channels.forEach(({ value }, i) => {
+        const [bar, text] = bars[i];
+        const color = S.GaitRig.tint(Math.min(1, value / 100));
+        bar.style.transform = 'scaleX(' + Math.min(1, value / 100) + ')';
+        bar.style.background = 'rgb(' + color.map((v) => Math.round(255 * v)).join(',') + ')';
+        label(text, Math.round(value) + '%');
+      });
+    }
+
+    function phase() {
+      const { bout, item, transition } = row;
+      if (transition)
+        return {
+          start: t('출발', 'Starting'),
+          change: t('속도 전환', 'Changing pace'),
+          stop: t('멈추는 중', 'Stopping'),
+        }[transition];
+      if (item) return eventName(bout.kind) + ' · ' + item.speed + ' km/h';
+      if (bout) return eventName(bout.kind);
+      return range.bout && seconds >= range.zero
+        ? t('운동 후', 'After exercise')
+        : t('운동 없음', 'No exercise');
+    }
+    function transport() {
+      if (lastButton !== st.motion) {
+        lastButton = st.motion;
+        ctl('play').innerHTML = ic(st.motion ? 'pause' : 'play');
+        press(ctl('play'), st.motion);
+      }
+      const shared = host.querySelector('[data-w="play"]');
+      if (shared.dataset.moving !== String(st.motion) || !shared.querySelector('svg')) {
+        shared.dataset.moving = String(st.motion);
+        shared.innerHTML = ic(st.motion ? 'pause' : 'play');
+        shared.title = t(
+          st.motion ? '초 단위 재생 멈춤' : '초 단위로 재생',
+          st.motion ? 'Pause in seconds' : 'Play in seconds',
+        );
+        shared.setAttribute('aria-label', shared.title);
+      }
+      label(ctl('speed'), speed + '×');
+      label(host.querySelector('[data-w="speed"]'), speed + '×');
+    }
+    function tick() {
+      root.hidden = board.hidden = !active(st);
+      if (!active(st)) return;
+      if (pending) {
+        init(pending.index, pending.seconds);
+        pending = null;
+      } else if (run !== st.result.current) {
+        st.motion = false;
+        init(undefined);
+      } else if (st.minute !== Math.floor(seconds / 60)) setDay(st.minute);
+      const field = ui('field');
+      head = field.offsetTop;
+      foot = Math.max(0, root.clientHeight - head - field.offsetHeight);
+      transport();
+      const key = [seconds, signal, layer, index].join('/');
+      if (key === sceneKey) return;
+      sceneKey = key;
+      row = session.frame(seconds, layer === 'muscle');
+      const state = row.state;
+      tag('time', P.time(run, seconds, true));
+      tag('phase', phase());
+      tag('delta', range.bout ? t('종료 ', 'Stop ') + P.delta(seconds - range.zero) : '');
+      for (const key of ['second', 'graph']) {
+        ui(key).value = String(seconds);
+        ui(key).setAttribute('aria-valuetext', P.time(run, seconds, true));
+      }
+      for (const k of Object.keys(m)) {
+        const target = ui(k);
+        if (target) label(target, numerical(state, m, k));
+      }
+      tag('value', numerical(state, m, signal));
+      cursor(state);
+      strip(seconds);
+      contact();
+      muscle();
+      const stop = range.bout && seconds >= range.zero;
+      const begin = stop ? range.zero : range.bout ? Math.min(seconds, range.bout.start * 60) : 0;
+      const change = session.clock.between(begin, seconds);
+      tag(
+        'period',
+        stop
+          ? t('운동 종료 후 누적', 'Since the stop')
+          : range.bout
+            ? t('운동 시작 후 누적', 'Since starting')
+            : t('하루 누적', 'Since day start'),
+      );
+      tag('from', P.delta(seconds - begin));
+      for (const [k, v] of Object.entries(change)) {
+        const litres = k.endsWith('L');
+        tag('total-' + k, v.toFixed(litres ? 2 : 1) + (litres ? ' L' : ''));
+      }
+      const warning = row.bout && !row.item;
+      const note = warning
+        ? t(
+            '이 운동은 심폐 계산에 반영합니다. 이 화면에 맞는 동작 자료가 없어 전신은 기준 자세로 보입니다.',
+            'This effort affects the scenario. The body remains in its reference pose because no corresponding gait is available here.',
+          )
+        : row.item
+          ? row.transition
+            ? t('기준 자세 사이의 전환 동작입니다.', 'Synthesised transition between reference poses.')
+            : t('자세 기준 ', 'Pose reference ') +
+              row.item.group.speed +
+              ' km/h · ' +
+              t('걸음 수는 현재 조건에서 추정합니다.', 'Cadence follows the scenario.')
+          : t(
+              '같은 일정의 식사·환경과 다음 운동까지 계산에 포함합니다.',
+              'This clock includes meals, environment and later activities in the same day.',
+            );
+      tag('caution', note);
+      ui('caution').dataset.warning = String(!!warning);
+    }
+    function options() {
+      if (!active(st) || !row) return {};
+      return {
+        levels: B.presets[layer],
+        reveal: layer === 'state',
+        diaphragmOnly: layer === 'chest',
+        liveMotion: true,
+        beat: row.state.beat,
+        breath: row.state.breath,
+        tidal: row.state.tidal,
+        focus: -1,
+        part: 0,
+        delta: false,
+        effects: [0, 0, 0, 0, 0, 0, 0, 0],
+      };
+    }
+    function centerY(h) {
+      return (h + head - foot) / 2;
+    }
+    function local(index, p) {
+      return row?.pose ? S.GaitRig.point(row.pose.bones.subarray(index * 8, index * 8 + 8), p) : p;
+    }
+    function camera(w, h) {
+      const v = st.view,
+        chest = layer === 'chest';
+      const target = chest ? local(1, [0, 1.231, 0]) : [0, 0.865, 0];
+      const width = Math.max(28, w - 12);
+      const span = chest
+        ? 0.55
+        : Math.max(0.86, 1.5 * Math.abs(Math.sin(v.yaw)) + 0.49 * Math.abs(Math.cos(v.yaw)));
+      const height = Math.max(28, h - head - foot);
+      const scale = v.zoom * Math.min(width / span, height / (chest ? 0.54 : 1.9));
+      const [x, y] = B.frame({ ...v, x: 0, y: 0, zoom: 1 }, 0.795, 1.825).project(target);
+      return {
+        ...v,
+        x: v.x + 0.795 / 2 - x,
+        y: v.y + y - 1.825 / 2 + (foot - head) / (2 * scale),
+        zoom: scale / Math.min(w / 0.795, h / 1.825),
+      };
+    }
+    function fit() {
+      st.view = { ...S.Footing.home(), yaw: layer === 'chest' ? -0.15 : -0.55 };
+      st.focus = -1;
+      st.part = null;
+      st.pan = false;
+    }
+    function annotate(f) {
+      if (!row) return;
+      const lines = ui('lines'),
+        w = lines.clientWidth,
+        h = lines.clientHeight;
+      if (!w || !h) return;
+      const leg = local(4, S.GaitRig.skeleton.sidePoint('knee', -1));
+      const targets = [
+        local(1, [0.017, 1.29, 0.052]),
+        local(1, [-0.085, 1.25, 0.022]),
+        local(1, [0.078, 1.18, 0.013]),
+        leg,
+      ];
+      for (const [i, g] of [...lines.children].entries()) {
+        const cell = ui(keys[i]).closest('.wmv-cell');
+        const left = i === 0 || i === 2;
+        const a = left ? cell.offsetLeft + cell.offsetWidth : cell.offsetLeft;
+        const b = cell.offsetTop + 0.53 * cell.offsetHeight;
+        let [x, y] = f.project(targets[i]);
+        y -= head;
+        const hide =
+          layer === 'chest' ||
+          x < 9 ||
+          x > w - 9 ||
+          y < 0 ||
+          y > h ||
+          !cell.offsetWidth ||
+          (left ? x <= a : x >= a);
+        g.style.display = hide ? 'none' : '';
+        if (hide) continue;
+        g.firstElementChild.setAttribute(
+          'd',
+          'M' + a + ' ' + b + 'H' + (a + 0.34 * (x - a)) + 'L' + x + ' ' + y,
+        );
+        g.lastElementChild.setAttribute('cx', x);
+        g.lastElementChild.setAttribute('cy', y);
+      }
+    }
+    function switchLayer(k) {
+      if (!P.layers(t)[k]) return;
+      const reset = layer === 'chest' || k === 'chest';
+      layer = k;
+      if (reset) fit();
+      drawPlot();
+    }
+    function slider(el) {
+      if (!active(st) || !el.id?.startsWith('wmv-')) return false;
+      if (el.id === 'wmv-bout') {
+        st.motion = false;
+        select(el.value === 'all' ? null : Number(el.value), el.value === 'all' ? seconds : null);
+      } else if (el.id === 'wmv-signal') {
+        signal = el.value;
+        drawPlot();
+      } else if (el.id === 'wmv-second' || el.id === 'wmv-graph') seek(el.valueAsNumber);
+      else return false;
+      return true;
+    }
+
+    function command(key) {
+      if (!active(st)) return false;
+      if (key === 'motion') key = 'mv-play';
+      if (key === 'home') key = 'mv-fit';
+      if (!key.startsWith('mv-')) return false;
+      const k = key.slice(3);
+      if (k === 'play') {
+        if (seconds >= range.to) seek(range.bout ? range.zero - 6 : range.from);
+        st.motion = !st.motion;
+      } else if (k === 'speed') speed = rates[(rates.indexOf(speed) + 1) % rates.length];
+      else if (k === 'back') actions.command('preset-state');
+      else if (k === 'wide') actions.command('expand');
+      else if (k === 'compare' && range.bout) actions.command('rt-event-' + index);
+      else if (k === 'fit') fit();
+      else if (k === 'start' && range.bout) seek(60 * range.bout.start);
+      else if (k.startsWith('at-') && range.bout) seek(range.zero + Number(k.slice(3)));
+      else if (k.startsWith('layer-')) switchLayer(k.slice(6));
+      else if (k.startsWith('metric-') && m[k.slice(7)]) {
+        signal = k.slice(7);
+        drawPlot();
+      } else return false;
+      return true;
+    }
+    function pick(p) {
+      if (!p) return;
+      const layerKey = ['state', 'muscle', 'skeleton', null, null, 'chest', 'chest', 'circulation'][p.layer];
+      if (layerKey && layer !== layerKey) switchLayer(layerKey);
+    }
+    function info() {
+      if (!active(st) || !row) return null;
+      return {
+        index,
+        seconds,
+        speed,
+        signal,
+        layer,
+        range: { ...range, bout: range.bout ? { ...range.bout } : null },
+        phase: row.phase,
+        transition: row.transition,
+        activity: row.bout?.kind ?? null,
+        state: { ...row.state },
+        motion: st.motion,
+        posed: !!row.pose,
+        channels: row.channels.map((x) => ({ ...x })),
+        stance: row.pose?.markers.map((m) => m.stance) ?? null,
+        bounds: [root.clientWidth, root.clientHeight, head, foot],
+      };
+    }
+    return {
+      open,
+      close,
+      tick,
+      fit,
+      advance,
+      camera,
+      centerY,
+      centerX: (w) => w / 2,
+      options,
+      dual: () => false,
+      bodyAt: () => false,
+      center: (p) => p?.bounds?.center,
+      pose: () => row?.pose ?? null,
+      annotate,
+      slider,
+      command,
+      info,
+      snapshot,
+      restore,
+      pick,
+      setDay,
+      dispose: close,
+    };
+  }
+  S.LiveMotionView = Object.freeze({ active, markup, trigger, create });
+})(globalThis.HWMStudio);

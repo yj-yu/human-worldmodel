@@ -2209,7 +2209,7 @@
   function plainAtlas(s) {
     return !s.depthRay && !s.regional && !s.tissues && !s.arch && !s.arteries && !s.spot &&
       !s.response && !s.delta && !s.meal && !s.heart && !s.pedaling && !s.hand && !s.achilles &&
-      !s.limb && !s.pose && !s.voidFrame && !s.gastricOpen && !s.gutMode && !s.aperture &&
+      !s.limb && (!s.pose || s.liveMotion) && !s.voidFrame && !s.gastricOpen && !s.gutMode && !s.aperture &&
       !s.window3d && (!s.plane || (!s.plane[0] && !s.plane[1] && !s.plane[2] && s.plane[3] > 0));
   }
   function softwareRenderer(canvas, layers, overlay, rig) {
@@ -2353,7 +2353,14 @@
           s.aperture,
           capture,
         );
-        if (capture) finish.finish(buffers[i], source, f);
+        // Follow the posed normals while keeping material coordinates in
+        // bind space. Otherwise muscle grain swims as the leg swings.
+        if (capture) {
+          const surface = animated ? {
+            indices: source.indices, vertices: layer.vertices, bindSource: source.bindSource ?? source,
+          } : source;
+          finish.finish(buffers[i], surface, f);
+        }
         if (i === 6 && s.heart?.cap?.count) {
           const cap = s.heart.cap;
           if (scratch.length < cap.count * 8) scratch = new Float32Array(cap.count * 8);
@@ -2600,7 +2607,7 @@
         ...snapshot,
         draft: moving,
         studio: regular,
-        smoothPreview: regular && coarse && !!snapshot.playback,
+        smoothPreview: regular && coarse && !!(snapshot.playback || snapshot.liveMotion),
       };
       breathe(s);
       try {

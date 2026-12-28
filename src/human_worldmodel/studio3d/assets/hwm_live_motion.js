@@ -1,0 +1,91 @@
+/* Place the day clock on a continuous treadmill. The cadence is the
+ * scenario's. The shape and, where available, electrical profiles are
+ * from the closest reference speed. There is no recording of a start,
+ * stop or speed transition in these groups. */
+(function (S) {
+  'use strict';
+  const W = S.WorldStride,
+    G = S.GaitRig;
+  const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
+  const ramp = 1.25;
+  function compile(run) {
+    const clock = S.CardioClock.compile(run);
+    const bouts = S.WalkReturn.bouts(run).sort((a, b) => a.start - b.start || a.index - b.index);
+    const windows = new Map();
+    function at(i) {
+      if (i < 0 || i >= run.n) return null;
+      if (!(run.data.stepRate[i + 1] > 0)) return null;
+      if (!windows.has(i)) windows.set(i, W.sample(run, i + 1));
+      return windows.get(i);
+    }
+    function same(a, b) {
+      return (
+        a && b && a.speed === b.speed && a.cadence === b.cadence && !!a.group.running === !!b.group.running
+      );
+    }
+    // Use closing-bin cadence on [minute,minute + 1), including across
+    // arbitrary seeks. One complete bilateral stride accounts for two steps.
+    function frame(seconds, activity = false) {
+      const state = clock.frame(seconds);
+      const { minute, steps } = state;
+      const phase = G.loop(3 + 50 * steps);
+      const item = at(minute);
+      const elapsed = state.seconds - 60 * minute;
+      const bout = bouts.find((b) => minute >= b.start && minute < b.end);
+      const make = (sample) => W.makePose(sample, phase);
+      let pose = null,
+        transition = null;
+      if (item) {
+        const current = make(item);
+        if (elapsed < ramp && !same(at(minute - 1), item)) {
+          const prev = at(minute - 1);
+          transition = prev ? 'change' : 'start';
+          pose = S.StrideTransition.join(prev ? make(prev) : null, current, elapsed / ramp);
+        } else if (elapsed > 60 - ramp && !at(minute + 1)) {
+          transition = 'stop';
+          pose = S.StrideTransition.join(current, null, 1 - (60 - elapsed) / ramp);
+        } else {
+          pose = S.StrideTransition.join(current, current, 1);
+        }
+      }
+      // Running groups have no EMG. Unobserved sites stay uncoloured,
+      // including the contralateral leg of unilateral walkway records.
+      const channels = [];
+      if (pose && !transition) {
+        pose.signal.forEach((v, i) => {
+          if (v >= 0) channels.push({ key: G.sites[i], value: v * 100, index: i });
+        });
+      }
+      if (pose) pose.activity = activity && channels.length > 0;
+      return { state, bout, item, phase, channels, transition, pose: S.ReachRig.walk(pose) };
+    }
+    function windowFor(index) {
+      const bout = bouts.find((b) => b.index === index);
+      if (!bout) return { from: 0, to: clock.duration, zero: 0, bout: null };
+      const zero = bout.end * 60;
+      return { from: Math.max(0, bout.start * 60 - 5), to: Math.min(clock.duration, zero + 180), zero, bout };
+    }
+    function nearest(seconds) {
+      return S.WalkReturn.nearest(bouts, seconds / 60)?.index ?? null;
+    }
+    // Ticks are found from the integrated phases. They are not ECG samples.
+    function marks(seconds, span = 6) {
+      const from = clamp(seconds - span, 0, clock.duration);
+      const to = clamp(seconds, 0, clock.duration);
+      const left = clock.frame(from),
+        right = clock.frame(to);
+      const result = {};
+      for (const k of ['beats', 'breathCount', 'steps']) {
+        const list = [];
+        for (let i = Math.floor(left[k]) + 1; i <= Math.floor(right[k]); i++) {
+          const s = clock.crossing(k, i);
+          if (s !== null && s >= from && s <= to) list.push(s);
+        }
+        result[k] = list;
+      }
+      return result;
+    }
+    return Object.freeze({ clock, frame, windowFor, nearest, marks, bouts });
+  }
+  S.LiveMotion = Object.freeze({ compile, ramp });
+})(globalThis.HWMStudio);

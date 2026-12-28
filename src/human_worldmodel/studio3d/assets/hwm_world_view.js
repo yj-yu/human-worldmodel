@@ -661,6 +661,7 @@
             ${S.OralView.markup(t)}
             ${S.DepthView.markup(t)}
             ${S.VoidView.markup(t)}
+            ${S.LiveMotionView.markup(t)}
             ${S.WalkReturnView.markup(t)}
             ${S.GasView.markup(t)}
             ${S.TubuleView.markup(t)}
@@ -709,6 +710,7 @@
         <aside class="w-right w-panel" aria-label="${t('시뮬레이션 결과', 'Simulation results')}">
           <section id="w-tubuleBoard" hidden aria-label="${t('콩팥 포도당 수지', 'Renal glucose balance')}"></section>
           <section id="w-gasBoard" hidden aria-label="${t('호흡 기체 수지', 'Breath gas balance')}"></section>
+          <section id="w-moveBoard" hidden aria-label="${t('실시간 전신 상태','Live body signals')}"></section>
           <section id="w-returnBoard" hidden aria-label="${t('운동 후 회복 비교','Post-exercise recovery')}"></section>
           <section id="w-voidBoard" hidden aria-label="${t('배출액 분석', 'Sample analysis')}"></section>
           <section id="w-depthBoard" hidden aria-label="${t('깊이별 구조 탐색', 'Explore by depth')}"></section>

@@ -3538,6 +3538,90 @@ def test_world_readings_scrub_one_day_and_reconcile_void_pools_offline(staged_pa
     assert not requests
 
 
+def test_world_motion_reuses_the_same_day_clock_on_each_layer(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1280, "height": 820})
+    page.goto(base + "#world/motion", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#w-move:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    page.wait_for_function(api + ".liveMotion?.posed")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def view():
+        return page.evaluate(api + ".liveMotion")
+
+    def tap(k):
+        page.locator(f'#hwm-world [data-w="{k}"]:visible').first.click()
+
+    def seek(selector, value):
+        page.locator(selector).evaluate(
+            "(el,v)=>{el.value=v; el.dispatchEvent(new Event('input',{bubbles:true}))}", value
+        )
+
+    first = view()
+    assert not first["motion"] and first["layer"] == "state"
+    assert first["seconds"] == first["range"]["zero"] - 6
+    tap("mv-layer-muscle")
+    assert view()["state"] == first["state"]
+    assert page.locator("#wmv-bars>div").count() == len(view()["channels"]) == 8
+    tap("mv-metric-breaths")
+    assert view()["signal"] == "breaths"
+    page.select_option("#wmv-signal", "stroke")
+    assert view()["signal"] == "stroke"
+    tap("mv-back")
+    assert page.url == base + "#world"
+    page.fill("#w-prompt", "시속 5km로 5분 걷고 10분 뒤 3분 달리고 전신 움직임 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(api + ".liveMotion?.activity === 'run'")
+    assert page.url == base + "#world/motion"
+    assert not view()["channels"] and view()["range"]["zero"] == 18 * 60
+    page.select_option("#wmv-bout", "0")
+    assert view()["seconds"] == 294 and view()["activity"] == "walk"
+    seek("#wmv-graph", 299.4)
+    assert view()["transition"] == "stop" and view()["posed"] and not view()["channels"]
+    tap("play")
+    page.wait_for_function(api + ".minute >= 5")
+    tap("mv-play")
+    assert not view()["motion"] and not view()["posed"]
+    tap("mv-at-60")
+    assert view()["state"]["hr"] == pytest.approx(77.826049670609)
+    assert view()["state"]["breaths"] < 18 and view()["state"]["cadence"] == 0
+    assert page.evaluate(api + ".minute") == 6
+    assert page.inner_text("#wmv-total-airL") == "17.15 L"
+    tap("mv-layer-chest")
+    tap("mv-speed")
+    tap("locale")
+    page.wait_for_function(api + ".liveMotion?.layer === 'chest'")
+    assert view()["seconds"] == 360 and view()["speed"] == 4 and not view()["motion"]
+    assert "Heart rate" in page.inner_text("#w-move")
+    seek("#w-position", 16)
+    assert view()["seconds"] == 960 and view()["activity"] == "run" and view()["index"] is None
+    page.select_option("#wmv-bout", "0")
+    tap("mv-layer-state")
+    for w, h in [(320, 640), (390, 844), (480, 320)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function("document.querySelector('#w-move').clientWidth < 500")
+        page.wait_for_function("document.querySelector('#wmv-field').offsetHeight > 64")
+        assert page.locator("#w-move").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+        for key in ("mv-play", "mv-layer-muscle", "mv-fit"):
+            assert page.locator(f'[data-w="{key}"]').is_visible()
+    page.set_viewport_size({"width": 1280, "height": 820})
+    tap("mv-compare")
+    assert page.url == base + "#world/recovery" and page.evaluate(api + ".recovery.event") == 0
+    tap("rt-back")
+    tap("mv-event-1")
+    assert view()["activity"] == "run"
+    tap("mv-at-0")
+    tap("mv-back")
+    assert page.evaluate(api + ".minute") == 18
+    assert not requests
+
+
 def test_world_recovery_has_its_own_clock_and_never_fits_on_the_readings(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

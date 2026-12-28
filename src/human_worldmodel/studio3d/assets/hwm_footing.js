@@ -241,6 +241,8 @@
     if (!pose) return [];
     // This is a sample of reusable motion geometry, independent of the
     // browser frame rate. Scrubbing or jumping to a pose follows the same curve.
+    // A full steady stride would draw a false trail during a start or stop.
+    if (pose.track?.transition) return [];
     if (pose.track) {
       const frames = S.GaitRig.compile(pose.track.group);
       return [0, 1].map((i) => {

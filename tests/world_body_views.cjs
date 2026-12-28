@@ -122,6 +122,8 @@ for (const [utterance, key, steps] of [
   ['Please show me the pancreatic duct.', 'digest', ['digest-duct']],
   ['배뇨 전 방광을 보여 줘', 'tract', ['tract-before', 'tract-bladder']],
   ['Zoom in on the kidney', 'tract', ['tract-kidney']],
+  ['실시간 전신 보여줘', 'state', ['mv-open']],
+  ['Show body in motion', 'state', ['mv-open']],
   ['심박수 회복 보여줘', 'state', ['rt-open']],
   ['운동 후 회복 비교해줘', 'state', ['rt-open']],
   ['회복 곡선', 'state', ['rt-open']],
@@ -211,6 +213,11 @@ for (const [utterance, text] of [
   ['30분 걷고 회복 보여줘', '30분 걷고'],
   ['walk 5 minutes, show recovery', 'walk 5 minutes'],
 ]) assert.deepEqual(camera(utterance), {text, view:{key:'state',steps:['rt-open']}});
+for (const [utterance, text] of [
+  ['시속 5km로 5분 걷고 실시간 전신 보여줘', '시속 5km로 5분 걷고'],
+  ['5분 걷고 10분 뒤 3분 달리고 전신 움직임 보여줘', '5분 걷고 10분 뒤 3분 달리고'],
+  ['walk 5 minutes and then show live motion', 'walk 5 minutes'],
+]) assert.deepEqual(camera(utterance), {text, view:{key:'state',steps:['mv-open']}});
 assert.equal(at('10분 뒤에 심장 확대해줘'), 55);
 assert.equal(at('오전 9시 20분에 위 내벽 보여줘'), 80);
 assert.equal(at('1시간 반 뒤에 소화관 보기'), 135);
