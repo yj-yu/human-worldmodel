@@ -71665,3 +71665,20 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #hwm-world[data-gas=true] .w-stage:has(#w-regions:not([hidden])) #w-frame.w-frame{bottom:41px}
  @container(max-width:569.99px){#hwm-world[data-gas=true] #w-regions{display:none}}
 }
+
+/* Preserve the breath controls while reading an expanded results sheet. */
+@media(max-width:940px) and (min-height:541px){
+ #hwm-world[data-gas=true][data-tall=true][data-tab=results][data-expanded=false] .w-work{
+  grid-template-rows:minmax(0,1fr) min(55%,570px)
+ }
+ #hwm-world[data-gas=true][data-tall=true][data-tab=results] .w-panel{
+  position:relative;grid-row:2;height:auto;border-radius:0;box-shadow:none
+ }
+ #hwm-world[data-gas=true][data-tall=true][data-tab=results]:not([data-expanded=true]) .w-stage-bottom{display:none}
+ #hwm-world[data-gas=true][data-tall=true][data-tab=results]:not([data-expanded=true]) .w-stage:has(#w-regions) #w-frame.w-frame{bottom:4px}
+ @container(min-height:265px){
+  #wga-top [role=group] button,#w-gas button{min-height:32px}
+  #w-gas .wga-tool{width:32px}
+  #wga-controls [data-w=ga-play]{width:40px}
+ }
+}

@@ -3523,7 +3523,7 @@ def test_whole_body_gas_tracks_one_cycle_and_keeps_scale_changes_local(staged_pa
     tap("ga-play")
     tap("ga-dots")
     assert not gas()["markers"] and not gas()["playing"]
-    for width, height in [(320, 586), (390, 844), (768, 1024), (844, 390), (963, 720)]:
+    def check_controls(width, height):
         page.set_viewport_size({"width": width, "height": height})
         page.wait_for_function("""() => {
           const root = document.getElementById('w-gas');
@@ -3533,6 +3533,22 @@ def test_whole_body_gas_tracks_one_cycle_and_keeps_scale_changes_local(staged_pa
                 e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
           });
         }""")
+
+    for width, height in [(320, 586), (390, 844), (768, 1024), (844, 390), (963, 720)]:
+        check_controls(width, height)
+    check_controls(390, 844)
+    tap("tab-results")
+    page.wait_for_selector('#hwm-world[data-tall="true"]')
+    for width, height in [(320, 541), (768, 1024), (390, 844)]:
+        check_controls(width, height)
+        assert page.evaluate("""() => document.querySelector('#wga-dock').getBoundingClientRect().bottom
+            <= document.querySelector('#hwm-world .w-right').getBoundingClientRect().top""")
+    tap("ga-peak")
+    tap("ga-play")
+    page.wait_for_function(api + ".gas.state.phase !== .41")
+    tap("ga-play")
+    tap("ga-end")
+    assert gas()["state"]["balance"]["storedO"] == pytest.approx(0)
     tap("ga-close")
     assert not gas() and page.evaluate(api + ".minute") == 45
     assert not page.evaluate(api + ".shaderErrors")
