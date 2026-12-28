@@ -6,6 +6,15 @@ abstracts, personal measurements, affiliation details or licensed article
 figures are included. A bibliographic match establishes identity. It
 does not establish scientific validity or a treatment effect.
 
+## Walking pressure literature added on 2026-12-28
+
+The [two-pace pressure study](../../docs/research/pressure.html) uses five
+papers for background on speed, repeatability, measurement systems and
+the timing of insole inputs. Their reported results do not train this
+model. We matched the publication IDs and titles against the archived
+Europe PMC search records, PubMed records and Crossref titles. The five
+PubMed records showed no linked correction or retraction in that check.
+
 ## Seoul park maps added on 2026-12-26
 
 The two [Han River scenes](../atlas/HAN_PARKS.md) use ESA WorldCover and
