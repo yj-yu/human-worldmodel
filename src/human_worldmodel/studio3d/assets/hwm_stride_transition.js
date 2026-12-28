@@ -181,13 +181,15 @@
         stance: a === b ? a.markers[markers.length].stance : lift < 0.001,
       });
     }
-    if (a === b) return { ...a, bones, markers, coordinates: coordinates(bones) };
+    // Keep one set of shoulder, thigh and finger weights across the whole
+    // motion. Changing the exterior mesh binding halfway through a blend
+    // would jump the skin even though every joint is continuous.
+    const body = { bones, markers, coordinates: coordinates(bones), motionSkin: true };
+    if (a === b) return { ...a, ...body };
     const source = t < 0.5 ? a || b : b || a;
     const curl = (a?.running ? 1 - t : 0) + (b?.running ? t : 0);
     return {
-      bones,
-      markers,
-      coordinates: coordinates(bones),
+      ...body,
       signal: new Float32Array(R.sites.length).fill(-1),
       running: curl >= 0.5,
       curl,

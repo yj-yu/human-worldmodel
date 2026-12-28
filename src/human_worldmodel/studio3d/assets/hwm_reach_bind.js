@@ -231,7 +231,7 @@
   }
   function binding(layer, pose) {
     const reference = layer.bindSource ?? layer;
-    return pose?.riding ? riderBind(reference) : bind(reference, pose?.running);
+    return pose?.riding ? riderBind(reference) : bind(reference, pose?.motionSkin || pose?.running);
   }
   // A circular horizontal free surface intersects the tilted cylindrical
   // wall in an ellipse. Set height in local coordinates before skinning.

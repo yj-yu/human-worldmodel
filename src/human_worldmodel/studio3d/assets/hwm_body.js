@@ -1431,7 +1431,7 @@
         // Keep the more expensive optical material off the common path.
         const mesh = s.voidFrame
           ? (lumen ??= material(gl, vs(), fs(false, null, true)))
-          : programForPose(animated, s.pose?.riding ? 2 : s.pose?.running ? 1 : 0);
+          : programForPose(animated, s.pose?.riding ? 2 : s.pose?.motionSkin || s.pose?.running ? 1 : 0);
         gl.useProgram(mesh.program);
         gl.uniformMatrix3fv(mesh.uRot, false, f.m);
         gl.uniform4fv(mesh.uFrame, transform);

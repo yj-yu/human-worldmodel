@@ -89,6 +89,31 @@ for (const [a, b] of [...groups.map((_, i) => [null, i]), [1, 4], [4, 5], [6, 3]
     assert.deepEqual(q.bones, copy);
   }
 }
+// Moving to the running bind at the midpoint used to displace the
+// exterior by centimetres while the bone endpoints remained unchanged.
+const still = null,
+  walk = sample(4, 53.5),
+  jog = sample(6, 53.5);
+for (const [p, q] of [
+  [still, jog],
+  [walk, jog],
+  [jog, walk],
+  [jog, still],
+]) {
+  for (const layer of surface) {
+    const points = (t) => H.deform(layer, H.walk(T.join(p, q, t))).vertices;
+    const before = points(0.5 - 1e-7).slice(),
+      after = points(0.5 + 1e-7);
+    let worst = 0;
+    for (let i = 0; i < before.length; i += 12) {
+      const x = before[i] - after[i],
+        y = before[i + 1] - after[i + 1],
+        z = before[i + 2] - after[i + 2];
+      worst = Math.max(worst, x * x + y * y + z * z);
+    }
+    assert.ok(Math.sqrt(worst) < 1e-6, 'skin follows the transition within one micrometre');
+  }
+}
 const e = D.makeEvent;
 const run = D.plan({}, [
   e('meal'),
