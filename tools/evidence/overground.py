@@ -35,7 +35,7 @@ RATE = 100
 FREQUENCY = 1500
 
 
-def trials(folder):
+def trials(folder, *, platforms=False, conditions=CONDITIONS):
     """Re-use one temporary filename. Treat archive names only as metadata."""
     import ezc3d
 
@@ -49,8 +49,10 @@ def trials(folder):
             person, condition, _ = Path(name).stem.split("_")
             if condition not in CONDITIONS:
                 raise ValueError("Unexpected condition")
+            if condition not in conditions:
+                continue
             source.write_bytes(archive.read(name))
-            yield person, condition, ezc3d.c3d(str(source))
+            yield person, condition, ezc3d.c3d(str(source), extract_forceplat_data=platforms)
 
 
 def events(params, side):

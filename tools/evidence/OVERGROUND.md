@@ -108,6 +108,8 @@ curl -fL https://ndownloader.figshare.com/files/22295019 -o overground/sch-v8.zi
 python "$tools/overground.py" overground --check
 ```
 
+For the separate matched-contact analysis of paths under each foot, see [pressure centre transfer](SOLE_PATH.md). That analysis uses a different inclusion rule, follows each plate on its own stance clock and keeps one reference per side.
+
 ## What the 3D walkway displays
 
 An additional, **descriptive** analysis of the same files supplies the
