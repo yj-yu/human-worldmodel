@@ -211,6 +211,7 @@
         ${[
           ['heart', '심장 내부', 'Heart'],
           ['gas', '폐포와 기체 교환', 'Gas exchange'],
+          ['oral', '식사 표식', 'Meal tracer'],
           ['tubule', '근위세뇨관', 'Renal tubule'],
           ['pulse', '맥파', 'Pulse'],
           ['flow', '혈류 분배', 'Blood flow'],
@@ -288,6 +289,8 @@
     const oxygenMode = () => S.MuscleOxygenView.active(st);
     const thermal = S.ThermalView.create(host, st, actions);
     const thermalMode = () => S.ThermalView.active(st);
+    const oral = S.OralView.create(host, st, actions, (key, pose) => center(body.find(key), pose), render);
+    const oralMode = () => S.OralView.active(st);
     const response = S.BodyResponseView.create(host, st, actions, (key, pose) => center(body.find(key), pose), render);
     const responseMode = () => S.BodyResponseView.active(st);
     const voidView = S.VoidView.create(host, st, actions, render);
@@ -297,8 +300,9 @@
     const tubule = S.TubuleView.create(host, st, actions, render);
     const tubuleMode = () => S.TubuleView.active(st);
     const microscope = () => tubuleMode() || gas.micro();
-    const adjacentMode = () => tubuleMode() || gasMode() || voidMode() || responseMode() || thermalMode() || oxygenMode() || handMode();
+    const adjacentMode = () => oralMode() || tubuleMode() || gasMode() || voidMode() || responseMode() || thermalMode() || oxygenMode() || handMode();
     const adjacent = () => {
+      if (oralMode()) return oral;
       if (tubuleMode()) return tubule;
       if (gasMode()) return gas;
       if (voidMode()) return voidView;
@@ -324,6 +328,7 @@
       if (st.organs) return organs.volume(left) ?? end;
       if (left) return end;
       if (voidMode()) return voidView.bladder();
+      if (oralMode()) return oral.bladder();
       if (responseMode()) return response.bladder();
       if (st.sequence && sequence.inset.beforeVoid()) {
         const sample = run.samples.find((s) => s.at === st.minute);
@@ -543,7 +548,7 @@
       const current =
         st.multi || st.section || st.pair || st.organs || st.lens || st.stride || st.sequence || st.reach
           ? null
-          : gasMode() ? 'chest' : tubuleMode() || voidMode() ? 'tract' : responseMode() ? 'response' : thermalMode()
+          : gasMode() ? 'chest' : oralMode() ? 'digest' : tubuleMode() || voidMode() ? 'tract' : responseMode() ? 'response' : thermalMode()
             ? 'thermal'
             : oxygenMode()
               ? 'oxygen'
@@ -588,6 +593,7 @@
       host.dataset.hand = String(handMode());
       host.dataset.oxygen = String(oxygenMode());
       host.dataset.thermal = String(thermalMode());
+      host.dataset.oral = String(oralMode());
       host.dataset.response = String(responseMode());
       host.dataset.void = String(voidMode());
       host.dataset.gas = String(gasMode());
@@ -597,7 +603,7 @@
       button('motion').hidden = limbMode();
       host.dataset.digest = String(digestion.active());
       regions();
-      $('preset-name').textContent = tubuleMode() ? t('근위세뇨관', 'Proximal tubule') : gasMode() ? t('기체 교환', 'Gas exchange') : voidMode() ? t('배뇨 과정', 'Voiding') : responseMode() ? t('몸의 반응', 'Body response') : thermalMode()
+      $('preset-name').textContent = oralMode() ? t('식사 표식', 'Meal tracer') : tubuleMode() ? t('근위세뇨관', 'Proximal tubule') : gasMode() ? t('기체 교환', 'Gas exchange') : voidMode() ? t('배뇨 과정', 'Voiding') : responseMode() ? t('몸의 반응', 'Body response') : thermalMode()
         ? t('체온', 'Body heat')
         : oxygenMode()
           ? t('근육 산소', 'Muscle O₂')
@@ -791,6 +797,7 @@
       hand.tick();
       oxygen.tick((st.motion || coarse) && body.info().software);
       thermal.tick((st.motion || coarse) && body.info().software);
+      oral.tick();
       response.tick();
       voidView.tick();
       gas.tick(coarse);
@@ -949,7 +956,7 @@
               : limbMode() || stride.moving() || reaching || following
                 ? 34
                 : 220
-            : st.stride || st.reach || following || oxygenMode() || thermalMode() || responseMode() || voidMode() || gasMode() || tubuleMode()
+            : st.stride || st.reach || following || oxygenMode() || thermalMode() || oralMode() || responseMode() || voidMode() || gasMode() || tubuleMode()
               ? 16
               : 34)
       ) {
@@ -1159,6 +1166,10 @@
     };
     const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     function pick(x, y) {
+      if (oralMode() && oral.locate(x, y)) {
+        render();
+        return null;
+      }
       if (tubuleMode()) {
         tubule.locate(x, y);
         render();
@@ -1182,7 +1193,7 @@
       return choosePart(p);
     }
     function choosePart(p) {
-      if (thermalMode() || responseMode() || voidMode() || gasMode() || tubuleMode()) {
+      if (thermalMode() || oralMode() || responseMode() || voidMode() || gasMode() || tubuleMode()) {
         study().pick(p);
         render();
         return p;
@@ -1453,6 +1464,7 @@
         tubule.slider(input) ||
         gas.slider(input) ||
         voidView.slider(input) ||
+        oral.slider(input) ||
         response.slider(input) ||
         thermal.slider(input) ||
         oxygen.slider(input) ||
@@ -1561,6 +1573,7 @@
       const openingTubule = k === 'tu-open';
       const openingGas = k === 'ga-open';
       const openingVoid = k === 'vo-open';
+      const openingOral = k === 'ol-open';
       const openingResponse = k === 'rx-open';
       const openingThermal = k === 'ht-open';
       const openingPair = k === 'pace-open';
@@ -1576,6 +1589,7 @@
         openingTubule ||
         openingGas ||
         openingVoid ||
+        openingOral ||
         openingResponse ||
         openingThermal ||
         openingOxygen ||
@@ -1592,7 +1606,7 @@
         if (st.reach) command('reach-stop');
         if (st.sequence) command('sequence-stop');
         const route = artery ? pulse.route(artery[1]) : null;
-        const openingLimb = openingCalf || openingHand || openingOxygen || openingThermal || openingResponse || openingVoid || openingGas || openingTubule;
+        const openingLimb = openingCalf || openingHand || openingOxygen || openingThermal || openingOral || openingResponse || openingVoid || openingGas || openingTubule;
         if (!st.studyMode || pulseMode() || limbMode() || openingLimb)
           preset(openingLimb ? 'state' : 'chest');
         fitted = null;
@@ -1603,6 +1617,7 @@
           if (openingTubule) tubule.open();
           else if (openingGas) gas.open();
           else if (openingVoid) voidView.open();
+          else if (openingOral) oral.open(fromGait);
           else if (openingResponse) response.open(fromGait);
           else if (openingThermal) thermal.open(fromGait);
           else if (openingOxygen) oxygen.open(fromGait);
@@ -1617,6 +1632,7 @@
         tubule.command(k) ||
         gas.command(k) ||
         voidView.command(k) ||
+        oral.command(k) ||
         response.command(k) ||
         thermal.command(k) ||
         oxygen.command(k) ||
@@ -1931,6 +1947,7 @@
         hand: hand.info(),
         oxygen: oxygen.info(),
         thermal: thermal.info(),
+        oral: oral.info(),
         response: response.info(),
         voidReplay: voidView.info(),
         tubule: tubule.info(),
@@ -1962,6 +1979,7 @@
         voidView.dispose();
         tubule.dispose();
         gas.dispose();
+        oral.dispose();
         response.dispose();
         airflow.dispose();
         multi.dispose();

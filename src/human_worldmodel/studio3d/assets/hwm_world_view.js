@@ -655,6 +655,7 @@
             ${S.MuscleOxygenView.markup(t)}
             ${S.ThermalView.markup(t)}
             ${S.BodyResponseView.markup(t)}
+            ${S.OralView.markup(t)}
             ${S.VoidView.markup(t)}
             ${S.GasView.markup(t)}
             ${S.TubuleView.markup(t)}
@@ -703,6 +704,7 @@
           <section id="w-tubuleBoard" hidden aria-label="${t('콩팥 포도당 수지', 'Renal glucose balance')}"></section>
           <section id="w-gasBoard" hidden aria-label="${t('호흡 기체 수지', 'Breath gas balance')}"></section>
           <section id="w-voidBoard" hidden aria-label="${t('배출액 분석', 'Sample analysis')}"></section>
+          <section id="w-oralBoard" hidden aria-label="${t('식사 표식과 시료', 'Meal tracer and sample')}"></section>
           <section id="w-responseBoard" hidden aria-label="${t('몸의 반응과 기여량', 'Body response and contributions')}"></section>
           <section id="w-abBoard" hidden aria-label="${t('두 환경 비교 결과', 'Climate comparison results')}"></section>
           <div class="w-row w-head w-vitals-heading"><h2>${t('신체 상태', 'Body state')}</h2>

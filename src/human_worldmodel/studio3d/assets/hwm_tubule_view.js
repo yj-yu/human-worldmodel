@@ -155,6 +155,7 @@
       ${row(t('미량 배설에서', 'From trace'), 'mixedTrace')}
       ${row(t('포화 배설에서', 'From overflow'), 'mixedOverflow')}
       <p id="wtu-delay"></p>
+      ${btn('ol-open', t('원래 일정에서 식사 표식 보기', 'Trace a meal on the original day'), icon('glucose', 13) + t('식사 표식', 'Meal tracer'))}
       <div class="wtu-row">${button('source', t('이 시료에 포도당을 가장 많이 보탠 분', 'Minute contributing most glucose to this sample'))}
       ${button('return', t('선택했던 시료로 돌아가기', 'Back to selected sample'), icon('undo', 13) + t('시료로', 'Back'))}
       ${button('download', t('시료에 들어온 양을 분별로 저장', 'Save contributions by minute'), 'CSV')}</div>

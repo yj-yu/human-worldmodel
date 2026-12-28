@@ -145,6 +145,9 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     for name in ("hand_data", "hand_mesh", "muscle_oxygen_data", "muscle_oxygen_mesh", "arch_mesh"):
         assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
     assert sources["hwm_urinary_data.js"] == "hwm_body_geometry.js"
+    for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js"):
+        assert sources[name] == "hwm_micro_geometry.js"
+    assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js"):
         assert sources[name].startswith("hwm_tables_")
     assert sources["hwm_hand_view.js"] != "hwm_body_geometry.js"
@@ -3438,6 +3441,115 @@ def test_whole_body_response_replays_inputs_at_one_clock_and_keeps_the_void_samp
     assert page.evaluate(api + ".tract") and page.locator("#w-responseBoard").is_hidden()
     assert not page.evaluate(api + ".shaderErrors")
     assert not requests and not any(event.is_set() for event in started.values())
+
+
+def test_whole_body_meal_tracer_distinguishes_origin_and_effect_in_one_void(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/label", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#w-oral:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    page.wait_for_function(api + ".oral?.site === 'blood'")
+    requests = []
+    errors = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.context.set_offline(True)
+
+    def state():
+        return page.evaluate(api + ".oral")
+
+    def tap(k):
+        page.locator(f'#hwm-world [data-w="{k}"]:visible').first.click()
+
+    def prompt(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_function("!document.querySelector('#w-prompt').value")
+
+    def seek(k, value):
+        page.locator("#wol-" + k).evaluate(
+            "(el,v)=>{el.value=v; el.dispatchEvent(new Event('input',{bubbles:true}))}", value
+        )
+
+    original = page.text_content("#w-events")
+    assert state()["minute"] == 45 and state()["track"]
+    tap("ol-motion")
+    page.wait_for_function(api + ".oral?.phase !== 16")
+    tap("ol-motion")
+    assert state()["minute"] == 45 and not state()["motion"]
+    assert page.text_content("#w-events") == original
+    prompt("초코파이 한 상자 먹고 한 시간 뒤에 소변, 포도당 추적 보여줘")
+    f = state()
+    assert f["minute"] == 80 and f["site"] == "sample"
+    assert f["meals"] == 1 and f["bites"] == 12
+    assert f["sample"]["mgDl"] == pytest.approx(5.97533155990429)
+    assert f["marked"]["mg"] == pytest.approx(3.91955577662416)
+    assert f["difference"] == pytest.approx(3.23872375824308)
+    assert f["high"] == pytest.approx(5.63902375824306)
+    assert f["low"] == pytest.approx(0)
+    assert f["fraction"] == pytest.approx(0.3999732919532)
+    assert page.is_visible("#wol-warning") and page.is_visible("#wol-caution")
+    assert page.url == base + "#world/label"
+    original = page.text_content("#w-events")
+    tap("ol-piece-0")
+    first = state()
+    assert first["marked"]["mg"] == pytest.approx(0.458003951732)
+    assert first["to"] == pytest.approx(1 / 12)
+    tap("ol-piece-11")
+    assert state()["marked"]["mg"] < first["marked"]["mg"]
+    assert int(page.input_value("#wol-from")) == 91
+    assert int(page.input_value("#wol-to")) == 100
+    tap("ol-all")
+    assert int(page.input_value("#wol-from")) == 0
+    assert int(page.input_value("#wol-to")) == 100
+    seek("rate", 5)
+    assert state()["marked"]["mg"] == pytest.approx(3.2774136709)
+    assert state()["sample"] == f["sample"] and state()["difference"] == f["difference"]
+    tap("ol-reset")
+    tap("ol-lumen")
+    page.wait_for_function(api + ".oral?.probe?.visible")
+    inside = state()["probe"]
+    assert inside["origin"] == 46 and inside["arrival"] == 51 and inside["last"] == 75
+    assert inside["counts"] == [80, 85, 35]
+    assert inside["marked"] == pytest.approx(0.227511277225)
+    assert inside["total"] == pytest.approx(0.284987491931)
+    seek("bin", 33)
+    assert state()["probe"]["origin"] == 33 and state()["minute"] == 80
+    tap("ol-source-before")
+    assert state()["probe"]["arrival"] is None
+    assert state()["probe"]["total"] == pytest.approx(4.16052)
+    tap("ol-source-max")
+    with page.expect_download() as saved:
+        tap("ol-csv")
+    with saved.value.path().open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 81
+    assert sum(float(row["marked_to_target_mg"]) for row in rows) == pytest.approx(f["marked"]["mg"])
+    assert float(rows[-1]["whole_meal_delta_mg"]) == pytest.approx(f["difference"])
+    assert page.text_content("#w-events") == original
+    seek("bin", 37)
+    tap("ol-piece-11")
+    pinned = state()
+    assert pinned["probe"]["origin"] == 37
+    tap("locale")
+    page.wait_for_function(api + ".oral?.probe?.visible")
+    assert state()["minute"] == 80 and state()["marked"] == pinned["marked"]
+    assert state()["probe"] == pinned["probe"]
+    assert "Meal tracer" in page.text_content("#wol-top")
+    tap("ol-all")
+    assert state()["probe"]["origin"] == 37 and state()["marked"] == f["marked"]
+    tap("ol-source-max")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_function(api + ".oral?.size[0] <= 390")
+    assert page.is_visible("#wol-bars") and state()["probe"]["visible"]
+    tap("ol-source-go")
+    assert state() is None and page.evaluate(api + ".minute") == 46
+    assert page.url == base + "#world/tubule"
+    assert not errors and not requests and not any(event.is_set() for event in started.values())
 
 
 def test_whole_body_tubule_links_tissue_and_transporter_to_one_conserved_sample(staged_page):

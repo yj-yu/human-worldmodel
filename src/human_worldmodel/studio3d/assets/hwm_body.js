@@ -703,7 +703,7 @@
     uniform int uHeat;
     uniform bool uHeatBlend;
     uniform vec4 uHeatColor[17];
-    uniform bool uResponse;
+    uniform int uResponse;
     uniform vec4 uResponseSignal[12];
     // One four-bit landmark code per original anatomy id.
     uniform highp uvec4 uTissues[128];
@@ -924,7 +924,7 @@
             c=mix(c,vec3(.88,.98,1.),.92*band);
           }
         }
-        if(uResponse&&!prop){
+        if(uResponse!=0&&!prop){
           // Signed signals follow the same IDs in motion. Keep the highlights
           // and material relief rather than replacing tissue with a flat color.
           int id=int(round(tag[i].x*255.))+int(round(tag[i].y*255.))*256;
@@ -938,6 +938,15 @@
           vec3 clear=mix(quiet,c,s.z*(.15+.40*extent));
           vec3 hot=dye*(.12+1.16*l)+.24*c;
           c=mix(clear,hot,extent*(.57+.17*s.y));
+          if(uResponse==2){
+            // A passive mark shares the existing per-mesh ID buffer.
+            // Explicit unmarked mass is blue. Untracked tissue stays quiet.
+            float part=sqrt(clamp(s.x,0.,1.));
+            dye=mix(vec3(.19,.61,.85),vec3(1.,.62,.11),part);
+            float lum=.10+1.16*l;
+            c=mix(quiet,dye*lum+quiet*.15,s.z*(.72+.18*s.y));
+            extent=part;
+          }
           if(s.y>.5){
             // Identify boundaries in the nearest sample of the same layer.
             float edge=0.;
@@ -1540,7 +1549,7 @@
         gl.uniform1i(mix.uSite, s.spot?.target || 0);
         gl.uniform1i(mix.uArterialOnly, s.arterialOnly ? 1 : 0);
         gl.uniform4fv(mix.uArch, s.arch || [0, 0, 0, 0]);
-        gl.uniform1i(mix.uResponse, s.response ? 1 : 0);
+        gl.uniform1i(mix.uResponse, s.response?.oral ? 2 : s.response ? 1 : 0);
         if (s.response) {
           gl.uniform4uiv(mix.uTissues, s.response.words);
           gl.uniform4fv(mix.uResponseSignal, s.response.signals);
@@ -2084,7 +2093,20 @@
           g = (g * (1 - opacity) + color[1] * tint) * (1 - band) + 250 * band;
           b = (b * (1 - opacity) + color[2] * tint) * (1 - band) + 255 * band;
         }
-        if (s.response && !prop) {
+        if (s.response?.oral && !prop) {
+          const {signals,codes}=s.response,
+            k=4*codes[buffer.ids[t]],
+            part=Math.sqrt(Math.min(1,Math.max(0,signals[k]))),
+            selected=signals[k+1],
+            blend=signals[k+2]*(.72+.18*selected),
+            dim=1-.36*signals[k+3]*(1-selected),
+            gray=.27*r+.6*g+.13*b,
+            lum=(25.5+1.16*gray)*blend,
+            quiet=1-.85*blend;
+          r=dim*(quiet*(.54*gray+5)+lum*(.19+.81*part));
+          g=dim*(quiet*(.77*gray+12)+lum*(.61+.01*part));
+          b=dim*(quiet*(.91*gray+20)+lum*(.85-.74*part));
+        } else if (s.response && !prop) {
           const signals = s.response.signals,
             k = 4 * s.response.codes[buffer.ids[t]],
             value = signals[k],

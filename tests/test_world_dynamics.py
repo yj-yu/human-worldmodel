@@ -181,6 +181,10 @@ def test_whole_body_response_balances_across_event_subsets_and_tissues() -> None
     subprocess.run(["node", str(Path(__file__).with_name("world_body_response.cjs"))], check=True, timeout=60)
 
 
+def test_oral_lumen_projection_preserves_the_mixed_sample_and_its_history() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_oral_lumen.cjs"))], check=True, timeout=60)
+
+
 def test_whole_body_tubule_scales_renal_surfaces_and_transporter_coordinates() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_tubule_mesh.cjs"))], check=True, timeout=60)
 

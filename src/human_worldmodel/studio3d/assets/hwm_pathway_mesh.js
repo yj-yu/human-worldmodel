@@ -324,5 +324,5 @@
   function surface(parts, detail = new Map()) {
     return assemble(B.anatomy(), parts, detail);
   }
-  S.PathwayMesh = Object.freeze({ build, comparisonLayers, rig, pose, signal, shifted, sections, surface });
+  S.PathwayMesh = Object.freeze({ build, comparisonLayers, rig, pose, signal, shifted, sections, routes, surface });
 })(globalThis);

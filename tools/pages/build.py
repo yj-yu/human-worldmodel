@@ -112,14 +112,24 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         "hwm_pulse_mesh.js", "hwm_achilles_mesh.js", "hwm_hand_mesh.js", "hwm_arch_mesh.js",
         "hwm_muscle_oxygen_mesh.js", "hwm_muscle_oxygen_data.js",
         "hwm_gait_data.js", "hwm_walkway_motion.js",
+        "hwm_pathway_mesh.js", "hwm_wrist_mesh.js", "hwm_thermal_mesh.js",
         "hwm_achilles_data.js", "hwm_achilles_speeds.js", "hwm_hand_data.js",
     }
-    paired = {name for name, _ in scripts} >= body
-    tables = table_groups(
-        [(n, data) for n, data in scripts if not paired or n not in body], limit
-    )
-    if paired:
-        tables.update(dict.fromkeys(body, "hwm_body_geometry.js"))
+    # Bundle stable microscopic geometry with the standalone islet array.
+    # Keep these bytes out of the small code packs and the much larger
+    # whole-body asset. A view edit should invalidate neither geometry pack.
+    micro = {
+        "hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js",
+        "hwm_gas_mesh.js", "hwm_tubule_mesh.js", "hwm_sglt2_mesh.js", "hwm_micro_mesh.js",
+        "hwm_void_mesh.js",
+    }
+    available = {name for name, _ in scripts}
+    fixed = {}
+    for group, target in ((body, "hwm_body_geometry.js"), (micro, "hwm_micro_geometry.js")):
+        if group <= available:
+            fixed.update(dict.fromkeys(group, target))
+    tables = table_groups([(n, data) for n, data in scripts if n not in fixed], limit)
+    tables.update(fixed)
     isolated = {name for name, data in scripts if name not in tables and len(data) >= standalone}
     # Leave the compact packs alone for small builds. If a larger studio
     # spills out of its initial request budget, grow in 256 KiB increments.
