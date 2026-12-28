@@ -34,6 +34,7 @@
     ['땀샘', 'Sweat'],
     ['바람', 'Fan'],
     ['실측', 'Data'],
+    ['두 환경 비교', 'Compare climates'],
   ];
   const captions = {
     layers: [
@@ -80,6 +81,7 @@
     const key = (k, ko, en, html, attr) => btn('ht-' + k, t(ko, en), html, '', attr);
     const select = (id, ko, en, options) =>
       `<select id="wht-${id}" title="${t(ko, en)}" aria-label="${t(ko, en)}">${options.map(([v, s]) => `<option value="${v}">${s}</option>`).join('')}</select>`;
+    const ab = S.HeatPairView.markup(t);
     const ring = (id, color) =>
       `<g id="wht-${id}" stroke="${color}"><circle r="10" fill="#0b233c35"/><circle r="4.3" fill="${color}" stroke="#142131" stroke-width="1.9"/></g>`;
     const unit = (id) =>
@@ -87,7 +89,7 @@
     return `<section hidden id="w-thermal" aria-label="${t('17개 부위의 체온과 열 교환', 'Regional temperatures and heat exchange')}">
       <div id="wht-top">
         <strong>${icon('heat', 17)}${t('체온', 'Body heat')}</strong>
-        <div id="wht-modes">${H.modes.map((k, i) => key('mode-' + k, ...tabs[i])).join('')}</div>
+        <div id="wht-modes">${H.modes.map((k, i) => key('mode-' + k, ...tabs[i], k === 'compare' ? 'A/B' : '')).join('')}</div>
         <div><span id="wht-basepaper">${research(t, 'thermal')}</span><span id="wht-paper" hidden>${research(t, 'scapula')}</span>${key('wide', '화면 확장', 'Expand view', icon('arrow', 14))}</div>
       </div>
       ${S.PatchStudy.markup(t)}
@@ -126,6 +128,7 @@
       </div>
       <div id="wht-dock">
         <div id="wht-totals">${Array.from({ length: 4 }, (_, i) => `<div id="wht-k${i}"><small></small><b></b></div>`).join('')}</div>
+        ${ab.summary}
         <div id="wht-series">
           <svg id="wht-chart" width="100%" height="100%" viewBox="0 0 500 56" aria-hidden="true" preserveAspectRatio="none"></svg>
           <div id="wht-times"><span></span><span></span><span></span></div>
@@ -163,6 +166,7 @@
           ${key('collar', '목 보온 전환', 'Toggle collar')}
           ${key('configure', '열 모델 설정', 'Thermal settings', icon('sliders', 14) + t('설정', 'Edit'))}
         </div>
+        ${ab.tools}
         <div id="wht-config" hidden>
           <div>
             <label>${t('의복', 'Clothes')} ${select(
@@ -216,6 +220,15 @@
     };
     const on = (k, v) => buttons[k].setAttribute('aria-pressed', String(v));
     const gland = S.SweatView.create(ui, buttons, t, st);
+    const ab = S.HeatPairView.create(ui, buttons, st, actions, host.querySelector('#w-abBoard'));
+    const prompt = host.querySelector('#w-prompt');
+    const originalHint = prompt.placeholder;
+    const example = t(
+      '33도에서 습도 40%와 70%를 15분 비교해줘',
+      'Compare 40% vs 70% humidity at 33°C for 15 min',
+    );
+    const comparing = () => mode === 'compare';
+    const leftView = () => (comparing() ? st.view : orbit);
     const initial = () => ({ ...B.initialView(), yaw: -0.18, pitch: -0.022 });
     const minutes = t('분', ' min');
     let mode = 'layers',
@@ -301,16 +314,22 @@
     }
     function close() {
       gland.clean();
+      ab.reset();
+      prompt.placeholder = originalHint;
       lab = false;
       st.motion = originalMotion;
       st.thermalRoute = '';
       added = windowAt = day = wind = run = record = frame = context = track = pose = probe = null;
       st.part = null;
     }
-    function changeMode(next) {
+    function changeMode(next, request = null) {
       const patch = next === 'patch';
+      const previous = mode;
       if (patch) next = 'sweat';
-      if (mode === next && lab === patch) return;
+      if (mode === next && lab === patch) {
+        if (comparing() && request) actions.setTime(ab.open(request));
+        return;
+      }
       const resume = (lab || patch) && sweating() && next === 'sweat';
       if (sweating() && mode !== next) gland.clean();
       lab = patch;
@@ -321,13 +340,15 @@
       st.motion = false;
       config = focus = false;
       side = 0;
-      if (studies()) {
+      if (comparing()) {
+        if (previous !== 'sweat') site = 3;
+      } else if (studies()) {
         trial = 'fan';
         block = 3;
         hypothesis = 'local';
         site = 1;
       } else if (sweating()) {
-        if (!resume) site = 3;
+        if (!resume && previous !== 'compare') site = 3;
       } else if (mode === 'fan') {
         site = target < 0 ? 1 : target;
         fan.at = Math.max(0, st.minute - 5);
@@ -342,9 +363,12 @@
             ? '/fan'
             : studies()
               ? '/records'
-              : '';
+              : comparing()
+                ? '/compare'
+                : '';
       fit();
       actions.layersChanged();
+      if (comparing()) actions.setTime(ab.open(request));
     }
     function valid(i) {
       return (
@@ -370,6 +394,7 @@
     function slider(el) {
       if (!active(st)) return false;
       if (lab) return gland.study.slider(el);
+      if (comparing() && ab.slider(el)) return true;
       if (el === ui.seek) {
         st.motion = false;
         if (studies()) block = el.valueAsNumber;
@@ -420,6 +445,15 @@
       if (k === 'motion') k = 'ht-play';
       if (!k.startsWith('ht-')) return false;
       k = k.slice(3);
+      if (k.startsWith('ab-') && comparing()) {
+        ab.command(k.slice(3), site, choose, (event, replace) => {
+          const result = actions.addHeat(event, event.at, replace);
+          if (!result) return;
+          added = result;
+          changeMode('sweat');
+        });
+        return true;
+      }
       if (k === 'mode-patch' || k === 'g-patch') {
         changeMode('patch');
         return true;
@@ -483,6 +517,7 @@
         block = Math.max(0, Math.min(record.series.length - 1, block + (k === 'prev' ? -1 : 1)));
       } else if (k === 'back') {
         if (lab) changeMode('sweat');
+        else if (comparing() && ab.editing()) ab.command('cancel');
         else if (weather || config) config = weather = false;
         else if (sweating() && gland.back()) return true;
         else if (focus || st.view.zoom !== 1 || orbit.zoom !== 1) {
@@ -514,6 +549,10 @@
         probe = { values: [r.observed, r.model], r };
         return;
       }
+      if (comparing()) {
+        probe = ab.compute(run, choices);
+        return;
+      }
       if (!day) {
         day = H.trace(run, choices);
         wind = null;
@@ -541,10 +580,15 @@
       const measured = studies(),
         limit = measured ? record.series.length - 1 : run.n;
       const point = measured ? block : st.minute;
-      const width = mode === 'fan' ? 30 : 120;
-      const a = measured
-        ? 0
-        : (windowAt ?? Math.max(0, Math.min(limit - width, point - Math.round(width * 0.45))));
+      const width = mode === 'fan' ? 30 : comparing() ? Math.max(60, ab.period().duration + 30) : 120;
+      // Pin the exposure window while comparing nearby points. A moving
+      // x axis would otherwise hide the beginning of a long trial.
+      const interval = comparing() ? ab.period() : null;
+      const desired =
+        interval && point >= interval.at - 15 && point <= interval.end + 15
+          ? interval.at - Math.floor((width - interval.duration) / 2)
+          : point - Math.round(width * 0.45);
+      const a = measured ? 0 : (windowAt ?? Math.max(0, Math.min(limit - width, desired)));
       const b = measured ? limit : Math.min(limit, a + width);
       const time = (x) => (measured ? 30 + 5 * x + minutes : at(run.start, x));
       const X = (x) => 6 + (488 * (x - a)) / (b - a);
@@ -558,8 +602,12 @@
           range[0].push(r.low[site]);
           range[1].push(r.high[site]);
         } else {
-          const p = sweating() ? { values: gland.values(i) } : H.pair(day, wind, mode, i, delta);
-          for (let j = 0; j < 2; j++) series[j].push(p.values[j]?.[site]);
+          const v = comparing()
+            ? ab.values(i)
+            : sweating()
+              ? gland.values(i)
+              : H.pair(day, wind, mode, i, delta).values;
+          for (let j = 0; j < 2; j++) series[j].push(v[j]?.[site]);
         }
       }
       const points = [...series.flat(), ...range.flat()].filter(Number.isFinite);
@@ -569,7 +617,15 @@
         low = 0;
         high = 1;
       }
-      const margin = Math.max(0.2, 0.06 * (high - low));
+      const gap = comparing() && ab.field() === 'gap';
+      if (gap) {
+        low = Math.min(0, low);
+        high = Math.max(0, high);
+      }
+      const margin = Math.max(
+        comparing() ? (S.HeatPair.moisture(ab.field()) ? 0.03 : 0.08) : 0.2,
+        0.06 * (high - low),
+      );
       low -= margin;
       high += margin;
       const Y = (y, j) => {
@@ -594,7 +650,12 @@
           svg += `<rect x="${X(x)}" width="${X(y) - X(x)}" height="56" fill="${color}" opacity=".15"/>`;
       };
       if (mode === 'fan') span(fan.at, fan.at + fan.duration, '#6fd5ff');
-      else if (!measured) {
+      else if (comparing()) {
+        const { at, end } = ab.period();
+        span(at, end, '#ad9afa');
+        if (gap)
+          svg += `<path d="M6 ${Y(0)}H494" stroke="#ced6d7" stroke-opacity=".65" stroke-dasharray="4 3"/>`;
+      } else if (!measured) {
         for (const e of run.events)
           if (e.kind === 'heat' || S.Dynamics.events[e.kind].exercise)
             span(e.at, e.at + e.duration, e.kind === 'heat' ? '#ff8650' : '#88baf5');
@@ -627,6 +688,9 @@
         exchange = mode === 'exchange';
       H.modes.forEach((k) => on('mode-' + k, k === mode));
       gland.toggle(sweating(), lab);
+      root.dataset.compare = String(comparing());
+      ab.toggle(comparing());
+      prompt.placeholder = comparing() ? example : originalHint;
       if (lab) return;
       for (const [i, o] of [...ui.site.options].entries()) {
         o.disabled = !valid(i) || (study && (i === 8 || i === 9));
@@ -644,7 +708,7 @@
       ui.sex.value = choices.sex;
       ui.fat.value = String(choices.fat);
       buttons.configure.hidden = buttons.collar.hidden = study;
-      buttons.change.hidden = study || breeze || exchange || sweating();
+      buttons.change.hidden = study || breeze || exchange || sweating() || comparing();
       if (sweating()) buttons.collar.hidden = !config;
       buttons.climate.hidden = study || breeze;
       on('change', delta);
@@ -679,7 +743,7 @@
             : t('분비관의 흐름과 동작 재생', 'Play duct flow and movement'),
         );
       ui.config.hidden = !config;
-      ui.series.hidden = config || weather;
+      ui.series.hidden = config || weather || (comparing() && ab.editing());
       ui.weather.hidden = !weather;
       if (weather)
         set(
@@ -696,6 +760,13 @@
         set(x.lastElementChild, value);
       };
       ui.alert.hidden = !probe.blocked;
+      if (comparing()) {
+        ab.describe(probe, site, name(site));
+        ui.hint.hidden = true;
+        readings();
+        if (!ab.editing()) graph();
+        return;
+      }
       const data = probe.values.map((v) => v?.[site]);
       for (const [i, card] of [ui.first, ui.last].entries()) {
         const v = data[i],
@@ -880,6 +951,7 @@
         delta,
         weather,
         appended(),
+        ab.signature(),
       ].join('/');
       if (id !== signature) {
         compute();
@@ -928,7 +1000,10 @@
         reserved += ui.section.offsetWidth;
         gland.draw();
       }
-      const build = (i) => M.material(mode, i, probe.values[i], site, pose, delta);
+      const build = (i) =>
+        comparing()
+          ? ab.material(i, probe.values[i], site, pose)
+          : M.material(mode, i, probe.values[i], site, pose, delta);
       frame = sweating() ? [build(0)] : [build(0), build(1)];
       if (lab) {
         frame[0].levels = [0.83, 0.83, 0.42, 0.5, 0, 0, 0, 0];
@@ -936,7 +1011,7 @@
       }
       if (light) {
         for (const f of frame) if (f.regional?.tissue === 1) f.levels = [1, 0, 0, 0.7, 0, 0, 0, 0];
-        if (mode === 'layers') frame[1].levels = [0.1, 0.92, 0.42, 0, 0.96, 0, 0, 0];
+        for (const f of frame) if (f.regional?.tissue === 2) f.levels = [0.1, 0.92, 0.42, 0, 0.96, 0, 0, 0];
       }
     }
 
@@ -979,7 +1054,7 @@
     }
     function camera(w, h) {
       if (dual()) {
-        const v = aim(orbit, w, h);
+        const v = aim(leftView(), w, h);
         context = { view: { ...frame[0], camera: v }, projection: B.frame(v, w, h) };
       } else context = null;
       return aim(st.view, w, h);
@@ -1016,6 +1091,13 @@
         button.hidden = k == null;
         if (k == null) continue;
         const v = probe.values[side][k];
+        if (comparing()) {
+          const value = ab.format(v);
+          set(button.firstElementChild, name(k));
+          set(button.lastElementChild, value);
+          title(button, name(k) + ' · ' + (side ? 'B ' : 'A ') + value + ' ' + ab.unit());
+          continue;
+        }
         const unit = M.scales[mode][side].unit;
         const number = activeDelta ? sign(v, 2) : show(v, flux ? 0 : 2);
         set(button.firstElementChild, name(k));
@@ -1034,7 +1116,7 @@
         h >= 245 &&
         others.length > 0 &&
         st.view.zoom < 1.23 &&
-        orbit.zoom < 1.23 &&
+        leftView().zoom < 1.23 &&
         !track?.group.riding;
       ui.traces.hidden = !visible;
       const start = ui.cards.offsetHeight + 46,
@@ -1161,11 +1243,74 @@
         budget: probe.budget,
         study: studies() ? { trial, hypothesis, block, minute: probe.r.minute, n: record.n } : null,
         anchor: marker(),
-        yaw: orbit.yaw,
-        zoom: orbit.zoom,
+        comparison: comparing() ? ab.info(probe, site) : null,
+        yaw: leftView().yaw,
+        zoom: leftView().zoom,
       };
     }
+    // Preserve controls during a language change. Do not keep old DOM nodes,
+    // time series or a second copy of the person's day in the renderer.
+    function snapshot() {
+      if (!active(st)) return null;
+      return {
+        mode,
+        site,
+        lab,
+        focus,
+        config,
+        phase,
+        originalMotion,
+        added,
+        weather,
+        delta,
+        posterior,
+        orbit,
+        side,
+        trial,
+        hypothesis,
+        block,
+        choices,
+        fan,
+        target,
+        gland: gland.snapshot(),
+        ab: ab.snapshot(),
+        inputs: Object.fromEntries(
+          [...root.querySelectorAll('input[type=number]')].map((el) => [el.id, el.value]),
+        ),
+      };
+    }
+    function restore(state) {
+      ({
+        mode,
+        site,
+        lab,
+        focus,
+        config,
+        phase,
+        originalMotion,
+        added,
+        weather,
+        delta,
+        posterior,
+        orbit,
+        side,
+        trial,
+        hypothesis,
+        block,
+        choices,
+        fan,
+        target,
+      } = state);
+      for (const [id, value] of Object.entries(state.inputs)) root.querySelector('#' + id).value = value;
+      gland.restore(state.gland);
+      ab.restore(state.ab);
+      track = studies() || lab ? null : S.WorldStride.sample(st.result.current, st.minute);
+    }
     return {
+      snapshot,
+      restore,
+      compare: (request) => changeMode('compare', request),
+      dispose: gland.clean,
       tick,
       open,
       close,
@@ -1181,9 +1326,9 @@
       info,
       dual,
       bodyAt,
-      orbit: () => orbit,
+      orbit: leftView,
       projection: () => context?.projection,
-      resetOrbit,
+      resetOrbit: () => (comparing() ? fit() : resetOrbit()),
       reference: () => context?.view,
       options: () => (active(st) ? frame[dual() ? 1 : side] : {}),
       pick: (p) => {

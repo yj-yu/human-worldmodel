@@ -7,13 +7,16 @@
   const N = S.ThermalNetwork;
   const sum = (values) => values.reduce((a, b) => a + b, 0);
   const repeat = (x) => Array(17).fill(x);
-  const modes = ['layers', 'vessels', 'exchange', 'sweat', 'fan', 'records'];
+  const modes = ['layers', 'vessels', 'exchange', 'sweat', 'fan', 'records', 'compare'];
   const channels = [null, 3, 0, null, null, 1, 2, null, 1, 2, null, null, null, null, null, null, null];
   const fixtures = ['1 Cool', '2 Cool', '1 Warm', '2 Warm', 'fan'];
 
   // Store every minute, including the initial neutral state. The displayed
   // t > 0 reflects activity and forcing over [t-1, t).
-  function trace(run, { clo = 0.6, collar = false, sex = 'male', fat = 15, fan = null } = {}) {
+  function trace(
+    run,
+    { clo = 0.6, collar = false, sex = 'male', fat = 15, fan = null, weather = null } = {},
+  ) {
     const { height, mass: weight, age } = run.person;
     const model = N.create({ height: height / 100, weight, age, fat, sex });
     const clothing = repeat(clo);
@@ -22,7 +25,13 @@
     let blocked = null;
     for (let j = 0; j < run.n; j++) {
       const budget = S.Dynamics.thermalAt(run, j);
-      const { temperature, humidity, air, generated, capped } = budget;
+      // A room-only counterfactual leaves work and posture untouched. As in
+      // Dynamics.thermalAt, scheduled headwind overrides the room air speed.
+      const { generated, capped } = budget;
+      const inside = weather && j >= weather.at && j < weather.at + weather.duration;
+      const temperature = inside ? weather.amount : budget.temperature;
+      const humidity = inside ? weather.humidity : budget.humidity;
+      const air = inside && !budget.wind ? weather.air : budget.air;
       const up = run.events.find(
         (e) => j >= e.at && j < e.at + e.duration && S.Dynamics.events[e.kind].exercise,
       );

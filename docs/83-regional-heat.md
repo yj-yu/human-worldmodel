@@ -2,7 +2,7 @@
 
 [3D 체온 열기](https://yj-yu.github.io/human-worldmodel/#world/thermal) · [바람 실험](https://yj-yu.github.io/human-worldmodel/#world/thermal/fan) · [실측 비교](https://yj-yu.github.io/human-worldmodel/#world/thermal/records) · [연구 초안](https://yj-yu.github.io/human-worldmodel/research/thermal.html) · [재현 방법](../tools/evidence/REGIONAL_HEAT.md)
 
-[땀샘 단면과 패치 실험](84-sweat.md)에서는 발한 요구량과 증발 한도를 같은 단위로 비교한다.
+[두 환경 비교](85-climate.md)에서 같은 부위와 시각을 고정하고 기온·습도·풍속을 바꿀 수 있다. [땀샘 단면과 패치 실험](84-sweat.md)에서는 발한 요구량과 증발 한도를 같은 단위로 비교한다.
 
 ## 전신에서 한 곳을 따라가기
 

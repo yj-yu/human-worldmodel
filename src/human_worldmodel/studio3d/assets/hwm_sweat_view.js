@@ -340,6 +340,11 @@
       study,
       toggle,
       clean,
+      snapshot: () => ({ view, t0, study: study.info() }),
+      restore(state) {
+        ({ view, t0 } = state);
+        if (state.study) study.restore(state.study);
+      },
       info,
       draw: () => draw(!!(request || timer)),
       advance: (dt) => {

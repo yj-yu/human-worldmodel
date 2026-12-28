@@ -739,6 +739,11 @@
       ['ht-open', 'ht-mode-sweat'],
       '땀샘|땀구멍|땀샘단면|발한|발한량|피부단면|땀증발|땀분비|sweat gland|sweat glands|sweating|sweat map|skin section',
     ],
+    [
+      'state',
+      ['ht-open', 'ht-mode-compare'],
+      '두환경|두환경비교|기온비교|습도비교|날씨비교|환경비교|체온비교|발한비교|땀비교|compare humidity|humidity comparison|compare climates|compare environments|compare sweat',
+    ],
     ['state', ['ht-open', 'ht-mode-patch'], '발한실험|땀패치|땀샘실험|땀샘실측|sweat patch|sweat study'],
     [
       'state',
@@ -1021,11 +1026,16 @@
         /^(?:보행속도별|걷는속도별)?아킬레스건(?:의)?(?:힘|속도|하중)?(?:을|를)?비교해(?:줘|주세요)$/.test(
           clause.replace(/ /g, ''),
         ) || /^(?:please )?compare (?:the )?achilles (?:forces?|loads?)(?: at two speeds)?$/.test(clause);
+      const climates =
+        /^(?:전신에서|몸에서)?(?:두환경|기온|습도|날씨|환경|체온|발한|땀)(?:을|를)?비교해(?:줘|주세요)$/.test(
+          clause.replace(/ /g, ''),
+        ) || /^(?:please )?compare (?:the )?(?:climates|humidity|environments|sweat)(?: please)?$/.test(clause);
       const clean = clause
         .replace(/^(?:전신|몸)(?:에서|으로|과 ?함께|과 ?같이)\s*/u, '')
         .replace(/ on the body(?: please)?$/, '');
       const together = clean !== clause;
-      const named = bodyNames.get(compare ? '아킬레스건힘비교' : (ko?.[1] ?? en?.[1])) ?? handClause(clean);
+      const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : (ko?.[1] ?? en?.[1]);
+      const named = bodyNames.get(name) ?? handClause(clean);
       const view = together && handContext.has(named) ? handContext.get(named) : named;
       if (!view) continue;
       if (!start) return { text: '', view };
@@ -1784,6 +1794,25 @@
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
+      const climate = useDemo ? null : S.HeatPair.parse(text);
+      if (climate) {
+        if (updateTimer) compute(false, true);
+        const request = { at: st.minute, ...climate };
+        try {
+          S.HeatPair.windowFor(st.result.current, request);
+        } catch {
+          return message(
+            t(
+              '현재 시각부터 일정 안에서 비교하세요. 20–42°C, 습도 0–100%, 풍속 0.1–4m/s, 1–480분',
+              'Start at the cursor and stay within this day. 20–42°C, 0–100% RH, 0.1–4 m/s, 1–480 min',
+            ),
+          );
+        }
+        $('prompt').value = '';
+        message('');
+        if (!S.ThermalView.active(st)) showBody(bodyNames.get('체온'));
+        return stage.compareHeat(request);
+      }
       const body = useDemo ? null : bodyRequest(text);
       if (body) {
         let at;
@@ -2212,11 +2241,21 @@
       clearTimeout(updateTimer);
       updateTimer = setTimeout(() => compute(false, true), 70);
     }
-    function addHeat(changes) {
+    function addHeat(changes, start = st.minute, replace = false) {
+      // A preview can only replace the exact room interval it was built for.
+      // Never split, delete or silently extend another scheduled event.
+      const index = replace
+        ? st.events.findIndex((e) => e.kind === 'heat' && e.at === start && e.duration === changes.duration)
+        : st.events.length;
+      if (index < 0) return null;
+      const events = st.events.slice(),
+        assumed = st.assumed.slice();
       let event;
       try {
-        event = D.makeEvent('heat', st.minute, changes);
-        D.check([...st.events, event]);
+        event = D.makeEvent('heat', start, changes);
+        events[index] = event;
+        assumed[index] = [];
+        D.check(events);
       } catch (err) {
         toast(errorText(err.message, st.l));
         return null;
@@ -2225,8 +2264,8 @@
       remember();
       st.example = null;
       st.editing = -1;
-      st.events = [...st.events, event];
-      st.assumed = [...st.assumed, []];
+      st.events = events;
+      st.assumed = assumed;
       st.minute = event.at + event.duration;
       st.metric = 'evap';
       compute();
@@ -3105,6 +3144,7 @@
       }
     }
     function mount() {
+      const thermal = stage?.thermalState();
       if (stage) {
         play(false);
         stage.dispose();
@@ -3261,6 +3301,7 @@
                 '#world/thermal/records',
                 '#world/thermal/sweat',
                 '#world/thermal/patch',
+                '#world/thermal/compare',
                 '#world/achilles',
                 '#world/achilles/speeds',
                 '#world/digest',
@@ -3276,6 +3317,7 @@
         undo,
         papers: () => panels.open('evidence', { topic: 'sources', query: t('풍동', 'wind tunnel') }),
       });
+      if (thermal) stage.restoreThermal(thermal);
       compute();
     }
     // These shareable links open a tool only. Never interpret a URL as
@@ -3430,6 +3472,7 @@
               '#world/thermal/records',
               '#world/thermal/sweat',
               '#world/thermal/patch',
+              '#world/thermal/compare',
               '#world/achilles',
               '#world/achilles/speeds',
               '#world/digest',

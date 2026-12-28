@@ -330,6 +330,12 @@
       slider,
       info,
       annotate,
+      restore(state) {
+        ui.low.value = state.input;
+        ({ fit, stage, learned } = state);
+        ready = true;
+        render();
+      },
       width: () => ui.patchView.clientWidth - ui.papers.clientWidth,
     };
   }

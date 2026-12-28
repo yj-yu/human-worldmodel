@@ -142,6 +142,14 @@ def test_thermal_regions_follow_articulation_activity_and_local_forcing():
     )
 
 
+def test_thermal_comparison_replays_both_schedules_and_checks_vapor_limits():
+    subprocess.run(
+        ["node", str(Path(__file__).with_name("world_heat_pair.cjs"))],
+        check=True,
+        timeout=60,
+    )
+
+
 def test_thermal_paper_reproduces_the_session_errors_and_sensor_traces():
     study, series = draft.load()
     doc = draft.PAPER.read_text(encoding="utf-8")

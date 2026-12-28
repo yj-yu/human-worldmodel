@@ -1852,6 +1852,9 @@
       sync,
       command,
       slider,
+      compareHeat: thermal.compare,
+      thermalState: thermal.snapshot,
+      restoreThermal: thermal.restore,
       drawSection,
       render,
       startMotion,
@@ -1893,6 +1896,7 @@
         sequence.inset.dispose();
         reach.stop();
         disposed = true;
+        thermal.dispose();
         airflow.dispose();
         multi.dispose();
         resize.disconnect();

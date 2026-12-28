@@ -695,6 +695,7 @@
           <div id="w-part" hidden></div>
         </main>
         <aside class="w-right w-panel" aria-label="${t('시뮬레이션 결과', 'Simulation results')}">
+          <section id="w-abBoard" hidden aria-label="${t('두 환경 비교 결과', 'Climate comparison results')}"></section>
           <div class="w-row w-head w-vitals-heading"><h2>${t('신체 상태', 'Body state')}</h2>
           ${btn('report', t('변화 요약', 'Change summary'), icon('pulse', 16) + t('요약', 'Summary'), 'w-text-button')}
           ${btn('measure', t('측정값 비교', 'Compare readings'), icon('chart', 16) + t('측정값 비교', 'Readings'), 'w-text-button')}</div>

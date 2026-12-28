@@ -207,11 +207,11 @@
   const solid = [1, 0, 0, 0.7, 0, 0, 0, 0];
   const inner = [0.115, 0.92, 0.6, 0.35, 0.96, 0.93, 1, 0.42];
   const veins = [0.19, 0.13, 0.46, 0.04, 0, 0, 0.38, 1];
-  function material(mode, side, values, site, pose, delta) {
+  function material(mode, side, values, site, pose, delta, customScale = null) {
     const tissue = mode === 'vessels' ? 3 + side : mode === 'layers' && side ? 2 : 1;
     const levels = tissue === 1 ? (mode === 'records' ? solid : outer) : tissue === 2 ? inner : veins;
     const palette = new Float32Array(17 * 4);
-    const scale = delta ? change : scales[mode][side];
+    const scale = customScale ?? (delta ? change : scales[mode][side]);
     for (let i = 0; i < 17; i++) palette.set(rgba(values?.[i], scale, site === i), 4 * i);
     return {
       pose,

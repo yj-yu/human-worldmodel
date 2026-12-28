@@ -3331,6 +3331,140 @@ def test_whole_body_sweat_tracks_skin_and_separates_patch_calibration_offline(st
     assert not requests and not any(event.is_set() for event in started.values())
 
 
+def test_whole_body_climates_preview_replay_and_undo_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/thermal/compare", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wht-abField:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+
+    def heat():
+        return page.evaluate(api + ".thermal")
+
+    def compare():
+        return heat()["comparison"]
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    def say(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_function("!document.querySelector('#w-prompt').value")
+
+    original = page.text_content("#w-events")
+    assert heat()["mode"] == "compare" and heat()["minute"] == 60 and heat()["site"] == 3
+    assert heat()["values"] == pytest.approx([-0.06188559, 0.13576582])
+    assert compare()["experiment"]["apply"] == "add"
+    assert page.locator("#w-abBoard button").count() == 10
+    tap("ht-ab-view-skin")
+    assert page.input_value("#wht-abField") == "skin"
+    assert heat()["values"] == pytest.approx([34.45658, 35.05019])
+    # Both halves of the surface control the same camera.
+    box = page.locator("#w-surface").bounding_box()
+    for fraction in (0.25, 0.75):
+        yaw = heat()["yaw"]
+        x, y = box["x"] + box["width"] * fraction, box["y"] + box["height"] * 0.37
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x + 32, y - 5)
+        page.mouse.up()
+        assert heat()["yaw"] != yaw
+    tap("ht-ab-start")
+    assert heat()["minute"] == 45 and heat()["values"][0] == heat()["values"][1]
+    tap("ht-ab-later")
+    assert heat()["minute"] == 65
+    assert heat()["values"] == pytest.approx([33.17143, 33.293556])
+    assert all(row["room"]["temperature"] == 22 for row in compare()["details"])
+    tap("ht-ab-end")
+    page.fill("#wht-abRh", "40")
+    assert heat()["values"][0] == heat()["values"][1]
+    assert page.locator('[data-w="ht-ab-max"]').is_disabled()
+    page.fill("#wht-abRh", "68")
+    page.select_option("#wht-abField", "artery")
+    tap("ht-ab-max")
+    assert heat()["site"] == compare()["largest"]
+    before = heat()
+    tap("locale")
+    assert heat() == before
+    tap("locale")
+    assert heat() == before
+    assert page.text_content("#w-events") == original
+    tap("ht-ab-edit")
+    page.fill("#wht-abLength", "400")
+    tap("ht-ab-solve")
+    assert compare()["editing"] and heat()["minute"] == 60
+    tap("ht-ab-copy")
+    page.fill("#wht-ab1amount", "35")
+    page.fill("#wht-ab1humidity", "90")
+    page.fill("#wht-abLength", "15")
+    tap("ht-ab-solve")
+    assert compare()["reasons"] == [None, "vapor"]
+    assert heat()["values"][0] is not None and heat()["values"][1] is None
+    assert page.locator("#wht-alert").is_visible()
+    with page.expect_download() as saved:
+        tap("ht-ab-csv")
+    with saved.value.path().open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 722 and rows[121]["status"] == "vapor"
+    assert rows[121]["skin_C"] == "" and rows[120]["arm"] == "A"
+    assert float(rows[120]["arterial_C"]) == pytest.approx(heat()["values"][0])
+    page.fill("#wht-abRh", "55")
+    assert not heat()["blocked"]
+    for w, h in [(320, 586), (390, 844), (568, 320), (768, 1024), (1440, 900)]:
+        page.set_viewport_size({"width": w, "height": h})
+        for action in ("edit", "cancel"):
+            tap("ht-ab-" + action)
+            assert page.evaluate("""() => {
+                const dock = document.getElementById('wht-dock');
+                const tools = [...document.querySelectorAll('#w-thermal :is(input,button,select)')]
+                    .filter(e => e.offsetWidth && e.offsetHeight);
+                return dock.scrollWidth <= dock.clientWidth + 1 && tools.length > 12 &&
+                    tools.every(e => {
+                        const r = e.getBoundingClientRect();
+                        return r.left >= 0 && r.right <= innerWidth &&
+                          e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+                    });
+            }""")
+    demand = compare()["details"][1]["demand"]
+    tap("ht-ab-apply")
+    assert heat()["appended"] and heat()["sweat"]["demand"] == pytest.approx(demand)
+    assert page.text_content("#w-events") != original and page.locator("#w-abBoard").is_hidden()
+    tap("ht-climate")
+    assert page.text_content("#w-events") == original
+    say("전신으로 돌아가")
+    say("32.5도에서 습도 35%와 55%를 풍속 0.7m/s 10분 비교해줘")
+    pair = compare()["experiment"]
+    assert pair["at"] == 60 and heat()["minute"] == 70
+    assert [e["humidity"] for e in pair["events"]] == [35, 55]
+    assert pair["events"][1]["air"] == 0.7 and page.text_content("#w-events") == original
+    tap("ht-ab-apply")
+    first = page.text_content("#w-events")
+    tap("ht-mode-compare")
+    assert compare()["experiment"]["apply"] == "replace"
+    tap("ht-ab-edit")
+    page.fill("#wht-abLength", "12")
+    tap("ht-ab-solve")
+    assert compare()["experiment"]["apply"] == "overlap"
+    assert page.locator('[data-w="ht-ab-apply"]').is_disabled()
+    tap("ht-ab-edit")
+    page.fill("#wht-abLength", "10")
+    tap("ht-ab-solve")
+    page.fill("#wht-abRh", "75")
+    tap("ht-ab-apply")
+    assert heat()["appended"] and page.text_content("#w-events") != first
+    tap("ht-climate")
+    assert page.text_content("#w-events") == first
+    assert not page.evaluate(api + ".shaderErrors")
+    assert not requests and not any(event.is_set() for event in started.values())
+
+
 def test_whole_body_muscle_oxygen_keeps_crank_measurement_and_day_separate_offline(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():
