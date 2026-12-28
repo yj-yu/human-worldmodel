@@ -189,13 +189,13 @@ def contact(c, subject, side, checks):
     return Contact(meta, side, q["direction"], speed, q["weight"], match[1], match[2], markers, raw)
 
 
-def extract(folder):
+def extract(folder, *, conditions=CONDITIONS):
     from overground import trials
 
     groups = defaultdict(lambda: defaultdict(list))
     screens = defaultdict(Counter)
     checks = Counter()
-    for person, kind, record in trials(folder, platforms=True, conditions=CONDITIONS):
+    for person, kind, record in trials(folder, platforms=True, conditions=conditions):
         try:
             subject = prepare(record)
         except Unusable as error:
