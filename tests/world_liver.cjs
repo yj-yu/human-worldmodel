@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 globalThis.HWMStudio = { WorldView: {} };
-for (const k of 'math body micro_mesh micro_render food_data foods dynamics tract_view liver_data liver liver_mesh liver_detail liver_render liver_scope'.split(
+for (const k of 'math body micro_mesh micro_render food_data foods dynamics tract_view liver_data liver liver_mesh liver_detail glycogen_mesh liver_render liver_scope'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js');
@@ -78,6 +78,52 @@ near(M.portals.reduce((a, p) => a + V.length(p), 0) / 6, L.anatomy.radius);
 near(M.coordinate(0, 0), 0);
 assert(M.inside(0, 0) && !M.inside(850, 220));
 for (const p of M.portals) near(M.coordinate(...p), 1);
+// Illustrative nanometre geometry. Count vertices independently from the concentration estimate.
+const sugar = S.GlycogenMesh;
+const subunits = sugar.rosette();
+assert.equal(subunits.length, 39);
+const diameter = Math.max(...subunits.flatMap((a) => subunits.map((b) => distance(a.p, b.p) + a.r + b.r)));
+assert(diameter > 90 && diameter < 110);
+for (const q of subunits) {
+  assert(q.r > 9 && q.r < 12 && q.neighbors.length);
+  for (const other of subunits) if (other !== q) assert(distance(q.p, other.p) >= 0.97 * (q.r + other.r));
+}
+const strands = sugar.chains();
+assert.equal(strands.filter((b) => b.parent === -1).length, 4);
+assert.equal(strands.length, 204);
+assert.equal(
+  strands.reduce((n, b) => n + b.path.length - 1, 0),
+  2894,
+);
+for (const [i, b] of strands.entries()) {
+  assert(b.parent < i);
+  for (const j of b.sites) {
+    assert(j > 0 && j < b.path.length - 1);
+    assert.equal(strands.filter((child) => child.parent === i && child.path[0] === b.path[j]).length, 1);
+  }
+  if (b.parent === -1) {
+    assert(!b.front && b.level === 0);
+    continue;
+  }
+  const parent = strands[b.parent];
+  assert.equal(parent.level + 1, b.level);
+  assert(parent.sites.some((j) => parent.path[j] === b.path[0]));
+  if (!b.front) assert(!parent.front);
+}
+const molecularCam = R.camera(980, 710, R.initial('glycogen'));
+for (const section of [false, true]) {
+  const labels = [];
+  sugar.labels(
+    molecularCam,
+    { spread: true, section },
+    (ko, en) => en,
+    (p, w) => labels.push([p, w]),
+  );
+  assert.equal(labels.length, 1);
+  assert(labels[0][1].startsWith('β'));
+  const centre = V.scaleAndAdd(labels[0][0], molecularCam.front, -9);
+  assert(subunits.some((q) => (!section || !q.near) && distance(centre, V.scale(q.p, 1.38)) < 5e-6));
+}
 const initial = {
   marker: -1,
   zone: 2,
@@ -92,7 +138,7 @@ for (const low of [true, false]) {
   const draws = new Set();
   const store = {};
   const build = (mode, override = {}) => R.layers(store, { mode }, { ...initial, ...override }, low);
-  for (const mode of L.modes) {
+  for (const mode of [...L.modes, 'chain']) {
     const v = R.initial(mode);
     for (const zoom of [0.55, 1, 2.9]) {
       const cam = R.camera(980, 710, { ...v, zoom });
@@ -127,6 +173,14 @@ for (const low of [true, false]) {
         draws.add(mesh);
       }
     }
+  }
+  const closed = build('glycogen', { section: false });
+  const separated = build('glycogen', { section: false, spread: true });
+  assert.equal(closed.length, 1 + subunits.length);
+  for (const [i, q] of closed.slice(1).entries()) {
+    const other = separated[i + 1];
+    assert.strictEqual(q.mesh, other.mesh);
+    near(distance(V.scale(q.pose.center, 1.38), other.pose.center), 0);
   }
   const l = store.lobule;
   assert.equal(l.plates.cells.length, 2029);

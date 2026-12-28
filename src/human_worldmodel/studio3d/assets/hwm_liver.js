@@ -4,7 +4,7 @@
   'use strict';
   const data = S.LiverData;
   const { clamp } = S.Math;
-  const modes = ['lobule', 'vessels', 'sinusoid', 'cell'];
+  const modes = ['lobule', 'vessels', 'sinusoid', 'cell', 'glycogen'];
   const keys = data.panel.map((k) => k.toLowerCase());
   const routes = ['#world/liver', ...[...modes.slice(1), ...keys].map((k) => '#world/liver/' + k)];
   // Units are micrometres and seconds. Published references, uncertainty

@@ -459,7 +459,7 @@
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('body-digest', st.preset === 'digest' ? t('전신 복원', 'Reset view') : t('전신에서 소화와 흡수 보기', 'Digestion in the body'), icon('meal', 16) + '<span>' + (st.preset === 'digest' ? t('전신', 'Body') : t('소화·흡수', 'Digestion')) + '</span>', 'w-text-button') : ''}
       ${['bladder', 'voided', 'glucoseLoss', 'diuresis', 'retained', 'water'].includes(k) ? btn('body-tract', st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('전신 비뇨기 보기', 'Urinary tract in body'), icon('group', 16) + '<span>' + t('전신 비뇨기', 'Urinary tract') + '</span><b>' + (st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('용량과 배뇨', 'Filling & voiding')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('ol-open', t('이 식사의 포도당을 전신에서 추적', 'Follow glucose from one meal'), icon('glucose',16) + '<span>' + t('식사 표식', 'Meal tracer') + '</span><b>' + t('혈액 · 소변', 'Blood · urine') + '</b>' + icon('more',14), 'w-lv-open') : ''}
-      ${['glucose', 'insulin', 'gut'].includes(k) ? btn('hv-open', t('간소엽의 구조와 단백질 분포', 'Liver lobule and protein distribution'), icon('lens', 16) + '<span>' + t('간소엽', 'Liver') + '</span><b>' + t('간세포 · 식후 유입', 'Cells · Meal flux') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
+      ${['glucose', 'insulin', 'gut'].includes(k) ? btn('hv-open', t('간소엽의 단백질 분포와 글리코겐 변화', 'Liver proteins and glycogen changes'), icon('lens', 16) + '<span>' + t('간소엽', 'Liver') + '</span><b>' + t('간세포 · 당 저장', 'Cells · Glycogen') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('tu-open', t('근위세뇨관과 포도당 재흡수', 'Proximal tubule and glucose return'), icon('lens', 16) + '<span>' + t('세뇨관', 'Renal tubule') + '</span><b>' + t('재흡수 · SGLT2', 'SGLT2') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('pathway-lab', t('포도당의 이동 (F)', 'Glucose pathways (F)'), icon('pulse', 16) + '<span>' + t('포도당 경로', 'Glucose pathways') + '</span><b>' + t('식사 → 요당', 'Meal → urine') + '</b>' + icon('more', 14), 'w-lv-open w-path-open') : ''}
       ${['water', 'retained', 'diuresis', 'sweat'].includes(k) ? btn('water-lab', t('신장과 방광 (R)', 'Kidneys and bladder (R)'), icon('water', 16) + '<span>' + t('신장과 방광', 'Urinary tract') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -991,6 +991,7 @@
     ['tract', ['tract-kidney'], '신장|콩팥|kidney|kidneys'],
     ['state', ['readout-overview'], '요약지표|전신지표|몸지표|body readings|body overview|overview readings'],
     ['state', ['readout-metabolism'], '식후지표|식후대사|대사지표|혈당지표|소화지표|meal readings|meal signals|metabolic readings'],
+    ['state', ['readout-hepatic'], '간대사지표|간저장지표|간글리코겐지표|전신간대사|식후간대사지표|hepatic readings|liver readings|liver response|glycogen readings'],
     ['state', ['readout-urine'], '배뇨지표|소변지표|비뇨지표|요당지표|콩팥지표|urinary readings|urinary signals|kidney readings'],
     ['state', ['readout-heart'], '심장지표|혈액순환지표|혈류지표|순환지표|heart readings|cardiac signals|circulation readings'],
     ['state', ['readout-breathing'], '호흡지표|폐지표|호흡수지표|breathing signals|breathing readings|lung readings'],
@@ -1031,9 +1032,11 @@
     ['state', ['dp-site-FJ1397'], '종아리깊이|calf depth'],
     ['state', ['ol-open'], '식사표식|포도당표식|포도당추적|음식추적|식사추적|식사포도당추적|음식별요당|포도당의출처|요당출처|요당의출처|요당추적|먹은당의이동|음식표식|meal tracer|meal label|glucose tracer|trace glucose|oral tracer|meal glucose|source of urine glucose'],
     ['state', ['hv-open'], '간소엽|간확대|간조직|간미세구조|간단백질분포|간세포분포|liver lobule|liver tissue|hepatic lobule|liver proteins'],
-    ['state', ['hv-open','hv-vessels'], '간혈류|간혈관|간소엽혈관|간의혈관|간문맥|hepatic vessels|portal vein|liver blood flow'],
+    ['state', ['hv-open','hv-vessels'], '간혈류|간혈관|간소엽혈관|간의혈관|문맥가지|간소엽문맥|hepatic vessels|portal triad|portal branch|liver blood flow'],
     ['state', ['hv-open','hv-sinusoid'], '간굴모세혈관|굴모세혈관|간굴혈관|간미세혈관|간유동혈|sinusoid|liver sinusoid|hepatic sinusoid'],
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
+    ['state', ['hv-open','hv-glycogen'], '글리코겐|글리코젠|간글리코겐|간의글리코겐|간글리코젠|간세포글리코겐|간저장량|간당저장|글리코겐저장량|간글리코겐변화|간글리코겐저장량|간에저장된당|글리코겐변화|글리코겐과립|glycogen|liver glycogen|hepatic glycogen|glycogen granules|glycogen storage'],
+    ['state', ['hv-open','hv-glycogen','hv-branch'], '글리코겐사슬|글리코겐가지|글리코젠사슬|포도당사슬|glycogen chain|glycogen chains|glycogen branches|glucose chain|glucose chains|glycogen branching'],
     ['state', ['hv-open','hv-tab-meal'], '식후간유입|식후유입|간의포도당|간포도당|간대사|간흡수|liver glucose|liver metabolism|meal flux'],
     ['state', ['hv-open','hv-tab-position'], '간세포위치예측|간세포위치추정|간세포위치|liver zonation|hepatocyte position'],
     ...S.Liver.keys.map((key) => ['state', ['hv-open','hv-protein-' + key], key + '|간' + key + '|간' + key + '분포|' + key + '분포|liver ' + key + '|' + key + ' distribution']),
@@ -2849,6 +2852,14 @@
       if (k === 'detail-depth') return command('dp-open');
       if (k === 'detail-oral') return command('ol-open');
       if (k === 'detail-liver') return command('hv-open');
+      if (k === 'detail-glycogen' || k === 'detail-arrival') {
+        command('hv-open');
+        return command(k === 'detail-glycogen' ? 'hv-glycogen' : 'hv-tab-meal');
+      }
+      if (k === 'detail-hepatic') {
+        command('preset-state');
+        return command('readout-hepatic');
+      }
       if (k === 'detail-tubule') return command('tu-open');
       if (k === 'detail-gas') return command('ga-open');
       if (k === 'detail-pulse') return command('pulse-open-current');
@@ -3098,7 +3109,7 @@
       } else panels.open(k);
     }
     host.addEventListener('click', (e) => {
-      const link = e.target.closest('a.w-read-depth');
+      const link = e.target.closest('a.w-read-depth[data-structure]');
       if (link && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
         e.preventDefault();
         command('dp-site-' + link.dataset.structure, link);
@@ -3712,7 +3723,7 @@
                         ? '#world/layers'
                         : ['tract', 'chest', 'digest'].includes(st.preset)
                           ? '#world/' + st.preset
-                          : '#world';
+                          : st.preset === 'state' && st.readout === 'hepatic' ? '#world/liver/body' : '#world';
       try {
         root.history.replaceState(root.history.state, '', next);
       } catch {
@@ -3786,6 +3797,8 @@
           if (!S.HandView.active(st)) command('hand-open');
           if (st.handAction !== gesture) command('hand-act-' + gesture);
           if (!!st.handBody !== withBody) command('hand-body');
+        } else if (system === 'liver/body') {
+          command('detail-hepatic');
         } else if (system === 'liver' || system.startsWith('liver/')) {
           if (!S.LiverView.active(st)) command('hv-open');
           if (S.LiverView.link(st) !== '#world/' + system) command('hv-route-' + system);

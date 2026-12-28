@@ -8,6 +8,7 @@
     LiverMesh: M,
     LiverScope: Q,
     LiverRender: R,
+    GlycogenPanel: G,
     Math: { clamp },
   } = S;
   const { min, max, abs } = Math;
@@ -17,11 +18,14 @@
     vessels: ['혈관망', 'Vessels'],
     sinusoid: ['굴모세혈관', 'Sinusoid'],
     cell: ['간세포', 'Cell'],
+    glycogen: ['글리코겐 과립', 'Glycogen granule'],
+    chain: ['포도당 사슬', 'Glucose chains'],
   };
   const panels = {
     map: ['단백질', 'Proteins'],
     position: ['위치 추정', 'Position'],
     meal: ['식후 유입', 'Meal flux'],
+    glycogen: ['당 저장', 'Glycogen'],
   };
   const active = (st) => st.studyMode === 'liver';
   const prefix = '#world/liver';
@@ -29,11 +33,16 @@
     ...L.routes,
     prefix + '/meal',
     prefix + '/position',
-    ...modes.slice(2).flatMap((k) => keys.map((p) => prefix + '/' + k + '/' + p)),
+    prefix + '/body',
+    prefix + '/cell/glycogen',
+    prefix + '/glycogen/chain',
+    ...modes.slice(2, 4).flatMap((k) => keys.map((p) => prefix + '/' + k + '/' + p)),
   ];
   function link(st) {
     const c = st.liverPlayback;
     const mode = st.liverMode || 'lobule';
+    if (mode === 'glycogen') return prefix + '/glycogen' + (c?.glycogen?.branch ? '/chain' : '');
+    if (mode === 'cell' && c?.tab === 'glycogen') return prefix + '/cell/glycogen';
     if (mode === 'lobule' && c?.tab && c.tab !== 'map') return prefix + '/' + c.tab;
     return prefix + (mode === 'lobule' ? '' : '/' + mode) + (c?.marker >= 0 ? '/' + keys[c.marker] : '');
   }
@@ -58,11 +67,11 @@
     return data.panel.map((name, i) => `<option value="${i}">${name}</option>`).join('');
   }
   function markup(t) {
-    const short = ['간소엽', '혈관', '굴모세혈관', '간세포'];
+    const short = ['간소엽', '혈관', '굴모세혈관', '간세포', '과립'];
     return `<section id="w-liver" hidden aria-label="${t('간의 미세구조', 'Liver microanatomy')}">
      <div id="whv-top">
        <strong>${icon('lens', 19)}${t('간 확대경', 'Liver')}</strong>
-       <div role="group" aria-label="${t('확대 단계', 'Scale')}">${modes.map((k, i) => button(k, t(...names[k]), '<i>0' + (i + 1) + '</i>' + t(short[i], names[k][1]))).join('')}</div>
+       <div role="group" aria-label="${t('확대 단계', 'Scale')}">${modes.map((k, i) => button(k, t(...names[k]), '<i>0' + (i + 1) + '</i>' + t(short[i], k === 'glycogen' ? 'Granule' : names[k][1]))).join('')}</div>
        ${tool('home', t('시점 초기화', 'Reset camera'), 'focus')}
        ${tool('png', t('고해상도 단면 이미지 저장', 'Save high-resolution section'), 'film')}
        ${tool('close', t('전신으로 돌아가기', 'Return to the body'), 'close')}
@@ -76,6 +85,8 @@
          ${button('section', t('단면 열기', 'Open cutaway'), t('단면', 'Cut'))}
          ${button('traces', t('이동 방향 표식', 'Direction markers'), t('표식', 'Traces'))}
          ${button('distance', t('표면의 두 점 사이 직선거리 측정', 'Measure between two sites'), t('거리', 'Ruler'))}
+         ${button('branch', t('β 입자 속 사슬', 'Chains inside a β particle'), '<span></span>')}
+         ${button('spread', t('입자를 벌려 보기', 'Separate subunits'), t('분리', 'Separate'))}
          ${tool('labels', t('구조 이름', 'Labels'), 'tag')}
        </div>
        <div id="whv-key" aria-hidden="true"><span></span><b></b></div>
@@ -92,6 +103,7 @@
          ${[100, 40, 10, 1].map((n) => `<option value="${n}">${n === 1 ? '1×' : '1/' + n + '×'}</option>`).join('')}
        </select>
        <select id="whv-protein" aria-label="${t('조직 색과 단백질 분포', 'Tissue color or protein map')}"><option value="-1">${t('조직색', 'Tissue')}</option>${options()}</select>
+       ${button('toPeak', t('저장 변화가 가장 클 때', 'Peak glycogen change'), t('최대', 'Peak'))}
        <div id="whv-chart">
           <svg viewBox="0 0 480 48" preserveAspectRatio="none" aria-hidden="true"><path/><path/></svg>
           <i></i>
@@ -185,6 +197,7 @@
      <p>${t('흡수량의 80%가 전신에 도달한다고 가정합니다. 나머지 20% 중 얼마가 간에 저장됐는지는 이 모형으로 알 수 없습니다.', 'The model sends 80% of absorbed carbohydrate into circulation. The share of the remaining 20% stored in the liver is unknown.')}</p>
      <div class="whv-row whv-jumps">${btn('ol-open', t('식사 표식', 'Meal tracer'))}${btn('tu-open', t('세뇨관', 'Renal tubule'))}${btn('vo-open', t('배뇨', 'Voiding'))}</div>
    </div>
+   ${G.markup(t, button)}
    <div id="whv-evidence"></div>
    ${research(t, 'liver')}
    <details><summary>${t('모든 축척과 근거', 'Scales and sources')}</summary>
@@ -199,10 +212,7 @@
       ['Petersen · 2001', '10.1053/meta.2001.22561'],
       ['Taylor · 1996', '10.1172/jci118379'],
     ]
-      .map(
-        ([title, doi]) =>
-          `<div><b>${title}</b><br>DOI ${doi}</div>`,
-      )
+      .map(([title, doi]) => `<div><b>${title}</b><br>DOI ${doi}</div>`)
       .join('')}</div>
    </details>`;
   }
@@ -233,12 +243,14 @@
       focus: false,
       values: L.profile(2),
       ref: 'all',
+      glycogen: { ...G.defaults(), ...st.glycogenProbe },
       previous: null,
       original: false,
     });
     let c = st.liverPlayback || defaults(),
       run,
       book,
+      storage,
       film,
       cam,
       display;
@@ -251,6 +263,13 @@
     const mode = () => st.liverMode,
       overview = () => Q.isMap(mode());
     const time = (m) => at(run.start, m);
+    const panel = G.create(t, u, buttons, time, actions);
+    const nano = () => mode() === 'glycogen';
+    const stored = () => c.tab === 'glycogen';
+    const displayMode = () => (nano() && c.glycogen.branch ? 'chain' : mode());
+    const nextMode = () => (nano() ? 'cell' : modes[(modes.indexOf(mode()) + 1) % modes.length]);
+    const scaleName = (unit) => String(Number(unit.toPrecision(3))) + (nano() ? ' nm' : ' µm');
+    let drawStorage = false;
     const invalidate = () => {
       lastScene = lastLabel = lastText = '';
     };
@@ -362,17 +381,28 @@
       }
     }
     function chart() {
-      const peak = max(1e-8, book.peak.rate);
+      drawStorage = stored();
+      const peak = max(1e-8, drawStorage ? storage.value[storage.peak] : book.peak.rate);
       const d = book.curve
         .map(
           (r, i) =>
-            (i ? 'L' : 'M') + fmt((i / max(run.n, 1)) * 480, 2) + ' ' + fmt(45 - (42 * r.rate) / peak, 2),
+            (i ? 'L' : 'M') +
+            fmt((i / max(run.n, 1)) * 480, 2) +
+            ' ' +
+            fmt(45 - (42 * (drawStorage ? storage.value[i] : r.rate)) / peak, 2),
         )
         .join('');
       const curves = u.chart.querySelectorAll('path');
       curves[0].setAttribute('d', d + 'L480 48H0Z');
       curves[1].setAttribute('d', d);
       u.seek.max = run.n;
+      u.seek.setAttribute(
+        'aria-label',
+        drawStorage
+          ? t('인체 시각과 간 글리코겐 변화', 'Body time and liver glycogen change')
+          : t('인체 시각과 전신 유입 속도', 'Body time and appearance rate'),
+      );
+      u.chart.dataset.storage = String(drawStorage);
     }
     function describeMeal(row) {
       put(u.at, time(row.minute));
@@ -411,31 +441,48 @@
         pressed(buttons['tab-' + k], k === c.tab);
         u[k].hidden = k !== c.tab;
       }
-      u.spatial.hidden = c.tab === 'meal';
+      const signal = storage.read(st.minute);
+      const molecular = nano(),
+        storageTab = stored();
+      u.spatial.hidden = c.tab === 'meal' || storageTab;
       put(
         u.kicker,
-        c.tab === 'meal'
-          ? t('오늘의 모형', 'Simulated day')
-          : t('14명 · 509개 세포', '14 people · 509 cells'),
+        storageTab
+          ? c.glycogen.source === 'day'
+            ? t('가상 변화량', 'Simulated change')
+            : t('연구 비교', 'Study comparison')
+          : c.tab === 'meal'
+            ? t('오늘의 모형', 'Simulated day')
+            : t('14명 · 509개 세포', '14 people · 509 cells'),
       );
       tip(
         buttons.csv,
-        c.tab === 'meal'
-          ? t('분 단위 유입량 CSV', 'Minute ledger CSV')
-          : t('구간별 측정과 검증 결과 CSV', 'Interval assay and validation results CSV'),
+        storageTab
+          ? c.glycogen.source === 'day'
+            ? t('글리코겐 분 단위 모형 CSV', 'Glycogen trajectory CSV')
+            : t('두 연구의 측정값과 예측 CSV', 'Observed and predicted group data CSV')
+          : c.tab === 'meal'
+            ? t('분 단위 유입량 CSV', 'Minute ledger CSV')
+            : t('구간별 측정과 검증 결과 CSV', 'Interval assay and validation results CSV'),
       );
-      if (c.tab !== 'meal') describeBins();
+      if (!u.spatial.hidden) describeBins();
+      if (storageTab) panel.describe(c, st.minute);
       if (c.tab === 'position') describeFit();
       if (c.tab === 'meal') describeMeal(row);
       u.speed.value = c.speed;
       u.protein.value = c.marker;
       u.seek.value = row.minute;
       const stamp = time(row.minute),
-        value = fmt(row.glucose, 1) + ' mg/dL';
+        value = storageTab ? G.stamp(signal) : fmt(row.glucose, 1) + ' mg/dL';
       put(u.now.firstChild, stamp);
       put(u.now.lastChild, value);
       u.now.title = stamp + ' · ' + value;
-      const description = stamp + ' · ' + t('전신 유입 ', 'Systemic ') + fmt(row.rate, 3) + ' g/min';
+      const description =
+        stamp +
+        ' · ' +
+        (storageTab
+          ? t('글리코겐 ', 'Glycogen ') + value
+          : t('전신 유입 ', 'Systemic ') + fmt(row.rate, 3) + ' g/min');
       u.seek.setAttribute('aria-valuetext', description);
       u.seek.title = description;
       u.chart.querySelector('i').style.left = clamp((100 * row.minute) / max(run.n, 1), 0, 100) + '%';
@@ -443,7 +490,25 @@
         plain = mode() === 'lobule',
         vessels = mode() === 'vessels';
       root.dataset.scale = mode();
-      buttons.blood.hidden = vessels;
+      root.dataset.nano = String(molecular);
+      root.dataset.storage = String(storageTab);
+      buttons.blood.hidden = vessels || molecular;
+      buttons.bile.hidden = buttons.traces.hidden = molecular;
+      buttons.branch.hidden = !molecular;
+      buttons.spread.hidden = !molecular || c.glycogen.branch;
+      u.speed.hidden = molecular;
+      u.protein.hidden = storageTab;
+      buttons.toPeak.hidden = !storageTab;
+      buttons.toPeak.disabled = storage.value[storage.peak] <= 0;
+      const particleName = c.glycogen.branch ? t('α 입자', 'α particle') : t('β 사슬', 'β chains');
+      put(buttons.branch.querySelector('span'), particleName);
+      tip(
+        buttons.branch,
+        c.glycogen.branch
+          ? t('α 입자 묶음으로', 'Return to α particle')
+          : t('β 입자 속 사슬', 'Chains inside a β particle'),
+      );
+      const playing = molecular ? st.playing && st.minute < run.n : st.motion;
       buttons.section.hidden = wide;
       buttons.distance.hidden = !plain;
       for (const [k, v] of Object.entries({
@@ -453,14 +518,24 @@
         traces: c.markers,
         distance: c.measure,
         labels: st.labels,
-        play: st.motion,
+        play: playing,
+        spread: c.glycogen.spread,
       }))
         pressed(buttons[k], v);
-      const name = st.motion ? t('정지', 'Pause') : t('흐름', 'Flow');
+      const name = playing ? t('정지', 'Pause') : molecular ? t('시간', 'Time') : t('흐름', 'Flow');
       if (buttons.play.textContent !== name)
-        buttons.play.innerHTML = icon(st.motion ? 'pause' : 'play', 15) + '<span>' + name + '</span>';
-      tip(buttons.play, st.motion ? t('혈류 정지', 'Pause flow') : t('혈류 재생', 'Animate flow'));
-      const next = modes[(modes.indexOf(mode()) + 1) % modes.length];
+        buttons.play.innerHTML = icon(playing ? 'pause' : 'play', 15) + '<span>' + name + '</span>';
+      tip(
+        buttons.play,
+        molecular
+          ? playing
+            ? t('시간 정지', 'Pause timeline')
+            : t('시간 재생', 'Play timeline')
+          : st.motion
+            ? t('혈류 정지', 'Pause flow')
+            : t('혈류 재생', 'Animate flow'),
+      );
+      const next = nextMode();
       put(buttons.next.querySelector('span'), t(...names[next]));
       tip(buttons.next, t(...names[next]));
       const displayS = c.sites.length ? M.surface()[c.sites.at(-1)].s : null;
@@ -476,6 +551,16 @@
       );
       put(u.key.lastChild, stampS);
       u.key.firstChild.style.color = c.marker >= 0 && level ? proteinRGB(level.mean) : '#ebf5fc';
+      if (storageTab) {
+        u.key.hidden = false;
+        const extrapolated = signal.large || signal.small || signal.meals > 1 || signal.early || signal.late;
+        put(
+          u.key.firstChild,
+          extrapolated ? t('모형 · 범위 밖', 'Extrapolation') : t('모형 · 글리코겐 Δ', 'Glycogen Δ · model'),
+        );
+        put(u.key.lastChild, value);
+        u.key.firstChild.style.color = extrapolated ? '#ffbe9b' : '#d7e9ef';
+      }
       u.caption.hidden = !c.measure;
       put(u.caption.firstChild, t('모형 직선거리', 'Model distance'));
       put(u.caption.lastChild, measureText());
@@ -485,7 +570,16 @@
           wide ? t('혈액 → 중심정맥', 'Blood → central vein') : t('혈액 → 중심부', 'Blood → central'),
         );
       if (c.bile) routes.push(t('담즙 → 담관', 'Bile → duct'));
-      put(u.direction, routes.join('    ·    '));
+      put(
+        u.direction,
+        molecular
+          ? c.glycogen.branch
+            ? t('β 입자 · 가지 구조', 'β particle · branches')
+            : c.glycogen.spread
+              ? t('β 입자 분리', 'Separated β particles')
+              : t('α 입자 · 금색은 모형 변화량', 'α particle · gold maps Δ')
+          : routes.join('    ·    '),
+      );
       put(
         u.evidence,
         t(
@@ -497,7 +591,8 @@
 
     // The same view, clock and primitive list drive GL, CPU and PNG output.
     function fit() {
-      st.view = { ...S.Body.initialView(), ...R.initial(mode()) };
+      st.view = { ...S.Body.initialView(), ...R.initial(displayMode()) };
+      if (displayMode() === 'glycogen' && c.glycogen.spread) st.view.zoom = 1 / 1.32;
       st.pan = false;
       st.focus = -1;
       st.part = null;
@@ -516,6 +611,11 @@
       }
       st.motion = false;
       st.liverMode = k;
+      if (k === 'glycogen') {
+        c.tab = 'glycogen';
+        c.marker = -1;
+        c.section = c.glycogen.branch;
+      } else if (stored() && k !== 'cell') c.tab = 'map';
       if (k === 'lobule' && c.marker >= 0 && !c.saved) {
         c.saved = { vessels: c.vessels, bile: c.bile };
         c.vessels = c.bile = false;
@@ -568,7 +668,7 @@
         c.marker = -1;
       } else {
         c.marker = c.gene = marker;
-        if (c.tab === 'meal') c.tab = 'map';
+        if (c.tab === 'meal' || stored()) c.tab = 'map';
         if (mode() === 'vessels') go('lobule');
         if (mode() === 'lobule' && !c.saved) {
           c.saved = { vessels: c.vessels, bile: c.bile };
@@ -582,7 +682,13 @@
       if (!routes.includes('#world/' + key)) return false;
       const [, name, protein] = key.split('/');
       const k = modes.includes(name) ? name : 'lobule';
-      const tab = name === 'meal' || name === 'position' ? name : 'map';
+      const tab =
+        name === 'glycogen' || protein === 'glycogen'
+          ? 'glycogen'
+          : name === 'meal' || name === 'position'
+            ? name
+            : 'map';
+      c.glycogen.branch = protein === 'chain';
       const mark = keys.indexOf(protein || name);
       chooseProtein(-1);
       c.tab = tab;
@@ -601,6 +707,8 @@
         bile: c.bile,
         markers: c.markers,
         focus: c.focus,
+        spread: nano() && !c.glycogen.branch && c.glycogen.spread,
+        glycoTone: stored() && storage ? G.heat(storage.value[st.minute]) : null,
       };
     }
     function advance(dt) {
@@ -619,8 +727,18 @@
         run = st.result.current;
         book = L.balance(run);
         c.previous = null;
-        chart();
         lastText = '';
+        storage = null;
+      }
+      const newStorage = panel.update(run, c.glycogen);
+      if (newStorage !== storage || drawStorage !== stored()) {
+        storage = newStorage;
+        if (storage.tuned) {
+          const { tau, scale } = storage;
+          if (tau !== st.glycogenProbe?.tau || scale !== st.glycogenProbe?.scale)
+            st.glycogenProbe = { tau, scale };
+        } else st.glycogenProbe = null;
+        chart();
       }
       if (!film) {
         resize.observe(u.scene);
@@ -638,6 +756,8 @@
         st.labels,
         c.speed,
         c.tab,
+        st.playing,
+        ...Object.values(c.glycogen),
         c.ref,
         c.previous,
         c.gene,
@@ -655,7 +775,7 @@
       if (!w || !h) return;
       head = u.field.offsetTop;
       foot = root.clientHeight - head - h;
-      const preview = !!(coarse || st.motion);
+      const preview = !!(coarse || st.motion || (stored() && st.playing && st.minute < run.n));
       const common = [
         w,
         h,
@@ -682,7 +802,7 @@
       }
       if (labels !== lastLabel) {
         const { unit, width } = Q.scale(cam);
-        put(u.bar, String(Number(unit.toPrecision(3))) + ' µm');
+        put(u.bar, scaleName(unit));
         u.bar.style.width = width + 'px';
         Q.screen(u.marks, cam, c, t, {
           pad: Math.min(38, h * 0.19),
@@ -698,12 +818,22 @@
       else if (el === u.speed) c.speed = Number(el.value);
       else if (el === u.protein || el === u.gene) chooseProtein(Number(el.value));
       else if (el === u.ref) c.ref = el.value;
+      else if (stored() && panel.slider(el, c.glycogen)) return true;
       else if (/^whv-weight[0-7]$/.test(el.id)) c.values[Number(el.id.slice(-1))] = el.valueAsNumber;
       else return false;
       if (el !== u.speed) st.motion = false;
       return true;
     }
     function download() {
+      if (stored()) {
+        const group = c.glycogen.source !== 'day';
+        const text = group ? S.Glycogen.referenceCsv() : S.Glycogen.csv(storage);
+        save(
+          new Blob([text], { type: 'text/csv;charset=utf-8' }),
+          group ? 'glycogen-studies.csv' : 'glycogen-day.csv',
+        );
+        return;
+      }
       const meal = c.tab === 'meal';
       const csv = meal ? L.budgetCsv(run, book) : L.csv();
       save(new Blob([csv], { type: 'text/csv;charset=utf-8' }), meal ? 'liver-meal.csv' : 'liver-assay.csv');
@@ -732,7 +862,7 @@
       ctx.translate(0, top);
       Q.annotate(ctx, cam, c, t, { pad: 3, bottom: 3, marks: st.labels });
       ctx.restore();
-      const lab = names[mode()];
+      const lab = names[displayMode()];
       ctx.font = '600 ' + (narrow ? 12 : 14) + 'px system-ui,sans-serif';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#f9dab4';
@@ -745,35 +875,51 @@
       ctx.font = '500 11px system-ui,sans-serif';
       if (!narrow) ctx.textAlign = 'right';
       ctx.fillStyle = '#d2dfed';
-      const stamp = c.measure
-        ? measureText()
-        : c.marker >= 0
-          ? data.panel[c.marker] +
-            '   ·   ' +
-            t('상대량 log₂', 'relative log₂') +
-            '   ·   S ' +
-            zoneText(c.zone)
-          : 'Human World Model';
+      const stamp = stored()
+        ? time(st.minute) + ' · ' + t('모형 Δ ', 'Model Δ ') + G.stamp(storage.read(st.minute))
+        : c.measure
+          ? measureText()
+          : c.marker >= 0
+            ? data.panel[c.marker] +
+              '   ·   ' +
+              t('상대량 log₂', 'relative log₂') +
+              '   ·   S ' +
+              zoneText(c.zone)
+            : 'Human World Model';
       ctx.fillText(stamp, narrow ? 12 : cam.w - 12, narrow ? 32 : 18, narrow ? cam.w - 24 : cam.w * 0.46);
       ctx.textAlign = 'left';
       const y = top + cam.h + 13;
       ctx.fillStyle = '#ffedc5';
-      ctx.fillText(Number(bar.unit.toPrecision(3)) + ' µm', 13, y);
+      ctx.fillText(scaleName(bar.unit), 13, y);
       ctx.fillRect(13, y + 10, bar.width, 2);
       ctx.font = '500 10.5px system-ui,sans-serif';
       ctx.fillStyle = '#c3d0df';
       ctx.textAlign = 'right';
-      const legend = overview()
-        ? t('간소엽 반지름 595 µm', 'Lobule radius 595 µm')
-        : t('굴모세혈관 내경 8.8 µm', 'Sinusoid diameter 8.8 µm');
+      const legend = nano()
+        ? c.glycogen.branch
+          ? t('β 입자 약 20 nm', 'β particle ~20 nm')
+          : c.glycogen.spread
+            ? t('분리 모식도', 'Separated particles')
+            : t('α 입자 약 100 nm', 'α particle ~100 nm')
+        : overview()
+          ? t('간소엽 반지름 595 µm', 'Lobule radius 595 µm')
+          : t('굴모세혈관 내경 8.8 µm', 'Sinusoid diameter 8.8 µm');
       ctx.fillText(legend, cam.w - 12, y, cam.w - bar.width - 34);
       ctx.fillText(
-        c.marker >= 0 ? 'Weiss et al. 2026' : overview() ? 'Fabyan et al. 2026' : 'Puhl et al. 2003',
+        nano()
+          ? c.glycogen.branch
+            ? 'Rousset et al. 2023'
+            : 'Deng et al. 2016'
+          : c.marker >= 0
+            ? 'Weiss et al. 2026'
+            : overview()
+              ? 'Fabyan et al. 2026'
+              : 'Puhl et al. 2003',
         cam.w - 12,
         y + 14,
         cam.w - bar.width - 35,
       );
-      const name = 'liver-' + mode() + (c.marker >= 0 ? '-' + keys[c.marker] : '') + '.png';
+      const name = 'liver-' + displayMode() + (c.marker >= 0 ? '-' + keys[c.marker] : '') + '.png';
       out.toBlob((blob) => {
         if (blob) save(blob, name);
       }, 'image/png');
@@ -784,11 +930,24 @@
       if (key === 'home') key = 'hv-home';
       if (key === 'motion') key = 'hv-play';
       if (!key.startsWith('hv-')) return false;
-      const k = key.slice(3);
-      if (modes.includes(k)) go(k);
-      else if (k === 'next') go(modes[(modes.indexOf(mode()) + 1) % modes.length]);
-      else if (k === 'home') {
+      let k = key.slice(3);
+      if (k === 'tab-meal-inline') k = 'tab-meal';
+      if (k === 'toPeak') k = 'highest';
+      if (k === 'undo') k = 'return';
+      if (modes.includes(k)) {
+        if (k === 'glycogen') c.glycogen.branch = false;
+        go(k);
+      } else if (k === 'next') go(nextMode());
+      else if (k === 'branch' && nano()) {
+        c.glycogen.branch = !c.glycogen.branch;
+        go('glycogen');
+      } else if (k === 'spread' && nano()) {
+        c.glycogen.spread = !c.glycogen.spread;
+        const factor = c.glycogen.spread ? 1 / 1.32 : 1.32;
+        st.view.zoom = clamp(st.view.zoom * factor, 0.54, 4.5);
+      } else if (k === 'home') {
         st.motion = false;
+        c.glycogen.spread = false;
         c.sites = [];
         c.focus = c.measure = false;
         fit();
@@ -797,10 +956,16 @@
         if (c.measure || c.sites.length) {
           c.sites = [];
           c.measure = c.focus = false;
-        } else if (st.view.zoom !== 1) fit();
-        else if (mode() === 'lobule') actions.command('preset-state');
+        } else if (nano() && c.glycogen.branch) {
+          c.glycogen.branch = false;
+          go('glycogen');
+        } else if (st.view.zoom !== 1 || c.glycogen.spread) {
+          c.glycogen.spread = false;
+          fit();
+        } else if (mode() === 'lobule') actions.command('preset-state');
         else go(modes[modes.indexOf(mode()) - 1]);
-      } else if (k === 'play') {
+      } else if (k === 'play' && nano()) actions.play(!st.playing);
+      else if (k === 'play') {
         actions.play(false);
         if (!st.motion) {
           if (overview()) {
@@ -832,7 +997,13 @@
       else if (k === 'reset') c.values = L.profile(c.zone);
       else if (k.startsWith('route-')) return route(k.slice(6));
       else if (k.startsWith('tab-') && Object.hasOwn(panels, k.slice(4))) {
-        c.tab = k.slice(4);
+        const tab = k.slice(4);
+        if (tab === 'glycogen') {
+          c.glycogen.source = 'day';
+          if (!nano() && mode() !== 'cell') go('glycogen');
+          chooseProtein(-1);
+        } else if (nano()) go(tab === 'meal' ? 'lobule' : 'cell');
+        c.tab = tab;
         actions.layersChanged();
       } else if (k.startsWith('protein-') && keys.includes(k.slice(8))) {
         c.tab = 'map';
@@ -840,7 +1011,7 @@
       } else if (/^zone-[0-4]$/.test(k)) {
         chooseZone(Number(k.slice(5)));
         if (c.marker < 0) chooseProtein(c.gene);
-      } else return false;
+      } else if (!stored() || !panel.command(k, c, st.minute)) return false;
       return true;
     }
     function open() {
@@ -871,6 +1042,8 @@
       if (!active(st) || !book) return null;
       return {
         mode: mode(),
+        display: displayMode(),
+        glycogen: storage ? { ...storage.read(st.minute), ...c.glycogen, peak: storage.peak } : null,
         ...clock(),
         tab: c.tab,
         gene: data.panel[c.gene],

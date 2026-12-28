@@ -726,12 +726,13 @@
       pins.innerHTML = '';
       leaders.innerHTML = '';
       for (const [k, p, side, offset] of coords) {
-        const tone = palette[k];
-        const label = name(k);
+        const derived = S.BodySparks.derived[k];
+        const tone = derived?.tone || palette[k];
+        const label = derived ? st.l.t(...derived.label) : name(k);
         pins.insertAdjacentHTML(
           'beforeend',
           `<div class="w-marker ${side ? 'w-east' : 'w-west'}" style="--tone:${tone}" data-anchor="${p || ''}" data-offset="${offset}" data-side="${side}">
-            ${btn('metric-' + k, label,
+            ${derived ? S.BodySparks.pin(k,st) : btn('metric-' + k, label,
             `<small>${S.BodySparks.label(k,st.l)}</small><span><b data-w-read="${k}"></b> <em>${unit(k)}</em></span><span class="w-diff" data-change="${k}"></span>`,
             'w-pin')}
             ${S.BodySparks.html(k,st)}
@@ -1671,10 +1672,12 @@
       if (k.startsWith('readout-')) {
         const name = k.slice(8);
         if (!Object.hasOwn(S.BodySparks.groups, name)) return false;
+        const liverLink = name === 'hepatic' || st.readout === 'hepatic';
         st.readout = name;
         st.labels = true;
         const metric = S.BodySparks.groups[name].metric;
         if (metric && metric !== st.metric) actions.metric(metric, false);
+        if (liverLink) actions.layersChanged();
         return true;
       }
       const artery = k.match(/^pulse-open-(map[0-5]?|current|5|8|15|22|36|38|44|50|48|54|29|45|51)$/);

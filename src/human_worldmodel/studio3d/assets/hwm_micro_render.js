@@ -13,6 +13,7 @@
     pulmonaryRadius = 1,
     sharp = [],
     cacheStatic = false,
+    focusDepth = {},
   }) {
     const initial = (mode) => ({ mode, yaw: views[mode][4], pitch: views[mode][5], zoom: 1 });
     function camera(w, h, { mode, yaw, pitch, zoom, x = 0, y = 0 }) {
@@ -316,7 +317,7 @@ void main(){
         gl.bindTexture(gl.TEXTURE_2D, depth);
         gl.uniform1i(post.depth, 1);
         gl.uniform2f(post.pixel, 1 / w, 1 / h);
-        gl.uniform1f(post.focus, mode === 'vessel' ? 1 : 0);
+        gl.uniform1f(post.focus, focusDepth[mode] ?? (mode === 'vessel' ? 1 : 0));
         gl.uniform1f(post.extent, z);
         gl.uniform1f(post.resolution, scale);
         gl.uniform1f(post.span, span);

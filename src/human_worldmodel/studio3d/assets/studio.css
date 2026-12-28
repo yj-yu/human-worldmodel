@@ -74769,3 +74769,107 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #hwm-world[data-liver=true] .w-stage-bottom{display:none}
  #hwm-world[data-liver=true] .w-stage:has(#w-regions:not([hidden])) #w-frame.w-frame{bottom:2px}
 }
+
+/* Liver glycogen. The miniature time strip always follows the simulated
+   body. Green points on the comparison chart belong to the study only. */
+#whv-tabs button{padding-inline:5px}
+#whv-tabs [data-w=hv-tab-glycogen][aria-pressed=true],
+#whv-top [data-w=hv-glycogen][aria-pressed=true],
+#whv-strip [data-w=hv-branch]{
+ color:#ffdda4;background:#493525;border-color:#af8150
+}
+#whv-chart[data-storage=true] path:first-child{fill:#f7bb6336}
+#whv-chart[data-storage=true] path+path{stroke:#ffce7a}
+#w-liver[data-storage=true] #whv-now b,#w-liver[data-storage=true] #whv-key b{color:#ffdb9d;font-weight:640}
+#w-liver[data-storage=true] #whv-key{border:1px solid #73573e}
+#whv-glycogen{font-size:12px;color:#b6c6d7;line-height:1.45}
+.whg-head,.whg-metric,.whg-sub,.whg-scale,.whg-legend,.whg-legend span{display:flex;align-items:center}
+.whg-head,.whg-sub,.whg-probe{justify-content:space-between;gap:5px}
+#w-liverBoard .whg-head strong{font-size:14px;letter-spacing:-.015em}
+#hwm-world #whv-source{max-width:51%;color:var(--hv-aqua);font-size:12px}
+.whg-metric{gap:6px;align-items:baseline;margin-top:4px}
+.whg-metric b{font-size:clamp(23px,11cqw,32px);font-weight:620;color:#ffce82;letter-spacing:-.032em}
+.whg-metric time{margin-left:auto;font-size:14px;font-weight:620;color:var(--hv-paper)}
+.whg-sub{font-size:11.5px}
+#whv-phase{color:#c1cbe4;font-weight:620}
+#whv-phase[data-direction=up]{color:#ffcb83}
+#whv-phase[data-direction=down],#whv-phase[data-direction=study],
+#whv-glycogen[data-study=true] #whv-delta{color:#7eead8}
+#whv-storageChart{position:relative;margin:7px 0 4px;aspect-ratio:280/132;background:#101d2c;border-radius:8px}
+#whv-storageChart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#whv-storageChart text{font:11.5px system-ui,sans-serif;fill:#adbed2}
+#hwm-world #whv-scan{position:absolute;left:10.8%;top:1%;height:87%;width:85.2%;opacity:0;cursor:ew-resize}
+#whv-storageChart:focus-within{outline:2px solid #8be1d6;outline-offset:1px}
+#whv-storageChart i{position:absolute;top:6%;bottom:18%;width:1px;border-right:1px dashed #f3f4ee96;pointer-events:none}
+#whv-storageChart i:before{
+ content:"";position:absolute;top:0;left:-3px;border:4px solid transparent;border-top:5px solid #fff0cb
+}
+.whg-legend{flex-wrap:wrap;justify-content:center;gap:3px 10px;font-size:11px;margin:5px 0 9px}
+.whg-legend span{gap:4px}
+.whg-legend span:before{content:"";width:13px;border-top:2px solid #ffc16c}
+.whg-legend #whv-compare:before{border-top:2px dashed #afbad0}
+.whg-legend #whv-means:before{width:7px;height:7px;border:0;border-radius:50%;background:#70e5d4}
+.w-right #w-liverBoard .whg-jump{gap:4px;margin:8px 0;flex-wrap:wrap;align-items:center}
+#w-liverBoard .whg-jump button{flex:1 0 auto;padding-inline:7px;font-size:11.5px}
+#w-liverBoard .whg-jump button:is([data-w=hv-highest],[data-w=hv-refStudy],[data-w=hv-day]){color:var(--hv-aqua);border-color:#386b6f}
+#w-liverBoard #whv-domain{padding:6px 8px;line-height:1.44;font-size:11.5px;color:#ffceae;background:#402c25;border-radius:6px}
+#whv-probe,.whg-group{background:#142437;border:1px solid #2e4459;padding:9px 10px;border-radius:9px;margin:8px 0 10px}
+#whv-probe summary,#whv-glycoNote summary{cursor:pointer;font-size:12px;color:#e4edf4;font-weight:620}
+.whg-probe{display:flex;flex-wrap:wrap;font-size:12px;margin:10px 0 4px}
+.whg-probe b{color:#ffdb96;font-weight:600}
+#whv-probe .whg-probe input{width:100%;accent-color:#ffca78;height:16px;cursor:ew-resize}
+#whv-probe .whv-row{margin-top:7px;font-size:11px;gap:7px}
+#w-liverBoard #whv-probe button{min-height:26px;font-size:11px}
+#w-liverBoard #whv-probe p,#w-liverBoard .whg-group p{margin-bottom:1px}
+.whg-scale{gap:6px;margin-top:10px;font-size:11px}
+.whg-scale i{display:block;flex:1;height:7px;border-radius:3px;background:linear-gradient(90deg,#956e73,#ce925c,#ffc05f)}
+#whv-glycoNote{margin-top:12px}
+@container(max-width:298px){
+ #whv-tabs button{padding-inline:3px;font-size:11.5px}
+ #w-liverBoard .whg-row{gap:4px}
+}
+@container(max-width:242px){
+ #whv-tabs{display:grid;grid-template-columns:1fr 1fr}
+ #w-liverBoard .whg-head strong{font-size:12px}
+ #whv-storageChart text{font-size:13px}
+ .whg-sub,.whg-legend{font-size:10.5px}
+}
+@container(max-width:755px){
+ #whv-top [role=group] i{display:none}
+}
+@container(max-width:612px){
+ #whv-top strong{display:none}
+ #whv-top [role=group]{margin-right:auto}
+}
+@container(max-width:535px){
+ #whv-top [role=group] button{font-size:11.5px;padding-inline:5px}
+ #w-liver[data-storage=true] #whv-key{top:auto;bottom:6px;right:6px;text-align:right}
+ #w-liver[data-storage=true] #whv-base [data-w=hv-next]{display:none}
+ #w-liver[data-storage=true] #whv-direction{display:none}
+}
+@container(max-width:411px){
+ #whv-top [role=group] button{padding-inline:3px;font-size:11px;letter-spacing:-.04em}
+ #whv-top [data-w=hv-home]{display:none}
+ #whv-dock [data-w=hv-toPeak]{padding-inline:5px}
+}
+@container(max-width:335px){
+ #whv-top [data-w=hv-png]{display:none}
+ #whv-top [role=group]{padding:0;gap:0}
+ #whv-top [role=group] button{padding-inline:3px;font-size:10.5px}
+ #whv-dock [data-w=hv-toPeak]{display:none}
+}
+@container(max-width:288px){
+ #whv-top [role=group] button{padding-inline:2px;font-size:10px}
+}
+
+#w-liverBoard #whv-glycogen .whg-body{
+ width:100%;justify-content:space-between;background:#173337;border-color:#3c6867;color:#92ebe1;margin:7px 0 4px
+}
+#w-liverBoard #whv-glycogen .whg-body:hover{background:#215150;border-color:#6cf4df}
+#w-pins .w-pin-liver .w-diff{font-size:10px;letter-spacing:-.025em}
+#w-pins .w-pin-liver small{margin-right:4px}
+#w-pins .w-pin-liver b{font-size:clamp(17px,2.35vw,22px)}
+@media(max-width:560px){
+ #w-pins .w-pin-liver small{font-size:10px;letter-spacing:-.04em}
+ #w-pins .w-pin-liver .w-diff{font-size:9px}
+}

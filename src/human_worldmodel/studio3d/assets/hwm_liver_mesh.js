@@ -41,6 +41,15 @@
     microvillus: 38,
     matrix: 39,
     crista: 40,
+    beta: 41,
+    glucan: 42,
+    residue: 43,
+    linkTip: 44,
+    fork: 45,
+    glycogenin: 46,
+    reticulum: 47,
+    cistern: 48,
+    solute: 49,
   });
   function random(seed) {
     let x = seed >>> 0;

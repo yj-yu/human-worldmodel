@@ -180,7 +180,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_urinary_data.js"] == "hwm_body_geometry.js"
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
-    for name in ("hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_villus_geometry.js"):
+    for name in ("hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js", "hwm_villus_geometry.js"):
         assert sources[name] == "hwm_micro_geometry.js"
     for name in ("hwm_swallow_mesh.js", "hwm_bolus_mesh.js", "hwm_mouth_mesh.js"):
         assert sources[name] == "hwm_body_geometry.js"
@@ -3529,7 +3529,7 @@ def test_world_readings_scrub_one_day_and_reconcile_void_pools_offline(staged_pa
         assert page.evaluate(api + ".minute") == 80
 
     assert readings() == {"hr": 45, "breaths": 45, "glucose": 45, "oxygen": 45}
-    assert clear_head() and page.locator("#w-readout option").count() == 9
+    assert clear_head() and page.locator("#w-readout option").count() == 10
     pulse = page.locator('#w-pins [data-w-spark="hr"]')
     pulse.press("ArrowRight")
     assert set(readings().values()) == {46}
@@ -5632,6 +5632,108 @@ def test_liver_sites_micrographs_and_protein_edits_preserve_meals_and_specimens(
                     e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
               });
         }""")
+    assert not requests
+
+
+def test_glycogen_study_and_tunable_response_leave_a_single_body_clock(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 918})
+    page.goto(base + "#world/liver/glycogen", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#whv-scene canvas:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics().liver"
+    page.wait_for_function(api + "?.display === 'glycogen'")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def state():
+        return page.evaluate(api)
+
+    def tap(k):
+        page.locator(f'#hwm-world [data-w="hv-{k}"]:visible').first.click()
+
+    def prompt(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_function("!document.querySelector('#w-prompt').value")
+
+    def download():
+        with page.expect_download() as saved:
+            tap("csv")
+        with saved.value.path().open(encoding="utf-8", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    assert page.evaluate("""()=>{
+      const ids=[...document.querySelectorAll('[id^="whv-"]')].map(e=>e.id);
+      return new Set(ids).size===ids.length;
+    }""")
+    assert state()["mode"] == "glycogen"
+    assert state()["glycogen"]["early"] and "nm" in page.inner_text("#whv-bar")
+    tap("spread")
+    assert state()["glycogen"]["spread"]
+    tap("branch")
+    assert state()["display"] == "chain" and page.url.endswith("#world/liver/glycogen/chain")
+    tap("section")
+    assert not state()["section"]
+    tap("cell")
+    assert state()["tab"] == "glycogen" and page.url.endswith("#world/liver/cell/glycogen")
+    assert "µm" in page.inner_text("#whv-bar")
+    tap("close")
+    prompt("초코파이 한 상자 먹고 한 시간 뒤에 소변, 간 글리코겐 보여줘")
+    page.wait_for_function(api + "?.minute === 80")
+    shot = state()
+    assert shot["mode"] == "glycogen" and shot["glycogen"]["large"]
+    assert shot["glycogen"]["delta"] == pytest.approx(30.60409098)
+    assert page.is_visible("#whv-domain")
+    assert "09:20" in page.inner_text("#whv-when")
+    rows = download()
+    assert float(rows[80]["model_delta_mmol_per_L_liver"]) == pytest.approx(shot["glycogen"]["delta"])
+    assert rows[80]["clock_min"] == "560" and rows[80]["over_training_dose"] == "1"
+    tap("highest")
+    assert state()["minute"] == shot["glycogen"]["peak"]
+    tap("hour")
+    assert state()["flux"] == shot["flux"]
+    page.fill("#whv-tau", "99")
+    page.fill("#whv-scale", "136")
+    probe = state()["glycogen"]
+    assert (probe["tau"], probe["scale"]) == (99, 136)
+    assert probe["delta"] != probe["fitted"] and state()["flux"] == shot["flux"]
+    page.locator('#hwm-world [data-w="detail-hepatic"]:visible').first.click()
+    page.wait_for_selector("#w-pins [data-hepatic=glycogen]:visible")
+    assert page.url.endswith("#world/liver/body") and page.input_value("#w-readout") == "hepatic"
+    assert page.inner_text("#w-pins [data-hepatic=glycogen]") == f"{probe['delta']:.1f}"
+    assert page.inner_text("#w-pins [data-hepatic=arrival]") == f"{shot['flux']['rate']:.2f}"
+    page.locator('#w-pins [data-w="detail-glycogen"]:visible').first.click()
+    page.wait_for_function(api + "?.display === 'glycogen'")
+    assert page.url.endswith("#world/liver/glycogen")
+    assert state()["glycogen"]["delta"] == probe["delta"] and state()["minute"] == 80
+    tap("refStudy")
+    assert "8.53" in page.inner_text("#whv-delayError")
+    assert "14.76" in page.inner_text("#whv-stepError")
+    assert page.is_visible("#whv-glycoBaseline")
+    assert page.locator("#whv-glycoBaseline").evaluate("e=>getComputedStyle(e).position") == "static"
+    page.press("#whv-scan", "ArrowRight")
+    assert state()["glycogen"]["dinner"] == 9 and state()["minute"] == 80
+    rows = download()
+    assert len(rows) == 29 and rows[-1]["summary"] == "window_mean"
+    assert float(rows[-1]["prediction_minus_observation_mmol_per_L_liver"]) == pytest.approx(14.11516)
+    tap("switchStudy")
+    assert "5.30" in page.inner_text("#whv-delayError")
+    tap("day")
+    assert state()["glycogen"]["delta"] == probe["delta"]
+    tap("resetProbe")
+    assert state()["glycogen"]["delta"] == shot["glycogen"]["delta"]
+    page.locator('#hwm-world [data-w="locale"]:visible').first.click()
+    prompt("show me glycogen chains")
+    page.wait_for_function(api + "?.display === 'chain'")
+    assert state()["flux"] == shot["flux"]
+    page.set_viewport_size({"width": 390, "height": 844})
+    tap("read")
+    page.wait_for_selector("#whv-delta:visible")
+    assert page.text_content("#whv-delta") == "+30.6"
     assert not requests
 
 

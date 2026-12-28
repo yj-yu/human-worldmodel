@@ -153,7 +153,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     micro = {
         "hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js",
         "hwm_gas_mesh.js", "hwm_tubule_mesh.js", "hwm_sglt2_mesh.js", "hwm_micro_mesh.js",
-        "hwm_void_mesh.js", "hwm_liver_mesh.js", "hwm_liver_detail.js",
+        "hwm_void_mesh.js", "hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js",
         "hwm_epithelium.js", "hwm_villus_geometry.js", "hwm_renal_surfaces.js",
     }
     available = {name for name, _ in scripts}

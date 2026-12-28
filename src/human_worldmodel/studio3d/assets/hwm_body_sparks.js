@@ -66,6 +66,16 @@
         ['glucoseLoss', 'FJ3145', 1, 0.155],
       ],
     },
+    hepatic: {
+      title: ['간 대사 지표', 'Liver response'],
+      metric: 'glucose',
+      items: [
+        ['glycogen', 'FJ2824', 0, -0.081],
+        ['glucose', 'FJ3411', 1, -0.054],
+        ['arrival', 'FJ2616', 0, 0.128],
+        ['glucoseLoss', 'FJ3145', 1, 0.151],
+      ],
+    },
     urine: {
       title: ['배뇨', 'Urinary'],
       metric: 'bladder',
@@ -162,7 +172,59 @@
     sbp: ['수축기압', 'Systolic BP'],
     energy: ['소비 열량', 'Energy'],
   };
+  // Two derived traces are local to the liver view. The body solver
+  // keeps its published set of metrics and its original mass balance.
+  const derived = Object.freeze({
+    glycogen: {
+      name: ['간 저장 Δ', 'Liver Δ'],
+      label: ['글리코겐 변화 · 간세포에서 보기', 'Glycogen change · inspect granules'],
+      unit: 'mmol/L',
+      tone: '#ffca7e',
+      digits: 1,
+      route: 'glycogen',
+    },
+    arrival: {
+      name: ['전신 유입', 'Arrival'],
+      label: ['포도당 전신 유입 · 식후 유입 보기', 'Systemic glucose appearance · inspect meal'],
+      unit: 'g/min',
+      tone: '#80dfc8',
+      digits: 2,
+      route: 'meal',
+    },
+  });
+  function extra(k, l) {
+    if (!Object.hasOwn(derived, k)) return null;
+    const d = derived[k];
+    return { ...d, name: l.t(...d.name), label: l.t(...d.label) };
+  }
+  function pin(k, st) {
+    const d = extra(k, st.l);
+    const content = `<small>${d.name}</small><span><b data-hepatic="${k}"></b> <em>${d.unit}</em></span><span class="w-diff" data-hepatic-status></span>`;
+    return V.btn('detail-' + k, d.label, content, 'w-pin w-pin-liver');
+  }
+  const storage = new WeakMap();
+  function series(k, run, probe) {
+    if (k === 'arrival') return S.TractView.metabolism(run).mass.systemicRate;
+    if (k !== 'glycogen') return run.data[k];
+    const p = probe || S.Glycogen.nominal;
+    let stored = storage.get(run);
+    if (!stored || stored.tau !== p.tau || stored.scale !== p.scale) {
+      stored = S.Glycogen.trace(run, S.TractView.metabolism(run), p);
+      storage.set(run, stored);
+    }
+    return stored.value;
+  }
+  function warning(k, run, t, l) {
+    if (k === 'arrival')
+      return S.TractView.beyondMeals(run, t) ? l.t('범위 밖', 'Outside') : l.t('모형', 'Model');
+    const model = storage.get(run),
+      r = model.read(t);
+    if (!r.meals) return l.t('식전', 'Premeal');
+    if (r.early || r.late || r.small || r.large || r.meals > 1) return l.t('범위 밖', 'Outside');
+    return model.tuned ? l.t('조정값', 'Tuned') : l.t('모형', 'Model');
+  }
   function label(k, l) {
+    if (Object.hasOwn(derived, k)) return l.t(...derived[k].name);
     return compact[k] ? l.t(...compact[k]) : l.name(k);
   }
   function menu(t) {
@@ -207,6 +269,9 @@
     </details>`;
   }
   function detail(k, p, st) {
+    const d = extra(k, st.l);
+    if (d)
+      return `<a class="w-read-depth" href="#world/liver/${d.route}" title="${d.label}" aria-label="${d.label}">${V.icon('targets', 14)}</a>`;
     const key = p || 'FJ2810';
     const part = S.Body.anatomy().ranges.get(key);
     if (!part) return '';
@@ -215,7 +280,7 @@
   }
   function html(k, st) {
     const { t, name } = st.l;
-    const label = name(k);
+    const label = extra(k, st.l)?.label || name(k);
     const hint = t(
       '하루의 시각 이동 · 실선은 현재 일정, 점선은 기준 일정',
       'Seek in this day · solid for scenario, dashed for reference',
@@ -230,11 +295,15 @@
   function show(card, st) {
     const { current, base } = st.result;
     let item = entries.get(card);
-    if (!item || item.current !== current || item.reference !== base) {
+    const probe = st.glycogenProbe;
+    if (!item || item.current !== current || item.reference !== base || item.probe !== probe) {
       const ctrl = card.querySelector('[data-w-spark]');
       const k = ctrl.dataset.wSpark;
       const paths = card.querySelectorAll('svg path');
-      const c = traces(current.data[k], base.data[k], S.Dynamics.metrics[k][1]);
+      const d = extra(k, st.l);
+      const currentTrace = series(k, current, probe),
+        baseTrace = series(k, base, probe);
+      const c = traces(currentTrace, baseTrace, d?.digits ?? S.Dynamics.metrics[k][1]);
       paths[0].setAttribute('d', c.now + ' L110 23.5H0Z');
       paths[1].setAttribute('d', c.base);
       paths[2].setAttribute('d', c.now);
@@ -242,6 +311,10 @@
       item = {
         current,
         reference: base,
+        currentTrace,
+        baseTrace,
+        d,
+        probe,
         ctrl,
         k,
         c,
@@ -256,9 +329,16 @@
     const { ctrl, k, c, track, time } = item;
     const at = st.l.at(current.start, t);
     ctrl.value = t;
-    const v = current.data[k][t],
-      u = base.data[k][t];
-    const format = (num) => V.value(k, num) + ' ' + V.unit(k);
+    const { d, currentTrace, baseTrace } = item;
+    const v = currentTrace[t],
+      u = baseTrace[t];
+    const format = (num) => (d ? num.toFixed(d.digits) + ' ' + d.unit : V.value(k, num) + ' ' + V.unit(k));
+    if (d) {
+      card.querySelector('[data-hepatic]').textContent = v.toFixed(d.digits);
+      const message = warning(k, current, t, st.l);
+      card.querySelector('[data-hepatic-status]').textContent = message;
+      card.querySelector('.w-pin').setAttribute('aria-label', d.label + ' · ' + format(v) + ' · ' + message);
+    }
     ctrl.setAttribute(
       'aria-valuetext',
       at + ' · ' + format(v) + ' · ' + st.l.t('기준 ', 'reference ') + format(u),
@@ -270,6 +350,8 @@
   S.BodySparks = Object.freeze({
     groups,
     markers,
+    derived,
+    pin,
     label,
     menu,
     html,

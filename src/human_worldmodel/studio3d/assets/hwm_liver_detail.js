@@ -540,7 +540,7 @@
     if (view.mode === 'cell') {
       const d = (store.cell ??= cell(low));
       all.push(draw(d.adjacent, tint), draw(c.section ? d.cut : d.shell, tint), draw(d.villi));
-      if (c.section) all.push(draw(d.cytoplasm));
+      if (c.section) all.push(draw(d.cytoplasm, c.glycoTone == null ? 0 : 1 + c.glycoTone));
       if (c.vessels) {
         all.push(draw(c.section ? d.open : d.closed));
         if (c.section) all.push(...stream(red, d.line, c.time, 0.47));

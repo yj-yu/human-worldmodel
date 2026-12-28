@@ -36,6 +36,15 @@
     microvillus: [235, 158, 100],
     matrix: [131, 58, 62],
     crista: [255, 209, 125],
+    beta: [152, 101, 77],
+    glucan: [189, 144, 105],
+    residue: [223, 175, 116],
+    linkTip: [255, 225, 166],
+    fork: [240, 84, 52],
+    glycogenin: [45, 173, 165],
+    reticulum: [128, 118, 153],
+    cistern: [111, 91, 145],
+    solute: [153, 123, 155],
   };
   const rgb = Object.fromEntries(Object.entries(palette).map(([k, v]) => [K[k], v]));
   const shade = (a, t) => a.map((x) => Math.min(255, x * t));
@@ -48,10 +57,16 @@
   const tone = (v) => (!v ? palette.tissue : v === 1 ? [111, 113, 137] : spatial(v - 6));
   const cache = new Map();
   function color(type, u, v, pose) {
-    const key = type === K.tissue ? 'c' + pose.tint : type;
+    const sugar = (type === K.glycogen || (type >= K.beta && type <= K.linkTip)) && pose.tint >= 1;
+    const key = type === K.tissue ? 'c' + pose.tint : sugar ? 'g' + type + '-' + pose.tint : type;
     let table = cache.get(key);
     if (!table) {
-      const base = type === K.tissue ? tone(pose.tint) : rgb[type];
+      let base = type === K.tissue ? tone(pose.tint) : rgb[type];
+      if (sugar) {
+        const f = pose.tint - 1;
+        const weight = [0.74 + 0.59 * f, 0.76 + 0.24 * f, 0.97 - 0.44 * f];
+        base = base.map((v, i) => v * weight[i]);
+      }
       table = Array.from({ length: 33 }, (_, i) => shade(base, i / 24));
       cache.set(key, table);
     }
@@ -83,6 +98,8 @@ void main(){
  vec3 n=normalize(dir);
  if(n.z<0.)n=-n;
  vec3 base=pigment()*uv.x;
+ bool sugar=(kind==31||(kind>=41&&kind<=44))&&tint>=1.;
+ if(sugar)base*=mix(vec3(.74,.76,.97),vec3(1.33,1.,.53),tint-1.);
  bool liver=kind==10||kind==12||kind==13;
  bool tube=(kind>=14&&kind<=21)||kind==26;
  bool nuclear=kind==11||kind==27||kind==36;
@@ -120,6 +137,14 @@ void main(){
  light+=vec3(.24,.253,.325)*(.18+wet)*pow(edge,2.);
  if(liver||tube)light+=vec3(.164,.044,.014)*max(0.,-diffuse)*edge;
  if(blood)light+=vec3(.23,.046,.012)*edge;
+ if(sugar){
+   float f=tint-1.;
+   float frost=smoothstep(.42,.86,grain+.16*(strand-.5));
+   light+=(.084+f*.14)*base*(.65+.60*edge);
+   light+=vec3(.115,.071,.039)*frost*(.46+wrap);
+   light+=vec3(.14,.07,.015)*f*edge;
+ }
+ if(kind==45||kind==46)light+=.14*base+.032;
  if(signal)light+=.36*base+.13;
  if(marked)light+=.115*base+vec3(.11,.34,.27)*pow(edge,1.6);
  color=vec4(light,1.);
@@ -129,11 +154,22 @@ void main(){
     vessels: [[0, 0, -38], 1275, 1370, 1870, -0.25, -0.32],
     sinusoid: [[0, 0, 0], 94, 151, 208, 0.07, -0.17],
     cell: [[0, 0, 0], 30, 36, 68, -0.22, 0.13],
+    // Coordinates and annotation bars in these two views are nanometres.
+    glycogen: [[0, 0, 0], 123, 145, 246, 0.11, -0.14],
+    chain: [[0, 0, 0], 24, 29, 54, 0.16, 0.06],
   };
   function layers(store, view, c, low) {
+    if (view.mode === 'glycogen' || view.mode === 'chain') return S.GlycogenMesh.layers(store, view, c, low);
     if (view.mode === 'sinusoid' || view.mode === 'cell') return S.LiverDetail.layers(store, view, c, low);
     return M.overview(store, view, c, low);
   }
-  const renderer = S.MicroRender.configure({ views, layers, fragment, color, cacheStatic: true });
+  const renderer = S.MicroRender.configure({
+    views,
+    layers,
+    fragment,
+    color,
+    cacheStatic: true,
+    focusDepth: { glycogen: 23, chain: 3.7 },
+  });
   S.LiverRender = Object.freeze({ ...renderer, spatial, layers, palette });
 })(globalThis.HWMStudio);

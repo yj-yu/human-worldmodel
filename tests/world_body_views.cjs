@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const name of 'math food_data foods dynamics world_view body_sparks prompt gait_rig muscle_follow sole_support world'.split(' '))
+for (const name of 'math food_data foods dynamics world_view body_sparks prompt gait_rig muscle_follow sole_support liver_data liver world'.split(' '))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 const { World: W, ScenarioPrompt: P } = globalThis.HWMStudio;
 const camera = W.bodyRequest;
@@ -125,6 +125,13 @@ for (const [utterance, key, steps] of [
   ['위 내벽을 보여줘', 'digest', ['digest-wall', 'digest-open']],
   ['위벽 열어줘', 'digest', ['digest-wall', 'digest-open']],
   ['간문맥 보기', 'digest', ['digest-portal']],
+  ['Show the portal vein', 'digest', ['digest-portal']],
+  ['문맥 가지 보여줘', 'state', ['hv-open', 'hv-vessels']],
+  ['간소엽 문맥 보기', 'state', ['hv-open', 'hv-vessels']],
+  ['간 대사 지표 보여줘', 'state', ['readout-hepatic']],
+  ['간 글리코겐 저장량 보기', 'state', ['hv-open', 'hv-glycogen']],
+  ['글리코겐 사슬', 'state', ['hv-open', 'hv-glycogen', 'hv-branch']],
+  ['show me glycogen chains', 'state', ['hv-open', 'hv-glycogen', 'hv-branch']],
   ['췌장 보여줘', 'digest', ['digest-pancreas']],
   ['Please show me the pancreatic duct.', 'digest', ['digest-duct']],
   ['배뇨 전 방광을 보여 줘', 'tract', ['tract-before', 'tract-bladder']],
@@ -366,6 +373,7 @@ for (const text of [
   assert.throws(() => C.traces([1], [1, 2], 0), RangeError);
   assert.throws(() => C.traces([1, NaN], [1, 2], 0), RangeError);
   const all = new Set();
+  const extra = new Set();
   for (const [mode, config] of Object.entries(C.groups)) {
     if (!config.items) continue;
     const rows = C.markers({ readout: mode, preset: 'state' });
@@ -374,6 +382,17 @@ for (const text of [
     assert.ok(keys.includes(config.metric));
     assert.equal(new Set(keys).size, 4);
     for (const key of keys) {
+      if (Object.hasOwn(C.derived, key)) {
+        assert.equal(mode, 'hepatic');
+        extra.add(key);
+        for (const ko of [true, false]) {
+          const l = V.strings(ko);
+          assert.ok(C.pin(key, { l }).includes('detail-' + key));
+          assert.ok(C.html(key, { l }).includes(l.t(...C.derived[key].label)));
+          assert.ok(C.detail(key, null, { l }).includes('#world/liver/'));
+        }
+        continue;
+      }
       all.add(key);
       assert.ok(V.palette[key] && D.metrics[key], key);
       for (const ko of [true, false]) {
@@ -384,4 +403,5 @@ for (const text of [
     }
   }
   assert.deepEqual([...all].sort(), Object.keys(D.metrics).sort());
+  assert.deepEqual([...extra].sort(), ['arrival', 'glycogen']);
 }

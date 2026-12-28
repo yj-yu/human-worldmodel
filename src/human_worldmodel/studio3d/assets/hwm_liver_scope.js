@@ -73,6 +73,8 @@
           add(chosen.pos, word, color, corner[0] > 0.5 ? 1 : -1);
         }
       }
+    } else if (cam.mode === 'glycogen' || cam.mode === 'chain') {
+      S.GlycogenMesh.labels(cam, { section: c.section, spread: c.glycogen.spread }, t, add);
     } else if (cam.mode === 'sinusoid') {
       if (c.vessels) add(X.sinPoint(-24), t('굴모세혈관', 'Sinusoid'), blood, -1);
       add(X.sinPoint(30, 0.5), t('간세포', 'Hepatocyte'), accent, 1);
