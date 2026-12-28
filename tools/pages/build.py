@@ -81,6 +81,20 @@ def generated_table(source: bytes) -> bool:
     return True
 
 
+def byte_groups(items: list[tuple[str, int]], limit: int) -> list[list[str]]:
+    """First-fit packing of whole modules. Execution order comes from the manifest."""
+    bins: list[list[str]] = []
+    free: list[int] = []
+    for name, size in items:
+        slot = next((i for i, room in enumerate(free) if room >= size), len(free))
+        if slot == len(free):
+            free.append(limit)
+            bins.append([])
+        free[slot] -= size
+        bins[slot].append(name)
+    return bins
+
+
 def table_groups(scripts: list[tuple[str, bytes]], limit: int) -> dict[str, str]:
     """Pack generated tables independently so UI changes don't invalidate them."""
     # Generated arrays that predate or omit the _data suffix participate
@@ -103,17 +117,7 @@ def table_groups(scripts: list[tuple[str, bytes]], limit: int) -> dict[str, str]
         for name, data in scripts
         if len(data) <= limit and (name in names or name.endswith("_data.js") or generated_table(data))
     ]
-    # Largest first, then a stable name tie-break. This assigns a destination
-    # only. The byte ranges are appended in the original Studio order below.
-    bins: list[list[str]] = []
-    free: list[int] = []
-    for name, size in sorted(tables, key=lambda row: (-row[1], row[0])):
-        slot = next((i for i, room in enumerate(free) if room >= size), len(free))
-        if slot == len(free):
-            free.append(limit)
-            bins.append([])
-        free[slot] -= size
-        bins[slot].append(name)
+    bins = byte_groups(sorted(tables, key=lambda row: (-row[1], row[0])), limit)
     return {
         name: f"hwm_tables_{i}.js"
         for i, group in enumerate(bins, 1)
@@ -139,6 +143,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         "hwm_pulse_mesh.js", "hwm_achilles_mesh.js", "hwm_hand_mesh.js", "hwm_arch_mesh.js",
         "hwm_muscle_oxygen_mesh.js", "hwm_muscle_oxygen_data.js",
         "hwm_gait_data.js", "hwm_walkway_motion.js",
+        "hwm_swallow_mesh.js", "hwm_bolus_mesh.js", "hwm_mouth_mesh.js", "hwm_body_response_mesh.js",
         "hwm_pathway_mesh.js", "hwm_wrist_mesh.js", "hwm_thermal_mesh.js",
         "hwm_achilles_data.js", "hwm_achilles_speeds.js", "hwm_hand_data.js",
     }
@@ -148,7 +153,8 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     micro = {
         "hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js",
         "hwm_gas_mesh.js", "hwm_tubule_mesh.js", "hwm_sglt2_mesh.js", "hwm_micro_mesh.js",
-        "hwm_void_mesh.js",
+        "hwm_void_mesh.js", "hwm_liver_mesh.js", "hwm_liver_detail.js",
+        "hwm_epithelium.js", "hwm_villus_geometry.js", "hwm_renal_surfaces.js",
     }
     available = {name for name, _ in scripts}
     fixed = {}
@@ -181,38 +187,33 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     unit = 256 * 1024
     steps = (small + slots * unit - 1) // (slots * unit)
     pack_size = min(8, max(6, steps)) * unit
+    # Preserve the usual groups when they fit. A large controller late in
+    # the manifest can otherwise force another request despite enough room
+    # overall. Reserve large items first only if that saves a request.
+    code = [(name, len(data)) for name, data in scripts if name not in tables and name not in isolated]
+    packs = byte_groups(code, pack_size)
+    if len(packs) > slots:
+        alternate = byte_groups(sorted(code, key=lambda row: (-row[1], row[0])), pack_size)
+        if len(alternate) < len(packs):
+            packs = alternate
+    destinations = {name: f"hwm_pack_{i}.js" for i, group in enumerate(packs, 1) for name in group}
+    destinations.update(tables)
     blobs: list[tuple[str, bytes | bytearray]] = []
     modules = []
-    packages: list[tuple[int, bytearray]] = []
     groups: dict[str, tuple[int, bytearray]] = {}
     for name, source in scripts:
-        if name in tables:
-            table = tables[name]
-            if table not in groups:
-                group = bytearray()
-                groups[table] = len(blobs), group
-                blobs.append((table, group))
-            slot, group = groups[table]
-            modules.append([name, slot, len(group), len(source)])
-            group.extend(source)
-            continue
         if name in isolated:
             modules.append([name, len(blobs), 0, len(source)])
             blobs.append((name, source))
             continue
-        # A large module can leave space in an earlier pack. Fill the first
-        # gap that fits, without splitting a module. Execution follows
-        # the separate, ordered module manifest, never the blob sequence.
-        for slot, package in packages:
-            if len(package) + len(source) <= pack_size:
-                break
-        else:
-            package = bytearray()
-            slot = len(blobs)
-            packages.append((slot, package))
-            blobs.append((f"hwm_pack_{len(packages)}.js", package))
-        modules.append([name, slot, len(package), len(source)])
-        package.extend(source)
+        target = destinations[name]
+        if target not in groups:
+            buf = bytearray()
+            groups[target] = len(blobs), buf
+            blobs.append((target, buf))
+        slot, buf = groups[target]
+        modules.append([name, slot, len(buf), len(source)])
+        buf.extend(source)
     files = [publish(assets, name, bytes(data)) for name, data in blobs]
     return files, modules
 

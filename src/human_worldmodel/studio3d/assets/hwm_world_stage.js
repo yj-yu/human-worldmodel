@@ -214,6 +214,7 @@
           ['gas', '폐포와 기체 교환', 'Gas exchange'],
           ['depth', '깊이 탐색', 'Body depth'],
           ['oral', '식사 표식', 'Meal tracer'],
+          ['liver', '간소엽', 'Liver lobule'],
           ['tubule', '근위세뇨관', 'Renal tubule'],
           ['pulse', '맥파', 'Pulse'],
           ['flow', '혈류 분배', 'Blood flow'],
@@ -312,15 +313,18 @@
     const voidMode = () => S.VoidView.active(st);
     const gas = S.GasView.create(host, st, actions, render);
     const gasMode = () => S.GasView.active(st);
+    const liver = S.LiverView.create(host, st, actions, render);
+    const liverMode = () => S.LiverView.active(st);
     const tubule = S.TubuleView.create(host, st, actions, render);
     const tubuleMode = () => S.TubuleView.active(st);
-    const microscope = () => tubuleMode() || gas.micro();
-    const adjacentMode = () => liveMode() || recoveryMode() || depthMode() || oralMode() || tubuleMode() || gasMode() || voidMode() || responseMode() || thermalMode() || oxygenMode() || handMode();
+    const microscope = () => liverMode() || tubuleMode() || gas.micro();
+    const adjacentMode = () => liveMode() || recoveryMode() || depthMode() || oralMode() || liverMode() || tubuleMode() || gasMode() || voidMode() || responseMode() || thermalMode() || oxygenMode() || handMode();
     const adjacent = () => {
       if (liveMode()) return live;
       if (recoveryMode()) return recovery;
       if (depthMode()) return depthView;
       if (oralMode()) return oral;
+      if (liverMode()) return liver;
       if (tubuleMode()) return tubule;
       if (gasMode()) return gas;
       if (voidMode()) return voidView;
@@ -568,7 +572,7 @@
       const current =
         st.multi || st.section || st.pair || st.organs || st.lens || st.stride || st.sequence || st.reach
           ? null
-          : depthMode() ? 'depth' : recoveryMode() || gasMode() ? 'chest' : oralMode() ? 'digest' : tubuleMode() || voidMode() ? 'tract' : responseMode() ? 'response' : thermalMode()
+          : depthMode() ? 'depth' : recoveryMode() || gasMode() ? 'chest' : oralMode() || liverMode() ? 'digest' : tubuleMode() || voidMode() ? 'tract' : responseMode() ? 'response' : thermalMode()
             ? 'thermal'
             : oxygenMode()
               ? 'oxygen'
@@ -628,6 +632,7 @@
       host.dataset.recovery = String(recoveryMode());
       host.dataset.void = String(voidMode());
       host.dataset.gas = String(gasMode());
+      host.dataset.liver = String(liverMode());
       host.dataset.tubule = String(tubuleMode());
       button('pace-open').hidden = !S.AchillesView.active(st);
       button('difference').disabled = pulseMode() || limbMode();
@@ -637,7 +642,7 @@
         !st.stride && !st.sequence && !st.reach && !st.lens && !st.organs &&
         !chest() && !tract() && !digestion.active());
       regions();
-      $('preset-name').textContent = liveMode() ? t('실시간 전신', 'Body in motion') : recoveryMode() ? t('운동 후 회복', 'Recovery') : depthMode() ? t('깊이 탐색', 'Body depth') : oralMode() ? t('식사 표식', 'Meal tracer') : tubuleMode() ? t('근위세뇨관', 'Proximal tubule') : gasMode() ? t('기체 교환', 'Gas exchange') : voidMode() ? t('배뇨 과정', 'Voiding') : responseMode() ? t('몸의 반응', 'Body response') : thermalMode()
+      $('preset-name').textContent = liveMode() ? t('실시간 전신', 'Body in motion') : recoveryMode() ? t('운동 후 회복', 'Recovery') : depthMode() ? t('깊이 탐색', 'Body depth') : oralMode() ? t('식사 표식', 'Meal tracer') : liverMode() ? t('간소엽', 'Liver lobule') : tubuleMode() ? t('근위세뇨관', 'Proximal tubule') : gasMode() ? t('기체 교환', 'Gas exchange') : voidMode() ? t('배뇨 과정', 'Voiding') : responseMode() ? t('몸의 반응', 'Body response') : thermalMode()
         ? t('체온', 'Body heat')
         : oxygenMode()
           ? t('근육 산소', 'Muscle O₂')
@@ -691,6 +696,7 @@
       $('part').innerHTML = `<div class="w-part-title"><strong></strong><small></small></div>
         ${tool('center-part', t('구조를 화면 중앙에 확대', 'Frame structure'), 'targets')}
         ${btn('dp-here',t('이 구조에서 깊이 탐색','Explore depth at this structure'),icon('group',15)+'<span>'+t('깊이','Depth')+'</span>', 'w-add')}
+        ${p.key === 'FJ2824' ? btn('hv-open',t('간소엽과 간세포','Lobule and hepatocyte'),icon('lens',15)+'<span>'+t('간소엽','Lobule')+'</span>', 'w-add') : ''}
         ${S.Pancreas.keys.includes(p.key) ? btn('pancreas-study', t('췌장 3D에서 보기', 'View near the pancreas'), icon('lens', 15) + `<span>${t('췌장 3D', 'Pancreas')}</span>`, 'w-add') : ''}
         ${btn('detail', t('아틀라스에서 열기', 'View in atlas'), icon('cube', 16) + `<span>${t('상세', 'Atlas')}</span>`, 'w-add')}
         ${tool('deselect', t('선택 해제', 'Clear selection'), 'close')}`;
@@ -840,6 +846,7 @@
       recovery.tick();
       voidView.tick();
       gas.tick(coarse);
+      liver.tick(coarse);
       tubule.tick(coarse);
       stride.update();
       const hadReach = !!st.reach;
@@ -1013,7 +1020,7 @@
               : limbMode() || stride.moving() || reaching || following
                 ? 34
                 : 220
-            : st.stride || st.reach || following || liveMode() || recoveryMode() || oxygenMode() || thermalMode() || depthMode() || oralMode() || responseMode() || voidMode() || gasMode() || tubuleMode()
+            : st.stride || st.reach || following || liveMode() || recoveryMode() || oxygenMode() || thermalMode() || depthMode() || oralMode() || responseMode() || voidMode() || gasMode() || liverMode() || tubuleMode()
               ? 16
               : 34)
       ) {
@@ -1233,8 +1240,8 @@
         render();
         return null;
       }
-      if (tubuleMode()) {
-        tubule.locate(x, y);
+      if (liverMode() || tubuleMode()) {
+        study().locate(x, y);
         render();
         return null;
       }
@@ -1275,7 +1282,7 @@
     }
     function choosePart(p) {
       pickedRay = null;
-      if (liveMode() || recoveryMode() || thermalMode() || oralMode() || responseMode() || voidMode() || gasMode() || tubuleMode()) {
+      if (liveMode() || recoveryMode() || thermalMode() || oralMode() || responseMode() || voidMode() || gasMode() || liverMode() || tubuleMode()) {
         study().pick(p);
         render();
         return p;
@@ -1548,6 +1555,7 @@
         status();
       }
       if (
+        liver.slider(input) ||
         tubule.slider(input) ||
         gas.slider(input) ||
         live.slider(input) ||
@@ -1672,6 +1680,7 @@
       const artery = k.match(/^pulse-open-(map[0-5]?|current|5|8|15|22|36|38|44|50|48|54|29|45|51)$/);
       const openingHand = k === 'hand-open';
       const openingOxygen = k === 'oxy-open';
+      const openingLiver = k === 'hv-open';
       const openingTubule = k === 'tu-open';
       const openingGas = k === 'ga-open';
       const moveEvent = /^mv-event-(\d+)$/.exec(k);
@@ -1701,6 +1710,7 @@
         return true;
       }
       if (
+        openingLiver ||
         openingTubule ||
         openingGas ||
         openingLive ||
@@ -1724,7 +1734,7 @@
         if (st.reach) command('reach-stop');
         if (st.sequence) command('sequence-stop');
         const route = artery ? pulse.route(artery[1]) : null;
-        const openingLimb = openingCalf || openingHand || openingOxygen || openingThermal || openingDepth || openingOral || openingResponse || openingLive || openingRecovery || openingVoid || openingGas || openingTubule;
+        const openingLimb = openingCalf || openingHand || openingOxygen || openingThermal || openingDepth || openingOral || openingResponse || openingLive || openingRecovery || openingVoid || openingGas || openingLiver || openingTubule;
         if (!st.studyMode || pulseMode() || limbMode() || openingLimb)
           preset(openingLimb ? 'state' : 'chest');
         fitted = null;
@@ -1732,7 +1742,8 @@
         if (artery || openingLimb) {
           st.deltaBeforeStudy = st.delta;
           st.delta = false;
-          if (openingTubule) tubule.open();
+          if (openingLiver) liver.open();
+          else if (openingTubule) tubule.open();
           else if (openingGas) gas.open();
           else if (openingLive) live.open(moveEvent ? Number(moveEvent[1]) : undefined, here);
           else if (openingRecovery) recovery.open(recoveryEvent ? Number(recoveryEvent[1]) : null);
@@ -1753,6 +1764,7 @@
         return true;
       }
       if (
+        liver.command(k) ||
         tubule.command(k) ||
         gas.command(k) ||
         live.command(k, detail) ||
@@ -2068,7 +2080,7 @@
       makePins,
       info: () => ({
         ...body.info(),
-        frames: body.info().frames + gas.frames() + tubule.frames(),
+        frames: body.info().frames + gas.frames() + liver.frames() + tubule.frames(),
         paired: st.pair,
         tract: flow.info(),
         digest: digestion.info(),
@@ -2085,6 +2097,7 @@
         liveMotion: live.info(),
         recovery: recovery.info(),
         voidReplay: voidView.info(),
+        liver: liver.info(),
         tubule: tubule.info(),
         gas: gas.info(),
         pulse: S.PerfusionView.active(st) ? null : pulse.info(),
@@ -2114,6 +2127,7 @@
         live.dispose();
         recovery.dispose();
         voidView.dispose();
+        liver.dispose();
         tubule.dispose();
         gas.dispose();
         depthView.dispose();

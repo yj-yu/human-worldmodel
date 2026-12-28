@@ -4,6 +4,8 @@
 
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
+**[간소엽에서 간세포까지](https://yj-yu.github.io/human-worldmodel/#world/liver)** · 혈관망을 따라 [굴모세혈관](https://yj-yu.github.io/human-worldmodel/#world/liver/sinusoid)을 열거나 [간세포 단면](https://yj-yu.github.io/human-worldmodel/#world/liver/cell)을 돌려 본다. 대조 조직 14명의 [단백질 분포](https://yj-yu.github.io/human-worldmodel/#world/liver/glul)와 현재 식사의 [유입량](https://yj-yu.github.io/human-worldmodel/#world/liver/meal)을 따로 확인한다. [조작과 해석](docs/113-liver.md)
+
 **[물과 걷기를 따로 또는 함께 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day)** · **B에만 추가 → 물 → 물 400mL 비교 예문 넣기 → 실행**으로 시작한다. [요당의 질량·부피 차이와 수분 연구 오차](docs/104-water-day.md)
 
 **[같은 한 끼를 5분과 20분에 걸쳐 먹으면](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/tempo)** · **두 개 예문**을 실행하고 먹기 시작한 시각과 각자 끝낸 시각을 기준으로 혈당을 비교합니다. 장기별 이동과 배뇨 시점의 요당을 함께 보고 분별 CSV를 저장합니다. [모델 가정과 교차시험](docs/112-meal-tempo.md)

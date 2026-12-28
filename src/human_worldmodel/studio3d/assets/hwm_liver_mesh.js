@@ -290,10 +290,11 @@
     }
     return b.finish();
   }
-  function plates(low) {
+  let sites;
+  function surface() {
+    if (sites) return sites;
     const rand = random(714);
-    const cells = [],
-      bands = each(5, () => M.builder());
+    const cells = [];
     for (let j = -33; j <= 33; j++) {
       for (let i = -31; i <= 31; i++) {
         let x = 22.6 * (i + 0.5 * (j & 1)),
@@ -311,9 +312,24 @@
           s = coordinate(x, y),
           zone = L.bin(s);
         const scale = 11.9 + 1.2 * rand();
-        parenchyma(bands[zone], center, [scale, scale * 0.933, 10.9], rand(), low, rand() > 0.23, true);
-        cells.push({ point: point(x, y, z + 10), s, zone });
+        cells.push({
+          point: point(x, y, z + 10),
+          s,
+          zone,
+          center,
+          scale,
+          seed: rand(),
+          nucleus: rand() > 0.23,
+        });
       }
+    }
+    return (sites = cells);
+  }
+  function plates(low) {
+    const cells = surface(),
+      bands = each(5, () => M.builder());
+    for (const { center, zone, scale, seed, nucleus } of cells) {
+      parenchyma(bands[zone], center, [scale, scale * 0.933, 10.9], seed, low, nucleus, true);
     }
     return { meshes: bands.map((b) => b.finish()), cells };
   }
@@ -524,6 +540,7 @@
     tau,
     portals,
     triad,
+    surface,
     coordinate,
     inside,
     random,

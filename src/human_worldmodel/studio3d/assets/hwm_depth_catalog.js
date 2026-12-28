@@ -29,6 +29,7 @@
     if (p.group === 'kidney' || p.group === 'renal arteries' || p.group === 'renal veins')
       return ['tu-open', t('재흡수', 'Reabsorption')];
     if (p.group === 'urinary') return ['vo-open', t('배뇨 과정', 'Voiding')];
+    if (p.key === 'FJ2824') return ['hv-open', t('간소엽', 'Liver lobule')];
     if (p.key === 'FJ2564') return ['digest-wall', t('위 수축', 'Gastric waves')];
     if (p.key === 'FJ2629' || p.key === 'FJ2630') return ['digest-pancreas', t('췌장과 췌관', 'Pancreas')];
     if (p.group === 'digestive' && /jejunum|duodenum|ileum|duodenal|small intestine/i.test(p.name))

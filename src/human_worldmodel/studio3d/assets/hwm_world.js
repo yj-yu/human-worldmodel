@@ -459,6 +459,7 @@
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('body-digest', st.preset === 'digest' ? t('전신 복원', 'Reset view') : t('전신에서 소화와 흡수 보기', 'Digestion in the body'), icon('meal', 16) + '<span>' + (st.preset === 'digest' ? t('전신', 'Body') : t('소화·흡수', 'Digestion')) + '</span>', 'w-text-button') : ''}
       ${['bladder', 'voided', 'glucoseLoss', 'diuresis', 'retained', 'water'].includes(k) ? btn('body-tract', st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('전신 비뇨기 보기', 'Urinary tract in body'), icon('group', 16) + '<span>' + t('전신 비뇨기', 'Urinary tract') + '</span><b>' + (st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('용량과 배뇨', 'Filling & voiding')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('ol-open', t('이 식사의 포도당을 전신에서 추적', 'Follow glucose from one meal'), icon('glucose',16) + '<span>' + t('식사 표식', 'Meal tracer') + '</span><b>' + t('혈액 · 소변', 'Blood · urine') + '</b>' + icon('more',14), 'w-lv-open') : ''}
+      ${['glucose', 'insulin', 'gut'].includes(k) ? btn('hv-open', t('간소엽의 구조와 단백질 분포', 'Liver lobule and protein distribution'), icon('lens', 16) + '<span>' + t('간소엽', 'Liver') + '</span><b>' + t('간세포 · 식후 유입', 'Cells · Meal flux') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('tu-open', t('근위세뇨관과 포도당 재흡수', 'Proximal tubule and glucose return'), icon('lens', 16) + '<span>' + t('세뇨관', 'Renal tubule') + '</span><b>' + t('재흡수 · SGLT2', 'SGLT2') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('pathway-lab', t('포도당의 이동 (F)', 'Glucose pathways (F)'), icon('pulse', 16) + '<span>' + t('포도당 경로', 'Glucose pathways') + '</span><b>' + t('식사 → 요당', 'Meal → urine') + '</b>' + icon('more', 14), 'w-lv-open w-path-open') : ''}
       ${['water', 'retained', 'diuresis', 'sweat'].includes(k) ? btn('water-lab', t('신장과 방광 (R)', 'Kidneys and bladder (R)'), icon('water', 16) + '<span>' + t('신장과 방광', 'Urinary tract') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -1029,6 +1030,13 @@
     ['state', ['dp-site-FJ1433'], '허벅지깊이|넓적다리깊이|thigh depth'],
     ['state', ['dp-site-FJ1397'], '종아리깊이|calf depth'],
     ['state', ['ol-open'], '식사표식|포도당표식|포도당추적|음식추적|식사추적|식사포도당추적|음식별요당|포도당의출처|요당출처|요당의출처|요당추적|먹은당의이동|음식표식|meal tracer|meal label|glucose tracer|trace glucose|oral tracer|meal glucose|source of urine glucose'],
+    ['state', ['hv-open'], '간소엽|간확대|간조직|간미세구조|간단백질분포|간세포분포|liver lobule|liver tissue|hepatic lobule|liver proteins'],
+    ['state', ['hv-open','hv-vessels'], '간혈류|간혈관|간소엽혈관|간의혈관|간문맥|hepatic vessels|portal vein|liver blood flow'],
+    ['state', ['hv-open','hv-sinusoid'], '간굴모세혈관|굴모세혈관|간굴혈관|간미세혈관|간유동혈|sinusoid|liver sinusoid|hepatic sinusoid'],
+    ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
+    ['state', ['hv-open','hv-tab-meal'], '식후간유입|식후유입|간의포도당|간포도당|간대사|간흡수|liver glucose|liver metabolism|meal flux'],
+    ['state', ['hv-open','hv-tab-position'], '간세포위치예측|간세포위치추정|간세포위치|liver zonation|hepatocyte position'],
+    ...S.Liver.keys.map((key) => ['state', ['hv-open','hv-protein-' + key], key + '|간' + key + '|간' + key + '분포|' + key + '분포|liver ' + key + '|' + key + ' distribution']),
     ['state', ['tu-open'], '근위세뇨관|근위세관|세뇨관|포도당재흡수|세뇨관재흡수|재흡수|요당배설|콩팥의포도당재흡수|proximal tubule|tubule|renal tubule|glucose reabsorption|renal glucose'],
     ['state', ['tu-open','tu-cell'], '근위세뇨관세포|세뇨관상피|세뇨관세포|세뇨관상피세포|솔가장자리|brush border|tubule cell|proximal tubule cell|tubular epithelium'],
     ['state', ['tu-open','tu-sglt2'], 'sglt2|sglt-2|포도당수송체|sglt2수송체|sglt2구조|glucose transporter|sglt2 transporter'],
@@ -1146,10 +1154,10 @@
       const ko = clause
         .replace(/ /g, '')
         .match(
-          /^(?:전신에서|몸에서)?(sglt-?2|(?:sglt-?2)?[가-힣]+?)(?:을|를|으로|로)?(?:보여(?:줘|주세요|줄래)|보기|볼래|열어(?:줘|주세요)|확대(?:해(?:줘|주세요))?|돌아가(?:기|줘)?)$/u,
+          /^(?:전신에서|몸에서)?([a-z0-9가-힣-]+?)(?:을|를|으로|로)?(?:보여(?:줘|주세요|줄래)|보기|볼래|열어(?:줘|주세요)|확대(?:해(?:줘|주세요))?|돌아가(?:기|줘)?)$/u,
         );
       const en = clause.match(
-        /^(?:please )?(?:show(?: me)?|open|view|zoom (?:in )?on|go back to) (?:the )?([a-z2 -]+?)(?: on the body)?(?: please)?$/u,
+        /^(?:please )?(?:show(?: me)?|open|view|zoom (?:in )?on|go back to) (?:(?:the|an?) )?([a-z0-9 -]+?)(?: on the body)?(?: please)?$/u,
       );
       const compare =
         /^(?:보행속도별|걷는속도별)?아킬레스건(?:의)?(?:힘|속도|하중)?(?:을|를)?비교해(?:줘|주세요)$/.test(
@@ -1169,7 +1177,7 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
       const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['ga-open', 'tu-open', 'ol-open', 'rt-open', 'mv-open'].includes(direct?.steps[0]) ? direct : null;
+      const bare = ['ga-open', 'hv-open', 'tu-open', 'ol-open', 'rt-open', 'mv-open'].includes(direct?.steps[0]) ? direct : null;
       const tracking = clean.replace(/ /g, '').match(/^([가-힣]+?)(?:을|를)?(?:추적해|따라가)(?:줘|주세요)?$/u) ||
         clean.match(/^(?:please )?(?:follow|track) (?:the )?([a-z ]+?)(?: please)?$/);
       const follow = trackingNames.get(tracking?.[1]);
@@ -1311,7 +1319,7 @@
       st.studyMode &&
       compact.matches &&
       root.matchMedia(
-        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st) || S.DepthView.active(st) || S.OralView.active(st) || S.BodyResponseView.active(st) || S.LiveMotionView.active(st) || S.WalkReturnView.active(st) || S.VoidView.active(st) || S.GasView.active(st) || S.TubuleView.active(st)
+        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st) || S.DepthView.active(st) || S.OralView.active(st) || S.BodyResponseView.active(st) || S.LiveMotionView.active(st) || S.WalkReturnView.active(st) || S.VoidView.active(st) || S.GasView.active(st) || S.LiverView.active(st) || S.TubuleView.active(st)
           ? '(max-width:940px)'
           : '(min-height:541px) and (max-height:732px)',
       ).matches;
@@ -2840,6 +2848,7 @@
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
       if (k === 'detail-oral') return command('ol-open');
+      if (k === 'detail-liver') return command('hv-open');
       if (k === 'detail-tubule') return command('tu-open');
       if (k === 'detail-gas') return command('ga-open');
       if (k === 'detail-pulse') return command('pulse-open-current');
@@ -3049,7 +3058,7 @@
         panels.open('challenge-lab', { pancreas: true, structure: st.part.key });
       else if (stage.command(k, node?.dataset?.reading, detail)) {
         if (k === 'ht-open' && st.metric !== 'evap') metric('evap', false);
-        else if ((k === 'tu-open' || k === 'ol-open') && st.metric !== 'glucose') metric('glucose', false);
+        else if ((k === 'hv-open' || k === 'tu-open' || k === 'ol-open') && st.metric !== 'glucose') metric('glucose', false);
         else if (k === 'ga-open' && st.metric !== 'ventilation') metric('ventilation', false);
         else if (k === 'oxy-open' && st.metric !== 'oxygen') metric('oxygen', false);
         else if ((k === 'achilles-open' || k === 'pace-open') && st.metric !== 'stepRate')
@@ -3068,7 +3077,7 @@
         else if (k === 'preset-digest' && !['glucose', 'gut', 'insulin'].includes(st.metric))
           metric('glucose', false);
         else if (k.startsWith('preset-')) results();
-        if (compact.matches && !st.expanded && (k.startsWith('mv-event-') || k.startsWith('rt-event-') || k.startsWith('dp-site-') || ['mv-open','mv-here','rt-open','dp-open','dp-here','dp-return','ol-open','tu-open','ga-open','ga-transit','ga-track','ga-pass'].includes(k)))
+        if (compact.matches && !st.expanded && (k.startsWith('mv-event-') || k.startsWith('rt-event-') || k.startsWith('dp-site-') || ['mv-open','mv-here','rt-open','dp-open','dp-here','dp-return','ol-open','hv-open','tu-open','ga-open','ga-transit','ga-track','ga-pass'].includes(k)))
           tab('results');
         layout();
         $('layers').innerHTML = Stage.layers(st);
@@ -3228,8 +3237,8 @@
         $('surface').focus({ preventScroll: true });
         return;
       }
-      if (e.key === 'Escape' && (S.GasView.active(st) || S.TubuleView.active(st))) {
-        command(S.TubuleView.active(st) ? 'tu-back' : 'ga-back');
+      if (e.key === 'Escape' && (S.GasView.active(st) || S.LiverView.active(st) || S.TubuleView.active(st))) {
+        command(S.LiverView.active(st) ? 'hv-back' : S.TubuleView.active(st) ? 'tu-back' : 'ga-back');
         $('surface').focus({ preventScroll: true });
         return;
       }
@@ -3537,7 +3546,7 @@
                 '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
                 '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers', '#world/motion/compare/breaks', '#world/motion/compare/breaks/layers',
                 '#world/motion/compare/day', '#world/motion/compare/day/layers', ...S.MotionTract.routes, ...S.MotionSwallow.routes, S.MotionBite.route, S.BiteTrace.route, S.BitePassage.route, S.MealTempo.route,
-                ...S.GasView.routes, ...S.TubuleView.routes,
+                ...S.GasView.routes, ...S.LiverView.routes, ...S.TubuleView.routes,
                 '#world/thermal',
                 '#world/thermal/fan',
                 '#world/thermal/records',
@@ -3681,7 +3690,7 @@
         : organ || (motion?.split ? layers : motion?.support
         ? 'foot/' + (motion.support.side === 'R' ? 'right' : 'left') + (motion.support.prediction ? '/predict' : '')
         : motion?.following?.key);
-      const next = S.DepthView.active(st) ? S.DepthView.link(st) : S.OralView.active(st) ? '#world/label' : S.TubuleView.active(st) ? S.TubuleView.link(st) : S.GasView.active(st) ? S.GasView.link(st) : S.LiveMotionView.active(st) ? '#world/motion' + (followed ? '/' + followed : '') : S.WalkReturnView.active(st) ? '#world/recovery' : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
+      const next = S.DepthView.active(st) ? S.DepthView.link(st) : S.OralView.active(st) ? '#world/label' : S.LiverView.active(st) ? S.LiverView.link(st) : S.TubuleView.active(st) ? S.TubuleView.link(st) : S.GasView.active(st) ? S.GasView.link(st) : S.LiveMotionView.active(st) ? '#world/motion' + (followed ? '/' + followed : '') : S.WalkReturnView.active(st) ? '#world/recovery' : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
         ? '#world/thermal' + (st.thermalRoute || '')
         : S.MuscleOxygenView.active(st)
           ? '#world/oxygen'
@@ -3729,7 +3738,7 @@
               '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
               '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers', '#world/motion/compare/breaks', '#world/motion/compare/breaks/layers',
               '#world/motion/compare/day', '#world/motion/compare/day/layers', ...S.MotionTract.routes, ...S.MotionSwallow.routes, S.MotionBite.route, S.BiteTrace.route, S.BitePassage.route, S.MealTempo.route,
-              ...S.GasView.routes, ...S.TubuleView.routes,
+              ...S.GasView.routes, ...S.LiverView.routes, ...S.TubuleView.routes,
               '#world/thermal',
               '#world/thermal/fan',
               '#world/thermal/records',
@@ -3777,6 +3786,9 @@
           if (!S.HandView.active(st)) command('hand-open');
           if (st.handAction !== gesture) command('hand-act-' + gesture);
           if (!!st.handBody !== withBody) command('hand-body');
+        } else if (system === 'liver' || system.startsWith('liver/')) {
+          if (!S.LiverView.active(st)) command('hv-open');
+          if (S.LiverView.link(st) !== '#world/' + system) command('hv-route-' + system);
         } else if (system === 'tubule' || system.startsWith('tubule/')) {
           const mode = system.split('/')[1] || 'tube';
           if (!S.TubuleView.active(st)) command('tu-open');

@@ -52,6 +52,20 @@ def test_pack_backfills_gaps_and_preserves_utf8_module_order(tmp_path):
     assert [(k, blobs[i][a:a + n]) for k, i, a, n in modules] == scripts
 
 
+def test_late_controllers_fit_without_splitting_code_or_reordering_execution(tmp_path):
+    packs = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/pages/build.py"))["script_packs"]
+    unit = 256 * 1024
+    geometry = [(f"shape{i}.js", bytes(4 * unit)) for i in range(10)]
+    scripts = geometry + [
+        (f"controller{i}.js", bytes([i]) * (n * unit)) for i, n in enumerate((1, 2, 3, 3, 3, 3))
+    ]
+    files, manifest = packs(tmp_path, scripts)
+    assert len(files) == 12
+    assert max(row[2] for row in files) == 8 * unit
+    contents = [(tmp_path / (stem + ".js")).read_bytes() for _, stem, _, _ in files]
+    assert [(k, contents[i][a:a + n]) for k, i, a, n in manifest] == scripts
+
+
 def test_pack_growth_bounds_retry_cost_and_keeps_geometry_cache_keys(tmp_path):
     packs = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/pages/build.py"))["script_packs"]
     geometry = [(f"geometry{i}.js", b"x" * (1024 * 1024)) for i in range(6)]
@@ -166,6 +180,11 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_urinary_data.js"] == "hwm_body_geometry.js"
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
+    for name in ("hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_villus_geometry.js"):
+        assert sources[name] == "hwm_micro_geometry.js"
+    for name in ("hwm_swallow_mesh.js", "hwm_bolus_mesh.js", "hwm_mouth_mesh.js"):
+        assert sources[name] == "hwm_body_geometry.js"
+    assert sources["hwm_liver_view.js"].startswith("hwm_pack_")
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
                  "hwm_sole_data.js", "hwm_sole_predict_data.js", "hwm_sway_tasks.js"):
@@ -5496,6 +5515,121 @@ def test_whole_body_meal_tracer_distinguishes_origin_and_effect_in_one_void(stag
     assert state() is None and page.evaluate(api + ".minute") == 46
     assert page.url == base + "#world/tubule"
     assert not errors and not requests and not any(event.is_set() for event in started.values())
+
+
+def test_liver_sites_micrographs_and_protein_edits_preserve_meals_and_specimens(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/liver", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#whv-scene canvas:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    page.wait_for_function(api + ".liver?.mode === 'lobule'")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def state():
+        return page.evaluate(api + ".liver")
+
+    def tap(k):
+        page.locator(f'#hwm-world [data-w="{k}"]:visible').first.click()
+
+    def prompt(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_function("!document.querySelector('#w-prompt').value")
+
+    def download():
+        with page.expect_download() as saved:
+            tap("hv-csv")
+        with saved.value.path().open(encoding="utf-8", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    initial = state()
+    assert initial["render"]["backend"] == "cpu" and initial["minute"] == 45
+    tap("hv-distance")
+    box = page.locator("#whv-field").bounding_box()
+    for x, y in [(0.4, 0.56), (0.68, 0.42)]:
+        page.mouse.click(box["x"] + x * box["width"], box["y"] + y * box["height"])
+    measured = state()
+    assert len(measured["sites"]) == 2 and measured["span"]["distance"] > 100
+    assert measured["span"]["delta"] == pytest.approx(measured["selected"][1] - measured["selected"][0])
+    tap("hv-play")
+    page.wait_for_function(api + ".liver.time > " + str(measured["time"]))
+    tap("hv-play")
+    assert state()["span"] == measured["span"] and state()["flux"] == initial["flux"]
+    tap("hv-distance")
+    tap("hv-zone-0")
+    assert page.url == base + "#world/liver/glul"
+    assert state()["assay"]["cells"] == 49
+    table = download()
+    assert len(table) == 40 and table[0]["protein"] == "GLUL"
+    assert float(table[0]["local_log2_mean"]) == state()["assay"]["mean"]
+    tap("hv-tab-position")
+    before = state()["estimate"]
+    page.fill("#whv-weight0", "-2.25")
+    assert state()["estimate"]["value"] != before["value"]
+    assert state()["flux"] == initial["flux"]
+    page.select_option("#whv-ref", "portal")
+    assert page.text_content("#whv-local") == "0.195"
+    tap("hv-reset")
+    assert state()["estimate"] == before
+    tap("hv-tab-map")
+    tap("hv-color")
+    for mode in ("vessels", "sinusoid", "cell"):
+        tap("hv-" + mode)
+        assert state()["mode"] == mode
+        assert state()["flux"] == initial["flux"]
+    with page.expect_download() as saved:
+        tap("hv-png")
+    image = saved.value.path().read_bytes()
+    assert image.startswith(b"\x89PNG") and int.from_bytes(image[16:20], "big") > 1200
+    tap("hv-section")
+    assert not state()["section"]
+    tap("hv-close")
+    prompt("초코파이 한 상자 먹고 한 시간 뒤에 소변, 간소엽 보여줘")
+    page.wait_for_function(api + ".liver?.minute === 80")
+    tap("hv-tab-meal")
+    assert page.is_visible("#whv-caution")
+    sample = state()["flux"]
+    assert sample["systemic"] == pytest.approx(84.1869355)
+    ledger = download()
+    assert float(ledger[80]["systemic_g"]) == pytest.approx(sample["systemic"])
+    assert float(ledger[80]["unassigned_g"]) == pytest.approx(sample["other"])
+    tap("hv-peak")
+    assert state()["minute"] == 67
+    tap("hv-return")
+    assert state()["flux"] == sample
+    tap("tu-open")
+    assert page.evaluate(api + ".tubule.sample.mgDl") == pytest.approx(5.97533156)
+    page.evaluate("location.hash = 'world/depth/FJ2824'")
+    page.wait_for_selector('[data-w="dp-more"]:visible')
+    tap("dp-more")
+    page.wait_for_function(api + ".liver?.minute === 80")
+    tap("dp-return")
+    assert page.url == base + "#world/depth/FJ2824"
+    prompt("간 CYP3A4 분포 보여줘")
+    assert page.url == base + "#world/liver/cyp3a4"
+    tap("locale")
+    prompt("show me a hepatocyte")
+    assert state()["mode"] == "cell" and state()["flux"] == sample
+    page.select_option("#whv-protein", "1")
+    assert page.url == base + "#world/liver/cell/cyp2e1"
+    for width, height in [(320, 586), (480, 320), (963, 720), (390, 844)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_function("""() => {
+            const root = document.querySelector('#w-liver');
+            return root.scrollWidth <= root.clientWidth + 1 &&
+              [...root.querySelectorAll('button,select,input')].filter(e=>e.offsetWidth).every(e=>{
+                const b=e.getBoundingClientRect();
+                return b.left>=0 && b.right<=innerWidth &&
+                    e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+              });
+        }""")
+    assert not requests
 
 
 def test_whole_body_tubule_links_tissue_and_transporter_to_one_conserved_sample(staged_page):

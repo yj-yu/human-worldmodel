@@ -669,6 +669,7 @@
             ${S.LiveMotionView.markup(t)}
             ${S.WalkReturnView.markup(t)}
             ${S.GasView.markup(t)}
+            ${S.LiverView.markup(t)}
             ${S.TubuleView.markup(t)}
             ${S.LayerViews.guides()}
             ${S.ActionInset.markup(t)}
@@ -713,6 +714,7 @@
           <div id="w-part" hidden></div>
         </main>
         <aside class="w-right w-panel" aria-label="${t('시뮬레이션 결과', 'Simulation results')}">
+          <section id="w-liverBoard" hidden aria-label="${t('간소엽과 식후 유입', 'Liver lobule and meal flux')}"></section>
           <section id="w-tubuleBoard" hidden aria-label="${t('콩팥 포도당 수지', 'Renal glucose balance')}"></section>
           <section id="w-gasBoard" hidden aria-label="${t('호흡 기체 수지', 'Breath gas balance')}"></section>
           <section id="w-moveBoard" hidden aria-label="${t('실시간 전신 상태','Live body signals')}"></section>

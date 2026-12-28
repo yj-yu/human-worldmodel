@@ -546,24 +546,26 @@ void main(){
         softwareOnly = !gl;
         host.dataset.backend = gl ? 'gl' : 'cpu';
       }
-      function draw(view, clock, moving) {
+      function draw(view, clock, moving, capture = false) {
         if (dead) return;
         if (!canvas) attach(false);
         const w = host.clientWidth,
           h = host.clientHeight;
         if (!w || !h) return;
-        const maxPixels = softwareOnly
-          ? moving
-            ? 185000
-            : 520000
-          : moving
-            ? cacheStatic
-              ? 495000
-              : 820000
-            : 1840000;
+        const maxPixels = capture
+          ? 3120000
+          : softwareOnly
+            ? moving
+              ? 185000
+              : 520000
+            : moving
+              ? cacheStatic
+                ? 495000
+                : 820000
+              : 1840000;
         const ratio = min(
-          moving || softwareOnly ? 1 : max(window.devicePixelRatio || 1, 1.55),
-          2,
+          capture ? 3 : moving || softwareOnly ? 1 : max(window.devicePixelRatio || 1, 1.55),
+          capture ? 3 : 2,
           3200 / w,
           3200 / h,
           Math.sqrt(maxPixels / (w * h)),

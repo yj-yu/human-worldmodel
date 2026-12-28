@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 globalThis.HWMStudio = { WorldView: {} };
-for (const k of 'math body micro_mesh micro_render food_data foods dynamics tract_view liver_data liver liver_mesh liver_detail liver_render'.split(
+for (const k of 'math body micro_mesh micro_render food_data foods dynamics tract_view liver_data liver liver_mesh liver_detail liver_render liver_scope'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js');
@@ -10,6 +10,7 @@ const S = HWMStudio,
   F = S.Foods,
   L = S.Liver,
   M = S.LiverMesh,
+  Q = S.LiverScope,
   X = S.LiverDetail,
   R = S.LiverRender,
   V = S.Math.Vec3;
@@ -99,6 +100,19 @@ for (const low of [true, false]) {
         u = cam.project(V.scaleAndAdd(cam.aim, cam.right, 79));
       near(u[0] - t[0], 79 * cam.scale, 0.001);
       near(t[1], u[1], 0.001);
+      const { unit, width } = Q.scale(cam);
+      assert(unit > 0 && width > 0 && width <= 93.001);
+      near(width, cam.scale * unit);
+      if (mode === 'lobule') {
+        const site = M.surface()[983];
+        const pt = cam.project(site.point);
+        assert.equal(Q.nearest(cam, ...pt), 983);
+        const other = M.surface()[822];
+        const r = Q.span([983, 822]);
+        near(r.distance, distance(site.point, other.point));
+        near(r.delta, other.s - site.s);
+        assert.equal(Q.nearest(cam, -20000, -20000), null);
+      } else if (mode === 'cell') assert.equal(Q.nearest(cam, 490, 355), null);
     }
     for (const q of [
       {},
