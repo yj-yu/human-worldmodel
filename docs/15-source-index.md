@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 505건 · 논문 383건 · 책의 장 1건 · 데이터셋 85건 · 소프트웨어 2건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
+전체 506건 · 논문 384건 · 책의 장 1건 · 데이터셋 85건 · 소프트웨어 2건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -31,6 +31,7 @@
 
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |
+| 2026 · 원자료 | Weiss · [Single-cell spatial proteomics maps human liver zonation patterns and their vulnerability to disruption in tissue architecture.](https://doi.org/10.1038/s42255-026-01459-2) · Nature Metabolism · [PMID 41721135](https://pubmed.ncbi.nlm.nih.gov/41721135/) · [PMC13031132](https://pmc.ncbi.nlm.nih.gov/articles/PMC13031132/) · `10.1038/s42255-026-01459-2` | 18명의 사람 간 조직에서 중심정맥과 문맥 사이의 상대 위치와 단백질 강도를 측정했다. 공개된 위치와 단백질 자료로 개인 간 위치 예측을 평가한다. |
 | 2026 · 배경 | Tomita · [Immunocytochemical staining for lymphatic and blood vessels with frozen sections: using LYVE-1 for lymphatic vessel and von Willebrand factor for blood vessel marker.](https://doi.org/10.4081/ejh.2026.4564) · Eur J Histochem · [PMID 42614025](https://pubmed.ncbi.nlm.nih.gov/42614025/) · [PMC13530947](https://pmc.ncbi.nlm.nih.gov/articles/PMC13530947/) · `10.4081/ejh.2026.4564` | 붉은털원숭이 공장의 혈관과 중심림프관 염색. 배치만 참고하고 사람의 치수로 옮기지 않는다. |
 | 2025 · 배경 | Reunamo · [X-ray microtomography imaging enables accurate visualization and quantification of the small-intestinal villi microvasculature - celiac disease as a model.](https://doi.org/10.1016/j.mvr.2025.104782) · Microvasc Res · [PMID 39800235](https://pubmed.ncbi.nlm.nih.gov/39800235/) · `10.1016/j.mvr.2025.104782` | 사람 십이지장 점막의 미세혈관을 3차원으로 분석한 8명 연구. 그림 4의 크기 범위만 참고하고 원자료는 비공개다. |
 | 2025 · 원자료 | Martín-Cardona · [Histology of the Upper Gastrointestinal Tract, Morphometry and Lymphocyte Subpopulations of the Duodenal Mucosa: Insights from Healthy Individuals.](https://doi.org/10.3390/ijms26031349) · Int J Mol Sci · [PMID 39941117](https://pubmed.ncbi.nlm.nih.gov/39941117/) · [PMC11818500](https://pmc.ncbi.nlm.nih.gov/articles/PMC11818500/) · `10.3390/ijms26031349` | 건강한 성인 23명의 십이지장 융모 높이와 음와 깊이 중앙값 및 사분위범위. 표 4의 두 길이를 독립적으로 사용한다. |
