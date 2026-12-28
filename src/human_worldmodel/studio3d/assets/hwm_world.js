@@ -968,6 +968,10 @@
     ['state', ['hand-open', 'hand-act-C10'], '공잡기|공잡는손|공잡아|공쥐어|hold a ball|grab a ball'],
     ['state', ['hand-open', 'hand-act-C15'], '손끝집기|손끝으로집기|손끝으로집어|집기동작|pinch|tip pinch'],
     ['tract', ['tract-kidney'], '신장|콩팥|kidney|kidneys'],
+    ['state', ['ga-open'], '기체교환|폐기체교환|가스교환|모세혈관|폐모세혈관|산소교환|숨한번|한번의호흡|gas exchange|lung gas exchange|capillary|capillaries|one breath'],
+    ['state', ['ga-open', 'ga-sac'], '폐포|폐포관|폐포단면|폐포구조|alveoli|alveolus|alveolar duct'],
+    ['state', ['ga-open', 'ga-cell'], '적혈구|적혈구모양|red blood cell|red blood cells|erythrocyte|erythrocytes'],
+    ['state', ['ga-open', 'ga-cell', 'ga-profile'], '적혈구두께|적혈구단면|적혈구의두께|red cell thickness|red blood cell thickness|red cell section'],
     [
       'state',
       ['vo-open'],
@@ -1045,7 +1049,9 @@
         .replace(/ on the body(?: please)?$/, '');
       const together = clean !== clause;
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : (ko?.[1] ?? en?.[1]);
-      const named = bodyNames.get(name) ?? handClause(clean);
+      const gasName = bodyNames.get(clean.replace(/ /g, '')) ?? bodyNames.get(clean);
+      const bareGas = gasName?.steps[0] === 'ga-open' ? gasName : null;
+      const named = bodyNames.get(name) ?? bareGas ?? handClause(clean);
       const view = together && handContext.has(named) ? handContext.get(named) : named;
       if (!view) continue;
       if (!start) return { text: '', view };
@@ -1183,7 +1189,7 @@
       st.studyMode &&
       compact.matches &&
       root.matchMedia(
-        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st) || S.BodyResponseView.active(st) || S.VoidView.active(st)
+        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st) || S.BodyResponseView.active(st) || S.VoidView.active(st) || S.GasView.active(st)
           ? '(max-width:940px)'
           : '(min-height:541px) and (max-height:732px)',
       ).matches;
@@ -2706,6 +2712,7 @@
       if (k === 'pace-single') return command('achilles-open');
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
+      if (k === 'detail-gas') return command('ga-open');
       if (k === 'detail-pulse') return command('pulse-open-current');
       if (k === 'detail-flow') return command('pulse-open-map');
       if (k === 'heart-clear') return command('deselect');
@@ -2885,6 +2892,7 @@
         panels.open('challenge-lab', { pancreas: true, structure: st.part.key });
       else if (stage.command(k)) {
         if (k === 'ht-open' && st.metric !== 'evap') metric('evap', false);
+        else if (k === 'ga-open' && st.metric !== 'ventilation') metric('ventilation', false);
         else if (k === 'oxy-open' && st.metric !== 'oxygen') metric('oxygen', false);
         else if ((k === 'achilles-open' || k === 'pace-open') && st.metric !== 'stepRate')
           metric('stepRate', false);
@@ -3022,6 +3030,11 @@
           command('multi');
           action('multi').focus({ preventScroll: true });
         }
+        return;
+      }
+      if (e.key === 'Escape' && S.GasView.active(st)) {
+        command('ga-back');
+        $('surface').focus({ preventScroll: true });
         return;
       }
       if (e.key === 'Escape' && (S.VoidView.active(st) || S.BodyResponseView.active(st))) {
@@ -3323,6 +3336,7 @@
                 '#world/oxygen',
                 '#world/response',
                 '#world/void',
+                ...S.GasView.routes,
                 '#world/thermal',
                 '#world/thermal/fan',
                 '#world/thermal/records',
@@ -3450,7 +3464,7 @@
       homeHash();
     }
     function homeHash() {
-      const next = S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
+      const next = S.GasView.active(st) ? S.GasView.link(st) : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
         ? '#world/thermal' + (st.thermalRoute || '')
         : S.MuscleOxygenView.active(st)
           ? '#world/oxygen'
@@ -3496,6 +3510,7 @@
               '#world/oxygen',
               '#world/response',
               '#world/void',
+              ...S.GasView.routes,
               '#world/thermal',
               '#world/thermal/fan',
               '#world/thermal/records',
@@ -3543,6 +3558,10 @@
           if (!S.HandView.active(st)) command('hand-open');
           if (st.handAction !== gesture) command('hand-act-' + gesture);
           if (!!st.handBody !== withBody) command('hand-body');
+        } else if (system === 'gas' || system.startsWith('gas/')) {
+          const mode = system.split('/')[1] || 'vessel';
+          if (!S.GasView.active(st)) command('ga-open');
+          if (mode !== st.gasMode) command('ga-' + mode);
         } else if (system === 'void') {
           if (!S.VoidView.active(st)) command('vo-open');
         } else if (system === 'response') {

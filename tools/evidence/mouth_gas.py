@@ -177,6 +177,27 @@ def report(d, pred, counts, trial):
     return out
 
 
+def display_bands(d):
+    """Post hoc UI context. No clipping, refit or decision on transfer performance.
+
+    Weighted empirical percentiles on measured development fractions and flows.
+    Endpoints describe single columns, not a joint range or clinical interval.
+    """
+    w = weights(d)
+    if len(np.unique(d["code"])) < 5:
+        raise ValueError("Need at least five codes for aggregate display")
+    bounds = {}
+    for field in ("u", "c", "ve", "o2", "co2"):
+        a = d[field]
+        if not np.isfinite(a).all() or (a <= 0).any():
+            raise ValueError("Expected positive measured values")
+        order = np.argsort(a, kind="stable")
+        cumulative = np.cumsum(w[order])
+        index = np.searchsorted(cumulative, [0.01, 0.99])
+        bounds[field] = [round(float(x), 2) for x in a[order[index]]]
+    return bounds
+
+
 def analyze(panels):
     result = {"plan": PLAN, "source": RELEASES, "dry_fraction": DRY}
     for trial in TRIALS:
@@ -196,6 +217,7 @@ def analyze(panels):
         return x["mean"] < 0 and 2 * x["improved"] > row["codes"]
 
     main["use_lag"] = all(map(improved, ("held_out", "transfer")))
+    result["display_bands"] = display_bands(panels["lateral"]["expired"][0])
     return result
 
 
@@ -212,6 +234,7 @@ def rounded(item):
 def browser_data(results):
     base = results["main"]
     data = {"parameters": base["parameters"], "useLag": base["use_lag"]}
+    data["bands"] = results["display_bands"]
     for view in ("held_out", "transfer"):
         summary = base[view]["all"]
         data[view] = {

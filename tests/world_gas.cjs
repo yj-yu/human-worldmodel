@@ -19,6 +19,11 @@ near(now.flow.feCO2, 4.031419, 1e-6);
 near(now.flow.feO2, 16.381958, 1e-6);
 near(now.flow.output, 34.394096, 1e-6);
 assert.equal(training.useLag, false);
+assert.deepEqual(now.outside, []);
+assert.deepEqual(G.frame(run, 45, { method: 'manual', uptake: 160, ventilation: 40, ratio: 1.4 }).outside, [
+  'o2',
+  'co2',
+]);
 assert.ok(training.transfer.mae.lag > training.transfer.mae.ratio);
 let rows = 0;
 for (const method of G.methods) {
@@ -117,7 +122,15 @@ for (const cycle of [true, false]) {
     .map((row) => row.split(','));
   assert.equal(table.length, cycle ? 102 : run.n + 2);
   assert(table.every((r) => r.length === table[0].length));
-  if (cycle) near(+table.at(-1).at(-1), 0);
+  if (cycle) near(+table.at(-1)[table[0].indexOf('delta_inert_ml')], 0);
+  const header = table[0];
+  const local = G.csv(run, 45, { method: 'manual', uptake: 160, ventilation: 40, ratio: 1.4 }, cycle)
+    .trim()
+    .split('\r\n');
+  const sample = local[cycle ? 1 : 46].split(',');
+  assert(sample[header.indexOf('outside_training_p01_p99')].includes('co2'));
+  near(+sample[header.indexOf('manual_ratio')], 1.4);
+  near(+sample[header.indexOf('ventilation_pct')], 40);
 }
 console.log(
   rows,

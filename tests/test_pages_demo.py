@@ -3439,6 +3439,106 @@ def test_whole_body_response_replays_inputs_at_one_clock_and_keeps_the_void_samp
     assert not requests and not any(event.is_set() for event in started.values())
 
 
+def test_whole_body_gas_tracks_one_cycle_and_keeps_scale_changes_local(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/gas/cell", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wga-scene canvas:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    page.wait_for_function(api + ".gas?.mode === 'cell'")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def gas():
+        return page.evaluate(api + ".gas")
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    def download(key):
+        with page.expect_download() as saved:
+            tap(key)
+        with saved.value.path().open(encoding="utf-8", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    before = page.text_content("#w-events")
+    first = gas()
+    assert first["minute"] == 45 and first["render"]["backend"] == "cpu"
+    assert first["row"]["flow"]["uptake"] == pytest.approx(40.46364)
+    assert first["row"]["outside"] == []
+    tap("ga-profile")
+    assert gas()["profile"] and page.locator("#wga-lines").is_visible()
+    assert gas()["render"]["triangles"] < first["render"]["triangles"]
+    page.fill("#wga-seek", "603")
+    page.select_option("#wga-method", "manual")
+    page.fill("#wga-set-ratio", "1.06")
+    page.fill("#wga-set-uptake", "119")
+    page.fill("#wga-set-frequency", "85")
+    page.fill("#wga-set-ventilation", "93")
+    trial = gas()
+    assert trial["row"]["ve"] == pytest.approx(0.93 * first["row"]["ve"])
+    assert trial["row"]["c"] == pytest.approx(1.06 * 1.19 * first["row"]["u"])
+    assert trial["row"]["rr"] == pytest.approx(0.85 * first["row"]["rr"])
+    tap("locale")
+    assert gas()["profile"] and gas()["row"] == trial["row"]
+    assert gas()["state"] == trial["state"]
+    for mode in ("sac", "vessel", "chest"):
+        tap("ga-" + mode)
+        frame = gas()
+        assert frame["mode"] == mode and frame["state"]["phase"] == pytest.approx(0.603)
+        assert frame["micro"] is (mode != "chest")
+        assert frame["state"]["balance"] == trial["state"]["balance"]
+        assert frame["minute"] == 45 and not frame["render"]["error"]
+    tap("ga-end")
+    end = gas()
+    for key in ("storedO", "storedC", "storedInert"):
+        assert end["state"]["balance"][key] == pytest.approx(0)
+    series, cycle = download("ga-csv"), download("ga-balance")
+    assert len(series) == 361 and len(cycle) == 101
+    assert all(q["source"] == "simulation" for q in series + cycle)
+    assert float(series[45]["selected_vco2_ml_min"]) == pytest.approx(trial["row"]["c"])
+    assert float(cycle[-1]["uptake_ml"]) == pytest.approx(end["row"]["flow"]["uptake"])
+    assert float(cycle[-1]["delta_co2_ml"]) == pytest.approx(0)
+    page.fill("#wga-set-ventilation", "40")
+    page.fill("#wga-set-uptake", "160")
+    page.fill("#wga-set-ratio", "1.40")
+    assert "co2" in gas()["row"]["outside"] and page.locator("#wga-warn").is_visible()
+    tap("ga-restore")
+    tap("locale")
+    assert gas()["row"] == first["row"] and not gas()["preview"]
+    assert page.text_content("#w-events") == before
+    page.fill("#w-prompt", "모세혈관 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(api + ".gas?.mode === 'vessel'")
+    assert page.url.endswith("#world/gas")
+    tap("ga-peak")
+    assert gas()["state"]["phase"] == pytest.approx(0.41)
+    assert gas()["state"]["volume"] == pytest.approx(first["row"]["tidal"])
+    tap("ga-play")
+    page.wait_for_function(api + ".gas.state.phase !== .41")
+    tap("ga-play")
+    tap("ga-dots")
+    assert not gas()["markers"] and not gas()["playing"]
+    for width, height in [(320, 586), (390, 844), (768, 1024), (844, 390), (963, 720)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_function("""() => {
+          const root = document.getElementById('w-gas');
+          return [...root.querySelectorAll('button,select,input')].filter(e=>e.offsetWidth).every(e=>{
+            const b=e.getBoundingClientRect();
+            return b.left>=0 && b.right<=innerWidth &&
+                e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+          });
+        }""")
+    tap("ga-close")
+    assert not gas() and page.evaluate(api + ".minute") == 45
+    assert not page.evaluate(api + ".shaderErrors")
+    assert not requests and not any(event.is_set() for event in started.values())
+
+
 def test_whole_body_void_replay_keeps_the_same_mixture_across_clocks_and_languages(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():

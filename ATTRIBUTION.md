@@ -12,6 +12,11 @@ This document provides formal attribution, dataset provenance, adaptation notice
 
 ---
 
+## Gas exchange
+
+- Carlo Biancardi, Renata Bona and Alberto Parada (2025), [Breath-by-breath cardiometabolic data during lateral walking](https://doi.org/10.60895/redata/gxgohs). Carol Torres, Carlo Biancardi and Gabriel Fábrica (2025), [Breath-by-breath cardiometabolic data during walking and tango walk at self-selected speed](https://doi.org/10.60895/redata/mzjkha). REDATA, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We formed minute bins, estimated parameters on the first release and tested transfer to the second. The browser includes aggregate errors, coefficients and summary percentiles. [Analysis and modifications](tools/evidence/GAS_EXCHANGE.md).
+- The chest uses the existing BodyParts3D adaptation. The [micro views](docs/88-gas.md) use procedurally constructed surfaces with dimensions and shape constraints from the cited anatomical literature. No publication images or participant scans are included.
+
 ## Voiding replay
 
 - `hwm_void_mesh.js` adapts the BodyParts3D bladder and urinary tract credited below. It clips and deforms the mesh, adds an inner wall and a cut rim, adjusts the distal ureter display and supplies illustrative materials.

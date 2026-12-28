@@ -145,6 +145,20 @@ def test_volume_balance_preserves_each_gas_including_inert_fraction():
     assert not gas.balance(1, 2000, 1500)[0]
 
 
+def test_display_bounds_use_measured_expired_values_and_give_each_code_one_vote():
+    d = series()
+    assert gas.display_bands(d)["o2"] == [15, 15]
+    # Duplicating all rows for a short recording must not make its code dominant.
+    first = d[d["code"] == 0]
+    repeated = np.concatenate((d, np.tile(first, 1000)))
+    assert gas.display_bands(repeated) == gas.display_bands(d)
+    with pytest.raises(ValueError):
+        gas.display_bands(first)
+    d["ve"][0] = 0
+    with pytest.raises(ValueError):
+        gas.display_bands(d)
+
+
 def test_frozen_transfer_cannot_silently_set_the_default_or_include_session_rows():
     result = json.loads(gas.OUT.read_text())
     assert gas.browser_data(result) == gas.ASSET.read_text()

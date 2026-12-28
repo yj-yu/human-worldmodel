@@ -12,6 +12,28 @@ without any measurements in that minute also failed to beat persistence
 on transfer. Therefore the new body view keeps a simple illustrative
 ratio of 0.85 and offers the learned rules for comparison.
 
+## Display bounds added after evaluation
+
+For the [interactive breath](../../docs/88-gas.md), we report the weighted
+1st and 99th percentiles of each measured field in the **development**
+expired-gas sensitivity analysis. Each code has equal weight, split
+equally over its files and then over eligible pairs. We use the current
+minute of each such pair, the first ordered point reaching each cumulative
+weight and two decimal places. This is post hoc display context. It leaves
+the predeclared tests, errors, coefficients and decisions unchanged.
+The transfer data supply no limits.
+
+| Quantity | Lower | Upper |
+|---|---:|---:|
+| Oxygen uptake, mL/min | 157.98 | 2219.57 |
+| Carbon dioxide output, mL/min | 131.63 | 2305.57 |
+| Expired ventilation, L/min | 4.72 | 55.30 |
+| Expired O₂, % | 15.20 | 17.93 |
+| Expired CO₂, % | 2.93 | 5.69 |
+
+These are marginal ranges. Even combinations within all five can be
+implausible. Neither a flag nor its absence has a clinical interpretation.
+
 ## Data and scope
 
 Both studies are released through the Repositorio de datos abiertos de

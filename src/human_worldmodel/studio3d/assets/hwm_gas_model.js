@@ -73,6 +73,15 @@
     };
   }
 
+  // A warning about the source data, not a diagnostic threshold. Each
+  // column is compared separately with weighted percentiles 1 and 99.
+  function outsideBands(u, c, ve, flow, u0) {
+    const values = { u, c, ve, o2: flow?.feO2, co2: flow?.feCO2, u0 };
+    return Object.keys(values).filter((k) => {
+      const [lo, hi] = S.GasData.bands[k === 'u0' ? 'u' : k];
+      return Number.isFinite(values[k]) && (values[k] < lo || values[k] > hi);
+    });
+  }
   function frame(run, t, options) {
     const o = settings(options),
       d = run.data;
@@ -92,6 +101,7 @@
       tidal,
       flow,
       extended,
+      outside: outsideBands(u, c, ve, flow, o.method === 'lag' && t > 0 ? u0 : null),
       method: o.method,
       exchange: c / u,
       pulse: d.hr[t],
@@ -161,10 +171,19 @@
   function csv(run, t, options, cycle = false) {
     const o = settings(options);
     const lines = [];
+    const inputs = 'uptake_pct,ventilation_pct,frequency_pct,manual_ratio,outside_training_p01_p99';
+    const extra = (r) => [
+      o.uptake,
+      o.ventilation,
+      o.frequency,
+      o.method === 'manual' ? o.ratio : null,
+      r.outside.join('|'),
+    ];
     if (cycle) {
       const row = frame(run, t, o);
       lines.push(
-        'source,minute,model,phase,seconds,airway_dry_ml_s,in_o2_ml,in_co2_ml,out_o2_ml,out_co2_ml,uptake_ml,output_ml,delta_o2_ml,delta_co2_ml,delta_inert_ml',
+        'source,minute,model,phase,seconds,airway_dry_ml_s,in_o2_ml,in_co2_ml,out_o2_ml,out_co2_ml,uptake_ml,output_ml,delta_o2_ml,delta_co2_ml,delta_inert_ml,' +
+          inputs,
       );
       for (let n = 0; n <= 100; n++) {
         const q = at(row, n / 100),
@@ -186,12 +205,14 @@
             a?.storedO,
             a?.storedC,
             a?.storedInert,
+            ...extra(row),
           ].join(','),
         );
       }
     } else {
       lines.push(
-        'source,minute,model,vo2_ml_min,previous_vo2_ml_min,selected_vco2_ml_min,rer,ve_btps_l_min,breaths_min,expired_tidal_btps_ml,fe_o2_pct,fe_co2_pct,inspired_dry_ml_min,expired_dry_ml_min,uptake_ml_breath,output_ml_breath,lag_vco2_ml_min,ratio_vco2_ml_min,fixed_vco2_ml_min,carry_next_ml_min,learned_next_ml_min,warm_start,extended,valid_mix',
+        'source,minute,model,vo2_ml_min,previous_vo2_ml_min,selected_vco2_ml_min,rer,ve_btps_l_min,breaths_min,expired_tidal_btps_ml,fe_o2_pct,fe_co2_pct,inspired_dry_ml_min,expired_dry_ml_min,uptake_ml_breath,output_ml_breath,lag_vco2_ml_min,ratio_vco2_ml_min,fixed_vco2_ml_min,carry_next_ml_min,learned_next_ml_min,warm_start,extended,valid_mix,' +
+          inputs,
       );
       for (const p of series(run, o)) {
         const r = frame(run, p.t, o),
@@ -222,6 +243,7 @@
             +r.warm,
             +r.extended,
             +!!a,
+            ...extra(r),
           ].join(','),
         );
       }

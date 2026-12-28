@@ -39,7 +39,7 @@ function checkMesh(m) {
   assert(idx.every((k) => k < p.length / 3));
   for (let i = 0; i < p.length; i += 3) {
     near(Math.hypot(n[i], n[i + 1], n[i + 2]), 1);
-    assert(Number.isInteger(v[i]) && v[i] >= 0 && v[i] <= 8);
+    assert(Number.isInteger(v[i]) && v[i] >= 0 && v[i] <= 9);
   }
   assert(v.every(Number.isFinite));
   assert(integral(m).minimum > 1e-9);
@@ -103,10 +103,62 @@ const r = (p) => Math.hypot(p[0], duct.radius - p[2]);
 const center = M.surface(0, 0, d)(0, 0);
 assert(r(M.breathing(center, 1)) < r(center));
 near(r(M.breathing([0, 0, 0], 1)), 1.035 * duct.radius);
+// Sample interiors as well as vertices. A chord between two points on a
+// curved vessel can pass into the lumen at reduced tessellation.
+function gap(mesh) {
+  const f = mesh.indices,
+    p = mesh.positions;
+  let min = 100;
+
+  for (let i = 0; i < f.length; i += 3) {
+    const a = 3 * f[i],
+      b = 3 * f[i + 1],
+      c = 3 * f[i + 2];
+    if (
+      mesh.values[a] !== M.material.vessel ||
+      Math.abs(mesh.values[a + 1]) !== 1 ||
+      Math.abs(mesh.values[b + 1]) !== 1 ||
+      Math.abs(mesh.values[c + 1]) !== 1
+    )
+      continue;
+    for (let j = 0; j <= 4; j++)
+      for (let k = 0; k <= 4 - j; k++) {
+        const x = (p[a] * j + p[b] * k + p[c] * (4 - j - k)) * 0.25,
+          y = (p[a + 1] * j + p[b + 1] * k + p[c + 1] * (4 - j - k)) * 0.25,
+          z = (p[a + 2] * j + p[b + 2] * k + p[c + 2] * (4 - j - k)) * 0.25;
+        for (let l = -10; l <= 10; l++) {
+          const q = M.channel(x + l * 0.25);
+          const d = Math.hypot(q[0] - x, q[1] - y, q[2] - z);
+          min = Math.min(min, d);
+        }
+      }
+  }
+  return min;
+}
 for (const low of [true, false]) {
   const s = M.scene('sac', low);
   const c = M.scene('cell', low);
+  const cut = M.scene('profile', low).main;
+  checkMesh(cut);
+  near(integral(cut).volume * 2, integral(c.main).volume, 1e-5);
+  // The cut has a sharp shading discontinuity. Match the duplicate
+  // coordinates and check the resulting closed surface for cracks.
+  const weld = new Map(),
+    points = [],
+    ids = [];
+  for (let i = 0; i < cut.positions.length; i += 3) {
+    const a = cut.positions.slice(i, i + 3);
+    assert(a[1] <= 0);
+    const k = Array.from(a, (x) => Math.round(x * 1e5)).join();
+    if (!weld.has(k)) {
+      weld.set(k, points.length / 3);
+      points.push(...a);
+    }
+    ids.push(weld.get(k));
+  }
+  closed({ positions: points, indices: cut.indices.map((i) => ids[i]) });
   const vessel = M.scene('vessel', low);
+  assert(gap(vessel.main) > M.lumen + 0.11);
   for (const scene of [s, c, vessel]) for (const mesh of Object.values(scene)) checkMesh(mesh);
   for (const mesh of [c.main, vessel.cell, vessel.oxygen, vessel.carbon]) closed(mesh);
   const metrics = integral(c.main);

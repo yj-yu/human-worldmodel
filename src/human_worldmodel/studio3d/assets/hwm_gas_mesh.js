@@ -18,6 +18,7 @@
     wall: 6,
     oxygen: 7,
     carbon: 8,
+    section: 9,
   });
   const disc = Object.freeze({ radius: 3.91, center: 0.81, thick: 2.52, peak: 2.76 });
   const duct = Object.freeze({ radius: 153, count: 7, volume: 4200000 });
@@ -80,7 +81,7 @@
     const x = (radius / disc.radius) ** 2;
     return sqrt(1 - x) * (a0 + x * (a1 + x * a2));
   }
-  function spindle(kind, sides, bands) {
+  function spindle(kind, sides, bands, section = false) {
     const b = builder();
     b.patch(
       sides,
@@ -91,11 +92,26 @@
         const cell = kind === material.cell;
         const z = cell ? 0.5 * sin(s) * (a0 + x * (a1 + x * a2)) : sin(s);
         const r = !v || v === 1 ? 0 : cos(s) * (cell ? disc.radius : 1);
-        return [[r * cos(TAU * u), r * sin(TAU * u), z], kind, x, v];
+        const angle = section ? PI * (1 + u) : TAU * u;
+        return [[r * cos(angle), section && (u === 0 || u === 1) ? 0 : r * sin(angle), z], kind, x, v];
       },
-      true,
+      !section,
       3,
     );
+    if (section) {
+      // Keep a hard normal at the cut. Both patches follow the identical
+      // meridian sampling, including the shared poles and equator.
+      b.patch(
+        1,
+        bands,
+        (u, v) => {
+          const x = v === 0.5 ? 0 : -disc.radius * cos(PI * v);
+          return [[x, 0, (u - 0.5) * thickness(abs(x))], material.section, x / disc.radius, u];
+        },
+        false,
+        3,
+      );
+    }
     return b.finish();
   }
 
@@ -186,14 +202,15 @@
       v = r * sin(angle);
     return [p[0] + a[0] * u + b[0] * v, p[1] + a[1] * u + b[1] * v, p[2] + a[2] * u + b[2] * v];
   }
-  function cord(b, kind, path, radius, nx, ny, front, tint = 0) {
+  function cord(b, kind, path, radius, nx, ny, front, tint = 0, trim = null) {
     const frames = Array.from({ length: ny + 1 }, (_, j) => basis(path, j / ny, front));
     b.patch(
       nx,
       ny,
       (u, v) => {
         const frame = frames[Math.round(v * ny)];
-        return [ring(frame, radius(v), TAU * u), kind, tint, v];
+        const p = ring(frame, radius(v), TAU * u);
+        return [trim ? trim(p) : p, kind, tint, v];
       },
       true,
     );
@@ -202,7 +219,8 @@
   function acinus(low = false) {
     const b = builder(),
       D = depth();
-    const edges = new Set();
+    const edges = new Set(),
+      nodes = new Set();
     const forward = ([x, , z]) => [-x, 0, duct.radius - z];
     const key = (p) => p.map(Math.round).join(',');
     for (let j = -2; j <= 2; j++) {
@@ -218,11 +236,33 @@
           const id = [key(path(0)), key(path(1))].sort().join('/');
           if (edges.has(id)) continue;
           edges.add(id);
+          for (const p of [path(0), path(1)]) {
+            if (nodes.has(key(p))) continue;
+            nodes.add(key(p));
+            b.patch(
+              low ? 8 : 14,
+              low ? 5 : 10,
+              (u, v) => {
+                const radius = 8.08 + 0.45 * sin(0.3 * p[1]);
+                return [
+                  [
+                    p[0] + radius * sin(PI * v) * cos(TAU * u),
+                    p[1] + radius * sin(PI * v) * sin(TAU * u),
+                    p[2] + radius * cos(PI * v),
+                  ],
+                  material.rim,
+                ];
+              },
+              true,
+              3,
+              true,
+            );
+          }
           cord(
             b,
             material.rim,
             path,
-            (t) => 5.7 + 0.36 * cos(t * 11 + i + j) + 0.83 * cos(t * TAU),
+            (t) => 6.15 + 0.56 * cos(t * 11 + i + j) + 0.63 * cos(t * TAU) + 0.47 * sin(t * 21 + i),
             low ? 7 : 12,
             low ? 6 : 12,
             forward,
@@ -235,6 +275,20 @@
   const channel = (x) => [x, 2.2 * sin(0.106 * x + 0.33) - 0.145 * x, 0.92 * cos(0.14 * x + 0.14)];
   const length = 104;
   const path = (t) => channel(length * (t - 0.5));
+  // Project side branches onto the outside of the curved cutaway.
+  // Otherwise their open ends can poke through the far wall into the lumen.
+  function junction(p) {
+    let t = p[0];
+    for (let j = 0; j < 5; j++) {
+      const q = channel(t),
+        a = 0.2332 * cos(0.106 * t + 0.33) - 0.145,
+        b = -0.1288 * sin(0.14 * t + 0.14);
+      t += (p[0] - t + (p[1] - q[1]) * a + (p[2] - q[2]) * b) / (1 + a * a + b * b);
+    }
+    const q = channel(t),
+      r = V.distance(q, p);
+    return r >= 4.94 ? p : V.scaleAndAdd(q, V.sub(p, q), 4.94 / r);
+  }
   function capillary(low = false) {
     const b = builder();
     const ny = low ? 96 : 168;
@@ -285,7 +339,7 @@
           const x1 = x + 4 * cos(i * 4 + side + n);
           const a = n === 1 ? channel(x) : rail(x, n - 1),
             z = rail(x1, n);
-          if (n === 1) a[2] -= 4.2;
+          if (n === 1) a[2] -= 6.1;
           const arc = (t) => [
             lerp(x, x1, t) + sin(PI * t) * 3.2 * cos(x + n),
             lerp(a[1], z[1], t),
@@ -295,11 +349,12 @@
             b,
             material.vessel,
             arc,
-            (t) => 3.42 + 0.39 * cos(t * TAU),
-            low ? 7 : 13,
-            low ? 11 : 19,
+            (t) => 3.42 + 0.39 * cos(t * TAU) - (n === 1 ? 1.76 * (1 - smoothstep(0.025, 0.45, t)) : 0),
+            low ? 13 : 17,
+            low ? 17 : 23,
             null,
             side,
+            n === 1 ? junction : null,
           );
         }
       }
@@ -310,8 +365,8 @@
   // position, so a cell exiting the cut does not reset its neighbours.
   function transit(x) {
     const center = channel(x);
-    const angle = 0.54 + 0.41 * sin(0.22 * x + 0.52);
-    const spin = 0.21 * sin(0.28 * x - 1);
+    const angle = 0.69 + 0.47 * sin(0.23 * x + 0.52);
+    const spin = 0.41 * sin(0.32 * x - 1);
     const [, , front] = basis(path, 0.5 + x / length);
     const dir = V.normalize(V.sub(channel(x + 0.01), channel(x - 0.01)));
     const up = V.cross(front, dir);
@@ -330,6 +385,7 @@
     scale: 1,
   });
   function scene(mode, low = false) {
+    if (mode === 'profile') return { main: spindle(material.cell, low ? 32 : 64, low ? 40 : 88, true) };
     if (mode === 'cell') return { main: spindle(material.cell, low ? 64 : 128, low ? 40 : 88) };
     if (mode === 'sac') return { main: acinus(low) };
     if (mode !== 'vessel') throw RangeError('lung detail');
