@@ -1305,7 +1305,35 @@
     return previous + Math.min(clearanceLimit, positive(end - previous), surplus * -Math.expm1(-1 / tau));
   }
 
-  function simulate(person, list, n, start, v = {}, walkAdjustment = 0, cycleAdjustment = 0, audit = null) {
+  function caffeineAt(person, coffee, t, halfOffset = 0) {
+    let concentration = 0;
+    for (const e of coffee)
+      concentration += caffeine(
+        t - e.at,
+        (e.offer || e).amount,
+        person.mass,
+        person.caffeineHalf + halfOffset,
+        person.caffeineRate,
+        (e.offer || e).duration,
+        e.duration,
+      );
+    return concentration;
+  }
+  const caffeineDrive = (x) => x ** 1.4 / (x ** 1.4 + 2.5 ** 1.4);
+
+  function simulate(
+    person, list, n, start, v = {}, walkAdjustment = 0, cycleAdjustment = 0, audit = null, intervals = null,
+  ) {
+    // Only an explicit second-scale replay keeps the initial value, target
+    // and time constant (minutes) of each drive. Nothing in the replay feeds
+    // back into the next interval or changes the sensitivity envelope.
+    let bin;
+    const evolve = intervals
+      ? (from, to, tau, key) => {
+          bin[key] = { from, to, tau };
+          return approach(from, to, tau);
+        }
+      : approach;
     const { mass, hr, fitness, age, flow, breaths } = person;
     const gain = clip(person.flowGain + (v.gainOffset ?? 0), profile.flowGain.min, profile.flowGain.max);
     const data = {};
@@ -1403,18 +1431,8 @@
     sleepCourse(data.pressure, sleepStep(wake, (prior?.awake ?? 0) / 60, false), sleeping);
     if (sleeping.length) flags.add(person.sleepPulse ? 'sleepPulse' : 'timedSleep');
     for (let t = 0; t <= n; t++) {
-      let concentration = 0;
-      for (const e of coffee)
-        concentration += caffeine(
-          t - e.at,
-          (e.offer || e).amount,
-          mass,
-          person.caffeineHalf + (v.halfOffset ?? 0),
-          person.caffeineRate,
-          (e.offer || e).duration,
-          e.duration,
-        );
-      const activation = concentration ** 1.4 / (concentration ** 1.4 + 2.5 ** 1.4);
+      const concentration = caffeineAt(person, coffee, t, v.halfOffset ?? 0);
+      const activation = caffeineDrive(concentration);
       const absorbed = waterInput.absorbed[t];
       const shortfall = positive(sweating - absorbed) / (mass * 10);
       const o2 = uptake * capacity;
@@ -1469,16 +1487,25 @@
         if (walking && meals.some((e) => t >= e.at && t < e.at + (e.duration || 0) + 120))
           walkTarget[t] = walkGlucoseTarget(target * capacity, walkingMinutes - 0.5);
       }
-      walkingBreaths = approach(walkingBreaths, (v.walkBreaths ?? 4) * walking, walking ? 0.5 : 1.2);
+      if (intervals) {
+        bin = {};
+        intervals.push(bin);
+      }
+      walkingBreaths = evolve(walkingBreaths, (v.walkBreaths ?? 4) * walking, walking ? 0.5 : 1.2, 'walk');
       // A separate low-power calibration bout must not fit its own data.
       // Taper smoothly between 50 and 100 W, keep other modes independent.
       if (effort?.kind === 'ergometer' && effort.amount > 50) {
         const factor = clip((effort.amount - 50) / 50, 0, 1);
-        cycleBreaths = approach(cycleBreaths, cycleAdjustment * factor, 0.75);
-      } else cycleBreaths = effort ? 0 : approach(cycleBreaths, 0, 1.2);
-      stimulus = approach(stimulus, (active(tension, t)?.amount || 0) / 10, active(tension, t) ? 2 : 12);
+        cycleBreaths = evolve(cycleBreaths, cycleAdjustment * factor, 0.75, 'cycle');
+      } else if (effort) {
+        // The minute model resets this correction without specifying a lag.
+        if (intervals) bin.cycle = { from: cycleBreaths, to: 0, tau: null };
+        cycleBreaths = 0;
+      } else cycleBreaths = evolve(cycleBreaths, 0, 1.2, 'cycle');
+      const stress = active(tension, t);
+      stimulus = evolve(stimulus, (stress?.amount || 0) / 10, stress ? 2 : 12, 'stress');
       const temp = active(hot, t)?.amount ?? 22;
-      warmth = approach(warmth, positive(temp - 22) / 15, temp > 22 ? 12 : 18);
+      warmth = evolve(warmth, positive(temp - 22) / 15, temp > 22 ? 12 : 18, 'heat');
       // Extra sweat only, in mL. Background losses cancel in both comparisons.
       if (sweatTargets) {
         // Integrate the first-order response exactly over one minute.
@@ -1507,10 +1534,10 @@
       // responses. Per-beat signals use this pulse in their denominator.
       const sleepShift = person.sleepPulse && sleeping.length && active(sleeping, t) ? sleepOffsets[0] : 0;
       const aim = Math.min(hrMax, (effort?.pulseTarget ?? hr) + drive + sleepShift);
-      pulse = approach(pulse, aim, (aim > pulse ? 0.65 : 2.1) * (v.kinetics ?? 1));
+      pulse = evolve(pulse, aim, (aim > pulse ? 0.65 : 2.1) * (v.kinetics ?? 1), 'pulse');
       const prev = uptake;
       const tau = (target > prev ? 0.75 : 1.2) * (v.kinetics ?? 1);
-      uptake = approach(prev, target, tau);
+      uptake = evolve(prev, target, tau, 'uptake');
       const gait = effort?.kind === 'walk' || effort?.kind === 'run';
       const pedal = effort?.kind === 'cycle' || effort?.kind === 'ergometer';
       locomotion.gait[t + 1] = approach(locomotion.gait[t], gait ? target : 0, tau);
@@ -1596,6 +1623,14 @@
   function plan(person, list, n = span(list), start = 480) {
     const [subject, checked] = planInputs(person, list, n, start);
     return simulate(subject, checked, n, start, {}, walkingOffset(subject), cycleOffset(subject));
+  }
+
+  function cardioIntervals(run) {
+    const intervals = [];
+    const { person, events, n, start, walkAdjustment, cycleAdjustment } = run;
+    simulate(person, events, n, start, {}, walkAdjustment, cycleAdjustment, null, intervals);
+    const coffee = events.filter((event) => event.kind === 'coffee');
+    return { intervals, activationAt: (t) => caffeineDrive(caffeineAt(person, coffee, t)) };
   }
 
   // At t, admit the delayed flux from (t-delay-1,t-delay] before a void
@@ -1984,6 +2019,7 @@
     walkReading,
     walkingOffset,
     breathVolumes,
+    cardioIntervals,
     cycleReading,
     cycleOffset,
     fromPayload,
