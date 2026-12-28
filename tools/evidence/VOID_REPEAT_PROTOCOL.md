@@ -84,3 +84,34 @@ these results.
 - Do not change the existing default from these data. A local, opt-in
   calibration may illustrate the alternative hypotheses, with clear
   separation of clock conventions and no storage of input values.
+
+## Readings fixed before error calculation
+
+With Poppler 25.03.0 the four embedded rasters are 1030 × 412 each. See
+[the reader](void_repeat_source.py). The primary panels have 19 selected
+polylines (57 markers, 38 later). We match dots by ink within 1.5 pixels
+of the corresponding grid location. Two hues trace two distinct paths
+each, with their assignments checked against the connections in both
+panels. We left out a pair of nearly simultaneous observations and a
+line with an obscured endpoint. Require at least 65% of each central
+segment in each panel to agree with the ink direction. Exclude paths
+where successive horizontal centers are within 1.5 pixels of each other.
+
+The secondary JPEG reading is a **convenience subset** of six paths
+(21 markers, 15 later). We inspected magnified panels, ranked local
+luminance peaks, compared color, and examined line support, including
+possible crossings and continuations. Similar blues led to different
+continuations when checked against the volume plot. A lavender path had
+a missing or overlaid marker. Other paths, including a possible long
+gray line, had uncertain origins or ends. We kept six visually legible
+paths with distinct beginnings and ends. This is human selection on
+legibility, biased toward high contrast, bright foreground points and
+isolated lines. It is not an exhaustive search. The long path contributes
+eight later observations but gets the same weight as a two-point path.
+The reader checks a maximum horizontal mismatch of 0.5 pixels after
+transformation, at least 90% of each connection with visible ink, the
+order, count and exact decoded JPEG pixels. These checks alone cannot
+resolve two overlapping series. The counts describe the accepted
+readings, without an inferred denominator or standard error.
+
+No prediction errors have been computed on Figure S2 at this point.
