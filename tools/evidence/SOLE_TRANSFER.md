@@ -78,3 +78,35 @@ Both raw file hashes and the training artifact are verified. The only change nee
 ## Follow-up prompted by the observed dispersion
 
 After seeing the high squared errors and the first-pass results, investigate the assigned contacts. This is an exploratory, post hoc check, separate from the locked analysis. Flag a contact if the median forward position over 20–40% is outside −50 to 200% span, or the absolute median medial position exceeds 60% span. Inspect whether the opposite foot would pass the same check at the same force-clock interval. Do not reassign. Tabulate sensitivity to omitting flagged contacts before pass aggregation and to using a pointwise median over passes without position screening. Additionally compare inputs from 1, 2, 3, 5 and 8 comfortable passes using a common participant set, the original fast mean per person and fixed parameters. This is a repeatability diagnostic within the available passes. It cannot identify a minimum clinical sample size.
+
+## Measurement and repeatability audit
+
+This analysis followed inspection of the locked results. [Commit 3fc6674a](https://github.com/yj-yu/human-worldmodel/blob/3fc6674aee23178cc196c3f909e7da0494eb8ac3/tools/evidence/SOLE_TRANSFER.md) records the rationale and geometry check. The [audit script](sole_audit.py) verifies that the original contacts, pass totals and all eight primary scores reappear before writing [aggregate diagnostics](sole_audit_results.json).
+
+**Five of 2,404** accepted contacts fell outside the broad window in the annotated foot (R fast 1, L comfortable 1, L fast 3). All five fell inside it using contralateral markers at exactly the same times. This discrepancy could reflect assignment, time alignment or marker problems. It is not proof of the source of error. No side was swapped. Omitting those contacts removes four complete pass-by-side averages. All 42 paired people remain. An alternative check uses pointwise medians across passes for both conditions with the original eligibility. Changing the aggregation changes the target as well as the input.
+
+| Analysis | R mean | R fitted | R unchanged | Fit − unchanged [95%] | L mean | L fitted | L unchanged | Fit − unchanged [95%] |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Locked | 9.67 | 6.89 | 6.65 | +0.24 [−0.61, 1.04] | 12.35 | 10.06 | 10.40 | −0.34 [−1.60, 0.89] |
+| Omit flagged contacts | 8.59 | 5.85 | 5.59 | +0.25 [−0.59, 1.06] | 9.13 | 6.52 | 6.52 | +0.01 [−1.19, 1.17] |
+| Median over passes | 8.58 | 5.23 | 5.07 | +0.16 [−0.70, 1.00] | 10.72 | 7.85 | 8.27 | −0.42 [−1.54, 0.75] |
+
+The fitted versus unchanged comparison, including its intervals on the locked sample, is an additional post hoc contrast. Percentiles use 10,000 paired resamples of people with the model held fixed (seeds 20270108 and 20270109). No interval excludes zero. Independently rounding two averages and their difference can give different last digits.
+
+### How many comfortable passes are available?
+
+Here the number of **comfortable** passes varies, while every eligible fast pass still contributes to the target. This differs from the first-pass check above, which uses one pass on each side of the prediction. Require at least eight comfortable passes per person and keep the same people for every column within a side and analysis. Randomly permute each person's comfortable passes 1,000 times, take nested prefixes without replacement and repeat scoring with the original coefficients. Each cell gives mean error over random draws of passes. The two differences are fit minus unchanged.
+
+| Passes | R mean | R fitted | R half | R unchanged | Difference | L mean | L fitted | L half | L unchanged | Difference |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 8.51 | 7.07 | 6.92 | 7.96 | −0.89 | 9.38 | 7.58 | 7.62 | 8.35 | −0.76 |
+| 2 | 8.51 | 6.53 | 6.58 | 6.90 | −0.37 | 9.38 | 7.21 | 7.31 | 7.33 | −0.12 |
+| 3 | 8.51 | 6.28 | 6.43 | 6.44 | −0.16 | 9.38 | 7.05 | 7.17 | 6.88 | +0.17 |
+| 5 | 8.51 | 6.05 | 6.28 | 6.00 | +0.05 | 9.38 | 6.90 | 7.05 | 6.49 | +0.41 |
+| 8 | 8.51 | 5.89 | 6.19 | 5.68 | +0.21 | 9.38 | 6.80 | 6.96 | 6.23 | +0.57 |
+
+The right subset has 37 people, the left 34. The unchanged path closes the gap as more comfortable passes enter the average. Omitting flagged contacts leaves these right results unchanged and moves the left fitted-minus-unchanged difference from −0.42 with one pass to +0.95 with eight. These are **descriptive** reversals. The subsets, known errors, shared fast targets and shared recording session limit interpretation. The 2.5th and 97.5th percentiles in the JSON describe repeat sampling from the same recorded passes, not population confidence intervals. No optimum or switch threshold is established.
+
+```sh
+python tools/evidence/sole_audit.py /tmp/pressure-wbds --check
+```

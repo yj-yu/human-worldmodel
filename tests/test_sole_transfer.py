@@ -7,6 +7,7 @@ from io import BytesIO
 import numpy as np
 import pytest
 
+from tools.evidence import sole_audit as audit
 from tools.evidence import sole_transfer as verify
 from tools.evidence import sole_transfer_data as wb
 
@@ -211,3 +212,75 @@ def test_published_transfer_uses_the_unchanged_artifact_and_reconciles_all_conta
             shift = (np.asarray(main["profiles"][key]) - frozen[side][key]).mean(axis=0)
             np.testing.assert_allclose(shift, value, atol=1.1e-6)
         assert main["errors"]["fit"]["vsMean"]["improved"] == (37 if side == "R" else 38)
+
+
+def test_dispersion_audit_flags_by_geometry_and_never_swaps_a_foot():
+    xy = np.full((81, 2), [10.0, -5.0])
+    xy[:10] = 1e4
+    xy[31:] = 1e4
+    assert not audit.outside(xy)
+    xy[10:21, 0] = 201
+    assert audit.outside(xy)
+    xy[10:21, 0] = -51
+    assert audit.outside(xy)
+    xy[10:31] = [200, -60]
+    assert not audit.outside(xy)
+    xy[10:31, 1] = 60.01
+    assert audit.outside(xy)
+    xy[70, 0] = np.nan
+    with pytest.raises(ValueError):
+        audit.outside(xy)
+    pytest.importorskip("scipy.signal")
+    g, m = observations(1, "R")
+    m.update(observations(1, "L")[1])
+    assert audit.audit(wb.clocks(g, m), "R", 3, 70)[1] == "inside"
+    for k in ("Heel", "MT1", "MT5"):
+        m[f"R.{k}X"] += 1000
+    trial = wb.clocks(g, m)
+    path, flag = audit.audit(trial, "R", 3, 70)
+    assert flag == "otherInside"
+    np.testing.assert_allclose(path, wb.path(trial, "R", 3, 70, "main"))
+    assert audit.outside(path)
+
+
+def test_audit_reuses_fast_targets_and_samples_comfortable_passes_without_replacement():
+    model = verify.load()["R"]
+    raw = np.asarray(model["comfortable"])
+    groups = {j: [raw + (k - 3.5) for k in range(8)] for j in range(11)}
+    y = np.broadcast_to(model["fast"], (len(groups), 81, 2))
+    a = audit.repeat(groups, list(groups), model, y, "R", draws=10)
+    assert a["people"] == 11
+    for size, means in a["bySize"].items():
+        assert abs(means["mean"][0]) < 1e-10
+        if size == "8":
+            assert abs(means["fit"][0]) < 1e-10
+        else:
+            assert means["fit"][0] > 0.05
+    groups[0].pop()
+    with pytest.raises(ValueError):
+        audit.repeat(groups, list(groups), model, y, "R", draws=10)
+    assert audit.repeat(groups, list(groups)[:5], model, y[:5], "R", draws=10) == {"people": 5}
+
+
+def test_audit_records_the_frozen_analysis_alongside_sensitivities():
+    main = json.loads(verify.OUTPUT.read_text(encoding="utf-8"))
+    extra = json.loads(audit.TARGET.read_text(encoding="utf-8"))
+    assert set(extra) == {"plan", "screens", "scores"}
+    assert extra["plan"] == audit.REFERENCE and extra["plan"] != main["plan"]
+    assert sum(x.get("otherInside", 0) for x in extra["screens"].values()) == 5
+    for key, row in extra["screens"].items():
+        assert sum(row.values()) == main["screen"]["main/" + key]["accepted"]
+    for key, rows in extra["scores"].items():
+        base = main["scores"][key]["main"]
+        assert rows["all"]["loss"] == {k: v["loss"] for k, v in base["errors"].items()}
+        assert rows["all"]["passes"] == rows["median"]["passes"] == base["passes"]
+        assert sum(rows["screen"]["passes"]) < sum(base["passes"])
+        for source in ["all", "screen"]:
+            section = rows[source]["repeat"]
+            assert section["people"] > 30
+            assert section["draws"] == 1000
+            assert set(section["bySize"]) == set(map(str, audit.SIZES))
+            assert len({z["mean"][0] for z in section["bySize"].values()}) == 1
+            for panel in section["bySize"].values():
+                for diff, name in [("vsCopy", "copy"), ("difference", "mean")]:
+                    assert panel[diff][0] == pytest.approx(panel["fit"][0] - panel[name][0], abs=2e-6)
