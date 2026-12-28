@@ -235,6 +235,11 @@
     cached.ml = fill?.ml ?? 0;
     return cached;
   }
+  let marker;
+  function solid(s) {
+    marker ??= S.BolusMesh.create(template(), wall, () => ++revision);
+    return marker(s);
+  }
   const material = `
    if(kind==18. && uSipLevel!=0.) {
      vec3 p=1000.*vec3(local.x-.006,1.168-local.y,local.z-.043);
@@ -270,6 +275,14 @@
        float streak=pow(shine,55.);
        lit=mix(vec3(.013,.37,.51),vec3(.12,.84,.91),.35*diffuse+.38*rim+.19*band);
        lit+=vec3(.35,.61,.58)*rim+vec3(.5,.69,.68)*streak;
+    }
+    if (kind==5. && fibre.z==8.) {
+       float edge=pow(1.-clamp(abs(N.z),0.,1.),1.5);
+       float fibreNoise=rough(vec3(local.x*630.,fibre.x*36.,local.z*540.));
+       float grain=rough(vec3(local.x*1430.,fibre.x*104.,local.z*1430.));
+       lit=mix(vec3(.62,.23,.05),vec3(1.,.84,.42),.16+.28*diffuse+.54*fibreNoise);
+       lit+=vec3(.19,.145,.05)*(grain-.46)+vec3(.15,.24,.18)*edge;
+       lit+=vec3(.34,.31,.20)*pow(shine,42.);
     }
     if (kind==5. && fibre.z==6.) lit*=1.-.32*fibre.y;
     if (uSipLevel>0. && kind>=18. && kind<=20.) {
@@ -336,6 +349,14 @@
     const v = noise(x * 286, y * 286, z * 286);
     const fine = clamp((scale - 700) / 1200);
     const film = 1 - clamp(facing);
+    if (kind === 5 && style === 8) {
+      const grain = noise(x * 630, y * 376, z * 560);
+      const shine = film * film + 0.12 * u + fine * 0.12 * v;
+      c[q] = 237 + 41 * grain + 28 * shine;
+      c[q + 1] = 147 + 82 * grain + 74 * shine;
+      c[q + 2] = 46 + 51 * grain + 77 * shine;
+      return;
+    }
     if (kind === 5 && style === 5) {
       const sparkle = clamp((film - 0.3) * 1.8);
       c[q] = 11 + 53 * film + 18 * film * film;
@@ -360,5 +381,5 @@
       c[q + 2] = c[q + 2] * (1 - 0.75 * a) + a * (173 + 24 * v) + 82 * edge;
     }
   }
-  S.SwallowMesh = Object.freeze({ frame, material, finish, shade });
+  S.SwallowMesh = Object.freeze({ frame, solid, material, finish, shade });
 })(globalThis.HWMStudio);

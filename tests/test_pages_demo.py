@@ -4192,6 +4192,104 @@ def test_bite_tracer_links_the_same_meal_time_and_void_in_both_schedules_offline
     assert not [u for u in seen if not u.startswith(f"blob:{base}")]
 
 
+def test_bite_passage_keeps_the_food_and_day_when_changing_the_transit_clock_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1472, "height": 942})
+    day = base + "#world/motion/compare/day"
+    route = day + "/bolus"
+    page.goto(route, wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wbp-actions:visible")
+    live = "__HWM_STUDIO_API__.world.diagnostics().liveMotion"
+    bite = live + ".bite"
+    passage = bite + ".passage"
+    seen = []
+    page.on("request", lambda req: seen.append(req.url))
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="mv-bp-{key}"]:visible').first.click()
+
+    assert page.evaluate(passage + ".sample.grams") is None
+    assert page.inner_text("#wbp-card tbody tr:first-child td:last-child") == "—"
+    page.locator("[data-w=bolus-day-example]").click()
+    assert page.input_value("#w-prompt").endswith("첫 한입이 위로 내려가는 과정 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(passage + "?.sample?.grams === 13")
+    state = page.evaluate(live)
+    assert page.url == route
+    assert state["bite"]["i"] == 0
+    assert state["seconds"] == state["bite"]["passage"]["at"]
+    assert state["comparison"]["breaks"]["drink"]["amount"] == 400
+    tap("half")
+    tr = page.evaluate(passage)
+    assert tr["clock"] == pytest.approx(9.5559496367)
+    assert tr["sample"]["inTube"] == pytest.approx(6.5)
+    assert tr["sample"]["inStomach"] == pytest.approx(6.5)
+    assert "6.50 g" in page.inner_text("#wbite-gap")
+    tap("end")
+    assert page.inner_text("#wbp-card tbody tr:last-child td:last-child") == "11.70"
+    tap("zoom")
+    assert page.evaluate(passage + ".zoom")
+    page.select_option("#wmv-bp-q", "2")
+    assert page.evaluate(passage + ".clock") == 16.7
+    page.select_option("#wmv-bp-q", "0")
+    assert page.evaluate(passage + ".clock") == 8
+    page.locator("#wmv-bite").press("Home")
+    page.wait_for_function(passage + ".clock===0")
+    assert page.evaluate(passage + ".sample.inTube") == 13
+    page.locator("#wmv-bite").press("End")
+    page.wait_for_function(passage + ".clock===8")
+    assert page.evaluate(live + ".seconds") == state["seconds"]
+    with page.expect_download() as saved:
+        tap("csv")
+    assert saved.value.suggested_filename == "bolus-0-1-q1.csv"
+    with saved.value.path().open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 801
+    assert rows[-1]["portion_count"] == "36"
+    assert float(rows[-1]["esophagus_amount"]) == pytest.approx(1.3)
+    assert float(rows[-1]["stomach_amount"]) == pytest.approx(11.7)
+    page.select_option("#wmv-bite-index", "35")
+    assert page.evaluate(passage + ".clock") == 0
+    tap("half")
+    before = page.evaluate(passage)
+    amount = page.locator("#wmv-break-num-water")
+    amount.fill("560")
+    amount.press("Enter")
+    page.wait_for_function(live + ".comparison.breaks.drink.amount===560")
+    assert page.evaluate(passage) == before
+    assert page.evaluate(bite + ".i") == 35
+    page.locator("#hwm-world [data-w=locale]:visible").first.click()
+    page.wait_for_function(bite + "?.i===35 && " + passage + "?.q===0")
+    assert page.evaluate(passage) == before
+    assert page.locator("#wsip-card").is_hidden()
+    for width, height in [(390, 844), (320, 680), (480, 320)]:
+        page.set_viewport_size({"width": width, "height": height})
+        tap("end")
+        for sel in ("#w-move", "#wbp-actions", "#wbite .wbite-line", "#wbp-card", "#wmv-controls"):
+            assert page.locator(sel).evaluate("e=>e.clientWidth>0 && e.scrollWidth<=e.clientWidth+1")
+        tap("back")
+        assert page.url == day + "/bite"
+        assert page.locator("#wbite-hand").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+        assert page.evaluate(bite + ".i") == 35
+        tap("open")
+    page.set_viewport_size({"width": 1472, "height": 942})
+    page.locator("#wbite-card [data-w=mv-bt-open]").click()
+    page.wait_for_function(live + ".trace?.a===35")
+    assert page.url == day + "/digestion"
+    page.locator("[data-w=mv-bt-leave]").first.click()
+    page.fill("#w-prompt", "eat a box of choco pies and pee one hour later, follow the last bite to the stomach")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(bite + "?.i===35 && " + passage + "?.clock===0")
+    assert page.url == route
+    tap("leave")
+    assert page.url == day
+    assert not [u for u in seen if not u.startswith(f"blob:{base}")]
+
+
 def test_one_bite_stays_on_one_clock_when_turning_the_jaw_and_rewinding_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():
@@ -4259,7 +4357,7 @@ def test_one_bite_stays_on_one_clock_when_turning_the_jaw_and_rewinding_offline(
     assert "Bite 36/36" in page.inner_text("#wbite-which")
     for width, height in [(390, 844), (320, 680), (480, 320)]:
         page.set_viewport_size({"width": width, "height": height})
-        for sel in ("#wbite", ".wbite-actions", "#wmv-layers", "#wmv-controls"):
+        for sel in ("#wbite", "#wbite-hand", "#wmv-layers", "#wmv-controls"):
             assert page.locator(sel).evaluate("e=>e.clientWidth>0 && e.scrollWidth<=e.clientWidth+1")
         tap("dental")
         tap("touch")

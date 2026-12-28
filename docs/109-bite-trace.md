@@ -6,6 +6,8 @@
 
 영문으로는 `eat a box of choco pies and pee one hour later, compare with 400 mL of water at minute 20, trace digestion of the first bite`를 입력한다. `마지막 한입 소화 과정 보여줘`, `18번째 한입 몸속 경로 보여줘`도 지원한다. 마지막 구절만 입력하면 현재 일정의 식사를 사용한다.
 
+식도에서 위로 넘어가는 몇 초를 자세히 보려면 [한입의 식도 통과](110-bite-passage.md)를 연다.
+
 ## 두 번의 비교로 질문 분리하기
 
 1. **같은 한입**으로 두고 **소변**을 누른다. 왼쪽 A는 원래 일정이다. 오른쪽 B에는 20분에 물 400 mL가 추가된다. 물의 양을 바꾸면 같은 시각과 같은 장기에서 B의 부피와 농도 변화를 확인할 수 있다. 예문에서 두 일정 모두 첫입의 표식 질량은 같다.

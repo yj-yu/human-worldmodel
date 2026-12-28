@@ -74330,3 +74330,41 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #wbt-summary{margin-bottom:2px}
  #hwm-world :is(#wbt-tools,#wbt-actions) button{min-height:24px;padding-block:2px}
 }
+
+/* Meal transit is a local measurement clock anchored at the throat. */
+#hwm-world :is(#wbp-card,#wbp-actions,#wbite-hand)[hidden],
+#hwm-world #wbite-card:not([data-passing=true]) [data-w=bolus-day-example],
+#hwm-world #wbite-card[data-passing=true] :is(#wbite-mass,#wbite-ledger,#wbite-chewing,[data-w=bite-day-example]){display:none!important}
+#hwm-world #w-move[data-passing=true] #wmv-layers{visibility:hidden;pointer-events:none}
+#hwm-world #wmb-header:has(#wbite-card[data-passing=true]) #wsip-card{display:none!important}
+#w-move[data-passing=true] .wbite-line>span{flex:1 1 0;text-align:center}
+@container(max-width:360px){
+ #w-move[data-passing=true] .wbite-line{gap:1px;font-size:11px}
+}
+#hwm-world #wbite [data-w=mv-bp-open]{background:#143c40;color:#8ef5e3;border-color:#438785}
+#hwm-world #wbite [data-w=mv-bp-zoom]{background:#312c48;color:#edd9ff;border-color:#635481}
+#hwm-world #wbite-card[data-passing=true] [data-w=bolus-day-example]{background:#1c3846;color:#b6e6fa}
+#wbp-card{display:grid;min-width:0;gap:7px;padding:8px 0 3px;border-top:1px solid #3b535c;color:#d9e9f7;font-size:12px;font-variant-numeric:tabular-nums}
+#wbp-card strong{font-size:13px;color:#8be8d9}
+#hwm-world #wbp-card button{flex:none;margin-left:auto;padding:3px 7px;min-height:24px;font-size:11px}
+#hwm-world #wbp-card #wbp-day{color:#a6cae2}
+#hwm-world #wbp-card #wbp-ref{color:#adc3d8;line-height:1.45;font-size:11.5px}
+#wbp-card table{font-size:12px;width:100%;border-collapse:collapse;line-height:1.4}
+#wbp-card :is(td,th){font-weight:500;text-align:right;padding:2px 0}
+#wbp-card thead th{color:#97b3ca}
+#wbp-card th:first-child{text-align:left}
+#wbp-card tbody th:before{content:"";width:7px;height:7px;border-radius:2px;display:inline-block;margin-right:6px}
+#wbp-split{display:flex;gap:0;height:6px;border-radius:5px;overflow:hidden;background:#264856}
+#wbp-split i:first-child,#wbp-card tbody tr:nth-child(1) th:before{background:#e7a761}
+#wbp-split i:nth-child(2),#wbp-card tbody tr:nth-child(2) th:before{background:#a5bafa}
+#wbp-split i:nth-child(3),#wbp-card tbody tr:nth-child(3) th:before{background:#dea2dc}
+#wbp-split i:nth-child(4),#wbp-card tbody tr:nth-child(4) th:before{background:#65e5cd}
+#w-move[data-passing=true] .wbite-track i{background:#65e5cd}
+@container(max-width:407px){
+ #wbite-hand{gap:2px}
+ #hwm-world #wbite-hand button{padding-inline:3px;font-size:11px}
+}
+@container(max-width:328px){
+ #hwm-world #wbite-hand button{padding-inline:2px;font-size:10.5px}
+ #wbite-hand{gap:1px}
+}

@@ -469,14 +469,39 @@
       sceneKey = '';
       ui('break-sample').value = 'live';
     }
-    function openBite(detail) {
+    function openBite(detail, through = false) {
       if (detail?.options || !duo.model()?.trial?.day)
         enterBreaks(detail?.options ?? {}, undefined, detail?.signal ?? 'glucose', true);
       if (!bite.snapshot()) {
         actions.toast(t('앉아서 먹을 수 있는 식사 구간이 없습니다.', 'No seated solid meal is available.'));
         return;
       }
-      playBite('open');
+      if (through && detail?.ordinal != null) {
+        const { plan, index } = bite.selection();
+        const i = detail.ordinal === -1 ? plan.count - 1 : detail.ordinal - 1;
+        if (
+          !plan.mapped ||
+          !bite
+            .options()
+            .find((x) => x.index === index)
+            .list.some((x) => x.i === i)
+        ) {
+          actions.toast(t('선택한 한입을 이 식사에서 찾을 수 없습니다.', 'No such bite for this meal.'));
+          return;
+        }
+        bite.select(index, i);
+      }
+      playBite(through ? 'passage' : 'open');
+    }
+    function passageControl(k, value) {
+      if (!bite.passage.active()) return;
+      if (k === 'back') return playBite('swallow');
+      if (k === 'leave') return endIntake();
+      bite.passage.action(k, value);
+      if (k === 'csv') return;
+      st.motion = k === 'restart';
+      if (k === 'zoom') fit();
+      sceneKey = '';
     }
     function playBite(action, value) {
       endTrace();
@@ -492,14 +517,15 @@
       if (sip.active()) endIntake();
       split(false);
       if (layer === 'tract' || layer === 'chest') switchLayer('state');
-      const previous = bite.active();
+      const previous = bite.active(),
+        through = bite.passage.active();
       seconds = bite.begin(action, seconds, value);
       updateMinute();
       ui('break-sample').value = 'live';
       st.motion = action === 'replay';
       lastButton = null;
       sceneKey = '';
-      if (!previous || action === 'dental') {
+      if (!previous || action === 'dental' || through !== bite.passage.active()) {
         fit();
         actions.layersChanged();
       }
@@ -551,6 +577,11 @@
     }
     function advance(dt) {
       if (!range) return false;
+      if (bite.passage.active()) {
+        const done = bite.passage.advance(dt * bite.speed());
+        if (done) st.motion = false;
+        return done;
+      }
       if (intake()) {
         const { end } = intake().active();
         seconds = Math.min(end, seconds + dt * intake().speed());
@@ -697,7 +728,7 @@
       head = field.offsetTop;
       foot = Math.max(0, root.clientHeight - head - field.offsetHeight);
       transport();
-      const key = [seconds, signal, layer, index, drain.stamp()].join('/');
+      const key = [seconds, signal, layer, index, drain.stamp(), bite.passage.stamp()].join('/');
       if (key === sceneKey) return;
       sceneKey = key;
       row = session.frame(seconds, layer === 'muscle');
@@ -953,7 +984,11 @@
                     ? -0.86
                     : -0.55),
         ...(sole.side() ? sole.home() : {}),
-        ...(bite.active() ? { yaw: 1.75, pitch: -0.046 } : {}),
+        ...(bite.active()
+          ? bite.passage.active()
+            ? { yaw: -0.088, pitch: -0.018 }
+            : { yaw: 1.75, pitch: -0.046 }
+          : {}),
         ...(trace.active() ? trace.home() : {}),
       };
       st.focus = -1;
@@ -1078,8 +1113,9 @@
       }
       const first = !now?.breaks || !!now.breaks.day !== day;
       // Keep the same tracer and viewpoint when only the comparison changes.
-      const keep = day && !first && source === st.result.current && trace.active()
-        ? { trace: trace.snapshot(), bite: bite.snapshot(), speed } : null;
+      const same = day && !first && source === st.result.current;
+      const keep = same && trace.active() ? { trace: trace.snapshot(), bite: bite.snapshot(), speed } : null;
+      const transit = same && when === seconds && bite.passage.active() ? bite.snapshot() : null;
       if (first) speed = 1;
       if (day && when == null) {
         const scenario = S.WalkDay.schedule(st.result.current, options);
@@ -1096,6 +1132,25 @@
       if (keep) {
         bite.restore(keep.bite);
         if (trace.open(duo.model().trial, null, keep.trace.rate, keep.trace)) speed = keep.speed;
+        sceneKey = '';
+      } else if (transit) {
+        // A changed drink time can occupy the selected bite's seated slot.
+        // Restore the same bite if available. Never substitute another dose.
+        const item = bite.options().find((m) => m.index === transit.index);
+        if (item?.list.some((slot) => slot.i === transit.i)) {
+          bite.restore(transit);
+          seconds = bite.active().handoff;
+          updateMinute();
+        } else {
+          actions.toast(
+            t(
+              '이 일정에는 선택한 한입을 표시할 자리가 없습니다.',
+              'No seated slot for this bite in the new schedule.',
+            ),
+          );
+          fit();
+          actions.layersChanged();
+        }
         sceneKey = '';
       }
       if (first) {
@@ -1264,7 +1319,15 @@
         playBite(el.id.slice(9), Number(el.value));
         return true;
       }
+      if (el.id === 'wmv-bp-q') {
+        passageControl('q', Number(el.value));
+        return true;
+      }
       if (el.id === 'wmv-bite' && bite.active()) {
+        if (bite.passage.active()) {
+          passageControl('seek', el.valueAsNumber);
+          return true;
+        }
         st.motion = false;
         seconds = clamp(bite.active().start + el.valueAsNumber, bite.active().start, bite.active().end);
         updateMinute();
@@ -1318,6 +1381,8 @@
       const k = key.slice(3);
       if (k === 'bt-open') startTrace(detail);
       else if (k.startsWith('bt-')) traceAction(k.slice(3));
+      else if (k === 'bp-open') openBite(detail, true);
+      else if (k.startsWith('bp-')) passageControl(k.slice(3));
       else if (k === 'bite-open') openBite(detail);
       else if (k === 'bite-leave') endIntake();
       else if (/^bite-(?:enter|prev|next|dental|touch|replay|chew|swallow|later)$/.test(k))
@@ -1331,7 +1396,8 @@
       } else if (/^sip-(?:replay|grasp|contact|release|transit|through|reference|t90|half|vessel)$/.test(k))
         playSip(k.slice(4));
       else if (k === 'play' && intake()) {
-        if (seconds >= intake().active().end) seconds = intake().active().start;
+        if (bite.passage.active()) bite.passage.action('play');
+        else if (seconds >= intake().active().end) seconds = intake().active().start;
         st.motion = !st.motion;
       } else if (k === 'speed' && intake()) intake().cycle();
       else if (k === 'play' && drain.playing()) {
@@ -1526,7 +1592,7 @@
               bladder: run.data.bladder[row.state.minute],
               ...(layer === 'tract' ? drain.geometry(0) : {}),
               ...(bite.active()
-                ? { ...bite.geometry(true), levels: B.presets[layer], reveal: layer === 'state' }
+                ? { levels: B.presets[layer], reveal: layer === 'state', ...bite.geometry(true) }
                 : sip.geometry(true, seconds)),
               ...trace.geometry(true, actor(row)),
             }

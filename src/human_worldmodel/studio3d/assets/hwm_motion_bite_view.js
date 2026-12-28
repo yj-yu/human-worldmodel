@@ -11,11 +11,13 @@
    ${b('later', t('식사를 마친 30분 뒤의 모의 혈당', 'Simulated glucose 30 minutes after finishing'), t('식후 30분', '+30 min'))}</div>
    <div id="wbite-editor" hidden>
      <div class="wbite-top">${b('prev', t('앞 한입', 'Previous bite'), '‹')}<select id="wmv-bite-index" aria-label="${t('한입 순서', 'Bite number')}"></select>${b('next', t('다음 한입', 'Next bite'), '›')}</div>
-     <div class="wbite-top"><label for="wmv-bite-pace">${t('씹는 박자', 'Chewing')}</label><select id="wmv-bite-pace">
+     <div class="wbite-top" id="wbite-chewing"><label for="wmv-bite-pace">${t('씹는 박자', 'Chewing')}</label><select id="wmv-bite-pace">
      ${S.MealTiming.cycle.map((n, i) => `<option value="${i}">${[t('빠름', 'Fast'), t('중앙', 'Median'), t('느림', 'Slow')][i]} · ${n.toFixed(3)} s</option>`).join('')}</select></div>
      <p id="wbite-dose"></p><p id="wbite-mass"></p>
      <div id="wbite-ledger" aria-hidden="true"><i></i><i></i><i></i></div>
      <p id="wbite-caution"></p>
+     ${S.BitePassageView.panel(t)}
+     ${S.WorldView.btn('bolus-day-example', t('첫 한입이 위까지 내려가는 예문 넣기', 'Insert a first bite example'), t('한 상자 예문 넣기', 'Insert box example'))}
    </div>
    ${S.WorldView.btn('mv-bt-open', t('소화 가능한 탄수화물을 두 전신에서 추적', 'Follow digestible carbohydrate through both bodies'), t('몸속 경로 보기', 'Trace digestion'))}
    <p id="wbite-horizon"></p>
@@ -34,17 +36,20 @@
     return `<section id="wbite" hidden>
     <div class="wbite-line"><span id="wbite-which"></span><span id="wbite-gap"></span></div>
     <div class="wbite-track" aria-hidden="true"><i id="wbite-progress"></i></div>
-    <div class="wbite-actions">
+    ${S.BitePassageView.controls(t)}
+    <div class="wbite-actions" id="wbite-hand">
     ${b('replay', t('처음부터 한입 재생', 'Replay this bite from the start'), S.WorldView.icon('reset', 14))}
     ${b('touch', t('입술에 닿는 순간', 'At lip contact'), t('물기', 'Bite'))}
     ${b('chew', t('씹는 동작', 'Chewing cycle'), t('씹기', 'Chew'))}
     ${b('swallow', t('삼키는 동작', 'Swallowing'), t('삼킴', 'Swallow'))}
+    ${S.WorldView.btn('mv-bp-open', t('식도를 통해 위까지 따라가기', 'Follow this bite to the stomach'), t('식도', 'Tube'))}
     ${b('dental', t('치아 확대와 입안 단면 전환', 'Toggle dental and section views'), t('치아', 'Teeth'))}
     ${b('leave', t('같은 시각의 전신으로', 'Return to both bodies at this time'), t('전신', 'Body'))}
     </div>
   </section>`;
   }
   function create(host, root, t) {
+    const passage = S.BitePassageView.create(host, root, t);
     const el = (k) => host.querySelector('#wbite' + (k ? '-' + k : ''));
     const ctl = (k) => host.querySelector('#wmv-bite' + (k ? '-' + k : ''));
     const btn = (k) => host.querySelector('[data-w="mv-bite-' + k + '"]');
@@ -70,6 +75,8 @@
       inside,
       last;
     function release() {
+      passage.release();
+      if (el('card')) el('card').dataset.passing = 'false';
       focus = null;
       primary = inside = last = null;
       root.dataset.biting = root.dataset.dental = 'false';
@@ -185,6 +192,9 @@
     function begin(action, seconds = 0, value = null) {
       if (!meal) return null;
       const previous = focus;
+      const transit =
+        action === 'passage' || (passage.active() && ['at', 'index', 'prev', 'next'].includes(action));
+      if (!transit) passage.release();
       if (action === 'at') select(value);
       if (action === 'index') choice = meal.list.find((s) => s.i === value) ?? choice;
       if (action === 'prev' || action === 'next') {
@@ -193,13 +203,14 @@
       }
       if (action === 'pace' && [0, 1, 2].includes(value)) q = value;
       if (action === 'dental') dental = !dental;
-      if (action === 'swallow') dental = false;
+      if (action === 'swallow' || transit) dental = false;
       if (!previous || action === 'replay') rate = 1;
       focus = M.program(choice, q);
       el('').hidden = el('editor').hidden = false;
       root.dataset.biting = 'true';
       root.dataset.dental = String(dental);
       describe();
+      if (transit) return passage.start(focus);
       if (action === 'replay') return focus.start;
       if (action === 'swallow') return focus.swallow + 0.56;
       if (action === 'chew') return focus.chew;
@@ -208,7 +219,9 @@
       return focus.touch;
     }
     function snapshot() {
-      return meal ? { index: meal.index, i: choice.i, active: !!focus, q, dental, rate } : null;
+      return meal
+        ? { index: meal.index, i: choice.i, active: !!focus, q, dental, rate, passage: passage.snap() }
+        : null;
     }
     function restore(s) {
       if (!s || !meals.length) return;
@@ -216,6 +229,7 @@
       q = s.q;
       dental = s.dental;
       if (s.active) begin('open');
+      if (s.active && s.passage) passage.start(focus, s.passage);
       rate = s.rate;
     }
     function show(first, other, seconds) {
@@ -228,6 +242,7 @@
       inside = { ...primary, props: null };
       const f = focus.read(seconds);
       last = f;
+      if (passage.active()) return passage.show(trial);
       const { plan, dose } = focus;
       const title = (key, v) => text(host.querySelector('#wcmp-' + key + '-title'), v);
       title('a', t('손과 입', 'Hand & mouth'));
@@ -277,6 +292,7 @@
       const { at, count, mass, mapped } = meal.plan;
       return {
         ...s,
+        passage: passage.info(),
         at,
         count,
         mass,
@@ -297,6 +313,7 @@
       };
     }
     function geometry(left) {
+      if (passage.active()) return passage.geometry(left);
       if (!focus || left) return { swallowFrame: null };
       return {
         swallowFrame: S.MouthMesh.frame(last, dental),
@@ -306,6 +323,7 @@
     }
     function framing(left, v) {
       if (!focus) return null;
+      if (passage.active()) return passage.framing(left, v, inside);
       const center = left
         ? [0, 1.147, -0.304]
         : S.GaitRig.point(inside.bones.subarray(16, 24), [0, 1.54, dental ? 0.046 : 0.052]);
@@ -323,6 +341,7 @@
     }
     return {
       release,
+      passage,
       setup,
       select,
       selection: () => choice,

@@ -192,7 +192,20 @@
         q,
       };
     }
-    return { ...clipInfo, touch, close, chew, swallow, end, rate: q, cycle, count, peak: touch, read };
+    return {
+      ...clipInfo,
+      touch,
+      close,
+      chew,
+      swallow,
+      handoff: swallow + horizon,
+      end,
+      rate: q,
+      cycle,
+      count,
+      peak: touch,
+      read,
+    };
   }
   function pose(rest, focus, seconds) {
     if (!rest?.seated) throw RangeError('seated meal');
