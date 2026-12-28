@@ -1,6 +1,6 @@
 # Recovering a liver cell’s position without its image coordinates
 
-[Analysis plan fixed before fitting](https://github.com/yj-yu/human-worldmodel/blob/f48249d03f38ff47a3039e9f810f17cd6e559458/tools/evidence/LIVER_POSITION_PLAN.md) · [Aggregate results](liver_position_results.json) · [Reproduction code](liver_position.py) · [Checks](../../tests/test_liver_position.py)
+[Analysis plan fixed before fitting](https://github.com/yj-yu/human-worldmodel/blob/f48249d03f38ff47a3039e9f810f17cd6e559458/tools/evidence/LIVER_POSITION_PLAN.md) · [Aggregate results](liver_position_results.json) · [Effect of reference selection](LIVER_CONTEXT.md) · [Reproduction code](liver_position.py) · [Checks](../../tests/test_liver_position.py)
 
 **On the control tissue, using other cells from the same person lowered error for 12 of 14 people.** In this dataset, proximity to a portal vein also mattered. Both models pulled estimates at the ends of the sampled region toward the middle.
 

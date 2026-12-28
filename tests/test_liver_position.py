@@ -146,3 +146,54 @@ def test_published_summary_contains_only_aggregates():
             assert all(x is None or x["n"] >= 5 for x in z[mode])
             f = L.Fit(**{k: np.array(v) for k, v in q["fits"][mode].items()})
             assert f.predict(np.array([f.center]))[0] == pytest.approx(f.intercept)
+
+
+def test_unclipped_prediction_shift_and_reference_threshold():
+    c = import_module("tools.evidence.liver_context")
+    raw = np.array([-0.2, 0.4, 0.75, 1.48])
+    expected = np.array([raw[i] + 0.42 - np.delete(raw, i).mean() for i in range(len(raw))]).clip(0, 1)
+    np.testing.assert_allclose(c.shifted(raw, 0.42), expected, atol=1e-12)
+    with pytest.raises(ValueError):
+        c.shifted(raw[:1], 0.42)
+    q = np.array([2.0, 0.7, 1.4])
+    anchors = np.array([[[3, np.nan, 1], [1, 0.8, 2]], [[3, 0.1, 1], [2, 0.7, np.nan]]], dtype=float)
+    np.testing.assert_allclose(
+        c.marker_ref(q, anchors), [[0, np.nan, -0.1], [-0.5, 0.3, np.nan]], atol=1e-12
+    )
+    panel = c.cell_panel(np.array([[1.0, 9.0, 3.0], [10.0, np.nan, 12.0], [np.nan] * 3]))
+    np.testing.assert_allclose(panel, [[-2.0, 6.0, 0.0], [-1.0, np.nan, 1.0], [np.nan] * 3])
+
+
+def test_context_reference_candidates_have_no_query_repeats_or_replacements():
+    c = import_module("tools.evidence.liver_context")
+    rng = np.random.default_rng(5312)
+    positions = np.linspace(0.1, 0.9, 22)
+    r = dict(c.references(positions, 3, rng))
+    assert r["2"].shape == (256, 2)
+    assert r["32"].shape == (256, 21)
+    np.testing.assert_array_equal(r["32"][:, :8], r["8"])
+    for a in r.values():
+        assert 3 not in a
+        assert np.all(np.diff(np.sort(a, axis=1), axis=1) > 0)
+    np.testing.assert_array_equal(r["central"][0], [0, 1, 2, 4, 5, 6, 7, 8])
+    np.testing.assert_array_equal(r["portal"][0], [21, 20, 19, 18, 17, 16, 15, 14])
+    # Labels alter the deliberately biased stress tests only.
+    reverse = dict(c.references(1 - positions, 3, np.random.default_rng(5312)))
+    for size in c.BUDGETS:
+        np.testing.assert_array_equal(reverse[str(size)], r[str(size)])
+    np.testing.assert_array_equal(reverse["portal"], r["central"])
+
+
+def test_context_results_reproduce_primary_and_disclose_peripheral_misses():
+    c = import_module("tools.evidence.liver_context")
+    report = json.loads((L.HERE / "liver_context_results.json").read_text())
+    original = json.loads((L.HERE / "liver_position_results.json").read_text())
+    assert report["plan"] == c.PLAN
+    for cohort in ("control", "disrupted"):
+        for arm in ("shared", "local"):
+            assert report[cohort]["scores"][arm] == original[cohort]["results"][arm]
+    assert report["control"]["local_vs_shift"]["better"] == 11
+    assert report["control"]["stress"]["central"]["local_bias"] > 0.12
+    assert report["control"]["stress"]["portal"]["local_bias"] < -0.14
+    assert report["reduced"]["people"] == 13
+    assert "Individual" not in str(report)
