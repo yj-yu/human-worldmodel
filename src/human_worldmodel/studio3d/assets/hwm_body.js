@@ -260,6 +260,26 @@
   function visibleLayers(levels) {
     return levels.reduce((mask, v, i) => (v ? mask | (1 << i) : mask), 1);
   }
+  // Atlas faces are grouped by part. Build this index from the actual
+  // surface after the diaphragm prefix was moved by Thorax. The full and
+  // preview meshes use different offsets but retain the same part IDs.
+  const regions = new WeakMap();
+  function partRanges(layer) {
+    const { indices, vertices } = layer;
+    let ranges = regions.get(indices);
+    if (!ranges) {
+      ranges = new Map();
+      for (let first = 0; first < indices.length;) {
+        const id = vertices[12 * indices[first] + 10] & 4095;
+        let end = first + 3;
+        while (end < indices.length && (vertices[12 * indices[end] + 10] & 4095) === id) end += 3;
+        ranges.set(id, [first, end - first]);
+        first = end;
+      }
+      regions.set(indices, ranges);
+    }
+    return ranges;
+  }
   function wave(cycle) {
     // Use the same normalized CMR trace as the chamber viewer. The whole-
     // body exterior displacement remains illustrative. Standalone geometry
@@ -1393,6 +1413,7 @@
           animated,
           s.chest?.shown,
           s.diaphragmOnly,
+          s.muscleOnly,
           s.airwayOnly,
           s.gutMode,
           s.heart?.mode,
@@ -1499,6 +1520,9 @@
             }
             const { gut } = layers[pass];
             let first = 0;
+            if (i === 1 && s.muscleOnly) {
+              [first, count] = partRanges(layers[i]).get(s.muscleOnly) || [0, 0];
+            }
             if (gut && s.gutMode) {
               [first, count] = gut.range(shell ? 'shell' : s.gutMode, layers[pass].tract?.limit || 0);
             }
@@ -2262,6 +2286,7 @@
           animated,
           s.chest?.shown,
           s.diaphragmOnly,
+          s.muscleOnly,
           s.airwayOnly,
           s.gutMode,
           s.heart?.mode,
@@ -2319,6 +2344,15 @@
         if (row.gut && s.gutMode)
           source = row.gut.project(source, shell ? 'shell' : s.gutMode, s.wave, tract?.limit || 0);
         if (row.vent) source = row.vent.project(source, s.chest, S.Thorax.only(s, i));
+        if (i === 1 && s.muscleOnly) {
+          const [start, count] = partRanges(source).get(s.muscleOnly) || [0, 0];
+          source = {
+            ...source,
+            bindSource: source.bindSource || source,
+            indices: source.indices.subarray(start, start + count),
+            triangles: count / 3,
+          };
+        }
         const legacyAir = s.chest ? 0 : s.air;
         const layer = animated ? rig.deform(source, s.pose, s.pump, legacyAir) : source;
         // A local shell warp does not articulate the myocardium. Apply
@@ -2713,6 +2747,7 @@
   S.Body = Object.freeze({
     create,
     anatomy,
+    partRanges,
     frame,
     detailView,
     wave,

@@ -1,6 +1,6 @@
 # 전신의 동작과 심폐 변화를 같은 시계에서 보기
 
-[실시간 전신 열기](https://yj-yu.github.io/human-worldmodel/#world/motion) · [운동 후 두 회복 곡선](94-recovery.md) · [한 점에서 깊이 탐색](91-depth.md)
+[실시간 전신 열기](https://yj-yu.github.io/human-worldmodel/#world/motion) · [근육 추적과 근전도](96-muscle-follow.md) · [운동 후 두 회복 곡선](94-recovery.md) · [한 점에서 깊이 탐색](91-depth.md)
 
 ## 걸음을 멈추면 가슴은 어떻게 움직일까
 

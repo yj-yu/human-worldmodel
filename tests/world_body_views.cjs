@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const name of 'math food_data foods dynamics world_view body_sparks prompt world'.split(' '))
+for (const name of 'math food_data foods dynamics world_view body_sparks prompt gait_rig muscle_follow world'.split(' '))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 const { World: W, ScenarioPrompt: P } = globalThis.HWMStudio;
 const camera = W.bodyRequest;
@@ -218,6 +218,16 @@ for (const [utterance, text] of [
   ['5분 걷고 10분 뒤 3분 달리고 전신 움직임 보여줘', '5분 걷고 10분 뒤 3분 달리고'],
   ['walk 5 minutes and then show live motion', 'walk 5 minutes'],
 ]) assert.deepEqual(camera(utterance), {text, view:{key:'state',steps:['mv-open']}});
+for (const [phrase, text, id] of [
+  ['시속 5km로 5분 걷고 오른쪽 가자미근을 추적해줘', '시속 5km로 5분 걷고', 'FJ1437'],
+  ['walk 5 minutes then follow the right soleus', 'walk 5 minutes', 'FJ1437'],
+  ['왼쪽 앞정강근 따라가줘', '', 'FJ1439M'],
+  ['오른쪽 대둔근 근전도 보여줘', '', 'FJ1418'],
+  ['show left tibialis anterior', '', 'FJ1439M'],
+  ['track the soleus', '', 'FJ1437'],
+]) assert.deepEqual(camera(phrase), {text, view:{key:'state',steps:['mv-open','mv-layer-muscle','mv-pick-'+id]}});
+for (const phrase of ['track the left soleus', '왼쪽 가자미근 추적해줘', 'track the glucose'])
+  assert.equal(camera(phrase),null);
 assert.equal(at('10분 뒤에 심장 확대해줘'), 55);
 assert.equal(at('오전 9시 20분에 위 내벽 보여줘'), 80);
 assert.equal(at('1시간 반 뒤에 소화관 보기'), 135);

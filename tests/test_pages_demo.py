@@ -3626,6 +3626,72 @@ def test_world_motion_reuses_the_same_day_clock_on_each_layer(staged_page):
     assert not [url for url in requests if not url.startswith(f"blob:{base}")]
 
 
+def test_world_follow_uses_the_selected_phase_on_the_same_moving_body(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1390, "height": 870})
+    page.goto(base + "#world/motion/FJ1437", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wmv-site:visible")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+    api = "__HWM_STUDIO_API__.world.diagnostics().liveMotion"
+
+    def view():
+        return page.evaluate(api)
+
+    def tap(k):
+        page.locator(f'#hwm-world [data-w="mv-{k}"]:visible').first.click()
+
+    def follow():
+        return view()["following"]
+
+    assert follow()["key"] == "FJ1437" and follow()["isolated"]
+    assert page.locator("#wmv-site option").count() == 16
+    tap("peak")
+    assert follow()["emg"]["phase"] == pytest.approx(39)
+    assert follow()["emg"]["microvolts"] == pytest.approx(86.44)
+    tap("isolate")
+    assert not follow()["isolated"]
+    before = view()["state"]
+    for k in ["skeleton", "circulation", "state", "muscle"]:
+        tap("layer-" + k)
+        assert follow()["key"] == "FJ1437"
+        assert view()["state"] == before
+    page.select_option("#wmv-site", "FJ1439M")
+    assert page.url == base + "#world/motion/FJ1439M"
+    assert follow()["emg"] is None and follow()["knee"] > 0
+    assert not page.locator("#wmv-stride").is_visible()
+    tap("pick-FJ1439")
+    tap("peak")
+    assert follow()["emg"]["value"] == pytest.approx(104.7)
+    assert follow()["emg"]["n"] == 40
+    assert page.inner_text("#wmv-amplitude") == "104.7%"
+    page.locator("#wmv-stride").evaluate(
+        "el=>{el.value='0';el.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    assert view()["phase"] == pytest.approx(0, abs=1e-6)
+    assert follow()["stance"]
+    tap("at-0")
+    assert not view()["posed"] and follow()["emg"] is None
+    tap("steady")
+    assert view()["posed"] and follow()["emg"] is not None
+    page.set_viewport_size({"width": 320, "height": 640})
+    page.wait_for_function("document.querySelector('#w-move').clientWidth < 340")
+    assert page.locator("#w-move").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    tap("unfollow")
+    assert page.url == base + "#world/motion" and not follow()
+    page.set_viewport_size({"width": 1390, "height": 870})
+    tap("back")
+    page.fill("#w-prompt", "시속 5km로 5분 걷고 오른쪽 가자미근을 추적해줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(api + "?.following?.key==='FJ1437'")
+    assert view()["seconds"] == 294
+    assert not requests
+
+
 def test_world_recovery_has_its_own_clock_and_never_fits_on_the_readings(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

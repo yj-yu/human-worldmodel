@@ -73092,7 +73092,6 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #hwm-world #wmv-mini button{display:block;text-align:left;white-space:normal;line-height:1.38;padding:8px}
 #wmv-mini span{display:block;font-size:12px}
 #wmv-mini b{font-size:17px;color:#e0f4ff}
-#wmv-bars>div{display:grid;grid-template-columns:minmax(0,1.5fr) 1fr 37px;gap:6px;font-size:11px;line-height:1.28;align-items:center;padding:3px 0}
 #wmv-bars i{height:5px;display:block;background:#263e51;overflow:hidden;border-radius:4px;transform-origin:left}
 #wmv-bars small{text-align:right}
 .wmv-strip{display:flex;align-items:center;gap:8px;min-width:0}
@@ -73183,3 +73182,84 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 }
 #hwm-world[data-moving-body=true] .w-stage-bottom{display:none}
 #hwm-world[data-moving-body=true] .w-stage:has(#w-regions) #w-frame.w-frame{bottom:4px}
+
+/* Track the selected muscle on the same animated surface as the pose. */
+#hwm-world #wmv-layers [data-w=mv-follow]{
+ border-color:#376c64;background:#113233;color:#8fdfcb;display:flex;gap:4px
+}
+#hwm-world #w-moveBoard [data-w=mv-choose]{
+ width:100%;margin-top:6px;border-color:#335e60;color:#a6e6db;background:#0c272e
+}
+#hwm-world #w-moveBoard #wmv-bars button{
+ display:grid;grid-template-columns:minmax(0,1.5fr) 1fr 34px;gap:6px;width:100%;
+ font-size:11.5px;line-height:1.26;align-items:center;padding:4px 3px;white-space:normal;
+ text-align:left;min-height:23px;border-radius:5px
+}
+#hwm-world #w-moveBoard #wmv-bars button:not(:hover,[aria-pressed=true]){
+ background:transparent;border-color:transparent
+}
+#w-move:not([data-following=true]) .wmv-cell:is(.wmt-emg,.wmt-joint),
+#w-move[data-following=true] .wmv-cell:not(.wmt-emg,.wmt-joint){display:none}
+#w-move[data-following=true] #wmv-lines g:first-child{color:#6af1cd!important}
+#w-move[data-following=true] #wmv-lines g:nth-child(2){color:#faca82!important}
+#wmt-tools{
+ display:flex;position:absolute;inset:4px 3% auto;justify-content:center;align-items:center;gap:5px;z-index:2
+}
+#hwm-world #w-move #wmt-tools :is(button,select){border-radius:10px;background:#0b202fec;min-height:32px;font-size:12.5px;max-width:65%}
+#hwm-world #w-move #wmt-tools [aria-pressed=true]{color:#91edd0;border-color:#419c86;background:#0f433bec}
+#hwm-world #w-move #wmt-tools select{color:#cef9eb;text-overflow:ellipsis}
+#hwm-world #w-move #wmt-tools button{flex-shrink:0}
+.wmt-emg,.wmt-joint{
+ padding:10px 12px;box-sizing:border-box;line-height:1.28;background:linear-gradient(135deg,#132b3bea,#081621db);
+ box-shadow:0 3px 16px #04122066;border-radius:10px
+}
+.wmt-emg{left:3%;top:35%;color:#82f6de;border:1px solid #32685e}
+.wmt-joint{right:3%;bottom:18%;color:#ffce85;text-align:right;border:1px solid #70573d}
+#wmt-card{background:linear-gradient(160deg,#12303a,#0b1b27);border:1px solid #315461;padding:10px;border-radius:12px;margin:0 0 14px}
+#w-moveBoard #wmt-card .wmv-row{margin:3px 0 6px}
+#wmt-name{color:#d6fff0}
+#wmt-value{font-size:21px;color:#7af1cd;font-weight:580}
+#w-moveBoard #wmt-card p{margin:6px 0 0;font-size:11.5px}
+#wmt-card .wmt-track{position:relative}
+#wmt-curve svg{display:block;width:100%;overflow:visible}
+#hwm-world #w-moveBoard #wmv-stride{
+ position:absolute;inset:0 auto 0 -1%;height:100%;opacity:0;padding:0;cursor:ew-resize;width:102%;touch-action:pan-y
+}
+.wmt-track:focus-within{outline:2px solid #9cffe6;border-radius:6px}
+#w-moveBoard #wmt-card .wmt-key{font-size:11px;color:#b8cfde;gap:4px;justify-content:flex-start;column-gap:10px;margin-bottom:9px}
+.wmt-key span{display:inline-flex;align-items:center;gap:4px}
+.wmt-key span:before{content:"";width:12px;height:2px;background:#6df7da}
+.wmt-key span:nth-child(2):before{height:8px;background:#286461}
+.wmt-key span:nth-child(3):before{height:8px;background:#25485f;border:1px solid #496880}
+#wmt-phase{font-size:12px;color:#cce8ff}
+#hwm-world #w-moveBoard [data-w=mv-peak]{font-size:12px;padding:5px 7px;min-height:27px;color:#f9d394;border-color:#84623d;background:#32281f}
+@container(max-width:540px){
+ .wmt-joint,.wmt-emg{padding:6px;max-width:89px}
+ .wmt-joint{right:2%}
+ .wmt-emg{left:2%}
+ #hwm-world #w-move #wmt-tools :is(button,select){font-size:11.5px;padding:3px 5px;min-height:26px}
+ #hwm-world #wmv-layers [data-w=mv-follow] span{display:none}
+}
+@container(max-width:325px){
+ #hwm-world #wmv-layers button{padding-inline:4px}
+ #wmv-layers{gap:0}
+ .wmt-joint,.wmt-emg{padding:4px}
+}
+@container(max-height:265px){
+ #wmt-tools{top:0}
+ #hwm-world #w-move #wmt-tools :is(button,select){font-size:11px;min-height:20px;padding:1px 4px}
+ .wmt-emg,.wmt-joint{top:43%;bottom:auto;padding:3px}
+ .wmt-emg small,.wmt-joint small{display:none}
+}
+#w-moveBoard #wmt-method{margin:6px 0}
+#w-moveBoard #wmt-method summary{font-size:11.5px;color:#96ccdc}
+#w-moveBoard #wmt-method summary[data-uncertain=true]{color:#ffcd80}
+#hwm-world #w-moveBoard [data-w=mv-steady]{width:100%;margin-top:5px;background:#16443f;color:#a8ffe1}
+#w-moveBoard:has(#wmt-card:not([hidden])) #wmv-emg-note{display:none}
+@container(max-width:480px){
+ #w-move .wmv-cell:is(.wmt-emg,.wmt-joint){width:clamp(77px,23cqw,94px)}
+ #w-move .wmv-cell:is(.wmt-emg,.wmt-joint) strong{font-size:clamp(15px,4.25cqw,18px)}
+}
+@container(max-height:265px){
+ #w-move .wmv-cell:is(.wmt-emg,.wmt-joint) strong{font-size:14px}
+}

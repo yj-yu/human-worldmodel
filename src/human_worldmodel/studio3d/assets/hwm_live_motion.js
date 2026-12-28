@@ -28,7 +28,10 @@
     function frame(seconds, activity = false) {
       const state = clock.frame(seconds);
       const { minute, steps } = state;
-      const phase = G.loop(3 + 50 * steps);
+      const raw = G.loop(3 + 50 * steps);
+      // Inverting the clock at right contact may undershoot by a few
+      // ulps. Keep the 0% marker on the contact side of the seam.
+      const phase = raw > 100 - 1e-7 ? 0 : raw;
       const item = at(minute);
       const elapsed = state.seconds - 60 * minute;
       const bout = bouts.find((b) => minute >= b.start && minute < b.end);

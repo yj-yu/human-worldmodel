@@ -6,6 +6,8 @@
 
 **[실시간 전신](https://yj-yu.github.io/human-worldmodel/#world/motion)** · `시속 5km로 5분 걷고 실시간 전신 보여줘`를 입력하고 근육과 골격을 번갈아 보세요. 발을 멈춘 뒤 심장과 폐가 어떤 속도로 느려지는지 같은 몸에서 [초 단위로 확인합니다](docs/95-live-motion.md).
 
+**[걷는 동안 근육 하나 따라가기](https://yj-yu.github.io/human-worldmodel/#world/motion/FJ1437)** · `시속 5km로 5분 걷고 오른쪽 가자미근을 추적해줘`를 입력하세요. 같은 발걸음에서 [근전도와 무릎 굽힘](docs/96-muscle-follow.md)을 보고 주변 근육을 숨기거나 골격·혈관으로 바꿀 수 있습니다.
+
 **[운동 후 두 회복 곡선](https://yj-yu.github.io/human-worldmodel/#world/recovery)** · `시속 5km로 5분 걷고 회복 비교`를 입력하세요. 심박과 산소 섭취량을 바꿔 두 심장을 함께 돌려 보고, 다른 보행 자료에서 예측이 얼마나 맞았는지 확인하세요. [관측값을 넣는 법과 검증 범위](docs/94-recovery.md) · [한영 연구 초안](https://yj-yu.github.io/human-worldmodel/research/recovery.html)
 
 **[전신 깊이 탐색](https://yj-yu.github.io/human-worldmodel/#world/depth)**에서 가슴 한 점을 누르고 피부에서 심실 벽까지 어떤 구조가 보이는지 살펴보세요. **한 주기 비교**로 수축 전후의 심장이나 들숨과 날숨의 폐를 겹쳐 보세요. [방광](https://yj-yu.github.io/human-worldmodel/#world/depth/FJ3149)에서 배뇨 전후의 양과 농도를 비교하거나 [콩팥](https://yj-yu.github.io/human-worldmodel/#world/depth/FJ3147)으로 이동해 같은 시각의 재흡수를 열 수 있습니다. 거리는 기준 모형에서 계산합니다. [사용법과 측정 한계](docs/91-depth.md)

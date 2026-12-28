@@ -130,6 +130,10 @@ def test_motion_playback_matches_moving_vertices_palette_and_picking() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_motion_playback.cjs"))], check=True, timeout=90)
 
 
+def test_muscle_tracking_stays_on_the_selected_side_and_the_day_clock() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_muscle_follow.cjs"))], check=True, timeout=90)
+
+
 def test_live_stride_joint_lengths_sole_contact_and_stops() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_stride_transition.cjs"))], check=True, timeout=90)
 

@@ -1059,7 +1059,17 @@
     const view = Object.freeze({ key, steps: Object.freeze(steps) });
     for (const name of names.split('|')) bodyNames.set(name, view);
   }
-  const knownViews = new Set(bodyNames.values());
+  // Preserve established destinations such as the deep Achilles view
+  // for “soleus”. An explicit tracking verb can name that same muscle.
+  const muscleNames = new Map();
+  for (const [key, steps, names] of S.MuscleFollow?.views() ?? []) {
+    const view = Object.freeze({ key, steps: Object.freeze(steps) });
+    for (const name of names.split('|')) {
+      muscleNames.set(name, view);
+      if (!bodyNames.has(name)) bodyNames.set(name, view);
+    }
+  }
+  const knownViews = new Set([...bodyNames.values(), ...muscleNames.values()]);
   // Keep the allowed commands finite. A request for body context adds
   // the same switch to any recognised hand movement.
   const handContext = new Map();
@@ -1105,7 +1115,10 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const direct = bodyNames.get(clean.replace(/ /g, '')) ?? bodyNames.get(clean);
       const bare = ['ga-open', 'tu-open', 'ol-open', 'rt-open', 'mv-open'].includes(direct?.steps[0]) ? direct : null;
-      const named = bodyNames.get(name) ?? bare ?? handClause(clean);
+      const tracking = clean.replace(/ /g, '').match(/^([가-힣]+?)(?:을|를)?(?:추적해|따라가)(?:줘|주세요)?$/u) ||
+        clean.match(/^(?:please )?(?:follow|track) (?:the )?([a-z ]+?)(?: please)?$/);
+      const follow = muscleNames.get(tracking?.[1]);
+      const named = bodyNames.get(name) ?? bare ?? follow ?? handClause(clean);
       const view = together && handContext.has(named) ? handContext.get(named) : named;
       if (!view) continue;
       if (!start) return { text: '', view };
@@ -3424,7 +3437,7 @@
             st.active &&
             (!location.hash ||
               handLink(location.hash) ||
-              S.DepthView.path(location.hash) ||
+              S.DepthView.path(location.hash) || S.MuscleFollow.path(location.hash) ||
               [
                 '#world',
                 '#world/layers',
@@ -3566,7 +3579,8 @@
       homeHash();
     }
     function homeHash() {
-      const next = S.DepthView.active(st) ? S.DepthView.link(st) : S.OralView.active(st) ? '#world/label' : S.TubuleView.active(st) ? S.TubuleView.link(st) : S.GasView.active(st) ? S.GasView.link(st) : S.LiveMotionView.active(st) ? '#world/motion' : S.WalkReturnView.active(st) ? '#world/recovery' : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
+      const followed = stage?.liveState()?.following?.key;
+      const next = S.DepthView.active(st) ? S.DepthView.link(st) : S.OralView.active(st) ? '#world/label' : S.TubuleView.active(st) ? S.TubuleView.link(st) : S.GasView.active(st) ? S.GasView.link(st) : S.LiveMotionView.active(st) ? '#world/motion' + (followed ? '/' + followed : '') : S.WalkReturnView.active(st) ? '#world/recovery' : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
         ? '#world/thermal' + (st.thermalRoute || '')
         : S.MuscleOxygenView.active(st)
           ? '#world/oxygen'
@@ -3603,7 +3617,7 @@
         withBody = location.hash.endsWith('/body');
       const system = gesture
         ? 'hand'
-        : S.DepthView.path(location.hash) ? location.hash.slice(7) : [
+        : S.DepthView.path(location.hash) || S.MuscleFollow.path(location.hash) ? location.hash.slice(7) : [
               '#world/tract',
               '#world/chest',
               '#world/heart',
@@ -3668,8 +3682,14 @@
           const mode = system.split('/')[1] || 'vessel';
           if (!S.GasView.active(st)) command('ga-open');
           if (mode !== st.gasMode) command('ga-' + mode);
-        } else if (system === 'motion') {
+        } else if (system === 'motion' || system.startsWith('motion/')) {
+          const site = S.MuscleFollow.path('#world/' + system);
           if (!S.LiveMotionView.active(st)) command('mv-open');
+          const current = stage.liveState()?.following?.key;
+          if (site && site !== current) {
+            command('mv-layer-muscle');
+            command('mv-pick-' + site);
+          } else if (!site && current) command('mv-unfollow');
         } else if (system === 'recovery') {
           if (!S.WalkReturnView.active(st)) command('rt-open');
         } else if (system === 'void') {

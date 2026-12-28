@@ -7,7 +7,8 @@
     const cache = new WeakMap();
     let slots, points, scratch, width, height;
     function load(layers) {
-      slots = layers.map(({ vertices, indices, weights, offsets, limit }) => ({
+      slots = layers.map(({ vertices, indices, weights, offsets, limit, ranges }) => ({
+        ranges,
         vertices,
         weights,
         offsets,
@@ -40,7 +41,10 @@
           buffer.ids.fill(0);
           continue;
         }
-        surface.indices = i === 1 && state.diaphragmOnly ? prefix : indices;
+        if (i === 1 && state.muscleOnly) {
+          const [first, count] = slots[i].ranges.get(state.muscleOnly) || [0, 0];
+          surface.indices = indices.subarray(first, first + count);
+        } else surface.indices = i === 1 && state.diaphragmOnly ? prefix : indices;
         // Respiratory expansion, contraction in the local frame and
         // articulation each happen once, in the ordinary renderer's order.
         deform(vertices, surface.vertices, offsets, i, chest);
@@ -69,6 +73,7 @@
     for (let i = 0; i < rows.length; i++) {
       const layer = layers[i];
       const source = layer.tract ? layer.tract.project(s.bladder, s.tractOnly) : layer;
+      if (i === 1) rows[i].ranges = S.Body.partRanges(layer);
       rows[i].weights = S.ReachBinding.bind(source.bindSource || source, true);
     }
     return rows;
@@ -80,7 +85,8 @@
   function camera(frame, s) {
     const scene = S.BodyPlayback.scene({ ...frame, x: 0, y: 0 }, s);
     scene.state.arterialOnly = !!s.arterialOnly;
-    scene.stamp += JSON.stringify([s.motionView, scene.state.arterialOnly]);
+    scene.state.muscleOnly = s.muscleOnly || 0;
+    scene.stamp += JSON.stringify([s.motionView, scene.state.arterialOnly, scene.state.muscleOnly]);
     return scene;
   }
 

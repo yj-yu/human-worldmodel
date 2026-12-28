@@ -2,7 +2,7 @@
 // Check that the pipelined CPU preview is interchangeable with the
 // ordinary moving atlas preview. Both carry their own selection buffers.
 const assert = require('node:assert/strict');
-for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_finish body_playback cardio_clock gait_data gait_timing walkway walkway_motion reach_weights reach reach_props reach_bind reach_rig run_data run_model run_rig world_stride footing stride_transition walk_return_data walk_return live_motion motion_playback'.split(
+for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_finish body_playback cardio_clock gait_data gait_timing walkway walkway_motion reach_weights reach reach_props reach_bind reach_rig run_data run_model run_rig world_stride footing stride_transition walk_return_data walk_return live_motion motion_playback muscle_follow'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -107,3 +107,42 @@ for (const mode of ['state', 'muscle', 'skeleton', 'chest', 'circulation']) {
   }
 }
 assert.equal(captured, 5 * cases.length);
+
+// The surface is indexed after the diaphragm was moved to the front
+// of the muscle pass. Check deep structures as well as an exposed shin.
+for (const key of ['FJ1439', 'FJ1437', 'FJ1418', 'FJ1439M']) {
+  const selected = S.MuscleFollow.site(key);
+  sample = session.frame(155.643, true);
+  const { beat, breath, tidal } = sample.state;
+  const target = S.ReachRig.anchor(selected.part, sample.pose);
+  const start = { ...B.initialView(), yaw: selected.yaw, pitch: -0.07 };
+  const [x, y] = B.frame(start, 0.795, 1.825).project(target);
+  view = { ...start, x: 0.795 / 2 - x, y: y - 1.825 / 2, zoom: 1.825 / selected.height };
+  body.draw(
+    view,
+    {
+      liveMotion: true,
+      pose: sample.pose,
+      levels: [0.175, 1, 0.71, 0.11, 0.04, 0.025, 0.02, 0.18],
+      muscleOnly: selected.part.id,
+      reveal: false,
+      beat,
+      breath,
+      tidal,
+      bladder: 268,
+      playback,
+    },
+    true,
+  );
+  const { w, h } = body.info();
+  const ids = grabbed[0].ids;
+  assert.ok(ids.includes(selected.part.id), key);
+  for (let k = 0; k < w * h; k++) {
+    const px = (((k % w) + 0.5) * host.clientWidth) / w,
+      py = ((Math.floor(k / w) + 0.5) * host.clientHeight) / h;
+    const hit = body.pick(px, py);
+    assert.equal(hit?.id || 0, ids[k]);
+    if (hit?.layer === 1) assert.equal(hit.key, key);
+  }
+}
+assert.equal(captured, 5 * cases.length + 4);

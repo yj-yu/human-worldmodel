@@ -5,6 +5,7 @@
   const B = S.Body,
     M = S.LiveMotion,
     P = S.LiveMotionPlot,
+    F = S.MuscleFollowView,
     V = S.WorldView;
   const active = (st) => st.studyMode === 'liveMotion';
   const button = (key, label, html = label, cls = '') => V.btn('mv-' + key, label, html, cls);
@@ -47,8 +48,11 @@
      </div>
      <div id="wmv-layers">${Object.entries(P.layers(t))
        .map(([k, v]) => button('layer-' + k, v))
-       .join('')}</div>
+       .join(
+         '',
+       )}${button('follow', t('근육 따라가기', 'Follow a muscle'), ic('pin', 14) + '<span>' + t('추적', 'Follow') + '</span>')}</div>
      <div id="wmv-field">
+       ${F.overlay(t, button, ic)}
        <svg id="wmv-lines" aria-hidden="true">${keys.map((k) => `<g style="color:${m[k][3]}"><path/><circle r="3.5"/></g>`).join('')}</svg>
        ${keys
          .map(
@@ -78,7 +82,7 @@
       ['airL', t('환기', 'Air moved')],
       ['steps', t('걸음', 'Steps')],
     ];
-    return `<div class="wmv-row"><b>${t('현재 상태', 'Current state')}</b><small>${t('모의값', 'Simulated')}</small></div>
+    return `${F.board(t, button)}<div class="wmv-row"><b>${t('현재 상태', 'Current state')}</b><small>${t('모의값', 'Simulated')}</small></div>
    <div id="wmv-title" class="wmv-row">
     <select id="wmv-signal" aria-label="${t('그래프에 표시할 지표', 'Quantity to plot')}">${Object.entries(m)
       .map(([k, v]) => `<option value="${k}">${v[0]}</option>`)
@@ -91,6 +95,7 @@
    <div id="wmv-activity">
     <div class="wmv-row"><b>${t('표면 근전도', 'Surface EMG')}</b><small id="wmv-speedRef"></small></div>
     <div id="wmv-bars"></div>
+    ${button('choose', t('근육 선택해서 따라가기', 'Choose a muscle to follow'), ic('pin', 14) + t('근육 따라가기', 'Follow a muscle'))}
     <p id="wmv-emg-note"></p>
    </div>
    <div class="wmv-row"><b>${t('최근 6초', 'Last 6 seconds')}</b><small>${t('계산된 주기', 'Model cycles')}</small></div>
@@ -123,6 +128,7 @@
       if (el.textContent !== val) el.textContent = val;
     }
     const tag = (k, v) => label(ui(k), v);
+    const follow = F.create(host, t);
     const press = (el, value) => {
       if (el.getAttribute('aria-pressed') !== String(value)) el.setAttribute('aria-pressed', String(value));
     };
@@ -224,18 +230,20 @@
       layer = 'state';
       signal = 'hr';
       board.innerHTML = boardHTML(t, m);
+      follow.set(null);
       fit();
       init(event);
     }
     function snapshot() {
       if (!active(st) || !run) return null;
-      return { original, seconds, speed, layer, signal, index };
+      return { original, seconds, speed, layer, signal, index, following: follow.info() };
     }
     function restore(saved) {
       pending = saved;
       ({ original, speed, layer, signal } = saved);
       st.motion = false;
       board.innerHTML = boardHTML(t, m);
+      follow.set(saved.following?.key, saved.following?.isolated);
     }
     function close() {
       player?.dispose();
@@ -245,6 +253,7 @@
         actions.play(false);
       }
       root.hidden = board.hidden = true;
+      follow.set(null);
       board.replaceChildren();
       ui('bout').replaceChildren();
       bars = [];
@@ -279,7 +288,7 @@
     }
     function contact() {
       const cells = ui('feet');
-      cells.hidden = !row.pose || layer === 'chest';
+      cells.hidden = !row.pose || layer === 'chest' || !!follow.selected();
       if (!cells.hidden)
         row.pose.markers.forEach((foot, i) => {
           const el = cells.children[i];
@@ -293,9 +302,11 @@
     }
     function muscle() {
       ui('activity').hidden = layer !== 'muscle';
+      ctl('choose').hidden = !!follow.selected();
       if (layer !== 'muscle') return;
       const g = row.item?.group,
-        code = row.channels.map((c) => c.index).join(',') + '/' + g?.speed;
+        code =
+          row.channels.map((c) => c.index).join(',') + '/' + g?.speed + '/' + (follow.selected()?.key || '');
       if (code !== lastBars) {
         lastBars = code;
         bars = [];
@@ -319,10 +330,17 @@
         for (const { key } of row.channels) {
           const part = B.anatomy().ranges.get(key);
           const el = document.createElement('div');
-          el.innerHTML = '<span></span><i><i></i></i><small></small>';
-          el.firstElementChild.textContent = t(part.ko, part.name);
+          const name = t(part.ko, part.name);
+          el.innerHTML = button(
+            'pick-' + key,
+            t('근육 추적 · ', 'Follow · ') + name,
+            '<span></span><i><i></i></i><small></small>',
+          );
+          const btn = el.firstElementChild;
+          btn.firstElementChild.textContent = name;
+          press(btn, follow.selected()?.key === key);
           ui('bars').appendChild(el);
-          bars.push([el.querySelector('i i'), el.lastElementChild]);
+          bars.push([btn.querySelector('i i'), btn.lastElementChild]);
         }
       }
       row.channels.forEach(({ value }, i) => {
@@ -405,6 +423,7 @@
       strip(seconds);
       contact();
       muscle();
+      follow.update(row, layer, range);
       const stop = range.bout && seconds >= range.zero;
       const begin = stop ? range.zero : range.bout ? Math.min(seconds, range.bout.start * 60) : 0;
       const change = session.clock.between(begin, seconds);
@@ -444,12 +463,13 @@
     function options() {
       if (!active(st) || !row) return {};
       return {
-        levels: B.presets[layer],
+        levels: follow.only(layer) ? [0.175, 1, 0.71, 0.11, 0.04, 0.025, 0.02, 0.18] : B.presets[layer],
+        muscleOnly: follow.only(layer) ? follow.selected().part.id : 0,
         reveal: layer === 'state',
         diaphragmOnly: layer === 'chest',
         liveMotion: true,
         playback: player,
-        motionView: [st.view.x, st.view.y, width, height, head, foot],
+        motionView: [st.view.x, st.view.y, width, height, head, foot, follow.selected()?.key],
         beat: row.state.beat,
         breath: row.state.breath,
         tidal: row.state.tidal,
@@ -473,23 +493,27 @@
     function viewAt(w, h, actor) {
       const v = st.view,
         chest = layer === 'chest';
-      const target = chest ? local(1, [0, 1.231, 0], actor) : [0, 0.865, 0];
+      const spot = follow.selected();
+      const target = spot ? follow.center(actor) : chest ? local(1, [0, 1.231, 0], actor) : [0, 0.865, 0];
       const width = Math.max(28, w - 12);
-      const span = chest
-        ? 0.55
-        : Math.max(0.86, 1.5 * Math.abs(Math.sin(v.yaw)) + 0.49 * Math.abs(Math.cos(v.yaw)));
-      const height = Math.max(28, h - head - foot);
-      const scale = v.zoom * Math.min(width / span, height / (chest ? 0.54 : 1.9));
+      const span = spot?.height
+        ? 0.52
+        : chest
+          ? 0.55
+          : Math.max(0.86, 1.5 * Math.abs(Math.sin(v.yaw)) + 0.49 * Math.abs(Math.cos(v.yaw)));
+      const pad = spot ? Math.min(38, 0.19 * (h - head - foot)) : 0;
+      const height = Math.max(28, h - head - foot - pad);
+      const scale = v.zoom * Math.min(width / span, height / (spot ? spot.height : chest ? 0.54 : 1.9));
       const [x, y] = B.frame({ ...v, x: 0, y: 0, zoom: 1 }, 0.795, 1.825).project(target);
       return {
         ...v,
         x: v.x + 0.795 / 2 - x,
-        y: v.y + y - 1.825 / 2 + (foot - head) / (2 * scale),
+        y: v.y + y - 1.825 / 2 + (foot - head - pad) / (2 * scale),
         zoom: scale / Math.min(w / 0.795, h / 1.825),
       };
     }
     function fit() {
-      st.view = { ...S.Footing.home(), yaw: layer === 'chest' ? -0.15 : -0.55 };
+      st.view = { ...S.Footing.home(), yaw: follow.selected()?.yaw ?? (layer === 'chest' ? -0.15 : -0.55) };
       st.focus = -1;
       st.part = null;
       st.pan = false;
@@ -501,21 +525,28 @@
         h = lines.clientHeight;
       if (!w || !h) return;
       const leg = local(4, S.GaitRig.skeleton.sidePoint('knee', -1));
-      const targets = [
-        local(1, [0.017, 1.29, 0.052]),
-        local(1, [-0.085, 1.25, 0.022]),
-        local(1, [0.078, 1.18, 0.013]),
-        leg,
-      ];
+      const watching = !!follow.selected();
+      const targets = watching
+        ? follow.points(row.pose)
+        : [
+            local(1, [0.017, 1.29, 0.052]),
+            local(1, [-0.085, 1.25, 0.022]),
+            local(1, [0.078, 1.18, 0.013]),
+            leg,
+          ];
       // Read all four cells before the first SVG write to avoid a new
       // layout pass for each leader line on small CPU-only devices.
-      const anchors = keys.map((k, i) => {
+      const anchors = (watching ? ['amplitude', 'knee'] : keys).map((k, i) => {
         const cell = ui(k).closest('.wmv-cell');
         const left = i === 0 || i === 2;
         const a = left ? cell.offsetLeft + cell.offsetWidth : cell.offsetLeft;
         return { left, a, b: cell.offsetTop + 0.53 * cell.offsetHeight, visible: !!cell.offsetWidth };
       });
       for (const [i, g] of [...lines.children].entries()) {
+        if (!anchors[i]) {
+          g.style.display = 'none';
+          continue;
+        }
         const { left, a, b, visible } = anchors[i];
         let [x, y] = f.project(targets[i]);
         y -= head;
@@ -535,12 +566,29 @@
       if (!P.layers(t)[k]) return;
       const reset = layer === 'chest' || k === 'chest';
       layer = k;
+      if (layer === 'chest' && follow.selected()) {
+        follow.set(null);
+        actions.layersChanged();
+      }
       if (reset) fit();
       drawPlot();
     }
+    function track(key) {
+      follow.set(key);
+      fit();
+      sceneKey = '';
+      board.parentElement.scrollTop = 0;
+      actions.layersChanged();
+    }
+    function stride(value) {
+      const time = follow.seek(session, row, range, value);
+      if (time !== null) seek(time);
+    }
     function slider(el) {
       if (!active(st) || !el.id?.startsWith('wmv-')) return false;
-      if (el.id === 'wmv-bout') {
+      if (el.id === 'wmv-site') track(el.value);
+      else if (el.id === 'wmv-stride') stride(el.valueAsNumber);
+      else if (el.id === 'wmv-bout') {
         st.motion = false;
         select(el.value === 'all' ? null : Number(el.value), el.value === 'all' ? seconds : null);
       } else if (el.id === 'wmv-signal') {
@@ -564,6 +612,12 @@
       else if (k === 'back') actions.command('preset-state');
       else if (k === 'wide') actions.command('expand');
       else if (k === 'compare' && range.bout) actions.command('rt-event-' + index);
+      else if (k === 'follow' || k === 'choose') track(row.channels[0]?.key || 'FJ1439');
+      else if (k === 'unfollow') track(null);
+      else if (k === 'peak') stride('peak');
+      else if (k === 'steady' && range.bout?.kind === 'walk') seek(range.zero - 6);
+      else if (k === 'isolate') follow.toggle();
+      else if (k.startsWith('pick-')) track(k.slice(5));
       else if (k === 'fit') fit();
       else if (k === 'start' && range.bout) seek(60 * range.bout.start);
       else if (k.startsWith('at-') && range.bout) seek(range.zero + Number(k.slice(3)));
@@ -576,6 +630,7 @@
     }
     function pick(p) {
       if (!p) return;
+      if (layer === 'muscle' && S.GaitRig.sites.includes(p.key)) return track(p.key);
       const layerKey = ['state', 'muscle', 'skeleton', null, null, 'chest', 'chest', 'circulation'][p.layer];
       if (layerKey && layer !== layerKey) switchLayer(layerKey);
     }
@@ -594,6 +649,7 @@
         state: { ...row.state },
         motion: st.motion,
         pipeline: player?.info() ?? null,
+        following: follow.info(),
         posed: !!row.pose,
         channels: row.channels.map((x) => ({ ...x })),
         stance: row.pose?.markers.map((m) => m.stance) ?? null,
