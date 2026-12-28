@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const name of ['math', 'gas_mesh'])
+for (const name of ['math', 'micro_mesh', 'gas_mesh'])
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 const {
   GasMesh: M,

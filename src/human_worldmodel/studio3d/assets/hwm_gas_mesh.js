@@ -3,7 +3,8 @@
  * Scale references, assumptions and display limits in docs/88-gas.md. */
 (function (S) {
   'use strict';
-  const { Vec3: V, computeSmoothNormals, smoothstep, clamp, lerp } = S.Math;
+  const { Vec3: V, smoothstep, clamp, lerp } = S.Math;
+  const { builder } = S.MicroMesh;
   const { PI, cos, sin, sqrt, floor, hypot, abs } = Math;
   const TAU = 2 * PI;
   const Z = [0, 0, 1];
@@ -25,48 +26,6 @@
   const lumen = 4.62;
   const width = (TAU * duct.radius) / duct.count;
   const height = (width * sqrt(3)) / 2;
-
-  function builder() {
-    const p = [],
-      values = [],
-      idx = [];
-    // Winding runs along u, then v. Welded poles are single vertices.
-    function patch(nx, ny, sample, wrap = false, poles = 0, reverse = false) {
-      let row;
-      const tri = (a, b, c) => {
-        if (a !== b && b !== c && c !== a) idx.push(a, reverse ? c : b, reverse ? b : c);
-      };
-      for (let j = 0; j <= ny; j++) {
-        const prev = row;
-        row = [];
-        const pole = (!j && poles & 1) || (j === ny && poles & 2);
-        for (let i = 0; i <= nx; i++) {
-          if (i && (pole || (wrap && i === nx))) row.push(row[0]);
-          else {
-            const [pos, kind, a = 0, b = 0] = sample(i / nx, j / ny);
-            row.push(p.length / 3);
-            p.push(pos[0], pos[1], pos[2]);
-            values.push(kind, a, b);
-          }
-          if (i && j) {
-            tri(prev[i - 1], prev[i], row[i]);
-            tri(prev[i - 1], row[i], row[i - 1]);
-          }
-        }
-      }
-    }
-    function finish() {
-      const positions = new Float32Array(p);
-      const indices = new Uint32Array(idx);
-      return {
-        positions,
-        indices,
-        values: new Float32Array(values),
-        normals: computeSmoothNormals(positions, indices),
-      };
-    }
-    return { patch, finish };
-  }
 
   // Evans–Fung form. Solve P(x) and P'(x) at the specified thickness
   // maximum with x = (r/R)^2. P(0) is the full central thickness.
@@ -437,6 +396,7 @@
     lumen,
     length,
     thickness,
+    erythrocyte: (low) => spindle(material.cell, low ? 18 : 38, low ? 12 : 26),
     surface,
     volume,
     depth,
