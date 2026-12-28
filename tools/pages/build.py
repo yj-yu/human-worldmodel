@@ -55,6 +55,32 @@ def publish_microscopy(assets: Path) -> str:
     return name
 
 
+def generated_table(source: bytes) -> bool:
+    """Recognize a whole generated JSON assignment, excluding any executable tail."""
+    content = source.strip()
+    while content.startswith((b"//", b"/*")):
+        end = b"\n" if content.startswith(b"//") else b"*/"
+        _, sep, content = content.partition(end)
+        if not sep:
+            return False
+        content = content.lstrip()
+    match = re.match(
+        rb"(?:globalThis\.HWMStudio|\(globalThis\.HWMStudio \|\|= \{\}\))"
+        rb"\.\w+\s*=\s*(Object\.freeze\()?([\[{])",
+        content,
+    )
+    if not match:
+        return False
+    suffix = b");" if match[1] else b";"
+    if not content.endswith(suffix):
+        return False
+    try:
+        json.loads(content[match.start(2):-len(suffix)])
+    except (ValueError, RecursionError):
+        return False
+    return True
+
+
 def table_groups(scripts: list[tuple[str, bytes]], limit: int) -> dict[str, str]:
     """Pack generated tables independently so UI changes don't invalidate them."""
     # Generated arrays that predate or omit the _data suffix participate
@@ -75,7 +101,7 @@ def table_groups(scripts: list[tuple[str, bytes]], limit: int) -> dict[str, str]
     tables = [
         (name, len(data))
         for name, data in scripts
-        if len(data) <= limit and (name in names or name.endswith("_data.js"))
+        if len(data) <= limit and (name in names or name.endswith("_data.js") or generated_table(data))
     ]
     # Largest first, then a stable name tie-break. This assigns a destination
     # only. The byte ranges are appended in the original Studio order below.

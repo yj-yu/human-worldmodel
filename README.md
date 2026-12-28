@@ -8,6 +8,8 @@
 
 **[발바닥에서 힘이 모이는 곳](https://yj-yu.github.io/human-worldmodel/#world/motion/foot/right)** · `시속 5km로 5분 걷고 오른발 압력중심을 보여줘`를 입력하세요. 발바닥과 발등에서 뼈를 돌려 보고 [힘판 자료의 다섯 가지 지표](docs/97-sole-pressure.md)를 걸음에 맞춰 확인하세요. [두 실험실의 보행 기록으로 검증한 예측 오차](https://yj-yu.github.io/human-worldmodel/research/pressure.html)를 좌우 발과 횟수별로 비교할 수 있습니다.
 
+**[오른발 경로 예측](https://yj-yu.github.io/human-worldmodel/#world/motion/foot/right/predict)** · `시속 3.5km로 5분 걷고 오른발 압력중심 예측 보여줘`를 입력하세요. 평소 궤적을 바꾸고 같은 발이 다른 속도에서 어떻게 디딜지 비교해 보세요. [CSV 예시와 계산](docs/98-pressure-prediction.md)
+
 **[걷는 동안 근육 하나 따라가기](https://yj-yu.github.io/human-worldmodel/#world/motion/FJ1437)** · `시속 5km로 5분 걷고 오른쪽 가자미근을 추적해줘`를 입력하세요. 같은 발걸음에서 [근전도와 무릎 굽힘](docs/96-muscle-follow.md)을 보고 주변 근육을 숨기거나 골격·혈관으로 바꿀 수 있습니다.
 
 **[운동 후 두 회복 곡선](https://yj-yu.github.io/human-worldmodel/#world/recovery)** · `시속 5km로 5분 걷고 회복 비교`를 입력하세요. 심박과 산소 섭취량을 바꿔 두 심장을 함께 돌려 보고, 다른 보행 자료에서 예측이 얼마나 맞았는지 확인하세요. [관측값을 넣는 법과 검증 범위](docs/94-recovery.md) · [한영 연구 초안](https://yj-yu.github.io/human-worldmodel/research/recovery.html)

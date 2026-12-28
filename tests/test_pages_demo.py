@@ -64,6 +64,25 @@ def test_pack_growth_bounds_retry_cost_and_keeps_geometry_cache_keys(tmp_path):
     assert max(row[2] for row in large) == 2048 * 1024
 
 
+def test_only_complete_json_profiles_share_the_cache_with_study_tables(tmp_path):
+    packs = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/pages/build.py"))["script_packs"]
+    slow = b'// source\n(globalThis.HWMStudio ||= {}).Walkway = {"speed":3.5};'
+    model = b'/* paired */\nglobalThis.HWMStudio.Repeat = Object.freeze([1,2,3,5,8]);'
+    scripts = [
+        ("profile.js", slow),
+        ("view.js", slow + b"\nshow();"),
+        ("model.js", model),
+        ("computed.js", b"globalThis.HWMStudio.Other = [calculate()];"),
+        ("invalid.js", b"/* interrupted"),
+    ]
+    before, order = packs(tmp_path, scripts)
+    assert len(before) == 2 and before[0][0].startswith("hwm_tables_")
+    assert [row[1] for row in order] == [0, 1, 0, 1, 1]
+    scripts[1] = ("view.js", b"draw();")
+    after, _ = packs(tmp_path, scripts)
+    assert before[0] == after[0] and before[1] != after[1]
+
+
 def test_table_packs_share_spare_space_and_survive_ui_edits(tmp_path):
     packs = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/pages/build.py"))["script_packs"]
     scripts = [
@@ -148,7 +167,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
-    for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js"):
+    for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
+                 "hwm_sole_data.js", "hwm_sole_predict_data.js", "hwm_sway_tasks.js"):
         assert sources[name].startswith("hwm_tables_")
     assert sources["hwm_hand_view.js"] != "hwm_body_geometry.js"
     assert sources["hwm_stance_pair_view.js"] != "hwm_body_geometry.js"
@@ -3800,6 +3820,106 @@ def test_world_sole_tracks_a_foot_in_stance_without_replacing_the_day(staged_pag
             assert foot()["reason"] == "unsupported"
             assert foot()["value"] is None and foot()["newtons"] is None
             assert not page.locator("#wfs-details").is_visible()
+    assert not requests
+
+
+def test_world_predicts_pressure_at_the_same_time_without_committing_inputs(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1420, "height": 920})
+    page.goto(base + "#world/motion/foot/right/predict", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wfp-3d:visible")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+    api = "__HWM_STUDIO_API__.world.diagnostics().liveMotion"
+
+    def live():
+        return page.evaluate(api)
+
+    def prediction():
+        return live()["support"]["prediction"]
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="mv-{key}"]:visible').first.click()
+
+    def set_value(key, x):
+        page.locator("#wmv-" + key).evaluate(
+            "(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}", x
+        )
+
+    assert page.url.endswith("/right/predict")
+    assert not page.locator("#wfs-load").is_visible()
+    assert not page.locator("#wfs-force").is_visible()
+    assert prediction()["target"] == "fast"
+    assert prediction()["error"] == pytest.approx(6.885556)
+    before = live()
+    tap("pf-slow")
+    box = page.locator("#wfp-map").bounding_box()
+    x, y = box["x"] + 0.5 * box["width"], box["y"] + 0.5 * box["height"]
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 6, y + 5, steps=2)
+    page.mouse.up()
+    assert prediction()["forward"] > 0 and prediction()["medial"] > 0
+    set_value("pf-forward", 10)
+    set_value("pf-medial", 2)
+    one = prediction()
+    assert one["coefficient"] == pytest.approx(0.65078515916)
+    assert one["values"]["predicted"][0] == pytest.approx(82.953736)
+    tap("pf-k-8")
+    assert prediction()["coefficient"] == pytest.approx(0.94375919)
+    assert prediction()["values"]["predicted"][0] == pytest.approx(85.528959)
+    assert prediction()["values"]["source"] == one["values"]["source"]
+    page.select_option("#wmv-pf-rule", "copy")
+    assert prediction()["values"]["source"] == prediction()["values"]["predicted"]
+    assert live()["state"] == before["state"]
+    assert live()["seconds"] == before["seconds"]
+    set_value("diff", 64.8)
+    assert live()["support"]["percent"] == pytest.approx(64.8)
+    tap("load-peak")
+    assert live()["support"]["percent"] == pytest.approx(50)
+    page.locator("#wfp details summary").first.click()
+    with page.expect_download() as action:
+        tap("pf-template")
+    template = action.value.path().read_text(encoding="utf-8")
+    rows = template.splitlines()
+    assert len(rows) == 82
+    data = template + "\n".join("2," + s[2:] for s in rows[1:])
+
+    def load_csv(doc):
+        page.locator("#wfp-file").set_input_files(
+            {"name": "test.csv", "mimeType": "text/csv", "buffer": doc.encode()}
+        )
+
+    load_csv(data)
+    page.wait_for_function(api + ".support.prediction.local")
+    assert prediction()["k"] == 2 and prediction()["values"] is None
+    assert not page.locator("#wfp-edit").is_visible()
+    assert page.locator("#wfp-file").input_value() == ""
+    load_csv(data.replace("2,33,", "2,32,"))
+    page.wait_for_function("document.querySelector('#wfp-status').textContent.includes('이전 입력')")
+    with page.expect_download() as action:
+        tap("pf-export")
+    report = list(csv.DictReader(io.StringIO(action.value.path().read_text(encoding="utf-8"))))
+    assert len(report) == 81 and report[40]["input"] == "local_mean"
+    assert report[40]["comfortable_passes"] == "2"
+    assert float(report[40]["input_forward_pct"]) == pytest.approx(82.422)
+    tap("foot-L")
+    assert page.url == base + "#world/motion/foot/left/predict"
+    assert not prediction()["local"]
+    assert prediction()["values"] is None
+    tap("load-peak")
+    assert prediction()["values"] is not None
+    page.set_viewport_size({"width": 320, "height": 640})
+    page.wait_for_function("document.querySelector('#w-move').clientWidth < 340")
+    for sel in ["#w-move", "#w-moveBoard", "#wfp", "#wfp-map", "#wfp-bars", "#wfp-curves"]:
+        assert page.locator(sel).evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    tap("pf-plate")
+    assert page.url == base + "#world/motion/foot/left"
+    assert prediction() is None and page.locator("#wfs-load").is_visible()
     assert not requests
 
 

@@ -258,7 +258,13 @@
       st.motion = false;
       board.innerHTML = boardHTML(t, m);
       follow.set(saved.following?.key, saved.following?.isolated);
-      sole.set(saved.support?.side, saved.support?.axis, saved.support?.upper, saved.support?.lower);
+      sole.set(
+        saved.support?.side,
+        saved.support?.axis,
+        saved.support?.upper,
+        saved.support?.lower,
+        saved.support?.prediction,
+      );
     }
     function close() {
       player?.dispose();
@@ -629,8 +635,8 @@
       if (side && follow.selected()) follow.set(null);
       if (side && (center || layer === 'chest')) switchLayer('skeleton');
       if (side && !center && sole.side()) {
-        const { axis, upper, lower } = sole.snapshot();
-        sole.set(side, axis, upper, lower);
+        const { axis, upper, lower, prediction } = sole.snapshot();
+        sole.set(side, axis, upper, lower, prediction);
       } else sole.set(side);
       if (center) loadPoint(50);
       fit();
@@ -644,8 +650,10 @@
     }
     function slider(el) {
       if (!active(st) || !el.id?.startsWith('wmv-')) return false;
+      if (sole.slider(el)) return true;
       if (el.id === 'wmv-site') track(el.value);
-      else if (el.id === 'wmv-foot' || el.id === 'wmv-load') loadPoint(el.valueAsNumber);
+      else if (el.id === 'wmv-foot' || el.id === 'wmv-load' || el.id === 'wmv-diff')
+        loadPoint(el.valueAsNumber);
       else if (el.id === 'wmv-stride') stride(el.valueAsNumber);
       else if (el.id === 'wmv-bout') {
         st.motion = false;
@@ -674,7 +682,14 @@
       else if (k === 'follow' || k === 'choose') track(row.channels[0]?.key || 'FJ1439');
       else if (k === 'sole') support(sole.side() ? null : follow.selected()?.side ? 'L' : 'R');
       else if (k === 'sole-R' || k === 'sole-L') support(k.at(-1), true);
-      else if (k === 'foot-off') support(null);
+      else if (k.startsWith('pf-') && sole.command(k)) {
+        sceneKey = '';
+        if (k === 'pf-lab' || k === 'pf-plate') {
+          st.motion = false;
+          board.parentElement.scrollTop = 0;
+          actions.layersChanged();
+        }
+      } else if (k === 'foot-off') support(null);
       else if (k === 'foot-R' || k === 'foot-L') support(k.at(-1));
       else if (k === 'foot-top' || k === 'foot-bottom') {
         sole.toggle(k === 'foot-top');

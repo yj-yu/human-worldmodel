@@ -3,7 +3,8 @@
 (function (S) {
   'use strict';
   const M = S.SoleSupport,
-    A = S.SoleGlyph;
+    A = S.SoleGlyph,
+    Lab = S.SolePredictView;
   const name = (t, side) => (side === 'L' ? t('왼발', 'Left foot') : t('오른발', 'Right foot'));
   const labels = (t) => ({
     vertical: t('수직력', 'Vertical'),
@@ -21,7 +22,7 @@
   }
   function overlay(t, btn, ic) {
     return `<div id="wfs-scene" hidden>
-    ${A.layer()}
+    ${A.layer()}${S.SolePredictPlot.overlay()}
     <div id="wfs-tools">
     ${btn('foot-R', name(t, 'R'), t('오른발', 'Right'))}${btn('foot-L', name(t, 'L'), t('왼발', 'Left'))}
     ${btn('foot-top', t('위에서 보기 또는 옆에서 보기', 'Toggle top and side views'), ic('cube', 14) + '<span>' + t('위에서', 'Top') + '</span>')}
@@ -33,6 +34,12 @@
     </aside>
     <aside id="wfs-place">
       <span>${t('앞쪽 위치', 'Position')}</span><strong id="wfs-forward"></strong><small id="wfs-medial"></small>
+    </aside>
+    <aside id="wfp-in">
+      <span>${t('평소 입력', 'Input')}</span><strong id="wfp-input-pos"></strong><small id="wfp-input-side"></small>
+    </aside>
+    <aside id="wfp-out">
+      <span id="wfp-out-name"></span><strong id="wfp-output-pos"></strong><small id="wfp-output-side"></small>
     </aside>
     <div id="wfs-transport">
      <div><b id="wfs-progress"></b><small id="wfs-caption"></small></div>
@@ -49,8 +56,11 @@
     const tags = labels(t);
     return `<section id="wfs-board" hidden>
     <div class="wmv-row"><b id="wfs-name"></b><small id="wfs-ref"></small></div>
+    ${Lab.tabs(t, btn)}
     <p id="wfs-gap"></p>
     <div id="wfs-details">
+      ${Lab.markup(t, btn)}
+      <div id="wfs-plate">
       <div id="wfs-map" aria-hidden="true"><canvas></canvas><svg viewBox="0 0 320 136"></svg></div>
       <div class="wmv-row"><small>${t('아래에서 본 참조 발', 'Reference sole from below')}</small><small id="wfs-count"></small></div>
       <div id="wfs-buttons">${['vertical', 'propulsion', 'inward', 'forward', 'medial'].map((k) => btn('load-axis-' + k, tags[k], `<small>${tags[k]}</small><b id="wfs-num-${k}"></b>`)).join('')}</div>
@@ -64,7 +74,6 @@
         '점은 바닥에서 힘이 모이는 위치입니다. 화살표는 바닥이 발을 미는 힘입니다. 주황색 길이 16cm가 체중만큼의 힘을 뜻합니다.',
         'The dot locates the resultant on the floor. The arrow points in the direction the floor pushes the foot. A 16 cm arrow represents one body weight on this model.',
       )}</p>
-      ${S.WorldView.research(t, 'pressure')}
       <details><summary>${t('눈금과 힘판 자료 읽기', 'Scale and plate records')}</summary>
        <p>${t(
          '위와 아래에서 볼 때는 발목 위를 잘라 냅니다. 발바닥 보기에서 발가락은 오른쪽을 향합니다. 뒤꿈치를 0%, 첫째와 다섯째 발허리뼈 머리의 중간을 100%로 둡니다. 앞쪽 위치는 발가락으로 가면 100%를 넘습니다. 안팎 위치도 같은 거리로 나눕니다. 양수는 안쪽입니다.',
@@ -81,6 +90,8 @@
        )}</p>
        <p>Schreiber &amp; Moissenet · 10.6084/m9.figshare.7734767.v8 · CC BY 4.0</p>
       </details>
+      </div>
+      ${S.WorldView.research(t, 'pressure')}
     </div>
     ${btn('foot-resume', t('걷는 구간에서 다시 보기', 'Return to steady walking'))}
   </section>`;
@@ -100,6 +111,7 @@
     };
     const fmt = (x, d = 1) => (x == null ? '—' : x.toFixed(d) + '%');
     const fields = ['foot', 'load'];
+    const lab = Lab.create(host, t);
     let side = null,
       axis = 'vertical',
       upper = false,
@@ -108,7 +120,7 @@
       last = null,
       curve = null,
       dot = null;
-    function set(next, signal = 'vertical', top = false, bottom = false) {
+    function set(next, signal = 'vertical', top = false, bottom = false, prediction = null) {
       side = next === 'L' || next === 'R' ? next : null;
       axis = Object.hasOwn(keys, signal) ? signal : 'vertical';
       upper = !!top;
@@ -119,6 +131,7 @@
       query('scene').hidden = !side;
       const board = query('board');
       if (board) board.hidden = !side;
+      lab.set(side, prediction);
       if (!side) return;
       for (const k of ['R', 'L']) enable('foot-' + k, k === side);
       enable('foot-top', upper);
@@ -178,6 +191,19 @@
         idle: t('걷기 전후', 'At rest'),
       };
       if (p !== last) build(p);
+      lab.update(reading);
+      const predicting = lab.enabled();
+      text(
+        'name',
+        name(t, side) + (predicting ? t(' · 경로 예측', ' · Predict') : t(' · 압력중심', ' · CoP')),
+      );
+      if (p)
+        text(
+          'ref',
+          predicting
+            ? t('자세 ', 'Pose ') + p.group.speed.toFixed(2) + ' km/h'
+            : p.series.speed.toFixed(2) + ' km/h · n=' + p.series.people,
+        );
       query('details').hidden = query('control').hidden = !p;
       ctl('foot-resume').hidden = !!p || range.bout?.kind !== 'walk' || reason === 'unsupported';
       const phase = percent != null ? t('지지기 ', 'Stance ') + fmt(percent) : phases[reason];
@@ -187,9 +213,11 @@
       text(
         'caption',
         value
-          ? (p.group.condition === 'C3'
-              ? t('박자 보행 · ', 'Paced · ')
-              : t('집단 평균 · ', 'Group mean · ')) +
+          ? predicting
+            ? t('경로 비교', 'Path comparison')
+            : (p.group.condition === 'C3'
+                ? t('박자 보행 · ', 'Paced · ')
+                : t('집단 평균 · ', 'Group mean · ')) +
               p.series.speed.toFixed(2) +
               ' km/h'
           : p
@@ -246,7 +274,9 @@
         el.setAttribute(
           'aria-valuetext',
           value
-            ? phase + ' · ' + keys[axis] + ' ' + fmt(value[axis])
+            ? predicting
+              ? phase
+              : phase + ' · ' + keys[axis] + ' ' + fmt(value[axis])
             : phases[reason] + t(' · 50% 선택 가능', ' · 50% available'),
         );
       }
@@ -254,20 +284,22 @@
     function seek(session, row, range, value) {
       if (!side || !row) return null;
       const p = M.profile(row.item?.group, side);
-      const target = value === 'peak' ? p?.peak : value;
+      const target = value === 'peak' ? (lab.enabled() ? 50 : p?.peak) : value;
       return M.seek(session, row, range, side, target);
     }
     function annotate(frame, head) {
-      A.paint(query('load'), reading, frame, head);
+      A.paint(query('load'), lab.enabled() ? null : reading, frame, head);
+      lab.paint(frame, head);
     }
     function snapshot() {
-      return side ? { side, axis, upper, lower } : null;
+      return side ? { side, axis, upper, lower, prediction: lab.snapshot() } : null;
     }
     function info() {
       if (!side || !reading) return null;
       const { p, reason, percent, value, bounds, newtons, point, tip, vector } = reading;
       return {
         ...snapshot(),
+        prediction: lab.info(),
         reason,
         percent,
         value,
@@ -289,6 +321,8 @@
     }
     return {
       side: () => side,
+      command: lab.command,
+      slider: lab.slider,
       set,
       update,
       pick,

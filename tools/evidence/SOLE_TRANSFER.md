@@ -73,7 +73,7 @@ python tools/evidence/sole_transfer.py /tmp/pressure-wbds --check
 python -m pytest tests/test_sole_path.py tests/test_sole_transfer.py
 ```
 
-Both raw file hashes and the training artifact are verified. The only change needed after the first scoring attempt was to serialize NumPy pass totals as JSON integers. An input-shape guard was also moved ahead of indexing. Neither change affected eligibility or scoring. The [result file](sole_transfer_results.json) contains aggregate paths, screens, loss components, sensitivities and counts. The 3D interface draws only first-site mean paths and pointwise quartiles. It does not silently apply a prediction without an observed input.
+Both raw file hashes and the training artifact are verified. The only change needed after the first scoring attempt was to serialize NumPy pass totals as JSON integers. An input-shape guard was also moved ahead of indexing. Neither change affected eligibility or scoring. The [result file](sole_transfer_results.json) contains aggregate paths, screens, loss components, sensitivities and counts. The default 3D force view draws first-site mean paths and pointwise quartiles. The separate [path prediction view](../../docs/98-pressure-prediction.md) uses an explicitly labelled example or a local CSV. It suppresses the force arrow because the fitted model predicts a path only.
 
 ## Follow-up prompted by the observed dispersion
 

@@ -112,11 +112,11 @@
     return foot.heel.map((v, k) => 0.42 * v + 0.58 * foot.toe[k] + (k === 1 ? 0.091 : 0));
   }
   function path(hash) {
-    const m = /^#world\/motion\/foot\/(right|left)$/.exec(hash);
+    const m = /^#world\/motion\/foot\/(right|left)(?:\/predict)?$/.exec(hash);
     return m ? (m[1] === 'left' ? 'L' : 'R') : null;
   }
   function views() {
-    return sides.map((side) => {
+    return sides.flatMap((side) => {
       const names = new Set();
       for (const prefix of side === 'L' ? ['왼발', '왼쪽발'] : ['오른발', '오른쪽발', '발']) {
         for (const word of [
@@ -152,7 +152,14 @@
           'ground reaction force',
         ])
           names.add(word);
-      return ['state', ['mv-open', 'mv-sole-' + side], [...names].join('|')];
+      const predict =
+        side === 'L'
+          ? '왼발압력중심예측|왼발압력중심을예측|왼발경로예측|left foot prediction|left foot path prediction'
+          : '오른발압력중심예측|오른발압력중심을예측|오른발경로예측|압력중심예측|발경로예측|right foot prediction|right foot path prediction|foot path prediction';
+      return [
+        ['state', ['mv-open', 'mv-sole-' + side], [...names].join('|')],
+        ['state', ['mv-open', 'mv-sole-' + side, 'mv-pf-lab'], predict],
+      ];
     });
   }
   S.SoleSupport = Object.freeze({ axes, colors, frame, position, profile, center, path, views, seek });

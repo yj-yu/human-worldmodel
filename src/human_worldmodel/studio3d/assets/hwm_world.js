@@ -3580,7 +3580,9 @@
     }
     function homeHash() {
       const motion = stage?.liveState();
-      const followed = motion?.support ? 'foot/' + (motion.support.side === 'R' ? 'right' : 'left') : motion?.following?.key;
+      const followed = motion?.support
+        ? 'foot/' + (motion.support.side === 'R' ? 'right' : 'left') + (motion.support.prediction ? '/predict' : '')
+        : motion?.following?.key;
       const next = S.DepthView.active(st) ? S.DepthView.link(st) : S.OralView.active(st) ? '#world/label' : S.TubuleView.active(st) ? S.TubuleView.link(st) : S.GasView.active(st) ? S.GasView.link(st) : S.LiveMotionView.active(st) ? '#world/motion' + (followed ? '/' + followed : '') : S.WalkReturnView.active(st) ? '#world/recovery' : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
         ? '#world/thermal' + (st.thermalRoute || '')
         : S.MuscleOxygenView.active(st)
@@ -3691,6 +3693,8 @@
           const current = motion?.following?.key;
           if (side) {
             if (side !== motion?.support?.side) command('mv-sole-' + side);
+            const lab = system.endsWith('/predict');
+            if (lab !== !!stage.liveState()?.support?.prediction) command(lab ? 'mv-pf-lab' : 'mv-pf-plate');
           } else if (site && site !== current) {
             command('mv-layer-muscle');
             command('mv-pick-' + site);

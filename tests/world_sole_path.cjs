@@ -30,6 +30,9 @@ const diff = (x, y) => x.map((a, i) => a - y[i]);
 for (const [slug, side] of [
   ['right', 'R'],
   ['left', 'L'],
+  ['right/predict', 'R'],
+  ['left/predict', 'L'],
+  ['left/predict/2', null],
   ['up', null],
   ['left/x', null],
   ['R', null],
