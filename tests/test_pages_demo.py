@@ -210,7 +210,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "scapula.html", reports / "void.html", reports / "gas.html",
         reports / "clamp.html", reports / "tracer.html", reports / "recovery.html",
         reports / "pressure.html", reports / "pace.html", reports / "sitting.html",
-        reports / "incline.html", reports / "bite.html", reports / "breakfast.html", reports / "index.html",
+        reports / "incline.html", reports / "bite.html", reports / "breakfast.html",
+        reports / "liver.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -5527,6 +5528,8 @@ def test_liver_sites_micrographs_and_protein_edits_preserve_meals_and_specimens(
     page.wait_for_selector("#whv-scene canvas:visible")
     api = "__HWM_STUDIO_API__.world.diagnostics()"
     page.wait_for_function(api + ".liver?.mode === 'lobule'")
+    paper = page.locator('#hwm-world a[href="./research/liver.html"]')
+    assert paper.count() == 1 and paper.get_attribute("target") == "_blank"
     requests = []
     page.on("request", lambda req: requests.append(req.url))
     page.context.set_offline(True)

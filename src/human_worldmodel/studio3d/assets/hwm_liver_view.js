@@ -3,7 +3,7 @@
 (function (S) {
   'use strict';
   const {
-    WorldView: { btn, icon },
+    WorldView: { btn, icon, research },
     Liver: L,
     LiverMesh: M,
     LiverScope: Q,
@@ -186,6 +186,7 @@
      <div class="whv-row whv-jumps">${btn('ol-open', t('식사 표식', 'Meal tracer'))}${btn('tu-open', t('세뇨관', 'Renal tubule'))}${btn('vo-open', t('배뇨', 'Voiding'))}</div>
    </div>
    <div id="whv-evidence"></div>
+   ${research(t, 'liver')}
    <details><summary>${t('모든 축척과 근거', 'Scales and sources')}</summary>
     <p>${t('굴모세혈관 지름 8.8 µm · 간격 22.6 µm · 적혈구 0.97 mm/s. 11명에서 측정한 평균을 썼습니다.', 'Mean sinusoid diameter 8.8 µm, spacing 22.6 µm and red cell velocity 0.97 mm/s in 11 donors.')}</p>
     <p>${t('간소엽 반지름은 17개에서 측정한 중앙값 595 µm입니다. 담즙은 방향만 표시합니다. 재생 속도는 인체 시계와 독립적입니다.', 'Median radius 595 µm in 17 lobules. Bile markers show direction only. Playback runs independently of the body clock.')}</p>

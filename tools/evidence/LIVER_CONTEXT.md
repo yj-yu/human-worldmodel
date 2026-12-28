@@ -42,5 +42,6 @@ Follow the [same data and attribution notes](LIVER_SOURCES.md) as the primary an
 
 ~~~sh
 python tools/evidence/liver_context.py /path/to/data/human --check
-python -m pytest -q tests/test_liver_position.py
+python tools/evidence/liver_paper.py --check
+python -m pytest -q tests/test_liver_position.py tests/test_liver_paper.py
 ~~~
