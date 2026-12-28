@@ -814,8 +814,7 @@
       if (digestion.active() && st.digestMode === 'duct') effects[3] = 0;
       return effects;
     }
-    function render() {
-      if (covered || !st.active || disposed || !el.clientWidth || !el.clientHeight) return;
+    function refreshViews() {
       flow.tick();
       digestion.tick();
       keepDigest();
@@ -835,7 +834,6 @@
       voidView.tick();
       gas.tick(coarse);
       tubule.tick(coarse);
-      const effects = signals();
       stride.update();
       const hadReach = !!st.reach;
       reach.update();
@@ -845,6 +843,16 @@
       }
       sequence.update();
       regions();
+    }
+    function render(clockTick = false) {
+      if (covered || !st.active || disposed || !el.clientWidth || !el.clientHeight) return;
+      // A clock tick in the two exclusive playback views only changes
+      // their own overlays. Commands, resizing and mode changes still
+      // reconcile all panels, including the hidden views and pin rail.
+      const playback = clockTick === true && (liveMode() || recoveryMode());
+      if (playback) study().tick();
+      else refreshViews();
+      const effects = signals();
       walkPose = liveMode() ? live.pose() : st.sequence ? sequence.pose() : reach.pose() || rig.walk(stride.pose());
       referencePose = st.pair
         ? st.sequence
@@ -939,6 +947,7 @@
       if (st.organs) organs.render(poses, quick);
       if (st.studyMode) study().annotate(projection);
       ground.update(projection, poses, quick || st.playing);
+      if (playback) return;
       if (st.multi) multi.position(projection, center(st.part));
       flow.aim(projection, center, body.find);
       sequence.annotate(projection, body, walkPose);
@@ -998,7 +1007,7 @@
               : 34)
       ) {
         drawn = now;
-        render();
+        render(true);
       }
       frameId = requestAnimationFrame(tick);
     }
@@ -1652,7 +1661,8 @@
       const openingTubule = k === 'tu-open';
       const openingGas = k === 'ga-open';
       const moveEvent = /^mv-event-(\d+)$/.exec(k);
-      const openingLive = k === 'mv-open' || !!moveEvent;
+      const here = k === 'mv-here' ? { seconds: 60 * st.minute, layer: st.preset } : null;
+      const openingLive = k === 'mv-open' || !!moveEvent || !!here;
       const recoveryEvent = /^rt-event-(\d+)$/.exec(k);
       const openingRecovery = k === 'rt-open' || !!recoveryEvent;
       const openingVoid = k === 'vo-open';
@@ -1710,7 +1720,7 @@
           st.delta = false;
           if (openingTubule) tubule.open();
           else if (openingGas) gas.open();
-          else if (openingLive) live.open(moveEvent ? Number(moveEvent[1]) : undefined);
+          else if (openingLive) live.open(moveEvent ? Number(moveEvent[1]) : undefined, here);
           else if (openingRecovery) recovery.open(recoveryEvent ? Number(recoveryEvent[1]) : null);
           else if (openingVoid) voidView.open();
           else if (openingDepth) {

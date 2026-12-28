@@ -2,6 +2,8 @@
 
 [실시간 전신 열기](https://yj-yu.github.io/human-worldmodel/#world/motion) · [근육 추적과 근전도](96-muscle-follow.md) · [운동 후 두 회복 곡선](94-recovery.md) · [한 점에서 깊이 탐색](91-depth.md)
 
+전신 화면 위의 황금색 **실시간**(작은 화면에서는 걷는 사람 아이콘)을 누르면 이미 고른 시각부터 시작한다. 선택된 레이어가 전신·근육·골격·혈관 중 하나이면 그 레이어도 유지한다. 일정 목록의 **실시간 전신**은 해당 운동의 마지막 6초로 바로 이동한다.
+
 ## 걸음을 멈추면 가슴은 어떻게 움직일까
 
 1. [전신 시뮬레이터](https://yj-yu.github.io/human-worldmodel/#world)에서 `시속 5km로 5분 걷고 실시간 전신 보여줘`를 입력한다. 영어로는 `walk 5 minutes then show body in motion`도 된다. 직접 링크는 현재 하루의 가까운 운동을 연다. 기본 하루에는 다른 일정도 들어 있다.

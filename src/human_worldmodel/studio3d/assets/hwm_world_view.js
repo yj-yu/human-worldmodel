@@ -625,6 +625,7 @@
             ${S.BodyResponseView.trigger(t)}
             ${S.DepthView.trigger(t)}
             </div>
+            ${btn('mv-here', t('이 시각부터 전신 동작과 심폐 변화 재생', 'Play body motion from this time'), icon('walk', 16) + '<span>' + t('실시간', 'Motion') + '</span>', 'wmv-here')}
             <div class="w-switch">
               ${btn('pace-open', t('두 속도의 아킬레스건 비교', 'Compare Achilles at two speeds'), icon('pair', 15) + t('속도 비교', 'Speeds'), '', 'hidden')}
               ${btn('natural', t('해부색', 'Anatomy'), icon('human', 16) + '<b>' + t('해부색', 'Anatomy') + '</b>', 'w-shade')}

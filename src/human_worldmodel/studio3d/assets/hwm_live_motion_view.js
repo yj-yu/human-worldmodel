@@ -215,11 +215,12 @@
         preferred === null || session.bouts.some((e) => e.index === preferred)
           ? preferred
           : session.nearest(st.minute * 60);
-      select(next, saved);
+      const bounds = session.windowFor(next);
+      select(saved != null && (saved < bounds.from || saved > bounds.to) ? null : next, saved);
       lastBars = '';
       lastButton = null;
     }
-    function open(event) {
+    function open(event, here) {
       actions.play(false);
       original = st.motion;
       st.motion = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -227,12 +228,12 @@
       st.tall = false;
       st.labels = true;
       speed = 1;
-      layer = 'state';
+      layer = Object.hasOwn(P.layers(t), here?.layer) ? here.layer : 'state';
       signal = 'hr';
       board.innerHTML = boardHTML(t, m);
       follow.set(null);
       fit();
-      init(event);
+      init(event, here?.seconds);
     }
     function snapshot() {
       if (!active(st) || !run) return null;

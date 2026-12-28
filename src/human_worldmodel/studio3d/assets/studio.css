@@ -72669,7 +72669,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 
 #hwm-world .w-switch .w-shade svg{display:none}
 #hwm-world .w-switch .w-shade b{font:inherit}
-@container (max-width:318px){
+@container (max-width:492px){
  #hwm-world[data-overview=true] .w-switch .w-shade b{display:none}
  #hwm-world[data-overview=true] .w-switch .w-shade svg{display:block}
  #hwm-world[data-overview=true] .w-stage-top .w-switch button{min-width:26px}
@@ -73262,4 +73262,22 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 }
 @container(max-height:265px){
  #w-move .wmv-cell:is(.wmt-emg,.wmt-joint) strong{font-size:14px}
+}
+
+/* Enter the moving body at the current point on the day timeline. */
+#hwm-world .w-stage-top .wmv-here{
+ display:none;align-items:center;gap:4px;pointer-events:auto;white-space:nowrap;padding:6px 9px;
+ min-height:34px;font-size:13px;border-radius:10px;
+ color:#fbd190;border:1px solid #816241;background:linear-gradient(120deg,#413123,#2c251f)
+}
+#hwm-world[data-overview=true] .w-stage-top .wmv-here{display:inline-flex;margin-left:auto;margin-right:6px}
+#hwm-world .w-stage-top .wmv-here:hover{border-color:#f7c17c;background:#493422}
+@container(max-width:750px){
+ #hwm-world .w-stage-top .wmv-here{font-size:12px;min-height:30px;padding:4px 6px}
+}
+@container(max-width:655px){
+ #hwm-world .w-stage-top .wmv-here span{display:none}
+}
+@container(max-width:492px){
+ #hwm-world[data-overview=true] .w-stage-top .wmv-here{margin-right:4px;padding-inline:4px}
 }

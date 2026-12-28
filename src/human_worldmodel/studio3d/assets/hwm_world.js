@@ -2988,7 +2988,7 @@
         else if (k === 'preset-digest' && !['glucose', 'gut', 'insulin'].includes(st.metric))
           metric('glucose', false);
         else if (k.startsWith('preset-')) results();
-        if (compact.matches && !st.expanded && (k.startsWith('mv-event-') || k.startsWith('rt-event-') || k.startsWith('dp-site-') || ['mv-open','rt-open','dp-open','dp-here','dp-return','ol-open','tu-open','ga-open','ga-transit','ga-track','ga-pass'].includes(k)))
+        if (compact.matches && !st.expanded && (k.startsWith('mv-event-') || k.startsWith('rt-event-') || k.startsWith('dp-site-') || ['mv-open','mv-here','rt-open','dp-open','dp-here','dp-return','ol-open','tu-open','ga-open','ga-transit','ga-track','ga-pass'].includes(k)))
           tab('results');
         layout();
         $('layers').innerHTML = Stage.layers(st);

@@ -3575,6 +3575,14 @@ def test_world_motion_reuses_the_same_day_clock_on_each_layer(staged_page):
     assert view()["signal"] == "stroke"
     tap("mv-back")
     assert page.url == base + "#world"
+    seek("#w-position", 45)
+    tap("mv-here")
+    assert view()["seconds"] == 2700 and view()["activity"] == "walk"
+    tap("mv-back")
+    seek("#w-position", 3)
+    tap("mv-here")
+    assert view()["seconds"] == 180 and view()["index"] is None and not view()["posed"]
+    tap("mv-back")
     page.fill("#w-prompt", "시속 5km로 5분 걷고 10분 뒤 3분 달리고 전신 움직임 보여줘")
     page.press("#w-prompt", "Enter")
     page.wait_for_function(api + ".liveMotion?.activity === 'run'")
