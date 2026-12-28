@@ -77,7 +77,7 @@
     if (!(sum > 0)) throw new RangeError('area');
     return sum;
   }
-  function effect(trial, name, grid = draws) {
+  function effect(trial, name, grid = trial.grid ?? draws) {
     if (!endpoints.includes(name)) throw new RangeError('endpoint');
     const a = area(trial.a.data[name], grid),
       b = area(trial.b.data[name], grid);

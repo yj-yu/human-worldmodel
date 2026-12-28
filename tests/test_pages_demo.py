@@ -3803,6 +3803,80 @@ def test_world_finds_and_isolates_anatomy_without_resetting_the_day(staged_page)
     assert not [u for u in requests if not u.startswith(f"blob:{base}")]
 
 
+def test_world_adds_walks_to_a_custom_day_and_preserves_the_sample_on_both_bodies(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1472, "height": 942})
+    url = base + "#world/motion/compare/day"
+    page.goto(url, wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wwd-card:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    clock = api + ".liveMotion"
+    args = clock + ".comparison.breaks"
+    assert page.evaluate(args + ".day")
+    assert not page.locator('#wcmp-board rect[width="NaN"]').count()
+    seen = []
+    page.on("request", lambda req: seen.append(req.url))
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    def levels():
+        return tuple(page.locator("#wwd-" + key).inner_text() for key in ("a", "b"))
+
+    tap("walk-day-example")
+    assert "초코파이 한 상자" in page.input_value("#w-prompt")
+    assert page.evaluate(args + ".samples") == []
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(args + ".samples[0]===80")
+    initial = page.evaluate(args)
+    assert initial["count"] == 11 and initial["skipped"] == []
+    assert initial["options"]["speed"] == 4 and initial["options"]["grade"] == 0
+    assert levels() == ("5.98", "5.29")
+    assert "160 g" in page.inner_text("#wwd-limit")
+    assert "0.005975" in page.inner_text("#wwd-table")
+    assert page.locator("#wmb-observed").is_hidden()
+    assert page.locator("#wmv-break-num-carbs").is_hidden()
+    tap("mv-duo-day-jump")
+    assert page.evaluate(clock + ".seconds") == 4800
+    with page.expect_download() as download:
+        tap("mv-duo-day-sample-csv")
+    with download.value.path().open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert [r["condition"] for r in rows] == ["original", "added_walks"]
+    assert [r["added_walks_before_void"] for r in rows] == ["0", "2"]
+    assert all(r["source"] == "simulation" for r in rows)
+    assert float(rows[1]["glucose_mg"]) == pytest.approx(8.669250485)
+    assert float(rows[1]["first_meal_label_mg"]) == pytest.approx(3.024187499)
+    page.select_option("#wmv-break-anchor", "80")
+    assert page.evaluate(args + ".count") == 9 and levels() == ("5.98", "5.98")
+    page.select_option("#wmv-break-anchor", "0")
+    for minute, values in ((79, ("5.97", "5.28")), (80, ("5.98", "5.29")), (81, ("6.49", "6.47"))):
+        page.locator("#wmv-break-read").evaluate(
+            "(e,t)=>{e.value=String(t);e.dispatchEvent(new Event('input',{bubbles:true}))}", minute
+        )
+        assert page.evaluate(clock + ".seconds") == 60 * minute
+        assert levels() == values and page.input_value("#wmv-break-sample") == "live"
+    edit = page.locator("#wmv-break-num-interval")
+    edit.fill("40")
+    edit.press("Enter")
+    assert page.evaluate(args + ".skipped") == [{"at": 80, "kind": "void"}]
+    page.set_viewport_size({"width": 320, "height": 740})
+    for selector in ("#wmb-header", "#wcmp-panels", "#wmb-board", "#wwd-card", "#wwd-table"):
+        assert page.locator(selector).evaluate("e=>e.scrollWidth<=e.clientWidth+1 && e.clientWidth>0")
+    page.set_viewport_size({"width": 1472, "height": 942})
+    page.evaluate("location.hash='world/motion/compare/day/layers/FJ3147'")
+    page.wait_for_function(clock + ".split?.pin?.key==='FJ3147'")
+    assert page.evaluate(args + ".options.interval") == 40
+    tap("mv-duo-break-return")
+    assert page.evaluate(api + ".minute") == 80
+    assert page.locator("#wwd-card").is_hidden()
+    assert not [u for u in seen if not u.startswith(f"blob:{base}")]
+
+
 def test_world_meal_breaks_keeps_trial_and_counterfactual_separate_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

@@ -102,15 +102,24 @@
     });
     return pose;
   }
-  function compile(run) {
-    const base = S.LiveMotion.compile(run, S.Incline.sampler(run));
+  function compile(run, day = false) {
+    const incline = S.Incline.sampler(run);
+    const base = S.LiveMotion.compile(
+      run,
+      day
+        ? (i) => incline(i) ?? (run.data.stepRate[i + 1] > 0 ? S.WorldStride.sample(run, i + 1) : null)
+        : incline,
+    );
+    const asleep = day ? run.events.filter((e) => e.kind === 'asleep') : [];
     const windows = base.bouts.map(({ start, end }) => [60 * start, 60 * end]);
     const rise = S.HomeChair.seconds('rise'),
       lower = S.HomeChair.seconds('lower');
     function frame(seconds, activity = false) {
       const out = base.frame(seconds, activity);
-      if (out.item) return out;
+      if (out.item) return day && out.bout?.kind === 'run' ? { ...out, posture: 'run' } : out;
       const t = out.state.seconds;
+      if (day && (out.bout || asleep.some((e) => t >= 60 * e.at && t < 60 * (e.at + e.duration))))
+        return { ...out, posture: 'neutral' };
       for (const [start, end] of windows) {
         if (t >= start - rise && t < start)
           return { ...out, posture: 'rise', pose: transfer('rise', 1 - (start - t) / rise) };

@@ -4,6 +4,8 @@
 
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
+**[내 일정에 걷기를 추가해 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day)** · `초코파이 한 상자 먹고 한 시간 뒤에 소변, 30분마다 2분씩 걷는 경우와 비교해줘`를 입력하세요. 두 몸에서 소변량·포도당 농도·첫 식사의 기여량을 따로 볼 수 있습니다. 한 상자는 탄수화물 160 g을 넘는 외삽입니다. [사용법과 계산 예시](docs/102-walk-day.md) · [두 몸의 콩팥 추적](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/layers/FJ3147)
+
 **[식후에 계속 앉아 있으면 어떻게 달라질까?](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/breaks)** · `식사 후 45분마다 3분씩 시속 4km로 경사 5% 걷고 혈당 비교해줘`를 입력하세요. 걷는 시간과 식사량을 조절하고 [두 몸의 대퇴골](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/breaks/layers/FJ3365)을 따라갈 수 있습니다. [사용법과 한계](docs/101-meal-breaks.md) · [18명의 식후 인슐린](https://yj-yu.github.io/human-worldmodel/research/sitting.html) · [경사에 따른 무릎 각도](https://yj-yu.github.io/human-worldmodel/research/incline.html)
 
 **[걸으면서 근육과 뼈를 겹쳐 보기](https://yj-yu.github.io/human-worldmodel/#world/motion/layers)** · `시속 5km로 5분 걷고 근육과 뼈 비교해줘`를 입력하세요. 경계를 밀거나 어깨를 짚어 따라가 보세요. [두 전신 분할](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/layers) · [조작과 해석](docs/100-motion-layers.md)

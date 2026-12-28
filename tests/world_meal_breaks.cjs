@@ -1,7 +1,7 @@
 'use strict';
 // Whole-body movement and paired study invariants. No participant inputs.
 const assert = require('node:assert/strict');
-for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_finish body_playback cardio_clock gait_data gait_timing walkway walkway_motion reach_weights reach reach_props reach_bind reach_rig run_data run_model run_rig world_stride footing stride_transition walk_return_data walk_return live_motion motion_playback muscle_follow motion_compare motion_layers home_map chair_motion home_chair incline_data incline meal_breaks sit_motion'.split(
+for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_finish body_playback cardio_clock gait_data gait_timing walkway walkway_motion reach_weights reach reach_props reach_bind reach_rig run_data run_model run_rig world_stride footing stride_transition walk_return_data walk_return live_motion motion_playback muscle_follow motion_compare motion_layers home_map chair_motion home_chair incline_data incline meal_breaks walk_day sit_motion'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -36,7 +36,53 @@ for (const message of [
   'walking breaks every 30 minutes without food',
   null,
   {},
-]) assert.equal(M.request(message), null, String(message));
+])
+  assert.equal(M.request(message), null, String(message));
+// A mixed day must preserve the exercise, inactive time and daily clock.
+const shared = D.plan(
+  { renal: {} },
+  [
+    D.makeEvent('meal', 0),
+    D.makeEvent('run', 27, { duration: 7, amount: 8.5 }),
+    D.makeEvent('asleep', 41, { duration: 10 }),
+    D.makeEvent('void', 80),
+    D.makeEvent('cycle', 126, { duration: 10 }),
+    D.makeEvent('walk', 164, { duration: 31, amount: 3.6 }),
+  ],
+  223,
+  1375,
+);
+const mixed = S.WalkDay.trial(shared, { interval: 30, duration: 4, grade: 4 });
+const original = S.SitMotion.compile(shared, true);
+const extra = C.breaks(mixed, original);
+assert.deepEqual(
+  mixed.walks.map((e) => e.at),
+  [60, 90, 120, 150, 210],
+);
+const at = (minute) => extra.sample(minute * 60 + 10);
+assert.equal(at(30).first.posture, 'run');
+assert.equal(at(30).second.item.speed, 8.5);
+assert.equal(at(43).first.posture, 'neutral');
+assert.equal(at(130).second.posture, 'neutral');
+assert.equal(at(61).first.posture, 'seated');
+assert.equal(at(61).second.item.speed, 4);
+assert.equal(at(165).first.item.speed, 3.6);
+assert.equal(at(165).second.item.speed, 3.6);
+assert.equal(at(84).first.state.seconds, at(84).second.state.seconds);
+assert.equal(at(84).right.bladder, mixed.b.data.bladder[84]);
+const dayCsv = extra
+  .exportCsv('glucose')
+  .trim()
+  .split('\n')
+  .map((s) => s.split(','));
+assert.equal(dayCsv.length, 225);
+assert(!dayCsv[0].includes('planned_draw'));
+assert(dayCsv.every((row) => row.length === dayCsv[0].length));
+assert.equal(dayCsv[61].at(-2), '1');
+assert.equal(dayCsv[65].at(-2), '0');
+assert.equal(dayCsv[81].at(-1), '1');
+assert.equal(dayCsv[1][11], '5');
+
 const r = S.GaitRig;
 const { norm, sub, add, dot, unit, turn, qx, sidePoint, point, first } = r.skeleton;
 const near = (a, b, tol = 2e-6) => assert.ok(Math.abs(a - b) <= tol, a + ' versus ' + b);

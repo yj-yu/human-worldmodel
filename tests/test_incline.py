@@ -55,6 +55,11 @@ def test_display_is_pooled_and_independent_of_the_frozen_scores():
         assert np.max(abs(series[:, -1] - series[:, 0])) < 12
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="Node required for the browser model")
+def test_original_day_and_added_walks_share_one_schedule_and_sample_clock():
+    subprocess.run(["node", str(Path(__file__).with_name("world_walk_day.cjs"))], check=True, timeout=90)
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="Node required for the 3D rig")
 def test_articulated_breaks_in_belt_and_world_coordinates():
     subprocess.run(

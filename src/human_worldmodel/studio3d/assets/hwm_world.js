@@ -999,6 +999,7 @@
     ['state', ['readout-sleep'], '수면지표|커피지표|카페인지표|sleep readings|sleep signals'],
     ['state', ['mv-open','mv-duo-open','mv-split'], '두전신분할|두몸분할|전신분할비교|split both bodies|split two bodies'],
     ['state', ['mv-open','mv-split'], '전신분할|근육과골격비교|골격과근육비교|근육과뼈비교|근육뼈비교|레이어분할|보행레이어비교|split layers|split anatomy|compare muscle and bone|compare muscles and bones'],
+    ['state', ['mv-open','mv-duo-day-open'], '내일정걷기비교|내일정에걷기추가|내하루걷기비교|walks in my day|my day with walking breaks'],
     ['state', ['mv-open','mv-duo-breaks-open'], '식후걷기비교|식후걷기실측비교|식후걷기|식후6시간|30분마다2분걷기|식후30분마다2분걷기|식후30분마다2분걷기실측비교|식후인슐린비교|식후혈당비교|식후걷기와앉기비교|walking breaks|post-meal walking|postmeal walking|meal breaks|compare walking breaks|walking after meals|compare post-meal walking'],
     ['state', ['mv-open','mv-duo-study-open'], '보행실측비교|전신실측비교|실측보행비교|트레드밀실측|걷기실측비교|보행연구비교|실측심박비교|compare with treadmill data|treadmill study|measured walking comparison|compare measured pulse'],
     ['state', ['mv-open','mv-duo-open'], '전신비교|두전신비교|보행비교|보행속도비교|전신속도비교|걷기비교|달리기비교|걸음비교|두몸비교|두전신|body comparison|walking comparison|compare motion|compare walking|compare speeds|compare both bodies|compare two bodies|compare walking speeds'],
@@ -1104,6 +1105,8 @@
   }
   function bodyRequest(input) {
     if (typeof input !== 'string' || input.length > (S.ScenarioPrompt?.MAX_LENGTH ?? 480)) return null;
+    const day = S.WalkDay?.request?.(input);
+    if (day) return { text: day.text, view: bodyNames.get('내일정걷기비교'), detail: { options: day.options, signal: day.signal } };
     const detail = S.MealBreaks?.request?.(input);
     if (detail) return { text: '', view: bodyNames.get('식후걷기비교'), detail };
     const line = input
@@ -1853,7 +1856,7 @@
       else if (breeze != null) setTime(breeze);
       query(host, '.w-left').scrollTop = 0;
       if (compact.matches) tab('results');
-      if (plan.bodyView && !plan.view) return showBody(plan.bodyView);
+      if (plan.bodyView && !plan.view) return showBody(plan.bodyView, plan.bodyDetail);
       if (plan.view === 'sequence') return command('sequence');
       if (plan.view === 'sensor-lab' || plan.view === 'wrist-lab') return panels.open(plan.view, plan.panel);
       if (plan.view === 'reach') {
@@ -2064,6 +2067,7 @@
               ),
             );
           plan.bodyView = body.view;
+          if (body.detail) plan.bodyDetail = body.detail;
         }
         if (wrist) {
           if (plan.keep || !plan.events?.length)
@@ -2944,6 +2948,20 @@
         mount();
         $('prompt').value = prompt;
         $('append').checked = append;
+      } else if (k === 'walk-day-example') {
+        play(false);
+        st.tall = !!compact.matches;
+        tab('entry');
+        const prompt = $('prompt');
+        if (!prompt.value.trim()) {
+          prompt.value = t(
+            '초코파이 한 상자 먹고 한 시간 뒤에 소변, 30분마다 2분씩 걷는 경우와 비교해줘',
+            'eat a box of choco pies and pee one hour later, compare with 2 minutes of walking every 30 minutes',
+          );
+          $('append').checked = false;
+        }
+        prompt.focus();
+        prompt.select();
       } else if (k === 'apply' || k === 'animate') interpret(null, k === 'animate');
       else if (k.startsWith('example-')) interpret(+k.slice(8));
       else if (k === 'dictate') dictate();
@@ -3482,6 +3500,7 @@
                 '#world/response', '#world/label',
                 '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
                 '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers', '#world/motion/compare/breaks', '#world/motion/compare/breaks/layers',
+                '#world/motion/compare/day', '#world/motion/compare/day/layers',
                 ...S.GasView.routes, ...S.TubuleView.routes,
                 '#world/thermal',
                 '#world/thermal/fan',
@@ -3616,7 +3635,7 @@
       const pin = motion?.split?.pin;
       const layers = 'layers' + (pin?.named ? '/' + pin.key : '');
       const followed = motion?.comparison
-        ? (motion.comparison.breaks ? 'compare/breaks' : motion.comparison.evidence ? 'compare/evidence' : 'compare') + (motion.split ? '/' + layers : '')
+        ? (motion.comparison.breaks?.day ? 'compare/day' : motion.comparison.breaks ? 'compare/breaks' : motion.comparison.evidence ? 'compare/evidence' : 'compare') + (motion.split ? '/' + layers : '')
         : motion?.split ? layers : motion?.support
         ? 'foot/' + (motion.support.side === 'R' ? 'right' : 'left') + (motion.support.prediction ? '/predict' : '')
         : motion?.following?.key;
@@ -3667,6 +3686,7 @@
               '#world/response', '#world/label',
               '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
               '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers', '#world/motion/compare/breaks', '#world/motion/compare/breaks/layers',
+              '#world/motion/compare/day', '#world/motion/compare/day/layers',
               ...S.GasView.routes, ...S.TubuleView.routes,
               '#world/thermal',
               '#world/thermal/fan',
@@ -3734,8 +3754,10 @@
           const split = base.endsWith('/layers');
           const mode = split ? base.slice(0, -7) : base;
           if (!split && motion?.split) command('mv-split-off');
-          if (mode === 'motion/compare/breaks') {
-            if (!motion?.comparison?.breaks) command('mv-duo-breaks-open');
+          if (mode === 'motion/compare/day') {
+            if (!motion?.comparison?.breaks?.day) command('mv-duo-day-open');
+          } else if (mode === 'motion/compare/breaks') {
+            if (!motion?.comparison?.breaks || motion.comparison.breaks.day) command('mv-duo-breaks-open');
           } else if (mode === 'motion/compare/evidence') {
             if (!motion?.comparison?.evidence) command('mv-duo-study-open');
           } else if (mode === 'motion/compare') {

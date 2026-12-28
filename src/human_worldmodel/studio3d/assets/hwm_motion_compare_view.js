@@ -186,6 +186,7 @@
     function setStudy(on) {
       const meal = !!model?.trial;
       root.dataset.meal = panel.dataset.meal = String(meal);
+      root.dataset.walkDay = panel.dataset.walkDay = String(!!model?.trial?.day);
       root.dataset.study = panel.dataset.study = String(on);
       if (!q('board')) return;
       press(btn('breaks'), meal);
@@ -367,6 +368,8 @@
     function command(k, seek) {
       if (!model) return false;
       if (model.trial && k !== 'csv') {
+        if (model.trial.day && k.startsWith('day-'))
+          return S.WalkDayView.command(host, model.trial, k.slice(4), seek);
         if (k.startsWith('break-metric-')) return channel(k.slice('break-metric-'.length));
         const time = k.startsWith('break-') ? X.jump(model.trial, row.seconds, k.slice(6)) : undefined;
         if (!Number.isFinite(time)) return false;
@@ -404,7 +407,15 @@
         const csv = model.exportCsv(key, span.from, span.to);
         S.WorldPanels.save(
           new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-          (model.trial ? 'meal-breaks-' : study ? 'treadmill-' + study.pair + '-' : 'motion-') + key + '.csv',
+          (model.trial?.day
+            ? 'walk-day-'
+            : model.trial
+              ? 'meal-breaks-'
+              : study
+                ? 'treadmill-' + study.pair + '-'
+                : 'motion-') +
+            key +
+            '.csv',
         );
         return true;
       }
@@ -486,7 +497,9 @@
             key,
             index: model.index,
             ...(study ? { evidence: { ...study } } : {}),
-            ...(model.trial ? { breaks: { options: { ...model.trial.options } } } : {}),
+            ...(model.trial
+              ? { breaks: { options: { ...model.trial.options }, ...(model.trial.day ? { day: true } : {}) } }
+              : {}),
           }
         : null;
     }

@@ -46,7 +46,7 @@
   }
   function breaks(trial, primary) {
     const { a, b, options, walks } = trial;
-    const peer = S.SitMotion.compile(b);
+    const peer = S.SitMotion.compile(b, trial.day);
     return paired(a, primary, b, peer, {
       index: null,
       event: { kind: 'rest', at: 0, grade: 0, duration: a.n },
@@ -54,7 +54,10 @@
       start: 0,
       stop: a.n * 60,
       trial,
-      windows: walks.map((e) => [e.at * 60, (e.at + e.duration) * 60]),
+      windows: (trial.day ? b.events.filter((e) => D.events[e.kind].exercise) : walks).map((e) => [
+        e.at * 60,
+        (e.at + e.duration) * 60,
+      ]),
     });
   }
   function paired(
@@ -138,23 +141,46 @@
       const rows = series(key, begin, end);
       const head =
         'day_seconds,minute_bin,signal,unit,original,alternative,alternative_minus_original,' +
-        (trial
-          ? 'source,original_kind,alternative_kind,interval_min,walks,duration_min,kmh,grade_pct,carbohydrate_g,breakfast_fraction,planned_draw'
-          : 'bout_start_min,bout_duration_min,grade_pct,original_kind,original_kmh,alternative_kind,alternative_kmh');
-      const context = trial
+        (trial?.day
+          ? 'source,original_kind,alternative_kind,interval_min,walks,duration_min,kmh,grade_pct,anchor_min,skipped_walks,added_walk_active,scheduled_void'
+          : trial
+            ? 'source,original_kind,alternative_kind,interval_min,walks,duration_min,kmh,grade_pct,carbohydrate_g,breakfast_fraction,planned_draw'
+            : 'bout_start_min,bout_duration_min,grade_pct,original_kind,original_kmh,alternative_kind,alternative_kmh');
+      const context = trial?.day
         ? [
             'simulation',
-            'rest',
-            'walk',
+            'schedule',
+            'added_walks',
             trial.options.interval,
-            windows.length,
+            trial.walks.length,
             trial.options.duration,
             trial.options.speed,
             trial.options.grade,
-            trial.options.carbs,
-            trial.options.share,
+            trial.options.anchor,
+            trial.skipped.length,
           ]
-        : [event.at, event.duration, event.grade, event.kind, event.amount, option.kind, option.amount ?? ''];
+        : trial
+          ? [
+              'simulation',
+              'rest',
+              'walk',
+              trial.options.interval,
+              windows.length,
+              trial.options.duration,
+              trial.options.speed,
+              trial.options.grade,
+              trial.options.carbs,
+              trial.options.share,
+            ]
+          : [
+              event.at,
+              event.duration,
+              event.grade,
+              event.kind,
+              event.amount,
+              option.kind,
+              option.amount ?? '',
+            ];
       return (
         head +
         '\n' +
@@ -167,7 +193,14 @@
               unit,
               ...[a, b, b - a].map((x) => x.toFixed(6)),
               ...context,
-              ...(trial ? [Number(S.MealBreaks.draws.includes(sec / 60))] : []),
+              ...(trial?.day
+                ? [
+                    Number(trial.walks.some((e) => e.at * 60 <= sec && sec < (e.at + e.duration) * 60)),
+                    Number(trial.samples.some((s) => s.at * 60 === sec)),
+                  ]
+                : trial
+                  ? [Number(S.MealBreaks.draws.includes(sec / 60))]
+                  : []),
             ].join(','),
           )
           .join('\n') +
