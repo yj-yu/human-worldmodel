@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>두 보행 속도와 심박 변화 · Pulse changes across walking speeds</title>
+<style>
+:root{font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif;--ink:#163344;--muted:#4a6572;--rule:#c9dadc;--green:#006960;--rust:#af4819;--wash:#ebf5f3;background:#e6eeef;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--green);text-decoration-thickness:.07em;text-underline-offset:.17em}
+a:hover{color:var(--rust)}
+body>input{position:absolute;left:0;width:1px;height:1px;opacity:0}
+#kr:checked~article[lang=en],#en:checked~article[lang=ko]{display:none}
+nav,article{max-width:850px;margin:auto}
+nav,.folio,footer,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{padding:20px 4px}
+nav label{border-radius:6px;cursor:pointer;font-weight:600;padding:5px 12px}
+nav a{margin-right:auto;font-weight:600}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{background:var(--green);color:#fff}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en],a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+article[lang=ko]{word-break:keep-all;overflow-wrap:anywhere}
+section{background:#fff;border-radius:4px;margin:0 auto 28px;padding:38px clamp(22px,5vw,65px) 32px;box-shadow:0 6px 22px #193e4a0b}
+.folio,footer{font-size:.78rem;font-weight:600;color:var(--green)}
+.folio{padding-bottom:10px;border-bottom:2px solid var(--green);letter-spacing:.04em}
+footer{padding-top:10px;border-top:1px solid var(--rule);margin-top:1.5rem;color:var(--muted)}
+.folio span:last-child,footer span:last-child{white-space:nowrap}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,4.35vw,2.28rem);letter-spacing:-.04em;line-height:1.22;margin:1.1rem 0 .78rem;text-wrap:balance}
+h2{margin:1.45rem 0 .34rem;letter-spacing:-.02em;line-height:1.3;font-size:1.35rem}
+p{margin-top:.52rem}
+.lead{font-size:1.11rem;line-height:1.56;color:#274b5a}
+.formula,.note{margin:.85rem 0;background:var(--wash);padding:.62rem 1rem;border-left:3px solid var(--green)}
+.formula b{font:600 1.09rem/1.5 Georgia,serif;color:var(--green)}
+.formula p,.note p{margin:0}
+.legend{justify-content:center;font-weight:600;color:var(--green);font-size:.87rem;margin:.8rem auto 0;gap:2rem}
+.legend span:before{content:"";display:inline-block;width:23px;margin-right:6px;vertical-align:middle;border-top:3px solid}
+.legend span+span{color:var(--rust)}
+.legend span+span:before{border-top-style:dashed}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .axis{font-weight:600}
+.grid{stroke:var(--rule);stroke-width:1}
+.origin{stroke:var(--ink);stroke-width:1.2}
+.slow{color:var(--green)}
+.usual{color:var(--rust)}
+circle{fill:currentColor;stroke:white;stroke-width:1}
+.ci,.trace,.end{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.end{stroke-width:1.25}
+.trace.usual{stroke-dasharray:6 3}
+.forest{width:min(100%,620px);margin:.55rem auto 0}
+.forest text{font-size:15px}
+figcaption,.sources{font-size:.85rem;color:var(--muted);line-height:1.46}
+figcaption{margin-top:.34rem}
+table{margin:1rem 0 .5rem;width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.4;font-variant-numeric:tabular-nums}
+caption{font-weight:600;text-align:left;margin-bottom:.5rem}
+td,th{text-align:right;padding:.36rem .4rem;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+tbody th{font-weight:400}
+thead{color:var(--green);background:var(--wash)}
+td{white-space:nowrap}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:1rem;font-size:.91rem;font-weight:600;margin-top:1.15rem}
+.sources p{margin:.22em 0}
+@media screen and (max-width:870px){nav{padding-inline:17px}section{box-shadow:none}}
+@media screen and (max-width:625px){
+ :root{font-size:16px}
+ section{padding:22px 16px}
+ .plots{grid-template-columns:1fr;margin:auto;max-width:368px}
+ h1{font-size:1.64rem}
+ .forest text{font-size:18px}
+ nav{font-size:.85rem;gap:4px}
+ nav label{padding-inline:6px}
+ table{font-size:clamp(11px,3.1vw,14px)}
+ th,td{padding:.38rem .16rem}
+ caption{font-size:.88rem}
+ .actions{gap:.6rem}
+ .folio,footer{font-size:.74rem}
+}
+@page{size:A4;margin:15mm 17mm}
+@media print {
+ :root{font-size:12pt;line-height:1.43;background:#fff;print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{min-height:262mm;border-radius:0;padding:0;margin:0;box-shadow:none;display:flex;flex-direction:column;break-after:page}
+ section:last-child{break-after:auto}
+ h1{font-size:22pt;margin:.85rem 0 .55rem}
+ h2{font-size:14pt;margin-top:1rem}
+ section:first-child p{line-height:1.53}
+ .lead{font-size:12.8pt;line-height:1.43}
+ .formula,.note{margin:.6rem 0}
+ .forest{max-width:550px}
+ .sources{margin-bottom:1rem}
+ .legend{margin:.4rem 0 0}
+ footer{margin-top:auto}
+ .actions{margin-bottom:1rem}
+}
+
+.explore{margin-top:.9rem}
+.explore input{position:absolute;opacity:0;width:1px;height:1px}
+.panel{display:none}
+.explore input:nth-of-type(1):checked~.primary,.explore input:nth-of-type(2):checked~.secondary{display:block}
+.switch{display:flex;gap:.5rem;align-items:center;color:var(--green);font-size:.91rem}
+.switch label{cursor:pointer;border:1px solid var(--green);padding:5px 12px;border-radius:6px}
+.switch b{margin-right:auto}
+.explore input:nth-of-type(1):checked~.switch label:first-of-type,
+.explore input:nth-of-type(2):checked~.switch label:last-child{background:var(--green);color:white}
+.explore input:nth-of-type(1):focus-visible~.switch label:first-of-type,
+.explore input:nth-of-type(2):focus-visible~.switch label:last-child{outline:3px solid var(--rust);outline-offset:2px}
+.explore table:first-child tbody tr:nth-child(2) *{color:var(--green);font-weight:700}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:400;color:var(--ink)}
+section:nth-child(2) tbody tr:nth-child(3)>*,section:nth-child(5) table:not(:first-of-type) tr:nth-child(3)>*{border-bottom:2px solid var(--green)}
+section:nth-child(5) table{font-size:.86rem}
+.references,.code{font-size:.88rem;overflow-wrap:anywhere}
+.code{background:var(--wash);padding:.6rem}
+.references{display:grid;gap:.45em;margin:.65rem 0}
+.references p{margin:0}
+section:last-child .actions{gap:.45rem 1rem}
+@media screen and (max-width:625px){
+ .switch{font-size:.76rem;gap:.35rem}
+ .switch label{padding:6px 5px}
+ section:nth-child(5) table{font-size:clamp(11px,3vw,14px)}
+ .panel table+table td{white-space:normal}
+ .folio{letter-spacing:0;font-size:.68rem}
+ .forest text{font-size:16px}
+}
+@media print {
+ .switch,.explore input{display:none}
+ .explore .panel{display:block}
+ table,section:nth-child(5) table{font-size:.875rem;margin:.78rem 0 .4rem}
+ .panel table{margin:.67rem 0 .35rem}
+ td,th{padding:.23rem .38rem}
+ .panel td,.panel th{padding:.1rem .36rem}
+ section:nth-child(1) .forest{max-width:620px}
+ section:is(:first-child,:nth-child(2),:nth-child(6),:last-child){font-size:1.0625rem;line-height:1.52}
+ section:nth-child(2) td,section:nth-child(2) th{padding-block:.36rem}
+ section:nth-child(6)>h2{margin-top:1.6rem}
+ section:nth-child(6)>p{margin-top:.9rem}
+ .panel caption{margin-bottom:.32rem}
+}
+</style></head>
+<body>
+<input type="radio" id="kr" name="edition" checked>
+<input type="radio" id="en" name="edition">
+<nav><a href="./">← HWM Research</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<article lang="ko"><section>
+<div class="folio"><span>연구 초안 32 · 동료 심사 전</span><span>요약</span></div>
+<h1>느린 걸음의 심박으로 빠른 걸음의 심박 변화를 더 잘 맞힐 수 있을까?</h1>
+<p class="lead">같은 사람이 시속 2마일과 3마일로 걸을 때의 심박수 차이를 예측했다. 시속 1마일과 1.5마일로 걸은 기록을 추가해도 오차가 줄었다는 뚜렷한 근거를 찾지 못했다.</p>
+<h2>어떤 방법과 비교하는가</h2>
+<p class="">21–40세 74명으로 학습하고 같은 연구의 41–60세 76명과 61–80세 44명에게 적용했다. 두 검증 집단에 같은 비중을 두었다. 나이와 안정 심박만 넣은 회귀의 평균 절대 오차는 4.21 bpm이었다. 두 기록을 추가하면 4.29 bpm이었다.</p>
+<figure><svg class="forest" role="img" aria-label="심박 추가 회귀와 세 비교 방법 사이의 평균 절대 오차 차이" viewBox="0 0 566 198"><path d="M115 8V169" class="grid"/><text x="115" y="190" text-anchor="middle">−3</text><path d="M187 8V169" class="grid"/><text x="187" y="190" text-anchor="middle">−2</text><path d="M259 8V169" class="grid"/><text x="259" y="190" text-anchor="middle">−1</text><path d="M331 8V169" class="origin"/><text x="331" y="190" text-anchor="middle">0</text><path d="M403 8V169" class="grid"/><text x="403" y="190" text-anchor="middle">1</text><path d="M475 8V169" class="grid"/><text x="475" y="190" text-anchor="middle">2</text><text x="0" y="38">기본 모형</text><g class="usual"><path class="ci" d="M112.13 33H272.77"/><path class="end" d="M112.13 27v12 M272.77 27v12"/><circle cx="192.42" cy="33" r="5.5"/></g><text class="axis" x="563" y="38" text-anchor="end">−1.92</text><text x="0" y="92">기본 회귀</text><g class="slow"><path class="ci" d="M320.86 87H353.07"/><path class="end" d="M320.86 81v12 M353.07 81v12"/><circle cx="336.69" cy="87" r="5.5"/></g><text class="axis" x="563" y="92" text-anchor="end">+0.08</text><text x="0" y="146">학습 평균</text><g class="usual"><path class="ci" d="M372.53 141H465.54"/><path class="end" d="M372.53 135v12 M465.54 135v12"/><circle cx="420.09" cy="141" r="5.5"/></g><text class="axis" x="563" y="146" text-anchor="end">+1.24</text></svg><figcaption>그림 1. 2 → 3 mph. 심박 추가 회귀의 평균 절대 오차에서 각 방법의 오차를 뺐다. 왼쪽일수록 추가 회귀가 낫다. 선은 참여자를 짝지어 재추출한 95% 구간이다. 단위는 bpm이다.</figcaption></figure>
+<p class="note">주 분석의 오차 차이는 +0.079 [−0.141, +0.307] bpm이다. 단순히 학습 집단의 평균 변화량을 적용한 오차는 3.05 bpm으로 일곱 방법 중 가장 작았다.</p>
+<div class="actions"><a href="../#world/motion/compare/evidence">두 전신으로 재생 ↗</a><a href="../#world/motion/compare">내 일정에서 비교 ↗</a></div>
+<footer><span>Human Worldmodel · CADENCE</span><span>1 / 7</span></footer></section>
+<section>
+<div class="folio"><span>연구 초안 32 · 동료 심사 전</span><span>대상과 측정</span></div>
+<h2>한 사람 안에서 두 단계를 뺀다</h2>
+<p class="">CADENCE-Adults 공개 자료를 다시 분석했다. 평지 트레드밀에서 각 속도로 5분간 걸었다. 가슴띠로 기록한 165–285초의 평균 심박에서 같은 사람의 두 번째 목표 속도와 첫 번째 목표 속도 사이 차이를 구했다.</p>
+<p class="">느린 두 입력과 목표 두 단계를 모두 걸어야 한다. 주 분석은 3.22 → 4.83 km/h, 추가 분석은 3.22 → 5.63 km/h다. 계산은 1 mph = 1.609344 km/h를 썼다.</p>
+<table><caption>표 1. 실측 변화량과 기본 모형의 평균 변화량 (bpm)</caption><thead><tr><th scope="col">mph</th><th scope="col">나이</th><th scope="col">n</th><th scope="col">평균</th><th scope="col">P10 / P50 / P90</th><th scope="col">기본</th></tr></thead><tbody><tr><th scope="row">2 → 3</th><td>21–40</td><td>74</td><td>11.81</td><td>7.6 / 11.4 / 16.6</td><td>—</td></tr>
+<tr><th scope="row">2 → 3</th><td>41–60</td><td>76</td><td>11.61</td><td>6.7 / 11.7 / 16.7</td><td>6.29</td></tr>
+<tr><th scope="row">2 → 3</th><td>61–80</td><td>44</td><td>12.60</td><td>8.0 / 11.9 / 17.9</td><td>5.76</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>21–40</td><td>70</td><td>21.78</td><td>15.1 / 21.2 / 29.8</td><td>—</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>41–60</td><td>71</td><td>21.99</td><td>12.9 / 21.3 / 30.6</td><td>9.45</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>61–80</td><td>36</td><td>23.02</td><td>15.8 / 22.6 / 32.4</td><td>8.76</td></tr>
+</tbody></table>
+<p class="sources">맨 끝 열은 각 평가 집단의 기본 모의값이다. 21–40세는 학습 집단이다. 백분위수는 선택된 사람들의 관찰 분포를 요약한다. 두 분석은 참여자와 시속 2마일 기록이 겹친다.</p>
+<h2>참여자 코드 확인</h2>
+<p class="">21–60세 파일에서 156개 코드 중 155개가 범위에 들었다. 61–85세 파일의 550행에는 97개 코드와 동일 속도 중복 5행이 있었다. 나이·키·체중·안정 심박이 일관되고 0.5 mph 간격의 순서가 완전한 코드는 60개였다.</p>
+<p class="">고령 집단에서는 나이와 안정 심박 범위까지 적용하면 55개가 남았다. 분석 연령은 21–80세, 안정 심박은 40–105 bpm이었다. 모호한 코드 전체를 제외하고, 목표값은 대체하지 않았다.</p>
+<footer><span>Human Worldmodel · CADENCE</span><span>2 / 7</span></footer></section>
+<section>
+<div class="folio"><span>연구 초안 32 · 동료 심사 전</span><span>방법</span></div>
+<h2>목표 측정을 입력에서 분리했다</h2>
+<p class="">속도 s에서 실측 심박을 h(s), 기본 모의 심박을 p(s)로 쓴다. 사람마다 같은 휴식 상태에서 각 속도를 따로 계산했다. 나이와 앉아서 잰 최소 안정 심박을 사용했다. 체력은 44 mL/kg/min, 체중은 72 kg, 키는 170 cm로 고정했다.</p>
+<p class="">전신 비교 화면과 같은 심박 계산으로 165–285초의 1초 간격 값을 사다리꼴 적분해 평균을 냈다. 입력용 오차 e는 두 느린 속도에서만 계산했다.</p>
+<div class="formula"><b>y = h(3) − h(2) &nbsp; · &nbsp; d = p(3) − p(2)<br>e(s) = h(s) − p(s)<br>M = [ e(1) + e(1.5) ] / 2 &nbsp; · &nbsp; D = e(1.5) − e(1)</b></div>
+<p class="">목표 y와 모의 차이 d 사이의 오차를 릿지 회귀로 추정했다. 기본 입력은 나이 A와 안정 심박 R이다. 추가 모형은 평균 오차 M과 오차의 변화 D도 사용한다. 3.5 mph에는 별도로 학습했다.</p>
+<table><caption>표 2. 표준화된 변수의 계수와 절편 (bpm)</caption><thead><tr><th scope="col">mph</th><th scope="col">입력</th><th scope="col">절편</th><th scope="col">A</th><th scope="col">R</th><th scope="col">M</th><th scope="col">D</th></tr></thead><tbody><tr><th scope="row">2 → 3</th><td>기본 회귀</td><td>4.756</td><td>0.919</td><td>1.505</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">2 → 3</th><td>심박 추가 회귀</td><td>4.756</td><td>0.865</td><td>1.379</td><td>1.260</td><td>−0.291</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>기본 회귀</td><td>11.120</td><td>0.873</td><td>1.521</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>심박 추가 회귀</td><td>11.120</td><td>0.573</td><td>1.092</td><td>2.776</td><td>−0.131</td></tr>
+</tbody></table>
+<p class="">각 변수에서 학습 평균을 빼고 학습 집단 표준편차로 나눴다. 학습자 수 n명에 대해 잔차 제곱합과 (n/4) × 기울기 제곱합을 최소화했다. 절편에는 벌점을 매기지 않았다. 예측 오차를 d에 더한 값을 그대로 평가했다.</p>
+<p class="">추가 비교식은 변화 없음, 젊은 집단의 평균 y, 기본 d, d에 학습 평균 오차를 더한 값, 평지 산소 요구량 식을 바꾼 결과다. 평가 집단에서 계수를 조정하지 않았다.</p>
+<p class="">학습 결과를 고정했다. 검증 집단별로 사람을 10,000번 복원추출해 백분위 95% 구간을 구했다. 주 분석에서 상한이 0보다 낮아야 개선으로 판정하기로 했다. 각 집단에서 입력 두 열을 묶어 2,000번 섞어 본 평균과의 차이는 짝을 유지한 효과를 살핀 보조 분석이다.</p>
+<footer><span>Human Worldmodel · CADENCE</span><span>3 / 7</span></footer></section>
+<section>
+<div class="folio"><span>연구 초안 32 · 동료 심사 전</span><span>예측 오차</span></div>
+<h2>개인별 변화량에 얼마나 가까웠나</h2>
+<p class="">절대 오차의 집단별 평균을 구하고 두 집단을 같은 비중으로 합쳤다. 작을수록 잘 맞는다. 두 번째 표는 같은 사람에서 뺀 오차 차이다.</p>
+<div class="explore" role="group" aria-label="속도 선택">
+<input type="radio" id="ko-first" name="ko-speed" checked>
+<input type="radio" id="ko-second" name="ko-speed">
+<div class="switch"><b>속도 선택</b><label for="ko-first">2 → 3 mph</label>
+<label for="ko-second">2 → 3.5 mph</label></div><div class="panel primary"><table><caption>2 → 3 mph · 평균 절대 오차 (bpm)</caption><thead><tr><th scope="col">예측</th><th scope="col">41–60</th><th scope="col">61–80</th><th scope="col">동일 가중</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>11.61</td><td>12.60</td><td>12.11</td></tr>
+<tr><th scope="row">학습 평균</th><td>3.23</td><td>2.87</td><td>3.05</td></tr>
+<tr><th scope="row">기본 모형</th><td>5.51</td><td>6.91</td><td>6.21</td></tr>
+<tr><th scope="row">평균 오차 보정</th><td>3.24</td><td>3.21</td><td>3.23</td></tr>
+<tr><th scope="row">평지 산소식</th><td>3.61</td><td>4.43</td><td>4.02</td></tr>
+<tr><th scope="row">기본 회귀</th><td>4.02</td><td>4.40</td><td>4.21</td></tr>
+<tr><th scope="row">심박 추가 회귀</th><td>4.03</td><td>4.54</td><td>4.29</td></tr>
+</tbody></table><table><caption>두 가지 오차 차이 (bpm)</caption><thead><tr><th scope="col">나이</th><th scope="col">추가 − 기본 [95%]</th><th scope="col">짝 − 섞기</th></tr></thead><tbody><tr><th scope="row">41–60</th><td>+0.013 [−0.259, +0.301]</td><td>−0.133</td></tr>
+<tr><th scope="row">61–80</th><td>+0.145 [−0.201, +0.499]</td><td>−0.146</td></tr>
+</tbody></table></div><div class="panel secondary"><table><caption>2 → 3.5 mph · 평균 절대 오차 (bpm)</caption><thead><tr><th scope="col">예측</th><th scope="col">41–60</th><th scope="col">61–80</th><th scope="col">동일 가중</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>21.99</td><td>23.02</td><td>22.51</td></tr>
+<tr><th scope="row">학습 평균</th><td>5.76</td><td>4.60</td><td>5.18</td></tr>
+<tr><th scope="row">기본 모형</th><td>12.54</td><td>14.26</td><td>13.40</td></tr>
+<tr><th scope="row">평균 오차 보정</th><td>5.76</td><td>4.80</td><td>5.28</td></tr>
+<tr><th scope="row">평지 산소식</th><td>6.93</td><td>7.89</td><td>7.41</td></tr>
+<tr><th scope="row">기본 회귀</th><td>6.06</td><td>5.24</td><td>5.65</td></tr>
+<tr><th scope="row">심박 추가 회귀</th><td>6.24</td><td>5.50</td><td>5.87</td></tr>
+</tbody></table><table><caption>두 가지 오차 차이 (bpm)</caption><thead><tr><th scope="col">나이</th><th scope="col">추가 − 기본 [95%]</th><th scope="col">짝 − 섞기</th></tr></thead><tbody><tr><th scope="row">41–60</th><td>+0.183 [−0.445, +0.818]</td><td>−0.066</td></tr>
+<tr><th scope="row">61–80</th><td>+0.262 [−0.492, +1.039]</td><td>+0.094</td></tr>
+</tbody></table></div></div>
+<p class="note">추가 입력의 오차 차이는 주 분석에서 +0.079 [−0.141, +0.307], 추가 분석에서 +0.222 [−0.272, +0.730] bpm이었다. 두 구간 모두 0을 포함했다.</p>
+<footer><span>Human Worldmodel · CADENCE</span><span>4 / 7</span></footer></section>
+<section>
+<div class="folio"><span>연구 초안 32 · 동료 심사 전</span><span>다른 지표</span></div>
+<h2>속도별 오차와 변화량 오차는 다르다</h2>
+<table><caption>표 3. 기본 심박 모형의 평균 절대 오차 (bpm)</caption><thead><tr><th scope="col">mph</th><th scope="col">나이</th><th scope="col">느린 쪽</th><th scope="col">빠른 쪽</th><th scope="col">변화량</th></tr></thead><tbody><tr><th scope="row">2 → 3</th><td>41–60</td><td>6.59</td><td>9.16</td><td>5.51</td></tr>
+<tr><th scope="row">2 → 3</th><td>61–80</td><td>6.65</td><td>11.71</td><td>6.91</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>41–60</td><td>6.69</td><td>14.46</td><td>12.54</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>61–80</td><td>6.43</td><td>18.19</td><td>14.26</td></tr>
+</tbody></table>
+<p class="">심박과 별도의 보행 자료에서 두 목표 속도를 모두 마친 사람만 골랐다. 느린 입력 단계는 요구하지 않았다. 수작업으로 센 걸음과 간접열량측정으로 얻은 산소 섭취량을 비교했다. 편향은 모의 평균에서 실측 평균을 뺀 값이다.</p>
+<table><caption>표 4. 분당 걸음 수 변화</caption><thead><tr><th scope="col">mph</th><th scope="col">나이</th><th scope="col">n</th><th scope="col">실측</th><th scope="col">모의</th><th scope="col">편향</th><th scope="col">MAE</th></tr></thead><tbody><tr><th scope="row">2 → 3</th><td>21–40</td><td>74</td><td>17.50</td><td>18.55</td><td>+1.05</td><td>2.82</td></tr>
+<tr><th scope="row">2 → 3</th><td>41–60</td><td>78</td><td>17.50</td><td>18.52</td><td>+1.02</td><td>2.91</td></tr>
+<tr><th scope="row">2 → 3</th><td>61–80</td><td>62</td><td>16.32</td><td>18.73</td><td>+2.41</td><td>3.37</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>21–40</td><td>69</td><td>24.93</td><td>25.88</td><td>+0.96</td><td>3.30</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>41–60</td><td>73</td><td>24.39</td><td>25.75</td><td>+1.36</td><td>3.83</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>61–80</td><td>47</td><td>23.85</td><td>26.02</td><td>+2.17</td><td>4.03</td></tr>
+</tbody></table>
+<table><caption>표 5. 산소 섭취 변화 (mL/kg/min)</caption><thead><tr><th scope="col">mph</th><th scope="col">나이</th><th scope="col">n</th><th scope="col">실측</th><th scope="col">모의</th><th scope="col">편향</th><th scope="col">MAE</th></tr></thead><tbody><tr><th scope="row">2 → 3</th><td>21–40</td><td>74</td><td>3.95</td><td>2.66</td><td>−1.29</td><td>1.38</td></tr>
+<tr><th scope="row">2 → 3</th><td>41–60</td><td>78</td><td>3.76</td><td>2.66</td><td>−1.10</td><td>1.15</td></tr>
+<tr><th scope="row">2 → 3</th><td>61–80</td><td>62</td><td>3.51</td><td>2.66</td><td>−0.85</td><td>0.94</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>21–40</td><td>69</td><td>6.98</td><td>3.99</td><td>−2.99</td><td>3.04</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>41–60</td><td>73</td><td>6.97</td><td>3.99</td><td>−2.98</td><td>2.98</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>61–80</td><td>47</td><td>6.39</td><td>3.99</td><td>−2.40</td><td>2.44</td></tr>
+</tbody></table>
+<p class="sources">분당 걸음은 실측 키를 사용했다. 기본 산소식의 모의 평균은 같은 창에서 계산했다. 젊은 집단은 보행식 개발에 쓰였다. 심박과 보행 표를 개인 단위로 합치지 않았다.</p>
+<footer><span>Human Worldmodel · CADENCE</span><span>5 / 7</span></footer></section>
+<section>
+<div class="folio"><span>연구 초안 32 · 동료 심사 전</span><span>해석</span></div>
+<h2>한 숫자가 두 회귀식보다 정확했다</h2>
+<p class="">주 분석에서 젊은 집단의 평균 증가량은 11.81 bpm이었다. 두 평가 집단의 평균은 각각 11.61과 12.60 bpm이었다. 이처럼 평균이 가까우면 개인별 추정치의 추가 변동이 절대 오차를 오히려 키울 수 있다.</p>
+<p class="">추가 회귀의 평균 절대 오차에서 학습 평균 방식의 오차를 빼면 +1.24 [+0.58, +1.87] bpm이었다. 같은 모형을 기본 시뮬레이션과 비교하면 −1.92 [−3.04, −0.81] bpm이었다. 비교 대상을 바꾸면 결론의 방향도 바뀐다.</p>
+<h2>심박까지 오차가 전달됐을까?</h2>
+<p class="">시속 2마일에서 3.5마일로 올렸을 때 61–80세의 평균 심박 변화는 실측 23.02, 기본 모의 8.76 bpm이었다. 같은 나이 구간의 산소 섭취 변화는 실측 6.39, 모의 3.99 mL/kg/min이었다. 두 자료의 표본 수는 36명과 47명으로 다르다.</p>
+<p class="">산소 요구량의 증가를 작게 계산하면 심박 반응도 작을 수 있다. 그러나 같은 사람 안에서 오차가 이어졌는지 이 표로는 알 수 없다. 체력 고정, 회복 상태와 운동 순서도 영향을 줄 수 있다.</p>
+<h2>다음 검증</h2>
+<p class="">다른 기관에서 운동 순서를 무작위로 배정하고, 같은 사람의 휴식 회복을 확인한 후 속도마다 산소 섭취와 심박을 함께 측정한 자료가 필요하다. 기본식과 대체 산소식, 학습 평균을 고정해 두 결과의 오차를 따로 비교할 수 있다.</p>
+<p class="note">이 결과로 개인의 심박을 바꾸지 않았다. 증가량의 평균을 개인에게 더하거나, 혈당·질환·경사 보행·달리기·야외 운동으로 결론을 넓힐 수 없다.</p>
+<footer><span>Human Worldmodel · CADENCE</span><span>6 / 7</span></footer></section>
+<section>
+<div class="folio"><span>연구 초안 32 · 동료 심사 전</span><span>범위와 재현</span></div>
+<h2>평가를 시작한 시점</h2>
+<p class="">같은 연구의 공개 파일로 앞서 절대 심박과 보행식을 살폈다. 연령별 오차와 고령층 코드 문제도 알고 있었다. 이번에는 두 속도의 차이를 계산하기 전에 계획을 저장소에 남겼다. 외부 사전 등록이나 새 기관의 검증은 없었다.</p>
+<p class="">참여자는 속도를 올리며 걸었고 중간에 2분간 서서 쉬었다. 모의 보행은 매번 휴식에서 출발한다. 두 분석 모두 빠른 단계까지 마친 참여자에게 한정된다. 오차 구간은 다른 훈련 표본으로 다시 맞추거나 새 기관에서 평가할 때의 불확실성을 담지 않는다.</p>
+<h2>공개 자료와 정정문</h2>
+<div class="references"><p>McAvoy et al. · 심박 · <a href="https://doi.org/10.1186/s12966-021-01096-w">21–60 (2021)</a> · <a href="https://doi.org/10.1186/s12966-022-01295-z">정정 (2022)</a> · <a href="https://doi.org/10.1186/s12966-023-01543-w">61–85 (2023)</a></p><p>Tudor-Locke et al. · 보행 · <a href="https://doi.org/10.1186/s12966-019-0769-6">21–40 (2019)</a> · <a href="https://doi.org/10.1186/s12966-020-01045-z">41–60 (2020)</a> · <a href="https://doi.org/10.1186/s12966-021-01199-4">61–85 (2021)</a></p></div>
+<p class="">International Journal of Behavioral Nutrition and Physical Activity에 실린 CADENCE-Adults 보충 표를 변환해 집계했다. 2022년 정정문은 초록의 강도 분류 경계값에 관한 것이다. 여기서는 수치형 관찰값을 썼다.</p>
+<h2>같은 결과를 얻으려면</h2>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/f1533977c6139483d66ede5e57238bd7560e9c9c/tools/evidence/PACE_PAIR_PROTOCOL.md">분석 계획</a><a href="https://github.com/yj-yu/human-worldmodel/blob/ef3cf17c7ca602c0c98fdeb3b89da1b3fbe504b6/tools/evidence/PACE_PAIR.md">계산과 해석</a><a href="https://github.com/yj-yu/human-worldmodel/blob/ef3cf17c7ca602c0c98fdeb3b89da1b3fbe504b6/tools/evidence/pace_pair_results.json">집계 결과와 계수</a><a href="https://github.com/yj-yu/human-worldmodel/blob/ef3cf17c7ca602c0c98fdeb3b89da1b3fbe504b6/tools/evidence/pace_pair.py">학습과 재표집</a><a href="https://github.com/yj-yu/human-worldmodel/blob/ef3cf17c7ca602c0c98fdeb3b89da1b3fbe504b6/tools/evidence/pace_pair.cjs">두 보행 계산</a><a href="https://github.com/yj-yu/human-worldmodel/blob/ef3cf17c7ca602c0c98fdeb3b89da1b3fbe504b6/tools/evidence/WALKING.md">자료 출처와 재현</a></div>
+<p class="">자료 파일 다섯 개를 저장소 밖에 두고 파일 지문을 확인한다. 아래 명령은 학습부터 집계까지 다시 실행한다. 별도 계산에서도 네 검증 조합의 계수와 일곱 방법의 평균·편향·평균 절대 오차가 반올림 전 10⁻⁸ 이내로 일치했다.</p>
+<p class="code"><code>python tools/evidence/pace_pair.py /path/to/files --check</code></p>
+<p class="sources">연구 초안 · 미투고 · 동료 심사 전. 3D의 두 몸은 가상 프로필로 계산한다. 연구 참여자의 몸을 재현하지 않는다.</p>
+<footer><span>Human Worldmodel · CADENCE</span><span>7 / 7</span></footer></section></article>
+<article lang="en"><section>
+<div class="folio"><span>Draft 32 · Before peer review</span><span>Summary</span></div>
+<h1>Can two easy walks help predict a pulse change at faster speeds?</h1>
+<p class="lead">We predicted the difference in one person’s heart rate between 2 and 3 mph. Adding pulse readings from 1 and 1.5 mph did not clearly reduce error.</p>
+<h2>The comparator changes the answer</h2>
+<p class="">We trained on 74 adults aged 21–40. We evaluated two other age bands in the same study, ages 41–60 (76 people) and 61–80 (44 people), with equal weights. Mean absolute error was 4.21 bpm for a regression using age and resting pulse. Adding the two readings gave 4.29 bpm.</p>
+<figure><svg class="forest" role="img" aria-label="MAE of the added-pulse model minus each of three controls" viewBox="0 0 566 198"><path d="M115 8V169" class="grid"/><text x="115" y="190" text-anchor="middle">−3</text><path d="M187 8V169" class="grid"/><text x="187" y="190" text-anchor="middle">−2</text><path d="M259 8V169" class="grid"/><text x="259" y="190" text-anchor="middle">−1</text><path d="M331 8V169" class="origin"/><text x="331" y="190" text-anchor="middle">0</text><path d="M403 8V169" class="grid"/><text x="403" y="190" text-anchor="middle">1</text><path d="M475 8V169" class="grid"/><text x="475" y="190" text-anchor="middle">2</text><text x="0" y="38">Default</text><g class="usual"><path class="ci" d="M112.13 33H272.77"/><path class="end" d="M112.13 27v12 M272.77 27v12"/><circle cx="192.42" cy="33" r="5.5"/></g><text class="axis" x="563" y="38" text-anchor="end">−1.92</text><text x="0" y="92">Base ridge</text><g class="slow"><path class="ci" d="M320.86 87H353.07"/><path class="end" d="M320.86 81v12 M353.07 81v12"/><circle cx="336.69" cy="87" r="5.5"/></g><text class="axis" x="563" y="92" text-anchor="end">+0.08</text><text x="0" y="146">Training mean</text><g class="usual"><path class="ci" d="M372.53 141H465.54"/><path class="end" d="M372.53 135v12 M465.54 135v12"/><circle cx="420.09" cy="141" r="5.5"/></g><text class="axis" x="563" y="146" text-anchor="end">+1.24</text></svg><figcaption>Figure 1. At 2 → 3 mph, subtract each comparator’s mean absolute error from the added-pulse error. Left favours added pulse. Lines give paired 95% bootstrap intervals in bpm.</figcaption></figure>
+<p class="note">The primary difference in error was +0.079 [−0.141, +0.307] bpm. Predicting the training group’s mean change gave 3.05 bpm, the lowest error of seven rules.</p>
+<div class="actions"><a href="../#world/motion/compare/evidence">Replay the pair in 3D ↗</a><a href="../#world/motion/compare">Compare my own schedules ↗</a></div>
+<footer><span>Human Worldmodel · CADENCE</span><span>1 / 7</span></footer></section>
+<section>
+<div class="folio"><span>Draft 32 · Before peer review</span><span>Sample</span></div>
+<h2>Compare two stages in the same walker</h2>
+<p class="">We reanalysed the public CADENCE-Adults tables. Each level treadmill stage lasted five minutes. We used the chest-strap mean during seconds 165–285 and subtracted the slower target value from the faster one for each person.</p>
+<p class="">Each walker needed both easy input stages and both targets. The primary contrast was 3.22 → 4.83 km/h. The secondary contrast was 3.22 → 5.63 km/h. We used 1 mph = 1.609344 km/h in calculations.</p>
+<table><caption>Table 1. Recorded changes and default model means (bpm)</caption><thead><tr><th scope="col">mph</th><th scope="col">Age</th><th scope="col">n</th><th scope="col">Mean</th><th scope="col">P10 / P50 / P90</th><th scope="col">Model</th></tr></thead><tbody><tr><th scope="row">2 → 3</th><td>21–40</td><td>74</td><td>11.81</td><td>7.6 / 11.4 / 16.6</td><td>—</td></tr>
+<tr><th scope="row">2 → 3</th><td>41–60</td><td>76</td><td>11.61</td><td>6.7 / 11.7 / 16.7</td><td>6.29</td></tr>
+<tr><th scope="row">2 → 3</th><td>61–80</td><td>44</td><td>12.60</td><td>8.0 / 11.9 / 17.9</td><td>5.76</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>21–40</td><td>70</td><td>21.78</td><td>15.1 / 21.2 / 29.8</td><td>—</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>41–60</td><td>71</td><td>21.99</td><td>12.9 / 21.3 / 30.6</td><td>9.45</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>61–80</td><td>36</td><td>23.02</td><td>15.8 / 22.6 / 32.4</td><td>8.76</td></tr>
+</tbody></table>
+<p class="sources">The last column is for the two evaluation groups. Ages 21–40 provided training. Percentiles describe selected observations. The two comparisons share participants and the 2 mph endpoint.</p>
+<h2>Checking participant codes</h2>
+<p class="">In the 21–60 file, 155 of 156 codes passed range checks. The 550 rows in the 61–85 file contained 97 codes and five repeated speed rows. Only 60 codes had consistent age, height, weight and resting pulse along with the required half-mph sequence.</p>
+<p class="">In the older file, 55 remained within profile limits. We required ages 21–80 and resting pulse of 40–105 bpm. We excluded ambiguous codes as a whole and left missing outcomes unfilled.</p>
+<footer><span>Human Worldmodel · CADENCE</span><span>2 / 7</span></footer></section>
+<section>
+<div class="folio"><span>Draft 32 · Before peer review</span><span>Methods</span></div>
+<h2>Keep both outcome measurements out of the inputs</h2>
+<p class="">Let h(s) be recorded pulse and p(s) the default simulation at speed s. We started each stage separately from rest with the participant’s age and minimum seated pulse. Fitness was fixed at 44 mL/kg/min, mass at 72 kg and height at 170 cm.</p>
+<p class="">We averaged seconds 165–285 from the two-body cardiac clock by one-second trapezoids. Only the two easy stages supplied measured residuals e.</p>
+<div class="formula"><b>y = h(3) − h(2) &nbsp; · &nbsp; d = p(3) − p(2)<br>e(s) = h(s) − p(s)<br>M = [ e(1) + e(1.5) ] / 2 &nbsp; · &nbsp; D = e(1.5) − e(1)</b></div>
+<p class="">Ridge regression estimated the residual y − d. Both fits used age A and resting pulse R. The larger fit also used mean residual M and residual difference D. We fitted separate rules for the 3.5 mph endpoint.</p>
+<table><caption>Table 2. Intercepts and slopes on standardised inputs (bpm)</caption><thead><tr><th scope="col">mph</th><th scope="col">Rule</th><th scope="col">Int.</th><th scope="col">A</th><th scope="col">R</th><th scope="col">M</th><th scope="col">D</th></tr></thead><tbody><tr><th scope="row">2 → 3</th><td>Base ridge</td><td>4.756</td><td>0.919</td><td>1.505</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">2 → 3</th><td>Added pulse</td><td>4.756</td><td>0.865</td><td>1.379</td><td>1.260</td><td>−0.291</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>Base ridge</td><td>11.120</td><td>0.873</td><td>1.521</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>Added pulse</td><td>11.120</td><td>0.573</td><td>1.092</td><td>2.776</td><td>−0.131</td></tr>
+</tbody></table>
+<p class="">We subtracted each training mean and divided by the training population standard deviation. For n training people we minimised squared error sum plus n/4 times the sum of squared slopes, leaving the intercept free. We added the estimated residual to d without clipping.</p>
+<p class="">Five controls predict zero, the young group’s mean y, the default d, d plus its mean training residual, or d after substituting the level walking oxygen equation. We made no adjustments in evaluation groups.</p>
+<p class="">We fixed the trained rules and resampled people within each evaluation band 10,000 times for 95% percentile intervals. The primary gain criterion required the upper bound below zero. As a diagnostic we subtracted the average error after 2,000 joint shuffles of the two extra inputs within each band from the matched error.</p>
+<footer><span>Human Worldmodel · CADENCE</span><span>3 / 7</span></footer></section>
+<section>
+<div class="folio"><span>Draft 32 · Before peer review</span><span>Errors</span></div>
+<h2>How close was each predicted change?</h2>
+<p class="">Compute each band’s mean absolute error, then weight the bands equally. Lower is better. The second table for each pair compares errors on the same people.</p>
+<div class="explore" role="group" aria-label="Speed pair">
+<input type="radio" id="en-first" name="en-speed" checked>
+<input type="radio" id="en-second" name="en-speed">
+<div class="switch"><b>Speed pair</b><label for="en-first">2 → 3 mph</label>
+<label for="en-second">2 → 3.5 mph</label></div><div class="panel primary"><table><caption>2 → 3 mph · Mean absolute error (bpm)</caption><thead><tr><th scope="col">Rule</th><th scope="col">41–60</th><th scope="col">61–80</th><th scope="col">Equal</th></tr></thead><tbody><tr><th scope="row">No change</th><td>11.61</td><td>12.60</td><td>12.11</td></tr>
+<tr><th scope="row">Training mean</th><td>3.23</td><td>2.87</td><td>3.05</td></tr>
+<tr><th scope="row">Default</th><td>5.51</td><td>6.91</td><td>6.21</td></tr>
+<tr><th scope="row">Mean correction</th><td>3.24</td><td>3.21</td><td>3.23</td></tr>
+<tr><th scope="row">Level cost</th><td>3.61</td><td>4.43</td><td>4.02</td></tr>
+<tr><th scope="row">Base ridge</th><td>4.02</td><td>4.40</td><td>4.21</td></tr>
+<tr><th scope="row">Added pulse</th><td>4.03</td><td>4.54</td><td>4.29</td></tr>
+</tbody></table><table><caption>Two error comparisons (bpm)</caption><thead><tr><th scope="col">Age</th><th scope="col">Added − base [95%]</th><th scope="col">Matched − shuffled</th></tr></thead><tbody><tr><th scope="row">41–60</th><td>+0.013 [−0.259, +0.301]</td><td>−0.133</td></tr>
+<tr><th scope="row">61–80</th><td>+0.145 [−0.201, +0.499]</td><td>−0.146</td></tr>
+</tbody></table></div><div class="panel secondary"><table><caption>2 → 3.5 mph · Mean absolute error (bpm)</caption><thead><tr><th scope="col">Rule</th><th scope="col">41–60</th><th scope="col">61–80</th><th scope="col">Equal</th></tr></thead><tbody><tr><th scope="row">No change</th><td>21.99</td><td>23.02</td><td>22.51</td></tr>
+<tr><th scope="row">Training mean</th><td>5.76</td><td>4.60</td><td>5.18</td></tr>
+<tr><th scope="row">Default</th><td>12.54</td><td>14.26</td><td>13.40</td></tr>
+<tr><th scope="row">Mean correction</th><td>5.76</td><td>4.80</td><td>5.28</td></tr>
+<tr><th scope="row">Level cost</th><td>6.93</td><td>7.89</td><td>7.41</td></tr>
+<tr><th scope="row">Base ridge</th><td>6.06</td><td>5.24</td><td>5.65</td></tr>
+<tr><th scope="row">Added pulse</th><td>6.24</td><td>5.50</td><td>5.87</td></tr>
+</tbody></table><table><caption>Two error comparisons (bpm)</caption><thead><tr><th scope="col">Age</th><th scope="col">Added − base [95%]</th><th scope="col">Matched − shuffled</th></tr></thead><tbody><tr><th scope="row">41–60</th><td>+0.183 [−0.445, +0.818]</td><td>−0.066</td></tr>
+<tr><th scope="row">61–80</th><td>+0.262 [−0.492, +1.039]</td><td>+0.094</td></tr>
+</tbody></table></div></div>
+<p class="note">Adding the pulse inputs changed error by +0.079 [−0.141, +0.307] in the primary test and +0.222 [−0.272, +0.730] bpm in the secondary test. Both intervals crossed zero.</p>
+<footer><span>Human Worldmodel · CADENCE</span><span>4 / 7</span></footer></section>
+<section>
+<div class="folio"><span>Draft 32 · Before peer review</span><span>Other signals</span></div>
+<h2>Levels and changes answer different questions</h2>
+<table><caption>Table 3. Default heart rate MAE (bpm)</caption><thead><tr><th scope="col">mph</th><th scope="col">Age</th><th scope="col">Slower</th><th scope="col">Faster</th><th scope="col">Change</th></tr></thead><tbody><tr><th scope="row">2 → 3</th><td>41–60</td><td>6.59</td><td>9.16</td><td>5.51</td></tr>
+<tr><th scope="row">2 → 3</th><td>61–80</td><td>6.65</td><td>11.71</td><td>6.91</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>41–60</td><td>6.69</td><td>14.46</td><td>12.54</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>61–80</td><td>6.43</td><td>18.19</td><td>14.26</td></tr>
+</tbody></table>
+<p class="">We used separate gait tables, requiring both target speeds and no easy inputs. Outcomes were manually counted steps and oxygen uptake from indirect calorimetry. Bias is the model mean minus the observed mean.</p>
+<table><caption>Table 4. Cadence change (steps/min)</caption><thead><tr><th scope="col">mph</th><th scope="col">Age</th><th scope="col">n</th><th scope="col">Data</th><th scope="col">Model</th><th scope="col">Bias</th><th scope="col">MAE</th></tr></thead><tbody><tr><th scope="row">2 → 3</th><td>21–40</td><td>74</td><td>17.50</td><td>18.55</td><td>+1.05</td><td>2.82</td></tr>
+<tr><th scope="row">2 → 3</th><td>41–60</td><td>78</td><td>17.50</td><td>18.52</td><td>+1.02</td><td>2.91</td></tr>
+<tr><th scope="row">2 → 3</th><td>61–80</td><td>62</td><td>16.32</td><td>18.73</td><td>+2.41</td><td>3.37</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>21–40</td><td>69</td><td>24.93</td><td>25.88</td><td>+0.96</td><td>3.30</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>41–60</td><td>73</td><td>24.39</td><td>25.75</td><td>+1.36</td><td>3.83</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>61–80</td><td>47</td><td>23.85</td><td>26.02</td><td>+2.17</td><td>4.03</td></tr>
+</tbody></table>
+<table><caption>Table 5. Oxygen uptake change (mL/kg/min)</caption><thead><tr><th scope="col">mph</th><th scope="col">Age</th><th scope="col">n</th><th scope="col">Data</th><th scope="col">Model</th><th scope="col">Bias</th><th scope="col">MAE</th></tr></thead><tbody><tr><th scope="row">2 → 3</th><td>21–40</td><td>74</td><td>3.95</td><td>2.66</td><td>−1.29</td><td>1.38</td></tr>
+<tr><th scope="row">2 → 3</th><td>41–60</td><td>78</td><td>3.76</td><td>2.66</td><td>−1.10</td><td>1.15</td></tr>
+<tr><th scope="row">2 → 3</th><td>61–80</td><td>62</td><td>3.51</td><td>2.66</td><td>−0.85</td><td>0.94</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>21–40</td><td>69</td><td>6.98</td><td>3.99</td><td>−2.99</td><td>3.04</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>41–60</td><td>73</td><td>6.97</td><td>3.99</td><td>−2.98</td><td>2.98</td></tr>
+<tr><th scope="row">2 → 3.5</th><td>61–80</td><td>47</td><td>6.39</td><td>3.99</td><td>−2.40</td><td>2.44</td></tr>
+</tbody></table>
+<p class="sources">Cadence used recorded height. Simulated oxygen used the same averaging window. The young group contributed to gait model development. We did not link individuals across heart and gait tables.</p>
+<footer><span>Human Worldmodel · CADENCE</span><span>5 / 7</span></footer></section>
+<section>
+<div class="folio"><span>Draft 32 · Before peer review</span><span>Interpretation</span></div>
+<h2>A single number beat both regressions</h2>
+<p class="">The young group’s primary mean increase was 11.81 bpm. Evaluation means were 11.61 and 12.60 bpm. With group centres this close, extra variation from individual estimates can increase absolute error.</p>
+<p class="">Subtracting the training mean rule’s error from the added-pulse model’s error gave +1.24 [+0.58, +1.87] bpm. Against the default simulation the same comparison gave −1.92 [−3.04, −0.81] bpm. The direction depends on the comparator.</p>
+<h2>Could the gap begin upstream?</h2>
+<p class="">At 2 → 3.5 mph, the 61–80 group’s mean pulse change was 23.02 bpm, against 8.76 in the model. Mean oxygen change in this age band was 6.39 mL/kg/min, against 3.99 in the model. The samples had 36 and 47 people respectively.</p>
+<p class="">Underestimating oxygen demand could attenuate the pulse response. The separate tables cannot show whether both errors occurred in the same person. Fixed fitness, recovery and exercise order may also matter.</p>
+<h2>A test that could discriminate</h2>
+<p class="">A useful external study would randomise speed order, verify recovery and record oxygen and pulse together in the same people. Freeze both oxygen equations and the training mean, then evaluate each outcome separately.</p>
+<p class="note">The simulations retain the original pulse model. These comparisons do not support applying group offsets to individuals or generalising to glucose, disease, slopes, running or outdoor activity.</p>
+<footer><span>Human Worldmodel · CADENCE</span><span>6 / 7</span></footer></section>
+<section>
+<div class="folio"><span>Draft 32 · Before peer review</span><span>Scope</span></div>
+<h2>What was known before analysis</h2>
+<p class="">We previously examined absolute pulse and gait equations on these releases. We knew about age-specific errors and coding issues. The repository plan preceded scoring this paired question. It was neither externally registered nor evaluated at a new site.</p>
+<p class="">People walked in ascending order with two-minute standing breaks. Each simulation began from rest. Both analyses select those who reached the faster stage. Intervals exclude uncertainty from refitting on a new training sample or changing sites.</p>
+<h2>Public releases and correction</h2>
+<div class="references"><p>McAvoy et al. · Heart rate · <a href="https://doi.org/10.1186/s12966-021-01096-w">21–60 (2021)</a> · <a href="https://doi.org/10.1186/s12966-022-01295-z">Correction (2022)</a> · <a href="https://doi.org/10.1186/s12966-023-01543-w">61–85 (2023)</a></p><p>Tudor-Locke et al. · Gait · <a href="https://doi.org/10.1186/s12966-019-0769-6">21–40 (2019)</a> · <a href="https://doi.org/10.1186/s12966-020-01045-z">41–60 (2020)</a> · <a href="https://doi.org/10.1186/s12966-021-01199-4">61–85 (2021)</a></p></div>
+<p class="">We transformed and summarised CADENCE-Adults supplements from the International Journal of Behavioral Nutrition and Physical Activity. The 2022 correction addressed intensity thresholds in the abstract. We used continuous observations.</p>
+<h2>Reproducing the analysis</h2>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/f1533977c6139483d66ede5e57238bd7560e9c9c/tools/evidence/PACE_PAIR_PROTOCOL.md">Analysis plan</a><a href="https://github.com/yj-yu/human-worldmodel/blob/ef3cf17c7ca602c0c98fdeb3b89da1b3fbe504b6/tools/evidence/PACE_PAIR.md">Analysis notes</a><a href="https://github.com/yj-yu/human-worldmodel/blob/ef3cf17c7ca602c0c98fdeb3b89da1b3fbe504b6/tools/evidence/pace_pair_results.json">Results and coefficients</a><a href="https://github.com/yj-yu/human-worldmodel/blob/ef3cf17c7ca602c0c98fdeb3b89da1b3fbe504b6/tools/evidence/pace_pair.py">Training and resampling</a><a href="https://github.com/yj-yu/human-worldmodel/blob/ef3cf17c7ca602c0c98fdeb3b89da1b3fbe504b6/tools/evidence/pace_pair.cjs">Walking simulation</a><a href="https://github.com/yj-yu/human-worldmodel/blob/ef3cf17c7ca602c0c98fdeb3b89da1b3fbe504b6/tools/evidence/WALKING.md">Source files and setup</a></div>
+<p class="">Keep the five source files outside the repository and check their digests. This command reruns fitting and scoring. A separate calculation reproduced coefficients and all seven means, biases and MAEs across four evaluations to within 10⁻⁸ before rounding.</p>
+<p class="code"><code>python tools/evidence/pace_pair.py /path/to/files --check</code></p>
+<p class="sources">Unsubmitted draft · Before peer review. The two bodies use a simulated profile. No participant is depicted.</p>
+<footer><span>Human Worldmodel · CADENCE</span><span>7 / 7</span></footer></section></article>
+</body></html>

@@ -4,6 +4,8 @@
 
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
+**[실측 집단과 보행 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/evidence)** · `보행 실측 비교 보여줘`로 연 뒤 3.22 km/h와 4.83 또는 5.63 km/h에서 두 몸의 심박·걸음·산소 섭취를 비교하세요. [연구 초안 32](https://yj-yu.github.io/human-worldmodel/research/pace.html)에 실제 관찰값과 모형의 오차를 공개했습니다.
+
 **[두 전신 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare)** · `시속 5km로 5분 걷고 휴식과 비교해줘`를 입력하세요. 두 몸을 함께 돌려 보거나 B의 속도만 바꿔 심박, 걸음 수, 혈당 차이를 확인하세요. [비교 방법과 한계](docs/99-motion-compare.md)
 
 **[실시간 전신](https://yj-yu.github.io/human-worldmodel/#world/motion)** · `시속 5km로 5분 걷고 실시간 전신 보여줘`를 입력하고 근육과 골격을 번갈아 보세요. 발을 멈춘 뒤 심장과 폐가 어떤 속도로 느려지는지 같은 몸에서 [초 단위로 확인합니다](docs/95-live-motion.md).

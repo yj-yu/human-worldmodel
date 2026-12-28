@@ -3,6 +3,8 @@
 (function (S) {
   'use strict';
   const M = S.MotionCompare,
+    T = S.PacePair,
+    E = S.PacePairView,
     P = S.LiveMotionPlot,
     V = S.WorldView;
   const button = (key, label, html = label) => V.btn('mv-duo-' + key, label, html);
@@ -55,7 +57,7 @@
           label,
         ),
       )
-      .join('')}<small>km/h</small>
+      .join('')}${E.choices(t)}<small>km/h</small>
    </div>
   </div>`;
   }
@@ -63,14 +65,15 @@
     const clear = t('한 몸으로 돌아가기', 'Back to one body');
     const speed = t('B의 속도', 'Speed in B');
     return `<div id="wcmp-board" hidden>
-   <header><b>${t('두 전신 비교', 'Compare motion')}</b>${button('close', clear, V.icon('close'))}</header>
+   <header><b>${t('두 전신 비교', 'Compare motion')}</b>${button('evidence', t('공개 실측 집단과 비교', 'Compare with public observations'), t('실측 비교', 'Study'))}${button('close', clear, V.icon('close'))}</header>
+   ${E.header(t)}<div class="wcmp-personal">
    <div class="wcmp-summary"><span>A</span><strong id="wcmp-a-info"></strong><small>${t('원래 일정', 'Original')}</small></div>
    <div class="wcmp-summary"><span>B</span><strong id="wcmp-b-info"></strong><small>${t('변경한 조건', 'Alternative')}</small></div>
    <div id="wcmp-method">${Object.entries(kinds(t))
      .map(([k, label]) => button(k, label))
      .join('')}</div>
    <div id="wcmp-pace"><label for="wmv-duo-speed">${speed}</label><strong id="wcmp-speed"></strong><input type="range" id="wmv-duo-speed" step=".1" aria-label="${speed}"></div>
-   <div id="wcmp-bout"></div>
+   <div id="wcmp-bout"></div></div>
    <div class="wcmp-choice"><select id="wmv-duo-signal" aria-label="${t('그래프 항목', 'Graph signal')}">${Object.entries(
      metrics(t),
    )
@@ -79,7 +82,7 @@
    <div class="wcmp-readout">${['a', 'b', 'delta'].map((k, i) => `<div><small>${['A', 'B', 'B − A'][i]}</small><b id="wcmp-${k}-now"></b></div>`).join('')}</div>
    <div class="wcmp-graph"><div id="wcmp-plot"></div><input type="range" id="wmv-duo-seek" step=".1" aria-label="${t('두 곡선의 시각', 'Time on both curves')}"></div>
    <div class="wcmp-endpoints"><span id="wcmp-from"></span><small id="wcmp-unit"></small><span id="wcmp-to"></span></div>
-   <div id="wcmp-jump">${button('zero', t('종료', 'Stop'))}${button('half', '+30' + t('분', 'm'))}${button('hour', '+1h')}${button('two', '+2h')}</div>
+   ${E.board(t)}<div class="wcmp-personal"><div id="wcmp-jump">${button('zero', t('종료', 'Stop'))}${button('half', '+30' + t('분', 'm'))}${button('hour', '+1h')}${button('two', '+2h')}</div>
    <div class="wcmp-window"><p id="wcmp-interval"></p>${button('range', t('그래프 시간 범위 전환', 'Change chart time range'), '<span id="wcmp-window"></span>')}</div>
    <div class="wcmp-table" role="group" aria-label="${t('비교할 수치', 'Quantities')}">
      <div><small>${t('지표 선택', 'Select')}</small><b>A</b><b>B</b><b>B − A</b></div>
@@ -91,10 +94,10 @@
    <p id="wcmp-poses"></p>
    <p>${t('자세는 가까운 속도의 공개 보행 자료에서 가져옵니다. 자세 사이 전환과 걸음 수는 추정합니다. 달리기에는 근전도가 없습니다. 모의값은 개인의 측정치나 치료 근거로 사용할 수 없습니다.', 'Poses use the nearest available public gait recordings. Transitions and step counts are estimated. Running has no EMG here. These simulations cannot establish individual effects or guide treatment.')}</p>
    </details>
-   ${button('csv', t('선택한 두 곡선 CSV', 'Export both curves'))}
+   </div>${button('csv', t('선택한 두 곡선 CSV', 'Export both curves'))}
   </div>`;
   }
-  function graph(el, m, key, span) {
+  function graph(el, m, key, span, study) {
     const minute = M.minute.includes(key) || key === 'cadence';
     const values = m.series(key, span.from, span.to);
     const all = values.flatMap((r) => r.slice(1));
@@ -118,6 +121,7 @@
       b = x(m.stop);
     el.innerHTML = `<svg viewBox="0 0 320 108" preserveAspectRatio="none" aria-hidden="true">
      <rect x="${a}" y="3" width="${b - a}" height="100" fill="#8eafcd" opacity=".096"/>
+     ${study ? `<rect x="${x(T.span[0])}" width="${x(T.span[1]) - x(T.span[0])}" y="3" height="100" fill="#be9bff" opacity=".17"/><path d="M${x(T.span[0])} 3V103 M${x(T.span[1])} 3V103" stroke="#cfbaff" stroke-dasharray="2 3"/>` : ''}
      <path d="M0 24H320M0 54H320M0 84H320" stroke="#345268" opacity=".51" stroke-dasharray="2 4"/>
      <path d="M${b} 3V104" stroke="#6c879d" stroke-dasharray="3 3"/>
      <path d="${path(0)}" stroke="var(--cmp-a)" fill="none" stroke-width="2"/>
@@ -158,6 +162,8 @@
       span = null,
       wide = null,
       handle = null,
+      study = null,
+      means = null,
       table = [];
     const active = () => !!model;
     const toggler = host.querySelector('[data-w="mv-duo"]');
@@ -169,17 +175,40 @@
     }
     function clear() {
       show(false);
-      model = row = cursor = day = session = span = handle = null;
+      model = row = cursor = day = session = span = handle = study = means = null;
+      setStudy(false);
       table = [];
       wide = null;
       key = 'hr';
+    }
+    function setStudy(on) {
+      root.dataset.study = panel.dataset.study = String(on);
+      if (!q('board')) return;
+      const label = on ? t('내 일정', 'My day') : t('실측 비교', 'Study');
+      say(btn('evidence'), label);
+      const help = on
+        ? t('내 일정 비교로 돌아가기', 'Return to my schedule')
+        : t('공개 실측 집단과 비교', 'Compare with public observations');
+      btn('evidence').setAttribute('aria-label', help);
+      btn('evidence').title = help;
+      press(btn('evidence'), on);
+      for (const el of [control('fast'), control('signal')]) {
+        for (const opt of el.options) opt.disabled = opt.hidden = on && !T.labels.includes(opt.value);
+      }
+    }
+    function report() {
+      if (study) E.render(host, t, study, key, means, meta);
+    }
+    function clockLabel(s) {
+      const value = P.time(day, s);
+      return study ? value.slice(3, 8) : value.slice(0, 5);
     }
     function plot() {
       const [name, unit] = meta[key];
       const full = (wide ?? M.minute.includes(key)) || row?.seconds > model.stop + 180;
       span.to = full ? model.to : Math.min(model.to, model.stop + 180);
       handle.max = String(span.to);
-      tag('to', P.time(day, span.to).slice(0, 5));
+      tag('to', clockLabel(span.to));
       tag('window', full ? t('운동 구간', 'Exercise') : t('2시간', '2 hours'));
       btn('range').hidden = model.to <= model.stop + 180;
       control('fast').value = control('signal').value = key;
@@ -196,18 +225,23 @@
           ? t('하루 시작부터 누적', 'Since day start')
           : t('현재 모의값', 'Simulated value');
       tag('interval', sampling + ' · ' + since);
-      cursor = graph(q('plot'), model, key, span);
+      cursor = graph(q('plot'), model, key, span, study);
+      report();
     }
-    function configure(run, clock, index, option, signal) {
+    function configure(run, clock, index, option, signal, evidence) {
       day = run;
       session = clock;
       model = M.compile(run, clock, index, option);
       row = null;
+      study = evidence ? { ...evidence } : null;
+      means = study ? T.means(model) : null;
+      setStudy(!!study);
       if (Object.hasOwn(meta, signal)) key = signal;
+      if (study && !T.labels.includes(key)) key = 'hr';
       span = { from: model.from, to: model.to };
       show(true);
       const { event, option: mode, start, stop } = model;
-      const time = (s) => P.time(day, s).slice(0, 5);
+      const time = clockLabel;
       for (const [side, effort] of [
         ['a', event],
         ['b', mode],
@@ -267,7 +301,7 @@
         wide = true;
         plot();
       }
-      const time = P.time(day, row.seconds, true);
+      const time = P.time(day, row.seconds, true).slice(study ? 3 : 0);
       if (handle.value !== String(row.seconds)) handle.value = String(row.seconds);
       handle.setAttribute('aria-valuetext', time);
       tag('at', time);
@@ -295,7 +329,7 @@
       cursor(row);
     }
     function channel(next) {
-      if (!Object.hasOwn(meta, next)) return false;
+      if (!Object.hasOwn(meta, next) || (study && !T.labels.includes(next))) return false;
       key = next;
       wide = null;
       plot();
@@ -309,6 +343,18 @@
     }
     function command(k, seek) {
       if (!model) return false;
+      if (study) {
+        if (k === 'study-middle' || k === 'study-older') {
+          study.band = k.slice(6);
+          report();
+          return true;
+        }
+        if (k === 'study-165' || k === 'study-285') {
+          seek(Number(k.slice(6)));
+          return true;
+        }
+        if (k !== 'csv') return false;
+      }
       const offsets = { zero: 0, half: 1800, hour: 3600, two: 7200 };
       if (k === 'range') {
         wide = span.to < model.to;
@@ -326,7 +372,10 @@
       }
       if (k === 'csv') {
         const csv = model.exportCsv(key, span.from, span.to);
-        S.WorldPanels.save(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'motion-' + key + '.csv');
+        S.WorldPanels.save(
+          new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+          (study ? 'treadmill-' + study.pair + '-' : 'motion-') + key + '.csv',
+        );
         return true;
       }
       if (Object.hasOwn(names, k)) adjust(k);
@@ -340,7 +389,7 @@
       if (!model) return false;
       if (el === handle) seek(el.valueAsNumber);
       else if (el === control('speed')) {
-        if (model.option.kind !== 'rest' && el.valueAsNumber !== model.option.amount)
+        if (!study && model.option.kind !== 'rest' && el.valueAsNumber !== model.option.amount)
           adjust(model.option.kind, el.valueAsNumber);
       } else if (el === control('signal') || el === control('fast')) return channel(el.value);
       else return false;
@@ -380,6 +429,7 @@
       if (!model || !row) return null;
       return {
         ...snapshot(),
+        ...(means ? { windowMean: { ...means[key] } } : {}),
         left: { ...row.left },
         right: { ...row.right },
         delta: { ...row.delta },
@@ -394,7 +444,14 @@
       };
     }
     function snapshot() {
-      return model ? { option: { ...model.option }, key, index: model.index } : null;
+      return model
+        ? {
+            option: { ...model.option },
+            key,
+            index: model.index,
+            ...(study ? { evidence: { ...study } } : {}),
+          }
+        : null;
     }
     return {
       active,

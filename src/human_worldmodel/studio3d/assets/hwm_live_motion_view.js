@@ -43,6 +43,7 @@
     return `<section id="w-move" hidden aria-label="${t('실시간 전신', 'Body in motion')}">
      <div class="wmv-top">
       <b>${ic('walk')}<span>${t('실시간 전신', 'Body in motion')}</span></b>
+      <div id="wmv-labtitle">${t('평지 5분 · 내 설정', 'Level walk · 5 min')}</div>
       <select id="wmv-bout" aria-label="${t('운동 구간 선택', 'Select exercise')}"></select>
       ${button('fit', t('시점 초기화 (0)', 'Reset camera (0)'), ic('reset'))}
       ${button('wide', t('화면 확장 또는 복귀', 'Toggle expanded view'), ic('focus'))}
@@ -140,6 +141,8 @@
     };
     let original,
       run = null,
+      source = null,
+      originalDay = null,
       session = null,
       index = null,
       range = null,
@@ -187,7 +190,7 @@
       ctl('duo').hidden = !avail;
       if (avail && pair) {
         const option = pair.index === index ? pair.option : null;
-        duo.configure(run, session, index, option, pair.key);
+        duo.configure(run, session, index, option, pair.key, pair.evidence);
         range.to = duo.model().to;
       } else duo.clear();
       const { from, to, bout, zero } = range;
@@ -207,6 +210,7 @@
       updateMinute();
     }
     function updateMinute() {
+      if (originalDay) return;
       const minute = Math.floor(seconds / 60);
       if (st.minute !== minute) {
         st.minute = minute;
@@ -214,9 +218,17 @@
       }
     }
     function init(preferred, saved, pair = duo.snapshot()) {
-      run = st.result.current;
-      session = M.compile(run);
+      source = st.result.current;
+      run = source;
       const selectEl = ui('bout');
+      if (pair?.evidence) {
+        const trial = S.PacePair.trial(source.person, pair.evidence.pair);
+        run = trial.run;
+        pair = { ...pair, index: 0, option: trial.option };
+        preferred = 0;
+      }
+      selectEl.disabled = !!pair?.evidence;
+      session = M.compile(run);
       selectEl.replaceChildren();
       for (const b of session.bouts) {
         const e = run.events[b.index];
@@ -237,6 +249,7 @@
     }
     function open(event, here) {
       actions.play(false);
+      originalDay = null;
       original = st.motion;
       st.motion = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       st.studyMode = 'liveMotion';
@@ -264,10 +277,12 @@
         following: follow.info(),
         support: sole.snapshot(),
         comparison: duo.snapshot(),
+        ...(originalDay ? { originalDay } : {}),
       };
     }
     function restore(saved) {
       pending = saved;
+      originalDay = saved.originalDay ?? null;
       ({ original, speed, layer, signal } = saved);
       st.motion = false;
       board.innerHTML = boardHTML(t, m);
@@ -294,11 +309,16 @@
       board.replaceChildren();
       ui('bout').replaceChildren();
       bars = [];
-      run = session = row = pending = range = cursor = strip = null;
+      source = originalDay = run = session = row = pending = range = cursor = strip = null;
     }
     function setDay(minute) {
       if (!active(st) || !range) return;
       st.motion = false;
+      if (originalDay) {
+        leaveStudy(false, 60 * minute);
+        actions.layersChanged();
+        return;
+      }
       const next = 60 * minute;
       if (next < range.from || next > range.to) select(null, next);
       seconds = next;
@@ -400,7 +420,7 @@
           change: t('속도 전환', 'Changing pace'),
           stop: t('멈추는 중', 'Stopping'),
         }[transition];
-      if (item) return eventName(bout.kind) + ' · ' + item.speed + ' km/h';
+      if (item) return eventName(bout.kind) + ' · ' + Number(item.speed.toFixed(2)) + ' km/h';
       if (bout) return eventName(bout.kind);
       return range.bout && seconds >= range.zero
         ? t('운동 후', 'After exercise')
@@ -434,10 +454,13 @@
       if (pending) {
         init(pending.index, pending.seconds, pending.comparison);
         pending = null;
-      } else if (run !== st.result.current) {
+      } else if (source !== st.result.current) {
         st.motion = false;
-        init(undefined);
-      } else if (st.minute !== Math.floor(seconds / 60)) setDay(st.minute);
+        if (originalDay) {
+          originalDay = { seconds: 60 * st.minute };
+          init(0, seconds);
+        } else init(undefined);
+      } else if (!originalDay && st.minute !== Math.floor(seconds / 60)) setDay(st.minute);
       const field = ui('field');
       head = field.offsetTop;
       foot = Math.max(0, root.clientHeight - head - field.offsetHeight);
@@ -447,7 +470,7 @@
       sceneKey = key;
       row = session.frame(seconds, layer === 'muscle');
       const state = row.state;
-      tag('time', P.time(run, seconds, true));
+      tag('time', P.time(run, seconds, true).slice(originalDay ? 3 : 0));
       tag('phase', (duo.active() ? 'A · ' : '') + phase());
       tag('delta', range.bout ? t('종료 ', 'Stop ') + P.delta(seconds - range.zero) : '');
       for (const key of ['second', 'graph']) {
@@ -572,13 +595,13 @@
             : Math.max(0.86, 1.5 * Math.abs(Math.sin(v.yaw)) + 0.49 * Math.abs(Math.cos(v.yaw)));
       const space = Math.max(0, h - head - foot);
       const pad = duo.active()
-        ? Math.min(38, space * 0.116)
+        ? clamp(space * 0.116, 25, 38)
         : focusFoot
           ? Math.min(39, space * 0.18)
           : spot
             ? Math.min(38, 0.19 * space)
             : 0;
-      const bottom = duo.active() ? Math.min(76, space * 0.219) : focusFoot ? Math.min(65, space * 0.18) : 0;
+      const bottom = duo.active() ? clamp(space * 0.219, 45, 76) : focusFoot ? Math.min(65, space * 0.18) : 0;
       const height = Math.max(28, space - pad - bottom);
       const scale =
         v.zoom *
@@ -660,7 +683,40 @@
       if (reset) fit();
       drawPlot();
     }
+    // A study changes neither the editable schedule nor its selected minute.
+    // Only this view traverses the eight-minute experiment.
+    function enterStudy(pair = 'primary') {
+      st.motion = false;
+      const now = duo.snapshot();
+      const switching = !!originalDay;
+      if (!switching) {
+        originalDay = { seconds, index, comparison: now };
+        follow.set(null);
+        sole.set(null);
+      }
+      const evidence = { pair, band: now?.evidence?.band ?? 'middle' };
+      init(0, switching ? seconds : 225, { evidence, key: now?.key ?? 'hr' });
+      if (!switching) {
+        board.parentElement.scrollTop = 0;
+        fit();
+        actions.layersChanged();
+      }
+    }
+    function leaveStudy(restore = true, when) {
+      const previous = originalDay;
+      if (!previous) return;
+      st.motion = false;
+      originalDay = null;
+      init(previous.index, when ?? previous.seconds, restore ? previous.comparison : null);
+      board.parentElement.scrollTop = 0;
+      fit();
+    }
     function compare(on, option) {
+      if (originalDay) {
+        leaveStudy(false);
+        actions.layersChanged();
+        if (!on) return;
+      }
       if (!on && !duo.active()) return;
       st.motion = false;
       if (on) {
@@ -757,6 +813,14 @@
       } else if (k === 'speed') speed = rates[(rates.indexOf(speed) + 1) % rates.length];
       else if (k === 'back') actions.command('preset-state');
       else if (k === 'wide') actions.command('expand');
+      else if (k === 'duo-study-open') enterStudy();
+      else if (k === 'duo-evidence') {
+        if (originalDay) {
+          leaveStudy();
+          actions.layersChanged();
+        } else enterStudy();
+      } else if (originalDay && (k === 'duo-study-primary' || k === 'duo-study-secondary'))
+        enterStudy(k.slice(10));
       else if (k === 'duo') compare(!duo.active());
       else if (k === 'duo-close') compare(false);
       else if (k === 'duo-open' || k === 'duo-omit')

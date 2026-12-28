@@ -73675,3 +73675,66 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  .wcmp-quick{gap:2px}
  .wcmp-quick b{display:none}
 }
+
+/* The paired treadmill clock has its own origin. Age changes only the
+   reference graph. Keep the same colors for A and B in both views. */
+#hwm-world #wcmp-board header [data-w=mv-duo-evidence]{margin-left:auto;color:#d8c9ff;white-space:nowrap;font-size:12px}
+#hwm-world #wcmp-board header [data-w=mv-duo-evidence][aria-pressed=true]{border-color:#947ed1;background:#322950}
+#hwm-world #w-move:not([data-study=true]) :is(#wmv-labtitle,[data-w^=mv-duo-study-]),
+#hwm-world #w-moveBoard:not([data-study=true]) :is(#wpp-tag,#wpp-panel),
+#hwm-world #w-move[data-study=true] :is(#wmv-bout,[data-w^=mv-duo-at-],[data-w=mv-follow],[data-w=mv-sole]),
+#hwm-world #w-moveBoard[data-study=true] .wcmp-personal{display:none!important}
+#wmv-labtitle{font-size:12px;color:#deceff;background:#24233d;border:1px solid #554676;line-height:1.4;padding:5px 8px;border-radius:7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#wpp-tag,#wpp-panel{font-size:12.5px;line-height:1.4}
+#wpp-tag>div,#wpp-ages,#wpp-window,.wpp-title,.wpp-meta,.wpp-error,.wpp-percentiles,.wpp-mae,.wpp-track>div:first-child{
+ display:flex;align-items:center;justify-content:space-between;gap:5px
+}
+#wpp-tag strong,#wpp-window,#wpp-ages b{color:#dccbff}
+#hwm-world #w-moveBoard :is(#wpp-tag,#wpp-panel) p{font-size:11.5px;color:#a6c0d1;line-height:1.5;margin:5px 0 8px}
+#hwm-world #wcmp-board :is(#wpp-window,#wpp-ages) button{min-height:26px;padding:3px 7px;font-size:12px;font-variant-numeric:tabular-nums}
+#hwm-world #wcmp-board #wpp-window button{font-size:11.5px;color:#e5dcff;background:#282440;border-color:#54497a}
+#wpp-window small,#wpp-ages b{margin-right:auto}
+#hwm-world #wcmp-board #wpp-window small{color:#d7c5ff}
+#wpp-ages{padding-top:10px;margin-top:10px;border-top:1px solid var(--cmp-rule)}
+#hwm-world #wcmp-board #wpp-ages button[aria-pressed=true]{background:#dfcfff;border-color:#dfcfff;color:#1f1630;font-weight:650}
+.wpp-title{font-size:14px;line-height:1.2;margin:13px 0 3px}
+.wpp-title span{white-space:nowrap;font-size:12.5px;color:#daccff}
+.wpp-track{color:var(--pace-ink);margin:6px 0 11px}
+.wpp-track strong{font-size:15px}
+.wpp-observed{--pace-ink:#d4b6ff}
+.wpp-default{--pace-ink:#82cfff}
+.wpp-profile{--pace-ink:#61ead0}
+.wpp-axis{position:relative;background:#1f3444;height:2px;margin:5px 5px 0}
+.wpp-axis>*{position:absolute;top:50%;background:currentColor;transform:translateY(-50%);height:3px;border-radius:2px}
+.wpp-axis i,.wpp-tick{transform:translate(-50%,-50%)}
+.wpp-axis i{width:9px;height:9px;border-radius:50%;border:1.5px solid #0c1827}
+.wpp-spread{height:8px;opacity:.36}
+.wpp-tick{width:1px;height:13px}
+.wpp-percentiles,.wpp-error{font-variant-numeric:tabular-nums;background:#0e2131;padding:7px;border-radius:7px}
+.wpp-percentiles span{display:flex;align-items:center;flex-direction:column;flex:1;color:#e1cdff}
+.wpp-error{background:transparent;padding:9px 0 1px;line-height:1.2}
+.wpp-error span{font-size:11px;color:#b2cee1;flex:1}
+.wpp-error span:last-child{text-align:right}
+.wpp-error b{display:block;font-size:16px;color:#f3fbff;margin-top:4px}
+.wpp-mae{margin:4px auto}
+#wpp-panel b{font-weight:660}
+#wpp-panel .w-research-link{margin:8px 0 11px}
+@container (max-width:350px){
+ #wmv-labtitle{font-size:11px;padding:4px}
+ #hwm-world #wcmp-board :is(#wpp-window,#wpp-ages) button{padding:3px 5px;font-size:11.5px}
+ #wcmp-board header,.wpp-title{font-size:13px}
+}
+
+/* Leave one clock visible in the isolated experiment. On a short screen
+   the shared day transport duplicates the play control below the models. */
+#hwm-world:has(#w-move[data-study=true]:not([hidden])) .w-time{display:none}
+#hwm-world:has(#w-move[data-study=true]:not([hidden])) .w-work{grid-column:1;grid-row:2 / 4}
+@media(max-height:440px) {
+ #hwm-world[data-moving-body=true] .w-time{display:none}
+ #hwm-world[data-moving-body=true] .w-work{grid-column:1;grid-row:2 / 4}
+}
+@container(max-width:216px) {
+ #wcmp-board header b{font-size:12px;line-height:1.25}
+ #hwm-world #wcmp-board header button{font-size:11px;padding-inline:4px}
+ .wpp-error{align-items:flex-end}
+}

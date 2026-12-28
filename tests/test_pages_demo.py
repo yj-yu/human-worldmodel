@@ -190,7 +190,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "hand.html", reports / "oxygen.html", reports / "thermal.html",
         reports / "scapula.html", reports / "void.html", reports / "gas.html",
         reports / "clamp.html", reports / "tracer.html", reports / "recovery.html",
-        reports / "pressure.html", reports / "index.html",
+        reports / "pressure.html", reports / "pace.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -3653,6 +3653,75 @@ def test_world_motion_reuses_the_same_day_clock_on_each_layer(staged_page):
     tap("mv-back")
     assert page.evaluate(api + ".minute") == 18
     assert not [url for url in requests if not url.startswith(f"blob:{base}")]
+
+
+def test_world_treadmill_study_uses_a_local_clock_and_a_separate_reference_group(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    url = base + "#world/motion/compare/evidence"
+    page.goto(url, wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wpp-panel:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    page.wait_for_function(api + ".liveMotion?.comparison?.windowMean")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def live():
+        return page.evaluate(api + ".liveMotion")
+
+    def pair():
+        return live()["comparison"]
+
+    def tap(k):
+        page.locator(f'#hwm-world [data-w="mv-duo-{k}"]:visible').first.click()
+
+    def signal(k):
+        page.select_option("#wmv-duo-fast", k)
+
+    original = page.evaluate(api + ".minute")
+    assert page.url == url
+    assert page.locator(".w-time").is_hidden()
+    assert page.locator("#wcmp-to").inner_text() == "08:00"
+    assert pair()["evidence"] == {"pair": "primary", "band": "middle"}
+    assert pair()["seconds"] == 225 and pair()["option"] == {"kind": "walk", "amount": 4.828032}
+    assert "n = 76" in page.locator("#wpp-report").inner_text()
+    assert pair()["windowMean"]["change"] == pytest.approx(7.38115924)
+    body = pair()
+    tap("study-older")
+    assert pair()["left"] == body["left"] and pair()["right"] == body["right"]
+    assert "n = 44" in page.locator("#wpp-report").inner_text()
+    tap("study-secondary")
+    assert "n = 36" in page.locator("#wpp-report").inner_text()
+    assert pair()["option"]["amount"] == 5.632704
+    signal("oxygen")
+    assert "n = 47" in page.locator("#wpp-report").inner_text()
+    assert pair()["windowMean"]["change"] == pytest.approx(3.98747202)
+    tap("study-285")
+    assert pair()["seconds"] == 285 and page.evaluate(api + ".minute") == original
+    assert page.locator('#wpp-panel a[href="./research/pace.html"]').is_visible()
+    page.set_viewport_size({"width": 320, "height": 740})
+    for sel in ("#wmv-layers", "#wcmp-panels", "#wcmp-board", "#wpp-panel"):
+        assert page.locator(sel).evaluate("el=>el.scrollWidth<=el.clientWidth+1 && el.clientWidth>0")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    tap("evidence")
+    assert page.url == base + "#world/motion"
+    page.locator('[data-w="mv-duo"]:visible').first.click()
+    tap("at-run")
+    signal("glucose")
+    tap("half")
+    saved = pair()
+    tap("evidence")
+    assert page.url == url and pair()["seconds"] == 225
+    tap("study-secondary")
+    tap("evidence")
+    assert page.url == base + "#world/motion/compare"
+    assert page.locator(".w-time").is_visible()
+    assert pair() == saved
+    assert not [u for u in requests if not u.startswith(f"blob:{base}")]
 
 
 def test_world_replays_two_paces_at_one_time_and_can_remove_only_the_effort(staged_page):

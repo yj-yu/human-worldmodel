@@ -1161,6 +1161,7 @@
   function research(t, topic = '') {
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
+      pace: ['pace.html', t('속도와 심박 연구', 'Pace and pulse study')],
       pressure: ['pressure.html', t('걸음 속도와 압력중심 연구', 'Pressure path study')],
       recovery: ['recovery.html', t('보행 후 회복 연구', 'Recovery study')],
       tracer: ['tracer.html', t('혈장 표식 연구', 'Plasma tracer study')],

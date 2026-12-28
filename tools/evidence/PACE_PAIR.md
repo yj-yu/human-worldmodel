@@ -68,3 +68,15 @@ python -m pytest -q tests/test_pace_pair.py
 ```
 
 The first run followed the [plan](PACE_PAIR_PROTOCOL.md). No tuning or endpoint changes followed scoring. In a separate check the raw pulse tables were read with CSV and openpyxl readers, each bout was simulated on its own, and each ridge fit used an augmented least-squares system. Counts, coefficients and all seven MAEs, means and biases agreed to 1e−8 before display rounding. The published report stores aggregate values and coefficients only.
+
+### Public comparison
+
+[Read the bilingual study](../../docs/research/pace.html) or [open the two walkers](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/evidence). The interactive clock uses the selected profile for two separate level walks. The age selector changes the displayed research sample only. The exported signal CSV contains simulated values. The screen includes both clocks and marks the 165–285 second averaging window. Cadence is constant within each simulated walk, while its reference measurement spans the full bout.
+
+To verify these two derivatives without the original data, run the following commands.
+
+```sh
+python tools/evidence/pace_pair_assets.py --check
+python tools/evidence/pace_paper.py --check
+python -m pytest -q tests/test_pace_pair_assets.py tests/test_pace_paper.py
+```
