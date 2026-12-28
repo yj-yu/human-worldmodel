@@ -19,6 +19,74 @@
       points = new Float32Array(8 * Math.max(...layers.map((row) => row.vertices.length / 12)));
       width = 0;
     }
+    // A foot crop is defined in the *bind* mesh. It stays valid as the
+    // joints move. Keep a boundary triangle intact even if only one vertex
+    // lies inside, then let the normal fragment test clip its edge.
+    function compact(row, faces, foot) {
+      const n = row.vertices.length / 12;
+      const remap = new Uint32Array(n);
+      let used = 0;
+      if (foot) {
+        const inside = new Uint8Array(n);
+        const side = Math.sign(foot),
+          high = Math.abs(foot);
+        for (let i = 0; i < n; ++i)
+          inside[i] = side * row.vertices[i * 12] >= 0 && row.vertices[i * 12 + 1] <= high;
+        const kept = new Uint32Array(faces.length);
+        for (let i = 0; i < faces.length; i += 3) {
+          const a = faces[i],
+            b = faces[i + 1],
+            c = faces[i + 2];
+          if (!inside[a] && !inside[b] && !inside[c]) continue;
+          kept[used++] = a;
+          kept[used++] = b;
+          kept[used++] = c;
+        }
+        faces = kept.subarray(0, used);
+      }
+      if (!faces.length) return null;
+      // Retain vertex and triangle order. The skinning pass reads tuples
+      // from the beginning of the weight buffer, so give it its own copy.
+      for (let i = 0; i < faces.length; ++i) remap[faces[i]] = 1;
+      let total = 0;
+      for (let i = 0; i < n; ++i) if (remap[i]) remap[i] = ++total;
+      if (total === n && row.indices.length === faces.length) return row;
+      const vertices = new Float32Array(12 * total);
+      const weights = new Uint8Array(8 * total);
+      const offsets = new Float32Array(6 * total);
+      for (let i = 0; i < n; ++i) {
+        if (!remap[i]) continue;
+        const d = remap[i] - 1;
+        for (let j = 0; j < 12; ++j) vertices[d * 12 + j] = row.vertices[i * 12 + j];
+        for (let j = 0; j < 8; ++j) weights[d * 8 + j] = row.weights[i * 8 + j];
+        for (let j = 0; j < 6; ++j) offsets[d * 6 + j] = row.offsets[i * 6 + j];
+      }
+      const indices = new Uint32Array(faces.length);
+      for (let i = 0; i < faces.length; ++i) indices[i] = remap[faces[i]] - 1;
+      return {
+        vertices,
+        weights,
+        offsets,
+        surface: { vertices: new Float32Array(vertices.length), indices },
+      };
+    }
+    // Keep only the most recent crop on each layer. Rotation or a new
+    // time sample does not invalidate it. A new set of meshes does.
+    function subset(row, i, state) {
+      const foot = state.footScan || 0;
+      const part = i === 1 ? state.muscleOnly || (state.diaphragmOnly ? -1 : 0) : 0;
+      if (!foot && !part) return row;
+      if (row.foot === foot && row.part === part) return row.crop;
+      let faces = row.indices;
+      if (part > 0) {
+        const [first, count] = row.ranges.get(part) || [0, 0];
+        faces = faces.subarray(first, first + count);
+      } else if (part === -1) faces = row.prefix;
+      row.foot = foot;
+      row.part = part;
+      row.crop = compact(row, faces, foot);
+      return row.crop;
+    }
     function resize(w, h) {
       width = w;
       height = h;
@@ -36,15 +104,13 @@
       const state = scene.state;
       if (width !== f.width || height !== f.height) resize(f.width, f.height);
       for (let i = 0; i < slots.length; i++) {
-        const { buffer, vertices, weights, offsets, surface, indices, prefix } = slots[i];
-        if (i && !state.levels[i]) {
+        const { buffer } = slots[i];
+        const shape = !i || state.levels[i] ? subset(slots[i], i, state) : null;
+        if (!shape) {
           buffer.ids.fill(0);
           continue;
         }
-        if (i === 1 && state.muscleOnly) {
-          const [first, count] = slots[i].ranges.get(state.muscleOnly) || [0, 0];
-          surface.indices = indices.subarray(first, first + count);
-        } else surface.indices = i === 1 && state.diaphragmOnly ? prefix : indices;
+        const { vertices, weights, offsets, surface } = shape;
         // Respiratory expansion, contraction in the local frame and
         // articulation each happen once, in the ordinary renderer's order.
         deform(vertices, surface.vertices, offsets, i, chest);

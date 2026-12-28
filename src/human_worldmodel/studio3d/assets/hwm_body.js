@@ -1882,7 +1882,11 @@
           g = (left - x) * dw + ((j - y) * dx) / det;
         for (let u = left, t = j * w + left; u <= right; u++, t++, f += dv, g += dw) {
           const e = 1 - f - g;
-          if (f < 0 || g < 0 || e < 0) continue;
+          if (f < 0 || g < 0 || e < 0) {
+            // No later sample on this row can reenter these half-planes.
+            if ((f < 0 && dv <= 0) || (g < 0 && dw <= 0)) break;
+            continue;
+          }
           const d = e * z + f * p[b + 2] + g * p[c + 2];
           if (ids[t] && d <= depth[t]) continue;
           let light = 1;
@@ -1909,10 +1913,19 @@
               )
             : v[ia + 10] & 4095;
           const q = t * 4;
-          for (let l = 0; l < 4; l++) {
-            const value = e * p[a + 3 + l] + f * p[b + 3 + l] + g * p[c + 3 + l];
-            rgba[q + l] = l === 3 ? 255 * value : light * (value + edge * 0.71 * ((l === 0 ? 161 : 241) - value));
+          const red = e * p[a + 3] + f * p[b + 3] + g * p[c + 3];
+          const green = e * p[a + 4] + f * p[b + 4] + g * p[c + 4];
+          const blue = e * p[a + 5] + f * p[b + 5] + g * p[c + 5];
+          if (edge || light !== 1) {
+            rgba[q] = light * (red + edge * 0.71 * (161 - red));
+            rgba[q + 1] = light * (green + edge * 0.71 * (241 - green));
+            rgba[q + 2] = light * (blue + edge * 0.71 * (241 - blue));
+          } else {
+            rgba[q] = red;
+            rgba[q + 1] = green;
+            rgba[q + 2] = blue;
           }
+          rgba[q + 3] = 255 * (e * p[a + 6] + f * p[b + 6] + g * p[c + 6]);
           if (measure && e * v[ia + 7] + f * v[ib + 7] + g * v[ic + 7] < 0) {
             const mark = 1 - smooth(0.24, 0.3 + 0.95 * aa, Math.abs(e * ha + f * hb + g * hc));
             rgba[q] += (151 - rgba[q]) * mark;
@@ -1934,12 +1947,19 @@
       order = new Uint8Array(8),
       opacity = new Float32Array(8);
     const basis = s.pose?.coordinates;
+    const pulse = s.beat + 0.32;
+    const phase = pulse - Math.floor(pulse) - 0.5;
+    const wave = Math.exp(-78 * phase * phase);
     const skin = buffers[0],
       firstSkin = outerSkin(s),
       data = image.data;
     data.fill(0);
     selection.fill(0);
     for (let t = 0; t < selection.length; t++) {
+      // Most of a full-body frame is empty. Skip depth sorting and the
+      // eight opacity writes only when all geometry buffers are empty.
+      if (!(skin.ids[t] | buffers[1].ids[t] | buffers[2].ids[t] | buffers[3].ids[t] |
+        buffers[4].ids[t] | buffers[5].ids[t] | buffers[6].ids[t] | buffers[7].ids[t])) continue;
       let count = 0;
       const eye = buffers[3].ids[t] && buffers[3].rgba[t * 4 + 3] > 127;
       const prop = skin.ids[t] === 4095;
@@ -2088,9 +2108,6 @@
             b = (lit * (b + 31 * glow) + 0.77 * lead) * u + (k ? 0.26 : 0.85) * ring;
           }
         } else if (i === 7 && v[q + 3] > 127) {
-          const phase = s.beat + 0.32;
-          const timing = phase - Math.floor(phase) - 0.5;
-          const wave = Math.exp(-78 * timing * timing);
           const artery = r > b;
           r += (artery ? 97 : 8) * wave;
           g += (artery ? 32 : 28) * wave;

@@ -1,4 +1,4 @@
-"""Measure CPU playback of paired recovery or live motion on a staged Pages build.
+"""Measure CPU playback of paired recovery, live motion or a tracked foot on a staged Pages build.
 
 Requires Chromium and Playwright. One write per frame is counted at the single
 panel or the right half of the pair. These are canvas updates. Hardware scanout is
@@ -34,6 +34,7 @@ SWIFT = ["--enable-webgl", "--use-gl=angle", "--use-angle=swiftshader", "--enabl
 VIEWS = {
     "recovery": ("chest", "heart", "body"),
     "motion": ("state", "muscle", "skeleton", "circulation", "chest", "rest"),
+    "foot": ("oblique", "dorsum", "sole"),
 }
 RECORD = """single=>{
     const proto=CanvasRenderingContext2D.prototype,save=proto.putImageData,log=window.hwmSample={rows:[]};
@@ -52,11 +53,14 @@ SAMPLE = """async single=>{
   let rows=log.rows;
   const active = single ? after.liveMotion : after.recovery;
   const player = single ? active.pipeline : active.playback;
+  const foot = active.support;
+  const view = foot ? (foot.upper ? "dorsum" : foot.lower ? "sole" : "oblique") :
+    single ? (active.posed ? active.layer : "rest") : active.view;
   const gaps=rows.slice(1).map((row,i)=>row[0]-rows[i][0]).sort((a,b)=>a-b);
   return {
     durationMs:end-begin,updates:rows.length,steps:after.frames-before.frames,
     gap50:gaps[gaps.length>>1],gap90:gaps[Math.floor(gaps.length*0.9)],
-    view:single?(active.posed?active.layer:'rest'):active.view,backend:after.backend,renderer:after.surfaceBackend,
+    view,backend:after.backend,renderer:after.surfaceBackend,
     seconds:single?active.seconds-before.liveMotion.seconds:active.elapsed-before.recovery.elapsed,
     sizes:[...new Set(rows.map(row=>row.slice(1).join('x')))],
     workers:player?.workers||0,disabled:!!player?.disabled,
@@ -66,7 +70,8 @@ SAMPLE = """async single=>{
 
 
 def measure(pw, site: Path, mode: str, scene: str = "recovery") -> dict:
-    single = scene == "motion"
+    single = scene != "recovery"
+    route = "motion/foot/right" if scene == "foot" else scene
     cpu = mode == "cpu"
     errors = []
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(site))) as server:
@@ -85,7 +90,7 @@ def measure(pw, site: Path, mode: str, scene: str = "recovery") -> dict:
             if cpu:
                 page.add_init_script(f"({NO_WEBGL})()")
             page.goto(
-                f"http://127.0.0.1:{server.server_port}/#world/{scene}", wait_until="domcontentloaded"
+                f"http://127.0.0.1:{server.server_port}/#world/{route}", wait_until="domcontentloaded"
             )
             page.wait_for_selector("#w-surface canvas:visible")
             page.wait_for_selector("#opening", state="hidden")
@@ -106,7 +111,12 @@ def measure(pw, site: Path, mode: str, scene: str = "recovery") -> dict:
 
             for view in VIEWS[scene]:
                 if single:
-                    tap("layer-" + ("state" if view == "rest" else view))
+                    if scene == "foot":
+                        if view != "oblique":
+                            tap("foot-top" if view == "dorsum" else "foot-bottom")
+                        tap("layer-state")
+                    else:
+                        tap("layer-" + ("state" if view == "rest" else view))
                     # Start well inside the default walk or after its stop.
                     page.locator("#wmv-second").evaluate(
                         "(el,x)=>{el.value=x;el.dispatchEvent(new Event('input',{bubbles:true}))}",

@@ -11,6 +11,7 @@ const S = globalThis.HWMStudio,
   M = S.MotionPlayback;
 let grabbed, core, sample, input, view;
 let captured = 0;
+let original, deformed, last;
 const canvas = () => ({
   style: {},
   cloneNode: canvas,
@@ -51,8 +52,15 @@ const D = S.Dynamics,
 const playback = {
   present(f, s, layers, helpers) {
     if (!core) {
-      core = M.kernel(helpers);
-      core.load(structuredClone(M.surfaces(layers, s)));
+      core = M.kernel({
+        ...helpers,
+        deform(...args) {
+          deformed[args[3]] = args[0];
+          helpers.deform(...args);
+        },
+      });
+      original = structuredClone(M.surfaces(layers, s));
+      core.load(original);
     }
     const scene = M.camera(f, s);
     const data = M.sample(sample, view);
@@ -60,7 +68,24 @@ const playback = {
     assert.equal(data.x, f.x);
     assert.equal(data.y, f.y);
     assert.ok(!('person' in data) && !('events' in data) && !('state' in data));
+    deformed = [];
     grabbed = core.render(structuredClone({ ...data, scene }));
+    const used = deformed.reduce((n, v) => n + v.length, 0);
+    const all = original.reduce((n, v, i) => n + (i && !s.levels[i] ? 0 : v.vertices.length), 0);
+    if (s.footScan) {
+      assert.ok(used > 0 && used < all / 5, 'only bind vertices needed by this crop');
+      if (last?.foot === s.footScan) {
+        assert.equal(deformed[0], last.skin, 'changing pose can reuse the bind crop');
+      }
+    } else {
+      assert.equal(deformed[0], original[0].vertices);
+      if (s.muscleOnly || s.diaphragmOnly) {
+        assert.ok(deformed[1].length < original[1].vertices.length / 10);
+      } else if (s.levels[1]) {
+        assert.equal(deformed[1], original[1].vertices);
+      }
+    }
+    last = { foot: s.footScan, skin: deformed[0] };
     return null;
   },
 };
@@ -153,8 +178,10 @@ assert.equal(captured, 5 * cases.length + 4);
 for (const [time, footScan, pitch, mode] of [
   [155.643, -0.118, -1.36, 'skeleton'],
   [153.21, 0.118, 1.36, 'state'],
+  [153.42, 0.118, 1.36, 'state'],
   [108.2, -0.65, -0.46, 'muscle'],
   [367.3, 0.65, -0.46, 'circulation'],
+  [153.21, 0, 0.14, 'state'],
 ]) {
   sample = session.frame(time, mode === 'muscle');
   const { beat, breath, tidal } = sample.state;
@@ -188,4 +215,4 @@ for (const [time, footScan, pitch, mode] of [
     assert.equal(body.pick(px, py)?.id || 0, ids[i]);
   }
 }
-assert.equal(captured, 5 * cases.length + 8);
+assert.equal(captured, 5 * cases.length + 10);
