@@ -1,0 +1,162 @@
+{
+  "source": {
+    "doi": "10.3390/jcm13102857",
+    "panel": "Supplement Fig. S2",
+    "license": "CC BY 4.0",
+    "supplement_pdf_sha256": "58d71be41d207847d218f1bf1ac4ebe000cdf5b83168636220a565d7f9549665",
+    "protocol": "0f440a386ccb51b541fd0e7835f279578af98627"
+  },
+  "endpoint": "log rate ratio, first two points of each plotted line only",
+  "female": {
+    "lines": 19,
+    "rules": {
+      "rate": {
+        "log_mae": 0.35142439,
+        "log_mse": 0.25186698,
+        "log_r2_vs_rate": 0.0,
+        "mae_ml_s": 5.64269439,
+        "pairing": {
+          "low": 0.35142439,
+          "mean": 0.35142439,
+          "high": 0.35142439,
+          "paired_minus_mean": 0.0
+        }
+      },
+      "root": {
+        "log_mae": 0.3549391,
+        "log_mse": 0.2610881,
+        "log_r2_vs_rate": -0.03661107,
+        "mae_ml_s": 6.08873118,
+        "pairing": {
+          "low": 0.19897051,
+          "mean": 0.48329049,
+          "high": 0.64363665,
+          "paired_minus_mean": -0.1283514
+        }
+      },
+      "time": {
+        "log_mae": 0.58394432,
+        "log_mse": 0.50925035,
+        "log_r2_vs_rate": -1.02190198,
+        "mae_ml_s": 11.63574056,
+        "pairing": {
+          "low": 0.29890327,
+          "mean": 0.70703764,
+          "high": 0.94258652,
+          "paired_minus_mean": -0.12309332
+        }
+      },
+      "fit": {
+        "log_mae": 0.32997479,
+        "log_mse": 0.25464814,
+        "log_r2_vs_rate": -0.01104218,
+        "mae_ml_s": 5.19849057,
+        "exponents": [
+          0.10912214,
+          0.32730296
+        ]
+      }
+    },
+    "root_minus_rate": 0.00351471,
+    "root_minus_time": -0.22900522,
+    "sensitivity": {
+      "leave_one": {
+        "paired_minus_mean": [
+          -0.1487457,
+          -0.08270293
+        ],
+        "root_minus_rate": [
+          -0.02222605,
+          0.04054927
+        ]
+      },
+      "four_roles": {
+        "paired_minus_mean": [
+          -0.1420414,
+          -0.11577524
+        ],
+        "root_minus_rate": [
+          -0.00740267,
+          0.0140965
+        ]
+      },
+      "invalid_shifts": 0
+    }
+  },
+  "male": {
+    "lines": 6,
+    "rules": {
+      "rate": {
+        "log_mae": 0.56160468,
+        "log_mse": 0.42977356,
+        "log_r2_vs_rate": 0.0,
+        "mae_ml_s": 5.67826324,
+        "pairing": {
+          "low": 0.56160468,
+          "mean": 0.56160468,
+          "high": 0.56160468,
+          "paired_minus_mean": -0.0
+        }
+      },
+      "root": {
+        "log_mae": 0.30860628,
+        "log_mse": 0.15490364,
+        "log_r2_vs_rate": 0.63956916,
+        "mae_ml_s": 3.80141532,
+        "pairing": {
+          "low": 0.30860628,
+          "mean": 0.51246816,
+          "high": 0.67134088,
+          "paired_minus_mean": -0.20386188
+        }
+      },
+      "time": {
+        "log_mae": 0.23996862,
+        "log_mse": 0.07841203,
+        "log_r2_vs_rate": 0.81755036,
+        "mae_ml_s": 2.17150401,
+        "pairing": {
+          "low": 0.17860866,
+          "mean": 0.59108819,
+          "high": 0.84621922,
+          "paired_minus_mean": -0.35111956
+        }
+      },
+      "fit": {
+        "log_mae": 0.30309663,
+        "log_mse": 0.12675194,
+        "log_r2_vs_rate": 0.70507274,
+        "mae_ml_s": 2.96195582,
+        "exponents": [
+          0.75243397,
+          1.13172651
+        ]
+      }
+    },
+    "root_minus_rate": -0.2529984,
+    "root_minus_time": 0.06863766,
+    "sensitivity": {
+      "leave_one": {
+        "paired_minus_mean": [
+          -0.26005254,
+          -0.0814632
+        ],
+        "root_minus_rate": [
+          -0.31970154,
+          -0.21104201
+        ]
+      },
+      "four_roles": {
+        "paired_minus_mean": [
+          -0.21294937,
+          -0.17057567
+        ],
+        "root_minus_rate": [
+          -0.26935734,
+          -0.22080429
+        ]
+      },
+      "invalid_shifts": 0
+    }
+  }
+}
