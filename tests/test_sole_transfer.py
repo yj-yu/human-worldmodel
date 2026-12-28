@@ -13,6 +13,8 @@ from tools.evidence import sole_transfer_data as wb
 
 
 def test_plate_assignments_are_fixed_before_reading_paths():
+    assert wb.plates("---", "FP2") == wb.plates("--", "FP2")
+    assert wb.plates("FP2", "---") == ([2], 0, 0)
     assert wb.plates("FP4, FP1_2", "FP3") == ([4], 1, 0)
     assert wb.plates("FP4,FP2, FP2", "FP3_4") == ([2], 0, 1)
     assert wb.plates("FP1, FP5,FP3", "FP1") == ([3, 5], 0, 1)

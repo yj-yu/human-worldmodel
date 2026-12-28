@@ -1,11 +1,15 @@
 """The repeat rule uses within-person source variance and counts only."""
 
 import json
+from collections import defaultdict
+from itertools import combinations
 
 import numpy as np
 import pytest
 
 from tools.evidence import sole_repeat as fit
+from tools.evidence import sole_repeat_eval as evaluate
+from tools.evidence import sole_transfer as verify
 
 
 def repeated():
@@ -69,3 +73,117 @@ def test_aggregate_source_parameters_match_the_locked_formula():
             assert np.asarray(p["comfortable"]).shape == np.asarray(p["slower"]).shape == (81, 2)
             for j, k in enumerate(fit.CONDITIONS):
                 assert p["passes"][j] + p["excluded"][j] <= report["plates"][side + "/" + k]["accepted"]
+
+
+def test_complete_traversal_of_every_small_subset_agrees_with_the_two_terms():
+    # Unequal pass counts force the 1/M correction and test the full sample.
+    rng = np.random.default_rng(91)
+    for m in (8, 9):
+        x = rng.normal(size=(m, 81, 2))
+        y = rng.normal(size=(81, 2))
+        frozen = evaluate.load()["screened"]["R"]
+        for k in fit.BUDGETS:
+            values = np.stack([x[list(ids)].mean(axis=0) for ids in combinations(range(m), k)])
+            risk = evaluate.components(x, y, frozen, k)
+            for name, (intercept, a) in evaluate.rules(frozen, k).items():
+                diff = intercept + a * values - y
+                assert fit.inner(diff, diff).mean() == pytest.approx(sum(risk[name]), abs=1e-10)
+                assert risk[name][1] == pytest.approx(a * a * risk["copy"][1])
+                if m == k:
+                    assert risk[name][1] == 0.0
+        one = evaluate.components(x, y, frozen, 1)
+        eight = evaluate.components(x, y, frozen, 8)
+        shift = (sum(eight["fixed"]) - sum(eight["copy"])) - (sum(one["fixed"]) - sum(one["copy"]))
+        assert shift == pytest.approx((1 - frozen["fixed"] ** 2) * (1 - 1 / 8) * evaluate.moments(x)[1])
+    with pytest.raises(ValueError):
+        evaluate.components(x[:5], y, frozen, 8)
+    with pytest.raises(ValueError):
+        evaluate.components(x, y, frozen, 4)
+    x[0, 7, 1] = np.nan
+    with pytest.raises(ValueError):
+        evaluate.components(x, y, frozen, 8)
+
+
+def test_no_target_in_the_slope_or_smaller_budget_cohort(tmp_path):
+    file = tmp_path / "edited.json"
+    file.write_text("{}")
+    with pytest.raises(ValueError, match="frozen"):
+        evaluate.load(file)
+    p = evaluate.load()["screened"]["R"]
+    rng = np.random.default_rng(8)
+    g = defaultdict(lambda: defaultdict(list))
+    for j in range(11):
+        key = "hidden_" + str(j)
+        count = 7 if j == 0 else 8
+        g["screened", "R", "C"][key] = [(rng.normal(size=(81, 2)), 4.0) for _ in range(count)]
+        g["screened", "R", "S"][key] = [(rng.normal(size=(81, 2)), 3.0)]
+
+    def score():
+        return evaluate.score(g, "R", "screened", p, rounds=30, draws=5)
+
+    first = score()
+    assert first["people"] == 10 and first["passes"] == [80, 10]
+    assert first["speed"] == [4.0, 3.0]
+    assert "hidden_" not in json.dumps(evaluate.plain(first))
+    g["screened", "R", "S"]["hidden_0"][0][0][:] += 100
+    assert evaluate.plain(first) == evaluate.plain(score())
+    g["screened", "R", "S"]["hidden_1"][0][0][:] += 20
+    second = score()
+    assert first["overall"]["delta"] != second["overall"]["delta"]
+    assert p == evaluate.load()["screened"]["R"]
+    for k, row in first["budgets"].items():
+        for name, v in row["models"].items():
+            assert v["sampling"] == second["budgets"][k]["models"][name]["sampling"]
+            assert v["rms"] ** 2 == pytest.approx(v["expected"])
+    del g["screened", "R", "S"]["hidden_1"]
+    assert score() == {"people": 9}
+
+
+def test_public_scores_are_from_the_same_people_and_all_knot_averages_reconcile():
+    report = json.loads(evaluate.OUTPUT.read_text(encoding="utf-8"))
+    old = json.loads(verify.OUTPUT.read_text(encoding="utf-8"))
+    assert set(report) == {"plan", "frozen", "model", "counts", "scores"}
+    assert report["model"] == evaluate.DIGEST
+    assert report["plan"] == fit.PLAN and report["frozen"] == evaluate.REVISION
+    for side, n in [("R", 37), ("L", 34)]:
+        base = old["screen"][f"main/{side}/C"]
+        c = report["counts"][side + "/C"]
+        assert base["accepted"] == c["allContacts"] and base["retainedPasses"] == c["allPasses"]
+        for kind in evaluate.KINDS:
+            r = report["counts"][side + "/" + kind]
+            assert r["passes"] == (534 if kind == "C" else 535)
+            assert r["screenedPasses"] <= r["allPasses"] <= r["passes"] - r["noPlate"]
+            assert r["screenedContacts"] <= r["allContacts"] <= r["candidates"]
+            assert (
+                r["allContacts"]
+                + sum(r.get(reason, 0) for reason in ("clock", "contact", "load", "axis", "medial"))
+                == r["candidates"]
+            )
+        for tag in fit.SCREENS:
+            v = report["scores"][tag][side]
+            assert v["people"] == n and v["passes"][0] >= n * 8
+            assert v["bootstrap"] == 10000 and v["draws"] == 1000
+            changes = []
+            gaps = []
+            for k in fit.BUDGETS:
+                row = v["budgets"][str(k)]
+                models = row["models"]
+                assert set(models) == {"adaptive", "fixed", "half", "mean", "full", "copy"}
+                assert models["mean"]["sampling"] == 0
+                for model in models.values():
+                    assert model["expected"] == pytest.approx(
+                        model["allMean"] + model["sampling"], abs=2e-6
+                    )
+                    assert model["rms"] ** 2 == pytest.approx(model["expected"], abs=3e-5)
+                for key, a, b in [
+                    ("adaptiveMinusFixed", "adaptive", "fixed"),
+                    ("fixedMinusCopy", "fixed", "copy"),
+                ]:
+                    assert row[key]["delta"] == pytest.approx(
+                        models[a]["expected"] - models[b]["expected"], abs=2e-6
+                    )
+                changes.append(row["adaptiveMinusFixed"]["delta"])
+                gaps.append(row["fixedMinusCopy"]["delta"])
+            assert v["overall"]["delta"] == pytest.approx(np.mean(changes), abs=2e-6)
+            assert v["changeVsCopy"]["delta"] == pytest.approx(gaps[-1] - gaps[0], abs=2e-6)
+            assert gaps == sorted(gaps)

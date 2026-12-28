@@ -26,9 +26,10 @@ GROUPS = ("main", "low", "strict")
 SKIP = source.Unusable
 
 
-def records(directory):
+def records(directory, *, second="F"):
     from gait_timing import ARCHIVE, INFO, verify_file
 
+    expected = {"F": 1106, "S": 1069}[second]
     info = directory / "WBDSinfo.csv"
     data = directory / "WBDSascii.zip"
     verify_file(data, ARCHIVE)
@@ -37,10 +38,10 @@ def records(directory):
         rows = [
             row
             for row in csv.DictReader(f)
-            if re.fullmatch(r"WBDS\d\dwalkO\d\d[CF]grf\.txt", row["FileName"])
+            if re.fullmatch(rf"WBDS\d\dwalkO\d\d[C{second}]grf\.txt", row["FileName"])
         ]
     if (
-        len(rows) != 1106
+        len(rows) != expected
         or len({r["Subject"] for r in rows}) != 42
         or len({r["FileName"] for r in rows}) != len(rows)
     ):
@@ -54,7 +55,8 @@ def plates(current, other):
     """Select annotated single plates independent of the measured path."""
 
     def tokens(text):
-        if text.strip() == "--":
+        # One slower-walk annotation uses three dashes for an unassigned foot.
+        if text.strip() in ("--", "---"):
             return []
         parts = []
         for segment in text.split(","):
