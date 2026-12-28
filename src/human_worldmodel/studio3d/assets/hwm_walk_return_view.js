@@ -122,7 +122,11 @@
       board = host.querySelector('#w-returnBoard');
     const ui = (k) => host.querySelector('#wrt-' + k);
     const buttonOf = (k) => host.querySelector('[data-w="rt-' + k + '"]');
-    const press = (k, on) => buttonOf(k).setAttribute('aria-pressed', String(!!on));
+    const press = (k, on) => {
+      const el = buttonOf(k),
+        value = String(!!on);
+      if (el.getAttribute('aria-pressed') !== value) el.setAttribute('aria-pressed', value);
+    };
     let original,
       head = 0,
       foot = 0,
@@ -144,7 +148,8 @@
       observation,
       pending;
     let lastStamp = '',
-      lastMotion = false;
+      lastMotion = false,
+      player = null;
     const display = {};
     const tag = (k, text) => {
       const node = (display[k] ??= ui(k));
@@ -356,6 +361,8 @@
       if (saved.observation) match(saved.observation.fromModel);
     }
     function close() {
+      player?.dispose();
+      player = null;
       pending = null;
       if (active(st)) st.motion = original;
       root.hidden = board.hidden = true;
@@ -396,6 +403,9 @@
       foot = Math.max(0, root.clientHeight - ui('field').offsetHeight - head);
       if (lastMotion !== st.motion) {
         lastMotion = st.motion;
+        player?.dispose();
+        player =
+          st.motion && S.BodyPlayback ? S.BodyPlayback.create(elapsed, speed, M.endTime, sample) : null;
         buttonOf('play').innerHTML = sym(st.motion ? 'pause' : 'play');
         press('play', st.motion);
       }
@@ -431,13 +441,24 @@
           ' L',
       );
     }
+    function sample(seconds) {
+      const breath = ((seconds * state.breaths) / 60) % 1;
+      return {
+        chest: S.Thorax.frame(breath, state.tidal),
+        air: B.expiration(breath, state.tidal),
+        sides: models.map((model) => {
+          const beat = model.frame(seconds).phase;
+          return { beat, pump: B.wave(beat) };
+        }),
+      };
+    }
     function advance(dt) {
-      elapsed = Math.min(M.endTime, elapsed + dt * speed);
+      elapsed = player ? player.advance(dt, speed) : Math.min(M.endTime, elapsed + dt * speed);
       if (elapsed >= M.endTime) {
         st.motion = false;
         return true;
       }
-      return false;
+      return !!player?.ready();
     }
     function options(i = 1) {
       if (!active(st) || !rows) return {};
@@ -451,6 +472,7 @@
             : [0.092, 0.91, 0.16, 0.025, 0.025, 0.81, 1, 0.17],
         reveal: all,
         diaphragmOnly: !all,
+        playback: i === 1 ? player : null,
         beat: rows[i].phase,
         breath: ((elapsed * state.breaths) / 60) % 1,
         tidal: state.tidal,
@@ -580,6 +602,7 @@
         view,
         speed,
         motion: st.motion,
+        playback: player?.info() ?? null,
         event: pick?.index ?? null,
         source: { ...state, before: state.before.slice(), end: state.end.slice() },
         rows: rows.map((r, i) => ({ ...r, tau: models[i].tau.slice() })),
@@ -593,6 +616,7 @@
       tick,
       fit,
       advance,
+      waiting: () => player?.waiting(),
       camera,
       centerY,
       centerX: (w) => w / 2,

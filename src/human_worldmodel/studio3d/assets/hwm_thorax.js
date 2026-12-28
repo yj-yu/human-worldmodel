@@ -156,6 +156,24 @@
     return [x + d[0] + c.t * d[3], y + d[1] + c.t * d[4], z + d[2] + c.t * d[5]];
   }
   const bound = new WeakMap();
+  // Shared by the main renderer and the local playback workers.
+  function deform(src, vertices, offsets, index, c) {
+    vertices.set(src);
+    for (let i = 0, j = 0; i < src.length; i += 12, j += 6) {
+      vertices[i] += offsets[j] + offsets[j + 3] * c.t;
+      vertices[i + 1] += offsets[j + 1] + offsets[j + 4] * c.t;
+      vertices[i + 2] += offsets[j + 2] + offsets[j + 5] * c.t;
+      if (index === 5 && src[i + 10] >> 12 === 6) {
+        const x = src[i + 3] / c.x,
+          y = src[i + 4] / c.y,
+          z = src[i + 5] / c.z;
+        const r = 1 / Math.max(1e-9, Math.sqrt(x * x + y * y + z * z));
+        vertices[i + 3] = x * r;
+        vertices[i + 4] = y * r;
+        vertices[i + 5] = z * r;
+      }
+    }
+  }
   function attach(layer, index) {
     if (bound.has(layer)) return bound.get(layer);
     const { byId } = B.anatomy(),
@@ -193,22 +211,7 @@
         view = { ...row, bindSource: row.bindSource || layer, vertices };
         cache.set(row, view);
       }
-      const src = row.vertices;
-      vertices.set(src);
-      for (let i = 0, j = 0; i < src.length; i += 12, j += 6) {
-        vertices[i] += offsets[j] + offsets[j + 3] * c.t;
-        vertices[i + 1] += offsets[j + 1] + offsets[j + 4] * c.t;
-        vertices[i + 2] += offsets[j + 2] + offsets[j + 5] * c.t;
-        if (index === 5 && src[i + 10] >> 12 === 6) {
-          const x = src[i + 3] / c.x,
-            y = src[i + 4] / c.y,
-            z = src[i + 5] / c.z;
-          const r = 1 / Math.max(1e-9, Math.sqrt(x * x + y * y + z * z));
-          vertices[i + 3] = x * r;
-          vertices[i + 4] = y * r;
-          vertices[i + 5] = z * r;
-        }
-      }
+      deform(row.vertices, vertices, offsets, index, c);
       return view;
     }
     const result = { ...full, vent: { offsets, project, limit } };
@@ -229,6 +232,7 @@
     field,
     center,
     layers,
+    deform,
     softTissue: (layer) => attach(layer, 4),
     only,
     visible,

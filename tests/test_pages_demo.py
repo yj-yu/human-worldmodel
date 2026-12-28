@@ -3580,8 +3580,17 @@ def test_world_recovery_has_its_own_clock_and_never_fits_on_the_readings(staged_
     assert all(row["beats"] == row["litres"] == 0 for row in view()["rows"])
     tap("rt-play")
     page.wait_for_function(api + ".recovery.elapsed > 0.1")
+    backend = page.evaluate(api + ".backend")
+    if backend in ("Canvas 2D", "WebGL 2 · software"):
+        page.wait_for_function(api + ".recovery.playback?.presented > 0")
+        assert 1 <= view()["playback"]["workers"] <= (1 if backend.endswith("software") else 3)
+    tap("rt-speed")
     tap("rt-play")
-    assert not view()["motion"] and view()["minute"] == 18
+    assert not view()["motion"] and view()["minute"] == 18 and view()["playback"] is None
+    seek("#wrt-clock", 179.8)
+    tap("rt-play")
+    page.wait_for_function(api + ".recovery.elapsed === 180")
+    assert not view()["motion"] and view()["playback"] is None
     seek("#wrt-seek1", 90)
     assert view()["elapsed"] == 90
     assert view()["rows"][1]["hr"] < view()["rows"][0]["hr"]
@@ -3637,7 +3646,8 @@ def test_world_recovery_has_its_own_clock_and_never_fits_on_the_readings(staged_
         assert page.locator('[data-w="rt-match"]').is_visible()
         assert page.locator("#wrt-field").bounding_box()["height"] > 65
         assert page.locator("#w-return").evaluate("el=>el.clientWidth>=el.scrollWidth")
-    assert not requests
+    # A local worker can report its same-origin in-memory URL even when offline.
+    assert all(url.startswith(f"blob:{base}") for url in requests), requests
 
 
 def test_world_depth_uses_live_surfaces_without_losing_the_day(staged_page):

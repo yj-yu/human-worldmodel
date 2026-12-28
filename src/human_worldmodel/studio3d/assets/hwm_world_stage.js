@@ -957,6 +957,10 @@
       const reaching = reach.moving();
       reach.tick(delta);
       const toeOff = st.motion && limbMode() && study().advance(delta);
+      if (st.motion && recoveryMode() && recovery.waiting()) {
+        frameId = requestAnimationFrame(tick);
+        return;
+      }
       if (st.motion && !limbMode()) {
         const seconds = pulseMode()
           ? delta * (st.slowPulse ? 0.125 : 1)

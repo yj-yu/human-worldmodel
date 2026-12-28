@@ -122,6 +122,10 @@ def test_registered_mesh_ray_hits_match_brute_projection_and_depth_pick() -> Non
     subprocess.run(["node", str(Path(__file__).with_name("world_body_ray.cjs"))], check=True, timeout=60)
 
 
+def test_paired_playback_matches_raster_picks_and_recovers_from_late_workers() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_body_playback.cjs"))], check=True, timeout=60)
+
+
 def test_native_heart_volume_fit_and_orientation() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_heart.cjs"))], check=True, timeout=45)
 

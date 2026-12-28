@@ -238,5 +238,5 @@
       },
     };
   }
-  S.BodyFinish = Object.freeze({ create, shadows, resolve, grain, noise });
+  S.BodyFinish = Object.freeze({ create, shadows, edge, resolve, grain, noise });
 })(typeof window !== 'undefined' ? window.HWMStudio : globalThis.HWMStudio);

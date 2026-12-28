@@ -2217,6 +2217,7 @@
     let scratch = new Float32Array(Math.max(...layers.map((l) => l.count)) * 8);
     let buffers,
       finishing,
+      previewAA,
       selection,
       image,
       stamp = '',
@@ -2241,6 +2242,7 @@
         }));
         selection = Array.from({ length: columns }, () => new Uint16Array(n));
         image = ctx.createImageData(w, h);
+        previewAA = null;
         finishing = null;
         stamp = '';
       }
@@ -2381,14 +2383,39 @@
       air = s.air;
       if (overlay) overlay.paint(f, s, buffers[0], image, selection[slot]);
       else compositeImage(f, s, buffers, image, selection[slot], finish);
+      if (s.smoothPreview) {
+        previewAA ??= new Uint8ClampedArray(4 * n);
+        S.BodyFinish.resolve(image.data, selection[slot], w, h, previewAA);
+      }
       ctx.putImageData(image, slot * w, 0);
+    }
+    // The software preview can present a finished pair in one paint.
+    // The two ID buffers travel with their matching colour buffers.
+    function playback(f, s) {
+      const { width, height } = f;
+      const pipeline = s.playback;
+      if (!pipeline || !s.chest || !layers.every((row) => row.vent)) return false;
+      const pair = pipeline.present(f, s, layers, {
+        center, clip, pose, projectVertices, rasterize, smooth, outerSkin, compositeImage,
+        deform: S.Thorax.deform,
+        edge: S.BodyFinish.edge,
+        resolve: S.BodyFinish.resolve,
+      });
+      if (!pair || image?.width !== width || image?.height !== height || canvas.width !== 2 * width)
+        return false;
+      for (const [i, pane] of pair.entries()) {
+        ctx.putImageData(new ImageData(pane.pixels, width, height), width * i, 0);
+        selection[i] = pane.ids;
+      }
+      return true;
     }
     return {
       draw,
+      playback,
       software: true,
       pick: (x, y, slot) => selection[slot][y * image.width + x],
       dispose() {
-        buffers = finishing = null;
+        buffers = finishing = previewAA = null;
         selection = null;
         image = null;
       },
@@ -2528,6 +2555,7 @@
         }
       }
       const coarse = moving && engine.software && !scope;
+      if (coarse && cpuAtlas) snapshot.playback?.emulated?.();
       if (auxCanvas) auxCanvas.style.display = coarse ? 'none' : 'block';
       if (coarse && !preview) {
         small = canvas.cloneNode(false);
@@ -2546,7 +2574,7 @@
         backend === 'Canvas 2D' ? 430000 : engine.software ? 810000 : 1230000;
       const limit = scope
         ? moving ? 84000 : 620000
-        : coarse ? options.motionPixels || 140000 : options.pixels || settledPixels;
+        : coarse ? options.motionPixels || snapshot.playback?.pixels?.() || 140000 : options.pixels || settledPixels;
       const ratio = Math.min(
         coarse || (scope && moving) ? 1 : Math.max(1.85, root.devicePixelRatio || 1),
         Math.sqrt(limit / width / height),
@@ -2572,6 +2600,7 @@
         ...snapshot,
         draft: moving,
         studio: regular,
+        smoothPreview: regular && coarse && !!snapshot.playback,
       };
       breathe(s);
       try {
@@ -2583,7 +2612,9 @@
           s.aperture = [x, y, radius * f.scale, solo ? -2 : z - 0.000001, id];
         }
         drawCalls = 0;
-        if (systems) {
+        if (coarse && regular && s.playback && snapshot.reference && active.playback(f, s)) {
+          drawCalls = 2;
+        } else if (systems) {
           const sharedMask = systems.reduce((mask, pane) => mask | visibleLayers(pane.levels), 0);
           for (const [i, { levels, reveal }] of systems.entries()) {
             drawCalls += active.draw(f, { ...s, levels, reveal, sharedMask }, i, columns) ?? 1;

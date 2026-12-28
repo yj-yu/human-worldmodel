@@ -72795,7 +72795,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 .wrt-scrub:focus-within{outline:2px solid #93fade;outline-offset:1px}
 #w-return{
  position:absolute;inset:0;pointer-events:none;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;
- z-index:2;container-type:size;overflow:hidden
+ z-index:2;container-type:size;contain:strict;overflow:hidden
 }
 .wrt-top,.wrt-top strong,.wrt-row,.wrt-switch,.wrt-legend,.wrt-check{
  display:flex;align-items:center;gap:7px;min-width:0
@@ -72935,7 +72935,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #hwm-world[data-recovery=true][data-expanded=false] .w-stage:has(#w-regions) #w-frame.w-frame{bottom:3px}
 }
 #w-returnBoard{
- color:#deecf6;font-size:13px;line-height:1.52;min-width:0;container:wrboard / inline-size;padding:2px 1px 14px
+ contain:layout; color:#deecf6;font-size:13px;line-height:1.52;min-width:0;container:wrboard / inline-size;padding:2px 1px 14px
 }
 #w-returnBoard p{font-size:12.5px;white-space:pre-line;line-height:1.55;color:#b5c9d7;margin:8px 0;overflow-wrap:anywhere}
 #w-returnBoard .wrt-note{color:#f1cf98;background:#382e248f;padding:8px;border-radius:8px}
