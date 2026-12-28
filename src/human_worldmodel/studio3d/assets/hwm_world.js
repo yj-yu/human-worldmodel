@@ -971,10 +971,19 @@
     ['state', ['hand-open', 'hand-act-C15'], '손끝집기|손끝으로집기|손끝으로집어|집기동작|pinch|tip pinch'],
     ['tract', ['tract-kidney'], '신장|콩팥|kidney|kidneys'],
     ['state', ['dp-open'], '깊이|깊이탐색|몸속깊이|심장깊이|전신깊이|가슴깊이|깊이별구조|body depth|depth view|heart depth|depth explorer'],
-    ['state', ['dp-site-FJ3147'], '콩팥깊이|신장깊이|kidney depth'],
+    ['state', ['dp-site-FJ3147'], '콩팥깊이|신장깊이|오른쪽콩팥깊이|오른쪽신장깊이|우측콩팥깊이|kidney depth|right kidney depth'],
     ['state', ['dp-site-FJ3149'], '방광깊이|bladder depth'],
     ['state', ['dp-site-lung-right-upper'], '폐깊이|lung depth'],
-    ['state', ['dp-site-FJ2629'], '췌장깊이|pancreas depth'],
+    ['state', ['dp-site-FJ2629'], '췌장깊이|이자깊이|pancreas depth'],
+    ['state', ['dp-site-FJ3145'], '왼쪽콩팥깊이|왼쪽신장깊이|좌측콩팥깊이|left kidney depth'],
+    ['state', ['dp-site-FJ3411'], '대동맥깊이|aorta depth|aortic depth'],
+    ['state', ['dp-site-FJ1833'], '뇌깊이|뇌속깊이|brain depth'],
+    ['state', ['dp-site-FJ2824'], '간깊이|간장깊이|liver depth'],
+    ['state', ['dp-site-FJ2564'], '위깊이|위장깊이|stomach depth'],
+    ['state', ['dp-site-FJ2616'], '소장깊이|작은창자깊이|intestinal depth|intestine depth|small intestine depth'],
+    ['state', ['dp-site-FJ1512'], '위팔깊이|상완깊이|팔깊이|arm depth|upper arm depth'],
+    ['state', ['dp-site-FJ1433'], '허벅지깊이|넓적다리깊이|thigh depth'],
+    ['state', ['dp-site-FJ1397'], '종아리깊이|calf depth'],
     ['state', ['ol-open'], '식사표식|포도당표식|포도당추적|음식추적|식사추적|식사포도당추적|음식별요당|포도당의출처|요당출처|요당의출처|요당추적|먹은당의이동|음식표식|meal tracer|meal label|glucose tracer|trace glucose|oral tracer|meal glucose|source of urine glucose'],
     ['state', ['tu-open'], '근위세뇨관|근위세관|세뇨관|포도당재흡수|세뇨관재흡수|재흡수|요당배설|콩팥의포도당재흡수|proximal tubule|tubule|renal tubule|glucose reabsorption|renal glucose'],
     ['state', ['tu-open','tu-cell'], '근위세뇨관세포|세뇨관상피|세뇨관세포|세뇨관상피세포|솔가장자리|brush border|tubule cell|proximal tubule cell|tubular epithelium'],
@@ -2870,6 +2879,10 @@
         remember();
         st.shortRun = false;
         compute();
+      } else if (k === 'dp-search' && S.DepthView.active(st)) {
+        st.tall = !!compactHeart();
+        tab('results');
+        host.querySelector('#wdp-find').focus({ preventScroll: true });
       } else if (k === 'views') {
         if (st.expanded) st.expanded = false;
         st.tall = !!compactHeart();

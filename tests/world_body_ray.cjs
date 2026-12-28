@@ -2,7 +2,7 @@
 // Exhaustive screen-space reference. Use the renderer's own simulation
 // transforms but no culling, ray tests or bounding boxes from BodyRay.
 const assert = require('node:assert/strict');
-for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_ray depth_raster depth_catalog depth_view'.split(
+for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_ray depth_raster depth_catalog depth_signals depth_outline depth_reading depth_view food_data foods'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -104,6 +104,200 @@ assert.ok(model.through(f, moved).some((row) => row.part.key === key));
 assert.equal(model.point({ ...small.anchor, face: -3 }), null);
 assert.equal(model.aim(f, 'invalid'), null);
 assert.equal(model.point({ key: 'invalid' }), null);
+
+// Compare a read-only pose of every selectable part with a second,
+// independent refit of all eight layers. No live buffer may change.
+{
+  const current = { beat: 0.18, breath: 0.4, tidal: 500, volume: 485 };
+  const prior = { beat: 0.05, breath: 0.91, tidal: 996, volume: 0 };
+  model.set(current.beat, current.breath, current.tidal, current.volume);
+  assert.equal(model.alternative('invalid', current), null);
+  const poses = A.parts.map((p) => {
+    const before = model.alternative(p.key, current);
+    assert.equal(before.shift, 0, p.key);
+    const alt = model.alternative(p.key, prior);
+    let max = 0;
+    for (const id of alt.indices) {
+      const j = 3 * (id - alt.first);
+      max = Math.max(
+        max,
+        Math.hypot(...[0, 1, 2].map((i) => before.positions[i + j] - alt.positions[i + j])),
+      );
+    }
+    near(max, alt.shift, 1e-8);
+    assert.ok(Number.isFinite(alt.shift));
+    return alt;
+  });
+  near(model.alternative('FJ3149', current).shift, 0);
+  const row = new Map(model.surfaceRows().flatMap((l) => l.runs.map((r) => [r.part.key, r])));
+  model.set(prior.beat, prior.breath, prior.tidal, prior.volume);
+  for (const [index, p] of A.parts.entries()) {
+    const { xyz } = row.get(p.key);
+    const { indices, first, positions, shift } = poses[index];
+    if (['FJ3149', 'FJ2428', 'lung-right-upper'].includes(p.key)) assert.ok(shift > 0.001, p.key);
+    // Referenced vertices only. Dental, nerve and paired atlas surfaces
+    // are not required to occupy a contiguous range of indices.
+    for (const id of indices)
+      for (let j = 0; j < 3; j++) assert.equal(positions[3 * (id - first) + j], xyz[id * 3 + j], p.key);
+  }
+}
+{
+  const O = S.DepthOutline;
+  // Four strips forming an annulus with both windings, shifted by the HUD.
+  const positions = [],
+    indices = [];
+  function strip(x, y, w, h) {
+    const k = 16 + positions.length / 3;
+    for (const [u, v] of [
+      [x, y],
+      [x + w, y],
+      [x + w, y + h],
+      [x, y + h],
+    ])
+      positions.push((u - 60) / 100, 0.86 + (50 - v) / 100, 0);
+    indices.push(k, k + 1, k + 2, k + 3, k + 2, k);
+  }
+  strip(20, 10, 80, 10);
+  strip(20, 20, 15, 50);
+  strip(85, 20, 15, 50);
+  strip(20, 70, 80, 10);
+  const mesh = { positions, indices, first: 16 },
+    frame = { x: 0, y: 0, scale: 100, height: 100, m: [1, 0, 0, 0, 1, 0, 0, 0, 1] };
+  const grid = O.mask(mesh, frame, 120, 88, 7, 2);
+  const test = (x, y) =>
+    grid.bitmap[Math.floor((y - grid.up) * 2) * grid.W + Math.floor((x - grid.left) * 2)];
+  assert.equal(test(30, 40), 1);
+  assert.equal(test(65, 40), 0);
+  assert.equal(test(65, 71), 1);
+  assert.equal(test(65, 5), 1);
+  assert.equal(
+    grid.bitmap.reduce((a, b) => a + b, 0),
+    4 * (80 * 20 + 2 * 15 * 50),
+  );
+  const contours = O.contours(grid);
+  assert.equal(contours.length, 2);
+  assert.ok(contours.every((c) => c.closed));
+  assert.equal(
+    contours.reduce((sum, path) => sum + path.points.length / 2, 0),
+    2 * (2 * 150 + 2 * 100),
+  );
+  const open = O.contours({ bitmap: [1, 0, 0, 0], W: 2, H: 2, left: 0, up: 0, scalePx: 1 });
+  assert.equal(open[0].closed, false);
+  assert.equal(open[0].points.length, 4);
+  assert.equal(O.mask(mesh, { ...frame, x: 10 }, 120, 88, 7, 2), null);
+  // Diagonal corners must not merge two separate silhouettes.
+  const pair = O.contours({
+    bitmap: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+    W: 4,
+    H: 4,
+    left: -3,
+    up: 2,
+    scalePx: 1,
+  });
+  assert.equal(pair.length, 2);
+  assert.ok(pair.every((p) => p.closed && p.points.length === 8));
+}
+{
+  const M = S.DepthSignals,
+    D = S.Dynamics,
+    F = S.Foods,
+    e = D.makeEvent;
+  const profile = {
+    mass: 71.92,
+    height: 175,
+    hr: 57.31,
+    glucose: 88.9,
+    fitness: 44,
+    flow: 3.7,
+    renal: D.kidney({}),
+  };
+  const meal = e('meal', 0, F.meal([F.entry('pie', 1, 'box')]));
+  const run = D.plan(profile, [meal, e('void', 80)], 360);
+  const src = M.source(run),
+    flow = D.metabolism(run).renal;
+  const metric = new Set(A.parts.flatMap(M.channels));
+  for (const k of metric) {
+    for (const ko of [true, false]) {
+      const desc = M.description(k, S.WorldView.strings(ko));
+      for (const field of ['scope', 'name', 'unit', 'id']) assert.ok(desc[field], k + ' ' + field);
+      assert.ok(Number.isInteger(desc.digits));
+    }
+    const hist = src.series(k);
+    assert.ok(
+      hist.points.every((v) => v.x === null || Number.isFinite(v.x)),
+      k,
+    );
+    const seq = hist.points.filter((p) => p.x != null);
+    assert.ok(seq.length >= run.n - 1, k);
+    assert.equal(hist.high, Math.max(...seq.map((p) => p.x)), k);
+    assert.equal(hist.low, Math.min(...seq.map((p) => p.x)), k);
+    assert.deepEqual(
+      hist.peak,
+      seq.find((p) => p.x === hist.high),
+    );
+    assert.strictEqual(hist, src.series(k));
+  }
+  const pre = src.read('ratio', 80, true, 0, 0.38);
+  assert.equal(pre.pair, true);
+  near(pre.at.volume, 164);
+  near(pre.current, 0.00597533156, 1e-10);
+  assert.equal(pre.prior, null);
+  assert.equal(pre.delta, null);
+  const post = src.read('stored', 80, false, 0, 0.38);
+  assert.equal(post.current, 0);
+  near(post.prior, 164);
+  near(post.delta, -164);
+  assert.equal(src.value('ratio', 80), null);
+  assert.equal(src.value('sugar', 80), 0);
+  for (const k of ['filtered', 'excreted', 'reabsorbed']) {
+    assert.equal(src.value(k, 0), null);
+    assert.equal(src.value(k, 80), flow[k][80]);
+    assert.equal(src.read(k, 80, false, 0.3, 0.4).ref.t, 1);
+  }
+  near(src.value('filtered', 80) - src.value('reabsorbed', 80), src.value('excreted', 80));
+  const pinned = src.read('sugar', 164, false, 0.93, 0.7, pre.at);
+  assert.equal(pinned.pair, false);
+  near(pinned.prior, post.event.mg);
+  assert.equal(pinned.ref.breath, 0.38);
+  for (const [k, phase] of [
+    ['FJ2428', 'beat'],
+    ['lung-right-upper', 'breath'],
+  ]) {
+    const p = A.ranges.get(k),
+      ref = src.point(80, false, 0, 0);
+    const peak = M.cycle(p, run, ref, ref).peak;
+    const state = M.cycle(p, run, { ...ref, [phase]: peak }, ref);
+    assert.equal(state.key, phase);
+    near(state.current - state.prior, phase === 'beat' ? -run.data.stroke[80] : run.data.tidal[80]);
+  }
+  const mixed = D.plan(
+    profile,
+    [e('void', 0, { amount: 25 }), meal, e('void', 47, { amount: 60 }), e('void', 120)],
+    360,
+  );
+  const mix = M.source(mixed);
+  const led = D.metabolism(mixed).renal;
+  for (const { at, ml, mg, mgDl } of mixed.samples) {
+    near(mix.value('stored', at, true), led.beforeVolume[at]);
+    near(mix.value('stored', at, true) - mix.value('stored', at), ml);
+    near(mix.value('sugar', at, true), led.beforeMass[at]);
+    near(mix.value('sugar', at, true) - mix.value('sugar', at), mg);
+    near(mix.value('concentration', at, true), mgDl);
+    if (at !== 120) near(mix.value('concentration', at), mgDl);
+  }
+  const hist = mix.series('ratio').points;
+  assert.equal(hist.length, 364);
+  assert.deepEqual(
+    hist.filter((p) => p.pre).map((p) => p.t),
+    [0, 47, 120],
+  );
+  assert.equal(mix.value('ratio', 120), null);
+  // A pin is a time and a phase. Re-resolve the values in the new run.
+  const recomputed = mix.read('stored', 90, false, 0, 0, pre.at);
+  assert.equal(recomputed.ref.pre, false);
+  assert.notEqual(recomputed.prior, pre.at.volume);
+  near(recomputed.prior, mixed.data.bladder[80]);
+}
 
 // Even a small nerve or a C-shaped rib should have a reachable surface.
 for (const [i, part] of A.parts.entries()) {

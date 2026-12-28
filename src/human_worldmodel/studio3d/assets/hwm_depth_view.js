@@ -25,6 +25,7 @@
   <div id="wdp-head">
     <strong>${symbol('targets')}${t('깊이', 'Depth')}</strong>
     <select id="wdp-site" aria-label="${t('부위로 이동', 'Go to part')}"></select>
+    ${action('search', t('구조 검색과 시간 비교', 'Search structures and compare times'), symbol('search'))}
     ${action('focus', t('전신과 선택 부위 전환', 'Switch between whole body and close-up'), symbol('human'))}
     ${action('motion', t('심박과 호흡 동작 재생 또는 정지', 'Play or pause heart and lung motion'), symbol('play'))}
     ${action('widen', t('화면 확장 또는 복귀', 'Toggle expanded view'), symbol('arrow'))}
@@ -33,6 +34,7 @@
   <div id="wdp-field">
     <canvas id="wdp-overlay" aria-hidden="true"></canvas>
     <div id="wdp-compass" aria-hidden="true"></div>
+    ${S.DepthReading.field(t)}
     <div id="wdp-hint"></div>
   </div>
   <div id="wdp-panel">
@@ -80,7 +82,11 @@
        ${action('csv', t('교차점 저장', 'Export crossings'), 'CSV')}
       </div>
     </article>
-    <header class="wdp-row"><strong>${t('앞에서 뒤로', 'Near to far')}</strong><span id="wdp-total"></span></header>
+    <div class="wdp-row" id="wdp-panels">
+     ${action('graph', t('두 시각 비교', 'Compare times'))}
+     ${action('list', t('깊이 순서', 'Near to far'), t('깊이 순서', 'Near to far') + ' <span id="wdp-total"></span>')}
+    </div>
+    ${S.DepthReading.board(t)}
     <div id="wdp-stack"></div>
     <p id="wdp-limit">${t('각 구조가 처음 나타난 위치를 첫 표면부터 잽니다. 기준 모형의 거리이며 실제 신체나 조직의 두께를 나타내지 않습니다.', 'Each depth is measured from the first surface to a structure’s first contact. These are reference mesh distances. They cannot measure personal anatomy or tissue thickness.')}</p>
    </div>`;
@@ -106,7 +112,7 @@
     const dim = (mm) => mm.toFixed(1) + ' mm';
     const basis = () => B.frame({ ...st.view, x: 0, y: 0, zoom: 1 }, 0.795, 1.825);
     const current = () => st.result.current;
-    const bodyVolume = () => current().data.bladder[st.minute];
+    const reading = S.DepthReading.create(st, actions, ui, tools, context);
     const target = () => rows[which];
     let ray = null,
       rows = [],
@@ -162,10 +168,20 @@
       st.pan = false;
       mark = '';
     }
-    function aim(key) {
+    function aim(key, sight = null) {
       const part = B.anatomy().ranges.get(key);
       if (!part) return false;
       const camera = C.preset(part);
+      if (sight) {
+        st.view = { x: 0, y: 0, zoom: 1, yaw: sight.yaw, pitch: sight.pitch };
+        const axis = basis();
+        if (ray.through(axis, sight.xyz, key).length && rescan(axis, sight.xyz, key)) {
+          st.depth.diameter = camera.diameter;
+          st.depth.fromTap = true;
+          fit();
+          return true;
+        }
+      }
       st.view = { x: 0, y: 0, zoom: 1, yaw: camera.yaw, pitch: 0 };
       const f = basis(),
         p = ray.aim(f, key);
@@ -222,7 +238,7 @@
       }
     });
 
-    function open(picked = null, resume = false) {
+    function open(picked = null, resume = false, sight = null) {
       actions.play(false);
       const bookmark = resume ? st.depthBookmark : null;
       st.depthBookmark = null;
@@ -239,8 +255,13 @@
         st.beat = bookmark.beat;
         st.breath = bookmark.breath;
       } else {
+        if (sight) {
+          st.beat = sight.beat;
+          st.breath = sight.breath;
+        }
         st.depth = {
           original,
+          sight: sight ? { xyz: sight.xyz, yaw: sight.yaw, pitch: sight.pitch } : null,
           address: picked === key ? key : '',
           pending: key,
           full: false,
@@ -258,6 +279,7 @@
       find();
     }
     function close() {
+      reading.reset();
       st.motion = st.depth.original;
       st.depth = null;
       root.hidden = board.hidden = true;
@@ -293,7 +315,7 @@
         print(b.lastElementChild, dim(rows[i].mm));
       }
       const count = String(rows.length);
-      print(ui.total, t(count + '개', count + ' parts'));
+      print(ui.total, '(' + count + ')');
       const text = title(p),
         read = dim(item.mm);
       print(ui.ordinal, which + 1 + ' / ' + rows.length);
@@ -357,7 +379,7 @@
       }
       if (!d) return;
       ray ??= S.BodyRay.build();
-      const volume = bodyVolume(),
+      const volume = reading.time(),
         tidal = current().data.tidal[st.minute];
       const clock = [st.beat, st.breath, tidal, volume].join('/');
       if (clock !== stamp) {
@@ -365,12 +387,12 @@
         stamp = clock;
       }
       if (d.pending) {
-        if (!aim(d.pending)) {
+        if (!aim(d.pending, d.sight)) {
           d.address = '';
           aim(home);
           actions.layersChanged();
         }
-        d.pending = null;
+        d.pending = d.sight = null;
       }
       const key = [clock, st.view.yaw, st.view.pitch].join('/');
       if (key !== mark || !rows.length) {
@@ -393,10 +415,16 @@
       head = ui.field.offsetTop;
       foot = root.clientHeight - ui.field.clientHeight - head;
       const part = item.part;
+      press(tools.list, !!d.list);
+      press(tools.graph, !d.list);
+      ui.stack.hidden = ui.limit.hidden = !d.list;
+      ui.signal.hidden = !!d.list;
+      reading.sync(part, ray);
       const plain = d.mode === 'outer';
       // No anatomical reveal or signal wash inside the window.
       scene = {
         depthRay: ray,
+        bladder: volume,
         levels: [0.53, 0.93, 0.93, 0.95, 0.98, 0.96, 0.99, 0.98],
         reveal: false,
         pose: null,
@@ -503,6 +531,7 @@
           }
         }
       }
+      reading.annotate(g, f, w, h, head);
       g.shadowColor = '#071623';
       g.shadowBlur = 4;
       for (const k of [-1, 1]) {
@@ -613,6 +642,7 @@
       return true;
     }
     function save() {
+      const live = reading.info();
       const records = [
         [
           'atlas_id',
@@ -631,6 +661,20 @@
           'breath_phase',
           'window_mm',
           'view',
+          'selected_signal',
+          'value',
+          'unit',
+          'reference_minute',
+          'reference_value',
+          'before_void',
+          'reference_before_void',
+          'bladder_ml',
+          'reference_bladder_ml',
+          'reference_beat',
+          'reference_breath',
+          'max_vertex_shift_mm',
+          'motion_sources',
+          'signal_scope',
         ],
       ];
       for (const [i, row] of rows.entries()) {
@@ -649,6 +693,24 @@
           st.breath,
           st.depth.diameter,
           st.depth.mode,
+          ...(i === which
+            ? [
+                live.key,
+                live.current,
+                live.unit,
+                live.ref.t,
+                live.prior,
+                +live.at.pre,
+                +live.ref.pre,
+                live.volume,
+                live.ref.volume,
+                live.ref.beat,
+                live.ref.breath,
+                live.movementMm,
+                live.changes.join('+'),
+                live.scope,
+              ]
+            : Array(14).fill('')),
         ]);
       }
       const a = document.createElement('a');
@@ -667,6 +729,11 @@
       if (key === 'motion') key = 'dp-motion';
       if (!key.startsWith('dp-') || !p) return false;
       const k = key.slice(3);
+      if (reading.command(k)) return true;
+      if (k === 'list' || k === 'graph') {
+        d.list = k === 'list';
+        return true;
+      }
       if (k === 'back' && d.mode === 'only') d.mode = 'cut';
       else if (k === 'close' || k === 'back') actions.command('preset-state');
       else if (k === 'widen') actions.command('expand');
@@ -717,6 +784,7 @@
     }
     function slider(el) {
       if (!active(st)) return false;
+      if (reading.slider(el)) return true;
       if (el === ui.size) st.depth.diameter = el.valueAsNumber;
       else if (el === ui.site) go(el.value);
       else if (el === ui.position) {
@@ -758,6 +826,7 @@
         active(st) && target()
           ? {
               minute: st.minute,
+              live: reading.info(),
               mode: st.depth.mode,
               full: st.depth.full,
               diameter: st.depth.diameter,
@@ -765,6 +834,9 @@
               which,
               depth: target().mm,
               anchor: { ...st.depth.anchor },
+              fromTap: !!st.depth.fromTap,
+              point: target().point,
+              pitch: st.view.pitch,
               hit: frame?.project(target().point),
               motion: st.motion,
               beat: st.beat,
@@ -776,6 +848,7 @@
             }
           : null,
       dispose() {
+        reading.reset();
         ray = frame = scene = null;
         rows = [];
       },

@@ -63,6 +63,7 @@ def table_groups(scripts: list[tuple[str, bytes]], limit: int) -> dict[str, str]
     names = {
         "hwm_atlas_details.js",
         "hwm_atlas_artwork.js",
+        "hwm_lab_art.js",
         "hwm_home_light.js",
         "hwm_home_floor.js",
         "hwm_han_relief.js",

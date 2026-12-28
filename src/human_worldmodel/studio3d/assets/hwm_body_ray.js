@@ -92,7 +92,52 @@
       }
       stamp = tag;
     }
+    // Re-evaluate one part without mutating the pooled live/paired layer.
+    // The urinary buffer is appended to the organ layer. Its offset is in bytes.
+    function alternative(run, chest, pump, volume) {
+      const { start, end } = run;
+      let first = Infinity,
+        last = 0;
+      for (let i = start; i < end; i++) {
+        first = Math.min(first, index[i]);
+        last = Math.max(last, index[i]);
+      }
+      const tract = run.part.group === 'urinary' || run.part.group === 'kidney' ? layer.tract : null;
+      const v = tract ? tract.vertices(volume) : layer.vertices;
+      const offset = tract ? tract.offset / Float32Array.BYTES_PER_ELEMENT : 0;
+      const positions = new Float32Array(3 * (last - first + 1));
+      const offsets = layer.vent.offsets;
+      const delta = new Float32Array(last - first + 1);
+      const tmp = new Float64Array(5);
+      for (let i = first; i <= last; i++) {
+        const j = i * 12 - offset,
+          k = i * 6,
+          t = 3 * (i - first);
+        if ((v[j + 10] & 4095) !== run.id) continue;
+        let x = Math.fround(v[j] + offsets[k] + chest.t * offsets[k + 3]);
+        let y = Math.fround(v[j + 1] + offsets[k + 1] + chest.t * offsets[k + 4]);
+        let z = Math.fround(v[j + 2] + offsets[k + 2] + chest.t * offsets[k + 5]);
+        if (v[j + 10] >> 12 === 7 && pump) {
+          B.pose(x, y, z, 7, pump, 0, tmp);
+          x = tmp[0];
+          y = tmp[1];
+          z = tmp[2];
+        }
+        positions[t] = x;
+        positions[t + 1] = y;
+        positions[t + 2] = z;
+        delta[i - first] = Math.hypot(
+          positions[t] - xyz[3 * i],
+          positions[t + 1] - xyz[3 * i + 1],
+          positions[t + 2] - xyz[3 * i + 2],
+        );
+      }
+      let shift = 0;
+      for (let i = start; i < end; i++) shift = Math.max(shift, delta[index[i] - first]);
+      return { positions, indices: index.subarray(start, end), first, shift };
+    }
     return {
+      alternative,
       refit,
       runs,
       boxes,
@@ -261,7 +306,21 @@
       }
       return at && point(at);
     }
-    return { set, through, aim, point, size: lookup.size, surfaceRows: () => (live ? rows : []) };
+    function alternative(key, { beat, breath, tidal, volume }) {
+      const run = lookup.get(key);
+      if (!live || !run) return null;
+      const c = tidal > 0 ? S.Thorax.frame(breath, tidal) : S.Thorax.expansion(0);
+      return rows[run.part.layer].alternative(run, c, B.wave(beat), volume);
+    }
+    return {
+      set,
+      through,
+      aim,
+      point,
+      alternative,
+      size: lookup.size,
+      surfaceRows: () => (live ? rows : []),
+    };
   }
   S.BodyRay = Object.freeze({ build, onRay });
 })(globalThis.HWMStudio);

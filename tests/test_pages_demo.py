@@ -148,7 +148,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
-    for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js"):
+    for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js"):
         assert sources[name].startswith("hwm_tables_")
     assert sources["hwm_hand_view.js"] != "hwm_body_geometry.js"
     assert sources["hwm_stance_pair_view.js"] != "hwm_body_geometry.js"
@@ -3480,6 +3480,31 @@ def test_world_depth_uses_live_surfaces_without_losing_the_day(staged_page):
     original = page.text_content("#w-events")
     start = state()
     assert start["minute"] == 80 and start["key"] == "FJ3149"
+    live = start["live"]
+    assert live["key"] == "stored" and live["pair"] and live["active"] == "post"
+    assert live["outline"] and live["changes"] == ["filling"]
+    assert live["current"] == 0 and live["prior"] == pytest.approx(164)
+    assert live["movementMm"] > 10
+    assert page.is_visible("#wdp-bound")
+    page.select_option("#wdp-channel", "ratio")
+    assert state()["live"]["current"] is None and state()["live"]["delta"] is None
+    tap("dp-pre")
+    pre = state()["live"]
+    assert pre["active"] == "pre" and pre["current"] == pytest.approx(0.00597533156)
+    assert pre["prior"] is None and pre["event"]["mg"] == pytest.approx(9.79954375824)
+    assert "0.00598 % w/v" in page.inner_text("#wdp-current")
+    tap("dp-ghost")
+    assert not state()["live"]["outline"]
+    tap("dp-ghost")
+    tap("dp-hold")
+    seek("clock", 110)
+    assert state()["live"]["ref"] == pre["at"]
+    tap("dp-restore")
+    assert state()["live"]["at"] == pre["at"]
+    assert state()["live"]["movementMm"] == 0
+    tap("dp-post")
+    assert state()["live"]["held"] and state()["live"]["outline"]
+    page.select_option("#wdp-channel", "stored")
     tap("dp-only")
     seek("size", 121)
     assert state()["mode"] == "only" and state()["diameter"] == 121
@@ -3488,6 +3513,8 @@ def test_world_depth_uses_live_surfaces_without_losing_the_day(staged_page):
     assert page.evaluate(api + ".minute") == 80
     tap("dp-return")
     assert state()["anchor"] == start["anchor"]
+    assert state()["live"]["ref"] == pre["at"] and state()["live"]["held"]
+    tap("dp-hold")
     assert state()["mode"] == "only" and state()["diameter"] == 121
     assert state()["depth"] == pytest.approx(start["depth"], abs=1e-5)
     assert page.text_content("#w-events") == original
@@ -3501,6 +3528,11 @@ def test_world_depth_uses_live_surfaces_without_losing_the_day(staged_page):
     assert heart["minute"] == 80 and 30 < heart["depth"] < 160
     assert heart["rows"][0][1] == 0
     assert len(heart["rows"]) >= 6 and 0 < heart["which"] < len(heart["rows"]) - 1
+    tap("dp-list")
+    assert page.locator("#wdp-stack button:visible").count() == len(heart["rows"])
+    assert not page.is_visible("#wdp-signal")
+    tap("dp-graph")
+    assert page.is_visible("#wdp-signal") and not page.is_visible("#wdp-stack")
     assert all(a[1] <= b[1] for a, b in zip(heart["rows"], heart["rows"][1:]))
     page.press("#wdp-position", "ArrowRight")
     assert state()["which"] == heart["which"] + 1
@@ -3518,7 +3550,20 @@ def test_world_depth_uses_live_surfaces_without_losing_the_day(staged_page):
     assert [r["atlas_id"] for r in rows] == [r[0] for r in heart["rows"]]
     assert [r["atlas_id"] for r in rows if r["selected"] == "1"] == ["FJ2428"]
     assert all(r["minute"] == "80" for r in rows)
+    assert all(r["selected_signal"] == ("hr" if r["selected"] == "1" else "") for r in rows)
+    info = rows[heart["which"]]
+    assert info["signal_scope"] == "heart" and info["reference_minute"] == "0"
+    assert float(info["value"]) == pytest.approx(heart["live"]["current"])
     assert [float(r["from_nearest_mm"]) for r in rows] == pytest.approx([r[1] for r in heart["rows"]])
+    tap("dp-cycle")
+    systole = state()["live"]
+    assert systole["outline"] and systole["changes"] == ["contraction"]
+    assert systole["current"] == systole["prior"] and systole["delta"] == 0
+    assert systole["cycle"]["current"] < systole["cycle"]["prior"]
+    assert systole["at"]["breath"] == systole["ref"]["breath"]
+    seek("phase", 0)
+    assert not state()["live"]["outline"]
+    tap("dp-hold")
     tap("dp-motion")
     page.wait_for_function(api + ".depth?.beat !== " + str(heart["beat"]))
     tap("dp-motion")
@@ -3526,6 +3571,25 @@ def test_world_depth_uses_live_surfaces_without_losing_the_day(staged_page):
     assert state()["key"] == heart["key"]
     page.select_option("#wdp-site", "lung-right-upper")
     assert state()["key"] == "lung-right-upper"
+    page.select_option("#wdp-channel", "tidal")
+    tap("dp-cycle")
+    breath = state()["live"]
+    assert breath["changes"] == ["breathing"] and breath["cycle"]["prior"] == 0
+    assert breath["at"]["beat"] == breath["ref"]["beat"]
+    assert breath["cycle"]["current"] == pytest.approx(breath["current"])
+    tap("dp-hold")
+    page.select_option("#wdp-site", "FJ3147")
+    assert state()["live"]["current"] == pytest.approx(167.03756285)
+    seek("clock", 0)
+    assert state()["live"]["current"] is None
+    tap("dp-peak")
+    peak = state()["live"]
+    assert peak["current"] == peak["peak"]["x"] and peak["at"]["t"] > 0
+    page.select_option("#wdp-site", "FJ3149")
+    tap("dp-visit")
+    assert state()["minute"] == 80 and state()["live"]["active"] == "pre"
+    tap("dp-post")
+    page.select_option("#wdp-site", "lung-right-upper")
     seek("position", 0)
     assert state()["which"] == 0
     tap("dp-focus")
@@ -3541,6 +3605,17 @@ def test_world_depth_uses_live_surfaces_without_losing_the_day(staged_page):
     assert page.text_content("#w-events") == original
     tap("dp-open")
     assert state()["minute"] == 80 and state()["key"] == "FJ2428"
+    tap("dp-close")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.wait_for_function("document.querySelector('#w-surface').clientWidth > 500")
+    surface = page.locator("#w-surface").bounding_box()
+    page.mouse.click(
+        surface["x"] + surface["width"] * 0.5, surface["y"] + surface["height"] * 0.255
+    )
+    tap("dp-here")
+    clicked = state()
+    assert clicked["fromTap"] and 1.18 < clicked["point"][1] < 1.5
+    assert clicked["minute"] == 80 and page.text_content("#w-events") == original
     assert not page.evaluate(api + ".shaderErrors")
     assert not requests
 

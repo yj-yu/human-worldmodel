@@ -376,6 +376,7 @@
     }
     const pointers = new Map();
     let projection,
+      pickedRay = null,
       frameId = 0,
       finishTimer = 0,
       coarse = false,
@@ -1211,9 +1212,28 @@
         return item;
       }
       const p = inLens(x, y) ? loupe.pick(x - ring.x + ring.d / 2, y - ring.y + ring.d / 2) : body.pick(x, y);
-      return choosePart(p);
+      // Preserve the actual tapped ray on the neutral, unsectioned body.
+      // A posed or cut surface has no guaranteed counterpart in depth view.
+      const sight =
+        p && projection && !walkPose && !st.studyMode && !st.section && !st.lens &&
+        !st.pair && !st.multi && !st.cut && st.preset !== 'digest'
+          ? {
+              key: p.key,
+              xyz: S.BodyRay.onRay(projection, x, y),
+              yaw: st.view.yaw,
+              pitch: st.view.pitch,
+              beat: st.beat,
+              breath: st.breath,
+              t: st.minute,
+              run: st.result.current,
+            }
+          : null;
+      const result = choosePart(p);
+      pickedRay = sight;
+      return result;
     }
     function choosePart(p) {
+      pickedRay = null;
       if (thermalMode() || oralMode() || responseMode() || voidMode() || gasMode() || tubuleMode()) {
         study().pick(p);
         render();
@@ -1598,6 +1618,12 @@
       const openingVoid = k === 'vo-open';
       const openingDepth = k === 'dp-open' || k === 'dp-here' || k === 'dp-return' || k.startsWith('dp-site-');
       const targetDepth = k.startsWith('dp-site-') ? k.slice(8) : st.part?.key;
+      const sight =
+        (k === 'dp-here' || k === 'dp-open') && pickedRay &&
+        pickedRay.key === targetDepth && pickedRay.run === st.result.current &&
+        pickedRay.t === st.minute && pickedRay.yaw === st.view.yaw && pickedRay.pitch === st.view.pitch
+          ? pickedRay
+          : null;
       const openingOral = k === 'ol-open';
       const openingResponse = k === 'rx-open';
       const openingThermal = k === 'ht-open';
@@ -1643,7 +1669,10 @@
           if (openingTubule) tubule.open();
           else if (openingGas) gas.open();
           else if (openingVoid) voidView.open();
-          else if (openingDepth) depthView.open(targetDepth, k === 'dp-return');
+          else if (openingDepth) {
+            depthView.open(targetDepth, k === 'dp-return', sight);
+            pickedRay = null;
+          }
           else if (openingOral) oral.open(fromGait);
           else if (openingResponse) response.open(fromGait);
           else if (openingThermal) thermal.open(fromGait);
