@@ -75,7 +75,10 @@
     if (!Number.isFinite(seconds)) throw RangeError('flow seconds');
     const t = clamp(seconds, 0, p.total);
     const [fraction, rate] = wave(p, t);
-    const s = p.sample;
+    return amounts(p.sample, t, fraction, rate);
+  }
+
+  function amounts(s, t, fraction, rate) {
     const out = s.ml * fraction,
       glucose = s.mg * fraction;
     const left = s.remaining + s.ml * (1 - fraction),
@@ -150,5 +153,5 @@
       ]);
     return rows.map((row) => row.join(',')).join('\r\n') + '\r\n';
   }
-  S.HomeUroflow = Object.freeze({ request, initial, samples, profile, frame, trace, csv });
+  S.HomeUroflow = Object.freeze({ request, initial, samples, profile, frame, amounts, trace, csv });
 })(globalThis);

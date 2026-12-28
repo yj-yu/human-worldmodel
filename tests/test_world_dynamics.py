@@ -181,6 +181,14 @@ def test_whole_body_response_balances_across_event_subsets_and_tissues() -> None
     subprocess.run(["node", str(Path(__file__).with_name("world_body_response.cjs"))], check=True, timeout=60)
 
 
+def test_whole_body_void_replay_preserves_each_cohort_and_both_clocks() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_void_clock.cjs"))], check=True, timeout=60)
+
+
+def test_whole_body_void_mesh_has_a_closed_cut_and_keeps_the_ducts_outside() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_void_mesh.cjs"))], check=True, timeout=60)
+
+
 def test_whole_body_views_keep_observations_separate_from_actions() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_body_views.cjs"))], check=True, timeout=30)
 
