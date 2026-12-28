@@ -622,6 +622,7 @@
             ${btn('views', t('레이어 조합 선택', 'Choose layers'), icon('group', 16) + '<span id="w-preset-name"></span>' + icon('down', 13), 'w-preset')}
             ${S.LayerViews.toggle(t)}
             ${S.BodyResponseView.trigger(t)}
+            ${S.DepthView.trigger(t)}
             </div>
             <div class="w-switch">
               ${btn('pace-open', t('두 속도의 아킬레스건 비교', 'Compare Achilles at two speeds'), icon('pair', 15) + t('속도 비교', 'Speeds'), '', 'hidden')}
@@ -656,6 +657,7 @@
             ${S.ThermalView.markup(t)}
             ${S.BodyResponseView.markup(t)}
             ${S.OralView.markup(t)}
+            ${S.DepthView.markup(t)}
             ${S.VoidView.markup(t)}
             ${S.GasView.markup(t)}
             ${S.TubuleView.markup(t)}
@@ -704,6 +706,7 @@
           <section id="w-tubuleBoard" hidden aria-label="${t('콩팥 포도당 수지', 'Renal glucose balance')}"></section>
           <section id="w-gasBoard" hidden aria-label="${t('호흡 기체 수지', 'Breath gas balance')}"></section>
           <section id="w-voidBoard" hidden aria-label="${t('배출액 분석', 'Sample analysis')}"></section>
+          <section id="w-depthBoard" hidden aria-label="${t('깊이별 구조 탐색', 'Explore by depth')}"></section>
           <section id="w-oralBoard" hidden aria-label="${t('식사 표식과 시료', 'Meal tracer and sample')}"></section>
           <section id="w-responseBoard" hidden aria-label="${t('몸의 반응과 기여량', 'Body response and contributions')}"></section>
           <section id="w-abBoard" hidden aria-label="${t('두 환경 비교 결과', 'Climate comparison results')}"></section>

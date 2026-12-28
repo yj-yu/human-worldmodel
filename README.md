@@ -2,6 +2,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[전신 깊이 탐색](https://yj-yu.github.io/human-worldmodel/#world/depth)**에서 가슴 한 점을 누르고 피부에서 심실 벽까지 어떤 구조가 보이는지 살펴보세요. 회전하거나 [콩팥](https://yj-yu.github.io/human-worldmodel/#world/depth/FJ3147)으로 이동해 같은 시각의 재흡수를 열 수 있습니다. 거리는 기준 모형에서 계산합니다. [사용법과 측정 한계](docs/91-depth.md)
+
 **[한 끼의 포도당을 전신에서 추적](https://yj-yu.github.io/human-worldmodel/#world/label)**하려면 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 포도당 추적 보여줘`를 입력하세요. 먹은 구간을 고르고 **시료 확대**에서 각 부분이 형성된 시각을 확인하세요. 가상 표식량과 식사가 없었을 때의 차이를 구분합니다. [조작과 계산 근거](docs/90-meal-tracer.md) · [혈장 표식 연구](https://yj-yu.github.io/human-worldmodel/research/tracer.html) · [공개 데이터 검증](tools/evidence/ORAL_REACH.md)
 
 **[근위세뇨관에서 포도당 따라가기](https://yj-yu.github.io/human-worldmodel/#world/tubule)**에서 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 재흡수 보여줘`를 실행하세요. 시료에 포도당을 가장 많이 보탠 시각으로 돌아가 [상피세포](https://yj-yu.github.io/human-worldmodel/#world/tubule/cell)와 [SGLT2 결합부](https://yj-yu.github.io/human-worldmodel/#world/tubule/binding)를 확대할 수 있습니다. 같은 일정으로 여과율과 포화 시작 혈당을 바꿔 보세요. 이 식사량은 실험 범위를 넘습니다. [사용법과 계산 근거](docs/89-tubule.md) · [요당 배설률 연구 초안](https://yj-yu.github.io/human-worldmodel/research/clamp.html)

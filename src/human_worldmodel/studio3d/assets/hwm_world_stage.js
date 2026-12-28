@@ -211,6 +211,7 @@
         ${[
           ['heart', '심장 내부', 'Heart'],
           ['gas', '폐포와 기체 교환', 'Gas exchange'],
+          ['depth', '깊이 탐색', 'Body depth'],
           ['oral', '식사 표식', 'Meal tracer'],
           ['tubule', '근위세뇨관', 'Renal tubule'],
           ['pulse', '맥파', 'Pulse'],
@@ -289,6 +290,8 @@
     const oxygenMode = () => S.MuscleOxygenView.active(st);
     const thermal = S.ThermalView.create(host, st, actions);
     const thermalMode = () => S.ThermalView.active(st);
+    const depthView = S.DepthView.create(host, st, actions);
+    const depthMode = () => S.DepthView.active(st);
     const oral = S.OralView.create(host, st, actions, (key, pose) => center(body.find(key), pose), render);
     const oralMode = () => S.OralView.active(st);
     const response = S.BodyResponseView.create(host, st, actions, (key, pose) => center(body.find(key), pose), render);
@@ -300,8 +303,9 @@
     const tubule = S.TubuleView.create(host, st, actions, render);
     const tubuleMode = () => S.TubuleView.active(st);
     const microscope = () => tubuleMode() || gas.micro();
-    const adjacentMode = () => oralMode() || tubuleMode() || gasMode() || voidMode() || responseMode() || thermalMode() || oxygenMode() || handMode();
+    const adjacentMode = () => depthMode() || oralMode() || tubuleMode() || gasMode() || voidMode() || responseMode() || thermalMode() || oxygenMode() || handMode();
     const adjacent = () => {
+      if (depthMode()) return depthView;
       if (oralMode()) return oral;
       if (tubuleMode()) return tubule;
       if (gasMode()) return gas;
@@ -548,7 +552,7 @@
       const current =
         st.multi || st.section || st.pair || st.organs || st.lens || st.stride || st.sequence || st.reach
           ? null
-          : gasMode() ? 'chest' : oralMode() ? 'digest' : tubuleMode() || voidMode() ? 'tract' : responseMode() ? 'response' : thermalMode()
+          : depthMode() ? 'depth' : gasMode() ? 'chest' : oralMode() ? 'digest' : tubuleMode() || voidMode() ? 'tract' : responseMode() ? 'response' : thermalMode()
             ? 'thermal'
             : oxygenMode()
               ? 'oxygen'
@@ -557,6 +561,14 @@
                 : calfMode()
                   ? 'achilles'
                   : st.preset;
+      const back = nav.querySelector('[data-w=dp-return]');
+      if (!st.depthBookmark || depthMode()) back?.remove();
+      else if (!back)
+        nav.insertAdjacentHTML(
+          'afterbegin',
+          btn('dp-return', t('깊이 탐색 위치로 돌아가기', 'Back to the same surface'),
+            icon('left', 16) + '<span>' + t('깊이', 'Depth') + '</span>', 'w-region'),
+        );
       if (current === lastRegion) return;
       lastRegion = current;
       nav.hidden = current === null;
@@ -593,6 +605,7 @@
       host.dataset.hand = String(handMode());
       host.dataset.oxygen = String(oxygenMode());
       host.dataset.thermal = String(thermalMode());
+      host.dataset.depth = String(depthMode());
       host.dataset.oral = String(oralMode());
       host.dataset.response = String(responseMode());
       host.dataset.void = String(voidMode());
@@ -603,7 +616,7 @@
       button('motion').hidden = limbMode();
       host.dataset.digest = String(digestion.active());
       regions();
-      $('preset-name').textContent = oralMode() ? t('식사 표식', 'Meal tracer') : tubuleMode() ? t('근위세뇨관', 'Proximal tubule') : gasMode() ? t('기체 교환', 'Gas exchange') : voidMode() ? t('배뇨 과정', 'Voiding') : responseMode() ? t('몸의 반응', 'Body response') : thermalMode()
+      $('preset-name').textContent = depthMode() ? t('깊이 탐색', 'Body depth') : oralMode() ? t('식사 표식', 'Meal tracer') : tubuleMode() ? t('근위세뇨관', 'Proximal tubule') : gasMode() ? t('기체 교환', 'Gas exchange') : voidMode() ? t('배뇨 과정', 'Voiding') : responseMode() ? t('몸의 반응', 'Body response') : thermalMode()
         ? t('체온', 'Body heat')
         : oxygenMode()
           ? t('근육 산소', 'Muscle O₂')
@@ -656,6 +669,7 @@
       const heading = ko ? p.ko : p.name;
       $('part').innerHTML = `<div class="w-part-title"><strong></strong><small></small></div>
         ${tool('center-part', t('구조를 화면 중앙에 확대', 'Frame structure'), 'targets')}
+        ${btn('dp-here',t('이 구조에서 깊이 탐색','Explore depth at this structure'),icon('group',15)+'<span>'+t('깊이','Depth')+'</span>', 'w-add')}
         ${S.Pancreas.keys.includes(p.key) ? btn('pancreas-study', t('췌장 3D에서 보기', 'View near the pancreas'), icon('lens', 15) + `<span>${t('췌장 3D', 'Pancreas')}</span>`, 'w-add') : ''}
         ${btn('detail', t('아틀라스에서 열기', 'View in atlas'), icon('cube', 16) + `<span>${t('상세', 'Atlas')}</span>`, 'w-add')}
         ${tool('deselect', t('선택 해제', 'Clear selection'), 'close')}`;
@@ -797,6 +811,7 @@
       hand.tick();
       oxygen.tick((st.motion || coarse) && body.info().software);
       thermal.tick((st.motion || coarse) && body.info().software);
+      depthView.tick();
       oral.tick();
       response.tick();
       voidView.tick();
@@ -956,7 +971,7 @@
               : limbMode() || stride.moving() || reaching || following
                 ? 34
                 : 220
-            : st.stride || st.reach || following || oxygenMode() || thermalMode() || oralMode() || responseMode() || voidMode() || gasMode() || tubuleMode()
+            : st.stride || st.reach || following || oxygenMode() || thermalMode() || depthMode() || oralMode() || responseMode() || voidMode() || gasMode() || tubuleMode()
               ? 16
               : 34)
       ) {
@@ -1166,6 +1181,12 @@
     };
     const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
     function pick(x, y) {
+      if (depthMode()) {
+        const hit = body.pick(x, y);
+        depthView.locate(x, y, hit);
+        render();
+        return hit;
+      }
       if (oralMode() && oral.locate(x, y)) {
         render();
         return null;
@@ -1281,7 +1302,8 @@
           organs.detail(...pos);
           move(true);
         } else if (st.studyMode) {
-          if (adjacent().bodyAt(pos[0]) && adjacent().orbit().zoom > 1.9) adjacent().resetOrbit();
+          if (depthMode()) depthView.fit();
+          else if (adjacent().bodyAt(pos[0]) && adjacent().orbit().zoom > 1.9) adjacent().resetOrbit();
           else if (adjacent().bodyAt(pos[0])) zoom(2.6, ...pos);
           else if (limbMode() && st.view.zoom > 1.9) study().fit();
           else if (st.view.zoom > 1.9)
@@ -1464,6 +1486,7 @@
         tubule.slider(input) ||
         gas.slider(input) ||
         voidView.slider(input) ||
+        depthView.slider(input) ||
         oral.slider(input) ||
         response.slider(input) ||
         thermal.slider(input) ||
@@ -1573,6 +1596,8 @@
       const openingTubule = k === 'tu-open';
       const openingGas = k === 'ga-open';
       const openingVoid = k === 'vo-open';
+      const openingDepth = k === 'dp-open' || k === 'dp-here' || k === 'dp-return' || k.startsWith('dp-site-');
+      const targetDepth = k.startsWith('dp-site-') ? k.slice(8) : st.part?.key;
       const openingOral = k === 'ol-open';
       const openingResponse = k === 'rx-open';
       const openingThermal = k === 'ht-open';
@@ -1589,6 +1614,7 @@
         openingTubule ||
         openingGas ||
         openingVoid ||
+        openingDepth ||
         openingOral ||
         openingResponse ||
         openingThermal ||
@@ -1606,7 +1632,7 @@
         if (st.reach) command('reach-stop');
         if (st.sequence) command('sequence-stop');
         const route = artery ? pulse.route(artery[1]) : null;
-        const openingLimb = openingCalf || openingHand || openingOxygen || openingThermal || openingOral || openingResponse || openingVoid || openingGas || openingTubule;
+        const openingLimb = openingCalf || openingHand || openingOxygen || openingThermal || openingDepth || openingOral || openingResponse || openingVoid || openingGas || openingTubule;
         if (!st.studyMode || pulseMode() || limbMode() || openingLimb)
           preset(openingLimb ? 'state' : 'chest');
         fitted = null;
@@ -1617,6 +1643,7 @@
           if (openingTubule) tubule.open();
           else if (openingGas) gas.open();
           else if (openingVoid) voidView.open();
+          else if (openingDepth) depthView.open(targetDepth, k === 'dp-return');
           else if (openingOral) oral.open(fromGait);
           else if (openingResponse) response.open(fromGait);
           else if (openingThermal) thermal.open(fromGait);
@@ -1632,6 +1659,7 @@
         tubule.command(k) ||
         gas.command(k) ||
         voidView.command(k) ||
+        depthView.command(k) ||
         oral.command(k) ||
         response.command(k) ||
         thermal.command(k) ||
@@ -1947,6 +1975,7 @@
         hand: hand.info(),
         oxygen: oxygen.info(),
         thermal: thermal.info(),
+        depth: depthView.info(),
         oral: oral.info(),
         response: response.info(),
         voidReplay: voidView.info(),
@@ -1979,6 +2008,7 @@
         voidView.dispose();
         tubule.dispose();
         gas.dispose();
+        depthView.dispose();
         oral.dispose();
         response.dispose();
         airflow.dispose();

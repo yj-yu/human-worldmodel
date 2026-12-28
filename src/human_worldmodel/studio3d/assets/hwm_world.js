@@ -970,6 +970,11 @@
     ['state', ['hand-open', 'hand-act-C10'], '공잡기|공잡는손|공잡아|공쥐어|hold a ball|grab a ball'],
     ['state', ['hand-open', 'hand-act-C15'], '손끝집기|손끝으로집기|손끝으로집어|집기동작|pinch|tip pinch'],
     ['tract', ['tract-kidney'], '신장|콩팥|kidney|kidneys'],
+    ['state', ['dp-open'], '깊이|깊이탐색|몸속깊이|심장깊이|전신깊이|가슴깊이|깊이별구조|body depth|depth view|heart depth|depth explorer'],
+    ['state', ['dp-site-FJ3147'], '콩팥깊이|신장깊이|kidney depth'],
+    ['state', ['dp-site-FJ3149'], '방광깊이|bladder depth'],
+    ['state', ['dp-site-lung-right-upper'], '폐깊이|lung depth'],
+    ['state', ['dp-site-FJ2629'], '췌장깊이|pancreas depth'],
     ['state', ['ol-open'], '식사표식|포도당표식|포도당추적|음식추적|식사추적|식사포도당추적|음식별요당|포도당의출처|요당출처|요당의출처|요당추적|먹은당의이동|음식표식|meal tracer|meal label|glucose tracer|trace glucose|oral tracer|meal glucose|source of urine glucose'],
     ['state', ['tu-open'], '근위세뇨관|근위세관|세뇨관|포도당재흡수|세뇨관재흡수|재흡수|요당배설|콩팥의포도당재흡수|proximal tubule|tubule|renal tubule|glucose reabsorption|renal glucose'],
     ['state', ['tu-open','tu-cell'], '근위세뇨관세포|세뇨관상피|세뇨관세포|세뇨관상피세포|솔가장자리|brush border|tubule cell|proximal tubule cell|tubular epithelium'],
@@ -1197,7 +1202,7 @@
       st.studyMode &&
       compact.matches &&
       root.matchMedia(
-        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st) || S.OralView.active(st) || S.BodyResponseView.active(st) || S.VoidView.active(st) || S.GasView.active(st) || S.TubuleView.active(st)
+        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st) || S.DepthView.active(st) || S.OralView.active(st) || S.BodyResponseView.active(st) || S.VoidView.active(st) || S.GasView.active(st) || S.TubuleView.active(st)
           ? '(max-width:940px)'
           : '(min-height:541px) and (max-height:732px)',
       ).matches;
@@ -2720,6 +2725,7 @@
       if (k === 'pace-single') return command('achilles-open');
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
+      if (k === 'detail-depth') return command('dp-open');
       if (k === 'detail-oral') return command('ol-open');
       if (k === 'detail-tubule') return command('tu-open');
       if (k === 'detail-gas') return command('ga-open');
@@ -2921,7 +2927,7 @@
         else if (k === 'preset-digest' && !['glucose', 'gut', 'insulin'].includes(st.metric))
           metric('glucose', false);
         else if (k.startsWith('preset-')) results();
-        if (compact.matches && !st.expanded && ['ol-open','tu-open','ga-open','ga-transit','ga-track','ga-pass'].includes(k))
+        if (compact.matches && !st.expanded && (k.startsWith('dp-site-') || ['dp-open','dp-here','dp-return','ol-open','tu-open','ga-open','ga-transit','ga-track','ga-pass'].includes(k)))
           tab('results');
         layout();
         $('layers').innerHTML = Stage.layers(st);
@@ -3043,6 +3049,11 @@
           command('multi');
           action('multi').focus({ preventScroll: true });
         }
+        return;
+      }
+      if (e.key === 'Escape' && S.DepthView.active(st)) {
+        command('dp-back');
+        $('surface').focus({ preventScroll: true });
         return;
       }
       if (e.key === 'Escape' && S.OralView.active(st)) {
@@ -3343,6 +3354,7 @@
             st.active &&
             (!location.hash ||
               handLink(location.hash) ||
+              S.DepthView.path(location.hash) ||
               [
                 '#world',
                 '#world/layers',
@@ -3482,7 +3494,7 @@
       homeHash();
     }
     function homeHash() {
-      const next = S.OralView.active(st) ? '#world/label' : S.TubuleView.active(st) ? S.TubuleView.link(st) : S.GasView.active(st) ? S.GasView.link(st) : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
+      const next = S.DepthView.active(st) ? S.DepthView.link(st) : S.OralView.active(st) ? '#world/label' : S.TubuleView.active(st) ? S.TubuleView.link(st) : S.GasView.active(st) ? S.GasView.link(st) : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
         ? '#world/thermal' + (st.thermalRoute || '')
         : S.MuscleOxygenView.active(st)
           ? '#world/oxygen'
@@ -3519,7 +3531,7 @@
         withBody = location.hash.endsWith('/body');
       const system = gesture
         ? 'hand'
-        : [
+        : S.DepthView.path(location.hash) ? location.hash.slice(7) : [
               '#world/tract',
               '#world/chest',
               '#world/heart',
@@ -3586,6 +3598,10 @@
           if (mode !== st.gasMode) command('ga-' + mode);
         } else if (system === 'void') {
           if (!S.VoidView.active(st)) command('vo-open');
+        } else if (system === 'depth' || system.startsWith('depth/')) {
+          const key = system.split('/')[1];
+          if (!S.DepthView.active(st) || (key && key !== st.depth?.address))
+            command(key ? 'dp-site-' + key : 'dp-open');
         } else if (system === 'label') {
           if (!S.OralView.active(st)) command('ol-open');
         } else if (system === 'response') {

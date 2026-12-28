@@ -3443,6 +3443,106 @@ def test_whole_body_response_replays_inputs_at_one_clock_and_keeps_the_void_samp
     assert not requests and not any(event.is_set() for event in started.values())
 
 
+def test_world_depth_uses_live_surfaces_without_losing_the_day(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/depth/FJ3149", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#w-depth:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    page.wait_for_function(api + ".depth?.key==='FJ3149'")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def state():
+        return page.evaluate(api + ".depth")
+
+    def tap(k):
+        page.locator(f'#hwm-world [data-w="{k}"]:visible').first.click()
+
+    def prompt(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_function("!document.querySelector('#w-prompt').value")
+
+    def seek(k, value):
+        page.locator("#wdp-" + k).evaluate(
+            "(el,v)=>{el.value=v; el.dispatchEvent(new Event('input',{bubbles:true}))}", value
+        )
+
+    assert state()["siteCount"] == 2145 and state()["minute"] == 45
+    assert page.locator("#w-regions button").count() == 8
+    prompt("초코파이 한 상자 먹고 한 시간 뒤에 소변, 방광 깊이 보여줘")
+    original = page.text_content("#w-events")
+    start = state()
+    assert start["minute"] == 80 and start["key"] == "FJ3149"
+    tap("dp-only")
+    seek("size", 121)
+    assert state()["mode"] == "only" and state()["diameter"] == 121
+    tap("dp-more")
+    assert page.url == base + "#world/void"
+    assert page.evaluate(api + ".minute") == 80
+    tap("dp-return")
+    assert state()["anchor"] == start["anchor"]
+    assert state()["mode"] == "only" and state()["diameter"] == 121
+    assert state()["depth"] == pytest.approx(start["depth"], abs=1e-5)
+    assert page.text_content("#w-events") == original
+    tap("dp-cut")
+    page.fill("#wdp-find", "FMA13884")
+    assert page.locator("#wdp-hits button").count() == 1
+    page.press("#wdp-find", "Enter")
+    heart = state()
+    assert page.url == base + "#world/depth/FJ2428"
+    assert heart["key"] == "FJ2428" and heart["mode"] == "cut"
+    assert heart["minute"] == 80 and 30 < heart["depth"] < 160
+    assert heart["rows"][0][1] == 0
+    assert len(heart["rows"]) >= 6 and 0 < heart["which"] < len(heart["rows"]) - 1
+    assert all(a[1] <= b[1] for a, b in zip(heart["rows"], heart["rows"][1:]))
+    page.press("#wdp-position", "ArrowRight")
+    assert state()["which"] == heart["which"] + 1
+    assert page.url == base + "#world/depth/" + state()["key"]
+    tap("dp-prev")
+    assert state()["key"] == heart["key"]
+    tap("dp-flip")
+    assert state()["depth"] != pytest.approx(heart["depth"], abs=5)
+    tap("dp-flip")
+    assert state()["depth"] == pytest.approx(heart["depth"], abs=1e-5)
+    with page.expect_download() as saved:
+        tap("dp-csv")
+    with saved.value.path().open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert [r["atlas_id"] for r in rows] == [r[0] for r in heart["rows"]]
+    assert [r["atlas_id"] for r in rows if r["selected"] == "1"] == ["FJ2428"]
+    assert all(r["minute"] == "80" for r in rows)
+    assert [float(r["from_nearest_mm"]) for r in rows] == pytest.approx([r[1] for r in heart["rows"]])
+    tap("dp-motion")
+    page.wait_for_function(api + ".depth?.beat !== " + str(heart["beat"]))
+    tap("dp-motion")
+    assert state()["minute"] == 80 and not state()["motion"]
+    assert state()["key"] == heart["key"]
+    page.select_option("#wdp-site", "lung-right-upper")
+    assert state()["key"] == "lung-right-upper"
+    seek("position", 0)
+    assert state()["which"] == 0
+    tap("dp-focus")
+    assert state()["full"]
+    tap("dp-focus")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_function(api + ".depth?.size[0] <= 390")
+    assert page.is_visible("#wdp-site") and page.is_visible("#wdp-mode")
+    assert page.locator("#wdp-field").bounding_box()["height"] > 180
+    tap("dp-close")
+    assert not state() and page.url == base + "#world"
+    assert page.text_content("#w-events") == original
+    tap("dp-open")
+    assert state()["minute"] == 80 and state()["key"] == "FJ2428"
+    assert not page.evaluate(api + ".shaderErrors")
+    assert not requests
+
+
 def test_whole_body_meal_tracer_distinguishes_origin_and_effect_in_one_void(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():

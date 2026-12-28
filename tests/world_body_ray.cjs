@@ -2,7 +2,7 @@
 // Exhaustive screen-space reference. Use the renderer's own simulation
 // transforms but no culling, ray tests or bounding boxes from BodyRay.
 const assert = require('node:assert/strict');
-for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_ray'.split(
+for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_ray depth_catalog depth_view'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -115,6 +115,46 @@ for (const [i, part] of A.parts.entries()) {
   const q = model.aim(v, part.key);
   assert.ok(q, part.key);
   assert.equal(model.through(v, q, part.key)[0]?.part.key, part.key);
+}
+
+// All selectable keys can be reopened, including paired left/right parts.
+// No arbitrary text is parsed as part of the depth URL.
+const catalog = S.DepthCatalog;
+for (const part of A.parts) assert.ok(S.DepthView.path('#world/depth/' + part.key), part.key);
+for (const path of [
+  '#world/depth/',
+  '#world/depth/FJ3149?a=b',
+  '#world/depth/../FJ3149',
+  '#world/depth/eat',
+  '#world/depth/12',
+  '#world/depth/%3Ctag%3E',
+])
+  assert.ok(!S.DepthView.path(path));
+const look = (s) => catalog.search(s).map((p) => p.key);
+assert.deepEqual(look(' FmA 13884 '), ['FJ2428']);
+assert.equal(look('심장')[0], 'FJ2428');
+assert.equal(look('Heart')[0], 'FJ2428');
+assert.equal(look('오른쪽 콩팥')[0], 'FJ3147');
+assert.equal(look('이자')[0], 'FJ2629');
+assert.deepEqual(look('FJ 1397M'), ['FJ1397M']);
+assert.deepEqual(look('   '), []);
+assert.deepEqual(look('아무거나171717'), []);
+assert.equal(new Set(look('동맥')).size, look('동맥').length);
+assert.equal(catalog.sites.length, new Set(catalog.sites.map(([key]) => key)).size);
+for (const [key, ko, en, yaw, diameter] of catalog.sites) {
+  const p = A.ranges.get(key);
+  assert.deepEqual(catalog.preset(p), { key, yaw, diameter });
+  assert.ok(look(ko).includes(key) && look(en).includes(key), key);
+  const [command, caption] = catalog.inspect(p, (a, b) => b);
+  assert.ok(command && caption);
+  const view = B.frame({ ...B.initialView(), yaw, pitch: 0 }, 664, 720);
+  const line = model.through(view, model.aim(view, key));
+  assert.ok(line.some((r) => r.part === p));
+  for (let i = 0; i < line.length; i++) {
+    const row = line[i];
+    near((line[0].depth - row.depth) * 1000, row.mm, 1e-6);
+    assert.ok(i === 0 || row.mm >= line[i - 1].mm);
+  }
 }
 
 // Front and rear surfaces within one layer. Removing the front fragment
