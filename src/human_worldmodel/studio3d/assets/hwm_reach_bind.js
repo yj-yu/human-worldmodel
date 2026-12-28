@@ -14,7 +14,9 @@
   // 36/37 support seated thighs, 38-41 lift the axillary folds.
   // Joints 0-16 retain walking IDs. All pivots are scan-space metres.
   // 42–56 mirror the finger joints on the left hand.
-  const joints = 57,
+  // 57 follows the head except during a rendered mouthful.
+  const mandible = 57,
+    joints = mandible + 1,
     palm = 17;
   const digits = [
     [18, [-0.283, 0.802, 0.046], [-0.301, 0.767, 0.063], [-0.305, 0.753, 0.081]],
@@ -113,6 +115,10 @@
       const x = v[j],
         y = v[j + 1],
         z = v[j + 2];
+      if (y > 1.455 && y < 1.6 && S.MotionJaw) {
+        S.MotionJaw.bind(w, k, v[j + 10] & 4095, x, y, z);
+        continue;
+      }
       // Elevate the axillary fold as the humerus rises. Preserve the
       // original blend by splitting the dominant thorax or arm weight.
       if (
@@ -320,15 +326,18 @@
     if (!pose || pose.bones.length === joints * 8) return pose;
     const bones = new Float32Array(joints * 8);
     bones.set(pose.bones);
-    for (let i = palm; i < joints; i++) {
-      const j = i >= 42 ? 14 : i === 40 ? 7 : i === 41 ? 13 : i >= 38 ? 1 : i >= 36 ? 0 : i === 24 ? 14 : 8;
-      bones.set(pose.bones.subarray(j * 8, j * 8 + 8), i * 8);
-    }
+    // Inherit a transform for every added pivot, including the closed jaw.
+    const inherit = (joint, parent) => bones.set(pose.bones.subarray(parent * 8, parent * 8 + 8), joint * 8);
+    for (let i = palm; i < 36; i++) inherit(i, i === 24 ? 14 : 8);
+    [0, 0, 1, 1, 7, 13].forEach((parent, i) => inherit(36 + i, parent));
+    for (let i = 42; i < mandible; i++) inherit(i, 14);
+    inherit(mandible, 2);
     if (pose.running || pose.curl) closeHands(bones, null, pose.curl ?? 1);
     return { ...pose, bones };
   }
   S.ReachBinding = Object.freeze({
     joints,
+    mandible,
     digits,
     opposite,
     thumbJoints,

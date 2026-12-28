@@ -999,6 +999,7 @@
     ['state', ['readout-sleep'], '수면지표|커피지표|카페인지표|sleep readings|sleep signals'],
     ['state', ['mv-open','mv-duo-open','mv-split'], '두전신분할|두몸분할|전신분할비교|split both bodies|split two bodies'],
     ['state', ['mv-open','mv-split'], '전신분할|근육과골격비교|골격과근육비교|근육과뼈비교|근육뼈비교|레이어분할|보행레이어비교|split layers|split anatomy|compare muscle and bone|compare muscles and bones'],
+    ['state', ['mv-open','mv-bite-open'], '한입추적|한입보기|씹는모습|one bite|chewing'],
     ['state', ['mv-open','mv-sip-open-sip'], '한모금비교|sip comparison'],
     ['state', ['mv-open','mv-sip-open-transit'], '식도통과비교|compare esophageal transit'],
     ['state', ['mv-open','mv-duo-day-open','mv-drain-tract'], '두몸의요로|두요로비교|걷기와요로|걷기요로비교|compare urinary tracts|walking and urine'],
@@ -1109,6 +1110,8 @@
   }
   function bodyRequest(input) {
     if (typeof input !== 'string' || input.length > (S.ScenarioPrompt?.MAX_LENGTH ?? 480)) return null;
+    const bite = S.MotionBite?.request(input);
+    if (bite) return { text: bite.text, view: bodyNames.get('한입추적'), detail: { options: bite.options, signal: bite.signal } };
     const sip = S.MotionSwallow?.request(input);
     if (sip) return {
       text: sip.text, view: bodyNames.get(sip.mode === 'sip' ? '한모금비교' : '식도통과비교'),
@@ -2957,7 +2960,7 @@
         mount();
         $('prompt').value = prompt;
         $('append').checked = append;
-      } else if (k === 'walk-day-example' || k === 'water-day-example') {
+      } else if (k === 'walk-day-example' || k === 'water-day-example' || k === 'bite-day-example') {
         play(false);
         st.tall = !!compact.matches;
         tab('entry');
@@ -2968,8 +2971,9 @@
           t('초코파이 한 상자 먹고 한 시간 뒤에 소변, 시작 20분 후 물 400mL 추가해서 비교해줘',
             'eat a box of choco pies and pee one hour later, compare with 400 mL of water at minute 20'),
         ];
+        examples.push(examples[1] + t(', 한입 추적해줘', ', follow a bite'));
         if (!prompt.value.trim() || examples.includes(prompt.value.trim())) {
-          prompt.value = examples[Number(k === 'water-day-example')];
+          prompt.value = examples[k === 'bite-day-example' ? 2 : Number(k === 'water-day-example')];
           $('append').checked = false;
         }
         prompt.focus();
@@ -3512,7 +3516,7 @@
                 '#world/response', '#world/label',
                 '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
                 '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers', '#world/motion/compare/breaks', '#world/motion/compare/breaks/layers',
-                '#world/motion/compare/day', '#world/motion/compare/day/layers', ...S.MotionTract.routes, ...S.MotionSwallow.routes,
+                '#world/motion/compare/day', '#world/motion/compare/day/layers', ...S.MotionTract.routes, ...S.MotionSwallow.routes, S.MotionBite.route,
                 ...S.GasView.routes, ...S.TubuleView.routes,
                 '#world/thermal',
                 '#world/thermal/fan',
@@ -3645,7 +3649,7 @@
     function homeHash() {
       const motion = stage?.liveState();
       const pin = motion?.split?.pin;
-      const intake = motion?.sip?.active ? (motion.sip.transit ? 'transit' : 'sip') : '';
+      const intake = motion?.bite?.active ? 'bite' : motion?.sip?.active ? (motion.sip.transit ? 'transit' : 'sip') : '';
       const layers = 'layers' + (pin?.named ? '/' + pin.key : '');
       const organ = motion?.layer === 'tract' ? (motion.tract?.cut ? 'bladder' : 'tract') : '';
       const followed = motion?.comparison
@@ -3700,7 +3704,7 @@
               '#world/response', '#world/label',
               '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
               '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers', '#world/motion/compare/breaks', '#world/motion/compare/breaks/layers',
-              '#world/motion/compare/day', '#world/motion/compare/day/layers', ...S.MotionTract.routes, ...S.MotionSwallow.routes,
+              '#world/motion/compare/day', '#world/motion/compare/day/layers', ...S.MotionTract.routes, ...S.MotionSwallow.routes, S.MotionBite.route,
               ...S.GasView.routes, ...S.TubuleView.routes,
               '#world/thermal',
               '#world/thermal/fan',
@@ -3766,12 +3770,15 @@
           const structure = S.MotionCatalog?.path('#world/' + system);
           const base = structure ? system.slice(0, -structure.length - 1) : system;
           const split = base.endsWith('/layers');
+          const bite = S.MotionBite.route === '#world/' + base;
           const intake = S.MotionSwallow.routes.includes('#world/' + base) ? base.split('/').at(-1) : '';
           const organ = S.MotionTract.routes.includes('#world/' + base) ? base.split('/').at(-1) : '';
           const mode = organ ? base.slice(0, -organ.length - 1) : split ? base.slice(0, -7) : base;
           if (!split && motion?.split) command('mv-split-off');
           if (!intake && motion?.sip?.active) command('mv-sip-exit');
-          if (intake) command('mv-sip-open-' + intake);
+          if (!bite && motion?.bite?.active) command('mv-bite-leave');
+          if (bite) command('mv-bite-open');
+          else if (intake) command('mv-sip-open-' + intake);
           else if (mode === 'motion/compare/day') {
             if (!motion?.comparison?.breaks?.day) command('mv-duo-day-open');
           } else if (mode === 'motion/compare/breaks') {

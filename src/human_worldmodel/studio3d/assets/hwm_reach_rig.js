@@ -225,8 +225,10 @@
     set(22, 21, Bind.thumbJoints[1], qmul(qz(d * k), qmul(qy(e * k), qx(f * k))));
     set(23, 22, Bind.thumbJoints[2], qmul(qy(g * k), qx(h * k)));
   }
-  function frame(shape, phase, { room = true } = {}) {
-    const spec = P.vessel[shape];
+  function frame(shape, phase, { room = true, foodHalf } = {}) {
+    // Match both the resting tray and the rim at the lips to the solid.
+    const spec =
+      shape === 'food' && foodHalf !== undefined ? { ...P.vessel.food, h: foodHalf } : P.vessel[shape];
     if (!Object.hasOwn(P.vessel, shape) || !Number.isFinite(phase)) throw new RangeError('motion');
     const track = pathFor(shape);
     const t = clip(phase, 0, 1),
@@ -316,7 +318,8 @@
     );
     bones[P.still] = transform(identity, zero, zero);
     bones[P.held] = transform(k === 0 || k === 3 ? rotAtRest : rot, zero, prop);
-    for (let i = 42; i < Bind.joints; i++) bones[i] = bones[24];
+    for (let i = 42; i < Bind.mandible; i++) bones[i] = bones[24];
+    bones[Bind.mandible] = bones[2];
     const packed = new Float32Array(bones.flat());
     const pose = {
       bones: packed,

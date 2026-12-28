@@ -83,6 +83,7 @@
     bones[S.ReachProps.still] = transform(identity, zero, zero);
     bones[S.ReachProps.held] = transform(qx(theta), zero, P.shaft);
     // Finger transforms are assigned directly into the packed buffer.
+    bones[H.mandible] = bones[2];
     const packed = new Float32Array(H.joints * 8);
     bones.forEach((value, i) => packed.set(value, 8 * i));
     H.closeHands(packed, bar);

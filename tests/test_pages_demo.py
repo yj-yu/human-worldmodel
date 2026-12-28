@@ -4096,6 +4096,90 @@ def test_world_compares_water_dilution_and_closes_the_water_budget_offline(stage
     assert not [u for u in seen if not u.startswith(f"blob:{base}")]
 
 
+def test_one_bite_stays_on_one_clock_when_turning_the_jaw_and_rewinding_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1472, "height": 942})
+    day = base + "#world/motion/compare/day"
+    page.goto(day + "/bite", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wbite:visible")
+    clock = "__HWM_STUDIO_API__.world.diagnostics().liveMotion"
+    bite = clock + ".bite"
+    compare = clock + ".comparison.breaks"
+    page.wait_for_function(bite + "?.state?.stage==='bite'")
+    seen = []
+    page.on("request", lambda req: seen.append(req.url))
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="mv-bite-{key}"]:visible').first.click()
+
+    # Without explicit duration or a recipe, no per-bite amount or horizon.
+    assert page.evaluate(bite + ".dose") is None
+    assert page.locator('[data-w="mv-bite-later"]').is_disabled()
+    assert page.locator("#wbite-ledger").is_hidden()
+    page.locator("#wbite-card [data-w=bite-day-example]").click()
+    line = page.input_value("#w-prompt")
+    assert "초코파이" in line and "400" in line and line.endswith("한입 추적해줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(bite + "?.count===36 && " + bite + ".state?.stage==='bite'")
+    assert page.evaluate(compare + ".drink.amount") == 400
+    assert page.evaluate(compare + ".samples") == [80]
+    assert page.evaluate(bite + ".dose.sugars") == pytest.approx(168 / 36)
+    assert page.evaluate(bite + ".state.held") == 13
+    assert page.evaluate(bite + ".post.minute") == 50
+    tap("chew")
+    t = page.evaluate(clock + ".seconds")
+    assert page.evaluate(bite + ".state.mouth") == 13
+    tap("dental")
+    assert page.evaluate(bite + ".dental")
+    assert page.evaluate(clock + ".seconds") == t
+    tap("swallow")
+    assert not page.evaluate(bite + ".dental")
+    assert 0 < page.evaluate(bite + ".state.transit") < 1
+    slider = page.locator("#wmv-bite")
+    slider.press("End")
+    page.wait_for_function(bite + ".state?.taken===13")
+    slider.press("Home")
+    page.wait_for_function(bite + ".state?.held===13")
+    tap("chew")
+    assert page.evaluate(clock + ".seconds") == t
+    tap("next")
+    assert page.evaluate(bite + ".dose.portion") == 2
+    page.select_option("#wmv-bite-index", "35")
+    page.select_option("#wmv-bite-pace", "2")
+    assert page.evaluate(bite + ".dose.piece") == 12
+    assert page.evaluate(bite + ".dose.rest") == pytest.approx(0)
+    assert page.evaluate(bite + ".state.cycle") == pytest.approx(0.85535)
+    t = page.evaluate(clock + ".seconds")
+    page.locator("#hwm-world [data-w=locale]:visible").first.click()
+    page.wait_for_function(bite + "?.state?.cycle===0.85535")
+    assert page.evaluate(clock + ".seconds") == pytest.approx(t)
+    assert "Bite 36/36" in page.inner_text("#wbite-which")
+    for width, height in [(390, 844), (320, 680), (480, 320)]:
+        page.set_viewport_size({"width": width, "height": height})
+        for sel in ("#wbite", ".wbite-actions", "#wmv-layers", "#wmv-controls"):
+            assert page.locator(sel).evaluate("e=>e.clientWidth>0 && e.scrollWidth<=e.clientWidth+1")
+        tap("dental")
+        tap("touch")
+        assert page.evaluate(bite + ".state.stage") == "bite"
+    page.set_viewport_size({"width": 1472, "height": 942})
+    tap("later")
+    page.wait_for_function(clock + ".seconds===3000 && !" + bite + ".active")
+    assert page.url == day
+    assert page.evaluate(compare + ".samples") == [80]
+    assert page.evaluate(compare + ".drink.at") == 20
+    page.fill("#w-prompt", "eat a box of choco pies and pee one hour later, follow a bite")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(bite + "?.state?.held===13 && " + bite + ".i===0")
+    assert page.url == day + "/bite"
+    tap("leave")
+    assert page.url == day
+    assert not [u for u in seen if not u.startswith(f"blob:{base}")]
+
+
 def test_seated_swallow_deep_links_and_intake_clocks_stay_separate_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

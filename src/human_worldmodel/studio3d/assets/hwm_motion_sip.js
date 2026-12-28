@@ -26,6 +26,7 @@
     }
     join(1, 0, spine);
     join(2, 1, neck);
+    bones.set(get(bones, 2), 8 * R.mandible);
     for (const side of [-1, 1]) {
       const arm = first(side) + 4;
       const palm = side < 0 ? 17 : 24;
@@ -54,12 +55,14 @@
     }
     return bones;
   }
-  function pose(rest, elapsed) {
+  function reach(rest, elapsed, shape = 'glass', foodHalf) {
     if (!Number.isFinite(elapsed) || !rest?.seated) throw RangeError('seated sip');
-    const t = clip(elapsed, 0, total());
-    const phase = clip((t - fade) / path().seconds, 0, 1);
-    const w = smooth(0, fade, Math.min(t, total() - t));
-    const source = R.frame('glass', phase, { room: 'tray' });
+    const seconds = R.pathFor(shape).seconds;
+    const duration = seconds + 2 * fade;
+    const t = clip(elapsed, 0, duration);
+    const phase = clip((t - fade) / seconds, 0, 1);
+    const w = smooth(0, fade, Math.min(t, duration - t));
+    const source = R.frame(shape, phase, { room: 'tray', foodHalf });
     const bones = articulated(rest, source, w);
     const origin = point(get(bones, 0), spine);
     const shift = sub(origin, point(get(source.bones, 0), spine));
@@ -70,7 +73,11 @@
     bones.set(transform(rotation, [0, 0, 0], prop), 8 * P.held);
     bones.set(transform([0, 0, 0, 1], [0, 0, 0], shift), 8 * P.still);
     const lip = point(get(bones, 2), R.mouth);
-    const stage = t < fade ? 'prepare' : t > total() - fade ? 'rest' : source.stage;
+    const stage = t < fade ? 'prepare' : t > duration - fade ? 'rest' : source.stage;
+    return { bones, source, phase, t, lip, prop, stage };
+  }
+  function pose(rest, elapsed) {
+    const { bones, source, phase, t, lip, prop, stage } = reach(rest, elapsed);
     return {
       ...rest,
       bones,
@@ -140,5 +147,5 @@
       }
     return [...combined.values()].sort((a, b) => a.at - b.at);
   }
-  S.MotionSip = Object.freeze({ clips, paired, pose, peak, total, moment });
+  S.MotionSip = Object.freeze({ clips, paired, pose, peak, total, moment, reach, fade });
 })(globalThis.HWMStudio);

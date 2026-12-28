@@ -158,3 +158,31 @@ def test_summary_is_aggregate_only_and_keeps_uncertain_contrasts():
             assert len(v) == 2 and all(isinstance(n, float) for n in v)
 
     audit(saved)
+
+
+def test_meal_timing_ratios_are_computed_per_participant_before_quartiles():
+    from tools.evidence import meal_timing as timing
+
+    def member(i):
+        return {
+            d.COUNTS[0]: 10,
+            d.COUNTS[1]: i * 20,
+            "SwallowsN": i + 9,
+            d.DURATION_PARTS[0]: 2,
+            d.DURATION_PARTS[1]: 0.5,
+            d.TOTAL: 2.5,
+        }
+
+    rows = [member(i) for i in range(1, 12)]
+    r = timing.stats([*rows, member(0), {**member(4), d.COUNTS[0]: None}])
+    assert r["n"] == 11
+    assert r["grams"] == [11.57] * 3
+    assert r["interval"] == [15.0] * 3
+    assert r["pause"] == [3.0] * 3
+    assert r["exposure"] == [12.0] * 3
+    assert r["cycle"] == [0.70833, 1.0, 1.75]
+    assert r["swallows"] == [1.25, 1.5, 1.75]
+    with pytest.raises(ValueError, match="Insufficient meals"):
+        timing.stats(rows[:9])
+    with pytest.raises(ValueError, match="Check timing units"):
+        timing.stats([*rows, {**member(5), d.TOTAL: 150}])

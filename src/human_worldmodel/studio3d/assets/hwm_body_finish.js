@@ -183,7 +183,8 @@
         fine = ease((density - 465) / 1290),
         detail = ease((density - 1300) / 2580);
       if (source.swallow) {
-        S.SwallowMesh.shade(rgba, i*4, kind, v[a+8], X,Y,Z, density/scale, scale, source.swallow.level);
+        if (kind === 31) S.MouthMesh.shade(rgba, i*4, v[a+8], X,Y,Z, density/scale, scale);
+        else S.SwallowMesh.shade(rgba, i*4, kind, v[a+8], X,Y,Z, density/scale, scale, source.swallow.level);
         continue;
       }
       const wide = noise(X * 86, Y * 86, Z * 86);

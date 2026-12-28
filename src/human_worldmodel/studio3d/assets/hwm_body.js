@@ -630,6 +630,7 @@
       ${digestion ? (S.PulseMesh?.material ?? '') : ''}
       ${digestion ? (S.AchillesMesh?.material ?? '') : ''}
       ${digestion ? (S.HandMesh?.material ?? '') : ''}
+      ${digestion ? (S.MouthMesh?.shader ?? '') : ''}
       // Surface gradient of a height field in metres. Only the lighting
       // normal changes. The positions, selection IDs and depths stay exact.
       vec3 u=cross(dy,N), v=cross(N,dx);

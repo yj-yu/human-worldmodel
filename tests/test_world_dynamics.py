@@ -265,6 +265,10 @@ def test_reference_gait_geometry_and_contact() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_gait.cjs"))], check=True, timeout=60)
 
 
+def test_bite_conserves_each_portion_and_replays_on_the_moving_atlas() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_motion_bite.cjs"))], check=True, timeout=120)
+
+
 def test_seated_swallow_conserves_the_closed_volume_on_every_clock() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_motion_swallow.cjs"))], check=True, timeout=90)
 

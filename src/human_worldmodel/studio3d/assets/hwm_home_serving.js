@@ -525,6 +525,8 @@
     seconds,
     section,
     solid,
+    half,
+    detail,
     spot,
     position,
     dish,
