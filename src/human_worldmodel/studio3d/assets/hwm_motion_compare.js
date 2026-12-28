@@ -1,5 +1,5 @@
-/* Re-solve a day after changing ONE walk or run. Keep both continuous
- * clocks on the original time axis, even when the bout is omitted. */
+/* Keep both continuous clocks on the same time axis. The day editor
+ * changes one bout. The six-hour study changes a schedule of breaks. */
 (function (S) {
   'use strict';
   const D = S.Dynamics;
@@ -42,7 +42,30 @@
     const event = run.events[index];
     const start = event.at * 60,
       stop = (event.at + event.duration) * 60;
+    return paired(run, primary, other, peer, { index, event, option, start, stop });
+  }
+  function breaks(trial, primary) {
+    const { a, b, options, walks } = trial;
+    const peer = S.SitMotion.compile(b);
+    return paired(a, primary, b, peer, {
+      index: null,
+      event: { kind: 'rest', at: 0, grade: 0, duration: a.n },
+      option: { kind: 'walk', amount: options.speed },
+      start: 0,
+      stop: a.n * 60,
+      trial,
+      windows: walks.map((e) => [e.at * 60, (e.at + e.duration) * 60]),
+    });
+  }
+  function paired(
+    run,
+    primary,
+    other,
+    peer,
+    { index, event, option, start, stop, trial = null, windows = [[start, stop]] },
+  ) {
     const duration = primary.clock.duration;
+    if (peer.clock.duration !== duration || run.start !== other.start) throw new RangeError('mismatched day');
     const from = Math.max(0, start - 5);
     const to = Math.min(duration, stop + 120 * 60);
     const origins = [primary.clock.frame(start), peer.clock.frame(start)];
@@ -85,19 +108,22 @@
       const grid = new Set([begin, end]);
       if (!minute.includes(key)) for (let t = begin + step; t < end; t += step) grid.add(t);
       for (let t = 60 * Math.floor(begin / 60) + 60; t < end; t += 60) grid.add(t);
-      if (!minute.includes(key))
-        for (const t of [
-          start + 1,
-          start + 5,
-          stop - 1,
-          stop - 0.01,
-          stop + 1,
-          stop + 5,
-          stop + 15,
-          stop + 30,
-          stop + 60,
-        ])
-          if (t > begin && t < end) grid.add(t);
+      if (!minute.includes(key)) {
+        for (const [first, last] of windows) {
+          for (const t of [
+            first + 1,
+            first + 5,
+            last - 1,
+            last - 0.01,
+            last + 1,
+            last + 5,
+            last + 15,
+            last + 30,
+            last + 60,
+          ])
+            if (t > begin && t < end) grid.add(t);
+        }
+      }
       return [...grid]
         .sort((a, b) => a - b)
         .map((sec) => {
@@ -112,16 +138,23 @@
       const rows = series(key, begin, end);
       const head =
         'day_seconds,minute_bin,signal,unit,original,alternative,alternative_minus_original,' +
-        'bout_start_min,bout_duration_min,grade_pct,original_kind,original_kmh,alternative_kind,alternative_kmh';
-      const context = [
-        event.at,
-        event.duration,
-        event.grade,
-        event.kind,
-        event.amount,
-        option.kind,
-        option.amount ?? '',
-      ];
+        (trial
+          ? 'source,original_kind,alternative_kind,interval_min,walks,duration_min,kmh,grade_pct,carbohydrate_g,breakfast_fraction,planned_draw'
+          : 'bout_start_min,bout_duration_min,grade_pct,original_kind,original_kmh,alternative_kind,alternative_kmh');
+      const context = trial
+        ? [
+            'simulation',
+            'rest',
+            'walk',
+            trial.options.interval,
+            windows.length,
+            trial.options.duration,
+            trial.options.speed,
+            trial.options.grade,
+            trial.options.carbs,
+            trial.options.share,
+          ]
+        : [event.at, event.duration, event.grade, event.kind, event.amount, option.kind, option.amount ?? ''];
       return (
         head +
         '\n' +
@@ -134,6 +167,7 @@
               unit,
               ...[a, b, b - a].map((x) => x.toFixed(6)),
               ...context,
+              ...(trial ? [Number(S.MealBreaks.draws.includes(sec / 60))] : []),
             ].join(','),
           )
           .join('\n') +
@@ -143,6 +177,8 @@
     return Object.freeze({
       peer,
       other,
+      trial,
+      windows,
       index,
       event,
       option,
@@ -159,6 +195,7 @@
   }
   S.MotionCompare = Object.freeze({
     compile,
+    breaks,
     alternate,
     limits,
     allowed,

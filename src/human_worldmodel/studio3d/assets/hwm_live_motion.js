@@ -8,12 +8,13 @@
     G = S.GaitRig;
   const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
   const ramp = 1.25;
-  function compile(run) {
+  function compile(run, reference = null) {
     const clock = S.CardioClock.compile(run);
     const bouts = S.WalkReturn.bouts(run).sort((a, b) => a.start - b.start || a.index - b.index);
     const windows = new Map();
     function at(i) {
       if (i < 0 || i >= run.n) return null;
+      if (reference) return reference(i);
       if (!(run.data.stepRate[i + 1] > 0)) return null;
       if (!windows.has(i)) windows.set(i, W.sample(run, i + 1));
       return windows.get(i);
@@ -28,11 +29,14 @@
     function frame(seconds, activity = false) {
       const state = clock.frame(seconds);
       const { minute, steps } = state;
-      const raw = G.loop(3 + 50 * steps);
+      const item = at(minute);
+      // An independent reference can supply the group cadence for visual
+      // playback. Do not copy its timing into the person's metabolic day.
+      const visualSteps = item?.group.incline ? item.cadence * (state.seconds / 60 - item.at) : steps;
+      const raw = G.loop(3 + 50 * visualSteps);
       // Inverting the clock at right contact may undershoot by a few
       // ulps. Keep the 0% marker on the contact side of the seam.
       const phase = raw > 100 - 1e-7 ? 0 : raw;
-      const item = at(minute);
       const elapsed = state.seconds - 60 * minute;
       const bout = bouts.find((b) => minute >= b.start && minute < b.end);
       const make = (sample) => W.makePose(sample, phase);
@@ -50,6 +54,10 @@
         } else {
           pose = S.StrideTransition.join(current, current, 1);
         }
+      }
+      if (item?.group.incline && pose) {
+        const u = clamp(Math.min(state.seconds - 60 * item.at, 60 * item.end - state.seconds) / ramp, 0, 1);
+        pose = S.Incline.tilt(pose, item.group.incline.degrees * u * u * (3 - 2 * u));
       }
       // Running groups have no EMG. Unobserved sites stay uncoloured,
       // including the contralateral leg of unilateral walkway records.

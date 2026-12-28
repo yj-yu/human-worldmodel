@@ -35,15 +35,117 @@
     const step = track.stride / 8;
     const shift = step * ((track.phase * 0.08) % 1);
     const n = Math.ceil(1.05 / step) + 1;
-    return Array.from({ length: 2 * n + 1 }, (_, j) => (j - n) * step - shift).filter((v) => Math.abs(v) < 1.02);
+    return Array.from({ length: 2 * n + 1 }, (_, j) => (j - n) * step - shift).filter(
+      (v) => Math.abs(v) < 1.02,
+    );
+  }
+  // A transparent seat is drawn behind the articulated body. It is a
+  // visual support in atlas coordinates, independent of the room model.
+  function seat(ctx, frame, fold) {
+    const opacity = ease(Math.min(1, fold * 2.1));
+    if (!opacity) return;
+    const project = (p) => frame.project(p);
+    ctx.save();
+    ctx.lineJoin = 'round';
+    const edge = (ps, c, a, width, fill = false) => {
+      ctx.beginPath();
+      for (let i = 0; i < ps.length; i++) {
+        const [x, y] = project(ps[i]);
+        if (i) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
+      }
+      ctx.globalAlpha = a * opacity;
+      ctx.lineWidth = width;
+      if (fill) {
+        ctx.closePath();
+        ctx.fillStyle = c;
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = c;
+        ctx.stroke();
+      }
+    };
+    const rim = (height, r = 0.046) =>
+      [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+      ].flatMap(([x, z], j) =>
+        Array.from({ length: 7 }, (_, i) => {
+          const a = Math.PI * (1 + j / 2 + i / 12);
+          return [x * (0.266 - r) + r * Math.cos(a), height, -0.365 + z * (0.222 - r) + r * Math.sin(a)];
+        }),
+      );
+    const top = rim(0.426),
+      low = rim(0.382);
+    const line = Math.max(0.8, Math.min(2.1, frame.scale * 0.006));
+    for (const side of [-1, 1]) {
+      const x = side * 0.216;
+      const slat = [
+        [x, 0.382, -0.55],
+        [x, 0.028, -0.579],
+        [x, 0.012, -0.56],
+        [x, 0.012, -0.18],
+        [x, 0.028, -0.167],
+        [x, 0.382, -0.192],
+      ];
+      edge(slat, '#142e42', 0.94, line * 3.8);
+      edge(slat, '#81cde4', 0.45, line * 2);
+      edge(
+        slat.map(([a, b, c]) => [a + 0.005, b, c]),
+        '#d7f3ff',
+        0.55,
+        0.72,
+      );
+    }
+    edge(low, '#10283d', 0.81, 1, true);
+    for (let j = 0; j < top.length; j++) {
+      const i = (j + 1) % top.length;
+      edge([top[j], top[i], low[i], low[j]], '#60a8bf', 0.24, 1, true);
+    }
+    edge(top, '#5bafc9', 0.36, 1, true);
+    edge([...top, top[0]], '#9ddcea', 0.74, line);
+    edge([...low, low[0]], '#4994b3', 0.6, line);
+    edge(
+      [
+        [-0.171, 0.446, -0.489],
+        [0.171, 0.446, -0.489],
+      ],
+      '#0e2537',
+      0.38,
+      line * 7,
+    );
+    ctx.restore();
+  }
+  function belt(point, degrees) {
+    const a = (degrees * Math.PI) / 180;
+    const c = Math.cos(a),
+      s = Math.sin(a);
+    return [point[0], point[1] * c - point[2] * s, point[1] * s + point[2] * c];
   }
   function panel(ctx, frame, pose, selection) {
-    const { height: h, scale, m } = frame;
+    const { height: h, scale } = frame;
+    let m = frame.m;
+    if (pose?.incline) {
+      const r = (pose.incline * Math.PI) / 180;
+      const c = Math.cos(r),
+        s = Math.sin(r);
+      const base = frame.m;
+      m = Array.from(base);
+      for (let i = 0; i < 3; i++) {
+        m[3 + i] = c * base[3 + i] - s * base[6 + i];
+        m[6 + i] = s * base[3 + i] + c * base[6 + i];
+      }
+    }
     const origin = frame.project([0, 0, 0]);
     const down = m[5];
     if (down <= 0 || origin[1] < -1.65 * scale || origin[1] > h + 1.65 * scale * down) return;
     const alpha = ease((down - 0.002) / 0.05);
-    const xy = (x, z) => [origin[0] + (m[0] * x + m[6] * z) * scale, origin[1] - (m[1] * x + m[7] * z) * scale];
+    const xy = (x, z) => [
+      origin[0] + (m[0] * x + m[6] * z) * scale,
+      origin[1] - (m[1] * x + m[7] * z) * scale,
+    ];
     const draw = (points, rgb, a, line = 1, fill = false) => {
       if (!alpha || a <= 0) return;
       ctx.beginPath();
@@ -186,7 +288,15 @@
         1.35,
       );
     }
-    const { feet, hip, head } = pads(pose);
+    let { feet, hip, head } = pads(pose);
+    if (pose?.incline) {
+      const level = (p) => belt(p, pose.incline);
+      feet = feet.map((row) =>
+        Object.fromEntries(Object.entries(row).map(([k, p]) => [k, k === 'stance' ? p : level(p)])),
+      );
+      hip = level(hip);
+      head = level(head);
+    }
     const dark = '#01070e';
     // A broad oblique cast plus contact occlusion. Both soften with height.
     for (const p of [head, hip, ...feet.map((foot) => foot.knee)]) {
@@ -199,6 +309,7 @@
         for (const s of [-1, 1]) light(s * 0.226, z, 0.1, 0.08, dark, 0.87);
       }
     }
+    if (pose?.seated) seat(ctx, frame, pose.seated);
     if (pose?.stage && pose.props) {
       light(-0.299, 0.245, 0.18, 0.18, dark, 0.86);
       light(-0.109, 0.236, 0.35, 0.35, dark, 0.36);
@@ -253,7 +364,8 @@
             j = Math.floor(phase);
           const p = frames[j].markers[i].ankle,
             q = frames[(j + 1) % 100].markers[i].ankle;
-          path.push(lerp(p, q, phase - j));
+          const v = lerp(p, q, phase - j);
+          path.push(pose.incline ? belt(v, -pose.incline) : v);
         }
         return [...path, ankle];
       });
@@ -339,9 +451,20 @@
         w = frame.width * pair,
         h = frame.height;
       const dpr = Math.min(quick ? 1.4 : 2, Math.max(1.6, root.devicePixelRatio || 1), 1800 / Math.max(w, h));
-      const key = [...frame.m, frame.width, frame.scale, frame.x, frame.y, pair, w, h, dpr, floor, trail, selection].join(
-        '/',
-      );
+      const key = [
+        ...frame.m,
+        frame.width,
+        frame.scale,
+        frame.x,
+        frame.y,
+        pair,
+        w,
+        h,
+        dpr,
+        floor,
+        trail,
+        selection,
+      ].join('/');
       if (last === key && poses.every((p, j) => p === current[j])) return;
       current = poses.slice();
       last = key;

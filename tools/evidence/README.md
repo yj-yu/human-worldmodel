@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Can two slopes predict a 5° stride?](INCLINE.md) withholds both the middle inclination and one participant at a time across 4,291 gait cycles.
+
 [How long should a model remember one gas measurement?](ANCHOR_GAS.md) compares 2,308 later minutes in three releases. With current oxygen uptake given, the fitted discount reduced error against a single fixed training ratio. It was less reliable against retaining the observed starting ratio. [The earlier analysis](GAS_EXCHANGE.md) separately tested oxygen history and forecasts.
 
 [Do 30 min changes predict the departure from an average blood response?](BLOOD_RESPONSE.md) compares four circulating markers in 93 held-out-person forecasts after 75 g glucose. A reduced fit transfers to 57 people in a second cohort, where carrying forward the last measurement gives lower average error.

@@ -1,0 +1,126 @@
+/* Retarget the normalized COMFI transfer paths used in HomeChair to the
+ * atlas. The two soles stay in bind space from sitting through lift-off.
+ * This changes only the pose. No extra exercise is added to the day. */
+(function (S) {
+  'use strict';
+  const identity = [0, 0, 0, 1];
+  let rest;
+  function transfer(direction, fraction) {
+    const { fold, setback, lean } = S.HomeChair.path(direction, fraction);
+    const R = S.GaitRig;
+    const {
+      sidePoint,
+      spine,
+      pelvis,
+      neck,
+      first,
+      kneecap,
+      coordinates,
+      transform,
+      qx,
+      qy,
+      qz,
+      qmul,
+      add,
+      sub,
+      mul,
+      dot,
+      norm,
+      unit,
+      mix,
+      clip,
+      swing,
+      point,
+      blend,
+    } = R.skeleton;
+    const bones = new Float32Array(R.skeleton.jointCount * 8);
+    function set(j, q) {
+      bones.set(q, 8 * j);
+      return q;
+    }
+    const shift = [0, -0.367 * fold, -0.398 * setback];
+    // Keep the original leg length even when setback and height peak at
+    // slightly different times. Both legs are symmetric in the bind pose.
+    const h = sidePoint('hip', 1),
+      k = sidePoint('knee', 1),
+      a = sidePoint('ankle', 1);
+    const upper = norm(sub(k, h)),
+      lower = norm(sub(a, k));
+    const [dx, dy, dz] = sub(add(h, shift), a);
+    shift[1] -= Math.max(0, dy - Math.sqrt((upper + lower) ** 2 - dx * dx - dz * dz));
+    const tilt = lean - 0.035;
+    const base = set(0, transform(qx(0.43 * tilt), pelvis, add(pelvis, shift)));
+    const chest = set(1, transform(qx(tilt), spine, point(base, spine)));
+    set(2, transform(qx(0.6 * tilt + 0.048 * fold), neck, point(chest, neck)));
+    const markers = [];
+    for (const side of [-1, 1]) {
+      const joint = (name) => sidePoint(name, side);
+      const j = first(side),
+        hip = joint('hip'),
+        knee = joint('knee'),
+        ankle = joint('ankle');
+      const top = point(base, hip),
+        target = sub(ankle, top),
+        length = norm(target),
+        axis = unit(target);
+      const along = (upper ** 2 - lower ** 2 + length ** 2) / (2 * length);
+      const radius = Math.sqrt(Math.max(0, upper ** 2 - along ** 2));
+      // Start exactly at the reference knee. Resolve its pole toward the
+      // front as the femur rotates. No linear shortening of limb segments.
+      const legAxis = unit(sub(ankle, hip));
+      const delta = sub(knee, hip);
+      const neutral = unit(sub(delta, mul(legAxis, dot(delta, legAxis))));
+      const hint = mix(neutral, [side * 0.13, 0, 1], clip(12 * (setback + fold), 0, 1));
+      const pole = unit(sub(hint, mul(axis, dot(hint, axis))));
+      const bend = add(top, add(mul(axis, along), mul(pole, radius)));
+      const thigh = set(j, transform(swing(delta, sub(bend, top)), hip, top));
+      const shin = set(j + 1, transform(swing(sub(ankle, knee), sub(ankle, bend)), knee, bend));
+      const fixed = transform(identity, ankle, ankle);
+      set(j + 2, fixed);
+      set(j + 3, fixed);
+      set(kneecap(side), blend(thigh, shin, 0.45));
+      markers.push({ hip: top, knee: bend, ankle, ball: joint('ball'), stance: true });
+      // The hands clear the knee on the way up. The free arms hang in
+      // the neutral frame at both gait joins. Their path is illustrative.
+      const shoulder = joint('shoulder'),
+        elbow = joint('elbow');
+      const flex = clip(0.66 * fold + 0.34 * setback, 0, 1);
+      const humerus = qmul(qz(side * 0.06 * flex), qx(-0.05 * flex - 0.21 * tilt));
+      const forearm = qmul(qy(-side * 0.49 * flex), qx(-0.82 * flex - 0.38 * tilt));
+      const upperArm = set(j + 4, transform(humerus, shoulder, point(chest, shoulder)));
+      set(j + 5, transform(forearm, elbow, point(upperArm, elbow)));
+    }
+    const pose = S.ReachRig.walk({
+      bones,
+      markers,
+      coordinates: coordinates(bones),
+      signal: new Float32Array(R.sites.length).fill(-1),
+      motionSkin: true,
+      activity: false,
+      curl: 0.11 * fold,
+      seated: fold,
+    });
+    return pose;
+  }
+  function compile(run) {
+    const base = S.LiveMotion.compile(run, S.Incline.sampler(run));
+    const windows = base.bouts.map(({ start, end }) => [60 * start, 60 * end]);
+    const rise = S.HomeChair.seconds('rise'),
+      lower = S.HomeChair.seconds('lower');
+    function frame(seconds, activity = false) {
+      const out = base.frame(seconds, activity);
+      if (out.item) return out;
+      const t = out.state.seconds;
+      for (const [start, end] of windows) {
+        if (t >= start - rise && t < start)
+          return { ...out, posture: 'rise', pose: transfer('rise', 1 - (start - t) / rise) };
+        if (t >= end && t < end + lower)
+          return { ...out, posture: 'lower', pose: transfer('lower', (t - end) / lower) };
+      }
+      rest ??= transfer('rise', 0);
+      return { ...out, posture: 'seated', pose: rest };
+    }
+    return Object.freeze({ ...base, frame });
+  }
+  S.SitMotion = Object.freeze({ transfer, compile });
+})(globalThis.HWMStudio);

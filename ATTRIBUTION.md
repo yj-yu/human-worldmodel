@@ -19,6 +19,10 @@ This document provides formal attribution, dataset provenance, adaptation notice
 - Pulmonary transit uses five stage means derived from [Bouwsema, Tedjasaputra and Stickland (2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5401957/). [Reading procedure and equations](tools/evidence/PULMONARY_TRANSIT.md).
 - The chest uses the existing BodyParts3D adaptation. The [micro views](docs/88-gas.md) use procedurally constructed surfaces with dimensions and shape constraints from the cited anatomical literature. No publication images or participant scans are included.
 
+## Uphill motion
+
+[Inclined walking](tools/evidence/INCLINE.md) uses [Gregg, Reznick, Embry, Neuman, Bolivar and Fey (2021), Normalized Dataset](https://doi.org/10.6084/m9.figshare.14558184.v1), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). We pooled and retimed lower-limb profiles for the atlas and computed held-out group errors. The chair transfer reuses the [COMFI attribution and transformations](tools/evidence/CHAIR.md).
+
 ## Interrupted sitting
 
 [Paired responses to short walking breaks](tools/evidence/MEAL_BREAKS.md) adapt S1 Data from [Peddie et al., PLOS ONE 2021](https://doi.org/10.1371/journal.pone.0244841), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We calculated paired contrasts, model errors and aggregate bootstrap intervals. No participant records are shipped.

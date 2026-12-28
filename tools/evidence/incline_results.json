@@ -1,0 +1,134 @@
+{
+  "plan": "38959203046f40a8e712370fef47e69cb7288e58",
+  "source": "https://doi.org/10.6084/m9.figshare.14558184.v1",
+  "sha256": "c83cad34fca5748dd565c212a335658c2e7ea0a5be1b162c6b7d70b010c03dae",
+  "people": 10,
+  "nominal_mps": [
+    0.8,
+    1.0,
+    1.2
+  ],
+  "degrees": [
+    0,
+    5,
+    10
+  ],
+  "strides": [
+    [
+      414,
+      415,
+      507
+    ],
+    [
+      484,
+      463,
+      483
+    ],
+    [
+      535,
+      508,
+      482
+    ]
+  ],
+  "missing_display_stance": 3,
+  "replicates": 10000,
+  "seed": 20261229,
+  "units": "degrees MAE",
+  "held_out": 5,
+  "tests": {
+    "independent": {
+      "Hip": {
+        "reference": 10.00088061,
+        "prediction": 7.92255575,
+        "difference": -2.07832486,
+        "interval": [
+          -4.36863157,
+          0.6824767
+        ],
+        "improved": 8,
+        "by_speed": [
+          -2.32058535,
+          -1.99712983,
+          -1.9172594
+        ]
+      },
+      "Knee": {
+        "reference": 7.45355345,
+        "prediction": 4.93752625,
+        "difference": -2.5160272,
+        "interval": [
+          -4.25212382,
+          -0.70025845
+        ],
+        "improved": 8,
+        "by_speed": [
+          -2.77685608,
+          -2.49427983,
+          -2.27694569
+        ]
+      },
+      "Ankle": {
+        "reference": 4.51072188,
+        "prediction": 3.00771983,
+        "difference": -1.50300205,
+        "interval": [
+          -2.78295584,
+          0.05241001
+        ],
+        "improved": 8,
+        "by_speed": [
+          -1.64925031,
+          -1.60764242,
+          -1.25211341
+        ]
+      }
+    },
+    "personal": {
+      "Hip": {
+        "reference": 6.40732281,
+        "prediction": 2.83980524,
+        "difference": -3.56751757,
+        "interval": [
+          -4.4783877,
+          -2.59636043
+        ],
+        "improved": 10,
+        "by_speed": [
+          -3.46513024,
+          -3.78216907,
+          -3.45525341
+        ]
+      },
+      "Knee": {
+        "reference": 6.53524743,
+        "prediction": 3.7238288,
+        "difference": -2.81141862,
+        "interval": [
+          -4.4107721,
+          -1.04196993
+        ],
+        "improved": 8,
+        "by_speed": [
+          -3.25201042,
+          -2.7276813,
+          -2.45456414
+        ]
+      },
+      "Ankle": {
+        "reference": 4.01378491,
+        "prediction": 2.10534404,
+        "difference": -1.90844087,
+        "interval": [
+          -2.77294261,
+          -0.91341701
+        ],
+        "improved": 9,
+        "by_speed": [
+          -1.96339771,
+          -2.12423155,
+          -1.63769334
+        ]
+      }
+    }
+  }
+}
