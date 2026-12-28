@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>섭취 속도와 음식의 조리법 · Eating rates across foods</title>
+<style>
+:root{font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif;--ink:#163344;--muted:#4a6572;--rule:#c9dadc;--green:#006960;--rust:#af4819;--wash:#ebf5f3;background:#e6eeef;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--green);text-decoration-thickness:.07em;text-underline-offset:.17em}
+a:hover{color:var(--rust)}
+body>input{position:absolute;left:0;width:1px;height:1px;opacity:0}
+#kr:checked~article[lang=en],#en:checked~article[lang=ko]{display:none}
+nav,article{max-width:850px;margin:auto}
+nav,.folio,footer,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{padding:20px 4px}
+nav label{border-radius:6px;cursor:pointer;font-weight:600;padding:5px 12px}
+nav a{margin-right:auto;font-weight:600}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{background:var(--green);color:#fff}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en],a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+article[lang=ko]{word-break:keep-all;overflow-wrap:anywhere}
+section{background:#fff;border-radius:4px;margin:0 auto 28px;padding:38px clamp(22px,5vw,65px) 32px;box-shadow:0 6px 22px #193e4a0b}
+.folio,footer{font-size:.78rem;font-weight:600;color:var(--green)}
+.folio{padding-bottom:10px;border-bottom:2px solid var(--green);letter-spacing:.04em}
+footer{padding-top:10px;border-top:1px solid var(--rule);margin-top:1.5rem;color:var(--muted)}
+.folio span:last-child,footer span:last-child{white-space:nowrap}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,4.35vw,2.28rem);letter-spacing:-.04em;line-height:1.22;margin:1.1rem 0 .78rem;text-wrap:balance}
+h2{margin:1.45rem 0 .34rem;letter-spacing:-.02em;line-height:1.3;font-size:1.35rem}
+p{margin-top:.52rem}
+.lead{font-size:1.11rem;line-height:1.56;color:#274b5a}
+.formula,.note{margin:.85rem 0;background:var(--wash);padding:.62rem 1rem;border-left:3px solid var(--green)}
+.formula b{font:600 1.09rem/1.5 Georgia,serif;color:var(--green)}
+.formula p,.note p{margin:0}
+.legend{justify-content:center;font-weight:600;color:var(--green);font-size:.87rem;margin:.8rem auto 0;gap:2rem}
+.legend span:before{content:"";display:inline-block;width:23px;margin-right:6px;vertical-align:middle;border-top:3px solid}
+.legend span+span{color:var(--rust)}
+.legend span+span:before{border-top-style:dashed}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .axis{font-weight:600}
+.grid{stroke:var(--rule);stroke-width:1}
+.origin{stroke:var(--ink);stroke-width:1.2}
+.slow{color:var(--green)}
+.usual{color:var(--rust)}
+circle{fill:currentColor;stroke:white;stroke-width:1}
+.ci,.trace,.end{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.end{stroke-width:1.25}
+.trace.usual{stroke-dasharray:6 3}
+.forest{width:min(100%,620px);margin:.55rem auto 0}
+.forest text{font-size:15px}
+figcaption,.sources{font-size:.85rem;color:var(--muted);line-height:1.46}
+figcaption{margin-top:.34rem}
+table{margin:1rem 0 .5rem;width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.4;font-variant-numeric:tabular-nums}
+caption{font-weight:600;text-align:left;margin-bottom:.5rem}
+td,th{text-align:right;padding:.36rem .4rem;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+tbody th{font-weight:400}
+thead{color:var(--green);background:var(--wash)}
+td{white-space:nowrap}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:1rem;font-size:.91rem;font-weight:600;margin-top:1.15rem}
+.sources p{margin:.22em 0}
+@media screen and (max-width:870px){nav{padding-inline:17px}section{box-shadow:none}}
+@media screen and (max-width:625px){
+ :root{font-size:16px}
+ section{padding:22px 16px}
+ .plots{grid-template-columns:1fr;margin:auto;max-width:368px}
+ h1{font-size:1.64rem}
+ .forest text{font-size:18px}
+ nav{font-size:.85rem;gap:4px}
+ nav label{padding-inline:6px}
+ table{font-size:clamp(11px,3.1vw,14px)}
+ th,td{padding:.38rem .16rem}
+ caption{font-size:.88rem}
+ .actions{gap:.6rem}
+ .folio,footer{font-size:.74rem}
+}
+@page{size:A4;margin:15mm 17mm}
+@media print {
+ :root{font-size:12pt;line-height:1.43;background:#fff;print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{min-height:262mm;border-radius:0;padding:0;margin:0;box-shadow:none;display:flex;flex-direction:column;break-after:page}
+ section:last-child{break-after:auto}
+ h1{font-size:22pt;margin:.85rem 0 .55rem}
+ h2{font-size:14pt;margin-top:1rem}
+ section:first-child p{line-height:1.53}
+ .lead{font-size:12.8pt;line-height:1.43}
+ .formula,.note{margin:.6rem 0}
+ .forest{max-width:550px}
+ .sources{margin-bottom:1rem}
+ .legend{margin:.4rem 0 0}
+ footer{margin-top:auto}
+ .actions{margin-bottom:1rem}
+}
+
+.forest{margin-top:.8rem}
+.forest text,.paired text{font:16px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--ink)}
+.forest .slow text{fill:var(--green);font-weight:700}
+figure{margin:.8rem auto 0}
+figcaption{text-align:center}
+.paired{max-width:495px;margin:0 auto}
+.key{display:flex;align-items:center;justify-content:center;gap:.75em;margin:.78em auto .2em;font-size:.86em}
+.key b{color:var(--green)}
+.key b+b{color:var(--rust)}
+.key span{color:var(--muted)}
+.options{position:relative;margin:.95em auto;text-align:center}
+.options input{position:absolute;opacity:0;width:1px;height:1px}
+.options label{display:inline-block;font-variant-numeric:tabular-nums;cursor:pointer;color:var(--green);border:1px solid var(--rule);border-radius:12px;padding:.24em .76em;margin:0 .2em .35em;font-size:.9em}
+.options input:checked+label{background:var(--green);color:white}
+.options input:focus-visible+label{outline:3px solid var(--rust);outline-offset:2px}
+.detail{display:none;line-height:1.4;background:var(--wash);padding:.6em .75em;border-radius:6px;font-size:.91em}
+.detail p{margin:0}
+.sources{line-height:1.44;margin:.4rem 0 .65rem}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:400;color:inherit}
+section:nth-child(3) tbody tr:nth-child(3) *{font-weight:600;color:var(--green)}
+@media(max-width:520px){
+  .options label{font-size:.81em;padding:.43em .72em;margin:0 .12em .38em}
+  .paired text,.forest text{font-size:18px}
+  .key{font-size:12px}
+  .folio{font-size:11px;letter-spacing:0}
+}
+@media print {
+ .options input,.options label{display:none}
+ .paired{max-width:455px}
+ .forest{max-width:525px}
+ .sources{font-size:10.75pt}
+ .options{margin:.65rem 0}
+ h2{margin-top:.9rem}
+}
+.options input:nth-of-type(1):checked~.row0,
+.options input:nth-of-type(2):checked~.row1,
+.options input:nth-of-type(3):checked~.row2,
+.options input:nth-of-type(4):checked~.row3,
+.options input:nth-of-type(5):checked~.row4,
+.options input:nth-of-type(6):checked~.row5{display:block}
+section:has(.options input:nth-of-type(1):checked) tbody tr:nth-child(1),
+section:has(.options input:nth-of-type(2):checked) tbody tr:nth-child(2),
+section:has(.options input:nth-of-type(3):checked) tbody tr:nth-child(3),
+section:has(.options input:nth-of-type(4):checked) tbody tr:nth-child(4),
+section:has(.options input:nth-of-type(5):checked) tbody tr:nth-child(5),
+section:has(.options input:nth-of-type(6):checked) tbody tr:nth-child(6){background:var(--wash)}
+section:first-child table{font-size:.84em;margin:.5rem auto;width:min(100%,540px)}
+section:first-child caption{font-size:.98em}
+@media(max-width:520px){section:first-child table{font-size:clamp(10px,3.14vw,13px)}}
+</style></head>
+<body>
+<input type="radio" id="kr" name="edition" checked>
+<input type="radio" id="en" name="edition">
+<nav><a href="./">← HWM Research</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<article lang="ko"><section><div class="folio"><span>HWM / 35 · EATING RATE</span><span>요약</span></div><h1>다른 음식을 먹는 속도는 재료가 같을 때 더 잘 맞힐까?</h1>
+<p class="lead">구운 감자를 먹는 속도를 모를 때 같은 사람의 으깬 감자 또는 구운 소고기 기록 중 무엇을 쓸까? 고령자 50명에게 배운 관계를 더 젊은 19명의 음식 네 가지에 적용했다.</p>
+<p class="">평균 절대 로그오차는 음식별 훈련 평균 0.4286, 같은 재료 0.3170, 비슷한 조리 0.2769였다.</p>
+<figure><svg class="forest" viewBox="0 0 570 201" role="img" aria-label="평균 절대오차의 짝지은 차이와 95% 구간"><path d="M177 8V160" stroke="var(--rule)"/><text x="177" y="186" text-anchor="middle">−0.3</text><path d="M268 8V160" stroke="var(--rule)"/><text x="268" y="186" text-anchor="middle">−0.2</text><path d="M359 8V160" stroke="var(--rule)"/><text x="359" y="186" text-anchor="middle">−0.1</text><path d="M450 8V160" stroke="var(--ink)"/><text x="450" y="186" text-anchor="middle">0.0</text><path d="M541 8V160" stroke="var(--rule)"/><text x="541" y="186" text-anchor="middle">0.1</text><g class="slow"><text x="4" y="39">조리 − 재료</text><path class="ci" d="M344.52 34H483.13 M344.52 28v12 M483.13 28v12"/><circle cx="413.53" cy="34" r="6"/></g><g class="usual"><text x="4" y="92">조리 − 평균</text><path class="ci" d="M232.81 87H404.00 M232.81 81v12 M404.00 81v12"/><circle cx="311.97" cy="87" r="6"/></g><g class="usual"><text x="4" y="145">재료 − 평균</text><path class="ci" d="M272.17 140H427.50 M272.17 134v12 M427.50 134v12"/><circle cx="348.44" cy="140" r="6"/></g></svg><figcaption>절대 로그오차 · 음수이면 먼저 쓴 방법의 오차가 작다. 선은 95% 구간이다.</figcaption></figure><table><caption>평균 절대오차의 차이 · 절대 로그오차</caption><thead><tr><th scope="col">비교</th><th scope="col">차이</th><th scope="col">95% 구간</th></tr></thead><tbody><tr><th scope="row">조리 − 재료</th><td>−0.0401</td><td>[−0.1159, 0.0364]</td></tr>
+<tr><th scope="row">조리 − 평균</th><td>−0.1517</td><td>[−0.2387, −0.0506]</td></tr>
+<tr><th scope="row">재료 − 평균</th><td>−0.1116</td><td>[−0.1954, −0.0247]</td></tr>
+</tbody></table>
+<h2>다른 음식 한 가지를 잰 이점</h2>
+<p class="">두 방법 모두 훈련 평균보다 오차가 작았다. 조리와 재료의 차이는 −0.0401, 95% 구간은 [−0.1159, 0.0364]였다. 이 자료만으로 둘의 우열을 가리기 어렵다.</p>
+<p class="note">미투고 연구 초안 · 동료 심사 전</p>
+<div class="actions"><a href="../#world/motion/compare/day/bite">3D 한입 추적 열기 ↗</a><a href="breakfast.html">식후 혈당 예측 →</a></div><footer><span>Human Worldmodel · 연구 초안</span><span>1 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 35 · EATING RATE</span><span>자료와 설계</span></div><h2>두 파일에서 같은 측정값을 찾았다</h2>
+<p class="">Reading 대학의 연구 2는 고령자 50명의 정량 자료를 설명한다. 공개된 YA 파일 72행 중 3행에는 식별자가 없었다. 나머지를 기록된 연령과 집단으로 나눴다.</p>
+<table><caption>1. 네 가지 속도가 모두 있는 기록</caption><thead><tr><th scope="col">자료</th><th scope="col">연령</th><th scope="col">명</th><th scope="col">용도</th></tr></thead><tbody><tr><th scope="row">OA</th><td>≥65</td><td>50</td><td>훈련</td></tr>
+<tr><th scope="row">YA · 1, 2</th><td>≥65</td><td>50</td><td>중복 제외</td></tr>
+<tr><th scope="row">YA · 0</th><td><65</td><td>19</td><td>시험</td></tr>
+</tbody></table>
+<p class="">YA의 고령자와 OA의 네 속도 조합이 중복 횟수까지 모두 같았다. 신원을 연결하지 않고 값만 대조했다. 분석 전에 파일 구조를 확인한 뒤 점수를 계산하기 전 계획을 수정했다. 남긴 두 집단은 같은 속도 조합을 하나도 공유하지 않았다.</p>
+<h2>목표마다 정한 한 가지 관측</h2>
+<table><caption>2. 미리 정한 짝</caption><thead><tr><th scope="col">맞힐 음식</th><th scope="col">같은 재료</th><th scope="col">비슷한 조리</th></tr></thead><tbody><tr><th scope="row">으깬 감자</th><td>구운 감자</td><td>다진 소고기</td></tr>
+<tr><th scope="row">구운 감자</th><td>으깬 감자</td><td>구운 소고기</td></tr>
+<tr><th scope="row">다진 소고기</th><td>구운 소고기</td><td>으깬 감자</td></tr>
+<tr><th scope="row">구운 소고기</th><td>다진 소고기</td><td>구운 감자</td></tr>
+</tbody></table>
+<p class="">분쇄와 굽기를 대략적인 조리 구분으로 썼다. 경도나 점도가 서로 같다고 가정할 근거는 없다. 섭취 순서에 대한 가정도 두지 않았다.</p><footer><span>Human Worldmodel · 연구 초안</span><span>2 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 35 · EATING RATE</span><span>모델과 오차</span></div><h2>네 번 예측하고 한 사람의 점수로 합쳤다</h2>
+<p class="">순서가 있는 음식 쌍마다 50명에게 최소제곱 직선을 적합했다. 입력은 이 사람이 다른 한 음식에서 보인 자연로그 섭취 속도다. 목표 음식을 먹은 양이나 걸린 시간은 쓰지 않았다.</p>
+<div class="formula"><b>ln ŷ = α + β ln x</b><p>x와 y의 단위는 g/min이다. 고정 모형은 β를 1로 두고 훈련군의 평균 로그 차이를 더한다.</p></div>
+<table><caption>3. 더 젊은 집단에서의 예측 오차</caption><thead><tr><th scope="col">방법</th><th scope="col">로그 MAE</th><th scope="col">MAE¹</th><th scope="col">편향¹</th></tr></thead><tbody><tr><th scope="row">훈련 평균</th><td>0.4286</td><td>13.24</td><td>−4.39</td></tr>
+<tr><th scope="row">같은 재료</th><td>0.3170</td><td>10.04</td><td>−1.93</td></tr>
+<tr><th scope="row">비슷한 조리</th><td>0.2769</td><td>8.72</td><td>−2.52</td></tr>
+<tr><th scope="row">남은 음식</th><td>0.3510</td><td>10.92</td><td>−1.98</td></tr>
+<tr><th scope="row">같은 재료 · 고정</th><td>0.3344</td><td>10.23</td><td>2.10</td></tr>
+<tr><th scope="row">비슷한 조리 · 고정</th><td>0.2876</td><td>10.21</td><td>1.67</td></tr>
+<tr><th scope="row">남은 음식 · 고정</th><td>0.3905</td><td>13.21</td><td>4.19</td></tr>
+</tbody></table>
+<p class="">¹ 로그 예측값에 지수함수를 적용해 g/min으로 변환했다. MAE는 오차 절댓값, 편향은 예측−실측의 평균이다. 음식 네 개를 같은 비중으로 평균한 뒤 사람마다 같은 비중을 줬다.</p>
+<h2>조리법을 맞춘 경우</h2>
+<p class="">평균 절대오차는 13.24에서 8.72 g/min으로 줄었다. 그래도 실제 속도를 평균 2.52 g/min 낮게 추정했다.</p><footer><span>Human Worldmodel · 연구 초안</span><span>3 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 35 · EATING RATE</span><span>음식별 비교</span></div><h2>으깬 감자에서 두 방법의 차이가 가장 컸다</h2>
+<div class="key"><b>● 비슷한 조리</b><b>◆ 같은 재료</b><span>로그 MAE</span></div><svg class="paired" viewBox="0 0 480 196" role="img" aria-label="음식별 절대 로그오차 비교"><path d="M101 10V160" class="grid"/><text x="101" y="181" text-anchor="middle">0.0</text><path d="M186.5 10V160" class="grid"/><text x="186.5" y="181" text-anchor="middle">0.1</text><path d="M272 10V160" class="grid"/><text x="272" y="181" text-anchor="middle">0.2</text><path d="M357.5 10V160" class="grid"/><text x="357.5" y="181" text-anchor="middle">0.3</text><path d="M443 10V160" class="grid"/><text x="443" y="181" text-anchor="middle">0.4</text><text x="3" y="31">MP</text><path d="M351.89 23L436.41 29" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="351.89" cy="23" r="5.6"/><path fill="var(--rust)" stroke="white" d="M436.41 22l7 7 -7 7 -7 -7Z"/><text x="3" y="66">RP</text><path d="M304.38 58L301.82 64" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="304.38" cy="58" r="5.6"/><path fill="var(--rust)" stroke="white" d="M301.82 57l7 7 -7 7 -7 -7Z"/><text x="3" y="101">MB</text><path d="M342.94 93L390.75 99" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="342.94" cy="93" r="5.6"/><path fill="var(--rust)" stroke="white" d="M390.75 92l7 7 -7 7 -7 -7Z"/><text x="3" y="136">RB</text><path d="M351.89 128L359.21 134" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="351.89" cy="128" r="5.6"/><path fill="var(--rust)" stroke="white" d="M359.21 127l7 7 -7 7 -7 -7Z"/></svg>
+<table><caption>4. 음식별 평균 절대 로그오차</caption><thead><tr><th scope="col">맞힐 음식</th><th scope="col">평균</th><th scope="col">재료</th><th scope="col">조리</th><th scope="col">기타</th></tr></thead><tbody><tr><th scope="row">MP · 으깬 감자</th><td>0.467</td><td>0.392</td><td>0.293</td><td>0.411</td></tr>
+<tr><th scope="row">RP · 구운 감자</th><td>0.331</td><td>0.235</td><td>0.238</td><td>0.229</td></tr>
+<tr><th scope="row">MB · 다진 소고기</th><td>0.463</td><td>0.339</td><td>0.283</td><td>0.365</td></tr>
+<tr><th scope="row">RB · 구운 소고기</th><td>0.454</td><td>0.302</td><td>0.293</td><td>0.400</td></tr>
+</tbody></table>
+<div class="options"><input type="radio" name="ko-choice" id="ko-choice-0" checked><label for="ko-choice-0">MP</label><input type="radio" name="ko-choice" id="ko-choice-1"><label for="ko-choice-1">RP</label><input type="radio" name="ko-choice" id="ko-choice-2"><label for="ko-choice-2">MB</label><input type="radio" name="ko-choice" id="ko-choice-3"><label for="ko-choice-3">RB</label><div class="detail row0"><p class="">으깬 감자의 속도를 다진 소고기로 예측한 편향은 2.88 g/min, 구운 감자로 예측한 편향은 0.96 g/min이다.</p></div><div class="detail row1"><p class="">구운 감자의 속도를 구운 소고기로 예측한 편향은 −0.25 g/min, 으깬 감자로 예측한 편향은 −3.95 g/min이다.</p></div><div class="detail row2"><p class="">다진 소고기의 속도를 으깬 감자로 예측한 편향은 −6.80 g/min, 구운 소고기로 예측한 편향은 0.44 g/min이다.</p></div><div class="detail row3"><p class="">구운 소고기의 속도를 구운 감자로 예측한 편향은 −5.91 g/min, 다진 소고기로 예측한 편향은 −5.18 g/min이다.</p></div></div>
+<h2>구운 감자는 예외였다</h2>
+<p class="">구운 감자에서는 같은 재료와 비슷한 조리의 차이가 작았고 두 기준에 모두 속하지 않는 다진 소고기의 오차가 가장 작았다. 네 항목 중 하나에서 나온 관찰이라 새 음식의 짝을 다시 고르는 근거로 쓰지 않았다.</p><footer><span>Human Worldmodel · 연구 초안</span><span>4 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 35 · EATING RATE</span><span>추가 분석과 한계</span></div><h2>훈련 집단을 바꾸면 순위가 바뀐다</h2>
+<table><caption>5. 집단을 바꿨을 때의 로그 MAE</caption><thead><tr><th scope="col">훈련 → 시험</th><th scope="col">평균</th><th scope="col">재료</th><th scope="col">조리</th></tr></thead><tbody><tr><th scope="row">고령 → 젊은</th><td>0.4286</td><td>0.3170</td><td>0.2769</td></tr>
+<tr><th scope="row">젊은 → 고령</th><td>0.2985</td><td>0.3347</td><td>0.2808</td></tr>
+<tr><th scope="row">고령자 안</th><td>0.2919</td><td>0.2544</td><td>0.2444</td></tr>
+<tr><th scope="row">젊은 군 안</th><td>0.4201</td><td>0.2455</td><td>0.2605</td></tr>
+</tbody></table>
+<p class="">집단 안에서 한 번에 한 명씩 제외하면 젊은 군에서는 재료의 오차가 더 작다. 이 군의 모집 과정은 자료 설명이 제한적이다. 한 기관의 네 음식으로 초코파이의 한입 크기나 집에서의 섭취 속도를 예측할 수 있는지 알 수 없다.</p>
+<h2>불확실성</h2>
+<p>두 집단을 따로 복원추출해 매번 다시 적합했다.</p>
+<p class="">짝지은 부트스트랩 2,000회 중 실패 0회다. 첫 그림은 2.5~97.5 백분위수 구간이다. 두 질문을 함께 고려한 주 비교의 97.5% 구간은 [−0.1277, 0.0512]이다. 계획은 저장소에 날짜와 함께 기록했고 외부 등록은 하지 않았다.</p>
+<h2>자료와 재현</h2>
+<div class="sources"><p><a href="https://doi.org/10.17864/1947.001546">D. Zannidi (2026), Reading 대학 원자료</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 정량 자료 재분석</p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/e3eb521fd626e00e20f61a8449030ed8f3498d41/tools/evidence/MEAL_PACE_PROTOCOL.md">처음 계획</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c4cd87fa0a4e5e93e7926ebe875a4250cd390651/tools/evidence/MEAL_PACE_PROTOCOL.md">채점 전 수정</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/92a18d885e1db47aa2182713937495fb96b37aba/tools/evidence/meal_pace.py">코드</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/92a18d885e1db47aa2182713937495fb96b37aba/tools/evidence/meal_pace_results.json">집계 결과</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/92a18d885e1db47aa2182713937495fb96b37aba/docs/107-meal-transfer.md">원자료 준비와 재현 절차</a> · <a href="breakfast.html">식후 혈당 예측 →</a></p></div>
+<p class="sources">미투고 연구 초안 · 동료 심사 전</p><footer><span>Human Worldmodel · 연구 초안</span><span>5 / 5</span></footer></section></article>
+<article lang="en"><section><div class="folio"><span>HWM / 35 · EATING RATE</span><span>Summary</span></div><h1>Do ingredients or preparation better predict eating rate across foods?</h1>
+<p class="lead">To predict how fast someone eats roast potato, would you measure their rate for mashed potato or roast beef? We fitted relationships in 50 older people and tested them on four foods in 19 younger people.</p>
+<p class="">Mean absolute log error was 0.4286 with the training mean for each food, 0.3170 with the same ingredient and 0.2769 with a parallel preparation.</p>
+<figure><svg class="forest" viewBox="0 0 570 201" role="img" aria-label="Differences in mean absolute error with paired 95% intervals"><path d="M177 8V160" stroke="var(--rule)"/><text x="177" y="186" text-anchor="middle">−0.3</text><path d="M268 8V160" stroke="var(--rule)"/><text x="268" y="186" text-anchor="middle">−0.2</text><path d="M359 8V160" stroke="var(--rule)"/><text x="359" y="186" text-anchor="middle">−0.1</text><path d="M450 8V160" stroke="var(--ink)"/><text x="450" y="186" text-anchor="middle">0.0</text><path d="M541 8V160" stroke="var(--rule)"/><text x="541" y="186" text-anchor="middle">0.1</text><g class="slow"><text x="4" y="39">Prep − ingredient</text><path class="ci" d="M344.52 34H483.13 M344.52 28v12 M483.13 28v12"/><circle cx="413.53" cy="34" r="6"/></g><g class="usual"><text x="4" y="92">Prep − mean</text><path class="ci" d="M232.81 87H404.00 M232.81 81v12 M404.00 81v12"/><circle cx="311.97" cy="87" r="6"/></g><g class="usual"><text x="4" y="145">Ingredient − mean</text><path class="ci" d="M272.17 140H427.50 M272.17 134v12 M427.50 134v12"/><circle cx="348.44" cy="140" r="6"/></g></svg><figcaption>Absolute log error · Negative favors the first method. Lines show 95% intervals.</figcaption></figure><table><caption>Differences in mean absolute error · Absolute log error</caption><thead><tr><th scope="col">Contrast</th><th scope="col">Difference</th><th scope="col">95% interval</th></tr></thead><tbody><tr><th scope="row">Prep − ingredient</th><td>−0.0401</td><td>[−0.1159, 0.0364]</td></tr>
+<tr><th scope="row">Prep − mean</th><td>−0.1517</td><td>[−0.2387, −0.0506]</td></tr>
+<tr><th scope="row">Ingredient − mean</th><td>−0.1116</td><td>[−0.1954, −0.0247]</td></tr>
+</tbody></table>
+<h2>What did one measurement add?</h2>
+<p class="">Both references improved on the training mean. Preparation minus ingredient was −0.0401, with a 95% interval of [−0.1159, 0.0364]. These data leave their ranking uncertain.</p>
+<p class="note">Unsubmitted research draft · Before peer review</p>
+<div class="actions"><a href="../#world/motion/compare/day/bite">Follow a bite in 3D ↗</a><a href="breakfast.html">Forecasting glucose →</a></div><footer><span>Human Worldmodel · Research draft</span><span>1 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 35 · EATING RATE</span><span>Data and design</span></div><h2>The two files repeated the same measurements</h2>
+<p class="">Study 2 in the Reading deposit describes quantitative data for 50 older people. Of 72 rows in the YA file, 3 had no ID. We split the others by reported age and category.</p>
+<table><caption>1. Records with all four rates</caption><thead><tr><th scope="col">File</th><th scope="col">Age</th><th scope="col">People</th><th scope="col">Use</th></tr></thead><tbody><tr><th scope="row">OA</th><td>≥65</td><td>50</td><td>Train</td></tr>
+<tr><th scope="row">YA · 1, 2</th><td>≥65</td><td>50</td><td>Exclude repeats</td></tr>
+<tr><th scope="row">YA · 0</th><td><65</td><td>19</td><td>Test</td></tr>
+</tbody></table>
+<p class="">The older YA rows and OA rows had identical sets of four-rate tuples including multiplicities. We compared values without linking identities. We amended the plan after checking the files and before fitting. Zero complete tuples overlapped after exclusion.</p>
+<h2>A single observation per target</h2>
+<table><caption>2. Prespecified pairs</caption><thead><tr><th scope="col">Target</th><th scope="col">Ingredient</th><th scope="col">Preparation</th></tr></thead><tbody><tr><th scope="row">Mashed potato</th><td>Roast potato</td><td>Minced beef</td></tr>
+<tr><th scope="row">Roast potato</th><td>Mashed potato</td><td>Roast beef</td></tr>
+<tr><th scope="row">Minced beef</th><td>Roast beef</td><td>Mashed potato</td></tr>
+<tr><th scope="row">Roast beef</th><td>Minced beef</td><td>Roast potato</td></tr>
+</tbody></table>
+<p class="">Mashing and mincing give a rough parallel, as does roasting. We have no evidence of matched hardness or viscosity. The comparison assumes no eating order.</p><footer><span>Human Worldmodel · Research draft</span><span>2 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 35 · EATING RATE</span><span>Models and errors</span></div><h2>Four predictions yield one score per person</h2>
+<p class="">For each ordered pair we fitted a least-squares line to 50 people. The only input was the natural log of a person’s rate for one reference food. We excluded the mass and duration of the target food.</p>
+<div class="formula"><b>ln ŷ = α + β ln x</b><p>Both rates use g/min. The fixed model sets β to one and adds the mean log difference in training.</p></div>
+<table><caption>3. Errors in the younger test group</caption><thead><tr><th scope="col">Method</th><th scope="col">Log MAE</th><th scope="col">MAE¹</th><th scope="col">Bias¹</th></tr></thead><tbody><tr><th scope="row">Training mean</th><td>0.4286</td><td>13.24</td><td>−4.39</td></tr>
+<tr><th scope="row">Ingredient</th><td>0.3170</td><td>10.04</td><td>−1.93</td></tr>
+<tr><th scope="row">Preparation</th><td>0.2769</td><td>8.72</td><td>−2.52</td></tr>
+<tr><th scope="row">Remaining</th><td>0.3510</td><td>10.92</td><td>−1.98</td></tr>
+<tr><th scope="row">Ingredient · fixed</th><td>0.3344</td><td>10.23</td><td>2.10</td></tr>
+<tr><th scope="row">Preparation · fixed</th><td>0.2876</td><td>10.21</td><td>1.67</td></tr>
+<tr><th scope="row">Remaining · fixed</th><td>0.3905</td><td>13.21</td><td>4.19</td></tr>
+</tbody></table>
+<p class="">¹ We exponentiated predictions for the g/min columns. MAE averages absolute errors. Bias averages predictions minus observations. We weighted foods equally within each person, then people equally.</p>
+<h2>Using a similar preparation</h2>
+<p class="">Mean absolute error fell from 13.24 to 8.72 g/min. Predictions still undershot the measured rates by 2.52 g/min on average.</p><footer><span>Human Worldmodel · Research draft</span><span>3 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 35 · EATING RATE</span><span>By target</span></div><h2>The largest gap was for mashed potato</h2>
+<div class="key"><b>● Preparation</b><b>◆ Ingredient</b><span>Log MAE</span></div><svg class="paired" viewBox="0 0 480 196" role="img" aria-label="Mean absolute log error for each food"><path d="M101 10V160" class="grid"/><text x="101" y="181" text-anchor="middle">0.0</text><path d="M186.5 10V160" class="grid"/><text x="186.5" y="181" text-anchor="middle">0.1</text><path d="M272 10V160" class="grid"/><text x="272" y="181" text-anchor="middle">0.2</text><path d="M357.5 10V160" class="grid"/><text x="357.5" y="181" text-anchor="middle">0.3</text><path d="M443 10V160" class="grid"/><text x="443" y="181" text-anchor="middle">0.4</text><text x="3" y="31">MP</text><path d="M351.89 23L436.41 29" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="351.89" cy="23" r="5.6"/><path fill="var(--rust)" stroke="white" d="M436.41 22l7 7 -7 7 -7 -7Z"/><text x="3" y="66">RP</text><path d="M304.38 58L301.82 64" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="304.38" cy="58" r="5.6"/><path fill="var(--rust)" stroke="white" d="M301.82 57l7 7 -7 7 -7 -7Z"/><text x="3" y="101">MB</text><path d="M342.94 93L390.75 99" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="342.94" cy="93" r="5.6"/><path fill="var(--rust)" stroke="white" d="M390.75 92l7 7 -7 7 -7 -7Z"/><text x="3" y="136">RB</text><path d="M351.89 128L359.21 134" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="351.89" cy="128" r="5.6"/><path fill="var(--rust)" stroke="white" d="M359.21 127l7 7 -7 7 -7 -7Z"/></svg>
+<table><caption>4. Mean absolute log error by food</caption><thead><tr><th scope="col">Target</th><th scope="col">Mean</th><th scope="col">Ingred.</th><th scope="col">Prep</th><th scope="col">Other</th></tr></thead><tbody><tr><th scope="row">MP · Mashed potato</th><td>0.467</td><td>0.392</td><td>0.293</td><td>0.411</td></tr>
+<tr><th scope="row">RP · Roast potato</th><td>0.331</td><td>0.235</td><td>0.238</td><td>0.229</td></tr>
+<tr><th scope="row">MB · Minced beef</th><td>0.463</td><td>0.339</td><td>0.283</td><td>0.365</td></tr>
+<tr><th scope="row">RB · Roast beef</th><td>0.454</td><td>0.302</td><td>0.293</td><td>0.400</td></tr>
+</tbody></table>
+<div class="options"><input type="radio" name="en-choice" id="en-choice-0" checked><label for="en-choice-0">MP</label><input type="radio" name="en-choice" id="en-choice-1"><label for="en-choice-1">RP</label><input type="radio" name="en-choice" id="en-choice-2"><label for="en-choice-2">MB</label><input type="radio" name="en-choice" id="en-choice-3"><label for="en-choice-3">RB</label><div class="detail row0"><p class="">For mashed potato, the mean signed error was 2.88 g/min using minced beef and 0.96 g/min using roast potato.</p></div><div class="detail row1"><p class="">For roast potato, the mean signed error was −0.25 g/min using roast beef and −3.95 g/min using mashed potato.</p></div><div class="detail row2"><p class="">For minced beef, the mean signed error was −6.80 g/min using mashed potato and 0.44 g/min using roast beef.</p></div><div class="detail row3"><p class="">For roast beef, the mean signed error was −5.91 g/min using roast potato and −5.18 g/min using minced beef.</p></div></div>
+<h2>Roast potato was an exception</h2>
+<p class="">For roast potato the two references gave similar errors. The remaining reference, minced beef, gave the lowest error. We kept the prespecified pairs because this is an exploratory observation about one of four targets.</p><footer><span>Human Worldmodel · Research draft</span><span>4 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 35 · EATING RATE</span><span>Sensitivity and limits</span></div><h2>Rankings depend on the training group</h2>
+<table><caption>5. Log MAE under different splits</caption><thead><tr><th scope="col">Train → test</th><th scope="col">Mean</th><th scope="col">Ingred.</th><th scope="col">Prep</th></tr></thead><tbody><tr><th scope="row">Older → younger</th><td>0.4286</td><td>0.3170</td><td>0.2769</td></tr>
+<tr><th scope="row">Younger → older</th><td>0.2985</td><td>0.3347</td><td>0.2808</td></tr>
+<tr><th scope="row">Within older</th><td>0.2919</td><td>0.2544</td><td>0.2444</td></tr>
+<tr><th scope="row">Within younger</th><td>0.4201</td><td>0.2455</td><td>0.2605</td></tr>
+</tbody></table>
+<p class="">Leaving one person out at a time within the younger group favored ingredient. Recruitment details for this small group are limited. Four foods from one deposit cannot establish transfer to confectionery portions or eating rates at home.</p>
+<h2>Uncertainty</h2>
+<p>We independently resampled both groups with replacement and refitted each regression.</p>
+<p class="">Of 2,000 paired bootstrap replicates, 0 failed. The first figure uses the 2.5th and 97.5th percentiles. The wider 97.5% interval for the primary contrast across two questions is [−0.1277, 0.0512]. The dated repository plan had no external registration.</p>
+<h2>Sources and reproduction</h2>
+<div class="sources"><p><a href="https://doi.org/10.17864/1947.001546">D. Zannidi (2026), Reading data</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Quantitative reanalysis</p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/e3eb521fd626e00e20f61a8449030ed8f3498d41/tools/evidence/MEAL_PACE_PROTOCOL.md">Initial plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c4cd87fa0a4e5e93e7926ebe875a4250cd390651/tools/evidence/MEAL_PACE_PROTOCOL.md">Pre-scoring amendment</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/92a18d885e1db47aa2182713937495fb96b37aba/tools/evidence/meal_pace.py">Code</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/92a18d885e1db47aa2182713937495fb96b37aba/tools/evidence/meal_pace_results.json">Aggregates</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/92a18d885e1db47aa2182713937495fb96b37aba/docs/107-meal-transfer.md">Reproduction and source notes</a> · <a href="breakfast.html">Forecasting glucose →</a></p></div>
+<p class="sources">Unsubmitted research draft · Before peer review</p><footer><span>Human Worldmodel · Research draft</span><span>5 / 5</span></footer></section></article>
+</body></html>

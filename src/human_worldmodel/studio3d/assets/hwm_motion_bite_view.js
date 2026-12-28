@@ -24,6 +24,8 @@
     <p>${t('씹는 박자는 아침 식사를 한 65~89세 88명의 입안 노출 시간과 씹기 횟수로 구했습니다. 빠름과 느림은 25·75 백분위수입니다. 턱 운동 폭은 껌을 씹은 연구의 참고치입니다. 음식별 실측 궤적은 없습니다.', 'Chewing intervals divide oral exposure by chew count in 88 adults aged 65–89 eating a fixed breakfast. Fast and slow use the 25th and 75th percentiles. Jaw excursion uses gum-chewing references. Food-specific trajectories were not recorded.')}</p>
     <p>${t('손목은 U-Limb의 먹기 동작을 바탕으로 추정합니다. 입술·혀·목의 움직임과 한입당 한 번의 삼킴은 예시입니다. 삼킴 기능이나 흡인 위험을 평가할 수 없습니다.', 'The wrist follows a retargeted U-Limb gesture. Lip, tongue and throat motion and a single swallow per bite are illustrative. This cannot assess swallowing function or aspiration risk.')}</p>
     <p>${t('가상 인물의 혈당은 하루 모델의 모의값입니다. 공개 자료의 고정 아침 식사와 다른 음식에 대한 예측 정확도는 확인되지 않았습니다.', 'Glucose is simulated for the synthetic day. Predictions have not been validated on other foods using the fixed-breakfast study.')}</p>
+    ${S.WorldView.research(t, 'bite')}
+    ${S.WorldView.research(t, 'breakfast')}
    </details>
   </section>`;
   }

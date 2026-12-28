@@ -1,5 +1,7 @@
 # 식사 기록에서 다음 식사와 식후 혈당까지
 
+한·영 초안 [섭취 속도 예측](https://yj-yu.github.io/human-worldmodel/research/bite.html) · [식후 혈당 예측](https://yj-yu.github.io/human-worldmodel/research/breakfast.html) · [3D 한입 동작에 쓰인 별도 참고치](108-bite-motion.md)
+
 [처음 정한 분석 계획](https://github.com/yj-yu/human-worldmodel/blob/e3eb521fd626e00e20f61a8449030ed8f3498d41/tools/evidence/MEAL_PACE_PROTOCOL.md) · [점수를 내기 전 파일 감사와 수정](https://github.com/yj-yu/human-worldmodel/blob/c4cd87fa0a4e5e93e7926ebe875a4250cd390651/tools/evidence/MEAL_PACE_PROTOCOL.md) · [집계 결과](../tools/evidence/meal_pace_results.json)
 
 두 질문 모두 공개 자료를 다시 분석한 연구 초안이다. 분석 계획은 저장소에 먼저 남겼고 외부에 사전 등록하지 않았다. 두 연구의 사람을 연결하지 않는다. 단위와 기준 시각을 확인하기 위해 관련 논문 두 편의 방법과 표를 대조했다.
@@ -56,6 +58,7 @@ do
     curl -fLsS "$base/$path" -o "$data/${path#*/}" || exit 1
 done
 OPENBLAS_NUM_THREADS=1 python tools/evidence/meal_pace.py --input "$data" --check
+python tools/evidence/meal_papers.py --check
 python -m pytest -q tests/test_meal_pace.py
 ```
 

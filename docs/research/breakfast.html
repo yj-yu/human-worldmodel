@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>식후 30분의 혈당 · Glucose forecasts after breakfast</title>
+<style>
+:root{font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif;--ink:#163344;--muted:#4a6572;--rule:#c9dadc;--green:#006960;--rust:#af4819;--wash:#ebf5f3;background:#e6eeef;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--green);text-decoration-thickness:.07em;text-underline-offset:.17em}
+a:hover{color:var(--rust)}
+body>input{position:absolute;left:0;width:1px;height:1px;opacity:0}
+#kr:checked~article[lang=en],#en:checked~article[lang=ko]{display:none}
+nav,article{max-width:850px;margin:auto}
+nav,.folio,footer,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{padding:20px 4px}
+nav label{border-radius:6px;cursor:pointer;font-weight:600;padding:5px 12px}
+nav a{margin-right:auto;font-weight:600}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{background:var(--green);color:#fff}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en],a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+article[lang=ko]{word-break:keep-all;overflow-wrap:anywhere}
+section{background:#fff;border-radius:4px;margin:0 auto 28px;padding:38px clamp(22px,5vw,65px) 32px;box-shadow:0 6px 22px #193e4a0b}
+.folio,footer{font-size:.78rem;font-weight:600;color:var(--green)}
+.folio{padding-bottom:10px;border-bottom:2px solid var(--green);letter-spacing:.04em}
+footer{padding-top:10px;border-top:1px solid var(--rule);margin-top:1.5rem;color:var(--muted)}
+.folio span:last-child,footer span:last-child{white-space:nowrap}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,4.35vw,2.28rem);letter-spacing:-.04em;line-height:1.22;margin:1.1rem 0 .78rem;text-wrap:balance}
+h2{margin:1.45rem 0 .34rem;letter-spacing:-.02em;line-height:1.3;font-size:1.35rem}
+p{margin-top:.52rem}
+.lead{font-size:1.11rem;line-height:1.56;color:#274b5a}
+.formula,.note{margin:.85rem 0;background:var(--wash);padding:.62rem 1rem;border-left:3px solid var(--green)}
+.formula b{font:600 1.09rem/1.5 Georgia,serif;color:var(--green)}
+.formula p,.note p{margin:0}
+.legend{justify-content:center;font-weight:600;color:var(--green);font-size:.87rem;margin:.8rem auto 0;gap:2rem}
+.legend span:before{content:"";display:inline-block;width:23px;margin-right:6px;vertical-align:middle;border-top:3px solid}
+.legend span+span{color:var(--rust)}
+.legend span+span:before{border-top-style:dashed}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .axis{font-weight:600}
+.grid{stroke:var(--rule);stroke-width:1}
+.origin{stroke:var(--ink);stroke-width:1.2}
+.slow{color:var(--green)}
+.usual{color:var(--rust)}
+circle{fill:currentColor;stroke:white;stroke-width:1}
+.ci,.trace,.end{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.end{stroke-width:1.25}
+.trace.usual{stroke-dasharray:6 3}
+.forest{width:min(100%,620px);margin:.55rem auto 0}
+.forest text{font-size:15px}
+figcaption,.sources{font-size:.85rem;color:var(--muted);line-height:1.46}
+figcaption{margin-top:.34rem}
+table{margin:1rem 0 .5rem;width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.4;font-variant-numeric:tabular-nums}
+caption{font-weight:600;text-align:left;margin-bottom:.5rem}
+td,th{text-align:right;padding:.36rem .4rem;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+tbody th{font-weight:400}
+thead{color:var(--green);background:var(--wash)}
+td{white-space:nowrap}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:1rem;font-size:.91rem;font-weight:600;margin-top:1.15rem}
+.sources p{margin:.22em 0}
+@media screen and (max-width:870px){nav{padding-inline:17px}section{box-shadow:none}}
+@media screen and (max-width:625px){
+ :root{font-size:16px}
+ section{padding:22px 16px}
+ .plots{grid-template-columns:1fr;margin:auto;max-width:368px}
+ h1{font-size:1.64rem}
+ .forest text{font-size:18px}
+ nav{font-size:.85rem;gap:4px}
+ nav label{padding-inline:6px}
+ table{font-size:clamp(11px,3.1vw,14px)}
+ th,td{padding:.38rem .16rem}
+ caption{font-size:.88rem}
+ .actions{gap:.6rem}
+ .folio,footer{font-size:.74rem}
+}
+@page{size:A4;margin:15mm 17mm}
+@media print {
+ :root{font-size:12pt;line-height:1.43;background:#fff;print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{min-height:262mm;border-radius:0;padding:0;margin:0;box-shadow:none;display:flex;flex-direction:column;break-after:page}
+ section:last-child{break-after:auto}
+ h1{font-size:22pt;margin:.85rem 0 .55rem}
+ h2{font-size:14pt;margin-top:1rem}
+ section:first-child p{line-height:1.53}
+ .lead{font-size:12.8pt;line-height:1.43}
+ .formula,.note{margin:.6rem 0}
+ .forest{max-width:550px}
+ .sources{margin-bottom:1rem}
+ .legend{margin:.4rem 0 0}
+ footer{margin-top:auto}
+ .actions{margin-bottom:1rem}
+}
+
+.forest{margin-top:.8rem}
+.forest text,.paired text{font:16px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--ink)}
+.forest .slow text{fill:var(--green);font-weight:700}
+figure{margin:.8rem auto 0}
+figcaption{text-align:center}
+.paired{max-width:495px;margin:0 auto}
+.key{display:flex;align-items:center;justify-content:center;gap:.75em;margin:.78em auto .2em;font-size:.86em}
+.key b{color:var(--green)}
+.key b+b{color:var(--rust)}
+.key span{color:var(--muted)}
+.options{position:relative;margin:.95em auto;text-align:center}
+.options input{position:absolute;opacity:0;width:1px;height:1px}
+.options label{display:inline-block;font-variant-numeric:tabular-nums;cursor:pointer;color:var(--green);border:1px solid var(--rule);border-radius:12px;padding:.24em .76em;margin:0 .2em .35em;font-size:.9em}
+.options input:checked+label{background:var(--green);color:white}
+.options input:focus-visible+label{outline:3px solid var(--rust);outline-offset:2px}
+.detail{display:none;line-height:1.4;background:var(--wash);padding:.6em .75em;border-radius:6px;font-size:.91em}
+.detail p{margin:0}
+.sources{line-height:1.44;margin:.4rem 0 .65rem}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:400;color:inherit}
+section:nth-child(3) tbody tr:nth-child(3) *{font-weight:600;color:var(--green)}
+@media(max-width:520px){
+  .options label{font-size:.81em;padding:.43em .72em;margin:0 .12em .38em}
+  .paired text,.forest text{font-size:18px}
+  .key{font-size:12px}
+  .folio{font-size:11px;letter-spacing:0}
+}
+@media print {
+ .options input,.options label{display:none}
+ .paired{max-width:455px}
+ .forest{max-width:525px}
+ .sources{font-size:10.75pt}
+ .options{margin:.65rem 0}
+ h2{margin-top:.9rem}
+}
+.options input:nth-of-type(1):checked~.row0,
+.options input:nth-of-type(2):checked~.row1,
+.options input:nth-of-type(3):checked~.row2,
+.options input:nth-of-type(4):checked~.row3,
+.options input:nth-of-type(5):checked~.row4,
+.options input:nth-of-type(6):checked~.row5{display:block}
+section:has(.options input:nth-of-type(1):checked) tbody tr:nth-child(1),
+section:has(.options input:nth-of-type(2):checked) tbody tr:nth-child(2),
+section:has(.options input:nth-of-type(3):checked) tbody tr:nth-child(3),
+section:has(.options input:nth-of-type(4):checked) tbody tr:nth-child(4),
+section:has(.options input:nth-of-type(5):checked) tbody tr:nth-child(5),
+section:has(.options input:nth-of-type(6):checked) tbody tr:nth-child(6){background:var(--wash)}
+section:first-child table{font-size:.84em;margin:.5rem auto;width:min(100%,540px)}
+section:first-child caption{font-size:.98em}
+@media(max-width:520px){section:first-child table{font-size:clamp(10px,3.14vw,13px)}}
+</style></head>
+<body>
+<input type="radio" id="kr" name="edition" checked>
+<input type="radio" id="en" name="edition">
+<nav><a href="./">← HWM Research</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<article lang="ko"><section><div class="folio"><span>HWM / 36 · BREAKFAST</span><span>요약</span></div><h1>아침 식사 후 30분에 혈당을 한 번 더 재면 이후 혈당을 더 잘 예측할까?</h1>
+<p class="lead">고정 아침 식사를 한 고령자 88명에게서 한 명씩 제외해 45~180분 혈당을 예측했다. 기본 정보(B)에 식사 소요 시간(D) 또는 30분 혈당(G)을 추가했다.</p>
+<p class="">평균 절대오차는 D에서 0.584, G에서 0.547, 기본 정보만 쓴 B에서 0.577 mmol/L였다.</p>
+<figure><svg class="forest" viewBox="0 0 570 201" role="img" aria-label="평균 절대오차의 짝지은 차이와 95% 구간"><path d="M177 8V160" stroke="var(--rule)"/><text x="177" y="186" text-anchor="middle">−0.09</text><path d="M268 8V160" stroke="var(--rule)"/><text x="268" y="186" text-anchor="middle">−0.06</text><path d="M359 8V160" stroke="var(--rule)"/><text x="359" y="186" text-anchor="middle">−0.03</text><path d="M450 8V160" stroke="var(--ink)"/><text x="450" y="186" text-anchor="middle">0.00</text><path d="M541 8V160" stroke="var(--rule)"/><text x="541" y="186" text-anchor="middle">0.03</text><g class="slow"><text x="4" y="39">G − D</text><path class="ci" d="M214.01 34H434.97 M214.01 28v12 M434.97 28v12"/><circle cx="337.90" cy="34" r="6"/></g><g class="usual"><text x="4" y="92">G − B</text><path class="ci" d="M245.63 87H450.98 M245.63 81v12 M450.98 81v12"/><circle cx="359.86" cy="87" r="6"/></g><g class="usual"><text x="4" y="145">D − B</text><path class="ci" d="M433.25 140H509.48 M433.25 134v12 M509.48 134v12"/><circle cx="471.96" cy="140" r="6"/></g></svg><figcaption>mmol/L · 음수이면 먼저 쓴 방법의 오차가 작다. 선은 95% 구간이다.</figcaption></figure><table><caption>평균 절대오차의 차이 · mmol/L</caption><thead><tr><th scope="col">비교</th><th scope="col">차이</th><th scope="col">95% 구간</th></tr></thead><tbody><tr><th scope="row">G − D</th><td>−0.0370</td><td>[−0.0778, −0.0050]</td></tr>
+<tr><th scope="row">G − B</th><td>−0.0297</td><td>[−0.0674, 0.0003]</td></tr>
+<tr><th scope="row">D − B</th><td>0.0072</td><td>[−0.0055, 0.0196]</td></tr>
+</tbody></table>
+<h2>시점에 따라 달랐던 이점</h2>
+<p class="">G와 D의 차이는 −0.0370 mmol/L, 95% 구간은 [−0.0778, −0.0050]였다. 이점은 주로 45분에 나타났다. 기본 정보만 썼을 때에 비해 G가 나은지는 불확실했다.</p>
+<p class="note">미투고 연구 초안 · 동료 심사 전</p>
+<div class="actions"><a href="../#world/motion/compare/day/bite">3D 한입 추적 열기 ↗</a><a href="bite.html">다른 음식의 속도 예측 →</a></div><footer><span>Human Worldmodel · 연구 초안</span><span>1 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 36 · BREAKFAST</span><span>자료와 시각</span></div><h2>시간은 식사를 마쳤을 때부터</h2>
+<p class="">연구 1은 당뇨 진단자를 제외했다. 65~89세 88명이 하룻밤 공복 후 같은 아침을 먹었다. 기록된 성별은 각 44명이었다. 섭취 시간은 2.59~10.14분이고 모든 사람이 주 분석에 포함됐다.</p>
+<p class="">달걀 50 g, 버터 8 g, 흰빵 57.7 g으로 총 265 kcal였다. 원문에는 117 g이라는 표기도 있지만 표의 합계와 파일의 섭취 속도에 입안 노출 시간을 곱한 중앙값은 115.7 g이다. 음식량은 입력에 포함하지 않았다.</p>
+<table><caption>1. 30분에 예측할 때 각 변수를 쓸 수 있는 시점</caption><thead><tr><th scope="col">시각</th><th scope="col">알 수 있는 정보</th><th scope="col">사용</th></tr></thead><tbody><tr><th scope="row">식사 전</th><td>나이, 성별, BMI, 공복 혈당</td><td>B</td></tr>
+<tr><th scope="row">종료</th><td>총 섭취 시간 (분)</td><td>D</td></tr>
+<tr><th scope="row">+30 min</th><td>손끝 모세혈 혈당</td><td>G</td></tr>
+<tr><th scope="row">+45–180 min</th><td>나중의 여섯 혈당값</td><td>평가</td></tr>
+</tbody></table>
+<h2>총시간과 입안 노출 시간</h2>
+<p class="">총시간에는 입안이 빈 시간도 포함된다. 노출 시간과 빈 시간의 합은 기록과 0.01분 이내에서 일치했다. 노출 시간 기준인 g/min으로 총시간을 역산하지 않았다.</p>
+<p class="">공복 대비 변화량과 원시 수치를 792회 대조해 모두 일치했다. 변화량이나 이후 시점의 정보는 입력에서 뺐다.</p><footer><span>Human Worldmodel · 연구 초안</span><span>2 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 36 · BREAKFAST</span><span>모델과 오차</span></div><h2>한 사람의 여섯 결과를 함께 제외했다</h2>
+<p class="">각 회차에 다른 87명만 써서 여섯 시점의 혈당을 각각 직접 예측했다. 훈련군의 평균과 모집단 표준편차로 표준화하고 상수 입력은 0으로 뒀다. 성별은 이진 지시 변수로 썼다.</p>
+<p class="">시점별 평균 제곱오차에 표준화된 계수 제곱합의 0.1배를 더해 최소화했다. 절편은 벌점에서 제외했다. 이 릿지 회귀의 벌점은 미리 정했다.</p>
+<table><caption>2. 한 명씩 제외한 혈당 예측 오차 (mmol/L)</caption><thead><tr><th scope="col">방법</th><th scope="col">입력</th><th scope="col">MAE</th><th scope="col">편향</th></tr></thead><tbody><tr><th scope="row">B</th><td>기본 정보</td><td>0.577</td><td>−0.001</td></tr>
+<tr><th scope="row">D</th><td>B + ln(총시간)</td><td>0.584</td><td>−0.003</td></tr>
+<tr><th scope="row">G</th><td>B + 30분 혈당</td><td>0.547</td><td>−0.002</td></tr>
+<tr><th scope="row">DG</th><td>B + 두 정보</td><td>0.551</td><td>−0.003</td></tr>
+<tr><th scope="row">공복 유지</th><td>공복 혈당</td><td>0.873</td><td>−0.426</td></tr>
+<tr><th scope="row">30분 유지</th><td>30분 혈당</td><td>1.200</td><td>0.876</td></tr>
+</tbody></table>
+<p class="">MAE는 절대오차, 편향은 예측−실측을 여섯 시점에서 평균한 뒤 다시 사람별로 평균했다. 두 유지 방법은 한 번 잰 값을 이후 모든 시점의 예측으로 썼다.</p>
+<h2>두 정보를 같이 쓰면</h2>
+<p class="">두 정보를 모두 쓴 DG의 오차는 0.551 mmol/L였다. 이 검증에서는 G에 식사 시간을 더해도 평균 오차가 줄지 않았다.</p><footer><span>Human Worldmodel · 연구 초안</span><span>3 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 36 · BREAKFAST</span><span>시점별 비교</span></div><h2>30분에 재고 15분 뒤를 예측할 때</h2>
+<div class="key"><b>● G</b><b>◆ D</b><span>MAE · mmol/L</span></div><svg class="paired" viewBox="0 0 480 266" role="img" aria-label="시점별 혈당 오차"><path d="M101 10V230" class="grid"/><text x="101" y="251" text-anchor="middle">0.0</text><path d="M186.5 10V230" class="grid"/><text x="186.5" y="251" text-anchor="middle">0.2</text><path d="M272 10V230" class="grid"/><text x="272" y="251" text-anchor="middle">0.4</text><path d="M357.5 10V230" class="grid"/><text x="357.5" y="251" text-anchor="middle">0.6</text><path d="M443 10V230" class="grid"/><text x="443" y="251" text-anchor="middle">0.8</text><text x="3" y="31">45분</text><path d="M317.09 23L381.27 29" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="317.09" cy="23" r="5.6"/><path fill="var(--rust)" stroke="white" d="M381.27 22l7 7 -7 7 -7 -7Z"/><text x="3" y="66">60분</text><path d="M386.96 58L407.91 64" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="386.96" cy="58" r="5.6"/><path fill="var(--rust)" stroke="white" d="M407.91 57l7 7 -7 7 -7 -7Z"/><text x="3" y="101">90분</text><path d="M410.21 93L414.29 99" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="410.21" cy="93" r="5.6"/><path fill="var(--rust)" stroke="white" d="M414.29 92l7 7 -7 7 -7 -7Z"/><text x="3" y="136">120분</text><path d="M340.23 128L342.59 134" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="340.23" cy="128" r="5.6"/><path fill="var(--rust)" stroke="white" d="M342.59 127l7 7 -7 7 -7 -7Z"/><text x="3" y="171">150분</text><path d="M286.89 163L287.16 169" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="286.89" cy="163" r="5.6"/><path fill="var(--rust)" stroke="white" d="M287.16 162l7 7 -7 7 -7 -7Z"/><text x="3" y="206">180분</text><path d="M267.66 198L270.62 204" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="267.66" cy="198" r="5.6"/><path fill="var(--rust)" stroke="white" d="M270.62 197l7 7 -7 7 -7 -7Z"/></svg>
+<table><caption>3. 식사 종료 후 시점별 MAE (mmol/L)</caption><thead><tr><th scope="col">식후 (분)</th><th scope="col">B</th><th scope="col">D</th><th scope="col">G</th><th scope="col">DG</th></tr></thead><tbody><tr><th scope="row">45</th><td>0.649</td><td>0.656</td><td>0.505</td><td>0.505</td></tr>
+<tr><th scope="row">60</th><td>0.707</td><td>0.718</td><td>0.669</td><td>0.674</td></tr>
+<tr><th scope="row">90</th><td>0.728</td><td>0.733</td><td>0.723</td><td>0.728</td></tr>
+<tr><th scope="row">120</th><td>0.555</td><td>0.565</td><td>0.560</td><td>0.568</td></tr>
+<tr><th scope="row">150</th><td>0.429</td><td>0.435</td><td>0.435</td><td>0.439</td></tr>
+<tr><th scope="row">180</th><td>0.393</td><td>0.397</td><td>0.390</td><td>0.393</td></tr>
+</tbody></table>
+<div class="options"><input type="radio" name="ko-choice" id="ko-choice-0" checked><label for="ko-choice-0">45</label><input type="radio" name="ko-choice" id="ko-choice-1"><label for="ko-choice-1">60</label><input type="radio" name="ko-choice" id="ko-choice-2"><label for="ko-choice-2">90</label><input type="radio" name="ko-choice" id="ko-choice-3"><label for="ko-choice-3">120</label><input type="radio" name="ko-choice" id="ko-choice-4"><label for="ko-choice-4">150</label><input type="radio" name="ko-choice" id="ko-choice-5"><label for="ko-choice-5">180</label><div class="detail row0"><p class="">45분의 평균 절대오차 차이 (mmol/L) · G − D −0.1501 · G − B −0.1436</p></div><div class="detail row1"><p class="">60분의 평균 절대오차 차이 (mmol/L) · G − D −0.0490 · G − B −0.0380</p></div><div class="detail row2"><p class="">90분의 평균 절대오차 차이 (mmol/L) · G − D −0.0095 · G − B −0.0047</p></div><div class="detail row3"><p class="">120분의 평균 절대오차 차이 (mmol/L) · G − D −0.0055 · G − B 0.0050</p></div><div class="detail row4"><p class="">150분의 평균 절대오차 차이 (mmol/L) · G − D −0.0006 · G − B 0.0056</p></div><div class="detail row5"><p class="">180분의 평균 절대오차 차이 (mmol/L) · G − D −0.0069 · G − B −0.0027</p></div></div>
+<p class="">45분의 G 오차는 D보다 0.150 mmol/L 작았다. 90분 이후에는 차이가 매번 0.01 mmol/L 이내였다. 이 탐색적 비교로 개인에게 적합한 채혈 시각을 정할 수 없다.</p><footer><span>Human Worldmodel · 연구 초안</span><span>4 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 36 · BREAKFAST</span><span>추가 분석과 한계</span></div><h2>한입 수와 씹기 횟수를 더해도</h2>
+<table><caption>4. 같은 집단에서 다시 적합한 MAE (mmol/L)</caption><thead><tr><th scope="col">기록</th><th scope="col">명</th><th scope="col">DG</th><th scope="col">DG + 횟수</th></tr></thead><tbody><tr><th scope="row">모두</th><td>88</td><td>0.5514</td><td>0.5596</td></tr>
+<tr><th scope="row">999 제외</th><td>87</td><td>0.5469</td><td>0.5545</td></tr>
+</tbody></table>
+<p class="">두 횟수의 로그를 더해도 오차가 줄지 않았다. 최대 씹기 횟수 999가 결측 코드인지는 불분명하다. 해당 행을 제외해도 방향은 같았다.</p>
+<p class="">이 비교는 식사 속도의 인과 효과를 추정하지 않는다. 한 가지 식사로 당뇨가 있는 사람, 초코파이 섭취 후의 혈당, 요당 또는 3D 모형의 정확성을 검증할 수 없다.</p>
+<h2>불확실성</h2>
+<p>사람을 복원추출해 매번 재적합할 때 시험 대상자의 복제본을 모두 제외했다.</p>
+<p class="">짝지은 부트스트랩 2,000회 중 실패 0회다. 첫 그림은 2.5~97.5 백분위수 구간이다. 두 질문을 함께 고려한 주 비교의 97.5% 구간은 [−0.0857, −0.0026]이다. 계획은 저장소에 날짜와 함께 기록했고 외부 등록은 하지 않았다.</p>
+<h2>자료와 재현</h2>
+<div class="sources"><p><a href="https://doi.org/10.17864/1947.001546">D. Zannidi (2026), Reading 대학 원자료</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 정량 자료 재분석</p><p>원 연구 방법 · <a href="https://doi.org/10.1016/j.exger.2025.112893">Experimental Gerontology</a> · <a href="https://doi.org/10.1016/j.appet.2025.107917">Appetite</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/e3eb521fd626e00e20f61a8449030ed8f3498d41/tools/evidence/MEAL_PACE_PROTOCOL.md">처음 계획</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c4cd87fa0a4e5e93e7926ebe875a4250cd390651/tools/evidence/MEAL_PACE_PROTOCOL.md">채점 전 수정</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/92a18d885e1db47aa2182713937495fb96b37aba/tools/evidence/meal_pace.py">코드</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/92a18d885e1db47aa2182713937495fb96b37aba/tools/evidence/meal_pace_results.json">집계 결과</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/92a18d885e1db47aa2182713937495fb96b37aba/docs/107-meal-transfer.md">원자료 준비와 재현 절차</a> · <a href="bite.html">다른 음식의 속도 예측 →</a></p></div>
+<p class="sources">미투고 연구 초안 · 동료 심사 전</p><footer><span>Human Worldmodel · 연구 초안</span><span>5 / 5</span></footer></section></article>
+<article lang="en"><section><div class="folio"><span>HWM / 36 · BREAKFAST</span><span>Summary</span></div><h1>What does one glucose reading 30 minutes after breakfast add?</h1>
+<p class="lead">We predicted six glucose levels from 45 to 180 minutes, each time holding out one of 88 older adults who ate the same breakfast. We added either meal duration (D) or glucose at 30 minutes (G) to shared baseline variables (B).</p>
+<p class="">Mean absolute error was 0.584 for D, 0.547 for G and 0.577 mmol/L for B alone.</p>
+<figure><svg class="forest" viewBox="0 0 570 201" role="img" aria-label="Differences in mean absolute error with paired 95% intervals"><path d="M177 8V160" stroke="var(--rule)"/><text x="177" y="186" text-anchor="middle">−0.09</text><path d="M268 8V160" stroke="var(--rule)"/><text x="268" y="186" text-anchor="middle">−0.06</text><path d="M359 8V160" stroke="var(--rule)"/><text x="359" y="186" text-anchor="middle">−0.03</text><path d="M450 8V160" stroke="var(--ink)"/><text x="450" y="186" text-anchor="middle">0.00</text><path d="M541 8V160" stroke="var(--rule)"/><text x="541" y="186" text-anchor="middle">0.03</text><g class="slow"><text x="4" y="39">G − D</text><path class="ci" d="M214.01 34H434.97 M214.01 28v12 M434.97 28v12"/><circle cx="337.90" cy="34" r="6"/></g><g class="usual"><text x="4" y="92">G − B</text><path class="ci" d="M245.63 87H450.98 M245.63 81v12 M450.98 81v12"/><circle cx="359.86" cy="87" r="6"/></g><g class="usual"><text x="4" y="145">D − B</text><path class="ci" d="M433.25 140H509.48 M433.25 134v12 M509.48 134v12"/><circle cx="471.96" cy="140" r="6"/></g></svg><figcaption>mmol/L · Negative favors the first method. Lines show 95% intervals.</figcaption></figure><table><caption>Differences in mean absolute error · mmol/L</caption><thead><tr><th scope="col">Contrast</th><th scope="col">Difference</th><th scope="col">95% interval</th></tr></thead><tbody><tr><th scope="row">G − D</th><td>−0.0370</td><td>[−0.0778, −0.0050]</td></tr>
+<tr><th scope="row">G − B</th><td>−0.0297</td><td>[−0.0674, 0.0003]</td></tr>
+<tr><th scope="row">D − B</th><td>0.0072</td><td>[−0.0055, 0.0196]</td></tr>
+</tbody></table>
+<h2>The gain depended on timing</h2>
+<p class="">G minus D was −0.0370 mmol/L, with a 95% interval of [−0.0778, −0.0050]. Most of the gain came at 45 minutes. The comparison of G with B remained uncertain.</p>
+<p class="note">Unsubmitted research draft · Before peer review</p>
+<div class="actions"><a href="../#world/motion/compare/day/bite">Follow a bite in 3D ↗</a><a href="bite.html">Predicting eating rate →</a></div><footer><span>Human Worldmodel · Research draft</span><span>1 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 36 · BREAKFAST</span><span>Data and timing</span></div><h2>Time starts at the end of the meal</h2>
+<p class="">Study 1 excluded diagnosed diabetes. All 88 participants aged 65–89, 44 in each recorded sex category, ate the same breakfast after an overnight fast. Duration ranged from 2.59 to 10.14 minutes. All contributed to the primary analysis.</p>
+<p class="">The 265 kcal meal had 50 g egg, 8 g butter and 57.7 g white bread. The report also mentions 117 g. The table sums to 115.7 g, matching the median rate times oral exposure. Meal mass did not enter the models.</p>
+<table><caption>1. Information available for a forecast at 30 minutes</caption><thead><tr><th scope="col">Time</th><th scope="col">Information</th><th scope="col">Use</th></tr></thead><tbody><tr><th scope="row">Before</th><td>Age, sex, BMI, fasting glucose</td><td>B</td></tr>
+<tr><th scope="row">Finish</th><td>Meal duration (min)</td><td>D</td></tr>
+<tr><th scope="row">+30 min</th><td>Capillary glucose</td><td>G</td></tr>
+<tr><th scope="row">+45–180 min</th><td>Six later readings</td><td>Targets</td></tr>
+</tbody></table>
+<h2>Duration and oral exposure</h2>
+<p class="">Total duration includes pauses with an empty mouth. Exposure plus pauses matched the total within 0.01 min. The file’s g/min uses oral exposure, so we read total duration directly.</p>
+<p class="">All 792 comparisons of level minus fasting with reported change agreed. We excluded changes and future-derived summaries from predictors.</p><footer><span>Human Worldmodel · Research draft</span><span>2 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 36 · BREAKFAST</span><span>Models and errors</span></div><h2>We withheld all six results for each person</h2>
+<p class="">Each fold used only the other 87 people to predict all six horizons directly. We standardized inputs by the training mean and population SD, set constant inputs to zero and encoded sex as an indicator.</p>
+<p class="">At each horizon we minimized mean squared error plus 0.1 times the sum of squared standardized-input coefficients. The intercept was unpenalized. We fixed this ridge penalty before scoring.</p>
+<table><caption>2. Leave-one-person-out errors (mmol/L)</caption><thead><tr><th scope="col">Model</th><th scope="col">Inputs</th><th scope="col">MAE</th><th scope="col">Bias</th></tr></thead><tbody><tr><th scope="row">B</th><td>Baseline</td><td>0.577</td><td>−0.001</td></tr>
+<tr><th scope="row">D</th><td>B + ln(duration)</td><td>0.584</td><td>−0.003</td></tr>
+<tr><th scope="row">G</th><td>B + glucose at 30 min</td><td>0.547</td><td>−0.002</td></tr>
+<tr><th scope="row">DG</th><td>B + both</td><td>0.551</td><td>−0.003</td></tr>
+<tr><th scope="row">Carry fasting</th><td>Fasting glucose</td><td>0.873</td><td>−0.426</td></tr>
+<tr><th scope="row">Carry 30 min</th><td>Glucose at 30 min</td><td>1.200</td><td>0.876</td></tr>
+</tbody></table>
+<p class="">MAE averages absolute errors and bias averages predictions minus observations, first across six visits and then across people. Both carry methods reused the same measured value at every later visit.</p>
+<h2>What if both inputs are available?</h2>
+<p class="">DG had an error of 0.551 mmol/L. Adding duration to G did not improve average error in this evaluation.</p><footer><span>Human Worldmodel · Research draft</span><span>3 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 36 · BREAKFAST</span><span>By horizon</span></div><h2>Fifteen minutes after the reading</h2>
+<div class="key"><b>● G</b><b>◆ D</b><span>MAE · mmol/L</span></div><svg class="paired" viewBox="0 0 480 266" role="img" aria-label="Glucose errors by horizon"><path d="M101 10V230" class="grid"/><text x="101" y="251" text-anchor="middle">0.0</text><path d="M186.5 10V230" class="grid"/><text x="186.5" y="251" text-anchor="middle">0.2</text><path d="M272 10V230" class="grid"/><text x="272" y="251" text-anchor="middle">0.4</text><path d="M357.5 10V230" class="grid"/><text x="357.5" y="251" text-anchor="middle">0.6</text><path d="M443 10V230" class="grid"/><text x="443" y="251" text-anchor="middle">0.8</text><text x="3" y="31">45 min</text><path d="M317.09 23L381.27 29" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="317.09" cy="23" r="5.6"/><path fill="var(--rust)" stroke="white" d="M381.27 22l7 7 -7 7 -7 -7Z"/><text x="3" y="66">60 min</text><path d="M386.96 58L407.91 64" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="386.96" cy="58" r="5.6"/><path fill="var(--rust)" stroke="white" d="M407.91 57l7 7 -7 7 -7 -7Z"/><text x="3" y="101">90 min</text><path d="M410.21 93L414.29 99" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="410.21" cy="93" r="5.6"/><path fill="var(--rust)" stroke="white" d="M414.29 92l7 7 -7 7 -7 -7Z"/><text x="3" y="136">120 min</text><path d="M340.23 128L342.59 134" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="340.23" cy="128" r="5.6"/><path fill="var(--rust)" stroke="white" d="M342.59 127l7 7 -7 7 -7 -7Z"/><text x="3" y="171">150 min</text><path d="M286.89 163L287.16 169" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="286.89" cy="163" r="5.6"/><path fill="var(--rust)" stroke="white" d="M287.16 162l7 7 -7 7 -7 -7Z"/><text x="3" y="206">180 min</text><path d="M267.66 198L270.62 204" stroke="#b3c4c9" stroke-width="3"/><circle class="slow" cx="267.66" cy="198" r="5.6"/><path fill="var(--rust)" stroke="white" d="M270.62 197l7 7 -7 7 -7 -7Z"/></svg>
+<table><caption>3. MAE by time since the meal ended (mmol/L)</caption><thead><tr><th scope="col">Min</th><th scope="col">B</th><th scope="col">D</th><th scope="col">G</th><th scope="col">DG</th></tr></thead><tbody><tr><th scope="row">45</th><td>0.649</td><td>0.656</td><td>0.505</td><td>0.505</td></tr>
+<tr><th scope="row">60</th><td>0.707</td><td>0.718</td><td>0.669</td><td>0.674</td></tr>
+<tr><th scope="row">90</th><td>0.728</td><td>0.733</td><td>0.723</td><td>0.728</td></tr>
+<tr><th scope="row">120</th><td>0.555</td><td>0.565</td><td>0.560</td><td>0.568</td></tr>
+<tr><th scope="row">150</th><td>0.429</td><td>0.435</td><td>0.435</td><td>0.439</td></tr>
+<tr><th scope="row">180</th><td>0.393</td><td>0.397</td><td>0.390</td><td>0.393</td></tr>
+</tbody></table>
+<div class="options"><input type="radio" name="en-choice" id="en-choice-0" checked><label for="en-choice-0">45</label><input type="radio" name="en-choice" id="en-choice-1"><label for="en-choice-1">60</label><input type="radio" name="en-choice" id="en-choice-2"><label for="en-choice-2">90</label><input type="radio" name="en-choice" id="en-choice-3"><label for="en-choice-3">120</label><input type="radio" name="en-choice" id="en-choice-4"><label for="en-choice-4">150</label><input type="radio" name="en-choice" id="en-choice-5"><label for="en-choice-5">180</label><div class="detail row0"><p class="">At 45 min, differences in MAE (mmol/L) · G − D −0.1501 · G − B −0.1436</p></div><div class="detail row1"><p class="">At 60 min, differences in MAE (mmol/L) · G − D −0.0490 · G − B −0.0380</p></div><div class="detail row2"><p class="">At 90 min, differences in MAE (mmol/L) · G − D −0.0095 · G − B −0.0047</p></div><div class="detail row3"><p class="">At 120 min, differences in MAE (mmol/L) · G − D −0.0055 · G − B 0.0050</p></div><div class="detail row4"><p class="">At 150 min, differences in MAE (mmol/L) · G − D −0.0006 · G − B 0.0056</p></div><div class="detail row5"><p class="">At 180 min, differences in MAE (mmol/L) · G − D −0.0069 · G − B −0.0027</p></div></div>
+<p class="">G reduced error by 0.150 mmol/L relative to D at 45 minutes. From 90 minutes onward each difference was under 0.01 mmol/L. This exploratory comparison cannot select an individual sampling schedule.</p><footer><span>Human Worldmodel · Research draft</span><span>4 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 36 · BREAKFAST</span><span>Sensitivity and limits</span></div><h2>Adding bite and chew counts</h2>
+<table><caption>4. MAE refitted within each subset (mmol/L)</caption><thead><tr><th scope="col">Records</th><th scope="col">People</th><th scope="col">DG</th><th scope="col">DG + counts</th></tr></thead><tbody><tr><th scope="row">All</th><td>88</td><td>0.5514</td><td>0.5596</td></tr>
+<tr><th scope="row">Excluding 999</th><td>87</td><td>0.5469</td><td>0.5545</td></tr>
+</tbody></table>
+<p class="">Adding both log counts did not reduce error. The maximum chew count, 999, might code a missing value. Excluding it left the direction unchanged.</p>
+<p class="">These comparisons cannot identify causal effects of eating speed. One fixed breakfast cannot validate predictions for people with diabetes, confectionery, urinary glucose or the 3D simulation.</p>
+<h2>Uncertainty</h2>
+<p>We resampled people with replacement and withheld all copies of each test person at every refit.</p>
+<p class="">Of 2,000 paired bootstrap replicates, 0 failed. The first figure uses the 2.5th and 97.5th percentiles. The wider 97.5% interval for the primary contrast across two questions is [−0.0857, −0.0026]. The dated repository plan had no external registration.</p>
+<h2>Sources and reproduction</h2>
+<div class="sources"><p><a href="https://doi.org/10.17864/1947.001546">D. Zannidi (2026), Reading data</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Quantitative reanalysis</p><p>Original methods · <a href="https://doi.org/10.1016/j.exger.2025.112893">Experimental Gerontology</a> · <a href="https://doi.org/10.1016/j.appet.2025.107917">Appetite</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/e3eb521fd626e00e20f61a8449030ed8f3498d41/tools/evidence/MEAL_PACE_PROTOCOL.md">Initial plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/c4cd87fa0a4e5e93e7926ebe875a4250cd390651/tools/evidence/MEAL_PACE_PROTOCOL.md">Pre-scoring amendment</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/92a18d885e1db47aa2182713937495fb96b37aba/tools/evidence/meal_pace.py">Code</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/92a18d885e1db47aa2182713937495fb96b37aba/tools/evidence/meal_pace_results.json">Aggregates</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/92a18d885e1db47aa2182713937495fb96b37aba/docs/107-meal-transfer.md">Reproduction and source notes</a> · <a href="bite.html">Predicting eating rate →</a></p></div>
+<p class="sources">Unsubmitted research draft · Before peer review</p><footer><span>Human Worldmodel · Research draft</span><span>5 / 5</span></footer></section></article>
+</body></html>

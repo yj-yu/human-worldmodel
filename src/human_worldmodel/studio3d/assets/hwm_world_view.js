@@ -1166,6 +1166,8 @@
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
       pace: ['pace.html', t('속도와 심박 연구', 'Pace and pulse study')],
+      bite: ['bite.html', t('섭취 속도 연구', 'Eating rate study')],
+      breakfast: ['breakfast.html', t('식후 혈당 연구', 'Glucose forecast study')],
       sitting: ['sitting.html', t('식후 걷기 연구', 'Walking breaks study')],
       pressure: ['pressure.html', t('걸음 속도와 압력중심 연구', 'Pressure path study')],
       recovery: ['recovery.html', t('보행 후 회복 연구', 'Recovery study')],

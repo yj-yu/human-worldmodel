@@ -191,7 +191,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "scapula.html", reports / "void.html", reports / "gas.html",
         reports / "clamp.html", reports / "tracer.html", reports / "recovery.html",
         reports / "pressure.html", reports / "pace.html", reports / "sitting.html",
-        reports / "incline.html", reports / "index.html",
+        reports / "incline.html", reports / "bite.html", reports / "breakfast.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -4120,6 +4120,9 @@ def test_one_bite_stays_on_one_clock_when_turning_the_jaw_and_rewinding_offline(
     assert page.evaluate(bite + ".dose") is None
     assert page.locator('[data-w="mv-bite-later"]').is_disabled()
     assert page.locator("#wbite-ledger").is_hidden()
+    for paper in ("bite", "breakfast"):
+        link = page.locator(f'#wbite-card a[href="./research/{paper}.html"]')
+        assert link.count() == 1 and link.get_attribute("rel") == "noopener noreferrer"
     page.locator("#wbite-card [data-w=bite-day-example]").click()
     line = page.input_value("#w-prompt")
     assert "초코파이" in line and "400" in line and line.endswith("한입 추적해줘")
