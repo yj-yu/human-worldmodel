@@ -57,6 +57,7 @@
     <div id="wmb-sub"></div>
     ${S.MotionSipView.panel(t)}
     ${S.MotionBiteView.panel(t)}
+    ${S.BiteTraceView.panel(t)}
     <div class="wmb-transport">
      ${btn('start', t('일정 시작', 'Start of schedule'), t('시작', 'Start'))}
      <select id="wmv-break-bout" aria-label="${t('걷기 구간으로 이동', 'Go to a walking break')}"></select>

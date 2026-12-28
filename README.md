@@ -6,6 +6,8 @@
 
 **[물과 걷기를 따로 또는 함께 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day)** · **B에만 추가 → 물 → 물 400mL 비교 예문 넣기 → 실행**으로 시작한다. [요당의 질량·부피 차이와 수분 연구 오차](docs/104-water-day.md)
 
+**[첫입과 마지막 입을 몸속에서 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/digestion)** · **한 상자 예문 넣기 → 실행 → 첫입과 끝입**으로 위·소장·혈중의 변화를 확인한다. **소변**에서 검체의 포도당 농도와 표식의 가능한 범위를 보고 두 일정의 CSV를 저장한다. [수치 읽는 법과 검증 범위](docs/109-bite-trace.md)
+
 **[손에서 입안까지 한입 따라가기](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/bite)** · **한 상자 예문 넣기 → 실행** 후 치아와 혀를 확대하고, 한입마다 손과 입안에 남은 양을 본다. **식후 30분**으로 이동하면 A와 B의 모의 혈당을 비교할 수 있다. [관측한 값과 가정한 동작](docs/108-bite-motion.md) · [섭취 속도 예측 연구](https://yj-yu.github.io/human-worldmodel/research/bite.html) · [식후 혈당 예측 연구](https://yj-yu.github.io/human-worldmodel/research/breakfast.html) · [공개 자료와 분석 코드](docs/107-meal-transfer.md)
 
 **[식도에서 위로 한 모금 따라가기](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/transit)** · **위 확대 → 90%**에서 위의 눈금과 식도에 남은 양을 확인한다. [입력 문장, 시간 기준과 부피 검사](docs/106-esophageal-transit.md)

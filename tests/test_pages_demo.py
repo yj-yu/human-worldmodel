@@ -4096,6 +4096,102 @@ def test_world_compares_water_dilution_and_closes_the_water_budget_offline(stage
     assert not [u for u in seen if not u.startswith(f"blob:{base}")]
 
 
+def test_bite_tracer_links_the_same_meal_time_and_void_in_both_schedules_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1472, "height": 942})
+    day = base + "#world/motion/compare/day"
+    route = day + "/digestion"
+    page.goto(route, wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wbt-overlay:visible")
+    clock = "__HWM_STUDIO_API__.world.diagnostics().liveMotion"
+    trace = clock + ".trace"
+    seen = []
+    page.on("request", lambda req: seen.append(req.url))
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="mv-bt-{key}"]:visible').first.click()
+
+    assert page.locator("#wbt-select").is_hidden()
+    assert page.locator("[data-w=mv-bt-void]").is_disabled()
+    page.locator("#wbt-card [data-w=trace-day-example]").click()
+    assert page.input_value("#w-prompt").endswith("첫 한입 몸속 경로 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(trace + "?.mapped && " + trace + ".minute===50")
+    assert page.url == route
+    tap("first-last")
+    f = page.evaluate(trace)
+    assert (f["a"], f["b"], f["peaks"]) == (0, 35, [1, 20])
+    l, r = f["rows"]
+    assert l["portions"][1] == pytest.approx(5.58634, abs=1e-5)
+    assert r["portions"][1] > l["portions"][1]
+    assert r["portions"][3] < l["portions"][3]
+    assert page.inner_text("#wbt-table tbody tr:nth-child(2) td:first-of-type") == "5.586"
+    tap("site-1")
+    tap("peak-a")
+    assert page.evaluate(trace + ".minute") == 59
+    tap("peak-b")
+    assert page.evaluate(trace + ".minute") == 73
+    tap("zoom")
+    tap("void")
+    f = page.evaluate(trace)
+    assert (f["minute"], f["site"], f["depth"]) == (80, 5, 2)
+    l, r = f["rows"]
+    assert l["scheduled"] and r["scheduled"] and l["stored"] == 0
+    assert l["urine"]["mg"] == pytest.approx(r["urine"]["mg"])
+    assert l["released"] > r["released"] > 0
+    assert l["urine"]["ml"] < r["urine"]["ml"]
+    assert "배뇨 검체" in page.inner_text("#wbt-urine")
+    with page.expect_download() as saved:
+        tap("csv")
+    assert saved.value.suggested_filename == "meal-path-0-1-36.csv"
+    with saved.value.path().open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 722
+    for row, frame in zip(rows[160:162], (l, r), strict=True):
+        assert row["minute"] == "80" and row["scheduled_void"] == "1"
+        assert float(row["tagged_withdrawn_mg"]) == pytest.approx(frame["released"])
+        assert float(row["sample_or_bladder_mg_dL"]) == pytest.approx(frame["urine"]["mgDl"])
+        assert float(row["sample_or_bladder_pct_w_v"]) == pytest.approx(frame["urine"]["pct"])
+        assert float(row["void_feasible_tag_high_mg"]) == pytest.approx(frame["limits"][1])
+    amount = page.locator("#wmv-break-num-water")
+    amount.fill("560")
+    amount.press("Enter")
+    page.wait_for_function(clock + ".comparison.breaks.drink.amount===560")
+    updated = page.evaluate(trace)
+    for key in ("a", "b", "minute", "site", "depth"):
+        assert updated[key] == f[key]
+    assert updated["rows"][1]["urine"]["ml"] > r["urine"]["ml"]
+    tap("link")
+    page.select_option("#wmv-bt-a", "17")
+    assert page.evaluate(trace + ".b") == 17
+    tap("later")
+    assert page.evaluate(trace + ".minute") == 50
+    page.locator("#wmv-bt-minute").press("ArrowLeft")
+    page.wait_for_function(trace + ".minute===49")
+    tap("natural")
+    page.locator("#hwm-world [data-w=locale]:visible").first.click()
+    page.wait_for_function(trace + "?.natural && " + trace + ".minute===49")
+    assert "Bite 18/36" in page.inner_text("#wcmp-a-title")
+    for width, height in [(390, 844), (320, 680), (480, 320)]:
+        page.set_viewport_size({"width": width, "height": height})
+        tap("site-2")
+        for sel in ("#w-move", "#wbt-tools", "#wbt-actions", "#wbt-labels", "#wmv-controls"):
+            assert page.locator(sel).evaluate("e=>e.clientWidth>0 && e.scrollWidth<=e.clientWidth+1")
+    page.set_viewport_size({"width": 1472, "height": 942})
+    tap("mouth")
+    page.wait_for_function(clock + ".bite?.active")
+    assert page.evaluate(clock + ".bite.i") == 17
+    tap("open")
+    page.wait_for_function(trace + "?.a===17")
+    tap("leave")
+    assert page.url == day
+    assert not [u for u in seen if not u.startswith(f"blob:{base}")]
+
+
 def test_one_bite_stays_on_one_clock_when_turning_the_jaw_and_rewinding_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

@@ -297,7 +297,14 @@
     const oralMode = () => S.OralView.active(st);
     const response = S.BodyResponseView.create(host, st, actions, (key, pose) => center(body.find(key), pose), render);
     const responseMode = () => S.BodyResponseView.active(st);
-    const live = S.LiveMotionView.create(host, st, actions);
+    const live = S.LiveMotionView.create(host, st, actions, (key, frame, bladder) => {
+      const part = body.find(key);
+      if (!part?.bounds) return null;
+      const { breath, tidal } = frame.state;
+      if (part.key === S.BodyTract.bladder) return S.BodyTract.center(part, bladder, frame.pose, rig);
+      const center = S.Thorax.center(part, S.Thorax.frame(breath, tidal));
+      return frame.pose ? rig.anchor({ ...part, bounds: { ...part.bounds, center } }, frame.pose) : center;
+    });
     const liveMode = () => S.LiveMotionView.active(st);
     const recovery = S.WalkReturnView.create(host, st, actions);
     const recoveryMode = () => S.WalkReturnView.active(st);

@@ -66,7 +66,7 @@
   }
   // Full-day bar and curve values are cheap. Only the current specimen
   // needs a reverse trace and sharp bounds. No quadratic playback loop.
-  function build(source, audit, r, without = L.omit(source)) {
+  function observe(source, audit, r = 0) {
     const v = L.solve(source, r),
       { n, renal } = source;
     const days = [],
@@ -83,7 +83,10 @@
       }
     }
     for (const sample of renal.samples) voids.push(sample.at);
-    return { source, v, days, series, voids, without };
+    return { source, v, days, series, voids };
+  }
+  function build(source, audit, r, without = L.omit(source)) {
+    return { ...observe(source, audit, r), without };
   }
   function read(book, t) {
     const { v, without, days } = book;
@@ -231,5 +234,5 @@
       route(ctx, xy, f, (phase + (site + 1) * 0.163) % 1, scale);
     }
   }
-  S.OralMap = Object.freeze({ sites, build, read, options, resample, cues, draw });
+  S.OralMap = Object.freeze({ sites, observe, build, read, options, resample, cues, draw });
 })(globalThis.HWMStudio);

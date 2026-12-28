@@ -66,6 +66,7 @@
        .join(
          '',
        )}${button('follow', t('근육 따라가기', 'Follow a muscle'), ic('pin', 14) + '<span>' + t('추적', 'Follow') + '</span>')}${U.switcher(t, button, ic)}${Split.toggle(t, button, ic)}${button('duo', t('두 전신의 속도와 상태 비교', 'Compare two bodies at different speeds'), ic('pair', 14) + '<span>' + t('비교', 'Compare') + '</span>')}</div>
+     ${S.BiteTraceView.tools(t)}
      ${Split.tools(t, button, ic)}
      <div id="wmv-field">
        ${Split.overlay(t)}
@@ -74,6 +75,7 @@
        ${S.MotionTract.markup(t)}
        ${S.MotionSipView.overlay(t)}
        ${S.MotionBiteView.overlay(t)}
+       ${S.BiteTraceView.overlay(t)}
        ${F.overlay(t, button, ic)}
        ${U.overlay(t, button, ic)}
        <svg id="wmv-lines" aria-hidden="true">${keys.map((k) => `<g style="color:${m[k][3]}"><path/><circle r="3.5"/></g>`).join('')}</svg>
@@ -143,7 +145,7 @@
    </details>`;
   }
 
-  function create(host, st, actions) {
+  function create(host, st, actions, position) {
     const { t, at, eventName } = st.l,
       m = P.metrics(t);
     const root = host.querySelector('#w-move'),
@@ -160,6 +162,7 @@
     const drain = S.MotionTract.create(host, root, t);
     const sip = S.MotionSipView.create(host, root, t);
     const bite = S.MotionBiteView.create(host, root, t);
+    const trace = S.BiteTraceView.create(host, root, t, bite, position);
     const intake = () => (bite.active() ? bite : sip.active() ? sip : null);
     const days = () => (duo.active() ? [run, duo.model().other] : [run]);
     const divider = Split.create(host, t);
@@ -225,6 +228,7 @@
     }
     function select(next, when = null, pair = duo.snapshot()) {
       drain.release();
+      if (trace.active()) speed = trace.release();
       if (intake()) endIntake();
       index = next;
       range = session.windowFor(index);
@@ -237,6 +241,7 @@
       } else duo.clear();
       sip.setup(session, duo.model());
       bite.setup(session, duo.model());
+      trace.available(duo.model()?.trial);
       const { from, to, bout, zero } = range;
       ui('bout').value = bout ? String(bout.index) : 'all';
       ctl('compare').hidden = !bout;
@@ -336,6 +341,7 @@
         tract: drain.snapshot(),
         sip: sip.snapshot(),
         bite: bite.snapshot(),
+        trace: trace.snapshot(),
         ...(originalDay ? { originalDay } : {}),
       };
     }
@@ -361,6 +367,7 @@
       drain.close();
       sip.release();
       bite.release();
+      trace.release();
       player = null;
       if (active(st)) {
         st.motion = original;
@@ -400,6 +407,68 @@
       fit();
       actions.layersChanged();
     }
+    function endTrace() {
+      if (!trace.active()) return;
+      speed = trace.release();
+      st.motion = false;
+      sceneKey = '';
+      lastButton = null;
+      fit();
+      actions.layersChanged();
+    }
+    function startTrace(detail) {
+      const available = duo.model()?.trial?.day;
+      if (detail?.options || !available)
+        enterBreaks(detail?.options ?? {}, undefined, detail?.signal ?? 'glucose', true);
+      const trial = duo.model()?.trial;
+      if (!S.BiteTrace.available(trial, bite.selection())) {
+        actions.toast(t('식사와 연동된 콩팥 모형이 필요합니다.', 'Choose a meal with coupled renal flow.'));
+        return;
+      }
+      endIntake();
+      split(false);
+      if (layer !== 'state') switchLayer('state');
+      const rate = trace.active() ? trace.snapshot().rate : speed;
+      if (!trace.open(trial, detail?.ordinal, rate)) {
+        actions.toast(t('선택한 한입을 이 식사에서 찾을 수 없습니다.', 'No such bite for this meal.'));
+        return;
+      }
+      const p = trace.active();
+      const minute = p.post ?? Math.min(trial.a.n, p.plan.at + p.plan.minutes + 1);
+      seek(minute * 60);
+      ui('break-sample').value = 'live';
+      speed = 300;
+      lastButton = null;
+      sceneKey = '';
+      board.parentElement.scrollTop = 0;
+      fit();
+      actions.layersChanged();
+    }
+    function traceAction(key, value) {
+      if (!trace.active()) return;
+      if (key === 'csv') return trace.save();
+      if (key === 'leave') return endTrace();
+      if (key === 'mouth') return playBite('enter');
+      st.motion = false;
+      if (key === 'minute') seek(value * 60);
+      else if (
+        key.startsWith('site-') ||
+        ['zoom', 'natural', 'meal', 'a', 'b', 'link', 'first-last'].includes(key)
+      ) {
+        const site = key.startsWith('site-');
+        if (site) trace.change('site', Number(key.slice(5)));
+        else trace.change(key, value);
+        if (site || key === 'zoom') fit();
+      } else {
+        const minute = trace.jump(key, Math.floor(seconds / 60));
+        if (minute != null) {
+          seek(minute * 60);
+          if (key === 'void') fit();
+        }
+      }
+      sceneKey = '';
+      ui('break-sample').value = 'live';
+    }
     function openBite(detail) {
       if (detail?.options || !duo.model()?.trial?.day)
         enterBreaks(detail?.options ?? {}, undefined, detail?.signal ?? 'glucose', true);
@@ -410,6 +479,7 @@
       playBite('open');
     }
     function playBite(action, value) {
+      endTrace();
       if (!duo.model()?.trial?.day || !bite.snapshot()) return;
       if (action === 'later') {
         const at = bite.horizon()?.minute;
@@ -435,6 +505,7 @@
       }
     }
     function openSip(mode, detail) {
+      endTrace();
       const specified = detail?.options;
       if (specified || !duo.model()?.trial?.day || !sip.snapshot()) {
         enterBreaks(specified ?? { mode: 'water' }, undefined, detail?.signal ?? 'bladder', true);
@@ -444,6 +515,7 @@
       playSip(mode === 'transit' ? 'half' : 'contact');
     }
     function playSip(k) {
+      endTrace();
       if (bite.active()) endIntake();
       if (!duo.model()?.trial?.day) return;
       split(false);
@@ -584,7 +656,7 @@
         lastButton = st.motion;
         player?.dispose();
         player =
-          st.motion && layer !== 'tract' && !intake() && S.MotionPlayback
+          st.motion && layer !== 'tract' && !intake() && !trace.active() && S.MotionPlayback
             ? S.MotionPlayback.create(seconds, speed, range.to, sample)
             : null;
         ctl('play').innerHTML = ic(st.motion ? 'pause' : 'play');
@@ -612,6 +684,7 @@
         drain.restore(pending.tract);
         sip.restore(pending.sip);
         bite.restore(pending.bite);
+        if (pending.trace) trace.open(duo.model().trial, null, speed, pending.trace);
         pending = null;
       } else if (source !== st.result.current) {
         st.motion = false;
@@ -651,6 +724,7 @@
         duo.update(row, layer === 'muscle');
         sip.show(row, duo.other(), seconds);
         bite.show(row, duo.other(), seconds);
+        trace.show(seconds);
         return;
       }
       for (const k of Object.keys(m)) {
@@ -754,6 +828,7 @@
         ...(layer === 'tract' ? drain.geometry(duo.active() ? 1 : 0) : {}),
         ...(bite.active() ? bite.geometry(false) : sip.geometry(false, seconds)),
         ...divider.options(head, foot, root.clientHeight),
+        ...trace.geometry(false, actor(other)),
       };
     }
     function centerY(h) {
@@ -771,7 +846,7 @@
       const actor = frame?.pose;
       const pin = divider.tracked();
       const tracking = pin && frame ? Split.target(pin, frame, day.data.bladder[frame.state.minute]) : null;
-      const mouth = bite.framing(frame === row, st.view);
+      const mouth = trace.framing(frame, st.view, frame === row) ?? bite.framing(frame === row, st.view);
       const v = mouth?.view ?? st.view,
         chest = layer === 'chest',
         tract =
@@ -879,6 +954,7 @@
                     : -0.55),
         ...(sole.side() ? sole.home() : {}),
         ...(bite.active() ? { yaw: 1.75, pitch: -0.046 } : {}),
+        ...(trace.active() ? trace.home() : {}),
       };
       st.focus = -1;
       st.part = null;
@@ -886,8 +962,11 @@
     }
     function annotate(f) {
       if (!row || divider.active() || layer === 'tract') return;
-      if (duo.active())
-        return duo.annotate(B.frame(viewAt(width, height, row), width, height), f, head, layer);
+      if (duo.active()) {
+        const left = B.frame(viewAt(width, height, row), width, height);
+        if (trace.active()) return trace.annotate(left, f, row, duo.other(), seconds, head);
+        return duo.annotate(left, f, head, layer);
+      }
       if (sole.side()) return sole.annotate(f, head);
       const lines = ui('lines'),
         w = lines.clientWidth,
@@ -934,7 +1013,10 @@
     function split(on) {
       if (divider.active() === on) return;
       const recenter = follow.selected() || sole.side();
-      if (on) endIntake();
+      if (on) {
+        endTrace();
+        endIntake();
+      }
       if (on && layer === 'tract') switchLayer('state');
       if (on) {
         follow.set(null);
@@ -962,6 +1044,7 @@
       actions.layersChanged();
     }
     function switchLayer(k) {
+      endTrace();
       if (sip.transit()) endIntake();
       if (!P.layers(t)[k] || (k === layer && !divider.active())) return;
       split(false);
@@ -994,6 +1077,9 @@
         sole.set(null);
       }
       const first = !now?.breaks || !!now.breaks.day !== day;
+      // Keep the same tracer and viewpoint when only the comparison changes.
+      const keep = day && !first && source === st.result.current && trace.active()
+        ? { trace: trace.snapshot(), bite: bite.snapshot(), speed } : null;
       if (first) speed = 1;
       if (day && when == null) {
         const scenario = S.WalkDay.schedule(st.result.current, options);
@@ -1007,6 +1093,11 @@
         breaks: { options, day },
         key: signal ?? (day ? 'glucose' : now?.breaks ? now.key : 'insulin'),
       });
+      if (keep) {
+        bite.restore(keep.bite);
+        if (trace.open(duo.model().trial, null, keep.trace.rate, keep.trace)) speed = keep.speed;
+        sceneKey = '';
+      }
       if (first) {
         board.parentElement.scrollTop = 0;
         fit();
@@ -1165,6 +1256,10 @@
     }
     function slider(el) {
       if (!active(st) || !el.id?.startsWith('wmv-')) return false;
+      if (el.id.startsWith('wmv-bt-')) {
+        traceAction(el.id.slice(7), Number(el.value));
+        return true;
+      }
       if (['wmv-bite-at', 'wmv-bite-index', 'wmv-bite-pace'].includes(el.id)) {
         playBite(el.id.slice(9), Number(el.value));
         return true;
@@ -1221,7 +1316,9 @@
       if (key === 'home') key = 'mv-fit';
       if (!key.startsWith('mv-')) return false;
       const k = key.slice(3);
-      if (k === 'bite-open') openBite(detail);
+      if (k === 'bt-open') startTrace(detail);
+      else if (k.startsWith('bt-')) traceAction(k.slice(3));
+      else if (k === 'bite-open') openBite(detail);
       else if (k === 'bite-leave') endIntake();
       else if (/^bite-(?:enter|prev|next|dental|touch|replay|chew|swallow|later)$/.test(k))
         playBite(k.slice(5));
@@ -1393,6 +1490,7 @@
         ...(layer === 'tract' ? { urinary: drain.inspect() } : {}),
         sip: sip.info(row, duo.other(), seconds),
         bite: bite.info(),
+        trace: trace.info(),
         following: follow.info(),
         support: sole.info(),
         comparison: duo.info(),
@@ -1430,11 +1528,13 @@
               ...(bite.active()
                 ? { ...bite.geometry(true), levels: B.presets[layer], reveal: layer === 'state' }
                 : sip.geometry(true, seconds)),
+              ...trace.geometry(true, actor(row)),
             }
           : null,
       bodyAt: () => false,
       center: (p) => p?.bounds?.center,
-      tracking: () => layer === 'tract' || sip.transit() || !!bite.active() || divider.tracked(),
+      tracking: () =>
+        layer === 'tract' || sip.transit() || !!bite.active() || !!trace.active() || divider.tracked(),
       foot: sole.side,
       pose: () => actor(row),
       annotate,

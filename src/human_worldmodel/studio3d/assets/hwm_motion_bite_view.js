@@ -17,6 +17,7 @@
      <div id="wbite-ledger" aria-hidden="true"><i></i><i></i><i></i></div>
      <p id="wbite-caution"></p>
    </div>
+   ${S.WorldView.btn('mv-bt-open', t('소화 가능한 탄수화물을 두 전신에서 추적', 'Follow digestible carbohydrate through both bodies'), t('몸속 경로 보기', 'Trace digestion'))}
    <p id="wbite-horizon"></p>
    ${S.WorldView.btn('bite-day-example', t('한 상자와 식후 물 400mL 비교 예문 넣기', 'Insert the example comparing a box of Choco Pie with or without 400 mL of water'), t('한 상자 예문 넣기', 'Insert box example'))}
    <details><summary>${t('측정값과 가정', 'Measurements and assumptions')}</summary>
@@ -324,6 +325,8 @@
       release,
       setup,
       select,
+      selection: () => choice,
+      options: () => meals,
       begin,
       show,
       geometry,
