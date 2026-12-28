@@ -121,7 +121,12 @@ assert.ok(!get(t,20).current.row.move)
 const skeleton=(t,m,u)=>{
  const pose=T.pose(get(t,m,u).current)
  assert.ok(pose.bones.every(Number.isFinite))
- assert.equal(pose.bones.length,57*8)
+ const {joints,mandible}=HWMStudio.ReachBinding
+ assert.equal(pose.bones.length,joints*8)
+ // Outside the close-up, the closed mandible inherits the head transform.
+ const joint=i=>pose.bones.subarray(i*8,i*8+8)
+ assert.equal(joint(mandible).length,8)
+ assert.deepEqual(joint(mandible),joint(2))
  return pose.bones
 }
 const original=skeleton(t,17,.8)
