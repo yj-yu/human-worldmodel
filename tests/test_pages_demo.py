@@ -3877,6 +3877,85 @@ def test_world_adds_walks_to_a_custom_day_and_preserves_the_sample_on_both_bodie
     assert not [u for u in seen if not u.startswith(f"blob:{base}")]
 
 
+def test_world_pairs_the_bladder_at_the_same_minute_and_exports_frozen_void_frames(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1472, "height": 942})
+    url = base + "#world/motion/compare/day"
+    page.goto(url, wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wwd-card:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    clock = api + ".liveMotion"
+    args = clock + ".comparison.breaks"
+    assert page.evaluate(args + ".day")
+    assert not page.locator('#wcmp-board rect[width="NaN"]').count()
+    seen = []
+    page.on("request", lambda req: seen.append(req.url))
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    state = clock + ".urinary"
+    tap("walk-day-example")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(args + ".samples[0]===80")
+    tap("mv-layer-tract")
+    assert page.url == url + "/tract"
+    page.locator("#wmv-tract [data-w=mv-drain-begin]").click()
+    page.wait_for_selector("#wmv-drain:visible")
+    page.locator("#wmv-drain").evaluate(
+        "(e)=>{e.value='8';e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    page.wait_for_function(state + ".elapsed===8")
+    assert page.url == url + "/bladder"
+    assert not page.evaluate(clock + ".motion")
+    assert page.evaluate(clock + ".seconds") == 4800
+    replay = page.evaluate(state)
+    assert replay["cut"] and replay["playingTime"] and not replay["outside"]
+    assert replay["choices"] == [80]
+    assert replay["duration"] == pytest.approx(16.168520768)
+    assert [r["left"] for r in replay["rows"]] == pytest.approx([72.643294214] * 2)
+    assert [r["mass"] for r in replay["rows"]] == pytest.approx([4.340677685, 3.840017766])
+    assert "0.953 mg/s" in page.inner_text("#wdr-out-a")
+    assert "0.843 mg/s" in page.inner_text("#wdr-out-b")
+    tap("mv-drain-rate")
+    assert "15.9 mL/s" in page.inner_text("#wdr-out-b")
+    assert page.evaluate(state + ".elapsed") == 8
+    tap("mv-drain-tract")
+    assert page.url == url + "/tract"
+    assert not page.evaluate(state + ".cut")
+    tap("mv-drain-bladder")
+    with page.expect_download() as download:
+        tap("mv-drain-csv")
+    with download.value.path().open(encoding="utf-8") as file:
+        rows = list(csv.DictReader(file))
+    assert all(r["source"] == "simulation" for r in rows)
+    at8 = [r for r in rows if float(r["seconds"]) == 8]
+    assert [r["side"] for r in at8] == ["A", "B"]
+    for actual, expected in zip(at8, replay["rows"], strict=True):
+        assert float(actual["remaining_ml"]) == pytest.approx(expected["left"])
+        assert float(actual["voided_glucose_mg"]) == pytest.approx(expected["glucose"])
+    assert rows[-1]["bladder_mg_dl"] == "" and rows[-1]["geometry_ml"] == "40"
+    page.set_viewport_size({"width": 320, "height": 740})
+    for selector in ("#wdr-info", "#wmv-tract", "#wmv-controls", "#wmv-layers"):
+        assert page.locator(selector).evaluate("e=>e.scrollWidth<=e.clientWidth+1 && e.clientWidth>0")
+    page.set_viewport_size({"width": 1472, "height": 942})
+    tap("mv-drain-end")
+    page.wait_for_selector("#wmv-second:visible")
+    assert not page.evaluate(state + ".playingTime")
+    assert page.evaluate(state + ".rows.map(r=>r.left)") == [0, 0]
+    assert page.evaluate(clock + ".seconds") == 4800
+    tap("mv-layer-state")
+    assert page.url == url and page.locator("#wdr-info").is_hidden()
+    page.evaluate("location.hash='world/motion/compare/day/bladder'")
+    page.wait_for_function(state + "?.cut")
+    assert not page.evaluate(state + ".playingTime")
+    assert not [u for u in seen if not u.startswith(f"blob:{base}")]
+
+
 def test_world_meal_breaks_keeps_trial_and_counterfactual_separate_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

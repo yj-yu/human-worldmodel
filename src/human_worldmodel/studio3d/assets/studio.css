@@ -73540,8 +73540,8 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 :is(#wcmp-panels,#wcmp-board){--cmp-a:#6af0d3;--cmp-b:#ffbd77;--cmp-rule:#284354}
 #hwm-world #wmv-layers [data-w=mv-duo]{color:#b4dcff;border-color:#3d6179;background:#163049;gap:4px}
 #hwm-world #wmv-layers [data-w=mv-duo][aria-pressed=true]{color:#061e29;background:#9ad6ff;border-color:#9ad6ff}
-#w-move[data-duo=true] #wmv-field>:not(#wcmp-panels,#wms-lines,#wms-search),
-#w-moveBoard[data-duo=true]>:not(#wcmp-board){display:none!important}
+#w-move[data-duo=true] #wmv-field>:not(#wcmp-panels,#wms-lines,#wms-search,#wmv-tract),
+#w-moveBoard[data-duo=true]>:not(#wcmp-board,#wdr-info){display:none!important}
 #wcmp-panels{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;isolation:isolate}
 .wcmp-divide{
  position:absolute;left:50%;top:0;bottom:37px;width:1px;
@@ -74011,3 +74011,69 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #hwm-world #wmb-adjust .wwd-compact label{display:block;margin:0;padding:0}
 #hwm-world #wmb-adjust .wwd-compact select{max-width:100%;width:100%}
 @media(min-width:1051px){#hwm-world .wwd-compact{display:none}}
+
+#w-move[data-layer=tract] :is(#wmv-lines,#wmv-feet,.wmv-cell,.wcmp-marker){display:none!important}
+
+/* Keep the paired tract on one camera scale, even after an emptying. */
+#hwm-world #w-move:not([data-layer=tract]) #wmv-tract,
+#hwm-world:not(:has(#w-move[data-layer=tract])) #wdr-info,
+#hwm-world #w-move[data-layer=tract] :is(.wcmp-number,.wcmp-gap,.wcmp-quick),
+#hwm-world #w-move:not([data-duo=true]) #wdr-b,
+#hwm-world #w-move:not([data-draining=true]) :is(#wmv-drain,.wdr-flow),
+#hwm-world #w-move[data-draining=true] :is(#wmv-second,#wmv-jump),
+#hwm-world #wmv-tract button[hidden],#hwm-world #wdr-info button[hidden]{display:none!important}
+#wmv-tract{pointer-events:none;position:absolute;bottom:0;left:0;right:0;z-index:3;text-align:center;color:#ecfcff;line-height:1.22;background:linear-gradient(transparent,#081824cf 52%,#071623e5);font-variant-numeric:tabular-nums}
+.wdr-values{display:flex;align-items:flex-end;justify-content:center;padding-top:2px}
+.wdr-lane{flex:1 1 50%;min-width:0;line-height:1.25;font-size:clamp(11px,2.1cqw,13px);color:#cbe0eb;text-shadow:0 2px 5px #0a1725}
+.wdr-lane strong{display:block;font-weight:550;color:#8aeee0;font-size:clamp(14px,3.45cqw,22px);letter-spacing:-.01em}
+#wdr-b strong{color:#ffc07f}
+.wdr-lane small{display:block;font-size:11px;color:#ffe1aa;margin-bottom:1px}
+.wdr-lane small:empty{display:none}
+.wdr-buttons{display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 2px}
+#hwm-world #wmv-tract button{pointer-events:auto;min-height:28px;font-size:12px;line-height:1.15;background:#152c3d;color:#d2e5f1;border:1px solid #335060;border-radius:7px;white-space:nowrap;padding:5px 10px}
+#hwm-world #wmv-tract button[aria-pressed=true]{color:#062f2e;background:#96e9df;border-color:#96e9df}
+#hwm-world #wmv-tract button:is(:hover,:focus-visible){border-color:#a5faf0}
+#hwm-world #wmv-tract [data-w=mv-drain-begin],#hwm-world #wwd-card .wdr-open button:not(:disabled){background:#193c40;border-color:#36746f;color:#adfaeb}
+#hwm-world #wmv-tract [data-w=mv-drain-end]{background:#2a233e;color:#ddd4f9;border-color:#8063a5}
+.wwd-actions.wdr-open{margin:6px 0}
+.wdr-flow{font-size:12px;margin:3px 0 1px}
+.wdr-flow i{display:block;margin:4px auto 0;width:70%;max-width:170px;height:3px;border-radius:2px;overflow:hidden;background:#294052}
+.wdr-flow i b{display:block;height:100%;background:#78ebd6;transform-origin:0 50%}
+#wdr-b i b{background:#f6b370}
+#hwm-world #wmv-drain{min-width:0;flex:1;accent-color:#d0bafb;padding:0}
+#wdr-info{color:#c5dae7;border:1px solid #2d4c60;border-radius:10px;background:#0b1e2a;margin-bottom:10px;font-size:12px;padding:9px 10px;line-height:1.48}
+#wdr-info>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#wdr-info>div b{font-size:14px;font-weight:570;color:#b3f3e8}
+#wdr-info>div span,#wdr-info small{font-size:11px;color:#a4bace}
+#wdr-info p{word-break:keep-all;margin:6px 0}
+#wdr-info summary{cursor:pointer;color:#93dfd4}
+#wdr-totals{white-space:pre-line;font-variant-numeric:tabular-nums;color:#f7f7ef}
+#hwm-world #wdr-info button{font-size:12px;min-height:26px;width:100%;margin-bottom:6px;border:1px solid #3d5a6a;padding:5px;color:#d7eaff;background:#172f40;border-radius:6px}
+#wdr-info a{color:#a4eede}
+@container (max-width:500px){
+ .wdr-lane strong{font-size:15px}
+ .wdr-flow{font-size:11px}
+ #hwm-world #wmv-tract button{min-height:25px;padding:3px 6px;font-size:11px}
+ .wdr-buttons{gap:3px}
+}
+@container (max-width:360px){
+ .wdr-lane strong{font-size:13px}
+ .wdr-flow{font-size:10px}
+ #hwm-world #wmv-tract button{padding-inline:4px}
+}
+@container (max-height:430px){
+ .wdr-buttons{padding-block:2px}
+ .wdr-lane strong{font-size:14px}
+ .wdr-lane small,.wdr-lane,.wdr-flow{font-size:10.5px}
+ .wdr-flow i{display:none}
+}
+
+#hwm-world #wdr-info #wdr-plot[hidden]{display:none}
+#hwm-world #wdr-info #wdr-plot{display:block;margin-top:7px;font-variant-numeric:tabular-nums}
+.wdr-key,.wdr-axis{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#hwm-world #wdr-info .wdr-key button{padding:4px 0;flex:1 1 0;min-width:0;width:auto}
+#hwm-world #wdr-info .wdr-key button[aria-pressed=true]{color:#0a2d32;background:#8de6d6;border-color:#8de6d6}
+#wdr-waves{display:block;width:100%;height:66px;overflow:visible}
+#hwm-world #wdr-info #wdr-out-a{color:#94f3df}
+#hwm-world #wdr-info #wdr-out-b{color:#ffbe80}
+#wdr-info #wdr-plot [hidden]{display:none}

@@ -229,6 +229,10 @@ def test_whole_body_void_replay_preserves_each_cohort_and_both_clocks() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_void_clock.cjs"))], check=True, timeout=60)
 
 
+def test_motion_tract_preserves_partial_voids_across_two_clocks_and_mesh_limits() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_motion_tract.cjs"))], check=True, timeout=60)
+
+
 def test_whole_body_void_mesh_has_a_closed_cut_and_keeps_the_ducts_outside() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_void_mesh.cjs"))], check=True, timeout=60)
 

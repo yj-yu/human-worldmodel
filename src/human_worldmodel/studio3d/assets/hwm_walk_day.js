@@ -118,6 +118,11 @@
     if (!memo.has(day)) memo.set(day, { audit: D.metabolism(day), labels: new Map() });
     return memo.get(day);
   }
+  function storage(day, t) {
+    if (!Number.isInteger(t) || t < 0 || t > day.n) throw RangeError('minute');
+    const r = cached(day).audit.renal;
+    return S.Specimen.portion(r.volume[t], r.mass[t]);
+  }
   function reservoir(day, t) {
     const r = cached(day).audit.renal;
     const p = S.Specimen.portion(r.beforeVolume[t], r.beforeMass[t]);
@@ -230,6 +235,7 @@
     read,
     trace,
     marked,
+    storage,
     concentrations,
     csv,
   });

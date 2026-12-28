@@ -999,6 +999,8 @@
     ['state', ['readout-sleep'], '수면지표|커피지표|카페인지표|sleep readings|sleep signals'],
     ['state', ['mv-open','mv-duo-open','mv-split'], '두전신분할|두몸분할|전신분할비교|split both bodies|split two bodies'],
     ['state', ['mv-open','mv-split'], '전신분할|근육과골격비교|골격과근육비교|근육과뼈비교|근육뼈비교|레이어분할|보행레이어비교|split layers|split anatomy|compare muscle and bone|compare muscles and bones'],
+    ['state', ['mv-open','mv-duo-day-open','mv-drain-tract'], '두몸의요로|두요로비교|걷기와요로|걷기요로비교|compare urinary tracts|walking and urine'],
+    ['state', ['mv-open','mv-duo-day-open','mv-drain-bladder'], '두방광단면|방광단면비교|두방광비교|두몸의방광|compare bladder sections|compare bladders'],
     ['state', ['mv-open','mv-duo-day-open'], '내일정걷기비교|내일정에걷기추가|내하루걷기비교|walks in my day|my day with walking breaks'],
     ['state', ['mv-open','mv-duo-breaks-open'], '식후걷기비교|식후걷기실측비교|식후걷기|식후6시간|30분마다2분걷기|식후30분마다2분걷기|식후30분마다2분걷기실측비교|식후인슐린비교|식후혈당비교|식후걷기와앉기비교|walking breaks|post-meal walking|postmeal walking|meal breaks|compare walking breaks|walking after meals|compare post-meal walking'],
     ['state', ['mv-open','mv-duo-study-open'], '보행실측비교|전신실측비교|실측보행비교|트레드밀실측|걷기실측비교|보행연구비교|실측심박비교|compare with treadmill data|treadmill study|measured walking comparison|compare measured pulse'],
@@ -3500,7 +3502,7 @@
                 '#world/response', '#world/label',
                 '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
                 '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers', '#world/motion/compare/breaks', '#world/motion/compare/breaks/layers',
-                '#world/motion/compare/day', '#world/motion/compare/day/layers',
+                '#world/motion/compare/day', '#world/motion/compare/day/layers', ...S.MotionTract.routes,
                 ...S.GasView.routes, ...S.TubuleView.routes,
                 '#world/thermal',
                 '#world/thermal/fan',
@@ -3634,11 +3636,12 @@
       const motion = stage?.liveState();
       const pin = motion?.split?.pin;
       const layers = 'layers' + (pin?.named ? '/' + pin.key : '');
+      const organ = motion?.layer === 'tract' ? (motion.tract?.cut ? 'bladder' : 'tract') : '';
       const followed = motion?.comparison
-        ? (motion.comparison.breaks?.day ? 'compare/day' : motion.comparison.breaks ? 'compare/breaks' : motion.comparison.evidence ? 'compare/evidence' : 'compare') + (motion.split ? '/' + layers : '')
-        : motion?.split ? layers : motion?.support
+        ? (motion.comparison.breaks?.day ? 'compare/day' : motion.comparison.breaks ? 'compare/breaks' : motion.comparison.evidence ? 'compare/evidence' : 'compare') + (motion.split ? '/' + layers : organ ? '/' + organ : '')
+        : organ || (motion?.split ? layers : motion?.support
         ? 'foot/' + (motion.support.side === 'R' ? 'right' : 'left') + (motion.support.prediction ? '/predict' : '')
-        : motion?.following?.key;
+        : motion?.following?.key);
       const next = S.DepthView.active(st) ? S.DepthView.link(st) : S.OralView.active(st) ? '#world/label' : S.TubuleView.active(st) ? S.TubuleView.link(st) : S.GasView.active(st) ? S.GasView.link(st) : S.LiveMotionView.active(st) ? '#world/motion' + (followed ? '/' + followed : '') : S.WalkReturnView.active(st) ? '#world/recovery' : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
         ? '#world/thermal' + (st.thermalRoute || '')
         : S.MuscleOxygenView.active(st)
@@ -3686,7 +3689,7 @@
               '#world/response', '#world/label',
               '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
               '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers', '#world/motion/compare/breaks', '#world/motion/compare/breaks/layers',
-              '#world/motion/compare/day', '#world/motion/compare/day/layers',
+              '#world/motion/compare/day', '#world/motion/compare/day/layers', ...S.MotionTract.routes,
               ...S.GasView.routes, ...S.TubuleView.routes,
               '#world/thermal',
               '#world/thermal/fan',
@@ -3752,7 +3755,8 @@
           const structure = S.MotionCatalog?.path('#world/' + system);
           const base = structure ? system.slice(0, -structure.length - 1) : system;
           const split = base.endsWith('/layers');
-          const mode = split ? base.slice(0, -7) : base;
+          const organ = S.MotionTract.routes.includes('#world/' + base) ? base.split('/').at(-1) : '';
+          const mode = organ ? base.slice(0, -organ.length - 1) : split ? base.slice(0, -7) : base;
           if (!split && motion?.split) command('mv-split-off');
           if (mode === 'motion/compare/day') {
             if (!motion?.comparison?.breaks?.day) command('mv-duo-day-open');
@@ -3774,6 +3778,8 @@
           } else if (!site && current) command('mv-unfollow');
           else if (!site && motion?.support) command('mv-foot-off');
           else if (!site && motion?.comparison) command('mv-duo-close');
+          if (organ) command('mv-drain-' + organ);
+          else if (stage.liveState()?.layer === 'tract') command('mv-layer-state');
           if (split) {
             const selected = stage.liveState()?.split;
             if (structure) command('mv-split-site-' + structure);

@@ -2,6 +2,8 @@
 
 [원래 일정과 나란히 보기](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day) · [두 몸의 오른쪽 콩팥](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/layers/FJ3147) · [식후 교차시험과 보행 검증](101-meal-breaks.md)
 
+[두 몸의 방광을 초 단위로 비교하기](103-motion-tract.md)
+
 ## 문장 하나로 시작하기
 
 전신 화면에 아래 문장 전체를 입력한다. **초코파이 예문 넣기**를 누르면 비어 있는 입력란에 첫 문장이 채워진다. 재료, 시간과 조건을 바꾼 뒤 실행해도 된다.

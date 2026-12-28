@@ -37,6 +37,7 @@
     skeleton: t('골격', 'Bones'),
     circulation: t('혈관', 'Vessels'),
     chest: t('심폐', 'Chest'),
+    tract: t('요로', 'Urinary'),
   });
   function plot(el, session, range, key, meta, run) {
     const { from, to, zero, bout } = range;

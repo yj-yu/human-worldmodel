@@ -63,6 +63,7 @@
        ${Split.overlay(t)}
        ${S.MotionCatalog.panel(t, button, ic)}
        ${Compare.overlay(t)}
+       ${S.MotionTract.markup(t)}
        ${F.overlay(t, button, ic)}
        ${U.overlay(t, button, ic)}
        <svg id="wmv-lines" aria-hidden="true">${keys.map((k) => `<g style="color:${m[k][3]}"><path/><circle r="3.5"/></g>`).join('')}</svg>
@@ -79,6 +80,7 @@
        <div class="wmv-time"><strong id="wmv-time"></strong><b id="wmv-phase"></b><span id="wmv-delta"></span></div>
        <div class="wmv-play">
         ${button('play', t('재생 또는 멈춤', 'Play or pause'), ic('play'))}
+        <input id="wmv-drain" type="range" min="0" max="1" step="any" aria-label="${t('배뇨 재생 시간', 'Void replay time')}">
         <input id="wmv-second" type="range" min="0" max="1" step=".1" aria-label="${seek}">
         ${button('speed', t('재생 속도', 'Playback rate'), '1×')}
        </div>
@@ -94,7 +96,7 @@
       ['airL', t('환기', 'Air moved')],
       ['steps', t('걸음', 'Steps')],
     ];
-    return `${button('duo-day-open', t('내 일정에 걷기를 더해 비교', 'Add walking breaks to my day'), ic('walk', 14) + ' ' + t('내 일정에 걷기 추가', 'Add walks to my day'))}${button('duo-breaks-open', t('식후 6시간 걷기 비교', 'Compare six hours after breakfast'), ic('walk', 14) + ' ' + t('식후 걷기와 앉기', 'Meals and walking breaks'))}${Compare.board(t)}${U.board(t, button)}${F.board(t, button)}<div class="wmv-row"><b>${t('현재 상태', 'Current state')}</b><small>${t('모의값', 'Simulated')}</small></div>
+    return `${button('duo-day-open', t('내 일정에 걷기를 더해 비교', 'Add walking breaks to my day'), ic('walk', 14) + ' ' + t('내 일정에 걷기 추가', 'Add walks to my day'))}${button('duo-breaks-open', t('식후 6시간 걷기 비교', 'Compare six hours after breakfast'), ic('walk', 14) + ' ' + t('식후 걷기와 앉기', 'Meals and walking breaks'))}${S.MotionTract.details(t)}${Compare.board(t)}${U.board(t, button)}${F.board(t, button)}<div class="wmv-row"><b>${t('현재 상태', 'Current state')}</b><small>${t('모의값', 'Simulated')}</small></div>
    <div id="wmv-title" class="wmv-row">
     <select id="wmv-signal" aria-label="${t('그래프에 표시할 지표', 'Quantity to plot')}">${Object.entries(m)
       .map(([k, v]) => `<option value="${k}">${v[0]}</option>`)
@@ -143,6 +145,8 @@
     const follow = F.create(host, t);
     const sole = U.create(host, t);
     const duo = Compare.create(host, st);
+    const drain = S.MotionTract.create(host, root, t);
+    const days = () => (duo.active() ? [run, duo.model().other] : [run]);
     const divider = Split.create(host, t);
     const finder = S.MotionCatalog.create(root, t, (key) => actions.command('mv-split-site-' + key));
     let previousFraming = null;
@@ -205,6 +209,7 @@
       );
     }
     function select(next, when = null, pair = duo.snapshot()) {
+      drain.release();
       index = next;
       range = session.windowFor(index);
       const avail = !!pair?.trial || S.MotionCompare.allowed(run.events[index]);
@@ -278,6 +283,7 @@
     function open(event, here) {
       actions.play(false);
       originalDay = null;
+      drain.close();
       original = st.motion;
       st.motion = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       st.studyMode = 'liveMotion';
@@ -309,6 +315,7 @@
         comparison: duo.snapshot(),
         split: divider.snapshot(),
         previousFraming,
+        tract: drain.snapshot(),
         ...(originalDay ? { originalDay } : {}),
       };
     }
@@ -331,6 +338,7 @@
     }
     function close() {
       player?.dispose();
+      drain.close();
       player = null;
       if (active(st)) {
         st.motion = original;
@@ -362,6 +370,7 @@
       sceneKey = '';
     }
     function seek(next) {
+      drain.release();
       st.motion = false;
       seconds = clamp(next, range.from, range.to);
       updateMinute();
@@ -375,6 +384,11 @@
     }
     function advance(dt) {
       if (!range) return false;
+      if (drain.playing()) {
+        const done = drain.advance(dt);
+        if (done) st.motion = false;
+        return done;
+      }
       seconds = player ? player.advance(dt, speed) : Math.min(range.to, seconds + dt * speed);
       updateMinute();
       if (seconds >= range.to) {
@@ -468,7 +482,9 @@
         lastButton = st.motion;
         player?.dispose();
         player =
-          st.motion && S.MotionPlayback ? S.MotionPlayback.create(seconds, speed, range.to, sample) : null;
+          st.motion && layer !== 'tract' && S.MotionPlayback
+            ? S.MotionPlayback.create(seconds, speed, range.to, sample)
+            : null;
         ctl('play').innerHTML = ic(st.motion ? 'pause' : 'play');
         press(ctl('play'), st.motion);
       }
@@ -482,14 +498,16 @@
         );
         shared.setAttribute('aria-label', shared.title);
       }
-      label(ctl('speed'), speed + '×');
-      label(host.querySelector('[data-w="speed"]'), speed + '×');
+      const shownRate = drain.playing() ? drain.speed() : speed;
+      label(ctl('speed'), shownRate + '×');
+      label(host.querySelector('[data-w="speed"]'), shownRate + '×');
     }
     function tick() {
       root.hidden = board.hidden = !active(st);
       if (!active(st)) return;
       if (pending) {
         init(pending.index, pending.seconds, pending.comparison);
+        drain.restore(pending.tract);
         pending = null;
       } else if (source !== st.result.current) {
         st.motion = false;
@@ -502,7 +520,7 @@
       head = field.offsetTop;
       foot = Math.max(0, root.clientHeight - head - field.offsetHeight);
       transport();
-      const key = [seconds, signal, layer, index].join('/');
+      const key = [seconds, signal, layer, index, drain.stamp()].join('/');
       if (key === sceneKey) return;
       sceneKey = key;
       row = session.frame(seconds, layer === 'muscle');
@@ -524,6 +542,7 @@
         ui(key).value = String(seconds);
         ui(key).setAttribute('aria-valuetext', P.time(run, seconds, true));
       }
+      if (layer === 'tract') drain.frame(days(), range, seconds);
       if (duo.active()) {
         duo.update(row, layer === 'muscle');
         return;
@@ -595,6 +614,8 @@
         footScan: sole.mask(),
         muscleOnly: follow.only(layer) ? follow.selected().part.id : 0,
         reveal: layer === 'state',
+        tractOnly: layer === 'tract',
+        bladder: run.data.bladder[row.state.minute],
         diaphragmOnly: layer === 'chest',
         liveMotion: true,
         playback: player,
@@ -617,6 +638,7 @@
         delta: false,
         effects: [0, 0, 0, 0, 0, 0, 0, 0],
         ...partner,
+        ...(layer === 'tract' ? drain.geometry(duo.active() ? 1 : 0) : {}),
         ...divider.options(head, foot, root.clientHeight),
       };
     }
@@ -636,7 +658,8 @@
       const pin = divider.tracked();
       const tracking = pin && frame ? Split.target(pin, frame, day.data.bladder[frame.state.minute]) : null;
       const v = st.view,
-        chest = layer === 'chest';
+        chest = layer === 'chest',
+        tract = layer === 'tract' ? drain.camera(duo.active(), Math.max(0, h - head - foot)) : null;
       const spot = follow.selected();
       const focusFoot = !!sole.side();
       const target = tracking
@@ -645,9 +668,11 @@
           ? sole.center(actor)
           : spot
             ? follow.center(actor)
-            : chest
-              ? local(1, [0, 1.231, 0], actor)
-              : [0, 0.865, 0];
+            : tract
+              ? (tract.center ?? local(0, [0, 0.984, 0], actor))
+              : chest
+                ? local(1, [0, 1.231, 0], actor)
+                : [0, 0.865, 0];
       const width = Math.max(28, w - 12);
       const span = tracking
         ? tracking.size
@@ -655,28 +680,49 @@
           ? 0.415
           : spot?.height
             ? 0.52
-            : chest
-              ? 0.55
-              : Math.max(0.86, 1.5 * Math.abs(Math.sin(v.yaw)) + 0.49 * Math.abs(Math.cos(v.yaw)));
+            : tract
+              ? tract.span
+              : chest
+                ? 0.55
+                : Math.max(0.86, 1.5 * Math.abs(Math.sin(v.yaw)) + 0.49 * Math.abs(Math.cos(v.yaw)));
       const space = Math.max(0, h - head - foot);
-      const pad = divider.active()
-        ? duo.active()
-          ? clamp(space * 0.133, 36, 55)
-          : Math.min(21, 0.14 * space)
+      const pad = tract
+        ? tract.gap
+        : divider.active()
+          ? duo.active()
+            ? clamp(space * 0.133, 36, 55)
+            : Math.min(21, 0.14 * space)
+          : duo.active()
+            ? clamp(space * 0.116, 25, 38)
+            : focusFoot
+              ? Math.min(39, space * 0.18)
+              : spot
+                ? Math.min(38, 0.19 * space)
+                : 0;
+      const bottom = tract
+        ? tract.bottom
         : duo.active()
-          ? clamp(space * 0.116, 25, 38)
+          ? clamp(space * 0.219, 45, 76)
           : focusFoot
-            ? Math.min(39, space * 0.18)
-            : spot
-              ? Math.min(38, 0.19 * space)
-              : 0;
-      const bottom = duo.active() ? clamp(space * 0.219, 45, 76) : focusFoot ? Math.min(65, space * 0.18) : 0;
+            ? Math.min(65, space * 0.18)
+            : 0;
       const height = Math.max(28, space - pad - bottom);
       const scale =
         v.zoom *
         Math.min(
           width / span,
-          height / (tracking ? tracking.size : focusFoot ? 0.319 : spot ? spot.height : chest ? 0.54 : 1.9),
+          height /
+            (tracking
+              ? tracking.size
+              : focusFoot
+                ? 0.319
+                : spot
+                  ? spot.height
+                  : tract
+                    ? tract.height
+                    : chest
+                      ? 0.54
+                      : 1.9),
         );
       const [x, y] = B.frame({ ...v, x: 0, y: 0, zoom: 1 }, 0.795, 1.825).project(target);
       return {
@@ -689,7 +735,9 @@
     function fit() {
       st.view = {
         ...S.Footing.home(),
-        yaw: follow.selected()?.yaw ?? (layer === 'chest' ? -0.15 : duo.model()?.trial ? -0.86 : -0.55),
+        yaw:
+          follow.selected()?.yaw ??
+          (layer === 'tract' ? -0.135 : layer === 'chest' ? -0.15 : duo.model()?.trial ? -0.86 : -0.55),
         ...(sole.side() ? sole.home() : {}),
       };
       st.focus = -1;
@@ -697,7 +745,7 @@
       st.pan = false;
     }
     function annotate(f) {
-      if (!row || divider.active()) return;
+      if (!row || divider.active() || layer === 'tract') return;
       if (duo.active())
         return duo.annotate(B.frame(viewAt(width, height, row), width, height), f, head, layer);
       if (sole.side()) return sole.annotate(f, head);
@@ -746,6 +794,7 @@
     function split(on) {
       if (divider.active() === on) return;
       const recenter = follow.selected() || sole.side();
+      if (on && layer === 'tract') switchLayer('state');
       if (on) {
         follow.set(null);
         sole.set(null);
@@ -772,17 +821,24 @@
       actions.layersChanged();
     }
     function switchLayer(k) {
-      if (!P.layers(t)[k]) return;
+      if (!P.layers(t)[k] || (k === layer && !divider.active())) return;
       split(false);
-      const reset = layer === 'chest' || k === 'chest';
+      const reset = ['chest', 'tract'].includes(layer) || ['chest', 'tract'].includes(k);
+      const urinary = layer === 'tract' || k === 'tract';
+      if (urinary) {
+        if (drain.playing()) st.motion = false;
+        drain.close();
+        if (layer !== k) lastButton = null;
+      }
       layer = k;
-      if (layer === 'chest' && (follow.selected() || sole.side())) {
+      if (['chest', 'tract'].includes(layer) && (follow.selected() || sole.side())) {
         follow.set(null);
         sole.set(null);
         actions.layersChanged();
       }
       if (reset) fit();
       drawPlot();
+      if (urinary) actions.layersChanged();
     }
     // A study changes neither the editable schedule nor its selected minute.
     // Only this view traverses a temporary comparison.
@@ -921,6 +977,7 @@
     }
     function track(key) {
       split(false);
+      if (layer === 'tract') switchLayer('muscle');
       if (duo.active()) compare(false);
       if (sole.side()) sole.set(null);
       follow.set(key);
@@ -938,7 +995,7 @@
       split(false);
       if (duo.active()) compare(false);
       if (side && follow.selected()) follow.set(null);
-      if (side && (center || layer === 'chest')) switchLayer('skeleton');
+      if (side && (center || layer === 'chest' || layer === 'tract')) switchLayer('skeleton');
       if (side && !center && sole.side()) {
         const { axis, upper, lower, prediction } = sole.snapshot();
         sole.set(side, axis, upper, lower, prediction);
@@ -955,6 +1012,11 @@
     }
     function slider(el) {
       if (!active(st) || !el.id?.startsWith('wmv-')) return false;
+      if (el.id === 'wmv-drain' && drain.playing()) {
+        st.motion = false;
+        drain.seek(el.valueAsNumber);
+        return true;
+      }
       if (changeBreaks(el) || divider.slider(el) || duo.slider(el, seek)) {
         frameSelection();
         st.motion = false;
@@ -985,7 +1047,41 @@
       if (key === 'home') key = 'mv-fit';
       if (!key.startsWith('mv-')) return false;
       const k = key.slice(3);
-      if (k === 'play') {
+      if (k === 'play' && drain.playing()) {
+        drain.restart();
+        st.motion = !st.motion;
+      } else if (k === 'speed' && drain.playing()) {
+        drain.cycle();
+      } else if (k === 'drain-rate' || k === 'drain-mgSec') {
+        drain.metric(k.slice(6));
+      } else if (k === 'drain-csv') {
+        drain.exportData();
+      } else if (k === 'drain-tract' || k === 'drain-bladder') {
+        if (layer !== 'tract') switchLayer('tract');
+        drain.setCut(k === 'drain-bladder');
+        fit();
+        sceneKey = '';
+        actions.layersChanged();
+      } else if (k === 'drain-begin') {
+        const planned = ui('break-sample')?.value;
+        const when = duo.model()?.trial?.day && planned && planned !== 'live' ? Number(planned) : undefined;
+        if (layer !== 'tract') switchLayer('tract');
+        const start = drain.begin(days(), range, seconds, when);
+        if (start != null) {
+          seconds = start;
+          updateMinute();
+          if (duo.model()?.trial?.day) ui('break-sample').value = String(start / 60);
+          st.motion = true;
+          lastButton = null;
+          fit();
+          sceneKey = '';
+          actions.layersChanged();
+        }
+      } else if (k === 'drain-end') {
+        st.motion = false;
+        drain.release();
+        sceneKey = '';
+      } else if (k === 'play') {
         if (seconds >= range.to) seek(range.bout ? range.zero - 6 : range.from);
         st.motion = !st.motion;
       } else if (k === 'speed') {
@@ -1097,6 +1193,7 @@
         state: { ...row.state },
         motion: st.motion,
         pipeline: player?.info() ?? null,
+        ...(layer === 'tract' ? { urinary: drain.inspect() } : {}),
         following: follow.info(),
         support: sole.info(),
         comparison: duo.info(),
@@ -1130,11 +1227,12 @@
               breath: row.state.breath,
               tidal: row.state.tidal,
               bladder: run.data.bladder[row.state.minute],
+              ...(layer === 'tract' ? drain.geometry(0) : {}),
             }
           : null,
       bodyAt: () => false,
       center: (p) => p?.bounds?.center,
-      tracking: divider.tracked,
+      tracking: () => layer === 'tract' || divider.tracked(),
       foot: sole.side,
       pose: () => row?.pose ?? null,
       annotate,

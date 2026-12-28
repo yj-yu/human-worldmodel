@@ -45,6 +45,9 @@
     <div class="wmb-title"><b>${t('소변 포도당', 'Urinary glucose')}</b>
      <select id="wmv-break-sample" aria-label="${t('배뇨 시각 또는 현재 방광', 'Void time or current bladder')}"></select>
     </div>
+    <div class="wwd-actions wdr-open">
+    ${V.btn('mv-drain-tract', t('두 몸의 요로 보기', 'View both urinary tracts'), t('요로 보기', 'View tract'))}
+    ${V.btn('mv-drain-begin', t('배뇨 과정을 나란히 보기', 'Compare the withdrawals'), t('배뇨 재생', 'Replay void'))}</div>
     <div id="wwd-limit"></div>
     <div class="wwd-meta"><b id="wwd-moment"></b><small>${t('모의값', 'Simulated')} · mg/dL</small></div>
     <div class="wwd-levels"><span>A <strong id="wwd-a"></strong></span><span>B <strong id="wwd-b"></strong></span><span>B − A <b id="wwd-diff"></b></span></div>
@@ -214,6 +217,9 @@
     const at = where === 'live' ? minute : Number(where);
     const card = q('card');
     const live = where === 'live';
+    card.querySelector('[data-w=mv-drain-begin]').disabled = !pair.samples.some(
+      (s) => (live || s.at === at) && (s.a.ml > 0 || s.b.ml > 0),
+    );
     if (card.dataset.minute !== String(minute)) {
       card.dataset.minute = String(minute);
       q('now').style.left = (100 * minute) / pair.a.n + '%';
