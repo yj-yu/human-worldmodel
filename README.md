@@ -6,6 +6,8 @@
 
 **[물과 걷기를 따로 또는 함께 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day)** · **B에만 추가 → 물 → 물 400mL 비교 예문 넣기 → 실행**으로 시작한다. [요당의 질량·부피 차이와 수분 연구 오차](docs/104-water-day.md)
 
+**[같은 한 끼를 5분과 20분에 걸쳐 먹으면](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/tempo)** · **두 개 예문**을 실행하고 먹기 시작한 시각과 각자 끝낸 시각을 기준으로 혈당을 비교합니다. 장기별 이동과 배뇨 시점의 요당을 함께 보고 분별 CSV를 저장합니다. [모델 가정과 교차시험](docs/112-meal-tempo.md)
+
 **[첫입과 마지막 입을 몸속에서 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/digestion)** · **한 상자 예문 넣기 → 실행 → 첫입과 끝입**으로 위·소장·혈중의 변화를 확인한다. **소변**에서 검체의 포도당 농도와 표식의 가능한 범위를 보고 두 일정의 CSV를 저장한다. [수치 읽는 법과 검증 범위](docs/109-bite-trace.md)
 
 **[3D 장면을 고해상도 PNG로 저장](docs/111-motion-inspection.md)** · 실시간 전신에서 **화면 확장 → HD → PNG**를 누르면 선택한 시각과 카메라별 축척이 그림에 담긴다.

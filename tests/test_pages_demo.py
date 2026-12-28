@@ -4192,6 +4192,91 @@ def test_bite_tracer_links_the_same_meal_time_and_void_in_both_schedules_offline
     assert not [u for u in seen if not u.startswith(f"blob:{base}")]
 
 
+def test_meal_tempo_compares_both_clocks_and_exports_timed_samples_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1502, "height": 948})
+    route = base + "#world/motion/compare/day/tempo"
+    page.goto(route, wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wtm-box:visible")
+    seen = []
+    page.on("request", lambda req: seen.append(req.url))
+    page.context.set_offline(True)
+    live = "__HWM_STUDIO_API__.world.diagnostics().liveMotion"
+    tempo = live + ".tempo"
+
+    def tap(key):
+        page.locator(f'#wtm-box [data-w="mv-tm-{key}"]').click()
+
+    def example(key, second):
+        page.locator(f'#wtm-box [data-w="{key}-day-example"]').click()
+        assert page.input_value("#w-prompt").endswith(f"{second}분 비교해줘")
+        page.press("#w-prompt", "Enter")
+        page.wait_for_function(f"{tempo}?.second==={second} && {tempo}.now?.minute===30")
+
+    assert page.locator("#wtm-specimen").is_hidden()
+    example("twopies", 20)
+    assert page.url == route
+    d = page.evaluate(tempo)
+    assert [row["minute"] for row in d["after"]] == [35, 50]
+    assert d["now"]["since"] == [25, 10]
+    assert d["now"]["delta"] < -7
+    assert d["now"]["sensorDelta"] == pytest.approx(-1.431629, abs=1e-5)
+    assert d["change"] == [46, 47] and d["sensorChange"] == [35, 40]
+    assert "−7.4" in page.inner_text("#wtm-values")
+    for key, at in (("post-a", 35), ("post-b", 50), ("change", 47), ("60", 60)):
+        tap(key)
+        page.wait_for_function(f"{live}.trace?.minute==={at}")
+    assert page.evaluate(tempo + ".now.delta") > 3
+    tap("swap")
+    page.wait_for_function(tempo + ".first===20 && " + tempo + ".now.delta<0")
+    tap("match")
+    page.wait_for_function(tempo + ".second===20 && " + tempo + ".now.delta===0")
+    assert page.locator("[data-w=mv-tm-change]").is_disabled()
+    second = page.locator("#wmv-tm-second")
+    for value in ["12", "66", "1.5", ""]:
+        second.fill(value)
+        second.press("Enter")
+        assert second.input_value() == "12"
+    page.locator("#wmv-tm-minute").press("ArrowRight")
+    page.wait_for_function(live + ".trace?.minute===61")
+    assert page.evaluate(tempo + ".now.cgm") is None
+    example("piebox", 40)
+    assert page.evaluate(tempo + ".reason") == "limit"
+    assert "학습 식사량 범위 밖" in page.inner_text("#wtm-status")
+    tap("sample")
+    page.wait_for_function(live + ".trace?.site===5 && " + live + ".trace.minute===80")
+    a, b = page.evaluate(tempo + ".now.sample.values")
+    assert a["ml"] == pytest.approx(b["ml"])
+    assert a["mg"] > b["mg"] > 0
+    assert f"{a['pct']:.5f}%" in page.inner_text("#wtm-percent")
+    with page.expect_download() as data:
+        tap("csv")
+    assert data.value.suggested_filename == "meal-tempo-0-20-40.csv"
+    rows = list(csv.DictReader(data.value.path().read_text().splitlines()))
+    assert rows[79]["a_sample_mg_dL"] == ""
+    assert rows[80]["trained_unavailable"] == "limit"
+    assert float(rows[80]["b_sample_percent_w_v"]) == pytest.approx(b["pct"])
+    assert rows[80]["from_finish_b_min"] == "40"
+    page.locator("#hwm-world [data-w=locale]:visible").first.click()
+    page.wait_for_function(tempo + "?.now?.minute===80")
+    assert "CGM omitted" in page.inner_text("#wtm-status")
+    for width, height in [(390, 844), (320, 680), (480, 320)]:
+        page.set_viewport_size({"width": width, "height": height})
+        for sel in ("#wtm-box", "#wtm-values", "#wmv-tm-first", "#wmv-tm-second", "#wtm-specimen"):
+            assert page.locator(sel).evaluate("e=>e.clientWidth>0 && e.scrollWidth<=e.clientWidth+1")
+    page.set_viewport_size({"width": 1502, "height": 948})
+    tap("leave")
+    page.wait_for_selector("#wtm-box", state="hidden")
+    page.locator("#wtm-entry button").click()
+    page.wait_for_function(tempo + "?.second===40")
+    page.locator("#hwm-world [data-w=mv-duo-day-mode-water]:visible").first.click()
+    page.wait_for_selector("#wtm-box", state="hidden")
+    assert not [u for u in seen if not u.startswith(f"blob:{base}")]
+
+
 def test_motion_inspection_uses_the_two_draw_scales_and_saves_the_paused_frame_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

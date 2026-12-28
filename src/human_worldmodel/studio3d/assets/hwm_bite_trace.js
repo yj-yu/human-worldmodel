@@ -35,12 +35,12 @@
       trial?.day &&
       trial.a.person.renal &&
       trial.b.person.renal &&
-      selection &&
-      selection.plan.carbs > 0
+      (trial.tempo || (selection && selection.plan.carbs > 0))
     );
   }
   // WalkDay stably sorts the comparison by time and only appends drinks
-  // and walks. Original events may be unsorted and include tied meals.
+  // and walks, or changes the duration of one identified meal. Original
+  // events may be unsorted and include tied meals.
   function indices(trial, index) {
     const a = trial.a.events;
     const meal = a[index];
@@ -51,7 +51,17 @@
       (e, i) => e.kind === 'meal' && (e.at < meal.at || (e.at === meal.at && i < index)),
     ).length;
     const peer = other[right];
-    if (!peer || peer.at !== meal.at || peer.amount !== meal.amount || peer.duration !== meal.duration)
+    const shifted = trial.tempo?.index === index;
+    if (
+      !peer ||
+      peer.at !== meal.at ||
+      peer.amount !== meal.amount ||
+      (shifted
+        ? meal.duration !== trial.tempo.first ||
+          peer.duration !== trial.tempo.second ||
+          JSON.stringify({ ...meal, duration: peer.duration }) !== JSON.stringify(peer)
+        : peer.duration !== meal.duration)
+    )
       throw RangeError('paired meals');
     return [left, right];
   }
@@ -65,6 +75,10 @@
   }
   function compare(trial, selection, peer = null, prior = null) {
     if (!available(trial, selection)) return null;
+    if (trial.tempo) {
+      selection = S.MealTempo.selection(trial);
+      peer = null;
+    }
     const { index, plan, i } = selection;
     const [j, k] = indices(trial, index);
     const same = prior?.trial === trial && prior.index === index;
@@ -158,7 +172,11 @@
           k.toUpperCase(),
           t,
           pair.plan.at,
-          pair.plan.minutes || '',
+          pair.trial.tempo
+            ? k === 'a'
+              ? pair.trial.tempo.first
+              : pair.trial.tempo.second
+            : pair.plan.minutes || '',
           d ? book.i + 1 : '',
           d ? pair.plan.count : '',
           book.source.from,

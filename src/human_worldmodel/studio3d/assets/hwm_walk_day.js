@@ -126,6 +126,7 @@
     return null;
   }
   function schedule(run, changes = {}) {
+    if (changes.mode === 'tempo') return S.MealTempo.schedule(run, changes, defaults);
     const meals = run.events.filter((e) => e.kind === 'meal').sort((p, q) => p.at - q.at);
     const first = meals.reduce((m, e) => Math.min(e.at, m), run.n);
     const options = { ...defaults, anchor: first === run.n ? 0 : first, ...changes };
@@ -184,12 +185,18 @@
   }
   function trial(a, changes) {
     const spec = schedule(a, changes);
-    const b = D.plan(
-      a.person,
-      [...a.events, ...(spec.drink ? [spec.drink] : []), ...spec.walks].sort((p, q) => p.at - q.at),
-      a.n,
-      a.start,
-    );
+    let b;
+    if (spec.tempo) {
+      [a, b] = S.MealTempo.days(a, spec);
+      spec.meals = a.events.filter((e) => e.kind === 'meal').sort((p, q) => p.at - q.at);
+    } else {
+      b = D.plan(
+        a.person,
+        [...a.events, ...(spec.drink ? [spec.drink] : []), ...spec.walks].sort((p, q) => p.at - q.at),
+        a.n,
+        a.start,
+      );
+    }
     const grid = Array.from({ length: a.n + 1 }, (_, i) => i);
     const samples = a.samples.map((s, i) => {
       const peer = b.samples[i];
@@ -318,6 +325,7 @@
     };
   }
   function condition(pair) {
+    if (pair.tempo) return 'meal_' + pair.tempo.second + '_min';
     if (pair.drink) return pair.walks.length ? 'added_water_and_walks' : 'added_water';
     return pair.walks.length ? 'added_walks' : 'unchanged';
   }
@@ -331,7 +339,14 @@
     for (const minute of pair.grid) {
       const r = balance(pair, minute);
       for (const k of ['a', 'b', 'delta']) {
-        const label = k === 'delta' ? 'B-A' : k === 'a' ? 'original' : condition(pair);
+        const label =
+          k === 'delta'
+            ? 'B-A'
+            : k === 'a'
+              ? pair.tempo
+                ? 'meal_' + pair.tempo.first + '_min'
+                : 'original'
+              : condition(pair);
         lines.push(
           [
             'simulation',
@@ -373,7 +388,7 @@
           [
             'simulation',
             at,
-            k === 'a' ? 'original' : condition(pair),
+            k === 'a' ? (pair.tempo ? 'meal_' + pair.tempo.first + '_min' : 'original') : condition(pair),
             percent,
             ml,
             mg,

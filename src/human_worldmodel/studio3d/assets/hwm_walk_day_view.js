@@ -270,7 +270,8 @@
     const dock = q('dock');
     if (dock) {
       const original = pair.a.events.slice().sort((a, b) => a.at - b.at);
-      q('count').textContent = t('원래 일정 ', 'Original ') + original.length;
+      q('count').textContent =
+        (pair.tempo ? t('일정 ', 'Events ') : t('원래 일정 ', 'Original ')) + original.length;
       q('events').innerHTML =
         original
           .map((e) =>
@@ -319,10 +320,12 @@
           ? t('신장과 혈당을 연결하지 않은 설정입니다.', 'Glucose and renal feedback are uncoupled.')
           : '';
     q('note').textContent = [
-      t(
-        'A는 원래 일정입니다. B에만 추가한 물은 하늘색 선, 걷기는 주황 띠입니다.',
-        'A follows your schedule. On B, blue marks additional water and amber marks added walks.',
-      ),
+      pair.tempo
+        ? t('선택한 한 끼를 먹는 시간만 다릅니다.', 'Only the duration of the selected meal varies.')
+        : t(
+            'A는 원래 일정입니다. B에만 추가한 물은 하늘색 선, 걷기는 주황 띠입니다.',
+            'A follows your schedule. On B, blue marks additional water and amber marks added walks.',
+          ),
       pair.skipped.length
         ? t(
             '겹치거나 일정 한도에 걸린 구간 ' + pair.skipped.length + '개를 건너뛰었습니다.',
@@ -423,7 +426,9 @@
       ['b', row.second],
     ]) {
       const title = host.querySelector('#wcmp-' + k + '-title');
-      const text = state(frame);
+      const text = pair.tempo
+        ? (k === 'a' ? pair.tempo.first : pair.tempo.second) + t('분 식사', ' min meal')
+        : state(frame);
       if (title.textContent !== text) title.textContent = text;
     }
     show(host, pair, t, row.minute);

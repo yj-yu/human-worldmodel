@@ -169,6 +169,7 @@
     const sip = S.MotionSipView.create(host, root, t);
     const bite = S.MotionBiteView.create(host, root, t);
     const trace = S.BiteTraceView.create(host, root, t, bite, position);
+    const tempo = S.MealTempoView.create(host, root, t);
     const intake = () => (bite.active() ? bite : sip.active() ? sip : null);
     const days = () => (duo.active() ? [run, duo.model().other] : [run]);
     const divider = Split.create(host, t);
@@ -191,6 +192,7 @@
     let original,
       run = null,
       source = null,
+      beforeTempo = null,
       originalDay = null,
       session = null,
       index = null,
@@ -248,6 +250,7 @@
       sip.setup(session, duo.model());
       bite.setup(session, duo.model());
       trace.available(duo.model()?.trial);
+      tempo.setup(duo.model()?.trial);
       const { from, to, bout, zero } = range;
       ui('bout').value = bout ? String(bout.index) : 'all';
       ctl('compare').hidden = !bout;
@@ -311,7 +314,7 @@
     }
     function open(event, here) {
       actions.play(false);
-      originalDay = null;
+      beforeTempo = originalDay = null;
       drain.close();
       original = st.motion;
       st.motion = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -349,11 +352,13 @@
         sip: sip.snapshot(),
         bite: bite.snapshot(),
         trace: trace.snapshot(),
+        beforeTempo,
         ...(originalDay ? { originalDay } : {}),
       };
     }
     function restore(saved) {
       pending = saved;
+      beforeTempo = saved.beforeTempo ?? null;
       plate.set(saved.highDetail);
       divider.set(saved.split);
       previousFraming = saved.previousFraming ?? null;
@@ -392,7 +397,7 @@
       board.replaceChildren();
       ui('bout').replaceChildren();
       bars = [];
-      source = originalDay = run = session = row = pending = range = cursor = strip = null;
+      beforeTempo = source = originalDay = run = session = row = pending = range = cursor = strip = null;
     }
     function setDay(minute) {
       if (!active(st) || !range) return;
@@ -425,7 +430,95 @@
       fit();
       actions.layersChanged();
     }
+
+    function openTempo(options = {}) {
+      let spec;
+      try {
+        spec = S.MealTempo.resolve(st.result.current, options);
+      } catch (err) {
+        if (!(err instanceof RangeError)) throw err;
+        actions.toast(
+          err.message === 'tempo-time'
+            ? t(
+                '식사 시간을 다음 일정 전까지로 줄여 주세요.',
+                'Choose durations that fit before the next event.',
+              )
+            : t(
+                '겹치지 않는 고형 식사와 연동된 콩팥 모형이 필요합니다.',
+                'Choose a solid meal with room in the day and coupled renal flow.',
+              ),
+        );
+        return;
+      }
+      if (!duo.model()?.trial?.tempo) {
+        const original = duo.snapshot();
+        beforeTempo = original?.breaks?.day ? { options: original.breaks.options, key: original.key } : null;
+      }
+      endTrace();
+      endIntake();
+      const { index: meal, first, second, at } = spec;
+      const minute = Math.min(at + 30, st.result.current.n);
+      enterBreaks({ mode: 'tempo', meal, first, second }, minute * 60, 'glucose', true);
+      startTrace();
+      traceAction('minute', minute);
+    }
+    function tempoControl(key, value) {
+      const draft = tempo.info();
+      if (!draft) return;
+      if (key === 'csv') return tempo.csv();
+      if (key === 'sample' && draft.now?.sample) {
+        if (!trace.active()) startTrace();
+        traceAction('minute', draft.now.sample.minute);
+        traceAction('site-5');
+        return;
+      }
+      if (key === 'leave') {
+        endTrace();
+        endIntake();
+        enterBreaks(beforeTempo?.options ?? {}, seconds, beforeTempo?.key ?? 'glucose', true);
+        beforeTempo = null;
+        return;
+      }
+      if (key === 'meal') return openTempo({ meal: value });
+      const { at, index, after, change, first, second } = draft;
+      if (['minute', '30', '60', 'change', 'post-a', 'post-b'].includes(key)) {
+        const minute =
+          key === 'change'
+            ? change?.[1]
+            : key.startsWith('post-')
+              ? after[key === 'post-a' ? 0 : 1]?.minute
+              : at + (key === 'minute' ? value : Number(key));
+        if (minute == null || minute > run.n || minute < at) return;
+        if (!trace.active()) startTrace();
+        traceAction('minute', minute);
+        return;
+      }
+      const next = { mode: 'tempo', meal: index, first, second };
+      if (key === 'reset') {
+        const base = S.MealTempo.resolve(st.result.current, { meal: index });
+        next.first = base.first;
+        next.second = base.second;
+      } else if (key === 'swap') [next.first, next.second] = [second, first];
+      else if (key === 'match') next.second = first;
+      else if (key === 'first' || key === 'second') {
+        if (!Number.isInteger(value) || value < 1 || value > draft.max) {
+          ui('tm-' + key).value = String(draft[key]);
+          actions.toast(t('입력 범위는 1–' + draft.max + '분입니다.', 'Enter 1–' + draft.max + ' minutes.'));
+          return;
+        }
+        next[key] = value;
+      } else return;
+      if (first === next.first && second === next.second) return;
+      endIntake();
+      enterBreaks(next, seconds, duo.snapshot().key, true);
+      if (!trace.active()) {
+        const here = seconds;
+        startTrace();
+        seek(here);
+      }
+    }
     function startTrace(detail) {
+      if (detail?.ordinal != null && duo.model()?.trial?.tempo) tempoControl('leave');
       const available = duo.model()?.trial?.day;
       if (detail?.options || !available)
         enterBreaks(detail?.options ?? {}, undefined, detail?.signal ?? 'glucose', true);
@@ -730,7 +823,11 @@
         st.motion = false;
         if (originalDay) {
           originalDay = { seconds: 60 * st.minute, speed: originalDay.speed };
-          init(0, seconds);
+          // A new schedule has different event indices and duration limits.
+          if (duo.model()?.trial?.tempo) {
+            beforeTempo = null;
+            init(0, seconds, { breaks: { options: {}, day: true }, key: 'glucose' });
+          } else init(0, seconds);
         } else init(undefined);
       } else if (!originalDay && st.minute !== Math.floor(seconds / 60)) setDay(st.minute);
       const field = ui('field');
@@ -765,6 +862,7 @@
         sip.show(row, duo.other(), seconds);
         bite.show(row, duo.other(), seconds);
         trace.show(seconds);
+        tempo.show(seconds);
         return;
       }
       for (const k of Object.keys(m)) {
@@ -1124,7 +1222,10 @@
       const first = !now?.breaks || !!now.breaks.day !== day;
       // Keep the same tracer and viewpoint when only the comparison changes.
       const same = day && !first && source === st.result.current;
-      const keep = same && trace.active() ? { trace: trace.snapshot(), bite: bite.snapshot(), speed } : null;
+      const keep =
+        same && !!duo.model()?.trial?.tempo === (options.mode === 'tempo') && trace.active()
+          ? { trace: trace.snapshot(), bite: bite.snapshot(), speed }
+          : null;
       const transit = same && when === seconds && bite.passage.active() ? bite.snapshot() : null;
       if (first) speed = 1;
       if (day && when == null) {
@@ -1321,6 +1422,10 @@
     }
     function slider(el) {
       if (!active(st) || !el.id?.startsWith('wmv-')) return false;
+      if (el.id.startsWith('wmv-tm-')) {
+        tempoControl(el.id.slice(7), Number(el.value));
+        return true;
+      }
       if (el.id.startsWith('wmv-bt-')) {
         traceAction(el.id.slice(7), Number(el.value));
         return true;
@@ -1389,7 +1494,9 @@
       if (key === 'home') key = 'mv-fit';
       if (!key.startsWith('mv-')) return false;
       const k = key.slice(3);
-      if (k === 'bt-open') startTrace(detail);
+      if (k === 'tm-open') openTempo(detail?.options);
+      else if (k.startsWith('tm-')) tempoControl(k.slice(3));
+      else if (k === 'bt-open') startTrace(detail);
       else if (k.startsWith('bt-')) traceAction(k.slice(3));
       else if (k === 'bp-open') openBite(detail, true);
       else if (k.startsWith('bp-')) passageControl(k.slice(3));
@@ -1472,7 +1579,9 @@
         const current = duo.snapshot();
         if (mode !== current.breaks.options.mode) {
           const key = mode === 'water' && current.key === 'glucose' ? 'bladder' : current.key;
-          enterBreaks({ ...current.breaks.options, mode }, seconds, key, true);
+          const base =
+            current.breaks.options.mode === 'tempo' ? beforeTempo?.options : current.breaks.options;
+          enterBreaks({ ...base, mode }, seconds, key, true);
         }
       } else if (k === 'duo-breaks-open') enterBreaks(detail?.options, undefined, detail?.signal);
       else if (k === 'duo-break-reset' && duo.model()?.trial) {
@@ -1572,6 +1681,7 @@
         sip: sip.info(row, duo.other(), seconds),
         bite: bite.info(),
         trace: trace.info(),
+        tempo: tempo.info(),
         following: follow.info(),
         support: sole.info(),
         comparison: duo.info(),

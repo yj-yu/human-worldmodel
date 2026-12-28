@@ -152,7 +152,8 @@
       const { plan } = pair;
       const portion = plan.mapped;
       el('select').hidden = !portion;
-      host.querySelector('[data-w=trace-day-example]').hidden = portion;
+      host.querySelector('[data-w=trace-day-example]').hidden = portion || !!pair.trial.tempo;
+      button('mouth').disabled = !bite.options().some((slot) => slot.index === pair.index);
       button('first-last').hidden = button('link').hidden = !portion || plan.count <= 1;
       const linked = peer === null;
       press(button('link'), linked);
@@ -173,9 +174,11 @@
           list.disabled = choices.length < 2;
         }
       }
-      const label = portion
-        ? t('선택한 한입', 'Selected bite')
-        : t('식사 전체 · 한입 크기 미상', 'Whole meal · no bite size');
+      const label = pair.trial.tempo
+        ? t('한 끼 전체', 'Whole meal')
+        : portion
+          ? t('선택한 한입', 'Selected bite')
+          : t('식사 전체 · 한입 크기 미상', 'Whole meal · no bite size');
       const weight =
         Math.abs(pair.a.amount - pair.b.amount) < 1e-7
           ? fmt(pair.a.amount)
@@ -186,7 +189,7 @@
       button('first-last').disabled = !bite
         .options()
         .find((s) => s.index === pair.index)
-        .list.some((x) => x.i === 0);
+        ?.list.some((x) => x.i === 0);
       for (let i = 0; i < 6; i++) press(button('site-' + i), site === i);
       press(button('natural'), natural);
       tag(button('zoom'), [t('몸통', 'Trunk'), t('장기', 'Organ'), t('전신', 'Body')][depth]);
@@ -202,7 +205,8 @@
     }
     function open(trial, ordinal, speed, saved = null) {
       if (!F.available(trial, bite.selection())) return false;
-      let selection = bite.selection();
+      let selection = trial.tempo ? S.MealTempo.selection(trial) : bite.selection();
+      if (trial.tempo && bite.selection()?.index !== selection.index) bite.select(selection.index);
       if (ordinal != null) {
         const i = ordinal === -1 ? selection.plan.count - 1 : ordinal - 1;
         if (
@@ -341,9 +345,11 @@
       for (const k of body) {
         title(
           k,
-          pair.plan.mapped
-            ? t('한입 ', 'Bite ') + (pair[k].i + 1) + '/' + pair.plan.count
-            : t('식사 전체', 'Whole meal'),
+          pair.trial.tempo
+            ? (k === 'a' ? pair.trial.tempo.first : pair.trial.tempo.second) + t('분 식사', ' min meal')
+            : pair.plan.mapped
+              ? t('한입 ', 'Bite ') + (pair[k].i + 1) + '/' + pair.plan.count
+              : t('식사 전체', 'Whole meal'),
         );
       }
       tag(

@@ -55,6 +55,7 @@
     return `<section class="wmb" id="wmb-header">
     <div><b>${t('식후 6시간', 'After breakfast')}</b><small id="wmb-count"></small></div>
     <div id="wmb-sub"></div>
+    ${S.MealTempoView.panel(t)}
     ${S.MotionSipView.panel(t)}
     ${S.MotionBiteView.panel(t)}
     ${S.BiteTraceView.panel(t)}
@@ -278,6 +279,19 @@
         'A는 앉기 · B는 ' + o.interval + '분마다 ' + o.duration + '분 걷기',
         'A sits · B walks ' + o.duration + ' min every ' + o.interval + ' min',
       );
+    }
+    if (trial.tempo) {
+      const { first, second } = trial.tempo;
+      flag.textContent = t('먹는 시간', 'Meal duration');
+      q('header').querySelector('b').textContent = t('같은 한 끼', 'Same meal');
+      q('count').textContent = 'A ' + first + t('분', ' min') + ' · B ' + second + t('분', ' min');
+      q('sub').textContent = t('시작 시각과 영양량 고정 · 모의값', 'Matched start and nutrients · simulated');
+      q('hint').textContent = t(
+        '다른 식사, 운동과 배뇨 시각은 같습니다.',
+        'Other meals, activities and voids occur at the same times.',
+      );
+      if (q('dock'))
+        q('dock').querySelector('.wmb-heading b').textContent = t('비교 조건 전환', 'Switch comparison');
     }
     const menu = host.querySelector('#wmv-break-bout');
     menu.disabled = !walks.length;

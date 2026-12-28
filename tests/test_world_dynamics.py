@@ -265,6 +265,10 @@ def test_reference_gait_geometry_and_contact() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_gait.cjs"))], check=True, timeout=60)
 
 
+def test_meal_duration_intervention_keeps_nutrients_clocks_and_withdrawals_matched() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_meal_tempo.cjs"))], check=True, timeout=120)
+
+
 def test_every_bite_partitions_the_same_paired_meal_and_renal_balance() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_bite_trace.cjs"))], check=True, timeout=120)
 
