@@ -18,6 +18,10 @@ for (const [utterance, key, steps] of [
   ['오른쪽 신장 맥파 보여줘', 'chest', ['pulse-open-38']],
   ['몸의 반응 보여줘', 'state', ['rx-open']],
   ['Show body response', 'state', ['rx-open']],
+  ['배뇨 과정을 보여줘', 'state', ['vo-open']],
+  ['소변 흐름 보기', 'state', ['vo-open']],
+  ['Show urine flow', 'state', ['vo-open']],
+  ['Open void replay', 'state', ['vo-open']],
   ['습도 비교해줘', 'state', ['ht-open', 'ht-mode-compare']],
   ['두 환경 비교해줘', 'state', ['ht-open', 'ht-mode-compare']],
   ['Compare climates', 'state', ['ht-open', 'ht-mode-compare']],
@@ -183,6 +187,14 @@ for (const [text, minute, events] of [
   ['20분 걷고 심폐 보기', 20, [['walk', 0]]],
   ['walk 15 min, then show the lungs', 15, [['walk', 0]]],
   ['drink 250 ml of water, 20 min later, show bladder', 20, [['water', 0]]],
+  ['Eat a box of Choco Pies then pee after one hour, show void replay', 80, [['meal', 0], ['void', 80]]],
+  ['Eat a box of Choco Pies and pee one hour later, show urine flow', 80, [['meal', 0], ['void', 80]]],
+  ['Eat a box of Choco Pies, wait for one hour, pee, show urine flow', 80, [['meal', 0], ['void', 80]]],
+  ['초코파이 한 상자 먹고 한 시간 기다렸다가 소변, 배뇨 과정 보여줘', 80, [['meal', 0], ['void', 80]]],
+  ['소변 보고 30분 뒤 방광 보여줘', 30, [['void', 0]]],
+  ['Pee, then 30 min later, show bladder', 30, [['void', 0]]],
+  ['Pee then wait 1 hour, show bladder', 60, [['void', 0]]],
+  ['Drink 200 ml of water and void 50% after 30 minutes, show urine flow', 30, [['water', 0], ['void', 30]]],
 ]) {
   const request = camera(text);
   assert.equal(at(text), null);

@@ -177,6 +177,9 @@
         .replace(/(\d+)\s*시\s*반/g, '$1시 30분')
         .replace(/(?<![\d.])1\s*회\s*(?:호흡량|환기량)/g, '일회호흡량')
         .replace(/한숨도\s*(?:못|안)\s*(?:잤|자)|밤(?:을\s*)?새(?:웠|고|면|서)|밤샘/g, '수면 0시간')
+        // An explicit wait introduces the next event, including a
+        // bare Korean "소변" at the end of a short schedule.
+        .replace(/(\d+(?:\.\d+)?\s*(?:분|시간))\s*(?:동안\s*)?기다(?:렸다가|리고|린\s*(?:뒤|후)(?:에)?)/g, '$1 뒤 ')
         // An explicit time followed by the bare noun is common in terse
         // schedules. Do not reinterpret "소변량" or the rest verb "쉬다".
         .replace(/(\d+(?:\.\d+)?\s*(?:분|시간)\s*(?:후|뒤)(?:에)?\s*)소변(?=\s*(?:[?!.,]|$))/g, '$1배뇨')
@@ -545,7 +548,7 @@
         const before = text.slice(0, q.i);
         if (
           /^\s*(?:정도\s*)?(?:이?후|뒤|있다가|지나서|later|after\b|from now)/.test(tail) ||
-          (/\b(?:after|in)\s*$/.test(before) && !/^\s*(?:of|동안)/.test(tail))
+          (/\b(?:after|in|wait(?:\s+for)?)\s*$/.test(before) && !/^\s*(?:of|동안)/.test(tail))
         )
           q.type = 'delay';
       }
@@ -739,6 +742,18 @@
     // A trailing rest/readout after eating is measured from completion.
     // Bare "쉬" means rest here. "쉬를 하다" creates a separate void.
     const tailDelay = values.findLast((q) => q.type === 'delay' && q.i >= last.j);
+    // A delay attached directly to an English void verb schedules
+    // that void even if a camera or metric follows. Keep a separate
+    // clause ("pee, then 30 minutes later ...") as an observation.
+    if (
+      last.kind === 'void' &&
+      tailDelay &&
+      /^(?:void(?:ed|ing)?|pee(?:d|ing)?|urinat(?:e|ed|ing))$/.test(last.word) &&
+      /^\s*(?:\d+(?:\.\d+)?\s*%\s*)?(?:after|in)?\s*$/.test(text.slice(last.j, tailDelay.i)) &&
+      (/\b(?:after|in)\s*$/.test(text.slice(0, tailDelay.i)) ||
+        /^\s*(?:later|from now)\b/.test(text.slice(tailDelay.j)))
+    )
+      return null;
     const restAfterIntake =
       ['meal', 'water', 'coffee'].includes(last.kind) &&
       tailDelay &&
@@ -747,7 +762,9 @@
       );
     // The body camera is an observation too. A final delay belongs
     // to this readout even if no numeric metric was named.
-    if (!inspectBody && !restAfterIntake && !focusWords.some(([, pattern]) => pattern.test(text))) return null;
+    const wait = tailDelay && /\bwait(?:\s+for)?\s*$/.test(text.slice(0, tailDelay.i));
+    if (!inspectBody && !wait && !restAfterIntake && !focusWords.some(([, pattern]) => pattern.test(text)))
+      return null;
     const asksMetric = (s) => focusWords.some(([, pattern]) => pattern.test(s));
     // A reading after a completed clause has its own clock. In
     // "물을 마시고 9시에 소변량", moving the drink to 9 changes both
