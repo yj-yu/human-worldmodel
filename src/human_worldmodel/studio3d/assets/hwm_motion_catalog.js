@@ -5,7 +5,7 @@
   const C = S.DepthCatalog;
   function path(hash) {
     return (
-      /^#world\/motion(?:\/compare(?:\/evidence)?)?\/layers\/(FJ\d{1,6}M?|lung-(?:left|right)-(?:upper|middle|lower))$/.exec(
+      /^#world\/motion(?:\/compare(?:\/(?:evidence|breaks))?)?\/layers\/(FJ\d{1,6}M?|lung-(?:left|right)-(?:upper|middle|lower))$/.exec(
         hash,
       )?.[1] ?? null
     );

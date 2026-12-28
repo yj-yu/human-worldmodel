@@ -999,6 +999,7 @@
     ['state', ['readout-sleep'], '수면지표|커피지표|카페인지표|sleep readings|sleep signals'],
     ['state', ['mv-open','mv-duo-open','mv-split'], '두전신분할|두몸분할|전신분할비교|split both bodies|split two bodies'],
     ['state', ['mv-open','mv-split'], '전신분할|근육과골격비교|골격과근육비교|근육과뼈비교|근육뼈비교|레이어분할|보행레이어비교|split layers|split anatomy|compare muscle and bone|compare muscles and bones'],
+    ['state', ['mv-open','mv-duo-breaks-open'], '식후걷기비교|식후걷기실측비교|식후걷기|식후6시간|30분마다2분걷기|식후30분마다2분걷기|식후30분마다2분걷기실측비교|식후인슐린비교|식후혈당비교|식후걷기와앉기비교|walking breaks|post-meal walking|postmeal walking|meal breaks|compare walking breaks|walking after meals|compare post-meal walking'],
     ['state', ['mv-open','mv-duo-study-open'], '보행실측비교|전신실측비교|실측보행비교|트레드밀실측|걷기실측비교|보행연구비교|실측심박비교|compare with treadmill data|treadmill study|measured walking comparison|compare measured pulse'],
     ['state', ['mv-open','mv-duo-open'], '전신비교|두전신비교|보행비교|보행속도비교|전신속도비교|걷기비교|달리기비교|걸음비교|두몸비교|두전신|body comparison|walking comparison|compare motion|compare walking|compare speeds|compare both bodies|compare two bodies|compare walking speeds'],
     ['state', ['mv-open','mv-duo-omit'], '휴식과비교|걷지않은경우와비교|운동없이비교|쉬었을때와비교|compare with rest|compare against rest|compare to rest|without exercise'],
@@ -1103,6 +1104,8 @@
   }
   function bodyRequest(input) {
     if (typeof input !== 'string' || input.length > (S.ScenarioPrompt?.MAX_LENGTH ?? 480)) return null;
+    const detail = S.MealBreaks?.request?.(input);
+    if (detail) return { text: '', view: bodyNames.get('식후걷기비교'), detail };
     const line = input
       .trim()
       .replace(/[.!?。！？]+$/u, '')
@@ -1798,7 +1801,7 @@
       const first = fields[0];
       return first ? first.at + Math.floor(first.duration / 2) : null;
     }
-    function showBody(view) {
+    function showBody(view, detail) {
       // Resolve only names in the closed list. A plan suggested by a local
       // model cannot supply commands to the stage.
       if (!knownViews.has(view)) return;
@@ -1811,7 +1814,7 @@
       if (st.pair) command('pair');
       st.labels = true;
       command('preset-' + view.key);
-      for (const k of view.steps) command(k);
+      for (const k of view.steps) command(k, undefined, detail);
       if (
         view.steps.some((k) => k === 'tract-before' || k === 'tract-after') &&
         !st.result.current.samples.some((s) => s.at === st.minute)
@@ -1941,7 +1944,7 @@
           $('prompt').value = '';
           message('');
           if (at !== st.minute) setTime(at);
-          return showBody(body.view);
+          return showBody(body.view, body.detail);
         }
       }
       const home =
@@ -2793,7 +2796,7 @@
         message(fallback);
       }
     }
-    function command(k, node) {
+    function command(k, node, detail) {
       if (S.LiveMotionView.active(st) && (k === 'play' || k === 'speed')) k = 'mv-' + k;
       if (k === 'region-thermal' || k === 'detail-thermal') return command('ht-open');
       if (k === 'ht-wide') return command('expand');
@@ -2990,7 +2993,7 @@
         setTime(st.result.effects[st.metric][k === 'impact' ? 'impact' : 'max']);
       else if (k === 'pancreas-study' && S.Pancreas.keys.includes(st.part?.key))
         panels.open('challenge-lab', { pancreas: true, structure: st.part.key });
-      else if (stage.command(k, node?.dataset?.reading)) {
+      else if (stage.command(k, node?.dataset?.reading, detail)) {
         if (k === 'ht-open' && st.metric !== 'evap') metric('evap', false);
         else if ((k === 'tu-open' || k === 'ol-open') && st.metric !== 'glucose') metric('glucose', false);
         else if (k === 'ga-open' && st.metric !== 'ventilation') metric('ventilation', false);
@@ -3077,6 +3080,7 @@
       else if (el.closest('#w-outlook')) outlook.input(el);
       else if (el.closest('.w-event')) onEdit(el);
       else if (el === $('prompt')) message('');
+      else if (el.hasAttribute('data-meal-quantity')) return;
       else {
         if (['w-stride-position', 'w-reach-position', 'w-sequence-position'].includes(el.id)) play(false);
         stage.slider(el);
@@ -3084,6 +3088,7 @@
     });
     host.addEventListener('change', (e) => {
       const el = e.target;
+      if (el.hasAttribute('data-meal-quantity')) return stage.slider(el);
       if (el.type === 'file') panels.file(el);
       if (el.matches('[data-opacity]')) {
         $('layers').innerHTML = Stage.layers(st);
@@ -3093,6 +3098,10 @@
     });
     host.addEventListener('keydown', (e) => {
       if (e.isComposing || e.defaultPrevented) return;
+      if (e.target?.hasAttribute?.('data-meal-quantity')) {
+        if (e.key === 'Enter') e.target.blur();
+        return;
+      }
       if ($('dialog').open && $('labs') && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const lab = S.WorldLabs.shortcut(e.key, e.shiftKey);
         if (lab) {
@@ -3472,7 +3481,7 @@
                 '#world/oxygen',
                 '#world/response', '#world/label',
                 '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
-                '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers',
+                '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers', '#world/motion/compare/breaks', '#world/motion/compare/breaks/layers',
                 ...S.GasView.routes, ...S.TubuleView.routes,
                 '#world/thermal',
                 '#world/thermal/fan',
@@ -3607,7 +3616,7 @@
       const pin = motion?.split?.pin;
       const layers = 'layers' + (pin?.named ? '/' + pin.key : '');
       const followed = motion?.comparison
-        ? (motion.comparison.evidence ? 'compare/evidence' : 'compare') + (motion.split ? '/' + layers : '')
+        ? (motion.comparison.breaks ? 'compare/breaks' : motion.comparison.evidence ? 'compare/evidence' : 'compare') + (motion.split ? '/' + layers : '')
         : motion?.split ? layers : motion?.support
         ? 'foot/' + (motion.support.side === 'R' ? 'right' : 'left') + (motion.support.prediction ? '/predict' : '')
         : motion?.following?.key;
@@ -3657,7 +3666,7 @@
               '#world/oxygen',
               '#world/response', '#world/label',
               '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
-              '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers',
+              '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers', '#world/motion/compare/breaks', '#world/motion/compare/breaks/layers',
               ...S.GasView.routes, ...S.TubuleView.routes,
               '#world/thermal',
               '#world/thermal/fan',
@@ -3725,9 +3734,12 @@
           const split = base.endsWith('/layers');
           const mode = split ? base.slice(0, -7) : base;
           if (!split && motion?.split) command('mv-split-off');
-          if (mode === 'motion/compare/evidence') {
+          if (mode === 'motion/compare/breaks') {
+            if (!motion?.comparison?.breaks) command('mv-duo-breaks-open');
+          } else if (mode === 'motion/compare/evidence') {
             if (!motion?.comparison?.evidence) command('mv-duo-study-open');
           } else if (mode === 'motion/compare') {
+            if (motion?.comparison?.breaks) command('mv-duo-breaks');
             if (motion?.comparison?.evidence) command('mv-duo-evidence');
             if (!stage.liveState()?.comparison) command('mv-duo-open');
           } else if (side) {

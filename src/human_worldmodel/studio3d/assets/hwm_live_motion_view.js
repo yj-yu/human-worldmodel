@@ -15,6 +15,7 @@
   const ic = (key, size = 16) => V.icon(key, size);
   const keys = ['hr', 'breaths', 'oxygen', 'cadence'];
   const rates = [0.25, 1, 4, 15, 60];
+  const studyRates = [...rates, 300, 900];
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const numerical = (row, meta, k) => row[k].toFixed(meta[k][2]);
   function trigger(t) {
@@ -46,6 +47,7 @@
       <b>${ic('walk')}<span>${t('실시간 전신', 'Body in motion')}</span></b>
       ${Split.title(t, button, ic)}
       <div id="wmv-labtitle">${t('평지 5분 · 내 설정', 'Level walk · 5 min')}</div>
+      <div id="wmv-break-title">${t('식후 6시간', 'Meals · 6h')}</div>
       <select id="wmv-bout" aria-label="${t('운동 구간 선택', 'Select exercise')}"></select>
       ${button('fit', t('시점 초기화 (0)', 'Reset camera (0)'), ic('reset'))}
       ${button('wide', t('화면 확장 또는 복귀', 'Toggle expanded view'), ic('focus'))}
@@ -92,7 +94,7 @@
       ['airL', t('환기', 'Air moved')],
       ['steps', t('걸음', 'Steps')],
     ];
-    return `${Compare.board(t)}${U.board(t, button)}${F.board(t, button)}<div class="wmv-row"><b>${t('현재 상태', 'Current state')}</b><small>${t('모의값', 'Simulated')}</small></div>
+    return `${button('duo-breaks-open', t('식후 6시간 걷기 비교', 'Compare six hours after breakfast'), ic('walk', 14) + ' ' + t('식후 걷기와 앉기', 'Meals and walking breaks'))}${Compare.board(t)}${U.board(t, button)}${F.board(t, button)}<div class="wmv-row"><b>${t('현재 상태', 'Current state')}</b><small>${t('모의값', 'Simulated')}</small></div>
    <div id="wmv-title" class="wmv-row">
     <select id="wmv-signal" aria-label="${t('그래프에 표시할 지표', 'Quantity to plot')}">${Object.entries(m)
       .map(([k, v]) => `<option value="${k}">${v[0]}</option>`)
@@ -205,11 +207,11 @@
     function select(next, when = null, pair = duo.snapshot()) {
       index = next;
       range = session.windowFor(index);
-      const avail = S.MotionCompare.allowed(run.events[index]);
+      const avail = !!pair?.trial || S.MotionCompare.allowed(run.events[index]);
       ctl('duo').hidden = !avail;
       if (avail && pair) {
         const option = pair.index === index ? pair.option : null;
-        duo.configure(run, session, index, option, pair.key, pair.evidence);
+        duo.configure(run, session, index, option, pair.key, pair.evidence, pair.trial);
         range.to = duo.model().to;
       } else duo.clear();
       const { from, to, bout, zero } = range;
@@ -224,7 +226,7 @@
         ctl('at-' + offset).disabled = zero + offset < from || zero + offset > to;
       }
       seconds = clamp(when ?? (bout ? zero - 6 : 60 * st.minute), from, to);
-      strip = P.strip(ui('ticks'), session, from, to);
+      strip = P.strip(ui('ticks'), pair?.trial ? duo.model().peer : session, from, to);
       drawPlot();
       updateMinute();
     }
@@ -240,14 +242,19 @@
       source = st.result.current;
       run = source;
       const selectEl = ui('bout');
-      if (pair?.evidence) {
+      if (pair?.breaks) {
+        const trial = S.MealBreaks.trial(source.person, pair.breaks.options);
+        run = trial.a;
+        pair = { ...pair, trial };
+        preferred = null;
+      } else if (pair?.evidence) {
         const trial = S.PacePair.trial(source.person, pair.evidence.pair);
         run = trial.run;
         pair = { ...pair, index: 0, option: trial.option };
         preferred = 0;
       }
-      selectEl.disabled = !!pair?.evidence;
-      session = M.compile(run);
+      selectEl.disabled = !!(pair?.evidence || pair?.trial);
+      session = pair?.trial ? S.SitMotion.compile(run) : M.compile(run);
       selectEl.replaceChildren();
       for (const b of session.bouts) {
         const e = run.events[b.index];
@@ -485,7 +492,7 @@
       } else if (source !== st.result.current) {
         st.motion = false;
         if (originalDay) {
-          originalDay = { seconds: 60 * st.minute };
+          originalDay = { seconds: 60 * st.minute, speed: originalDay.speed };
           init(0, seconds);
         } else init(undefined);
       } else if (!originalDay && st.minute !== Math.floor(seconds / 60)) setDay(st.minute);
@@ -498,9 +505,18 @@
       sceneKey = key;
       row = session.frame(seconds, layer === 'muscle');
       const state = row.state;
-      tag('time', P.time(run, seconds, true).slice(originalDay ? 3 : 0));
-      tag('phase', (duo.active() ? 'A · ' : '') + phase());
-      tag('delta', range.bout ? t('종료 ', 'Stop ') + P.delta(seconds - range.zero) : '');
+      const meal = duo.model()?.trial;
+      tag('time', P.time(run, seconds, true).slice(originalDay && !meal ? 3 : 0));
+      tag(
+        'phase',
+        meal
+          ? t('식후 경과 ', 'Since meal ') + P.time({ ...run, start: 0 }, seconds, true)
+          : (duo.active() ? 'A · ' : '') + phase(),
+      );
+      tag(
+        'delta',
+        meal ? t('모의값', 'Model') : range.bout ? t('종료 ', 'Stop ') + P.delta(seconds - range.zero) : '',
+      );
       for (const key of ['second', 'graph']) {
         ui(key).value = String(seconds);
         ui(key).setAttribute('aria-valuetext', P.time(run, seconds, true));
@@ -670,7 +686,7 @@
     function fit() {
       st.view = {
         ...S.Footing.home(),
-        yaw: follow.selected()?.yaw ?? (layer === 'chest' ? -0.15 : -0.55),
+        yaw: follow.selected()?.yaw ?? (layer === 'chest' ? -0.15 : duo.model()?.trial ? -0.86 : -0.55),
         ...(sole.side() ? sole.home() : {}),
       };
       st.focus = -1;
@@ -766,19 +782,67 @@
       drawPlot();
     }
     // A study changes neither the editable schedule nor its selected minute.
-    // Only this view traverses the eight-minute experiment.
+    // Only this view traverses a temporary comparison.
+    function enterBreaks(options = {}, when, signal) {
+      st.motion = false;
+      const now = duo.snapshot();
+      if (!originalDay) {
+        originalDay = { seconds, index, comparison: now, speed };
+        follow.set(null);
+        sole.set(null);
+      }
+      const first = !now?.breaks;
+      if (first) speed = 1;
+      init(null, when ?? 60 * (options.interval ?? 30) + (options.duration === 1 ? 30 : 75), {
+        breaks: { options },
+        key: signal ?? (now?.breaks ? now.key : 'insulin'),
+      });
+      if (first) {
+        board.parentElement.scrollTop = 0;
+        fit();
+        actions.layersChanged();
+      }
+    }
+    function changeBreaks(el) {
+      const current = duo.snapshot();
+      if (!current?.breaks || !el.id.startsWith('wmv-break-')) return false;
+      const k = el.id.slice('wmv-break-'.length).replace(/^(?:num|side)-/, '');
+      if (el.type === 'number' && (!Number.isFinite(el.valueAsNumber) || !el.validity.valid)) {
+        el.value = host.querySelector('#wmv-break-' + k).value;
+        return true;
+      }
+      if (k === 'bout') {
+        const bout = duo.model().trial.walks[Number(el.value)];
+        if (bout) seek(60 * bout.at + 15);
+        return true;
+      }
+      if (!Object.hasOwn(S.MealBreaksView.inputs(t), k) || !Number.isFinite(el.valueAsNumber)) return false;
+      const value = el.valueAsNumber / (k === 'gi' ? 100 : 1);
+      const options = current.breaks.options;
+      if (options[k] !== value) {
+        let when = seconds;
+        if (k === 'interval') {
+          const index = duo.info().breaks.index;
+          const first = Math.min(index + 1, Math.floor((360 - options.duration) / value));
+          when = 60 * value * first + 15;
+        }
+        enterBreaks({ ...options, [k]: value }, when, current.key);
+      }
+      return true;
+    }
     function enterStudy(pair = 'primary') {
       st.motion = false;
       const now = duo.snapshot();
       const switching = !!originalDay;
       if (!switching) {
-        originalDay = { seconds, index, comparison: now };
+        originalDay = { seconds, index, comparison: now, speed };
         follow.set(null);
         sole.set(null);
       }
       const evidence = { pair, band: now?.evidence?.band ?? 'middle' };
-      init(0, switching ? seconds : 225, { evidence, key: now?.key ?? 'hr' });
-      if (!switching) {
+      if (now?.breaks) speed = 1;
+      init(0, switching && !now?.breaks ? seconds : 225, { evidence, key: now?.key ?? 'hr' });
+      if (!switching || now?.breaks) {
         board.parentElement.scrollTop = 0;
         fit();
         actions.layersChanged();
@@ -789,6 +853,7 @@
       if (!previous) return;
       st.motion = false;
       originalDay = null;
+      speed = previous.speed ?? 1;
       init(previous.index, when ?? previous.seconds, restore ? previous.comparison : null);
       board.parentElement.scrollTop = 0;
       fit();
@@ -862,7 +927,7 @@
     }
     function slider(el) {
       if (!active(st) || !el.id?.startsWith('wmv-')) return false;
-      if (divider.slider(el) || duo.slider(el, seek)) {
+      if (changeBreaks(el) || divider.slider(el) || duo.slider(el, seek)) {
         frameSelection();
         st.motion = false;
         sceneKey = '';
@@ -886,7 +951,7 @@
       return true;
     }
 
-    function command(key) {
+    function command(key, detail) {
       if (!active(st)) return false;
       if (key === 'motion') key = 'mv-play';
       if (key === 'home') key = 'mv-fit';
@@ -895,8 +960,10 @@
       if (k === 'play') {
         if (seconds >= range.to) seek(range.bout ? range.zero - 6 : range.from);
         st.motion = !st.motion;
-      } else if (k === 'speed') speed = rates[(rates.indexOf(speed) + 1) % rates.length];
-      else if (k === 'back') actions.command('preset-state');
+      } else if (k === 'speed') {
+        const choices = duo.model()?.trial ? studyRates : rates;
+        speed = choices[(choices.indexOf(speed) + 1) % choices.length];
+      } else if (k === 'back') actions.command('preset-state');
       else if (k === 'wide') actions.command('expand');
       else if (k === 'split' || k === 'split-off') split(k === 'split');
       else if (k === 'split-find' && divider.active()) {
@@ -908,9 +975,16 @@
         frameSelection();
         sceneKey = '';
         if (k === 'split-clear' || k === 'split-focus') actions.layersChanged();
+      } else if (k === 'duo-breaks-open') enterBreaks(detail?.options, undefined, detail?.signal);
+      else if (k === 'duo-break-reset' && duo.model()?.trial) enterBreaks({}, 1875, duo.snapshot().key);
+      else if (k === 'duo-breaks' || k === 'duo-break-return') {
+        if (duo.model()?.trial) {
+          leaveStudy();
+          actions.layersChanged();
+        } else enterBreaks();
       } else if (k === 'duo-study-open') enterStudy();
       else if (k === 'duo-evidence') {
-        if (originalDay) {
+        if (originalDay && !duo.model()?.trial) {
           leaveStudy();
           actions.layersChanged();
         } else enterStudy();

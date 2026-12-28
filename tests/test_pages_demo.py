@@ -190,7 +190,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "hand.html", reports / "oxygen.html", reports / "thermal.html",
         reports / "scapula.html", reports / "void.html", reports / "gas.html",
         reports / "clamp.html", reports / "tracer.html", reports / "recovery.html",
-        reports / "pressure.html", reports / "pace.html", reports / "index.html",
+        reports / "pressure.html", reports / "pace.html", reports / "sitting.html",
+        reports / "incline.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -3799,6 +3800,70 @@ def test_world_finds_and_isolates_anatomy_without_resetting_the_day(staged_page)
     assert page.url == pair + "/FJ3365"
     assert live()["seconds"] == 294
     assert live()["comparison"]["option"] == {"kind": "walk", "amount": 3.5}
+    assert not [u for u in requests if not u.startswith(f"blob:{base}")]
+
+
+def test_world_meal_breaks_keeps_trial_and_counterfactual_separate_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1472, "height": 942})
+    url = base + "#world/motion/compare/breaks"
+    page.goto(url, wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wmb-observed:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    page.wait_for_function(api + ".liveMotion?.comparison?.breaks")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def pair():
+        return page.evaluate(api + ".liveMotion.comparison")
+
+    def tap(k):
+        page.locator(f'#hwm-world [data-w="mv-duo-break-{k}"]:visible').first.click()
+
+    def set_number(k, n):
+        editor = page.locator(f"#wmv-break-num-{k}")
+        editor.fill(str(n))
+        editor.press("Enter")
+        return float(editor.input_value())
+
+    initial = pair()["breaks"]
+    minute = page.evaluate(api + ".minute")
+    assert initial["count"] == 11 and initial["posture"] == "walk" and initial["leftPosture"] == "seated"
+    assert initial["reference"] == 4.32 and initial["options"]["speed"] == 5
+    assert page.locator(".w-time").is_hidden() and page.locator("#w-events").is_hidden()
+    assert page.locator('#wmb-board a[href="./research/sitting.html"]').count()
+    observed = page.locator("#wmb-observed").inner_text()
+    for key, value in dict(interval=45, duration=4, grade=5.5, speed=3.6, carbs=128, gi=50).items():
+        assert set_number(key, value) == value
+    assert set_number("duration", 27) == 4
+    page.locator("#wmv-break-side-grade").press("ArrowRight")
+    page.wait_for_function(api + ".liveMotion.comparison.breaks.options.grade===6")
+    edited = pair()["breaks"]
+    assert edited["count"] == 7 and edited["reference"] == 3.6
+    assert edited["options"]["gi"] == 0.50
+    assert edited["changes"]["insulin"] == pytest.approx(-4.28989261)
+    assert edited["changes"]["glucose"] == pytest.approx(-0.86143998)
+    assert page.locator("#wmb-observed").inner_text() == observed
+    tap("walk")
+    tap("reset")
+    assert pair()["breaks"]["options"] == initial["options"]
+    page.set_viewport_size({"width": 390, "height": 844})
+    for sel in ("#wmv-layers", "#wcmp-panels", "#wmb-board", "#wmb-person"):
+        assert page.locator(sel).evaluate("el=>el.scrollWidth<=el.clientWidth+1 && el.clientWidth>0")
+    page.set_viewport_size({"width": 1472, "height": 942})
+    tap("return")
+    assert not pair() and page.url == base + "#world/motion"
+    assert page.evaluate(api + ".minute") == minute and page.locator("#wmb-dock").is_hidden()
+    page.locator('[data-w="mv-back"]:visible').first.click()
+    page.fill("#w-prompt", "식사 후 45분마다 3분씩 시속 4km로 경사 5% 걷고 혈당 비교해줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(api + ".liveMotion?.comparison?.breaks?.count===7")
+    assert pair()["breaks"]["options"]["grade"] == 5
+    assert page.locator("#wmv-duo-fast").input_value() == "glucose"
     assert not [u for u in requests if not u.startswith(f"blob:{base}")]
 
 

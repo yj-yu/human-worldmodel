@@ -1,0 +1,2 @@
+// Derived from Peddie et al. 2021, S1 Data, CC BY 4.0. See tools/evidence/MEAL_BREAKS.md.
+(globalThis.HWMStudio ||= {}).MealBreakEvidence = {"n":18,"insulin":{"observed_percent":[-26.65676826,-37.7460301,-14.51774375],"model_percent":[-6.23681636,-6.58588941,-5.93866981],"calibrated_minus_mean":[0.00010549,-0.51631206,0.35331201]},"glucose":{"observed_percent":[-2.98551103,-6.49241475,1.01854204],"model_percent":[-1.23499589,-1.27094333,-1.20596582],"calibrated_minus_mean":[-0.01755056,-0.04913086,0.0428997]}};

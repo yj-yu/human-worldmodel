@@ -5,6 +5,7 @@
   const M = S.MotionCompare,
     T = S.PacePair,
     E = S.PacePairView,
+    X = S.MealBreaksView,
     P = S.LiveMotionPlot,
     V = S.WorldView;
   const button = (key, label, html = label) => V.btn('mv-duo-' + key, label, html);
@@ -57,7 +58,7 @@
           label,
         ),
       )
-      .join('')}${E.choices(t)}<small>km/h</small>
+      .join('')}${E.choices(t)}${X.quick(t)}<small>km/h</small>
    </div>
   </div>`;
   }
@@ -65,8 +66,8 @@
     const clear = t('한 몸으로 돌아가기', 'Back to one body');
     const speed = t('B의 속도', 'Speed in B');
     return `<div id="wcmp-board" hidden>
-   <header><b>${t('두 전신 비교', 'Compare motion')}</b>${button('evidence', t('공개 실측 집단과 비교', 'Compare with public observations'), t('실측 비교', 'Study'))}${button('close', clear, V.icon('close'))}</header>
-   ${E.header(t)}<div class="wcmp-personal">
+   <header><b>${t('두 전신 비교', 'Compare motion')}</b>${button('breaks', t('식후 걷기와 앉아 있기 비교', 'Compare walking breaks after breakfast'), t('식후 걷기', 'Meals'))}${button('evidence', t('공개 실측 집단과 비교', 'Compare with public observations'), t('실측 비교', 'Study'))}${button('close', clear, V.icon('close'))}</header>
+   ${E.header(t)}${X.header(t)}<div class="wcmp-personal">
    <div class="wcmp-summary"><span>A</span><strong id="wcmp-a-info"></strong><small>${t('원래 일정', 'Original')}</small></div>
    <div class="wcmp-summary"><span>B</span><strong id="wcmp-b-info"></strong><small>${t('변경한 조건', 'Alternative')}</small></div>
    <div id="wcmp-method">${Object.entries(kinds(t))
@@ -82,7 +83,7 @@
    <div class="wcmp-readout">${['a', 'b', 'delta'].map((k, i) => `<div><small>${['A', 'B', 'B − A'][i]}</small><b id="wcmp-${k}-now"></b></div>`).join('')}</div>
    <div class="wcmp-graph"><div id="wcmp-plot"></div><input type="range" id="wmv-duo-seek" step=".1" aria-label="${t('두 곡선의 시각', 'Time on both curves')}"></div>
    <div class="wcmp-endpoints"><span id="wcmp-from"></span><small id="wcmp-unit"></small><span id="wcmp-to"></span></div>
-   ${E.board(t)}<div class="wcmp-personal"><div id="wcmp-jump">${button('zero', t('종료', 'Stop'))}${button('half', '+30' + t('분', 'm'))}${button('hour', '+1h')}${button('two', '+2h')}</div>
+   ${E.board(t)}${X.board(t)}<div class="wcmp-personal"><div id="wcmp-jump">${button('zero', t('종료', 'Stop'))}${button('half', '+30' + t('분', 'm'))}${button('hour', '+1h')}${button('two', '+2h')}</div>
    <div class="wcmp-window"><p id="wcmp-interval"></p>${button('range', t('그래프 시간 범위 전환', 'Change chart time range'), '<span id="wcmp-window"></span>')}</div>
    <div class="wcmp-table" role="group" aria-label="${t('비교할 수치', 'Quantities')}">
      <div><small>${t('지표 선택', 'Select')}</small><b>A</b><b>B</b><b>B − A</b></div>
@@ -121,6 +122,7 @@
       b = x(m.stop);
     el.innerHTML = `<svg viewBox="0 0 320 108" preserveAspectRatio="none" aria-hidden="true">
      <rect x="${a}" y="3" width="${b - a}" height="100" fill="#8eafcd" opacity=".096"/>
+     ${m.trial ? X.bands(m.trial, x, span) : ''}
      ${study ? `<rect x="${x(T.span[0])}" width="${x(T.span[1]) - x(T.span[0])}" y="3" height="100" fill="#be9bff" opacity=".17"/><path d="M${x(T.span[0])} 3V103 M${x(T.span[1])} 3V103" stroke="#cfbaff" stroke-dasharray="2 3"/>` : ''}
      <path d="M0 24H320M0 54H320M0 84H320" stroke="#345268" opacity=".51" stroke-dasharray="2 4"/>
      <path d="M${b} 3V104" stroke="#6c879d" stroke-dasharray="3 3"/>
@@ -182,8 +184,18 @@
       key = 'hr';
     }
     function setStudy(on) {
+      const meal = !!model?.trial;
+      root.dataset.meal = panel.dataset.meal = String(meal);
       root.dataset.study = panel.dataset.study = String(on);
       if (!q('board')) return;
+      press(btn('breaks'), meal);
+      say(btn('breaks'), meal ? t('내 일정', 'My day') : t('식후 걷기', 'Meals'));
+      btn('breaks').setAttribute(
+        'aria-label',
+        meal
+          ? t('내 일정으로 돌아가기', 'Return to my day')
+          : t('식후 걷기와 앉아 있기 비교', 'Compare walks after a meal'),
+      );
       const label = on ? t('내 일정', 'My day') : t('실측 비교', 'Study');
       say(btn('evidence'), label);
       const help = on
@@ -193,11 +205,14 @@
       btn('evidence').title = help;
       press(btn('evidence'), on);
       for (const el of [control('fast'), control('signal')]) {
-        for (const opt of el.options) opt.disabled = opt.hidden = on && !T.labels.includes(opt.value);
+        for (const opt of el.options)
+          opt.disabled = opt.hidden =
+            (on && !T.labels.includes(opt.value)) || (meal && ['steps', 'cadence'].includes(opt.value));
       }
     }
     function report() {
       if (study) E.render(host, t, study, key, means, meta);
+      if (model?.trial) X.render(host, t, model, key);
     }
     function clockLabel(s) {
       const value = P.time(day, s);
@@ -205,7 +220,7 @@
     }
     function plot() {
       const [name, unit] = meta[key];
-      const full = (wide ?? M.minute.includes(key)) || row?.seconds > model.stop + 180;
+      const full = !!model.trial || (wide ?? M.minute.includes(key)) || row?.seconds > model.stop + 180;
       span.to = full ? model.to : Math.min(model.to, model.stop + 180);
       handle.max = String(span.to);
       tag('to', clockLabel(span.to));
@@ -228,16 +243,17 @@
       cursor = graph(q('plot'), model, key, span, study);
       report();
     }
-    function configure(run, clock, index, option, signal, evidence) {
+    function configure(run, clock, index, option, signal, evidence, trial = null) {
       day = run;
       session = clock;
-      model = M.compile(run, clock, index, option);
+      model = trial ? M.breaks(trial, clock) : M.compile(run, clock, index, option);
       row = null;
       study = evidence ? { ...evidence } : null;
       means = study ? T.means(model) : null;
       setStudy(!!study);
       if (Object.hasOwn(meta, signal)) key = signal;
       if (study && !T.labels.includes(key)) key = 'hr';
+      if (trial && ['steps', 'cadence'].includes(key)) key = 'insulin';
       span = { from: model.from, to: model.to };
       show(true);
       const { event, option: mode, start, stop } = model;
@@ -249,6 +265,7 @@
         tag(side + '-title', display(effort));
         tag(side + '-info', display(effort));
       }
+      if (trial) tag('a-title', t('앉기', 'Sitting'));
       for (const k of Object.keys(names)) press(btn(k), mode.kind === k);
       for (const [k] of steps(t))
         press(
@@ -259,7 +276,7 @@
                 mode.amount === { slow: 3.5, brisk: 5.5, run: 9 }[k],
         );
       q('pace').hidden = mode.kind === 'rest';
-      if (mode.kind !== 'rest') {
+      if (!trial && mode.kind !== 'rest') {
         const input = control('speed');
         Object.assign(input, M.limits(event, mode.kind));
         input.value = String(mode.amount);
@@ -326,10 +343,16 @@
       const p = (r) =>
         r.item ? r.item.group.speed + ' km/h' : r.bout ? t('기준 자세', 'Reference pose') : names.rest;
       tag('poses', t('자세 기준', 'Pose reference') + ' · A ' + p(row.first) + ' · B ' + p(row.second));
+      if (model.trial) X.update(host, model, row, t);
       cursor(row);
     }
     function channel(next) {
-      if (!Object.hasOwn(meta, next) || (study && !T.labels.includes(next))) return false;
+      if (
+        !Object.hasOwn(meta, next) ||
+        (study && !T.labels.includes(next)) ||
+        (model?.trial && ['steps', 'cadence'].includes(next))
+      )
+        return false;
       key = next;
       wide = null;
       plot();
@@ -343,6 +366,13 @@
     }
     function command(k, seek) {
       if (!model) return false;
+      if (model.trial && k !== 'csv') {
+        if (k.startsWith('break-metric-')) return channel(k.slice('break-metric-'.length));
+        const time = k.startsWith('break-') ? X.jump(model.trial, row.seconds, k.slice(6)) : undefined;
+        if (!Number.isFinite(time)) return false;
+        seek(time);
+        return true;
+      }
       if (study) {
         if (k === 'study-middle' || k === 'study-older') {
           study.band = k.slice(6);
@@ -374,7 +404,7 @@
         const csv = model.exportCsv(key, span.from, span.to);
         S.WorldPanels.save(
           new Blob([csv], { type: 'text/csv;charset=utf-8' }),
-          (study ? 'treadmill-' + study.pair + '-' : 'motion-') + key + '.csv',
+          (model.trial ? 'meal-breaks-' : study ? 'treadmill-' + study.pair + '-' : 'motion-') + key + '.csv',
         );
         return true;
       }
@@ -389,7 +419,12 @@
       if (!model) return false;
       if (el === handle) seek(el.valueAsNumber);
       else if (el === control('speed')) {
-        if (!study && model.option.kind !== 'rest' && el.valueAsNumber !== model.option.amount)
+        if (
+          !study &&
+          !model.trial &&
+          model.option.kind !== 'rest' &&
+          el.valueAsNumber !== model.option.amount
+        )
           adjust(model.option.kind, el.valueAsNumber);
       } else if (el === control('signal') || el === control('fast')) return channel(el.value);
       else return false;
@@ -429,6 +464,7 @@
       if (!model || !row) return null;
       return {
         ...snapshot(),
+        ...(model.trial ? { breaks: X.info(model, row) } : {}),
         ...(means ? { windowMean: { ...means[key] } } : {}),
         left: { ...row.left },
         right: { ...row.right },
@@ -450,6 +486,7 @@
             key,
             index: model.index,
             ...(study ? { evidence: { ...study } } : {}),
+            ...(model.trial ? { breaks: { options: { ...model.trial.options } } } : {}),
           }
         : null;
     }

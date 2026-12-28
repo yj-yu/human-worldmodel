@@ -1,0 +1,263 @@
+/* The playhead belongs to a simulation, never to an observed participant.
+ * Keep study summaries immutable while the user edits the paired days. */
+(function (S) {
+  'use strict';
+  const M = S.MealBreaks;
+  const btn = (name, title, label = title) => S.WorldView.btn('mv-duo-break-' + name, title, label);
+  const fmt = (v, d = 1) => (v > 0 ? '+' : '') + v.toFixed(d).replace('-', '−');
+  const clock = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const labels = (t) => ({
+    insulin: t('인슐린', 'Insulin'),
+    glucose: t('혈당', 'Glucose'),
+  });
+  const stages = (t) => ({
+    seated: t('앉기', 'Sitting'),
+    rise: t('일어서기', 'Rising'),
+    lower: t('앉는 중', 'Sitting down'),
+    walk: t('걷기', 'Walking'),
+  });
+  const inputs = (t) => ({
+    interval: [t('걷기 간격', 'Interval'), t('분', 'min'), 30, 120, 1],
+    duration: [t('한 번에', 'Duration'), t('분', 'min'), 1, 15, 1],
+    grade: [t('경사', 'Grade'), '%', 0, 15, 0.5],
+    speed: [t('속도', 'Speed'), 'km/h', 2, 6.5, 0.1],
+    carbs: [t('두 끼 탄수화물', 'Total carbs'), 'g', 40, 300, 1],
+    gi: [t('혈당지수', 'GI'), '', 35, 90, 1],
+  });
+  function dock(t) {
+    const input = ([field, [name, unit, min, max, step]]) => {
+      const bounds = `min="${min}" max="${max}" step="${step}"`;
+      return `<div class="wmb-param">
+      <label for="wmv-break-num-${field}">${name}</label>
+      <input type="number" inputmode="decimal" data-meal-quantity id="wmv-break-num-${field}" ${bounds} aria-label="${name} ${unit}">
+      <small>${unit}</small><input type="range" aria-label="${name} ${unit}" id="wmv-break-side-${field}" ${bounds}></div>`;
+    };
+    const params = Object.entries(inputs(t));
+    return `<div id="wmb-dock">
+      <div class="wmb-heading"><b>${t('걷기 조건', 'Walking breaks')}</b>${btn('reset', t('시험 조건 복원', 'Restore settings'), t('초기화', 'Reset'))}</div>
+      <p id="wmb-plan"></p>
+      ${params.slice(0, 4).map(input).join('')}
+      <div class="wmb-heading"><b>${t('두 몸의 식사', 'Meals for both')}</b><small>${t('동일 조건', 'Matched')}</small></div>
+      <div class="wmb-food">${btn('start', t('아침 식사', 'Breakfast'), `<small>08:00 · ${t('아침', 'Meal')}</small><b id="wmb-first-g"></b>`)}
+      ${btn('snack', t('간식 시각', 'Snack time'), `<small>12:00 · ${t('간식', 'Snack')}</small><b id="wmb-second-g"></b>`)}</div>
+      ${params.slice(4).map(input).join('')}
+      <p>${t('가상 프로필에 적용합니다. 내 일정은 그대로 유지됩니다.', 'Applies to the simulated profile. Your original day is preserved.')}</p>
+      ${btn('return', t('내 일정으로 돌아가기', 'Return to my day'))}
+    </div>`;
+  }
+  function quick(t) {
+    return `<span class="wmb-quick">${btn('rise', t('일어서는 순간', 'Stand up'), t('기립', 'Rise'))}${btn('walk', t('걷는 도중', 'Mid-walk'), t('걷기', 'Walk'))}${btn('end', t('6시간 후', 'Six hours later'), '6h')}</span>`;
+  }
+  function header(t) {
+    return `<section class="wmb" id="wmb-header">
+    <div><b>${t('식후 6시간', 'After breakfast')}</b><small id="wmb-count"></small></div>
+    <div id="wmb-sub"></div>
+    <div class="wmb-transport">
+     ${btn('start', t('아침 식사', 'Breakfast'), t('아침', 'Meal'))}
+     <select id="wmv-break-bout" aria-label="${t('걷기 구간으로 이동', 'Go to a walking break')}"></select>
+     ${btn('snack', t('간식 시각', 'Snack time'), t('간식', 'Snack'))}${btn('finish', t('6시간 후', 'After six hours'), '6h')}
+    </div>
+    </section>`;
+  }
+  function board(t) {
+    return `<div class="wmb" id="wmb-board">
+    <div class="wmb-actions">${btn('before', t('걷기 직전', 'Before'))}${btn('during', t('걷는 중', 'Walk'))}${btn('after', t('다시 앉기', 'Sit down'))}${btn('skip', t('다음 구간', 'Next'))}</div>
+    <p id="wmb-hint"></p>
+    <section class="wmb-output">
+    <div class="wmb-title"><b>${t('6시간 총면적 변화', '6-hour area change')}</b><small>(B / A − 1) × 100</small></div>
+    <div class="wmb-total" id="wmb-person"></div>
+    </section>
+    <details id="wmb-adjust">
+     <summary>${t('걷기와 식사 수치 조정', 'Adjust walks and meals')}</summary>
+     ${Object.entries(inputs(t))
+       .map(
+         ([field, [name, , min, max, step]]) =>
+           `<label for="wmv-break-${field}"><span>${name}</span><b id="wmb-${field}"></b><input type="range" id="wmv-break-${field}" min="${min}" max="${max}" step="${step}"></label>`,
+       )
+       .join('')}
+     <p>${t('두 몸에 같은 식사를 줍니다. 탄수화물·단백질·지방은 아침에 ⅔, 4시간 뒤 간식에 ⅓로 나눕니다.', 'Both bodies get identical meals. Two thirds of each nutrient at breakfast, one third with a snack four hours later.')}</p>
+     ${btn('reset', t('시험 조건 복원', 'Restore study settings'))}
+    </details>
+    <section class="wmb-public">
+    <div class="wmb-title"><b>${t('공개 교차시험', 'Crossover trial')}</b><small>n = ${S.MealBreakEvidence.n}</small></div>
+    <div class="wmb-caption">${t('고정 조건 · 30분마다 2분 · 경사 10%', 'Fixed · 2 min every 30 min · 10% grade')}</div>
+    <div id="wmb-observed"></div>
+    <p>${t('모델은 인슐린 감소 폭을 작게 추정했습니다. 혈당 실측 구간은 0을 포함합니다.', 'The model underestimated the insulin reduction. The observed glucose interval spans zero.')}</p>
+    <details><summary>${t('무엇을 비교했나요?', 'What was compared?')}</summary>
+    <p>${t('18명이 같은 식사를 한 서로 다른 날에 앉아서 지내거나 시속 5 km로 11회 걸었습니다. 각 사람의 6시간 총면적 비율을 기하평균했습니다. 가로선은 참가자 재표집 95% 구간입니다.', 'Eighteen people sat or took 11 breaks at 5 km/h on separate days with matched meals. We report geometric means of paired total area ratios. Whiskers show 95% participant bootstrap intervals.')}</p>
+    <p>${t('나이·키·체중을 넣어도 나머지 17명의 평균에 비해 개인별 오차가 뚜렷하게 줄지 않았습니다. 그래프의 모든 분 단위 값은 모의값입니다.', 'Age, height and mass gave no clear personal advantage over the mean of the other 17. Every minute on the chart is simulated.')}</p>
+    <p>${t('식사 분배·자세 전환은 가정입니다. 공통 화장실 이동은 생략했습니다. 개인 상태나 치료 판단에 사용할 수 없습니다.', 'Meal split and transitions are approximations. Shared bathroom trips are omitted. These results cannot guide personal care.')}</p></details>
+    <small>Peddie et al. · 2021 · CC BY 4.0</small>
+    ${S.WorldView.research(t, 'sitting')}
+    </section>
+    <p id="wmb-model-limit"></p>
+    <p id="wmb-warning"></p>
+    </div>`;
+  }
+  function bands(trial, x, span) {
+    const bars = trial.walks
+      .map(
+        (e) =>
+          `<rect x="${x(e.at * 60)}" y="3" width="${Math.max(1, x((e.at + e.duration) * 60) - x(e.at * 60))}" height="100" fill="#ffb35e" opacity=".23"/>`,
+      )
+      .join('');
+    const meals = trial.meals
+      .map(
+        (e) =>
+          `<rect x="${x(e.at * 60)}" y="3" width="${x((e.at + e.duration) * 60) - x(e.at * 60)}" height="100" fill="#82f5da" opacity=".08"/>`,
+      )
+      .join('');
+    const ticks = M.draws
+      .filter((m) => m * 60 >= span.from && m * 60 <= span.to)
+      .map((m) => `<path d="M${x(m * 60)} 3v4" stroke="#d4c9ff" stroke-width="1.6"/>`)
+      .join('');
+    return meals + bars + ticks;
+  }
+  function chart(entry, t) {
+    const [key, name] = entry;
+    const data = S.MealBreakEvidence[key];
+    const left = (v) => Math.min(99, Math.max(1, 100 + 2 * v - 10));
+    const lines = [
+      [t('실측', 'Observed'), data.observed_percent],
+      [t('모델', 'Model'), data.model_percent],
+    ];
+    return `<div class="wmb-chart"><strong>${name}</strong>${lines
+      .map(
+        ([title, [point, low, high]]) =>
+          `<div class="wmb-ci"><span>${title}</span><div aria-hidden="true"><i style="left:${left(low)}%;width:${left(high) - left(low)}%"></i><b style="left:${left(point)}%"></b></div>
+     <em title="${fmt(low, 2)}% – ${fmt(high, 2)}%">${fmt(point, 2)}%</em></div>`,
+      )
+      .join('')}
+     <small>${t('실측 95% 구간', 'Observed 95% interval')}  ${fmt(lines[0][1][1], 1)} – ${fmt(lines[0][1][2], 1)}%</small></div>`;
+  }
+  function render(host, t, model, key) {
+    const q = (k) => host.querySelector('#wmb-' + k);
+    const trial = model.trial;
+    const { options: o, walks } = trial;
+    const custom = Object.entries(M.defaults).some(([k, v]) => o[k] !== v);
+    q('count').textContent = t(
+      '걷기 ' + walks.length + '회 · 총 ' + walks.length * o.duration + '분',
+      walks.length + ' walks · ' + walks.length * o.duration + ' min',
+    );
+    q('sub').textContent =
+      t('모의값 · ', 'Model · ') +
+      o.speed +
+      ' km/h · ' +
+      o.grade +
+      '% · ' +
+      t('탄수화물 ', 'carbs ') +
+      o.carbs +
+      ' g';
+    q('hint').textContent = t(
+      '주황 띠는 걷기, 위쪽 눈금은 채혈 예정 시각입니다.',
+      'Amber bands mark walks. Top ticks indicate planned blood draws.',
+    );
+    q('person').innerHTML =
+      `<small>${custom ? t('변경한 조건 · 모의값', 'Edited schedule · model') : t('내 설정 · 모의값', 'My profile · model')}</small>${Object.entries(
+        labels(t),
+      )
+        .map(([k, name]) =>
+          btn(
+            'metric-' + k,
+            name,
+            `<span>${name}</span><strong>${fmt(M.effect(trial, k).percent, 2)}%</strong>`,
+          ),
+        )
+        .join('')}`;
+    for (const k of M.endpoints)
+      q('person')
+        .querySelector('[data-w="mv-duo-break-metric-' + k + '"]')
+        .setAttribute('aria-pressed', String(key === k));
+    q('observed').innerHTML = Object.entries(labels(t))
+      .map((x) => chart(x, t))
+      .join('');
+    const ref = S.Incline.reference(o.speed, o.grade);
+    q('model-limit').textContent =
+      t('자세 기준 ', 'Pose reference ') +
+      ref.speed.toFixed(2) +
+      ' km/h · ' +
+      ref.degrees.toFixed(2) +
+      '°' +
+      t(' · 지면 경사에 맞춰 합성. 근전도 없음.', ' · adapted to the slope. No EMG.') +
+      (ref.limited
+        ? t(
+            ' 경사 보행 자료의 속도 범위를 벗어나 자세에는 경계값을 씁니다.',
+            ' Pose uses the nearest boundary because the requested speed is outside the data.',
+          )
+        : '');
+    q('warning').textContent = host.querySelector('#wcmp-warning').textContent;
+    if (q('dock')) {
+      q('first-g').textContent = (o.carbs * o.share).toFixed(1) + ' g';
+      q('second-g').textContent = (o.carbs * (1 - o.share)).toFixed(1) + ' g';
+      q('plan').textContent = t(
+        'A는 앉기 · B는 ' + o.interval + '분마다 ' + o.duration + '분 걷기',
+        'A sits · B walks ' + o.duration + ' min every ' + o.interval + ' min',
+      );
+    }
+    const menu = host.querySelector('#wmv-break-bout');
+    if (menu.dataset.interval !== String(o.interval)) {
+      menu.replaceChildren(...walks.map((e, i) => new Option(i + 1 + ' · +' + clock(e.at), String(i))));
+      menu.dataset.interval = String(o.interval);
+    }
+    for (const [field, [, unit]] of Object.entries(inputs(t))) {
+      const el = host.querySelector('#wmv-break-' + field),
+        v = field === 'gi' ? Math.round(o.gi * 100) : o[field];
+      el.value = String(v);
+      const number = host.querySelector('#wmv-break-num-' + field);
+      const range = host.querySelector('#wmv-break-side-' + field);
+      if (number && range) {
+        range.value = number.value = String(v);
+        range.setAttribute('aria-valuetext', (v + ' ' + unit).trim());
+      }
+      q(field).textContent = (v + ' ' + unit).trim();
+      el.setAttribute('aria-valuetext', q(field).textContent);
+    }
+  }
+  function current(trial, seconds) {
+    return Math.max(
+      0,
+      trial.walks.findLastIndex((e) => 60 * e.at - 2 <= seconds),
+    );
+  }
+  function jump(trial, seconds, k) {
+    const index = current(trial, seconds),
+      e = trial.walks[index];
+    const start = e.at * 60,
+      end = start + e.duration * 60;
+    return {
+      start: 0,
+      snack: 240 * 60,
+      finish: 360 * 60,
+      end: 360 * 60,
+      rise: start - 0.54,
+      before: start - 2,
+      walk: (start + end) / 2,
+      during: (start + end) / 2,
+      after: end + 0.69,
+      skip: trial.walks.find((w) => w.at * 60 > seconds + 2)?.at * 60 + 5 || trial.walks[0].at * 60 + 5,
+    }[k];
+  }
+  function update(host, model, row, t) {
+    const trial = model.trial;
+    const e = host.querySelector('#wmv-break-bout');
+    const index = current(trial, row.seconds);
+    if (e.selectedIndex !== index) e.selectedIndex = index;
+    const key = row.second.posture || 'walk';
+    const text = stages(t)[key] + (key === 'walk' ? ' · ' + trial.options.speed + ' km/h' : '');
+    const title = host.querySelector('#wcmp-b-title');
+    if (title.textContent !== text) title.textContent = text;
+  }
+  function info(model, row) {
+    const trial = model.trial;
+    return {
+      options: { ...trial.options },
+      count: trial.walks.length,
+      index: current(trial, row.seconds),
+      posture: row.second.posture || 'walk',
+      leftPosture: row.first.posture,
+      reference: S.Incline.reference(trial.options.speed, trial.options.grade).speed,
+      changes: Object.fromEntries(M.endpoints.map((k) => [k, M.effect(trial, k).percent])),
+    };
+  }
+  S.MealBreaksView = Object.freeze({ dock, quick, header, board, render, bands, update, jump, info, inputs });
+})(globalThis.HWMStudio);

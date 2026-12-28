@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>걷기 휴식과 인슐린 · Walking breaks and insulin</title>
+<style>
+:root{font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif;--ink:#163344;--muted:#4a6572;--rule:#c9dadc;--green:#006960;--rust:#af4819;--wash:#ebf5f3;background:#e6eeef;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--green);text-decoration-thickness:.07em;text-underline-offset:.17em}
+a:hover{color:var(--rust)}
+body>input{position:absolute;left:0;width:1px;height:1px;opacity:0}
+#kr:checked~article[lang=en],#en:checked~article[lang=ko]{display:none}
+nav,article{max-width:850px;margin:auto}
+nav,.folio,footer,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{padding:20px 4px}
+nav label{border-radius:6px;cursor:pointer;font-weight:600;padding:5px 12px}
+nav a{margin-right:auto;font-weight:600}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{background:var(--green);color:#fff}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en],a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+article[lang=ko]{word-break:keep-all;overflow-wrap:anywhere}
+section{background:#fff;border-radius:4px;margin:0 auto 28px;padding:38px clamp(22px,5vw,65px) 32px;box-shadow:0 6px 22px #193e4a0b}
+.folio,footer{font-size:.78rem;font-weight:600;color:var(--green)}
+.folio{padding-bottom:10px;border-bottom:2px solid var(--green);letter-spacing:.04em}
+footer{padding-top:10px;border-top:1px solid var(--rule);margin-top:1.5rem;color:var(--muted)}
+.folio span:last-child,footer span:last-child{white-space:nowrap}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,4.35vw,2.28rem);letter-spacing:-.04em;line-height:1.22;margin:1.1rem 0 .78rem;text-wrap:balance}
+h2{margin:1.45rem 0 .34rem;letter-spacing:-.02em;line-height:1.3;font-size:1.35rem}
+p{margin-top:.52rem}
+.lead{font-size:1.11rem;line-height:1.56;color:#274b5a}
+.formula,.note{margin:.85rem 0;background:var(--wash);padding:.62rem 1rem;border-left:3px solid var(--green)}
+.formula b{font:600 1.09rem/1.5 Georgia,serif;color:var(--green)}
+.formula p,.note p{margin:0}
+.legend{justify-content:center;font-weight:600;color:var(--green);font-size:.87rem;margin:.8rem auto 0;gap:2rem}
+.legend span:before{content:"";display:inline-block;width:23px;margin-right:6px;vertical-align:middle;border-top:3px solid}
+.legend span+span{color:var(--rust)}
+.legend span+span:before{border-top-style:dashed}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .axis{font-weight:600}
+.grid{stroke:var(--rule);stroke-width:1}
+.origin{stroke:var(--ink);stroke-width:1.2}
+.slow{color:var(--green)}
+.usual{color:var(--rust)}
+circle{fill:currentColor;stroke:white;stroke-width:1}
+.ci,.trace,.end{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.end{stroke-width:1.25}
+.trace.usual{stroke-dasharray:6 3}
+.forest{width:min(100%,620px);margin:.55rem auto 0}
+.forest text{font-size:15px}
+figcaption,.sources{font-size:.85rem;color:var(--muted);line-height:1.46}
+figcaption{margin-top:.34rem}
+table{margin:1rem 0 .5rem;width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.4;font-variant-numeric:tabular-nums}
+caption{font-weight:600;text-align:left;margin-bottom:.5rem}
+td,th{text-align:right;padding:.36rem .4rem;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+tbody th{font-weight:400}
+thead{color:var(--green);background:var(--wash)}
+td{white-space:nowrap}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:1rem;font-size:.91rem;font-weight:600;margin-top:1.15rem}
+.sources p{margin:.22em 0}
+@media screen and (max-width:870px){nav{padding-inline:17px}section{box-shadow:none}}
+@media screen and (max-width:625px){
+ :root{font-size:16px}
+ section{padding:22px 16px}
+ .plots{grid-template-columns:1fr;margin:auto;max-width:368px}
+ h1{font-size:1.64rem}
+ .forest text{font-size:18px}
+ nav{font-size:.85rem;gap:4px}
+ nav label{padding-inline:6px}
+ table{font-size:clamp(11px,3.1vw,14px)}
+ th,td{padding:.38rem .16rem}
+ caption{font-size:.88rem}
+ .actions{gap:.6rem}
+ .folio,footer{font-size:.74rem}
+}
+@page{size:A4;margin:15mm 17mm}
+@media print {
+ :root{font-size:12pt;line-height:1.43;background:#fff;print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{min-height:262mm;border-radius:0;padding:0;margin:0;box-shadow:none;display:flex;flex-direction:column;break-after:page}
+ section:last-child{break-after:auto}
+ h1{font-size:22pt;margin:.85rem 0 .55rem}
+ h2{font-size:14pt;margin-top:1rem}
+ section:first-child p{line-height:1.53}
+ .lead{font-size:12.8pt;line-height:1.43}
+ .formula,.note{margin:.6rem 0}
+ .forest{max-width:550px}
+ .sources{margin-bottom:1rem}
+ .legend{margin:.4rem 0 0}
+ footer{margin-top:auto}
+ .actions{margin-bottom:1rem}
+}
+
+.effect{display:block;width:100%;margin:1.2em auto .6em;max-width:575px}
+.effect text{font:16px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--ink)}
+figcaption{color:var(--muted);text-align:center;font-size:.84em;margin:.4rem auto 1rem}
+.curve-key{margin-top:1rem;display:flex;gap:1.3em;justify-content:center;color:var(--muted)}
+.curve-key span:nth-child(2){color:var(--green);font-weight:700}
+.curve-key span:last-child{color:var(--rust);font-weight:700}
+.toggle{position:relative;text-align:center;margin-top:.7em}
+.toggle input{position:absolute;opacity:0;height:1px;width:1px}
+.toggle label{display:inline-block;cursor:pointer;color:var(--green);border:1px solid var(--rule);border-radius:20px;padding:.34em .85em;font-size:.88em;margin:0 .2em .25em}
+.toggle input:checked+label{background:var(--green);color:white}
+.toggle input:focus-visible+label{outline:3px solid var(--rust);outline-offset:2px}
+.cycle{display:none}
+.toggle input:nth-of-type(1):checked~.p0,.toggle input:nth-of-type(2):checked~.p1,.toggle input:nth-of-type(3):checked~.p2{display:block}
+.sources{line-height:1.5;margin:.5rem 0 1rem}
+@media(max-width:520px){
+ .toggle label{font-size:12px;padding:.25em .5em}
+ .effect text{font-size:18px}
+ .folio{font-size:11px}
+}
+@media print{
+ .toggle label,.toggle input{display:none}
+ .effect{max-width:485px;margin-top:.5em}
+ .sources{font-size:10.8pt}
+ h2{margin-top:.88rem}
+}
+</style></head>
+<body>
+<input type="radio" id="kr" name="edition" checked>
+<input type="radio" id="en" name="edition">
+<nav><a href="./">← HWM Research</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<article lang="ko"><section><div class="folio"><span>HWM / 33 · MEAL RESPONSE</span><span>요약</span></div><h1>짧게 자주 걸으면 식후 인슐린은 얼마나 달라질까?</h1>
+<p class="lead">한 사람이 앉아서 보낸 날과 30분마다 걸은 날을 짝지어 비교했다. 6시간 인슐린 총면적은 실측에서 26.66%, 모델에서 6.24% 감소했다.</p>
+<figure><svg class="effect" viewBox="0 0 595 246" role="img" aria-label="앉은 날과 비교한 걷는 날의 6시간 총면적 변화"><path d="M158.0 6V206" stroke="#cbdadb"/><text x="158.0" y="231" text-anchor="middle">−40%</text><path d="M250.88888888888889 6V206" stroke="#cbdadb"/><text x="250.88888888888889" y="231" text-anchor="middle">−30%</text><path d="M343.77777777777777 6V206" stroke="#cbdadb"/><text x="343.77777777777777" y="231" text-anchor="middle">−20%</text><path d="M436.6666666666667 6V206" stroke="#cbdadb"/><text x="436.6666666666667" y="231" text-anchor="middle">−10%</text><path d="M529.5555555555555 6V206" stroke="#47727c"/><text x="529.5555555555555" y="231" text-anchor="middle">0%</text><text x="1" y="34">인슐린 · 실측</text><path d="M178.94 29H394.70 M178.94 23v12 M394.70 23v12" stroke="#006960" stroke-width="2"/><circle cx="281.94" cy="29" r="6" fill="#006960"/><text x="1" y="82">인슐린 · 모델</text><path d="M468.38 77H474.39 M468.38 71v12 M474.39 71v12" stroke="#af4819" stroke-width="2"/><circle cx="471.62" cy="77" r="6" fill="#af4819"/><text x="1" y="130">혈당 · 실측</text><path d="M469.25 125H539.02 M469.25 119v12 M539.02 119v12" stroke="#006960" stroke-width="2"/><circle cx="501.82" cy="125" r="6" fill="#006960"/><text x="1" y="178">혈당 · 모델</text><path d="M517.75 173H518.35 M517.75 167v12 M518.35 167v12" stroke="#af4819" stroke-width="2"/><circle cx="518.08" cy="173" r="6" fill="#af4819"/></svg><figcaption>앉은 날과 비교한 걷는 날의 6시간 총면적 변화</figcaption></figure>
+<p class="">점은 참가자별 비율의 기하평균을 변화율로 표시한 값이다. 선은 참가자를 다시 뽑아 계산한 95% 구간이다. 혈당의 실측 구간은 0을 포함한다.</p>
+<h2>사람마다 다른 반응도 맞혔나?</h2>
+<p class="">18명을 한 명씩 제외해 예측했다. 나머지 17명에게서 배운 평균 반응에 모델이 추정한 개인차를 더해도 오차가 뚜렷하게 줄지 않았다.</p>
+<p class="note">미투고 연구 초안 · 동료 심사 전</p>
+<div class="actions"><a href="../#world/motion/compare/breaks">두 전신으로 비교하기 →</a></div><footer><span>Human Worldmodel · 연구 초안</span><span>1 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 33 · MEAL RESPONSE</span><span>자료와 질문</span></div><h2>두 번의 식사와 11번의 걷기</h2>
+<p class="">Peddie 등의 무작위 교차시험에서 건강한 성인 18명이 순서를 바꾸어 세 조건을 모두 경험했다. 이 분석은 오래 앉은 날과 30분마다 경사를 걸은 날을 비교한다. 장시간 서 있는 조건은 제외했다. 원 논문의 주된 결과는 혈관 기능이다.</p>
+<table><caption>표 1. 재구성한 일정</caption><thead><tr><th scope="col">경과</th><th scope="col">두 조건 공통</th><th scope="col">걷는 날 추가</th></tr></thead><tbody><tr><th scope="row">0 min</th><td>아침 식사</td><td>—</td></tr>
+<tr><th scope="row">30–330 min</th><td>운동 외에는 앉기</td><td>30분마다 2분</td></tr>
+<tr><th scope="row">240 min</th><td>브라우니</td><td>동시에 걷기</td></tr>
+<tr><th scope="row">360 min</th><td>마지막 채혈</td><td>—</td></tr>
+</tbody></table>
+<p class="">시속 5 km, 경사 10%로 걸은 시간은 종료 전 총 22분이다. 두 조건에 공통인 짧은 화장실 이동과 물 섭취는 생략했다. 섭취 총량은 탄수화물 170 g, 지방 35 g과 추정한 단백질 30 g이다.</p>
+<h2>어떤 값을 실제로 알 수 있나?</h2>
+<p class="">공개 자료는 개인별 총면적을 제공한다. 두 지표 모두 18쌍을 사용했다. 중간 채혈 누락은 저자가 계산한 면적에 반영돼 있다. 원자료에서 개인별 분 단위 농도는 알 수 없다.</p>
+<p class="note">아침과 간식의 영양소 비율은 각각 ⅔와 ⅓, 두 끼의 섭취 시간은 각각 15분, 혈당지수는 65로 가정했다. 글루텐이 없는 대체식을 받은 세 명은 구별할 수 없었다.</p><footer><span>Human Worldmodel · 연구 초안</span><span>2 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 33 · MEAL RESPONSE</span><span>방법</span></div><h2>조건 간 변화와 예측 오차</h2>
+<p class="">참가자의 첫 방문 나이, 키, 체중을 두 모의 일정에 공통으로 입력했다. 다른 값에는 고정된 엔진의 기본 설정을 썼다. 논문의 결과는 미리 알고 있었다. 개인별 차이를 계산하기 전에 분석 계획을 공개했다.</p>
+<p class="">각 참가자에서 걷기 총면적을 앉기 총면적으로 나눈 뒤 자연로그를 취하고 100을 곱한다. 실측값을 y, 모의값을 m으로 쓴다.</p>
+<div class="formula">y = 100 ln(AUC<sub>B</sub> / AUC<sub>A</sub>)<br>Δ% = 100 × (exp(mean(y) / 100) − 1)</div>
+<p class="">원 논문은 스플라인으로 적분하고 혼합모형을 사용했다. 여기서는 보정 전 면적을 짝지었다. 모델은 0, 30, 45, 60, 120, 180, 240, 270, 285, 300, 360분에서 값을 뽑아 사다리꼴로 적분했다.</p>
+<h2>개인차가 평균에 보탬이 되는지 측정</h2>
+<p class="">한 사람을 빼고 나머지의 y 평균을 구했다. 이를 제외된 사람의 m에 나머지의 평균 잔차 y − m을 더한 예측과 비교했다. 주 분석량은 인슐린 평균 절대오차의 차이다. 음수이면 개인차를 더한 예측의 오차가 작다.</p>
+<p class="note">참가자 단위로 2만 회 재표집했다. 매번 평가 대상의 복사본을 모두 빼고 나머지로 평균을 새로 구했다. 구간에는 관측 오차, 모델 구조와 식사 가정의 불확실성이 모두 반영되지는 않는다.</p><footer><span>Human Worldmodel · 연구 초안</span><span>3 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 33 · MEAL RESPONSE</span><span>결과</span></div><h2>평균 반응은 과소 추정했다</h2>
+<table><caption>표 2. 변화율 외에는 로그 척도</caption><thead><tr><th scope="col">항목</th><th scope="col">인슐린</th><th scope="col">혈당</th></tr></thead><tbody><tr><th scope="row">실측 변화율 %</th><td>−26.66</td><td>−2.99</td></tr>
+<tr><th scope="row">모델 변화율 %</th><td>−6.24</td><td>−1.23</td></tr>
+<tr><th scope="row">모델 편향</th><td>24.56</td><td>1.79</td></tr>
+<tr><th scope="row">변화 없음 MAE</th><td>35.96</td><td>7.45</td></tr>
+<tr><th scope="row">모델 MAE</th><td>32.75</td><td>6.74</td></tr>
+<tr><th scope="row">나머지 평균 MAE</th><td>28.6878</td><td>6.3418</td></tr>
+<tr><th scope="row">보정한 모델 MAE</th><td>28.6879</td><td>6.3242</td></tr>
+<tr><th scope="row">보정 − 평균</th><td>0.0001</td><td>−0.0176</td></tr>
+</tbody></table>
+<p class="">실측 인슐린 변화율의 구간은 −37.75%에서 −14.52%, 혈당은 −6.49%에서 +1.02%였다. 실측 인슐린 변화의 표준편차는 35.17 로그 단위였지만 모형은 0.77이었다. 개인별 차이를 좁게 예측했다.</p>
+<h2>개인화의 이득은 불확실하다</h2>
+<p class="">보정한 모델에서 나머지 사람의 평균을 사용한 예측 오차를 빼면 인슐린은 [−0.516, 0.353], 혈당은 [−0.049, 0.043]의 구간을 얻었다. 둘 다 0을 포함한다.</p>
+<p class="note">조건마다 하루만 측정했다. 개인차와 날마다 생기는 변동을 구별할 수 없다. 걷는 날이 먼저인 사람은 8명, 앉는 날이 먼저인 사람은 10명이었다.</p><footer><span>Human Worldmodel · 연구 초안</span><span>4 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 33 · MEAL RESPONSE</span><span>민감도와 재현</span></div><h2>한 번에 한 가정만 바꾸기</h2>
+<table><caption>표 3. 시뮬레이션의 기하평균 변화율</caption><thead><tr><th scope="col">변경</th><th scope="col">인슐린</th><th scope="col">혈당</th></tr></thead><tbody><tr><th scope="row">기본 설정</th><td>−6.24%</td><td>−1.23%</td></tr>
+<tr><th scope="row">아침 ½</th><td>−6.75%</td><td>−1.32%</td></tr>
+<tr><th scope="row">아침 ⅘</th><td>−6.06%</td><td>−1.22%</td></tr>
+<tr><th scope="row">GI 45</th><td>−6.27%</td><td>−1.21%</td></tr>
+<tr><th scope="row">GI 85</th><td>−6.20%</td><td>−1.25%</td></tr>
+<tr><th scope="row">각 끼니 5분</th><td>−6.17%</td><td>−1.22%</td></tr>
+<tr><th scope="row">대체식</th><td>−6.00%</td><td>−1.22%</td></tr>
+<tr><th scope="row">평지</th><td>−2.75%</td><td>−0.54%</td></tr>
+<tr><th scope="row">시작 시 추가 보행</th><td>−6.75%</td><td>−1.24%</td></tr>
+<tr><th scope="row">매분 적분</th><td>−7.18%</td><td>−1.67%</td></tr>
+<tr><th scope="row">자연 스플라인</th><td>−5.70%</td><td>−0.88%</td></tr>
+<tr><th scope="row">낫어낫 스플라인</th><td>−4.64%</td><td>−0.33%</td></tr>
+</tbody></table>
+<p class="">추가 검사에서도 인슐린 감소 폭은 실측보다 작았다. 다른 시험에서 별도로 학습한 뒤, 반복 관측이 가능한 새 집단에서 평균만 쓰는 방법과 비교해야 한다. 개인별 혈당이나 소변 성분을 예측하는 근거로 쓸 수 없다.</p>
+<h2>원자료와 재현</h2>
+<div class="sources"><p><a href="https://doi.org/10.1371/journal.pone.0244841">Peddie 등, PLOS ONE (2021), S1 Data · CC BY 4.0</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/b6a1133c0e907b3d427a90804da9632b9441bba1/tools/evidence/MEAL_BREAKS_PLAN.md">평가 전 고정한 계획</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/a052049b66956a67745c6e3f92902e7e499971b5/tools/evidence/meal_breaks_results.json">집계 결과</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/a052049b66956a67745c6e3f92902e7e499971b5/tools/evidence/MEAL_BREAKS.md">재현 방법</a></p><p><a href="incline.html">자세 추정은 어디까지 맞을까? →</a></p></div>
+<p class="sources">미투고 연구 초안 · 동료 심사 전</p><footer><span>Human Worldmodel · 연구 초안</span><span>5 / 5</span></footer></section></article>
+<article lang="en"><section><div class="folio"><span>HWM / 33 · MEAL RESPONSE</span><span>Summary</span></div><h1>How well do we predict the insulin response to short walking breaks?</h1>
+<p class="lead">We paired seated days and days with a walk every half hour within the same people. Six-hour total insulin area fell by 26.66% in the study and 6.24% in the model.</p>
+<figure><svg class="effect" viewBox="0 0 595 246" role="img" aria-label="Change in six-hour total area compared with the seated day"><path d="M158.0 6V206" stroke="#cbdadb"/><text x="158.0" y="231" text-anchor="middle">−40%</text><path d="M250.88888888888889 6V206" stroke="#cbdadb"/><text x="250.88888888888889" y="231" text-anchor="middle">−30%</text><path d="M343.77777777777777 6V206" stroke="#cbdadb"/><text x="343.77777777777777" y="231" text-anchor="middle">−20%</text><path d="M436.6666666666667 6V206" stroke="#cbdadb"/><text x="436.6666666666667" y="231" text-anchor="middle">−10%</text><path d="M529.5555555555555 6V206" stroke="#47727c"/><text x="529.5555555555555" y="231" text-anchor="middle">0%</text><text x="1" y="34">Insulin · data</text><path d="M178.94 29H394.70 M178.94 23v12 M394.70 23v12" stroke="#006960" stroke-width="2"/><circle cx="281.94" cy="29" r="6" fill="#006960"/><text x="1" y="82">Insulin · model</text><path d="M468.38 77H474.39 M468.38 71v12 M474.39 71v12" stroke="#af4819" stroke-width="2"/><circle cx="471.62" cy="77" r="6" fill="#af4819"/><text x="1" y="130">Glucose · data</text><path d="M469.25 125H539.02 M469.25 119v12 M539.02 119v12" stroke="#006960" stroke-width="2"/><circle cx="501.82" cy="125" r="6" fill="#006960"/><text x="1" y="178">Glucose · model</text><path d="M517.75 173H518.35 M517.75 167v12 M518.35 167v12" stroke="#af4819" stroke-width="2"/><circle cx="518.08" cy="173" r="6" fill="#af4819"/></svg><figcaption>Change in six-hour total area compared with the seated day</figcaption></figure>
+<p class="">Points show geometric means of paired area ratios expressed as percent changes. Lines show 95% participant bootstrap intervals. The observed glucose interval includes zero.</p>
+<h2>Did the model predict individual differences?</h2>
+<p class="">We held out one of 18 participants at a time. Adding the simulated differences between people to an average learned in the other 17 gave no clear reduction in error.</p>
+<p class="note">Unsubmitted research draft · Before peer review</p>
+<div class="actions"><a href="../#world/motion/compare/breaks">Compare both bodies →</a></div><footer><span>Human Worldmodel · Research draft</span><span>1 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 33 · MEAL RESPONSE</span><span>Design</span></div><h2>Two meals and eleven walks</h2>
+<p class="">In the randomized crossover study by Peddie and colleagues, 18 healthy adults experienced three conditions in random order. We compare prolonged sitting with sitting interrupted by uphill walks. We excluded the standing condition. The original primary outcome was vascular function.</p>
+<table><caption>Table 1. Reconstructed schedule</caption><thead><tr><th scope="col">Elapsed</th><th scope="col">Both conditions</th><th scope="col">Breaks day adds</th></tr></thead><tbody><tr><th scope="row">0 min</th><td>Breakfast</td><td>—</td></tr>
+<tr><th scope="row">30–330 min</th><td>Seated between breaks</td><td>2 min every 30 min</td></tr>
+<tr><th scope="row">240 min</th><td>Brownie</td><td>Scheduled walk</td></tr>
+<tr><th scope="row">360 min</th><td>Final draw</td><td>—</td></tr>
+</tbody></table>
+<p class="">Before the endpoint there are 22 minutes of walking at 5 km/h and 10% grade. The simulation omits water and brief shared bathroom trips. Totals are 170 g carbohydrate, 35 g fat and an estimated 30 g protein.</p>
+<h2>What was actually available?</h2>
+<p class="">The release supplies individual areas. Both endpoints have 18 complete pairs. We retained the authors’ handling of missing intermediate draws. The release cannot establish individual minute-by-minute concentrations.</p>
+<p class="note">We assign two thirds of each nutrient to breakfast, one third to the snack, 15 minutes per meal and GI 65. We could not identify the three participants given gluten-free alternatives.</p><footer><span>Human Worldmodel · Research draft</span><span>2 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 33 · MEAL RESPONSE</span><span>Methods</span></div><h2>Paired change and prediction error</h2>
+<p class="">Both simulations use age, height and mass at the first visit. Other fields use frozen engine defaults. We knew the published findings. We published the analysis plan before computing paired contrasts.</p>
+<p class="">For each person we take 100 times the natural log of total area with breaks divided by total area while sitting. Write y for the observed contrast and m for its simulated counterpart.</p>
+<div class="formula">y = 100 ln(AUC<sub>B</sub> / AUC<sub>A</sub>)<br>Δ% = 100 × (exp(mean(y) / 100) − 1)</div>
+<p class="">The publication uses spline integration and mixed models. We pair the supplied unadjusted areas. Simulations use trapezoids at minutes 0, 30, 45, 60, 120, 180, 240, 270, 285, 300 and 360.</p>
+<h2>Does personal variation add to the mean?</h2>
+<p class="">For each held-out person we compare the training mean of y with their own m plus the training mean residual y − m. Our primary statistic is the change in mean absolute error for insulin. Negative values favour adding individual variation.</p>
+<p class="note">In each of 20,000 participant bootstrap samples we excluded all copies of the held-out person before relearning the means. The intervals do not capture all uncertainty in measurement, model structure or meal assumptions.</p><footer><span>Human Worldmodel · Research draft</span><span>3 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 33 · MEAL RESPONSE</span><span>Results</span></div><h2>The average reduction was underestimated</h2>
+<table><caption>Table 2. Log units except for percentages</caption><thead><tr><th scope="col">Quantity</th><th scope="col">Insulin</th><th scope="col">Glucose</th></tr></thead><tbody><tr><th scope="row">Observed %</th><td>−26.66</td><td>−2.99</td></tr>
+<tr><th scope="row">Model %</th><td>−6.24</td><td>−1.23</td></tr>
+<tr><th scope="row">Model bias</th><td>24.56</td><td>1.79</td></tr>
+<tr><th scope="row">No change MAE</th><td>35.96</td><td>7.45</td></tr>
+<tr><th scope="row">Model MAE</th><td>32.75</td><td>6.74</td></tr>
+<tr><th scope="row">Training mean MAE</th><td>28.6878</td><td>6.3418</td></tr>
+<tr><th scope="row">Calibrated MAE</th><td>28.6879</td><td>6.3242</td></tr>
+<tr><th scope="row">Calibrated − mean</th><td>0.0001</td><td>−0.0176</td></tr>
+</tbody></table>
+<p class="">Observed insulin changed by −37.75% to −14.52% across the interval. The glucose interval was −6.49% to +1.02%. The simulation produced little variability across people. The SD of the insulin contrast was 35.17 log units in the data and 0.77 in the model.</p>
+<h2>Uncertain gains from personalization</h2>
+<p class="">The calibrated minus training-mean MAE interval was [−0.516, 0.353] for insulin and [−0.049, 0.043] for glucose. Both include zero.</p>
+<p class="note">One visit per condition cannot separate stable individual differences from day-to-day variation. Eight people did the breaks day first and ten the seated day first.</p><footer><span>Human Worldmodel · Research draft</span><span>4 / 5</span></footer></section>
+<section><div class="folio"><span>HWM / 33 · MEAL RESPONSE</span><span>Sensitivity</span></div><h2>Changing one assumption at a time</h2>
+<table><caption>Table 3. Simulated geometric mean changes</caption><thead><tr><th scope="col">Change</th><th scope="col">Insulin</th><th scope="col">Glucose</th></tr></thead><tbody><tr><th scope="row">Primary</th><td>−6.24%</td><td>−1.23%</td></tr>
+<tr><th scope="row">Breakfast ½</th><td>−6.75%</td><td>−1.32%</td></tr>
+<tr><th scope="row">Breakfast ⅘</th><td>−6.06%</td><td>−1.22%</td></tr>
+<tr><th scope="row">GI 45</th><td>−6.27%</td><td>−1.21%</td></tr>
+<tr><th scope="row">GI 85</th><td>−6.20%</td><td>−1.25%</td></tr>
+<tr><th scope="row">5 min each</th><td>−6.17%</td><td>−1.22%</td></tr>
+<tr><th scope="row">Alternative meal</th><td>−6.00%</td><td>−1.22%</td></tr>
+<tr><th scope="row">Level belt</th><td>−2.75%</td><td>−0.54%</td></tr>
+<tr><th scope="row">Extra walk at 0</th><td>−6.75%</td><td>−1.24%</td></tr>
+<tr><th scope="row">All minutes</th><td>−7.18%</td><td>−1.67%</td></tr>
+<tr><th scope="row">Natural spline</th><td>−5.70%</td><td>−0.88%</td></tr>
+<tr><th scope="row">Not-a-knot spline</th><td>−4.64%</td><td>−0.33%</td></tr>
+</tbody></table>
+<p class="">The model underestimated the insulin reduction throughout. Future work should learn in other trials and evaluate against the mean in a new cohort with repeated visits. This evidence cannot establish personal glucose or urine concentrations.</p>
+<h2>Data and reproduction</h2>
+<div class="sources"><p><a href="https://doi.org/10.1371/journal.pone.0244841">Peddie et al., PLOS ONE (2021), S1 Data · CC BY 4.0</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/b6a1133c0e907b3d427a90804da9632b9441bba1/tools/evidence/MEAL_BREAKS_PLAN.md">Plan before scoring</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/a052049b66956a67745c6e3f92902e7e499971b5/tools/evidence/meal_breaks_results.json">Aggregate results</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/a052049b66956a67745c6e3f92902e7e499971b5/tools/evidence/MEAL_BREAKS.md">Reproduction</a></p><p><a href="incline.html">How well do the poses transfer? →</a></p></div>
+<p class="sources">Unsubmitted research draft · Before peer review</p><footer><span>Human Worldmodel · Research draft</span><span>5 / 5</span></footer></section></article>
+</body></html>

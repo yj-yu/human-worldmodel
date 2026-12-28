@@ -10,6 +10,33 @@ const S = globalThis.HWMStudio,
 const D = S.Dynamics,
   C = S.MotionCompare;
 
+const custom = { interval: 45, duration: 3, speed: 4, grade: 5 };
+assert.deepEqual(M.request('식사 후 45분마다 3분씩 시속 4km로 경사 5% 걷고 혈당 비교해줘'), {
+  options: custom,
+  signal: 'glucose',
+});
+assert.deepEqual(
+  M.request('compare walking breaks for 3 minutes every 45 minutes after meals at 4 km/h on a 5% grade'),
+  { options: custom, signal: 'insulin' },
+);
+assert.deepEqual(M.request('식후 30분마다 2분 걷기 실측 비교 보여줘'), {
+  options: { interval: 30, duration: 2 },
+  signal: 'insulin',
+});
+for (const message of [
+  '식후 20분 걷기',
+  '식후 30분마다 16분 걷기 비교',
+  '식후 30분마다 2분 경사 5.4% 걷기 비교',
+  '식후 30분마다 40분마다 걷기 비교',
+  '초코파이 한 상자 먹고 한 시간 뒤에 소변, 식후 걷기 비교',
+  'after breakfast walk',
+  'walk for 15 minutes after breakfast',
+  'compare walking breaks every 20 minutes after meals',
+  'compare walking breaks every 30 minutes after meals at 7 km/h',
+  'walking breaks every 30 minutes without food',
+  null,
+  {},
+]) assert.equal(M.request(message), null, String(message));
 const r = S.GaitRig;
 const { norm, sub, add, dot, unit, turn, qx, sidePoint, point, first } = r.skeleton;
 const near = (a, b, tol = 2e-6) => assert.ok(Math.abs(a - b) <= tol, a + ' versus ' + b);

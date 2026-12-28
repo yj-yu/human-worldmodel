@@ -1648,7 +1648,7 @@
       render();
       return true;
     }
-    function command(k, reading) {
+    function command(k, reading, detail) {
       if (k.startsWith('readout-')) {
         const name = k.slice(8);
         if (!Object.hasOwn(S.BodySparks.groups, name)) return false;
@@ -1744,7 +1744,7 @@
       if (
         tubule.command(k) ||
         gas.command(k) ||
-        live.command(k) ||
+        live.command(k, detail) ||
         recovery.command(k) ||
         voidView.command(k) ||
         depthView.command(k) ||
