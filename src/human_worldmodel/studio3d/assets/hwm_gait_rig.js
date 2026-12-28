@@ -415,9 +415,11 @@
   // Attach annotations to the same joint weights as the nearest
   // surface vertex. Keep the actual target (often inside the organ).
   const closest = new WeakMap();
-  function anchor(part, pose, binding = bind) {
+  function anchor(part, pose, binding = bind, position = part.bounds.center) {
+    // Cache weights at the bind centre even when respiration has already
+    // displaced the target. The same weights move the visible surface.
     const target = part.bounds.center;
-    if (!pose) return target;
+    if (!pose) return position;
     const layer = S.Body.anatomy().layers[part.layer];
     const v = layer.vertices;
     if (!closest.has(part)) {
@@ -431,7 +433,7 @@
         }
       }
     }
-    return attach(closest.get(part), binding(layer), pose, target);
+    return attach(closest.get(part), binding(layer), pose, position);
   }
   // The reveal mask is evaluated after depth compositing. Transform
   // the head and torso back to bind space for eyelids and the chest.

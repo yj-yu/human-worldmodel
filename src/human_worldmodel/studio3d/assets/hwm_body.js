@@ -216,8 +216,8 @@
   // A few independent muscles intersect the reference skin at the neck
   // and knees. Put the skin first in an opaque, uncut surface view only.
   // At an open eyelid the nearest skin can be behind the eye.
-  function outerSkin(s) {
-    return s.levels[0] >= 0.8 && !(s.plane[0] || s.plane[1] || s.plane[2]);
+  function outerSkin(s, levels = s.levels) {
+    return levels[0] >= 0.8 && !(s.plane[0] || s.plane[1] || s.plane[2]);
   }
   function initialView() {
     return { yaw: 0.115, pitch: 0, zoom: 1, x: 0, y: 0 };
@@ -257,6 +257,11 @@
   }
   // A change between hidden and visible needs a new depth buffer. A change
   // in opacity alone can reuse the cached geometry. Keep skin as a landmark.
+  function layerMask(s) {
+    if (s.sharedMask != null) return s.sharedMask;
+    const base = visibleLayers(s.levels);
+    return s.layerSplit ? base | visibleLayers(s.layerSplit.levels) : base;
+  }
   function visibleLayers(levels) {
     return levels.reduce((mask, v, i) => (v ? mask | (1 << i) : mask), 1);
   }
@@ -718,6 +723,10 @@
     uniform vec2 uSize;
     uniform mat3 uRot;
     uniform float uLevels[8];
+    // Pixel thresholds and visibility on the far side of a draggable
+    // screen divider. Both sides use the very same posed depth layers.
+    uniform vec4 uSplit;
+    uniform vec4 uAlternate[2];
     uniform float uEffects[8];
     uniform vec4 uMeal;
     uniform float uCut;
@@ -788,6 +797,9 @@
       vec2 xy=((vec2(p)+.5)/uSize*2.-1.)/uFrame.zw-uFrame.xy;
       float y=xy.y+.86;
       float x=xy.x;
+      bool alt=float(p.x)>=uSplit.x||uSize.y-1.-float(p.y)>=uSplit.y;
+      bool reveal=alt?uSplit.w>.5:uReveal;
+      float skinLevel=alt?uAlternate[0].x:uLevels[0];
       vec4 tex[8];
       vec4 tag[8];
       float opacity[8];
@@ -795,7 +807,7 @@
       float anyLayer=0.;
       for(int i=0;i<8;i++){
         tex[i]=texelFetch(uColor,ivec3(p,i),0);
-        opacity[i]=tex[i].a>0.?uLevels[i]:0.;
+        opacity[i]=tex[i].a>0.?(alt?uAlternate[i>>2][i&3]:uLevels[i]):0.;
         tag[i]=texelFetch(uTags,ivec3(p,i),0);
         depth[i]=tex[i].a*(256./257.)+tag[i].a/257.-.000001*float(i);
         anyLayer+=opacity[i];
@@ -825,7 +837,7 @@
       // In this reference the nasal cartilage slightly crosses the skin.
       // A covered fragment cannot occlude an opaque surface.
       if(tag[2].b>.5&&tex[0].a>0.&&depth[2]>depth[0])
-        opacity[2]*=1.-smoothstep(.04,.5,uLevels[0]);
+        opacity[2]*=1.-smoothstep(.04,.5,skinLevel);
       bool eye=tag[3].b>.5;
       float side=smoothstep(uCut-.009,uCut+.009,x);
       float visceral=max(max(opacity[5],opacity[6]),opacity[4])>0.?1.:0.;
@@ -836,7 +848,7 @@
       vec2 socket=(vec2(abs(body.x+.0006),y)-vec2(.0304,1.5959))/vec2(.020,.013);
       float lid=(1.-smoothstep(.75,1.19,length(socket)))*smoothstep(.05,.067,body.z);
       silhouette*=(1.-.85*taper)*(1.-.97*lid);
-      if(uReveal){
+      if(reveal){
         float cavity=max(openTorso,visceral*smoothstep(.84,1.,y)*(1.-smoothstep(1.42,1.49,y))*.91);
         float neck=smoothstep(1.365,1.465,y)*(1.-smoothstep(1.51,1.56,y));
         float pelvis=smoothstep(.661,.795,y)*(1.-smoothstep(.805,.88,y))*(1.-smoothstep(.048,.11,abs(x)));
@@ -844,7 +856,7 @@
         if(!eye)opacity[3]*=1.-.92*face;
         opacity[4]*=1.-.93*face;
         opacity[1]*=max(.76*pelvis,mix(.34,.96,side)*(1.-.908*cavity)*(1.-.84*cranial));
-        opacity[1]=min(uLevels[1],opacity[1]*(1.+neck*.46));
+        opacity[1]=min(alt?uAlternate[0].y:uLevels[1],opacity[1]*(1.+neck*.46));
         opacity[2]*=mix(.98,.75,side)*(1.-.70*cavity)*(1.-.83*cranial);
         opacity[7]*=mix(1.,.54,side)*(1.-.34*cavity);
         if(opacity[7]>0.)opacity[1]*=mix(.24,.73,side);
@@ -872,7 +884,7 @@
       // A subtle forward bias keeps vessels legible at subpixel thickness.
       depth[7]+=.0004;
       if(prop)opacity[0]=1.;
-      bool cover=uOuterSkin&&!eye&&!prop;
+      bool cover=(alt?uSplit.z>.5:uOuterSkin)&&!eye&&!prop;
       float weight=0.;
       int foremost=-1;
       vec3 lit=vec3(0.);
@@ -925,9 +937,9 @@
         if(i==6)c+=vec3(.12,.026,.018)*uPulse.y;
         if(i==5)c+=vec3(.015,.055,.063)*(1.-uPulse.z);
         if(i==0)c=c*(1.-.78*taper)+vec3(.111,.304,.366)*silhouette;
-        if(uReveal){
+        if(reveal){
           // Avoid harsh highlights at the open seams around the eyes.
-          if(i!=0&&!(i==3&&eye))c=mix(c,vec3(.085,.18,.24),face*min(1.,uLevels[0]*1.5));
+          if(i!=0&&!(i==3&&eye))c=mix(c,vec3(.085,.18,.24),face*min(1.,skinLevel*1.5));
           if(i==7&&y>1.56)c=mix(c,vec3(.79,.32,.25),.24);
         }
         float luminance=dot(c,vec3(.27,.6,.13));
@@ -1025,7 +1037,7 @@
         float share=smoothstep(.12,.81,weight/max(alpha,.001));
         lit*=vec3(1.)-a*mix(.31,1.,share)*vec3(.48,.61,.67);
       }
-      lit+=vec3(.015,.082,.105)*silhouette*uLevels[0];
+      lit+=vec3(.015,.082,.105)*silhouette*skinLevel;
       lit=clamp((lit-.205)*1.065+.201,vec3(.013,.021,.03),vec3(1.));
       // Filter premultiplied colour only, never the picking or depth buffers.
       result=vec4(lit*alpha,alpha);
@@ -1406,7 +1418,7 @@
       shown[slot] = s;
       activeSlot = slot;
       const transform = [f.x, f.y, f.sx, f.sy];
-      const mask = s.sharedMask ?? visibleLayers(s.levels);
+      const mask = layerMask(s);
       const animated = !!(rig && s.pose);
       const key = f.m
         .concat(
@@ -1580,6 +1592,15 @@
       if (overlay) overlay.uniforms(gl, mix, s);
       else {
         gl.uniform1fv(mix.uLevels, s.levels);
+        const split = s.layerSplit;
+        if (split) {
+          // The same test at pixel centres is used for picking and CPU
+          // rendering. Framebuffer Y is bottom-up in WebGL.
+          const across = split.axis === 'x';
+          const at = Math.ceil((across ? w : h) * split.at - 0.5);
+          gl.uniform4f(mix.uSplit, across ? at : w, across ? h : at, +outerSkin(s, split.levels), +split.reveal);
+          gl.uniform4fv(mix.uAlternate, split.levels);
+        } else gl.uniform4f(mix.uSplit, w, h, 0, 0);
         gl.uniform1fv(mix.uEffects, s.effects);
         gl.uniform4fv(mix.uMeal, s.meal || [-2, 0, 0, 0]);
         gl.uniform1f(mix.uCut, s.cut);
@@ -1951,6 +1972,10 @@
     const phase = pulse - Math.floor(pulse) - 0.5;
     const wave = Math.exp(-78 * phase * phase);
     const skin = buffers[0],
+      split = s.layerSplit,
+      column = split?.axis === 'x' ? Math.ceil(w * split.at - 0.5) : w,
+      rowStart = split?.axis === 'y' ? w * Math.ceil(h * split.at - 0.5) : w * h,
+      secondSkin = split && outerSkin(s, split.levels),
       firstSkin = outerSkin(s),
       data = image.data;
     data.fill(0);
@@ -1963,14 +1988,16 @@
       let count = 0;
       const eye = buffers[3].ids[t] && buffers[3].rgba[t * 4 + 3] > 127;
       const prop = skin.ids[t] === 4095;
-      const first = firstSkin && !eye && !prop && skin.ids[t] ? 1 : 0;
+      const alt = split && (t >= rowStart || t % w >= column);
+      const levels = alt ? split.levels : s.levels;
+      const first = (alt ? secondSkin : firstSkin) && !eye && !prop && skin.ids[t] ? 1 : 0;
       for (let i = 0; i < 8; i++) {
-        if (!buffers[i].ids[t] || (!s.levels[i] && !(i === 0 && prop))) {
+        if (!buffers[i].ids[t] || (!levels[i] && !(i === 0 && prop))) {
           opacity[i] = 0;
           continue;
         }
         const tissue = s.tissues?.codes[buffers[i].ids[t]];
-        opacity[i] = tissue ? s.tissues.rgba[tissue * 4 - 1] : s.levels[i];
+        opacity[i] = tissue ? s.tissues.rgba[tissue * 4 - 1] : levels[i];
         let j = count++;
         while (j > first && buffers[order[j - 1]].depth[t] < buffers[i].depth[t]) {
           order[j] = order[j - 1];
@@ -2007,8 +2034,8 @@
         edge *= 1 - 0.97 * (1 - smooth(0.75, 1.19, orbit)) * smooth(0.05, 0.067, bz);
       }
       if (opacity[2] && opacity[0] && buffers[2].rgba[q + 3] > 127 && buffers[2].depth[t] > skin.depth[t])
-        opacity[2] *= 1 - smooth(0.04, 0.5, s.levels[0]);
-      if (s.reveal) {
+        opacity[2] *= 1 - smooth(0.04, 0.5, levels[0]);
+      if (alt ? split.reveal : s.reveal) {
         const side = smooth(s.cut - 0.009, s.cut + 0.009, x);
         const face = smooth(1.445, 1.538, y) * (1 - smooth(1.598, 1.649, y));
         const skull = smooth(1.596, 1.65, y);
@@ -2294,7 +2321,7 @@
         finishing = null;
         stamp = '';
       }
-      const mask = s.sharedMask ?? visibleLayers(s.levels);
+      const mask = layerMask(s);
       const animated = !!(rig && s.pose);
       const refined = !!(s.studio && S.BodyFinish && !overlay && !s.draft && plainAtlas(s));
       const finish = refined ? (finishing ??= S.BodyFinish.create(n)) : null;

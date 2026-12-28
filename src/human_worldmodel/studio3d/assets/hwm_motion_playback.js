@@ -112,7 +112,8 @@
       if (width !== f.width || height !== f.height) resize(f.width, f.height);
       for (let i = 0; i < slots.length; i++) {
         const { buffer } = slots[i];
-        const shape = !i || state.levels[i] ? subset(slots[i], i, state) : null;
+        const shape =
+          !i || state.levels[i] || state.layerSplit?.levels[i] ? subset(slots[i], i, state) : null;
         if (!shape) {
           buffer.ids.fill(0);
           continue;
@@ -170,12 +171,14 @@
     scene.state.arterialOnly = !!s.arterialOnly;
     scene.state.muscleOnly = s.muscleOnly || 0;
     scene.state.footScan = s.footScan || 0;
+    scene.state.layerSplit = s.layerSplit;
     scene.stamp += JSON.stringify([
       s.motionView,
       s.leftBladder,
       scene.state.arterialOnly,
       scene.state.muscleOnly,
       scene.state.footScan,
+      scene.state.layerSplit,
     ]);
     return scene;
   }

@@ -2,7 +2,7 @@
 // Check that the pipelined CPU preview is interchangeable with the
 // ordinary moving atlas preview. Both carry their own selection buffers.
 const assert = require('node:assert/strict');
-for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_finish body_playback cardio_clock gait_data gait_timing walkway walkway_motion reach_weights reach reach_props reach_bind reach_rig run_data run_model run_rig world_stride footing stride_transition walk_return_data walk_return live_motion motion_playback muscle_follow motion_compare'.split(
+for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_finish body_playback cardio_clock gait_data gait_timing walkway walkway_motion reach_weights reach reach_props reach_bind reach_rig run_data run_model run_rig world_stride footing stride_transition walk_return_data walk_return live_motion motion_playback muscle_follow motion_compare motion_layers'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -140,10 +140,44 @@ const host = {
 };
 const opt = { thorax: true, tract: true, digestive: true, studio: true, software: true };
 const body = B.create(host, { ...opt, rig: S.ReachRig });
+// A split has one geometry pass. Before antialiasing, every pixel and
+// part ID must match a full composition of its own side at this pose.
+let checked = 0;
+function audit(helpers) {
+  return {
+    ...helpers,
+    compositeImage(f, s, buffers, image, ids, finish) {
+      const render = helpers.compositeImage;
+      render(f, s, buffers, image, ids, finish);
+      if (!s.layerSplit) return;
+      const { axis, at, ...far } = s.layerSplit;
+      const width = f.width,
+        height = f.height;
+      for (const other of [false, true]) {
+        const state = { ...s, ...(other ? far : {}), layerSplit: undefined };
+        const pixels = new Uint8ClampedArray(image.data.length);
+        const picks = new Uint16Array(ids.length);
+        render(f, state, buffers, { data: pixels }, picks, finish);
+        const actual = new Uint32Array(image.data.buffer);
+        const expected = new Uint32Array(pixels.buffer);
+        let seen = 0;
+        for (let i = 0; i < ids.length; i++) {
+          const pos = axis === 'x' ? ((i % width) + 0.5) / width : (Math.floor(i / width) + 0.5) / height;
+          if (other !== pos >= at) continue;
+          assert.equal(ids[i], picks[i]);
+          assert.equal(actual[i], expected[i]);
+          if (ids[i]) seen++;
+        }
+        assert.ok(seen > 50);
+        checked++;
+      }
+    },
+  };
+}
 // Capture the actual body buffers for each pane before the worker paths run.
 const playback = {
   present(f, s, layers, helpers) {
-    core ??= M.kernel(helpers);
+    core ??= M.kernel(audit(helpers));
     const ss = structuredClone(M.surfaces(layers, s));
     assert.ok(ss.some((o) => o.leftTissue));
     core.load(ss);
@@ -158,13 +192,17 @@ const playback = {
     return null;
   },
 };
-for (const [exp, time, mode, yaw] of [
+for (const [exp, time, mode, yaw, divider] of [
   [skip, 2715.34, 'state', -0.49],
   [fast, 3217.341, 'muscle', 0.48],
   [slow, 3599.129, 'chest', -0.2],
   [fast, 1800.607, 'skeleton', 1.21],
   [skip, 3633, 'circulation', -0.95],
   [slow, 2716.41, 'state', 0.82],
+  [fast, 3217.341, 'muscle', 0.48, S.MotionLayers.initial('muscle')],
+  [skip, 3633, 'state', -0.38, { first: 'state', second: 'internal', at: 0.37, axis: 'y' }],
+  [slow, 3599.129, 'skeleton', -0.2, { first: 'skeleton', second: 'state', at: 0.53, axis: 'x' }],
+  [fast, 1800.607, 'state', 1.21, { first: 'nervous', second: 'circulation', at: 0.58, axis: 'y' }],
 ]) {
   sample = exp.sample(time, mode === 'muscle');
   const chest = mode === 'chest';
@@ -195,6 +233,7 @@ for (const [exp, time, mode, yaw] of [
       levels: B.presets[mode],
       reveal: mode === 'state',
       diaphragmOnly: chest,
+      ...S.MotionLayers.options(divider, 37, 61, host.clientHeight),
       playback,
     },
     true,
@@ -210,4 +249,44 @@ for (const [exp, time, mode, yaw] of [
     }
   }
 }
-assert.equal(captured, 12);
+assert.equal(checked, 16);
+assert.equal(captured, 20);
+const layers = S.MotionLayers;
+assert.equal(layers.options(null), null);
+assert.equal(
+  layers.options({ ...layers.initial('state'), axis: 'y', at: 0.25 }, 40, 80, 440).layerSplit.at,
+  120 / 440,
+);
+assert.deepEqual(layers.options(layers.initial('muscle')).layerSplit.levels, B.presets.skeleton);
+const stamp = (at) =>
+  M.camera({ width: 320, height: 640 }, { ...layers.options({ ...layers.initial('muscle'), at }) }).stamp;
+assert.notEqual(stamp(0.42), stamp(0.49));
+// Camera centres use the selected actor's pose, lung motion and bladder volume.
+const deltoid = B.anatomy().ranges.get('FJ1468');
+const lung = B.anatomy().ranges.get('lung-left-upper');
+const bladder = B.anatomy().ranges.get(S.BodyTract.bladder);
+const neutral = { pose: null, state: { breath: 0, tidal: 550 } };
+assert.deepEqual(layers.target(deltoid, neutral, 100).center, deltoid.bounds.center);
+assert.deepEqual(layers.target(bladder, neutral, 120).center, S.BodyTract.center(bladder, 120));
+assert.notDeepEqual(layers.target(bladder, neutral, 400).center, layers.target(bladder, neutral, 120).center);
+const inhaled = { pose: null, state: { breath: 0.41, tidal: 550 } };
+assert.notDeepEqual(layers.target(lung, inhaled).center, layers.target(lung, neutral).center);
+const ask = fast.sample(3084.16, true);
+const onWalk = layers.target(deltoid, ask.first, 60);
+const onRun = layers.target(deltoid, ask.second, 60);
+assert.ok(onWalk.size >= 0.16 && onWalk.size <= 1.8);
+assert.notDeepEqual(onWalk.center, onRun.center);
+const { pose, state } = ask.second;
+const exhaled = layers.target(deltoid, { pose, state: { ...state, breath: 0 } }, 60);
+assert.deepEqual(exhaled.center, S.ReachRig.anchor(deltoid, pose));
+const airway = S.Thorax.frame(state.breath, state.tidal);
+const shifted = S.Thorax.center(deltoid, airway);
+assert.deepEqual(onRun.center, S.ReachRig.anchor(deltoid, pose, shifted));
+const distance = (v, w) => Math.hypot(...v.map((x, i) => x - w[i]));
+assert.ok(
+  Math.abs(distance(shifted, deltoid.bounds.center) - distance(exhaled.center, onRun.center)) < 1e-7,
+);
+for (const part of [deltoid, lung, bladder]) {
+  const { size, center } = layers.target(part, ask.second, 410);
+  assert.ok(Number.isFinite(size) && center.every(Number.isFinite));
+}

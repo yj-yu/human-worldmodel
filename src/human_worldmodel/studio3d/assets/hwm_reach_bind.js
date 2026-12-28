@@ -335,6 +335,6 @@
     runAttributes: (gl, layer, buffers) => R.attributes(gl, layer, buffers, bind(layer, true)),
     uniforms,
     deform,
-    anchor: (part, pose) => R.anchor(part, pose, (l) => binding(l, pose)),
+    anchor: (part, pose, position) => R.anchor(part, pose, (l) => binding(l, pose), position),
   });
 })(globalThis);

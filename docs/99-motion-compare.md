@@ -1,6 +1,6 @@
 # 같은 시각의 두 전신 비교
 
-[두 전신 열기](https://yj-yu.github.io/human-worldmodel/#world/motion/compare) · [한 몸의 재생 시계](95-live-motion.md) · [근육 추적](96-muscle-follow.md) · [힘판에서 본 발](97-sole-pressure.md)
+[두 몸의 같은 부위 추적](100-motion-layers.md) · [두 전신 열기](https://yj-yu.github.io/human-worldmodel/#world/motion/compare) · [한 몸의 재생 시계](95-live-motion.md) · [근육 추적](96-muscle-follow.md) · [힘판에서 본 발](97-sole-pressure.md)
 
 ## 운동 하나를 바꾸면
 

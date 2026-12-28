@@ -73540,7 +73540,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 :is(#wcmp-panels,#wcmp-board){--cmp-a:#6af0d3;--cmp-b:#ffbd77;--cmp-rule:#284354}
 #hwm-world #wmv-layers [data-w=mv-duo]{color:#b4dcff;border-color:#3d6179;background:#163049;gap:4px}
 #hwm-world #wmv-layers [data-w=mv-duo][aria-pressed=true]{color:#061e29;background:#9ad6ff;border-color:#9ad6ff}
-#w-move[data-duo=true] #wmv-field>:not(#wcmp-panels),
+#w-move[data-duo=true] #wmv-field>:not(#wcmp-panels,#wms-lines),
 #w-moveBoard[data-duo=true]>:not(#wcmp-board){display:none!important}
 #wcmp-panels{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;isolation:isolate}
 .wcmp-divide{
@@ -73737,4 +73737,82 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #wcmp-board header b{font-size:12px;line-height:1.25}
  #hwm-world #wcmp-board header button{font-size:11px;padding-inline:4px}
  .wpp-error{align-items:flex-end}
+}
+
+/* One movable boundary on the live 3D surface. Input remains local to
+   the thin handle so that rotation, zoom and structure selection work. */
+#hwm-world #wmv-layers [data-w=mv-split]{gap:4px;color:#d2c0ff;border-color:#615a87;background:#2d2644}
+#wms-tools{display:flex;justify-content:center;align-items:center;gap:5px;width:100%;min-width:0;padding:3px 4px}
+#hwm-world #wms-tools button{min-width:27px;padding:4px 6px;flex:none}
+#hwm-world #wms-tools select{min-width:0;max-width:25%;padding:3px 6px;font-size:13px;text-overflow:ellipsis}
+#hwm-world #wms-tools #wmv-split-first{color:#61f1d3;border-color:#397764;background:#10302f}
+#hwm-world #wms-tools #wmv-split-second{color:#ddcaff;border-color:#6d578b;background:#2b2742}
+#wms-tools[data-axis=y] [data-w=mv-split-axis] svg{transform:rotate(90deg)}
+#w-move[data-split=true] :is(#wmv-lines,#wmv-feet,.wcmp-marker){display:none}
+#wms-lines{position:absolute;inset:0;display:flex;pointer-events:none}
+#hwm-world #wms-tools [data-w=mv-duo] span{font-size:12px}
+#hwm-world #wms-tools [data-w=mv-duo][aria-pressed=true]{color:#ffe3bc;border-color:#b48551;background:#4a341e}
+@container (max-width:585px){#hwm-world #wms-tools [data-w=mv-duo] span{display:none}}
+.wms-pane{flex:1;position:relative;overflow:hidden;pointer-events:none}
+#w-move[data-duo=false] .wms-pane+.wms-pane{display:none}
+.wms-rule{position:absolute;color:#e0f7ff;pointer-events:auto;touch-action:none;user-select:none;outline:none}
+.wms-rule:before{content:'';position:absolute;z-index:0;pointer-events:none;opacity:.79}
+.wms-rule span{
+ display:grid;place-items:center;position:absolute;width:36px;height:26px;border-radius:18px;
+ background:linear-gradient(90deg,#164039,#26233f);border:1px solid #c6e4e6;
+ box-shadow:0 3px 10px #0208128a,0 0 0 3px #09182d6b;pointer-events:auto
+}
+.wms-rule:is(:focus-visible,:hover,:active) span{box-shadow:0 0 0 2px #0b1422,0 0 0 4px #7ef7d9;filter:brightness(1.18)}
+.wms-rule:is(:focus-visible,:hover,:active):before{opacity:1}
+#wms-lines[data-axis=x] .wms-rule{top:0;bottom:1%;left:var(--split-at);width:18px;transform:translateX(-50%);cursor:ew-resize}
+#wms-lines[data-axis=x] .wms-rule:before{
+ top:0;bottom:0;left:8px;width:2px;
+ background:linear-gradient(180deg,transparent,#baf4e8 9%,#f5faff 45%,#d0b8ff 87%,transparent)
+}
+#wms-lines[data-axis=x] .wms-rule span{top:14px;left:50%;transform:translate(-50%,-50%)}
+#w-move[data-duo=true] #wms-lines[data-axis=x] .wms-rule{top:35px;bottom:80px}
+#w-move[data-duo=true] #wms-lines[data-axis=x] .wms-rule span{top:11px}
+#wms-lines[data-axis=y] .wms-rule{left:1%;right:1%;top:var(--split-at);height:18px;transform:translateY(-50%);cursor:ns-resize}
+#wms-lines[data-axis=y] .wms-rule:before{
+ left:0;right:0;top:8px;height:2px;
+ background:linear-gradient(90deg,transparent,#baf4e8 9%,#f5faff 45%,#d0b8ff 87%,transparent)
+}
+#wms-lines[data-axis=y] .wms-rule span{left:22%;top:50%;transform:translate(-50%,-50%) rotate(90deg)}
+#hwm-world #w-move:has(#wms-pin:not([hidden])) :is(#wmv-bout,#wmv-labtitle,.wmv-top b){display:none}
+#wms-pin{min-width:0;flex:1;display:flex;align-items:center;gap:5px}
+#hwm-world #w-move #wms-pin button{color:#e2fbff;background:#0e2334ed;border-color:#65929f;gap:5px;padding-inline:6px;flex-shrink:0}
+#hwm-world #w-move #wms-pin button[aria-pressed=true]{color:#052321;background:#79edce;border-color:#79edce}
+#wms-pin span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;color:#ffe0b1;pointer-events:auto}
+#wms-pin em{font-style:normal;font-size:12px}
+@container(max-width:460px){
+ #wms-pin em{display:none}
+ #wms-pin span{font-size:12px}
+ #hwm-world #w-move #wms-pin button{min-width:23px;padding-inline:3px}
+}
+@container (max-width:775px){#wmv-layers [data-w=mv-split] span{display:none}}
+@container (max-width:480px){
+ #wms-tools{gap:3px;padding-inline:1px}
+ #hwm-world #wms-tools button{min-width:24px;padding:3px 4px}
+ #hwm-world #wms-tools select{font-size:12px;padding-inline:4px;max-width:30%}
+ #hwm-world #wmv-layers button{padding-inline:3px}
+ #hwm-world #wmv-layers button span{display:none}
+}
+@container (max-width:365px){
+ #hwm-world #wmv-layers button{padding-inline:2px;font-size:11px;letter-spacing:-.016em}
+ #hwm-world #wmv-layers button svg{width:13px;height:13px}
+ #hwm-world #wms-tools select{flex:1;max-width:none}
+}
+@container (max-width:301px){
+ #hwm-world #wmv-layers button{padding-inline:1px;font-size:10.5px}
+}
+@container (max-height:515px){
+ #wms-tools{padding-block:2px}
+ #hwm-world #wms-tools :is(button,select){min-height:24px;padding-block:2px}
+ #w-move[data-duo=true] #wms-lines[data-axis=x] .wms-rule{top:26px;bottom:60px}
+}
+@container (max-height:315px){
+ #w-move[data-duo=true] #wms-lines[data-axis=x] .wms-rule{top:20px;bottom:41px}
+ #wms-tools{padding-block:0}
+ .wms-rule span{width:30px;height:20px}
+ #wms-lines[data-axis=x] .wms-rule span{top:11px}
 }

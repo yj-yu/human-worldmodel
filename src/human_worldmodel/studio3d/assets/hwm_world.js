@@ -997,6 +997,8 @@
     ['state', ['readout-water'], '수분지표|수분균형지표|수분수지|hydration readings|water balance readings'],
     ['state', ['readout-cooling'], '발한지표|땀지표|열지표|냉각지표|sweat readings|cooling readings'],
     ['state', ['readout-sleep'], '수면지표|커피지표|카페인지표|sleep readings|sleep signals'],
+    ['state', ['mv-open','mv-duo-open','mv-split'], '두전신분할|두몸분할|전신분할비교|split both bodies|split two bodies'],
+    ['state', ['mv-open','mv-split'], '전신분할|근육과골격비교|골격과근육비교|근육과뼈비교|근육뼈비교|레이어분할|보행레이어비교|split layers|split anatomy|compare muscle and bone|compare muscles and bones'],
     ['state', ['mv-open','mv-duo-study-open'], '보행실측비교|전신실측비교|실측보행비교|트레드밀실측|걷기실측비교|보행연구비교|실측심박비교|compare with treadmill data|treadmill study|measured walking comparison|compare measured pulse'],
     ['state', ['mv-open','mv-duo-open'], '전신비교|두전신비교|보행비교|보행속도비교|전신속도비교|걷기비교|달리기비교|걸음비교|두몸비교|두전신|body comparison|walking comparison|compare motion|compare walking|compare speeds|compare both bodies|compare two bodies|compare walking speeds'],
     ['state', ['mv-open','mv-duo-omit'], '휴식과비교|걷지않은경우와비교|운동없이비교|쉬었을때와비교|compare with rest|compare against rest|compare to rest|without exercise'],
@@ -3453,6 +3455,7 @@
                 '#world/oxygen',
                 '#world/response', '#world/label',
                 '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
+                '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers',
                 ...S.GasView.routes, ...S.TubuleView.routes,
                 '#world/thermal',
                 '#world/thermal/fan',
@@ -3584,7 +3587,9 @@
     }
     function homeHash() {
       const motion = stage?.liveState();
-      const followed = motion?.comparison?.evidence ? 'compare/evidence' : motion?.comparison ? 'compare' : motion?.support
+      const followed = motion?.comparison
+        ? (motion.comparison.evidence ? 'compare/evidence' : 'compare') + (motion.split ? '/layers' : '')
+        : motion?.split ? 'layers' : motion?.support
         ? 'foot/' + (motion.support.side === 'R' ? 'right' : 'left') + (motion.support.prediction ? '/predict' : '')
         : motion?.following?.key;
       const next = S.DepthView.active(st) ? S.DepthView.link(st) : S.OralView.active(st) ? '#world/label' : S.TubuleView.active(st) ? S.TubuleView.link(st) : S.GasView.active(st) ? S.GasView.link(st) : S.LiveMotionView.active(st) ? '#world/motion' + (followed ? '/' + followed : '') : S.WalkReturnView.active(st) ? '#world/recovery' : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
@@ -3633,6 +3638,7 @@
               '#world/oxygen',
               '#world/response', '#world/label',
               '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
+              '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers',
               ...S.GasView.routes, ...S.TubuleView.routes,
               '#world/thermal',
               '#world/thermal/fan',
@@ -3695,9 +3701,12 @@
           if (!S.LiveMotionView.active(st)) command('mv-open');
           const motion = stage.liveState();
           const current = motion?.following?.key;
-          if (system === 'motion/compare/evidence') {
+          const split = system.endsWith('/layers');
+          const mode = split ? system.slice(0, -7) : system;
+          if (!split && motion?.split) command('mv-split-off');
+          if (mode === 'motion/compare/evidence') {
             if (!motion?.comparison?.evidence) command('mv-duo-study-open');
-          } else if (system === 'motion/compare') {
+          } else if (mode === 'motion/compare') {
             if (motion?.comparison?.evidence) command('mv-duo-evidence');
             if (!stage.liveState()?.comparison) command('mv-duo-open');
           } else if (side) {
@@ -3710,6 +3719,7 @@
           } else if (!site && current) command('mv-unfollow');
           else if (!site && motion?.support) command('mv-foot-off');
           else if (!site && motion?.comparison) command('mv-duo-close');
+          if (split && !stage.liveState()?.split) command('mv-split');
         } else if (system === 'recovery') {
           if (!S.WalkReturnView.active(st)) command('rt-open');
         } else if (system === 'void') {

@@ -3655,6 +3655,86 @@ def test_world_motion_reuses_the_same_day_clock_on_each_layer(staged_page):
     assert not [url for url in requests if not url.startswith(f"blob:{base}")]
 
 
+def test_world_layers_move_the_divider_and_follow_a_selected_structure(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1472, "height": 942})
+    url = base + "#world/motion/layers"
+    page.goto(url, wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    api = "__HWM_STUDIO_API__.world.diagnostics().liveMotion"
+    page.wait_for_function(api + "?.split?.first")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def live():
+        return page.evaluate(api)
+
+    def split():
+        return live()["split"]
+
+    def tap(k):
+        page.locator(f'#hwm-world [data-w="mv-{k}"]:visible').first.click()
+
+    original = live()["state"]
+    assert split() == {"first": "muscle", "second": "skeleton", "at": 0.5, "axis": "x", "pin": None}
+    handle = page.locator("#wmv-split-0")
+    grip = handle.locator("span").bounding_box()
+    x = grip["x"] + grip["width"] / 2
+    y = grip["y"] + grip["height"] / 2
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 39, y, steps=3)
+    page.mouse.up()
+    assert 0.53 < split()["at"] < 0.58
+    handle.press("Home")
+    assert split()["at"] == 0
+    handle.press("End")
+    assert split()["at"] == 1
+    tap("split-center")
+    assert split()["at"] == 0.5 and live()["state"] == original
+    field = page.locator("#wmv-field").bounding_box()
+    page.mouse.click(field["x"] + field["width"] / 2 - 31, field["y"] + 0.29 * field["height"])
+    page.wait_for_selector("#wms-pin:visible")
+    chosen = split()["pin"]
+    assert chosen["layer"] == 1 and not chosen["follow"]
+    assert chosen["ko"] in page.locator("#wms-pin").inner_text()
+    tap("split-focus")
+    tap("duo")
+    tap("duo-at-run")
+    assert page.url == base + "#world/motion/compare/layers"
+    tap("at-0")
+    assert live()["seconds"] == 3600
+    assert split()["pin"] == {**chosen, "follow": True}
+    tap("split-clear")
+    assert split()["pin"] is None
+    tap("split-swap")
+    assert split()["first"] == "skeleton"
+    page.select_option("#wmv-split-second", "circulation")
+    tap("split-axis")
+    second = page.locator("#wmv-split-1")
+    second.press("Shift+ArrowDown")
+    assert split()["axis"] == "y" and split()["at"] == 0.6
+    assert handle.get_attribute("aria-valuenow") == "60"
+    assert second.get_attribute("aria-orientation") == "vertical"
+    page.set_viewport_size({"width": 320, "height": 712})
+    assert page.locator("#wms-tools").evaluate("el=>el.scrollWidth<=el.clientWidth+1 && el.clientWidth>0")
+    tap("duo")
+    assert page.url == url and split()["second"] == "circulation"
+    tap("split-off")
+    assert page.url == base + "#world/motion" and split() is None
+    tap("back")
+    if not page.locator("#w-prompt").is_visible():
+        page.locator('#hwm-world [data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "시속 5km로 5분 걷고 근육과 뼈 비교해줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#wms-lines:visible")
+    assert live()["seconds"] == 294 and split()["at"] == 0.5
+    assert not [u for u in requests if not u.startswith(f"blob:{base}")]
+
+
 def test_world_treadmill_study_uses_a_local_clock_and_a_separate_reference_group(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():
