@@ -1,0 +1,34 @@
+# Repeat counts and transfer to a slower walk
+
+This is a repository lock for a new test within the same two public releases. We have already seen the [fast outcomes](SOLE_TRANSFER.md), the audit of 5 discordant annotations, the comfortable inputs and the 1–8 pass results. We have previously examined timing, speed and other summaries of all five Luxembourg conditions, and the Brazilian metadata (535 slower passes, 42 people, average listed speed about 3.1 km/h). We have **not** reconstructed the slower pressure targets or scored the count-dependent predictor. This is neither an external preregistration nor an independent third cohort.
+
+**Question.** Does fitting the fraction of an individual's deviation as a function of the available number of comfortable passes improve prediction of slower overground CoP in Brazil, relative to a constant fraction trained on the same people in Luxembourg? The second comparison asks whether the advantage of fixed partial transfer over copying a comfortable path weakens with more repeats. Do not change either predictor after reading the first slower target. Report all outcomes even if the simpler rule wins.
+
+## Data
+
+- Train on comfortable C4 and paced C3 in [Schreiber & Moissenet](https://doi.org/10.6084/m9.figshare.7734767.v8), CC BY 4.0. C3 was instructed in the range 0.8–1.2 m/s with a metronome. Keep [source eligibility, 81 knots, heel coordinates and signal checks](SOLE_PATH_PROTOCOL.md) exactly as in the primary path analysis. Apply the same 1.6–6.5 km/h screen for source trials. Each eligible recording of a foot contributes one pass for that foot.
+- Evaluate comfortable C and slower S in [Fukuchi, Fukuchi & Duarte](https://doi.org/10.6084/m9.figshare.5722711.v6), CC BY 4.0. The slower condition targeted 30% below self-selected comfortable speed. Retain original labels even if relative speeds deviate. Use the [previous WBDS main extraction](SOLE_TRANSFER_PROTOCOL.md) including the standing 20 N boundary, 50 N minimum, averaging multiple assigned contacts per foot within a pass and no target speed exclusion except nonpositive or nonfinite recorded speeds.
+- The primary test now screens both labs for extreme contact geometry **before** pass averaging using the existing [audit](sole_audit.py) rule. Omit if median forward at 20–40% is outside [−50,200] or the absolute median medial exceeds 60, in span units. Never change a side. Repeat everything with no geometry screen, including the source fit. Do not select records by accuracy.
+- Within side and analysis use all paired source people, with at least one eligible pass per condition. Evaluate on a common set with at least eight comfortable and one slower pass per person. Repeat separately for each foot. Require ≥10 people per estimate. Report sample sizes, pass counts and observed average speeds, equally weighting people. Publish only aggregate results, no names, codes, individual paths or records.
+
+## Training with source passes only
+
+The inner product of two paths is the average over 81 knots of the dot product of their two coordinates. Norms below use this inner product. Let Xᵢ and Yᵢ be the comfortable and slower mean paths of source person i and mᵢ the comfortable pass count. Let B be the sum of ‖Xᵢ − X̄‖² over N people divided by N−1, C the corresponding sample cross-covariance with Y, and W the sum of squared distances of comfortable passes from their own person mean divided by Σ(mᵢ−1). Stop if no within-person degrees of freedom or if B is zero.
+
+- Both rules predict Ȳ + a (x − X̄). The fixed rule uses a = clip(C/B, 0, 1).
+- For the repeat-aware rule approximate the stable between-person variance by V = max(0, B − W meanᵢ(1/mᵢ)). At input budget k use aₖ = clip(C / (V + W/k), 0, 1), with zero for a zero denominator. This is a plug-in estimate under independent additive pass-level errors, common variance and a noninformative pass count. Serial correlation, marker setup and within-visit covariance could invalidate those assumptions. No variance or coefficient is calibrated in Brazil.
+- Include the unchanged input x and the same model with fractions 0, 0.5 and 1 as controls. Freeze the resulting full-precision training artifact for both feet and screens in a commit before applying it to the slower test data.
+
+## Testing
+
+Use k ∈ {1,2,3,5,8}. Each person's slower target Y is the mean of all their eligible slower passes. The input x is the mean of k uniformly drawn comfortable passes without replacement from their own M passes. The target, people and model stay fixed across draws. Let μ be this person's mean over all M comfortable passes and s² their sum of squared deviations divided by M−1. For every affine rule p(x) = b + a x, compute its **exact finite-sample expected squared path error**
+
+    R(k) = ‖p(μ) − Y‖² + a² (1/k − 1/M) s².
+
+Use this identity even when a depends on k. It follows by expanding around μ, using the zero mean of the sample error and the finite-population variance of a sample mean. No independence between adjacent recorded passes is required for this resampling identity. The uniform subset is an offline sensitivity design. It is not the first k chronological passes.
+
+1. Primary contrast is the mean of R(k) for repeat-aware minus fixed, averaged equally across the five k values within a person, then equally across **right** participants in the screened analysis. Negative favours the repeat-aware rule. Supply a paired percentile interval by resampling whole target people 10,000 times with replacement, conditional on training, using NumPy default_rng 20270110. Use +1 for left, +2 for unscreened. These secondary contrasts are unadjusted. Report people improved, k-specific scores in squared span points, and their square roots. Always keep these distinct from the earlier mean of participant RMS distances.
+2. For fixed minus unchanged, decompose the difference into the contribution at all M passes and the sampling term (a²−1)(1/k−1/M)s². Report the difference at 1 and 8 and their paired change. The latter is nonnegative by construction. A sign reversal in the observed range is possible but is not guaranteed. Do not select a threshold. Compare the six predictors using the same quantities.
+3. For interpretability, also sample 1,000 independent random permutations per participant, use shared prefixes for all k and all models, and average the **root** distances over people and draws. Use seeds 20270114–17 in the same order. This is a secondary bridge to the original endpoint. Check the closed form against exhaustive small synthetic examples.
+
+Do not pool the slower and faster targets or present the new evaluation as a replication with new participants. Both are within-visit transfers. Limit claims to the tested conditions, force and marker definitions and pass sampling. Same-day forecasts, underfoot pressure maps and personal clinical decisions remain outside the analysis.
