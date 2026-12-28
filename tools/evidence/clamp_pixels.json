@@ -1,0 +1,79 @@
+{
+  "protocol": "5d891424af919e20dbfcc4c7a1fdd8a9c5d63682",
+  "plots": {
+    "defronzo": {
+      "source": "DeFronzo et al. 2013 Fig. 3A, dashed open circles only",
+      "url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/6ec0/3781504/58d340b41864/3169fig3.jpg",
+      "size": [794, 1038],
+      "sha256": "e798de8d82e22725db6af11a449d7b1f296d043942f216d5fb776d1e2a42143b",
+      "y_ticks": [
+        [431.9, 0],
+        [363.3, 5000],
+        [295, 10000],
+        [226.5, 15000],
+        [158.2, 20000],
+        [89.9, 25000],
+        [21, 30000]
+      ],
+      "unit": "mg/40min",
+      "duration": 40,
+      "settled": 0
+    },
+    "polidori": {
+      "source": "Polidori et al. 2013 clamp panel B, part 1 bar tops",
+      "url": "https://cdn.ncbi.nlm.nih.gov/pmc/blobs/a9ff/3706739/bf375bd7a54d/zeg9991398640001.jpg",
+      "size": [807, 1104],
+      "sha256": "5fe8abaaded33dfc4977f82e491010180cfa77f49d4afc61cdddea01bf0f4f30",
+      "y_ticks": [
+        [202.1, 0],
+        [158.8, 30],
+        [115.5, 60],
+        [72.2, 90],
+        [28.8, 120]
+      ],
+      "unit": "mg/min",
+      "duration": 90,
+      "settled": 60
+    }
+  },
+  "groups": [
+    {
+      "key": "healthy",
+      "plot": "defronzo",
+      "n": 12,
+      "gfr": 128,
+      "points": [
+        [300, 632.5, 403.8],
+        [350, 663.7, 366.8],
+        [400, 694.7, 347.7],
+        [450, 726.1, 295.6],
+        [500, 757.3, 268.8],
+        [550, 788.5, 153.8]
+      ]
+    },
+    {
+      "key": "diabetes",
+      "plot": "defronzo",
+      "n": 12,
+      "gfr": 127,
+      "points": [
+        [300, 229.3, 404.1],
+        [350, 260.6, 379.7],
+        [400, 292, 347.6],
+        [450, 323, 284],
+        [500, 354.3, 250.8],
+        [550, 385.5, 155.1]
+      ]
+    },
+    {
+      "key": "transfer",
+      "plot": "polidori",
+      "n": 14,
+      "gfr": null,
+      "points": [
+        [261, 462, 144.6],
+        [306, 499, 69]
+      ]
+    }
+  ]
+}

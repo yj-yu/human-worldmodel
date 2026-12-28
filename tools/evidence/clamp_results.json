@@ -1,0 +1,538 @@
+{
+  "protocol": "5d891424af919e20dbfcc4c7a1fdd8a9c5d63682",
+  "units": "mg/min",
+  "scores": {
+    "main": {
+      "curves": {
+        "healthy": {
+          "gfr": 128.0,
+          "previous_step_weight": 0.125,
+          "mae": {
+            "fixed": 41.1821753,
+            "carry": 214.16770907,
+            "update": 36.46237311,
+            "slope": 36.15505615
+          },
+          "update_minus": {
+            "fixed": -4.71980218,
+            "carry": -177.70533596
+          },
+          "axis": {
+            "mg_min_per_px": 1.8264345,
+            "zero_y": 431.86092395,
+            "max_tick_error_px": 0.23585406
+          },
+          "anchor": {
+            "target_mg_dl": 300,
+            "read": 51.25143951,
+            "fixed": 67.29874883
+          },
+          "scored": [
+            {
+              "target_mg_dl": 350,
+              "fixed": 129.76216403,
+              "carry": 51.25143951,
+              "update": 113.71485471,
+              "slope": 115.25143951,
+              "read": 118.82951589,
+              "error": {
+                "fixed": 10.93264814,
+                "carry": -67.57807637,
+                "update": -5.11466118,
+                "slope": -3.57807637
+              }
+            },
+            {
+              "target_mg_dl": 400,
+              "fixed": 193.76216403,
+              "carry": 51.25143951,
+              "update": 177.71485471,
+              "slope": 179.25143951,
+              "read": 153.71441477,
+              "error": {
+                "fixed": 40.04774925,
+                "carry": -102.46297526,
+                "update": 24.00043994,
+                "slope": 25.53702474
+              }
+            },
+            {
+              "target_mg_dl": 450,
+              "fixed": 257.76216403,
+              "carry": 51.25143951,
+              "update": 241.71485471,
+              "slope": 243.25143951,
+              "read": 248.87165205,
+              "error": {
+                "fixed": 8.89051198,
+                "carry": -197.62021253,
+                "update": -7.15679734,
+                "slope": -5.62021253
+              }
+            },
+            {
+              "target_mg_dl": 500,
+              "fixed": 321.76216403,
+              "carry": 51.25143951,
+              "update": 305.71485471,
+              "slope": 307.25143951,
+              "read": 297.82009656,
+              "error": {
+                "fixed": 23.94206747,
+                "carry": -246.56865704,
+                "update": 7.89475815,
+                "slope": 9.43134296
+              }
+            },
+            {
+              "target_mg_dl": 550,
+              "fixed": 385.76216403,
+              "carry": 51.25143951,
+              "update": 369.71485471,
+              "slope": 371.25143951,
+              "read": 507.86006367,
+              "error": {
+                "fixed": -122.09789964,
+                "carry": -456.60862415,
+                "update": -138.14520896,
+                "slope": -136.60862415
+              }
+            }
+          ],
+          "pixels": {
+            "paired_patterns": 729,
+            "worst_update_minus": {
+              "fixed": -1.06693319,
+              "carry": -170.92473859
+            }
+          }
+        },
+        "diabetes": {
+          "gfr": 127.0,
+          "previous_step_weight": 0.125,
+          "mae": {
+            "fixed": 44.06518846,
+            "carry": 220.37758636,
+            "update": 47.2790821,
+            "slope": 46.97416605
+          },
+          "update_minus": {
+            "fixed": 3.21389364,
+            "carry": -173.09850426
+          },
+          "axis": {
+            "mg_min_per_px": 1.8264345,
+            "zero_y": 431.86092395,
+            "max_tick_error_px": 0.23585406
+          },
+          "anchor": {
+            "target_mg_dl": 300,
+            "read": 50.70350917,
+            "fixed": 66.77297736
+          },
+          "scored": [
+            {
+              "target_mg_dl": 350,
+              "fixed": 128.74839712,
+              "carry": 50.70350917,
+              "update": 112.67892893,
+              "slope": 114.20350917,
+              "read": 95.26851088,
+              "error": {
+                "fixed": 33.47988624,
+                "carry": -44.56500172,
+                "update": 17.41041805,
+                "slope": 18.93499828
+              }
+            },
+            {
+              "target_mg_dl": 400,
+              "fixed": 192.24839712,
+              "carry": 50.70350917,
+              "update": 176.17892893,
+              "slope": 177.70350917,
+              "read": 153.89705822,
+              "error": {
+                "fixed": 38.3513389,
+                "carry": -103.19354906,
+                "update": 22.28187071,
+                "slope": 23.80645094
+              }
+            },
+            {
+              "target_mg_dl": 450,
+              "fixed": 255.74839712,
+              "carry": 50.70350917,
+              "update": 239.67892893,
+              "slope": 241.20350917,
+              "read": 270.05829221,
+              "error": {
+                "fixed": -14.30989509,
+                "carry": -219.35478304,
+                "update": -30.37936328,
+                "slope": -28.85478304
+              }
+            },
+            {
+              "target_mg_dl": 500,
+              "fixed": 319.24839712,
+              "carry": 50.70350917,
+              "update": 303.17892893,
+              "slope": 304.70350917,
+              "read": 330.6959175,
+              "error": {
+                "fixed": -11.44752037,
+                "carry": -279.99240833,
+                "update": -27.51698857,
+                "slope": -25.99240833
+              }
+            },
+            {
+              "target_mg_dl": 550,
+              "fixed": 382.74839712,
+              "carry": 50.70350917,
+              "update": 366.67892893,
+              "slope": 368.20350917,
+              "read": 505.48569882,
+              "error": {
+                "fixed": -122.7373017,
+                "carry": -454.78218966,
+                "update": -138.80676989,
+                "slope": -137.28218966
+              }
+            }
+          ],
+          "pixels": {
+            "paired_patterns": 729,
+            "worst_update_minus": {
+              "fixed": 3.94446744,
+              "carry": -167.25391387
+            }
+          }
+        },
+        "transfer": {
+          "gfr": 120.0,
+          "previous_step_weight": 0.0,
+          "mae": {
+            "fixed": 15.83633001,
+            "carry": 52.35455948,
+            "update": 4.92318989,
+            "slope": 1.64544052
+          },
+          "update_minus": {
+            "fixed": -10.91314012,
+            "carry": -47.43136959
+          },
+          "axis": {
+            "mg_min_per_px": 0.69252063,
+            "zero_y": 202.12001847,
+            "max_tick_error_px": 0.04000923
+          },
+          "anchor": {
+            "target_mg_dl": 261,
+            "read": 39.83379931,
+            "fixed": 28.92065919
+          },
+          "scored": [
+            {
+              "target_mg_dl": 306,
+              "fixed": 76.35202878,
+              "carry": 39.83379931,
+              "update": 87.2651689,
+              "slope": 93.83379931,
+              "read": 92.18835879,
+              "error": {
+                "fixed": -15.83633001,
+                "carry": -52.35455948,
+                "update": -4.92318989,
+                "slope": 1.64544052
+              }
+            }
+          ],
+          "pixels": {
+            "paired_patterns": 9,
+            "worst_update_minus": {
+              "fixed": -9.52809887,
+              "carry": -47.43136959
+            }
+          }
+        }
+      },
+      "equal_group_mae": {
+        "fixed": 33.69456459,
+        "carry": 162.29995164,
+        "update": 29.5548817,
+        "slope": 28.25822091
+      },
+      "passes": false
+    },
+    "default_filtration": {
+      "curves": {
+        "healthy": {
+          "gfr": 120.0,
+          "previous_step_weight": 0.125,
+          "mae": {
+            "fixed": 37.60394345,
+            "carry": 214.16770907,
+            "update": 42.04684792,
+            "slope": 41.18251897
+          },
+          "update_minus": {
+            "fixed": 4.44290447,
+            "carry": -172.12086115
+          }
+        },
+        "diabetes": {
+          "gfr": 120.0,
+          "previous_step_weight": 0.125,
+          "mae": {
+            "fixed": 51.08446213,
+            "carry": 220.37758636,
+            "update": 53.5622757,
+            "slope": 53.27416605
+          },
+          "update_minus": {
+            "fixed": 2.47781357,
+            "carry": -166.81531066
+          }
+        },
+        "transfer": {
+          "gfr": 120.0,
+          "previous_step_weight": 0.0,
+          "mae": {
+            "fixed": 15.83633001,
+            "carry": 52.35455948,
+            "update": 4.92318989,
+            "slope": 1.64544052
+          },
+          "update_minus": {
+            "fixed": -10.91314012,
+            "carry": -47.43136959
+          }
+        }
+      },
+      "equal_group_mae": {
+        "fixed": 34.84157853,
+        "carry": 162.29995164,
+        "update": 33.51077117,
+        "slope": 32.03404185
+      },
+      "passes": false
+    },
+    "no_delay": {
+      "curves": {
+        "healthy": {
+          "gfr": 128.0,
+          "previous_step_weight": 0.0,
+          "mae": {
+            "fixed": 45.9821753,
+            "carry": 214.16770907,
+            "update": 36.15505615,
+            "slope": 36.15505615
+          },
+          "update_minus": {
+            "fixed": -9.82711915,
+            "carry": -178.01265292
+          }
+        },
+        "diabetes": {
+          "gfr": 127.0,
+          "previous_step_weight": 0.0,
+          "mae": {
+            "fixed": 42.47768846,
+            "carry": 220.37758636,
+            "update": 46.97416605,
+            "slope": 46.97416605
+          },
+          "update_minus": {
+            "fixed": 4.49647759,
+            "carry": -173.40342031
+          }
+        },
+        "transfer": {
+          "gfr": 120.0,
+          "previous_step_weight": 0.0,
+          "mae": {
+            "fixed": 15.83633001,
+            "carry": 52.35455948,
+            "update": 4.92318989,
+            "slope": 1.64544052
+          },
+          "update_minus": {
+            "fixed": -10.91314012,
+            "carry": -47.43136959
+          }
+        }
+      },
+      "equal_group_mae": {
+        "fixed": 34.76539792,
+        "carry": 162.29995164,
+        "update": 29.35080403,
+        "slope": 28.25822091
+      },
+      "passes": false
+    },
+    "delay_15": {
+      "curves": {
+        "healthy": {
+          "gfr": 128.0,
+          "previous_step_weight": 0.375,
+          "mae": {
+            "fixed": 36.45291125,
+            "carry": 214.16770907,
+            "update": 37.07700703,
+            "slope": 36.15505615
+          },
+          "update_minus": {
+            "fixed": 0.62409579,
+            "carry": -177.09070204
+          }
+        },
+        "diabetes": {
+          "gfr": 127.0,
+          "previous_step_weight": 0.375,
+          "mae": {
+            "fixed": 47.24018846,
+            "carry": 220.37758636,
+            "update": 47.88891419,
+            "slope": 46.97416605
+          },
+          "update_minus": {
+            "fixed": 0.64872573,
+            "carry": -172.48867217
+          }
+        },
+        "transfer": {
+          "gfr": 120.0,
+          "previous_step_weight": 0.0,
+          "mae": {
+            "fixed": 15.83633001,
+            "carry": 52.35455948,
+            "update": 4.92318989,
+            "slope": 1.64544052
+          },
+          "update_minus": {
+            "fixed": -10.91314012,
+            "carry": -47.43136959
+          }
+        }
+      },
+      "equal_group_mae": {
+        "fixed": 33.17647657,
+        "carry": 162.29995164,
+        "update": 29.96303704,
+        "slope": 28.25822091
+      },
+      "passes": false
+    },
+    "filtration_85": {
+      "curves": {
+        "healthy": {
+          "gfr": 108.8,
+          "previous_step_weight": 0.125,
+          "mae": {
+            "fixed": 50.71467902,
+            "carry": 214.16770907,
+            "update": 54.28617722,
+            "slope": 53.50251897
+          },
+          "update_minus": {
+            "fixed": 3.5714982,
+            "carry": -159.88153185
+          }
+        },
+        "diabetes": {
+          "gfr": 107.95,
+          "previous_step_weight": 0.125,
+          "mae": {
+            "fixed": 63.16764037,
+            "carry": 220.37758636,
+            "update": 64.37834469,
+            "slope": 64.11916605
+          },
+          "update_minus": {
+            "fixed": 1.21070432,
+            "carry": -155.99924167
+          }
+        },
+        "transfer": {
+          "gfr": 102.0,
+          "previous_step_weight": 0.0,
+          "mae": {
+            "fixed": 27.28913433,
+            "carry": 52.35455948,
+            "update": 12.03789533,
+            "slope": 6.45455948
+          },
+          "update_minus": {
+            "fixed": -15.251239,
+            "carry": -40.31666415
+          }
+        }
+      },
+      "equal_group_mae": {
+        "fixed": 47.05715124,
+        "carry": 162.29995164,
+        "update": 43.56747241,
+        "slope": 41.35874817
+      },
+      "passes": false
+    },
+    "filtration_115": {
+      "curves": {
+        "healthy": {
+          "gfr": 147.2,
+          "previous_step_weight": 0.125,
+          "mae": {
+            "fixed": 56.70077006,
+            "carry": 214.16770907,
+            "update": 41.01549707,
+            "slope": 42.07574059
+          },
+          "update_minus": {
+            "fixed": -15.68527299,
+            "carry": -173.152212
+          }
+        },
+        "diabetes": {
+          "gfr": 146.05,
+          "previous_step_weight": 0.125,
+          "mae": {
+            "fixed": 49.15957802,
+            "carry": 220.37758636,
+            "update": 34.32154926,
+            "slope": 34.67220272
+          },
+          "update_minus": {
+            "fixed": -14.83802875,
+            "carry": -186.0560371
+          }
+        },
+        "transfer": {
+          "gfr": 138.0,
+          "previous_step_weight": 0.0,
+          "mae": {
+            "fixed": 4.3835257,
+            "carry": 52.35455948,
+            "update": 2.19151555,
+            "slope": 9.74544052
+          },
+          "update_minus": {
+            "fixed": -2.19201015,
+            "carry": -50.16304393
+          }
+        }
+      },
+      "equal_group_mae": {
+        "fixed": 36.74795792,
+        "carry": 162.29995164,
+        "update": 25.84285396,
+        "slope": 28.83112794
+      },
+      "passes": true
+    }
+  },
+  "primary_pass": false,
+  "pixel_pass": false,
+  "stable": false
+}
