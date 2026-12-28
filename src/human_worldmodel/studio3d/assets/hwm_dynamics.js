@@ -709,7 +709,8 @@
     const resting = coupled ? rate * escape(basal, handling) : 0;
     y[0] = basal;
     y[2] = 6.5;
-    let interval = 0;
+    let interval = 0,
+      stage = 0;
     function rhs(t, s, delta, weight) {
       let flux = 0;
       const kAbs = reference ? 0.048 : uptakeAt(interval, change);
@@ -803,6 +804,7 @@
       // endpoints, and no attribution to an organ-specific tracer flux.
       if (renal) {
         const w = weight / 6;
+        if (renal.glucoseStages) renal.glucoseStages[stage++] = g;
         renal.filtered[interval + 1] += w * g * rate;
         renal.excreted[interval + 1] += w * excreted;
       }
@@ -1519,6 +1521,9 @@
     }
     const si = (v.si ?? 1) * (1 - loss * 0.035);
     const flux = { filtered: new Float64Array(n + 1), excreted: new Float64Array(n + 1) };
+    // Preserve all four glucose evaluations only in the requested replay.
+    // The overflow across a threshold cannot be recovered from the endpoints.
+    if (audit) flux.glucoseStages = new Float64Array(4 * n);
     const sugars = glucoseTrace(
       person,
       meals,
@@ -1938,6 +1943,7 @@
     mealDetails,
     kidney,
     renalLimits,
+    renalMeanSaturation: meanSaturation,
     filtrationAt,
     climate,
     windEffect,

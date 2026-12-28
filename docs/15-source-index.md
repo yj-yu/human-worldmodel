@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 488건 · 논문 369건 · 책의 장 1건 · 데이터셋 82건 · 소프트웨어 2건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
+전체 489건 · 논문 370건 · 책의 장 1건 · 데이터셋 82건 · 소프트웨어 2건 · 해부 모델 5건 · 보충자료 6건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -360,6 +360,7 @@
 | 2016 · 원자료 | Thakur · [Uroflow nomogram for healthy, 15-40 year old Indian men.](https://doi.org/10.4103/0970-1591.191253) · Indian J Urol · [PMID 27843212](https://pubmed.ncbi.nlm.nih.gov/27843212/) · [PMC5054660](https://pmc.ncbi.nlm.nih.gov/articles/PMC5054660/) · `10.4103/0970-1591.191253` | 15–40세 남성 1천 명의 요속과 배뇨량 집계 자료다. 다른 연구에서 얻은 식의 오차를 검토하는 데 사용한다. |
 | 2015 · 계산 근거 | Marron · [Functional Data Analysis of Amplitude and Phase Variation](https://doi.org/10.1214/15-sts524) · Statistical Science · `10.1214/15-sts524` | 시간 정렬에 따라 곡선의 높이 차이가 달라질 수 있습니다. 신장 분석에서는 사람마다 고정된 시차 하나만 추가합니다. |
 | 2014 · 결과 비교 | De Gaetano · [Mathematical modeling of renal tubular glucose absorption after glucose load.](https://doi.org/10.1371/journal.pone.0086963) · PLoS One · [PMID 24489817](https://pubmed.ncbi.nlm.nih.gov/24489817/) · [PMC3906102](https://pmc.ncbi.nlm.nih.gov/articles/PMC3906102/) · `10.1371/journal.pone.0086963` | 입원환자 5명의 정맥 포도당 부하 뒤 혈장 포도당과 요당 배설 속도 그래프입니다. 식후 배뇨량이나 농도 자료로 환산하지 않습니다. |
+| 2013 · 결과 비교 | Polidori · [Validation of a novel method for determining the renal threshold for glucose excretion in untreated and canagliflozin-treated subjects with type 2 diabetes mellitus.](https://doi.org/10.1210/jc.2012-4205) · J Clin Endocrinol Metab · [PMID 23585665](https://pubmed.ncbi.nlm.nih.gov/23585665/) · [PMC3706739](https://pmc.ncbi.nlm.nih.gov/articles/PMC3706739/) · `10.1210/jc.2012-4205` | 연구 약 투여 전 단계별 혈당 클램프에서 마지막 두 구간의 평균 요당 배설 속도를 비교합니다. 체표면적으로 보정된 청소율은 절대 여과량으로 쓰지 않습니다. |
 | 2013 · 결과 비교 | DeFronzo · [Characterization of renal glucose reabsorption in response to dapagliflozin in healthy subjects and subjects with type 2 diabetes.](https://doi.org/10.2337/dc13-0387) · Diabetes Care · [PMID 23735727](https://pubmed.ncbi.nlm.nih.gov/23735727/) · [PMC3781504](https://pmc.ncbi.nlm.nih.gov/articles/PMC3781504/) · `10.2337/dc13-0387` | 투약 전 대조군 12명의 소변으로 포도당이 넘어가는 문턱 추정치를 비교합니다. |
 | 2013 · 계산 근거 | Kanyilmaz · [Bladder wall thickness and ultrasound estimated bladder weight in healthy adults with portative ultrasound device.](https://pubmed.ncbi.nlm.nih.gov/23914210/) · J Res Med Sci · [PMID 23914210](https://pubmed.ncbi.nlm.nih.gov/23914210/) · [PMC3724368](https://pmc.ncbi.nlm.nih.gov/articles/PMC3724368/) | 초음파로 추정한 방광벽 무게 44.6 g을 가상 조직 부피로 환산했습니다. |
 | 2012 · 결과 비교 | Péronnet · [Pharmacokinetic analysis of absorption, distribution and disappearance of ingested water labeled with D₂O in humans.](https://doi.org/10.1007/s00421-011-2194-7) · Eur J Appl Physiol · [PMID 21997675](https://pubmed.ncbi.nlm.nih.gov/21997675/) · [PMC3351614](https://pmc.ncbi.nlm.nih.gov/articles/PMC3351614/) · `10.1007/s00421-011-2194-7` | 표 2의 추적자 반감기로 기존 물 흡수 시정수의 크기를 점검합니다. |

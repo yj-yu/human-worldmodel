@@ -181,6 +181,10 @@ def test_whole_body_response_balances_across_event_subsets_and_tissues() -> None
     subprocess.run(["node", str(Path(__file__).with_name("world_body_response.cjs"))], check=True, timeout=60)
 
 
+def test_whole_body_tubule_integrates_the_threshold_and_closes_each_specimen() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_tubule.cjs"))], check=True, timeout=60)
+
+
 def test_whole_body_void_replay_preserves_each_cohort_and_both_clocks() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_void_clock.cjs"))], check=True, timeout=60)
 
