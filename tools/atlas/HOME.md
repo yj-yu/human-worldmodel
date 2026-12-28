@@ -309,7 +309,7 @@ The mean reduction printed next to peak time comes from evaluating the mesh. It 
 
 Open `#world/swallow` or pause a household meal, water or coffee visit. The single-swallow inspector has no write path to the action controller. Its portion picker stays inside the retained part of the visit. Leaving the inspector restores the exact paused minute and any nested hand and jaw preview. A gesture can stand for multiple swallows. No mass from this display enters the solver.
 
-**Evidence and clock.** [Sood et al., 2020](https://doi.org/10.4103/ijnm.ijnm_204_19) ([open text](https://pmc.ncbi.nlm.nih.gov/articles/PMC7182328/), PMID 32351267) imaged 33 healthy volunteers using single swallows of water (15 mL) and jelly (~2 g). Whole-esophagus T90 runs from peak activity in the proximal esophagus to 90% clearance of the entire region of interest. Time zero therefore excludes the jaw and pharyngeal phases. The display stops at this endpoint, with 10% still in transit.
+**Evidence and clock.** [Sood et al., 2020](https://doi.org/10.4103/ijnm.ijnm_204_19) ([open text](https://pmc.ncbi.nlm.nih.gov/articles/PMC7182328/), PMID 32351267) enrolled 33 healthy adults aged 21–42. Of these, 27 completed both conditions, four took jelly alone and two took water alone. The water (15 mL) results cover 29 people and the jelly (~2 g) results cover 31. Each completed condition was observed seated and supine. Whole-esophagus T90 runs from peak activity in the proximal esophagus to 90% clearance of the entire region of interest. Time zero therefore excludes the jaw and pharyngeal phases. The display stops at this endpoint, with 10% still in transit.
 
 | Seated reference | Q1 | Median | Q3 |
 | --- | ---: | ---: | ---: |

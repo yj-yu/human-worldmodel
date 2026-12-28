@@ -13,6 +13,7 @@
     }),
     doi: '10.4103/ijnm.ijnm_204_19',
     volunteers: 33,
+    groups: Object.freeze({ liquid: 29, jelly: 31, both: 27 }),
   });
   const clamp = (x) => Math.min(1, Math.max(0, x));
   // Density 6r(1-r) in material coordinates. Use its exact primitive at

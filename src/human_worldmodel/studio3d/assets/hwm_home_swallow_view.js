@@ -44,7 +44,7 @@
        </div>
        <p id="hm-sw-limit">${t('한입을 가정한 모의 분포 · 신체 시계 정지', 'Illustrative distribution · Body paused')}</p>
        <div id="hm-sw-notes" hidden>
-        <p>${t('식도 상부 신호가 최대일 때부터 식도 전체 신호가 90% 비워질 때까지의 시간입니다. 건강한 성인 33명이 앉아서 물 15 mL 또는 젤리 약 2 g을 삼켰습니다.', 'Time from peak signal in the upper esophagus to 90% clearance of the whole esophagus. 33 healthy adults swallowed 15 mL water or about 2 g jelly while seated.')}</p>
+        <p>${t('식도 상부 신호가 최대일 때부터 식도 전체 신호가 90% 비워질 때까지의 시간입니다. 건강한 성인 33명 중 29명이 물 15 mL, 31명이 젤리 약 2 g을 삼켰고 27명은 두 조건에 모두 참여했습니다. 앉은 자세의 결과를 사용합니다.', 'Time from peak signal in the upper esophagus to 90% clearance of the whole esophagus. Of 33 healthy adults, 29 swallowed 15 mL of water, 31 about 2 g of jelly, and 27 did both. We use the seated measurements.')}</p>
         <p>${t('Q1·중앙·Q3는 초록의 25·50·75백분위입니다. 음식에는 젤리, 음료에는 물의 시간을 빌렸습니다. 부위별 양과 벽의 움직임은 예시입니다. 개인의 삼킴 기능이나 흡수량은 알 수 없습니다.', 'Q1, median and Q3 use the abstract’s 25th, 50th and 75th percentiles. Food uses jelly times and drinks use water times. Regional amounts and wall motion are illustrative. This does not measure swallowing function or absorption.')}</p>
         <span>Sood et al. · Indian J Nucl Med 2020<br>DOI ${W.reference.doi}</span>
        </div>

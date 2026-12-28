@@ -24,8 +24,8 @@
    <details><summary>${t('한 모금과 섭취량의 관계', 'How intake is counted')}</summary>
    <p>${t('공개 U-Limb 자료로 학습한 손목·팔꿈치 궤적을 이 몸에 맞춰 한 모금만 보여 줍니다. 손가락과 컵 위치는 추정한 자세입니다. 컵의 크기나 수면 높이로 섭취량을 계산하지 않습니다.', 'This sip adapts wrist and elbow paths learned from U-Limb data. Finger and glass positions are estimates. Glass size and liquid level do not set the dose.')}</p>
    <p>${t('하루 계산에는 일정에 적힌 물을 한 번만 반영합니다. 한 모금을 반복해도 총량은 늘어나지 않습니다.', 'The day uses the scheduled water once. Replaying the sip does not add more water.')}</p>
-   <p>${t('한 모금은 15 mL 또는 입력한 더 적은 양입니다. 건강한 성인 33명의 앉은 자세 연구에서 식도를 90% 통과한 시간은 8.0, 9.3, 13.3초였습니다(사분위수와 중앙값). 실험의 시작점은 식도 상부 신호의 정점입니다. 여기서는 보기 쉽게 입술 접촉에 맞췄습니다.', 'One sip represents 15 mL or a smaller scheduled amount. In 33 healthy adults, seated liquid T90 was 8.0, 9.3 and 13.3 s (quartiles and median). The study clock starts at peak upper esophageal activity. We align it to lip contact for navigation.')}</p>
-   <p>${t('식도 벽, 중간 분포, 위의 수위는 모형입니다. 수위는 이 한 모금의 양만 기준 형태에 환산합니다. 혈당과 흡수에는 하루 일정을 사용합니다. 출처는 Sood 등(2020)입니다.', 'Wall motion, intermediate amounts and fill height are illustrative. The gauge uses just this sip in a fixed stomach shape. Glucose and absorption use the day schedule. Source: Sood et al. (2020).')}</p></details>
+   <p>${t('한 모금은 15 mL 또는 입력한 더 적은 양입니다. 연구 참여자 33명 중 물을 삼킨 29명의 앉은 자세에서 식도를 90% 통과한 시간은 8.0, 9.3, 13.3초였습니다(사분위수와 중앙값). 실험의 시작점은 식도 상부 신호의 정점입니다. 여기서는 보기 쉽게 입술 접촉에 맞췄습니다.', 'One sip represents 15 mL or a smaller scheduled amount. Among the 29 water participants of 33 healthy adults, seated liquid T90 was 8.0, 9.3 and 13.3 s (quartiles and median). The study clock starts at peak upper esophageal activity. We align it to lip contact for navigation.')}</p>
+   <p>${t('식도 벽, 중간 분포, 위의 수위는 모형입니다. 수위는 이 한 모금의 양만 기준 형태에 환산합니다. 혈당과 흡수에는 하루 일정을 사용합니다. 출처는 Sood 등(2020)입니다.', 'Wall motion, intermediate amounts and fill height are illustrative. The gauge uses just this sip in a fixed stomach shape. Glucose and absorption use the day schedule. Sood et al. (2020) reported the reference times.')}</p></details>
   </section>`;
   }
   function overlay(t) {

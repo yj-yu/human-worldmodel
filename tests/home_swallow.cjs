@@ -15,6 +15,9 @@ const config = (id, n = 1) => ({
   served: true,
   plate: P.plan(D.makeEvent('meal', 0, F.meal([F.entry(id, n)], 20))),
 });
+const { liquid, jelly, both } = W.reference.groups;
+assert.deepEqual([liquid, jelly, both], [29, 31, 27]);
+assert.equal(liquid + jelly - both, W.reference.volunteers);
 assert.deepEqual(W.reference.seated, { liquid: [8, 9.3, 13.3], jelly: [8, 11.7, 16.7] });
 for (const type of ['liquid', 'jelly']) {
   for (const [q, end] of W.reference.seated[type].entries()) {
