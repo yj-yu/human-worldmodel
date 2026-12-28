@@ -16,7 +16,9 @@ else:
     import oral_reach as r
 
 
-def solve(maps, times, y=None, late=False):
+def solve(maps, times, y=None, late=False, *, first_tolerance=None):
+    if first_tolerance is not None and (y is None or not np.isfinite(first_tolerance) or first_tolerance < 0):
+        raise ValueError("First measurement tolerance")
     # Leave internal clock points unconstrained by measurements. In the
     # center problem a common positive scale makes the sampled sum one.
     from scipy.optimize import linprog
@@ -50,9 +52,13 @@ def solve(maps, times, y=None, late=False):
             for sign in (-1, 1):
                 row = np.zeros(size)
                 row[t - 1] = sign
-                row[-1] = -1
+                # In a frontier check the first tolerance is a fixed
+                # constraint, outside the later Chebyshev objective.
+                fixed = first_tolerance is not None and t == times[0]
+                if not fixed:
+                    row[-1] = -1
                 rows.append(row)
-                upper.append(sign * obs)
+                upper.append(sign * obs + (first_tolerance if fixed else 0.0))
     result = linprog(
         cost,
         A_ub=rows,

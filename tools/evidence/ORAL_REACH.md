@@ -57,6 +57,8 @@ Reported quantities are percentages of each visit's observed maximum. Entries ar
 
 The common tension is the early rise versus the subsequent trajectory. Increasing gain to reach the ten-minute group mean conflicts with the later readings even at maximal dilution. Granting additional turnover flexibility cannot remove this within the assumed class. Candidate explanations include timing, transfer between spaces, fixed group inputs, absorption, measurement transformations and noise. They are not distinguishable from this check. Fitting one gain to each visit's complete future curve would be leakage for prospective use. No model parameters change.
 
+A [later conditional analysis](ORAL_FRONTIER.md) asks how closely the later group means can be matched if the ten-minute mean has a tighter tolerance.
+
 ## Independent check
 
 [Small synthetic problems](../../tests/test_oral_reach.py) enumerate up to three rate choices at each of eight steps, exercise arbitrary gains and compare constrained and unconstrained cases. A separate [minute-level linear program](oral_reach_lp.py) uses 120 state variables, a free nonnegative gain and a discrepancy variable. It has two endpoint inequalities at each minute. For the center problems normalize the sum of the 12 latent samples to one. For the distance problems put symmetric bands around the observations. All six center extrema and all 39 discrepancies agreed within `10⁻⁷` in their own units (largest absolute numerical difference `4.3 × 10⁻¹⁴`).
