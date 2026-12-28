@@ -30,12 +30,14 @@
       start = end;
     }
     const boxes = new Float32Array(blocks * 6);
-    let stamp = null;
+    let stamp = null,
+      vertices = layer.vertices;
     function refit(chest, pump, volume) {
       const tract = layer.tract;
       const tag = [chest.t, layerId === 6 ? pump : 0, tract ? volume : 0].join('/');
       if (stamp === tag) return;
       const v = tract ? tract.project(volume, false).vertices : layer.vertices;
+      vertices = v;
       const offsets = layer.vent.offsets;
       const tmp = new Float64Array(5);
       for (let j = 0, i = 0; j < v.length; j += 12, i += 3) {
@@ -90,7 +92,16 @@
       }
       stamp = tag;
     }
-    return { refit, runs, boxes, cap };
+    return {
+      refit,
+      runs,
+      boxes,
+      cap,
+      indices: index,
+      get vertices() {
+        return vertices;
+      },
+    };
   }
   function overlaps(bounds, k, origin, dir) {
     let a = -Infinity,
@@ -250,7 +261,7 @@
       }
       return at && point(at);
     }
-    return { set, through, aim, point, size: lookup.size };
+    return { set, through, aim, point, size: lookup.size, surfaceRows: () => (live ? rows : []) };
   }
   S.BodyRay = Object.freeze({ build, onRay });
 })(globalThis.HWMStudio);

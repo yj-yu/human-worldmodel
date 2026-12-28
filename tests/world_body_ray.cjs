@@ -2,7 +2,7 @@
 // Exhaustive screen-space reference. Use the renderer's own simulation
 // transforms but no culling, ray tests or bounding boxes from BodyRay.
 const assert = require('node:assert/strict');
-for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_ray depth_catalog depth_view'.split(
+for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_ray depth_raster depth_catalog depth_view'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -154,6 +154,90 @@ for (const [key, ko, en, yaw, diameter] of catalog.sites) {
     const row = line[i];
     near((line[0].depth - row.depth) * 1000, row.mm, 1e-6);
     assert.ok(i === 0 || row.mm >= line[i - 1].mm);
+  }
+}
+
+// A software WebGL implementation and a browser without WebGL share
+// the deferred CPU window. Compare pixel centres with whole-ray queries,
+// including points near the aperture edge and behind hidden tissue.
+function checkImage(view, pos, state, key, mode) {
+  const { width: w, height: h } = view;
+  const scene = S.DepthRaster.buffer(w, h);
+  const target = model.through(view, pos, key)[0];
+  const [x, y] = view.project(pos);
+  const aperture = mode === 0 ? null : [x, y, 39.6, mode === 2 ? -2 : target.depth - 1e-6, target.part.id];
+  const opts = {
+    aperture,
+    part: aperture ? target.part.id : 0,
+    focus: target.part.layer,
+    pump: B.wave(state[0]),
+    levels: [0.53],
+  };
+  const rows = model.surfaceRows();
+  S.DepthRaster.surfaces(scene, view, rows, aperture);
+  const samples = [];
+  for (const [dx, dy] of [
+    [0, 0],
+    [7, -2],
+    [-12, 6],
+    [4, 29],
+    [-21, -23],
+    [39, 1],
+    [40, 1],
+    [-41, -17],
+    [62, 5],
+    [91, 42],
+  ]) {
+    const a = Math.floor(x) + dx,
+      b = Math.floor(y) + dy;
+    const crop = aperture && Math.hypot(a + 0.5 - x, b + 0.5 - y) < aperture[2];
+    const line = model.through(view, R.onRay(view, a + 0.5, b + 0.5));
+    let id = 0,
+      z = -Infinity;
+    for (const row of line)
+      for (const distance of row.distances) {
+        if (crop && row.part.id !== target.part.id && distance > aperture[3]) continue;
+        if (distance > z) {
+          z = distance;
+          id = row.part.id;
+        }
+      }
+    const i = b * w + a;
+    const depth = Math.max(scene.skin.z[i], scene.deep.z[i]);
+    if (id) near(depth, z, 3e-7);
+    else assert.equal(depth, -Infinity);
+    samples.push([i, id]);
+  }
+  for (const quick of [false, true]) {
+    S.DepthRaster.shade(scene, view, rows, opts, quick);
+    if (!quick) {
+      const screen = new Uint8ClampedArray(scene.image.length);
+      const old = scene.image.slice();
+      S.DepthRaster.smoothEdges(scene, screen);
+      assert.deepEqual(scene.image, old);
+      assert.notDeepEqual(scene.image, screen);
+    }
+    for (const [i, id] of samples) {
+      assert.equal(scene.ids[i], id);
+      assert.equal(scene.image[i * 4 + 3] > 0, id > 0);
+    }
+    if (aperture) assert.equal(scene.ids[(h >> 1) * w + (w >> 1)], target.part.id);
+  }
+}
+for (const [k, key] of ['FJ2428', 'FJ3147', 'FJ3149', 'FJ2629', 'lung-right-upper', 'FJ3411'].entries()) {
+  const state = [0.1 * k, 0.13 * k, 759, 47 + k * 65];
+  model.set(...state);
+  const spec = { ...B.initialView(), yaw: 0.05 + 1.13 * k, pitch: 0.18 * Math.sin(k), zoom: 4 };
+  let cam = B.frame(spec, 193, 163);
+  const point = model.aim(cam, key);
+  const [x, y] = cam.project(point);
+  spec.x = (193 / 2 - x) / cam.scale;
+  spec.y = (y - 163 / 2) / cam.scale;
+  cam = B.frame(spec, 193, 163);
+  checkImage(cam, point, state, key, 1);
+  if (!k) {
+    checkImage(cam, point, state, key, 0);
+    checkImage(cam, point, state, key, 2);
   }
 }
 

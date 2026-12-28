@@ -3474,6 +3474,7 @@ def test_world_depth_uses_live_surfaces_without_losing_the_day(staged_page):
         )
 
     assert state()["siteCount"] == 2145 and state()["minute"] == 45
+    assert page.evaluate(api + ".surfaceBackend") == "Canvas 2D · deferred"
     assert page.locator("#w-regions button").count() == 8
     prompt("초코파이 한 상자 먹고 한 시간 뒤에 소변, 방광 깊이 보여줘")
     original = page.text_content("#w-events")
@@ -3536,6 +3537,7 @@ def test_world_depth_uses_live_surfaces_without_losing_the_day(staged_page):
     assert page.locator("#wdp-field").bounding_box()["height"] > 180
     tap("dp-close")
     assert not state() and page.url == base + "#world"
+    assert page.evaluate(api + ".surfaceBackend") == "Canvas 2D"
     assert page.text_content("#w-events") == original
     tap("dp-open")
     assert state()["minute"] == 80 and state()["key"] == "FJ2428"

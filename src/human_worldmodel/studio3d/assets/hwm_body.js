@@ -2421,9 +2421,15 @@
       request,
       drawCalls = 0,
       frames = 0;
-    let small, preview, active;
+    let small, preview, active, deferred, depthCanvas;
+    function dropDepth() {
+      deferred?.dispose();
+      depthCanvas?.remove();
+      deferred = depthCanvas = null;
+    }
     function mount(fallback) {
       engine?.dispose();
+      dropDepth();
       preview?.dispose();
       small?.remove();
       preview = small = active = null;
@@ -2471,7 +2477,18 @@
       request = [{ ...view }, { ...snapshot }, moving];
       // Avoid queueing expensive software WebGL frames while dragging on
       // machines without an accelerated context. Release restores all IDs.
-      const coarse = moving && engine.software;
+      // SwiftShader emulates every covered fragment in every tissue,
+      // including occluded muscle. In depth view the transformed geometry
+      // is already on the CPU. Shade only the two visible surfaces.
+      const scope = !!(snapshot.depthRay && engine.software && S.DepthRaster);
+      if (!scope && deferred) dropDepth();
+      if (scope && !deferred) {
+        depthCanvas = canvas.cloneNode(false);
+        deferred = S.DepthRaster.create(depthCanvas);
+        host.appendChild(depthCanvas);
+      }
+      if (scope) depthCanvas.style.display = 'block';
+      const coarse = moving && engine.software && !scope;
       if (coarse && !preview) {
         small = canvas.cloneNode(false);
         preview = softwareRenderer(
@@ -2482,14 +2499,16 @@
         );
         host.appendChild(small);
       }
-      active = coarse ? preview : engine;
+      active = scope ? deferred : coarse ? preview : engine;
       if (small) small.style.display = coarse ? 'block' : 'none';
-      canvas.style.display = coarse ? 'none' : 'block';
-      const limit = coarse
-        ? options.motionPixels || 140000
-        : options.pixels || (backend === 'Canvas 2D' ? 430000 : engine.software ? 810000 : 1230000);
+      canvas.style.display = scope || coarse ? 'none' : 'block';
+      const limit = scope
+        ? moving ? 84000 : 620000
+        : coarse
+          ? options.motionPixels || 140000
+          : options.pixels || (backend === 'Canvas 2D' ? 430000 : engine.software ? 810000 : 1230000);
       const ratio = Math.min(
-        coarse ? 1 : Math.max(1.85, root.devicePixelRatio || 1),
+        coarse || (scope && moving) ? 1 : Math.max(1.85, root.devicePixelRatio || 1),
         Math.sqrt(limit / width / height),
         3500 / width,
         3500 / height,
@@ -2511,6 +2530,7 @@
         beat: 0,
         breath: 0.38,
         ...snapshot,
+        draft: moving,
       };
       breathe(s);
       try {
@@ -2580,6 +2600,7 @@
       request = null;
       projection = null;
       engine.dispose();
+      dropDepth();
       preview?.dispose();
       small?.remove();
       canvas.remove();
@@ -2592,6 +2613,9 @@
       find: (key) => ranges.get(key),
       info: () => ({
         backend,
+        surfaceBackend: deferred && active === deferred
+          ? 'Canvas 2D · deferred'
+          : preview && active === preview ? 'Canvas 2D · preview' : backend,
         frames,
         w: w * (projection?.columns ?? 1),
         columns: projection?.columns ?? 1,

@@ -396,6 +396,7 @@
       const plain = d.mode === 'outer';
       // No anatomical reveal or signal wash inside the window.
       scene = {
+        depthRay: ray,
         levels: [0.53, 0.93, 0.93, 0.95, 0.98, 0.96, 0.99, 0.98],
         reveal: false,
         pose: null,
