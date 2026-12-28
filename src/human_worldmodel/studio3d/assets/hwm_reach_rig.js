@@ -216,9 +216,14 @@
       set(id + 2, id + 1, dip, qx(-c * k + open * 0.12));
     });
     const [a, b, c, d, e, f, g, h] = thumb;
-    set(21, 17, [-0.272, 0.869, 0.036], qmul(qy(a * k + 0.14 * open), qmul(qx(b * k - 0.397 * open), qz(c * k))));
-    set(22, 21, [-0.301, 0.844, 0.056], qmul(qz(d * k), qmul(qy(e * k), qx(f * k))));
-    set(23, 22, [-0.315, 0.817, 0.068], qmul(qy(g * k), qx(h * k)));
+    set(
+      21,
+      17,
+      Bind.thumbJoints[0],
+      qmul(qy(a * k + 0.14 * open), qmul(qx(b * k - 0.397 * open), qz(c * k))),
+    );
+    set(22, 21, Bind.thumbJoints[1], qmul(qz(d * k), qmul(qy(e * k), qx(f * k))));
+    set(23, 22, Bind.thumbJoints[2], qmul(qy(g * k), qx(h * k)));
   }
   function frame(shape, phase, { room = true } = {}) {
     const spec = P.vessel[shape];
@@ -265,7 +270,11 @@
     const [pitch, roll, extra] = twist.map((x) => x * deg * reach);
     const gripRot = qmul(rot, qmul(qy(extra), qmul(qx(-pitch), qz(roll - 55 * (1 - reach) * deg))));
     const hand = qmul(gripRot, palm);
-    const center = [shape === 'cup' ? -0.093 : -0.101, P.top + spec.h - (shape === 'apple' ? 0.00145 : 0), 0.31];
+    const center = [
+      shape === 'cup' ? -0.093 : -0.101,
+      P.top + spec.h - (shape === 'apple' ? 0.00145 : 0),
+      0.31,
+    ];
     const restingOffset = mul(offset, 0.001);
     const carriedOffset = turn(rot, restingOffset);
     const gripAt = sub(center, turn(rotAtRest, restingOffset));
@@ -342,7 +351,14 @@
   // Reference arm for a comparison run without an intake at this time.
   function neutral(room = true) {
     const rest = frame('glass', 0, { room });
-    return { ...rest, shape: null, stage: 'rest', prop: null, props: room ? P.mesh('empty') : null, raw: null };
+    return {
+      ...rest,
+      shape: null,
+      stage: 'rest',
+      prop: null,
+      props: room ? P.mesh('empty') : null,
+      raw: null,
+    };
   }
-  S.ReachRig = Object.freeze({ ...Bind, point, frame, arm, pathFor, actionFor, neutral });
+  S.ReachRig = Object.freeze({ ...Bind, mouth, point, frame, arm, pathFor, actionFor, neutral });
 })(globalThis);

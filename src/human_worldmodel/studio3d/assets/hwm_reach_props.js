@@ -100,7 +100,16 @@
       bronze = 0xe9bc73,
       sea = 0x1a928f,
       ink = 0x283f54;
-    if (room) {
+    if (room === 'tray') {
+      // A small side table beside the lower day chair. The glass bottom
+      // rests on the coaster and the offset support clears both knees.
+      const table = [-0.128, top, 0.359];
+      disc(table, 0.118, -0.023, -0.005, 0x31495d, edge);
+      disc(table, 0.119, -0.018, -0.012, 0x63baae, 0x386870);
+      disc([-0.101, top, 0.31], 0.054, -0.005, 0, 0x1f3347, 0x6589a6);
+      disc([-0.229, 0, 0.367], 0.015, -0.009, top - 0.023, 0x5d738b, edge);
+      disc([-0.312, 0, 0.367], 0.108, -0.025, -0.007, 0x253746, edge);
+    } else if (room) {
       // The table has a narrow offset column to leave the knees clear.
       const table = [-0.109, top, 0.236];
       disc(table, 0.238, -0.022, 0, 0x345266, edge);
@@ -249,7 +258,7 @@
     return pack(liquid);
   }
   function mesh(shape, room = true) {
-    const k = shape + (room ? 'table' : 'hand');
+    const k = shape + (room === 'tray' ? 'tray' : room ? 'table' : 'hand');
     if (!cache.has(k)) cache.set(k, build(shape, room));
     return cache.get(k);
   }

@@ -408,6 +408,7 @@
   }
   function update(host, pair, row, t) {
     const state = (frame) => {
+      if (frame.posture === 'drink') return S.MotionSipView.phases(t)[frame.pose.drink.stage];
       if (frame.posture === 'neutral') return t('기준 자세', 'Neutral');
       if (frame.posture === 'seated') return t('앉기', 'Sitting');
       if (frame.posture === 'rise') return t('기립', 'Rising');

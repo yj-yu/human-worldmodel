@@ -114,6 +114,7 @@
     const windows = base.bouts.map(({ start, end }) => [60 * start, 60 * end]);
     const rise = S.HomeChair.seconds('rise'),
       lower = S.HomeChair.seconds('lower');
+    const drinks = day ? S.MotionSip.clips(run, windows, lower, rise) : [];
     function frame(seconds, activity = false) {
       const out = base.frame(seconds, activity);
       if (out.item) return day && out.bout?.kind === 'run' ? { ...out, posture: 'run' } : out;
@@ -127,9 +128,14 @@
           return { ...out, posture: 'lower', pose: transfer('lower', (t - end) / lower) };
       }
       rest ??= transfer('rise', 0);
+      const serving = drinks.find((d) => d.start <= t && t <= d.end);
+      if (serving) {
+        const pose = S.MotionSip.pose(rest, t - serving.start);
+        return { ...out, posture: 'drink', pose, serving };
+      }
       return { ...out, posture: 'seated', pose: rest };
     }
-    return Object.freeze({ ...base, frame });
+    return Object.freeze({ ...base, drinks, frame });
   }
   S.SitMotion = Object.freeze({ transfer, compile });
 })(globalThis.HWMStudio);

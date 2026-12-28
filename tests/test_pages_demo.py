@@ -3990,6 +3990,40 @@ def test_world_compares_water_dilution_and_closes_the_water_budget_offline(stage
     assert "−2.41" in page.inner_text("#wwa-terms")
     assert "111.1" in page.inner_text("#wwa-voided")
     assert "400.0" in page.inner_text("#wwa-intake")
+    assert page.locator("#wsip-card").is_visible()
+    assert page.locator("#wmv-sip").is_hidden()
+    tap("mv-sip-contact")
+    sip = clock + ".sip"
+    page.wait_for_function(sip + "?.active && " + sip + ".right?.contact===1")
+    assert page.evaluate(sip + ".left") is None
+    assert page.evaluate(sip + ".right.stage") == "sip"
+    assert page.evaluate(sip + ".right.grip") == 1
+    assert page.evaluate(clock + ".seconds") == pytest.approx(1203.4443)
+    assert page.evaluate(args + ".samples") == [80]
+    assert page.locator("#wmv-second").is_hidden()
+    assert page.locator("#wmv-sip").is_visible()
+    tap("mv-sip-zoom")
+    assert page.evaluate(sip + ".detail")
+    tap("mv-layer-skeleton")
+    assert page.evaluate(sip + ".right.contact") == 1
+    assert page.evaluate(clock + ".layer") == "skeleton"
+    tap("mv-layer-state")
+    tap("mv-sip-grasp")
+    assert page.evaluate(sip + ".right.phase") == pytest.approx(0.17)
+    tap("mv-sip-release")
+    assert page.evaluate(sip + ".right.phase") == pytest.approx(0.71)
+    tap("mv-sip-replay")
+    page.locator("#wmv-sip").evaluate(
+        "(e)=>{e.value='2.8';e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    assert not page.evaluate(clock + ".motion")
+    assert page.evaluate(sip + ".right.elapsed") == pytest.approx(2.8)
+    assert page.evaluate(sip + ".right.stage") == "carry"
+    tap("mv-sip-exit")
+    assert not page.evaluate(sip + ".active")
+    assert page.evaluate(clock + ".seconds") == pytest.approx(1202.8)
+    assert page.locator("#wmv-second").is_visible()
+    assert page.evaluate(args + ".drink.amount") == 400
     tap("mv-duo-day-drink")
     assert page.evaluate(clock + ".seconds") == 1200
     assert page.inner_text("#wwa-intake") == "0.0 mL"
@@ -4044,6 +4078,7 @@ def test_world_compares_water_dilution_and_closes_the_water_budget_offline(stage
     assert page.evaluate(args + ".drink.at") == 20
     tap("mv-duo-day-mode-walk")
     assert page.evaluate(args + ".drink") is None
+    assert page.locator("#wsip-card").is_hidden()
     assert not [u for u in seen if not u.startswith(f"blob:{base}")]
 
 

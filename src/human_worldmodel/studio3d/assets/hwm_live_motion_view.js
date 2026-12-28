@@ -64,6 +64,7 @@
        ${S.MotionCatalog.panel(t, button, ic)}
        ${Compare.overlay(t)}
        ${S.MotionTract.markup(t)}
+       ${S.MotionSipView.overlay(t)}
        ${F.overlay(t, button, ic)}
        ${U.overlay(t, button, ic)}
        <svg id="wmv-lines" aria-hidden="true">${keys.map((k) => `<g style="color:${m[k][3]}"><path/><circle r="3.5"/></g>`).join('')}</svg>
@@ -80,6 +81,7 @@
        <div class="wmv-time"><strong id="wmv-time"></strong><b id="wmv-phase"></b><span id="wmv-delta"></span></div>
        <div class="wmv-play">
         ${button('play', t('재생 또는 멈춤', 'Play or pause'), ic('play'))}
+        <input id="wmv-sip" type="range" min="0" max="1" step="any" aria-label="${t('한 모금 동작 시간', 'Sip motion time')}">
         <input id="wmv-drain" type="range" min="0" max="1" step="any" aria-label="${t('배뇨 재생 시간', 'Void replay time')}">
         <input id="wmv-second" type="range" min="0" max="1" step=".1" aria-label="${seek}">
         ${button('speed', t('재생 속도', 'Playback rate'), '1×')}
@@ -146,6 +148,7 @@
     const sole = U.create(host, t);
     const duo = Compare.create(host, st);
     const drain = S.MotionTract.create(host, root, t);
+    const sip = S.MotionSipView.create(host, root, t);
     const days = () => (duo.active() ? [run, duo.model().other] : [run]);
     const divider = Split.create(host, t);
     const finder = S.MotionCatalog.create(root, t, (key) => actions.command('mv-split-site-' + key));
@@ -210,6 +213,7 @@
     }
     function select(next, when = null, pair = duo.snapshot()) {
       drain.release();
+      if (sip.active()) endSip();
       index = next;
       range = session.windowFor(index);
       const avail = !!pair?.trial || S.MotionCompare.allowed(run.events[index]);
@@ -219,6 +223,7 @@
         duo.configure(run, session, index, option, pair.key, pair.evidence, pair.trial);
         range.to = duo.model().to;
       } else duo.clear();
+      sip.setup(session, duo.model());
       const { from, to, bout, zero } = range;
       ui('bout').value = bout ? String(bout.index) : 'all';
       ctl('compare').hidden = !bout;
@@ -316,6 +321,7 @@
         split: divider.snapshot(),
         previousFraming,
         tract: drain.snapshot(),
+        sip: sip.snapshot(),
         ...(originalDay ? { originalDay } : {}),
       };
     }
@@ -339,6 +345,7 @@
     function close() {
       player?.dispose();
       drain.close();
+      sip.release();
       player = null;
       if (active(st)) {
         st.motion = original;
@@ -369,8 +376,32 @@
       seconds = next;
       sceneKey = '';
     }
+    function endSip() {
+      if (!sip.active()) return;
+      st.motion = false;
+      sip.release();
+      sceneKey = '';
+      lastButton = null;
+      fit();
+    }
+    function playSip(k) {
+      if (!duo.model()?.trial?.day) return;
+      split(false);
+      if (layer === 'tract' || layer === 'chest') switchLayer('state');
+      const same = sip.active();
+      const start = sip.begin(k);
+      if (start == null) return;
+      seconds = start;
+      updateMinute();
+      ui('break-sample').value = 'live';
+      st.motion = k === 'replay';
+      lastButton = null;
+      sceneKey = '';
+      if (!same) fit();
+    }
     function seek(next) {
       drain.release();
+      endSip();
       st.motion = false;
       seconds = clamp(next, range.from, range.to);
       updateMinute();
@@ -384,6 +415,13 @@
     }
     function advance(dt) {
       if (!range) return false;
+      if (sip.active()) {
+        const { end } = sip.active();
+        seconds = Math.min(end, seconds + dt * sip.speed());
+        if (seconds >= end) st.motion = false;
+        updateMinute();
+        return !st.motion;
+      }
       if (drain.playing()) {
         const done = drain.advance(dt);
         if (done) st.motion = false;
@@ -482,7 +520,7 @@
         lastButton = st.motion;
         player?.dispose();
         player =
-          st.motion && layer !== 'tract' && S.MotionPlayback
+          st.motion && layer !== 'tract' && !sip.active() && S.MotionPlayback
             ? S.MotionPlayback.create(seconds, speed, range.to, sample)
             : null;
         ctl('play').innerHTML = ic(st.motion ? 'pause' : 'play');
@@ -498,7 +536,7 @@
         );
         shared.setAttribute('aria-label', shared.title);
       }
-      const shownRate = drain.playing() ? drain.speed() : speed;
+      const shownRate = sip.active() ? sip.speed() : drain.playing() ? drain.speed() : speed;
       label(ctl('speed'), shownRate + '×');
       label(host.querySelector('[data-w="speed"]'), shownRate + '×');
     }
@@ -508,6 +546,7 @@
       if (pending) {
         init(pending.index, pending.seconds, pending.comparison);
         drain.restore(pending.tract);
+        sip.restore(pending.sip);
         pending = null;
       } else if (source !== st.result.current) {
         st.motion = false;
@@ -545,6 +584,7 @@
       if (layer === 'tract') drain.frame(days(), range, seconds);
       if (duo.active()) {
         duo.update(row, layer === 'muscle');
+        sip.show(row, duo.other(), seconds);
         return;
       }
       for (const k of Object.keys(m)) {
@@ -596,12 +636,18 @@
       tag('caution', note);
       ui('caution').dataset.warning = String(!!warning);
     }
+    function actor(frame) {
+      const pose = frame?.pose;
+      return pose?.drink && (layer === 'tract' || layer === 'chest')
+        ? { ...pose, props: null }
+        : (pose ?? null);
+    }
     function options() {
       if (!active(st) || !row) return {};
       const other = duo.other();
       const partner = other
         ? {
-            pose: other.pose,
+            pose: actor(other),
             beat: other.state.beat,
             breath: other.state.breath,
             tidal: other.state.tidal,
@@ -618,7 +664,7 @@
         bladder: run.data.bladder[row.state.minute],
         diaphragmOnly: layer === 'chest',
         liveMotion: true,
-        playback: player,
+        playback: row.pose?.drink || other?.pose?.drink ? null : player,
         motionView: [
           st.view.x,
           st.view.y,
@@ -659,7 +705,13 @@
       const tracking = pin && frame ? Split.target(pin, frame, day.data.bladder[frame.state.minute]) : null;
       const v = st.view,
         chest = layer === 'chest',
-        tract = layer === 'tract' ? drain.camera(duo.active(), Math.max(0, h - head - foot)) : null;
+        tract = sip.active()
+          ? sip.detail()
+            ? { center: [-0.015, 1.15, -0.314], span: 0.399, height: 0.438, bottom: 82, gap: 36 }
+            : { center: [-0.065, 0.936, -0.235], span: 0.696, height: 0.792, bottom: 82, gap: 36 }
+          : layer === 'tract'
+            ? drain.camera(duo.active(), Math.max(0, h - head - foot))
+            : null;
       const spot = follow.selected();
       const focusFoot = !!sole.side();
       const target = tracking
@@ -737,7 +789,17 @@
         ...S.Footing.home(),
         yaw:
           follow.selected()?.yaw ??
-          (layer === 'tract' ? -0.135 : layer === 'chest' ? -0.15 : duo.model()?.trial ? -0.86 : -0.55),
+          (sip.active()
+            ? sip.detail()
+              ? 1.22
+              : -0.89
+            : layer === 'tract'
+              ? -0.135
+              : layer === 'chest'
+                ? -0.15
+                : duo.model()?.trial
+                  ? -0.86
+                  : -0.55),
         ...(sole.side() ? sole.home() : {}),
       };
       st.focus = -1;
@@ -794,6 +856,7 @@
     function split(on) {
       if (divider.active() === on) return;
       const recenter = follow.selected() || sole.side();
+      if (on) endSip();
       if (on && layer === 'tract') switchLayer('state');
       if (on) {
         follow.set(null);
@@ -823,6 +886,7 @@
     function switchLayer(k) {
       if (!P.layers(t)[k] || (k === layer && !divider.active())) return;
       split(false);
+      if (k === 'tract' || k === 'chest') endSip();
       const reset = ['chest', 'tract'].includes(layer) || ['chest', 'tract'].includes(k);
       const urinary = layer === 'tract' || k === 'tract';
       if (urinary) {
@@ -1022,6 +1086,17 @@
     }
     function slider(el) {
       if (!active(st) || !el.id?.startsWith('wmv-')) return false;
+      if (el.id === 'wmv-sip-at') {
+        sip.select(Number(el.value));
+        playSip('contact');
+        return true;
+      }
+      if (el.id === 'wmv-sip' && sip.active()) {
+        st.motion = false;
+        seconds = clamp(sip.active().start + el.valueAsNumber, sip.active().start, sip.active().end);
+        updateMinute();
+        return true;
+      }
       if (el.id === 'wmv-drain' && drain.playing()) {
         st.motion = false;
         drain.seek(el.valueAsNumber);
@@ -1057,7 +1132,17 @@
       if (key === 'home') key = 'mv-fit';
       if (!key.startsWith('mv-')) return false;
       const k = key.slice(3);
-      if (k === 'play' && drain.playing()) {
+      if (k === 'sip-exit') endSip();
+      else if (k === 'sip-zoom') {
+        sip.zoom();
+        fit();
+        sceneKey = '';
+      } else if (/^sip-(?:replay|grasp|contact|release)$/.test(k)) playSip(k.slice(4));
+      else if (k === 'play' && sip.active()) {
+        if (seconds >= sip.active().end) seconds = sip.active().start;
+        st.motion = !st.motion;
+      } else if (k === 'speed' && sip.active()) sip.cycle();
+      else if (k === 'play' && drain.playing()) {
         drain.restart();
         st.motion = !st.motion;
       } else if (k === 'speed' && drain.playing()) {
@@ -1211,6 +1296,7 @@
         motion: st.motion,
         pipeline: player?.info() ?? null,
         ...(layer === 'tract' ? { urinary: drain.inspect() } : {}),
+        sip: sip.info(row, duo.other()),
         following: follow.info(),
         support: sole.info(),
         comparison: duo.info(),
@@ -1233,12 +1319,12 @@
       centerX: (w) => w / 2,
       options,
       dual: duo.active,
-      peerPose: () => duo.other()?.pose ?? null,
+      peerPose: () => actor(duo.other()),
       reference: () =>
         duo.active() && row
           ? {
               liveMotion: true,
-              pose: row.pose,
+              pose: actor(row),
               camera: viewAt(width, height, row),
               beat: row.state.beat,
               breath: row.state.breath,
@@ -1251,7 +1337,7 @@
       center: (p) => p?.bounds?.center,
       tracking: () => layer === 'tract' || divider.tracked(),
       foot: sole.side,
-      pose: () => row?.pose ?? null,
+      pose: () => actor(row),
       annotate,
       slider,
       command,

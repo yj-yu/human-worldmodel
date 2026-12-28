@@ -22,6 +22,11 @@
     [30, [-0.247, 0.806, 0.048], [-0.249, 0.77, 0.069], [-0.249, 0.75, 0.09]],
     [33, [-0.234, 0.814, 0.052], [-0.225, 0.783, 0.066], [-0.224, 0.766, 0.08]],
   ];
+  const thumbJoints = [
+    [-0.272, 0.869, 0.036],
+    [-0.301, 0.844, 0.056],
+    [-0.315, 0.817, 0.068],
+  ];
   function digit(x, y) {
     if (x < -0.279 - 0.014 * (1 - smooth(0.765, 0.81, y))) return digits[0];
     if (x < -0.255 - 0.007 * (1 - smooth(0.75, 0.807, y))) return digits[1];
@@ -296,9 +301,9 @@
           flex(id + 2, id + 1, c, x(-dip));
         }
         const [a, b, c, d, e, f, g, h] = bar.thumb;
-        flex(21, palm, [-0.272, 0.869, 0.036], qmul(y(a), qmul(x(b), z(c))));
-        flex(22, 21, [-0.301, 0.844, 0.056], qmul(z(d), qmul(y(e), x(f))));
-        flex(23, 22, [-0.315, 0.817, 0.068], qmul(y(g), x(h)));
+        flex(21, palm, thumbJoints[0], qmul(y(a), qmul(x(b), z(c))));
+        flex(22, 21, thumbJoints[1], qmul(z(d), qmul(y(e), x(f))));
+        flex(23, 22, thumbJoints[2], qmul(y(g), x(h)));
         continue;
       }
       for (const [k, [id, a, b, c]] of digits.entries()) {
@@ -306,9 +311,9 @@
         flex(id + 1, id, b, qx(-0.72 - 0.025 * k));
         flex(id + 2, id + 1, c, qx(-0.34));
       }
-      flex(21, palm, [-0.272, 0.869, 0.036], qmul(qy(-s * 0.5), qz(-s * 0.22)));
-      flex(22, 21, [-0.301, 0.844, 0.056], qz(-s * 0.31));
-      flex(23, 22, [-0.315, 0.817, 0.068], qy(-s * 0.21));
+      flex(21, palm, thumbJoints[0], qmul(qy(-s * 0.5), qz(-s * 0.22)));
+      flex(22, 21, thumbJoints[1], qz(-s * 0.31));
+      flex(23, 22, thumbJoints[2], qy(-s * 0.21));
     }
   }
   function walk(pose) {
@@ -325,6 +330,9 @@
   S.ReachBinding = Object.freeze({
     joints,
     digits,
+    opposite,
+    thumbJoints,
+    fingerPivots: [...digits, [21, ...thumbJoints]],
     closeHands,
     bind,
     walk,

@@ -6,6 +6,8 @@
 
 **[물과 걷기를 따로 또는 함께 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day)** · **B에만 추가 → 물 → 물 400mL 비교 예문 넣기 → 실행**으로 시작한다. [요당의 질량·부피 차이와 수분 연구 오차](docs/104-water-day.md)
 
+**[컵을 잡고 한 모금 마시기](docs/105-motion-sip.md)** · 물을 추가한 뒤 **입술 접촉 → 확대**로 손가락과 입술을 가까이 본다. 같은 시각에 근육과 골격을 번갈아 볼 수 있다.
+
 **[두 몸의 요로와 방광 단면](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/tract)** · 같은 시각의 배뇨를 초 단위로 재생해 소변 유량과 포도당 배출 속도를 비교한다. [예문과 8초 시점의 계산 결과](docs/103-motion-tract.md)
 
 **[내 일정에 걷기를 추가해 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day)** · `초코파이 한 상자 먹고 한 시간 뒤에 소변, 30분마다 2분씩 걷는 경우와 비교해줘`를 입력하세요. 두 몸에서 소변량·포도당 농도·첫 식사의 기여량을 따로 볼 수 있습니다. 한 상자는 탄수화물 160 g을 넘는 외삽입니다. [사용법과 계산 예시](docs/102-walk-day.md) · [두 몸의 콩팥 추적](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/layers/FJ3147)

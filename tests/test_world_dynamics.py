@@ -265,6 +265,10 @@ def test_reference_gait_geometry_and_contact() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_gait.cjs"))], check=True, timeout=60)
 
 
+def test_sip_uses_the_seated_body_and_preserves_the_timeline_and_surface_contacts() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_motion_sip.cjs"))], check=True, timeout=120)
+
+
 def test_reference_reach_geometry_and_contact() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_reach.cjs"))], check=True, timeout=60)
 

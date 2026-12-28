@@ -1,6 +1,6 @@
 # 물을 마시면 요당이 낮아지는 이유를 구분하기
 
-[두 몸으로 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day) · [방광 단면과 배뇨 재생](103-motion-tract.md) · [수분 연구와 원자료 처리](../tools/evidence/WATER.md)
+[두 몸으로 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day) · [컵을 쥐고 입술까지 옮기는 동작](105-motion-sip.md) · [방광 단면과 배뇨 재생](103-motion-tract.md) · [수분 연구와 원자료 처리](../tools/evidence/WATER.md)
 
 ## 같은 일정에서 한 가지씩 바꾸기
 
