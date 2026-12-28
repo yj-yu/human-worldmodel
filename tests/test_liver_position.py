@@ -197,3 +197,16 @@ def test_context_results_reproduce_primary_and_disclose_peripheral_misses():
     assert report["control"]["stress"]["portal"]["local_bias"] < -0.14
     assert report["reduced"]["people"] == 13
     assert "Individual" not in str(report)
+
+
+def test_liver_atlas_carries_only_supported_group_levels():
+    atlas = import_module("tools.evidence.liver_atlas")
+    assert atlas.ASSET.read_text(encoding="utf-8") == atlas.render()
+    data = atlas.build()
+    assert data["cells"] == sum(b["observed"]["cells"] for b in data["bins"]) == 509
+    for b in data["bins"]:
+        assert len(b["levels"]) == len(data["panel"]) == 8
+        for level in b["levels"]:
+            if level is not None:
+                assert level["cells"] >= level["n"] >= 5
+    assert "Individual" not in atlas.render()

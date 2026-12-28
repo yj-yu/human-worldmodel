@@ -1,5 +1,7 @@
 # Studio의 참조 해부학 데이터
 
+[간소엽과 간세포 확대경의 크기, 운동과 단백질 분포](LIVER.md)
+
 BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
 
 [BodyParts3D 4.0 다운로드와 데이터 설명](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) · [제공 기관의 이용 조건](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

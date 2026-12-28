@@ -5,7 +5,15 @@
   'use strict';
   const { Vec3: V, clamp } = S.Math;
   const { min, max, cos, sin, hypot } = Math;
-  function configure({ views, fragment: shader, layers, color, pulmonaryRadius = 1, sharp = [] }) {
+  function configure({
+    views,
+    fragment: shader,
+    layers,
+    color,
+    pulmonaryRadius = 1,
+    sharp = [],
+    cacheStatic = false,
+  }) {
     const initial = (mode) => ({ mode, yaw: views[mode][4], pitch: views[mode][5], zoom: 1 });
     function camera(w, h, { mode, yaw, pitch, zoom, x = 0, y = 0 }) {
       const [center, span, minimum, z] = views[mode];
@@ -99,6 +107,7 @@ uniform float extent;
 uniform float resolution;
 uniform float span;
 uniform int mode;
+uniform int samples;
 out vec4 color;
 ${noise}
 float z(vec2 p){ return (.5-texture(depth,p).r)*2.*extent; }
@@ -125,7 +134,8 @@ void main(){
   float weights=1.8;
   vec2 ray=vec2(cos(g*3.14),sin(g*3.14));
   for(int i=0;i<12;i++){
-    float f=(float(i)+.5)/12.;
+    if(i>=samples)break;
+    float f=(float(i)+.5)/float(samples);
     float reach=.72+resolution*span*.062*f*f;
     vec2 offset=pixel*ray*reach;
     float a=(z(uv+offset)-d)*resolution/reach;
@@ -140,7 +150,7 @@ void main(){
     weights+=blend;
     ray=mat2(-.737369,.67549,-.67549,-.737369)*ray;
   }
-  float occlusion=ao/12.;
+  float occlusion=ao/float(samples);
   c=sum/weights;
   c*=1.-occlusion*vec3(.46,.63,.6);
   float fog=mode==2?0.:smoothstep(.1,.53,(focus-d)/span);
@@ -149,18 +159,57 @@ void main(){
   color=vec4(c*v+g*.013,1.);
 }`;
 
+    // Static tissue and flowing elements share the same depth test.
+    // Only opt-in renderers with immutable geometry may mark draws fixed.
+    // Camera moves, material edits and layer changes all invalidate the pair.
+    function partition() {
+      let previous;
+      return function group(cam, draws, motion) {
+        if (!cacheStatic) return { fixed: [], moving: draws, hit: false };
+        const fixed = [],
+          moving = [];
+        const key = [
+          cam.w,
+          cam.h,
+          cam.scale,
+          cam.span,
+          cam.z,
+          cam.mode,
+          ...cam.aim,
+          ...cam.right,
+          ...cam.up,
+          motion,
+        ];
+        for (const d of draws) {
+          if (!d.fixed) {
+            moving.push(d);
+            continue;
+          }
+          fixed.push(d);
+          const p = d.pose;
+          key.push(d.mesh, p.scale, p.tint, p.marked, ...p.center, ...p.right, ...p.up, ...p.front);
+        }
+        const hit = previous?.length === key.length && key.every((v, i) => v === previous[i]);
+        previous = key;
+        return { fixed, moving, hit };
+      };
+    }
     function graphics(gl) {
       const mat = S.Body.material(gl, vertex, fragment),
         post = S.Body.material(gl, quad, finish);
       const fbo = gl.createFramebuffer(),
         color = gl.createTexture(),
         depth = gl.createTexture();
+      const group = partition();
+      const backdrop = cacheStatic ? gl.createFramebuffer() : null;
+      const baseColor = cacheStatic ? gl.createTexture() : null,
+        baseDepth = cacheStatic ? gl.createTexture() : null;
       const meshes = new Map(),
         buffers = [];
       const plane = gl.createVertexArray();
       let width = 0,
         height = 0;
-      function allocate(w, h) {
+      function allocate(w, h, color, depth) {
         for (const tex of [color, depth]) {
           const d = tex === depth;
           gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -214,18 +263,25 @@ void main(){
         });
         buffer(gl.ELEMENT_ARRAY_BUFFER, mesh.indices);
       }
-      function draw({ w, h, aim, scale, right: r, up: u, front: f, z, span, mode }, draws, motion) {
+      function draw(cam, draws, motion, coarse) {
+        const { w, h, aim, scale, right: r, up: u, front: f, z, span, mode } = cam;
+        const { fixed, moving, hit } = group(cam, draws, motion);
         gl.viewport(0, 0, w, h);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-        if (w !== width || h !== height) allocate(w, h);
+        if (w !== width || h !== height) {
+          if (cacheStatic) {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, backdrop);
+            allocate(w, h, baseColor, baseDepth);
+          }
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+          allocate(w, h, color, depth);
+        }
         gl.enable(gl.DEPTH_TEST);
-        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.useProgram(mat.program);
         gl.uniform3f(mat.scale, (2 * scale) / w, (2 * scale) / h, -1 / z);
         gl.uniform3fv(mat.aim, aim);
         gl.uniform1f(mat.inflate, mode === 'sac' ? motion : 0);
         gl.uniformMatrix3fv(mat.view, false, [r[0], u[0], f[0], r[1], u[1], f[1], r[2], u[2], f[2]]);
-        for (const { mesh, pose } of draws) {
+        function submit({ mesh, pose }) {
           upload(mesh);
           gl.uniform3fv(mat.translate, pose.center);
           gl.uniform1f(mat.radius, pose.scale);
@@ -234,6 +290,21 @@ void main(){
           gl.uniformMatrix3fv(mat.pose, false, [...pose.right, ...pose.up, ...pose.front]);
           gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_INT, 0);
         }
+        const mask = gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT;
+        if (cacheStatic) {
+          if (!hit) {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, backdrop);
+            gl.clear(mask);
+            for (const d of fixed) submit(d);
+          }
+          gl.bindFramebuffer(gl.READ_FRAMEBUFFER, backdrop);
+          gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fbo);
+          gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, mask, gl.NEAREST);
+        } else {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+          gl.clear(mask);
+        }
+        for (const d of moving) submit(d);
         gl.bindVertexArray(plane);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         gl.disable(gl.DEPTH_TEST);
@@ -249,6 +320,7 @@ void main(){
         gl.uniform1f(post.extent, z);
         gl.uniform1f(post.resolution, scale);
         gl.uniform1f(post.span, span);
+        gl.uniform1i(post.samples, cacheStatic && coarse ? 4 : 12);
         gl.uniform1i(post.mode, sharp.includes(mode) ? 2 : mode === 'sac' ? 0 : 1);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.bindVertexArray(null);
@@ -260,6 +332,11 @@ void main(){
         gl.deleteTexture(color);
         gl.deleteTexture(depth);
         gl.deleteFramebuffer(fbo);
+        if (cacheStatic) {
+          gl.deleteTexture(baseColor);
+          gl.deleteTexture(baseDepth);
+          gl.deleteFramebuffer(backdrop);
+        }
         gl.deleteProgram(mat.program);
         gl.deleteProgram(post.program);
       }
@@ -270,7 +347,8 @@ void main(){
     function software(canvas) {
       const ctx = canvas.getContext('2d', { alpha: false }),
         cache = new WeakMap();
-      let frame;
+      const group = partition();
+      let frame, backdrop;
       function layer(mesh) {
         if (!cache.has(mesh)) {
           const n = mesh.positions.length / 3;
@@ -366,9 +444,27 @@ void main(){
           frame = { w, h, image, rgba: image.data, depth: new Float32Array(n), ids: new Uint16Array(n) };
         }
         const { image, ids, depth, rgba } = frame;
-        ids.fill(0);
-        for (const draw of draws) submit(draw, cam, inflation);
+        const { fixed, moving, hit } = group(cam, draws, inflation);
+        if (hit) {
+          rgba.set(backdrop.rgba);
+          ids.set(backdrop.ids);
+          depth.set(backdrop.depth);
+        } else {
+          ids.fill(0);
+          if (cacheStatic) {
+            for (const d of fixed) submit(d, cam, inflation);
+            if (backdrop?.ids.length !== n)
+              backdrop = { rgba: rgba.slice(), depth: depth.slice(), ids: ids.slice() };
+            else {
+              backdrop.rgba.set(rgba);
+              backdrop.depth.set(depth);
+              backdrop.ids.set(ids);
+            }
+          }
+        }
+        for (const draw of moving) submit(draw, cam, inflation);
         const step = max(1, Math.round(scale * span * 0.012));
+        const offsets = [-step, step, w * step, -w * step];
         for (let j = 0, t = 0; j < h; j++) {
           const y = j / h - 0.5;
           for (let i = 0; i < w; i++, t++) {
@@ -386,7 +482,7 @@ void main(){
             const d = depth[t];
             if (!sharp.includes(mode)) shade *= 1 - 0.29 * clamp((-d / span) * 2.8, 0, 1);
             if (!sharp.includes(mode) && i >= step && i + step < w && j >= step && j + step < h) {
-              for (const offset of [-step, step, w * step, -w * step]) {
+              for (const offset of offsets) {
                 if (ids[t + offset])
                   shade *= 1 - 0.074 * clamp((((depth[t + offset] - d) * scale) / step - 0.36) / 2, 0, 1);
               }
@@ -401,12 +497,12 @@ void main(){
       return {
         draw,
         dispose() {
-          frame = null;
+          frame = backdrop = null;
         },
       };
     }
     function create(host, redraw) {
-      const scenes = {};
+      let scenes = {};
       let canvas,
         engine,
         softwareOnly = false,
@@ -440,6 +536,7 @@ void main(){
               e.preventDefault();
               if (dead || canvas !== node) return;
               engine.dispose();
+              scenes = {};
               attach(true);
               redraw();
             },
@@ -455,7 +552,15 @@ void main(){
         const w = host.clientWidth,
           h = host.clientHeight;
         if (!w || !h) return;
-        const maxPixels = softwareOnly ? (moving ? 185000 : 520000) : moving ? 820000 : 1840000;
+        const maxPixels = softwareOnly
+          ? moving
+            ? 185000
+            : 520000
+          : moving
+            ? cacheStatic
+              ? 495000
+              : 820000
+            : 1840000;
         const ratio = min(
           moving || softwareOnly ? 1 : max(window.devicePixelRatio || 1, 1.55),
           2,
@@ -470,7 +575,7 @@ void main(){
         }
         const draws = layers(scenes, view, clock, softwareOnly);
         triangles = draws.reduce((n, q) => n + q.mesh.indices.length / 3, 0);
-        engine.draw(cam, draws, clock.inflation ?? 0);
+        engine.draw(cam, draws, clock.inflation ?? 0, moving);
         return camera(w, h, view);
       }
       return {
