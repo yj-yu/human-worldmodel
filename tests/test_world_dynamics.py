@@ -118,6 +118,10 @@ def test_reference_body_integrity_and_software_projection() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_body.cjs"))], check=True, timeout=45)
 
 
+def test_registered_mesh_ray_hits_match_brute_projection_and_depth_pick() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_body_ray.cjs"))], check=True, timeout=60)
+
+
 def test_native_heart_volume_fit_and_orientation() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_heart.cjs"))], check=True, timeout=45)
 

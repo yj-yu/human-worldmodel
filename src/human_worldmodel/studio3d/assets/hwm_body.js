@@ -366,6 +366,9 @@
     in float viewDepth;
     uniform mat3 uRot;
     uniform float uAntrum;
+    // Actual framebuffer coordinates and signed camera depth in metres.
+    uniform vec4 uAperture;
+    uniform float uKeep;
     uniform bool uRegional;
     ${lumen ? S.VoidMesh.declarations : ''}
     ${S.ThermalMesh?.tag ?? ''}
@@ -388,6 +391,11 @@
                      mix(hash(cell+vec3(0,1,1)),hash(cell+vec3(1,1,1)),d.x),d.y),d.z);
     }
     void main(){
+      float scopeInset=0.;
+      if(uAperture.z>0.&&part!=uKeep){
+        scopeInset=1.-length(gl_FragCoord.xy-uAperture.xy)/uAperture.z;
+        if(scopeInset>0.&&viewDepth>uAperture.w)discard;
+      }
       vec3 N=normalize(normal+vec3(0.,0.,.00001));
       if(N.z<0.)N=-N;
       vec3 K=normalize(vec3(-.73,.76,.53));
@@ -654,6 +662,7 @@
         float rim=1.-smoothstep(.0003,.0003+1.45*feather,signedDistance);
         lit=mix(lit,mix(vec3(.64,.98,.96),base,.32),rim*.88);
       }
+      if(scopeInset>0.)lit*=1.-.38*(1.-smoothstep(0.,.22,scopeInset))-.21*smoothstep(.01,.16,uAperture.w-viewDepth);
       float z=floor(clamp(.5+.50*viewDepth,.00393,1.)*65535.);
       albedo=vec4(max(lit,vec3(.018,.025,.032)),floor(z/256.)/255.);
       metadata=vec4(mod(part,256.)/255.,floor(part/256.)/255.,kind==8.?fibre.x:kind==1.?edge:kind==5.?fibre.z/255.:kind>=18.&&kind<=20.?1./255.:((kind==9.||kind==10.)?1.:0.),mod(z,256.)/255.);
@@ -1380,6 +1389,7 @@
           transform,
           mask,
           s.plane,
+          s.aperture,
           animated,
           s.chest?.shown,
           s.diaphragmOnly,
@@ -1428,6 +1438,10 @@
         gl.uniform2f(mesh.uMotion, s.pump, s.chest ? 0 : s.air);
         gl.uniform4f(mesh.uExpansion, s.chest?.x ?? 1, s.chest?.y ?? 1, s.chest?.z ?? 1, s.chest?.t ?? 0);
         gl.uniform4fv(mesh.uPlane, s.plane);
+        const ap = s.aperture;
+        if (ap) gl.uniform4f(mesh.uAperture, ap[0], h - ap[1], ap[2], ap[3]);
+        else gl.uniform4f(mesh.uAperture, 0, 0, 0, 0);
+        gl.uniform1f(mesh.uKeep, ap?.[4] ?? 0);
         if (s.voidFrame) {
           gl.uniform4fv(mesh.uOutlet, s.voidFrame.motion);
           gl.uniform4fv(mesh.uLumen, s.voidFrame.lens);
@@ -1773,7 +1787,7 @@
     }
   }
 
-  function rasterize(layer, p, w, h, { depth, ids, rgba }, clear = true, site = null, regional = false) {
+  function rasterize(layer, p, w, h, { depth, ids, rgba }, clear = true, site = null, regional = false, ap = null) {
     if (clear) ids.fill(0);
     const faces = layer.indices,
       v = layer.vertices;
@@ -1819,6 +1833,7 @@
       const ia = faces[k] * 12,
         ib = faces[k + 1] * 12,
         ic = faces[k + 2] * 12;
+      const cut = ap && (v[ia + 10] & 4095) !== ap[4];
       const measure = site != null && v[ia + 10] >> 12 >= 18;
       let ha, hb, hc, aa;
       if (measure) {
@@ -1839,6 +1854,14 @@
           if (f < 0 || g < 0 || e < 0) continue;
           const d = e * z + f * p[b + 2] + g * p[c + 2];
           if (ids[t] && d <= depth[t]) continue;
+          let light = 1;
+          if (cut) {
+            const r2 = (u + 0.5 - ap[0]) ** 2 + (j + 0.5 - ap[1]) ** 2;
+            if (r2 < ap[2] * ap[2]) {
+              if (d > ap[3]) continue;
+              light -= 0.38 * (1 - smooth(0, 0.22, 1 - Math.sqrt(r2) / ap[2])) + 0.21 * smooth(0.01, 0.16, ap[3] - d);
+            }
+          }
           const dist = crosses ? e * da + f * db + g * dc : 1;
           if (dist < 0) continue;
           const edge = dist < 0.005 ? 1 - smooth(0.0003, 0.0003 + 1.45 * feather, dist) : 0;
@@ -1853,7 +1876,7 @@
           const q = t * 4;
           for (let l = 0; l < 4; l++) {
             const value = e * p[a + 3 + l] + f * p[b + 3 + l] + g * p[c + 3 + l];
-            rgba[q + l] = l === 3 ? 255 * value : value + edge * 0.71 * ((l === 0 ? 161 : 241) - value);
+            rgba[q + l] = l === 3 ? 255 * value : light * (value + edge * 0.71 * ((l === 0 ? 161 : 241) - value));
           }
           if (measure && e * v[ia + 7] + f * v[ib + 7] + g * v[ic + 7] < 0) {
             const mark = 1 - smooth(0.24, 0.3 + 0.95 * aa, Math.abs(e * ha + f * hb + g * hc));
@@ -2205,6 +2228,7 @@
           f.scale,
           mask,
           s.plane,
+          s.aperture,
           animated,
           s.chest?.shown,
           s.diaphragmOnly,
@@ -2295,6 +2319,7 @@
           true,
           i === 4 && !animated && s.gastricOpen ? s.wave?.x : null,
           !!s.regional,
+          s.aperture,
         );
         if (i === 6 && s.heart?.cap?.count) {
           const cap = s.heart.cap;
@@ -2490,6 +2515,12 @@
       breathe(s);
       try {
         const f = frame(view, w, h);
+        if (s.window3d) {
+          // Both backends clip before updating the depth or picking attachments.
+          const { point, radius, id, solo } = s.window3d;
+          const [x, y, z] = f.project(point);
+          s.aperture = [x, y, radius * f.scale, solo ? -2 : z - 0.000001, id];
+        }
         drawCalls = 0;
         if (systems) {
           const sharedMask = systems.reduce((mask, pane) => mask | visibleLayers(pane.levels), 0);
