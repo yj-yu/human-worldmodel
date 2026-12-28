@@ -76,8 +76,12 @@ assert.deepEqual(
   [
     [46, 215, 46, 31, 82],
     [40, 163, 40, 22, 45],
+    [46, 205, 46, 21, 53],
   ],
 );
+assert.deepEqual(O.pacedScreen, { incomplete: 152, accepted: 53, markers: 8, static: 9 });
+assert.deepEqual(O.speeds.map((g) => g.condition), ['C4', 'C5', 'C3']);
+assert.equal(W.checks.C3.right.count, 222);
 assert.equal(W.checks.natural.right.n, 50);
 assert.equal(new Set(R.sites).size, 16);
 assert.deepEqual(

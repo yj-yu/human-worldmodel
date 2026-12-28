@@ -404,10 +404,10 @@ def profile(condition, rows):
 def analyse(folder):
     cache = standing(folder)
     data = defaultdict(list)
-    counts = Counter()
-    for person, condition, c in trials(folder):
-        if condition not in NATURAL:
-            continue
+    groups = (*NATURAL, "C3")
+    natural, paced = Counter(), Counter()
+    for person, condition, c in trials(folder, conditions=groups):
+        counts = natural if condition in NATURAL else paced
         q = quantities(c)
         if (
             isinstance(q, str)
@@ -441,8 +441,9 @@ def analyse(folder):
             row["force"] = force
         data[condition].append((person, row))
     return {
-        "speeds": [profile(k, data[k]) for k in NATURAL],
-        "forceScreen": dict(counts),
+        "speeds": [profile(k, data[k]) for k in groups],
+        "forceScreen": dict(natural),
+        "pacedScreen": dict(paced),
     }
 
 
@@ -467,7 +468,7 @@ if __name__ == "__main__":
     cli.add_argument("--check", action="store_true")
     args = cli.parse_args()
     data = analyse(args.directory)
-    print(data["forceScreen"])
+    print(data["forceScreen"], data["pacedScreen"])
     for g in data["speeds"]:
         print(
             g["condition"],

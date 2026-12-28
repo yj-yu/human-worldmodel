@@ -9,12 +9,14 @@
     D = S.Dynamics;
   const walkway = S.WalkwayMotion.speeds;
   const speeds = S.GaitData.speeds.concat(walkway);
-  const pace = (t, g) =>
-    g.condition === 'C5'
-      ? t('빠르게', 'Fast')
-      : g.condition
-        ? t('보통', 'Comfortable')
-        : t('트레드밀', 'Treadmill');
+  const pace = (t, g) => {
+    if (g.condition === 'C3') return t('박자 보행', 'Paced');
+    if (g.condition === 'C4') return t('보통', 'Comfortable');
+    if (g.condition === 'C5') return t('빠르게', 'Fast');
+    return t('트레드밀', 'Treadmill');
+  };
+  const referencePace = (group) =>
+    walkway.find((g) => g.condition === (group.condition === 'C4' ? 'C5' : 'C4'));
   const speedLabel = (g) => (g.condition ? g.speed.toFixed(2) : String(g.speed));
   const components = ['force', 'anterior', 'lateral'];
   const directions = (t) => [t('수직', 'Vertical'), t('앞뒤', 'Fore–aft'), t('좌우', 'Lateral')];
@@ -92,7 +94,10 @@
         <div class="gt-switch">${S.GaitData.speeds.map((g, i) => button('speed' + i, speedLabel(g), meanSpeed(t, g))).join('')}</div>
        </div>
        <div class="gt-cohort"><small>${t('보행로 평균', 'Walkway mean')}</small>
-        <div class="gt-switch">${walkway.map((g, i) => button('speed' + (i + 3), speedLabel(g), meanSpeed(t, g))).join('')}</div>
+        <div class="gt-switch">${[...walkway]
+          .sort((a, b) => a.speed - b.speed)
+          .map((g) => button('speed' + speeds.indexOf(g), speedLabel(g), meanSpeed(t, g)))
+          .join('')}</div>
        </div><span>km/h</span>
       </div>
       <div id="gt-cadence"></div>
@@ -183,13 +188,7 @@
   const X = (n) => start + (n * (end - start)) / 100;
   function chart(node, s, t) {
     const { low, high, v } = s.series;
-    const other = s.comparePace
-      ? track(
-          s,
-          walkway.find((g) => g !== s.group),
-          0,
-        ).v
-      : track(s, s.group, 1 - s.side).v;
+    const other = s.comparePace ? track(s, referencePace(s.group), 0).v : track(s, s.group, 1 - s.side).v;
     const min = Math.min(0, ...low, ...v, ...other),
       max = Math.max(...high, ...v, ...other);
     const step = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50].find((n) => (max - min) / n <= 4.9) || 60;
@@ -368,11 +367,12 @@
   }
   function walkwayChecks(s, t) {
     const { motion, belt, emg } = s.group;
-    const { right: r, timing: m } = S.Walkway.checks.natural;
+    const paced = s.group.condition === 'C3';
+    const { right: r, timing: m } = S.Walkway.checks[paced ? 'C3' : 'natural'];
     const err = (d, u) => `${f(d.reference, 2)} → ${f(d.mae, 2)} ${u}`;
     const size = (d) => t(`${d.n}명 · ${d.strides}주기`, `${d.n} people · ${d.strides} strides`);
     return `<h3>${t('트레드밀 보정을 보행로에 적용하면', 'Does the treadmill correction transfer?')}</h3>
-      <p>${t('평지 10m를 자신의 속도로 걸은 성인 50명의 자료입니다. 다른 연구에서 정한 보행 시점 보정을 힘판과 대조했습니다.', '50 adults chose their pace on a level 10 m walkway. We checked a timing correction from another study against the force plates.')}</p>
+      <p>${paced ? t('50명이 메트로놈에 맞춰 0.8~1.2 m/s로 걷는 조건입니다. 이 조건의 힘판 기록으로 시점 보정을 확인했습니다.', '50 adults walked to a metronome at a target of 0.8–1.2 m/s. We tested the timing correction against the plates in this condition.') : t('평지 10m를 자신의 속도로 걸은 성인 50명의 자료입니다. 다른 연구에서 정한 보행 시점 보정을 힘판과 대조했습니다.', '50 adults chose their pace on a level 10 m walkway. We checked a timing correction from another study against the force plates.')}</p>
       <h4>${t('평균 절대오차 · 보정 전 → 후', 'Mean absolute error · before → after')}</h4>
       <div class="gt-check">
       ${line(t(`착지 · ${m.onPlate.count}회`, `Contact · ${m.onPlate.count} passes`), err(m.onPlate, 'ms'))}
@@ -701,15 +701,21 @@
       const mismatch = $('mismatch');
       mismatch.hidden = chosen == null || Math.abs(chosen - g.speed) < (og ? 0.005 : 0.001);
       if (!mismatch.hidden)
-        mismatch.textContent = og
-          ? t(
-              `입력은 시속 ${chosen}km입니다. ${g.condition === 'C5' ? '빠르게' : '편한 속도로'} 걸은 집단의 평균 시속은 ${speedLabel(g)}km입니다.`,
-              `Input ${chosen} km/h · walkers chose their own pace, averaging ${speedLabel(g)} km/h.`,
-            )
-          : t(
-              `입력은 시속 ${chosen}km입니다. 이 실험실은 시속 ${g.speed}km에서 측정한 집단 자료를 보여줍니다.`,
-              `Input speed is ${chosen} km/h. The lab shows group data recorded at ${g.speed} km/h.`,
-            );
+        mismatch.textContent =
+          g.condition === 'C3'
+            ? t(
+                `입력은 시속 ${chosen}km입니다. 메트로놈에 맞춰 평균 시속 ${speedLabel(g)}km로 걸은 자료입니다.`,
+                `Input ${chosen} km/h · metronome-paced walks averaged ${speedLabel(g)} km/h.`,
+              )
+            : og
+              ? t(
+                  `입력은 시속 ${chosen}km입니다. ${g.condition === 'C5' ? '빠르게' : '편한 속도로'} 걸은 집단의 평균 시속은 ${speedLabel(g)}km입니다.`,
+                  `Input ${chosen} km/h · walkers chose their own pace, averaging ${speedLabel(g)} km/h.`,
+                )
+              : t(
+                  `입력은 시속 ${chosen}km입니다. 이 실험실은 시속 ${g.speed}km에서 측정한 집단 자료를 보여줍니다.`,
+                  `Input speed is ${chosen} km/h. The lab shows group data recorded at ${g.speed} km/h.`,
+                );
       pressed('speed', speeds.indexOf(g), speeds.length);
       pressed('axis', s.axis, 3);
       pressed('limb', s.side, 2);
@@ -718,7 +724,7 @@
       $('cadence').innerHTML =
         `<b>${f(motion.cadence)}</b> ${t('걸음/분', 'steps/min')}<span> · ${f(duration(), 2)} ${t('초/주기', 's/stride')}</span>`;
       $('mode').textContent = og
-        ? t(`${pace(t, g)} · 오른발 기준`, `${g.condition === 'C5' ? 'Fast' : 'Natural'} · R stride`)
+        ? t(`${pace(t, g)} · 오른발 기준`, `${pace(t, g)} · R stride`)
         : t('트레드밀 · 오른발 기준', 'Treadmill · R stride');
       live.right.textContent = t('오른발 지지', 'R stance');
       live.left.textContent = t('왼발 지지', 'L stance');
@@ -755,9 +761,7 @@
         const primary = s.comparePace
           ? t(`오른쪽 · ${speedLabel(g)} km/h`, `Right · ${speedLabel(g)} km/h`)
           : sideNames(t)[s.side];
-        const secondary = s.comparePace
-          ? speedLabel(walkway.find((x) => x !== g)) + ' km/h'
-          : sideNames(t)[1 - s.side];
+        const secondary = s.comparePace ? speedLabel(referencePace(g)) + ' km/h' : sideNames(t)[1 - s.side];
         $('key').innerHTML = `<span>${mu ? t('중앙값', 'Median') : t('평균', 'Mean')} · ${primary}</span>
             <span>${secondary}</span><span>25–75%</span>`;
         $('choices').innerHTML = selectors(s, t);

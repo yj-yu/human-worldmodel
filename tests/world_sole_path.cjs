@@ -150,20 +150,22 @@ for (const group of groups)
     const edge = J.geometry(half, { scale: 700, project: () => [120, 114] }, 0);
     assert.deepEqual(edge.paths.slice(-4), ['', '', '', '']);
   }
-assert.equal(contacts, 4 * 81);
-assert.equal(seams, 2);
+assert.equal(contacts, 6 * 81);
+assert.equal(seams, 3);
 const e = D.makeEvent;
 const day = M.compile(
   D.plan({}, [
     e('walk', 0, { amount: 4.2, duration: 2 }),
     e('walk', 2, { amount: 5.5, duration: 2 }),
     e('run', 4, { amount: 12, duration: 2 }),
+    e('walk', 7, { amount: 3.5, duration: 2 }),
   ]),
 );
-for (const i of [0, 1])
+for (const i of [0, 1, 3])
   for (const side of 'RL') {
     const range = day.windowFor(i);
-    const initial = day.frame(120 * i + 74.164);
+    const initial = day.frame(range.zero - 45.836);
+    assert.equal(initial.item.group.condition, ['C4', 'C5', null, 'C3'][i]);
     let row = initial,
       lastTime = null;
     for (const q of [10, 15, 24.8, 50, 72, 84, 88, 89.99, 90]) {

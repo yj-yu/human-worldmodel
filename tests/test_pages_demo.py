@@ -3780,6 +3780,7 @@ def test_world_sole_tracks_a_foot_in_stance_without_replacing_the_day(staged_pag
     page.set_viewport_size({"width": 1390, "height": 870})
     for text, side in [
         ("시속 5km로 5분 걷고 오른발 압력중심을 보여줘", "R"),
+        ("시속 3.5km로 5분 걷고 오른발 압력중심 보여줘", "R"),
         ("시속 1.8km로 2분 걷고 왼발 하중 보여줘", "L"),
     ]:
         tap("back")
@@ -3788,6 +3789,13 @@ def test_world_sole_tracks_a_foot_in_stance_without_replacing_the_day(staged_pag
         page.wait_for_function(api + f"?.support?.side==='{side}'")
         if side == "R":
             assert abs(view()["seconds"] - 294) < 1.0 and foot()["percent"] == pytest.approx(50)
+            if "3.5km" in text:
+                assert foot()["reference"]["condition"] == "C3"
+                assert "박자 보행" in page.inner_text("#wfs-caption")
+                assert foot()["value"]["forward"] == pytest.approx(77.11)
+                tap("load-peak")
+                assert foot()["percent"] == pytest.approx(78)
+                assert foot()["value"]["vertical"] == pytest.approx(107.608)
         else:
             assert foot()["reason"] == "unsupported"
             assert foot()["value"] is None and foot()["newtons"] is None
@@ -7764,6 +7772,14 @@ def test_gait_walkway_uses_only_observed_channels_and_keeps_scenario_until_repla
     assert {r["side"] for r in forces} == {"L", "R"}
     assert min(float(r["centre"]) for r in forces) == -14.83
     assert all("7734767.v8" in r["source"] for r in rows)
+    click("speed5")
+    assert "박자 보행" in page.inner_text("#gt-mode")
+    proof = page.inner_text("#gt-proof")
+    for value in ["메트로놈", "45.36 → 16.70", "11.92 → 32.00", "4.86 → 4.04", "21명"]:
+        assert value in proof
+    click("tab0")
+    assert "3.53" in page.inner_text("#gt-key") and "4.16" in page.inner_text("#gt-key")
+    assert not page.is_visible(".gt-sides")
     page.keyboard.press("Escape")
     assert page.inner_text("#w-events") == original
     send("빠르게 걸을 때 지면반력 제동과 추진")

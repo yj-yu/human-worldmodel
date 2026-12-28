@@ -466,7 +466,9 @@
         : row.item
           ? row.transition
             ? t('기준 자세 사이의 전환 동작입니다.', 'Synthesised transition between reference poses.')
-            : t('자세 기준 ', 'Pose reference ') +
+            : (row.item.group.condition === 'C3'
+                ? t('박자 보행 기준 ', 'Paced reference ')
+                : t('자세 기준 ', 'Pose reference ')) +
               row.item.group.speed +
               ' km/h · ' +
               t('걸음 수는 현재 조건에서 추정합니다.', 'Cadence follows the scenario.')

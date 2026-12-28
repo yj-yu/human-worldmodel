@@ -126,7 +126,9 @@
       label(
         'note',
         (p.walkway
-          ? t('지면 보행 · 오른쪽. ', 'Overground · right. ')
+          ? p.group.condition === 'C3'
+            ? t('박자 보행 · 오른쪽. ', 'Paced walkway · right. ')
+            : t('지면 보행 · 오른쪽. ', 'Overground · right. ')
           : t('트레드밀 · 양쪽. ', 'Treadmill · bilateral. ')) +
           t(
             '오른발에서 시작하는 한 주기입니다. 각 부위 전압의 95백분위수가 100%입니다. 근력이나 개인 측정값은 알 수 없습니다.',

@@ -139,12 +139,13 @@
       if (!p) return;
       dot = A.plan(query('map'), p);
       const v = p.series;
+      const paced = p.group.condition === 'C3';
       text('ref', v.speed.toFixed(2) + ' km/h · n=' + v.people);
       text('count', t(v.passes + '회 접촉', v.passes + ' contacts'));
       text(
         'method',
         t(
-          '지면 보행 ' +
+          (paced ? '메트로놈에 맞춘 지면 보행 ' : '지면 보행 ') +
             v.people +
             '명의 ' +
             v.passes +
@@ -153,7 +154,7 @@
             '초입니다. 자세용 ' +
             p.group.speed.toFixed(2) +
             ' km/h 자료의 해당 발이 바닥에 닿은 구간에 맞춥니다.',
-          'Average of ' +
+          (paced ? 'Metronome-paced walk. Average of ' : 'Average of ') +
             v.passes +
             ' overground contacts over ' +
             v.people +
@@ -186,7 +187,11 @@
       text(
         'caption',
         value
-          ? t('집단 평균 · ', 'Group mean · ') + p.series.speed.toFixed(2) + ' km/h'
+          ? (p.group.condition === 'C3'
+              ? t('박자 보행 · ', 'Paced · ')
+              : t('집단 평균 · ', 'Group mean · ')) +
+              p.series.speed.toFixed(2) +
+              ' km/h'
           : p
             ? t('10~90% 선택', 'Select 10–90%')
             : t('지면 보행에서 활성화', 'Overground walks only'),

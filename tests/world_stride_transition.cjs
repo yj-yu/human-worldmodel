@@ -68,7 +68,7 @@ function check(raw, checkSkin = false) {
         assert.ok(lowest < 0.002, lowest + ' above ground');
     }
 }
-for (const [a, b] of [...groups.map((_, i) => [null, i]), [1, 4], [4, 5], [6, 3], [5, 7]]) {
+for (const [a, b] of [...groups.map((_, i) => [null, i]), [1, 4], [4, 6], [7, 3], [6, 8], [5, 3], [4, 5]]) {
   for (let v = 0; v < 100; v += 10) {
     const p = a === null ? null : sample(a, v + 0.51),
       q = sample(b, v + 0.51);
@@ -93,7 +93,7 @@ for (const [a, b] of [...groups.map((_, i) => [null, i]), [1, 4], [4, 5], [6, 3]
 // exterior by centimetres while the bone endpoints remained unchanged.
 const still = null,
   walk = sample(4, 53.5),
-  jog = sample(6, 53.5);
+  jog = sample(7, 53.5);
 for (const [p, q] of [
   [still, jog],
   [walk, jog],

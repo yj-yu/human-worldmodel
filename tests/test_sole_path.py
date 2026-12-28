@@ -171,3 +171,33 @@ def test_published_results_are_aggregate_consistent_and_follow_the_plan():
                 a = np.asarray(group[column])
                 assert a.shape == (3, 81) and np.isfinite(a).all()
                 assert np.all(a[1] <= a[2])
+
+
+def test_paced_walkway_does_not_extend_or_refit_the_natural_sample():
+    from tools.evidence import sole_assets
+
+    raw = json.loads(sole_assets.PACED.read_text(encoding="utf-8"))
+    assert raw["reference"] == {
+        "contacts": 192,
+        "samples": 210388,
+        "center_of_pressure": 0,
+        "force": 0,
+    }
+    natural = json.loads(analysis.OUTPUT.read_text(encoding="utf-8"))
+    assert set(natural["curves"]) == {"LC4", "LC5", "RC4", "RC5"}
+    assert set(raw["curves"]) == {"LC3", "RC3"}
+    for key, people, passes in [("RC3", 36, 106), ("LC3", 33, 86)]:
+        g = raw["curves"][key]
+        assert raw["screen"][key] == {"accepted": passes, "plate": 222 - passes}
+        assert g["people"] == people and g["passes"] == passes
+        assert 3.5 < g["speed"] < 3.6 and 0.72 < g["seconds"] < 0.74
+        assert 10 + np.argmax(g["vertical"][0]) == 78
+        for field in ("forward", "medial", "propulsion", "inward", "vertical"):
+            a = np.array(g[field])
+            assert a.shape == (3, 81) and np.isfinite(a).all() and np.all(a[1] <= a[2])
+    rendered = sole_assets.render()
+    assert rendered == sole_assets.OUTPUT.read_text(encoding="utf-8")
+    assert json.loads(rendered.split("SoleData = ")[1].strip().removesuffix(";")) == {
+        **natural["curves"],
+        **raw["curves"],
+    }

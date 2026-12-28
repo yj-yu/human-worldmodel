@@ -117,15 +117,30 @@ motion, electromyography and force panels. Rebuild from the same archive
 with `python "$tools/walkway_motion.py" overground --check`. This step
 also uses SciPy. The published JavaScript contains phase summaries only.
 
-| Self-selected walk | km/h | steps/min | R stance | L onset | L stance | Motion & right EMG | Both plates |
+| Walkway condition | km/h | steps/min | R stance | L onset | L stance | Motion & right EMG | Both plates |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| C3 metronome | 3.529 | 99.947 | 64.89% | 49.99% | 64.93% | 46 people, 205 cycles | 21 people, 53 cycles |
 | C4 comfortable | 4.158 | 108.205 | 64.02% | 49.73% | 63.84% | 46 people, 215 cycles | 31 people, 82 cycles |
 | C5 fast | 5.602 | 125.665 | 61.78% | 50.13% | 61.53% | 40 people, 163 cycles | 22 people, 45 cycles |
 
-These are condition means. Participants selected their own speeds.
-The two groups overlap and the displayed differences are unpaired.
-Of 452 passes, 41 fell outside the step model's speed domain. Another
-18 lacked medial joint markers and 15 had no usable standing reference.
+The groups overlap and the displayed differences are unpaired.
+Participants chose their own speeds in C4 and C5. Of those 452 passes,
+41 fell outside the step model's speed domain. Another 18 lacked medial
+joint markers and 15 had no usable standing reference. In C3 participants
+followed a metronome (target 0.8–1.2 m/s). Of 222 passes, eight lacked
+joint markers and nine had no usable standing reference. The additional
+C3 condition does not change either self-selected profile or the natural
+timing analysis. We did not publish C2 as a 3D group because paired plate
+coverage fell below the ten-person threshold.
+
+Under [the single-foot rule](SOLE_PATH.md), C3 retained 106 right contacts
+(36 people) and 86 left contacts (33 people). Across 210,388 loaded
+samples the position calculation matched ezc3d within 10⁻⁶ mm. Recompute
+the separate [C3 references](sole_paced_results.json) with
+`python "$tools/sole_assets.py" --paced overground --check`.
+The 3D foot view uses the same condition as the pose, while its support
+interval and force sample have their own subjects and clocks.
+
 Each retained pass contributes 100 points from the right contact up to
 but excluding the next one. Use the study event clock, including any
 manual labels. Left onset is on that right cycle. Left stance uses the
@@ -171,15 +186,15 @@ This measures timing within a channel. It cannot compare absolute muscle
 strength, energy use or maximum voluntary contraction. Trying 39 and
 151 samples (approximately 25 and 100 ms) instead shifts the largest
 median peak by up to 10 percentage points in C4 (semitendinosus) and
-2 points in C5, on a circular phase axis.
+2 points in C3 and C5, on a circular phase axis.
 
 ### Plate forces
 
 The source low-pass filtered forces at 15 Hz and zeroed readings below
 5 N vertical load. For **both** feet require a unique rise and fall at
 5 N within 30 ms of the corresponding labels, continuous load between
-20 ms inside each edge and two different type 2 plates. Only 127 of
-378 passes meet this condition. In each file derive the local axes from
+20 ms inside each edge and two different type 2 plates. Of the retained motion cycles, 127 of
+378 in C4/C5 and 53 of 205 in C3 meet this condition. In each file derive the local axes from
 the four plate corners, verify the vertical sign and rotate into forward,
 leftward and upward ground reaction components. Divide by recorded mass
 times 9.80665 m/s² and multiply by 100. Wrap the adjacent measured
@@ -188,12 +203,12 @@ Values outside the measured contacts are zero. Reject a cycle with mean
 combined vertical load outside 80–120% body weight or any component
 above 200% in magnitude. None failed those last two checks.
 
-| Participant-weighted mean curves | C4 | C5 |
-| --- | ---: | ---: |
-| Combined mean vertical, % body weight | 98.74 | 97.32 |
-| Combined mean forward, % body weight | −0.11 | −0.19 |
-| Right peak braking, % body weight | −14.83 | −19.56 |
-| Right peak propulsion, % body weight | +18.14 | +23.20 |
+| Participant-weighted mean curves | C3 | C4 | C5 |
+| --- | ---: | ---: | ---: |
+| Combined mean vertical, % body weight | 99.29 | 98.74 | 97.32 |
+| Combined mean forward, % body weight | −0.09 | −0.11 | −0.19 |
+| Right peak braking, % body weight | −12.06 | −14.83 | −19.56 |
+| Right peak propulsion, % body weight | +15.13 | +18.14 | +23.20 |
 
 Values above use the rounded display curves. The resultant arrow starts
 near the animated supporting foot. Its anchor is illustrative, without a
@@ -218,17 +233,17 @@ hull at each blend weight. Heel rise guides pitch and inferred toe
 extension. The solver tracks the stance contact, favours the more
 extended knee when both feet are down and joins swing with a velocity
 constraint at toe-off. Left contact rounds to phase 50 on the 100-frame
-grid in both conditions. Phase indicators retain fractional timing.
+grid in all three conditions. Phase indicators retain fractional timing.
 The stride loops in place with fixed segment lengths, plus a subframe
 clearance correction applied to the whole body.
 
-| In-sample rendering check | C4 | C5 |
-| --- | ---: | ---: |
-| Knee angle MAE across two sides vs input mean, degrees | 0.69 | 0.80 |
-| Largest knee mismatch, degrees | 3.17 | 5.13 |
-| Thigh pitch RMSE vs input median, degrees | 5.23 | 5.09 |
-| Centred pelvis fore-aft trajectory RMSE, mm | 1.94 | 4.02 |
-| Centred pelvis vertical trajectory RMSE, mm | 2.42 | 3.49 |
+| In-sample rendering check | C3 | C4 | C5 |
+| --- | ---: | ---: | ---: |
+| Knee angle MAE across two sides vs input mean, degrees | 0.77 | 0.69 | 0.80 |
+| Largest knee mismatch, degrees | 3.18 | 3.17 | 5.13 |
+| Thigh pitch RMSE vs input median, degrees | 4.87 | 5.23 | 5.09 |
+| Centred pelvis fore-aft trajectory RMSE, mm | 1.71 | 1.94 | 4.02 |
+| Centred pelvis vertical trajectory RMSE, mm | 1.58 | 2.42 | 3.49 |
 
 Run `node tests/world_gait.cjs` for regression checks on the geometry,
 phase and signals, including the full-resolution skin at 400 instants
