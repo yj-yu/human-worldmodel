@@ -72667,6 +72667,14 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #hwm-world[data-overview=true] .w-stage-top .w-switch button{padding-inline:3px;font-size:10px}
 }
 
+#hwm-world .w-switch .w-shade svg{display:none}
+#hwm-world .w-switch .w-shade b{font:inherit}
+@container (max-width:318px){
+ #hwm-world[data-overview=true] .w-switch .w-shade b{display:none}
+ #hwm-world[data-overview=true] .w-switch .w-shade svg{display:block}
+ #hwm-world[data-overview=true] .w-stage-top .w-switch button{min-width:26px}
+}
+
 /* Move between four-signal groups without changing the scenario. */
 #hwm-world #w-readings{
  position:absolute;display:block;left:60px;bottom:23px;max-width:calc(50% - 96px);

@@ -17,6 +17,7 @@ for (const file of [
   'breath_data',
   'lung_model',
   'body',
+  'body_finish',
 ]) {
   require(path.join(assets, 'hwm_' + file + '.js'));
 }
@@ -385,6 +386,116 @@ body.draw(view);
 assert.equal(body.info().columns, 1);
 assert.deepEqual(pixels, original);
 body.dispose();
+
+// Only final colour can be filtered. Validate the straight-alpha boundary,
+// a fine vessel, an oblique plane and a fold with missing samples.
+{
+  const F = globalThis.HWMStudio.BodyFinish;
+  const n = 17,
+    mid = 8 * n + 8;
+  const ids = new Uint16Array(n * n),
+    data = new Uint8ClampedArray(ids.length * 4);
+  function mark(i, alpha = 255) {
+    ids[i] = 121;
+    data.set([197, 107, 62, alpha], i * 4);
+  }
+  mark(mid);
+  for (let j = 0; j < n; j++) mark(n * j + n - 1);
+  const before = ids.slice();
+  F.resolve(data, ids, n, n, data.slice());
+  assert.deepEqual(ids, before);
+  assert.ok(data[4 * mid + 3] > 180 && data[4 * mid + 3] < 255);
+  assert.ok(data[4 * (mid + 1) + 3] > 0);
+  let area = 0;
+  for (let i = 0; i < ids.length; i++) {
+    const alpha = data[4 * i + 3];
+    if (alpha) assert.deepEqual(Array.from(data.slice(i * 4, i * 4 + 3)), [197, 107, 62]);
+    if (i % n === 0) assert.equal(alpha, 0);
+    area += alpha;
+  }
+  assert.ok(Math.abs(area - 255 * (1 + n)) <= 2);
+  const depth = new Float32Array(n * n);
+  ids.fill(27);
+  const shadow = F.shadows({ width: n, height: n, scale: 1000 });
+  function shade(x = 8, y = 8) {
+    return shadow({ ids, depth }, y * n + x, x, y);
+  }
+  for (let i = 0; i < ids.length; i++) depth[i] = 0.002 * (i % n) - 0.0009 * Math.floor(i / n);
+  assert.equal(shade(), 0);
+  depth.fill(0.108);
+  depth[mid] = 0.1;
+  assert.ok(shade() > 0.75);
+  assert.equal(shade(0, 8), 0);
+  ids.fill(0);
+  ids[mid] = 27;
+  assert.equal(shade(), 0);
+  ids.fill(27);
+  depth.fill(0.14);
+  depth[mid] = 0.1;
+  assert.equal(shade(), 0);
+
+  // The exact same surface sample, even after a large pose displacement,
+  // receives identical grain. Subpixel high frequencies are suppressed.
+  const face = new Float32Array(36);
+  const source = { vertices: face, indices: new Uint32Array([0, 1, 2]) };
+  for (let i = 0; i < 3; i++) {
+    const start = 12 * i;
+    face.set([0.04 + 0.07 * i, 1.12 + 0.05 * i, 0.106, 0, 0, 1, 0, 1, 0, 1, (2 << 12) | 121, 1], start);
+  }
+  const finish = F.create(1);
+  const hit = finish.begin();
+  hit[1] = 19661 | (22937 << 16);
+  function sample(mesh, scale) {
+    const buf = { rgba: new Uint8ClampedArray([171, 69, 70, 10]), ids: new Uint16Array([121]) };
+    finish.finish(buf, mesh, { scale, m: [1, 0, 0, 0, 1, 0, 0, 0, 1] });
+    assert.equal(buf.rgba[3], 10);
+    return Array.from(buf.rgba);
+  }
+  const moved = face.slice();
+  for (let i = 0; i < 3; i++) moved[i * 12] += 0.79;
+  const base = sample(source, 3000);
+  assert.deepEqual(sample({ ...source, vertices: moved, bindSource: source }, 3000), base);
+  assert.deepEqual(sample(source, 80), [171, 69, 70, 10]);
+  assert.notDeepEqual(base, sample(source, 80));
+
+  // Compare every screen-space ID across the real eight-layer renderer.
+  // Changing the finish, toggling a field or reusing cached geometry
+  // must not change the chosen part or apply material grain twice.
+  const h = { ...host, clientWidth: 226, clientHeight: 354 };
+  const viewer = (studio) => B.create(h, { software: true, studio, pixels: 83000 });
+  const plain = viewer(false),
+    studio = viewer(true);
+  const picked = (renderer) => {
+    const { w, h: height } = renderer.info(),
+      map = new Uint16Array(w * height);
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < w; x++) {
+        map[y * w + x] =
+          renderer.pick(((x + 0.5) * h.clientWidth) / w, ((y + 0.5) * h.clientHeight) / height)?.id || 0;
+      }
+    return map;
+  };
+  plain.draw(view);
+  const standard = pixels,
+    selection = picked(plain);
+  studio.draw(view);
+  const refined = pixels;
+  assert.deepEqual(picked(studio), selection);
+  assert.ok(standard.reduce((n, x, i) => n + (Math.abs(x - refined[i]) >= 5), 0) > 2500);
+  studio.draw(view);
+  assert.deepEqual(pixels, refined);
+  const field = { delta: true, effects: [0.4, 0.31, -0.45, 0, 1, 0.4, -0.7, 1] };
+  plain.draw(view, field);
+  const colors = pixels;
+  studio.draw(view, field);
+  assert.deepEqual(pixels, colors);
+  studio.draw(view);
+  assert.deepEqual(pixels, refined);
+  studio.draw(view, { reference: {} });
+  assert.deepEqual(pixels, left);
+  plain.dispose();
+  studio.dispose();
+}
 
 // A regional ID uses an independent namespace. Region zero, gray skin
 // and empty background must remain distinguishable after rendering.

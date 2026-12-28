@@ -1787,7 +1787,7 @@
     }
   }
 
-  function rasterize(layer, p, w, h, { depth, ids, rgba }, clear = true, site = null, regional = false, ap = null) {
+  function rasterize(layer, p, w, h, { depth, ids, rgba }, clear = true, site = null, regional = false, ap = null, hit = null) {
     if (clear) ids.fill(0);
     const faces = layer.indices,
       v = layer.vertices;
@@ -1866,6 +1866,10 @@
           if (dist < 0) continue;
           const edge = dist < 0.005 ? 1 - smooth(0.0003, 0.0003 + 1.45 * feather, dist) : 0;
           depth[t] = d;
+          if (hit) {
+            hit[t * 2] = k;
+            hit[t * 2 + 1] = Math.round(f * 65535) | (Math.round(g * 65535) << 16);
+          }
           ids[t] = regional
             ? S.ThermalMesh.tagged(
                 e * v[ia] + f * v[ib] + g * v[ic],
@@ -1893,7 +1897,8 @@
     return v * v * (3 - 2 * v);
   }
 
-  function compositeImage(f, s, buffers, image, selection) {
+  function compositeImage(f, s, buffers, image, selection, finish) {
+    const contact = finish?.shadows(f);
     const { width: w, height: h, m } = f,
       order = new Uint8Array(8),
       opacity = new Float32Array(8);
@@ -1998,6 +2003,7 @@
         red = 0,
         green = 0,
         blue = 0,
+        foremost = -1,
         best = 0;
       for (let j = 0; j < count; j++) {
         const i = order[j],
@@ -2006,6 +2012,7 @@
           weight = (1 - a) * opacity[i];
         if (weight < 0.001) continue;
         if (weight > best) {
+          foremost = i;
           selection[t] = s.regional ? buffer.ids[t] & 255 : buffer.ids[t];
           best = weight;
         }
@@ -2183,16 +2190,33 @@
         a += weight;
       }
       if (!a) continue;
+      if (contact && best > 0.08) {
+        const shadow = contact(buffers[foremost], t, t % w, Math.floor(t / w));
+        const shade = shadow * (0.31 + 0.69 * smooth(0.12, 0.81, best / a));
+        red *= 1 - 0.48 * shade;
+        green *= 1 - 0.61 * shade;
+        blue *= 1 - 0.67 * shade;
+      }
       data[q] = (red * 1.065) / a - 4;
       data[q + 1] = (green * 1.065) / a - 4;
       data[q + 2] = (blue * 1.065) / a - 4;
       data[q + 3] = 255 * a;
     }
+    finish?.resolve(image, selection);
+  }
+  // Keep diagnostic palettes, cut planes and study-specific surfaces
+  // out of the material pass. Check both panes before selecting a backend.
+  function plainAtlas(s) {
+    return !s.depthRay && !s.regional && !s.tissues && !s.arch && !s.arteries && !s.spot &&
+      !s.response && !s.delta && !s.meal && !s.heart && !s.pedaling && !s.hand && !s.achilles &&
+      !s.limb && !s.pose && !s.voidFrame && !s.gastricOpen && !s.gutMode && !s.aperture &&
+      !s.window3d && (!s.plane || (!s.plane[0] && !s.plane[1] && !s.plane[2] && s.plane[3] > 0));
   }
   function softwareRenderer(canvas, layers, overlay, rig) {
     const ctx = canvas.getContext('2d');
     let scratch = new Float32Array(Math.max(...layers.map((l) => l.count)) * 8);
     let buffers,
+      finishing,
       selection,
       image,
       stamp = '',
@@ -2217,10 +2241,13 @@
         }));
         selection = Array.from({ length: columns }, () => new Uint16Array(n));
         image = ctx.createImageData(w, h);
+        finishing = null;
         stamp = '';
       }
       const mask = s.sharedMask ?? visibleLayers(s.levels);
       const animated = !!(rig && s.pose);
+      const refined = !!(s.studio && S.BodyFinish && !overlay && !s.draft && plainAtlas(s));
+      const finish = refined ? (finishing ??= S.BodyFinish.create(n)) : null;
       const key = f.m
         .concat(
           f.x,
@@ -2229,6 +2256,7 @@
           mask,
           s.plane,
           s.aperture,
+          refined,
           animated,
           s.chest?.shown,
           s.diaphragmOnly,
@@ -2310,6 +2338,7 @@
           for (let k = 0, j = 6; k < bind.length; k += 12, j += 8)
             scratch[j] = Math.abs(bind[k]) < 0.194 ? Math.min(1, bind[k + 1]) : 1;
         }
+        const capture = finish && i > 0 && i < 7 ? finish.begin() : null;
         rasterize(
           i === 7 && field ? S.ThermalMesh.subset(source, field) : source,
           scratch,
@@ -2320,7 +2349,9 @@
           i === 4 && !animated && s.gastricOpen ? s.wave?.x : null,
           !!s.regional,
           s.aperture,
+          capture,
         );
+        if (capture) finish.finish(buffers[i], source, f);
         if (i === 6 && s.heart?.cap?.count) {
           const cap = s.heart.cap;
           if (scratch.length < cap.count * 8) scratch = new Float32Array(cap.count * 8);
@@ -2349,7 +2380,7 @@
       storage = mask & 16 ? (s.voidFrame?.revision ?? s.bladder) : null;
       air = s.air;
       if (overlay) overlay.paint(f, s, buffers[0], image, selection[slot]);
-      else compositeImage(f, s, buffers, image, selection[slot]);
+      else compositeImage(f, s, buffers, image, selection[slot], finish);
       ctx.putImageData(image, slot * w, 0);
     }
     return {
@@ -2357,7 +2388,7 @@
       software: true,
       pick: (x, y, slot) => selection[slot][y * image.width + x],
       dispose() {
-        buffers = null;
+        buffers = finishing = null;
         selection = null;
         image = null;
       },
@@ -2421,15 +2452,16 @@
       request,
       drawCalls = 0,
       frames = 0;
-    let small, preview, active, deferred, depthCanvas;
-    function dropDepth() {
-      deferred?.dispose();
-      depthCanvas?.remove();
-      deferred = depthCanvas = null;
+    let small, preview, active, auxiliary, auxCanvas, auxMode = '';
+    function dropAux() {
+      auxiliary?.dispose();
+      auxCanvas?.remove();
+      auxiliary = auxCanvas = null;
+      auxMode = '';
     }
     function mount(fallback) {
       engine?.dispose();
-      dropDepth();
+      dropAux();
       preview?.dispose();
       small?.remove();
       preview = small = active = null;
@@ -2477,18 +2509,26 @@
       request = [{ ...view }, { ...snapshot }, moving];
       // Avoid queueing expensive software WebGL frames while dragging on
       // machines without an accelerated context. Release restores all IDs.
-      // SwiftShader emulates every covered fragment in every tissue,
-      // including occluded muscle. In depth view the transformed geometry
-      // is already on the CPU. Shade only the two visible surfaces.
+      // On an emulated GPU the full fragment program runs for every
+      // overlapping triangle, including occluded tissue. For the ordinary
+      // atlas retain the full mesh and shade after depth testing instead.
+      // Special-purpose study shaders and real GPUs stay on their path.
       const scope = !!(snapshot.depthRay && engine.software && S.DepthRaster);
-      if (!scope && deferred) dropDepth();
-      if (scope && !deferred) {
-        depthCanvas = canvas.cloneNode(false);
-        deferred = S.DepthRaster.create(depthCanvas);
-        host.appendChild(depthCanvas);
+      const regular = options.studio && S.BodyFinish && !overlay && !options.studyLayers &&
+        plainAtlas(snapshot) && (!snapshot.reference || plainAtlas(snapshot.reference));
+      const cpuAtlas = regular && backend === 'WebGL 2 · software';
+      const mode = scope ? 'deferred' : cpuAtlas ? 'anatomy' : '';
+      if (auxMode !== mode) {
+        dropAux();
+        if (mode) {
+          auxCanvas = canvas.cloneNode(false);
+          auxiliary = scope ? S.DepthRaster.create(auxCanvas) : softwareRenderer(auxCanvas, layers, overlay, options.rig);
+          host.insertBefore(auxCanvas, canvas);
+          auxMode = mode;
+        }
       }
-      if (scope) depthCanvas.style.display = 'block';
       const coarse = moving && engine.software && !scope;
+      if (auxCanvas) auxCanvas.style.display = coarse ? 'none' : 'block';
       if (coarse && !preview) {
         small = canvas.cloneNode(false);
         preview = softwareRenderer(
@@ -2499,14 +2539,14 @@
         );
         host.appendChild(small);
       }
-      active = scope ? deferred : coarse ? preview : engine;
+      active = coarse ? preview : auxiliary || engine;
       if (small) small.style.display = coarse ? 'block' : 'none';
-      canvas.style.display = scope || coarse ? 'none' : 'block';
+      canvas.style.display = active === engine ? 'block' : 'none';
+      const settledPixels = regular && engine.software ? 664000 :
+        backend === 'Canvas 2D' ? 430000 : engine.software ? 810000 : 1230000;
       const limit = scope
         ? moving ? 84000 : 620000
-        : coarse
-          ? options.motionPixels || 140000
-          : options.pixels || (backend === 'Canvas 2D' ? 430000 : engine.software ? 810000 : 1230000);
+        : coarse ? options.motionPixels || 140000 : options.pixels || settledPixels;
       const ratio = Math.min(
         coarse || (scope && moving) ? 1 : Math.max(1.85, root.devicePixelRatio || 1),
         Math.sqrt(limit / width / height),
@@ -2531,6 +2571,7 @@
         breath: 0.38,
         ...snapshot,
         draft: moving,
+        studio: regular,
       };
       breathe(s);
       try {
@@ -2600,7 +2641,7 @@
       request = null;
       projection = null;
       engine.dispose();
-      dropDepth();
+      dropAux();
       preview?.dispose();
       small?.remove();
       canvas.remove();
@@ -2613,8 +2654,8 @@
       find: (key) => ranges.get(key),
       info: () => ({
         backend,
-        surfaceBackend: deferred && active === deferred
-          ? 'Canvas 2D · deferred'
+        surfaceBackend: auxiliary && active === auxiliary
+          ? 'Canvas 2D · ' + auxMode
           : preview && active === preview ? 'Canvas 2D · preview' : backend,
         frames,
         w: w * (projection?.columns ?? 1),

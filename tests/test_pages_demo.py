@@ -3525,6 +3525,11 @@ def test_world_readings_scrub_one_day_and_reconcile_void_pools_offline(staged_pa
     assert clear_head()
     page.select_option("#w-readout", "urine")
     assert open_detail("bladder", "FJ3149", "stored")["current"] == 0
+    close()
+    page.set_viewport_size({"width": 480, "height": 320})
+    page.locator('[data-w="locale"]:visible').first.click()
+    page.wait_for_selector('[data-w="natural"][aria-label="Anatomy"]:visible')
+    assert clear_head() and page.evaluate(api + ".minute") == 80
     assert not requests
 
 

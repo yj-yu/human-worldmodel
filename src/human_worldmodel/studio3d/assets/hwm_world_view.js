@@ -80,6 +80,7 @@
     sleep: 'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',
     stress: 'M4 13a8 8 0 1 1 16 0M12 13l4-6M6 18h12',
     wind: 'M3 8h10a3 3 0 1 0-3-3 M2 12h17a2.8 2.8 0 1 0-2.8-2.8 M4 16h10a3 3 0 1 1-3 3',
+    change: 'M7 20V4M3 8l4-4 4 4m6-4v16m-4-4 4 4 4-4',
     heat: 'M13 14a4 4 0 1 1-4 0V5a2 2 0 0 1 4 0zM11 10v7M17 6h3m-3 4h2m-2 4h3',
     rotate: 'M7 8 3 11l4 4M3 11c7-5 18-3 18 1 0 3-5 5-10 4M12 4v16',
     hand: 'M8 11V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v7c0 8-10 8-13 4l-5-7q0-3 3-1l3 3z',
@@ -626,7 +627,8 @@
             </div>
             <div class="w-switch">
               ${btn('pace-open', t('두 속도의 아킬레스건 비교', 'Compare Achilles at two speeds'), icon('pair', 15) + t('속도 비교', 'Speeds'), '', 'hidden')}
-              ${btn('natural', t('해부색', 'Anatomy'))}${btn('difference', t('변화량', 'Changes'))}
+              ${btn('natural', t('해부색', 'Anatomy'), icon('human', 16) + '<b>' + t('해부색', 'Anatomy') + '</b>', 'w-shade')}
+              ${btn('difference', t('변화량', 'Changes'), icon('change', 16) + '<b>' + t('변화량', 'Changes') + '</b>', 'w-shade')}
               ${btn('pair', t('기준과 현재 조건 나란히 보기 (C)', 'Compare both bodies side by side (C)'), icon('pair', 16) + '<span>' + t('비교', 'Compare') + '</span>')}
             </div>
           </div>

@@ -135,45 +135,7 @@
       }
     }
   }
-  // Repeatable value noise. Sampling the original material point keeps
-  // the fine pattern attached to moving tissue during orbit or pulsation.
-  let field;
-  function grain() {
-    if (field) return;
-    field = new Float32Array(64 * 64 * 64);
-    let seed = 812873;
-    for (let i = 0; i < field.length; i++) {
-      seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
-      field[i] = seed / 4294967296;
-    }
-  }
-  function noise(x, y, z) {
-    const a = Math.floor(x),
-      b = Math.floor(y),
-      c = Math.floor(z);
-    x -= a;
-    y -= b;
-    z -= c;
-    x *= x * (3 - 2 * x);
-    y *= y * (3 - 2 * y);
-    z *= z * (3 - 2 * z);
-    const i = a & 63,
-      j = (a + 1) & 63,
-      k = (b & 63) << 6,
-      l = ((b + 1) & 63) << 6,
-      h = (c & 63) << 12,
-      n = ((c + 1) & 63) << 12;
-    const A = 1 - x,
-      B = 1 - y;
-    return (
-      (1 - z) *
-        (B * (A * field[h + k + i] + x * field[h + k + j]) +
-          y * (A * field[h + l + i] + x * field[h + l + j])) +
-      z *
-        (B * (A * field[n + k + i] + x * field[n + k + j]) +
-          y * (A * field[n + l + i] + x * field[n + l + j]))
-    );
-  }
+  const { grain, noise } = S.BodyFinish;
 
   // A pair of opposite depth samples cancels the gradient of a flat
   // surface. Favour nearby folds and fade distant self-occluders.

@@ -357,6 +357,7 @@
       return S.BodyTract.center(p, volume(left), pose, rig);
     }
     const body = B.create(el, {
+      studio: true,
       tract: true,
       digestive: true,
       thorax: true,
