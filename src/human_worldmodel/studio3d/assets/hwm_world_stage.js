@@ -962,7 +962,7 @@
       const reaching = reach.moving();
       reach.tick(delta);
       const toeOff = st.motion && limbMode() && study().advance(delta);
-      if (st.motion && recoveryMode() && recovery.waiting()) {
+      if (st.motion && ((recoveryMode() && recovery.waiting()) || (liveMode() && live.waiting()))) {
         frameId = requestAnimationFrame(tick);
         return;
       }

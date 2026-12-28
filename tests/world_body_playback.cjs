@@ -138,14 +138,16 @@ globalThis.Worker = class {
   complete() {
     if (!this.job) return;
     const { seq, time, scene } = this.job;
+    assert.equal(scene.stamp, seq);
+    assert.equal(typeof scene.stamp, 'number');
     this.job = null;
     this.onmessage({
       data: {
         seq,
         time,
         pair: [
-          { id: scene.stamp, time },
-          { id: scene.stamp, time },
+          { width: scene.frame.width, time },
+          { width: scene.frame.width, time },
         ],
       },
     });
@@ -175,7 +177,7 @@ for (let k = 0; k < 400 && time < 64; k++) {
   if (clock.ready()) {
     const row = present();
     assert.equal(row.length, 2);
-    assert(row.every((item) => item.id === L.scene(f, state).stamp && item.time === next));
+    assert(row.every((item) => item.width === f.width && item.time === next));
     pairs++;
   }
   time = next;

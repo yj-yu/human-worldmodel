@@ -1017,8 +1017,7 @@
     gl.uniform1fv(program.uEmg, pose.signal);
     gl.uniform1i(program.uActivity, pose.activity !== false);
   }
-  const neutral = [0.245, 0.315, 0.38],
-    cool = [0.105, 0.243, 0.365],
+  const cool = [0.105, 0.243, 0.365],
     aqua = [0.09, 0.86, 0.8],
     amber = [1, 0.7, 0.23];
   const rgb = (r, g, b) => (Math.round(r * 255) << 16) | (Math.round(g * 255) << 8) | Math.round(b * 255);
@@ -1029,7 +1028,14 @@
   // never the underlying reference coordinates. Recompute each transform
   // when the joint/weight tuple changes.
   const skinned = new WeakMap();
+  const palette = (signal) => Array.from(signal, (x) => rgb(...tint(x)));
   function deform(layer, pose, pump = 0, air = 0, weights = bind(layer, pose.running)) {
+    return skin(layer, pose, pump, air, weights, skinned, S.Body?.pose, palette(pose.signal), rgb);
+  }
+  // The preview workers use the same dual-quaternion and muscle colour
+  // path, each with a private output cache. Do not depend on the DOM here.
+  function skin(layer, pose, pump, air, weights, skinned, bodyPose, colors, rgb) {
+    const neutral = [0.245, 0.315, 0.38];
     const local = new Float64Array(5);
     const breathe = !!(air || pump);
     const v = layer.vertices;
@@ -1043,7 +1049,6 @@
     target.triangles = layer.triangles;
     const { vertices: out, tuples } = target,
       bones = pose.bones;
-    const colors = Array.from(pose.signal, (x) => rgb(...tint(x)));
     let a,
       b,
       c,
@@ -1100,7 +1105,7 @@
       // As in the GPU vertex shader, local cardiac and respiratory
       // motion happens before the torso is moved in world space.
       if (breathe && (kind === 6 || kind === 7)) {
-        S.Body.pose(x, y, z, kind, pump, air, local);
+        bodyPose(x, y, z, kind, pump, air, local);
         x = local[0];
         y = local[1];
         z = local[2];
@@ -1185,5 +1190,6 @@
     attributes,
     uniforms,
     deform,
+    preview: Object.freeze({ skin, palette, rgb }),
   });
 })(globalThis);

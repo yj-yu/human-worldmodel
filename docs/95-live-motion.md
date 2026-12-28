@@ -40,5 +40,21 @@
 ```sh
 node tests/world_cardio_clock.cjs
 node tests/world_stride_transition.cjs
+node tests/world_motion_playback.cjs
 python -m pytest -q tests/test_pages_demo.py -k world_motion_reuses
 ```
+
+## 그래픽 가속이 없는 브라우저에서의 재생
+
+보행 중 몸통을 따라가는 카메라와 관절 자세, 근전도 색, 들숨·날숨, 심장 수축을 한 시각에 맞춘다. 걷기와 달리기를 전환할 때 피부의 관절 가중치는 유지한다. 손가락 굽힘은 전환 비율에 맞춰 변한다. 화면에 그리기 전에 자세를 바꾸면 피부와 위치 표지가 서로 다른 시각을 가리킬 수 있어, 로컬 작업 스레드가 색상과 부위 번호를 모두 반환했을 때만 수치와 시계를 그 시각으로 이동한다. 카메라, 배율, 레이어 또는 재생 속도를 바꾸면 이전 요청의 결과는 버린다.
+
+- 전용 그래픽 가속이 있으면 기존 WebGL 경로를 유지한다. 소프트웨어 미리보기는 최대 3개의 로컬 작업 스레드를 사용한다. 소프트웨어 WebGL에서는 합성에 쓸 CPU를 남기기 위해 하나를 사용한다. 지원하지 않는 환경에서는 동기식 렌더링으로 돌아간다. 멈춘 뒤에는 원래 해상도의 형상으로 그린다.
+- [색상과 부위 번호 비교](../tests/world_motion_playback.cjs)는 5개 레이어마다 시작, 서로 다른 두 보행, 달리기 전환, 달리기, 감속, 정지의 일곱 상태를 확인한다. 동일한 해상도의 기존 미리보기와 화면 전체를 대조한다. 낮은 해상도와 정밀 화면을 동일한 형상으로 간주하지 않는다.
+- [성능 측정](../tools/pages/benchmark_recovery.py)은 1536×970 화면에서 각 레이어를 따로 연다. 걷기 도중 5개 뷰와 정지 후 전신을 측정한다. 부하가 없는 환경에서 실행한다. 완료된 캔버스 쓰기 빈도, 갱신 간격, 재생 시계의 진행량과 내부 픽셀 수를 함께 읽는다. 화면 장치가 실제로 표시한 프레임 수는 이 방법으로 알 수 없다.
+
+```sh
+python tools/pages/build.py /tmp/hwm-motion --revision "$(git rev-parse HEAD)"
+python tools/pages/benchmark_recovery.py /tmp/hwm-motion --scene motion --rounds 3
+```
+
+다른 빌드와 순서를 번갈아 대조하려면 마지막 명령에 `--baseline /tmp/hwm-before`를 붙인다. 두 빌드 모두 실시간 전신 화면을 지원해야 한다.

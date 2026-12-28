@@ -2396,19 +2396,21 @@
       }
       ctx.putImageData(image, slot * w, 0);
     }
-    // The software preview can present a finished pair in one paint.
-    // The two ID buffers travel with their matching colour buffers.
+    // The software preview presents a complete frame (one or two panels)
+    // in one paint. Each ID buffer travels with its matching colour buffer.
     function playback(f, s) {
       const { width, height } = f;
       const pipeline = s.playback;
+      const columns = s.reference ? 2 : 1;
       if (!pipeline || !s.chest || !layers.every((row) => row.vent)) return false;
       const pair = pipeline.present(f, s, layers, {
         center, clip, pose, projectVertices, rasterize, smooth, outerSkin, compositeImage,
         deform: S.Thorax.deform,
+        ...(s.liveMotion ? { skin: S.GaitRig.preview.skin, rgb: S.GaitRig.preview.rgb } : {}),
         edge: S.BodyFinish.edge,
         resolve: S.BodyFinish.resolve,
       });
-      if (!pair || image?.width !== width || image?.height !== height || canvas.width !== 2 * width)
+      if (!pair || image?.width !== width || image?.height !== height || canvas.width !== columns * width)
         return false;
       for (const [i, pane] of pair.entries()) {
         ctx.putImageData(new ImageData(pane.pixels, width, height), width * i, 0);
@@ -2619,8 +2621,8 @@
           s.aperture = [x, y, radius * f.scale, solo ? -2 : z - 0.000001, id];
         }
         drawCalls = 0;
-        if (coarse && regular && s.playback && snapshot.reference && active.playback(f, s)) {
-          drawCalls = 2;
+        if (coarse && regular && s.playback && (snapshot.reference || s.liveMotion) && active.playback(f, s)) {
+          drawCalls = columns;
         } else if (systems) {
           const sharedMask = systems.reduce((mask, pane) => mask | visibleLayers(pane.levels), 0);
           for (const [i, { levels, reveal }] of systems.entries()) {

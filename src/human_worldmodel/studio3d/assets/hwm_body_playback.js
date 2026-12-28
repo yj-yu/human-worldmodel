@@ -1,5 +1,5 @@
-/* CPU rendering for the synchronized recovery view. Prepare complete
- * pairs with the atlas' own vertices, poses, Z buffer and picking IDs.
+/* CPU rendering for synchronized anatomical playback. Prepare complete
+ * frames with the atlas' own vertices, poses, Z buffer and picking IDs.
  * A worker receives only the animation geometry and mechanical phases.
  * No day, profile, observations, URL or external script enters a job. */
 (function (S) {
@@ -131,7 +131,7 @@
     };
   }
 
-  function workerText(helpers) {
+  function workerText(helpers, renderer) {
     // These are bundled functions, never interpolated user data.
     const definitions = Object.entries(helpers).map(
       ([key, value]) => 'const ' + key + ' = ' + value.toString() + ';',
@@ -142,7 +142,7 @@
       '(' +
         run.toString() +
         ')(self, (' +
-        kernel.toString() +
+        renderer.toString() +
         ')({' +
         Object.keys(helpers).join(',') +
         '}));',
@@ -167,7 +167,8 @@
     const stamp = JSON.stringify([frame, state, s.bladder, s.tractOnly]);
     return { frame, state, stamp };
   }
-  function create(elapsed, speed, until, sample) {
+  function create(elapsed, speed, until, sample, adapter = {}) {
+    const { renderer = kernel, surfaces = geometry, camera = scene } = adapter;
     let threads = Math.min(3, Math.max(1, (globalThis.navigator?.hardwareConcurrency || 2) - 1));
     // On a multi-core CPU spend part of the saved time on finer vessels.
     // Drop to the standard preview size on sustained load or a blocked worker.
@@ -207,7 +208,7 @@
       issued = desired = shown;
     }
     function start(helpers) {
-      const url = URL.createObjectURL(new Blob([workerText(helpers)], { type: 'text/javascript' }));
+      const url = URL.createObjectURL(new Blob([workerText(helpers, renderer)], { type: 'text/javascript' }));
       try {
         for (let i = 0; i < threads; i++) {
           const worker = new Worker(url);
@@ -253,9 +254,14 @@
         const target = !presented || issued === shown ? desired + step : desired + lead;
         const time = Math.min(until, shown + 0.36 * speed, Math.max(issued + step, target));
         if (time <= issued || time - desired > 0.35 * speed) continue;
-        const payload = { time, scene: current, seq: generation, ...sample(time) };
+        const payload = {
+          time,
+          scene: { frame: current.frame, state: current.state, stamp: generation },
+          seq: generation,
+          ...sample(time, current.frame),
+        };
         if (lane.geometry !== id) {
-          payload.layers = geometry(layers, s);
+          payload.layers = surfaces(layers, s);
           lane.geometry = id;
         }
         lane.worker.postMessage(payload);
@@ -265,7 +271,7 @@
       }
     }
 
-    // The caller only advances to an entire rendered pair. Slow frames
+    // The caller only advances to an entire rendered frame. Slow frames
     // delay the local clock instead of separating the two heartbeats,
     // the curves, the readouts or the active picking buffers.
     function advance(dt, rate) {
@@ -301,7 +307,7 @@
     function present(f, s, layers, helpers) {
       if (disabled) return null;
       try {
-        const next = scene(f, s);
+        const next = camera(f, s);
         const fresh = current?.stamp !== next.stamp;
         if (fresh) {
           if (!lanes.length) start(helpers);

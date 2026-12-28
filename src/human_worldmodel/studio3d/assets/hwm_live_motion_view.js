@@ -144,7 +144,10 @@
       sceneKey = '',
       lastBars = '',
       bars = [],
-      lastButton;
+      lastButton,
+      player = null,
+      width = 0,
+      height = 0;
     function drawPlot() {
       const measure = m[signal];
       root.dataset.layer = layer;
@@ -235,6 +238,8 @@
       board.innerHTML = boardHTML(t, m);
     }
     function close() {
+      player?.dispose();
+      player = null;
       if (active(st)) {
         st.motion = original;
         actions.play(false);
@@ -258,12 +263,19 @@
       seconds = clamp(next, range.from, range.to);
       updateMinute();
     }
+    function sample(time) {
+      const next = session.frame(time, layer === 'muscle');
+      return S.MotionPlayback.sample(next, viewAt(width, height, next.pose));
+    }
     function advance(dt) {
       if (!range) return false;
-      seconds = Math.min(range.to, seconds + dt * speed);
+      seconds = player ? player.advance(dt, speed) : Math.min(range.to, seconds + dt * speed);
       updateMinute();
-      if (seconds >= range.to) st.motion = false;
-      return true;
+      if (seconds >= range.to) {
+        st.motion = false;
+        return true;
+      }
+      return !!player?.ready();
     }
     function contact() {
       const cells = ui('feet');
@@ -339,6 +351,9 @@
     function transport() {
       if (lastButton !== st.motion) {
         lastButton = st.motion;
+        player?.dispose();
+        player =
+          st.motion && S.MotionPlayback ? S.MotionPlayback.create(seconds, speed, range.to, sample) : null;
         ctl('play').innerHTML = ic(st.motion ? 'pause' : 'play');
         press(ctl('play'), st.motion);
       }
@@ -433,6 +448,8 @@
         reveal: layer === 'state',
         diaphragmOnly: layer === 'chest',
         liveMotion: true,
+        playback: player,
+        motionView: [st.view.x, st.view.y, width, height, head, foot],
         beat: row.state.beat,
         breath: row.state.breath,
         tidal: row.state.tidal,
@@ -445,13 +462,18 @@
     function centerY(h) {
       return (h + head - foot) / 2;
     }
-    function local(index, p) {
-      return row?.pose ? S.GaitRig.point(row.pose.bones.subarray(index * 8, index * 8 + 8), p) : p;
+    function local(index, p, actor = row?.pose) {
+      return actor ? S.GaitRig.point(actor.bones.subarray(index * 8, index * 8 + 8), p) : p;
     }
     function camera(w, h) {
+      width = w;
+      height = h;
+      return viewAt(w, h, row?.pose);
+    }
+    function viewAt(w, h, actor) {
       const v = st.view,
         chest = layer === 'chest';
-      const target = chest ? local(1, [0, 1.231, 0]) : [0, 0.865, 0];
+      const target = chest ? local(1, [0, 1.231, 0], actor) : [0, 0.865, 0];
       const width = Math.max(28, w - 12);
       const span = chest
         ? 0.55
@@ -485,21 +507,20 @@
         local(1, [0.078, 1.18, 0.013]),
         leg,
       ];
-      for (const [i, g] of [...lines.children].entries()) {
-        const cell = ui(keys[i]).closest('.wmv-cell');
+      // Read all four cells before the first SVG write to avoid a new
+      // layout pass for each leader line on small CPU-only devices.
+      const anchors = keys.map((k, i) => {
+        const cell = ui(k).closest('.wmv-cell');
         const left = i === 0 || i === 2;
         const a = left ? cell.offsetLeft + cell.offsetWidth : cell.offsetLeft;
-        const b = cell.offsetTop + 0.53 * cell.offsetHeight;
+        return { left, a, b: cell.offsetTop + 0.53 * cell.offsetHeight, visible: !!cell.offsetWidth };
+      });
+      for (const [i, g] of [...lines.children].entries()) {
+        const { left, a, b, visible } = anchors[i];
         let [x, y] = f.project(targets[i]);
         y -= head;
         const hide =
-          layer === 'chest' ||
-          x < 9 ||
-          x > w - 9 ||
-          y < 0 ||
-          y > h ||
-          !cell.offsetWidth ||
-          (left ? x <= a : x >= a);
+          layer === 'chest' || x < 9 || x > w - 9 || y < 0 || y > h || !visible || (left ? x <= a : x >= a);
         g.style.display = hide ? 'none' : '';
         if (hide) continue;
         g.firstElementChild.setAttribute(
@@ -572,6 +593,7 @@
         activity: row.bout?.kind ?? null,
         state: { ...row.state },
         motion: st.motion,
+        pipeline: player?.info() ?? null,
         posed: !!row.pose,
         channels: row.channels.map((x) => ({ ...x })),
         stance: row.pose?.markers.map((m) => m.stance) ?? null,
@@ -584,6 +606,7 @@
       tick,
       fit,
       advance,
+      waiting: () => player?.waiting(),
       camera,
       centerY,
       centerX: (w) => w / 2,

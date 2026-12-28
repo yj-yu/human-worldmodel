@@ -3586,7 +3586,11 @@ def test_world_motion_reuses_the_same_day_clock_on_each_layer(staged_page):
     assert view()["transition"] == "stop" and view()["posed"] and not view()["channels"]
     tap("play")
     page.wait_for_function(api + ".minute >= 5")
+    if page.evaluate(api + ".backend") in {"Canvas 2D", "WebGL 2 · software"}:
+        page.wait_for_function(api + ".liveMotion.pipeline?.presented > 0")
+        assert not view()["pipeline"]["disabled"]
     tap("mv-play")
+    assert view()["pipeline"] is None
     assert not view()["motion"] and not view()["posed"]
     tap("mv-at-60")
     assert view()["state"]["hr"] == pytest.approx(77.826049670609)
@@ -3619,7 +3623,7 @@ def test_world_motion_reuses_the_same_day_clock_on_each_layer(staged_page):
     tap("mv-at-0")
     tap("mv-back")
     assert page.evaluate(api + ".minute") == 18
-    assert not requests
+    assert not [url for url in requests if not url.startswith(f"blob:{base}")]
 
 
 def test_world_recovery_has_its_own_clock_and_never_fits_on_the_readings(staged_page):
