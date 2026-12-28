@@ -1,6 +1,6 @@
 # 움직이는 근육을 전신에서 따라가기
 
-[오른쪽 가자미근 열기](https://yj-yu.github.io/human-worldmodel/#world/motion/FJ1437) · [오른쪽 전경골근 열기](https://yj-yu.github.io/human-worldmodel/#world/motion/FJ1439) · [실시간 전신과 심폐 시계](95-live-motion.md)
+[오른쪽 가자미근 열기](https://yj-yu.github.io/human-worldmodel/#world/motion/FJ1437) · [오른쪽 전경골근 열기](https://yj-yu.github.io/human-worldmodel/#world/motion/FJ1439) · [발 하중과 지면반력](97-sole-pressure.md) · [실시간 전신과 심폐 시계](95-live-motion.md)
 
 ## 지면을 딛는 순간과 밀어내는 순간
 

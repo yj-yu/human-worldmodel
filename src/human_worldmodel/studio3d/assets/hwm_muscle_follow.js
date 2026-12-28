@@ -89,12 +89,14 @@
   // Stay in this stride where possible. Only move to an adjacent stride
   // of the same exercise if the requested phase falls in a transition.
   // This uses the global clock's inverse, never a second playback clock.
-  function timeAt(session, row, range, progress) {
+  function timeAt(session, row, range, progress, origin = 0) {
     const { bout, item, state } = row;
     if (!bout || !item || row.transition || !row.channels.length || !Number.isFinite(progress)) return null;
     const a = Math.max(range.from, 60 * bout.start),
       b = Math.min(range.to, 60 * bout.end);
-    const steps = state.steps + (G.loop(progress) - row.phase) / 50;
+    // Left stance can cross the right-contact seam. Keep both points in
+    // the same cycle of the selected foot as the slider passes 100%.
+    const steps = state.steps + (G.loop(progress - origin) - G.loop(row.phase - origin)) / 50;
     for (const offset of [0, 2, -2, 4, -4]) {
       const time = session.clock.crossing('steps', steps + offset);
       if (time === null || time < a || time >= b) continue;

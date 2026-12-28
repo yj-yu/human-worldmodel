@@ -3700,6 +3700,99 @@ def test_world_follow_uses_the_selected_phase_on_the_same_moving_body(staged_pag
     assert not requests
 
 
+def test_world_sole_tracks_a_foot_in_stance_without_replacing_the_day(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1390, "height": 870})
+    page.goto(base + "#world/motion/foot/right", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wmv-foot:visible")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+    api = "__HWM_STUDIO_API__.world.diagnostics().liveMotion"
+
+    def view():
+        return page.evaluate(api)
+
+    def tap(k):
+        page.locator(f'#hwm-world [data-w="mv-{k}"]:visible').first.click()
+
+    def foot():
+        return view()["support"]
+
+    def set_percent(key, value):
+        page.locator("#wmv-" + key).evaluate(
+            "(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}", value
+        )
+
+    assert foot()["side"] == "R" and foot()["percent"] == pytest.approx(50)
+    assert foot()["value"]["forward"] == pytest.approx(91.219)
+    assert foot()["reference"]["people"] == 41 and foot()["reference"]["contacts"] == 106
+    assert page.locator("#wfs-map canvas").evaluate("el=>el.width===960 && el.height===408")
+    assert page.locator("#wfs-load path").count() == 11
+    tap("load-peak")
+    assert foot()["percent"] == pytest.approx(23)
+    assert foot()["value"]["vertical"] == pytest.approx(118.569)
+    assert foot()["newtons"] == pytest.approx(1.18569 * 71.92 * 9.80665)
+    before, location = view()["state"], foot()["point"]
+    assert location[1] == 0 and foot()["tip"][1] > 0.18
+    for k in ["foot-bottom", "foot-top", "layer-state", "layer-muscle", "load-axis-medial"]:
+        tap(k)
+        assert view()["state"] == before and foot()["point"] == location
+    assert foot()["upper"] and not foot()["lower"] and foot()["axis"] == "medial"
+    set_percent("load", 37.6)
+    assert foot()["percent"] == pytest.approx(37.6)
+    before = view()["seconds"]
+    tap("foot-L")
+    assert page.url == base + "#world/motion/foot/left"
+    assert view()["seconds"] == before and foot()["side"] == "L"
+    assert foot()["reason"] == "swing" and foot()["point"] is None and foot()["value"] is None
+    assert not page.locator("#wfs-load").is_visible()
+    assert not page.locator("#wfs-force").is_visible()
+    times = []
+    for percent in [10, 50, 80, 90]:
+        set_percent("foot", percent)
+        times.append(view()["seconds"])
+        assert foot()["percent"] == pytest.approx(percent)
+        assert page.locator("#wfs-load").is_visible()
+    assert times == sorted(times) and 0.3 < times[-1] - times[0] < 0.7
+    tap("at-0")
+    assert foot()["reason"] == "idle" and foot()["reference"] is None
+    assert not page.locator("#wmv-foot").is_visible()
+    tap("foot-resume")
+    assert foot()["percent"] == pytest.approx(50)
+    tap("load-peak")
+    assert foot()["percent"] == pytest.approx(24)
+    page.set_viewport_size({"width": 320, "height": 640})
+    page.wait_for_function("document.querySelector('#w-move').clientWidth < 340")
+    for selector in ["#w-move", "#w-moveBoard", "#wfs-buttons", "#wfs-tools", "#wfs-transport"]:
+        assert page.locator(selector).evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    tap("follow")
+    assert foot() is None and view()["following"]
+    tap("sole")
+    assert not view()["following"] and foot()
+    tap("foot-off")
+    assert page.url == base + "#world/motion" and not foot()
+    page.set_viewport_size({"width": 1390, "height": 870})
+    for text, side in [
+        ("시속 5km로 5분 걷고 오른발 압력중심을 보여줘", "R"),
+        ("시속 1.8km로 2분 걷고 왼발 하중 보여줘", "L"),
+    ]:
+        tap("back")
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_function(api + f"?.support?.side==='{side}'")
+        if side == "R":
+            assert abs(view()["seconds"] - 294) < 1.0 and foot()["percent"] == pytest.approx(50)
+        else:
+            assert foot()["reason"] == "unsupported"
+            assert foot()["value"] is None and foot()["newtons"] is None
+            assert not page.locator("#wfs-details").is_visible()
+    assert not requests
+
+
 def test_world_recovery_has_its_own_clock_and_never_fits_on_the_readings(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

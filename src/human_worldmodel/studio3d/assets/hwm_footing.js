@@ -37,7 +37,7 @@
     const n = Math.ceil(1.05 / step) + 1;
     return Array.from({ length: 2 * n + 1 }, (_, j) => (j - n) * step - shift).filter((v) => Math.abs(v) < 1.02);
   }
-  function panel(ctx, frame, pose) {
+  function panel(ctx, frame, pose, selection) {
     const { height: h, scale, m } = frame;
     const origin = frame.project([0, 0, 0]);
     const down = m[5];
@@ -204,7 +204,7 @@
       light(-0.109, 0.236, 0.35, 0.35, dark, 0.36);
       light(0, -0.137, 0.27, 0.27, dark, 0.9);
     }
-    for (const { heel, ball, toe, stance, ankle } of feet) {
+    for (const { heel, ball, toe, stance, ankle } of selection ? [feet[selection === 'R' ? 0 : 1]] : feet) {
       const dim = stance ? 1 : 0.55;
       const angle = -Math.atan2(ball[0] - heel[0], ball[2] - heel[2]);
       const center = lerp(heel, ball, 0.6);
@@ -224,7 +224,7 @@
           angle,
         );
       }
-      if (T && stance) {
+      if (T && stance && !selection) {
         // Paint a faint crescent near the loaded end of the foot. It is a
         // visual aid for a pose, not a measurement of plantar pressure.
         for (const p of [heel, ball, toe]) {
@@ -325,10 +325,10 @@
     let last = '',
       current;
     canvas.parentElement.classList.toggle('wg-rendered', !!ctx);
-    function update(frame, poses, quick) {
+    function update(frame, poses, quick, selection = null) {
       if (!ctx) return;
       const floor = st.ground !== false && frame?.m[5] > 0.002;
-      const trail = st.trail !== false && poses.some((p) => p?.track || p?.riding || p?.prop);
+      const trail = !selection && st.trail !== false && poses.some((p) => p?.track || p?.riding || p?.prop);
       const visible = !!frame && !st.section && !st.organs && (floor || trail);
       canvas.hidden = !visible;
       if (!visible) {
@@ -339,7 +339,7 @@
         w = frame.width * pair,
         h = frame.height;
       const dpr = Math.min(quick ? 1.4 : 2, Math.max(1.6, root.devicePixelRatio || 1), 1800 / Math.max(w, h));
-      const key = [...frame.m, frame.width, frame.scale, frame.x, frame.y, pair, w, h, dpr, floor, trail].join(
+      const key = [...frame.m, frame.width, frame.scale, frame.x, frame.y, pair, w, h, dpr, floor, trail, selection].join(
         '/',
       );
       if (last === key && poses.every((p, j) => p === current[j])) return;
@@ -358,7 +358,7 @@
         ctx.rect(0, 0, frame.width, h);
         ctx.clip();
         const pose = poses[pair === 2 ? i : 1];
-        if (floor) panel(ctx, frame, pose);
+        if (floor) panel(ctx, frame, pose, selection);
         if (trail) traces(ctx, frame, pose);
         ctx.restore();
       }

@@ -49,7 +49,7 @@
         // articulation each happen once, in the ordinary renderer's order.
         deform(vertices, surface.vertices, offsets, i, chest);
         const mesh = actor ? skin(surface, actor, pump, 0, weights, cache, pose, colors, rgb) : surface;
-        projectVertices(mesh, points, f, actor ? 0 : pump, 0, state.plane);
+        projectVertices(mesh, points, f, actor ? 0 : pump, 0, state.plane, 0, state.footScan, vertices);
         rasterize(mesh, points, width, height, buffer);
       }
       const pixels = new Uint8ClampedArray(width * height * 4),
@@ -86,7 +86,13 @@
     const scene = S.BodyPlayback.scene({ ...frame, x: 0, y: 0 }, s);
     scene.state.arterialOnly = !!s.arterialOnly;
     scene.state.muscleOnly = s.muscleOnly || 0;
-    scene.stamp += JSON.stringify([s.motionView, scene.state.arterialOnly, scene.state.muscleOnly]);
+    scene.state.footScan = s.footScan || 0;
+    scene.stamp += JSON.stringify([
+      s.motionView,
+      scene.state.arterialOnly,
+      scene.state.muscleOnly,
+      scene.state.footScan,
+    ]);
     return scene;
   }
 

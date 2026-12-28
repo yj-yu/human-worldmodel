@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const name of 'math food_data foods dynamics world_view body_sparks prompt gait_rig muscle_follow world'.split(' '))
+for (const name of 'math food_data foods dynamics world_view body_sparks prompt gait_rig muscle_follow sole_support world'.split(' '))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 const { World: W, ScenarioPrompt: P } = globalThis.HWMStudio;
 const camera = W.bodyRequest;
@@ -17,6 +17,10 @@ for (const [utterance, key, steps] of [
   ['신동맥 맥파 보여주세요', 'chest', ['pulse-open-36']],
   ['오른쪽 신장 맥파 보여줘', 'chest', ['pulse-open-38']],
   ['몸의 반응 보여줘', 'state', ['rx-open']],
+  ['왼발 지면반력 보여줘', 'state', ['mv-open','mv-sole-L']],
+  ['오른발 압력중심을 추적해줘', 'state', ['mv-open','mv-sole-R']],
+  ['Show left foot load', 'state', ['mv-open','mv-sole-L']],
+  ['Foot centre of pressure', 'state', ['mv-open','mv-sole-R']],
   ['Show body response', 'state', ['rx-open']],
   ['근위세뇨관 보여줘', 'state', ['tu-open']],
   ['포도당 재흡수를 보여주세요', 'state', ['tu-open']],

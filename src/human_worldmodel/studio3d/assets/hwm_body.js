@@ -335,6 +335,7 @@
     uniform vec2 uMotion;
     uniform vec4 uPlane;
     uniform float uProximal;
+    uniform float uFootScan;
     out float signedDistance;
     out vec3 local;
     out vec3 normal;
@@ -361,6 +362,9 @@
       // All five hand layers store the scan's original height in aFiber.y.
       // End them at one plane even when wrist flexion rotates the fingers.
       if(uProximal>0.)signedDistance=min(signedDistance,uProximal-aFiber.y);
+      // Select the leg *before* articulation. In the top and sole views the
+      // same scan plane also clears the shaft above the ankle.
+      if(uFootScan!=0.)signedDistance=min(signedDistance,min(sign(uFootScan)*aPos.x,abs(uFootScan)-aPos.y));
       fibre=aFiber;
       normal=uRot*n;
       local=aPos;
@@ -1414,6 +1418,7 @@
           s.chest?.shown,
           s.diaphragmOnly,
           s.muscleOnly,
+          s.footScan,
           s.airwayOnly,
           s.gutMode,
           s.heart?.mode,
@@ -1468,6 +1473,7 @@
           gl.uniform4fv(mesh.uLumen, s.voidFrame.lens);
         }
         gl.uniform1f(mesh.uProximal, s.hand?.proximal ?? 0);
+        gl.uniform1f(mesh.uFootScan, s.footScan || 0);
         if (mesh.uRegional) gl.uniform1i(mesh.uRegional, +!!s.regional);
         if (mesh.uAntrum) gl.uniform1f(mesh.uAntrum, s.wave?.x ?? 0);
         if (animated) rig.uniforms(gl, mesh, s.pose);
@@ -1672,7 +1678,7 @@
     out[3] = co;
     out[4] = si;
   }
-  function projectVertices(layer, out, f, pump, air, plane, proximal = 0) {
+  function projectVertices(layer, out, f, pump, air, plane, proximal = 0, foot = 0, bind = null) {
     const tmp = new Float64Array(5);
     const v = layer.vertices,
       m = f.m;
@@ -1700,6 +1706,7 @@
             ? v[i + 6] + plane[3]
             : plane[0] * x + plane[1] * y + plane[2] * z + plane[3];
       if (proximal) out[j + 7] = Math.min(out[j + 7], proximal - v[i + 7]);
+      if (foot) out[j + 7] = Math.min(out[j + 7], Math.sign(foot) * bind[i], Math.abs(foot) - bind[i + 1]);
       y -= center;
       out[j] = f.width * 0.5 + f.scale * (m[0] * x + m[6] * z + f.x) - 0.5;
       out[j + 1] = f.height * 0.5 - f.scale * (m[1] * x + m[4] * y + m[7] * z + f.y) - 0.5;
@@ -2287,6 +2294,7 @@
           s.chest?.shown,
           s.diaphragmOnly,
           s.muscleOnly,
+          s.footScan,
           s.airwayOnly,
           s.gutMode,
           s.heart?.mode,
@@ -2366,6 +2374,8 @@
           animated ? 0 : legacyAir,
           s.plane,
           s.hand?.proximal,
+          s.footScan,
+          layers[i].vertices,
         );
         if (overlay?.registerHeight) {
           const bind = layers[i].vertices;

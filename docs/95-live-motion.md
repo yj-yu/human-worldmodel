@@ -1,6 +1,6 @@
 # 전신의 동작과 심폐 변화를 같은 시계에서 보기
 
-[실시간 전신 열기](https://yj-yu.github.io/human-worldmodel/#world/motion) · [근육 추적과 근전도](96-muscle-follow.md) · [운동 후 두 회복 곡선](94-recovery.md) · [한 점에서 깊이 탐색](91-depth.md)
+[실시간 전신 열기](https://yj-yu.github.io/human-worldmodel/#world/motion) · [발 하중과 지면반력](97-sole-pressure.md) · [근육 추적과 근전도](96-muscle-follow.md) · [운동 후 두 회복 곡선](94-recovery.md) · [한 점에서 깊이 탐색](91-depth.md)
 
 전신 화면 위의 황금색 **실시간**(작은 화면에서는 걷는 사람 아이콘)을 누르면 이미 고른 시각부터 시작한다. 선택된 레이어가 전신·근육·골격·혈관 중 하나이면 그 레이어도 유지한다. 일정 목록의 **실시간 전신**은 해당 운동의 마지막 6초로 바로 이동한다.
 
@@ -60,3 +60,18 @@ python tools/pages/benchmark_recovery.py /tmp/hwm-motion --scene motion --rounds
 ```
 
 다른 빌드와 순서를 번갈아 대조하려면 마지막 명령에 `--baseline /tmp/hwm-before`를 붙인다. 두 빌드 모두 실시간 전신 화면을 지원해야 한다.
+
+### 재생 방식 비교 기록
+
+실시간 전신에 병렬 재생을 도입하기 전 [7af68b12](https://github.com/yj-yu/human-worldmodel/commit/7af68b12)와 [745ce3d6](https://github.com/yj-yu/human-worldmodel/commit/745ce3d6)를 Chromium 156.0.8078.79에서 비교했다. 네 개의 논리 CPU가 할당된 클라우드에서 같은 1536×970 뷰로 빌드별 3회씩 순서를 번갈아 측정했다. 각 값은 5초간 완료한 캔버스 쓰기 횟수를 초당으로 환산한 뒤 구한 중앙값이다.
+
+| 이동 중 레이어 | Canvas 이전 | Canvas 변경 후 | SwiftShader 이전 | SwiftShader 변경 후 |
+| --- | ---: | ---: | ---: | ---: |
+| 전신 | 6.36 | 13.90 | 3.00 | 3.00 |
+| 근육 | 9.34 | 14.56 | 3.48 | 3.16 |
+| 골격 | 14.30 | 19.11 | 3.00 | 3.00 |
+| 혈관 | 10.16 | 12.66 | 3.00 | 2.40 |
+| 심폐 | 6.99 | 5.38 | 3.60 | 3.33 |
+| 정지 후 전신 | 12.16 | 20.74 | 4.19 | 4.80 |
+
+Canvas 전신에서 연속 갱신 간격의 90백분위수는 228 ms에서 112 ms로 줄었다. 같은 비교에서 심폐는 199 ms에서 344 ms로 늘었다. 이전 심폐 화면은 382×367이었고 새 화면은 468×449를 사용한 회차가 있다. 재생 중 내부 해상도와 작업자 수가 달라질 수 있는 두 완성 빌드를 비교한 결과다. SwiftShader는 GPU 동작을 CPU에서 흉내 내는 환경이다. 실제 GPU나 다른 기기에서의 표시 속도는 이 표로 알 수 없다.

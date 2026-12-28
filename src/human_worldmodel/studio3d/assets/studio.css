@@ -73281,3 +73281,157 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 @container(max-width:492px){
  #hwm-world[data-overview=true] .w-stage-top .wmv-here{margin-right:4px;padding-inline:4px}
 }
+
+/* Registered foot and force plate. The overlay shares the pose camera,
+   including all head and transport offsets, with free orbit and zoom. */
+#w-move[data-foot=true] :is(.wmv-cell,#wmv-lines,#wmv-feet){display:none!important}
+#wfs-scene,#wfs-load{
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden
+}
+#wfs-load,#wfs-map svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.wfs-grid{stroke:#a9ceda;stroke-width:1;stroke-opacity:.52}
+.wfs-wide{stroke:#032636c9;stroke-width:7}
+.wfs-road{stroke:#81ede5;stroke-width:2.2;stroke-dasharray:3 4}
+.wfs-past{stroke:#98ffe9;stroke-width:3}
+.wfs-dots{fill:#effff5}
+.wfs-ring{stroke:#ffcc89;stroke-width:1.5;fill:#ffc26929}
+.wfs-base{stroke:#fff4c7;stroke-width:1;fill:#ffb5537d}
+.wfs-drop{stroke:#3a231acc;stroke-width:3.4;fill:#6e401f}
+.wfs-shaft{fill:#f99c32}
+.wfs-tip{fill:#ffbc55}
+.wfs-facet{fill:#ffedb7}
+.wfs-hub{stroke:#49291d;stroke-width:1.5;fill:#ffde8f}
+#wfs-tools,#wfs-transport,#wfs-control,#wfs-jumps{display:flex;align-items:center;justify-content:center;gap:5px}
+#wfs-tools,#wfs-transport{position:absolute;inset:4px 1% auto}
+#hwm-world #w-move :is(#wfs-tools,#wfs-control) button{
+ border-radius:10px;background:#0b202ff2;min-height:30px;font-size:12.5px;flex-shrink:0
+}
+#hwm-world #w-move #wfs-tools button:is([aria-pressed=true],:hover){color:#91edd0;border-color:#419c86;background:#0f433bf5}
+#hwm-world #w-move #wfs-control [data-w=mv-load-peak],#hwm-world #wmv-layers [data-w=mv-sole][aria-pressed=true]{
+ color:#ffd192;border-color:#87633a;background:#3d3021f0
+}
+#wfs-scene[data-loaded=false] :is(#wfs-force,#wfs-place){display:none}
+#wfs-force,#wfs-place{
+ position:absolute;display:grid;gap:2px;
+ padding:9px 12px;background:linear-gradient(145deg,#152a3bf5,#081925e0);
+ line-height:1.25;border:1px solid;box-shadow:0 3px 16px #04122066;border-radius:10px;
+ font-size:13px;font-variant-numeric:tabular-nums
+}
+#wfs-force{left:2.5%;top:23%;color:#ffce85;border-color:#805c38}
+#wfs-place{right:2.5%;top:49%;color:#82f6de;text-align:right;border-color:#33685e}
+#wfs-scene aside strong{font-size:clamp(17px,3.75cqw,30px);font-weight:590;color:#f0faff}
+#wfs-scene aside small,#wfs-caption{color:#c5d9e7;font-size:11.5px}
+#wfs-transport{
+ inset:auto 2% 3px;max-width:430px;margin:auto;flex-direction:column;gap:2px;
+ color:#cde1ed;background:linear-gradient(145deg,#13293bee,#0b1c2ee8);border:1px solid #354d62;
+ border-radius:12px;font-size:12.5px;padding:5px 7px
+}
+#wfs-transport>div:first-child{display:flex;align-items:baseline;gap:8px;text-align:center}
+#wfs-progress{color:#ffdfad}
+#wfs-control{width:100%}
+#hwm-world #w-move #wfs-control button{min-height:25px;padding:3px 7px;font-size:12px;border-radius:7px}
+#hwm-world #wmv-foot{accent-color:#ffbf74;flex:1;padding:0;min-width:0;height:24px;touch-action:pan-y}
+#wmv-foot[data-live=false]::-webkit-slider-thumb{opacity:0}
+#wmv-foot[data-live=false]::-moz-range-thumb{opacity:0}
+#wmv-foot[data-live=false]{accent-color:#617485}
+#wfs-board{
+ background:linear-gradient(160deg,#112c37,#091926);border:1px solid #315461;
+ padding:10px;border-radius:12px;margin-bottom:14px;line-height:1.4
+}
+#w-moveBoard #wfs-board .wmv-row{margin:2px 0 6px}
+#w-moveBoard #wfs-board p{margin:7px 0;font-size:12px;color:#bdd0df;word-break:keep-all}
+#w-moveBoard #wfs-board #wfs-gap{color:#ffdcac}
+#wfs-name{color:#d6fff0}
+#wfs-map,#wfs-plot{position:relative;width:100%;font-variant-numeric:tabular-nums}
+#wfs-map{
+ aspect-ratio:320/136;
+ background:radial-gradient(ellipse at 50% 48%,#234253,#0a1a29 78%);border-radius:9px;margin-bottom:5px
+}
+#wfs-map :is(canvas,svg),#wfs-plot svg{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wfs-map text,#wfs-plot text{font-size:11.5px;fill:#b7cedc}
+#wfs-buttons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#hwm-world #wfs-buttons button{grid-column:span 2;display:grid;gap:3px;padding:6px 2px;line-height:1.18}
+#hwm-world #wfs-buttons button:nth-child(n+4){grid-column:span 3}
+#wfs-buttons b{font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
+#hwm-world #wfs-buttons [aria-pressed=true]{background:#153b45;color:#95f8e8;border-color:#51998e}
+#hwm-world #wfs-buttons [aria-pressed=true] small{color:#adf0e2}
+#wfs-plot{height:95px;margin:5px 0}
+#wfs-plot:focus-within{outline:2px solid #93fade;outline-offset:1px}
+#hwm-world #w-moveBoard #wmv-load{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;cursor:ew-resize;touch-action:pan-y}
+#hwm-world #wfs-jumps button{font-size:12px;flex:1;padding:3px;min-height:26px}
+#wfs-board summary{cursor:pointer;font-size:12px}
+#wfs-board a{color:#93efde;text-decoration:underline;text-underline-offset:2px}
+#hwm-world #wfs-board [data-w=mv-foot-resume]{font-size:12px;color:#a8fbdf}
+@container(max-width:640px){
+ #hwm-world #wmv-layers button{padding-inline:7px;font-size:12.5px}
+ #wfs-force,#wfs-place{padding:6px 7px;gap:1px;font-size:12px}
+ #wfs-force{left:1.5%}
+ #wfs-place{right:1.5%}
+ #wfs-scene aside small{font-size:10.5px}
+}
+@container(max-width:540px){
+ #hwm-world #w-move #wfs-tools button{font-size:12px;min-height:27px;padding:3px 7px}
+ #hwm-world #wmv-layers button{padding-inline:5px;font-size:12px}
+ #hwm-world #wmv-layers [data-w=mv-sole] span{display:none}
+}
+@container(max-width:405px){
+ #hwm-world #wmv-layers button{padding-inline:4px;font-size:11.5px}
+ #wfs-force,#wfs-place{padding:4px 5px;font-size:11px}
+ #wfs-place{top:54%}
+ #wfs-caption{font-size:10.5px}
+ #wfs-transport{padding:4px 5px}
+ #wfs-scene aside small{font-size:10px}
+}
+@container(max-width:325px){
+ #hwm-world #wmv-layers button{padding-inline:3px}
+}
+@container(max-height:390px){
+ #wfs-tools{top:0}
+ #hwm-world #w-move #wfs-tools button{min-height:24px;font-size:11px;padding:2px 6px}
+ #wfs-transport{flex-direction:row;bottom:0;padding:2px 5px;border-radius:8px;gap:6px;font-size:11.5px}
+ #wfs-transport>div:first-child{flex-shrink:0;max-width:45%}
+ #wfs-transport:has(#wfs-control[hidden])>div:first-child{max-width:none}
+ #wfs-caption{display:none}
+ #wfs-place,#wfs-force{padding:4px 6px}
+ #wfs-scene aside strong{font-size:16px}
+}
+@container(max-height:265px){
+ #hwm-world #w-move :is(#wfs-tools,#wfs-control) button{min-height:20px;font-size:11px;padding:1px 4px}
+ #wfs-place,#wfs-force{top:35%;gap:0;line-height:1.12}
+ #wfs-scene aside small{display:none}
+ #wfs-scene aside strong{font-size:14px}
+ #hwm-world #wmv-foot{height:19px}
+}
+
+#hwm-world #w-moveBoard .wmv-axis input{left:0;width:100%}
+#hwm-world #w-move #wmv-foot{appearance:none;background:none}
+#wmv-foot::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:#405b70}
+#wmv-foot::-webkit-slider-thumb{appearance:none;background:#ffc177;border:1px solid #fff1d0;box-shadow:0 0 0 2px #3e3024;width:13px;height:13px;border-radius:50%;margin-top:-4.5px}
+#wmv-foot::-moz-range-track{height:4px;border-radius:4px;background:#405b70}
+#wmv-foot::-moz-range-thumb{background:#ffc177;border:1px solid #fff1d0;width:12px;height:12px;border-radius:50%}
+#hwm-world #w-moveBoard #wmv-load{appearance:none}
+#wmv-load::-webkit-slider-thumb{appearance:none;width:5.625%;height:100%}
+#wmv-load::-moz-range-thumb{width:5.625%}
+@container wmvboard (max-width:245px){
+ #wfs-board{padding:6px}
+ #wfs-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hwm-world #wfs-buttons button:nth-child(n){grid-column:span 1}
+ #hwm-world #wfs-buttons button:first-child{grid-column:span 2;display:flex;gap:9px}
+ #wfs-buttons b{font-size:14.5px}
+ #wfs-jumps{gap:3px}
+ #hwm-world #wfs-jumps button{padding:1px;font-size:10px}
+ #wfs-plot{height:82px}
+ #wfs-map text,#wfs-plot text{font-size:17px}
+}
+@container(max-width:325px){
+ #wfs-tools{gap:3px}
+ #hwm-world #w-move #wfs-tools button{padding-inline:5px}
+}
+@container(max-height:225px){
+ #hwm-world #w-move #wfs-tools button{padding-inline:4px}
+ #wfs-tools,#wfs-control{gap:3px}
+ #wfs-transport{gap:3px;padding:1px 3px}
+ #wfs-progress{font-size:10.5px}
+ #wfs-force,#wfs-place{top:30%;padding:3px;font-size:10px}
+ #wfs-scene aside strong{font-size:13px}
+}

@@ -146,3 +146,46 @@ for (const key of ['FJ1439', 'FJ1437', 'FJ1418', 'FJ1439M']) {
   }
 }
 assert.equal(captured, 5 * cases.length + 4);
+
+// Signed scan bounds use the original mesh, including the vertex order
+// of the muscle layer. The foot, clipping edge and pick IDs must agree for
+// an idle person, both support phases and the contralateral swing.
+for (const [time, footScan, pitch, mode] of [
+  [155.643, -0.118, -1.36, 'skeleton'],
+  [153.21, 0.118, 1.36, 'state'],
+  [108.2, -0.65, -0.46, 'muscle'],
+  [367.3, 0.65, -0.46, 'circulation'],
+]) {
+  sample = session.frame(time, mode === 'muscle');
+  const { beat, breath, tidal } = sample.state;
+  const side = footScan < 0 ? 0 : 1;
+  const target = S.Footing.pads(sample.pose).feet[side].ball;
+  const start = { ...B.initialView(), yaw: Math.sign(footScan) * 1.36, pitch };
+  const [x, y] = B.frame(start, 0.795, 1.825).project(target);
+  view = { ...start, x: 0.795 / 2 - x, y: y - 1.825 / 2, zoom: 4.7 };
+  body.draw(
+    view,
+    {
+      liveMotion: true,
+      pose: sample.pose,
+      levels: B.presets[mode],
+      footScan,
+      reveal: mode === 'state',
+      beat,
+      breath,
+      tidal,
+      bladder: 268,
+      playback,
+    },
+    true,
+  );
+  const { w, h } = body.info();
+  const { ids } = grabbed[0];
+  assert.ok(ids.some((id) => id > 0));
+  for (let i = 0; i < w * h; i++) {
+    const px = (((i % w) + 0.5) * host.clientWidth) / w,
+      py = ((Math.floor(i / w) + 0.5) * host.clientHeight) / h;
+    assert.equal(body.pick(px, py)?.id || 0, ids[i]);
+  }
+}
+assert.equal(captured, 5 * cases.length + 8);

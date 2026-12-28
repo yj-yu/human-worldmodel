@@ -946,7 +946,7 @@
       }
       if (st.organs) organs.render(poses, quick);
       if (st.studyMode) study().annotate(projection);
-      ground.update(projection, poses, quick || st.playing);
+      ground.update(projection, poses, quick || st.playing, liveMode() ? live.foot() : null);
       if (playback) return;
       if (st.multi) multi.position(projection, center(st.part));
       flow.aim(projection, center, body.find);
