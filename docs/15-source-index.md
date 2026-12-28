@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 518건 · 논문 395건 · 책의 장 1건 · 데이터셋 85건 · 소프트웨어 2건 · 해부 모델 5건 · 보충자료 7건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
+전체 520건 · 논문 396건 · 책의 장 1건 · 데이터셋 85건 · 소프트웨어 2건 · 해부 모델 6건 · 보충자료 7건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -48,6 +48,8 @@
 | 2018 · 배경 | Tan · [Proteomic Investigation of the Binding Agent between Liver Glycogen β Particles.](https://doi.org/10.1021/acsomega.8b00119) · ACS Omega · [PMID 30023874](https://pubmed.ncbi.nlm.nih.gov/30023874/) · [PMC6045358](https://pmc.ncbi.nlm.nih.gov/articles/PMC6045358/) · `10.1021/acsomega.8b00119` | 사람과 동물의 간 글리코겐 입자 사이를 연결하는 물질에 관한 연구다. 모식도는 β 입자 사이에 특정 화학 결합을 표시하지 않는다. |
 | 2018 · 계산 근거 | Artelt · [Comparative Analysis of Podocyte Foot Process Morphology in Three Species by 3D Super-Resolution Microscopy.](https://doi.org/10.3389/fmed.2018.00292) · Front Med (Lausanne) · [PMID 30425988](https://pubmed.ncbi.nlm.nih.gov/30425988/) · [PMC6218959](https://pmc.ncbi.nlm.nih.gov/articles/PMC6218959/) · `10.3389/fmed.2018.00292` | 사람 사구체의 여과틈새 밀도를 정량화했습니다. 이 모형의 세포 배치로 밀도나 투과성을 계산할 수 없습니다. |
 | 2016 · 계산 근거 | Deng · [Molecular Structure of Human-Liver Glycogen.](https://doi.org/10.1371/journal.pone.0150540) · PLoS ONE · [PMID 26934359](https://pubmed.ncbi.nlm.nih.gov/26934359/) · [PMC4775040](https://pmc.ncbi.nlm.nih.gov/articles/PMC4775040/) · `10.1371/journal.pone.0150540` | 사람의 간 글리코겐을 현미경으로 관찰한 연구에서 α 입자 지름 약 100 nm와 β 입자 약 20 nm를 모식도 크기에 참고했다. |
+| 2015 · 계산 근거 | Møller · [Oligosaccharide and substrate binding in the starch debranching enzyme barley limit dextrinase.](https://doi.org/10.1016/j.jmb.2014.12.019) · Journal of Molecular Biology · [PMID 25562209](https://pubmed.ncbi.nlm.nih.gov/25562209/) · `10.1016/j.jmb.2014.12.019` | 4J3W의 결정 구조에서 같은 포도당에 연결된 두 종류의 결합을 비교한다. 사람 간의 직접 측정과 구분한다. |
+| 2014 · 계산 근거 | Sim · [Crystal structure of barley limit dextrinase (E510A mutant) in complex with a branched maltohexasaccharide](https://doi.org/10.2210/pdb4j3w/pdb) · Worldwide Protein Data Bank · `10.2210/pdb4j3w/pdb` | 보리 효소에 결합한 4J3W의 B 사슬에서 포도당 여섯 개의 원자 좌표와 연결, 전자밀도와 잔기별 일치도를 표시한다. |
 | 2014 · 배경 | Helander · [Surface area of the digestive tract - revisited.](https://doi.org/10.3109/00365521.2014.898326) · Scand J Gastroenterol · [PMID 24694282](https://pubmed.ncbi.nlm.nih.gov/24694282/) · `10.3109/00365521.2014.898326` | 소장의 주름, 융모, 미세융모가 표면적에 미치는 영향에 관한 종설. 초록 확인. |
 | 2013 · 원자료 | Database Center for Life Science · [BodyParts3D 4.0 · Reference anatomy and FMA part mappings](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) · DBCLS | 전신 해부 형상과 분류 표의 공개 배포처입니다. 환자별 형상이 아닙니다. |
 | 2011 · 원자료 | Database Center for Life Science · [BodyParts3D 3.0 · Organ surfaces](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/README_e.html) · DBCLS | 전신 모형에서 폐엽 5개의 기준 형상입니다. |

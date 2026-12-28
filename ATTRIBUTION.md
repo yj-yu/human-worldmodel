@@ -12,6 +12,10 @@ This document provides formal attribution, dataset provenance, adaptation notice
 
 ---
 
+## Branched glucose reference
+
+[Sim, Windahl, Moeller and Henriksen, PDB 4J3W](https://doi.org/10.2210/pdb4j3w/pdb), [Møller et al., Journal of Molecular Biology (2015)](https://doi.org/10.1016/j.jmb.2014.12.019). The [structural extract](tools/atlas/GLUCAN.md) contains only carbohydrate chain B coordinates and bonds, local samples from the [PDBe map](https://www.ebi.ac.uk/pdbe/entry-files/download/4j3w.ccp4), and residue metrics from the wwPDB validation report. PDB archive data are available under [CC0](https://www.rcsb.org/pages/policies). [EMBL-EBI terms](https://www.ebi.ac.uk/about/terms-of-use) apply to PDBe services. Colours, contours and measurements are generated locally. The ligand was bound to a barley enzyme. It serves as a chemical reference, separate from human physiology.
+
 ## Gas exchange
 
 - Carlo Biancardi, Renata Bona and Alberto Parada (2025), [Breath-by-breath cardiometabolic data during lateral walking](https://doi.org/10.60895/redata/gxgohs). Carol Torres, Carlo Biancardi and Gabriel Fábrica (2025), [Breath-by-breath cardiometabolic data during walking and tango walk at self-selected speed](https://doi.org/10.60895/redata/mzjkha). REDATA, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We formed minute bins, estimated parameters on the first release and tested transfer to the second. The browser includes aggregate errors, coefficients and summary percentiles. [Analysis and modifications](tools/evidence/GAS_EXCHANGE.md).
