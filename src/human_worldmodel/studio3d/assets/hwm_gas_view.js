@@ -210,6 +210,7 @@
        .join('<br>')}</p>
      <p>Biancardi et al. · Torres et al. · REDATA 2025 · CC BY 4.0</p>
    </details>
+   ${S.WorldView.research(t,'gas')}
    <div class="wga-row wga-nav">${btn('preset-chest', t('심폐로 이동', 'Open chest'), icon('lungs', 14) + t('심폐', 'Chest'))}${btn('rx-open', t('몸의 반응 보기', 'Explore body response'), icon('pulse', 14) + t('몸의 반응', 'Body response'))}</div>`;
   }
   function create(host, st, actions, redraw) {

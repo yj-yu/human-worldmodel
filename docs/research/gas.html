@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>호흡교환율의 기억 · Retaining one exchange ratio</title>
+<style>
+:root{font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif;--ink:#163344;--muted:#4a6572;--rule:#c9dadc;--green:#006960;--rust:#af4819;--wash:#ebf5f3;background:#e6eeef;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--green);text-decoration-thickness:.07em;text-underline-offset:.17em}
+a:hover{color:var(--rust)}
+body>input{position:absolute;left:0;width:1px;height:1px;opacity:0}
+#kr:checked~article[lang=en],#en:checked~article[lang=ko]{display:none}
+nav,article{max-width:850px;margin:auto}
+nav,.folio,footer,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{padding:20px 4px}
+nav label{border-radius:6px;cursor:pointer;font-weight:600;padding:5px 12px}
+nav a{margin-right:auto;font-weight:600}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{background:var(--green);color:#fff}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en],a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+article[lang=ko]{word-break:keep-all;overflow-wrap:anywhere}
+section{background:#fff;border-radius:4px;margin:0 auto 28px;padding:38px clamp(22px,5vw,65px) 32px;box-shadow:0 6px 22px #193e4a0b}
+.folio,footer{font-size:.78rem;font-weight:600;color:var(--green)}
+.folio{padding-bottom:10px;border-bottom:2px solid var(--green);letter-spacing:.04em}
+footer{padding-top:10px;border-top:1px solid var(--rule);margin-top:1.5rem;color:var(--muted)}
+.folio span:last-child,footer span:last-child{white-space:nowrap}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,4.35vw,2.28rem);letter-spacing:-.04em;line-height:1.22;margin:1.1rem 0 .78rem;text-wrap:balance}
+h2{margin:1.45rem 0 .34rem;letter-spacing:-.02em;line-height:1.3;font-size:1.35rem}
+p{margin-top:.52rem}
+.lead{font-size:1.11rem;line-height:1.56;color:#274b5a}
+.formula,.note{margin:.85rem 0;background:var(--wash);padding:.62rem 1rem;border-left:3px solid var(--green)}
+.formula b{font:600 1.09rem/1.5 Georgia,serif;color:var(--green)}
+.formula p,.note p{margin:0}
+.legend{justify-content:center;font-weight:600;color:var(--green);font-size:.87rem;margin:.8rem auto 0;gap:2rem}
+.legend span:before{content:"";display:inline-block;width:23px;margin-right:6px;vertical-align:middle;border-top:3px solid}
+.legend span+span{color:var(--rust)}
+.legend span+span:before{border-top-style:dashed}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .axis{font-weight:600}
+.grid{stroke:var(--rule);stroke-width:1}
+.origin{stroke:var(--ink);stroke-width:1.2}
+.slow{color:var(--green)}
+.usual{color:var(--rust)}
+circle{fill:currentColor;stroke:white;stroke-width:1}
+.ci,.trace,.end{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.end{stroke-width:1.25}
+.trace.usual{stroke-dasharray:6 3}
+.forest{width:min(100%,620px);margin:.55rem auto 0}
+.forest text{font-size:15px}
+figcaption,.sources{font-size:.85rem;color:var(--muted);line-height:1.46}
+figcaption{margin-top:.34rem}
+table{margin:1rem 0 .5rem;width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.4;font-variant-numeric:tabular-nums}
+caption{font-weight:600;text-align:left;margin-bottom:.5rem}
+td,th{text-align:right;padding:.36rem .4rem;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+tbody th{font-weight:400}
+thead{color:var(--green);background:var(--wash)}
+td{white-space:nowrap}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:1rem;font-size:.91rem;font-weight:600;margin-top:1.15rem}
+.sources p{margin:.22em 0}
+@media screen and (max-width:870px){nav{padding-inline:17px}section{box-shadow:none}}
+@media screen and (max-width:625px){
+ :root{font-size:16px}
+ section{padding:22px 16px}
+ .plots{grid-template-columns:1fr;margin:auto;max-width:368px}
+ h1{font-size:1.64rem}
+ .forest text{font-size:18px}
+ nav{font-size:.85rem;gap:4px}
+ nav label{padding-inline:6px}
+ table{font-size:clamp(11px,3.1vw,14px)}
+ th,td{padding:.38rem .16rem}
+ caption{font-size:.88rem}
+ .actions{gap:.6rem}
+ .folio,footer{font-size:.74rem}
+}
+@page{size:A4;margin:15mm 17mm}
+@media print {
+ :root{font-size:12.3pt;line-height:1.43;background:#fff;print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{min-height:262mm;border-radius:0;padding:0;margin:0;box-shadow:none;display:flex;flex-direction:column;break-after:page}
+ section:last-child{break-after:auto}
+ h1{font-size:22pt;margin:.85rem 0 .55rem}
+ h2{font-size:14pt;margin-top:1rem}
+ section:first-child p{line-height:1.53}
+ .lead{font-size:13.3pt;line-height:1.43}
+ .formula,.note{margin:.6rem 0}
+ .forest{max-width:550px}
+ .sources{margin-bottom:1rem}
+ .legend{margin:.4rem 0 0}
+ footer{margin-top:auto}
+ .actions{margin-bottom:1rem}
+}
+
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:400;color:var(--ink)}
+section:nth-child(3) table:first-of-type tbody tr:nth-child(5) *{font-weight:600;color:var(--green)}
+section:nth-child(3) table:nth-of-type(2) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+section:first-child figure{max-width:632px}
+.sources{margin-top:.82rem}
+figure{max-width:595px;margin:1rem auto .3rem}
+figure text{font-size:14.5px}
+@media print{figure{max-width:540px;margin:.88rem auto .45rem}section h2{margin-top:1.24rem}.sources p{margin:.3rem 0}}
+@media screen and (max-width:500px){figure text{font-size:16px}.folio{font-size:.7rem}}
+</style></head>
+<body>
+<input type="radio" id="kr" name="edition" checked>
+<input type="radio" id="en" name="edition">
+<nav><a href="./">← HWM Research</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<article lang="ko"><section>
+<div class="folio"><span>연구 초안 27 · 동료 심사 전</span><span>결과 요약</span></div>
+<h1>첫 1분의 호흡교환율은 얼마나 오래 유용할까?</h1><p class="lead">한 번 측정한 호흡교환율로 이후의 이산화탄소 배출량을 추정할 때, 첫 측정값을 조금씩 덜 믿는 방법이 도움이 될까? 공개 자료 세 개에서 현재의 산소 섭취량을 알고 있다는 조건으로 비교했다.</p><p class="">측면 걷기 자료를 학습에 썼다. 걷기·탱고와 트레드밀 자료에는 다시 학습하지 않고 적용했다. 연속 기록 178개에서 보정에 쓴 분을 제외한 2,308분을 평가했다. 각 방법은 1분당 배출량을 얼마나 틀렸는지 절댓값으로 비교했다.</p><h2>세 번째 자료에서 순위가 바뀌었다</h2><figure><svg viewBox="0 0 480 147" role="img" aria-label="초기 비율 유지 대비 절대오차의 변화">
+<title>초기 비율 유지 대비 절대오차의 변화</title><path class="grid" d="M109.0 3v116"/><text x="109.0" y="139" text-anchor="middle">−20</text><path class="grid" d="M163.0 3v116"/><text x="163.0" y="139" text-anchor="middle">−10</text><path class="origin" d="M217.0 3v116"/><text x="217.0" y="139" text-anchor="middle">0</text><path class="grid" d="M271.0 3v116"/><text x="271.0" y="139" text-anchor="middle">10</text><path class="grid" d="M325.0 3v116"/><text x="325.0" y="139" text-anchor="middle">20</text><path class="grid" d="M379.0 3v116"/><text x="379.0" y="139" text-anchor="middle">30</text><path class="grid" d="M433.0 3v116"/><text x="433.0" y="139" text-anchor="middle">40</text><text class="axis" x="1" y="25">측면 걷기</text>
+        <g class="slow"><path class="ci" d="M152.5 20H216.8"/><path class="end" d="M152.5 15v10M216.8 15v10"/><circle cx="184.4" cy="20" r="6"/></g>
+        <text class="axis" x="478" y="25" text-anchor="end">−6.03</text><text class="axis" x="1" y="65">걷기·탱고</text>
+        <g class="slow"><path class="ci" d="M180.3 60H235.2"/><path class="end" d="M180.3 55v10M235.2 55v10"/><circle cx="206.9" cy="60" r="6"/></g>
+        <text class="axis" x="478" y="65" text-anchor="end">−1.87</text><text class="axis" x="1" y="105">트레드밀</text>
+        <g class="usual"><path class="ci" d="M208.0 100H413.4"/><path class="end" d="M208.0 95v10M413.4 95v10"/><circle cx="302.8" cy="100" r="6"/></g>
+        <text class="axis" x="478" y="105" text-anchor="end">+15.89</text></svg><figcaption>그림 1. 초기 비율을 매분 학습 평균 쪽으로 조정했을 때의 오차 변화(mL/min). 왼쪽은 개선이다. 선은 참가자 코드 단위로 재표집한 평균의 2.5~97.5백분위다.</figcaption></figure><p class="">평균 절대오차(MAE)가 줄어든 참가자 코드 수는 측면 걷기 19/24, 걷기·탱고 10/17, 트레드밀 3/6이었다. 트레드밀에서는 한 코드씩 제외해도 평균 오차가 7.70~20.45 mL/min 늘었다.</p><p class="note">시작값을 조정하는 방법은 세 자료 모두에서 학습 비율 하나만 쓰는 방법보다 평균 오차가 작았다. 그러나 더 단순한 비교 대상인 시작값 유지까지 일관되게 이겨야 한다는 사전 기준은 충족하지 못했다.</p><p class="">이 비교는 현재 산소 섭취량을 관측한 뒤의 추정이다. 다음 분을 미리 예측하는 과제는 4쪽에서 별도로 다룬다.</p>
+<footer><span>Human Worldmodel · Gas exchange</span><span>1 / 4</span></footer>
+</section><section>
+<div class="folio"><span>연구 초안 27 · 동료 심사 전</span><span>방법</span></div>
+<h1>측정과 예측의 경계를 먼저 정했다</h1><table><caption>표 1. 처음 1분은 보정에만 사용했다.</caption><thead><tr><th scope="col">단위</th><th scope="col">측면 걷기</th><th scope="col">걷기·탱고</th><th scope="col">트레드밀</th></tr></thead><tbody><tr><th scope="row">참가자 코드</th><td>24</td><td>17</td><td>6</td></tr>
+<tr><th scope="row">파일</th><td>51</td><td>17</td><td>41</td></tr>
+<tr><th scope="row">보정 횟수</th><td>84</td><td>42</td><td>52</td></tr>
+<tr><th scope="row">평가한 분</th><td>1,804</td><td>349</td><td>155</td></tr>
+</tbody></table><p class="">한 구간은 호흡 간격 8개 이상과 45초 이상을 확보한 1분 단위 기록이 연속된 부분이다. 파일이 바뀌거나 시간이 되돌아가거나 적격한 분이 끊기면 새로 보정했다. 구간마다 첫 1분의 배출량 C를 섭취량 U로 나눈 값 A를 얻었다. 두 기체의 단위는 mL/min이다.</p><div class="formula"><b>Ĉ = U × [r + (A − r) × λ<sup>h</sup>]</b><p class="">h는 보정 뒤 지난 분이다. λ가 0이면 학습 비율 r만 쓰고 1이면 A를 유지한다. 전체 측면 걷기 자료에서 r = 1.00424, λ = 0.95였다.</p></div><figure><svg viewBox="0 0 480 158" role="img" aria-label="시간에 따른 시작값의 가중치">
+<title>시간에 따른 시작값의 가중치</title><path class="grid" d="M48 130H468"/><text x="40" text-anchor="end" y="134">0%</text><path class="grid" d="M48 71.0H468"/><text x="40" text-anchor="end" y="75.0">50%</text><path class="grid" d="M48 12H468"/><text x="40" text-anchor="end" y="16">100%</text><text x="48.0" text-anchor="middle" y="151">0</text><text x="132.0" text-anchor="middle" y="151">5</text><text x="216.0" text-anchor="middle" y="151">10</text><text x="300.0" text-anchor="middle" y="151">15</text><text x="384.0" text-anchor="middle" y="151">20</text><text x="468.0" text-anchor="middle" y="151">25</text><path d="M48.00 12.00L64.80 17.90L81.60 23.51L98.40 28.83L115.20 33.89L132.00 38.69L148.80 43.26L165.60 47.60L182.40 51.72L199.20 55.63L216.00 59.35L232.80 62.88L249.60 66.24L266.40 69.43L283.20 72.45L300.00 75.33L316.80 78.07L333.60 80.66L350.40 83.13L367.20 85.47L384.00 87.70L400.80 89.81L417.60 91.82L434.40 93.73L451.20 95.55L468.00 97.27" class="trace slow"/><path d="M48.00 12.00L64.80 17.90L81.60 23.51L98.40 28.83L115.20 33.89L132.00 38.69L148.80 43.26L165.60 47.60L182.40 51.72L199.20 55.63L216.00 59.35L232.80 62.88L249.60 66.24L266.40 69.43L283.20 72.45L300.00 75.33L316.80 78.07L333.60 80.66L350.40 83.13L367.20 85.47L384.00 87.70L400.80 89.81L417.60 91.82L434.40 93.73L451.20 95.55L468.00 97.27V130H48Z" fill="#008b80" fill-opacity=".08"/><circle class="slow" cx="132.0" cy="38.69" r="5"/><text class="axis" x="127.0" y="28.69" text-anchor="end">77%</text><circle class="slow" cx="300.0" cy="75.33" r="5"/><text class="axis" x="295.0" y="65.33" text-anchor="end">46%</text><circle class="slow" cx="468.0" cy="97.27" r="5"/><text class="axis" x="463.0" y="87.27" text-anchor="end">28%</text></svg><figcaption>그림 2. 전체 개발 자료에서 정한 λ를 적용했다. 가로축은 첫 측정 뒤 경과한 분이다. 이 곡선은 모형에 부여한 가중치다.</figcaption></figure><p class="">측면 걷기는 코드 하나와 그 파일 전부를 뺀 뒤 매번 다시 학습했다. 절편 없는 가중 최소제곱으로 r을 얻고 0부터 1까지 0.01씩 늘려 학습 MAE가 가장 낮은 첫 λ를 택했다. 다른 두 자료에는 측면 걷기 전체로 학습한 식을 그대로 적용했다.</p>
+<footer><span>Human Worldmodel · Gas exchange</span><span>2 / 4</span></footer>
+</section><section>
+<div class="folio"><span>연구 초안 27 · 동료 심사 전</span><span>현재 분의 추정</span></div>
+<h1>어떤 비교 기준을 택하는가</h1><table><caption>표 2. 현재 산소 섭취량을 사용한 CO₂ 배출량 추정 MAE (mL/min)</caption><thead><tr><th scope="col">입력 규칙</th><th scope="col">측면 걷기</th><th scope="col">걷기·탱고</th><th scope="col">트레드밀</th></tr></thead><tbody><tr><th scope="row">기본 0.85</th><td>117.07</td><td>43.24</td><td>194.17</td></tr>
+<tr><th scope="row">학습 비율</th><td>71.74</td><td>51.06</td><td>457.36</td></tr>
+<tr><th scope="row">직전 산소 포함</th><td>67.44</td><td>51.18</td><td>419.75</td></tr>
+<tr><th scope="row">첫 비율 유지</th><td>67.07</td><td>32.83</td><td>169.17</td></tr>
+<tr><th scope="row">가중치 감소</th><td>61.04</td><td>30.96</td><td>185.06</td></tr>
+<tr><th scope="row">매분 새로 측정</th><td>36.59</td><td>17.13</td><td>106.36</td></tr>
+</tbody></table><p class="">¹ 마지막 행만 매분 직전 분의 CO₂ 측정값을 새로 받는다. 첫 측정만 쓸 때와 정보량이 다르다. 반면 직전 산소량을 더한 기존 식은 기록 중 CO₂를 전혀 보지 않는다.</p><h2>분을 나누는 시점이 결과에 미친 영향</h2><table><caption>표 3. 가중치 감소 − 비교 기준 (mL/min). 아래 두 행은 첫 비율 유지와 비교했다.</caption><thead><tr><th scope="col">오차 변화</th><th scope="col">측면 걷기</th><th scope="col">걷기·탱고</th><th scope="col">트레드밀</th></tr></thead><tbody><tr><th scope="row">학습 비율 대비</th><td>−10.70</td><td>−20.09</td><td>−272.30</td></tr>
+<tr><th scope="row">첫 비율 대비</th><td>−6.03</td><td>−1.87</td><td>+15.89</td></tr>
+<tr><th scope="row">경계 +30초</th><td>−6.33</td><td>+1.44</td><td>+9.95</td></tr>
+<tr><th scope="row">호흡별 등가중</th><td>−7.31</td><td>−1.36</td><td>+15.37</td></tr>
+</tbody></table><p class="">첫 두 행은 같은 표본에서 비교 기준만 다르다. 분의 경계를 30초 미루면 어떤 분이 보정값이 되는지도 달라진다. 두 번째 자료에서는 첫 비율 유지 대비 작은 이득이 사라졌다. 각 호흡에 같은 가중치를 준 경우에는 원래 세 분석 모두의 방향이 유지됐다.</p><p class="note">코드마다 같은 가중치를 주고 그 안에서 파일별, 다시 평가 구간별로 나눴다. 두 비교 모두 평균 오차를 줄이고 각 자료에서 과반의 코드를 개선해야 한다는 기준을 미리 정했다.</p>
+<footer><span>Human Worldmodel · Gas exchange</span><span>3 / 4</span></footer>
+</section><section>
+<div class="folio"><span>연구 초안 27 · 동료 심사 전</span><span>예측과 한계</span></div>
+<h1>측정하기 전에 다음 분을 알 수 있을까?</h1><p class="">별도 예측식은 직전 분의 U와 C만 입력받는다. 측면 걷기 전체에서 학습한 식은 0.489 U + 0.518 C였다. 다음 분의 U를 사용한 표 2와는 다른 질문이다.</p><table><caption>표 4. 1분 후 CO₂ 배출량의 MAE (mL/min)와 개선한 코드 수</caption><thead><tr><th scope="col">예측 규칙</th><th scope="col">측면 걷기</th><th scope="col">걷기·탱고</th><th scope="col">트레드밀</th></tr></thead><tbody><tr><th scope="row">직전 값</th><td>148.83</td><td>64.30</td><td>338.28</td></tr>
+<tr><th scope="row">학습식</th><td>147.69</td><td>66.87</td><td>333.48</td></tr>
+<tr><th scope="row">개선한 코드</th><td>15/24</td><td>6/17</td><td>2/6</td></tr>
+</tbody></table><p class="">트레드밀에서 평균 오차가 줄었지만 개선된 코드는 여섯 개 중 두 개뿐이었다. 두 걷기 자료에서도 평균 효과의 방향이 달랐다. 가상 인체의 기본 CO₂ 추정은 기존처럼 0.85 U로 뒀다.</p><p class="note">반면 산소 섭취량이 직전 분보다 20% 이상 오른 구간에서는 직전 산소량을 추가한 식의 오차가 학습 비율만 쓸 때보다 세 자료 모두 줄었다. 상승을 분류하려면 현재 산소량을 알아야 하므로 이 부차적 결과로 미래의 상승을 예측할 수는 없다.</p><h2>해석 범위</h2><p class="">처음 두 자료의 기존 성능은 이미 알고 있었다. 새 식의 평가 기준은 세 번째 자료의 결과를 계산하기 전에 저장했다. 연구진과 측정 장비가 일부 겹치며, 참가자 중복 여부는 알 수 없다. 자료 사이에 사람을 연결하지 않았다.</p><p class="">그림 1은 모형을 다시 학습하지 않고 코드별 오차 차이를 1만 번 재표집한 기술 통계다. 이 오차는 가상 인체 전체나 특정 개인의 호흡, 혈중 기체, 적혈구 이동의 정확도를 나타내지 않는다.</p><div class="sources"><p>분 단위로 재분석한 공개 자료 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p><p><a href="https://doi.org/10.60895/redata/gxgohs">Biancardi, Bona &amp; Parada · REDATA · 2025</a> · <a href="https://doi.org/10.60895/redata/mzjkha">Torres, Biancardi &amp; Fábrica · REDATA · 2025</a> · <a href="https://doi.org/10.17632/vmwrtj29kr.1">Biancardi et al. · Mendeley Data v1 · 2020</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/289e495b006aa425600cd4202635f090133b869d/tools/evidence/GAS_EXCHANGE_PROTOCOL.md">첫 계획</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/250aa139d430daed82f0bd385cda4c734db65392/tools/evidence/ANCHOR_GAS_PROTOCOL.md">추가 계획</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/a15ab00d/tools/evidence/GAS_EXCHANGE.md">첫 결과</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/d0780752/tools/evidence/ANCHOR_GAS.md">상세 표·방법</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/d0780752/tools/evidence/anchor_gas.py">코드</a></p></div><div class="actions"><a href="../#world/gas">한 호흡을 3D로</a><a href="../#world/gas/transit">폐 모세혈관 통과</a></div>
+<footer><span>Human Worldmodel · Gas exchange</span><span>4 / 4</span></footer>
+</section></article>
+<article lang="en"><section>
+<div class="folio"><span>Research draft 27 · Before peer review</span><span>Findings</span></div>
+<h1>How long does the first minute’s exchange ratio help?</h1><p class="lead">If current oxygen uptake is available, can we estimate carbon dioxide output from one earlier measurement? We compared retaining the initial exchange ratio with gradually reducing its weight in three public datasets.</p><p class="">Lateral walking was used for development. We transferred the fit unchanged to walking and tango, then to treadmill locomotion. We evaluated 2,308 minutes following 178 calibrations. Each error is the absolute difference between estimated and observed output.</p><h2>The ranking reversed in the third dataset</h2><figure><svg viewBox="0 0 480 147" role="img" aria-label="Change in absolute error versus retaining the starting ratio">
+<title>Change in absolute error versus retaining the starting ratio</title><path class="grid" d="M109.0 3v116"/><text x="109.0" y="139" text-anchor="middle">−20</text><path class="grid" d="M163.0 3v116"/><text x="163.0" y="139" text-anchor="middle">−10</text><path class="origin" d="M217.0 3v116"/><text x="217.0" y="139" text-anchor="middle">0</text><path class="grid" d="M271.0 3v116"/><text x="271.0" y="139" text-anchor="middle">10</text><path class="grid" d="M325.0 3v116"/><text x="325.0" y="139" text-anchor="middle">20</text><path class="grid" d="M379.0 3v116"/><text x="379.0" y="139" text-anchor="middle">30</text><path class="grid" d="M433.0 3v116"/><text x="433.0" y="139" text-anchor="middle">40</text><text class="axis" x="1" y="25">Lateral</text>
+        <g class="slow"><path class="ci" d="M152.5 20H216.8"/><path class="end" d="M152.5 15v10M216.8 15v10"/><circle cx="184.4" cy="20" r="6"/></g>
+        <text class="axis" x="478" y="25" text-anchor="end">−6.03</text><text class="axis" x="1" y="65">Walk/tango</text>
+        <g class="slow"><path class="ci" d="M180.3 60H235.2"/><path class="end" d="M180.3 55v10M235.2 55v10"/><circle cx="206.9" cy="60" r="6"/></g>
+        <text class="axis" x="478" y="65" text-anchor="end">−1.87</text><text class="axis" x="1" y="105">Treadmill</text>
+        <g class="usual"><path class="ci" d="M208.0 100H413.4"/><path class="end" d="M208.0 95v10M413.4 95v10"/><circle cx="302.8" cy="100" r="6"/></g>
+        <text class="axis" x="478" y="105" text-anchor="end">+15.89</text></svg><figcaption>Figure 1. Change in MAE after discounting the initial ratio, in mL/min. Left favors discounting. Bars span the 2.5th to 97.5th percentiles of resampled code means.</figcaption></figure><p class="">Discounting reduced mean absolute error (MAE) for 19/24 codes in lateral walking, 10/17 in walking and tango, and 3/6 on a treadmill. The average treadmill error increased by 7.70–20.45 mL/min after deleting any one code effect.</p><p class="note">Discounting beat a training-only ratio on mean error in each release. It failed the prespecified requirement to also beat the simpler rule of retaining the initial ratio consistently.</p><p class="">This comparison conditions on measured oxygen uptake in the target minute. Page 4 addresses prediction before that minute begins.</p>
+<footer><span>Human Worldmodel · Gas exchange</span><span>1 / 4</span></footer>
+</section><section>
+<div class="folio"><span>Research draft 27 · Before peer review</span><span>Design</span></div>
+<h1>Which measurements are available?</h1><table><caption>Table 1. Each first minute served only for calibration.</caption><thead><tr><th scope="col">Unit</th><th scope="col">Lateral</th><th scope="col">Walk/tango</th><th scope="col">Treadmill</th></tr></thead><tbody><tr><th scope="row">Codes</th><td>24</td><td>17</td><td>6</td></tr>
+<tr><th scope="row">Files</th><td>51</td><td>17</td><td>41</td></tr>
+<tr><th scope="row">Calibrations</th><td>84</td><td>42</td><td>52</td></tr>
+<tr><th scope="row">Minutes scored</th><td>1,804</td><td>349</td><td>155</td></tr>
+</tbody></table><p class="">Each run contains consecutive minutes covering at least 45 seconds with eight or more eligible breath intervals per minute. A new file, a clock restart or a missing minute resets calibration. A is the first minute’s CO₂ output C divided by O₂ uptake U, both in mL/min.</p><div class="formula"><b>Ĉ = U × [r + (A − r) × λ<sup>h</sup>]</b><p class="">h counts minutes since calibration. λ = 0 uses the fitted ratio r and λ = 1 retains A. The full lateral fit gave r = 1.00424 and λ = 0.95.</p></div><figure><svg viewBox="0 0 480 158" role="img" aria-label="Weight of the initial ratio by elapsed minute">
+<title>Weight of the initial ratio by elapsed minute</title><path class="grid" d="M48 130H468"/><text x="40" text-anchor="end" y="134">0%</text><path class="grid" d="M48 71.0H468"/><text x="40" text-anchor="end" y="75.0">50%</text><path class="grid" d="M48 12H468"/><text x="40" text-anchor="end" y="16">100%</text><text x="48.0" text-anchor="middle" y="151">0</text><text x="132.0" text-anchor="middle" y="151">5</text><text x="216.0" text-anchor="middle" y="151">10</text><text x="300.0" text-anchor="middle" y="151">15</text><text x="384.0" text-anchor="middle" y="151">20</text><text x="468.0" text-anchor="middle" y="151">25</text><path d="M48.00 12.00L64.80 17.90L81.60 23.51L98.40 28.83L115.20 33.89L132.00 38.69L148.80 43.26L165.60 47.60L182.40 51.72L199.20 55.63L216.00 59.35L232.80 62.88L249.60 66.24L266.40 69.43L283.20 72.45L300.00 75.33L316.80 78.07L333.60 80.66L350.40 83.13L367.20 85.47L384.00 87.70L400.80 89.81L417.60 91.82L434.40 93.73L451.20 95.55L468.00 97.27" class="trace slow"/><path d="M48.00 12.00L64.80 17.90L81.60 23.51L98.40 28.83L115.20 33.89L132.00 38.69L148.80 43.26L165.60 47.60L182.40 51.72L199.20 55.63L216.00 59.35L232.80 62.88L249.60 66.24L266.40 69.43L283.20 72.45L300.00 75.33L316.80 78.07L333.60 80.66L350.40 83.13L367.20 85.47L384.00 87.70L400.80 89.81L417.60 91.82L434.40 93.73L451.20 95.55L468.00 97.27V130H48Z" fill="#008b80" fill-opacity=".08"/><circle class="slow" cx="132.0" cy="38.69" r="5"/><text class="axis" x="127.0" y="28.69" text-anchor="end">77%</text><circle class="slow" cx="300.0" cy="75.33" r="5"/><text class="axis" x="295.0" y="65.33" text-anchor="end">46%</text><circle class="slow" cx="468.0" cy="97.27" r="5"/><text class="axis" x="463.0" y="87.27" text-anchor="end">28%</text></svg><figcaption>Figure 2. Weight on the starting ratio versus minutes since calibration, using the full development fit. The curve is a property of the rule.</figcaption></figure><p class="">We refit after excluding a complete lateral code and all its files. Weighted least squares through zero gave r. The smallest λ minimizing training MAE was selected on the 0 to 1 grid in steps of 0.01. Both transfers used the full lateral fit without retuning.</p>
+<footer><span>Human Worldmodel · Gas exchange</span><span>2 / 4</span></footer>
+</section><section>
+<div class="folio"><span>Research draft 27 · Before peer review</span><span>Current minute</span></div>
+<h1>The choice of comparator matters</h1><table><caption>Table 2. MAE of CO₂ estimates given current O₂ uptake (mL/min)</caption><thead><tr><th scope="col">Rule</th><th scope="col">Lateral</th><th scope="col">Walk/tango</th><th scope="col">Treadmill</th></tr></thead><tbody><tr><th scope="row">Fixed 0.85</th><td>117.07</td><td>43.24</td><td>194.17</td></tr>
+<tr><th scope="row">Fitted ratio</th><td>71.74</td><td>51.06</td><td>457.36</td></tr>
+<tr><th scope="row">O₂ history</th><td>67.44</td><td>51.18</td><td>419.75</td></tr>
+<tr><th scope="row">Retain A</th><td>67.07</td><td>32.83</td><td>169.17</td></tr>
+<tr><th scope="row">Discount A</th><td>61.04</td><td>30.96</td><td>185.06</td></tr>
+<tr><th scope="row">New reading¹</th><td>36.59</td><td>17.13</td><td>106.36</td></tr>
+</tbody></table><p class="">¹ Only the last rule gets a fresh CO₂ observation from the preceding minute at every step. The earlier O₂ history rule uses no measured CO₂ during evaluation.</p><h2>Moving the minute boundaries</h2><table><caption>Table 3. Discount minus comparator (mL/min). Both sensitivity rows use retained A.</caption><thead><tr><th scope="col">Δ MAE</th><th scope="col">Lateral</th><th scope="col">Walk/tango</th><th scope="col">Treadmill</th></tr></thead><tbody><tr><th scope="row">vs. fitted ratio</th><td>−10.70</td><td>−20.09</td><td>−272.30</td></tr>
+<tr><th scope="row">vs. retained A</th><td>−6.03</td><td>−1.87</td><td>+15.89</td></tr>
+<tr><th scope="row">Start +30 s</th><td>−6.33</td><td>+1.44</td><td>+9.95</td></tr>
+<tr><th scope="row">Equal breaths</th><td>−7.31</td><td>−1.36</td><td>+15.37</td></tr>
+</tbody></table><p class="">The first two rows change only the comparator. Shifting boundaries by 30 s also changes which minute supplies the baseline. The small advantage in walking and tango reversed. Weighting breaths equally preserved all three primary directions.</p><p class="note">Each code received equal weight, split equally among files, then among targets within a file. Both comparisons had to reduce MAE and help a strict majority of codes in every release.</p>
+<footer><span>Human Worldmodel · Gas exchange</span><span>3 / 4</span></footer>
+</section><section>
+<div class="folio"><span>Research draft 27 · Before peer review</span><span>Prediction and limits</span></div>
+<h1>What can be known a minute ahead?</h1><p class="">The separate forecast uses only preceding U and C. The full lateral fit gave 0.489 U + 0.518 C. Table 2 answers a different question because it observes U in the target minute.</p><table><caption>Table 4. One-minute CO₂ forecast MAE (mL/min) and codes helped</caption><thead><tr><th scope="col">Rule</th><th scope="col">Lateral</th><th scope="col">Walk/tango</th><th scope="col">Treadmill</th></tr></thead><tbody><tr><th scope="row">Carry CO₂</th><td>148.83</td><td>64.30</td><td>338.28</td></tr>
+<tr><th scope="row">Forecast</th><td>147.69</td><td>66.87</td><td>333.48</td></tr>
+<tr><th scope="row">Codes helped</th><td>15/24</td><td>6/17</td><td>2/6</td></tr>
+</tbody></table><p class="">Mean error fell on the treadmill, but only two of six codes benefited. Even the two walking datasets disagree on the direction of the average effect. The simulator retains 0.85 U for current CO₂.</p><p class="note">In the secondary analysis of oxygen uptake rises of at least 20%, adding preceding uptake improved on the fitted ratio in all three datasets. Identifying a rise requires target-minute oxygen uptake. This result cannot forecast a rise.</p><h2>Scope</h2><p class="">Earlier scores were known for the first two releases. We recorded the new test rule before scoring the third. Investigators and equipment overlap. Participants might overlap too. No records were linked across releases.</p><p class="">Figure 1 summarizes 10,000 resamples of code effects without refitting. These errors do not measure end-to-end accuracy of the virtual body, individual breathing, blood gases or red cell motion.</p><div class="sources"><p>Open data reanalyzed by minute · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p><p><a href="https://doi.org/10.60895/redata/gxgohs">Biancardi, Bona &amp; Parada · REDATA · 2025</a> · <a href="https://doi.org/10.60895/redata/mzjkha">Torres, Biancardi &amp; Fábrica · REDATA · 2025</a> · <a href="https://doi.org/10.17632/vmwrtj29kr.1">Biancardi et al. · Mendeley Data v1 · 2020</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/289e495b006aa425600cd4202635f090133b869d/tools/evidence/GAS_EXCHANGE_PROTOCOL.md">First plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/250aa139d430daed82f0bd385cda4c734db65392/tools/evidence/ANCHOR_GAS_PROTOCOL.md">Extension</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/a15ab00d/tools/evidence/GAS_EXCHANGE.md">First study</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/d0780752/tools/evidence/ANCHOR_GAS.md">Full tables</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/d0780752/tools/evidence/anchor_gas.py">Code</a></p></div><div class="actions"><a href="../#world/gas">One breath in 3D</a><a href="../#world/gas/transit">Pulmonary transit</a></div>
+<footer><span>Human Worldmodel · Gas exchange</span><span>4 / 4</span></footer>
+</section></article>
+</body></html>

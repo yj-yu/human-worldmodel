@@ -1,6 +1,6 @@
 # How long should a model remember a measured respiratory exchange ratio?
 
-[Analysis plan before new estimation](https://github.com/yj-yu/human-worldmodel/blob/250aa139d430daed82f0bd385cda4c734db65392/tools/evidence/ANCHOR_GAS_PROTOCOL.md) · [First experiment](GAS_EXCHANGE.md) · [Reader](treadmill_gas.py) · [Estimator](anchor_gas.py) · [All aggregate results](anchor_gas_results.json) · [Tests](../../tests/test_anchor_gas.py)
+[Bilingual research draft](../../docs/research/gas.html) · [Analysis plan before new estimation](https://github.com/yj-yu/human-worldmodel/blob/250aa139d430daed82f0bd385cda4c734db65392/tools/evidence/ANCHOR_GAS_PROTOCOL.md) · [First experiment](GAS_EXCHANGE.md) · [Reader](treadmill_gas.py) · [Estimator](anchor_gas.py) · [All aggregate results](anchor_gas_results.json) · [Tests](../../tests/test_anchor_gas.py)
 
 **A single measured starting ratio helped against the fitted global ratio.
 Learning to forget it did not consistently help against keeping it.**

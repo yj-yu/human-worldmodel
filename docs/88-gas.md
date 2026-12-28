@@ -1,6 +1,6 @@
 # 한 번 숨쉴 때 이동하는 산소와 이산화탄소
 
-[기체 교환 열기](https://yj-yu.github.io/human-worldmodel/#world/gas) · [기체 교환 검증](../tools/evidence/GAS_EXCHANGE.md) · [검증 전 계획](../tools/evidence/GAS_EXCHANGE_PROTOCOL.md) · [출처 목록](15-source-index.md) · [전신 반응](86-body-response.md)
+[기체 교환 열기](https://yj-yu.github.io/human-worldmodel/#world/gas) · [한·영 연구 초안](research/gas.html) · [기체 교환 검증](../tools/evidence/GAS_EXCHANGE.md) · [검증 전 계획](../tools/evidence/GAS_EXCHANGE_PROTOCOL.md) · [출처 목록](15-source-index.md) · [전신 반응](86-body-response.md)
 
 ## 한 호흡을 살펴보기
 
@@ -62,5 +62,6 @@
 ```bash
 node tests/world_gas.cjs
 node tests/world_gas_mesh.cjs
+python tools/evidence/gas_paper.py --check
 python -m pytest -q tests/test_mouth_gas.py tests/test_anchor_gas.py tests/test_source_index.py
 ```

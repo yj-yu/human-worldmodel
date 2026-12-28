@@ -165,7 +165,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "flow.html", reports / "night.html", reports / "turn.html",
         reports / "nocturnal.html", reports / "daytime.html", reports / "achilles.html",
         reports / "hand.html", reports / "oxygen.html", reports / "thermal.html",
-        reports / "scapula.html", reports / "void.html", reports / "index.html",
+        reports / "scapula.html", reports / "void.html", reports / "gas.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -3468,6 +3468,12 @@ def test_whole_body_gas_tracks_one_cycle_and_keeps_scale_changes_local(staged_pa
     before = page.text_content("#w-events")
     first = gas()
     assert first["minute"] == 45 and first["render"]["backend"] == "cpu"
+    assert page.locator('#w-gasBoard a[href="./research/gas.html"]').is_visible()
+    assert first["micro"] and first["mode"] == "cell"
+    tap("expand")
+    page.wait_for_function("document.querySelector('#wga-field').clientWidth > 1300")
+    tap("expand")
+    page.wait_for_function("document.querySelector('#wga-field').clientWidth < 1100")
     assert first["row"]["flow"]["uptake"] == pytest.approx(40.46364)
     assert first["row"]["outside"] == []
     tap("ga-profile")

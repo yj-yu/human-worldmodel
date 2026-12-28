@@ -71733,3 +71733,19 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #w-gas[data-mode=transit] #wga-controls [data-w=ga-start]{display:flex}
  #w-gas[data-mode=transit] #wga-volume small{display:none}
 }
+
+/* In the expanded view the micro camera can use the space normally
+   occupied by the two side panels. Keep the sweep and controls legible. */
+@media(min-width:941px){
+ #hwm-world[data-expanded=true][data-gas=true] #w-frame.w-frame:has(#w-gas[data-micro=true]){
+  left:max(18px,calc((100% - 1560px)/2));right:max(18px,calc((100% - 1560px)/2))
+ }
+}
+@container(min-width:1110px){
+ #wga-top{padding-inline:16px}
+ #wga-controls,#wga-dock .wga-row{font-size:14px;gap:10px}
+ #wga-controls button,#wga-top button{min-height:34px}
+ #wga-controls .wga-tool,#wga-top .wga-tool{width:38px}
+ #wga-dock{padding-inline:18px}
+ #wga-micro,#wga-bar,#wga-bottom small,#wga-legend,#wga-tip{font-size:14px}
+}

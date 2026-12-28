@@ -203,3 +203,31 @@ def test_consistency_requires_each_mean_and_strict_majority_for_both_controls():
     assert not gas.consistent(summary)
     summary["walk"]["all"]["discount_minus_initial"] = {"mean": -1, "improved": 3}
     assert not gas.consistent(summary)
+
+
+def test_bilingual_exchange_draft_uses_only_reviewed_aggregate_scores():
+    from tools.evidence import gas_paper as draft
+
+    a, b = draft.load()
+    html = draft.PAPER.read_text(encoding="utf-8")
+    assert html == draft.render()
+    assert "<script" not in html and "default-src 'none'" in html and "noindex" in html
+    assert 'href="gas.html"' in draft.PAPER.with_name("index.html").read_text(encoding="utf-8")
+    assert not b["consistent"]
+    assert sum(b["main"][k]["sequences"] for k in draft.SAMPLES) == 178
+    assert sum(b["main"][k]["all"]["pairs"] for k in draft.SAMPLES) == 2308
+    for lang in ("ko", "en"):
+        edition = html.split(f'<article lang="{lang}">')[1].split("</article>")[0]
+        assert edition.count("<section>") == 4 and edition.count("<table>") == 4
+        assert edition.count('role="img"') == 2 and "2,308" in edition
+        for plan in (a["plan"], b["plan"]):
+            assert "/blob/" + plan + "/" in edition
+        for key in draft.SAMPLES:
+            scores = b["main"][key]["all"]
+            assert draft.sign(scores["discount_minus_initial"]["mean"]) in edition
+            assert draft.sign(scores["discount_minus_ratio"]["mean"]) in edition
+            for method in ("ratio", "discount", "initial", "carry", "forecast", "recent", "lag", "fixed"):
+                assert draft.num(scores["errors"][method]["mae"]) in edition
+        assert 'href="../#world/gas"' in edition and 'href="../#world/gas/transit"' in edition
+        for src in b["source"].values():
+            assert "https://doi.org/" + src["doi"] in edition
