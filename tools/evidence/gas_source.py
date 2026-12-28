@@ -73,7 +73,7 @@ def read(path: Path, name: str):
     return files
 
 
-def reduce_files(files, *, offset=0, equal=False, expired=False):
+def reduce_files(files, *, offset=0, equal=False, expired=False, anchors=False):
     """Aggregate adjacent bins on the source clock. End time owns each breath.
 
     Keys are only for grouped validation. O₂ and CO₂ fractions are percentages,
@@ -142,6 +142,7 @@ def reduce_files(files, *, offset=0, equal=False, expired=False):
                 acc += [1, dt, w, w * u, w * c, v, v * fo, v * fc]
             counts["bins"] += len(bins)
             series = {}
+            anchor = None
             for idx, (n, coverage, weight, u, c, ve, fo, fc) in bins.items():
                 if n < 8:
                     counts["few"] += 1
@@ -160,10 +161,18 @@ def reduce_files(files, *, offset=0, equal=False, expired=False):
                 series[idx] = state
                 if idx - 1 not in series:
                     counts["isolated"] += 1
+                    anchor = (idx, *state[:2])
                 else:
-                    pairs.append((code, file, *series[idx - 1][:2], *state))
+                    pair = (code, file, *series[idx - 1][:2], *state)
+                    if anchors:
+                        # Reset at every missing bin. Do not infer contiguity by
+                        # comparing fluxes, which may repeat exactly after a gap.
+                        start, first_u, first_c = anchor
+                        pair += (idx - start, first_u, first_c)
+                    pairs.append(pair)
     counts["pairs"] = len(pairs)
-    rows = np.array(pairs, dtype=FIELDS)
+    more = [("h", "i4"), ("first_u", "f8"), ("first_c", "f8")] if anchors else []
+    rows = np.array(pairs, dtype=FIELDS + more)
     counts["paired_codes"] = len(np.unique(rows["code"]))
     counts["paired_files"] = len(np.unique(rows["file"]))
     assert (
