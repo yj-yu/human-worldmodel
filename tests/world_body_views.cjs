@@ -130,6 +130,11 @@ for (const [utterance, key, steps] of [
   ['배뇨 전 방광을 보여 줘', 'tract', ['tract-before', 'tract-bladder']],
   ['Zoom in on the kidney', 'tract', ['tract-kidney']],
   ['실시간 전신 보여줘', 'state', ['mv-open']],
+  ['두 전신 비교 보여줘', 'state', ['mv-open', 'mv-duo-open']],
+  ['전신 비교해줘', 'state', ['mv-open', 'mv-duo-open']],
+  ['Compare walking speeds', 'state', ['mv-open', 'mv-duo-open']],
+  ['휴식과 비교해줘', 'state', ['mv-open', 'mv-duo-omit']],
+  ['Compare with rest', 'state', ['mv-open', 'mv-duo-omit']],
   ['Show body in motion', 'state', ['mv-open']],
   ['심박수 회복 보여줘', 'state', ['rt-open']],
   ['운동 후 회복 비교해줘', 'state', ['rt-open']],
@@ -225,6 +230,10 @@ for (const [utterance, text] of [
   ['5분 걷고 10분 뒤 3분 달리고 전신 움직임 보여줘', '5분 걷고 10분 뒤 3분 달리고'],
   ['walk 5 minutes and then show live motion', 'walk 5 minutes'],
 ]) assert.deepEqual(camera(utterance), {text, view:{key:'state',steps:['mv-open']}});
+for (const [phrase, text, step] of [
+  ['시속 5km로 5분 걷고 두 전신 비교', '시속 5km로 5분 걷고', 'mv-duo-open'],
+  ['walk 5 minutes and then compare with rest', 'walk 5 minutes', 'mv-duo-omit'],
+]) assert.deepEqual(camera(phrase), {text, view:{key:'state',steps:['mv-open',step]}});
 for (const [phrase, text, id] of [
   ['시속 5km로 5분 걷고 오른쪽 가자미근을 추적해줘', '시속 5km로 5분 걷고', 'FJ1437'],
   ['walk 5 minutes then follow the right soleus', 'walk 5 minutes', 'FJ1437'],

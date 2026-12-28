@@ -997,6 +997,8 @@
     ['state', ['readout-water'], '수분지표|수분균형지표|수분수지|hydration readings|water balance readings'],
     ['state', ['readout-cooling'], '발한지표|땀지표|열지표|냉각지표|sweat readings|cooling readings'],
     ['state', ['readout-sleep'], '수면지표|커피지표|카페인지표|sleep readings|sleep signals'],
+    ['state', ['mv-open','mv-duo-open'], '전신비교|두전신비교|보행비교|보행속도비교|전신속도비교|걷기비교|달리기비교|걸음비교|두몸비교|두전신|body comparison|walking comparison|compare motion|compare walking|compare speeds|compare both bodies|compare two bodies|compare walking speeds'],
+    ['state', ['mv-open','mv-duo-omit'], '휴식과비교|걷지않은경우와비교|운동없이비교|쉬었을때와비교|compare with rest|compare against rest|compare to rest|without exercise'],
     ['state', ['mv-open'], '실시간전신|실시간움직임|실시간동작|전신동작|보행동작|운동동작|전신움직임|초단위재생|초단위동작|초단위전신|걷는모습|달리는모습|body in motion|live body|body motion|live motion|walk in real time|real time motion|real-time motion'],
     ['state', ['rt-open'], '회복|운동후회복|심폐회복|회복비교|운동후회복비교|심박회복|심박수회복|회복곡선|recovery|recovery curves|exercise recovery|post exercise recovery|heart rate recovery|compare recovery'],
     ['state', ['dp-open'], '깊이|깊이탐색|몸속깊이|심장깊이|전신깊이|가슴깊이|깊이별구조|body depth|depth view|heart depth|depth explorer'],
@@ -1113,7 +1115,8 @@
         .replace(/ on the body(?: please)?$/, '');
       const together = clean !== clause;
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
-      const direct = bodyNames.get(clean.replace(/ /g, '')) ?? bodyNames.get(clean);
+      const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
+      const direct = bodyNames.get(short) ?? bodyNames.get(clean);
       const bare = ['ga-open', 'tu-open', 'ol-open', 'rt-open', 'mv-open'].includes(direct?.steps[0]) ? direct : null;
       const tracking = clean.replace(/ /g, '').match(/^([가-힣]+?)(?:을|를)?(?:추적해|따라가)(?:줘|주세요)?$/u) ||
         clean.match(/^(?:please )?(?:follow|track) (?:the )?([a-z ]+?)(?: please)?$/);
@@ -3448,7 +3451,7 @@
                 '#world/perfusion',
                 '#world/oxygen',
                 '#world/response', '#world/label',
-                '#world/void', '#world/recovery', '#world/motion',
+                '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare',
                 ...S.GasView.routes, ...S.TubuleView.routes,
                 '#world/thermal',
                 '#world/thermal/fan',
@@ -3580,7 +3583,7 @@
     }
     function homeHash() {
       const motion = stage?.liveState();
-      const followed = motion?.support
+      const followed = motion?.comparison ? 'compare' : motion?.support
         ? 'foot/' + (motion.support.side === 'R' ? 'right' : 'left') + (motion.support.prediction ? '/predict' : '')
         : motion?.following?.key;
       const next = S.DepthView.active(st) ? S.DepthView.link(st) : S.OralView.active(st) ? '#world/label' : S.TubuleView.active(st) ? S.TubuleView.link(st) : S.GasView.active(st) ? S.GasView.link(st) : S.LiveMotionView.active(st) ? '#world/motion' + (followed ? '/' + followed : '') : S.WalkReturnView.active(st) ? '#world/recovery' : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
@@ -3628,7 +3631,7 @@
               '#world/perfusion',
               '#world/oxygen',
               '#world/response', '#world/label',
-              '#world/void', '#world/recovery', '#world/motion',
+              '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare',
               ...S.GasView.routes, ...S.TubuleView.routes,
               '#world/thermal',
               '#world/thermal/fan',
@@ -3691,7 +3694,9 @@
           if (!S.LiveMotionView.active(st)) command('mv-open');
           const motion = stage.liveState();
           const current = motion?.following?.key;
-          if (side) {
+          if (system === 'motion/compare') {
+            if (!motion?.comparison) command('mv-duo-open');
+          } else if (side) {
             if (side !== motion?.support?.side) command('mv-sole-' + side);
             const lab = system.endsWith('/predict');
             if (lab !== !!stage.liveState()?.support?.prediction) command(lab ? 'mv-pf-lab' : 'mv-pf-plate');
@@ -3700,6 +3705,7 @@
             command('mv-pick-' + site);
           } else if (!site && current) command('mv-unfollow');
           else if (!site && motion?.support) command('mv-foot-off');
+          else if (!site && motion?.comparison) command('mv-duo-close');
         } else if (system === 'recovery') {
           if (!S.WalkReturnView.active(st)) command('rt-open');
         } else if (system === 'void') {
@@ -3796,5 +3802,5 @@
           : null,
     };
   }
-  S.World = Object.freeze({ create, bodyRequest, bodyMinute });
+  S.World = Object.freeze({ create, bodyRequest, bodyMinute, flags });
 })(globalThis);

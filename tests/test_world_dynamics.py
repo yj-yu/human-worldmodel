@@ -126,6 +126,10 @@ def test_paired_playback_matches_raster_picks_and_recovers_from_late_workers() -
     subprocess.run(["node", str(Path(__file__).with_name("world_body_playback.cjs"))], check=True, timeout=60)
 
 
+def test_shared_day_motion_counterfactual_matches_its_two_independent_renderers() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_motion_compare.cjs"))], check=True, timeout=90)
+
+
 def test_motion_playback_matches_moving_vertices_palette_and_picking() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_motion_playback.cjs"))], check=True, timeout=90)
 

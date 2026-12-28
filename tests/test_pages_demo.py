@@ -3655,6 +3655,99 @@ def test_world_motion_reuses_the_same_day_clock_on_each_layer(staged_page):
     assert not [url for url in requests if not url.startswith(f"blob:{base}")]
 
 
+def test_world_replays_two_paces_at_one_time_and_can_remove_only_the_effort(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 873})
+    page.goto(base + "#world/motion/compare", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wcmp-panels:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    page.wait_for_function(api + ".liveMotion?.comparison?.posed")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def view():
+        return page.evaluate(api + ".liveMotion")
+
+    def comparison():
+        return view()["comparison"]
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="mv-{key}"]:visible').first.click()
+
+    def set_value(key, x):
+        page.locator("#wmv-duo-" + key).evaluate(
+            "(el,x)=>{el.value=x; el.dispatchEvent(new Event('input',{bubbles:true}))}", x
+        )
+
+    def end():
+        return int(page.locator("#wmv-duo-seek").get_attribute("max"))
+
+    original = view()
+    assert page.evaluate(api + ".columns") == 2
+    assert end() == 3780
+    assert comparison()["option"] == {"kind": "walk", "amount": 3.5}
+    assert comparison()["delta"]["hr"] < 0
+    tap("duo-at-run")
+    assert view()["state"] == original["state"]
+    assert comparison()["delta"]["hr"] > 0
+    tap("layer-chest")
+    assert view()["layer"] == "chest" and comparison()["option"]["kind"] == "run"
+    assert comparison()["seconds"] == view()["seconds"] == original["seconds"]
+    tap("layer-state")
+    tap("duo-at-rest")
+    assert not comparison()["posed"] and comparison()["right"]["steps"] == 0
+    tap("duo-key-glucose")
+    assert end() == 10800
+    tap("duo-zero")
+    assert 6.8 < comparison()["delta"]["glucose"] < 6.9
+    set_value("seek", 3659.9)
+    assert comparison()["minute"] == 60
+    assert 6.8 < comparison()["delta"]["glucose"] < 6.9
+    tap("duo-half")
+    assert -0.7 < comparison()["delta"]["glucose"] < -0.6
+    with page.expect_download() as export:
+        tap("duo-csv")
+    rows = list(csv.DictReader(io.StringIO(export.value.path().read_text())))
+    at = next(r for r in rows if float(r["day_seconds"]) == 5400)
+    assert at["alternative_kind"] == "rest" and at["original_kmh"] == "5.5"
+    assert at["signal"] == "glucose" and at["unit"] == "mg/dL"
+    assert abs(float(at["alternative_minus_original"]) - comparison()["delta"]["glucose"]) < 1e-6
+    tap("duo-range")
+    assert end() == 3780 and view()["seconds"] == 3600
+    tap("at--6")
+    tap("duo-walk")
+    set_value("speed", 5.5)
+    assert all(x == 0 for x in comparison()["delta"].values())
+    set_value("speed", 4.2)
+    assert comparison()["option"]["amount"] == 4.2 and view()["state"] == original["state"]
+    set_value("fast", "hr")
+    assert comparison()["key"] == "hr"
+    page.set_viewport_size({"width": 320, "height": 740})
+    for selector in ("#wmv-layers", "#wcmp-panels", "#wcmp-board"):
+        assert page.locator(selector).evaluate("el=>el.scrollWidth<=el.clientWidth+1 && el.clientWidth>0")
+    page.set_viewport_size({"width": 1440, "height": 873})
+    tap("duo-close")
+    assert page.url == base + "#world/motion" and not comparison()
+    assert page.evaluate(api + ".columns") == 1
+    tap("duo")
+    assert page.url == base + "#world/motion/compare"
+    tap("sole")
+    assert view()["support"] and not comparison()
+    tap("back")
+    page.fill("#w-prompt", "시속 5km로 5분 걷고 휴식과 비교해줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#wcmp-panels:visible")
+    assert comparison()["option"] == {"kind": "rest"}
+    assert end() == 480
+    tap("duo-hour")
+    assert comparison()["seconds"] == 3900 and end() == 7500
+    assert not [url for url in requests if not url.startswith(f"blob:{base}")]
+
+
 def test_world_follow_uses_the_selected_phase_on_the_same_moving_body(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

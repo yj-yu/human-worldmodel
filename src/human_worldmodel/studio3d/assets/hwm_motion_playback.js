@@ -7,15 +7,22 @@
     const cache = new WeakMap();
     let slots, points, scratch, width, height;
     function load(layers) {
-      slots = layers.map(({ vertices, indices, weights, offsets, limit, ranges }) => ({
-        ranges,
-        vertices,
-        weights,
-        offsets,
-        indices,
-        prefix: indices.subarray(0, limit),
-        surface: { vertices: new Float32Array(vertices.length), indices },
-      }));
+      slots = layers.map(({ vertices, indices, weights, offsets, limit, ranges, leftTissue }) => {
+        // Only the pelvic insert can differ in the bind geometry. The
+        // panels use the same registration, weights and scratch buffers.
+        const left = leftTissue ? vertices.slice() : null;
+        if (left) left.set(leftTissue, left.length - leftTissue.length);
+        return {
+          left,
+          ranges,
+          vertices,
+          weights,
+          offsets,
+          indices,
+          prefix: indices.subarray(0, limit),
+          surface: { vertices: new Float32Array(vertices.length), indices },
+        };
+      });
       points = new Float32Array(8 * Math.max(...layers.map((row) => row.vertices.length / 12)));
       width = 0;
     }
@@ -99,7 +106,7 @@
           rgba: new Uint8ClampedArray(4 * n),
         };
     }
-    function render({ scene, x, y, actor, colors, chest, beat, pump, air }) {
+    function pane(scene, { x, y, actor, colors, chest, beat, pump, air }, left = false) {
       const f = { ...scene.frame, x, y };
       const state = scene.state;
       if (width !== f.width || height !== f.height) resize(f.width, f.height);
@@ -110,7 +117,8 @@
           buffer.ids.fill(0);
           continue;
         }
-        const { vertices, weights, offsets, surface } = shape;
+        const { weights, offsets, surface } = shape;
+        const vertices = left && shape.left ? shape.left : shape.vertices;
         // Respiratory expansion, contraction in the local frame and
         // articulation each happen once, in the ordinary renderer's order.
         deform(vertices, surface.vertices, offsets, i, chest);
@@ -129,7 +137,14 @@
         null,
       );
       resolve(pixels, ids, width, height, scratch);
-      return [{ pixels, ids }];
+      return { pixels, ids };
+    }
+    function render(data) {
+      // Finish and resolve both panes before publishing either set of IDs.
+      const panes = [];
+      if (data.left) panes.push(pane(data.scene, data.left, true));
+      panes.push(pane(data.scene, data));
+      return panes;
     }
     return { load, render };
   }
@@ -139,6 +154,8 @@
     for (let i = 0; i < rows.length; i++) {
       const layer = layers[i];
       const source = layer.tract ? layer.tract.project(s.bladder, s.tractOnly) : layer;
+      if (layer.tract && s.leftBladder != null && s.leftBladder !== s.bladder)
+        rows[i].leftTissue = layer.tract.vertices(s.leftBladder).slice();
       if (i === 1) rows[i].ranges = S.Body.partRanges(layer);
       rows[i].weights = S.ReachBinding.bind(source.bindSource || source, true);
     }
@@ -155,6 +172,7 @@
     scene.state.footScan = s.footScan || 0;
     scene.stamp += JSON.stringify([
       s.motionView,
+      s.leftBladder,
       scene.state.arterialOnly,
       scene.state.muscleOnly,
       scene.state.footScan,

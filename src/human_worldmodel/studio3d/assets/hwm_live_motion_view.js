@@ -5,6 +5,7 @@
   const B = S.Body,
     M = S.LiveMotion,
     P = S.LiveMotionPlot,
+    Compare = S.MotionCompareView,
     F = S.MuscleFollowView,
     U = S.SoleView,
     V = S.WorldView;
@@ -51,8 +52,9 @@
        .map(([k, v]) => button('layer-' + k, v))
        .join(
          '',
-       )}${button('follow', t('근육 따라가기', 'Follow a muscle'), ic('pin', 14) + '<span>' + t('추적', 'Follow') + '</span>')}${U.switcher(t, button, ic)}</div>
+       )}${button('follow', t('근육 따라가기', 'Follow a muscle'), ic('pin', 14) + '<span>' + t('추적', 'Follow') + '</span>')}${U.switcher(t, button, ic)}${button('duo', t('두 전신의 속도와 상태 비교', 'Compare two bodies at different speeds'), ic('pair', 14) + '<span>' + t('비교', 'Compare') + '</span>')}</div>
      <div id="wmv-field">
+       ${Compare.overlay(t)}
        ${F.overlay(t, button, ic)}
        ${U.overlay(t, button, ic)}
        <svg id="wmv-lines" aria-hidden="true">${keys.map((k) => `<g style="color:${m[k][3]}"><path/><circle r="3.5"/></g>`).join('')}</svg>
@@ -84,7 +86,7 @@
       ['airL', t('환기', 'Air moved')],
       ['steps', t('걸음', 'Steps')],
     ];
-    return `${U.board(t, button)}${F.board(t, button)}<div class="wmv-row"><b>${t('현재 상태', 'Current state')}</b><small>${t('모의값', 'Simulated')}</small></div>
+    return `${Compare.board(t)}${U.board(t, button)}${F.board(t, button)}<div class="wmv-row"><b>${t('현재 상태', 'Current state')}</b><small>${t('모의값', 'Simulated')}</small></div>
    <div id="wmv-title" class="wmv-row">
     <select id="wmv-signal" aria-label="${t('그래프에 표시할 지표', 'Quantity to plot')}">${Object.entries(m)
       .map(([k, v]) => `<option value="${k}">${v[0]}</option>`)
@@ -132,6 +134,7 @@
     const tag = (k, v) => label(ui(k), v);
     const follow = F.create(host, t);
     const sole = U.create(host, t);
+    const duo = Compare.create(host, st);
     const press = (el, value) => {
       if (el.getAttribute('aria-pressed') !== String(value)) el.setAttribute('aria-pressed', String(value));
     };
@@ -160,6 +163,9 @@
     function drawPlot() {
       const measure = m[signal];
       root.dataset.layer = layer;
+      for (const k of Object.keys(P.layers(t))) press(ctl('layer-' + k), k === layer);
+      sceneKey = '';
+      if (duo.active()) return;
       ui('signal').value = signal;
       ui('title').style.setProperty('--line', measure[3]);
       tag('unit', measure[1]);
@@ -173,12 +179,17 @@
         'extrema',
         t('시작 → 끝  ', 'Start → end  ') + limits.map((v) => v.toFixed(measure[2])).join(' → '),
       );
-      for (const k of Object.keys(P.layers(t))) press(ctl('layer-' + k), k === layer);
-      sceneKey = '';
     }
-    function select(next, when = null) {
+    function select(next, when = null, pair = duo.snapshot()) {
       index = next;
       range = session.windowFor(index);
+      const avail = S.MotionCompare.allowed(run.events[index]);
+      ctl('duo').hidden = !avail;
+      if (avail && pair) {
+        const option = pair.index === index ? pair.option : null;
+        duo.configure(run, session, index, option, pair.key);
+        range.to = duo.model().to;
+      } else duo.clear();
       const { from, to, bout, zero } = range;
       ui('bout').value = bout ? String(bout.index) : 'all';
       ctl('compare').hidden = !bout;
@@ -202,7 +213,7 @@
         actions.values();
       }
     }
-    function init(preferred, saved) {
+    function init(preferred, saved, pair = duo.snapshot()) {
       run = st.result.current;
       session = M.compile(run);
       const selectEl = ui('bout');
@@ -219,7 +230,8 @@
           ? preferred
           : session.nearest(st.minute * 60);
       const bounds = session.windowFor(next);
-      select(saved != null && (saved < bounds.from || saved > bounds.to) ? null : next, saved);
+      const end = pair && bounds.bout ? Math.min(session.clock.duration, bounds.zero + 7200) : bounds.to;
+      select(saved != null && (saved < bounds.from || saved > end) ? null : next, saved, pair);
       lastBars = '';
       lastButton = null;
     }
@@ -236,6 +248,7 @@
       board.innerHTML = boardHTML(t, m);
       follow.set(null);
       sole.set(null);
+      duo.clear();
       fit();
       init(event, here?.seconds);
     }
@@ -250,6 +263,7 @@
         index,
         following: follow.info(),
         support: sole.snapshot(),
+        comparison: duo.snapshot(),
       };
     }
     function restore(saved) {
@@ -274,6 +288,7 @@
         actions.play(false);
       }
       root.hidden = board.hidden = true;
+      duo.clear();
       follow.set(null);
       sole.set(null);
       board.replaceChildren();
@@ -296,7 +311,10 @@
     }
     function sample(time) {
       const next = session.frame(time, layer === 'muscle');
-      return S.MotionPlayback.sample(next, viewAt(width, height, next.pose));
+      const data = S.MotionPlayback.sample(next, viewAt(width, height, next.pose));
+      if (!duo.active()) return data;
+      const alt = duo.model().peer.frame(time, layer === 'muscle');
+      return { ...S.MotionPlayback.sample(alt, viewAt(width, height, alt.pose)), left: data };
     }
     function advance(dt) {
       if (!range) return false;
@@ -414,7 +432,7 @@
       root.hidden = board.hidden = !active(st);
       if (!active(st)) return;
       if (pending) {
-        init(pending.index, pending.seconds);
+        init(pending.index, pending.seconds, pending.comparison);
         pending = null;
       } else if (run !== st.result.current) {
         st.motion = false;
@@ -430,11 +448,15 @@
       row = session.frame(seconds, layer === 'muscle');
       const state = row.state;
       tag('time', P.time(run, seconds, true));
-      tag('phase', phase());
+      tag('phase', (duo.active() ? 'A · ' : '') + phase());
       tag('delta', range.bout ? t('종료 ', 'Stop ') + P.delta(seconds - range.zero) : '');
       for (const key of ['second', 'graph']) {
         ui(key).value = String(seconds);
         ui(key).setAttribute('aria-valuetext', P.time(run, seconds, true));
+      }
+      if (duo.active()) {
+        duo.update(row, layer === 'muscle');
+        return;
       }
       for (const k of Object.keys(m)) {
         const target = ui(k);
@@ -487,6 +509,17 @@
     }
     function options() {
       if (!active(st) || !row) return {};
+      const other = duo.other();
+      const partner = other
+        ? {
+            pose: other.pose,
+            beat: other.state.beat,
+            breath: other.state.breath,
+            tidal: other.state.tidal,
+            bladder: duo.model().other.data.bladder[other.state.minute],
+            leftBladder: run.data.bladder[row.state.minute],
+          }
+        : {};
       return {
         levels: follow.only(layer) ? [0.175, 1, 0.71, 0.11, 0.04, 0.025, 0.02, 0.18] : B.presets[layer],
         footScan: sole.mask(),
@@ -503,6 +536,7 @@
         part: 0,
         delta: false,
         effects: [0, 0, 0, 0, 0, 0, 0, 0],
+        ...partner,
       };
     }
     function centerY(h) {
@@ -514,7 +548,7 @@
     function camera(w, h) {
       width = w;
       height = h;
-      return viewAt(w, h, row?.pose);
+      return viewAt(w, h, duo.active() ? duo.other()?.pose : row?.pose);
     }
     function viewAt(w, h, actor) {
       const v = st.view,
@@ -537,8 +571,14 @@
             ? 0.55
             : Math.max(0.86, 1.5 * Math.abs(Math.sin(v.yaw)) + 0.49 * Math.abs(Math.cos(v.yaw)));
       const space = Math.max(0, h - head - foot);
-      const pad = focusFoot ? Math.min(39, space * 0.18) : spot ? Math.min(38, 0.19 * space) : 0;
-      const bottom = focusFoot ? Math.min(65, space * 0.18) : 0;
+      const pad = duo.active()
+        ? Math.min(38, space * 0.116)
+        : focusFoot
+          ? Math.min(39, space * 0.18)
+          : spot
+            ? Math.min(38, 0.19 * space)
+            : 0;
+      const bottom = duo.active() ? Math.min(76, space * 0.219) : focusFoot ? Math.min(65, space * 0.18) : 0;
       const height = Math.max(28, space - pad - bottom);
       const scale =
         v.zoom *
@@ -563,6 +603,8 @@
     }
     function annotate(f) {
       if (!row) return;
+      if (duo.active())
+        return duo.annotate(B.frame(viewAt(width, height, row.pose), width, height), f, head, layer);
       if (sole.side()) return sole.annotate(f, head);
       const lines = ui('lines'),
         w = lines.clientWidth,
@@ -618,7 +660,36 @@
       if (reset) fit();
       drawPlot();
     }
+    function compare(on, option) {
+      if (!on && !duo.active()) return;
+      st.motion = false;
+      if (on) {
+        if (!S.MotionCompare.allowed(run.events[index])) {
+          const pick = session.bouts.find((b) => S.MotionCompare.allowed(run.events[b.index]));
+          if (!pick) {
+            actions.toast(
+              t(
+                '걷기나 달리기를 추가하면 두 조건을 비교할 수 있습니다.',
+                'Add a walk or run to compare two conditions.',
+              ),
+            );
+            return;
+          }
+          select(pick.index);
+        }
+        follow.set(null);
+        sole.set(null);
+        select(index, seconds, { index, option, key: 'hr' });
+      } else {
+        const until = session.windowFor(index).to;
+        select(seconds > until ? null : index, seconds, null);
+      }
+      board.parentElement.scrollTop = 0;
+      fit();
+      actions.layersChanged();
+    }
     function track(key) {
+      if (duo.active()) compare(false);
       if (sole.side()) sole.set(null);
       follow.set(key);
       fit();
@@ -632,6 +703,7 @@
       if (time !== null) seek(time);
     }
     function support(side, center = false) {
+      if (duo.active()) compare(false);
       if (side && follow.selected()) follow.set(null);
       if (side && (center || layer === 'chest')) switchLayer('skeleton');
       if (side && !center && sole.side()) {
@@ -650,6 +722,11 @@
     }
     function slider(el) {
       if (!active(st) || !el.id?.startsWith('wmv-')) return false;
+      if (duo.slider(el, seek)) {
+        st.motion = false;
+        sceneKey = '';
+        return true;
+      }
       if (sole.slider(el)) return true;
       if (el.id === 'wmv-site') track(el.value);
       else if (el.id === 'wmv-foot' || el.id === 'wmv-load' || el.id === 'wmv-diff')
@@ -657,7 +734,9 @@
       else if (el.id === 'wmv-stride') stride(el.valueAsNumber);
       else if (el.id === 'wmv-bout') {
         st.motion = false;
+        const was = duo.active();
         select(el.value === 'all' ? null : Number(el.value), el.value === 'all' ? seconds : null);
+        if (was !== duo.active()) actions.layersChanged();
       } else if (el.id === 'wmv-signal') {
         signal = el.value;
         drawPlot();
@@ -678,7 +757,14 @@
       } else if (k === 'speed') speed = rates[(rates.indexOf(speed) + 1) % rates.length];
       else if (k === 'back') actions.command('preset-state');
       else if (k === 'wide') actions.command('expand');
-      else if (k === 'compare' && range.bout) actions.command('rt-event-' + index);
+      else if (k === 'duo') compare(!duo.active());
+      else if (k === 'duo-close') compare(false);
+      else if (k === 'duo-open' || k === 'duo-omit')
+        compare(true, k === 'duo-omit' ? { kind: 'rest' } : undefined);
+      else if (k.startsWith('duo-') && duo.command(k.slice(4), seek)) {
+        st.motion = false;
+        sceneKey = '';
+      } else if (k === 'compare' && range.bout) actions.command('rt-event-' + index);
       else if (k === 'follow' || k === 'choose') track(row.channels[0]?.key || 'FJ1439');
       else if (k === 'sole') support(sole.side() ? null : follow.selected()?.side ? 'L' : 'R');
       else if (k === 'sole-R' || k === 'sole-L') support(k.at(-1), true);
@@ -718,7 +804,7 @@
     }
     function pick(p) {
       if (!p) return;
-      if (layer === 'muscle' && S.GaitRig.sites.includes(p.key)) return track(p.key);
+      if (!duo.active() && layer === 'muscle' && S.GaitRig.sites.includes(p.key)) return track(p.key);
       const layerKey = ['state', 'muscle', 'skeleton', null, null, 'chest', 'chest', 'circulation'][p.layer];
       if (layerKey && layer !== layerKey) switchLayer(layerKey);
     }
@@ -739,6 +825,7 @@
         pipeline: player?.info() ?? null,
         following: follow.info(),
         support: sole.info(),
+        comparison: duo.info(),
         posed: !!row.pose,
         channels: row.channels.map((x) => ({ ...x })),
         stance: row.pose?.markers.map((m) => m.stance) ?? null,
@@ -756,7 +843,20 @@
       centerY,
       centerX: (w) => w / 2,
       options,
-      dual: () => false,
+      dual: duo.active,
+      peerPose: () => duo.other()?.pose ?? null,
+      reference: () =>
+        duo.active() && row
+          ? {
+              liveMotion: true,
+              pose: row.pose,
+              camera: viewAt(width, height, row.pose),
+              beat: row.state.beat,
+              breath: row.state.breath,
+              tidal: row.state.tidal,
+              bladder: run.data.bladder[row.state.minute],
+            }
+          : null,
       bodyAt: () => false,
       center: (p) => p?.bounds?.center,
       foot: sole.side,

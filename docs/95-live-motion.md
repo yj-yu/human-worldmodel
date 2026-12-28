@@ -1,6 +1,6 @@
 # 전신의 동작과 심폐 변화를 같은 시계에서 보기
 
-[실시간 전신 열기](https://yj-yu.github.io/human-worldmodel/#world/motion) · [발 하중과 지면반력](97-sole-pressure.md) · [근육 추적과 근전도](96-muscle-follow.md) · [운동 후 두 회복 곡선](94-recovery.md) · [한 점에서 깊이 탐색](91-depth.md)
+[두 전신의 속도 비교](99-motion-compare.md) · [실시간 전신 열기](https://yj-yu.github.io/human-worldmodel/#world/motion) · [발 하중과 지면반력](97-sole-pressure.md) · [근육 추적과 근전도](96-muscle-follow.md) · [운동 후 두 회복 곡선](94-recovery.md) · [한 점에서 깊이 탐색](91-depth.md)
 
 전신 화면 위의 황금색 **실시간**(작은 화면에서는 걷는 사람 아이콘)을 누르면 이미 고른 시각부터 시작한다. 선택된 레이어가 전신·근육·골격·혈관 중 하나이면 그 레이어도 유지한다. 일정 목록의 **실시간 전신**은 해당 운동의 마지막 6초로 바로 이동한다.
 
@@ -75,3 +75,19 @@ python tools/pages/benchmark_recovery.py /tmp/hwm-motion --scene motion --rounds
 | 정지 후 전신 | 12.16 | 20.74 | 4.19 | 4.80 |
 
 Canvas 전신에서 연속 갱신 간격의 90백분위수는 228 ms에서 112 ms로 줄었다. 같은 비교에서 심폐는 199 ms에서 344 ms로 늘었다. 이전 심폐 화면은 382×367이었고 새 화면은 468×449를 사용한 회차가 있다. 재생 중 내부 해상도와 작업자 수가 달라질 수 있는 두 완성 빌드를 비교한 결과다. SwiftShader는 GPU 동작을 CPU에서 흉내 내는 환경이다. 실제 GPU나 다른 기기에서의 표시 속도는 이 표로 알 수 없다.
+
+### 발을 확대할 때의 재생 부하
+
+[685fb918](https://github.com/yj-yu/human-worldmodel/commit/685fb918)과 [d1d86cc4](https://github.com/yj-yu/human-worldmodel/commit/d1d86cc4)에서 같은 장면을 Chromium 156.0.8078.79의 Canvas 경로로 비교했다. 발을 비스듬히 보는 경우, 위에서 보는 경우, 아래에서 보는 경우에 각각 2.7초 준비 후 5초간 캔버스 갱신을 세었다. 한 회차가 끝나면 두 버전의 실행 순서를 바꿨다. 기기 화면에 실제 표시된 프레임 수는 이 검사로 알 수 없다.
+
+| 시점 | 다른 작업 동시 실행 3회 전 → 후 | 다른 검사 중단 4회 전 → 후 | 후자에서 갱신 간격의 90백분위수 전 → 후 |
+| --- | ---: | ---: | ---: |
+| 비스듬히 | 4.59 → 9.58 | 12.20 → 13.10 | 113 → 94 ms |
+| 발등 | 9.30 → 7.80 | 8.94 → 10.62 | 141 → 138 ms |
+| 발바닥 | 15.38 → 17.06 | 21.27 → 19.62 | 65 → 81 ms |
+
+셀마다 회차별 측정값의 중앙값을 썼다. 시점과 부하에 따라 방향이 달라진다. CPU가 처리한 꼭짓점 수는 줄었지만 발바닥과 발등에서 일관된 갱신 속도 개선을 확인하지 못했다. [색상과 선택값 검사](../tests/world_motion_playback.cjs)는 변형 전 메시에서 경계 삼각형을 포함한 필요한 부분만 골랐을 때, 기존 렌더러와 동일한 색상과 부위 번호가 나오는지 확인한다.
+
+```sh
+python tools/pages/benchmark_recovery.py /tmp/after --baseline /tmp/before --scene foot --mode cpu --rounds 4
+```

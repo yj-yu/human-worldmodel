@@ -873,7 +873,7 @@
         stride.moving() ||
         reach.moving() ||
         sequence.moving();
-      const poses = [referencePose, walkPose];
+      const poses = liveMode() && live.dual() ? [walkPose, live.peerPose()] : [referencePose, walkPose];
       let camera = st.studyMode ? study().camera(panelWidth(), el.clientHeight) : st.view;
       if (st.multi && st.stride && walkPose && !st.sequence && !st.reach && !fitted) {
         // Allow for forward foot travel and handlebars in a narrow pane.

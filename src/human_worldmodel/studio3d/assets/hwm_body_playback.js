@@ -246,7 +246,7 @@
     // compilation. Both views can render locally during that time.
     const late = (lane, now) => now - lane.started > (lane.warm ? 2500 : 10000);
     function dispatch(layers, s) {
-      const id = [s.bladder, s.tractOnly].join('/');
+      const id = [s.bladder, s.tractOnly, s.leftBladder].join('/');
       const now = performance.now();
       for (const lane of lanes) {
         if (lane.busy) {
@@ -336,7 +336,10 @@
           if (!lanes.length) start(helpers);
           invalidate();
           current = next;
-          request = { layers, inputs: { bladder: s.bladder, tractOnly: s.tractOnly } };
+          request = {
+            layers,
+            inputs: { bladder: s.bladder, tractOnly: s.tractOnly, leftBladder: s.leftBladder },
+          };
           initialized = true;
         }
         dispatch(layers, s);
