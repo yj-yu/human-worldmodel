@@ -19,6 +19,10 @@ This document provides formal attribution, dataset provenance, adaptation notice
 - Pulmonary transit uses five stage means derived from [Bouwsema, Tedjasaputra and Stickland (2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5401957/). [Reading procedure and equations](tools/evidence/PULMONARY_TRANSIT.md).
 - The chest uses the existing BodyParts3D adaptation. The [micro views](docs/88-gas.md) use procedurally constructed surfaces with dimensions and shape constraints from the cited anatomical literature. No publication images or participant scans are included.
 
+## Interrupted sitting
+
+[Paired responses to short walking breaks](tools/evidence/MEAL_BREAKS.md) adapt S1 Data from [Peddie et al., PLOS ONE 2021](https://doi.org/10.1371/journal.pone.0244841), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We calculated paired contrasts, model errors and aggregate bootstrap intervals. No participant records are shipped.
+
 ## Voiding replay
 
 - `hwm_void_mesh.js` adapts the BodyParts3D bladder and urinary tract credited below. It clips and deforms the mesh, adds an inner wall and a cut rim, adjusts the distal ureter display and supplies illustrative materials.

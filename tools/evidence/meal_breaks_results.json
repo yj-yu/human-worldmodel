@@ -1,0 +1,364 @@
+{
+  "source": "Peddie et al., PLOS ONE 2021, S1 Data (CC BY 4.0)",
+  "paper": "https://doi.org/10.1371/journal.pone.0244841",
+  "plan": "b6a1133c0e907b3d427a90804da9632b9441bba1",
+  "sha256": "03772deca73c3a1db6d92f012ab5ac4454f9c1c693390a25562953ccf592c416",
+  "people": 18,
+  "aggregate_checks": {
+    "counts": [
+      526802.375,
+      626154.58333333,
+      495945.93333333
+    ],
+    "glucose": [
+      1890.1707289,
+      1816.62119548,
+      1831.09759521
+    ],
+    "insulin": [
+      69366.09288358,
+      63202.46447033,
+      50875.33425265
+    ]
+  },
+  "grid": [
+    0,
+    30,
+    45,
+    60,
+    120,
+    180,
+    240,
+    270,
+    285,
+    300,
+    360
+  ],
+  "engine": "51d9e960486aa02de0a841dad82c32415a577d12e104269eb7d44f8b6c4cec00",
+  "inputs": {
+    "carbs": 170,
+    "fat": 35,
+    "protein": 30,
+    "share": 0.66666667,
+    "gi": 0.65,
+    "eat": 15,
+    "interval": 30,
+    "speed": 5,
+    "grade": 10,
+    "duration": 2,
+    "first": false
+  },
+  "stress_tests": {
+    "primary": {},
+    "half": {
+      "share": 0.5
+    },
+    "four_fifths": {
+      "share": 0.8
+    },
+    "gi45": {
+      "gi": 0.45
+    },
+    "gi85": {
+      "gi": 0.85
+    },
+    "fast_meal": {
+      "eat": 5
+    },
+    "alternative": {
+      "carbs": 180,
+      "fat": 33,
+      "protein": 26
+    },
+    "level": {
+      "grade": 0
+    },
+    "extra_break": {
+      "first": true
+    }
+  },
+  "replicates": 20000,
+  "seed": 20261228,
+  "metrics_key": [
+    "estimate",
+    "p2.5",
+    "p97.5"
+  ],
+  "units": "100 ln(breaks / sitting) unless marked percent",
+  "endpoints": {
+    "insulin": {
+      "n": 18,
+      "observed_sd": 35.17292326,
+      "model_sd": 0.77192772,
+      "metrics": {
+        "observed": [
+          -31.00199591,
+          -47.39478791,
+          -15.68613608
+        ],
+        "model": [
+          -6.43979056,
+          -6.81277752,
+          -6.12231677
+        ],
+        "bias": [
+          24.56220536,
+          9.28188702,
+          40.8570033
+        ],
+        "zero_mae": [
+          35.95716734,
+          23.3151684,
+          50.18264958
+        ],
+        "model_mae": [
+          32.75016312,
+          21.44220506,
+          45.7520728
+        ],
+        "model_minus_zero": [
+          -3.20700422,
+          -5.51754757,
+          -0.59446825
+        ],
+        "train_mean_mae": [
+          28.68780984,
+          18.47044494,
+          42.32181779
+        ],
+        "calibrated_mae": [
+          28.68791534,
+          18.43755714,
+          42.13290097
+        ],
+        "calibrated_minus_mean": [
+          0.00010549,
+          -0.51631206,
+          0.35331201
+        ],
+        "observed_percent": [
+          -26.65676826,
+          -37.7460301,
+          -14.51774375
+        ],
+        "model_percent": [
+          -6.23681636,
+          -6.58588941,
+          -5.93866981
+        ]
+      },
+      "order": {
+        "breaks_first": {
+          "n": 8,
+          "observed": -30.24131775,
+          "model": -6.46536683
+        },
+        "sitting_first": {
+          "n": 10,
+          "observed": -31.61053844,
+          "model": -6.41932954
+        }
+      },
+      "checks": {
+        "primary": {
+          "mean": -6.43979056,
+          "percent": -6.23681636,
+          "calibrated_minus_mean": 0.00010549
+        },
+        "half": {
+          "mean": -6.99099238,
+          "percent": -6.75221898,
+          "calibrated_minus_mean": -0.00256659
+        },
+        "four_fifths": {
+          "mean": -6.24842762,
+          "percent": -6.05721659,
+          "calibrated_minus_mean": 0.00379656
+        },
+        "gi45": {
+          "mean": -6.47141582,
+          "percent": -6.26646453,
+          "calibrated_minus_mean": -0.00768219
+        },
+        "gi85": {
+          "mean": -6.39671566,
+          "percent": -6.19641927,
+          "calibrated_minus_mean": 0.02464704
+        },
+        "fast_meal": {
+          "mean": -6.36999186,
+          "percent": -6.17134804,
+          "calibrated_minus_mean": 0.00174308
+        },
+        "alternative": {
+          "mean": -6.18888191,
+          "percent": -6.00126104,
+          "calibrated_minus_mean": 0.02377646
+        },
+        "level": {
+          "mean": -2.784519,
+          "percent": -2.74610861,
+          "calibrated_minus_mean": 0.00658638
+        },
+        "extra_break": {
+          "mean": -6.99097032,
+          "percent": -6.75219841,
+          "calibrated_minus_mean": 0.00022767
+        },
+        "every_minute": {
+          "mean": -7.45266378,
+          "percent": -7.1817251,
+          "calibrated_minus_mean": -0.00013165
+        },
+        "natural": {
+          "mean": -5.866214,
+          "percent": -5.69746742,
+          "calibrated_minus_mean": 0.0031254
+        },
+        "not_a_knot": {
+          "mean": -4.75186363,
+          "percent": -4.64072985,
+          "calibrated_minus_mean": 0.01365287
+        }
+      },
+      "excluded": 0
+    },
+    "glucose": {
+      "n": 18,
+      "observed_sd": 8.55666454,
+      "model_sd": 0.07366306,
+      "metrics": {
+        "observed": [
+          -3.03098478,
+          -6.71276273,
+          1.01338985
+        ],
+        "model": [
+          -1.24268534,
+          -1.2790889,
+          -1.21329659
+        ],
+        "bias": [
+          1.78829944,
+          -2.25085761,
+          5.46765742
+        ],
+        "zero_mae": [
+          7.44631103,
+          5.32186434,
+          9.67458927
+        ],
+        "model_mae": [
+          6.73893238,
+          4.44616067,
+          9.167332
+        ],
+        "model_minus_zero": [
+          -0.70737865,
+          -1.12791638,
+          -0.17183266
+        ],
+        "train_mean_mae": [
+          6.34175606,
+          3.80923664,
+          10.42738471
+        ],
+        "calibrated_mae": [
+          6.3242055,
+          3.81933655,
+          10.40228707
+        ],
+        "calibrated_minus_mean": [
+          -0.01755056,
+          -0.04913086,
+          0.0428997
+        ],
+        "observed_percent": [
+          -2.98551103,
+          -6.49241475,
+          1.01854204
+        ],
+        "model_percent": [
+          -1.23499589,
+          -1.27094333,
+          -1.20596582
+        ]
+      },
+      "order": {
+        "breaks_first": {
+          "n": 8,
+          "observed": -2.66948038,
+          "model": -1.24002741
+        },
+        "sitting_first": {
+          "n": 10,
+          "observed": -3.32018831,
+          "model": -1.2448117
+        }
+      },
+      "checks": {
+        "primary": {
+          "mean": -1.24268534,
+          "percent": -1.23499589,
+          "calibrated_minus_mean": -0.01755056
+        },
+        "half": {
+          "mean": -1.33363393,
+          "percent": -1.32478044,
+          "calibrated_minus_mean": -0.01880719
+        },
+        "four_fifths": {
+          "mean": -1.23049614,
+          "percent": -1.2229565,
+          "calibrated_minus_mean": -0.02861651
+        },
+        "gi45": {
+          "mean": -1.21743642,
+          "percent": -1.21005564,
+          "calibrated_minus_mean": -0.02134496
+        },
+        "gi85": {
+          "mean": -1.26271574,
+          "percent": -1.25477693,
+          "calibrated_minus_mean": -0.0160449
+        },
+        "fast_meal": {
+          "mean": -1.22998242,
+          "percent": -1.22244905,
+          "calibrated_minus_mean": -0.01814572
+        },
+        "alternative": {
+          "mean": -1.22265643,
+          "percent": -1.21521235,
+          "calibrated_minus_mean": -0.01622106
+        },
+        "level": {
+          "mean": -0.54338755,
+          "percent": -0.54191387,
+          "calibrated_minus_mean": -0.00695256
+        },
+        "extra_break": {
+          "mean": -1.24348116,
+          "percent": -1.23578187,
+          "calibrated_minus_mean": -0.01971223
+        },
+        "every_minute": {
+          "mean": -1.68705836,
+          "percent": -1.67290722,
+          "calibrated_minus_mean": -0.02133241
+        },
+        "natural": {
+          "mean": -0.8796907,
+          "percent": -0.87583274,
+          "calibrated_minus_mean": -0.02120869
+        },
+        "not_a_knot": {
+          "mean": -0.32793132,
+          "percent": -0.32739421,
+          "calibrated_minus_mean": -0.04027559
+        }
+      },
+      "excluded": 0
+    }
+  }
+}
