@@ -168,7 +168,7 @@
     return { frame, state, stamp };
   }
   function create(elapsed, speed, until, sample, adapter = {}) {
-    const { renderer = kernel, surfaces = geometry, camera = scene } = adapter;
+    const { renderer = kernel, surfaces = geometry, camera = scene, live = false } = adapter;
     let threads = Math.min(3, Math.max(1, (globalThis.navigator?.hardwareConcurrency || 2) - 1));
     // On a multi-core CPU spend part of the saved time on finer vessels.
     // Drop to the standard preview size on sustained load or a blocked worker.
@@ -186,12 +186,15 @@
       request = null,
       duration = 120,
       presented = 0,
+      direct = 0,
+      immediate = false,
       skipped = 0;
     function dispose() {
       for (const lane of lanes) lane.worker.terminate();
       lanes = [];
       ready = [];
       request = pending = current = null;
+      immediate = false;
       generation++;
       initialized = false;
     }
@@ -204,6 +207,7 @@
     function invalidate() {
       ready = [];
       pending = null;
+      immediate = false;
       generation++;
       issued = desired = shown;
     }
@@ -238,12 +242,15 @@
       }
     }
 
+    // A first frame includes thread startup, geometry transfer and JIT
+    // compilation. Live motion can keep rendering locally throughout.
+    const late = (lane, now) => now - lane.started > (live && !lane.warm ? 10000 : 2500);
     function dispatch(layers, s) {
       const id = [s.bladder, s.tractOnly].join('/');
       const now = performance.now();
       for (const lane of lanes) {
         if (lane.busy) {
-          if (now - lane.started > 2500) return fallback();
+          if (late(lane, now)) return fallback();
           continue;
         }
         if (issued >= until || ready.length >= 5) continue;
@@ -266,7 +273,7 @@
         }
         lane.worker.postMessage(payload);
         lane.busy = true;
-        lane.started = now;
+        lane.started = performance.now();
         issued = time;
       }
     }
@@ -284,8 +291,8 @@
         speed = rate;
         invalidate();
       }
-      desired = Math.min(until, desired + dt * speed, shown + 0.36 * speed);
-      if (request && lanes.some((lane) => !lane.busy || performance.now() - lane.started > 2500)) {
+      desired = Math.min(until, desired + dt * speed, live ? until : shown + 0.36 * speed);
+      if (request && lanes.some((lane) => !lane.busy || late(lane, performance.now()))) {
         try {
           dispatch(request.layers, request.inputs);
         } catch {
@@ -294,7 +301,19 @@
       }
       let best = null;
       for (const row of ready) if (row.time <= desired && (!best || row.time > best.time)) best = row;
-      if (best) {
+      // Preserve the live time base while cold workers start. If a slow
+      // compositor or worker falls behind, render the current instant
+      // synchronously. Never retain an old bitmap with a newer pose.
+      if (live && (!lanes.some((lane) => lane.warm) || desired - (best?.time ?? shown) > 0.28 * speed)) {
+        const keep = ready.filter((row) => row.time > desired);
+        skipped += ready.length - keep.length;
+        ready = keep;
+        shown = desired;
+        issued = Math.max(issued, shown);
+        pending = null;
+        immediate = true;
+      } else if (best) {
+        immediate = false;
         const count = ready.length;
         ready = ready.filter((row) => row.time > best.time);
         skipped += count - ready.length - 1;
@@ -317,7 +336,11 @@
           initialized = true;
         }
         dispatch(layers, s);
-        if (fresh || disabled) return null;
+        if (fresh || disabled || immediate) {
+          if (live) direct++;
+          immediate = false;
+          return null;
+        }
         const pair = pending;
         pending = null;
         if (pair) presented++;
@@ -331,6 +354,7 @@
       return {
         workers: lanes.length,
         presented,
+        direct,
         skipped,
         disabled,
         ready: ready.length,
@@ -342,8 +366,8 @@
       present,
       dispose,
       info,
-      ready: () => !!pending,
-      waiting: () => initialized && !pending,
+      ready: () => immediate || !!pending,
+      waiting: () => initialized && !pending && !immediate,
       emulated() {
         // Leave CPU capacity for the software GPU compositor's work.
         if (!initialized) {

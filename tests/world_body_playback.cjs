@@ -195,6 +195,31 @@ assert.equal(emulated.pixels(), 140000);
 assert.equal(emulated.present(f, state, [], {}), null);
 assert.equal(emulated.info().workers, 1);
 emulated.dispose();
+// Slow startup must not hold live motion at its first pose or display
+// an earlier frame behind a later set of numbers.
+const offset = lanes.length;
+const live = L.create(17, 1, 60, () => ({}), { live: true });
+const paint = () => live.present(f, state, [], {});
+assert.equal(paint(), null);
+for (let i = 1; i <= 12; i++) {
+  assert.equal(live.advance(0.25, 1), 17 + i * 0.25);
+  assert.equal(live.waiting(), false);
+  assert.ok(live.ready());
+  assert.equal(paint(), null);
+}
+assert.equal(live.info().direct, 13);
+assert.ok(!live.info().disabled);
+const pool = lanes.slice(offset);
+for (const lane of pool.slice().reverse()) lane.complete();
+assert.equal(live.info().ready, 0);
+for (const lane of pool.slice().reverse()) lane.complete();
+const resumed = live.advance(0.19, 1);
+const pair = paint();
+assert.ok(resumed > 20 && pair.every((q) => q.time === resumed));
+assert.equal(live.info().presented, 1);
+live.advance(0.35, 4);
+assert.equal(paint(), null);
+live.dispose();
 const fallback = L.create(3, 1, 6, () => ({}));
 globalThis.Worker = class {
   constructor() {

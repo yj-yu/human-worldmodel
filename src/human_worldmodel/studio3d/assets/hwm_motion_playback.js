@@ -101,7 +101,12 @@
     };
   }
   function create(start, speed, until, sampleAt) {
-    return S.BodyPlayback.create(start, speed, until, sampleAt, { renderer: kernel, surfaces, camera });
+    return S.BodyPlayback.create(start, speed, until, sampleAt, {
+      renderer: kernel,
+      surfaces,
+      camera,
+      live: true,
+    });
   }
   S.MotionPlayback = Object.freeze({ create, kernel, surfaces, camera, sample });
 })(globalThis.HWMStudio);
