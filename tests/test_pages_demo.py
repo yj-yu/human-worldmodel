@@ -181,11 +181,14 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
     for name in ("hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js",
-                 "hwm_liver_lens.js", "hwm_villus_geometry.js"):
+                 "hwm_liver_lens.js", "hwm_villus_geometry.js", "hwm_glucan_data.js",
+                 "hwm_glucan.js", "hwm_glucan_render.js", "hwm_micro_spheres.js", "hwm_micro_render.js"):
         assert sources[name] == "hwm_micro_geometry.js"
     for name in ("hwm_swallow_mesh.js", "hwm_bolus_mesh.js", "hwm_mouth_mesh.js"):
         assert sources[name] == "hwm_body_geometry.js"
     assert sources["hwm_liver_view.js"].startswith("hwm_pack_")
+    assert sources["hwm_glucan_view.js"].startswith("hwm_pack_")
+    assert sources["hwm_glucan_marks.js"].startswith("hwm_pack_")
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
                  "hwm_sole_data.js", "hwm_sole_predict_data.js", "hwm_sway_tasks.js"):
@@ -5810,6 +5813,85 @@ def test_liver_zoom_tracks_a_selected_cell_across_physical_scales_at_fixed_body_
     tap("lens")
     assert state()["lens"]["step"] == 1 and state()["minute"] == 80
     assert not requests
+
+
+def test_glucan_reference_keeps_distances_and_returns_to_the_liver_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 918})
+    page.goto(base + "#world/liver/atoms", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    api = "__HWM_STUDIO_API__.world.diagnostics().liver"
+    page.wait_for_function(api + "?.crystal?.points?.length === 67")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def tap(name):
+        page.locator(f'#hwm-world [data-w="hv-{name}"]:visible').first.click()
+
+    def state():
+        return page.evaluate(api)
+
+    def pick(atom):
+        rect = page.locator("#whv-aScene").bounding_box()
+        x, y, _ = state()["crystal"]["points"][atom]
+        page.mouse.click(rect["x"] + x, rect["y"] + y)
+
+    first = state()
+    assert first["crystal"]["render"]["segments"] == 8974
+    assert first["crystal"]["bridge"]["position"] == 6
+    assert page.locator("#whv-aTo").is_disabled()
+    pick(23)
+    pick(22)
+    assert state()["crystal"]["distance"] == pytest.approx(1.439309, abs=1e-6)
+    page.fill("#whv-aSigma", "20")
+    assert state()["crystal"]["render"]["segments"] == 5760
+    assert state()["crystal"]["fit"] == [0.952, 0.06]
+    assert state()["crystal"]["picks"] == [23, 22]
+    tap("aPair")
+    assert state()["crystal"]["render"]["atoms"] == 22
+    tap("aLink4")
+    assert state()["crystal"]["bridge"]["position"] == 4
+    assert state()["crystal"]["bridge"]["acceptor"] == 2
+    page.select_option("#whv-aFrom", "56")
+    page.select_option("#whv-aTo", "20")
+    assert state()["crystal"]["distance"] == pytest.approx(1.425622, abs=1e-6)
+    tap("aStylesticks")
+    tap("aSpin")
+    page.wait_for_function(api + ".view.yaw > 0.01")
+    tap("aSpin")
+    assert not state()["playing"]
+    assert state()["crystal"]["picks"] == [56, 20]
+    tap("aRing5")
+    assert state()["crystal"]["fit"] == [0.9, 0.109]
+    assert not state()["crystal"]["pair"]
+    assert state()["minute"] == first["minute"]
+    assert state()["flux"] == first["flux"]
+    assert state()["glycogen"] == first["glycogen"]
+    tap("aBack")
+    page.wait_for_function(api + "?.lens?.level > 17")
+    assert page.url.endswith("#world/liver/zoom")
+    tap("target0")
+    rect = page.locator("#whv-field").bounding_box()
+    page.mouse.click(rect["x"] + rect["width"] * 0.6, rect["y"] + rect["height"] * 0.44)
+    page.fill("#whv-zoom", "1730")
+    original = state()
+    page.mouse.click(rect["x"] + rect["width"] / 2, rect["y"] + rect["height"] / 2)
+    page.wait_for_function(api + "?.mode === 'atoms'")
+    assert page.url.endswith("#world/liver/atoms")
+    tap("aBack")
+    assert state()["lens"] == original["lens"] and state()["sites"] == original["sites"]
+    page.fill("#w-prompt", "초코파이 한 상자 먹고 한 시간 뒤에 소변, 포도당 결합")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(api + "?.crystal?.points && " + api + ".minute === 80")
+    assert state()["glycogen"]["delta"] == pytest.approx(30.60409098)
+    page.set_viewport_size({"width": 320, "height": 654})
+    tap("aPair")
+    assert state()["crystal"]["pair"] and page.is_visible("#whv-aSigma")
+    tap("aClose")
+    assert state() is None and not requests
 
 
 def test_whole_body_tubule_links_tissue_and_transporter_to_one_conserved_sample(staged_page):

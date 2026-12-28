@@ -11,6 +11,7 @@
     LiverLens: E,
     LiverZoom: Z,
     GlycogenPanel: G,
+    GlucanView: A,
     Math: { clamp },
   } = S;
   const { min, max, abs } = Math;
@@ -35,6 +36,7 @@
   const routes = [
     ...L.routes,
     prefix + '/zoom',
+    prefix + '/atoms',
     prefix + '/meal',
     prefix + '/position',
     prefix + '/body',
@@ -45,6 +47,7 @@
   function link(st) {
     const c = st.liverPlayback;
     const mode = st.liverMode || 'lobule';
+    if (mode === 'atoms') return prefix + '/atoms';
     if (mode === 'lens') return prefix + '/zoom';
     if (mode === 'glycogen') return prefix + '/glycogen' + (c?.glycogen?.branch ? '/chain' : '');
     if (mode === 'cell' && c?.tab === 'glycogen') return prefix + '/cell/glycogen';
@@ -87,6 +90,7 @@
        <canvas id="whv-marks" aria-hidden="true"></canvas>
        <div id="whv-strip" role="group" aria-label="${t('보이는 층', 'Visible layers')}">
          ${lens.sweep}
+         ${button('atoms', t('4J3W의 포도당 결합과 전자밀도', 'Glucose links and electron density in 4J3W'), t('원자', 'Atoms'))}
          ${button('blood', t('혈관과 혈류', 'Vessels and blood'), '<i></i>' + t('혈관', 'Blood'))}
          ${button('bile', t('담관과 담세관', 'Bile ducts and canaliculi'), '<i></i>' + t('담즙', 'Bile'))}
          ${button('section', t('단면 열기', 'Open cutaway'), t('단면', 'Cut'))}
@@ -120,6 +124,7 @@
        <span id="whv-now"><time></time><b></b></span>
        ${button('read', t('수치와 연구 결과 보기', 'Inspect numerical results'), icon('chart', 15) + '<span>' + t('수치', 'Data') + '</span>')}
      </div>
+     ${A.markup(t, button)}
    </section>`;
   }
   function boardMarkup(t) {
@@ -209,6 +214,7 @@
      <strong id="whv-zoomSite"></strong>
      <p>${t('간소엽에서 세포를 누르세요. 안으로를 누르거나 시야 폭을 밀어 같은 위치를 따라갑니다.', 'Choose a cell in the lobule. Press Inward or drag the field width to follow it.')}</p>
      <p>${t('같은 세포 단면을 선택한 위치에 놓은 모식도입니다. 사슬에 접근하면 주변 입자를 벌립니다. 금색은 간 전체의 추정 농도 변화를 표시합니다.', 'This schematic places the same cell cutaway at your chosen site. Nearby particles move apart as you approach the chains. Gold shows the estimated liver-wide change.')}</p>
+     <p>${t('마지막 분기점을 누르거나 원자를 선택하면 보리 효소에 결합한 당의 결정 구조가 열립니다.', 'Select the final branch or Atoms to open a separate crystal structure of sugars bound to a barley enzyme.')}</p>
    </div>
    ${G.markup(t, button)}
    <div id="whv-evidence"></div>
@@ -237,7 +243,7 @@
     const { t, at } = st.l;
     const root = host.querySelector('#w-liver'),
       board = host.querySelector('#w-liverBoard');
-    board.innerHTML = boardMarkup(t);
+    board.innerHTML = boardMarkup(t) + A.boardMarkup(t, button);
     const collect = (s) => [...root.querySelectorAll(s), ...board.querySelectorAll(s)];
     const u = Object.fromEntries(collect('[id^=whv-]').map((node) => [node.id.slice(4), node]));
     const buttons = Object.fromEntries(
@@ -281,6 +287,7 @@
     const time = (m) => at(run.start, m);
     const panel = G.create(t, u, buttons, time, actions);
     const lens = () => mode() === 'lens';
+    const atoms = () => mode() === 'atoms';
     const optical = Z.create(st, t, u, buttons, icon, put, tip, pressed);
     const nano = () => mode() === 'glycogen' || lens();
     const stored = () => c.tab === 'glycogen';
@@ -299,6 +306,33 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     };
+    const crystal = A.create(st, t, u, buttons, put, pressed, save, actions);
+    function enterCrystal() {
+      if (atoms()) return;
+      actions.play(false);
+      c.anchor = { mode: mode(), view: { ...st.view }, labels: st.labels };
+      c.crystal = A.defaults();
+      st.liverPlayback = c;
+      st.liverMode = 'atoms';
+      st.labels = true;
+      crystal.fit();
+      cam = null;
+      invalidate();
+      actions.layersChanged();
+    }
+    function leaveCrystal() {
+      if (!atoms()) return;
+      st.motion = false;
+      st.liverMode = c.anchor.mode;
+      st.view = { ...c.anchor.view };
+      st.labels = c.anchor.labels;
+      st.pan = false;
+      c.anchor = c.crystal = null;
+      crystal.dispose();
+      cam = null;
+      invalidate();
+      actions.layersChanged();
+    }
     function measureText() {
       const r = Q.span(c.sites);
       if (!r)
@@ -515,6 +549,7 @@
       root.dataset.storage = String(storageTab);
       buttons.blood.hidden = vessels || molecular;
       buttons.bile.hidden = buttons.traces.hidden = molecular;
+      buttons.atoms.hidden = !molecular;
       buttons.branch.hidden = !molecular || lens();
       buttons.spread.hidden = !molecular || lens() || c.glycogen.branch;
       u.speed.hidden = molecular;
@@ -616,6 +651,7 @@
 
     // The same view, clock and primitive list drive GL, CPU and PNG output.
     function fit() {
+      if (atoms()) return crystal.fit();
       st.view = { ...S.Body.initialView(), ...R.initial(displayMode()) };
       if (lens()) optical.fit(c);
       if (displayMode() === 'glycogen' && c.glycogen.spread) st.view.zoom = 1 / 1.32;
@@ -626,6 +662,7 @@
     }
     function go(k) {
       if (!modes.includes(k) && k !== 'lens') return;
+      if (atoms()) leaveCrystal();
       if (k !== mode()) {
         c.section = true;
         c.measure = false;
@@ -680,7 +717,13 @@
       else if (site !== c.sites[0]) c.sites.push(site);
     }
     function locate(x, y) {
+      if (atoms()) return crystal.locate(x, y - head);
       if (!cam || (!overview() && !lens())) return;
+      if (lens() && optical.here() > 16.9) {
+        const fork = E.fork();
+        const site = cam.project(E.front().map((v, i) => v + fork[i]));
+        if (Math.hypot(x - site[0], y - head - site[1]) <= max(14, cam.scale * 0.27)) return enterCrystal();
+      }
       const p = Q.nearest(cam, x, y - head);
       if (lens()) {
         if (p !== null) {
@@ -721,6 +764,13 @@
     function route(key) {
       if (!routes.includes('#world/' + key)) return false;
       const [, name, protein] = key.split('/');
+      if (atoms()) leaveCrystal();
+      if (name === 'atoms') {
+        go('lens');
+        optical.set(E.limit);
+        enterCrystal();
+        return true;
+      }
       const k = name === 'zoom' ? 'lens' : modes.includes(name) ? name : 'lobule';
       const tab =
         name === 'glycogen' || protein === 'glycogen' || name === 'zoom'
@@ -752,12 +802,17 @@
       };
     }
     function advance(dt) {
+      if (atoms()) {
+        if (dt > 0 && Number.isFinite(dt)) st.view.yaw = (st.view.yaw + dt * 0.48) % (2 * Math.PI);
+        return false;
+      }
       if (lens()) return optical.advance(dt);
       if (Number.isFinite(dt) && dt > 0) c.time += dt / c.speed;
       return false;
     }
     const resize = new ResizeObserver(() => {
-      if (active(st) && (!cam || u.scene.clientWidth !== cam.w || u.scene.clientHeight !== cam.h)) redraw();
+      const node = atoms() ? u.aScene : u.scene;
+      if (active(st) && (!cam || node.clientWidth !== cam.w || node.clientHeight !== cam.h)) redraw();
     });
     function tick(coarse) {
       const visible = active(st);
@@ -780,6 +835,22 @@
             st.glycogenProbe = { tau, scale };
         } else st.glycogenProbe = null;
         chart();
+      }
+      if (u.atomic.hidden === atoms()) {
+        u.atomic.hidden = u.aBoard.hidden = !atoms();
+        root.dataset.atoms = board.dataset.atoms = String(atoms());
+        if (atoms()) resize.observe(u.aScene);
+        else resize.unobserve(u.aScene);
+      }
+      if (atoms()) {
+        const frame = crystal.tick(coarse);
+        if (frame) {
+          cam = frame.cam;
+          head = frame.head;
+          foot = root.clientHeight - head - cam.h;
+          if (frame.changed) frameCount++;
+        }
+        return;
       }
       if (!film) {
         resize.observe(u.scene);
@@ -861,6 +932,7 @@
     }
     function slider(el) {
       if (!active(st)) return false;
+      if (atoms()) return crystal.slider(el);
       if (el === u.zoom && lens()) optical.set(el.valueAsNumber / 100);
       else if (el === u.seek) actions.setTime(el.valueAsNumber);
       else if (el === u.speed) c.speed = Number(el.value);
@@ -983,6 +1055,21 @@
       if (key === 'motion') key = 'hv-play';
       if (!key.startsWith('hv-')) return false;
       let k = key.slice(3);
+      if (k === 'atoms') {
+        if (nano()) enterCrystal();
+        else route('liver/atoms');
+        return true;
+      }
+      if (atoms()) {
+        if (k === 'back' || k === 'aBack') {
+          leaveCrystal();
+          return true;
+        }
+        if (k === 'aClose') k = 'close';
+        if (crystal.control(k)) return true;
+        if (k.startsWith('route-')) return route(k.slice(6));
+        if (k !== 'close') leaveCrystal();
+      }
       if (k === 'tab-meal-inline') k = 'tab-meal';
       if (k === 'toPeak') k = 'highest';
       if (k === 'undo') k = 'return';
@@ -1093,6 +1180,7 @@
     function dispose() {
       resize.disconnect();
       film?.dispose();
+      crystal.dispose();
       film = null;
       invalidate();
     }
@@ -1108,6 +1196,7 @@
       return {
         mode: mode(),
         display: displayMode(),
+        crystal: atoms() ? crystal.stats() : null,
         lens: lens()
           ? {
               site: E.site(st.view),
@@ -1137,7 +1226,7 @@
         foot,
         scale: cam?.scale,
         view: { ...st.view },
-        render: film?.info(),
+        render: atoms() ? { backend: 'raster' } : film?.info(),
       };
     }
     return {

@@ -217,6 +217,10 @@ def test_oral_lumen_projection_preserves_the_mixed_sample_and_its_history() -> N
     subprocess.run(["node", str(Path(__file__).with_name("world_oral_lumen.cjs"))], check=True, timeout=60)
 
 
+def test_glucan_coordinates_density_and_atom_picking_agree() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_glucan.cjs"))], check=True, timeout=30)
+
+
 def test_liver_spatial_view_flow_and_body_clock_agree() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_liver.cjs"))], check=True, timeout=60)
 

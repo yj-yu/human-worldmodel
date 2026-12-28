@@ -6,6 +6,8 @@
 
 **[간소엽부터 포도당 사슬까지 연속 확대](https://yj-yu.github.io/human-worldmodel/#world/liver/zoom)** · 간세포를 누르고 **안으로**를 선택하세요. [시야 폭](docs/115-liver-zoom.md)을 조절해 몸의 시각을 유지하면서 같은 세포의 단면과 글리코겐 입자의 가지를 살펴볼 수 있습니다.
 
+**[포도당 결합과 전자밀도](https://yj-yu.github.io/human-worldmodel/#world/liver/atoms)** · 마지막 분기점에서 **원자**를 누르면 보리 효소에 결합한 당의 결정 구조가 열립니다. [원자 두 개를 골라 거리와 결합각을 비교하세요.](docs/116-glucan.md)
+
 **[식후 간 대사 지표](https://yj-yu.github.io/human-worldmodel/#world/liver/body)** · 간 옆 수치를 누르면 [글리코겐 과립](https://yj-yu.github.io/human-worldmodel/#world/liver/glycogen)을 돌려 보고 [포도당 사슬](https://yj-yu.github.io/human-worldmodel/#world/liver/glycogen/chain)까지 확대할 수 있습니다. 반응 시간과 크기를 조절하고 [두 식사 연구와 비교](docs/114-glycogen.md)하세요.
 
 **[간소엽에서 간세포까지](https://yj-yu.github.io/human-worldmodel/#world/liver)** · 혈관망을 따라 [굴모세혈관](https://yj-yu.github.io/human-worldmodel/#world/liver/sinusoid)을 열거나 [간세포 단면](https://yj-yu.github.io/human-worldmodel/#world/liver/cell)을 돌려 본다. 대조 조직 14명의 [단백질 분포](https://yj-yu.github.io/human-worldmodel/#world/liver/glul)와 현재 식사의 [유입량](https://yj-yu.github.io/human-worldmodel/#world/liver/meal)을 따로 확인한다. [조작과 해석](docs/113-liver.md) · [간세포 위치 연구 초안](https://yj-yu.github.io/human-worldmodel/research/liver.html)

@@ -155,6 +155,11 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         "hwm_gas_mesh.js", "hwm_tubule_mesh.js", "hwm_sglt2_mesh.js", "hwm_micro_mesh.js",
         "hwm_void_mesh.js", "hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js", "hwm_liver_lens.js",
         "hwm_epithelium.js", "hwm_villus_geometry.js", "hwm_renal_surfaces.js",
+        # Keep the coordinate frames, section algorithms and projection kernels
+        # together. Controls and annotations stay in the editable code packs.
+        "hwm_glucan_data.js", "hwm_glucan.js", "hwm_glucan_render.js",
+        "hwm_micro_spheres.js", "hwm_micro_render.js",
+        "hwm_pancreas_slice.js", "hwm_pancreas_cut.js", "hwm_islet_sections.js", "hwm_islet_graph.js",
     }
     available = {name for name, _ in scripts}
     fixed = {}
