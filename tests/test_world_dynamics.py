@@ -201,6 +201,14 @@ def test_whole_body_breath_geometry_and_cardiac_clock() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_chest.cjs"))], check=True, timeout=45)
 
 
+def test_whole_body_gas_exchange_and_dry_volume_per_breath() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_gas.cjs"))], check=True, timeout=45)
+
+
+def test_whole_body_gas_erythrocyte_and_alveolar_dimensions() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_gas_mesh.cjs"))], check=True, timeout=45)
+
+
 def test_whole_body_urinary_storage_and_deformation() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_tract.cjs"))], check=True, timeout=45)
 
