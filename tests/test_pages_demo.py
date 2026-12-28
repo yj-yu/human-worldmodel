@@ -165,7 +165,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "flow.html", reports / "night.html", reports / "turn.html",
         reports / "nocturnal.html", reports / "daytime.html", reports / "achilles.html",
         reports / "hand.html", reports / "oxygen.html", reports / "thermal.html",
-        reports / "scapula.html", reports / "index.html",
+        reports / "scapula.html", reports / "void.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -3468,6 +3468,7 @@ def test_whole_body_void_replay_keeps_the_same_mixture_across_clocks_and_languag
     assert initial["minute"] == 45 and initial["sample"]["preview"]
     assert initial["frame"]["out"] == 0 and initial["frame"]["left"] == pytest.approx(136)
     assert page.locator("#w-voidBoard").is_visible()
+    assert page.locator('#w-voidBoard a[href="./research/void.html"]').is_visible()
     events_before = page.text_content("#w-events")
     page.fill("#wvo-percent", "75")
     assert page.text_content("#w-events") == events_before

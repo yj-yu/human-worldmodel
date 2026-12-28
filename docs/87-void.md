@@ -1,6 +1,6 @@
 # 방광에 남아 있던 양과 새로 만들어진 양
 
-[3D 배뇨 과정](https://yj-yu.github.io/human-worldmodel/#world/void) · [전신 반응](86-body-response.md) · [그림 5 분석](../tools/evidence/VOID_CURVE.md) · [보조 그림 재분석](../tools/evidence/VOID_REPEAT.md)
+[3D 배뇨 과정](https://yj-yu.github.io/human-worldmodel/#world/void) · [전신 반응](86-body-response.md) · [한국어·영어 연구 초안](research/void.html) · [그림 5 분석](../tools/evidence/VOID_CURVE.md) · [보조 그림 재분석](../tools/evidence/VOID_REPEAT.md) · [배출량과 유량의 짝짓기 검증](../tools/evidence/VOID_RATE_PAIRING.md)
 
 전신에서 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 과정 보여줘`를 실행한다. 영어 입력은 `Eat a box of choco pies then pee after one hour, show void replay`다. 음식이나 배출량에 연결된 특수 애니메이션은 없다. 입력을 일정과 화면 이동으로 분리하고, 하루 계산기가 만든 시각별 유입량과 방광의 잔량을 사용한다.
 

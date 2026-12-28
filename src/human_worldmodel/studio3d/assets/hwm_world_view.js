@@ -1144,6 +1144,7 @@
   function research(t, topic = '') {
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
+      void: ['void.html', t('배출량과 시간 연구', 'Volume and duration study')],
       scapula: ['scapula.html', t('패치 연구', 'Study')],
       thermal: ['thermal.html', t('연구와 한계', 'Study')],
       oxygen: ['oxygen.html', t('연구와 한계', 'Study')],

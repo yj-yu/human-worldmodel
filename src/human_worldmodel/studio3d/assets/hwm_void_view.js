@@ -111,6 +111,7 @@
        <div class="wvo-row"><span>${t('5%에서 95%까지', '5% to 95%')}</span><b id="wvo-central"></b></div>
        <div class="wvo-row"><span>${t('최대 유량', 'Peak rate')}</span><b id="wvo-max"></b></div>
        <p id="wvo-ref"></p>
+       ${S.WorldView.research(t,'void')}
      </div>
      <div class="wvo-group">
        <div class="wvo-row"><strong>${t('언제 만들어졌나', 'When was it formed?')}</strong>

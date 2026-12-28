@@ -2,7 +2,7 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
-**[방광 단면 열기](https://yj-yu.github.io/human-worldmodel/#world/void)**에서 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 과정 보여줘`를 실행해 보세요. 저장 과정과 초 단위 배출을 오가며 남은 양과 포도당 농도를 확인하고 배출 비율을 바꿀 수 있습니다. 이 입력은 실험 범위 밖의 가상 예시입니다. [형상·수치·두 시간축](docs/87-void.md)
+**[방광 단면 열기](https://yj-yu.github.io/human-worldmodel/#world/void)**에서 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 과정 보여줘`를 실행해 보세요. 저장 과정과 초 단위 배출을 오가며 남은 양과 포도당 농도를 확인하고 배출 비율을 바꿀 수 있습니다. 이 입력은 실험 범위 밖의 가상 예시입니다. [형상·수치·두 시간축](docs/87-void.md) · [배뇨 시간 연구 초안](https://yj-yu.github.io/human-worldmodel/research/void.html)
 
 **[몸의 반응 열기](https://yj-yu.github.io/human-worldmodel/#world/response)**에서 **걷기**를 누르고, 식후 혈당과 심박수에 미친 영향을 전신에서 살펴보세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 몸의 반응 보여줘`로 배출 직전 농도와 배출 후 잔량을 비교할 수 있습니다. 이 분량의 혈당·요당은 실험 범위를 벗어난 모의값입니다. [22개 지표와 조건별 기여량 계산](docs/86-body-response.md)
 
@@ -233,7 +233,7 @@
 
 [두 번째 연구](docs/19-sensor-forecast.md)에서는 43명의 270끼로 식후 반응을 학습했습니다. 다른 기관의 58명, 652끼에 시험했을 때 영양 성분을 더 알려주면 두 시점의 평균 절대오차가 0.78 mg/dL 늘었습니다. 기존 생리식에 최근 관측을 반영하는 방법이 이 자료에서 가장 오차가 작았습니다.
 
-[연구 초안 25편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
+[연구 초안 26편과 검증 한계](https://yj-yu.github.io/human-worldmodel/research/) · 한국어와 영어로 주요 결과를 볼 수 있습니다. [빛과 동공의 기록 시각](https://yj-yu.github.io/human-worldmodel/research/pupil.html)에서는 직전의 조도를 추가해 얻은 개선이 측정 시점과 실험 환경에 얼마나 민감한지 비교했습니다.
 
 [혈당을 더 잘 맞추면 인슐린도 맞을까?](https://yj-yu.github.io/human-worldmodel/research/daytime.html)에서는 식사 시각 효과를 학습했을 때 혈당과 인슐린 오차가 왜 다른 방향으로 움직였는지 살펴봅니다. [두 시간 식사 조건의 계산 검토](tools/evidence/DAYTIME_SHAPE.md)와 [데모](https://yj-yu.github.io/human-worldmodel/#world/meal-time)도 함께 볼 수 있습니다.
 

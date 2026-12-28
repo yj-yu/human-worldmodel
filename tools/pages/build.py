@@ -536,7 +536,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
                  "destination.html", "duration.html", "standing.html", "pupil.html",
                  "outdoor.html", "wrist.html", "flow.html", "night.html", "turn.html",
                  "nocturnal.html", "daytime.html", "achilles.html", "hand.html", "oxygen.html", "thermal.html",
-                 "scapula.html", "index.html"):
+                 "scapula.html", "void.html", "index.html"):
         paper = HERE.parents[1] / "docs" / "research" / name
         (reports / name).write_bytes(paper.read_bytes())
     print(f"Built {revision} with {len(modules)} Studio modules in {len(manifest)} files")

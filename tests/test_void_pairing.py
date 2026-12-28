@@ -96,3 +96,29 @@ def test_article_uses_summaries_only_and_distinguishes_pairing_from_a_beaten_bas
         assert panel["sensitivity"]["invalid_shifts"] == 0
     assert out["female"]["root_minus_rate"] > 0 > out["male"]["root_minus_rate"]
     assert out["female"]["root_minus_time"] < 0 < out["male"]["root_minus_time"]
+
+
+def test_bilingual_draft_links_distinct_endpoints_and_all_three_stages():
+    from tools.evidence import void_paper as draft
+
+    data = draft.load()
+    doc = draft.PAPER.read_text(encoding="utf-8")
+    assert draft.render() == doc and "default-src 'none'" in doc
+    assert "<script" not in doc and "noindex" in doc
+    assert 'href="void.html"' in draft.PAPER.with_name("index.html").read_text(encoding="utf-8")
+    for lang in ("ko", "en"):
+        section = doc.split(f'<article lang="{lang}">')[1].split("</article>")[0]
+        assert section.count("<section>") == 4 and section.count("<table>") == 2
+        assert section.count('role="img"') == 2
+        for name in ("void", "response"):
+            assert f"../#world/{name}" in section
+        assert "10.3390/jcm13102857" in section and "CC BY 4.0" in section
+        for name in ("CURVE", "REPEAT", "RATE_PAIRING"):
+            assert f"VOID_{name}_PROTOCOL.md" in section
+        for key in ("root", "constant", "cosine", "linear"):
+            assert draft.num(data[0]["held_out"]["timing_mae_s"][key]) + " s" in section
+        for panel in ("female", "male"):
+            for value in data[1][panel]["all"]["mae_s"].values():
+                assert draft.num(value) in section
+            for key in ("root", "rate", "fit"):
+                assert draft.num(data[2][panel]["rules"][key]["log_mae"], 3) in section

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>배출량과 시간 · Voided volume and duration</title>
+<style>
+:root{font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif;--ink:#163344;--muted:#4a6572;--rule:#c9dadc;--green:#006960;--rust:#af4819;--wash:#ebf5f3;background:#e6eeef;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--green);text-decoration-thickness:.07em;text-underline-offset:.17em}
+a:hover{color:var(--rust)}
+body>input{position:absolute;left:0;width:1px;height:1px;opacity:0}
+#kr:checked~article[lang=en],#en:checked~article[lang=ko]{display:none}
+nav,article{max-width:850px;margin:auto}
+nav,.folio,footer,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{padding:20px 4px}
+nav label{border-radius:6px;cursor:pointer;font-weight:600;padding:5px 12px}
+nav a{margin-right:auto;font-weight:600}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{background:var(--green);color:#fff}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en],a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+article[lang=ko]{word-break:keep-all;overflow-wrap:anywhere}
+section{background:#fff;border-radius:4px;margin:0 auto 28px;padding:38px clamp(22px,5vw,65px) 32px;box-shadow:0 6px 22px #193e4a0b}
+.folio,footer{font-size:.78rem;font-weight:600;color:var(--green)}
+.folio{padding-bottom:10px;border-bottom:2px solid var(--green);letter-spacing:.04em}
+footer{padding-top:10px;border-top:1px solid var(--rule);margin-top:1.5rem;color:var(--muted)}
+.folio span:last-child,footer span:last-child{white-space:nowrap}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,4.35vw,2.28rem);letter-spacing:-.04em;line-height:1.22;margin:1.1rem 0 .78rem;text-wrap:balance}
+h2{margin:1.45rem 0 .34rem;letter-spacing:-.02em;line-height:1.3;font-size:1.35rem}
+p{margin-top:.52rem}
+.lead{font-size:1.11rem;line-height:1.56;color:#274b5a}
+.formula,.note{margin:.85rem 0;background:var(--wash);padding:.62rem 1rem;border-left:3px solid var(--green)}
+.formula b{font:600 1.09rem/1.5 Georgia,serif;color:var(--green)}
+.formula p,.note p{margin:0}
+.legend{justify-content:center;font-weight:600;color:var(--green);font-size:.87rem;margin:.8rem auto 0;gap:2rem}
+.legend span:before{content:"";display:inline-block;width:23px;margin-right:6px;vertical-align:middle;border-top:3px solid}
+.legend span+span{color:var(--rust)}
+.legend span+span:before{border-top-style:dashed}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .axis{font-weight:600}
+.grid{stroke:var(--rule);stroke-width:1}
+.origin{stroke:var(--ink);stroke-width:1.2}
+.slow{color:var(--green)}
+.usual{color:var(--rust)}
+circle{fill:currentColor;stroke:white;stroke-width:1}
+.ci,.trace,.end{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.end{stroke-width:1.25}
+.trace.usual{stroke-dasharray:6 3}
+.forest{width:min(100%,620px);margin:.55rem auto 0}
+.forest text{font-size:15px}
+figcaption,.sources{font-size:.85rem;color:var(--muted);line-height:1.46}
+figcaption{margin-top:.34rem}
+table{margin:1rem 0 .5rem;width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.4;font-variant-numeric:tabular-nums}
+caption{font-weight:600;text-align:left;margin-bottom:.5rem}
+td,th{text-align:right;padding:.36rem .4rem;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+tbody th{font-weight:400}
+thead{color:var(--green);background:var(--wash)}
+td{white-space:nowrap}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:1rem;font-size:.91rem;font-weight:600;margin-top:1.15rem}
+.sources p{margin:.22em 0}
+@media screen and (max-width:870px){nav{padding-inline:17px}section{box-shadow:none}}
+@media screen and (max-width:625px){
+ :root{font-size:16px}
+ section{padding:22px 16px}
+ .plots{grid-template-columns:1fr;margin:auto;max-width:368px}
+ h1{font-size:1.64rem}
+ .forest text{font-size:18px}
+ nav{font-size:.85rem;gap:4px}
+ nav label{padding-inline:6px}
+ table{font-size:clamp(11px,3.1vw,14px)}
+ th,td{padding:.38rem .16rem}
+ caption{font-size:.88rem}
+ .actions{gap:.6rem}
+ .folio,footer{font-size:.74rem}
+}
+@page{size:A4;margin:15mm 17mm}
+@media print {
+ :root{font-size:12.3pt;line-height:1.43;background:#fff;print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{min-height:262mm;border-radius:0;padding:0;margin:0;box-shadow:none;display:flex;flex-direction:column;break-after:page}
+ section:last-child{break-after:auto}
+ h1{font-size:22pt;margin:.85rem 0 .55rem}
+ h2{font-size:14pt;margin-top:1rem}
+ section:first-child p{line-height:1.53}
+ .lead{font-size:13.3pt;line-height:1.43}
+ .formula,.note{margin:.6rem 0}
+ .forest{max-width:550px}
+ .sources{margin-bottom:1rem}
+ .legend{margin:.4rem 0 0}
+ footer{margin-top:auto}
+ .actions{margin-bottom:1rem}
+}
+
+figure{max-width:595px;margin:1rem auto .3rem}
+figure text{font-size:14.5px}
+@media print{figure{max-width:540px;margin:.88rem auto .45rem}section h2{margin-top:1.24rem}.sources p{margin:.3rem 0}}
+@media screen and (max-width:500px){figure text{font-size:16px}.folio{font-size:.7rem}}
+</style></head>
+<body>
+<input type="radio" id="kr" name="edition" checked>
+<input type="radio" id="en" name="edition">
+<nav><a href="./">← HWM Research</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<article lang="ko"><section>
+<div class="folio"><span>연구 초안 26 · 동료 심사 전</span><span>시간</span></div>
+<h1>배출량을 알면 배뇨 시간도 알 수 있을까?</h1><p class="lead">한 사람의 배뇨 아홉 번을 비교하자 나머지 여덟 번의 시간 중앙값이 부피를 쓰는 식들보다 정확했다. 별도의 그림에서 첫 측정으로 보정한 식의 성능은 비교 대상에 따라 바뀌었다.</p><h2>시뮬레이터가 이미 아는 값</h2><p class="">하루 모형은 배출 시각과 양을 정하고 3D 화면은 그 양을 몇 초에 걸쳐 보여 준다. 여기서 묻는 것은 양이 주어졌을 때의 시간이다. 다음 배뇨가 언제일지, 얼마나 나올지는 평가하지 않았다.</p><figure><svg viewBox="0 0 480 154" role="img" aria-label="네 모형의 시간 오차">
+<title>네 모형의 시간 오차</title><path class="grid" d="M135 4v122"/><text x="135" y="148" text-anchor="middle">0</text><path class="grid" d="M199 4v122"/><text x="199" y="148" text-anchor="middle">1</text><path class="grid" d="M263 4v122"/><text x="263" y="148" text-anchor="middle">2</text><path class="grid" d="M327 4v122"/><text x="327" y="148" text-anchor="middle">3</text><path class="grid" d="M391 4v122"/><text x="391" y="148" text-anchor="middle">4</text><text x="2" y="23">현재 모형</text><rect x="135" y="10" width="274.40" height="16" rx="2" fill="#a24922"/><text class="axis" x="477" text-anchor="end" y="23">4.29 s</text><text x="2" y="54">부피에 비례</text><rect x="135" y="41" width="252.99" height="16" rx="2" fill="#8093a2"/><text class="axis" x="477" text-anchor="end" y="54">3.95 s</text><text x="2" y="85">제곱근</text><rect x="135" y="72" width="160.97" height="16" rx="2" fill="#338a88"/><text class="axis" x="477" text-anchor="end" y="85">2.52 s</text><text x="2" y="116">중앙값</text><rect x="135" y="103" width="99.53" height="16" rx="2" fill="#086456"/><text class="axis" x="477" text-anchor="end" y="116">1.56 s</text></svg><figcaption>그림 1. 한 번씩 제외했을 때 5~95% 구간의 평균 절대 오차(초). 한 사람의 아홉 번에 같은 가중치를 주었다.</figcaption></figure><p class="">기본 모형의 예측은 관측보다 평균 1.65초 길었다. 제곱근식을 쓰면 이 차이가 0.26초로 줄었다. 이 값은 양과 음의 오차를 더한 뒤 평균한 결과다.</p><h2>그림 한 쌍으로 시간을 평가하는 방법</h2><p class="">Almas 등(2024)의 그림 5A는 유량을, 5B는 누적 부피를 보여 준다. 같은 색 하나를 양쪽에서 빼고 A의 나머지 유량 곡선을 적분했다. 보류한 B에서 마지막 부피 V만 식에 넣고, 5%에서 95%까지 걸린 시간을 맞혔다. 두 그림은 같은 측정을 나타낸다.</p><p class="note">기본 파형의 평균은 11.47 mL/s다. 다른 세 식은 학습 곡선의 시간, 시간/V, 시간/√V의 중앙값을 사용한다. 제곱근식은 7회에서 기본값보다 정확했다. 가장 낮은 오차를 보인 시간 중앙값은 다른 사람에게 적용해 보지 않았다.</p>
+<footer><span>Human Worldmodel · Voiding</span><span>1 / 4</span></footer>
+</section><section>
+<div class="folio"><span>연구 초안 26 · 동료 심사 전</span><span>곡선</span></div>
+<h1>파형의 우열은 꼬리를 읽는 방식에 따라 달라졌다</h1><p class="">이번에는 보류한 세션의 5%와 95% 시각을 알려 주었다. 그 사이를 시간 기준으로 100등분하고 각 시점의 누적 배출 비율을 비교했다. 여덟 곡선을 시간에 맞춰 평균한 파형과 기본 파형을 따로 평가했다.</p><table><caption>표 1. 누적 비율의 평균 절대 오차(%p). 마지막 행은 학습과 평가 모두 소량을 제외했다.</caption><thead><tr><th scope="col">판독</th><th scope="col">기본</th><th scope="col">8회 평균</th><th scope="col">직선</th></tr></thead><tbody><tr><th scope="row">첫 판독</th><td>3.49</td><td>3.44</td><td>4.54</td></tr>
+<tr><th scope="row">재검토</th><td>3.49</td><td>3.72</td><td>4.54</td></tr>
+<tr><th scope="row">150 mL 이상</th><td>2.80</td><td>2.92</td><td>4.45</td></tr>
+</tbody></table><h2>첫 점수를 확인한 뒤 바꾼 점</h2><p class="">초록색 계열 한 곡선의 끝에서 11.2초 동안 이어지지 않은 두 흔적을 연결하자 A의 95% 시각이 B보다 5.76초 늦어졌다. 앞에 뚜렷한 봉우리가 있고 끝의 흔적이 모두 1.5 mL/s보다 낮으면 5초를 넘는 마지막 공백은 잇지 않기로 했다. 두 색이 바뀌었다.</p><p class="">재검토 뒤 A의 적분값과 B의 마지막 부피 차이는 최대 4.5 mL였다. 가장 작은 배출량 약 42 mL에서 5%는 1.1픽셀에 불과했다. 이 일치도에는 두 그림이 공유하는 측정 오차가 드러나지 않는다.</p><p class="">150 mL 이상 8회로 학습과 평가를 한정해도 5~95% 시간 오차는 중앙값 0.99초, 제곱근 2.38초, 기본 모형 3.89초였다.</p><h2>시간과 모양의 분리</h2><p class="note">5~95% 시간 오차는 제곱근식에서 2.72초에서 2.52초로 바뀌었다. 두 판독 모두 시간 중앙값이 가장 좋았다. 파형은 판독에 민감하여 기존 설정을 유지했다.</p>
+<footer><span>Human Worldmodel · Voiding</span><span>2 / 4</span></footer>
+</section><section>
+<div class="folio"><span>연구 초안 26 · 동료 심사 전</span><span>보정</span></div>
+<h1>첫 유량과 부피는 다음 측정에 얼마나 도움이 될까?</h1><p class="">보조 그림 S2에서 연결된 점들의 평균 유량 Q와 부피 V를 읽었다. 첫 쌍 V₀, Q₀로 보정하고 이후 부피를 주었다. 여기서 시간은 V/Q로 환산한 값이다. 그림 5의 5~95% 시간과 다르며 기기의 정지 구간 처리도 알 수 없다.</p><p class="">주 분석은 무손실 여성 패널 19개 선의 후속 38점이다. 보조 분석은 남성 패널 JPEG에서 판독 가능한 선 6개를 골랐고 후속 15점이 있다. 한 선 안에서 평균한 뒤 각 선에 같은 가중치를 주었다.</p><table><caption>표 2. 환산 시간과 평균 유량의 평균 절대 오차. 각 쌍에서 왼쪽은 시간, 오른쪽은 유량이다.</caption><thead><tr><th scope="col">모형</th><th scope="col">주 · 초</th><th scope="col">mL/s</th><th scope="col">보조 · 초</th><th scope="col">mL/s</th></tr></thead><tbody><tr><th scope="row">현재 모형</th><td>16.21</td><td>10.23</td><td>12.44</td><td>7.26</td></tr>
+<tr><th scope="row">첫 시간</th><td>9.48</td><td>10.43</td><td>5.91</td><td>2.75</td></tr>
+<tr><th scope="row">첫 유량</th><td>6.15</td><td>5.19</td><td>16.84</td><td>5.15</td></tr>
+<tr><th scope="row">제곱근</th><td>5.98</td><td>5.24</td><td>8.92</td><td>3.59</td></tr>
+<tr><th scope="row">지수 학습</th><td>5.66</td><td>4.42</td><td>7.68</td><td>3.37</td></tr>
+</tbody></table><p class="">현재 모형은 V/11.47을 쓴다. 그 아래 네 행은 첫 시간에 (V/V₀)의 거듭제곱을 곱했다. 지수는 차례로 0, 1, ½, 학습값이다. 학습할 때는 해당 선 전체를 빼고 나머지 선의 로그 변화에 원점을 지나는 직선을 맞췄다.</p><p class="">제곱근식이 첫 시간보다 나은 선은 주 분석 18/19, 보조 분석 2/6였다. 점마다 1픽셀까지 오차를 허용하면 두 식의 시간 오차 차이는 각각 −5.30 ~ −1.69초, −0.60 ~ 7.04초 범위에 든다.</p><p class="">주 분석에서 제곱근식은 첫 유량 유지보다 시간 오차가 작았지만 유량 오차는 컸다. 시뮬레이터가 무엇을 정확히 맞추려는지 먼저 정해야 한다.</p><p class="note">개별 선의 독립성과 기록의 완전성은 확인할 수 없다. 두 패널의 차이로 성별 효과를 추론할 수 없다.</p>
+<footer><span>Human Worldmodel · Voiding</span><span>3 / 4</span></footer>
+</section><section>
+<div class="folio"><span>연구 초안 26 · 동료 심사 전</span><span>짝짓기</span></div>
+<h1>부피와 유량의 짝을 바꾸면</h1><p class="">V/Q에는 입력 V가 들어간다. 앞선 결과를 본 뒤 같은 선에서 처음 두 점의 유량 변화만 따로 확인했다. 부피가 주어지면 유량과 환산 시간의 절대 로그 오차는 수학적으로 같다. 한 결과를 두 번 셀 수 없다.</p><p class="">제곱근식은 유량의 로그 변화가 부피 로그 변화의 절반이라고 본다. 각 패널 안의 실제 짝을 가능한 모든 재배열과 비교했다. 모든 n²쌍의 평균은 모든 순열의 평균과 같다.</p><figure><svg viewBox="0 0 480 101" role="img" aria-label="모든 짝짓기 범위와 실제 오차">
+<title>모든 짝짓기 범위와 실제 오차</title><path class="grid" d="M104 4v72"/><text x="104" y="96" text-anchor="middle">0</text><path class="grid" d="M206 4v72"/><text x="206" y="96" text-anchor="middle">0.2</text><path class="grid" d="M308 4v72"/><text x="308" y="96" text-anchor="middle">0.4</text><path class="grid" d="M410 4v72"/><text x="410" y="96" text-anchor="middle">0.6</text><text x="0" y="25">주 분석</text>
+        <path stroke="#a3b9be" stroke-width="4" d="M205.47 20H432.25"/>
+        <path stroke="#203850" stroke-width="3" d="M350.48 11v18"/>
+        <path stroke="#ad4925" stroke-width="2" fill="#fff" d="M283.23 4l5 6h-10Z"/>
+        <circle class="slow" cx="285.02" cy="20" r="6"/><text x="0" y="63">보조 분석</text>
+        <path stroke="#a3b9be" stroke-width="4" d="M261.39 58H446.38"/>
+        <path stroke="#203850" stroke-width="3" d="M365.36 49v18"/>
+        <path stroke="#ad4925" stroke-width="2" fill="#fff" d="M390.42 42l5 6h-10Z"/>
+        <circle class="slow" cx="261.39" cy="58" r="6"/></svg><figcaption>그림 2. 제곱근식의 평균 절대 로그 오차. 선은 모든 짝짓기의 최솟값과 최댓값, 검은 눈금은 평균, 녹색 원은 실제 짝이다. 삼각형은 첫 유량을 유지한 오차다.</figcaption></figure><p class="">주 분석에서 실제 짝의 오차 0.355는 재배열 평균 0.483보다 작았다. 첫 유량을 유지한 오차는 0.351로 더 작았다. 선을 하나씩 제외하면 후자의 우열이 바뀐다. 위 구간은 신뢰구간이 아니다.</p><p class="">보조 분석의 첫 유량, 제곱근, 첫 시간 오차는 각각 0.562, 0.309, 0.240였다. 선을 하나씩 보류해 학습한 유량 지수는 주 분석과 보조 분석에서 평균 오차 0.330, 0.303를 냈다.</p><p class="note">다음 검증에는 독립적인 시작·종료 시각과 새로운 사람·기관이 필요하다. 이 연구는 포도당 배설량이나 개인의 신장 기능을 검증하지 않았다.</p><div class="sources"><p><a href="https://doi.org/10.3390/jcm13102857">Almas F, Dasdelen MF, Seyhan Z et al. J Clin Med 2024, 13, 2857</a>. 그림 5와 S2를 수치화하고 재분석했다. © Authors · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/48fe5c7f/tools/evidence/VOID_CURVE_PROTOCOL.md">첫 계획</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/6aa863ed/tools/evidence/VOID_REPEAT_PROTOCOL.md">판독 기준</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/0f440a38/tools/evidence/VOID_RATE_PAIRING_PROTOCOL.md">추가 계획</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/526d44b8/tools/evidence/VOID_CURVE.md">곡선</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/4da6c2fe/tools/evidence/VOID_REPEAT.md">보정</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/fda19bc5/tools/evidence/VOID_RATE_PAIRING.md">짝짓기</a></p></div><div class="actions"><a href="../#world/void">3D 방광 단면</a><a href="../#world/response">전신 반응</a></div>
+<footer><span>Human Worldmodel · Voiding</span><span>4 / 4</span></footer>
+</section></article>
+<article lang="en"><section>
+<div class="folio"><span>Research draft 26 · Before peer review</span><span>Duration</span></div>
+<h1>How much does voided volume tell us about duration?</h1><p class="lead">For nine voids from one person, the median of the other eight durations beat all rules using volume. In a second figure, the advantage of first-reading calibration depended on the benchmark.</p><h2>What the simulator already knows</h2><p class="">A simulator can fix the event and volume before animating the flow. We ask how long it should take, conditional on knowing that volume. We did not estimate when the next void would occur or its volume.</p><figure><svg viewBox="0 0 480 154" role="img" aria-label="Duration errors for four models">
+<title>Duration errors for four models</title><path class="grid" d="M135 4v122"/><text x="135" y="148" text-anchor="middle">0</text><path class="grid" d="M199 4v122"/><text x="199" y="148" text-anchor="middle">1</text><path class="grid" d="M263 4v122"/><text x="263" y="148" text-anchor="middle">2</text><path class="grid" d="M327 4v122"/><text x="327" y="148" text-anchor="middle">3</text><path class="grid" d="M391 4v122"/><text x="391" y="148" text-anchor="middle">4</text><text x="2" y="23">Current</text><rect x="135" y="10" width="274.40" height="16" rx="2" fill="#a24922"/><text class="axis" x="477" text-anchor="end" y="23">4.29 s</text><text x="2" y="54">Linear in volume</text><rect x="135" y="41" width="252.99" height="16" rx="2" fill="#8093a2"/><text class="axis" x="477" text-anchor="end" y="54">3.95 s</text><text x="2" y="85">Square root</text><rect x="135" y="72" width="160.97" height="16" rx="2" fill="#338a88"/><text class="axis" x="477" text-anchor="end" y="85">2.52 s</text><text x="2" y="116">Median</text><rect x="135" y="103" width="99.53" height="16" rx="2" fill="#086456"/><text class="axis" x="477" text-anchor="end" y="116">1.56 s</text></svg><figcaption>Figure 1. Mean absolute error in seconds for the middle 90%. Each of nine sessions in one person had equal weight.</figcaption></figure><p class="">The default ran 1.65 s longer than observed on average. The root rule reduced this signed difference to 0.26 s. Positive and negative errors can cancel in these two means.</p><h2>Measuring time with a pair of plots</h2><p class="">Almas et al. (2024) plot rate in Figure 5A and cumulative volume in 5B. We withheld one color in both panels and integrated the remaining rates in A. Only the final volume V of the held-out B curve entered the prediction of time from 5% to 95%. The panels depict the same events.</p><p class="note">The default uses a mean rate of 11.47 mL/s. Alternatives take training medians of duration, duration/V or duration/√V. The root rule beat the default in 7 sessions. The best rule, median duration, remains untested in new people.</p>
+<footer><span>Human Worldmodel · Voiding</span><span>1 / 4</span></footer>
+</section><section>
+<div class="folio"><span>Research draft 26 · Before peer review</span><span>Shape</span></div>
+<h1>Reading the tails reversed the ranking of shapes</h1><p class="">For this test we supplied the held-out 5% and 95% times. At 1% increments of the intervening time we compared cumulative fractions. We tested an aligned mean of eight curves alongside the original shape.</p><table><caption>Table 1. Mean absolute error in percentage points. The last row excludes small voids from both training and evaluation.</caption><thead><tr><th scope="col">Reading</th><th scope="col">Default</th><th scope="col">Mean of 8</th><th scope="col">Line</th></tr></thead><tbody><tr><th scope="row">Initial</th><td>3.49</td><td>3.44</td><td>4.54</td></tr>
+<tr><th scope="row">Audited</th><td>3.49</td><td>3.72</td><td>4.54</td></tr>
+<tr><th scope="row">≥150 mL</th><td>2.80</td><td>2.92</td><td>4.45</td></tr>
+</tbody></table><h2>What changed after seeing the scores</h2><p class="">Joining two fragments 11.2 s apart near the end of the lime curve put its 95% time in A 5.76 s after B. After a larger pulse, we stopped bridging terminal gaps over 5 s if all remaining fragments were below 1.5 mL/s. This affected two colors.</p><p class="">After this audit, the largest discrepancy between integration in A and the plateau in B was 4.5 mL. At the smallest void, about 42 mL, 5% spans only 1.1 pixels. This check cannot detect measurement errors shared by the panels.</p><p class="">Restricting both training and testing to the 8 volumes of at least 150 mL gave duration errors of 0.99 s for the median, 2.38 s for the root rule and 3.89 s for the default.</p><h2>Duration and shape are separate decisions</h2><p class="note">Duration MAE for the root rule moved from 2.72 to 2.52 s. Median duration won under both readings. The shape comparison was sensitive to reading choices. We retained the original defaults.</p>
+<footer><span>Human Worldmodel · Voiding</span><span>2 / 4</span></footer>
+</section><section>
+<div class="folio"><span>Research draft 26 · Before peer review</span><span>Calibration</span></div>
+<h1>Does one reading help with a later void?</h1><p class="">We digitized linked mean rates Q and volumes V in Supplementary Figure S2. We supplied the first pair V₀,Q₀ and each subsequent volume. Time here is the ratio V/Q. It differs from the 5–95% interval in Figure 5. The device’s handling of pauses is unknown.</p><p class="">Primary data comprise 38 later points on 19 lines in lossless female panels. The secondary set has 15 later points on 6 legible lines selected in JPEG male panels. We averaged within each line, then equally across lines.</p><table><caption>Table 2. MAE for implied time (left of each pair) and rate (right).</caption><thead><tr><th scope="col">Model</th><th scope="col">Main · s</th><th scope="col">mL/s</th><th scope="col">Other · s</th><th scope="col">mL/s</th></tr></thead><tbody><tr><th scope="row">Current</th><td>16.21</td><td>10.23</td><td>12.44</td><td>7.26</td></tr>
+<tr><th scope="row">First time</th><td>9.48</td><td>10.43</td><td>5.91</td><td>2.75</td></tr>
+<tr><th scope="row">First rate</th><td>6.15</td><td>5.19</td><td>16.84</td><td>5.15</td></tr>
+<tr><th scope="row">Root</th><td>5.98</td><td>5.24</td><td>8.92</td><td>3.59</td></tr>
+<tr><th scope="row">Fit</th><td>5.66</td><td>4.42</td><td>7.68</td><td>3.37</td></tr>
+</tbody></table><p class="">The current rule uses V/11.47. The next four multiply initial time by a power of V/V₀. Exponents are 0, 1, ½ and a fitted value. The fit omits the whole test line and regresses log changes through the origin on the remaining lines.</p><p class="">The root rule improved on first time for 18/19 and 2/6 lines respectively. Allowing up to a pixel error per marker bounded root minus first-time MAE within −5.30 ~ −1.69 s and −0.60 ~ 7.04 s.</p><p class="">In the primary data the root rule beat keeping the initial rate on time error but lost on rate error. Which quantity matters for playback must be specified in advance.</p><p class="note">Line independence and record completeness are unknown. The panel difference cannot establish a sex effect.</p>
+<footer><span>Human Worldmodel · Voiding</span><span>3 / 4</span></footer>
+</section><section>
+<div class="folio"><span>Research draft 26 · Before peer review</span><span>Pairing</span></div>
+<h1>What if we reassign the rate changes?</h1><p class="">V/Q contains the input V. After seeing the earlier results, we examined rate changes between the first two points on each line. Given V, absolute log errors for rate and implied time are identical. They count as one result.</p><p class="">The root rule predicts half the log change in volume as the log change in rate. We compared the plotted matches against all reassignments within each selection. The mean over all n² pairs equals the mean across permutations.</p><figure><svg viewBox="0 0 480 101" role="img" aria-label="Range across assignments and observed error">
+<title>Range across assignments and observed error</title><path class="grid" d="M104 4v72"/><text x="104" y="96" text-anchor="middle">0</text><path class="grid" d="M206 4v72"/><text x="206" y="96" text-anchor="middle">0.2</text><path class="grid" d="M308 4v72"/><text x="308" y="96" text-anchor="middle">0.4</text><path class="grid" d="M410 4v72"/><text x="410" y="96" text-anchor="middle">0.6</text><text x="0" y="25">Primary</text>
+        <path stroke="#a3b9be" stroke-width="4" d="M205.47 20H432.25"/>
+        <path stroke="#203850" stroke-width="3" d="M350.48 11v18"/>
+        <path stroke="#ad4925" stroke-width="2" fill="#fff" d="M283.23 4l5 6h-10Z"/>
+        <circle class="slow" cx="285.02" cy="20" r="6"/><text x="0" y="63">Secondary</text>
+        <path stroke="#a3b9be" stroke-width="4" d="M261.39 58H446.38"/>
+        <path stroke="#203850" stroke-width="3" d="M365.36 49v18"/>
+        <path stroke="#ad4925" stroke-width="2" fill="#fff" d="M390.42 42l5 6h-10Z"/>
+        <circle class="slow" cx="261.39" cy="58" r="6"/></svg><figcaption>Figure 2. Mean absolute log error of the root rule. Lines span the full assignment range. Dark ticks mark the mean, green dots the actual pairs and triangles the error from keeping the first rate.</figcaption></figure><p class="">In primary data, paired error (0.355) was lower than the assignment mean (0.483). Keeping the first rate did slightly better (0.351). Omitting one line could reverse the latter ranking. The ranges are not confidence intervals.</p><p class="">In the secondary set, keeping rate, the root rule and keeping time scored 0.562, 0.309 and 0.240. Fitting a rate exponent on other lines gave 0.330 and 0.303 in the two sets respectively.</p><p class="note">A new test needs independent timestamps, people and sites. This analysis provides no validation of glucose excretion or individual renal function.</p><div class="sources"><p><a href="https://doi.org/10.3390/jcm13102857">Almas F, Dasdelen MF, Seyhan Z et al. J Clin Med 2024, 13, 2857</a>. Figures 5 and S2 digitized and reanalyzed. © Authors · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/48fe5c7f/tools/evidence/VOID_CURVE_PROTOCOL.md">Plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/6aa863ed/tools/evidence/VOID_REPEAT_PROTOCOL.md">Selection</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/0f440a38/tools/evidence/VOID_RATE_PAIRING_PROTOCOL.md">Extension</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/526d44b8/tools/evidence/VOID_CURVE.md">Curves</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/4da6c2fe/tools/evidence/VOID_REPEAT.md">Calibration</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/fda19bc5/tools/evidence/VOID_RATE_PAIRING.md">Pairs</a></p></div><div class="actions"><a href="../#world/void">3D bladder</a><a href="../#world/response">Body response</a></div>
+<footer><span>Human Worldmodel · Voiding</span><span>4 / 4</span></footer>
+</section></article>
+</body></html>
