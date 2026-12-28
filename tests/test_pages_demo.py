@@ -7070,6 +7070,18 @@ def test_source_finder_offline_links_corrections_without_recording_search_terms(
     click("study-src-return")
     assert page.input_value("#w-source-query") == "10.18710/KRYLXN"
     assert count() == 1
+    click("study-src-reset")
+    page.select_option("#w-source-kind", "chapter")
+    page.fill("#w-source-query", "Shapley")
+    assert count() == 1 and "A Value for n-Person Games" in page.inner_text("#w-sources")
+    with page.expect_download() as chapter:
+        click("study-download")
+    data = chapter.value.path().read_text("utf-8")
+    assert "TY  - CHAP" in data and "T2  - Contributions to the Theory of Games" in data
+    click("study-src-reset")
+    page.fill("#w-source-query", "PMC11122113")
+    assert count() == 1 and "Normal Voiding Standards" in page.inner_text("#w-sources")
+    click("study-src-reset")
     page.fill("#w-source-query", "PhenoAge")
     assert count() >= 3
     page.fill("#w-source-query", "PMID:30802240")

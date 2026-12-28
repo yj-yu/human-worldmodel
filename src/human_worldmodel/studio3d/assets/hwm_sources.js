@@ -135,6 +135,7 @@
   function ris(rows) {
     const types = {
       article: 'JOUR',
+      chapter: 'CHAP',
       correction: 'JOUR',
       supplement: 'DATA',
       model: 'DATA',
@@ -147,7 +148,8 @@
     for (const r of rows) {
       lines.push('TY  - ' + types[r.kind], 'TI  - ' + r.title, 'PY  - ' + r.year);
       for (const name of r.authors?.split('|') || []) lines.push('AU  - ' + name);
-      lines.push((types[r.kind] === 'JOUR' ? 'JO' : 'PB') + '  - ' + r.venue, 'DB  - ' + r.origin);
+      const venue = types[r.kind] === 'JOUR' ? 'JO' : r.kind === 'chapter' ? 'T2' : 'PB';
+      lines.push(venue + '  - ' + r.venue, 'DB  - ' + r.origin);
       if (r.doi && !r.site) lines.push('DO  - ' + r.doi);
       if (r.site) lines.push('N1  - ' + r.site);
       if (r.id.startsWith('pmid:')) lines.push('AN  - PMID ' + r.id.slice(5));

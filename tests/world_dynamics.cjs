@@ -1828,6 +1828,10 @@ for (const args of [[1, 170], [6.6, 170], [4], [NaN, 170], [3, 221], [3, 0]])
   require('../src/human_worldmodel/studio3d/assets/hwm_sources.js');
   const { SourceLibrary, SourcesData } = globalThis.HWMStudio;
   const source = (query) => SourceLibrary.search({ query }).map((i) => SourcesData.items[i]);
+  const chapter = source('10.1515/9781400881970-018')[0];
+  assert.equal(chapter.kind, 'chapter');
+  assert.match(SourceLibrary.ris([chapter]), /TY  - CHAP[\s\S]*T2  - Contributions to the Theory of Games/);
+  assert.equal(source('PMC11122113')[0].id, 'pmid:38792399');
   assert.equal(source('pmid 30802240')[0].kind, 'correction');
   assert.equal(source('pmc6388911')[0].related, 'pmid:30596641');
   assert.equal(source('https://doi.org/10.1371/journal.pone.0321568')[0].id, 'pmid:40168307');
