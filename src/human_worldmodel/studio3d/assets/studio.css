@@ -72743,3 +72743,24 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 .w-void-balance tr:nth-child(4),.w-void-balance tr:last-child{border-top:1px solid #315467}
 .w-void-balance tr:last-child :is(td,th){color:#9cf0d8;font-weight:700}
 .w-void-balance p{margin:5px 9px 8px;color:#abc4d5;font-size:11px}
+
+/* The right pane can be narrower than a portrait phone in landscape. */
+#hwm-world .w-vitals-heading{flex-wrap:wrap}
+#w-specimen{container:sample / inline-size}
+#w-specimen .w-specimen-grid div{overflow-wrap:anywhere}
+@container sample (max-width:350px){
+ #w-specimen .w-specimen-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px}
+}
+@container sample (max-width:226px){
+ #hwm-world #w-specimen .w-specimen-row{padding:7px}
+ #w-specimen .w-specimen-grid{gap:6px 4px}
+ #w-specimen .w-specimen-grid small{font-size:10.5px}
+ #w-specimen .w-specimen-row>span{line-height:1.28;white-space:normal;overflow-wrap:anywhere}
+ #w-specimen .w-specimen-row>span:last-child{flex-wrap:wrap}
+ #w-specimen .w-specimen-row>span strong{white-space:nowrap;flex-shrink:0}
+ #w-specimen .w-void-balance{overflow:auto}
+}
+@media(max-width:760px) and (max-height:470px) and (orientation:landscape){
+ #hwm-world .w-vitals-heading h2{width:100%;font-size:14px}
+ #hwm-world .w-vitals-heading .w-text-button{font-size:12px}
+}

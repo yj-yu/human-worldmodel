@@ -23,4 +23,15 @@ python -m pytest -q tests/test_world_dynamics.py -k "reference_body or registere
 
 [측정 도구](../tools/pages/benchmark_body.py)는 로컬 빌드를 Chromium에 불러온 다음 네트워크를 끈다. 같은 카메라에서 같은 인체와 해상도를 사용하며 두 방식을 번갈아 먼저 실행한다. 한 번의 시간은 그리기 호출에서 한 지점의 ID를 읽을 때까지다. 모든 반복에서 해상도와 여섯 지점의 ID를 대조한다. 셰이더 컴파일이 일어날 수 있는 첫 그리기와 같은 시점을 다시 그리는 경우를 분리해 보고한다. 다운로드, 화면 전체의 표시 지연, 사용자가 조작 중에 보는 프레임 속도는 이 측정에 포함하지 않는다.
 
+[1b65d912](https://github.com/yj-yu/human-worldmodel/commit/1b65d9122b1a9ad126be06cb4d915b34e2c79392)에서 4개 가상 CPU, Chromium 156.0.8078.79, SwiftShader, 879×755 픽셀로 세 번 반복한 중앙값이다. 두 경로에서 읽은 부위 ID가 모두 일치했다. 한 가상 환경에서의 관찰로, 실제 GPU가 있는 기기의 성능을 나타내지는 않는다.
+
+| 장면 | 소프트웨어 WebGL, ms | 깊이 판정 후 재질 적용, ms |
+|---|---:|---:|
+| 전신 첫 그리기 | 8,158.8 | 658.2 |
+| 같은 시점 반복 | 311.1 | 99.3 |
+| 심폐 | 18,808.7 | 1,178.2 |
+| 근육 | 21,165.7 | 1,263.4 |
+| 골격 | 6,457.6 | 367.7 |
+| 전신 회전 후 | 5,931.5 | 393.6 |
+
 BodyParts3D, © The Database Center for Life Science, CC BY 4.0. [모형과 가공 내역](../tools/atlas/README.md)

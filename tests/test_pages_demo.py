@@ -3530,6 +3530,11 @@ def test_world_readings_scrub_one_day_and_reconcile_void_pools_offline(staged_pa
     page.locator('[data-w="locale"]:visible').first.click()
     page.wait_for_selector('[data-w="natural"][aria-label="Anatomy"]:visible')
     assert clear_head() and page.evaluate(api + ".minute") == 80
+    assert page.locator(".w-specimen-grid:visible small").evaluate_all("""labels => {
+      const rows=labels.map(e=>e.getBoundingClientRect().top)
+      return labels.length === 4 && rows[0] === rows[1] && rows[1] < rows[2] && rows[2] === rows[3]
+        && labels.every(e=>e.clientWidth >= e.scrollWidth)
+    }""")
     assert not requests
 
 
