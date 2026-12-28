@@ -286,10 +286,12 @@
     const oxygenMode = () => S.MuscleOxygenView.active(st);
     const thermal = S.ThermalView.create(host, st, actions);
     const thermalMode = () => S.ThermalView.active(st);
-    const adjacent = () => (thermalMode() ? thermal : oxygenMode() ? oxygen : hand);
-    const limbMode = () => calfMode() || handMode() || oxygenMode() || thermalMode();
+    const response = S.BodyResponseView.create(host, st, actions, (key, pose) => center(body.find(key), pose), render);
+    const responseMode = () => S.BodyResponseView.active(st);
+    const adjacent = () => (responseMode() ? response : thermalMode() ? thermal : oxygenMode() ? oxygen : hand);
+    const limbMode = () => calfMode() || handMode() || oxygenMode() || thermalMode() || responseMode();
     const study = () =>
-      thermalMode()
+      responseMode() ? response : thermalMode()
         ? thermal
         : oxygenMode()
           ? oxygen
@@ -311,6 +313,7 @@
       const end = run.data.bladder[st.minute];
       if (st.organs) return organs.volume(left) ?? end;
       if (left) return end;
+      if (responseMode()) return response.bladder();
       if (st.sequence && sequence.inset.beforeVoid()) {
         const sample = run.samples.find((s) => s.at === st.minute);
         if (sample) return sample.ml + sample.remaining;
@@ -529,7 +532,7 @@
       const current =
         st.multi || st.section || st.pair || st.organs || st.lens || st.stride || st.sequence || st.reach
           ? null
-          : thermalMode()
+          : responseMode() ? 'response' : thermalMode()
             ? 'thermal'
             : oxygenMode()
               ? 'oxygen'
@@ -574,12 +577,13 @@
       host.dataset.hand = String(handMode());
       host.dataset.oxygen = String(oxygenMode());
       host.dataset.thermal = String(thermalMode());
+      host.dataset.response = String(responseMode());
       button('pace-open').hidden = !S.AchillesView.active(st);
       button('difference').disabled = pulseMode() || limbMode();
       button('motion').hidden = limbMode();
       host.dataset.digest = String(digestion.active());
       regions();
-      $('preset-name').textContent = thermalMode()
+      $('preset-name').textContent = responseMode() ? t('몸의 반응', 'Body response') : thermalMode()
         ? t('체온', 'Body heat')
         : oxygenMode()
           ? t('근육 산소', 'Muscle O₂')
@@ -773,6 +777,7 @@
       hand.tick();
       oxygen.tick((st.motion || coarse) && body.info().software);
       thermal.tick((st.motion || coarse) && body.info().software);
+      response.tick();
       const effects = signals();
       stride.update();
       const hadReach = !!st.reach;
@@ -799,7 +804,7 @@
         );
       const quick =
         coarse ||
-        (st.motion && (speedMode() || handMode() || oxygenMode() || thermalMode()) && body.info().software) ||
+        (st.motion && (speedMode() || handMode() || oxygenMode() || thermalMode() || responseMode()) && body.info().software) ||
         stride.moving() ||
         reach.moving() ||
         sequence.moving();
@@ -920,7 +925,7 @@
               : limbMode() || stride.moving() || reaching || following
                 ? 34
                 : 220
-            : st.stride || st.reach || following || oxygenMode() || thermalMode()
+            : st.stride || st.reach || following || oxygenMode() || thermalMode() || responseMode()
               ? 16
               : 34)
       ) {
@@ -1146,8 +1151,8 @@
       return choosePart(p);
     }
     function choosePart(p) {
-      if (thermalMode()) {
-        thermal.pick(p);
+      if (thermalMode() || responseMode()) {
+        study().pick(p);
         render();
         return p;
       }
@@ -1413,6 +1418,7 @@
         status();
       }
       if (
+        response.slider(input) ||
         thermal.slider(input) ||
         oxygen.slider(input) ||
         hand.slider(input) ||
@@ -1517,6 +1523,7 @@
       const artery = k.match(/^pulse-open-(map[0-5]?|current|5|8|15|22|36|38|44|50|48|54|29|45|51)$/);
       const openingHand = k === 'hand-open';
       const openingOxygen = k === 'oxy-open';
+      const openingResponse = k === 'rx-open';
       const openingThermal = k === 'ht-open';
       const openingPair = k === 'pace-open';
       const openingCalf = k === 'achilles-open' || openingPair;
@@ -1528,6 +1535,7 @@
         return true;
       }
       if (
+        openingResponse ||
         openingThermal ||
         openingOxygen ||
         openingHand ||
@@ -1543,7 +1551,7 @@
         if (st.reach) command('reach-stop');
         if (st.sequence) command('sequence-stop');
         const route = artery ? pulse.route(artery[1]) : null;
-        const openingLimb = openingCalf || openingHand || openingOxygen || openingThermal;
+        const openingLimb = openingCalf || openingHand || openingOxygen || openingThermal || openingResponse;
         if (!st.studyMode || pulseMode() || limbMode() || openingLimb)
           preset(openingLimb ? 'state' : 'chest');
         fitted = null;
@@ -1551,7 +1559,8 @@
         if (artery || openingLimb) {
           st.deltaBeforeStudy = st.delta;
           st.delta = false;
-          if (openingThermal) thermal.open(fromGait);
+          if (openingResponse) response.open(fromGait);
+          else if (openingThermal) thermal.open(fromGait);
           else if (openingOxygen) oxygen.open(fromGait);
           else if (openingHand) hand.open();
           else if (openingPair) speeds.open(fromCalf);
@@ -1561,6 +1570,7 @@
         return true;
       }
       if (
+        response.command(k) ||
         thermal.command(k) ||
         oxygen.command(k) ||
         hand.command(k) ||
@@ -1873,6 +1883,7 @@
         hand: hand.info(),
         oxygen: oxygen.info(),
         thermal: thermal.info(),
+        response: response.info(),
         pulse: S.PerfusionView.active(st) ? null : pulse.info(),
         perfusion: S.PerfusionView.active(st) ? pulse.info() : null,
         systems: st.multi ? st.systems.slice() : null,
@@ -1897,6 +1908,7 @@
         reach.stop();
         disposed = true;
         thermal.dispose();
+        response.dispose();
         airflow.dispose();
         multi.dispose();
         resize.disconnect();

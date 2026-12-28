@@ -701,6 +701,8 @@
     uniform int uHeat;
     uniform bool uHeatBlend;
     uniform vec4 uHeatColor[17];
+    uniform bool uResponse;
+    uniform vec4 uResponseSignal[12];
     // One four-bit landmark code per original anatomy id.
     uniform highp uvec4 uTissues[128];
     uniform vec4 uPerfusionColor[6];
@@ -919,6 +921,34 @@
             c=mix(c,tint,.92*(1.-smoothstep(.84,.99,d)));
             c=mix(c,vec3(.88,.98,1.),.92*band);
           }
+        }
+        if(uResponse&&!prop){
+          // Signed signals follow the same IDs in motion. Keep the highlights
+          // and material relief rather than replacing tissue with a flat color.
+          int id=int(round(tag[i].x*255.))+int(round(tag[i].y*255.))*256;
+          highp uint bits=uTissues[id>>5][(id>>3)&3];
+          int site=int((bits >> uint((id&7)*4))&15u);
+          vec4 s=uResponseSignal[min(11,site)];
+          float l=dot(c,vec3(.27,.60,.13));
+          vec3 quiet=vec3(.54,.77,.91)*l+vec3(.02,.049,.078);
+          float extent=sqrt(abs(s.x))*(.5+.5*s.y);
+          vec3 dye=s.x<0.?vec3(.13,.70,1.):vec3(1.,.41,.135);
+          vec3 clear=mix(quiet,c,s.z*(.15+.40*extent));
+          vec3 hot=dye*(.12+1.16*l)+.24*c;
+          c=mix(clear,hot,extent*(.57+.17*s.y));
+          if(s.y>.5){
+            // Identify boundaries in the nearest sample of the same layer.
+            float edge=0.;
+            for(int k=0;k<4;k++){
+              ivec2 stepPx=k==0?ivec2(1,0):k==1?ivec2(0,1):k==2?ivec2(-1,0):ivec2(0,-1);
+              ivec2 to=clamp(p+stepPx,ivec2(0),ivec2(uSize)-1);
+              vec2 adj=abs(texelFetch(uTags,ivec3(to,i),0).xy-tag[i].xy);
+              edge=max(edge,step(.002,max(adj.x,adj.y)));
+            }
+            vec3 rim=mix(vec3(.45,.77,.88),dye,extent);
+            c+=rim*(.045+.052*extent+.52*edge);
+          }
+          c*=1.-.36*s.w*(1.-s.y);
         }
         if(uHeat!=0) {
           int site=clamp(int(round(tag[i].x*255.))-2,0,16);
@@ -1353,11 +1383,12 @@
         .join('/');
       // Synchronized views share a camera, pose and union of the systems.
       // Redraw a moving mesh once per frame, then composite each view.
-      // The thermal view retains the same immutable articulated pose when
+      // Thermal and response views reuse an immutable articulated pose when
       // the user changes a reading. Other modes can mutate a pose in place.
+      const immutable = s.regional || s.immutablePose;
       const all =
-        key !== last || (animated && (s.regional ? s.pose !== cachedPose : s.sharedMask == null || !slot));
-      cachedPose = s.regional ? s.pose : null;
+        key !== last || (animated && (immutable ? s.pose !== cachedPose : s.sharedMask == null || !slot));
+      cachedPose = immutable ? s.pose : null;
       const field = s.regional?.tissue >= 3 ? s.regional.tissue : 0;
       const switchVessels = vesselPane !== field;
       vesselPane = field;
@@ -1492,6 +1523,11 @@
         gl.uniform1i(mix.uSite, s.spot?.target || 0);
         gl.uniform1i(mix.uArterialOnly, s.arterialOnly ? 1 : 0);
         gl.uniform4fv(mix.uArch, s.arch || [0, 0, 0, 0]);
+        gl.uniform1i(mix.uResponse, s.response ? 1 : 0);
+        if (s.response) {
+          gl.uniform4uiv(mix.uTissues, s.response.words);
+          gl.uniform4fv(mix.uResponseSignal, s.response.signals);
+        }
         gl.uniform1i(mix.uHeat, s.regional?.tissue ?? 0);
         if (s.regional) {
           gl.uniform1i(mix.uHeatBlend, +s.regional.blend);
@@ -2024,6 +2060,24 @@
           g = (g * (1 - opacity) + color[1] * tint) * (1 - band) + 250 * band;
           b = (b * (1 - opacity) + color[2] * tint) * (1 - band) + 255 * band;
         }
+        if (s.response && !prop) {
+          const signals = s.response.signals,
+            k = 4 * s.response.codes[buffer.ids[t]],
+            value = signals[k],
+            selected = signals[k + 1],
+            extent = Math.sqrt(Math.abs(value)) * (0.5 + 0.5 * selected),
+            retain = signals[k + 2] * (0.15 + 0.40 * extent),
+            dim = 1 - 0.36 * signals[k + 3] * (1 - selected),
+            gray = 0.27 * r + 0.6 * g + 0.13 * b,
+            mix = extent * (0.57 + 0.17 * selected),
+            light = mix * (30.6 + 1.16 * gray) + selected * extent * (11.475 + 13.26 * extent),
+            rim = selected * (1 - extent) * (11.475 + 13.26 * extent),
+            base = dim * ((1 - mix) * retain + 0.24 * mix),
+            rest = (1 - mix) * (1 - retain);
+          r = base * r + dim * (rest * (0.54 * gray + 5) + light * (value < 0 ? 0.13 : 1) + 0.45 * rim);
+          g = base * g + dim * (rest * (0.77 * gray + 12) + light * (value < 0 ? 0.7 : 0.41) + 0.77 * rim);
+          b = base * b + dim * (rest * (0.91 * gray + 20) + light * (value < 0 ? 1 : 0.135) + 0.88 * rim);
+        }
         if (s.regional && !prop) {
           const { tissue: layer, palette, blend } = s.regional;
           const k = 4 * ((buffer.ids[t] & 255) - 2),
@@ -2121,9 +2175,10 @@
           s.gastricOpen ? s.wave?.mark : null,
         )
         .join('/');
+      const immutable = s.regional || s.immutablePose;
       const freshPose =
-        animated && (s.regional ? stamp !== key || s.pose !== cachedPose : s.sharedMask == null || !slot);
-      cachedPose = s.regional ? s.pose : null;
+        animated && (immutable ? stamp !== key || s.pose !== cachedPose : s.sharedMask == null || !slot);
+      cachedPose = immutable ? s.pose : null;
       const field = s.regional?.tissue >= 3 ? s.regional.tissue : 0;
       const switchVessels = vesselPane !== field;
       vesselPane = field;

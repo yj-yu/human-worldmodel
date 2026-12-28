@@ -1,6 +1,6 @@
 # 식후 전신에서 소화와 흡수 따라가기
 
-[소화관 열기](https://yj-yu.github.io/human-worldmodel/#world/digest) · [같은 시각의 방광](73-body-tract.md) · [호흡과 심장](74-chest.md)
+[식사와 운동의 기여량](86-body-response.md) · [소화관 열기](https://yj-yu.github.io/human-worldmodel/#world/digest) · [같은 시각의 방광](73-body-tract.md) · [호흡과 심장](74-chest.md)
 
 **신체 상태 → 레이어 → 소화 · 흡수**로 들어가면 현재 일정과 시각을 유지합니다. 직접 링크는 식사와 산책이 있는 기본 일정에서 08시 45분에 열립니다.
 

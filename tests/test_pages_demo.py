@@ -144,6 +144,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
     for name in ("hand_data", "hand_mesh", "muscle_oxygen_data", "muscle_oxygen_mesh", "arch_mesh"):
         assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
+    for name in ("hwm_studies.js", "hwm_meal_sample.js"):
+        assert sources[name].startswith("hwm_tables_")
     assert sources["hwm_hand_view.js"] != "hwm_body_geometry.js"
     assert sources["hwm_stance_pair_view.js"] != "hwm_body_geometry.js"
     assert [(m["key"], m["field"]) for m in meshes] == [
@@ -3327,6 +3329,111 @@ def test_whole_body_sweat_tracks_skin_and_separates_patch_calibration_offline(st
     assert heat()["blocked"] == "start" and sample()["total"] is None
     tap("mode-layers")
     assert page.evaluate(api + ".columns") == 2
+    assert not page.evaluate(api + ".shaderErrors")
+    assert not requests and not any(event.is_set() for event in started.values())
+
+
+def test_whole_body_response_replays_inputs_at_one_clock_and_keeps_the_void_sample_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/response", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wrx-factor:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def response():
+        return page.evaluate(api + ".response")
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    def say(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_function("!document.querySelector('#w-prompt').value")
+
+    original = page.text_content("#w-events")
+    body = response()
+    assert body["progress"] == {"ready": True, "done": 4, "total": 4}
+    assert body["minute"] == 45 and body["track"] and body["key"] == "glucose"
+    assert not body["grouped"] and not body["extrapolated"] and body["count"] == 2
+    result = body["values"]
+    assert result["actual"] == pytest.approx(119.21, abs=0.01)
+    meal, walk = result["parts"]
+    assert meal["share"] > 0 > walk["share"]
+    assert result["delta"] == pytest.approx(meal["share"] + walk["share"])
+    assert walk["removal"] < walk["share"] < walk["alone"]
+    assert page.locator("#wrx-key option").count() == 22
+    tap("rx-part-1")
+    assert response()["values"]["change"] == walk["share"]
+    assert page.input_value("#wrx-factor") == "1"
+    tap("rx-anatomy")
+    before = response()
+    assert before["natural"] and page.locator("#wrx-scale").is_hidden()
+    tap("locale")
+    assert response() == before
+    assert page.text_content('[data-w="rx-anatomy"]') == "Anatomy"
+    tap("locale")
+    tap("rx-signals")
+    assert response()["values"] == before["values"]
+    tap("rx-motion")
+    page.wait_for_function(api + ".response.phase !== 16")
+    tap("rx-motion")
+    assert response()["minute"] == 45 and not response()["playing"]
+    tap("rx-peak")
+    assert response()["minute"] == before["peak"] == 56
+    assert page.input_value("#wrx-seek") == "56"
+    tap("rx-focus")
+    assert response()["focus"] and page.locator("#wrx-pins").is_hidden()
+    page.select_option("#wrx-key", "insulin")
+    assert response()["marker"] != before["marker"]
+    tap("rx-focus")
+    tap("rx-pin-3")
+    assert response()["key"] == "hr" and response()["index"] == 1
+    page.select_option("#wrx-key", "glucose")
+    with page.expect_download() as saved:
+        tap("rx-csv")
+    with saved.value.path().open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 722 and all(r["source"] == "simulation" for r in rows)
+    assert rows[91]["type"] == "activity" and rows[91]["minute"] == "45"
+    assert float(rows[91]["share"]) == pytest.approx(walk["share"])
+    assert page.text_content("#w-events") == original
+    tap("rx-close")
+    assert not response() and page.evaluate(api + ".minute") == 56
+    tap("rx-open")
+    assert response()["minute"] == 56 and response()["index"] == -1
+    say("초코파이 한 상자 먹고 한 시간 뒤에 소변, 몸의 반응 보여줘")
+    body = response()
+    assert body["minute"] == 80 and body["key"] == "concentration"
+    assert body["extrapolated"] and page.locator("#wrx-warning").is_visible()
+    assert body["values"]["actual"] == pytest.approx(5.975, abs=0.001)
+    assert body["values"]["parts"][1]["share"] == 0
+    assert body["bladder"] == pytest.approx(164)
+    assert "164.0 mL" in page.text_content(".wrx-sample")
+    assert "0.00598% w/v" in page.text_content(".wrx-sample")
+    assert "0.00598% w/v" in page.text_content("#wrx-note")
+    for w, h in [(320, 586), (390, 844), (635, 360), (963, 720)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function("""() => {
+          const root = document.getElementById("w-rx");
+          return __HWM_STUDIO_API__.world.diagnostics().response.frame.width === root.clientWidth;
+        }""")
+        for selector in ("#wrx-factor", "#wrx-key", "[data-w=rx-detail]", "[data-w=rx-close]"):
+            page.locator(selector).click(trial=True, timeout=5000)
+        if page.locator("#wrx-seek").is_visible():
+            page.locator("#wrx-seek").click(trial=True, timeout=5000)
+        assert page.locator("#wrx-note").is_visible()
+    page.select_option("#wrx-key", "bladder")
+    assert response()["values"]["actual"] == 0 and response()["bladder"] == 0
+    tap("rx-detail")
+    assert not response() and page.evaluate(api + ".minute") == 80
+    assert page.evaluate(api + ".tract") and page.locator("#w-responseBoard").is_hidden()
     assert not page.evaluate(api + ".shaderErrors")
     assert not requests and not any(event.is_set() for event in started.values())
 

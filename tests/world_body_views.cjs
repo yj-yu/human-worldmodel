@@ -16,6 +16,8 @@ for (const [utterance, key, steps] of [
   ['Show the right carotid pulse', 'chest', ['pulse-open-5']],
   ['신동맥 맥파 보여주세요', 'chest', ['pulse-open-36']],
   ['오른쪽 신장 맥파 보여줘', 'chest', ['pulse-open-38']],
+  ['몸의 반응 보여줘', 'state', ['rx-open']],
+  ['Show body response', 'state', ['rx-open']],
   ['습도 비교해줘', 'state', ['ht-open', 'ht-mode-compare']],
   ['두 환경 비교해줘', 'state', ['ht-open', 'ht-mode-compare']],
   ['Compare climates', 'state', ['ht-open', 'ht-mode-compare']],
@@ -155,6 +157,14 @@ assert.throws(() => at('25시에 심폐 보기'), RangeError);
 for (const [text, minute, events] of [
   [
     '초코파이 한 상자 먹고 한 시간 뒤에 소변, 위 내벽 보여줘',
+    80,
+    [
+      ['meal', 0],
+      ['void', 80],
+    ],
+  ],
+  [
+    '초코파이 한 상자 먹고 한 시간 뒤에 소변, 몸의 반응 보여줘',
     80,
     [
       ['meal', 0],

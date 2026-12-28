@@ -177,6 +177,10 @@ def test_achilles_force_transfer_uses_whole_people_and_earlier_peaks() -> None:
         a.evaluate(complete[:, :, :2])
 
 
+def test_whole_body_response_balances_across_event_subsets_and_tissues() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_body_response.cjs"))], check=True, timeout=60)
+
+
 def test_whole_body_views_keep_observations_separate_from_actions() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_body_views.cjs"))], check=True, timeout=30)
 

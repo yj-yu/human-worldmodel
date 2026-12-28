@@ -1,6 +1,6 @@
 # 전신에서 소변의 생성과 배출 따라가기
 
-[비뇨기 열기](https://yj-yu.github.io/human-worldmodel/#world/tract) · [전신 보기](https://yj-yu.github.io/human-worldmodel/) · [검체가 만들어지는 과정](../tools/evidence/RENAL_GLUCOSE.md) · [수분과 형상 근거](../tools/evidence/WATER.md)
+[음식과 배뇨의 기여량](86-body-response.md) · [비뇨기 열기](https://yj-yu.github.io/human-worldmodel/#world/tract) · [전신 보기](https://yj-yu.github.io/human-worldmodel/) · [검체가 만들어지는 과정](../tools/evidence/RENAL_GLUCOSE.md) · [수분과 형상 근거](../tools/evidence/WATER.md)
 
 ## 한 시각을 세 가지 방법으로 보기
 

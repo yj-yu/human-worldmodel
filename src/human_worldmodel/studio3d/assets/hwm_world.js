@@ -731,6 +731,11 @@
     ['state', [], '전신|몸전체|전신상태|whole body|full body|body'],
     [
       'state',
+      ['rx-open'],
+      '몸의반응|몸반응|신체반응|전신반응|조건별기여량|전신변화|body response|body responses|whole body response|input contributions',
+    ],
+    [
+      'state',
       ['ht-open'],
       '체온|전신체온|피부온도|피부와심부|심부온도|체열|열지도|체온분포|피부열지도|열화상|body temperature|skin temperature|heat map|thermal map|body heat|core temperature',
     ],
@@ -1173,7 +1178,7 @@
       st.studyMode &&
       compact.matches &&
       root.matchMedia(
-        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st)
+        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st) || S.BodyResponseView.active(st)
           ? '(max-width:940px)'
           : '(min-height:541px) and (max-height:732px)',
       ).matches;
@@ -3296,6 +3301,7 @@
                 '#world/pulse',
                 '#world/perfusion',
                 '#world/oxygen',
+                '#world/response',
                 '#world/thermal',
                 '#world/thermal/fan',
                 '#world/thermal/records',
@@ -3423,7 +3429,7 @@
       homeHash();
     }
     function homeHash() {
-      const next = S.ThermalView.active(st)
+      const next = S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
         ? '#world/thermal' + (st.thermalRoute || '')
         : S.MuscleOxygenView.active(st)
           ? '#world/oxygen'
@@ -3467,6 +3473,7 @@
               '#world/pulse',
               '#world/perfusion',
               '#world/oxygen',
+              '#world/response',
               '#world/thermal',
               '#world/thermal/fan',
               '#world/thermal/records',
@@ -3514,6 +3521,8 @@
           if (!S.HandView.active(st)) command('hand-open');
           if (st.handAction !== gesture) command('hand-act-' + gesture);
           if (!!st.handBody !== withBody) command('hand-body');
+        } else if (system === 'response') {
+          if (!S.BodyResponseView.active(st)) command('rx-open');
         } else if (system === 'thermal' || system.startsWith('thermal/')) {
           const mode = system.split('/')[1] || 'layers';
           if (!S.ThermalView.active(st)) command('ht-open');

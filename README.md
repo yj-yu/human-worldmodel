@@ -2,6 +2,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[몸의 반응 열기](https://yj-yu.github.io/human-worldmodel/#world/response)**에서 **걷기**를 누르고, 식후 혈당과 심박수에 미친 영향을 전신에서 살펴보세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 몸의 반응 보여줘`로 배출 직전 농도와 배출 후 잔량을 비교할 수 있습니다. 이 분량의 혈당·요당은 실험 범위를 벗어난 모의값입니다. [22개 지표와 조건별 기여량 계산](docs/86-body-response.md)
+
 **[같은 몸, 다른 습도](https://yj-yu.github.io/human-worldmodel/#world/thermal/compare)**에서 두 몸을 함께 돌리며 17개 부위의 온도·혈류·발한·증발을 비교해 보세요. 전신에서 `33도에서 습도 40%와 70%를 15분 비교해줘`를 실행하고 **+5분**을 누르면 같은 실내로 돌아온 뒤의 차이도 보입니다. [조건 변경과 결과표](docs/85-climate.md)
 
 **[전신에서 땀샘까지](https://yj-yu.github.io/human-worldmodel/#world/thermal/sweat)** · `땀샘 단면 보여줘`로 들어가 **최고점**을 누르세요. 피부와 혈관을 걷어 내고 분비부에서 땀구멍까지 확대합니다. 기온·습도·풍속을 바꾸면 17개 부위의 발한 요구량과 증발 한도가 달라집니다. [패치 실험](https://yj-yu.github.io/human-worldmodel/#world/thermal/patch)에서는 첫 시험의 패치 값 하나로 나흘 뒤 두 운동 강도를 예측합니다. [사용법](docs/84-sweat.md) · [9명 검증과 한계](https://yj-yu.github.io/human-worldmodel/research/scapula.html)

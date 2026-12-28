@@ -1,6 +1,6 @@
 # 한 일정 위에서 장기 사이 이동하기
 
-[전신 열기](https://yj-yu.github.io/human-worldmodel/#world) · [심폐](74-chest.md) · [소화](75-digestion.md) · [비뇨](73-body-tract.md) · [종아리](80-achilles.md) · [손](81-hand.md) · [근육 산소](82-muscle-oxygen.md) · [체온](83-regional-heat.md) · [땀샘](84-sweat.md) · [두 환경 비교](85-climate.md)
+[몸의 반응과 기여량](86-body-response.md) · [전신 열기](https://yj-yu.github.io/human-worldmodel/#world) · [심폐](74-chest.md) · [소화](75-digestion.md) · [비뇨](73-body-tract.md) · [종아리](80-achilles.md) · [손](81-hand.md) · [근육 산소](82-muscle-oxygen.md) · [체온](83-regional-heat.md) · [땀샘](84-sweat.md) · [두 환경 비교](85-climate.md)
 
 전신 아래에서 **전신 · 심폐 · 소화 · 비뇨 · 종아리 · 손 · 근육 · 체온** 중 하나를 누르세요. 시각, 일정, 입력값과 비교 기준은 유지됩니다. 카메라와 투명도, 우측에 표시하는 지표가 바뀝니다. 전신 버튼을 누르면 서 있는 몸 전체가 다시 보입니다. 같은 화면에서 확대만 풀 때는 카메라의 첫 번째 버튼이나 숫자 0을 사용하세요.
 

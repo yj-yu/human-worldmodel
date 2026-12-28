@@ -621,6 +621,7 @@
             <div class="w-layer-actions">
             ${btn('views', t('레이어 조합 선택', 'Choose layers'), icon('group', 16) + '<span id="w-preset-name"></span>' + icon('down', 13), 'w-preset')}
             ${S.LayerViews.toggle(t)}
+            ${S.BodyResponseView.trigger(t)}
             </div>
             <div class="w-switch">
               ${btn('pace-open', t('두 속도의 아킬레스건 비교', 'Compare Achilles at two speeds'), icon('pair', 15) + t('속도 비교', 'Speeds'), '', 'hidden')}
@@ -653,6 +654,7 @@
             ${S.HandView.markup(t)}
             ${S.MuscleOxygenView.markup(t)}
             ${S.ThermalView.markup(t)}
+            ${S.BodyResponseView.markup(t)}
             ${S.LayerViews.guides()}
             ${S.ActionInset.markup(t)}
             ${S.PairOrgans.markup(t)}
@@ -695,6 +697,7 @@
           <div id="w-part" hidden></div>
         </main>
         <aside class="w-right w-panel" aria-label="${t('시뮬레이션 결과', 'Simulation results')}">
+          <section id="w-responseBoard" hidden aria-label="${t('몸의 반응과 기여량', 'Body response and contributions')}"></section>
           <section id="w-abBoard" hidden aria-label="${t('두 환경 비교 결과', 'Climate comparison results')}"></section>
           <div class="w-row w-head w-vitals-heading"><h2>${t('신체 상태', 'Body state')}</h2>
           ${btn('report', t('변화 요약', 'Change summary'), icon('pulse', 16) + t('요약', 'Summary'), 'w-text-button')}
