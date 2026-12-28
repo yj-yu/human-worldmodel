@@ -211,7 +211,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "clamp.html", reports / "tracer.html", reports / "recovery.html",
         reports / "pressure.html", reports / "pace.html", reports / "sitting.html",
         reports / "incline.html", reports / "bite.html", reports / "breakfast.html",
-        reports / "liver.html", reports / "index.html",
+        reports / "liver.html", reports / "glycogen.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -5671,6 +5671,9 @@ def test_glycogen_study_and_tunable_response_leave_a_single_body_clock(staged_pa
       return new Set(ids).size===ids.length;
     }""")
     assert state()["mode"] == "glycogen"
+    article = page.locator('#hwm-world a[href="./research/glycogen.html"]')
+    assert article.is_visible() and article.get_attribute("target") == "_blank"
+    assert not page.is_visible('#hwm-world a[href="./research/liver.html"]')
     assert state()["glycogen"]["early"] and "nm" in page.inner_text("#whv-bar")
     tap("spread")
     assert state()["glycogen"]["spread"]

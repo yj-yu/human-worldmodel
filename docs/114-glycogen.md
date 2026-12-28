@@ -2,6 +2,8 @@
 
 [간 대사 지표](https://yj-yu.github.io/human-worldmodel/#world/liver/body) · [간세포 단면](https://yj-yu.github.io/human-worldmodel/#world/liver/cell/glycogen) · [글리코겐 과립](https://yj-yu.github.io/human-worldmodel/#world/liver/glycogen) · [입자 안의 포도당 사슬](https://yj-yu.github.io/human-worldmodel/#world/liver/glycogen/chain)
 
+[식후 간 글리코겐 연구 초안](https://yj-yu.github.io/human-worldmodel/research/glycogen.html)에서 같은 자료를 측정 시점별로 볼 때와 네 구간으로 평균할 때의 차이를 살펴볼 수 있다. 한국어와 영어로 제공하며 인쇄하면 A4 6쪽이다.
+
 ## 같은 식사와 시각으로 비교하기
 
 1. **간 대사 지표**를 열고 상황 입력란에 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 간 대사 지표 보여줘`를 입력한다. 입력한 양과 식사 시간은 왼쪽에서 확인하고 바꿀 수 있다.

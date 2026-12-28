@@ -1168,6 +1168,7 @@
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
       pace: ['pace.html', t('속도와 심박 연구', 'Pace and pulse study')],
+      glycogen: ['glycogen.html', t('간 글리코겐 연구', 'Liver glycogen study')],
       liver: ['liver.html', t('간세포 위치 연구', 'Hepatocyte position study')],
       bite: ['bite.html', t('섭취 속도 연구', 'Eating rate study')],
       breakfast: ['breakfast.html', t('식후 혈당 연구', 'Glucose forecast study')],
