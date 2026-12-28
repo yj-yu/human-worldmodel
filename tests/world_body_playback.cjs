@@ -175,10 +175,16 @@ for (let k = 0; k < 400 && time < 64; k++) {
   const next = clock.advance(k % 3 ? 0.03 : 0.34, step);
   assert(next >= time && next <= 64);
   if (clock.ready()) {
+    assert(!clock.waiting());
     const row = present();
-    assert.equal(row.length, 2);
-    assert(row.every((item) => item.width === f.width && item.time === next));
-    pairs++;
+    if (row === null) {
+      assert.equal(clock.info().presented, 0);
+      assert(clock.waiting());
+    } else {
+      assert.equal(row.length, 2);
+      assert(row.every((item) => item.width === f.width && item.time === next));
+      pairs++;
+    }
   }
   time = next;
 }
@@ -189,6 +195,35 @@ assert.equal(clock.info().workers, 0);
 assert(lanes.every((l) => l.terminated));
 for (const lane of lanes) lane.complete();
 assert.equal(clock.info().ready, 0);
+// One slow first job must not disable a working pool. Present matching
+// pairs locally until it is ready, discard the stale time, then resume.
+const first = lanes.length;
+const paired = L.create(2, 1, 20, () => ({}));
+const oldNow = performance.now.bind(performance);
+let delay = 0;
+Object.defineProperty(performance, 'now', { configurable: true, value: () => oldNow() + delay });
+paired.emulated();
+assert.equal(paired.present(f, state, [], {}), null);
+for (let i = 1; i <= 10; i++) {
+  delay += 320;
+  assert(Math.abs(paired.advance(0.32, 1) - (2 + i * 0.32)) < 1e-9);
+  assert(paired.ready() && !paired.waiting());
+  assert.equal(paired.present(f, state, [], {}), null);
+  assert.equal(paired.info().workers, 1);
+}
+assert.equal(paired.info().direct, 11);
+lanes[first].complete();
+assert.equal(paired.info().ready, 0);
+lanes[first].complete();
+const current = paired.advance(0.16, 1);
+assert(current > 5.2);
+assert.deepEqual(
+  paired.present(f, state, [], {}).map((p) => p.time),
+  [current, current],
+);
+assert.equal(paired.info().presented, 1);
+paired.dispose();
+delete performance.now;
 const emulated = L.create(0, 1, 6, () => ({}));
 emulated.emulated();
 assert.equal(emulated.pixels(), 140000);

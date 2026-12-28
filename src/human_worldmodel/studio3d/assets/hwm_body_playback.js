@@ -243,8 +243,8 @@
     }
 
     // A first frame includes thread startup, geometry transfer and JIT
-    // compilation. Live motion can keep rendering locally throughout.
-    const late = (lane, now) => now - lane.started > (live && !lane.warm ? 10000 : 2500);
+    // compilation. Both views can render locally during that time.
+    const late = (lane, now) => now - lane.started > (lane.warm ? 2500 : 10000);
     function dispatch(layers, s) {
       const id = [s.bladder, s.tractOnly].join('/');
       const now = performance.now();
@@ -304,7 +304,11 @@
       // Preserve the live time base while cold workers start. If a slow
       // compositor or worker falls behind, render the current instant
       // synchronously. Never retain an old bitmap with a newer pose.
-      if (live && (!lanes.some((lane) => lane.warm) || desired - (best?.time ?? shown) > 0.28 * speed)) {
+      const cold = !lanes.some((lane) => lane.warm);
+      const behind = desired - (best?.time ?? shown) > 0.28 * speed;
+      // Keep a paired preview moving through startup too. Once ready,
+      // the recovery view advances on complete worker pairs as before.
+      if (live ? cold || behind : cold && behind) {
         const keep = ready.filter((row) => row.time > desired);
         skipped += ready.length - keep.length;
         ready = keep;
@@ -337,7 +341,7 @@
         }
         dispatch(layers, s);
         if (fresh || disabled || immediate) {
-          if (live) direct++;
+          direct++;
           immediate = false;
           return null;
         }
