@@ -1,6 +1,6 @@
 # Where did the glucose in this sample come from?
 
-[Whole-kidney assumptions and primary papers](RENAL_GLUCOSE.md) · [Mixture accounting](SPECIMEN.md) · [Check against later clamp steps](CLAMP_MEMORY.md)
+[Whole-kidney assumptions and primary papers](RENAL_GLUCOSE.md) · [Tissue and molecular geometry](TUBULE_GEOMETRY.md) · [Mixture accounting](SPECIMEN.md) · [Check against later clamp steps](CLAMP_MEMORY.md)
 
 At 09:20, a virtual adult has just finished an hour of rest after a 20-minute meal. In this example **none of the last minute's filtered glucose has reached the sample**. Glucose is still being filtered and nearly all of it is being returned. Both statements are compatible with a measurable amount in the bladder.
 
