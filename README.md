@@ -2,7 +2,7 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
-**[근위세뇨관에서 포도당 따라가기](https://yj-yu.github.io/human-worldmodel/#world/tubule)**에서 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 재흡수 보여줘`를 실행하세요. 시료에 포도당을 가장 많이 보탠 시각으로 돌아가 [상피세포](https://yj-yu.github.io/human-worldmodel/#world/tubule/cell)와 [SGLT2 결합부](https://yj-yu.github.io/human-worldmodel/#world/tubule/binding)를 확대할 수 있습니다. 같은 일정으로 여과율과 포화 시작 혈당을 바꿔 보세요. 이 식사량은 실험 범위를 넘습니다. [사용법과 계산 근거](docs/89-tubule.md)
+**[근위세뇨관에서 포도당 따라가기](https://yj-yu.github.io/human-worldmodel/#world/tubule)**에서 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 재흡수 보여줘`를 실행하세요. 시료에 포도당을 가장 많이 보탠 시각으로 돌아가 [상피세포](https://yj-yu.github.io/human-worldmodel/#world/tubule/cell)와 [SGLT2 결합부](https://yj-yu.github.io/human-worldmodel/#world/tubule/binding)를 확대할 수 있습니다. 같은 일정으로 여과율과 포화 시작 혈당을 바꿔 보세요. 이 식사량은 실험 범위를 넘습니다. [사용법과 계산 근거](docs/89-tubule.md) · [요당 배설률 연구 초안](https://yj-yu.github.io/human-worldmodel/research/clamp.html)
 
 **[폐 모세혈관에서 혈류 추적](https://yj-yu.github.io/human-worldmodel/#world/gas/transit)**을 열거나 `30분 걷고 혈류 추적 보여줘`를 입력하세요. 적혈구 한 개를 따라가며 심박출량과 모세혈관 혈액량을 조절할 수 있습니다. 통과 시간 동안 폐 전체가 교환한 기체량을 확인하세요. [계산 기준과 한계](tools/evidence/PULMONARY_TRANSIT.md)
 

@@ -165,7 +165,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "flow.html", reports / "night.html", reports / "turn.html",
         reports / "nocturnal.html", reports / "daytime.html", reports / "achilles.html",
         reports / "hand.html", reports / "oxygen.html", reports / "thermal.html",
-        reports / "scapula.html", reports / "void.html", reports / "gas.html", reports / "index.html",
+        reports / "scapula.html", reports / "void.html", reports / "gas.html",
+        reports / "clamp.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -3475,6 +3476,7 @@ def test_whole_body_tubule_links_tissue_and_transporter_to_one_conserved_sample(
     prompt("초코파이 한 상자 먹고 한 시간 뒤에 소변, 재흡수 보여줘")
     page.wait_for_function(api + ".tubule?.minute === 80")
     assert page.url.endswith("#world/tubule")
+    assert page.locator('#w-tubuleBoard a[href="./research/clamp.html"]').is_visible()
     before = page.text_content("#w-events")
     q = state()
     target = q["sample"]

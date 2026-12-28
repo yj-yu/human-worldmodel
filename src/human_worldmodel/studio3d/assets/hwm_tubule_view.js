@@ -170,6 +170,7 @@
         ${['혈당', '요당', '배설량'].map((label, i) => `<div><span>${t(label, ['Blood', 'Urine', 'Excreted'][i])}</span><b></b><b></b></div>`).join('')}
       </div>
       <p id="wtu-local"></p>
+      ${S.WorldView.research(t, 'clamp')}
     </div>
     <details class="wtu-group" id="wtu-groups">
      <summary>${t('포화가 시작되는 혈당 분포', 'Saturation onset distribution')}</summary>

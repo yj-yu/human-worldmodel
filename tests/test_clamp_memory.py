@@ -118,3 +118,44 @@ console.log(JSON.stringify(inputs.map(([g,filtration])=>D.filtrationAt(g,{filtra
         timeout=12,
     )
     assert json.loads(r.stdout) == pytest.approx([cm.rate(*v) for v in inputs], abs=1e-9)
+
+
+
+def test_bilingual_article_uses_only_the_reviewed_aggregate_results():
+    from tools.evidence import clamp_paper as paper
+
+    data = paper.load()
+    html = paper.PAPER.read_text(encoding="utf-8")
+    assert html == paper.render()
+    assert "<script" not in html and "default-src 'none'" in html and "noindex" in html
+    assert 'href="clamp.html"' in paper.PAPER.with_name("index.html").read_text(encoding="utf-8")
+    assert not any(data[k] for k in ("primary_pass", "pixel_pass", "stable"))
+    for lang in ("ko", "en"):
+        edition = html.split(f'<article lang="{lang}">')[1].split("</article>")[0]
+        assert edition.count("<section>") == 4 and edition.count("<table>") == 3
+        assert edition.count('role="img"') == 2
+        assert "/blob/" + data["protocol"] + "/" in edition
+        assert 'href="../#world/tubule"' in edition and 'href="../#world/void"' in edition
+        for group in data["scores"]["main"]["curves"].values():
+            assert paper.num(group["anchor"]["read"]) in edition
+            for key in ("fixed", "carry", "update", "slope"):
+                assert paper.num(group["mae"][key]) in edition
+        for scenario in data["scores"].values():
+            for group in scenario["curves"].values():
+                assert paper.signed(group["update_minus"]["fixed"]) in edition
+
+
+def test_one_offset_explains_stepwise_errors_and_saturated_line_redundancy():
+    results = json.loads(cm.OUTPUT.read_text(encoding="utf-8"))
+    for group in results["scores"]["main"]["curves"].values():
+        anchor = group["anchor"]
+        offset = anchor["read"] - anchor["fixed"]
+        for row in group["scored"]:
+            e = row["error"]["fixed"]
+            updated = row["error"]["update"]
+            assert updated == pytest.approx(e + offset, abs=2e-8)
+            assert (abs(updated) < abs(e)) == (offset * (2 * e + offset) < 0)
+        if anchor["target_mg_dl"] == 300:
+            targets = [300] + [r["target_mg_dl"] for r in group["scored"]]
+            _, immediate = cm.predict(targets, anchor["read"], group["gfr"], 0)
+            assert all(r["slope"] == pytest.approx(r["update"]) for r in immediate)

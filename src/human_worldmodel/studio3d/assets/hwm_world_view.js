@@ -1148,6 +1148,7 @@
   function research(t, topic = '') {
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
+      clamp: ['clamp.html', t('요당 보정 연구', 'Excretion study')],
       gas: ['gas.html', t('호흡교환율 연구', 'Exchange ratio study')],
       void: ['void.html', t('배출량과 시간 연구', 'Volume and duration study')],
       scapula: ['scapula.html', t('패치 연구', 'Study')],

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>요당 배설률의 한 번 보정 · One prior urine collection</title>
+<style>
+:root{font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif;--ink:#163344;--muted:#4a6572;--rule:#c9dadc;--green:#006960;--rust:#af4819;--wash:#ebf5f3;background:#e6eeef;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--green);text-decoration-thickness:.07em;text-underline-offset:.17em}
+a:hover{color:var(--rust)}
+body>input{position:absolute;left:0;width:1px;height:1px;opacity:0}
+#kr:checked~article[lang=en],#en:checked~article[lang=ko]{display:none}
+nav,article{max-width:850px;margin:auto}
+nav,.folio,footer,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{padding:20px 4px}
+nav label{border-radius:6px;cursor:pointer;font-weight:600;padding:5px 12px}
+nav a{margin-right:auto;font-weight:600}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{background:var(--green);color:#fff}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en],a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+article[lang=ko]{word-break:keep-all;overflow-wrap:anywhere}
+section{background:#fff;border-radius:4px;margin:0 auto 28px;padding:38px clamp(22px,5vw,65px) 32px;box-shadow:0 6px 22px #193e4a0b}
+.folio,footer{font-size:.78rem;font-weight:600;color:var(--green)}
+.folio{padding-bottom:10px;border-bottom:2px solid var(--green);letter-spacing:.04em}
+footer{padding-top:10px;border-top:1px solid var(--rule);margin-top:1.5rem;color:var(--muted)}
+.folio span:last-child,footer span:last-child{white-space:nowrap}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,4.35vw,2.28rem);letter-spacing:-.04em;line-height:1.22;margin:1.1rem 0 .78rem;text-wrap:balance}
+h2{margin:1.45rem 0 .34rem;letter-spacing:-.02em;line-height:1.3;font-size:1.35rem}
+p{margin-top:.52rem}
+.lead{font-size:1.11rem;line-height:1.56;color:#274b5a}
+.formula,.note{margin:.85rem 0;background:var(--wash);padding:.62rem 1rem;border-left:3px solid var(--green)}
+.formula b{font:600 1.09rem/1.5 Georgia,serif;color:var(--green)}
+.formula p,.note p{margin:0}
+.legend{justify-content:center;font-weight:600;color:var(--green);font-size:.87rem;margin:.8rem auto 0;gap:2rem}
+.legend span:before{content:"";display:inline-block;width:23px;margin-right:6px;vertical-align:middle;border-top:3px solid}
+.legend span+span{color:var(--rust)}
+.legend span+span:before{border-top-style:dashed}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .axis{font-weight:600}
+.grid{stroke:var(--rule);stroke-width:1}
+.origin{stroke:var(--ink);stroke-width:1.2}
+.slow{color:var(--green)}
+.usual{color:var(--rust)}
+circle{fill:currentColor;stroke:white;stroke-width:1}
+.ci,.trace,.end{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.end{stroke-width:1.25}
+.trace.usual{stroke-dasharray:6 3}
+.forest{width:min(100%,620px);margin:.55rem auto 0}
+.forest text{font-size:15px}
+figcaption,.sources{font-size:.85rem;color:var(--muted);line-height:1.46}
+figcaption{margin-top:.34rem}
+table{margin:1rem 0 .5rem;width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.4;font-variant-numeric:tabular-nums}
+caption{font-weight:600;text-align:left;margin-bottom:.5rem}
+td,th{text-align:right;padding:.36rem .4rem;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+tbody th{font-weight:400}
+thead{color:var(--green);background:var(--wash)}
+td{white-space:nowrap}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:1rem;font-size:.91rem;font-weight:600;margin-top:1.15rem}
+.sources p{margin:.22em 0}
+@media screen and (max-width:870px){nav{padding-inline:17px}section{box-shadow:none}}
+@media screen and (max-width:625px){
+ :root{font-size:16px}
+ section{padding:22px 16px}
+ .plots{grid-template-columns:1fr;margin:auto;max-width:368px}
+ h1{font-size:1.64rem}
+ .forest text{font-size:18px}
+ nav{font-size:.85rem;gap:4px}
+ nav label{padding-inline:6px}
+ table{font-size:clamp(11px,3.1vw,14px)}
+ th,td{padding:.38rem .16rem}
+ caption{font-size:.88rem}
+ .actions{gap:.6rem}
+ .folio,footer{font-size:.74rem}
+}
+@page{size:A4;margin:15mm 17mm}
+@media print {
+ :root{font-size:12.0pt;line-height:1.43;background:#fff;print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{min-height:262mm;border-radius:0;padding:0;margin:0;box-shadow:none;display:flex;flex-direction:column;break-after:page}
+ section:last-child{break-after:auto}
+ h1{font-size:22pt;margin:.85rem 0 .55rem}
+ h2{font-size:14pt;margin-top:1rem}
+ section:first-child p{line-height:1.53}
+ .lead{font-size:13.0pt;line-height:1.43}
+ .formula,.note{margin:.6rem 0}
+ .forest{max-width:550px}
+ .sources{margin-bottom:1rem}
+ .legend{margin:.4rem 0 0}
+ footer{margin-top:auto}
+ .actions{margin-bottom:1rem}
+}
+
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:400;color:var(--ink)}
+section:first-child tbody tr:last-child *{font-weight:600;color:var(--green)}
+figure{max-width:574px;margin:1rem auto .4rem}
+figure text{font-size:14px}
+@media print{figure{max-width:530px;margin:.85rem auto .5rem}section h2{margin-top:1.16rem}}
+@media screen and (max-width:500px){figure text{font-size:15px}.folio{font-size:.7rem}}
+</style></head>
+<body>
+<input type="radio" id="kr" name="edition" checked>
+<input type="radio" id="en" name="edition">
+<nav><a href="./">← HWM Research</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<article lang="ko"><section>
+<div class="folio"><span>연구 초안 28 · 동료 심사 전</span><span>질문과 결과</span></div>
+<h1>소변을 한 번 모아 측정하면 다음 요당 배설률을 더 잘 예측할까?</h1><p class="lead">혈당을 단계별로 일정하게 유지한 두 연구의 집단 평균을 이용했다. 첫 측정 오차로 이후 추정치를 보정하자 세 집단 중 두 곳에서 오차가 줄고 2형 당뇨군에서는 늘었다. 모든 집단에서 좋아져야 한다는 사전 기준을 충족하지 못했다.</p><figure><svg viewBox="0 0 480 179" role="img" aria-label="집단별 평균 절대 오차">
+<title>집단별 평균 절대 오차</title><line class="grid" x1="363.0" x2="363.0" y1="2" y2="155"/><line class="grid" x1="240.0" x2="240.0" y1="2" y2="155"/><line class="grid" x1="117.0" x2="117.0" y1="2" y2="155"/><text class="axis" x="1" y="30">건강군</text><rect x="117" y="7" width="253.27" height="11" rx="2" fill="#8196a6"/><text x="377.27" y="18">41.18</text><rect x="117" y="26" width="224.24" height="11" rx="2" fill="#00776b"/><text x="348.24" y="37">36.46</text><text class="axis" x="1" y="83">2형 당뇨군</text><rect x="117" y="60" width="271.00" height="11" rx="2" fill="#8196a6"/><text x="395.00" y="71">44.07</text><rect x="117" y="79" width="290.77" height="11" rx="2" fill="#00776b"/><text x="414.77" y="90">47.28</text><text class="axis" x="1" y="136">별도 연구</text><rect x="117" y="113" width="97.39" height="11" rx="2" fill="#8196a6"/><text x="221.39" y="124">15.84</text><rect x="117" y="132" width="30.28" height="11" rx="2" fill="#00776b"/><text x="154.28" y="143">4.92</text><text x="117.0" y="172" text-anchor="middle">0</text><text x="240.0" y="172" text-anchor="middle">20</text><text x="363.0" y="172" text-anchor="middle">40</text><text x="469" y="172" text-anchor="end">mg/min</text></svg><figcaption>그림 1. 회색 위쪽 막대는 기본식, 초록색 아래쪽 막대는 한 번 보정한 결과다. 짧은 막대일수록 오차가 작다. 별도 연구에서는 단 한 단계만 평가할 수 있었다.</figcaption></figure><table><caption>표 1. 이후 11개 단계의 평균 절대 오차(mg/min)</caption><thead><tr><th scope="col">집단</th><th scope="col">기본식</th><th scope="col">첫 값 유지</th><th scope="col">보정</th><th scope="col">직선</th></tr></thead><tbody><tr><th scope="row">건강군</th><td>41.18</td><td>214.17</td><td>36.46</td><td>36.16</td></tr>
+<tr><th scope="row">2형 당뇨군</th><td>44.07</td><td>220.38</td><td>47.28</td><td>46.97</td></tr>
+<tr><th scope="row">별도 연구</th><td>15.84</td><td>52.35</td><td>4.92</td><td>1.65</td></tr>
+<tr><th scope="row">동일 가중</th><td>33.69</td><td>162.30</td><td>29.55</td><td>28.26</td></tr>
+</tbody></table><p class="">집단별 평균에 같은 가중치를 주면 33.69에서 29.55 mg/min으로 줄었다. 같은 첫 측정에서 출발해 직선으로만 예측해도 28.26 mg/min이었다. 별도 연구의 관측 한 개와 앞 연구의 집단별 관측 다섯 개가 같은 비중을 갖는다.</p><p class="note">배설률은 1분 동안 소변으로 나오는 포도당의 질량이다. 식후 한 사람의 소변 농도를 알아내려면 소변의 양과 방광에 이미 있던 양도 필요하다.</p>
+<footer><span>Human Worldmodel · Renal glucose</span><span>1 / 4</span></footer>
+</section><section>
+<div class="folio"><span>연구 초안 28 · 동료 심사 전</span><span>측정과 계산</span></div>
+<h2>각 집단의 첫 측정 하나만 허용했다</h2><p class="">DeFronzo 등은 건강한 성인 12명과 2형 당뇨병이 있는 성인 12명을 연구했다. 투약 전 그림 3A에서 각 집단의 300 mg/dL 단계를 기준으로 삼고 350부터 550까지 50씩 올린 다섯 단계를 평가했다. 40분간 배설한 양을 40으로 나눴다. 연구에서 보고한 집단별 절대 사구체여과율은 각각 128, 127 mL/min이었다.</p><p class="">Polidori 등의 1부에는 메트포르민을 복용하던 14명이 참여했다. 그림 B에서 261 mg/dL 단계로 보정하고 306에서 평가했다. 60분을 기다린 뒤 90분간 모은 소변의 배설률을 읽었다. 체표면적으로 보정된 청소율을 절대 여과율로 대체할 수 없어 미리 정한 120 mL/min을 사용했다.</p><table><caption>표 2. 기준 단계의 목표 혈당(mg/dL)과 배설률(mg/min)</caption><thead><tr><th scope="col">집단</th><th scope="col">목표</th><th scope="col">측정</th><th scope="col">기본식</th><th scope="col">보정량</th></tr></thead><tbody><tr><th scope="row">건강군</th><td>300</td><td>51.25</td><td>67.30</td><td>−16.05</td></tr>
+<tr><th scope="row">2형 당뇨군</th><td>300</td><td>50.70</td><td>66.77</td><td>−16.07</td></tr>
+<tr><th scope="row">별도 연구</th><td>261</td><td>39.83</td><td>28.92</td><td>+10.91</td></tr>
+</tbody></table><h2>나중에 잰 값은 다시 넣지 않았다</h2><p class="">혈당 G와 포화점 c의 차이 중 양수 부분을 평균해 U를 구한다. c는 190부터 294.89 mg/dL까지 균일하다고 가정한다. 여과율 F의 단위는 dL/min이다. 기본식 P는 첫 연구에서 이동 지연 5분을 반영해 직전 단계의 배설률을 ⅛, 현재를 ⅞로 섞는다. 두 번째 연구에서는 현재 값만 쓴다.</p><p class="formula">배설률 = F × [U + 0.0003 × (G − U)]<br>보정량 = 첫 측정 − 첫 기본값<br>보정 예측 = 이후 기본값 + 보정량</p><p class="">보정 예측의 하한은 0이고 상한은 같은 구간의 포도당 여과율이다. 첫 측정값을 그대로 반복하는 방법과 목표 혈당의 증가분에 F를 곱해 더하는 직선도 평가했다.</p><p class="note">건강군의 예를 보면 300 mg/dL에서 읽은 51.25는 기본값 67.30보다 16.05 mg/min 낮았다. 350 mg/dL에서 기본식이 129.76을 예측하므로 16.05를 빼면 113.71이다. 다음 단계를 계산할 때도 처음의 16.05만 뺀다.</p>
+<footer><span>Human Worldmodel · Renal glucose</span><span>2 / 4</span></footer>
+</section><section>
+<div class="folio"><span>연구 초안 28 · 동료 심사 전</span><span>오차의 방향</span></div>
+<h2>같은 방향으로 보정해도 결과는 갈렸다</h2><p class="">첫 연구에서 두 집단의 보정량은 모두 약 −16 mg/min이었다. 이후 다섯 단계 중 건강군에서는 네 단계의 절대 오차가 줄었고 2형 당뇨군에서는 두 단계에서만 줄었다. 550 mg/dL에서는 읽은 값이 두 집단 모두 예측을 크게 웃돌았다. 두 점을 모두 남겼다.</p><figure><svg viewBox="0 0 480 180" role="img" aria-label="보정으로 달라진 단계별 절대 오차">
+<title>보정으로 달라진 단계별 절대 오차</title><text x="161" y="18" text-anchor="middle" class="axis">건강군</text><path class="origin" d="M161 31v141"/><text x="371" y="18" text-anchor="middle" class="axis">2형 당뇨군</text><path class="origin" d="M371 31v141"/><text x="6" y="50">350</text><path class="ci slow" d="M161 45 h-18.04"/><circle class="slow" cx="142.96" cy="45" r="4"/><text x="135.96" y="50" text-anchor="end">−5.82</text><path class="ci slow" d="M371 45 h-49.82"/><circle class="slow" cx="321.18" cy="45" r="4"/><text x="314.18" y="50" text-anchor="end">−16.07</text><text x="6" y="79">400</text><path class="ci slow" d="M161 74 h-49.75"/><circle class="slow" cx="111.25" cy="74" r="4"/><text x="104.25" y="79" text-anchor="end">−16.05</text><path class="ci slow" d="M371 74 h-49.82"/><circle class="slow" cx="321.18" cy="74" r="4"/><text x="314.18" y="79" text-anchor="end">−16.07</text><text x="6" y="108">450</text><path class="ci slow" d="M161 103 h-5.37"/><circle class="slow" cx="155.63" cy="103" r="4"/><text x="148.63" y="108" text-anchor="end">−1.73</text><path class="ci usual" d="M371 103 h49.82"/><circle class="usual" cx="420.82" cy="103" r="4"/><text x="427.82" y="108" text-anchor="start">+16.07</text><text x="6" y="137">500</text><path class="ci slow" d="M161 132 h-49.75"/><circle class="slow" cx="111.25" cy="132" r="4"/><text x="104.25" y="137" text-anchor="end">−16.05</text><path class="ci usual" d="M371 132 h49.82"/><circle class="usual" cx="420.82" cy="132" r="4"/><text x="427.82" y="137" text-anchor="start">+16.07</text><text x="6" y="166">550</text><path class="ci usual" d="M161 161 h49.75"/><circle class="usual" cx="210.75" cy="161" r="4"/><text x="217.75" y="166" text-anchor="start">+16.05</text><path class="ci usual" d="M371 161 h49.82"/><circle class="usual" cx="420.82" cy="161" r="4"/><text x="427.82" y="166" text-anchor="start">+16.07</text></svg><figcaption>그림 2. 왼쪽 눈금은 목표 혈당(mg/dL)이다. 세로선보다 왼쪽에 있는 점은 보정으로 절대 오차가 줄어든 단계, 오른쪽은 늘어난 단계다. 수치는 보정 후 오차에서 기본식의 오차를 뺀 값(mg/min)이다.</figcaption></figure><h2>첫 오차만으로 보정이 통할 때를 알 수 없다</h2><p class="">기본식에서 실제로 읽은 값을 뺀 오차를 e, 보정량을 d라 하자. 위아래 제한에 걸리지 않으면 |e + d|가 |e|보다 작을 조건은 d(2e + d) &lt; 0이다. 이 두 집단에서는 기본식이 약 8 mg/min 넘게 과대 추정해야 보정이 유리하다.</p><p class="note">2형 당뇨군의 450 mg/dL 단계에서는 기본식이 이미 약 14 mg/min 낮았다. 보정한 뒤에는 약 30 mg/min 낮았다. 이 해석에는 나중에 읽은 값이 필요하므로 보정할 시점을 고르는 데 쓸 수 없다.</p><h2>직선과 얼마나 다른가</h2><p class="">포화점 상한을 넘으면 식의 기울기는 F다. 첫 연구에서 지연을 없애면 보정 예측과 직선이 일치한다. 기본 지연을 넣어도 두 집단에서 차이는 각각 1.54, 1.52 mg/min에 그친다. 반면 별도 연구에서는 기준 혈당이 포화 구간 안에 있어 차이가 6.57 mg/min이었다.</p>
+<footer><span>Human Worldmodel · Renal glucose</span><span>3 / 4</span></footer>
+</section><section>
+<div class="folio"><span>연구 초안 28 · 동료 심사 전</span><span>민감도와 한계</span></div>
+<h2>여과율 가정에 따라 판정이 뒤집혔다</h2><p class="">보정의 평균 절대 오차가 모든 집단에서 기본식과 첫 값 유지보다 작아야 채택하기로 했다. 여과율을 15% 올린 경우에만 통과했다. 이 결과를 보고 기본 여과율을 바꾸지 않았다.</p><table><caption>표 3. 보정 오차 − 기본식 오차(mg/min). 음수면 개선</caption><thead><tr><th scope="col">조건</th><th scope="col">건강군</th><th scope="col">2형 당뇨군</th><th scope="col">별도 연구</th></tr></thead><tbody><tr><th scope="row">기본</th><td>−4.72</td><td>+3.21</td><td>−10.91</td></tr>
+<tr><th scope="row">여과율 120</th><td>+4.44</td><td>+2.48</td><td>−10.91</td></tr>
+<tr><th scope="row">지연 없음</th><td>−9.83</td><td>+4.50</td><td>−10.91</td></tr>
+<tr><th scope="row">지연 15분</th><td>+0.62</td><td>+0.65</td><td>−10.91</td></tr>
+<tr><th scope="row">여과율 −15%</th><td>+3.57</td><td>+1.21</td><td>−15.25</td></tr>
+<tr><th scope="row">여과율 +15%</th><td>−15.69</td><td>−14.84</td><td>−2.19</td></tr>
+</tbody></table><p class="">그림의 각 점을 중심 또는 위아래 2픽셀에서 독립적으로 다시 읽는 모든 조합을 계산했다. 기본식 대비 가장 불리한 차이는 표의 집단 순서대로 −1.07, +3.94, −9.53 mg/min이었다. 이는 판독 민감도이며 표본 오차의 신뢰구간은 구하지 않았다.</p><h2>개인 모형에 쓰려면</h2><p class="">연구 설계와 앞선 결과는 알고 있었다. 그림에서 집단 평균을 읽기 전에 평가 순서와 판단 기준을 기록했다. 실제로 도달한 혈당은 목표치와 다를 수 있다. 점마다 포함된 인원과 개인별 반복 측정값은 확인할 수 없었다. 같은 집단에서 이어진 혈당 단계들을 독립된 사람으로 셀 수 없다.</p><p class="note">다음 검증에는 실제 혈당, 절대 여과율, 정확한 채뇨 구간과 부피가 함께 기록된 반복 측정이 필요하다. 첫 측정 이후의 결과를 가린 채 다른 날의 예측을 비교할 수 있어야 한다. 현재 가상 인체에는 보정을 적용하지 않았다.</p><div class="sources"><p><a href="https://doi.org/10.2337/dc13-0387">DeFronzo et al. · Diabetes Care · Fig. 3A</a></p><p><a href="https://doi.org/10.1210/jc.2012-4205">Polidori et al. · J Clin Endocrinol Metab · Part 1, B</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/5d891424af919e20dbfcc4c7a1fdd8a9c5d63682/tools/evidence/CLAMP_PROTOCOL.md">그림 판독 전 평가 계획</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/CLAMP_MEMORY.md">단계별 수치와 재현 방법</a></p></div><div class="actions"><a href="../#world/tubule">세뇨관 탐색</a><a href="../#world/void">시료의 구성</a><a href="./renal.html">배설률 연구 · 영문</a></div>
+<footer><span>Human Worldmodel · Renal glucose</span><span>4 / 4</span></footer>
+</section></article>
+<article lang="en"><section>
+<div class="folio"><span>Research draft 28 · Before peer review</span><span>Question and result</span></div>
+<h1>Can one urine collection improve later glucose excretion estimates?</h1><p class="lead">We used group means from two studies that held blood glucose at successively higher targets. One earlier correction reduced error in two of three groups and increased it in the type 2 diabetes (T2D) group. The rule failed the prespecified requirement of improvement in every group.</p><figure><svg viewBox="0 0 480 179" role="img" aria-label="Mean absolute error by group">
+<title>Mean absolute error by group</title><line class="grid" x1="363.0" x2="363.0" y1="2" y2="155"/><line class="grid" x1="240.0" x2="240.0" y1="2" y2="155"/><line class="grid" x1="117.0" x2="117.0" y1="2" y2="155"/><text class="axis" x="1" y="30">Healthy</text><rect x="117" y="7" width="253.27" height="11" rx="2" fill="#8196a6"/><text x="377.27" y="18">41.18</text><rect x="117" y="26" width="224.24" height="11" rx="2" fill="#00776b"/><text x="348.24" y="37">36.46</text><text class="axis" x="1" y="83">T2D</text><rect x="117" y="60" width="271.00" height="11" rx="2" fill="#8196a6"/><text x="395.00" y="71">44.07</text><rect x="117" y="79" width="290.77" height="11" rx="2" fill="#00776b"/><text x="414.77" y="90">47.28</text><text class="axis" x="1" y="136">Other study</text><rect x="117" y="113" width="97.39" height="11" rx="2" fill="#8196a6"/><text x="221.39" y="124">15.84</text><rect x="117" y="132" width="30.28" height="11" rx="2" fill="#00776b"/><text x="154.28" y="143">4.92</text><text x="117.0" y="172" text-anchor="middle">0</text><text x="240.0" y="172" text-anchor="middle">20</text><text x="363.0" y="172" text-anchor="middle">40</text><text x="469" y="172" text-anchor="end">mg/min</text></svg><figcaption>Figure 1. Within each group, the upper gray bar shows the fixed model and the lower green bar the one-time correction. Shorter is better. Only one later step was available in the other study.</figcaption></figure><table><caption>Table 1. Mean absolute error across 11 later steps (mg/min)</caption><thead><tr><th scope="col">Group</th><th scope="col">Fixed</th><th scope="col">Carry</th><th scope="col">Update</th><th scope="col">Line</th></tr></thead><tbody><tr><th scope="row">Healthy</th><td>41.18</td><td>214.17</td><td>36.46</td><td>36.16</td></tr>
+<tr><th scope="row">T2D</th><td>44.07</td><td>220.38</td><td>47.28</td><td>46.97</td></tr>
+<tr><th scope="row">Other study</th><td>15.84</td><td>52.35</td><td>4.92</td><td>1.65</td></tr>
+<tr><th scope="row">Equal wt.</th><td>33.69</td><td>162.30</td><td>29.55</td><td>28.26</td></tr>
+</tbody></table><p class="">Equal weighting of groups reduced error from 33.69 to 29.55 mg/min. A line through the same starting point achieved 28.26 mg/min. One later point from the other study has as much weight as five points from either group in the first study.</p><p class="note">Excretion rate is mass of glucose per minute. Estimating an individual’s urine concentration after eating also requires urine volume and the contents already in the bladder.</p>
+<footer><span>Human Worldmodel · Renal glucose</span><span>1 / 4</span></footer>
+</section><section>
+<div class="folio"><span>Research draft 28 · Before peer review</span><span>Measurements</span></div>
+<h2>Only one earlier reading per group</h2><p class="">DeFronzo et al. enrolled 12 healthy adults and 12 with type 2 diabetes. We read each pretreatment curve in Figure 3A at 300 mg/dL, then scored all five targets from 350 through 550 in steps of 50. We divided 40-minute amounts by 40. Reported mean absolute glomerular filtration rates were 128 and 127 mL/min.</p><p class="">The other study included 14 people taking metformin in part 1 of Polidori et al. We used panel B to calibrate at 261 mg/dL and score at 306. Collection lasted 90 minutes after a 60-minute wait. We used the planned 120 mL/min because clearance indexed to body surface area cannot directly replace absolute filtration.</p><table><caption>Table 2. Earlier target (mg/dL) and rates (mg/min)</caption><thead><tr><th scope="col">Group</th><th scope="col">Target</th><th scope="col">Read</th><th scope="col">Fixed</th><th scope="col">Offset</th></tr></thead><tbody><tr><th scope="row">Healthy</th><td>300</td><td>51.25</td><td>67.30</td><td>−16.05</td></tr>
+<tr><th scope="row">T2D</th><td>300</td><td>50.70</td><td>66.77</td><td>−16.07</td></tr>
+<tr><th scope="row">Other study</th><td>261</td><td>39.83</td><td>28.92</td><td>+10.91</td></tr>
+</tbody></table><h2>Later measurements never enter the update</h2><p class="">U is the mean positive part of target glucose G minus saturation point c, uniform from 190 to 294.89 mg/dL. Filtration F is in dL/min. The fixed estimate P blends ⅛ of the preceding rate with ⅞ of the current rate for a five-minute delay in the first study. Only the current rate enters the other study.</p><p class="formula">Rate = F × [U + 0.0003 × (G − U)]<br>Offset = first reading − first fixed estimate<br>Update = later fixed estimate + offset</p><p class="">We bounded the update between zero and filtered glucose over the same interval. We also repeated the initial observation unchanged and added F times the rise in target glucose to it for a linear comparison.</p><p class="note">In the healthy group, the reading of 51.25 at 300 mg/dL was 16.05 mg/min below the fixed estimate of 67.30. At 350 mg/dL the model gave 129.76. Subtracting 16.05 gives 113.71. Every later step uses the same original offset.</p>
+<footer><span>Human Worldmodel · Renal glucose</span><span>2 / 4</span></footer>
+</section><section>
+<div class="folio"><span>Research draft 28 · Before peer review</span><span>Direction of error</span></div>
+<h2>Similar offsets, different outcomes</h2><p class="">Both offsets in the first study were about −16 mg/min. Absolute error fell at four of five targets in the healthy group and at two in the diabetes group. At 550 mg/dL both observed values substantially exceeded predictions. We kept both points.</p><figure><svg viewBox="0 0 480 180" role="img" aria-label="Change in absolute error by clamp step">
+<title>Change in absolute error by clamp step</title><text x="161" y="18" text-anchor="middle" class="axis">Healthy</text><path class="origin" d="M161 31v141"/><text x="371" y="18" text-anchor="middle" class="axis">T2D</text><path class="origin" d="M371 31v141"/><text x="6" y="50">350</text><path class="ci slow" d="M161 45 h-18.04"/><circle class="slow" cx="142.96" cy="45" r="4"/><text x="135.96" y="50" text-anchor="end">−5.82</text><path class="ci slow" d="M371 45 h-49.82"/><circle class="slow" cx="321.18" cy="45" r="4"/><text x="314.18" y="50" text-anchor="end">−16.07</text><text x="6" y="79">400</text><path class="ci slow" d="M161 74 h-49.75"/><circle class="slow" cx="111.25" cy="74" r="4"/><text x="104.25" y="79" text-anchor="end">−16.05</text><path class="ci slow" d="M371 74 h-49.82"/><circle class="slow" cx="321.18" cy="74" r="4"/><text x="314.18" y="79" text-anchor="end">−16.07</text><text x="6" y="108">450</text><path class="ci slow" d="M161 103 h-5.37"/><circle class="slow" cx="155.63" cy="103" r="4"/><text x="148.63" y="108" text-anchor="end">−1.73</text><path class="ci usual" d="M371 103 h49.82"/><circle class="usual" cx="420.82" cy="103" r="4"/><text x="427.82" y="108" text-anchor="start">+16.07</text><text x="6" y="137">500</text><path class="ci slow" d="M161 132 h-49.75"/><circle class="slow" cx="111.25" cy="132" r="4"/><text x="104.25" y="137" text-anchor="end">−16.05</text><path class="ci usual" d="M371 132 h49.82"/><circle class="usual" cx="420.82" cy="132" r="4"/><text x="427.82" y="137" text-anchor="start">+16.07</text><text x="6" y="166">550</text><path class="ci usual" d="M161 161 h49.75"/><circle class="usual" cx="210.75" cy="161" r="4"/><text x="217.75" y="166" text-anchor="start">+16.05</text><path class="ci usual" d="M371 161 h49.82"/><circle class="usual" cx="420.82" cy="161" r="4"/><text x="427.82" y="166" text-anchor="start">+16.07</text></svg><figcaption>Figure 2. Rows give the glucose targets in mg/dL. Points left of the vertical lines mean lower absolute error after correction. Points to the right mean higher error. Labels show the change in mg/min.</figcaption></figure><h2>The first error cannot identify when to update</h2><p class="">Let e be the fixed estimate minus the reading, and d the offset. Away from clipping, |e + d| is below |e| exactly when d(2e + d) &lt; 0. In both groups, the fixed model needed to overestimate the rate by more than about 8 mg/min for the correction to help.</p><p class="note">At 450 mg/dL in the diabetes group, the fixed estimate was already about 14 mg/min too low. After correction it was about 30 too low. This explanation uses the later reading, so it cannot decide when to update in advance.</p><h2>How different was a line?</h2><p class="">Above the highest saturation point the slope is F. Removing the delay makes the update identical to a line in the first study. Even with the default delay the gaps are only 1.54 and 1.52 mg/min. The other anchor falls within the saturation range, giving a 6.57 mg/min gap.</p>
+<footer><span>Human Worldmodel · Renal glucose</span><span>3 / 4</span></footer>
+</section><section>
+<div class="folio"><span>Research draft 28 · Before peer review</span><span>Sensitivity</span></div>
+<h2>Filtration changed the decision</h2><p class="">We required a lower mean absolute error than both the fixed model and carrying the first reading forward in every group. Only the 15% increase in filtration passed. We kept the original settings.</p><table><caption>Table 3. Update minus fixed error (mg/min). Negative favors updating.</caption><thead><tr><th scope="col">Setting</th><th scope="col">Healthy</th><th scope="col">T2D</th><th scope="col">Other study</th></tr></thead><tbody><tr><th scope="row">Primary</th><td>−4.72</td><td>+3.21</td><td>−10.91</td></tr>
+<tr><th scope="row">GFR 120</th><td>+4.44</td><td>+2.48</td><td>−10.91</td></tr>
+<tr><th scope="row">No lag</th><td>−9.83</td><td>+4.50</td><td>−10.91</td></tr>
+<tr><th scope="row">15 min lag</th><td>+0.62</td><td>+0.65</td><td>−10.91</td></tr>
+<tr><th scope="row">GFR −15%</th><td>+3.57</td><td>+1.21</td><td>−15.25</td></tr>
+<tr><th scope="row">GFR +15%</th><td>−15.69</td><td>−14.84</td><td>−2.19</td></tr>
+</tbody></table><p class="">We enumerated all combinations of independently reading each point at its center or two pixels above or below. Worst differences against the fixed model were −1.07, +3.94 and −9.53 mg/min in table order. This probes reading sensitivity. It does not quantify sampling uncertainty.</p><h2>Before an individual trial</h2><p class="">Study designs and earlier findings were known. We recorded the evaluation order and decision rule before extracting the means. Achieved glucose may differ from target. Per-point counts and individual repeats were unavailable. Successive steps within a group cannot be counted as independent people.</p><p class="note">A future test would need paired measurements of achieved glucose, absolute filtration, timed collections and volumes. Later values must stay hidden during prediction on new days. The virtual body uses no such correction.</p><div class="sources"><p><a href="https://doi.org/10.2337/dc13-0387">DeFronzo et al. · Diabetes Care · Fig. 3A</a></p><p><a href="https://doi.org/10.1210/jc.2012-4205">Polidori et al. · J Clin Endocrinol Metab · Part 1, B</a></p><p><a href="https://github.com/yj-yu/human-worldmodel/blob/5d891424af919e20dbfcc4c7a1fdd8a9c5d63682/tools/evidence/CLAMP_PROTOCOL.md">Plan recorded before plot extraction</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/CLAMP_MEMORY.md">All targets and reproduction</a></p></div><div class="actions"><a href="../#world/tubule">Explore the tubule</a><a href="../#world/void">Sample composition</a><a href="./renal.html">Renal model study</a></div>
+<footer><span>Human Worldmodel · Renal glucose</span><span>4 / 4</span></footer>
+</section></article>
+</body></html>

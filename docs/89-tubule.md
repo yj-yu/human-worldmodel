@@ -1,6 +1,6 @@
 # 근위세뇨관에서 방광까지 포도당 따라가기
 
-[세뇨관 열기](https://yj-yu.github.io/human-worldmodel/#world/tubule) · [전신 반응](86-body-response.md) · [방광 단면](87-void.md) · [수식과 보존 검사](../tools/evidence/TUBULE.md) · [형상 자료](../tools/evidence/TUBULE_GEOMETRY.md)
+[세뇨관 열기](https://yj-yu.github.io/human-worldmodel/#world/tubule) · [전신 반응](86-body-response.md) · [방광 단면](87-void.md) · [수식과 보존 검사](../tools/evidence/TUBULE.md) · [형상 자료](../tools/evidence/TUBULE_GEOMETRY.md) · [한·영 연구 초안](research/clamp.html)
 
 ## 09시 20분에 본 소변은 언제 만들어졌을까
 

@@ -1,6 +1,6 @@
 # A single collection did not reliably calibrate renal glucose loss
 
-[Decision recorded before reading the plots](https://github.com/yj-yu/human-worldmodel/blob/5d891424af919e20dbfcc4c7a1fdd8a9c5d63682/tools/evidence/CLAMP_PROTOCOL.md) · [Coordinates](clamp_pixels.json) · [Full scores, including signed errors](clamp_results.json) · [Reproduction](clamp_memory.py) · [How the specimen is formed](TUBULE.md)
+[한국어 · English research draft](../../docs/research/clamp.html) · [Decision recorded before reading the plots](https://github.com/yj-yu/human-worldmodel/blob/5d891424af919e20dbfcc4c7a1fdd8a9c5d63682/tools/evidence/CLAMP_PROTOCOL.md) · [Coordinates](clamp_pixels.json) · [Full scores, including signed errors](clamp_results.json) · [Reproduction](clamp_memory.py) · [How the specimen is formed](TUBULE.md)
 
 **Do not apply this correction to the virtual adult.** At a predetermined plasma glucose target, can one observed urinary glucose excretion rate correct later estimates? The mean absolute error fell by 4.14 mg/min across three equally weighted curves, yet the correction made one curve worse. A simple continuation at the assumed filtration slope was more accurate on average. These are retrospective aggregate checks of conditional output. We did not forecast plasma glucose, predict an individual's next urine test, or fit a new patient's physiology.
 
