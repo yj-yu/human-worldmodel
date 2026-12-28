@@ -1,0 +1,29 @@
+# Do simulated walking breaks predict paired post-meal responses?
+
+Analysis plan, 2026-12-28. We read the published findings, trial schedule, supplement layout, non-outcome checks and completeness before specifying this comparison. This is a retrospective secondary analysis. It has no registry entry or independent validation cohort. We commit the plan before computing participant-level intervention contrasts or scoring the model. Preserve it and describe any deviations in the report.
+
+## Study and eligibility
+
+[Peddie and colleagues, PLOS ONE 2021](https://doi.org/10.1371/journal.pone.0244841) released the S1 data workbook under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Use `pone.0244841.s002.xls` (SHA-256 `03772deca73c3a1db6d92f012ab5ac4454f9c1c693390a25562953ccf592c416`), sheet `primary data`. Keep the workbook outside the repository. Publish only aggregate derivatives with attribution. Require 18 distinct coded participants with one period per condition, three period numbers, and stable age, weight and height. Check coding against the published **prior-day** activity count means (sitting 526,802, standing 626,154, breaks 495,945, within one count). Use conditions 0 (sitting) and 2 (regular activity breaks). The standing arm has no corresponding posture in this metabolic model.
+
+The trial's primary outcome was vascular. Our primary endpoint is the within-person log ratio of six-hour **total insulin area** (`insulin_auc`). Secondary is total glucose area (`total_auc`). Use supplied areas after checking scale against the paper. Require finite positive values in both periods for each endpoint separately, report exclusions and stop for ambiguous coding. Use no incremental areas, inferred participant curves or imputations. The paper reports missing intermediate draws in four instances and spline integration. The supplied areas retain the authors' treatment of missing draws. We estimate simple paired contrasts without period or baseline adjustments. The article uses mixed models. Tabulate period order counts and mean contrasts by whether breaks preceded sitting to flag possible order effects.
+
+## Locked simulation
+
+Use the unmodified browser `HWMStudio.Dynamics.plan` at `ab0236c20e0ac8c9ec4eb2a8c61bc018f8d4d96e`, SHA-256 `51d9e960486aa02de0a841dad82c32415a577d12e104269eb7d44f8b6c4cec00`. Use age (years), mass (kg) and height (cm) recorded in the first period for both arms. All other fields use the engine defaults. Do not fit parameters to study outcomes.
+
+- Use 360 minutes starting at model clock 08:00, a display convention. Both arms get breakfast at 0 and a brownie at 240 minutes. Use a common 170 g carbohydrate and 35 g fat in total, distributed two-thirds and one-third for all macronutrients. Approximate protein as 30 g from residual energy. Use `gi=0.65`, 15 minutes per meal and default fibre and moisture. The meal split, composition details, exact eating times, water and individual gluten-free assignments are unknown.
+- Use rest throughout one arm. Add two-minute walks from minute 30 through 330 at 30-minute intervals, 5 km/h on a 10% grade in the other arm (Figure 2). A break starting at minute 360 would have no exposure before the endpoint. Both arms omit the shared short bathroom trips. Rest approximates sitting. Treat the short uphill bouts as extrapolation.
+- Sample model glucose and insulin at 0, 30, 45, 60, 120, 180, 240, 270, 285, 300 and 360 minutes. Integrate by linear trapezoids for the main comparison to avoid extrapolating extrema between draws. Run sensitivity checks using every minute, a natural cubic spline and a not-a-knot cubic spline on the scheduled grid. These do not recover missing draws or replicate Stata exactly.
+
+## Estimands and checks
+
+For each participant calculate observed `y` and simulated `m` as `100 × ln(area_breaks / area_sitting)`. This cancels constant unit factors. Report means and sample standard deviations on this scale. Convert mean log ratios and their limits back to geometric percent change with `100 × expm1(mean / 100)`. Errors remain in 100 log units. Show mean signed error (model minus observed), mean absolute error (MAE), zero-effect MAE and their paired MAE difference.
+
+The primary question is whether the simulated **individual variation** adds information after correcting the average response. Leave one participant out. Predict from the training mean of `y`. Compare this against `m` for the held-out person plus the training mean of `y − m`. The main statistic is calibrated model MAE minus training-mean MAE for insulin. Negative values favour the model. Report all comparisons, including failures. No endpoint selection, coefficient tuning, or claim of individual benefit.
+
+Use 20,000 participant bootstrap resamples (NumPy PCG64, seed 20261228 reset for each endpoint, stable ascending coded order). Recompute training means using bootstrap multiplicities while excluding **all** copies of each held-out person. Reject single-person resamples. Give descriptive 2.5th and 97.5th percentiles using linear interpolation. Fold predictions overlap. These intervals quantify sampling variability under this design and do not capture model and protocol uncertainty.
+
+As secondary checks change one assumption at a time. Use breakfast shares 1/2 and 4/5, both GI settings 0.45 and 0.85, five-minute meals, the alternative menu for everyone (180 g carbohydrate, 33 g fat, 26 g protein), level walking, and an additional break at time zero. Report changes in model mean and calibrated MAE difference for both endpoints alongside the integration checks. These are stress tests. Keep the main specification regardless of their results.
+
+The trial cannot establish accuracy for an individual, people with diabetes, other foods, chronic effects, urine glucose or motion quality. Keep experimental animations and simulated time courses visibly separate from paired aggregate observations.
