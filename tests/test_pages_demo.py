@@ -3644,6 +3644,20 @@ def test_world_motion_reuses_the_same_day_clock_on_each_layer(staged_page):
         assert page.locator("#w-move").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
         for key in ("mv-play", "mv-layer-muscle", "mv-fit"):
             assert page.locator(f'[data-w="{key}"]').is_visible()
+        assert page.locator(".wmv-oxygen button").evaluate(
+            "e=>e.ariaLabel.includes('Oxygen uptake') && e.scrollWidth <= e.clientWidth+1"
+        )
+    tap("mv-layer-muscle")
+    assert page.locator("#wmv-layers [aria-pressed=true] b:visible").inner_text() == "Muscles"
+    assert page.locator("#wmv-layers button:visible").evaluate_all(
+        """items => items.every(e => {
+          const r=e.getBoundingClientRect(), p=e.parentNode.getBoundingClientRect()
+          return e.ariaLabel && r.width>=23.9 && r.height>=24 && r.left>=p.left-1 && r.right<=p.right+1
+        })"""
+    )
+    tap("mv-layer-state")
+    page.set_viewport_size({"width": 768, "height": 963})
+    assert page.locator(".wmv-top>b").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
     page.set_viewport_size({"width": 1280, "height": 820})
     tap("mv-compare")
     assert page.url == base + "#world/recovery" and page.evaluate(api + ".recovery.event") == 0

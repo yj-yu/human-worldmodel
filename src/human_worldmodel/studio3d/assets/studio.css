@@ -74167,3 +74167,26 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #wsip-overlay:has(#wsip-transit) .wsip-actions{gap:4px}
  #hwm-world #wsip-overlay button{padding-inline:4px}
 }
+
+/* Compact layer picker keeps stable hit zones when selection changes. */
+#wmv-layers .wmv-system b{font-weight:inherit}
+#wmv-layers .wmv-system svg,.wmv-oxygen .wmv-vo2{display:none}
+@container (max-width:530px){
+ .wmv-oxygen .wmv-uptake{display:none}
+ .wmv-oxygen .wmv-vo2{display:block}
+}
+@container (max-width:365px){
+ #wmv-layers{gap:0;padding:2px 0}
+ #hwm-world #wmv-layers button{min-width:0;min-height:25px;flex:1 1 0;padding:3px 0}
+ #hwm-world #wmv-layers button svg{width:16px;height:16px}
+ #wmv-layers .wmv-system svg{display:block}
+ #wmv-layers .wmv-system b{display:none}
+ #hwm-world #wmv-layers button.wmv-system[aria-pressed=true]{flex:0 0 50px;font-size:11.5px}
+ #wmv-layers .wmv-system[aria-pressed=true] svg{display:none}
+ #wmv-layers .wmv-system[aria-pressed=true] b{display:block}
+}
+#w-move .wmv-top>b{flex-shrink:0}
+#hwm-world #w-move .wmv-top #wmv-bout{min-width:0;flex:1}
+@container(max-width:580px){
+ .wmv-top b span{display:none}
+}

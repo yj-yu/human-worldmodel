@@ -34,6 +34,14 @@
   }
   function markup(t) {
     const m = P.metrics(t);
+    const systems = {
+      state: 'human',
+      muscle: 'biceps',
+      skeleton: 'bone',
+      circulation: 'vessels',
+      chest: 'lungs',
+      tract: 'void',
+    };
     const jump = [
       [-6, '−6s'],
       [0, t('종료', 'Stop')],
@@ -54,7 +62,7 @@
       ${button('back', t('현재 분에서 닫기', 'Close at this minute'), ic('close'))}
      </div>
      <div id="wmv-layers">${Object.entries(P.layers(t))
-       .map(([k, v]) => button('layer-' + k, v))
+       .map(([k, v]) => button('layer-' + k, v, ic(systems[k]) + '<b>' + v + '</b>', 'wmv-system'))
        .join(
          '',
        )}${button('follow', t('근육 따라가기', 'Follow a muscle'), ic('pin', 14) + '<span>' + t('추적', 'Follow') + '</span>')}${U.switcher(t, button, ic)}${Split.toggle(t, button, ic)}${button('duo', t('두 전신의 속도와 상태 비교', 'Compare two bodies at different speeds'), ic('pair', 14) + '<span>' + t('비교', 'Compare') + '</span>')}</div>
@@ -71,7 +79,7 @@
        ${keys
          .map(
            (k) => `<div class="wmv-cell wmv-${k}" style="--tone:${m[k][3]}">
-          ${button('metric-' + k, m[k][0] + ' · ' + m[k][1], `<span>${m[k][0]}</span><strong id="wmv-${k}"></strong><small>${m[k][1]}</small>`)}
+          ${button('metric-' + k, m[k][0] + ' · ' + m[k][1], `${k === 'oxygen' ? '<span class="wmv-uptake">' + m[k][0] + '</span><span class="wmv-vo2">VO₂</span>' : '<span>' + m[k][0] + '</span>'}<strong id="wmv-${k}"></strong><small>${m[k][1]}</small>`)}
        </div>`,
          )
          .join('')}
