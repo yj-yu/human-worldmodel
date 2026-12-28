@@ -1,5 +1,7 @@
 # Can one minute identify post-walk recovery?
 
+[Run the conditional comparison](https://yj-yu.github.io/human-worldmodel/#world/recovery) · [Korean guide](../../docs/94-recovery.md)
+
 [Analysis plan committed before fitting](https://github.com/yj-yu/human-worldmodel/blob/ee8c2ed7b5fc303b0b00ac0525b204b1f43b2ccd/tools/evidence/WALK_RETURN_PROTOCOL.md) · [Reader](walk_return_data.py) · [Estimator](walk_return.py) · [All results](walk_return_results.json) · [Geometry](walk_return_bound.py) · [Independent check](verify_walk_return.py) · [Tests](../../tests/test_walk_return.py)
 
 **A large improvement within lateral walking shrank on transfer.** The fitted oxygen return reduced one-minute mean absolute error from 0.773 to 0.454 mL/kg/min in the second release. The corresponding heart-rate error fell from 4.897 to 4.500 bpm, but simply averaging the two anchors gave 4.282 bpm. Uncertainty included zero improvement for both signals. The predeclared screen failed. The simulator keeps its existing defaults.

@@ -3538,6 +3538,108 @@ def test_world_readings_scrub_one_day_and_reconcile_void_pools_offline(staged_pa
     assert not requests
 
 
+def test_world_recovery_has_its_own_clock_and_never_fits_on_the_readings(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1220, "height": 760})
+    page.goto(base + "#world", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#w-prompt:visible")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def view():
+        return page.evaluate(api + ".recovery")
+
+    def tap(k):
+        page.locator(f'#hwm-world [data-w="{k}"]:visible').first.click()
+
+    def seek(selector, value):
+        page.locator(selector).evaluate(
+            "(el,v)=>{el.value=v; el.dispatchEvent(new Event('input',{bubbles:true}))}", value
+        )
+
+    def prompt(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_function("!document.querySelector('#w-prompt').value")
+        page.wait_for_selector("#w-return:visible")
+
+    prompt("5분 걷고 10분 뒤 3분 달리고, 회복 비교해줘")
+    page.wait_for_function(api + ".recovery?.event === 1")
+    assert page.url == base + "#world/recovery"
+    assert page.evaluate(api + ".columns") == 2
+    assert view()["minute"] == view()["source"]["stop"] == 18
+    assert view()["elapsed"] == 60
+    page.select_option("#wrt-event", "0")
+    assert view()["source"]["stop"] == 5
+    tap("rt-at-0")
+    assert all(row["beats"] == row["litres"] == 0 for row in view()["rows"])
+    tap("rt-play")
+    page.wait_for_function(api + ".recovery.elapsed > 0.1")
+    tap("rt-play")
+    assert not view()["motion"] and view()["minute"] == 18
+    seek("#wrt-seek1", 90)
+    assert view()["elapsed"] == 90
+    assert view()["rows"][1]["hr"] < view()["rows"][0]["hr"]
+    page.select_option("#wrt-method", "custom")
+    seek("#wrt-tau0", 120)
+    page.fill("#wrt-before0", "60")
+    page.fill("#wrt-end0", "110")
+    page.press("#wrt-end0", "Enter")
+    current = view()
+    assert current["manual"] and current["rows"][1]["tau"][0] == 120
+    assert current["rows"][1]["hr"] == pytest.approx(60 + 50 * math.exp(-0.75))
+    tap("rt-match")
+    tap("rt-copy")
+    assert view()["compatible"]["fromModel"]
+    assert view()["compatible"]["single"] < 1e-5
+    page.fill("#wrt-test60", "75")
+    page.fill("#wrt-test90", "80")
+    page.press("#wrt-test90", "Enter")
+    assert not view()["compatible"]["fromModel"]
+    assert view()["compatible"]["mixture"] == pytest.approx(2.5)
+    assert view()["rows"] == current["rows"]
+    tap("locale")
+    page.wait_for_function(api + ".recovery?.tab === 'match'")
+    assert view()["compatible"]["mixture"] == pytest.approx(2.5)
+    assert view()["rows"] == current["rows"]
+    page.select_option("#wrt-signal", "1")
+    assert view()["compatible"] is None and not page.input_value("#wrt-test60")
+    tap("rt-study")
+    assert page.locator("#wrt-study table:visible").count() == 2
+    assert page.locator("#wrt-study details table").count() == 2
+    tap("rt-view")
+    assert view()["view"] == "heart"
+    tap("rt-view")
+    assert view()["view"] == "body"
+    seek("#w-position", 26)
+    assert view()["rows"] == current["rows"] and view()["minute"] == 26
+    tap("rt-back")
+    assert view() is None and page.evaluate(api + ".minute") == 26
+    assert page.url == base + "#world"
+    assert page.locator("#wrt-test60").count() == 0
+    tap("rt-event-0")
+    assert view()["event"] == 0 and not view()["manual"] and view()["source"]["end"][0] != 110
+    tap("rt-jump")
+    assert view() is None and page.evaluate(api + ".minute") == 5
+    prompt("물 300ml 마시고 회복 보여줘")
+    assert view()["event"] is None and view()["source"]["before"] == view()["source"]["end"]
+    assert page.locator("#wrt-event").is_disabled()
+    assert page.locator('[data-w="rt-jump"]').is_hidden()
+    for width, height in [(320, 640), (390, 844), (480, 320)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_function("document.querySelector('#hwm-world').dataset.tab==='results'")
+        page.wait_for_function("document.querySelector('#w-return').clientWidth < 400")
+        assert page.locator('[data-w="rt-match"]').is_visible()
+        assert page.locator("#wrt-field").bounding_box()["height"] > 65
+        assert page.locator("#w-return").evaluate("el=>el.clientWidth>=el.scrollWidth")
+    assert not requests
+
+
 def test_world_depth_uses_live_surfaces_without_losing_the_day(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

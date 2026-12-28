@@ -297,6 +297,8 @@
     const oralMode = () => S.OralView.active(st);
     const response = S.BodyResponseView.create(host, st, actions, (key, pose) => center(body.find(key), pose), render);
     const responseMode = () => S.BodyResponseView.active(st);
+    const recovery = S.WalkReturnView.create(host, st, actions);
+    const recoveryMode = () => S.WalkReturnView.active(st);
     const voidView = S.VoidView.create(host, st, actions, render);
     const voidMode = () => S.VoidView.active(st);
     const gas = S.GasView.create(host, st, actions, render);
@@ -304,8 +306,9 @@
     const tubule = S.TubuleView.create(host, st, actions, render);
     const tubuleMode = () => S.TubuleView.active(st);
     const microscope = () => tubuleMode() || gas.micro();
-    const adjacentMode = () => depthMode() || oralMode() || tubuleMode() || gasMode() || voidMode() || responseMode() || thermalMode() || oxygenMode() || handMode();
+    const adjacentMode = () => recoveryMode() || depthMode() || oralMode() || tubuleMode() || gasMode() || voidMode() || responseMode() || thermalMode() || oxygenMode() || handMode();
     const adjacent = () => {
+      if (recoveryMode()) return recovery;
       if (depthMode()) return depthView;
       if (oralMode()) return oral;
       if (tubuleMode()) return tubule;
@@ -555,7 +558,7 @@
       const current =
         st.multi || st.section || st.pair || st.organs || st.lens || st.stride || st.sequence || st.reach
           ? null
-          : depthMode() ? 'depth' : gasMode() ? 'chest' : oralMode() ? 'digest' : tubuleMode() || voidMode() ? 'tract' : responseMode() ? 'response' : thermalMode()
+          : depthMode() ? 'depth' : recoveryMode() || gasMode() ? 'chest' : oralMode() ? 'digest' : tubuleMode() || voidMode() ? 'tract' : responseMode() ? 'response' : thermalMode()
             ? 'thermal'
             : oxygenMode()
               ? 'oxygen'
@@ -611,6 +614,7 @@
       host.dataset.depth = String(depthMode());
       host.dataset.oral = String(oralMode());
       host.dataset.response = String(responseMode());
+      host.dataset.recovery = String(recoveryMode());
       host.dataset.void = String(voidMode());
       host.dataset.gas = String(gasMode());
       host.dataset.tubule = String(tubuleMode());
@@ -622,7 +626,7 @@
         !st.stride && !st.sequence && !st.reach && !st.lens && !st.organs &&
         !chest() && !tract() && !digestion.active());
       regions();
-      $('preset-name').textContent = depthMode() ? t('깊이 탐색', 'Body depth') : oralMode() ? t('식사 표식', 'Meal tracer') : tubuleMode() ? t('근위세뇨관', 'Proximal tubule') : gasMode() ? t('기체 교환', 'Gas exchange') : voidMode() ? t('배뇨 과정', 'Voiding') : responseMode() ? t('몸의 반응', 'Body response') : thermalMode()
+      $('preset-name').textContent = recoveryMode() ? t('운동 후 회복', 'Recovery') : depthMode() ? t('깊이 탐색', 'Body depth') : oralMode() ? t('식사 표식', 'Meal tracer') : tubuleMode() ? t('근위세뇨관', 'Proximal tubule') : gasMode() ? t('기체 교환', 'Gas exchange') : voidMode() ? t('배뇨 과정', 'Voiding') : responseMode() ? t('몸의 반응', 'Body response') : thermalMode()
         ? t('체온', 'Body heat')
         : oxygenMode()
           ? t('근육 산소', 'Muscle O₂')
@@ -822,6 +826,7 @@
       depthView.tick();
       oral.tick();
       response.tick();
+      recovery.tick();
       voidView.tick();
       gas.tick(coarse);
       tubule.tick(coarse);
@@ -979,7 +984,7 @@
               : limbMode() || stride.moving() || reaching || following
                 ? 34
                 : 220
-            : st.stride || st.reach || following || oxygenMode() || thermalMode() || depthMode() || oralMode() || responseMode() || voidMode() || gasMode() || tubuleMode()
+            : st.stride || st.reach || following || recoveryMode() || oxygenMode() || thermalMode() || depthMode() || oralMode() || responseMode() || voidMode() || gasMode() || tubuleMode()
               ? 16
               : 34)
       ) {
@@ -1241,7 +1246,7 @@
     }
     function choosePart(p) {
       pickedRay = null;
-      if (thermalMode() || oralMode() || responseMode() || voidMode() || gasMode() || tubuleMode()) {
+      if (recoveryMode() || thermalMode() || oralMode() || responseMode() || voidMode() || gasMode() || tubuleMode()) {
         study().pick(p);
         render();
         return p;
@@ -1516,6 +1521,7 @@
       if (
         tubule.slider(input) ||
         gas.slider(input) ||
+        recovery.slider(input) ||
         voidView.slider(input) ||
         depthView.slider(input) ||
         oral.slider(input) ||
@@ -1635,6 +1641,8 @@
       const openingOxygen = k === 'oxy-open';
       const openingTubule = k === 'tu-open';
       const openingGas = k === 'ga-open';
+      const recoveryEvent = /^rt-event-(\d+)$/.exec(k);
+      const openingRecovery = k === 'rt-open' || !!recoveryEvent;
       const openingVoid = k === 'vo-open';
       const openingDepth = k === 'dp-open' || k === 'dp-here' || k === 'dp-return' || k.startsWith('dp-site-');
       const targetDepth = k.startsWith('dp-site-') ? k.slice(8) : st.part?.key;
@@ -1659,6 +1667,7 @@
       if (
         openingTubule ||
         openingGas ||
+        openingRecovery ||
         openingVoid ||
         openingDepth ||
         openingOral ||
@@ -1678,7 +1687,7 @@
         if (st.reach) command('reach-stop');
         if (st.sequence) command('sequence-stop');
         const route = artery ? pulse.route(artery[1]) : null;
-        const openingLimb = openingCalf || openingHand || openingOxygen || openingThermal || openingDepth || openingOral || openingResponse || openingVoid || openingGas || openingTubule;
+        const openingLimb = openingCalf || openingHand || openingOxygen || openingThermal || openingDepth || openingOral || openingResponse || openingRecovery || openingVoid || openingGas || openingTubule;
         if (!st.studyMode || pulseMode() || limbMode() || openingLimb)
           preset(openingLimb ? 'state' : 'chest');
         fitted = null;
@@ -1688,6 +1697,7 @@
           st.delta = false;
           if (openingTubule) tubule.open();
           else if (openingGas) gas.open();
+          else if (openingRecovery) recovery.open(recoveryEvent ? Number(recoveryEvent[1]) : null);
           else if (openingVoid) voidView.open();
           else if (openingDepth) {
             depthView.open(targetDepth, k === 'dp-return', sight, reading);
@@ -1707,6 +1717,7 @@
       if (
         tubule.command(k) ||
         gas.command(k) ||
+        recovery.command(k) ||
         voidView.command(k) ||
         depthView.command(k) ||
         oral.command(k) ||
@@ -2003,6 +2014,8 @@
       command,
       slider,
       compareHeat: thermal.compare,
+      recoveryState: recovery.snapshot,
+      restoreRecovery: recovery.restore,
       thermalState: thermal.snapshot,
       restoreThermal: thermal.restore,
       drawSection,
@@ -2027,6 +2040,7 @@
         depth: depthView.info(),
         oral: oral.info(),
         response: response.info(),
+        recovery: recovery.info(),
         voidReplay: voidView.info(),
         tubule: tubule.info(),
         gas: gas.info(),
@@ -2054,6 +2068,7 @@
         reach.stop();
         disposed = true;
         thermal.dispose();
+        recovery.dispose();
         voidView.dispose();
         tubule.dispose();
         gas.dispose();

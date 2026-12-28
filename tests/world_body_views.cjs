@@ -122,6 +122,11 @@ for (const [utterance, key, steps] of [
   ['Please show me the pancreatic duct.', 'digest', ['digest-duct']],
   ['배뇨 전 방광을 보여 줘', 'tract', ['tract-before', 'tract-bladder']],
   ['Zoom in on the kidney', 'tract', ['tract-kidney']],
+  ['심박수 회복 보여줘', 'state', ['rt-open']],
+  ['운동 후 회복 비교해줘', 'state', ['rt-open']],
+  ['회복 곡선', 'state', ['rt-open']],
+  ['Compare post-exercise recovery curves', 'state', ['rt-open']],
+  ['Show heart rate recovery', 'state', ['rt-open']],
   ['식사 표식 보여줘', 'state', ['ol-open']],
   ['요당의 출처', 'state', ['ol-open']],
   ['요약 지표 보여줘', 'state', ['readout-overview']],
@@ -164,6 +169,11 @@ for (const text of [
   '물 400mL 마시고 방광이 200mL 차면 소변',
   '초코파이 한 상자 먹고 한 시간 뒤 소변',
   '다리 혈관 이상 보여줘',
+  '심장이 아픈데 회복 보여줘',
+  '회복이 느려',
+  'show recovery after chest pain',
+  'exercise recovered',
+  '회복 수치가 80 이상으로 나오게 보여줘',
   '체온 39도인데 피부 온도 보여줘',
   '피로할 때 근육 산소 보여줘',
   '체온이 너무 높아 두 환경 비교해줘',
@@ -195,6 +205,12 @@ for (const text of [
   null,
 ])
   assert.equal(camera(text), null, text);
+for (const [utterance, text] of [
+  ['시속 5km로 5분 걷고 회복 비교', '시속 5km로 5분 걷고'],
+  ['5분 달리고, 운동 후 회복 비교해줘', '5분 달리고'],
+  ['30분 걷고 회복 보여줘', '30분 걷고'],
+  ['walk 5 minutes, show recovery', 'walk 5 minutes'],
+]) assert.deepEqual(camera(utterance), {text, view:{key:'state',steps:['rt-open']}});
 assert.equal(at('10분 뒤에 심장 확대해줘'), 55);
 assert.equal(at('오전 9시 20분에 위 내벽 보여줘'), 80);
 assert.equal(at('1시간 반 뒤에 소화관 보기'), 135);
@@ -229,6 +245,9 @@ for (const [text, minute, events] of [
   ['기온 32도 습도 60% 30분, 두 환경 비교해줘', 30, [['heat', 0]]],
   ['기온 32도 습도 60% 30분, 피부 온도 보여줘', 30, [['heat', 0]]],
   ['15분 걷고 혈액 온도 보여줘', 15, [['walk', 0]]],
+  ['시속 5km로 5분 걷고 회복 비교', 5, [['walk', 0]]],
+  ['walk 5 minutes, show recovery', 5, [['walk', 0]]],
+  ['5분 걷고 10분 뒤 3분 달리고, 회복 비교해줘', 18, [['walk', 0], ['run', 15]]],
   ['20분 걷고 심폐 보기', 20, [['walk', 0]]],
   ['walk 15 min, then show the lungs', 15, [['walk', 0]]],
   ['drink 250 ml of water, 20 min later, show bladder', 20, [['water', 0]]],

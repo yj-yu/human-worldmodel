@@ -2,6 +2,7 @@
 
 from collections import Counter
 import json
+import subprocess
 
 import numpy as np
 import pytest
@@ -156,8 +157,100 @@ def test_recovery_corrections_respect_passive_bounds_and_both_signs():
         curve.bounds(70.0, np.nan, 68.0, 75.0)
 
 
+def test_browser_forecast_integrals_and_compatibility_match_analysis():
+    rng = np.random.default_rng(145)
+    x = rng.uniform(30.0, 240.0, size=(156, 4))
+    x[:5, :] = [
+        [70, 70, 68, 75],
+        [70, 70 + 1e-10, 70, 70 - 1e-10],
+        [55, 92.15, 65, 60],
+        [60, 110, 64, 61],
+        [110, 60, 94, 99],
+    ]
+    expected = curve.bounds(*x.T)
+    script = r"""
+const assert = require('node:assert/strict');
+const params = JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+for (const name of ['dynamics','walk_return_data','walk_return']) require('./hwm_' + name + '.js');
+const {Dynamics:D, WalkReturn:R, WalkReturnData:A} = HWMStudio;
+const person = {mass:71.92,height:175,hr:57.31,glucose:88.9,fitness:44,flow:3.7};
+const walk = D.makeEvent('walk',30,{amount:5.5});
+const run = D.plan(person,[D.makeEvent('meal'),walk]);
+const [bout] = R.bouts(run), state = R.anchors(run,bout,0);
+assert.deepEqual(bout,{start:30,end:60,index:1,kind:'walk',outside:true});
+const bouts = R.bouts(D.plan(person,[
+  D.makeEvent('walk',80,{duration:4}),walk,D.makeEvent('run',60,{duration:15})
+]));
+assert.deepEqual(bouts.map(r=>r.outside),[false,true,true]);
+assert.equal(R.nearest(bouts,79).index,0);
+assert.equal(R.nearest(bouts,60).index,2);
+assert.equal(R.nearest([],60),null);
+const rest = R.anchors(run,null,70);
+assert.deepEqual(rest.before,rest.end);
+assert.equal(R.scenario(rest,'shared').frame(90).hr,run.data.hr[70]);
+const close=(x,y,tol=1e-10)=>assert.ok(Math.abs(x-y)<tol,x+' vs '+y);
+const fixed = R.scenario(state);
+const learned = R.scenario(state,'separate');
+for (const k of [0,1]) {
+ const key = R.signals[k];
+ for (const time of [0,1,2,3]) close(fixed.value(k,time*60),run.data[key][60+time]);
+ const z = Math.exp(-30/learned.tau[k]);
+ for (const center of [60,90,120]) {
+   const q = R.retention(z)*z**((center-60)/30);
+   close(learned.mean(k,center),state.before[k]+(state.end[k]-state.before[k])*q);
+ }
+}
+const reversed = {...state,before:state.end,end:state.before};
+assert.deepEqual(R.scenario(reversed,'custom',[8,240]).tau,A.rise_seconds);
+assert.throws(()=>R.scenario(state,'custom',[0,5]));
+assert.throws(()=>R.scenario(state,'unknown'));
+assert.throws(()=>R.compatibility(50,80,90,NaN));
+assert.throws(()=>fixed.mean(1,14));
+for (const model of [fixed,learned,R.scenario(state,'shared'),R.scenario(state,'custom',[240,8])]) {
+ const times = model.ticks();
+ assert.equal(times.length,Math.floor(model.frame(180).beats)+1);
+ times.forEach((s,k)=>{
+   if (k) assert.ok(s>times[k-1]);
+   close(model.frame(s).beats,k,1e-6);
+ });
+ let beats=0, litres=0;
+ const delta=.001;
+ for(let i=0;i<180000;i++) {
+   beats+=model.value(0,(i+.5)*delta)*delta/60;
+   litres+=model.value(1,(i+.5)*delta)*person.mass*delta/60000;
+ }
+ close(model.frame(180).beats,beats,5e-9);
+ close(model.frame(180).litres,litres,1e-9);
+}
+// Synthetic canary. Neither future signal is needed even when present.
+run.data.hr[61]=run.data.oxygen[61]=NaN;
+assert.deepEqual(R.anchors(run,bout,61),state);
+const results=params.map(args=>{
+ const r=R.compatibility(...args);
+ close(Math.max(Math.abs(args[2]-r.nearest[0]),Math.abs(args[3]-r.nearest[1])),r.mixture);
+ close(R.compatibility(...args.slice(0,2),...r.nearest).mixture,0);
+ return r;
+});
+console.log(JSON.stringify(results));
+"""
+    data = json.loads(
+        subprocess.run(
+            ["node", "-e", script],
+            cwd=study.ASSET.parent,
+            input=json.dumps(x.tolist()),
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=30,
+        ).stdout
+    )
+    for key, vector in expected.items():
+        np.testing.assert_allclose([row[key] for row in data], vector, atol=2e-9, rtol=0)
+
+
 def test_locked_summary_includes_all_failures_cadence_and_late_followup():
     result = json.loads(study.OUT.read_text(encoding="utf8"))
+    assert study.ASSET.read_text(encoding="utf8") == study.for_browser(result)
     assert result["plan"] == study.PLAN
     assert not result["promising"]
     assert result["channels"] == list(source.SIGNALS)

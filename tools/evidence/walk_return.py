@@ -222,6 +222,26 @@ def analyze(folder):
     )
 
 
+ASSET = HERE.parents[1] / "src/human_worldmodel/studio3d/assets/hwm_walk_return_data.js"
+
+
+def for_browser(result):
+    """Export fitted time constants, transfer errors and uncertainty only."""
+    compact = {key: result[key] for key in ("fit_seconds", "rise_seconds", "decay_seconds", "promising")}
+    compact["scores"] = {
+        name: {t: {k: r[k] for k in ("bouts", "codes", "mae")} for t, r in entries.items()}
+        for name, entries in (("transfer", result["transfer"]), ("held_out", result["held_out"]))
+    }
+    compact["intervals"] = result["bootstrap"]["separate_minus"]["60"]["fixed"]
+    compact["limits"] = result["limits"]["walk"]
+    return (
+        "/* CC BY 4.0 aggregate fits. See tools/evidence/WALK_RETURN.md. */\n"
+        "globalThis.HWMStudio.WalkReturnData = "
+        + json.dumps(compact, separators=(",", ":"), allow_nan=False)
+        + ";\n"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="Folder containing lateral.json and walk.json")
@@ -233,7 +253,8 @@ def main():
     text = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     if args.write:
         OUT.write_text(text, encoding="utf8")
-    elif OUT.read_text(encoding="utf8") != text:
+        ASSET.write_text(for_browser(result), encoding="utf8")
+    elif OUT.read_text(encoding="utf8") != text or ASSET.read_text(encoding="utf8") != for_browser(result):
         raise SystemExit("Aggregate recovery results changed")
     print(f"{OUT.name} checked. Transfer screen passed = {result['promising']}")
 
