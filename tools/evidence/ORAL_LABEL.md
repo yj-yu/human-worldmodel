@@ -2,7 +2,7 @@
 
 How much of one simulated urine sample came from one meal? A meal can raise urinary glucose by changing the fate of **other** glucose. Removing the meal answers a different question from marking it. Neither operation can identify a person's urinary food source from a reading.
 
-[Model](../../src/human_worldmodel/studio3d/assets/hwm_oral_label.js) · [test cases](../../tests/world_oral_label.cjs) · [prespecified comparison](ORAL_LABEL_PROTOCOL.md) · [scores](oral_label_summary.json) · [additional diagnostics](oral_label_scale.json)
+[Model](../../src/human_worldmodel/studio3d/assets/hwm_oral_label.js) · [test cases](../../tests/world_oral_label.cjs) · [prespecified comparison](ORAL_LABEL_PROTOCOL.md) · [scores](oral_label_summary.json) · [additional diagnostics](oral_label_scale.json) · [minute-specific bounds](ORAL_REACH.md)
 
 ## What stays fixed
 

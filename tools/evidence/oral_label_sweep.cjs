@@ -15,6 +15,19 @@ function history(key) {
   const s = L.source(run, key === 'FE' ? 0 : 1);
   if (s.label.slice(0, 181).some((x) => x !== 0) || !(s.label[181] > 0) || s.meal.amount !== 75)
     throw Error('Intervention time');
+  if (process.argv[2] === '--endpoint-maps') {
+    // An optional post-hoc analysis. The original grid output is unchanged.
+    const endpoints = [0, 5].map((r) => {
+      const v = L.solve(s, r);
+      return Array.from({ length: 120 }, (_, j) => {
+        const t = j + 181;
+        const { h, f } = L.minute(s.pool[t - 1], s.pool[t], v.supply[t], v.sink[t], s.label[t], 0);
+        if (Math.abs(f + h * v.fraction[t - 1] - v.fraction[t]) > 1e-13) throw Error('Affine map');
+        return [h, f];
+      });
+    });
+    return { key, endpoints };
+  }
   const grid = Array.from({ length: 101 }, (_, j) => {
     const v = L.solve(s, j / 20);
     const fraction = [],
