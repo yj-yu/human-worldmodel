@@ -968,6 +968,11 @@
     ['state', ['hand-open', 'hand-act-C10'], '공잡기|공잡는손|공잡아|공쥐어|hold a ball|grab a ball'],
     ['state', ['hand-open', 'hand-act-C15'], '손끝집기|손끝으로집기|손끝으로집어|집기동작|pinch|tip pinch'],
     ['tract', ['tract-kidney'], '신장|콩팥|kidney|kidneys'],
+    [
+      'state',
+      ['vo-open'],
+      '배뇨과정|소변과정|배뇨재생|소변흐름|방광재생|방광저장과배출|요속곡선|요당구성|배출액분석|void replay|voiding|voiding replay|urine flow|uroflow|urine sample|bladder replay',
+    ],
     ['tract', ['tract-bladder'], '방광|bladder'],
     ['tract', ['tract-slice'], '방광단면|방광내부|bladder section|bladder cross section|inside the bladder'],
     ['tract', ['tract-before', 'tract-bladder'], '배뇨전방광|소변보기전방광|bladder before voiding'],
@@ -1178,7 +1183,7 @@
       st.studyMode &&
       compact.matches &&
       root.matchMedia(
-        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st) || S.BodyResponseView.active(st)
+        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st) || S.BodyResponseView.active(st) || S.VoidView.active(st)
           ? '(max-width:940px)'
           : '(min-height:541px) and (max-height:732px)',
       ).matches;
@@ -2252,12 +2257,21 @@
       const index = replace
         ? st.events.findIndex((e) => e.kind === 'heat' && e.at === start && e.duration === changes.duration)
         : st.events.length;
+      return applyStageEvent('heat', start, changes, index, 'evap');
+    }
+    function scheduleVoid(run, start, percent) {
+      // A stale preview (e.g. while editing an event) cannot replace a different sample.
+      if (updateTimer || run !== st.result.current || start !== st.minute) return null;
+      const match = st.events.findIndex((e) => e.kind === 'void' && e.at === start);
+      return applyStageEvent('void', start, { amount: percent }, match < 0 ? st.events.length : match, 'voided');
+    }
+    function applyStageEvent(kind, start, changes, index, metric) {
       if (index < 0) return null;
       const events = st.events.slice(),
         assumed = st.assumed.slice();
       let event;
       try {
-        event = D.makeEvent('heat', start, changes);
+        event = D.makeEvent(kind, start, changes);
         events[index] = event;
         assumed[index] = [];
         D.check(events);
@@ -2271,8 +2285,8 @@
       st.editing = -1;
       st.events = events;
       st.assumed = assumed;
-      st.minute = event.at + event.duration;
-      st.metric = 'evap';
+      st.minute = event.at + (event.duration || 0);
+      st.metric = metric;
       compute();
       return { snapshot: st.history.at(-1), events: st.events };
     }
@@ -3010,6 +3024,11 @@
         }
         return;
       }
+      if (e.key === 'Escape' && (S.VoidView.active(st) || S.BodyResponseView.active(st))) {
+        command(S.VoidView.active(st) ? 'vo-back' : 'rx-back');
+        $('surface').focus({ preventScroll: true });
+        return;
+      }
       if (e.key === 'Escape' && S.ThermalView.active(st)) {
         command('ht-back');
         $('surface').focus({ preventScroll: true });
@@ -3285,6 +3304,7 @@
         play,
         setTime,
         addHeat,
+        scheduleVoid,
         addCycling,
         undo,
         layersChanged: () => {
@@ -3302,6 +3322,7 @@
                 '#world/perfusion',
                 '#world/oxygen',
                 '#world/response',
+                '#world/void',
                 '#world/thermal',
                 '#world/thermal/fan',
                 '#world/thermal/records',
@@ -3429,7 +3450,7 @@
       homeHash();
     }
     function homeHash() {
-      const next = S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
+      const next = S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
         ? '#world/thermal' + (st.thermalRoute || '')
         : S.MuscleOxygenView.active(st)
           ? '#world/oxygen'
@@ -3474,6 +3495,7 @@
               '#world/perfusion',
               '#world/oxygen',
               '#world/response',
+              '#world/void',
               '#world/thermal',
               '#world/thermal/fan',
               '#world/thermal/records',
@@ -3521,6 +3543,8 @@
           if (!S.HandView.active(st)) command('hand-open');
           if (st.handAction !== gesture) command('hand-act-' + gesture);
           if (!!st.handBody !== withBody) command('hand-body');
+        } else if (system === 'void') {
+          if (!S.VoidView.active(st)) command('vo-open');
         } else if (system === 'response') {
           if (!S.BodyResponseView.active(st)) command('rx-open');
         } else if (system === 'thermal' || system.startsWith('thermal/')) {

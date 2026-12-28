@@ -69,6 +69,7 @@ def table_groups(scripts: list[tuple[str, bytes]], limit: int) -> dict[str, str]
         "hwm_reach_weights.js",
         "hwm_studies.js",
         "hwm_meal_sample.js",
+        "hwm_dynamics_example.js",
     }
     tables = [
         (name, len(data))
@@ -107,7 +108,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     # poses together. A UI-only edit must not invalidate these tables.
     # Decode the details only when a user opens them.
     body = {
-        "hwm_world_data.js", "hwm_digestive_data.js", "hwm_cardiac_data.js",
+        "hwm_world_data.js", "hwm_digestive_data.js", "hwm_cardiac_data.js", "hwm_urinary_data.js",
         "hwm_pulse_mesh.js", "hwm_achilles_mesh.js", "hwm_hand_mesh.js", "hwm_arch_mesh.js",
         "hwm_muscle_oxygen_mesh.js", "hwm_muscle_oxygen_data.js",
         "hwm_gait_data.js", "hwm_walkway_motion.js",

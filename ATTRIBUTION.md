@@ -12,6 +12,11 @@ This document provides formal attribution, dataset provenance, adaptation notice
 
 ---
 
+## Voiding replay
+
+- `hwm_void_mesh.js` adapts the BodyParts3D bladder and urinary tract credited below. It clips and deforms the mesh, adds an inner wall and a cut rim, adjusts the distal ureter display and supplies illustrative materials.
+- Almas F, Dasdelen MF, Seyhan Z, et al. [Reassessing Normal Voiding Standards](https://doi.org/10.3390/jcm13102857), *J Clin Med* 2024, 13, 2857. Figure 5 and Supplementary Figure S2 © the authors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We digitized and analyzed the plots. `hwm_void_curve_data.js` contains pooled, normalized values and fitted timing constants from Figure 5. [Curve study](tools/evidence/VOID_CURVE.md) and [repeat study](tools/evidence/VOID_REPEAT.md) document transformations, units and limitations.
+
 ## 1. BodyParts3D 4.0 — 3D Reference Human Anatomy (CC BY 4.0)
 
 > **BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.**

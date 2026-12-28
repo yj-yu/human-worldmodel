@@ -655,6 +655,7 @@
             ${S.MuscleOxygenView.markup(t)}
             ${S.ThermalView.markup(t)}
             ${S.BodyResponseView.markup(t)}
+            ${S.VoidView.markup(t)}
             ${S.LayerViews.guides()}
             ${S.ActionInset.markup(t)}
             ${S.PairOrgans.markup(t)}
@@ -697,6 +698,7 @@
           <div id="w-part" hidden></div>
         </main>
         <aside class="w-right w-panel" aria-label="${t('시뮬레이션 결과', 'Simulation results')}">
+          <section id="w-voidBoard" hidden aria-label="${t('배출액 분석', 'Sample analysis')}"></section>
           <section id="w-responseBoard" hidden aria-label="${t('몸의 반응과 기여량', 'Body response and contributions')}"></section>
           <section id="w-abBoard" hidden aria-label="${t('두 환경 비교 결과', 'Climate comparison results')}"></section>
           <div class="w-row w-head w-vitals-heading"><h2>${t('신체 상태', 'Body state')}</h2>

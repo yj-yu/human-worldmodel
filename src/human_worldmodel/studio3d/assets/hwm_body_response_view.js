@@ -370,7 +370,8 @@
        <span>${t('부피', 'Volume')}<b>${short(s.ml)} mL</b></span>
        <span>${t('포도당', 'Glucose')}<b>${short(s.mg, 2)} mg</b></span>
        <span>${t('요당 농도', 'Glucose concentration')}<b>${fmt(s.mgDl, 'concentration')} mg/dL</b></span>
-       <span>${t('질량/부피', 'Mass/volume')}<b>${short(s.weightVolumePct, 5)}% w/v</b></span>`;
+       <span>${t('질량/부피', 'Mass/volume')}<b>${short(s.weightVolumePct, 5)}% w/v</b></span>
+       ${btn('vo-open', t('저장과 배출 과정 보기', 'Replay filling and flow'), icon('play', 14) + t('배뇨 과정', 'Void replay'))}`;
       const related = q('.wrx-related');
       const show = [
         'glucose',

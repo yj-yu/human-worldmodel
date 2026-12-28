@@ -353,7 +353,7 @@
       gl_Position=vec4((q.xy+uFrame.xy)*uFrame.zw,-q.z-bias,1.);
     }
 `;
-  const fs = (registerHeight, digestion) =>
+  const fs = (registerHeight, digestion, lumen = false) =>
     '#version 300 es\n' +
     String.raw`
     precision highp float;
@@ -367,6 +367,7 @@
     uniform mat3 uRot;
     uniform float uAntrum;
     uniform bool uRegional;
+    ${lumen ? S.VoidMesh.declarations : ''}
     ${S.ThermalMesh?.tag ?? ''}
     flat in float part;
     flat in float kind;
@@ -628,6 +629,7 @@
       if(kind==7.)lit+=vec3(.021,.002,.003);
       if(kind==5.&&fibre.z==4.)lit+=vec3(.25,.20,.081);
       ${digestion?.wallMark ?? ''}
+      ${lumen ? S.VoidMesh.finish : ''}
       float feather=clamp(fwidth(signedDistance),.00005,.003);
       // Kind 16 and 17 come only from closed, volume-constrained
       // section meshes. The teal fluid is a key colour, independent of
@@ -1063,7 +1065,7 @@
     // Compile just the requested variant. Both use the same geometry,
     // ID attachments, camera, compositing and hit testing.
     const fragment = fs(overlay?.registerHeight, layers[4]?.gut ? S.BodyDigestive : null);
-    let stationary, walking;
+    let stationary, walking, lumen;
     let attachBase,
       attachRun,
       attachRide,
@@ -1379,6 +1381,7 @@
           s.limb?.layer.triangles,
           s.limb?.revision,
           !!s.regional,
+          !!s.voidFrame,
         )
         .join('/');
       // Synchronized views share a camera, pose and union of the systems.
@@ -1397,20 +1400,29 @@
       const tract = layers[4]?.tract;
       const open = !animated && s.gastricOpen && s.wave;
       const waveKey = s.wave ? [s.wave.index, s.wave.angle, open ? s.wave.mark : ''].join('/') : '';
-      const changed = (tract && (storage !== s.bladder || isolated !== s.tractOnly)) || waveKey !== wall;
+      const changed = s.voidFrame
+        ? heartBatch !== s.voidFrame.layer.indices || heartPhase !== s.voidFrame.revision
+        : (tract && (storage !== s.bladder || isolated !== s.tractOnly)) || waveKey !== wall;
       const arterialChange =
         s.arteries && (heartBatch !== s.arteries.layer.indices || heartPhase !== s.arteries.revision);
       if (all || s.pump !== pulse || s.air !== air || changed || arterialChange || switchVessels) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, target);
         gl.viewport(0, 0, w, h);
         gl.enable(gl.DEPTH_TEST);
-        const mesh = programForPose(animated, s.pose?.riding ? 2 : s.pose?.running ? 1 : 0);
+        // Keep the more expensive optical material off the common path.
+        const mesh = s.voidFrame
+          ? (lumen ??= material(gl, vs(), fs(false, null, true)))
+          : programForPose(animated, s.pose?.riding ? 2 : s.pose?.running ? 1 : 0);
         gl.useProgram(mesh.program);
         gl.uniformMatrix3fv(mesh.uRot, false, f.m);
         gl.uniform4fv(mesh.uFrame, transform);
         gl.uniform2f(mesh.uMotion, s.pump, s.chest ? 0 : s.air);
         gl.uniform4f(mesh.uExpansion, s.chest?.x ?? 1, s.chest?.y ?? 1, s.chest?.z ?? 1, s.chest?.t ?? 0);
         gl.uniform4fv(mesh.uPlane, s.plane);
+        if (s.voidFrame) {
+          gl.uniform4fv(mesh.uOutlet, s.voidFrame.motion);
+          gl.uniform4fv(mesh.uLumen, s.voidFrame.lens);
+        }
         gl.uniform1f(mesh.uProximal, s.hand?.proximal ?? 0);
         if (mesh.uRegional) gl.uniform1i(mesh.uRegional, +!!s.regional);
         if (mesh.uAntrum) gl.uniform1f(mesh.uAntrum, s.wave?.x ?? 0);
@@ -1430,6 +1442,11 @@
             throw Error('Insufficient graphics memory');
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           if (mask & (1 << i)) {
+            if (i === 4 && s.voidFrame) {
+              drawDynamic(s.voidFrame);
+              draws++;
+              continue;
+            }
             if ((i === 1 && s.limb) || (i === 6 && s.heart) || (i === 7 && s.arteries)) {
               drawDynamic(s.heart ?? s.arteries ?? s.limb);
               draws += s.heart?.cap?.count ? 2 : 1;
@@ -1496,7 +1513,7 @@
         last = key;
         pulse = s.pump;
         isolated = s.tractOnly;
-        storage = mask & 16 ? s.bladder : null;
+        storage = mask & 16 && !s.voidFrame ? s.bladder : null;
         air = s.air;
         gl.bindVertexArray(null);
         gl.disable(gl.DEPTH_TEST);
@@ -1558,7 +1575,7 @@
       for (const t of [...textures, single, shaded]) if (t) gl.deleteTexture(t);
       for (const fb of [target, cursor, compositeTarget]) gl.deleteFramebuffer(fb);
       gl.deleteRenderbuffer(depth);
-      for (const m of [stationary, walking, mix, resolve]) if (m) gl.deleteProgram(m.program);
+      for (const m of [stationary, walking, lumen, mix, resolve]) if (m) gl.deleteProgram(m.program);
     }
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const software =
@@ -1678,6 +1695,13 @@
         red = 31 * gain + edge * 61 + highlight;
         green = 84 * gain + edge * 160 + rim;
         blue = 109 * gain + edge * 175 + rim;
+      } else if (kind === 36 || kind === 37) {
+        // The CPU window uses the same inner surface and ring. Darken
+        // deep tissue and preserve the boundary when seen edge on.
+        const factor = kind === 37 ? 0.98 : 0.89 + 0.28 * ny;
+        red = (rgb >> 16) * factor + 0.39 * highlight;
+        green = ((rgb >> 8) & 255) * factor + 0.62 * highlight + 0.35 * rim;
+        blue = (rgb & 255) * factor + 0.65 * highlight + 0.38 * rim;
       } else if (kind === 16 || kind === 17) {
         const boundary = 1 - smooth(0.1, 2.3, Math.min(v[i + 6], v[i + 7]));
         const fluid = kind === 17;
@@ -2169,6 +2193,7 @@
           s.limb?.layer.triangles,
           s.limb?.revision,
           !!s.regional,
+          !!s.voidFrame,
           s.wave?.index,
           s.wave?.angle,
           s.gastricOpen,
@@ -2185,17 +2210,21 @@
       for (let i = 0; i < layers.length; i++) {
         const shell = i === 3 && s.gutMode === 'duct';
         const row =
-          i === 1 && s.limb
-            ? s.limb.layer
-            : i === 7 && s.arteries
-              ? s.arteries.layer
-              : i === 6 && s.heart
-                ? s.heart.layer
-                : i === 4 && !animated && s.gastricOpen && s.wave
-                  ? S.BodyDigestive.build().cutaway(s.wave)
-                  : layers[shell ? 4 : i];
+          i === 4 && s.voidFrame
+            ? s.voidFrame.layer
+            : i === 1 && s.limb
+              ? s.limb.layer
+              : i === 7 && s.arteries
+                ? s.arteries.layer
+                : i === 6 && s.heart
+                  ? s.heart.layer
+                  : i === 4 && !animated && s.gastricOpen && s.wave
+                    ? S.BodyDigestive.build().cutaway(s.wave)
+                    : layers[shell ? 4 : i];
         const tract = row.tract;
-        const changed = tract && (storage !== s.bladder || isolated !== s.tractOnly);
+        const changed =
+          (i === 4 && s.voidFrame && storage !== s.voidFrame.revision) ||
+          (tract && (storage !== s.bladder || isolated !== s.tractOnly));
         if (
           !changed &&
           !freshPose &&
@@ -2270,7 +2299,7 @@
       circulation = s.arteries?.revision ?? -1;
       pump = s.pump;
       isolated = s.tractOnly;
-      storage = mask & 16 ? s.bladder : null;
+      storage = mask & 16 ? (s.voidFrame?.revision ?? s.bladder) : null;
       air = s.air;
       if (overlay) overlay.paint(f, s, buffers[0], image, selection[slot]);
       else compositeImage(f, s, buffers, image, selection[slot]);

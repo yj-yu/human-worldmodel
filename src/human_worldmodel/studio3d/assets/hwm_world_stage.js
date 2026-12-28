@@ -288,22 +288,23 @@
     const thermalMode = () => S.ThermalView.active(st);
     const response = S.BodyResponseView.create(host, st, actions, (key, pose) => center(body.find(key), pose), render);
     const responseMode = () => S.BodyResponseView.active(st);
-    const adjacent = () => (responseMode() ? response : thermalMode() ? thermal : oxygenMode() ? oxygen : hand);
-    const limbMode = () => calfMode() || handMode() || oxygenMode() || thermalMode() || responseMode();
-    const study = () =>
-      responseMode() ? response : thermalMode()
-        ? thermal
-        : oxygenMode()
-          ? oxygen
-          : handMode()
-            ? hand
-            : speedMode()
-              ? speeds
-              : calfMode()
-                ? ankle
-                : pulseMode()
-                  ? pulse
-                  : heart;
+    const voidView = S.VoidView.create(host, st, actions, render);
+    const voidMode = () => S.VoidView.active(st);
+    const adjacentMode = () => voidMode() || responseMode() || thermalMode() || oxygenMode() || handMode();
+    const adjacent = () => {
+      if (voidMode()) return voidView;
+      if (responseMode()) return response;
+      if (thermalMode()) return thermal;
+      if (oxygenMode()) return oxygen;
+      return hand;
+    };
+    const limbMode = () => calfMode() || adjacentMode();
+    const study = () => {
+      if (adjacentMode()) return adjacent();
+      if (speedMode()) return speeds;
+      if (calfMode()) return ankle;
+      return pulseMode() ? pulse : heart;
+    };
     function chestLayers() {
       const on = chest();
       return { diaphragmOnly: on, airwayOnly: on && !!st.airwayOnly };
@@ -313,6 +314,7 @@
       const end = run.data.bladder[st.minute];
       if (st.organs) return organs.volume(left) ?? end;
       if (left) return end;
+      if (voidMode()) return voidView.bladder();
       if (responseMode()) return response.bladder();
       if (st.sequence && sequence.inset.beforeVoid()) {
         const sample = run.samples.find((s) => s.at === st.minute);
@@ -532,7 +534,7 @@
       const current =
         st.multi || st.section || st.pair || st.organs || st.lens || st.stride || st.sequence || st.reach
           ? null
-          : responseMode() ? 'response' : thermalMode()
+          : voidMode() ? 'tract' : responseMode() ? 'response' : thermalMode()
             ? 'thermal'
             : oxygenMode()
               ? 'oxygen'
@@ -578,12 +580,13 @@
       host.dataset.oxygen = String(oxygenMode());
       host.dataset.thermal = String(thermalMode());
       host.dataset.response = String(responseMode());
+      host.dataset.void = String(voidMode());
       button('pace-open').hidden = !S.AchillesView.active(st);
       button('difference').disabled = pulseMode() || limbMode();
       button('motion').hidden = limbMode();
       host.dataset.digest = String(digestion.active());
       regions();
-      $('preset-name').textContent = responseMode() ? t('몸의 반응', 'Body response') : thermalMode()
+      $('preset-name').textContent = voidMode() ? t('배뇨 과정', 'Voiding') : responseMode() ? t('몸의 반응', 'Body response') : thermalMode()
         ? t('체온', 'Body heat')
         : oxygenMode()
           ? t('근육 산소', 'Muscle O₂')
@@ -778,6 +781,7 @@
       oxygen.tick((st.motion || coarse) && body.info().software);
       thermal.tick((st.motion || coarse) && body.info().software);
       response.tick();
+      voidView.tick();
       const effects = signals();
       stride.update();
       const hadReach = !!st.reach;
@@ -804,7 +808,7 @@
         );
       const quick =
         coarse ||
-        (st.motion && (speedMode() || handMode() || oxygenMode() || thermalMode() || responseMode()) && body.info().software) ||
+        (st.motion && (speedMode() || adjacentMode()) && body.info().software) ||
         stride.moving() ||
         reach.moving() ||
         sequence.moving();
@@ -925,7 +929,7 @@
               : limbMode() || stride.moving() || reaching || following
                 ? 34
                 : 220
-            : st.stride || st.reach || following || oxygenMode() || thermalMode() || responseMode()
+            : st.stride || st.reach || following || oxygenMode() || thermalMode() || responseMode() || voidMode()
               ? 16
               : 34)
       ) {
@@ -1151,7 +1155,7 @@
       return choosePart(p);
     }
     function choosePart(p) {
-      if (thermalMode() || responseMode()) {
+      if (thermalMode() || responseMode() || voidMode()) {
         study().pick(p);
         render();
         return p;
@@ -1418,6 +1422,7 @@
         status();
       }
       if (
+        voidView.slider(input) ||
         response.slider(input) ||
         thermal.slider(input) ||
         oxygen.slider(input) ||
@@ -1523,6 +1528,7 @@
       const artery = k.match(/^pulse-open-(map[0-5]?|current|5|8|15|22|36|38|44|50|48|54|29|45|51)$/);
       const openingHand = k === 'hand-open';
       const openingOxygen = k === 'oxy-open';
+      const openingVoid = k === 'vo-open';
       const openingResponse = k === 'rx-open';
       const openingThermal = k === 'ht-open';
       const openingPair = k === 'pace-open';
@@ -1535,6 +1541,7 @@
         return true;
       }
       if (
+        openingVoid ||
         openingResponse ||
         openingThermal ||
         openingOxygen ||
@@ -1551,7 +1558,7 @@
         if (st.reach) command('reach-stop');
         if (st.sequence) command('sequence-stop');
         const route = artery ? pulse.route(artery[1]) : null;
-        const openingLimb = openingCalf || openingHand || openingOxygen || openingThermal || openingResponse;
+        const openingLimb = openingCalf || openingHand || openingOxygen || openingThermal || openingResponse || openingVoid;
         if (!st.studyMode || pulseMode() || limbMode() || openingLimb)
           preset(openingLimb ? 'state' : 'chest');
         fitted = null;
@@ -1559,7 +1566,8 @@
         if (artery || openingLimb) {
           st.deltaBeforeStudy = st.delta;
           st.delta = false;
-          if (openingResponse) response.open(fromGait);
+          if (openingVoid) voidView.open();
+          else if (openingResponse) response.open(fromGait);
           else if (openingThermal) thermal.open(fromGait);
           else if (openingOxygen) oxygen.open(fromGait);
           else if (openingHand) hand.open();
@@ -1570,6 +1578,7 @@
         return true;
       }
       if (
+        voidView.command(k) ||
         response.command(k) ||
         thermal.command(k) ||
         oxygen.command(k) ||
@@ -1884,6 +1893,7 @@
         oxygen: oxygen.info(),
         thermal: thermal.info(),
         response: response.info(),
+        voidReplay: voidView.info(),
         pulse: S.PerfusionView.active(st) ? null : pulse.info(),
         perfusion: S.PerfusionView.active(st) ? pulse.info() : null,
         systems: st.multi ? st.systems.slice() : null,
@@ -1908,6 +1918,7 @@
         reach.stop();
         disposed = true;
         thermal.dispose();
+        voidView.dispose();
         response.dispose();
         airflow.dispose();
         multi.dispose();

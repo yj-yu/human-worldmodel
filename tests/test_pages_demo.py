@@ -144,7 +144,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
     for name in ("hand_data", "hand_mesh", "muscle_oxygen_data", "muscle_oxygen_mesh", "arch_mesh"):
         assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
-    for name in ("hwm_studies.js", "hwm_meal_sample.js"):
+    assert sources["hwm_urinary_data.js"] == "hwm_body_geometry.js"
+    for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js"):
         assert sources[name].startswith("hwm_tables_")
     assert sources["hwm_hand_view.js"] != "hwm_body_geometry.js"
     assert sources["hwm_stance_pair_view.js"] != "hwm_body_geometry.js"
@@ -3434,6 +3435,155 @@ def test_whole_body_response_replays_inputs_at_one_clock_and_keeps_the_void_samp
     tap("rx-detail")
     assert not response() and page.evaluate(api + ".minute") == 80
     assert page.evaluate(api + ".tract") and page.locator("#w-responseBoard").is_hidden()
+    assert not page.evaluate(api + ".shaderErrors")
+    assert not requests and not any(event.is_set() for event in started.values())
+
+
+def test_whole_body_void_replay_keeps_the_same_mixture_across_clocks_and_languages(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/void", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wvo-chart:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def replay():
+        return page.evaluate(api + ".voidReplay")
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    def csv_rows(key):
+        with page.expect_download() as saved:
+            tap(key)
+        with saved.value.path().open(encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f))
+
+    initial = replay()
+    assert initial["minute"] == 45 and initial["sample"]["preview"]
+    assert initial["frame"]["out"] == 0 and initial["frame"]["left"] == pytest.approx(136)
+    assert page.locator("#w-voidBoard").is_visible()
+    events_before = page.text_content("#w-events")
+    page.fill("#wvo-percent", "75")
+    assert page.text_content("#w-events") == events_before
+    tap("vo-apply")
+    assert not replay()["sample"]["preview"]
+    assert replay()["sample"]["ml"] == pytest.approx(102)
+    assert page.text_content("#w-events") != events_before
+    tap("vo-undo")
+    assert replay()["sample"] == initial["sample"]
+    assert page.text_content("#w-events") == events_before
+    page.fill("#w-prompt", "초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 과정 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(api + ".voidReplay?.minute === 80")
+    case = replay()
+    sample = case["sample"]
+    assert case["view"] == "cut" and not sample["preview"] and case["extrapolated"]
+    assert sample["mgDl"] == pytest.approx(5.97533156)
+    assert sample["ml"] == pytest.approx(164)
+    assert case["total"] == pytest.approx(164 / 11.47)
+    assert "0.00598% w/v" in page.text_content("#wvo-wv")
+    assert page.locator("#wvo-warning").is_visible()
+    original = page.text_content("#w-events")
+    start, before, early, window, later = case["sources"]
+    assert start["ml"] == pytest.approx(100)
+    assert before["ml"] == pytest.approx(4)
+    assert early["ml"] == pytest.approx(40)
+    assert window["ml"] == pytest.approx(20) and later["ml"] == 0
+    assert window["massShare"] > window["volumeShare"]
+    tap("vo-window-15")
+    assert replay()["sources"][3]["ml"] == pytest.approx(8)
+    tap("vo-peak")
+    peak = replay()
+    assert peak["frame"]["rate"] == pytest.approx(22.94)
+    assert peak["frame"]["out"] == pytest.approx(0.35 * sample["ml"])
+    page.select_option("#wvo-clock", "root")
+    page.select_option("#wvo-shape", "pooled")
+    changed = replay()
+    assert changed["central"] == pytest.approx(0.88737497 * 164**0.5)
+    assert changed["cursor"] != peak["cursor"]
+    for key in ("left", "mass", "out", "glucose"):
+        assert changed["frame"][key] == pytest.approx(peak["frame"][key])
+    tap("vo-shell")
+    tap("locale")
+    assert replay()["view"] == "shell" and replay()["sample"] == sample
+    assert replay()["frame"] == changed["frame"]
+    assert page.text_content("#wvo-badge") == "Scheduled"
+    english_events = page.text_content("#w-events")
+    page.select_option("#wvo-clock", "firstRoot")
+    page.fill("#wvo-v0", "175")
+    page.fill("#wvo-q0", "14")
+    assert replay()["total"] == pytest.approx((164 * 175) ** 0.5 / 14)
+    page.fill("#wvo-percent", "50")
+    assert replay()["sample"]["preview"]
+    tap("vo-end")
+    left = replay()["frame"]
+    assert left["left"] == pytest.approx(82)
+    assert left["glucose"] == pytest.approx(sample["mg"] / 2)
+    assert left["cup"] == pytest.approx(sample["mgDl"])
+    rates = csv_rows("vo-csv")
+    assert rates[0]["sample_mg_dl"] == "" and rates[-1]["calibration_ml"] == "175"
+    assert float(rates[-1]["out_ml"]) == pytest.approx(82)
+    assert float(rates[-1]["left_glucose_mg"]) == pytest.approx(sample["mg"] / 2)
+    parts = csv_rows("vo-rows")
+    assert len(parts) == 81 and parts[-1]["formed_end_min"] == "75"
+    assert sum(float(row["scheduled_glucose_mg"]) for row in parts) == pytest.approx(sample["mg"] / 2)
+    assert page.locator("#wvo-caution").is_visible()
+    assert page.text_content("#w-events") == english_events
+    tap("vo-apply")
+    updated = replay()["sample"]
+    assert not updated["preview"] and updated["percent"] == 50
+    assert updated["mgDl"] == pytest.approx(sample["mgDl"])
+    assert updated["remaining"] == pytest.approx(82)
+    assert page.locator("#wvo-event option").count() == 1
+    tap("vo-undo")
+    assert replay()["sample"] == sample
+    assert page.text_content("#w-events") == english_events
+    tap("vo-reset")
+    assert replay()["sample"] == sample
+    tap("vo-fill")
+    page.fill("#wvo-seek", "5000")
+    fill = replay()
+    assert fill["mode"] == "fill" and fill["playingAt"] == 40 and fill["minute"] == 80
+    assert fill["frame"]["left"] == pytest.approx(132)
+    tap("vo-end")
+    assert replay()["frame"]["left"] == pytest.approx(164)
+    page.fill("#wvo-seek", "9900")
+    tap("vo-play")
+    page.wait_for_function(api + ".voidReplay.mode === 'out' && " + api + ".voidReplay.cursor > 0")
+    tap("vo-play")
+    assert replay()["view"] == "cut" and not replay()["playing"]
+    tap("vo-end")
+    empty = replay()
+    assert empty["frame"]["bladder"] is None and empty["frame"]["left"] == 0
+    assert empty["geometry"] == 40 and page.locator("#wvo-limit").is_visible()
+    tap("locale")
+    assert page.text_content("#w-events") == original
+    tap("vo-whole")
+    assert page.evaluate(api + ".response.key") == "concentration"
+    tap("vo-open")
+    assert replay()["sample"] == sample
+    tap("vo-anatomy")
+    assert page.evaluate(api + ".tract") and not replay()
+    tap("vo-open")
+    assert replay()["sample"] == sample
+    for width, height in ((320, 586), (390, 844), (635, 360), (963, 720)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_function("""() => {
+          const root = document.getElementById('w-void');
+          return [...root.querySelectorAll('button,select,input')].filter(e=>e.offsetWidth).every(e=>{
+            const b=e.getBoundingClientRect();
+            return b.left>=0 && b.right<=innerWidth &&
+                e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+          });
+        }""")
+    tap("vo-close")
+    assert not replay() and page.evaluate(api + ".minute") == 80
     assert not page.evaluate(api + ".shaderErrors")
     assert not requests and not any(event.is_set() for event in started.values())
 
