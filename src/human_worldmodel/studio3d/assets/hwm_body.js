@@ -2653,6 +2653,7 @@
       drawCalls = 0,
       frames = 0;
     let small, preview, active, auxiliary, auxCanvas, auxMode = '';
+    let settledFrame = null;
     function dropAux() {
       auxiliary?.dispose();
       auxCanvas?.remove();
@@ -2745,11 +2746,16 @@
       canvas.style.display = active === engine ? 'block' : 'none';
       const settledPixels = regular && engine.software ? 664000 :
         backend === 'Canvas 2D' ? 430000 : engine.software ? 810000 : 1230000;
-      const limit = scope
+      // Retain the normal playback/drag budget. Explicit inspection spends
+      // its extra pixels only on settled frames. CPU layers share a buffer
+      // across panels, so bound both its per-panel size and the pair total.
+      const inspect = !moving && snapshot.liveMotion && snapshot.highDetail;
+      const detailedPixels = engine.software ? (snapshot.reference ? 2220000 : 1260000) : 3360000;
+      const limit = inspect ? detailedPixels : scope
         ? moving ? 84000 : 620000
         : coarse ? options.motionPixels || snapshot.playback?.pixels?.() || 140000 : options.pixels || settledPixels;
       const ratio = Math.min(
-        coarse || (scope && moving) ? 1 : Math.max(1.85, root.devicePixelRatio || 1),
+        coarse || (scope && moving) ? 1 : Math.max(inspect ? 2.5 : 1.85, root.devicePixelRatio || 1),
         Math.sqrt(limit / width / height),
         3500 / width,
         3500 / height,
@@ -2822,6 +2828,14 @@
         options.fallback?.();
         return draw(view, snapshot, moving);
       }
+      settledFrame = null;
+      if (inspect) {
+        // These are the scales used by the actual draw buffers. Rounding
+        // w and h independently makes a CSS camera estimate less accurate.
+        const scales = [frame(view, w, h).scale];
+        if (snapshot.reference) scales.unshift(frame(snapshot.reference.camera ?? view, w, h).scale);
+        settledFrame = { canvas: auxiliary && active === auxiliary ? auxCanvas : canvas, scales };
+      }
       frames++;
       return projection;
     }
@@ -2855,6 +2869,7 @@
       draw,
       pick,
       dispose,
+      inspection: () => settledFrame,
       find: (key) => ranges.get(key),
       info: () => ({
         backend,

@@ -4192,6 +4192,66 @@ def test_bite_tracer_links_the_same_meal_time_and_void_in_both_schedules_offline
     assert not [u for u in seen if not u.startswith(f"blob:{base}")]
 
 
+def test_motion_inspection_uses_the_two_draw_scales_and_saves_the_paused_frame_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1476, "height": 984})
+    route = base + "#world/motion/compare/day/bolus"
+    page.goto(route, wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wbp-actions:visible")
+    seen = []
+    page.on("request", lambda req: seen.append(req.url))
+    page.context.set_offline(True)
+    probe = "__HWM_STUDIO_API__.world.diagnostics()"
+    live = probe + ".liveMotion"
+    quality = live + ".inspection"
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="mv-{key}"]:visible').first.click()
+
+    tap("bp-half")
+    tap("wide")
+    page.wait_for_function("document.querySelector('#w-frame').clientWidth > 1300")
+    low = page.evaluate(probe)
+    assert not low["liveMotion"]["inspection"]["enabled"]
+    assert page.locator("#wmv-scale-a").is_hidden()
+    tap("hd")
+    page.wait_for_selector("#wmv-scale-b:visible")
+    d = page.evaluate(probe)
+    frame = d["liveMotion"]["inspection"]["frame"]
+    assert not d["liveMotion"]["motion"]
+    assert (frame["width"], frame["height"]) == (d["w"], d["h"])
+    assert d["w"] * d["h"] > 2 * low["w"] * low["h"]
+    a, b = frame["bars"]
+    assert a["mm"] / a["pixels"] > 2 * b["mm"] / b["pixels"]
+    for key, bar in zip(("a", "b"), frame["bars"], strict=True):
+        scale = page.locator("#wmv-scale-" + key)
+        assert scale.inner_text() == bar["text"]
+        assert scale.bounding_box()["width"] == pytest.approx(bar["pixels"], abs=0.1)
+    with page.expect_download() as download:
+        tap("png")
+    assert re.fullmatch(r"body-\d{6}\.png", download.value.suggested_filename)
+    data = download.value.path().read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    assert int.from_bytes(data[16:20], "big") == frame["width"]
+    assert 500 < int.from_bytes(data[20:24], "big") < 3000 and len(data) > 50000
+    assert page.evaluate(live + ".bite.passage") == low["liveMotion"]["bite"]["passage"]
+    assert page.evaluate(live + ".seconds") == low["liveMotion"]["seconds"]
+    tap("hd")
+    assert page.locator("#wmv-scale-a").is_hidden()
+    assert page.evaluate(quality + ".frame") is None
+    assert page.evaluate(probe + ".w") == low["w"]
+    for width, height in [(320, 680), (390, 844), (480, 320)]:
+        page.set_viewport_size({"width": width, "height": height})
+        assert page.locator("[data-w=mv-png]").is_visible()
+        assert page.locator(".wmv-top").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    tap("wide")
+    assert page.url == route
+    assert not [u for u in seen if not u.startswith(f"blob:{base}")]
+
+
 def test_bite_passage_keeps_the_food_and_day_when_changing_the_transit_clock_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

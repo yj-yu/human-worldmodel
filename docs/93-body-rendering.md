@@ -2,6 +2,8 @@
 
 [전신 시뮬레이터](https://yj-yu.github.io/human-worldmodel/#world)에서 왼쪽 위 레이어 메뉴로 근육을 고른 다음 어깨를 확대한다. 드래그를 놓으면 가는 결, 쇄골과 가슴 근육 사이 음영, 팔과 몸통의 경계가 다시 그려진다. 전신의 지표와 연결된 부위는 [지표 탐색](92-body-signals.md), 한 지점의 겹침 순서는 [깊이 탐색](91-depth.md)에서 본다.
 
+두 카메라의 고해상도 설정과 축척 계산은 [실시간 전신의 PNG 저장](111-motion-inspection.md)에 정리했다.
+
 ## 어떤 방식으로 그리는가
 
 가속 WebGL 2에서는 각 표면 조각에 재질을 적용하고 여덟 계통을 깊이 순으로 합성한다. SwiftShader나 llvmpipe에서는 보이지 않는 조각에도 같은 처리를 반복하는 비용이 크다. 이 경우 일반 전신은 각 계통의 가장 앞쪽 삼각형을 먼저 결정하고, 남은 표면에만 [소프트웨어 재질](../src/human_worldmodel/studio3d/assets/hwm_body_finish.js)을 적용한다. WebGL 2가 막힌 브라우저도 같은 재질을 쓴다.

@@ -8,6 +8,8 @@
 
 **[첫입과 마지막 입을 몸속에서 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/digestion)** · **한 상자 예문 넣기 → 실행 → 첫입과 끝입**으로 위·소장·혈중의 변화를 확인한다. **소변**에서 검체의 포도당 농도와 표식의 가능한 범위를 보고 두 일정의 CSV를 저장한다. [수치 읽는 법과 검증 범위](docs/109-bite-trace.md)
 
+**[3D 장면을 고해상도 PNG로 저장](docs/111-motion-inspection.md)** · 실시간 전신에서 **화면 확장 → HD → PNG**를 누르면 선택한 시각과 카메라별 축척이 그림에 담긴다.
+
 **[한입이 식도에서 위로 내려가는 과정](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/bolus)** · **한 상자 예문 넣기 → 실행 → 50% → 90%**에서 같은 한입의 위치와 추정 질량을 확인한다. [젤리 삼킴 연구와 모형의 범위](docs/110-bite-passage.md)
 
 **[손에서 입안까지 한입 따라가기](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/bite)** · **한 상자 예문 넣기 → 실행** 후 치아와 혀를 확대하고, 한입마다 손과 입안에 남은 양을 본다. **식후 30분**으로 이동하면 A와 B의 모의 혈당을 비교할 수 있다. [관측한 값과 가정한 동작](docs/108-bite-motion.md) · [섭취 속도 예측 연구](https://yj-yu.github.io/human-worldmodel/research/bite.html) · [식후 혈당 예측 연구](https://yj-yu.github.io/human-worldmodel/research/breakfast.html) · [공개 자료와 분석 코드](docs/107-meal-transfer.md)

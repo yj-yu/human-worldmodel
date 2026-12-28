@@ -355,7 +355,7 @@
       snapshot,
       restore,
       active: () => focus,
-      pose: (left) => (left ? primary : inside),
+      pose: (left) => (left && !passage.active() ? primary : inside),
       speed: () => rate,
       cycle: () => {
         rate = { 1: 2, 2: 4, 4: 0.25, 0.25: 0.5, 0.5: 1 }[rate] ?? 1;

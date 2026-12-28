@@ -953,6 +953,7 @@
       }
       if (st.organs) organs.render(poses, quick);
       if (st.studyMode) study().annotate(projection);
+      if (liveMode() && live.inspecting()) live.inspected(body.inspection());
       // A tracked camera may have a different origin for each actor.
       // Keep floor annotations on coordinated whole-body projections.
       const groundFrame = liveMode() && live.tracking() ? null : projection;
@@ -1565,7 +1566,10 @@
         digestion.slider(input)
       ) {
         set('motion', false);
-        render();
+        // A pointer can emit dozens of slider events between two detailed
+        // frames. Use the normal orbit preview and settle on the last time.
+        if (liveMode() && live.inspecting() && input.type === 'range' && input.matches(':active')) move();
+        else render();
         return true;
       }
       if (input.id === 'wc-phase') {

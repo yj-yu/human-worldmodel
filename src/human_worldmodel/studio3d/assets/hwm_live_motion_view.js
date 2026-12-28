@@ -58,6 +58,8 @@
       <div id="wmv-break-title">${t('식후 6시간', 'Meals · 6h')}</div>
       <select id="wmv-bout" aria-label="${t('운동 구간 선택', 'Select exercise')}"></select>
       ${button('fit', t('시점 초기화 (0)', 'Reset camera (0)'), ic('reset'))}
+      ${button('hd', t('정지 장면의 해상도와 축척 표시 전환', 'Pause and toggle high resolution with scale bars'), 'HD', 'wmv-inspect')}
+      ${button('png', t('3D 장면과 축척을 PNG로 저장', 'Save the 3D view with scale bars as PNG'), 'PNG', 'wmv-inspect')}
       ${button('wide', t('화면 확장 또는 복귀', 'Toggle expanded view'), ic('focus'))}
       ${button('back', t('현재 분에서 닫기', 'Close at this minute'), ic('close'))}
      </div>
@@ -69,6 +71,8 @@
      ${S.BiteTraceView.tools(t)}
      ${Split.tools(t, button, ic)}
      <div id="wmv-field">
+      <span id="wmv-scale-a" class="wmv-scale" hidden></span>
+      <span id="wmv-scale-b" class="wmv-scale" hidden></span>
        ${Split.overlay(t)}
        ${S.MotionCatalog.panel(t, button, ic)}
        ${Compare.overlay(t)}
@@ -156,6 +160,8 @@
       if (el.textContent !== val) el.textContent = val;
     }
     const tag = (k, v) => label(ui(k), v);
+    const plate = S.MotionPlate.create(root, t, actions.toast);
+    plate.set(false);
     const follow = F.create(host, t);
     const sole = U.create(host, t);
     const duo = Compare.create(host, st);
@@ -328,6 +334,7 @@
       if (!active(st) || !run) return null;
       return {
         original,
+        highDetail: plate.show(),
         seconds,
         speed,
         layer,
@@ -347,6 +354,7 @@
     }
     function restore(saved) {
       pending = saved;
+      plate.set(saved.highDetail);
       divider.set(saved.split);
       previousFraming = saved.previousFraming ?? null;
       originalDay = saved.originalDay ?? null;
@@ -363,6 +371,7 @@
       );
     }
     function close() {
+      plate.set(false);
       player?.dispose();
       drain.close();
       sip.release();
@@ -836,6 +845,7 @@
         bladder: run.data.bladder[row.state.minute],
         diaphragmOnly: layer === 'chest',
         liveMotion: true,
+        highDetail: plate.show() && !st.motion,
         playback: bite.active() || row.pose?.drink || other?.pose?.drink ? null : player,
         motionView: [
           st.view.x,
@@ -1442,7 +1452,11 @@
         speed = choices[(choices.indexOf(speed) + 1) % choices.length];
       } else if (k === 'back') actions.command('preset-state');
       else if (k === 'wide') actions.command('expand');
-      else if (k === 'split' || k === 'split-off') split(k === 'split');
+      else if (k === 'hd' || k === 'png') {
+        st.motion = false;
+        plate.set(k === 'png' || !plate.show(), k === 'png');
+        sceneKey = '';
+      } else if (k === 'split' || k === 'split-off') split(k === 'split');
       else if (k === 'split-find' && divider.active()) {
         st.motion = false;
         finder.toggle();
@@ -1543,6 +1557,7 @@
       return {
         index,
         seconds,
+        inspection: plate.info(),
         speed,
         signal,
         layer,
@@ -1574,6 +1589,24 @@
       fit,
       advance,
       waiting: () => player?.waiting(),
+      inspecting: plate.show,
+      inspected: (frame) =>
+        plate.finish(frame, {
+          height,
+          top: head,
+          bottom: foot,
+          layer: P.layers(t)[layer],
+          clock: P.time(run, seconds),
+          urinary: layer === 'tract',
+          liquid: sip.transit(),
+          split: divider.active(),
+          order: bite.active()?.dose
+            ? t('한입 ', 'Bite ') + (bite.active().i + 1) + '/' + bite.active().plan.count
+            : '',
+          bite: !!bite.active(),
+          passage: bite.passage.active(),
+          trace: !!trace.active(),
+        }),
       camera,
       centerY,
       centerX: (w) => w / 2,

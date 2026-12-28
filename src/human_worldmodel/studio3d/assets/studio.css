@@ -73540,7 +73540,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 :is(#wcmp-panels,#wcmp-board){--cmp-a:#6af0d3;--cmp-b:#ffbd77;--cmp-rule:#284354}
 #hwm-world #wmv-layers [data-w=mv-duo]{color:#b4dcff;border-color:#3d6179;background:#163049;gap:4px}
 #hwm-world #wmv-layers [data-w=mv-duo][aria-pressed=true]{color:#061e29;background:#9ad6ff;border-color:#9ad6ff}
-#w-move[data-duo=true] #wmv-field>:not(#wcmp-panels,#wms-lines,#wms-search,#wmv-tract,#wsip-overlay,#wbite,#wbt-overlay),
+#w-move[data-duo=true] #wmv-field>:not(.wmv-scale,#wcmp-panels,#wms-lines,#wms-search,#wmv-tract,#wsip-overlay,#wbite,#wbt-overlay),
 #w-moveBoard[data-duo=true]>:not(#wcmp-board,#wdr-info){display:none!important}
 #wcmp-panels{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;isolation:isolate}
 .wcmp-divide{
@@ -74367,4 +74367,47 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 @container(max-width:328px){
  #hwm-world #wbite-hand button{padding-inline:2px;font-size:10.5px}
  #wbite-hand{gap:1px}
+}
+
+/* Detail inspection. The default 870 px column was designed for a single
+   full body. Two independent cameras can use a wider desktop viewport. */
+@media(min-width:941px) and (min-height:680px){
+ #hwm-world[data-moving-body=true][data-expanded=true] #w-frame.w-frame:has(#w-move[data-duo=true]){
+  --wmv-wide:min(1920px,max(870px,calc(210vh - 530px)));
+  inset-inline:max(18px,calc((100% - var(--wmv-wide)) / 2));
+ }
+}
+#hwm-world #w-move .wmv-top .wmv-inspect{
+ min-width:36px;min-height:28px;padding:5px 7px;font-size:11px;font-weight:650;letter-spacing:.04em;
+ color:#c4e3f2;background:#122b3c;border-color:#315169
+}
+#hwm-world #w-move .wmv-top .wmv-inspect[aria-pressed=true]{
+ background:#a1f2dc;color:#122a36;border-color:#c6f9ee
+}
+#hwm-world #w-move .wmv-top .wmv-inspect:hover{border-color:#9de5d5}
+#wmv-field .wmv-scale{
+ position:absolute;z-index:4;top:14px;left:20px;text-align:center;padding:0 0 3px;
+ color:#d4edfa;text-shadow:0 1px 3px #07131d,0 0 2px #081424;font:600 11px/1.2 system-ui,sans-serif;
+ border-bottom:2px solid #bcd9e9;white-space:nowrap;pointer-events:none
+}
+#wmv-field .wmv-scale::before,#wmv-field .wmv-scale::after{
+ content:"";height:6px;bottom:-4px;width:1px;background:#d4edfa;position:absolute
+}
+#wmv-field .wmv-scale::before{left:0}
+#wmv-field .wmv-scale::after{right:0}
+#wmv-field #wmv-scale-b{left:auto;right:20px}
+@container(max-width:620px){
+ #hwm-world #w-move .wmv-top .wmv-inspect,#wmv-field .wmv-scale{display:none}
+}
+@container(min-width:270px) and (max-width:620px){
+ #hwm-world[data-expanded=true] #w-move .wmv-top .wmv-inspect{
+  display:inline-flex;align-items:center;justify-content:center;min-width:30px;padding:3px;min-height:26px;font-size:10px
+ }
+ #hwm-world[data-expanded=true] #w-move .wmv-top{gap:4px;padding-inline:5px}
+ #hwm-world[data-expanded=true] #w-move .wmv-top>b,
+ #hwm-world[data-expanded=true] #w-move .wmv-top :is(#wmv-labtitle,#wmv-break-title){display:none}
+}
+@container(min-width:621px) and (max-width:840px){
+ #hwm-world #w-move .wmv-top{gap:5px}
+ #hwm-world #w-move .wmv-top>b>span{display:none}
 }
