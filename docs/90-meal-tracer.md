@@ -48,6 +48,7 @@
 **CSV**에는 선택한 시각까지의 분별 유입·소실, 표식 비율, 이동과 보관, 시료에 남는 가중치, 선택한 시간 구간과 교체량, 배분 한계 및 식사 제거 비교가 들어간다. 표식과 자료는 브라우저에서 계산하며 외부 모델이나 개인 기록 전송을 요구하지 않는다. 링크에는 일정과 측정값을 넣지 않는다.
 
 - [계산식과 질량 수지, 공개 혈장 자료 검증](../tools/evidence/ORAL_LABEL.md)
+- [세 가지 조건에서 혈장 표식 비교하기](https://yj-yu.github.io/human-worldmodel/research/tracer.html) · [첫 시각의 허용 오차에 따른 한계](../tools/evidence/ORAL_FRONTIER.md)
 - [모형의 시간별 오차 한계](../tools/evidence/ORAL_REACH.md)
 - [방광과 배뇨 시계](87-void.md)
 

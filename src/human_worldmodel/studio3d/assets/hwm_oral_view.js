@@ -140,6 +140,7 @@
           <p>${t('소화 가능한 탄수화물 중 흡수된 양의 80%를 포도당으로 전신에 넣습니다. 혈중은 분포 공간 모형입니다. 콩팥 색은 요당 생성 비율, 요관은 이동 중인 양을 뜻합니다. 배뇨 시 3D 방광은 배뇨 직전이고 잔량은 직후입니다.', '80% of absorbed digestible carbohydrate enters a modeled glucose space. Renal color shows the marked share of excretion, ureters show the traveling stock. The bladder is drawn before voiding. Retention is measured after.')}</p>
           <p>${t('색은 각 부위에서 표식이 차지하는 비율입니다. 점은 이동 방향을 설명하며 개수나 속도는 측정값이 아닙니다. 임상용으로 쓸 수 없습니다.', 'Color shows the local share under assumed mixing. Dots illustrate direction. Counts and speeds are illustrative. No clinical use.')}</p>
         </details>
+        ${S.WorldView.research(t, 'tracer')}
         <div id="wol-links">${btn('tu-open', t('재흡수', 'Reabsorption'))}${btn('vo-open', t('배뇨 과정', 'Voiding'))}${btn('rx-open', t('몸의 반응', 'Effects'))}</div>
       </div>`;
   }

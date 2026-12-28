@@ -169,7 +169,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "nocturnal.html", reports / "daytime.html", reports / "achilles.html",
         reports / "hand.html", reports / "oxygen.html", reports / "thermal.html",
         reports / "scapula.html", reports / "void.html", reports / "gas.html",
-        reports / "clamp.html", reports / "index.html",
+        reports / "clamp.html", reports / "tracer.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -3453,6 +3453,7 @@ def test_whole_body_meal_tracer_distinguishes_origin_and_effect_in_one_void(stag
     page.wait_for_selector("#w-oral:visible")
     api = "__HWM_STUDIO_API__.world.diagnostics()"
     page.wait_for_function(api + ".oral?.site === 'blood'")
+    assert page.locator('#w-oralBoard a[href="./research/tracer.html"]').is_visible()
     requests = []
     errors = []
     page.on("request", lambda req: requests.append(req.url))
