@@ -223,7 +223,10 @@
       context();
       const item = current || reference,
         on = !!state;
+      // A meal on the timeline may suggest a reach action. Do not draw
+      // that shortcut over a different anatomical study's controls.
       const off =
+        (!state && !!st.studyMode) ||
         !!st.sequence ||
         !!st.section ||
         !!st.part ||

@@ -57,6 +57,7 @@
     <div id="wt-slice-card">
     <button type="button" id="wt-slice" data-w="tract-slice">${icon('group', 14)}<span></span></button>
     ${btn('vo-open', t('저장과 배출 과정 보기', 'Replay filling and flow'), icon('play', 14) + t('배뇨 과정', 'Void replay'), 'wt-replay')}
+    ${btn('tu-open', t('근위세뇨관에서 혈액으로 돌아가는 포도당', 'Glucose return in the proximal tubule'), icon('lens',14) + t('세뇨관', 'Tubule'), 'wt-replay')}
     <div id="wt-areas" hidden>
       <span id="wt-section-info"></span>
       <div id="wt-section-value">

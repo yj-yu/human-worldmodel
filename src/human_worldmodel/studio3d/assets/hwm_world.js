@@ -456,6 +456,7 @@
       ${['hr', 'flow', 'stroke', 'ventilation', 'breaths', 'tidal', 'oxygen', 'o2Pulse'].includes(k) ? btn('body-chest', st.preset === 'chest' ? t('전신 복원', 'Reset view') : t('전신 심장과 호흡', 'Heart & breathing'), icon('lungs', 16) + '<span>' + t('호흡·심장', 'Chest') + '</span><b>' + (st.preset === 'chest' ? t('전신 복원', 'Reset view') : t('한 호흡 보기', 'One breath')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('body-digest', st.preset === 'digest' ? t('전신 복원', 'Reset view') : t('전신에서 소화와 흡수 보기', 'Digestion in the body'), icon('meal', 16) + '<span>' + (st.preset === 'digest' ? t('전신', 'Body') : t('소화·흡수', 'Digestion')) + '</span>', 'w-text-button') : ''}
       ${['bladder', 'voided', 'glucoseLoss', 'diuresis', 'retained', 'water'].includes(k) ? btn('body-tract', st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('전신 비뇨기 보기', 'Urinary tract in body'), icon('group', 16) + '<span>' + t('전신 비뇨기', 'Urinary tract') + '</span><b>' + (st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('용량과 배뇨', 'Filling & voiding')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
+      ${['glucose', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('tu-open', t('근위세뇨관과 포도당 재흡수', 'Proximal tubule and glucose return'), icon('lens', 16) + '<span>' + t('세뇨관', 'Renal tubule') + '</span><b>' + t('재흡수 · SGLT2', 'SGLT2') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('pathway-lab', t('포도당의 이동 (F)', 'Glucose pathways (F)'), icon('pulse', 16) + '<span>' + t('포도당 경로', 'Glucose pathways') + '</span><b>' + t('식사 → 요당', 'Meal → urine') + '</b>' + icon('more', 14), 'w-lv-open w-path-open') : ''}
       ${['water', 'retained', 'diuresis', 'sweat'].includes(k) ? btn('water-lab', t('신장과 방광 (R)', 'Kidneys and bladder (R)'), icon('water', 16) + '<span>' + t('신장과 방광', 'Urinary tract') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'pressure' ? btn('sleep-lab', t('수면과 뇌파 (N)', 'Sleep and EEG (N)'), icon('sleep', 16) + '<span>' + t('수면과 뇌파', 'Sleep and EEG') + '</span><b>' + t('두피 전극', 'Scalp EEG') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -968,6 +969,10 @@
     ['state', ['hand-open', 'hand-act-C10'], '공잡기|공잡는손|공잡아|공쥐어|hold a ball|grab a ball'],
     ['state', ['hand-open', 'hand-act-C15'], '손끝집기|손끝으로집기|손끝으로집어|집기동작|pinch|tip pinch'],
     ['tract', ['tract-kidney'], '신장|콩팥|kidney|kidneys'],
+    ['state', ['tu-open'], '근위세뇨관|근위세관|세뇨관|포도당재흡수|세뇨관재흡수|재흡수|요당배설|콩팥의포도당재흡수|proximal tubule|tubule|renal tubule|glucose reabsorption|renal glucose'],
+    ['state', ['tu-open','tu-cell'], '근위세뇨관세포|세뇨관상피|세뇨관세포|세뇨관상피세포|솔가장자리|brush border|tubule cell|proximal tubule cell|tubular epithelium'],
+    ['state', ['tu-open','tu-sglt2'], 'sglt2|sglt-2|포도당수송체|sglt2수송체|sglt2구조|glucose transporter|sglt2 transporter'],
+    ['state', ['tu-open','tu-binding'], 'sglt2결합부|sglt2결합자리|sglt2 binding site|sglt2 pocket'],
     ['state', ['ga-open'], '기체교환|폐기체교환|가스교환|모세혈관|폐모세혈관|산소교환|숨한번|한번의호흡|gas exchange|lung gas exchange|capillary|capillaries|one breath'],
     ['state', ['ga-open', 'ga-transit'], '혈류추적|혈류통과|폐혈류|폐모세혈관통과|모세혈관통과|모세혈관통과시간|적혈구추적|적혈구따라가기|pulmonary transit|capillary transit|blood transit|track a red cell|track blood flow|lung blood flow'],
     ['state', ['ga-open', 'ga-sac'], '폐포|폐포관|폐포단면|폐포구조|alveoli|alveolus|alveolar duct'],
@@ -1032,10 +1037,10 @@
       const ko = clause
         .replace(/ /g, '')
         .match(
-          /^(?:전신에서|몸에서)?([가-힣]+?)(?:을|를|으로|로)?(?:보여(?:줘|주세요|줄래)|보기|볼래|열어(?:줘|주세요)|확대(?:해(?:줘|주세요))?|돌아가(?:기|줘)?)$/u,
+          /^(?:전신에서|몸에서)?(sglt-?2|(?:sglt-?2)?[가-힣]+?)(?:을|를|으로|로)?(?:보여(?:줘|주세요|줄래)|보기|볼래|열어(?:줘|주세요)|확대(?:해(?:줘|주세요))?|돌아가(?:기|줘)?)$/u,
         );
       const en = clause.match(
-        /^(?:please )?(?:show(?: me)?|open|view|zoom (?:in )?on|go back to) (?:the )?([a-z ]+?)(?: on the body)?(?: please)?$/u,
+        /^(?:please )?(?:show(?: me)?|open|view|zoom (?:in )?on|go back to) (?:the )?([a-z2 -]+?)(?: on the body)?(?: please)?$/u,
       );
       const compare =
         /^(?:보행속도별|걷는속도별)?아킬레스건(?:의)?(?:힘|속도|하중)?(?:을|를)?비교해(?:줘|주세요)$/.test(
@@ -1050,9 +1055,9 @@
         .replace(/ on the body(?: please)?$/, '');
       const together = clean !== clause;
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : (ko?.[1] ?? en?.[1]);
-      const gasName = bodyNames.get(clean.replace(/ /g, '')) ?? bodyNames.get(clean);
-      const bareGas = gasName?.steps[0] === 'ga-open' ? gasName : null;
-      const named = bodyNames.get(name) ?? bareGas ?? handClause(clean);
+      const direct = bodyNames.get(clean.replace(/ /g, '')) ?? bodyNames.get(clean);
+      const bare = ['ga-open', 'tu-open'].includes(direct?.steps[0]) ? direct : null;
+      const named = bodyNames.get(name) ?? bare ?? handClause(clean);
       const view = together && handContext.has(named) ? handContext.get(named) : named;
       if (!view) continue;
       if (!start) return { text: '', view };
@@ -1190,7 +1195,7 @@
       st.studyMode &&
       compact.matches &&
       root.matchMedia(
-        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st) || S.BodyResponseView.active(st) || S.VoidView.active(st) || S.GasView.active(st)
+        S.HandView.active(st) || S.MuscleOxygenView.active(st) || S.ThermalView.active(st) || S.BodyResponseView.active(st) || S.VoidView.active(st) || S.GasView.active(st) || S.TubuleView.active(st)
           ? '(max-width:940px)'
           : '(min-height:541px) and (max-height:732px)',
       ).matches;
@@ -2713,6 +2718,7 @@
       if (k === 'pace-single') return command('achilles-open');
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
+      if (k === 'detail-tubule') return command('tu-open');
       if (k === 'detail-gas') return command('ga-open');
       if (k === 'detail-pulse') return command('pulse-open-current');
       if (k === 'detail-flow') return command('pulse-open-map');
@@ -2893,6 +2899,7 @@
         panels.open('challenge-lab', { pancreas: true, structure: st.part.key });
       else if (stage.command(k)) {
         if (k === 'ht-open' && st.metric !== 'evap') metric('evap', false);
+        else if (k === 'tu-open' && st.metric !== 'glucose') metric('glucose', false);
         else if (k === 'ga-open' && st.metric !== 'ventilation') metric('ventilation', false);
         else if (k === 'oxy-open' && st.metric !== 'oxygen') metric('oxygen', false);
         else if ((k === 'achilles-open' || k === 'pace-open') && st.metric !== 'stepRate')
@@ -2911,7 +2918,7 @@
         else if (k === 'preset-digest' && !['glucose', 'gut', 'insulin'].includes(st.metric))
           metric('glucose', false);
         else if (k.startsWith('preset-')) results();
-        if (compact.matches && !st.expanded && ['ga-open','ga-transit','ga-track','ga-pass'].includes(k))
+        if (compact.matches && !st.expanded && ['tu-open','ga-open','ga-transit','ga-track','ga-pass'].includes(k))
           tab('results');
         layout();
         $('layers').innerHTML = Stage.layers(st);
@@ -3035,8 +3042,8 @@
         }
         return;
       }
-      if (e.key === 'Escape' && S.GasView.active(st)) {
-        command('ga-back');
+      if (e.key === 'Escape' && (S.GasView.active(st) || S.TubuleView.active(st))) {
+        command(S.TubuleView.active(st) ? 'tu-back' : 'ga-back');
         $('surface').focus({ preventScroll: true });
         return;
       }
@@ -3339,7 +3346,7 @@
                 '#world/oxygen',
                 '#world/response',
                 '#world/void',
-                ...S.GasView.routes,
+                ...S.GasView.routes, ...S.TubuleView.routes,
                 '#world/thermal',
                 '#world/thermal/fan',
                 '#world/thermal/records',
@@ -3467,7 +3474,7 @@
       homeHash();
     }
     function homeHash() {
-      const next = S.GasView.active(st) ? S.GasView.link(st) : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
+      const next = S.TubuleView.active(st) ? S.TubuleView.link(st) : S.GasView.active(st) ? S.GasView.link(st) : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
         ? '#world/thermal' + (st.thermalRoute || '')
         : S.MuscleOxygenView.active(st)
           ? '#world/oxygen'
@@ -3513,7 +3520,7 @@
               '#world/oxygen',
               '#world/response',
               '#world/void',
-              ...S.GasView.routes,
+              ...S.GasView.routes, ...S.TubuleView.routes,
               '#world/thermal',
               '#world/thermal/fan',
               '#world/thermal/records',
@@ -3561,6 +3568,10 @@
           if (!S.HandView.active(st)) command('hand-open');
           if (st.handAction !== gesture) command('hand-act-' + gesture);
           if (!!st.handBody !== withBody) command('hand-body');
+        } else if (system === 'tubule' || system.startsWith('tubule/')) {
+          const mode = system.split('/')[1] || 'tube';
+          if (!S.TubuleView.active(st)) command('tu-open');
+          if (mode !== st.tubuleMode) command('tu-' + mode);
         } else if (system === 'gas' || system.startsWith('gas/')) {
           const mode = system.split('/')[1] || 'vessel';
           if (!S.GasView.active(st)) command('ga-open');

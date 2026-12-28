@@ -3439,6 +3439,142 @@ def test_whole_body_response_replays_inputs_at_one_clock_and_keeps_the_void_samp
     assert not requests and not any(event.is_set() for event in started.values())
 
 
+def test_whole_body_tubule_links_tissue_and_transporter_to_one_conserved_sample(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "#world/tubule/cell", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wtu-scene canvas:visible")
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+    page.wait_for_function(api + ".tubule?.mode === 'cell'")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def state():
+        return page.evaluate(api + ".tubule")
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    def prompt(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_function("!document.querySelector('#w-prompt').value")
+
+    def download():
+        with page.expect_download() as saved:
+            tap("tu-csv")
+        with saved.value.path().open(encoding="utf-8", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    assert state()["render"]["backend"] == "cpu"
+    assert state()["minute"] == 45
+    prompt("초코파이 한 상자 먹고 한 시간 뒤에 소변, 재흡수 보여줘")
+    page.wait_for_function(api + ".tubule?.minute === 80")
+    assert page.url.endswith("#world/tubule")
+    before = page.text_content("#w-events")
+    q = state()
+    target = q["sample"]
+    assert q["mode"] == "tube" and q["first"] == 39 and q["peak"] == 46
+    assert q["trace"] and not q["spill"] and target["scheduled"]
+    assert target["ml"] == pytest.approx(164)
+    assert target["mgDl"] == pytest.approx(5.97533156)
+    assert target["pct"] == pytest.approx(0.00597533156)
+    assert target["overflow"] == pytest.approx(1.536607159)
+    assert page.is_visible("#wtu-warn")
+    assert "160 g" in page.text_content("#wtu-warn")
+    rows = download()
+    assert len(rows) == 82 and rows[-1]["selection"] == "void"
+    assert sum(float(r["target_total_mg"]) for r in rows) == pytest.approx(target["mg"])
+    assert sum(float(r["target_water_ml"]) for r in rows) == pytest.approx(target["ml"])
+    assert float(rows[-1]["fraction_in_target"]) == 0
+    tap("tu-source")
+    assert state()["minute"] == target["largest"] == 46
+    assert state()["spill"]
+    tap("tu-return")
+    assert state()["sample"] == target
+    tap("tu-first")
+    assert state()["minute"] == 39
+    tap("tu-sample")
+    page.select_option("#wtu-depth", "1")
+    tap("tu-section")
+    assert state()["section"] and state()["depth"] == 1 and not state()["markers"]
+    tap("tu-section")
+    tap("tu-play")
+    page.wait_for_function(api + ".tubule.phase !== 0.11")
+    tap("tu-play")
+    assert not state()["playing"]
+    tap("tu-next")
+    assert state()["mode"] == "cell"
+    tap("tu-next")
+    assert state()["mode"] == "sglt2" and state()["pdb"] == "9KKQ"
+    page.select_option("#wtu-pdb", "9KMN")
+    tap("tu-tint")
+    tap("tu-maximum")
+    assert state()["difference"] and state()["site"] == 420
+    for pdb in ["9KKW", "9KL0", "9KKQ"]:
+        page.select_option("#wtu-pdb", pdb)
+        assert state()["site"] == 420 and state()["sample"] == target
+    tap("tu-binding")
+    assert page.url.endswith("#world/tubule/binding")
+    assert state()["flux"] == q["flux"]
+    page.keyboard.press("Escape")
+    assert state()["mode"] == "sglt2"
+    tap("tu-tube")
+    page.fill("#wtu-set-threshold", "171")
+    assert state()["preview"]
+    assert state()["sample"]["mgDl"] == pytest.approx(28.856643946)
+    assert download()[0]["threshold_mg_dl"] == "171"
+    page.fill("#wtu-set-trace", "0")
+    assert not state()["trace"] and state()["sample"]["trace"] == 0
+    page.fill("#wtu-set-filtration", "136")
+    test = state()
+    tap("locale")
+    assert state()["settings"] == test["settings"] and state()["sample"] == test["sample"]
+    assert page.text_content("#wtu-guard") == "Extrapolated"
+    page.locator("#wtu-groups summary").click()
+    tap("tu-band-11")
+    assert state()["band"] == 11
+
+    for width, height in [(320, 586), (441, 308), (963, 720), (390, 844)]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_function("""() => {
+            const root = document.querySelector('#w-tubule');
+            const dock = document.querySelector('#wtu-dock');
+            return dock.scrollWidth <= dock.clientWidth + 1 &&
+              [...root.querySelectorAll('button,select,input')].filter(e=>e.offsetWidth).every(e=>{
+                const b=e.getBoundingClientRect();
+                return b.left>=0 && b.right<=innerWidth &&
+                    e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+              });
+        }""")
+    tap("tab-results")
+    page.wait_for_selector('#hwm-world[data-tall="true"]')
+    assert page.evaluate("""() => document.querySelector('#wtu-dock').getBoundingClientRect().bottom
+        <= document.querySelector('#hwm-world .w-right').getBoundingClientRect().top""")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    tap("tu-reset")
+    tap("locale")
+    assert page.text_content("#w-events") == before
+    assert state()["sample"] == target
+    tap("vo-open")
+    assert not state() and page.evaluate(api + ".minute") == 80
+    tap("tu-open")
+    assert state()["sample"] == target
+    tap("tu-close")
+    prompt("SGLT2 결합부 보여줘")
+    assert state()["mode"] == "binding" and state()["sample"] == target
+    page.fill("#wtu-seek", "0")
+    assert state()["arrival"] is None and page.text_content("#wtu-units") == "mg/min"
+    assert len(download()) == 2
+    tap("tu-close")
+    assert not state() and not page.evaluate(api + ".shaderErrors")
+    assert not requests and not any(event.is_set() for event in started.values())
+
+
 def test_whole_body_gas_tracks_one_cycle_and_keeps_scale_changes_local(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():

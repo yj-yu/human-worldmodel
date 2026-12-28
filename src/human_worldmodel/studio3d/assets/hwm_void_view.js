@@ -123,6 +123,7 @@
        <div id="wvo-bars"></div>
        <div id="wvo-rows"></div>
        <p id="wvo-transit"></p>
+       ${btn('tu-open', t('이 시각의 근위세뇨관과 요당 수지', 'Proximal tubule and urine glucose at this minute'), icon('lens',14) + t('포도당 재흡수', 'Glucose reabsorption'))}
      </div>
      <div class="wvo-row wvo-nav">
        ${button('whole', t('전체 조건별 기여량 보기', 'Explore input contributions'), icon('pulse', 14) + t('몸의 반응', 'Body response'))}
