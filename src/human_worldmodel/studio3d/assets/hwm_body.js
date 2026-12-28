@@ -425,6 +425,7 @@
     in float viewDepth;
     uniform mat3 uRot;
     uniform float uAntrum;
+    uniform float uSipLevel;
     // Actual framebuffer coordinates and signed camera depth in metres.
     uniform vec4 uAperture;
     uniform float uKeep;
@@ -623,6 +624,7 @@
         grain=.092*(textureValue-.5)+.076*(fleck-.5);
         spec=.22;power=41.;scatter=.2;
       }
+      ${digestion && S.SwallowMesh?.material ? S.SwallowMesh.material + ' else ' : ''}
       ${digestion?.wallMaterial ?? ''}
       ${digestion ? (S.BodyHeart?.material ?? '') : ''}
       ${digestion ? (S.PulseMesh?.material ?? '') : ''}
@@ -701,6 +703,7 @@
       if(kind==7.)lit+=vec3(.021,.002,.003);
       if(kind==5.&&fibre.z==4.)lit+=vec3(.25,.20,.081);
       ${digestion?.wallMark ?? ''}
+      ${digestion ? (S.SwallowMesh?.finish ?? '') : ''}
       ${lumen ? S.VoidMesh.finish : ''}
       float feather=clamp(fwidth(signedDistance),.00005,.003);
       // Kind 16 and 17 come only from closed, volume-constrained
@@ -1253,7 +1256,8 @@
     }
     // Cardiac sections, arteries and calf share one dynamic batch.
     // They are mutually exclusive, with fixed topology in each view.
-    let heartVao, heartVertex, heartIndex, heartBatch, heartPhase, legWeights;
+    let heartVao, heartVertex, heartIndex, heartBatch, heartPhase;
+    const dynamicWeights = new WeakMap();
     function drawDynamic(frame) {
       const layer = frame.layer;
       const revision = frame.revision ?? frame.pump;
@@ -1268,11 +1272,12 @@
         attributes();
       }
       gl.bindVertexArray(heartVao);
-      // One set of joint weights across all cycling layers. The crank
-      // updates bone uniforms without sending the surfaces every frame.
-      if (layer.weights && legWeights !== layer.weights) {
-        rig.attributes(gl, layer, buffers);
-        legWeights = layer.weights;
+      // Switching between cycling and a swallow must not allocate a new
+      // weight buffer, or reuse joint attributes from the previous mesh.
+      if (layer.weights) {
+        const attach = dynamicWeights.get(layer.weights);
+        if (attach) attach();
+        else dynamicWeights.set(layer.weights, rig.attributes(gl, layer, buffers));
       }
       // Paired speeds use different vertex banks but identical indices.
       if (heartBatch !== layer.indices) {
@@ -1455,6 +1460,7 @@
       const transform = [f.x, f.y, f.sx, f.sy];
       const mask = layerMask(s);
       const animated = !!(rig && s.pose);
+      const organ = s.voidFrame ?? s.swallowFrame;
       const key = f.m
         .concat(
           transform,
@@ -1475,6 +1481,7 @@
           s.limb?.revision,
           !!s.regional,
           !!s.voidFrame,
+          !!s.swallowFrame,
         )
         .join('/');
       // Synchronized views share a camera, pose and union of the systems.
@@ -1493,8 +1500,8 @@
       const tract = layers[4]?.tract;
       const open = !animated && s.gastricOpen && s.wave;
       const waveKey = s.wave ? [s.wave.index, s.wave.angle, open ? s.wave.mark : ''].join('/') : '';
-      const changed = s.voidFrame
-        ? heartBatch !== s.voidFrame.layer.indices || heartPhase !== s.voidFrame.revision
+      const changed = organ
+        ? heartBatch !== organ.layer.indices || heartPhase !== organ.revision
         : (tract && (storage !== s.bladder || isolated !== s.tractOnly)) || waveKey !== wall;
       const arterialChange =
         s.arteries && (heartBatch !== s.arteries.layer.indices || heartPhase !== s.arteries.revision);
@@ -1525,7 +1532,8 @@
         gl.uniform1f(mesh.uProximal, s.hand?.proximal ?? 0);
         gl.uniform1f(mesh.uFootScan, s.footScan || 0);
         if (mesh.uRegional) gl.uniform1i(mesh.uRegional, +!!s.regional);
-        if (mesh.uAntrum) gl.uniform1f(mesh.uAntrum, s.wave?.x ?? 0);
+        if (mesh.uSipLevel) gl.uniform1f(mesh.uSipLevel, s.swallowFrame ? s.swallowFrame.level || -1 : 0);
+        if (mesh.uAntrum) gl.uniform1f(mesh.uAntrum, s.swallowFrame ? -200 : s.wave?.x ?? 0);
         if (animated) rig.uniforms(gl, mesh, s.pose);
         for (let i = 0; i < layers.length; i++) {
           if (
@@ -1542,8 +1550,8 @@
             throw Error('Insufficient graphics memory');
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           if (mask & (1 << i)) {
-            if (i === 4 && s.voidFrame) {
-              drawDynamic(s.voidFrame);
+            if (i === 4 && organ) {
+              drawDynamic(organ);
               draws++;
               continue;
             }
@@ -1616,7 +1624,7 @@
         last = key;
         pulse = s.pump;
         isolated = s.tractOnly;
-        storage = mask & 16 && !s.voidFrame ? s.bladder : null;
+        storage = mask & 16 && !organ ? s.bladder : null;
         air = s.air;
         gl.bindVertexArray(null);
         gl.disable(gl.DEPTH_TEST);
@@ -2366,6 +2374,7 @@
       }
       const mask = layerMask(s);
       const animated = !!(rig && s.pose);
+      const organ = s.voidFrame ?? s.swallowFrame;
       const refined = !!(s.studio && S.BodyFinish && !overlay && !s.draft && plainAtlas(s));
       const finish = refined ? (finishing ??= S.BodyFinish.create(n)) : null;
       const key = f.m
@@ -2391,6 +2400,7 @@
           s.limb?.revision,
           !!s.regional,
           !!s.voidFrame,
+          !!s.swallowFrame,
           s.wave?.index,
           s.wave?.angle,
           s.gastricOpen,
@@ -2407,8 +2417,8 @@
       for (let i = 0; i < layers.length; i++) {
         const shell = i === 3 && s.gutMode === 'duct';
         const row =
-          i === 4 && s.voidFrame
-            ? s.voidFrame.layer
+          i === 4 && organ
+            ? organ.layer
             : i === 1 && s.limb
               ? s.limb.layer
               : i === 7 && s.arteries
@@ -2420,7 +2430,7 @@
                     : layers[shell ? 4 : i];
         const tract = row.tract;
         const changed =
-          (i === 4 && s.voidFrame && storage !== s.voidFrame.revision) ||
+          (i === 4 && organ && storage !== organ.revision) ||
           (tract && (storage !== s.bladder || isolated !== s.tractOnly));
         if (
           !changed &&
@@ -2490,7 +2500,9 @@
         // bind space. Otherwise muscle grain swims as the leg swings.
         if (capture) {
           const surface = animated ? {
-            indices: source.indices, vertices: layer.vertices, bindSource: source.bindSource ?? source,
+            indices: source.indices, vertices: layer.vertices,
+            bindSource: i === 4 && s.swallowFrame ? source : source.bindSource ?? source,
+            swallow: i === 4 ? s.swallowFrame : null,
           } : source;
           finish.finish(buffers[i], surface, f);
         }
@@ -2519,7 +2531,7 @@
       circulation = s.arteries?.revision ?? -1;
       pump = s.pump;
       isolated = s.tractOnly;
-      storage = mask & 16 ? (s.voidFrame?.revision ?? s.bladder) : null;
+      storage = mask & 16 ? (organ?.revision ?? s.bladder) : null;
       air = s.air;
       if (overlay) overlay.paint(f, s, buffers[0], image, selection[slot]);
       else compositeImage(f, s, buffers, image, selection[slot], finish);

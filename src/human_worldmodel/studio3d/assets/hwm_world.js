@@ -999,6 +999,8 @@
     ['state', ['readout-sleep'], '수면지표|커피지표|카페인지표|sleep readings|sleep signals'],
     ['state', ['mv-open','mv-duo-open','mv-split'], '두전신분할|두몸분할|전신분할비교|split both bodies|split two bodies'],
     ['state', ['mv-open','mv-split'], '전신분할|근육과골격비교|골격과근육비교|근육과뼈비교|근육뼈비교|레이어분할|보행레이어비교|split layers|split anatomy|compare muscle and bone|compare muscles and bones'],
+    ['state', ['mv-open','mv-sip-open-sip'], '한모금비교|sip comparison'],
+    ['state', ['mv-open','mv-sip-open-transit'], '식도통과비교|compare esophageal transit'],
     ['state', ['mv-open','mv-duo-day-open','mv-drain-tract'], '두몸의요로|두요로비교|걷기와요로|걷기요로비교|compare urinary tracts|walking and urine'],
     ['state', ['mv-open','mv-duo-day-open','mv-drain-bladder'], '두방광단면|방광단면비교|두방광비교|두몸의방광|compare bladder sections|compare bladders'],
     ['state', ['mv-open','mv-duo-day-open'], '내일정걷기비교|내일정에걷기추가|내하루걷기비교|walks in my day|my day with walking breaks'],
@@ -1107,6 +1109,11 @@
   }
   function bodyRequest(input) {
     if (typeof input !== 'string' || input.length > (S.ScenarioPrompt?.MAX_LENGTH ?? 480)) return null;
+    const sip = S.MotionSwallow?.request(input);
+    if (sip) return {
+      text: sip.text, view: bodyNames.get(sip.mode === 'sip' ? '한모금비교' : '식도통과비교'),
+      detail: {options:sip.options, signal:sip.signal},
+    };
     const day = S.WalkDay?.request?.(input);
     if (day) return { text: day.text, view: bodyNames.get('내일정걷기비교'), detail: { options: day.options, signal: day.signal } };
     const detail = S.MealBreaks?.request?.(input);
@@ -3505,7 +3512,7 @@
                 '#world/response', '#world/label',
                 '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
                 '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers', '#world/motion/compare/breaks', '#world/motion/compare/breaks/layers',
-                '#world/motion/compare/day', '#world/motion/compare/day/layers', ...S.MotionTract.routes,
+                '#world/motion/compare/day', '#world/motion/compare/day/layers', ...S.MotionTract.routes, ...S.MotionSwallow.routes,
                 ...S.GasView.routes, ...S.TubuleView.routes,
                 '#world/thermal',
                 '#world/thermal/fan',
@@ -3638,10 +3645,11 @@
     function homeHash() {
       const motion = stage?.liveState();
       const pin = motion?.split?.pin;
+      const intake = motion?.sip?.active ? (motion.sip.transit ? 'transit' : 'sip') : '';
       const layers = 'layers' + (pin?.named ? '/' + pin.key : '');
       const organ = motion?.layer === 'tract' ? (motion.tract?.cut ? 'bladder' : 'tract') : '';
       const followed = motion?.comparison
-        ? (motion.comparison.breaks?.day ? 'compare/day' : motion.comparison.breaks ? 'compare/breaks' : motion.comparison.evidence ? 'compare/evidence' : 'compare') + (motion.split ? '/' + layers : organ ? '/' + organ : '')
+        ? (motion.comparison.breaks?.day ? 'compare/day' : motion.comparison.breaks ? 'compare/breaks' : motion.comparison.evidence ? 'compare/evidence' : 'compare') + (motion.split ? '/' + layers : organ ? '/' + organ : intake ? '/' + intake : '')
         : organ || (motion?.split ? layers : motion?.support
         ? 'foot/' + (motion.support.side === 'R' ? 'right' : 'left') + (motion.support.prediction ? '/predict' : '')
         : motion?.following?.key);
@@ -3692,7 +3700,7 @@
               '#world/response', '#world/label',
               '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
               '#world/motion/layers', '#world/motion/compare/layers', '#world/motion/compare/evidence/layers', '#world/motion/compare/breaks', '#world/motion/compare/breaks/layers',
-              '#world/motion/compare/day', '#world/motion/compare/day/layers', ...S.MotionTract.routes,
+              '#world/motion/compare/day', '#world/motion/compare/day/layers', ...S.MotionTract.routes, ...S.MotionSwallow.routes,
               ...S.GasView.routes, ...S.TubuleView.routes,
               '#world/thermal',
               '#world/thermal/fan',
@@ -3758,10 +3766,13 @@
           const structure = S.MotionCatalog?.path('#world/' + system);
           const base = structure ? system.slice(0, -structure.length - 1) : system;
           const split = base.endsWith('/layers');
+          const intake = S.MotionSwallow.routes.includes('#world/' + base) ? base.split('/').at(-1) : '';
           const organ = S.MotionTract.routes.includes('#world/' + base) ? base.split('/').at(-1) : '';
           const mode = organ ? base.slice(0, -organ.length - 1) : split ? base.slice(0, -7) : base;
           if (!split && motion?.split) command('mv-split-off');
-          if (mode === 'motion/compare/day') {
+          if (!intake && motion?.sip?.active) command('mv-sip-exit');
+          if (intake) command('mv-sip-open-' + intake);
+          else if (mode === 'motion/compare/day') {
             if (!motion?.comparison?.breaks?.day) command('mv-duo-day-open');
           } else if (mode === 'motion/compare/breaks') {
             if (!motion?.comparison?.breaks || motion.comparison.breaks.day) command('mv-duo-breaks-open');

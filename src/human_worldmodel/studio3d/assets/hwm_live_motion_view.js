@@ -383,21 +383,35 @@
       sceneKey = '';
       lastButton = null;
       fit();
+      actions.layersChanged();
+    }
+    function openSip(mode, detail) {
+      const specified = detail?.options;
+      if (specified || !duo.model()?.trial?.day || !sip.snapshot()) {
+        enterBreaks(specified ?? { mode: 'water' }, undefined, detail?.signal ?? 'bladder', true);
+        const trial = duo.model()?.trial;
+        if (!trial?.drink || !sip.snapshot() || sip.snapshot().at !== trial.drink.at) return;
+      }
+      playSip(mode === 'transit' ? 'half' : 'contact');
     }
     function playSip(k) {
       if (!duo.model()?.trial?.day) return;
       split(false);
       if (layer === 'tract' || layer === 'chest') switchLayer('state');
-      const same = sip.active();
-      const start = sip.begin(k);
+      const same = sip.active(),
+        previous = sip.transit();
+      const start = sip.begin(k, seconds);
       if (start == null) return;
       seconds = start;
       updateMinute();
       ui('break-sample').value = 'live';
-      st.motion = k === 'replay';
+      st.motion = k === 'replay' || k === 'transit' || k === 'through';
       lastButton = null;
       sceneKey = '';
-      if (!same) fit();
+      if (!same || previous !== sip.transit()) {
+        fit();
+        actions.layersChanged();
+      }
     }
     function seek(next) {
       drain.release();
@@ -638,7 +652,7 @@
     }
     function actor(frame) {
       const pose = frame?.pose;
-      return pose?.drink && (layer === 'tract' || layer === 'chest')
+      return pose?.drink && (layer === 'tract' || layer === 'chest' || sip.transit())
         ? { ...pose, props: null }
         : (pose ?? null);
     }
@@ -685,6 +699,7 @@
         effects: [0, 0, 0, 0, 0, 0, 0, 0],
         ...partner,
         ...(layer === 'tract' ? drain.geometry(duo.active() ? 1 : 0) : {}),
+        ...sip.geometry(false, seconds),
         ...divider.options(head, foot, root.clientHeight),
       };
     }
@@ -705,13 +720,17 @@
       const tracking = pin && frame ? Split.target(pin, frame, day.data.bladder[frame.state.minute]) : null;
       const v = st.view,
         chest = layer === 'chest',
-        tract = sip.active()
-          ? sip.detail()
-            ? { center: [-0.015, 1.15, -0.314], span: 0.399, height: 0.438, bottom: 82, gap: 36 }
-            : { center: [-0.065, 0.936, -0.235], span: 0.696, height: 0.792, bottom: 82, gap: 36 }
-          : layer === 'tract'
-            ? drain.camera(duo.active(), Math.max(0, h - head - foot))
-            : null;
+        tract = sip.transit()
+          ? sip.stomach()
+            ? { center: [0.028, 0.804, -0.339], span: 0.179, height: 0.178, bottom: 75, gap: 36 }
+            : { center: [0.021, 0.914, -0.35], span: 0.251, height: 0.444, bottom: 78, gap: 36 }
+          : sip.active()
+            ? sip.detail()
+              ? { center: [-0.015, 1.15, -0.314], span: 0.399, height: 0.438, bottom: 82, gap: 36 }
+              : { center: [-0.065, 0.936, -0.235], span: 0.696, height: 0.792, bottom: 82, gap: 36 }
+            : layer === 'tract'
+              ? drain.camera(duo.active(), Math.max(0, h - head - foot))
+              : null;
       const spot = follow.selected();
       const focusFoot = !!sole.side();
       const target = tracking
@@ -789,17 +808,19 @@
         ...S.Footing.home(),
         yaw:
           follow.selected()?.yaw ??
-          (sip.active()
-            ? sip.detail()
-              ? 1.22
-              : -0.89
-            : layer === 'tract'
-              ? -0.135
-              : layer === 'chest'
-                ? -0.15
-                : duo.model()?.trial
-                  ? -0.86
-                  : -0.55),
+          (sip.transit()
+            ? -0.05
+            : sip.active()
+              ? sip.detail()
+                ? 1.22
+                : -0.89
+              : layer === 'tract'
+                ? -0.135
+                : layer === 'chest'
+                  ? -0.15
+                  : duo.model()?.trial
+                    ? -0.86
+                    : -0.55),
         ...(sole.side() ? sole.home() : {}),
       };
       st.focus = -1;
@@ -884,6 +905,7 @@
       actions.layersChanged();
     }
     function switchLayer(k) {
+      if (sip.transit()) endSip();
       if (!P.layers(t)[k] || (k === layer && !divider.active())) return;
       split(false);
       if (k === 'tract' || k === 'chest') endSip();
@@ -1132,12 +1154,14 @@
       if (key === 'home') key = 'mv-fit';
       if (!key.startsWith('mv-')) return false;
       const k = key.slice(3);
-      if (k === 'sip-exit') endSip();
-      else if (k === 'sip-zoom') {
+      if (k === 'sip-open-sip' || k === 'sip-open-transit') openSip(k.slice(9), detail);
+      else if (k === 'sip-exit' || k === 'sip-leave') endSip();
+      else if (k === 'sip-zoom' || k === 'sip-stomach') {
         sip.zoom();
         fit();
         sceneKey = '';
-      } else if (/^sip-(?:replay|grasp|contact|release)$/.test(k)) playSip(k.slice(4));
+      } else if (/^sip-(?:replay|grasp|contact|release|transit|through|reference|t90|half|vessel)$/.test(k))
+        playSip(k.slice(4));
       else if (k === 'play' && sip.active()) {
         if (seconds >= sip.active().end) seconds = sip.active().start;
         st.motion = !st.motion;
@@ -1296,7 +1320,7 @@
         motion: st.motion,
         pipeline: player?.info() ?? null,
         ...(layer === 'tract' ? { urinary: drain.inspect() } : {}),
-        sip: sip.info(row, duo.other()),
+        sip: sip.info(row, duo.other(), seconds),
         following: follow.info(),
         support: sole.info(),
         comparison: duo.info(),
@@ -1331,11 +1355,12 @@
               tidal: row.state.tidal,
               bladder: run.data.bladder[row.state.minute],
               ...(layer === 'tract' ? drain.geometry(0) : {}),
+              ...sip.geometry(true, seconds),
             }
           : null,
       bodyAt: () => false,
       center: (p) => p?.bounds?.center,
-      tracking: () => layer === 'tract' || divider.tracked(),
+      tracking: () => layer === 'tract' || sip.transit() || divider.tracked(),
       foot: sole.side,
       pose: () => actor(row),
       annotate,

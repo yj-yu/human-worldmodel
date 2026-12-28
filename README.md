@@ -6,7 +6,9 @@
 
 **[물과 걷기를 따로 또는 함께 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day)** · **B에만 추가 → 물 → 물 400mL 비교 예문 넣기 → 실행**으로 시작한다. [요당의 질량·부피 차이와 수분 연구 오차](docs/104-water-day.md)
 
-**[컵을 잡고 한 모금 마시기](docs/105-motion-sip.md)** · 물을 추가한 뒤 **입술 접촉 → 확대**로 손가락과 입술을 가까이 본다. 같은 시각에 근육과 골격을 번갈아 볼 수 있다.
+**[식도에서 위로 한 모금 따라가기](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/transit)** · **위 확대 → 90%**에서 위의 눈금과 식도에 남은 양을 확인한다. [입력 문장, 시간 기준과 부피 검사](docs/106-esophageal-transit.md)
+
+**[컵을 잡고 한 모금 마시기](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/sip)** · 물을 추가한 뒤 **입술 접촉 → 확대**로 손가락과 입술을 가까이 본다. 같은 시각에 근육과 골격을 번갈아 볼 수 있다. [동작과 접촉 검사](docs/105-motion-sip.md)
 
 **[두 몸의 요로와 방광 단면](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day/tract)** · 같은 시각의 배뇨를 초 단위로 재생해 소변 유량과 포도당 배출 속도를 비교한다. [예문과 8초 시점의 계산 결과](docs/103-motion-tract.md)
 

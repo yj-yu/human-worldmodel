@@ -108,7 +108,8 @@
         )
       )
         continue;
-      drinks.push({ at: e.at, start, peak: start + peak(), end });
+      const amount = run.events.reduce((n, r) => n + (r.kind === 'water' && r.at === e.at ? r.amount : 0), 0);
+      drinks.push({ at: e.at, amount, start, peak: start + peak(), end });
     }
     return drinks.sort((a, b) => a.start - b.start);
   }
@@ -116,5 +117,28 @@
     const i = { grasp: 1, contact: 2, release: 3 }[k];
     return i ? fade + path().phase[i] * path().seconds : 0;
   }
-  S.MotionSip = Object.freeze({ clips, pose, peak, total, moment });
+  // A shared minute need not mean simultaneous contact. An added
+  // walking bout can end at that minute on just one side. Show all
+  // of both gestures and use the later contact for the jump controls.
+  function paired(a, b) {
+    const combined = new Map();
+    for (const [side, drinks] of [
+      ['A', a],
+      ['B', b],
+    ])
+      for (const e of drinks) {
+        const row = combined.get(e.at);
+        if (!row) {
+          combined.set(e.at, { at: e.at, start: e.start, end: e.end, peak: e.peak, side, [side]: e });
+          continue;
+        }
+        row.side = 'A+B';
+        row[side] = e;
+        row.start = Math.min(row.start, e.start);
+        row.end = Math.max(row.end, e.end);
+        row.peak = Math.max(row.peak, e.peak);
+      }
+    return [...combined.values()].sort((a, b) => a.at - b.at);
+  }
+  S.MotionSip = Object.freeze({ clips, paired, pose, peak, total, moment });
 })(globalThis.HWMStudio);

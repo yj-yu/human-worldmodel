@@ -1,6 +1,6 @@
 # 두 몸 중 한 명만 물을 마실 때
 
-[내 일정 비교 열기](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day) · [물과 걷기의 수치 비교](104-water-day.md) · [손목 궤적 학습과 검증](../tools/evidence/ARM_MOTION.md)
+[내 일정 비교 열기](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/day) · [식도와 위로 한 모금 따라가기](106-esophageal-transit.md) · [물과 걷기의 수치 비교](104-water-day.md) · [손목 궤적 학습과 검증](../tools/evidence/ARM_MOTION.md)
 
 ## 08시 20분에 마신 물과 09시 20분에 본 소변
 

@@ -74147,3 +74147,23 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 }
 #hwm-world #wsip-overlay [aria-pressed=true]{background:#b4eddf;border-color:#b4eddf;color:#12363d}
 @media(max-width:360px){#hwm-world #wsip-overlay button{padding-inline:4px}}
+
+/* Compare the two illustrative aliquots within the paired actor field. */
+#w-move:not([data-transit=true]) #wsip-transit,
+#w-move[data-transit=true] #wsip-overlay>:not(#wsip-transit){display:none!important}
+#hwm-world #w-move[data-transit=true] #wmv-field .wcmp-action{display:none!important}
+#hwm-world #wsip-overlay [data-w=mv-sip-through],
+#hwm-world #wsip-overlay [data-w=mv-sip-reference]{background:#103b46;border-color:#388181;color:#c0ffec}
+#hwm-world #wsip-overlay [data-w=mv-sip-leave]{background:#2d2840;color:#ded0fd}
+#wsip-transit .wsip-traces{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:13px;text-align:center;margin:0 0 8px;color:#ebf9ff;font-variant-numeric:tabular-nums}
+#wsip-transit .wsip-traces [data-dry=true]{color:#9ab9c8}
+#wsip-transit i{display:block;background:#314d62;height:5px;border-radius:4px;width:min(76%,222px);margin:4px auto 0;overflow:hidden}
+#wsip-transit #wsip-A b{background:#6df6cf}
+#wsip-transit #wsip-B b{background:#ffb864}
+#wsip-transit b{display:block;height:100%}
+#wsip-transit [data-dry=true] i{opacity:.45}
+@media(max-width:600px) {
+ #wsip-transit .wsip-traces{gap:4px;font-size:11px}
+ #wsip-overlay:has(#wsip-transit) .wsip-actions{gap:4px}
+ #hwm-world #wsip-overlay button{padding-inline:4px}
+}

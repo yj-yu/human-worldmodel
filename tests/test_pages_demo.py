@@ -4082,6 +4082,88 @@ def test_world_compares_water_dilution_and_closes_the_water_budget_offline(stage
     assert not [u for u in seen if not u.startswith(f"blob:{base}")]
 
 
+def test_seated_swallow_deep_links_and_intake_clocks_stay_separate_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1472, "height": 942})
+    day = base + "#world/motion/compare/day"
+    page.goto(day + "/transit", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#wsip-transit:visible")
+    clock = "__HWM_STUDIO_API__.world.diagnostics().liveMotion"
+    sip = clock + ".sip"
+    trial = clock + ".comparison.breaks"
+    bolus = sip + ".bolus"
+    page.wait_for_function(bolus + "?.right?.entered > 7")
+    seen = []
+    page.on("request", lambda req: seen.append(req.url))
+    page.context.set_offline(True)
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="mv-sip-{key}"]:visible').first.click()
+
+    def run(text):
+        page.fill("#w-prompt", text)
+        page.press("#w-prompt", "Enter")
+
+    assert page.evaluate(trial + ".drink.amount") == 400
+    assert page.evaluate(bolus + ".left") is None
+    assert page.evaluate(bolus + ".right.remaining") == pytest.approx(7.5)
+    page.evaluate("location.hash='world/motion/compare/day/sip'")
+    page.wait_for_function(sip + ".right?.contact === 1")
+    assert not page.evaluate(sip + ".transit")
+    page.evaluate("location.hash='world/motion/compare/day'")
+    page.wait_for_function("!" + sip + ".active")
+
+    run("초코파이 한 상자 먹고 한 시간 뒤에 소변, 시작 20분 후 물 400mL 추가해서 비교해줘, 식도 통과 보여줘")
+    page.wait_for_function(sip + ".transit && " + sip + ".at === 20")
+    assert page.url == day + "/transit"
+    assert page.evaluate(trial + ".samples") == [80]
+    assert page.evaluate(clock + ".seconds") == pytest.approx(1210.04015379)
+    tap("stomach")
+    assert page.evaluate(sip + ".stomach")
+    assert page.evaluate(bolus + ".right.entered") == pytest.approx(7.5)
+    tap("t90")
+    assert page.evaluate(bolus + ".right.remaining") == pytest.approx(1.5)
+    assert "90%" in page.inner_text("#wcmp-b-title")
+    tap("reference")
+    assert page.evaluate(bolus + ".q") == 2
+    assert page.evaluate(bolus + ".elapsed") == pytest.approx(9.3)
+    assert page.evaluate(bolus + ".right.entered") == pytest.approx(7.21251745)
+    tap("half")
+    assert page.evaluate(bolus + ".right.entered") == pytest.approx(7.5)
+    page.locator("#wmv-sip").evaluate(
+        "(e)=>{e.value='3';e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    assert page.evaluate(bolus + ".elapsed") == pytest.approx(3)
+    assert page.evaluate(bolus + ".right.entered") == 0
+    page.set_viewport_size({"width": 320, "height": 690})
+    for key in ("#wsip-transit", "#wmv-controls", "#wsip-card", ".wsip-traces"):
+        assert page.locator(key).evaluate("e=>e.clientWidth && e.scrollWidth<=e.clientWidth+1")
+    tap("vessel")
+    assert page.url == day + "/sip"
+    assert page.evaluate(sip + ".right.contact") == 1
+    tap("through")
+    tap("t90")
+    tap("leave")
+    assert page.url == day
+    assert page.evaluate(trial + ".drink.amount") == 400
+    assert page.evaluate(trial + ".samples") == [80]
+    assert not page.evaluate(sip + ".active")
+    page.set_viewport_size({"width": 1420, "height": 918})
+    run("compare my day with 0.35 L of water at minute 25, show one sip")
+    page.wait_for_function(sip + "?.at === 25")
+    assert page.evaluate(clock + ".seconds") == pytest.approx(1503.4443)
+    assert page.evaluate(trial + ".drink.amount") == 350
+    run("초코파이 한 상자 먹고 한 시간 뒤에 소변, 시작 80분 후 물 400mL 추가해서 비교해줘, 한 모금 보여줘")
+    page.wait_for_function(trial + ".blocked === 'void'")
+    assert page.evaluate(trial + ".drink") is None
+    assert page.evaluate(sip) is None
+    assert page.locator("#wsip-card").is_hidden()
+    assert not [u for u in seen if not u.startswith(f"blob:{base}")]
+
+
 def test_world_meal_breaks_keeps_trial_and_counterfactual_separate_offline(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

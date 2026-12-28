@@ -164,7 +164,7 @@
         uv = hit[2 * i + 1],
         a = 12 * indices[face];
       const kind = v[a + 10] >> 12;
-      if (kind !== 2 && kind !== 3 && kind !== 4 && kind !== 5 && kind !== 6 && kind !== 7) continue;
+      if (!source.swallow && kind !== 2 && kind !== 3 && kind !== 4 && kind !== 5 && kind !== 6 && kind !== 7) continue;
       const b = 12 * indices[face + 1],
         c = 12 * indices[face + 2];
       const U = (uv & 65535) / 65535,
@@ -182,6 +182,10 @@
         texture = ease((density - 88) / 348),
         fine = ease((density - 465) / 1290),
         detail = ease((density - 1300) / 2580);
+      if (source.swallow) {
+        S.SwallowMesh.shade(rgba, i*4, kind, v[a+8], X,Y,Z, density/scale, scale, source.swallow.level);
+        continue;
+      }
       const wide = noise(X * 86, Y * 86, Z * 86);
       const tiny = fine ? fine * noise(X * 406, Y * 406, Z * 406) : 0;
       let tone = 1 + 0.108 * wide + 0.094 * tiny;
