@@ -162,6 +162,18 @@
         part.finish = finish(batch.group, part.name.toLowerCase(), idx);
       }
     }
+    // The compact stream omits small structures. Append only those
+    // missing from it, in bind space, so picking, breathing and skinning
+    // still see a single contiguous run for every reference part.
+    if (master) {
+      for (const part of master.parts) {
+        if (part.layer === 5 || byId[part.id]) continue;
+        const dst = layers[part.layer];
+        (dst.missing ??= []).push(part);
+        dst.count += part.n;
+        dst.triangles += part.m;
+      }
+    }
     for (const layer of layers) {
       const vertices = new Float32Array(layer.count * 12);
       const indices = new Uint32Array(layer.triangles * 3);
@@ -199,6 +211,17 @@
           for (let i = part.start; i < part.start + 3 * part.m; i++) indices[head++] = first + faces[i];
         }
         first += batch.count;
+      }
+      if (layer.missing) {
+        for (const part of layer.missing) {
+          const src = master.layers[part.layer];
+          const start = part.layerVertex;
+          vertices.set(src.vertices.subarray(start * 12, (start + part.n) * 12), first * 12);
+          const end = part.layerStart + 3 * part.m;
+          for (let k = part.layerStart; k < end; ++k) indices[head++] = first + src.indices[k] - start;
+          first += part.n;
+        }
+        delete layer.missing;
       }
       layer.batches = null;
       layer.vertices = vertices;

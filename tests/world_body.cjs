@@ -130,7 +130,31 @@ for (const [index, layer] of d.layers.entries()) {
   assert.ok(touched.every(Boolean));
 }
 for (const [index, layer] of B.anatomy(true).layers.entries()) {
-  for (const i of layer.indices) assert.equal(d.byId[layer.vertices[12 * i + 10] & 4095].layer, index);
+  const seen = new Set();
+  for (const i of layer.indices) {
+    assert.ok(i < layer.count);
+    const id = layer.vertices[12 * i + 10] & 4095;
+    assert.equal(d.byId[id].layer, index);
+    seen.add(id);
+  }
+  // Every searchable structure must remain available during playback.
+  const ranges = B.partRanges(layer);
+  assert.deepEqual(seen, new Set(d.parts.filter((p) => p.layer === index).map((p) => p.id)));
+  assert.equal([...ranges.values()].reduce((s, [, count]) => s + count, 0), layer.indices.length);
+  for (const id of seen) {
+    const part = d.byId[id];
+    const [offset, count] = ranges.get(id);
+    if (['FJ1399', 'FJ1297', 'FJ2034'].includes(part.key)) {
+      // Tiny muscle, iris and artery copied from the source surface.
+      const src = d.layers[index];
+      assert.equal(count, part.m * 3);
+      for (let j = 0; j < count; ++j) {
+        const a = layer.indices[offset + j] * 12;
+        const b = src.indices[part.layerStart + j] * 12;
+        assert.deepEqual(layer.vertices.subarray(a, a + 12), src.vertices.subarray(b, b + 12));
+      }
+    }
+  }
 }
 for (const fn of [B.wave, B.expiration]) {
   for (let i = 0; i <= 100; i++) {
