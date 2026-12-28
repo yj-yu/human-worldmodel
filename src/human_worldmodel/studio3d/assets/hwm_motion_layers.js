@@ -28,16 +28,35 @@
     const second = first === 'skeleton' ? 'muscle' : first === 'chest' ? 'circulation' : 'skeleton';
     return { first, second, at: 0.5, axis: 'x', pin: null };
   }
+  // Search opens the requested part beside the corresponding uncut
+  // tissue. The alternatives remain ordinary layer choices on exit.
+  const kinds = ['state', 'muscle', 'skeleton', 'nervous', 'internal', 'chest', 'chest', 'circulation'];
+  function selection(p, follow = false, side = null) {
+    return { id: p.id, layer: p.layer, ko: p.ko, name: p.name, key: p.key, follow, side };
+  }
+  function locate(p) {
+    const second = kinds[p.layer];
+    const first = second === 'skeleton' ? 'muscle' : 'skeleton';
+    return { first, second, axis: 'x', at: 0.62, pin: { ...selection(p, true, 'first'), named: true } };
+  }
   function options(state, top = 0, bottom = 0, height = 1) {
     if (!state) return null;
     const { first, second, axis, at, pin } = state;
     const point = axis === 'y' && height > 0 ? (top + (height - bottom - top) * at) / height : at;
+    const side = pin?.side;
+    const solo = side ? sets.state.map((_, layer) => Number(layer === pin.layer)) : null;
     return {
-      levels: sets[first],
-      reveal: first === 'state',
+      levels: side === 'first' ? solo : sets[first],
+      reveal: side !== 'first' && first === 'state',
       diaphragmOnly: false,
-      part: pin?.id || 0,
-      layerSplit: { levels: sets[second], reveal: second === 'state', at: point, axis },
+      part: side ? 0 : pin?.id || 0,
+      layerSplit: {
+        levels: side === 'second' ? solo : sets[second],
+        reveal: side !== 'second' && second === 'state',
+        ...(side ? { only: side === 'first' ? pin.id : -pin.id } : {}),
+        at: point,
+        axis,
+      },
     };
   }
   const knob = `<svg viewBox="0 0 26 18" width="26" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4m10-8 4 4-4 4M13 3v12"/></svg>`;
@@ -52,7 +71,7 @@
     const select = (k, label) =>
       `<select id="wmv-split-${k}" aria-label="${label}">${Object.entries(names(t))
         .map(([id, str]) => `<option value="${id}">${str}</option>`)
-        .join('')}</select>`;
+        .join('')}<option value="solo" hidden>${t('선택만', 'Selected')}</option></select>`;
     return `<div id="wms-tools" role="group" hidden aria-label="${t('두 레이어 보기', 'Split layers')}">
      ${select('first', t('첫 레이어', 'First layer'))}
      ${button('split-swap', t('레이어 맞바꾸기', 'Swap layers'), ic('swap', 15))}
@@ -63,9 +82,10 @@
    </div>`;
   }
   function title(t, button, ic) {
-    return `<div id="wms-pin" hidden>
+    return `${S.MotionCatalog.opener(t, button, ic)}<div id="wms-pin" hidden>
        <span aria-live="polite"></span>
        ${button('split-focus', t('선택한 구조를 확대하고 따라가기', 'Zoom in and follow the selected structure'), ic('targets', 15) + '<em>' + t('따라가기', 'Follow') + '</em>')}
+       ${button('split-solo', t('경계 한쪽에 이 구조만 표시', 'Show only this structure on one side'), ic('group', 15) + '<em>' + t('단독', 'Solo') + '</em>')}
        ${button('split-clear', t('선택한 부위 해제', 'Clear selection'), ic('close', 14))}
      </div>`;
   }
@@ -75,7 +95,7 @@
   function target(part, frame, volume) {
     if (!part || !frame) return null;
     const { pose, state } = frame;
-    const size = Math.min(1.8, Math.max(0.16, 1.65 * part.bounds.maxExtent));
+    const size = Math.min(1.8, Math.max(0.016, 1.65 * part.bounds.maxExtent));
     const base = part.bounds.center;
     if (base[1] < 0.94 || base[1] > 1.53 || part.key === S.BodyTract.bladder)
       return { center: S.BodyTract.center(part, volume, pose, S.ReachRig), size };
@@ -95,6 +115,7 @@
     const dual = tools.querySelector('[data-w="mv-duo"]');
     const canvas = root.querySelector('#wms-lines');
     const pin = root.querySelector('#wms-pin');
+    const picked = pin.querySelector('[data-w="mv-split-solo"]');
     const focus = pin.querySelector('[data-w="mv-split-focus"]');
     const subject = () => (state?.pin ? B.anatomy().byId[state.pin.id] : null);
     const btn = (k) => controls.querySelector('[data-w="mv-split-' + k + '"]');
@@ -113,8 +134,11 @@
       if (!state) return;
       const { first, second, pin: part, at } = state;
       canvas.dataset.axis = controls.dataset.axis = state.axis;
-      field('first').value = first;
-      field('second').value = second;
+      for (const k of ['first', 'second']) {
+        field(k).querySelector('[value="solo"]').hidden = !part;
+        field(k).value = part?.side === k ? 'solo' : state[k];
+      }
+      picked.setAttribute('aria-pressed', String(!!part?.side));
       const a = horizontal() ? t('왼쪽', 'Left') : t('위', 'Top');
       const b = horizontal() ? t('오른쪽', 'Right') : t('아래', 'Bottom');
       for (const [k, side] of [
@@ -122,6 +146,7 @@
         ['second', b],
       ])
         field(k).setAttribute('aria-label', side + ' · ' + t('레이어', 'Layer'));
+      const labelFor = (k) => (part?.side === k ? t(part.ko, part.name) : labels[state[k]]);
       const position = Number((100 * at).toFixed(1));
       canvas.style.setProperty('--split-at', position + '%');
       btn('axis').setAttribute('aria-pressed', String(!horizontal()));
@@ -130,14 +155,14 @@
         el.setAttribute('aria-valuenow', String(position));
         el.setAttribute(
           'aria-valuetext',
-          a + ' ' + labels[first] + ' ' + position + '% · ' + b + ' ' + labels[second],
+          a + ' ' + labelFor('first') + ' ' + position + '% · ' + b + ' ' + labelFor('second'),
         );
       }
       const label = pin.querySelector('span');
       const name = part ? t(part.ko || part.name, part.name) : '';
       if (label.textContent !== name) label.textContent = name;
       label.title = part ? [part.ko, part.name, part.key].filter(Boolean).join(' · ') : '';
-      focus.hidden = !part || subject()?.group === 'skin';
+      focus.hidden = !part;
       focus.setAttribute('aria-pressed', String(!!part?.follow));
     }
     function shift(el, value) {
@@ -197,15 +222,22 @@
     }
     function swap() {
       [state.first, state.second] = [state.second, state.first];
+      if (state.pin?.side)
+        state.pin = { ...state.pin, side: state.pin.side === 'first' ? 'second' : 'first' };
     }
     function slider(el) {
       if (!state) return false;
       const k = el === field('first') ? 'first' : el === field('second') ? 'second' : null;
       if (k) {
-        if (!Object.hasOwn(labels, el.value)) return false;
-        if (el.value === state[k === 'first' ? 'second' : 'first']) swap();
-        else state[k] = el.value;
-        state.pin = null;
+        if (el.value === 'solo' && state.pin) state.pin = { ...state.pin, side: k, follow: true };
+        else {
+          if (!Object.hasOwn(labels, el.value)) return false;
+          const other = k === 'first' ? 'second' : 'first';
+          if (state.pin?.side === k) state.pin = { ...state.pin, side: null };
+          if (el.value === state[other]) [state.first, state.second] = [state.second, state.first];
+          else state[k] = el.value;
+          if (!state.pin?.follow) state.pin = null;
+        }
       } else if (!handles.includes(el)) return false;
       paint();
       return true;
@@ -217,16 +249,17 @@
       else if (k === 'split-center') state.at = 0.5;
       else if (k === 'split-focus' && state.pin && !focus.hidden)
         state.pin = { ...state.pin, follow: !state.pin.follow };
-      else if (k === 'split-clear') state.pin = null;
+      else if (k === 'split-solo' && state.pin) {
+        const side = state.pin.side ? null : state.at < 0.5 ? 'second' : 'first';
+        state.pin = { ...state.pin, side, follow: !!side || state.pin.follow };
+      } else if (k === 'split-clear') state.pin = null;
       else return false;
       paint();
       return true;
     }
     function pick(p) {
       const selected = p && p.id !== state.pin?.id;
-      state.pin = selected
-        ? { id: p.id, layer: p.layer, ko: p.ko, name: p.name, key: p.key, follow: false }
-        : null;
+      state.pin = selected ? selection(p) : null;
       paint();
     }
     return {
@@ -240,5 +273,16 @@
       options: (...args) => options(state, ...args),
     };
   }
-  S.MotionLayers = Object.freeze({ initial, options, names, create, overlay, toggle, tools, title, target });
+  S.MotionLayers = Object.freeze({
+    initial,
+    options,
+    locate,
+    names,
+    create,
+    overlay,
+    toggle,
+    tools,
+    title,
+    target,
+  });
 })(globalThis.HWMStudio);

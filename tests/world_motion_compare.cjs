@@ -2,7 +2,7 @@
 // Check that the pipelined CPU preview is interchangeable with the
 // ordinary moving atlas preview. Both carry their own selection buffers.
 const assert = require('node:assert/strict');
-for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_finish body_playback cardio_clock gait_data gait_timing walkway walkway_motion reach_weights reach reach_props reach_bind reach_rig run_data run_model run_rig world_stride footing stride_transition walk_return_data walk_return live_motion motion_playback muscle_follow motion_compare motion_layers'.split(
+for (const name of 'math atlas_data atlas_details skin_model atlas_renderer world_data body urinary_data urinary pathway_mesh body_tract sections dynamics world_view pair_organs tract_view gait_rig breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_finish body_playback cardio_clock gait_data gait_timing walkway walkway_motion reach_weights reach reach_props reach_bind reach_rig run_data run_model run_rig world_stride footing stride_transition walk_return_data walk_return live_motion motion_playback muscle_follow motion_compare depth_catalog motion_catalog motion_layers'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -166,7 +166,16 @@ function audit(helpers) {
           if (other !== pos >= at) continue;
           assert.equal(ids[i], picks[i]);
           assert.equal(actual[i], expected[i]);
-          if (ids[i]) seen++;
+          if (ids[i]) {
+            if (s.layerSplit.only && other === s.layerSplit.only < 0) {
+              assert.equal(
+                ids[i],
+                Math.abs(s.layerSplit.only),
+                'a hidden foreground must not intercept the pointer',
+              );
+            }
+            seen++;
+          }
         }
         assert.ok(seen > 50);
         checked++;
@@ -192,6 +201,10 @@ const playback = {
     return null;
   },
 };
+const isolated = S.MotionLayers.locate(B.anatomy().ranges.get('FJ2824'));
+const farSide = S.MotionLayers.locate(B.anatomy().ranges.get('FJ3259'));
+Object.assign(farSide, { first: 'skeleton', second: 'muscle', at: 0.45, axis: 'y' });
+farSide.pin.side = 'second';
 for (const [exp, time, mode, yaw, divider] of [
   [skip, 2715.34, 'state', -0.49],
   [fast, 3217.341, 'muscle', 0.48],
@@ -203,6 +216,8 @@ for (const [exp, time, mode, yaw, divider] of [
   [skip, 3633, 'state', -0.38, { first: 'state', second: 'internal', at: 0.37, axis: 'y' }],
   [slow, 3599.129, 'skeleton', -0.2, { first: 'skeleton', second: 'state', at: 0.53, axis: 'x' }],
   [fast, 1800.607, 'state', 1.21, { first: 'nervous', second: 'circulation', at: 0.58, axis: 'y' }],
+  [fast, 2499.15, 'state', -0.2, isolated],
+  [slow, 2437.853, 'skeleton', 0.42, farSide],
 ]) {
   sample = exp.sample(time, mode === 'muscle');
   const chest = mode === 'chest';
@@ -249,8 +264,8 @@ for (const [exp, time, mode, yaw, divider] of [
     }
   }
 }
-assert.equal(checked, 16);
-assert.equal(captured, 20);
+assert.equal(checked, 24);
+assert.equal(captured, 24);
 const layers = S.MotionLayers;
 assert.equal(layers.options(null), null);
 assert.equal(
@@ -283,10 +298,45 @@ const airway = S.Thorax.frame(state.breath, state.tidal);
 const shifted = S.Thorax.center(deltoid, airway);
 assert.deepEqual(onRun.center, S.ReachRig.anchor(deltoid, pose, shifted));
 const distance = (v, w) => Math.hypot(...v.map((x, i) => x - w[i]));
-assert.ok(
-  Math.abs(distance(shifted, deltoid.bounds.center) - distance(exhaled.center, onRun.center)) < 1e-7,
-);
+assert.ok(Math.abs(distance(shifted, deltoid.bounds.center) - distance(exhaled.center, onRun.center)) < 1e-7);
 for (const part of [deltoid, lung, bladder]) {
   const { size, center } = layers.target(part, ask.second, 410);
   assert.ok(Number.isFinite(size) && center.every(Number.isFinite));
+}
+
+// The prompt path accepts an exact name or ID. A partial match stays
+// in the interactive picker until the user chooses a specific result.
+const catalog = S.MotionCatalog;
+const keyOf = (id, dual = false) => ({ key: id, dual });
+assert.deepEqual(catalog.request('오른쪽 콩팥을 따라가 줘'), keyOf('FJ3147'));
+assert.deepEqual(catalog.request('두 전신에서 오른쪽 넙다리뼈를 따라가 줘'), keyOf('FJ3365', true));
+assert.deepEqual(catalog.request('follow the left kidney in both bodies'), keyOf('FJ3145', true));
+assert.deepEqual(catalog.request('isolate FMA13884'), keyOf('FJ2428'));
+assert.equal(catalog.request('isolate right deltoid'), null);
+assert.equal(catalog.request('운동을 하고 오른쪽 신장을 따라가 줘'), null);
+assert.equal(catalog.request('track FJ12345'), null);
+assert.equal(catalog.path('#world/motion/layers/FJ2428/extra'), null);
+assert.equal(catalog.path('#world/motion/layers/%2e%2e'), null);
+assert.equal(catalog.path('#world/motion/compare/evidence/layers/FJ3149'), 'FJ3149');
+assert.deepEqual(
+  catalog
+    .rows('오른쪽 삼각근')
+    .slice(0, 3)
+    .map((p) => p.key)
+    .sort(),
+  ['FJ1467', 'FJ1468', 'FJ1513'],
+);
+assert.equal(catalog.rows('right kidney')[0].fma, 'FMA7204');
+for (const p of B.anatomy().parts) {
+  assert.equal(catalog.request('track ' + p.key)?.key, p.key);
+  assert.equal(catalog.path('#world/motion/compare/layers/' + p.key), p.key);
+  const single = layers.options(layers.locate(p));
+  assert.equal(single.layerSplit.only, p.id);
+  assert.equal(single.levels[p.layer], 1);
+  assert.equal(
+    single.levels.reduce((n, v) => n + v, 0),
+    1,
+  );
+  const ref = layers.target(p, ask.first, 200);
+  assert.ok(ref.center.every(Number.isFinite) && ref.size > 0, p.key);
 }

@@ -1084,6 +1084,23 @@
       handContext.set(view, full);
       knownViews.add(full);
     }
+  // Only an exact local ID or unambiguous label can add a destination.
+  // The resulting steps are composed here and never use prompt text.
+  const namedParts = new Map();
+  function motionPart(clause) {
+    const hit = S.MotionCatalog?.request(clause);
+    if (!hit) return null;
+    const id = (hit.dual ? 'pair-' : 'single-') + hit.key;
+    if (!namedParts.has(id)) {
+      const steps = ['mv-open'];
+      if (hit.dual) steps.push('mv-duo-open');
+      steps.push('mv-split-site-' + hit.key);
+      const view = Object.freeze({ key: 'state', steps: Object.freeze(steps) });
+      knownViews.add(view);
+      namedParts.set(id, view);
+    }
+    return namedParts.get(id);
+  }
   function bodyRequest(input) {
     if (typeof input !== 'string' || input.length > (S.ScenarioPrompt?.MAX_LENGTH ?? 480)) return null;
     const line = input
@@ -1124,7 +1141,7 @@
       const tracking = clean.replace(/ /g, '').match(/^([가-힣]+?)(?:을|를)?(?:추적해|따라가)(?:줘|주세요)?$/u) ||
         clean.match(/^(?:please )?(?:follow|track) (?:the )?([a-z ]+?)(?: please)?$/);
       const follow = trackingNames.get(tracking?.[1]);
-      const named = bodyNames.get(name) ?? bare ?? follow ?? handClause(clean);
+      const named = bodyNames.get(name) ?? bare ?? follow ?? handClause(clean) ?? motionPart(clean);
       const view = together && handContext.has(named) ? handContext.get(named) : named;
       if (!view) continue;
       if (!start) return { text: '', view };
@@ -3443,7 +3460,7 @@
             st.active &&
             (!location.hash ||
               handLink(location.hash) ||
-              S.DepthView.path(location.hash) || S.MuscleFollow.path(location.hash) || S.SoleSupport.path(location.hash) ||
+              S.DepthView.path(location.hash) || S.MotionCatalog?.path(location.hash) || S.MuscleFollow.path(location.hash) || S.SoleSupport.path(location.hash) ||
               [
                 '#world',
                 '#world/layers',
@@ -3587,9 +3604,11 @@
     }
     function homeHash() {
       const motion = stage?.liveState();
+      const pin = motion?.split?.pin;
+      const layers = 'layers' + (pin?.named ? '/' + pin.key : '');
       const followed = motion?.comparison
-        ? (motion.comparison.evidence ? 'compare/evidence' : 'compare') + (motion.split ? '/layers' : '')
-        : motion?.split ? 'layers' : motion?.support
+        ? (motion.comparison.evidence ? 'compare/evidence' : 'compare') + (motion.split ? '/' + layers : '')
+        : motion?.split ? layers : motion?.support
         ? 'foot/' + (motion.support.side === 'R' ? 'right' : 'left') + (motion.support.prediction ? '/predict' : '')
         : motion?.following?.key;
       const next = S.DepthView.active(st) ? S.DepthView.link(st) : S.OralView.active(st) ? '#world/label' : S.TubuleView.active(st) ? S.TubuleView.link(st) : S.GasView.active(st) ? S.GasView.link(st) : S.LiveMotionView.active(st) ? '#world/motion' + (followed ? '/' + followed : '') : S.WalkReturnView.active(st) ? '#world/recovery' : S.VoidView.active(st) ? '#world/void' : S.BodyResponseView.active(st) ? '#world/response' : S.ThermalView.active(st)
@@ -3629,7 +3648,7 @@
         withBody = location.hash.endsWith('/body');
       const system = gesture
         ? 'hand'
-        : S.DepthView.path(location.hash) || S.MuscleFollow.path(location.hash) || S.SoleSupport.path(location.hash) ? location.hash.slice(7) : [
+        : S.DepthView.path(location.hash) || S.MotionCatalog?.path(location.hash) || S.MuscleFollow.path(location.hash) || S.SoleSupport.path(location.hash) ? location.hash.slice(7) : [
               '#world/tract',
               '#world/chest',
               '#world/heart',
@@ -3701,8 +3720,10 @@
           if (!S.LiveMotionView.active(st)) command('mv-open');
           const motion = stage.liveState();
           const current = motion?.following?.key;
-          const split = system.endsWith('/layers');
-          const mode = split ? system.slice(0, -7) : system;
+          const structure = S.MotionCatalog?.path('#world/' + system);
+          const base = structure ? system.slice(0, -structure.length - 1) : system;
+          const split = base.endsWith('/layers');
+          const mode = split ? base.slice(0, -7) : base;
           if (!split && motion?.split) command('mv-split-off');
           if (mode === 'motion/compare/evidence') {
             if (!motion?.comparison?.evidence) command('mv-duo-study-open');
@@ -3719,7 +3740,12 @@
           } else if (!site && current) command('mv-unfollow');
           else if (!site && motion?.support) command('mv-foot-off');
           else if (!site && motion?.comparison) command('mv-duo-close');
-          if (split && !stage.liveState()?.split) command('mv-split');
+          if (split) {
+            const selected = stage.liveState()?.split;
+            if (structure) command('mv-split-site-' + structure);
+            else if (!selected) command('mv-split');
+            else if (selected.pin?.named) command('mv-split-clear');
+          }
         } else if (system === 'recovery') {
           if (!S.WalkReturnView.active(st)) command('rt-open');
         } else if (system === 'void') {

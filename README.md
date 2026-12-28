@@ -6,6 +6,8 @@
 
 **[걸으면서 근육과 뼈를 겹쳐 보기](https://yj-yu.github.io/human-worldmodel/#world/motion/layers)** · `시속 5km로 5분 걷고 근육과 뼈 비교해줘`를 입력하세요. 경계를 밀거나 어깨를 짚어 따라가 보세요. [두 전신 분할](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/layers) · [조작과 해석](docs/100-motion-layers.md)
 
+**[움직이는 몸에서 부위 찾기](https://yj-yu.github.io/human-worldmodel/#world/motion/layers/FJ3147)** · `오른쪽 콩팥을 따라가 줘`로 먼저 열어 보세요. 이름이나 FMA 번호를 검색해 구조를 분리할 수 있습니다. [두 몸의 오른쪽 대퇴골](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/layers/FJ3365)
+
 **[실측 집단과 보행 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare/evidence)** · `보행 실측 비교 보여줘`로 연 뒤 3.22 km/h와 4.83 또는 5.63 km/h에서 두 몸의 심박·걸음·산소 섭취를 비교하세요. [연구 초안 32](https://yj-yu.github.io/human-worldmodel/research/pace.html)에 실제 관찰값과 모형의 오차를 공개했습니다.
 
 **[두 전신 비교](https://yj-yu.github.io/human-worldmodel/#world/motion/compare)** · `시속 5km로 5분 걷고 휴식과 비교해줘`를 입력하세요. 두 몸을 함께 돌려 보거나 B의 속도만 바꿔 심박, 걸음 수, 혈당 차이를 확인하세요. [비교 방법과 한계](docs/99-motion-compare.md)

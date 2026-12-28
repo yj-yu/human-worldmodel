@@ -125,7 +125,7 @@
         deform(vertices, surface.vertices, offsets, i, chest);
         const mesh = actor ? skin(surface, actor, pump, 0, weights, cache, pose, colors, rgb) : surface;
         projectVertices(mesh, points, f, actor ? 0 : pump, 0, state.plane, 0, state.footScan, vertices);
-        rasterize(mesh, points, width, height, buffer);
+        rasterize(mesh, points, width, height, buffer, true, null, false, null, null, state.pane);
       }
       const pixels = new Uint8ClampedArray(width * height * 4),
         ids = new Uint16Array(width * height);
@@ -172,6 +172,7 @@
     scene.state.muscleOnly = s.muscleOnly || 0;
     scene.state.footScan = s.footScan || 0;
     scene.state.layerSplit = s.layerSplit;
+    if (s.layerSplit?.only) scene.state.pane = S.Body.splitBounds(s.layerSplit, frame.width, frame.height);
     scene.stamp += JSON.stringify([
       s.motionView,
       s.leftBladder,

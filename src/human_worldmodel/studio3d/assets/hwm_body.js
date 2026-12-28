@@ -285,6 +285,13 @@
     const base = visibleLayers(s.levels);
     return s.layerSplit ? base | visibleLayers(s.layerSplit.levels) : base;
   }
+  // Pixel-centre test shared by the two compositors, picking and the
+  // moving preview. A positive ID isolates the near (left/top) pane.
+  function splitBounds(split, w, h) {
+    const column = split?.axis === 'x' ? Math.ceil(w * split.at - 0.5) : w;
+    const row = split?.axis === 'y' ? Math.ceil(h * split.at - 0.5) : h;
+    return [split?.only || 0, column, row];
+  }
   function visibleLayers(levels) {
     return levels.reduce((mask, v, i) => (v ? mask | (1 << i) : mask), 1);
   }
@@ -421,6 +428,7 @@
     // Actual framebuffer coordinates and signed camera depth in metres.
     uniform vec4 uAperture;
     uniform float uKeep;
+    uniform vec3 uPartClip;
     uniform bool uRegional;
     ${lumen ? S.VoidMesh.declarations : ''}
     ${S.ThermalMesh?.tag ?? ''}
@@ -443,6 +451,10 @@
                      mix(hash(cell+vec3(0,1,1)),hash(cell+vec3(1,1,1)),d.x),d.y),d.z);
     }
     void main(){
+      if(uPartClip.x!=0.&&part!=abs(uPartClip.x)){
+        bool farPane=gl_FragCoord.x>=uPartClip.y||gl_FragCoord.y<uPartClip.z;
+        if(farPane==(uPartClip.x<0.))discard;
+      }
       float scopeInset=0.;
       if(uAperture.z>0.&&part!=uKeep){
         scopeInset=1.-length(gl_FragCoord.xy-uAperture.xy)/uAperture.z;
@@ -1449,6 +1461,7 @@
           mask,
           s.plane,
           s.aperture,
+          s.layerSplit?.only ? splitBounds(s.layerSplit, w, h) : null,
           animated,
           s.chest?.shown,
           s.diaphragmOnly,
@@ -1503,6 +1516,8 @@
         if (ap) gl.uniform4f(mesh.uAperture, ap[0], h - ap[1], ap[2], ap[3]);
         else gl.uniform4f(mesh.uAperture, 0, 0, 0, 0);
         gl.uniform1f(mesh.uKeep, ap?.[4] ?? 0);
+        const [only, column, row] = splitBounds(s.layerSplit, w, h);
+        gl.uniform3f(mesh.uPartClip, only, column, h - row);
         if (s.voidFrame) {
           gl.uniform4fv(mesh.uOutlet, s.voidFrame.motion);
           gl.uniform4fv(mesh.uLumen, s.voidFrame.lens);
@@ -1619,9 +1634,8 @@
         if (split) {
           // The same test at pixel centres is used for picking and CPU
           // rendering. Framebuffer Y is bottom-up in WebGL.
-          const across = split.axis === 'x';
-          const at = Math.ceil((across ? w : h) * split.at - 0.5);
-          gl.uniform4f(mix.uSplit, across ? at : w, across ? h : at, +outerSkin(s, split.levels), +split.reveal);
+          const [, xCut, yCut] = splitBounds(split, w, h);
+          gl.uniform4f(mix.uSplit, xCut, yCut, +outerSkin(s, split.levels), +split.reveal);
           gl.uniform4fv(mix.uAlternate, split.levels);
         } else gl.uniform4f(mix.uSplit, w, h, 0, 0);
         gl.uniform1fv(mix.uEffects, s.effects);
@@ -1862,7 +1876,7 @@
     }
   }
 
-  function rasterize(layer, p, w, h, { depth, ids, rgba }, clear = true, site = null, regional = false, ap = null, hit = null) {
+  function rasterize(layer, p, w, h, { depth, ids, rgba }, clear = true, site = null, regional = false, ap = null, hit = null, pane = null) {
     if (clear) ids.fill(0);
     const faces = layer.indices,
       v = layer.vertices;
@@ -1909,6 +1923,9 @@
         ib = faces[k + 1] * 12,
         ic = faces[k + 2] * 12;
       const cut = ap && (v[ia + 10] & 4095) !== ap[4];
+      const masked = pane && (v[ia + 10] & 4095) !== Math.abs(pane[0]);
+      if (masked && (pane[0] > 0 ? right < pane[1] && bottom < pane[2] : left >= pane[1] || top >= pane[2]))
+        continue;
       const measure = site != null && v[ia + 10] >> 12 >= 18;
       let ha, hb, hc, aa;
       if (measure) {
@@ -1931,6 +1948,9 @@
             if ((f < 0 && dv <= 0) || (g < 0 && dw <= 0)) break;
             continue;
           }
+          // Clip before the depth test. Otherwise a superficial tissue
+          // could hide a selected structure in the very same layer.
+          if (masked && (u >= pane[1] || j >= pane[2]) === (pane[0] < 0)) continue;
           const d = e * z + f * p[b + 2] + g * p[c + 2];
           if (ids[t] && d <= depth[t]) continue;
           let light = 1;
@@ -2356,6 +2376,7 @@
           mask,
           s.plane,
           s.aperture,
+          s.layerSplit?.only ? splitBounds(s.layerSplit, w, h) : null,
           refined,
           animated,
           s.chest?.shown,
@@ -2463,6 +2484,7 @@
           !!s.regional,
           s.aperture,
           capture,
+          s.layerSplit?.only ? splitBounds(s.layerSplit, w, h) : null,
         );
         // Follow the posed normals while keeping material coordinates in
         // bind space. Otherwise muscle grain swims as the leg swings.
@@ -2825,6 +2847,7 @@
     create,
     anatomy,
     partRanges,
+    splitBounds,
     frame,
     detailView,
     wave,

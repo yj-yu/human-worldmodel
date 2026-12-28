@@ -3735,6 +3735,73 @@ def test_world_layers_move_the_divider_and_follow_a_selected_structure(staged_pa
     assert not [u for u in requests if not u.startswith(f"blob:{base}")]
 
 
+def test_world_finds_and_isolates_anatomy_without_resetting_the_day(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1472, "height": 942})
+    pair = base + "#world/motion/compare/layers"
+    page.goto(pair + "/FJ3147", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    api = "__HWM_STUDIO_API__.world.diagnostics().liveMotion"
+    page.wait_for_function(api + "?.split?.pin?.key === 'FJ3147'")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+
+    def live():
+        return page.evaluate(api)
+
+    def pin():
+        return live()["split"]["pin"]
+
+    def tap(key):
+        page.locator(f'#hwm-world [data-w="mv-{key}"]:visible').first.click()
+
+    assert page.url == pair + "/FJ3147"
+    assert pin()["side"] == "first" and pin()["follow"]
+    tap("duo-at-run")
+    before = live()["comparison"]
+    tap("split-swap")
+    assert pin()["side"] == "second"
+    page.locator("#wmv-split-1").press("Home")
+    assert live()["split"]["at"] == 0
+    tap("split-solo")
+    assert pin()["side"] is None
+    tap("split-find")
+    query = page.locator("#wms-query")
+    query.fill("missing structure")
+    assert page.locator("#wms-hits [role=option]").count() == 0
+    query.press("Escape")
+    assert query.is_hidden() and pin()["key"] == "FJ3147"
+    tap("split-find")
+    query.fill("FMA13884")
+    query.press("Enter")
+    assert pin()["key"] == "FJ2428"
+    assert page.url == pair + "/FJ2428"
+    assert live()["comparison"] == before
+    page.set_viewport_size({"width": 320, "height": 712})
+    tap("split-find")
+    query.fill("홍채")
+    query.press("ArrowDown")
+    query.press("Enter")
+    assert pin()["key"] == "FJ1348" and "홍채" in pin()["ko"]
+    assert live()["comparison"] == before
+    for sel in (".wmv-top", "#wms-tools"):
+        assert page.locator(sel).evaluate("el=>el.scrollWidth<=el.clientWidth+1 && el.clientWidth>0")
+    tap("split-clear")
+    assert page.url == pair and pin() is None
+    page.set_viewport_size({"width": 1472, "height": 942})
+    tap("back")
+    page.fill("#w-prompt", "시속 5km로 5분 걷고 두 전신에서 오른쪽 대퇴골을 따라가 줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function(api + "?.split?.pin?.key === 'FJ3365'")
+    assert page.url == pair + "/FJ3365"
+    assert live()["seconds"] == 294
+    assert live()["comparison"]["option"] == {"kind": "walk", "amount": 3.5}
+    assert not [u for u in requests if not u.startswith(f"blob:{base}")]
+
+
 def test_world_treadmill_study_uses_a_local_clock_and_a_separate_reference_group(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

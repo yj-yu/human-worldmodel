@@ -59,6 +59,7 @@
      ${Split.tools(t, button, ic)}
      <div id="wmv-field">
        ${Split.overlay(t)}
+       ${S.MotionCatalog.panel(t, button, ic)}
        ${Compare.overlay(t)}
        ${F.overlay(t, button, ic)}
        ${U.overlay(t, button, ic)}
@@ -141,6 +142,7 @@
     const sole = U.create(host, t);
     const duo = Compare.create(host, st);
     const divider = Split.create(host, t);
+    const finder = S.MotionCatalog.create(root, t, (key) => actions.command('mv-split-site-' + key));
     let previousFraming = null;
     function frameSelection() {
       if (divider.tracked()) {
@@ -279,6 +281,7 @@
       follow.set(null);
       sole.set(null);
       duo.clear();
+      finder.close();
       divider.set(null);
       fit();
       init(event, here?.seconds);
@@ -326,6 +329,7 @@
       }
       root.hidden = board.hidden = true;
       duo.clear();
+      finder.close();
       divider.set(null);
       previousFraming = null;
       follow.set(null);
@@ -727,9 +731,24 @@
         follow.set(null);
         sole.set(null);
       }
+      finder.close();
       divider.set(on ? Split.initial(layer) : null);
       frameSelection();
       if (recenter) fit();
+      sceneKey = '';
+      actions.layersChanged();
+    }
+    function focusPart(key) {
+      const part = B.anatomy().ranges.get(key);
+      if (!part) return;
+      st.motion = false;
+      if (!divider.active()) split(true);
+      const restore = finder.visible();
+      finder.close(restore);
+      divider.set(Split.locate(part));
+      frameSelection();
+      const site = S.DepthCatalog.preset(part);
+      Object.assign(st.view, { yaw: site.yaw, pitch: -0.04, x: 0, y: 0, zoom: 1 });
       sceneKey = '';
       actions.layersChanged();
     }
@@ -880,9 +899,15 @@
       else if (k === 'back') actions.command('preset-state');
       else if (k === 'wide') actions.command('expand');
       else if (k === 'split' || k === 'split-off') split(k === 'split');
+      else if (k === 'split-find' && divider.active()) {
+        st.motion = false;
+        finder.toggle();
+      } else if (k === 'split-dismiss') finder.close(true);
+      else if (k.startsWith('split-site-')) focusPart(k.slice('split-site-'.length));
       else if (k.startsWith('split-') && divider.command(k)) {
         frameSelection();
         sceneKey = '';
+        if (k === 'split-clear' || k === 'split-focus') actions.layersChanged();
       } else if (k === 'duo-study-open') enterStudy();
       else if (k === 'duo-evidence') {
         if (originalDay) {
@@ -939,8 +964,11 @@
     function pick(p) {
       if (divider.active()) {
         st.motion = false;
+        finder.close();
+        const wasTracking = !!divider.tracked();
         divider.pick(p);
         frameSelection();
+        if (wasTracking) actions.layersChanged();
         sceneKey = '';
         return;
       }
@@ -1001,6 +1029,7 @@
           : null,
       bodyAt: () => false,
       center: (p) => p?.bounds?.center,
+      tracking: divider.tracked,
       foot: sole.side,
       pose: () => row?.pose ?? null,
       annotate,

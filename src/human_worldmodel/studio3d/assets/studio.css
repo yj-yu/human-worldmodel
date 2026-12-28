@@ -73540,7 +73540,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 :is(#wcmp-panels,#wcmp-board){--cmp-a:#6af0d3;--cmp-b:#ffbd77;--cmp-rule:#284354}
 #hwm-world #wmv-layers [data-w=mv-duo]{color:#b4dcff;border-color:#3d6179;background:#163049;gap:4px}
 #hwm-world #wmv-layers [data-w=mv-duo][aria-pressed=true]{color:#061e29;background:#9ad6ff;border-color:#9ad6ff}
-#w-move[data-duo=true] #wmv-field>:not(#wcmp-panels,#wms-lines),
+#w-move[data-duo=true] #wmv-field>:not(#wcmp-panels,#wms-lines,#wms-search),
 #w-moveBoard[data-duo=true]>:not(#wcmp-board){display:none!important}
 #wcmp-panels{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;isolation:isolate}
 .wcmp-divide{
@@ -73815,4 +73815,66 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #wms-tools{padding-block:0}
  .wms-rule span{width:30px;height:20px}
  #wms-lines[data-axis=x] .wms-rule span{top:11px}
+}
+
+/* Search and single-structure reveal on the moving body. */
+#w-move:not([data-split=true]) [data-w=mv-split-find],
+#w-move[data-split=true] .wmv-top>b{display:none}
+#hwm-world #w-move .wmv-top [data-w=mv-split-find]{
+ flex-shrink:0;color:#91f7e3;gap:6px;border-color:#356463;background:#0f2c35;font-size:12px;margin-right:auto;white-space:nowrap
+}
+#hwm-world #w-move .wmv-top [data-w=mv-split-find][aria-expanded=true]{
+ color:#071817;background:#84eace
+}
+#wms-search{
+ pointer-events:auto;position:absolute;z-index:6;top:4px;left:2%;max-height:calc(100% - 7px);width:min(480px,96%);
+ display:flex;flex-flow:column;gap:6px;padding:10px;border-radius:16px;
+ border:1px solid #4d7d8e;background:linear-gradient(146deg,#122c40fc,#081620fc);box-shadow:0 8px 35px #010712a6;
+ text-align:left;line-height:1.3
+}
+#wms-search header{display:flex;align-items:center;gap:9px;color:#8beada}
+#wms-search header>svg{margin-left:6px;flex-shrink:0}
+#hwm-world #wms-search button{padding:6px;min-width:30px;min-height:32px;flex-shrink:0}
+#hwm-world #wms-query{
+ flex:1;min-width:0;font-size:14px;line-height:1.2;height:35px;padding:4px 9px;
+ color:#f3faff;background:#091824;border:1px solid #42667d;border-radius:8px
+}
+#hwm-world #wms-query::placeholder{color:#b1c7d6}
+#hwm-world #wms-query:focus{outline:#70dfcd solid 1px;outline-offset:0}
+#hwm-world #wms-search small{font-size:12px;font-weight:500;line-height:1.3;color:#a8c7da}
+#wms-count{padding:3px 5px;font-size:12px}
+#wms-hits{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y}
+#wms-hits [role=option]{
+ display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 9px;
+ color:#eafbff;border-radius:9px;cursor:pointer;border:1px solid transparent
+}
+#wms-hits [role=option]:hover{background:#204253}
+#wms-hits [role=option][aria-selected=true]{border-color:#62cab6;background:#19444b}
+#wms-hits [role=option] span{min-width:0}
+#hwm-world #wms-hits b,#hwm-world #wms-hits small{
+ display:block;line-height:1.32;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px
+}
+#hwm-world #wms-hits b{font-size:14px;color:#f0f9ff}
+#hwm-world #wms-hits code{font-size:12px;color:#9cebd3;text-align:right;flex-shrink:0;background:none;padding:0}
+@container(max-width:610px){
+ #hwm-world #w-move .wmv-top [data-w=mv-split-find] span{display:none}
+ #wms-pin em{display:none}
+}
+@container(max-width:460px){
+ #wms-search{left:1%;width:98%;padding:7px;gap:3px}
+ #wms-search header{gap:5px}
+ #wms-search header>svg{display:none}
+ #hwm-world #wms-query{font-size:16px}
+ #wms-hits [role=option]{gap:6px;padding:6px 7px}
+ #hwm-world #wms-hits code,#hwm-world #wms-hits small{font-size:11px}
+ #hwm-world #w-move:has(#wms-pin:not([hidden])) .wmv-top{padding-inline:2px;gap:3px}
+ #hwm-world #w-move:has(#wms-pin:not([hidden])) .wmv-top>button{min-width:24px;padding-inline:3px}
+ #wms-pin{gap:3px}
+}
+@container(max-height:365px){
+ #wms-search{gap:1px;padding:5px;border-radius:10px}
+ #wms-count{font-size:11px;padding:0 4px}
+ #hwm-world #wms-query{height:28px}
+ #hwm-world #wms-search button{min-height:26px;padding-block:3px}
+ #wms-hits [role=option]{padding:3px 6px}
 }
