@@ -169,7 +169,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "nocturnal.html", reports / "daytime.html", reports / "achilles.html",
         reports / "hand.html", reports / "oxygen.html", reports / "thermal.html",
         reports / "scapula.html", reports / "void.html", reports / "gas.html",
-        reports / "clamp.html", reports / "tracer.html", reports / "index.html",
+        reports / "clamp.html", reports / "tracer.html", reports / "recovery.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -3621,6 +3621,7 @@ def test_world_recovery_has_its_own_clock_and_never_fits_on_the_readings(staged_
     tap("rt-study")
     assert page.locator("#wrt-study table:visible").count() == 2
     assert page.locator("#wrt-study details table").count() == 2
+    assert page.locator('#wrt-study a[href="./research/recovery.html"]').is_visible()
     tap("rt-view")
     assert view()["view"] == "heart"
     tap("rt-view")

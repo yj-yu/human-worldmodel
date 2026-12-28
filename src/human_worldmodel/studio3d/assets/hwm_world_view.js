@@ -1158,6 +1158,7 @@
   function research(t, topic = '') {
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
+      recovery: ['recovery.html', t('보행 후 회복 연구', 'Recovery study')],
       tracer: ['tracer.html', t('혈장 표식 연구', 'Plasma tracer study')],
       clamp: ['clamp.html', t('요당 보정 연구', 'Excretion study')],
       gas: ['gas.html', t('호흡교환율 연구', 'Exchange ratio study')],

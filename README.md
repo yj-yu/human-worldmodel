@@ -4,7 +4,7 @@
 
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
-**[운동 후 두 회복 곡선](https://yj-yu.github.io/human-worldmodel/#world/recovery)** · `시속 5km로 5분 걷고 회복 비교`를 입력하세요. 심박과 산소 섭취량을 바꿔 두 심장을 함께 돌려 보고, 다른 보행 자료에서 예측이 얼마나 맞았는지 확인하세요. [관측값을 넣는 법과 검증 범위](docs/94-recovery.md)
+**[운동 후 두 회복 곡선](https://yj-yu.github.io/human-worldmodel/#world/recovery)** · `시속 5km로 5분 걷고 회복 비교`를 입력하세요. 심박과 산소 섭취량을 바꿔 두 심장을 함께 돌려 보고, 다른 보행 자료에서 예측이 얼마나 맞았는지 확인하세요. [관측값을 넣는 법과 검증 범위](docs/94-recovery.md) · [한영 연구 초안](https://yj-yu.github.io/human-worldmodel/research/recovery.html)
 
 **[전신 깊이 탐색](https://yj-yu.github.io/human-worldmodel/#world/depth)**에서 가슴 한 점을 누르고 피부에서 심실 벽까지 어떤 구조가 보이는지 살펴보세요. **한 주기 비교**로 수축 전후의 심장이나 들숨과 날숨의 폐를 겹쳐 보세요. [방광](https://yj-yu.github.io/human-worldmodel/#world/depth/FJ3149)에서 배뇨 전후의 양과 농도를 비교하거나 [콩팥](https://yj-yu.github.io/human-worldmodel/#world/depth/FJ3147)으로 이동해 같은 시각의 재흡수를 열 수 있습니다. 거리는 기준 모형에서 계산합니다. [사용법과 측정 한계](docs/91-depth.md)
 

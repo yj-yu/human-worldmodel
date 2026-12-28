@@ -109,6 +109,10 @@ Weight u on [1.5, 2.5] proportionally to z^u. Then A A'' / A'² equals E[u(u −
 
 The display scales were 5 bpm and 1.5 mL/kg/min. They have no diagnostic meaning. Matching summaries do not imply identical per-bout corrections. An independent implementation integrated 513 rates by 32-point quadrature and optimized nonnegative amplitudes by linear programming. Across all 102 pairs in each channel, the largest absolute discrepancies for either mixture calculation were below 0.0001 in the respective units. A discrete single-rate search differed by at most 0.078 bpm or 0.019 mL/kg/min, within its finite grid tolerance.
 
+## Read and reproduce the report
+
+[Read the bilingual research draft](../../docs/research/recovery.html) or [compare the same rules in 3D](https://yj-yu.github.io/human-worldmodel/#world/recovery). The article uses only frozen aggregate results. Select either dataset and any of the three windows to compare both error and signed bias. Its print view fixes the primary transfer window at 60 s. Run `python tools/evidence/recovery_paper.py --write` to rebuild, or use `--check` to verify it.
+
 ## Reproduce
 
 Obtain the matching files `lateral.json` and `walk.json` in a folder outside the repository following [the original download instructions](GAS_EXCHANGE.md). The reader verifies the release digests and units. The main analysis needs the development dependencies. The separate finite-grid check additionally uses SciPy from the optional biomechanics dependencies.

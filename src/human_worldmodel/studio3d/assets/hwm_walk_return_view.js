@@ -114,7 +114,7 @@
      <p id="wrt-provenance"></p><div id="wrt-limits" aria-live="polite"></div>
      <p class="wrt-note">${t('곡선의 적합성을 보는 계산입니다. 측정기 오차나 질환을 판정하지 않습니다. 닫으면 입력값이 지워집니다.', 'This checks compatibility, not sensor accuracy or disease. Closing clears these entries.')}</p>
    </div>
-   <div id="wrt-study" hidden>${P.evidence(t)}</div>`;
+   <div id="wrt-study" hidden>${S.WorldView.research(t, 'recovery')}${P.evidence(t)}</div>`;
   }
   function create(host, st, actions) {
     const { t, at, eventName } = st.l;
