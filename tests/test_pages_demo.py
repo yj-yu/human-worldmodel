@@ -198,6 +198,9 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         assert sources[f"hwm_glut3{suffix}.js"].startswith("hwm_pack_")
     for suffix in ("volume", "mri", "mesh", "cast", "gpu"):
         assert sources[f"hwm_neuro_{suffix}.js"] == "hwm_micro_geometry.js"
+    for suffix in ("builder", "marks", "view", "input", "response", "plot", "files", "markup", "signals", "lab"):
+        assert sources[f"hwm_neuro_{suffix}.js"].startswith("hwm_pack_")
+    assert sources["hwm_neuro_study_data.js"].startswith("hwm_tables_")
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
                  "hwm_sole_data.js", "hwm_sole_predict_data.js", "hwm_sway_tasks.js"):
@@ -5646,6 +5649,95 @@ def test_liver_sites_micrographs_and_protein_edits_preserve_meals_and_specimens(
               });
         }""")
     assert not requests
+
+
+def test_brain_mri_sections_and_response_share_coordinates_and_keep_day_private(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/brain/slices", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#w-brain[data-primary="0"][data-quality="full"]')
+    stats = "__HWM_STUDIO_API__.world.diagnostics()"
+    assert page.evaluate(stats + ".bodyFrames") == 0
+    assert page.evaluate(stats + ".brainFrames") > 0
+    original = page.evaluate(stats + ".minute")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+
+    def attr(k):
+        return page.get_attribute("#w-brain", "data-" + k)
+
+    def button(k):
+        return page.locator(f'#w-brain [data-nr="{k}"]')
+
+    def press(k):
+        button(k).click()
+
+    def export(k):
+        with page.expect_download() as saved:
+            press(k)
+        with saved.value.path().open(encoding="utf-8", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    def set_slider(key, n):
+        page.locator("#nr-" + key).evaluate(
+            "(e,n)=>{e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}))}", n
+        )
+
+    assert attr("point") == "0,-82,13"
+    page.press('[data-nr-screen="0"]', "ArrowRight")
+    assert attr("point") == "0,-83,13"
+    press("centre")
+    press("cut")
+    assert attr("primary") == "3" and attr("cut") == "true"
+    side = attr("side")
+    press("flip")
+    assert attr("side") != side
+    press("axis-2")
+    set_slider("coord", 27)
+    assert attr("point") == "0,-82,27"
+    press("layer-wm")
+    page.wait_for_selector('#w-brain[data-layer="wm"][data-quality="full"]')
+    assert int(attr("faces")) > 600_000
+    press("anatomy")
+    assert page.input_value("#nr-x2") == "27"
+    press("study")
+    assert page.input_value("#nr-group") == "t1d"
+    assert "0.2732" in page.inner_text("#nr-row-lag")
+    page.select_option("#nr-group", "week12")
+    assert page.is_visible("#nr-visit") and page.input_value("#nr-scale") == "printed"
+    page.select_option("#nr-scale", "times10")
+    page.select_option("#nr-match", "split")
+    rows = export("study-csv")
+    assert len([r for r in rows if r["series"] == "mrs"]) == 13
+    matches = [r for r in rows if r["series"] == "matched"]
+    assert len(matches) == 12 and matches[0]["mrs_minutes"] == "5+10"
+    press("day")
+    baseline = page.inner_text("#nr-change")
+    page.click("#nr-fit summary")
+    set_slider("gain", 0)
+    assert page.inner_text("#nr-change") == "0.000" != baseline
+    press("restore")
+    assert page.inner_text("#nr-change") == baseline
+    set_slider("minute", 70)
+    press("plasma")
+    assert "09:10" in page.inner_text("#pm-when")
+    page.click('#w-plasma [data-pm="plus"]')
+    page.click('#w-plasma [data-pm="brain"]')
+    assert page.input_value("#nr-minute") == "71"
+    assert attr("point") == "0,-82,27" and attr("layer") == "wm"
+    assert page.evaluate(stats + ".minute") == original
+    assert page.evaluate(stats + ".bodyFrames") == 0
+    day = export("day-csv")
+    assert len(day) == 361 and day[71]["selected"] == "1"
+    assert float(day[0]["change_mmol_l"]) == 0
+    assert float(day[71]["plasma_mg_dl"]) == pytest.approx(float(page.inner_text("#nr-mg")), abs=0.051)
+    assert not requests
+    press("apply")
+    page.wait_for_function(stats + ".minute === 71 && " + stats + ".bodyFrames > 0")
+    assert page.evaluate(stats + ".metric") == "glucose" and not requests
 
 
 def test_glut3_distances_contacts_and_plasma_roundtrip_offline(staged_page):

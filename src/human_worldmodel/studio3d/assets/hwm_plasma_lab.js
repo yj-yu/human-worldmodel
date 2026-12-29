@@ -90,6 +90,7 @@
       <p class="pm-notice">${t('20–600 mg/dL 범위에서 분자 표시만 조절합니다. 시간을 바꾸면 전신 값으로 돌아갑니다.', 'Enter 20–600 mg/dL to change the sample. Move the timeline to restore the simulation.')}</p>
      </div>
      <div id="pm-food"></div>
+     <div class="pm-actions" id="pm-brain-link">${btn('brain', t('뇌 MRI · 포도당 변화', 'Brain MRI · glucose change')+' →')}</div>
      <p class="pm-sub">${t('같은 양의 포도당이 들어와도 혈당과 요당은 시간과 몸 상태에 따라 달라집니다. 수치는 모의 결과입니다.', 'Blood and urine glucose depend on timing and body state even at the same intake. These values are simulated.')}</p>
    </section>`;
   }
@@ -115,7 +116,7 @@
     </section>`;
   }
 
-  function create(dialog, { t, at }, st, review, save, onFrame) {
+  function create(dialog, { t, at }, st, review, save, onFrame, links = {}) {
     const q = (s) => dialog.querySelector(s),
       el = (k) => q('#pm-' + k),
       act = (k) => q('[data-pm="' + k + '"]'),
@@ -131,7 +132,7 @@
       highest = glucose.indexOf(max(...glucose));
     const { samples } = ledger.renal;
     let tab = review ? 'study' : 'day',
-      minute = st.minute,
+      minute = links.brain?.minute ?? st.minute,
       manual = null,
       side = 50,
       scope = 'overall',
@@ -281,6 +282,7 @@
         if (document.activeElement !== el('value')) el('value').value = fmt(v, 2);
       }
       el('food').hidden = direct;
+      el('brain-link').hidden = direct || !links.onBrain;
       const s = samples.find((e) => e.at === minute);
       const item = (n, z, u) => `<div><span>${n}</span><b>${z} <i>${u}</i></b></div>`;
       el('food').innerHTML =
@@ -474,6 +476,7 @@
         return changeTab(tab === 'study' ? 'scores' : 'study');
       }
       if (k === 'glut3') return transporter();
+      if (k === 'brain') return links.onBrain?.(minute);
       if (k === 'png') return png();
       if (k === 'csv') return save(...exportTable());
       if (k.startsWith('side-')) {
@@ -529,6 +532,7 @@
       paint();
     });
     paint();
+    if (links.transporter) transporter();
     return {
       minute: () => minute,
       dispose() {

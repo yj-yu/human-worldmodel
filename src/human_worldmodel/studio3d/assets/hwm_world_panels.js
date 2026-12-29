@@ -94,6 +94,13 @@
     const observedKeys = Object.keys(D.readingLimits);
     const presentKeys = (points) => observedKeys.filter((key) => points.some((p) => Object.hasOwn(p, key)));
     let moleculeFrames = 0;
+    let brainFrames = 0;
+    function applyGlucoseTime(minute) {
+      close();
+      a.metric('glucose');
+      a.setTime(minute);
+      $('surface').focus({ preventScroll: true });
+    }
     const onMoleculeFrame = () => ++moleculeFrames;
     let studies,
       studyViewer = null,
@@ -885,6 +892,14 @@
         show(k, t('소장 융모와 흡수', 'Intestinal villi and uptake'), S.AbsorptionLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-absorption-dialog');
         studyViewer = S.AbsorptionLab.create(dialog, l, st, opts);
+      } else if (['brain-lab', 'brain-slice-lab', 'brain-study-lab'].includes(k)) {
+        show(k, t('뇌 · MRI와 포도당 반응', 'Brain · MRI and glucose response'), S.NeuroLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'nr-dialog');
+        studyViewer = S.NeuroLab.create(dialog.querySelector('#w-brain'), l, st, {
+          start: { review: k === 'brain-study-lab', slices: k === 'brain-slice-lab', ...data },
+          save, onFrame: () => ++brainFrames, onApply: applyGlucoseTime,
+          onPlasma: (brain, transporter) => open('plasma-lab', { brain, transporter }),
+        });
       } else if (['glut3-lab', 'glut3-site-lab', 'glut3-density-lab', 'glut3-pair-lab'].includes(k)) {
         show(k, t('GLUT3 · 포도당 수송체', 'GLUT3 · Glucose transporter'), S.Glut3Lab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'g3-dialog');
@@ -897,7 +912,9 @@
       } else if (k === 'plasma-lab' || k === 'appearance-lab') {
         show(k, t('혈장 속 포도당', 'Glucose in plasma'), S.PlasmaLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'pm-dialog');
-        studyViewer = S.PlasmaLab.create(dialog, l, st, k === 'appearance-lab', save, onMoleculeFrame);
+        studyViewer = S.PlasmaLab.create(dialog, l, st, k === 'appearance-lab', save, onMoleculeFrame, {
+          ...data, onBrain: (minute) => open('brain-lab', { ...data?.brain, minute }),
+        });
       } else if (k === 'pathway-lab') {
         show(k, t('포도당의 이동', 'Glucose pathways'), S.PathwayLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-pathway-dialog');
@@ -1088,11 +1105,7 @@
       if (k === 'dismiss' || k === 'home-return') dismiss();
       else if (active === 'pathway-lab' && k === 'appearance-lab') open(k);
       else if ((active === 'plasma-lab' || active === 'appearance-lab') && k === 'plasma-time') {
-        const minute = studyViewer.minute();
-        close();
-        a.metric('glucose');
-        a.setTime(minute);
-        $('surface').focus({ preventScroll: true });
+        applyGlucoseTime(studyViewer.minute());
       } else if (active === 'liquid-lab' && k === 'liquid-csv')
         save(studyViewer.records(), 'simulated-liquid-order.csv');
       else if (active === 'absorption-lab' && k === 'va-csv')
@@ -1503,6 +1516,7 @@
     return {
       open, close, dismiss, command, refresh, packChange, file, input, error, walking,
       moleculeFrames: () => moleculeFrames,
+      brainFrames: () => brainFrames,
     };
   }
   S.WorldPanels = Object.freeze({ create, csv, save });

@@ -2084,9 +2084,10 @@
       makePins,
       info: () => ({
         ...body.info(),
-        frames: body.info().frames + gas.frames() + liver.frames() + tubule.frames() + (actions.moleculeFrames?.() || 0),
+        frames: body.info().frames + gas.frames() + liver.frames() + tubule.frames() + (actions.moleculeFrames?.() || 0) + (actions.brainFrames?.() || 0),
         bodyFrames: body.info().frames,
         moleculeFrames: actions.moleculeFrames?.() || 0,
+        brainFrames: actions.brainFrames?.() || 0,
         paired: st.pair,
         tract: flow.info(),
         digest: digestion.info(),

@@ -124,7 +124,7 @@
       color: '#8ce4c6',
     },
   ];
-  const lab = (id) => id === 'glut3-lab' || id === 'plasma-lab' || id === 'liquid-lab' || id === 'absorption-lab' || id === 'rhythm-lab' || id === 'timeline-lab' || id === 'intake-lab' || id === 'wrist-forecast' || id === 'wrist-lab' || id === 'prior-lab' || id === 'challenge-lab' || id === 'observer-lab' || id === 'humet-lab' || id === 'breaks-lab' || items.some((entry) => entry.id === id);
+  const lab = (id) => ['brain-lab', 'brain-slice-lab', 'brain-study-lab'].includes(id) || id === 'glut3-lab' || id === 'plasma-lab' || id === 'liquid-lab' || id === 'absorption-lab' || id === 'rhythm-lab' || id === 'timeline-lab' || id === 'intake-lab' || id === 'wrist-forecast' || id === 'wrist-lab' || id === 'prior-lab' || id === 'challenge-lab' || id === 'observer-lab' || id === 'humet-lab' || id === 'breaks-lab' || items.some((entry) => entry.id === id);
   const image = ({ id }) => `<img alt="" draggable="false" src="${S.LabArt[id]}" />`;
   function links(t, at) {
     return `<div class="w-lab-links wl-${at}">${items
@@ -186,6 +186,7 @@
      ${V.btn('rhythm-lab', t('걸음과 호흡 (Shift+B)', 'Walking and breathing (Shift+B)'), V.icon('lungs',15)+t('걸음과 호흡','Walk & breathe')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+B"')}
      ${V.btn('timeline-lab', t('상태 갱신과 두 시간 예측 (Shift+P)', 'State updates and forecasts (Shift+P)'), V.icon('pulse',15)+t('상태 갱신','State updates')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+P"')}
      ${V.btn('liquid-lab',t('두 속도의 순서와 혈당 예측','Compare two orders of transport'),V.icon('stomach',15)+t('위와 소장 학습','Fit liquid rates')+V.icon('more',13),'w-inline')}
+     ${V.btn('brain-lab', t('뇌의 조직과 포도당 변화', 'Brain anatomy and glucose change'), V.icon('lens',15)+t('뇌 MRI','Brain MRI')+V.icon('more',13),'w-inline')}
      ${V.btn('plasma-lab', t('혈장 속 포도당과 농도', 'Glucose in plasma'), V.icon('lens',15)+t('혈장 포도당','Plasma glucose')+V.icon('more',13),'w-inline')}
      ${V.btn('glut3-lab', t('포도당 수송체와 결합 자리', 'Glucose transporter and binding site'), V.icon('lens',15)+t('GLUT3 수송체','GLUT3')+V.icon('more',13),'w-inline')}
      ${V.btn('absorption-lab',t('소장 융모와 흡수 (Shift+D)','Intestinal villi and uptake (Shift+D)'),V.icon('lens',15)+t('소장 융모','Intestinal villi')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+D"')}

@@ -459,6 +459,7 @@
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('body-digest', st.preset === 'digest' ? t('전신 복원', 'Reset view') : t('전신에서 소화와 흡수 보기', 'Digestion in the body'), icon('meal', 16) + '<span>' + (st.preset === 'digest' ? t('전신', 'Body') : t('소화·흡수', 'Digestion')) + '</span>', 'w-text-button') : ''}
       ${['bladder', 'voided', 'glucoseLoss', 'diuresis', 'retained', 'water'].includes(k) ? btn('body-tract', st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('전신 비뇨기 보기', 'Urinary tract in body'), icon('group', 16) + '<span>' + t('전신 비뇨기', 'Urinary tract') + '</span><b>' + (st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('용량과 배뇨', 'Filling & voiding')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('ol-open', t('이 식사의 포도당을 전신에서 추적', 'Follow glucose from one meal'), icon('glucose',16) + '<span>' + t('식사 표식', 'Meal tracer') + '</span><b>' + t('혈액 · 소변', 'Blood · urine') + '</b>' + icon('more',14), 'w-lv-open') : ''}
+      ${k === 'glucose' ? btn('brain-lab', t('표준 MRI와 뇌 포도당 반응', 'Brain MRI and glucose response'), icon('lens', 16) + '<span>' + t('뇌 MRI', 'Brain MRI') + '</span><b>' + t('포도당 반응', 'Glucose response') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'glucoseLoss'].includes(k) ? btn('plasma-lab', t('혈장 속 포도당 분자', 'Glucose molecules in plasma'), icon('lens', 16) + '<span>' + t('혈장 확대', 'Plasma') + '</span><b>' + t('혈당 · 분자 수', 'Glucose · count') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('hv-open', t('간소엽의 단백질 분포와 글리코겐 변화', 'Liver proteins and glycogen changes'), icon('lens', 16) + '<span>' + t('간소엽', 'Liver') + '</span><b>' + t('간세포 · 당 저장', 'Cells · Glycogen') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('tu-open', t('근위세뇨관과 포도당 재흡수', 'Proximal tubule and glucose return'), icon('lens', 16) + '<span>' + t('세뇨관', 'Renal tubule') + '</span><b>' + t('재흡수 · SGLT2', 'SGLT2') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -1036,6 +1037,9 @@
     ['state', ['hv-open','hv-vessels'], '간혈류|간혈관|간소엽혈관|간의혈관|문맥가지|간소엽문맥|hepatic vessels|portal triad|portal branch|liver blood flow'],
     ['state', ['hv-open','hv-sinusoid'], '간굴모세혈관|굴모세혈관|간굴혈관|간미세혈관|간유동혈|sinusoid|liver sinusoid|hepatic sinusoid'],
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
+    ['state', ['brain-lab'], '뇌|뇌확대|뇌mri|뇌영상|뇌포도당|뇌혈당|뇌포도당변화|뇌포도당반응|뇌의포도당|뇌보기|뇌3d|brain|brain glucose|brain mri|brain atlas|occipital glucose'],
+    ['state', ['brain-slice-lab'], '뇌단면|뇌mri단면|뇌단면도|뇌조직|뇌조직단면|brain slice|brain slices|brain sections|brain section'],
+    ['state', ['brain-study-lab'], '뇌연구|뇌연구비교|뇌포도당연구|뇌포도당비교|뇌포도당연구비교|brain study|brain studies|brain glucose study|brain glucose comparison'],
     ['state', ['glut3-lab'], 'glut3|glut-3|glut3수송체|포도당수송체glut3|포도당운반체|사람glut3|글루트3|glut3확대|glut3구조|human glut3|glut3 transporter|glut3 glucose transporter'],
     ['state', ['glut3-site-lab'], 'glut3결합|glut3결합부|glut3결합자리|glut3포도당|포도당결합자리|포도당수송체결합자리|glut3 binding site|glut3 pocket|glucose binding site'],
     ['state', ['glut3-density-lab'], 'glut3전자밀도|glut3밀도지도|포도당수송체전자밀도|glut3 density|glut3 electron density'],
@@ -1189,7 +1193,7 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
       const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['glut3-lab', 'glut3-site-lab', 'glut3-density-lab', 'glut3-pair-lab', 'plasma-lab', 'appearance-lab', 'ga-open', 'hv-open', 'tu-open', 'ol-open', 'rt-open', 'mv-open'].includes(direct?.steps[0]) ? direct : null;
+      const bare = ['brain-lab', 'brain-slice-lab', 'brain-study-lab', 'glut3-lab', 'glut3-site-lab', 'glut3-density-lab', 'glut3-pair-lab', 'plasma-lab', 'appearance-lab', 'ga-open', 'hv-open', 'tu-open', 'ol-open', 'rt-open', 'mv-open'].includes(direct?.steps[0]) ? direct : null;
       const tracking = clean.replace(/ /g, '').match(/^([가-힣]+?)(?:을|를)?(?:추적해|따라가)(?:줘|주세요)?$/u) ||
         clean.match(/^(?:please )?(?:follow|track) (?:the )?([a-z ]+?)(?: please)?$/);
       const follow = trackingNames.get(tracking?.[1]);
@@ -3500,11 +3504,15 @@
       panels.packChange(pack.info());
       stage = Stage.stage(host, st, {
         moleculeFrames: panels.moleculeFrames,
+        brainFrames: panels.brainFrames,
         covered:
           !!S.HanRoute.readLink(location.hash) ||
           [
             '#world/plasma',
             '#world/appearance',
+            '#world/brain',
+            '#world/brain/slices',
+            '#world/brain/study',
             '#world/glut3',
             '#world/glut3/site',
             '#world/glut3/density',
@@ -3689,6 +3697,9 @@
       ['#world/pathway', ['pathway-lab']],
       ['#world/absorption', ['absorption-lab']],
       ['#world/liquid-order', ['liquid-lab']],
+      ['#world/brain', ['brain-lab']],
+      ['#world/brain/slices', ['brain-slice-lab']],
+      ['#world/brain/study', ['brain-study-lab']],
       ['#world/glut3', ['glut3-lab']],
       ['#world/glut3/site', ['glut3-site-lab']],
       ['#world/glut3/density', ['glut3-density-lab']],

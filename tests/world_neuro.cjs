@@ -6,7 +6,7 @@ const { inflateSync } = require('node:zlib');
 const { createHash } = require('node:crypto');
 
 const S = (globalThis.HWMStudio = {});
-for (const module of ['volume', 'mri', 'mesh', 'cast', 'gpu']) {
+for (const module of ['volume', 'mri', 'mesh', 'cast', 'gpu', 'input']) {
   require(path.join(__dirname, '../src/human_worldmodel/studio3d/assets/hwm_neuro_' + module + '.js'));
 }
 const { NeuroVolume: V, NeuroMRI: M, NeuroMesh: G, NeuroCast: C } = S;
@@ -91,3 +91,36 @@ for (const layer of ['gm', 'wm', 'csf']) {
   assert.ok(i >= 0);
   assert.equal(raster.pick(f, i % w, Math.floor(i / w)), null);
 }
+
+// Navigation keeps the fixed guide independent of a movable RAS cursor.
+const nav = S.NeuroInput;
+const viewer = nav.initial(false);
+assert.equal(viewer.primary, 3);
+assert.deepEqual(viewer.point, [0, -82, 13]);
+for (const axis of [1, 2, 0]) {
+  if (viewer.cut) nav.move(viewer, 'cut');
+  nav.move(viewer, 'axis', axis);
+  nav.move(viewer, 'coord', 1000);
+  assert.equal(viewer.point[axis], M.last[axis]);
+  nav.move(viewer, 'coord', -999);
+  assert.equal(viewer.point[axis], M.origin[axis]);
+  nav.move(viewer, 'centre');
+  nav.move(viewer, 'cut');
+  for (const side of [viewer.side, -viewer.side]) {
+    const f = C.frame(w, h, viewer);
+    assert.equal(f.side, side);
+    assert.ok(f.eye[axis] * side > 0.9);
+    assert.equal(f.slice, M.guide.centre[axis]);
+    nav.move(viewer, 'flip');
+  }
+}
+nav.move(viewer, 'primary', 0);
+nav.move(viewer, 'locate', 2);
+assert.equal(viewer.primary, 0);
+assert.equal(viewer.axis, 2);
+nav.move(viewer, 'zoom', 27);
+assert.equal(viewer.zoom, 5);
+nav.move(viewer, 'home');
+assert.equal(viewer.zoom, 1);
+assert.equal(viewer.cut, false);
+assert.deepEqual(M.guide.centre, [0, -82, 13]);
