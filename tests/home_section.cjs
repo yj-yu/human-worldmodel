@@ -6,7 +6,7 @@ for (const mod of `math atlas_data atlas_details skin_model world_data atlas_ren
  lv_data lv breath_data lung_model home_breath home_cycle home_inside home_map home_mesh home_room home_day home_sun home_air
  walkway_motion home_footsteps home_gait home_sneaker pedal_data pedal_model home_pedal chair_motion home_chair home_uroflow home_bath home_cup home_serving home_kitchen
  home_pantry home_tray home_jaw home_avatar home_reach home_wash home_dishes home_actor home_player
- home_follow home_render home_section home_section_view gait_rig home_limbs`.split(/\s+/))
+ home_follow home_render home_section home_section_gl home_section_view gait_rig home_limbs`.split(/\s+/))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
 const {
   HomeMesh: M,
@@ -815,7 +815,12 @@ for (const [target, dt, speed, elapsed] of [
   assert.equal(Render.pixelBudget(360000, { portrait: {} }, false, false), 560000);
   assert.equal(Render.pixelBudget(360000, { section: {} }, false, false), 810000);
   const fine = { section: { refined: true } };
-  assert.equal(Render.pixelBudget(360000, fine, false, false), 2250000);
+  assert.equal(Render.pixelBudget(360000, fine, false, false), 810000);
+  const { grid } = globalThis.HWMStudio.HomeSectionGL;
+  assert.deepEqual(grid(1138, 712, false, true, 4096), [2276, 1424]);
+  assert.deepEqual(grid(1138, 712, true, true, 4096), [1138, 712]);
+  assert.deepEqual(grid(1138, 712, false, true, 2048), [2048, 1281]);
+  assert.deepEqual(grid(1440, 900, false, true, 4096), grid(1440, 900, false, false, 4096));
   assert.equal(Render.pixelBudget(360000, fine, true, false), 84000);
   assert.equal(Render.pixelBudget(360000, { wrist: {} }, false, false), 2250000);
   assert.equal(Render.pixelBudget(360000, {}, true, false), 84000);

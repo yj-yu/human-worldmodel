@@ -298,8 +298,9 @@
   }
   function pixelBudget(room, scene, moving, stillMap) {
     if (moving) return stillMap ? 360000 : Math.min(125000, Math.max(84000, room / 5));
-    // A settled fine duct must keep the same detector grid across taps.
-    if (scene.wrist || scene.airField || scene.cabinet || scene.section?.refined) return 2250000;
+    if (scene.wrist || scene.airField || scene.cabinet) return 2250000;
+    // Changing the organ resolution must not invalidate the retained room.
+    // The foreground has its own higher-resolution target and pick grid.
     if (scene.section || scene.sway || scene.strideStudy) return Math.max(810000, room);
     if (scene.portrait) return Math.max(560000, room);
     return scene.plan ? Math.max(640000, room) : room;
@@ -1487,10 +1488,7 @@
           // Compile only on the first request. If this optional target is
           // unavailable, retain the room and the separate organ inspector.
           try {
-            anatomy ??= S.HomeSectionGL.create({
-              gl, program, target, release, software,
-              limited: () => (queue?.pixels() ?? 2250000) < 1400000,
-            });
+            anatomy ??= S.HomeSectionGL.create({ gl, program, target, release, software });
             sectionFailed = !anatomy.draw(
               view,
               scene.section,

@@ -708,7 +708,17 @@
       gl.uniform1i(u.uCoat, 7);
     };
   }
-  function create({ gl, program, target, release, software, limited = () => false }) {
+  // Keep the settled colour and ID grid independent of a layer change,
+  // such as closing a window or replacing a mesh after a download.
+  function grid(w, h, moving, software, limit) {
+    const scale = Math.min(
+      moving && software ? 1 : 2,
+      Math.sqrt((moving ? 1840000 : 4200000) / (w * h)),
+      limit / Math.max(w, h),
+    );
+    return [Math.round(w * scale), Math.round(h * scale)];
+  }
+  function create({ gl, program, target, release, software }) {
     const H = S.HomeSection;
     const paintMesh = program(vertex(), paint()),
       overlay = program(fit, project);
@@ -820,15 +830,7 @@
       const blocks = linked ? L.blocks(geometry, section) : geometry.blocks;
       if (!matrix || !blocks?.length) return false;
       const { mode, air, pump, volume, transit, peel, contrast } = section;
-      const scale = Math.min(
-        // A subpixel duct and its foreground must stay on the same
-        // grid when a pick closes the window, even after a slow frame.
-        software && (moving || (!section.refined && limited())) ? 1 : 2,
-        Math.sqrt((moving ? 1840000 : 4200000) / (w * h)),
-        limit / Math.max(w, h),
-      );
-      const x = Math.round(w * scale),
-        y = Math.round(h * scale);
+      const [x, y] = grid(w, h, moving, software, limit);
       // Keep the last relief texture intact on a settled tap. Shift
       // the viewport so only its ID is rasterized into a 1x1 target.
       if (probe) pixelID ??= target(unit);
@@ -1072,5 +1074,5 @@
     }
     return { draw, info: () => ({ frames, triangles, restored, singlePicks }) };
   }
-  S.HomeSectionGL = Object.freeze({ create });
+  S.HomeSectionGL = Object.freeze({ create, grid });
 })(globalThis);
