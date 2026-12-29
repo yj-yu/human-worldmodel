@@ -22,11 +22,16 @@ METHODS = ("order", "older", "envelope", "capped")
 REFINEMENTS = (("order", "older"), ("order", "envelope"), ("older", "capped"), ("envelope", "capped"))
 
 
-def solve(problems):
+def solve(problems, *, order=False):
     """Pass the two histograms to the identical browser implementation."""
     raw = "".join(
         json.dumps(
-            {"entry": list(map(float, a)), "renal": list(map(float, b)), "steps": list(steps)},
+            {
+                "entry": list(map(float, a)),
+                "renal": list(map(float, b)),
+                "steps": list(steps),
+                "order": order,
+            },
             allow_nan=False,
         )
         + "\n"

@@ -6123,8 +6123,35 @@ def test_paired_residence_links_preserve_trajectory_and_rebuild_the_saved_distri
             assert value == pytest.approx(expected, abs=1e-9)
             assert np.allclose(extremes[name], value, atol=1e-12, rtol=0)
             assert np.triu(pairs, 15).sum() / pairs.sum() == pytest.approx(value, abs=1e-10)
+    el("minutes").click()
+    assert state() == initial and el("phase").is_visible()
+    assert el("minutes").get_attribute("aria-pressed") == "true"
+    assert el("fixed").get_attribute("data-decision") == "at_least_half"
+    assert float(el("fixed").get_attribute("data-low")) == pytest.approx(0.58544479347)
+    assert float(el("fixed").get_attribute("data-high")) == pytest.approx(shares()[1])
+    assert el("band").get_attribute("data-clock") == "minutes"
+    with page.expect_download() as timed_csv:
+        el("witness").click()
+    timed = np.genfromtxt(timed_csv.value.path(), names=True, delimiter=",")
+    assert np.all(timed["threshold_minutes"] == 15)
+    assert np.all(timed["low_steps"] == 16) and np.all(timed["high_steps"] == 15)
+    for rule, low, high in (("older", 0.302542594, 0.613295150), ("capped", 0.582646665, 0.610228914)):
+        for edge, expected in (("low", low), ("high", high)):
+            name = rule + "_" + edge
+            pairs = rebuild(timed["entry_mg"], timed["renal_mg"], timed[name + "_same_mg"])
+            value = float(el(rule).get_attribute("data-" + edge))
+            assert value == pytest.approx(expected, abs=1e-9)
+            assert np.allclose(timed[name], value, atol=1e-12, rtol=0)
+            threshold = int(timed[edge + "_steps"][0])
+            assert np.triu(pairs, threshold).sum() / pairs.sum() == pytest.approx(value, abs=1e-10)
+    el("steps").click()
+    assert not el("phase").is_visible() and el("steps").get_attribute("aria-pressed") == "true"
+    assert float(el("time").get_attribute("data-low")) == pytest.approx(shares()[0])
+    el("minutes").click()
     el("tighten").click()
     assert el("mixing").is_visible() and not el("witness").is_visible()
+    assert el("band").get_attribute("data-clock") == "steps"
+    assert float(el("time").get_attribute("data-low")) == pytest.approx(shares()[0])
     # Change the threshold before the first work slice can run.
     el("tighten").evaluate("""button => {
         button.click()

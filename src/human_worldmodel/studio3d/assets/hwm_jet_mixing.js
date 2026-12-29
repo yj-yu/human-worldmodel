@@ -16,6 +16,10 @@
         'aria-expanded="false" aria-controls="jt-d-band" title="' + title + '"',
       ),
       body: `<section id="jt-d-band" aria-label="${title}" hidden>
+       <div id="jt-d-clocks" role="group" aria-label="${t('두 시간 기준', 'Two time scales')}" hidden>
+        ${S.JetMarkup.btn('d-steps', '', 'aria-pressed="true"')}
+        ${S.JetMarkup.btn('d-minutes', '', 'aria-pressed="false"')}
+       </div>
        <div class="jd-point"><span id="jt-d-question"></span><b id="jt-d-reference"></b></div>
        <div class="jd-axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
        ${row('time', t('시간 순서만', 'Time order'))}
@@ -23,6 +27,10 @@
        <div id="jt-d-sharp" hidden>
         ${row('older', t('이전 유입분만 혼합', 'Mix older entries'))}
         ${row('capped', t('첫 칸 배출도 제한', 'Cap first-step loss too'))}
+         <div id="jt-d-phase" hidden>
+           ${row('fixed', t('모형의 짝 고정', 'Fixed model pairs'))}
+           <p>${t('각 분 안의 유입·배출 시각을 모릅니다. 예를 들어 08:00:50에서 08:15:10까지는 15칸이지만 14분 20초입니다. 마지막 행은 짝까지 고정하고 각 칸 안의 시각만 바꿉니다.', 'The times within each minute are unknown. For example, 08:00:50 to 08:15:10 spans 15 steps but only 14 min 20 s. The last row fixes every model pair and varies only its times within the bins.')}</p>
+         </div>
        </div>
        <div class="jd-row jd-actions">
          ${S.JetMarkup.btn('d-tighten', t('양 끝값 계산', 'Find exact limits'), 'aria-expanded="false" aria-controls="jt-d-sharp"')}
@@ -42,7 +50,7 @@
   function decision({ low, high }) {
     return low >= 0.5 - 1e-9 ? 'at_least_half' : high < 0.5 - 1e-9 ? 'below_half' : 'ambiguous';
   }
-  function show(ui, l, sheet, label, exact = {}) {
+  function show(ui, l, sheet, label, exact, elapsed = false) {
     const { t } = l,
       { tail, band } = sheet;
     const set = (name, text) => ui.set('d-' + name, text);
@@ -55,11 +63,28 @@
       below_half: t('절반 미만', 'Below half'),
       ambiguous: t('미결정', 'Unresolved'),
     };
-    set('question', t(label + '인 비율', 'Share with ' + label));
-    set('reference', t('모형 ', 'Model ') + percent(tail.actual));
+    const d = sheet.d;
+    const clock = elapsed ? t(d + '분 이상', '≥ ' + d + ' min') : label;
+    set('question', t(clock + '인 비율', 'Share with ' + clock));
+    set('steps', label);
+    set('minutes', t(d + '분 이상', '≥ ' + d + ' min'));
+    ui.pressed('d-steps', !elapsed);
+    ui.pressed('d-minutes', elapsed);
+    get('phase').hidden = !elapsed;
+    get('clocks').hidden = !exact;
+    card.dataset.clock = elapsed ? 'minutes' : 'steps';
+    set(
+      'reference',
+      elapsed
+        ? t('분 안의 시각 미상', 'Unknown subminute times')
+        : t('모형 ', 'Model ') + percent(tail.actual),
+    );
     set('center-value', t('최대 엔트로피 ', 'Max entropy ') + percent(band.center) + ' ± ' + pp(band.radius));
     card.style.setProperty('--model', 100 * tail.actual + '%');
-    for (const [key, range] of [['time', tail], ['mixing', band], ...Object.entries(exact)]) {
+    const ranges = elapsed
+      ? { time: exact.order, ...exact.minutes, fixed: exact.fixed }
+      : { time: tail, mixing: band, ...exact?.steps };
+    for (const [key, range] of Object.entries(ranges)) {
       const { low, high } = range,
         code = decision(range),
         el = get(key);
@@ -98,11 +123,15 @@
     }
     return out.join('\r\n') + '\r\n';
   }
-  function witnesses(grid, pin, d, results) {
+  function witnesses(grid, pin, d, results, elapsed = false) {
     const rows = [
       'pin_s,threshold_steps,marked_mg,bin,entry_mg,renal_mg,older_low_same_mg,older_high_same_mg,capped_low_same_mg,capped_high_same_mg,older_low,older_high,capped_low,capped_high',
     ];
-    const { older, capped } = results;
+    if (elapsed)
+      rows[0] =
+        rows[0].replace('threshold_steps', 'threshold_minutes') +
+        ',low_steps,high_steps,model_low,model_high';
+    const { older, capped } = elapsed ? results.minutes : results.steps;
     for (let i = 0; i < grid.n; i++)
       rows.push(
         [
@@ -120,6 +149,7 @@
           older.high,
           capped.low,
           capped.high,
+          ...(elapsed ? [d + 1, d, results.fixed.low, results.fixed.high] : []),
         ].join(','),
       );
     return rows.join('\r\n') + '\r\n';
@@ -136,6 +166,8 @@
       run = null;
       exact = null;
       const button = get('tighten');
+      get('center-value').parentElement.hidden = false;
+      write('witness', t('끝값 CSV', 'Extremes CSV'));
       for (const key of ['sharp', 'witness', 'detail']) get(key).hidden = true;
       for (const key of ['mixing', 'condition']) get(key).hidden = false;
       button.setAttribute('aria-expanded', 'false');
@@ -151,7 +183,7 @@
       reset();
       target = { grid, sheet, label, pin };
       show(ui, l, sheet, label);
-      const max = S.JetWindows.limit;
+      const max = S.JetWindows.limit - 1;
       if (sheet.d > max) {
         get('tighten').disabled = true;
         write('status', t(max + '칸까지 지원', 'Up to ' + max + ' steps'));
@@ -161,12 +193,11 @@
       if (!target || get('tighten').disabled) return;
       if (exact || run !== null) {
         reset();
+        show(ui, l, target.sheet, target.label);
         return;
       }
       const { grid, sheet, label } = target;
-      const { entry, renal } = grid;
-      const jobs = [false, true].map((capped) => S.JetWindows.solve(entry, renal, sheet.d, capped));
-      const answers = [];
+      const job = S.JetWindows.compare(grid, sheet);
       write('tighten', t('계산 취소', 'Cancel'));
       // Bound each UI slice. A changed histogram, threshold, mode or
       // closed panel cancels the outstanding frame and all its work.
@@ -174,19 +205,16 @@
         run = null;
         if (!get('band')?.isConnected) return;
         const start = performance.now();
-        let fraction = 0;
-        while (answers.length < 2) {
-          const x = jobs[answers.length].next();
-          if (x.done) answers.push(x.value);
-          fraction = (answers.length + (x.done ? 0 : x.value)) / 2;
-          if (performance.now() - start > 7) break;
-        }
-        if (answers.length < 2) {
-          write('status', Math.floor(100 * fraction) + '%');
+        let part;
+        do {
+          part = job.next();
+        } while (!part.done && performance.now() - start < 7);
+        if (!part.done) {
+          write('status', Math.floor(part.value * 100) + '%');
           run = requestAnimationFrame(advance);
           return;
         }
-        exact = { older: answers[0], capped: answers[1] };
+        exact = part.value;
         show(ui, l, sheet, label, exact);
         get('tighten').setAttribute('aria-expanded', 'true');
         for (const key of ['mixing', 'condition']) get(key).hidden = true;
@@ -196,15 +224,22 @@
       }
       run = requestAnimationFrame(advance);
     }
+    function clock(useMinutes) {
+      if (!target || !exact) return;
+      show(ui, l, target.sheet, target.label, exact, useMinutes);
+      write('witness', useMinutes ? t('분 기준 CSV', 'Minutes CSV') : t('끝값 CSV', 'Extremes CSV'));
+      get('center-value').parentElement.hidden = useMinutes;
+    }
     function download() {
       if (!target || !exact) return;
       const { grid, sheet, pin } = target;
+      const minutes = get('band').dataset.clock === 'minutes';
       opts.save(
-        new Blob([witnesses(grid, pin, sheet.d, exact)], { type: 'text/csv;charset=utf-8' }),
-        'meal-limits-' + sheet.d + '.csv',
+        new Blob([witnesses(grid, pin, sheet.d, exact, minutes)], { type: 'text/csv;charset=utf-8' }),
+        (minutes ? 'meal-elapsed-' : 'meal-limits-') + sheet.d + '.csv',
       );
     }
-    return { update, clear, calculate, download };
+    return { update, clear, calculate, clock, download };
   }
   S.JetMixing = Object.freeze({ markup, create, csv, decision, witnesses });
 })(globalThis.HWMStudio);

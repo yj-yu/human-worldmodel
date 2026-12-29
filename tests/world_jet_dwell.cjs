@@ -333,3 +333,50 @@ console.log('Checked ' + examples + ' ordered integer marginal pairs.');
   ])
     assert.throws(() => bounds(...args), RangeError);
 }
+
+// A fully specified table can still allow both answers about elapsed
+// minutes. The model stays fixed while the admissible phase changes.
+{
+  const a = [0.25, 0.4, 0.35, ...new Array(30).fill(0)];
+  const b = new Array(33).fill(0);
+  b[2] = 0.2;
+  b[15] = 0.3;
+  b[17] = 0.5;
+  // Construct the model according to the capped proportional rule
+  // (the illustration in test_meal_elapsed is a separate fixed table).
+  const delay = A.envelope(a, b).delay;
+  const stats = A.analyze({ entry: a, renal: b, mg: 1, delay });
+  const grid = { entry: a, renal: b, stats };
+  const finish = (d) => {
+    const work = S.JetWindows.compare(grid, { d, tail: stats.tail(d) });
+    let previous = 0;
+    for (;;) {
+      const item = work.next();
+      if (item.done) return item.value;
+      assert(item.value > previous && item.value < 1);
+      previous = item.value;
+    }
+  };
+  for (let d = 1; d <= 15; d++) {
+    const { steps, minutes, fixed, order } = finish(d);
+    if (d === 15) {
+      near(fixed.low, 0.325);
+      near(fixed.high, 0.575);
+      assert(fixed.low < 0.5 && fixed.high > 0.5);
+    }
+    near(order.low, stats.tail(d + 1).low);
+    near(order.high, stats.tail(d).high);
+    near(fixed.low, stats.tail(d + 1).actual);
+    near(fixed.high, stats.tail(d).actual);
+    for (const key of ['older', 'capped']) {
+      const k = key === 'capped';
+      const p = S.JetWindows.bounds(a, b, d + 1, k);
+      near(minutes[key].low, p.low);
+      assert.deepEqual(minutes[key].minimizer, p.minimizer);
+      assert.deepEqual(minutes[key].maximizer, steps[key].maximizer);
+      near(minutes[key].high, steps[key].high);
+    }
+  }
+  assert.throws(() => finish(0), RangeError);
+  assert.throws(() => finish(16), RangeError);
+}

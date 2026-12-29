@@ -2,7 +2,8 @@
  * histograms enter here. See tools/evidence/MEAL_WINDOWS.md. */
 (function (S) {
   'use strict';
-  const limit = 15;
+  // One extra state bit bounds elapsed times at the last UI threshold.
+  const limit = 16;
   // R is the mass still waiting at the start of a bin. First reserve
   // same-bin loss s. The older cohorts then survive in proportion u.
   function prepare(entry, renal, capped) {
@@ -146,5 +147,46 @@
       if (x.done) return x.value;
     }
   }
-  S.JetWindows = Object.freeze({ bounds, solve, limit });
+  // For a positive integer d, pairs d bins apart can fall on
+  // either side of d minutes. With unknown phases the smallest
+  // elapsed share is the (d+1)-step minimum, the largest is the
+  // d-step maximum. The two extrema have separate witnesses.
+  function* compare(grid, sheet) {
+    const { entry, renal } = grid,
+      { d, tail } = sheet;
+    if (!Number.isInteger(d) || d < 1 || d >= limit) throw RangeError('Elapsed window');
+    const steps = {},
+      minutes = {};
+    let completed = 0;
+    for (const key of ['older', 'capped']) {
+      const job = function* (offset) {
+        const iterator = solve(entry, renal, d + offset, key === 'capped');
+        for (;;) {
+          const part = iterator.next();
+          const weight = offset === 0 ? 1 : 2;
+          if (part.done) {
+            completed += weight;
+            return part.value;
+          }
+          yield (completed + weight * part.value) / 6;
+        }
+      };
+      const a = yield* job(0),
+        b = yield* job(1);
+      steps[key] = a;
+      minutes[key] = { low: b.low, high: a.high, minimizer: b.minimizer, maximizer: a.maximizer };
+    }
+    const next = grid.stats.tail(d + 1);
+    const order = { low: next.low, high: tail.high };
+    const fixed = { low: next.actual, high: tail.actual };
+    const chain = [order, minutes.older, minutes.capped, fixed];
+    for (let i = 1; i < chain.length; i++) {
+      const a = chain[i - 1],
+        b = chain[i];
+      if (!(a.low <= b.low + 1e-9 && b.low <= b.high + 1e-9 && b.high <= a.high + 1e-9))
+        throw RangeError('Incompatible clocks');
+    }
+    return { steps, minutes, order, fixed };
+  }
+  S.JetWindows = Object.freeze({ bounds, solve, compare, limit });
 })(globalThis.HWMStudio);

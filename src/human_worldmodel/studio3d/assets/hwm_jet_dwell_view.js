@@ -261,6 +261,7 @@
         if (key === 'compare') compare(get('band').hidden);
         else if (key === 'tighten') mixing.calculate();
         else if (key === 'witness') mixing.download();
+        else if (key === 'minutes' || key === 'steps') mixing.clock(key === 'minutes');
         else if (key === 'save-band')
           opts.save(
             new Blob([S.JetMixing.csv(grid, table.time(grid.n))], { type: 'text/csv;charset=utf-8' }),
