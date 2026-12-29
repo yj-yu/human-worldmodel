@@ -217,7 +217,7 @@
       muted,
     );
     text(
-      'Fantasia 1.0.0, Iyengar et al. · PhysioNet · ODC-By 1.0   /   yj-yu.github.io/human-worldmodel/research/beat.html',
+      'Fantasia 1.0.0 · Iyengar et al. · PhysioNet · DOI 10.13026/C2RG61 · ODC-By 1.0',
       26,
       722,
       10.6,
