@@ -162,6 +162,10 @@
         if (k === 'png') return exportImage();
         if (k === 'expand') return expand();
         if (k === 'apply') return onApply(controls.minute());
+        if (k === 'motor') {
+          controls.stop();
+          return config.onMotor({ ...controls.snapshot(), visual: { ...v, point: v.point.slice() } });
+        }
         if (k === 'plasma' || k === 'glut3') {
           controls.stop();
           return onPlasma(

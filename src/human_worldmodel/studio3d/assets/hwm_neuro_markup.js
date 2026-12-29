@@ -198,7 +198,7 @@
     return `<article id="w-brain">
    ${stage(t, lab)}
    <div class="nr-inspect">
-    <div class="nr-tabs">${button('day', t('내 하루', 'My day'))}${button('study', t('연구 비교', 'Studies'))}${button('anatomy', t('조직 정보', 'Anatomy'))}</div>
+    <div class="nr-tabs">${button('day', t('내 하루', 'My day'))}${button('study', t('연구 비교', 'Studies'))}${button('anatomy', t('조직 정보', 'Anatomy'))}${button('motor', t('운동 ↗', 'Motor ↗'), t('움직임과 fMRI 지도', 'Movement and fMRI maps'))}</div>
     <div class="nr-scroll">
      ${day(t)}${study(t, lab)}${atlas(t)}
     </div>

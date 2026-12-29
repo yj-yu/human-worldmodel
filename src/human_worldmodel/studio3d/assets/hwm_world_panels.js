@@ -892,12 +892,20 @@
         show(k, t('소장 융모와 흡수', 'Intestinal villi and uptake'), S.AbsorptionLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-absorption-dialog');
         studyViewer = S.AbsorptionLab.create(dialog, l, st, opts);
+      } else if (/^brain-motor(?:-[0-4]|-study)?-lab$/.test(k)) {
+        show(k, t('뇌 · 움직임과 fMRI', 'Brain · Movement and fMRI'), S.MotorLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'mx-dialog');
+        studyViewer = S.MotorLab.create(dialog.querySelector('#w-motor'), l, {
+          save, start: { task: Number(k.split('-')[2]), study: k === 'brain-motor-study-lab' },
+          onFrame: () => ++brainFrames, onMRI: () => open('brain-lab', data?.brain),
+        });
       } else if (['brain-lab', 'brain-slice-lab', 'brain-study-lab'].includes(k)) {
         show(k, t('뇌 · MRI와 포도당 반응', 'Brain · MRI and glucose response'), S.NeuroLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'nr-dialog');
         studyViewer = S.NeuroLab.create(dialog.querySelector('#w-brain'), l, st, {
           start: { review: k === 'brain-study-lab', slices: k === 'brain-slice-lab', ...data },
           save, onFrame: () => ++brainFrames, onApply: applyGlucoseTime,
+          onMotor: (brain) => open('brain-motor-lab', { brain }),
           onPlasma: (brain, transporter) => open('plasma-lab', { brain, transporter }),
         });
       } else if (['glut3-lab', 'glut3-site-lab', 'glut3-density-lab', 'glut3-pair-lab'].includes(k)) {

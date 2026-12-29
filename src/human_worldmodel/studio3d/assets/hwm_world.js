@@ -1039,6 +1039,13 @@
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
     ['state', ['brain-lab'], '뇌|뇌확대|뇌mri|뇌영상|뇌포도당|뇌혈당|뇌포도당변화|뇌포도당반응|뇌의포도당|뇌보기|뇌3d|brain|brain glucose|brain mri|brain atlas|occipital glucose'],
     ['state', ['brain-slice-lab'], '뇌단면|뇌mri단면|뇌단면도|뇌조직|뇌조직단면|brain slice|brain slices|brain sections|brain section'],
+    ['state', ['brain-motor-lab'], 'motor map|movement map|brain motor|brain motor map|motor fmri|motor cortex|손발운동지도|동작지도|운동과제지도|운동피질|운동피질지도|운동지도|뇌운동지도|뇌동작지도|운동fmri|뇌운동반응'],
+    ['state', ['brain-motor-study-lab'], 'motor validation|movement validation|motor study|운동지도검증|동작지도검증|운동피질연구|운동지도연구|운동지도비교'],
+    ['state', ['brain-motor-0-lab'], 'left hand motor map|left hand fmri|left hand brain|왼손운동지도|왼손뇌지도|왼손뇌반응|왼손fmri'],
+    ['state', ['brain-motor-1-lab'], 'right hand motor map|right hand fmri|right hand brain|오른손운동지도|오른손뇌지도|오른손뇌반응|오른손fmri'],
+    ['state', ['brain-motor-2-lab'], 'left foot motor map|left foot fmri|left foot brain|왼발운동지도|왼발뇌지도|왼발뇌반응|왼발fmri'],
+    ['state', ['brain-motor-3-lab'], 'right foot motor map|right foot fmri|right foot brain|오른발운동지도|오른발뇌지도|오른발뇌반응|오른발fmri'],
+    ['state', ['brain-motor-4-lab'], 'tongue motor map|tongue fmri|tongue brain|혀운동지도|혀뇌지도|혀뇌반응|혀fmri'],
     ['state', ['brain-study-lab'], '뇌연구|뇌연구비교|뇌포도당연구|뇌포도당비교|뇌포도당연구비교|brain study|brain studies|brain glucose study|brain glucose comparison'],
     ['state', ['glut3-lab'], 'glut3|glut-3|glut3수송체|포도당수송체glut3|포도당운반체|사람glut3|글루트3|glut3확대|glut3구조|human glut3|glut3 transporter|glut3 glucose transporter'],
     ['state', ['glut3-site-lab'], 'glut3결합|glut3결합부|glut3결합자리|glut3포도당|포도당결합자리|포도당수송체결합자리|glut3 binding site|glut3 pocket|glucose binding site'],
@@ -1193,7 +1200,8 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
       const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['brain-lab', 'brain-slice-lab', 'brain-study-lab', 'glut3-lab', 'glut3-site-lab', 'glut3-density-lab', 'glut3-pair-lab', 'plasma-lab', 'appearance-lab', 'ga-open', 'hv-open', 'tu-open', 'ol-open', 'rt-open', 'mv-open'].includes(direct?.steps[0]) ? direct : null;
+      const bare = ['brain-motor-lab', 'brain-motor-study-lab', 'brain-motor-0-lab', 'brain-motor-1-lab', 'brain-motor-2-lab', 'brain-motor-3-lab', 'brain-motor-4-lab',
+        'brain-lab', 'brain-slice-lab', 'brain-study-lab', 'glut3-lab', 'glut3-site-lab', 'glut3-density-lab', 'glut3-pair-lab', 'plasma-lab', 'appearance-lab', 'ga-open', 'hv-open', 'tu-open', 'ol-open', 'rt-open', 'mv-open'].includes(direct?.steps[0]) ? direct : null;
       const tracking = clean.replace(/ /g, '').match(/^([가-힣]+?)(?:을|를)?(?:추적해|따라가)(?:줘|주세요)?$/u) ||
         clean.match(/^(?:please )?(?:follow|track) (?:the )?([a-z ]+?)(?: please)?$/);
       const follow = trackingNames.get(tracking?.[1]);
@@ -3513,6 +3521,13 @@
             '#world/brain',
             '#world/brain/slices',
             '#world/brain/study',
+            '#world/brain/motor',
+            '#world/brain/motor/study',
+            '#world/brain/motor/left-hand',
+            '#world/brain/motor/right-hand',
+            '#world/brain/motor/left-foot',
+            '#world/brain/motor/right-foot',
+            '#world/brain/motor/tongue',
             '#world/glut3',
             '#world/glut3/site',
             '#world/glut3/density',
@@ -3700,6 +3715,13 @@
       ['#world/brain', ['brain-lab']],
       ['#world/brain/slices', ['brain-slice-lab']],
       ['#world/brain/study', ['brain-study-lab']],
+      ['#world/brain/motor', ['brain-motor-lab']],
+      ['#world/brain/motor/study', ['brain-motor-study-lab']],
+      ['#world/brain/motor/left-hand', ['brain-motor-0-lab']],
+      ['#world/brain/motor/right-hand', ['brain-motor-1-lab']],
+      ['#world/brain/motor/left-foot', ['brain-motor-2-lab']],
+      ['#world/brain/motor/right-foot', ['brain-motor-3-lab']],
+      ['#world/brain/motor/tongue', ['brain-motor-4-lab']],
       ['#world/glut3', ['glut3-lab']],
       ['#world/glut3/site', ['glut3-site-lab']],
       ['#world/glut3/density', ['glut3-density-lab']],

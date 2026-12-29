@@ -1,0 +1,159 @@
+{
+  "scores": {
+    "peak": {
+      "correct": 38,
+      "byVisitAndMovement": [
+        [
+          9,
+          9
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "bothVisits": [
+        9,
+        9
+      ],
+      "repeat": [
+        9,
+        9
+      ],
+      "allFour": 9,
+      "ties": 0
+    },
+    "region": {
+      "correct": 40,
+      "byVisitAndMovement": [
+        [
+          10,
+          10
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "bothVisits": [
+        10,
+        10
+      ],
+      "repeat": [
+        10,
+        10
+      ],
+      "allFour": 10,
+      "ties": 0
+    },
+    "full": {
+      "correct": 40,
+      "byVisitAndMovement": [
+        [
+          10,
+          10
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "bothVisits": [
+        10,
+        10
+      ],
+      "repeat": [
+        10,
+        10
+      ],
+      "allFour": 10,
+      "ties": 0
+    }
+  },
+  "winsTiesLosses": {
+    "region_peak": [
+      1,
+      9,
+      0
+    ],
+    "full_region": [
+      0,
+      10,
+      0
+    ]
+  },
+  "participants": 10,
+  "labels": [
+    "finger",
+    "foot"
+  ],
+  "visits": [
+    "ses-test",
+    "ses-retest"
+  ],
+  "designs": 20,
+  "coverage": {
+    "peak": [
+      [
+        40,
+        40
+      ],
+      [
+        40,
+        40
+      ],
+      [
+        40,
+        40
+      ],
+      [
+        34,
+        40
+      ]
+    ],
+    "region": [
+      [
+        12386,
+        12400
+      ],
+      [
+        12302,
+        12320
+      ],
+      [
+        16356,
+        16560
+      ],
+      [
+        8460,
+        8560
+      ]
+    ],
+    "full": [
+      [
+        17460630,
+        18479360
+      ],
+      [
+        17460630,
+        18479360
+      ],
+      [
+        17460630,
+        18479360
+      ],
+      [
+        17460630,
+        18479360
+      ]
+    ]
+  },
+  "motion": {
+    "validRuns": 20,
+    "frames": 3680,
+    "finite": 3660,
+    "exceed": 90,
+    "meanMM": 0.16864,
+    "flagged": 0
+  }
+}

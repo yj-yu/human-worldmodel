@@ -1,5 +1,7 @@
 # Studio의 참조 해부학 데이터
 
+[운동 fMRI의 공통 범위와 두 연구를 이용한 검증](MOTOR.md)
+
 [간소엽과 간세포 확대경의 크기, 운동과 단백질 분포](LIVER.md)
 
 BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International

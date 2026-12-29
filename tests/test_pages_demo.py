@@ -5652,6 +5652,100 @@ def test_liver_sites_micrographs_and_protein_edits_preserve_meals_and_specimens(
     assert not requests
 
 
+def test_motor_contrasts_keep_their_grid_across_mri_coverage_and_offline_exports(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/brain/motor/right-foot", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    root = page.locator("#w-motor")
+    ready = '#w-motor[data-quality="full"]'
+    page.wait_for_selector(ready)
+    stats = "__HWM_STUDIO_API__.world.diagnostics()"
+    original = page.evaluate(stats + ".minute")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+
+    def attr(k):
+        return root.get_attribute("data-" + k)
+
+    def press(k):
+        root.locator(f'[data-mx="{k}"]').click()
+
+    def export(k):
+        with page.expect_download() as saved:
+            press(k)
+        return saved.value.path()
+
+    def position():
+        return attr("task"), attr("point"), page.inner_text("#mx-z")
+
+    # Both foot peaks sit above the T1 mask. Their coordinates must never
+    # snap down to the nearest tissue or to an integer number of millimetres.
+    foot = "right_foot", "-6,-20.5,82", "5.24"
+    assert attr("background") == "reference" and position() == foot
+    ref_faces = int(attr("faces"))
+    assert ref_faces > 200_000 and page.is_visible("#mx-caution")
+    press("shell")
+    page.wait_for_selector(ready + '[data-background="shell"][data-faces="123492"]')
+    assert position() == foot and not page.is_visible("#mx-caution")
+    press("shell")
+    assert attr("background") == "off" and position() == foot
+    press("reference")
+    page.wait_for_selector(ready + f'[data-faces="{ref_faces}"]')
+    assert position() == foot
+    page.select_option("#mx-axis", "1")
+    press("next")
+    assert attr("point") == "-6,-19,82" and page.input_value("#mx-slice") == "62"
+    press("peak")
+    assert position() == foot
+    press("t0")
+    assert position() == ("left_hand", "33,-28,55", "4.36")
+    assert attr("threshold") == "200"
+    with export("save").open(encoding="utf-8", newline="") as file:
+        voxels = list(csv.DictReader(file))
+    assert len(voxels) == 618
+    assert sum(v["task"] == "left_hand" for v in voxels) == 310
+    assert [(v["task"], v["x_mm"], v["z_mm"]) for v in voxels if v["selected"] == "1"] == [
+        ("left_hand", "33", "55")
+    ]
+    mobile = export("png").read_bytes()
+    assert mobile[:8] == b"\x89PNG\r\n\x1a\n"
+    assert mobile[16:24] == (2520).to_bytes(4, "big") + (1980).to_bytes(4, "big")
+    press("v1")
+    assert attr("primary") == "1"
+    page.press("#mx-level", "ArrowRight")
+    assert attr("threshold") == "225" and attr("point") == "33,-28,55"
+    press("study")
+    assert page.is_visible("#mx-validation")
+    results = json.loads(export("results").read_text(encoding="utf-8"))
+    assert results["transfer"]["scores"]["peak"]["correct"] == 38
+    assert results["transfer"]["scores"]["region"]["correct"] == 40
+    assert results["development"]["participants"] == 12
+    press("map")
+    press("mri")
+    page.wait_for_selector('#w-brain[data-quality="full"]')
+    page.locator("#nr-minute").evaluate(
+        "e=>{e.value=68;e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    page.locator('[data-nr="axis-2"]').click()
+    page.locator("#nr-coord").evaluate(
+        "e=>{e.value=27;e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    page.locator('[data-nr="layer-wm"]').click()
+    page.locator('#w-brain [data-nr="motor"]').click()
+    page.wait_for_selector('#w-motor[data-ready="true"]')
+    press("t4")
+    assert attr("task") == "tongue" and root.locator('[data-mx="pair"]').is_disabled()
+    press("mri")
+    page.wait_for_selector('#w-brain[data-layer="wm"][data-point="0,-82,27"]')
+    assert page.input_value("#nr-minute") == "68"
+    assert page.evaluate(stats + ".minute") == original
+    assert page.evaluate(stats + ".bodyFrames") == 0
+    assert not requests
+
+
 def test_brain_mri_sections_and_response_share_coordinates_and_keep_day_private(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():
