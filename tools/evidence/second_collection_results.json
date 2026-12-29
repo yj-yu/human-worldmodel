@@ -1,0 +1,237 @@
+{
+  "calibration": {
+    "delta": -0.456354628,
+    "fraction_improved": 0.520224719,
+    "n": 890,
+    "scores": {
+      "baseline": {
+        "bias": -32.152134831,
+        "mae": 64.58988764,
+        "median_ae": 41.6,
+        "rmse": 92.562424245
+      },
+      "bounded": {
+        "bias": -73.005235584,
+        "mae": 78.239217934,
+        "median_ae": 46.56,
+        "rmse": 113.030463792
+      },
+      "carry": {
+        "bias": -74.651960903,
+        "mae": 79.926865036,
+        "median_ae": 48.990584495,
+        "rmse": 114.294078431
+      },
+      "history": {
+        "bias": 3.312436536,
+        "mae": 68.604728502,
+        "median_ae": 61.229810917,
+        "rmse": 84.884495362
+      },
+      "median": {
+        "bias": -34.032857966,
+        "mae": 64.638504754,
+        "median_ae": 40.448717949,
+        "rmse": 93.193421096
+      },
+      "volume": {
+        "bias": 3.671971272,
+        "mae": 69.06108313,
+        "median_ae": 61.579849622,
+        "rmse": 85.334622706
+      },
+      "wait": {
+        "bias": 0.356875122,
+        "mae": 69.473440857,
+        "median_ae": 60.727454522,
+        "rmse": 86.837128554
+      }
+    },
+    "target_mean": 115.978651685,
+    "target_median": 89.0,
+    "ties": 2,
+    "wins": 463
+  },
+  "cohorts": {
+    "F": {
+      "adults": 6360,
+      "excluded": {
+        "first_invalid": 550,
+        "second_absent_or_invalid_or_first_zero": 4957
+      },
+      "first_zero_second_median_ml": "sparse",
+      "pairs": 853,
+      "second_zero": "sparse"
+    },
+    "G": {
+      "adults": 5615,
+      "excluded": {
+        "first_invalid": 437,
+        "second_absent_or_invalid_or_first_zero": 4238
+      },
+      "first_zero_second_median_ml": "sparse",
+      "pairs": 940,
+      "second_zero": "sparse"
+    },
+    "H": {
+      "adults": 5924,
+      "excluded": {
+        "first_invalid": 534,
+        "second_absent_or_invalid_or_first_zero": 4058
+      },
+      "first_zero_second_median_ml": "sparse",
+      "pairs": 1332,
+      "second_zero": "sparse"
+    },
+    "I": {
+      "adults": 5735,
+      "excluded": {
+        "first_invalid": 635,
+        "second_absent_or_invalid_or_first_zero": 4210
+      },
+      "first_zero_second_median_ml": "sparse",
+      "pairs": 890,
+      "second_zero": "sparse"
+    },
+    "P": {
+      "adults": 8965,
+      "excluded": {
+        "first_invalid": 1321,
+        "second_absent_or_invalid_or_first_zero": 6510
+      },
+      "first_zero_second_median_ml": "sparse",
+      "pairs": 1134,
+      "second_zero": 0
+    }
+  },
+  "models": {
+    "history": [
+      42.028657782,
+      11.344086019,
+      27.517988886,
+      3.3063935,
+      116.818383722,
+      -12.881950517
+    ],
+    "median_rate": 0.782051282,
+    "volume": [
+      39.657269004,
+      9.944332132,
+      31.296009684,
+      3.755557284,
+      105.185686201
+    ],
+    "wait": [
+      84.520087238,
+      9.319439636,
+      31.594763862
+    ]
+  },
+  "promising": false,
+  "radii": {
+    "baseline": 100.2,
+    "bounded": 141.2,
+    "carry": 144.857142857,
+    "history": 92.753434783,
+    "median": 101.602564103,
+    "volume": 92.792512949,
+    "wait": 93.12820891
+  },
+  "test": {
+    "checks": {
+      "120_plus": {
+        "delta": -0.843959207,
+        "n": 507
+      },
+      "60_to_119": {
+        "delta": -0.763210569,
+        "n": 535
+      },
+      "below_60": {
+        "delta": 0.041232211,
+        "n": 92
+      },
+      "both_15": {
+        "delta": -0.727111102,
+        "n": 1131
+      },
+      "positive_second": {
+        "delta": -0.734049038,
+        "n": 1134
+      }
+    },
+    "delta": -0.734049038,
+    "fraction_improved": 0.536155203,
+    "n": 1134,
+    "scores": {
+      "baseline": {
+        "bias": -20.115696649,
+        "coverage": 0.800705467,
+        "mae": 65.379188713,
+        "median_ae": 46.8,
+        "rmse": 90.059500614,
+        "width": 182.781128748
+      },
+      "bounded": {
+        "bias": -70.1489955,
+        "coverage": 0.813051146,
+        "mae": 75.823708363,
+        "median_ae": 42.605970149,
+        "rmse": 110.340439861,
+        "width": 181.735579812
+      },
+      "carry": {
+        "bias": -72.977775884,
+        "coverage": 0.813932981,
+        "mae": 78.299788826,
+        "median_ae": 46.244496855,
+        "rmse": 112.225716465,
+        "width": 182.596511498
+      },
+      "history": {
+        "bias": 6.076599255,
+        "coverage": 0.80335097,
+        "mae": 68.401056932,
+        "median_ae": 59.924175196,
+        "rmse": 84.090009915,
+        "width": 182.976114114
+      },
+      "median": {
+        "bias": -22.151087596,
+        "coverage": 0.800705467,
+        "mae": 65.089856645,
+        "median_ae": 45.429487179,
+        "rmse": 90.401851357,
+        "width": 183.614287975
+      },
+      "volume": {
+        "bias": 7.082148656,
+        "coverage": 0.801587302,
+        "mae": 69.13510597,
+        "median_ae": 61.356120482,
+        "rmse": 84.635743686,
+        "width": 183.508599628
+      },
+      "wait": {
+        "bias": 9.227115543,
+        "coverage": 0.787477954,
+        "mae": 70.894437997,
+        "median_ae": 62.912826967,
+        "rmse": 86.22227799,
+        "width": 185.246364323
+      }
+    },
+    "stability": [
+      -1.098517109,
+      -0.378677992
+    ],
+    "strata": 24,
+    "target_mean": 110.835978836,
+    "target_median": 81.0,
+    "ties": 0,
+    "units": 49,
+    "weighted_delta": -0.313221207,
+    "wins": 608
+  },
+  "train_n": 3125
+}

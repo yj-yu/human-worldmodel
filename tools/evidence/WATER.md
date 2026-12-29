@@ -10,6 +10,10 @@ origins. None of the comparisons measures an individual's hydration status.
 
 ## US survey context
 
+The [second-collection comparison](SECOND_COLLECTION.md) tests what a
+previous timed specimen adds to a later collection at a known wait.
+The background assumption here stays fixed.
+
 Use an external folder and the [CDC/NCHS 2017–March 2020 demographics
 file](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_DEMO.htm)
 and [urine flow codebook](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_UCFLOW.htm).

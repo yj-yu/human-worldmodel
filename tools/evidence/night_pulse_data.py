@@ -39,7 +39,7 @@ def fetch_file(directory, key, digest, fetch, *, source=SOURCE):
             stream.write(raw)
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != digest:
-        raise ValueError("Check the PhysioNet 1.0.0 files")
+        raise ValueError(f"Source checksum mismatch for {key}")
     return data
 
 
