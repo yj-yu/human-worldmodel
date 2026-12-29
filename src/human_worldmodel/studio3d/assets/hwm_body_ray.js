@@ -143,6 +143,7 @@
       boxes,
       cap,
       indices: index,
+      ventOffsets: layer.vent.offsets,
       get vertices() {
         return vertices;
       },

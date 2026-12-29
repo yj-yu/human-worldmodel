@@ -809,7 +809,10 @@
         w < 273;
       $('leaders').hidden = invisible;
       $('pins').hidden = invisible;
-      $('readings').hidden = invisible || host.dataset.overview !== 'true' || st.preset !== 'state' || !!st.part;
+      const overview = host.dataset.overview === 'true' && st.preset === 'state' && !st.part;
+      $('readings').hidden = invisible || !overview;
+      // Short screens can fit this control even without the four charts.
+      $('projection-link').hidden = !overview || coarse || !st.labels || st.view.zoom > 1.57 || w < 260 || h < 135;
       if ($('readout').value !== st.readout) $('readout').value = st.readout;
       // hidden is not reflected for SVG in some browsers.
       $('leaders').style.display = invisible ? 'none' : 'block';

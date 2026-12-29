@@ -208,6 +208,9 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     for suffix in ("data", "repeat_data", "time_data", "sequence_data"):
         assert sources[f"hwm_motor_{suffix}.js"].startswith("hwm_tables_")
     assert sources["hwm_motor_time_lab.js"].startswith("hwm_pack_")
+    for suffix in ("geometry", "physics", "scan", "pixels", "pipeline", "model", "markup",
+                   "drawing", "input", "files", "read", "lab"):
+        assert sources[f"hwm_projection_{suffix}.js"] == "hwm_micro_geometry.js"
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
                  "hwm_sole_data.js", "hwm_sole_predict_data.js", "hwm_sway_tasks.js"):
@@ -5656,6 +5659,114 @@ def test_liver_sites_micrographs_and_protein_edits_preserve_meals_and_specimens(
                     e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
               });
         }""")
+    assert not requests
+
+
+def test_projection_uses_one_pose_for_ray_cut_and_void_comparison(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1210, "height": 834})
+    page.goto(base + "#world/projection", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=65000)
+    root = page.locator("#w-projection")
+
+    def attr(k):
+        return root.get_attribute("data-" + k)
+
+    def ready():
+        page.wait_for_selector('#w-projection[data-pending="false"][data-quality="full"]')
+        assert attr("excluded") == "0"
+
+    def press(k):
+        root.locator(f'[data-pj="{k}"]').click()
+        ready()
+
+    def export(k):
+        with page.expect_download() as saved:
+            press(k)
+        return saved.value.path()
+
+    def samples():
+        with export("csv").open(encoding="utf-8") as stream:
+            return [row for row in csv.DictReader(stream) if row["probe"] == "1"]
+
+    ready()
+    stats = "__HWM_STUDIO_API__.world.diagnostics()"
+    original = page.evaluate(stats + ".minute")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+    assert (attr("place"), attr("mode"), attr("pair"), attr("worker")) == ("whole", "film", "true", "true")
+    (a,) = samples()
+    assert float(a["lung_mm"]) > 30
+    assert float(a["occupied_mm"]) == pytest.approx(float(page.inner_text("#pj-total")), abs=0.051)
+    assert math.exp(-float(a["optical_depth"])) == pytest.approx(float(a["primary_fraction"]))
+    press("options")
+    page.select_option("#pj-energy", "100")
+    ready()
+    info = json.loads(export("json").read_text(encoding="utf-8"))
+    q = info["current"]["probe"]
+    assert info["settings"]["energy"] == 100
+    assert q["total"] == pytest.approx(float(a["occupied_mm"]))
+    assert q["primary"] > float(a["primary_fraction"])
+    press("done")
+    press("cycle")
+    now, ref = samples()
+    assert float(now["inhaled_ml"]) > 100 and float(ref["inhaled_ml"]) == 0
+    assert now["heartbeat_phase"] == ref["heartbeat_phase"]
+    assert page.evaluate(stats + ".minute") == original
+    press("pin")
+    assert page.inner_text("#pj-diff").startswith("0.00")
+    press("at-head")
+    press("mode-bone")
+    page.locator("#pj-glass").press("ArrowRight")
+    ready()
+    assert page.inner_text("#pj-angle") != "0° / 0°"
+    col = int(attr("col"))
+    page.locator("#pj-glass").press("d")
+    ready()
+    assert int(attr("col")) > col
+    assert export("png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    page.set_viewport_size({"width": 320, "height": 568})
+    ready()
+    assert root.evaluate("""e=>[e,...e.querySelectorAll('.pj-head,nav,.pj-files,button')]
+       .every(b=>b.scrollWidth<=b.clientWidth+2)""")
+    page.press("#pj-glass", "Escape")
+    page.wait_for_selector("#w-projection", state="detached")
+    assert page.evaluate(stats + ".minute") == original
+    link = page.locator("#w-projection-link")
+    link.click()
+    ready()
+    page.press("#pj-glass", "Escape")
+    page.wait_for_selector("#w-projection", state="detached")
+    page.set_viewport_size({"width": 1080, "height": 802})
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.evaluate("() => { window.Worker = undefined }")
+    page.fill("#w-prompt", "초코파이 한 상자 먹고 한 시간 뒤에 소변, 방광 투과")
+    page.press("#w-prompt", "Enter")
+    ready()
+    assert (attr("worker"), attr("minute"), attr("place"), attr("pre")) == ("false", "80", "pelvis", "true")
+    assert float(attr("volume")) == pytest.approx(164)
+    press("mode-delta")
+    pre, post = samples()
+    assert pre["clock"] == post["clock"] == "09:20"
+    assert float(pre["water_mm"]) > 60 and float(post["water_mm"]) == 0
+    assert float(pre["occupied_mm"]) == pytest.approx(float(post["occupied_mm"]), abs=0.001)
+    assert float(pre["urine_glucose_mg_dl"]) == pytest.approx(5.975332, abs=0.00001)
+    assert float(pre["urine_glucose_percent_w_v"]) == pytest.approx(float(pre["urine_glucose_mg_dl"]) / 1000)
+    assert float(post["bladder_ml"]) == 0 and not post["urine_glucose_mg_dl"]
+    press("after")
+    assert attr("pre") == "false" and float(attr("volume")) == 0
+    page.locator("#pj-minute").evaluate(
+        "(e)=>{e.value=46;e.dispatchEvent(new Event('input',{bubbles:true}))}"
+    )
+    ready()
+    assert attr("minute") == "46" and page.evaluate(stats + ".minute") == 80
+    root.locator('[data-pj="apply"]').click()
+    page.wait_for_selector("#w-projection", state="detached")
+    assert page.evaluate(stats + ".minute") == 46
     assert not requests
 
 

@@ -4,6 +4,8 @@
 
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
+**[전신 투과와 단면](https://yj-yu.github.io/human-worldmodel/#world/projection)** · 전신을 돌리며 같은 광선의 조직 두께와 단면을 함께 본다. **들숨 · 날숨 비교**로 폐를 살펴보거나 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 방광 투과`를 입력해 [배뇨 전후의 모의 상태](docs/121-projection.md)를 비교할 수 있다. [계산 방법과 검증](tools/atlas/PROJECTION.md)
+
 **[왼손·오른손과 뇌 신호](https://yj-yu.github.io/human-worldmodel/#world/brain/motor/sequence)** · 전신의 표시점을 눌러 손발이나 혀로 이동합니다. 3D 동작 예시, 2.2초 간격의 집단 MRI 신호, 사람과 시간표를 모두 제외한 예측을 함께 봅니다. [동작 편집](https://yj-yu.github.io/human-worldmodel/#world/brain/motor/sequence/edit)에서 `오른손 12번, 휴식 5초, 왼발 8번`처럼 입력하세요. 편집 화면에서는 기준과 편집 모두 모의값입니다. [연구 초안](https://yj-yu.github.io/human-worldmodel/research/sequence.html) · [오프라인 모델과 재현 방법](tools/atlas/MOTOR_SEQUENCE.md) · [Python 예측기](tools/atlas/motor_predict.py)
 
 **[운동 지도와 뇌 신호 예측 연구 초안](https://yj-yu.github.io/human-worldmodel/research/motor.html)** · IBC 12명으로 만든 위치에서 별도 실험의 손가락·발 지도 40장을 모두 구분했습니다. 두 번째 방문에서 학습 필터가 고정 반응보다 오차가 작은 사람은 10명 중 5명이었습니다. [계산 방법과 재현](tools/atlas/MOTOR_TIME.md) · [지도 검증](tools/atlas/MOTOR.md)

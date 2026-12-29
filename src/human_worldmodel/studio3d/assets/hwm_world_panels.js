@@ -892,6 +892,17 @@
         show(k, t('소장 융모와 흡수', 'Intestinal villi and uptake'), S.AbsorptionLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-absorption-dialog');
         studyViewer = S.AbsorptionLab.create(dialog, l, st, opts);
+      } else if (/^projection(?:-\w+)?-lab$/.test(k)) {
+        show(k, t('전신 투과', 'Body projection'), S.ProjectionLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'pj-dialog');
+        studyViewer = S.ProjectionLab.create(dialog.querySelector('#w-projection'), l, st, {
+          save, start: k === 'projection-lab' ? 'whole' : k.split('-')[1],
+          onApply(minute) {
+            close();
+            a.setTime(minute);
+            $('surface').focus({ preventScroll: true });
+          },
+        });
       } else if (/^brain-sequence(?:-edit|-study)?-lab$/.test(k)) {
         show(k, t('좌우 운동과 뇌 신호', 'Movement and brain signals'), S.MotorSequenceLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'mx-dialog', 'msq-dialog');

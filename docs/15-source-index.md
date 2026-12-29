@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 542건 · 논문 411건 · 책의 장 1건 · 데이터셋 88건 · 소프트웨어 2건 · 해부 모델 10건 · 보충자료 7건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
+전체 543건 · 논문 411건 · 책의 장 1건 · 데이터셋 89건 · 소프트웨어 2건 · 해부 모델 10건 · 보충자료 7건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -74,6 +74,7 @@
 | 2003 · 계산 근거 | Puhl · [Noninvasive in vivo analysis of the human hepatic microcirculation using orthogonal polorization spectral imaging.](https://doi.org/10.1097/01.tp.0000056634.18191.1a) · Transplantation · [PMID 12660497](https://pubmed.ncbi.nlm.nih.gov/12660497/) · `10.1097/01.tp.0000056634.18191.1a` | 건강한 간 기증자 11명에서 측정한 굴모세혈관 지름과 간격, 적혈구 속도를 확대 모형에 사용했다. |
 | 2003 · 계산 근거 | Rosse · [A reference ontology for biomedical informatics: the Foundational Model of Anatomy.](https://doi.org/10.1016/j.jbi.2003.11.007) · J Biomed Inform · [PMID 14759820](https://pubmed.ncbi.nlm.nih.gov/14759820/) · `10.1016/j.jbi.2003.11.007` | FMA 분류가 장기와 세부 구조의 관계를 정리하는 방식입니다. |
 | 2002 · 배경 | Farstad · [CD38 is a marker of human lacteals.](https://doi.org/10.1007/s00428-002-0679-9) · Virchows Arch · [PMID 12461619](https://pubmed.ncbi.nlm.nih.gov/12461619/) · `10.1007/s00428-002-0679-9` | 사람 소장의 중심림프관을 확인한 면역조직 연구. 초록에서 조직과 표지자를 확인했다. |
+| 1995 · 원자료 | Seltzer · [Tables of X-Ray Mass Attenuation Coefficients and Mass Energy-Absorption Coefficients, NIST Standard Reference Database 126](https://doi.org/10.18434/t4d01f) · National Institute of Standards and Technology · `10.18434/t4d01f` | 전신 투과 모형 · 밀도와 다섯 에너지의 질량 감쇠계수. 원본 표의 2004년 7월 자료이며 임상 검증에는 사용하지 않았습니다. |
 
 ### 검진과 임상 지표 · Exam & clinical markers
 

@@ -679,6 +679,9 @@
             ${S.PairOrgans.markup(t)}
             <div id="w-axis" aria-hidden="true"></div>
             ${S.BodySparks.menu(t)}
+            ${btn('projection-lab', t('전신 투과와 가로 단면', 'Body projection and cross section'),
+              icon('pair', 15) + '<b>' + t('전신 투과', 'Projection') + '</b>' + icon('arrow', 13),
+              '', 'id="w-projection-link" hidden aria-haspopup="dialog"')}
             <div id="w-lens" hidden aria-hidden="true"><div id="w-loupe"></div><i></i></div>
           </div>
           <div class="w-stage-bottom">
