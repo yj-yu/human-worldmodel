@@ -203,10 +203,10 @@ void main(){
     const { id } = m;
     if (id < 5) {
       if (o.opacity <= 0) return null;
-      return o.map === 1 ? labeled[id] : natural[id];
+      return o.map === 1 ? labeled[id] : o.palette?.[id] ?? natural[id];
     }
     if (id < 7 ? !o.airway : !o.vessels) return null;
-    return natural[id];
+    return o.palette?.[id] ?? natural[id];
   }
   function offset(id, o) {
     return o.split && id < 5 ? gaps[id] : [0, 0, 0];
@@ -228,6 +228,7 @@ void main(){
     return rings;
   }
   function origin(o) {
+    if (o.origin) return o.origin;
     const center = 1347 - o.maxDepth * 0.015;
     return [0, center, 10];
   }
@@ -637,7 +638,14 @@ void main(){
       active.clear(target.width, target.height);
       for (const [i, o] of list.entries()) active.render(model, o, cam, i * w);
       active.composite(list[0]);
-      return { cam, ppm: (cam.scale * r.height) / h, extent };
+      // Registered overlays must use this resolution's calibration.
+      return {
+        cam,
+        ppm: (cam.scale * r.height) / h,
+        extent,
+        calibration: model.setup(list[0].mode),
+        origin: origin(list[0]),
+      };
     }
     return {
       draw,

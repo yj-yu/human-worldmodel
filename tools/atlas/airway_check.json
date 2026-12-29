@@ -1,0 +1,35 @@
+{
+  "source": "BodyParts3D 3.0, © The Database Center for Life Science, CC BY 4.0",
+  "nodes": 2010,
+  "terminals": 91,
+  "byLobe": [
+    21,
+    8,
+    22,
+    20,
+    20
+  ],
+  "trimmedNodes": 5,
+  "coarse": {
+    "samples": 40200,
+    "inside": 40200,
+    "segmentCount": 2009,
+    "trachealExits": 2,
+    "bronchialEntries": 2,
+    "sealOverlapMM": [
+      0.01716,
+      0.02175
+    ]
+  },
+  "fine": {
+    "samples": 40200,
+    "inside": 40200,
+    "segmentCount": 2009,
+    "trachealExits": 2,
+    "bronchialEntries": 2,
+    "sealOverlapMM": [
+      0.10527,
+      0.21811
+    ]
+  }
+}
