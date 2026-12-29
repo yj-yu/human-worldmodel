@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>호흡으로 다음 박동을 예측할 수 있을까 · Can breathing improve a next-beat forecast?</title>
+<style>
+:root{font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif;--ink:#163344;--muted:#4a6572;--rule:#c9dadc;--green:#006960;--rust:#af4819;--wash:#ebf5f3;background:#e6eeef;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--green);text-decoration-thickness:.07em;text-underline-offset:.17em}
+a:hover{color:var(--rust)}
+body>input{position:absolute;left:0;width:1px;height:1px;opacity:0}
+#kr:checked~article[lang=en],#en:checked~article[lang=ko]{display:none}
+nav,article{max-width:850px;margin:auto}
+nav,.folio,footer,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{padding:20px 4px}
+nav label{border-radius:6px;cursor:pointer;font-weight:600;padding:5px 12px}
+nav a{margin-right:auto;font-weight:600}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{background:var(--green);color:#fff}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en],a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+article[lang=ko]{word-break:keep-all;overflow-wrap:anywhere}
+section{background:#fff;border-radius:4px;margin:0 auto 28px;padding:38px clamp(22px,5vw,65px) 32px;box-shadow:0 6px 22px #193e4a0b}
+.folio,footer{font-size:.78rem;font-weight:600;color:var(--green)}
+.folio{padding-bottom:10px;border-bottom:2px solid var(--green);letter-spacing:.04em}
+footer{padding-top:10px;border-top:1px solid var(--rule);margin-top:1.5rem;color:var(--muted)}
+.folio span:last-child,footer span:last-child{white-space:nowrap}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,4.35vw,2.28rem);letter-spacing:-.04em;line-height:1.22;margin:1.1rem 0 .78rem;text-wrap:balance}
+h2{margin:1.45rem 0 .34rem;letter-spacing:-.02em;line-height:1.3;font-size:1.35rem}
+p{margin-top:.52rem}
+.lead{font-size:1.11rem;line-height:1.56;color:#274b5a}
+.formula,.note{margin:.85rem 0;background:var(--wash);padding:.62rem 1rem;border-left:3px solid var(--green)}
+.formula b{font:600 1.09rem/1.5 Georgia,serif;color:var(--green)}
+.formula p,.note p{margin:0}
+.legend{justify-content:center;font-weight:600;color:var(--green);font-size:.87rem;margin:.8rem auto 0;gap:2rem}
+.legend span:before{content:"";display:inline-block;width:23px;margin-right:6px;vertical-align:middle;border-top:3px solid}
+.legend span+span{color:var(--rust)}
+.legend span+span:before{border-top-style:dashed}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .axis{font-weight:600}
+.grid{stroke:var(--rule);stroke-width:1}
+.origin{stroke:var(--ink);stroke-width:1.2}
+.slow{color:var(--green)}
+.usual{color:var(--rust)}
+circle{fill:currentColor;stroke:white;stroke-width:1}
+.ci,.trace,.end{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.end{stroke-width:1.25}
+.trace.usual{stroke-dasharray:6 3}
+.forest{width:min(100%,620px);margin:.55rem auto 0}
+.forest text{font-size:15px}
+figcaption,.sources{font-size:.85rem;color:var(--muted);line-height:1.46}
+figcaption{margin-top:.34rem}
+table{margin:1rem 0 .5rem;width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.4;font-variant-numeric:tabular-nums}
+caption{font-weight:600;text-align:left;margin-bottom:.5rem}
+td,th{text-align:right;padding:.36rem .4rem;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+tbody th{font-weight:400}
+thead{color:var(--green);background:var(--wash)}
+td{white-space:nowrap}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:1rem;font-size:.91rem;font-weight:600;margin-top:1.15rem}
+.sources p{margin:.22em 0}
+@media screen and (max-width:870px){nav{padding-inline:17px}section{box-shadow:none}}
+@media screen and (max-width:625px){
+ :root{font-size:16px}
+ section{padding:22px 16px}
+ .plots{grid-template-columns:1fr;margin:auto;max-width:368px}
+ h1{font-size:1.64rem}
+ .forest text{font-size:18px}
+ nav{font-size:.85rem;gap:4px}
+ nav label{padding-inline:6px}
+ table{font-size:clamp(11px,3.1vw,14px)}
+ th,td{padding:.38rem .16rem}
+ caption{font-size:.88rem}
+ .actions{gap:.6rem}
+ .folio,footer{font-size:.74rem}
+}
+@page{size:A4;margin:15mm 17mm}
+@media print {
+ :root{font-size:10.8pt;line-height:1.43;background:#fff;print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{min-height:262mm;border-radius:0;padding:0;margin:0;box-shadow:none;display:flex;flex-direction:column;break-after:page}
+ section:last-child{break-after:auto}
+ h1{font-size:22pt;margin:.85rem 0 .55rem}
+ h2{font-size:14pt;margin-top:1rem}
+ section:first-child p{line-height:1.53}
+ .lead{font-size:11.4pt;line-height:1.43}
+ .formula,.note{margin:.6rem 0}
+ .forest{max-width:550px}
+ .sources{margin-bottom:1rem}
+ .legend{margin:.4rem 0 0}
+ footer{margin-top:auto}
+ .actions{margin-bottom:1rem}
+}
+
+.plots{align-items:start}
+.key{display:flex;gap:.4rem 1.2rem;justify-content:center;flex-wrap:wrap;margin:.4rem 0;font-size:.94rem;font-weight:600}
+.key span:before{content:"";display:inline-block;background:currentColor;width:.6rem;height:.6rem;margin-right:.35rem;border-radius:2px}
+figure{margin:1rem 0}
+section .actions{margin:.85rem 0;flex-wrap:wrap}
+td,th{padding:.42rem .36rem}
+th{overflow-wrap:anywhere}
+section:last-child .sources{margin:.48rem 0}
+@media screen and (max-width:720px){
+ section{padding:22px 14px}
+ .plots{grid-template-columns:auto;max-width:460px;margin-inline:auto;gap:.8rem}
+ table{font-size:clamp(.72rem,2.75vw,.89rem)}
+ tbody :is(td,th),thead th{padding:.36rem .17rem}
+ section:is(:nth-child(2),:nth-child(3)) table{display:block;overflow-x:auto;max-width:100%;font-size:.83rem}
+ .key{gap:5px 10px;font-size:.82rem}
+ .actions{overflow-wrap:anywhere}
+}
+@media print{
+ .plots{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ section h2:first-of-type{margin-top:1.05rem}
+ figure{margin:.72rem 0}
+ .key{font-size:.86rem}
+ td,th{padding:.29rem .35rem}
+ table{margin-top:.72rem}
+ section .actions{gap:3px 9px;margin:.68rem 0}
+ section:last-child .sources{font-size:10pt;margin-bottom:.5rem}
+}
+
+.plots{grid-template-columns:minmax(0,1fr)}
+.plots svg{margin:auto}
+.caption{font-size:.85rem;line-height:1.46;color:var(--muted)}
+.sources li{margin:.14rem 0;line-height:1.34}
+.sources a{font-weight:450}
+ol.sources{padding-left:1.3rem;margin-bottom:0}
+td,th{padding:.33rem .32rem}
+h2{margin-top:1.1rem}
+.actions{margin: .92rem 0 .26rem;gap:.35rem 1.1rem}
+section:nth-child(2) tbody tr:nth-child(2) *{color:inherit;font-weight:400}
+section:nth-child(5) tbody tr:nth-child(2) *{color:var(--green);font-weight:700}
+@media screen and (max-width:609px) {
+ .plots{display:block;overflow:auto;max-width:100%;scrollbar-width:thin}
+ .plots svg{min-width:510px}
+ .tabwrap{overflow:auto;max-width:100%;scrollbar-width:thin}
+ .tabwrap table{min-width:404px}
+ th,td{padding:.36rem .2rem}
+}
+@media print{
+ :root{font-size:11.7pt;line-height:1.54}
+ section{font-size:1rem}
+ section:not(:nth-child(5)) p{margin-top:.72rem}
+ h1{font-size:23.5pt;margin:1.05rem 0 .76rem}
+ h2{font-size:15.5pt;margin:1.36rem 0 .38rem}
+ .lead{font-size:12.7pt;line-height:1.53}
+ .plots{grid-template-columns:minmax(0,1fr)}
+ .plots svg{max-height:71mm}
+ .caption{font-size:.9rem}
+ .sources li{margin:.24rem 0;line-height:1.38}
+ section:last-child .sources{font-size:10.7pt}
+ section:nth-child(5){font-size:11.2pt;line-height:1.5}
+ .tabwrap{flex-shrink:0}
+ section .actions{margin:.93rem 0}
+ .formula,.note{margin:1rem 0}
+}
+</style></head>
+<body>
+<input type="radio" id="kr" name="edition" checked>
+<input type="radio" id="en" name="edition">
+<nav><a href="./">← HWM Research</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<article lang="ko"><section><div class="folio"><span>HWM / 44 · 심박과 호흡</span><span>핵심 결과</span></div><h1>호흡으로 다음 박동을 더 정확히 예측할 수 있을까?</h1>
+<p class="lead">안정 시 심전도에서 최근 박동 간격만 쓰는 모델과 호흡을 함께 쓰는 모델을 비교했다. 호흡을 쓴 모델은 개발 자료에서 오차가 줄었지만, 다른 환경에서 기록한 참가자 20명에게서는 이득이 재현되지 않았다.</p>
+<figure><div class="plots"><svg viewBox="0 0 720 276" role="img" aria-label="참가자 쌍으로 계산한 95% 구간"><rect x="0" y="79" width="720" height="35" rx="5" fill="#fdf0e8"/><path d="M171 38L171 224" stroke="#cbdde3" stroke-width="1"/><text x="171" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">-4</text><path d="M222 38L222 224" stroke="#cbdde3" stroke-width="1"/><text x="222" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">-3</text><path d="M273 38L273 224" stroke="#cbdde3" stroke-width="1"/><text x="273" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">-2</text><path d="M324 38L324 224" stroke="#cbdde3" stroke-width="1"/><text x="324" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">-1</text><path d="M375 38L375 224" stroke="#17384e" stroke-width="1.4"/><text x="375" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">0</text><path d="M426 38L426 224" stroke="#cbdde3" stroke-width="1"/><text x="426" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">+1</text><path d="M477 38L477 224" stroke="#cbdde3" stroke-width="1"/><text x="477" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">+2</text><path d="M528 38L528 224" stroke="#cbdde3" stroke-width="1"/><text x="528" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">+3</text><path d="M579 38L579 224" stroke="#cbdde3" stroke-width="1"/><text x="579" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">+4</text><text x="172" y="21" style="fill:#04796e;font-size:14px;text-anchor:start;font-weight:650">호흡 추가 쪽이 유리</text><text x="579" y="21" style="fill:#bd5227;font-size:14px;text-anchor:end;font-weight:650">간격 8개 쪽이 유리</text><text x="702" y="21" style="fill:#17384e;font-size:13px;text-anchor:end;font-weight:550">개선 인원</text><text x="7" y="64" style="fill:#04796e;font-size:14px;text-anchor:start;font-weight:620">Fantasia · 개발</text><path d="M199.451 59L311.796 59" stroke="#04796e" stroke-width="2.7"/><path d="M199.451 53L199.451 65" stroke="#04796e" stroke-width="1.5"/><path d="M311.796 53L311.796 65" stroke="#04796e" stroke-width="1.5"/><rect x="252.734" y="54" width="10" height="10" rx="5" fill="#04796e"/><text x="702" y="64" style="fill:#04796e;font-size:14px;text-anchor:end;font-weight:580">33 / 40</text><text x="7" y="101" style="fill:#bd5227;font-size:14px;text-anchor:start;font-weight:620">CEBS I · 안정</text><path d="M366.626 96L456.294 96" stroke="#bd5227" stroke-width="2.7"/><path d="M366.626 90L366.626 102" stroke="#bd5227" stroke-width="1.5"/><path d="M456.294 90L456.294 102" stroke="#bd5227" stroke-width="1.5"/><rect x="407.196" y="91" width="10" height="10" rx="5" fill="#bd5227"/><text x="702" y="101" style="fill:#bd5227;font-size:14px;text-anchor:end;font-weight:580">4 / 20</text><text x="7" y="138" style="fill:#385d9d;font-size:14px;text-anchor:start;font-weight:450">CEBS I · 후속</text><path d="M361.68 133L524.124 133" stroke="#385d9d" stroke-width="2.7"/><path d="M361.68 127L361.68 139" stroke="#385d9d" stroke-width="1.5"/><path d="M524.124 127L524.124 139" stroke="#385d9d" stroke-width="1.5"/><rect x="427.376" y="128" width="10" height="10" rx="5" fill="#385d9d"/><text x="702" y="138" style="fill:#385d9d;font-size:14px;text-anchor:end;font-weight:580">8 / 20</text><text x="7" y="175" style="fill:#385d9d;font-size:14px;text-anchor:start;font-weight:450">CEBS II · 안정</text><path d="M366.068 170L455.896 170" stroke="#385d9d" stroke-width="2.7"/><path d="M366.068 164L366.068 176" stroke="#385d9d" stroke-width="1.5"/><path d="M455.896 164L455.896 176" stroke="#385d9d" stroke-width="1.5"/><rect x="406.722" y="165" width="10" height="10" rx="5" fill="#385d9d"/><text x="702" y="175" style="fill:#385d9d;font-size:14px;text-anchor:end;font-weight:580">5 / 20</text><text x="7" y="212" style="fill:#385d9d;font-size:14px;text-anchor:start;font-weight:450">CEBS II · 후속</text><path d="M362.965 207L525.331 207" stroke="#385d9d" stroke-width="2.7"/><path d="M362.965 201L362.965 213" stroke="#385d9d" stroke-width="1.5"/><path d="M525.331 201L525.331 213" stroke="#385d9d" stroke-width="1.5"/><rect x="429.272" y="202" width="10" height="10" rx="5" fill="#385d9d"/><text x="702" y="212" style="fill:#385d9d;font-size:14px;text-anchor:end;font-weight:580">8 / 20</text><text x="374" y="266" style="fill:#17384e;font-size:14px;text-anchor:middle;font-weight:400">참가자별 평균 절대오차 차이의 평균 (ms)</text></svg></div><figcaption>그림 1. 호흡을 포함한 모델에서 직전 간격 8개를 쓴 모델의 오차를 뺐다. 선은 쌍을 유지해 참가자를 재추출한 95% 구간이다. 강조한 줄이 유일한 일차 검증이다. 아래 세 줄은 같은 사람을 다른 시점이나 유도로 평가했다.</figcaption></figure>
+<h2>예측 시점보다 사람을 단위로 비교했다</h2>
+<p>외부 검증에서는 3,305개 시점의 오차를 먼저 개인별로 평균했다. 간격만 쓴 모델은 23.909 ms, 호흡을 쓴 모델은 24.639 ms였다. 평균 차이는 +0.729 ms였고 95% 구간은 −0.164~+1.594 ms였다. 4명에서 오차가 줄었다.</p>
+<p class="note">사전에 정한 성공 기준을 충족하지 못했다. 이 결과는 선택한 예측 방법과 측정 환경에 한정된다. 호흡과 심박이 연결돼 있어도 다음 박동을 더 잘 맞힌다는 보장은 없다.</p>
+<div class="actions"><a href="../#world/beats/study">검증표 열기</a><a href="../#world/beats">3D 비교</a><a href="https://github.com/yj-yu/human-worldmodel/blob/5768095c41684b554bf01e7b84a38f5303869581/tools/evidence/BEAT_TIMING_PLAN.md">최초 계획</a></div><footer><span>연구 초안 · 동료평가 전</span><span>01 / 08</span></footer></section>
+<section><div class="folio"><span>HWM / 44 · 심박과 호흡</span><span>자료</span></div><h1>두 자료의 시간을 맞추는 법</h1>
+<p>개발용 Fantasia는 누워서 안정 중인 두 연령군에서 20명씩 총 40명의 첫 5분을 사용했다. 호흡 채널과 교정된 ECG 주석을 원본 표본 시계에 맞췄다. 지정 인용 논문 [1]의 20명과 공개판 40개 기록을 구분했다.</p>
+<p>외부 검증은 CEBS의 새 참가자 20명에서 안정 시 흉부 밴드 호흡과 심전도 주석을 사용했다. 부정맥성 박동이 보고된 기록도 같은 규칙으로 포함했다. 같은 사람의 후속 기록에는 안정 시 보정값을 그대로 적용했다. 두 측정 사이의 기록은 사용하지 않았다.</p>
+<div class="tabwrap"><table><caption>표 1. 한 박동을 시작점으로 삼은 표본 수</caption><thead><tr><th scope="col">기록과 구간</th><th scope="col">시작점</th><th scope="col">목표 있음</th><th scope="col">완전한 행</th></tr></thead><tbody><tr><th scope="row">Fantasia · 보정</th><td>4,215</td><td>4,175</td><td>4,154</td></tr>
+<tr><th scope="row">Fantasia · 평가</th><td>5,838</td><td>5,838</td><td>5,771</td></tr>
+<tr><th scope="row">CEBS I · 보정</th><td>2,348</td><td>2,328</td><td>2,328</td></tr>
+<tr><th scope="row">CEBS I · 평가</th><td>3,305</td><td>3,305</td><td>3,305</td></tr>
+<tr><th scope="row">CEBS I · 후속</th><td>3,230</td><td>3,230</td><td>3,230</td></tr>
+</tbody></table></div>
+<p>모든 참가자가 보정 40건, 평가 50건 이상을 충족했다. 완전한 행에는 직전 12개 간격, 다음 간격, 대조군을 포함한 모든 호흡 창이 필요했다. 배제한 참가자는 없었다.</p>
+<h2>계산을 멈추고 기록한 두 가지 수정</h2>
+<p>첫 개발 자료 확인에서 헤더 하나가 333 Hz를 가리켰다. 나머지 39개는 250 Hz였다. 모든 파일의 헤더를 따랐다. 외부 자료는 5,000 Hz였다.</p>
+<p>CEBS의 첫 적재는 같은 시각의 주석 7쌍을 만나 멈췄다. 두 유도를 합치면 박동을 두 번 센다. 유도당 13,921개의 표식을 확인한 뒤, 외부 오차를 계산하기 전에 파일 순서상 첫 유도 I를 일차 분석, II를 민감도 분석으로 고정했다.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/d0dc67419339794dc22df534f7a0f45fd5febc21/tools/evidence/BEAT_TIMING_PLAN.md">표본 시계 보완</a><a href="https://github.com/yj-yu/human-worldmodel/blob/e5c4be51860b41b9bcca345d5a43e00d6c25e98a/tools/evidence/BEAT_TIMING_PLAN.md">유도 분리 기록</a></div><footer><span>연구 초안 · 동료평가 전</span><span>02 / 08</span></footer></section>
+<section><div class="folio"><span>HWM / 44 · 심박과 호흡</span><span>시간 경계</span></div><h1>다음 박동에 관한 정보를 빼고 계산했다</h1>
+<p>시점 t에서 끝난 최근 간격을 r, 그다음 박동까지 걸리는 시간을 y로 두었다. 두 값의 단위는 ms다. 현재 박동이 확인된 순간에 호흡 신호가 얼마나 유용한지 물었다. 박동 검출기의 실제 처리 지연과 오검출은 평가하지 않았다.</p>
+<figure><div class="plots"><svg viewBox="0 0 720 227" role="img" aria-label="학습과 평가 경계"><text x="39" y="20" style="fill:#17384e;font-size:15px;text-anchor:start;font-weight:650">처음 300초 · 각 기록의 표본 시계</text><rect x="39" y="38" width="40.8" height="34" rx="2" fill="#b8c6ce"/><rect x="81.8" y="38" width="212" height="34" rx="2" fill="#04796e"/><rect x="295.8" y="38" width="297.6" height="34" rx="2" fill="#385d9d"/><rect x="595.4" y="38" width="83.6" height="34" rx="2" fill="#b8c6ce"/><text x="188.8" y="60" style="fill:white;font-size:15px;text-anchor:middle;font-weight:650">개인별 보정</text><text x="445.6" y="60" style="fill:white;font-size:15px;text-anchor:middle;font-weight:650">직전 정보만 보고 평가</text><text x="39" y="91" style="fill:#17384e;font-size:13px;text-anchor:middle;font-weight:400">0 s</text><text x="81.8" y="91" style="fill:#17384e;font-size:13px;text-anchor:middle;font-weight:400">20 s</text><text x="295.8" y="91" style="fill:#17384e;font-size:13px;text-anchor:middle;font-weight:400">120 s</text><text x="595.4" y="91" style="fill:#17384e;font-size:13px;text-anchor:middle;font-weight:400">260 s</text><text x="681" y="91" style="fill:#17384e;font-size:13px;text-anchor:middle;font-weight:400">300 s</text><text x="39" y="131" style="fill:#17384e;font-size:15px;text-anchor:start;font-weight:650">한 시점 t · 호흡 특징 한 개의 예</text><rect x="80.75" y="151" width="414" height="14" rx="1" fill="#385d9d"/><rect x="477.5" y="177" width="17.25" height="14" rx="1" fill="#04796e"/><text x="312" y="163" style="fill:white;font-size:13px;text-anchor:middle;font-weight:650">이전 6초 평균</text><text x="467.5" y="189" style="fill:#04796e;font-size:14px;text-anchor:end;font-weight:600">이전 0.25초 평균</text><path d="M512 135L512 218" stroke="#17384e" stroke-width="1.4"/><text x="512" y="131" style="fill:#17384e;font-size:16px;text-anchor:middle;font-weight:700">t</text><text x="80.75" y="209" style="fill:#17384e;font-size:13px;text-anchor:middle;font-weight:400">−6.25 s</text><text x="494.75" y="209" style="fill:#17384e;font-size:13px;text-anchor:end;font-weight:400">−0.25 s</text><rect x="521" y="148" width="159" height="41" rx="4" fill="#fdf0e8"/><text x="600" y="174" style="fill:#bd5227;font-size:14px;text-anchor:middle;font-weight:620">다음 간격은 미지수</text></svg></div><figcaption>그림 2. 왼쪽 회색 구간은 이력을 확보하고 오른쪽은 마지막 목표를 확인한다. 아래 막대는 t보다 0.25초 앞서 끝나는 두 호흡 창이다. 다른 시차에도 같은 계산을 적용했다.</figcaption></figure>
+<h2>호흡 신호를 요약한 네 값</h2>
+<p>각 시차 0.25, 0.75, 1.25, 1.75초에 대해 직전 0.25초의 호흡 신호 평균에서 같은 시점에 끝나는 직전 6초 평균을 뺐다. 초를 표본 수로 바꿀 때 가장 가까운 정수로 반올림하고 정확히 절반이면 올렸다. 각 창의 마지막 경계 표본은 제외했다.</p>
+<p>대조군에는 시차를 각각 10초 늘린 신호를 사용했다. 호흡 신호가 반복될 수 있으므로 지연한 신호에도 정보가 남을 수 있다. 어떤 예측에도 전체 기록으로 계산한 평균이나 필터를 쓰지 않았다.</p>
+<h2>120초 시점의 분리</h2>
+<p>보정 시작점은 20초 이상 120초 미만이고 다음 박동도 120초 전에 있어야 했다. 평가 시작점은 120초 이상 260초 미만이었다. 목표는 300초와 기록 종료 중 더 이른 시점까지만 찾았다. 매 단계에서 실제 이전 박동을 다시 읽었다.</p><footer><span>연구 초안 · 동료평가 전</span><span>03 / 08</span></footer></section>
+<section><div class="folio"><span>HWM / 44 · 심박과 호흡</span><span>모형</span></div><h1>개인별로 보정하고 같은 규칙으로 비교했다</h1>
+<p>앞선 연구에서는 박동 간격과 호흡의 관계를 점과정과 시변 정보량으로 다뤘다 [2–4]. 여기서는 브라우저에서 다시 학습할 수 있는 작은 선형 예측기로 다음 간격의 절대오차를 시험했다.</p>
+<h2>직전 간격에서 얼마나 달라질까</h2>
+<p>기준선은 직전 간격 r을 반복한다. 릿지 회귀는 변화량 d = y − r을 학습한다. 개인별 보정 행에서 각 입력을 평균 0, 모집단 표준편차 1로 바꿨다. 상수인 열은 0으로 두었다. 절편 a에는 벌점을 주지 않았다.</p>
+<div class="formula"><b>min &nbsp; mean[(d − a − z·β)²] + λ ‖β‖²</b><br><b>ŷ = r + a + z·β</b></div>
+<p>두 후보 모두 실제 과거 간격 k개를 최근 순서로 쓴다. 호흡을 쓰는 후보에만 네 특징을 추가한다. 예측값은 그대로 평가했다.</p>
+<h2>개발 자료에서만 선택한 설정</h2>
+<p>각 후보에서 k는 2, 4, 8, 12, λ는 0.001, 0.01, 0.1, 1, 10을 시험했다. 사람별 평균 절대오차(MAE)의 평균으로 20가지 중 하나를 고르고, 동률이면 짧은 이력과 큰 벌점을 우선했다. 간격만 쓰는 최선의 모델과 직전 간격 반복 중 더 나은 쪽을 일차 비교 대상으로 정했다.</p>
+<div class="tabwrap"><table><caption>표 2. 개발 자료로 선택한 두 방법</caption><thead><tr><th scope="col">선택</th><th scope="col">간격 수</th><th scope="col">호흡 특징</th><th scope="col">λ</th><th scope="col">MAE (ms)</th></tr></thead><tbody><tr><th scope="row">간격</th><td>8</td><td>0</td><td>0.1</td><td>30.097</td></tr>
+<tr><th scope="row">호흡 포함</th><td>4</td><td>4</td><td>0.1</td><td>27.797</td></tr>
+</tbody></table></div>
+<p class="note">CEBS에서는 이 설정을 바꾸지 않고 각 사람의 보정 구간으로 중심값과 회귀계수를 새로 추정했다. 새 참가자에게도 보정이 필요하다. 두 모델 모두 보정 후에는 계수를 고정했다.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/f953c1a037a7263caee57b2f7b6d5823d571bdb6/tools/evidence/BEAT_DEVELOPMENT.md">검증 전 설정</a><a href="https://github.com/yj-yu/human-worldmodel/blob/171cceefc534866eb782b997153d20d8d3b4e34e/tools/evidence/beat_model.py">수치 계산</a></div><footer><span>연구 초안 · 동료평가 전</span><span>04 / 08</span></footer></section>
+<section><div class="folio"><span>HWM / 44 · 심박과 호흡</span><span>예측 오차</span></div><h1>개발 단계의 이득이 재현되지 않았다</h1>
+<p>외부 검증에서는 사람마다 같은 평가 시점에서 두 방법의 MAE를 계산하고 그 차이를 평균했다. 기록 순서대로 참가자 쌍을 10,000회 복원 추출했다. NumPy 난수 초기값은 82031이며, 2.5와 97.5 백분위수를 선형 보간했다.</p>
+<div class="tabwrap"><table><caption>표 3. 사람별 MAE의 평균 (ms)</caption><thead><tr><th scope="col">모델</th><th scope="col">F</th><th scope="col">I · b</th><th scope="col">I · p</th><th scope="col">II · b</th><th scope="col">II · p</th></tr></thead><tbody><tr><th scope="row">직전 간격</th><td>33.818</td><td>30.885</td><td>35.165</td><td>30.886</td><td>35.057</td></tr>
+<tr><th scope="row">간격 8개</th><td>30.097</td><td>23.909</td><td>29.973</td><td>23.905</td><td>29.778</td></tr>
+<tr><th scope="row">간격 4개</th><td>30.287</td><td>24.239</td><td>29.561</td><td>24.234</td><td>29.396</td></tr>
+<tr><th scope="row">4 + 호흡</th><td>27.797</td><td>24.639</td><td>31.098</td><td>24.625</td><td>30.941</td></tr>
+<tr><th scope="row">4 + 지연</th><td>31.112</td><td>24.674</td><td>30.453</td><td>24.676</td><td>30.283</td></tr>
+</tbody></table></div>
+<p class="caption">F는 Fantasia, I과 II는 CEBS 심전도 유도, b는 안정, p는 후속 기록이다. 각 유도의 안정 시 평가 시점은 3,305개, 후속은 3,230개다. 지연 대조군은 호흡 신호를 10초 더 과거에서 읽었다.</p>
+<div class="tabwrap"><table><caption>표 4. 4개 간격과 호흡을 사용한 오차에서 8개 간격의 오차를 뺀 값 (ms)</caption><thead><tr><th scope="col">자료</th><th scope="col">평균</th><th scope="col">중앙값</th><th scope="col">95%</th><th scope="col">개선/동률/악화</th></tr></thead><tbody><tr><th scope="row">Fantasia · 개발</th><td>−2.299</td><td>−1.437</td><td>−3.442 · −1.239</td><td>33/0/7</td></tr>
+<tr><th scope="row">CEBS I · 안정</th><td>+0.729</td><td>+0.572</td><td>−0.164 · +1.594</td><td>4/0/16</td></tr>
+<tr><th scope="row">CEBS I · 후속</th><td>+1.125</td><td>+0.744</td><td>−0.261 · +2.924</td><td>8/0/12</td></tr>
+<tr><th scope="row">CEBS II · 안정</th><td>+0.720</td><td>+0.610</td><td>−0.175 · +1.586</td><td>5/0/15</td></tr>
+<tr><th scope="row">CEBS II · 후속</th><td>+1.162</td><td>+0.986</td><td>−0.236 · +2.948</td><td>8/0/12</td></tr>
+</tbody></table></div>
+<p class="caption">개발 구간은 모형 선택에 사용했다. 해당 구간의 불확실성 계산은 이미 선택된 모형을 고정하므로 선택에 따른 편향은 반영하지 않는다.</p>
+<h2>사전에 정한 여섯 기준 중 세 가지 충족</h2>
+<p>참가자가 18명 이상이었고 호흡을 쓴 모델의 오차는 직전 간격 반복 및 지연 대조군보다 작았다. 그러나 평균 오차 1 ms 이상 감소, 95% 구간 상한 0 미만, 최소 12명 개선 조건은 모두 충족하지 못했다. 주된 비교의 구간은 0을 포함한다.</p>
+<p class="note">모든 조건을 함께 충족해야 했다. 기본 심박 시계를 바꿀 근거가 부족했다.</p><footer><span>연구 초안 · 동료평가 전</span><span>05 / 08</span></footer></section>
+<section><div class="folio"><span>HWM / 44 · 심박과 호흡</span><span>해석</span></div><h1>어떤 차이를 확인할 수 있었나</h1>
+<h2>같은 과거 간격 수로 비교하기</h2>
+<p>주 비교에서는 두 모델 모두 입력이 8개지만 호흡을 넣을 때 과거 간격 4개가 빠진다. 간격 4개만 쓰는 대조군에 호흡을 추가해도 CEBS 안정 시 오차 차이는 +0.400 ms였다. 10초 지연 신호와의 차이는 −0.036 ms였다. 이 둘은 보조 비교다.</p>
+<h2>같은 참가자를 다시 측정하기</h2>
+<p>후속 기록에 첫 보정값을 그대로 적용했을 때도 호흡을 포함한 모델의 평균 오차가 더 컸다. 유도 II로 바꿔 각 단계를 독립적으로 반복해도 방향은 같았다. 새 표본에서 독립적으로 두 번 더 검증했다고 볼 수 없다. 심전도와 흉벽 진동은 박동 시점 판정 방식이 다르다 [5].</p>
+<div class="tabwrap"><table><caption>표 5. 개발 집단의 연령군별 오차 (ms)</caption><thead><tr><th scope="col">개발 자료</th><th scope="col">n</th><th scope="col">시점</th><th scope="col">8 RR</th><th scope="col">4 + 호흡</th><th scope="col">Δ</th></tr></thead><tbody><tr><th scope="row">젊은 군</th><td>20</td><td>2,948</td><td>38.088</td><td>34.350</td><td>−3.739</td></tr>
+<tr><th scope="row">고령군</th><td>20</td><td>2,823</td><td>22.105</td><td>21.245</td><td>−0.860</td></tr>
+</tbody></table></div>
+<p>연령군별 차이는 탐색 결과다. 호흡 패턴, 측정 방식, 기저 변동성의 차이를 분리할 수 없어 개인이나 특정 연령의 효과로 해석할 수 없다.</p>
+<h2>극단값과 신호 품질</h2>
+<p>직전 12개와 목표 간격이 모두 300~2,000 ms인 시점만 사후 채점하면 CEBS에서는 모든 행이 남았다. Fantasia에는 5,743개 행이 남았고 차이는 −2.313 ms였다. 미래 간격을 알아야 하는 조건이므로 학습과 예측에는 적용하지 않았다.</p>
+<p class="note">두 자료에서 센서의 타이밍, 심장 움직임의 혼입, 호흡량과 자세를 통제하지 못했다. 다음 연구에서는 센서 동기화와 시간 지연을 기록하고, 별도 집단으로 평가해야 한다.</p><footer><span>연구 초안 · 동료평가 전</span><span>06 / 08</span></footer></section>
+<section><div class="folio"><span>HWM / 44 · 심박과 호흡</span><span>인체 모형</span></div><h1>예측과 구분한 3D 심장 실험</h1>
+<p>Fantasia의 120초 보정 구간에서 호흡에 맞물린 심박 변동 폭을 별도로 계산했다. 사용 가능한 37명에서 하위 사분위수, 중앙값, 상위 사분위수는 평균 심박수의 1.083%, 2.025%, 3.882%였다. 3명에서는 이 계산에 필요한 호흡 신호가 불완전하거나 일정했다.</p>
+<figure><div class="plots"><svg viewBox="0 0 720 222" role="img" aria-label="한 호흡의 박동 시점 예시"><path d="M51 43L677 43" stroke="#cbdde3" stroke-width="1"/><path d="M51 71L677 71" stroke="#cbdde3" stroke-width="1"/><path d="M51 99L677 99" stroke="#cbdde3" stroke-width="1"/><path d="M51 33L51 177" stroke="#cbdde3" stroke-width="1"/><text x="51" y="194" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">0%</text><path d="M207.5 33L207.5 177" stroke="#cbdde3" stroke-width="1"/><text x="207.5" y="194" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">25%</text><path d="M364 33L364 177" stroke="#cbdde3" stroke-width="1"/><text x="364" y="194" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">50%</text><path d="M520.5 33L520.5 177" stroke="#cbdde3" stroke-width="1"/><text x="520.5" y="194" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">75%</text><path d="M677 33L677 177" stroke="#cbdde3" stroke-width="1"/><text x="677" y="194" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">100%</text><text x="43" y="104" style="fill:#17384e;font-size:13px;text-anchor:end;font-weight:400">72.1</text><text x="43" y="76" style="fill:#17384e;font-size:13px;text-anchor:end;font-weight:400">75.0</text><text x="43" y="48" style="fill:#17384e;font-size:13px;text-anchor:end;font-weight:400">77.9</text><text x="51" y="18" style="fill:#17384e;font-size:14px;text-anchor:start;font-weight:650">시각화 예시 · 심박수 (회/분)</text><path d="M51 71L677 71" stroke="#385d9d" stroke-width="2.2"/><polyline points="51.00,63.19 52.56,62.77 54.13,62.35 55.70,61.93 57.26,61.52 58.83,61.10 60.39,60.69 61.95,60.28 63.52,59.88 65.08,59.48 66.65,59.08 68.22,58.68 69.78,58.29 71.34,57.90 72.91,57.51 74.47,57.13 76.04,56.75 77.61,56.37 79.17,56.00 80.73,55.63 82.30,55.26 83.87,54.90 85.43,54.54 87.00,54.19 88.56,53.84 90.12,53.49 91.69,53.15 93.25,52.82 94.82,52.48 96.38,52.16 97.95,51.83 99.52,51.51 101.08,51.20 102.65,50.89 104.21,50.59 105.78,50.29 107.34,50.00 108.91,49.71 110.47,49.43 112.03,49.15 113.60,48.88 115.16,48.61 116.73,48.35 118.30,48.09 119.86,47.84 121.42,47.60 122.99,47.36 124.55,47.13 126.12,46.90 127.69,46.68 129.25,46.46 130.81,46.25 132.38,46.05 133.94,45.86 135.51,45.66 137.07,45.48 138.64,45.30 140.20,45.13 141.77,44.97 143.33,44.81 144.90,44.66 146.47,44.51 148.03,44.37 149.59,44.24 151.16,44.11 152.73,43.99 154.29,43.88 155.86,43.77 157.42,43.67 158.98,43.58 160.55,43.50 162.12,43.42 163.68,43.34 165.25,43.28 166.81,43.22 168.38,43.17 169.94,43.12 171.50,43.09 173.07,43.06 174.63,43.03 176.20,43.01 177.77,43.00 179.33,43.00 180.89,43.00 182.46,43.01 184.03,43.03 185.59,43.06 187.16,43.09 188.72,43.12 190.28,43.17 191.85,43.22 193.41,43.28 194.98,43.34 196.55,43.42 198.11,43.50 199.67,43.58 201.24,43.67 202.81,43.77 204.37,43.88 205.94,43.99 207.50,44.11 209.06,44.24 210.63,44.37 212.19,44.51 213.76,44.66 215.33,44.81 216.89,44.97 218.46,45.13 220.02,45.30 221.59,45.48 223.15,45.66 224.72,45.86 226.28,46.05 227.84,46.25 229.41,46.46 230.97,46.68 232.54,46.90 234.10,47.13 235.67,47.36 237.23,47.60 238.80,47.84 240.36,48.09 241.93,48.35 243.50,48.61 245.06,48.88 246.62,49.15 248.19,49.43 249.75,49.71 251.32,50.00 252.89,50.29 254.45,50.59 256.01,50.89 257.58,51.20 259.14,51.51 260.71,51.83 262.27,52.16 263.84,52.48 265.41,52.82 266.97,53.15 268.53,53.49 270.10,53.84 271.66,54.19 273.23,54.54 274.79,54.90 276.36,55.26 277.92,55.63 279.49,56.00 281.06,56.37 282.62,56.75 284.19,57.13 285.75,57.51 287.31,57.90 288.88,58.29 290.44,58.68 292.01,59.08 293.58,59.48 295.14,59.88 296.71,60.28 298.27,60.69 299.84,61.10 301.40,61.52 302.97,61.93 304.53,62.35 306.09,62.77 307.66,63.19 309.22,63.61 310.79,64.04 312.35,64.46 313.92,64.89 315.49,65.32 317.05,65.75 318.62,66.19 320.18,66.62 321.75,67.05 323.31,67.49 324.88,67.93 326.44,68.36 328.00,68.80 329.57,69.24 331.13,69.68 332.70,70.12 334.26,70.56 335.83,71.00 337.40,71.44 338.96,71.88 340.53,72.32 342.09,72.76 343.66,73.20 345.22,73.64 346.78,74.07 348.35,74.51 349.91,74.95 351.48,75.38 353.05,75.81 354.61,76.25 356.18,76.68 357.74,77.11 359.31,77.54 360.87,77.96 362.44,78.39 364.00,78.81 365.56,79.23 367.13,79.65 368.69,80.07 370.26,80.48 371.82,80.90 373.39,81.31 374.95,81.72 376.52,82.12 378.08,82.52 379.65,82.92 381.21,83.32 382.78,83.71 384.34,84.10 385.91,84.49 387.47,84.87 389.04,85.25 390.60,85.63 392.17,86.00 393.74,86.37 395.30,86.74 396.87,87.10 398.43,87.46 400.00,87.81 401.56,88.16 403.12,88.51 404.69,88.85 406.25,89.18 407.82,89.52 409.38,89.84 410.95,90.17 412.51,90.49 414.08,90.80 415.65,91.11 417.21,91.41 418.78,91.71 420.34,92.00 421.91,92.29 423.47,92.57 425.04,92.85 426.60,93.12 428.17,93.39 429.73,93.65 431.30,93.91 432.86,94.16 434.43,94.40 435.99,94.64 437.56,94.87 439.12,95.10 440.69,95.32 442.25,95.54 443.81,95.75 445.38,95.95 446.94,96.14 448.51,96.34 450.07,96.52 451.64,96.70 453.20,96.87 454.77,97.03 456.33,97.19 457.90,97.34 459.46,97.49 461.03,97.63 462.59,97.76 464.16,97.89 465.72,98.01 467.29,98.12 468.85,98.23 470.42,98.33 471.99,98.42 473.55,98.50 475.12,98.58 476.68,98.66 478.25,98.72 479.81,98.78 481.38,98.83 482.94,98.88 484.50,98.91 486.07,98.94 487.63,98.97 489.20,98.99 490.76,99.00 492.33,99.00 493.90,99.00 495.46,98.99 497.03,98.97 498.59,98.94 500.16,98.91 501.72,98.88 503.29,98.83 504.85,98.78 506.42,98.72 507.98,98.66 509.55,98.58 511.11,98.50 512.67,98.42 514.24,98.33 515.81,98.23 517.37,98.12 518.94,98.01 520.50,97.89 522.06,97.76 523.63,97.63 525.19,97.49 526.76,97.34 528.33,97.19 529.89,97.03 531.45,96.87 533.02,96.70 534.59,96.52 536.15,96.34 537.71,96.14 539.28,95.95 540.85,95.75 542.41,95.54 543.97,95.32 545.54,95.10 547.11,94.87 548.67,94.64 550.24,94.40 551.80,94.16 553.37,93.91 554.93,93.65 556.50,93.39 558.06,93.12 559.62,92.85 561.19,92.57 562.75,92.29 564.32,92.00 565.88,91.71 567.45,91.41 569.01,91.11 570.58,90.80 572.14,90.49 573.71,90.17 575.27,89.84 576.84,89.52 578.40,89.18 579.97,88.85 581.53,88.51 583.10,88.16 584.67,87.81 586.23,87.46 587.80,87.10 589.36,86.74 590.93,86.37 592.49,86.00 594.06,85.63 595.62,85.25 597.19,84.87 598.75,84.49 600.31,84.10 601.88,83.71 603.44,83.32 605.01,82.92 606.57,82.52 608.14,82.12 609.70,81.72 611.27,81.31 612.83,80.90 614.40,80.48 615.97,80.07 617.53,79.65 619.10,79.23 620.66,78.81 622.23,78.39 623.79,77.96 625.36,77.54 626.92,77.11 628.49,76.68 630.05,76.25 631.62,75.81 633.18,75.38 634.75,74.95 636.31,74.51 637.88,74.07 639.44,73.64 641.00,73.20 642.57,72.76 644.13,72.32 645.70,71.88 647.26,71.44 648.83,71.00 650.39,70.56 651.96,70.12 653.52,69.68 655.09,69.24 656.65,68.80 658.22,68.36 659.78,67.93 661.35,67.49 662.92,67.05 664.48,66.62 666.05,66.19 667.61,65.75 669.18,65.32 670.74,64.89 672.31,64.46 673.87,64.04 675.44,63.61 677.00,63.19" fill="none" stroke="#bd5227" stroke-width="2.8"/><path d="M51 131L677 131" stroke="#cbdde3" stroke-width="1"/><text x="36" y="136" style="fill:#385d9d;font-size:14px;text-anchor:end;font-weight:650">A</text><path d="M101.08 120L101.08 141" stroke="#385d9d" stroke-width="3.2"/><path d="M226.28 120L226.28 141" stroke="#385d9d" stroke-width="3.2"/><path d="M351.48 120L351.48 141" stroke="#385d9d" stroke-width="3.2"/><path d="M476.68 120L476.68 141" stroke="#385d9d" stroke-width="3.2"/><path d="M601.88 120L601.88 141" stroke="#385d9d" stroke-width="3.2"/><path d="M51 166L677 166" stroke="#cbdde3" stroke-width="1"/><text x="36" y="171" style="fill:#bd5227;font-size:14px;text-anchor:end;font-weight:650">B</text><path d="M100.127 155L100.127 176" stroke="#bd5227" stroke-width="3.2"/><path d="M220.996 155L220.996 176" stroke="#bd5227" stroke-width="3.2"/><path d="M343.911 155L343.911 176" stroke="#bd5227" stroke-width="3.2"/><path d="M472.19 155L472.19 176" stroke="#bd5227" stroke-width="3.2"/><path d="M601.607 155L601.607 176" stroke="#bd5227" stroke-width="3.2"/><text x="364" y="215" style="fill:#17384e;font-size:13px;text-anchor:middle;font-weight:400">한 호흡 내 위치 · 한 주기는 4초</text></svg></div><figcaption>그림 3. A는 고정 심박, B는 상위 사분위수의 예시다. 두 시계 모두 평균 75회/분이며 4초 동안 5회 전진한다. 세로선은 한 주기 안에 들어오는 박동 시점을 뜻한다.</figcaption></figure>
+<h2>진폭을 얻은 방법</h2>
+<p>호흡을 40 ms씩 평균하고 3차 버터워스 대역통과 필터(0.10~0.45 Hz)를 양방향 적용했다. 힐베르트 위상의 사인과 코사인 및 상수항에 60,000/r을 회귀했다. 두 기울기의 벡터 길이를 평균 심박수로 나눴다. 양방향 처리는 이 요약에만 사용했다.</p>
+<h2>한 호흡에서 평균을 유지하기</h2>
+<div class="formula"><b>H(p) = H̄ [1 + g cos(2π(p − φ))]</b></div>
+<p>호흡 위치 p에 따른 심박수 H를 시간에 대해 적분해 박동을 배치한다. 진폭 g와 최고점 φ를 바꿔도 한 호흡 전체의 박동 진행량은 같다. 모양과 최고점은 가정이다. 이 설정은 하루의 대사량이나 심박출량을 바꾸지 않는다.</p>
+<p class="caption">호흡수, 호흡량, 자세에 따라 변동이 달라진다 [6–9]. 이 값은 임상 기준으로 쓸 수 없고, 미주신경 활동이나 특정 개인의 실제 수축을 알려 주지 않는다.</p>
+<div class="actions"><a href="../#world/beats">두 심장 비교</a><a href="../#world/beats/train">파일 학습</a></div><footer><span>연구 초안 · 동료평가 전</span><span>07 / 08</span></footer></section>
+<section><div class="folio"><span>HWM / 44 · 심박과 호흡</span><span>자료와 코드</span></div><h1>재현에 필요한 기록</h1>
+<p>저장소에 분석 계획과 판정 기준을 먼저 고정했다. 별도 기관에 사전등록하지 않았다. 원본 목록과 해시를 대조한 뒤 개발 기록을 먼저 계산하고, 설정을 고정한 뒤 외부 기록을 계산한다. 공개한 결과에는 집계값만 담았다.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/e5c4be51860b41b9bcca345d5a43e00d6c25e98a/tools/evidence/BEAT_TIMING_PLAN.md">계획과 수정</a><a href="https://github.com/yj-yu/human-worldmodel/blob/f953c1a037a7263caee57b2f7b6d5823d571bdb6/tools/evidence/BEAT_DEVELOPMENT.md">환경과 개발</a><a href="https://github.com/yj-yu/human-worldmodel/blob/171cceefc534866eb782b997153d20d8d3b4e34e/tools/evidence/BEAT_TIMING.md">검증 실행</a><a href="https://github.com/yj-yu/human-worldmodel/blob/171cceefc534866eb782b997153d20d8d3b4e34e/tools/evidence/beat_development.json">개발 집계</a><a href="https://github.com/yj-yu/human-worldmodel/blob/171cceefc534866eb782b997153d20d8d3b4e34e/tools/evidence/beat_transfer.json">검증 집계</a></div>
+<h2>구현 대조</h2>
+<p>같은 자료로 Python과 브라우저용 JavaScript를 대조했다. 예측 시점 18,841건에서 다섯 방법의 예측값과 평균 오차의 최대 차이는 6 × 10⁻¹³ ms 미만이었다. 유도와 시점을 반복한 수치 비교이며 새로운 참가자에 대한 검증은 아니다.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/47794e299235ceae092bf944b9590db3d6914425/tools/evidence/beat_browser.py">대조 코드</a><a href="../#world/beats/train">가상 자료로 학습</a></div>
+<h2>자료와 문헌</h2>
+<p class="caption">PhysioNet (<a href="https://doi.org/10.1038/s44360-026-00096-z">Pollard et al., Nature Health, 2026</a>) · <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</a> · Iyengar et al., <a href="https://doi.org/10.13026/C2RG61">Fantasia 1.0.0</a> · García-González &amp; Argelagós-Palau, <a href="https://doi.org/10.13026/C2KW23">CEBS 1.0.0</a>.</p>
+<p class="caption">García-González, Argelagós-Palau, Fernández-Chimeno &amp; Ramos-Castro. A comparison of heartbeat detectors for the seismocardiogram. Computing in Cardiology, 2013.</p>
+<p class="caption">아래는 초록을 확인한 문헌이다. 각 링크에서 원 논문과 정확한 제목을 확인할 수 있다.</p>
+<ol class="sources"><li><a href="https://doi.org/10.1152/ajpregu.1996.271.4.r1078">Iyengar et al. Interbeat interval dynamics and age. Am J Physiol, 1996.</a></li><li><a href="https://doi.org/10.1109/tbme.2009.2016349">Chen et al. Point processes and respiratory modulation. IEEE TBME, 2009.</a></li><li><a href="https://doi.org/10.1109/iembs.2010.5626648">Kodituwakku et al. Analysis under altered respiration. IEEE EMBC, 2010.</a></li><li><a href="https://doi.org/10.1109/tbme.2017.2740259">Valenza et al. Instantaneous transfer entropy. IEEE TBME, 2018.</a></li><li><a href="https://doi.org/10.1186/s12938-019-0687-5">Siecinski et al. ECG and SCG variability in CEBS. Biomed Eng Online, 2019.</a></li><li><a href="https://doi.org/10.1152/ajpheart.1981.241.4.h620">Hirsch &amp; Bishop. Breathing pattern and heart rate. Am J Physiol, 1981.</a></li><li><a href="https://doi.org/10.1152/ajpheart.00366.2004">Gilad et al. Phase-averaged respiratory modulation. Am J Physiol, 2005.</a></li><li><a href="https://doi.org/10.1016/j.biopsycho.2005.11.014">Grossman &amp; Taylor. Vagal interpretation. Biol Psychol, 2007.</a></li><li><a href="https://doi.org/10.1038/s41569-025-01160-z">Menuet et al. Respiratory heart rate variability. Nat Rev Cardiol, 2025.</a></li></ol>
+<div class="actions"><a href="./">연구 목록</a><a href="../#world/beats">인체 모형</a></div><footer><span>연구 초안 · 동료평가 전</span><span>08 / 08</span></footer></section></article>
+<article lang="en"><section><div class="folio"><span>HWM / 44 · Beat timing</span><span>Findings</span></div><h1>Can breathing improve a next-beat forecast?</h1>
+<p class="lead">We tested whether breathing adds predictive information to recent beat times at rest. The respiratory model improved on the development recordings. The gain did not repeat in 20 new participants recorded in a different setting.</p>
+<figure><div class="plots"><svg viewBox="0 0 720 276" role="img" aria-label="Paired 95% intervals across recordings"><rect x="0" y="79" width="720" height="35" rx="5" fill="#fdf0e8"/><path d="M171 38L171 224" stroke="#cbdde3" stroke-width="1"/><text x="171" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">-4</text><path d="M222 38L222 224" stroke="#cbdde3" stroke-width="1"/><text x="222" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">-3</text><path d="M273 38L273 224" stroke="#cbdde3" stroke-width="1"/><text x="273" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">-2</text><path d="M324 38L324 224" stroke="#cbdde3" stroke-width="1"/><text x="324" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">-1</text><path d="M375 38L375 224" stroke="#17384e" stroke-width="1.4"/><text x="375" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">0</text><path d="M426 38L426 224" stroke="#cbdde3" stroke-width="1"/><text x="426" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">+1</text><path d="M477 38L477 224" stroke="#cbdde3" stroke-width="1"/><text x="477" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">+2</text><path d="M528 38L528 224" stroke="#cbdde3" stroke-width="1"/><text x="528" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">+3</text><path d="M579 38L579 224" stroke="#cbdde3" stroke-width="1"/><text x="579" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">+4</text><text x="172" y="21" style="fill:#04796e;font-size:14px;text-anchor:start;font-weight:650">Favors breathing</text><text x="579" y="21" style="fill:#bd5227;font-size:14px;text-anchor:end;font-weight:650">Favors eight intervals</text><text x="702" y="21" style="fill:#17384e;font-size:13px;text-anchor:end;font-weight:550">Improved</text><text x="7" y="64" style="fill:#04796e;font-size:14px;text-anchor:start;font-weight:620">Fantasia · tuning</text><path d="M199.451 59L311.796 59" stroke="#04796e" stroke-width="2.7"/><path d="M199.451 53L199.451 65" stroke="#04796e" stroke-width="1.5"/><path d="M311.796 53L311.796 65" stroke="#04796e" stroke-width="1.5"/><rect x="252.734" y="54" width="10" height="10" rx="5" fill="#04796e"/><text x="702" y="64" style="fill:#04796e;font-size:14px;text-anchor:end;font-weight:580">33 / 40</text><text x="7" y="101" style="fill:#bd5227;font-size:14px;text-anchor:start;font-weight:620">CEBS I · base</text><path d="M366.626 96L456.294 96" stroke="#bd5227" stroke-width="2.7"/><path d="M366.626 90L366.626 102" stroke="#bd5227" stroke-width="1.5"/><path d="M456.294 90L456.294 102" stroke="#bd5227" stroke-width="1.5"/><rect x="407.196" y="91" width="10" height="10" rx="5" fill="#bd5227"/><text x="702" y="101" style="fill:#bd5227;font-size:14px;text-anchor:end;font-weight:580">4 / 20</text><text x="7" y="138" style="fill:#385d9d;font-size:14px;text-anchor:start;font-weight:450">CEBS I · later</text><path d="M361.68 133L524.124 133" stroke="#385d9d" stroke-width="2.7"/><path d="M361.68 127L361.68 139" stroke="#385d9d" stroke-width="1.5"/><path d="M524.124 127L524.124 139" stroke="#385d9d" stroke-width="1.5"/><rect x="427.376" y="128" width="10" height="10" rx="5" fill="#385d9d"/><text x="702" y="138" style="fill:#385d9d;font-size:14px;text-anchor:end;font-weight:580">8 / 20</text><text x="7" y="175" style="fill:#385d9d;font-size:14px;text-anchor:start;font-weight:450">CEBS II · base</text><path d="M366.068 170L455.896 170" stroke="#385d9d" stroke-width="2.7"/><path d="M366.068 164L366.068 176" stroke="#385d9d" stroke-width="1.5"/><path d="M455.896 164L455.896 176" stroke="#385d9d" stroke-width="1.5"/><rect x="406.722" y="165" width="10" height="10" rx="5" fill="#385d9d"/><text x="702" y="175" style="fill:#385d9d;font-size:14px;text-anchor:end;font-weight:580">5 / 20</text><text x="7" y="212" style="fill:#385d9d;font-size:14px;text-anchor:start;font-weight:450">CEBS II · later</text><path d="M362.965 207L525.331 207" stroke="#385d9d" stroke-width="2.7"/><path d="M362.965 201L362.965 213" stroke="#385d9d" stroke-width="1.5"/><path d="M525.331 201L525.331 213" stroke="#385d9d" stroke-width="1.5"/><rect x="429.272" y="202" width="10" height="10" rx="5" fill="#385d9d"/><text x="702" y="212" style="fill:#385d9d;font-size:14px;text-anchor:end;font-weight:580">8 / 20</text><text x="374" y="266" style="fill:#17384e;font-size:14px;text-anchor:middle;font-weight:400">Mean paired difference in absolute error (ms)</text></svg></div><figcaption>Fig. 1. Error with respiration minus error with eight past intervals. Lines are 95% paired participant bootstrap intervals. The shaded row is the sole primary test. The last three rows reuse the same participants.</figcaption></figure>
+<h2>Each person carried equal weight</h2>
+<p>We first averaged absolute errors within each participant across 3,305 forecasts in total. Errors averaged 23.909 ms for history and 24.639 ms with respiration. The paired change was +0.729 ms (95% interval −0.164 to +1.594). Only 4 people improved.</p>
+<p class="note">The procedure missed the prespecified criteria. This finding concerns the chosen prediction methods and measurements. Physiological coupling can exist without improving a particular one-step forecast.</p>
+<div class="actions"><a href="../#world/beats/study">Open study</a><a href="../#world/beats">3D comparison</a><a href="https://github.com/yj-yu/human-worldmodel/blob/5768095c41684b554bf01e7b84a38f5303869581/tools/evidence/BEAT_TIMING_PLAN.md">Initial plan</a></div><footer><span>Research draft · Before peer review</span><span>01 / 08</span></footer></section>
+<section><div class="folio"><span>HWM / 44 · Beat timing</span><span>Recordings</span></div><h1>Two archives, two recording clocks</h1>
+<p>We used the first five minutes of each of 40 supine Fantasia recordings, 20 per age group. We aligned the respiratory channel and corrected ECG annotations on their native clock. The cited study [1] describes 20 people. The public archive contains 40 records.</p>
+<p>For external testing, we used basal CEBS respiratory band signals and ECG annotations from 20 new people. The record with reported ectopy followed the same eligibility rules. Later recordings reused each person's basal fit. Intervening recordings played no role.</p>
+<div class="tabwrap"><table><caption>Table 1. Forecast opportunities and retained rows</caption><thead><tr><th scope="col">Block</th><th scope="col">Triggers</th><th scope="col">Labeled</th><th scope="col">Complete</th></tr></thead><tbody><tr><th scope="row">Fantasia · fit</th><td>4,215</td><td>4,175</td><td>4,154</td></tr>
+<tr><th scope="row">Fantasia · test</th><td>5,838</td><td>5,838</td><td>5,771</td></tr>
+<tr><th scope="row">CEBS I · fit</th><td>2,348</td><td>2,328</td><td>2,328</td></tr>
+<tr><th scope="row">CEBS I · test</th><td>3,305</td><td>3,305</td><td>3,305</td></tr>
+<tr><th scope="row">CEBS I · later</th><td>3,230</td><td>3,230</td><td>3,230</td></tr>
+</tbody></table></div>
+<p>Every participant met the minima of 40 calibration rows and 50 test rows. All comparisons required 12 prior intervals, the next interval and complete respiratory windows including controls. No participants were excluded.</p>
+<h2>Two import decisions made before scoring</h2>
+<p>One Fantasia header specified 333 Hz, the other 39 specified 250 Hz. We followed each file header before computing development scores. CEBS used 5,000 Hz.</p>
+<p>The initial CEBS import stopped at seven simultaneous annotation pairs. Pooling leads counts beats twice. After counting 13,921 tags per lead, we fixed the first lead in file order (I) as primary and II for sensitivity before computing any transfer scores.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/d0dc67419339794dc22df534f7a0f45fd5febc21/tools/evidence/BEAT_TIMING_PLAN.md">Clock addendum</a><a href="https://github.com/yj-yu/human-worldmodel/blob/e5c4be51860b41b9bcca345d5a43e00d6c25e98a/tools/evidence/BEAT_TIMING_PLAN.md">Lead rule</a></div><footer><span>Research draft · Before peer review</span><span>02 / 08</span></footer></section>
+<section><div class="folio"><span>HWM / 44 · Beat timing</span><span>Information boundary</span></div><h1>What could be known at a beat?</h1>
+<p>At each annotated beat t, let r be the interval just completed and y the time until the next beat, both in ms. We ask how much respiration adds if the current beat is known immediately. Real detector latency and detection errors were outside this test.</p>
+<figure><div class="plots"><svg viewBox="0 0 720 227" role="img" aria-label="Calibration and test timing"><text x="39" y="20" style="fill:#17384e;font-size:15px;text-anchor:start;font-weight:650">First 300 s on the recording clock</text><rect x="39" y="38" width="40.8" height="34" rx="2" fill="#b8c6ce"/><rect x="81.8" y="38" width="212" height="34" rx="2" fill="#04796e"/><rect x="295.8" y="38" width="297.6" height="34" rx="2" fill="#385d9d"/><rect x="595.4" y="38" width="83.6" height="34" rx="2" fill="#b8c6ce"/><text x="188.8" y="60" style="fill:white;font-size:15px;text-anchor:middle;font-weight:650">Personal fit</text><text x="445.6" y="60" style="fill:white;font-size:15px;text-anchor:middle;font-weight:650">One-step evaluation</text><text x="39" y="91" style="fill:#17384e;font-size:13px;text-anchor:middle;font-weight:400">0 s</text><text x="81.8" y="91" style="fill:#17384e;font-size:13px;text-anchor:middle;font-weight:400">20 s</text><text x="295.8" y="91" style="fill:#17384e;font-size:13px;text-anchor:middle;font-weight:400">120 s</text><text x="595.4" y="91" style="fill:#17384e;font-size:13px;text-anchor:middle;font-weight:400">260 s</text><text x="681" y="91" style="fill:#17384e;font-size:13px;text-anchor:middle;font-weight:400">300 s</text><text x="39" y="131" style="fill:#17384e;font-size:15px;text-anchor:start;font-weight:650">At a single beat t · one of four features</text><rect x="80.75" y="151" width="414" height="14" rx="1" fill="#385d9d"/><rect x="477.5" y="177" width="17.25" height="14" rx="1" fill="#04796e"/><text x="312" y="163" style="fill:white;font-size:13px;text-anchor:middle;font-weight:650">6 s mean</text><text x="467.5" y="189" style="fill:#04796e;font-size:14px;text-anchor:end;font-weight:600">0.25 s mean</text><path d="M512 135L512 218" stroke="#17384e" stroke-width="1.4"/><text x="512" y="131" style="fill:#17384e;font-size:16px;text-anchor:middle;font-weight:700">t</text><text x="80.75" y="209" style="fill:#17384e;font-size:13px;text-anchor:middle;font-weight:400">−6.25 s</text><text x="494.75" y="209" style="fill:#17384e;font-size:13px;text-anchor:end;font-weight:400">−0.25 s</text><rect x="521" y="148" width="159" height="41" rx="4" fill="#fdf0e8"/><text x="600" y="174" style="fill:#bd5227;font-size:14px;text-anchor:middle;font-weight:620">Unknown next RR</text></svg></div><figcaption>Fig. 2. The gray margins allow history and final labels. The lower bars illustrate two respiratory windows ending 0.25 s before t. The other lags use the same contrast.</figcaption></figure>
+<h2>Four respiratory contrasts</h2>
+<p>At lags of 0.25, 0.75, 1.25 and 1.75 s, we subtracted the preceding 6 s mean from the preceding 0.25 s mean at the same lag. Durations were rounded to the nearest native sample with halves up. Windows excluded the sample at their right boundary.</p>
+<p>A delayed control added 10 s to every lag. Periodic breathing can leave useful information even in this control. No forecast used a recording-wide mean or filter.</p>
+<h2>Separating calibration from test</h2>
+<p>Calibration required 20 ≤ t &lt; 120 s with the next beat strictly before 120 s. Test triggers had 120 ≤ t &lt; 260 s, with labels available by the earlier of 300 s or recording end. Each step read the actual prior beats, including earlier test observations.</p><footer><span>Research draft · Before peer review</span><span>03 / 08</span></footer></section>
+<section><div class="folio"><span>HWM / 44 · Beat timing</span><span>Estimation</span></div><h1>What passed from one cohort to the other?</h1>
+<p>Earlier studies examined respiration and heartbeat timing with point processes and time-varying information measures [2–4]. Here we tested absolute next-interval error with small linear predictors that could be refitted in a browser.</p>
+<h2>Predicting a change from the last interval</h2>
+<p>Persistence repeats r. Ridge regression targets the change d = y − r. We standardized each predictor within personal calibration using its population standard deviation. Constant columns became zero. The intercept a was unpenalized.</p>
+<div class="formula"><b>min &nbsp; mean[(d − a − z·β)²] + λ ‖β‖²</b><br><b>ŷ = r + a + z·β</b></div>
+<p>Both families use k observed past intervals in reverse chronological order. The augmented family adds the four respiratory contrasts. Scores use the original, unclipped predictions.</p>
+<h2>Settings selected only in Fantasia</h2>
+<p>Each family tried k of 2, 4, 8 or 12 and λ of 0.001, 0.01, 0.1, 1 or 10. We chose among 20 settings by the mean of participant mean absolute errors (MAE), breaking ties toward shorter histories then larger penalties. The better of selected history and persistence served as the comparator.</p>
+<div class="tabwrap"><table><caption>Table 2. Selected development procedures</caption><thead><tr><th scope="col">Choice</th><th scope="col">Past RR</th><th scope="col">Resp. terms</th><th scope="col">λ</th><th scope="col">MAE (ms)</th></tr></thead><tbody><tr><th scope="row">History</th><td>8</td><td>0</td><td>0.1</td><td>30.097</td></tr>
+<tr><th scope="row">Augmented</th><td>4</td><td>4</td><td>0.1</td><td>27.797</td></tr>
+</tbody></table></div>
+<p class="note">We carried these settings into CEBS. Every new person still needed calibration to estimate scaling and coefficients. The coefficients were then frozen for evaluation.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/f953c1a037a7263caee57b2f7b6d5823d571bdb6/tools/evidence/BEAT_DEVELOPMENT.md">Frozen choices</a><a href="https://github.com/yj-yu/human-worldmodel/blob/171cceefc534866eb782b997153d20d8d3b4e34e/tools/evidence/beat_model.py">Numerical method</a></div><footer><span>Research draft · Before peer review</span><span>04 / 08</span></footer></section>
+<section><div class="folio"><span>HWM / 44 · Beat timing</span><span>Forecast errors</span></div><h1>The development gain did not carry over</h1>
+<p>In the external cohort we measured each person's MAE on identical opportunities and averaged the paired differences. We drew 10,000 bootstrap samples of paired participants in file order with NumPy seed 82031. We used linearly interpolated 2.5th and 97.5th percentiles.</p>
+<div class="tabwrap"><table><caption>Table 3. Equally weighted mean of individual MAEs (ms)</caption><thead><tr><th scope="col">Model</th><th scope="col">F</th><th scope="col">I · b</th><th scope="col">I · p</th><th scope="col">II · b</th><th scope="col">II · p</th></tr></thead><tbody><tr><th scope="row">Repeat</th><td>33.818</td><td>30.885</td><td>35.165</td><td>30.886</td><td>35.057</td></tr>
+<tr><th scope="row">8 RR</th><td>30.097</td><td>23.909</td><td>29.973</td><td>23.905</td><td>29.778</td></tr>
+<tr><th scope="row">4 RR</th><td>30.287</td><td>24.239</td><td>29.561</td><td>24.234</td><td>29.396</td></tr>
+<tr><th scope="row">4 + resp.</th><td>27.797</td><td>24.639</td><td>31.098</td><td>24.625</td><td>30.941</td></tr>
+<tr><th scope="row">4 + lag</th><td>31.112</td><td>24.674</td><td>30.453</td><td>24.676</td><td>30.283</td></tr>
+</tbody></table></div>
+<p class="caption">F denotes Fantasia. CEBS leads I and II each had 3,305 basal (b) and 3,230 later (p) test rows. The lag control used respiration 10 s further in the past.</p>
+<div class="tabwrap"><table><caption>Table 4. Four intervals plus respiration minus eight intervals (ms)</caption><thead><tr><th scope="col">Sample</th><th scope="col">Mean</th><th scope="col">Median</th><th scope="col">95%</th><th scope="col">W/T/L</th></tr></thead><tbody><tr><th scope="row">Fantasia · tuning</th><td>−2.299</td><td>−1.437</td><td>−3.442 · −1.239</td><td>33/0/7</td></tr>
+<tr><th scope="row">CEBS I · base</th><td>+0.729</td><td>+0.572</td><td>−0.164 · +1.594</td><td>4/0/16</td></tr>
+<tr><th scope="row">CEBS I · later</th><td>+1.125</td><td>+0.744</td><td>−0.261 · +2.924</td><td>8/0/12</td></tr>
+<tr><th scope="row">CEBS II · base</th><td>+0.720</td><td>+0.610</td><td>−0.175 · +1.586</td><td>5/0/15</td></tr>
+<tr><th scope="row">CEBS II · later</th><td>+1.162</td><td>+0.986</td><td>−0.236 · +2.948</td><td>8/0/12</td></tr>
+</tbody></table></div>
+<p class="caption">Fantasia informed model selection. Its interval treats the selected settings as fixed and omits selection uncertainty.</p>
+<h2>Three of six criteria met</h2>
+<p>At least 18 people qualified. The respiratory model beat persistence and the delayed control. It missed the other criteria of a reduction of at least 1 ms, a 95% upper bound below zero and improvement in at least 12 people. The primary interval includes zero.</p>
+<p class="note">All conditions had to hold together. Evidence was insufficient to change the default beat clock.</p><footer><span>Research draft · Before peer review</span><span>05 / 08</span></footer></section>
+<section><div class="folio"><span>HWM / 44 · Beat timing</span><span>Interpretation</span></div><h1>What can the comparisons distinguish?</h1>
+<h2>Holding the interval history fixed</h2>
+<p>Both primary models use eight inputs. Adding respiration also drops four older intervals. Against the four-interval control, the respiratory model changed mean CEBS baseline error by +0.400 ms. Against delayed respiration the difference was −0.036 ms. Both comparisons are secondary.</p>
+<h2>Repeated observations</h2>
+<p>With basal fits carried to later recordings, the augmented model again had larger mean error. Repeating the calculation independently within lead II gave the same direction. Both are repeated measurements of the same people. ECG timing and chest-wall motion detections have distinct measurement properties [5].</p>
+<div class="tabwrap"><table><caption>Table 5. Descriptive development errors by age group (ms)</caption><thead><tr><th scope="col">Tuning</th><th scope="col">n</th><th scope="col">Rows</th><th scope="col">8 RR</th><th scope="col">4 + resp.</th><th scope="col">Δ</th></tr></thead><tbody><tr><th scope="row">Younger</th><td>20</td><td>2,948</td><td>38.088</td><td>34.350</td><td>−3.739</td></tr>
+<tr><th scope="row">Older</th><td>20</td><td>2,823</td><td>22.105</td><td>21.245</td><td>−0.860</td></tr>
+</tbody></table></div>
+<p>These age strata are descriptive. Breathing patterns, recording methods and baseline variability cannot be disentangled here. We draw no personal or age-specific inference.</p>
+<h2>Range sensitivity and measurement quality</h2>
+<p>Requiring all 12 prior intervals and the target to lie within 300–2,000 ms at scoring retained all CEBS rows. Fantasia retained 5,743 rows with a change of −2.313 ms. The restriction needs the future interval and never entered training or prediction.</p>
+<p class="note">Sensor timing, cardiac motion in the respiratory trace, breath depth and posture were uncontrolled across archives. Future evaluation should measure sensor synchronization and delays in a separate cohort.</p><footer><span>Research draft · Before peer review</span><span>06 / 08</span></footer></section>
+<section><div class="folio"><span>HWM / 44 · Beat timing</span><span>3D human model</span></div><h1>A separate experiment with a virtual heart</h1>
+<p>We separately estimated respiratory modulation in the 120 s Fantasia calibration segments. The lower quartile, median and upper quartile across 37 usable recordings were 1.083%, 2.025%, 3.882% of the mean beat rate. Breathing traces for 3 people were incomplete or constant for this analysis.</p>
+<figure><div class="plots"><svg viewBox="0 0 720 222" role="img" aria-label="Two illustrative clocks over one breath"><path d="M51 43L677 43" stroke="#cbdde3" stroke-width="1"/><path d="M51 71L677 71" stroke="#cbdde3" stroke-width="1"/><path d="M51 99L677 99" stroke="#cbdde3" stroke-width="1"/><path d="M51 33L51 177" stroke="#cbdde3" stroke-width="1"/><text x="51" y="194" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">0%</text><path d="M207.5 33L207.5 177" stroke="#cbdde3" stroke-width="1"/><text x="207.5" y="194" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">25%</text><path d="M364 33L364 177" stroke="#cbdde3" stroke-width="1"/><text x="364" y="194" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">50%</text><path d="M520.5 33L520.5 177" stroke="#cbdde3" stroke-width="1"/><text x="520.5" y="194" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">75%</text><path d="M677 33L677 177" stroke="#cbdde3" stroke-width="1"/><text x="677" y="194" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">100%</text><text x="43" y="104" style="fill:#17384e;font-size:13px;text-anchor:end;font-weight:400">72.1</text><text x="43" y="76" style="fill:#17384e;font-size:13px;text-anchor:end;font-weight:400">75.0</text><text x="43" y="48" style="fill:#17384e;font-size:13px;text-anchor:end;font-weight:400">77.9</text><text x="51" y="18" style="fill:#17384e;font-size:14px;text-anchor:start;font-weight:650">Illustration · heart rate (beats/min)</text><path d="M51 71L677 71" stroke="#385d9d" stroke-width="2.2"/><polyline points="51.00,63.19 52.56,62.77 54.13,62.35 55.70,61.93 57.26,61.52 58.83,61.10 60.39,60.69 61.95,60.28 63.52,59.88 65.08,59.48 66.65,59.08 68.22,58.68 69.78,58.29 71.34,57.90 72.91,57.51 74.47,57.13 76.04,56.75 77.61,56.37 79.17,56.00 80.73,55.63 82.30,55.26 83.87,54.90 85.43,54.54 87.00,54.19 88.56,53.84 90.12,53.49 91.69,53.15 93.25,52.82 94.82,52.48 96.38,52.16 97.95,51.83 99.52,51.51 101.08,51.20 102.65,50.89 104.21,50.59 105.78,50.29 107.34,50.00 108.91,49.71 110.47,49.43 112.03,49.15 113.60,48.88 115.16,48.61 116.73,48.35 118.30,48.09 119.86,47.84 121.42,47.60 122.99,47.36 124.55,47.13 126.12,46.90 127.69,46.68 129.25,46.46 130.81,46.25 132.38,46.05 133.94,45.86 135.51,45.66 137.07,45.48 138.64,45.30 140.20,45.13 141.77,44.97 143.33,44.81 144.90,44.66 146.47,44.51 148.03,44.37 149.59,44.24 151.16,44.11 152.73,43.99 154.29,43.88 155.86,43.77 157.42,43.67 158.98,43.58 160.55,43.50 162.12,43.42 163.68,43.34 165.25,43.28 166.81,43.22 168.38,43.17 169.94,43.12 171.50,43.09 173.07,43.06 174.63,43.03 176.20,43.01 177.77,43.00 179.33,43.00 180.89,43.00 182.46,43.01 184.03,43.03 185.59,43.06 187.16,43.09 188.72,43.12 190.28,43.17 191.85,43.22 193.41,43.28 194.98,43.34 196.55,43.42 198.11,43.50 199.67,43.58 201.24,43.67 202.81,43.77 204.37,43.88 205.94,43.99 207.50,44.11 209.06,44.24 210.63,44.37 212.19,44.51 213.76,44.66 215.33,44.81 216.89,44.97 218.46,45.13 220.02,45.30 221.59,45.48 223.15,45.66 224.72,45.86 226.28,46.05 227.84,46.25 229.41,46.46 230.97,46.68 232.54,46.90 234.10,47.13 235.67,47.36 237.23,47.60 238.80,47.84 240.36,48.09 241.93,48.35 243.50,48.61 245.06,48.88 246.62,49.15 248.19,49.43 249.75,49.71 251.32,50.00 252.89,50.29 254.45,50.59 256.01,50.89 257.58,51.20 259.14,51.51 260.71,51.83 262.27,52.16 263.84,52.48 265.41,52.82 266.97,53.15 268.53,53.49 270.10,53.84 271.66,54.19 273.23,54.54 274.79,54.90 276.36,55.26 277.92,55.63 279.49,56.00 281.06,56.37 282.62,56.75 284.19,57.13 285.75,57.51 287.31,57.90 288.88,58.29 290.44,58.68 292.01,59.08 293.58,59.48 295.14,59.88 296.71,60.28 298.27,60.69 299.84,61.10 301.40,61.52 302.97,61.93 304.53,62.35 306.09,62.77 307.66,63.19 309.22,63.61 310.79,64.04 312.35,64.46 313.92,64.89 315.49,65.32 317.05,65.75 318.62,66.19 320.18,66.62 321.75,67.05 323.31,67.49 324.88,67.93 326.44,68.36 328.00,68.80 329.57,69.24 331.13,69.68 332.70,70.12 334.26,70.56 335.83,71.00 337.40,71.44 338.96,71.88 340.53,72.32 342.09,72.76 343.66,73.20 345.22,73.64 346.78,74.07 348.35,74.51 349.91,74.95 351.48,75.38 353.05,75.81 354.61,76.25 356.18,76.68 357.74,77.11 359.31,77.54 360.87,77.96 362.44,78.39 364.00,78.81 365.56,79.23 367.13,79.65 368.69,80.07 370.26,80.48 371.82,80.90 373.39,81.31 374.95,81.72 376.52,82.12 378.08,82.52 379.65,82.92 381.21,83.32 382.78,83.71 384.34,84.10 385.91,84.49 387.47,84.87 389.04,85.25 390.60,85.63 392.17,86.00 393.74,86.37 395.30,86.74 396.87,87.10 398.43,87.46 400.00,87.81 401.56,88.16 403.12,88.51 404.69,88.85 406.25,89.18 407.82,89.52 409.38,89.84 410.95,90.17 412.51,90.49 414.08,90.80 415.65,91.11 417.21,91.41 418.78,91.71 420.34,92.00 421.91,92.29 423.47,92.57 425.04,92.85 426.60,93.12 428.17,93.39 429.73,93.65 431.30,93.91 432.86,94.16 434.43,94.40 435.99,94.64 437.56,94.87 439.12,95.10 440.69,95.32 442.25,95.54 443.81,95.75 445.38,95.95 446.94,96.14 448.51,96.34 450.07,96.52 451.64,96.70 453.20,96.87 454.77,97.03 456.33,97.19 457.90,97.34 459.46,97.49 461.03,97.63 462.59,97.76 464.16,97.89 465.72,98.01 467.29,98.12 468.85,98.23 470.42,98.33 471.99,98.42 473.55,98.50 475.12,98.58 476.68,98.66 478.25,98.72 479.81,98.78 481.38,98.83 482.94,98.88 484.50,98.91 486.07,98.94 487.63,98.97 489.20,98.99 490.76,99.00 492.33,99.00 493.90,99.00 495.46,98.99 497.03,98.97 498.59,98.94 500.16,98.91 501.72,98.88 503.29,98.83 504.85,98.78 506.42,98.72 507.98,98.66 509.55,98.58 511.11,98.50 512.67,98.42 514.24,98.33 515.81,98.23 517.37,98.12 518.94,98.01 520.50,97.89 522.06,97.76 523.63,97.63 525.19,97.49 526.76,97.34 528.33,97.19 529.89,97.03 531.45,96.87 533.02,96.70 534.59,96.52 536.15,96.34 537.71,96.14 539.28,95.95 540.85,95.75 542.41,95.54 543.97,95.32 545.54,95.10 547.11,94.87 548.67,94.64 550.24,94.40 551.80,94.16 553.37,93.91 554.93,93.65 556.50,93.39 558.06,93.12 559.62,92.85 561.19,92.57 562.75,92.29 564.32,92.00 565.88,91.71 567.45,91.41 569.01,91.11 570.58,90.80 572.14,90.49 573.71,90.17 575.27,89.84 576.84,89.52 578.40,89.18 579.97,88.85 581.53,88.51 583.10,88.16 584.67,87.81 586.23,87.46 587.80,87.10 589.36,86.74 590.93,86.37 592.49,86.00 594.06,85.63 595.62,85.25 597.19,84.87 598.75,84.49 600.31,84.10 601.88,83.71 603.44,83.32 605.01,82.92 606.57,82.52 608.14,82.12 609.70,81.72 611.27,81.31 612.83,80.90 614.40,80.48 615.97,80.07 617.53,79.65 619.10,79.23 620.66,78.81 622.23,78.39 623.79,77.96 625.36,77.54 626.92,77.11 628.49,76.68 630.05,76.25 631.62,75.81 633.18,75.38 634.75,74.95 636.31,74.51 637.88,74.07 639.44,73.64 641.00,73.20 642.57,72.76 644.13,72.32 645.70,71.88 647.26,71.44 648.83,71.00 650.39,70.56 651.96,70.12 653.52,69.68 655.09,69.24 656.65,68.80 658.22,68.36 659.78,67.93 661.35,67.49 662.92,67.05 664.48,66.62 666.05,66.19 667.61,65.75 669.18,65.32 670.74,64.89 672.31,64.46 673.87,64.04 675.44,63.61 677.00,63.19" fill="none" stroke="#bd5227" stroke-width="2.8"/><path d="M51 131L677 131" stroke="#cbdde3" stroke-width="1"/><text x="36" y="136" style="fill:#385d9d;font-size:14px;text-anchor:end;font-weight:650">A</text><path d="M101.08 120L101.08 141" stroke="#385d9d" stroke-width="3.2"/><path d="M226.28 120L226.28 141" stroke="#385d9d" stroke-width="3.2"/><path d="M351.48 120L351.48 141" stroke="#385d9d" stroke-width="3.2"/><path d="M476.68 120L476.68 141" stroke="#385d9d" stroke-width="3.2"/><path d="M601.88 120L601.88 141" stroke="#385d9d" stroke-width="3.2"/><path d="M51 166L677 166" stroke="#cbdde3" stroke-width="1"/><text x="36" y="171" style="fill:#bd5227;font-size:14px;text-anchor:end;font-weight:650">B</text><path d="M100.127 155L100.127 176" stroke="#bd5227" stroke-width="3.2"/><path d="M220.996 155L220.996 176" stroke="#bd5227" stroke-width="3.2"/><path d="M343.911 155L343.911 176" stroke="#bd5227" stroke-width="3.2"/><path d="M472.19 155L472.19 176" stroke="#bd5227" stroke-width="3.2"/><path d="M601.607 155L601.607 176" stroke="#bd5227" stroke-width="3.2"/><text x="364" y="215" style="fill:#17384e;font-size:13px;text-anchor:middle;font-weight:400">Position within a four-second breath</text></svg></div><figcaption>Fig. 3. A uses a constant rate. B uses the upper quartile for illustration. Both advance by five beats in four seconds at a mean rate of 75/min. Ticks mark beat events.</figcaption></figure>
+<h2>Extracting an amplitude</h2>
+<p>We averaged respiration in 40 ms bins, applied a third-order Butterworth filter at 0.10–0.45 Hz forward and backward, then regressed 60,000/r on a constant and sine and cosine of Hilbert phase. The coefficient vector length divided by mean beat rate gives the amplitude. Two-sided processing was confined to this summary.</p>
+<h2>Keeping the mean across one breath</h2>
+<div class="formula"><b>H(p) = H̄ [1 + g cos(2π(p − φ))]</b></div>
+<p>Integrating H over time places beats at respiratory phase p. Changing amplitude g or peak φ preserves total phase advance over a complete breath. The waveform and peak are illustrative. The setting leaves day-level metabolism and cardiac output unchanged.</p>
+<p class="caption">Rate, depth of breathing and posture can change the pattern [6–9]. These values cannot serve as clinical limits or infer vagal activity or a person's actual contractions.</p>
+<div class="actions"><a href="../#world/beats">Compare two clocks</a><a href="../#world/beats/train">Try local fitting</a></div><footer><span>Research draft · Before peer review</span><span>07 / 08</span></footer></section>
+<section><div class="folio"><span>HWM / 44 · Beat timing</span><span>Reproduction</span></div><h1>An audit trail for reproduction</h1>
+<p>We committed the plan and criteria before analysis. No external registration was made. Verify the pinned file manifests and hashes, reproduce development, then run transfer with the saved settings. Public results contain aggregates only.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/e5c4be51860b41b9bcca345d5a43e00d6c25e98a/tools/evidence/BEAT_TIMING_PLAN.md">Plan and changes</a><a href="https://github.com/yj-yu/human-worldmodel/blob/f953c1a037a7263caee57b2f7b6d5823d571bdb6/tools/evidence/BEAT_DEVELOPMENT.md">Environment and tuning</a><a href="https://github.com/yj-yu/human-worldmodel/blob/171cceefc534866eb782b997153d20d8d3b4e34e/tools/evidence/BEAT_TIMING.md">Transfer commands</a><a href="https://github.com/yj-yu/human-worldmodel/blob/171cceefc534866eb782b997153d20d8d3b4e34e/tools/evidence/beat_development.json">Tuning JSON</a><a href="https://github.com/yj-yu/human-worldmodel/blob/171cceefc534866eb782b997153d20d8d3b4e34e/tools/evidence/beat_transfer.json">Transfer JSON</a></div>
+<h2>Comparing implementations</h2>
+<p>We compared Python and the browser's JavaScript on 18,841 opportunities across the same data. The maximum discrepancy across predictions and MAEs for five methods was below 6 × 10⁻¹³ ms. This numerical check reuses leads and recordings and adds no participants.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/47794e299235ceae092bf944b9590db3d6914425/tools/evidence/beat_browser.py">Parity check</a><a href="../#world/beats/train">Fit a simulated record</a></div>
+<h2>Data and reading</h2>
+<p class="caption">PhysioNet (<a href="https://doi.org/10.1038/s44360-026-00096-z">Pollard et al., Nature Health, 2026</a>) · <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</a> · Iyengar et al., <a href="https://doi.org/10.13026/C2RG61">Fantasia 1.0.0</a> · García-González &amp; Argelagós-Palau, <a href="https://doi.org/10.13026/C2KW23">CEBS 1.0.0</a>.</p>
+<p class="caption">García-González, Argelagós-Palau, Fernández-Chimeno &amp; Ramos-Castro. A comparison of heartbeat detectors for the seismocardiogram. Computing in Cardiology, 2013.</p>
+<p class="caption">The following short descriptions reflect abstract review. Links lead to the original articles.</p>
+<ol class="sources"><li><a href="https://doi.org/10.1152/ajpregu.1996.271.4.r1078">Iyengar et al. Interbeat interval dynamics and age. Am J Physiol, 1996.</a></li><li><a href="https://doi.org/10.1109/tbme.2009.2016349">Chen et al. Point processes and respiratory modulation. IEEE TBME, 2009.</a></li><li><a href="https://doi.org/10.1109/iembs.2010.5626648">Kodituwakku et al. Analysis under altered respiration. IEEE EMBC, 2010.</a></li><li><a href="https://doi.org/10.1109/tbme.2017.2740259">Valenza et al. Instantaneous transfer entropy. IEEE TBME, 2018.</a></li><li><a href="https://doi.org/10.1186/s12938-019-0687-5">Siecinski et al. ECG and SCG variability in CEBS. Biomed Eng Online, 2019.</a></li><li><a href="https://doi.org/10.1152/ajpheart.1981.241.4.h620">Hirsch &amp; Bishop. Breathing pattern and heart rate. Am J Physiol, 1981.</a></li><li><a href="https://doi.org/10.1152/ajpheart.00366.2004">Gilad et al. Phase-averaged respiratory modulation. Am J Physiol, 2005.</a></li><li><a href="https://doi.org/10.1016/j.biopsycho.2005.11.014">Grossman &amp; Taylor. Vagal interpretation. Biol Psychol, 2007.</a></li><li><a href="https://doi.org/10.1038/s41569-025-01160-z">Menuet et al. Respiratory heart rate variability. Nat Rev Cardiol, 2025.</a></li></ol>
+<div class="actions"><a href="./">Research index</a><a href="../#world/beats">Virtual heart</a></div><footer><span>Research draft · Before peer review</span><span>08 / 08</span></footer></section></article>
+</body></html>
