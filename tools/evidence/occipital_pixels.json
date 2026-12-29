@@ -1,0 +1,54 @@
+{
+  "method": "Manual marker centres assisted by colour masks. Top-left image pixel is (0,0). Pixel y increases down the page. All means are approximate. See OCCIPITAL_PLAN.md and OCCIPITAL.md.",
+  "unit": "mmol/L as printed for both axes",
+  "brainEndMin": [10,20,30,40,50,60,70,80,90,100,110,120],
+  "hwang17": {
+    "publication": "Hwang et al. JCI Insight (2017), Fig. 1 A and C",
+    "doi": "10.1172/jci.insight.95913",
+    "source": "https://df6sxcketz7bb.cloudfront.net/manuscripts/95000/95913/large/jci.insight.95913.f1.jpg",
+    "sha256": "32fefd19299459138a5536d4d3bbcee468969abe2d44d4b8476964255dbcc53e",
+    "pixels": [1566,1243],
+    "plasmaAxis": {"x0":96,"x120":783.5,"zero":475.5,"top":41.5,"max":16},
+    "brainAxis": {"x0":94.5,"x120":777.5,"zero":1194.5,"top":763,"max":2.5},
+    "plasmaMin": [0,10,20,30,40,50,60,70,80,90,100,110,120],
+    "lean": {
+      "n":9,"marker":"green circle",
+      "plasmaY": [343.5,184.5,154.5,142,141,143.5,133.5,143,152,156.5,148.5,158,145.5],
+      "brainY": [1106,1051,1026,1014.5,980,960.5,944.5,918.5,925.5,932,960,919.5]
+    },
+    "obesity": {
+      "n":10,"marker":"blue square",
+      "plasmaY": [331,183.5,159,145,138,130,132,150,148,139,148,154,145.5],
+      "brainY": [1132,1080,1034.5,1020,1012,1017,1019,1009,1000,1002,1045.5,1025.5],
+      "partlyHiddenPlasmaMin": [10,20,30,40,60,70,80,100,110,120]
+    },
+    "t2d": {
+      "n":6,"marker":"red triangle",
+      "plasmaY": [290,186,169,147,137,129,null,null,151,144,132,127,120],
+      "brainY": [1142.5,1118,1066.5,1078,1055,1088,1064,1052.5,1082,1059.5,1082,1074],
+      "partlyHiddenPlasmaMin": [10,20,30,40,50,80,90],
+      "note":"The red trace at 60 and 70 is obscured. Use the straight line from 50 to 80 for the input only. No brain value is imputed."
+    }
+  },
+  "sr22": {
+    "publication": "Sanchez-Rangel et al. Diabetologia (2022), Fig. 3b",
+    "doi": "10.1007/s00125-022-05664-y",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC8960594.1/PMC8960594.1.pdf",
+    "sha256": "6669178b95a18cd9254676e8a87b58cded7bd1f6acd9923673431846d0a3b1f2",
+    "extract": "pdfimages -f 6 -l 6 -png PMC8960594.1.pdf study",
+    "pixels": [1657,599],
+    "plasmaAxis": {"x0":973.5,"x120":1630,"zero":497.5,"top":60.5,"max":1.5},
+    "plasmaMin": [0,2,4,6,8,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120],
+    "nPaired": 8,
+    "week0": {
+      "marker":"blue circle",
+      "plasmaY": [290.5,274,238,220,202,184,180,168.5,162.5,147,138.5,136,136,133,129,117,126.5,135,135,143,137.5,135,139,143,141.5,141,139.5,133]
+    },
+    "week12": {
+      "marker":"red square",
+      "plasmaY": [307.5,280.5,234,225.5,211.5,191,180,169,163,148,144,135,127,126,124,119.5,129.5,137,143,142,142,146,147,141,133,134,140,139],
+      "note":"Blue overlaps the red squares. Read surviving edges, line intersections or midpoint of matched caps, particularly 2–60 min. Do not interpret the printed scale as calibrated."
+    }
+  }
+}
