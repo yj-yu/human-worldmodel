@@ -36,3 +36,26 @@ def test_arrivals_crossing_a_partial_withdrawal():
     assert jet_origins.retention(7, 11, [(9, 0.6), (14, 0.4)]) == pytest.approx(0.28)
     assert jet_origins.retention(-2, 2, [(4, 1)]) == pytest.approx(0.5)
     assert jet_origins.retention(3, 7, [(20, 1), (25, 1)]) == 0
+
+
+def test_conditional_systemic_entry_matches_backward_integration():
+    from tools.evidence import meal_time
+
+    rows = jet_origins.examples(True, True)
+    stats = meal_time.analyze(rows)
+    assert stats["pulse_count"] == 33330
+    assert stats["entry_count"] == 8800
+    assert max(stats["max_error_mg"].values()) < 2e-7
+    primary = stats["primary"]
+    assert primary["earlier"] == primary["defined"] == primary["negative"] == 96
+    assert [primary[k] for k in ["min", "median", "max"]] == pytest.approx(
+        [-18.100216, -8.855896, -3.685208]
+    )
+    assert stats["within_range"]["earlier"] == 72
+    assert stats["within_range"]["median"] == pytest.approx(-8.662409)
+    assert stats["history"]["later"] == 48 and stats["history"]["median"] == pytest.approx(2.142931)
+    assert stats["exchange"]["later"] == 42 and stats["exchange"]["within_one"] == 6
+    assert stats["exchange"]["median"] == pytest.approx(1.470616)
+    assert meal_time.center([0, 0, 0]) is None
+    assert meal_time.center([8, 2]) == pytest.approx(0.7)
+    assert meal_time.contrast([-1, 1, None])["within_one"] == 2

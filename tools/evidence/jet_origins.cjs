@@ -2,7 +2,9 @@
 // fictional day. The optional stream contains enough information to solve
 // the allocation problems again without using the browser algorithm.
 'use strict';
-for (const k of 'food_data foods dynamics specimen oral_label jet_clock jet_allocation jet_trace'.split(' '))
+for (const k of 'food_data foods dynamics specimen oral_label jet_clock jet_allocation jet_trace jet_sources'.split(
+  ' ',
+))
   require('../../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js');
 const { Dynamics: D, Foods: F, Jets: J, JetTrace: T } = globalThis.HWMStudio;
 const e = D.makeEvent;
@@ -34,6 +36,15 @@ function emit(settings, trace, at) {
     high: bounds.high.mg,
     top,
   };
+  if (process.argv.includes('--appearance')) {
+    const c = globalThis.HWMStudio.JetSources.clock(trace, q, hist);
+    row.cohorts = {
+      input: Array.from(c.input),
+      specimen: Array.from(c.minutes),
+      jets: Array.from(c.jets),
+      direct: hist.rows.map((r) => r.marked),
+    };
+  }
   if (detailed) {
     const p = trace.plan;
     row.proof = {

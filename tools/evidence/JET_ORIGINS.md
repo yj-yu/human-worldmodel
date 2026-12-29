@@ -113,6 +113,8 @@ a confidence limit or a limit on human physiology. They condition on a
 particular full glucose trajectory. Even this degree of information exceeds
 what a single timed specimen can provide.
 
+[Time of systemic entry and an exploratory counterexample](MEAL_TIME.md) connects individual minutes to these jets and tests when an earlier withdrawal reverses the direction of the timing difference.
+
 ## Designed comparisons
 
 The [generator](jet_origins.cjs) uses the same 71.92 kg demonstration

@@ -18,9 +18,11 @@ from statistics import median
 import subprocess
 
 
-def examples(detailed=False):
+def examples(detailed=False, appearance=False):
     source = Path(__file__).with_suffix(".cjs")
     command = ["node", str(source)] + (["--constraints"] if detailed else [])
+    if appearance:
+        command.append("--appearance")
     raw = subprocess.check_output(command, timeout=120)
     rows = [json.loads(line) for line in raw.splitlines()]
     if len(rows) != 98:

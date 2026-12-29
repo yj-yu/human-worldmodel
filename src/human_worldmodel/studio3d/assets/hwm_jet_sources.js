@@ -156,7 +156,8 @@
         while (edges.length < 3 && s >= (1 + edges.length) * 0.25 * mg) edges.push(m);
       }
     }
-    return { mg, peak, edges };
+    const center = mg > 0 ? values.reduce((v, x, i) => v + x * (i + 0.5), 0) / mg : null;
+    return { mg, peak, edges, center };
   }
   function sheet(trace, q, history = trace.history(q), size = 96) {
     if (!Number.isInteger(size) || size < 2 || size > 192) throw RangeError('Origin grid size');
@@ -248,5 +249,58 @@
       select,
     };
   }
-  S.JetSources = Object.freeze({ clock, sheet, best, summary });
+  // Counterfactual extra withdrawal of a fraction of the residual at u.
+  // Earlier amounts that survive to the target are uniformly thinned.
+  // This only holds because voids do not feed back to production here.
+  function earlier(trace, q, sheet, u) {
+    if (!Number.isFinite(u) || u < 0 || u >= q.t) throw RangeError('Prior withdrawal time');
+    const b = trace.at(u, true);
+    const prior = clock(trace, b);
+    const { c, entry, kept } = sheet;
+    let factor = 1;
+    for (const e of trace.plan.alternative.events) {
+      if (e.at <= u) continue;
+      if (e.at > q.t) break;
+      factor *= e.at === q.t && q.cup ? e.percent / 100 : 1 - e.percent / 100;
+    }
+    const remove = (x, y) => {
+      if (y === 0) return x;
+      const delta = x - y;
+      if (delta < -2e-7) throw RangeError('Prior exceeds total');
+      return delta <= Math.max(x, y) * 2e-12 ? 0 : delta;
+    };
+    const retained = prior.minutes.map((x) => factor * x);
+    const first = summary(retained);
+    function at(percent) {
+      if (!(Number.isFinite(percent) && percent >= 0 && percent <= 100))
+        throw RangeError('Withdrawal fraction');
+      const r = percent / 100;
+      const minutes = c.minutes.map((x, i) => remove(x, r * (retained[i] || 0)));
+      const ml = remove(q.target.ml, r * factor * b.bladder.ml),
+        mg = remove(q.target.mg, r * factor * b.bladder.mg);
+      const stats = summary(minutes);
+      const marked = stats.mg;
+      near(marked, q.target.marked - r * factor * b.bladder.marked);
+      return {
+        percent,
+        minutes,
+        ml,
+        mg,
+        marked,
+        mgDl: ml > 0 ? (100 * mg) / ml : null,
+        share: mg > 0 ? Math.min(1, marked / mg) : null,
+        center: stats.center,
+        delta: stats.center === null || entry.center === null ? null : stats.center - entry.center,
+      };
+    }
+    let crossing = null;
+    if (entry.mg > 0 && first.mg > 0 && kept.mg > 0) {
+      const a = kept.mg * (kept.center - entry.center);
+      const b = first.mg * (first.center - entry.center);
+      const percent = b === 0 ? null : (100 * a) / b;
+      if (percent > 0 && percent < 100 && at(percent).marked > 0) crossing = percent;
+    }
+    return { at, crossing, factor, retained, stock: b.bladder, u };
+  }
+  S.JetSources = Object.freeze({ clock, sheet, best, summary, earlier });
 })(globalThis.HWMStudio);

@@ -160,3 +160,60 @@ const full = example(
 const c = U.sheet(full, full.at(85800));
 assert(c.c.p > 13000 && c.grid.w.length <= 96 * 96);
 near(sum(c.grid.w), c.c.mg);
+
+// An extra withdrawal affects only the fraction still retained. Check
+// scheduled voids, peers in the same minute and a fractional target
+// against resimulation of the complete day with the new event inserted.
+const G = [
+  e('meal', 0, { amount: 75, gi: 0.65, duration: 20 }),
+  e('void', 36, { amount: 40 }),
+  e('void', 97, { amount: 70 }),
+  e('void', 140, { amount: 45 }),
+];
+const resolve = (events) =>
+  example(
+    make(events),
+    { mode: 'fill', left: 39.7, right: 81.4, phaseL: 50.6, share: 62 },
+    { exchange: 2.1 },
+  );
+const day = resolve(G);
+for (const [at, fraction] of [
+  [0, 30],
+  [36, 50],
+  [78, 75],
+  [116, 100],
+]) {
+  const prev = G.find((v) => v.kind === 'void' && v.at === at);
+  const percent = prev ? prev.amount + (fraction * (100 - prev.amount)) / 100 : fraction;
+  const events = [...G.filter((x) => x !== prev), e('void', at, { amount: percent })].sort(
+    (x, y) => x.at - y.at,
+  );
+  const repeated = resolve(events);
+  for (const [end, after] of [
+    [7333.9, false],
+    [8400, false],
+    [8400, true],
+    [9781.01, false],
+  ]) {
+    const base = day.at(end, after),
+      direct = repeated.at(end, after);
+    const book = U.sheet(day, base),
+      map = U.earlier(day, base, book, at * 60);
+    const out = map.at(fraction);
+    const full = U.clock(repeated, direct);
+    near(out.ml, direct.target.ml);
+    near(out.marked, direct.target.marked);
+    near(out.mg, direct.target.mg);
+    for (let i = 0; i < full.n; i++) near(full.minutes[i], out.minutes[i]);
+    if (map.crossing !== null) near(map.at(map.crossing).delta, 0);
+  }
+}
+const seventyFive = example(make([G[0], e('void', 140)]));
+const cup = seventyFive.at(8400);
+const book = U.sheet(seventyFive, cup);
+const alternative = U.earlier(seventyFive, cup, book, 4800);
+near(alternative.crossing, 82.4758271754);
+near(alternative.at(0).delta, -11.169169765);
+near(alternative.at(100).delta, 3.975575957);
+assert.throws(() => alternative.at(Infinity), RangeError);
+assert.throws(() => U.earlier(seventyFive, cup, book, cup.t), RangeError);
