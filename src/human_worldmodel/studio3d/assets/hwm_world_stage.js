@@ -696,6 +696,7 @@
       $('part').innerHTML = `<div class="w-part-title"><strong></strong><small></small></div>
         ${tool('center-part', t('구조를 화면 중앙에 확대', 'Frame structure'), 'targets')}
         ${btn('dp-here',t('이 구조에서 깊이 탐색','Explore depth at this structure'),icon('group',15)+'<span>'+t('깊이','Depth')+'</span>', 'w-add')}
+        ${p.key === 'FJ1833' ? btn('brain-slice-lab', t('뇌 MRI 단면 탐색', 'Explore brain MRI slices'), icon('group',15)+'<span>MRI</span>', 'w-add') : ''}
         ${p.key === 'FJ2824' ? btn('hv-open',t('간소엽과 간세포','Lobule and hepatocyte'),icon('lens',15)+'<span>'+t('간소엽','Lobule')+'</span>', 'w-add') : ''}
         ${S.Pancreas.keys.includes(p.key) ? btn('pancreas-study', t('췌장 3D에서 보기', 'View near the pancreas'), icon('lens', 15) + `<span>${t('췌장 3D', 'Pancreas')}</span>`, 'w-add') : ''}
         ${btn('detail', t('아틀라스에서 열기', 'View in atlas'), icon('cube', 16) + `<span>${t('상세', 'Atlas')}</span>`, 'w-add')}
@@ -745,6 +746,47 @@
         );
       }
     }
+    // Link to the separate MRI viewer from the BodyParts3D brain. Reserve
+    // the top toolbar, face and any visible metric cards before placement.
+    function brainLink(w, h, project, boxes) {
+      const link = $('brain-link');
+      const p = !$('readings').hidden && !st.delta && st.view.zoom <= 1.12 &&
+        st.metric !== 'pressure' && center(body.find('FJ1833'));
+      if (!p) {
+        link.hidden = true;
+        return;
+      }
+      const [x, y] = project(p);
+      const row = clip(y + 32, w < 440 ? 61 : 66, 96);
+      let edge = null;
+      if (y >= 0 && y <= Math.max(68, 0.09 * h) && x > 0 && x < w) {
+        for (const width of [99, 51]) {
+          for (const side of [1, -1]) {
+            let space = side > 0 ? w - x : x;
+            for (const [l, r, top, bottom] of boxes) {
+              if (top < row + 19 && bottom > row - 19 && side * ((l + r) / 2 - x) > 0)
+                space = Math.min(space, side > 0 ? l - x : x - r);
+            }
+            const offset = Math.min(space - width - 5, clip(h * 0.15, 40, 105));
+            if (offset < Math.max(19, h * 0.065)) continue;
+            edge = x + side * offset;
+            link.dataset.side = side > 0 ? 'right' : 'left';
+            link.dataset.compact = String(width === 51);
+            break;
+          }
+          if (edge !== null) break;
+        }
+      }
+      link.hidden = edge === null;
+      if (link.hidden) return;
+      link.style.left = edge + 'px';
+      link.style.top = row + 'px';
+      const dx = x - edge;
+      const dy = y - row;
+      const wire = link.querySelector('i');
+      wire.style.width = Math.hypot(dx, dy) + 'px';
+      wire.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+    }
     function position() {
       if (!projection) return;
       const { width: w, height: h, project } = projection;
@@ -780,7 +822,11 @@
         $('axis').innerHTML =
           `<i style="transform:rotate(${-phi}deg)"></i>${pole === 'top' ? t('위에서', 'Top') : pole === 'bottom' ? t('아래에서', 'Bottom') : t(['정면', '좌측', '후면', '우측'], ['Front', 'Left', 'Back', 'Right'])[face]}`;
       }
-      if (invisible) return;
+      if (invisible) {
+        $('brain-link').hidden = true;
+        return;
+      }
+      const boxes = [];
       const pins = $('pins').children,
         lines = $('leaders').children;
       // Update every trace before reading layout. Alternating offsets
@@ -808,6 +854,7 @@
         pin.style.visibility = hide ? 'hidden' : 'visible';
         group.style.display = hide ? 'none' : '';
         if (hide) continue;
+        boxes.push([left, left + W, y - H / 2, y + H / 2]);
         lastY[side] = y;
         pin.style.top = y - H / 2 + 'px';
         const sx = left + (side ? 0 : W),
@@ -818,6 +865,7 @@
           group.children[k].setAttribute('cy', targetY);
         }
       }
+      brainLink(w, h, project, boxes);
     }
 
     function signals() {

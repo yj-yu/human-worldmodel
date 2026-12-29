@@ -4162,10 +4162,10 @@ def test_bite_tracer_links_the_same_meal_time_and_void_in_both_schedules_offline
     tap("first-last")
     f = page.evaluate(trace)
     assert (f["a"], f["b"], f["peaks"]) == (0, 35, [1, 20])
-    l, r = f["rows"]
-    assert l["portions"][1] == pytest.approx(5.58634, abs=1e-5)
-    assert r["portions"][1] > l["portions"][1]
-    assert r["portions"][3] < l["portions"][3]
+    left, right = f["rows"]
+    assert left["portions"][1] == pytest.approx(5.58634, abs=1e-5)
+    assert right["portions"][1] > left["portions"][1]
+    assert right["portions"][3] < left["portions"][3]
     assert page.inner_text("#wbt-table tbody tr:nth-child(2) td:first-of-type") == "5.586"
     tap("site-1")
     tap("peak-a")
@@ -4176,11 +4176,11 @@ def test_bite_tracer_links_the_same_meal_time_and_void_in_both_schedules_offline
     tap("void")
     f = page.evaluate(trace)
     assert (f["minute"], f["site"], f["depth"]) == (80, 5, 2)
-    l, r = f["rows"]
-    assert l["scheduled"] and r["scheduled"] and l["stored"] == 0
-    assert l["urine"]["mg"] == pytest.approx(r["urine"]["mg"])
-    assert l["released"] > r["released"] > 0
-    assert l["urine"]["ml"] < r["urine"]["ml"]
+    left, right = f["rows"]
+    assert left["scheduled"] and right["scheduled"] and left["stored"] == 0
+    assert left["urine"]["mg"] == pytest.approx(right["urine"]["mg"])
+    assert left["released"] > right["released"] > 0
+    assert left["urine"]["ml"] < right["urine"]["ml"]
     assert "배뇨 검체" in page.inner_text("#wbt-urine")
     with page.expect_download() as saved:
         tap("csv")
@@ -4188,7 +4188,7 @@ def test_bite_tracer_links_the_same_meal_time_and_void_in_both_schedules_offline
     with saved.value.path().open(encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream))
     assert len(rows) == 722
-    for row, frame in zip(rows[160:162], (l, r), strict=True):
+    for row, frame in zip(rows[160:162], (left, right), strict=True):
         assert row["minute"] == "80" and row["scheduled_void"] == "1"
         assert float(row["tagged_withdrawn_mg"]) == pytest.approx(frame["released"])
         assert float(row["sample_or_bladder_mg_dL"]) == pytest.approx(frame["urine"]["mgDl"])
@@ -4201,7 +4201,7 @@ def test_bite_tracer_links_the_same_meal_time_and_void_in_both_schedules_offline
     updated = page.evaluate(trace)
     for key in ("a", "b", "minute", "site", "depth"):
         assert updated[key] == f[key]
-    assert updated["rows"][1]["urine"]["ml"] > r["urine"]["ml"]
+    assert updated["rows"][1]["urine"]["ml"] > right["urine"]["ml"]
     tap("link")
     page.select_option("#wmv-bt-a", "17")
     assert page.evaluate(trace + ".b") == 17
@@ -5741,6 +5741,20 @@ def test_brain_mri_sections_and_response_share_coordinates_and_keep_day_private(
     press("apply")
     page.wait_for_function(stats + ".minute === 71 && " + stats + ".bodyFrames > 0")
     assert page.evaluate(stats + ".metric") == "glucose" and not requests
+    # The link follows the brain on the body. It must be a real click target
+    # on a phone and must reopen the viewer at the applied time offline.
+    link = page.locator("#w-brain-link")
+    link.wait_for(state="visible")
+    assert link.evaluate("""e => {
+        const {x,y,width,height} = e.getBoundingClientRect()
+        return e.contains(document.elementFromPoint(x+width/2,y+height/2))
+    }""")
+    page.click('[data-w="labels"]')
+    assert link.is_hidden()
+    page.click('[data-w="labels"]')
+    link.click()
+    assert page.input_value("#nr-minute") == "71"
+    assert page.evaluate(stats + ".minute") == 71 and not requests
 
 
 def test_glut3_distances_contacts_and_plasma_roundtrip_offline(staged_page):

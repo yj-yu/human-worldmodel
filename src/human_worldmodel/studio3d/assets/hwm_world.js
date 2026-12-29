@@ -3119,7 +3119,7 @@
           if (k === 'section-off' || !node) $('surface').focus({ preventScroll: true });
           else action(k)?.focus({ preventScroll: true });
         }
-      } else panels.open(k);
+      } else panels.open(k === 'brain-from-body' ? 'brain-lab' : k);
     }
     host.addEventListener('click', (e) => {
       const link = e.target.closest('a.w-read-depth[data-structure]');

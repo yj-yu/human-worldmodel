@@ -651,6 +651,9 @@
             <div id="w-surface" role="application" tabindex="0" aria-label="${t('3D 전신. 드래그 또는 방향키로 회전, 더블클릭으로 확대, 0으로 초기화', '3D body. Drag or use arrows to rotate, double-click to zoom, press 0 to reset')}"></div>
             <svg id="w-leaders" aria-hidden="true"></svg>
             <div id="w-pins"></div>
+            ${btn('brain-from-body', t('표준 뇌 MRI와 이 시각의 포도당 반응 보기', 'Brain MRI and glucose response at this minute'),
+              '<i aria-hidden="true"></i>' + '<span>' + t('뇌', 'Brain') + '</span>MRI' + icon('arrow', 13),
+              '', 'id="w-brain-link" hidden aria-haspopup="dialog"')}
             ${S.DigestionView.markup(t)}
             ${S.TractView.markup(t)}
             ${S.ChestView.markup(t)}

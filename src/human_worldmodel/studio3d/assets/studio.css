@@ -5765,6 +5765,63 @@ html[lang='ko'] .inspect-actions button {
   pointer-events: none;
   overflow: visible;
 }
+/* The leader follows the projected brain centre as the body turns. */
+#hwm-world #w-brain-link {
+  position: absolute;
+  transform: translateY(-50%);
+  min-height: 30px;
+  padding: 5px 8px 5px 10px;
+  gap: 4px;
+  font-size: 12px;
+  color: #b5f4e6;
+  border-radius: 15px;
+  border: 1px solid #4f8c91;
+  background: #0b212eee;
+  white-space: nowrap;
+}
+#hwm-world #w-brain-link[data-compact='true'] {
+  padding-inline: 6px;
+  width: 51px;
+  min-height: 28px;
+  font-size: 11px;
+  gap: 1px;
+}
+#w-brain-link[data-compact='true'] span {
+  display: none;
+}
+#hwm-world #w-brain-link:hover,
+#hwm-world #w-brain-link:focus-visible {
+  background: #16404a;
+  border-color: #79ead4;
+  color: #ecfffa;
+}
+#w-brain-link i {
+  pointer-events: none;
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  height: 1px;
+  background: #84dfce91;
+  transform-origin: left center;
+}
+#w-brain-link i::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 100%;
+  border: 1px solid #e8fffa;
+  background: #64dfc4;
+  box-shadow: 0 0 0 3px #64dfc438;
+}
+#hwm-world #w-brain-link[data-side='left'] {
+  transform: translate(-100%, -50%);
+}
+#w-brain-link[data-side='left'] i {
+  left: calc(100% + 1px);
+}
 #w-leaders path {
   stroke-width: 1;
   stroke-dasharray: none;
@@ -6482,6 +6539,32 @@ html[lang='ko'] .inspect-actions button {
   box-shadow: 0 5px 22px #0003;
   max-width: 90%;
   width: max-content;
+}
+
+/* Leave the entire figure visible while schedule feedback is on screen. */
+@media (min-width: 941px) {
+  #hwm-world #w-toast {
+    grid-row: 2 / 3;
+    bottom: 12px;
+    left: var(--w-pad);
+    transform: none;
+    max-width: calc(var(--w-side) - 2 * var(--w-pad));
+    padding: 10px 13px;
+    border-left: 3px solid var(--w-accent);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 940px) and (max-height: 540px) {
+  #hwm-world:not([data-expanded='true']) #w-toast {
+    grid-row: 2 / 3;
+    bottom: 6px;
+    right: 8px;
+    left: auto;
+    transform: none;
+    max-width: calc(min(42vw, 330px) - 16px);
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Controls and evidence panels */
