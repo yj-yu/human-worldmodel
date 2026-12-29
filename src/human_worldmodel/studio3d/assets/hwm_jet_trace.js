@@ -176,7 +176,7 @@
     close(marked, target.marked, 'pulse contribution');
     rows.sort((a, b) => a.pulse.peak - b.pulse.peak);
     const strongest = rows.reduce((best, x) => (x.marked > (best?.marked ?? 0) ? x : best), null);
-    return { t, rows, channels, opening: initial.mg * opening, openingMl: initial.ml * opening, strongest };
+    return { t, rows, channels, windows, opening: initial.mg * opening, openingMl: initial.ml * opening, strongest };
   }
   // Split at a minute or a change in either side's *retained* weight.
   // Within a piece the total source and sink rates, including those for

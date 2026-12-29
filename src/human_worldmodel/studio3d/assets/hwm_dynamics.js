@@ -687,6 +687,7 @@
     mixedEmptying = 1,
     delay = reference ? null : mealDelay(meals, n),
     change = null,
+    record = null,
   ) {
     const drinks = meals.flatMap((e, i) => (e.drinkRate ? [{ j: 4 + i * 3, limit: 250 * e.drinkRate }] : []));
     if (reference && drinks.length) throw new RangeError('drink');
@@ -757,10 +758,12 @@
         const liquid = !reference && !!meals[(j - 3) / 3].drinkRate;
         const rapid = reference ? 0 : liquid ? 1 : (0.2 * gi) / 0.65;
         const grind = (reference ? 0.055 : grindRate) * s[j],
-          empty = liquid
-            ? drinkK * s[j + 1]
-            : (reference ? 0.036 : 0.06 / factor) * (0.7 + 0.6 * gi) * absorption * mixedEmptying * s[j + 1],
+          delivery = liquid
+            ? drinkK
+            : (reference ? 0.036 : 0.06 / factor) * (0.7 + 0.6 * gi) * absorption * mixedEmptying,
+          empty = delivery * s[j + 1],
           uptake = kAbs * s[j + 2];
+        if (record && j === record.j) record.step(rapid, grindRate, delivery, kAbs);
         delta[j] = (1 - rapid) * feed - grind;
         delta[j + 1] = rapid * feed + grind - empty;
         delta[j + 2] = empty - uptake;
@@ -1002,6 +1005,21 @@
     }
     return tag;
   }
+  // Replay the original mixture, observing all four RK evaluations on a
+  // single tract. In particular the liquid delivery rate is the rate under
+  // shared demand, never the faster rate of an isolated tagged drink.
+  function recordTract(run, index, step) {
+    const { n, events, person, start } = run;
+    const meals = events.filter((e) => e.kind === 'meal');
+    if (!Number.isInteger(index) || !meals[index] || typeof step !== 'function')
+      throw RangeError('Tracked meal');
+    const zero = new Float64Array(n + 1);
+    glucoseTrace(
+      person, meals, n, start, zero, zero, 1, 1, false, null, null, null, null, 1,
+      mealDelay(meals, n), null, { j: 3 + index * 3, step },
+    );
+  }
+
   function tractRows(meals, n) {
     const blank = () => new Float64Array(n + 1);
     return meals.map((e) => ({
@@ -2003,6 +2021,7 @@
     urineStep,
     mealKinetics,
     pacedPortion,
+    recordTract,
     mealDelay,
     offered,
     serve,

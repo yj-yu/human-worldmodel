@@ -345,6 +345,10 @@ def test_joint_arrival_weights_match_individually_marked_minutes() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_jet_sources.cjs"))], check=True, timeout=90)
 
 
+def test_conditional_meal_journey_matches_forward_cutoffs_at_each_boundary() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_jet_journey.cjs"))], check=True, timeout=60)
+
+
 def test_paired_bladder_sections_match_a_full_day_with_one_extra_void() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_jet_twin.cjs"))], check=True, timeout=60)
 
