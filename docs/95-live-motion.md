@@ -1,6 +1,6 @@
 # 전신의 동작과 심폐 변화를 같은 시계에서 보기
 
-[움직이는 몸의 레이어 분할](100-motion-layers.md) · [두 전신의 속도 비교](99-motion-compare.md) · [실시간 전신 열기](https://yj-yu.github.io/human-worldmodel/#world/motion) · [발 하중과 지면반력](97-sole-pressure.md) · [근육 추적과 근전도](96-muscle-follow.md) · [운동 후 두 회복 곡선](94-recovery.md) · [한 점에서 깊이 탐색](91-depth.md)
+[첫 화면에서 현재 걸음 보기](129-day-pose.md) · [움직이는 몸의 레이어 분할](100-motion-layers.md) · [두 전신의 속도 비교](99-motion-compare.md) · [실시간 전신 열기](https://yj-yu.github.io/human-worldmodel/#world/motion) · [발 하중과 지면반력](97-sole-pressure.md) · [근육 추적과 근전도](96-muscle-follow.md) · [운동 후 두 회복 곡선](94-recovery.md) · [한 점에서 깊이 탐색](91-depth.md)
 
 전신 화면 위의 황금색 **실시간**(작은 화면에서는 걷는 사람 아이콘)을 누르면 이미 고른 시각부터 시작한다. 선택된 레이어가 전신·근육·골격·혈관 중 하나이면 그 레이어도 유지한다. 일정 목록의 **실시간 전신**은 해당 운동의 마지막 6초로 바로 이동한다.
 

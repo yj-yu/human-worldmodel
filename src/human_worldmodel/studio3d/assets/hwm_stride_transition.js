@@ -187,11 +187,13 @@
     const body = { bones, markers, coordinates: coordinates(bones), motionSkin: true };
     if (a === b) return { ...a, ...body };
     const source = t < 0.5 ? a || b : b || a;
-    const curl = (a?.running ? 1 - t : 0) + (b?.running ? t : 0);
+    const run = (a?.running ? 1 - t : 0) + (b?.running ? t : 0);
+    const grip = (q) => q?.curl ?? (q?.running ? 1 : 0);
+    const curl = (1 - t) * grip(a) + t * grip(b);
     return {
       ...body,
       signal: new Float32Array(R.sites.length).fill(-1),
-      running: curl >= 0.5,
+      running: run >= 0.5,
       curl,
       activity: false,
       track: { ...source.track, transition: true },

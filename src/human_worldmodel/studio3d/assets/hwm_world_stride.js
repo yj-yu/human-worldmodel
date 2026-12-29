@@ -46,7 +46,81 @@
     // Instrument-specific EMG is available in the separate gait lab.
     pose.track = { phase, group: item.group, stride: R.displayStride(item.group) };
     pose.activity = false;
+    // The profiles stop at the wrist. Relax both palms for walking.
+    // The fraction controls display flexion, never an inferred grip force.
+    pose.curl = pose.running ? 1 : 0.58;
     return pose;
+  }
+  // The day can advance by several minutes every second. Its samples
+  // set cadence. Only elapsed viewing time advances the displayed stride.
+  // On a seek, reset to the integrated step count at that minute.
+  function preview() {
+    let run,
+      minute,
+      event,
+      item,
+      phase = 0,
+      enabled = false,
+      playing = false;
+    let disabled, raw, lastItem, lastPhase;
+    const read = (day, m, source, options) => {
+      const next = source ? motionAt(day.events, m) : null;
+      if (day !== run || next !== event || (m !== minute && !options.timeline)) {
+        const start =
+          next?.kind === 'ergometer' ? 100 * next.rpm * (m - next.at) : 3 + 50 * day.data.steps[m];
+        phase = R.loop(start);
+        if (disabled !== next || day !== run) disabled = null;
+      }
+      run = day;
+      minute = m;
+      item = source;
+      event = next;
+      enabled = !!(next && options.available && next !== disabled && (options.display || options.animate));
+      playing = enabled && options.animate && !options.hold;
+    };
+    function stop() {
+      disabled = event;
+      enabled = false;
+      playing = false;
+    }
+    function resume() {
+      disabled = null;
+    }
+    function tick(dt) {
+      if (playing && Number.isFinite(dt) && dt > 0) phase = advance(phase, item, dt);
+    }
+    function pose() {
+      if (!enabled) return null;
+      if (lastItem !== item || lastPhase !== phase) {
+        raw = makePose(item, phase);
+        lastItem = item;
+        lastPhase = phase;
+      }
+      return raw;
+    }
+    function info() {
+      if (!enabled) return null;
+      return {
+        kind: event.kind,
+        minute,
+        phase,
+        cadence: item.cadence,
+        modelSpeed: item.group.speed ?? null,
+        playing,
+        stance: pose().markers?.map((p) => !!p.stance) ?? null,
+      };
+    }
+    return {
+      read,
+      tick,
+      info,
+      pose,
+      stop,
+      resume,
+      active: () => enabled,
+      moving: () => playing,
+      phase: () => phase,
+    };
   }
   function markup({ t }) {
     const { btn, icon, tool } = S.WorldView;
@@ -73,6 +147,70 @@
     let current, reference, runKey;
     let state = st.stride || null;
     let stamp = '';
+    const dayPose = preview(),
+      reduction = root.matchMedia('(prefers-reduced-motion: reduce)');
+    let invited = false,
+      quiet = false;
+    function gesture() {
+      invited = true;
+      quiet = !st.motion;
+      if (!quiet) dayPose.resume();
+    }
+    // Give the first walking view a shallow three-quarter angle. Never
+    // steer a camera that has been explicitly turned, reset or panned.
+    let auto = null,
+      wasShowing = false;
+    function camera(show) {
+      const v = st.view,
+        neutral = S.Body.initialView();
+      if (auto && (v !== auto.view || v.yaw !== auto.yaw || v.zoom !== auto.zoom || v.x || v.y)) auto = null;
+      if (!show) {
+        if (auto) {
+          v.yaw = neutral.yaw;
+          v.zoom = 1;
+          auto = null;
+        }
+      } else if (
+        current &&
+        !st.part &&
+        !st.lens &&
+        (auto || (!wasShowing && !v.x && !v.y && v.yaw === neutral.yaw && v.zoom === 1))
+      ) {
+        v.yaw = current.group.riding ? -1.02 : current.group.running ? -0.84 : -0.55;
+        v.zoom = current.group.riding ? 0.915 : 1;
+        auto = { view: v, yaw: v.yaw, zoom: v.zoom };
+      }
+      wasShowing = show;
+    }
+    function overview() {
+      const layer = !['chest', 'tract', 'digest', 'deep'].includes(st.preset);
+      // Preserve the displayed pose when zooming or opening the lens.
+      // The specialised studies, section plane and comparison views own
+      // their own cameras, and use a different reference pose.
+      const plain =
+        layer &&
+        !st.studyMode &&
+        !st.pair &&
+        !st.organs &&
+        !st.multi &&
+        !st.sequence &&
+        !st.reach &&
+        !st.section &&
+        !state &&
+        !st.cut;
+      const locked = st.part || st.lens || st.view.zoom > 1.68;
+      const timeline = st.playing && !quiet && !reduction.matches;
+      dayPose.read(st.result.current, st.minute, current, {
+        available: plain && (!locked || dayPose.active()),
+        display: invited || !reduction.matches,
+        animate: (st.motion && (invited || !reduction.matches)) || timeline,
+        hold: !!locked,
+        timeline: st.playing,
+      });
+      const pose = dayPose.active();
+      camera(pose);
+      if (host.dataset.posture !== String(pose)) host.dataset.posture = String(pose);
+    }
     function context() {
       const run = st.result;
       if (runKey?.run === run && runKey.minute === st.minute && runKey.pair === st.pair) return;
@@ -107,9 +245,11 @@
       if ((!current && !reference) || st.section) return false;
       if (state) state.playing = !state.playing;
       else {
+        camera(false);
         const adjusted =
           !st.part && !st.lens && st.view.zoom === 1 && st.view.yaw === S.Body.initialView().yaw;
-        state = st.stride = { phase: 3, referencePhase: 3, playing: true, adjusted };
+        const start = dayPose.active() ? dayPose.phase() : 3;
+        state = st.stride = { phase: start, referencePhase: start, playing: true, adjusted };
         if (adjusted) aim();
       }
       return true;
@@ -126,12 +266,14 @@
       return !!state?.playing && !st.section;
     }
     function tick(dt) {
+      if (st.motion) dayPose.tick(dt);
       if (!moving()) return;
       state.phase = advance(state.phase, current, dt);
       state.referencePhase = advance(state.referencePhase, reference, dt);
     }
     function update() {
       context();
+      overview();
       const item = current || reference;
       const on = !!(item && state && !st.section);
       const hidden =
@@ -153,6 +295,7 @@
       const key = [
         on,
         moving(),
+        dayPose.active(),
         group.running,
         group.riding,
         group.watts,
@@ -181,20 +324,22 @@
                 `${left}입력 ${speed} km/h · 분당 ${cadence.toFixed(1)}걸음 · ${ref} km/h 집단의 자세`,
                 `${left}Input ${speed} km/h · ${cadence.toFixed(1)} steps/min · pose from ${ref} km/h group`,
               );
-        const action = group.riding
-          ? moving()
-            ? t('페달 멈추기', 'Pause pedals')
-            : t('페달 재생', 'Play cycle')
-          : moving()
-            ? t('걸음 멈추기', 'Pause stride')
-            : group.running
-              ? t('달리기 재생', 'Play run')
-              : t('걷기 재생', 'Play walk');
+        const action = dayPose.active()
+          ? t('동작을 재생하고 자세 고정하기', 'Inspect and freeze this motion')
+          : group.riding
+            ? moving()
+              ? t('페달 멈추기', 'Pause pedals')
+              : t('페달 재생', 'Play cycle')
+            : moving()
+              ? t('걸음 멈추기', 'Pause stride')
+              : group.running
+                ? t('달리기 재생', 'Play run')
+                : t('걷기 재생', 'Play walk');
         button.title = button.ariaLabel = `${action} (W) · ${range}`;
         button.setAttribute('aria-pressed', String(moving()));
         button.innerHTML =
-          icon(moving() ? 'pause' : 'play', 14) +
-          (on
+          icon(moving() ? 'pause' : dayPose.active() ? (group.riding ? 'ergometer' : 'walk') : 'play', 14) +
+          (on || dayPose.active()
             ? `<span>${left}${Math.round(cadence)}${group.riding ? ' rpm' : t('보/분', ' spm')}</span>`
             : `<span>${action}</span>`);
         panel.hidden = !on;
@@ -262,6 +407,8 @@
       };
     }
     return {
+      dayPose,
+      gesture,
       change,
       pause,
       stop,
@@ -272,10 +419,11 @@
       info,
       update,
       pose(base = false) {
+        if (!state && !base) return dayPose.pose();
         if (!state || st.section) return null;
         return base ? makePose(reference, state.referencePhase) : makePose(current, state.phase);
       },
     };
   }
-  S.WorldStride = Object.freeze({ markup, create, sample, motionAt, advance, makePose });
+  S.WorldStride = Object.freeze({ markup, create, sample, motionAt, advance, makePose, preview });
 })(globalThis);

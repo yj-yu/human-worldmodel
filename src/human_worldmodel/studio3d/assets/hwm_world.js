@@ -1532,7 +1532,10 @@
         const k = n.dataset.base;
         n.textContent = paired && k === st.metric ? paired.before : value(k, base.data[k][m]);
       }
-      const motion = st.stride && !st.section && S.WorldStride.motionAt(events, m);
+      // At a hand-off the pose describes the minute that just closed.
+      // Keep the ordinary schedule cursor for an unposed timeline.
+      const motion =
+        (st.stride || host.dataset.posture === 'true') && !st.section && S.WorldStride.motionAt(events, m);
       for (const n of host.querySelectorAll('.w-event[data-item]')) {
         const e = events[Number(n.dataset.item)];
         const active =
@@ -1575,7 +1578,9 @@
     function tick() {
       if (!st.playing || !st.active || document.hidden) return play(false);
       const now = performance.now();
-      carry += Math.min(700, now - tickAt) * st.speed * (st.shortRun ? 0.001 : 0.005);
+      const elapsed = Math.min(700, now - tickAt);
+      stage?.dayDelta(elapsed / 1000);
+      carry += elapsed * st.speed * (st.shortRun ? 0.001 : 0.005);
       tickAt = now;
       if (carry >= 1) {
         const amount = Math.floor(carry);
@@ -1593,7 +1598,9 @@
       ctl.title = label;
       ctl.setAttribute('aria-label', label);
       if (flag !== st.playing || !ctl.children.length) ctl.innerHTML = icon(flag ? 'pause' : 'play');
+      const ended = st.playing && !flag;
       st.playing = flag;
+      if (ended) stage?.dayEnd();
       if (st.sequence) {
         action('speed').textContent = st.sequence.rate + '×';
         if (flag) {

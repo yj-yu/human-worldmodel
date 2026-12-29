@@ -171,3 +171,76 @@ assert.equal(live.marks(820).steps.length, 0);
 assert.deepEqual(live.frame(201.345, true), snap);
 assert.equal(live.frame(900).state.steps, live.frame(780).state.steps);
 assert.ok(live.frame(800).state.breaths < live.frame(780).state.breaths);
+
+// A preview is a local visual clock. Jumping seeds the phase with the
+// actual integrated steps, while fast-play never accelerates a stride.
+const overview = W.preview();
+const flags = { display: true, animate: true, available: true, hold: false, timeline: false };
+function view(m, options = {}) {
+  overview.read(run, m, W.sample(run, m), { ...flags, ...options });
+  return overview.info();
+}
+assert.equal(view(0), null);
+assert.equal(view(1), null);
+const before = run.data.steps.slice();
+const a0 = view(2);
+assert.equal(a0.kind, 'walk');
+near(a0.phase, live.frame(120).phase);
+const raw0 = overview.pose();
+assert.equal(raw0, overview.pose());
+assert.deepEqual(raw0, W.makePose(W.sample(run, 2), a0.phase));
+overview.tick(0.21);
+const p0 = overview.phase();
+near(p0, W.advance(a0.phase, W.sample(run, 2), 0.21));
+assert.notEqual(raw0, overview.pose());
+near(view(4, { timeline: true }).phase, p0);
+overview.tick(0.25);
+const frozen = view(4, { hold: true });
+assert(!frozen.playing);
+overview.tick(10);
+near(overview.phase(), frozen.phase);
+near(view(4, { animate: false }).phase, frozen.phase);
+assert.equal(view(4, { display: false, animate: false }), null);
+assert.equal(view(4, { available: false }), null);
+assert.equal(overview.pose(), null);
+near(view(3).phase, live.frame(180).phase);
+overview.stop();
+assert.equal(view(4, { timeline: true }), null);
+assert.equal(view(5), null);
+assert.equal(view(6).kind, 'walk');
+assert.equal(view(10).kind, 'run');
+overview.stop();
+assert.equal(view(10), null);
+overview.resume();
+assert.equal(view(10).kind, 'run');
+assert.equal(view(14), null);
+assert.equal(view(18), null);
+assert.deepEqual(run.data.steps, before);
+
+// Every phalanx is hinged to its parent on both hands. Relaxation
+// blends through a change of gait without relabelling walking as running.
+const steady = T.join(walk, walk, 1);
+const halfway = T.join(null, walk, 0.5);
+assert(!halfway.running && halfway.curl > 0 && halfway.curl < steady.curl);
+assert(!T.join(walk, walk, 0.7).running);
+near(T.join(walk, jog, 0.5).curl, (steady.curl + 1) / 2);
+for (const phase of [0, 13, 28, 58, 91]) {
+  const source = sample(4, phase);
+  for (const grip of [T.join(null, source, 0.6), source, T.join(source, jog, 0.12)]) {
+    const closed = H.walk(grip);
+    for (const sign of [-1, 1]) {
+      const hand = sign === -1 ? 17 : 24;
+      const wrist = K.sidePoint('wrist', sign);
+      close(point(closed, hand, wrist), point(closed, K.first(sign) + 5, wrist));
+      for (const [base, ...digits] of H.fingerPivots) {
+        let parent = hand;
+        digits.forEach(([x, y, z], i) => {
+          const id = sign === -1 ? base + i : H.opposite(base + i);
+          const pivot = [-sign * x, y, z];
+          close(point(closed, id, pivot), point(closed, parent, pivot));
+          parent = id;
+        });
+      }
+    }
+  }
+}

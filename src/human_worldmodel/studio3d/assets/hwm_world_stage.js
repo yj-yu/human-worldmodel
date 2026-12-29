@@ -937,6 +937,7 @@
       const quick =
         coarse ||
         (st.motion && (speedMode() || adjacentMode()) && body.info().software) ||
+        stride.dayPose.moving() ||
         stride.moving() ||
         reach.moving() ||
         sequence.moving();
@@ -976,6 +977,8 @@
             tractOnly: tract(),
             systems: st.multi ? multi.panes() : null,
             pose: walkPose,
+            liveMotion: stride.dayPose.active(),
+            dayPose: stride.dayPose.active(),
             effects,
             arterialOnly: st.metric === 'sbp',
             delta: st.delta,
@@ -1070,10 +1073,10 @@
           (body.info().software
             ? oxygenMode()
               ? 29
-              : limbMode() || stride.moving() || reaching || following
+              : limbMode() || stride.moving() || stride.dayPose.moving() || reaching || following
                 ? 34
                 : 220
-            : st.stride || st.reach || following || liveMode() || recoveryMode() || oxygenMode() || thermalMode() || depthMode() || oralMode() || responseMode() || voidMode() || gasMode() || liverMode() || tubuleMode()
+            : st.stride || stride.dayPose.moving() || st.reach || following || liveMode() || recoveryMode() || oxygenMode() || thermalMode() || depthMode() || oralMode() || responseMode() || voidMode() || gasMode() || liverMode() || tubuleMode()
               ? 16
               : 34)
       ) {
@@ -1992,6 +1995,7 @@
           st.focus = -1;
         }
       } else if (k === 'stride-stop') {
+        stride.dayPose.stop();
         stride.stop();
         if (fitted?.key) framePoint(fitted.bounds.center);
         el.focus({ preventScroll: true });
@@ -2054,7 +2058,10 @@
       } else if (k === 'blend') {
         custom();
         st.reveal = !st.reveal;
-      } else if (k === 'labels' || k === 'pan' || k === 'motion') st[k] = !st[k];
+      } else if (k === 'motion') {
+        st.motion = !st.motion;
+        stride.gesture();
+      } else if (k === 'labels' || k === 'pan') st[k] = !st[k];
       else if (k === 'expand') st.expanded = !st.expanded;
       else if (k.startsWith('preset-')) preset(k.slice(7));
       else if (k.startsWith('toggle-')) {
@@ -2122,6 +2129,12 @@
       compareHeat: thermal.compare,
       liveState: live.snapshot,
       liveAt: live.setDay,
+      dayDelta(seconds) {
+        if (!st.motion) stride.dayPose.tick(seconds);
+      },
+      dayEnd() {
+        if (!st.motion && stride.dayPose.moving()) render();
+      },
       restoreLive: live.restore,
       recoveryState: recovery.snapshot,
       restoreRecovery: recovery.restore,
@@ -2163,6 +2176,7 @@
         systems: st.multi ? st.systems.slice() : null,
         organs: organs.info(),
         stride: stride.info(),
+        dayPose: stride.dayPose.info(),
         airflow: airflow.info(),
         reach: reach.info(),
         sequence: sequence.info(),

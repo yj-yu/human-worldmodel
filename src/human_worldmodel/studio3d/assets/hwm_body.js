@@ -2498,6 +2498,14 @@
           s.footScan,
           layers[i].vertices,
         );
+        if (s.trim) {
+          // A retained layer may extend further than the nominal pose.
+          // Before committing pixels, verify the actual posed vertices
+          // plus a three-pixel halo. Projection is affine on each face.
+          for (let k = 0; k < layer.count * 8; k += 8) {
+            if (scratch[k] < 3 || scratch[k] >= w - 3) return -1;
+          }
+        }
         if (overlay?.registerHeight) {
           const bind = layers[i].vertices;
           // The fourth interpolant is the undeformed height here. The
@@ -2684,6 +2692,7 @@
       frames = 0;
     let small, preview, active, auxiliary, auxCanvas, auxMode = '';
     let settledFrame = null;
+    let inset = 0;
     function dropAux() {
       auxiliary?.dispose();
       auxCanvas?.remove();
@@ -2733,7 +2742,7 @@
       }
       host.appendChild(canvas);
     }
-    function draw(view = initialView(), snapshot = {}, moving = false) {
+    function draw(view = initialView(), snapshot = {}, moving = false, fullWidth = false) {
       const width = host.clientWidth,
         height = host.clientHeight;
       if (!width || !height) return;
@@ -2779,15 +2788,34 @@
       const limit = inspect ? detailedPixels : scope
         ? moving ? 84000 : 620000
         : coarse ? options.motionPixels || snapshot.playback?.pixels?.() || 140000 : options.pixels || settledPixels;
+      // A walking figure occupies only the centre of the day view.
+      // Spend the CPU preview budget on that interval. Keep the original
+      // CSS projection for labels, ray casting, panning and foot contacts.
+      inset = 0;
+      if (coarse && !fullWidth && snapshot.dayPose && snapshot.pose?.track &&
+          !snapshot.pose.props && !snapshot.reference && !snapshot.playback && !snapshot.systems) {
+        const px = height / 1.825;
+        const span = snapshot.pose.running ? 1.58 : 1.16;
+        const region = Math.max(0.80, (span + 2 * Math.abs(view.x)) * view.zoom);
+        inset = Math.max(0, Math.floor((width - region * px) / 2) - 5);
+        if (inset < width * 0.05) inset = 0;
+      }
+      const buffered = width - 2 * inset;
+      if (coarse) {
+        const widthCSS = inset ? buffered + 'px' : '100%';
+        const leftCSS = inset ? inset + 'px' : '';
+        if (small.style.width !== widthCSS) small.style.width = widthCSS;
+        if (small.style.left !== leftCSS) small.style.left = leftCSS;
+      }
       const ratio = Math.min(
         coarse || (scope && moving) ? 1 : Math.max(inspect ? 2.5 : 1.85, root.devicePixelRatio || 1),
-        Math.sqrt(limit / width / height),
-        3500 / width,
+        Math.sqrt(limit / buffered / height),
+        3500 / buffered,
         3500 / height,
       );
       const systems = !snapshot.reference && snapshot.systems?.length === 3 ? snapshot.systems : null;
       const columns = systems ? systems.length : snapshot.reference ? 2 : 1;
-      w = Math.max(1, Math.round((width * ratio) / columns));
+      w = Math.max(1, Math.round((buffered * ratio) / columns));
       h = Math.max(1, Math.round(height * ratio));
       projection = { ...frame(view, width / columns, height), columns };
       const s = {
@@ -2803,6 +2831,7 @@
         breath: 0.38,
         ...snapshot,
         draft: moving,
+        trim: inset > 0,
         studio: regular,
         smoothPreview: regular && coarse && !!(snapshot.playback || snapshot.liveMotion),
       };
@@ -2844,7 +2873,9 @@
             }
             drawCalls += active.draw(left, other, 0, columns) ?? 1;
           }
-          drawCalls += active.draw(f, s, columns - 1, columns) ?? 1;
+          const count = active.draw(f, s, columns - 1, columns);
+          if (count === -1 && inset) return draw(view, snapshot, moving, true);
+          drawCalls += count ?? 1;
         }
       } catch (err) {
         if (backend === 'Canvas 2D') throw err;
@@ -2874,7 +2905,10 @@
       )
         return null;
       const col = Math.floor(x / projection.width);
-      const px = Math.floor((w * (x - col * projection.width)) / projection.width);
+      const local = x - col * projection.width - inset;
+      const span = projection.width - 2 * inset;
+      if (local < 0 || local >= span) return null;
+      const px = Math.floor((w * local) / span);
       const id = active.pick(px, Math.floor((h * y) / projection.height), col);
       if (request?.[1].regional) return id >= 2 && id < 19 ? { region: id - 2 } : null;
       if (overlay) return id ? { region: id - 2 } : null;
@@ -2903,6 +2937,7 @@
           : preview && active === preview ? 'Canvas 2D · preview' : backend,
         frames,
         w: w * (projection?.columns ?? 1),
+        previewInset: inset,
         columns: projection?.columns ?? 1,
         h,
         drawCalls,

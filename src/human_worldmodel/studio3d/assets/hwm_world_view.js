@@ -698,7 +698,7 @@
               ${btn('duo-focus', t('지표에 연결된 장기로 확대', 'Frame organs for the selected measurement'), icon('lens') + '<span>' + t('집중', 'Focus') + '</span>', 'w-icon', 'hidden aria-pressed="false"')}
               ${btn('duo-cut', t('두 방광의 중앙 관상 단면', 'Coronal sections through both bladders'), icon('group') + '<span>' + t('단면', 'Cut') + '</span>', 'w-icon', 'hidden aria-pressed="false"')}
               ${tool('labels', t('수치 표시', 'Show values'), 'tag')}
-              ${tool('motion', t('심장과 호흡 동작', 'Heartbeat and breathing'), 'pulse')}
+              ${tool('motion', t('심장·호흡과 이 시각의 전신 동작', 'Heartbeat, breathing and activity at this time'), 'pulse')}
               ${tool('expand', t('화면 확장', 'Expand view'), 'arrow')}
             </div>
             <div class="w-camera" id="w-lens-tools" hidden role="group" aria-label="${t('투시 렌즈', 'Layer lens')}">

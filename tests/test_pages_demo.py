@@ -11000,6 +11000,57 @@ def test_gait_walkway_uses_only_observed_channels_and_keeps_scenario_until_repla
     assert "4.2 km/h" in page.inner_text("#w-events")
 
 
+def test_overview_samples_current_cadence_without_replacing_the_day(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_default_timeout(100000)
+    page.set_viewport_size({"width": 1330, "height": 868})
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto(base + "#world", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.context.set_offline(True)
+    api = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def pose():
+        return page.evaluate(api + ".dayPose")
+
+    def action(key):
+        page.locator(f'[data-w="{key}"]:visible').first.click()
+
+    page.wait_for_function(api + ".dayPose?.kind === 'walk'")
+    baseline = pose()
+    assert not baseline["playing"]  # CPU preview holds a representative frame.
+    assert baseline["minute"] == 45
+    assert baseline["cadence"] == pytest.approx(118.37497)
+    original = page.text_content("#w-events")
+    action("motion")
+    page.wait_for_function(f"{api}.dayPose?.phase !== {baseline['phase']} && {api}.previewInset > 0")
+    action("motion")
+    paused = pose()
+    assert paused["phase"] != baseline["phase"] and not paused["playing"]
+    assert page.evaluate(api + ".minute") == 45
+    assert page.evaluate(api + ".previewInset") == 0
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.wait_for_function("document.querySelector('#w-surface').clientWidth <= 390")
+    assert pose() == paused
+    # The manual controller inherits this contact before its first paint.
+    copied = page.evaluate("""() => {
+        document.querySelector('[data-w="stride"]').click();
+        const report=__HWM_STUDIO_API__.world.diagnostics();
+        return [report.stride.current.phase,report.dayPose];
+    }""")
+    assert copied == [paused["phase"], None]
+    page.fill("#w-stride-position", "41.2")
+    action("stride-stop")
+    assert pose() is None
+    page.fill("#w-position", "61")
+    assert pose() is None
+    page.fill("#w-position", "45")
+    assert pose()["phase"] == pytest.approx(baseline["phase"])
+    assert page.text_content("#w-events") == original
+
+
 def test_world_stride_matches_active_minute_and_carries_pose_to_study(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():
@@ -11016,6 +11067,7 @@ def test_world_stride_matches_active_minute_and_carries_pose_to_study(staged_pag
 
     original = page.text_content("#w-events")
     assert status()["stride"] is None
+    assert status()["dayPose"] is None  # No automatic motion on reduced-motion devices.
     page.locator("[data-w=stride]").click()
     page.wait_for_function(f"{d}.stride?.current.phase > 10")
     page.keyboard.press("w")
