@@ -139,8 +139,8 @@ def select(rows: Traces, counts: dict, design: dict) -> Sample:
     )
 
 
-def survey(folder: Path, cycle: str, download=False) -> Survey:
-    """Preserve design cells even when no selected subject is present."""
+def records(folder: Path, cycle: str, download=False):
+    """Read authenticated public files without filtering on end quality."""
     import pandas as pd
 
     src = read_bytes(folder, cycle, f"DEMO_{cycle}.xpt", download)
@@ -167,6 +167,12 @@ def survey(folder: Path, cycle: str, download=False) -> Survey:
     if not raw.SEQN.isin(demo.index).all():
         raise ValueError("Missing demographic record")
     pre = raw[raw.SEQN.isin(adult.index) & (raw.SPATTYPE == b"Pre")]
+    return demo, mec, design, adult, len(raw), pre
+
+
+def qualified(cycle: str, records) -> Survey:
+    """Preserve design cells even when no selected subject is present."""
+    demo, mec, design, adult, total, pre = records
     base = pre[(pre.SPAPOS == b"Standing") & (pre.SPAACC == b"Y") & (pre.SPAPLAT == b"Y")]
     if base.duplicated(["SEQN", "SPAMANU"]).any() or base.SPAMANU.isna().any():
         raise ValueError("Nonunique maneuver number")
@@ -176,7 +182,7 @@ def survey(folder: Path, cycle: str, download=False) -> Survey:
         frame = ordered.loc[ordered.SPAQEFF.isin(grades)]
         extracted = [trajectory(r.SPXRAW, r.SPXPTS, r.SPAFACT) for r in frame.itertuples()]
         counts = dict(
-            records=len(raw),
+            records=total,
             mecPeople=len(mec),
             mecAdults=len(adult),
             adultBaselineCurves=len(pre),
@@ -205,3 +211,7 @@ def survey(folder: Path, cycle: str, download=False) -> Survey:
         frozenset(int(n) for n in demo.index),
         cohort([b"A", b"B"]) if cycle == "G" else None,
     )
+
+
+def survey(folder: Path, cycle: str, download=False) -> Survey:
+    return qualified(cycle, records(folder, cycle, download))
