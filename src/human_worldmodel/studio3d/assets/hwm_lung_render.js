@@ -646,6 +646,7 @@ void main(){
       // Registered overlays must use this resolution's calibration.
       return {
         cam,
+        software: cpu || active === motion,
         ppm: (cam.scale * r.height) / h,
         extent,
         calibration: model.setup(list[0].mode),

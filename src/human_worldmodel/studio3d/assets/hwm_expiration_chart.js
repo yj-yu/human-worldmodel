@@ -9,7 +9,7 @@
     return { pad, end, x: (t) => pad + t * ratio, at: (v) => Math.max(0, Math.min(6, (v - pad) / ratio)) };
   }
   const flow = (a, i) => (i < 60 ? (a[i + 1] - a[i]) * 10 : 0);
-  function draw(ctx, w, h, r, seconds, rate) {
+  function background(ctx, w, h, r, rate) {
     const { x, pad, end } = transform(w);
     const top = 11,
       bottom = h - 22,
@@ -86,6 +86,12 @@
     path(b, 0, 60);
     ctx.stroke();
     ctx.setLineDash([]);
+    ctx.restore();
+    return { x, y, top, bottom };
+  }
+  function cursor(ctx, { x, y, top, bottom }, { trace: a, prior: b }, seconds, rate) {
+    ctx.save();
+    ctx.lineCap = 'round';
     const u = x(seconds);
     ctx.strokeStyle = '#b5d5e8b0';
     ctx.lineWidth = 1;
@@ -109,6 +115,10 @@
     }
     ctx.restore();
   }
+  function draw(ctx, w, h, r, seconds, rate) {
+    cursor(ctx, background(ctx, w, h, r, rate), r, seconds, rate);
+  }
+  const plots = new WeakMap();
   function render(canvas, series, seconds, rate) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
@@ -121,9 +131,24 @@
       canvas.height = H;
     }
     const ctx = canvas.getContext('2d');
+    // A running clock moves only the two sample points. Rebuild axes,
+    // labels and both curves on edits, a unit change or a display resize.
+    let plot = plots.get(canvas);
+    const key = [w, h, W, H, rate].join('/');
+    if (!plot || plot.series !== series || key !== plot.key) {
+      const layer = plot?.layer || document.createElement('canvas');
+      layer.width = W;
+      layer.height = H;
+      const g = layer.getContext('2d');
+      g.setTransform(W / w, 0, 0, H / h, 0, 0);
+      plot = { layer, key, series, range: background(g, w, h, series, rate) };
+      plots.set(canvas, plot);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(plot.layer, 0, 0);
     ctx.setTransform(W / w, 0, 0, H / h, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    draw(ctx, w, h, series, seconds, rate);
+    cursor(ctx, plot.range, series, seconds, rate);
   }
   S.ExpirationChart = Object.freeze({ transform, render, draw, colors });
 })(globalThis.HWMStudio);

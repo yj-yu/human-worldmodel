@@ -26,19 +26,33 @@
   }
   // Fine branches are tinted outlines, so the extrapolated geometry is easy
   // to distinguish from the opaque reference bronchi even while zoomed in.
-  function detail(ctx, tree, p, zoom, px, selected, moving) {
+  function detail(ctx, tree, p, zoom, px, selected, moving, cam) {
     const { nodes } = tree;
     const plans = Array.from({ length: 45 }, () => []);
+    const maxX = cam.width + 12,
+      maxY = cam.height + 12;
     for (let i = S.AirwayData.nodes; i < nodes.length; i++) {
       const a = nodes[i];
       if (selected >= 0 && !(a.mask & (1 << selected))) continue;
+      // Reject segments entirely beyond one side of the viewport.
+      // Never drop an edge crossing it, including one with two offscreen ends.
+      const j = 3 * i,
+        k = 3 * a.up;
+      if (
+        moving &&
+        ((p[j] < -12 && p[k] < -12) ||
+          (p[j] > maxX && p[k] > maxX) ||
+          (p[j + 1] < -12 && p[k + 1] < -12) ||
+          (p[j + 1] > maxY && p[k + 1] > maxY))
+      )
+        continue;
       const lobe = 31 - Math.clz32(a.mask),
         r = a.r;
       const bin = r > 0.66 ? 2 : r > 0.32 ? 1 : 0;
       const depth = p[3 * i + 2] < -30 ? 0 : p[3 * i + 2] > 30 ? 2 : 1;
       plans[lobe + 5 * bin + 15 * depth].push(i);
     }
-    ctx.lineJoin = ctx.lineCap = 'round';
+    ctx.lineCap = moving ? 'butt' : 'round';
     for (let k = 0; k < plans.length; k++) {
       const ids = plans[k];
       if (!ids.length) continue;
@@ -57,6 +71,7 @@
       }
       ctx.stroke();
     }
+    ctx.lineCap = 'round';
     ctx.globalAlpha = 1;
   }
   function create(canvas) {
@@ -72,7 +87,15 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       scene = null;
     }
-    function draw({ cam, calibration, origin }, volume, sample, selected, focus, moving, fine = false) {
+    function draw(
+      { cam, calibration, origin, software },
+      volume,
+      sample,
+      selected,
+      focus,
+      moving,
+      fine = false,
+    ) {
       const bank = cache[Number(fine)];
       if (!bank.has(calibration)) bank.set(calibration, R.prepare(calibration, fine));
       const tree = (scene = bank.get(calibration)),
@@ -83,7 +106,10 @@
       dots ??= [sprite('#3afcf1'), ...ink.map(sprite)];
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
-      dpr = Math.min(moving ? 1 : 2, window.devicePixelRatio || 1);
+      dpr = Math.min(
+        moving ? (software ? Math.min(1, Math.sqrt(270000 / Math.max(1, w * h))) : 1) : 2,
+        window.devicePixelRatio || 1,
+      );
       const W = Math.max(1, Math.round(w * dpr)),
         H = Math.max(1, Math.round(h * dpr));
       if (canvas.width !== W || canvas.height !== H) {
@@ -99,7 +125,7 @@
       const color = selected < 0 ? '#51fdeb' : ink[selected];
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
-      if (fine) detail(ctx, tree, p, zoom, px, selected, moving);
+      if (fine) detail(ctx, tree, p, zoom, px, selected, moving && software, cam);
       {
         ctx.lineWidth = 0.65 * px;
         ctx.strokeStyle = color + (selected < 0 ? '37' : '70');

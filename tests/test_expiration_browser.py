@@ -116,6 +116,10 @@ def test_portable_exported_session_has_no_python_dependencies(tmp_path):
     assert call("--method", "replay", "--penalty", ".1", check=False).returncode == 2
 
 
+def test_chart_updates_only_the_reading_during_playback():
+    assert b"plot cache" in node("expiration_chart.cjs")
+
+
 def test_airway_tree_matches_both_mesh_calibrations():
     record = json.loads((ROOT / "tools/atlas/airway_check.json").read_text())
     assert (record["nodes"], record["terminals"], record["byLobe"]) == (2010, 91, [21, 8, 22, 20, 20])
