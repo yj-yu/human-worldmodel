@@ -149,13 +149,14 @@
   }
 
   function bind(source, state) {
-    const { mark } = source;
-    const outlet = state.center.map((v, i) => v + mark.offset[i] * state.scale[i] * state.inner);
-    const outer = state.center.map((v, i) => v + mark.offset[i] * state.scale[i]);
+    const mouth = S.JetTrigone.continuation(state, source);
+    const { outlet, neck, inward } = mouth;
+    const outer = mouth.points[0];
     const points = source.points.map(([x, y, z]) => U.distal(x, y, z, state, []));
     const count = points.length;
     if (V.distance(points.at(-1), outer) > 0.01) points.push(outer);
-    points.push(outlet);
+    const contact = points.length - 1;
+    points.push(...mouth.points.slice(1));
     const arc = [0];
     for (let i = 1; i < points.length; i++) arc.push(arc[i - 1] + V.distance(points[i - 1], points[i]));
     const length = arc.at(-1);
@@ -178,7 +179,45 @@
         i = Math.floor(f);
       return (arc[i] + (f - i) * (arc[i + 1] - arc[i])) / length;
     }
-    return { state, outlet, outer, source, points, arc, count, length, locate, fraction };
+    // Parallel transport keeps the section open on the same side even
+    // around bends where the path nearly parallels the front axis.
+    let frames;
+    const tangent = (u) => V.normalize(V.sub(locate(u + 0.012).p, locate(u - 0.012).p, []), []);
+    const across = (front, t) => V.normalize(V.cross(front, t, []), []);
+    function section(u) {
+      if (!frames) {
+        frames = [];
+        let c = [0, 0, 1];
+        for (let i = 0; i <= 120; i++) {
+          const t = tangent(i / 120);
+          c = V.cross(t, across(c, t), []);
+          frames.push(c);
+        }
+      }
+      const s = Math.min(1, Math.max(0, u)) * 120,
+        i = Math.min(119, Math.floor(s));
+      const t = tangent(u),
+        b = across(V.lerp(frames[i], frames[i + 1], s - i, []), t);
+      return { ...locate(u), t, b, c: V.cross(t, b, []) };
+    }
+    const join = arc[contact] / length;
+    return {
+      state,
+      outlet,
+      outer,
+      neck,
+      inward,
+      join,
+      seat: mouth.mark,
+      source,
+      points,
+      arc,
+      count,
+      length,
+      locate,
+      fraction,
+      section,
+    };
   }
   S.JetPath = Object.freeze({ slice, reference, bind });
 })(globalThis.HWMStudio);

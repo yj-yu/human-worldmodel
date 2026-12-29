@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const mod of 'math atlas_data atlas_details skin_model atlas_renderer urinary_data food_data foods dynamics urinary urinary_render body jet_clock jet_path jet_mesh'.split(
+for (const mod of 'math atlas_data atlas_details skin_model atlas_renderer urinary_data food_data foods dynamics urinary urinary_render body jet_clock jet_trigone jet_path jet_mesh jet_render'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -43,12 +43,12 @@ for (const side of ['left', 'right']) {
     1,
   );
   assert.ok(weights.every((x) => x >= 0 && x <= 1));
-  let prior;
+
   for (const volume of [0, 40, 80, 164, 338, 550, 690]) {
     const state = U.shape(row, volume),
       path = P.bind(source, state);
-    if (volume === 164) near(path.length, isLeft ? 206.05 : 191.91, 0.01);
-    assert.ok(path.length > 170 && path.length < 235);
+    if (volume === 164) near(path.length, isLeft ? 262.47 : 248.245, 0.01);
+    assert.ok(path.length > 215 && path.length < 305);
     assert.ok(path.arc.every((x, i) => !i || (x > path.arc[i - 1] && x - path.arc[i - 1] < 10)));
     near(V.distance(path.locate(1).p, path.outlet), 0);
     near(V.distance(path.locate(0).p, source.points[0]), 0);
@@ -56,14 +56,38 @@ for (const side of ['left', 'right']) {
     for (const inner of [false, true]) {
       const xyz = U.shell(row, state, inner);
       const target = inner ? path.outlet : path.outer;
+      const { index, weights } = inner ? path.seat : source.mark;
+      near(
+        weights.reduce((a, b) => a + b),
+        1,
+      );
+      assert.ok(weights.every((x) => x >= -1e-9 && x <= 1 + 1e-9));
       for (let k = 0; k < 3; k++)
         near(
           target[k],
           weights.reduce((a, w, j) => a + w * xyz[row.faces[index + j] * 3 + k], 0),
         );
     }
-    if (prior) assert.ok(path.outlet[1] >= prior[1]);
-    prior = path.outlet;
+    near(V.distance(path.outlet, path.neck), 25, 2e-5);
+    assert.ok(path.outlet[1] < state.center[1] && path.outlet[1] > path.neck[1]);
+    assert.ok(path.join > 0.6 && path.join < 0.89);
+    assert.ok(V.dot(path.inward, V.sub(state.center, path.outlet, [])) > 10);
+    near(V.distance(path.locate(path.join).p, path.outer), 0);
+    let prev;
+    for (let i = 0; i <= 300; i++) {
+      const u = i / 300;
+      const { t, b, c, p } = path.section(u);
+      near(V.dot(c, t), 0);
+      near(V.dot(t, b), 0);
+      near(V.dot(b, c), 0);
+      near(V.length(c), 1);
+      assert.ok(!prev || V.dot(prev, c) > 0.68);
+      prev = c;
+      const cam = S.JetRender.camera({ state, [side]: path }, 517, 702, S.JetRender.home('tube'), side, u);
+      near(cam.project(p)[0], 258.5);
+      near(cam.project(p)[1], 351);
+      assert.ok(cam.project(V.add(t, p, []))[1] > 370);
+    }
     for (let j = 0; j < source.points.length; j++) {
       const u = path.fraction(source.points[j][1]);
       near(V.distance(path.locate(u).p, path.points[j]), 0);
@@ -94,6 +118,14 @@ inspect(view);
 assert.ok(view.some((x) => x.kind === 9 && x.side === 'left'));
 assert.ok(!view.some((x) => x.kind === 9 && x.side === 'right'));
 assert.equal(view.filter((x) => x.kind === 12).length, 2);
+assert.equal(full.filter((x) => x.kind === 13).length, 2);
+for (let volume = 40; volume <= 550; volume += 1) {
+  const s = U.shape(row, volume);
+  const [a, b] = [true, false].map((left) => S.JetTrigone.seat(s, left));
+  for (const x of [a, b]) near(V.distance(x.neck, x.outlet), 25, 2e-5);
+  const span = V.distance(a.outlet, b.outlet);
+  assert.ok(span >= 26 && span <= 28);
+}
 const quiet = M.create(day, day.at(4806));
 assert.ok(!quiet.layers('outlet').some((x) => x.kind === 9));
 const empty = M.create(day, day.at(4800), { after: true });

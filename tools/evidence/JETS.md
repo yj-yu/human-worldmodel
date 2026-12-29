@@ -84,16 +84,48 @@ and retain the common trunk up to the first disconnected cross-section.
 Smooth adjacent polygon centroids with weights 1, 2, 1. The local radius
 uses the equivalent circle of the area corrected for the centreline angle.
 
-The two terminal paths intersect the reference bladder mesh independently.
-Carry the barycentric coordinates of those hits into both the outer and
-inner shells as volume changes. The outlet rings, connecting wall segment,
-lumen thickness, contractions, illumination and streaks of dye are constructed.
-At 164 mL the illustrated paths span 206.05 and 191.91 mm. They exclude
-the branching collecting system. Display volume remains within 40–550 mL,
-while all ledger entries use the computed volume. The illustrative exit
-stream uses a 200 mm/s speed to relate the near-nozzle radius to the
-instantaneous mL/s. The drawn width is limited for readability. No separate
-fluid inventory is added to the bladder for that streak.
+The last trunk section hits the **outer** bladder wall. It does not
+locate an opening in the lumen. Directly scaling that hit to the inner
+wall puts the two simulated openings about 67 mm apart at 164 mL,
+well above the model’s bladder floor. We retain the outer hit, including
+its triangle and barycentric coordinates, and construct a separate
+pair of openings. Three abstracts informed these choices.
+
+- [Hwang et al., PMID 23657614](https://pubmed.ncbi.nlm.nih.gov/23657614/)
+  located the bladder neck and ureteral orifices by fluoroscopy in 12 men
+  and 12 women. The reported distances were 25 ± 4 mm in men and
+  21 ± 3 mm in women when empty, and 29 ± 10 and 23 ± 6 mm, respectively,
+  at 50 cm H₂O. We chose a constant **25 mm chord** on this male template.
+  The lowest point on the inner shell represents the neck. A 3D chord,
+  that proxy and a fluoroscopic measurement can differ. We infer neither
+  pressure from volume nor population differences.
+- [Morita et al., PMID 6484981](https://pubmed.ncbi.nlm.nih.gov/6484981/)
+  estimated a functional intramural length of 10–15 mm by perfusion in
+  four possibly normal ureters. We use the last 12 mm of **outer contour**
+  for a schematic passage through the wall. The contour and functional
+  length are different quantities.
+- [Catalano, PMID 9717544](https://pubmed.ncbi.nlm.nih.gov/9717544/)
+  describes an anteromedial jet direction in ten controls. Our stream
+  direction, visible span, taper, swirl and dye are illustrative.
+
+All 14,464 triangles of this particular smoothed reference shell face
+outwards relative to its bounding-box centre. Walk adjacent radial
+triangles to find intersections, recompute the two floor locations along
+posterolateral arcs after stretching, and interpolate the inverse-transpose
+normals there. These arcs use a lateral component of ±0.52 by design.
+At 164 mL the simulated openings are 27.12 mm apart. The rust-coloured
+continuation around the bladder, wall passage, openings and lining are
+constructed. The paths span 262.47 and 248.25 mm, of which 60.24 and
+60.19 mm respectively are these continuations. The lengths change with
+the display geometry. They exclude the branching collecting system and
+do not set transit time. Parallel transport keeps the longitudinal cut
+stable as it passes bends.
+
+Display volume remains within 40–550 mL, while all ledger entries use
+the computed volume. The illustrative exit stream uses a 200 mm/s speed
+to relate the near-nozzle radius to the instantaneous mL/s. The drawn
+width is limited for readability. No separate fluid inventory is added
+to the bladder for that streak.
 
 ## Checks
 
@@ -101,7 +133,8 @@ Run `node tests/world_jet_clock.cjs` and `node tests/world_jet_path.cjs`.
 The clock tests integrate the minute totals independently, compare the
 fixed branch at every world minute, check carry-in and partial voids, and
 modify future production to check earlier frames. The geometry tests cover
-both wall attachments, uniform arc distance, finite attributes, dynamic
+wall attachments across 511 volumes, section orientation through bends,
+uniform arc distance, finite attributes, dynamic
 selection of outlets and the original geometry after deformation.
 
 For the **public demo profile**, the 20-minute box of Choco Pies followed

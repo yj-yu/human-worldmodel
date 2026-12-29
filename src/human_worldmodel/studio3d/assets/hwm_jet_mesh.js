@@ -118,6 +118,34 @@
     }
     return surface(2, r.part.id, xyz, r.faces, { side, cut, pulse, light: r.light });
   }
+  // This distal segment is a reconstruction. Use a warmer material
+  // along its length so the change from the atlas mesh remains visible.
+  function connector(scene, side) {
+    const path = scene[side],
+      id = partOf(side);
+    const n = 70,
+      m = 18,
+      mask = new Float32Array((n + 1) * (m + 1));
+    const rings = Array.from({ length: n + 1 }, (_, i) => {
+      const u = path.join + ((1 - path.join) * i) / n;
+      const frame = path.section(u),
+        wave = signal(scene, side, u);
+      const radius = (1.63 + 0.16 * Math.cos(22 * u) + 0.2 * Math.sin(61 * u)) * wave.scale;
+      mask.fill(wave.cue, i * (m + 1), (i + 1) * (m + 1));
+      return { ...frame, radius };
+    });
+    return grid(
+      13,
+      id,
+      n,
+      m,
+      (_, v, i) => {
+        const { p, b, c, radius } = rings[i];
+        return combine(p, b, radius * Math.cos(tau * v), c, radius * Math.sin(tau * v));
+      },
+      { side, pulse: mask },
+    );
+  }
   function shells(scene) {
     const row = U.reference(),
       { state } = scene,
@@ -140,7 +168,7 @@
     const path = scene[side],
       p = path.outlet,
       id = partOf(side);
-    const toward = sub(scene.state.center, p),
+    const toward = sub(scene.state.center, p).map((d, i) => d * [1.39, 0.8, 1.04][i]),
       length = V.length(toward),
       a = normal(toward);
     const b = normal(cross(a, [0, 1, 0])),
@@ -165,23 +193,30 @@
       return { radius, cue: scene.glucose && pulse ? pulse.mgDl / (pulse.mgDl + 5) : 1 };
     }
     const r0 = profile(0).radius;
-    const ringRadius = Math.min(2.2, 0.85 + r0);
+    const ringRadius = Math.min(2.75, 1.35 + r0);
     const list = [];
     const onRing = (p, angle, r) => combine(p, b, r * Math.cos(angle), c, r * Math.sin(angle) * 0.77);
+    const { inward } = path;
+    const ringB = normal(cross(inward, [0, 1, 0])),
+      ringC = cross(inward, ringB);
+    const squish = 0.43 + Math.min(0.38, 0.68 * r0);
+    const rimPoint = (z, v, r) =>
+      combine(plus(p, inward, z), ringB, r * Math.cos(tau * v), ringC, r * Math.sin(tau * v) * squish);
     list.push(
       grid(
         11,
         id,
-        10,
-        36,
+        20,
+        48,
         (u, v) => {
-          const r = ringRadius + 0.54 * Math.cos(u * tau);
-          return onRing(plus(p, a, 0.59 + 0.48 * Math.sin(u * tau)), v * tau, r);
+          const ripple = 0.06 * Math.sin(11 * tau * v + u * 2);
+          const r = ringRadius + (0.71 + ripple) * Math.cos(u * tau);
+          return rimPoint(0.39 + (0.61 + ripple) * Math.sin(u * tau), v, r);
         },
         { side },
       ),
     );
-    list.push(grid(12, id, 1, 28, (u, v) => onRing(plus(p, a, 0.6), tau * v, ringRadius * u), { side }));
+    list.push(grid(12, id, 3, 40, (u, v) => rimPoint(0.38 + 0.21 * u * u, v, ringRadius * u), { side }));
     if (!r0 && !profile(span).radius) return list;
     const surfaceRadius = (z, r) =>
       (1.04 + 1.1 * z + 0.053 * Math.sin(23 * z - at * 17)) * Math.min(2.3, r) * Math.sqrt(1 - z * z);
@@ -226,12 +261,9 @@
   function sleeve(scene, side) {
     const id = partOf(side),
       path = scene[side],
-      rows = 238;
+      rows = 334;
     function pose(u) {
-      const { p, radius } = path.locate(u);
-      const tangent = normal(sub(path.locate(u + 0.014).p, path.locate(u - 0.014).p));
-      const b = normal(cross([0, 0, 1], tangent)),
-        c = cross(tangent, b);
+      const { p, radius, b, c } = path.section(u);
       const wave = signal(scene, side, u);
       const r = radius * wave.scale;
       const peak = 0.34 + 0.27 * wave.strength;
@@ -309,7 +341,7 @@
       const outlet = mode === 'outlet';
       bladder ??= [...shells(frame), ...sides.flatMap((k) => plume(frame, k))];
       if (outlet) return bladder;
-      canals ??= sides.map((k) => ureter(frame, k));
+      canals ??= sides.flatMap((k) => [ureter(frame, k), connector(frame, k)]);
       const list = atlas().still.filter((row) => vessels || (row.kind !== 0 && row.kind !== 3));
       return [...list, ...canals, ...bladder];
     }

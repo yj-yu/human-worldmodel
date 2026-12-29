@@ -178,6 +178,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     for name in ("hand_data", "hand_mesh", "muscle_oxygen_data", "muscle_oxygen_mesh", "arch_mesh"):
         assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
     assert sources["hwm_urinary_data.js"] == "hwm_body_geometry.js"
+    for name in ("jet_trigone", "jet_path", "jet_mesh", "jet_render", "jet_clock"):
+        assert sources[f"hwm_{name}.js"] == "hwm_body_geometry.js"
     for name in ("body_heart", "cardiac_motion", "lv_render", "pulse_wave", "body_tract"):
         assert sources[f"hwm_{name}.js"] == "hwm_body_geometry.js"
     for name in ("beat_lab", "beat_scene", "beat_fit_lab", "beat_markup", "beat_fit_view", "beat_review"):
