@@ -3,7 +3,7 @@
  * arbitrary distal stores exchange no gas. See tools/evidence/AIR_TAG.md. */
 (function (S) {
   'use strict';
-  const defaults = Object.freeze({ start: 0, end: 100, pool: 2000, capacity: 100 });
+  const defaults = Object.freeze({ start: 0, end: 100, fixed: 0, tail: false, pool: 2000, capacity: 100 });
   function options(input = {}) {
     const p = { ...defaults, ...input };
     const bounded = (k, a, b) => Number.isFinite(p[k]) && p[k] >= a && p[k] <= b;
@@ -11,6 +11,9 @@
       !bounded('start', 0, 100) ||
       !bounded('end', 0, 100) ||
       p.start >= p.end ||
+      typeof p.tail !== 'boolean' ||
+      !Number.isInteger(p.fixed) ||
+      !bounded('fixed', 0, 5000) ||
       !bounded('pool', 0, 5000) ||
       !bounded('capacity', 50, 150)
     )
@@ -33,18 +36,26 @@
     return { tree, routes, through, volume };
   }
   let cached;
-  function central() {
+  function central(model) {
     // A fixed set of weights prevents an asynchronous graphics refinement
     // or device-specific quality choice from changing the simulated amounts.
-    return (cached ??= network(S.AirwayRoutes.prepare(S.Lung.model(true).setup('free'))));
+    if (cached) return cached;
+    // Direct Pages entry has only the parent triangles at first paint.
+    const base = model || S.Lung.model(true, S.AtlasRenderer.pulmonaryStudy(true));
+    return (cached = network(S.AirwayRoutes.prepare(base.setup('free'))));
   }
   function prepare(net, tidal, settings) {
     if (!Number.isFinite(tidal) || tidal <= 0) throw RangeError('Positive tidal volume required');
     const { tree, routes, through } = net;
     const o = options(settings),
       capacity = o.capacity / 100;
-    const lo = (tidal * o.start) / 100,
-      hi = (tidal * o.end) / 100;
+    // A fixed bolus refers to the same number of mL at both day cursors.
+    // There is no carry-over. A short inspiration can only admit its own volume.
+    const span = Math.min(tidal, o.fixed);
+    const lo = o.fixed ? (o.tail ? tidal - span : 0) : (tidal * o.start) / 100;
+    const hi = o.fixed ? (o.tail ? tidal : span) : (tidal * o.end) / 100;
+    const start = o.fixed ? (100 * lo) / tidal : o.start;
+    const end = o.fixed ? (100 * hi) / tidal : o.end;
     const dose = hi - lo;
     const integral = (x) => Math.max(0, Math.min(hi, x) - lo);
     const window = (x) => (x >= lo && x < hi ? 1 : 0);
@@ -105,7 +116,9 @@
         speed: -flow / capacity,
         tagged(tip, x, i) {
           const f = fraction(tip.id, 1000 * tip.cost, 1000 * x);
-          const p = (i + 0.5) * 0.414213562373095;
+          // Use a separate sequence from route choice, radial offset and
+          // azimuth, otherwise fully mixed label appears in a narrow sector.
+          const p = (i + 0.5) * (Math.sqrt(3) - 1);
           return p - Math.floor(p) < f;
         },
       };
@@ -121,7 +134,16 @@
         transport,
       };
     }
-    return { options: o, tidal, dose, capacity: capacity * net.volume, at };
+    return {
+      options: o,
+      tidal,
+      start,
+      end,
+      clipped: o.fixed > tidal,
+      dose,
+      capacity: capacity * net.volume,
+      at,
+    };
   }
   S.AirwayTag = Object.freeze({ central, network, defaults, options, prepare });
 })(globalThis.HWMStudio);

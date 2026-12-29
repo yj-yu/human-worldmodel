@@ -4,6 +4,15 @@
   'use strict';
   const T = S.AirwayTravel,
     P = S.AirwayProbe;
+  // Keep the deformation used to place the first mark, even if a finer
+  // surface arrives in between taps. The camera and exported points use
+  // this same transform. Clearing the marks releases the calibration.
+  function register(previous, state, pinned) {
+    if (!previous) return state;
+    const source = state.surface.full ? state : (previous.source ?? previous);
+    if (!pinned || previous.cal === source.cal) return source;
+    return { ...source, source, cal: previous.cal, basis: previous.basis ?? previous.surface };
+  }
   function create(host, overlay, outer, refresh) {
     const source = outer.template(true);
     const graph = T.graph(S.AirwayRoutes.prepare(source.setup('free')));
@@ -81,7 +90,7 @@
       const state = resources(outer.template(!gpu && moving));
       // Once loaded, use one examination surface for every readout. A smaller
       // preview can change the pixels but must never shift a pin or ray depth.
-      if (!reference || state.surface.full) reference = state;
+      reference = register(reference, state, nav.pins.length > 0);
       const { cal } = reference,
         { surface } = state;
       const cam = T.camera(nav.path, nav.d, T.stretch(cal, frame.volume), nav.yaw, nav.pitch);
@@ -152,5 +161,5 @@
       },
     };
   }
-  S.AirwayViewport = Object.freeze({ create });
+  S.AirwayViewport = Object.freeze({ create, register });
 })(globalThis.HWMStudio);

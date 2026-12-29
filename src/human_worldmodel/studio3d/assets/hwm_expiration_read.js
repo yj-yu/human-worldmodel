@@ -50,7 +50,8 @@
       if (r.value !== String(v)) r.value = String(v);
     };
     const guidance = labels(t);
-    const review = S.ExpirationReview.create({ c, t, l, el, btn });
+    const daily = c.daily ? S.TidalRead.create({ c, t, el, root }) : null;
+    const review = daily ? null : S.ExpirationReview.create({ c, t, l, el, btn });
     const input = Array.from(root.querySelectorAll('[data-bin]')),
       num = Array.from(root.querySelectorAll('[data-ml]'));
     function field(node, k, v) {
@@ -66,6 +67,7 @@
       }
     }
     function displays() {
+      if (daily) return daily.displays();
       const { run, method, state } = c;
       const { inputs, source, profile, step } = state;
       say('step', t('시도 ' + step, 'Effort ' + step) + '  ·  ' + t('합성', 'Synthetic'));
@@ -139,7 +141,7 @@
       set('opacity', Math.round(100 * v.opacity));
       set('lobe', v.selected);
       el('opacity-label').hidden = !['stream', 'surface', 'vessels'].includes(v.layer);
-      btn('fine').hidden = !stream;
+      btn('fine').hidden = !!daily || !stream;
       pressed('fine', v.fine);
       say(
         'origin',
@@ -157,6 +159,7 @@
       });
     }
     function chart() {
+      if (daily) return daily.chart();
       pressed('volume', !c.rate);
       pressed('flow', c.rate);
       el('chart').setAttribute(
@@ -170,14 +173,16 @@
       const { sample: s, focus: f, markers, cal } = result;
       const active = !!f;
       say('time-label', s.seconds.toFixed(2) + ' s');
-      set('time', Math.round(s.seconds * 1000));
-      el('time').setAttribute('aria-valuetext', s.seconds.toFixed(3) + ' s');
+      if (!daily) {
+        set('time', Math.round(s.seconds * 1000));
+        el('time').setAttribute('aria-valuetext', s.seconds.toFixed(3) + ' s');
+        say('phase', s.predicted ? l.late : l.early);
+      }
       say('flow', s.flow.toFixed(2));
       say('volume', s.volume.toFixed(3));
-      say('phase', s.predicted ? l.late : l.early);
       Object.assign(root.dataset, {
         time: s.seconds,
-        forecast: String(s.predicted),
+        forecast: String(!!s.predicted),
         flow: s.flow,
         volume: s.volume,
         markers,
@@ -187,23 +192,36 @@
       el('inspector').hidden = !f || !!result.inside;
       el('node').hidden = !f;
       if (f) {
-        const tag = f.id >= S.AirwayData.nodes ? t('추정 가지', 'Synthetic') : t('기관지', 'Airway');
+        const tag =
+          f.id >= S.AirwayData.nodes
+            ? t('추정 가지', 'Synthetic')
+            : f.mask === 31
+              ? t('기관', 'Trachea')
+              : f.mask === 7
+                ? t('오른쪽 주기관지', 'Right main bronchus')
+                : f.mask === 24
+                  ? t('왼쪽 주기관지', 'Left main bronchus')
+                  : t('기관지', 'Airway');
         const lobes = l.lobes.filter((_, i) => f.mask & (1 << i));
         const id = lobes.length === 1 ? lobes[0] + ' · ' + tag : tag;
         say('route-label', id);
         say('node-title', id);
-        const q = s.flow * f.weight * 1000;
+        const weight = daily ? c.run.station(result).weight : f.weight;
+        const q = s.flow * weight * 1000;
         const distance = result.inside?.cam.d ?? f.distance;
         say('path', Math.round(distance) + ' mm  ·  ' + q.toFixed(1) + ' mL/s');
         if (c.tab === 'route')
           field(
             el('node'),
             [t('입구에서 경로 길이', 'Route from inlet'), distance.toFixed(1) + ' mm'],
-            [t('모의 지류 비율', 'Model share'), (f.weight * 100).toFixed(3) + '%'],
+            [t('모의 지류 비율', 'Model share'), (weight * 100).toFixed(3) + '%'],
           );
       } else say('node-title', l.marker);
-      if (c.tab === 'route')
-        for (let i = 0; i < 5; i++) say('share-' + i, (cal.shares[i] * s.flow).toFixed(3) + ' L/s');
+      if (c.tab === 'route') {
+        const shares = daily ? c.run.shares : cal.shares;
+        for (let i = 0; i < 5; i++) say('share-' + i, (shares[i] * s.flow).toFixed(3) + ' L/s');
+      }
+      if (daily) return daily.clock(result);
       review.redraw();
       if (!c.large) S.ExpirationChart.render(el('chart'), c.run, c.time, c.rate);
     }
@@ -215,6 +233,7 @@
         pressed('tab-' + p.dataset.pane, !p.hidden);
       }
       el('controls').scrollTop = 0;
+      if (daily && c.run && id === 'day') daily.day();
     }
     function play() {
       root.dataset.playing = String(c.playing);
@@ -224,7 +243,7 @@
       button.setAttribute('aria-label', text);
       button.title = text;
     }
-    return { displays, layers, chart, clock, tab, play, pressed, review: review.redraw };
+    return { displays, layers, chart, clock, tab, play, pressed, review: review?.redraw, day: daily?.day };
   }
   S.ExpirationRead = Object.freeze({ create });
 })(globalThis.HWMStudio);

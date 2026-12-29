@@ -1,5 +1,5 @@
 /* One local clock drives geometry, tracers, charts, readouts and reports.
- * The day is suspended by WorldPanels and is never modified by this study. */
+ * Only the explicit Apply time action hands a preview back to the day. */
 (function (S) {
   'use strict';
   const M = S.ExpirationModel,
@@ -7,8 +7,9 @@
     A = S.ExpirationScene,
     F = S.ExpirationFiles,
     D = S.ExpirationData;
-  function create(root, { t }, { save, start = {} }) {
-    const l = S.ExpirationUI.labels(t);
+  function create(root, { t }, { save, start = {}, daily = null }) {
+    const base = S.ExpirationUI.labels(t);
+    const l = daily ? S.TidalUI.labels(t, base) : base;
     const el = (id) => root.querySelector('#xp-' + id),
       btn = (id) => root.querySelector('[data-xp="' + id + '"]');
     const abort = new AbortController(),
@@ -16,6 +17,7 @@
     const on = (node, name, action) => node.addEventListener(name, action, { signal });
     const c = {
       view: A.initial(),
+      daily: daily ? S.TidalRead.origin(daily) : null,
       method: 'joint',
       config: { penalty: {} },
       state: I.start(),
@@ -39,6 +41,7 @@
         );
       },
     };
+    if (daily) c.view.fine = false;
     const ui = S.ExpirationRead.create({ root, el, btn, t, l, c }),
       view = c.view;
     let disposed = false,
@@ -51,6 +54,10 @@
       path = 0;
     const scene = A.create(el('mesh'), el('overlay'), () => refresh());
     const inside = S.AirwayControls.create({ root, el, btn, c, t, l, scene, ui, refresh, pause, notice });
+    const tidal = daily
+      ? S.TidalControls.create({ c, el, on, pause, seek, toggle, refresh, ui, notice, scene })
+      : null;
+    const duration = () => (daily ? c.run.seconds : 6);
     function notice(msg = '', error = false) {
       const panel = el('notice');
       panel.hidden = !msg;
@@ -72,9 +79,15 @@
       const resolution = inside.active() ? 2 : 1;
       if (result && refined < resolution) {
         refined = resolution;
-        Promise.resolve(scene.refine(inside.active())).catch(() => {
-          if (!disposed) root.dataset.refinement = 'unavailable';
-        });
+        // CPU exteriors may enter the interior long after first paint. Keep
+        // the embedded surface usable if the connection has since gone away.
+        if (navigator.onLine === false) root.dataset.refinement = 'deferred';
+        else {
+          delete root.dataset.refinement;
+          Promise.resolve(scene.refine(inside.active())).catch(() => {
+            if (!disposed) root.dataset.refinement = 'unavailable';
+          });
+        }
       }
     }
     function tick(stamp) {
@@ -83,8 +96,8 @@
       if (c.playing) {
         const dt = Math.max(0, stamp - last) / 1000;
         last = stamp;
-        c.time = Math.min(6, c.time + dt * Number(el('speed').value));
-        if (c.time >= 6) {
+        c.time = Math.min(duration(), c.time + dt * Number(el('speed').value));
+        if (c.time >= duration()) {
           c.playing = false;
           ui.play();
           preview = false;
@@ -110,7 +123,7 @@
     function toggle() {
       if (c.playing) pause();
       else {
-        if (c.time >= 6) c.time = 0;
+        if (c.time >= duration()) c.time = 0;
         last = performance.now();
         c.playing = true;
         ui.play();
@@ -119,7 +132,7 @@
     }
     function seek(time, moving = false) {
       pause();
-      c.time = Math.round(time * 1000) / 1000;
+      c.time = daily ? time : Math.round(time * 1000) / 1000;
       refresh(moving);
     }
     function recalculate(moving = false) {
@@ -222,6 +235,7 @@
       refresh,
       pick,
       seek,
+      scrubTime: tidal?.secondsAt,
       toggle,
       reset,
       inside,
@@ -249,7 +263,8 @@
           pause();
           inside.stop();
           paint(false, true);
-          const item = await F.report(
+          const report = daily ? S.TidalFiles.report : F.report;
+          const item = await report(
             el(inside.active() ? 'lumen' : 'mesh'),
             el('overlay'),
             c.run,
@@ -257,12 +272,13 @@
             result,
             l,
             t,
-            c.custom(),
+            daily ? c.daily : c.custom(),
           );
           if (!disposed) save(...item);
         } else {
           if (kind === 'csv' && inside.active() && !inside.observation()) paint(false, true);
-          save(...F.file(kind, c.state, c.run, c.config, inside.observation()));
+          if (daily) save(...S.TidalFiles.file(c.run, inside.observation(), view));
+          else save(...F.file(kind, c.state, c.run, c.config, inside.observation()));
         }
       } catch (e) {
         if (!disposed)
@@ -324,7 +340,8 @@
       const b = e.target.closest('[data-xp]');
       if (!b) return;
       const k = b.dataset.xp;
-      if (Object.hasOwn(actions, k)) actions[k]();
+      if (daily && k.startsWith('td-')) tidal.action(k.slice(3));
+      else if (Object.hasOwn(actions, k)) actions[k]();
       else if (k.startsWith('layer-')) layer(k.slice(6));
       else if (k === 'aw-return') layer('stream');
       else if (k.startsWith('aw-') && inside.active()) inside.action(k);
@@ -336,15 +353,17 @@
         if (result) ui.clock(result);
       } else if (k.startsWith('test-')) chooseMethod(k.slice(5));
       else if (k === 'flow' || k === 'volume') {
+        if (daily) return tidal.setPlot(k);
         c.rate = k === 'flow';
         ui.chart();
         if (result) ui.clock(result);
       } else if (['model', 'python', 'csv', 'json', 'png'].includes(k)) download(k);
     });
-    on(el('text'), 'submit', (e) => {
-      e.preventDefault();
-      prompt(el('prompt').value);
-    });
+    if (!daily)
+      on(el('text'), 'submit', (e) => {
+        e.preventDefault();
+        prompt(el('prompt').value);
+      });
     on(root, 'input', (e) => {
       const a = e.target;
       if (a.hasAttribute('data-bin')) change((s) => I.edit(s, Number(a.dataset.bin), a.valueAsNumber), true);
@@ -353,7 +372,7 @@
       else if (a.id === 'xp-distance' && inside.active()) {
         inside.place(a.valueAsNumber);
         refresh(true);
-      } else if (a.id === 'xp-time') seek(a.valueAsNumber / 1000, true);
+      } else if (a.id === 'xp-time') seek((a.valueAsNumber / 1000) * (daily ? duration() : 1), true);
       else if (a.id === 'xp-opacity') {
         view.opacity = a.valueAsNumber / 100;
         refresh(true);
@@ -389,15 +408,25 @@
         refresh();
       }
     });
-    const observer = new ResizeObserver(() => refresh());
+    on(window, 'online', () => {
+      if (disposed || !root.dataset.refinement) return;
+      refined = 0;
+      refresh();
+    });
+    const observer = new ResizeObserver(() => {
+      refresh();
+      if (daily && c.tab === 'day') ui.day();
+    });
     for (const id of ['screen', 'chart']) observer.observe(el(id));
-    ui.tab(start.tab || 'edit');
+    ui.tab(start.tab || (daily ? 'day' : 'edit'));
     ui.chart();
     ui.play();
     ui.layers();
-    recalculate();
-    if (start.inside) layer('inside');
-    if (start.text) {
+    if (daily) tidal.measure();
+    else recalculate();
+    if (start.inside) layer('inside', daily?.route);
+    if (daily) ui.tab(start.tab || 'day');
+    if (!daily && start.text) {
       el('prompt').value = start.text;
       prompt(start.text);
     }

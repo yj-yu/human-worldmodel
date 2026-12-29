@@ -81068,6 +81068,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   right: 10px;
 }
 #xp-inspector {
+  width: max-content;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -82488,4 +82489,196 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   #w-expiration[data-layer='inside'] .aw-info span {
     font-size: 10px;
   }
+}
+
+/* Ordinary breathing shares only the camera and controls with spirometry. */
+#w-expiration[data-tidal-view='true'] .xp-scrub span {
+  left: calc(41% + 1.5px);
+  background: var(--xp-accent);
+}
+#w-expiration[data-tidal-view='true'] .xp-read {
+  gap: 9px;
+}
+#w-expiration[data-tidal-view='true'] .xp-key i:nth-of-type(2) {
+  background: var(--xp-accent);
+}
+#w-expiration[data-tidal-view='true'] #xp-chart {
+  height: clamp(102px, 14.6vh, 152px);
+}
+#w-expiration[data-tidal-view='true'] #xp-td-ve {
+  color: var(--xp-accent);
+}
+#w-expiration[data-tidal-view='true'] .xp-key {
+  display: inline-flex;
+  align-items: center;
+  column-gap: 3px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.td-ledger {
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #102537;
+  border: 1px solid #294153;
+  font-size: 12px;
+}
+.td-total,
+.td-when {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.td-total b {
+  color: #fff3d8;
+}
+#xp-td-offset {
+  font-size: 11px;
+  color: #bad3e1;
+}
+.td-band {
+  margin: 8px 0;
+  display: flex;
+  height: 7px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #223d52;
+}
+.td-band i {
+  height: 100%;
+  display: block;
+}
+#xp-td-track-central { background: #ffc37f; }
+#xp-td-track-distal { background: #8ebffa; }
+#xp-td-track-out { background: #69dfd1; }
+.td-values {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 7px;
+}
+.td-values span {
+  color: #b4c8d7;
+  font-size: 11px;
+}
+.td-values b {
+  display: block;
+  white-space: nowrap;
+  font-size: 13px;
+  letter-spacing: -.015em;
+}
+#xp-td-central { color: #ffc37f; }
+#xp-td-distal { color: #9ac9fe; }
+#xp-td-out,
+#xp-td-delta {
+  color: var(--xp-accent);
+}
+#xp-td-day {
+  display: block;
+  width: 100%;
+  height: clamp(62px,9vh,94px);
+  touch-action: none;
+  cursor: crosshair;
+}
+#hwm-world #w-expiration #xp-td-minute,
+#hwm-world #w-expiration .td-field input {
+  width: 100%;
+  height: 23px;
+  margin: 0;
+  padding: 0;
+  touch-action: pan-y;
+  accent-color: var(--xp-accent);
+}
+.td-field {
+  display: grid;
+  grid-template-columns: auto minmax(50px,1fr) 78px;
+  gap: 10px;
+  font-size: 12px;
+  align-items: center;
+  color: #b5cde0;
+}
+.td-field b {
+  color: #eff7ff;
+  text-align: right;
+}
+.td-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#hwm-world #w-expiration .td-actions button {
+  flex: 1 1 auto;
+  padding: 5px 8px;
+  justify-content: center;
+  min-height: 34px;
+  font-size: 12px;
+}
+#hwm-world #w-expiration #xp-td-flag {
+  color: var(--xp-warm);
+}
+#w-expiration[data-tidal-view='true'] [data-pane='day'],
+#w-expiration[data-tidal-view='true'] [data-pane='tag'] {
+  gap: 10px;
+}
+#hwm-world #wdp-airway:not([hidden]) {
+  width: 100%;
+  justify-content: center;
+  color: #8debd8;
+  border-color: #35786f;
+  background: #123332;
+}
+@media (max-height: 785px) and (min-width: 801px) {
+  #w-expiration[data-tidal-view='true'] .xp-read {
+    gap: 5px;
+    padding-block: 8px;
+  }
+  #w-expiration[data-tidal-view='true'] #xp-chart {
+    height: 96px;
+  }
+  .td-band { margin: 4px 0; }
+  .td-ledger { padding: 6px 9px; }
+}
+@media (max-width: 410px) {
+  #w-expiration[data-tidal-view='true'] .xp-plot-head { flex-wrap: wrap; }
+  .td-ledger { padding-inline: 8px; }
+  .td-values b { font-size: clamp(10px,3.28vw,13px); }
+  .td-values span { font-size: 10px; }
+  .td-field { grid-template-columns: auto minmax(46px,1fr) 65px; gap: 5px; font-size: 11px; }
+  #hwm-world #w-expiration .td-actions button { font-size: 11px; }
+}
+
+.td-mode {
+  display: grid;
+  gap: 8px;
+}
+.td-bolus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #bfd4df;
+  font-size: 12px;
+}
+.td-bolus span {
+  flex: 1;
+}
+#hwm-world #w-expiration #xp-td-amount {
+  flex: 0 0 86px;
+  min-width: 0;
+  width: 86px;
+  text-align: right;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid #385568;
+  color: #ffe0a8;
+  background: #0d2233;
+  font: 600 14px var(--font, system-ui);
+  font-variant-numeric: tabular-nums;
+  color-scheme: dark;
+}
+#hwm-world #w-expiration #xp-td-amount[aria-invalid="true"] {
+  border-color: #ffac72;
+}
+#hwm-world #w-expiration #xp-td-invalid,
+#hwm-world #w-expiration #xp-td-limit {
+  color: var(--xp-warm);
 }

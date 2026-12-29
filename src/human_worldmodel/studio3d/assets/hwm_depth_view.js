@@ -82,6 +82,7 @@
        ${action('csv', t('교차점 저장', 'Export crossings'), 'CSV')}
       </div>
     </article>
+    ${btn('tidal-inside-lab', t('같은 시각에 기도 안쪽 보기', 'Enter airways at this time'), symbol('right') + t('한 호흡의 공기 추적', 'Follow air in this breath'), '', 'id="wdp-airway" hidden aria-haspopup="dialog"')}
     <div class="wdp-row" id="wdp-panels">
      ${action('graph', t('두 시각 비교', 'Compare times'))}
      ${action('list', t('깊이 순서', 'Near to far'), t('깊이 순서', 'Near to far') + ' <span id="wdp-total"></span>')}
@@ -359,6 +360,9 @@
       ui.position.setAttribute('aria-valuetext', text + ' · ' + first + read);
       if (previous !== p.key) {
         previous = p.key;
+        ui.airway.hidden = p.layer !== 5;
+        ui.airway.dataset.lobe = ['lung-right-upper', 'lung-right-middle', 'lung-right-lower',
+          'lung-left-upper', 'lung-left-lower'].indexOf(p.key);
         const preset = C.sites.some(([k]) => k === p.key);
         ui.site.options[0].textContent = preset ? t('부위로 이동', 'Go to part') : text;
         ui.site.value = preset ? p.key : '';

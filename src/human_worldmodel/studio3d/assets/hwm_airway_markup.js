@@ -81,8 +81,8 @@
      'Use the wheel or distance slider to move. Drag to look around or tap a branch on the map.',
    )}</p>
    <p>${t(
-     '입구부터의 길이는 정지 모형을 따릅니다. 벽까지의 거리와 두 점 사이 직선거리는 날숨에 따라 변합니다.',
-     'Route length uses the resting model. Ray distance and straight spans change with expiration.',
+     '입구부터의 길이는 정지 모형을 따릅니다. 벽까지의 거리와 두 점 사이 직선거리는 호흡에 따라 변합니다.',
+     'Route length uses the resting model. Ray distance and straight spans change with breathing.',
    )}</p>
    <p>${t(
      '겉면에서 재구성한 내부입니다. 갈림길 일부를 연결했고 91개 참조 경로의 끝은 모형에서 막혀 있습니다.',

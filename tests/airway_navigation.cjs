@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const k of 'math atlas_data atlas_details skin_model atlas_renderer breath_data lung_model airway_data airway_routes airway_joint airway_travel airway_shell airway_probe airway_navigation expiration_data expiration_model expiration_input expiration_scene expiration_files'.split(
+for (const k of 'math atlas_data atlas_details skin_model atlas_renderer breath_data lung_model airway_data airway_routes airway_joint airway_travel airway_shell airway_probe airway_navigation airway_viewport expiration_data expiration_model expiration_input expiration_scene expiration_files'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js');
@@ -117,6 +117,7 @@ for (const [i, line] of file.entries()) {
   const row = Object.fromEntries(keys.map((k, j) => [k, cells[j]]));
   assert.equal(row.geometry, 'atlas_simulation');
   assert.equal(row.mesh, 'base');
+  assert.equal(row.deformation_mesh, 'base');
   assert.equal(+row.terminal_node, n.path.tip);
   assert.equal(row.lobe, 'LLL');
   close(+row.rest_route_mm, n.d);
@@ -131,6 +132,32 @@ for (const [i, line] of file.entries()) {
   if (i === 4) close(+row.change_AB_mm, 0);
 }
 assert.equal(F.file('csv', null, run, null, observation)[1], 'hwm-expiration-inside.csv');
+// A refinement can replace the queried triangles while a measurement
+// is held. It may not change the transform that set its baseline.
+{
+  const V = S.AirwayViewport;
+  const low = observation.reference,
+    model = S.Lung.model(false);
+  const high = { cal: model.setup('free'), surface: S.AirwayShell.surface(model) };
+  high.inspect = P.examiner(high.surface);
+  assert.equal(V.register(null, low, false), low);
+  assert.equal(V.register(low, high, false), high);
+  const registered = V.register(low, high, true);
+  assert.equal(registered.surface, high.surface);
+  const held = V.register(registered, low, true);
+  assert.equal(held.cal, low.cal);
+  assert.equal(held.basis, low.surface);
+  assert.equal(held.inspect, high.inspect);
+  assert.equal(V.register(held, low, false), high);
+  const o = F.optical(run, { reference: held, nav: n });
+  const keys = o.header.split(','),
+    values = o.row(0.3).split(',');
+  const read = (k) => values[keys.indexOf(k)];
+  assert.equal(read('mesh'), 'full');
+  for (const key of ['deformation_mesh', 'pin_A_mesh', 'pin_B_mesh']) assert.equal(read(key), 'base');
+  close(+read('change_AB_mm'), 0);
+  close(+read('display_AB_mm'), n.baseline);
+}
 rider.measure(false);
 assert.equal(n.pins.length, 0);
 const empty = F.csv(run, observation).split('\n')[1].split(',');

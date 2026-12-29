@@ -892,6 +892,26 @@
         show(k, t('소장 융모와 흡수', 'Intestinal villi and uptake'), S.AbsorptionLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-absorption-dialog');
         studyViewer = S.AbsorptionLab.create(dialog, l, st, opts);
+      } else if (/^tidal(?:-inside|-tag)?-lab$/.test(k)) {
+        const minute = active === 'lung-lab' ? studyViewer.minute() : st.minute;
+        show(k, t('일상 호흡과 공기 추적', 'Air movement in one breath'), S.ExpirationLab.markup(l, true), '', true);
+        dialog.classList.add('w-region-dialog', 'xp-dialog');
+        studyViewer = S.ExpirationLab.create(dialog.querySelector('#w-expiration'), l, {
+          save,
+          start: { inside: k === 'tidal-inside-lab', tab: k === 'tidal-tag-lab' || data?.tag ? 'tag' : 'day' },
+          daily: {
+            minute, run: st.result.current, phase: data?.tag ? S.Gas.frame(st.result.current, minute).breath.inspiratory : st.breath,
+            tag: data?.tag,
+            route: data?.route,
+            time: (m) => clock(st.start + m),
+            apply(at, phase) {
+              close();
+              st.breath = phase;
+              a.setTime(at);
+              $('surface').focus({ preventScroll: true });
+            },
+          },
+        });
       } else if (/^expiration(?:-edit|-train|-study|-inside)?-lab$/.test(k)) {
         show(k, t('날숨과 기관지', 'Expiration and airways'), S.ExpirationLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'xp-dialog');

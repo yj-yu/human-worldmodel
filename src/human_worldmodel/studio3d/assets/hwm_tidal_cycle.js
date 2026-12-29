@@ -29,7 +29,8 @@
     const shares = net.tree.cal.shares;
     function frame(s) {
       if (!Number.isFinite(s) || s < 0 || s > seconds + 1e-8) throw RangeError('Outside the breath');
-      const phase = Math.min(1, s / seconds);
+      const raw = Math.min(1, s / seconds);
+      const phase = Math.abs(raw - inspiratory) < 1e-12 ? inspiratory : raw;
       const sample = current.at(phase);
       const ml = 1000 * sample.volume;
       return {

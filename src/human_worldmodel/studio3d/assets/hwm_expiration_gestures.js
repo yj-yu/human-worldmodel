@@ -2,7 +2,7 @@
 (function (S) {
   'use strict';
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-  function attach({ el, signal, view, refresh, pick, seek, toggle, reset, inside }) {
+  function attach({ el, signal, view, refresh, pick, seek, toggle, reset, inside, scrubTime }) {
     const screen = el('screen'),
       chart = el('chart'),
       points = new Map();
@@ -95,7 +95,8 @@
     });
     function scrub(e) {
       const r = chart.getBoundingClientRect();
-      seek(S.ExpirationChart.transform(r.width).at(e.clientX - r.left), true);
+      const x = e.clientX - r.left;
+      seek(scrubTime ? scrubTime(x, r.width) : S.ExpirationChart.transform(r.width).at(x), true);
     }
     on(chart, 'pointerdown', (e) => {
       if (e.button !== 0 || scrubbing != null) return;

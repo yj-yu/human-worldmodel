@@ -476,6 +476,7 @@
       ${['glucose', 'insulin'].includes(k) ? btn('humet-lab', t('대사 학습 (Shift+I)', 'Metabolic lab (Shift+I)'), icon('ai', 16) + '<span>' + t('대사 학습', 'Metabolic lab') + '</span><b>HuMet</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'glucose' ? btn('meal-walk', t('식후 걷기 실험에서 혈당 차이와 오차 보기', 'Compare walking trials and errors'), icon('meal', 16) + '<span>' + t('식후 걷기', 'After breakfast') + '</span><b>' + t('6가지 식사', '6 comparisons') + '</b>' + icon('right', 14), 'w-lv-open w-meal-link') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen', 'stepRate', 'steps'].includes(k) ? btn('rhythm-lab', t('걸음과 호흡 (Shift+B)', 'Walking and breathing (Shift+B)'), icon('walk', 16) + '<span>' + t('걸음과 호흡', 'Walk & breathe') + '</span><b>Shift+B</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
+      ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('tidal-lab', t('이번 호흡에 들어온 공기 추적','Trace the intake in this breath'), icon('lungs', 16) + '<span>' + t('일상 호흡', 'Tidal breath') + '</span><b>' + t('공기 추적', 'Track air') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['hr', 'stroke', 'flow', 'o2Pulse'].includes(k) ? btn('lv-lab', t('좌심실의 박동을 3D로 보기 (H)', '3D ventricular beat (H)'), icon('pulse', 16) + '<span>' + t('좌심실 박동', 'Ventricular beat') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate', 'hr', 'sbp'].includes(k) ? btn('breaks-lab', t('보행 비교 · 피부와 심박 (Z)', 'Walking · Skin and pulse (Z)'), icon('walk', 16) + '<span>' + t('보행 비교', 'Walk comparison') + '</span><b>' + t('피부 온도 · 심박', 'Skin · HR') + '</b>' + icon('more', 14), 'w-lv-open w-roll-open') : ''}
@@ -1037,6 +1038,9 @@
     ['state', ['hv-open','hv-vessels'], '간혈류|간혈관|간소엽혈관|간의혈관|문맥가지|간소엽문맥|hepatic vessels|portal triad|portal branch|liver blood flow'],
     ['state', ['hv-open','hv-sinusoid'], '간굴모세혈관|굴모세혈관|간굴혈관|간미세혈관|간유동혈|sinusoid|liver sinusoid|hepatic sinusoid'],
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
+    ['state', ['tidal-lab'], '일상호흡|호흡추적|한호흡추적|들숨날숨|공기추적|공기이동|들숨과날숨|tidal breathing|tidal breath|daily breathing|follow air|breath tracking'],
+    ['state', ['tidal-inside-lab'], '기도호흡|기도안쪽호흡|기도안쪽에서호흡|기관지호흡|일상호흡안쪽|기도안쪽공기추적|기도안에서공기추적|숨길안쪽|breathing inside airways|inside tidal breath|daily airway|inside tidal breathing'],
+    ['state', ['tidal-tag-lab'], '공기표식|들숨표식|들숨추적|들어온공기|air tag|tagged air|tag air|inspired air'],
     ['state', ['expiration-lab'], '강제날숨|날숨실험|날숨예측|날숨과기관지|기관지기류|forced expiration|spirometry|airway flow'],
     ['state', ['expiration-inside-lab'], '기도안쪽|기관지안쪽|기관지내부|기관지내시경|inside airways|airway interior|bronchoscopy'],
     ['state', ['expiration-edit-lab'], '날숨편집|날숨입력|edit expiration'],
@@ -1163,6 +1167,13 @@
   }
   function bodyRequest(input) {
     if (typeof input !== 'string' || input.length > (S.ScenarioPrompt?.MAX_LENGTH ?? 480)) return null;
+    const breath = S.TidalInput?.request(input);
+    if (breath && !breath.invalid)
+      return {
+        text: breath.text,
+        view: bodyNames.get(breath.inside ? '기도호흡' : '공기표식'),
+        detail: { tag: breath.tag },
+      };
     const tempo = S.MealTempo?.request(input);
     if (tempo) return { text: tempo.text, view: bodyNames.get('먹는시간비교'), detail: { options: tempo.options } };
     const passage = S.BitePassage?.request(input);
@@ -1219,7 +1230,7 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
       const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
+      const bare = ['tidal-lab', 'tidal-inside-lab', 'tidal-tag-lab', 'expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
         'projection-lab', 'projection-head-lab', 'projection-chest-lab', 'projection-abdomen-lab', 'projection-pelvis-lab', 'projection-hand-lab', 'projection-knees-lab', 'projection-feet-lab',
         'brain-sequence-lab', 'brain-sequence-edit-lab', 'brain-sequence-study-lab',
         'brain-time-lab', 'brain-time-study-lab', 'brain-time-edit-lab',
@@ -1989,7 +2000,10 @@
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
-      if (!useDemo && S.ExpirationInput?.recognizes(text)) {
+      const breath = useDemo ? null : S.TidalInput?.request(text);
+      if (breath?.invalid)
+        return message(t('들숨 표식은 1~5000 mL 또는 1~100% 범위의 정수로 지정하세요.', 'Use whole mL from 1 to 5000, or whole percentages from 1 to 100.'));
+      if (!useDemo && !breath && S.ExpirationInput?.recognizes(text) && !/일상\s*호흡|기도\s*안(?:쪽)?(?:에서)?\s*(?:호흡|공기\s*추적)|tidal\s*breath/i.test(text)) {
         if (updateTimer) compute(false, true);
         message('');
         return panels.open('expiration-lab', { text: text.trim() });
@@ -2911,6 +2925,12 @@
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
+      if ((k === 'tidal-inside-lab' || k === 'tidal-tag-lab') && detail?.tag)
+        return panels.open(k, detail);
+      if (k === 'tidal-inside-lab' && node?.id === 'wdp-airway') {
+        const lobe = Number(node.dataset.lobe);
+        return panels.open(k, { route: lobe >= 0 ? { lobe } : {} });
+      }
       if (k === 'detail-oral') return command('ol-open');
       if (k === 'detail-liver') return command('hv-open');
       if (k === 'detail-glycogen' || k === 'detail-arrival') {
@@ -3758,6 +3778,9 @@
       ['#world/pathway', ['pathway-lab']],
       ['#world/absorption', ['absorption-lab']],
       ['#world/liquid-order', ['liquid-lab']],
+      ['#world/tidal', ['tidal-lab']],
+      ['#world/tidal/inside', ['tidal-inside-lab']],
+      ['#world/tidal/tag', ['tidal-tag-lab']],
       ['#world/expiration', ['expiration-lab']],
       ['#world/expiration/inside', ['expiration-inside-lab']],
       ['#world/expiration/edit', ['expiration-edit-lab']],

@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const name of 'math atlas_data atlas_details skin_model atlas_renderer dynamics breath_data lung_model gas_data gas_transit gas_model airway_data airway_routes airway_tag tidal_cycle airway_joint airway_travel airway_probe airway_flow expiration_scene'.split(
+for (const name of 'math atlas_data atlas_details skin_model atlas_renderer dynamics breath_data lung_model gas_data gas_transit gas_model airway_data airway_routes airway_tag tidal_cycle tidal_input airway_joint airway_travel airway_probe airway_flow expiration_scene expiration_files tidal_files'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
@@ -138,6 +138,11 @@ for (const item of [
   { capacity: 0 },
   { pool: -1 },
   { pool: Infinity },
+  { fixed: -1 },
+  { fixed: 0.5 },
+  { fixed: 5001 },
+  { fixed: '500' },
+  { tail: 'false' },
 ])
   assert.throws(() => A.options(item), RangeError);
 assert.throws(() => A.prepare(net, 0, {}), RangeError);
@@ -180,6 +185,40 @@ near(first.current.at(1).tag.out, 14.707614, 0.000001);
 near(last.current.at(1).tag.out, 96.626217, 0.000001);
 near(first.current.at(0.41).tag.distal, 100);
 near(last.current.at(0.41).tag.distal, 4.05966, 0.000001);
+for (const [tail, ref] of [
+  [false, first],
+  [true, last],
+]) {
+  const fixed = T.create(plan, 0, 100, { fixed: 100, tail });
+  for (const q of [fixed.current, fixed.prior]) {
+    near(q.tag.dose, 100);
+    near(q.tag.end - q.tag.start, 10000 / q.gas.tidal);
+    assert.equal(q.tag.clipped, false);
+    if (tail) near(q.tag.end, 100);
+    else near(q.tag.start, 0);
+  }
+  for (let k = 0; k <= 100; k++) {
+    const m = fixed.current.at(k / 100).tag,
+      p = ref.current.at(k / 100).tag;
+    for (const name of ['put', 'central', 'distal', 'out', 'residual', 'inlet']) near(m[name], p[name]);
+  }
+  const limited = T.create(plan, 0, 100, { fixed: 600, tail });
+  assert.ok(limited.current.tag.clipped && !limited.prior.tag.clipped);
+  const report = records(limited);
+  for (const r of report) {
+    assert.equal(r.tag_mode, tail ? 'last' : 'first');
+    near(+r.tag_requested_mL, 600);
+    near(+r.tag_target_mL, 500);
+    near(+r.reference_tag_target_mL, 600);
+    near(+r.tag_start_pct, 0);
+    near(+r.tag_end_pct, 100);
+    near(+r.reference_tag_end_pct - +r.reference_tag_start_pct, 60000 / limited.prior.gas.tidal, 2e-8);
+    assert.equal(r.tag_clipped, '1');
+    assert.equal(r.reference_tag_clipped, '0');
+  }
+  near(+report[41].tag_entered_mL, 500);
+  near(+report[41].reference_tag_entered_mL, 600);
+}
 const exaggerated = {
   ...plan,
   data: { ...plan.data, ventilation: Float64Array.from(plan.data.ventilation, () => 70) },
@@ -243,4 +282,127 @@ const inside = series.station({ sample, focus, inside: { cam: nearMid } });
 const outside = series.station({ sample, focus, station: { t: nearMid.at.t } });
 assert.deepEqual(inside, outside);
 near(inside.flow, sample.flow * net.tree.nodes[focus.id].weight);
+
+// The labeled amount is a volume equivalent. Phase, elapsed seconds,
+// lung displacement, gas uptake and local fraction have separate columns.
+function records(series, camera, view = {}) {
+  const lines = S.TidalFiles.csv(series, camera, view).trim().split('\n');
+  const labels = lines.shift().split(',');
+  assert.equal(new Set(labels).size, labels.length);
+  assert.equal(lines.length, 101);
+  assert.ok(!/\b(?:person|prompt|age|height|sex)\b/.test(labels.join(',')));
+  return lines.map((line) => {
+    const fields = line.split(',');
+    assert.equal(fields.length, labels.length);
+    assert.ok(!/null|undefined|NaN|Infinity/.test(line));
+    return Object.fromEntries(labels.map((k, j) => [k, fields[j]]));
+  });
+}
+const report = records(series);
+assert.ok(!('display_AB_mm' in report[0]));
+assert.equal(report[0].edge_id, '');
+for (const [j, row] of report.entries()) {
+  const s = j / 100;
+  near(Number(row.phase), s);
+  near(Number(row.seconds), s * series.current.breath.seconds);
+  near(Number(row.reference_seconds), s * series.prior.breath.seconds);
+  near(Number(row.expansion_mL), series.current.at(s).volume * 1000);
+  near(Number(row.shown_expansion_mL), Number(row.expansion_mL));
+  near(
+    Number(row.tag_central_mL) + Number(row.tag_distal_mL) + Number(row.tag_returned_mL),
+    Number(row.tag_entered_mL),
+    3e-8,
+  );
+  near(
+    Number(row.reference_tag_central_mL) +
+      Number(row.reference_tag_distal_mL) +
+      Number(row.reference_tag_returned_mL),
+    Number(row.reference_tag_entered_mL),
+    3e-8,
+  );
+  for (const [key, field] of [
+    ['central', 'central'],
+    ['distal', 'distal'],
+    ['returned', 'returned'],
+  ]) {
+    near(
+      ['RUL', 'RML', 'RLL', 'LUL', 'LLL'].reduce((v, name) => v + Number(row[name + '_' + key + '_mL']), 0),
+      Number(row['tag_' + field + '_mL']),
+      5e-8,
+    );
+  }
+  assert.equal(row.direction, [0, 41, 100].includes(j) ? 'turn' : j < 41 ? 'in' : 'out');
+}
+const point = records(series, null, { focus: focus.id, station: { id: focus.id, t: nearMid.at.t } });
+near(Number(point[12].local_tag_fraction), inside.fraction);
+near(Number(point[12].local_inward_flow_mL_s), 1000 * inside.flow);
+const heavyRows = records(heavy);
+near(Number(heavyRows[41].shown_expansion_mL), 3000);
+near(Number(heavyRows[41].expansion_mL), 5000);
+assert.equal(heavyRows[41].shape_clipped, '1');
+assert.equal(heavyRows[100].shape_clipped, '0');
+// Perfect mixing is independent of where a dot sits on the screen. At
+// 8% label fraction, reusing the angle sequence would paint only 2 sectors.
+const mixed = A.prepare(toy, 100, { start: 0, end: 20, pool: 150 }).at(0, false).transport;
+const sectors = Array(12).fill(0);
+for (let i = -6000; i < 14000; i++) {
+  if (!mixed.tagged(left, 0, i)) continue;
+  const [x, y] = S.AirwayFlow.seed(i);
+  const sector = (Math.atan2(y, x) / (Math.PI * 2) + 1) % 1;
+  sectors[Math.floor(12 * sector)]++;
+}
+for (const n of sectors) assert.ok(n >= 120 && n <= 147, sectors.join(','));
+const listen = S.TidalInput.request;
+for (const [raw, text, inside, tag] of [
+  ['들숨 첫 100mL 표시해줘', '', false, { fixed: 100, tail: false }],
+  ['10분 달리기, 기도 안쪽에서 들숨 마지막 0.12 L 표시', '10분 달리기', true, { fixed: 120, tail: true }],
+  [
+    '물을 300ml 마시고 걷기 10분, 들숨 마지막 15% 추적',
+    '물을 300ml 마시고 걷기 10분',
+    false,
+    { start: 85, end: 100 },
+  ],
+  ['들이마신 공기 처음 １００㎖만 따라가 주세요.', '', false, { fixed: 100, tail: false }],
+  ['08:50, 안녕, 들숨 처음 2리터 표시', '08:50, 안녕', false, { fixed: 2000, tail: false }],
+  ['Run 10 minutes, tag the last 20% of the breath', 'Run 10 minutes', false, { start: 80, end: 100 }],
+  [
+    'Drink 250 mL, then track the first 40 percent of the inhaled air.',
+    'Drink 250 mL',
+    false,
+    { start: 0, end: 40 },
+  ],
+  [
+    'Walk for 20 minutes and then follow the first 100 millilitres of inspired air!',
+    'Walk for 20 minutes',
+    false,
+    { fixed: 100, tail: false },
+  ],
+  ['Inside the airways, tag the last 100 mL of inspired air', '', true, { fixed: 100, tail: true }],
+  ['Please mark the last 1 L of the inhalation', '', false, { fixed: 1000, tail: true }],
+]) {
+  const part = listen(raw);
+  assert.deepEqual(part, { text, inside, tag }, raw);
+  A.options(part.tag);
+}
+for (const raw of [
+  '물 마지막 100ml 표시',
+  '들숨 500mL',
+  '물 100ml 마시기',
+  '들숨 마지막 100mL 마시기',
+  '공기 추적',
+  'Tag the last 300 mL of the drink',
+  'A first 1 mL of inspired air',
+  '물 100ml 마시고 들숨 끝 20% 추적',
+  'x'.repeat(480) + ', 들숨 첫 1% 표시',
+  null,
+])
+  assert.equal(listen(raw), null, raw);
+for (const raw of [
+  '들숨 끝 101% 표시',
+  '들숨 첫 -1mL 표시',
+  '들숨 처음 5.1리터 추적',
+  'track the first 0% of inspired air',
+  'tag the last 0.0012 L of the breath',
+])
+  assert.deepEqual(listen(raw), { invalid: true }, raw);
 console.log('Passive tag verified', net.routes.length, 'paths', checks, 'states, max residual mL', err);

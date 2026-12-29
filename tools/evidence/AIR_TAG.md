@@ -22,6 +22,8 @@ Every shared segment is counted exactly once. At k = 1 the 91 displacements run 
 
 V is tidal volume. Tag the inspired interval [l,h) in volume coordinates. Its accumulated amount at displacement x is `G(x) = max(0, min(h, x) − l)`. Let `B = G(V)` and let R denote the unlabelled pool at the start of the cycle. All of the following terms are multiplied by the path's share and then summed.
 
+The [interactive comparison](../../docs/124-tidal.md) supports two conventions. For a percentage interval use `l = V × start / 100`, `h = V × end / 100`. For a requested amount M in mL use `a = min(M,V)` and either `[0,a)` or `[V−a,V)`. Apply this independently at each minute. The CSV records both windows and flags M > V separately from the 3 L display limit. All return fractions divide by the amount actually marked in the corresponding breath.
+
 During inspiration at displacement v, the central tube contains `G(v) − G(v − C_i)`, the store contains `G(v − C_i)` and no label has left at the inlet. Initial unlabelled contents of a tube flow into its store before the incoming label. The store receives its share of the full inspired volume.
 
 At reversal each store has uniform labelled fraction `f_i = G(V − C_i) / (R + V)`. During expiration the store drains at this fraction. Let e be the cumulative expired equivalent volume and `v = V − e`. The three terms are

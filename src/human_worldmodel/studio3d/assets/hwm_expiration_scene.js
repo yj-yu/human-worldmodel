@@ -61,7 +61,8 @@
       disposed = false;
     function draw(series, t, view, moving = false) {
       if (disposed) return;
-      const { sample, prior, remaining, volume } = frame(series, t);
+      const breath = frame(series, t);
+      const { sample, volume } = breath;
       const { state, stream, extent } = settings(view, volume);
       const site = view.station?.id === view.focus ? view.station : null;
       const tracked = view.track && stream && (site || dots.node(view.focus));
@@ -82,10 +83,7 @@
       const node = stream && view.focus > 0 ? dots.node(view.focus) : null;
       const focus = node && site ? { ...node, ...site } : node;
       result = {
-        sample,
-        prior,
-        remaining,
-        volume,
+        ...breath,
         markers: m?.count || 0,
         focus,
         station: site,

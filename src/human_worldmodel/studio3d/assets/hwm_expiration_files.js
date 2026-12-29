@@ -4,7 +4,7 @@
     C = S.ExpirationChart;
   // Survey volumes and the normalized geometry have different units.
   // Hold one camera station and two optional material points fixed for
-  // all 61 rows. A ray can meet a different triangle as the template moves.
+  // all rows. A ray can meet a different triangle as the template moves.
   function optical(series, { reference, nav }) {
     const P = S.AirwayProbe,
       T = S.AirwayTravel;
@@ -14,6 +14,7 @@
     const fields = [
       'geometry',
       'mesh',
+      'deformation_mesh',
       'lobe',
       'terminal_node',
       'rest_route_mm',
@@ -52,6 +53,7 @@
       return [
         'atlas_simulation',
         level(surface),
+        level(reference.basis ?? surface),
         lobe,
         path.tip,
         ...[cam.d, yaw, pitch, tr.scale, tr.vertical, hit?.range].map(number),

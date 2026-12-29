@@ -213,7 +213,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         assert sources[f"hwm_projection_{suffix}.js"] == "hwm_micro_geometry.js"
     for name in ("lung_model", "lung_render", "breath_data", "airway_data", "airway_distal_data",
                  "airway_routes", "expiration_data", "expiration_model", "expiration_scene",
-                 "expiration_scores", "expiration_review", "expiration_lab"):
+                 "expiration_scores", "expiration_review", "expiration_lab", "airway_tag", "tidal_cycle",
+                 "tidal_input", "tidal_markup", "tidal_plot", "tidal_read", "tidal_controls", "tidal_files"):
         assert sources[f"hwm_{name}.js"] == "hwm_micro_geometry.js"
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
@@ -5891,6 +5892,127 @@ def test_inside_airways_register_wall_pins_and_return_to_the_same_station(staged
     page.press("#xp-screen", "Escape")
     page.wait_for_selector("#w-expiration", state="detached")
     assert page.evaluate(stats + ".minute") == minute
+    assert not requests
+
+
+def test_tidal_breath_keeps_phase_and_accounts_for_the_air_at_both_minutes(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    hold["lung"].set()
+    page.set_viewport_size({"width": 1240, "height": 874})
+    page.goto(base + "#world/tidal", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=65000)
+    page.wait_for_selector('#w-expiration[data-tidal-view="true"][data-pending="false"]', timeout=65000)
+    root = page.locator("#w-expiration")
+
+    def attr(name):
+        return root.get_attribute("data-" + name)
+
+    def ready():
+        page.wait_for_selector('#w-expiration[data-pending="false"]')
+
+    def button(name):
+        root.locator(f'[data-xp="{name}"]:visible').click()
+        ready()
+
+    def slider(key, number):
+        page.locator("#xp-" + key).evaluate(
+            """(a,value)=>{
+          a.value=value;
+          for (const k of ['input','change']) a.dispatchEvent(new Event(k,{bubbles:true}));
+        }""",
+            number,
+        )
+        ready()
+
+    stats = "__HWM_STUDIO_API__.world.diagnostics()"
+    minute = page.evaluate(stats + ".minute")
+    assert not started["body"].is_set()
+    assert int(attr("minute")) == minute
+    assert float(attr("phase")) == pytest.approx(0.38)
+    assert float(attr("tidal")) * float(attr("rr")) / 1000 == pytest.approx(float(attr("ve")))
+    button("td-pin")
+    slider("td-minute", 0)
+    assert int(attr("reference")) == minute
+    assert float(attr("tidal")) == pytest.approx(500)
+    assert float(attr("phase")) == pytest.approx(0.38)
+    assert page.evaluate(stats + ".minute") == minute
+    button("tab-tag")
+    button("td-fixed")
+    button("td-trace")
+    button("td-turn")
+    assert float(attr("phase")) == pytest.approx(0.41)
+    assert float(attr("distal")) == pytest.approx(100)
+    button("td-end")
+    assert float(attr("out")) == pytest.approx(14.707614)
+    button("td-tail")
+    assert float(attr("out")) == pytest.approx(96.626217)
+    page.fill("#xp-td-amount", "600")
+    ready()
+    assert attr("tag-clipped") == "true" and attr("ref-clipped") == "false"
+    assert float(attr("tag-dose")) == 500 and float(attr("ref-dose")) == 600
+    assert page.is_visible("#xp-td-limit")
+    page.fill("#xp-td-amount", "6000")
+    assert page.is_visible("#xp-td-invalid")
+    assert attr("tag-fixed") == "600"
+    page.fill("#xp-td-amount", "100")
+    ready()
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+    button("layer-inside")
+    assert attr("inside-detail") == "base" and attr("refinement") == "deferred"
+    slider("time", 410)
+    button("aw-measure")
+    bounds = page.locator("#xp-screen").bounding_box()
+    for u in (0.38, 0.6):
+        page.mouse.click(bounds["x"] + bounds["width"] * u, bounds["y"] + bounds["height"] * 0.45)
+        ready()
+    fixed = ["arc", "path", "span", "tagged", "phase", "tag-fixed"]
+    original = [attr(k) for k in fixed]
+    assert float(attr("span")) > 0 and not requests
+    page.context.set_offline(False)
+    page.wait_for_selector('#w-expiration[data-inside-detail="full"][data-pending="false"]', timeout=65000)
+    assert [attr(k) for k in fixed] == original
+    assert requests and all("/assets/hwm_lung-" in url for url in requests)
+    requests.clear()
+    page.context.set_offline(True)
+    assert float(attr("distal")) == pytest.approx(4.05966)
+    assert float(attr("phase")) == pytest.approx(0.41)
+    assert 0 <= float(attr("station")) <= 1
+    with page.expect_download() as saved:
+        button("csv")
+    rows = list(csv.DictReader(saved.value.path().read_text().splitlines()))
+    assert len(rows) == 101
+    assert rows[41]["tag_mode"] == "last"
+    assert rows[41]["mesh"] == "full" and rows[41]["deformation_mesh"] == "base"
+    assert float(rows[41]["change_AB_mm"]) == 0
+    assert float(rows[41]["seconds"]) > float(rows[41]["reference_seconds"])
+    assert float(rows[41]["inward_flow_L_s"]) == 0
+    assert float(rows[41]["tag_distal_mL"]) == pytest.approx(float(attr("distal")))
+    assert float(rows[41]["local_tag_fraction"]) == pytest.approx(float(attr("station")), abs=1e-7)
+    assert float(rows[100]["tag_returned_mL"]) == pytest.approx(96.626217)
+    assert all(abs(float(r["tag_balance_error_mL"])) < 1e-6 for r in rows)
+    with page.expect_download() as image:
+        button("png")
+    assert image.value.path().read_bytes()[:4] == b"\x89PNG"
+    page.press("#xp-screen", "Escape")
+    page.wait_for_selector("#w-expiration", state="detached")
+    assert page.evaluate(stats + ".minute") == minute
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "기도 안쪽에서 들숨 마지막 120mL 표시")
+    page.press("#w-prompt", "Enter")
+    ready()
+    assert attr("tag-fixed") == "120" and attr("tag-tail") == "true"
+    assert attr("layer") == "inside" and float(attr("phase")) == pytest.approx(0.41)
+    assert page.is_visible("#xp-td-amount")
+    button("tab-day")
+    slider("td-minute", 17)
+    root.locator('[data-xp="td-apply"]').click()
+    page.wait_for_selector("#w-expiration", state="detached")
+    assert page.evaluate(stats + ".minute") == 17
     assert not requests
 
 
