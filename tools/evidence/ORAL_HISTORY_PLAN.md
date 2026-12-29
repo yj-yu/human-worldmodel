@@ -1,0 +1,33 @@
+# Can two tracer visits help reconstruct a third for the same person?
+
+Exploratory analysis plan for the open [Edinburgh et al. study](https://doi.org/10.1152/ajpendo.00163.2018) and [University of Bath archive 608](https://doi.org/10.15125/bath-00608), CC BY 4.0. This reuses observations previously analyzed in the [oral-label comparison](ORAL_LABEL.md) and [shape checks](ORAL_REACH.md). Earlier group means, variability, fit failures and observation-scale problems are known. The cross-visit predictions and contrast scores below have not been calculated. This version of the plan precedes scoring. There is no external registration or new cohort.
+
+## Why separate the tasks?
+
+A person's calibration measurements can tell us about their typical signal level without telling us how exercise or breakfast changes their response. As in [our earlier CellGemma-inspired comparison](BLOOD_RESPONSE.md), score outcomes and deviations separately. We will fit small transparent regressions in the data's reported units. This uses no weights from a language or cell model.
+
+Take all 12 participants, each with three histories. BR denotes breakfast and rest, FE fasted exercise and BE breakfast and exercise. Use all 12 post-dose plasma enrichment measurements at 10 to 120 minutes from the existing checksum- and pairing-verified reader, in mole percent excess (MPE), percentage points. Never infer a urine fraction by converting these values. Use no dose ceiling. Define the setting as **reconstruction** of one omitted visit given other completed visits. The actual chronological order of completion is irrelevant to this task. We make no assumption that calibration visits were earlier and no claim of prospective forecasting.
+
+## Primary target and rule
+
+Reconstruct BE given BR and FE. Refit after leaving one man out, with all three of his visits absent from training. Fit the three time-specific mean curves on the other 11. Center all three training visits on their respective means. For a training man let x be the pointwise average of his centered BR and FE curves and y his centered BE curve. Fit a shared persistence coefficient
+
+```text
+w = clamp(Σ⟨x,y⟩ / Σ⟨x,x⟩, 0, 1)
+```
+
+with w = 0 for a zero denominator. The inner products run over all 12 times and the sums over training people. Apply this coefficient to the average of the two held-out calibration residuals, then add the training BE mean. Do not use any data from the held-out target to construct a prediction. Do not tune the model after scoring.
+
+Compare against (a) the BE training mean, (b) full transfer with w = 1 and (c) the unadjusted average of the two calibration curves. Record each man's mean absolute error across times and average equally over men. The primary difference is fitted minus training mean in percentage points. Report the number improved, ties at 10⁻¹², and all leave-one-score-out means. A **calibration gain** requires a negative mean difference and at least 7 of 12 men improved. A **gain from learning w** additionally requires lower average error than both simple transfer baselines. These are descriptive gates. Report the signed differences whether or not the gates pass.
+
+## Prespecified checks and secondary questions
+
+1. **Is pairing informative?** Freeze each held-out man's fitted model. Replace his two calibration curves together by each of the 11 other pairs. Report the average error over those mismatches, the mean matched-minus-mismatched gap and the rank of the correct pair among all 12 candidates by error, using midranks for ties. The other pairs were used in training. As a more symmetric check also leave out two people, refit on the remaining ten and compare matched versus swapped calibration for both omitted targets, averaged within each of 66 pairs. The pairs overlap.
+2. **Is the signal mostly a scale?** Use a scale-only model as a comparator. For each person project the two calibration curves, concatenated, on their concatenated training means. Use this single multiplier on the target mean. Also report the temporal center error in minutes for each method using `Σ tŷ(t) / Σ ŷ(t)` and the analogous observation. Report counts of negative predictions, nonpositive sums and undefined centers. Do not clip raw predictions or select visits using outcomes. If any sum is nonpositive, report the number of available centers and no pooled timing comparison for that method.
+3. **Can the model learn an individual change?** Separately predict BE − BR from FE alone (exercise contrast after breakfast) and BE − FE from BR alone (breakfast contrast with exercise). In each fold the input uses neither endpoint of the held-out difference. Center the input and the contrast separately on the training means. Regress the contrast residual on the single input residual using the same pooled formula with w restricted to [−1, 1]. Compare MAE against the training mean contrast and predicting zero change. Also report the error of the time-averaged signed contrast and its sign agreement with observed direction, counting zero as a separate sign. Apply the same negative-difference and 7-of-12 descriptive rule relative to the mean contrast for each task. Do not infer an individual causal effect or a factorial interaction.
+4. **Other targets.** Rotate the target through BR and FE and perform the same reconstruction and timing comparisons, with the other two visits as calibration. Report both separately. They cannot replace BE as the primary target.
+5. **Uncertainty.** For each fitted-minus-mean comparison summarize the 2.5th and 97.5th percentiles of 10,000 participant resamples of the fixed paired scores. Use NumPy default_rng(13147) and the same index matrix for all summaries. These are conditional sensitivity summaries. Training sets overlap, model fitting is held fixed, and twelve men cannot represent the population. Report the spread of fitted weights across folds. No multiplicity-adjusted test or population claim is planned.
+
+## Integrity and intended use
+
+Verify the regression against a second calculation, invariance to person order, known toy examples and invariance of predictions to changing each held-out outcome while preserving its inputs. Verify score aggregation and the counts of folds, visits, times and pair swaps. Keep raw observations, identifiers, fold predictions and score files out of the repository. Publish only group summaries, methods and tests. Report any design changes or failures explicitly. Any display must distinguish observed group means, held-out predictions and purely synthetic physiology. No result authorizes changing a clinical value, calibrating the day automatically, or using future specimen labels for training inputs.
