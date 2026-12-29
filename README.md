@@ -4,7 +4,7 @@
 
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
-**[뇌 3D와 세 단면](https://yj-yu.github.io/human-worldmodel/#world/brain)** · `초코파이 한 상자 먹고 한 시간 뒤에 소변, 뇌 포도당`을 입력하고 모의 혈당과 뇌 변화 추정값을 비교하세요. 회백질·백질·뇌척수액은 표준 MRI에 기반합니다. [연구 비교](https://yj-yu.github.io/human-worldmodel/#world/brain/study) · [조작법과 한계](docs/120-brain.md)
+**[뇌 3D와 세 단면](https://yj-yu.github.io/human-worldmodel/#world/brain)** · `초코파이 한 상자 먹고 한 시간 뒤에 소변, 뇌 포도당`을 입력하고 모의 혈당과 뇌 변화 추정값을 비교하세요. 회백질·백질·뇌척수액은 표준 MRI에 기반합니다. [연구 비교](https://yj-yu.github.io/human-worldmodel/#world/brain/study) · [연구 초안](https://yj-yu.github.io/human-worldmodel/research/brain.html) · [조작법과 한계](docs/120-brain.md)
 
 **[사람 GLUT3](https://yj-yu.github.io/human-worldmodel/#world/glut3)** · 혈장에서 **분자 하나 → GLUT3**를 선택해 [결합 자리의 전자밀도](https://yj-yu.github.io/human-worldmodel/#world/glut3/density)를 보세요. [두 구조를 함께 돌리고](https://yj-yu.github.io/human-worldmodel/#world/glut3/compare) 같은 두 점의 간격을 [직접 측정](docs/118-glut3.md)할 수 있습니다. N43T 실험체의 결정 구조이며 수송 속도는 추정하지 않습니다.
 
@@ -287,6 +287,7 @@
 - **기준 설정 → 한국 · 체력**에서 한국 성인 연구의 연령별 최대 산소 섭취량을 볼 수 있습니다. 19~79세의 집단 평균을 선택해 가상 조건으로 입력할 수 있습니다. 러닝머신에서 간접 추정한 값이며 개인의 정상 범위를 뜻하지 않습니다. **미국 · 건강** 탭에는 미국 조사에서 나온 체중·맥박·공복 혈당 분포가 있습니다.
 - **“경사 7.5%에서 시속 5km로 25분 걷기”**처럼 오르막을 입력할 수 있습니다. 이미 기록해 둔 보행 속도·경사·2분 시점 심박수가 있다면 **기준 설정**에서 선택적으로 걷기 심박 반응을 보정하세요. 비교용 CSV는 보정에 사용하지 않습니다.
 - 한국어·영어 기본 해석기는 내장되어 있습니다. **언어 모델**에서 [다국어 E5](tools/pages/LANGUAGE.md)를 선택해 이 기기에 받을 수 있습니다. 모호한 표현은 제안으로 표시하고 확인 후 적용합니다. 생리 수치는 [별도의 계산식](docs/14-world-state.md)으로 산출합니다.
+- [첫 화면의 렌더링과 로딩 시간 측정](docs/119-first-frame.md)에서 전신과 GLUT3를 여는 순서, 성능 비교 조건을 확인할 수 있습니다.
 - GitHub Pages에서는 가상 성인과 참조 해부 모형을 사용합니다. 시나리오와 비교용 측정값은 브라우저 안에서 처리됩니다. 압축 전송 기준 첫 화면은 약 7 MB, 전체 해부 데이터 포함 약 40 MB이며 선택형 언어 모델은 별도로 147.8 MB입니다. **내보내기**에서 모의 결과 CSV 또는 오프라인 HTML을 저장하세요.
 
 [팔 동작 학습 결과](tools/evidence/ARM_MOTION.md)에서 성인 20명의 손목 관측으로 0.2초에서 1초 뒤까지 예측한 결과와 물체별 한계를 확인할 수 있습니다.

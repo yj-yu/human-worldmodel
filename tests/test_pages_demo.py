@@ -227,7 +227,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "clamp.html", reports / "tracer.html", reports / "recovery.html",
         reports / "pressure.html", reports / "pace.html", reports / "sitting.html",
         reports / "incline.html", reports / "bite.html", reports / "breakfast.html",
-        reports / "liver.html", reports / "glycogen.html", reports / "appearance.html", reports / "index.html",
+        reports / "liver.html", reports / "glycogen.html", reports / "appearance.html",
+        reports / "brain.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -5705,6 +5706,8 @@ def test_brain_mri_sections_and_response_share_coordinates_and_keep_day_private(
     assert page.input_value("#nr-x2") == "27"
     press("study")
     assert page.input_value("#nr-group") == "t1d"
+    paper = page.locator('#nr-study a[href="./research/brain.html"]')
+    assert paper.is_visible() and paper.get_attribute("target") == "_blank"
     assert "0.2732" in page.inner_text("#nr-row-lag")
     page.select_option("#nr-group", "week12")
     assert page.is_visible("#nr-visit") and page.input_value("#nr-scale") == "printed"

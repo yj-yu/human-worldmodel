@@ -171,6 +171,7 @@
      <div class="nr-line"><span id="nr-params"></span>${button('study-csv', 'CSV', t('관측과 추정 저장', 'Save readings and estimates'))}</div>
      <p class="nr-note">${t('아래 두 행은 반응 속도와 크기를 분리해 본 추가 분석입니다. 2017년 정상 체중 집단의 평균에만 맞췄고, 관측은 논문 도표를 읽은 근삿값입니다.', 'Last two rows exchange fitted gains to isolate timing. Training used the 2017 lean mean alone. Observations are approximate readings from published figures.')}</p>
      <p class="nr-note" id="nr-study-id"></p>
+     ${S.WorldView.research(t, 'brain')}
      <p class="nr-note">${t('임상적으로 검증된 개인 예측은 아닙니다.', 'No validation for individual predictions.')}</p>
    </section>`;
   }

@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>후두엽 포도당 반응의 시간과 크기 · Timing and gain in occipital glucose response</title>
+<style>
+:root{font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif;--ink:#163344;--muted:#4a6572;--rule:#c9dadc;--green:#006960;--rust:#af4819;--wash:#ebf5f3;background:#e6eeef;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--green);text-decoration-thickness:.07em;text-underline-offset:.17em}
+a:hover{color:var(--rust)}
+body>input{position:absolute;left:0;width:1px;height:1px;opacity:0}
+#kr:checked~article[lang=en],#en:checked~article[lang=ko]{display:none}
+nav,article{max-width:850px;margin:auto}
+nav,.folio,footer,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{padding:20px 4px}
+nav label{border-radius:6px;cursor:pointer;font-weight:600;padding:5px 12px}
+nav a{margin-right:auto;font-weight:600}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{background:var(--green);color:#fff}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en],a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+article[lang=ko]{word-break:keep-all;overflow-wrap:anywhere}
+section{background:#fff;border-radius:4px;margin:0 auto 28px;padding:38px clamp(22px,5vw,65px) 32px;box-shadow:0 6px 22px #193e4a0b}
+.folio,footer{font-size:.78rem;font-weight:600;color:var(--green)}
+.folio{padding-bottom:10px;border-bottom:2px solid var(--green);letter-spacing:.04em}
+footer{padding-top:10px;border-top:1px solid var(--rule);margin-top:1.5rem;color:var(--muted)}
+.folio span:last-child,footer span:last-child{white-space:nowrap}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,4.35vw,2.28rem);letter-spacing:-.04em;line-height:1.22;margin:1.1rem 0 .78rem;text-wrap:balance}
+h2{margin:1.45rem 0 .34rem;letter-spacing:-.02em;line-height:1.3;font-size:1.35rem}
+p{margin-top:.52rem}
+.lead{font-size:1.11rem;line-height:1.56;color:#274b5a}
+.formula,.note{margin:.85rem 0;background:var(--wash);padding:.62rem 1rem;border-left:3px solid var(--green)}
+.formula b{font:600 1.09rem/1.5 Georgia,serif;color:var(--green)}
+.formula p,.note p{margin:0}
+.legend{justify-content:center;font-weight:600;color:var(--green);font-size:.87rem;margin:.8rem auto 0;gap:2rem}
+.legend span:before{content:"";display:inline-block;width:23px;margin-right:6px;vertical-align:middle;border-top:3px solid}
+.legend span+span{color:var(--rust)}
+.legend span+span:before{border-top-style:dashed}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .axis{font-weight:600}
+.grid{stroke:var(--rule);stroke-width:1}
+.origin{stroke:var(--ink);stroke-width:1.2}
+.slow{color:var(--green)}
+.usual{color:var(--rust)}
+circle{fill:currentColor;stroke:white;stroke-width:1}
+.ci,.trace,.end{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.end{stroke-width:1.25}
+.trace.usual{stroke-dasharray:6 3}
+.forest{width:min(100%,620px);margin:.55rem auto 0}
+.forest text{font-size:15px}
+figcaption,.sources{font-size:.85rem;color:var(--muted);line-height:1.46}
+figcaption{margin-top:.34rem}
+table{margin:1rem 0 .5rem;width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.4;font-variant-numeric:tabular-nums}
+caption{font-weight:600;text-align:left;margin-bottom:.5rem}
+td,th{text-align:right;padding:.36rem .4rem;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+tbody th{font-weight:400}
+thead{color:var(--green);background:var(--wash)}
+td{white-space:nowrap}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:1rem;font-size:.91rem;font-weight:600;margin-top:1.15rem}
+.sources p{margin:.22em 0}
+@media screen and (max-width:870px){nav{padding-inline:17px}section{box-shadow:none}}
+@media screen and (max-width:625px){
+ :root{font-size:16px}
+ section{padding:22px 16px}
+ .plots{grid-template-columns:1fr;margin:auto;max-width:368px}
+ h1{font-size:1.64rem}
+ .forest text{font-size:18px}
+ nav{font-size:.85rem;gap:4px}
+ nav label{padding-inline:6px}
+ table{font-size:clamp(11px,3.1vw,14px)}
+ th,td{padding:.38rem .16rem}
+ caption{font-size:.88rem}
+ .actions{gap:.6rem}
+ .folio,footer{font-size:.74rem}
+}
+@page{size:A4;margin:15mm 17mm}
+@media print {
+ :root{font-size:10.8pt;line-height:1.43;background:#fff;print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{min-height:262mm;border-radius:0;padding:0;margin:0;box-shadow:none;display:flex;flex-direction:column;break-after:page}
+ section:last-child{break-after:auto}
+ h1{font-size:22pt;margin:.85rem 0 .55rem}
+ h2{font-size:14pt;margin-top:1rem}
+ section:first-child p{line-height:1.53}
+ .lead{font-size:11.4pt;line-height:1.43}
+ .formula,.note{margin:.6rem 0}
+ .forest{max-width:550px}
+ .sources{margin-bottom:1rem}
+ .legend{margin:.4rem 0 0}
+ footer{margin-top:auto}
+ .actions{margin-bottom:1rem}
+}
+
+section:nth-child(2) tbody tr:nth-child(2) *{color:inherit;font-weight:400}
+.plot-key{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600;font-size:.88rem;margin-bottom:.32rem}
+figure{margin:.95rem auto .66rem}
+svg text{font-variant-numeric:tabular-nums}
+.actions{gap:.5rem}
+.supplement details{border-top:1px solid var(--rule);padding:.45rem 0}
+summary{cursor:pointer;color:var(--green);font-weight:600}
+.overflow{max-width:100%;overflow-x:auto}
+@media(max-width:640px){
+  section{padding:22px 14px}
+  table{font-size:clamp(.72rem,2.75vw,.89rem)}
+  tbody :is(td,th),thead th{padding:.36rem .18rem}
+  section:nth-child(3) table,section:nth-child(6) table:last-of-type{
+    display:block;overflow-x:auto;max-width:100%;font-size:.82rem
+  }
+  .plot-key{gap:5px 10px;font-size:.82rem}
+  .actions{overflow-wrap:anywhere}
+}
+@media print{
+  .supplement{display:none}
+  section:nth-child(4) :is(th,td),section:nth-child(6) :is(th,td){padding:.25rem .36rem}
+  section:nth-child(4) table {margin-top:.58rem}
+  section:nth-child(4) caption{margin-bottom:.28rem}
+  section:nth-child(6) figure{max-width:95%;margin-inline:auto}
+  section h2:first-of-type{margin-top:1.05rem}
+  section:first-child h2{margin-top:1.5rem}
+  figure{margin:.62rem auto}
+  .plots{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  table{margin-top:.7rem}
+  td,th{padding:.33rem .36rem}
+  .actions{gap:3px 8px;margin:.68rem 0}
+  section:last-child .sources{font-size:10pt;margin-bottom:.5rem}
+  .note{margin:.65rem 0}
+}
+</style></head>
+<body>
+<input type="radio" id="kr" name="edition" checked>
+<input type="radio" id="en" name="edition">
+<nav><a href="./">← HWM Research</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<article lang="ko"><section><div class="folio"><span>HWM / 40 · MRS</span><span>핵심 결과</span></div><h1>혈당이 오를 때 뇌 포도당의 반응 속도를 다른 집단에도 적용할 수 있을까?</h1>
+<p class="lead">세 연구의 집단 평균을 사용해 혈장 포도당 곡선에서 후두엽 포도당 변화를 추정했다. 한 집단에서 학습한 시간상수를 다른 집단에 적용하면 오차가 일관되게 작아지지 않았다.</p>
+<h2>무엇을 비교했나</h2>
+<p class="">정맥 주입으로 혈당을 높여 유지한 실험에서 혈장 포도당 변화를 즉시 따르는 모형과 서서히 따르는 모형을 비교했다. 2017년 정상 체중 9명의 평균에만 맞췄다. 기준선 대비 뇌 변화량은 양성자 자기공명분광법으로 측정했다.</p>
+<figure><div class="plot-key"><span style="color:#173649">● 관측 평균</span><span style="color:#00776a">━ 점진 반응</span><span style="color:#b95328">┅ 즉시 반응</span></div><div class="plots"><svg viewBox="0 0 338 202" role="img" aria-label="혈장 눈금 그대로"><text x="44.00" y="18.00" text-anchor="start" style="fill:#173649;font-size:14px">혈장 눈금 그대로</text><path d="M44 174.000H321" stroke="#d2dfe2"/><text x="37.00" y="178.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.0</text><path d="M44 140.000H321" stroke="#d2dfe2"/><text x="37.00" y="144.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.5</text><path d="M44 106.000H321" stroke="#d2dfe2"/><text x="37.00" y="110.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.0</text><path d="M44 72.000H321" stroke="#d2dfe2"/><text x="37.00" y="76.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.5</text><path d="M44 38.000H321" stroke="#d2dfe2"/><text x="37.00" y="42.00" text-anchor="middle" style="fill:#50677a;font-size:12px">2.0</text><text x="44.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0′</text><text x="113.25" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">30′</text><text x="182.50" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">60′</text><text x="251.75" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">90′</text><text x="321.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">120′</text><polyline points="67.083,171.584 90.167,169.174 113.250,168.401 136.333,167.537 159.417,167.333 182.500,166.979 205.583,166.947 228.667,167.408 251.750,167.462 274.833,167.494 297.917,167.612 321.000,167.462" stroke="#b95328" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="6 3"/><polyline points="67.083,173.506 90.167,171.593 113.250,169.976 136.333,168.655 159.417,167.699 182.500,167.081 205.583,166.572 228.667,166.510 251.750,166.614 274.833,166.631 297.917,166.730 321.000,166.760" stroke="#00776a" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="none"/><circle cx="55.542" cy="154.089" r="3.45" color="#173649"/><circle cx="67.083" cy="153.507" r="3.45" color="#173649"/><circle cx="90.167" cy="139.651" r="3.45" color="#173649"/><circle cx="113.250" cy="119.740" r="3.45" color="#173649"/><circle cx="136.333" cy="118.808" r="3.45" color="#173649"/><circle cx="159.417" cy="109.842" r="3.45" color="#173649"/><circle cx="182.500" cy="108.678" r="3.45" color="#173649"/><circle cx="205.583" cy="110.541" r="3.45" color="#173649"/><circle cx="228.667" cy="119.973" r="3.45" color="#173649"/><circle cx="251.750" cy="113.103" r="3.45" color="#173649"/><circle cx="274.833" cy="112.637" r="3.45" color="#173649"/><circle cx="297.917" cy="118.575" r="3.45" color="#173649"/><circle cx="321.000" cy="114.733" r="3.45" color="#173649"/></svg><svg viewBox="0 0 338 202" role="img" aria-label="혈장 눈금 10배 가정"><text x="44.00" y="18.00" text-anchor="start" style="fill:#173649;font-size:14px">혈장 눈금 10배 가정</text><path d="M44 174.000H321" stroke="#d2dfe2"/><text x="37.00" y="178.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.0</text><path d="M44 140.000H321" stroke="#d2dfe2"/><text x="37.00" y="144.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.5</text><path d="M44 106.000H321" stroke="#d2dfe2"/><text x="37.00" y="110.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.0</text><path d="M44 72.000H321" stroke="#d2dfe2"/><text x="37.00" y="76.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.5</text><path d="M44 38.000H321" stroke="#d2dfe2"/><text x="37.00" y="42.00" text-anchor="middle" style="fill:#50677a;font-size:12px">2.0</text><text x="44.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0′</text><text x="113.25" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">30′</text><text x="182.50" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">60′</text><text x="251.75" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">90′</text><text x="321.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">120′</text><polyline points="67.083,149.845 90.167,125.743 113.250,118.013 136.333,109.371 159.417,107.331 182.500,103.788 205.583,103.466 228.667,108.083 251.750,108.619 274.833,108.942 297.917,110.122 321.000,108.619" stroke="#b95328" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="6 3"/><polyline points="67.083,169.056 90.167,149.925 113.250,133.764 136.333,120.553 159.417,110.993 182.500,104.808 205.583,99.718 228.667,99.104 251.750,100.142 274.833,100.313 297.917,101.304 321.000,101.601" stroke="#00776a" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="none"/><circle cx="55.542" cy="154.089" r="3.45" color="#173649"/><circle cx="67.083" cy="153.507" r="3.45" color="#173649"/><circle cx="90.167" cy="139.651" r="3.45" color="#173649"/><circle cx="113.250" cy="119.740" r="3.45" color="#173649"/><circle cx="136.333" cy="118.808" r="3.45" color="#173649"/><circle cx="159.417" cy="109.842" r="3.45" color="#173649"/><circle cx="182.500" cy="108.678" r="3.45" color="#173649"/><circle cx="205.583" cy="110.541" r="3.45" color="#173649"/><circle cx="228.667" cy="119.973" r="3.45" color="#173649"/><circle cx="251.750" cy="113.103" r="3.45" color="#173649"/><circle cx="274.833" cy="112.637" r="3.45" color="#173649"/><circle cx="297.917" cy="118.575" r="3.45" color="#173649"/><circle cx="321.000" cy="114.733" r="3.45" color="#173649"/></svg></div><figcaption>그림 1. 2022년 첫 방문. 세로축은 후두엽 포도당 변화량(mmol/L), 가로축은 주입 시작 후 시간이다. 점은 원래 시각의 13개 평균이다. 선은 각 10분 구간에 대한 12개 평균 추정값을 구간 끝에 놓고 연결했다. 10배 가정은 출판 자료의 불일치를 살피기 위한 것이다.</figcaption></figure>
+<h2>다른 연구에 적용한 결과</h2>
+<p class="">같은 8명의 두 방문을 같은 비중으로 평균했다. 계획의 순서 규칙과 출판된 혈장 눈금을 따르면 점진 모형의 평균 절대 오차가 즉시 모형보다 +0.00379 mmol/L 컸다. 이 규칙은 일부 관측 뒤의 혈장을 사용한다. 시각과 눈금 모두 불확실하다.</p>
+<p class="note">자료의 눈금과 시각을 바꾸면 오차가 달라진다. 개인의 식후 뇌 포도당이나 수송체의 속도를 추론할 수 없다.</p><footer><span>Human World Model · 연구 초안</span><span>1 / 7</span></footer></section>
+<section><div class="folio"><span>HWM / 40 · MRS</span><span>모형과 학습</span></div><h2>하나의 혈장 곡선에서 네 가지 예측을 만들었다</h2>
+<p class="">출판된 도표에서 표시점의 중심을 읽어 축 단위로 환산했다. 혈장 변화 x는 시점 0의 혈장을 뺀 값이고, B는 기준선 대비 후두엽 포도당 변화다. 두 축 모두 도표에 적힌 mmol/L를 유지했다. 측정 영역은 30 × 20 × 30 mm, 18 mL다. 주입 전 변화는 0으로 둔다.</p>
+<p class="formula"><b>B = 0 &nbsp; · &nbsp; B = g x &nbsp; · &nbsp; τ dB/dt = g x − B &nbsp; · &nbsp; B(t) = g x(t − d)</b></p>
+<p class="">시간 t는 분이다. 관측 혈장을 직선으로 잇고 각 선분에서 식과 적분을 해석적으로 계산했다. 주 분석은 10분 평균이다. 구간 끝값을 쓰는 별도 분석에서는 학습부터 다시 했다. 모든 모형에서 같은 관측 구간만 평가했다.</p>
+<p class="">최소제곱법으로 절편 없이 음이 아닌 g를 구했다. τ는 1–90분, 고정 지연 d는 0–60분에서 0.25분 간격으로 탐색했다. 훈련 구간의 가중치는 같고 동률이면 짧은 시간을 선택했다.</p>
+<p class="">주 분석의 τ는 15.75분이다. 입력이 갑자기 바뀌어 일정하면 그 시간 동안 최종 변화의 약 63%까지 접근한다. 일정 시간 반응이 없다가 시작한다는 의미는 아니다.</p>
+<table><caption>표 1. 두 시간 해석에서 각각 학습한 계수와 시간</caption><thead><tr><th scope="col">모형</th><th scope="col">평균 g</th><th scope="col">평균 분</th><th scope="col">끝값 g</th><th scope="col">끝값 분</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.0000</td><td>—</td><td>0.0000</td><td>—</td></tr>
+<tr><th scope="row">즉시</th><td>0.1840</td><td>—</td><td>0.1767</td><td>—</td></tr>
+<tr><th scope="row">점진</th><td>0.2056</td><td>15.75</td><td>0.2099</td><td>21.25</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.1864</td><td>2.75</td><td>0.1848</td><td>6.00</td></tr>
+</tbody></table>
+<h2>학습 집단에서만 보인 이득</h2>
+<table><caption>표 2. 2017년 구간 평균 오차 · MAE, mmol/L</caption><thead><tr><th scope="col">집단 (명)</th><th scope="col">변화 없음</th><th scope="col">즉시</th><th scope="col">점진</th><th scope="col">고정 지연</th></tr></thead><tbody><tr><th scope="row">정상 체중 · 학습 (9)</th><td>1.2534</td><td>0.1996</td><td>0.1334</td><td>0.2016</td></tr>
+<tr><th scope="row">비만 (10)</th><td>0.9354</td><td>0.2556</td><td>0.2875</td><td>0.2580</td></tr>
+<tr><th scope="row">2형 당뇨병 (6)</th><td>0.6624</td><td>0.2832</td><td>0.3040</td><td>0.2877</td></tr>
+</tbody></table>
+<p class="">정상 체중 집단의 오차는 학습 오차다. 같은 연구의 다른 두 집단에서는 점진 모형의 오차가 더 컸다. 2형 집단에서 혈장 60분과 70분이 가려져 50분과 80분 사이를 보간했다. 이 부분은 그 시점 이후의 정보를 포함한다.</p><footer><span>Human World Model · 연구 초안</span><span>2 / 7</span></footer></section>
+<section><div class="folio"><span>HWM / 40 · MRS</span><span>두 방문</span></div><h2>시각과 눈금에 남은 두 가지 불확실성</h2>
+<p class="">2022년 2형 당뇨병 참가자 8명의 첫 방문과 12주 방문을 각각 평가했다. 2017년 모형과 2022년 혈장 입력으로 추정값을 고정한 후 뇌 변화량의 좌표를 읽었다. 방문별로 12개 오차의 절댓값을 평균하고 두 방문의 평균을 냈다.</p>
+<p class=""><b>눈금.</b> 그림 3b의 혈장은 1.5 mmol/L가 축 상한이고 본문의 목표는 12.2 mmol/L다. 출판된 숫자와 그 10배를 모두 계산했다. 불일치를 확인하기 전에는 어느 쪽도 실제 농도로 확정할 수 없다.</p>
+<p class=""><b>시각.</b> 10분 구간 12개에 대해 도표에는 5분, 10분, 이후 120분까지 10분마다 총 13점이 찍혀 있다. 계획의 순서 규칙은 앞 12점을 써서 120분을 빼고 관측 뒤의 혈장까지 쓴다. 눈금 규칙은 5분만 제외한다. 나머지 두 방식은 첫 구간에 5분만 쓰거나 5분과 10분의 평균을 쓴다.</p>
+<table><caption>어느 시각의 관측값과 비교하는가</caption><thead><tr><th scope="col">구간 끝</th><th scope="col">10′</th><th scope="col">20′</th><th scope="col">30′</th><th scope="col">…</th><th scope="col">120′</th></tr></thead><tbody><tr><th scope="row">순서</th><td>5′</td><td>10′</td><td>20′</td><td>…</td><td>110′</td></tr>
+<tr><th scope="row">눈금</th><td>10′</td><td>20′</td><td>30′</td><td>…</td><td>120′</td></tr>
+<tr><th scope="row">첫 점</th><td>5′</td><td>20′</td><td>30′</td><td>…</td><td>120′</td></tr>
+<tr><th scope="row">혼합</th><td>5·10′ 평균</td><td>20′</td><td>30′</td><td>…</td><td>120′</td></tr>
+</tbody></table>
+<table><caption>표 3. 두 방문의 구간 평균 결과 · MAE, mmol/L</caption><thead><tr><th scope="col">대응</th><th scope="col">변화 없음</th><th scope="col">즉시</th><th scope="col">점진</th><th scope="col">고정 지연</th><th scope="col">Δ</th></tr></thead><tbody><tr><th scope="row">순서 ×1</th><td>0.8188</td><td>0.7248</td><td>0.7286</td><td>0.7260</td><td>+0.0038</td></tr>
+<tr><th scope="row">순서 ×10</th><td>0.8188</td><td>0.1246</td><td>0.1316</td><td>0.1181</td><td>+0.0070</td></tr>
+<tr><th scope="row">눈금 ×1</th><td>0.8808</td><td>0.7868</td><td>0.7906</td><td>0.7879</td><td>+0.0038</td></tr>
+<tr><th scope="row">눈금 ×10</th><td>0.8808</td><td>0.0726</td><td>0.1724</td><td>0.0806</td><td>+0.0998</td></tr>
+<tr><th scope="row">첫 점 ×1</th><td>0.8746</td><td>0.7806</td><td>0.7844</td><td>0.7818</td><td>+0.0038</td></tr>
+<tr><th scope="row">첫 점 ×10</th><td>0.8746</td><td>0.0788</td><td>0.1662</td><td>0.0784</td><td>+0.0875</td></tr>
+<tr><th scope="row">혼합 ×1</th><td>0.8777</td><td>0.7837</td><td>0.7875</td><td>0.7849</td><td>+0.0038</td></tr>
+<tr><th scope="row">혼합 ×10</th><td>0.8777</td><td>0.0757</td><td>0.1693</td><td>0.0776</td><td>+0.0936</td></tr>
+</tbody></table>
+<p class="note">Δ는 점진 모형의 MAE에서 즉시 모형의 MAE를 뺀 값이다. 음수면 점진 모형의 오차가 작다. 위 여덟 가지 조합 모두 양수다. 순서 대응은 실시간 예측의 근거로 부적합하다.</p>
+<p class="">시각이 맞는 결과를 기본 화면에 두고, 원래 계획대로 순서를 따른 결과도 함께 보존했다.</p><footer><span>Human World Model · 연구 초안</span><span>3 / 7</span></footer></section>
+<section><div class="folio"><span>HWM / 40 · MRS</span><span>방문별 오차</span></div><h2>평균이 가리는 시간별 오차</h2>
+<p class="">각 방문에서 네 모형의 구간 평균을 비교했다. 편향은 추정에서 관측을 뺀 값의 평균이다. 마지막 두 열은 시간순 여섯 구간씩의 MAE다. 모든 결과의 단위는 mmol/L다.</p>
+<table><caption>0주 · 순서 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7461</td><td>−0.7461</td><td>0.6087</td><td>0.8836</td></tr>
+<tr><th scope="row">즉시</th><td>0.6572</td><td>−0.6572</td><td>0.5279</td><td>0.7865</td></tr>
+<tr><th scope="row">점진</th><td>0.6608</td><td>−0.6608</td><td>0.5463</td><td>0.7753</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.6583</td><td>−0.6583</td><td>0.5318</td><td>0.7848</td></tr>
+</tbody></table><table><caption>12주 · 순서 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.8916</td><td>−0.8916</td><td>0.7466</td><td>1.0365</td></tr>
+<tr><th scope="row">즉시</th><td>0.7925</td><td>−0.7925</td><td>0.6551</td><td>0.9299</td></tr>
+<tr><th scope="row">점진</th><td>0.7965</td><td>−0.7965</td><td>0.6758</td><td>0.9172</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.7937</td><td>−0.7937</td><td>0.6594</td><td>0.9280</td></tr>
+</tbody></table>
+<h2>눈금에 맞추고 혈장 입력을 10배로 가정한 경우</h2>
+<p class="">두 방문의 평균 MAE는 즉시 모형에서 0.0726, 점진 모형에서 0.1724였다. 시간 해석을 바꾸어도 원래 입력의 불확실성은 남는다.</p>
+<table><caption>0주 · 눈금 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7944</td><td>−0.7944</td><td>0.7200</td><td>0.8687</td></tr>
+<tr><th scope="row">즉시</th><td>0.0954</td><td>+0.0954</td><td>0.0886</td><td>0.1022</td></tr>
+<tr><th scope="row">점진</th><td>0.1642</td><td>+0.0594</td><td>0.1142</td><td>0.2142</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.1019</td><td>+0.0841</td><td>0.0848</td><td>0.1190</td></tr>
+</tbody></table><table><caption>12주 · 눈금 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.9672</td><td>−0.9672</td><td>0.8813</td><td>1.0531</td></tr>
+<tr><th scope="row">즉시</th><td>0.0498</td><td>+0.0234</td><td>0.0528</td><td>0.0469</td></tr>
+<tr><th scope="row">점진</th><td>0.1805</td><td>−0.0165</td><td>0.2208</td><td>0.1403</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.0593</td><td>+0.0116</td><td>0.0640</td><td>0.0547</td></tr>
+</tbody></table><footer><span>Human World Model · 연구 초안</span><span>4 / 7</span></footer></section>
+<section><div class="folio"><span>HWM / 40 · MRS</span><span>사후 분석 1</span></div><h2>혈장 눈금만 바꾸면 결과가 뒤집힐까?</h2>
+<p class="">두 모형은 혈장의 변화량에 선형으로 반응한다. 2022년 혈장 입력에 s를 곱하면 두 추정에도 s가 곱해진다. 1배와 10배 사이 전 구간을 살폈다. 이 범위는 가정을 비교할 때 쓴 것으로 생리적으로 가능한 보정 범위를 뜻하지 않는다.</p>
+<figure><div class="plot-key"><span style="color:#00776a">━ 눈금</span><span style="color:#3b63a0">┈ 첫 점</span><span style="color:#b95328">┅ 순서</span></div><div class="plots"><svg viewBox="0 0 338 202" role="img" aria-label="10분 평균"><text x="44.00" y="18.00" text-anchor="start" style="fill:#173649;font-size:14px">10분 평균</text><path d="M44 174.000H321" stroke="#d2dfe2"/><text x="37.00" y="178.00" text-anchor="middle" style="fill:#50677a;font-size:12px">−0.10</text><path d="M44 140.000H321" stroke="#d2dfe2"/><text x="37.00" y="144.00" text-anchor="middle" style="fill:#50677a;font-size:12px">−0.05</text><path d="M44 106.000H321" stroke="#173649"/><text x="37.00" y="110.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.00</text><path d="M44 72.000H321" stroke="#d2dfe2"/><text x="37.00" y="76.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.05</text><path d="M44 38.000H321" stroke="#d2dfe2"/><text x="37.00" y="42.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.10</text><text x="44.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1×</text><text x="74.78" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">2×</text><text x="136.33" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">4×</text><text x="197.89" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">6×</text><text x="259.44" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">8×</text><text x="321.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">10×</text><polyline points="44.000,103.419 143.925,95.041 144.129,95.051 160.675,98.278 202.052,109.590 238.363,125.020 248.841,127.378 265.033,127.847 266.920,127.495 267.555,127.418 267.578,127.419 268.016,127.356 268.741,127.383 271.622,126.843 272.021,126.838 273.019,126.751 274.001,126.472 274.133,126.407 274.478,126.300 275.214,125.908 275.971,125.455 282.825,120.607 283.343,120.152 283.874,119.776 285.447,118.347 289.336,113.962 292.878,110.703 294.165,109.786 294.462,109.511 295.664,108.623 298.258,106.137 298.606,105.870 300.743,103.831 301.314,103.393 301.952,103.017 308.885,100.257 309.189,100.188 309.521,100.185 311.385,100.497 314.908,100.338 316.941,100.639 316.996,100.636 321.000,101.265" stroke="#b95328" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="6 3"/><polyline points="44.000,103.419 160.675,93.637 232.298,93.241 235.243,93.609 247.878,92.628 260.659,89.119 265.176,86.889 265.484,86.677 266.920,85.943 266.991,85.911 269.524,84.275 273.064,81.282 276.058,78.080 276.155,77.993 280.272,73.481 280.564,73.211 281.088,72.611 283.076,70.758 290.129,62.685 292.221,60.690 294.008,59.303 295.664,58.360 296.810,57.461 299.542,55.841 299.566,55.822 299.895,55.618 300.084,55.534 303.518,53.261 303.786,53.131 309.407,49.347 311.509,48.311 316.642,46.561 318.089,46.344 321.000,46.514" stroke="#3b63a0" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="2 3"/><polyline points="44.000,103.419 232.298,87.632 235.243,87.770 247.878,85.799 260.659,81.290 261.041,81.071 265.176,79.030 265.484,78.817 266.991,78.047 269.524,76.245 273.064,73.021 274.338,71.575 276.058,69.735 276.155,69.648 280.272,65.136 280.564,64.867 281.088,64.266 283.076,62.414 290.129,54.340 292.221,52.345 294.008,50.958 295.664,50.015 296.810,49.116 299.542,47.497 299.566,47.477 299.895,47.273 300.084,47.190 303.518,44.917 303.786,44.786 309.407,41.002 311.509,39.967 316.642,38.216 318.089,38.000 321.000,38.169" stroke="#00776a" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="none"/></svg><svg viewBox="0 0 338 202" role="img" aria-label="구간 끝값"><text x="44.00" y="18.00" text-anchor="start" style="fill:#173649;font-size:14px">구간 끝값</text><path d="M44 174.000H321" stroke="#d2dfe2"/><text x="37.00" y="178.00" text-anchor="middle" style="fill:#50677a;font-size:12px">−0.10</text><path d="M44 140.000H321" stroke="#d2dfe2"/><text x="37.00" y="144.00" text-anchor="middle" style="fill:#50677a;font-size:12px">−0.05</text><path d="M44 106.000H321" stroke="#173649"/><text x="37.00" y="110.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.00</text><path d="M44 72.000H321" stroke="#d2dfe2"/><text x="37.00" y="76.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.05</text><path d="M44 38.000H321" stroke="#d2dfe2"/><text x="37.00" y="42.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.10</text><text x="44.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1×</text><text x="74.78" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">2×</text><text x="136.33" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">4×</text><text x="197.89" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">6×</text><text x="259.44" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">8×</text><text x="321.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">10×</text><polyline points="44.000,104.209 102.000,100.833 138.605,103.463 138.728,103.489 152.773,108.583 191.894,127.423 237.386,156.620 238.375,157.056 240.656,157.865 243.527,158.668 262.166,160.143 266.048,159.604 268.271,158.849 269.583,158.257 272.054,156.647 272.564,156.406 273.720,156.060 274.789,155.504 275.368,155.305 275.893,155.216 277.693,155.224 278.082,155.148 285.282,152.155 286.879,151.141 287.297,150.806 288.100,149.983 289.240,148.588 291.488,146.274 299.600,136.116 300.059,135.456 300.413,135.018 305.020,130.210 314.073,122.445 314.487,122.003 315.106,121.459 318.773,119.009 319.598,118.301 321.000,117.331" stroke="#b95328" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="6 3"/><polyline points="44.000,104.209 102.000,100.833 152.773,104.481 223.381,117.950 238.387,122.857 244.774,123.668 259.494,122.601 260.509,122.324 265.890,119.675 267.982,118.225 278.128,109.155 279.868,107.216 280.260,106.847 284.251,102.299 285.508,100.590 286.444,99.121 286.630,98.867 289.949,94.898 292.449,92.326 292.542,92.210 294.103,89.917 294.249,89.728 295.462,88.394 295.843,88.037 304.798,77.633 305.541,76.631 311.299,69.865 314.054,67.054 315.025,66.239 317.280,64.778 317.837,64.516 319.584,63.995 321.000,63.843" stroke="#3b63a0" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="2 3"/><polyline points="44.000,104.209 156.853,97.640 162.429,97.979 223.381,109.606 238.387,114.512 244.774,115.323 259.494,114.257 260.509,113.979 265.890,111.330 267.982,109.880 278.128,100.811 279.868,98.872 280.260,98.503 284.251,93.954 285.508,92.245 286.444,90.776 286.630,90.522 289.949,86.554 292.449,83.981 292.542,83.865 294.103,81.572 294.249,81.383 295.462,80.050 295.843,79.693 304.798,69.288 305.541,68.286 311.299,61.520 314.054,58.709 315.025,57.894 317.280,56.434 317.837,56.171 319.584,55.650 321.000,55.498" stroke="#00776a" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="none"/></svg></div><figcaption>그림 2. 가로축은 혈장 배수, 세로축은 Δ(mmol/L)다. 선이 0 아래로 내려간 구간에서만 점진 모형이 유리하다. 시각 대응과 구간 해석에 따라 부호가 달라질 수 있다.</figcaption></figure>
+<p class="">점진 추정 r, 즉시 추정 i, 관측 y에 대해 |sr − y| − |si − y|의 기울기는 y/r, y/i에서만 변할 수 있다. 분모가 0인 항은 제외했다. 보관된 소수값을 유리수로 읽고 모든 꺾임과 교점을 계산했다.</p>
+<p class="">시간 눈금에 맞춘 구간 평균은 두 방문 각각에서 전 범위에 걸쳐 Δ가 양수였다. 순서대로 대응하면 5.709–9.267배에서, 끝값 모형을 눈금에 맞추면 6.214–8.418배에서 음수가 됐다.</p>
+<table><caption>배수 1–10 전체에서의 차이 · mmol/L</caption><thead><tr><th scope="col">모형 해석</th><th scope="col">대응</th><th scope="col">최소 Δ</th><th scope="col">최대 Δ</th></tr></thead><tbody><tr><th scope="row">평균</th><td>눈금</td><td>+0.00379</td><td>+0.10000</td></tr>
+<tr><th scope="row">평균</th><td>순서</td><td>−0.03213</td><td>+0.01612</td></tr>
+<tr><th scope="row">끝값</th><td>눈금</td><td>−0.01371</td><td>+0.07427</td></tr>
+<tr><th scope="row">끝값</th><td>순서</td><td>−0.07962</td><td>+0.00760</td></tr>
+</tbody></table>
+<p class="note">첫 관측을 5분과 10분 값 사이에서 바꿔도 구간 평균의 결론은 유지됐다. 두 절대거리의 차이가 첫 관측값에 대해 단조이므로 양 끝만 확인하면 된다. 나머지 11개 시각은 고정했다.</p><footer><span>Human World Model · 연구 초안</span><span>5 / 7</span></footer></section>
+<section><div class="folio"><span>HWM / 40 · MRS</span><span>사후 분석 2</span></div><h2>시간상수와 반응의 크기를 분리했다</h2>
+<p class="">처음 결과를 본 후, 2019년 1형 당뇨병 참가자 14명의 시계열을 추가로 확인했다. 추가 자료의 수치를 읽기 전에 분석 범위를 기록했다. 2017년과 대조군이 겹쳐 이들은 제외했다. 같은 연구진의 자료로, 앞선 결과와 합산하지 않았다.</p>
+<figure><div class="plot-key"><span style="color:#173649">● 관측 평균</span><span style="color:#00776a">━ 점진 반응</span><span style="color:#b95328">┅ 즉시 반응</span></div><div class="plots"><svg viewBox="0 0 338 202" role="img" aria-label="2017년 2형 · 6명"><text x="44.00" y="18.00" text-anchor="start" style="fill:#173649;font-size:14px">2017년 2형 · 6명</text><path d="M44 174.000H321" stroke="#d2dfe2"/><text x="37.00" y="178.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.0</text><path d="M44 140.000H321" stroke="#d2dfe2"/><text x="37.00" y="144.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.5</text><path d="M44 106.000H321" stroke="#d2dfe2"/><text x="37.00" y="110.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.0</text><path d="M44 72.000H321" stroke="#d2dfe2"/><text x="37.00" y="76.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.5</text><path d="M44 38.000H321" stroke="#d2dfe2"/><text x="37.00" y="42.00" text-anchor="middle" style="fill:#50677a;font-size:12px">2.0</text><text x="44.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0′</text><text x="113.25" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">30′</text><text x="182.50" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">60′</text><text x="251.75" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">90′</text><text x="321.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">120′</text><polyline points="67.083,150.016 90.167,122.112 113.250,113.118 136.333,105.739 159.417,101.588 182.500,101.434 205.583,104.816 228.667,108.199 251.750,108.276 274.833,103.894 297.917,99.974 321.000,97.206" stroke="#b95328" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="6 3"/><polyline points="67.083,169.125 90.167,148.976 113.250,130.974 136.333,116.836 159.417,106.606 182.500,99.896 205.583,97.593 228.667,98.149 251.750,99.548 274.833,98.849 297.917,96.070 321.000,93.054" stroke="#00776a" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="none"/><circle cx="67.083" cy="153.513" r="3.45" color="#173649"/><circle cx="90.167" cy="143.861" r="3.45" color="#173649"/><circle cx="113.250" cy="123.571" r="3.45" color="#173649"/><circle cx="136.333" cy="128.102" r="3.45" color="#173649"/><circle cx="159.417" cy="119.041" r="3.45" color="#173649"/><circle cx="182.500" cy="132.042" r="3.45" color="#173649"/><circle cx="205.583" cy="122.586" r="3.45" color="#173649"/><circle cx="228.667" cy="118.056" r="3.45" color="#173649"/><circle cx="251.750" cy="129.678" r="3.45" color="#173649"/><circle cx="274.833" cy="120.813" r="3.45" color="#173649"/><circle cx="297.917" cy="129.678" r="3.45" color="#173649"/><circle cx="321.000" cy="126.526" r="3.45" color="#173649"/></svg><svg viewBox="0 0 338 202" role="img" aria-label="2019년 1형 · 14명"><text x="44.00" y="18.00" text-anchor="start" style="fill:#173649;font-size:14px">2019년 1형 · 14명</text><path d="M44 174.000H321" stroke="#d2dfe2"/><text x="37.00" y="178.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.0</text><path d="M44 140.000H321" stroke="#d2dfe2"/><text x="37.00" y="144.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.5</text><path d="M44 106.000H321" stroke="#d2dfe2"/><text x="37.00" y="110.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.0</text><path d="M44 72.000H321" stroke="#d2dfe2"/><text x="37.00" y="76.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.5</text><path d="M44 38.000H321" stroke="#d2dfe2"/><text x="37.00" y="42.00" text-anchor="middle" style="fill:#50677a;font-size:12px">2.0</text><text x="44.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0′</text><text x="113.25" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">30′</text><text x="182.50" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">60′</text><text x="251.75" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">90′</text><text x="321.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">120′</text><polyline points="67.083,149.695 90.167,114.932 113.250,98.823 136.333,90.344 159.417,85.540 182.500,82.713 205.583,82.431 228.667,84.127 251.750,85.540 274.833,86.670 297.917,88.083 321.000,87.801" stroke="#b95328" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="6 3"/><polyline points="67.083,169.059 90.167,147.322 113.250,123.743 136.333,105.171 159.417,92.114 182.500,83.220 205.583,77.735 228.667,75.328 251.750,74.984 274.833,75.339 297.917,76.276 321.000,77.122" stroke="#00776a" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="none"/><circle cx="67.083" cy="155.786" r="3.45" color="#173649"/><circle cx="90.167" cy="145.511" r="3.45" color="#173649"/><circle cx="113.250" cy="129.632" r="3.45" color="#173649"/><circle cx="136.333" cy="120.291" r="3.45" color="#173649"/><circle cx="159.417" cy="110.016" r="3.45" color="#173649"/><circle cx="182.500" cy="100.676" r="3.45" color="#173649"/><circle cx="205.583" cy="107.681" r="3.45" color="#173649"/><circle cx="228.667" cy="92.269" r="3.45" color="#173649"/><circle cx="251.750" cy="100.209" r="3.45" color="#173649"/><circle cx="274.833" cy="100.676" r="3.45" color="#173649"/><circle cx="297.917" cy="97.874" r="3.45" color="#173649"/><circle cx="321.000" cy="109.549" r="3.45" color="#173649"/></svg></div><figcaption>그림 3. 후두엽 포도당 변화(mmol/L)와 시간(분). 점진 반응은 첫 시간에 오차를 줄였지만 두 번째 시간에는 실제 평균을 크게 웃돌았다.</figcaption></figure>
+<table><caption>2019년 첫 한 시간과 다음 한 시간 · mmol/L</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.8797</td><td>−0.8797</td><td>0.6914</td><td>1.0680</td></tr>
+<tr><th scope="row">즉시</th><td>0.2861</td><td>+0.2861</td><td>0.3428</td><td>0.2294</td></tr>
+<tr><th scope="row">점진</th><td>0.2732</td><td>+0.2362</td><td>0.1751</td><td>0.3713</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.2845</td><td>+0.2716</td><td>0.3193</td><td>0.2497</td></tr>
+</tbody></table>
+<p class="">이 차이를 본 뒤 두 계수를 서로 바꿔 보았다. I는 즉시, R은 점진 모형이다. 작은 계수 a는 0.1840, 큰 계수 b는 0.2056다. 추가 학습은 하지 않았다.</p>
+<table><caption>표 4. 반응 형태와 계수의 교차 비교 · MAE, mmol/L</caption><thead><tr><th scope="col">집단</th><th scope="col">I · a</th><th scope="col">I · b</th><th scope="col">R · a</th><th scope="col">R · b</th></tr></thead><tbody><tr><th scope="row">정상 체중 · 학습</th><td>0.200</td><td>0.224</td><td>0.178</td><td>0.133</td></tr>
+<tr><th scope="row">비만</th><td>0.256</td><td>0.396</td><td>0.193</td><td>0.287</td></tr>
+<tr><th scope="row">2형 당뇨병</th><td>0.283</td><td>0.394</td><td>0.228</td><td>0.304</td></tr>
+<tr><th scope="row">1형 당뇨병</th><td>0.286</td><td>0.423</td><td>0.164</td><td>0.273</td></tr>
+<tr><th scope="row">0주 ×10</th><td>0.095</td><td>0.200</td><td>0.131</td><td>0.164</td></tr>
+<tr><th scope="row">12주 ×10</th><td>0.050</td><td>0.140</td><td>0.154</td><td>0.181</td></tr>
+</tbody></table>
+<p class="">작은 계수에서 점진 반응은 2017·2019년 비교 집단 세 곳의 첫 한 시간에 유리했다. 2022년 두 방문의 눈금 대응 분석에서는 오히려 오차가 커졌다. 10배 가정에서도 같았다.</p><footer><span>Human World Model · 연구 초안</span><span>6 / 7</span></footer></section>
+<section><div class="folio"><span>HWM / 40 · MRS</span><span>한계와 재현</span></div><h2>어디까지 신뢰할 수 있을까?</h2>
+<p class="">그림의 평균 위치를 수직으로 ±2픽셀 범위에서 독립적으로 바꿔 같은 모형을 1,000회 다시 맞췄다. 출판 눈금과 순서 기준에서 Δ의 중앙 95% 범위는 0.00366–0.00391 mmol/L였다. 음수는 없었다.</p>
+<p class="">추가로 매 반복에서 방문마다 배수와 첫 값의 가중치를 자유롭게 허용했다. 나머지 시각을 맞춘 구간 평균 분석에서 가장 작은 Δ는 +0.00358 mmol/L였다. 도표 판독의 영향만 살핀 결과다. 참가자 차이나 측정 보정의 불확실성을 반영하지 않는다.</p>
+<p class="">연구 장소와 연구진이 겹친다. 논문 간 참가자 중복도 더 있을 수 있다. 반복 측정이나 집단 평균을 독립된 사람으로 간주하지 않았다. 개인차·통계적 유의성·수송 기전은 판단할 수 없다. 연구 계획은 저장소에 기록했으며 등록 연구나 눈가림 실험은 아니다.</p>
+<h2>다음 검증에서 바꿀 점</h2>
+<p class="">다른 기관에서 참가자 중복 여부, 혈장 단위, 분광 측정 시작·끝 시각을 먼저 확인한다. 후기 계수와 초기 반응 형태의 검증을 분리하고, 감소 구간과 경구 섭취에서도 같은 계수가 유지되는지 평가한다.</p>
+<h2>자료와 계산 이력</h2>
+<div class="sources"><p><a href="https://doi.org/10.1172/jci.insight.95913">Hwang et al. · JCI Insight (2017)</a> · Fig. 1A,C</p><p><a href="https://doi.org/10.2337/db18-0722">Hwang et al. · Diabetes (2019)</a> · Fig. 1A,C</p><p><a href="https://doi.org/10.1007/s00125-022-05664-y">Sanchez-Rangel et al. · Diabetologia (2022)</a> · Fig. 3a,b · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div>
+<p class="sources">표시된 집단 평균을 수치화해 새로 계산하고 그렸다. 단위는 두 논문의 도표를 대조한 후 계획의 mmol/kg에서 mmol/L로 변경했다.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/b979337b79ae2ab2f13dfff4ade23e6b8cc72b18/tools/evidence/OCCIPITAL_PLAN.md">분석 계획</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/1c17a87986e0a819c9ab901381a9cb6912b8088f/tools/evidence/OCCIPITAL_PLAN.md">축 확인</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/d322db11f1ea12563ddfca097631bbc9831bee98/tools/evidence/occipital_lock.json">예측 고정</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/6425c42dd5b4c92c6c118e1effb75edbdf8662ce/tools/evidence/OCCIPITAL.md">추가 비교 결정</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/b8bb90bab632bb479ec3d306cda09cec7cf14666/tools/evidence/OCCIPITAL.md">계산 재현</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/b8bb90bab632bb479ec3d306cda09cec7cf14666/tools/evidence/occipital_scale.json">모든 꺾임</a></div>
+<div class="actions"><a href="../#world/brain/study">모형 비교 열기 ↗</a><a href="../#world/brain">MRI와 가상 하루 ↗</a></div>
+<aside class="supplement"><h2>두 방문의 모든 비교</h2><details><summary>구간 평균 · 순서 · ×1</summary><div class="overflow"><table><caption>0주 · 순서 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7461</td><td>−0.7461</td><td>0.6087</td><td>0.8836</td></tr>
+<tr><th scope="row">즉시</th><td>0.6572</td><td>−0.6572</td><td>0.5279</td><td>0.7865</td></tr>
+<tr><th scope="row">점진</th><td>0.6608</td><td>−0.6608</td><td>0.5463</td><td>0.7753</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.6583</td><td>−0.6583</td><td>0.5318</td><td>0.7848</td></tr>
+</tbody></table><table><caption>12주 · 순서 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.8916</td><td>−0.8916</td><td>0.7466</td><td>1.0365</td></tr>
+<tr><th scope="row">즉시</th><td>0.7925</td><td>−0.7925</td><td>0.6551</td><td>0.9299</td></tr>
+<tr><th scope="row">점진</th><td>0.7965</td><td>−0.7965</td><td>0.6758</td><td>0.9172</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.7937</td><td>−0.7937</td><td>0.6594</td><td>0.9280</td></tr>
+</tbody></table></div></details><details><summary>구간 평균 · 순서 · ×10</summary><div class="overflow"><table><caption>0주 · 순서 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7461</td><td>−0.7461</td><td>0.6087</td><td>0.8836</td></tr>
+<tr><th scope="row">즉시</th><td>0.1436</td><td>+0.1436</td><td>0.1999</td><td>0.0874</td></tr>
+<tr><th scope="row">점진</th><td>0.1464</td><td>+0.1077</td><td>0.0934</td><td>0.1993</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.1487</td><td>+0.1323</td><td>0.1933</td><td>0.1042</td></tr>
+</tbody></table><table><caption>12주 · 순서 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.8916</td><td>−0.8916</td><td>0.7466</td><td>1.0365</td></tr>
+<tr><th scope="row">즉시</th><td>0.1057</td><td>+0.0991</td><td>0.1683</td><td>0.0430</td></tr>
+<tr><th scope="row">점진</th><td>0.1169</td><td>+0.0591</td><td>0.0768</td><td>0.1569</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.0875</td><td>+0.0872</td><td>0.1254</td><td>0.0496</td></tr>
+</tbody></table></div></details><details><summary>구간 평균 · 눈금 · ×1</summary><div class="overflow"><table><caption>0주 · 눈금 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7944</td><td>−0.7944</td><td>0.7200</td><td>0.8687</td></tr>
+<tr><th scope="row">즉시</th><td>0.7054</td><td>−0.7054</td><td>0.6392</td><td>0.7716</td></tr>
+<tr><th scope="row">점진</th><td>0.7090</td><td>−0.7090</td><td>0.6576</td><td>0.7604</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.7065</td><td>−0.7065</td><td>0.6431</td><td>0.7699</td></tr>
+</tbody></table><table><caption>12주 · 눈금 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.9672</td><td>−0.9672</td><td>0.8813</td><td>1.0531</td></tr>
+<tr><th scope="row">즉시</th><td>0.8681</td><td>−0.8681</td><td>0.7898</td><td>0.9464</td></tr>
+<tr><th scope="row">점진</th><td>0.8721</td><td>−0.8721</td><td>0.8105</td><td>0.9337</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.8693</td><td>−0.8693</td><td>0.7941</td><td>0.9445</td></tr>
+</tbody></table></div></details><details><summary>구간 평균 · 눈금 · ×10</summary><div class="overflow"><table><caption>0주 · 눈금 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7944</td><td>−0.7944</td><td>0.7200</td><td>0.8687</td></tr>
+<tr><th scope="row">즉시</th><td>0.0954</td><td>+0.0954</td><td>0.0886</td><td>0.1022</td></tr>
+<tr><th scope="row">점진</th><td>0.1642</td><td>+0.0594</td><td>0.1142</td><td>0.2142</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.1019</td><td>+0.0841</td><td>0.0848</td><td>0.1190</td></tr>
+</tbody></table><table><caption>12주 · 눈금 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.9672</td><td>−0.9672</td><td>0.8813</td><td>1.0531</td></tr>
+<tr><th scope="row">즉시</th><td>0.0498</td><td>+0.0234</td><td>0.0528</td><td>0.0469</td></tr>
+<tr><th scope="row">점진</th><td>0.1805</td><td>−0.0165</td><td>0.2208</td><td>0.1403</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.0593</td><td>+0.0116</td><td>0.0640</td><td>0.0547</td></tr>
+</tbody></table></div></details><details><summary>구간 평균 · 첫 점 · ×1</summary><div class="overflow"><table><caption>0주 · 첫 점 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7937</td><td>−0.7937</td><td>0.7186</td><td>0.8687</td></tr>
+<tr><th scope="row">즉시</th><td>0.7047</td><td>−0.7047</td><td>0.6377</td><td>0.7716</td></tr>
+<tr><th scope="row">점진</th><td>0.7083</td><td>−0.7083</td><td>0.6561</td><td>0.7604</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.7058</td><td>−0.7058</td><td>0.6417</td><td>0.7699</td></tr>
+</tbody></table><table><caption>12주 · 첫 점 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.9556</td><td>−0.9556</td><td>0.8582</td><td>1.0531</td></tr>
+<tr><th scope="row">즉시</th><td>0.8566</td><td>−0.8566</td><td>0.7667</td><td>0.9464</td></tr>
+<tr><th scope="row">점진</th><td>0.8606</td><td>−0.8606</td><td>0.7874</td><td>0.9337</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.8577</td><td>−0.8577</td><td>0.7710</td><td>0.9445</td></tr>
+</tbody></table></div></details><details><summary>구간 평균 · 첫 점 · ×10</summary><div class="overflow"><table><caption>0주 · 첫 점 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7937</td><td>−0.7937</td><td>0.7186</td><td>0.8687</td></tr>
+<tr><th scope="row">즉시</th><td>0.0961</td><td>+0.0961</td><td>0.0900</td><td>0.1022</td></tr>
+<tr><th scope="row">점진</th><td>0.1635</td><td>+0.0602</td><td>0.1128</td><td>0.2142</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.1012</td><td>+0.0848</td><td>0.0834</td><td>0.1190</td></tr>
+</tbody></table><table><caption>12주 · 첫 점 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.9556</td><td>−0.9556</td><td>0.8582</td><td>1.0531</td></tr>
+<tr><th scope="row">즉시</th><td>0.0614</td><td>+0.0350</td><td>0.0759</td><td>0.0469</td></tr>
+<tr><th scope="row">점진</th><td>0.1690</td><td>−0.0050</td><td>0.1976</td><td>0.1403</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.0555</td><td>+0.0231</td><td>0.0563</td><td>0.0547</td></tr>
+</tbody></table></div></details><details><summary>구간 평균 · 혼합 · ×1</summary><div class="overflow"><table><caption>0주 · 혼합 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7940</td><td>−0.7940</td><td>0.7193</td><td>0.8687</td></tr>
+<tr><th scope="row">즉시</th><td>0.7050</td><td>−0.7050</td><td>0.6385</td><td>0.7716</td></tr>
+<tr><th scope="row">점진</th><td>0.7086</td><td>−0.7086</td><td>0.6568</td><td>0.7604</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.7062</td><td>−0.7062</td><td>0.6424</td><td>0.7699</td></tr>
+</tbody></table><table><caption>12주 · 혼합 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.9614</td><td>−0.9614</td><td>0.8697</td><td>1.0531</td></tr>
+<tr><th scope="row">즉시</th><td>0.8623</td><td>−0.8623</td><td>0.7782</td><td>0.9464</td></tr>
+<tr><th scope="row">점진</th><td>0.8663</td><td>−0.8663</td><td>0.7989</td><td>0.9337</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.8635</td><td>−0.8635</td><td>0.7825</td><td>0.9445</td></tr>
+</tbody></table></div></details><details><summary>구간 평균 · 혼합 · ×10</summary><div class="overflow"><table><caption>0주 · 혼합 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7940</td><td>−0.7940</td><td>0.7193</td><td>0.8687</td></tr>
+<tr><th scope="row">즉시</th><td>0.0958</td><td>+0.0958</td><td>0.0893</td><td>0.1022</td></tr>
+<tr><th scope="row">점진</th><td>0.1639</td><td>+0.0598</td><td>0.1135</td><td>0.2142</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.1016</td><td>+0.0844</td><td>0.0841</td><td>0.1190</td></tr>
+</tbody></table><table><caption>12주 · 혼합 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.9614</td><td>−0.9614</td><td>0.8697</td><td>1.0531</td></tr>
+<tr><th scope="row">즉시</th><td>0.0556</td><td>+0.0292</td><td>0.0643</td><td>0.0469</td></tr>
+<tr><th scope="row">점진</th><td>0.1748</td><td>−0.0107</td><td>0.2092</td><td>0.1403</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.0536</td><td>+0.0173</td><td>0.0525</td><td>0.0547</td></tr>
+</tbody></table></div></details><details><summary>끝값 · 순서 · ×1</summary><div class="overflow"><table><caption>0주 · 순서 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7461</td><td>−0.7461</td><td>0.6087</td><td>0.8836</td></tr>
+<tr><th scope="row">즉시</th><td>0.6567</td><td>−0.6567</td><td>0.5221</td><td>0.7913</td></tr>
+<tr><th scope="row">점진</th><td>0.6594</td><td>−0.6594</td><td>0.5438</td><td>0.7750</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.6573</td><td>−0.6573</td><td>0.5289</td><td>0.7857</td></tr>
+</tbody></table><table><caption>12주 · 순서 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.8916</td><td>−0.8916</td><td>0.7466</td><td>1.0365</td></tr>
+<tr><th scope="row">즉시</th><td>0.7924</td><td>−0.7924</td><td>0.6499</td><td>0.9349</td></tr>
+<tr><th scope="row">점진</th><td>0.7950</td><td>−0.7950</td><td>0.6731</td><td>0.9168</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.7921</td><td>−0.7921</td><td>0.6549</td><td>0.9294</td></tr>
+</tbody></table></div></details><details><summary>끝값 · 순서 · ×10</summary><div class="overflow"><table><caption>0주 · 순서 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7461</td><td>−0.7461</td><td>0.6087</td><td>0.8836</td></tr>
+<tr><th scope="row">즉시</th><td>0.1581</td><td>+0.1485</td><td>0.2579</td><td>0.0584</td></tr>
+<tr><th scope="row">점진</th><td>0.1446</td><td>+0.1215</td><td>0.0868</td><td>0.2023</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.1418</td><td>+0.1418</td><td>0.1891</td><td>0.0946</td></tr>
+</tbody></table><table><caption>12주 · 순서 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.8916</td><td>−0.8916</td><td>0.7466</td><td>1.0365</td></tr>
+<tr><th scope="row">즉시</th><td>0.1323</td><td>+0.1001</td><td>0.2201</td><td>0.0446</td></tr>
+<tr><th scope="row">점진</th><td>0.1126</td><td>+0.0744</td><td>0.0647</td><td>0.1605</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.1071</td><td>+0.1026</td><td>0.1700</td><td>0.0441</td></tr>
+</tbody></table></div></details><details><summary>끝값 · 눈금 · ×1</summary><div class="overflow"><table><caption>0주 · 눈금 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7944</td><td>−0.7944</td><td>0.7200</td><td>0.8687</td></tr>
+<tr><th scope="row">즉시</th><td>0.7049</td><td>−0.7049</td><td>0.6334</td><td>0.7765</td></tr>
+<tr><th scope="row">점진</th><td>0.7076</td><td>−0.7076</td><td>0.6551</td><td>0.7601</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.7056</td><td>−0.7056</td><td>0.6402</td><td>0.7709</td></tr>
+</tbody></table><table><caption>12주 · 눈금 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.9672</td><td>−0.9672</td><td>0.8813</td><td>1.0531</td></tr>
+<tr><th scope="row">즉시</th><td>0.8680</td><td>−0.8680</td><td>0.7846</td><td>0.9514</td></tr>
+<tr><th scope="row">점진</th><td>0.8706</td><td>−0.8706</td><td>0.8078</td><td>0.9334</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.8678</td><td>−0.8678</td><td>0.7896</td><td>0.9459</td></tr>
+</tbody></table></div></details><details><summary>끝값 · 눈금 · ×10</summary><div class="overflow"><table><caption>0주 · 눈금 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7944</td><td>−0.7944</td><td>0.7200</td><td>0.8687</td></tr>
+<tr><th scope="row">즉시</th><td>0.1016</td><td>+0.1003</td><td>0.1466</td><td>0.0566</td></tr>
+<tr><th scope="row">점진</th><td>0.1528</td><td>+0.0733</td><td>0.0883</td><td>0.2172</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.0936</td><td>+0.0936</td><td>0.0778</td><td>0.1094</td></tr>
+</tbody></table><table><caption>12주 · 눈금 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.9672</td><td>−0.9672</td><td>0.8813</td><td>1.0531</td></tr>
+<tr><th scope="row">즉시</th><td>0.0698</td><td>+0.0245</td><td>0.0942</td><td>0.0453</td></tr>
+<tr><th scope="row">점진</th><td>0.1672</td><td>−0.0012</td><td>0.1904</td><td>0.1439</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.0573</td><td>+0.0270</td><td>0.0637</td><td>0.0509</td></tr>
+</tbody></table></div></details><details><summary>끝값 · 첫 점 · ×1</summary><div class="overflow"><table><caption>0주 · 첫 점 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7937</td><td>−0.7937</td><td>0.7186</td><td>0.8687</td></tr>
+<tr><th scope="row">즉시</th><td>0.7042</td><td>−0.7042</td><td>0.6319</td><td>0.7765</td></tr>
+<tr><th scope="row">점진</th><td>0.7069</td><td>−0.7069</td><td>0.6537</td><td>0.7601</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.7049</td><td>−0.7049</td><td>0.6388</td><td>0.7709</td></tr>
+</tbody></table><table><caption>12주 · 첫 점 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.9556</td><td>−0.9556</td><td>0.8582</td><td>1.0531</td></tr>
+<tr><th scope="row">즉시</th><td>0.8565</td><td>−0.8565</td><td>0.7615</td><td>0.9514</td></tr>
+<tr><th scope="row">점진</th><td>0.8590</td><td>−0.8590</td><td>0.7847</td><td>0.9334</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.8562</td><td>−0.8562</td><td>0.7665</td><td>0.9459</td></tr>
+</tbody></table></div></details><details><summary>끝값 · 첫 점 · ×10</summary><div class="overflow"><table><caption>0주 · 첫 점 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7937</td><td>−0.7937</td><td>0.7186</td><td>0.8687</td></tr>
+<tr><th scope="row">즉시</th><td>0.1023</td><td>+0.1010</td><td>0.1480</td><td>0.0566</td></tr>
+<tr><th scope="row">점진</th><td>0.1520</td><td>+0.0740</td><td>0.0869</td><td>0.2172</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.0943</td><td>+0.0943</td><td>0.0792</td><td>0.1094</td></tr>
+</tbody></table><table><caption>12주 · 첫 점 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.9556</td><td>−0.9556</td><td>0.8582</td><td>1.0531</td></tr>
+<tr><th scope="row">즉시</th><td>0.0813</td><td>+0.0360</td><td>0.1173</td><td>0.0453</td></tr>
+<tr><th scope="row">점진</th><td>0.1556</td><td>+0.0103</td><td>0.1673</td><td>0.1439</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.0689</td><td>+0.0385</td><td>0.0868</td><td>0.0509</td></tr>
+</tbody></table></div></details><details><summary>끝값 · 혼합 · ×1</summary><div class="overflow"><table><caption>0주 · 혼합 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7940</td><td>−0.7940</td><td>0.7193</td><td>0.8687</td></tr>
+<tr><th scope="row">즉시</th><td>0.7046</td><td>−0.7046</td><td>0.6327</td><td>0.7765</td></tr>
+<tr><th scope="row">점진</th><td>0.7073</td><td>−0.7073</td><td>0.6544</td><td>0.7601</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.7052</td><td>−0.7052</td><td>0.6395</td><td>0.7709</td></tr>
+</tbody></table><table><caption>12주 · 혼합 · ×1</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.9614</td><td>−0.9614</td><td>0.8697</td><td>1.0531</td></tr>
+<tr><th scope="row">즉시</th><td>0.8622</td><td>−0.8622</td><td>0.7731</td><td>0.9514</td></tr>
+<tr><th scope="row">점진</th><td>0.8648</td><td>−0.8648</td><td>0.7962</td><td>0.9334</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.8620</td><td>−0.8620</td><td>0.7781</td><td>0.9459</td></tr>
+</tbody></table></div></details><details><summary>끝값 · 혼합 · ×10</summary><div class="overflow"><table><caption>0주 · 혼합 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.7940</td><td>−0.7940</td><td>0.7193</td><td>0.8687</td></tr>
+<tr><th scope="row">즉시</th><td>0.1020</td><td>+0.1006</td><td>0.1473</td><td>0.0566</td></tr>
+<tr><th scope="row">점진</th><td>0.1524</td><td>+0.0737</td><td>0.0876</td><td>0.2172</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.0940</td><td>+0.0940</td><td>0.0785</td><td>0.1094</td></tr>
+</tbody></table><table><caption>12주 · 혼합 · ×10</caption><thead><tr><th scope="col">모형</th><th scope="col">MAE</th><th scope="col">편향</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">변화 없음</th><td>0.9614</td><td>−0.9614</td><td>0.8697</td><td>1.0531</td></tr>
+<tr><th scope="row">즉시</th><td>0.0756</td><td>+0.0303</td><td>0.1058</td><td>0.0453</td></tr>
+<tr><th scope="row">점진</th><td>0.1614</td><td>+0.0045</td><td>0.1788</td><td>0.1439</td></tr>
+<tr><th scope="row">고정 지연</th><td>0.0631</td><td>+0.0328</td><td>0.0753</td><td>0.0509</td></tr>
+</tbody></table></div></details></aside><footer><span>Human World Model · 연구 초안</span><span>7 / 7</span></footer></section></article>
+<article lang="en"><section><div class="folio"><span>HWM / 40 · MRS</span><span>Findings</span></div><h1>Does the timing of brain glucose changes transfer across groups?</h1>
+<p class="lead">We used published group means from three studies to estimate occipital glucose change from plasma glucose. A time constant learned in one group failed to reduce error consistently in the others.</p>
+<h2>What the comparison asks</h2>
+<p class="">During an intravenous hyperglycaemic clamp we compared an immediate response to plasma change with a gradual one. We fitted only the 2017 mean of nine lean participants. Proton magnetic resonance spectroscopy (MRS) supplied the change from baseline.</p>
+<figure><div class="plot-key"><span style="color:#173649">● Group mean</span><span style="color:#00776a">━ Gradual</span><span style="color:#b95328">┅ Instant</span></div><div class="plots"><svg viewBox="0 0 338 202" role="img" aria-label="Plasma as printed"><text x="44.00" y="18.00" text-anchor="start" style="fill:#173649;font-size:14px">Plasma as printed</text><path d="M44 174.000H321" stroke="#d2dfe2"/><text x="37.00" y="178.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.0</text><path d="M44 140.000H321" stroke="#d2dfe2"/><text x="37.00" y="144.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.5</text><path d="M44 106.000H321" stroke="#d2dfe2"/><text x="37.00" y="110.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.0</text><path d="M44 72.000H321" stroke="#d2dfe2"/><text x="37.00" y="76.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.5</text><path d="M44 38.000H321" stroke="#d2dfe2"/><text x="37.00" y="42.00" text-anchor="middle" style="fill:#50677a;font-size:12px">2.0</text><text x="44.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0′</text><text x="113.25" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">30′</text><text x="182.50" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">60′</text><text x="251.75" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">90′</text><text x="321.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">120′</text><polyline points="67.083,171.584 90.167,169.174 113.250,168.401 136.333,167.537 159.417,167.333 182.500,166.979 205.583,166.947 228.667,167.408 251.750,167.462 274.833,167.494 297.917,167.612 321.000,167.462" stroke="#b95328" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="6 3"/><polyline points="67.083,173.506 90.167,171.593 113.250,169.976 136.333,168.655 159.417,167.699 182.500,167.081 205.583,166.572 228.667,166.510 251.750,166.614 274.833,166.631 297.917,166.730 321.000,166.760" stroke="#00776a" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="none"/><circle cx="55.542" cy="154.089" r="3.45" color="#173649"/><circle cx="67.083" cy="153.507" r="3.45" color="#173649"/><circle cx="90.167" cy="139.651" r="3.45" color="#173649"/><circle cx="113.250" cy="119.740" r="3.45" color="#173649"/><circle cx="136.333" cy="118.808" r="3.45" color="#173649"/><circle cx="159.417" cy="109.842" r="3.45" color="#173649"/><circle cx="182.500" cy="108.678" r="3.45" color="#173649"/><circle cx="205.583" cy="110.541" r="3.45" color="#173649"/><circle cx="228.667" cy="119.973" r="3.45" color="#173649"/><circle cx="251.750" cy="113.103" r="3.45" color="#173649"/><circle cx="274.833" cy="112.637" r="3.45" color="#173649"/><circle cx="297.917" cy="118.575" r="3.45" color="#173649"/><circle cx="321.000" cy="114.733" r="3.45" color="#173649"/></svg><svg viewBox="0 0 338 202" role="img" aria-label="Plasma ×10 sensitivity"><text x="44.00" y="18.00" text-anchor="start" style="fill:#173649;font-size:14px">Plasma ×10 sensitivity</text><path d="M44 174.000H321" stroke="#d2dfe2"/><text x="37.00" y="178.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.0</text><path d="M44 140.000H321" stroke="#d2dfe2"/><text x="37.00" y="144.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.5</text><path d="M44 106.000H321" stroke="#d2dfe2"/><text x="37.00" y="110.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.0</text><path d="M44 72.000H321" stroke="#d2dfe2"/><text x="37.00" y="76.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.5</text><path d="M44 38.000H321" stroke="#d2dfe2"/><text x="37.00" y="42.00" text-anchor="middle" style="fill:#50677a;font-size:12px">2.0</text><text x="44.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0′</text><text x="113.25" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">30′</text><text x="182.50" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">60′</text><text x="251.75" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">90′</text><text x="321.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">120′</text><polyline points="67.083,149.845 90.167,125.743 113.250,118.013 136.333,109.371 159.417,107.331 182.500,103.788 205.583,103.466 228.667,108.083 251.750,108.619 274.833,108.942 297.917,110.122 321.000,108.619" stroke="#b95328" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="6 3"/><polyline points="67.083,169.056 90.167,149.925 113.250,133.764 136.333,120.553 159.417,110.993 182.500,104.808 205.583,99.718 228.667,99.104 251.750,100.142 274.833,100.313 297.917,101.304 321.000,101.601" stroke="#00776a" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="none"/><circle cx="55.542" cy="154.089" r="3.45" color="#173649"/><circle cx="67.083" cy="153.507" r="3.45" color="#173649"/><circle cx="90.167" cy="139.651" r="3.45" color="#173649"/><circle cx="113.250" cy="119.740" r="3.45" color="#173649"/><circle cx="136.333" cy="118.808" r="3.45" color="#173649"/><circle cx="159.417" cy="109.842" r="3.45" color="#173649"/><circle cx="182.500" cy="108.678" r="3.45" color="#173649"/><circle cx="205.583" cy="110.541" r="3.45" color="#173649"/><circle cx="228.667" cy="119.973" r="3.45" color="#173649"/><circle cx="251.750" cy="113.103" r="3.45" color="#173649"/><circle cx="274.833" cy="112.637" r="3.45" color="#173649"/><circle cx="297.917" cy="118.575" r="3.45" color="#173649"/><circle cx="321.000" cy="114.733" r="3.45" color="#173649"/></svg></div><figcaption>Figure 1. Week 0 in 2022. Occipital glucose change (mmol/L) against minutes from infusion. Dots show all 13 readings at printed times. Lines join the 12 predicted interval means at their end times. The ×10 input is an unconfirmed sensitivity.</figcaption></figure>
+<h2>Transfer to a second publication</h2>
+<p class="">We weighted two visits by the same eight people equally. With the planned order rule and printed plasma scale, the gradual minus instant difference in mean absolute error (MAE) was +0.00379 mmol/L. That pairing uses some later plasma information. Both timing and scale are uncertain.</p>
+<p class="note">Conclusions depend on the measurement clock and axis interpretation. The data do not establish individual meal responses or transporter kinetics.</p><footer><span>Human World Model · Research draft</span><span>1 / 7</span></footer></section>
+<section><div class="folio"><span>HWM / 40 · MRS</span><span>Models and training</span></div><h2>Four estimates from the same plasma trajectory</h2>
+<p class="">We read marker centres and converted pixel positions using the plotted axes. Plasma change x is relative to minute zero. B is occipital glucose change from baseline in an 18 mL volume (30 × 20 × 30 mm). Both axes retain the printed mmol/L units. Pre-infusion change is zero.</p>
+<p class="formula"><b>B = 0 &nbsp; · &nbsp; B = g x &nbsp; · &nbsp; τ dB/dt = g x − B &nbsp; · &nbsp; B(t) = g x(t − d)</b></p>
+<p class="">Time t is in minutes. We interpolated plasma linearly and integrated each ramp analytically. We used 10-minute averages for the main comparison, then refitted for endpoint samples. Competitors shared the same observation windows.</p>
+<p class="">Least squares through the origin gave a nonnegative gain g. We searched τ over 1–90 min and fixed delay d over 0–60 min in 0.25-minute steps, weighting windows equally and breaking ties toward shorter times.</p>
+<p class="">The main fit gives τ = 15.75 min. For a sustained step, the model reaches about 63% of the final change by then. The response starts immediately.</p>
+<table><caption>Table 1. Gains and times fitted separately for each clock</caption><thead><tr><th scope="col">Model</th><th scope="col">Mean g</th><th scope="col">Mean min</th><th scope="col">End g</th><th scope="col">End min</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.0000</td><td>—</td><td>0.0000</td><td>—</td></tr>
+<tr><th scope="row">Instant</th><td>0.1840</td><td>—</td><td>0.1767</td><td>—</td></tr>
+<tr><th scope="row">Gradual</th><td>0.2056</td><td>15.75</td><td>0.2099</td><td>21.25</td></tr>
+<tr><th scope="row">Shift</th><td>0.1864</td><td>2.75</td><td>0.1848</td><td>6.00</td></tr>
+</tbody></table>
+<h2>The gain on training data</h2>
+<table><caption>Table 2. 2017 interval means · MAE in mmol/L</caption><thead><tr><th scope="col">Group (n)</th><th scope="col">Zero</th><th scope="col">Instant</th><th scope="col">Gradual</th><th scope="col">Shift</th></tr></thead><tbody><tr><th scope="row">Lean · fit (9)</th><td>1.2534</td><td>0.1996</td><td>0.1334</td><td>0.2016</td></tr>
+<tr><th scope="row">Obesity (10)</th><td>0.9354</td><td>0.2556</td><td>0.2875</td><td>0.2580</td></tr>
+<tr><th scope="row">Type 2 (6)</th><td>0.6624</td><td>0.2832</td><td>0.3040</td><td>0.2877</td></tr>
+</tbody></table>
+<p class="">The lean row is training error. The other groups in this study had higher error with the gradual model. Two obscured plasma points at 60 and 70 min in the type 2 series required interpolation between 50 and 80 min. This includes later information.</p><footer><span>Human World Model · Research draft</span><span>2 / 7</span></footer></section>
+<section><div class="folio"><span>HWM / 40 · MRS</span><span>Paired visits</span></div><h2>Two ambiguities in a second publication</h2>
+<p class="">We evaluated weeks 0 and 12 separately for the same eight participants with type 2 diabetes in 2022. We froze predictions from the 2017 fit and the 2022 plasma inputs before reading the brain curve. We averaged 12 absolute errors per visit, then averaged visits equally.</p>
+<p class=""><b>Scale.</b> The plasma axis in Figure 3b ends at 1.5 mmol/L. The protocol target is 12.2 mmol/L. We retained the published numbers and tested a tenfold multiplier. The intended calibration remains unresolved.</p>
+<p class=""><b>Time.</b> There are 12 ten-minute windows but 13 markers at 5 min and every 10 min through 120. The planned order rule pairs the first 12, omits 120 min and uses future plasma. Ticks match 10 to 120 and omit 5. First and Mix replace the first target with minute 5 or the mean of 5 and 10.</p>
+<table><caption>Which observations are paired to each window?</caption><thead><tr><th scope="col">End</th><th scope="col">10′</th><th scope="col">20′</th><th scope="col">30′</th><th scope="col">…</th><th scope="col">120′</th></tr></thead><tbody><tr><th scope="row">Order</th><td>5′</td><td>10′</td><td>20′</td><td>…</td><td>110′</td></tr>
+<tr><th scope="row">Ticks</th><td>10′</td><td>20′</td><td>30′</td><td>…</td><td>120′</td></tr>
+<tr><th scope="row">First</th><td>5′</td><td>20′</td><td>30′</td><td>…</td><td>120′</td></tr>
+<tr><th scope="row">Mix</th><td>5′, 10′ mean</td><td>20′</td><td>30′</td><td>…</td><td>120′</td></tr>
+</tbody></table>
+<table><caption>Table 3. Interval averages across visits · MAE in mmol/L</caption><thead><tr><th scope="col">Pairing</th><th scope="col">Zero</th><th scope="col">Instant</th><th scope="col">Gradual</th><th scope="col">Shift</th><th scope="col">Δ</th></tr></thead><tbody><tr><th scope="row">Order ×1</th><td>0.8188</td><td>0.7248</td><td>0.7286</td><td>0.7260</td><td>+0.0038</td></tr>
+<tr><th scope="row">Order ×10</th><td>0.8188</td><td>0.1246</td><td>0.1316</td><td>0.1181</td><td>+0.0070</td></tr>
+<tr><th scope="row">Ticks ×1</th><td>0.8808</td><td>0.7868</td><td>0.7906</td><td>0.7879</td><td>+0.0038</td></tr>
+<tr><th scope="row">Ticks ×10</th><td>0.8808</td><td>0.0726</td><td>0.1724</td><td>0.0806</td><td>+0.0998</td></tr>
+<tr><th scope="row">First ×1</th><td>0.8746</td><td>0.7806</td><td>0.7844</td><td>0.7818</td><td>+0.0038</td></tr>
+<tr><th scope="row">First ×10</th><td>0.8746</td><td>0.0788</td><td>0.1662</td><td>0.0784</td><td>+0.0875</td></tr>
+<tr><th scope="row">Mix ×1</th><td>0.8777</td><td>0.7837</td><td>0.7875</td><td>0.7849</td><td>+0.0038</td></tr>
+<tr><th scope="row">Mix ×10</th><td>0.8777</td><td>0.0757</td><td>0.1693</td><td>0.0776</td><td>+0.0936</td></tr>
+</tbody></table>
+<p class="note">Δ is gradual minus instant MAE. Negative values favour gradual response. The eight contrasts above are positive. The order pairing is unsuitable for real-time forecasting.</p>
+<p class="">The viewer opens on matching times and also retains the original order rule.</p><footer><span>Human World Model · Research draft</span><span>3 / 7</span></footer></section>
+<section><div class="folio"><span>HWM / 40 · MRS</span><span>Visit errors</span></div><h2>How errors vary over time</h2>
+<p class="">Each table compares the four interval-average models. Bias is the mean signed error, estimate minus observation. The last two columns give MAE for the first and last six windows. All values are in mmol/L.</p>
+<table><caption>Week 0 · Order · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7461</td><td>−0.7461</td><td>0.6087</td><td>0.8836</td></tr>
+<tr><th scope="row">Instant</th><td>0.6572</td><td>−0.6572</td><td>0.5279</td><td>0.7865</td></tr>
+<tr><th scope="row">Gradual</th><td>0.6608</td><td>−0.6608</td><td>0.5463</td><td>0.7753</td></tr>
+<tr><th scope="row">Shift</th><td>0.6583</td><td>−0.6583</td><td>0.5318</td><td>0.7848</td></tr>
+</tbody></table><table><caption>Week 12 · Order · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.8916</td><td>−0.8916</td><td>0.7466</td><td>1.0365</td></tr>
+<tr><th scope="row">Instant</th><td>0.7925</td><td>−0.7925</td><td>0.6551</td><td>0.9299</td></tr>
+<tr><th scope="row">Gradual</th><td>0.7965</td><td>−0.7965</td><td>0.6758</td><td>0.9172</td></tr>
+<tr><th scope="row">Shift</th><td>0.7937</td><td>−0.7937</td><td>0.6594</td><td>0.9280</td></tr>
+</tbody></table>
+<h2>Matching the ticks and multiplying plasma by ten</h2>
+<p class="">Across visits the instant MAE was 0.0726 and the gradual MAE was 0.1724. This pairing preserves the printed times. The input scale remains uncertain.</p>
+<table><caption>Week 0 · Ticks · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7944</td><td>−0.7944</td><td>0.7200</td><td>0.8687</td></tr>
+<tr><th scope="row">Instant</th><td>0.0954</td><td>+0.0954</td><td>0.0886</td><td>0.1022</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1642</td><td>+0.0594</td><td>0.1142</td><td>0.2142</td></tr>
+<tr><th scope="row">Shift</th><td>0.1019</td><td>+0.0841</td><td>0.0848</td><td>0.1190</td></tr>
+</tbody></table><table><caption>Week 12 · Ticks · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.9672</td><td>−0.9672</td><td>0.8813</td><td>1.0531</td></tr>
+<tr><th scope="row">Instant</th><td>0.0498</td><td>+0.0234</td><td>0.0528</td><td>0.0469</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1805</td><td>−0.0165</td><td>0.2208</td><td>0.1403</td></tr>
+<tr><th scope="row">Shift</th><td>0.0593</td><td>+0.0116</td><td>0.0640</td><td>0.0547</td></tr>
+</tbody></table><footer><span>Human World Model · Research draft</span><span>4 / 7</span></footer></section>
+<section><div class="folio"><span>HWM / 40 · MRS</span><span>Post hoc 1</span></div><h2>Can the plasma scale alone reverse the result?</h2>
+<p class="">Both models are linear in plasma change. Multiplying the 2022 plasma input by s scales both outputs by s. We stress-tested every factor from 1 to 10. Intermediate values do not represent proposed physiological corrections.</p>
+<figure><div class="plot-key"><span style="color:#00776a">━ Ticks</span><span style="color:#3b63a0">┈ First</span><span style="color:#b95328">┅ Order</span></div><div class="plots"><svg viewBox="0 0 338 202" role="img" aria-label="10-minute means"><text x="44.00" y="18.00" text-anchor="start" style="fill:#173649;font-size:14px">10-minute means</text><path d="M44 174.000H321" stroke="#d2dfe2"/><text x="37.00" y="178.00" text-anchor="middle" style="fill:#50677a;font-size:12px">−0.10</text><path d="M44 140.000H321" stroke="#d2dfe2"/><text x="37.00" y="144.00" text-anchor="middle" style="fill:#50677a;font-size:12px">−0.05</text><path d="M44 106.000H321" stroke="#173649"/><text x="37.00" y="110.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.00</text><path d="M44 72.000H321" stroke="#d2dfe2"/><text x="37.00" y="76.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.05</text><path d="M44 38.000H321" stroke="#d2dfe2"/><text x="37.00" y="42.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.10</text><text x="44.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1×</text><text x="74.78" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">2×</text><text x="136.33" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">4×</text><text x="197.89" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">6×</text><text x="259.44" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">8×</text><text x="321.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">10×</text><polyline points="44.000,103.419 143.925,95.041 144.129,95.051 160.675,98.278 202.052,109.590 238.363,125.020 248.841,127.378 265.033,127.847 266.920,127.495 267.555,127.418 267.578,127.419 268.016,127.356 268.741,127.383 271.622,126.843 272.021,126.838 273.019,126.751 274.001,126.472 274.133,126.407 274.478,126.300 275.214,125.908 275.971,125.455 282.825,120.607 283.343,120.152 283.874,119.776 285.447,118.347 289.336,113.962 292.878,110.703 294.165,109.786 294.462,109.511 295.664,108.623 298.258,106.137 298.606,105.870 300.743,103.831 301.314,103.393 301.952,103.017 308.885,100.257 309.189,100.188 309.521,100.185 311.385,100.497 314.908,100.338 316.941,100.639 316.996,100.636 321.000,101.265" stroke="#b95328" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="6 3"/><polyline points="44.000,103.419 160.675,93.637 232.298,93.241 235.243,93.609 247.878,92.628 260.659,89.119 265.176,86.889 265.484,86.677 266.920,85.943 266.991,85.911 269.524,84.275 273.064,81.282 276.058,78.080 276.155,77.993 280.272,73.481 280.564,73.211 281.088,72.611 283.076,70.758 290.129,62.685 292.221,60.690 294.008,59.303 295.664,58.360 296.810,57.461 299.542,55.841 299.566,55.822 299.895,55.618 300.084,55.534 303.518,53.261 303.786,53.131 309.407,49.347 311.509,48.311 316.642,46.561 318.089,46.344 321.000,46.514" stroke="#3b63a0" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="2 3"/><polyline points="44.000,103.419 232.298,87.632 235.243,87.770 247.878,85.799 260.659,81.290 261.041,81.071 265.176,79.030 265.484,78.817 266.991,78.047 269.524,76.245 273.064,73.021 274.338,71.575 276.058,69.735 276.155,69.648 280.272,65.136 280.564,64.867 281.088,64.266 283.076,62.414 290.129,54.340 292.221,52.345 294.008,50.958 295.664,50.015 296.810,49.116 299.542,47.497 299.566,47.477 299.895,47.273 300.084,47.190 303.518,44.917 303.786,44.786 309.407,41.002 311.509,39.967 316.642,38.216 318.089,38.000 321.000,38.169" stroke="#00776a" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="none"/></svg><svg viewBox="0 0 338 202" role="img" aria-label="Endpoint fit"><text x="44.00" y="18.00" text-anchor="start" style="fill:#173649;font-size:14px">Endpoint fit</text><path d="M44 174.000H321" stroke="#d2dfe2"/><text x="37.00" y="178.00" text-anchor="middle" style="fill:#50677a;font-size:12px">−0.10</text><path d="M44 140.000H321" stroke="#d2dfe2"/><text x="37.00" y="144.00" text-anchor="middle" style="fill:#50677a;font-size:12px">−0.05</text><path d="M44 106.000H321" stroke="#173649"/><text x="37.00" y="110.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.00</text><path d="M44 72.000H321" stroke="#d2dfe2"/><text x="37.00" y="76.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.05</text><path d="M44 38.000H321" stroke="#d2dfe2"/><text x="37.00" y="42.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.10</text><text x="44.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1×</text><text x="74.78" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">2×</text><text x="136.33" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">4×</text><text x="197.89" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">6×</text><text x="259.44" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">8×</text><text x="321.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">10×</text><polyline points="44.000,104.209 102.000,100.833 138.605,103.463 138.728,103.489 152.773,108.583 191.894,127.423 237.386,156.620 238.375,157.056 240.656,157.865 243.527,158.668 262.166,160.143 266.048,159.604 268.271,158.849 269.583,158.257 272.054,156.647 272.564,156.406 273.720,156.060 274.789,155.504 275.368,155.305 275.893,155.216 277.693,155.224 278.082,155.148 285.282,152.155 286.879,151.141 287.297,150.806 288.100,149.983 289.240,148.588 291.488,146.274 299.600,136.116 300.059,135.456 300.413,135.018 305.020,130.210 314.073,122.445 314.487,122.003 315.106,121.459 318.773,119.009 319.598,118.301 321.000,117.331" stroke="#b95328" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="6 3"/><polyline points="44.000,104.209 102.000,100.833 152.773,104.481 223.381,117.950 238.387,122.857 244.774,123.668 259.494,122.601 260.509,122.324 265.890,119.675 267.982,118.225 278.128,109.155 279.868,107.216 280.260,106.847 284.251,102.299 285.508,100.590 286.444,99.121 286.630,98.867 289.949,94.898 292.449,92.326 292.542,92.210 294.103,89.917 294.249,89.728 295.462,88.394 295.843,88.037 304.798,77.633 305.541,76.631 311.299,69.865 314.054,67.054 315.025,66.239 317.280,64.778 317.837,64.516 319.584,63.995 321.000,63.843" stroke="#3b63a0" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="2 3"/><polyline points="44.000,104.209 156.853,97.640 162.429,97.979 223.381,109.606 238.387,114.512 244.774,115.323 259.494,114.257 260.509,113.979 265.890,111.330 267.982,109.880 278.128,100.811 279.868,98.872 280.260,98.503 284.251,93.954 285.508,92.245 286.444,90.776 286.630,90.522 289.949,86.554 292.449,83.981 292.542,83.865 294.103,81.572 294.249,81.383 295.462,80.050 295.843,79.693 304.798,69.288 305.541,68.286 311.299,61.520 314.054,58.709 315.025,57.894 317.280,56.434 317.837,56.171 319.584,55.650 321.000,55.498" stroke="#00776a" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="none"/></svg></div><figcaption>Figure 2. Input multiplier versus Δ in mmol/L. Gradual response helps only below zero. Changing the pairing or observation clock can change the sign.</figcaption></figure>
+<p class="">For gradual r, instant i and observed y, the slope of |sr − y| − |si − y| can change only at y/r and y/i. We skipped zero denominators and computed all vertices and crossings using rational arithmetic on stored decimals.</p>
+<p class="">With matched times and interval means, Δ was positive at each visit throughout. It was negative inside 5.709–9.267× with order pairing, and inside 6.214–8.418× with matched endpoint fits.</p>
+<table><caption>Range over the full 1–10 scale interval · mmol/L</caption><thead><tr><th scope="col">Readout</th><th scope="col">Pairing</th><th scope="col">Min Δ</th><th scope="col">Max Δ</th></tr></thead><tbody><tr><th scope="row">Mean</th><td>Ticks</td><td>+0.00379</td><td>+0.10000</td></tr>
+<tr><th scope="row">Mean</th><td>Order</td><td>−0.03213</td><td>+0.01612</td></tr>
+<tr><th scope="row">End</th><td>Ticks</td><td>−0.01371</td><td>+0.07427</td></tr>
+<tr><th scope="row">End</th><td>Order</td><td>−0.07962</td><td>+0.00760</td></tr>
+</tbody></table>
+<p class="note">For matched windows this holds even if the first reading varies between the 5- and 10-minute values. The difference of absolute distances is monotone in that reading, so the two extremes suffice. Eleven later times stay fixed.</p><footer><span>Human World Model · Research draft</span><span>5 / 7</span></footer></section>
+<section><div class="folio"><span>HWM / 40 · MRS</span><span>Post hoc 2</span></div><h2>Separating timing from response size</h2>
+<p class="">After the initial analysis we identified an additional series of 14 people with type 1 diabetes in 2019. We documented this check before reading the panel. We excluded controls shared with 2017. Results from this related study remain separate.</p>
+<figure><div class="plot-key"><span style="color:#173649">● Group mean</span><span style="color:#00776a">━ Gradual</span><span style="color:#b95328">┅ Instant</span></div><div class="plots"><svg viewBox="0 0 338 202" role="img" aria-label="2017 type 2 · n = 6"><text x="44.00" y="18.00" text-anchor="start" style="fill:#173649;font-size:14px">2017 type 2 · n = 6</text><path d="M44 174.000H321" stroke="#d2dfe2"/><text x="37.00" y="178.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.0</text><path d="M44 140.000H321" stroke="#d2dfe2"/><text x="37.00" y="144.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.5</text><path d="M44 106.000H321" stroke="#d2dfe2"/><text x="37.00" y="110.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.0</text><path d="M44 72.000H321" stroke="#d2dfe2"/><text x="37.00" y="76.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.5</text><path d="M44 38.000H321" stroke="#d2dfe2"/><text x="37.00" y="42.00" text-anchor="middle" style="fill:#50677a;font-size:12px">2.0</text><text x="44.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0′</text><text x="113.25" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">30′</text><text x="182.50" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">60′</text><text x="251.75" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">90′</text><text x="321.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">120′</text><polyline points="67.083,150.016 90.167,122.112 113.250,113.118 136.333,105.739 159.417,101.588 182.500,101.434 205.583,104.816 228.667,108.199 251.750,108.276 274.833,103.894 297.917,99.974 321.000,97.206" stroke="#b95328" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="6 3"/><polyline points="67.083,169.125 90.167,148.976 113.250,130.974 136.333,116.836 159.417,106.606 182.500,99.896 205.583,97.593 228.667,98.149 251.750,99.548 274.833,98.849 297.917,96.070 321.000,93.054" stroke="#00776a" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="none"/><circle cx="67.083" cy="153.513" r="3.45" color="#173649"/><circle cx="90.167" cy="143.861" r="3.45" color="#173649"/><circle cx="113.250" cy="123.571" r="3.45" color="#173649"/><circle cx="136.333" cy="128.102" r="3.45" color="#173649"/><circle cx="159.417" cy="119.041" r="3.45" color="#173649"/><circle cx="182.500" cy="132.042" r="3.45" color="#173649"/><circle cx="205.583" cy="122.586" r="3.45" color="#173649"/><circle cx="228.667" cy="118.056" r="3.45" color="#173649"/><circle cx="251.750" cy="129.678" r="3.45" color="#173649"/><circle cx="274.833" cy="120.813" r="3.45" color="#173649"/><circle cx="297.917" cy="129.678" r="3.45" color="#173649"/><circle cx="321.000" cy="126.526" r="3.45" color="#173649"/></svg><svg viewBox="0 0 338 202" role="img" aria-label="2019 type 1 · n = 14"><text x="44.00" y="18.00" text-anchor="start" style="fill:#173649;font-size:14px">2019 type 1 · n = 14</text><path d="M44 174.000H321" stroke="#d2dfe2"/><text x="37.00" y="178.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.0</text><path d="M44 140.000H321" stroke="#d2dfe2"/><text x="37.00" y="144.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0.5</text><path d="M44 106.000H321" stroke="#d2dfe2"/><text x="37.00" y="110.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.0</text><path d="M44 72.000H321" stroke="#d2dfe2"/><text x="37.00" y="76.00" text-anchor="middle" style="fill:#50677a;font-size:12px">1.5</text><path d="M44 38.000H321" stroke="#d2dfe2"/><text x="37.00" y="42.00" text-anchor="middle" style="fill:#50677a;font-size:12px">2.0</text><text x="44.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">0′</text><text x="113.25" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">30′</text><text x="182.50" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">60′</text><text x="251.75" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">90′</text><text x="321.00" y="194.00" text-anchor="middle" style="fill:#50677a;font-size:12px">120′</text><polyline points="67.083,149.695 90.167,114.932 113.250,98.823 136.333,90.344 159.417,85.540 182.500,82.713 205.583,82.431 228.667,84.127 251.750,85.540 274.833,86.670 297.917,88.083 321.000,87.801" stroke="#b95328" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="6 3"/><polyline points="67.083,169.059 90.167,147.322 113.250,123.743 136.333,105.171 159.417,92.114 182.500,83.220 205.583,77.735 228.667,75.328 251.750,74.984 274.833,75.339 297.917,76.276 321.000,77.122" stroke="#00776a" stroke-width="2.4" stroke-linejoin="round" fill="none" stroke-dasharray="none"/><circle cx="67.083" cy="155.786" r="3.45" color="#173649"/><circle cx="90.167" cy="145.511" r="3.45" color="#173649"/><circle cx="113.250" cy="129.632" r="3.45" color="#173649"/><circle cx="136.333" cy="120.291" r="3.45" color="#173649"/><circle cx="159.417" cy="110.016" r="3.45" color="#173649"/><circle cx="182.500" cy="100.676" r="3.45" color="#173649"/><circle cx="205.583" cy="107.681" r="3.45" color="#173649"/><circle cx="228.667" cy="92.269" r="3.45" color="#173649"/><circle cx="251.750" cy="100.209" r="3.45" color="#173649"/><circle cx="274.833" cy="100.676" r="3.45" color="#173649"/><circle cx="297.917" cy="97.874" r="3.45" color="#173649"/><circle cx="321.000" cy="109.549" r="3.45" color="#173649"/></svg></div><figcaption>Figure 3. Occipital change (mmol/L) against minutes. The gradual response reduced early error but overshot the mean later.</figcaption></figure>
+<table><caption>2019 first and second hours · mmol/L</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.8797</td><td>−0.8797</td><td>0.6914</td><td>1.0680</td></tr>
+<tr><th scope="row">Instant</th><td>0.2861</td><td>+0.2861</td><td>0.3428</td><td>0.2294</td></tr>
+<tr><th scope="row">Gradual</th><td>0.2732</td><td>+0.2362</td><td>0.1751</td><td>0.3713</td></tr>
+<tr><th scope="row">Shift</th><td>0.2845</td><td>+0.2716</td><td>0.3193</td><td>0.2497</td></tr>
+</tbody></table>
+<p class="">We then exchanged the two fitted gains. I is instantaneous and R gradual. The smaller gain a is 0.1840 and the larger gain b is 0.2056. No new fit was made.</p>
+<table><caption>Table 4. Crossing response shape and gain · MAE in mmol/L</caption><thead><tr><th scope="col">Series</th><th scope="col">I · a</th><th scope="col">I · b</th><th scope="col">R · a</th><th scope="col">R · b</th></tr></thead><tbody><tr><th scope="row">Lean · fit</th><td>0.200</td><td>0.224</td><td>0.178</td><td>0.133</td></tr>
+<tr><th scope="row">Obesity</th><td>0.256</td><td>0.396</td><td>0.193</td><td>0.287</td></tr>
+<tr><th scope="row">Type 2</th><td>0.283</td><td>0.394</td><td>0.228</td><td>0.304</td></tr>
+<tr><th scope="row">Type 1</th><td>0.286</td><td>0.423</td><td>0.164</td><td>0.273</td></tr>
+<tr><th scope="row">Week 0 ×10</th><td>0.095</td><td>0.200</td><td>0.131</td><td>0.164</td></tr>
+<tr><th scope="row">Week 12 ×10</th><td>0.050</td><td>0.140</td><td>0.154</td><td>0.181</td></tr>
+</tbody></table>
+<p class="">At fixed smaller gain the gradual model helped early in the three unfitted 2017 and 2019 series. It hurt early at both 2022 visits with times matched, including the ×10 sensitivity.</p><footer><span>Human World Model · Research draft</span><span>6 / 7</span></footer></section>
+<section><div class="folio"><span>HWM / 40 · MRS</span><span>Limits and provenance</span></div><h2>What can these data establish?</h2>
+<p class="">We refitted 1,000 times with independent uniform vertical perturbations of ±2 pixels to the readings, paired across models. Under the original order rule and printed scale the central 95% range of Δ was 0.00366–0.00391 mmol/L. None was negative.</p>
+<p class="">We also varied the multiplier and first-reading weight separately by visit in each draw. With later times matched, the smallest interval-average Δ was +0.00358 mmol/L. This only tests digitization. It excludes sampling variation and calibration error.</p>
+<p class="">The investigators and setting overlap. Other participant overlap cannot be ruled out. Repeated times and group means are not independent people. These results cannot establish individual effects, statistical significance or transport mechanisms. The repository decisions were neither registered nor blinded.</p>
+<h2>A more decisive test</h2>
+<p class="">Use a disjoint site and verify participant separation, plasma units and MRS start and stop times before analysis. Evaluate late gain and early shape separately. Include falling inputs and an oral challenge to test transfer.</p>
+<h2>Data and calculation history</h2>
+<div class="sources"><p><a href="https://doi.org/10.1172/jci.insight.95913">Hwang et al. · JCI Insight (2017)</a> · Fig. 1A,C</p><p><a href="https://doi.org/10.2337/db18-0722">Hwang et al. · Diabetes (2019)</a> · Fig. 1A,C</p><p><a href="https://doi.org/10.1007/s00125-022-05664-y">Sanchez-Rangel et al. · Diabetologia (2022)</a> · Fig. 3a,b · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div>
+<p class="sources">We digitized published means and made new calculations and figures. Inspection of plotted units changed the planned mmol/kg to mmol/L.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/b979337b79ae2ab2f13dfff4ade23e6b8cc72b18/tools/evidence/OCCIPITAL_PLAN.md">Plan</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/1c17a87986e0a819c9ab901381a9cb6912b8088f/tools/evidence/OCCIPITAL_PLAN.md">Axis check</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/d322db11f1ea12563ddfca097631bbc9831bee98/tools/evidence/occipital_lock.json">Predictions</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/6425c42dd5b4c92c6c118e1effb75edbdf8662ce/tools/evidence/OCCIPITAL.md">2019 decision</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/b8bb90bab632bb479ec3d306cda09cec7cf14666/tools/evidence/OCCIPITAL.md">Reproduction</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/b8bb90bab632bb479ec3d306cda09cec7cf14666/tools/evidence/occipital_scale.json">Vertices</a></div>
+<div class="actions"><a href="../#world/brain/study">Explore the comparison ↗</a><a href="../#world/brain">MRI and the simulated day ↗</a></div>
+<aside class="supplement"><h2>Both visits under every convention</h2><details><summary>Averages · Order · ×1</summary><div class="overflow"><table><caption>Week 0 · Order · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7461</td><td>−0.7461</td><td>0.6087</td><td>0.8836</td></tr>
+<tr><th scope="row">Instant</th><td>0.6572</td><td>−0.6572</td><td>0.5279</td><td>0.7865</td></tr>
+<tr><th scope="row">Gradual</th><td>0.6608</td><td>−0.6608</td><td>0.5463</td><td>0.7753</td></tr>
+<tr><th scope="row">Shift</th><td>0.6583</td><td>−0.6583</td><td>0.5318</td><td>0.7848</td></tr>
+</tbody></table><table><caption>Week 12 · Order · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.8916</td><td>−0.8916</td><td>0.7466</td><td>1.0365</td></tr>
+<tr><th scope="row">Instant</th><td>0.7925</td><td>−0.7925</td><td>0.6551</td><td>0.9299</td></tr>
+<tr><th scope="row">Gradual</th><td>0.7965</td><td>−0.7965</td><td>0.6758</td><td>0.9172</td></tr>
+<tr><th scope="row">Shift</th><td>0.7937</td><td>−0.7937</td><td>0.6594</td><td>0.9280</td></tr>
+</tbody></table></div></details><details><summary>Averages · Order · ×10</summary><div class="overflow"><table><caption>Week 0 · Order · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7461</td><td>−0.7461</td><td>0.6087</td><td>0.8836</td></tr>
+<tr><th scope="row">Instant</th><td>0.1436</td><td>+0.1436</td><td>0.1999</td><td>0.0874</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1464</td><td>+0.1077</td><td>0.0934</td><td>0.1993</td></tr>
+<tr><th scope="row">Shift</th><td>0.1487</td><td>+0.1323</td><td>0.1933</td><td>0.1042</td></tr>
+</tbody></table><table><caption>Week 12 · Order · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.8916</td><td>−0.8916</td><td>0.7466</td><td>1.0365</td></tr>
+<tr><th scope="row">Instant</th><td>0.1057</td><td>+0.0991</td><td>0.1683</td><td>0.0430</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1169</td><td>+0.0591</td><td>0.0768</td><td>0.1569</td></tr>
+<tr><th scope="row">Shift</th><td>0.0875</td><td>+0.0872</td><td>0.1254</td><td>0.0496</td></tr>
+</tbody></table></div></details><details><summary>Averages · Ticks · ×1</summary><div class="overflow"><table><caption>Week 0 · Ticks · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7944</td><td>−0.7944</td><td>0.7200</td><td>0.8687</td></tr>
+<tr><th scope="row">Instant</th><td>0.7054</td><td>−0.7054</td><td>0.6392</td><td>0.7716</td></tr>
+<tr><th scope="row">Gradual</th><td>0.7090</td><td>−0.7090</td><td>0.6576</td><td>0.7604</td></tr>
+<tr><th scope="row">Shift</th><td>0.7065</td><td>−0.7065</td><td>0.6431</td><td>0.7699</td></tr>
+</tbody></table><table><caption>Week 12 · Ticks · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.9672</td><td>−0.9672</td><td>0.8813</td><td>1.0531</td></tr>
+<tr><th scope="row">Instant</th><td>0.8681</td><td>−0.8681</td><td>0.7898</td><td>0.9464</td></tr>
+<tr><th scope="row">Gradual</th><td>0.8721</td><td>−0.8721</td><td>0.8105</td><td>0.9337</td></tr>
+<tr><th scope="row">Shift</th><td>0.8693</td><td>−0.8693</td><td>0.7941</td><td>0.9445</td></tr>
+</tbody></table></div></details><details><summary>Averages · Ticks · ×10</summary><div class="overflow"><table><caption>Week 0 · Ticks · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7944</td><td>−0.7944</td><td>0.7200</td><td>0.8687</td></tr>
+<tr><th scope="row">Instant</th><td>0.0954</td><td>+0.0954</td><td>0.0886</td><td>0.1022</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1642</td><td>+0.0594</td><td>0.1142</td><td>0.2142</td></tr>
+<tr><th scope="row">Shift</th><td>0.1019</td><td>+0.0841</td><td>0.0848</td><td>0.1190</td></tr>
+</tbody></table><table><caption>Week 12 · Ticks · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.9672</td><td>−0.9672</td><td>0.8813</td><td>1.0531</td></tr>
+<tr><th scope="row">Instant</th><td>0.0498</td><td>+0.0234</td><td>0.0528</td><td>0.0469</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1805</td><td>−0.0165</td><td>0.2208</td><td>0.1403</td></tr>
+<tr><th scope="row">Shift</th><td>0.0593</td><td>+0.0116</td><td>0.0640</td><td>0.0547</td></tr>
+</tbody></table></div></details><details><summary>Averages · First · ×1</summary><div class="overflow"><table><caption>Week 0 · First · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7937</td><td>−0.7937</td><td>0.7186</td><td>0.8687</td></tr>
+<tr><th scope="row">Instant</th><td>0.7047</td><td>−0.7047</td><td>0.6377</td><td>0.7716</td></tr>
+<tr><th scope="row">Gradual</th><td>0.7083</td><td>−0.7083</td><td>0.6561</td><td>0.7604</td></tr>
+<tr><th scope="row">Shift</th><td>0.7058</td><td>−0.7058</td><td>0.6417</td><td>0.7699</td></tr>
+</tbody></table><table><caption>Week 12 · First · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.9556</td><td>−0.9556</td><td>0.8582</td><td>1.0531</td></tr>
+<tr><th scope="row">Instant</th><td>0.8566</td><td>−0.8566</td><td>0.7667</td><td>0.9464</td></tr>
+<tr><th scope="row">Gradual</th><td>0.8606</td><td>−0.8606</td><td>0.7874</td><td>0.9337</td></tr>
+<tr><th scope="row">Shift</th><td>0.8577</td><td>−0.8577</td><td>0.7710</td><td>0.9445</td></tr>
+</tbody></table></div></details><details><summary>Averages · First · ×10</summary><div class="overflow"><table><caption>Week 0 · First · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7937</td><td>−0.7937</td><td>0.7186</td><td>0.8687</td></tr>
+<tr><th scope="row">Instant</th><td>0.0961</td><td>+0.0961</td><td>0.0900</td><td>0.1022</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1635</td><td>+0.0602</td><td>0.1128</td><td>0.2142</td></tr>
+<tr><th scope="row">Shift</th><td>0.1012</td><td>+0.0848</td><td>0.0834</td><td>0.1190</td></tr>
+</tbody></table><table><caption>Week 12 · First · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.9556</td><td>−0.9556</td><td>0.8582</td><td>1.0531</td></tr>
+<tr><th scope="row">Instant</th><td>0.0614</td><td>+0.0350</td><td>0.0759</td><td>0.0469</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1690</td><td>−0.0050</td><td>0.1976</td><td>0.1403</td></tr>
+<tr><th scope="row">Shift</th><td>0.0555</td><td>+0.0231</td><td>0.0563</td><td>0.0547</td></tr>
+</tbody></table></div></details><details><summary>Averages · Mix · ×1</summary><div class="overflow"><table><caption>Week 0 · Mix · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7940</td><td>−0.7940</td><td>0.7193</td><td>0.8687</td></tr>
+<tr><th scope="row">Instant</th><td>0.7050</td><td>−0.7050</td><td>0.6385</td><td>0.7716</td></tr>
+<tr><th scope="row">Gradual</th><td>0.7086</td><td>−0.7086</td><td>0.6568</td><td>0.7604</td></tr>
+<tr><th scope="row">Shift</th><td>0.7062</td><td>−0.7062</td><td>0.6424</td><td>0.7699</td></tr>
+</tbody></table><table><caption>Week 12 · Mix · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.9614</td><td>−0.9614</td><td>0.8697</td><td>1.0531</td></tr>
+<tr><th scope="row">Instant</th><td>0.8623</td><td>−0.8623</td><td>0.7782</td><td>0.9464</td></tr>
+<tr><th scope="row">Gradual</th><td>0.8663</td><td>−0.8663</td><td>0.7989</td><td>0.9337</td></tr>
+<tr><th scope="row">Shift</th><td>0.8635</td><td>−0.8635</td><td>0.7825</td><td>0.9445</td></tr>
+</tbody></table></div></details><details><summary>Averages · Mix · ×10</summary><div class="overflow"><table><caption>Week 0 · Mix · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7940</td><td>−0.7940</td><td>0.7193</td><td>0.8687</td></tr>
+<tr><th scope="row">Instant</th><td>0.0958</td><td>+0.0958</td><td>0.0893</td><td>0.1022</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1639</td><td>+0.0598</td><td>0.1135</td><td>0.2142</td></tr>
+<tr><th scope="row">Shift</th><td>0.1016</td><td>+0.0844</td><td>0.0841</td><td>0.1190</td></tr>
+</tbody></table><table><caption>Week 12 · Mix · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.9614</td><td>−0.9614</td><td>0.8697</td><td>1.0531</td></tr>
+<tr><th scope="row">Instant</th><td>0.0556</td><td>+0.0292</td><td>0.0643</td><td>0.0469</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1748</td><td>−0.0107</td><td>0.2092</td><td>0.1403</td></tr>
+<tr><th scope="row">Shift</th><td>0.0536</td><td>+0.0173</td><td>0.0525</td><td>0.0547</td></tr>
+</tbody></table></div></details><details><summary>Endpoints · Order · ×1</summary><div class="overflow"><table><caption>Week 0 · Order · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7461</td><td>−0.7461</td><td>0.6087</td><td>0.8836</td></tr>
+<tr><th scope="row">Instant</th><td>0.6567</td><td>−0.6567</td><td>0.5221</td><td>0.7913</td></tr>
+<tr><th scope="row">Gradual</th><td>0.6594</td><td>−0.6594</td><td>0.5438</td><td>0.7750</td></tr>
+<tr><th scope="row">Shift</th><td>0.6573</td><td>−0.6573</td><td>0.5289</td><td>0.7857</td></tr>
+</tbody></table><table><caption>Week 12 · Order · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.8916</td><td>−0.8916</td><td>0.7466</td><td>1.0365</td></tr>
+<tr><th scope="row">Instant</th><td>0.7924</td><td>−0.7924</td><td>0.6499</td><td>0.9349</td></tr>
+<tr><th scope="row">Gradual</th><td>0.7950</td><td>−0.7950</td><td>0.6731</td><td>0.9168</td></tr>
+<tr><th scope="row">Shift</th><td>0.7921</td><td>−0.7921</td><td>0.6549</td><td>0.9294</td></tr>
+</tbody></table></div></details><details><summary>Endpoints · Order · ×10</summary><div class="overflow"><table><caption>Week 0 · Order · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7461</td><td>−0.7461</td><td>0.6087</td><td>0.8836</td></tr>
+<tr><th scope="row">Instant</th><td>0.1581</td><td>+0.1485</td><td>0.2579</td><td>0.0584</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1446</td><td>+0.1215</td><td>0.0868</td><td>0.2023</td></tr>
+<tr><th scope="row">Shift</th><td>0.1418</td><td>+0.1418</td><td>0.1891</td><td>0.0946</td></tr>
+</tbody></table><table><caption>Week 12 · Order · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.8916</td><td>−0.8916</td><td>0.7466</td><td>1.0365</td></tr>
+<tr><th scope="row">Instant</th><td>0.1323</td><td>+0.1001</td><td>0.2201</td><td>0.0446</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1126</td><td>+0.0744</td><td>0.0647</td><td>0.1605</td></tr>
+<tr><th scope="row">Shift</th><td>0.1071</td><td>+0.1026</td><td>0.1700</td><td>0.0441</td></tr>
+</tbody></table></div></details><details><summary>Endpoints · Ticks · ×1</summary><div class="overflow"><table><caption>Week 0 · Ticks · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7944</td><td>−0.7944</td><td>0.7200</td><td>0.8687</td></tr>
+<tr><th scope="row">Instant</th><td>0.7049</td><td>−0.7049</td><td>0.6334</td><td>0.7765</td></tr>
+<tr><th scope="row">Gradual</th><td>0.7076</td><td>−0.7076</td><td>0.6551</td><td>0.7601</td></tr>
+<tr><th scope="row">Shift</th><td>0.7056</td><td>−0.7056</td><td>0.6402</td><td>0.7709</td></tr>
+</tbody></table><table><caption>Week 12 · Ticks · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.9672</td><td>−0.9672</td><td>0.8813</td><td>1.0531</td></tr>
+<tr><th scope="row">Instant</th><td>0.8680</td><td>−0.8680</td><td>0.7846</td><td>0.9514</td></tr>
+<tr><th scope="row">Gradual</th><td>0.8706</td><td>−0.8706</td><td>0.8078</td><td>0.9334</td></tr>
+<tr><th scope="row">Shift</th><td>0.8678</td><td>−0.8678</td><td>0.7896</td><td>0.9459</td></tr>
+</tbody></table></div></details><details><summary>Endpoints · Ticks · ×10</summary><div class="overflow"><table><caption>Week 0 · Ticks · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7944</td><td>−0.7944</td><td>0.7200</td><td>0.8687</td></tr>
+<tr><th scope="row">Instant</th><td>0.1016</td><td>+0.1003</td><td>0.1466</td><td>0.0566</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1528</td><td>+0.0733</td><td>0.0883</td><td>0.2172</td></tr>
+<tr><th scope="row">Shift</th><td>0.0936</td><td>+0.0936</td><td>0.0778</td><td>0.1094</td></tr>
+</tbody></table><table><caption>Week 12 · Ticks · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.9672</td><td>−0.9672</td><td>0.8813</td><td>1.0531</td></tr>
+<tr><th scope="row">Instant</th><td>0.0698</td><td>+0.0245</td><td>0.0942</td><td>0.0453</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1672</td><td>−0.0012</td><td>0.1904</td><td>0.1439</td></tr>
+<tr><th scope="row">Shift</th><td>0.0573</td><td>+0.0270</td><td>0.0637</td><td>0.0509</td></tr>
+</tbody></table></div></details><details><summary>Endpoints · First · ×1</summary><div class="overflow"><table><caption>Week 0 · First · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7937</td><td>−0.7937</td><td>0.7186</td><td>0.8687</td></tr>
+<tr><th scope="row">Instant</th><td>0.7042</td><td>−0.7042</td><td>0.6319</td><td>0.7765</td></tr>
+<tr><th scope="row">Gradual</th><td>0.7069</td><td>−0.7069</td><td>0.6537</td><td>0.7601</td></tr>
+<tr><th scope="row">Shift</th><td>0.7049</td><td>−0.7049</td><td>0.6388</td><td>0.7709</td></tr>
+</tbody></table><table><caption>Week 12 · First · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.9556</td><td>−0.9556</td><td>0.8582</td><td>1.0531</td></tr>
+<tr><th scope="row">Instant</th><td>0.8565</td><td>−0.8565</td><td>0.7615</td><td>0.9514</td></tr>
+<tr><th scope="row">Gradual</th><td>0.8590</td><td>−0.8590</td><td>0.7847</td><td>0.9334</td></tr>
+<tr><th scope="row">Shift</th><td>0.8562</td><td>−0.8562</td><td>0.7665</td><td>0.9459</td></tr>
+</tbody></table></div></details><details><summary>Endpoints · First · ×10</summary><div class="overflow"><table><caption>Week 0 · First · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7937</td><td>−0.7937</td><td>0.7186</td><td>0.8687</td></tr>
+<tr><th scope="row">Instant</th><td>0.1023</td><td>+0.1010</td><td>0.1480</td><td>0.0566</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1520</td><td>+0.0740</td><td>0.0869</td><td>0.2172</td></tr>
+<tr><th scope="row">Shift</th><td>0.0943</td><td>+0.0943</td><td>0.0792</td><td>0.1094</td></tr>
+</tbody></table><table><caption>Week 12 · First · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.9556</td><td>−0.9556</td><td>0.8582</td><td>1.0531</td></tr>
+<tr><th scope="row">Instant</th><td>0.0813</td><td>+0.0360</td><td>0.1173</td><td>0.0453</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1556</td><td>+0.0103</td><td>0.1673</td><td>0.1439</td></tr>
+<tr><th scope="row">Shift</th><td>0.0689</td><td>+0.0385</td><td>0.0868</td><td>0.0509</td></tr>
+</tbody></table></div></details><details><summary>Endpoints · Mix · ×1</summary><div class="overflow"><table><caption>Week 0 · Mix · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7940</td><td>−0.7940</td><td>0.7193</td><td>0.8687</td></tr>
+<tr><th scope="row">Instant</th><td>0.7046</td><td>−0.7046</td><td>0.6327</td><td>0.7765</td></tr>
+<tr><th scope="row">Gradual</th><td>0.7073</td><td>−0.7073</td><td>0.6544</td><td>0.7601</td></tr>
+<tr><th scope="row">Shift</th><td>0.7052</td><td>−0.7052</td><td>0.6395</td><td>0.7709</td></tr>
+</tbody></table><table><caption>Week 12 · Mix · ×1</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.9614</td><td>−0.9614</td><td>0.8697</td><td>1.0531</td></tr>
+<tr><th scope="row">Instant</th><td>0.8622</td><td>−0.8622</td><td>0.7731</td><td>0.9514</td></tr>
+<tr><th scope="row">Gradual</th><td>0.8648</td><td>−0.8648</td><td>0.7962</td><td>0.9334</td></tr>
+<tr><th scope="row">Shift</th><td>0.8620</td><td>−0.8620</td><td>0.7781</td><td>0.9459</td></tr>
+</tbody></table></div></details><details><summary>Endpoints · Mix · ×10</summary><div class="overflow"><table><caption>Week 0 · Mix · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.7940</td><td>−0.7940</td><td>0.7193</td><td>0.8687</td></tr>
+<tr><th scope="row">Instant</th><td>0.1020</td><td>+0.1006</td><td>0.1473</td><td>0.0566</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1524</td><td>+0.0737</td><td>0.0876</td><td>0.2172</td></tr>
+<tr><th scope="row">Shift</th><td>0.0940</td><td>+0.0940</td><td>0.0785</td><td>0.1094</td></tr>
+</tbody></table><table><caption>Week 12 · Mix · ×10</caption><thead><tr><th scope="col">Model</th><th scope="col">MAE</th><th scope="col">Bias</th><th scope="col">0–60′</th><th scope="col">60–120′</th></tr></thead><tbody><tr><th scope="row">Zero</th><td>0.9614</td><td>−0.9614</td><td>0.8697</td><td>1.0531</td></tr>
+<tr><th scope="row">Instant</th><td>0.0756</td><td>+0.0303</td><td>0.1058</td><td>0.0453</td></tr>
+<tr><th scope="row">Gradual</th><td>0.1614</td><td>+0.0045</td><td>0.1788</td><td>0.1439</td></tr>
+<tr><th scope="row">Shift</th><td>0.0631</td><td>+0.0328</td><td>0.0753</td><td>0.0509</td></tr>
+</tbody></table></div></details></aside><footer><span>Human World Model · Research draft</span><span>7 / 7</span></footer></section></article>
+</body></html>
