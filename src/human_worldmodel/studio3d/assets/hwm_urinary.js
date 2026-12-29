@@ -306,6 +306,7 @@
     pivot: Object.freeze(pivot),
     measure,
     anatomy,
+    subdivide,
     template,
     reference,
     shape,

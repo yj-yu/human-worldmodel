@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 567건 · 논문 429건 · 책의 장 1건 · 데이터셋 94건 · 소프트웨어 2건 · 해부 모델 10건 · 보충자료 7건 · 정정문 11건 · 표준 1건 · 사전 공개 12건
+전체 572건 · 논문 434건 · 책의 장 1건 · 데이터셋 94건 · 소프트웨어 2건 · 해부 모델 10건 · 보충자료 7건 · 정정문 11건 · 표준 1건 · 사전 공개 12건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -406,6 +406,7 @@
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |
 | 2026 · 배경 | Yamaura · [Clinical assessment of blood glucose responses to 300-mg dose of L-theanine, an amino acid unique to green tea, in a fixed-sequence, two-period trial.](https://doi.org/10.1186/s40780-026-00562-6) · J Pharm Health Care Sci · [PMID 41845544](https://pubmed.ncbi.nlm.nih.gov/41845544/) · [PMC13113039](https://pmc.ncbi.nlm.nih.gov/articles/PMC13113039/) · `10.1186/s40780-026-00562-6` | 포도당 부하 전후 첫 방문의 소변 농도만 비교합니다. 소변량이 없어 총 배설량은 알 수 없습니다. |
+| 2026 · 배경 | Liu · [Quantitative analysis of ureteral peristalsis in healthy women using transvaginal ultrasound combined with peristaltic analysis technology: a feasibility study.](https://doi.org/10.3389/fbioe.2026.1862729) · Front Bioeng Biotechnol · [PMID 42614379](https://pubmed.ncbi.nlm.nih.gov/42614379/) · [PMC13481499](https://pmc.ncbi.nlm.nih.gov/articles/PMC13481499/) · `10.3389/fbioe.2026.1862729` | 15명에서 측정한 골반 부위 요관의 국소 연동파입니다. 전체 통과 시간과 분출 속도는 따로 둡니다. |
 | 2026 · 결과 비교 | Gonzalez-Pereira · [Feasibility Study on Non-Invasive Methods for Bladder Biomechanics During Voiding Using Uro-Dynamic MRI.](https://doi.org/10.3390/bioengineering13091007) · Bioengineering (Basel) · [PMID 42791879](https://pubmed.ncbi.nlm.nih.gov/42791879/) · [PMC13603564](https://pmc.ncbi.nlm.nih.gov/articles/PMC13603564/) · `10.3390/bioengineering13091007` | 배뇨 중 관찰한 방광 구형도와 가상 형상의 규모를 비교합니다. |
 | 2026 · 결과 비교 | Bassett · [Reproducibility of Water Diuresis: Implications for Establishing the Beverage Hydration Index of a Sugar-Free Caffeinated Electrolyte Beverage.](https://doi.org/10.3390/nu18193279) · Nutrients · [PMID 42884730](https://pubmed.ncbi.nlm.nih.gov/42884730/) · [PMC13666951](https://pmc.ncbi.nlm.nih.gov/articles/PMC13666951/) · `10.3390/nu18193279` | 같은 15명이 물 섭취 실험을 반복한 두 결과를 구분합니다. |
 | 2026 · 결과 비교 | Feinberg · [Sagittal Long-Axis Bladder Diameter and CT-Measured Bladder Wall Thickness in Healthy Female Patients.](https://doi.org/10.7759/cureus.116549) · Cureus · [PMID 42898992](https://pubmed.ncbi.nlm.nih.gov/42898992/) · [PMC13679853](https://pmc.ncbi.nlm.nih.gov/articles/PMC13679853/) · `10.7759/cureus.116549` | CT 표 1의 방광 길이와 벽 두께를 가상 단면과 비교합니다. 측정법이 다릅니다. |
@@ -438,6 +439,10 @@
 | 2009 · 계산 근거 | Yeganova · [Isotonic Regression under Lipschitz Constraint.](https://doi.org/10.1007/s10957-008-9477-0) · J Optim Theory Appl · [PMID 29456266](https://pubmed.ncbi.nlm.nih.gov/29456266/) · [PMC5815842](https://pmc.ncbi.nlm.nih.gov/articles/PMC5815842/) · `10.1007/s10957-008-9477-0` | 순서와 기울기에 제약을 둔 회귀를 소개합니다. 이 연구에서는 스칼라 입력을 과거 혈당 곡선으로 바꾸어 절대오차를 다룹니다. |
 | 2007 · 계산 근거 | Leung · [Doppler waveforms of the ureteric jet: an overview and implications for the presence of a functional sphincter at the vesicoureteric junction.](https://doi.org/10.1007/s00247-007-0433-1) · Pediatr Radiol · [PMID 17415600](https://pubmed.ncbi.nlm.nih.gov/17415600/) · [PMC1891641](https://pmc.ncbi.nlm.nih.gov/articles/PMC1891641/) · `10.1007/s00247-007-0433-1` | 표 6의 요관 분출 평균 지속 시간만 3D 표시에 사용합니다. |
 | 2001 · 계산 근거 | Mustăţa · [Extensions of semi-Lipschitz functions on quasi-metric spaces](https://doi.org/10.33993/jnaat301-682) · Journal of Numerical Analysis and Approximation Theory · `10.33993/jnaat301-682` | 정리 2의 확장 공식을 과거 혈장 포도당과 요당 배설 속도에 적용합니다. |
+| 1995 · 배경 | Matsuda · [Detection of the urine jet phenomenon using Doppler color flow mapping.](https://doi.org/10.1111/j.1442-2042.1995.tb00462.x) · Int J Urol · [PMID 8564739](https://pubmed.ncbi.nlm.nih.gov/8564739/) · `10.1111/j.1442-2042.1995.tb00462.x` | 일상 조건에서 성인 남성의 좌측 요관 분출을 다룬 초록입니다. 관찰된 빈도와 지속 시간을 화면의 시작값으로 썼습니다. |
+| 1993 · 배경 | Wemyss-Holden · [Non-invasive investigation of normal individual ureteric activity in man.](https://doi.org/10.1111/j.1464-410x.1993.tb15909.x) · Br J Urol · [PMID 8461947](https://pubmed.ncbi.nlm.nih.gov/8461947/) · `10.1111/j.1464-410x.1993.tb15909.x` | 수분 상태에 따라 분출 횟수와 한 번에 보내는 양이 달라질 수 있다는 5명 연구의 초록입니다. |
+| 1992 · 배경 | Baker · [Color Doppler sonography of ureteral jets in normal volunteers: importance of the relative specific gravity of urine in the ureter and bladder.](https://doi.org/10.2214/ajr.159.4.1529841) · AJR Am J Roentgenol · [PMID 1529841](https://pubmed.ncbi.nlm.nih.gov/1529841/) · `10.2214/ajr.159.4.1529841` | 10명의 도플러 검사에서 두 소변의 비중이 비슷하면 분출이 보이지 않은 경우를 설명한 초록입니다. |
+| 1992 · 배경 | Cox · [Ureteric jets: evaluation of normal flow dynamics with color Doppler sonography.](https://doi.org/10.2214/ajr.158.5.1566665) · AJR Am J Roentgenol · [PMID 1566665](https://pubmed.ncbi.nlm.nih.gov/1566665/) · `10.2214/ajr.158.5.1566665` | 수분을 섭취한 15명의 분출 간격과 모양을 기술한 초록입니다. 분출 주기는 일정하지 않습니다. |
 
 ### 수면과 뇌파 · Sleep & EEG
 

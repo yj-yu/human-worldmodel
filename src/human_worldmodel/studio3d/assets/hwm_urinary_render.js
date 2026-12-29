@@ -522,5 +522,5 @@
       },
     };
   }
-  S.UrinaryRenderer = Object.freeze({ create, build, hit });
+  S.UrinaryRenderer = Object.freeze({ create, build, hit, wallRim });
 })(globalThis);

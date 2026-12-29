@@ -1,0 +1,319 @@
+/* Geometry for the bilateral transport experiment. Atlas tissue, inferred
+ * lumen and illustrative flow are separate surfaces in the depth buffer. */
+(function (S) {
+  'use strict';
+  const V = S.Math.Vec3,
+    U = S.Urinary,
+    P = S.JetPath;
+  const tau = 2 * Math.PI,
+    sides = ['left', 'right'];
+  const partOf = (side) => P.reference()[side].row.part.id;
+  const normal = (v) => V.normalize(v, []);
+  const plus = (a, b, t) => V.scaleAndAdd(a, b, t, []);
+  const sub = (a, b) => V.sub(a, b, []);
+  const cross = (a, b) => V.cross(a, b, []);
+  const clip = (x) => Math.min(1, Math.max(0, x));
+  const combine = (r, v, k, w, h) => [
+    r[0] + k * v[0] + h * w[0],
+    r[1] + k * v[1] + h * w[1],
+    r[2] + k * v[2] + h * w[2],
+  ];
+  function surface(kind, id, xyz, faces, extra = {}) {
+    return {
+      kind,
+      id,
+      xyz,
+      faces,
+      normal: extra.normal || S.Math.computeSmoothNormals(xyz, faces),
+      ...extra,
+    };
+  }
+  function grid(kind, id, n, m, point, extra) {
+    const xyz = new Float32Array((n + 1) * (m + 1) * 3),
+      faces = new Uint32Array(6 * n * m);
+    let j = 0;
+    for (let i = 0, k = 0; i <= n; i++)
+      for (let h = 0; h <= m; h++, k++) {
+        xyz.set(point(i / n, h / m, i, h), k * 3);
+        if (i < n && h < m) {
+          const d = k + m + 1;
+          faces[j++] = k;
+          faces[j++] = k + 1;
+          faces[j++] = d;
+          faces[j++] = d;
+          faces[j++] = k + 1;
+          faces[j++] = d + 1;
+        }
+      }
+    return surface(kind, id, xyz, faces, extra);
+  }
+  let prepared;
+  function atlas() {
+    if (prepared) return prepared;
+    const still = [],
+      ureters = {};
+    for (let r of U.anatomy()) {
+      const id = r.part.id;
+      if (r.type === 4) continue;
+      if (r.type === 1 || r.type === 2 || r.type === 5) r = U.subdivide(r);
+      if (r.type === 2) {
+        const side = r.part.key === 'FJ3144' ? 'left' : 'right';
+        ureters[side] = r;
+      } else still.push(surface(r.type, id, r.xyz, r.faces, { light: r.light, stable: true }));
+    }
+    prepared = { still, ureters };
+    return prepared;
+  }
+  // One clock at every cross-section, translated down the current path.
+  // A radial bulge and a following constriction are visual assumptions.
+  function signal(scene, side, u) {
+    const { width, travel } = scene.cfg;
+    const { t } = scene.f;
+    let strength = 0,
+      cue = 0,
+      close = 0;
+    for (const { pulse, left } of scene.f[side].active) {
+      const x = (t - pulse.launch - u * travel) / width;
+      const amount = S.Jets.speed(x) / 1.5;
+      strength = Math.max(strength, amount);
+      cue = Math.max(cue, amount * (scene.glucose ? pulse.mgDl / (pulse.mgDl + 5) : 1));
+      if (x > 0.78 && x < 1.6)
+        close = Math.max(close, (1 - left) * Math.sin((Math.PI * (x - 0.78)) / 0.82) ** 2);
+    }
+    return { strength, cue, scale: 1 + 0.28 * strength - 0.29 * close };
+  }
+  function ureter(scene, side) {
+    const r = atlas().ureters[side],
+      path = scene[side],
+      { source, state } = path;
+    const xyz = new Float32Array(r.xyz.length),
+      pulse = new Float32Array(r.light.length),
+      cut = new Float32Array(pulse.length),
+      v = r.xyz;
+    const p = [];
+    for (let k = 0, i = 0; k < v.length; k += 3, i++) {
+      const y = v[k + 1],
+        h = source.top - y;
+      U.distal(v[k], y, v[k + 2], state, p);
+      // Show the proximal network without extending a trunk pulse into
+      // any one calyx. Trim the intramural tip in the open bladder view.
+      cut[i] = y - source.points.at(-1)[1] + 0.8;
+      if (h >= 0 && h < source.points.length) {
+        const u = path.fraction(y),
+          wave = signal(scene, side, u);
+        const gain = clip(h / 4) * clip((source.points.length - h) / 3);
+        pulse[i] = wave.cue * gain;
+        const delta = (wave.scale - 1) * gain;
+        if (delta) {
+          const j = Math.floor(h),
+            l = path.points[j],
+            b = path.points[j + 1];
+          for (const a of [0, 2]) {
+            const center = l[a] + (b[a] - l[a]) * (h - j);
+            p[a] += (p[a] - center) * delta;
+          }
+        }
+      }
+      xyz.set(p, k);
+    }
+    return surface(2, r.part.id, xyz, r.faces, { side, cut, pulse, light: r.light });
+  }
+  function shells(scene) {
+    const row = U.reference(),
+      { state } = scene,
+      v = U.shell(row, state),
+      l = row.light;
+    const cut = (xyz) => Float32Array.from(l, (_, i) => state.center[2] - xyz[3 * i + 2]);
+    const inside = U.shell(row, state, true);
+    const id = row.part.id;
+    const rim = S.UrinaryRenderer.wallRim(row, state, 2, id);
+    return [
+      surface(4, id, v, row.faces, { cut: cut(v), light: l }),
+      surface(6, id, inside, row.faces, { cut: cut(inside), light: l, reverse: true }),
+      surface(7, id, rim.xyz, rim.faces, { normal: rim.normals }),
+    ];
+  }
+  // The reference Doppler speed is local to the ostium. It only sets
+  // an illustrative cross-section here. It never drives renal transit.
+  const nozzleSpeed = 200;
+  function plume(scene, side) {
+    const path = scene[side],
+      p = path.outlet,
+      id = partOf(side);
+    const toward = sub(scene.state.center, p),
+      length = V.length(toward),
+      a = normal(toward);
+    const b = normal(cross(a, [0, 1, 0])),
+      c = cross(a, b);
+    const span = Math.min(33, 0.85 * length);
+    const at = scene.f.t;
+    const { width } = scene.cfg;
+    const pulses = scene.plan[side].pulses;
+    // Include the tail for the short time needed to cross the drawn plume.
+    let lo = 0,
+      hi = pulses.length;
+    while (lo < hi) {
+      const i = (lo + hi) >> 1;
+      if (pulses[i].at <= at) lo = i + 1;
+      else hi = i;
+    }
+    function profile(s) {
+      const t = at - s / nozzleSpeed;
+      const pulse = pulses[lo - 1]?.at <= t ? pulses[lo - 1] : pulses[lo - 2];
+      const rate = pulse ? (pulse.ml / width) * S.Jets.speed((t - pulse.at) / width) : 0;
+      const radius = Math.sqrt((rate * 1000) / (Math.PI * nozzleSpeed));
+      return { radius, cue: scene.glucose && pulse ? pulse.mgDl / (pulse.mgDl + 5) : 1 };
+    }
+    const r0 = profile(0).radius;
+    const ringRadius = Math.min(2.2, 0.85 + r0);
+    const list = [];
+    const onRing = (p, angle, r) => combine(p, b, r * Math.cos(angle), c, r * Math.sin(angle) * 0.77);
+    list.push(
+      grid(
+        11,
+        id,
+        10,
+        36,
+        (u, v) => {
+          const r = ringRadius + 0.54 * Math.cos(u * tau);
+          return onRing(plus(p, a, 0.59 + 0.48 * Math.sin(u * tau)), v * tau, r);
+        },
+        { side },
+      ),
+    );
+    list.push(grid(12, id, 1, 28, (u, v) => onRing(plus(p, a, 0.6), tau * v, ringRadius * u), { side }));
+    if (!r0 && !profile(span).radius) return list;
+    const surfaceRadius = (z, r) =>
+      (1.04 + 1.1 * z + 0.053 * Math.sin(23 * z - at * 17)) * Math.min(2.3, r) * Math.sqrt(1 - z * z);
+    // Short centre stream and two helical dye streaks, all in world
+    // coordinates. Bladder accounting mixes immediately at the opening.
+    for (let strand = 0; strand < 3; strand++) {
+      const rows = 40,
+        m = strand ? 5 : 14,
+        mask = new Float32Array((rows + 1) * (m + 1));
+      list.push(
+        grid(
+          strand ? 10 : 9,
+          id,
+          rows,
+          m,
+          (u, v, i, j) => {
+            const z = u * span,
+              here = profile(z),
+              q = surfaceRadius(u, here.radius);
+            const wave = at * 8 - z * 0.35;
+            const start = combine(
+              plus(p, a, z),
+              b,
+              0.9 * u * Math.sin(wave),
+              c,
+              2.4 * u * u + u * Math.cos(wave * 0.81),
+            );
+            mask[i * (m + 1) + j] = here.cue;
+            const center = strand
+              ? onRing(start, wave * 0.35 + 0.55 * z + strand * Math.PI, q * 1.13)
+              : start;
+            return onRing(center, v * tau, q * (strand ? 0.16 : 1));
+          },
+          { side, pulse: mask },
+        ),
+      );
+    }
+    return list;
+  }
+  // Zoomed longitudinal section. The outer radius comes from the measured
+  // oblique section area. Wall thickness and mobile contents are illustrative.
+  function sleeve(scene, side) {
+    const id = partOf(side),
+      path = scene[side],
+      rows = 238;
+    function pose(u) {
+      const { p, radius } = path.locate(u);
+      const tangent = normal(sub(path.locate(u + 0.014).p, path.locate(u - 0.014).p));
+      const b = normal(cross([0, 0, 1], tangent)),
+        c = cross(tangent, b);
+      const wave = signal(scene, side, u);
+      const r = radius * wave.scale;
+      const peak = 0.34 + 0.27 * wave.strength;
+      function point(angle, factor) {
+        const radial = r * factor;
+        return combine(p, b, radial * Math.cos(angle), c, radial * Math.sin(angle));
+      }
+      return { point, peak, wave };
+    }
+    const ring = Array.from({ length: rows + 1 }, (_, i) => pose(i / rows));
+    const theta = (v) => tau * (0.388 + v * 0.724);
+    const mesh = [
+      grid(2, id, rows, 24, (_, v, i) => ring[i].point(theta(v), 1), { side }),
+      grid(
+        8,
+        id,
+        rows,
+        24,
+        (_, v, i) => ring[i].point(theta(v), ring[i].peak + 0.025 * Math.cos(7 * theta(v))),
+        { side, reverse: true },
+      ),
+    ];
+    for (const edge of [0, 1]) {
+      const angle = theta(edge);
+      mesh.push(
+        grid(
+          7,
+          id,
+          rows,
+          2,
+          (_, v, i) => {
+            const q = ring[i].peak + 0.025 * Math.cos(angle * 7);
+            return ring[i].point(angle, q + v * (1 - q));
+          },
+          { side },
+        ),
+      );
+    }
+    for (const { front, back, pulse } of scene.f[side].active) {
+      if (front <= back) continue;
+      const frames = Array.from({ length: 37 }, (_, i) => pose(back + ((front - back) * i) / 36));
+      const color = scene.glucose ? pulse.mgDl / (pulse.mgDl + 5) : 1;
+      mesh.push(
+        grid(
+          9,
+          id,
+          36,
+          16,
+          (_, v, i) => {
+            const { point, peak, wave } = frames[i];
+            return point(tau * v, (peak - 0.045) * Math.sqrt(wave.strength));
+          },
+          { side, pulse: new Float32Array(37 * 17).fill(color) },
+        ),
+      );
+    }
+    return mesh;
+  }
+  function create(plan, f, { after = false, glucose = false } = {}) {
+    const state = U.shape(U.reference(), (after ? f.bladder.after : f.bladder.before).ml);
+    const base = P.reference();
+    const frame = {
+      plan,
+      f,
+      cfg: plan.cfg,
+      state,
+      glucose,
+      left: P.bind(base.left, state),
+      right: P.bind(base.right, state),
+    };
+    let bladder, canals;
+    const longitudinal = {};
+    function layers(mode, side = 'left', vessels = true) {
+      if (mode === 'tube') return (longitudinal[side] ??= sleeve(frame, side));
+      const outlet = mode === 'outlet';
+      bladder ??= [...shells(frame), ...sides.flatMap((k) => plume(frame, k))];
+      if (outlet) return bladder;
+      canals ??= sides.map((k) => ureter(frame, k));
+      const list = atlas().still.filter((row) => vessels || (row.kind !== 0 && row.kind !== 3));
+      return [...list, ...canals, ...bladder];
+    }
+    return { ...frame, layers };
+  }
+  S.JetMesh = Object.freeze({ create, signal, nozzleSpeed });
+})(globalThis.HWMStudio);

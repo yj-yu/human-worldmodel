@@ -321,6 +321,14 @@ def test_indoor_cycle_motion_contacts_and_known_settings() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_pedal.cjs"))], check=True, timeout=60)
 
 
+def test_bilateral_ureter_delivery_preserves_water_and_glucose_across_voids() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_jet_clock.cjs"))], check=True, timeout=60)
+
+
+def test_ureter_centrelines_adapt_to_bladder_growth_at_their_wall_crossings() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_jet_path.cjs"))], check=True, timeout=60)
+
+
 def test_urinary_closed_volumes_distal_attachments_and_collection() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_urinary.cjs"))], check=True, timeout=45)
 
