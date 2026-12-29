@@ -3,7 +3,7 @@
   const studio = (root.HWMStudio = root.HWMStudio || {});
 
   const MathLib = studio.Math;
-  const { buildSkinModel } = studio.Skin;
+  const { buildSkinModel, skinCatalog } = studio.Skin;
   const {
     REF_INDEX,
     REF_DATA,
@@ -7169,14 +7169,20 @@
     const lungs = pulmonaryStudy();
     for (const p of lungs.parts) byKey.set(p.key, p);
     const skinId = parts.length + lungs.parts.length + 1;
-    const tissue = buildSkinModel(skinId);
+    const tissue = skinCatalog(skinId);
     const renal = renalAtlas(skinId + tissue.size);
     for (const p of renal.parts) byKey.set(p.key, p);
     const allParts = parts.concat(lungs.parts, [...tissue.values()], renal.parts);
     const microGroups = new Map();
     for (const p of tissue.values()) {
       byKey.set(p.key, p);
-      microGroups.set(p.group, { group: p.key, parts: [p], geometry: p.geometry, count: p.n, triangles: p.m });
+      microGroups.set(p.group, {
+        group: p.key,
+        parts: [p],
+        get geometry() { return p.geometry; },
+        get count() { return p.n; },
+        get triangles() { return p.m; },
+      });
       refGroups[p.key] = [
         p.layer,
         p.color,
@@ -7383,7 +7389,7 @@
       liningField = null;
       noise = textureNoise(gl);
       palette = materialPalette(gl, allParts);
-      skinField = skinBoundaries(gl, tissue.get('skin-epidermis'));
+      skinField = null;
       edgeMap = sectionTexture(gl);
       const frames = new Map();
       for (const batch of surfaces.flatMap((b) => b.pages || b)) {
@@ -7739,11 +7745,17 @@
           gl.activeTexture(gl.TEXTURE0);
         }
         if (uni.skinDepth) {
-          gl.activeTexture(gl.TEXTURE5);
-          gl.bindTexture(gl.TEXTURE_2D, skinField.map);
-          gl.uniform1i(uni.skinDepth, 5);
-          gl.uniform4fv(uni.skinUV, skinField.uv);
-          gl.activeTexture(gl.TEXTURE0);
+          // The surface shader is shared with other atlas views. Only
+          // epidermis and dermis cuts need the two sheet heights.
+          const skin = batches.some((b) => microGroups.has(b.batch.group));
+          if (skin) {
+            skinField ??= skinBoundaries(gl, tissue.get('skin-epidermis'));
+            gl.activeTexture(gl.TEXTURE5);
+            gl.bindTexture(gl.TEXTURE_2D, skinField.map);
+            gl.uniform4fv(uni.skinUV, skinField.uv);
+            gl.activeTexture(gl.TEXTURE0);
+          }
+          gl.uniform1i(uni.skinDepth, skin ? 5 : 3);
         }
         gl.uniformMatrix4fv(uni.camera, false, view);
         gl.uniform3fv(uni.eye, camera.getEyePosition());

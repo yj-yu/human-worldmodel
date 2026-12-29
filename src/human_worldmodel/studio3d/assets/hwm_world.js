@@ -3499,9 +3499,16 @@
       });
       panels.packChange(pack.info());
       stage = Stage.stage(host, st, {
+        moleculeFrames: panels.moleculeFrames,
         covered:
           !!S.HanRoute.readLink(location.hash) ||
           [
+            '#world/plasma',
+            '#world/appearance',
+            '#world/glut3',
+            '#world/glut3/site',
+            '#world/glut3/density',
+            '#world/glut3/compare',
             '#world/home',
             '#world/compose',
             '#world/night',

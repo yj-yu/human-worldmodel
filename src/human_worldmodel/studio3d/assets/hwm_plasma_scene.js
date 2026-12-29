@@ -7,7 +7,7 @@
   const clamp = (v, a, b) => min(b, max(a, v));
   const molecule = () => ({ pitch: -0.8, yaw: 0.32, zoom: 1.14 });
   const volume = () => ({ pitch: 0.29, yaw: -0.49, zoom: 1 });
-  function create(canvas, update) {
+  function create(canvas, update, onFrame) {
     const state = {
       progress: 0,
       box: volume(),
@@ -88,7 +88,10 @@
     function frame(moving) {
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
-      if (w && h) render.draw(field, state, w, h, devicePixelRatio, moving);
+      if (w && h) {
+        render.draw(field, state, w, h, devicePixelRatio, moving);
+        onFrame?.();
+      }
     }
     function paint(now) {
       pending = 0;

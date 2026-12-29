@@ -795,8 +795,14 @@ for (const part of ref.parts.filter(p => arteries(p) || veins(p))) {
   assert.ok(arteries(part) !== veins(part) && combined(part) && pulmonary.has(part.key));
 }
 const skinId = REF_INDEX.length + lungs.length + 1;
-ref.tissue = Skin.buildSkinModel(skinId);
+ref.tissue = Skin.skinCatalog(skinId);
 assert.equal(ref.tissue.size, 12);
+const skinSurface = ref.tissue.get('skin-epidermis');
+const sweat = ref.tissue.get('skin-sweat');
+assert.equal(skinSurface.id, skinId);
+assert.equal(sweat.id, skinId + 7);
+assert.equal(sweat.ko, '에크린 땀샘');
+assert.equal(typeof Object.getOwnPropertyDescriptor(sweat, 'geometry').get, 'function');
 const renalStart = skinId + ref.tissue.size;
 ref.renal = AtlasRenderer.renalAtlas(renalStart);
 for (const [name,groups] of Object.entries(AnatomyBook.GROUPS)) {
@@ -891,6 +897,10 @@ for (const part of ref.tissue.values()) {
   assert.ok(part.skinStudy && part.id >= skinId);
   checkGeometry(part, part.geometry);
 }
+assert.equal(ref.tissue.get('skin-epidermis'), skinSurface);
+assert.equal(ref.tissue.get('skin-sweat'), sweat);
+assert.equal(Object.getOwnPropertyDescriptor(sweat, 'geometry').value, sweat.geometry);
+assert.equal(skinSurface.sheet.cols * skinSurface.sheet.rows > 1, true);
 const mobileSkin = Skin.buildSkinModel(skinId, true);
 // Frustum culling uses the contiguous solid ranges. A swapped winding
 // would make an outer wall disappear as soon as back faces are culled.
@@ -989,7 +999,6 @@ function checkLumen(part, solid, cols, ratio) {
     rings.push({ center, arc, r });
   }
 }
-const sweat = ref.tissue.get('skin-sweat');
 checkLumen(sweat, sweat.sections[0], 20);
 checkLumen(sweat, sweat.sections[2], 14);
 for (const [key, ratio] of [['skin-arteriole', .693], ['skin-venule', .81]]) {

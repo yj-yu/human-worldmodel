@@ -261,8 +261,8 @@
     const { t, name, ko } = st.l;
     const el = $('surface');
     const dialog = $('dialog');
-    // On a direct visit to the apartment the body is entirely behind
-    // the dialog. Keep its state live but defer the first draw and motion.
+    // A full-size dialog can cover the body on first load. Keep the simulation
+    // live but leave the body undrawn until the first reveal.
     let covered = actions.covered;
     const stride = S.WorldStride.create(host, st);
     const sequence = S.WorldSequence.create(host, st, actions);
@@ -783,21 +783,22 @@
       if (invisible) return;
       const pins = $('pins').children,
         lines = $('leaders').children;
+      // Update every trace before reading layout. Alternating offsets
+      // with writes to the SVG connectors forces a reflow per pin.
+      for (let j = 0; j < pins.length; j++) S.BodySparks.show(pins[j], st);
+      const bounds = Array.from(pins, (pin) => [pin.offsetWidth, pin.offsetHeight, pin.offsetLeft]);
       const lastY = [-100, -100];
       for (let j = 0; j < pins.length; j++) {
         const pin = pins[j],
           group = lines[j],
           side = Number(pin.dataset.side);
-        S.BodySparks.show(pin,st);
         const xyz =
           center(body.find(pin.dataset.anchor)) ||
           (walkPose
             ? rig.point(walkPose.bones.subarray(9 * 8, 10 * 8), [0.111, 0.657, 0.016])
             : [0.181, 0.657, 0.016]);
         const [targetX, targetY] = project(xyz);
-        const W = pin.offsetWidth,
-          H = pin.offsetHeight;
-        const left = pin.offsetLeft;
+        const [W, H, left] = bounds[j];
         const y = clip(
           Math.max(lastY[side] + H + 6, targetY + Number(pin.dataset.offset) * h),
           H / 2 + 50,
@@ -2083,7 +2084,9 @@
       makePins,
       info: () => ({
         ...body.info(),
-        frames: body.info().frames + gas.frames() + liver.frames() + tubule.frames(),
+        frames: body.info().frames + gas.frames() + liver.frames() + tubule.frames() + (actions.moleculeFrames?.() || 0),
+        bodyFrames: body.info().frames,
+        moleculeFrames: actions.moleculeFrames?.() || 0,
         paired: st.pair,
         tract: flow.info(),
         digest: digestion.info(),

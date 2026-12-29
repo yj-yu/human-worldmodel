@@ -5653,7 +5653,10 @@ def test_glut3_distances_contacts_and_plasma_roundtrip_offline(staged_page):
     page.goto(base + "#world/glut3/compare", wait_until="domcontentloaded")
     page.wait_for_selector("#opening", state="hidden")
     page.wait_for_selector('#g3-canvas[data-layout="1-2"]')
-    state = "__HWM_STUDIO_API__.world.diagnostics().minute"
+    stats = "__HWM_STUDIO_API__.world.diagnostics()"
+    assert page.evaluate(stats + ".bodyFrames") == 0
+    assert page.evaluate(stats + ".moleculeFrames") > 0
+    state = stats + ".minute"
     before = page.evaluate(state)
     requests = []
     page.on("request", lambda request: requests.append(request.url))
@@ -5704,6 +5707,10 @@ def test_glut3_distances_contacts_and_plasma_roundtrip_offline(staged_page):
     assert page.input_value("#pm-zoom") == "1000" and page.input_value("#pm-value") == "138.64"
     assert page.is_visible(".pm-panes")
     assert page.get_attribute('[data-pm="BGC"]', "aria-pressed") == "true"
+    assert page.evaluate(state) == before and not requests
+    assert page.evaluate(stats + ".bodyFrames") == 0
+    page.click('[data-w="dismiss"]:visible')
+    page.wait_for_function(stats + ".bodyFrames > 0")
     assert page.evaluate(state) == before and not requests
 
 

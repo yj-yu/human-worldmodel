@@ -1395,8 +1395,51 @@
     return byKey;
   }
 
+  // Search and lookup by ID only need the twelve records. Build the surfaces
+  // on the first request for geometry. Keep the original objects held by search.
+  function skinCatalog(startId) {
+    const parts = new Map();
+    function materialize() {
+      const built = buildSkinModel(startId);
+      for (const [key, row] of parts) {
+        const surface = built.get(key);
+        if (surface?.id !== row.id) throw Error('Skin catalog order');
+        // Replace the accessors with the original buffers and bounds. Hot
+        // triangle and section loops then read ordinary properties.
+        Object.defineProperties(row, Object.getOwnPropertyDescriptors(surface));
+      }
+    }
+    const fields = ['n', 'm', 'sections', 'bounds', 'splitBounds', 'detailBounds', 'geometry'];
+    for (const entry of skinEntries) {
+      const { key } = entry;
+      const part = {
+        ...entry,
+        id: startId + parts.size,
+        group: key,
+        skinStudy: true,
+        vertex: 0,
+        start: 0,
+        offset: layerOffsets[key.slice(5)] || [0, 0, 0],
+      };
+      const names = key === 'skin-epidermis' ? [...fields, 'sheet'] : fields;
+      for (const property of names) {
+        Object.defineProperty(part, property, {
+          enumerable: true,
+          configurable: true,
+          get() {
+            materialize();
+            return part[property];
+          },
+        });
+      }
+      parts.set(key, part);
+    }
+    return parts;
+  }
+
   studio.Skin = Object.freeze({
     buildSkinModel,
+    skinCatalog,
     buildEccrineBlock: (coarse = false) => buildSkinModel(0, coarse, true),
   });
 })(typeof window !== 'undefined' ? window : globalThis);

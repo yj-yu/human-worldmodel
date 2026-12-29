@@ -126,7 +126,7 @@
       lookupKey,
       choices = [],
       prevPair = 0;
-    const scene = R.scene(el('window'), t, pick);
+    const scene = R.scene(el('window'), t, pick, params.onFrame);
     const readout = () => {
       const points = H.selection(v),
         snap = points.length && !v.points?.length;

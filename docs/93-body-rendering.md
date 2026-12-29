@@ -4,6 +4,8 @@
 
 두 카메라의 고해상도 설정과 축척 계산은 [실시간 전신의 PNG 저장](111-motion-inspection.md)에 정리했다.
 
+[첫 화면을 여는 시간과 측정 방법](119-first-frame.md)을 별도로 기록했다.
+
 ## 어떤 방식으로 그리는가
 
 가속 WebGL 2에서는 각 표면 조각에 재질을 적용하고 여덟 계통을 깊이 순으로 합성한다. SwiftShader나 llvmpipe에서는 보이지 않는 조각에도 같은 처리를 반복하는 비용이 크다. 이 경우 일반 전신은 각 계통의 가장 앞쪽 삼각형을 먼저 결정하고, 남은 표면에만 [소프트웨어 재질](../src/human_worldmodel/studio3d/assets/hwm_body_finish.js)을 적용한다. WebGL 2가 막힌 브라우저도 같은 재질을 쓴다.

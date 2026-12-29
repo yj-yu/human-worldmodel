@@ -93,6 +93,8 @@
       pack = a.pack;
     const observedKeys = Object.keys(D.readingLimits);
     const presentKeys = (points) => observedKeys.filter((key) => points.some((p) => Object.hasOwn(p, key)));
+    let moleculeFrames = 0;
+    const onMoleculeFrame = () => ++moleculeFrames;
     let studies,
       studyViewer = null,
       home = null,
@@ -883,17 +885,19 @@
         show(k, t('소장 융모와 흡수', 'Intestinal villi and uptake'), S.AbsorptionLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-absorption-dialog');
         studyViewer = S.AbsorptionLab.create(dialog, l, st, opts);
-      } else if (['glut3-lab','glut3-site-lab','glut3-density-lab','glut3-pair-lab'].includes(k)) {
-        show(k,t('GLUT3 · 포도당 수송체','GLUT3 · Glucose transporter'), S.Glut3Lab.markup(l),'',true);
-        dialog.classList.add('w-region-dialog','g3-dialog');
-        const mode=k==='glut3-lab'?'whole':k==='glut3-pair-lab'?'pair':'pocket';
-        studyViewer=S.Glut3Lab.create(dialog.querySelector('#w-glut3'), l, save, () => open('plasma-lab'), {
-          mode, map:k==='glut3-density-lab'
+      } else if (['glut3-lab', 'glut3-site-lab', 'glut3-density-lab', 'glut3-pair-lab'].includes(k)) {
+        show(k, t('GLUT3 · 포도당 수송체', 'GLUT3 · Glucose transporter'), S.Glut3Lab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'g3-dialog');
+        const mode = k === 'glut3-lab' ? 'whole' : k === 'glut3-pair-lab' ? 'pair' : 'pocket';
+        studyViewer = S.Glut3Lab.create(dialog.querySelector('#w-glut3'), l, save, () => open('plasma-lab'), {
+          mode,
+          map: k === 'glut3-density-lab',
+          onFrame: onMoleculeFrame,
         });
       } else if (k === 'plasma-lab' || k === 'appearance-lab') {
         show(k, t('혈장 속 포도당', 'Glucose in plasma'), S.PlasmaLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'pm-dialog');
-        studyViewer = S.PlasmaLab.create(dialog, l, st, k === 'appearance-lab', save);
+        studyViewer = S.PlasmaLab.create(dialog, l, st, k === 'appearance-lab', save, onMoleculeFrame);
       } else if (k === 'pathway-lab') {
         show(k, t('포도당의 이동', 'Glucose pathways'), S.PathwayLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-pathway-dialog');
@@ -1496,7 +1500,10 @@
       }
     }
     const walking = () => (active === 'breaks-lab' ? studyViewer?.info() : null);
-    return { open, close, dismiss, command, refresh, packChange, file, input, error, walking };
+    return {
+      open, close, dismiss, command, refresh, packChange, file, input, error, walking,
+      moleculeFrames: () => moleculeFrames,
+    };
   }
   S.WorldPanels = Object.freeze({ create, csv, save });
 })(globalThis);

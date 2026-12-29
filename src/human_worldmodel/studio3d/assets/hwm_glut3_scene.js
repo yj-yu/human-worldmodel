@@ -47,7 +47,7 @@
     const span = v.mode === 'whole' ? 65 : v.mode === 'pair' ? 34 : 16;
     v.zoom = clamp(span / max(v.mode === 'whole' ? 22 : 8, 1.5 * gap), 0.45, 4);
   }
-  function scene(node, t, picked) {
+  function scene(node, t, picked, onFrame) {
     const hud = node.querySelector('#g3-canvas');
     const ctx = hud.getContext('2d');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -245,6 +245,7 @@
       hud.dataset.layout = flight ? 'zoom' : display.join('-');
       hud.dataset.device = panels[0].layer.dataset.device;
       hud.dataset.scale = (panels[0].c.scale / ratio).toFixed(4);
+      if (!photo) onFrame?.();
       hud.dataset.precision = photo ? 'print' : fast ? 'motion' : 'full';
       if (!photo && (flight || spin)) request();
     }

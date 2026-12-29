@@ -115,7 +115,7 @@
     </section>`;
   }
 
-  function create(dialog, { t, at }, st, review, save) {
+  function create(dialog, { t, at }, st, review, save, onFrame) {
     const q = (s) => dialog.querySelector(s),
       el = (k) => q('#pm-' + k),
       act = (k) => q('[data-pm="' + k + '"]'),
@@ -214,7 +214,7 @@
                 ),
       );
     }
-    const scene = S.PlasmaScene.create(el('canvas'), controls);
+    const scene = S.PlasmaScene.create(el('canvas'), controls, onFrame);
     const panes = document.createElement('div');
     panes.className = 'pm-panes';
     panes.setAttribute('role', 'group');
@@ -433,6 +433,7 @@
       archive = S.Glut3Lab.create(article, { t }, save, restore, {
         mode: detail ? 'pocket' : 'whole',
         form: detail && info.form === 'BGC' ? 1 : 0,
+        onFrame,
       });
       article.querySelector('[data-g3="' + article.dataset.mode + '"]').focus({ preventScroll: true });
     }
