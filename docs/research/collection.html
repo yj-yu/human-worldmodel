@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>두 번째 소변 검체의 양을 얼마나 잘 맞힐까 · Estimating a second urine collection</title>
+<style>
+:root{font:17px/1.57 Arial,'Noto Sans CJK KR',sans-serif;--ink:#163344;--muted:#4a6572;--rule:#c9dadc;--green:#006960;--rust:#af4819;--wash:#ebf5f3;background:#e6eeef;color:var(--ink)}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:var(--green);text-decoration-thickness:.07em;text-underline-offset:.17em}
+a:hover{color:var(--rust)}
+body>input{position:absolute;left:0;width:1px;height:1px;opacity:0}
+#kr:checked~article[lang=en],#en:checked~article[lang=ko]{display:none}
+nav,article{max-width:850px;margin:auto}
+nav,.folio,footer,.legend,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{padding:20px 4px}
+nav label{border-radius:6px;cursor:pointer;font-weight:600;padding:5px 12px}
+nav a{margin-right:auto;font-weight:600}
+#kr:checked~nav [for=kr],#en:checked~nav [for=en]{background:var(--green);color:#fff}
+#kr:focus-visible~nav [for=kr],#en:focus-visible~nav [for=en],a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+article[lang=ko]{word-break:keep-all;overflow-wrap:anywhere}
+section{background:#fff;border-radius:4px;margin:0 auto 28px;padding:38px clamp(22px,5vw,65px) 32px;box-shadow:0 6px 22px #193e4a0b}
+.folio,footer{font-size:.78rem;font-weight:600;color:var(--green)}
+.folio{padding-bottom:10px;border-bottom:2px solid var(--green);letter-spacing:.04em}
+footer{padding-top:10px;border-top:1px solid var(--rule);margin-top:1.5rem;color:var(--muted)}
+.folio span:last-child,footer span:last-child{white-space:nowrap}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(1.65rem,4.35vw,2.28rem);letter-spacing:-.04em;line-height:1.22;margin:1.1rem 0 .78rem;text-wrap:balance}
+h2{margin:1.45rem 0 .34rem;letter-spacing:-.02em;line-height:1.3;font-size:1.35rem}
+p{margin-top:.52rem}
+.lead{font-size:1.11rem;line-height:1.56;color:#274b5a}
+.formula,.note{margin:.85rem 0;background:var(--wash);padding:.62rem 1rem;border-left:3px solid var(--green)}
+.formula b{font:600 1.09rem/1.5 Georgia,serif;color:var(--green)}
+.formula p,.note p{margin:0}
+.legend{justify-content:center;font-weight:600;color:var(--green);font-size:.87rem;margin:.8rem auto 0;gap:2rem}
+.legend span:before{content:"";display:inline-block;width:23px;margin-right:6px;vertical-align:middle;border-top:3px solid}
+.legend span+span{color:var(--rust)}
+.legend span+span:before{border-top-style:dashed}
+.plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+svg{display:block;width:100%;height:auto}
+svg text{font:12px Arial,'Noto Sans CJK KR',sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+svg .axis{font-weight:600}
+.grid{stroke:var(--rule);stroke-width:1}
+.origin{stroke:var(--ink);stroke-width:1.2}
+.slow{color:var(--green)}
+.usual{color:var(--rust)}
+circle{fill:currentColor;stroke:white;stroke-width:1}
+.ci,.trace,.end{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+.end{stroke-width:1.25}
+.trace.usual{stroke-dasharray:6 3}
+.forest{width:min(100%,620px);margin:.55rem auto 0}
+.forest text{font-size:15px}
+figcaption,.sources{font-size:.85rem;color:var(--muted);line-height:1.46}
+figcaption{margin-top:.34rem}
+table{margin:1rem 0 .5rem;width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.4;font-variant-numeric:tabular-nums}
+caption{font-weight:600;text-align:left;margin-bottom:.5rem}
+td,th{text-align:right;padding:.36rem .4rem;border-bottom:1px solid var(--rule)}
+th:first-child{text-align:left}
+tbody th{font-weight:400}
+thead{color:var(--green);background:var(--wash)}
+td{white-space:nowrap}
+section:nth-child(2) tbody tr:nth-child(2) *{font-weight:600;color:var(--green)}
+.actions{justify-content:flex-start;flex-wrap:wrap;gap:1rem;font-size:.91rem;font-weight:600;margin-top:1.15rem}
+.sources p{margin:.22em 0}
+@media screen and (max-width:870px){nav{padding-inline:17px}section{box-shadow:none}}
+@media screen and (max-width:625px){
+ :root{font-size:16px}
+ section{padding:22px 16px}
+ .plots{grid-template-columns:1fr;margin:auto;max-width:368px}
+ h1{font-size:1.64rem}
+ .forest text{font-size:18px}
+ nav{font-size:.85rem;gap:4px}
+ nav label{padding-inline:6px}
+ table{font-size:clamp(11px,3.1vw,14px)}
+ th,td{padding:.38rem .16rem}
+ caption{font-size:.88rem}
+ .actions{gap:.6rem}
+ .folio,footer{font-size:.74rem}
+}
+@page{size:A4;margin:15mm 17mm}
+@media print {
+ :root{font-size:10.8pt;line-height:1.43;background:#fff;print-color-adjust:exact}
+ nav,body>input{display:none}
+ section{min-height:262mm;border-radius:0;padding:0;margin:0;box-shadow:none;display:flex;flex-direction:column;break-after:page}
+ section:last-child{break-after:auto}
+ h1{font-size:22pt;margin:.85rem 0 .55rem}
+ h2{font-size:14pt;margin-top:1rem}
+ section:first-child p{line-height:1.53}
+ .lead{font-size:11.4pt;line-height:1.43}
+ .formula,.note{margin:.6rem 0}
+ .forest{max-width:550px}
+ .sources{margin-bottom:1rem}
+ .legend{margin:.4rem 0 0}
+ footer{margin-top:auto}
+ .actions{margin-bottom:1rem}
+}
+
+.plots{align-items:start}
+.key{display:flex;gap:.4rem 1.2rem;justify-content:center;flex-wrap:wrap;margin:.4rem 0;font-size:.94rem;font-weight:600}
+.key span:before{content:"";display:inline-block;background:currentColor;width:.6rem;height:.6rem;margin-right:.35rem;border-radius:2px}
+figure{margin:1rem 0}
+section .actions{margin:.85rem 0;flex-wrap:wrap}
+td,th{padding:.42rem .36rem}
+th{overflow-wrap:anywhere}
+section:last-child .sources{margin:.48rem 0}
+@media screen and (max-width:720px){
+ section{padding:22px 14px}
+ .plots{grid-template-columns:auto;max-width:460px;margin-inline:auto;gap:.8rem}
+ table{font-size:clamp(.72rem,2.75vw,.89rem)}
+ tbody :is(td,th),thead th{padding:.36rem .17rem}
+ section:is(:nth-child(2),:nth-child(3)) table{display:block;overflow-x:auto;max-width:100%;font-size:.83rem}
+ .key{gap:5px 10px;font-size:.82rem}
+ .actions{overflow-wrap:anywhere}
+}
+@media print{
+ .plots{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ section h2:first-of-type{margin-top:1.05rem}
+ figure{margin:.72rem 0}
+ .key{font-size:.86rem}
+ td,th{padding:.29rem .35rem}
+ table{margin-top:.72rem}
+ section .actions{gap:3px 9px;margin:.68rem 0}
+ section:last-child .sources{font-size:10pt;margin-bottom:.5rem}
+}
+
+section{scroll-margin-top:76px}
+.plots{grid-template-columns:minmax(0,1fr)}
+.plots svg{margin:auto}
+.caption{font-size:.87rem;line-height:1.48;color:var(--muted)}
+.sources li{margin:.14rem 0;line-height:1.36}
+.sources a{font-weight:500}
+ol.sources{padding-left:1.4rem;margin-bottom:0}
+td,th{padding:.33rem .32rem}
+h2{margin-top:1.12rem}
+.actions{margin:.9rem 0 .3rem;gap:.36rem 1.1rem}
+section:nth-child(2) tbody tr:nth-child(2) *{color:inherit;font-weight:400}
+section:nth-child(4) tbody tr:nth-child(3) *{color:var(--green);font-weight:600}
+.tabwrap{overflow-x:auto;max-width:100%;min-width:0}
+@media screen and (max-width:720px){
+ section{padding:22px 14px}
+ section:is(:nth-child(2),:nth-child(3)) table{display:table;font-size:.79rem}
+ .folio,footer{letter-spacing:0;font-size:.73rem}
+}
+@media print{
+ :root{font-size:11.6pt;line-height:1.52}
+ h1{font-size:23pt;margin:1rem 0 .72rem}
+ h2{font-size:15.5pt;margin:1.2rem 0 .4rem}
+ .lead{font-size:12.3pt;line-height:1.5}
+ .plots{grid-template-columns:minmax(0,1fr)}
+ .plots svg{max-height:65mm}
+ .caption{font-size:.9rem}
+ .sources li{margin:.19rem 0;line-height:1.39}
+ section:last-child .sources{font-size:10.9pt}
+ .tabwrap{flex-shrink:0;overflow:visible}
+ section .actions{margin:.9rem 0}
+ .formula,.note{margin:.96rem 0}
+}
+</style></head>
+<body>
+<input type="radio" id="kr" name="edition" checked>
+<input type="radio" id="en" name="edition">
+<nav><a href="./">← HWM Research</a><label for="kr">한국어</label><label for="en" lang="en">English</label></nav>
+<article lang="ko"><section id="finding"><div class="folio"><span>HWM / 45 · NHANES</span><span>핵심 결과</span></div><h1>첫 검체 기록이 두 번째 소변량 예측에 얼마나 도움이 될까?</h1>
+<p class="lead">두 번째 채취까지 걸린 시간과 첫 검체량을 아는 상황에서, 첫 채취 전 배뇨 시각을 물어보면 오차가 줄어들까? 미국 NHANES 참가자 중 두 번 채취한 성인의 기록으로 비교했다.</p>
+<p class="">이후 조사에서 확보한 1,134쌍에서 평균 절대오차는 69.135 mL에서 68.401 mL로 줄었다. 감소 폭은 미리 정한 2 mL에 미치지 못했다.</p>
+<figure><div class="plots"><svg viewBox="0 0 644 200" role="img" aria-label="목표와 실제 오차 변화"><path d="M109.8 32L109.8 132" stroke="#bd5227" stroke-width="1.5"/><text x="109.8" y="155" style="fill:#bd5227;font-size:15px;text-anchor:middle;font-weight:400">−2</text><path d="M315.8 125L315.8 132" stroke="#577184" stroke-width="1.5"/><text x="315.8" y="155" style="fill:#577184;font-size:15px;text-anchor:middle;font-weight:400">−1</text><path d="M521.8 32L521.8 132" stroke="#577184" stroke-width="1.5"/><text x="521.8" y="155" style="fill:#577184;font-size:15px;text-anchor:middle;font-weight:400">0</text><text x="109.8" y="20" style="fill:#bd5227;font-size:15px;text-anchor:middle;font-weight:640">목표</text><text x="521.8" y="20" style="fill:#577184;font-size:15px;text-anchor:middle;font-weight:400">같은 오차</text><path d="M295.505 77L295.505 97" stroke="#04796e" stroke-width="3"/><text x="295.505" y="122" style="fill:#04796e;font-size:14px;text-anchor:middle;font-weight:400">−1.099</text><path d="M443.792 77L443.792 97" stroke="#04796e" stroke-width="3"/><text x="443.792" y="122" style="fill:#04796e;font-size:14px;text-anchor:middle;font-weight:400">−0.379</text><path d="M295.505 87L443.792 87" stroke="#04796e" stroke-width="4"/><circle cx="370.585898172" cy="87" r="8" fill="#17384e"/><text x="370.586" y="65" style="fill:#17384e;font-size:19px;text-anchor:middle;font-weight:670">−0.734</text><text x="602" y="155" style="fill:#577184;font-size:14px;text-anchor:middle;font-weight:400">mL</text><text x="129" y="59" style="fill:#04796e;font-size:14px;text-anchor:start;font-weight:400">오차 감소</text><path d="M28 70L223 70" stroke="#04796e" stroke-width="1"/><path d="M28 70L36 65" stroke="#04796e" stroke-width="1"/><path d="M28 70L36 75" stroke="#04796e" stroke-width="1"/><text x="326" y="188" style="fill:#577184;font-size:16px;text-anchor:middle;font-weight:400">첫 간격을 더한 뒤 평균 절대오차의 변화</text></svg></div><figcaption>그림 1. 검은 점은 두 방법의 차이, 가로선은 조사구를 다시 뽑아 얻은 가운데 95% 범위다. 첫 간격을 더한 모델의 오차에서 기준 모델의 오차를 뺐다.</figcaption></figure>
+<h2>첫 유량을 그대로 쓰면 오차가 커졌다</h2>
+<p class="">첫 검체량을 첫 간격으로 나눠 다음 구간에 그대로 적용하면 오차는 78.30 mL였다. 같은 간격에 0.8 mL/분을 쓰면 65.38 mL였다. 첫 검체가 부족했을 때 다시 채취하는 절차가 이 차이에 영향을 줄 수 있다.</p>
+<p class="note">목표는 두 번째 컵에 모인 양이다. 개인의 콩팥 기능, 다음 배뇨 시각, 요당 농도를 예측할 수 있는 자료는 아니다.</p>
+<div class="actions"><a href="../#world/jets/study">검체 연구 열기</a><a href="../#world/jets">요관과 방광</a></div><footer><span>연구 초안 · 동료평가 전</span><span>01 / 08</span></footer></section>
+<section id="sample"><div class="folio"><span>HWM / 45 · NHANES</span><span>자료 선별</span></div><h1>검체를 두 번 낸 사람은 누구인가?</h1>
+<p class="lead">처음 채취한 양이 부족하면 검사센터에서 추가 채취를 요청할 수 있다. 여러 번 채취한 사람은 전체 검진 참여자 중 일부다. 이 선택 과정은 어떤 예측 방법이 유리한지에 영향을 준다.</p>
+<figure><div class="plots"><svg viewBox="0 0 620 108" role="img" aria-label="두 번의 시간 간격"><path d="M65 61L315 61" stroke="#385d9d" stroke-width="3"/><circle cx="65" cy="61" r="6" fill="#17384e"/><text x="65" y="32" style="fill:#17384e;font-size:15px;text-anchor:middle;font-weight:640">직전 배뇨</text><text x="185" y="93" style="fill:#385d9d;font-size:15px;text-anchor:middle;font-weight:400">기억에 의존한 T</text><path d="M315 61L553 61" stroke="#04796e" stroke-width="3"/><circle cx="315" cy="61" r="6" fill="#17384e"/><text x="315" y="32" style="fill:#17384e;font-size:15px;text-anchor:middle;font-weight:640">첫 검체 V</text><text x="435" y="93" style="fill:#04796e;font-size:15px;text-anchor:middle;font-weight:400">센터에서 측정한 W</text><circle cx="553" cy="61" r="6" fill="#17384e"/><text x="553" y="32" style="fill:#17384e;font-size:15px;text-anchor:middle;font-weight:640">둘째 검체 Y</text></svg></div><figcaption>그림 2. 첫 간격 T는 검진 전 마지막으로 소변을 본 시각을 기억해 답한 값에 의존한다. 둘째 간격 W는 두 번째 시도 때 알 수 있다.</figcaption></figure>
+<div class="tabwrap"><table><caption>표 1. 다섯 조사 기간에 포함된 쌍</caption><thead><tr><th scope="col">조사</th><th scope="col">역할</th><th scope="col">성인</th><th scope="col">포함</th><th scope="col">비율</th></tr></thead><tbody><tr><th scope="row">2009–10</th><td>훈련</td><td>6,360</td><td>853</td><td>13.4%</td></tr>
+<tr><th scope="row">2011–12</th><td>훈련</td><td>5,615</td><td>940</td><td>16.7%</td></tr>
+<tr><th scope="row">2013–14</th><td>훈련</td><td>5,924</td><td>1,332</td><td>22.5%</td></tr>
+<tr><th scope="row">2015–16</th><td>보정</td><td>5,735</td><td>890</td><td>15.5%</td></tr>
+<tr><th scope="row">2017–20</th><td>평가</td><td>8,965</td><td>1,134</td><td>12.6%</td></tr>
+</tbody></table></div>
+<p class="caption">성인은 만 18세 이상이며 검진 가중치가 양수인 사람이다. 마지막 조사는 2017년부터 2020년 3월까지다. 중복되는 2017–18년 자료를 다시 넣지 않았다.</p>
+<h2>한 사람당 첫 두 번만 사용했다</h2>
+<p class="">조사별로 참여자 번호의 중복을 확인한 뒤 DEMO와 UCFLOW를 연결했다. 첫 검체량과 두 간격이 모두 양수여야 한다. 두 번째 양은 0도 포함하되 결측과 구분했다. 마지막 조사에서 8,965명 중 1,321명은 첫 시도 자료로 제외됐고 6,510명은 다음 조건에서 빠졌다.</p>
+<p class="caption">합쳐진 검체의 분석 농도, 반올림한 유량, 세 번째 시도는 쓰지 않았다. 첫 양이 0인 별도 집단은 매 기간 20명 미만이라 결과를 싣지 않았다.</p><footer><span>연구 초안 · 동료평가 전</span><span>02 / 08</span></footer></section>
+<section id="protocol"><div class="folio"><span>HWM / 45 · NHANES</span><span>분석 계획</span></div><h1>첫 채취 전 간격만 더해 비교했다</h1>
+<p class="lead">처음 모은 양 V와 두 번째 검체량 Y의 단위는 mL다. T와 W는 분 단위다. 모든 예측식은 W를 알고 있어야 쓸 수 있다. 두 번째 채취까지 얼마나 기다릴지는 이 연구의 예측 대상이 아니다.</p>
+<div class="tabwrap"><table><caption>표 2. 위에서 아래로 변수를 추가한다</caption><thead><tr><th scope="col">방식</th><th scope="col">상수항 외에 추가하는 변수</th></tr></thead><tbody><tr><th scope="row">둘째 간격</th><td>W / 60, ln(W / 60)</td></tr>
+<tr><th scope="row">간격과 첫 양</th><td>+ ln(1 + V), V / 100</td></tr>
+<tr><th scope="row">두 간격과 첫 양</th><td>+ ln(T / 60)</td></tr>
+</tbody></table></div>
+<p class="">앞 세 기간을 합친 3,125쌍으로 각 열을 평균 0, 표준편차 1로 바꿨다. 절편을 제외한 계수 제곱합에 0.01을 곱해 평균제곱오차에 더한 뒤 최소화했다. 음수 예측은 0으로 바꿨다.</p>
+<h2>참고 기준 네 가지</h2>
+<p class="">둘째 간격 W에 다음 네 유량을 각각 곱했다. 모형의 기본값 0.8, 훈련 자료에서 Y/W의 중앙값 0.7821, 첫 유량 V/T, 첫 유량을 0.2~3 mL/분으로 제한한 값이다.</p>
+<h2>어떤 차이를 의미 있게 볼까?</h2>
+<p class="">주 비교량 Δ는 두 간격을 쓴 모델의 절대오차에서 첫 양과 둘째 간격만 쓴 모델의 절대오차를 뺀 뒤 모든 쌍에 같은 가중치를 주어 평균한 값이다.</p>
+<p class="note">보정 기간에도 감소하고, 최종 기간에는 2 mL 이상 감소하며, 조사구 재표집 범위의 상한이 0보다 작아야 했다. 2 mL는 개발 목표다. 임상적 중요성을 뜻하지 않는다.</p>
+<p class="caption">쌍별 자료를 추출하기 전 저장소에 계획을 기록했다. 그 전에 마지막 조사 자료의 전체 유량 요약치는 확인했다. 외부 사전등록은 하지 않았다.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/9e06deb306ef18b97095ffe9f60c2b6f1ace9bf7/tools/evidence/SECOND_COLLECTION_PROTOCOL.md">고정한 계획</a><a href="https://github.com/yj-yu/human-worldmodel/blob/baa445fb5566ad025381045ee59447c2912ac165/tools/evidence/second_collection.py">분석 코드</a></div><footer><span>연구 초안 · 동료평가 전</span><span>03 / 08</span></footer></section>
+<section id="scores"><div class="folio"><span>HWM / 45 · NHANES</span><span>오차와 구간</span></div><h1>오차 기준에 따라 순위가 달랐다</h1>
+<p class="lead">최종 평가에서 둘째 검체량의 중앙값은 81 mL, 평균은 110.84 mL였다. 두 간격을 쓴 회귀식은 제곱오차에서 유리했다. 절대오차로 보면 고정 유량 두 가지가 더 낮았다.</p>
+<div class="tabwrap"><table><caption>표 3. 최종 1,134쌍에서 비교한 오차 (mL)</caption><thead><tr><th scope="col">방식</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">편향</th><th scope="col">중앙값</th></tr></thead><tbody><tr><th scope="row">둘째 간격</th><td>70.89</td><td>86.22</td><td>9.23</td><td>62.91</td></tr>
+<tr><th scope="row">간격과 첫 양</th><td>69.14</td><td>84.64</td><td>7.08</td><td>61.36</td></tr>
+<tr><th scope="row">두 간격과 첫 양</th><td>68.40</td><td>84.09</td><td>6.08</td><td>59.92</td></tr>
+<tr><th scope="row">0.8 mL/min</th><td>65.38</td><td>90.06</td><td>−20.12</td><td>46.80</td></tr>
+<tr><th scope="row">중앙 유량</th><td>65.09</td><td>90.40</td><td>−22.15</td><td>45.43</td></tr>
+<tr><th scope="row">첫 유량 유지</th><td>78.30</td><td>112.23</td><td>−72.98</td><td>46.24</td></tr>
+<tr><th scope="row">첫 유량 제한</th><td>75.82</td><td>110.34</td><td>−70.15</td><td>42.61</td></tr>
+</tbody></table></div>
+<p class="caption">MAE와 중앙값은 각각 절대오차의 평균과 중앙값이다. RMSE는 제곱오차 평균의 제곱근이다. 편향은 예측값에서 관찰값을 뺀 평균이다.</p>
+<h2>80% 구간은 넓었다</h2>
+<p class="">2015–16년 890개의 절대오차를 방법별로 정렬했다. 713번째 값을 반폭으로 사용해 예측값 양쪽에 더하고 빼고, 구간 하한을 최소 0으로 제한했다.</p>
+<div class="tabwrap"><table><caption>표 4. 보정 반폭과 평가 구간 (mL)</caption><thead><tr><th scope="col">방식</th><th scope="col">반폭</th><th scope="col">평균 폭</th><th scope="col">포함률</th></tr></thead><tbody><tr><th scope="row">둘째 간격</th><td>93.13</td><td>185.2</td><td>78.7%</td></tr>
+<tr><th scope="row">간격과 첫 양</th><td>92.79</td><td>183.5</td><td>80.2%</td></tr>
+<tr><th scope="row">두 간격과 첫 양</th><td>92.75</td><td>183.0</td><td>80.3%</td></tr>
+<tr><th scope="row">0.8 mL/min</th><td>100.20</td><td>182.8</td><td>80.1%</td></tr>
+<tr><th scope="row">중앙 유량</th><td>101.60</td><td>183.6</td><td>80.1%</td></tr>
+<tr><th scope="row">첫 유량 유지</th><td>144.86</td><td>182.6</td><td>81.4%</td></tr>
+<tr><th scope="row">첫 유량 제한</th><td>141.20</td><td>181.7</td><td>81.3%</td></tr>
+</tbody></table></div>
+<p class="caption">시기별 분포가 같다는 보장은 없다. 전체 포함률은 특정 사람이나 특정 간격에서의 확률을 뜻하지 않는다.</p><footer><span>연구 초안 · 동료평가 전</span><span>04 / 08</span></footer></section>
+<section id="stability"><div class="folio"><span>HWM / 45 · NHANES</span><span>민감도</span></div><h1>얼마나 자주, 얼마나 많이 나아졌나?</h1>
+<p class="lead">절대오차가 줄어든 사람은 608명(53.6%)이었다. 동률은 없었다. 둘째 간격이 60분 미만인 소집단에서는 두 방식의 평균 차이가 0에 가까웠다.</p>
+<div class="tabwrap"><table><caption>표 5. 첫 간격을 추가했을 때의 차이</caption><thead><tr><th scope="col">비교 집단</th><th scope="col">n</th><th scope="col">Δ MAE (mL)</th></tr></thead><tbody><tr><th scope="row">2015–16 보정</th><td>890</td><td>−0.456</td></tr>
+<tr><th scope="row">2017–20 평가</th><td>1,134</td><td>−0.734</td></tr>
+<tr><th scope="row">두 간격 모두 15분 이상</th><td>1,131</td><td>−0.727</td></tr>
+<tr><th scope="row">W < 60 min</th><td>92</td><td>0.041</td></tr>
+<tr><th scope="row">60 ≤ W < 120 min</th><td>535</td><td>−0.763</td></tr>
+<tr><th scope="row">W ≥ 120 min</th><td>507</td><td>−0.844</td></tr>
+</tbody></table></div>
+<p class="">평가 자료의 둘째 검체량은 모두 양수였다. 검진 가중치를 적용한 차이는 −0.313 mL였다. 간격별 비교는 기술 통계로, 재검을 받은 사람 밖으로 해석을 넓힐 수 없다.</p>
+<figure><div class="plots"><svg viewBox="0 0 620 68" role="img" aria-label="절대오차가 줄어든 사람과 늘어난 사람"><rect x="20" y="13" width="308.97" height="21" rx="3" fill="#04796e"/><rect x="332.97" y="13" width="267.03" height="21" rx="3" fill="#385d9d"/><text x="20" y="57" style="fill:#04796e;font-size:16px;text-anchor:start;font-weight:620">오차 감소 · 608</text><text x="600" y="57" style="fill:#385d9d;font-size:16px;text-anchor:end;font-weight:620">오차 증가 · 526</text></svg></div><figcaption>그림 3. 같은 사람의 두 절대오차를 비교했다. 오른쪽은 첫 간격을 넣었을 때 더 큰 오차를 보인 참가자 수다.</figcaption></figure>
+<h2>조사구를 다시 뽑은 5,000회 비교</h2>
+<p class="">모델을 고정하고 공개 조사자료의 가려진 조사구 49개를 24개 층 안에서 다시 뽑았다. 성인 검진 참여자는 있지만 분석에 쓸 쌍이 없는 조사구도 추출 대상에 넣었다.</p>
+<p class="">조사구가 m개인 층마다 m−1개를 복원추출하고 각 합계와 인원수에 m/(m−1)을 곱했다. 한 개뿐이면 그대로 두었다. 전체 차이 합계를 전체 인원수로 나눴다.</p>
+<p class="note">가운데 95% 범위는 −1.099~−0.379 mL였다. 조사구 구성에 따른 변화만 반영한다. 학습의 불확실성과 검체를 반복 채취하게 된 이유는 포함하지 않는다.</p><footer><span>연구 초안 · 동료평가 전</span><span>05 / 08</span></footer></section>
+<section id="exploration"><div class="folio"><span>HWM / 45 · NHANES</span><span>사후 탐색</span></div><h1>절대오차로 학습하면 무엇이 달라질까?</h1>
+<p class="lead">주 평가 결과를 확인한 뒤, 같은 입력 열과 훈련 대상을 두고 절대오차를 최소화하는 중앙값 회귀를 추가했다. 동시에 규제도 없앴으므로 손실 함수 하나의 효과를 분리할 수 없다.</p>
+<figure><div class="plots"><svg viewBox="0 0 604 280" role="img" aria-label="두 오차의 비교"><path d="M76 29L76 222" stroke="#cbdde3" stroke-width="1"/><text x="76" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">60</text><path d="M186 29L186 222" stroke="#cbdde3" stroke-width="1"/><text x="186" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">65</text><path d="M296 29L296 222" stroke="#cbdde3" stroke-width="1"/><text x="296" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">70</text><path d="M406 29L406 222" stroke="#cbdde3" stroke-width="1"/><text x="406" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">75</text><path d="M516 29L516 222" stroke="#cbdde3" stroke-width="1"/><text x="516" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">80</text><path d="M76 222L549 222" stroke="#cbdde3" stroke-width="1"/><text x="61" y="226" style="fill:#577184;font-size:13px;text-anchor:end;font-weight:400">80</text><path d="M76 160L549 160" stroke="#cbdde3" stroke-width="1"/><text x="61" y="164" style="fill:#577184;font-size:13px;text-anchor:end;font-weight:400">90</text><path d="M76 98L549 98" stroke="#cbdde3" stroke-width="1"/><text x="61" y="102" style="fill:#577184;font-size:13px;text-anchor:end;font-weight:400">100</text><path d="M76 36L549 36" stroke="#cbdde3" stroke-width="1"/><text x="61" y="40" style="fill:#577184;font-size:13px;text-anchor:end;font-weight:400">110</text><text x="74" y="16" style="fill:#577184;font-size:14px;text-anchor:start;font-weight:400">RMSE (mL)</text><text x="310" y="272" style="fill:#577184;font-size:14px;text-anchor:middle;font-weight:400">MAE (mL)</text><circle cx="260.82325250400004" cy="196.64193852700004" r="5.6" stroke="white" fill="#04796e"/><text x="268.823" y="186.642" style="fill:#04796e;font-size:14px;text-anchor:start;font-weight:610">두 간격과 첫 양</text><circle cx="194.3421516860001" cy="159.6310961932" r="5.6" stroke="white" fill="#385d9d"/><text x="202.342" y="150.631" style="fill:#385d9d;font-size:14px;text-anchor:start;font-weight:610">0.8 mL/min</text><circle cx="478.59535417199993" cy="22.20055791699997" r="5.6" stroke="white" fill="#bd5227"/><text x="468.595" y="28.2006" style="fill:#bd5227;font-size:14px;text-anchor:end;font-weight:610">첫 유량 유지</text><circle cx="116.224448" cy="171.87242774620003" r="5.6" stroke="white" fill="#17384e"/><text x="123.224" y="193.872" style="fill:#17384e;font-size:14px;text-anchor:start;font-weight:610">탐색적 중앙값</text></svg></div><figcaption>그림 4. 왼쪽일수록 평균 절대오차, 아래일수록 평균제곱근오차가 작다. 검은 점은 결과를 본 뒤 추가한 모델이다.</figcaption></figure>
+<div class="tabwrap"><table><caption>표 6. 같은 평가 자료에서 탐색한 값 (mL)</caption><thead><tr><th scope="col">중앙값 회귀</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">편향</th></tr></thead><tbody><tr><th scope="row">둘째 간격</th><td>64.12</td><td>89.40</td><td>−23.24</td></tr>
+<tr><th scope="row">간격과 첫 양</th><td>62.35</td><td>88.28</td><td>−25.06</td></tr>
+<tr><th scope="row">두 간격과 첫 양</th><td>61.83</td><td>88.09</td><td>−25.87</td></tr>
+</tbody></table></div>
+<p class="">두 간격과 첫 양을 쓴 중앙값 회귀의 평균 절대오차는 61.83 mL였다. 그러나 평균적으로 25.87 mL 적게 추정했다. 전형적인 오차를 줄이면서 총량을 과소평가할 수 있다.</p>
+<p class="note">다음 연구에서는 목표가 개인별 절대오차인지 총량인지 먼저 정하고, 손실과 규제를 따로 바꿔 새 자료에서 검증해야 한다. 이번 결과로 기본 모형을 바꾸지 않았다.</p><footer><span>연구 초안 · 동료평가 전</span><span>06 / 08</span></footer></section>
+<section id="anatomy"><div class="folio"><span>HWM / 45 · NHANES</span><span>인체 모형</span></div><h1>컵 하나로는 두 요관을 구분할 수 없다</h1>
+<p class="lead">검체량은 여러 과정의 합이다. 같은 양이 방광에 쌓였더라도 왼쪽과 오른쪽에서 언제 얼마나 들어왔는지는 다를 수 있다. 아래 장면은 이러한 한계를 보여주는 별도 모의실험이다.</p>
+<h2>한 시점에 남은 양</h2>
+<p class="">하루 모형에서 분마다 생성된 소변(mL)과 포도당(mg)을 같은 비율로 양쪽에 나눈다. 기다리는 양, 이동 중인 양, 방광에 섞인 양, 배출한 양을 따로 기록한다. 배뇨와 유입이 같은 순간이면 먼저 섞는다.</p>
+<p class="formula">시작량 + 생성량 = 대기량 + 이동량 + 방광 잔량 + 누적 배출량</p>
+<figure><div class="plots"><svg viewBox="0 0 620 128" role="img" aria-label="각각 50초마다 반복되는 두 분출"><path d="M85 55L581 55" stroke="#cbdde3" stroke-width="1"/><text x="72" y="52" style="fill:#04796e;font-size:16px;text-anchor:end;font-weight:625">좌</text><path d="M93.75 55 Q105 -17 116.25 55Z" fill="#04796e" /><text x="105" y="14" style="fill:#04796e;font-size:14px;text-anchor:middle;font-weight:400">0 s</text><path d="M543.75 55 Q555 -17 566.25 55Z" fill="#04796e" /><text x="555" y="14" style="fill:#04796e;font-size:14px;text-anchor:middle;font-weight:400">50 s</text><path d="M85 115L581 115" stroke="#cbdde3" stroke-width="1"/><text x="72" y="112" style="fill:#385d9d;font-size:16px;text-anchor:end;font-weight:625">우</text><path d="M318.75 115 Q330 43 341.25 115Z" fill="#385d9d" /><text x="330" y="74" style="fill:#385d9d;font-size:14px;text-anchor:middle;font-weight:400">25 s</text></svg></div><figcaption>그림 5. 기본 시계에서 왼쪽 정점은 0초와 50초, 오른쪽 정점은 25초다. 각 분출은 2.5초간 이어진다.</figcaption></figure>
+<h2>분출 관찰값을 어떻게 썼나?</h2>
+<p class="">Matsuda 등의 초록은 일상 조건에서 성인 남성의 왼쪽 분출 빈도를 분당 1.2회, 지속 시간을 2.5초로 보고했다. 양쪽을 50초마다 분출시키고 시작을 25초 어긋나게 한 것은 설계 선택이다. 실제 간격은 가변적이다.</p>
+<p class="">BodyParts3D 표면에서 뽑은 요관 줄기와 별도로 방광 바닥의 두 구멍을 만들었다. 구멍과 방광목을 나타내는 점 사이는 25 mm다. 끝 연결부와 물줄기는 추정 형상이다. 20 cm/s는 출구 부근을 그릴 때만 쓴다.</p>
+<p class="note">예시의 탄수화물 300 g은 비교 범위인 160 g을 넘는다. 위상 64쌍을 바꾸면 80분 시점의 농도 범위는 5.971~5.979 mg/dL다. 이는 알고리즘의 민감도이며 사람의 예측 구간이 아니다.</p>
+<div class="actions"><a href="../#world/jets/grid">위상 비교</a><a href="https://github.com/yj-yu/human-worldmodel/blob/14452ed68b281fdedd6ab8a8f302e0949030bbf4/tools/evidence/JETS.md">형상과 유량 가정</a><a href="https://creativecommons.org/licenses/by/4.0/">BodyParts3D 4.0 © DBCLS · CC BY 4.0</a></div><footer><span>연구 초안 · 동료평가 전</span><span>07 / 08</span></footer></section>
+<section id="sources"><div class="folio"><span>HWM / 45 · NHANES</span><span>출처와 재현</span></div><h1>공개 파일에서 다시 계산하기</h1>
+<p class="">NCHS의 공개 NHANES 자료만 사용했다. 요량과 간격은 UCFLOW의 URXVOL1, URXVOL2, URDTIME1, URDTIME2다. 같은 시기 DEMO에서 연령, 가중치와 조사 설계 변수를 가져왔다.</p>
+<ol class="sources"><li>2009–10 &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2009/DataFiles/DEMO_F.htm">DEMO_F</a> &nbsp; · &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2009/DataFiles/UCFLOW_F.htm">UCFLOW_F</a></li><li>2011–12 &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/DEMO_G.htm">DEMO_G</a> &nbsp; · &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/UCFLOW_G.htm">UCFLOW_G</a></li><li>2013–14 &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/DEMO_H.htm">DEMO_H</a> &nbsp; · &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/UCFLOW_H.htm">UCFLOW_H</a></li><li>2015–16 &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2015/DataFiles/DEMO_I.htm">DEMO_I</a> &nbsp; · &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2015/DataFiles/UCFLOW_I.htm">UCFLOW_I</a></li><li>2017–20 &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_DEMO.htm">P_DEMO</a> &nbsp; · &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_UCFLOW.htm">P_UCFLOW</a></li></ol>
+<div class="actions"><a href="https://wwwn.cdc.gov/nchs/data/nhanes/public/2015/manuals/2016_MEC_Laboratory_Procedures_Manual.pdf">2016 검사실 절차서 4장</a><a href="https://github.com/yj-yu/human-worldmodel/blob/baa445fb5566ad025381045ee59447c2912ac165/tools/evidence/second_collection_data.py">자료 구성과 파일 해시</a></div>
+<h2>확인한 문헌</h2>
+<p class="caption">모형의 시간과 형상에 참고한 논문 초록이다. 검체량 예측의 근거 자료는 위의 NHANES다.</p>
+<ol class="sources"><li><a href="https://pubmed.ncbi.nlm.nih.gov/8564739/">Matsuda et al. (1995)</a> · 빈도와 지속 시간</li><li><a href="https://pubmed.ncbi.nlm.nih.gov/1566665/">Cox et al. (1992)</a> · 수분 섭취 후 간격</li><li><a href="https://pubmed.ncbi.nlm.nih.gov/23657614/">Hwang et al. (2013)</a> · 방광목과 요관구의 거리</li><li><a href="https://pubmed.ncbi.nlm.nih.gov/6484981/">Morita et al. (1984)</a> · 벽 안의 기능적 길이</li><li><a href="https://pubmed.ncbi.nlm.nih.gov/9717544/">Catalano (1998)</a> · 분출 방향</li></ol>
+<h2>같은 계산의 세 가지 확인</h2>
+<p class="">열 개 파일의 해시를 확인하고, 다섯 조사 기간에서 분석 결과를 재생성한다. 별도로 브라우저 계수로 계산한 예측 11,340개를 대조한다. 마지막으로 훈련 연도와 규제를 바꾼 36개 적합을 독립 계산과 비교한다.</p>
+<p class="caption">기기에서 재학습할 때는 훈련 시기별 7 × 7 행렬만 합친다. 2015–16년 행렬은 원출력의 제곱오차 계산에만 쓴다. 최종 평가 자료는 계수 변경에 사용할 수 없다.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/5ad6246af10fc29da8bb09d1d61712789113aa7b/tools/evidence/SECOND_COLLECTION.md">재현 명령</a><a href="https://github.com/yj-yu/human-worldmodel/blob/baa445fb5566ad025381045ee59447c2912ac165/tools/evidence/second_collection_results.json">주 결과</a><a href="https://github.com/yj-yu/human-worldmodel/blob/baa445fb5566ad025381045ee59447c2912ac165/tools/evidence/second_collection_median.json">사후 탐색</a><a href="https://github.com/yj-yu/human-worldmodel/blob/5ad6246af10fc29da8bb09d1d61712789113aa7b/tools/evidence/collection_browser.py">브라우저 대조</a><a href="./">연구 목록</a></div><footer><span>연구 초안 · 동료평가 전</span><span>08 / 08</span></footer></section></article>
+<article lang="en"><section id="en-finding"><div class="folio"><span>HWM / 45 · NHANES</span><span>Main result</span></div><h1>How much does the first interval help estimate a second urine collection?</h1>
+<p class="lead">Given the time between collections and the first volume, does knowing when the previous void occurred improve an estimate of the second volume? We studied adults with two timed collections at US NHANES examinations.</p>
+<p class="">In 1,134 pairs from a later release, mean absolute error fell from 69.135 to 68.401 mL. The reduction fell short of the prespecified 2 mL target.</p>
+<figure><div class="plots"><svg viewBox="0 0 644 200" role="img" aria-label="Target and paired error change"><path d="M109.8 32L109.8 132" stroke="#bd5227" stroke-width="1.5"/><text x="109.8" y="155" style="fill:#bd5227;font-size:15px;text-anchor:middle;font-weight:400">−2</text><path d="M315.8 125L315.8 132" stroke="#577184" stroke-width="1.5"/><text x="315.8" y="155" style="fill:#577184;font-size:15px;text-anchor:middle;font-weight:400">−1</text><path d="M521.8 32L521.8 132" stroke="#577184" stroke-width="1.5"/><text x="521.8" y="155" style="fill:#577184;font-size:15px;text-anchor:middle;font-weight:400">0</text><text x="109.8" y="20" style="fill:#bd5227;font-size:15px;text-anchor:middle;font-weight:640">Target</text><text x="521.8" y="20" style="fill:#577184;font-size:15px;text-anchor:middle;font-weight:400">Equal error</text><path d="M295.505 77L295.505 97" stroke="#04796e" stroke-width="3"/><text x="295.505" y="122" style="fill:#04796e;font-size:14px;text-anchor:middle;font-weight:400">−1.099</text><path d="M443.792 77L443.792 97" stroke="#04796e" stroke-width="3"/><text x="443.792" y="122" style="fill:#04796e;font-size:14px;text-anchor:middle;font-weight:400">−0.379</text><path d="M295.505 87L443.792 87" stroke="#04796e" stroke-width="4"/><circle cx="370.585898172" cy="87" r="8" fill="#17384e"/><text x="370.586" y="65" style="fill:#17384e;font-size:19px;text-anchor:middle;font-weight:670">−0.734</text><text x="602" y="155" style="fill:#577184;font-size:14px;text-anchor:middle;font-weight:400">mL</text><text x="129" y="59" style="fill:#04796e;font-size:14px;text-anchor:start;font-weight:400">Lower error</text><path d="M28 70L223 70" stroke="#04796e" stroke-width="1"/><path d="M28 70L36 65" stroke="#04796e" stroke-width="1"/><path d="M28 70L36 75" stroke="#04796e" stroke-width="1"/><text x="326" y="188" style="fill:#577184;font-size:16px;text-anchor:middle;font-weight:400">Change in MAE after adding the first interval</text></svg></div><figcaption>Figure 1. The dot marks the paired change. The bar spans the middle 95% of cluster resamples. Differences subtract the reference error from the error with the extra feature.</figcaption></figure>
+<h2>The first rate transferred poorly</h2>
+<p class="">Multiplying the first rate by the second interval gave 78.30 mL MAE. Using 0.8 mL/min instead gave 65.38 mL. Retesting after a small first specimen could contribute to this difference.</p>
+<p class="note">The target is the amount in the second cup. These records do not establish kidney function, time to the next void or glucose concentration for an individual.</p>
+<div class="actions"><a href="../#world/jets/study">Open the study</a><a href="../#world/jets">Open the anatomy</a></div><footer><span>Draft · Before peer review</span><span>01 / 08</span></footer></section>
+<section id="en-sample"><div class="folio"><span>HWM / 45 · NHANES</span><span>Selection</span></div><h1>Who gave a second specimen?</h1>
+<p class="lead">When a first specimen is insufficient, the examination centre may ask for another. Participants with repeat collections represent a selected subset. The selection can favour particular prediction rules.</p>
+<figure><div class="plots"><svg viewBox="0 0 620 108" role="img" aria-label="The two intervals"><path d="M65 61L315 61" stroke="#385d9d" stroke-width="3"/><circle cx="65" cy="61" r="6" fill="#17384e"/><text x="65" y="32" style="fill:#17384e;font-size:15px;text-anchor:middle;font-weight:640">Prior void</text><text x="185" y="93" style="fill:#385d9d;font-size:15px;text-anchor:middle;font-weight:400">Recalled T</text><path d="M315 61L553 61" stroke="#04796e" stroke-width="3"/><circle cx="315" cy="61" r="6" fill="#17384e"/><text x="315" y="32" style="fill:#17384e;font-size:15px;text-anchor:middle;font-weight:640">First cup V</text><text x="435" y="93" style="fill:#04796e;font-size:15px;text-anchor:middle;font-weight:400">Observed W</text><circle cx="553" cy="61" r="6" fill="#17384e"/><text x="553" y="32" style="fill:#17384e;font-size:15px;text-anchor:middle;font-weight:640">Next cup Y</text></svg></div><figcaption>Figure 2. The first interval T depends on recalled void time. The second interval W is available at the second attempt.</figcaption></figure>
+<div class="tabwrap"><table><caption>Table 1. Eligibility across five NHANES periods</caption><thead><tr><th scope="col">Cycle</th><th scope="col">Use</th><th scope="col">Adults</th><th scope="col">Pairs</th><th scope="col">Share</th></tr></thead><tbody><tr><th scope="row">2009–10</th><td>Fit</td><td>6,360</td><td>853</td><td>13.4%</td></tr>
+<tr><th scope="row">2011–12</th><td>Fit</td><td>5,615</td><td>940</td><td>16.7%</td></tr>
+<tr><th scope="row">2013–14</th><td>Fit</td><td>5,924</td><td>1,332</td><td>22.5%</td></tr>
+<tr><th scope="row">2015–16</th><td>Calibrate</td><td>5,735</td><td>890</td><td>15.5%</td></tr>
+<tr><th scope="row">2017–20</th><td>Test</td><td>8,965</td><td>1,134</td><td>12.6%</td></tr>
+</tbody></table></div>
+<p class="caption">Adults were at least 18 with a positive exam weight. The last release spans 2017 through March 2020. It includes 2017–18, so that cycle did not enter separately.</p>
+<h2>One pair per person</h2>
+<p class="">We checked identifiers for uniqueness and linked DEMO and UCFLOW within cycle. We required a positive first volume and two positive intervals. A recorded second zero counted as zero. Missing amounts did not count. Of 8,965 in the last release, 1,321 failed the first screen and 6,510 the next.</p>
+<p class="caption">We omitted pooled analyte concentrations, rounded flow rates and third attempts. Each separate zero-first group was too small to report under our 20-person rule.</p><footer><span>Draft · Before peer review</span><span>02 / 08</span></footer></section>
+<section id="en-protocol"><div class="folio"><span>HWM / 45 · NHANES</span><span>Protocol</span></div><h1>Isolating the first interval</h1>
+<p class="lead">Let V and Y be the first and second volumes in mL. T and W are the two durations in minutes. Every rule requires W. We do not forecast how long a participant will wait.</p>
+<div class="tabwrap"><table><caption>Table 2. Each row extends the preceding model</caption><thead><tr><th scope="col">Model</th><th scope="col">Columns added after the intercept</th></tr></thead><tbody><tr><th scope="row">Wait</th><td>W / 60, ln(W / 60)</td></tr>
+<tr><th scope="row">Wait + volume</th><td>+ ln(1 + V), V / 100</td></tr>
+<tr><th scope="row">Full history</th><td>+ ln(T / 60)</td></tr>
+</tbody></table></div>
+<p class="">We standardized each column on 3,125 pooled training pairs, using population standard deviations. Ridge regression minimized mean squared error plus 0.01 times the squared slopes, leaving the intercept unpenalized. We floored predictions at zero.</p>
+<h2>Four benchmarks</h2>
+<p class="">We multiplied W by 0.8 mL/min, the training median of Y/W (0.7821 mL/min), the first rate V/T and that rate bounded to 0.2–3 mL/min.</p>
+<h2>What counted as a useful gain?</h2>
+<p class="">For each pair we subtracted the volume model’s absolute error from the full model’s absolute error. The primary Δ is the equally weighted mean of those differences.</p>
+<p class="note">The plan required a decrease in calibration, at least 2 mL improvement at test and a resampling upper endpoint below zero. The 2 mL engineering target has no established clinical meaning.</p>
+<p class="caption">We committed an internal plan before extracting pairs. An earlier analysis had examined a marginal flow summary from the final release. There was no external registration.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/9e06deb306ef18b97095ffe9f60c2b6f1ace9bf7/tools/evidence/SECOND_COLLECTION_PROTOCOL.md">Plan in git</a><a href="https://github.com/yj-yu/human-worldmodel/blob/baa445fb5566ad025381045ee59447c2912ac165/tools/evidence/second_collection.py">Scoring code</a></div><footer><span>Draft · Before peer review</span><span>03 / 08</span></footer></section>
+<section id="en-scores"><div class="folio"><span>HWM / 45 · NHANES</span><span>Errors and intervals</span></div><h1>The ranking depended on the loss</h1>
+<p class="lead">The second volume had a median of 81 mL and a mean of 110.84 mL at test. The full model had the lowest squared loss. Both fixed-rate rules had smaller absolute errors.</p>
+<div class="tabwrap"><table><caption>Table 3. Errors on 1,134 test pairs in mL</caption><thead><tr><th scope="col">Method</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">Bias</th><th scope="col">MedAE</th></tr></thead><tbody><tr><th scope="row">Wait</th><td>70.89</td><td>86.22</td><td>9.23</td><td>62.91</td></tr>
+<tr><th scope="row">Wait + volume</th><td>69.14</td><td>84.64</td><td>7.08</td><td>61.36</td></tr>
+<tr><th scope="row">Full history</th><td>68.40</td><td>84.09</td><td>6.08</td><td>59.92</td></tr>
+<tr><th scope="row">0.8 mL/min</th><td>65.38</td><td>90.06</td><td>−20.12</td><td>46.80</td></tr>
+<tr><th scope="row">Median rate</th><td>65.09</td><td>90.40</td><td>−22.15</td><td>45.43</td></tr>
+<tr><th scope="row">First rate</th><td>78.30</td><td>112.23</td><td>−72.98</td><td>46.24</td></tr>
+<tr><th scope="row">Bounded first</th><td>75.82</td><td>110.34</td><td>−70.15</td><td>42.61</td></tr>
+</tbody></table></div>
+<p class="caption">MAE and MedAE are mean and median absolute errors. RMSE is the square root of mean squared error. Bias averages predicted minus observed volume.</p>
+<h2>The 80% intervals were wide</h2>
+<p class="">We ranked the 890 absolute calibration errors for each rule. We added and subtracted the 713th error from the estimate, truncating the lower endpoint at zero.</p>
+<div class="tabwrap"><table><caption>Table 4. Calibration radius and test performance in mL</caption><thead><tr><th scope="col">Method</th><th scope="col">Radius</th><th scope="col">Mean width</th><th scope="col">Coverage</th></tr></thead><tbody><tr><th scope="row">Wait</th><td>93.13</td><td>185.2</td><td>78.7%</td></tr>
+<tr><th scope="row">Wait + volume</th><td>92.79</td><td>183.5</td><td>80.2%</td></tr>
+<tr><th scope="row">Full history</th><td>92.75</td><td>183.0</td><td>80.3%</td></tr>
+<tr><th scope="row">0.8 mL/min</th><td>100.20</td><td>182.8</td><td>80.1%</td></tr>
+<tr><th scope="row">Median rate</th><td>101.60</td><td>183.6</td><td>80.1%</td></tr>
+<tr><th scope="row">First rate</th><td>144.86</td><td>182.6</td><td>81.4%</td></tr>
+<tr><th scope="row">Bounded first</th><td>141.20</td><td>181.7</td><td>81.3%</td></tr>
+</tbody></table></div>
+<p class="caption">Distributions may shift over time. Aggregate coverage gives no individual or duration-specific guarantee.</p><footer><span>Draft · Before peer review</span><span>04 / 08</span></footer></section>
+<section id="en-stability"><div class="folio"><span>HWM / 45 · NHANES</span><span>Stability</span></div><h1>How often and by how much?</h1>
+<p class="lead">Absolute error fell for 608 people (53.6%). There were no ties. In the smaller group waiting less than an hour the average difference was close to zero.</p>
+<div class="tabwrap"><table><caption>Table 5. Adding the first interval</caption><thead><tr><th scope="col">Comparison</th><th scope="col">n</th><th scope="col">Δ MAE (mL)</th></tr></thead><tbody><tr><th scope="row">2015–16 calibration</th><td>890</td><td>−0.456</td></tr>
+<tr><th scope="row">2017–20 test</th><td>1,134</td><td>−0.734</td></tr>
+<tr><th scope="row">Both ≥ 15 min</th><td>1,131</td><td>−0.727</td></tr>
+<tr><th scope="row">W < 60 min</th><td>92</td><td>0.041</td></tr>
+<tr><th scope="row">60 ≤ W < 120 min</th><td>535</td><td>−0.763</td></tr>
+<tr><th scope="row">W ≥ 120 min</th><td>507</td><td>−0.844</td></tr>
+</tbody></table></div>
+<p class="">All second volumes in the test set were positive. The exam-weighted difference was −0.313 mL. These descriptive splits cannot establish effects outside the repeat-collection process.</p>
+<figure><div class="plots"><svg viewBox="0 0 620 68" role="img" aria-label="Count of smaller and larger errors"><rect x="20" y="13" width="308.97" height="21" rx="3" fill="#04796e"/><rect x="332.97" y="13" width="267.03" height="21" rx="3" fill="#385d9d"/><text x="20" y="57" style="fill:#04796e;font-size:16px;text-anchor:start;font-weight:620">Improved · 608</text><text x="600" y="57" style="fill:#385d9d;font-size:16px;text-anchor:end;font-weight:620">Larger error · 526</text></svg></div><figcaption>Figure 3. Within-person comparison. The right bar counts people whose error grew when the first interval entered the equation.</figcaption></figure>
+<h2>Resampling the survey clusters</h2>
+<p class="">We held the equations fixed and resampled 49 masked primary sampling units within 24 strata. The sampling frame included units containing eligible adults but no qualifying pair.</p>
+<p class="">From a stratum with m units we sampled m−1 with replacement and scaled sums and counts by m/(m−1). A singleton stayed fixed. We divided total paired loss differences by the resampled count.</p>
+<p class="note">The middle 95% ranged from −1.099 to −0.379 mL. It describes changes in cluster composition. It omits training uncertainty and the mechanisms selecting repeat attempts.</p><footer><span>Draft · Before peer review</span><span>05 / 08</span></footer></section>
+<section id="en-exploration"><div class="folio"><span>HWM / 45 · NHANES</span><span>Exploratory</span></div><h1>What changed under absolute loss?</h1>
+<p class="lead">After inspecting the primary results, we minimized absolute error on the same training rows and predictors. We also removed regularization, so the contrast cannot isolate the choice of loss.</p>
+<figure><div class="plots"><svg viewBox="0 0 604 280" role="img" aria-label="Comparing losses"><path d="M76 29L76 222" stroke="#cbdde3" stroke-width="1"/><text x="76" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">60</text><path d="M186 29L186 222" stroke="#cbdde3" stroke-width="1"/><text x="186" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">65</text><path d="M296 29L296 222" stroke="#cbdde3" stroke-width="1"/><text x="296" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">70</text><path d="M406 29L406 222" stroke="#cbdde3" stroke-width="1"/><text x="406" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">75</text><path d="M516 29L516 222" stroke="#cbdde3" stroke-width="1"/><text x="516" y="242" style="fill:#577184;font-size:13px;text-anchor:middle;font-weight:400">80</text><path d="M76 222L549 222" stroke="#cbdde3" stroke-width="1"/><text x="61" y="226" style="fill:#577184;font-size:13px;text-anchor:end;font-weight:400">80</text><path d="M76 160L549 160" stroke="#cbdde3" stroke-width="1"/><text x="61" y="164" style="fill:#577184;font-size:13px;text-anchor:end;font-weight:400">90</text><path d="M76 98L549 98" stroke="#cbdde3" stroke-width="1"/><text x="61" y="102" style="fill:#577184;font-size:13px;text-anchor:end;font-weight:400">100</text><path d="M76 36L549 36" stroke="#cbdde3" stroke-width="1"/><text x="61" y="40" style="fill:#577184;font-size:13px;text-anchor:end;font-weight:400">110</text><text x="74" y="16" style="fill:#577184;font-size:14px;text-anchor:start;font-weight:400">RMSE (mL)</text><text x="310" y="272" style="fill:#577184;font-size:14px;text-anchor:middle;font-weight:400">MAE (mL)</text><circle cx="260.82325250400004" cy="196.64193852700004" r="5.6" stroke="white" fill="#04796e"/><text x="268.823" y="186.642" style="fill:#04796e;font-size:14px;text-anchor:start;font-weight:610">Full history</text><circle cx="194.3421516860001" cy="159.6310961932" r="5.6" stroke="white" fill="#385d9d"/><text x="202.342" y="150.631" style="fill:#385d9d;font-size:14px;text-anchor:start;font-weight:610">0.8 mL/min</text><circle cx="478.59535417199993" cy="22.20055791699997" r="5.6" stroke="white" fill="#bd5227"/><text x="468.595" y="28.2006" style="fill:#bd5227;font-size:14px;text-anchor:end;font-weight:610">First rate</text><circle cx="116.224448" cy="171.87242774620003" r="5.6" stroke="white" fill="#17384e"/><text x="123.224" y="193.872" style="fill:#17384e;font-size:14px;text-anchor:start;font-weight:610">Exploratory median</text></svg></div><figcaption>Figure 4. Left means smaller MAE, down means smaller RMSE. Black marks the model added after inspecting results.</figcaption></figure>
+<div class="tabwrap"><table><caption>Table 6. Exploratory scores on the same test set in mL</caption><thead><tr><th scope="col">Median fit</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">Bias</th></tr></thead><tbody><tr><th scope="row">Wait</th><td>64.12</td><td>89.40</td><td>−23.24</td></tr>
+<tr><th scope="row">Wait + volume</th><td>62.35</td><td>88.28</td><td>−25.06</td></tr>
+<tr><th scope="row">Full history</th><td>61.83</td><td>88.09</td><td>−25.87</td></tr>
+</tbody></table></div>
+<p class="">The full median fit attained 61.83 mL MAE but underestimated volume by 25.87 mL on average. A smaller typical error can coexist with low aggregate totals.</p>
+<p class="note">A future study should specify whether individual absolute error or aggregate volume matters, vary loss and regularization separately, and use fresh data. The simulator defaults remain unchanged.</p><footer><span>Draft · Before peer review</span><span>06 / 08</span></footer></section>
+<section id="en-anatomy"><div class="folio"><span>HWM / 45 · NHANES</span><span>Anatomy</span></div><h1>One cup cannot resolve two ureters</h1>
+<p class="lead">A specimen combines many processes. Two kidneys can yield the same stored volume despite different delivery times and contributions. The separate simulation illustrates this limitation.</p>
+<h2>Accounting at each instant</h2>
+<p class="">The daily model splits the same fraction of urine volume and glucose mass to each side. It accounts separately for held, moving, mixed and withdrawn stocks. At a void instant, arrivals mix first.</p>
+<p class="formula">Initial + formed = waiting + moving + bladder + withdrawn</p>
+<figure><div class="plots"><svg viewBox="0 0 620 128" role="img" aria-label="Two 50-second cycles"><path d="M85 55L581 55" stroke="#cbdde3" stroke-width="1"/><text x="72" y="52" style="fill:#04796e;font-size:16px;text-anchor:end;font-weight:625">Left</text><path d="M93.75 55 Q105 -17 116.25 55Z" fill="#04796e" /><text x="105" y="14" style="fill:#04796e;font-size:14px;text-anchor:middle;font-weight:400">0 s</text><path d="M543.75 55 Q555 -17 566.25 55Z" fill="#04796e" /><text x="555" y="14" style="fill:#04796e;font-size:14px;text-anchor:middle;font-weight:400">50 s</text><path d="M85 115L581 115" stroke="#cbdde3" stroke-width="1"/><text x="72" y="112" style="fill:#385d9d;font-size:16px;text-anchor:end;font-weight:625">Right</text><path d="M318.75 115 Q330 43 341.25 115Z" fill="#385d9d" /><text x="330" y="74" style="fill:#385d9d;font-size:14px;text-anchor:middle;font-weight:400">25 s</text></svg></div><figcaption>Figure 5. The default clock places left peaks at 0 and 50 seconds and a right peak at 25 seconds. Each pulse lasts 2.5 seconds.</figcaption></figure>
+<h2>From Doppler observations to a display</h2>
+<p class="">Matsuda and colleagues reported a left jet frequency of 1.2 per minute lasting 2.5 s in adult men under ordinary conditions. A 50 s interval on both sides and a 25 s offset are display choices. Observed intervals vary.</p>
+<p class="">We extracted the trunks from BodyParts3D surfaces and constructed two openings, each 25 mm from a bladder-neck proxy. Terminal links and streams are illustrative. The local 20 cm/s speed affects only the drawn outlet jet.</p>
+<p class="note">The 300 g carbohydrate example exceeds the 160 g comparison range. Across 64 phase pairs, simulated concentrations at minute 80 span 5.971–5.979 mg/dL. This is algorithm sensitivity, with no personal prediction interval.</p>
+<div class="actions"><a href="../#world/jets/grid">Compare phases</a><a href="https://github.com/yj-yu/human-worldmodel/blob/14452ed68b281fdedd6ab8a8f302e0949030bbf4/tools/evidence/JETS.md">Geometry and assumptions</a><a href="https://creativecommons.org/licenses/by/4.0/">BodyParts3D 4.0 © DBCLS · CC BY 4.0</a></div><footer><span>Draft · Before peer review</span><span>07 / 08</span></footer></section>
+<section id="en-sources"><div class="folio"><span>HWM / 45 · NHANES</span><span>Reproduction</span></div><h1>Reproducing the estimates</h1>
+<p class="">We used public NHANES records from NCHS. Volumes and times are URXVOL1, URXVOL2, URDTIME1 and URDTIME2 in UCFLOW. Age, exam weight and survey design variables come from DEMO in the same period.</p>
+<ol class="sources"><li>2009–10 &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2009/DataFiles/DEMO_F.htm">DEMO_F</a> &nbsp; · &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2009/DataFiles/UCFLOW_F.htm">UCFLOW_F</a></li><li>2011–12 &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/DEMO_G.htm">DEMO_G</a> &nbsp; · &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/UCFLOW_G.htm">UCFLOW_G</a></li><li>2013–14 &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/DEMO_H.htm">DEMO_H</a> &nbsp; · &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/UCFLOW_H.htm">UCFLOW_H</a></li><li>2015–16 &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2015/DataFiles/DEMO_I.htm">DEMO_I</a> &nbsp; · &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2015/DataFiles/UCFLOW_I.htm">UCFLOW_I</a></li><li>2017–20 &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_DEMO.htm">P_DEMO</a> &nbsp; · &nbsp; <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_UCFLOW.htm">P_UCFLOW</a></li></ol>
+<div class="actions"><a href="https://wwwn.cdc.gov/nchs/data/nhanes/public/2015/manuals/2016_MEC_Laboratory_Procedures_Manual.pdf">2016 laboratory manual, chapter 4</a><a href="https://github.com/yj-yu/human-worldmodel/blob/baa445fb5566ad025381045ee59447c2912ac165/tools/evidence/second_collection_data.py">Assembly and file hashes</a></div>
+<h2>Anatomy references</h2>
+<p class="caption">We reviewed these abstracts for timing and geometry. The specimen estimates use NHANES.</p>
+<ol class="sources"><li><a href="https://pubmed.ncbi.nlm.nih.gov/8564739/">Matsuda et al. (1995)</a> · Jet frequency and duration</li><li><a href="https://pubmed.ncbi.nlm.nih.gov/1566665/">Cox et al. (1992)</a> · Intervals after hydration</li><li><a href="https://pubmed.ncbi.nlm.nih.gov/23657614/">Hwang et al. (2013)</a> · Bladder neck and orifices</li><li><a href="https://pubmed.ncbi.nlm.nih.gov/6484981/">Morita et al. (1984)</a> · Functional intramural length</li><li><a href="https://pubmed.ncbi.nlm.nih.gov/9717544/">Catalano (1998)</a> · Stream direction</li></ol>
+<h2>Three reproducibility checks</h2>
+<p class="">Check the hashes of ten files and recompute the five-period analysis. Compare 11,340 browser predictions with the reference calculations. Then check 36 fits across training years, model sizes and penalties.</p>
+<p class="caption">Local refitting adds 7 × 7 training matrices. The 2015–16 matrix supplies raw squared error only. The test release contributes no matrix to refitting.</p>
+<div class="actions"><a href="https://github.com/yj-yu/human-worldmodel/blob/5ad6246af10fc29da8bb09d1d61712789113aa7b/tools/evidence/SECOND_COLLECTION.md">Reproduction</a><a href="https://github.com/yj-yu/human-worldmodel/blob/baa445fb5566ad025381045ee59447c2912ac165/tools/evidence/second_collection_results.json">Results</a><a href="https://github.com/yj-yu/human-worldmodel/blob/baa445fb5566ad025381045ee59447c2912ac165/tools/evidence/second_collection_median.json">Exploratory fits</a><a href="https://github.com/yj-yu/human-worldmodel/blob/5ad6246af10fc29da8bb09d1d61712789113aa7b/tools/evidence/collection_browser.py">Browser check</a><a href="./">Index</a></div><footer><span>Draft · Before peer review</span><span>08 / 08</span></footer></section></article>
+</body></html>

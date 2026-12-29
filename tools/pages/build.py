@@ -631,7 +631,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
                  "outdoor.html", "wrist.html", "flow.html", "night.html", "turn.html",
                  "nocturnal.html", "daytime.html", "achilles.html", "hand.html", "oxygen.html", "thermal.html",
                  "scapula.html", "void.html", "gas.html", "clamp.html", "tracer.html", "recovery.html", "pressure.html", "pace.html",
-                 "sitting.html", "incline.html", "bite.html", "breakfast.html", "liver.html", "glycogen.html", "appearance.html", "brain.html", "motor.html", "sequence.html", "expiration.html", "beat.html",
+                 "sitting.html", "incline.html", "bite.html", "breakfast.html", "liver.html", "glycogen.html", "appearance.html", "brain.html", "motor.html", "sequence.html", "expiration.html", "beat.html", "collection.html",
                  "index.html"):
         paper = HERE.parents[1] / "docs" / "research" / name
         (reports / name).write_bytes(paper.read_bytes())
