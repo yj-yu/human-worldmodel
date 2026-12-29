@@ -892,12 +892,22 @@
         show(k, t('소장 융모와 흡수', 'Intestinal villi and uptake'), S.AbsorptionLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-absorption-dialog');
         studyViewer = S.AbsorptionLab.create(dialog, l, st, opts);
+      } else if (/^brain-sequence(?:-edit|-study)?-lab$/.test(k)) {
+        show(k, t('좌우 운동과 뇌 신호', 'Movement and brain signals'), S.MotorSequenceLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'mx-dialog', 'msq-dialog');
+        studyViewer = S.MotorSequenceLab.create(dialog.querySelector('#w-motor-sequence'), l, {
+          save, start: { study: k === 'brain-sequence-study-lab', edit: k === 'brain-sequence-edit-lab', text: data?.text },
+          onFrame: () => ++brainFrames,
+          onTime: () => open('brain-time-lab', { brain: data?.brain }),
+          onAtlas: (task) => open('brain-motor-lab', { brain: data?.brain, task }),
+        });
       } else if (/^brain-time(?:-edit|-study)?-lab$/.test(k)) {
         show(k, t('동작과 뇌 신호', 'Motor cues and BOLD'), S.MotorTimeLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'mx-dialog', 'mtx-dialog');
         studyViewer = S.MotorTimeLab.create(dialog.querySelector('#w-motor-time'), l, {
           save, start: { study: k === 'brain-time-study-lab', edit: k === 'brain-time-edit-lab', text: data?.text },
           onFrame: () => ++brainFrames,
+          onSequence: () => open('brain-sequence-lab', { brain: data?.brain }),
           onAtlas: () => open('brain-motor-lab', { brain: data?.brain, task: data?.task }),
         });
       } else if (/^brain-motor(?:-[0-4]|-study)?-lab$/.test(k)) {

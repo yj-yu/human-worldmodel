@@ -129,6 +129,7 @@
  <p>${t('첫 방문 10명의 집계 행렬로 이 기기에서 학습합니다. 현재 동작과 직전 9개 시점이 입력입니다. HRF는 고정된 혈류 반응 함수를 씁니다. 첫 방문은 학습에 포함됩니다.', 'Refits use pooled first-visit matrices from all ten people on this device. The filter uses the current cue and nine previous frames. HRF uses a fixed haemodynamic response. First visits are in the training set.')}</p>
  <p>${t('실험자는 정해진 순서로 움직임을 지시했습니다. 지점 선정에는 별도 IBC 연구의 손·발 지도를 썼습니다. 입술 지시는 혀 지도와 다릅니다.', 'Commands followed a fixed order. Hand and foot regions come from the separate IBC study. The lip cue is distinct from the tongue map.')}</p></details>
  </article>
+ ${btn('sequence', t('좌우 운동 · 시간표 20개 열기', 'Explore 20 left and right movement schedules'))}
  ${validation(t)}
  <div class="mtx-credit">OpenNeuro ds000114 · 10 × 2 · TR 2.5 s<br>fMRIPrep · IBC 2138 · MNI152 2009c<br>BodyParts3D · DBCLS · CC BY 4.0</div>
  </aside>

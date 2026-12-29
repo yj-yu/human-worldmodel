@@ -587,13 +587,16 @@
     // Both lenses share the same marker. Move it toward the near
     // premolars as the food clears the incisors, then to the midline.
     const x = blend(2, 19.8 + sideRoll, take) * (1 - swallow);
-    const inlet = S.HomeSection.esophagus().rings[0];
+    // A stationary oral section (e.g. a tongue instruction) has no
+    // swallowing marker and can stay independent of the apartment.
+    const esophagus = fall ? S.HomeSection.esophagus() : null;
+    const inlet = esophagus ? esophagus.rings[0] : [0, 0, 0];
     const z =
       blend(101, 62 - 6 * chew - 1.8 * Math.sin(progress * pi), take) * (1 - swallow) +
       swallow * blend(15, inlet[1] * 1000, fall);
     const y = blend(
       blend(1535 - 0.46 * s.gap, 1534.6 - 0.43 * s.gap, take) + chew - 10 * swallow,
-      S.HomeSection.esophagus().top * 1000,
+      esophagus ? esophagus.top * 1000 : 0,
       fall,
     );
     const size = [

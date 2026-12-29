@@ -5,7 +5,7 @@
     M = S.MotorMaps,
     R = S.MotorTimeRender,
     I = S.MotorInput;
-  function create(root, { t }, { save, onFrame, onAtlas, start = {} }) {
+  function create(root, { t }, { save, onFrame, onAtlas, onSequence, start = {} }) {
     const guard = new AbortController(),
       { signal } = guard;
     const by = (k) => root.querySelector('#mtx-' + k),
@@ -330,6 +330,7 @@
       const key = event.target.closest('[data-mtx]')?.dataset.mtx;
       if (!key) return;
       if (key === 'atlas') return onAtlas();
+      if (key === 'sequence') return onSequence();
       if (['view', 'edit', 'study'].includes(key)) return tab(key);
       if (['csv', 'weights', 'audit'].includes(key)) return S.MotorTimeFiles.download(save, s, key);
       if (key === 'play') return play();

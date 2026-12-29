@@ -412,7 +412,7 @@
       gl_Position=vec4((q.xy+uFrame.xy)*uFrame.zw,-q.z-bias,1.);
     }
 `;
-  const fs = (registerHeight, digestion, lumen = false) =>
+  const fs = (registerHeight, digestion, lumen = false, part = false) =>
     '#version 300 es\n' +
     String.raw`
     precision highp float;
@@ -629,8 +629,8 @@
       ${digestion ? (S.BodyHeart?.material ?? '') : ''}
       ${digestion ? (S.PulseMesh?.material ?? '') : ''}
       ${digestion ? (S.AchillesMesh?.material ?? '') : ''}
-      ${digestion ? (S.HandMesh?.material ?? '') : ''}
-      ${digestion ? (S.MouthMesh?.shader ?? '') : ''}
+      ${digestion || part ? (S.HandMesh?.material ?? '') : ''}
+      ${digestion || part ? (S.MouthMesh?.shader ?? '') : ''}
       // Surface gradient of a height field in metres. Only the lighting
       // normal changes. The positions, selection IDs and depths stay exact.
       vec3 u=cross(dy,N), v=cross(N,dx);
@@ -1153,11 +1153,11 @@
   }
   // Cache the nearest lit surface, depth and element ID *per system*, so a
   // change in opacity or simulation minute does not resubmit every triangle.
-  function graphics(gl, layers, overlay, rig) {
+  function graphics(gl, layers, overlay, rig, partOnly) {
     // The home view stays on the static shader until the first walk.
     // Compile just the requested variant. Both use the same geometry,
     // ID attachments, camera, compositing and hit testing.
-    const fragment = fs(overlay?.registerHeight, layers[4]?.gut ? S.BodyDigestive : null);
+    const fragment = fs(overlay?.registerHeight, layers[4]?.gut ? S.BodyDigestive : null, false, partOnly);
     let stationary, walking, lumen;
     let attachBase,
       attachRun,
@@ -2639,7 +2639,11 @@
       }
       if (options.thorax) s.chest = s.tidal > 0 ? S.Thorax.frame(s.breath, s.tidal) : S.Thorax.expansion(0);
     }
-    const layers = overlay ? allLayers.slice(0, 1) : options.studyLayers || bodyLayers(allLayers);
+    // A specimen panel always supplies a posed local mesh. Keep the
+    // limb depth slot and avoid uploading unrelated static anatomy there.
+    const layers = options.partOnly
+      ? keys.map(() => ({ count: 0, triangles: 0, vertices: new Float32Array(0), indices: new Uint32Array(0) }))
+      : overlay ? allLayers.slice(0, 1) : options.studyLayers || bodyLayers(allLayers);
     const triangleCount = layers.reduce((n, layer) => n + layer.triangles, 0),
       shaderErrors = [];
     let lost = false;
@@ -2681,7 +2685,7 @@
           });
       if (gl) {
         try {
-          engine = graphics(gl, layers, overlay, options.rig);
+          engine = graphics(gl, layers, overlay, options.rig, options.partOnly);
         } catch (err) {
           shaderErrors.push(String(err.message || err));
           console.warn('3D', err);

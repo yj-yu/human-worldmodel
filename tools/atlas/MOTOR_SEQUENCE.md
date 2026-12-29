@@ -2,6 +2,8 @@
 
 What can a causal filter of task instructions predict about motor-region BOLD in a new person doing a new sequence? The input is a visual instruction with a known onset and duration. Adjusted BOLD is a retrospective outcome. These models do not identify movement quality, voluntary effort, neural firing or an individual's health.
 
+[Replay the study](https://yj-yu.github.io/human-worldmodel/#world/brain/motor/sequence) · [Edit movements](https://yj-yu.github.io/human-worldmodel/#world/brain/motor/sequence/edit) · [Bilingual research draft](https://yj-yu.github.io/human-worldmodel/research/sequence.html)
+
 ## Data and separation
 
 - [Midnight Scan Club, OpenNeuro ds000224, 1.0.3](https://doi.org/10.18112/openneuro.ds000224.v1.0.3) and [Gordon et al., Neuron (2017)](https://doi.org/10.1016/j.neuron.2017.07.011). The dataset is CC0. Use the public OpenNeuro fMRIPrep 22.0.2 derivatives. See [processing boilerplate](FMRIPREP_MSC.md). The events and derivative files are pinned separately in [the input manifest](motor_sequence.tsv).

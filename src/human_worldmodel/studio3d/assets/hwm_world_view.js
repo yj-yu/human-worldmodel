@@ -1172,6 +1172,7 @@
     const pages = {
       pace: ['pace.html', t('속도와 심박 연구', 'Pace and pulse study')],
       brain: ['brain.html', t('뇌 포도당 반응 연구', 'Brain glucose study')],
+      sequence: ['sequence.html', t('좌우 운동 연구', 'Motor sequence study')],
       motor: ['motor.html', t('운동 지도와 시계열 연구', 'Movement and BOLD study')],
       appearance: ['appearance.html', t('혈당과 유입 시점 연구', 'Study of glucose and timing')],
       glycogen: ['glycogen.html', t('간 글리코겐 연구', 'Liver glycogen study')],

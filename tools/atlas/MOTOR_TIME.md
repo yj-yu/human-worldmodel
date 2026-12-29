@@ -2,6 +2,8 @@
 
 [Replay a recording](https://yj-yu.github.io/human-worldmodel/#world/brain/motor/time) · [Edit cues](https://yj-yu.github.io/human-worldmodel/#world/brain/motor/time/edit) · [Inspect the fixed evaluation](https://yj-yu.github.io/human-worldmodel/#world/brain/motor/time/study) · [Analysis plan](MOTOR_TIME_PLAN.md) · [Results](motor_time_results.json)
 
+The [new cue-order study](MOTOR_SEQUENCE.md) tests the unchanged filters on 31 MSC schedules and refits on other participants and schedules. It introduces separate left and right inputs and a tongue instruction.
+
 ## In the viewer
 
 - Drag the 3D brain or use the arrow keys, then choose a hand or foot. Select a point to see its template coordinates, adjusted signal and contributing count. The four region buttons go to independent [IBC](MOTOR.md) peaks. On wider screens the markers beside the body locate the next matching task instruction. No movement sensor was used.

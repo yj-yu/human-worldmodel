@@ -324,3 +324,12 @@ def test_symmetric_filter_changes_only_sign_when_swapping_hands():
     assert shape["main"]["paired"]["fixed"] == prior["refit"]["leftRightHand"]["paired"]["fixed"]
     assert shape["main"]["rmse"]["learned"] == prior["refit"]["leftRightHand"]["rmse"]["learned"]
     assert [shape[k]["runs"] for k in ["main", "atLeastHalf", "atLeastThreeQuarters"]] == [199, 191, 119]
+
+
+def test_motion_illustrations_close_the_cycle_and_preserve_each_toe_bone():
+    import shutil
+    import subprocess
+
+    if not (node := shutil.which("node")):
+        pytest.skip("Node required for motion geometry")
+    subprocess.run([node, Path(__file__).with_name("world_motor_pose.cjs")], check=True, timeout=100)

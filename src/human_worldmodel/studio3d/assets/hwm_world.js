@@ -1040,6 +1040,9 @@
     ['state', ['brain-lab'], '뇌|뇌확대|뇌mri|뇌영상|뇌포도당|뇌혈당|뇌포도당변화|뇌포도당반응|뇌의포도당|뇌보기|뇌3d|brain|brain glucose|brain mri|brain atlas|occipital glucose'],
     ['state', ['brain-slice-lab'], '뇌단면|뇌mri단면|뇌단면도|뇌조직|뇌조직단면|brain slice|brain slices|brain sections|brain section'],
     ['state', ['brain-motor-lab'], 'motor map|movement map|brain motor|brain motor map|motor fmri|motor cortex|손발운동지도|동작지도|운동과제지도|운동피질|운동피질지도|운동지도|뇌운동지도|뇌동작지도|운동fmri|뇌운동반응'],
+    ['state', ['brain-sequence-lab'], '좌우동작|좌우운동|좌우운동실험|손발운동|motor sequences|motor orders|motor sequence|left and right movements'],
+    ['state', ['brain-sequence-edit-lab'], '좌우동작편집|좌우운동편집|edit motor sequence|edit motor order'],
+    ['state', ['brain-sequence-study-lab'], '좌우운동검증|좌우차이연구|motor sequence study|motor order validation'],
     ['state', ['brain-time-lab'], '운동신호재생|운동뇌신호|운동fmri재생|뇌신호재생|운동시계열|동작별뇌신호|fmri재생|motor replay|movement replay|motor time course|fmri replay|bold replay'],
     ['state', ['brain-time-edit-lab'], '운동신호편집|운동신호실험|동작편집|동작순서실험|운동신호학습|edit motor cues|edit movements|train motor model'],
     ['state', ['brain-time-study-lab'], '운동신호검증|뇌신호검증|시계열검증|motor signal validation|motor prediction study'],
@@ -1203,7 +1206,8 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
       const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['brain-time-lab', 'brain-time-study-lab', 'brain-time-edit-lab',
+      const bare = ['brain-sequence-lab', 'brain-sequence-edit-lab', 'brain-sequence-study-lab',
+        'brain-time-lab', 'brain-time-study-lab', 'brain-time-edit-lab',
         'brain-motor-lab', 'brain-motor-study-lab', 'brain-motor-0-lab', 'brain-motor-1-lab', 'brain-motor-2-lab', 'brain-motor-3-lab', 'brain-motor-4-lab',
         'brain-lab', 'brain-slice-lab', 'brain-study-lab', 'glut3-lab', 'glut3-site-lab', 'glut3-density-lab', 'glut3-pair-lab', 'plasma-lab', 'appearance-lab', 'ga-open', 'hv-open', 'tu-open', 'ol-open', 'rt-open', 'mv-open'].includes(direct?.steps[0]) ? direct : null;
       const tracking = clean.replace(/ /g, '').match(/^([가-힣]+?)(?:을|를)?(?:추적해|따라가)(?:줘|주세요)?$/u) ||
@@ -1969,6 +1973,12 @@
         message('');
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
+      }
+      const lateral = !useDemo && text.trim().match(/^(?:(?:좌우\s*(?:운동|동작)(?:\s*실험)?|(?:edit )?motor (?:order|sequence))[\s:：]+)?((?:왼\s*[손발]|오른\s*[손발]|혀|(?:left|right)[\s-]*(?:hand|foot|fingers|toes)|tongue).+)$/is);
+      if (lateral && S.MotorSequence?.parse(lateral[1]).blocks) {
+        if (updateTimer) compute(false, true);
+        message('');
+        return panels.open('brain-sequence-edit-lab', { text: lateral[1].trim() });
       }
       const movement = !useDemo && text.trim().match(/^(?:운동\s*신호\s*실험|동작\s*순서\s*실험|edit motor cues)[\s:：]+(.+)$/is);
       if (movement && /[0-9０-９]/.test(movement[1])) {
@@ -3533,6 +3543,9 @@
             '#world/brain/study',
             '#world/brain/motor',
             '#world/brain/motor/study',
+            '#world/brain/motor/sequence',
+            '#world/brain/motor/sequence/edit',
+            '#world/brain/motor/sequence/study',
             '#world/brain/motor/time',
             '#world/brain/motor/time/edit',
             '#world/brain/motor/time/study',
@@ -3730,6 +3743,9 @@
       ['#world/brain/study', ['brain-study-lab']],
       ['#world/brain/motor', ['brain-motor-lab']],
       ['#world/brain/motor/study', ['brain-motor-study-lab']],
+      ['#world/brain/motor/sequence', ['brain-sequence-lab']],
+      ['#world/brain/motor/sequence/edit', ['brain-sequence-edit-lab']],
+      ['#world/brain/motor/sequence/study', ['brain-sequence-study-lab']],
       ['#world/brain/motor/time', ['brain-time-lab']],
       ['#world/brain/motor/time/edit', ['brain-time-edit-lab']],
       ['#world/brain/motor/time/study', ['brain-time-study-lab']],

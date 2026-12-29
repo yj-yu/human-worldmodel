@@ -203,7 +203,9 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_neuro_study_data.js"].startswith("hwm_tables_")
     for suffix in ("maps", "render", "time_pixels", "time_render"):
         assert sources[f"hwm_motor_{suffix}.js"] == "hwm_micro_geometry.js"
-    for suffix in ("data", "repeat_data", "time_data"):
+    for suffix in ("foot", "effector", "sequence", "sequence_scene", "sequence_files", "sequence_markup", "sequence_lab"):
+        assert sources[f"hwm_motor_{suffix}.js"] == "hwm_micro_geometry.js"
+    for suffix in ("data", "repeat_data", "time_data", "sequence_data"):
         assert sources[f"hwm_motor_{suffix}.js"].startswith("hwm_tables_")
     assert sources["hwm_motor_time_lab.js"].startswith("hwm_pack_")
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
@@ -233,7 +235,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "pressure.html", reports / "pace.html", reports / "sitting.html",
         reports / "incline.html", reports / "bite.html", reports / "breakfast.html",
         reports / "liver.html", reports / "glycogen.html", reports / "appearance.html",
-        reports / "brain.html", reports / "motor.html", reports / "index.html",
+        reports / "brain.html", reports / "motor.html", reports / "sequence.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -5654,6 +5656,104 @@ def test_liver_sites_micrographs_and_protein_edits_preserve_meals_and_specimens(
                     e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
               });
         }""")
+    assert not requests
+
+
+def test_motor_sequence_links_poses_and_separates_edits_from_scans(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1280, "height": 839})
+    page.goto(base + "#world/brain/motor/sequence", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=65000)
+    root = page.locator("#w-motor-sequence")
+    page.wait_for_selector('#w-motor-sequence[data-quality="full"]')
+    stats = "__HWM_STUDIO_API__.world.diagnostics()"
+    original = page.evaluate(stats + ".minute")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+
+    def attr(k):
+        return root.get_attribute("data-" + k)
+
+    def press(k):
+        root.locator(f'[data-sq="{k}"]').click()
+
+    def export(k):
+        with page.expect_download() as saved:
+            press(k)
+        return saved.value.path()
+
+    def signals():
+        with export("csv").open(encoding="utf-8") as stream:
+            return list(csv.DictReader(stream))
+
+    def seek(tick):
+        page.locator("#msq-cursor").evaluate(
+            "(e,n)=>{e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}))}", tick
+        )
+
+    assert (attr("mode"), attr("frame"), attr("tick"), attr("code")) == ("replay", "8", "181", "1")
+    assert page.inner_text("#msq-a") == "+0.790"
+    assert page.inner_text("#msq-b") == "+1.046"
+    rows = signals()
+    assert len(rows) == 104 and rows[8]["selected"] == "1"
+    assert rows[8]["observed_left_minus_right_hand_pp"] == "0.79000000"
+    assert not any(r["local_method"] for r in rows)
+    press("body3")
+    press("bone")
+    page.wait_for_selector('#msq-part[data-mode="bone"][data-side="left"]')
+    assert attr("code") == "3"
+    press("body5")
+    page.wait_for_selector('#msq-part[data-side="midline"]')
+    assert root.locator('[data-sq="blood"]').is_hidden()
+    press("skin")
+    press("auto")
+    press("area3")
+    press("predict")
+    press("study")
+    assert page.locator('#msq-study a[href="./research/sequence.html"]').is_visible()
+    audit = json.loads(export("audit").read_text(encoding="utf-8"))
+    assert audit["frozen"]["main"]["paired"]["fixed"]["improved"] == 4
+    assert audit["responseShape"]["main"]["paired"]["flexible"]["improved"] == 10
+    press("edit")
+    assert attr("side") == "2" and int(attr("unseen")) > 0
+    rows = signals()
+    assert not any(r["observed_people"] or r["heldout_learned_left_hand_pct"] for r in rows)
+    assert all(r["source"] == "simulation" and r["local_left_hand_pct"] for r in rows)
+    press("mirror")
+    assert attr("side") == "1"
+    press("copy")
+    assert all(float(r["edit_minus_reference_left_minus_right_hand_pp"]) == 0 for r in signals())
+    page.fill("#msq-text", "left hand 12 reps, rest 5s, right foot 8 reps")
+    press("apply")
+    seek(154)
+    assert attr("code") == "0" and attr("side") == "1"
+    seek(226)
+    assert attr("code") == "4" and attr("side") == "4"
+    page.select_option("#msq-alpha", "1")
+    press("fit")
+    model = json.loads(export("model").read_text(encoding="utf-8"))
+    assert model["penalty"] == 1 and len(model["symmetric"]["weights"]) == 13
+    assert model["blocks"][-1] == {"start": 204, "duration": 110, "code": 4}
+    page.fill("#msq-text", "left hand 2s")
+    press("apply")
+    assert page.locator("#msq-note.sq-warn").is_visible() and attr("tick") == "226"
+    page.set_viewport_size({"width": 320, "height": 568})
+    assert root.evaluate("e=>e.scrollWidth-e.clientWidth") <= 1
+    press("time")
+    page.wait_for_selector('#w-motor-time[data-ready="true"]')
+    page.click('[data-w="dismiss"]:visible')
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    text = "오른손 12번, 휴식 5초, 왼발 8번"
+    page.fill("#w-prompt", text)
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector('#w-motor-sequence[data-ready="true"][data-mode="edit"]')
+    assert page.input_value("#msq-text") == text
+    assert attr("code") == "2"
+    assert page.evaluate(stats + ".minute") == original
     assert not requests
 
 
