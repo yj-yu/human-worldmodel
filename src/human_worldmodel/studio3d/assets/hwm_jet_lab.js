@@ -19,7 +19,8 @@
     const pressed = (k, x) => el(k).setAttribute('aria-pressed', String(x));
     const ui = { root, on, el, set, pressed };
     const { run, save } = opts;
-    const source = S.Dynamics.metabolism(run).renal;
+    const audit = S.Dynamics.metabolism(run),
+      source = audit.renal;
     let plan = J.create(source, opts.changes);
     let at = clip(opts.minute * 60, 0, plan.end),
       tab = 'watch',
@@ -45,7 +46,8 @@
       lastT = -1,
       lastPlan,
       active,
-      study = null;
+      study = null,
+      meal = null;
     const time = (z) => {
       const d = Math.round(z * 10);
       const m = Math.floor(d / 600),
@@ -96,9 +98,9 @@
       root.dataset.pending = 'true';
       if (!frame) frame = requestAnimationFrame(paint);
     }
-    function jump(seconds, fast = false) {
+    function jump(seconds, fast = false, post = false) {
       target = null;
-      after = false;
+      after = post;
       play(false);
       at = clip(seconds, 0, plan.end);
       refresh(fast);
@@ -117,7 +119,23 @@
       if (tube) detail = 'tube';
       tab = tube ? 'watch' : name;
       if (tab === 'study' && !study) study = S.SecondCup.create(ui, l, save);
-      for (const k of ['watch', 'grid', 'study']) {
+      if (tab === 'meal' && !meal) {
+        meal = S.JetMeal.create(ui, l, {
+          ...opts,
+          time,
+          warning,
+          audit,
+          play,
+          refresh,
+          jump,
+          status,
+          clockState,
+          replay,
+          chooseSide: command,
+        });
+        for (const k of ['view-2', 'view-3', 'm-bars']) resize.observe(el(k));
+      }
+      for (const k of ['watch', 'grid', 'study', 'meal']) {
         pressed(k, tab === k);
         el(k + '-page').hidden = tab !== k;
       }
@@ -126,7 +144,11 @@
       el('apply').hidden = tab === 'study';
       set(
         'source',
-        tab === 'study' ? 'NHANES · 5,149' : t('오늘의 입력 · 가상 모델', 'Current day · Simulation'),
+        tab === 'study'
+          ? 'NHANES · 5,149'
+          : tab === 'meal'
+            ? t('가상 식사 표식 · 두 요관 모형', 'Virtual mark · Pulsed model')
+            : t('오늘의 입력 · 가상 모델', 'Current day · Simulation'),
       );
       el('area').scrollTop = 0;
       if (tab === 'grid') after = false;
@@ -150,6 +172,24 @@
       return dir > 0
         ? q.find((p) => p.peak > at + 1e-6 && p.peak <= plan.end)
         : q.findLast((p) => p.peak < at - 1e-6 && p.peak >= 0);
+    }
+    function replay(p, channel, start, fast = false) {
+      // Pin a specific parcel even if the other side has an earlier jet.
+      target = p;
+      side = channel;
+      track = true;
+      after = false;
+      at = clip(
+        start ? p.launch + Math.min(0.15, plan.cfg.width * 0.05) : p.launch + plan.cfg.travel / 2,
+        0,
+        plan.end,
+      );
+      play(start);
+      if (p.peak <= at || p.peak > plan.end) target = null;
+      refresh(fast);
+    }
+    function clockState() {
+      return { plan, at, after, side, active, u, target, playing, moving: playing || motion };
     }
     function read() {
       const f = plan.at(at);
@@ -294,6 +334,7 @@
         }
         const f = read();
         if (tab === 'grid') grid.draw(plan, f);
+        else if (tab === 'meal') meal.draw(clockState());
         else {
           summary(f);
           visual();
@@ -341,8 +382,9 @@
     }
     function command(k) {
       if (disposed) return;
-      if (['watch', 'grid', 'study'].includes(k)) return panel(k);
+      if (['watch', 'grid', 'study', 'meal'].includes(k)) return panel(k);
       if (tab === 'study') return study.command(k);
+      if (tab === 'meal' && meal.command(k)) return;
       if (stage.command(k)) return;
       if (k === 'apply') return opts.apply(Math.round(at / 60));
       if (k === 'play') {
@@ -375,12 +417,8 @@
         } else {
           const item = upcoming();
           if (!item) return;
-          track = true;
           detail = 'tube';
-          target = item;
-          at = item.launch + Math.min(0.15, plan.cfg.width * 0.05);
-          after = false;
-          play(true);
+          replay(item, side, true);
         }
         pressed('follow', !!target);
       } else if (['outlet', 'tube', 'kidney', 'whole'].includes(k)) {
@@ -468,7 +506,7 @@
     panel(opts.tab ?? 'watch');
     return {
       minute: () => Math.round(at / 60),
-      info: stage.info,
+      info: () => (tab === 'meal' ? meal.info() : stage.info()),
       dispose() {
         disposed = true;
         stop.abort();
@@ -476,6 +514,7 @@
         cancelAnimationFrame(frame);
         resize.disconnect();
         stage.dispose();
+        meal?.dispose();
       },
     };
   }

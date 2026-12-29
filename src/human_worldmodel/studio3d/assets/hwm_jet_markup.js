@@ -4,12 +4,12 @@
   const btn = (id, label, props = '') =>
     `<button type="button" data-jt="${id}" id="jt-${id}" ${props}>${label}</button>`;
   const opt = (k, label) => `<option value="${k}">${label}</option>`;
-  function stage(i, t) {
+  function stage(i, t, label) {
     const help = t(
       '드래그로 회전 · Shift로 이동 · 휠로 확대 · 두 번 눌러 초기화',
       'Drag to orbit · Shift to pan · Scroll to zoom · Double-click to reset',
     );
-    return `<div id="jt-view-${i}" class="jt-view" tabindex="0" role="group" aria-label="${i ? t('확대 단면', 'Detailed view') : t('전체 경로', 'Both paths')}" aria-description="${help}">
+    return `<div id="jt-view-${i}" class="jt-view" tabindex="0" role="group" aria-label="${label || (i ? t('확대 단면', 'Detailed view') : t('전체 경로', 'Both paths'))}" aria-description="${help}">
   <div id="jt-canvas-${i}" class="jt-canvas"></div>
   <canvas id="jt-hud-${i}" class="jt-hud" aria-hidden="true"></canvas>
   <div class="jt-caption"><b id="jt-name-${i}"></b><span id="jt-scene-${i}"></span></div>
@@ -47,12 +47,13 @@
       `<button id="jt-${k}" data-jt="${k}" type="button"><i></i>${t(a, b)}<strong id="jt-rate-${k}"></strong></button>`;
     return `<section id="w-jets" aria-label="${t('요관과 방광', 'Ureter jets')}">
   <div class="jt-line jt-nav">
-   ${btn('watch', t('3D 탐색', '3D view'))}
-   ${btn('grid', t('조건 비교', 'Timing'))}
-   ${btn('study', t('검체 연구', 'Study'))}
+   ${btn('watch', t('3D<span> 탐색</span>', '3D<span> view</span>'))}
+   ${btn('meal', t('한 끼<span> 추적</span>', 'Meal<span> tracer</span>'))}
+   ${btn('grid', t('<span>조건 </span>비교', 'Timing'))}
+   ${btn('study', t('<span>검체 </span>연구', 'Study'))}
    <span class="jt-advance"></span>
    <small id="jt-source">${t('오늘의 입력 · 가상 모델', 'Current day · Simulation')}</small>
-   ${btn('apply', t('이 시각으로 복귀', 'Use this minute'))}
+   ${btn('apply', t('<span>이 시각으로 </span>복귀', 'Use<span> this minute</span>'))}
   </div>
   <div id="jt-live">
    <div id="jt-area">
@@ -114,6 +115,7 @@
       </div>
      </div>
     </div>
+    <div id="jt-meal-page" hidden></div>
     <div id="jt-grid-page" hidden>${S.JetGrid.markup(l)}</div>
    </div>
    ${controls(t)}
@@ -122,5 +124,5 @@
   <span id="jt-status" role="status" aria-live="polite"></span>
  </section>`;
   }
-  S.JetMarkup = Object.freeze({ btn, opt, markup });
+  S.JetMarkup = Object.freeze({ btn, opt, stage, markup });
 })(globalThis.HWMStudio);

@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const mod of 'math food_data foods dynamics world_view body_sparks prompt gait_rig muscle_follow sole_support liver_data liver jet_clock jet_input jet_markup jet_grid jet_files world'.split(
+for (const mod of 'math food_data foods dynamics world_view body_sparks prompt gait_rig muscle_follow sole_support liver_data liver jet_clock jet_input jet_markup jet_grid jet_files specimen oral_label jet_allocation jet_trace jet_meal_files world'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -11,6 +11,10 @@ for (const [raw, route] of [
   ['Show the ureteral jets', 'jets-lab'],
   ['두 번째 검체', 'jets-study-lab'],
   ['second collection', 'jets-study-lab'],
+  ['한 끼 추적 보여줘', 'jets-meal-lab'],
+  ['Show meal origins', 'jets-meal-lab'],
+  ['식사 추적 보여줘', 'ol-open'],
+  ['Show meal tracer', 'ol-open'],
   ['요관 단면', 'jets-tube-lab'],
   ['Inside the ureter', 'jets-tube-lab'],
   ['요관 위상', 'jets-grid-lab'],
@@ -70,7 +74,9 @@ const plan = J.create(D.metabolism(D.plan(person, [meal, D.makeEvent('void', 80)
 const f = plan.at(4800);
 const near = (a, b) => assert(Math.abs(a - b) < 1e-8);
 async function read(k, after = false) {
-  const [blob, name] = files.csv(k, plan, f, after, plan.sweep(f.t));
+  return decode(files.csv(k, plan, f, after, plan.sweep(f.t)));
+}
+async function decode([blob, name]) {
   assert.match(name, /\.csv$/);
   const [head, ...lines] = (await blob.text())
     .trimEnd()
@@ -81,7 +87,56 @@ async function read(k, after = false) {
     return Object.fromEntries(row.map((v, i) => [head[i], v]));
   });
 }
+async function contributionExports() {
+  const { JetTrace, JetMealFiles } = globalThis.HWMStudio;
+  const day = D.plan(person, [meal, D.makeEvent('void', 80), D.makeEvent('void', 99, { amount: 38 })], 135);
+  const audit = D.metabolism(day);
+  const plan = J.create(audit.renal, { left: 43.2, right: 33.4, phaseL: 25, mode: 'fill' });
+  for (const exchange of [0, 3.7]) {
+    const trace = JetTrace.create(day, plan, { audit, from: 1 / 12, to: 2 / 12, exchange });
+    for (const [at, after] of [
+      [0, false],
+      [1035.7, false],
+      [4800, false],
+      [4800, true],
+      [5940, false],
+      [5940, true],
+    ]) {
+      const pin = trace.at(at, after);
+      const history = trace.history(pin);
+      const bounds = trace.bounds(pin, history);
+      const data = { plan, trace, history, bounds, pin };
+      const jets = await decode(JetMealFiles.csv('pulses', data));
+      const steps = await decode(JetMealFiles.csv('bounds', data));
+      assert.equal(jets.length, history.rows.length + 1);
+      assert.equal(steps.length, bounds.steps.length || 1);
+      assert.equal(steps[0].target, pin.cup ? 'cup' : after ? 'residual' : 'bladder');
+      assert.equal(steps[0].trigger, 'fill');
+      near(+steps[0].exchange_mg_kg_min, exchange);
+      near(+steps[0].from_fraction, 1 / 12);
+      near(+steps[0].to_fraction, 2 / 12);
+      const sum = (k) => jets.reduce((v, r) => v + Number(r['retained_' + k]), 0);
+      near(sum('ml'), pin.target.ml);
+      near(sum('glucose_mg'), pin.target.mg);
+      near(sum('marked_mg'), pin.target.marked);
+      for (const k of ['low', 'mixed', 'high']) {
+        const key = k === 'mixed' ? 'renal_mixed_mg' : k + '_renal_marked_mg';
+        near(
+          steps.reduce((v, r) => v + Number(r.weight) * Number(r[key]), 0),
+          +steps[0][k + '_mg'],
+        );
+        if (k === 'mixed') continue;
+        let pool = 0;
+        for (const row of steps) {
+          pool += Number(row.input_marked_mg) - Number(row[key]) - Number(row[k + '_other_marked_mg']);
+          near(pool, +row[k + '_stock_end_marked_mg']);
+        }
+      }
+    }
+  }
+}
 async function verify() {
+  await contributionExports();
   const rows = await read('csv');
   assert.ok(rows.length > 100);
   assert.ok(+rows[0].formed_from_s < 0);

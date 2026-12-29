@@ -234,5 +234,5 @@
       route(ctx, xy, f, (phase + (site + 1) * 0.163) % 1, scale);
     }
   }
-  S.OralMap = Object.freeze({ sites, observe, build, read, options, resample, cues, draw });
+  S.OralMap = Object.freeze({ sites, observe, build, read, options, resample, cues, draw, lines, route });
 })(globalThis.HWMStudio);

@@ -1,0 +1,368 @@
+/* The whole body and the millimetre cutaway share one second clock.
+ * Only the two ureter paths encode a position in transit. Upstream
+ * sparks indicate direction, with no claim of tracking molecules. */
+(function (S) {
+  'use strict';
+  const D = S.JetDraw,
+    B = S.Body;
+  const { clip, colors, sides } = D;
+  const home = (mode) => ({ ...B.initialView(), mode });
+  const amber = '#ffcd7b',
+    ice = '#afeee7';
+  function world(p, pose) {
+    return pose ? S.ReachRig.point(pose.bones.subarray(0, 8), p) : p;
+  }
+  function view(v, w, h, pose) {
+    const pelvic = v.mode === 'tract',
+      close = pelvic || v.mode === 'digest' || v.mode === 'circulation';
+    const center = close ? world([0, pelvic ? 1.006 : 1.12, 0], pose) : [0, 0.86, 0];
+    const scale0 = Math.min(w / 0.795, h / 1.825);
+    const scale =
+      v.zoom * (close ? Math.min((w - 18) / 0.54, (h - 18) / (pelvic ? 0.63 : 0.78)) : scale0 * 0.965);
+    const basis = B.frame({ ...v, x: 0, y: 0, zoom: 1 }, 0.795, 1.825);
+    const [x, y] = basis.project(center);
+    return { ...v, x: v.x + 0.795 / 2 - x, y: v.y + y - 1.825 / 2, zoom: scale / scale0 };
+  }
+  function liveBody(host, refresh) {
+    return B.create(host, {
+      studio: true,
+      thorax: true,
+      tract: true,
+      digestive: true,
+      rig: S.ReachRig,
+      pixels: 694000,
+      motionPixels: 92000,
+      fallback: () => refresh(),
+    });
+  }
+  function badge(d, c, center, line, isRight, level, hue, system) {
+    const [x, y] = center,
+      w = d.cam.width,
+      h = d.cam.height;
+    if (x < 1 || x > w - 1 || y < 9 || y > h - 14 || w < 195 || h < 130) return;
+    const [name, value] = line;
+    const compact = w < 319 || h < 266;
+    const font = 'system-ui,sans-serif',
+      size = compact ? 10 : 11.5;
+    c.font = '600 ' + size + 'px ' + font;
+    const width = Math.max(c.measureText(name).width, c.measureText(value).width) + 17;
+    const top = clip(h * level, compact ? 52 : 65, h - (isRight ? 61 : 34));
+    const left = isRight ? w - width - 9 : 9,
+      edge = isRight ? left : left + width;
+    const gap = compact ? 16 : 19;
+    if (Math.abs(edge - x) < 10 && Math.abs(top - y) < gap + 7) return;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo((x + edge) / 2, top);
+    c.lineTo(edge, top);
+    c.strokeStyle = '#04111dbc';
+    c.lineWidth = 3;
+    c.stroke();
+    c.strokeStyle = hue + 'bd';
+    c.lineWidth = 1;
+    c.stroke();
+    c.fillStyle = hue;
+    c.beginPath();
+    c.arc(x, y, 3, 0, 2 * Math.PI);
+    c.fill();
+    c.strokeStyle = '#182431';
+    c.stroke();
+    c.fillStyle = '#051623eb';
+    c.strokeStyle = hue + '5f';
+    c.beginPath();
+    c.roundRect(left, top - gap, width, gap * 2, 7);
+    c.fill();
+    c.stroke();
+    c.textAlign = 'center';
+    c.fillStyle = '#d1e2ec';
+    c.fillText(name, left + width / 2, top - gap * 0.38);
+    c.fillStyle = hue;
+    c.fillText(value, left + width / 2, top + gap * 0.39);
+    for (const point of [
+      [x, y],
+      [left + width / 2, top],
+      [edge, top],
+    ])
+      d.hits.push({ x: point[0], y: point[1], system });
+  }
+  function overlay(d, l, row, scene, o) {
+    const M = S.OralMap,
+      { mode } = d.view,
+      { t } = l;
+    const { cam } = d,
+      { width: w, height: h, project } = cam;
+    d.hits = [];
+    const c = D.init(d.hud, w, h, o.capture ? 3 : 2);
+    if (!o.marks) return;
+    const { q, trace } = o,
+      pose = row.pose;
+    const screen = (p) => project(world(p, pose));
+    const pathPoint = (k, u) => screen(scene[k].locate(u).p.map((x) => x * 0.001));
+    const seeUrine = !['circulation', 'digest'].includes(mode);
+    const showGut = mode === 'state' || mode === 'digest';
+    const showBlood = ['state', 'circulation', 'tract'].includes(mode);
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    if (trace && q.consumed) {
+      const { part, label } = trace.v.source,
+        i = Math.min(trace.v.source.n, 1 + Math.floor(o.at / 60));
+      const routes = M.lines();
+      const scale = clip(Math.sqrt(cam.scale / 607), 0.82, 1.66);
+      const flows = [
+        ['intake', showGut && part.consumed[i] > part.consumed[i - 1] ? 1 : 0],
+        ['portal', showGut && label[i] > 0 ? 1 : 0],
+        ['aorta', showBlood ? q.bloodShare : 0],
+        ...sides.map((k) => [k, showBlood ? q.bloodShare : 0]),
+      ];
+      for (const [key, value] of flows)
+        if (value > 1e-9 && routes[key]?.length)
+          M.route(c, routes[key].map(screen), value, (o.at * 0.65) % 1, scale);
+    }
+    if (seeUrine) {
+      for (const k of sides) {
+        if (mode === 'tract' || mode === 'state') {
+          c.beginPath();
+          for (let i = 0; i <= 72; i++) {
+            const [x, y] = pathPoint(k, i / 72);
+            c.lineTo(x, y);
+          }
+          c.strokeStyle = colors[k] + '9e';
+          c.lineWidth = 1.4;
+          c.stroke();
+        }
+        for (const a of scene.f[k].active) {
+          const { pulse } = a,
+            sideColor = colors[k],
+            part = trace?.tag[k].pulses[pulse.index];
+          const f = part && pulse.mg > 0 ? clip(part.mg / pulse.mg, 0, 1) : 0;
+          const [x, y] = pathPoint(k, (a.back + a.front) * 0.5);
+          const r = clip(cam.scale / 97, 3.8, 8.5),
+            glow = c.createRadialGradient(x, y, 0, x, y, 3 * r);
+          glow.addColorStop(0, sideColor);
+          glow.addColorStop(1, sideColor + '00');
+          c.beginPath();
+          c.arc(x, y, 3 * r, 0, Math.PI * 2);
+          c.fillStyle = glow;
+          c.fill();
+          c.beginPath();
+          c.arc(x, y, r, 0, Math.PI * 2);
+          c.fillStyle = '#10202e';
+          c.fill();
+          c.strokeStyle = sideColor;
+          c.lineWidth = 1.3;
+          c.stroke();
+          if (f) {
+            c.beginPath();
+            c.moveTo(x, y);
+            c.arc(x, y, r - 0.8, -Math.PI / 2, 2 * Math.PI * f - Math.PI / 2);
+            c.closePath();
+            c.fillStyle = amber;
+            c.fill();
+          }
+          d.hits.push({ x, y, side: k });
+        }
+      }
+    }
+    const vol = scene.state.volume;
+    const site = (i) =>
+      project(
+        S.BodyTract.center(
+          d.renderer.find(S.BodyResponseMesh.sites[M.sites[i].area][1]),
+          vol,
+          pose,
+          S.ReachRig,
+        ),
+      );
+    if (q) {
+      const grams = (v) => (v / 1000).toFixed(2) + ' g',
+        mg = (v) => v.toFixed(3) + ' mg';
+      if (showGut) {
+        badge(d, c, site(0), [t('위', 'Stomach'), grams(q.stomach)], true, 0.231, amber, 'digest');
+        badge(d, c, site(1), [t('소장', 'Bowel'), grams(q.intestine)], false, 0.6, amber, 'digest');
+      }
+      if (showBlood && mode !== 'tract')
+        badge(d, c, site(2), [t('혈중', 'Blood'), grams(q.blood)], false, 0.23, ice, 'circulation');
+      if (mode === 'tract' || mode === 'circulation')
+        badge(d, c, site(3), [t('누적 생성', 'Formed'), mg(q.formed)], false, 0.24, amber, 'tract');
+      if (mode === 'tract')
+        badge(d, c, site(4), [t('요관', 'In transit'), mg(q.pipe)], true, 0.46, ice, 'tract');
+      if (seeUrine) badge(d, c, site(5), [t('방광', 'Bladder'), mg(q.stored)], true, 0.7, amber, 'tract');
+    } else if (seeUrine)
+      badge(d, c, site(5), [t('방광', 'Bladder'), vol.toFixed(1) + ' mL'], true, 0.6, ice, 'tract');
+  }
+  function create(ui, l, { run, chooseSide, refresh }) {
+    const { el, set, pressed, on } = ui,
+      { t } = l;
+    const names = {
+      whole: t('두 요관', 'Ureters'),
+      kidney: t('콩팥', 'Kidneys'),
+      tube: t('요관 단면', 'Ureter section'),
+      outlet: t('방광 안', 'Bladder'),
+    };
+    const system = el('m-system'),
+      mode = el('m-mode');
+    const motion = S.LiveMotion.compile(run),
+      views = {};
+    let marks = true,
+      scene,
+      bodyKey;
+    function swap(k) {
+      el('meal-page').dataset.pane = k;
+      for (const s of ['main', 'detail']) pressed('m-' + s, s === k);
+      refresh();
+    }
+    function hit(h) {
+      if (h.system) {
+        system.value = h.system === system.value ? 'state' : h.system;
+        swap('main');
+      }
+      if (h.side) {
+        chooseSide(h.side);
+        mode.value = h.track ? 'tube' : 'auto';
+        swap('detail');
+      }
+      refresh();
+    }
+    const body = S.JetStage.bind(
+      ui,
+      hit,
+      refresh,
+      2,
+      (host, update) =>
+        liveBody(host, () => {
+          bodyKey = null;
+          update();
+        }),
+      home,
+    );
+    const lens = S.JetStage.bind(ui, hit, refresh, 3);
+    const both = [body, lens];
+    on(system, 'change', () => swap('main'));
+    on(mode, 'change', () => swap('detail'));
+    swap('main');
+    const frame = (d, index, name, info, frames) => {
+      set('name-' + index, name);
+      set('scene-' + index, info);
+      const image = [...d.host.children].find((x) => x.style.display !== 'none');
+      frames.push({ image, hud: d.hud, name, info, w: d.host.clientWidth, h: d.host.clientHeight });
+    };
+    function draw(o) {
+      const { plan, side, at, trace, q, active, u, after, capture = false } = o;
+      const { state, pose } = motion.frame(at);
+      const f = q?.frame ?? plan.at(at),
+        tag = trace?.tag;
+      if (scene?.plan !== plan || scene.f.t !== at || scene.tag !== (tag ?? null) || scene.after !== after) {
+        scene = S.JetMesh.create(plan, f, { after, tag });
+        scene.after = after;
+      }
+      const frames = [],
+        moving = !capture && o.moving;
+      const h = body.host.clientHeight,
+        w = body.host.clientWidth;
+      const vol = scene.state.volume;
+      set(
+        'm-now',
+        Math.round(state.hr) +
+          ' bpm · ' +
+          state.breaths.toFixed(1) +
+          t(' 회/분', ' breaths/min') +
+          ' · ' +
+          vol.toFixed(2) +
+          ' mL',
+      );
+      pressed('m-cues', marks);
+      if (w > 50 && h > 48) {
+        const layer = system.value;
+        body.view = views[layer] ??= home(layer);
+        // A new label or specimen changes the HUD and the detailed
+        // dye, but leaves the posed whole-body surface untouched.
+        const { x, y, yaw, pitch, zoom } = body.view;
+        const key = [layer, x, y, yaw, pitch, zoom, at, vol, w, h, moving, capture, devicePixelRatio];
+        if (capture || key.some((v, i) => bodyKey?.[i] !== v)) {
+          bodyKey = key;
+          body.cam = body.renderer.draw(
+            view(body.view, w, h, pose),
+            {
+              levels: B.presets[layer],
+              reveal: layer === 'state',
+              pose,
+              liveMotion: true,
+              highDetail: capture,
+              beat: state.beat,
+              breath: state.breath,
+              tidal: state.tidal,
+              tractOnly: layer === 'tract',
+              gutMode: layer === 'digest' ? 'route' : null,
+              bladder: vol,
+            },
+            moving,
+          );
+        }
+        overlay(body, l, { state, pose }, scene, { ...o, marks });
+        const name = system.selectedOptions[0].textContent;
+        const current = q ? t('현재 표식량', 'Live mark') : t('지금의 몸', 'Live body');
+        frame(body, 2, name, current, frames);
+      }
+      if (lens.host.clientWidth > 40 && lens.host.clientHeight > 40) {
+        const detail =
+          mode.value === 'auto'
+            ? active && at < active.pulse.at && (!f.bladder.event || o.target)
+              ? 'tube'
+              : 'outlet'
+            : mode.value;
+        lens.view = views[detail] ??= S.JetRender.home(detail);
+        const v = { side, u, active, marks, capture, moving, detail, vessels: true };
+        lens.cam = lens.renderer.draw(scene, lens.view, v);
+        lens.hits = D.overlay(lens.hud, lens.cam, scene, v, l);
+        const label = side === 'left' ? t('좌', 'Left') : t('우', 'Right');
+        const share = (r) => (r == null ? '—' : (100 * r).toFixed(1) + '%');
+        const p = active?.pulse;
+        const span = scene[side].length;
+        const tube =
+          label +
+          ' · ' +
+          (u * span).toFixed(1) +
+          ' mm' +
+          (u > scene[side].join ? t(' 추정', ' inferred') : '');
+        const fraction = p?.mg > 0 && tag ? tag[side].pulses[p.index].mg / p.mg : null;
+        const info =
+          detail === 'tube'
+            ? tube + (fraction != null ? ' · ' + share(fraction) : '')
+            : detail === 'outlet'
+              ? vol.toFixed(1) + ' mL' + (q ? ' · ' + t('표식 ', 'Marked ') + share(q.bladder.share) : '')
+              : detail === 'kidney'
+                ? f.formed.ml.toFixed(2) + ' mL ' + t('생성', 'formed')
+                : label + ' · ' + Math.round(span) + ' mm';
+        frame(lens, 3, names[detail], info, frames);
+        el('m-pair').dataset.mode = detail;
+      }
+      return frames;
+    }
+    function command(k) {
+      if (k === 'm-main' || k === 'm-detail') swap(k.slice(2));
+      else if (k === 'm-cues') {
+        marks = !marks;
+        refresh();
+      } else {
+        const [, kind, j] = /^(plus|minus|reset)-(2|3)$/.exec(k) || [];
+        if (!kind) return false;
+        if (kind === 'reset') both[j - 2].reset();
+        else both[j - 2].change(kind === 'plus' ? 1.25 : 0.8);
+      }
+      return true;
+    }
+    return {
+      draw,
+      command,
+      follow() {
+        mode.value = 'auto';
+        swap('detail');
+      },
+      info: () => both.map((d) => d.renderer.info()),
+      dispose() {
+        for (const d of both) d.renderer.dispose();
+      },
+    };
+  }
+  S.JetMealScene = Object.freeze({ create });
+})(globalThis.HWMStudio);

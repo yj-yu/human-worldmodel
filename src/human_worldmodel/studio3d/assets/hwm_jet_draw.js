@@ -163,7 +163,9 @@
               const p = path.locate((item.front + item.back) * 0.5).p;
               const [x, y] = project(p);
               if (!open(x, y, w, h)) continue;
-              const tint = scene.glucose ? sugar : color;
+              const tint = scene.tag
+                ? S.JetMesh.cueFor(scene,k,item.pulse)>0 ? sugar : color
+                : scene.glucose ? sugar : color;
               marker(c, x, y, tint, band ? 4 : 3);
               hits.push({ x, y, side: k, track: true });
             }

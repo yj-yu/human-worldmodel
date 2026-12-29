@@ -892,11 +892,16 @@
         show(k, t('소장 융모와 흡수', 'Intestinal villi and uptake'), S.AbsorptionLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-absorption-dialog');
         studyViewer = S.AbsorptionLab.create(dialog, l, st, opts);
-      } else if (/^jets(?:-tube|-grid|-study)?-lab$/.test(k)) {
+      } else if (/^jets(?:-tube|-grid|-study|-meal)?-lab$/.test(k)) {
         show(k, t('두 콩팥에서 방광까지', 'From kidneys to bladder'), S.JetLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'jt-dialog');
         studyViewer = S.JetLab.create(dialog.querySelector('#w-jets'), l, {
-          save, minute: st.minute, run: st.result.current, changes: data?.changes,
+          save, minute: data?.specimen ?? st.minute, run: st.result.current, changes: data?.changes,
+          draft: !$('prompt').value.trim(),
+          compose(text) {
+            close();
+            a.mealPrompt(text);
+          },
           tab: k === 'jets-lab' ? 'watch' : k.split('-')[1],
           clock: m => clock(st.start + m),
           apply(at) {

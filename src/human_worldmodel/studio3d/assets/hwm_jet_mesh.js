@@ -74,6 +74,15 @@
     prepared = { still, ureters };
     return prepared;
   }
+  // Parallel clocks have identical pulse indices. In meal mode the
+  // amber component encodes the marked fraction of parcel glucose.
+  function cueFor(scene, side, pulse) {
+    if (scene.tag) {
+      const marked = scene.tag[side].pulses[pulse.index].mg;
+      return pulse.mg > 0 ? Math.max(0, Math.min(1, marked / pulse.mg)) : 0;
+    }
+    return scene.glucose ? pulse.mgDl / (pulse.mgDl + 5) : 1;
+  }
   // One clock at every cross-section, translated down the current path.
   // A radial bulge and a following constriction are visual assumptions.
   function signal(scene, side, u) {
@@ -86,7 +95,7 @@
       const x = (t - pulse.launch - u * travel) / width;
       const amount = S.Jets.speed(x) / 1.5;
       strength = Math.max(strength, amount);
-      cue = Math.max(cue, amount * (scene.glucose ? pulse.mgDl / (pulse.mgDl + 5) : 1));
+      cue = Math.max(cue, amount * cueFor(scene, side, pulse));
       if (x > 0.78 && x < 1.6)
         close = Math.max(close, (1 - left) * Math.sin((Math.PI * (x - 0.78)) / 0.82) ** 2);
     }
@@ -201,7 +210,7 @@
       const pulse = pulses[lo - 1]?.at <= t ? pulses[lo - 1] : pulses[lo - 2];
       const rate = pulse ? (pulse.ml / width) * S.Jets.speed((t - pulse.at) / width) : 0;
       const radius = Math.sqrt((rate * 1000) / (Math.PI * nozzleSpeed));
-      return { radius, cue: scene.glucose && pulse ? pulse.mgDl / (pulse.mgDl + 5) : 1 };
+      return { radius, cue: pulse ? cueFor(scene, side, pulse) : 1 };
     }
     const r0 = profile(0).radius;
     // A tail can still be visible after the inlet rate has dropped to zero.
@@ -322,7 +331,7 @@
     for (const { front, back, pulse } of scene.f[side].active) {
       if (front <= back) continue;
       const frames = Array.from({ length: 37 }, (_, i) => pose(back + ((front - back) * i) / 36));
-      const color = scene.glucose ? pulse.mgDl / (pulse.mgDl + 5) : 1;
+      const color = cueFor(scene, side, pulse);
       mesh.push(
         grid(
           9,
@@ -352,10 +361,10 @@
     bound.set(plan, next);
     return next;
   }
-  function create(plan, f, { after = false, glucose = false } = {}) {
+  function create(plan, f, { after = false, glucose = false, tag = null } = {}) {
     const pose = binding(plan, (after ? f.bladder.after : f.bladder.before).ml);
     const { state, left, right } = pose;
-    const frame = { plan, f, cfg: plan.cfg, state, glucose, left, right };
+    const frame = { plan, f, cfg: plan.cfg, state, glucose: glucose || !!tag, tag, left, right };
     function canal(k) {
       const quiet = !f[k].active.length;
       if (quiet && pose.rest[k]) return pose.rest[k];
@@ -376,5 +385,5 @@
     }
     return { ...frame, layers };
   }
-  S.JetMesh = Object.freeze({ create, signal, nozzleSpeed });
+  S.JetMesh = Object.freeze({ create, signal, nozzleSpeed, cueFor });
 })(globalThis.HWMStudio);

@@ -378,7 +378,10 @@
     </button>
     ${S.BodySparks.balance(st,sample.at)}
     <button type="button" class="w-trace-launch" data-w="sample-trace-${sample.at}" aria-haspopup="dialog">
-      ${icon('lens', 15)} ${t('검체 추적 · 사구체 3D', 'Trace sample · 3D glomerulus')} ${icon('right', 14)}</button>`;
+      ${icon('lens', 15)} ${t('검체 추적 · 사구체 3D', 'Trace sample · 3D glomerulus')} ${icon('right', 14)}</button>
+    ${st.events.some(e => e.kind === 'meal' && e.at < sample.at) && st.result.current.person.renal ?
+      `<button type="button" class="w-trace-launch w-meal-origin" data-w="sample-origin-${sample.at}" aria-haspopup="dialog">
+        ${icon('glucose', 15)} ${t('한 끼 추적 · 이 검체의 요당', 'Trace a meal to this sample')} ${icon('right', 14)}</button>` : ''}`;
   }
 
   function graphFeature(st, big = false) {
@@ -1042,6 +1045,7 @@
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
     ['state', ['jets-lab'], '요관흐름|요관분출|요관제트|요관연동|양쪽요관|양쪽요관흐름|두요관|요관구|방광속분출|요관과방광|ureter flow|ureteral flow|ureter jets|ureteral jets|ureteric jets|ureter and bladder|bladder jets'],
     ['state', ['jets-tube-lab'], '요관단면|요관안쪽|요관내부|요관추적|요관파동|ureter section|ureter cutaway|inside ureter|inside the ureter|ureter tracking'],
+    ['state', ['jets-meal-lab'], '한끼추적|한끼의경로|분출추적|요당검체추적|검체추적|식사와요관|meal origins|meal in urine|trace meal jets|urinary glucose origin|sample origins'],
     ['state', ['jets-grid-lab'], '요관비교|요관조건비교|요관위상|요관분출비교|compare ureter jets|ureter comparison|jet timing|ureter timing'],
     ['state', ['jets-study-lab'], '검체연구|소변량예측|두번째소변|두번째검체|소변검체비교|urine volume prediction|second collection|second urine sample|collection study'],
     ['state', ['beats-lab'], '호흡과박동|호흡과박동비교|호흡과심박|호흡과심박비교|심박과호흡|숨과심박|박동간격|심박간격|심장과호흡|호흡성심박변이|breath and beat|compare breath and beat|breathing and heartbeat|heart rate and breathing|beat intervals|respiratory heart rate variability'],
@@ -1245,7 +1249,7 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
       const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['jets-lab', 'jets-tube-lab', 'jets-grid-lab', 'jets-study-lab', 'beats-lab', 'beats-study-lab', 'beats-train-lab', 'tidal-lab', 'tidal-inside-lab', 'tidal-tag-lab', 'expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
+      const bare = ['jets-lab', 'jets-tube-lab', 'jets-grid-lab', 'jets-study-lab', 'jets-meal-lab', 'beats-lab', 'beats-study-lab', 'beats-train-lab', 'tidal-lab', 'tidal-inside-lab', 'tidal-tag-lab', 'expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
         'projection-lab', 'projection-head-lab', 'projection-chest-lab', 'projection-abdomen-lab', 'projection-pelvis-lab', 'projection-hand-lab', 'projection-knees-lab', 'projection-feet-lab',
         'brain-sequence-lab', 'brain-sequence-edit-lab', 'brain-sequence-study-lab',
         'brain-time-lab', 'brain-time-study-lab', 'brain-time-edit-lab',
@@ -3039,6 +3043,8 @@
         if (!st.organs) command('pair-organs');
         return command('duo-concentration');
       }
+      if (k.startsWith('sample-origin-'))
+        return panels.open('jets-meal-lab', { specimen: Number(k.slice('sample-origin-'.length)) });
       if (k.startsWith('sample-trace-'))
         return panels.open('pathway-lab', { key: 'bladder', trace: true, end: Number(k.slice(13)) });
       if (k.startsWith('sample-time-')) return setTime(Number(k.slice(12)));
@@ -3536,6 +3542,14 @@
         add,
         restoreScenario,
         applyPlan,
+        mealPrompt(text) {
+          tab('entry');
+          const field = $('prompt');
+          if (!text || field.value.trim()) return field.focus();
+          $('append').checked = st.events.length > 0;
+          field.value = text + t(', 한 끼 추적 보여줘', ', show meal origins');
+          interpret();
+        },
         applyHome(day, key) {
           remember();
           message('');
@@ -3598,7 +3612,7 @@
         brainFrames: panels.brainFrames,
         covered:
           deferScene ||
-          ['#world/jets', '#world/jets/tube', '#world/jets/grid', '#world/jets/study'].includes(location.hash) ||
+          ['#world/jets', '#world/jets/tube', '#world/jets/grid', '#world/jets/study', '#world/jets/meal'].includes(location.hash) ||
           ['#world/beats', '#world/beats/train', '#world/beats/study'].includes(location.hash) ||
           !!S.HanRoute.readLink(location.hash) ||
           [
@@ -3807,6 +3821,7 @@
       ['#world/jets', ['jets-lab']],
       ['#world/jets/tube', ['jets-tube-lab']],
       ['#world/jets/grid', ['jets-grid-lab']],
+      ['#world/jets/meal', ['jets-meal-lab']],
       ['#world/jets/study', ['jets-study-lab']],
       ['#world/beats', ['beats-lab']],
       ['#world/beats/train', ['beats-train-lab']],

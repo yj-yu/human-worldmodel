@@ -2,6 +2,8 @@
 
 [전신](https://yj-yu.github.io/human-worldmodel/#world) · [양쪽 흐름](https://yj-yu.github.io/human-worldmodel/#world/jets) · [요관 단면](https://yj-yu.github.io/human-worldmodel/#world/jets/tube) · [조건 비교](https://yj-yu.github.io/human-worldmodel/#world/jets/grid) · [검체 연구](https://yj-yu.github.io/human-worldmodel/#world/jets/study) · [한·영 연구 초안](research/collection.html)
 
+[한 끼가 검체에 남기는 몫](127-meal-origins.md)에서는 특정 검체를 고정하고 그 안에 남은 각 분출을 전신과 요관 단면에서 되짚을 수 있다.
+
 ## 무엇을 마시고 얼마나 기다렸나
 
 전신의 문장 입력란에서 시작한다. 입력한 일정에 따라 하루의 소변 생성량과 포도당 배설량을 분 단위로 다시 계산한다. 요관 화면은 그 결과를 복사해 좌우에서 번갈아 흘러 들어오는 액체를 초 단위로 보여 준다. 음식 이름을 바꾸거나 식사 전후에 활동을 더해 같은 과정을 살펴볼 수 있다.

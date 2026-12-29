@@ -185,6 +185,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         assert sources[f"hwm_{name}.js"] == "hwm_body_geometry.js"
     for name in ("jet_input", "jet_lab", "jet_markup", "jet_grid", "jet_stage", "jet_files", "second_cup"):
         assert sources[f"hwm_{name}.js"].startswith("hwm_pack_")
+    for name in ("jet_meal", "jet_meal_scene", "jet_meal_plot", "jet_meal_view", "jet_meal_files"):
+        assert sources[f"hwm_{name}.js"].startswith("hwm_pack_")
     for name in ("beat_lab", "beat_scene", "beat_fit_lab", "beat_markup", "beat_fit_view", "beat_review"):
         assert sources[f"hwm_{name}.js"].startswith("hwm_pack_")
     assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
@@ -5925,6 +5927,103 @@ def test_inside_airways_register_wall_pins_and_return_to_the_same_station(staged
     assert not requests
 
 
+def test_pinned_meal_origins_are_independent_of_the_body_clock_offline(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 1280, "height": 836})
+    page.set_default_timeout(75000)
+    page.goto(base + "#world/jets/meal", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    root = page.locator("#w-jets")
+    panel = page.locator("#jt-meal-page")
+
+    def settled():
+        page.wait_for_selector('#w-jets[data-tab="meal"][data-ready=true][data-pending=false]')
+
+    def el(key):
+        return panel.locator("#jt-m-" + key)
+
+    def value(key):
+        return float(panel.get_attribute("data-" + key))
+
+    def now():
+        settled()
+        return float(root.get_attribute("data-second"))
+
+    def download(key):
+        with page.expect_download() as saved:
+            el(key).click()
+        return saved.value.path().read_bytes()
+
+    settled()
+    assert panel.locator(".jt-view:visible").count() == 2
+    assert value("mark") > 0
+    page.context.set_offline(True)
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#w-jets", state="detached")
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "초코파이 한 상자 먹고 한 시간 뒤에 소변, 한 끼 추적 보여줘")
+    page.press("#w-prompt", "Enter")
+    assert now() == value("sample") == 4800
+    assert panel.get_attribute("data-kind") == "cup"
+    assert value("share") == pytest.approx(0.39997066)
+    assert value("recovered") == pytest.approx(0.000013065027)
+    assert value("low") == 0
+    assert value("high") == pytest.approx(5.63896914)
+    assert "160" in el("warning").inner_text()
+    mark, total = value("mark"), value("total")
+    assert mark == pytest.approx(3.91950815)
+    el("best").click()
+    assert now() == pytest.approx(3011.25)
+    assert el("pair").get_attribute("data-mode") == "tube"
+    chosen = value("chosen")
+    el("bars").press("ArrowLeft")
+    assert now() < 3011.25
+    assert value("chosen") == chosen - 1
+    assert value("mark") == mark and value("sample") == 4800
+    el("back").click()
+    assert now() == 4800
+    el("cut-0").click()
+    assert value("mark") == pytest.approx(0.45799903)
+    el("cut-11").click()
+    assert value("mark") == pytest.approx(0.21940689)
+    el("all").click()
+    el("r").fill("5")
+    assert value("total") == total and value("mark") == pytest.approx(3.27737322)
+    pulses = list(csv.DictReader(io.StringIO(download("pulses").decode())))
+    assert len(pulses) == 1 + value("boluses")
+    assert sum(float(p["retained_marked_mg"]) for p in pulses) == pytest.approx(value("mark"))
+    bounds = list(csv.DictReader(io.StringIO(download("bounds").decode())))
+    maximum = sum(float(x["weight"]) * float(x["high_renal_marked_mg"]) for x in bounds)
+    assert maximum == pytest.approx(value("high"))
+    el("pick").select_option("r4800")
+    assert value("total") == value("mark") == 0
+    assert el("share").inner_text() == "—"
+    el("pick").select_option("4800")
+    el("r").fill("0")
+    assert value("mark") == mark
+    page.set_viewport_size({"width": 320, "height": 568})
+    el("up").click()
+    settled()
+    assert panel.locator(".jt-view:visible").count() == 1
+    assert page.evaluate(
+        """() => {
+            const area = document.getElementById("jt-area");
+            const back = document.getElementById("jt-m-back");
+            return area.scrollWidth <= area.clientWidth &&
+                back.getBoundingClientRect().bottom <= area.getBoundingClientRect().bottom;
+        }"""
+    )
+    el("detail").click()
+    settled()
+    assert panel.locator("#jt-view-3").is_visible()
+    image = download("png")
+    assert image.startswith(b"\x89PNG") and int.from_bytes(image[16:20], "big") == 2048
+    settled()
+    assert panel.locator(".jt-view:visible").count() == 1
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().minute") == 80
+
+
 def test_ureter_views_timing_models_and_refits_stay_offline(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 1380, "height": 900})
@@ -11333,6 +11432,7 @@ def test_nutrient_sums_and_timed_collection_on_a_phone_offline(staged_page):
     assert page.locator(".w-specimen-row").evaluate("e=>e.scrollWidth<=e.offsetWidth+1")
     page.fill("#w-track input", "70")
     assert "다음 배뇨" in page.inner_text("#w-specimen")
+    assert page.locator('[data-w="sample-origin-80"]').is_visible()
     click("sample-time-80")
     assert page.evaluate(diag + ".minute") == 80
     click("tab-entry")
