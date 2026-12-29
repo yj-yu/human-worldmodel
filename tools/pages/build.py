@@ -146,6 +146,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         "hwm_swallow_mesh.js", "hwm_bolus_mesh.js", "hwm_mouth_mesh.js", "hwm_body_response_mesh.js",
         "hwm_pathway_mesh.js", "hwm_wrist_mesh.js", "hwm_thermal_mesh.js",
         "hwm_achilles_data.js", "hwm_achilles_speeds.js", "hwm_hand_data.js",
+        "hwm_body.js", "hwm_body_finish.js", "hwm_thorax.js", "hwm_body_digestive.js",
     }
     # Bundle stable microscopic geometry with the standalone islet array.
     # Keep these bytes out of the small code packs and the much larger
@@ -162,6 +163,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         "hwm_glucopyranose_data.js", "hwm_plasma_render.js",
         "hwm_glut3_data.js", "hwm_glut3.js", "hwm_glut3_mesh.js",
         "hwm_glut3_camera.js", "hwm_glut3_cpu.js", "hwm_glut3_gpu.js",
+        "hwm_neuro_volume.js", "hwm_neuro_mri.js", "hwm_neuro_mesh.js", "hwm_neuro_cast.js", "hwm_neuro_gpu.js",
         "hwm_renal_renderer.js", "hwm_islet_trace_render.js",
         "hwm_liver_render.js", "hwm_gas_render.js", "hwm_tubule_render.js",
         "hwm_islet_render.js", "hwm_islet_graph_render.js", "hwm_islet_sections_render.js",

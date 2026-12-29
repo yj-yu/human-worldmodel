@@ -123,6 +123,7 @@ SITES = {
     "www.asme.org",
     "dbarchive.biosciencedbc.jp",
     "cgmdb.stanford.edu",
+    "nist.mni.mcgill.ca",
 }
 EXTS = {
     ".py",

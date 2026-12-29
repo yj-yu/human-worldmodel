@@ -196,6 +196,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         assert sources[f"hwm_glut3{suffix}.js"] == "hwm_micro_geometry.js"
     for suffix in ("_marks", "_scene", "_files", "_lab"):
         assert sources[f"hwm_glut3{suffix}.js"].startswith("hwm_pack_")
+    for suffix in ("volume", "mri", "mesh", "cast", "gpu"):
+        assert sources[f"hwm_neuro_{suffix}.js"] == "hwm_micro_geometry.js"
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
                  "hwm_sole_data.js", "hwm_sole_predict_data.js", "hwm_sway_tasks.js"):

@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 534건 · 논문 407건 · 책의 장 1건 · 데이터셋 85건 · 소프트웨어 2건 · 해부 모델 9건 · 보충자료 7건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
+전체 535건 · 논문 407건 · 책의 장 1건 · 데이터셋 85건 · 소프트웨어 2건 · 해부 모델 10건 · 보충자료 7건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -61,6 +61,7 @@
 | 2014 · 배경 | Helander · [Surface area of the digestive tract - revisited.](https://doi.org/10.3109/00365521.2014.898326) · Scand J Gastroenterol · [PMID 24694282](https://pubmed.ncbi.nlm.nih.gov/24694282/) · `10.3109/00365521.2014.898326` | 소장의 주름, 융모, 미세융모가 표면적에 미치는 영향에 관한 종설. 초록 확인. |
 | 2013 · 원자료 | Database Center for Life Science · [BodyParts3D 4.0 · Reference anatomy and FMA part mappings](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) · DBCLS | 전신 해부 형상과 분류 표의 공개 배포처입니다. 환자별 형상이 아닙니다. |
 | 2011 · 원자료 | Database Center for Life Science · [BodyParts3D 3.0 · Organ surfaces](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/README_e.html) · DBCLS | 전신 모형에서 폐엽 5개의 기준 형상입니다. |
+| 2009 · 원자료 | Fonov · [ICBM 152 Nonlinear Asymmetrical template version 2009c](https://nist.mni.mcgill.ca/icbm-152-nonlinear-atlases-2009/) · Montreal Neurological Institute, McGill University | 1 mm 간격의 표준 뇌 T1 영상과 뇌 마스크, 회백질·백질·뇌척수액의 확률 지도로 3D와 단면을 만듭니다. |
 | 2009 · 원자료 | Mitsuhashi · [BodyParts3D: 3D structure database for anatomical concepts.](https://doi.org/10.1093/nar/gkn613) · Nucleic Acids Res · [PMID 18835852](https://pubmed.ncbi.nlm.nih.gov/18835852/) · [PMC2686534](https://pmc.ncbi.nlm.nih.gov/articles/PMC2686534/) · `10.1093/nar/gkn613` | BodyParts3D의 구조와 출처입니다. 전신과 아틀라스는 서로 다른 해상도로 가공했습니다. |
 | 2004 · 계산 근거 | Koyama · [Evaluation of mass-transfer characteristics in alginate-membrane liquid-core capsules prepared using polyethylene glycol.](https://doi.org/10.1016/s1389-1723(04)70251-0) · Journal of bioscience and bioengineering · [PMID 16233675](https://pubmed.ncbi.nlm.nih.gov/16233675/) · `10.1016/s1389-1723(04)70251-0` | 물속 포도당 확산계수 0.67 nm²/ns를 독립된 미시 시간에 사용한다. 인체 혈장에 맞춘 계수는 없다. |
 | 2003 · 계산 근거 | Puhl · [Noninvasive in vivo analysis of the human hepatic microcirculation using orthogonal polorization spectral imaging.](https://doi.org/10.1097/01.tp.0000056634.18191.1a) · Transplantation · [PMID 12660497](https://pubmed.ncbi.nlm.nih.gov/12660497/) · `10.1097/01.tp.0000056634.18191.1a` | 건강한 간 기증자 11명에서 측정한 굴모세혈관 지름과 간격, 적혈구 속도를 확대 모형에 사용했다. |
