@@ -1,0 +1,492 @@
+{
+  "witnesses": 784,
+  "checks": {
+    "diagonal": 3.648634517459305e-16,
+    "endpoint": 3.3585711766228345e-16,
+    "total": 5.721630752577483e-16,
+    "entry_l1": 4.472768383150549e-16,
+    "renal_l1": 5.116314999130972e-16,
+    "objective": 9.634331722701642e-16,
+    "proportional_l1": 5.063427172145273e-16
+  },
+  "5": {
+    "all": {
+      "n": 96,
+      "order": {
+        "width_pp": [
+          49.233595924192116,
+          70.57049859648225,
+          86.73405253914781
+        ],
+        "counts": {
+          "at_least_half": 0,
+          "below_half": 0,
+          "ambiguous": 96
+        }
+      },
+      "older": {
+        "width_pp": [
+          15.993976903556373,
+          40.02676206988639,
+          60.95718244610513
+        ],
+        "counts": {
+          "at_least_half": 10,
+          "below_half": 0,
+          "ambiguous": 86
+        }
+      },
+      "envelope": {
+        "width_pp": [
+          3.791661165735727,
+          11.805764413355625,
+          16.50351518908839
+        ],
+        "counts": {
+          "at_least_half": 96,
+          "below_half": 0,
+          "ambiguous": 0
+        }
+      },
+      "capped": {
+        "width_pp": [
+          1.3625338726401481,
+          2.2882981337644104,
+          3.0534522318985013
+        ],
+        "counts": {
+          "at_least_half": 96,
+          "below_half": 0,
+          "ambiguous": 0
+        }
+      },
+      "order_to_older": 10,
+      "order_to_envelope": 96,
+      "older_to_capped": 86,
+      "envelope_to_capped": 0
+    },
+    "within_range": {
+      "n": 72,
+      "order": {
+        "width_pp": [
+          54.4786840510588,
+          71.71025730334242,
+          86.73405253914781
+        ],
+        "counts": {
+          "at_least_half": 0,
+          "below_half": 0,
+          "ambiguous": 72
+        }
+      },
+      "older": {
+        "width_pp": [
+          21.27034945866913,
+          40.76083654407289,
+          60.95718244610513
+        ],
+        "counts": {
+          "at_least_half": 6,
+          "below_half": 0,
+          "ambiguous": 66
+        }
+      },
+      "envelope": {
+        "width_pp": [
+          3.791661165735727,
+          10.681061862432962,
+          16.50351518908839
+        ],
+        "counts": {
+          "at_least_half": 72,
+          "below_half": 0,
+          "ambiguous": 0
+        }
+      },
+      "capped": {
+        "width_pp": [
+          1.417164793298531,
+          2.095454290018056,
+          3.0534522318985013
+        ],
+        "counts": {
+          "at_least_half": 72,
+          "below_half": 0,
+          "ambiguous": 0
+        }
+      },
+      "order_to_older": 6,
+      "order_to_envelope": 72,
+      "older_to_capped": 66,
+      "envelope_to_capped": 0
+    },
+    "examples": [
+      {
+        "grams": 75,
+        "wait": 120,
+        "prior": false,
+        "mode": "time",
+        "exchange": 0,
+        "part": "all",
+        "threshold_steps": 5,
+        "marked_mg": 3.2830244904433243,
+        "model_share": 0.8607679564560412,
+        "order_low": 0.265369672419624,
+        "order_high": 0.998641320240329,
+        "order_width_pp": 73.32716478207051,
+        "order_class": "ambiguous",
+        "older_low": 0.3026773178354036,
+        "older_high": 0.8715939873432613,
+        "older_width_pp": 56.891666950785776,
+        "older_class": "ambiguous",
+        "envelope_low": 0.8192696109483769,
+        "envelope_high": 0.881889415570911,
+        "envelope_width_pp": 6.261980462253414,
+        "envelope_class": "at_least_half",
+        "capped_low": 0.8505665966606533,
+        "capped_high": 0.8715594458069281,
+        "capped_width_pp": 2.099284914627486,
+        "capped_class": "at_least_half",
+        "order_to_older": 0,
+        "order_to_envelope": 1,
+        "older_to_capped": 1,
+        "envelope_to_capped": 0
+      },
+      {
+        "grams": 300,
+        "wait": 60,
+        "prior": false,
+        "mode": "time",
+        "exchange": 0,
+        "part": "all",
+        "threshold_steps": 5,
+        "marked_mg": 3.9195081543956896,
+        "model_share": 0.719832491864974,
+        "order_low": 0.31017738812010287,
+        "order_high": 0.9899857743228097,
+        "order_width_pp": 67.98083862027067,
+        "order_class": "ambiguous",
+        "older_low": 0.4154253963538913,
+        "older_high": 0.7337188521157977,
+        "older_width_pp": 31.829345576190637,
+        "older_class": "ambiguous",
+        "envelope_low": 0.6431355757992562,
+        "envelope_high": 0.7736455466217694,
+        "envelope_width_pp": 13.050997082251325,
+        "envelope_class": "at_least_half",
+        "capped_low": 0.7080572615702786,
+        "capped_high": 0.7327774424559165,
+        "capped_width_pp": 2.4720180885637877,
+        "capped_class": "at_least_half",
+        "order_to_older": 0,
+        "order_to_envelope": 1,
+        "older_to_capped": 1,
+        "envelope_to_capped": 0
+      }
+    ],
+    "controls": [
+      {
+        "grams": 300,
+        "wait": 60,
+        "prior": false,
+        "mode": "time",
+        "exchange": 0,
+        "part": "first",
+        "threshold_steps": 5,
+        "marked_mg": 0.4579990299107301,
+        "model_share": 0.7686201026209359,
+        "order_low": 0.3558042097584485,
+        "order_high": 0.9922707170020318,
+        "order_width_pp": 63.64665072435833,
+        "order_class": "ambiguous",
+        "older_low": 0.43616054408988164,
+        "older_high": 0.781229099178577,
+        "older_width_pp": 34.506855508869535,
+        "older_class": "ambiguous",
+        "envelope_low": 0.704603482367892,
+        "envelope_high": 0.8110585164474927,
+        "envelope_width_pp": 10.645503407960067,
+        "envelope_class": "at_least_half",
+        "capped_low": 0.7576102777425255,
+        "capped_high": 0.7806232456914104,
+        "capped_width_pp": 2.3012967948884855,
+        "capped_class": "at_least_half",
+        "order_to_older": 0,
+        "order_to_envelope": 1,
+        "older_to_capped": 1,
+        "envelope_to_capped": 0
+      },
+      {
+        "grams": 300,
+        "wait": 60,
+        "prior": false,
+        "mode": "time",
+        "exchange": 0,
+        "part": "last",
+        "threshold_steps": 5,
+        "marked_mg": 0.21940688945009787,
+        "model_share": 0.6520399036540441,
+        "order_low": 0.23123237703229943,
+        "order_high": 0.9833580793352097,
+        "order_width_pp": 75.21257023029102,
+        "order_class": "ambiguous",
+        "older_low": 0.36978735873559826,
+        "older_high": 0.6659471932743158,
+        "older_width_pp": 29.61598345387176,
+        "older_class": "ambiguous",
+        "envelope_low": 0.5598133874752953,
+        "envelope_high": 0.7231145781746398,
+        "envelope_width_pp": 16.330119069934447,
+        "envelope_class": "at_least_half",
+        "capped_low": 0.6408623968761015,
+        "capped_high": 0.6643293742766537,
+        "capped_width_pp": 2.346697740055226,
+        "capped_class": "at_least_half",
+        "order_to_older": 0,
+        "order_to_envelope": 1,
+        "older_to_capped": 1,
+        "envelope_to_capped": 0
+      }
+    ]
+  },
+  "15": {
+    "all": {
+      "n": 96,
+      "order": {
+        "width_pp": [
+          40.61014113391635,
+          71.09351384339354,
+          93.54592805373517
+        ],
+        "counts": {
+          "at_least_half": 0,
+          "below_half": 4,
+          "ambiguous": 92
+        }
+      },
+      "older": {
+        "width_pp": [
+          5.259656324686901,
+          12.011057550661643,
+          31.697883072630624
+        ],
+        "counts": {
+          "at_least_half": 0,
+          "below_half": 74,
+          "ambiguous": 22
+        }
+      },
+      "envelope": {
+        "width_pp": [
+          3.791661165735727,
+          11.805764413355629,
+          16.503515189088386
+        ],
+        "counts": {
+          "at_least_half": 14,
+          "below_half": 70,
+          "ambiguous": 12
+        }
+      },
+      "capped": {
+        "width_pp": [
+          0.21316733789032982,
+          0.6700577416719727,
+          1.6015560381915344
+        ],
+        "counts": {
+          "at_least_half": 20,
+          "below_half": 76,
+          "ambiguous": 0
+        }
+      },
+      "order_to_older": 70,
+      "order_to_envelope": 80,
+      "older_to_capped": 22,
+      "envelope_to_capped": 12
+    },
+    "within_range": {
+      "n": 72,
+      "order": {
+        "width_pp": [
+          50.450009948467034,
+          79.03471663639003,
+          93.54592805373517
+        ],
+        "counts": {
+          "at_least_half": 0,
+          "below_half": 0,
+          "ambiguous": 72
+        }
+      },
+      "older": {
+        "width_pp": [
+          6.319810214542759,
+          12.564816467718249,
+          31.697883072630624
+        ],
+        "counts": {
+          "at_least_half": 0,
+          "below_half": 50,
+          "ambiguous": 22
+        }
+      },
+      "envelope": {
+        "width_pp": [
+          3.791661165735727,
+          10.681061862432955,
+          16.503515189088386
+        ],
+        "counts": {
+          "at_least_half": 14,
+          "below_half": 46,
+          "ambiguous": 12
+        }
+      },
+      "capped": {
+        "width_pp": [
+          0.21316733789032982,
+          0.6074412440917054,
+          1.6015560381915344
+        ],
+        "counts": {
+          "at_least_half": 20,
+          "below_half": 52,
+          "ambiguous": 0
+        }
+      },
+      "order_to_older": 50,
+      "order_to_envelope": 60,
+      "older_to_capped": 22,
+      "envelope_to_capped": 12
+    },
+    "examples": [
+      {
+        "grams": 75,
+        "wait": 120,
+        "prior": false,
+        "mode": "time",
+        "exchange": 0,
+        "part": "all",
+        "threshold_steps": 15,
+        "marked_mg": 3.2830244904433243,
+        "model_share": 0.6070005536831019,
+        "order_low": 0.1704520286008583,
+        "order_high": 0.9751299274419396,
+        "order_width_pp": 80.46778988410813,
+        "order_class": "ambiguous",
+        "older_low": 0.3025728580490306,
+        "older_high": 0.6132951498332412,
+        "older_width_pp": 31.072229178421058,
+        "older_class": "ambiguous",
+        "envelope_low": 0.5729065191500022,
+        "envelope_high": 0.6355263237725364,
+        "envelope_width_pp": 6.261980462253414,
+        "envelope_class": "at_least_half",
+        "capped_low": 0.6038222953889834,
+        "capped_high": 0.6102289144027531,
+        "capped_width_pp": 0.640661901376971,
+        "capped_class": "at_least_half",
+        "order_to_older": 0,
+        "order_to_envelope": 1,
+        "older_to_capped": 1,
+        "envelope_to_capped": 0
+      },
+      {
+        "grams": 300,
+        "wait": 60,
+        "prior": false,
+        "mode": "time",
+        "exchange": 0,
+        "part": "all",
+        "threshold_steps": 15,
+        "marked_mg": 3.9195081543956896,
+        "model_share": 0.33211526826078785,
+        "order_low": 0.07570684171931072,
+        "order_high": 0.736571617588607,
+        "order_width_pp": 66.08647758692963,
+        "order_class": "ambiguous",
+        "older_low": 0.3279965017500178,
+        "older_high": 0.38583370833459857,
+        "older_width_pp": 5.7837206584580745,
+        "older_class": "below_half",
+        "envelope_low": 0.27026235923260933,
+        "envelope_high": 0.4007723300551226,
+        "envelope_width_pp": 13.050997082251325,
+        "envelope_class": "below_half",
+        "capped_low": 0.3279965017500178,
+        "capped_high": 0.33551734464386596,
+        "capped_width_pp": 0.7520842893848134,
+        "capped_class": "below_half",
+        "order_to_older": 1,
+        "order_to_envelope": 1,
+        "older_to_capped": 0,
+        "envelope_to_capped": 0
+      }
+    ],
+    "controls": [
+      {
+        "grams": 300,
+        "wait": 60,
+        "prior": false,
+        "mode": "time",
+        "exchange": 0,
+        "part": "first",
+        "threshold_steps": 15,
+        "marked_mg": 0.4579990299107301,
+        "model_share": 0.4205947448145721,
+        "order_low": 0.15877334598747816,
+        "order_high": 0.8217505170164483,
+        "order_width_pp": 66.29771710289701,
+        "order_class": "ambiguous",
+        "older_low": 0.3984554585646393,
+        "older_high": 0.4550202605688527,
+        "older_width_pp": 5.6564802004213375,
+        "older_class": "below_half",
+        "envelope_low": 0.36901818312549584,
+        "envelope_high": 0.4754732172050965,
+        "envelope_width_pp": 10.645503407960067,
+        "envelope_class": "below_half",
+        "capped_low": 0.41845560240003543,
+        "capped_high": 0.42237214094106457,
+        "capped_width_pp": 0.39165385410291353,
+        "capped_class": "below_half",
+        "order_to_older": 1,
+        "order_to_envelope": 1,
+        "older_to_capped": 0,
+        "envelope_to_capped": 0
+      },
+      {
+        "grams": 300,
+        "wait": 60,
+        "prior": false,
+        "mode": "time",
+        "exchange": 0,
+        "part": "last",
+        "threshold_steps": 15,
+        "marked_mg": 0.21940688945009787,
+        "model_share": 0.21930143896668644,
+        "order_low": 0,
+        "order_high": 0.564332041006446,
+        "order_width_pp": 56.433204100644595,
+        "order_class": "ambiguous",
+        "older_low": 0.21192676269073102,
+        "older_high": 0.30620171638019583,
+        "older_width_pp": 9.42749536894648,
+        "older_class": "below_half",
+        "envelope_low": 0.14376951412812372,
+        "envelope_high": 0.30707070482746823,
+        "envelope_width_pp": 16.33011906993445,
+        "envelope_class": "below_half",
+        "capped_low": 0.21192676269073102,
+        "capped_high": 0.22542010947779623,
+        "capped_width_pp": 1.3493346787065208,
+        "capped_class": "below_half",
+        "order_to_older": 1,
+        "order_to_envelope": 1,
+        "older_to_capped": 0,
+        "envelope_to_capped": 0
+      }
+    ]
+  }
+}

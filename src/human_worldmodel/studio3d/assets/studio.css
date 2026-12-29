@@ -86603,7 +86603,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 }
 
 /* The assumption comparison shares a scale and a threshold with the
-   pairing matrix. The gold point is always the original simulation. */
+   pairing matrix. The gold pointer is always the original simulation. */
 #jt-d-pairing:not([hidden]){display:contents;}
 #jt-d-card #jt-d-pairing[hidden],#jt-d-card #jt-d-band[hidden]{display:none;}
 #hwm-world #w-jets #jt-d-card #jt-d-compare{border-color:#526796;color:#d4dcff;background:#1b3152;white-space:nowrap;}
@@ -86622,7 +86622,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #jt-d-band .jd-range .jd-rule{position:relative;height:9px;margin-block:3px;background:#041520;border-radius:3px;box-shadow:0 0 0 1px #23415a;}
 #jt-d-band .jd-rule i{position:absolute;left:min(var(--left),calc(100% - 2px));width:max(2px,var(--range));inset-block:0;background:currentColor;border-radius:3px;opacity:.81;}
 #jt-d-band .jd-rule:before{content:"";position:absolute;z-index:1;top:-4px;bottom:-4px;width:1px;left:50%;background:#f2f8ff;box-shadow:0 0 0 1px #15344c87;}
-#jt-d-band .jd-rule:after{content:"";position:absolute;z-index:2;left:var(--model);transform:translateX(-50%);background:#ffd494;height:10px;width:10px;border-radius:50%;box-shadow:0 0 0 2px #0a1c2c;}
+#jt-d-band .jd-rule:after{content:"";position:absolute;z-index:2;top:-8px;left:var(--model);transform:translateX(-50%);width:10px;height:7px;background:#ffd494;clip-path:polygon(0 0,100% 0,50% 100%);}
 #jt-d-condition{margin:3px 0 0;border-top:1px solid #2d485d;padding-top:8px;color:#c5dae6;}
 #jt-d-center-value{font-size:12px;color:#bfcde4;}
 #hwm-world #w-jets #jt-d-card #jt-d-save-band{flex:none;color:#b0eee6;}
@@ -86631,3 +86631,15 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #jt-d-band .jd-point,#jt-d-band .jd-range,#jt-d-band .jd-range strong{font-size:11.5px;}
  #jt-d-center-value{font-size:11px;}
 }
+
+/* The exact calculation replaces the conservative row for this threshold. */
+#jt-d-band #jt-d-sharp:not([hidden]){display:contents;}
+#jt-d-card #jt-d-band [hidden]{display:none;}
+#jt-d-band #jt-d-older,#jt-d-band #jt-d-older b{color:#d8bffe;}
+#jt-d-band #jt-d-capped,#jt-d-band #jt-d-capped b{color:#89eadb;}
+#jt-d-band #jt-d-detail{margin:0;color:#c5dae6;}
+#jt-d-band .jd-actions{flex-wrap:wrap;row-gap:3px;}
+#jt-d-status{color:#bdcfe8;font-size:11px;}
+#hwm-world #w-jets #jt-d-card #jt-d-tighten{background:#133a43;border-color:#4aa6a3;color:#abeee4;min-height:32px;}
+#hwm-world #w-jets #jt-d-card #jt-d-tighten:disabled{color:#b4c4d3;border-color:#435d73;background:#163046;}
+#hwm-world #w-jets #jt-d-card #jt-d-witness{color:#dac9ff;}

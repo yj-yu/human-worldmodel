@@ -73,6 +73,8 @@ The following counts use one-minute bins. Each setting is a simulation condition
 
 For the full one-minute grid, B ranged from 1.90 to 8.25 percentage points with median 5.90. E ranged from 0.92 to 3.71 with median 2.68. Median joint and delay TV were 0.03224 and 0.03094. No interval excluded the model and no decisive interval changed its classification. A difference of 15 indices can include a physical delay shorter or longer than 15 minutes. The simulated, recovery-conditioned histograms would not ordinarily be observed, even if concentrations and collection times were measured.
 
+The [threshold-specific follow-up](MEAL_WINDOWS.md) constructs both extremes under these assumptions. It separates the role of proportional loss among older cohorts from the restriction on new arrivals.
+
 ## Reproduction
 
 ```sh

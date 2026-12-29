@@ -2,7 +2,7 @@
 // Every pairing of 1 to 5 atoms drawn from 4 bins, including ties.
 // Enumerate the outcomes independently of the greedy assignment.
 const assert = require('node:assert/strict');
-for (const k of 'food_data foods dynamics specimen oral_label jet_clock jet_allocation jet_trace jet_sources jet_journey jet_dwell jet_dwell_grid jet_dwell_plot'.split(
+for (const k of 'food_data foods dynamics specimen oral_label jet_clock jet_allocation jet_trace jet_sources jet_journey jet_dwell jet_windows jet_dwell_grid jet_dwell_plot'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js');
@@ -282,3 +282,54 @@ for (const cfg of [
   }
 }
 console.log('Checked ' + examples + ' ordered integer marginal pairs.');
+
+// Boundaries, ties, empty inventories, scale, cancellation and a long job.
+{
+  const { bounds, solve, limit } = S.JetWindows;
+  const md = [1, 1, 0],
+    out = [0, 1, 1];
+  for (const scale of [1e-21, 1, 71.3, 1e21]) {
+    const weight = (x) => x * scale;
+    const a = md.map(weight),
+      b = out.map(weight);
+    for (const capped of [false, true]) {
+      const t = bounds(a, b, 2, capped);
+      near(t.low, 0);
+      near(t.high, capped ? 0.25 : 0.5);
+      near(t.maximizer[1] / scale, capped ? 0.5 : 1);
+      assert.deepEqual(bounds(a, b, 2, capped), t);
+      near(bounds(a, b, 0, capped).low, 1);
+      near(bounds(a, b, 3, capped).high, 0);
+    }
+  }
+  const a = new Array(80).fill(1),
+    b = a.slice();
+  b[0] = 0;
+  b[79] = 2;
+  let previous = 0;
+  for (const f of solve(a, b, limit, true)) {
+    assert(previous < f && f < 1);
+    previous = f;
+  }
+  assert(previous > 0);
+  const partial = solve(a, b, limit, false);
+  assert(!partial.next().done);
+  partial.return();
+  assert(partial.next().done);
+  for (const args of [
+    [[], [], 1, true],
+    [[1], [], 1, false],
+    [[0], [0], 0, true],
+    [[1], [2], 1, false],
+    [[1, 1], [2, 0], 1, true],
+    [[NaN], [0], 1, true],
+    [[Infinity], [0], 1, true],
+    [[-1, 2], [0, 1], 1, true],
+    [[1], [-1], 0, true],
+    [a, b, limit + 1, true],
+    [a, b, 0.1, false],
+    [a, b, -1, false],
+    [a, b, 1, null],
+  ])
+    assert.throws(() => bounds(...args), RangeError);
+}

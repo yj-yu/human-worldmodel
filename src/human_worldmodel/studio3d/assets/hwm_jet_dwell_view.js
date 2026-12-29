@@ -53,6 +53,7 @@
       { t } = l;
     const get = (k) => el('d-' + k),
       write = (k, v) => set('d-' + k, v);
+    const mixing = S.JetMixing.create(ui, l, opts);
     const area = el('area'),
       page = el('meal-page'),
       matrix = get('matrix'),
@@ -137,7 +138,8 @@
       get('compare').setAttribute('aria-expanded', turn);
       write('compare', turn ? t('짝 보기', 'Pairs') : t('가정 비교', 'Compare'));
       box = null;
-      if (turn && sheet) S.JetMixing.show(ui, l, sheet, get('label').textContent);
+      if (turn && sheet) mixing.update(grid, sheet, get('label').textContent, table.time(grid.n));
+      else mixing.clear();
       draw();
     }
     function draw() {
@@ -160,7 +162,7 @@
       const label = t(d + '칸 이상', '≥ ' + d + (d === 1 ? ' step' : ' steps'));
       range.setAttribute('aria-valuetext', label);
       write('label', label);
-      if (!get('band').hidden) S.JetMixing.show(ui, l, sheet, label);
+      if (!get('band').hidden) mixing.update(grid, sheet, label, table.time(grid.n));
       for (const [i, k] of modes.entries()) {
         pressed('d-' + k, k === mode);
         write(k + '-value', percent(shares[i]));
@@ -207,6 +209,7 @@
       get('open').setAttribute('aria-expanded', turn);
       pressed('d-open', turn);
       if (!turn) {
+        mixing.clear();
         bring = false;
         grid = sheet = hit = box = null;
         if (scroll) area.scrollTop = 0;
@@ -256,6 +259,8 @@
         get('open').focus({ preventScroll: true });
       } else if (show && grid) {
         if (key === 'compare') compare(get('band').hidden);
+        else if (key === 'tighten') mixing.calculate();
+        else if (key === 'witness') mixing.download();
         else if (key === 'save-band')
           opts.save(
             new Blob([S.JetMixing.csv(grid, table.time(grid.n))], { type: 'text/csv;charset=utf-8' }),

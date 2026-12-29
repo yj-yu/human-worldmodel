@@ -6105,6 +6105,36 @@ def test_paired_residence_links_preserve_trajectory_and_rebuild_the_saved_distri
     assert np.allclose(result["marked_mg"], field("mg"))
     assert result["mixing_class"][15] == "at_least_half"
     assert result["ordered_class"][15] == "ambiguous"
+    el("tighten").click()
+    el("witness").wait_for(state="visible")
+    assert state() == initial and not el("mixing").is_visible()
+    assert el("older").get_attribute("data-decision") == "ambiguous"
+    assert el("capped").get_attribute("data-decision") == "at_least_half"
+    with page.expect_download() as limits_csv:
+        el("witness").click()
+    extremes = np.genfromtxt(limits_csv.value.path(), names=True, delimiter=",")
+    assert np.all(extremes["pin_s"] == 8400) and np.all(extremes["threshold_steps"] == 15)
+    assert np.array_equal(extremes["bin"], np.arange(140))
+    for rule, low, high in (("older", 0.302572858, 0.613295150), ("capped", 0.603822295, 0.610228914)):
+        for edge, expected in (("low", low), ("high", high)):
+            name = rule + "_" + edge
+            pairs = rebuild(extremes["entry_mg"], extremes["renal_mg"], extremes[name + "_same_mg"])
+            value = float(el(rule).get_attribute("data-" + edge))
+            assert value == pytest.approx(expected, abs=1e-9)
+            assert np.allclose(extremes[name], value, atol=1e-12, rtol=0)
+            assert np.triu(pairs, 15).sum() / pairs.sum() == pytest.approx(value, abs=1e-10)
+    el("tighten").click()
+    assert el("mixing").is_visible() and not el("witness").is_visible()
+    # Change the threshold before the first work slice can run.
+    el("tighten").evaluate("""button => {
+        button.click()
+        const input = document.getElementById('jt-d-duration')
+        input.value = 16
+        input.dispatchEvent(new Event('input', {bubbles:true}))
+    }""")
+    assert el("tighten").is_disabled() and not el("witness").is_visible()
+    el("duration").press("ArrowLeft")
+    assert el("tighten").is_enabled() and not el("witness").is_visible()
     el("duration").press("ArrowLeft")
     assert int(el("band").get_attribute("data-threshold")) == 14
     el("duration").press("ArrowRight")
@@ -6142,6 +6172,8 @@ def test_paired_residence_links_preserve_trajectory_and_rebuild_the_saved_distri
     rows = np.genfromtxt(download.value.path(), names=True, delimiter=",")
     assert len(rows) == 140 and np.all(rows["threshold_steps"] == 16)
     assert rows["to_s"][-1] == 8400
+    for column in ("entry_mg", "renal_mg"):
+        np.testing.assert_array_equal(extremes[column], rows[column])
     # Recompute every browser interval from its exported marginals in Python.
     entropy, _, radius = envelope(rows["entry_mg"], rows["renal_mg"])
     center = tails(distribution(entropy) / entropy.sum())
