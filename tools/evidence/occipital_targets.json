@@ -1,0 +1,10 @@
+{
+  "source": "Sanchez-Rangel et al., Diabetologia 2022, Figure 3a (CC BY 4.0). Same PDF, page, image grid, and pixel convention as Figure 3b in occipital_pixels.json.",
+  "doi": "10.1007/s00125-022-05664-y",
+  "license":"https://creativecommons.org/licenses/by/4.0/",
+  "changes":"Read centres of plotted means. Blue circles overlap red squares at 5 and 10 min. Use both red whisker caps to check their midpoint.",
+  "brainAxis": {"x0":119.5,"x120":777,"zero":498,"top":60,"max":1.5},
+  "brainMin": [5,10,20,30,40,50,60,70,80,90,100,110,120],
+  "week0":[412.5,410,350.5,265,261,222.5,217.5,225.5,266,236.5,234.5,260,243.5],
+  "week12":[438.5,398,260.5,213,198.5,171.5,202.5,197.5,190.5,218.5,184.5,178.5,173.5]
+}
