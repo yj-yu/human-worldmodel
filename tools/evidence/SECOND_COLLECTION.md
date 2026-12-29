@@ -89,6 +89,38 @@ sample. The latter history fit underpredicted by 25.87 mL on average.
 The exploratory analysis changes both loss and regularization. It uses
 a known test set and cannot change the primary decision.
 
+## Refitting on the device
+
+The [browser reference](collection_browser.py) retains one 7 × 7
+cross-product matrix for each of the three training releases F, G and H
+and one from calibration release I. Each matrix is the sum of outer
+products of (1, W/60, log(W/60), log(1+V), V/100, log(T/60), Y).
+W and T are the second and first intervals in minutes, V and Y the first
+and second volumes in mL. No matrix comes from final test release P.
+
+The [browser fit](../../src/human_worldmodel/studio3d/assets/hwm_collection_fit.js)
+adds the chosen training matrices, recovers means and covariances and
+solves for standardized slopes by Cholesky factorization. The intercept
+uses the training means. The default penalty 0.01 and all three training
+releases reproduce the corresponding prespecified coefficients. Arbitrary
+training subsets and penalties are for exploration. The fixed scores on
+P never update during refitting.
+
+Given the full coefficient vector padded with zeros for omitted features
+and a final −1 for the outcome, the quadratic form of that vector against
+a cross-product matrix is the residual sum of squares. This gives exact
+**raw** RMSE on training rows and on I. A zero floor changes the errors
+of individual rows and cannot be recovered from those moments. Therefore
+the interactive RMSE uses raw estimates, the volume display floors at
+zero, and only the locked comparison reports MAE, clipped RMSE and
+interval performance on P. Comparing many penalties against I turns it
+into tuning data.
+
+The optional local verification compares 10 × 1,134 locked estimates in
+JavaScript and Python, then checks 36 fits of three model sizes, three
+training selections and four penalties. It passes the local observations
+to Node over standard input without saving them in the site.
+
 ## Reproduction
 
 Use a fresh external directory. The analysis used Python 3.12, NumPy
@@ -101,6 +133,7 @@ record-level predictions are included.
 export HWM_SECOND_COLLECTION="$(mktemp -d)"
 python -m tools.evidence.second_collection "$HWM_SECOND_COLLECTION" --fetch --check
 python -m tools.evidence.second_collection "$HWM_SECOND_COLLECTION" --median --check
+python -m tools.evidence.collection_browser "$HWM_SECOND_COLLECTION" --check --verify
 python -m pytest -q tests/test_second_collection.py
 ```
 

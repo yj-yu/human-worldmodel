@@ -185,6 +185,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     for name in ("beat_lab", "beat_scene", "beat_fit_lab", "beat_markup", "beat_fit_view", "beat_review"):
         assert sources[f"hwm_{name}.js"].startswith("hwm_pack_")
     assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
+    assert sources["hwm_collection_data.js"].startswith("hwm_tables_")
+    assert sources["hwm_collection_fit.js"].startswith("hwm_pack_")
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
     for name in ("hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js",

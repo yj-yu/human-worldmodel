@@ -171,3 +171,36 @@ def test_reproduce_from_checked_downloads():
     assert m.normalized(m.compare_median(samples)) == json.loads(
         m.REPORT.with_name("second_collection_median.json").read_text()
     )
+
+
+def test_frozen_browser_values_and_optional_local_training():
+    import subprocess
+
+    from tools.evidence import collection_browser as c
+
+    text = c.OUTPUT.read_text()
+    published = json.loads(text.removeprefix(c.HEADER).removesuffix(";\n"))
+    assert text == c.publish(published["moments"])
+    assert list(published["moments"]) == list("FGHI")
+    for k, g in published["moments"].items():
+        matrix = np.asarray(g)
+        assert matrix.shape == (7, 7)
+        np.testing.assert_allclose(matrix, matrix.T)
+        assert np.linalg.eigvalsh(matrix)[0] > 0
+        assert matrix[0, 0] == json.loads(m.REPORT.read_text())["cohorts"][k]["pairs"]
+    with pytest.raises(ValueError):
+        c.publish(dict(published["moments"], P=[]))
+    with pytest.raises(ValueError):
+        c.moment(synthetic(8))
+    subprocess.run(
+        ["node", str(Path(__file__).with_name("world_collection_fit.cjs"))], check=True, timeout=45
+    )
+
+
+@pytest.mark.skipif("HWM_SECOND_COLLECTION" not in os.environ, reason="needs external NCHS XPORT files")
+def test_reproduce_local_browser_training_and_scores():
+    from tools.evidence import collection_browser as c
+
+    rows = {k: data.read(Path(os.environ["HWM_SECOND_COLLECTION"]), k)[0] for k in data.PERIODS}
+    c.check(c.build(rows))
+    c.verify(rows)
