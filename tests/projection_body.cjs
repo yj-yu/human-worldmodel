@@ -278,3 +278,34 @@ const c = M.camera(v, 730, 712);
 near(c.project(p)[0], 272);
 near(c.project(p)[1], 507);
 if (audit) console.log(JSON.stringify({ state, next, breath, volumes, inspiration, rows, probes }, null, 2));
+
+// Align optical centres across odd/even and portrait/pair configurations.
+// All seven path lengths, not just the total, must stay fixed on resize.
+for (const [key, yaw, pitch] of [
+  ['pelvis', 0, 0],
+  ['chest', 0.17, 0.15],
+  ['whole', -0.21, -0.55],
+]) {
+  const v = { ...M.region(key), yaw, pitch };
+  let previous;
+  for (const [w, h] of [
+    [917, 861],
+    [461, 772],
+    [334, 252],
+    [279, 440],
+    [800, 602],
+  ]) {
+    const camera = M.camera(v, w, h, v.probe);
+    const [u, r, z] = camera.project(v.probe),
+      col = Math.floor(u),
+      row = Math.floor(r);
+    near(u, col + 0.5, 1e-8);
+    near(r, row + 0.5, 1e-8);
+    const p = S.BodyRay.onRay(camera, col + 0.5, row + 0.5, z);
+    p.forEach((a, i) => near(a, v.probe[i], 1e-9));
+    const now = P.sample(R.slice(source, camera, row), col, 0, state.mu);
+    assert(now && now.total > 0);
+    if (previous) now.lengths.forEach((x, i) => near(x, previous[i], 0.00001));
+    previous = now.lengths;
+  }
+}

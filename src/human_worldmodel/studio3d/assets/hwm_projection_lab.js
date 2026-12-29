@@ -43,6 +43,10 @@
       };
     }
     suggest();
+    if (start === 'pelvis' && c.before) {
+      pair = true;
+      c.match = true;
+    }
     let animation = 0,
       request = 0,
       generation = 0,
@@ -50,6 +54,16 @@
       last = null,
       locator = null,
       tap = null;
+    const handle = el('handle');
+    const moveDivider = S.ProjectionInput.divider({
+      element: handle,
+      glass,
+      signal,
+      display(value) {
+        c.seam = value;
+        if (last) last.settings.seam = value;
+      },
+    });
     function fail(e) {
       if (signal.aborted) return;
       console.error(e);
@@ -76,32 +90,45 @@
     function prepare(light) {
       const settings = { ...c };
       const current = model.read(),
-        baseline = c.mode === 'delta' ? model.read(ref) : null;
+        baseline = c.match || c.mode === 'delta' ? model.read(ref) : null;
       const panel = el('panel0'),
         w = panel.clientWidth,
         h = panel.clientHeight;
       if (!w || !h) return null;
-      const count = pair ? 2 : 1;
+      const count = pair || c.match ? 2 : 1;
       const budget = light ? 156000 : baseline ? 1050000 : 1560000;
       const d = Math.min(
         light ? 0.82 : Math.max(1.55, window.devicePixelRatio || 1),
         Math.sqrt(budget / (w * h * count)),
       );
-      const frame = M.camera(v, Math.max(1, Math.round(w * d)), Math.max(1, Math.round(h * d)));
+      const frame = M.camera(v, Math.max(1, Math.round(w * d)), Math.max(1, Math.round(h * d)), v.probe);
       const style = {
         mu: current.mu,
         mode: c.mode,
         gain: c.gain,
         detail: !light,
-        second: pair ? (c.mode === 'organ' ? 'film' : 'organ') : null,
+        match: c.match,
+        second: c.match ? c.mode : pair ? (c.mode === 'organ' ? 'film' : 'organ') : null,
       };
       const job = { id: generation, view: { ...v }, settings, current, baseline, frame, pair, style, light };
-      if (tap) v.probe = S.BodyRay.onRay(frame, tap[0] * frame.width, tap[1] * frame.height, 0);
+      if (tap)
+        v.probe = S.BodyRay.onRay(
+          frame,
+          Math.floor(tap[0] * frame.width) + 0.5,
+          Math.floor(tap[1] * frame.height) + 0.5,
+          0,
+        );
       locate(job, v.probe);
       if (job.col < 0 || job.row < 0 || job.col >= frame.width || job.row >= frame.height) {
-        v.probe = S.BodyRay.onRay(frame, frame.width / 2, frame.height / 2, frame.project(v.center)[2]);
+        v.probe = S.BodyRay.onRay(
+          frame,
+          Math.floor(frame.width / 2) + 0.5,
+          Math.floor(frame.height / 2) + 0.5,
+          frame.project(v.center)[2],
+        );
         locate(job, v.probe);
       }
+      job.view.probe = v.probe;
       job.lock = !!tap;
       job.prepare = () => model.packet(frame, current, baseline, light && !playing ? null : job.row, style);
       return job;
@@ -130,6 +157,7 @@
           return;
         }
         job.result = result;
+        job.settings.seam = c.seam;
         if (job.lock && result.line) {
           v.probe = M.focus(job.frame, job.col, job.row, P.intervals(result.line, job.col));
           tap = null;
@@ -156,7 +184,11 @@
       cancelAnimationFrame(request);
       clearTimeout(settle);
       read.notify(true);
-      el('panel1').hidden = !pair;
+      el('panel1').hidden = !pair && !c.match;
+      el('tags').hidden = !c.match;
+      handle.hidden = !c.match || pair;
+      root.dataset.match = String(c.match);
+      glass.dataset.wipe = String(c.match && !pair);
       root.dataset.pair = String(pair);
       root.dataset.pinned = String(pinned);
       btn('auto').hidden = !pinned;
@@ -217,7 +249,7 @@
     }
     function file(k) {
       if (!last || last.id !== generation || playing || last.light) return;
-      if (k === 'png') F.png(last, el, clock, save);
+      if (k === 'png') F.png(last, el, clock, save, { t, l, place });
       else if (k === 'csv')
         save(new Blob([F.csv(last, clock)], { type: 'text/csv;charset=utf-8' }), 'body-projection.csv');
       else save(new Blob([F.record(last, clock)], { type: 'application/json' }), 'body-projection.json');
@@ -244,11 +276,16 @@
       stop();
       if (k.startsWith('mode-')) {
         c.mode = k.slice(5);
+        if (c.mode === 'delta') c.match = false;
       } else if (k.startsWith('at-')) setPlace(k.slice(3));
       else if (k === 'reset') setPlace(place);
       else if (k === 'drag') move = !move;
       else if (k === 'pair') pair = !pair;
-      else if (k === 'front' || k === 'side') {
+      else if (k === 'match') {
+        c.match = !c.match;
+        if (c.match && c.mode === 'delta') c.mode = 'organ';
+        if (c.match) moveDivider(50);
+      } else if (k === 'front' || k === 'side') {
         v.yaw = k === 'side' ? Math.PI / 2 : 0;
         v.pitch = 0;
       } else if (k === 'minus' || k === 'plus')
@@ -258,6 +295,7 @@
         c.breath = 0.41;
         ref = { ...mark(), breath: 0 };
         pinned = true;
+        c.match = false;
         c.mode = 'delta';
       } else if (k === 'auto') {
         pinned = false;
@@ -265,7 +303,7 @@
       } else if (k === 'pin') {
         pinned = true;
         ref = mark();
-        c.mode = 'delta';
+        if (!c.match) c.mode = 'delta';
       } else if (k === 'before' || k === 'after' || k === 'sample') {
         if (k === 'sample') {
           const index = eventTimes.indexOf(c.minute);
@@ -276,6 +314,8 @@
                 : (eventTimes.find((i) => i >= c.minute) ?? eventTimes[0]);
           setPlace('pelvis');
           c.mode = 'organ';
+          c.match = true;
+          pair = true;
           pinned = false;
         }
         c.before = k !== 'after';

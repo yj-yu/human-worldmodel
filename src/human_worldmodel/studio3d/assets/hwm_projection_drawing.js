@@ -65,8 +65,7 @@
     line(c, x, y, x + w, y, '#b6d0d9');
     label(c, number + ' mm', x, y - 14, '#b6d0d9', 'left', 10);
   }
-  function hud(canvas, frame, col, row, heading, overlay, delta) {
-    const scene = display(canvas);
+  function hud(canvas, frame, col, row, heading, overlay, delta, scene = display(canvas)) {
     if (!scene) return;
     const { c, w, h } = scene,
       x = ((col + 0.5) * w) / frame.width,
@@ -112,8 +111,7 @@
   }
   // Keep the mm aspect ratio. Depth increases towards the observer, so the
   // near side sits at the top. The transverse axis is the one on the film.
-  function section(canvas, frame, lineData, probe, col, other, t) {
-    const scene = display(canvas);
+  function section(canvas, frame, lineData, probe, col, other, t, scene = display(canvas)) {
     if (!scene) return null;
     const { c, w, h } = scene;
     const seg = lineData.sections,
@@ -183,8 +181,7 @@
       },
     };
   }
-  function stripe(canvas, spans, other = []) {
-    const scene = display(canvas);
+  function stripe(canvas, spans, other = [], scene = display(canvas)) {
     if (!scene || (!spans.length && !other.length)) return;
     const { c, w, h } = scene;
     const all = spans.concat(other);

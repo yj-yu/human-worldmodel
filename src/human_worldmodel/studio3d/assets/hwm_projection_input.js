@@ -125,5 +125,52 @@
       if (cut.hasPointerCapture(e.pointerId)) dragCut(e);
     });
   }
-  S.ProjectionInput = Object.freeze({ bind });
+  // The two plates already live in the same camera. Moving this boundary
+  // changes one CSS clip path and never requests another geometry pass.
+  function divider({ element, glass, signal, display }) {
+    let value = 50;
+    const on = (name, fn) => element.addEventListener(name, fn, { signal });
+    function apply(n) {
+      value = M.clip(Math.round(n * 10) / 10, 0, 100);
+      element.setAttribute('aria-valuenow', String(value));
+      glass.style.setProperty('--pj-seam', value + '%');
+      display(value);
+    }
+    function drag(e) {
+      if (!element.hasPointerCapture(e.pointerId)) return;
+      e.stopPropagation();
+      const r = glass.getBoundingClientRect();
+      apply((100 * (e.clientX - r.left)) / r.width);
+    }
+    on('pointerdown', (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      e.stopPropagation();
+      element.focus({ preventScroll: true });
+      element.setPointerCapture(e.pointerId);
+      drag(e);
+    });
+    on('pointermove', drag);
+    on('pointerup', drag);
+    on('keydown', (e) => {
+      const step = e.shiftKey ? 10 : 1;
+      const choices = {
+        ArrowLeft: value - step,
+        ArrowRight: value + step,
+        ArrowUp: value + step,
+        ArrowDown: value - step,
+        PageUp: value + 10,
+        PageDown: value - 10,
+        Home: 0,
+        End: 100,
+        Enter: 50,
+      };
+      if (!Object.hasOwn(choices, e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      apply(choices[e.key]);
+    });
+    apply(50);
+    return apply;
+  }
+  S.ProjectionInput = Object.freeze({ bind, divider });
 })(globalThis.HWMStudio);

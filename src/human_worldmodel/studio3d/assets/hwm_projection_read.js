@@ -15,6 +15,14 @@
     function pressed(k, v) {
       btn(k).setAttribute('aria-pressed', String(v));
     }
+    function tag(a, b) {
+      if (a.voided !== null && b.voided !== null && a.pre !== b.pre)
+        return (a.pre ? l.before : l.after) + ' · ' + Math.round(a.volume) + ' mL';
+      if (a.t !== b.t) return clock(a.t);
+      if (a.shown !== b.shown) return t('흡기 ', 'Inhale ') + Math.round(a.shown) + ' mL';
+      if (a.ventricle !== b.ventricle) return t('좌심실 ', 'LV ') + Math.round(a.ventricle) + ' mL';
+      return clock(a.t);
+    }
     function frameInfo(a) {
       return (
         clock(a.t) +
@@ -31,6 +39,8 @@
       for (const k in l.regions) pressed('at-' + k, k === place);
       for (const k in l.modes) pressed('mode-' + k, k === c.mode);
       pressed('pair', pair);
+      pressed('match', c.match);
+      txt('cut-title', c.match ? t('현재 단면', 'Current section') : t('같은 높이의 단면', 'Linked section'));
       pressed('drag', move);
       root.dataset.drag = move ? 'pan' : 'rotate';
       const event = a.voided !== null;
@@ -116,7 +126,7 @@
       const yaw = ((Math.round((view.yaw * 180) / Math.PI) % 360) + 360) % 360;
       const pitch = Math.round((view.pitch * 180) / Math.PI);
       txt('angle', yaw + '° / ' + pitch + '°');
-      for (let i = 0; i < (pair ? 2 : 1); i++) {
+      for (let i = 0; i < (pair || c.match ? 2 : 1); i++) {
         const mode = i ? style.second : c.mode;
         if (!layerOnly) D.film(el('film' + i), i ? r.pair : r.rgba, f);
         D.hud(
@@ -124,10 +134,14 @@
           f,
           col,
           row,
-          l.modes[mode],
-          mode === 'film' ? c.energy + ' keV' : clock(a.t),
+          c.match ? '' : l.modes[mode],
+          c.match ? '' : mode === 'film' ? c.energy + ' keV' : clock(a.t),
           mode === 'delta',
         );
+      }
+      if (c.match && b) {
+        txt('live', t('현재', 'Current') + '  ' + tag(a, b));
+        txt('reference', t('기준', 'Ref') + '  ' + tag(b, a));
       }
       if (!r.line) return null;
       const q = P.sample(r.line, col, 0, a.mu);
@@ -157,6 +171,20 @@
       const omitted = r.rejected + r.omitted;
       txt('excluded', omitted ? t('경계 오류 제외 광선 ', 'Unpaired rays excluded ') + omitted : '');
       el('diff').hidden = !b;
+      el('secondary').hidden = !b;
+      if (b)
+        txt(
+          'secondary',
+          t('기준  ', 'Reference  ') +
+            (delta
+              ? fmt(delta.total) +
+                ' mm  ·  ' +
+                percent(delta.primary * 100) +
+                ' %  ·  ' +
+                fmt(delta.water) +
+                ' mm H₂O'
+              : '—'),
+        );
       if (b) {
         const label =
           q && delta
@@ -167,6 +195,7 @@
             : '—';
         el('diff').innerHTML =
           `<b>${label}</b><span class="pj-neg">− ${t('감쇠 감소', 'Less attenuation')}</span> · <span class="pj-pos">+ ${t('감쇠 증가', 'More')}</span>`;
+        if (c.match) el('diff').innerHTML = '<b>' + label + '</b>' + t('현재 − 기준', 'Current − reference');
       }
       root.dataset.minute = a.t;
       root.dataset.pre = String(a.pre);

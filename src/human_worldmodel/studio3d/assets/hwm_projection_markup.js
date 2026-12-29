@@ -66,11 +66,21 @@
     <div class="pj-controls">
      <div class="pj-modes">${list(l.modes, 'mode-')}</div>
      ${b('pair', pair, icon('pair', 15) + '<span>' + pair + '</span>', 'aria-pressed="true"')}
+     ${b(
+       'match',
+       t('현재와 기준을 같은 방향에서 비교', 'Compare current and reference from the same angle'),
+       '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 1v18M6 6l-4 4 4 4m8-8 4 4-4 4"/></svg><span>' +
+         t('기준 비교', 'Compare') +
+         '</span>',
+       'aria-pressed="false"',
+     )}
      <span id="pj-indicator" role="status">${l.loading}</span>
      <span class="pj-badge">${t('계산 모형', 'Simulation')}</span>
     </div>
+     <div class="pj-tags" id="pj-tags" hidden><span id="pj-live"></span><small>${t('경계선을 끌어 비교', 'Drag to compare')}</small><span id="pj-reference"></span></div>
     <div class="pj-glass" id="pj-glass" tabindex="0" role="application" aria-label="${t('회전은 방향키, 측정점은 WASD, 확대는 더하기, 초기화는 0', 'Arrow keys rotate, WASD moves probe, plus zooms, 0 resets view')}">
      ${[0, 1].map((i) => `<div id="pj-panel${i}" class="pj-panel"><canvas id="pj-film${i}"></canvas><canvas id="pj-hud${i}" aria-hidden="true"></canvas></div>`).join('')}
+     <div id="pj-handle" role="slider" tabindex="0" aria-label="${t('왼쪽 현재 화면 비율', 'Current view on the left, percent')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden><i aria-hidden="true"></i></div>
      <div id="pj-progress"><i></i>${l.loading}</div>
     </div>
     <div class="pj-tools">
@@ -84,13 +94,14 @@
    </section>
    <aside class="pj-aside">
     <div class="pj-read">
-     <div class="pj-cuthead"><h3>${t('같은 높이의 단면', 'Linked section')}</h3><span id="pj-height"></span></div>
+     <div class="pj-cuthead"><h3 id="pj-cut-title">${t('같은 높이의 단면', 'Linked section')}</h3><span id="pj-height"></span></div>
      <canvas id="pj-cut" aria-label="${t('위가 관찰자 쪽입니다. 눌러 측정점을 바꿉니다.', 'Observer above. Tap to move the probe.')}"></canvas>
      <div class="pj-stats" aria-live="polite">
        <div>${t('통과 두께', 'Path length')}<strong id="pj-total">—</strong><small>mm</small></div>
        <div>${t('1차 투과율', 'Transmission')}<strong id="pj-primary">—</strong><small>%</small></div>
        <div>${t('물 등가 두께', 'Water equiv.')}<strong id="pj-water">—</strong><small>mm</small></div>
      </div>
+     <div id="pj-secondary" hidden></div>
      <div class="pj-pathhead"><span>${t('관찰자 쪽', 'Near')}</span><span id="pj-energy-v"></span><span>${t('먼 쪽', 'Far')}</span></div>
      <canvas id="pj-path" aria-label="${t('앞에서 뒤까지 조직 순서', 'Material sequence along ray')}"></canvas>
      <div id="pj-components"></div>

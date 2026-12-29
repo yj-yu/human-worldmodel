@@ -19,7 +19,7 @@
     const [center, w, h, probe] = presets[name] || presets.whole;
     return { center: center.slice(), probe: probe.slice(), w, h, zoom: 1, yaw: 0, pitch: 0 };
   }
-  function camera(v, width, height) {
+  function camera(v, width, height, anchor = null) {
     const scale = Math.min(width / v.w, height / v.h) * v.zoom;
     const view = {
       x: 0,
@@ -32,6 +32,15 @@
     const [x, y, z] = v.center;
     view.x = -m[0] * x - m[6] * z;
     view.y = -m[1] * x - m[4] * (y - 0.86) - m[7] * z;
+    const frame = B.frame(view, width, height);
+    if (!anchor) return frame;
+    // Centre a detector pixel on the same anatomical point in both
+    // layouts. Move the optical centre by at most half a detector pixel.
+    // Quantize the tiny shift so a pick on the same grid reuses its plane.
+    const [u, r] = frame.project(anchor);
+    const offset = (x) => Math.round((Math.floor(x + 1e-10) + 0.5 - x) * 1e9) * 1e-9;
+    view.x += offset(u) / scale;
+    view.y -= offset(r) / scale;
     return B.frame(view, width, height);
   }
   function pan(v, frame, dx, dy) {
@@ -108,6 +117,7 @@
       cortical: 0.45,
       gas: 0.7,
       gain: 1,
+      match: false,
       mode: 'film',
     };
     function read(state = control) {

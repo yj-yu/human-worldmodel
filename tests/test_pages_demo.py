@@ -5749,7 +5749,38 @@ def test_projection_uses_one_pose_for_ray_cut_and_void_comparison(staged_page):
     ready()
     assert (attr("worker"), attr("minute"), attr("place"), attr("pre")) == ("false", "80", "pelvis", "true")
     assert float(attr("volume")) == pytest.approx(164)
+    assert attr("pair") == attr("match") == "true"
+    assert "배뇨 전" in page.inner_text("#pj-live")
+    assert "배뇨 후" in page.inner_text("#pj-reference")
+    column, _ = samples()
+    press("pair")
+    handle = page.locator("#pj-handle")
+    assert handle.is_visible()
+    handle.press("Home")
+    assert handle.get_attribute("aria-valuenow") == "0"
+    handle.press("Shift+ArrowRight")
+    assert handle.get_attribute("aria-valuenow") == "10"
+    x = page.locator("#pj-glass").bounding_box()
+    edge = handle.bounding_box()
+    page.mouse.move(edge["x"] + edge["width"]/2, edge["y"] + 120)
+    page.mouse.down()
+    page.mouse.move(x["x"] + 0.74*x["width"], x["y"] + 130, steps=4)
+    page.mouse.up()
+    assert float(handle.get_attribute("aria-valuenow")) == pytest.approx(74, abs=0.2)
+    assert page.inner_text("#pj-angle") == "0° / 0°" and attr("pending") == "false"
+    press("options")
+    shot = json.loads(export("json").read_text(encoding="utf-8"))
+    assert shot["layout"] == {"pair": False, "comparison": "matched"}
+    assert shot["settings"]["seam"] == pytest.approx(74, abs=0.2)
+    assert shot["point_m"] == pytest.approx(shot["view"]["probe"], abs=1e-9)
+    assert shot["current"]["probe"]["primary"] == pytest.approx(float(column["primary_fraction"]))
+    assert shot["current"]["probe"]["lengths"][4] == pytest.approx(float(column["water_mm"]))
+    assert shot["reference"]["probe"]["lengths"][4] == 0
+    press("done")
+    data = export("png").read_bytes()
+    assert int.from_bytes(data[16:20], "big") >= 1400
     press("mode-delta")
+    assert attr("match") == "false" and handle.is_hidden()
     pre, post = samples()
     assert pre["clock"] == post["clock"] == "09:20"
     assert float(pre["water_mm"]) > 60 and float(post["water_mm"]) == 0

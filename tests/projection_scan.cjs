@@ -217,3 +217,21 @@ for (const row of [32, 48, 83]) {
 assert.deepEqual([scans, slices, renders], [1, 3, 2]);
 processor({ ...clean, row: 83, style: { ...clean.style, gain: 1.2 } });
 assert.deepEqual([scans, slices, renders], [1, 3, 4]);
+
+// A comparison changes the state, with both plates using the same display
+// processing. Retain the other plate's own air fraction and projection.
+const reference = { id: 'ref', geometry: cube, mu: P.coefficients(60, 0.45, 0.1) };
+const dual = processor({
+  ...clean,
+  baseline: reference,
+  style: { ...clean.style, match: true, second: 'film' },
+});
+assert.deepEqual(dual.rgba, initial.rgba);
+assert.deepEqual(dual.pair, Pixels.render(R.scan(cube, f), f.scale, { mu: reference.mu }));
+const airChanged = processor({
+  ...clean,
+  baseline: { ...clean.current, mu: reference.mu },
+  style: { ...clean.style, match: true, second: 'film' },
+});
+assert.deepEqual(airChanged.pair, Pixels.render(image, f.scale, { mu: reference.mu }));
+assert.notDeepEqual(airChanged.rgba, airChanged.pair);

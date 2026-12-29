@@ -56,7 +56,12 @@
       const key = JSON.stringify([style, baseline?.id, baseline?.mu]);
       if (a.key !== key) {
         a.rgba = render(a.image, camera.scale, style, b ? { ...b.image, mu: baseline.mu } : null);
-        a.pair = style.second ? render(a.image, camera.scale, { ...style, mode: style.second }) : null;
+        a.pair =
+          style.match && b
+            ? render(b.image, camera.scale, { ...style, mu: baseline.mu })
+            : style.second
+              ? render(a.image, camera.scale, { ...style, mode: style.second })
+              : null;
         a.key = key;
       }
       const { rgba, pair } = a;
