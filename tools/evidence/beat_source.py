@@ -43,9 +43,6 @@ def beat_times(samples, channels, length, leads, lead):
 
 def release(directory: Path, name: str, *, fetch: bool = False, lead: int = 0):
     """Resolve only named records in a version-checked local tree."""
-    import wfdb
-    from wfdb.io.annotation import is_qrs
-
     if directory.resolve().is_relative_to(Path(__file__).resolve().parents[2]):
         raise ValueError("Keep PhysioNet inputs outside the repository")
     checksum = MANIFESTS[name]
@@ -66,6 +63,11 @@ def release(directory: Path, name: str, *, fetch: bool = False, lead: int = 0):
         for suffix in ("hea", "dat", ext):
             filename = f"{key}.{suffix}"
             fetch_file(folder, filename, entries[filename], fetch, source=url)
+        # Check both the pinned manifest and the record files before
+        # loading the optional waveform reader.
+        import wfdb
+        from wfdb.io.annotation import is_qrs
+
         stem = str(folder / key)
         header = wfdb.rdheader(stem)
         # f2y02.hea specifies 333 Hz despite the collection description.

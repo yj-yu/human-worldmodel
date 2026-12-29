@@ -214,14 +214,13 @@ def test_split_annotated_leads_before_strict_time_checks():
             split(*args)
 
 
-def test_bad_manifest_prevents_loading_waveforms(tmp_path):
-    bad = tmp_path / "fantasia"
+@pytest.mark.parametrize("name", ["fantasia", "cebsdb"])
+def test_bad_manifest_prevents_loading_waveforms(tmp_path, name):
+    bad = tmp_path / name
     bad.mkdir()
     (bad / "SHA256SUMS.txt").write_text("wrong\n")
-    from tools.evidence.night_pulse_data import fetch_file
-
-    with pytest.raises(ValueError, match="PhysioNet"):
-        fetch_file(bad, "SHA256SUMS.txt", study.beat_source.MANIFESTS["fantasia"], False)
+    with pytest.raises(ValueError, match=r"^Source checksum mismatch for SHA256SUMS\.txt$"):
+        study.beat_source.release(tmp_path, name)
 
 
 def test_transfer_summary_preserves_all_checks_and_negative_result():
