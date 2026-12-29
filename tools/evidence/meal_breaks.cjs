@@ -3,15 +3,20 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const asset = (name) =>
-  path.resolve(__dirname, '../../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
-const engine = fs.readFileSync(asset('dynamics'));
-const digest = crypto.createHash('sha256').update(engine).digest('hex');
+// The study predates the tracer observer. Use the exact study bytes even
+// in a shallow checkout, independently of the interactive day's version.
+const engine = path.join(__dirname, 'frozen', 'hwm_dynamics_meal_breaks.js');
+const schedule = path.join(__dirname, 'frozen', 'hwm_meal_breaks.js');
+const hash = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const digest = hash(engine);
 if (digest !== '51d9e960486aa02de0a841dad82c32415a577d12e104269eb7d44f8b6c4cec00') {
   throw new Error('Reproduce with the locked dynamics file in MEAL_BREAKS_PLAN.md');
 }
-require(asset('dynamics'));
-require(asset('meal_breaks'));
+if (hash(schedule) !== '33bdd4730774d1ed405a0c4504c34dc8213ad032622056121711f5088ebffbb1') {
+  throw new Error('Reproduce with the archived schedule in frozen/README.md');
+}
+require(engine);
+require(schedule);
 const M = globalThis.HWMStudio.MealBreaks;
 const dense = Array.from({ length: M.minutes + 1 }, (_, i) => i);
 const options = {

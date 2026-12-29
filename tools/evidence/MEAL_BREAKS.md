@@ -32,7 +32,7 @@ For each person, use 100 times the natural logarithm of the ratio of total areas
 
 ## Reproduce from the repository root
 
-Use Python 3.12, Node 24 and a temporary environment. Only the download needs network access. The script verifies the workbook and frozen engine hashes. The JS process sees only the three profile columns. For historical reproduction use the revision that introduced this file if the engine later changes.
+Use Python 3.12, Node 24 and a temporary environment. Only the download needs network access. The script verifies the workbook and frozen engine hashes. The JS process sees only the three profile columns. The [archived dynamics and study schedule](frozen/README.md) keep the original computation reproducible in a shallow checkout even when the interactive solver changes.
 
 ```sh
 work=$(mktemp -d)
@@ -41,6 +41,8 @@ python -m venv "$work/env"
 curl -fsSL 'https://pmc-oa-opendata.s3.amazonaws.com/PMC7781669.1/pone.0244841.s002.xls' -o "$work/s1.xls"
 "$work/env/bin/python" tools/evidence/meal_breaks.py --input "$work/s1.xls" --check
 ```
+
+A compatibility check after the [atlas update](https://github.com/yj-yu/human-worldmodel/commit/93f180e1e3f69950fb6f5b731374cffb360e4db4) reproduced the aggregate JSON byte for byte with the original files. With the same three input columns the interactive version also returned identical forecast values, sampled trajectories and area contrasts on all 18 profiles under all nine simulation settings. The original version remains the reference. This checks implementation consistency only.
 
 Omit `--check` to regenerate the checked-in aggregate result. No changes to the plan were needed. The reproduction also recomputes the simulated trapezoids in Python. A second calculation using explicit endpoint weights, direct leave-one-out loops and resampled row masks agreed on both primary error differences and interval limits within 1e−8.
 

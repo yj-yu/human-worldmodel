@@ -85,6 +85,7 @@ def test_exact_personal_effects_and_unit_invariance():
 def test_browser_forecasts_are_blind_to_held_outcomes_and_repeatable(monkeypatch):
     pairs = mb.link(cohort(), expected=5)
     first = mb.simulate(pairs)
+    assert first["engine"] == json.loads(mb.RESULT.read_text())["engine"]
     pairs[1]["insulin"][2] = 0
     pairs[2]["glucose"][0] = float("nan")
     pairs[4]["glucose"][1] = None
