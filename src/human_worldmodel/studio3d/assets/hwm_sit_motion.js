@@ -4,7 +4,20 @@
 (function (S) {
   'use strict';
   const identity = [0, 0, 0, 1];
-  let rest;
+  let rest, mount;
+  // Match MotionSip's change of frame once at rest. Never parent the
+  // stool to the rotating pelvis, fingertips or the moving hand.
+  function support(pose) {
+    const P = S.ReachProps;
+    if (!mount) {
+      const { transform, point, spine, add, sub } = S.GaitRig.skeleton;
+      const offset = sub(point(pose.bones.subarray(0, 8), spine), add(spine, P.shift));
+      mount = transform(identity, [0, 0, 0], offset);
+    }
+    pose.bones.set(mount, 8 * P.still);
+    pose.props = P.mesh('empty', 'stool');
+    return pose;
+  }
   function transfer(direction, fraction) {
     const { fold, setback, lean } = S.HomeChair.path(direction, fraction);
     const R = S.GaitRig;
@@ -121,13 +134,13 @@
       const t = out.state.seconds;
       if (day && (out.bout || asleep.some((e) => t >= 60 * e.at && t < 60 * (e.at + e.duration))))
         return { ...out, posture: 'neutral' };
+      rest ??= support(transfer('rise', 0));
       for (const [start, end] of windows) {
         if (t >= start - rise && t < start)
-          return { ...out, posture: 'rise', pose: transfer('rise', 1 - (start - t) / rise) };
+          return { ...out, posture: 'rise', pose: support(transfer('rise', 1 - (start - t) / rise)) };
         if (t >= end && t < end + lower)
-          return { ...out, posture: 'lower', pose: transfer('lower', (t - end) / lower) };
+          return { ...out, posture: 'lower', pose: support(transfer('lower', (t - end) / lower)) };
       }
-      rest ??= transfer('rise', 0);
       const serving = drinks.find((d) => d.start <= t && t <= d.end);
       if (serving) {
         const pose = S.MotionSip.pose(rest, t - serving.start);

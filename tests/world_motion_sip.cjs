@@ -53,6 +53,45 @@ const A = R,
   skin = Body.anatomy().layers[0],
   snapshot = skin.vertices,
   { turn, sub, norm } = K;
+// Rendered vertices constrain the day seat. The tray and stool share a
+// frame across meals and sips. The base stays fixed through both transfers.
+const stool = P.mesh('empty', 'stool');
+assert.equal(before.pose.props, stool);
+assert.notEqual(stool, P.mesh('empty', true));
+const base = at(before.pose, P.still, P.dayBase);
+near(base[1], 0, 0.0005);
+const fixed = paired.sample(clip.peak).second.pose;
+const mount = (pose) => at(pose, P.still, P.dayBase);
+match(mount(fixed), base);
+const topOfSeat = R.deform(stool, before.pose).vertices.reduce(
+  (h, v, i) => (i % 12 === 1 ? Math.max(h, v) : h),
+  0,
+);
+function cushion(pose) {
+  match(mount(pose), base);
+  const skinPoints = R.deform(skin, pose).vertices;
+  let clearance = Infinity;
+  for (let i = 0; i < skinPoints.length; i += 12) {
+    if (Math.hypot(skinPoints[i] - base[0], skinPoints[i + 2] - base[2]) < 0.191)
+      clearance = Math.min(clearance, skinPoints[i + 1] - topOfSeat);
+  }
+  assert.ok(clearance >= -0.001, 'seat overlap ' + clearance);
+  return clearance;
+}
+near(cushion(before.pose), 0, 0.001);
+near(cushion(fixed), 0, 0.001);
+const walkDay = S.SitMotion.compile(D.plan({}, [e('walk', 2, { duration: 3 })], 90), true);
+for (let i = 1; i < 10; i++) {
+  for (const [dir, t] of [
+    ['rise', 120 - i * 0.1 * S.HomeChair.seconds('rise')],
+    ['lower', 300 + i * 0.1 * S.HomeChair.seconds('lower')],
+  ]) {
+    const pass = walkDay.frame(t);
+    assert.equal(pass.posture, dir);
+    assert.equal(pass.pose.props, stool);
+    cushion(pass.pose);
+  }
+}
 const xyz = (v, i) => v.subarray(i, i + 3);
 const value = (p, i) => p.bones.subarray(i * 8, i * 8 + 8);
 const vertices = [],

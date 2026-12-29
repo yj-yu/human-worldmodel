@@ -25,23 +25,31 @@
       close = pelvic || v.mode === 'digest' || v.mode === 'circulation';
     const bite = v.mode === 'bite',
       inside = v.mode === 'mouth';
+    const seated = path?.inspect && !close ? clip(pose?.seated || 0, 0, 1) : 0;
+    if (seated && !bite && !inside) v = { ...v, yaw: v.yaw + 0.26 * seated, pitch: v.pitch - 0.068 * seated };
+    const teeth = inside && path?.dental;
+    if (teeth) v = { ...v, yaw: v.yaw - 0.66, pitch: v.pitch - 0.11 };
     const center = inside
-      ? S.GaitRig.point(pose.bones.subarray(16, 24), [0, 1.54, 0.052])
+      ? S.GaitRig.point(pose.bones.subarray(16, 24), [0, 1.54, teeth ? 0.046 : 0.052])
       : bite
         ? [0, 1.147, -0.304]
         : close
           ? world([0, pelvic ? 1.006 : path && v.mode === 'digest' ? 1.04 : 1.12, 0], pose)
-          : [0, 0.86, 0];
+          : seated
+            ? [0, 0.86 - 0.17 * seated, -0.08 * seated]
+            : [0, 0.86, 0];
     const scale0 = Math.min(w / 0.795, h / 1.825);
     const scale =
       v.zoom *
       (bite || inside
-        ? Math.min((w - 28) / (bite ? 0.402 : 0.165), (h - 30) / (bite ? 0.45 : 0.171))
+        ? Math.min((w - 28) / (bite ? 0.402 : teeth ? 0.155 : 0.165), (h - 30) / (bite ? 0.45 : 0.171))
         : close
           ? path
             ? Math.min((w - 30) / 0.437, (h - 27) / (pelvic ? 0.47 : v.mode === 'digest' ? 0.5 : 0.6))
             : Math.min((w - 18) / 0.54, (h - 18) / (pelvic ? 0.63 : 0.78))
-          : scale0 * 0.965);
+          : seated
+            ? (1 - seated) * scale0 * 0.965 + seated * Math.min((w - 20) / 0.91, (h - 21) / 1.42)
+            : scale0 * 0.965);
     const basis = B.frame({ ...v, x: 0, y: 0, zoom: 1 }, 0.795, 1.825);
     const [x, y] = basis.project(center);
     return { ...v, x: v.x + 0.795 / 2 - x, y: v.y + y - 1.825 / 2, zoom: scale / scale0 };
@@ -66,13 +74,16 @@
     const [name, value] = line;
     const compact = w < 319 || h < 266;
     const font = 'system-ui,sans-serif',
-      size = compact ? 10 : 11.5;
+      size = compact ? 10 : d.immersive && w >= 600 ? 13.5 : 11.5;
     c.font = '600 ' + size + 'px ' + font;
     const width = Math.max(c.measureText(name).width, c.measureText(value).width) + 17;
     const top = clip(h * level, compact ? 52 : 65, h - (isRight ? 61 : 34));
-    const left = isRight ? w - width - 9 : 9,
+    const pad = d.immersive
+      ? Math.max(9, w * 0.5 - width - (d.view.mode === 'state' ? 0.336 : 0.545) * h * d.view.zoom)
+      : 9;
+    const left = isRight ? w - width - pad : pad,
       edge = isRight ? left : left + width;
-    const gap = compact ? 16 : 19;
+    const gap = compact ? 16 : d.immersive && w >= 600 ? 24 : 19;
     if (Math.abs(edge - x) < 10 && Math.abs(top - y) < gap + 7) return;
     c.beginPath();
     c.moveTo(x, y);
@@ -108,6 +119,55 @@
     ])
       d.hits.push({ x: point[0], y: point[1], system });
   }
+  // The projection, zoom and ground contact come from this exact frame.
+  // Small, translucent contact pools live behind the transparent atlas.
+  function ground(d, pose) {
+    const { scale, project, m } = d.cam;
+    if (m[4] <= 0 || m[5] < -0.15 || !pose?.markers?.length) {
+      d.host.style.backgroundImage = '';
+      return;
+    }
+    const shades = [];
+    const floor = (p, r, strength, tint = '0,6,13') => {
+      const [x, y] = project([p[0], 0, p[2]]);
+      const a = Math.min(0.85, strength);
+      const u = scale * r,
+        v = Math.max(2, u * (0.13 + Math.abs(m[5]) * 0.91));
+      shades.push(
+        'radial-gradient(ellipse ' +
+          u +
+          'px ' +
+          v +
+          'px at ' +
+          x +
+          'px ' +
+          y +
+          'px, rgba(' +
+          tint +
+          ',' +
+          a +
+          '),rgba(' +
+          tint +
+          ',0))',
+      );
+    };
+    if (pose.seated != null && pose.props) {
+      const P = S.ReachProps;
+      const base = S.ReachRig.point(pose.bones.subarray(P.still * 8, P.still * 8 + 8), P.dayBase);
+      floor(base, 0.32, 0.8);
+      floor(base, 0.53, 0.27, '45,108,121');
+    }
+    for (const leg of pose.markers) {
+      const { ankle, ball } = leg;
+      if (!ankle || !ball) continue;
+      const distance = Math.max(0, Math.min(ankle[1] - 0.077, ball[1] - 0.026));
+      const weight = 1 / (1 + distance * 19);
+      floor(ankle, 0.113 + distance, 0.82 * weight);
+      floor(ball, 0.112 + distance, 0.76 * weight);
+      floor(ball, 0.3, 0.2 * weight, '67,153,160');
+    }
+    d.host.style.backgroundImage = shades.join(',');
+  }
   function overlay(d, l, row, scene, o) {
     const M = S.OralMap,
       { mode } = d.view,
@@ -115,8 +175,14 @@
     const { cam } = d,
       { width: w, height: h, project } = cam;
     d.hits = [];
+    d.immersive = !!o.journey?.inspect;
     const c = D.init(d.hud, w, h, o.capture ? 3 : 2);
-    if (!o.marks || ['mouth', 'bite'].includes(mode)) return;
+    if (
+      !o.marks ||
+      ['mouth', 'bite'].includes(mode) ||
+      (o.journey?.inspect && ['muscle', 'skeleton'].includes(mode))
+    )
+      return;
     const { q, trace } = o,
       pose = row.pose;
     const screen = (p) => project(world(p, pose));
@@ -198,8 +264,16 @@
       );
     if (o.journey) {
       const a = o.journey.stock;
-      const tag = (j, index, label, right, y, ink) =>
-        badge(d, c, site(j), [label, a[index].toFixed(3) + ' mg'], right, y, ink, null);
+      const layers = ['gastric', 'digest', 'circulation', 'tract', 'tube', 'outlet'];
+      const tag = (j, index, label, right, y, ink) => {
+        const mass = a[index];
+        if (d.immersive && mass <= 0) return;
+        const value =
+          d.immersive && mass < 0.01
+            ? (mass < 1e-6 ? '<0.001' : (1000 * mass).toPrecision(3)) + ' µg'
+            : mass.toFixed(3) + ' mg';
+        badge(d, c, site(j), [label, value], right, y, ink, layers[j]);
+      };
       if (showGut) {
         tag(0, 1, t('위', 'Stomach'), true, 0.245, amber);
         tag(1, 2, t('소장', 'Intestine'), false, 0.58, '#f89771');
@@ -207,7 +281,7 @@
       if (showBlood && mode !== 'tract') tag(2, 3, t('혈액', 'Blood'), false, 0.25, '#ff89a1');
       if (seeUrine || mode === 'circulation') tag(3, 4, t('이동 중', 'Transit'), true, 0.49, '#c1b5fc');
       if (seeUrine) tag(5, 5, t('방광', 'Bladder'), true, 0.745, ice);
-      d.hits = [];
+      d.hits = d.immersive ? d.hits.filter((h) => h.system) : [];
       return;
     }
     if (q) {
@@ -253,6 +327,10 @@
       refresh();
     }
     function hit(h) {
+      if (h.system && ui.root.dataset.immersive) {
+        el('f-see-' + h.system).click();
+        return;
+      }
       if (h.system) {
         system.value = h.system === system.value ? 'state' : h.system;
         main();
@@ -335,6 +413,8 @@
           capture,
           devicePixelRatio,
           !!o.journey,
+          !!o.journey?.inspect,
+          !!o.journey?.dental,
           o.journey?.clip,
         ];
         if (capture || key.some((v, i) => bodyKey?.[i] !== v)) {
@@ -352,7 +432,7 @@
               reveal: layer === 'state' || layer === 'bite',
               pose,
               liveMotion: true,
-              highDetail: capture,
+              highDetail: capture || !!o.journey?.inspect,
               beat: state.beat,
               breath: state.breath,
               tidal: state.tidal,
@@ -363,6 +443,8 @@
             moving,
           );
         }
+        if (o.journey?.inspect && ['state', 'muscle', 'skeleton'].includes(layer)) ground(body, pose);
+        else body.host.style.backgroundImage = '';
         overlay(body, l, { state, pose }, scene, { ...o, marks });
         const name = o.journey?.title ?? system.selectedOptions[0].textContent;
         const current = q ? t('현재 표식량', 'Live mark') : t('지금의 몸', 'Live body');
@@ -412,6 +494,7 @@
         el('meal-page').querySelector('.jm-info').scrollTop = 0;
       } else if (k === 'm-cues') {
         marks = !marks;
+        pressed('m-cues', marks);
         refresh();
       } else {
         const [, kind, j] = /^(plus|minus|reset)-(2|3)$/.exec(k) || [];

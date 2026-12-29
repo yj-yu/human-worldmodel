@@ -16,6 +16,8 @@ for (const [raw, route] of [
   ['혈중 체류 시간 보여줘', 'jets-dwell-lab'],
   ['혈중 체류를 보여줘', 'jets-dwell-lab'],
   ['Show blood residence', 'jets-dwell-lab'],
+  ['몸속 여행 보여줘', 'jets-body-lab'],
+  ['Show body journey', 'jets-body-lab'],
   ['Pool delay', 'jets-dwell-lab'],
   ['몸속 경로 보여줘', 'jets-journey-lab'],
   ['몸속 경로를 보여줘', 'jets-journey-lab'],

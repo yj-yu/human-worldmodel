@@ -1,6 +1,6 @@
 # 검체에서 시작해 한 끼를 거슬러 보기
 
-[몸속 경로 열기](https://yj-yu.github.io/human-worldmodel/#world/jets/journey) · [한입과 턱](108-bite-motion.md) · [유입 지도](128-entry-map.md) · [두 방광 비교](130-bladder-comparison.md) · [혈중 체류 시간](132-residence.md)
+[몸속 경로 열기](https://yj-yu.github.io/human-worldmodel/#world/jets/journey) · [3D 크게 보기](133-body-explorer.md) · [한입과 턱](108-bite-motion.md) · [유입 지도](128-entry-map.md) · [두 방광 비교](130-bladder-comparison.md) · [혈중 체류 시간](132-residence.md)
 
 구체적인 예로 [전신](https://yj-yu.github.io/human-worldmodel/#world)에 다음 문장을 입력해 본다.
 

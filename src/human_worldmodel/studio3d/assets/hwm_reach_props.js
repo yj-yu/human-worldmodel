@@ -9,6 +9,7 @@
   const TAU = 2 * Math.PI,
     still = 25,
     held = 26;
+  const dayBase = Object.freeze([0, -0.025, -0.139]);
   const seat = 0.385,
     top = 0.682,
     shift = [0, -0.392, -0.135];
@@ -100,6 +101,34 @@
       bronze = 0xe9bc73,
       sea = 0x1a928f,
       ink = 0x283f54;
+    if (room === 'tray' || room === 'stool') {
+      // The day rig moves the tray frame relative to the original dining
+      // table. Its planted soles put the floor at -25 mm. The cushion's
+      // upper surface meets the loaded skin at 364 mm above that floor.
+      const base = dayBase;
+      disc(base, 0.174, 0, 0.015, 0x1f3346, 0x475f72);
+      disc(base, 0.112, 0.015, 0.022, 0x31475b, 0x566d7c);
+      disc(base, 0.034, 0.02, 0.16, 0x365266, 0x639693);
+      disc(base, 0.026, 0.158, 0.3, 0x668595, 0x9aabb2);
+      disc(base, 0.068, 0.286, 0.315, ink, edge);
+      lathe(
+        base,
+        [
+          [0, 0.307],
+          [0.157, 0.309, ink, 0.69],
+          [0.181, 0.315, 0x334c5e],
+          [0.186, 0.319, 0x64bfb5],
+          [0.187, 0.325, 0x508689],
+          [0.191, 0.336, 0x294356],
+          [0.19, 0.348, 0x38576a],
+          [0.181, 0.36, 0x38576a],
+          [0.166, 0.364, 0x3b5969, 0.84],
+          [0, 0.364, 0x2b4253, 0.72],
+        ],
+        still,
+        48,
+      );
+    }
     if (room === 'tray') {
       // A small side table beside the lower day chair. The glass bottom
       // rests on the coaster and the offset support clears both knees.
@@ -109,7 +138,7 @@
       disc([-0.101, top, 0.31], 0.054, -0.005, 0, 0x1f3347, 0x6589a6);
       disc([-0.229, 0, 0.367], 0.015, -0.009, top - 0.023, 0x5d738b, edge);
       disc([-0.312, 0, 0.367], 0.108, -0.025, -0.007, 0x253746, edge);
-    } else if (room) {
+    } else if (room && room !== 'stool') {
       // The table has a narrow offset column to leave the knees clear.
       const table = [-0.109, top, 0.236];
       disc(table, 0.238, -0.022, 0, 0x345266, edge);
@@ -258,9 +287,9 @@
     return pack(liquid);
   }
   function mesh(shape, room = true) {
-    const k = shape + (room === 'tray' ? 'tray' : room ? 'table' : 'hand');
+    const k = shape + (room === 'tray' || room === 'stool' ? room : room ? 'table' : 'hand');
     if (!cache.has(k)) cache.set(k, build(shape, room));
     return cache.get(k);
   }
-  S.ReachProps = Object.freeze({ mesh, surface, vessel, seat, top, shift, still, held });
+  S.ReachProps = Object.freeze({ mesh, surface, vessel, dayBase, seat, top, shift, still, held });
 })(globalThis);

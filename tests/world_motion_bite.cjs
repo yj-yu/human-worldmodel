@@ -6,6 +6,7 @@ for (const name of 'math atlas_data atlas_details skin_model atlas_renderer worl
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
+require('../src/human_worldmodel/studio3d/assets/hwm_jet_bites.js');
 const S = globalThis.HWMStudio,
   B = S.Body,
   F = S.MouthMesh;
@@ -50,6 +51,30 @@ assert.equal(T.n, 88);
 assert.deepEqual(T.cycle, [0.70902, 0.779, 0.85535]);
 assert.equal(clips.length, 1);
 assert.equal(clips[0].list.length, 36);
+const series = S.JetBites.series(clips[0], 0, 1, 4800, 510);
+assert.equal(series.clips.length, 36);
+assert.equal(series.initial.i, 15);
+for (const p of [...series.clips].reverse()) {
+  for (const key of ['touch', 'teeth', 'chew', 'swallow', 'done']) {
+    const t = series.time(p, key);
+    assert.equal(series.at(t), p);
+    const a = p.read(t);
+    close(a.held + a.mouth + a.taken, p.dose.grams);
+    if (key === 'chew') assert.equal(a.stage, 'chew');
+    if (key === 'swallow') assert.equal(a.stage, 'swallow');
+    if (key === 'done') close(a.taken, p.dose.grams);
+  }
+}
+const lastServing = S.JetBites.series(clips[0], 11 / 12, 1, 4800, 0);
+assert.deepEqual(
+  lastServing.clips.map((x) => x.i),
+  [33, 34, 35],
+);
+const early = S.JetBites.series(clips[0], 0, 1, z.touch, 0);
+assert.equal(early.clips.length, 1);
+assert.equal(early.at(z.touch + 0.01), null);
+assert.equal(early.time(early.initial, 'swallow'), null);
+assert.equal(S.JetBites.series(undefined, 0, 1, 48, 0).initial, null);
 assert.equal(clip.dose.pieces, 12);
 assert.equal(z.count, 37);
 assert.equal(z.rate, 1);
@@ -122,6 +147,10 @@ for (const t of [z.start, z.touch, z.chew, z.close + 0.7 * z.cycle, z.swallow + 
   at(p, Q.jaw, Q.incisor).forEach((v, i) => close(v, world[i], 2e-6));
   assert.ok(p.bones.every(Number.isFinite));
   assert.ok(p.props.vertices.every(Number.isFinite));
+  const { still, dayBase } = S.ReachProps;
+  const support = session.frame(t).pose;
+  assert.equal(support.props, S.ReachProps.mesh('empty', 'stool'));
+  assert.ok(K.norm(K.sub(at(p, still, dayBase), at(support, still, dayBase))) < 1e-6);
 }
 const teeth = new Set();
 for (const l of B.anatomy().layers.filter((x, i) => [0, 2, 4].includes(i))) {

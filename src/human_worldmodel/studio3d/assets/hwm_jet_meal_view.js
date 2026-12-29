@@ -6,6 +6,7 @@
     const { t } = l,
       { btn, opt, stage } = S.JetMarkup;
     const journey = S.JetJourneyView.markup(l);
+    const focus = S.JetFocus.markup(l);
     const dwell = S.JetDwellView.markup(l);
     const button = (key, label, title = label) =>
       btn('m-' + key, label, 'title="' + title + '" aria-label="' + title + '"');
@@ -22,6 +23,7 @@
       zoom = t('확대', 'Detail');
     return `
  <div class="jm-work">
+  ${focus.head}
   <div class="jt-line jm-tools">
    <div class="jt-line jm-switch">${button('main', body)}${button('detail', zoom)}</div>
    ${menu('system', t('전신 레이어', 'Body layer'), [
@@ -47,7 +49,8 @@
    ${button('results', '↓', t('고정한 검체와 식사 구간 보기', 'View pinned target and meal intervals'))}
    <span class="jt-advance"></span><span id="jt-m-now"></span>
   </div>
-  <div id="jt-m-pair">${stage(2, t, t('식사 뒤 전신 상태', 'Whole body after a meal'))}${stage(3, t, t('표식이 든 소변의 이동', 'Transport of the labelled fraction'))}${S.JetMap.plane(l)}${S.JetTwin.stages(l)}${journey.ledger}</div>
+  <div id="jt-m-pair">${stage(2, t, t('식사 뒤 전신 상태', 'Whole body after a meal'))}${stage(3, t, t('표식이 든 소변의 이동', 'Transport of the labelled fraction'))}${S.JetMap.plane(l)}${S.JetTwin.stages(l)}${journey.ledger}${focus.stage}</div>
+  ${focus.actions}
   ${journey.chart}
   <div class="jm-cook" id="jt-m-cook" hidden>
    <label for="jt-m-draft">${t('무엇을 언제 먹었나요?', 'What did you eat, and when?')}</label>

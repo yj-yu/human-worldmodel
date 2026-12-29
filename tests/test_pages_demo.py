@@ -5930,6 +5930,112 @@ def test_inside_airways_register_wall_pins_and_return_to_the_same_station(staged
     assert not requests
 
 
+def test_immersive_meal_replays_each_bite_and_gastric_cut_without_changing_the_specimen(staged_page):
+    page, base, _, _ = staged_page
+    page.set_default_timeout(90000)
+    page.set_viewport_size({"width": 1320, "height": 832})
+    page.goto(base + "#world/jets/body", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    root = page.locator("#w-jets")
+
+    def el(k):
+        return page.locator("#jt-" + k)
+
+    def attr(key, k):
+        return el(key).get_attribute("data-" + k)
+
+    def number(key, k):
+        return float(attr(key, k))
+
+    def ready(focus=None):
+        selector = "#w-jets[data-tab=meal][data-ready=true][data-pending=false]"
+        if focus:
+            selector += f'[data-focus="{focus}"]'
+        page.wait_for_selector(selector)
+        return float(root.get_attribute("data-second"))
+
+    def click(k, focus=None):
+        el(k).click()
+        return ready(focus)
+
+    def state():
+        return [number("j-v" + str(i), "mg") for i in range(6)]
+
+    def meal():
+        return number("meal-page", "conditional")
+
+    t = ready("state")
+    assert t == 1920 and el("view-2").is_visible()
+    page.context.set_offline(True)
+    before = state()
+    for key in ("muscle", "skeleton", "tract", "gastric"):
+        assert click("f-see-" + key, key) == t
+        assert state() == before
+    assert click("j-step-1", "gastric") == 900
+    assert number("view-6", "amount") == pytest.approx(47.5328113763)
+    assert number("view-6", "bowel") == pytest.approx(3.4041873215)
+    assert number("view-6", "available") == 60
+    assert number("view-6", "triangles") > 10000
+    phase = number("view-6", "phase")
+    el("f-cut").press("ArrowRight")
+    ready()
+    assert number("view-6", "cut") == 4
+    assert click("f-outer") == 900 and attr("view-6", "mode") == "outer"
+    assert click("f-arteries") == 900
+    assert el("f-arteries").get_attribute("aria-pressed") == "false"
+    el("view-6").press("Shift+ArrowLeft")
+    assert click("reset-6") == 900
+    assert number("view-6", "phase") == phase
+    assert click("more") == 901
+    assert number("view-6", "phase") != phase
+    assert number("view-6", "amount") == pytest.approx(47.5328113763)
+    page.keyboard.press("Escape")
+    ready()
+    assert root.get_attribute("data-immersive") is None
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#w-jets", state="detached")
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "초코파이 한 상자 먹고 한 시간 뒤에 소변, 몸속 여행 보여줘")
+    page.press("#w-prompt", "Enter")
+    assert ready("state") == 2820 and attr("meal-page", "sample") == "4800"
+    assert meal() == pytest.approx(3.919508154)
+    assert el("r-bite").locator("option").count() == 36
+    assert el("r-bite").input_value() == "15"
+    el("r-bite").select_option("35")
+    contact = ready("bite")
+    assert 1166 < contact < 1171 and number("r-strip", "bite") == 35
+    assert number("r-strip", "sugars") == pytest.approx(168 / 36)
+    for k in ("teeth", "chew", "swallow", "done"):
+        el("r-step").select_option(k)
+        ready("mouth")
+        parts = [number("r-strip", m) for m in ("held", "mouth", "swallowed")]
+        assert sum(parts) == pytest.approx(13)
+        assert sum(state()) == pytest.approx(meal())
+        if k in ("chew", "swallow"):
+            assert attr("r-strip", "stage") == k
+    assert number("r-strip", "swallowed") == pytest.approx(13)
+    el("r-progress").press("Home")
+    assert ready() < contact and number("r-strip", "held") == pytest.approx(13)
+    el("r-progress").press("End")
+    assert ready() > contact and number("r-strip", "swallowed") == pytest.approx(13)
+    assert click("j-step-3", "tract") == 2820
+    assert click("f-kidney", "kidney") == 2820
+    assert click("f-tube", "tube") == 2820
+    assert click("j-step-5", "outlet") == 4800
+    assert state()[5] == pytest.approx(meal())
+    for width, height in ((320, 568), (844, 390)):
+        page.set_viewport_size({"width": width, "height": height})
+        assert click("f-see-gastric", "gastric") == 4800
+        assert el("view-6").evaluate("e=>e.clientWidth>=300 && e.clientHeight>145")
+        assert el("live").evaluate("e=>e.clientHeight+1>=e.scrollHeight && e.clientWidth+1>=e.scrollWidth")
+        assert el("play").bounding_box()["y"] < height - 12
+    click("f-back")
+    assert attr("meal-page", "sample") == "4800"
+    assert meal() == pytest.approx(3.919508154)
+    assert not el("view-6").is_visible()
+
+
 def test_paired_residence_links_preserve_trajectory_and_rebuild_the_saved_distributions_offline(
     staged_page,
 ):

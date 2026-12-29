@@ -400,7 +400,8 @@
             if (o.pool && o.mode !== 'volume') {
               const x = ((i % w) - w * 0.5) / cam.scale,
                 y = (h * 0.5 - Math.floor(i / w)) / cam.scale;
-              const height = (axis) => center[axis / 3] + x * m[axis] + y * m[axis + 1] + depth[i] * m[axis + 2];
+              const height = (axis) =>
+                center[axis / 3] + x * m[axis] + y * m[axis + 1] + depth[i] * m[axis + 2];
               const dist = height(3) * o.pool.y + height(6) * o.pool.z - o.pool.level;
               if (o.alternate != null && Math.abs(dist + o.pool.level - o.alternate) * cam.scale < 1.05)
                 image.data.set([107, 214, 255, 255], 4 * i);
@@ -502,7 +503,10 @@
       const ratio = Math.min(
         cpu ? 1 : 2.25,
         Math.max(1, window.devicePixelRatio || 1) * (cpu || moving ? 1 : 1.5),
-        Math.sqrt((cpu ? 290000 : moving ? 420000 : 1250000) / (r.width * r.height)),
+        Math.sqrt(
+          (o.inspect && !moving ? (cpu ? 910000 : 2850000) : cpu ? 290000 : moving ? 420000 : 1250000) /
+            (r.width * r.height),
+        ),
       );
       const w = Math.max(1, Math.round(r.width * ratio)),
         h = Math.max(1, Math.round(r.height * ratio));
@@ -525,7 +529,17 @@
         update(state, mesh);
       }
       const center = o.mode === 'volume' ? [39, 0, 0] : [21, 3, 0];
-      const cam = S.LVRenderer.camera({ ...view, roll: 0 }, w, h, o.mode === 'volume' ? 211 : gauge ? 265 : 233);
+      const cam = S.LVRenderer.camera(
+        { ...view, roll: 0 },
+        w,
+        h,
+        o.mode === 'volume' ? 211 : gauge ? 265 : 233,
+      );
+      // Optional translation in camera-space mm. Project the pan back
+      // onto material axes so the cut, shading and picking use one frame.
+      if (view.x || view.y)
+        for (let k = 0; k < 3; k++)
+          center[k] -= (view.x || 0) * cam.m[3 * k] + (view.y || 0) * cam.m[3 * k + 1];
       const alternate = pool && o.comparison != null ? F.solve(first, o.comparison, !!o.upright).level : null;
       engine.draw(mesh, cam, center, { ...o, pool, alternate });
       const project = (x, y, z) => {

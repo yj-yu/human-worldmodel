@@ -1045,6 +1045,7 @@
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
     ['state', ['jets-lab'], '요관흐름|요관분출|요관제트|요관연동|양쪽요관|양쪽요관흐름|두요관|요관구|방광속분출|요관과방광|ureter flow|ureteral flow|ureter jets|ureteral jets|ureteric jets|ureter and bladder|bladder jets'],
     ['state', ['jets-tube-lab'], '요관단면|요관안쪽|요관내부|요관추적|요관파동|ureter section|ureter cutaway|inside ureter|inside the ureter|ureter tracking'],
+    ['state', ['jets-body-lab'], '몸속크게|몸속확대|몸속여행|인체크게|인체탐색|식사확대|한끼확대|전신경로|body journey|inside my body|explore my body|immersive meal|explore the body'],
     ['state', ['jets-dwell-lab'], '혈중체류|혈중체류시간|혈액체류시간|체류시간|유입과배출|혈중시간|pool delay|blood residence|blood residence time|glucose residence|residence time|meal delay'],
     ['state', ['jets-journey-lab'], '몸속경로|한끼의여정|식사경로|검체의경로|한입에서검체까지|입에서방광까지|먹은뒤몸속경로|meal journey|food journey|specimen journey|mouth to bladder|from mouth to bladder|journey from mouth to bladder'],
     ['state', ['jets-map-lab'], '유입지도|식사유입지도|요당유입지도|혈중유입지도|entry map|meal entry map|blood entry map|arrival map'],
@@ -1252,7 +1253,7 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
       const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['jets-lab', 'jets-tube-lab', 'jets-grid-lab', 'jets-study-lab', 'jets-meal-lab', 'jets-map-lab', 'jets-journey-lab', 'jets-dwell-lab', 'beats-lab', 'beats-study-lab', 'beats-train-lab', 'tidal-lab', 'tidal-inside-lab', 'tidal-tag-lab', 'expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
+      const bare = ['jets-lab', 'jets-tube-lab', 'jets-grid-lab', 'jets-study-lab', 'jets-meal-lab', 'jets-map-lab', 'jets-journey-lab', 'jets-dwell-lab', 'jets-body-lab', 'beats-lab', 'beats-study-lab', 'beats-train-lab', 'tidal-lab', 'tidal-inside-lab', 'tidal-tag-lab', 'expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
         'projection-lab', 'projection-head-lab', 'projection-chest-lab', 'projection-abdomen-lab', 'projection-pelvis-lab', 'projection-hand-lab', 'projection-knees-lab', 'projection-feet-lab',
         'brain-sequence-lab', 'brain-sequence-edit-lab', 'brain-sequence-study-lab',
         'brain-time-lab', 'brain-time-study-lab', 'brain-time-edit-lab',
@@ -3555,12 +3556,12 @@
         add,
         restoreScenario,
         applyPlan,
-        mealPrompt(text, map = false, journey = false, dwell = false) {
+        mealPrompt(text, map = false, journey = false, dwell = false, body = false) {
           tab('entry');
           const field = $('prompt');
           if (!text || field.value.trim()) return field.focus();
           $('append').checked = st.events.length > 0;
-          field.value = text + (dwell ? t(', 혈중 체류 보여줘', ', show blood residence') : journey ? t(', 몸속 경로 보여줘', ', show meal journey') : map ? t(', 유입 지도 보여줘', ', show entry map') : t(', 한 끼 추적 보여줘', ', show meal origins'));
+          field.value = text + (body ? t(', 몸속 여행 보여줘', ', show body journey') : dwell ? t(', 혈중 체류 보여줘', ', show blood residence') : journey ? t(', 몸속 경로 보여줘', ', show meal journey') : map ? t(', 유입 지도 보여줘', ', show entry map') : t(', 한 끼 추적 보여줘', ', show meal origins'));
           interpret();
         },
         applyHome(day, key) {
@@ -3625,7 +3626,7 @@
         brainFrames: panels.brainFrames,
         covered:
           deferScene ||
-          ['#world/jets', '#world/jets/tube', '#world/jets/grid', '#world/jets/study', '#world/jets/meal', '#world/jets/map', '#world/jets/journey', '#world/jets/dwell'].includes(location.hash) ||
+          ['#world/jets', '#world/jets/tube', '#world/jets/grid', '#world/jets/study', '#world/jets/meal', '#world/jets/map', '#world/jets/journey', '#world/jets/dwell', '#world/jets/body'].includes(location.hash) ||
           ['#world/beats', '#world/beats/train', '#world/beats/study'].includes(location.hash) ||
           !!S.HanRoute.readLink(location.hash) ||
           [
@@ -3838,6 +3839,7 @@
       ['#world/jets/map', ['jets-map-lab']],
       ['#world/jets/journey', ['jets-journey-lab']],
       ['#world/jets/dwell', ['jets-dwell-lab']],
+      ['#world/jets/body', ['jets-body-lab']],
       ['#world/jets/study', ['jets-study-lab']],
       ['#world/beats', ['beats-lab']],
       ['#world/beats/train', ['beats-train-lab']],

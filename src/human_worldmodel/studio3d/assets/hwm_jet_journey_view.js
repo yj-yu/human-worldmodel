@@ -23,6 +23,7 @@
   const fmt = (v) => (v === 0 ? '0' : v < 0.00005 ? '<0.0001' : v.toFixed(v < 0.1 ? 4 : 3));
   function markup({ t }) {
     const b = (k, label, props = '') => S.JetMarkup.btn('j-' + k, label, props);
+    const large = S.JetFocus.markup({ t });
     const span = (id, label) => `<span id="jt-j-${id}">${label}</span>`;
     return {
       button: b(
@@ -43,7 +44,7 @@
   <div class="jj-opts">${b('bite', t('한입', 'Bite'))}${b('inside', t('입안', 'Inside'))}${b('full', t('전신', 'Body'))}${b('jet', t('분출', 'Jet'))}</div>
  </section>`,
       chart: `<section id="jt-j-guide" hidden>
-  <div class="jj-line"><b id="jt-j-caption"></b><span class="jt-advance"></span>${b('rewind', t('처음부터', 'Replay'))}${b('csv', 'CSV')}</div>
+  <div class="jj-line"><b id="jt-j-caption"></b><span class="jt-advance"></span>${large.launch}${b('rewind', t('처음부터', 'Replay'))}${b('csv', 'CSV')}</div>
   <div id="jt-j-graph" tabindex="0" role="slider" aria-label="${t('최종 표식의 위치', 'Location of the retained mark')}" aria-valuemin="0"><canvas id="jt-j-chart"></canvas></div>
   <div id="jt-j-select">${actions(t)
     .map((v, i) =>
@@ -132,6 +133,8 @@
       motion,
       meals,
       focus,
+      sequence,
+      dental = false,
       inside = false,
       whole = false,
       segment = null,
@@ -140,6 +143,20 @@
       rate,
       route;
     const title = actions(t);
+    const explorer = S.JetFocus.create(ui, l, opts, (k) => (k === 'm-cues' ? layer.command(k) : command(k)));
+    const bites = S.JetBites.create(ui, l, (p, t, view, fast = false) => {
+      if (!explorer.enabled() || !table || !p) return;
+      segment = chosen = visitAt = null;
+      focus = p;
+      if (view) {
+        explorer.follow();
+        whole = false;
+        inside = view !== 'bite';
+        dental = view === 'teeth';
+      }
+      if (Number(el('rate').value) > 1) el('rate').value = '1';
+      jump(t, fast, t === last.t && last.after);
+    });
     const dwell = S.JetDwellView.create(ui, l, opts, (stage, minute) => {
       segment = null;
       whole = false;
@@ -167,19 +184,10 @@
         meals = B.clips({ a: run, b: run, day: true }, motion, motion);
       }
       const group = meals.find((p) => run.events[p.index] === meal);
-      if (group) {
-        const center = steps[0].from + 30;
-        let dist = Infinity;
-        for (const p of group.list) {
-          if (p.dose ? p.dose.to <= from + 1e-9 || p.dose.from >= to - 1e-9 : from > 0 || to < 1) continue;
-          const v = B.program(p);
-          const delta = Math.abs(v.touch - center);
-          if (v.touch <= last.t && delta < dist) {
-            dist = delta;
-            focus = v;
-          }
-        }
-      }
+      sequence = S.JetBites.series(group, from, to, last.t, steps[0].from + 30);
+      focus = sequence.initial;
+      dental = false;
+      bites.reset(sequence);
       for (const [i, at] of ticks.entries()) {
         const k = get('step-' + i),
           p = steps[i];
@@ -218,7 +226,7 @@
         page.querySelector('.jm-info').scrollTop = 0;
         if (!table && last) jump(last.t, false, last.after);
         if (table) {
-          inside = whole = false;
+          inside = dental = whole = false;
           if (focus) {
             chosen = null;
             jump(focus.touch);
@@ -227,6 +235,7 @@
       } else {
         segment = chosen = null;
         dwell.render(null);
+        explorer.close(false);
         delete page.dataset.path;
         for (const k of ['conditional', 'journeyStage', 'journeyLayer', 'journeyMinute'])
           delete page.dataset[k];
@@ -278,7 +287,7 @@
         return true;
       }
       if (!enabled) return false;
-      if (dwell.command(k)) return true;
+      if (explorer.command(k) || dwell.command(k)) return true;
       if (['less', 'more', 'next', 'prev', 'after', 'now', 'apply'].includes(k)) segment = chosen = null;
       if (
         [
@@ -308,6 +317,7 @@
       }
       if (key === 'inside') {
         inside = !inside;
+        dental = false;
         whole = false;
         refresh();
       }
@@ -368,6 +378,7 @@
       route = history.strongest;
       dwell.render(table, at);
       if (!table) {
+        explorer.close(false);
         get('card').hidden = true;
         page.dataset.path = 'empty';
         write(
@@ -399,16 +410,20 @@
           0,
           ticks.findLastIndex((v) => v <= at),
         );
+      const large = explorer.enabled();
+      if (large && chosen == null && segment !== 'bite') focus = sequence.at(at) ?? focus;
       const bite = chosen == null && focus && at >= focus.start && at <= focus.end && at <= last.t;
-      const sample = bite ? motion.frame(at) : null;
+      const sample = bite || large ? motion.frame(at) : null;
       const mouth = bite && sample.pose?.seated;
-      const close = mouth && !whole;
-      let eating,
+      const close = mouth && !whole && !explorer.fixed();
+      // In the large view idle time is seated, with the day rig's
+      // existing chair transitions, sips and walking intervals.
+      let eating = large ? sample.pose : null,
         swallowFrame = null;
       if (mouth) {
         eating = S.MotionBite.pose(sample.pose, focus, at);
         if (close && inside) {
-          swallowFrame = S.MouthMesh.frame(focus.read(at), false);
+          swallowFrame = S.MouthMesh.frame(focus.read(at), large && dental);
           eating = { ...eating, props: null };
         }
         phase = 0;
@@ -480,18 +495,27 @@
         swallowFrame,
         stock,
         clip: mouth ? focus : null,
+        dental: !!(close && inside && large && dental),
         detail: parcel && frame.target ? 'tube' : 'outlet',
         title: mouth ? t('한입', 'Bite') : title[phase],
         stamp: stamp(table.time(ix)),
       };
+      if (large) bites.draw(focus, at, !!mouth);
+      explorer.draw(frame, frame.journey, detail, mouth);
     }
     return {
       draw,
       command,
       stop,
+      afterBody: explorer.afterBody,
+      dispose: explorer.dispose,
       init(frame) {
         prepare(frame);
         toggle(true);
+        if (opts.tab === 'body' && table) {
+          command('j-step-3');
+          explorer.open(true);
+        }
         if (opts.tab === 'dwell' && table) {
           command('j-step-2');
           dwell.open(true);

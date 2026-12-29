@@ -234,6 +234,7 @@
         plot.render(frame, o.at);
       }
       layer.draw(frame);
+      journey?.afterBody();
     }
     function change(reset = false) {
       play(false);
@@ -363,7 +364,7 @@
         }
       });
     }
-    if (enabled && ['journey', 'dwell'].includes(opts.tab)) {
+    if (enabled && ['journey', 'dwell', 'body'].includes(opts.tab)) {
       build(clockState());
       journey.init(snapshot(clockState()));
     }
@@ -374,6 +375,7 @@
       info: () => map?.info() ?? layer.info(),
       dispose() {
         disposed = true;
+        journey?.dispose();
         map?.dispose();
         layer.dispose();
       },
