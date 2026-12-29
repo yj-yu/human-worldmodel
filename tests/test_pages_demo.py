@@ -218,7 +218,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "clamp.html", reports / "tracer.html", reports / "recovery.html",
         reports / "pressure.html", reports / "pace.html", reports / "sitting.html",
         reports / "incline.html", reports / "bite.html", reports / "breakfast.html",
-        reports / "liver.html", reports / "glycogen.html", reports / "index.html",
+        reports / "liver.html", reports / "glycogen.html", reports / "appearance.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -5639,6 +5639,69 @@ def test_liver_sites_micrographs_and_protein_edits_preserve_meals_and_specimens(
                     e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
               });
         }""")
+    assert not requests
+
+
+def test_plasma_control_study_and_meal_share_only_the_view(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1320, "height": 920})
+    page.goto(base + "#world/appearance", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#pm-arm:visible")
+    state = "__HWM_STUDIO_API__.world.diagnostics()"
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+
+    def tap(name):
+        page.click(f'#w-plasma [data-pm="{name}"]')
+
+    def exported():
+        with page.expect_download() as saved:
+            tap("csv")
+        with saved.value.path().open(encoding="utf-8", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    article = page.locator('#pm-paper a[href="./research/appearance.html"]')
+    assert article.is_visible() and article.get_attribute("target") == "_blank"
+    assert page.inner_text("#pm-c") == "9.838"
+    assert page.inner_text("#pm-count") == "741"
+    tap("estimate")
+    assert page.inner_text("#pm-c") == "8.486"
+    page.select_option("#pm-model", "erlang")
+    assert page.is_disabled('#w-plasma [data-pm="estimate"]')
+    assert page.inner_text("#pm-count") == "741"
+    tap("scores")
+    assert article.is_visible() and len(exported()) == 91
+
+    tap("day")
+    assert not article.is_visible()
+    tap("manual")
+    page.fill("#pm-value", "138.64")
+    page.locator("#pm-value").blur()
+    assert page.inner_text("#pm-count") == "579"
+    manual, = exported()
+    assert manual["mg_dL"] == "138.64" and manual["minute"] == manual["void_ml"] == ""
+    tap("side-20")
+    assert page.inner_text("#pm-count") == "37"
+    assert page.evaluate(state + ".minute") == 45
+    page.click('[data-w="dismiss"]:visible')
+    page.fill("#w-prompt", "초코파이 한 상자 먹고 한 시간 뒤에 소변, 혈장 확대")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#pm-food:visible")
+    assert page.inner_text("#pm-count") == "579"
+    assert "0.00598" in page.inner_text("#pm-food")
+    assert page.evaluate(state + ".minute") == 80
+    body = exported()
+    assert float(body[80]["urine_mg_dL"]) == pytest.approx(5.97533156)
+    assert body[79]["void_ml"] == ""
+    tap("start")
+    assert page.evaluate(state + ".minute") == 80
+    page.click('[data-w="plasma-time"]:visible')
+    page.wait_for_function(state + ".minute === 0 && " + state + ".metric === 'glucose'")
+    assert page.is_hidden("#w-dialog")
     assert not requests
 
 

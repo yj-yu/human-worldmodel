@@ -1,6 +1,6 @@
 # 전신 혈당에서 포도당 한 분자까지
 
-[혈장 확대](https://yj-yu.github.io/human-worldmodel/#world/plasma) · [75 g 실험 비교](https://yj-yu.github.io/human-worldmodel/#world/appearance) · [좌표와 환산식](../tools/atlas/GLUCOPYRANOSE.md) · [외부 검증 결과](../tools/evidence/APPEARANCE.md)
+[혈장 확대](https://yj-yu.github.io/human-worldmodel/#world/plasma) · [75 g 실험 비교](https://yj-yu.github.io/human-worldmodel/#world/appearance) · [좌표와 환산식](../tools/atlas/GLUCOPYRANOSE.md) · [두 연구 비교 초안](https://yj-yu.github.io/human-worldmodel/research/appearance.html) · [외부 검증 결과](../tools/evidence/APPEARANCE.md)
 
 ## 같은 시각에 혈액과 소변을 비교하기
 

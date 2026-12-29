@@ -1,6 +1,6 @@
 # A better glucose forecast does not guarantee better timing of oral appearance
 
-[Explore both studies in 3D](https://yj-yu.github.io/human-worldmodel/#world/appearance) · [Reading the display and CSV files](../../docs/117-plasma.md)
+[Explore both studies in 3D](https://yj-yu.github.io/human-worldmodel/#world/appearance) · [Bilingual draft](https://yj-yu.github.io/human-worldmodel/research/appearance.html) · [Reading the display and CSV files](../../docs/117-plasma.md)
 
 On plotted 75 g challenge means, the model trained with both tracers and plasma glucose predicted the change in glucose better in both external studies. Timing improved in only one study. The [prespecified](APPEARANCE_PLAN.md) criterion for joint success failed. An elementary flat-rate control achieved the smallest average timing distance. These are comparisons of two-hour **group curves**. No model has been adopted for the whole body on this evidence.
 

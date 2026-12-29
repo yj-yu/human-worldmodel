@@ -62,6 +62,7 @@
         <p>${t('연구 안에서 두 곡선을 같은 비중으로 평균한 뒤 연구별로 절반씩 반영했습니다. 혈장 농도 ±0.1 mmol/L, 유입 속도는 최고값의 ±2%와 더 넓은 판독 범위를 반영했습니다. 표본 오차는 포함하지 않습니다.', 'Average both curves equally within each study and both studies equally. Reading ranges allow ±0.1 mmol/L for glucose and ±2% of maximum for rates, or wider visible ambiguity. They exclude sampling error.')}</p>
        </details>
      </section>
+     <div id="pm-paper" hidden>${S.WorldView.research(t, 'appearance')}</div>
      <details id="pm-facts"><summary>${t('분자 수와 자료 출처', 'Counts and sources')}</summary>
        <p id="pm-volume"></p>
        <p>${t('혈장에 포도당이 고르게 분포한다고 가정합니다. 한 장면은 평균 개수를 반올림한 예시입니다. 다른 용질과 혈구는 생략했습니다.', 'Glucose is assumed to be uniformly distributed. The scene rounds the expected count and omits blood cells and other solutes.')}</p>
@@ -348,6 +349,7 @@
         pressed(act(id), tab === id);
       }
       const go = tab === 'day' && manual === null;
+      el('paper').hidden = tab === 'day' || !el('paper').firstElementChild;
       el('return').hidden = !go;
       act('next-tab').hidden = go;
       txt(
