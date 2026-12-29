@@ -86291,3 +86291,71 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   #hwm-world #w-jets .jj-line button {font-size:11px;padding-inline:5px;}
   #jt-j-guide .jj-line {font-size:11.5px;}
 }
+
+
+/* Ordered entry and loss pairs. The histogram edges stay in place
+   while a different assignment changes only the colored interior. */
+#hwm-world #w-jets #jt-d-open {color:#cbbdfa;background:#1d243d;border-color:#504775;}
+#hwm-world #w-jets #jt-d-open[aria-pressed="true"]{color:#181a2c;background:#c4b8ff;border-color:#c4b8ff;}
+#jt-meal-page .jm-info #jt-d-card{
+  padding:10px;gap:7px;background:linear-gradient(140deg,#172f46,#0c2030 74%);
+  border-color:#34516d;line-height:1.38;font-size:13px;font-variant-numeric:tabular-nums;
+}
+#jt-d-card .jd-row{display:flex;align-items:center;gap:6px;}
+#jt-d-card .jd-row i{flex:1;}
+#jt-d-card strong{font-size:15px;font-weight:630;color:#eaf5ff;}
+#jt-d-card .jd-metrics,#jt-d-card .jd-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
+#jt-d-card .jd-metrics{align-items:stretch;border-block:1px solid #284458;padding:5px 0;}
+#jt-d-card .jd-metrics div{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;font-size:11.5px;text-align:center;color:#b3cade;}
+#jt-d-card .jd-metrics div+div{border-left:1px solid #2d485e;}
+#jt-d-card .jd-metrics b{color:#dceafd;font-size:17px;font-weight:600;line-height:1.27;}
+#jt-d-card .jd-metrics div:nth-child(2) b{color:#8fe7dc;}
+#hwm-world #w-jets #jt-d-card button{line-height:1.23;min-width:0;font-size:12px;padding:5px 6px;min-height:30px;}
+#hwm-world #w-jets #jt-d-card #jt-d-close{padding:1px 7px;font-size:19px;}
+#hwm-world #w-jets #jt-d-card .jd-choices button{display:flex;flex-direction:column;gap:3px;background:#11283b;color:#b4c8dd;border:1px solid #365166;}
+#hwm-world #w-jets #jt-d-card .jd-choices b {font-size:15px;color:#f2f8ff;font-weight:580;}
+#hwm-world #w-jets #jt-d-card .jd-choices button:is([aria-pressed="true"],:hover){background:#123c46;border-color:#67ddd1;color:#b8efe9;}
+#hwm-world #w-jets #jt-d-card .jd-choices button[aria-pressed="true"] b{color:#66e2ce;}
+#jt-d-card .jd-scale label{white-space:nowrap;flex:none;font-size:13px;color:#d9f5ec;font-weight:570;}
+#hwm-world #w-jets #jt-d-duration{width:auto;min-height:21px;flex:1;margin:0 2px;accent-color:#6ee2cd;}
+#jt-d-card .jd-legend{display:flex;justify-content:space-between;gap:5px;color:#a2c8ff;font-size:12.5px;}
+#jt-d-card .jd-legend b{font-weight:570;}
+#jt-d-card .jd-legend b:last-child{color:#beb2ff;}
+#jt-d-now {color:#ffd284;font-size:12px;white-space:nowrap;}
+#hwm-world #w-jets #jt-d-card .jd-pair button[aria-current="time"]{border-color:#ffd284;box-shadow:inset 0 -2px 0 #ffd284;}
+#jt-d-matrix{
+  position:relative;width:100%;height:clamp(179px,33cqh,266px);flex:none;cursor:crosshair;
+  background:#071926;border-radius:8px;box-shadow:inset 0 0 0 1px #263e53;touch-action:none;outline-offset:1px;
+}
+#jt-d-matrix:focus-visible{outline:2px solid var(--jt-sea);}
+#jt-d-matrix canvas{width:100%;height:100%;position:absolute;display:block;inset:0;pointer-events:none;}
+#jt-d-card .jd-pair button {flex:1;color:#a7caff;white-space:nowrap;}
+#hwm-world #w-jets #jt-d-card #jt-d-entry{color:#b1d1ff;}
+#hwm-world #w-jets #jt-d-card #jt-d-renal{color:#cbc3ff;}
+#jt-d-card .jd-hit{justify-content:space-between;font-size:12px;color:#d1e2f0;}
+#jt-d-mass{color:var(--jt-gold);font-size:13px;}
+#hwm-world #w-jets #jt-d-card #jt-d-center{flex:none;min-height:24px;font-size:11.5px;color:#9de7dc;padding:3px 5px;}
+#jt-d-card .jd-hit span{font-size:11.5px;}
+#jt-d-card p,#jt-d-card summary{font-size:12.5px;line-height:1.45;}
+#jt-d-card details p{margin:7px 2px 4px;}
+#jt-d-card summary{cursor:pointer;color:#8ce3d6;}
+#jt-d-card:not([data-mode="model"]) #jt-d-help{color:#ffd399;}
+@container jt (min-width:995px) and (max-height:572px){
+ #jt-meal-page .jm-info #jt-d-card{gap:4px;padding:7px;}
+ #jt-d-card .jd-metrics{padding:2px 0;}
+ #jt-d-card .jd-metrics b{font-size:15px;}
+ #jt-d-matrix{height:clamp(151px,35cqh,200px);}
+ #jt-d-card p,#jt-d-card summary{font-size:12px;line-height:1.32;}
+ #hwm-world #w-jets #jt-d-card button{min-height:27px;padding:3px;}
+ #hwm-world #w-jets #jt-d-card .jd-choices button{gap:1px;}
+}
+@container jt (max-width:994px){
+ #jt-d-matrix{height:clamp(195px,49cqh,268px);}
+}
+@container jt (max-width:740px){
+ #hwm-world #w-jets .jm-tools #jt-d-open{padding:4px 7px;font-size:11.5px;}
+}
+@container jt (max-width:368px){
+ #jt-meal-page .jm-info #jt-d-card{padding:7px;gap:5px;}
+ #jt-d-card .jd-metrics div{font-size:11px;}
+}

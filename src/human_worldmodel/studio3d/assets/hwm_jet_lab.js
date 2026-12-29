@@ -139,6 +139,7 @@
           'view-4',
           'view-5',
           'j-graph',
+          'd-matrix',
           'm-bars',
           'o-chart',
           'o-response',
@@ -520,7 +521,7 @@
     });
     const resize = new ResizeObserver(() => refresh());
     for (const k of ['view-0', 'view-1', 'timing']) resize.observe(el(k));
-    panel(['map', 'journey'].includes(opts.tab) ? 'meal' : (opts.tab ?? 'watch'));
+    panel(['map', 'journey', 'dwell'].includes(opts.tab) ? 'meal' : (opts.tab ?? 'watch'));
     return {
       minute: () => Math.round(at / 60),
       info: () => (tab === 'meal' ? meal.info() : stage.info()),

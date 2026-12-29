@@ -4,6 +4,8 @@
 
 **[한입에서 검체까지](https://yj-yu.github.io/human-worldmodel/#world/jets/journey)** · 전신에 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 몸속 경로 보여줘`를 입력하세요. 손과 입, 위장, 혈관, 콩팥과 방광을 같은 시계에서 보고 [검체에 남은 표식의 위치](docs/131-meal-journey.md)를 되짚을 수 있습니다.
 
+**[혈중 체류 시간 살펴보기](https://yj-yu.github.io/human-worldmodel/#world/jets/dwell)** · `탄수화물 75g을 20분 동안 먹고 2시간 뒤에 소변, 혈중 체류 시간 보여줘`라고 입력하세요. 유입 구간을 골라 [그중 절반이 빠져나가는 시점](docs/132-residence.md)으로 이동하고, 연결 방식을 바꿔 검체에서 알아낼 수 있는 범위를 비교합니다.
+
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 08시 45분의 [걷는 자세](docs/129-day-pose.md)에서 **118보/분**을 눌러 발 디딤을 조절하세요. 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
 **[두 방광을 같은 축척으로 비교하기](docs/130-bladder-comparison.md)** · [유입 지도](https://yj-yu.github.io/human-worldmodel/#world/jets/map)에서 **3D 비교**를 누르고 앞선 배뇨 시각과 비율을 바꿔 보세요. 단면을 함께 돌리고 식사에서 온 표식의 양과 비중을 확인할 수 있습니다.

@@ -363,7 +363,7 @@
         }
       });
     }
-    if (enabled && opts.tab === 'journey') {
+    if (enabled && ['journey', 'dwell'].includes(opts.tab)) {
       build(clockState());
       journey.init(snapshot(clockState()));
     }

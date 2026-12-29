@@ -5930,6 +5930,120 @@ def test_inside_airways_register_wall_pins_and_return_to_the_same_station(staged
     assert not requests
 
 
+def test_paired_residence_links_preserve_trajectory_and_rebuild_the_saved_distributions_offline(
+    staged_page,
+):
+    import numpy as np
+    from tools.evidence.meal_dwell import distribution
+    from tools.evidence.meal_dwell_reconstruction import rebuild
+
+    page, base, _, _ = staged_page
+    page.set_default_timeout(90000)
+    page.set_viewport_size({"width": 1320, "height": 872})
+    page.goto(base + "#world/jets/dwell", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    panel = page.locator("#jt-meal-page")
+
+    def el(k):
+        return page.locator("#jt-d-" + k)
+
+    def ready():
+        page.wait_for_selector('#w-jets[data-tab="meal"][data-ready=true][data-pending=false]')
+        return float(page.locator("#w-jets").get_attribute("data-second"))
+
+    def field(k):
+        return float(el("card").get_attribute("data-" + k))
+
+    def state():
+        return [
+            ready(),
+            panel.get_attribute("data-sample"),
+            panel.get_attribute("data-journey-layer"),
+            *[page.locator("#jt-j-v" + str(i)).get_attribute("data-mg") for i in range(6)],
+        ]
+
+    def shares():
+        return [float(el(key).get_attribute("data-share")) for key in ("min", "model", "max")]
+
+    ready()
+    assert el("card").is_visible() and el("model").get_attribute("aria-pressed") == "true"
+    page.context.set_offline(True)
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#w-jets", state="detached")
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "탄수화물 75g을 20분 동안 먹고 2시간 뒤에 소변, 혈중 체류 시간 보여줘")
+    page.press("#w-prompt", "Enter")
+    initial = state()
+    assert initial[:3] == [3300, "8400", "circulation"]
+    assert el("entry").get_attribute("aria-current") == "time"
+    assert field("threshold") == 15 and field("entry") == 54
+    assert field("renal") == 76 and 0.5 <= field("cumulative") <= 1
+    assert [field(k) for k in ("low", "median", "high")] == [0, 20, 50]
+    assert field("mean") == pytest.approx(25.895191)
+    assert field("mg") == pytest.approx(3.28302449044)
+    assert shares() == pytest.approx([0.170452, 0.607001, 0.975130], abs=1e-6)
+    for key in ("min", "max", "model"):
+        el(key).click()
+        assert state() == initial
+        assert el(key).get_attribute("aria-pressed") == "true"
+        assert field("entry") == 54 and field("renal") >= 54 and field("cell") > 0
+    mat = el("matrix")
+    mat.press("Home")
+    i = field("entry")
+    mat.press("Shift+ArrowRight")
+    assert field("entry") > i
+    i = field("entry")
+    j = field("renal")
+    mat.press("ArrowDown")
+    assert field("entry") == i and field("renal") == j + 1
+    j += 1
+    mat.press("Enter")
+    assert ready() == 60 * (j + 1)
+    assert el("renal").get_attribute("aria-current") == "time"
+    assert panel.get_attribute("data-journey-layer") == "tract"
+    mat.press("Shift+Enter")
+    assert ready() == 60 * (i + 1)
+    assert el("entry").get_attribute("aria-current") == "time"
+    assert panel.get_attribute("data-journey-layer") == "circulation"
+    el("duration").press("ArrowRight")
+    assert field("threshold") == 16
+    assert (field("entry"), field("renal")) == (i, j)
+    with page.expect_download() as download:
+        el("csv").click()
+    rows = np.genfromtxt(download.value.path(), names=True, delimiter=",")
+    assert len(rows) == 140 and np.all(rows["threshold_steps"] == 16)
+    assert rows["to_s"][-1] == 8400
+    pair = rebuild(rows["entry_mg"], rows["renal_mg"], rows["same_bin_mg"])
+    np.testing.assert_allclose(distribution(pair), rows["model_mg"], atol=1e-12)
+    assert pair[int(i), int(j)] == pytest.approx(field("cell"))
+    line = pair[int(i)]
+    cdf = line.cumsum() / line.sum()
+    assert cdf[int(j)] == pytest.approx(field("cumulative"))
+    for name, share in zip(("min_pair", "model", "max_pair"), shares(), strict=True):
+        mass = rows[name + "_mg"]
+        assert mass.sum() == pytest.approx(field("mg"))
+        assert mass[16:].sum() / mass.sum() == pytest.approx(share)
+    page.set_viewport_size({"width": 320, "height": 568})
+    el("card").scroll_into_view_if_needed()
+    assert el("card").evaluate("e=>e.clientWidth>=270&&e.scrollWidth<=e.clientWidth+1")
+    el("renal").click()
+    assert ready() == 60 * (j + 1)
+    assert page.locator("#jt-area").evaluate("e=>e.scrollTop<2")
+    el("center").click()
+    assert field("entry") == i and field("renal") == np.searchsorted(cdf, 0.5)
+    assert ready() == 60 * (j + 1)
+    el("close").click()
+    assert not el("card").is_visible()
+    el("open").click()
+    ready()
+    assert el("card").is_visible()
+    page.locator("#jt-j-open").click()
+    ready()
+    assert not el("card").is_visible()
+    assert panel.get_attribute("data-sample") == "8400"
+
+
 def test_meal_journey_rewinds_one_mass_across_body_layers_and_residuals_offline(staged_page):
     page, base, _, _ = staged_page
     page.set_default_timeout(90000)

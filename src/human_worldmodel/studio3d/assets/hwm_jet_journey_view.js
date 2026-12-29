@@ -136,14 +136,22 @@
       whole = false,
       segment = null,
       chosen = null,
+      visitAt = null,
       rate,
       route;
     const title = actions(t);
+    const dwell = S.JetDwellView.create(ui, l, opts, (stage, minute) => {
+      segment = null;
+      whole = false;
+      chosen = stage;
+      visitAt = table.time(minute);
+      jump(visitAt, false, minute === table.n && last.after);
+    });
     function prepare(frame) {
       if (last === frame.pin) return;
       last = frame.pin;
       table = J.create(frame.trace, last, frame.history);
-      focus = segment = chosen = null;
+      focus = segment = chosen = visitAt = null;
       if (!table) return;
       const { source } = frame.trace.v;
       const { meal, from, to } = source;
@@ -218,6 +226,7 @@
         }
       } else {
         segment = chosen = null;
+        dwell.render(null);
         delete page.dataset.path;
         for (const k of ['conditional', 'journeyStage', 'journeyLayer', 'journeyMinute'])
           delete page.dataset[k];
@@ -269,6 +278,7 @@
         return true;
       }
       if (!enabled) return false;
+      if (dwell.command(k)) return true;
       if (['less', 'more', 'next', 'prev', 'after', 'now', 'apply'].includes(k)) segment = chosen = null;
       if (
         [
@@ -304,6 +314,7 @@
       if (key.startsWith('step-')) {
         const i = +key.slice(5);
         chosen = i;
+        visitAt = null;
         segment = null;
         whole = false;
         jump(ticks[i], false, i === 5 && last.after);
@@ -355,6 +366,7 @@
       prepare(frame);
       const { at, pin, history, playing } = frame;
       route = history.strongest;
+      dwell.render(table, at);
       if (!table) {
         get('card').hidden = true;
         page.dataset.path = 'empty';
@@ -378,7 +390,7 @@
       page.dataset.conditional = table.mg;
       if (!playing && segment !== 'jet') segment = null;
       get('card').hidden = false;
-      if (playing || (chosen != null && ticks[chosen] !== at)) chosen = null;
+      if (playing || chosen == null || (visitAt ?? ticks[chosen]) !== at) chosen = visitAt = null;
       const ix = table.at(at);
       const stock = table.bins[ix];
       let phase =
@@ -433,18 +445,21 @@
         write('v' + i, fmt(x));
         get('v' + i).dataset.mg = x;
         get('b' + i).style.width = (100 * x) / table.mg + '%';
-        pressed('j-step-' + i, i === phase);
+        pressed('j-step-' + i, visitAt == null && i === phase);
       }
-      const header = mouth
-        ? t('한입 예시', 'Bite illustration') +
-          (focus.plan.mapped ? ' ' + (focus.i + 1) + ' / ' + focus.plan.count : '')
-        : parcel
-          ? t('기여량이 가장 큰 분출', 'Largest contributing jet')
-          : phase === 5
-            ? t('고정 시각', 'Pinned time')
-            : chosen == null
-              ? t('검체에 남는 표식의 위치', 'Route of the retained mark')
-              : t('절반이 지난 구간의 끝', 'End of median interval');
+      const header =
+        visitAt != null
+          ? t('선택한 시간 구간의 끝', 'End of selected interval')
+          : mouth
+            ? t('한입 예시', 'Bite illustration') +
+              (focus.plan.mapped ? ' ' + (focus.i + 1) + ' / ' + focus.plan.count : '')
+            : parcel
+              ? t('기여량이 가장 큰 분출', 'Largest contributing jet')
+              : phase === 5
+                ? t('고정 시각', 'Pinned time')
+                : chosen == null
+                  ? t('검체에 남는 표식의 위치', 'Route of the retained mark')
+                  : t('절반이 지난 구간의 끝', 'End of median interval');
       write('caption', header);
       write(
         'note',
@@ -477,6 +492,10 @@
       init(frame) {
         prepare(frame);
         toggle(true);
+        if (opts.tab === 'dwell' && table) {
+          command('j-step-2');
+          dwell.open(true);
+        }
       },
     };
   }

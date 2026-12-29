@@ -63,4 +63,4 @@ The Python check derives retention weights from the raw bilateral timetable and 
 
 In the CSV files, entry and renal indices start at zero. The two examples each include three sparse matrices and three delay histograms in mg. The omitted cells are zero for all three pairings. The minimum and maximum columns are witnesses at **15** steps only. All columns represent the same final mass. Subsequent experiments can use the arrays as retrospective audit targets. Do not input them to a model predicting a future specimen. They include the future withdrawal and its surviving labels.
 
-An [exploratory follow-up](MEAL_DWELL_RECONSTRUCTION.md) will test how much extra information reconstructs the model's pairing.
+In the [exploratory follow-up](MEAL_RECONSTRUCTION.md), saving the within-bin transfers as a third vector recovers the pairing under a common mixing law. Try the [interactive matrix](https://yj-yu.github.io/human-worldmodel/#world/jets/dwell) or [rebuild its download](../../docs/132-residence.md).

@@ -2,7 +2,7 @@
 // Every pairing of 1 to 5 atoms drawn from 4 bins, including ties.
 // Enumerate the outcomes independently of the greedy assignment.
 const assert = require('node:assert/strict');
-for (const k of 'food_data foods dynamics specimen oral_label jet_clock jet_allocation jet_trace jet_sources jet_journey jet_dwell'.split(
+for (const k of 'food_data foods dynamics specimen oral_label jet_clock jet_allocation jet_trace jet_sources jet_journey jet_dwell jet_dwell_grid jet_dwell_plot'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js');
@@ -86,6 +86,84 @@ assert.throws(() => A.couple([1], [1, 0], 1, true));
 assert.throws(() => A.couple([2, -1], [1, 0], 1, true));
 assert.throws(() => A.couple([0], [0], 1, false));
 const e = D.makeEvent;
+// The image can be resampled, but its probes and exports keep the
+// original minute precision, including partially observed last bins.
+function checkGrid(table) {
+  const grid = S.JetDwellGrid.create(table.clock);
+  const { n, first, last, mg } = grid;
+  near(mg, table.mg);
+  const box = S.JetDwellPlot.layout(274, 179, grid);
+  for (const i of [first, last, Math.floor((first + last) / 2)]) {
+    const xy = box.point(box.X(i + 0.5), box.Y(last + 0.5));
+    near(xy[0], i);
+    near(xy[1], last);
+  }
+  assert.throws(() => grid.sheet(1, 'illegal'));
+  for (const k of ['min', 'model', 'max']) {
+    for (const d of [1, 5, 15, 30, n]) {
+      const sheet = grid.sheet(d, k);
+      const entry = new Float64Array(n),
+        renal = new Float64Array(n),
+        delay = new Float64Array(n);
+      let long = 0;
+      sheet.each((i, j, v) => {
+        assert(i <= j && v > 0);
+        near(sheet.at(i, j), v);
+        if (k === 'model' && i === j) near(grid.diagonal[i], v);
+        entry[i] += v;
+        renal[j] += v;
+        delay[j - i] += v;
+        if (j - i >= d) long += v;
+      });
+      near(long / mg, sheet.tail[{ min: 'low', model: 'actual', max: 'high' }[k]]);
+      for (let t = 0; t < n; t++) {
+        near(grid.entry[t], entry[t]);
+        near(grid.renal[t], renal[t]);
+        near(sheet.hist[t], delay[t]);
+        if (k === 'model') near(grid.delay[t], delay[t]);
+      }
+      const peak = sheet.peak();
+      assert.deepEqual(sheet.representative(-1), peak);
+      const hit = sheet.representative(peak.i);
+      assert.equal(hit.i, peak.i);
+      let earlier = 0;
+      for (let j = peak.i; j < hit.j; j++) earlier += sheet.at(peak.i, j);
+      assert(earlier <= grid.entry[peak.i] / 2 && earlier + hit.v >= grid.entry[peak.i] / 2 - 1e-12);
+      assert.deepEqual(sheet.near(hit.i + 0.25, hit.j - 0.25), hit);
+      for (const [axis, step] of [
+        ['i', 1],
+        ['j', -1],
+        ['i', -10],
+        ['j', 10],
+      ]) {
+        const next = sheet.step(peak, axis, step);
+        assert((next[axis] - peak[axis]) * step >= 0 && next.v === sheet.at(next.i, next.j));
+      }
+      const nearest = sheet.near(n + 10, -5);
+      assert(nearest.v > 0 && nearest.v === sheet.at(nearest.i, nearest.j));
+      assert.equal(sheet.at(2, 1), 0);
+    }
+  }
+  const lines = S.JetDwellGrid.csv(grid, table, 15).trim().split('\r\n').slice(1);
+  assert.equal(lines.length, n);
+  const pairings = ['min', 'model', 'max'].map((k) => grid.sheet(15, k).hist);
+  for (let i = 0; i < n; i++) {
+    const row = lines[i].split(',').map(Number);
+    assert.deepEqual(row, [
+      i,
+      table.time(i),
+      table.time(i + 1),
+      mg,
+      grid.entry[i],
+      grid.renal[i],
+      grid.diagonal[i],
+      i,
+      ...pairings.map((h) => h[i]),
+      15,
+    ]);
+  }
+}
+
 const course = [
   e('meal', 4, { amount: 75, duration: 20, gi: 0.65 }),
   e('water', 24, { amount: 500 }),
@@ -122,6 +200,7 @@ for (const cfg of [
         continue;
       }
       near(table.mg, ledger.mg);
+      if (exchange === 2.75 && (after || seconds === 5820.8)) checkGrid(table);
       for (const k of ['entry', 'renal']) ledger[k].forEach((q, i) => near(q, table.mass[k][i]));
       const info = A.analyze(ledger);
       assert(info.low <= info.median && info.median <= info.high);

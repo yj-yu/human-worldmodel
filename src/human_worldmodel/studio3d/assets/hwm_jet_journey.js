@@ -158,7 +158,7 @@
     const bins = Array.from({ length: n + 1 }, (_, i) => stock(i));
     // No interpolated digestion within an unobserved minute.
     const at = (t) => (t >= pin.t ? n : Math.max(0, Math.floor(t / 60)));
-    return { keys, mg, n, time, mass, total, bins, quantile, at };
+    return { keys, mg, n, time, mass, total, bins, quantile, at, clock: c };
   }
   function csv(table) {
     const header = [

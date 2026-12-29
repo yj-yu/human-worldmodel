@@ -6,6 +6,7 @@
     const { t } = l,
       { btn, opt, stage } = S.JetMarkup;
     const journey = S.JetJourneyView.markup(l);
+    const dwell = S.JetDwellView.markup(l);
     const button = (key, label, title = label) =>
       btn('m-' + key, label, 'title="' + title + '" aria-label="' + title + '"');
     const help = t(
@@ -39,6 +40,7 @@
      ['outlet', '방광 안', 'Bladder'],
    ])}
    ${journey.button}
+   ${dwell.button}
    ${button('map', '<span class="jo-label">'+t('유입 지도','Entry map')+'</span><span class="jo-short">'+t('지도','Map')+'</span>', t('혈중 유입과 요관 분출 시각 비교', 'Compare blood entry and jet peak times'))}
    ${btn('q-open',t('3D 비교','Pair 3D'), 'class="jo-only" aria-pressed="false" title="'+t('두 방광을 같은 시점에서 비교','Compare both bladder sections at the same scale')+'"')}
    ${button('cues','<span class="jo-label">'+t('표식','Marks')+'</span><svg width="16" height="16" viewBox="0 0 20 20" class="jo-short" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="5" cy="14" r="3"/><path d="m7 12 7-7H19M12 9H19"/></svg>', t('경로와 수치 표시', 'Show paths and values'))}
@@ -71,6 +73,7 @@
   </div>
  </div>
  <div class="jt-info jm-info">
+  ${dwell.card}
   ${S.JetMap.cards(l)}
   <section class="jt-block" id="jt-m-empty" hidden><strong>${t('표식이 없습니다', 'No meal mark')}</strong>
    <p id="jt-m-hint"></p>${button('compose', t('상황 입력으로', 'Back to prompt'))}
