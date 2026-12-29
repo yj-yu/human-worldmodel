@@ -64,6 +64,14 @@
     s.pitch = clamp(s.pitch - dy, lookDown, 0.97);
     if (!s.follow || s.plan) s.heading = s.yaw;
   }
+  // A route can safely catch up after a late draw. For live movement
+  // keys keep the short limit, so a dropped frame cannot cause a lunge.
+  function stepWindow(target, dt, speed) {
+    const guided = target && target !== 'walk';
+    const seconds = Math.min(guided ? 2.5 : 0.3, Math.max(0, dt)) * speed;
+    const count = speed === 1 && seconds <= 0.3 ? 1 : Math.max(1, Math.ceil(seconds / 0.1));
+    return { count, seconds: seconds / count };
+  }
   function step(
     s,
     seconds,
@@ -281,6 +289,7 @@
     aim,
     turn,
     step,
+    stepWindow,
     pick,
     floorPick,
     go,

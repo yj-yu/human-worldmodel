@@ -428,9 +428,13 @@
     }
     for (const mesh of meshes) delete studio[mesh.key + 'Stream'];
     exporter.addEventListener('click', exportDemo, true);
-    await frame();
-    if (!app.world?.active() && !app.getDiagnostics().frameCount) app.renderFrameNow(.5);
-    await frame();
+    // The world has its own first-frame loop. Release the initialized
+    // controls before a slow software driver presents its first canvas.
+    if (!app.world?.active()) {
+      await frame();
+      if (!app.world?.active() && !app.getDiagnostics().frameCount) app.renderFrameNow(.5);
+      await frame();
+    }
 
     // A failed background request must not lock a working study. Retry
     // only missing streams and keep the current camera and selection.

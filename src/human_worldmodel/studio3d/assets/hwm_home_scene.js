@@ -1481,10 +1481,26 @@
       }
       redraw();
     }
+    if (renderer?.software) {
+      // ResizeObserver fires after animation frames. A pending portrait
+      // would already have committed a full desktop pass by then.
+      on(root, 'resize', interactive);
+      on(scope, 'click', (e) => {
+        const action = e.target.closest('[data-hm]')?.dataset.hm;
+        if (
+          ['portrait', 'inside', 'section', 'camera'].includes(action) ||
+          /^section-(?:[0-9]+|side|ribs|reset)$/.test(action)
+        )
+          interactive();
+      }, { capture: true });
+    }
     on(scope, 'input', (e) => {
       if (
         [
           'hm-key-scrub',
+          'hm-peel',
+          'hm-aperture',
+          'hm-cycle-track',
           'hm-chew-scrub',
           'hm-sw-time',
           'hm-chair-phase',
@@ -1510,13 +1526,15 @@
       )
         interactive();
     });
-    function finishSampling() {
+    function finishSampling(ms = 175) {
       if (!samplingInput || finishInput) return;
       finishInput = setTimeout(() => {
         finishInput = 0;
+        if (signal.aborted || document.hidden) return;
+        if (renderer?.previewPending()) return finishSampling(460);
         samplingInput = false;
         redraw();
-      }, 175);
+      }, ms);
     }
     function tick(now) {
       frame = 0;
@@ -1525,6 +1543,10 @@
         return;
       }
       if (signal.aborted || document.hidden) return;
+      // The local WebP decoders wake this loop on either success or
+      // failure. Do not queue intermediate room draws with missing light.
+      if (renderer?.preparing()) return;
+      if (renderer?.pending()) return redraw();
       const dt = last ? Math.max(0, (now - last) / 1000) : 1 / 60;
       last = now;
       if (eye.active && blocked()) eye.task.stop();
@@ -1569,13 +1591,13 @@
         const speed = stroll ? callbacks.strollSpeed() : 1;
         // Keep each collision, doorway crossing and ledger update small.
         // Never accelerate an action that follows the final walking leg.
-        const seconds = Math.min(0.3, dt) * speed;
-        const count = speed === 1 ? 1 : Math.max(1, Math.ceil(seconds / 0.1));
+        const destination = player.target;
+        const { seconds, count } = P.stepWindow(destination, dt, speed);
         for (let i = 0; i < count; i++) {
           const before = player.p;
           const { m, arrived, outdoor } = P.step(
             player,
-            seconds / count,
+            seconds,
             controls,
             plan && !fastView,
             reduced,
@@ -1595,7 +1617,7 @@
             callbacks.interruptedWalk();
             return;
           }
-          if (player.target !== 'walk' || walkHold) break;
+          if (arrived || player.target !== destination || walkHold) break;
         }
       }
       draw(sampling || active || !!drag || samplingInput, dt);
@@ -2053,8 +2075,10 @@
       if (e.code === 'KeyV' || e.code === 'KeyE' || e.code === 'KeyC') {
         e.preventDefault();
         if (e.repeat) return;
-        if (e.code === 'KeyV' || e.code === 'KeyC') toggle(e.code === 'KeyC');
-        else if (!callbacks.busy()) callbacks.use(nearest());
+        if (e.code === 'KeyV' || e.code === 'KeyC') {
+          if (renderer?.software) interactive();
+          toggle(e.code === 'KeyC');
+        } else if (!callbacks.busy()) callbacks.use(nearest());
         return;
       }
       if (!/^(?:Arrow(?:Left|Right|Up|Down)|Key[WASDRF])$/.test(e.code)) return;
@@ -2065,7 +2089,12 @@
     }
     on(root, 'keydown', keydown);
     on(root, 'keyup', (e) => {
-      if (keys.delete(e.code)) settle();
+      if (keys.delete(e.code)) {
+        // A final onMove frame may still be in flight. Present the
+        // stopped pose before committing to a full room resolve.
+        if (renderer?.software) interactive();
+        settle();
+      }
     });
     on(root, 'focus', redraw);
     on($('input'), 'focus', endPose);

@@ -708,7 +708,7 @@
       gl.uniform1i(u.uCoat, 7);
     };
   }
-  function create({ gl, program, target, release, software }) {
+  function create({ gl, program, target, release, software, limited = () => false }) {
     const H = S.HomeSection;
     const paintMesh = program(vertex(), paint()),
       overlay = program(fit, project);
@@ -821,7 +821,9 @@
       if (!matrix || !blocks?.length) return false;
       const { mode, air, pump, volume, transit, peel, contrast } = section;
       const scale = Math.min(
-        moving && software ? 1 : 2,
+        // Fall back to the native sampling grid only after a sustained
+        // software stall. The colour and pick passes use the same grid.
+        software && (moving || limited()) ? 1 : 2,
         Math.sqrt((moving ? 1840000 : 4200000) / (w * h)),
         limit / Math.max(w, h),
       );

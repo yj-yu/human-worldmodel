@@ -17,7 +17,7 @@
   }
   // A separate monotonic stopwatch. The preview, the apartment clock and
   // the saved journal never receive the (possibly slowed) elapsed time.
-  function cursor(initial = 1) {
+  function cursor(initial = 1, minimumFrames = 1) {
     let phase = null,
       rate = initial,
       last = null,
@@ -42,7 +42,10 @@
     }
     function advance(ms, seconds) {
       if (!playing) return phase;
-      if (last !== null) phase += (Math.max(0, ms - last) * rate) / (1000 * seconds);
+      // This is a local inspection cursor. On a slow display show the
+      // intermediate poses instead of losing a whole breath in one draw.
+      if (last !== null)
+        phase += Math.min(1 / minimumFrames, Math.max(0, ms - last) / (1000 * seconds)) * rate;
       last = ms;
       if (phase >= 1) seek(1);
       return phase;
@@ -127,9 +130,9 @@
       air = read.firstElementChild,
       pulse = read.lastElementChild;
     const time = $('cycle-time');
-    const breathClock = cursor(),
-      turnClock = cursor(0.25),
-      walkClock = cursor(0.25);
+    const breathClock = cursor(1, 12),
+      turnClock = cursor(0.25, 12),
+      walkClock = cursor(0.25, 12);
     const walking = S.HomeStride.controls(scope, t, signal, redraw);
     let clock = breathClock;
     let clip = null,

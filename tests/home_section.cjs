@@ -703,6 +703,16 @@ for (const at of [0, 20, 21, 26, 31, 40]) {
     }
   }
 }
+// Local inspection keeps its intermediate frames after a slow WebGL
+// presentation. A stall does not advance a heartbeat or the saved day.
+const inspection = C.cursor(1, 12);
+inspection.seek(0.409);
+inspection.slow();
+inspection.toggle();
+near(inspection.advance(10, 4), 0.409);
+near(inspection.advance(30010, 4), 0.409 + 1 / 48);
+inspection.toggle();
+near(inspection.advance(50010, 4), 0.409 + 1 / 48);
 const watch = C.cursor();
 assert.equal(watch.advance(300, 4), null);
 watch.toggle();
@@ -726,3 +736,85 @@ near(watch.advance(30000, 4), 0);
 watch.clear();
 assert.equal(watch.phase, null);
 assert.equal(JSON.stringify(day), original);
+
+// Guided catch-up retains collision-sized substeps. Continuous controls
+// are limited even when the browser resumes after a very long frame.
+for (const [target, dt, speed, elapsed] of [
+  ['sofa', 10, 1, 2.5],
+  ['sofa', 0.16, 1, 0.16],
+  ['walk', 10, 12, 3.6],
+  [null, 10, 1, 0.3],
+  ['desk', -1, 1, 0],
+]) {
+  const step = P.stepWindow(target, dt, speed);
+  assert.ok(step.seconds <= 0.3 && step.count >= 1);
+  near(step.seconds * step.count, elapsed);
+}
+
+// No synchronous readback. Drop pending probes on disposal or error,
+// measure only previews and retain native inspection on healthy devices.
+{
+  let ms = 0,
+    retired = 0,
+    status = 'busy',
+    id = 0;
+  const queue = Render.frameFence(
+    {
+      SYNC_GPU_COMMANDS_COMPLETE: 1,
+      TIMEOUT_EXPIRED: 'busy',
+      WAIT_FAILED: 'failed',
+      fenceSync(kind, flags) {
+        assert.equal(kind, 1);
+        assert.equal(flags, 0);
+        return ++id;
+      },
+      clientWaitSync(fence, flags, timeout) {
+        assert.equal(fence, id);
+        assert.equal(timeout, 0);
+        assert.equal(flags, 0);
+        return status;
+      },
+      deleteSync() {
+        retired++;
+      },
+    },
+    () => ms,
+  );
+  assert.equal(queue.pixels(), 2250000);
+  queue.submit(true);
+  ms = 9000;
+  assert(queue.pending() && queue.settling());
+  status = 'ok';
+  assert(!queue.pending() && queue.settling());
+  assert.equal(queue.pixels(), 360000);
+  ms += 300;
+  assert(queue.settling());
+  ms += 1100;
+  assert(!queue.settling());
+  queue.submit(false);
+  ms += 60000;
+  assert(!queue.pending() && queue.pixels() === 360000);
+  for (let i = 0; i < 6; i++) {
+    queue.submit(true);
+    ms += 100;
+    assert(!queue.pending());
+  }
+  assert.equal(queue.pixels(), 2250000);
+  status = 'failed';
+  queue.submit(true);
+  ms += 20000;
+  assert(!queue.pending() && queue.pixels() === 2250000);
+  queue.submit(false);
+  queue.clear();
+  assert.equal(retired, id);
+  status = 'ok';
+  queue.submit(true, ms - 2200);
+  assert(!queue.pending() && queue.settling());
+  assert(queue.pixels() < 1100000);
+  assert.equal(retired, id);
+  assert.equal(Render.pixelBudget(360000, { portrait: {} }, false, false), 560000);
+  assert.equal(Render.pixelBudget(360000, { section: {} }, false, false), 810000);
+  assert.equal(Render.pixelBudget(360000, { wrist: {} }, false, false), 2250000);
+  assert.equal(Render.pixelBudget(360000, {}, true, false), 84000);
+  assert.equal(Render.pixelBudget(2250000, {}, false, false), 2250000);
+}

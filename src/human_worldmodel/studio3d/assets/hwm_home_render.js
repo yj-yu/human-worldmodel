@@ -262,6 +262,47 @@
       frame: [(2 * x) / w - 1, (2 * y) / h - 1, (2 * endX) / w - 1, (2 * endY) / h - 1],
     };
   }
+  // Keep one software frame in flight. In a software WebGL context a
+  // full room can take longer than several input events. Submitting every
+  // intermediate pose would leave the visible body behind its controls.
+  function frameFence(gl, now) {
+    let fence = null, sent = 0, preview = false, budget = 2250000, settleAfter = 0;
+    function clear() {
+      if (fence) gl.deleteSync(fence);
+      fence = null;
+    }
+    function submit(small, began = now()) {
+      clear();
+      preview = small;
+      sent = began;
+      fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    }
+    function pending() {
+      if (!fence) return false;
+      const status = gl.clientWaitSync(fence, 0, 0);
+      if (status === gl.TIMEOUT_EXPIRED) return true;
+      const at = now(), ms = at - sent;
+      clear();
+      if (status === gl.WAIT_FAILED || !preview) return false;
+      // Measure interactive work only. Idle time between stills carries
+      // no information about GPU speed. Preserve full quality on fast
+      // devices and let the budget recover after a transient stall.
+      if (ms > 1000) budget = Math.max(360000, Math.round(2250000000 / ms));
+      else if (ms < 400) budget = Math.min(2250000, Math.ceil(budget * 1.5));
+      // Allow another view change to reuse the preview path even when
+      // presenting the last frame delayed event dispatch.
+      settleAfter = at + (ms > 400 ? Math.min(1400, Math.max(250, ms / 2)) : 0);
+      return false;
+    }
+    return { submit, pending, clear, pixels: () => budget, settling: () => pending() || now() < settleAfter };
+  }
+  function pixelBudget(room, scene, moving, stillMap) {
+    if (moving) return stillMap ? 360000 : Math.min(125000, Math.max(84000, room / 5));
+    if (scene.wrist || scene.airField || scene.cabinet) return 2250000;
+    if (scene.section || scene.sway || scene.strideStudy) return Math.max(810000, room);
+    if (scene.portrait) return Math.max(560000, room);
+    return scene.plan ? Math.max(640000, room) : room;
+  }
   function create(canvas, wake) {
     const gl = canvas.getContext('webgl2', {
       antialias: true,
@@ -407,9 +448,8 @@
     let ready = false,
       live = true,
       frames = 0;
-    // Both baked images decode from the local bundle. On software show
-    // the small interactive frame until they settle, then invalidate once
-    // even if one image was rejected. Avoid queuing two unlit full stills.
+    // On software the scene defers the first render until both local
+    // light maps have either decoded or failed. One wake covers both.
     let loading = spec.code === light.code ? 2 : 0;
     function decoded() {
       loading--;
@@ -1147,6 +1187,7 @@
     restCranks.upload(M.arrays(S.HomeActor.crank()));
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
+    const queue = software ? frameFence(gl, () => performance.now()) : null;
     let quick = false;
     // Solve before the inspection camera. Reusing cast's pose key also
     // ensures the joint readout and selected-part camera refer to this frame.
@@ -1272,10 +1313,11 @@
         !scene.portrait &&
         !scene.strideStudy &&
         !scene.sway;
-      const factor = Math.min(
-        root.devicePixelRatio || 1,
-        Math.sqrt((moving ? (software ? (stillMap ? 360000 : 125000) : 1572864) : 2250000) / (w * h)),
-      );
+      const roomBudget = queue?.pixels() ?? 2250000;
+      const pixelsAvailable = software
+        ? pixelBudget(roomBudget, scene, moving, stillMap)
+        : moving ? 1572864 : 2250000;
+      const factor = Math.min(root.devicePixelRatio || 1, Math.sqrt(pixelsAvailable / (w * h)));
       const width = Math.max(1, Math.round(w * factor)),
         height = Math.max(1, Math.round(h * factor));
       if (canvas.width !== width || canvas.height !== height) {
@@ -1444,7 +1486,10 @@
           // Compile only on the first request. If this optional target is
           // unavailable, retain the room and the separate organ inspector.
           try {
-            anatomy ??= S.HomeSectionGL.create({ gl, program, target, release, software });
+            anatomy ??= S.HomeSectionGL.create({
+              gl, program, target, release, software,
+              limited: () => (queue?.pixels() ?? 2250000) < 1400000,
+            });
             sectionFailed = !anatomy.draw(
               view,
               scene.section,
@@ -1746,6 +1791,7 @@
         (windows.info().windows || windows.info().streetWeather);
       const focus = !!(
         (scene.portrait?.snack || scene.portrait?.autoFocus) &&
+        !quick &&
         !plan &&
         view.body &&
         !scene.section &&
@@ -1861,8 +1907,17 @@
       else if (offscreen && !hold && !edges) displayMotion(!!scene.section);
       frames++;
     }
+    function present(view, scene, moving, target) {
+      const before = frames,
+        began = queue && performance.now();
+      render(view, scene, moving, target);
+      if (queue && before !== frames) queue.submit(quick, began);
+    }
     return {
-      render,
+      render: present,
+      preparing: () => software && loading > 0,
+      pending: () => queue?.pending() ?? false,
+      previewPending: () => queue?.settling() ?? false,
       retain,
       inspectPose,
       wristAt: (view, x, y) => S.HomeWatchRig.standbyHit(view, standbyFace, x, y),
@@ -1894,6 +1949,7 @@
         contourReady: !!smoothCopy,
         coverageFrames,
         dialReuse,
+        roomBudget: queue?.pixels() ?? 2250000,
         deferredFrames: gbuffer?.frames() ?? 0,
         deferredStills: gbuffer?.stills() ?? 0,
         focusedFrames,
@@ -1905,6 +1961,7 @@
       }),
       dispose() {
         live = false;
+        queue?.clear();
         windows.dispose();
         for (const f of release) f();
         gl.getExtension('WEBGL_lose_context')?.loseContext();
@@ -1912,6 +1969,8 @@
     };
   }
   S.HomeRender = Object.freeze({
+    frameFence,
+    pixelBudget,
     create,
     camera,
     lighting,

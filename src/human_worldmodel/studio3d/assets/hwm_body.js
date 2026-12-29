@@ -2739,7 +2739,7 @@
         small = canvas.cloneNode(false);
         preview = softwareRenderer(
           small,
-          overlay || options.studyLayers ? layers : bodyLayers(anatomy(true).layers),
+          overlay || options.studyLayers || options.partOnly ? layers : bodyLayers(anatomy(true).layers),
           overlay,
           options.rig,
         );
