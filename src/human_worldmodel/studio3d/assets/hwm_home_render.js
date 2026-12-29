@@ -301,7 +301,8 @@
     if (scene.wrist || scene.airField || scene.cabinet) return 2250000;
     // Changing the organ resolution must not invalidate the retained room.
     // The foreground has its own higher-resolution target and pick grid.
-    if (scene.section || scene.sway || scene.strideStudy) return Math.max(810000, room);
+    if (scene.section) return room < 1400000 ? 810000 : 2250000;
+    if (scene.sway || scene.strideStudy) return Math.max(810000, room);
     if (scene.portrait) return Math.max(560000, room);
     return scene.plan ? Math.max(640000, room) : room;
   }

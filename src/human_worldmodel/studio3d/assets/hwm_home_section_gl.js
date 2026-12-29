@@ -711,9 +711,14 @@
   // Keep the settled colour and ID grid independent of a layer change,
   // such as closing a window or replacing a mesh after a download.
   function grid(w, h, moving, software, limit) {
+    // Software WebGL executes the tissue shader on every covered sample,
+    // including hidden folds. At rest, afford extra samples on small views
+    // without quadrupling the work in a close-up. Never undersample the
+    // room or consult a frame timer between the colour and pick passes.
+    const samples = software ? Math.max(810000, w * h) : moving ? 1840000 : 4200000;
     const scale = Math.min(
       moving && software ? 1 : 2,
-      Math.sqrt((moving ? 1840000 : 4200000) / (w * h)),
+      Math.sqrt(samples / (w * h)),
       limit / Math.max(w, h),
     );
     return [Math.round(w * scale), Math.round(h * scale)];

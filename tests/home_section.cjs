@@ -817,10 +817,14 @@ for (const [target, dt, speed, elapsed] of [
   const fine = { section: { refined: true } };
   assert.equal(Render.pixelBudget(360000, fine, false, false), 810000);
   const { grid } = globalThis.HWMStudio.HomeSectionGL;
-  assert.deepEqual(grid(1138, 712, false, true, 4096), [2276, 1424]);
+  assert.equal(Render.pixelBudget(1100000, fine, false, false), 810000);
+  assert.equal(Render.pixelBudget(1420000, fine, false, false), 2250000);
+  assert.deepEqual(grid(1138, 712, false, true, 4096), [1138, 712]);
   assert.deepEqual(grid(1138, 712, true, true, 4096), [1138, 712]);
-  assert.deepEqual(grid(1138, 712, false, true, 2048), [2048, 1281]);
-  assert.deepEqual(grid(1440, 900, false, true, 4096), grid(1440, 900, false, false, 4096));
+  assert.deepEqual(grid(1138, 712, false, false, 2048), [2048, 1281]);
+  assert.deepEqual(grid(320, 568, false, true, 4096), [640, 1136]);
+  assert.deepEqual(grid(1440, 900, false, true, 4096), [1440, 900]);
+  assert.ok(grid(1440, 900, false, false, 4096)[0] > 2200);
   assert.equal(Render.pixelBudget(360000, fine, true, false), 84000);
   assert.equal(Render.pixelBudget(360000, { wrist: {} }, false, false), 2250000);
   assert.equal(Render.pixelBudget(360000, {}, true, false), 84000);
