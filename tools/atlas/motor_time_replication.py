@@ -46,9 +46,20 @@ def locations(folder):
 
 
 def scan(folder, tag, points):
-    image = nib.load(folder / (tag + ".nii.gz"))
-    mask = nib.load(folder / (tag + "_mask.nii.gz"))
-    if image.shape != (97, 115, 97, 184) or not np.array_equal(mask.affine, image.affine):
+    return scanner_contrast(
+        folder / (tag + ".nii.gz"),
+        folder / (tag + "_mask.nii.gz"),
+        folder / (tag + "_task-fingerfootlips_desc-confounds_timeseries.tsv"),
+        points,
+        184,
+    )
+
+
+def scanner_contrast(series_path, mask_path, confounds_path, points, frames):
+    """Check a single preprocessed MNI2009c run without using the production reader."""
+    image = nib.load(series_path)
+    mask = nib.load(mask_path)
+    if image.shape != (97, 115, 97, frames) or not np.array_equal(mask.affine, image.affine):
         raise ValueError("Unexpected four-dimensional scan geometry")
     # Scatter interpolation weights onto the native scanner lattice once.
     # The main pipeline gathers intensities separately on each frame.
@@ -68,7 +79,7 @@ def scan(folder, tag, points):
     raw = np.asarray(image.dataobj, dtype=np.float64)
     observed = raw[voxels, :].T @ weights[:, voxels].T
     del raw
-    lines = table(folder / (tag + "_task-fingerfootlips_desc-confounds_timeseries.tsv"))
+    lines = table(confounds_path)
     valid = np.array(
         [
             not any(float(row[k]) for k in row if k.startswith("non_steady_state"))
@@ -78,7 +89,7 @@ def scan(folder, tag, points):
     )
     # Form the scalar contrast first. Project nuisance effects out of this
     # contrast via QR, separately with and without the six motion regressors.
-    out = np.full((2, 184), np.nan)
+    out = np.full((2, frames), np.nan)
     motion = {"trans_y", "rot_x", "trans_x", "rot_y", "trans_z", "rot_z"}
     y = observed[valid]
     contrast = (y / y.mean(0) - 1) @ np.array([50, 50, -50, -50])

@@ -51,8 +51,8 @@ def adjust(raw, keep, nuisance):
     return out
 
 
-def summarize(curves, keep, cos, rigid, lengths):
-    if curves.shape != (N, sum(lengths)) or len(lengths) != 4:
+def summarize(curves, keep, cos, rigid, lengths, *, frames=N):
+    if curves.shape != (frames, sum(lengths)) or len(lengths) != 4:
         raise ValueError("Expected four complete regional time series")
     valid = np.all(np.isfinite(curves), axis=0)
     cuts = np.cumsum(lengths)[:-1]

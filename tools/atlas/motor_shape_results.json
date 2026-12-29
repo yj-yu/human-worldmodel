@@ -1,0 +1,389 @@
+{
+  "plan": "6e30a53b83923cdb0a523a0ec0972ceb9d05d553",
+  "outcome": "left minus right hand region (% BOLD), RMSE in pp",
+  "gain": "comparator minus original learned within participant",
+  "main": {
+    "people": 10,
+    "runs": 199,
+    "folds": 189,
+    "orders": 31,
+    "frames": 20275,
+    "rmse": {
+      "fixed": [
+        0.499035,
+        0.541265,
+        0.567552
+      ],
+      "flexible": [
+        0.511025,
+        0.544058,
+        0.54925
+      ],
+      "motionFixed": [
+        0.515271,
+        0.536589,
+        0.542633
+      ],
+      "motionFlexible": [
+        0.502978,
+        0.531355,
+        0.548554
+      ],
+      "symmetric": [
+        0.456755,
+        0.483282,
+        0.520995
+      ],
+      "learned": [
+        0.457406,
+        0.484575,
+        0.52329
+      ]
+    },
+    "paired": {
+      "fixed": {
+        "people": 10,
+        "quartiles": [
+          0.036769,
+          0.049035,
+          0.060012
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "flexible": {
+        "people": 10,
+        "quartiles": [
+          0.043352,
+          0.047902,
+          0.053684
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "motionFixed": {
+        "people": 10,
+        "quartiles": [
+          0.030317,
+          0.048721,
+          0.054971
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "motionFlexible": {
+        "people": 10,
+        "quartiles": [
+          0.036102,
+          0.0415,
+          0.047292
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "symmetric": {
+        "people": 10,
+        "quartiles": [
+          -0.002295,
+          -0.00152,
+          -0.000831
+        ],
+        "improved": 1,
+        "worse": 9,
+        "tied": 0
+      }
+    }
+  },
+  "atLeastHalf": {
+    "people": 10,
+    "runs": 191,
+    "folds": 181,
+    "orders": 31,
+    "frames": 19471,
+    "rmse": {
+      "fixed": [
+        0.497751,
+        0.540535,
+        0.566802
+      ],
+      "flexible": [
+        0.508936,
+        0.543952,
+        0.548024
+      ],
+      "motionFixed": [
+        0.514556,
+        0.535225,
+        0.542763
+      ],
+      "motionFlexible": [
+        0.501958,
+        0.530089,
+        0.548028
+      ],
+      "symmetric": [
+        0.455792,
+        0.483355,
+        0.520589
+      ],
+      "learned": [
+        0.456407,
+        0.484052,
+        0.52292
+      ]
+    },
+    "paired": {
+      "fixed": {
+        "people": 10,
+        "quartiles": [
+          0.040731,
+          0.049316,
+          0.059319
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "flexible": {
+        "people": 10,
+        "quartiles": [
+          0.043473,
+          0.050715,
+          0.056391
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "motionFixed": {
+        "people": 10,
+        "quartiles": [
+          0.028474,
+          0.050407,
+          0.057354
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "motionFlexible": {
+        "people": 10,
+        "quartiles": [
+          0.036523,
+          0.043819,
+          0.047675
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "symmetric": {
+        "people": 10,
+        "quartiles": [
+          -0.00224,
+          -0.001165,
+          -0.000642
+        ],
+        "improved": 1,
+        "worse": 9,
+        "tied": 0
+      }
+    }
+  },
+  "atLeastThreeQuarters": {
+    "people": 10,
+    "runs": 119,
+    "folds": 115,
+    "orders": 31,
+    "frames": 12177,
+    "rmse": {
+      "fixed": [
+        0.517741,
+        0.542069,
+        0.556327
+      ],
+      "flexible": [
+        0.522365,
+        0.537494,
+        0.543025
+      ],
+      "motionFixed": [
+        0.520281,
+        0.536402,
+        0.542529
+      ],
+      "motionFlexible": [
+        0.520594,
+        0.524836,
+        0.537632
+      ],
+      "symmetric": [
+        0.465035,
+        0.494404,
+        0.517435
+      ],
+      "learned": [
+        0.465764,
+        0.496614,
+        0.517431
+      ]
+    },
+    "paired": {
+      "fixed": {
+        "people": 10,
+        "quartiles": [
+          0.039304,
+          0.05124,
+          0.069255
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "flexible": {
+        "people": 10,
+        "quartiles": [
+          0.036456,
+          0.042283,
+          0.062944
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "motionFixed": {
+        "people": 10,
+        "quartiles": [
+          0.026753,
+          0.036675,
+          0.060038
+        ],
+        "improved": 9,
+        "worse": 1,
+        "tied": 0
+      },
+      "motionFlexible": {
+        "people": 10,
+        "quartiles": [
+          0.028837,
+          0.040634,
+          0.052035
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "symmetric": {
+        "people": 10,
+        "quartiles": [
+          -0.001826,
+          -0.001499,
+          -0.000732
+        ],
+        "improved": 1,
+        "worse": 9,
+        "tied": 0
+      }
+    }
+  },
+  "withoutMotionRegressors": {
+    "people": 10,
+    "runs": 199,
+    "folds": 189,
+    "orders": 31,
+    "frames": 20275,
+    "rmse": {
+      "fixed": [
+        0.439679,
+        0.475285,
+        0.49316
+      ],
+      "flexible": [
+        0.444517,
+        0.480164,
+        0.492776
+      ],
+      "motionFixed": [
+        0.462727,
+        0.477274,
+        0.511161
+      ],
+      "motionFlexible": [
+        0.436047,
+        0.465301,
+        0.48045
+      ],
+      "symmetric": [
+        0.399584,
+        0.403728,
+        0.448916
+      ],
+      "learned": [
+        0.399604,
+        0.405097,
+        0.449163
+      ]
+    },
+    "paired": {
+      "fixed": {
+        "people": 10,
+        "quartiles": [
+          0.043797,
+          0.052651,
+          0.064546
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "flexible": {
+        "people": 10,
+        "quartiles": [
+          0.044585,
+          0.062181,
+          0.070442
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "motionFixed": {
+        "people": 10,
+        "quartiles": [
+          0.023657,
+          0.073959,
+          0.091903
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "motionFlexible": {
+        "people": 10,
+        "quartiles": [
+          0.03848,
+          0.052874,
+          0.060449
+        ],
+        "improved": 10,
+        "worse": 0,
+        "tied": 0
+      },
+      "symmetric": {
+        "people": 10,
+        "quartiles": [
+          -0.001766,
+          -0.001191,
+          -0.000187
+        ],
+        "improved": 3,
+        "worse": 7,
+        "tied": 0
+      }
+    }
+  }
+}

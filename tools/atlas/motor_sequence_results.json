@@ -1,0 +1,1673 @@
+{
+  "dataset": "OpenNeuro ds000224 1.0.3",
+  "derivative": "fMRIPrep 22.0.2",
+  "doi": "10.18112/openneuro.ds000224.v1.0.3",
+  "plan": "f7c31eb38511ff8e844a6f09f820b6eebbf35c65",
+  "sourceSha256": "29dcf990de024e3eb2a139b1775f64df493b024e82efbe1359b9e9fa5fb78c41",
+  "frozenSha256": "b519622aefa258283c63b04987f60a7244ca6627d75b8a61faef3389c0a837e1",
+  "unit": "adjusted BOLD contrast in percentage points",
+  "quartiles": [
+    25,
+    50,
+    75
+  ],
+  "improvement": "comparator RMSE minus learned RMSE within person",
+  "intervalSeconds": 2.2,
+  "frames": 104,
+  "cueOrder": [
+    "LHand",
+    "RHand",
+    "LFoot",
+    "RFoot",
+    "Tongue"
+  ],
+  "sample": {
+    "people": 10,
+    "runs": 199,
+    "schedules": 31,
+    "cueOrders": 29,
+    "timings": 20,
+    "shown": 20,
+    "balanced": 197,
+    "candidateFrames": 20696,
+    "kept": 20275,
+    "perRun": [
+      84,
+      104
+    ],
+    "minSites": [
+      8,
+      38,
+      12,
+      5
+    ],
+    "maxSites": [
+      310,
+      308,
+      414,
+      214
+    ],
+    "screenedRuns": 200,
+    "screenedFrames": 20800,
+    "withoutCoverage": 1,
+    "missingRegions": [
+      3
+    ]
+  },
+  "frozen": {
+    "main": {
+      "people": 10,
+      "frames": 11876,
+      "perPerson": [
+        1104,
+        1256
+      ],
+      "rmse": {
+        "zero": [
+          0.696329,
+          0.76621,
+          1.14489
+        ],
+        "current": [
+          0.683334,
+          0.760436,
+          1.112358
+        ],
+        "clock": [
+          0.758146,
+          0.832949,
+          1.188957
+        ],
+        "swapped": [
+          0.926624,
+          0.987751,
+          1.343055
+        ],
+        "fixed": [
+          0.628528,
+          0.7017,
+          1.071864
+        ],
+        "learned": [
+          0.642954,
+          0.699946,
+          1.068924
+        ]
+      },
+      "r": {
+        "zero": {
+          "people": 0,
+          "quartiles": null
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.199793,
+            0.255038,
+            0.291446
+          ]
+        },
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            -0.065767,
+            -0.055397,
+            -0.016921
+          ]
+        },
+        "swapped": {
+          "people": 10,
+          "quartiles": [
+            -0.457048,
+            -0.353588,
+            -0.296069
+          ]
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.297502,
+            0.394053,
+            0.522251
+          ]
+        },
+        "learned": {
+          "people": 10,
+          "quartiles": [
+            0.331283,
+            0.40433,
+            0.499307
+          ]
+        }
+      },
+      "paired": {
+        "zero": {
+          "people": 10,
+          "quartiles": [
+            0.049766,
+            0.064655,
+            0.100185
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.036832,
+            0.044717,
+            0.060367
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            0.106799,
+            0.117995,
+            0.155679
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "swapped": {
+          "people": 10,
+          "quartiles": [
+            0.228939,
+            0.278135,
+            0.325367
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            -0.012659,
+            -0.003758,
+            0.00904
+          ],
+          "improved": 4,
+          "worse": 6,
+          "tied": 0
+        }
+      }
+    },
+    "support": {
+      "histories": 40,
+      "fractionOutside": 0.5513641,
+      "inside": {
+        "people": 10,
+        "frames": 5328,
+        "perPerson": [
+          477,
+          586
+        ],
+        "rmse": {
+          "zero": [
+            0.679808,
+            0.774948,
+            1.17637
+          ],
+          "current": [
+            0.624633,
+            0.720735,
+            1.118808
+          ],
+          "clock": [
+            0.754249,
+            0.827761,
+            1.22462
+          ],
+          "swapped": [
+            0.87744,
+            0.944813,
+            1.339259
+          ],
+          "fixed": [
+            0.625762,
+            0.705047,
+            1.110491
+          ],
+          "learned": [
+            0.630376,
+            0.699504,
+            1.108249
+          ]
+        },
+        "r": {
+          "zero": {
+            "people": 0,
+            "quartiles": null
+          },
+          "current": {
+            "people": 10,
+            "quartiles": [
+              0.276696,
+              0.368454,
+              0.443323
+            ]
+          },
+          "clock": {
+            "people": 10,
+            "quartiles": [
+              -0.076903,
+              -0.041954,
+              -0.015067
+            ]
+          },
+          "swapped": {
+            "people": 10,
+            "quartiles": [
+              -0.455795,
+              -0.354645,
+              -0.295575
+            ]
+          },
+          "fixed": {
+            "people": 10,
+            "quartiles": [
+              0.286931,
+              0.362245,
+              0.486745
+            ]
+          },
+          "learned": {
+            "people": 10,
+            "quartiles": [
+              0.307832,
+              0.379435,
+              0.496227
+            ]
+          }
+        },
+        "paired": {
+          "zero": {
+            "people": 10,
+            "quartiles": [
+              0.046071,
+              0.064133,
+              0.101854
+            ],
+            "improved": 10,
+            "worse": 0,
+            "tied": 0
+          },
+          "current": {
+            "people": 10,
+            "quartiles": [
+              -0.002411,
+              0.008897,
+              0.014521
+            ],
+            "improved": 7,
+            "worse": 3,
+            "tied": 0
+          },
+          "clock": {
+            "people": 10,
+            "quartiles": [
+              0.107234,
+              0.126069,
+              0.146051
+            ],
+            "improved": 10,
+            "worse": 0,
+            "tied": 0
+          },
+          "swapped": {
+            "people": 10,
+            "quartiles": [
+              0.202462,
+              0.22863,
+              0.285398
+            ],
+            "improved": 10,
+            "worse": 0,
+            "tied": 0
+          },
+          "fixed": {
+            "people": 10,
+            "quartiles": [
+              -0.003714,
+              0.00188,
+              0.007743
+            ],
+            "improved": 5,
+            "worse": 5,
+            "tied": 0
+          }
+        }
+      },
+      "outside": {
+        "people": 10,
+        "frames": 6548,
+        "perPerson": [
+          627,
+          670
+        ],
+        "rmse": {
+          "zero": [
+            0.710842,
+            0.760079,
+            1.118353
+          ],
+          "current": [
+            0.727135,
+            0.790996,
+            1.106861
+          ],
+          "clock": [
+            0.766798,
+            0.836354,
+            1.158812
+          ],
+          "swapped": [
+            0.973435,
+            1.022594,
+            1.343146
+          ],
+          "fixed": [
+            0.623733,
+            0.71144,
+            1.039052
+          ],
+          "learned": [
+            0.653256,
+            0.698912,
+            1.03549
+          ]
+        },
+        "r": {
+          "zero": {
+            "people": 0,
+            "quartiles": null
+          },
+          "current": {
+            "people": 10,
+            "quartiles": [
+              0.126084,
+              0.182249,
+              0.232438
+            ]
+          },
+          "clock": {
+            "people": 10,
+            "quartiles": [
+              -0.049826,
+              -0.021246,
+              0.013258
+            ]
+          },
+          "swapped": {
+            "people": 10,
+            "quartiles": [
+              -0.462278,
+              -0.380813,
+              -0.279176
+            ]
+          },
+          "fixed": {
+            "people": 10,
+            "quartiles": [
+              0.317003,
+              0.405865,
+              0.549033
+            ]
+          },
+          "learned": {
+            "people": 10,
+            "quartiles": [
+              0.347752,
+              0.444659,
+              0.517869
+            ]
+          }
+        },
+        "paired": {
+          "zero": {
+            "people": 10,
+            "quartiles": [
+              0.056373,
+              0.070555,
+              0.098907
+            ],
+            "improved": 10,
+            "worse": 0,
+            "tied": 0
+          },
+          "current": {
+            "people": 10,
+            "quartiles": [
+              0.061164,
+              0.074927,
+              0.091825
+            ],
+            "improved": 10,
+            "worse": 0,
+            "tied": 0
+          },
+          "clock": {
+            "people": 10,
+            "quartiles": [
+              0.110181,
+              0.121032,
+              0.150983
+            ],
+            "improved": 10,
+            "worse": 0,
+            "tied": 0
+          },
+          "swapped": {
+            "people": 10,
+            "quartiles": [
+              0.253901,
+              0.323116,
+              0.358137
+            ],
+            "improved": 10,
+            "worse": 0,
+            "tied": 0
+          },
+          "fixed": {
+            "people": 10,
+            "quartiles": [
+              -0.020745,
+              -0.009155,
+              0.010259
+            ],
+            "improved": 4,
+            "worse": 6,
+            "tied": 0
+          }
+        }
+      }
+    },
+    "motionOnset": {
+      "people": 10,
+      "frames": 11876,
+      "perPerson": [
+        1104,
+        1256
+      ],
+      "rmse": {
+        "zero": [
+          0.696329,
+          0.76621,
+          1.14489
+        ],
+        "current": [
+          0.670302,
+          0.742342,
+          1.098401
+        ],
+        "clock": [
+          0.758146,
+          0.832949,
+          1.188957
+        ],
+        "swapped": [
+          0.900025,
+          0.968268,
+          1.323157
+        ],
+        "fixed": [
+          0.636892,
+          0.71175,
+          1.085931
+        ],
+        "learned": [
+          0.626651,
+          0.688971,
+          1.060396
+        ]
+      },
+      "r": {
+        "zero": {
+          "people": 0,
+          "quartiles": null
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.24364,
+            0.288193,
+            0.344032
+          ]
+        },
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            -0.065767,
+            -0.055397,
+            -0.016921
+          ]
+        },
+        "swapped": {
+          "people": 10,
+          "quartiles": [
+            -0.475486,
+            -0.370315,
+            -0.281019
+          ]
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.240239,
+            0.346436,
+            0.497491
+          ]
+        },
+        "learned": {
+          "people": 10,
+          "quartiles": [
+            0.337018,
+            0.419937,
+            0.517932
+          ]
+        }
+      },
+      "paired": {
+        "zero": {
+          "people": 10,
+          "quartiles": [
+            0.053757,
+            0.075481,
+            0.115029
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.028498,
+            0.046251,
+            0.051565
+          ],
+          "improved": 9,
+          "worse": 1,
+          "tied": 0
+        },
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            0.110013,
+            0.132309,
+            0.165804
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "swapped": {
+          "people": 10,
+          "quartiles": [
+            0.21717,
+            0.271715,
+            0.31227
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.019687,
+            0.022779,
+            0.027308
+          ],
+          "improved": 8,
+          "worse": 2,
+          "tied": 0
+        }
+      }
+    },
+    "balanced": {
+      "people": 10,
+      "frames": 11772,
+      "perPerson": [
+        1059,
+        1256
+      ],
+      "rmse": {
+        "zero": [
+          0.696329,
+          0.76621,
+          1.14489
+        ],
+        "current": [
+          0.683334,
+          0.760436,
+          1.112358
+        ],
+        "clock": [
+          0.758146,
+          0.832949,
+          1.188957
+        ],
+        "swapped": [
+          0.926624,
+          0.987751,
+          1.340534
+        ],
+        "fixed": [
+          0.628528,
+          0.7017,
+          1.071864
+        ],
+        "learned": [
+          0.642954,
+          0.699946,
+          1.068924
+        ]
+      },
+      "r": {
+        "zero": {
+          "people": 0,
+          "quartiles": null
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.199793,
+            0.255038,
+            0.291446
+          ]
+        },
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            -0.065767,
+            -0.055397,
+            -0.016921
+          ]
+        },
+        "swapped": {
+          "people": 10,
+          "quartiles": [
+            -0.457048,
+            -0.353588,
+            -0.301592
+          ]
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.297502,
+            0.394053,
+            0.522251
+          ]
+        },
+        "learned": {
+          "people": 10,
+          "quartiles": [
+            0.331283,
+            0.40433,
+            0.499307
+          ]
+        }
+      },
+      "paired": {
+        "zero": {
+          "people": 10,
+          "quartiles": [
+            0.049766,
+            0.064655,
+            0.100185
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.036832,
+            0.044717,
+            0.060367
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            0.106799,
+            0.117995,
+            0.155679
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "swapped": {
+          "people": 10,
+          "quartiles": [
+            0.228939,
+            0.278135,
+            0.325367
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            -0.011425,
+            -0.003758,
+            0.00904
+          ],
+          "improved": 4,
+          "worse": 6,
+          "tied": 0
+        }
+      }
+    },
+    "withoutMotionRegressors": {
+      "people": 10,
+      "frames": 11876,
+      "perPerson": [
+        1104,
+        1256
+      ],
+      "rmse": {
+        "zero": [
+          0.840933,
+          0.999309,
+          1.341523
+        ],
+        "current": [
+          0.824558,
+          0.904451,
+          1.298747
+        ],
+        "clock": [
+          0.90625,
+          1.037223,
+          1.382125
+        ],
+        "swapped": [
+          1.115619,
+          1.217845,
+          1.530412
+        ],
+        "fixed": [
+          0.795202,
+          0.857431,
+          1.245922
+        ],
+        "learned": [
+          0.764794,
+          0.833999,
+          1.243767
+        ]
+      },
+      "r": {
+        "zero": {
+          "people": 0,
+          "quartiles": null
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.251788,
+            0.319585,
+            0.410492
+          ]
+        },
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            -0.072654,
+            -0.04931,
+            -0.001088
+          ]
+        },
+        "swapped": {
+          "people": 10,
+          "quartiles": [
+            -0.48502,
+            -0.410054,
+            -0.363316
+          ]
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.333741,
+            0.46941,
+            0.633882
+          ]
+        },
+        "learned": {
+          "people": 10,
+          "quartiles": [
+            0.377484,
+            0.450555,
+            0.60561
+          ]
+        }
+      },
+      "paired": {
+        "zero": {
+          "people": 10,
+          "quartiles": [
+            0.071532,
+            0.113257,
+            0.141806
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.037389,
+            0.048979,
+            0.078185
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            0.131203,
+            0.140794,
+            0.208638
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "swapped": {
+          "people": 10,
+          "quartiles": [
+            0.272003,
+            0.331421,
+            0.388195
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            -0.005992,
+            0.014562,
+            0.025869
+          ],
+          "improved": 7,
+          "worse": 3,
+          "tied": 0
+        }
+      }
+    }
+  },
+  "refit": {
+    "folds": 189,
+    "trainingRuns": [
+      169,
+      179
+    ],
+    "handFoot": {
+      "people": 10,
+      "frames": 20275,
+      "perPerson": [
+        1896,
+        2073
+      ],
+      "rmse": {
+        "clock": [
+          0.731199,
+          0.775255,
+          1.130525
+        ],
+        "current": [
+          0.69816,
+          0.754154,
+          1.106941
+        ],
+        "pooled": [
+          0.619186,
+          0.713238,
+          1.030181
+        ],
+        "fixed": [
+          0.628256,
+          0.711927,
+          1.044031
+        ],
+        "learned": [
+          0.620874,
+          0.708686,
+          1.035623
+        ]
+      },
+      "r": {
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            0.062258,
+            0.084038,
+            0.116693
+          ]
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.215967,
+            0.240648,
+            0.265775
+          ]
+        },
+        "pooled": {
+          "people": 10,
+          "quartiles": [
+            0.319527,
+            0.449256,
+            0.530083
+          ]
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.313499,
+            0.422821,
+            0.508517
+          ]
+        },
+        "learned": {
+          "people": 10,
+          "quartiles": [
+            0.326982,
+            0.448882,
+            0.53063
+          ]
+        }
+      },
+      "paired": {
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            0.04729,
+            0.082524,
+            0.130517
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.029493,
+            0.057672,
+            0.097623
+          ],
+          "improved": 9,
+          "worse": 1,
+          "tied": 0
+        },
+        "pooled": {
+          "people": 10,
+          "quartiles": [
+            -0.001688,
+            0.001247,
+            0.00271
+          ],
+          "improved": 7,
+          "worse": 3,
+          "tied": 0
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.003014,
+            0.007082,
+            0.012398
+          ],
+          "improved": 8,
+          "worse": 2,
+          "tied": 0
+        }
+      }
+    },
+    "leftRightHand": {
+      "people": 10,
+      "frames": 20275,
+      "perPerson": [
+        1896,
+        2073
+      ],
+      "rmse": {
+        "clock": [
+          0.767153,
+          0.786483,
+          0.841131
+        ],
+        "current": [
+          0.689692,
+          0.747591,
+          0.770248
+        ],
+        "pooled": [
+          0.75705,
+          0.786863,
+          0.829167
+        ],
+        "fixed": [
+          0.499035,
+          0.541265,
+          0.567552
+        ],
+        "learned": [
+          0.457406,
+          0.484575,
+          0.52329
+        ]
+      },
+      "r": {
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            -0.053949,
+            -0.035029,
+            -0.010684
+          ]
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.268981,
+            0.363702,
+            0.429234
+          ]
+        },
+        "pooled": {
+          "people": 10,
+          "quartiles": [
+            -0.092924,
+            -0.072162,
+            -0.065566
+          ]
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.700506,
+            0.732915,
+            0.761641
+          ]
+        },
+        "learned": {
+          "people": 10,
+          "quartiles": [
+            0.761224,
+            0.792759,
+            0.818819
+          ]
+        }
+      },
+      "paired": {
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            0.277999,
+            0.307692,
+            0.349901
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.21804,
+            0.247908,
+            0.278002
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "pooled": {
+          "people": 10,
+          "quartiles": [
+            0.265331,
+            0.304895,
+            0.34115
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.036769,
+            0.049035,
+            0.060012
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        }
+      }
+    },
+    "leftRightFoot": {
+      "people": 10,
+      "frames": 20275,
+      "perPerson": [
+        1896,
+        2073
+      ],
+      "rmse": {
+        "clock": [
+          0.678365,
+          0.832827,
+          0.904933
+        ],
+        "current": [
+          0.650978,
+          0.790984,
+          0.872282
+        ],
+        "pooled": [
+          0.683753,
+          0.833642,
+          0.901718
+        ],
+        "fixed": [
+          0.62994,
+          0.688595,
+          0.800805
+        ],
+        "learned": [
+          0.625531,
+          0.690899,
+          0.79191
+        ]
+      },
+      "r": {
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            0.015048,
+            0.033574,
+            0.044267
+          ]
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.206847,
+            0.237089,
+            0.287966
+          ]
+        },
+        "pooled": {
+          "people": 10,
+          "quartiles": [
+            -0.003447,
+            0.037259,
+            0.059123
+          ]
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.407618,
+            0.485792,
+            0.564599
+          ]
+        },
+        "learned": {
+          "people": 10,
+          "quartiles": [
+            0.424394,
+            0.490088,
+            0.574501
+          ]
+        }
+      },
+      "paired": {
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            0.063853,
+            0.107636,
+            0.151877
+          ],
+          "improved": 8,
+          "worse": 2,
+          "tied": 0
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.031726,
+            0.071608,
+            0.10468
+          ],
+          "improved": 8,
+          "worse": 2,
+          "tied": 0
+        },
+        "pooled": {
+          "people": 10,
+          "quartiles": [
+            0.064489,
+            0.105999,
+            0.15127
+          ],
+          "improved": 8,
+          "worse": 2,
+          "tied": 0
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            -0.00063,
+            0.007194,
+            0.009427
+          ],
+          "improved": 7,
+          "worse": 3,
+          "tied": 0
+        }
+      }
+    }
+  },
+  "exploratoryExcludingCueOrderIgnoringTiming": {
+    "folds": 189,
+    "trainingRuns": [
+      169,
+      179
+    ],
+    "handFoot": {
+      "people": 10,
+      "frames": 20275,
+      "perPerson": [
+        1896,
+        2073
+      ],
+      "rmse": {
+        "clock": [
+          0.731451,
+          0.776463,
+          1.13077
+        ],
+        "current": [
+          0.698223,
+          0.754287,
+          1.106936
+        ],
+        "pooled": [
+          0.619312,
+          0.713269,
+          1.030161
+        ],
+        "fixed": [
+          0.628278,
+          0.711999,
+          1.044034
+        ],
+        "learned": [
+          0.621126,
+          0.708718,
+          1.035584
+        ]
+      },
+      "r": {
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            0.058122,
+            0.082864,
+            0.115827
+          ]
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.216071,
+            0.239921,
+            0.265474
+          ]
+        },
+        "pooled": {
+          "people": 10,
+          "quartiles": [
+            0.319479,
+            0.449244,
+            0.529612
+          ]
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.313439,
+            0.422717,
+            0.508251
+          ]
+        },
+        "learned": {
+          "people": 10,
+          "quartiles": [
+            0.327014,
+            0.448689,
+            0.530128
+          ]
+        }
+      },
+      "paired": {
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            0.047481,
+            0.082768,
+            0.130983
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.02953,
+            0.057693,
+            0.097595
+          ],
+          "improved": 9,
+          "worse": 1,
+          "tied": 0
+        },
+        "pooled": {
+          "people": 10,
+          "quartiles": [
+            -0.001814,
+            0.001235,
+            0.002694
+          ],
+          "improved": 6,
+          "worse": 4,
+          "tied": 0
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.002994,
+            0.007027,
+            0.012259
+          ],
+          "improved": 8,
+          "worse": 2,
+          "tied": 0
+        }
+      }
+    },
+    "leftRightHand": {
+      "people": 10,
+      "frames": 20275,
+      "perPerson": [
+        1896,
+        2073
+      ],
+      "rmse": {
+        "clock": [
+          0.767609,
+          0.788507,
+          0.841575
+        ],
+        "current": [
+          0.689705,
+          0.747658,
+          0.770269
+        ],
+        "pooled": [
+          0.757081,
+          0.787058,
+          0.829186
+        ],
+        "fixed": [
+          0.499104,
+          0.541291,
+          0.56767
+        ],
+        "learned": [
+          0.457543,
+          0.484603,
+          0.523281
+        ]
+      },
+      "r": {
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            -0.057783,
+            -0.038055,
+            -0.014239
+          ]
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.268932,
+            0.363459,
+            0.429191
+          ]
+        },
+        "pooled": {
+          "people": 10,
+          "quartiles": [
+            -0.094015,
+            -0.073579,
+            -0.065934
+          ]
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.700476,
+            0.732702,
+            0.761606
+          ]
+        },
+        "learned": {
+          "people": 10,
+          "quartiles": [
+            0.761155,
+            0.792702,
+            0.818626
+          ]
+        }
+      },
+      "paired": {
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            0.278334,
+            0.309635,
+            0.350292
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.218059,
+            0.24789,
+            0.277885
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "pooled": {
+          "people": 10,
+          "quartiles": [
+            0.265312,
+            0.304892,
+            0.341201
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.036786,
+            0.049061,
+            0.060008
+          ],
+          "improved": 10,
+          "worse": 0,
+          "tied": 0
+        }
+      }
+    },
+    "leftRightFoot": {
+      "people": 10,
+      "frames": 20275,
+      "perPerson": [
+        1896,
+        2073
+      ],
+      "rmse": {
+        "clock": [
+          0.678591,
+          0.83435,
+          0.905203
+        ],
+        "current": [
+          0.650984,
+          0.791144,
+          0.872329
+        ],
+        "pooled": [
+          0.683751,
+          0.834153,
+          0.901804
+        ],
+        "fixed": [
+          0.629941,
+          0.688644,
+          0.800854
+        ],
+        "learned": [
+          0.625461,
+          0.691048,
+          0.791964
+        ]
+      },
+      "r": {
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            0.011392,
+            0.028097,
+            0.033071
+          ]
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.206877,
+            0.236828,
+            0.287697
+          ]
+        },
+        "pooled": {
+          "people": 10,
+          "quartiles": [
+            -0.003562,
+            0.035858,
+            0.057351
+          ]
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            0.407599,
+            0.485748,
+            0.564478
+          ]
+        },
+        "learned": {
+          "people": 10,
+          "quartiles": [
+            0.424353,
+            0.490046,
+            0.574161
+          ]
+        }
+      },
+      "paired": {
+        "clock": {
+          "people": 10,
+          "quartiles": [
+            0.06418,
+            0.107829,
+            0.152171
+          ],
+          "improved": 8,
+          "worse": 2,
+          "tied": 0
+        },
+        "current": {
+          "people": 10,
+          "quartiles": [
+            0.031873,
+            0.071554,
+            0.104654
+          ],
+          "improved": 8,
+          "worse": 2,
+          "tied": 0
+        },
+        "pooled": {
+          "people": 10,
+          "quartiles": [
+            0.064544,
+            0.106037,
+            0.151289
+          ],
+          "improved": 8,
+          "worse": 2,
+          "tied": 0
+        },
+        "fixed": {
+          "people": 10,
+          "quartiles": [
+            -0.000559,
+            0.007232,
+            0.009366
+          ],
+          "improved": 7,
+          "worse": 3,
+          "tied": 0
+        }
+      }
+    }
+  }
+}

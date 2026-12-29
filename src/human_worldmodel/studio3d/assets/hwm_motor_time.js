@@ -23,8 +23,13 @@
   // is the intercept. Never penalize it or use a held-out visit here.
   function train(lambda) {
     if (!penalties.includes(lambda)) throw Error('Unsupported penalty');
-    const { gram, cross } = D.training;
-    const n = 1 + g.lagCount * 3;
+    return ridge(D.training, lambda);
+  }
+  function ridge({ gram, cross }, lambda) {
+    const n = cross.length;
+    if (!Number.isFinite(lambda) || lambda < 0 || gram.length !== n ||
+      cross.some(row => row.length !== 4) || gram.some((row,i) => row.length <= i))
+      throw Error('Invalid ridge system');
     const L = Array.from({ length: n }, () => new Float64Array(n));
     const out = cross.map((row) => row.slice());
     for (let i = 0; i < n; i++) {
@@ -190,6 +195,7 @@
     limit,
     clock,
     train,
+    ridge,
     series,
     tap,
     memory,

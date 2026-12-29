@@ -128,22 +128,23 @@ def design(folder, download=False):
     return cues
 
 
-def check_header(raw, series):
-    """Accept just the two pinned NIfTI-1 layouts, with independent per-run scaling."""
+def check_header(raw, series, frames=N, seconds=TR):
+    """Check acquisition timing and the pinned spatial grid, including per-run scaling."""
+    interval = float(np.float32(seconds))
     if len(raw) != 352:
         raise ValueError("Incomplete NIfTI header")
     for off, fmt, expected in [
         (0, "i", (348,)),
-        (40, "8h", (4 if series else 3, *tr.SHAPE, N if series else 1, 1, 1, 1)),
+        (40, "8h", (4 if series else 3, *tr.SHAPE, frames if series else 1, 1, 1, 1)),
         (70, "2h", (4, 16) if series else (2, 8)),
-        (76, "5f", (1, 2, 2, 2, TR if series else 0)),
+        (76, "5f", (1, 2, 2, 2, interval if series else 0)),
         (108, "f", (352,)),
         (252, "2h", (4, 4)),
         (280, "12f", (2, 0, 0, tr.ORIGIN[0], 0, 2, 0, tr.ORIGIN[1], 0, 0, 2, tr.ORIGIN[2])),
         (344, "4s", (b"n+1\0",)),
     ]:
         if struct.unpack_from("<" + fmt, raw, off) != expected:
-            raise ValueError("Unexpected ds000114 scan grid")
+            raise ValueError("Unexpected functional scan grid")
     scale, intercept = struct.unpack_from("<2f", raw, 112)
     if (
         not np.isfinite([scale, intercept]).all()
@@ -169,7 +170,7 @@ def corners(xyz, mask):
     return ix, w, valid
 
 
-def extract(mask_path, series_path, groups):
+def extract(mask_path, series_path, groups, *, frames=N, seconds=TR):
     with gzip.open(mask_path, "rb") as f:
         check_header(f.read(352), False)
         mask = np.frombuffer(f.read(COUNT + 1), dtype=np.uint8)
@@ -177,10 +178,10 @@ def extract(mask_path, series_path, groups):
         raise ValueError("Expected a binary mask on the functional grid")
     xyz = tr.locator(np.concatenate(groups))
     indices, weights, keep = corners(xyz, mask.astype(bool))
-    curves = np.empty((N, len(keep)), dtype=float)
+    curves = np.empty((frames, len(keep)), dtype=float)
     with gzip.open(series_path, "rb") as f:
-        scale, intercept = check_header(f.read(352), True)
-        for i in range(N):
+        scale, intercept = check_header(f.read(352), True, frames, seconds)
+        for i in range(frames):
             raw = f.read(2 * COUNT)
             if len(raw) != 2 * COUNT:
                 raise ValueError("Incomplete time series")
@@ -192,10 +193,10 @@ def extract(mask_path, series_path, groups):
     return curves
 
 
-def confounds(path):
+def confounds(path, frames=N):
     with path.open(encoding="ascii") as f:
         records = list(csv.DictReader(f, delimiter="\t"))
-    if len(records) != N:
+    if len(records) != frames:
         raise ValueError("Confounds and image length differ")
 
     def cols(names):
