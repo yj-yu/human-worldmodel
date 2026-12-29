@@ -7,6 +7,7 @@
   const modes = ['min', 'model', 'max'];
   function markup({ t }) {
     const b = (k, label, args = '') => S.JetMarkup.btn('d-' + k, label, args);
+    const mixing = S.JetMixing.markup({ t });
     const title = t('혈중 체류', 'Pool delay'),
       names = [t('최소', 'Minimum'), t('혼합 모형', 'Model'), t('최대', 'Maximum')];
     const hint = t(
@@ -20,7 +21,7 @@
         'hidden aria-expanded="false" aria-controls="jt-d-card" title="' + title + '"',
       ),
       card: `<section class="jt-block" id="jt-d-card" aria-label="${title}" hidden>
-    <div class="jd-row"><strong>${title}</strong><small id="jt-d-target"></small><i></i>${b('csv', 'CSV', 'title="' + t('이동 시간 분포 저장', 'Export delay distributions') + '"')}${b('close', '×', 'aria-label="' + t('체류 닫기', 'Close delay') + '"')}</div>
+    <div class="jd-row"><strong>${title}</strong><small id="jt-d-target"></small><i></i>${mixing.button}${b('csv', 'CSV', 'title="' + t('이동 시간 분포 저장', 'Export delay distributions') + '"')}${b('close', '×', 'aria-label="' + t('체류 닫기', 'Close delay') + '"')}</div>
     <div class="jd-metrics">
      <div>${t('평균 칸 수', 'Mean steps')}<b id="jt-d-mean"></b></div>
      <div>${t('모형 중앙값', 'Model median')}<b id="jt-d-median"></b></div>
@@ -28,6 +29,7 @@
     </div>
     <div class="jd-row jd-scale"><label id="jt-d-label" for="jt-d-duration"></label><input type="range" id="jt-d-duration" min="1" step="1" value="15"></div>
     <div class="jd-choices">${modes.map((k, i) => b(k, names[i] + '<b id="jt-d-' + k + '-value"></b>', 'aria-pressed="false"')).join('')}</div>
+    ${mixing.body}<div id="jt-d-pairing">
     <div class="jd-legend"><b>${t('혈중 유입 →', 'Entry →')}</b><span id="jt-d-now"></span><b>${t('콩팥 배출 ↓', 'Renal loss ↓')}</b></div>
     <div id="jt-d-matrix" tabindex="0" role="group" aria-label="${t('유입과 배출의 짝', 'Entry and renal loss pairs')}" aria-description="${hint}" title="${hint}">
       <canvas id="jt-d-heat" aria-hidden="true"></canvas>
@@ -43,7 +45,7 @@
      <p>${t('위와 왼쪽의 곡선은 유입량과 배출량입니다. 금색은 3D에서 완료된 마지막 구간을 가리킵니다. 버튼의 시각은 선택한 구간의 끝입니다. 밝을수록 같은 그림 안에서 큰 양입니다. 점선을 경계로 민트색은 기준 이상, 주황색은 미만입니다.', 'The upper and left curves are entry and exit masses. Gold marks the last completed bin on the 3D clock. Both buttons show the end of a selected bin. Brighter cells contain more mass within a plot. Mint meets the threshold and orange falls below it.')}</p>
      <p>${t('최소와 최대는 두 분포와 시간 순서만 고정한 수학적 예입니다. 모형과 다른 연결도 허용합니다. 3D와 검체량은 바뀌지 않습니다.', 'The extremes preserve just the two histograms and chronology. They allow nonphysiological pairings. The 3D model and the collected mass stay fixed.')}</p>
     </details>
-   </section>`,
+    </div></section>`,
     };
   }
   function create(ui, l, opts, visit) {
@@ -129,8 +131,17 @@
       );
       highlight();
     }
+    function compare(turn) {
+      get('pairing').hidden = turn;
+      get('band').hidden = !turn;
+      get('compare').setAttribute('aria-expanded', turn);
+      write('compare', turn ? t('짝 보기', 'Pairs') : t('가정 비교', 'Compare'));
+      box = null;
+      if (turn && sheet) S.JetMixing.show(ui, l, sheet, get('label').textContent);
+      draw();
+    }
     function draw() {
-      if (!show || !grid || !sheet) return;
+      if (!show || !grid || !sheet || get('pairing').hidden) return;
       if (!box || box.w !== matrix.clientWidth || box.h !== matrix.clientHeight) {
         box = Plot.plot(get('heat'), grid, sheet, (i) => stamp(table.time(i)));
         if (box) Plot.hover(get('pin'), box, hit, minute);
@@ -149,6 +160,7 @@
       const label = t(d + '칸 이상', '≥ ' + d + (d === 1 ? ' step' : ' steps'));
       range.setAttribute('aria-valuetext', label);
       write('label', label);
+      if (!get('band').hidden) S.JetMixing.show(ui, l, sheet, label);
       for (const [i, k] of modes.entries()) {
         pressed('d-' + k, k === mode);
         write(k + '-value', percent(shares[i]));
@@ -201,6 +213,7 @@
         return;
       }
       mode = 'model';
+      compare(false);
       bring = scroll;
       drawer.scrollTop = 0;
       opts.refresh();
@@ -242,7 +255,14 @@
         open(false);
         get('open').focus({ preventScroll: true });
       } else if (show && grid) {
-        if (modes.includes(key)) {
+        if (key === 'compare') compare(get('band').hidden);
+        else if (key === 'save-band')
+          opts.save(
+            new Blob([S.JetMixing.csv(grid, table.time(grid.n))], { type: 'text/csv;charset=utf-8' }),
+            'meal-mixing.csv',
+          );
+        else if (modes.includes(key)) {
+          if (get('pairing').hidden) compare(false);
           mode = key;
           update();
         } else if (key === 'entry' || key === 'renal') jumpTo(key);

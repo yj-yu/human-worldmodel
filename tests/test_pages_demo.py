@@ -6042,6 +6042,7 @@ def test_paired_residence_links_preserve_trajectory_and_rebuild_the_saved_distri
     import numpy as np
     from tools.evidence.meal_dwell import distribution
     from tools.evidence.meal_dwell_reconstruction import rebuild
+    from tools.evidence.meal_mixing import envelope, interval, tails
 
     page, base, _, _ = staged_page
     page.set_default_timeout(90000)
@@ -6089,6 +6090,27 @@ def test_paired_residence_links_preserve_trajectory_and_rebuild_the_saved_distri
     assert field("mean") == pytest.approx(25.895191)
     assert field("mg") == pytest.approx(3.28302449044)
     assert shares() == pytest.approx([0.170452, 0.607001, 0.975130], abs=1e-6)
+    el("compare").click()
+    assert state() == initial and el("band").is_visible()
+    assert not el("matrix").is_visible()
+    assert el("time").get_attribute("data-decision") == "ambiguous"
+    assert el("mixing").get_attribute("data-decision") == "at_least_half"
+    assert float(el("mixing").get_attribute("data-low")) == pytest.approx(0.57290651915)
+    assert float(el("mixing").get_attribute("data-high")) == pytest.approx(0.63552632377)
+    with page.expect_download() as ranges:
+        el("save-band").click()
+    result = np.genfromtxt(ranges.value.path(), names=True, delimiter=",", dtype=None, encoding="utf-8")
+    assert np.array_equal(result["threshold_steps"], np.arange(141))
+    assert np.all(result["pin_s"] == 8400)
+    assert np.allclose(result["marked_mg"], field("mg"))
+    assert result["mixing_class"][15] == "at_least_half"
+    assert result["ordered_class"][15] == "ambiguous"
+    el("duration").press("ArrowLeft")
+    assert int(el("band").get_attribute("data-threshold")) == 14
+    el("duration").press("ArrowRight")
+    assert state() == initial
+    el("compare").click()
+    assert el("matrix").is_visible() and not el("band").is_visible()
     for key in ("min", "max", "model"):
         el(key).click()
         assert state() == initial
@@ -6120,6 +6142,16 @@ def test_paired_residence_links_preserve_trajectory_and_rebuild_the_saved_distri
     rows = np.genfromtxt(download.value.path(), names=True, delimiter=",")
     assert len(rows) == 140 and np.all(rows["threshold_steps"] == 16)
     assert rows["to_s"][-1] == 8400
+    # Recompute every browser interval from its exported marginals in Python.
+    entropy, _, radius = envelope(rows["entry_mg"], rows["renal_mg"])
+    center = tails(distribution(entropy) / entropy.sum())
+    np.testing.assert_allclose(center, result["entropy_share"], atol=1e-10)
+    np.testing.assert_allclose(radius, result["radius"], atol=1e-10)
+    np.testing.assert_allclose(tails(rows["model_mg"] / field("mg")), result["model_share"], atol=1e-10)
+    for row in result:
+        limits = interval(radius, center[row["threshold_steps"]], row["ordered_low"], row["ordered_high"])
+        assert (row["mixing_low"], row["mixing_high"]) == pytest.approx(limits, abs=1e-10)
+        assert row["mixing_low"] - 1e-10 <= row["model_share"] <= row["mixing_high"] + 1e-10
     pair = rebuild(rows["entry_mg"], rows["renal_mg"], rows["same_bin_mg"])
     np.testing.assert_allclose(distribution(pair), rows["model_mg"], atol=1e-12)
     assert pair[int(i), int(j)] == pytest.approx(field("cell"))
@@ -6132,6 +6164,10 @@ def test_paired_residence_links_preserve_trajectory_and_rebuild_the_saved_distri
         assert mass[16:].sum() / mass.sum() == pytest.approx(share)
     page.set_viewport_size({"width": 320, "height": 568})
     el("card").scroll_into_view_if_needed()
+    el("compare").click()
+    assert el("band").is_visible()
+    assert el("card").evaluate("e=>e.clientWidth>=270&&e.scrollWidth<=e.clientWidth+1")
+    el("compare").click()
     assert el("card").evaluate("e=>e.clientWidth>=270&&e.scrollWidth<=e.clientWidth+1")
     el("renal").click()
     assert ready() == 60 * (j + 1)

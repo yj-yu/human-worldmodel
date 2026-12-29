@@ -156,7 +156,7 @@
           grams(x.taken)
         : t('한입 모의 동작', 'Illustrative bite');
       put('breakdown', labels);
-      const sugar = d?.sugars == null ? '' : t('한입 당류 ', 'Sugars per bite ') + grams(d.sugars);
+      const sugar = d?.sugars == null ? '' : t('한입 당류 ', 'Sugars ') + grams(d.sugars);
       put('sugars', sugar);
       bar.title =
         labels +

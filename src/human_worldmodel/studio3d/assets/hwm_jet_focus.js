@@ -300,7 +300,7 @@
         put('context', t('가상 수축 · 색은 잔량 비율', 'Simulated wave · color shows remaining fraction'));
       get('tools').hidden = !urinary && !gut;
       const grams = frame.trace.v.source.part.available;
-      put('title', t('탄수화물 ', 'Carbs ') + Number(grams.toFixed(2)) + ' g');
+      put('title', t('탄수화물 ', 'Carbs ') + Number(grams.toFixed(2)) + '\u00a0g');
       get('title').title = t(
         '선택한 구간의 이용 가능 탄수화물',
         'Available carbohydrate in this intake interval',

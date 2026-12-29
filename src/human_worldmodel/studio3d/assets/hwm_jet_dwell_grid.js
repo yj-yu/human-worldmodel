@@ -14,12 +14,16 @@
     });
     const stats = A.analyze(model);
     const { entry, renal, delay, mg } = model;
+    const mixing = A.envelope(entry, renal);
     const first = entry.findIndex((v) => v > 0);
     const last = renal.findLastIndex((v) => v > 0);
     const diagonal = entry.map((_, i) => cells[index(i, i)]);
     function sheet(d, kind = 'model') {
       if (!['min', 'model', 'max'].includes(kind)) throw RangeError('Unknown pairing');
       const tail = stats.tail(d);
+      const band = mixing.interval(d, tail);
+      if (tail.actual < band.low - 1e-9 || tail.actual > band.high + 1e-9)
+        throw RangeError('Model outside mixing interval');
       const sparse = kind !== 'model';
       const edges = sparse ? [] : null;
       const hist = sparse ? new Float64Array(n) : delay;
@@ -98,9 +102,9 @@
         });
         return pick;
       }
-      return { d, kind, tail, hist, each, at, near, step, peak, representative };
+      return { d, kind, tail, band, hist, each, at, near, step, peak, representative };
     }
-    return { n, mg, stats, first, last, entry, renal, diagonal, delay, sheet };
+    return { n, mg, stats, mixing, first, last, entry, renal, diagonal, delay, sheet };
   }
   function csv(grid, table, d) {
     const { n, mg, entry, renal, diagonal } = grid;

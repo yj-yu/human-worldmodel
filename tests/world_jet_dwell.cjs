@@ -11,6 +11,63 @@ const { JetDwell: A, Dynamics: D } = S;
 const near = (x, y) => assert(Math.abs(x - y) <= 2e-9, [x, y].join(' vs '));
 const n = 4;
 const zeros = () => Array(n).fill(0);
+// Rebuild an entropy completion and a family of proportional allocations
+// from the two margins only. Test arbitrary fractional diagonal choices
+// (including empty waiting rooms). No model delay is supplied.
+function checkBand(a, b, mass) {
+  const computed = A.envelope(a, b);
+  const h = new Float64Array(n),
+    old = new Float64Array(n);
+  let radius = 0;
+  for (const f of [1, 0.27, 0]) {
+    h.fill(0);
+    old.fill(0);
+    let bound = 0;
+    for (let j = 0; j < n; j++) {
+      const waiting = old.reduce((s, x) => s + x, 0);
+      const least = Math.max(0, b[j] - waiting);
+      const most = waiting + a[j] ? (a[j] * b[j]) / (waiting + a[j]) : 0;
+      const same = least + f * (most - least);
+      bound += most - least;
+      h[0] += same;
+      for (let i = 0; i < j && waiting > 0; i++) {
+        const x = (old[i] * (b[j] - same)) / waiting;
+        old[i] -= x;
+        h[j - i] += x;
+      }
+      old[j] = a[j] - same;
+    }
+    radius = bound / mass;
+    near(computed.radius, radius);
+    for (let d = 0; d <= n; d++) {
+      const share = h.subarray(d).reduce((s, x) => s + x, 0) / mass;
+      const { low, high, center } = computed.interval(d);
+      assert(low <= share + 1e-10 && high + 1e-10 >= share);
+      if (f === 1) near(center, share);
+      if (d === 1) near(share - center, radius * (1 - f));
+    }
+  }
+}
+const unit = A.envelope([1, 1, 0], [0, 1, 1]);
+near(unit.radius, 0.25);
+assert.deepEqual([...unit.delay], [0.25, 0.5, 0.25]);
+assert.throws(() => unit.interval(-1));
+for (const [a, b] of [
+  [[], []],
+  [[0], [0]],
+  [[1], [0]],
+  [
+    [0, 1],
+    [1, 0],
+  ],
+  [[1], [1, 1]],
+  [
+    [1, 0],
+    [2, -1],
+  ],
+  [[NaN], [0]],
+])
+  assert.throws(() => A.envelope(a, b));
 let examples = 0;
 for (let count = 1; count <= 5; count++) {
   const seen = new Map();
@@ -53,6 +110,7 @@ for (let count = 1; count <= 5; count++) {
   }
   enumerate(0, zeros(), zeros(), zeros());
   for (const { a, b, min, max, sample, lo, hi } of seen.values()) {
+    checkBand(a, b, count);
     const info = A.analyze({ entry: a, renal: b, mg: count, delay: sample });
     assert.equal(info.low, lo);
     assert.equal(info.high, hi);
@@ -202,11 +260,14 @@ for (const cfg of [
       near(table.mg, ledger.mg);
       if (exchange === 2.75 && (after || seconds === 5820.8)) checkGrid(table);
       for (const k of ['entry', 'renal']) ledger[k].forEach((q, i) => near(q, table.mass[k][i]));
+      const band = A.envelope(ledger.entry, ledger.renal);
       const info = A.analyze(ledger);
       assert(info.low <= info.median && info.median <= info.high);
       for (const t of [0, 1, 5, 15, 30, 300]) {
         const { low, actual, high } = info.tail(t);
         assert(low <= actual + 1e-10 && high + 1e-10 >= actual);
+        const bound = band.interval(t);
+        assert(bound.low <= actual + 1e-9 && actual <= bound.high + 1e-9);
         if (!t) near(low, 1);
         if (t === 300) near(high, 0);
       }

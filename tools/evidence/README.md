@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Time in circulation](MEAL_DWELL.md) compares two synthetic event histograms with their missing joint distribution. [Reconstruction](MEAL_RECONSTRUCTION.md) and [a mixing sensitivity bound](MEAL_MIXING.md) explain which assumptions drive the answer. See [the oral tracer comparison](ORAL_LABEL.md) for an independent check against human observations.
+
 [Can two slopes predict a 5° stride?](INCLINE.md) withholds both the middle inclination and one participant at a time across 4,291 gait cycles.
 
 [How long should a model remember one gas measurement?](ANCHOR_GAS.md) compares 2,308 later minutes in three releases. With current oxygen uptake given, the fitted discount reduced error against a single fixed training ratio. It was less reliable against retaining the observed starting ratio. [The earlier analysis](GAS_EXCHANGE.md) separately tested oxygen history and forecasts.

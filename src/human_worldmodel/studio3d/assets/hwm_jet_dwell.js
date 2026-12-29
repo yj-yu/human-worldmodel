@@ -94,6 +94,50 @@
     }
     return lo;
   }
+  // Estimate what survives an unknown within-bin allocation. Entry and
+  // renal marginals suffice. This never reads the model diagonal, the
+  // paired delays or the selected witness. See MEAL_MIXING.md.
+  function envelope(entry, renal) {
+    const n = entry.length,
+      mg = sum(entry);
+    if (!n || n !== renal.length || !(mg > 0 && Number.isFinite(mg))) throw RangeError('Empty margins');
+    const rate = new Float64Array(n),
+      delay = new Float64Array(n),
+      tails = new Float64Array(n + 1);
+    let waiting = 0,
+      radius = 0;
+    for (let i = 0; i < n; i++) {
+      const a = entry[i] / mg,
+        b = renal[i] / mg,
+        stock = waiting + a;
+      if (!(a >= 0 && b >= 0 && b <= stock + 1e-10)) throw RangeError('Impossible margins');
+      const k = (rate[i] = stock ? Math.min(1, b / stock) : 0);
+      // Maximum entropy makes all entries eligible immediately. The
+      // missing diagonal can vary between the required and entropy masses.
+      radius += Math.max(0, a * k - Math.max(0, b - waiting));
+      waiting = Math.max(0, stock - b);
+    }
+    if (waiting > 1e-10) throw RangeError('Unequal margins');
+    for (let i = 0; i < n; i++) {
+      let left = entry[i] / mg;
+      for (let j = i; j < n && left > 0; j++) {
+        const loss = left * rate[j];
+        delay[j - i] += loss;
+        left -= loss;
+      }
+    }
+    for (let i = n - 1; i >= 0; i--) tails[i] = Math.min(1, tails[i + 1] + delay[i]);
+    if (Math.abs(tails[0] - 1) > 1e-9 || !(radius <= 1 + 1e-9)) throw RangeError('Pairing balance');
+    function interval(d, ordered) {
+      if (!Number.isInteger(d) || d < 0) throw RangeError('Threshold');
+      const center = tails[Math.min(n, d)];
+      const low = Math.max(ordered?.low ?? couple(entry, renal, d, false), center - radius);
+      const high = Math.min(ordered?.high ?? couple(entry, renal, d, true), center + radius);
+      if (!(low <= high + 1e-9)) throw RangeError('Incompatible intervals');
+      return { low: Math.min(low, high), high, center, radius };
+    }
+    return { interval, delay, radius };
+  }
   function analyze(model) {
     const { entry, renal, delay, mg } = model;
     if (!(mg > 0)) throw RangeError('Empty model');
@@ -115,5 +159,5 @@
       tail,
     };
   }
-  S.JetDwell = Object.freeze({ couple, mix, analyze });
+  S.JetDwell = Object.freeze({ couple, mix, analyze, envelope });
 })(globalThis.HWMStudio);
