@@ -128,17 +128,20 @@ def pack(values):
 
 
 def density(path, atoms):
+    return local_density(path, [a[2:5] for a in atoms], (216, 100, 72), 2.3, 0.4)
+
+
+def local_density(path, coordinates, expected_shape, radius, step):
+    """Sample orthogonal Å coordinates in the archived map with a local distance mask."""
     import gemmi
     import numpy as np
 
     m = gemmi.read_ccp4_map(str(path))
     m.setup(float("nan"), gemmi.MapSetup.Full)
     sigma = m.header_float(55)
-    if m.grid.shape != (216, 100, 72) or abs(float(m.grid.array.std(dtype=np.float64)) - sigma) > 1e-6:
+    if m.grid.shape != expected_shape or abs(float(m.grid.array.std(dtype=np.float64)) - sigma) > 1e-6:
         raise ValueError("Unexpected CCP4 scale or map extent")
-    xyz = np.array([a[2:5] for a in atoms])
-    radius = 2.3
-    step = 0.4
+    xyz = np.array(coordinates)
     origin = np.floor((xyz.min(axis=0) - radius) / step) * step
     shape = np.ceil((xyz.max(axis=0) + radius - origin) / step).astype(int) + 1
     # x varies fastest. Mark unavailable samples explicitly. Do not close a
