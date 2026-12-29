@@ -22,6 +22,7 @@
     zoom: 1,
     focus: 0,
     selected: -1,
+    fine: true,
     layer: 'stream',
     opacity: 0.32,
   });
@@ -54,18 +55,27 @@
   }
   function create(host, canvas, redraw, extra = {}) {
     const dots = S.ExpirationTracers.create(canvas);
-    const scene = D.create(host, redraw, { softwareMotion: true, motionPixels: 101000, ...extra });
+    const scene = D.create(host, redraw, { softwareMotion: 'auto', motionPixels: 101000, ...extra });
     let result = null,
       disposed = false;
     function draw(series, t, view, moving = false) {
       if (disposed) return;
       const { sample, prior, remaining, volume } = frame(series, t);
       const { state, stream, extent } = settings(view, volume);
+      const tracked = view.track && stream && dots.node(view.focus);
+      if (tracked && result) {
+        const L = S.Lung,
+          f = new Float32Array(4),
+          { cal } = result;
+        L.field(cal.a, tracked.x, tracked.y, tracked.z, f);
+        state.origin = [0, 0, 0];
+        L.point(tracked.x, tracked.y, tracked.z, f, 0, L.frame(cal, volume), state.origin);
+      }
       const render = scene.draw([state], view, extent, moving);
       if (!render) return;
       let m;
       if (stream) {
-        m = dots.draw(render, volume, sample, view.selected, view.focus, moving);
+        m = dots.draw(render, volume, sample, view.selected, view.focus, moving, !!view.fine);
       } else dots.clear();
       const focus = stream && view.focus > 0 ? dots.node(view.focus) : null;
       result = {

@@ -130,6 +130,16 @@ def build(folder, download=False):
     return PREFACE + json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + ");\n"
 
 
+SCRIPT = FILE.with_name("hwm_expiration_python.js")
+
+
+def script_asset():
+    code = (study.HERE / "expiration_predict.py").read_text(encoding="utf8")
+    return "// Generated download. The browser never executes this Python source.\n" + (
+        "globalThis.HWMStudio.ExpirationPython = " + json.dumps(code, ensure_ascii=False) + ";\n"
+    )
+
+
 def load():
     src = FILE.read_text(encoding="utf8")
     return json.loads(src.removeprefix(PREFACE).removesuffix(");\n"))
@@ -144,10 +154,11 @@ def main():
     m.add_argument("--check", action="store_true")
     args = parser.parse_args()
     content = build(args.folder, args.download)
-    if args.write:
-        FILE.write_text(content, encoding="utf8")
-    elif FILE.read_text(encoding="utf8") != content:
-        raise SystemExit("Expiration aggregate asset differs")
+    for dest, value in [(FILE, content), (SCRIPT, script_asset())]:
+        if args.write:
+            dest.write_text(value, encoding="utf8")
+        elif dest.read_text(encoding="utf8") != value:
+            raise SystemExit("Expiration asset differs " + dest.name)
     print(FILE.name, len(content), "characters")
 
 

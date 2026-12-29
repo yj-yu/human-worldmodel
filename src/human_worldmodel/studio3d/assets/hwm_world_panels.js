@@ -892,6 +892,12 @@
         show(k, t('소장 융모와 흡수', 'Intestinal villi and uptake'), S.AbsorptionLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-absorption-dialog');
         studyViewer = S.AbsorptionLab.create(dialog, l, st, opts);
+      } else if (/^expiration(?:-edit|-train|-study)?-lab$/.test(k)) {
+        show(k, t('날숨과 기관지', 'Expiration and airways'), S.ExpirationLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'xp-dialog');
+        studyViewer = S.ExpirationLab.create(dialog.querySelector('#w-expiration'), l, {
+          save, start: { tab: k === 'expiration-lab' ? 'edit' : k.split('-')[1], text: data?.text },
+        });
       } else if (/^projection(?:-\w+)?-lab$/.test(k)) {
         show(k, t('전신 투과', 'Body projection'), S.ProjectionLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'pj-dialog');

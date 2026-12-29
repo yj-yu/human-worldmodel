@@ -1,0 +1,52 @@
+[
+  {
+    "segments": 2504,
+    "tips": 1219,
+    "connections": 47,
+    "startsAtReferenceTips": 21,
+    "boundaryCrossings": 0,
+    "longestMM": 14.0057,
+    "medianAngle": 29.977,
+    "largestAngle": 80.9749
+  },
+  {
+    "segments": 910,
+    "tips": 440,
+    "connections": 23,
+    "startsAtReferenceTips": 8,
+    "boundaryCrossings": 0,
+    "longestMM": 14.0026,
+    "medianAngle": 29.7442,
+    "largestAngle": 81.003
+  },
+  {
+    "segments": 1974,
+    "tips": 968,
+    "connections": 58,
+    "startsAtReferenceTips": 22,
+    "boundaryCrossings": 0,
+    "longestMM": 14.0043,
+    "medianAngle": 29.8785,
+    "largestAngle": 81.1338
+  },
+  {
+    "segments": 2288,
+    "tips": 1121,
+    "connections": 59,
+    "startsAtReferenceTips": 20,
+    "boundaryCrossings": 0,
+    "longestMM": 14.006,
+    "medianAngle": 29.0105,
+    "largestAngle": 81.0301
+  },
+  {
+    "segments": 2484,
+    "tips": 1218,
+    "connections": 77,
+    "startsAtReferenceTips": 20,
+    "boundaryCrossings": 0,
+    "longestMM": 14.0048,
+    "medianAngle": 29.5523,
+    "largestAngle": 81.0599
+  }
+]

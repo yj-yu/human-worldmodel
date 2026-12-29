@@ -211,6 +211,9 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     for suffix in ("geometry", "physics", "scan", "pixels", "pipeline", "model", "markup",
                    "drawing", "input", "files", "read", "lab"):
         assert sources[f"hwm_projection_{suffix}.js"] == "hwm_micro_geometry.js"
+    for name in ("lung_model", "lung_render", "breath_data", "airway_data", "airway_distal_data",
+                 "airway_routes", "expiration_data", "expiration_model", "expiration_scene", "expiration_lab"):
+        assert sources[f"hwm_{name}.js"] == "hwm_micro_geometry.js"
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
                  "hwm_sole_data.js", "hwm_sole_predict_data.js", "hwm_sway_tasks.js"):
@@ -5660,6 +5663,134 @@ def test_liver_sites_micrographs_and_protein_edits_preserve_meals_and_specimens(
               });
         }""")
     assert not requests
+
+
+def test_expiration_keeps_one_clock_and_exports_the_edited_fit(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1240, "height": 874})
+    page.goto(base + "#world/expiration", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=65000)
+    root = page.locator("#w-expiration")
+    stats = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def attr(k):
+        return root.get_attribute("data-" + k)
+
+    def ready():
+        page.wait_for_selector('#w-expiration[data-pending="false"]')
+
+    def press(k):
+        root.locator(f'[data-xp="{k}"]').click()
+
+    def close():
+        page.press("#xp-screen", "Escape")
+        page.wait_for_selector("#w-expiration", state="detached")
+
+    def export(k):
+        with page.expect_download() as saved:
+            press(k)
+        return saved.value.path().read_bytes()
+
+    def slider(name, n):
+        page.locator("#xp-" + name).evaluate("""(r, n)=>{
+            r.value = n;
+            for (const k of ['input','change']) r.dispatchEvent(new Event(k,{bubbles:true}));
+        }""", n)
+        ready()
+
+    ready()
+    original = page.evaluate(stats + ".minute")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+    assert (attr("method"), attr("source"), attr("layer")) == ("joint", "group", "stream")
+    assert int(attr("markers")) > 100 and attr("forecast") == "false"
+    assert float(attr("end")) == pytest.approx(float(attr("first")) + float(attr("last")))
+    assert page.locator("#xp-time").bounding_box()["width"] > 300
+    press("tab-route")
+    press("other")
+    ready()
+    assert int(attr("node")) >= 2010 and page.is_visible("#xp-inspector")
+    assert sum(float(page.inner_text(f"#xp-share-{i}").split()[0]) for i in range(5)) == pytest.approx(
+        float(attr("flow")), abs=0.003
+    )
+    press("fine")
+    ready()
+    assert attr("route") == attr("fine") == "false"
+    press("layer-separate")
+    press("lobe-1")
+    ready()
+    assert attr("selected") == "1" and attr("markers") == "0"
+    press("layer-stream")
+    press("lobe-1")
+    press("fine")
+    press("tab-edit")
+    page.fill("#xp-prompt", "강제 날숨, 직전 3.1 L 이번 3.45 L")
+    page.press("#xp-prompt", "Enter")
+    ready()
+    assert page.inner_text("#xp-total") == "4.251" and attr("source") == "mixed"
+    total = float(attr("end"))
+    slider("shape", 66)
+    assert float(attr("first")) == pytest.approx(3.45) and float(attr("end")) != pytest.approx(total)
+    total = float(attr("end"))
+    press("next")
+    ready()
+    assert (attr("source"), attr("step")) == ("forecast", "3")
+    assert float(attr("baseline")) == pytest.approx(total)
+    press("numbers")
+    page.fill('[data-ml="2"]', "512")
+    page.press('[data-ml="2"]', "Enter")
+    ready()
+    assert page.inner_text("#xp-bar2") == "512"
+    press("tab-train")
+    page.select_option("#xp-lambda", "0.1")
+    press("fit")
+    ready()
+    assert attr("edited") == "true"
+    press("flow")
+    slider("time", 3100)
+    assert attr("forecast") == "true" and float(attr("time")) == pytest.approx(3.1)
+    payload = json.loads(export("model"))
+    example = payload["demo"]
+    assert example["config"]["penalty"] == {"joint": 0.1}
+    assert example["inputs"]["x"][2] == 0.512
+    assert example["method"] == "joint" and example["source"] == "forecast"
+    assert export("python") == (Path(__file__).parents[1] / "tools/evidence/expiration_predict.py").read_bytes()
+    from tools.evidence.expiration_predict import predict
+
+    answer = predict(payload, example["inputs"], example["method"], example["config"])
+    rows = list(csv.DictReader(io.StringIO(export("csv").decode())))
+    assert len(rows) == 61 and rows[10]["segment"] == "input" and rows[11]["segment"] == "forecast"
+    assert [float(r["additional_L"]) for r in rows[11:]] == pytest.approx(answer, abs=1e-8)
+    assert float(rows[31]["expired_L"]) == pytest.approx(float(attr("volume")))
+    assert float(rows[32]["mean_flow_L_s"]) == pytest.approx(float(attr("flow")), abs=1e-8)
+    png = export("png")
+    assert png.startswith(b"\x89PNG\r\n\x1a\n") and int.from_bytes(png[16:20], "big") == 1720
+    press("tab-study")
+    press("test-replay")
+    ready()
+    assert attr("method") == "replay" and attr("edited") == "false"
+    assert float(attr("last")) == pytest.approx(example["inputs"]["priorY"][-1])
+    page.set_viewport_size({"width": 320, "height": 568})
+    ready()
+    assert root.evaluate("""e=>[e,...e.querySelectorAll('.xp-head,.xp-body,.xp-tools,.xp-play,.xp-side')]
+          .every(b=>b.scrollWidth<=b.clientWidth+2)""")
+    assert root.evaluate("""e=>e.querySelector('.xp-play').getBoundingClientRect().bottom
+                                <=e.querySelector('.xp-read').getBoundingClientRect().top+1""")
+    close()
+    assert page.evaluate(stats + ".minute") == original
+    page.set_viewport_size({"width": 1120, "height": 792})
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "forced expiration previous 3100 mL now 3.45 L")
+    page.press("#w-prompt", "Enter")
+    ready()
+    assert page.inner_text("#xp-total") == "4.251"
+    assert page.evaluate(stats + ".minute") == original
+    assert not requests
+    close()
 
 
 def test_projection_uses_one_pose_for_ray_cut_and_void_comparison(staged_page):

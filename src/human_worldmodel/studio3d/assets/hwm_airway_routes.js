@@ -37,19 +37,60 @@
     }
     return nodes;
   }
-  function prepare(cal) {
+  // Optional volume-filling illustration. Its indices follow all 2,010
+  // reference points. The parent asset remains immutable and usable alone.
+  function extend(nodes) {
+    const d = S.AirwayDistalData;
+    const binary = atob(d.tree),
+      v = new DataView(Uint8Array.from(binary, (c) => c.charCodeAt(0)).buffer);
+    if (d.parents !== nodes.length || binary.length !== 8 * d.sizes.reduce((a, b) => a + b, 0))
+      throw Error('Distal size');
+    let offset = 0;
+    const read = () => {
+      const a = v.getInt16(offset, true);
+      offset += 2;
+      return a;
+    };
+    d.sizes.forEach((count, lobe) => {
+      for (let i = 0; i < count; i++) {
+        const id = nodes.length,
+          up = read();
+        if (up < 1 || up >= id) throw Error('Invalid branch');
+        nodes[up].lobe = -1;
+        nodes.push({
+          id,
+          up,
+          x: read() / 100,
+          y: d.y + read() / 100,
+          z: read() / 100,
+          r: 0,
+          lobe,
+          weight: 0,
+          cost: 0,
+          distance: 0,
+          branchCount: 0,
+          mask: 0,
+        });
+      }
+    });
+  }
+  function prepare(cal, fine = false) {
     if (cal.mode !== 'free' || cal.shares.length !== 5) throw Error('Use the neutral display frame');
-    const nodes = unpack(),
-      fields = new Float32Array(nodes.length * 4);
+    const nodes = unpack();
+    if (fine) extend(nodes);
+    const counts = [0, 0, 0, 0, 0];
+    for (const a of nodes) if (a.lobe >= 0) counts[a.lobe]++;
+    const fields = new Float32Array(nodes.length * 4);
     for (let i = nodes.length - 1; i >= 0; i--) {
       const a = nodes[i];
       L.field(cal.a, a.x, a.y, a.z, fields, 4 * i);
       if (a.lobe >= 0) {
         a.mask = 1 << a.lobe;
-        a.weight = cal.shares[a.lobe] / D.counts[a.lobe];
+        a.weight = cal.shares[a.lobe] / counts[a.lobe];
         a.branchCount = 1;
       }
       if (!a.mask || !(a.weight > 0)) throw Error('Disconnected airway');
+      if (i >= D.nodes) a.r = 0.225 * Math.cbrt(a.branchCount);
       if (a.up >= 0) {
         const b = nodes[a.up];
         b.mask |= a.mask;
@@ -66,7 +107,8 @@
       a.distance = b.distance + d;
       // Frustum in mm³, scaled by the share routed through the child.
       // Cost is cumulative whole-tree volume for the tracer animation.
-      const dv = (Math.PI * d * (a.r * a.r + b.r * b.r + a.r * b.r)) / 3e6;
+      const r = a.id >= D.nodes ? Math.min(b.r, a.r * 1.5) : b.r;
+      const dv = (Math.PI * d * (a.r * a.r + r * r + a.r * r)) / 3e6;
       a.cost = b.cost + dv / a.weight;
     }
     let total = 0,
@@ -79,7 +121,7 @@
       limit = Math.max(limit, tip.cost);
       paths.push({ ids, cdf: total, tip });
     }
-    return { nodes, paths, fields, cal, limit };
+    return { nodes, paths, fields, cal, limit, counts, fine };
   }
   // Use the same material coordinates, stretch, camera and origin as the mesh.
   // A projected coordinate has a third (camera-depth) component even in Canvas 2D.
@@ -87,7 +129,7 @@
     const { nodes, fields } = tree;
     const f = L.frame(cal, volume),
       q = [0, 0, 0],
-      p = out || new Float32Array(nodes.length * 3);
+      p = out?.length === nodes.length * 3 ? out : new Float32Array(nodes.length * 3);
     const { m, width, height, scale } = cam;
     for (let i = 0, j = 0; i < nodes.length; i++, j += 3) {
       const a = nodes[i];

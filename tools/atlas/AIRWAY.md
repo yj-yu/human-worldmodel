@@ -19,12 +19,33 @@ The independent variable of the animation is expired volume. The first second of
 - Space successive markers 0.00042 L apart on this display coordinate and assign their routes by a deterministic weighted sequence. Advance the coordinate at 1/50 of the cumulative expired volume. Scaling slows the moving cue. No individual dot represents a measured parcel of gas. The projected glow can be wider than a small branch and remains visible through tissue. The centerline check applies to the 3D coordinates.
 - The illustration normalizes cumulative volume by the larger six-second total of the two displayed trials. It drives a geometric excursion of up to 2,100 mL on the template, clipped at its endpoints. This preserves relative motion while the chart and downloads retain actual model units. The scene is neither a computational fluid dynamics solution nor a measure of lung capacity.
 
+## Small branches inside each lobe
+
+**Fine model** adds hypothetical airways. It starts at 264 points on the reference paths, including all 91 display ends. The [volume-filling generator](airway_distal.py) places targets on a reproducible jittered 7.45 mm lattice inside both resolutions of each lobe. It favors nearby airways pointing toward the targets. It then splits transverse target clouds along a principal axis, advances toward their centers and recursively repeats. A short fan at a fissure can preserve a connection when the initial straight extension leaves the lobe. The code prunes failed paths and checks the serialized coordinates again. For drawing, a distal display radius is 0.225 mm times the cube root of the number of descendant tips. At the proximal end of a fine segment its display radius is limited to 1.5 times the distal radius. Branch timing uses the same assumed lobar shares divided across the new tips.
+
+| Lobe | Attachment points | New segments | New tips | Centerline boundary crossings |
+| --- | ---: | ---: | ---: | ---: |
+| Right upper | 47 | 2,504 | 1,219 | 0 |
+| Right middle | 23 | 910 | 440 | 0 |
+| Right lower | 58 | 1,974 | 968 | 0 |
+| Left upper | 59 | 2,288 | 1,121 | 0 |
+| Left lower | 77 | 2,484 | 1,218 | 0 |
+
+The [geometric checks](airway_distal_check.json) test containment and intersections of the line segments with the two reference lobe surfaces, and forward angles relative to the parent. The counts apply to the reference position. They say nothing about wall clearance, branch-to-branch or vascular collisions, airflow resistance or real terminal counts. Toggle **Fine model** off to return to the 91 display ends. The thin colored segments and the original bronchial surface have different origins.
+
+The following published abstracts informed the choice and the limits of the illustration. Our rule set and the resulting counts are specific to this viewer.
+
+- [Kitaoka, Takaki & Suki, 1999](https://doi.org/10.1152/jappl.1999.87.6.2207) describe 3D branching in terms of the volume supplied.
+- [Tawhai et al., 2004](https://doi.org/10.1152/japplphysiol.00520.2004) extend observed conducting-airway geometry with a volume-filling method.
+- [Abadi et al., 2018](https://doi.org/10.1109/tmi.2017.2769640) address airways and arterial and venous structures together. Their results do not establish vascular clearance for this overlay.
+
 ## Regeneration
 
 Python 3.12, NumPy, SciPy and Node are sufficient. The builder does not download any clinical material. Use the same SciPy release when reproducing shortest-path ties. The checked asset used SciPy 1.18.1. Runtime drawing uses JavaScript. The [offline predictor](../evidence/expiration_predict.py) requires only the Python standard library.
 
 ```sh
 python -m tools.atlas.airway_routes --check
+python -m tools.atlas.airway_distal --check
 python -m tools.evidence.expiration_browser "$HWM_SPX" --check
 python -m pytest -q tests/test_expiration.py tests/test_expiration_browser.py
 node tests/airway_routes.cjs

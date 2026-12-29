@@ -24,6 +24,41 @@
     ctx.fillRect(0, 0, 48, 48);
     return image;
   }
+  // Fine branches are tinted outlines, so the extrapolated geometry is easy
+  // to distinguish from the opaque reference bronchi even while zoomed in.
+  function detail(ctx, tree, p, zoom, px, selected, moving) {
+    const { nodes } = tree;
+    const plans = Array.from({ length: 45 }, () => []);
+    for (let i = S.AirwayData.nodes; i < nodes.length; i++) {
+      const a = nodes[i];
+      if (selected >= 0 && !(a.mask & (1 << selected))) continue;
+      const lobe = 31 - Math.clz32(a.mask),
+        r = a.r;
+      const bin = r > 0.66 ? 2 : r > 0.32 ? 1 : 0;
+      const depth = p[3 * i + 2] < -30 ? 0 : p[3 * i + 2] > 30 ? 2 : 1;
+      plans[lobe + 5 * bin + 15 * depth].push(i);
+    }
+    ctx.lineJoin = ctx.lineCap = 'round';
+    for (let k = 0; k < plans.length; k++) {
+      const ids = plans[k];
+      if (!ids.length) continue;
+      const lod = Math.floor(k / 5) % 3,
+        depth = Math.floor(k / 15);
+      const thick = [0.29, 0.58, 1.01][lod];
+      ctx.lineWidth = Math.max(0.48, thick * zoom) * px;
+      ctx.strokeStyle = ink[k % 5];
+      ctx.globalAlpha = (0.17 + lod * 0.082 + depth * 0.095) * (selected < 0 ? 0.93 : 1.4);
+      ctx.beginPath();
+      for (const i of ids) {
+        const a = nodes[i],
+          j = a.up * 3;
+        ctx.moveTo(p[j], p[j + 1]);
+        ctx.lineTo(p[3 * i], p[3 * i + 1]);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
   function create(canvas) {
     const ctx = canvas.getContext('2d');
     let dots,
@@ -32,14 +67,15 @@
       camera,
       dpr = 1,
       active = -1;
-    const cache = new WeakMap();
+    const cache = [new WeakMap(), new WeakMap()];
     function clear() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       scene = null;
     }
-    function draw({ cam, calibration, origin }, volume, sample, selected, focus, moving, glow = true) {
-      if (!cache.has(calibration)) cache.set(calibration, R.prepare(calibration));
-      const tree = (scene = cache.get(calibration)),
+    function draw({ cam, calibration, origin }, volume, sample, selected, focus, moving, fine = false) {
+      const bank = cache[Number(fine)];
+      if (!bank.has(calibration)) bank.set(calibration, R.prepare(calibration, fine));
+      const tree = (scene = bank.get(calibration)),
         { nodes } = tree;
       const p = (coords = R.project(tree, calibration, volume, cam, origin, coords));
       camera = cam;
@@ -63,11 +99,12 @@
       const color = selected < 0 ? '#51fdeb' : ink[selected];
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
-      if (glow) {
+      if (fine) detail(ctx, tree, p, zoom, px, selected, moving);
+      {
         ctx.lineWidth = 0.65 * px;
         ctx.strokeStyle = color + (selected < 0 ? '37' : '70');
         ctx.beginPath();
-        for (let i = 1; i < nodes.length; i++) {
+        for (let i = 1; i < S.AirwayData.nodes; i++) {
           const a = nodes[i];
           if (selected >= 0 && !(a.mask & (1 << selected))) continue;
           ctx.moveTo(p[a.up * 3], p[a.up * 3 + 1]);
@@ -76,7 +113,7 @@
         ctx.stroke();
       }
       let anchor = null;
-      if (focus > 0) {
+      if (focus > 0 && focus < nodes.length) {
         const list = R.branch(tree, focus);
         const i = focus * 3,
           x = p[i],
@@ -105,21 +142,20 @@
       const trails = [];
       const elapsed = sample.volume,
         flow = sample.flow;
-      if (glow)
-        R.markers(tree, elapsed, selected, (path, d, hit, i) => {
-          const { a, b, t } = hit,
-            j = a * 3,
-            k = b * 3;
-          const x = p[j] + (p[k] - p[j]) * t,
-            y = p[j + 1] + (p[k + 1] - p[j + 1]) * t;
-          if (x < -20 || x > cam.width + 20 || y < -20 || y > cam.height + 20) return;
-          const depth = p[j + 2] + (p[k + 2] - p[j + 2]) * t;
-          const radius = nodes[a].r + (nodes[b].r - nodes[a].r) * t;
-          const size = clamp((0.86 + 0.14 * radius) * Math.sqrt(zoom), 0.95, 4.1) * px;
-          const strength = clamp(0.65 + depth / 450, 0.3, 0.96);
-          const phase = 1 - (i % 5) * 0.061;
-          trails.push({ x, y, d, hit, path, size, strength: strength * phase });
-        });
+      R.markers(tree, elapsed, selected, (path, d, hit, i) => {
+        const { a, b, t } = hit,
+          j = a * 3,
+          k = b * 3;
+        const x = p[j] + (p[k] - p[j]) * t,
+          y = p[j + 1] + (p[k + 1] - p[j + 1]) * t;
+        if (x < -20 || x > cam.width + 20 || y < -20 || y > cam.height + 20) return;
+        const depth = p[j + 2] + (p[k + 2] - p[j + 2]) * t;
+        const radius = nodes[a].r + (nodes[b].r - nodes[a].r) * t;
+        const size = clamp((0.86 + 0.14 * radius) * Math.sqrt(zoom), 0.95, 4.1) * px;
+        const strength = clamp(0.65 + depth / 450, 0.3, 0.96);
+        const phase = 1 - (i % 5) * 0.061;
+        trails.push({ x, y, d, hit, path, size, strength: strength * phase });
+      });
       ctx.globalCompositeOperation = 'lighter';
       const sign = flow >= 0 ? 1 : -1;
       const abs = Math.abs(flow);

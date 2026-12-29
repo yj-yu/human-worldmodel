@@ -51,7 +51,7 @@ def crossings(lines, vertices, f):
     radius = np.linalg.norm(vertices[f] - center[:, None, :], axis=-1).max(axis=1)
     up = lines[:, 0].astype(int)
     last = lines[:, 1:4]
-    first = last[np.maximum(up, 0)]
+    first = last[np.where(up < 0, np.arange(len(up)), up)]
     mid = (first + last) * 0.5
     distance = np.linalg.norm(first - mid, axis=1)
     bins = cKDTree(mid).query_ball_point(center, radius + distance.max())

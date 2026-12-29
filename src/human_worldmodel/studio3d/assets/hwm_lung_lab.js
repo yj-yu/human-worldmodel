@@ -80,7 +80,8 @@
    </div>
    <div id="lung-measures"></div>
    <div id="lung-warning" hidden></div>
-   <div id="lung-return">${btn('lung-time', t('이 시점 전신에서 보기', 'View this minute on body'), icon('cube', 16) + t('전신에서 보기', 'View on body') + icon('right', 15), '')}</div>
+   <div id="lung-return">
+    ${btn('expiration-lab', t('날숨 예측과 기관지 경로', 'Trace airflow and forecast an expiration'), icon('lungs', 16) + t('날숨과 기관지', 'Airway flow') + icon('right', 15), '')}${btn('lung-time', t('이 시점 전신에서 보기', 'View this minute on body'), icon('cube', 16) + t('전신에서 보기', 'View on body') + icon('right', 15), '')}</div>
    <section class="lung-parts">
     <h3>${t('다섯 폐엽', 'Five lung lobes')}${button('all', t('선택 해제', 'Clear selection'), t('전체', 'All'))}</h3>
     <div id="lung-parts"></div>

@@ -41,7 +41,7 @@ def decode(raw):
     return points[:, :5], points[:, 5].astype(int)
 
 
-def build(folder):
+def export(folder):
     subprocess.run(["node", HERE / "airway_export.cjs", folder], check=True)
 
     def read(i, key="base"):
@@ -49,6 +49,11 @@ def build(folder):
         f = np.fromfile(folder / f"{i}-{key}.f", "<u4").astype(np.int32).reshape((-1, 3))
         return v, f
 
+    return read
+
+
+def build(folder):
+    read = export(folder)
     lines, labels, pruned = prepare(bronchial_tree(*read(6)), read, trunk(*read(5)))
     codes = encode(lines, labels)
     wire, ends = decode(codes)

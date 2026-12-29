@@ -84,7 +84,9 @@
       for (let j = i + 1; j < n; j++) for (let t = 0; t < 50; t++) out[i][t] -= l[j][i] * out[j][t];
       for (let t = 0; t < 50; t++) out[i][t] /= l[i][i];
     }
-    return { kind, lambda, slopes: out };
+    const fit = { kind, lambda, slopes: out };
+    cache.set(kind, fit);
+    return fit;
   }
   const cache = new Map();
   function estimate(kind, config, x, priorX, priorY) {
@@ -93,7 +95,6 @@
     let fit = cache.get(kind);
     if (!fit || fit.lambda !== lambda) {
       fit = train(kind, lambda);
-      cache.set(kind, fit);
     }
     const a = features(kind, x, priorX, priorY),
       y = row.bias.slice();

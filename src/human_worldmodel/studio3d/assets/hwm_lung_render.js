@@ -565,7 +565,7 @@ void main(){
       disposed = false;
     let source = S.AtlasRenderer.pulmonaryStudy(true);
     const models = [];
-    let motion, small, active, target;
+    let motion, small, active, target, softwareMotion;
     const geometry = (low) => (models[Number(low)] ??= L.model(low, source));
     function attach(force) {
       motion = small = null;
@@ -596,6 +596,11 @@ void main(){
         );
       } else engine = software(node, options.pulses);
       cpu = !gl;
+      softwareMotion = options.softwareMotion;
+      if (gl && softwareMotion === 'auto') {
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        softwareMotion = !!ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+      }
       active = engine;
       target = canvas = node;
       host.dataset.backend = cpu ? 'cpu' : 'gl';
@@ -607,7 +612,7 @@ void main(){
       const low = cpu || moving || !!source.refine;
       host.dataset.quality = low ? 'motion' : 'full';
       const model = geometry(low);
-      const preview = moving && !cpu && options.softwareMotion;
+      const preview = moving && !cpu && softwareMotion;
       if (preview && !small) {
         small = canvas.cloneNode(false);
         motion = software(small, options.pulses);

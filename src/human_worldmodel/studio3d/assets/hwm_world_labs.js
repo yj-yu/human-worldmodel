@@ -124,7 +124,7 @@
       color: '#8ce4c6',
     },
   ];
-  const lab = (id) => /^projection(?:-\w+)?-lab$/.test(id) || /^brain-(?:time|sequence)(?:-edit|-study)?-lab$/.test(id) || /^brain-motor(?:-[0-4]|-study)?-lab$/.test(id) || ['brain-lab', 'brain-slice-lab', 'brain-study-lab'].includes(id) || id === 'glut3-lab' || id === 'plasma-lab' || id === 'liquid-lab' || id === 'absorption-lab' || id === 'rhythm-lab' || id === 'timeline-lab' || id === 'intake-lab' || id === 'wrist-forecast' || id === 'wrist-lab' || id === 'prior-lab' || id === 'challenge-lab' || id === 'observer-lab' || id === 'humet-lab' || id === 'breaks-lab' || items.some((entry) => entry.id === id);
+  const lab = (id) => /^expiration(?:-edit|-train|-study)?-lab$/.test(id) || /^projection(?:-\w+)?-lab$/.test(id) || /^brain-(?:time|sequence)(?:-edit|-study)?-lab$/.test(id) || /^brain-motor(?:-[0-4]|-study)?-lab$/.test(id) || ['brain-lab', 'brain-slice-lab', 'brain-study-lab'].includes(id) || id === 'glut3-lab' || id === 'plasma-lab' || id === 'liquid-lab' || id === 'absorption-lab' || id === 'rhythm-lab' || id === 'timeline-lab' || id === 'intake-lab' || id === 'wrist-forecast' || id === 'wrist-lab' || id === 'prior-lab' || id === 'challenge-lab' || id === 'observer-lab' || id === 'humet-lab' || id === 'breaks-lab' || items.some((entry) => entry.id === id);
   const image = ({ id }) => `<img alt="" draggable="false" src="${S.LabArt[id]}" />`;
   function links(t, at) {
     return `<div class="w-lab-links wl-${at}">${items
@@ -186,6 +186,7 @@
      ${V.btn('rhythm-lab', t('걸음과 호흡 (Shift+B)', 'Walking and breathing (Shift+B)'), V.icon('lungs',15)+t('걸음과 호흡','Walk & breathe')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+B"')}
      ${V.btn('timeline-lab', t('상태 갱신과 두 시간 예측 (Shift+P)', 'State updates and forecasts (Shift+P)'), V.icon('pulse',15)+t('상태 갱신','State updates')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+P"')}
      ${V.btn('liquid-lab',t('두 속도의 순서와 혈당 예측','Compare two orders of transport'),V.icon('stomach',15)+t('위와 소장 학습','Fit liquid rates')+V.icon('more',13),'w-inline')}
+     ${V.btn('expiration-lab',t('강제 날숨과 기관지 안의 공기 흐름','Forced expiration and airflow'),V.icon('lungs',15)+t('날숨과 기관지','Airway flow')+V.icon('more',13),'w-inline')}
      ${V.btn('projection-lab',t('인체를 통과하는 광선과 단면','Transmission and sections'),V.icon('pair',15)+t('전신 투과','Body projection')+V.icon('more',13),'w-inline')}
      ${V.btn('brain-sequence-lab',t('손과 발의 좌우 동작과 신호','Hand and foot laterality'),V.icon('play',15)+t('좌우 운동','Movement lab'))}
      ${V.btn('brain-time-lab',t('운동 지시와 뇌 신호 재생','Replay motor cues and BOLD'),V.icon('play',15)+t('운동 신호','Motor signals')+V.icon('more',13),'w-inline')}

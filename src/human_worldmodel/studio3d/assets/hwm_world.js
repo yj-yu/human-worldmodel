@@ -1037,6 +1037,10 @@
     ['state', ['hv-open','hv-vessels'], '간혈류|간혈관|간소엽혈관|간의혈관|문맥가지|간소엽문맥|hepatic vessels|portal triad|portal branch|liver blood flow'],
     ['state', ['hv-open','hv-sinusoid'], '간굴모세혈관|굴모세혈관|간굴혈관|간미세혈관|간유동혈|sinusoid|liver sinusoid|hepatic sinusoid'],
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
+    ['state', ['expiration-lab'], '강제날숨|날숨실험|날숨예측|날숨과기관지|기관지기류|forced expiration|spirometry|airway flow'],
+    ['state', ['expiration-edit-lab'], '날숨편집|날숨입력|edit expiration'],
+    ['state', ['expiration-train-lab'], '날숨학습|날숨훈련|train expiration model'],
+    ['state', ['expiration-study-lab'], '날숨검증|날숨논문|expiration study'],
     ['state', ['projection-lab'], '전신투과|투과|투과보기|전신투과보기|인체투과|엑스레이|전신엑스레이|방사선투영|projection|body projection|body xray|body x-ray|xray|x-ray|synthetic xray'],
     ['state', ['projection-head-lab'], '머리투과|두부투과|두개골투과|머리엑스레이|head projection|skull projection|head x-ray'],
     ['state', ['projection-chest-lab'], '흉부투과|가슴투과|폐투과|흉부엑스레이|chest projection|chest x-ray|lung projection'],
@@ -1214,7 +1218,8 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
       const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['projection-lab', 'projection-head-lab', 'projection-chest-lab', 'projection-abdomen-lab', 'projection-pelvis-lab', 'projection-hand-lab', 'projection-knees-lab', 'projection-feet-lab',
+      const bare = ['expiration-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
+        'projection-lab', 'projection-head-lab', 'projection-chest-lab', 'projection-abdomen-lab', 'projection-pelvis-lab', 'projection-hand-lab', 'projection-knees-lab', 'projection-feet-lab',
         'brain-sequence-lab', 'brain-sequence-edit-lab', 'brain-sequence-study-lab',
         'brain-time-lab', 'brain-time-study-lab', 'brain-time-edit-lab',
         'brain-motor-lab', 'brain-motor-study-lab', 'brain-motor-0-lab', 'brain-motor-1-lab', 'brain-motor-2-lab', 'brain-motor-3-lab', 'brain-motor-4-lab',
@@ -1982,6 +1987,11 @@
         message('');
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
+      }
+      if (!useDemo && S.ExpirationInput?.recognizes(text)) {
+        if (updateTimer) compute(false, true);
+        message('');
+        return panels.open('expiration-lab', { text: text.trim() });
       }
       const lateral = !useDemo && text.trim().match(/^(?:(?:좌우\s*(?:운동|동작)(?:\s*실험)?|(?:edit )?motor (?:order|sequence))[\s:：]+)?((?:왼\s*[손발]|오른\s*[손발]|혀|(?:left|right)[\s-]*(?:hand|foot|fingers|toes)|tongue).+)$/is);
       if (lateral && S.MotorSequence?.parse(lateral[1]).blocks) {
@@ -3747,6 +3757,10 @@
       ['#world/pathway', ['pathway-lab']],
       ['#world/absorption', ['absorption-lab']],
       ['#world/liquid-order', ['liquid-lab']],
+      ['#world/expiration', ['expiration-lab']],
+      ['#world/expiration/edit', ['expiration-edit-lab']],
+      ['#world/expiration/train', ['expiration-train-lab']],
+      ['#world/expiration/study', ['expiration-study-lab']],
       ['#world/projection', ['projection-lab']],
       ['#world/projection/head', ['projection-head-lab']],
       ['#world/projection/chest', ['projection-chest-lab']],
