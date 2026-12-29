@@ -158,6 +158,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         "hwm_void_clock.js", "hwm_void_curve_data.js",
         "hwm_jet_trigone.js", "hwm_jet_path.js", "hwm_jet_mesh.js", "hwm_jet_render.js",
         "hwm_jet_clock.js", "hwm_jet_draw.js", "hwm_jet_allocation.js", "hwm_jet_trace.js",
+        "hwm_jet_sources.js",
     }
     # Bundle stable microscopic geometry with the standalone islet array.
     # Keep these bytes out of the small code packs and the much larger
