@@ -4,6 +4,8 @@ How much of one simulated urine sample came from one meal? A meal can raise urin
 
 [Model](../../src/human_worldmodel/studio3d/assets/hwm_oral_label.js) · [test cases](../../tests/world_oral_label.cjs) · [prespecified comparison](ORAL_LABEL_PROTOCOL.md) · [scores](oral_label_summary.json) · [additional diagnostics](oral_label_scale.json) · [minute-specific bounds](ORAL_REACH.md)
 
+[Tracing a meal through bilateral pulses](JET_ORIGINS.md) extends the calculation to fractional minutes, partially received pulses and general retention weights.
+
 ## What stays fixed
 
 Use the existing [coupled renal day](RENAL_GLUCOSE.md), including basal renal replacement. Legacy days with an uncoupled sink are ineligible. Select one meal. For a timed solid meal, a time interval within the meal can be marked under the original mixed-meal emptying history. This does not identify a physical bite in an untimed meal or a particular ingredient. Never add a second dose to the event log.

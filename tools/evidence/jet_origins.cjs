@@ -1,0 +1,89 @@
+// Deterministic examples for the origin analysis. All quantities concern a
+// fictional day. The optional stream contains enough information to solve
+// the allocation problems again without using the browser algorithm.
+'use strict';
+for (const k of 'food_data foods dynamics specimen oral_label jet_clock jet_allocation jet_trace'.split(' '))
+  require('../../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js');
+const { Dynamics: D, Foods: F, Jets: J, JetTrace: T } = globalThis.HWMStudio;
+const e = D.makeEvent;
+const person = {
+  mass: 71.92,
+  height: 175,
+  hr: 57.31,
+  glucose: 88.9,
+  fitness: 44,
+  flow: 3.7,
+  renal: D.kidney(),
+};
+const detailed = process.argv.includes('--constraints');
+const clocks = [{}, { mode: 'fill', left: 37, right: 63, width: 3.8, phaseL: 20, phaseR: 80, share: 42 }];
+function emit(settings, trace, at) {
+  const q = trace.at(at),
+    hist = trace.history(q),
+    bounds = trace.bounds(q, hist);
+  const { source: s, extra } = trace.v;
+  const z = hist.strongest;
+  const top = z ? { time: z.pulse.peak, side: z.side, mg: z.marked } : null;
+  const row = {
+    ...settings,
+    ...q.target,
+    consumedMg: q.consumed,
+    recovered: q.recovered,
+    initialMg: hist.opening,
+    low: bounds.low.mg,
+    high: bounds.high.mg,
+    top,
+  };
+  if (detailed) {
+    const p = trace.plan;
+    row.proof = {
+      at,
+      opening: p.alternative.initial.mg,
+      start: s.pool[0],
+      minutes: Array.from({ length: at / 60 }, (_, j) => {
+        const i = j + 1;
+        return [s.pool[i], s.input[i] + extra, s.label[i], s.output[i] + extra, s.renal.excreted[i]];
+      }),
+      voids: p.alternative.events.filter((x) => x.at <= at).map((x) => [x.at, x.percent / 100]),
+      // Return just the formation intervals and admission times. Deliberately
+      // withhold reconstructed weights and intermediate allocation states.
+      legs: ['left', 'right'].map((k) => ({
+        share: p[k].share,
+        times: p[k].pulses.filter((x) => x.from < at).map((x) => [x.from, x.to, x.at, x.finish, x.mg]),
+      })),
+    };
+  }
+  console.log(JSON.stringify(row));
+}
+for (const grams of [30, 75, 120, 300]) {
+  const meal = e(
+    'meal',
+    0,
+    grams === 300 ? F.meal([F.entry('pie', 1, 'box')]) : { amount: grams, duration: 20, gi: 0.65 },
+  );
+  for (const wait of [30, 60, 120]) {
+    for (const prior of [false, true]) {
+      const list = [meal];
+      if (prior) list.push(e('water', 24, { amount: 500 }), e('void', 42, { amount: 60 }));
+      const minute = meal.duration + wait;
+      list.push(e('void', minute));
+      const run = D.plan(person, list, 180);
+      const audit = D.metabolism(run);
+      for (const changes of clocks) {
+        const plan = J.create(audit.renal, changes);
+        for (const exchange of [0, 5]) {
+          const spec = { grams, wait, prior, mode: plan.cfg.mode, exchange, part: 'all' };
+          emit(spec, T.create(run, plan, { exchange, audit }), minute * 60);
+          if (grams === 300 && !prior && wait === 60 && exchange === 0 && spec.mode === 'time') {
+            for (const i of [0, 11])
+              emit(
+                { ...spec, part: i === 0 ? 'first' : 'last' },
+                T.create(run, plan, { audit, from: i / 12, to: (i + 1) / 12 }),
+                minute * 60,
+              );
+          }
+        }
+      }
+    }
+  }
+}

@@ -283,7 +283,21 @@
         }
       return rows;
     }
-    return { cfg, end, source, left, right, alternative, fixed, initial, at, sweep };
+    // Observe an initially absent, passive component of the same
+    // glucose. Packet times, water and withdrawals must be identical.
+    // The signed history before the day has none of the new mark.
+    function label(integral) {
+      if (typeof integral !== 'function') throw TypeError('Missing tracer integral');
+      function marked(t) {
+        const total = through(t);
+        const mg = t <= 0 ? 0 : integral(t);
+        if (!(Number.isFinite(mg) && mg >= -1e-8 && mg <= Math.max(0, total.mg) + 1e-8))
+          throw RangeError('Tracer exceeds glucose');
+        return { ml: total.ml, mg };
+      }
+      return plan({ ...r, initialMass: 0 }, { ...source, through: marked }, cfg);
+    }
+    return { cfg, end, source, left, right, alternative, fixed, initial, at, sweep, label };
   }
   function create(renal, changes = {}) {
     return plan(renal, flux(renal), settings(changes));

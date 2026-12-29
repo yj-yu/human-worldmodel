@@ -329,6 +329,10 @@ def test_ureter_routes_clock_edits_and_collection_exports() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_jet_inputs.cjs"))], check=True, timeout=45)
 
 
+def test_meal_label_follows_fractional_arrivals_and_bounds_known_inventory() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_jet_trace.cjs"))], check=True, timeout=60)
+
+
 def test_ureter_centrelines_adapt_to_bladder_growth_at_their_wall_crossings() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_jet_path.cjs"))], check=True, timeout=60)
 

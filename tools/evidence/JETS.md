@@ -1,6 +1,6 @@
 # Two illustrative paths from formation to collection
 
-[Water balance and anatomy](WATER.md) · [Renal glucose](RENAL_GLUCOSE.md) · [Timed collections](SECOND_COLLECTION.md)
+[Water balance and anatomy](WATER.md) · [Renal glucose](RENAL_GLUCOSE.md) · [Timed collections](SECOND_COLLECTION.md) · [Glucose from one meal](JET_ORIGINS.md)
 
 The experiment reads a copy of the current world’s renal fluxes. The active
 world still admits each minute of urine and its glucose mass after the chosen
