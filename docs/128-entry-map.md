@@ -1,6 +1,6 @@
 # 검체 속 포도당이 혈액에 들어온 때
 
-[유입 지도 열기](https://yj-yu.github.io/human-worldmodel/#world/jets/map) · [한 끼 추적](127-meal-origins.md) · [계산식과 독립 검산](../tools/evidence/MEAL_TIME.md) · [사전에 정한 실험](../tools/evidence/MEAL_TIME_PROTOCOL.md)
+[연구 초안](https://yj-yu.github.io/human-worldmodel/research/origins.html) · [집계 간격에 따른 한계](../tools/evidence/MEAL_RESOLUTION.md) · [유입 지도 열기](https://yj-yu.github.io/human-worldmodel/#world/jets/map) · [한 끼 추적](127-meal-origins.md) · [계산식과 독립 검산](../tools/evidence/MEAL_TIME.md) · [사전에 정한 실험](../tools/evidence/MEAL_TIME_PROTOCOL.md)
 
 ## 1분과 한 번의 분출을 고르기
 
