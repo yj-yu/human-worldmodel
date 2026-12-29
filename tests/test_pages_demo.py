@@ -179,7 +179,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
     assert sources["hwm_urinary_data.js"] == "hwm_body_geometry.js"
     for name in ("jet_trigone", "jet_path", "jet_mesh", "jet_render", "jet_clock", "jet_draw",
-                 "jet_allocation", "jet_trace", "jet_sources"):
+                 "jet_allocation", "jet_trace", "jet_sources", "jet_journey", "jet_dwell"):
         assert sources[f"hwm_{name}.js"] == "hwm_body_geometry.js"
     for name in ("body_heart", "cardiac_motion", "lv_render", "pulse_wave", "body_tract"):
         assert sources[f"hwm_{name}.js"] == "hwm_body_geometry.js"
@@ -230,6 +230,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
                  "expiration_scores", "expiration_review", "expiration_lab", "airway_tag", "tidal_cycle",
                  "tidal_input", "tidal_markup", "tidal_plot", "tidal_read", "tidal_controls", "tidal_files"):
         assert sources[f"hwm_{name}.js"] == "hwm_micro_geometry.js"
+    for name in ("hwm_atlas_details.js", "hwm_atlas_artwork.js"):
+        assert sources[name] == "hwm_micro_geometry.js"
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
                  "hwm_sole_data.js", "hwm_sole_predict_data.js", "hwm_sway_tasks.js"):

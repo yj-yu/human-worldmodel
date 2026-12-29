@@ -158,12 +158,16 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         "hwm_void_clock.js", "hwm_void_curve_data.js",
         "hwm_jet_trigone.js", "hwm_jet_path.js", "hwm_jet_mesh.js", "hwm_jet_render.js",
         "hwm_jet_clock.js", "hwm_jet_draw.js", "hwm_jet_allocation.js", "hwm_jet_trace.js",
-        "hwm_jet_sources.js",
+        "hwm_jet_sources.js", "hwm_jet_journey.js", "hwm_jet_dwell.js",
     }
     # Bundle stable microscopic geometry with the standalone islet array.
     # Keep these bytes out of the small code packs and the much larger
     # whole-body asset. A view edit should invalidate neither geometry pack.
     micro = {
+        # These immutable reference plates and anatomy meshes share the
+        # detailed geometry cache. Moving them frees a full code request
+        # without increasing the per-pack retry limit or total bytes.
+        "hwm_atlas_details.js", "hwm_atlas_artwork.js",
         "hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js",
         "hwm_gas_mesh.js", "hwm_tubule_mesh.js", "hwm_sglt2_mesh.js", "hwm_micro_mesh.js",
         "hwm_void_mesh.js", "hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js", "hwm_liver_lens.js",

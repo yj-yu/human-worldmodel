@@ -2,7 +2,7 @@
 // fictional day. The optional stream contains enough information to solve
 // the allocation problems again without using the browser algorithm.
 'use strict';
-for (const k of 'food_data foods dynamics specimen oral_label jet_clock jet_allocation jet_trace jet_sources'.split(
+for (const k of 'food_data foods dynamics specimen oral_label jet_clock jet_allocation jet_trace jet_sources jet_journey jet_dwell'.split(
   ' ',
 ))
   require('../../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js');
@@ -18,7 +18,8 @@ const person = {
   renal: D.kidney(),
 };
 const resolution = process.argv.includes('--resolution');
-const detailed = process.argv.includes('--constraints') || resolution;
+const dwell = process.argv.includes('--dwell');
+const detailed = process.argv.includes('--constraints') || resolution || dwell;
 const clocks = [{}, { mode: 'fill', left: 37, right: 63, width: 3.8, phaseL: 20, phaseR: 80, share: 42 }];
 function emit(settings, trace, at) {
   const q = trace.at(at),
@@ -55,6 +56,35 @@ function emit(settings, trace, at) {
       const { grid } = globalThis.HWMStudio.JetSources.sheet(trace, q, hist, 30);
       const { first, step, count, w } = grid;
       row.map = { first, step, count, w: Array.from(w) };
+    }
+  }
+  if (dwell) {
+    const { JetDwell: A, JetSources, JetJourney } = globalThis.HWMStudio;
+    const model = JetSources.clock(trace, q, hist);
+    const tab = JetJourney.create(trace, q, hist);
+    if (tab) {
+      const n = tab.n,
+        triangle = new Float64Array((n * (n + 1)) / 2);
+      const mix = A.mix(model, (i, j, v) => {
+        triangle[(j * (j + 1)) / 2 + i] = v;
+      });
+      const stats = A.analyze(mix);
+      const tails = [5, 15, 30].map((d) => stats.tail(d));
+      const witnesses = [false, true].map((max) => {
+        const edges = [];
+        A.couple(mix.entry, mix.renal, 15, max, (i, j, v) => edges.push([i, j, v]));
+        return edges;
+      });
+      // Entry minutes within each renal-loss minute. Include zeros to avoid filtering
+      // early or late bins differently in the independent integration.
+      row.dwell = {
+        ...stats,
+        tails,
+        witnesses,
+        entry: Array.from(tab.mass.entry),
+        renal: Array.from(tab.mass.renal),
+        cells: Array.from(triangle),
+      };
     }
   }
   if (detailed) {

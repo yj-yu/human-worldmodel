@@ -136,7 +136,27 @@
       if (exchange === r) return minutes.slice();
       return reverse(-1, solve(steps, weight, exchange));
     }
-    return { steps, n, p, jets, minutes, input, mg, r, vary, forward, reverse };
+    // Aggregate production intervals only after applying the left and
+    // right retention factors. Existing and newly entering labels take
+    // different paths within their first minute in the systemic pool.
+    function renalKernel() {
+      const keep = new Float64Array(n).fill(1),
+        exit = new Float64Array(n),
+        add = new Float64Array(n),
+        same = new Float64Array(n);
+      for (let j = 0; j < steps.length; j++) {
+        const z = steps[j],
+          m = z.m,
+          c = base[j],
+          w = z.l + z.r;
+        exit[m] += w * keep[m] * c.exit;
+        same[m] += w * (add[m] * c.exit + c.first);
+        add[m] = c.keep * add[m] + c.add;
+        keep[m] *= c.keep;
+      }
+      return { keep, exit, add, same };
+    }
+    return { steps, n, p, jets, minutes, input, mg, r, vary, forward, reverse, renalKernel };
   }
   // The time bins below only rasterize the joint distribution. Queries
   // and exports always refer to a specific minute or to an actual pulse.

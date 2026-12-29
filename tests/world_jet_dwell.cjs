@@ -1,0 +1,144 @@
+'use strict';
+// Every pairing of 1 to 5 atoms drawn from 4 bins, including ties.
+// Enumerate the outcomes independently of the greedy assignment.
+const assert = require('node:assert/strict');
+for (const k of 'food_data foods dynamics specimen oral_label jet_clock jet_allocation jet_trace jet_sources jet_journey jet_dwell'.split(
+  ' ',
+))
+  require('../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js');
+const S = globalThis.HWMStudio;
+const { JetDwell: A, Dynamics: D } = S;
+const near = (x, y) => assert(Math.abs(x - y) <= 2e-9, [x, y].join(' vs '));
+const n = 4;
+const zeros = () => Array(n).fill(0);
+let examples = 0;
+for (let count = 1; count <= 5; count++) {
+  const seen = new Map();
+  function enumerate(depth, a, b, d) {
+    if (depth < count) {
+      for (let i = 0; i < n; i++)
+        for (let j = i; j < n; j++) {
+          a[i]++;
+          b[j]++;
+          d[j - i]++;
+          enumerate(depth + 1, a, b, d);
+          a[i]--;
+          b[j]--;
+          d[j - i]--;
+        }
+      return;
+    }
+    const id = [a, b].join('|');
+    const row = seen.get(id) ?? {
+      a: [...a],
+      b: [...b],
+      sample: Float64Array.from(d),
+      min: zeros().fill(2),
+      max: zeros().fill(-1),
+      lo: n,
+      hi: -1,
+    };
+    let med = -1,
+      k = 0;
+    for (let t = 0; t < n; t++) {
+      const ratio = 1 - k / count;
+      row.min[t] = Math.min(row.min[t], ratio);
+      row.max[t] = Math.max(row.max[t], ratio);
+      k += d[t];
+      if (med === -1 && k * 2 >= count) med = t;
+    }
+    row.lo = Math.min(row.lo, med);
+    row.hi = Math.max(row.hi, med);
+    seen.set(id, row);
+  }
+  enumerate(0, zeros(), zeros(), zeros());
+  for (const { a, b, min, max, sample, lo, hi } of seen.values()) {
+    const info = A.analyze({ entry: a, renal: b, mg: count, delay: sample });
+    assert.equal(info.low, lo);
+    assert.equal(info.high, hi);
+    for (let t = 0; t < n; t++) {
+      const { low, high } = info.tail(t);
+      near(low, min[t]);
+      near(high, max[t]);
+      for (const opt of [false, true]) {
+        const x = zeros(),
+          y = zeros();
+        let long = 0;
+        A.couple(a, b, t, opt, (i, j, v) => {
+          assert(i <= j && v > 0);
+          x[i] += v;
+          y[j] += v;
+          if (j - i >= t) long += v;
+        });
+        assert.deepEqual(x, a);
+        assert.deepEqual(y, b);
+        near(long / count, opt ? high : low);
+      }
+    }
+    examples++;
+  }
+}
+assert(examples > 900);
+assert.throws(() => A.couple([0, 1], [1, 0], 1, true));
+assert.throws(() => A.couple([1, 1], [1, 0], 1, false));
+assert.throws(() => A.couple([1, 0], [1, 0], 0.5, true));
+assert.throws(() => A.couple([1], [1, 0], 1, true));
+assert.throws(() => A.couple([2, -1], [1, 0], 1, true));
+assert.throws(() => A.couple([0], [0], 1, false));
+const e = D.makeEvent;
+const course = [
+  e('meal', 4, { amount: 75, duration: 20, gi: 0.65 }),
+  e('water', 24, { amount: 500 }),
+  e('void', 42, { amount: 60 }),
+  e('void', 113, { amount: 73 }),
+];
+const run = D.plan(
+  { mass: 71.92, height: 175, hr: 57.31, glucose: 88.9, fitness: 44, flow: 3.7, renal: D.kidney() },
+  course,
+  181,
+);
+const audit = D.metabolism(run);
+for (const cfg of [
+  {},
+  { mode: 'fill', left: 37, right: 63, width: 3.8, phaseL: 20, phaseR: 80, share: 42 },
+]) {
+  const plan = S.Jets.create(audit.renal, cfg);
+  for (const exchange of [0, 2.75, 5]) {
+    const trace = S.JetTrace.create(run, plan, { audit, exchange, from: 0.2, to: 0.61 });
+    for (const [seconds, after] of [
+      [198.2, false],
+      [2520, true],
+      [5820.8, false],
+      [6780, false],
+      [6780, true],
+      [9703.7, false],
+    ]) {
+      const pin = trace.at(seconds, after),
+        table = S.JetJourney.create(trace, pin),
+        clock = S.JetSources.clock(trace, pin);
+      const ledger = A.mix(clock);
+      if (!table) {
+        assert(ledger.mg < 1e-8);
+        continue;
+      }
+      near(table.mg, ledger.mg);
+      for (const k of ['entry', 'renal']) ledger[k].forEach((q, i) => near(q, table.mass[k][i]));
+      const info = A.analyze(ledger);
+      assert(info.low <= info.median && info.median <= info.high);
+      for (const t of [0, 1, 5, 15, 30, 300]) {
+        const { low, actual, high } = info.tail(t);
+        assert(low <= actual + 1e-10 && high + 1e-10 >= actual);
+        if (!t) near(low, 1);
+        if (t === 300) near(high, 0);
+      }
+      // Every entry cohort agrees with the existing pulse-by-pulse solver.
+      ledger.entry.forEach((x, i) =>
+        near(
+          x,
+          clock.forward(i, i + 1).reduce((a, b) => a + b, 0),
+        ),
+      );
+    }
+  }
+}
+console.log('Checked ' + examples + ' ordered integer marginal pairs.');
