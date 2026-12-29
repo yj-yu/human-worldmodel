@@ -50,6 +50,38 @@ Over 1,000 refits with uniform ±2 px independent vertical reading perturbations
 
 After the comparison above, we identified a further [2019 publication](https://doi.org/10.2337/db18-0722) with a compatible method. Its participant description explicitly links the nine controls to the earlier paper (ref. 27). **Exclude all controls** from any new evaluation. This protocol extension is exploratory and does not change the original split or claims. Before reading its curves, specify a separate test on the group of 14 people with type 1 diabetes, using the four already frozen models, measured plasma from Fig. 1A, the change in brain glucose from Fig. 1C and both window conventions. Match printed end times for ten-minute windows, excluding baseline and any additional early markers. Flag unit conflicts and alignments. Report MAE, bias and first and second hour MAE for each method. Do not tune on this study or pool any of its results with the primary contrast.
 
+## What changes between the first and second hours?
+
+[Decision before extracting this panel](https://github.com/yj-yu/human-worldmodel/commit/6425c42dd5b4c92c6c118e1effb75edbdf8662ce). The additional group comprises 14 people with type 1 diabetes. We used the 13 plasma points including minute 0 and the 12 changes at labelled times 10–120 min. Only the black circles in the human panels of Figure 1 were read. Both panels label mmol/L. [Full ledger and estimates](occipital_extra.json).
+
+|Window convention|Model|MAE|Mean error|First hour MAE|Second hour MAE|
+|---|---|---:|---:|---:|---:|
+|Intervals|Zero|0.8797|−0.8797|0.6914|1.0680|
+|Intervals|Instantaneous|0.2861|+0.2861|0.3428|0.2294|
+|Intervals|Relaxation|0.2732|+0.2362|0.1751|0.3713|
+|Intervals|Shift|0.2845|+0.2716|0.3193|0.2497|
+|Endpoints|Zero|0.8797|−0.8797|0.6914|1.0680|
+|Endpoints|Instantaneous|0.2909|+0.2909|0.4101|0.1718|
+|Endpoints|Relaxation|0.2709|+0.2537|0.1668|0.3750|
+|Endpoints|Shift|0.2809|+0.2809|0.3250|0.2368|
+
+The fitted relaxation reduced error early in this series and increased it late. The first paper's obesity and type 2 diabetes series show the same reversal. **The compared models change gain as well as timing.** A larger gain can worsen overprediction at a plateau. The pattern alone does not identify a biological delay or show how to adjust a person's curve. The paired 2022 series under the printed-time ×10 sensitivity does not show the same first-hour benefit. Studies use a shared research setting. No pooled estimate is justified.
+
+## Exploratory crossover of timing and gain
+
+We asked this question **after seeing the errors**. What changes when the two already fitted gains are exchanged? This makes four combinations of two response shapes and two gains. There are no additional fitted values. The crossover did not form part of the prediction lock.
+
+|Group mean, 10 min averages|Instant, own gain|Instant, larger gain|Relaxation, smaller gain|Relaxation, own gain|
+|---|---:|---:|---:|---:|
+|Lean, fitted|0.200|0.224|0.178|0.133|
+|Obesity|0.256|0.396|0.193|0.287|
+|Type 2 diabetes|0.283|0.394|0.228|0.304|
+|Type 1 diabetes|0.286|0.423|0.164|0.273|
+
+Each entry is MAE in mmol/L. Holding the smaller gain fixed, adding relaxation lowers first-hour MAE by 0.135, 0.087 and 0.235 mmol/L in the three unfitted series above. Holding the shape fixed at relaxation, using its own larger gain instead increases second-hour MAE by 0.148, 0.119 and 0.151. The paired 2022 series give **worse** first-hour errors with the same lag substitution, including under the ×10 scale reading. [All crossed comparisons](occipital_components.json) include the endpoint clock and both input scales with printed times.
+
+For a future experiment, measure the late gain and test its transfer independently of the transient shape. Freeze a second, genuinely independent site with known acquisition start and end times, explicit venous/plasma units, an independently recorded input trajectory, and a disjoint participant list before looking at outcomes. Include a descending input and an oral challenge to test the symmetry assumed by the linear model. This post hoc result does not select a production predictor.
+
 ## Reproduction
 
 From a checkout with the development dependencies installed, run
@@ -57,6 +89,8 @@ From a checkout with the development dependencies installed, run
 ```sh
 python -m tools.evidence.occipital --check
 python -m tools.evidence.occipital_score --check
+python -m tools.evidence.occipital_extra --check
+python -m tools.evidence.occipital_components --check
 python -m pytest -q tests/test_occipital*.py
 ```
 

@@ -50,3 +50,39 @@ def test_timing_and_scaling_change_the_comparison():
         for row in readings["results"][k]["contrasts"].values():
             for stats in row.values():
                 assert 0 <= stats["belowZero"] <= 1 and stats["p025"] < stats["p975"]
+
+
+def test_supplement_isolated_from_fitting_and_reused_controls():
+    from tools.evidence import occipital_extra
+
+    doc = occipital_extra.calculate()
+    assert doc == json.loads(occipital_extra.OUT.read_text(encoding="utf8"))
+    source = doc["source"]
+    assert source["n"] == 14 and source["group"] == "type 1 diabetes"
+    assert source["brainMin"] == source["plasmaMin"][1:]
+    for values in doc["clocks"].values():
+        assert values["lag"]["early"] < values["instant"]["early"]
+        assert values["lag"]["late"] > values["instant"]["late"]
+        for name in m.GRID:
+            t = values[name]
+            assert t["mae"] == pytest.approx(np.mean(np.abs(np.array(doc["change"]) - t["prediction"])))
+
+def test_component_experiment_reproduces_the_locked_models_on_the_diagonal():
+    from tools.evidence import occipital_components as components, occipital_extra
+
+    experiment = components.calculate()
+    assert experiment == json.loads(components.OUTPUT.read_text(encoding="utf8"))
+    original = json.loads(score.RESULTS.read_text(encoding="utf8"))
+    third = occipital_extra.calculate()
+    for clock,groups in experiment["clock"].items():
+        c = original["clock"][clock]
+        for key in ("lean","obesity","t2d","t1d","week0","week12","week0Times10","week12Times10"):
+            source = (third["clocks"][clock] if key=="t1d" else
+                      c["paired"]["ticks"]["times10" if key.endswith("Times10") else "printed"]["visits"][key.removesuffix("Times10")] if key.startswith("week") else c["sameStudy"][key])
+            for model in ("instant","lag"):
+                for metric,value in groups[key][model+"_"+model].items():
+                    assert value==pytest.approx(source[model][metric],abs=2e-8)
+        for group in ("obesity","t2d","t1d"):
+            row=groups[group]
+            assert row["lag_instant"]["mae"]<row["instant_instant"]["mae"]
+            assert row["lag_instant"]["late"]<row["lag_lag"]["late"]
