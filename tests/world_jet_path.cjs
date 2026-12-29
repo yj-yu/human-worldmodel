@@ -148,3 +148,85 @@ for (const side of ['left', 'right']) {
 assert.ok(wave.layers('whole').some((x) => x.kind === 2 && x.pulse.some((p) => p > 0.8)));
 U.anatomy().forEach((m, i) => assert.deepEqual(m.xyz, original[i]));
 console.log('Surfaces', count, 'triangles, two attached centres, mass-independent display limits');
+
+// The preview must match a fresh CPU draw, including pixels where the
+// moving structure passes behind the static atlas. The element is a
+// memory canvas only. All projection, clipping and shading are real.
+function cameraHost() {
+  const host = {
+    clientWidth: 187,
+    clientHeight: 235,
+    dataset: {},
+    replaceChildren(canvas) {
+      this.firstElementChild = canvas;
+    },
+  };
+  return host;
+}
+globalThis.document = {
+  createElement(type) {
+    assert.equal(type, 'canvas');
+    return {
+      getContext(k) {
+        if (k === 'webgl2') return null;
+        assert.equal(k, '2d');
+        return {
+          createImageData(width, height) {
+            return { width, height, data: new Uint8ClampedArray(4 * width * height) };
+          },
+          putImageData: (image) => {
+            this.pixels = Buffer.from(image.data);
+          },
+        };
+      },
+      remove() {},
+    };
+  },
+};
+const host = cameraHost();
+const renderer = S.JetRender.create(host);
+function checkDraw(scene, view, options = {}) {
+  const settings = { moving: true, ...options };
+  const freshHost = cameraHost();
+  freshHost.clientWidth = host.clientWidth;
+  freshHost.clientHeight = host.clientHeight;
+  const cold = S.JetRender.create(freshHost);
+  cold.draw(scene, view, settings);
+  renderer.draw(scene, view, settings);
+  const pixels = host.firstElementChild.pixels;
+  assert.ok(pixels.includes(255));
+  assert.ok(pixels.equals(freshHost.firstElementChild.pixels), view.mode);
+  cold.dispose();
+  return renderer.info().frames;
+}
+const whole = S.JetRender.home('whole'),
+  outlet = S.JetRender.home('outlet');
+checkDraw(wave, whole);
+checkDraw(tag, whole);
+checkDraw(snapshot, whole);
+checkDraw(empty, whole);
+checkDraw(empty, whole, { vessels: false });
+checkDraw(tag, whole, { vessels: false });
+whole.yaw += 0.44;
+checkDraw(wave, whole);
+host.clientWidth++;
+checkDraw(snapshot, whole);
+checkDraw(tag, whole, { moving: false });
+checkDraw(tag, whole);
+checkDraw(tag, S.JetRender.home('tube'), { u: 0.4 });
+checkDraw(tag, S.JetRender.home('tube'), { u: 0.43 });
+const still = M.create(day, day.at(4806)),
+  later = M.create(day, day.at(4807));
+assert.equal(still.left, later.left);
+const before = checkDraw(still, outlet);
+assert.equal(checkDraw(later, outlet), before);
+assert.equal(checkDraw(later, outlet, { moving: false }), before + 1);
+assert.equal(checkDraw(snapshot, outlet), before + 2);
+// A short stream is still present after its outlet rate reaches zero.
+const tail = M.create(day, day.at(4801.29));
+assert.equal(tail.f.left.flow.ml, 0);
+assert.ok(tail.layers('outlet').some((r) => r.kind === 9));
+assert.equal(checkDraw(tail, outlet), before + 3);
+assert.equal(checkDraw(later, outlet), before + 4);
+renderer.dispose();
+delete globalThis.document;

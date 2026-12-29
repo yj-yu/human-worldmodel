@@ -52,7 +52,7 @@
    ${btn('study', t('검체 연구', 'Study'))}
    <span class="jt-advance"></span>
    <small id="jt-source">${t('오늘의 입력 · 가상 모델', 'Current day · Simulation')}</small>
-   ${btn('apply', t('이 시각으로 복귀', 'Return at this minute'))}
+   ${btn('apply', t('이 시각으로 복귀', 'Use this minute'))}
   </div>
   <div id="jt-live">
    <div id="jt-area">

@@ -214,7 +214,12 @@
     small(t('좌우 순간 유량', 'Left and right flow'), 561);
     large('L   ' + f.left.flow.ml.toFixed(3) + ' mL/s', 617, a);
     large('R   ' + f.right.flow.ml.toFixed(3) + ' mL/s', 672, b);
-    small(t('분출 기준', 'Trigger') + ' · ' + q.mode, 773);
+    small(
+      t('분출 기준', 'Trigger') +
+        ' · ' +
+        (q.mode === 'time' ? t('시간이 지나면', 'Regular interval') : t('기준량이 차면', 'Fill to a target')),
+      773,
+    );
     small('L / R    ' + q.left + ' / ' + q.right + ' s    ·    ' + q.phaseL + ' / ' + q.phaseR + '%', 826);
     small(
       t('이동', 'Travel') + '  ' + q.travel + ' s    ·    ' + t('분출', 'Jet') + '  ' + q.width + ' s',

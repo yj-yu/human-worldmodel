@@ -219,7 +219,18 @@ void main(){
     };
   }
 
+  // Compare the actual camera basis. A tracked section can advance
+  // while the user's orbit, pan and magnification stay unchanged.
+  function sameCamera(a, b) {
+    return (
+      a.w === b.w &&
+      a.h === b.h &&
+      a.scale === b.scale &&
+      ['aim', 'right', 'up', 'front'].every((k) => a[k].every((x, i) => x === b[k][i]))
+    );
+  }
   function software(ctx) {
+    let backdrop;
     let image,
       buf,
       points = new Float32Array(0);
@@ -229,11 +240,29 @@ void main(){
       if (image?.width !== w || image?.height !== h) {
         image = ctx.createImageData(w, h);
         buf = { depth: new Float32Array(w * h), ids: new Uint16Array(w * h), rgba: image.data };
+      }
+      // Only the prefix of stationary atlas surfaces can be reused.
+      // Keep depth and IDs as well as colour so a moving duct can cross
+      // in front of a vessel or disappear behind it. Never cache the
+      // finished contact shadows, which depend on the moving surface.
+      let countFixed = 0;
+      if (moving) while (rows[countFixed]?.stable) countFixed++;
+      const restore =
+        countFixed > 0 &&
+        backdrop?.rows.length === countFixed &&
+        sameCamera(cam, backdrop.cam) &&
+        backdrop.rows.every((r, i) => r === rows[i]);
+      if (restore) {
+        buf.rgba.set(backdrop.rgba);
+        buf.depth.set(backdrop.depth);
+        buf.ids.set(backdrop.ids);
       } else {
         buf.rgba.fill(0);
         buf.ids.fill(0);
+        if (!countFixed) backdrop = null;
       }
-      for (const row of rows) {
+      for (let index = restore ? countFixed : 0; index < rows.length; index++) {
+        const row = rows[index];
         const { xyz, normal, faces, cut, pulse, light, id, kind } = row;
         const fluid = kind === 9 || kind === 10;
         const tint = palette[kind],
@@ -300,6 +329,17 @@ void main(){
           points[o + 7] = cut?.[j] ?? 1;
         }
         B.rasterize({ vertices: ids, indices: faces }, points, w, h, buf, false);
+        if (index + 1 === countFixed) {
+          if (backdrop?.ids.length !== buf.ids.length) {
+            backdrop = { rgba: buf.rgba.slice(), ids: buf.ids.slice(), depth: buf.depth.slice() };
+          } else {
+            backdrop.rgba.set(buf.rgba);
+            backdrop.ids.set(buf.ids);
+            backdrop.depth.set(buf.depth);
+          }
+          backdrop.cam = cam;
+          backdrop.rows = rows.slice(0, countFixed);
+        }
       }
       if (!moving) finish(buf, cam);
       ctx.putImageData(image, 0, 0);
@@ -307,7 +347,7 @@ void main(){
     return {
       draw,
       dispose() {
-        buf = image = null;
+        buf = image = backdrop = null;
       },
     };
   }
@@ -355,7 +395,11 @@ void main(){
     }
   }
   function create(host, redraw) {
-    let engine,
+    let last,
+      emulated = false,
+      preview,
+      draft,
+      engine,
       canvas,
       backend = '',
       frames = 0,
@@ -363,6 +407,10 @@ void main(){
       triangles = 0,
       dead = false;
     function attach(force) {
+      last = null;
+      draft?.dispose();
+      preview = draft = null;
+      emulated = false;
       canvas = document.createElement('canvas');
       host.replaceChildren(canvas);
       const gl =
@@ -370,6 +418,9 @@ void main(){
       if (gl) {
         try {
           engine = hardware(gl);
+          const ext = gl.getExtension('WEBGL_debug_renderer_info');
+          emulated =
+            !!ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
         } catch (e) {
           error = String(e.message || e);
           gl.getExtension('WEBGL_lose_context')?.loseContext();
@@ -399,7 +450,21 @@ void main(){
         h = host.clientHeight;
       if (dead || !w || !h) return;
       if (!engine) attach(false);
-      const cpu = backend === 'cpu';
+      // WebGL emulation pays for a full fragment shader in software.
+      // Switch only while moving. Leave the antialiased GL canvas at its
+      // still-image resolution so pause and export can reuse that context.
+      const fast = emulated && moving && !capture;
+      if (fast && !preview) {
+        preview = document.createElement('canvas');
+        draft = software(preview.getContext('2d'));
+      }
+      const surface = fast ? preview : canvas;
+      if (surface !== host.firstElementChild) {
+        host.replaceChildren(surface);
+        host.dataset.backend = fast ? 'cpu' : backend;
+        last = null;
+      }
+      const cpu = fast || backend === 'cpu';
       const budget = capture ? 2700000 : moving ? (cpu ? 138000 : 580000) : cpu ? 690000 : 1550000;
       const ratio = min(
         Math.sqrt(budget / (w * h)),
@@ -409,23 +474,46 @@ void main(){
       );
       const width = max(1, Math.round(w * ratio)),
         height = max(1, Math.round(h * ratio));
-      if (canvas.width !== width) canvas.width = width;
-      if (canvas.height !== height) canvas.height = height;
+      const resized = surface.width !== width || surface.height !== height;
+      if (surface.width !== width) surface.width = width;
+      if (surface.height !== height) surface.height = height;
       const cam = camera(scene, width, height, view, side, u);
       const rows = scene.layers(view.mode, side, vessels);
-      engine.draw(rows, cam, scene.glucose, moving);
-      frames++;
-      triangles = rows.reduce((n, row) => n + row.faces.length / 3, 0);
+      // Geometry changes independently of the clock and the HUD. In
+      // particular the two resting ostia can be retained across a pause.
+      const clean =
+        !resized &&
+        last &&
+        last.sugar === scene.glucose &&
+        last.moving === moving &&
+        sameCamera(cam, last.cam) &&
+        last.rows.length === rows.length &&
+        rows.every((r, i) => r === last.rows[i]);
+      if (!clean) {
+        (fast ? draft : engine).draw(rows, cam, scene.glucose, moving);
+        last = { cam, rows, sugar: scene.glucose, moving };
+        frames++;
+        triangles = rows.reduce((n, row) => n + row.faces.length / 3, 0);
+      }
       return camera(scene, w, h, view, side, u);
     }
     return {
       draw,
-      info: () => ({ backend, frames, triangles, error }),
+      info: () => ({
+        backend,
+        frames,
+        triangles,
+        error,
+        emulated,
+        preview: !!preview && preview === host.firstElementChild,
+      }),
       dispose() {
         dead = true;
         engine?.dispose();
         canvas?.remove();
-        engine = canvas = null;
+        draft?.dispose();
+        preview?.remove();
+        draft = preview = last = engine = canvas = null;
       },
     };
   }

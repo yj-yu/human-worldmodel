@@ -28,24 +28,34 @@
       ...extra,
     };
   }
-  function grid(kind, id, n, m, point, extra) {
-    const xyz = new Float32Array((n + 1) * (m + 1) * 3),
-      faces = new Uint32Array(6 * n * m);
-    let j = 0;
-    for (let i = 0, k = 0; i <= n; i++)
-      for (let h = 0; h <= m; h++, k++) {
-        xyz.set(point(i / n, h / m, i, h), k * 3);
-        if (i < n && h < m) {
-          const d = k + m + 1;
-          faces[j++] = k;
-          faces[j++] = k + 1;
-          faces[j++] = d;
-          faces[j++] = d;
-          faces[j++] = k + 1;
-          faces[j++] = d + 1;
-        }
+  // These small grids always have the same winding. Share their indices,
+  // never the vertices or normals of two different advancing waves.
+  const connectivity = new Map();
+  function triangles(n, m) {
+    const key = n + '/' + m;
+    let faces = connectivity.get(key);
+    if (faces) return faces;
+    faces = new Uint32Array(6 * n * m);
+    for (let i = 0, j = 0; i < n; i++) {
+      for (let h = 0; h < m; h++) {
+        const k = i * (m + 1) + h,
+          d = k + m + 1;
+        faces[j++] = k;
+        faces[j++] = k + 1;
+        faces[j++] = d;
+        faces[j++] = d;
+        faces[j++] = k + 1;
+        faces[j++] = d + 1;
       }
-    return surface(kind, id, xyz, faces, extra);
+    }
+    connectivity.set(key, faces);
+    return faces;
+  }
+  function grid(kind, id, n, m, point, extra) {
+    const xyz = new Float32Array((n + 1) * (m + 1) * 3);
+    for (let i = 0, k = 0; i <= n; i++)
+      for (let h = 0; h <= m; h++, k++) xyz.set(point(i / n, h / m, i, h), k * 3);
+    return surface(kind, id, xyz, triangles(n, m), extra);
   }
   let prepared;
   function atlas() {
@@ -163,6 +173,7 @@
   }
   // The reference Doppler speed is local to the ostium. It only sets
   // an illustrative cross-section here. It never drives renal transit.
+  const restingRims = new WeakMap();
   const nozzleSpeed = 200;
   function plume(scene, side) {
     const path = scene[side],
@@ -193,6 +204,9 @@
       return { radius, cue: scene.glucose && pulse ? pulse.mgDl / (pulse.mgDl + 5) : 1 };
     }
     const r0 = profile(0).radius;
+    // A tail can still be visible after the inlet rate has dropped to zero.
+    const quiet = !r0 && !profile(span).radius;
+    if (quiet && restingRims.has(path)) return restingRims.get(path);
     const ringRadius = Math.min(2.75, 1.35 + r0);
     const list = [];
     const onRing = (p, angle, r) => combine(p, b, r * Math.cos(angle), c, r * Math.sin(angle) * 0.77);
@@ -217,7 +231,10 @@
       ),
     );
     list.push(grid(12, id, 3, 40, (u, v) => rimPoint(0.38 + 0.21 * u * u, v, ringRadius * u), { side }));
-    if (!r0 && !profile(span).radius) return list;
+    if (quiet) {
+      restingRims.set(path, list);
+      return list;
+    }
     const surfaceRadius = (z, r) =>
       (1.04 + 1.1 * z + 0.053 * Math.sin(23 * z - at * 17)) * Math.min(2.3, r) * Math.sqrt(1 - z * z);
     // Short centre stream and two helical dye streaks, all in world
@@ -322,26 +339,38 @@
     }
     return mesh;
   }
+  // During inter-jet pauses the volume is exactly constant. Keep just
+  // that one binding per open plan. No rounding across an arriving jet
+  // or a void, even outside the range of the illustrated shell.
+  const bound = new WeakMap();
+  function binding(plan, ml) {
+    const old = bound.get(plan);
+    if (old?.state.volume === ml) return old;
+    const state = U.shape(U.reference(), ml),
+      base = P.reference();
+    const next = { state, left: P.bind(base.left, state), right: P.bind(base.right, state), rest: {} };
+    bound.set(plan, next);
+    return next;
+  }
   function create(plan, f, { after = false, glucose = false } = {}) {
-    const state = U.shape(U.reference(), (after ? f.bladder.after : f.bladder.before).ml);
-    const base = P.reference();
-    const frame = {
-      plan,
-      f,
-      cfg: plan.cfg,
-      state,
-      glucose,
-      left: P.bind(base.left, state),
-      right: P.bind(base.right, state),
-    };
+    const pose = binding(plan, (after ? f.bladder.after : f.bladder.before).ml);
+    const { state, left, right } = pose;
+    const frame = { plan, f, cfg: plan.cfg, state, glucose, left, right };
+    function canal(k) {
+      const quiet = !f[k].active.length;
+      if (quiet && pose.rest[k]) return pose.rest[k];
+      const rows = [ureter(frame, k), connector(frame, k)];
+      if (quiet) pose.rest[k] = rows;
+      return rows;
+    }
     let bladder, canals;
     const longitudinal = {};
     function layers(mode, side = 'left', vessels = true) {
       if (mode === 'tube') return (longitudinal[side] ??= sleeve(frame, side));
       const outlet = mode === 'outlet';
-      bladder ??= [...shells(frame), ...sides.flatMap((k) => plume(frame, k))];
+      bladder ??= [...(pose.walls ??= shells(frame)), ...sides.flatMap((k) => plume(frame, k))];
       if (outlet) return bladder;
-      canals ??= sides.flatMap((k) => [ureter(frame, k), connector(frame, k)]);
+      canals ??= sides.flatMap(canal);
       const list = atlas().still.filter((row) => vessels || (row.kind !== 0 && row.kind !== 3));
       return [...list, ...canals, ...bladder];
     }

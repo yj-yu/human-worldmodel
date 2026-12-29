@@ -6028,6 +6028,14 @@ def test_ureter_views_timing_models_and_refits_stay_offline(staged_page):
     assert el("pocket-sugar").inner_text() == el("sugar").inner_text()
     assert root.locator(".jt-view:visible").count() == 1
     assert el("area").evaluate("el => el.scrollWidth === el.clientWidth")
+    for width, height in ((320, 568), (390, 844), (850, 753), (1366, 768)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_function(
+            """() => {
+                const rect = id => document.querySelector('#jt-' + id).getBoundingClientRect();
+                return rect('pair').height > 140 && rect('follow').bottom <= rect('area').bottom;
+            }"""
+        )
     assert page.evaluate(diag + ".minute") == 80
     action("more")
     action("apply")
