@@ -4,6 +4,8 @@
 
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
+**[동작과 뇌 신호](https://yj-yu.github.io/human-worldmodel/#world/brain/motor/time)** · 손가락·발·입술 지시를 따라 10명의 두 번째 방문에서 측정한 뇌 신호와 모델의 예측을 비교하세요. `운동 신호 실험 손가락 15초, 휴식 10초, 발 15초, 입술 5초`를 입력하면 [새 동작과 계속 쉬는 경우](https://yj-yu.github.io/human-worldmodel/#world/brain/motor/time/edit)를 나란히 계산합니다. 바꾼 순서는 모의 결과입니다. 첫 방문의 집계값으로 기기에서 다시 학습하고 시계열과 가중치를 저장할 수 있습니다. [검증 방법과 한계](tools/atlas/MOTOR_TIME.md)
+
 **[손·발·혀 움직임과 뇌](https://yj-yu.github.io/human-worldmodel/#world/brain/motor)** · `오른발 운동 지도`를 입력하거나 전신의 손과 발을 눌러 보세요. 한 지점을 골라 다섯 과제의 수치를 비교하고 3D와 세 단면을 함께 저장할 수 있습니다. 공개 실험에서 얻은 집단 통계이며 내 몸의 실시간 뇌 활동은 알 수 없습니다. [다른 연구에서 검증](https://yj-yu.github.io/human-worldmodel/#world/brain/motor/study) · [데이터와 방법](tools/atlas/MOTOR.md)
 
 **[뇌 3D와 세 단면](https://yj-yu.github.io/human-worldmodel/#world/brain)** · `초코파이 한 상자 먹고 한 시간 뒤에 소변, 뇌 포도당`을 입력하고 모의 혈당과 뇌 변화 추정값을 비교하세요. 회백질·백질·뇌척수액은 표준 MRI에 기반합니다. [연구 비교](https://yj-yu.github.io/human-worldmodel/#world/brain/study) · [연구 초안](https://yj-yu.github.io/human-worldmodel/research/brain.html) · [조작법과 한계](docs/120-brain.md)

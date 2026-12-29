@@ -7,7 +7,7 @@
     R = S.MotorRender,
     G = M.g;
   const landmarks = ['FJ3246', 'FJ3354', 'FJ3247', 'FJ3355', 'FJ2761'];
-  function create(root, l, { save, start = {}, onMRI, onFrame }) {
+  function create(root, l, { save, start = {}, onMRI, onTime, onFrame }) {
     const { t } = l,
       labels = S.MotorMarkup.names(t),
       titles = S.MotorMarkup.titles(t);
@@ -242,6 +242,7 @@
       const k = e.target.closest('[data-mx]')?.dataset.mx;
       if (!k) return;
       if (k === 'mri') return onMRI();
+      if (k === 'time') return onTime(s.task);
       if (k === 'study' || k === 'map') return study(k === 'study');
       if (k === 'results') return S.MotorExport.scores(save);
       if (k === 'save')

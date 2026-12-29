@@ -196,7 +196,7 @@
       panX: s.panX,
       panY: s.panY,
     });
-  function scene() {
+  function scene(points = project) {
     const hull = canvas(),
       light = canvas(),
       raster = C.raster();
@@ -231,12 +231,12 @@
           hull.putImageData(image, 0, 0);
         }
       }
-      const values = [key, s.task, s.pair, s.threshold].join('/');
+      const values = [key, s.task, s.pair, s.threshold, s.fieldKey].join('/');
       if (values !== levels) {
         levels = values;
         resize(light, w, h);
         image.data.fill(0);
-        project(data, f, s, image.data, ids, peaks, distances);
+        points(data, f, s, image.data, ids, peaks, distances);
         light.putImageData(image, 0, 0);
       }
       if (s.background !== 'off') ctx.drawImage(hull.canvas, 0, 0);
@@ -254,7 +254,7 @@
       ctx.scale(k, k);
       if (w / k > 210 && h / k > 190) axes(ctx, { ...f, height: h / k });
       const [x, y] = f.project(mm(s.point));
-      marker(ctx, x / k, y / k, '#eafcff', 8, true);
+      if (s.highlight !== false) marker(ctx, x / k, y / k, '#eafcff', 8, true);
       ctx.restore();
     }
     function pick(u, v, s) {

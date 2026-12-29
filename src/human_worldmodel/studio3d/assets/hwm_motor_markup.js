@@ -75,7 +75,7 @@
    </div>
   </div>
   <aside class="mx-side">
-   <nav>${btn('map', t('반응 지도', 'Map'))}${btn('study', t('연구 검증', 'Validation'))}</nav>
+   <nav>${btn('map', t('반응 지도', 'Map'))}${btn('study', t('연구 검증', 'Validation'))}${btn('time', '▶ '+t('시간 재생', 'Replay'),t('손가락·발·입술 지시와 뇌 신호', 'Finger, foot and lip cues over time'))}</nav>
    <div class="mx-scroll">
    <article class="mx-data" id="mx-map">
     <div class="mx-heading"><strong id="mx-title"></strong>${btn('peak', icon('targets') + t('최고점', 'Peak'), t('선택한 동작의 최고점으로 이동', 'Go to the selected task peak'))}</div>

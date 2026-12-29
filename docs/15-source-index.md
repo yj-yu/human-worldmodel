@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 538건 · 논문 409건 · 책의 장 1건 · 데이터셋 86건 · 소프트웨어 2건 · 해부 모델 10건 · 보충자료 7건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
+전체 540건 · 논문 410건 · 책의 장 1건 · 데이터셋 87건 · 소프트웨어 2건 · 해부 모델 10건 · 보충자료 7건 · 정정문 10건 · 표준 1건 · 사전 공개 12건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -46,6 +46,8 @@
 | 2022 · 계산 근거 | Virta · [Validation of the X-ray microtomography in the assessment of duodenal morphometry and surface area in celiac disease.](https://doi.org/10.3389/fimmu.2022.945197) · Front Immunol · [PMID 36211435](https://pubmed.ncbi.nlm.nih.gov/36211435/) · [PMC9539806](https://pmc.ncbi.nlm.nih.gov/articles/PMC9539806/) · `10.3389/fimmu.2022.945197` | 십이지장 조직의 미세 CT와 절편 방향에 따른 형태 계측. 길이와 표면적을 구별한다. |
 | 2021 · 원자료 | Campbell-Thompson · [Human islet microvasculature analysis](https://doi.org/10.26275/fcrd-lbid) · SPARC Portal · `10.26275/fcrd-lbid` | 사람 이자섬 공초점 영상과 혈관 경로의 공개 자료입니다. 5판에서 표본 하나의 68개 단면을 사용합니다. 인슐린 분비를 측정한 장면은 아닙니다. |
 | 2021 · 계산 근거 | Bohovyk · [Scanning ion conductance microscopy of live human glomerulus.](https://doi.org/10.1111/jcmm.16475) · J Cell Mol Med · [PMID 33745233](https://pubmed.ncbi.nlm.nih.gov/33745233/) · [PMC8093965](https://pmc.ncbi.nlm.nih.gov/articles/PMC8093965/) · `10.1111/jcmm.16475` | 사람 사구체 표면의 족세포와 돌기를 관찰한 현미경 연구입니다. 3D 모형에는 큰 돌기만 예시로 생성했습니다. |
+| 2019 · 계산 근거 | Esteban · [fMRIPrep: a robust preprocessing pipeline for functional MRI](https://doi.org/10.1038/s41592-018-0235-4) · Nature methods · [PMID 30532080](https://pubmed.ncbi.nlm.nih.gov/30532080/) · [PMC6319393](https://pmc.ncbi.nlm.nih.gov/articles/PMC6319393/) · `10.1038/s41592-018-0235-4` | 공개 기능 MRI에서 정렬과 재표집, 머리 움직임 등 보정 변수를 추출한 전처리 도구. |
+| 2018 · 원자료 | Gorgolewski · [A test-retest fMRI dataset for motor, language and spatial attention functions](https://doi.org/10.18112/openneuro.ds000114.v1.0.1) · OpenNeuro · `10.18112/openneuro.ds000114.v1.0.1` · [원 논문](https://doi.org/10.1186/2047-217x-2-6) | fMRIPrep 21.0.2가 밝힌 입력 버전. 손가락·발·입술 지시 시각은 1.0.2와 동일. |
 | 2018 · 배경 | Tanaka · [Quantification of anomeric structural changes of glucose solutions using near-infrared spectra.](https://doi.org/10.1016/j.carres.2018.04.012) · Carbohydrate research · [PMID 29763789](https://pubmed.ncbi.nlm.nih.gov/29763789/) · `10.1016/j.carres.2018.04.012` | 첫 탄소에 붙은 수산기 방향과 온도 및 용액에 따른 이성질체 비율 변화를 설명한다. |
 | 2018 · 배경 | Kaufmann · [NMR analyses of complex d-glucose anomerization.](https://doi.org/10.1016/j.foodchem.2018.05.100) · Food chemistry · [PMID 29884376](https://pubmed.ncbi.nlm.nih.gov/29884376/) · `10.1016/j.foodchem.2018.05.100` | 포도당의 여러 고리 형태와 상호 전환에 관한 핵자기공명 연구다. 두 피라노스 형태만 표시하는 한계를 설명한다. |
 | 2018 · 원자료 | Pinho · [Individual Brain Charting, a high-resolution fMRI dataset for cognitive mapping](https://doi.org/10.1038/sdata.2018.105) · Scientific Data · [PMID 29893753](https://pubmed.ncbi.nlm.nih.gov/29893753/) · [PMC5996851](https://pmc.ncbi.nlm.nih.gov/articles/PMC5996851/) · `10.1038/sdata.2018.105` | 12명의 다섯 움직임과 평균의 차이로 공간 비교를 학습한 IBC 자료. |

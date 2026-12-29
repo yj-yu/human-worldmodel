@@ -1,0 +1,367 @@
+{
+  "dataset": "OpenNeuro ds000114",
+  "derivative": "fMRIPrep 21.0.2 (source v1.0.1, identical task events in v1.0.2)",
+  "sourceDOI": "10.18112/openneuro.ds000114.v1.0.1",
+  "eventsSHA256": "32d8e344b7156fcb275d20a50f7662b42cfce8451a85a6d7c92b5b8e946ebd0c",
+  "space": "MNI152NLin2009cAsym res-2",
+  "units": "Hand minus foot, percentage points of adjusted BOLD. Errors and differences are in percentage points.",
+  "statistic": "Each triple represents the 25th, 50th and 75th percentiles across people. Paired differences are comparator minus learned.",
+  "visits": [
+    "ses-test",
+    "ses-retest"
+  ],
+  "people": 10,
+  "frames": 184,
+  "tr": 2.5,
+  "cues": [
+    "Finger",
+    "Foot",
+    "Lips"
+  ],
+  "regions": [
+    "left_hand",
+    "right_hand",
+    "left_foot",
+    "right_foot"
+  ],
+  "sites": [
+    310,
+    308,
+    414,
+    214
+  ],
+  "penalty": 10.0,
+  "lagCount": 10,
+  "quality": [
+    {
+      "included": 1771,
+      "perRun": [
+        169,
+        182
+      ],
+      "sitesMin": [
+        305,
+        304,
+        351,
+        186
+      ],
+      "sitesMax": [
+        310,
+        308,
+        414,
+        214
+      ],
+      "siteFrames": 226583,
+      "clipped": 342
+    },
+    {
+      "included": 1799,
+      "perRun": [
+        175,
+        182
+      ],
+      "sitesMin": [
+        309,
+        307,
+        344,
+        202
+      ],
+      "sitesMax": [
+        310,
+        308,
+        414,
+        214
+      ],
+      "siteFrames": 226734,
+      "clipped": 254
+    }
+  ],
+  "adjusted": [
+    {
+      "rmse": {
+        "zero": [
+          0.555428,
+          0.723811,
+          0.954422
+        ],
+        "current": [
+          0.533706,
+          0.666508,
+          0.917765
+        ],
+        "fixed": [
+          0.522644,
+          0.693814,
+          0.911423
+        ],
+        "learned": [
+          0.526711,
+          0.657982,
+          0.917093
+        ]
+      },
+      "r": {
+        "zero": null,
+        "current": [
+          0.271622,
+          0.347376,
+          0.393715
+        ],
+        "fixed": [
+          0.261551,
+          0.314953,
+          0.387351
+        ],
+        "learned": [
+          0.28693,
+          0.373375,
+          0.44194
+        ]
+      },
+      "paired": {
+        "zero": {
+          "difference": [
+            0.031446,
+            0.044393,
+            0.053854
+          ],
+          "improved": 10,
+          "tied": 0
+        },
+        "current": {
+          "difference": [
+            -0.002344,
+            0.00838,
+            0.014278
+          ],
+          "improved": 7,
+          "tied": 0
+        },
+        "fixed": {
+          "difference": [
+            -0.000345,
+            0.008939,
+            0.013113
+          ],
+          "improved": 7,
+          "tied": 0
+        }
+      }
+    },
+    {
+      "rmse": {
+        "zero": [
+          0.646017,
+          0.66473,
+          0.691794
+        ],
+        "current": [
+          0.590425,
+          0.648326,
+          0.702789
+        ],
+        "fixed": [
+          0.570647,
+          0.629307,
+          0.683394
+        ],
+        "learned": [
+          0.580886,
+          0.628627,
+          0.694349
+        ]
+      },
+      "r": {
+        "zero": null,
+        "current": [
+          0.172021,
+          0.318491,
+          0.407373
+        ],
+        "fixed": [
+          0.231136,
+          0.32316,
+          0.458383
+        ],
+        "learned": [
+          0.294931,
+          0.35934,
+          0.439824
+        ]
+      },
+      "paired": {
+        "zero": {
+          "difference": [
+            0.021873,
+            0.029649,
+            0.072024
+          ],
+          "improved": 8,
+          "tied": 0
+        },
+        "current": {
+          "difference": [
+            -0.000823,
+            0.003561,
+            0.018578
+          ],
+          "improved": 7,
+          "tied": 0
+        },
+        "fixed": {
+          "difference": [
+            -0.013481,
+            -0.003802,
+            0.012547
+          ],
+          "improved": 5,
+          "tied": 0
+        }
+      }
+    }
+  ],
+  "withoutMotionRegressors": [
+    {
+      "rmse": {
+        "zero": [
+          0.723862,
+          0.784762,
+          1.154897
+        ],
+        "current": [
+          0.572865,
+          0.678957,
+          1.05075
+        ],
+        "fixed": [
+          0.559108,
+          0.72355,
+          1.053221
+        ],
+        "learned": [
+          0.55133,
+          0.674982,
+          1.028912
+        ]
+      },
+      "r": {
+        "zero": null,
+        "current": [
+          0.438725,
+          0.514605,
+          0.621776
+        ],
+        "fixed": [
+          0.410376,
+          0.460043,
+          0.552274
+        ],
+        "learned": [
+          0.463555,
+          0.539126,
+          0.656363
+        ]
+      },
+      "paired": {
+        "zero": {
+          "difference": [
+            0.081877,
+            0.133485,
+            0.177847
+          ],
+          "improved": 9,
+          "tied": 0
+        },
+        "current": {
+          "difference": [
+            0.009,
+            0.018803,
+            0.025541
+          ],
+          "improved": 9,
+          "tied": 0
+        },
+        "fixed": {
+          "difference": [
+            0.000123,
+            0.023723,
+            0.049141
+          ],
+          "improved": 7,
+          "tied": 0
+        }
+      }
+    },
+    {
+      "rmse": {
+        "zero": [
+          0.702422,
+          0.766036,
+          0.806263
+        ],
+        "current": [
+          0.632914,
+          0.701483,
+          0.796348
+        ],
+        "fixed": [
+          0.597913,
+          0.684009,
+          0.756012
+        ],
+        "learned": [
+          0.611074,
+          0.680955,
+          0.792254
+        ]
+      },
+      "r": {
+        "zero": null,
+        "current": [
+          0.35208,
+          0.434562,
+          0.578219
+        ],
+        "fixed": [
+          0.378617,
+          0.466354,
+          0.549217
+        ],
+        "learned": [
+          0.403478,
+          0.496148,
+          0.593123
+        ]
+      },
+      "paired": {
+        "zero": {
+          "difference": [
+            0.017176,
+            0.06722,
+            0.106019
+          ],
+          "improved": 8,
+          "tied": 0
+        },
+        "current": {
+          "difference": [
+            -0.007101,
+            0.007965,
+            0.022523
+          ],
+          "improved": 6,
+          "tied": 0
+        },
+        "fixed": {
+          "difference": [
+            -0.038894,
+            -0.008524,
+            0.027285
+          ],
+          "improved": 4,
+          "tied": 0
+        }
+      }
+    }
+  ]
+}

@@ -69,16 +69,26 @@
   function percent(count, size) {
     return Math.max(0, Math.min(99, Math.floor(100 * count / size)));
   }
+  // One compressed asset can yield thousands of tiny chunks. Retain
+  // exact byte totals for retries, and only mutate visible percentages.
+  const percentText = byId('demo-pct');
+  const percentBar = opening.querySelector('.track i');
+  let shown = -1, geometryShown = -1;
   function display(value) {
-    byId('demo-pct').textContent = value + '%';
-    opening.querySelector('.track i').style.width = value + '%';
+    if (value === shown) return;
+    shown = value;
+    percentText.textContent = value + '%';
+    percentBar.style.width = value + '%';
   }
   function progress(delta) {
     received += delta;
     if (!background) return display(percent(received, primarySize));
     const value = percent(received, geometrySize);
-    track.firstElementChild.style.width = value + '%';
-    track.setAttribute('aria-valuenow', value);
+    if (geometryShown !== value) {
+      geometryShown = value;
+      track.firstElementChild.style.width = value + '%';
+      track.setAttribute('aria-valuenow', value);
+    }
     if (save) display(value);
     else if (pending) display(percent(pending.pages.reduce((n, page) => n + page.received, 0), pending.size));
   }

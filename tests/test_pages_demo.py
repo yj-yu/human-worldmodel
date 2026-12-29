@@ -201,6 +201,11 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     for suffix in ("builder", "marks", "view", "input", "response", "plot", "files", "markup", "signals", "lab"):
         assert sources[f"hwm_neuro_{suffix}.js"].startswith("hwm_pack_")
     assert sources["hwm_neuro_study_data.js"].startswith("hwm_tables_")
+    for suffix in ("maps", "render", "time_pixels", "time_render"):
+        assert sources[f"hwm_motor_{suffix}.js"] == "hwm_micro_geometry.js"
+    for suffix in ("data", "repeat_data", "time_data"):
+        assert sources[f"hwm_motor_{suffix}.js"].startswith("hwm_tables_")
+    assert sources["hwm_motor_time_lab.js"].startswith("hwm_pack_")
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
                  "hwm_sole_data.js", "hwm_sole_predict_data.js", "hwm_sway_tasks.js"):
@@ -5649,6 +5654,97 @@ def test_liver_sites_micrographs_and_protein_edits_preserve_meals_and_specimens(
                     e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
               });
         }""")
+    assert not requests
+
+
+def test_motor_time_refits_offline_and_never_attaches_observations_to_edits(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/brain/motor/time", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=65000)
+    root = page.locator("#w-motor-time")
+    page.wait_for_selector('#w-motor-time[data-quality="full"]')
+    stats = "__HWM_STUDIO_API__.world.diagnostics()"
+    original = page.evaluate(stats + ".minute")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+
+    def attr(k):
+        return root.get_attribute("data-" + k)
+
+    def press(k):
+        root.locator(f'[data-mtx="{k}"]').click()
+
+    def export(k):
+        with page.expect_download() as saved:
+            press(k)
+        return saved.value.path()
+
+    def seek(frame):
+        page.locator("#mtx-time").evaluate(
+            "(e,n)=>{e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}))}", frame
+        )
+
+    assert (attr("frame"), attr("visit"), attr("source")) == ("8", "1", "recorded")
+    assert page.inner_text("#mtx-actual") == "+0.684"
+    assert page.inner_text("#mtx-expected") == "+0.339"
+    with export("csv").open(encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 184 and rows[8]["selected"] == "1"
+    assert rows[0]["observed_median_hand_minus_foot_pp"] == ""
+    assert rows[8]["model_hand_minus_foot_pp"].startswith("0.339")
+    press("region2")
+    seek(20)
+    assert attr("point") == "6,-25,82"
+    press("predicted")
+    press("v0")
+    assert attr("visit") == "0" and attr("source") == "predicted"
+    press("study")
+    audit = json.loads(export("audit").read_text(encoding="utf-8"))
+    assert audit["adjusted"][1]["paired"]["fixed"]["improved"] == 5
+    press("edit")
+    press("example")
+    press("run")
+    seek(8)
+    assert attr("source") == "predicted" and attr("frame") == "8"
+    assert "90" in page.inner_text("#mtx-window")
+    press("scope")
+    assert "460" in page.inner_text("#mtx-window")
+    with export("csv").open(encoding="utf-8") as stream:
+        simulated = list(csv.DictReader(stream))
+    assert all(not v for row in simulated for k, v in row.items() if "observed" in k)
+    assert simulated[8]["cue"] == "Rest"
+    assert float(simulated[8]["edit_minus_rest_pp"]) == pytest.approx(-0.396, abs=0.001)
+    assert float(simulated[-1]["edit_minus_rest_pp"]) == 0
+    page.select_option("#mtx-alpha", "100")
+    press("fit")
+    assert attr("alpha") == "100" and page.inner_text("#mtx-actual") == "+0.067"
+    weights = json.loads(export("weights").read_text(encoding="utf-8"))
+    assert weights["edited"] and weights["lambda"] == 100
+    assert weights["trainingMatrices"]["gram"][0][0] == 1771
+    press("write2")
+    assert attr("frame") == "14"
+    press("undo")
+    assert attr("frame") == "8"
+    page.fill("#mtx-prompt", "foot 10 seconds, unknown 2.5s")
+    press("run")
+    assert page.inner_text("#mtx-status") and attr("frame") == "8"
+    press("view")
+    assert attr("frame") == "20" and attr("source") == "recorded"
+    press("atlas")
+    page.wait_for_selector('#w-motor[data-ready="true"]')
+    page.click('[data-w="dismiss"]:visible')
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    text = "발 10초, 휴식 5초, 손가락 10초"
+    page.fill("#w-prompt", "운동 신호 실험 " + text)
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector('#w-motor-time[data-page="edit"][data-ready="true"]')
+    assert page.input_value("#mtx-prompt") == text
+    assert attr("cue") == "2"
+    assert page.evaluate(stats + ".minute") == original
     assert not requests
 
 

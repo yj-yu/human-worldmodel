@@ -1,5 +1,7 @@
 # Movement maps and cross-study transfer
 
+For the related time-series analysis, see [Movement cues, regional BOLD and held-out visits](MOTOR_TIME.md).
+
 ## What these maps measure
 
 The [IBC first release](https://doi.org/10.1038/sdata.2018.105) provides processed statistical maps for 12 participants. Its [NeuroVault collection 2138](https://neurovault.org/collections/2138/) is marked CC0. Use only the 60 fixed-effects Z maps for the left hand, right hand, left foot, right foot and tongue **minus the average of those five conditions**. See the [contrast matrix](https://github.com/individual-brain-charting/public_analysis_code/blob/2d9a6852bc7e3b164adef28b02b4d38d386c53ac/ibc_data/contrasts/HcpMotor.csv). We use the independently acquired IBC experiment. No WU-Minn HCP image is used.
