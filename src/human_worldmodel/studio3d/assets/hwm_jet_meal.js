@@ -362,7 +362,7 @@
     return {
       draw,
       command,
-      info: layer.info,
+      info: () => map?.info() ?? layer.info(),
       dispose() {
         disposed = true;
         map?.dispose();

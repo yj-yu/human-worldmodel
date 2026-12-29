@@ -133,7 +133,7 @@
           replay,
           chooseSide: command,
         });
-        for (const k of ['view-2', 'view-3', 'm-bars', 'o-chart', 'o-response']) resize.observe(el(k));
+        for (const k of ['view-2', 'view-3', 'view-4', 'view-5', 'm-bars', 'o-chart', 'o-response']) resize.observe(el(k));
       }
       for (const k of ['watch', 'grid', 'study', 'meal']) {
         pressed(k, tab === k);

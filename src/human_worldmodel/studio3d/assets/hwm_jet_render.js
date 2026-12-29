@@ -34,9 +34,9 @@
       width = 214,
       height = 458;
     if (mode === 'outlet') {
-      aim = center;
-      width = size[0] * 1.18;
-      height = size[1] * 1.34;
+      aim = view.match?.center ?? center;
+      width = view.match?.width ?? size[0] * 1.18;
+      height = view.match?.height ?? size[1] * 1.34;
     } else if (mode === 'kidney') {
       aim = [0, 1105, 0];
       width = 206;
@@ -201,7 +201,7 @@ void main(){
       gl.uniform2f(program.ratio, (2 * scale) / w, (2 * scale) / h);
       let offset = 0;
       for (const row of rows) {
-        gl.uniform3fv(program.tint, rgb(palette[row.kind]));
+        gl.uniform3fv(program.tint, rgb(row.tint ?? palette[row.kind]));
         gl.uniform3fv(program.dyeColor, rgb(dye(row, sugar)));
         gl.uniform1i(program.region, row.kind);
         gl.drawElements(gl.TRIANGLES, row.faces.length, gl.UNSIGNED_INT, offset);
@@ -265,7 +265,7 @@ void main(){
         const row = rows[index];
         const { xyz, normal, faces, cut, pulse, light, id, kind } = row;
         const fluid = kind === 9 || kind === 10;
-        const tint = palette[kind],
+        const tint = row.tint ?? palette[kind],
           d = dye(row, sugar);
         const count = xyz.length / 3;
         if (points.length < count * 8) points = new Float32Array(count * 8);

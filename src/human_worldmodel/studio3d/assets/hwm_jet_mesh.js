@@ -361,8 +361,13 @@
     bound.set(plan, next);
     return next;
   }
-  function create(plan, f, { after = false, glucose = false, tag = null } = {}) {
-    const pose = binding(plan, (after ? f.bladder.after : f.bladder.before).ml);
+  function create(
+    plan,
+    f,
+    { after = false, glucose = false, tag = null, volume = null, bindingKey = plan } = {},
+  ) {
+    // Paired views share inflow but can carry distinct bladder volumes.
+    const pose = binding(bindingKey, volume ?? (after ? f.bladder.after : f.bladder.before).ml);
     const { state, left, right } = pose;
     const frame = { plan, f, cfg: plan.cfg, state, glucose: glucose || !!tag, tag, left, right };
     function canal(k) {

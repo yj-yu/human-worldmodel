@@ -38,7 +38,7 @@
   <div class="jt-line jo-seek">${button('seek', t('유입 때로', 'To entry'))}${button('peak', t('분출 때로', 'To jet'))}${button('gate', t('추가 배뇨 ↓', 'Extra void ↓'))}</div>
  </section>
  <section class="jt-block jo-only" id="jt-o-prior">
-  <div class="jt-line"><b>${t('한 번 더 비웠다면', 'One extra void')}</b><span class="jt-advance"></span>${button('visit', t('당시 몸', 'Body then'))}</div>
+  <div class="jt-line"><b>${t('한 번 더 비웠다면', 'One extra void')}</b><span class="jt-advance"></span>${S.JetMarkup.btn('q-view', t('3D 비교', 'Compare in 3D'))}${button('visit', t('당시 몸', 'Body then'))}</div>
   <small id="jt-o-stock"></small>
   <div>${input('when', t('시각', 'Time'))}${input('part', t('비율', 'Share'))}</div>
   <div class="jo-compare">
@@ -125,6 +125,7 @@
       changed: true,
       warning: opts.warning,
     });
+    const twin = S.JetTwin.create(ui, l, { ...opts, state });
     const delta = (d) => (d == null ? '—' : sign(d) + minute);
     const scale = (k, v, label) => {
       const input = E(k);
@@ -342,6 +343,24 @@
       const w = chart.clientWidth,
         h = chart.clientHeight,
         r = out.clientWidth;
+      el('q-open').disabled = !gate;
+      if (twin.active()) {
+        if (!gate) {
+          twin.toggle(false);
+          return;
+        }
+        twin.draw();
+        if (r > 0) {
+          const a = out.clientHeight;
+          if (a > 0 && (dirty || r !== r0)) {
+            S.JetMapPlot.response(S.JetDraw.init(out, r, a), r, a, state());
+            r0 = r;
+            w0 = null;
+            dirty = false;
+          }
+        }
+        return;
+      }
       if (w < 48 || h < 60) return;
       if (!dirty && w === w0 && h === h0 && r === r0) return;
       dirty = false;
@@ -425,6 +444,14 @@
       }
     }
     function command(k) {
+      if (shown() && book) {
+        if (twin.active() && k === 'm-results') {
+          align(E('prior'));
+          E('when').focus({ preventScroll: true });
+          return true;
+        }
+        if (twin.command(k)) return true;
+      }
       if (!k.startsWith('o-')) return false;
       if (!shown() || !book) return true;
       k = k.slice(2);
@@ -447,9 +474,11 @@
     return {
       draw,
       shown,
+      info: () => (twin.active() ? twin.info() : null),
       command,
       dispose() {
         disposed = true;
+        twin.dispose();
       },
     };
   }

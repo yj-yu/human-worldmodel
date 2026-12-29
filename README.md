@@ -4,6 +4,8 @@
 
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 08시 45분의 [걷는 자세](docs/129-day-pose.md)에서 **118보/분**을 눌러 발 디딤을 조절하세요. 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
+**[두 방광을 같은 축척으로 비교하기](docs/130-bladder-comparison.md)** · [유입 지도](https://yj-yu.github.io/human-worldmodel/#world/jets/map)에서 **3D 비교**를 누르고 앞선 배뇨 시각과 비율을 바꿔 보세요. 단면을 함께 돌리고 식사에서 온 표식의 양과 비중을 확인할 수 있습니다.
+
 **[검체를 고정하고 한 끼를 되감기](https://yj-yu.github.io/human-worldmodel/#world/jets/meal)** · 전신 입력란에 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 한 끼 추적 보여줘`를 입력하세요. 가장 많이 기여한 분출을 따라가고, 같은 상자의 처음과 마지막 구간을 비교할 수 있습니다. [서로 다른 두 비율과 가상 표식의 한계](docs/127-meal-origins.md)
 
 **[콩팥에서 방광까지 한 방울 따라가기](https://yj-yu.github.io/human-worldmodel/#world/jets)** · `초코파이 한 상자 먹고 한 시간 뒤에 소변, 요관 흐름 보여줘`를 입력해 배뇨 전후의 포도당 농도와 질량을 확인하세요. [양쪽 분출 시점 64쌍](https://yj-yu.github.io/human-worldmodel/#world/jets/grid)을 비교하거나 [공개 검체 자료로 모델을 다시 학습](https://yj-yu.github.io/human-worldmodel/#world/jets/study)할 수 있습니다. [사용법과 가정](docs/126-ureter-jets.md) · [연구 초안](https://yj-yu.github.io/human-worldmodel/research/collection.html)

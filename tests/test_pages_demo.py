@@ -5928,6 +5928,84 @@ def test_inside_airways_register_wall_pins_and_return_to_the_same_station(staged
     assert not requests
 
 
+def test_shared_camera_bladder_sections_follow_the_clock_and_keep_the_cup(staged_page):
+    page, base, _, _ = staged_page
+    page.set_default_timeout(90000)
+    page.set_viewport_size({"width": 1277, "height": 785})
+    page.goto(base + "#world", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hwm-world:visible")
+    page.context.set_offline(True)
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "탄수화물 75g을 20분 동안 먹고 2시간 뒤에 소변, 유입 지도 보여줘")
+    page.press("#w-prompt", "Enter")
+    panel = page.locator("#jt-meal-page")
+
+    def ready():
+        page.wait_for_selector('#w-jets[data-tab="meal"][data-ready=true][data-pending=false]')
+        return float(page.locator("#w-jets").get_attribute("data-second"))
+
+    def field(key):
+        return panel.locator("#jt-" + key)
+
+    def click(key):
+        field(key).click()
+        return ready()
+
+    def value(key, name):
+        return float(field(key).get_attribute("data-" + name))
+
+    def both(name):
+        return [value("view-" + i, name) for i in "45"]
+
+    assert ready() == 8400
+    assert click("q-open") == 8400
+    assert panel.locator(".jt-view:visible").count() == 2
+    assert both("ml") == pytest.approx([212, 48])
+    assert both("marked") == pytest.approx([3.28302449, 1.9598], abs=5e-5)
+    assert both("scale")[0] == pytest.approx(both("scale")[1])
+    assert click("q-before") == 4800
+    assert both("ml") == pytest.approx([164, 164])
+    assert field("q-wrap").get_attribute("data-applied") == "false"
+    assert click("q-after") == 4800
+    assert both("ml") == pytest.approx([164, 0])
+    assert both("shown") == pytest.approx([164, 40])
+    assert field("q-share-5").inner_text() == "—"
+    assert click("q-pin") == 8400
+    field("q-part").fill("82")
+    ready()
+    assert both("ml")[1] == pytest.approx(212 - 164 * 0.82)
+    assert panel.get_attribute("data-fraction") == "82"
+    click("plus-4")
+    assert both("zoom")[0] == both("zoom")[1] > 1
+    click("reset-5")
+    assert both("zoom") == [1, 1]
+    click("q-tone")
+    assert field("q-tone").get_attribute("aria-pressed") == "true"
+    with page.expect_download() as saved:
+        click("q-png")
+    png = saved.value.path().read_bytes()
+    assert png.startswith(b"\x89PNG") and int.from_bytes(png[16:20], "big") == 2200
+    assert int.from_bytes(png[20:24], "big") == 1500
+    page.set_viewport_size({"width": 320, "height": 568})
+    field("q-when").fill("61")
+    assert ready() == 3660
+    assert both("scale")[0] == pytest.approx(both("scale")[1])
+    for key in ["q-wrap", "view-4", "view-5"]:
+        assert field(key).evaluate("e=>e.clientWidth>120 && e.scrollWidth<=e.clientWidth+1")
+    click("m-results")
+    assert field("o-when").evaluate("e=>document.activeElement===e")
+    click("q-view")
+    assert field("o-canvas").is_visible()
+    assert click("q-open") == 8400
+    assert value("q-wrap", "prior") == 3660
+    click("m-map")
+    assert field("o-canvas").is_visible()
+    click("m-detail")
+    assert panel.get_attribute("data-pane") == "detail" and field("view-3").is_visible()
+
+
 def test_blood_entry_map_rewinds_actual_parcels_and_counterfactuals_offline(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 1440, "height": 900})
