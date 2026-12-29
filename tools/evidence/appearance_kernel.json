@@ -1,0 +1,17 @@
+{
+  "shape": 3,
+  "mean_min": 83,
+  "training_mse": 0.0013437761,
+  "training_rmse": 0.03665755,
+  "minute_paths_sha256": "e11ac354d9a26b6c0e8e85247c0b173cf117aa28172744d769cf1f0a2f86ab4b",
+  "first_peaks_min": {
+    "joint": 28,
+    "glucose": 24,
+    "pooled_joint": 54,
+    "pooled_glucose": 24,
+    "fixed": 107,
+    "empirical": 60,
+    "flat": 1,
+    "erlang": 58
+  }
+}
