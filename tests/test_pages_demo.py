@@ -15706,13 +15706,17 @@ def test_wrist_dial_slice_and_prompt_share_one_timeline_offline(staged_page):
     assert page.input_value("#wx-mm") == "-36"
     # A point in the selected tissue must round-trip through the same
     # projection, even with the canvas-only fallback and a narrow viewport.
+    dot = page.locator("#wx-model svg:last-child circle").element_handle()
     tap("axial")
     page.wait_for_function("""() => {
         const g=document.querySelector('#wx-model [data-section]');
         return g && Math.abs(g.getCTM().a) < 0.001 &&
             Math.abs(g.getCTM().d) < 0.001;
     }""")
-    marker = page.locator("#wx-model svg:last-child circle").bounding_box()
+    # The selected dot survives projection updates, including fast redraws.
+    assert dot.evaluate("e => e === document.querySelector('#wx-model svg:last-child circle')")
+    marker = dot.bounding_box()
+    assert marker is not None
     page.select_option("#wx-list", "")
     assert page.input_value("#wx-list") == ""
     page.mouse.click(

@@ -170,15 +170,30 @@
     const v = Math.min(h - 94, Math.max(small ? 46 : 61, y - 54));
     const hook = left ? u + width : u;
     const bend = hook + (x - hook) * 0.33;
-    const color = '#a2ffe8';
-    svg.innerHTML = `<g>
-      <path d="M${x} ${y} L${bend} ${v + 21} H${hook}" stroke="${color}" stroke-width="1.25" fill="none"/>
-      <circle cx="${x}" cy="${y}" r="${r}" fill="#124754" stroke="#f2fffc" stroke-width="1.4"/>
-      <rect x="${u}" y="${v}" width="${width}" height="43" rx="7" fill="#071927" fill-opacity=".96" stroke="#50817f"/>
-      <text x="${u + 9}" y="${v + 16}" font-weight="660" font-size="${size}" fill="${color}"></text>
-      <text x="${u + 9}" y="${v + 33}" font-size="${size}" fill="#f2fcff">${a}</text>
+    // Keep the same marker during orbit and the coarse → full redraw.
+    // Measuring and fitting the caption is needed only when its text or
+    // available space changes, never for a change of camera position.
+    const key = JSON.stringify([row.id, name, a, width, size]);
+    const fresh = svg.firstElementChild?.getAttribute('data-wrist-label') !== key;
+    if (fresh) {
+      svg.innerHTML = `<g>
+        <path stroke="#a2ffe8" stroke-width="1.25" fill="none"/>
+        <circle r="${r}" fill="#124754" stroke="#f2fffc" stroke-width="1.4"/>
+        <g>
+          <rect width="${width}" height="43" rx="7" fill="#071927" fill-opacity=".96" stroke="#50817f"/>
+          <text x="9" y="16" font-weight="660" font-size="${size}" fill="#a2ffe8"></text>
+          <text x="9" y="33" font-size="${size}" fill="#f2fcff">${a}</text>
+        </g>
       </g>`;
-    const caption = svg.querySelector('text');
+      svg.firstElementChild.setAttribute('data-wrist-label', key);
+    }
+    const [line, marker, box] = svg.firstElementChild.children;
+    line.setAttribute('d', `M${x} ${y} L${bend} ${v + 21} H${hook}`);
+    marker.setAttribute('cx', x);
+    marker.setAttribute('cy', y);
+    box.setAttribute('transform', `translate(${u} ${v})`);
+    if (!fresh) return;
+    const caption = box.querySelector('text');
     caption.textContent = name;
     if (caption.getComputedTextLength() > width - 16) {
       const letters = Array.from(name);
