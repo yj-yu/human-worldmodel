@@ -129,6 +129,7 @@
       view.focus = at.edge.id;
       view.station = {
         id: at.edge.id,
+        t: at.t,
         x: at.point[0],
         y: at.point[1] + S.AirwayJoint.y,
         z: at.point[2],

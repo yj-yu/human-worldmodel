@@ -27,6 +27,7 @@
     opacity: 0.32,
   });
   function frame(series, t) {
+    if (series.frame) return series.frame(t);
     const sample = M.sample(series.trace, t);
     const prior = M.sample(series.prior, t);
     const reference = Math.max(0.001, series.trace[60], series.prior[60]);
@@ -87,6 +88,7 @@
         volume,
         markers: m?.count || 0,
         focus,
+        station: site,
         anchor: m?.anchor,
         cal: render.calibration,
         ppm: render.ppm,

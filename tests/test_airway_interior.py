@@ -31,3 +31,10 @@ def test_inside_controls_walk_every_fork_and_export_the_observed_wall():
         pytest.skip("Install Node for the route and export checks")
     output = subprocess.check_output([node, TESTS / "airway_navigation.cjs"], timeout=100)
     assert b"navigation and 61 model rows verified" in output
+
+
+def test_daily_breath_balances_a_tag_at_every_fork_and_flow_reversal():
+    if not (node := shutil.which("node")):
+        pytest.skip("Install Node for analytical tag and reference parcel checks")
+    result = subprocess.check_output([node, TESTS / "airway_tag.cjs"], timeout=120)
+    assert b"Passive tag verified 91 paths 7035 states" in result

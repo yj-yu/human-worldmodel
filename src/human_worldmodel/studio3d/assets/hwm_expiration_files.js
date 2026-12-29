@@ -294,5 +294,5 @@
       ),
     );
   }
-  S.ExpirationFiles = Object.freeze({ file, csv, report });
+  S.ExpirationFiles = Object.freeze({ file, csv, report, optical });
 })(globalThis.HWMStudio);

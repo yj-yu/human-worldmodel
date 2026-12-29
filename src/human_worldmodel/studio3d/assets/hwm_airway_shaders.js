@@ -121,7 +121,8 @@ in float alpha;
 out vec4 color;
 void main(){
  float a=max(0.,1.-dot(uv,uv)),w=a*a,b=w*w;
- color=vec4(vec3(40.+168.*b*b,243.,251.)/255.,alpha*w*(.37+.63*b));
+ vec3 ink=alpha<0.?vec3(255.,181.+50.*b,32.+88.*b*b):vec3(40.+168.*b*b,243.,251.);
+ color=vec4(ink/255.,abs(alpha)*w*(.37+.63*b));
 }`;
   S.AirwayShaders = Object.freeze({ vertex, fragment, sprite, glow });
 })(globalThis.HWMStudio);

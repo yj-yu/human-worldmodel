@@ -137,3 +137,31 @@ def test_large_metadata_queries_only_retry_404_in_disjoint_groups(monkeypatch):
     monkeypatch.setattr(v, "lookup", denied)
     with pytest.raises(HTTPError, match="403"):
         v.lookup_with_fallback(keys, False)
+
+
+def test_unnumbered_correction_needs_the_matching_reference_and_note():
+    from tools.evidence import verify_sources as v
+
+    records = {r["id"]: r for r in sources["load"]()}
+    original = records["pmid:23397305"]
+    doi = "10.1183/09031936.50069712"
+    assert records[doi]["related"] == original["id"]
+    correction = {
+        "type": "Erratum in",
+        "reference": "Eur Respir J. 2013 Nov;42(5):1432",
+        "note": "Ranganathan, Sarah [corrected to Ranganathan, Sarath]",
+    }
+    record = {
+        "source": "MED",
+        "pmid": original["id"][5:],
+        "title": original["title"],
+        "doi": original["doi"],
+        "pubYear": original["year"],
+        "commentCorrectionList": {"commentCorrection": [correction]},
+    }
+    v.check_paper(original, record, {doi})
+    for change in ({"note": "Revised"}, {"reference": "Unknown"}, {"id": "38636956"}):
+        record["commentCorrectionList"]["commentCorrection"] = [correction | change]
+        with pytest.raises(ValueError):
+            v.check_paper(original, record, {doi})
+    assert v.notice_id("", {"id": "38636956"}) == "pmid:38636956"

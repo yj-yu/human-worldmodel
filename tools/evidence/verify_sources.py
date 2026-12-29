@@ -49,6 +49,28 @@ def title(s):
     return re.sub(r"\W", "", re.sub("<[^>]+>", "", s)).casefold()
 
 
+# An erratum may be registered by DOI even though Europe PMC supplies no
+# PubMed link. Match the complete notice, including the nature of the change.
+# An unknown or changed unnumbered notice must fail the metadata check.
+UNNUMBERED = {
+    (
+        "pmid:23397305",
+        "Erratum in",
+        "Eur Respir J. 2013 Nov;42(5):1432",
+        "Ranganathan, Sarah [corrected to Ranganathan, Sarath]",
+    ): "10.1183/09031936.50069712",
+}
+
+
+def notice_id(parent, item):
+    if item.get("id"):
+        return "pmid:" + item["id"]
+    key = (parent, item["type"], item.get("reference"), item.get("note"))
+    if key not in UNNUMBERED:
+        raise ValueError("unrecognized notice without PubMed ID " + str(key))
+    return UNNUMBERED[key]
+
+
 def check_paper(row, result, notices):
     same = (
         result.get("source") == "MED"
@@ -73,7 +95,7 @@ def check_paper(row, result, notices):
         ("Erratum in", notices),
         ("Erratum for", {row["related"]} if row["kind"] == "correction" else set()),
     ]:
-        linked = {"pmid:" + i["id"] for i in links if i["type"] == typ}
+        linked = {notice_id(row["id"], item) for item in links if item["type"] == typ}
         if linked != expected:
             raise ValueError(typ + " changed " + str(linked))
 

@@ -25,7 +25,16 @@ function setup(reduced) {
 function test([lobe, d, volume, yaw, pitch, mode, stream]) {
   const p = graph.choose(0, lobe),
     cam = T.camera(p, d, T.stretch(cal, volume), yaw, pitch);
-  const points = stream ? spray.create(cam, { volume: volume / 480, flow: 6.4 }, w, h, f) : null;
+  let sample = { volume: volume / 480, flow: 6.4 };
+  if (stream >= 2) {
+    const cycle = S.AirwayTag.prepare(S.AirwayTag.central(), 500);
+    const flow = stream === 2 ? 0.3 : -0.22;
+    const { transport } = cycle.at(volume, flow > 0, flow);
+    sample = { volume: volume / 1000, flow, transport };
+  }
+  const points = stream ? spray.create(cam, sample, w, h, f) : null;
+  if (stream >= 2 && !points.some((v, i) => i % 5 === 4 && v < 0))
+    throw Error('No colored samples');
   if (!gpu.draw(surface, cam, w, h, f, mode, points)) throw Error('WebGL2 unavailable');
   ctx.drawImage(overlay, 0, 0);
   const read = ctx.getImageData(0, 0, w, h).data;

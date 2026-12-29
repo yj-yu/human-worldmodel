@@ -143,7 +143,18 @@
     }
     return p;
   }
-  function locate(nodes, ids, v) {
+  // In a tapered segment the volume fraction is cubic in the distance
+  // fraction. The inverse avoids subtraction of almost equal radii.
+  function fill(a, b, t) {
+    const r = a + t * (b - a);
+    return t * (a * a + a * r + r * r) / (a * a + a * b + b * b);
+  }
+  function advance(a, b, f) {
+    if (f <= 0 || f >= 1 || a === b) return f;
+    const r = Math.cbrt((1 - f) * a ** 3 + f * b ** 3);
+    return f * (a * a + a * b + b * b) / (a * a + a * r + r * r);
+  }
+  function locate(nodes, ids, v, tapered = false) {
     let lo = 0,
       hi = ids.length - 1;
     while (hi - lo > 1) {
@@ -153,7 +164,8 @@
     }
     const a = nodes[ids[lo]],
       b = nodes[ids[hi]];
-    return { k: lo, t: clamp((v - a.cost) / (b.cost - a.cost), 0, 1), a: a.id, b: b.id };
+    const f = clamp((v - a.cost) / (b.cost - a.cost), 0, 1);
+    return { k: lo, t: tapered ? advance(a.r, b.r, f) : f, a: a.id, b: b.id };
   }
   function select(paths, value) {
     let a = 0,
@@ -167,9 +179,9 @@
   }
   // Frame-rate independent. A marker uses one root-to-tip itinerary throughout.
   // Every cross section receives the same weighted sequence in volume space.
-  function markers(tree, volume, active, emit) {
+  function markers(tree, volume, active, emit, transport = null) {
     const { paths, limit, nodes } = tree;
-    const progress = volume * slow;
+    const progress = transport ? transport.progress : volume * slow;
     const start = Math.floor(progress / spacing) + 1,
       stop = Math.ceil((progress + limit) / spacing);
     for (let i = start; i < stop; i++) {
@@ -177,7 +189,7 @@
       const path = select(paths, color - Math.floor(color)),
         d = i * spacing - progress;
       if (d >= path.tip.cost || (active >= 0 && path.tip.lobe !== active)) continue;
-      emit(path, d, locate(nodes, path.ids, d), i);
+      emit(path, d, locate(nodes, path.ids, d, !!transport), i);
     }
   }
   function nearest(tree, p, x, y, radius, active = -1) {
@@ -204,5 +216,5 @@
     for (let j = id; j > 0; j = tree.nodes[j].up) route.push(j);
     return route;
   }
-  S.AirwayRoutes = Object.freeze({ slow, spacing, prepare, project, locate, markers, nearest, branch });
+  S.AirwayRoutes = Object.freeze({ slow, spacing, prepare, project, fill, advance, locate, markers, nearest, branch });
 })(globalThis.HWMStudio);

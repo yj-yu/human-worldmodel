@@ -22,6 +22,7 @@ MODULES = [
     "lung_model",
     "airway_data",
     "airway_routes",
+    "airway_tag",
     "airway_joint",
     "airway_travel",
     "airway_shell",
@@ -32,7 +33,7 @@ MODULES = [
     "airway_shaders",
     "airway_gl",
 ]
-# Lobe, route coordinate (mm), display excursion (mL), yaw and pitch (rad), material, tracer flag.
+# Lobe, route coordinate (mm), display excursion (mL), yaw and pitch (rad), material, tracer mode.
 CASES = [
     [-1, 22, 700, 0, 0, 0, 0],
     [-1, 80, 0, 0, 0, 0, 1],
@@ -42,6 +43,8 @@ CASES = [
     [3, 149, 330, 0, 0, 2, 1],
     [4, 205, 1050, 0, 0, 0, 1],
     [0, 280, 0, 3.14, 0, 0, 1],
+    [2, 55, 380, -0.15, 0, 0, 2],
+    [4, 82, 270, 0, 0, 0, 3],
 ]
 
 

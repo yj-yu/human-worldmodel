@@ -74,6 +74,32 @@
     ctx.lineCap = 'round';
     ctx.globalAlpha = 1;
   }
+  // Quantize brightness only. Each segment samples the flux-weighted
+  // fraction halfway along it, including mixtures from sibling branches.
+  function taggedEdges(ctx, transport, p, selected, px, zoom) {
+    const { nodes } = transport.tree;
+    const groups = [[], [], [], []];
+    for (let i = 1; i < nodes.length; i++) {
+      if (selected >= 0 && !(nodes[i].mask & (1 << selected))) continue;
+      const fraction = transport.section(i, 0.5);
+      if (fraction > 0) groups[Math.ceil(4 * fraction) - 1].push(i);
+    }
+    ctx.save();
+    ctx.strokeStyle = '#ffc052';
+    for (let q = 0; q < groups.length; q++) {
+      if (!groups[q].length) continue;
+      ctx.lineWidth = px * clamp((1.6 + q * 0.61) * Math.sqrt(zoom), 1, 7);
+      ctx.globalAlpha = 0.21 + q * 0.17;
+      ctx.beginPath();
+      for (const i of groups[q]) {
+        const j = 3 * nodes[i].up;
+        ctx.moveTo(p[j], p[j + 1]);
+        ctx.lineTo(p[i * 3], p[i * 3 + 1]);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   function create(canvas) {
     const ctx = canvas.getContext('2d');
     let dots,
@@ -104,7 +130,7 @@
       const p = (coords = R.project(tree, calibration, volume, cam, origin, coords));
       camera = cam;
       active = selected;
-      dots ??= [sprite('#3afcf1'), ...ink.map(sprite)];
+      dots ??= [sprite('#3afcf1'), ...ink.map(sprite), sprite('#ffad2e')];
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       dpr = Math.min(
@@ -123,7 +149,8 @@
       ctx.lineJoin = ctx.lineCap = 'round';
       const px = cam.width / Math.max(w, 1),
         zoom = cam.scale / px;
-      const color = selected < 0 ? '#51fdeb' : ink[selected];
+      const { transport } = sample;
+      const color = transport || selected < 0 ? '#51fdeb' : ink[selected];
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
       if (fine) detail(ctx, tree, p, zoom, px, selected, moving && software, cam);
@@ -139,6 +166,7 @@
         }
         ctx.stroke();
       }
+      if (transport) taggedEdges(ctx, transport, p, selected, px, zoom);
       let anchor = null;
       if (focus > 0 && focus < nodes.length) {
         const list = R.branch(tree, focus);
@@ -188,8 +216,9 @@
       }
       const trails = [];
       const elapsed = sample.volume,
-        flow = sample.flow;
-      R.markers(tree, elapsed, selected, (path, d, hit, i) => {
+        flow = transport ? -sample.flow : sample.flow;
+      const routes = transport?.tree || tree;
+      R.markers(routes, elapsed, selected, (path, d, hit, i) => {
         const { a, b, t } = hit,
           j = a * 3,
           k = b * 3;
@@ -200,9 +229,10 @@
         const radius = nodes[a].r + (nodes[b].r - nodes[a].r) * t;
         const size = clamp((0.86 + 0.14 * radius) * Math.sqrt(zoom), 0.95, 4.1) * px;
         const strength = clamp(0.65 + depth / 450, 0.3, 0.96);
-        const phase = 1 - (i % 5) * 0.061;
-        trails.push({ x, y, d, hit, path, size, strength: strength * phase });
-      });
+        const phase = 1 - (Math.abs(i) % 5) * 0.061;
+        const glyph = transport ? (transport.tagged(path.tip, d, i) ? 6 : 0) : selected + 1;
+        trails.push({ x, y, d, hit, path, size, strength: strength * phase, glyph });
+      }, transport);
       ctx.globalCompositeOperation = 'lighter';
       const sign = flow >= 0 ? 1 : -1;
       const abs = Math.abs(flow);
@@ -213,8 +243,8 @@
         ctx.beginPath();
         for (const a of trails) {
           const { ids } = a.path;
-          const amount = R.slow * abs * 0.02;
-          const end = R.locate(nodes, ids, a.d + sign * amount);
+          const amount = transport ? Math.min(0.002, Math.abs(transport.speed) * 0.01) : R.slow * abs * 0.02;
+          const end = R.locate(routes.nodes, ids, a.d + sign * amount, !!transport);
           const stop = clamp(end.k, a.hit.k - 4, a.hit.k + 4);
           ctx.moveTo(a.x, a.y);
           for (let k = a.hit.k; k !== stop; k += sign) {
@@ -233,7 +263,7 @@
       for (const a of trails) {
         const r = a.size * 3.82;
         ctx.globalAlpha = a.strength * still;
-        ctx.drawImage(dots[selected + 1], a.x - r, a.y - r, 2 * r, 2 * r);
+        ctx.drawImage(dots[a.glyph], a.x - r, a.y - r, 2 * r, 2 * r);
       }
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;

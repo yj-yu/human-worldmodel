@@ -1,5 +1,5 @@
-/* The same discrete markers, 50× slowed volume and routes as the outer
- * 91-tip illustration. Spread them on disks within checked rest-frame
+/* The same discrete markers and volume clock as the outer 91-tip
+ * illustration. Spread them on disks within checked rest-frame
  * clearance limits. Width and exposure of the glyphs are display choices. */
 (function (S) {
   'use strict';
@@ -40,18 +40,20 @@
     let list = new Float32Array(5 * 1024);
     function create(cam, sample, w, h, focal) {
       let count = 0;
-      const { volume, flow } = sample;
-      const delta = cap(flow * R.slow * 0.004, -0.00045, 0.00045);
+      const { volume, flow, transport } = sample;
+      const network = transport?.tree || tree;
+      const delta = cap((transport?.speed ?? flow * R.slow) * 0.004, -0.00045, 0.00045);
       const tail = Math.min(10, Math.round(Math.abs(delta) * 29000));
       const size = Math.max(0.72, Math.min(1.82, focal / 335));
-      R.markers(tree, volume, -1, (p, cost, hit, i) => {
+      R.markers(network, volume, -1, (p, cost, hit, i) => {
+        const tagged = transport?.tagged(p.tip, cost, i);
         const path = routes[p.tip.id],
           v = seed(i);
         for (let j = 0; j <= tail; j++) {
           const t = tail ? j / tail : 0,
             d = cost + t * delta;
           if (d <= 0 || d >= p.tip.cost) break;
-          const at = j ? R.locate(tree.nodes, p.ids, d) : hit;
+          const at = j ? R.locate(network.nodes, p.ids, d, !!transport) : hit;
           const q = T.project(cam, position(path, at, v));
           if (q.z <= 1 || q.z > 86) continue;
           const x = w * 0.5 + q.x * focal,
@@ -70,9 +72,10 @@
           list[count++] = y;
           list[count++] = q.z;
           list[count++] = r;
-          list[count++] = strength;
+          // A negative gain selects the warm sprite in both backends.
+          list[count++] = tagged ? -strength : strength;
         }
-      });
+      }, transport);
       return list.subarray(0, count);
     }
     return { create };
@@ -98,11 +101,17 @@
           if (a <= 0) continue;
           const w = a * a,
             b = w * w;
-          const alpha = gain * w * (0.37 + 0.63 * b);
+          const alpha = Math.abs(gain) * w * (0.37 + 0.63 * b);
           const k = 4 * t;
-          rgba[k] += (40 + 168 * b * b - rgba[k]) * alpha;
-          rgba[k + 1] += (243 - rgba[k + 1]) * alpha;
-          rgba[k + 2] += (251 - rgba[k + 2]) * alpha;
+          if (gain < 0) {
+            rgba[k] += (255 - rgba[k]) * alpha;
+            rgba[k + 1] += (181 + 50 * b - rgba[k + 1]) * alpha;
+            rgba[k + 2] += (32 + 88 * b * b - rgba[k + 2]) * alpha;
+          } else {
+            rgba[k] += (40 + 168 * b * b - rgba[k]) * alpha;
+            rgba[k + 1] += (243 - rgba[k + 1]) * alpha;
+            rgba[k + 2] += (251 - rgba[k + 2]) * alpha;
+          }
         }
     }
   }
