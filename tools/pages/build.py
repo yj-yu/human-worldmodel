@@ -159,6 +159,9 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         # together. Controls and annotations stay in the editable code packs.
         "hwm_glucan_data.js", "hwm_glucan.js", "hwm_glucan_render.js",
         "hwm_micro_spheres.js", "hwm_micro_render.js",
+        "hwm_glucopyranose_data.js", "hwm_plasma_render.js",
+        "hwm_liver_render.js", "hwm_gas_render.js", "hwm_tubule_render.js",
+        "hwm_islet_render.js", "hwm_islet_graph_render.js", "hwm_islet_sections_render.js",
         "hwm_pancreas_slice.js", "hwm_pancreas_cut.js", "hwm_islet_sections.js", "hwm_islet_graph.js",
     }
     available = {name for name, _ in scripts}

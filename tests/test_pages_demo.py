@@ -188,6 +188,9 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         assert sources[name] == "hwm_body_geometry.js"
     assert sources["hwm_liver_view.js"].startswith("hwm_pack_")
     assert sources["hwm_glucan_view.js"].startswith("hwm_pack_")
+    assert sources["hwm_glucopyranose_data.js"] == sources["hwm_plasma_render.js"] == "hwm_micro_geometry.js"
+    assert sources["hwm_appearance_data.js"].startswith("hwm_tables_")
+    assert sources["hwm_plasma_lab.js"].startswith("hwm_pack_")
     assert sources["hwm_glucan_marks.js"].startswith("hwm_pack_")
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",

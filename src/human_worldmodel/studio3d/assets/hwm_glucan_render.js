@@ -13,6 +13,10 @@
     [206, 95, 88],
     [255, 179, 65],
     [67, 211, 186],
+    [222, 236, 251], // hydrogen
+    [56, 163, 185], // free glucose carbon
+    [255, 99, 64], // free glucose oxygen
+    [237, 190, 111], // C1 hydroxyl hydrogen
   ];
   // Camera-space area lights. Evaluate the smooth response once per normal,
   // with separate front and side half-vectors for the porcelain highlights.
@@ -61,7 +65,7 @@
         canvas.width = w;
         canvas.height = h;
         depth = new Float32Array(w * h);
-        hit = new Uint8Array(w * h);
+        hit = new Uint16Array(w * h);
         pixels = ctx.createImageData(w, h);
         color = new Uint32Array(pixels.data.buffer);
       }
@@ -266,7 +270,22 @@
       }
       return id;
     }
-    return { render, pick };
+    // Projected coordinates and primitive radii are in backing pixels. The
+    // dilute field uses one hit identifier per molecule, up to 12,000.
+    function shapes(width, height, dpr, paint) {
+      size(width, height, dpr);
+      const { shade, coarse, span } = paint(sphere, stick, ratio);
+      if (shade > 0) ambient(shade, coarse);
+      if (span > 0) {
+        for (let i = 0; i < color.length; i++) {
+          if (!hit[i]) continue;
+          const f = min(1, max(0.19, 0.74 + (0.73 * depth[i]) / span));
+          color[i] = (color[i] & 0xffffff) | ((255 * f) << 24);
+        }
+      }
+      ctx.putImageData(pixels, 0, 0);
+    }
+    return { render, pick, shapes };
   }
   S.GlucanRender = Object.freeze({ raster });
 })(globalThis.HWMStudio);

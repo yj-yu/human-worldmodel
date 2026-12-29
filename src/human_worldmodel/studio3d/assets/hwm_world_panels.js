@@ -883,6 +883,10 @@
         show(k, t('소장 융모와 흡수', 'Intestinal villi and uptake'), S.AbsorptionLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-absorption-dialog');
         studyViewer = S.AbsorptionLab.create(dialog, l, st, opts);
+      } else if (k === 'plasma-lab' || k === 'appearance-lab') {
+        show(k, t('혈장 속 포도당', 'Glucose in plasma'), S.PlasmaLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'pm-dialog');
+        studyViewer = S.PlasmaLab.create(dialog, l, st, k === 'appearance-lab', save);
       } else if (k === 'pathway-lab') {
         show(k, t('포도당의 이동', 'Glucose pathways'), S.PathwayLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-pathway-dialog');
@@ -1071,7 +1075,14 @@
 
     function command(k) {
       if (k === 'dismiss' || k === 'home-return') dismiss();
-      else if (active === 'liquid-lab' && k === 'liquid-csv')
+      else if (active === 'pathway-lab' && k === 'appearance-lab') open(k);
+      else if ((active === 'plasma-lab' || active === 'appearance-lab') && k === 'plasma-time') {
+        const minute = studyViewer.minute();
+        close();
+        a.metric('glucose');
+        a.setTime(minute);
+        $('surface').focus({ preventScroll: true });
+      } else if (active === 'liquid-lab' && k === 'liquid-csv')
         save(studyViewer.records(), 'simulated-liquid-order.csv');
       else if (active === 'absorption-lab' && k === 'va-csv')
         save(studyViewer.records(), 'simulated-intestinal-uptake.csv');

@@ -459,6 +459,7 @@
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('body-digest', st.preset === 'digest' ? t('전신 복원', 'Reset view') : t('전신에서 소화와 흡수 보기', 'Digestion in the body'), icon('meal', 16) + '<span>' + (st.preset === 'digest' ? t('전신', 'Body') : t('소화·흡수', 'Digestion')) + '</span>', 'w-text-button') : ''}
       ${['bladder', 'voided', 'glucoseLoss', 'diuresis', 'retained', 'water'].includes(k) ? btn('body-tract', st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('전신 비뇨기 보기', 'Urinary tract in body'), icon('group', 16) + '<span>' + t('전신 비뇨기', 'Urinary tract') + '</span><b>' + (st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('용량과 배뇨', 'Filling & voiding')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('ol-open', t('이 식사의 포도당을 전신에서 추적', 'Follow glucose from one meal'), icon('glucose',16) + '<span>' + t('식사 표식', 'Meal tracer') + '</span><b>' + t('혈액 · 소변', 'Blood · urine') + '</b>' + icon('more',14), 'w-lv-open') : ''}
+      ${['glucose', 'insulin', 'glucoseLoss'].includes(k) ? btn('plasma-lab', t('혈장 속 포도당 분자', 'Glucose molecules in plasma'), icon('lens', 16) + '<span>' + t('혈장 확대', 'Plasma') + '</span><b>' + t('혈당 · 분자 수', 'Glucose · count') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('hv-open', t('간소엽의 단백질 분포와 글리코겐 변화', 'Liver proteins and glycogen changes'), icon('lens', 16) + '<span>' + t('간소엽', 'Liver') + '</span><b>' + t('간세포 · 당 저장', 'Cells · Glycogen') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('tu-open', t('근위세뇨관과 포도당 재흡수', 'Proximal tubule and glucose return'), icon('lens', 16) + '<span>' + t('세뇨관', 'Renal tubule') + '</span><b>' + t('재흡수 · SGLT2', 'SGLT2') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('pathway-lab', t('포도당의 이동 (F)', 'Glucose pathways (F)'), icon('pulse', 16) + '<span>' + t('포도당 경로', 'Glucose pathways') + '</span><b>' + t('식사 → 요당', 'Meal → urine') + '</b>' + icon('more', 14), 'w-lv-open w-path-open') : ''}
@@ -1035,6 +1036,8 @@
     ['state', ['hv-open','hv-vessels'], '간혈류|간혈관|간소엽혈관|간의혈관|문맥가지|간소엽문맥|hepatic vessels|portal triad|portal branch|liver blood flow'],
     ['state', ['hv-open','hv-sinusoid'], '간굴모세혈관|굴모세혈관|간굴혈관|간미세혈관|간유동혈|sinusoid|liver sinusoid|hepatic sinusoid'],
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
+    ['state', ['plasma-lab'], '혈장|혈장확대|혈장포도당|혈장보기|혈장속포도당|포도당분자|혈당분자|혈액속포도당|혈장현미경|포도당개수|plasma glucose|plasma zoom|glucose molecules|glucose molecule|plasma microscope'],
+    ['state', ['appearance-lab'], '유입검증|추적자비교|혈당외부검증|포도당유입검증|포도당유입비교|포도당실험비교|glucose appearance study|compare oral appearance|tracer comparison'],
     ['state', ['hv-open','hv-atoms'], '포도당원자|포도당결합|글리코겐원자|포도당전자밀도|당결합구조|글리코겐결합|전자밀도지도|글리코겐분기점|당의원자|glucose atoms|glucose bonds|glycogen atoms|glycogen bonds|electron density|glycosidic link|glycosidic bond|glucan branch|4j3w'],
     ['state', ['hv-open','hv-lens'], '간연속확대|간을연속확대|간소엽연속확대|간세포연속확대|간연속줌|간확대탐색|liver zoom|continuous liver zoom|zoom through the liver'],
     ['state', ['hv-open','hv-glycogen'], '글리코겐|글리코젠|간글리코겐|간의글리코겐|간글리코젠|간세포글리코겐|간저장량|간당저장|글리코겐저장량|간글리코겐변화|간글리코겐저장량|간에저장된당|글리코겐변화|글리코겐과립|glycogen|liver glycogen|hepatic glycogen|glycogen granules|glycogen storage'],
@@ -1182,7 +1185,7 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
       const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['ga-open', 'hv-open', 'tu-open', 'ol-open', 'rt-open', 'mv-open'].includes(direct?.steps[0]) ? direct : null;
+      const bare = ['plasma-lab', 'appearance-lab', 'ga-open', 'hv-open', 'tu-open', 'ol-open', 'rt-open', 'mv-open'].includes(direct?.steps[0]) ? direct : null;
       const tracking = clean.replace(/ /g, '').match(/^([가-힣]+?)(?:을|를)?(?:추적해|따라가)(?:줘|주세요)?$/u) ||
         clean.match(/^(?:please )?(?:follow|track) (?:the )?([a-z ]+?)(?: please)?$/);
       const follow = trackingNames.get(tracking?.[1]);
@@ -3675,6 +3678,8 @@
       ['#world/pathway', ['pathway-lab']],
       ['#world/absorption', ['absorption-lab']],
       ['#world/liquid-order', ['liquid-lab']],
+      ['#world/plasma', ['plasma-lab']],
+      ['#world/appearance', ['appearance-lab']],
       ['#world/specimen', ['pathway-lab', { trace: true }]],
       ['#world/language', ['model']],
     ]);
