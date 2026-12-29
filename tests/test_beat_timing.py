@@ -177,8 +177,11 @@ def test_lock_and_transfer_without_tuning(monkeypatch, tmp_path):
     first, test = m.rows(*block)
     again, later_test = m.rows(*later)
 
-    def data(folder, name, fetch):
+    def data(folder, name, fetch, lead):
         assert name == "cebsdb" and not fetch
+        if lead == 1:
+            return ["b001", "p001"], {"b001": later, "p001": block}.__getitem__
+        assert lead == 0
         return ["b001", "p001"], {"b001": block, "p001": later}.__getitem__
 
     monkeypatch.setattr(study.beat_source, "release", data)
@@ -187,9 +190,28 @@ def test_lock_and_transfer_without_tuning(monkeypatch, tmp_path):
     assert out["basal"] == study.score([(first, test)], lock["settings"])
     assert out["later"] == study.score([(first, later_test)], lock["settings"])
     assert out["later"] != study.score([(again, later_test)], lock["settings"])
+    assert out["primary_lead"] == "I"
+    assert out["lead_ii"]["later"] == study.score([(again, test)], lock["settings"])
     assert not out["encouraging"]
     with pytest.raises(ValueError):
         study.transfer(tmp_path, {**lock, "plan": "different"})
+
+
+def test_split_annotated_leads_before_strict_time_checks():
+    split = study.beat_source.beat_times
+    samples, tags = [10, 11, 20, 20, 29, 31], [1, 0, 0, 1, 0, 1]
+    np.testing.assert_array_equal(split(samples, tags, 32, 2, 0), [11, 20, 29])
+    np.testing.assert_array_equal(split(samples, tags, 32, 2, 1), [10, 20, 31])
+    for args in (
+        ([10, 10], [0, 0], 32, 1, 0),
+        ([11, 10, 9, 20], [0, 1, 0, 1], 32, 2, 1),
+        (samples, tags, 31, 2, 0),
+        (samples, tags, 32, 2, 2),
+        (samples, tags, 32, 1, 0),
+        (samples[:-1], tags[:-1], 32, 2, 0),
+    ):
+        with pytest.raises(ValueError):
+            split(*args)
 
 
 def test_bad_manifest_prevents_loading_waveforms(tmp_path):

@@ -143,12 +143,8 @@ def gates(primary):
     }
 
 
-def transfer(folder, decisions, fetch=False):
-    """No new model selection, signal tuning or participant-specific exclusions."""
-    if decisions["plan"] != PLAN or decisions["manifest"] != beat_source.MANIFESTS["fantasia"]:
-        raise ValueError("Wrong development lock")
-    settings = decisions["settings"]
-    keys, read = beat_source.release(folder, "cebsdb", fetch=fetch)
+def score_lead(folder, settings, lead, fetch):
+    keys, read = beat_source.release(folder, "cebsdb", lead=lead, fetch=fetch)
     basal, repeat = [], []
     for key in keys:
         if not key.startswith("b"):
@@ -157,14 +153,23 @@ def transfer(folder, decisions, fetch=False):
         basal.append((train, test))
         _, later = model.rows(*read("p" + key[1:]))
         repeat.append((train, later))
-    primary = score(basal, settings)
-    criteria = gates(primary["all"])
+    return {"basal": score(basal, settings), "later": score(repeat, settings)}
+
+
+def transfer(folder, decisions, fetch=False):
+    """No new model selection, signal tuning or participant-specific exclusions."""
+    if decisions["plan"] != PLAN or decisions["manifest"] != beat_source.MANIFESTS["fantasia"]:
+        raise ValueError("Wrong development lock")
+    settings = decisions["settings"]
+    primary = score_lead(folder, settings, 0, fetch)
+    criteria = gates(primary["basal"]["all"])
     return {
         "plan": PLAN,
         "manifest": beat_source.MANIFESTS["cebsdb"],
         "settings": settings,
-        "basal": primary,
-        "later": score(repeat, settings),
+        "primary_lead": "I",
+        **primary,
+        "lead_ii": score_lead(folder, settings, 1, fetch),
         "criteria": criteria,
         "encouraging": all(criteria.values()),
     }

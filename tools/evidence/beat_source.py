@@ -22,7 +22,26 @@ MANIFESTS = {
 }
 
 
-def release(directory: Path, name: str, *, fetch: bool = False):
+def beat_times(samples, channels, length, leads, lead):
+    """One clock per ECG lead. Cross-lead coincidences are valid."""
+    samples = np.asarray(samples)
+    channels = np.asarray(channels)
+    if (
+        lead not in range(leads)
+        or samples.shape != channels.shape
+        or samples.ndim != 1
+        or set(channels) != set(range(leads))
+    ):
+        raise ValueError("Unexpected QRS channels")
+    clocks = [samples[channels == i] for i in range(leads)]
+    if len({len(b) for b in clocks}) != 1:
+        raise ValueError("Unmatched QRS channel counts")
+    if np.any(samples < 0) or np.any(samples >= length) or any(np.any(np.diff(b) <= 0) for b in clocks):
+        raise ValueError("Invalid beat order or range")
+    return clocks[lead]
+
+
+def release(directory: Path, name: str, *, fetch: bool = False, lead: int = 0):
     """Resolve only named records in a version-checked local tree."""
     import wfdb
     from wfdb.io.annotation import is_qrs
@@ -54,6 +73,7 @@ def release(directory: Path, name: str, *, fetch: bool = False):
         if (
             header.fs != rate
             or header.sig_name.count("RESP") != 1
+            or (name == "cebsdb" and header.sig_name[:2] != ["I", "II"])
             or header.file_name != [key + ".dat"] * header.n_sig
         ):
             raise ValueError("Unexpected recording header")
@@ -63,9 +83,10 @@ def release(directory: Path, name: str, *, fetch: bool = False):
         tags = np.asarray(labels.label_store, dtype=np.int64)
         if np.any((tags < 0) | (tags >= len(is_qrs))):
             raise ValueError("Unknown WFDB annotation")
-        beats = labels.sample[np.asarray(is_qrs, dtype=bool)[tags]]
-        if np.any(np.diff(beats) <= 0) or np.any(beats < 0) or np.any(beats >= header.sig_len):
-            raise ValueError("Invalid beat order or range")
+        qrs = np.asarray(is_qrs, dtype=bool)[tags]
+        beats = beat_times(
+            labels.sample[qrs], labels.chan[qrs], header.sig_len, 2 if name == "cebsdb" else 1, lead
+        )
         if resp.p_signal.shape != (stop, 1):
             raise ValueError("Unexpected signal length")
         return resp.p_signal[:, 0], beats[beats < stop], rate
