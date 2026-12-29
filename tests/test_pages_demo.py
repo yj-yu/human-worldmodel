@@ -192,6 +192,10 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_appearance_data.js"].startswith("hwm_tables_")
     assert sources["hwm_plasma_lab.js"].startswith("hwm_pack_")
     assert sources["hwm_glucan_marks.js"].startswith("hwm_pack_")
+    for suffix in ("", "_data", "_mesh", "_camera", "_cpu", "_gpu"):
+        assert sources[f"hwm_glut3{suffix}.js"] == "hwm_micro_geometry.js"
+    for suffix in ("_marks", "_scene", "_files", "_lab"):
+        assert sources[f"hwm_glut3{suffix}.js"].startswith("hwm_pack_")
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
                  "hwm_sole_data.js", "hwm_sole_predict_data.js", "hwm_sway_tasks.js"):
@@ -5640,6 +5644,67 @@ def test_liver_sites_micrographs_and_protein_edits_preserve_meals_and_specimens(
               });
         }""")
     assert not requests
+
+
+def test_glut3_distances_contacts_and_plasma_roundtrip_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "#world/glut3/compare", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector('#g3-canvas[data-layout="1-2"]')
+    state = "__HWM_STUDIO_API__.world.diagnostics().minute"
+    before = page.evaluate(state)
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
+    page.context.set_offline(True)
+
+    def press(k):
+        page.click(f'#w-glut3 [data-g3="{k}"]')
+
+    def exported():
+        with page.expect_download() as saved:
+            press("table")
+        with saved.value.path().open(encoding="utf-8", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    assert "+3.79 Å" in page.inner_text("#g3-gap")
+    assert [float(row["gap_A"]) for row in exported()] == pytest.approx([8.84645, 12.63513, 12.49422])
+    press("copyB")
+    assert "+3.65 Å" in page.inner_text("#g3-gap")
+    page.fill("#g3-a", "290")
+    press("measure")
+    assert page.is_visible("#g3-error")
+    press("example")
+    press("pocket")
+    assert page.inner_text("#g3-value") == "2.84 Å"
+    rows = exported()
+    o1 = [r["ligand"] for r in rows if r["sugar_O"] == "O1"]
+    assert (len(rows), o1.count("alpha"), o1.count("beta")) == (25, 2, 5)
+    press("map")
+    press("beta")
+    press("overlay")
+    assert "1.798 Å" in page.inner_text("#g3-structure")
+    assert page.is_visible("#g3-sigma")
+    press("expand")
+    assert not page.is_visible("#g3-contact")
+    press("expand")
+    press("back")
+    page.click('#w-plasma [data-pm="manual"]')
+    page.fill("#pm-value", "138.64")
+    page.locator("#pm-value").blur()
+    page.click('#w-plasma [data-pm="single"]')
+    page.wait_for_selector("#pm-detail:visible")
+    page.click('#w-plasma [data-pm="BGC"]')
+    page.click('#w-plasma [data-pm="glut3"]')
+    page.wait_for_selector('#g3-canvas[data-layout="0"]')
+    assert "BGC 505" in page.inner_text("#g3-structure")
+    assert not page.is_visible(".pm-panes")
+    press("back")
+    assert page.input_value("#pm-zoom") == "1000" and page.input_value("#pm-value") == "138.64"
+    assert page.is_visible(".pm-panes")
+    assert page.get_attribute('[data-pm="BGC"]', "aria-pressed") == "true"
+    assert page.evaluate(state) == before and not requests
 
 
 def test_plasma_control_study_and_meal_share_only_the_view(staged_page):

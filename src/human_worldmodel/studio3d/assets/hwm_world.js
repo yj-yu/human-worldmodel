@@ -1036,6 +1036,10 @@
     ['state', ['hv-open','hv-vessels'], '간혈류|간혈관|간소엽혈관|간의혈관|문맥가지|간소엽문맥|hepatic vessels|portal triad|portal branch|liver blood flow'],
     ['state', ['hv-open','hv-sinusoid'], '간굴모세혈관|굴모세혈관|간굴혈관|간미세혈관|간유동혈|sinusoid|liver sinusoid|hepatic sinusoid'],
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
+    ['state', ['glut3-lab'], 'glut3|glut-3|glut3수송체|포도당수송체glut3|포도당운반체|사람glut3|글루트3|glut3확대|glut3구조|human glut3|glut3 transporter|glut3 glucose transporter'],
+    ['state', ['glut3-site-lab'], 'glut3결합|glut3결합부|glut3결합자리|glut3포도당|포도당결합자리|포도당수송체결합자리|glut3 binding site|glut3 pocket|glucose binding site'],
+    ['state', ['glut3-density-lab'], 'glut3전자밀도|glut3밀도지도|포도당수송체전자밀도|glut3 density|glut3 electron density'],
+    ['state', ['glut3-pair-lab'], 'glut3비교|glut3구조비교|포도당수송체비교|포도당수송체구조비교|glut3 comparison|glut3 structures|compare glut3 structures'],
     ['state', ['plasma-lab'], '혈장|혈장확대|혈장포도당|혈장보기|혈장속포도당|포도당분자|혈당분자|혈액속포도당|혈장현미경|포도당개수|plasma glucose|plasma zoom|glucose molecules|glucose molecule|plasma microscope'],
     ['state', ['appearance-lab'], '유입검증|추적자비교|혈당외부검증|포도당유입검증|포도당유입비교|포도당실험비교|glucose appearance study|compare oral appearance|tracer comparison'],
     ['state', ['hv-open','hv-atoms'], '포도당원자|포도당결합|글리코겐원자|포도당전자밀도|당결합구조|글리코겐결합|전자밀도지도|글리코겐분기점|당의원자|glucose atoms|glucose bonds|glycogen atoms|glycogen bonds|electron density|glycosidic link|glycosidic bond|glucan branch|4j3w'],
@@ -1047,7 +1051,7 @@
     ...S.Liver.keys.map((key) => ['state', ['hv-open','hv-protein-' + key], key + '|간' + key + '|간' + key + '분포|' + key + '분포|liver ' + key + '|' + key + ' distribution']),
     ['state', ['tu-open'], '근위세뇨관|근위세관|세뇨관|포도당재흡수|세뇨관재흡수|재흡수|요당배설|콩팥의포도당재흡수|proximal tubule|tubule|renal tubule|glucose reabsorption|renal glucose'],
     ['state', ['tu-open','tu-cell'], '근위세뇨관세포|세뇨관상피|세뇨관세포|세뇨관상피세포|솔가장자리|brush border|tubule cell|proximal tubule cell|tubular epithelium'],
-    ['state', ['tu-open','tu-sglt2'], 'sglt2|sglt-2|포도당수송체|sglt2수송체|sglt2구조|glucose transporter|sglt2 transporter'],
+    ['state', ['tu-open','tu-sglt2'], 'sglt2|sglt-2|포도당수송체|신장포도당수송체|sglt2수송체|sglt2구조|glucose transporter|sglt2 transporter'],
     ['state', ['tu-open','tu-binding'], 'sglt2결합부|sglt2결합자리|sglt2 binding site|sglt2 pocket'],
     ['state', ['ga-open'], '기체교환|폐기체교환|가스교환|모세혈관|폐모세혈관|산소교환|숨한번|한번의호흡|gas exchange|lung gas exchange|capillary|capillaries|one breath'],
     ['state', ['ga-open', 'ga-transit'], '혈류추적|혈류통과|폐혈류|폐모세혈관통과|모세혈관통과|모세혈관통과시간|적혈구추적|적혈구따라가기|pulmonary transit|capillary transit|blood transit|track a red cell|track blood flow|lung blood flow'],
@@ -1185,7 +1189,7 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
       const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['plasma-lab', 'appearance-lab', 'ga-open', 'hv-open', 'tu-open', 'ol-open', 'rt-open', 'mv-open'].includes(direct?.steps[0]) ? direct : null;
+      const bare = ['glut3-lab', 'glut3-site-lab', 'glut3-density-lab', 'glut3-pair-lab', 'plasma-lab', 'appearance-lab', 'ga-open', 'hv-open', 'tu-open', 'ol-open', 'rt-open', 'mv-open'].includes(direct?.steps[0]) ? direct : null;
       const tracking = clean.replace(/ /g, '').match(/^([가-힣]+?)(?:을|를)?(?:추적해|따라가)(?:줘|주세요)?$/u) ||
         clean.match(/^(?:please )?(?:follow|track) (?:the )?([a-z ]+?)(?: please)?$/);
       const follow = trackingNames.get(tracking?.[1]);
@@ -3678,6 +3682,10 @@
       ['#world/pathway', ['pathway-lab']],
       ['#world/absorption', ['absorption-lab']],
       ['#world/liquid-order', ['liquid-lab']],
+      ['#world/glut3', ['glut3-lab']],
+      ['#world/glut3/site', ['glut3-site-lab']],
+      ['#world/glut3/density', ['glut3-density-lab']],
+      ['#world/glut3/compare', ['glut3-pair-lab']],
       ['#world/plasma', ['plasma-lab']],
       ['#world/appearance', ['appearance-lab']],
       ['#world/specimen', ['pathway-lab', { trace: true }]],

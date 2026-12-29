@@ -28,6 +28,7 @@
       diffuse = false,
       target = null,
       pending = 0,
+      suspended = false,
       dirty = true,
       drag = null,
       disposed = false;
@@ -53,7 +54,8 @@
       };
     }
     function request() {
-      if (!pending && !disposed && !document.hidden && field) pending = requestAnimationFrame(paint);
+      if (!pending && !suspended && !disposed && !document.hidden && field)
+        pending = requestAnimationFrame(paint);
     }
     function redraw(updateBars = true) {
       dirty = true;
@@ -240,6 +242,12 @@
       seek,
       info,
       action,
+      suspend(on) {
+        suspended = on;
+        cancelAnimationFrame(pending);
+        pending = last = 0;
+        if (!on) redraw(false);
+      },
       dispose() {
         disposed = true;
         cancelAnimationFrame(pending);

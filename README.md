@@ -4,6 +4,8 @@
 
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
+**[사람 GLUT3](https://yj-yu.github.io/human-worldmodel/#world/glut3)** · 혈장에서 **분자 하나 → GLUT3**를 선택해 [결합 자리의 전자밀도](https://yj-yu.github.io/human-worldmodel/#world/glut3/density)를 보세요. [두 구조를 함께 돌리고](https://yj-yu.github.io/human-worldmodel/#world/glut3/compare) 같은 두 점의 간격을 [직접 측정](docs/118-glut3.md)할 수 있습니다. N43T 실험체의 결정 구조이며 수송 속도는 추정하지 않습니다.
+
 **[혈장 속 포도당](https://yj-yu.github.io/human-worldmodel/#world/plasma)** · `초코파이 한 상자 먹고 한 시간 뒤에 소변, 혈장 확대`를 입력하고 [분자 하나까지 확대](docs/117-plasma.md)하세요. [75 g 포도당 음료](https://yj-yu.github.io/human-worldmodel/#world/appearance)에서는 두 연구의 집단 평균과 여덟 모형을 비교할 수 있습니다. [혈당과 유입 시점 연구](https://yj-yu.github.io/human-worldmodel/research/appearance.html)
 
 **[간소엽부터 포도당 사슬까지 연속 확대](https://yj-yu.github.io/human-worldmodel/#world/liver/zoom)** · 간세포를 누르고 **안으로**를 선택하세요. [시야 폭](docs/115-liver-zoom.md)을 조절해 몸의 시각을 유지하면서 같은 세포의 단면과 글리코겐 입자의 가지를 살펴볼 수 있습니다.

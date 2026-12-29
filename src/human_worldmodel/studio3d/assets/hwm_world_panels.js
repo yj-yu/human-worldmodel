@@ -883,6 +883,13 @@
         show(k, t('소장 융모와 흡수', 'Intestinal villi and uptake'), S.AbsorptionLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-absorption-dialog');
         studyViewer = S.AbsorptionLab.create(dialog, l, st, opts);
+      } else if (['glut3-lab','glut3-site-lab','glut3-density-lab','glut3-pair-lab'].includes(k)) {
+        show(k,t('GLUT3 · 포도당 수송체','GLUT3 · Glucose transporter'), S.Glut3Lab.markup(l),'',true);
+        dialog.classList.add('w-region-dialog','g3-dialog');
+        const mode=k==='glut3-lab'?'whole':k==='glut3-pair-lab'?'pair':'pocket';
+        studyViewer=S.Glut3Lab.create(dialog.querySelector('#w-glut3'), l, save, () => open('plasma-lab'), {
+          mode, map:k==='glut3-density-lab'
+        });
       } else if (k === 'plasma-lab' || k === 'appearance-lab') {
         show(k, t('혈장 속 포도당', 'Glucose in plasma'), S.PlasmaLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'pm-dialog');

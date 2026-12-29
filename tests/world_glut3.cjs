@@ -10,6 +10,10 @@ for (const name of [
   'glut3_camera',
   'glut3_cpu',
   'glut3_gpu',
+  'glut3_marks',
+  'glut3_scene',
+  'glut3_files',
+  'glut3_lab',
 ]) {
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 }
@@ -151,3 +155,52 @@ for (const v of states) {
 for (const k of ['r', 'u', 'f', 'aim', 'scale'])
   assert.deepEqual(C.camera(C.view('pair', 1), 321, 364)[k], C.camera(C.view('pair', 2), 321, 364)[k]);
 r.dispose();
+
+const { Glut3Scene: Scene, Glut3Files: Files, Glut3Marks: Marks } = HWMStudio;
+const custom = { ...C.view('pair', 3), a: 405, b: 120, tm: 12 };
+Scene.fitPair(custom);
+assert.deepEqual(Scene.lanes(custom), [1, 3]);
+for (const i of [1, 3]) {
+  const state = { ...custom, i };
+  const c = C.camera(state, 166, 332);
+  for (const point of Marks.selection(state)) {
+    const [x, y] = c.project(point.p);
+    assert.ok(x > 0 && x < c.w && y > 0 && y < c.h);
+  }
+  Scene.focus(state);
+  const centered = C.camera(state, 166, 332);
+  const [x, y] = centered.project(G.mean(Marks.selection(state).map((a) => a.p)));
+  near(x, 83);
+  near(y, 166);
+}
+const rows = async (file, n) => {
+  const records = (await file[0].text())
+    .trimEnd()
+    .split('\r\n')
+    .map((s) => s.split(','));
+  const header = records.shift();
+  assert.equal(records.length, n);
+  assert.ok(records.every((q) => q.length === header.length));
+  return records.map((row) => Object.fromEntries(row.map((x, i) => [header[i], x])));
+};
+async function checkTables() {
+  const atoms = await rows(Files.atoms(C.view()), 3635);
+  assert.equal(atoms.filter((a) => a.alternative_glucose === 'alpha').length, 12);
+  assert.equal(atoms.filter((a) => a.alternative_glucose === 'beta').length, 12);
+  const contacts = await rows(Files.contacts(C.view('pocket')), 25);
+  for (const r of [...contacts, ...(await rows(Files.contacts(C.view('pocket', 3)), 10))]) {
+    near(Math.hypot(r.x1_A - r.x2_A, r.y1_A - r.y2_A, r.z1_A - r.z2_A), Number(r.distance_A));
+  }
+  const ca = await rows(Files.differences(custom), 468);
+  near(Math.sqrt(ca.reduce((sum, line) => sum + line.Ca_offset_A ** 2, 0) / 468), G.compare(3).total);
+  const gaps = await rows(Files.pair(custom), 3);
+  gaps.forEach((r, i) => near(+r.gap_A, G.between(i + 1, 405, 120)));
+  assert.deepEqual(
+    gaps.map((r) => r.chain1),
+    ['A', 'A', 'B'],
+  );
+}
+checkTables().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

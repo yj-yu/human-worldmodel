@@ -41,7 +41,7 @@
       <canvas id="pm-canvas" role="img" tabindex="0" aria-label="${view}. ${t('방향키로 회전, Enter로 분자 보기', 'Arrows rotate, Enter toggles the molecule')}"></canvas>
       <span id="pm-compass"></span><span id="pm-read"></span>
     </div>
-    <div class="pm-zoom">${btn('box', t('부피', 'Box'))}${range('zoom', t('분자까지 확대', 'Zoom to molecule'), 0, 1000)}${btn('single', t('분자 하나', 'One molecule'))}</div>
+    <div class="pm-zoom">${btn('box', t('부피', 'Box'))}${range('zoom', t('분자까지 확대', 'Zoom to molecule'), 0, 1000)}${btn('single', t('분자 하나', 'One molecule'))}${btn('glut3', 'GLUT3 →', hint(t('포도당 수송체 3D', 'Explore transporter in 3D')))}</div>
     <div id="pm-motion" class="pm-actions">${btn('diffuse', t('물속 확산', 'Water diffusion'))}${btn('new', t('처음 배치', 'Restore positions'))}<span id="pm-ns"></span></div>
     <div id="pm-detail" class="pm-actions" hidden>${btn('GLC', t('α형', 'Alpha'))}${btn('BGC', t('β형', 'Beta'))}${btn('space', t('공간 채움', 'Space fill'))}${btn('labels', t('원자명', 'Names'))}</div>
     <p id="pm-caption" class="pm-sub"></p>
@@ -403,6 +403,39 @@
       if (tab === 'day') return F.day(run, ledger, side, manual);
       return F.curves(experiment.arm, experiment.key, side);
     }
+    // Preserve the selected molecule, body minute and study options on return.
+    // Pause the microscopic diffusion clock while its canvas is not visible.
+    let archive = null;
+    function transporter() {
+      if (archive) return;
+      const previous = q('#w-title').textContent;
+      const info = scene.info(),
+        detail = info.progress >= 0.5;
+      const wrap = q('.w-dialog-body');
+      scene.suspend(true);
+      panes.remove();
+      root.hidden = true;
+      dialog.classList.replace('pm-dialog', 'g3-dialog');
+      q('#w-title').textContent = t('GLUT3 · 포도당 수송체', 'GLUT3 · Glucose transporter');
+      wrap.insertAdjacentHTML('beforeend', S.Glut3Lab.markup({ t }));
+      const article = q('#w-glut3');
+      const restore = () => {
+        archive.dispose();
+        archive = null;
+        article.remove();
+        dialog.classList.replace('g3-dialog', 'pm-dialog');
+        root.hidden = false;
+        q('#w-title').textContent = previous;
+        q('#w-title').after(panes);
+        scene.suspend(false);
+        act('glut3').focus({ preventScroll: true });
+      };
+      archive = S.Glut3Lab.create(article, { t }, save, restore, {
+        mode: detail ? 'pocket' : 'whole',
+        form: detail && info.form === 'BGC' ? 1 : 0,
+      });
+      article.querySelector('[data-g3="' + article.dataset.mode + '"]').focus({ preventScroll: true });
+    }
     function png() {
       const v = scene.info(),
         s = v.sample;
@@ -439,6 +472,7 @@
         if (tab === 'day') return setDay(minute);
         return changeTab(tab === 'study' ? 'scores' : 'study');
       }
+      if (k === 'glut3') return transporter();
       if (k === 'png') return png();
       if (k === 'csv') return save(...exportTable());
       if (k.startsWith('side-')) {
@@ -498,6 +532,7 @@
       minute: () => minute,
       dispose() {
         abort.abort();
+        archive?.dispose();
         scene.dispose();
       },
     };
