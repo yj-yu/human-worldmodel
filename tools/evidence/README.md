@@ -1,6 +1,6 @@
 # Public-data checks for the studio
 
-[Time in circulation](MEAL_DWELL.md) compares two synthetic event histograms with their missing joint distribution. [Reconstruction](MEAL_RECONSTRUCTION.md) and [a mixing sensitivity bound](MEAL_MIXING.md) explain which assumptions drive the answer. [Sharp limits at one threshold](MEAL_WINDOWS.md) separate proportional loss from restrictions on newly arrived mass. [Elapsed times](MEAL_ELAPSED.md) show how much precision is lost within a minute. See [the oral tracer comparison](ORAL_LABEL.md) for an independent check against human observations.
+[Time in circulation](MEAL_DWELL.md) compares two synthetic event histograms with their missing joint distribution. [Reconstruction](MEAL_RECONSTRUCTION.md) and [a mixing sensitivity bound](MEAL_MIXING.md) explain which assumptions drive the answer. [Sharp limits at one threshold](MEAL_WINDOWS.md) separate proportional loss from restrictions on newly arrived mass. [Elapsed times](MEAL_ELAPSED.md) show how much precision is lost within a minute. [Continuous integration](MEAL_CONTINUOUS.md) resolves the six ambiguous settings using the simulated flows. See [the oral tracer comparison](ORAL_LABEL.md) for an independent check against human observations.
 
 [Can two slopes predict a 5° stride?](INCLINE.md) withholds both the middle inclination and one participant at a time across 4,291 gait cycles.
 

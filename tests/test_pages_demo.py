@@ -6020,6 +6020,32 @@ def test_immersive_meal_replays_each_bite_and_gastric_cut_without_changing_the_s
     el("r-progress").press("End")
     assert ready() > contact and number("r-strip", "swallowed") == pytest.approx(13)
     assert click("j-step-3", "tract") == 2820
+    assert click("f-see-circulation", "circulation") == 2820
+    start_state = state()
+    assert click("f-age") == 2820 and el("f-age-card").is_visible()
+    assert number("f-age-box", "mg") == pytest.approx(21529.251667)
+    assert number("f-age-box", "future") == pytest.approx(1.046094484)
+    assert number("f-age-box", "specimen") == pytest.approx(0.3186892013)
+    older = number("f-age-box", "share")
+    el("f-age-delay").press("ArrowRight")
+    page.wait_for_selector('#jt-f-age-box[data-seconds="905"]')
+    assert ready() == 2820 and state() == start_state
+    assert number("f-age-box", "share") < older
+    assert number("f-age-box", "future") == pytest.approx(1.046094484)
+    with page.expect_download() as blood:
+        el("f-age-save").click()
+    with blood.value.path().open(encoding="utf-8", newline="") as f:
+        bins = list(csv.DictReader(f))
+    assert len(bins) == 62
+    assert all(float(row["now_s"]) == 2820 and float(row["pin_s"]) == 4800 for row in bins)
+    assert all(int(row["meets"]) == int(float(row["age_from_s"]) >= 905) for row in bins)
+    for column, name in (("age_mg", "mg"), ("age_future_mg", "future")):
+        total = sum(float(row[column]) for row in bins)
+        tail = sum(float(row[column]) for row in bins if int(row["meets"]))
+        assert total == pytest.approx(number("f-age-box", name), abs=1e-8)
+        assert tail / total == pytest.approx(number("f-age-box", "share"), abs=1e-10)
+    assert float(bins[0]["sample_elapsed_share"]) == number("f-age-box", "specimen")
+    assert click("f-see-tract", "tract") == 2820 and not el("f-age-card").is_visible()
     assert click("f-kidney", "kidney") == 2820
     assert click("f-tube", "tube") == 2820
     assert click("j-step-5", "outlet") == 4800
@@ -6133,6 +6159,15 @@ def test_paired_residence_links_preserve_trajectory_and_rebuild_the_saved_distri
     with page.expect_download() as timed_csv:
         el("witness").click()
     timed = np.genfromtxt(timed_csv.value.path(), names=True, delimiter=",")
+    share = float(el("continuous").get_attribute("data-share"))
+    seconds = float(el("continuous").get_attribute("data-median"))
+    assert share == pytest.approx(0.596136834347, abs=1e-10)
+    assert seconds == pytest.approx(1187.562606, abs=1e-4)
+    assert np.all(timed["continuous_share"] == share)
+    assert np.all(timed["continuous_median_s"] == seconds)
+    assert np.all(timed["continuous_renal_ge_mg"] >= 0)
+    assert np.all(timed["continuous_renal_ge_mg"] <= timed["renal_mg"] + 1e-12)
+    assert timed["continuous_renal_ge_mg"].sum() / timed["marked_mg"][0] == pytest.approx(share, abs=1e-10)
     assert np.all(timed["threshold_minutes"] == 15)
     assert np.all(timed["low_steps"] == 16) and np.all(timed["high_steps"] == 15)
     for rule, low, high in (("older", 0.302542594, 0.613295150), ("capped", 0.582646665, 0.610228914)):

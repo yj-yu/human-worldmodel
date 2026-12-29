@@ -77,6 +77,7 @@
       stage: `<div class="jf-only" id="jt-f-layers" role="group" aria-label="${t('시계와 독립적인 인체 레이어', 'Layer at the current time')}">${systems}</div>
     ${S.JetMarkup.stage(6, t, t('위 단면과 위동맥', 'Stomach section and arteries'))}
     <div class="jf-only" id="jt-f-tools">
+      ${S.JetAges.markup({ t })}
        <div class="jf-tool" id="jt-f-gut" hidden>
        ${b('wall', t('절개', 'Cut'))}${b('outer', t('외벽', 'Wall'))}
        <label id="jt-f-depth"><span>${t('깊이', 'Depth')}</span><input id="jt-f-cut" type="range" min="-24" max="28" value="3" aria-label="${t('절개 위치', 'Section plane')}"><output id="jt-f-mm" for="jt-f-cut"></output></label>
@@ -99,6 +100,7 @@
     const get = (k) => el('f-' + k),
       put = (k, x) => set('f-' + k, x);
     const { refresh } = opts;
+    const ages = S.JetAges.create(ui, l, opts);
     const page = el('meal-page');
     const names = organ(t);
     const ids = Object.keys(layers(t));
@@ -113,6 +115,7 @@
     function close(returnFocus = true) {
       if (!enabled) return;
       enabled = false;
+      ages.close();
       delete root.dataset.immersive;
       delete root.dataset.focus;
       delete root.dataset.stats;
@@ -147,6 +150,11 @@
       },
       { capture: true },
     );
+    // A resized layer rail may have changed orientation. Reveal the
+    // active choice once, without fighting manual scrolling on playback.
+    on(window, 'resize', () => {
+      previous = null;
+    });
     on(get('cut'), 'input', () => refresh(true));
     on(get('cut'), 'change', () => refresh());
     const badge = (k, x) => pressed('f-' + k, x);
@@ -167,8 +175,17 @@
       const key = k.slice(2);
       if (key === 'back') close();
       else if (key === 'marks') act('m-cues');
-      else if (key === 'stats') stats = !stats;
-      else if (key.startsWith('see-')) lock = key === 'see-follow' ? null : key.slice(4);
+      else if (key === 'stats') {
+        stats = !stats;
+        ages.close();
+      } else if (key === 'age') {
+        stats = false;
+        lock = 'circulation';
+        ages.toggle();
+      } else if (key === 'age-save') {
+        ages.save();
+        return true;
+      } else if (key.startsWith('see-')) lock = key === 'see-follow' ? null : key.slice(4);
       else if (['kidney', 'tube'].includes(key)) lock = lock === key ? 'tract' : key;
       else if (['wall', 'outer'].includes(key)) mode = key;
       else if (key === 'arteries') arteries = !arteries;
@@ -253,7 +270,7 @@
         c.fillText(mm + ' mm', x, y - 13);
       }
     }
-    function draw(frame, j, detail, mouth) {
+    function draw(frame, j, detail, mouth, table) {
       if (!enabled) return;
       const { phase, layer } = j;
       const auto = detail ? j.detail : layer === 'digest' && phase === 1 ? 'gastric' : layer;
@@ -278,6 +295,8 @@
         const row = get('layers');
         if (node && row.scrollWidth > row.clientWidth)
           row.scrollLeft = node.offsetLeft - (row.clientWidth - node.offsetWidth) / 2;
+        if (node && row.scrollHeight > row.clientHeight)
+          row.scrollTop = node.offsetTop - (row.clientHeight - node.offsetHeight) / 2;
         previous = key;
       }
       pressed('f-stats', stats);
@@ -298,7 +317,9 @@
       get('context').hidden = !gut;
       if (gut)
         put('context', t('가상 수축 · 색은 잔량 비율', 'Simulated wave · color shows remaining fraction'));
-      get('tools').hidden = !urinary && !gut;
+      const blood = target === 'circulation' && !stats;
+      get('tools').hidden = !urinary && !gut && !blood;
+      ages.draw(blood, frame.at, j, table);
       const grams = frame.trace.v.source.part.available;
       put('title', t('탄수화물 ', 'Carbs ') + Number(grams.toFixed(2)) + '\u00a0g');
       get('title').title = t(

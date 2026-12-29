@@ -156,7 +156,7 @@
       }
       return { keep, exit, add, same };
     }
-    return { steps, n, p, jets, minutes, input, mg, r, vary, forward, reverse, renalKernel };
+    return { steps, n, p, jets, minutes, input, mg, r, massKg: weight, vary, forward, reverse, renalKernel };
   }
   // The time bins below only rasterize the joint distribution. Queries
   // and exports always refer to a specific minute or to an actual pulse.

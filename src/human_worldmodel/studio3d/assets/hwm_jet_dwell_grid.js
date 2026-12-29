@@ -104,7 +104,16 @@
       }
       return { d, kind, tail, band, hist, each, at, near, step, peak, representative };
     }
-    return { n, mg, stats, mixing, first, last, entry, renal, diagonal, delay, sheet };
+    // Keep a single profile on demand for the active threshold. The
+    // independent first-crossing time belongs to the pinned clock.
+    let profile;
+    function continuous(d) {
+      if (profile?.d === d) return profile;
+      const solver = S.JetElapsed.cached(clock);
+      profile = { d, ...solver.profile(d * 60), median: solver.median(stats.median) };
+      return profile;
+    }
+    return { n, mg, stats, continuous, mixing, first, last, entry, renal, diagonal, delay, sheet };
   }
   function csv(grid, table, d) {
     const { n, mg, entry, renal, diagonal } = grid;

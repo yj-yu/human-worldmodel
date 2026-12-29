@@ -86,6 +86,11 @@ years refer to the cited release, which can be much later than its article.
   as the Shah paper. The Seoul files supply a separate outdoor time series.
   We standardized Minji Kim's capitalization and removed the duplicated
   surname in Mkhitar Hobosyan's dataset byline using the companion paper.
+- For the [residence study](MEAL_RECONSTRUCTION.md), Crossref supplied
+  metadata for Strassen, Nutz and Wang, and Butucea et al. DataCite
+  supplied the title and year for Kim's preprint. These are mathematical
+  references for constrained pairings and entropy. They provide no human
+  glucose measurements.
 - We used [Crossref](https://api.crossref.org/) for additional
   articles and conference papers as well as six supplemental objects. The latter use the parent
   publication's year, title and authors with the original supplement

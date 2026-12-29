@@ -501,7 +501,7 @@
         stamp: stamp(table.time(ix)),
       };
       if (large) bites.draw(focus, at, !!mouth);
-      explorer.draw(frame, frame.journey, detail, mouth);
+      explorer.draw(frame, frame.journey, detail, mouth, table);
     }
     return {
       draw,

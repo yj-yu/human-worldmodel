@@ -29,7 +29,8 @@
         ${row('capped', t('첫 칸 배출도 제한', 'Cap first-step loss too'))}
          <div id="jt-d-phase" hidden>
            ${row('fixed', t('모형의 짝 고정', 'Fixed model pairs'))}
-           <p>${t('각 분 안의 유입·배출 시각을 모릅니다. 예를 들어 08:00:50에서 08:15:10까지는 15칸이지만 14분 20초입니다. 마지막 행은 짝까지 고정하고 각 칸 안의 시각만 바꿉니다.', 'The times within each minute are unknown. For example, 08:00:50 to 08:15:10 spans 15 steps but only 14 min 20 s. The last row fixes every model pair and varies only its times within the bins.')}</p>
+           <div id="jt-d-continuous"><span>${t('연속 모형 · 중앙값', 'Flow model · median')}</span><b id="jt-d-median-time"></b></div>
+           <p>${t('금색 표식은 매 구간의 모형 유량으로 계산한 값입니다. 범위 계산에는 각 분 안의 유입·배출 시각을 쓰지 않습니다. 예를 들어 08:00:50에서 08:15:10까지는 15칸이지만 14분 20초입니다. 마지막 행은 짝까지 고정하고 각 칸 안의 시각만 바꿉니다.', 'Gold markers use the modeled flows within each interval. The ranges leave times within each minute open. For example, 08:00:50 to 08:15:10 spans 15 steps but only 14 min 20 s. The last row fixes every model pair and varies only its times within the bins.')}</p>
          </div>
        </div>
        <div class="jd-row jd-actions">
@@ -50,7 +51,8 @@
   function decision({ low, high }) {
     return low >= 0.5 - 1e-9 ? 'at_least_half' : high < 0.5 - 1e-9 ? 'below_half' : 'ambiguous';
   }
-  function show(ui, l, sheet, label, exact, elapsed = false) {
+  function show(ui, l, sheet, label, exact, continuous = null) {
+    const elapsed = continuous !== null;
     const { t } = l,
       { tail, band } = sheet;
     const set = (name, text) => ui.set('d-' + name, text);
@@ -76,11 +78,18 @@
     set(
       'reference',
       elapsed
-        ? t('분 안의 시각 미상', 'Unknown subminute times')
+        ? t('연속 모형 ', 'Flow model ') + percent(continuous.share)
         : t('모형 ', 'Model ') + percent(tail.actual),
     );
     set('center-value', t('최대 엔트로피 ', 'Max entropy ') + percent(band.center) + ' ± ' + pp(band.radius));
-    card.style.setProperty('--model', 100 * tail.actual + '%');
+    card.style.setProperty('--model', 100 * (continuous?.share ?? tail.actual) + '%');
+    if (elapsed) {
+      const { share, median } = continuous;
+      const m = Math.floor(Math.round(median) / 60),
+        s = Math.round(median) % 60;
+      set('median-time', t(m + '분 ' + s + '초', m + ' min ' + s + ' s'));
+      Object.assign(get('continuous').dataset, { share, median });
+    }
     const ranges = elapsed
       ? { time: exact.order, ...exact.minutes, fixed: exact.fixed }
       : { time: tail, mixing: band, ...exact?.steps };
@@ -127,10 +136,11 @@
     const rows = [
       'pin_s,threshold_steps,marked_mg,bin,entry_mg,renal_mg,older_low_same_mg,older_high_same_mg,capped_low_same_mg,capped_high_same_mg,older_low,older_high,capped_low,capped_high',
     ];
+    const continuous = elapsed ? grid.continuous(d) : null;
     if (elapsed)
       rows[0] =
         rows[0].replace('threshold_steps', 'threshold_minutes') +
-        ',low_steps,high_steps,model_low,model_high';
+        ',low_steps,high_steps,model_low,model_high,continuous_share,continuous_median_s,continuous_renal_ge_mg';
     const { older, capped } = elapsed ? results.minutes : results.steps;
     for (let i = 0; i < grid.n; i++)
       rows.push(
@@ -149,7 +159,17 @@
           older.high,
           capped.low,
           capped.high,
-          ...(elapsed ? [d + 1, d, results.fixed.low, results.fixed.high] : []),
+          ...(elapsed
+            ? [
+                d + 1,
+                d,
+                results.fixed.low,
+                results.fixed.high,
+                continuous.share,
+                continuous.median,
+                continuous.renal[i],
+              ]
+            : []),
         ].join(','),
       );
     return rows.join('\r\n') + '\r\n';
@@ -226,7 +246,14 @@
     }
     function clock(useMinutes) {
       if (!target || !exact) return;
-      show(ui, l, target.sheet, target.label, exact, useMinutes);
+      show(
+        ui,
+        l,
+        target.sheet,
+        target.label,
+        exact,
+        useMinutes ? target.grid.continuous(target.sheet.d) : null,
+      );
       write('witness', useMinutes ? t('분 기준 CSV', 'Minutes CSV') : t('끝값 CSV', 'Extremes CSV'));
       get('center-value').parentElement.hidden = useMinutes;
     }

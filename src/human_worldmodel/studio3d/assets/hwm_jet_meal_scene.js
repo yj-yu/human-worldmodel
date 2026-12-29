@@ -203,9 +203,13 @@
         ['aorta', showBlood ? q.bloodShare : 0],
         ...sides.map((k) => [k, showBlood ? q.bloodShare : 0]),
       ];
-      for (const [key, value] of flows)
-        if (value > 1e-9 && routes[key]?.length)
-          M.route(c, routes[key].map(screen), value, (o.at * 0.65) % 1, scale);
+      for (const [key, value] of flows) {
+        if (!(value > 1e-9 && routes[key]?.length)) continue;
+        const points = routes[key].map(screen);
+        if (o.journey?.age && mode === 'circulation')
+          S.JetAges.paint(c, points, o.journey.age.share, o.at, scale);
+        else M.route(c, points, value, (o.at * 0.65) % 1, scale);
+      }
     }
     if (seeUrine) {
       for (const k of sides) {
@@ -278,8 +282,22 @@
         tag(0, 1, t('위', 'Stomach'), true, 0.245, amber);
         tag(1, 2, t('소장', 'Intestine'), false, 0.58, '#f89771');
       }
-      if (showBlood && mode !== 'tract') tag(2, 3, t('혈액', 'Blood'), false, 0.25, '#ff89a1');
-      if (seeUrine || mode === 'circulation') tag(3, 4, t('이동 중', 'Transit'), true, 0.49, '#c1b5fc');
+      if (o.journey.age && mode === 'circulation') {
+        const mass = o.journey.age.retained;
+        if (mass > 0 && d.host.clientWidth >= 920 && d.host.clientHeight >= 460)
+          badge(
+            d,
+            c,
+            site(2),
+            [t('검체로 갈 몫', 'To sample'), mass < 0.001 ? '<0.001 mg' : mass.toFixed(3) + ' mg'],
+            false,
+            0.25,
+            '#ff89a1',
+            'circulation',
+          );
+      } else if (showBlood && mode !== 'tract') tag(2, 3, t('혈액', 'Blood'), false, 0.25, '#ff89a1');
+      if (!o.journey.age && (seeUrine || mode === 'circulation'))
+        tag(3, 4, t('이동 중', 'Transit'), true, 0.49, '#c1b5fc');
       if (seeUrine) tag(5, 5, t('방광', 'Bladder'), true, 0.745, ice);
       d.hits = d.immersive ? d.hits.filter((h) => h.system) : [];
       return;

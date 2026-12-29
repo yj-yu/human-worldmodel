@@ -18,7 +18,9 @@ const person = {
   renal: D.kidney(),
 };
 const resolution = process.argv.includes('--resolution');
-const dwell = process.argv.includes('--dwell');
+const continuous = process.argv.includes('--continuous');
+if (continuous) require('../../src/human_worldmodel/studio3d/assets/hwm_jet_elapsed.js');
+const dwell = continuous || process.argv.includes('--dwell');
 const detailed = process.argv.includes('--constraints') || resolution || dwell;
 const clocks = [{}, { mode: 'fill', left: 37, right: 63, width: 3.8, phaseL: 20, phaseR: 80, share: 42 }];
 function emit(settings, trace, at) {
@@ -75,6 +77,21 @@ function emit(settings, trace, at) {
         A.couple(mix.entry, mix.renal, 15, max, (i, j, v) => edges.push([i, j, v]));
         return edges;
       });
+      if (continuous) {
+        const curve = globalThis.HWMStudio.JetElapsed.create(model);
+        const median = curve.median(stats.median);
+        const cuts = [5, 15, 30];
+        // Responses to raw fluxes. The checker receives no within-step
+        // solution, integrated dilution or reconstructed retention weights.
+        row.continuous = {
+          mg: curve.mg,
+          median,
+          before: curve.tail(Math.max(0, median - 0.01)),
+          after: curve.tail(median + 0.01),
+          shares: Array.from({ length: n + 1 }, (_, i) => curve.tail(i * 60)),
+          renal: cuts.map((d) => Array.from(curve.profile(d * 60).renal)),
+        };
+      }
       // Entry minutes within each renal-loss minute. Include zeros to avoid filtering
       // early or late bins differently in the independent integration.
       row.dwell = {

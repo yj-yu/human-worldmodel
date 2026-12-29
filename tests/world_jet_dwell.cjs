@@ -2,7 +2,7 @@
 // Every pairing of 1 to 5 atoms drawn from 4 bins, including ties.
 // Enumerate the outcomes independently of the greedy assignment.
 const assert = require('node:assert/strict');
-for (const k of 'food_data foods dynamics specimen oral_label jet_clock jet_allocation jet_trace jet_sources jet_journey jet_dwell jet_windows jet_dwell_grid jet_dwell_plot'.split(
+for (const k of 'food_data foods dynamics specimen oral_label jet_clock jet_allocation jet_trace jet_sources jet_journey jet_dwell jet_elapsed jet_windows jet_dwell_grid jet_dwell_plot'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js');
@@ -258,6 +258,39 @@ for (const cfg of [
         continue;
       }
       near(table.mg, ledger.mg);
+      const time = S.JetElapsed.create(clock);
+      near(time.mg, ledger.mg);
+      // The reverse sum of future payments must recover the blood
+      // component of the existing retention-conditioned stock ledger.
+      for (let m = 0; m <= table.n; m++) {
+        const at = table.time(m),
+          now = time.inventory(at);
+        near(now.retained, table.bins[m][3]);
+        near(now.mg, trace.body.at(at).blood);
+        assert(now.retained <= now.mg + 1e-9);
+        if (!now.mg) continue;
+        const minutes = 15 * 60;
+        const byEntry = time.inventory(Math.max(0, at - minutes));
+        const v = now.share(minutes);
+        assert(v >= 0 && v <= 1);
+        if (at < minutes) near(v, 0);
+        assert(now.mg * v <= byEntry.mg + 1e-8);
+      }
+      for (const t of [8.5, clock.steps[1].b, seconds * 0.593, seconds - 0.3]) {
+        const snapshot = time.inventory(t);
+        near(snapshot.mg, trace.body.at(t).blood);
+        let last = 1;
+        if (snapshot.mg)
+          for (let k = 0; k < 140; k++) {
+            const share = snapshot.share(k * 60);
+            assert(share <= last + 1e-10);
+            last = share;
+          }
+      }
+      const age = time.profile(900);
+      near(age.mg / ledger.mg, age.share);
+      age.renal.forEach((x, i) => assert(x >= 0 && x <= ledger.renal[i] + 1e-10));
+
       if (exchange === 2.75 && (after || seconds === 5820.8)) checkGrid(table);
       for (const k of ['entry', 'renal']) ledger[k].forEach((q, i) => near(q, table.mass[k][i]));
       const band = A.envelope(ledger.entry, ledger.renal);
