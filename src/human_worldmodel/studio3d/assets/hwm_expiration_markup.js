@@ -191,15 +191,7 @@
     <code>python expiration_predict.py hwm-expiration-model.json</code>
     <p>${t('2007~08년 집계 행렬에서 계수를 다시 계산합니다. 입력은 기기에 남습니다. 반복 예측은 오차가 쌓일 수 있습니다.', 'Refit from 2007–08 aggregate matrices. Inputs stay on the device. Errors may accumulate across simulated trials.')}</p>
    </div>
-   <div data-pane="study" hidden>
-    <h3>${t('검증 표본 3,850명', 'Held out · 3,850 adults')}</h3>
-    <p>${t('2011~12년 미국 NHANES의 같은 검사에서 두 번째 적격 날숨을 평가했습니다. 다음 5초의 누적 배출량 평균 절대 오차이며 낮을수록 좋습니다.', 'NHANES 2011–12, second eligible efforts in one examination. Mean absolute error in cumulative additional volume over five seconds. Lower is better.')}</p>
-    <div id="xp-scores">${['history', 'memory', 'replay', 'blend', 'joint'].map((k) => b('test-' + k, `<span>${ui.methods[k]}</span><i style="--xp-score:${D.evidence.maeML[k] / 1.12}%"></i><b>${D.evidence.maeML[k].toFixed(2)} mL</b>`)).join('')}</div>
-    <p>${t('직전 오차를 반영하면 이번 기록만 쓸 때보다 32.99 mL 줄었습니다. 직전 곡선을 그대로 재사용하는 방법에는 못 미쳤습니다.', 'Updating from the previous residual saved 32.99 mL over current history alone. Direct replay did better.')}</p>
-    <p>${t('두 시도를 함께 학습한 결과는 탐색 분석입니다. 표는 고정 설정에서 얻은 값입니다. 사용자가 바꾼 조건의 정확도는 알 수 없습니다.', 'The joint model is exploratory. Results apply to the frozen study settings. They do not score edited examples.')}</p>
-    <p>${t('첫 0.4초를 건너뛴 장비 시계 기준입니다. 노력 등급과 끝부분 평탄화 여부를 검사 후 선별했습니다. 임상 FEV₁이나 FVC로 해석할 수 없습니다.', 'Fixed recording clock after a 0.4 s lead-in. Effort grade and plateau were assessed after recording. These values cannot be read as FEV₁ or FVC.')}</p>
-    <code id="xp-paper">tools/evidence/EXPIRATION.md · ${D.evidence.results.slice(0, 8)}</code>
-   </div>
+   ${S.ExpirationReview.markup(t, ui, b)}
    </div>
    <div id="xp-notice" role="status" hidden></div>
   </section>

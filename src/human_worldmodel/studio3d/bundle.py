@@ -553,6 +553,8 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
     "hwm_expiration_scene.js",
     "hwm_expiration_chart.js",
     "hwm_expiration_files.js",
+    "hwm_expiration_scores.js",
+    "hwm_expiration_review.js",
     "hwm_expiration_markup.js",
     "hwm_expiration_read.js",
     "hwm_expiration_gestures.js",

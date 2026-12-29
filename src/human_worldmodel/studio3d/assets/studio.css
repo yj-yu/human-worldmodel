@@ -81912,3 +81912,128 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
     display: none;
   }
 }
+
+#xp-review {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+#xp-review > .xp-row:first-child {
+  flex-wrap: wrap;
+}
+#xp-review h3 {
+  font-size: 13px;
+}
+#xp-review .w-research-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--xp-accent);
+  font-size: 12px;
+}
+#xp-review .xp-review-input label {
+  flex: none;
+  font-weight: 500;
+}
+#hwm-world #w-expiration #xp-review select {
+  min-width: 0;
+  max-width: 72%;
+  text-overflow: ellipsis;
+}
+#hwm-world #w-expiration #xp-stat {
+  width: auto;
+}
+#xp-audit-complete {
+  color: #ddf3fb;
+  font-weight: 550;
+}
+.xp-audit-plot,
+.xp-guard {
+  min-width: 0;
+  background: #0c1e2e;
+  border: 1px solid var(--xp-edge);
+  border-radius: 9px;
+  padding: 10px 11px;
+  font-variant-numeric: tabular-nums;
+}
+#xp-audit-title,
+.xp-audit-time strong {
+  color: var(--xp-accent);
+  font-weight: 600;
+}
+.xp-audit-time {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.xp-audit-time strong {
+  margin-right: auto;
+}
+#xp-audit-compare {
+  color: var(--xp-warm);
+}
+#xp-audit-n {
+  white-space: nowrap;
+}
+.xp-audit-shape {
+  position: relative;
+  height: 85px;
+  margin: 6px 1px 0 41px;
+}
+.xp-audit-shape svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.xp-audit-shape span {
+  position: absolute;
+  right: calc(100% + 4px);
+  color: #9bb7c4;
+  white-space: nowrap;
+  font-size: 10px;
+}
+.xp-audit-shape span:first-of-type {
+  top: 3px;
+}
+.xp-audit-shape span:last-child {
+  bottom: 2px;
+}
+#hwm-world #w-expiration #xp-horizon {
+  display: block;
+  width: calc(100% - 33px);
+  margin: -3px 0 3px 36px;
+}
+#xp-review #xp-audit-status {
+  font-size: 11px;
+  margin-top: 3px;
+}
+#xp-review #xp-audit-at {
+  font-weight: 600;
+  color: #e4f7fd;
+}
+.xp-guard .xp-mini {
+  margin: 8px 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+#xp-flagged {
+  color: var(--xp-warm);
+}
+#xp-missing {
+  margin-top: 6px;
+}
+@media (max-width: 405px) {
+  #xp-review .xp-row {
+    gap: 4px;
+  }
+  #xp-review .xp-audit-time {
+    font-size: 11px;
+  }
+  #xp-scores span {
+    flex-basis: 48%;
+  }
+  .xp-audit-plot,
+  .xp-guard {
+    padding: 8px;
+  }
+}

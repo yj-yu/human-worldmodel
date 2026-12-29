@@ -56,5 +56,7 @@ Follow the [survey data instructions](EXPIRATION.md#context-and-reproduction) fi
 
 ```sh
 python -m tools.evidence.expiration_audit "$HWM_SPX" --check
-python -m pytest -q tests/test_expiration_audit.py
+python -m tools.evidence.expiration_audit_view --check
+python -m tools.evidence.expiration_paper --check
+python -m pytest -q tests/test_expiration_audit.py tests/test_expiration_audit_view.py tests/test_expiration_paper.py
 ```

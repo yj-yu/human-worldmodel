@@ -4,7 +4,7 @@
 
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
-**[날숨과 기관지](https://yj-yu.github.io/human-worldmodel/#world/expiration)** · `강제 날숨, 직전 3.1 L 이번 3.45 L`를 입력하고 3D에서 공기가 지나가는 경로를 고릅니다. 첫 1초의 합계를 유지한 채 유량 분포를 바꿔 보고 [모델 재학습](https://yj-yu.github.io/human-worldmodel/#world/expiration/train)과 [3,850명 평가](docs/122-expiration.md)를 비교할 수 있습니다. 가는 가지와 위치별 유량은 모의값입니다.
+**[날숨과 기관지](https://yj-yu.github.io/human-worldmodel/#world/expiration)** · `강제 날숨, 직전 3.1 L 이번 3.45 L`를 입력하고 3D에서 공기가 지나가는 경로를 고릅니다. 첫 1초의 합계를 유지한 채 유량 분포를 바꿔 보고 [모델 재학습](https://yj-yu.github.io/human-worldmodel/#world/expiration/train)과 [시점별 오차](https://yj-yu.github.io/human-worldmodel/#world/expiration/study)를 확인하세요. 가는 가지와 위치별 유량은 모의값입니다. [표본과 계산](docs/122-expiration.md) · [한·영 연구 초안](https://yj-yu.github.io/human-worldmodel/research/expiration.html)
 
 **[전신 투과와 단면](https://yj-yu.github.io/human-worldmodel/#world/projection)** · 전신을 돌리며 같은 광선의 조직 두께와 단면을 함께 본다. **들숨 · 날숨 비교**로 폐를 살펴보거나 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 방광 투과`를 입력해 [배뇨 전후의 모의 상태](docs/121-projection.md)를 비교할 수 있다. [계산 방법과 검증](tools/atlas/PROJECTION.md)
 

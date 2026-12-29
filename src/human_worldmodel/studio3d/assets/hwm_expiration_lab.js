@@ -301,6 +301,7 @@
       const a = e.target;
       if (a.hasAttribute('data-bin')) change((s) => I.edit(s, Number(a.dataset.bin), a.valueAsNumber), true);
       else if (a.id === 'xp-shape') change((s) => I.shape(s, a.valueAsNumber / 100), true);
+      else if (a.id === 'xp-horizon') seek(1 + a.valueAsNumber / 10, true);
       else if (a.id === 'xp-time') seek(a.valueAsNumber / 1000, true);
       else if (a.id === 'xp-opacity') {
         view.opacity = a.valueAsNumber / 100;
@@ -317,6 +318,7 @@
       else if (a.id === 'xp-current') change((s) => I.current(s, a.valueAsNumber));
       else if (a.id === 'xp-profile') change(() => I.start(Number(a.value)));
       else if (a.id === 'xp-lobe') lobe(Number(a.value));
+      else if (a.id === 'xp-stat' || a.id === 'xp-following') ui.review();
       else if (a.id === 'xp-method') chooseMethod(a.value);
       else if (a.id === 'xp-lambda')
         el('trained').textContent = t('재학습을 누르면 적용됩니다.', 'Press Refit to apply.');

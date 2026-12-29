@@ -183,6 +183,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         "hwm_expiration_model.js", "hwm_expiration_input.js",
         "hwm_expiration_tracers.js", "hwm_expiration_scene.js",
         "hwm_expiration_chart.js", "hwm_expiration_files.js",
+        "hwm_expiration_scores.js", "hwm_expiration_review.js",
         "hwm_expiration_markup.js", "hwm_expiration_read.js",
         "hwm_expiration_gestures.js", "hwm_expiration_lab.js",
         "hwm_renal_renderer.js", "hwm_islet_trace_render.js",
@@ -609,7 +610,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
                  "outdoor.html", "wrist.html", "flow.html", "night.html", "turn.html",
                  "nocturnal.html", "daytime.html", "achilles.html", "hand.html", "oxygen.html", "thermal.html",
                  "scapula.html", "void.html", "gas.html", "clamp.html", "tracer.html", "recovery.html", "pressure.html", "pace.html",
-                 "sitting.html", "incline.html", "bite.html", "breakfast.html", "liver.html", "glycogen.html", "appearance.html", "brain.html", "motor.html", "sequence.html",
+                 "sitting.html", "incline.html", "bite.html", "breakfast.html", "liver.html", "glycogen.html", "appearance.html", "brain.html", "motor.html", "sequence.html", "expiration.html",
                  "index.html"):
         paper = HERE.parents[1] / "docs" / "research" / name
         (reports / name).write_bytes(paper.read_bytes())

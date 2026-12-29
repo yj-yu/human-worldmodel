@@ -212,7 +212,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
                    "drawing", "input", "files", "read", "lab"):
         assert sources[f"hwm_projection_{suffix}.js"] == "hwm_micro_geometry.js"
     for name in ("lung_model", "lung_render", "breath_data", "airway_data", "airway_distal_data",
-                 "airway_routes", "expiration_data", "expiration_model", "expiration_scene", "expiration_lab"):
+                 "airway_routes", "expiration_data", "expiration_model", "expiration_scene",
+                 "expiration_scores", "expiration_review", "expiration_lab"):
         assert sources[f"hwm_{name}.js"] == "hwm_micro_geometry.js"
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
@@ -241,7 +242,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "pressure.html", reports / "pace.html", reports / "sitting.html",
         reports / "incline.html", reports / "bite.html", reports / "breakfast.html",
         reports / "liver.html", reports / "glycogen.html", reports / "appearance.html",
-        reports / "brain.html", reports / "motor.html", reports / "sequence.html", reports / "index.html",
+        reports / "brain.html", reports / "motor.html", reports / "sequence.html",
+        reports / "expiration.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -5769,8 +5771,27 @@ def test_expiration_keeps_one_clock_and_exports_the_edited_fit(staged_page):
     png = export("png")
     assert png.startswith(b"\x89PNG\r\n\x1a\n") and int.from_bytes(png[16:20], "big") == 1720
     press("tab-study")
+    assert page.locator('#xp-review a[href="./research/expiration.html"]').is_visible()
+    assert page.get_attribute("#xp-review", "data-sample") == "original"
+    assert page.get_attribute("#xp-review", "data-horizon") == "21"
+    assert page.inner_text("#xp-audit-n") == "n = 3,850"
+    assert page.inner_text('[data-xp="test-joint"] b') == "50.84 mL"
+    state = (attr("time"), attr("volume"), attr("end"), attr("method"), attr("edited"))
+    page.select_option("#xp-following", "following")
+    assert page.inner_text("#xp-audit-n") == "n = 3,829"
+    assert page.inner_text('[data-xp="test-joint"] b') == "52.83 mL"
+    assert page.inner_text("#xp-flagged") == "75.94 mL"
+    assert "219/1,400" in page.inner_text("#xp-missing")
+    page.select_option("#xp-stat", "p90")
+    assert page.inner_text('[data-xp="test-joint"] b') == "112.35 mL"
+    assert (attr("time"), attr("volume"), attr("end"), attr("method"), attr("edited")) == state
+    slider("horizon", 50)
+    assert float(attr("time")) == pytest.approx(6)
+    assert page.inner_text("#xp-audit-n") == "n = 3,697"
+    assert page.inner_text("#xp-audit-value") == "72.00 mL"
     press("test-replay")
     ready()
+    assert page.inner_text("#xp-audit-value") == "77.30 mL"
     assert attr("method") == "replay" and attr("edited") == "false"
     assert float(attr("last")) == pytest.approx(example["inputs"]["priorY"][-1])
     page.set_viewport_size({"width": 320, "height": 568})

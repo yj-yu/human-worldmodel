@@ -50,6 +50,7 @@
       if (r.value !== String(v)) r.value = String(v);
     };
     const guidance = labels(t);
+    const review = S.ExpirationReview.create({ c, t, l, el, btn });
     const input = Array.from(root.querySelectorAll('[data-bin]')),
       num = Array.from(root.querySelectorAll('[data-ml]'));
     function field(node, k, v) {
@@ -119,8 +120,6 @@
           [t('입력 열 × 예측 시점', 'Features × horizons'), m.mean.length + ' × 50'],
         );
       }
-      for (const key of ['history', 'memory', 'blend', 'replay', 'joint'])
-        pressed('test-' + key, method === key);
       Object.assign(root.dataset, {
         method,
         source,
@@ -203,6 +202,7 @@
       } else say('node-title', l.marker);
       if (c.tab === 'route')
         for (let i = 0; i < 5; i++) say('share-' + i, (cal.shares[i] * s.flow).toFixed(3) + ' L/s');
+      review.redraw();
       if (!c.large) S.ExpirationChart.render(el('chart'), c.run, c.time, c.rate);
     }
     function tab(id) {
@@ -222,7 +222,7 @@
       button.setAttribute('aria-label', text);
       button.title = text;
     }
-    return { displays, layers, chart, clock, tab, play, pressed };
+    return { displays, layers, chart, clock, tab, play, pressed, review: review.redraw };
   }
   S.ExpirationRead = Object.freeze({ create });
 })(globalThis.HWMStudio);
