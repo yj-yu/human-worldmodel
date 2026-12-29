@@ -199,3 +199,53 @@ def test_calibration_is_the_selected_development_grid():
         )
     for name, param in [("memory", "alpha"), ("blend", "blend")]:
         assert model.FRACTIONS[np.argmin(grid["tuningMAE"][name])] == grid[param]
+
+
+def test_aggregate_only_report_preserves_gate_and_all_horizons():
+    result = json.loads(study.RESULTS.read_text())
+    before = json.loads((study.HERE / "expiration_tuning.json").read_text())
+    more = result.pop("changes")
+    for key, value in before.pop("changes").items():
+        assert value == more.pop(key)
+    main, wide = result.pop("main"), result.pop("sensitivity")
+    assert result == before
+    assert [(v["tested"], v["passed"]) for v in main["comparisons"].values()] == [
+        (True, True),
+        (True, False),
+        (False, False),
+    ]
+    assert all(not (v["tested"] or v["passed"]) for v in wide["comparisons"].values())
+    for group, n in [(main, 3850), (wide, 4128)]:
+        assert group["counts"]["pairedPeople"] == sum(r["n"] for r in group["age"]) == n
+        assert group["psus"] - group["strata"] == group["df"] == 17
+        for k, v in group["comparisons"].items():
+            assert v["low"] <= v["gain"] <= v["high"]
+            assert v["gain"] == pytest.approx(
+                group["models"][k]["maeML"] - group["models"]["memory"]["maeML"], abs=2e-7
+            )
+        for v in [*group["models"].values(), *group["coldStart"].values()]:
+            assert len(v["byTime"]) == 50
+            assert v["maeML"] == pytest.approx(np.mean(v["byTime"]), abs=2e-7)
+            assert abs(v["endBias"]) <= v["endMAE"] == v["byTime"][-1]
+    for key, n in [("main", 3850), ("sensitivity", 4128), ("repeat", 3130)]:
+        row = more[key]
+        assert row["pairs"] == n and len(row["contrast"]) == 8
+        for k, v in row["horizons"].items():
+            assert len(v) == 50 and min(v) >= 0
+            assert np.mean(v) == pytest.approx(row["maeML"][k], abs=2e-7)
+        for c in row["contrast"]:
+            expected = row["maeML"][c["first"]] - row["maeML"][c["second"]]
+            assert c["gain"] == pytest.approx(expected, abs=2e-7)
+            assert c["low"] <= c["gain"] <= c["high"]
+
+    def small(node):
+        if isinstance(node, list):
+            assert len(node) <= 50
+            for child in node:
+                small(child)
+        if isinstance(node, dict):
+            assert not set(k.lower() for k in node) & {"seqn", "spxraw", "subject", "weight", "predictions"}
+            for child in node.values():
+                small(child)
+
+    small(json.loads(study.RESULTS.read_text()))
