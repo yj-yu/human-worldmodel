@@ -233,7 +233,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "pressure.html", reports / "pace.html", reports / "sitting.html",
         reports / "incline.html", reports / "bite.html", reports / "breakfast.html",
         reports / "liver.html", reports / "glycogen.html", reports / "appearance.html",
-        reports / "brain.html", reports / "index.html",
+        reports / "brain.html", reports / "motor.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -5702,6 +5702,7 @@ def test_motor_time_refits_offline_and_never_attaches_observations_to_edits(stag
     press("v0")
     assert attr("visit") == "0" and attr("source") == "predicted"
     press("study")
+    assert page.locator('#mtx-validation a[href="./research/motor.html"]').is_visible()
     audit = json.loads(export("audit").read_text(encoding="utf-8"))
     assert audit["adjusted"][1]["paired"]["fixed"]["improved"] == 5
     press("edit")
@@ -5709,6 +5710,21 @@ def test_motor_time_refits_offline_and_never_attaches_observations_to_edits(stag
     press("run")
     seek(8)
     assert attr("source") == "predicted" and attr("frame") == "8"
+    assert attr("matches") == "47" and attr("unseen") == "16"
+    page.click("#mtx-same")
+    page.wait_for_selector("#mtx-balance svg")
+    assert "18" in page.inner_text("#mtx-description")
+    assert "0.396" in page.inner_text("#mtx-description")
+    press("gap")
+    assert attr("frame") == "10" and attr("matches") == "0"
+    press("gap")
+    assert attr("frame") == "16" and attr("matches") == "0"
+    page.select_option("#mtx-method", "fixed")
+    assert attr("unseen") == "21"
+    page.select_option("#mtx-method", "current")
+    assert attr("unseen") == "0" and root.locator('[data-mtx="gap"]').is_hidden()
+    page.select_option("#mtx-method", "learned")
+    seek(8)
     assert "90" in page.inner_text("#mtx-window")
     press("scope")
     assert "460" in page.inner_text("#mtx-window")
@@ -5716,6 +5732,11 @@ def test_motor_time_refits_offline_and_never_attaches_observations_to_edits(stag
         simulated = list(csv.DictReader(stream))
     assert all(not v for row in simulated for k, v in row.items() if "observed" in k)
     assert simulated[8]["cue"] == "Rest"
+    assert simulated[8]["first_visit_matching_frames"] == "47"
+    assert sum(row["first_visit_matching_frames"] == "0" for row in simulated) == 16
+    for row in simulated:
+        contributions = sum(float(v) for k, v in row.items() if k.startswith("lag_"))
+        assert float(row["edit_minus_rest_pp"]) == pytest.approx(contributions, abs=6e-6)
     assert float(simulated[8]["edit_minus_rest_pp"]) == pytest.approx(-0.396, abs=0.001)
     assert float(simulated[-1]["edit_minus_rest_pp"]) == 0
     page.select_option("#mtx-alpha", "100")

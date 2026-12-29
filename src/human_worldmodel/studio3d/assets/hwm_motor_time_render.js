@@ -145,6 +145,7 @@
         ctx.fill();
       }
     }
+    if (s.edit) S.MotorHistory.mark(ctx, s.history, start, bottom, dx, count);
     const stroke = (series, color, width) => {
       ctx.beginPath();
       let open = false;

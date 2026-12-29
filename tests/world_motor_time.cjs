@@ -11,6 +11,7 @@ for (const k of [
   'motor_time_pixels',
   'motor_time',
   'motor_time_files',
+  'motor_history',
 ]) {
   require(path.join(__dirname, '../src/human_worldmodel/studio3d/assets/hwm_' + k + '.js'));
 }
@@ -131,4 +132,67 @@ for (const method of M.methods) {
   }
   assert.equal(s.output.at(-1)[6], s.rest);
   assert.ok(!F.rows({ ...s, edit: false }).includes('edit_minus_rest_pp'));
+}
+
+// History support is the count of matches in *first* visits. Validate
+// exported terms on both the original schedule and genuinely new inputs.
+const H = S.MotorHistory;
+const edited = M.parse('Fingers 15s, rest 10s, foot 15s, lips 5s').sequence;
+const arbitrary = Array.from({ length: M.N }, (_, i) => i % 4);
+for (const [i, method] of M.methods.entries()) {
+  const beta = M.train(10);
+  const ref = H.analyze(M.cues, method, beta);
+  assert.equal(ref.unsupported, 0);
+  assert.equal(ref.different, [4, 44, 40][i]);
+  assert.equal(ref.restCount, [887, 18, 18][i]);
+  assert.equal(ref.size, 1771);
+  const report = H.analyze(edited, method, beta);
+  assert.equal(report.rows[8].count, [887, 47, 47][i]);
+  assert.equal(report.unsupported, [0, 21, 16][i]);
+  if (method === 'learned') {
+    assert.deepEqual(
+      report.unknown.map((b) => [b.start, b.end]),
+      [
+        [10, 15],
+        [16, 27],
+      ],
+    );
+    assert.deepEqual(
+      [8, 10, 27].map((n) => H.nextGap(report, n)),
+      [10, 16, 10],
+    );
+  }
+  for (const sequence of [M.cues, edited, arbitrary]) {
+    const h = H.analyze(sequence, method, beta);
+    const output = M.series(sequence, method, beta);
+    const rest = M.rest(method, beta);
+    const [header, ...body] = F.rows({
+      edit: true,
+      visit: 1,
+      method,
+      beta,
+      alpha: 10,
+      sequence,
+      output,
+      rest,
+    })
+      .trim()
+      .split('\r\n')
+      .map((v) => v.split(','));
+    for (const [j, row] of h.rows.entries()) {
+      let match = 0;
+      for (let k = 0; k < M.N; k++) {
+        let valid = true;
+        for (let lag = 0; lag < h.span; lag++)
+          if ((M.cues[k - lag] || 0) !== (sequence[j - lag] || 0)) valid = false;
+        if (valid) match += D.visits[0].people[k];
+      }
+      assert.equal(row.count, match);
+      assert.equal(Number(body[j][header.indexOf('first_visit_matching_frames')]), match);
+      const exact = row.terms.reduce((sum, v) => sum + v, rest);
+      const printed = body[j].slice(-h.span).reduce((sum, v) => sum + Number(v), rest);
+      assert.ok(Math.abs(output[j][6] - exact) < 1e-12);
+      assert.ok(Math.abs(output[j][6] - printed) < 1e-7);
+    }
+  }
 }

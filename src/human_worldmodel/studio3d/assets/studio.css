@@ -78578,6 +78578,45 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   background: #081825;
   padding: 9px;
 }
+#mtx-support {
+  border-top: 1px solid var(--edge);
+  padding: 0;
+}
+#w-motor-time #mtx-support #mtx-same {
+  font-variant-numeric: tabular-nums;
+  font-weight: 570;
+  padding: 6px 0;
+}
+#mtx-balance {
+  margin: 3px 0 8px;
+  padding: 7px;
+  border-radius: 8px;
+  background: #071827;
+}
+#mtx-balance svg {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+#mtx-impact {
+  font-variant-numeric: tabular-nums;
+  color: #d8edf6;
+  font-size: 12px;
+}
+#w-motor-time[data-matches="0"] #mtx-support #mtx-same,
+#hwm-world #w-motor-time #mtx-support button {
+  color: #ffb177;
+}
+#hwm-world #w-motor-time #mtx-support button {
+  width: 100%;
+  min-height: 32px;
+  border-color: #e49e693f;
+  background: #f5a16e0c;
+  font-size: 12px;
+}
+#hwm-world #w-motor-time #mtx-support button:hover {
+  background: #f5a16e20;
+}
 #mtx-status {
   color: var(--sun);
   font-size: 12px;

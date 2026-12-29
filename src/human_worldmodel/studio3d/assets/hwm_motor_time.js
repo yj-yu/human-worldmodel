@@ -48,17 +48,25 @@
       }
     return out;
   }
-  function series(sequence, method, coefficients) {
+  function memory(method) {
+    return method === 'current' ? 1 : method === 'fixed' ? D.kernel.length : g.lagCount;
+  }
+  function coefficients(method, beta) {
+    return method === 'learned' ? beta || D.weights.learned : D.weights[method];
+  }
+  function tap(weights, method, j, c) {
+    return { w: weights[method === 'learned' ? 3 * j + c : c], k: method === 'fixed' ? D.kernel[j] : 1 };
+  }
+  function series(sequence, method, beta) {
     if (!methods.includes(method) || sequence.length !== N) throw Error('Invalid cue series');
-    const weights = method === 'learned' ? coefficients || D.weights.learned : D.weights[method];
-    const span = method === 'current' ? 1 : method === 'fixed' ? D.kernel.length : g.lagCount;
+    const weights = coefficients(method, beta);
+    const span = memory(method);
     return Array.from(sequence, (_, i) => {
       const out = weights[0].slice();
       for (let j = 0; j < span && i >= j; j++) {
         const c = sequence[i - j];
         if (!c) continue;
-        const w = weights[method === 'learned' ? 3 * j + c : c];
-        const k = method === 'fixed' ? D.kernel[j] : 1;
+        const { w, k } = tap(weights, method, j, c);
         for (let m = 0; m < 4; m++) out[m] += k * w[m];
       }
       const hand = (out[0] + out[1]) / 2,
@@ -67,7 +75,7 @@
     });
   }
   function rest(method, beta) {
-    const base = (method === 'learned' ? beta || D.weights.learned : D.weights[method])[0];
+    const base = coefficients(method, beta)[0];
     return (base[0] + base[1]) / 2 - (base[2] + base[3]) / 2;
   }
   // The timeline slider always covers the entire experiment. For short
@@ -183,6 +191,9 @@
     clock,
     train,
     series,
+    tap,
+    memory,
+    coefficients,
     rest,
     frames,
     change,

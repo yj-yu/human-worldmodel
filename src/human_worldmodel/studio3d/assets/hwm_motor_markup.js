@@ -32,6 +32,7 @@
  <p>${t('두 번째 연구는 좌우 점수를 평균했습니다. 격자와 기준 영상이 달라 같은 좌표가 같은 조직을 뜻하지 않습니다. 방문과 과제는 서로 독립적이지 않습니다.', 'The second study averages left and right scores. Matching millimetres across grids cannot guarantee tissue alignment. Visits and tasks are dependent.')}</p>
  </details>
  <div class="mx-actions">${btn('results', 'JSON', t('두 연구의 집단 검증 결과 저장', 'Download both aggregate evaluations'))}</div>
+ ${S.WorldView.research(t, 'motor')}
  </article>`;
   }
   function markup({ t }) {

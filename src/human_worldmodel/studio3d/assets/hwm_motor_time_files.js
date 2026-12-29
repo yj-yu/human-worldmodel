@@ -1,9 +1,11 @@
 (function (S) {
   'use strict';
-  const { D, g, N, dt } = S.MotorTime;
+  const T = S.MotorTime,
+    { D, g, N, dt } = T;
   const f = (v) => (v == null ? '' : v.toFixed(5));
   function rows(s) {
     const visit = D.visits[s.visit];
+    const history = s.history || S.MotorHistory.analyze(s.sequence, s.method, s.beta);
     const regions = ['left_hand', 'right_hand', 'left_foot', 'right_foot', 'hand', 'foot', 'hand_minus_foot'];
     const lines = [
       [
@@ -20,6 +22,10 @@
         'observed_q3_hand_minus_foot_pp',
         ...regions.map((k, i) => 'model_' + k + (i === 6 ? '_pp' : '_pct')),
         ...(s.edit ? ['model_rest_hand_minus_foot_pp', 'edit_minus_rest_pp'] : []),
+        'cue_history_frames',
+        'first_visit_matching_frames',
+        'first_visit_all_rest_matching_frames',
+        ...Array.from({ length: history.span }, (_, i) => 'lag_' + i + '_hand_minus_foot_pp'),
       ].join(','),
     ];
     for (let i = 0; i < N; i++) {
@@ -38,6 +44,10 @@
           ...(s.edit ? ['', ''] : [f(visit.q1[i]), f(visit.q3[i])]),
           ...s.output[i].map(f),
           ...(s.edit ? [f(s.rest), f(s.output[i][6] - s.rest)] : []),
+          history.span,
+          history.rows[i].count,
+          history.restCount,
+          ...history.rows[i].terms.map((x) => x.toFixed(8)),
         ].join(','),
       );
     }
@@ -66,6 +76,13 @@
       weights: { ...D.weights, learned: s.beta },
       kernel: D.kernel,
       trainingMatrices: D.training,
+      trainingCoverage: {
+        description:
+          'Visit-one frame counts after censoring, pooled over participants. Exact matches on ordered cue codes including zero padding. Repeated scans are not independent.',
+        sequence: T.cues,
+        framesRetained: D.visits[0].people,
+        windowFrames: T.memory(s.method),
+      },
       sequence: s.sequence,
       edited: s.edit,
       allRestHandMinusFootPP: s.rest,

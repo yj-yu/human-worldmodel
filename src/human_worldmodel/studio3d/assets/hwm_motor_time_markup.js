@@ -35,6 +35,7 @@
  ${table(summary.withoutMotionRegressors)}
  <p>${t('움직임 변수 6개를 회귀식에서 뺐습니다. 초기 불안정 시점과 머리 변위가 0.5 mm를 넘는 시점은 두 분석 모두에서 제외했습니다.', 'This check omits the six motion regressors. Both analyses exclude non-steady frames and displacements over 0.5 mm.')}</p></details>
  ${btn('audit', t('집단 검증 결과 저장', 'Save validation results'))}
+ ${S.WorldView.research(t, 'motor')}
  </article>`;
   }
   function markup({ t }) {
@@ -76,7 +77,7 @@
      .join('')}</div>
   </div>
   <canvas id="mtx-plot" aria-label="${t('동작 지시와 신호 차이의 시간 경과', 'Movement cues and signal difference over time')}"></canvas>
-  <div class="mtx-controls">${btn('prev', '−', t('2.5초 전', 'Back 2.5 s'))}${btn('play', '▶', t('재생', 'Play'))}${btn('next', '+', t('2.5초 후', 'Forward 2.5 s'))}
+  <div class="mtx-controls">${btn('prev', '−', t('2.5초 전', 'Back 2.5 s'))}${btn('play', icon('play'), t('재생', 'Play'))}${btn('next', '+', t('2.5초 후', 'Forward 2.5 s'))}
    <output for="mtx-time" id="mtx-clock"></output>
    <input type="range" id="mtx-time" min="0" max="183" step="1" aria-label="${t('실험 경과 시간', 'Elapsed scan time')}">
    <select aria-label="${t('재생 배속', 'Playback speed')}" id="mtx-rate">${choices([1, 2, 5, 10, 20], ['1×', '2×', '5×', '10×', '20×'])}</select>
@@ -93,6 +94,7 @@
  <div id="mtx-source" class="mtx-seg">${btn('recorded', t('관측 지도', 'Observed map'))}${btn('predicted', t('예측 지도', 'Model map'))}</div>
  <div class="mtx-dual" id="mtx-stats">${label(t('관측 · 손 − 발', 'Observed · hand − foot'), 'actual')}${label(t('예측 · 손 − 발', 'Model · hand − foot'), 'expected')}</div>
  <small id="mtx-n"></small>
+ ${S.MotorHistory.markup(t)}
  <div id="mtx-edit" hidden>
    <h3>${t('동작 순서 만들기', 'Build a sequence')}</h3>
    <textarea id="mtx-prompt" rows="2" maxlength="700" spellcheck="false" placeholder="${t('손가락 15초, 휴식 10초, 발 15초, 입술 5초', 'Fingers 15s, rest 10s, foot 15s, lips 5s')}" aria-label="${t('동작과 초 단위 시간', 'Cues and durations in seconds')}"></textarea>

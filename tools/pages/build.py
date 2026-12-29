@@ -165,6 +165,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         "hwm_glut3_camera.js", "hwm_glut3_cpu.js", "hwm_glut3_gpu.js",
         "hwm_neuro_volume.js", "hwm_neuro_mri.js", "hwm_neuro_mesh.js", "hwm_neuro_cast.js", "hwm_neuro_gpu.js",
         "hwm_motor_maps.js", "hwm_motor_render.js", "hwm_motor_time_pixels.js", "hwm_motor_time_render.js",
+        "hwm_motor_history.js",
         "hwm_renal_renderer.js", "hwm_islet_trace_render.js",
         "hwm_liver_render.js", "hwm_gas_render.js", "hwm_tubule_render.js",
         "hwm_islet_render.js", "hwm_islet_graph_render.js", "hwm_islet_sections_render.js",
@@ -589,7 +590,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
                  "outdoor.html", "wrist.html", "flow.html", "night.html", "turn.html",
                  "nocturnal.html", "daytime.html", "achilles.html", "hand.html", "oxygen.html", "thermal.html",
                  "scapula.html", "void.html", "gas.html", "clamp.html", "tracer.html", "recovery.html", "pressure.html", "pace.html",
-                 "sitting.html", "incline.html", "bite.html", "breakfast.html", "liver.html", "glycogen.html", "appearance.html", "brain.html",
+                 "sitting.html", "incline.html", "bite.html", "breakfast.html", "liver.html", "glycogen.html", "appearance.html", "brain.html", "motor.html",
                  "index.html"):
         paper = HERE.parents[1] / "docs" / "research" / name
         (reports / name).write_bytes(paper.read_bytes())

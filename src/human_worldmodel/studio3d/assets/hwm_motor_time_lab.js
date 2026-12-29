@@ -135,6 +135,10 @@
       inspect();
       schedule();
     }
+    function showHistory() {
+      if (s.history) S.MotorHistory.paint(root, s, names, t, format, R.palette);
+    }
+    on(by('detail'), 'toggle', showHistory);
     function update() {
       const obs = D.visits[s.visit],
         n = obs.people[s.at],
@@ -180,6 +184,7 @@
         press('scope', s.compact);
         set('window', t('그래프 0 – ' + T.frames(s) * dt + '초', 'Plot 0 – ' + T.frames(s) * dt + ' s'));
       }
+      showHistory();
       by('edit').hidden = !s.edit;
       by('visits').hidden = by('source').hidden = s.edit;
       by('validation').hidden = !s.study;
@@ -208,6 +213,7 @@
     function compute() {
       inputVersion++;
       s.rest = T.rest(s.method, s.beta);
+      s.history = S.MotorHistory.analyze(s.sequence, s.method, s.beta);
       s.output = T.series(s.sequence, s.method, s.beta);
       update();
     }
@@ -219,7 +225,7 @@
       clearTimeout(timer);
       playing = false;
       root.dataset.playing = 'false';
-      b('play').textContent = '▶';
+      b('play').innerHTML = S.WorldView.icon('play', 16);
       b('play').setAttribute('aria-label', (b('play').title = t('재생', 'Play')));
     }
     function advance() {
@@ -240,7 +246,7 @@
       if (s.at === N - 1) seek(0);
       playing = true;
       root.dataset.playing = 'true';
-      b('play').textContent = 'Ⅱ';
+      b('play').innerHTML = S.WorldView.icon('pause', 16);
       b('play').setAttribute('aria-label', (b('play').title = t('일시정지', 'Pause')));
       advance();
     }
@@ -357,6 +363,10 @@
         return compute();
       }
       if (!s.edit) return;
+      if (key === 'gap') {
+        stop();
+        return seek(S.MotorHistory.nextGap(s.history, s.at));
+      }
       if (key === 'scope') {
         s.compact = !s.compact;
         return update();

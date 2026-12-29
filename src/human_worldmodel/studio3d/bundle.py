@@ -501,6 +501,7 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
     "hwm_motor_time_data.js",
     "hwm_motor_time_pixels.js",
     "hwm_motor_time.js",
+    "hwm_motor_history.js",
     "hwm_motor_time_render.js",
     "hwm_motor_time_markup.js",
     "hwm_motor_time_files.js",
