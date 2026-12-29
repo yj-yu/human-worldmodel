@@ -6,19 +6,42 @@
   const D = S.JetDraw,
     B = S.Body;
   const { clip, colors, sides } = D;
-  const home = (mode) => ({ ...B.initialView(), mode });
+  const home = (mode) => ({
+    ...B.initialView(),
+    mode,
+    ...(mode === 'bite'
+      ? { yaw: 1.75, pitch: -0.046 }
+      : mode === 'mouth'
+        ? { yaw: 1.43, pitch: -0.206 }
+        : {}),
+  });
   const amber = '#ffcd7b',
     ice = '#afeee7';
   function world(p, pose) {
     return pose ? S.ReachRig.point(pose.bones.subarray(0, 8), p) : p;
   }
-  function view(v, w, h, pose) {
+  function view(v, w, h, pose, path) {
     const pelvic = v.mode === 'tract',
       close = pelvic || v.mode === 'digest' || v.mode === 'circulation';
-    const center = close ? world([0, pelvic ? 1.006 : 1.12, 0], pose) : [0, 0.86, 0];
+    const bite = v.mode === 'bite',
+      inside = v.mode === 'mouth';
+    const center = inside
+      ? S.GaitRig.point(pose.bones.subarray(16, 24), [0, 1.54, 0.052])
+      : bite
+        ? [0, 1.147, -0.304]
+        : close
+          ? world([0, pelvic ? 1.006 : path && v.mode === 'digest' ? 1.04 : 1.12, 0], pose)
+          : [0, 0.86, 0];
     const scale0 = Math.min(w / 0.795, h / 1.825);
     const scale =
-      v.zoom * (close ? Math.min((w - 18) / 0.54, (h - 18) / (pelvic ? 0.63 : 0.78)) : scale0 * 0.965);
+      v.zoom *
+      (bite || inside
+        ? Math.min((w - 28) / (bite ? 0.402 : 0.165), (h - 30) / (bite ? 0.45 : 0.171))
+        : close
+          ? path
+            ? Math.min((w - 30) / 0.437, (h - 27) / (pelvic ? 0.47 : v.mode === 'digest' ? 0.5 : 0.6))
+            : Math.min((w - 18) / 0.54, (h - 18) / (pelvic ? 0.63 : 0.78))
+          : scale0 * 0.965);
     const basis = B.frame({ ...v, x: 0, y: 0, zoom: 1 }, 0.795, 1.825);
     const [x, y] = basis.project(center);
     return { ...v, x: v.x + 0.795 / 2 - x, y: v.y + y - 1.825 / 2, zoom: scale / scale0 };
@@ -93,7 +116,7 @@
       { width: w, height: h, project } = cam;
     d.hits = [];
     const c = D.init(d.hud, w, h, o.capture ? 3 : 2);
-    if (!o.marks) return;
+    if (!o.marks || ['mouth', 'bite'].includes(mode)) return;
     const { q, trace } = o,
       pose = row.pose;
     const screen = (p) => project(world(p, pose));
@@ -173,6 +196,20 @@
           S.ReachRig,
         ),
       );
+    if (o.journey) {
+      const a = o.journey.stock;
+      const tag = (j, index, label, right, y, ink) =>
+        badge(d, c, site(j), [label, a[index].toFixed(3) + ' mg'], right, y, ink, null);
+      if (showGut) {
+        tag(0, 1, t('위', 'Stomach'), true, 0.245, amber);
+        tag(1, 2, t('소장', 'Intestine'), false, 0.58, '#f89771');
+      }
+      if (showBlood && mode !== 'tract') tag(2, 3, t('혈액', 'Blood'), false, 0.25, '#ff89a1');
+      if (seeUrine || mode === 'circulation') tag(3, 4, t('이동 중', 'Transit'), true, 0.49, '#c1b5fc');
+      if (seeUrine) tag(5, 5, t('방광', 'Bladder'), true, 0.745, ice);
+      d.hits = [];
+      return;
+    }
     if (q) {
       const grams = (v) => (v / 1000).toFixed(2) + ' g',
         mg = (v) => v.toFixed(3) + ' mg';
@@ -252,7 +289,9 @@
     };
     function draw(o) {
       const { plan, side, at, trace, q, active, u, after, capture = false } = o;
-      const { state, pose } = motion.frame(at);
+      const live = motion.frame(at),
+        { state } = live,
+        pose = o.journey?.eating ?? live.pose;
       const f = q?.frame ?? plan.at(at),
         tag = trace?.tag;
       if (scene?.plan !== plan || scene.f.t !== at || scene.tag !== (tag ?? null) || scene.after !== after) {
@@ -276,19 +315,41 @@
       );
       pressed('m-cues', marks);
       if (w > 50 && h > 48) {
-        const layer = system.value;
-        body.view = views[layer] ??= home(layer);
+        const layer = o.journey?.layer ?? system.value;
+        body.view = views[o.journey ? 'journey-' + layer : layer] ??= home(layer);
         // A new label or specimen changes the HUD and the detailed
         // dye, but leaves the posed whole-body surface untouched.
         const { x, y, yaw, pitch, zoom } = body.view;
-        const key = [layer, x, y, yaw, pitch, zoom, at, vol, w, h, moving, capture, devicePixelRatio];
+        const key = [
+          layer,
+          x,
+          y,
+          yaw,
+          pitch,
+          zoom,
+          at,
+          vol,
+          w,
+          h,
+          moving,
+          capture,
+          devicePixelRatio,
+          !!o.journey,
+          o.journey?.clip,
+        ];
         if (capture || key.some((v, i) => bodyKey?.[i] !== v)) {
           bodyKey = key;
           body.cam = body.renderer.draw(
-            view(body.view, w, h, pose),
+            view(body.view, w, h, pose, o.journey),
             {
-              levels: B.presets[layer],
-              reveal: layer === 'state',
+              levels:
+                layer === 'mouth'
+                  ? [0, 0, 0, 0, 1, 0, 0, 0]
+                  : layer === 'bite'
+                    ? B.presets.state
+                    : B.presets[layer],
+              swallowFrame: o.journey?.swallowFrame,
+              reveal: layer === 'state' || layer === 'bite',
               pose,
               liveMotion: true,
               highDetail: capture,
@@ -303,21 +364,23 @@
           );
         }
         overlay(body, l, { state, pose }, scene, { ...o, marks });
-        const name = system.selectedOptions[0].textContent;
+        const name = o.journey?.title ?? system.selectedOptions[0].textContent;
         const current = q ? t('현재 표식량', 'Live mark') : t('지금의 몸', 'Live body');
-        frame(body, 2, name, current, frames);
+        frame(body, 2, name, o.journey?.stamp ?? current, frames);
       }
       if (lens.host.clientWidth > 40 && lens.host.clientHeight > 40) {
         const detail =
-          mode.value === 'auto'
+          o.journey?.detail ??
+          (mode.value === 'auto'
             ? active && at < active.pulse.at && (!f.bladder.event || o.target)
               ? 'tube'
               : 'outlet'
-            : mode.value;
+            : mode.value);
         lens.view = views[detail] ??= S.JetRender.home(detail);
         const v = { side, u, active, marks, capture, moving, detail, vessels: true };
         lens.cam = lens.renderer.draw(scene, lens.view, v);
         lens.hits = D.overlay(lens.hud, lens.cam, scene, v, l);
+        if (o.journey) lens.hits = [];
         const label = side === 'left' ? t('좌', 'Left') : t('우', 'Right');
         const share = (r) => (r == null ? '—' : (100 * r).toFixed(1) + '%');
         const p = active?.pulse;

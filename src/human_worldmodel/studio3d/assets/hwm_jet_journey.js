@@ -112,9 +112,10 @@
     }
     return { renal, arrival };
   }
+  const eligible = (pin) => pin.target.marked > 1e-8;
   function create(trace, pin, history = trace.history(pin)) {
     const mg = pin.target.marked;
-    if (!(mg > 1e-8)) return null;
+    if (!eligible(pin)) return null;
     const c = Source.clock(trace, pin, history);
     const n = c.n;
     const mass = { ...upstream(trace.v.source, c), entry: c.minutes, ...downstream(trace, c, history) };
@@ -127,6 +128,12 @@
         sum[m + 1] = sum[m] + Math.max(0, v);
       }
       near(sum[n], mg);
+      // Beyond the last nonzero flux at this boundary, exactly the
+      // pinned mass has passed. Prevent roundoff between independent
+      // sums from creating artificial residuals in the ledger or CSV.
+      const end = mass[k].findLastIndex((v) => v > 0) + 1;
+      if (!end) throw RangeError('Missing transit');
+      sum.fill(mg, end);
     }
     function stock(j) {
       if (!Number.isInteger(j) || j < 0 || j > n) throw RangeError('Transit minute');
@@ -175,5 +182,5 @@
     }
     return rows.join('\r\n') + '\r\n';
   }
-  S.JetJourney = Object.freeze({ create, csv });
+  S.JetJourney = Object.freeze({ create, csv, eligible });
 })(globalThis.HWMStudio);

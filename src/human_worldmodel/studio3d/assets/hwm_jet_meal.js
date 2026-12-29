@@ -19,6 +19,8 @@
     const enabled = !!(coupled && items.length);
     const layer = S.JetMealScene.create(ui, l, opts);
     const map = enabled ? S.JetMap.create(ui, l, { ...opts, parcel, follow }) : null;
+    const journey = enabled ? S.JetJourneyView.create(ui, l, opts, layer) : null;
+    el('j-open').hidden = !enabled;
     E('map').hidden = !enabled;
     if (enabled && opts.tab === 'map') layer.command('m-map');
     const plot = S.JetMealPlot.create(ui, l, { time, select, replay: follow });
@@ -226,6 +228,7 @@
           'balance',
         ])
           write('live-' + k, mass(Math.abs(q[k]) < 1e-7 ? 0 : q[k]));
+        journey.draw(frame);
         map.draw(frame);
         frame.chosen = chosen;
         plot.render(frame, o.at);
@@ -265,7 +268,7 @@
       }
     }
     function command(k) {
-      if (map?.command(k) || layer.command(k)) return true;
+      if (journey?.command(k) || map?.command(k) || layer.command(k)) return true;
       if (!k.startsWith('m-')) return false;
       k = k.slice(2);
       const o = clockState();
@@ -325,6 +328,7 @@
           after = v.startsWith('r');
         play(false);
         pinAt(+(after ? v.slice(1) : v), after);
+        if (page.dataset.path && !S.JetJourney.eligible(pin)) jump(pin.t, false, pin.after);
         refresh();
       });
       for (const k of ['r', 'from', 'to']) {
@@ -359,8 +363,13 @@
         }
       });
     }
+    if (enabled && opts.tab === 'journey') {
+      build(clockState());
+      journey.init(snapshot(clockState()));
+    }
     return {
       draw,
+      stopAt: () => journey?.stop(),
       command,
       info: () => map?.info() ?? layer.info(),
       dispose() {

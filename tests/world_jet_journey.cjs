@@ -66,7 +66,8 @@ function check(trace, t, after = false) {
     );
   }
   near(tab.bins[0][0], tab.mg);
-  near(tab.bins.at(-1).at(-1), tab.mg);
+  assert.deepEqual(tab.bins.at(-1), [0, 0, 0, 0, 0, tab.mg]);
+  for (const k of tab.keys) assert.equal(tab.total[k].at(-1), tab.mg);
   assert.equal(tab.at(t), tab.n);
   assert.equal(tab.at(60 * 2 + 50), Math.min(tab.n, 2));
   assert.throws(() => tab.quantile('other'));
@@ -143,7 +144,7 @@ const drink = (at) => e('meal', at, { amount: 75, duration: 5, drinkRate: 2.5 })
 for (const index of [0, 1, 2]) {
   const trace = traceFor([drink(0), drink(5), e('meal', 14, { amount: 47 }), e('void', 131)], { index });
   check(trace, 7860);
-  check(trace, 181*60);
+  check(trace, 181 * 60);
 }
 const two = traceFor(schedule, { index: 1, from: 0.21, to: 0.86, exchange }, cfg);
 check(two, 4104.09);

@@ -133,7 +133,17 @@
           replay,
           chooseSide: command,
         });
-        for (const k of ['view-2', 'view-3', 'view-4', 'view-5', 'm-bars', 'o-chart', 'o-response']) resize.observe(el(k));
+        for (const k of [
+          'view-2',
+          'view-3',
+          'view-4',
+          'view-5',
+          'j-graph',
+          'm-bars',
+          'o-chart',
+          'o-response',
+        ])
+          resize.observe(el(k));
       }
       for (const k of ['watch', 'grid', 'study', 'meal']) {
         pressed(k, tab === k);
@@ -324,6 +334,13 @@
           if (prevMs != null)
             at = clip(at + Math.min(0.5, (ms - prevMs) / 1000) * Number(el('rate').value), 0, plan.end);
           prevMs = ms;
+          const limit = tab === 'meal' ? meal.stopAt() : null;
+          if (limit && at >= limit.to) {
+            at = limit.to;
+            after = limit.after;
+            target = null;
+            play(false);
+          }
           if (target && at >= target.peak) {
             at = target.peak;
             target = null;
@@ -503,7 +520,7 @@
     });
     const resize = new ResizeObserver(() => refresh());
     for (const k of ['view-0', 'view-1', 'timing']) resize.observe(el(k));
-    panel(opts.tab === 'map' ? 'meal' : (opts.tab ?? 'watch'));
+    panel(['map', 'journey'].includes(opts.tab) ? 'meal' : (opts.tab ?? 'watch'));
     return {
       minute: () => Math.round(at / 60),
       info: () => (tab === 'meal' ? meal.info() : stage.info()),

@@ -124,7 +124,7 @@
       color: '#8ce4c6',
     },
   ];
-  const lab = (id) => /^jets(?:-tube|-grid|-study|-meal|-map)?-lab$/.test(id) || /^beats(?:-train|-study)?-lab$/.test(id) || /^tidal(?:-inside|-tag)?-lab$/.test(id) || /^expiration(?:-edit|-train|-study)?-lab$/.test(id) || /^projection(?:-\w+)?-lab$/.test(id) || /^brain-(?:time|sequence)(?:-edit|-study)?-lab$/.test(id) || /^brain-motor(?:-[0-4]|-study)?-lab$/.test(id) || ['brain-lab', 'brain-slice-lab', 'brain-study-lab'].includes(id) || id === 'glut3-lab' || id === 'plasma-lab' || id === 'liquid-lab' || id === 'absorption-lab' || id === 'rhythm-lab' || id === 'timeline-lab' || id === 'intake-lab' || id === 'wrist-forecast' || id === 'wrist-lab' || id === 'prior-lab' || id === 'challenge-lab' || id === 'observer-lab' || id === 'humet-lab' || id === 'breaks-lab' || items.some((entry) => entry.id === id);
+  const lab = (id) => /^jets(?:-tube|-grid|-study|-meal|-map|-journey)?-lab$/.test(id) || /^beats(?:-train|-study)?-lab$/.test(id) || /^tidal(?:-inside|-tag)?-lab$/.test(id) || /^expiration(?:-edit|-train|-study)?-lab$/.test(id) || /^projection(?:-\w+)?-lab$/.test(id) || /^brain-(?:time|sequence)(?:-edit|-study)?-lab$/.test(id) || /^brain-motor(?:-[0-4]|-study)?-lab$/.test(id) || ['brain-lab', 'brain-slice-lab', 'brain-study-lab'].includes(id) || id === 'glut3-lab' || id === 'plasma-lab' || id === 'liquid-lab' || id === 'absorption-lab' || id === 'rhythm-lab' || id === 'timeline-lab' || id === 'intake-lab' || id === 'wrist-forecast' || id === 'wrist-lab' || id === 'prior-lab' || id === 'challenge-lab' || id === 'observer-lab' || id === 'humet-lab' || id === 'breaks-lab' || items.some((entry) => entry.id === id);
   const image = ({ id }) => `<img alt="" draggable="false" src="${S.LabArt[id]}" />`;
   function links(t, at) {
     return `<div class="w-lab-links wl-${at}">${items
@@ -186,6 +186,7 @@
      ${V.btn('rhythm-lab', t('걸음과 호흡 (Shift+B)', 'Walking and breathing (Shift+B)'), V.icon('lungs',15)+t('걸음과 호흡','Walk & breathe')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+B"')}
      ${V.btn('timeline-lab', t('상태 갱신과 두 시간 예측 (Shift+P)', 'State updates and forecasts (Shift+P)'), V.icon('pulse',15)+t('상태 갱신','State updates')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+P"')}
      ${V.btn('liquid-lab',t('두 속도의 순서와 혈당 예측','Compare two orders of transport'),V.icon('stomach',15)+t('위와 소장 학습','Fit liquid rates')+V.icon('more',13),'w-inline')}
+     ${V.btn('jets-journey-lab',t('검체에 남은 식사 표식의 몸속 경로','Trace the retained meal mark through the body'),V.icon('play',15)+t('몸속 경로','Meal journey')+V.icon('more',13),'w-inline')}
      ${V.btn('jets-lab',t('양쪽 요관과 방광 속 분출','Trace both ureters and jets into the bladder'),V.icon('water',15)+t('요관과 방광','Ureter jets')+V.icon('more',13),'w-inline')}
      ${V.btn('beats-lab',t('호흡에 따라 달라지는 심박 간격','Compare beat timing through a breath'),V.icon('pulse',15)+t('호흡과 박동','Breath & beat')+V.icon('more',13),'w-inline')}
      ${V.btn('tidal-lab',t('한 호흡에 들어온 공기 추적','Follow air in a single breath'),V.icon('lungs',15)+t('일상 호흡','Tidal breath')+V.icon('more',13),'w-inline')}

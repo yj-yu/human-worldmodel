@@ -2,6 +2,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [혈중 유입 지도](https://yj-yu.github.io/human-worldmodel/#world/jets/map) · [검체 비교 방법](docs/128-entry-map.md) · [먼저 소변을 보면 다음 검체에 어떤 포도당이 남을까?](https://yj-yu.github.io/human-worldmodel/research/origins.html) · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[한입에서 검체까지](https://yj-yu.github.io/human-worldmodel/#world/jets/journey)** · 전신에 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 몸속 경로 보여줘`를 입력하세요. 손과 입, 위장, 혈관, 콩팥과 방광을 같은 시계에서 보고 [검체에 남은 표식의 위치](docs/131-meal-journey.md)를 되짚을 수 있습니다.
+
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 08시 45분의 [걷는 자세](docs/129-day-pose.md)에서 **118보/분**을 눌러 발 디딤을 조절하세요. 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
 **[두 방광을 같은 축척으로 비교하기](docs/130-bladder-comparison.md)** · [유입 지도](https://yj-yu.github.io/human-worldmodel/#world/jets/map)에서 **3D 비교**를 누르고 앞선 배뇨 시각과 비율을 바꿔 보세요. 단면을 함께 돌리고 식사에서 온 표식의 양과 비중을 확인할 수 있습니다.

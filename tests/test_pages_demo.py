@@ -5928,6 +5928,99 @@ def test_inside_airways_register_wall_pins_and_return_to_the_same_station(staged
     assert not requests
 
 
+def test_meal_journey_rewinds_one_mass_across_body_layers_and_residuals_offline(staged_page):
+    page, base, _, _ = staged_page
+    page.set_default_timeout(90000)
+    page.set_viewport_size({"width": 1296, "height": 864})
+    page.goto(base + "#world/jets/journey", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    panel = page.locator("#jt-meal-page")
+
+    def el(key):
+        return page.locator("#jt-" + key)
+
+    def field(key):
+        return panel.get_attribute("data-" + key)
+
+    def ready():
+        page.wait_for_selector('#w-jets[data-tab="meal"][data-ready=true][data-pending=false]')
+        return float(page.locator("#w-jets").get_attribute("data-second"))
+
+    def tap(key):
+        el("j-" + key).click()
+        return ready()
+
+    def stock():
+        values = [float(el("j-v" + str(i)).get_attribute("data-mg")) for i in range(6)]
+        assert sum(values) == pytest.approx(float(field("conditional")))
+        return values
+
+    ready()
+    assert field("journey-layer") == "bite"
+    page.context.set_offline(True)
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#w-jets", state="detached")
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "초코파이 한 상자 먹고 한 시간 뒤에 소변, 몸속 경로 보여줘")
+    page.press("#w-prompt", "Enter")
+    contact = ready()
+    assert 480 < contact < 540 and field("journey-layer") == "bite"
+    assert field("sample") == "4800"
+    assert float(field("conditional")) == pytest.approx(3.919508154)
+    first = stock()
+    assert tap("inside") == contact and field("journey-layer") == "mouth"
+    assert tap("full") == contact and field("journey-layer") == "state"
+    assert first == stock()
+    layers = ("digest", "digest", "circulation", "tract", "outlet", "outlet")
+    for i, minute in enumerate((9, 26, 37, 47, 52, 80)):
+        assert tap("step-" + str(i)) == 60 * minute
+        assert field("journey-layer") == layers[i]
+        assert int(field("journey-minute")) == minute
+        assert stock()[5] >= 0
+    assert stock()[5] == pytest.approx(3.919508154)
+    with page.expect_download() as download:
+        tap("csv")
+    rows = list(csv.DictReader(io.StringIO(download.value.path().read_text())))
+    assert len(rows) == 80 and float(rows[-1]["to_s"]) == 4800
+    for k in ("intake", "gastric", "entry", "renal", "arrival"):
+        assert sum(float(r[k + "_mg"]) for r in rows) == pytest.approx(3.919508154)
+    for row in rows:
+        assert sum(float(v) for k, v in row.items() if k.startswith("held_")) == pytest.approx(3.919508154)
+    el("m-cut-11").click()
+    ready()
+    assert float(field("conditional")) == pytest.approx(0.21940689)
+    el("m-all").click()
+    ready()
+    tap("open")
+    el("m-pick").select_option("r4800")
+    ready()
+    tap("open")
+    assert field("path") == "empty" and field("conditional") is None
+    assert el("scene-3").inner_text().startswith("0.0 mL")
+    assert not el("j-graph").is_visible() and not el("j-card").is_visible()
+    tap("open")
+    el("m-pick").select_option("4800")
+    ready()
+    page.set_viewport_size({"width": 320, "height": 568})
+    tap("open")
+    stock()
+    graph = el("j-graph")
+    graph.press("End")
+    assert ready() == 4800
+    graph.press("Home")
+    assert ready() == 0
+    assert stock()[0] == pytest.approx(3.919508154)
+    graph.press("Shift+ArrowRight")
+    assert ready() == 600
+    assert el("area").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    assert el("j-select").evaluate("e=>e.clientWidth>270 && e.scrollWidth<=e.clientWidth+1")
+    el("m-map").click()
+    ready()
+    assert field("path") is None and el("o-canvas").is_visible()
+    assert field("sample") == "4800"
+
+
 def test_shared_camera_bladder_sections_follow_the_clock_and_keep_the_cup(staged_page):
     page, base, _, _ = staged_page
     page.set_default_timeout(90000)
