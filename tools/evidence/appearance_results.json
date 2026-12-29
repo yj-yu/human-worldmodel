@@ -1,0 +1,303 @@
+{
+  "points_sha256": "e506b8748e55d8d3c041f4da4f1ed99096f7686db8840678657f45aa7955b33a",
+  "paths_sha256": "e11ac354d9a26b6c0e8e85247c0b173cf117aa28172744d769cf1f0a2f86ab4b",
+  "scores": {
+    "rate": {
+      "normal": {
+        "errors": {
+          "joint": 0.0940195387,
+          "glucose": 0.1132024879,
+          "pooled_joint": 0.1178548528,
+          "pooled_glucose": 0.1204264565,
+          "fixed": 0.1067768197,
+          "empirical": 0.1662878745,
+          "flat": 0.0495842333,
+          "erlang": 0.168787211
+        },
+        "delta": -0.0191829492,
+        "bounds": [
+          -0.032141659,
+          -0.0078590283
+        ],
+        "peaks": {
+          "observed": 20,
+          "joint": 30,
+          "glucose": 20,
+          "pooled_joint": 50,
+          "pooled_glucose": 30,
+          "fixed": 100,
+          "empirical": 60,
+          "flat": 10,
+          "erlang": 60
+        }
+      },
+      "obesity": {
+        "errors": {
+          "joint": 0.1046060332,
+          "glucose": 0.0536699189,
+          "pooled_joint": 0.102660382,
+          "pooled_glucose": 0.0616532686,
+          "fixed": 0.1566454634,
+          "empirical": 0.1781061101,
+          "flat": 0.1198145473,
+          "erlang": 0.1849556835
+        },
+        "delta": 0.0509361142,
+        "bounds": [
+          0.0127013231,
+          0.0816168609
+        ],
+        "peaks": {
+          "observed": 30,
+          "joint": 30,
+          "glucose": 20,
+          "pooled_joint": 50,
+          "pooled_glucose": 30,
+          "fixed": 100,
+          "empirical": 60,
+          "flat": 10,
+          "erlang": 60
+        }
+      },
+      "low": {
+        "errors": {
+          "joint": 0.0403271024,
+          "glucose": 0.1106455288,
+          "pooled_joint": 0.0619294177,
+          "pooled_glucose": 0.1156556412,
+          "fixed": 0.0504970494,
+          "empirical": 0.1127771248,
+          "flat": 0.0474231109,
+          "erlang": 0.117635564
+        },
+        "delta": -0.0703184264,
+        "bounds": [
+          -0.0817390424,
+          -0.049699876
+        ],
+        "peaks": {
+          "observed": 45,
+          "joint": 30,
+          "glucose": 30,
+          "pooled_joint": 60,
+          "pooled_glucose": 30,
+          "fixed": 90,
+          "empirical": 60,
+          "flat": 15,
+          "erlang": 60
+        }
+      },
+      "high": {
+        "errors": {
+          "joint": 0.0451554527,
+          "glucose": 0.1126715092,
+          "pooled_joint": 0.0649066507,
+          "pooled_glucose": 0.1147008724,
+          "fixed": 0.0489465048,
+          "empirical": 0.1102914955,
+          "flat": 0.0444458779,
+          "erlang": 0.1151499347
+        },
+        "delta": -0.0675160564,
+        "bounds": [
+          -0.0856275422,
+          -0.0434488008
+        ],
+        "peaks": {
+          "observed": 45,
+          "joint": 30,
+          "glucose": 30,
+          "pooled_joint": 60,
+          "pooled_glucose": 30,
+          "fixed": 90,
+          "empirical": 60,
+          "flat": 15,
+          "erlang": 60
+        }
+      },
+      "nichol": {
+        "errors": {
+          "joint": 0.0993127859,
+          "glucose": 0.0834362034,
+          "pooled_joint": 0.1102576174,
+          "pooled_glucose": 0.0910398625,
+          "fixed": 0.1317111416,
+          "empirical": 0.1721969923,
+          "flat": 0.0846993903,
+          "erlang": 0.1768714472
+        },
+        "delta": 0.0158765825,
+        "bounds": [
+          -0.009720168,
+          0.0368789163
+        ]
+      },
+      "eelderink": {
+        "errors": {
+          "joint": 0.0427412776,
+          "glucose": 0.111658519,
+          "pooled_joint": 0.0634180342,
+          "pooled_glucose": 0.1151782568,
+          "fixed": 0.0497217771,
+          "empirical": 0.1115343101,
+          "flat": 0.0459344944,
+          "erlang": 0.1163927493
+        },
+        "delta": -0.0689172414,
+        "bounds": [
+          -0.0836832923,
+          -0.0465743384
+        ]
+      },
+      "overall": {
+        "errors": {
+          "joint": 0.0710270317,
+          "glucose": 0.0975473612,
+          "pooled_joint": 0.0868378258,
+          "pooled_glucose": 0.1031090596,
+          "fixed": 0.0907164594,
+          "empirical": 0.1418656512,
+          "flat": 0.0653169423,
+          "erlang": 0.1466320983
+        },
+        "delta": -0.0265203294,
+        "bounds": [
+          -0.0467017301,
+          -0.004847711
+        ]
+      }
+    },
+    "glucose": {
+      "normal": {
+        "errors": {
+          "joint": 22.8056179657,
+          "glucose": 23.518500341,
+          "pooled_joint": 16.6654211565,
+          "pooled_glucose": 15.4826360001,
+          "flat": 66.2452021028
+        },
+        "delta": -0.7128823753,
+        "bounds": [
+          -0.9944561215,
+          -0.7128823753
+        ],
+        "peaks": {
+          "observed": 50,
+          "joint": 40,
+          "glucose": 30,
+          "pooled_joint": 50,
+          "pooled_glucose": 40,
+          "flat": 0
+        }
+      },
+      "obesity": {
+        "errors": {
+          "joint": 13.8105661556,
+          "glucose": 18.8440359032,
+          "pooled_joint": 7.9175246548,
+          "pooled_glucose": 12.8788588808,
+          "flat": 57.2501502927
+        },
+        "delta": -5.0334697476,
+        "bounds": [
+          -6.8352897476,
+          -3.5334408026
+        ],
+        "peaks": {
+          "observed": 50,
+          "joint": 40,
+          "glucose": 30,
+          "pooled_joint": 50,
+          "pooled_glucose": 40,
+          "flat": 0
+        }
+      },
+      "low": {
+        "errors": {
+          "joint": 14.3255531134,
+          "glucose": 19.6338953702,
+          "pooled_joint": 8.7240294779,
+          "pooled_glucose": 13.3800928618,
+          "flat": 57.8007605836
+        },
+        "delta": -5.3083422568,
+        "bounds": [
+          -6.0165767351,
+          -4.4074322568
+        ],
+        "peaks": {
+          "observed": 45,
+          "joint": 45,
+          "glucose": 30,
+          "pooled_joint": 45,
+          "pooled_glucose": 30,
+          "flat": 0
+        }
+      },
+      "high": {
+        "errors": {
+          "joint": 15.5746850989,
+          "glucose": 20.3202919424,
+          "pooled_joint": 9.4104260501,
+          "pooled_glucose": 13.8861542792,
+          "flat": 59.0498925691
+        },
+        "delta": -4.7456068435,
+        "bounds": [
+          -5.6465168435,
+          -3.8446968435
+        ],
+        "peaks": {
+          "observed": 60,
+          "joint": 45,
+          "glucose": 30,
+          "pooled_joint": 45,
+          "pooled_glucose": 30,
+          "flat": 0
+        }
+      },
+      "nichol": {
+        "errors": {
+          "joint": 18.3080920607,
+          "glucose": 21.1812681221,
+          "pooled_joint": 12.2914729056,
+          "pooled_glucose": 14.1807474405,
+          "flat": 61.7476761978
+        },
+        "delta": -2.8731760615,
+        "bounds": [
+          -3.9148729345,
+          -2.123161589
+        ]
+      },
+      "eelderink": {
+        "errors": {
+          "joint": 14.9501191061,
+          "glucose": 19.9770936563,
+          "pooled_joint": 9.067227764,
+          "pooled_glucose": 13.6331235705,
+          "flat": 58.4253265763
+        },
+        "delta": -5.0269745502,
+        "bounds": [
+          -5.8315467893,
+          -4.1260645502
+        ]
+      },
+      "overall": {
+        "errors": {
+          "joint": 16.6291055834,
+          "glucose": 20.5791808892,
+          "pooled_joint": 10.6793503348,
+          "pooled_glucose": 13.9069355055,
+          "flat": 60.0865013871
+        },
+        "delta": -3.9500753058,
+        "bounds": [
+          -4.8732098619,
+          -3.1246130696
+        ]
+      }
+    }
+  }
+}
