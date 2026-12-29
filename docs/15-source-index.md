@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 556건 · 논문 420건 · 책의 장 1건 · 데이터셋 92건 · 소프트웨어 2건 · 해부 모델 10건 · 보충자료 7건 · 정정문 11건 · 표준 1건 · 사전 공개 12건
+전체 558건 · 논문 420건 · 책의 장 1건 · 데이터셋 94건 · 소프트웨어 2건 · 해부 모델 10건 · 보충자료 7건 · 정정문 11건 · 표준 1건 · 사전 공개 12건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -146,6 +146,7 @@
 | 2015 · 배경 | Dasanayake · [Early Detection of Physical Activity for People With Type 1 Diabetes Mellitus.](https://doi.org/10.1177/1932296815592409) · J Diabetes Sci Technol · [PMID 26134831](https://pubmed.ncbi.nlm.nih.gov/26134831/) · [PMC4667311](https://pmc.ncbi.nlm.nih.gov/articles/PMC4667311/) · `10.1177/1932296815592409` | 운동이 시작된 뒤 웨어러블 신호로 감지한 지연을 측정합니다. 미리 운동 시점을 맞히는 시험과 구분합니다. |
 | 2015 · 결과 비교 | Bargiotas · [Estimation of aortic pulse wave transit time in cardiovascular magnetic resonance using complex wavelet cross-spectrum analysis.](https://doi.org/10.1186/s12968-015-0164-7) · J Cardiovasc Magn Reson · [PMID 26219835](https://pubmed.ncbi.nlm.nih.gov/26219835/) · [PMC4518708](https://pmc.ncbi.nlm.nih.gov/articles/PMC4518708/) · `10.1186/s12968-015-0164-7` | MRI 표 1·2와 그림 4를 대동맥 맥파 전달시간과 대조합니다. |
 | 2015 · 계수 설정 | González-Alonso · [Blood temperature and perfusion to exercising and non-exercising human limbs.](https://doi.org/10.1113/ep085383) · Exp Physiol · [PMID 26268717](https://pubmed.ncbi.nlm.nih.gov/26268717/) · [PMC5049637](https://pmc.ncbi.nlm.nih.gov/articles/PMC5049637/) · `10.1113/ep085383` | 연구 2의 훈련된 남성 12명. 그림 6B에서 사이클 여섯 단계의 심박출량과 양다리 혈류량을 근사했습니다. |
+| 2013 · 결과 비교 | García-González · [Combined measurement of ECG, Breathing and Seismocardiograms (CEBS database)](https://doi.org/10.13026/c2kw23) · PhysioNet · `10.13026/c2kw23` | 20명의 안정 시 심전도와 가슴띠 호흡 기록입니다. 같은 사람의 두 시점에서 다음 박동을 예측하는 절차를 평가할 외부 자료입니다. |
 | 2012 · 원자료 | Reiss · [Introducing a New Benchmarked Dataset for Activity Monitoring](https://doi.org/10.1109/iswc.2012.13) · 2012 16th International Symposium on Wearable Computers · `10.1109/iswc.2012.13` | PAMAP2에서 활동별 센서 기록을 수집한 방법입니다. |
 | 2012 · 원자료 | Reiss · [PAMAP2 Physical Activity Monitoring](https://doi.org/10.24432/c5nw2h) · UCI Machine Learning Repository · `10.24432/c5nw2h` | PAMAP2 활동별 심박수와 모형의 차이를 계산했습니다. |
 | 2012 · 배경 | Trinity · [Attenuated relationship between cardiac output and oxygen uptake during high-intensity exercise.](https://doi.org/10.1111/j.1748-1716.2011.02341.x) · Acta Physiol (Oxf) · [PMID 21791015](https://pubmed.ncbi.nlm.nih.gov/21791015/) · `10.1111/j.1748-1716.2011.02341.x` | 강한 운동 중에는 심박출량과 산소 섭취가 단순 비례하지 않을 수 있습니다. |
@@ -153,6 +154,7 @@
 | 1999 · 결과 비교 | National Center for Health Statistics · [NHANES 1999–2004 · Cardiovascular fitness (CVX, BPX and DEMO)](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2003/DataFiles/CVX_C.htm) · CDC/NCHS | 심박수와 혈압 분석에서 1999–02년과 2003–04년 표본을 나눴습니다. |
 | 1999 · 계산 근거 | Stergiopulos · [Total arterial inertance as the fourth element of the windkessel model.](https://doi.org/10.1152/ajpheart.1999.276.1.h81) · Am J Physiol · [PMID 9887020](https://pubmed.ncbi.nlm.nih.gov/9887020/) · `10.1152/ajpheart.1999.276.1.h81` | 동맥의 윈드케셀 모형을 비교합니다. 프로젝트는 세 요소 변형을 사용합니다. |
 | 1998 · 계산 근거 | Swain · [Relationship between % heart rate reserve and % VO2 reserve in treadmill exercise.](https://doi.org/10.1097/00005768-199802000-00022) · Med Sci Sports Exerc · [PMID 9502363](https://pubmed.ncbi.nlm.nih.gov/9502363/) · `10.1097/00005768-199802000-00022` | 운동 강도를 심박수 예비량과 산소 섭취 예비량으로 연결하는 근거입니다. |
+| 1994 · 원자료 | Iyengar · [Fantasia Database](https://doi.org/10.13026/c2rg61) · PhysioNet · `10.13026/c2rg61` | 안정 시 호흡과 박동 간격 비교에 쓰는 40명의 심전도 박동 시각과 호흡 신호입니다. 각 파일에 기록된 주파수를 사용합니다. |
 | 1991 · 배경 | De Cort · [Cardiac output, oxygen consumption and arteriovenous oxygen difference following a sudden rise in exercise level in humans.](https://doi.org/10.1113/jphysiol.1991.sp018764) · J Physiol · [PMID 1816384](https://pubmed.ncbi.nlm.nih.gov/1816384/) · `10.1113/jphysiol.1991.sp018764` | 혈압 반응이 산소 섭취보다 느릴 수 있다는 근거입니다. 시정수는 별도로 맞췄습니다. |
 | 1990 · 계산 근거 | Jackson · [Prediction of functional aerobic capacity without exercise testing.](https://doi.org/10.1249/00005768-199012000-00021) · Med Sci Sports Exerc · [PMID 2287267](https://pubmed.ncbi.nlm.nih.gov/2287267/) · `10.1249/00005768-199012000-00021` | NHANES의 운동 전 체력 추정값은 직접 측정한 최대산소섭취량과 다릅니다. |
 
